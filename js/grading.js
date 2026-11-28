@@ -873,10 +873,10 @@ export function calculateGrade(percentage, options = {}) {
 
   const inst = typeof options === 'string'
     ? options.toUpperCase()
-    : String(options?.institution || options?.tenant || options?.instCode || '').toUpperCase();
+    : String(options?.institution || options?.tenant || options?.instCode || (typeof globalThis !== 'undefined' ? globalThis.__TOPSCORE_ACTIVE_INSTITUTION__ : '') || '').toUpperCase();
 
   // TOP (Top Occupational Program) Scale: 100 ★ | 90-99 A | 70-89 B | 60-69 C | 30-59 D | 0-29 E
-  if (inst === 'TOP' || (typeof options === 'object' && options?.isTop)) {
+  if (inst === 'TOP' || inst.includes('TOP OCCUPATIONAL') || (typeof options === 'object' && options?.isTop)) {
     if (pct >= 90) return 'A';
     if (pct >= 70) return 'B';
     if (pct >= 60) return 'C';
@@ -1243,7 +1243,7 @@ export const DEFAULT_COLOR_SYSTEM = Object.freeze({
   rainbow3: '#FFFF00', // Pip 3: Kuning
   rainbow4: '#00c000', // Pip 4: Hijau
   rainbow5: '#38bdf8', // Pip 5: Biru
-  rainbow6: '#38bdf8', // Pip 6: Nila
+  rainbow6: '#4f46e5', // Pip 6: Nila (Indigo)
   rainbow7: '#a855f7', // Pip 7: Ungu Spektrum (Tetap Ungu)
 
   // 5. Academic Grade Scale (Rapor Siswa)
@@ -1477,7 +1477,7 @@ export const DEFAULT_INTERFACE_SYSTEM = Object.freeze({
     bgSidebar: '#0F172A',
     bgCard: '#121c35',
     bgStudent: '#060911',
-    bgBanner: '#030a12',
+    bgBanner: '#000000',
     borderOpacity: '0.08',
     glowIntensity: '1.0'
   }
@@ -1584,9 +1584,9 @@ export function getGradeColorByScore(percentage, options = {}) {
   if (isNaN(p) || p < 0) return '#94a3b8';
   const inst = typeof options === 'string'
     ? options.toUpperCase()
-    : String(options?.institution || options?.tenant || options?.instCode || '').toUpperCase();
+    : String(options?.institution || options?.tenant || options?.instCode || (typeof globalThis !== 'undefined' ? globalThis.__TOPSCORE_ACTIVE_INSTITUTION__ : '') || '').toUpperCase();
 
-  if (inst === 'TOP' || (typeof options === 'object' && options?.isTop)) {
+  if (inst === 'TOP' || inst.includes('TOP OCCUPATIONAL') || (typeof options === 'object' && options?.isTop)) {
     if (p >= 90) return TOPSCORE_COLORS.A; // 90%–100% uses Pure Green; purple is reserved for ★ and Result LEGEND
     if (p >= 70) return TOPSCORE_COLORS.B;
     if (p >= 60) return TOPSCORE_COLORS.C;
@@ -2036,6 +2036,13 @@ export function computeMilestoneExamMastery(examEntries = [], allClassExams = []
   };
 
   const getExpectedMax = (t) => {
+    const isDyn = Boolean(t?.is_dynamic_shell || t?.payload?.is_dynamic_shell);
+    const shell = String(t?.shell_code || t?.payload?.shell_code || '');
+    const isLvl0 = t?.levels?.level_number === 0 || /^(SHRT|EVNK|TPTC)-/i.test(shell);
+    if (isDyn && isLvl0 && !t?.payload?.custom_question_limit) {
+      const storedQ = Number(t?.payload?.total_questions || t?.total_questions || 0);
+      if (storedQ <= 40) return isExam(t) ? 120 : 30;
+    }
     if (t.payload?.total_questions) return Number(t.payload.total_questions);
     if (t.total_questions) return Number(t.total_questions);
     const ord = Number(t.display_order || 0);

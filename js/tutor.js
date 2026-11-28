@@ -1469,7 +1469,7 @@ function unselectClass() {
 async function onLevelChanged() {
   const grid = document.getElementById('class-matrix-grid');
   if (!grid) return;
-  grid.innerHTML = '<div style="font-size:11px;color:#94a3b8;grid-column:1/-1;text-align:center;">Loading classes...</div>';
+  grid.innerHTML = '<div style="font-size: 12px;color:#94a3b8;grid-column:1/-1;text-align:center;">Loading classes...</div>';
 
   const targetLevel = _levels.find(l => l.level_number === _selectedLevelNumber);
   const targetLevelId = targetLevel?.id;
@@ -1887,7 +1887,7 @@ function openExamSelectionModal() {
       <div class="theme-test-card-frame" style="border:1px solid rgba(255,45,135,0.4); background:#0f172a; border-radius:8px; padding:14px; display:flex; flex-direction:column; gap:10px; width:100%; box-sizing:border-box;">
         <!-- Top Line: Theme Badge + Readiness -->
         <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid rgba(255,255,255,0.08); padding-bottom:8px;">
-          <span style="font-size:13px; font-weight:800; color:#ff2d87; text-transform:uppercase; letter-spacing:0.04em;">
+          <span style="font-size: 12px; font-weight:800; color:#ff2d87; text-transform:uppercase; letter-spacing:0.04em;">
             ${themeCode} - ${topicName}
           </span>
           <span style="font-size:12px; font-weight:800; padding:2px 8px; border-radius:4px; background:rgba(255,255,0,0.15); color:var(--grade-c, #ffff00); border:1px solid rgba(255,255,0,0.3);">
@@ -1896,7 +1896,7 @@ function openExamSelectionModal() {
         </div>
 
         <!-- Title -->
-        <div style="font-size:13px; font-weight:700; color:#38bdf8; line-height:1.4;">
+        <div style="font-size: 12px; font-weight:700; color:#38bdf8; line-height:1.4;">
           ${activeTest.title}
         </div>
 
@@ -2544,7 +2544,7 @@ function openRubricGuideModal(exam, targetInput = null, studentName = '') {
 
   // Equivalence Banner
   html += `
-    <div style="background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.08); border-radius:8px; padding:8px 12px; margin-bottom:4px; font-size:11px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+    <div style="background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.08); border-radius:8px; padding:8px 12px; margin-bottom:4px; font-size: 12px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
       <span style="color:#94a3b8; font-weight:700;">CEC PREDICATE SCALE:</span>
       <span style="color:#ff0000; font-weight:800;">1: LESS (20%)</span>
       <span style="color:#ff0000; font-weight:800;">2: LESS (40%)</span>
@@ -2562,7 +2562,7 @@ function openRubricGuideModal(exam, targetInput = null, studentName = '') {
           <div class="rubric-score-info">
             <div style="display:flex; align-items:center; gap:8px;">
               <span class="rubric-predicate-badge" style="color:${ind.color};">${ind.predicate} (${ind.score * 20}%)</span>
-              <span style="font-size:10px; color:#94a3b8; font-weight:600;">Grade ${ind.grade}</span>
+              <span style="font-size: 12px; color:#94a3b8; font-weight:600;">Grade ${ind.grade}</span>
             </div>
             <div class="rubric-desc-text">${escHtml(ind.text)}</div>
           </div>
@@ -2577,10 +2577,10 @@ function openRubricGuideModal(exam, targetInput = null, studentName = '') {
       p.indicators.forEach(ind => {
         html += `
           <div class="rubric-score-card" data-score="${ind.score}" style="border-left: 4px solid ${ind.color} !important; padding:6px 10px !important;">
-            <div class="rubric-score-num" style="font-size:15px; width:26px; height:26px; color:${ind.color};">${ind.score}</div>
+            <div class="rubric-score-num" style="font-size: 16px; width:26px; height:26px; color:${ind.color};">${ind.score}</div>
             <div class="rubric-score-info">
-              <span class="rubric-predicate-badge" style="color:${ind.color}; font-size:10px;">${ind.predicate}</span>
-              <div class="rubric-desc-text" style="font-size:11px;">${escHtml(ind.text)}</div>
+              <span class="rubric-predicate-badge" style="color:${ind.color}; font-size: 12px;">${ind.predicate}</span>
+              <div class="rubric-desc-text" style="font-size: 12px;">${escHtml(ind.text)}</div>
             </div>
           </div>
         `;
@@ -2932,7 +2932,7 @@ function renderGradeMatrix() {
     let thHtml = '<tr><th class="th-student-name">STUDENT NAME</th>';
     exams.forEach(e => {
       const hasRub = !!e.rubric;
-      const rubIcon = hasRub ? ' <span style="font-size:10px; color:#38bdf8;" title="View Rubric Guide">ℹ️</span>' : '';
+      const rubIcon = hasRub ? ' <span style="font-size: 12px; color:#38bdf8;" title="View Rubric Guide">ℹ️</span>' : '';
       thHtml += `<th class="th-exam-score" style="text-align:center; min-width:44px; cursor:${hasRub ? 'pointer' : 'default'};" title="${e.title}" data-exam-key="${e.key}">${e.label}${rubIcon}</th>`;
     });
     thHtml += '</tr>';
@@ -2957,7 +2957,7 @@ function renderGradeMatrix() {
     const colCount = 1 + (exams ? exams.length : 0);
     const tr = document.createElement('tr');
     tr.innerHTML = `
-      <td colspan="${colCount}" class="table-empty-row" style="text-align:center; padding: 36px 12px !important; color: #94a3b8; font-size: 13px; font-weight: 700;">
+      <td colspan="${colCount}" class="table-empty-row" style="text-align:center; padding: 36px 12px !important; color: #94a3b8; font-size: 12px; font-weight: 700;">
         No active students enrolled in Level ${_gradeLevelNumber}
       </td>
     `;
@@ -3089,7 +3089,7 @@ function renderFinesTable() {
   if (students.length === 0) {
     const tr = document.createElement('tr');
     tr.innerHTML = `
-      <td colspan="4" class="table-empty-row" style="text-align:center; padding: 36px 12px !important; color: #94a3b8; font-size: 13px; font-weight: 700;">
+      <td colspan="4" class="table-empty-row" style="text-align:center; padding: 36px 12px !important; color: #94a3b8; font-size: 12px; font-weight: 700;">
         No active students enrolled in Level ${_finesLevelNumber}
       </td>
     `;
@@ -3283,7 +3283,7 @@ function renderPaymentTable() {
   if (students.length === 0) {
     const tr = document.createElement('tr');
     tr.innerHTML = `
-      <td colspan="4" class="table-empty-row" style="text-align:center; padding: 36px 12px !important; color: #94a3b8; font-size: 13px; font-weight: 700;">
+      <td colspan="4" class="table-empty-row" style="text-align:center; padding: 36px 12px !important; color: #94a3b8; font-size: 12px; font-weight: 700;">
         No active students enrolled in Level ${_finesLevelNumber}
       </td>
     `;

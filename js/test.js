@@ -2694,7 +2694,7 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
         <div style="width:100%; max-width:360px; background:linear-gradient(180deg, rgba(20,32,58,0.95) 0%, rgba(10,16,30,0.98) 100%); border:1.5px solid ${accentColor}; border-radius:16px; padding:24px 20px; text-align:center; display:flex; flex-direction:column; gap:14px; box-shadow:0 20px 60px rgba(0,0,0,0.6);">
           <div style="font-size:28px; font-weight:900; letter-spacing:0.04em; color:${accentColor}; line-height:1.15;">${headline}</div>
           <div style="font-size:14px; font-weight:600; color:#cbd5e1; line-height:1.4;">${subtitle}</div>
-          <button type="button" id="tc-phase-splash-btn" style="margin-top:6px; height:44px; border-radius:10px; border:none; background:${accentColor}; color:#090d16; font-size:15px; font-weight:800; cursor:pointer;">${btnLabel}</button>
+          <button type="button" id="tc-phase-splash-btn" style="margin-top:6px; height:44px; border-radius:10px; border:none; background:${accentColor}; color:#090d16; font-size: 16px; font-weight:800; cursor:pointer;">${btnLabel}</button>
         </div>
       `;
       document.body.appendChild(ov);
@@ -2973,19 +2973,19 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
         metadataTable.innerHTML = `
           <!-- Row 1 Left: Theme name only -->
           <div style="height:100%; min-height:100%; max-height:100%; display:flex; align-items:center; justify-content:center; padding:0 8px; background:rgba(15, 23, 42, 0.75); border:1px solid rgba(255, 255, 255, 0.08); border-radius:6px; box-sizing:border-box; backdrop-filter:blur(10px);">
-            <span style="color:#38bdf8; font-size:12px; font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; width:100%; text-align:center;" title="${escapeHtml(displayTheme)}">${escapeHtml(displayTheme)}</span>
+            <span style="color:#38bdf8; font-size:12px; font-weight:700; overflow:hidden; white-space:nowrap; width:100%; text-align:center;" title="${escapeHtml(displayTheme)}">${escapeHtml(displayTheme)}</span>
           </div>
           <!-- Row 1 Right: Category name only -->
           <div style="height:100%; min-height:100%; max-height:100%; display:flex; align-items:center; justify-content:center; padding:0 8px; background:rgba(15, 23, 42, 0.75); border:1px solid rgba(255, 255, 255, 0.08); border-radius:6px; box-sizing:border-box; backdrop-filter:blur(10px);">
-            <span style="color:var(--grade-a); font-size:12px; font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; width:100%; text-align:center;" title="${escapeHtml(displayCategory)}">${escapeHtml(displayCategory)}</span>
+            <span style="color:var(--grade-a); font-size:12px; font-weight:700; overflow:hidden; white-space:nowrap; width:100%; text-align:center;" title="${escapeHtml(displayCategory)}">${escapeHtml(displayCategory)}</span>
           </div>
           <!-- Row 2 Left: Topic name only -->
           <div style="height:100%; min-height:100%; max-height:100%; display:flex; align-items:center; justify-content:center; padding:0 8px; background:rgba(15, 23, 42, 0.75); border:1px solid rgba(255, 255, 255, 0.08); border-radius:6px; box-sizing:border-box; backdrop-filter:blur(10px);">
-            <span style="color:#f8fafc; font-size:12px; font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; width:100%; text-align:center;" title="${escapeHtml(displayTopic)}">${escapeHtml(displayTopic)}</span>
+            <span style="color:#f8fafc; font-size:12px; font-weight:700; overflow:hidden; white-space:nowrap; width:100%; text-align:center;" title="${escapeHtml(displayTopic)}">${escapeHtml(displayTopic)}</span>
           </div>
           <!-- Row 2 Right: Type name only -->
           <div style="height:100%; min-height:100%; max-height:100%; display:flex; align-items:center; justify-content:center; padding:0 8px; background:rgba(15, 23, 42, 0.75); border:1px solid rgba(255, 255, 255, 0.08); border-radius:6px; box-sizing:border-box; backdrop-filter:blur(10px);">
-            <span style="color:#cbd5e1; font-size:12px; font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; width:100%; text-align:center;" title="${escapeHtml(displayType)}">${escapeHtml(displayType)}</span>
+            <span style="color:#cbd5e1; font-size:12px; font-weight:700; overflow:hidden; white-space:nowrap; width:100%; text-align:center;" title="${escapeHtml(displayType)}">${escapeHtml(displayType)}</span>
           </div>
         `;
         main.appendChild(metadataTable);
@@ -3038,16 +3038,16 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
         metadataTable.style.cssText = 'width:100% !important; max-width:440px !important; flex:1 1 0 !important; min-height:32px !important; max-height:42px !important; display:grid; grid-template-columns:1fr 1fr; grid-template-rows:1fr 1fr; gap:3px; align-items:center; box-sizing:border-box; margin:0 auto !important;';
         metadataTable.innerHTML = `
           <div style="height:100%; min-height:100%; max-height:100%; display:flex; align-items:center; justify-content:center; padding:0 8px; background:rgba(15, 23, 42, 0.75); border:1px solid rgba(255, 255, 255, 0.08); border-radius:6px; box-sizing:border-box; backdrop-filter:blur(10px);">
-            <span style="color:#38bdf8; font-size:12px; font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; width:100%; text-align:center;" title="${escapeHtml(displayTheme)}">${escapeHtml(displayTheme)}</span>
+            <span style="color:#38bdf8; font-size:12px; font-weight:700; overflow:hidden; white-space:nowrap; width:100%; text-align:center;" title="${escapeHtml(displayTheme)}">${escapeHtml(displayTheme)}</span>
           </div>
           <div style="height:100%; min-height:100%; max-height:100%; display:flex; align-items:center; justify-content:center; padding:0 8px; background:rgba(15, 23, 42, 0.75); border:1px solid rgba(255, 255, 255, 0.08); border-radius:6px; box-sizing:border-box; backdrop-filter:blur(10px);">
-            <span style="color:var(--grade-a); font-size:12px; font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; width:100%; text-align:center;" title="${escapeHtml(displayCategory)}">${escapeHtml(displayCategory)}</span>
+            <span style="color:var(--grade-a); font-size:12px; font-weight:700; overflow:hidden; white-space:nowrap; width:100%; text-align:center;" title="${escapeHtml(displayCategory)}">${escapeHtml(displayCategory)}</span>
           </div>
           <div style="height:100%; min-height:100%; max-height:100%; display:flex; align-items:center; justify-content:center; padding:0 8px; background:rgba(15, 23, 42, 0.75); border:1px solid rgba(255, 255, 255, 0.08); border-radius:6px; box-sizing:border-box; backdrop-filter:blur(10px);">
-            <span style="color:#f8fafc; font-size:12px; font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; width:100%; text-align:center;" title="${escapeHtml(displayTopic)}">${escapeHtml(displayTopic)}</span>
+            <span style="color:#f8fafc; font-size:12px; font-weight:700; overflow:hidden; white-space:nowrap; width:100%; text-align:center;" title="${escapeHtml(displayTopic)}">${escapeHtml(displayTopic)}</span>
           </div>
           <div style="height:100%; min-height:100%; max-height:100%; display:flex; align-items:center; justify-content:center; padding:0 8px; background:rgba(15, 23, 42, 0.75); border:1px solid rgba(255, 255, 255, 0.08); border-radius:6px; box-sizing:border-box; backdrop-filter:blur(10px);">
-            <span style="color:#cbd5e1; font-size:12px; font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; width:100%; text-align:center;" title="${escapeHtml(displayType)}">${escapeHtml(displayType)}</span>
+            <span style="color:#cbd5e1; font-size:12px; font-weight:700; overflow:hidden; white-space:nowrap; width:100%; text-align:center;" title="${escapeHtml(displayType)}">${escapeHtml(displayType)}</span>
           </div>
         `;
         main.appendChild(metadataTable);
@@ -3092,9 +3092,6 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
 
           renderSpeech(answerArea, controlArea, row, savedAnswer, snap);
         } else if (answerType === 'multiple_choice' || answerType === 'selection' || answerType === 'recognition') {
-          // Allow questionBox to expand cleanly when options panel shrinks to fit 4-5 options
-          questionBox.style.setProperty('flex', '1 1 0', 'important');
-
           // Place Prev / Answered / Next bar below the question box and above the options
           if (parkedBottomBar) {
             parkedBottomBar.style.display = 'flex';
@@ -3109,7 +3106,7 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
           answerArea = document.createElement('div');
           answerArea.id = 'answer-container-mc';
           answerArea.className = 'w-full flex flex-col';
-          answerArea.style.cssText = 'width:100% !important; max-width:440px !important; flex:0 1 auto !important; min-height:28px !important; overflow-y:auto; margin:0 auto !important; display:flex; flex-direction:column; justify-content:flex-start; gap:10px; padding:10px; background:linear-gradient(180deg, rgba(20, 32, 58, 0.75) 0%, rgba(13, 20, 36, 0.9) 100%); border:1px solid rgba(255, 255, 255, 0.12); border-radius:14px; -webkit-overflow-scrolling:touch; box-sizing:border-box; box-shadow:0 8px 32px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.08); backdrop-filter:blur(16px); margin-bottom:6px !important;';
+          answerArea.style.cssText = 'width:100% !important; max-width:440px !important; flex:6 1 0 !important; min-height:28px !important; overflow-y:auto; margin:0 auto !important; display:flex; flex-direction:column; justify-content:flex-start; gap:10px; padding:10px; background:linear-gradient(180deg, rgba(20, 32, 58, 0.75) 0%, rgba(13, 20, 36, 0.9) 100%); border:1px solid rgba(255, 255, 255, 0.12); border-radius:14px; -webkit-overflow-scrolling:touch; box-sizing:border-box; box-shadow:0 8px 32px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.08); backdrop-filter:blur(16px);';
           main.appendChild(answerArea);
 
           renderMC(answerArea, row, savedAnswer, snap);
@@ -3118,7 +3115,7 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
           answerArea = document.createElement('div');
           answerArea.id = 'answer-container-chips';
           answerArea.className = 'w-full flex flex-col';
-          answerArea.style.cssText = 'width:100% !important; max-width:440px !important; flex:6 1 0 !important; min-height:28px !important; overflow-y:auto; margin:0 auto !important; display:flex; flex-direction:column; justify-content:space-between; gap:clamp(4px, 0.8vh, 8px); padding:13px 8px; background:linear-gradient(180deg, rgba(20, 32, 58, 0.75) 0%, rgba(13, 20, 36, 0.9) 100%); border:1px solid rgba(255, 255, 255, 0.12); border-radius:14px; -webkit-overflow-scrolling:touch; box-sizing:border-box; box-shadow:0 8px 32px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.08); backdrop-filter:blur(16px); margin-bottom:6px !important;';
+          answerArea.style.cssText = 'width:100% !important; max-width:440px !important; flex:6 1 0 !important; min-height:28px !important; overflow-y:auto; margin:0 auto !important; display:flex; flex-direction:column; justify-content:space-between; gap:clamp(4px, 0.8vh, 8px); padding:13px 8px; background:linear-gradient(180deg, rgba(20, 32, 58, 0.75) 0%, rgba(13, 20, 36, 0.9) 100%); border:1px solid rgba(255, 255, 255, 0.12); border-radius:14px; -webkit-overflow-scrolling:touch; box-sizing:border-box; box-shadow:0 8px 32px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.08); backdrop-filter:blur(16px);';
           main.appendChild(answerArea);
 
           renderPhraseChips(answerArea, row, savedAnswer, snap);
@@ -3966,7 +3963,7 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
 
       // Header: Formula Pattern Pill
       const formulaPill = document.createElement('div');
-      formulaPill.style.cssText = 'font-size:12px; font-weight:800; color:var(--grade-star, #a855f7); letter-spacing:0.04em; background:rgba(192, 132, 252, 0.14); border:1px solid var(--grade-star, #a855f7); border-radius:6px; padding:2px 8px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:95%; text-align:center;';
+      formulaPill.style.cssText = 'font-size:12px; font-weight:800; color:var(--grade-star, #a855f7); letter-spacing:0.04em; background:rgba(192, 132, 252, 0.14); border:1px solid var(--grade-star, #a855f7); border-radius:6px; padding:2px 8px; white-space:nowrap; overflow:hidden; max-width:95%; text-align:center;';
       formulaPill.textContent = `Formula: ${formulaPattern}`;
       card2.appendChild(formulaPill);
 
@@ -3981,7 +3978,7 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
       // Bottom Live Validator Strip
       const validatorCard = document.createElement('div');
       validatorCard.id = `desc-validator-${row.id}`;
-      validatorCard.style.cssText = 'width:100%; border-radius:6px; padding:4px 8px; font-size:12px; line-height:1.25; box-sizing:border-box; text-align:center; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;';
+      validatorCard.style.cssText = 'width:100%; border-radius:6px; padding:4px 8px; font-size:12px; line-height:1.25; box-sizing:border-box; text-align:center; overflow:hidden; white-space:nowrap;';
       card2.appendChild(validatorCard);
 
       main.appendChild(card2);

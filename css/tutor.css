@@ -74,7 +74,7 @@ body.theme-light .tutor-header {
 }
 
 .tutor-brand-title {
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 800;
   letter-spacing: -0.2px;
   color: #ffffff;
@@ -84,7 +84,7 @@ body.theme-light .tutor-header {
 }
 
 .tutor-header-class-name {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 800;
   color: var(--primary-tactical, #38bdf8);
   letter-spacing: 0.2px;
@@ -95,7 +95,7 @@ body.theme-light .tutor-header {
 }
 
 .tutor-sub-title {
-  font-size: 9px;
+  font-size: 12px;
   font-weight: 700;
   color: var(--primary-tactical, #38bdf8);
   letter-spacing: 0.5px;
@@ -127,7 +127,7 @@ body.theme-light .tutor-header {
   border: none;
   border-radius: 4px;
   color: #94a3b8;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 800;
   padding: 3px 7px;
   cursor: pointer;
@@ -160,7 +160,7 @@ body.theme-light .tutor-header {
   cursor: pointer;
   padding: 0;
   transition: all 0.2s ease;
-  font-size: 13px;
+  font-size: 12px;
   line-height: 1;
 }
 
@@ -186,7 +186,7 @@ body.theme-light .tutor-header {
   border: none;
   background: transparent;
   color: #94a3b8;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 800;
   padding: 3px 7px;
   border-radius: 4px;
@@ -208,7 +208,7 @@ body.theme-light .tutor-header {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 800;
   padding: 3px 7px;
   border-radius: 20px;
@@ -280,7 +280,7 @@ body.theme-light .tutor-header {
   background: transparent !important;
   border: none !important;
   font-family: 'Inter', sans-serif !important;
-  font-size: 11px !important;
+  font-size: 12px !important;
   font-weight: 700 !important;
   letter-spacing: 0.6px !important;
   text-transform: uppercase !important;
@@ -352,7 +352,7 @@ body.theme-light .tutor-header {
   border: 1px solid rgba(255, 255, 255, 0.12) !important;
   color: #94a3b8 !important;
   font-family: 'Inter', sans-serif !important;
-  font-size: 11px !important;
+  font-size: 12px !important;
   font-weight: 800 !important;
   letter-spacing: 0.5px !important;
   text-transform: uppercase !important;
@@ -393,7 +393,7 @@ body.theme-light .tutor-header {
   border-radius: 4px !important;
   color: #94a3b8 !important;
   font-family: 'Inter', sans-serif !important;
-  font-size: 11px !important;
+  font-size: 12px !important;
   font-weight: 800 !important;
   letter-spacing: 0.04em !important;
   text-transform: uppercase !important;
@@ -464,7 +464,7 @@ body.theme-light .tutor-header {
 
 #tutor-app-container .tab-badge,
 .tab-badge {
-  font-size: 10px !important;
+  font-size: 12px !important;
   font-weight: 800 !important;
   padding: 1px 6px !important;
   border-radius: 10px !important;
@@ -549,7 +549,7 @@ body.theme-light .tutor-header {
 }
 
 .tutor-card-meta {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   color: #64748b;
 }
@@ -563,14 +563,14 @@ body.theme-light .tutor-header {
 }
 
 .tutor-sublabel-title {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 800;
   color: #e2e8f0;
   letter-spacing: -0.2px;
 }
 
 .tutor-sublabel-meta {
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 700;
   color: #64748b;
   letter-spacing: 0.2px;
@@ -599,12 +599,12 @@ body.theme-light .tutor-header {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 15px;
+  font-size: 16px;
   flex-shrink: 0;
 }
 
 .institution-name {
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 800;
   color: #ffffff;
   letter-spacing: -0.2px;
@@ -656,7 +656,7 @@ body.theme-light .tutor-header {
 }
 
 .tutor-banner-nickname {
-  font-size: 15px !important;
+  font-size: 16px !important;
   font-weight: 900 !important;
   letter-spacing: -0.2px !important;
   line-height: 1.2 !important;
@@ -918,7 +918,7 @@ body.theme-light .tutor-header {
   gap: 6px;
   align-items: center;
   padding: 4px 8px;
-  font-size: 11px !important;
+  font-size: 12px !important;
   font-weight: 700;
   color: #94a3b8;
   letter-spacing: 0.5px;
@@ -980,7 +980,7 @@ body.theme-light .tutor-header {
 }
 
 .panel-class-code {
-  font-size: 11px !important;
+  font-size: 12px !important;
   font-weight: 400 !important;
   color: #94a3b8;
   letter-spacing: 0.3px;
@@ -992,7 +992,7 @@ body.theme-light .tutor-header {
 
 /* Col 2: TIME */
 .panel-col-time {
-  font-size: 11px !important;
+  font-size: 12px !important;
   font-weight: 500 !important;
   color: #94a3b8;
   font-variant-numeric: tabular-nums;
@@ -1002,7 +1002,7 @@ body.theme-light .tutor-header {
 
 /* Col 3: ROOM (Badge Pill) */
 .panel-col-room {
-  font-size: 11px !important;
+  font-size: 12px !important;
   font-weight: 700 !important;
   color: #38bdf8;
   background: rgba(56, 189, 248, 0.12);
@@ -1047,13 +1047,13 @@ body.theme-light .tutor-header {
 }
 
 .sel-class-name {
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 800;
   color: #ffffff;
 }
 
 .sel-class-code {
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 700;
   color: var(--primary-tactical, #38bdf8);
 }
@@ -1065,7 +1065,7 @@ body.theme-light .tutor-header {
 }
 
 .sel-class-sched {
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 700;
   color: #cbd5e1;
 }
@@ -1074,7 +1074,7 @@ body.theme-light .tutor-header {
   background: rgba(255, 255, 255, 0.12);
   border: 1px solid rgba(255, 255, 255, 0.25);
   color: #ffffff;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 800;
   padding: 3px 8px;
   border-radius: 5px;
@@ -1106,7 +1106,7 @@ body.theme-light .tutor-header {
   border-radius: 8px;
   background: rgba(22, 163, 74, 0.08) !important;
   color: rgba(134, 239, 172, 0.65) !important;
-  font-size: 13px !important;
+  font-size: 12px !important;
   font-weight: 800 !important;
   letter-spacing: 0.5px;
   text-transform: uppercase;
@@ -1140,7 +1140,7 @@ body.theme-light .tutor-header {
   border-radius: 8px;
   background: rgba(234, 88, 12, 0.08) !important;
   color: rgba(253, 186, 116, 0.65) !important;
-  font-size: 13px !important;
+  font-size: 12px !important;
   font-weight: 800 !important;
   letter-spacing: 0.5px;
   text-transform: uppercase;
@@ -1255,7 +1255,7 @@ body.theme-light .tutor-header {
 }
 
 .session-target-summary {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   color: #cbd5e1;
   text-align: center;
@@ -1268,7 +1268,7 @@ body.theme-light .tutor-header {
   border-radius: 10px;
   background: linear-gradient(135deg, var(--grade-a, #00c000) 0%, var(--grade-a, #00c000) 100%);
   color: #ffffff;
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 900;
   letter-spacing: 0.6px;
   text-transform: uppercase;
@@ -1402,7 +1402,7 @@ body.in-arena-session #blade-attendance {
 }
 
 .arena-mini-card .mini-card-lbl {
-  font-size: 10px !important;
+  font-size: 12px !important;
   font-weight: 700 !important;
   color: #94a3b8 !important;
   text-transform: uppercase !important;
@@ -1424,7 +1424,7 @@ body.in-arena-session #blade-attendance {
   height: 22px !important;
   text-align: center !important;
   font-weight: 900 !important;
-  font-size: 13px !important;
+  font-size: 12px !important;
   color: #38bdf8 !important;
   background: rgba(0, 0, 0, 0.45) !important;
   border: 1px solid rgba(56, 189, 248, 0.45) !important;
@@ -1454,7 +1454,7 @@ body.in-arena-session #blade-attendance {
 }
 
 .arena-mini-card .session-time-icon {
-  font-size: 10px !important;
+  font-size: 12px !important;
   color: #94a3b8 !important;
 }
 
@@ -1483,14 +1483,14 @@ body.in-arena-session #blade-attendance {
   border-radius: 5px !important;
   height: 22px !important;
   box-sizing: border-box !important;
-  font-size: 11px !important;
+  font-size: 12px !important;
   font-weight: 800 !important;
   cursor: default !important;
 }
 
 .stat-pill .stat-letter {
   font-weight: 900 !important;
-  font-size: 11px !important;
+  font-size: 12px !important;
 }
 
 .stat-pill .stat-count {
@@ -1634,12 +1634,12 @@ body.in-arena-session #blade-attendance {
 }
 
 .session-time-panel-neutral .session-time-icon {
-  font-size: 11px !important;
+  font-size: 12px !important;
   color: #94a3b8 !important;
 }
 
 .session-time-panel-neutral .arena-session-timer {
-  font-size: 13px !important;
+  font-size: 12px !important;
   font-weight: 800 !important;
   font-variant-numeric: tabular-nums !important;
   color: #e2e8f0 !important;
@@ -1687,7 +1687,7 @@ body.in-arena-session #blade-attendance {
 
 .arena-bottom-controls-bar .ctrl-title {
   display: block !important;
-  font-size: 13px !important;
+  font-size: 12px !important;
   font-weight: 800 !important;
   line-height: 1 !important;
   letter-spacing: 0.5px !important;
@@ -1791,7 +1791,7 @@ body.theme-light .arena-mini-card {
 }
 
 .arena-present-counter {
-  font-size: 11px !important;
+  font-size: 12px !important;
   font-weight: 700 !important;
   color: #94a3b8 !important;
 }
@@ -1816,7 +1816,7 @@ body.theme-light .arena-mini-card {
   width: 100% !important;
   table-layout: fixed !important; /* Strict fixed column proportion */
   border-collapse: collapse !important;
-  font-size: 11px !important;
+  font-size: 12px !important;
   text-align: center !important;
   box-sizing: border-box !important;
   background: #0b1222 !important;
@@ -1832,7 +1832,7 @@ body.theme-light .arena-mini-card {
   padding: 0 4px !important;
   background: #0f172a !important;
   color: #94a3b8 !important;
-  font-size: 11px !important;
+  font-size: 12px !important;
   font-weight: 800 !important;
   letter-spacing: 0.5px !important;
   text-transform: uppercase !important;
@@ -1851,7 +1851,7 @@ body.theme-light .arena-mini-card {
   width: 60% !important;
   text-align: left !important;
   padding-left: 10px !important;
-  font-size: 11px !important;
+  font-size: 12px !important;
   color: #f8fafc !important;
 }
 
@@ -1922,7 +1922,7 @@ body.theme-light .arena-mini-card {
   width: 60% !important;
   text-align: left !important;
   padding: 0 10px !important;
-  font-size: 11.5px !important;
+  font-size: 12px !important;
   font-weight: 700 !important;
   letter-spacing: -0.2px !important;
   color: #f1f5f9 !important;
@@ -2019,14 +2019,14 @@ body.theme-light .arena-mini-card {
 }
 
 .kpi-label {
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 700;
   text-transform: uppercase;
   color: #64748b;
 }
 
 .kpi-value {
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 800;
   white-space: nowrap;
 }
@@ -2052,13 +2052,13 @@ body.theme-light .arena-mini-card {
 }
 
 .violation-student-name {
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 700;
   color: #ffffff;
 }
 
 .violation-words-badge {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   color: #94a3b8;
   background: rgba(255, 255, 255, 0.06);
@@ -2083,7 +2083,7 @@ body.theme-light .arena-mini-card {
 }
 
 .col-header-text {
-  font-size: 9px;
+  font-size: 12px;
   font-weight: 700;
   color: #64748b;
   text-transform: uppercase;
@@ -2111,7 +2111,7 @@ body.theme-light .arena-mini-card {
   border: 1px solid rgba(255, 255, 255, 0.12);
   border-radius: 6px;
   color: #e2e8f0;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   cursor: pointer;
   transition: all 0.15s ease;
@@ -2129,7 +2129,7 @@ body.theme-light .arena-mini-card {
   border: 1px solid rgba(0, 192, 0, 0.4);
   color: var(--grade-a, #00c000ff);
   border-radius: 6px;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 800;
   cursor: pointer;
   text-transform: uppercase;
@@ -2172,7 +2172,7 @@ body.theme-light .arena-mini-card {
 }
 
 .tutor-modal-title {
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 800;
   color: #ffffff;
   display: flex;
@@ -2181,7 +2181,7 @@ body.theme-light .arena-mini-card {
 }
 
 .tutor-modal-body {
-  font-size: 13px;
+  font-size: 12px;
   color: #cbd5e1;
   line-height: 1.5;
 }
@@ -2198,7 +2198,7 @@ body.theme-light .arena-mini-card {
   border: 1px solid rgba(255, 255, 255, 0.12);
   border-radius: 8px;
   color: #cbd5e1;
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 700;
   cursor: pointer;
 }
@@ -2210,7 +2210,7 @@ body.theme-light .arena-mini-card {
   border: none;
   border-radius: 8px;
   color: #ffffff;
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 800;
   cursor: pointer;
 }
@@ -2222,7 +2222,7 @@ body.theme-light .arena-mini-card {
   border: none;
   border-radius: 8px;
   color: #ffffff;
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 800;
   cursor: pointer;
 }
@@ -2262,7 +2262,7 @@ body.theme-light .arena-mini-card {
 
 .component-selector-title {
   font-family: var(--fm-font-display, 'Inter', sans-serif) !important;
-  font-size: 15px !important;
+  font-size: 16px !important;
   font-weight: 800 !important;
   letter-spacing: 0.04em !important;
   text-transform: uppercase !important;
@@ -2354,7 +2354,7 @@ body.theme-light .arena-mini-card {
 
 .component-card-title {
   font-family: var(--fm-font-display, 'Inter', sans-serif) !important;
-  font-size: 13px !important;
+  font-size: 12px !important;
   font-weight: 800 !important;
   letter-spacing: 0.04em !important;
   text-transform: uppercase !important;
@@ -2367,7 +2367,7 @@ body.theme-light .arena-mini-card {
 
 .component-card-status {
   font-family: var(--fm-font-display, 'Inter', sans-serif) !important;
-  font-size: 11px !important;
+  font-size: 12px !important;
   font-weight: 800 !important;
   color: var(--grade-d, #ff8c00) !important;
   background: rgba(234, 88, 12, 0.15) !important;
@@ -2391,7 +2391,7 @@ body.theme-light .arena-mini-card {
   align-items: center !important;
   justify-content: space-between !important;
   font-family: var(--fm-font-display, 'Inter', sans-serif) !important;
-  font-size: 11px !important;
+  font-size: 12px !important;
   font-weight: 700 !important;
   color: #94a3b8 !important;
   height: 22px !important;
@@ -2432,7 +2432,7 @@ body.theme-light .arena-mini-card {
   justify-content: center !important;
   text-align: center !important;
   padding: 0 12px !important;
-  background: rgba(6, 11, 24, 0.98) !important;
+  background: var(--fm-bg-banner, #000000) !important;
   border-top: 1px solid rgba(255, 255, 255, 0.08) !important;
   font-size: 12px !important;
   letter-spacing: 0.5px !important;
@@ -3403,7 +3403,7 @@ body.blade-discipline-active .tutor-blade-container {
   padding: 0 8px !important;
   border-radius: 4px !important;
   font-family: 'Inter', sans-serif !important;
-  font-size: 11px !important;
+  font-size: 12px !important;
   font-weight: 700 !important;
   background: rgba(255, 255, 255, 0.05) !important;
   border: 1px solid rgba(255, 255, 255, 0.12) !important;
@@ -3473,7 +3473,7 @@ body.theme-light .payment-datagrid-table thead th {
   text-overflow: ellipsis !important;
   text-align: left !important;
   padding: 0 8px !important;
-  font-size: 11.5px !important;
+  font-size: 12px !important;
   font-weight: 700 !important;
   color: #f1f5f9 !important;
 }
@@ -3498,7 +3498,7 @@ body.theme-light .grade-datagrid-table thead th.th-student-name {
 .grade-datagrid-table th.th-exam-score {
   text-align: center !important;
   padding: 0 4px !important;
-  font-size: 11px !important;
+  font-size: 12px !important;
   font-weight: 800 !important;
   letter-spacing: 0.3px !important;
   white-space: nowrap !important;
@@ -3596,7 +3596,7 @@ body.theme-light .grade-datagrid-table thead th.th-student-name {
   transform: translateY(-1px) !important;
 }
 .rubric-score-num {
-  font-size: 18px !important;
+  font-size: 20px !important;
   font-weight: 900 !important;
   width: 34px !important;
   height: 34px !important;
@@ -3614,7 +3614,7 @@ body.theme-light .grade-datagrid-table thead th.th-student-name {
   flex: 1 !important;
 }
 .rubric-predicate-badge {
-  font-size: 11px !important;
+  font-size: 12px !important;
   font-weight: 800 !important;
   letter-spacing: 0.05em !important;
   text-transform: uppercase !important;
@@ -3646,7 +3646,7 @@ body.theme-light .grade-datagrid-table thead th.th-student-name {
 }
 
 .fines-kpi-pill .kpi-lbl {
-  font-size: 10px !important;
+  font-size: 12px !important;
   font-weight: 700 !important;
   color: #94a3b8 !important;
   letter-spacing: 0.5px !important;
@@ -3707,7 +3707,7 @@ body.theme-light .grade-datagrid-table thead th.th-student-name {
 }
 
 .fines-datagrid-table thead th {
-  font-size: 10.5px !important;
+  font-size: 12px !important;
   font-weight: 800 !important;
   letter-spacing: 0.4px !important;
   text-transform: uppercase !important;
@@ -3770,7 +3770,7 @@ body.theme-light .grade-datagrid-table thead th.th-student-name {
 }
 
 .payment-datagrid-table thead th {
-  font-size: 10.5px !important;
+  font-size: 12px !important;
   font-weight: 800 !important;
   letter-spacing: 0.4px !important;
   text-transform: uppercase !important;
@@ -3784,7 +3784,7 @@ body.theme-light .grade-datagrid-table thead th.th-student-name {
   padding: 3px 8px !important;
   border-radius: 5px !important;
   font-family: 'Inter', sans-serif !important;
-  font-size: 10px !important;
+  font-size: 12px !important;
   font-weight: 900 !important;
   letter-spacing: 0.4px !important;
   text-transform: uppercase !important;
@@ -3807,7 +3807,7 @@ body.theme-light .grade-datagrid-table thead th.th-student-name {
 .attendance-4col-table th.th-fines-amount,
 .attendance-4col-table th.th-fines-paid {
   padding: 0 4px !important;
-  font-size: 10.5px !important;
+  font-size: 12px !important;
   letter-spacing: 0.2px !important;
   white-space: nowrap !important;
   overflow: visible !important;
@@ -3899,7 +3899,7 @@ body.theme-light .grade-datagrid-table thead th.th-student-name {
   min-height: 25px !important;
   padding: 0 5px !important;
   font-family: 'Inter', sans-serif !important;
-  font-size: 11px !important;
+  font-size: 12px !important;
   font-weight: 800 !important;
   border-radius: 5px !important;
   border: 1px solid rgba(56, 189, 248, 0.35) !important;

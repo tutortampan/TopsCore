@@ -1218,7 +1218,21 @@ export async function renderStudents(area, options = {}) {
   }
 
   if (isAlumniPanel) {
-    const allAlumni = gridData.filter(isStudentAlumni);
+    const activeTenant = typeof window.getActiveTenant === 'function' ? window.getActiveTenant() : 'ALL';
+    const isProgAllowedInTenant = (p) => {
+      if (activeTenant === 'ALL') return true;
+      if (typeof window.isProgramInTenant === 'function') {
+        return window.isProgramInTenant(p?.name || p?.program_name, p?.institution_id, activeTenant);
+      }
+      return true;
+    };
+    const progById = new Map((allPrograms || []).map(p => [p.id, p]));
+    const allAlumni = gridData.filter(s => {
+      if (!isStudentAlumni(s)) return false;
+      if (activeTenant === 'ALL') return true;
+      const p = progById.get(s.program_id);
+      return isProgAllowedInTenant(p);
+    });
     const totalAlumni = allAlumni.length;
 
     // Detect alumni distribution per program
@@ -1228,14 +1242,18 @@ export async function renderStudents(area, options = {}) {
       alumniProgramCounts.set(pId, (alumniProgramCounts.get(pId) || 0) + 1);
     });
 
-    const activeAlumniProgId = window._alumniFilterProgramId || 'all';
-
     // Sort programs alphabetically by name (User directive: "urutkan panel dengan cra nama program dengan alpabet")
     const relevantPrograms = (allPrograms || []).filter(p => {
-      return alumniProgramCounts.has(p.id) || p.is_active !== false;
+      return isProgAllowedInTenant(p) && (alumniProgramCounts.has(p.id) || p.is_active !== false);
     }).sort((a, b) => {
       return (a.name || '').localeCompare(b.name || '', undefined, { sensitivity: 'base' });
     });
+
+    let activeAlumniProgId = window._alumniFilterProgramId || 'all';
+    if (activeAlumniProgId !== 'all' && !relevantPrograms.some(p => p.id === activeAlumniProgId)) {
+      activeAlumniProgId = 'all';
+      window._alumniFilterProgramId = 'all';
+    }
 
     window._switchAlumniProgram = (progId) => {
       window._alumniFilterProgramId = progId;
@@ -1398,13 +1416,13 @@ export async function renderStudents(area, options = {}) {
         <div class="d-flex align-center gap-3">
           <span style="color:var(--grade-c, #ffff00);display:flex;align-items:center;">${getSvgIcon('alert-triangle', 20)}</span>
           <div>
-            <div class="fw-700 text-sm" style="font-size:13px;color:#ffffff;">Detected ${totalDuplicates} Duplicate Student Profiles</div>
+            <div class="fw-700 text-sm" style="font-size: 12px;color:#ffffff;">Detected ${totalDuplicates} Duplicate Student Profiles</div>
             <div class="text-xs text-muted" style="font-size:12px;color:rgba(255,255,255,0.75)!important;">
               Found ${duplicateGroups.length} groups of duplicate student profiles. Merge them to unify their Test progress.
             </div>
           </div>
         </div>
-        <button class="btn btn-warning btn-sm" id="btn-banner-merge-duplicates" style="background:transparent;color:var(--grade-c, #ffff00);font-size:13px;font-weight:800;border:1.5px solid var(--grade-c, #ffff00);border-radius:6px;padding:6px 14px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;box-shadow:none;transition:all 0.15s ease;"
+        <button class="btn btn-warning btn-sm" id="btn-banner-merge-duplicates" style="background:transparent;color:var(--grade-c, #ffff00);font-size: 12px;font-weight:800;border:1.5px solid var(--grade-c, #ffff00);border-radius:6px;padding:6px 14px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;box-shadow:none;transition:all 0.15s ease;"
           onmouseover="this.style.background='var(--grade-c, #ffff00)';this.style.color='#0f172a';"
           onmouseout="this.style.background='transparent';this.style.color='var(--grade-c, #ffff00)';">
           ${getSvgIcon('alert-triangle', 14)} Resolve All Duplicates
@@ -1431,7 +1449,7 @@ export async function renderStudents(area, options = {}) {
     if (isRaportTabActive && isCampProgram) {
       levelSwitcherHtml = `
       <div class="raport-page-switcher" style="display:inline-flex;align-items:stretch;height:32px;background:#0b1324;border:1px solid #334155;border-radius:6px;overflow:hidden;box-sizing:border-box;margin-right:8px;">
-        <span style="font-size:11px;font-weight:800;color:var(--primary-tactical, #38bdf8);letter-spacing:0.05em;display:flex;align-items:center;padding:0 8px;border-right:1px solid #334155;background:rgba(255,255,255,0.02);">RAPORT:</span>
+        <span style="font-size: 12px;font-weight:800;color:var(--primary-tactical, #38bdf8);letter-spacing:0.05em;display:flex;align-items:center;padding:0 8px;border-right:1px solid #334155;background:rgba(255,255,255,0.02);">RAPORT:</span>
         <button type="button" class="btn btn-sm" onclick="event.stopPropagation();if(typeof window._switchRaportPage==='function')window._switchRaportPage(1);" style="border:none;border-right:1px solid #334155;border-radius:0;height:100%;padding:0 12px;font-size:12px;font-weight:900;cursor:pointer;transition:all 0.15s ease;display:flex;align-items:center;justify-content:center;${window._raportPage === 1 ? 'background:var(--grade-b, #95ff00);color:#090d16;box-shadow:inset 0 0 4px rgba(0,0,0,0.2);' : 'background:transparent;color:#94a3b8;'}" title="1st Level Raport (5 Classes)">1st</button>
         <button type="button" class="btn btn-sm" onclick="event.stopPropagation();if(typeof window._switchRaportPage==='function')window._switchRaportPage(2);" style="border:none;border-right:1px solid #334155;border-radius:0;height:100%;padding:0 12px;font-size:12px;font-weight:900;cursor:pointer;transition:all 0.15s ease;display:flex;align-items:center;justify-content:center;${window._raportPage === 2 ? 'background:var(--grade-b, #95ff00);color:#090d16;box-shadow:inset 0 0 4px rgba(0,0,0,0.2);' : 'background:transparent;color:#94a3b8;'}" title="2nd Level Raport (5 Classes)">2nd</button>
         <button type="button" class="btn btn-sm" onclick="event.stopPropagation();if(typeof window._switchRaportPage==='function')window._switchRaportPage(3);" style="border:none;border-radius:0;height:100%;padding:0 12px;font-size:12px;font-weight:900;cursor:pointer;transition:all 0.15s ease;display:flex;align-items:center;justify-content:center;${window._raportPage === 3 ? 'background:var(--grade-b, #95ff00);color:#090d16;box-shadow:inset 0 0 4px rgba(0,0,0,0.2);' : 'background:transparent;color:#94a3b8;'}" title="3rd Level Raport (5 Classes)">3rd</button>
@@ -1439,7 +1457,7 @@ export async function renderStudents(area, options = {}) {
     } else if (isAttendanceTabActive && isCampProgram) {
       levelSwitcherHtml = `
       <div class="attendance-page-switcher" style="display:inline-flex;align-items:stretch;height:32px;background:#0b1324;border:1px solid #334155;border-radius:6px;overflow:hidden;box-sizing:border-box;margin-right:8px;">
-        <span style="font-size:11px;font-weight:800;color:var(--primary-tactical, #38bdf8);letter-spacing:0.05em;display:flex;align-items:center;padding:0 8px;border-right:1px solid #334155;background:rgba(255,255,255,0.02);">ATTENDANCE:</span>
+        <span style="font-size: 12px;font-weight:800;color:var(--primary-tactical, #38bdf8);letter-spacing:0.05em;display:flex;align-items:center;padding:0 8px;border-right:1px solid #334155;background:rgba(255,255,255,0.02);">ATTENDANCE:</span>
         <button type="button" class="btn btn-sm" onclick="event.stopPropagation();if(typeof window._switchAttendancePage==='function')window._switchAttendancePage(1);" style="border:none;border-right:1px solid #334155;border-radius:0;height:100%;padding:0 12px;font-size:12px;font-weight:900;cursor:pointer;transition:all 0.15s ease;display:flex;align-items:center;justify-content:center;${window._attendancePage === 1 ? 'background:var(--primary-tactical, #38bdf8);color:#090d16;box-shadow:inset 0 0 4px rgba(0,0,0,0.2);' : 'background:transparent;color:#94a3b8;'}" title="1st Level Attendance">1st</button>
         <button type="button" class="btn btn-sm" onclick="event.stopPropagation();if(typeof window._switchAttendancePage==='function')window._switchAttendancePage(2);" style="border:none;border-right:1px solid #334155;border-radius:0;height:100%;padding:0 12px;font-size:12px;font-weight:900;cursor:pointer;transition:all 0.15s ease;display:flex;align-items:center;justify-content:center;${window._attendancePage === 2 ? 'background:var(--primary-tactical, #38bdf8);color:#090d16;box-shadow:inset 0 0 4px rgba(0,0,0,0.2);' : 'background:transparent;color:#94a3b8;'}" title="2nd Level Attendance">2nd</button>
         <button type="button" class="btn btn-sm" onclick="event.stopPropagation();if(typeof window._switchAttendancePage==='function')window._switchAttendancePage(3);" style="border:none;border-radius:0;height:100%;padding:0 12px;font-size:12px;font-weight:900;cursor:pointer;transition:all 0.15s ease;display:flex;align-items:center;justify-content:center;${window._attendancePage === 3 ? 'background:var(--primary-tactical, #38bdf8);color:#090d16;box-shadow:inset 0 0 4px rgba(0,0,0,0.2);' : 'background:transparent;color:#94a3b8;'}" title="3rd Level Attendance">3rd</button>
@@ -2542,7 +2560,7 @@ export async function renderStudents(area, options = {}) {
           ? `<div style="display:flex;gap:4px;flex-wrap:wrap;justify-content:center;align-items:center;">
               ${sub.items.map(it => it.isDiagnostic ? `
                 <div style="display:inline-flex;align-items:center;gap:2px;" title="${escapeHtml(sub.name + ' ' + it.label)}">
-                  <span style="font-size:11px;font-weight:700;color:#64748b;">${it.label}:</span>
+                  <span style="font-size: 12px;font-weight:700;color:#64748b;">${it.label}:</span>
                   <input type="number" min="0" max="${it.max}" step="1"
                          class="dossier-academic-input"
                          data-student-id="${studentId}"
@@ -2554,14 +2572,14 @@ export async function renderStudents(area, options = {}) {
                          placeholder="${it.max}"
                          style="width:44px;height:26px;font-size:12px;font-weight:700;text-align:center;color:#0f172a;background:#f8fafc;border:1.5px solid #38bdf8;border-radius:4px;padding:1px 2px;font-variant-numeric:tabular-nums;"
                          onclick="event.stopPropagation();">
-                  <span style="font-size:11px;color:#64748b;font-weight:600;">/${it.max}</span>
+                  <span style="font-size: 12px;color:#64748b;font-weight:600;">/${it.max}</span>
                 </div>
-              ` : `<span style="font-size:11px;font-weight:700;color:#64748b;padding:0 4px;">${it.label}: ${it.raw != null ? `${it.raw}%` : '—'}</span>`).join('')}
+              ` : `<span style="font-size: 12px;font-weight:700;color:#64748b;padding:0 4px;">${it.label}: ${it.raw != null ? `${it.raw}%` : '—'}</span>`).join('')}
             </div>`
           : `<div style="display:flex;gap:4px;flex-wrap:wrap;justify-content:center;align-items:center;">
               ${sub.items.map(it => `
                 <div style="display:inline-flex;align-items:center;gap:2px;" title="${escapeHtml(sub.name + ' ' + it.label)}">
-                  <span style="font-size:11px;font-weight:700;color:#64748b;">${it.label}:</span>
+                  <span style="font-size: 12px;font-weight:700;color:#64748b;">${it.label}:</span>
                   <input type="number" min="${sub.code === 'STORYTELLING' ? 1 : 0}" max="${it.max}" step="${sub.code === 'STORYTELLING' ? 0.1 : 1}"
                          class="dossier-academic-input"
                          data-student-id="${studentId}"
@@ -2573,7 +2591,7 @@ export async function renderStudents(area, options = {}) {
                          placeholder="${it.max}"
                          style="width:${it.max > 99 ? '52px' : '44px'};height:26px;font-size:12px;font-weight:700;text-align:center;color:#0f172a;background:#f8fafc;border:1.5px solid #38bdf8;border-radius:4px;padding:1px 2px;font-variant-numeric:tabular-nums;"
                          onclick="event.stopPropagation();">
-                  <span style="font-size:11px;color:#64748b;font-weight:600;">/${it.max}</span>
+                  <span style="font-size: 12px;color:#64748b;font-weight:600;">/${it.max}</span>
                 </div>
               `).join('')}
             </div>`;
@@ -2582,7 +2600,7 @@ export async function renderStudents(area, options = {}) {
           <tr style="border-bottom: 1px solid #e2e8f0;" data-step="${stepNum}" data-subject="${sub.code}">
             <td style="padding: 10px 14px; font-weight: 700; color: #0f172a; font-size: 14px; line-height: 1.35;">
               ${escapeHtml(sub.name)}
-              <span style="display:block;font-size:11px;color:#64748b;font-weight:600;font-family:monospace;">${escapeHtml(sub.classCode)}</span>
+              <span style="display:block;font-size: 12px;color:#64748b;font-weight:600;font-family:monospace;">${escapeHtml(sub.classCode)}</span>
             </td>
             <td style="padding: 10px 10px; text-align: center;">
               <div class="dossier-normal-view">
@@ -2592,15 +2610,15 @@ export async function renderStudents(area, options = {}) {
                 ${editInputsHtml}
               </div>
             </td>
-            <td class="cell-dossier-na" style="padding: 10px 10px; text-align: center; font-size: 15px; font-weight: 800; color: ${rateColor}; font-variant-numeric: tabular-nums;">
+            <td class="cell-dossier-na" style="padding: 10px 10px; text-align: center; font-size: 16px; font-weight: 800; color: ${rateColor}; font-variant-numeric: tabular-nums;">
               <span class="dossier-na-val">${subNa != null ? `${Math.round(subNa)}%` : '—'}</span>
             </td>
             <td class="cell-dossier-grade" style="padding: 10px 8px; text-align: center;">
-              <span class="grade-circle dossier-grade-badge" style="display: inline-flex; width: 30px; height: 30px; border-radius: 50%; align-items: center; justify-content: center; font-family: var(--fm-font-display, 'Inter', sans-serif); font-weight: 900; font-size: 15px; color: #0f172a; background: ${gradeColor}; box-shadow: 0 1px 4px rgba(0,0,0,0.14);">
+              <span class="grade-circle dossier-grade-badge" style="display: inline-flex; width: 30px; height: 30px; border-radius: 50%; align-items: center; justify-content: center; font-family: var(--fm-font-display, 'Inter', sans-serif); font-weight: 900; font-size: 16px; color: #0f172a; background: ${gradeColor}; box-shadow: 0 1px 4px rgba(0,0,0,0.14);">
                 ${displayGrade}
               </span>
             </td>
-            <td class="cell-dossier-pred" style="padding: 10px 12px; font-weight: 600; color: #1e293b; font-size: 13px; line-height: 1.35;">
+            <td class="cell-dossier-pred" style="padding: 10px 12px; font-weight: 600; color: #1e293b; font-size: 12px; line-height: 1.35;">
               <span class="dossier-pred-val">${escapeHtml(predicateDesc)}</span>
             </td>
           </tr>
@@ -2610,22 +2628,22 @@ export async function renderStudents(area, options = {}) {
       return `
         <div class="step-transcript-block" style="margin-top: 18px; margin-bottom: 22px;" data-step-container="${stepNum}">
           <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; padding-bottom: 6px; border-bottom: 2px solid #0f172a;">
-            <h3 style="margin: 0; font-family: var(--fm-font-display, 'Inter', sans-serif); font-size: 15px; font-weight: 900; color: #0f172a; text-transform: uppercase; letter-spacing: 0.04em;">
+            <h3 style="margin: 0; font-family: var(--fm-font-display, 'Inter', sans-serif); font-size: 16px; font-weight: 900; color: #0f172a; text-transform: uppercase; letter-spacing: 0.04em;">
               ${ord.toUpperCase()} STEP ACADEMIC REPORT
             </h3>
-            <span style="font-size: 13px; font-weight: 700; color: #64748b;">
-              Step Average: <strong class="step-header-avg" style="color: #0f172a; font-size: 15px;">${stepAvg != null ? `${Math.round(stepAvg)}%` : '—'}</strong>
-              <span class="step-header-pred" style="margin-left: 6px; padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 800; color: #ffffff; background: ${predColor};">${predicate}</span>
+            <span style="font-size: 12px; font-weight: 700; color: #64748b;">
+              Step Average: <strong class="step-header-avg" style="color: #0f172a; font-size: 16px;">${stepAvg != null ? `${Math.round(stepAvg)}%` : '—'}</strong>
+              <span class="step-header-pred" style="margin-left: 6px; padding: 2px 8px; border-radius: 4px; font-size: 12px; font-weight: 800; color: #ffffff; background: ${predColor};">${predicate}</span>
             </span>
           </div>
           <table class="dossier-table" style="width: 100%; border-collapse: collapse; font-family: var(--fm-font-sans, 'Inter', sans-serif); font-variant-numeric: tabular-nums;">
             <thead>
               <tr style="background: #f1f5f9; border-top: 1.5px solid #cbd5e1; border-bottom: 2px solid #cbd5e1;">
-                <th style="width: 26%; text-align: left; padding: 10px 14px; font-size: 13px; font-weight: 800; color: #0f172a; text-transform: uppercase;">SUBJECT</th>
-                <th style="width: 40%; text-align: center; padding: 10px 10px; font-size: 13px; font-weight: 800; color: #0f172a; text-transform: uppercase;">ASSESSMENT BREAKDOWN</th>
-                <th style="width: 11%; text-align: center; padding: 10px 10px; font-size: 13px; font-weight: 800; color: #0f172a; text-transform: uppercase;">SCORE</th>
-                <th style="width: 9%; text-align: center; padding: 10px 8px; font-size: 13px; font-weight: 800; color: #0f172a; text-transform: uppercase;">GRADE</th>
-                <th style="width: 14%; text-align: left; padding: 10px 12px; font-size: 13px; font-weight: 800; color: #0f172a; text-transform: uppercase;">PREDICATE</th>
+                <th style="width: 26%; text-align: left; padding: 10px 14px; font-size: 12px; font-weight: 800; color: #0f172a; text-transform: uppercase;">SUBJECT</th>
+                <th style="width: 40%; text-align: center; padding: 10px 10px; font-size: 12px; font-weight: 800; color: #0f172a; text-transform: uppercase;">ASSESSMENT BREAKDOWN</th>
+                <th style="width: 11%; text-align: center; padding: 10px 10px; font-size: 12px; font-weight: 800; color: #0f172a; text-transform: uppercase;">SCORE</th>
+                <th style="width: 9%; text-align: center; padding: 10px 8px; font-size: 12px; font-weight: 800; color: #0f172a; text-transform: uppercase;">GRADE</th>
+                <th style="width: 14%; text-align: left; padding: 10px 12px; font-size: 12px; font-weight: 800; color: #0f172a; text-transform: uppercase;">PREDICATE</th>
               </tr>
             </thead>
             <tbody>
@@ -2633,10 +2651,10 @@ export async function renderStudents(area, options = {}) {
             </tbody>
             <tfoot>
               <tr style="background: #f8fafc; border-top: 2px solid #cbd5e1; font-weight: 700;">
-                <td colspan="2" style="padding: 10px 14px; text-align: right; font-size: 13px; color: #334155; text-transform: uppercase; font-weight: 800;">${ord.toUpperCase()} STEP AVERAGE:</td>
-                <td class="step-footer-avg" style="padding: 10px 10px; text-align: center; font-size: 15px; font-weight: 900; color: #0f172a;">${stepAvg != null ? `${Math.round(stepAvg)}%` : '—'}</td>
+                <td colspan="2" style="padding: 10px 14px; text-align: right; font-size: 12px; color: #334155; text-transform: uppercase; font-weight: 800;">${ord.toUpperCase()} STEP AVERAGE:</td>
+                <td class="step-footer-avg" style="padding: 10px 10px; text-align: center; font-size: 16px; font-weight: 900; color: #0f172a;">${stepAvg != null ? `${Math.round(stepAvg)}%` : '—'}</td>
                 <td colspan="2" class="step-footer-pred" style="padding: 10px 12px; text-align: left;">
-                  <span style="display:inline-block;padding:3px 10px;border-radius:4px;font-size:11px;font-weight:900;color:#ffffff;background:${predColor};">${predicate}</span>
+                  <span style="display:inline-block;padding:3px 10px;border-radius:4px;font-size: 12px;font-weight:900;color:#ffffff;background:${predColor};">${predicate}</span>
                 </td>
               </tr>
             </tfoot>
@@ -2765,7 +2783,7 @@ export async function renderStudents(area, options = {}) {
     if (validSummarySteps.length > 0) {
       stepSummariesHtml = `
         <div style="margin-top:24px;padding:18px 20px;background:#f8fafc;border:1.5px solid #cbd5e1;border-radius:8px;">
-          <h4 style="margin:0 0 14px;font-size:15px;font-weight:800;color:#0f172a;text-transform:uppercase;letter-spacing:0.04em;">Academic Step Summaries</h4>
+          <h4 style="margin:0 0 14px;font-size: 16px;font-weight:800;color:#0f172a;text-transform:uppercase;letter-spacing:0.04em;">Academic Step Summaries</h4>
           <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(200px, 1fr));gap:14px;">
             ${validSummarySteps.map(st => {
               const sObj = recSummaries[st];
@@ -2776,7 +2794,7 @@ export async function renderStudents(area, options = {}) {
                   <span style="font-size:12px;font-weight:700;color:#64748b;text-transform:uppercase;">${ord} Step Average</span>
                   <div style="display:flex;align-items:baseline;justify-content:space-between;">
                     <span style="font-size:22px;font-weight:900;color:#0f172a;font-variant-numeric:tabular-nums;">${Math.round(sObj.stepAvg)}%</span>
-                    <span style="font-size:11px;font-weight:800;color:${pColor};background:rgba(15,23,42,0.06);padding:3px 8px;border-radius:4px;">${sObj.predicate}</span>
+                    <span style="font-size: 12px;font-weight:800;color:${pColor};background:rgba(15,23,42,0.06);padding:3px 8px;border-radius:4px;">${sObj.predicate}</span>
                   </div>
                 </div>
               `;
@@ -2793,24 +2811,24 @@ export async function renderStudents(area, options = {}) {
       finalExamHtml = `
         <div style="margin-top:20px;padding:18px 20px;background:#f8fafc;border:1.5px solid #cbd5e1;border-radius:8px;">
           <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
-            <h4 style="margin:0;font-size:15px;font-weight:800;color:#0f172a;text-transform:uppercase;letter-spacing:0.04em;">Final Examination & Certificate Transcript</h4>
+            <h4 style="margin:0;font-size: 16px;font-weight:800;color:#0f172a;text-transform:uppercase;letter-spacing:0.04em;">Final Examination & Certificate Transcript</h4>
             <span style="font-family:monospace;font-size:12px;font-weight:700;color:#38bdf8;background:rgba(56,189,248,0.08);padding:4px 10px;border-radius:4px;border:1px solid rgba(56,189,248,0.25);">${fe.certificate_nis || 'CEC/M/...'}</span>
           </div>
           <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(160px, 1fr));gap:12px;">
             <div style="background:#ffffff;border:1px solid #e2e8f0;border-radius:6px;padding:10px 12px;box-shadow:0 1px 3px rgba(0,0,0,0.04);">
-              <span style="font-size:11px;font-weight:700;color:#64748b;display:block;margin-bottom:4px;">Final Practice</span>
+              <span style="font-size: 12px;font-weight:700;color:#64748b;display:block;margin-bottom:4px;">Final Practice</span>
               <strong style="font-size:16px;color:#0f172a;font-variant-numeric:tabular-nums;">${fe.practice_score ?? '—'} <span style="font-size:12px;font-weight:600;color:#64748b;">(${fe.practice_predicate || '—'})</span></strong>
             </div>
             <div style="background:#ffffff;border:1px solid #e2e8f0;border-radius:6px;padding:10px 12px;box-shadow:0 1px 3px rgba(0,0,0,0.04);">
-              <span style="font-size:11px;font-weight:700;color:#64748b;display:block;margin-bottom:4px;">Speaking (Cumulative)</span>
+              <span style="font-size: 12px;font-weight:700;color:#64748b;display:block;margin-bottom:4px;">Speaking (Cumulative)</span>
               <strong style="font-size:16px;color:#0f172a;font-variant-numeric:tabular-nums;">${fe.speaking_score ?? '—'}</strong>
             </div>
             <div style="background:#ffffff;border:1px solid #e2e8f0;border-radius:6px;padding:10px 12px;box-shadow:0 1px 3px rgba(0,0,0,0.04);">
-              <span style="font-size:11px;font-weight:700;color:#64748b;display:block;margin-bottom:4px;">Vocabulary (Cumulative)</span>
+              <span style="font-size: 12px;font-weight:700;color:#64748b;display:block;margin-bottom:4px;">Vocabulary (Cumulative)</span>
               <strong style="font-size:16px;color:#0f172a;font-variant-numeric:tabular-nums;">${fe.vocab_score ?? '—'}</strong>
             </div>
             <div style="background:#ffffff;border:1px solid #e2e8f0;border-radius:6px;padding:10px 12px;box-shadow:0 1px 3px rgba(0,0,0,0.04);">
-              <span style="font-size:11px;font-weight:700;color:#64748b;display:block;margin-bottom:4px;">Grammar (Cumulative)</span>
+              <span style="font-size: 12px;font-weight:700;color:#64748b;display:block;margin-bottom:4px;">Grammar (Cumulative)</span>
               <strong style="font-size:16px;color:#0f172a;font-variant-numeric:tabular-nums;">${fe.grammar_score ?? '—'}</strong>
             </div>
           </div>
@@ -2836,7 +2854,7 @@ export async function renderStudents(area, options = {}) {
                 <span style="color:var(--grade-e, #ff0000); font-size:12px;">Student received a 'LESS' predicate. In accordance with TopsCore academic SSOT, certificate is withheld until the remedial examination achieves at least 'ENOUGH' (Grade C ≥ 60%).</span>
               </div>
             </div>
-            <span style="background:var(--grade-e, #ff0000); color:#ffffff; font-size:11px; font-weight:900; padding:5px 12px; border-radius:4px; text-transform:uppercase; letter-spacing:0.05em; flex-shrink:0;">RETAKE REQUIRED</span>
+            <span style="background:var(--grade-e, #ff0000); color:#ffffff; font-size: 12px; font-weight:900; padding:5px 12px; border-radius:4px; text-transform:uppercase; letter-spacing:0.05em; flex-shrink:0;">RETAKE REQUIRED</span>
           </div>
         ` : `
           <div style="background:#052e16; border:1.5px solid var(--grade-a, #00c000); border-radius:8px; padding:12px 18px; margin-bottom:20px; display:flex; align-items:center; justify-content:space-between; box-shadow:0 4px 12px rgba(34,197,94,0.15);">
@@ -2847,7 +2865,7 @@ export async function renderStudents(area, options = {}) {
                 <span style="color:var(--grade-a, #00c000); font-size:12px;">All evaluated competencies have achieved passing threshold. Official certificate authorized for printing and credentialing.</span>
               </div>
             </div>
-            <span style="background:var(--grade-a, #00c000); color:#090d16; font-size:11px; font-weight:900; padding:5px 12px; border-radius:4px; text-transform:uppercase; letter-spacing:0.05em; flex-shrink:0;">AUTHORIZED</span>
+            <span style="background:var(--grade-a, #00c000); color:#090d16; font-size: 12px; font-weight:900; padding:5px 12px; border-radius:4px; text-transform:uppercase; letter-spacing:0.05em; flex-shrink:0;">AUTHORIZED</span>
           </div>
         `}
 
@@ -2857,10 +2875,10 @@ export async function renderStudents(area, options = {}) {
             
             <!-- Legal Authority Header -->
             <div style="margin-bottom:12px;">
-              <div style="font-family:'Inter', sans-serif; font-size:11px; font-weight:800; color:#78350f; letter-spacing:0.12em; text-transform:uppercase;">LEMBAGA KURSUS DAN PELATIHAN</div>
+              <div style="font-family:'Inter', sans-serif; font-size: 12px; font-weight:800; color:#78350f; letter-spacing:0.12em; text-transform:uppercase;">LEMBAGA KURSUS DAN PELATIHAN</div>
               <h2 style="font-family:Georgia, serif; font-size:24px; font-weight:900; color:#0f172a; letter-spacing:0.06em; margin:4px 0 2px; text-transform:uppercase;">CAKE ENGLISH COURSE (CEC)</h2>
-              <div style="font-family:'Inter', sans-serif; font-size:10px; font-weight:700; color:#64748b; letter-spacing:0.03em;">Kampoeng Pare Mataram &bull; NPSN K5669268 &bull; No. P PAUD PNF 421.9/3768/Disdik.B2/XI/2022</div>
-              <div style="font-family:'Inter', sans-serif; font-size:10px; color:#64748b; margin-top:2px;">Jl. Abdul Kadir Munsyi No.16, Punia, Kec. Mataram, Kota Mataram, Nusa Tenggara Barat</div>
+              <div style="font-family:'Inter', sans-serif; font-size: 12px; font-weight:700; color:#64748b; letter-spacing:0.03em;">Kampoeng Pare Mataram &bull; NPSN K5669268 &bull; No. P PAUD PNF 421.9/3768/Disdik.B2/XI/2022</div>
+              <div style="font-family:'Inter', sans-serif; font-size: 12px; color:#64748b; margin-top:2px;">Jl. Abdul Kadir Munsyi No.16, Punia, Kec. Mataram, Kota Mataram, Nusa Tenggara Barat</div>
               <hr style="border:none; border-top:1.5px solid #b45309; width:65%; margin:12px auto 14px;">
             </div>
 
@@ -2876,7 +2894,7 @@ export async function renderStudents(area, options = {}) {
               Place, Date of Birth: <strong>${escapeHtml(rec.birthplace || 'Mataram')}, ${formatDobEnglish(rec.birth_date)}</strong> &nbsp;|&nbsp; Religion: <strong>${escapeHtml(rec.religion || 'Islam')}</strong>
             </div>
 
-            <p style="font-family:'Inter', sans-serif; font-size:13px; color:#334155; max-width:620px; margin:0 auto 16px; line-height:1.55;">
+            <p style="font-family:'Inter', sans-serif; font-size: 12px; color:#334155; max-width:620px; margin:0 auto 16px; line-height:1.55;">
               has successfully satisfied all educational requirements, practical immersion standards, and comprehensive competency examinations of the <strong>Cake English Course Immersion Program</strong>.
             </p>
 
@@ -2894,12 +2912,12 @@ export async function renderStudents(area, options = {}) {
             <div style="display:flex; justify-content:space-between; align-items:flex-end; padding:0 24px;">
               <div style="text-align:center; width:190px;">
                 <div style="height:44px;"></div>
-                <strong style="font-family:'Inter', sans-serif; font-size:13px; font-weight:800; color:#0f172a; text-decoration:underline; display:block;">${escapeHtml(fe?.examiner_name || 'MR. SIGIT')}</strong>
-                <span style="font-family:'Inter', sans-serif; font-size:11px; font-weight:600; color:#64748b;">Lead Examiner</span>
+                <strong style="font-family:'Inter', sans-serif; font-size: 12px; font-weight:800; color:#0f172a; text-decoration:underline; display:block;">${escapeHtml(fe?.examiner_name || 'MR. SIGIT')}</strong>
+                <span style="font-family:'Inter', sans-serif; font-size: 12px; font-weight:600; color:#64748b;">Lead Examiner</span>
               </div>
 
               <div style="text-align:center; width:100px;">
-                <div style="width:72px; height:72px; border-radius:50%; border:2px dashed #b45309; margin:0 auto; display:flex; flex-direction:column; align-items:center; justify-content:center; color:#b45309; font-family:'Inter', sans-serif; font-size:9px; font-weight:900; line-height:1.2;">
+                <div style="width:72px; height:72px; border-radius:50%; border:2px dashed #b45309; margin:0 auto; display:flex; flex-direction:column; align-items:center; justify-content:center; color:#b45309; font-family:'Inter', sans-serif; font-size: 12px; font-weight:900; line-height:1.2;">
                   <span>OFFICIAL</span>
                   <span>SEAL</span>
                   <span>CEC</span>
@@ -2908,8 +2926,8 @@ export async function renderStudents(area, options = {}) {
 
               <div style="text-align:center; width:190px;">
                 <div style="height:44px;"></div>
-                <strong style="font-family:'Inter', sans-serif; font-size:13px; font-weight:800; color:#0f172a; text-decoration:underline; display:block;">DIREKTUR CEC</strong>
-                <span style="font-family:'Inter', sans-serif; font-size:11px; font-weight:600; color:#64748b;">Course Director</span>
+                <strong style="font-family:'Inter', sans-serif; font-size: 12px; font-weight:800; color:#0f172a; text-decoration:underline; display:block;">DIREKTUR CEC</strong>
+                <span style="font-family:'Inter', sans-serif; font-size: 12px; font-weight:600; color:#64748b;">Course Director</span>
               </div>
             </div>
 
@@ -2928,7 +2946,7 @@ export async function renderStudents(area, options = {}) {
             </div>
 
             <!-- Student Metadata Strip -->
-            <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:6px; padding:12px 16px; margin-bottom:18px; font-size:13px;">
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:6px; padding:12px 16px; margin-bottom:18px; font-size: 12px;">
               <div><span style="color:#64748b; font-weight:600;">Full Name:</span> <strong style="color:#0f172a; text-transform:uppercase;">${escapeHtml(rec.displayName || rec.name)}</strong></div>
               <div><span style="color:#64748b; font-weight:600;">Certificate NIS:</span> <strong style="color:#38bdf8; font-family:monospace;">${escapeHtml(certNis)}</strong></div>
               <div><span style="color:#64748b; font-weight:600;">Place, DOB:</span> <strong style="color:#0f172a;">${escapeHtml(rec.birthplace || 'Mataram')}, ${formatDobEnglish(rec.birth_date)}</strong></div>
@@ -2986,7 +3004,7 @@ export async function renderStudents(area, options = {}) {
             </table>
 
             <!-- Grading Legend Scale -->
-            <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:6px; padding:10px 14px; font-size:11px; color:#475569;">
+            <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:6px; padding:10px 14px; font-size: 12px; color:#475569;">
               <strong style="color:#0f172a; margin-right:8px;">Grading Scale:</strong>
               <span>96 – 100: <strong>EXCELLENT</strong> &bull; 90 – 95: <strong>VERY GOOD</strong> &bull; 80 – 89: <strong>GOOD</strong> &bull; 60 – 79: <strong>ENOUGH</strong> (Passing Grade C) &bull; &lt; 60: <strong>LESS</strong> (Remedial Required)</span>
             </div>
@@ -3000,7 +3018,7 @@ export async function renderStudents(area, options = {}) {
       <div class="student-dossier-dialog" style="max-width: 860px; width: 94vw; max-height: 94vh;">
         <!-- Standardized 60px Title Area (§1.5.1 Centered Title & Zero Subtitle Clutter Invariant) -->
         <div class="modal-header title-area dossier-modal-toolbar" style="height: 60px !important; min-height: 60px !important; max-height: 60px !important; padding: 0 16px !important; border-bottom: 1.5px solid rgba(255, 255, 255, 0.16) !important; display: flex !important; align-items: center !important; justify-content: space-between !important; background: #1E293B !important; box-sizing: border-box !important; flex-shrink: 0 !important; margin: 0 !important;">
-          <h3 class="modal-title" style="margin: 0 !important; font-family: var(--fm-font-display, 'Inter', sans-serif) !important; font-size: 15px !important; font-weight: 800 !important; color: #ffffff !important; line-height: 1 !important; letter-spacing: 0.05em !important; text-transform: uppercase !important;">
+          <h3 class="modal-title" style="margin: 0 !important; font-family: var(--fm-font-display, 'Inter', sans-serif) !important; font-size: 16px !important; font-weight: 800 !important; color: #ffffff !important; line-height: 1 !important; letter-spacing: 0.05em !important; text-transform: uppercase !important;">
             STUDENT DOSSIER
           </h3>
           <!-- Segmented Control Tab Switcher -->
@@ -3086,7 +3104,7 @@ export async function renderStudents(area, options = {}) {
                     <span class="profile-meta-lbl" style="width: 135px; font-weight: 700; color: #64748b; flex-shrink: 0; white-space: nowrap;">Course Data</span>
                     <span class="profile-meta-colon" style="width: 12px; text-align: center; font-weight: 700; color: #64748b; flex-shrink: 0; margin-right: 8px;">:</span>
                     <strong style="color: #0f172a; font-weight: 700; letter-spacing: 0.01em;">${escapeHtml(courseDataText)}</strong>
-                    <button type="button" class="btn-transfer-batch-meta" id="btn-meta-transfer-batch" data-html2canvas-ignore="true" style="margin-left: 12px; height: 26px; padding: 0 10px; font-size: 11px; font-weight: 700; border-radius: 4px; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; background: rgba(56,189,248,0.12); border: 1px solid #38bdf8; color: #38bdf8; transition: all 0.15s ease;" title="Transfer this student to another active batch">
+                    <button type="button" class="btn-transfer-batch-meta" id="btn-meta-transfer-batch" data-html2canvas-ignore="true" style="margin-left: 12px; height: 26px; padding: 0 10px; font-size: 12px; font-weight: 700; border-radius: 4px; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; background: rgba(56,189,248,0.12); border: 1px solid #38bdf8; color: #38bdf8; transition: all 0.15s ease;" title="Transfer this student to another active batch">
                       ${getSvgIcon('refresh', 12)} Transfer Batch
                     </button>
                   </div>
@@ -3986,7 +4004,7 @@ export async function renderStudents(area, options = {}) {
           <div class="student-cell-view" style="display:flex;align-items:center;justify-content:center;">
             <span style="font-size:12px;font-weight:700;color:${color} !important;font-variant-numeric:tabular-nums;" title="${fourthCode} SCORE: ${displayVal}%">${displayVal}</span>
           </div>
-          <div class="student-inline-input text-center text-muted" style="display:none;font-size:11px;line-height:26px;">${displayVal}</div>
+          <div class="student-inline-input text-center text-muted" style="display:none;font-size: 12px;line-height:26px;">${displayVal}</div>
         `;
       }
     });
@@ -4071,7 +4089,7 @@ export async function renderStudents(area, options = {}) {
             <div class="student-cell-view" style="display:flex;align-items:center;justify-content:center;">
               <span style="font-size:12px;font-weight:600;color:${color} !important;font-variant-numeric:tabular-nums;" title="Vocabulary ${exLabel}: ${displayVal}%">${displayVal}</span>
             </div>
-            <div class="student-inline-input text-center text-muted" style="display:none;font-size:11px;line-height:26px;">${displayVal}</div>
+            <div class="student-inline-input text-center text-muted" style="display:none;font-size: 12px;line-height:26px;">${displayVal}</div>
           `;
         }
       });
@@ -4096,7 +4114,7 @@ export async function renderStudents(area, options = {}) {
           <div class="student-cell-view" style="display:flex;align-items:center;justify-content:center;">
             <span style="font-size:12px;font-weight:700;color:${color} !important;font-variant-numeric:tabular-nums;" title="Vocabulary SCORE: ${displayVal}%">${displayVal}</span>
           </div>
-          <div class="student-inline-input text-center text-muted" style="display:none;font-size:11px;line-height:26px;">${displayVal}</div>
+          <div class="student-inline-input text-center text-muted" style="display:none;font-size: 12px;line-height:26px;">${displayVal}</div>
         `;
       }
     });
@@ -4164,7 +4182,7 @@ export async function renderStudents(area, options = {}) {
           <div class="student-cell-view" style="display:flex;align-items:center;justify-content:center;">
             <span style="font-size:12px;font-weight:700;color:${color} !important;font-variant-numeric:tabular-nums;" title="Storytelling SCORE: ${displayVal}%">${displayVal}</span>
           </div>
-          <div class="student-inline-input text-center text-muted" style="display:none;font-size:11px;line-height:26px;">${displayVal}</div>
+          <div class="student-inline-input text-center text-muted" style="display:none;font-size: 12px;line-height:26px;">${displayVal}</div>
         `;
       }
     });
@@ -4274,7 +4292,7 @@ export async function renderStudents(area, options = {}) {
           <div class="student-cell-view" style="display:flex;align-items:center;justify-content:center;">
             <span style="font-size:12px;font-weight:700;color:${color} !important;font-variant-numeric:tabular-nums;" title="Grammar SCORE: ${displayVal}%">${displayVal}</span>
           </div>
-          <div class="student-inline-input text-center text-muted" style="display:none;font-size:11px;line-height:26px;">${displayVal}</div>
+          <div class="student-inline-input text-center text-muted" style="display:none;font-size: 12px;line-height:26px;">${displayVal}</div>
         `;
       }
     });
@@ -4383,7 +4401,7 @@ export async function renderStudents(area, options = {}) {
           <div class="student-cell-view" style="display:flex;align-items:center;justify-content:center;">
             <span style="font-size:12px;font-weight:700;color:${color} !important;font-variant-numeric:tabular-nums;" title="Speaking SCORE: ${displayVal}%">${displayVal}</span>
           </div>
-          <div class="student-inline-input text-center text-muted" style="display:none;font-size:11px;line-height:26px;">${displayVal}</div>
+          <div class="student-inline-input text-center text-muted" style="display:none;font-size: 12px;line-height:26px;">${displayVal}</div>
         `;
       }
     });
@@ -4407,7 +4425,7 @@ export async function renderStudents(area, options = {}) {
           <div class="student-cell-view" style="display:flex;align-items:center;justify-content:center;">
             <span style="font-size:12px;font-weight:700;color:${color} !important;font-variant-numeric:tabular-nums;" title="Step ${sNum} Average: ${avg != null ? avg : '—'}">${displayVal}</span>
           </div>
-          <div class="student-inline-input text-center text-muted" style="display:none;font-size:11px;line-height:26px;">${displayVal}</div>
+          <div class="student-inline-input text-center text-muted" style="display:none;font-size: 12px;line-height:26px;">${displayVal}</div>
         `;
       }
     });
@@ -4428,9 +4446,9 @@ export async function renderStudents(area, options = {}) {
         const color = avg != null && typeof getGradeColorByScore === 'function' ? getGradeColorByScore(avg) : '#94a3b8';
         return `
           <div class="student-cell-view" style="display:flex;align-items:center;justify-content:center;">
-            <span style="font-size:11px;font-weight:700;color:${color};text-transform:uppercase;letter-spacing:0.03em;" title="Predicate: ${prd}">${prd}</span>
+            <span style="font-size: 12px;font-weight:700;color:${color};text-transform:uppercase;letter-spacing:0.03em;" title="Predicate: ${prd}">${prd}</span>
           </div>
-          <div class="student-inline-input text-center text-muted" style="display:none;font-size:11px;line-height:26px;">${prd}</div>
+          <div class="student-inline-input text-center text-muted" style="display:none;font-size: 12px;line-height:26px;">${prd}</div>
         `;
       }
     });
@@ -4496,7 +4514,7 @@ export async function renderStudents(area, options = {}) {
           <div class="student-cell-view" style="display:flex;align-items:center;justify-content:center;">
             <span style="font-size:12px;font-weight:700;color:${color || 'var(--clr-text-1)'} !important;font-variant-numeric:tabular-nums;" title="${fullText || title}">${val}</span>
           </div>
-          <div class="student-inline-input text-center text-muted" style="display:none;font-size:11px;line-height:26px;">${val}</div>
+          <div class="student-inline-input text-center text-muted" style="display:none;font-size: 12px;line-height:26px;">${val}</div>
         `;
       }
     });
@@ -4630,7 +4648,7 @@ export async function renderStudents(area, options = {}) {
         const c = score != null && typeof getGradeColorByScore === 'function' ? getGradeColorByScore(score) : '#94a3b8';
         return `
           <div class="student-cell-view" style="display:flex;align-items:center;justify-content:center;">
-            <span style="font-size:11px;font-weight:700;color:${c};text-transform:uppercase;letter-spacing:0.03em;" title="Certificate Predicate: ${prd}">${prd}</span>
+            <span style="font-size: 12px;font-weight:700;color:${c};text-transform:uppercase;letter-spacing:0.03em;" title="Certificate Predicate: ${prd}">${prd}</span>
           </div>
           <input type="text"
             class="student-inline-input student-inline-final-input text-center"
@@ -4658,7 +4676,7 @@ export async function renderStudents(area, options = {}) {
         const display = nis || '—';
         return `
           <div class="student-cell-view" style="display:flex;align-items:center;justify-content:center;">
-            <span style="font-family:var(--fm-font-mono, monospace);font-size:11px;font-weight:600;color:var(--clr-text-2);white-space:nowrap;" title="Certificate NIS: ${display}">${display}</span>
+            <span style="font-family:var(--fm-font-mono, monospace);font-size: 12px;font-weight:600;color:var(--clr-text-2);white-space:nowrap;" title="Certificate NIS: ${display}">${display}</span>
           </div>
           <input type="text"
             class="student-inline-input student-inline-final-input text-center"
@@ -4686,7 +4704,7 @@ export async function renderStudents(area, options = {}) {
         const display = mo || '—';
         return `
           <div class="student-cell-view" style="display:flex;align-items:center;justify-content:center;">
-            <span style="font-size:11px;font-weight:600;color:var(--clr-text-2);" title="Certificate Month: ${display}">${display}</span>
+            <span style="font-size: 12px;font-weight:600;color:var(--clr-text-2);" title="Certificate Month: ${display}">${display}</span>
           </div>
           <input type="text"
             class="student-inline-input student-inline-final-input text-center"
@@ -4714,7 +4732,7 @@ export async function renderStudents(area, options = {}) {
         const display = yr || '—';
         return `
           <div class="student-cell-view" style="display:flex;align-items:center;justify-content:center;">
-            <span style="font-size:11px;font-weight:600;color:var(--clr-text-2);" title="Certificate Year: ${display}">${display}</span>
+            <span style="font-size: 12px;font-weight:600;color:var(--clr-text-2);" title="Certificate Year: ${display}">${display}</span>
           </div>
           <input type="number"
             class="student-inline-input student-inline-final-input text-center"
@@ -4749,7 +4767,7 @@ export async function renderStudents(area, options = {}) {
         const c = colorMap[stat] || 'var(--clr-text-3)';
         return `
           <div class="student-cell-view" style="display:flex;align-items:center;justify-content:center;">
-            <span style="font-size:11px;font-weight:700;color:${c};" title="Certificate Status: ${stat}">${stat}</span>
+            <span style="font-size: 12px;font-weight:700;color:${c};" title="Certificate Status: ${stat}">${stat}</span>
           </div>
           <select class="student-inline-select student-inline-final-select text-center"
             data-student-id="${row.id}"
@@ -5092,7 +5110,7 @@ export async function renderStudents(area, options = {}) {
             label: escapeHtml(cls.name),
             colSpan: colCount,
             className: 'super-hdr super-hdr-class',
-            style: 'background:#1e293b; border-bottom:1px solid rgba(255,255,255,0.35); border-right:2px solid rgba(255,255,255,0.22) !important; color:#ffffff; font-weight:800; font-size:12px; text-transform:uppercase; letter-spacing:0.04em; text-align:center; height:30px;'
+            style: `background:#1e293b; border-bottom:1px solid rgba(255,255,255,0.35); border-right:2px solid rgba(255,255,255,0.22) !important; color:#ffffff; font-weight:800; font-size:12px; text-transform:uppercase; letter-spacing:0.04em; text-align:center; height:30px;${colCount <= 2 ? ' min-width:170px;' : ''}`
           });
         });
       } else {
@@ -7583,11 +7601,11 @@ export async function openStudentFullEdit(student, onSaved) {
           </div>
         </div>
         <div style="margin-top:0.65rem;">
-          <label for="bfe-avatar-file" class="btn btn-secondary btn-xs" style="cursor:pointer;font-size: 12px;display:inline-flex;align-items:center;gap:4px;">
+          <label for="bfe-avatar-file" class="btn btn-secondary btn-sm" style="cursor:pointer;font-size:12px;height:30px !important;line-height:28px !important;padding:0 10px;display:inline-flex;align-items:center;gap:4px;">
             ${getSvgIcon('camera', 14)} Upload (3:4)
           </label>
           <input type="file" id="bfe-avatar-file" accept="image/*" style="display:none;" />
-          <div class="text-xs text-muted mt-1" style="font-size: 11px;line-height:1.3;">240x320 WebP &bull; 35% Top Bias</div>
+          <div class="text-xs text-muted mt-1" style="font-size: 12px;line-height:1.3;">240x320 WebP &bull; 35% Top Bias</div>
         </div>
       </div>
 
@@ -7615,7 +7633,7 @@ export async function openStudentFullEdit(student, onSaved) {
         <div class="form-group mb-0">
           <label class="form-label">Date of Birth <span style="color:var(--grade-e);font-weight:800;" title="Required">*</span></label>
           <input type="date" class="form-control" id="bfe-birth" value="${escHtml(initialBirth)}" required>
-          <div style="font-size: 11px;color:#94a3b8;margin-top:2px;line-height:1.25;">Required — used to calculate student age in the roster.</div>
+          <div style="font-size: 12px;color:#94a3b8;margin-top:2px;line-height:1.25;">Required — used to calculate student age in the roster.</div>
         </div>
 
         <div class="form-group mb-0">

@@ -1508,6 +1508,11 @@ import { fetchStudentClasses, fetchStudentProgress, fetchTestsForStudentClass, f
           if (welcomeLevelPanelEl && welcomeLevelEl) {
             const isAlumni = session.level_number === 99 || (session.program_status || '').toUpperCase() === 'ALUMNI' || (session.level_name || '').toLowerCase() === 'alumni' || (session.level_name || '').toUpperCase() === 'X';
             const isNonLevel = session.level_number === 0 || (session.level_name || '').toLowerCase() === 'non-level' || (session.level_name || '').toLowerCase() === 'general' || session.level_name === '—' || session.level_name === '-';
+            if (typeof globalThis !== 'undefined') {
+              const _sInst = String(session.institution_code || session.institution?.code || session.institution_name || '').toUpperCase();
+              const _sProg = String(session.program_name || '').toUpperCase();
+              globalThis.__TOPSCORE_ACTIVE_INSTITUTION__ = (_sInst === 'TOP' || _sInst.includes('TOP OCCUPATIONAL') || /^(SHERATON|EVNIKOM|TAMATA)\b/i.test(_sProg)) ? 'TOP' : 'CEC';
+            }
             if (isAlumni) {
               welcomeLevelEl.innerHTML = `Alumni ${getSvgIcon('graduation-cap', 14)}`;
               welcomeLevelPanelEl.classList.remove('hidden');
@@ -1704,9 +1709,9 @@ import { fetchStudentClasses, fetchStudentProgress, fetchTestsForStudentClass, f
         container.innerHTML = `
           <div class="next-test-header-bar">
             <div class="next-test-title-wrap">
-              <span class="next-test-primary-name" style="color:var(--primary-tactical); font-weight:800; text-transform:uppercase; font-size:11px; letter-spacing:0.5px;">TUTOR EVALUATED CLASS</span>
+              <span class="next-test-primary-name" style="color:var(--primary-tactical); font-weight:800; text-transform:uppercase; font-size: 12px; letter-spacing:0.5px;">TUTOR EVALUATED CLASS</span>
               <span class="next-test-title-sep">•</span>
-              <span class="next-test-topic-name" style="font-size:13px; font-weight:700; color:#fff;">${escapeHtml(validClass.name)}</span>
+              <span class="next-test-topic-name" style="font-size: 12px; font-weight:700; color:#fff;">${escapeHtml(validClass.name)}</span>
             </div>
           </div>
           <div class="next-test-body-row">
@@ -1716,7 +1721,7 @@ import { fetchStudentClasses, fetchStudentProgress, fetchTestsForStudentClass, f
               </div>
             </div>
             <div class="next-test-col-right" title="Review Academic Record">
-              <button type="button" class="btn btn-secondary btn-sm" onclick="document.getElementById('completed-Tests-container')?.scrollIntoView({ behavior:'smooth' })" style="height:32px; font-size:11px; font-weight:700; padding:0 12px; border-radius:6px; background:rgba(56,189,248,0.15); border:1px solid rgba(56,189,248,0.4); color:#38bdf8;">
+              <button type="button" class="btn btn-secondary btn-sm" onclick="document.getElementById('completed-Tests-container')?.scrollIntoView({ behavior:'smooth' })" style="height:32px; font-size: 12px; font-weight:700; padding:0 12px; border-radius:6px; background:rgba(56,189,248,0.15); border:1px solid rgba(56,189,248,0.4); color:#38bdf8;">
                 Review Scores
               </button>
             </div>
@@ -2173,13 +2178,13 @@ import { fetchStudentClasses, fetchStudentProgress, fetchTestsForStudentClass, f
             subIndicatorHtml = `
               <div class="rainbow-pass-double-deck" style="display:flex; flex-direction:column; gap:4px; margin:0;">
                 <div class="rainbow-pass-row" style="display:flex; align-items:center; gap:6px;">
-                  <span class="rainbow-pass-label" style="display:inline-block; width:26px; min-width:26px; max-width:26px; font-size:11px; font-weight:800; color:var(--quad-c); letter-spacing:0.04em; text-transform:uppercase;">WRD</span>
+                  <span class="rainbow-pass-label" style="display:inline-block; width:26px; min-width:26px; max-width:26px; font-size: 12px; font-weight:800; color:var(--quad-c); letter-spacing:0.04em; text-transform:uppercase;">WRD</span>
                   <div class="rainbow-pass-bar">
                     ${wordsBoxesHtml}
                   </div>
                 </div>
                 <div class="rainbow-pass-row" style="display:flex; align-items:center; gap:6px;">
-                  <span class="rainbow-pass-label" style="display:inline-block; width:26px; min-width:26px; max-width:26px; font-size:11px; font-weight:800; color:var(--quad-b); letter-spacing:0.04em; text-transform:uppercase;">PHR</span>
+                  <span class="rainbow-pass-label" style="display:inline-block; width:26px; min-width:26px; max-width:26px; font-size: 12px; font-weight:800; color:var(--quad-b); letter-spacing:0.04em; text-transform:uppercase;">PHR</span>
                   <div class="rainbow-pass-bar">
                     ${phrasesBoxesHtml}
                   </div>
@@ -2190,7 +2195,7 @@ import { fetchStudentClasses, fetchStudentProgress, fetchTestsForStudentClass, f
             subIndicatorHtml = `
               <div class="rainbow-pass-single-deck" style="display:flex; flex-direction:column; gap:4px; margin:0;">
                 <div class="rainbow-pass-row" style="display:flex; align-items:center; gap:6px;">
-                  <span class="rainbow-pass-label" style="display:inline-block; width:26px; min-width:26px; max-width:26px; font-size:11px; font-weight:800; color:var(--quad-c); letter-spacing:0.04em; text-transform:uppercase;">WRD</span>
+                  <span class="rainbow-pass-label" style="display:inline-block; width:26px; min-width:26px; max-width:26px; font-size: 12px; font-weight:800; color:var(--quad-c); letter-spacing:0.04em; text-transform:uppercase;">WRD</span>
                   <div class="rainbow-pass-bar">
                     ${wordsBoxesHtml}
                   </div>
@@ -2300,11 +2305,11 @@ import { fetchStudentClasses, fetchStudentProgress, fetchTestsForStudentClass, f
             subIndicatorHtml = `
               <div class="exam-status-double-deck" style="display:flex; flex-direction:column; gap:4px; margin:0;">
                 <div class="exam-status-row" style="display:flex; align-items:center; gap:8px;">
-                  <span class="rainbow-pass-label" style="display:inline-block; width:26px; min-width:26px; max-width:26px; font-size:11px; font-weight:800; color:var(--quad-c); letter-spacing:0.04em; text-transform:uppercase;">WRD</span>
+                  <span class="rainbow-pass-label" style="display:inline-block; width:26px; min-width:26px; max-width:26px; font-size: 12px; font-weight:800; color:var(--quad-c); letter-spacing:0.04em; text-transform:uppercase;">WRD</span>
                   ${renderExamCompStatus(wBestPct)}
                 </div>
                 <div class="exam-status-row" style="display:flex; align-items:center; gap:8px;">
-                  <span class="rainbow-pass-label" style="display:inline-block; width:26px; min-width:26px; max-width:26px; font-size:11px; font-weight:800; color:var(--quad-b); letter-spacing:0.04em; text-transform:uppercase;">PHR</span>
+                  <span class="rainbow-pass-label" style="display:inline-block; width:26px; min-width:26px; max-width:26px; font-size: 12px; font-weight:800; color:var(--quad-b); letter-spacing:0.04em; text-transform:uppercase;">PHR</span>
                   ${renderExamCompStatus(pBestPct)}
                 </div>
               </div>
@@ -2313,7 +2318,7 @@ import { fetchStudentClasses, fetchStudentProgress, fetchTestsForStudentClass, f
             subIndicatorHtml = `
               <div class="exam-status-single-deck" style="display:flex; flex-direction:column; gap:4px; margin:0;">
                 <div class="exam-status-row" style="display:flex; align-items:center; gap:8px;">
-                  <span class="rainbow-pass-label" style="display:inline-block; width:26px; min-width:26px; max-width:26px; font-size:11px; font-weight:800; color:var(--quad-c); letter-spacing:0.04em; text-transform:uppercase;">WRD</span>
+                  <span class="rainbow-pass-label" style="display:inline-block; width:26px; min-width:26px; max-width:26px; font-size: 12px; font-weight:800; color:var(--quad-c); letter-spacing:0.04em; text-transform:uppercase;">WRD</span>
                   ${renderExamCompStatus(wBestPct)}
                 </div>
               </div>
@@ -3907,7 +3912,6 @@ import { fetchStudentClasses, fetchStudentProgress, fetchTestsForStudentClass, f
       const tierElements = [
         document.getElementById('welcome-banner-section'),
         document.getElementById('bottom-dock-section'),
-        document.getElementById('bottom-ad-banner'),
         document.querySelector('.next-test-card'),
         document.getElementById('dashboard-classes-section'),
         document.getElementById('dashboard-classes-bar'),
@@ -4073,7 +4077,7 @@ import { fetchStudentClasses, fetchStudentProgress, fetchTestsForStudentClass, f
                       <td style="padding:8px 10px; text-align:center; font-weight:700; color:var(--clr-text-1);">${escapeHtml(scoreDisplay)}</td>
                       <td style="padding:8px 10px; text-align:center; font-weight:700; color:${gColor};">${pct}%</td>
                       <td style="padding:8px 10px; text-align:center;">${typeof formatGradeBadgeHtml === 'function' ? formatGradeBadgeHtml(a.grade || 'C', pct) : (a.grade || '—')}</td>
-                      <td style="padding:8px 10px; text-align:right; color:var(--clr-text-3); font-size:11px;">${escapeHtml(a.notes || 'Tutor Evaluation')}</td>
+                      <td style="padding:8px 10px; text-align:right; color:var(--clr-text-3); font-size: 12px;">${escapeHtml(a.notes || 'Tutor Evaluation')}</td>
                     </tr>
                   `;
                 }).join('')}
@@ -4520,11 +4524,11 @@ import { fetchStudentClasses, fetchStudentProgress, fetchTestsForStudentClass, f
 
             taskSubRowHtml = `
               <div class="task-grades-subrow task-grades-words-subrow" style="display:flex; align-items:center; gap:3px; margin-top:2px;">
-                <span class="comp-label comp-label-words" style="display:inline-block; width:26px; min-width:26px; max-width:26px; font-size:11px; font-weight:800; color:var(--quad-c); letter-spacing:0.04em; text-transform:uppercase;">WRD</span>
+                <span class="comp-label comp-label-words" style="display:inline-block; width:26px; min-width:26px; max-width:26px; font-size: 12px; font-weight:800; color:var(--quad-c); letter-spacing:0.04em; text-transform:uppercase;">WRD</span>
                 <div style="display:flex; align-items:center; gap:2px;">${wordsChipsHtml}</div>
               </div>
               <div class="task-grades-subrow task-grades-phrases-subrow" style="display:flex; align-items:center; gap:3px; margin-top:2px;">
-                <span class="comp-label comp-label-phrases" style="display:inline-block; width:26px; min-width:26px; max-width:26px; font-size:11px; font-weight:800; color:var(--quad-b); letter-spacing:0.04em; text-transform:uppercase;">PHR</span>
+                <span class="comp-label comp-label-phrases" style="display:inline-block; width:26px; min-width:26px; max-width:26px; font-size: 12px; font-weight:800; color:var(--quad-b); letter-spacing:0.04em; text-transform:uppercase;">PHR</span>
                 <div style="display:flex; align-items:center; gap:2px;">${phrasesChipsHtml}</div>
               </div>
             `;
@@ -5296,7 +5300,7 @@ import { fetchStudentClasses, fetchStudentProgress, fetchTestsForStudentClass, f
               const dt = v.created_at ? new Date(v.created_at).toLocaleDateString('id-ID', { day: 'numeric', month: 'short' }) : 'Recent';
               const isPaid = Number(v.debt_amount) <= 0;
               histHtml += `
-                <div style="display:flex;align-items:center;justify-content:space-between;padding:6px 8px;background:rgba(0,0,0,0.25);border-radius:6px;font-size:11px;">
+                <div style="display:flex;align-items:center;justify-content:space-between;padding:6px 8px;background:rgba(0,0,0,0.25);border-radius:6px;font-size: 12px;">
                   <div>
                     <strong style="color:#ffffff;">${v.word_count || 0} Words</strong>
                     <span style="color:#64748b;margin-left:4px;">(${dt})</span>
@@ -5314,7 +5318,7 @@ import { fetchStudentClasses, fetchStudentProgress, fetchTestsForStudentClass, f
               <div style="display:flex;align-items:center;gap:8px;padding:4px 0;color:#00c000ff;font-weight:600;">
                 <span>✓</span> Clean English Zone Record
               </div>
-              <div style="font-size:11px;color:#64748b;">
+              <div style="font-size: 12px;color:#64748b;">
                 No language violations recorded. Keep using English in classes and camp zone!
               </div>
             `;

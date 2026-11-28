@@ -147,7 +147,7 @@
    USER DIRECTIVE: font dalam sub header tidak bold, tapi ukurannya sama dengan font header hanya bertipe regular (400) */
 .datagrid-thead.has-super-headers tr:not(.datagrid-super-header-row) th,
 .datagrid-thead:has(.datagrid-super-header-row) tr:not(.datagrid-super-header-row) th,
-.table-wrap table thead.has-super-headers tr:not(.datagrid-super-header-row) th,
+.table-wrap table thead.has-super-headers tr:nth-child(2) th,
 th.datagrid-sub-header,
 th.sub-hdr,
 #class-attendance-grid thead tr:nth-child(2) th,
@@ -160,11 +160,21 @@ th.sub-hdr,
   height: 30px !important;
   line-height: 30px !important;
   font-size: 12px !important;
-  font-weight: 400 !important;
+  font-weight: 700 !important;
   padding: 0 6px !important;
   box-sizing: border-box !important;
   border-bottom: 2px solid rgba(255, 255, 255, 0.28) !important;
   white-space: nowrap !important;
+}
+
+/* Tier 3: Sub-Sub Header Row (Min / Max Target Row) Sticky at top: 60px */
+.datagrid-thead tr.datagrid-sub-sub-header-row th,
+.table-wrap table thead.has-super-headers tr:nth-child(3) th,
+th.datagrid-sub-sub-header {
+  position: sticky !important;
+  top: 60px !important;
+  z-index: 18 !important;
+  font-size: 12px !important;
 }
 
 .datagrid-thead.has-super-headers tr:not(.datagrid-super-header-row) th:not(:last-child):not(.super-hdr-divider):not(.col-test-theme-grade):not([class*="col-test-theme-grade"]):not(.col-bp-sep):not(.col-sticky-2):not(.col-sticky-last),
@@ -765,11 +775,14 @@ input[type="checkbox"], input[type="radio"] {
 /* Universal Table Summary / Footer (40px Height) Standard (Rule 4.1) */
 .table-wrap table tfoot,
 .datagrid-table tfoot,
-#blueprint-matrix-table tfoot {
+#class-attendance-grid tfoot,
+#blueprint-matrix-table tfoot,
+.datagrid-tfoot,
+table tfoot {
   position: sticky !important;
   bottom: 0 !important;
-  z-index: 10 !important;
-  background: #0f172a !important;
+  z-index: 15 !important;
+  background: var(--admin-header-bg, #0f172a) !important;
   box-shadow: 0 -4px 14px rgba(0, 0, 0, 0.6) !important;
 }
 
@@ -1174,7 +1187,7 @@ th.super-hdr-overall {
   top: 0 !important;
   z-index: 30 !important;
   background: #0b1120 !important;
-  color: var(--grade-star, #a855f7) !important;
+  color: #ffffff !important;
   font-weight: 800 !important;
   letter-spacing: 0.04em !important;
   border-top: 2px solid rgba(255, 255, 255, 0.28) !important;
@@ -1378,7 +1391,7 @@ th.super-hdr-exam {
 #class-attendance-grid .datagrid-thead tr:not(.datagrid-super-header-row) th {
   padding: 3px 6px !important;
   font-size: 12px !important;
-  font-weight: 400 !important;
+  font-weight: 700 !important;
   line-height: 30px !important;
   height: 30px !important;
   color: #ffffff !important;
@@ -1446,7 +1459,7 @@ th.super-hdr-exam {
 #class-attendance-grid thead th:not(.super-hdr) {
   padding: 3px 4px !important;
   font-size: 12px !important;
-  font-weight: 400 !important;
+  font-weight: 700 !important;
   white-space: nowrap !important;
   height: 30px !important;
   line-height: 30px !important;
@@ -1906,7 +1919,7 @@ th.col-subhdr-overall,
 #class-attendance-grid thead tr:nth-child(2) th.col-overall,
 #class-attendance-grid thead tr:nth-child(2) th.col-subhdr-theme-overall {
   background: #0b1120 !important;
-  color: var(--grade-star, #a855f7) !important;
+  color: #ffffff !important;
 }
 th.col-subhdr-theme-overall *,
 th.col-subhdr-overall *,
@@ -1993,7 +2006,7 @@ th.col-subhdr-topic * {
 #blueprint-matrix-table thead tr:nth-child(2) th.col-subhdr-vocab,
 th.col-subhdr-vocab {
   background: #0b1120 !important;
-  color: var(--grade-star, #a855f7) !important;
+  color: #ffffff !important;
 }
 #blueprint-matrix-table th.bp-sh-vocab *,
 #blueprint-matrix-table thead tr:nth-child(2) th.col-subhdr-vocab *,
@@ -2102,7 +2115,7 @@ th.col-subhdr-status * {
 .badge-active-theme-a { background: rgba(var(--quad-a-rgb, 255, 45, 135), 0.15) !important; color: var(--quad-a, #ff2d87) !important; border: 1px solid rgba(var(--quad-a-rgb, 255, 45, 135), 0.4) !important; }
 .badge-active-theme-b { background: rgba(var(--quad-b-rgb, 255, 140, 0), 0.15) !important; color: var(--quad-b, #ff8c00) !important; border: 1px solid rgba(var(--quad-b-rgb, 255, 140, 0), 0.4) !important; }
 .badge-active-theme-c { background: rgba(var(--quad-c-rgb, 149, 255, 0), 0.15) !important; color: var(--quad-c, #95ff00) !important; border: 1px solid rgba(var(--quad-c-rgb, 149, 255, 0), 0.4) !important; }
-.badge-active-theme-d { background: rgba(var(--quad-d-rgb, 192, 132, 252), 0.15) !important; color: var(--quad-d, #a855f7) !important; border: 1px solid rgba(var(--quad-d-rgb, 192, 132, 252), 0.4) !important; }
+.badge-active-theme-d { background: rgba(var(--quad-d-rgb, 56, 189, 248), 0.15) !important; color: var(--quad-d, #38bdf8) !important; border: 1px solid rgba(var(--quad-d-rgb, 56, 189, 248), 0.4) !important; }
 
 /* Unified Font and Tabular Numbers across Grid */
 #class-attendance-grid,
@@ -2340,9 +2353,9 @@ th.col-subhdr-status * {
 }
 
 .attendance-theme-pill.theme-d.active {
-  background: rgba(var(--quad-d-rgb, 192, 132, 252), 0.18);
-  color: var(--quad-d, #a855f7);
-  border-color: var(--quad-d, #a855f7);
+  background: rgba(var(--quad-d-rgb, 56, 189, 248), 0.18);
+  color: var(--quad-d, #38bdf8);
+  border-color: var(--quad-d, #38bdf8);
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
 }
 
@@ -3311,7 +3324,7 @@ body.global-edit-mode-on .input-matrix-task-progress,
 body.global-edit-mode-on .student-inline-score-input {
   font-family: var(--fm-font-sans) !important;
   font-size: 12px !important;
-  font-weight: 400 !important;
+  font-weight: 700 !important;
   text-transform: none !important;
   text-align: center !important;
 }

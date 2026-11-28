@@ -30,7 +30,7 @@ export async function openTestBuilder(testId = null, initialClassId = null, init
   builderDiv.id = 'test-builder-modal';
   builderDiv.className = 'modal-backdrop';
   builderDiv.innerHTML = `
-    <div class="modal-content" style="max-width: 960px; height: 90vh; display: flex; flex-direction: column;">
+    <div class="modal-content" style="max-width: 960px; height: 80vh; max-height: 80vh; display: flex; flex-direction: column;">
       <div class="modal-header d-flex justify-between align-center p-3" style="border-bottom: 1px solid var(--clr-border);">
         <div>
           <h2 class="modal-title m-0 text-gradient" style="font-size: 16px;">

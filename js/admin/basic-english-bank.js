@@ -417,9 +417,8 @@ export async function renderBasicEnglishQuestionBank(area, ctx = {}) {
     modal.style.cssText = 'position:fixed; inset:0; z-index:9999; background:rgba(2,6,23,0.78); display:flex; align-items:center; justify-content:center; padding:10px;';
     modal.innerHTML = `
       <div style="width:100%; max-width:560px; background:#0f172a; border:1px solid rgba(56,189,248,0.35); border-radius:10px; padding:10px; display:flex; flex-direction:column; gap:10px; box-shadow:0 20px 50px rgba(0,0,0,0.6);">
-        <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid rgba(255,255,255,0.08); padding-bottom:10px;">
-          <h3 style="margin:0; font-size:15px; font-weight:800; color:#f8fafc;">${isNew ? 'Add Question Material' : `Edit Question #${qObj.no}`}</h3>
-          <button type="button" id="be-q-close" class="btn btn-ghost btn-xs" style="color:#94a3b8;">✕</button>
+        <div style="display:flex; justify-content:flex-start; align-items:center; border-bottom:1px solid rgba(255,255,255,0.08); padding-bottom:10px;">
+          <h3 style="margin:0; font-size:16px; font-weight:800; color:#f8fafc; text-transform:uppercase;">${isNew ? 'Add Question Material' : `Edit Question #${qObj.no}`}</h3>
         </div>
         <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
           <div>
@@ -445,15 +444,14 @@ export async function renderBasicEnglishQuestionBank(area, ctx = {}) {
           <label style="font-size:12px; color:#95ff00; font-weight:700;">Correct Answer (Exact Option Text)</label>
           <input id="be-q-answer" class="form-control" value="${escapeHtml(qObj.answer)}" style="height:30px; font-size:12px;" />
         </div>
-        <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:4px;">
-          <button type="button" id="be-q-cancel" class="btn btn-ghost btn-sm">Cancel</button>
+        <div style="display:flex; justify-content:space-between; gap:10px; margin-top:4px;">
+          <button type="button" id="be-q-cancel" class="btn btn-secondary btn-sm btn-modal-close-left">CLOSE</button>
           <button type="button" id="be-q-save" class="btn btn-primary btn-sm">Save to Bank</button>
         </div>
       </div>
     `;
     document.body.appendChild(modal);
     const close = () => modal.remove();
-    modal.querySelector('#be-q-close').onclick = close;
     modal.querySelector('#be-q-cancel').onclick = close;
     modal.querySelector('#be-q-save').onclick = () => {
       const opts = [0, 1, 2, 3].map(i => modal.querySelector(`#be-q-opt${i}`).value.trim()).filter(Boolean);
@@ -551,11 +549,9 @@ export async function renderBasicEnglishQuestionBank(area, ctx = {}) {
           <div style="display:flex; align-items:center; gap:10px;">
             <span style="color:#38bdf8;">${getSvgIcon('zap', 18)}</span>
             <div>
-              <h3 style="margin:0; font-size:15px; font-weight:800; color:#f8fafc;">Basic English Test Generator <span style="color:#38bdf8;">(Selection Module)</span></h3>
-              <div style="font-size:12px; color:#94a3b8;">Set question count per topic (Live &amp; Bonus Round are NOT counted in the 100 topic questions)</div>
+              <h3 style="margin:0; font-size:16px; font-weight:800; color:#f8fafc; text-transform:uppercase;">Basic English Test Generator</h3>
             </div>
           </div>
-          <button type="button" id="be-wiz-close" class="btn btn-ghost btn-xs" style="color:#94a3b8;">✕</button>
         </div>
 
         <div style="display:grid; grid-template-columns:1fr 110px; gap:10px;">
@@ -610,8 +606,8 @@ export async function renderBasicEnglishQuestionBank(area, ctx = {}) {
           </label>
         </div>
 
-        <div style="display:flex; justify-content:flex-end; gap:10px; border-top:1px solid rgba(255,255,255,0.08); padding-top:10px;">
-          <button type="button" id="be-wiz-cancel" class="btn btn-ghost btn-sm">Cancel</button>
+        <div style="display:flex; justify-content:space-between; gap:10px; border-top:1px solid rgba(255,255,255,0.08); padding-top:10px;">
+          <button type="button" id="be-wiz-cancel" class="btn btn-secondary btn-sm btn-modal-close-left">CLOSE</button>
           <button type="button" id="be-wiz-generate" class="btn btn-primary btn-sm" style="font-weight:700;">${getSvgIcon('zap', 13)} Generate Exam</button>
         </div>
       </div>
@@ -619,7 +615,6 @@ export async function renderBasicEnglishQuestionBank(area, ctx = {}) {
     document.body.appendChild(wiz);
 
     const close = () => wiz.remove();
-    wiz.querySelector('#be-wiz-close').onclick = close;
     wiz.querySelector('#be-wiz-cancel').onclick = close;
 
     const updateTotal = () => {

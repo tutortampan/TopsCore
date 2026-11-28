@@ -16,7 +16,7 @@ export const CLASS_DISCIPLINES = [
   { key: 'vocabulary', label: 'Vocabulary', shortLabel: 'Vocab', color: 'var(--quad-c, #95ff00)', bg: 'rgba(149, 255, 0, 0.12)', border: 'rgba(149, 255, 0, 0.35)', desc: 'Words, Phrases & Vocabulary Vault' },
   { key: 'storytelling', label: 'Storytelling', shortLabel: 'Storytelling', color: 'var(--quad-b, #FF8C00)', bg: 'rgba(255, 140, 0, 0.12)', border: 'rgba(255, 140, 0, 0.35)', desc: 'Daily Narrative & Pair Stories' },
   { key: 'speaking', label: 'Speaking', shortLabel: 'Speaking', color: 'var(--primary-tactical, #38bdf8)', bg: 'rgba(56, 189, 248, 0.12)', border: 'rgba(56, 189, 248, 0.35)', desc: 'Public Speaking & Speech Projects' },
-  { key: 'grammar', label: 'Basic English', shortLabel: 'Basic / Grammar', color: 'var(--quad-d, #a855f7)', bg: 'rgba(192, 132, 252, 0.12)', border: 'rgba(192, 132, 252, 0.35)', desc: 'Sentence Structures & Fundamentals' }
+  { key: 'grammar', label: 'Basic English', shortLabel: 'Basic / Grammar', color: 'var(--quad-d, #38bdf8)', bg: 'rgba(56, 189, 248, 0.12)', border: 'rgba(56, 189, 248, 0.35)', desc: 'Sentence Structures & Fundamentals' }
 ];
 
 export const DEFAULT_MODULE_CLASS_MAP = {
@@ -216,7 +216,7 @@ export async function renderModules(area) {
               return `
                 <button type="button" class="btn-toggle-disc-pill" data-mod="${mod.id}" data-mod-name="${escapeHtml(mod.name)}" data-disc="${d.key}" data-disc-label="${escapeHtml(d.label)}"
                         title="${isAssigned ? `Active for ${d.label} (Click to remove)` : `Inactive for ${d.label} (Click to add)`}"
-                        style="display: flex; align-items: center; justify-content: flex-start; gap: 8px; width: 100%; box-sizing: border-box; padding: 4px 10px; height: 26px; line-height: 18px; border-radius: 4px; font-size: 12px; font-weight: ${isAssigned ? '700' : '600'}; color: ${isAssigned ? d.color : '#64748b'}; background: ${isAssigned ? d.bg : 'rgba(255,255,255,0.02)'}; border: 1px ${isAssigned ? 'solid ' + d.border : 'dashed rgba(255,255,255,0.12)'}; cursor: pointer; transition: background 0.15s, border-color 0.15s; user-select: none;">
+                        style="display: flex; align-items: center; justify-content: flex-start; gap: 8px; width: 100%; box-sizing: border-box; padding: 0 10px; height: 30px; line-height: 28px; border-radius: 4px; font-size: 12px; font-weight: ${isAssigned ? '700' : '600'}; color: ${isAssigned ? d.color : '#64748b'}; background: ${isAssigned ? d.bg : 'rgba(255,255,255,0.02)'}; border: 1px ${isAssigned ? 'solid ' + d.border : 'dashed rgba(255,255,255,0.12)'}; cursor: pointer; transition: background 0.15s, border-color 0.15s; user-select: none;">
                   <span style="display: inline-flex; align-items: center; justify-content: center; width: 14px; flex-shrink: 0;">${isAssigned ? getSvgIcon('check', 12) : getSvgIcon('plus', 12)}</span>
                   <span style="flex-grow: 1; text-align: left;">${d.label}</span>
                   ${isAssigned ? `<span style="font-size: 12px; opacity: 0.8; font-weight: 600;">Active</span>` : ''}

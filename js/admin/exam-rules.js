@@ -19,16 +19,14 @@ import {
 } from './exam-rules-engine.js';
 
 // Active UI State
-let _activePhaseTab = 'MASTER_QUOTAS'; // 'MASTER_QUOTAS' | 'FORMULAS' | 'FINAL_PANELS' | 'WEEKLY_RUBRICS' | 'SPEAKING_5_AXIS' | 'SIMULATOR'
+let _activePhaseTab = 'MASTER_QUOTAS'; // 'MASTER_QUOTAS' | 'FORMULAS' | 'EVALUATIONS_RUBRICS' | 'SIMULATOR'
 let _searchFilter = '';
 
 // Top Panel Tabs
 const PHASE_TABS = [
   { id: 'MASTER_QUOTAS', label: 'Master Quotas & Points', icon: 'grid', count: 18 },
-  { id: 'FORMULAS', label: 'Scoring Formulas (NA)', icon: 'award', count: 5 },
-  { id: 'FINAL_PANELS', label: 'Final Evaluations (2 Panels)', icon: 'check-circle', count: 8 },
-  { id: 'WEEKLY_RUBRICS', label: 'Weekly Storytelling Rubrics', icon: 'book', count: 4 },
-  { id: 'SPEAKING_5_AXIS', label: '5-Axis Speaking Rubric', icon: 'mic', count: 5 },
+  { id: 'FORMULAS', label: 'Scoring Formulas', icon: 'award', count: 8 },
+  { id: 'EVALUATIONS_RUBRICS', label: 'Evaluations & Rubrics', icon: 'book', count: 17 },
   { id: 'SIMULATOR', label: 'Live Grade Simulator', icon: 'play', count: 'TEST' }
 ];
 
@@ -39,7 +37,7 @@ export const ASSESSMENT_MASTER_DATA = [
     phaseKey: 'DIAGNOSTIC',
     phaseName: 'Placement Test (Diagnostic)',
     levelLabel: 'Pre-Camp',
-    badgeColor: '#38bdf8', // Tactical Cyan
+    badgeColor: 'var(--primary-tactical)', // Tactical Cyan
     component: 'Speaking Baseline (10 Prompts)',
     timing: 'Camp Admission (Day 1)',
     frequency: '1 Session (1-on-1)',
@@ -53,7 +51,7 @@ export const ASSESSMENT_MASTER_DATA = [
     phaseKey: 'DIAGNOSTIC',
     phaseName: 'Placement Test (Diagnostic)',
     levelLabel: 'Pre-Camp',
-    badgeColor: '#38bdf8',
+    badgeColor: 'var(--primary-tactical)',
     component: 'Vocabulary Baseline',
     timing: 'Camp Admission (Day 1)',
     frequency: '1 Session',
@@ -67,7 +65,7 @@ export const ASSESSMENT_MASTER_DATA = [
     phaseKey: 'DIAGNOSTIC',
     phaseName: 'Placement Test (Diagnostic)',
     levelLabel: 'Pre-Camp',
-    badgeColor: '#38bdf8',
+    badgeColor: 'var(--primary-tactical)',
     component: 'Grammar Baseline',
     timing: 'Camp Admission (Day 1)',
     frequency: '1 Session',
@@ -83,8 +81,8 @@ export const ASSESSMENT_MASTER_DATA = [
     phaseKey: 'STEP_1',
     phaseName: '1st Step (Month 1 / Level 1)',
     levelLabel: '1st Level',
-    badgeColor: '#95ff00', // Electric Lime
-    component: 'Daily Attendance (Presensi)',
+    badgeColor: 'var(--grade-b)', // Electric Lime
+    component: 'Daily Attendance',
     timing: 'Mon–Fri (2 Sessions/Day)',
     frequency: '40 Sessions (4 Wks × 10)',
     targetMetric: '100% Present / Quota',
@@ -97,7 +95,7 @@ export const ASSESSMENT_MASTER_DATA = [
     phaseKey: 'STEP_1',
     phaseName: '1st Step (Month 1 / Level 1)',
     levelLabel: '1st Level',
-    badgeColor: '#95ff00',
+    badgeColor: 'var(--grade-b)',
     component: 'Vocabulary Mastery (W1–W4)',
     timing: 'Weekly (End of W1, W2, W3, W4)',
     frequency: '4 Assessments',
@@ -111,7 +109,7 @@ export const ASSESSMENT_MASTER_DATA = [
     phaseKey: 'STEP_1',
     phaseName: '1st Step (Month 1 / Level 1)',
     levelLabel: '1st Level',
-    badgeColor: '#95ff00',
+    badgeColor: 'var(--grade-b)',
     component: 'Grammar Mastery (W1–W2)',
     timing: 'Week 1 & Week 2',
     frequency: '2 Assessments',
@@ -125,7 +123,7 @@ export const ASSESSMENT_MASTER_DATA = [
     phaseKey: 'STEP_1',
     phaseName: '1st Step (Month 1 / Level 1)',
     levelLabel: '1st Level',
-    badgeColor: '#95ff00',
+    badgeColor: 'var(--grade-b)',
     component: 'Basic English Test (W1–W2)',
     timing: 'Week 1 & Week 2',
     frequency: '2 Assessments',
@@ -139,7 +137,7 @@ export const ASSESSMENT_MASTER_DATA = [
     phaseKey: 'STEP_1',
     phaseName: '1st Step (Month 1 / Level 1)',
     levelLabel: '1st Level',
-    badgeColor: '#95ff00',
+    badgeColor: 'var(--grade-b)',
     component: 'Speaking / Telling Story (W1–W4)',
     timing: 'Weekly (W1, W2, W3, W4)',
     frequency: '4 Assessments (Inc. Practice)',
@@ -155,8 +153,8 @@ export const ASSESSMENT_MASTER_DATA = [
     phaseKey: 'STEP_2',
     phaseName: '2nd Step (Month 2 / Level 2)',
     levelLabel: '2nd Level',
-    badgeColor: '#FF8C00', // Dark Orange
-    component: 'Daily Attendance (Presensi)',
+    badgeColor: 'var(--grade-d)', // Dark Orange
+    component: 'Daily Attendance',
     timing: 'Mon–Fri (2 Sessions/Day)',
     frequency: '40 Sessions (4 Wks × 10)',
     targetMetric: '100% Present / Quota',
@@ -169,7 +167,7 @@ export const ASSESSMENT_MASTER_DATA = [
     phaseKey: 'STEP_2',
     phaseName: '2nd Step (Month 2 / Level 2)',
     levelLabel: '2nd Level',
-    badgeColor: '#FF8C00',
+    badgeColor: 'var(--grade-d)',
     component: 'Vocabulary Mastery (Intermediate)',
     timing: 'Weekly (End of W1, W2, W3, W4)',
     frequency: '4 Assessments',
@@ -183,7 +181,7 @@ export const ASSESSMENT_MASTER_DATA = [
     phaseKey: 'STEP_2',
     phaseName: '2nd Step (Month 2 / Level 2)',
     levelLabel: '2nd Level',
-    badgeColor: '#FF8C00',
+    badgeColor: 'var(--grade-d)',
     component: 'Advanced Grammar Mastery (W1–W2)',
     timing: 'Week 1 & Week 2',
     frequency: '2 Assessments',
@@ -197,7 +195,7 @@ export const ASSESSMENT_MASTER_DATA = [
     phaseKey: 'STEP_2',
     phaseName: '2nd Step (Month 2 / Level 2)',
     levelLabel: '2nd Level',
-    badgeColor: '#FF8C00',
+    badgeColor: 'var(--grade-d)',
     component: 'GFS (Grammar for Speaking)',
     timing: 'Week 1 & Week 2',
     frequency: '2 Assessments',
@@ -211,7 +209,7 @@ export const ASSESSMENT_MASTER_DATA = [
     phaseKey: 'STEP_2',
     phaseName: '2nd Step (Month 2 / Level 2)',
     levelLabel: '2nd Level',
-    badgeColor: '#FF8C00',
+    badgeColor: 'var(--grade-d)',
     component: 'Speaking / Telling Story (W1–W3)',
     timing: 'Week 1, Week 2, Week 3',
     frequency: '3 Assessments',
@@ -227,8 +225,8 @@ export const ASSESSMENT_MASTER_DATA = [
     phaseKey: 'STEP_3',
     phaseName: '3rd Step (Month 3 / Level 3)',
     levelLabel: '3rd Level',
-    badgeColor: '#a855f7', // Violet / Star
-    component: 'Daily Attendance (Presensi)',
+    badgeColor: 'var(--grade-star)', // Violet / Star
+    component: 'Daily Attendance',
     timing: 'Mon–Fri (2 Sessions/Day)',
     frequency: '40 Sessions (4 Wks × 10)',
     targetMetric: '100% Present / Quota',
@@ -241,7 +239,7 @@ export const ASSESSMENT_MASTER_DATA = [
     phaseKey: 'STEP_3',
     phaseName: '3rd Step (Month 3 / Level 3)',
     levelLabel: '3rd Level',
-    badgeColor: '#a855f7',
+    badgeColor: 'var(--grade-star)',
     component: 'Vocabulary Mastery (Advanced)',
     timing: 'Weekly (End of W1, W2, W3, W4)',
     frequency: '4 Assessments',
@@ -255,7 +253,7 @@ export const ASSESSMENT_MASTER_DATA = [
     phaseKey: 'STEP_3',
     phaseName: '3rd Step (Month 3 / Level 3)',
     levelLabel: '3rd Level',
-    badgeColor: '#a855f7',
+    badgeColor: 'var(--grade-star)',
     component: 'Complex Grammar Mastery (W1–W2)',
     timing: 'Week 1 & Week 2',
     frequency: '2 Assessments',
@@ -269,11 +267,11 @@ export const ASSESSMENT_MASTER_DATA = [
     phaseKey: 'STEP_3',
     phaseName: '3rd Step (Month 3 / Level 3)',
     levelLabel: '3rd Level',
-    badgeColor: '#a855f7',
+    badgeColor: 'var(--grade-star)',
     component: 'Pronunciation Mastery (W1–W2)',
     timing: 'Week 1 & Week 2',
     frequency: '2 Assessments',
-    targetMetric: 'Target: 10/25 Pts (Akurasi Fonetik)',
+    targetMetric: 'Target: 10/25 Pts (Phonetic Accuracy)',
     evaluator: 'Pronunciation Tutor',
     protocol: 'Focuses specifically on phonetic clarity, vowel/consonant accuracy, intonation, and syllable stress.',
     dataPoints: 2,
@@ -283,7 +281,7 @@ export const ASSESSMENT_MASTER_DATA = [
     phaseKey: 'STEP_3',
     phaseName: '3rd Step (Month 3 / Level 3)',
     levelLabel: '3rd Level',
-    badgeColor: '#a855f7',
+    badgeColor: 'var(--grade-star)',
     component: 'Speaking Practice (W1–W3)',
     timing: 'Week 1, Week 2, Week 3',
     frequency: '3 Assessments',
@@ -299,7 +297,7 @@ export const ASSESSMENT_MASTER_DATA = [
     phaseKey: 'FINAL_EXAM',
     phaseName: 'Final Evaluations (Graduation)',
     levelLabel: 'Level X / Graduation',
-    badgeColor: '#ff2d87', // Electric Pink (Domain A)
+    badgeColor: 'var(--quad-a)', // Electric Pink (Domain A)
     component: '1. Final Exam — Main Examiner Panel',
     timing: 'End of Level 3 (Graduation Week)',
     frequency: '1 Board Session (4 Params)',
@@ -313,7 +311,7 @@ export const ASSESSMENT_MASTER_DATA = [
     phaseKey: 'FINAL_EXAM',
     phaseName: 'Final Evaluations (Graduation)',
     levelLabel: 'Level X / Graduation',
-    badgeColor: '#ff2d87',
+    badgeColor: 'var(--quad-a)',
     component: '2. Final Practice — Speaking Tutor Panel',
     timing: 'End of Level 3 (Graduation Week)',
     frequency: '1 Board Session (4 Params)',
@@ -368,7 +366,7 @@ function renderCurrentView(area) {
       label: t.label,
       icon: getSvgIcon(t.icon, 14),
       val: t.count,
-      valColor: t.id === 'FINAL_PANELS' ? '#ff2d87' : (t.id === 'SIMULATOR' ? '#38bdf8' : (t.id === 'FORMULAS' ? '#95ff00' : 'var(--grade-star, #a855f7)'))
+      valColor: t.id === 'EVALUATIONS_RUBRICS' ? 'var(--quad-a)' : (t.id === 'SIMULATOR' ? 'var(--primary-tactical)' : (t.id === 'FORMULAS' ? 'var(--grade-b)' : 'var(--grade-star)'))
     }));
     window.setTopbarTabs(tabsData, _activePhaseTab, 'window.switchExamRulesPhase');
   }
@@ -380,14 +378,8 @@ function renderCurrentView(area) {
     case 'FORMULAS':
       contentHtml = renderFormulasViewHtml();
       break;
-    case 'FINAL_PANELS':
-      contentHtml = renderFinalPanelsViewHtml();
-      break;
-    case 'WEEKLY_RUBRICS':
-      contentHtml = renderWeeklyRubricsViewHtml();
-      break;
-    case 'SPEAKING_5_AXIS':
-      contentHtml = renderSpeaking5AxisViewHtml();
+    case 'EVALUATIONS_RUBRICS':
+      contentHtml = renderEvaluationsRubricsViewHtml();
       break;
     case 'SIMULATOR':
       contentHtml = renderSimulatorViewHtml();
@@ -415,6 +407,10 @@ function renderCurrentView(area) {
     </div>
   `;
 
+  if (_activePhaseTab === 'SIMULATOR') {
+    executeSimulator(true);
+  }
+
   // 3. Render Docked Sub Panel (Lower Panel 40px)
   renderSubPanel();
 }
@@ -424,64 +420,55 @@ function renderCurrentView(area) {
  */
 function renderMasterQuotasViewHtml(items) {
   return `
-    <div class="table-wrap" style="flex:1 1 auto; overflow-y:auto; overflow-x:hidden; width:100%; border:1px solid rgba(255,255,255,0.08); border-radius:6px; background:#0b1120;">
-      <table class="data-table" style="width:100%; border-collapse:collapse; font-size:12px; table-layout:fixed;">
-        <thead style="position:sticky; top:0; z-index:10; background:#0f172a; border-bottom:1px solid #334155;">
+    <style>
+      .exam-rules-table { table-layout: auto !important; width: max-content !important; min-width: 100% !important; border-collapse: collapse !important; font-size: 12px !important; }
+      .exam-rules-table th:not(:last-child),
+      .exam-rules-table td:not(:last-child) { border-right: 1px solid var(--admin-border-subtle, var(--fm-border-subtle, rgba(255, 255, 255, 0.12))) !important; }
+      .exam-rules-table th,
+      .exam-rules-table td { white-space: nowrap !important; width: auto !important; max-width: none !important; }
+    </style>
+    <div class="table-wrap" style="flex:1 1 0; min-height:0; overflow:auto; width:100%;">
+      <table class="data-table exam-rules-table">
+        <thead>
           <tr>
-            <th style="width:14%; text-align:left; padding:8px 10px; font-weight:800; color:#94a3b8; text-transform:uppercase; letter-spacing:0.5px;">Phase / Level</th>
-            <th style="width:20%; text-align:left; padding:8px 10px; font-weight:800; color:#94a3b8; text-transform:uppercase; letter-spacing:0.5px;">Assessment Component</th>
-            <th style="width:14%; text-align:center; padding:8px 10px; font-weight:800; color:#94a3b8; text-transform:uppercase; letter-spacing:0.5px;">Timing & Frequency</th>
-            <th style="width:18%; text-align:left; padding:8px 10px; font-weight:800; color:#94a3b8; text-transform:uppercase; letter-spacing:0.5px;">Target Metric / Benchmark</th>
-            <th style="width:14%; text-align:left; padding:8px 10px; font-weight:800; color:#94a3b8; text-transform:uppercase; letter-spacing:0.5px;">Evaluator / Panel</th>
-            <th style="width:20%; text-align:left; padding:8px 10px; font-weight:800; color:#94a3b8; text-transform:uppercase; letter-spacing:0.5px;">Evaluation Protocol & Rules</th>
+            <th style="text-align:left; font-weight:700;">PHASE / LEVEL</th>
+            <th style="text-align:left; font-weight:700;">ASSESSMENT COMPONENT</th>
+            <th style="text-align:center; font-weight:700;">TIMING &amp; FREQUENCY</th>
+            <th style="text-align:left; font-weight:700;">TARGET METRIC / BENCHMARK</th>
+            <th style="text-align:left; font-weight:700;">EVALUATOR / PANEL</th>
+            <th style="text-align:left; font-weight:700;">EVALUATION PROTOCOL &amp; RULES</th>
           </tr>
         </thead>
         <tbody>
           ${items.length === 0 ? `
             <tr>
-              <td colspan="6" style="text-align:center; padding:30px; color:#64748b; font-weight:600;">
+              <td colspan="6" style="text-align:center; padding:30px; color:var(--admin-text-muted); font-weight:600;">
                 No assessment rules found matching your filter.
               </td>
             </tr>
-          ` : items.map((row, idx) => `
-            <tr style="border-bottom:1px solid rgba(255,255,255,0.05); background:${idx % 2 === 0 ? 'transparent' : 'rgba(255,255,255,0.015)'}; transition:background 0.15s ease;" onmouseover="this.style.background='rgba(56,189,248,0.05)'" onmouseout="this.style.background='${idx % 2 === 0 ? 'transparent' : 'rgba(255,255,255,0.015)'}'">
-              <td style="padding:8px 10px; vertical-align:top;">
-                <div style="display:inline-flex; align-items:center; gap:5px;">
-                  <span style="color:${row.badgeColor}; font-size:12px; font-weight:800;">
-                    ${escHtml(row.levelLabel)}
-                  </span>
-                </div>
-                <div style="font-size:12px; color:#64748b; margin-top:3px; font-weight:600;">
-                  ${escHtml(row.weightCategory)}
-                </div>
+          ` : items.map((row) => `
+            <tr>
+              <td>
+                <span style="color:${row.badgeColor}; font-size:12px; font-weight:800;">${escHtml(row.levelLabel)}</span>
+                <span style="font-size:12px; color:var(--admin-text-muted); font-weight:600; margin-left:6px;">· ${escHtml(row.weightCategory)}</span>
               </td>
-              <td style="padding:8px 10px; vertical-align:top;">
-                <div style="font-weight:700; color:#f8fafc; font-size:12px;">
-                  ${escHtml(row.component)}
-                </div>
-                <div style="font-size:11px; color:#38bdf8; font-weight:600; margin-top:2px;">
-                  ${row.dataPoints} Data Point${row.dataPoints > 1 ? 's' : ''}
-                </div>
+              <td>
+                <span style="font-weight:700; color:var(--admin-text-main); font-size:12px;">${escHtml(row.component)}</span>
+                <span style="font-size:12px; color:var(--primary-tactical); font-weight:600; margin-left:6px;">(${row.dataPoints} pt${row.dataPoints > 1 ? 's' : ''})</span>
               </td>
-              <td style="padding:8px 10px; vertical-align:top; text-align:center;">
-                <div style="color:#e2e8f0; font-weight:700; font-size:11px;">
-                  ${escHtml(row.timing)}
-                </div>
-                <div style="color:#94a3b8; font-size:11px; margin-top:2px;">
-                  ${escHtml(row.frequency)}
-                </div>
+              <td style="text-align:center;">
+                <span style="color:var(--admin-text-main); font-weight:700; font-size:12px;">${escHtml(row.timing)}</span>
+                <span style="color:var(--admin-text-muted); font-size:12px; margin-left:4px;">(${escHtml(row.frequency)})</span>
               </td>
-              <td style="padding:8px 10px; vertical-align:top;">
-                <div style="color:var(--grade-c, #ffff00); font-weight:700; font-size:11px; font-family:monospace; background:rgba(250,204,21,0.08); padding:3px 6px; border-radius:4px; display:inline-block; border:1px solid rgba(250,204,21,0.2);">
+              <td>
+                <span style="color:var(--grade-d); font-weight:700; font-size:12px; font-variant-numeric:tabular-nums;">
                   ${escHtml(row.targetMetric)}
-                </div>
+                </span>
               </td>
-              <td style="padding:8px 10px; vertical-align:top;">
-                <div style="color:#cbd5e1; font-weight:700; font-size:11px;">
-                  ${escHtml(row.evaluator)}
-                </div>
+              <td style="color:var(--admin-text-main); font-weight:600; font-size:12px;">
+                ${escHtml(row.evaluator)}
               </td>
-              <td style="padding:8px 10px; vertical-align:top; color:#94a3b8; font-size:11px; line-height:1.45;">
+              <td style="color:var(--admin-text-muted); font-size:12px;">
                 ${escHtml(row.protocol)}
               </td>
             </tr>
@@ -493,178 +480,429 @@ function renderMasterQuotasViewHtml(items) {
 }
 
 /**
- * Tab 2: Scoring Formulas (Kalkulasi Nilai Akhir) & Transcript Predicates
+ * Interactive Subject Formula Simulator Schemas (SSOT aligned with academic-gradebook.js)
+ * Row 1 (3 cols): Basic English, GFS, Pronunciation
+ * Row 2 (3 cols): Grammar, Vocabulary, Speaking
+ * Row 3 (2 cols): Telling Story, Final Evaluations
  */
-function renderFormulasViewHtml() {
+const INTERACTIVE_SUBJECT_TABLES = [
+  {
+    id: 'vocabulary',
+    title: '5. Vocabulary Mastery',
+    badge: 'Steps 1–3 · PT + 4 Weeks',
+    accentColor: '#95ff00',
+    formulaDesc: 'Week % = min(100, (Words / Max) × 100) | Step AVG = Avg(W1..W4) | Subject = Avg(Steps)',
+    cols: [
+      { key: 'pt', label: 'PT', isDiagnostic: true },
+      { key: 'w1', label: 'W1' },
+      { key: 'w2', label: 'W2' },
+      { key: 'w3', label: 'W3' },
+      { key: 'w4', label: 'W4' }
+    ],
+    rows: [
+      { rowId: 's1', stepLabel: 'L1', stepColor: '#95ff00', cells: { pt: { min: null, max: 30 }, w1: { min: 60, max: 90 }, w2: { min: 120, max: 210 }, w3: { min: 180, max: 300 }, w4: { min: 240, max: 450 } } },
+      { rowId: 's2', stepLabel: 'L2', stepColor: '#FF8C00', cells: { pt: { min: null, max: 50 }, w1: { min: 75, max: 120 }, w2: { min: 155, max: 280 }, w3: { min: 235, max: 440 }, w4: { min: 315, max: 600 } } },
+      { rowId: 's3', stepLabel: 'L3', stepColor: '#a855f7', cells: { pt: { min: null, max: 50 }, w1: { min: 90, max: 150 }, w2: { min: 215, max: 400 }, w3: { min: 340, max: 650 }, w4: { min: 415, max: 800 } } }
+    ]
+  },
+  {
+    id: 'grammar',
+    title: '4. Grammar & Structure',
+    badge: 'Steps 1–3 · PT + 2 Exams',
+    accentColor: '#38bdf8',
+    formulaDesc: 'Test% = Score/Max×100 | Step = Avg(E1,E2)',
+    cols: [
+      { key: 'pt', label: 'PT', isDiagnostic: true },
+      { key: 'u1', label: 'EX-1' },
+      { key: 'u2', label: 'EX-2' }
+    ],
+    rows: [
+      { rowId: 's1', stepLabel: 'L1', stepColor: '#95ff00', cells: { pt: { min: null, max: 25 }, u1: { min: 8, max: 15 }, u2: { min: 12, max: 20 } } },
+      { rowId: 's2', stepLabel: 'L2', stepColor: '#FF8C00', cells: { pt: { min: 10, max: 30 }, u1: { min: 17, max: 30 }, u2: { min: 17, max: 30 } } },
+      { rowId: 's3', stepLabel: 'L3', stepColor: '#a855f7', cells: { pt: { min: null, max: 15 }, u1: { min: 8, max: 15 }, u2: { min: 8, max: 15 } } }
+    ]
+  },
+  {
+    id: 'speaking',
+    title: '6. Speaking',
+    badge: 'Steps 1–3 · PT + Max 25',
+    accentColor: '#ff8c00',
+    formulaDesc: 'Exam% = (Score/25)×100 | Step = Avg(Exams) | Avg(Steps)',
+    cols: [
+      { key: 'pt', label: 'PT', isDiagnostic: true },
+      { key: 'u1', label: 'EX-1' },
+      { key: 'u2', label: 'EX-2' },
+      { key: 'u3', label: 'EX-3' }
+    ],
+    rows: [
+      { rowId: 's1', stepLabel: 'L1', stepColor: '#95ff00', cells: { pt: { min: 5, max: 25 }, u1: { min: 10, max: 25 }, u2: { min: 10, max: 25 }, u3: { min: 5, max: 25 } } },
+      { rowId: 's2', stepLabel: 'L2', stepColor: '#FF8C00', cells: { pt: { min: 5, max: 25 }, u1: { min: 12, max: 25 }, u2: { min: 12, max: 25 }, u3: null } },
+      { rowId: 's3', stepLabel: 'L3', stepColor: '#a855f7', cells: { pt: { min: 5, max: 25 }, u1: { min: 15, max: 25 }, u2: { min: 15, max: 25 }, u3: { min: 15, max: 25 } } }
+    ]
+  },
+  {
+    id: 'storytelling',
+    title: '7. Telling Story (Rubric 1–5)',
+    badge: 'Weekly · 4 Exams',
+    accentColor: '#ff8c00',
+    formulaDesc: 'AVG % = (Avg(EX-1..EX-4) / 5) × 100 | Min 3 / Max 5 per session',
+    cols: [
+      { key: 'w1', label: 'EX-1' },
+      { key: 'w2', label: 'EX-2' },
+      { key: 'w3', label: 'EX-3' },
+      { key: 'w4', label: 'EX-4' }
+    ],
+    rows: [
+      { rowId: 's1', stepLabel: 'Weekly (1–5)', stepColor: 'var(--grade-d)', cells: { w1: { min: 3, max: 5 }, w2: { min: 3, max: 5 }, w3: { min: 3, max: 5 }, w4: { min: 3, max: 5 } } }
+    ]
+  },
+  {
+    id: 'final_eval',
+    title: '8. Final Evaluations (Graduation)',
+    badge: '2 Panels · Max 100 Pts',
+    accentColor: 'var(--quad-a)',
+    formulaDesc: 'Total % = Sum of 4 Parameters (1–25 each) = Max 100 Pts',
+    cols: [
+      { key: 'p1', label: 'Fluency' },
+      { key: 'p2', label: 'Pronun.' },
+      { key: 'p3', label: 'Idea/Gram' },
+      { key: 'p4', label: 'Gram/Comp' }
+    ],
+    rows: [
+      { rowId: 'main', stepLabel: 'Main Exam', stepColor: 'var(--quad-a)', cells: { p1: { min: 15, max: 25 }, p2: { min: 15, max: 25 }, p3: { min: 15, max: 25 }, p4: { min: 15, max: 25 } } },
+      { rowId: 'tutor', stepLabel: 'Spk Tutor', stepColor: 'var(--primary-tactical)', cells: { p1: { min: 15, max: 25 }, p2: { min: 15, max: 25 }, p3: { min: 15, max: 25 }, p4: { min: 15, max: 25 } } }
+    ]
+  },
+  {
+    id: 'basic',
+    title: '1. Basic English',
+    badge: '1st Step · 2 Exams',
+    accentColor: 'var(--grade-b)',
+    formulaDesc: 'AVG % = (EX-1% + EX-2%) / 2 | Pass ≥ 60%',
+    cols: [
+      { key: 'u1', label: 'EX-1: Tell Me' },
+      { key: 'u2', label: 'EX-2: 100 Qs' }
+    ],
+    rows: [
+      { rowId: 's1', stepLabel: '1st Step', stepColor: 'var(--grade-b)', cells: { u1: { min: 60, max: 100 }, u2: { min: 60, max: 100 } } }
+    ]
+  },
+  {
+    id: 'gfs',
+    title: '2. GFS (Grammar for Speaking)',
+    badge: '2nd Step · 2 Exams',
+    accentColor: 'var(--grade-d)',
+    formulaDesc: 'Exam % = (Score / 20) × 100 | AVG = (EX-1% + EX-2%) / 2',
+    cols: [
+      { key: 'u1', label: 'EX-1' },
+      { key: 'u2', label: 'EX-2' }
+    ],
+    rows: [
+      { rowId: 's2', stepLabel: '2nd Step', stepColor: 'var(--grade-d)', cells: { u1: { min: 12, max: 20 }, u2: { min: 12, max: 20 } } }
+    ]
+  },
+  {
+    id: 'pronunciation',
+    title: '3. Pronunciation',
+    badge: '3rd Step · 2 Exams',
+    accentColor: 'var(--grade-star)',
+    formulaDesc: 'Exam % = (Score / 25) × 100 | AVG = (EX-1% + EX-2%) / 2',
+    cols: [
+      { key: 'u1', label: 'EX-1' },
+      { key: 'u2', label: 'EX-2' }
+    ],
+    rows: [
+      { rowId: 's3', stepLabel: '3rd Step', stepColor: 'var(--grade-star)', cells: { u1: { min: 10, max: 25 }, u2: { min: 10, max: 25 } } }
+    ]
+  }
+];
+
+function getPredicateStyle(pct) {
+  if (pct == null || isNaN(pct)) return { grade: '—', predicate: '—', color: 'var(--admin-text-muted)', status: '—' };
+  const band = EXAM_RULES_SCHEMA.CERTIFICATE_PREDICATES.find(b => pct >= b.min) || EXAM_RULES_SCHEMA.CERTIFICATE_PREDICATES[4];
+  const pass = pct >= 60;
+  return {
+    grade: band.grade,
+    predicate: band.predicate,
+    color: band.color,
+    status: pass ? 'PASS' : 'FAIL',
+    statusColor: pass ? 'var(--grade-a)' : 'var(--grade-e)'
+  };
+}
+
+/**
+ * Live recalculation handler for any interactive subject formula table
+ */
+window.recalcFormulaTable = (tableId) => {
+  const schema = INTERACTIVE_SUBJECT_TABLES.find(t => t.id === tableId);
+  if (!schema) return;
+
+  const stepScores = [];
+  const traceParts = [];
+
+  schema.rows.forEach(row => {
+    const pcts = [];
+    const exprParts = [];
+
+    schema.cols.forEach(col => {
+      const cfg = row.cells[col.key];
+      if (!cfg) return;
+      const inp = document.getElementById(`fsim-${tableId}-${row.rowId}-${col.key}`);
+      const rawVal = inp ? inp.value.trim() : '';
+      if (rawVal !== '' && !isNaN(Number(rawVal))) {
+        const num = Number(rawVal);
+        if (col.isDiagnostic) {
+          inp.style.color = (cfg.min != null && num < cfg.min) ? 'var(--grade-e)' : (num >= cfg.max ? 'var(--grade-a)' : 'var(--primary-tactical)');
+          return;
+        }
+        const pct = Math.min(100, Math.max(0, (num / cfg.max) * 100));
+        pcts.push(pct);
+        exprParts.push(`${num}/${cfg.max} (${pct.toFixed(0)}%)`);
+        inp.style.color = (cfg.min != null && num < cfg.min) ? 'var(--grade-e)' : (num >= cfg.max ? 'var(--grade-a)' : 'var(--primary-tactical)');
+      } else if (inp) {
+        inp.style.color = 'var(--admin-text-main)';
+      }
+    });
+
+    const avgEl = document.getElementById(`fsim-res-${tableId}-${row.rowId}-avg`);
+    const grdEl = document.getElementById(`fsim-res-${tableId}-${row.rowId}-grd`);
+    const stsEl = document.getElementById(`fsim-res-${tableId}-${row.rowId}-sts`);
+
+    if (pcts.length > 0) {
+      const avg = pcts.reduce((a, b) => a + b, 0) / pcts.length;
+      const st = getPredicateStyle(avg);
+      stepScores.push(avg);
+      traceParts.push(`${row.stepLabel}: (${exprParts.join(' + ')}) / ${pcts.length} = ${avg.toFixed(2)}%`);
+
+      if (avgEl) { avgEl.textContent = `${avg.toFixed(1)}%`; avgEl.style.color = st.color; }
+      if (grdEl) { grdEl.textContent = st.grade; grdEl.style.color = st.color; }
+      if (stsEl) { stsEl.textContent = st.status; stsEl.style.color = st.statusColor; }
+    } else {
+      if (avgEl) { avgEl.textContent = '—'; avgEl.style.color = 'var(--admin-text-muted)'; }
+      if (grdEl) { grdEl.textContent = '—'; grdEl.style.color = 'var(--admin-text-muted)'; }
+      if (stsEl) { stsEl.textContent = '—'; stsEl.style.color = 'var(--admin-text-muted)'; }
+    }
+  });
+
+  const traceEl = document.getElementById(`fsim-trace-${tableId}`);
+  if (traceEl) {
+    if (stepScores.length === 0) {
+      traceEl.innerHTML = `<span style="color:var(--admin-text-muted);">Formula:</span> <span style="color:var(--primary-tactical, #38bdf8);">${escHtml(schema.formulaDesc)}</span>`;
+    } else {
+      const compAvg = stepScores.reduce((a, b) => a + b, 0) / stepScores.length;
+      const st = getPredicateStyle(compAvg);
+      const compSuffix = schema.rows.length > 1 && stepScores.length > 1
+        ? ` &nbsp;|&nbsp; <strong style="color:${st.color};">Composite (${stepScores.length} Steps): ${compAvg.toFixed(2)}% (${st.grade} · ${st.predicate})</strong>`
+        : ` &nbsp;→&nbsp; <strong style="color:${st.color};">${st.grade} · ${st.predicate} (${st.status})</strong>`;
+      traceEl.innerHTML = `<span style="color:var(--admin-text-main);">${traceParts.join(' &nbsp;·&nbsp; ')}</span>${compSuffix}`;
+    }
+  }
+};
+
+/**
+ * Renders an interactive spreadsheet-style table card for a single subject
+ * Clean, understated tactical styling (color reserved for live calculated results)
+ */
+function renderInteractiveSubjectCard(schema) {
+  const cellPad = 'padding:3px 2px !important;';
   return `
-    <div style="flex:1 1 auto; overflow-y:auto; overflow-x:hidden; padding:12px; background:#0b1120; border:1px solid rgba(255,255,255,0.08); border-radius:6px; box-sizing:border-box;">
-      <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:14px;">
-        
-        <!-- Formula Box: Vocabulary -->
-        <div class="card" style="background:#0f172a; border:1px solid #334155; border-radius:6px; padding:12px;">
-          <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:8px;">
-            <span style="font-weight:800; color:#95ff00; font-size:13px; text-transform:uppercase;">1. Vocabulary Mastery Formula</span>
-            <span class="badge" style="background:#95ff0022; color:#95ff00; border:1px solid #95ff00; font-size:11px; font-weight:800;">4 Weeks Cumulative</span>
-          </div>
-          <p style="font-size:12px; color:#cbd5e1; line-height:1.5; margin:0 0 8px 0;">
-            Weekly Percentage: <code>% = (Words Deposited / Week Denominator) × 100</code>.<br>
-            <strong>NA Step</strong> = Average of 4 Weeks: <code>(W1% + W2% + W3% + W4%) / 4</code>.<br>
-            <strong>NA Total Vocab</strong> = Composite Average of Active Steps: <code>(NA_L1 + NA_L2 + NA_L3) / 3</code>.
-          </p>
-          <div style="background:#070a13; border:1px solid rgba(255,255,255,0.06); padding:8px; border-radius:4px; font-family:monospace; font-size:11px; color:#38bdf8;">
-            Step 1 Denominators: W1(98), W2(266), W3(431), W4(574)<br>
-            Step 2 Denominators: W1(120), W2(280), W3(440), W4(600)<br>
-            Step 3 Denominators: W1(150), W2(400), W3(650), W4(800)
-          </div>
-        </div>
-
-        <!-- Formula Box: Grammar & Class Focus -->
-        <div class="card" style="background:#0f172a; border:1px solid #334155; border-radius:6px; padding:12px;">
-          <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:8px;">
-            <span style="font-weight:800; color:#38bdf8; font-size:13px; text-transform:uppercase;">2. Grammar & Structure Formula</span>
-            <span class="badge" style="background:#38bdf822; color:#38bdf8; border:1px solid #38bdf8; font-size:11px; font-weight:800;">2 Tests per Step</span>
-          </div>
-          <p style="font-size:12px; color:#cbd5e1; line-height:1.5; margin:0 0 8px 0;">
-            Test Percentage: <code>% = (Points Earned / Target Max) × 100</code>.<br>
-            <strong>NA Step</strong> = Average of 2 Tests: <code>(Test1% + Test2%) / 2</code>.<br>
-            <strong>NA Total Grammar</strong> = Composite Average of Active Steps: <code>(NA_L1 + NA_L2 + NA_L3) / 3</code>.
-          </p>
-          <div style="background:#070a13; border:1px solid rgba(255,255,255,0.06); padding:8px; border-radius:4px; font-family:monospace; font-size:11px; color:#38bdf8;">
-            Step 1 Grammar: W1(15 pts), W2(20 pts) | Basic English: W1(100), W2(100)<br>
-            Step 2 Grammar: W1(30 pts), W2(30 pts) | GFS: W1(20 pts), W2(20 pts)<br>
-            Step 3 Grammar: W1(15 pts), W2(15 pts) | Pronunciation: W1(25), W2(25)
-          </div>
-        </div>
-
-        <!-- Formula Box: Speaking Practice -->
-        <div class="card" style="background:#0f172a; border:1px solid #334155; border-radius:6px; padding:12px;">
-          <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:8px;">
-            <span style="font-weight:800; color:#FF8C00; font-size:13px; text-transform:uppercase;">3. Speaking & Telling Story Formula</span>
-            <span class="badge" style="background:#FF8C0022; color:#FF8C00; border:1px solid #FF8C00; font-size:11px; font-weight:800;">Periodical Rubric</span>
-          </div>
-          <p style="font-size:12px; color:#cbd5e1; line-height:1.5; margin:0 0 8px 0;">
-            Session Percentage: <code>% = (Points / 25) × 100</code>.<br>
-            <strong>Step 1 NA</strong> = Average of 2 periodic tests (or 4 with practice).<br>
-            <strong>Step 2 & 3 NA</strong> = Average of 3 Speaking sessions.<br>
-            <strong>NA Total Speaking</strong> = Composite: <code>(NA_L1 + NA_L2 + NA_L3) / 3</code>.
-          </p>
-          <div style="background:#070a13; border:1px solid rgba(255,255,255,0.06); padding:8px; border-radius:4px; font-family:monospace; font-size:11px; color:#FF8C00;">
-            Target Points: 10–25 (Step 1), 12–25 (Step 2), 15–25 (Step 3).<br>
-            Tutor grades directly via 1–5 Rubric or 25-Point 5-Axis Index.
-          </div>
-        </div>
-
-        <!-- Formula Box: Certificate Predicate Scale -->
-        <div class="card" style="background:#0f172a; border:1px solid #334155; border-radius:6px; padding:12px;">
-          <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:8px;">
-            <span style="font-weight:800; color:#a855f7; font-size:13px; text-transform:uppercase;">4. Official Certificate Predicate Scale</span>
-            <span class="badge" style="background:#a855f722; color:#a855f7; border:1px solid #a855f7; font-size:11px; font-weight:800;">Angket Sertifikat</span>
-          </div>
-          <div style="display:flex; flex-direction:column; gap:4px; font-size:12px;">
-            ${EXAM_RULES_SCHEMA.CERTIFICATE_PREDICATES.map(p => `
-              <div style="display:flex; align-items:center; justify-content:space-between; padding:3px 6px; background:#070a13; border-radius:3px;">
-                <span style="font-weight:800; color:${p.color};">${p.predicate} (${p.grade})</span>
-                <span style="font-family:monospace; color:#cbd5e1;">Score: ${p.min.toFixed(0)}% – ${p.max.toFixed(0)}%</span>
-              </div>
+    <div class="card" style="background:var(--admin-surface-card); border:1px solid var(--admin-border-subtle); border-radius:6px; overflow:hidden; flex-shrink:0; display:flex; flex-direction:column; height:100%;">
+      <div style="display:flex; align-items:center; justify-content:space-between; padding:10px; background:var(--admin-surface-bg); border-bottom:1px solid var(--admin-border-subtle); gap:10px;">
+        <span style="font-weight:700; color:var(--admin-text-main); font-size:14px; text-transform:uppercase; letter-spacing:0.3px; white-space:nowrap;">${escHtml(schema.title)}</span>
+        <span style="color:var(--admin-text-muted); font-size:12px; font-weight:600; white-space:nowrap; flex-shrink:0;">${escHtml(schema.badge)}</span>
+      </div>
+      <div style="overflow:hidden; width:100%; flex:1;">
+        <table class="data-table" style="width:100%; border-collapse:collapse; font-size:12px;">
+          <thead>
+            <tr>
+              <th rowspan="2" style="text-align:center; font-weight:700; vertical-align:middle; border-right:1px solid var(--admin-border-subtle); white-space:nowrap; color:var(--admin-text-muted); ${cellPad}">LVL</th>
+              ${schema.cols.map(c => `<th colspan="${c.isDiagnostic ? 2 : 3}" title="${c.isDiagnostic ? 'Pretest (Diagnostic only, not in AVG)' : ''}" style="text-align:center; font-weight:700; border-right:1px solid var(--admin-border-subtle); border-bottom:1px solid var(--admin-border-subtle); color:${c.isDiagnostic ? 'var(--admin-text-muted)' : 'var(--admin-text-main)'}; white-space:nowrap; ${cellPad}">${escHtml(c.label)}</th>`).join('')}
+              <th colspan="3" style="text-align:center; font-weight:700; border-bottom:1px solid var(--admin-border-subtle); color:var(--admin-text-main); white-space:nowrap; ${cellPad}">RESULT</th>
+            </tr>
+            <tr>
+              ${schema.cols.map(c => c.isDiagnostic ? `
+                <th style="text-align:center; font-weight:600; font-size:12px; color:var(--admin-text-muted); ${cellPad}">SCR</th>
+                <th style="text-align:center; font-weight:600; font-size:12px; color:var(--admin-text-muted); border-right:1px solid var(--admin-border-subtle); ${cellPad}">MAX</th>
+              ` : `
+                <th style="text-align:center; font-weight:600; font-size:12px; color:var(--admin-text-main); ${cellPad}">SCR</th>
+                <th style="text-align:center; font-weight:600; font-size:12px; color:var(--admin-text-muted); ${cellPad}">MIN</th>
+                <th style="text-align:center; font-weight:600; font-size:12px; color:var(--admin-text-muted); border-right:1px solid var(--admin-border-subtle); ${cellPad}">MAX</th>
+              `).join('')}
+              <th style="text-align:center; font-weight:600; font-size:12px; color:var(--admin-text-muted); ${cellPad}">AVG</th>
+              <th style="text-align:center; font-weight:600; font-size:12px; color:var(--admin-text-muted); ${cellPad}">GRD</th>
+              <th style="text-align:center; font-weight:600; font-size:12px; color:var(--admin-text-muted); ${cellPad}">STS</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${schema.rows.map(row => `
+              <tr>
+                <td style="text-align:center; font-weight:700; color:var(--admin-text-main); border-right:1px solid var(--admin-border-subtle); white-space:nowrap; ${cellPad}">${escHtml(row.stepLabel)}</td>
+                ${schema.cols.map(col => {
+                  const cfg = row.cells[col.key];
+                  if (!cfg) {
+                    return col.isDiagnostic ? `
+                      <td style="text-align:center; color:var(--admin-text-muted); ${cellPad}">—</td>
+                      <td style="text-align:center; color:var(--admin-text-muted); border-right:1px solid var(--admin-border-subtle); ${cellPad}">—</td>
+                    ` : `
+                      <td style="text-align:center; color:var(--admin-text-muted); ${cellPad}">—</td>
+                      <td style="text-align:center; color:var(--admin-text-muted); ${cellPad}">—</td>
+                      <td style="text-align:center; color:var(--admin-text-muted); border-right:1px solid var(--admin-border-subtle); ${cellPad}">—</td>
+                    `;
+                  }
+                  const inputHtml = `
+                    <td style="text-align:center; padding:0 !important;">
+                      <input
+                        type="number"
+                        class="grade-manual-input"
+                        id="fsim-${schema.id}-${row.rowId}-${col.key}"
+                        min="0"
+                        max="${cfg.max}"
+                        placeholder="—"
+                        oninput="window.recalcFormulaTable('${schema.id}')"
+                        style="width:100%; height:100%; min-height:24px; text-align:center; background:transparent; border:none; border-radius:0; color:var(--admin-text-main); font-size:12px; font-weight:700; font-family:'Inter',sans-serif; font-variant-numeric:tabular-nums; outline:none; padding:2px;"
+                      />
+                    </td>`;
+                  if (col.isDiagnostic) {
+                    return `${inputHtml}<td style="text-align:center; font-variant-numeric:tabular-nums; font-weight:600; color:var(--admin-text-muted); border-right:1px solid var(--admin-border-subtle); ${cellPad}">${cfg.max}</td>`;
+                  }
+                  return `
+                    ${inputHtml}
+                    <td style="text-align:center; font-variant-numeric:tabular-nums; font-weight:600; color:var(--admin-text-main); ${cellPad}">${cfg.min}</td>
+                    <td style="text-align:center; font-variant-numeric:tabular-nums; font-weight:600; color:var(--admin-text-muted); border-right:1px solid var(--admin-border-subtle); ${cellPad}">${cfg.max}</td>
+                  `;
+                }).join('')}
+                <td id="fsim-res-${schema.id}-${row.rowId}-avg" style="text-align:center; font-variant-numeric:tabular-nums; font-weight:800; color:var(--admin-text-muted); ${cellPad}">—</td>
+                <td id="fsim-res-${schema.id}-${row.rowId}-grd" style="text-align:center; font-weight:900; color:var(--admin-text-muted); ${cellPad}">—</td>
+                <td id="fsim-res-${schema.id}-${row.rowId}-sts" style="text-align:center; font-weight:800; font-size:12px; color:var(--admin-text-muted); ${cellPad}">—</td>
+              </tr>
             `).join('')}
-          </div>
-        </div>
-
+          </tbody>
+        </table>
+      </div>
+      <div id="fsim-trace-${schema.id}" title="${escHtml(schema.formulaDesc)}" style="padding:10px; background:var(--admin-surface-subtle); border-top:1px solid var(--admin-border-subtle); font-size:12px; font-variant-numeric:tabular-nums; margin-top:auto;">
+        <span style="color:var(--admin-text-muted);">Formula: ${escHtml(schema.formulaDesc)}</span>
       </div>
     </div>
   `;
 }
 
 /**
- * Tab 3: Final Evaluations (2 Independent Panels)
+ * Tab 2: Scoring Formulas (Interactive Per-Subject Calculation Tables — Zero Scroll 100vh Fit)
+ * Row 1 (3 cols): Basic English, GFS, Pronunciation
+ * Row 2 (3 cols weighted): Grammar (0.95fr), Vocabulary (1.55fr), Speaking (1.25fr)
+ * Row 3 (2 cols): Telling Story, Final Evaluations
  */
-function renderFinalPanelsViewHtml() {
-  const p1 = EXAM_RULES_SCHEMA.FINAL_EVALUATION.panels.mainExaminer;
-  const p2 = EXAM_RULES_SCHEMA.FINAL_EVALUATION.panels.speakingTutor;
+function renderFormulasViewHtml() {
+  const byId = (id) => INTERACTIVE_SUBJECT_TABLES.find(t => t.id === id);
+  const row1 = ['basic', 'gfs', 'pronunciation'].map(id => renderInteractiveSubjectCard(byId(id))).join('');
+  const row2 = ['grammar', 'vocabulary', 'speaking'].map(id => renderInteractiveSubjectCard(byId(id))).join('');
+  const row3 = ['storytelling', 'final_eval'].map(id => renderInteractiveSubjectCard(byId(id))).join('');
 
   return `
-    <div style="flex:1 1 auto; overflow-y:auto; overflow-x:hidden; padding:12px; background:#0b1120; border:1px solid rgba(255,255,255,0.08); border-radius:6px; box-sizing:border-box;">
-      <div style="display:grid; grid-template-columns:1fr 1fr; gap:14px;">
-        
+    <div style="flex:1 1 0; min-height:0; overflow:hidden; box-sizing:border-box; display:flex; flex-direction:column; gap:10px;">
+      <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:10px; align-items:stretch;">
+        ${row1}
+      </div>
+      <div style="display:grid; grid-template-columns:0.95fr 1.55fr 1.25fr; gap:10px; align-items:stretch;">
+        ${row2}
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; align-items:stretch;">
+        ${row3}
+      </div>
+    </div>
+  `;
+}
+
+/**
+ * Tab 3: Evaluations & Rubrics (Unified Zero-Scroll View: Final Panels + Weekly Storytelling + 5-Axis Speaking Rubric)
+ */
+function renderEvaluationsRubricsViewHtml() {
+  const p1 = EXAM_RULES_SCHEMA.FINAL_EVALUATION.panels.mainExaminer;
+  const p2 = EXAM_RULES_SCHEMA.FINAL_EVALUATION.panels.speakingTutor;
+  const weeks = EXAM_RULES_SCHEMA.RUBRICS.TELLING_STORY_WEEKLY;
+  const axes = EXAM_RULES_SCHEMA.RUBRICS.SPEAKING_5_AXIS;
+
+  const bandColorMap = [
+    'var(--grade-e, #ff0000)',
+    'var(--grade-d, #ff8c00)',
+    'var(--grade-c, #ffff00)',
+    'var(--grade-b, #95ff00)',
+    'var(--grade-a, #00c000)'
+  ];
+
+  return `
+    <div style="flex:1 1 0; min-height:0; height:100%; overflow:hidden; box-sizing:border-box; display:flex; flex-direction:column; justify-content:space-between; gap:10px;">
+
+      <!-- 1. Final Evaluations (2 Panels, 2x2 Compact Parameter Grid) -->
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; flex-shrink:0;">
         <!-- Panel 1 -->
-        <div class="card" style="background:#0f172a; border:2px solid #ff2d8744; border-radius:6px; padding:14px;">
-          <div style="display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid #334155; padding-bottom:8px; margin-bottom:12px;">
-            <div>
-              <h3 style="margin:0; font-size:14px; font-weight:800; color:#ff2d87; text-transform:uppercase;">${escHtml(p1.title)}</h3>
-              <div style="font-size:11px; color:#94a3b8; margin-top:2px;">Lead: ${p1.leadExaminers.join(' / ')}</div>
+        <div class="card" style="background:var(--admin-surface-card); border:1px solid rgba(255,45,135,0.4); border-radius:6px; padding:10px;">
+          <div style="display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid var(--admin-border-subtle); padding-bottom:5px; margin-bottom:6px; gap:8px;">
+            <div style="display:flex; align-items:baseline; gap:8px; flex-wrap:wrap;">
+              <h3 style="margin:0; font-size:14px; font-weight:800; color:var(--quad-a, #ff2d87); text-transform:uppercase;">${escHtml(p1.title)}</h3>
+              <span style="font-size:12px; color:var(--admin-text-muted);">Lead: ${p1.leadExaminers.join(' / ')}</span>
             </div>
-            <span class="badge" style="background:#ff2d8722; color:#ff2d87; border:1px solid #ff2d87; font-size:13px; font-weight:900; padding:3px 8px;">Max 100 Pts</span>
+            <span class="badge" style="background:rgba(255,45,135,0.14); color:var(--quad-a, #ff2d87); border:1px solid var(--quad-a, #ff2d87); font-size:12px; font-weight:800; padding:2px 8px; flex-shrink:0;">Max 100 Pts</span>
           </div>
 
-          <div style="display:flex; flex-direction:column; gap:8px;">
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
             ${p1.parameters.map((param, i) => `
-              <div style="display:flex; align-items:center; justify-content:space-between; background:#070a13; border:1px solid #334155; padding:8px 10px; border-radius:4px;">
-                <div style="display:flex; align-items:center; gap:8px;">
-                  <span style="font-weight:900; color:#ff2d87; font-size:13px;">${i + 1}.</span>
-                  <span style="font-size:12px; font-weight:700; color:#f8fafc;">${escHtml(param.label)}</span>
+              <div style="display:flex; align-items:center; justify-content:space-between; background:var(--admin-surface-subtle); border:1px solid var(--admin-border-subtle); padding:4px 8px; border-radius:4px; gap:6px;">
+                <div style="display:flex; align-items:center; gap:5px;">
+                  <span style="font-weight:800; color:var(--quad-a, #ff2d87); font-size:12px; flex-shrink:0;">${i + 1}.</span>
+                  <span style="font-size:12px; font-weight:700; color:var(--admin-text-main);">${escHtml(param.label)}</span>
                 </div>
-                <span class="badge" style="background:#1e293b; color:#cbd5e1; border:1px solid #475569; font-size:11px; font-weight:700;">1 – 25 Pts</span>
+                <span class="badge" style="background:var(--admin-surface-card); color:var(--admin-text-main); border:1px solid var(--admin-border-active); font-size:12px; font-weight:700; padding:1px 6px; flex-shrink:0;">1–25</span>
               </div>
             `).join('')}
           </div>
-          <p style="font-size:11px; color:#94a3b8; line-height:1.45; margin:12px 0 0 0;">
-            <strong>Protocol:</strong> Double-blind evaluation. Main examiner tests spontaneous oral expression, structure, and lexical logic. Results directly determine graduation honors.
+          <p style="font-size:12px; color:var(--admin-text-muted); line-height:1.3; margin:6px 0 0 0;">
+            <strong>Protocol:</strong> Double-blind evaluation. Main examiner tests spontaneous oral expression, structure, and lexical logic for graduation honors.
           </p>
         </div>
 
         <!-- Panel 2 -->
-        <div class="card" style="background:#0f172a; border:2px solid #38bdf844; border-radius:6px; padding:14px;">
-          <div style="display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid #334155; padding-bottom:8px; margin-bottom:12px;">
-            <div>
-              <h3 style="margin:0; font-size:14px; font-weight:800; color:#38bdf8; text-transform:uppercase;">${escHtml(p2.title)}</h3>
-              <div style="font-size:11px; color:#94a3b8; margin-top:2px;">Lead: ${p2.leadExaminers.join(' / ')}</div>
+        <div class="card" style="background:var(--admin-surface-card); border:1px solid rgba(56,189,248,0.4); border-radius:6px; padding:10px;">
+          <div style="display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid var(--admin-border-subtle); padding-bottom:5px; margin-bottom:6px; gap:8px;">
+            <div style="display:flex; align-items:baseline; gap:8px; flex-wrap:wrap;">
+              <h3 style="margin:0; font-size:14px; font-weight:800; color:var(--primary-tactical, #38bdf8); text-transform:uppercase;">${escHtml(p2.title)}</h3>
+              <span style="font-size:12px; color:var(--admin-text-muted);">Lead: ${p2.leadExaminers.join(' / ')}</span>
             </div>
-            <span class="badge" style="background:#38bdf822; color:#38bdf8; border:1px solid #38bdf8; font-size:13px; font-weight:900; padding:3px 8px;">Max 100 Pts</span>
+            <span class="badge" style="background:rgba(56,189,248,0.14); color:var(--primary-tactical, #38bdf8); border:1px solid var(--primary-tactical, #38bdf8); font-size:12px; font-weight:800; padding:2px 8px; flex-shrink:0;">Max 100 Pts</span>
           </div>
 
-          <div style="display:flex; flex-direction:column; gap:8px;">
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
             ${p2.parameters.map((param, i) => `
-              <div style="display:flex; align-items:center; justify-content:space-between; background:#070a13; border:1px solid #334155; padding:8px 10px; border-radius:4px;">
-                <div style="display:flex; align-items:center; gap:8px;">
-                  <span style="font-weight:900; color:#38bdf8; font-size:13px;">${i + 1}.</span>
-                  <span style="font-size:12px; font-weight:700; color:#f8fafc;">${escHtml(param.label)}</span>
+              <div style="display:flex; align-items:center; justify-content:space-between; background:var(--admin-surface-subtle); border:1px solid var(--admin-border-subtle); padding:4px 8px; border-radius:4px; gap:6px;">
+                <div style="display:flex; align-items:center; gap:5px;">
+                  <span style="font-weight:800; color:var(--primary-tactical, #38bdf8); font-size:12px; flex-shrink:0;">${i + 1}.</span>
+                  <span style="font-size:12px; font-weight:700; color:var(--admin-text-main);">${escHtml(param.label)}</span>
                 </div>
-                <span class="badge" style="background:#1e293b; color:#cbd5e1; border:1px solid #475569; font-size:11px; font-weight:700;">1 – 25 Pts</span>
+                <span class="badge" style="background:var(--admin-surface-card); color:var(--admin-text-main); border:1px solid var(--admin-border-active); font-size:12px; font-weight:700; padding:1px 6px; flex-shrink:0;">1–25</span>
               </div>
             `).join('')}
           </div>
-          <p style="font-size:11px; color:#94a3b8; line-height:1.45; margin:12px 0 0 0;">
+          <p style="font-size:12px; color:var(--admin-text-muted); line-height:1.3; margin:6px 0 0 0;">
             <strong>Protocol:</strong> Practical performance panel. Speaking tutor evaluates practical conversational fluidity and real-time prompt comprehension.
           </p>
         </div>
-
       </div>
-    </div>
-  `;
-}
 
-/**
- * Tab 4: Weekly Storytelling Rubrics
- */
-function renderWeeklyRubricsViewHtml() {
-  const weeks = EXAM_RULES_SCHEMA.RUBRICS.TELLING_STORY_WEEKLY;
-
-  return `
-    <div style="flex:1 1 auto; overflow-y:auto; overflow-x:hidden; padding:12px; background:#0b1120; border:1px solid rgba(255,255,255,0.08); border-radius:6px; box-sizing:border-box;">
-      <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+      <!-- 2. Weekly Storytelling Rubrics (4 Columns Single Row) -->
+      <div style="display:grid; grid-template-columns:repeat(4, 1fr); gap:10px; flex:1 1 0; min-height:0;">
         ${Object.keys(weeks).map(wKey => {
           const wObj = weeks[wKey];
           return `
-            <div class="card" style="background:#0f172a; border:1px solid #334155; border-radius:6px; padding:12px;">
-              <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:8px; border-bottom:1px solid #1e293b; padding-bottom:6px;">
-                <span style="font-weight:900; color:#FF8C00; font-size:13px; text-transform:uppercase;">${wKey} Storytelling Target</span>
-                <span style="font-size:11px; color:#38bdf8; font-weight:700;">${escHtml(wObj.focus)}</span>
+            <div class="card" style="background:var(--admin-surface-card); border:1px solid var(--admin-border-active); border-radius:6px; padding:10px; display:flex; flex-direction:column; min-height:0;">
+              <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:6px; border-bottom:1px solid var(--admin-border-subtle); padding-bottom:4px; gap:6px; flex-shrink:0;">
+                <span style="font-weight:800; color:var(--grade-d, #ff8c00); font-size:12px; text-transform:uppercase; white-space:nowrap;">${wKey} Storytelling</span>
+                <span style="font-size:12px; color:var(--primary-tactical, #38bdf8); font-weight:700; text-align:right;">${escHtml(wObj.focus)}</span>
               </div>
-              <div style="display:flex; flex-direction:column; gap:4px;">
+              <div style="display:flex; flex-direction:column; justify-content:space-between; gap:4px; flex:1 1 0; min-height:0;">
                 ${wObj.indicators.map(ind => `
-                  <div style="display:flex; align-items:flex-start; gap:8px; padding:4px 6px; background:#070a13; border-radius:3px; font-size:11px;">
-                    <span class="badge" style="background:#1e293b; color:var(--grade-c, #ffff00); border:1px solid #334155; font-size:11px; font-weight:800; min-width:20px; text-align:center;">${ind.score}</span>
-                    <span style="color:#e2e8f0; line-height:1.4;">${escHtml(ind.text)}</span>
+                  <div style="display:flex; align-items:center; gap:6px; padding:4px 6px; background:var(--admin-surface-subtle); border:1px solid var(--admin-border-subtle); border-radius:4px; font-size:12px; flex:1 1 0;">
+                    <span class="badge" style="background:var(--admin-surface-card); color:var(--grade-d, #ff8c00); border:1px solid var(--admin-border-active); font-size:12px; font-weight:800; min-width:20px; padding:1px 4px; text-align:center; flex-shrink:0;">${ind.score}</span>
+                    <span style="color:var(--admin-text-main); line-height:1.25;">${escHtml(ind.text)}</span>
                   </div>
                 `).join('')}
               </div>
@@ -672,200 +910,359 @@ function renderWeeklyRubricsViewHtml() {
           `;
         }).join('')}
       </div>
-    </div>
-  `;
-}
 
-/**
- * Tab 5: 5-Axis Analytical Speaking Matrix
- */
-function renderSpeaking5AxisViewHtml() {
-  const axes = EXAM_RULES_SCHEMA.RUBRICS.SPEAKING_5_AXIS;
-
-  return `
-    <div style="flex:1 1 auto; overflow-y:auto; overflow-x:hidden; padding:12px; background:#0b1120; border:1px solid rgba(255,255,255,0.08); border-radius:6px; box-sizing:border-box;">
-      <div style="display:flex; flex-direction:column; gap:12px;">
-        
-        <div style="display:grid; grid-template-columns:repeat(5, 1fr); gap:8px;">
-          ${['fluency', 'pronunciation', 'vocabulary', 'grammar', 'comprehension'].map(axisKey => `
-            <div class="card" style="background:#0f172a; border:1px solid #334155; border-radius:6px; padding:10px;">
-              <div style="font-weight:900; color:#38bdf8; font-size:12px; text-transform:uppercase; margin-bottom:6px; border-bottom:1px solid #1e293b; padding-bottom:4px;">
-                ${axisKey}
-              </div>
-              <div style="display:flex; flex-direction:column; gap:4px;">
-                ${axes[axisKey].map(ind => `
-                  <div style="font-size:10.5px; padding:4px; background:#070a13; border-radius:3px; color:#cbd5e1; line-height:1.35;">
-                    <strong style="color:var(--grade-c, #ffff00);">${ind.score}.</strong> ${escHtml(ind.text)}
-                  </div>
-                `).join('')}
-              </div>
+      <!-- 3. 5-Axis Analytical Speaking Matrix (5 Columns Single Row) -->
+      <div style="display:grid; grid-template-columns:repeat(5, 1fr); gap:10px; flex:1 1 0; min-height:0;">
+        ${['fluency', 'pronunciation', 'vocabulary', 'grammar', 'comprehension'].map(axisKey => `
+          <div class="card" style="background:var(--admin-surface-card); border:1px solid var(--admin-border-active); border-radius:6px; padding:10px; display:flex; flex-direction:column; min-height:0;">
+            <div style="font-weight:800; color:var(--primary-tactical, #38bdf8); font-size:12px; text-transform:uppercase; margin-bottom:6px; border-bottom:1px solid var(--admin-border-subtle); padding-bottom:4px; flex-shrink:0;">
+              ${axisKey}
             </div>
-          `).join('')}
-        </div>
-
-        <!-- Composite Bands -->
-        <div class="card" style="background:#0f172a; border:1px solid #334155; border-radius:6px; padding:10px;">
-          <div style="font-weight:800; color:#95ff00; font-size:12px; text-transform:uppercase; margin-bottom:6px;">
-            Total Speaking Index Bands (Sum of 5 Parameters = 5–25 Points)
+            <div style="display:flex; flex-direction:column; justify-content:space-between; gap:4px; flex:1 1 0; min-height:0;">
+              ${axes[axisKey].map(ind => `
+                <div style="font-size:12px; padding:4px 6px; background:var(--admin-surface-subtle); border:1px solid var(--admin-border-subtle); border-radius:4px; color:var(--admin-text-main); line-height:1.25; flex:1 1 0; display:flex; align-items:center;">
+                  <span><strong style="color:var(--grade-d, #ff8c00);">${ind.score}.</strong> ${escHtml(ind.text)}</span>
+                </div>
+              `).join('')}
+            </div>
           </div>
-          <div style="display:grid; grid-template-columns:repeat(5, 1fr); gap:6px;">
-            ${axes.totalBands.map(b => `
-              <div style="background:#070a13; border:1px solid #334155; border-radius:4px; padding:6px; text-align:center;">
-                <div style="font-weight:800; color:var(--grade-c, #ffff00); font-size:12px;">${b.min} – ${b.max} Pts</div>
-                <div style="font-weight:700; color:#38bdf8; font-size:11px; margin-top:2px;">${b.predicate}</div>
-              </div>
-            `).join('')}
-          </div>
-        </div>
-
+        `).join('')}
       </div>
+
+      <!-- 4. Composite Bands (Compact Single Row, Semantic Grade Colors) -->
+      <div class="card" style="background:var(--admin-surface-card); border:1px solid var(--admin-border-active); border-radius:6px; padding:10px; flex-shrink:0;">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:10px;">
+          <div style="font-weight:800; color:var(--grade-a); font-size:12px; text-transform:uppercase; white-space:nowrap;">
+            Speaking Index Bands (5–25 Pts)
+          </div>
+          <div style="display:grid; grid-template-columns:repeat(5, 1fr); gap:8px; flex:1 1 0;">
+            ${axes.totalBands.map((b, idx) => {
+              const bandColor = bandColorMap[idx] || 'var(--primary-tactical, #38bdf8)';
+              return `
+                <div style="background:var(--admin-surface-subtle); border:1px solid var(--admin-border-subtle); border-radius:4px; padding:4px 8px; display:flex; align-items:center; justify-content:center; gap:8px;">
+                  <span style="font-weight:800; color:var(--admin-text-main); font-size:12px;">${b.min}–${b.max} Pts</span>
+                  <span style="font-weight:800; color:${bandColor}; font-size:12px;">${b.predicate}</span>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      </div>
+
     </div>
   `;
 }
 
 /**
- * Tab 6: Live Grade Simulator
+ * Tab 6: Live Grade Simulator (Detailed Raw-Score Input & Official Transcript Breakdown)
  */
 function renderSimulatorViewHtml() {
+  const inpStyle = "width:100%; height:24px; box-sizing:border-box; text-align:center; background:var(--admin-surface-subtle); border:1px solid var(--admin-border-medium); color:var(--admin-text-main); border-radius:4px; font-size:12px; font-weight:700; font-family:'Inter',sans-serif; font-variant-numeric:tabular-nums; outline:none; padding:0 4px;";
+  const lblStyle = 'font-size:12px; font-weight:700; color:var(--admin-text-main); white-space:nowrap;';
+  const subStyle = 'font-size:12px; color:var(--admin-text-muted); font-variant-numeric:tabular-nums;';
+
+  const mkInp = (id, val, max, title = '') =>
+    `<input type="number" id="${id}" value="${val}" min="0" max="${max}" title="${title}" oninput="window.runLiveSimulatorCalculation(true)" style="${inpStyle}" />`;
+
   return `
-    <div style="flex:1 1 auto; overflow-y:auto; overflow-x:hidden; padding:12px; background:#0b1120; border:1px solid rgba(255,255,255,0.08); border-radius:6px; box-sizing:border-box;">
-      <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
-        
-        <!-- Input Form -->
-        <div class="card" style="background:#0f172a; border:1px solid #334155; border-radius:6px; padding:12px;">
-          <h3 style="margin:0 0 10px 0; font-size:13px; font-weight:800; color:#38bdf8; text-transform:uppercase;">
-            Interactive Score Input
-          </h3>
-
-          <div style="display:flex; flex-direction:column; gap:8px; font-size:11px;">
-            <div>
-              <label style="color:#cbd5e1; font-weight:700;">Vocabulary Step Scores (%):</label>
-              <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:6px; margin-top:3px;">
-                <input type="number" id="sim-v1" placeholder="Step 1" value="70.5" style="background:#070a13; border:1px solid #334155; color:#fff; padding:4px 6px; border-radius:3px; font-size:11px;" />
-                <input type="number" id="sim-v2" placeholder="Step 2" value="82.4" style="background:#070a13; border:1px solid #334155; color:#fff; padding:4px 6px; border-radius:3px; font-size:11px;" />
-                <input type="number" id="sim-v3" placeholder="Step 3" value="80.7" style="background:#070a13; border:1px solid #334155; color:#fff; padding:4px 6px; border-radius:3px; font-size:11px;" />
-              </div>
-            </div>
-
-            <div>
-              <label style="color:#cbd5e1; font-weight:700;">Grammar Step Scores (%):</label>
-              <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:6px; margin-top:3px;">
-                <input type="number" id="sim-g1" placeholder="Step 1" value="85" style="background:#070a13; border:1px solid #334155; color:#fff; padding:4px 6px; border-radius:3px; font-size:11px;" />
-                <input type="number" id="sim-g2" placeholder="Step 2" value="75" style="background:#070a13; border:1px solid #334155; color:#fff; padding:4px 6px; border-radius:3px; font-size:11px;" />
-                <input type="number" id="sim-g3" placeholder="Step 3" value="80" style="background:#070a13; border:1px solid #334155; color:#fff; padding:4px 6px; border-radius:3px; font-size:11px;" />
-              </div>
-            </div>
-
-            <div>
-              <label style="color:#cbd5e1; font-weight:700;">Speaking Step Scores (%):</label>
-              <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:6px; margin-top:3px;">
-                <input type="number" id="sim-s1" placeholder="Step 1" value="65" style="background:#070a13; border:1px solid #334155; color:#fff; padding:4px 6px; border-radius:3px; font-size:11px;" />
-                <input type="number" id="sim-s2" placeholder="Step 2" value="78" style="background:#070a13; border:1px solid #334155; color:#fff; padding:4px 6px; border-radius:3px; font-size:11px;" />
-                <input type="number" id="sim-s3" placeholder="Step 3" value="68" style="background:#070a13; border:1px solid #334155; color:#fff; padding:4px 6px; border-radius:3px; font-size:11px;" />
-              </div>
-            </div>
-
-            <div>
-              <label style="color:#cbd5e1; font-weight:700;">Pronunciation Score (%):</label>
-              <input type="number" id="sim-p3" placeholder="Step 3" value="65" style="width:100%; box-sizing:border-box; background:#070a13; border:1px solid #334155; color:#fff; padding:4px 6px; border-radius:3px; font-size:11px; margin-top:3px;" />
-            </div>
-
-            <div>
-              <label style="color:#cbd5e1; font-weight:700;">Final Practice (Panel 2 - 100 Pts):</label>
-              <input type="number" id="sim-practice" placeholder="0 - 100" value="85" style="width:100%; box-sizing:border-box; background:#070a13; border:1px solid #334155; color:#fff; padding:4px 6px; border-radius:3px; font-size:11px; margin-top:3px;" />
-            </div>
-
-            <button type="button" class="btn btn-primary btn-sm" onclick="window.runLiveSimulatorCalculation()" style="height:28px; line-height:26px; font-size:12px; font-weight:800; background:#38bdf8; border:1px solid #38bdf8; color:#090d16; border-radius:4px; cursor:pointer; margin-top:6px;">
-              Calculate Official Transcript
-            </button>
+    <div style="flex:1 1 0; min-height:0; overflow:hidden; display:grid; grid-template-columns:1.05fr 1fr; gap:10px; box-sizing:border-box;">
+      
+      <!-- Left: Detailed Raw Score Input -->
+      <div class="card" style="background:var(--admin-surface-card); border:1px solid var(--admin-border-subtle); border-radius:6px; display:flex; flex-direction:column; overflow:hidden; min-height:0;">
+        <div style="display:flex; align-items:center; justify-content:space-between; padding:6px 10px; background:var(--admin-surface-bg); border-bottom:1px solid var(--admin-border-subtle);">
+          <span style="font-weight:700; color:var(--admin-text-main); font-size:14px; text-transform:uppercase;">Interactive Raw Score Input</span>
+          <div style="display:flex; align-items:center; gap:6px;">
+            <button type="button" class="btn btn-outline btn-sm" onclick="window.applySimPreset('sample')" style="height:30px !important; line-height:28px !important; padding:0 10px; font-size:12px; font-weight:600;">Sample</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="window.applySimPreset('pass')" style="height:30px !important; line-height:28px !important; padding:0 10px; font-size:12px; font-weight:600;">Min Pass</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="window.applySimPreset('reset')" style="height:30px !important; line-height:28px !important; padding:0 10px; font-size:12px; font-weight:600;">Clear</button>
           </div>
         </div>
 
-        <!-- Output Report Card -->
-        <div class="card" style="background:#0f172a; border:1px solid #334155; border-radius:6px; padding:12px;">
-          <h3 style="margin:0 0 10px 0; font-size:13px; font-weight:800; color:#95ff00; text-transform:uppercase;">
-            Official Angket Sertifikat Preview
-          </h3>
-          <div id="sim-results-output">
-            <div style="font-size:12px; color:#94a3b8; font-style:italic; padding:20px; text-align:center;">
-              Click 'Calculate Official Transcript' to simulate the authoritative transcript dossier.
+        <div style="flex:1 1 0; min-height:0; overflow-y:auto; padding:10px; display:flex; flex-direction:column; gap:8px;">
+          <!-- 1. Vocabulary (Words W1-W4 per Step) -->
+          <div style="background:var(--admin-surface-bg); border:1px solid var(--admin-border-subtle); border-radius:4px; padding:8px;">
+            <div style="display:flex; justify-content:space-between; margin-bottom:6px;">
+              <span style="${lblStyle}">1. Vocabulary (Words W1–W4)</span>
+              <span id="sim-sub-vocab" style="${subStyle}">—</span>
+            </div>
+            <div style="display:grid; grid-template-columns:42px repeat(4, 1fr); gap:4px; align-items:center;">
+              <span style="${subStyle}">L1</span>
+              ${mkInp('sim-v1-w1', 75, 98, 'W1 / 98')} ${mkInp('sim-v1-w2', 180, 266, 'W2 / 266')} ${mkInp('sim-v1-w3', 280, 431, 'W3 / 431')} ${mkInp('sim-v1-w4', 390, 574, 'W4 / 574')}
+              <span style="${subStyle}">L2</span>
+              ${mkInp('sim-v2-w1', 95, 120, 'W1 / 120')} ${mkInp('sim-v2-w2', 220, 280, 'W2 / 280')} ${mkInp('sim-v2-w3', 360, 440, 'W3 / 440')} ${mkInp('sim-v2-w4', 510, 600, 'W4 / 600')}
+              <span style="${subStyle}">L3</span>
+              ${mkInp('sim-v3-w1', 120, 150, 'W1 / 150')} ${mkInp('sim-v3-w2', 320, 400, 'W2 / 400')} ${mkInp('sim-v3-w3', 520, 650, 'W3 / 650')} ${mkInp('sim-v3-w4', 660, 800, 'W4 / 800')}
+            </div>
+          </div>
+
+          <!-- 2. Grammar (EX-1, EX-2 per Step) -->
+          <div style="background:var(--admin-surface-bg); border:1px solid var(--admin-border-subtle); border-radius:4px; padding:8px;">
+            <div style="display:flex; justify-content:space-between; margin-bottom:6px;">
+              <span style="${lblStyle}">2. Grammar (EX-1 &amp; EX-2 Pts)</span>
+              <span id="sim-sub-grammar" style="${subStyle}">—</span>
+            </div>
+            <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:6px;">
+              <div>
+                <div style="${subStyle}; margin-bottom:3px;">L1 (/15, /20)</div>
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:4px;">${mkInp('sim-g1-u1', 12, 15)} ${mkInp('sim-g1-u2', 17, 20)}</div>
+              </div>
+              <div>
+                <div style="${subStyle}; margin-bottom:3px;">L2 (/30, /30)</div>
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:4px;">${mkInp('sim-g2-u1', 23, 30)} ${mkInp('sim-g2-u2', 22, 30)}</div>
+              </div>
+              <div>
+                <div style="${subStyle}; margin-bottom:3px;">L3 (/15, /15)</div>
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:4px;">${mkInp('sim-g3-u1', 12, 15)} ${mkInp('sim-g3-u2', 13, 15)}</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 3. Speaking (EX-1..3 /25) -->
+          <div style="background:var(--admin-surface-bg); border:1px solid var(--admin-border-subtle); border-radius:4px; padding:8px;">
+            <div style="display:flex; justify-content:space-between; margin-bottom:6px;">
+              <span style="${lblStyle}">3. Speaking (Max 25 Pts / Exam)</span>
+              <span id="sim-sub-speaking" style="${subStyle}">—</span>
+            </div>
+            <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:6px;">
+              <div>
+                <div style="${subStyle}; margin-bottom:3px;">L1 (3× /25)</div>
+                <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:3px;">${mkInp('sim-s1-u1', 16, 25)} ${mkInp('sim-s1-u2', 17, 25)} ${mkInp('sim-s1-u3', 18, 25)}</div>
+              </div>
+              <div>
+                <div style="${subStyle}; margin-bottom:3px;">L2 (2× /25)</div>
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:3px;">${mkInp('sim-s2-u1', 19, 25)} ${mkInp('sim-s2-u2', 20, 25)}</div>
+              </div>
+              <div>
+                <div style="${subStyle}; margin-bottom:3px;">L3 (3× /25)</div>
+                <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:3px;">${mkInp('sim-s3-u1', 17, 25)} ${mkInp('sim-s3-u2', 18, 25)} ${mkInp('sim-s3-u3', 19, 25)}</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 4. Single-Step Subjects -->
+          <div style="background:var(--admin-surface-bg); border:1px solid var(--admin-border-subtle); border-radius:4px; padding:8px;">
+            <div style="margin-bottom:6px;"><span style="${lblStyle}">4. Step-Specific Subjects</span></div>
+            <div style="display:grid; grid-template-columns:repeat(4, 1fr); gap:6px;">
+              <div>
+                <div style="${subStyle}; margin-bottom:3px;">Basic (/100)</div>
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:3px;">${mkInp('sim-bas-u1', 78, 100)} ${mkInp('sim-bas-u2', 84, 100)}</div>
+              </div>
+              <div>
+                <div style="${subStyle}; margin-bottom:3px;">GFS (/20)</div>
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:3px;">${mkInp('sim-gfs-u1', 16, 20)} ${mkInp('sim-gfs-u2', 17, 20)}</div>
+              </div>
+              <div>
+                <div style="${subStyle}; margin-bottom:3px;">Pronun. (/25)</div>
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:3px;">${mkInp('sim-prn-u1', 16, 25)} ${mkInp('sim-prn-u2', 18, 25)}</div>
+              </div>
+              <div>
+                <div style="${subStyle}; margin-bottom:3px;">Story (/5)</div>
+                <div style="display:grid; grid-template-columns:repeat(4, 1fr); gap:2px;">${mkInp('sim-sto-w1', 4, 5)} ${mkInp('sim-sto-w2', 4, 5)} ${mkInp('sim-sto-w3', 4, 5)} ${mkInp('sim-sto-w4', 5, 5)}</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 5. Final Evaluations (2 Panels x 4 Params = 100) -->
+          <div style="background:var(--admin-surface-bg); border:1px solid var(--admin-border-subtle); border-radius:4px; padding:8px;">
+            <div style="display:flex; justify-content:space-between; margin-bottom:6px;">
+              <span style="${lblStyle}">5. Final Graduation Panels (4 Params × 25 = 100)</span>
+              <span id="sim-sub-finals" style="${subStyle}">—</span>
+            </div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+              <div>
+                <div style="${subStyle}; margin-bottom:3px;">Panel 1: Main Exam (Fl · Pr · Id · Gr)</div>
+                <div style="display:grid; grid-template-columns:repeat(4, 1fr); gap:3px;">${mkInp('sim-p1-f', 21, 25)} ${mkInp('sim-p1-p', 20, 25)} ${mkInp('sim-p1-i', 22, 25)} ${mkInp('sim-p1-g', 21, 25)}</div>
+              </div>
+              <div>
+                <div style="${subStyle}; margin-bottom:3px;">Panel 2: Spk Tutor (Fl · Pr · Gr · Co)</div>
+                <div style="display:grid; grid-template-columns:repeat(4, 1fr); gap:3px;">${mkInp('sim-p2-f', 22, 25)} ${mkInp('sim-p2-p', 21, 25)} ${mkInp('sim-p2-g', 20, 25)} ${mkInp('sim-p2-c', 22, 25)}</div>
+              </div>
             </div>
           </div>
         </div>
-
       </div>
+
+      <!-- Right: Official Transcript & Audit Breakdown -->
+      <div class="card" style="background:var(--admin-surface-card); border:1px solid var(--admin-border-subtle); border-radius:6px; display:flex; flex-direction:column; overflow:hidden; min-height:0;">
+        <div style="display:flex; align-items:center; justify-content:space-between; padding:8px 10px; background:var(--admin-surface-bg); border-bottom:1px solid var(--admin-border-subtle);">
+          <span style="font-weight:700; color:var(--admin-text-main); font-size:14px; text-transform:uppercase;">Official Transcript Breakdown</span>
+          <span id="sim-overall-badge" style="font-size:12px; font-weight:800; color:var(--admin-text-muted);">—</span>
+        </div>
+        <div id="sim-results-output" style="flex:1 1 0; min-height:0; overflow-y:auto; padding:10px; display:flex; flex-direction:column; gap:8px;">
+        </div>
+      </div>
+
     </div>
   `;
 }
 
-/**
- * Executes the live simulator calculation
- */
-function executeSimulator() {
-  const v1 = parseFloat(document.getElementById('sim-v1')?.value) || 0;
-  const v2 = parseFloat(document.getElementById('sim-v2')?.value) || 0;
-  const v3 = parseFloat(document.getElementById('sim-v3')?.value) || 0;
-
-  const g1 = parseFloat(document.getElementById('sim-g1')?.value) || 0;
-  const g2 = parseFloat(document.getElementById('sim-g2')?.value) || 0;
-  const g3 = parseFloat(document.getElementById('sim-g3')?.value) || 0;
-
-  const s1 = parseFloat(document.getElementById('sim-s1')?.value) || 0;
-  const s2 = parseFloat(document.getElementById('sim-s2')?.value) || 0;
-  const s3 = parseFloat(document.getElementById('sim-s3')?.value) || 0;
-
-  const p3 = parseFloat(document.getElementById('sim-p3')?.value) || 0;
-  const prac = parseFloat(document.getElementById('sim-practice')?.value) || 0;
-
-  const report = generateStudentCertificateTranscript({
-    vocabScores: [v1, v2, v3],
-    grammarScores: [g1, g2, g3],
-    speakingScores: [s1, s2, s3],
-    pronunciationScores: [p3],
-    practiceFinalScore: prac
-  });
-
-  const getPredColor = (pred) => {
-    switch (pred) {
-      case 'EXCELLENT': return 'var(--grade-star, #a855f7)';
-      case 'VERY GOOD': return '#00c000';
-      case 'GOOD': return '#95ff00';
-      case 'ENOUGH': return '#ffff00';
-      default: return '#ff0000';
+window.applySimPreset = (mode) => {
+  const presets = {
+    sample: {
+      'sim-v1-w1': 75, 'sim-v1-w2': 180, 'sim-v1-w3': 280, 'sim-v1-w4': 390,
+      'sim-v2-w1': 95, 'sim-v2-w2': 220, 'sim-v2-w3': 360, 'sim-v2-w4': 510,
+      'sim-v3-w1': 120, 'sim-v3-w2': 320, 'sim-v3-w3': 520, 'sim-v3-w4': 660,
+      'sim-g1-u1': 12, 'sim-g1-u2': 17, 'sim-g2-u1': 23, 'sim-g2-u2': 22, 'sim-g3-u1': 12, 'sim-g3-u2': 13,
+      'sim-s1-u1': 16, 'sim-s1-u2': 17, 'sim-s1-u3': 18, 'sim-s2-u1': 19, 'sim-s2-u2': 20, 'sim-s3-u1': 17, 'sim-s3-u2': 18, 'sim-s3-u3': 19,
+      'sim-bas-u1': 78, 'sim-bas-u2': 84, 'sim-gfs-u1': 16, 'sim-gfs-u2': 17, 'sim-prn-u1': 16, 'sim-prn-u2': 18,
+      'sim-sto-w1': 4, 'sim-sto-w2': 4, 'sim-sto-w3': 4, 'sim-sto-w4': 5,
+      'sim-p1-f': 21, 'sim-p1-p': 20, 'sim-p1-i': 22, 'sim-p1-g': 21,
+      'sim-p2-f': 22, 'sim-p2-p': 21, 'sim-p2-g': 20, 'sim-p2-c': 22
+    },
+    pass: {
+      'sim-v1-w1': 60, 'sim-v1-w2': 160, 'sim-v1-w3': 260, 'sim-v1-w4': 350,
+      'sim-v2-w1': 75, 'sim-v2-w2': 170, 'sim-v2-w3': 265, 'sim-v2-w4': 360,
+      'sim-v3-w1': 90, 'sim-v3-w2': 240, 'sim-v3-w3': 390, 'sim-v3-w4': 480,
+      'sim-g1-u1': 9, 'sim-g1-u2': 12, 'sim-g2-u1': 18, 'sim-g2-u2': 18, 'sim-g3-u1': 9, 'sim-g3-u2': 9,
+      'sim-s1-u1': 15, 'sim-s1-u2': 15, 'sim-s1-u3': 15, 'sim-s2-u1': 15, 'sim-s2-u2': 15, 'sim-s3-u1': 15, 'sim-s3-u2': 15, 'sim-s3-u3': 15,
+      'sim-bas-u1': 60, 'sim-bas-u2': 60, 'sim-gfs-u1': 12, 'sim-gfs-u2': 12, 'sim-prn-u1': 15, 'sim-prn-u2': 15,
+      'sim-sto-w1': 3, 'sim-sto-w2': 3, 'sim-sto-w3': 3, 'sim-sto-w4': 3,
+      'sim-p1-f': 15, 'sim-p1-p': 15, 'sim-p1-i': 15, 'sim-p1-g': 15,
+      'sim-p2-f': 15, 'sim-p2-p': 15, 'sim-p2-g': 15, 'sim-p2-c': 15
     }
   };
+
+  const map = presets[mode];
+  document.querySelectorAll('[id^="sim-"]').forEach(el => {
+    if (el.tagName === 'INPUT') {
+      el.value = map ? (map[el.id] ?? '') : '';
+    }
+  });
+  executeSimulator(true);
+};
+
+/**
+ * Executes the live simulator calculation from raw inputs
+ */
+function executeSimulator(silent = false) {
+  const numVal = (id) => {
+    const el = document.getElementById(id);
+    if (!el || el.value.trim() === '') return null;
+    const v = parseFloat(el.value);
+    return isNaN(v) ? null : v;
+  };
+  const avgArr = (arr) => {
+    const valid = arr.filter(v => v != null);
+    return valid.length ? valid.reduce((a, b) => a + b, 0) / valid.length : null;
+  };
+  const pctOf = (val, max) => (val == null || max <= 0) ? null : Math.min(100, Math.max(0, (val / max) * 100));
+
+  // 1. Vocabulary (using official step denominators)
+  const vL1 = avgArr([pctOf(numVal('sim-v1-w1'), 98), pctOf(numVal('sim-v1-w2'), 266), pctOf(numVal('sim-v1-w3'), 431), pctOf(numVal('sim-v1-w4'), 574)]);
+  const vL2 = avgArr([pctOf(numVal('sim-v2-w1'), 120), pctOf(numVal('sim-v2-w2'), 280), pctOf(numVal('sim-v2-w3'), 440), pctOf(numVal('sim-v2-w4'), 600)]);
+  const vL3 = avgArr([pctOf(numVal('sim-v3-w1'), 150), pctOf(numVal('sim-v3-w2'), 400), pctOf(numVal('sim-v3-w3'), 650), pctOf(numVal('sim-v3-w4'), 800)]);
+  const vFinal = avgArr([vL1, vL2, vL3]);
+
+  // 2. Grammar
+  const gL1 = avgArr([pctOf(numVal('sim-g1-u1'), 15), pctOf(numVal('sim-g1-u2'), 20)]);
+  const gL2 = avgArr([pctOf(numVal('sim-g2-u1'), 30), pctOf(numVal('sim-g2-u2'), 30)]);
+  const gL3 = avgArr([pctOf(numVal('sim-g3-u1'), 15), pctOf(numVal('sim-g3-u2'), 15)]);
+  const gFinal = avgArr([gL1, gL2, gL3]);
+
+  // 3. Speaking
+  const sL1 = avgArr([pctOf(numVal('sim-s1-u1'), 25), pctOf(numVal('sim-s1-u2'), 25), pctOf(numVal('sim-s1-u3'), 25)]);
+  const sL2 = avgArr([pctOf(numVal('sim-s2-u1'), 25), pctOf(numVal('sim-s2-u2'), 25)]);
+  const sL3 = avgArr([pctOf(numVal('sim-s3-u1'), 25), pctOf(numVal('sim-s3-u2'), 25), pctOf(numVal('sim-s3-u3'), 25)]);
+  const sFinal = avgArr([sL1, sL2, sL3]);
+
+  // 4. Single-step subjects
+  const basFinal = avgArr([pctOf(numVal('sim-bas-u1'), 100), pctOf(numVal('sim-bas-u2'), 100)]);
+  const gfsFinal = avgArr([pctOf(numVal('sim-gfs-u1'), 20), pctOf(numVal('sim-gfs-u2'), 20)]);
+  const prnFinal = avgArr([pctOf(numVal('sim-prn-u1'), 25), pctOf(numVal('sim-prn-u2'), 25)]);
+  const stoFinal = avgArr([pctOf(numVal('sim-sto-w1'), 5), pctOf(numVal('sim-sto-w2'), 5), pctOf(numVal('sim-sto-w3'), 5), pctOf(numVal('sim-sto-w4'), 5)]);
+
+  // 5. Final Panels
+  const p1Vals = [numVal('sim-p1-f'), numVal('sim-p1-p'), numVal('sim-p1-i'), numVal('sim-p1-g')];
+  const p2Vals = [numVal('sim-p2-f'), numVal('sim-p2-p'), numVal('sim-p2-g'), numVal('sim-p2-c')];
+  const p1Final = p1Vals.every(v => v != null) ? Math.min(100, p1Vals.reduce((a, b) => a + b, 0)) : null;
+  const p2Final = p2Vals.every(v => v != null) ? Math.min(100, p2Vals.reduce((a, b) => a + b, 0)) : null;
+
+  // Update inline step summaries on left panel
+  const fmt = (v) => v != null ? `${v.toFixed(1)}%` : '—';
+  const setTxt = (id, txt) => { const el = document.getElementById(id); if (el) el.textContent = txt; };
+  setTxt('sim-sub-vocab', `L1:${fmt(vL1)} · L2:${fmt(vL2)} · L3:${fmt(vL3)}`);
+  setTxt('sim-sub-grammar', `L1:${fmt(gL1)} · L2:${fmt(gL2)} · L3:${fmt(gL3)}`);
+  setTxt('sim-sub-speaking', `L1:${fmt(sL1)} · L2:${fmt(sL2)} · L3:${fmt(sL3)}`);
+  setTxt('sim-sub-finals', `P1:${fmt(p1Final)} · P2:${fmt(p2Final)}`);
+
+  const rows = [
+    { name: 'Basic English', l1: basFinal, l2: null, l3: null, final: basFinal },
+    { name: 'GFS (Grammar for Speaking)', l1: null, l2: gfsFinal, l3: null, final: gfsFinal },
+    { name: 'Pronunciation', l1: null, l2: null, l3: prnFinal, final: prnFinal },
+    { name: 'Grammar & Structure', l1: gL1, l2: gL2, l3: gL3, final: gFinal },
+    { name: 'Vocabulary Mastery', l1: vL1, l2: vL2, l3: vL3, final: vFinal },
+    { name: 'Speaking', l1: sL1, l2: sL2, l3: sL3, final: sFinal },
+    { name: 'Telling Story', l1: stoFinal, l2: null, l3: null, final: stoFinal },
+    { name: 'Final Exam (Main Examiner)', l1: null, l2: null, l3: p1Final, final: p1Final },
+    { name: 'Final Practice (Speaking Tutor)', l1: null, l2: null, l3: p2Final, final: p2Final }
+  ];
+
+  const validFinals = rows.map(r => r.final).filter(v => v != null);
+  const overallAvg = validFinals.length ? validFinals.reduce((a, b) => a + b, 0) / validFinals.length : null;
+  const overallSt = getPredicateStyle(overallAvg);
+
+  const badgeEl = document.getElementById('sim-overall-badge');
+  if (badgeEl) {
+    badgeEl.textContent = overallAvg != null ? `${overallAvg.toFixed(2)}% · ${overallSt.grade} (${overallSt.predicate})` : '—';
+    badgeEl.style.color = overallSt.color;
+  }
 
   const container = document.getElementById('sim-results-output');
   if (!container) return;
 
+  const cellPad = 'padding:5px 6px !important;';
   container.innerHTML = `
-    <div style="display:flex; flex-direction:column; gap:6px;">
-      ${[
-        { subject: 'VOCABULARY', data: report.vocabulary },
-        { subject: 'GRAMMAR', data: report.grammar },
-        { subject: 'SPEAKING', data: report.speaking },
-        { subject: 'PRONUNCIATION', data: report.pronunciation },
-        { subject: 'PRACTICE (FINAL EXAM)', data: report.practice }
-      ].map(row => {
-        const c = getPredColor(row.data.predicate);
-        return `
-          <div style="display:flex; align-items:center; justify-content:space-between; background:#070a13; border:1px solid #334155; padding:8px 10px; border-radius:4px;">
-            <div>
-              <span style="font-weight:800; color:#f8fafc; font-size:12px;">${row.subject}</span>
-              <div style="font-size:11px; color:#94a3b8; font-family:monospace; margin-top:1px;">
-                Score: ${row.data.score != null ? row.data.score.toFixed(2) + '%' : '—'}
-              </div>
-            </div>
-            <span class="badge" style="background:${c}22; color:${c}; border:1px solid ${c}; font-size:12px; font-weight:900; padding:3px 8px; border-radius:3px;">
-              ${row.data.predicate}
-            </span>
-          </div>
-        `;
-      }).join('')}
+    <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:8px;">
+      <div style="background:var(--admin-surface-bg); border:1px solid var(--admin-border-subtle); border-radius:4px; padding:8px 10px;">
+        <div style="font-size:12px; color:var(--admin-text-muted);">COMPOSITE AVERAGE</div>
+        <div style="font-size:16px; font-weight:800; font-variant-numeric:tabular-nums; color:${overallSt.color}; margin-top:2px;">${overallAvg != null ? overallAvg.toFixed(2) + '%' : '—'}</div>
+      </div>
+      <div style="background:var(--admin-surface-bg); border:1px solid var(--admin-border-subtle); border-radius:4px; padding:8px 10px;">
+        <div style="font-size:12px; color:var(--admin-text-muted);">CERTIFICATE PREDICATE</div>
+        <div style="font-size:16px; font-weight:800; color:${overallSt.color}; margin-top:2px;">${overallAvg != null ? `${overallSt.grade} · ${overallSt.predicate}` : '—'}</div>
+      </div>
+      <div style="background:var(--admin-surface-bg); border:1px solid var(--admin-border-subtle); border-radius:4px; padding:8px 10px;">
+        <div style="font-size:12px; color:var(--admin-text-muted);">GRADUATION STATUS</div>
+        <div style="font-size:16px; font-weight:800; color:${overallSt.statusColor || 'var(--admin-text-muted)'}; margin-top:2px;">${overallAvg != null ? overallSt.status : '—'}</div>
+      </div>
+    </div>
+
+    <div style="overflow:auto; border:1px solid var(--admin-border-subtle); border-radius:4px;">
+      <table class="data-table" style="width:100%; border-collapse:collapse; font-size:12px;">
+        <thead>
+          <tr>
+            <th style="text-align:left; font-weight:700; ${cellPad}">SUBJECT</th>
+            <th style="text-align:center; font-weight:700; ${cellPad}">L1</th>
+            <th style="text-align:center; font-weight:700; ${cellPad}">L2</th>
+            <th style="text-align:center; font-weight:700; ${cellPad}">L3</th>
+            <th style="text-align:center; font-weight:700; ${cellPad}">FINAL</th>
+            <th style="text-align:center; font-weight:700; ${cellPad}">GRD</th>
+            <th style="text-align:left; font-weight:700; ${cellPad}">PREDICATE</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${rows.map(r => {
+            const st = getPredicateStyle(r.final);
+            return `
+              <tr>
+                <td style="font-weight:700; color:var(--admin-text-main); ${cellPad}">${escHtml(r.name)}</td>
+                <td style="text-align:center; font-variant-numeric:tabular-nums; color:var(--admin-text-muted); ${cellPad}">${fmt(r.l1)}</td>
+                <td style="text-align:center; font-variant-numeric:tabular-nums; color:var(--admin-text-muted); ${cellPad}">${fmt(r.l2)}</td>
+                <td style="text-align:center; font-variant-numeric:tabular-nums; color:var(--admin-text-muted); ${cellPad}">${fmt(r.l3)}</td>
+                <td style="text-align:center; font-variant-numeric:tabular-nums; font-weight:800; color:${st.color}; ${cellPad}">${fmt(r.final)}</td>
+                <td style="text-align:center; font-weight:900; color:${st.color}; ${cellPad}">${st.grade}</td>
+                <td style="font-weight:700; color:${st.color}; ${cellPad}">${st.predicate}</td>
+              </tr>
+            `;
+          }).join('')}
+        </tbody>
+      </table>
     </div>
   `;
 
-  showToast('✓ Calculated transcript dossier successfully', 'success');
+  if (!silent) {
+    showToast('✓ Calculated transcript dossier successfully', 'success');
+  }
 }
 
 /**
@@ -877,22 +1274,22 @@ function renderSubPanel() {
   // Left Sub Panel: Statistics metrics
   const leftHtml = `
     <div style="display:flex; align-items:center; gap:8px; flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; padding-right:8px;">
-      <div style="display:inline-flex; align-items:center; gap:6px; font-size:12px; font-weight:800; color:#f8fafc; white-space:nowrap; flex-shrink:0;">
-        <span style="color:#ff2d87; display:inline-flex; align-items:center;">${getSvgIcon('award', 14)}</span>
+      <div style="display:inline-flex; align-items:center; gap:6px; font-size:12px; font-weight:800; color:var(--admin-text-main); white-space:nowrap; flex-shrink:0;">
+        <span style="color:var(--quad-a, #ff2d87); display:inline-flex; align-items:center;">${getSvgIcon('award', 14)}</span>
         <span>EXAM RULES ENGINE</span>
       </div>
-      <div style="width:1px; height:18px; background:rgba(255,255,255,0.12); flex-shrink:0;"></div>
-      <div style="display:flex; align-items:center; gap:5px; flex-shrink:0;">
-        <span class="badge" style="background:#1e293b; color:#95ff00; border:1px solid #334155; font-size:11px; font-weight:800; padding:1px 6px; border-radius:3px;">
+      <div style="width:1px; height:18px; background:var(--admin-border-subtle); flex-shrink:0;"></div>
+      <div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">
+        <span class="badge" style="background:var(--admin-input-bg); color:var(--grade-b); border:1px solid var(--admin-border-active); font-size:12px; font-weight:700; padding:2px 8px; border-radius:4px;">
           Step 1: 52 Pts
         </span>
-        <span class="badge" style="background:#1e293b; color:#ff8c00; border:1px solid #334155; font-size:11px; font-weight:800; padding:1px 6px; border-radius:3px;">
+        <span class="badge" style="background:var(--admin-input-bg); color:var(--grade-d); border:1px solid var(--admin-border-active); font-size:12px; font-weight:700; padding:2px 8px; border-radius:4px;">
           Step 2: 51 Pts
         </span>
-        <span class="badge" style="background:#1e293b; color:#a855f7; border:1px solid #334155; font-size:11px; font-weight:800; padding:1px 6px; border-radius:3px;">
+        <span class="badge" style="background:var(--admin-input-bg); color:var(--grade-star); border:1px solid var(--admin-border-active); font-size:12px; font-weight:700; padding:2px 8px; border-radius:4px;">
           Step 3: 11 Pts
         </span>
-        <span class="badge" style="background:#1e293b; color:#ff2d87; border:1px solid #334155; font-size:11px; font-weight:800; padding:1px 6px; border-radius:3px;">
+        <span class="badge" style="background:var(--admin-input-bg); color:var(--quad-a); border:1px solid var(--admin-border-active); font-size:12px; font-weight:700; padding:2px 8px; border-radius:4px;">
           Final: 2 Panels (8 Params)
         </span>
       </div>
@@ -904,18 +1301,18 @@ function renderSubPanel() {
     <div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">
       <!-- Search Input -->
       <div style="position:relative; width:160px;">
-        <span style="position:absolute; left:7px; top:50%; transform:translateY(-50%); color:#64748b; display:flex; align-items:center;">
+        <span style="position:absolute; left:8px; top:50%; transform:translateY(-50%); color:var(--admin-text-muted); display:flex; align-items:center;">
           ${getSvgIcon('search', 12)}
         </span>
-        <input type="text" id="exam-rules-search-input" value="${escHtml(_searchFilter)}" placeholder="Filter rules..." oninput="window.handleExamRulesSearch(this.value)" style="width:100%; height:28px; box-sizing:border-box; background:#070a13; border:1px solid #334155; border-radius:4px; color:#f8fafc; font-size:12px; font-weight:500; padding:0 22px 0 24px; outline:none;" />
-        ${_searchFilter ? `<button type="button" onclick="window.handleExamRulesSearch(''); document.getElementById('exam-rules-search-input').value='';" style="position:absolute; right:6px; top:50%; transform:translateY(-50%); background:none; border:none; color:#94a3b8; cursor:pointer; font-size:12px; font-weight:700;">×</button>` : ''}
+        <input type="text" id="exam-rules-search-input" value="${escHtml(_searchFilter)}" placeholder="Filter rules..." oninput="window.handleExamRulesSearch(this.value)" style="width:100%; height:30px; box-sizing:border-box; background:var(--admin-input-bg); border:1px solid var(--admin-input-border); border-radius:4px; color:var(--admin-text-main); font-size:12px; font-weight:500; padding:0 22px 0 26px; outline:none;" />
+        ${_searchFilter ? `<button type="button" onclick="window.handleExamRulesSearch(''); document.getElementById('exam-rules-search-input').value='';" style="position:absolute; right:6px; top:50%; transform:translateY(-50%); background:none; border:none; color:var(--admin-text-muted); cursor:pointer; font-size:12px; font-weight:700;">×</button>` : ''}
       </div>
 
       <!-- Export Buttons -->
-      <button type="button" class="btn btn-outline btn-sm" onclick="window.exportExamRulesMarkdown()" title="Export Regulations to Markdown" style="height:28px; line-height:26px; padding:0 8px; font-size:12px; font-weight:700; border-color:#334155; color:#cbd5e1; border-radius:4px;">
+      <button type="button" class="btn btn-outline btn-sm" onclick="window.exportExamRulesMarkdown()" title="Export Regulations to Markdown" style="height:30px !important; line-height:28px !important; padding:0 10px; font-size:12px; font-weight:700; border-color:var(--admin-border-active); color:var(--admin-text-main); border-radius:4px;">
         .MD
       </button>
-      <button type="button" class="btn btn-outline btn-sm" onclick="window.exportExamRulesCSV()" title="Export Assessment Matrix to CSV" style="height:28px; line-height:26px; padding:0 8px; font-size:12px; font-weight:700; border-color:#334155; color:#cbd5e1; border-radius:4px;">
+      <button type="button" class="btn btn-outline btn-sm" onclick="window.exportExamRulesCSV()" title="Export Assessment Matrix to CSV" style="height:30px !important; line-height:28px !important; padding:0 10px; font-size:12px; font-weight:700; border-color:var(--admin-border-active); color:var(--admin-text-main); border-radius:4px;">
         .CSV
       </button>
     </div>

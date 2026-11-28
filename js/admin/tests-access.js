@@ -36,7 +36,7 @@ const THEME_PALETTES = {
   'A': { color: 'var(--quad-a, #ff2d87)', bgRgba: 'rgba(var(--quad-a-rgb, 255, 45, 135), 0.08)', borderRgba: 'rgba(var(--quad-a-rgb, 255, 45, 135), 0.35)' },
   'B': { color: 'var(--quad-b, #ff8c00)', bgRgba: 'rgba(var(--quad-b-rgb, 255, 140, 0), 0.08)', borderRgba: 'rgba(var(--quad-b-rgb, 255, 140, 0), 0.35)' },
   'C': { color: 'var(--quad-c, #95ff00)', bgRgba: 'rgba(var(--quad-c-rgb, 149, 255, 0), 0.08)', borderRgba: 'rgba(var(--quad-c-rgb, 149, 255, 0), 0.35)' },
-  'D': { color: 'var(--quad-d, #a855f7)', bgRgba: 'rgba(var(--quad-d-rgb, 192, 132, 252), 0.08)', borderRgba: 'rgba(var(--quad-d-rgb, 192, 132, 252), 0.35)' },
+  'D': { color: 'var(--quad-d, #38bdf8)', bgRgba: 'rgba(var(--quad-d-rgb, 56, 189, 248), 0.08)', borderRgba: 'rgba(var(--quad-d-rgb, 56, 189, 248), 0.35)' },
   'G': { color: 'var(--quad-a, #ff2d87)', bgRgba: 'rgba(var(--quad-a-rgb, 255, 45, 135), 0.08)', borderRgba: 'rgba(var(--quad-a-rgb, 255, 45, 135), 0.35)' }
 };
 const DEFAULT_THEME_PALETTE = { color: 'var(--quad-a, #ff2d87)', bgRgba: 'rgba(var(--quad-a-rgb, 255, 45, 135), 0.08)', borderRgba: 'rgba(var(--quad-a-rgb, 255, 45, 135), 0.35)' };
@@ -567,10 +567,10 @@ function renderClassRosterAttendanceTable(activeBatchStudents, sessionAttendance
             </td>
             <td style="padding:6px 8px; text-align:center;">
               <div style="display:inline-flex; gap:4px; align-items:center;">
-                <button type="button" class="btn-roster-att-pill ${isPresent ? 'active-present' : ''}" data-student-id="${student.id}" data-status="PRESENT" style="padding:3px 7px; border-radius:4px; font-size:11px; font-weight:800; cursor:pointer; border:1px solid ${isPresent ? 'var(--grade-a, #00c000)' : 'rgba(255,255,255,0.15)'}; background:${isPresent ? 'var(--grade-a, #00c000)' : 'transparent'}; color:${isPresent ? '#ffffff' : '#94a3b8'};" title="Mark Present">P</button>
-                <button type="button" class="btn-roster-att-pill ${isExcused ? 'active-excused' : ''}" data-student-id="${student.id}" data-status="EXCUSED" style="padding:3px 7px; border-radius:4px; font-size:11px; font-weight:800; cursor:pointer; border:1px solid ${isExcused ? '#38bdf8' : 'rgba(255,255,255,0.15)'}; background:${isExcused ? '#38bdf8' : 'transparent'}; color:${isExcused ? '#090d16' : '#94a3b8'};" title="Mark Excused">E</button>
-                <button type="button" class="btn-roster-att-pill ${isSick ? 'active-sick' : ''}" data-student-id="${student.id}" data-status="SICK" style="padding:3px 7px; border-radius:4px; font-size:11px; font-weight:800; cursor:pointer; border:1px solid ${isSick ? 'var(--grade-d, #ff8c00)' : 'rgba(255,255,255,0.15)'}; background:${isSick ? 'var(--grade-d, #ff8c00)' : 'transparent'}; color:${isSick ? '#ffffff' : '#94a3b8'};" title="Mark Sick">S</button>
-                <button type="button" class="btn-roster-att-pill ${isAbsent ? 'active-absent' : ''}" data-student-id="${student.id}" data-status="ABSENT" style="padding:3px 7px; border-radius:4px; font-size:11px; font-weight:800; cursor:pointer; border:1px solid ${isAbsent ? 'var(--grade-e, #ff0000)' : 'rgba(255,255,255,0.15)'}; background:${isAbsent ? 'var(--grade-e, #ff0000)' : 'transparent'}; color:${isAbsent ? '#ffffff' : '#94a3b8'};" title="Mark Absent">A</button>
+                <button type="button" class="btn-roster-att-pill ${isPresent ? 'active-present' : ''}" data-student-id="${student.id}" data-status="PRESENT" style="padding:3px 7px; border-radius:4px; font-size: 12px; font-weight:800; cursor:pointer; border:1px solid ${isPresent ? 'var(--grade-a, #00c000)' : 'rgba(255,255,255,0.15)'}; background:${isPresent ? 'var(--grade-a, #00c000)' : 'transparent'}; color:${isPresent ? '#ffffff' : '#94a3b8'};" title="Mark Present">P</button>
+                <button type="button" class="btn-roster-att-pill ${isExcused ? 'active-excused' : ''}" data-student-id="${student.id}" data-status="EXCUSED" style="padding:3px 7px; border-radius:4px; font-size: 12px; font-weight:800; cursor:pointer; border:1px solid ${isExcused ? '#38bdf8' : 'rgba(255,255,255,0.15)'}; background:${isExcused ? '#38bdf8' : 'transparent'}; color:${isExcused ? '#090d16' : '#94a3b8'};" title="Mark Excused">E</button>
+                <button type="button" class="btn-roster-att-pill ${isSick ? 'active-sick' : ''}" data-student-id="${student.id}" data-status="SICK" style="padding:3px 7px; border-radius:4px; font-size: 12px; font-weight:800; cursor:pointer; border:1px solid ${isSick ? 'var(--grade-d, #ff8c00)' : 'rgba(255,255,255,0.15)'}; background:${isSick ? 'var(--grade-d, #ff8c00)' : 'transparent'}; color:${isSick ? '#ffffff' : '#94a3b8'};" title="Mark Sick">S</button>
+                <button type="button" class="btn-roster-att-pill ${isAbsent ? 'active-absent' : ''}" data-student-id="${student.id}" data-status="ABSENT" style="padding:3px 7px; border-radius:4px; font-size: 12px; font-weight:800; cursor:pointer; border:1px solid ${isAbsent ? 'var(--grade-e, #ff0000)' : 'rgba(255,255,255,0.15)'}; background:${isAbsent ? 'var(--grade-e, #ff0000)' : 'transparent'}; color:${isAbsent ? '#ffffff' : '#94a3b8'};" title="Mark Absent">A</button>
               </div>
             </td>
             <td style="padding:6px 8px; text-align:center; font-weight:800; font-size:12px; color:${examScoreColor}; width:150px;">
@@ -597,11 +597,11 @@ function renderClassRosterAttendanceTable(activeBatchStudents, sessionAttendance
         <table class="table" style="width: 100%; border-collapse: collapse; font-size: 12px; table-layout: fixed;">
           <thead>
             <tr style="background: #1e293b; border-bottom: 1px solid rgba(255,255,255,0.1);">
-              <th style="width: 40px; padding: 6px 8px; text-align: center; color: #94a3b8; position: sticky; top: 0; background: #1e293b; z-index: 5;">#</th>
-              <th style="width: 220px; padding: 6px 8px; text-align: left; color: #94a3b8; position: sticky; top: 0; background: #1e293b; z-index: 5;">STUDENT NAME</th>
-              <th style="padding: 6px 8px; text-align: center; color: #94a3b8; position: sticky; top: 0; background: #1e293b; z-index: 5;">ATTENDANCE STATUS</th>
-              <th style="width: 150px; padding: 6px 8px; text-align: center; color: #94a3b8; position: sticky; top: 0; background: #1e293b; z-index: 5;">EXAM PROGRESS</th>
-              <th style="width: 140px; padding: 6px 8px; text-align: right; color: #94a3b8; position: sticky; top: 0; background: #1e293b; z-index: 5;">DISCIPLINE FINE</th>
+              <th style="width: 40px; padding: 6px 8px; text-align: center; color: #94a3b8; position: sticky; top: 0; background: var(--admin-header-bg, #1e293b); z-index: 5;">#</th>
+              <th style="width: 220px; padding: 6px 8px; text-align: left; color: #94a3b8; position: sticky; top: 0; background: var(--admin-header-bg, #1e293b); z-index: 5;">STUDENT NAME</th>
+              <th style="padding: 6px 8px; text-align: center; color: #94a3b8; position: sticky; top: 0; background: var(--admin-header-bg, #1e293b); z-index: 5;">ATTENDANCE STATUS</th>
+              <th style="width: 150px; padding: 6px 8px; text-align: center; color: #94a3b8; position: sticky; top: 0; background: var(--admin-header-bg, #1e293b); z-index: 5;">EXAM PROGRESS</th>
+              <th style="width: 140px; padding: 6px 8px; text-align: right; color: #94a3b8; position: sticky; top: 0; background: var(--admin-header-bg, #1e293b); z-index: 5;">DISCIPLINE FINE</th>
             </tr>
           </thead>
           <tbody>
@@ -680,7 +680,7 @@ function renderExamEligibleStudentsTable(activeTheme, activeBatchStudents, theme
     const exTitle = th.examTest?.title || `${th.code} - ${th.name}`;
     const isActiveCol = isSameExamCol(th);
     const hdrColor = isActiveCol ? '#ff2d87' : '#38bdf8';
-    return `<th style="min-width: 78px; padding: 6px 6px; text-align: center; color: ${hdrColor}; position: sticky; top: 0; background: #1e293b; z-index: 5; white-space: nowrap;" title="${escapeHtml(exTitle)}">EX-${i + 1}</th>`;
+    return `<th style="min-width: 78px; padding: 6px 6px; text-align: center; color: ${hdrColor}; position: sticky; top: 0; background: var(--admin-header-bg, #1e293b); z-index: 5; white-space: nowrap;" title="${escapeHtml(exTitle)}">EX-${i + 1}</th>`;
   }).join('');
 
   const totalCols = 3 + examThemes.length;
@@ -726,10 +726,10 @@ function renderExamEligibleStudentsTable(activeTheme, activeBatchStudents, theme
         <table class="table" style="width: 100%; border-collapse: collapse; font-size: 12px;">
           <thead>
             <tr style="background: #1e293b; border-bottom: 1px solid rgba(255,255,255,0.1);">
-              <th style="width: 36px; padding: 6px 6px; text-align: center; color: #94a3b8; position: sticky; top: 0; background: #1e293b; z-index: 5;">#</th>
-              <th style="min-width: 160px; padding: 6px 8px; text-align: left; color: #94a3b8; position: sticky; top: 0; background: #1e293b; z-index: 5;">STUDENT NAME</th>
+              <th style="width: 36px; padding: 6px 6px; text-align: center; color: #94a3b8; position: sticky; top: 0; background: var(--admin-header-bg, #1e293b); z-index: 5;">#</th>
+              <th style="min-width: 160px; padding: 6px 8px; text-align: left; color: #94a3b8; position: sticky; top: 0; background: var(--admin-header-bg, #1e293b); z-index: 5;">STUDENT NAME</th>
               ${examHeadersHtml}
-              <th style="min-width: 165px; padding: 6px 8px; text-align: left; color: #94a3b8; position: sticky; top: 0; background: #1e293b; z-index: 5;">ELIGIBILITY DETAIL</th>
+              <th style="min-width: 165px; padding: 6px 8px; text-align: left; color: #94a3b8; position: sticky; top: 0; background: var(--admin-header-bg, #1e293b); z-index: 5;">ELIGIBILITY DETAIL</th>
             </tr>
           </thead>
           <tbody>
@@ -1139,9 +1139,9 @@ export async function renderClassTestSessions(container, context = {}) {
               <table class="table" style="width:100%; border-collapse:collapse; font-size:12px; display:table; margin:0; table-layout:fixed;">
                 <thead>
                   <tr style="background:#1E293B; border-bottom:1.5px solid rgba(255,255,255,0.18); height:38px;">
-                    <th style="position:sticky; top:0; background:#1E293B; z-index:5; padding:6px 6px; text-align:center; font-size:12px; color:#ffffff; text-transform:uppercase; font-weight:800; letter-spacing:0.05em; width:40px;">NO</th>
-                    <th style="position:sticky; top:0; background:#1E293B; z-index:5; padding:6px 10px; text-align:left; font-size:12px; color:#ffffff; text-transform:uppercase; font-weight:800; letter-spacing:0.05em;">NAME</th>
-                    <th style="position:sticky; top:0; background:#1E293B; z-index:5; padding:6px 8px; text-align:right; font-size:12px; color:#ffffff; text-transform:uppercase; font-weight:800; letter-spacing:0.05em; width:215px;">STATUS</th>
+                    <th style="position:sticky; top:0; background:var(--admin-header-bg, #1E293B); z-index:5; padding:6px 6px; text-align:center; font-size:12px; color:#ffffff; text-transform:uppercase; font-weight:800; letter-spacing:0.05em; width:40px;">NO</th>
+                    <th style="position:sticky; top:0; background:var(--admin-header-bg, #1E293B); z-index:5; padding:6px 10px; text-align:left; font-size:12px; color:#ffffff; text-transform:uppercase; font-weight:800; letter-spacing:0.05em;">NAME</th>
+                    <th style="position:sticky; top:0; background:var(--admin-header-bg, #1E293B); z-index:5; padding:6px 8px; text-align:right; font-size:12px; color:#ffffff; text-transform:uppercase; font-weight:800; letter-spacing:0.05em; width:215px;">STATUS</th>
                   </tr>
                 </thead>
                 <tbody id="open-modal-students-table-body">
@@ -1723,10 +1723,10 @@ export function renderThemeAnalyticsColumn(theme, questions = []) {
         <table class="table" style="width: 100%; border-collapse: collapse; font-size: 12px; display: table; margin: 0; table-layout: fixed;">
           <thead>
             <tr style="background: #1e293b; border-bottom: 1px solid rgba(255,255,255,0.1);">
-              <th style="position: sticky; top: 0; background: #1e293b; z-index: 5; padding: 6px 8px; text-align: center; font-size: 12px; color: #94a3b8; text-transform: uppercase; white-space: nowrap !important; font-weight: 700; overflow: hidden; text-overflow: ellipsis;">TARGET</th>
-              <th style="position: sticky; top: 0; background: #1e293b; z-index: 5; padding: 6px 8px; text-align: center; font-size: 12px; color: #94a3b8; text-transform: uppercase; white-space: nowrap !important; font-weight: 700; overflow: hidden; text-overflow: ellipsis;">MISTAKE</th>
-              <th style="position: sticky; top: 0; background: #1e293b; z-index: 5; padding: 6px 4px; text-align: center; font-size: 12px; color: #94a3b8; text-transform: uppercase; white-space: nowrap !important; font-weight: 700; width: 50px;">COUNT</th>
-              <th style="position: sticky; top: 0; background: #1e293b; z-index: 5; padding: 6px 4px; text-align: center; font-size: 12px; color: #94a3b8; text-transform: uppercase; white-space: nowrap !important; font-weight: 700; width: 52px;" title="Error Rate (% Missed)">RATE</th>
+              <th style="position: sticky; top: 0; background: var(--admin-header-bg, #1e293b); z-index: 5; padding: 6px 8px; text-align: center; font-size: 12px; color: #94a3b8; text-transform: uppercase; white-space: nowrap !important; font-weight: 700; overflow: hidden; text-overflow: ellipsis;">TARGET</th>
+              <th style="position: sticky; top: 0; background: var(--admin-header-bg, #1e293b); z-index: 5; padding: 6px 8px; text-align: center; font-size: 12px; color: #94a3b8; text-transform: uppercase; white-space: nowrap !important; font-weight: 700; overflow: hidden; text-overflow: ellipsis;">MISTAKE</th>
+              <th style="position: sticky; top: 0; background: var(--admin-header-bg, #1e293b); z-index: 5; padding: 6px 4px; text-align: center; font-size: 12px; color: #94a3b8; text-transform: uppercase; white-space: nowrap !important; font-weight: 700; width: 50px;">COUNT</th>
+              <th style="position: sticky; top: 0; background: var(--admin-header-bg, #1e293b); z-index: 5; padding: 6px 4px; text-align: center; font-size: 12px; color: #94a3b8; text-transform: uppercase; white-space: nowrap !important; font-weight: 700; width: 52px;" title="Error Rate (% Missed)">RATE</th>
             </tr>
           </thead>
           <tbody>
@@ -1772,8 +1772,9 @@ function resolveLiveVaultBreakdown(testObj, context) {
   const allThemes = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
   let themes = (Array.isArray(pl.themes) && pl.themes.length > 0) ? pl.themes.map(t => String(t).toUpperCase()) : null;
   if (!themes && pl.theme_code) {
-    const idx = allThemes.indexOf(String(pl.theme_code).toUpperCase());
-    themes = idx >= 0 ? allThemes.slice(0, idx + 1) : [String(pl.theme_code).toUpperCase()];
+    const tcUpper = String(pl.theme_code).toUpperCase();
+    const idx = lvlNum !== 0 ? allThemes.indexOf(tcUpper) : -1;
+    themes = idx >= 0 ? allThemes.slice(0, idx + 1) : [tcUpper];
   }
   const cat = String(pl.category || testObj.category || '').toLowerCase();
   const isExplicitWordsOnly = cat === 'words' && !pl.is_unified && !pl.is_unified_test;
@@ -1784,6 +1785,7 @@ function resolveLiveVaultBreakdown(testObj, context) {
   for (const v of vault) {
     if (v.deleted_at) continue;
     if (Number(v.target_level) !== lvlNum) continue;
+    if (testObj.program_id && v.program_id && String(v.program_id) !== String(testObj.program_id)) continue;
     if (themes && !themes.includes(String(v.theme_code || '').toUpperCase())) continue;
     const isPhr = phraseTypes.includes(String(v.word_type || '').toLowerCase()) || v.category === 'phrases';
     if (isPhr) {
@@ -1800,8 +1802,8 @@ function renderThemeCard(theme, context) {
   if (!theme) {
     return `
       <div class="panel-card" style="height: 250px; background: rgba(15, 23, 42, 0.7); border: 1px dashed rgba(255,255,255,0.15); border-radius: 8px; padding: 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; box-sizing: border-box; text-align: center;">
-        <span style="font-size: 13px; font-weight: 700; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.05em;">No Active Theme Exam</span>
-        <span style="font-size: 11px; color: #64748b; margin-top: 4px;">This class does not have thematic exam milestones configured.</span>
+        <span style="font-size: 12px; font-weight: 700; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.05em;">No Active Theme Exam</span>
+        <span style="font-size: 12px; color: #64748b; margin-top: 4px;">This class does not have thematic exam milestones configured.</span>
       </div>
     `;
   }

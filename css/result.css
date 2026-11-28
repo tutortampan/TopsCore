@@ -648,7 +648,6 @@
       letter-spacing: 0.01em !important;
       white-space: nowrap !important;
       overflow: hidden !important;
-      text-overflow: ellipsis !important;
       margin: 0 !important;
       padding: 0 !important;
       line-height: 1.2 !important;
@@ -671,7 +670,6 @@
       text-shadow: none !important;
       white-space: nowrap !important;
       overflow: hidden !important;
-      text-overflow: ellipsis !important;
       margin: 0 !important;
       padding: 0 !important;
       line-height: 1.2 !important;
@@ -844,7 +842,6 @@
       color: #f8fafc !important;
       white-space: nowrap !important;
       overflow: hidden !important;
-      text-overflow: ellipsis !important;
       line-height: 1.5 !important;
       text-align: left !important;
       display: block !important;
@@ -1199,7 +1196,6 @@
       text-align: center !important;
       white-space: nowrap !important;
       overflow: hidden !important;
-      text-overflow: ellipsis !important;
       max-width: 100% !important;
       margin: 0 !important;
       padding: 0 !important;
@@ -1871,7 +1867,7 @@ body.result-page:not(.tier-glow-active) .dashboard-header {
 
 body.result-page:not(.tier-glow-active) #bottom-ad-banner {
   border-top: 1px solid rgba(255, 255, 255, 0.10) !important;
-  background: #070b19 !important;
+  background: var(--fm-bg-banner, #000000) !important;
   box-shadow: none !important;
 }
 
@@ -2169,7 +2165,7 @@ body.result-page.tier-glow-active {
 body.result-page #bottom-ad-banner,
 body.result-page .topscore-locked-banner {
   border-top: 1px solid rgba(var(--tier-rgb, 56, 189, 248), 0.25) !important;
-  background: #070b19 !important;
+  background: var(--fm-bg-banner, #000000) !important;
 }
 
 
@@ -2193,7 +2189,7 @@ body.result-page.tier-glow-active .dashboard-header {
 
 body.result-page.tier-glow-active #bottom-ad-banner {
   border-top: 1.5px solid rgba(var(--tier-rgb), 0.40) !important;
-  background: #070b19 !important;
+  background: var(--fm-bg-banner, #000000) !important;
   box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.35) !important;
 }
 

@@ -599,7 +599,7 @@ window.openChangeLevelModal = async function(batchId, currentLevelId) {
   overlay.style.alignItems = 'center';
   overlay.style.justifyContent = 'center';
   overlay.innerHTML = `
-    <div class="modal-content card" style="min-width: 350px; background: var(--fm-bg-card);">
+    <div class="modal-content card" style="min-width: 350px; background: var(--admin-surface-card);">
       <div class="modal-header d-flex justify-between align-center mb-3">
         <h3 class="fw-700 m-0 text-md">Change Batch Level</h3>
       </div>

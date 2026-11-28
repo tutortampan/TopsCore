@@ -802,6 +802,7 @@ if (typeof window !== 'undefined') {
     function getActiveTenant() {
       return sessionStorage.getItem('topscore_active_tenant') || 'ALL';
     }
+    window.getActiveTenant = getActiveTenant;
 
     function isProgramInTenant(progName, instId, tenant) {
       if (!tenant || tenant === 'ALL') return true;
@@ -809,6 +810,7 @@ if (typeof window !== 'undefined') {
       const isTop = instId === '637fea53-ca64-4e1c-8ff7-6fd4dbdd8260' || p.includes('evnikom') || p.includes('sheraton') || p.includes('tamata');
       return tenant === 'TOP' ? isTop : !isTop;
     }
+    window.isProgramInTenant = isProgramInTenant;
 
     function isClassInTenant(className, tenant) {
       if (!tenant || tenant === 'ALL') return true;
@@ -816,6 +818,7 @@ if (typeof window !== 'undefined') {
       const isTop = c.includes('evnikom') || c.includes('sheraton') || c.includes('tamata');
       return tenant === 'TOP' ? isTop : !isTop;
     }
+    window.isClassInTenant = isClassInTenant;
 
     function applyTenantFilter(tenant, userInitiated = false) {
       sessionStorage.setItem('topscore_active_tenant', tenant);
@@ -848,8 +851,8 @@ if (typeof window !== 'undefined') {
       if (window.loadSidebarClasses) window.loadSidebarClasses();
 
       // 5. Section restriction / Auto-redirection
-      // 'dashboard' (Attendance) is accessible by both CEC and TOP regular admins
-      const forbiddenForRegular = ['classes-hub', 'organization', 'board', 'modules', 'interface-settings', 'system-glossary', 'settings', 'vocab_vault'];
+      // Domain A, B, and C are accessible in CEC/TOP modes (data filtered by tenant); Domain D remains hidden
+      const forbiddenForRegular = ['modules', 'interface-settings', 'system-glossary', 'settings', 'vocab_vault', 'audit', 'health', 'recycle', 'recalibrator'];
       const curSec = window._currentSection || window._activeSectionAlias || 'dashboard';
 
       if (tenant !== 'ALL' && forbiddenForRegular.includes(curSec)) {
@@ -1647,6 +1650,12 @@ if (typeof window !== 'undefined') {
         }
 
         // Self-Healing / Auto-Provisioning: Strictly for Vocabulary classes only!
+        if (typeof globalThis !== 'undefined' && currentClass) {
+          const _hubCode = String(currentClass.code || '').toUpperCase();
+          const _hubName = String(currentClass.name || '');
+          const _hubInst = String(currentClass.institutions?.code || '').toUpperCase();
+          globalThis.__TOPSCORE_ACTIVE_INSTITUTION__ = (_hubInst === 'TOP' || /^(SHRT|EVNK|TPTC)-/i.test(_hubCode) || /^(Sheraton|Evnikom|Tamata)\b/i.test(_hubName)) ? 'TOP' : 'CEC';
+        }
         if (classTests.length === 0 && currentClass && isVocab) {
           if (classLevelNum !== null && classLevelNum !== undefined) {
             const hasVaultData = (allVault || []).some(v => Number(v.target_level) === Number(classLevelNum) && !v.deleted_at);
@@ -1943,6 +1952,14 @@ if (typeof window !== 'undefined') {
 
         const getAsmExpectedMax = (asm) => {
           if (!asm) return 40;
+          const isDyn = !!(asm.is_dynamic_shell || asm.payload?.is_dynamic_shell);
+          if (isDyn) {
+            const asmLvl = asm.levels?.level_number ?? classLevelNum;
+            if (asmLvl !== null && asmLvl !== undefined) {
+              const liveQ = vaultCountFor(asm, asmLvl);
+              if (liveQ > 0) return liveQ;
+            }
+          }
           if (asm.payload?.total_questions && Number(asm.payload.total_questions) > 0) {
             return Number(asm.payload.total_questions);
           }
@@ -2582,7 +2599,7 @@ if (typeof window !== 'undefined') {
           'A': { border: 'var(--quad-a, #ff2d87)', bg: 'var(--quad-a, #ff2d87)', text: '#ffffff', glow: 'rgba(255,45,135,0.45)' },
           'B': { border: 'var(--grade-d, #FF8C00)', bg: 'var(--grade-d, #FF8C00)', text: '#0f172a', glow: 'rgba(255,140,0,0.45)' },
           'C': { border: 'var(--grade-b, #95ff00)', bg: 'var(--grade-b, #95ff00)', text: '#0f172a', glow: 'rgba(149,255,0,0.45)' },
-          'D': { border: 'var(--quad-d, #a855f7)', bg: 'var(--quad-d, #a855f7)', text: '#0f172a', glow: 'rgba(192,132,252,0.45)' }
+          'D': { border: 'var(--quad-d, #38bdf8)', bg: 'var(--quad-d, #38bdf8)', text: '#0f172a', glow: 'rgba(56,189,248,0.45)' }
         };
 
         // Render Top Panel for Theme Navigation (Deprecated: moved 100% to Sub Panel per strict 2-panel SSOT)
@@ -2724,7 +2741,7 @@ if (typeof window !== 'undefined') {
             const leftHtml = `
               <div class="class-tests-summary-cluster" style="display:inline-flex; align-items:center; gap:12px; font-size:12px; color:#94a3b8; font-weight:600;">
                 <span>Total Tests: <strong style="color:#f8fafc;">${classTests.length}</strong></span>
-                ${isEditOn ? '<span class="badge" style="background:rgba(56,189,248,0.18); color:#38bdf8; border:1px solid rgba(56,189,248,0.4); font-size:11px; font-weight:700;">EDIT MODE ACTIVE</span>' : ''}
+                ${isEditOn ? '<span class="badge" style="background:rgba(56,189,248,0.18); color:#38bdf8; border:1px solid rgba(56,189,248,0.4); font-size: 12px; font-weight:700;">EDIT MODE ACTIVE</span>' : ''}
               </div>
             `;
             const safeClsId = escapeHtml(classId || cid || '');
@@ -2831,7 +2848,7 @@ if (typeof window !== 'undefined') {
               <span style="color:#475569;">·</span>
               <span style="color:#94a3b8;">${activeBatchStudents.length} Enrolled</span>
               <input type="file" id="camp-step-excel-input" accept=".xlsx,.xls,.csv" style="display:none;" />
-              <button type="button" class="btn btn-sm toolbar-btn-30" id="btn-camp-import-excel" style="background:rgba(56,189,248,0.15);border:1px solid rgba(56,189,248,0.45);color:#38bdf8;font-weight:700;font-size:11px;height:28px;padding:0 10px;border-radius:4px;cursor:pointer;">Import Excel</button>
+              <button type="button" class="btn btn-sm toolbar-btn-30" id="btn-camp-import-excel" style="background:rgba(56,189,248,0.15);border:1px solid rgba(56,189,248,0.45);color:#38bdf8;font-weight:700;font-size: 12px;height:28px;padding:0 10px;border-radius:4px;cursor:pointer;">Import Excel</button>
             </div>
           `;
           const centerHtml = `
@@ -3428,7 +3445,7 @@ if (typeof window !== 'undefined') {
                     return `<select class="form-control form-control-sm input-test-status-select" data-test-id="${row.id}" data-test-title="${escapeHtml(row.title || 'Test')}" data-original-status="${st}" style="height:24px !important; font-size:12px; font-weight:700; background:#090d16; border:1px solid rgba(56,189,248,0.4); border-radius:4px; color:${isPub ? 'var(--grade-a)' : '#94a3b8'}; padding:0 4px; width:100%; box-sizing:border-box;">
                       <option value="published" ${isPub ? 'selected' : ''} style="color:var(--grade-a); background:#0f172a;">Published</option>
                       <option value="draft" ${!isPub ? 'selected' : ''} style="color:#94a3b8; background:#0f172a;">Draft</option>
-                      <option value="delete" style="color:var(--grade-e, #ff0000); background:#0f172a; font-weight:800;">🗑 Delete</option>
+                      <option value="delete" style="color:var(--grade-e, #ff0000); background:#0f172a; font-weight:800;">Delete</option>
                     </select>`;
                   }
                   const displayStatus = st.charAt(0).toUpperCase() + st.slice(1);
@@ -5329,7 +5346,7 @@ if (typeof window !== 'undefined') {
                   style: themeStyles[tc] || ''
                 });
               });
-              dynamicSuperHeaders.push({ label: 'OVERALL', colSpan: 3, className: 'super-hdr super-hdr-overall', style: 'background: #0b1120 !important; color: var(--grade-star, #a855f7) !important;' });
+              dynamicSuperHeaders.push({ label: 'OVERALL', colSpan: 3, className: 'super-hdr super-hdr-overall', style: 'color: #ffffff !important;' });
             } else {
               const activeThemeCode = sortedActiveThemes.includes(selectedTheme) ? selectedTheme : (sortedActiveThemes[0] || 'A');
               const asmsInTheme = themeGroups[activeThemeCode] || [];
@@ -5788,7 +5805,7 @@ if (typeof window !== 'undefined') {
                                        oninput="window.onMatrixRepRateChange('${row.id}', '${tc}', '${topCode}', 'phrases', ${repIdx}, '${taskId}', '${att?.id || ''}', ${totalQ}, this.value)"
                                        onkeydown="if(event.key==='Enter'){this.blur();}"
                                        onclick="event.stopPropagation();"
-                                       style="width:100%; height:100%; background:transparent; border:none; outline:none; color:var(--quad-d, #a855f7); font-weight:700; font-size:12px; text-align:center; border-radius:0; padding:0 2px;">
+                                       style="width:100%; height:100%; background:transparent; border:none; outline:none; color:var(--quad-d, #38bdf8); font-weight:700; font-size:12px; text-align:center; border-radius:0; padding:0 2px;">
                               </div>
                             `;
                           }
@@ -7445,7 +7462,7 @@ if (typeof window !== 'undefined') {
                   key: 'batch',
                   label: 'BTC',
                   className: 'col-sticky col-sticky-1 col-subhdr-students-data',
-                  headerStyle: 'background: #1e293b !important; color: #ffffff !important;',
+                  headerStyle: 'color: #ffffff !important;',
                   sortable: true,
                   align: 'center',
                   width: '45px',
@@ -7456,7 +7473,7 @@ if (typeof window !== 'undefined') {
                   key: 'displayName',
                   label: 'STUDENT NAME',
                   className: 'col-sticky col-sticky-2 col-subhdr-students-data',
-                  headerStyle: 'background: #1e293b !important; color: #ffffff !important;',
+                  headerStyle: 'color: #ffffff !important;',
                   sortable: true,
                   width: '180px',
                   minWidth: '140px',
@@ -7486,7 +7503,7 @@ if (typeof window !== 'undefined') {
                     headerTitle: 'Overall Completion Rate % (Exams & Activities Completed)',
                     title: 'Overall Completion Rate %',
                     className: 'col-overall col-overall-prog col-subhdr-theme-overall',
-                    headerStyle: 'background: #1e3a5f !important; color: #ffffff !important;',
+                    headerStyle: 'color: #ffffff !important;',
                     sortable: true,
                     align: 'center',
                     width: '45px',
@@ -7508,7 +7525,7 @@ if (typeof window !== 'undefined') {
                     shortLabel: 'PTS',
                     microLabel: 'PTS',
                     className: 'col-overall col-overall-pts col-subhdr-theme-overall',
-                    headerStyle: 'background: #1e3a5f !important; color: #ffffff !important;',
+                    headerStyle: 'color: #ffffff !important;',
                     sortable: true,
                     align: 'center',
                     width: '42px',
@@ -7536,7 +7553,7 @@ if (typeof window !== 'undefined') {
                     shortLabel: 'GRD',
                     microLabel: 'GRD',
                     className: 'col-overall col-overall-grade col-subhdr-theme-overall',
-                    headerStyle: 'background: #1e3a5f !important; color: #ffffff !important;',
+                    headerStyle: 'color: #ffffff !important;',
                     sortable: true,
                     align: 'center',
                     width: '32px',
@@ -8489,17 +8506,15 @@ if (typeof window !== 'undefined') {
           section = 'class-hub';
         }
       }
-      const activeTenant = getActiveTenant();
-      if (activeTenant !== 'ALL') {
-        const allowedForRegularAdmin = ['class-hub', 'test-access', 'students', 'progress-view', 'alumni'];
-        if (!allowedForRegularAdmin.includes(section)) {
-          showToast(`Restricted: ${activeTenant} Regular Admin access is limited to Classes and Student Rosters.`, 'warning');
-          section = 'class-hub';
-        }
-      }
       const parsed = parseHashRoute(section);
       let rawSection = parsed.section || section;
       section = aliasSectionMap[rawSection] || rawSection;
+      const activeTenant = getActiveTenant();
+      if (activeTenant !== 'ALL' && sectionDomainMap[section] === 'DATA') {
+        showToast(`Restricted: Domain D (Data) is hidden in ${activeTenant} mode.`, 'warning');
+        section = 'dashboard';
+        rawSection = 'dashboard';
+      }
       if (isTutorRole() && !['class-hub', 'test-access'].includes(section)) {
         section = 'class-hub';
         rawSection = 'class-hub';

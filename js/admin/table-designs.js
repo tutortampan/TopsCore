@@ -565,7 +565,7 @@ export async function renderTableDesigns(area) {
           Footer: <strong style="color:#f8fafc;" id="info-footer-h">${cfg.footerMaxHeight || 32}px</strong> ·
           Grid: <strong style="color:#f8fafc;" id="info-grid-mode">${cfg.gridMode === 'excel' ? 'Excel White (0.45)' : 'Normal (0.08)'}</strong>
         </span>
-        <span style="font-size:11px; font-weight:700; color:#95ff00; background:rgba(149,255,0,0.1); border:1px solid rgba(149,255,0,0.25); border-radius:3px; padding:2px 6px;">⚡ Auto-Applied</span>
+        <span style="font-size: 12px; font-weight:700; color:#95ff00; background:rgba(149,255,0,0.1); border:1px solid rgba(149,255,0,0.25); border-radius:3px; padding:2px 6px;">⚡ Auto-Applied</span>
       </div>
     `;
     const rightHtml = `
@@ -676,12 +676,12 @@ export async function renderTableDesigns(area) {
 
             <!-- CARD HEADER -->
             <div style="display:flex; justify-content:space-between; align-items:center; padding:8px 10px; background:#0f172a; border-bottom:1px solid rgba(255,255,255,0.12); flex-shrink:0;">
-              <div style="font-size:11px; font-weight:700; color:#f8fafc; text-transform:uppercase; letter-spacing:0.04em; display:flex; align-items:center; gap:6px;">
+              <div style="font-size: 12px; font-weight:700; color:#f8fafc; text-transform:uppercase; letter-spacing:0.04em; display:flex; align-items:center; gap:6px;">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#95ff00" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block; vertical-align:middle;"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M3 15h18"/><path d="M9 3v18"/><path d="M15 3v18"/></svg>
                 <span>TABLE DIMENSIONS &amp; STYLING EDITOR</span>
               </div>
               <div style="display:flex; align-items:center; gap:6px;">
-                <span style="font-size:11px; font-weight:700; color:#95ff00; background:rgba(149,255,0,0.12); border:1px solid rgba(149,255,0,0.25); border-radius:3px; padding:2px 6px;">
+                <span style="font-size: 12px; font-weight:700; color:#95ff00; background:rgba(149,255,0,0.12); border:1px solid rgba(149,255,0,0.25); border-radius:3px; padding:2px 6px;">
                   ⚡ Auto-Applied Globally
                 </span>
               </div>
@@ -693,31 +693,31 @@ export async function renderTableDesigns(area) {
                 <thead>
                   <!-- TIER 1 SUPER-HEADERS -->
                   <tr style="height:28px; background:#0b1120; border-bottom:1px solid rgba(255,255,255,0.08);">
-                    <th rowspan="2" style="padding:0 8px; font-size:11px; font-weight:700; color:#cbd5e1; text-transform:uppercase; border-right:1px solid rgba(255,255,255,0.08); width:130px;">
+                    <th rowspan="2" style="padding:0 8px; font-size: 12px; font-weight:700; color:#cbd5e1; text-transform:uppercase; border-right:1px solid rgba(255,255,255,0.08); width:130px;">
                       SECTION NAME
                     </th>
-                    <th colspan="2" style="padding:0 4px; font-size:11px; font-weight:700; color:#38bdf8; text-transform:uppercase; border-right:1px solid rgba(255,255,255,0.08); text-align:center;">
+                    <th colspan="2" style="padding:0 4px; font-size: 12px; font-weight:700; color:#38bdf8; text-transform:uppercase; border-right:1px solid rgba(255,255,255,0.08); text-align:center;">
                       HEIGHT
                     </th>
-                    <th colspan="2" style="padding:0 4px; font-size:11px; font-weight:700; color:#95ff00; text-transform:uppercase; border-right:1px solid rgba(255,255,255,0.08); text-align:center;">
+                    <th colspan="2" style="padding:0 4px; font-size: 12px; font-weight:700; color:#95ff00; text-transform:uppercase; border-right:1px solid rgba(255,255,255,0.08); text-align:center;">
                       WIDTH
                     </th>
-                    <th colspan="2" style="padding:0 4px; font-size:11px; font-weight:700; color:var(--grade-star, #a855f7); text-transform:uppercase; border-right:1px solid rgba(255,255,255,0.08); text-align:center;">
+                    <th colspan="2" style="padding:0 4px; font-size: 12px; font-weight:700; color:var(--grade-star, #a855f7); text-transform:uppercase; border-right:1px solid rgba(255,255,255,0.08); text-align:center;">
                       TYPOGRAPHY
                     </th>
-                    <th rowspan="2" style="padding:0 4px; font-size:11px; font-weight:700; color:#cbd5e1; text-transform:uppercase; text-align:center; width:45px;">
+                    <th rowspan="2" style="padding:0 4px; font-size: 12px; font-weight:700; color:#cbd5e1; text-transform:uppercase; text-align:center; width:45px;">
                       COLOUR
                     </th>
                   </tr>
 
                   <!-- TIER 2 SUB-HEADERS (MIN & MAX) -->
                   <tr style="height:24px; background:#0f172a; border-bottom:1px solid rgba(255,255,255,0.12);">
-                    <th style="padding:0 2px; font-size:11px; font-weight:600; color:#94a3b8; border-right:1px solid rgba(255,255,255,0.06); text-align:center; width:48px;">MIN</th>
-                    <th style="padding:0 2px; font-size:11px; font-weight:600; color:#94a3b8; border-right:1px solid rgba(255,255,255,0.08); text-align:center; width:48px;">MAX</th>
-                    <th style="padding:0 2px; font-size:11px; font-weight:600; color:#94a3b8; border-right:1px solid rgba(255,255,255,0.06); text-align:center; width:48px;">MIN</th>
-                    <th style="padding:0 2px; font-size:11px; font-weight:600; color:#94a3b8; border-right:1px solid rgba(255,255,255,0.08); text-align:center; width:48px;">MAX</th>
-                    <th style="padding:0 2px; font-size:11px; font-weight:600; color:#94a3b8; border-right:1px solid rgba(255,255,255,0.06); text-align:center; width:44px;">SIZE</th>
-                    <th style="padding:0 2px; font-size:11px; font-weight:600; color:#94a3b8; border-right:1px solid rgba(255,255,255,0.08); text-align:center; width:75px;">WEIGHT</th>
+                    <th style="padding:0 2px; font-size: 12px; font-weight:600; color:#94a3b8; border-right:1px solid rgba(255,255,255,0.06); text-align:center; width:48px;">MIN</th>
+                    <th style="padding:0 2px; font-size: 12px; font-weight:600; color:#94a3b8; border-right:1px solid rgba(255,255,255,0.08); text-align:center; width:48px;">MAX</th>
+                    <th style="padding:0 2px; font-size: 12px; font-weight:600; color:#94a3b8; border-right:1px solid rgba(255,255,255,0.06); text-align:center; width:48px;">MIN</th>
+                    <th style="padding:0 2px; font-size: 12px; font-weight:600; color:#94a3b8; border-right:1px solid rgba(255,255,255,0.08); text-align:center; width:48px;">MAX</th>
+                    <th style="padding:0 2px; font-size: 12px; font-weight:600; color:#94a3b8; border-right:1px solid rgba(255,255,255,0.06); text-align:center; width:44px;">SIZE</th>
+                    <th style="padding:0 2px; font-size: 12px; font-weight:600; color:#94a3b8; border-right:1px solid rgba(255,255,255,0.08); text-align:center; width:75px;">WEIGHT</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -725,25 +725,25 @@ export async function renderTableDesigns(area) {
                   <!-- 1. REGULAR HEADER (3 COLS, ROWSPAN 2) -->
                   <tr style="height:26px; border-bottom:1px solid rgba(255,255,255,0.06);">
                     <td style="padding:2px 8px; border-right:1px solid rgba(255,255,255,0.08);">
-                      <div style="font-weight:700; color:#f8fafc; font-size:11px; white-space:nowrap;">Regular Header <span style="font-weight:400; color:#94a3b8; font-size:10px;">(Rowspan 2)</span></div>
+                      <div style="font-weight:700; color:#f8fafc; font-size: 12px; white-space:nowrap;">Regular Header <span style="font-weight:400; color:#94a3b8; font-size: 12px;">(Rowspan 2)</span></div>
                     </td>
                     <td style="padding:1px 2px; text-align:center; border-right:1px solid rgba(255,255,255,0.06);">
-                      <input type="number" class="bm-input" data-key="regularHeaderMinHeight" min="15" max="140" value="${cfg.regularHeaderMinHeight}" title="Min Height" style="width:36px; height:20px; font-size:11px; font-weight:700; text-align:center; background:#090d16; border:1px solid rgba(255,255,255,0.2); color:#f8fafc; border-radius:3px;">
+                      <input type="number" class="bm-input" data-key="regularHeaderMinHeight" min="15" max="140" value="${cfg.regularHeaderMinHeight}" title="Min Height" style="width:36px; height:20px; font-size: 12px; font-weight:700; text-align:center; background:#090d16; border:1px solid rgba(255,255,255,0.2); color:#f8fafc; border-radius:3px;">
                     </td>
                     <td style="padding:1px 2px; text-align:center; border-right:1px solid rgba(255,255,255,0.08);">
-                      <input type="number" class="bm-input" data-key="regularHeaderMaxHeight" min="15" max="140" value="${cfg.regularHeaderMaxHeight}" title="Max Height" style="width:36px; height:20px; font-size:11px; font-weight:700; text-align:center; background:#090d16; border:1px solid rgba(255,255,255,0.2); color:#f8fafc; border-radius:3px;">
+                      <input type="number" class="bm-input" data-key="regularHeaderMaxHeight" min="15" max="140" value="${cfg.regularHeaderMaxHeight}" title="Max Height" style="width:36px; height:20px; font-size: 12px; font-weight:700; text-align:center; background:#090d16; border:1px solid rgba(255,255,255,0.2); color:#f8fafc; border-radius:3px;">
                     </td>
                     <td style="padding:1px 2px; text-align:center; border-right:1px solid rgba(255,255,255,0.06);">
-                      <input type="number" class="bm-input" data-key="regularHeaderMinWidth" min="30" max="300" value="${cfg.regularHeaderMinWidth}" title="Min Col Width" style="width:36px; height:20px; font-size:11px; font-weight:700; text-align:center; background:#090d16; border:1px solid rgba(255,255,255,0.2); color:#f8fafc; border-radius:3px;">
+                      <input type="number" class="bm-input" data-key="regularHeaderMinWidth" min="30" max="300" value="${cfg.regularHeaderMinWidth}" title="Min Col Width" style="width:36px; height:20px; font-size: 12px; font-weight:700; text-align:center; background:#090d16; border:1px solid rgba(255,255,255,0.2); color:#f8fafc; border-radius:3px;">
                     </td>
                     <td style="padding:1px 2px; text-align:center; border-right:1px solid rgba(255,255,255,0.08);">
-                      <input type="number" class="bm-input" data-key="regularHeaderMaxWidth" min="30" max="300" value="${cfg.regularHeaderMaxWidth}" title="Max Col Width" style="width:36px; height:20px; font-size:11px; font-weight:700; text-align:center; background:#090d16; border:1px solid rgba(255,255,255,0.2); color:#f8fafc; border-radius:3px;">
+                      <input type="number" class="bm-input" data-key="regularHeaderMaxWidth" min="30" max="300" value="${cfg.regularHeaderMaxWidth}" title="Max Col Width" style="width:36px; height:20px; font-size: 12px; font-weight:700; text-align:center; background:#090d16; border:1px solid rgba(255,255,255,0.2); color:#f8fafc; border-radius:3px;">
                     </td>
                     <td style="padding:1px 2px; text-align:center; border-right:1px solid rgba(255,255,255,0.06);">
-                      <input type="number" class="bm-input" data-key="regularHeaderFontSize" min="10" max="18" value="${cfg.regularHeaderFontSize}" title="Font Size" style="width:32px; height:20px; font-size:11px; font-weight:700; text-align:center; background:#090d16; border:1px solid rgba(255,255,255,0.2); color:#f8fafc; border-radius:3px;">
+                      <input type="number" class="bm-input" data-key="regularHeaderFontSize" min="10" max="18" value="${cfg.regularHeaderFontSize}" title="Font Size" style="width:32px; height:20px; font-size: 12px; font-weight:700; text-align:center; background:#090d16; border:1px solid rgba(255,255,255,0.2); color:#f8fafc; border-radius:3px;">
                     </td>
                     <td style="padding:1px 2px; text-align:center; border-right:1px solid rgba(255,255,255,0.08);">
-                      <select class="bm-select" data-key="regularHeaderFontWeight" style="height:20px; font-size:11px; font-weight:600; background:#090d16; border:1px solid rgba(255,255,255,0.2); color:#cbd5e1; border-radius:3px; padding:0 1px;">
+                      <select class="bm-select" data-key="regularHeaderFontWeight" style="height:20px; font-size: 12px; font-weight:600; background:#090d16; border:1px solid rgba(255,255,255,0.2); color:#cbd5e1; border-radius:3px; padding:0 1px;">
                         <option value="600" ${cfg.regularHeaderFontWeight === '600' ? 'selected' : ''}>600 Semi</option>
                         <option value="700" ${cfg.regularHeaderFontWeight === '700' ? 'selected' : ''}>700 Bold</option>
                         <option value="800" ${cfg.regularHeaderFontWeight === '800' ? 'selected' : ''}>800 Extra</option>
@@ -757,25 +757,25 @@ export async function renderTableDesigns(area) {
                   <!-- 2. SUPER-HEADER (3 COLS, TIER 1) -->
                   <tr style="height:26px; border-bottom:1px solid rgba(255,255,255,0.06);">
                     <td style="padding:2px 8px; border-right:1px solid rgba(255,255,255,0.08);">
-                      <div style="font-weight:700; color:#f8fafc; font-size:11px; white-space:nowrap;">Super Header <span style="font-weight:400; color:#94a3b8; font-size:10px;">(Tier 1)</span></div>
+                      <div style="font-weight:700; color:#f8fafc; font-size: 12px; white-space:nowrap;">Super Header <span style="font-weight:400; color:#94a3b8; font-size: 12px;">(Tier 1)</span></div>
                     </td>
                     <td style="padding:1px 2px; text-align:center; border-right:1px solid rgba(255,255,255,0.06);">
-                      <input type="number" class="bm-input" data-key="superHeaderMinHeight" min="15" max="80" value="${cfg.superHeaderMinHeight}" title="Min Height" style="width:36px; height:20px; font-size:11px; font-weight:700; text-align:center; background:#090d16; border:1px solid rgba(255,255,255,0.2); color:#f8fafc; border-radius:3px;">
+                      <input type="number" class="bm-input" data-key="superHeaderMinHeight" min="15" max="80" value="${cfg.superHeaderMinHeight}" title="Min Height" style="width:36px; height:20px; font-size: 12px; font-weight:700; text-align:center; background:#090d16; border:1px solid rgba(255,255,255,0.2); color:#f8fafc; border-radius:3px;">
                     </td>
                     <td style="padding:1px 2px; text-align:center; border-right:1px solid rgba(255,255,255,0.08);">
-                      <input type="number" class="bm-input" data-key="superHeaderMaxHeight" min="15" max="80" value="${cfg.superHeaderMaxHeight}" title="Max Height" style="width:36px; height:20px; font-size:11px; font-weight:700; text-align:center; background:#090d16; border:1px solid rgba(255,255,255,0.2); color:#f8fafc; border-radius:3px;">
+                      <input type="number" class="bm-input" data-key="superHeaderMaxHeight" min="15" max="80" value="${cfg.superHeaderMaxHeight}" title="Max Height" style="width:36px; height:20px; font-size: 12px; font-weight:700; text-align:center; background:#090d16; border:1px solid rgba(255,255,255,0.2); color:#f8fafc; border-radius:3px;">
                     </td>
                     <td style="padding:1px 2px; text-align:center; border-right:1px solid rgba(255,255,255,0.06);">
-                      <input type="number" class="bm-input" data-key="superHeaderMinWidth" min="60" max="600" value="${cfg.superHeaderMinWidth}" title="Min Span Width" style="width:36px; height:20px; font-size:11px; font-weight:700; text-align:center; background:#090d16; border:1px solid rgba(255,255,255,0.2); color:#f8fafc; border-radius:3px;">
+                      <input type="number" class="bm-input" data-key="superHeaderMinWidth" min="60" max="600" value="${cfg.superHeaderMinWidth}" title="Min Span Width" style="width:36px; height:20px; font-size: 12px; font-weight:700; text-align:center; background:#090d16; border:1px solid rgba(255,255,255,0.2); color:#f8fafc; border-radius:3px;">
                     </td>
                     <td style="padding:1px 2px; text-align:center; border-right:1px solid rgba(255,255,255,0.08);">
-                      <input type="number" class="bm-input" data-key="superHeaderMaxWidth" min="60" max="600" value="${cfg.superHeaderMaxWidth}" title="Max Span Width" style="width:36px; height:20px; font-size:11px; font-weight:700; text-align:center; background:#090d16; border:1px solid rgba(255,255,255,0.2); color:#f8fafc; border-radius:3px;">
+                      <input type="number" class="bm-input" data-key="superHeaderMaxWidth" min="60" max="600" value="${cfg.superHeaderMaxWidth}" title="Max Span Width" style="width:36px; height:20px; font-size: 12px; font-weight:700; text-align:center; background:#090d16; border:1px solid rgba(255,255,255,0.2); color:#f8fafc; border-radius:3px;">
                     </td>
                     <td style="padding:1px 2px; text-align:center; border-right:1px solid rgba(255,255,255,0.06);">
-                      <input type="number" class="bm-input" data-key="superHeaderFontSize" min="10" max="18" value="${cfg.superHeaderFontSize}" title="Font Size" style="width:32px; height:20px; font-size:11px; font-weight:700; text-align:center; background:#090d16; border:1px solid rgba(255,255,255,0.2); color:#f8fafc; border-radius:3px;">
+                      <input type="number" class="bm-input" data-key="superHeaderFontSize" min="10" max="18" value="${cfg.superHeaderFontSize}" title="Font Size" style="width:32px; height:20px; font-size: 12px; font-weight:700; text-align:center; background:#090d16; border:1px solid rgba(255,255,255,0.2); color:#f8fafc; border-radius:3px;">
                     </td>
                     <td style="padding:1px 2px; text-align:center; border-right:1px solid rgba(255,255,255,0.08);">
-                      <select class="bm-select" data-key="superHeaderFontWeight" style="height:20px; font-size:11px; font-weight:600; background:#090d16; border:1px solid rgba(255,255,255,0.2); color:#cbd5e1; border-radius:3px; padding:0 1px;">
+                      <select class="bm-select" data-key="superHeaderFontWeight" style="height:20px; font-size: 12px; font-weight:600; background:#090d16; border:1px solid rgba(255,255,255,0.2); color:#cbd5e1; border-radius:3px; padding:0 1px;">
                         <option value="600" ${cfg.superHeaderFontWeight === '600' ? 'selected' : ''}>600 Semi</option>
                         <option value="700" ${cfg.superHeaderFontWeight === '700' ? 'selected' : ''}>700 Bold</option>
                         <option value="800" ${cfg.superHeaderFontWeight === '800' ? 'selected' : ''}>800 Extra</option>
@@ -789,25 +789,25 @@ export async function renderTableDesigns(area) {
                   <!-- 3. SUB-HEADER (3 COLS, TIER 2) -->
                   <tr style="height:26px; border-bottom:1px solid rgba(255,255,255,0.06);">
                     <td style="padding:2px 8px; border-right:1px solid rgba(255,255,255,0.08);">
-                      <div style="font-weight:700; color:#f8fafc; font-size:11px; white-space:nowrap;">Sub-Header <span style="font-weight:400; color:#94a3b8; font-size:10px;">(Tier 2)</span></div>
+                      <div style="font-weight:700; color:#f8fafc; font-size: 12px; white-space:nowrap;">Sub-Header <span style="font-weight:400; color:#94a3b8; font-size: 12px;">(Tier 2)</span></div>
                     </td>
                     <td style="padding:1px 2px; text-align:center; border-right:1px solid rgba(255,255,255,0.06);">
-                      <input type="number" class="bm-input" data-key="subHeaderMinHeight" min="15" max="80" value="${cfg.subHeaderMinHeight}" title="Min Height" style="width:36px; height:20px; font-size:11px; font-weight:700; text-align:center; background:#090d16; border:1px solid rgba(255,255,255,0.2); color:#f8fafc; border-radius:3px;">
+                      <input type="number" class="bm-input" data-key="subHeaderMinHeight" min="15" max="80" value="${cfg.subHeaderMinHeight}" title="Min Height" style="width:36px; height:20px; font-size: 12px; font-weight:700; text-align:center; background:#090d16; border:1px solid rgba(255,255,255,0.2); color:#f8fafc; border-radius:3px;">
                     </td>
                     <td style="padding:1px 2px; text-align:center; border-right:1px solid rgba(255,255,255,0.08);">
-                      <input type="number" class="bm-input" data-key="subHeaderMaxHeight" min="15" max="80" value="${cfg.subHeaderMaxHeight}" title="Max Height" style="width:36px; height:20px; font-size:11px; font-weight:700; text-align:center; background:#090d16; border:1px solid rgba(255,255,255,0.2); color:#f8fafc; border-radius:3px;">
+                      <input type="number" class="bm-input" data-key="subHeaderMaxHeight" min="15" max="80" value="${cfg.subHeaderMaxHeight}" title="Max Height" style="width:36px; height:20px; font-size: 12px; font-weight:700; text-align:center; background:#090d16; border:1px solid rgba(255,255,255,0.2); color:#f8fafc; border-radius:3px;">
                     </td>
                     <td style="padding:1px 2px; text-align:center; border-right:1px solid rgba(255,255,255,0.06);">
-                      <input type="number" class="bm-input" data-key="subHeaderMinWidth" min="30" max="250" value="${cfg.subHeaderMinWidth}" title="Min Col Width" style="width:36px; height:20px; font-size:11px; font-weight:700; text-align:center; background:#090d16; border:1px solid rgba(255,255,255,0.2); color:#f8fafc; border-radius:3px;">
+                      <input type="number" class="bm-input" data-key="subHeaderMinWidth" min="30" max="250" value="${cfg.subHeaderMinWidth}" title="Min Col Width" style="width:36px; height:20px; font-size: 12px; font-weight:700; text-align:center; background:#090d16; border:1px solid rgba(255,255,255,0.2); color:#f8fafc; border-radius:3px;">
                     </td>
                     <td style="padding:1px 2px; text-align:center; border-right:1px solid rgba(255,255,255,0.08);">
-                      <input type="number" class="bm-input" data-key="subHeaderMaxWidth" min="30" max="250" value="${cfg.subHeaderMaxWidth}" title="Max Col Width" style="width:36px; height:20px; font-size:11px; font-weight:700; text-align:center; background:#090d16; border:1px solid rgba(255,255,255,0.2); color:#f8fafc; border-radius:3px;">
+                      <input type="number" class="bm-input" data-key="subHeaderMaxWidth" min="30" max="250" value="${cfg.subHeaderMaxWidth}" title="Max Col Width" style="width:36px; height:20px; font-size: 12px; font-weight:700; text-align:center; background:#090d16; border:1px solid rgba(255,255,255,0.2); color:#f8fafc; border-radius:3px;">
                     </td>
                     <td style="padding:1px 2px; text-align:center; border-right:1px solid rgba(255,255,255,0.06);">
-                      <input type="number" class="bm-input" data-key="subHeaderFontSize" min="10" max="18" value="${cfg.subHeaderFontSize}" title="Font Size" style="width:32px; height:20px; font-size:11px; font-weight:700; text-align:center; background:#090d16; border:1px solid rgba(255,255,255,0.2); color:#f8fafc; border-radius:3px;">
+                      <input type="number" class="bm-input" data-key="subHeaderFontSize" min="10" max="18" value="${cfg.subHeaderFontSize}" title="Font Size" style="width:32px; height:20px; font-size: 12px; font-weight:700; text-align:center; background:#090d16; border:1px solid rgba(255,255,255,0.2); color:#f8fafc; border-radius:3px;">
                     </td>
                     <td style="padding:1px 2px; text-align:center; border-right:1px solid rgba(255,255,255,0.08);">
-                      <select class="bm-select" data-key="subHeaderFontWeight" style="height:20px; font-size:11px; font-weight:600; background:#090d16; border:1px solid rgba(255,255,255,0.2); color:#cbd5e1; border-radius:3px; padding:0 1px;">
+                      <select class="bm-select" data-key="subHeaderFontWeight" style="height:20px; font-size: 12px; font-weight:600; background:#090d16; border:1px solid rgba(255,255,255,0.2); color:#cbd5e1; border-radius:3px; padding:0 1px;">
                         <option value="400" ${cfg.subHeaderFontWeight === '400' ? 'selected' : ''}>400 Regular</option>
                         <option value="600" ${cfg.subHeaderFontWeight === '600' ? 'selected' : ''}>600 Semi</option>
                         <option value="700" ${cfg.subHeaderFontWeight === '700' ? 'selected' : ''}>700 Bold</option>
@@ -821,25 +821,25 @@ export async function renderTableDesigns(area) {
                   <!-- 4. TABLE BODY (10 ROWS, 6 COLS) -->
                   <tr style="height:26px; border-bottom:1px solid rgba(255,255,255,0.06);">
                     <td style="padding:2px 8px; border-right:1px solid rgba(255,255,255,0.08);">
-                      <div style="font-weight:700; color:#f8fafc; font-size:11px; white-space:nowrap;">Table Body <span style="font-weight:400; color:#94a3b8; font-size:10px;">(10 Rows)</span></div>
+                      <div style="font-weight:700; color:#f8fafc; font-size: 12px; white-space:nowrap;">Table Body <span style="font-weight:400; color:#94a3b8; font-size: 12px;">(10 Rows)</span></div>
                     </td>
                     <td style="padding:1px 2px; text-align:center; border-right:1px solid rgba(255,255,255,0.06);">
-                      <input type="number" class="bm-input" data-key="bodyRowMinHeight" min="18" max="80" value="${cfg.bodyRowMinHeight}" title="Min Row Height" style="width:36px; height:20px; font-size:11px; font-weight:700; text-align:center; background:#090d16; border:1px solid rgba(255,255,255,0.2); color:#f8fafc; border-radius:3px;">
+                      <input type="number" class="bm-input" data-key="bodyRowMinHeight" min="18" max="80" value="${cfg.bodyRowMinHeight}" title="Min Row Height" style="width:36px; height:20px; font-size: 12px; font-weight:700; text-align:center; background:#090d16; border:1px solid rgba(255,255,255,0.2); color:#f8fafc; border-radius:3px;">
                     </td>
                     <td style="padding:1px 2px; text-align:center; border-right:1px solid rgba(255,255,255,0.08);">
-                      <input type="number" class="bm-input" data-key="bodyRowMaxHeight" min="18" max="80" value="${cfg.bodyRowMaxHeight}" title="Max Row Height" style="width:36px; height:20px; font-size:11px; font-weight:700; text-align:center; background:#090d16; border:1px solid rgba(255,255,255,0.2); color:#f8fafc; border-radius:3px;">
+                      <input type="number" class="bm-input" data-key="bodyRowMaxHeight" min="18" max="80" value="${cfg.bodyRowMaxHeight}" title="Max Row Height" style="width:36px; height:20px; font-size: 12px; font-weight:700; text-align:center; background:#090d16; border:1px solid rgba(255,255,255,0.2); color:#f8fafc; border-radius:3px;">
                     </td>
                     <td style="padding:1px 2px; text-align:center; border-right:1px solid rgba(255,255,255,0.06);">
-                      <input type="number" class="bm-input" data-key="bodyColMinWidth" min="30" max="300" value="${cfg.bodyColMinWidth}" title="Min Col Width" style="width:36px; height:20px; font-size:11px; font-weight:700; text-align:center; background:#090d16; border:1px solid rgba(255,255,255,0.2); color:#f8fafc; border-radius:3px;">
+                      <input type="number" class="bm-input" data-key="bodyColMinWidth" min="30" max="300" value="${cfg.bodyColMinWidth}" title="Min Col Width" style="width:36px; height:20px; font-size: 12px; font-weight:700; text-align:center; background:#090d16; border:1px solid rgba(255,255,255,0.2); color:#f8fafc; border-radius:3px;">
                     </td>
                     <td style="padding:1px 2px; text-align:center; border-right:1px solid rgba(255,255,255,0.08);">
-                      <input type="number" class="bm-input" data-key="bodyColMaxWidth" min="30" max="300" value="${cfg.bodyColMaxWidth}" title="Max Col Width" style="width:36px; height:20px; font-size:11px; font-weight:700; text-align:center; background:#090d16; border:1px solid rgba(255,255,255,0.2); color:#f8fafc; border-radius:3px;">
+                      <input type="number" class="bm-input" data-key="bodyColMaxWidth" min="30" max="300" value="${cfg.bodyColMaxWidth}" title="Max Col Width" style="width:36px; height:20px; font-size: 12px; font-weight:700; text-align:center; background:#090d16; border:1px solid rgba(255,255,255,0.2); color:#f8fafc; border-radius:3px;">
                     </td>
                     <td style="padding:1px 2px; text-align:center; border-right:1px solid rgba(255,255,255,0.06);">
-                      <input type="number" class="bm-input" data-key="bodyFontSize" min="10" max="18" value="${cfg.bodyFontSize}" title="Font Size" style="width:32px; height:20px; font-size:11px; font-weight:700; text-align:center; background:#090d16; border:1px solid rgba(255,255,255,0.2); color:#f8fafc; border-radius:3px;">
+                      <input type="number" class="bm-input" data-key="bodyFontSize" min="10" max="18" value="${cfg.bodyFontSize}" title="Font Size" style="width:32px; height:20px; font-size: 12px; font-weight:700; text-align:center; background:#090d16; border:1px solid rgba(255,255,255,0.2); color:#f8fafc; border-radius:3px;">
                     </td>
                     <td style="padding:1px 2px; text-align:center; border-right:1px solid rgba(255,255,255,0.08);">
-                      <select class="bm-select" data-key="bodyFontWeight" style="height:20px; font-size:11px; font-weight:600; background:#090d16; border:1px solid rgba(255,255,255,0.2); color:#cbd5e1; border-radius:3px; padding:0 1px;">
+                      <select class="bm-select" data-key="bodyFontWeight" style="height:20px; font-size: 12px; font-weight:600; background:#090d16; border:1px solid rgba(255,255,255,0.2); color:#cbd5e1; border-radius:3px; padding:0 1px;">
                         <option value="400" ${cfg.bodyFontWeight === '400' ? 'selected' : ''}>400 Regular</option>
                         <option value="500" ${cfg.bodyFontWeight === '500' ? 'selected' : ''}>500 Medium</option>
                         <option value="600" ${cfg.bodyFontWeight === '600' ? 'selected' : ''}>600 Semi</option>
@@ -853,25 +853,25 @@ export async function renderTableDesigns(area) {
                   <!-- 5. STICKY FOOTER (6 COLS) -->
                   <tr style="height:26px;">
                     <td style="padding:2px 8px; border-right:1px solid rgba(255,255,255,0.08);">
-                      <div style="font-weight:700; color:#f8fafc; font-size:11px; white-space:nowrap;">Sticky Footer <span style="font-weight:400; color:#94a3b8; font-size:10px;">(Summary Row)</span></div>
+                      <div style="font-weight:700; color:#f8fafc; font-size: 12px; white-space:nowrap;">Sticky Footer <span style="font-weight:400; color:#94a3b8; font-size: 12px;">(Summary Row)</span></div>
                     </td>
                     <td style="padding:1px 2px; text-align:center; border-right:1px solid rgba(255,255,255,0.06);">
-                      <input type="number" class="bm-input" data-key="footerMinHeight" min="15" max="80" value="${cfg.footerMinHeight}" title="Min Height" style="width:36px; height:20px; font-size:11px; font-weight:700; text-align:center; background:#090d16; border:1px solid rgba(255,255,255,0.2); color:#f8fafc; border-radius:3px;">
+                      <input type="number" class="bm-input" data-key="footerMinHeight" min="15" max="80" value="${cfg.footerMinHeight}" title="Min Height" style="width:36px; height:20px; font-size: 12px; font-weight:700; text-align:center; background:#090d16; border:1px solid rgba(255,255,255,0.2); color:#f8fafc; border-radius:3px;">
                     </td>
                     <td style="padding:1px 2px; text-align:center; border-right:1px solid rgba(255,255,255,0.08);">
-                      <input type="number" class="bm-input" data-key="footerMaxHeight" min="15" max="80" value="${cfg.footerMaxHeight}" title="Max Height" style="width:36px; height:20px; font-size:11px; font-weight:700; text-align:center; background:#090d16; border:1px solid rgba(255,255,255,0.2); color:#f8fafc; border-radius:3px;">
+                      <input type="number" class="bm-input" data-key="footerMaxHeight" min="15" max="80" value="${cfg.footerMaxHeight}" title="Max Height" style="width:36px; height:20px; font-size: 12px; font-weight:700; text-align:center; background:#090d16; border:1px solid rgba(255,255,255,0.2); color:#f8fafc; border-radius:3px;">
                     </td>
                     <td style="padding:1px 2px; text-align:center; border-right:1px solid rgba(255,255,255,0.06);">
-                      <input type="number" class="bm-input" data-key="footerMinWidth" min="30" max="300" value="${cfg.footerMinWidth}" title="Min Col Width" style="width:36px; height:20px; font-size:11px; font-weight:700; text-align:center; background:#090d16; border:1px solid rgba(255,255,255,0.2); color:#f8fafc; border-radius:3px;">
+                      <input type="number" class="bm-input" data-key="footerMinWidth" min="30" max="300" value="${cfg.footerMinWidth}" title="Min Col Width" style="width:36px; height:20px; font-size: 12px; font-weight:700; text-align:center; background:#090d16; border:1px solid rgba(255,255,255,0.2); color:#f8fafc; border-radius:3px;">
                     </td>
                     <td style="padding:1px 2px; text-align:center; border-right:1px solid rgba(255,255,255,0.08);">
-                      <input type="number" class="bm-input" data-key="footerMaxWidth" min="30" max="300" value="${cfg.footerMaxWidth}" title="Max Col Width" style="width:36px; height:20px; font-size:11px; font-weight:700; text-align:center; background:#090d16; border:1px solid rgba(255,255,255,0.2); color:#f8fafc; border-radius:3px;">
+                      <input type="number" class="bm-input" data-key="footerMaxWidth" min="30" max="300" value="${cfg.footerMaxWidth}" title="Max Col Width" style="width:36px; height:20px; font-size: 12px; font-weight:700; text-align:center; background:#090d16; border:1px solid rgba(255,255,255,0.2); color:#f8fafc; border-radius:3px;">
                     </td>
                     <td style="padding:1px 2px; text-align:center; border-right:1px solid rgba(255,255,255,0.06);">
-                      <input type="number" class="bm-input" data-key="footerFontSize" min="10" max="18" value="${cfg.footerFontSize}" title="Font Size" style="width:32px; height:20px; font-size:11px; font-weight:700; text-align:center; background:#090d16; border:1px solid rgba(255,255,255,0.2); color:#f8fafc; border-radius:3px;">
+                      <input type="number" class="bm-input" data-key="footerFontSize" min="10" max="18" value="${cfg.footerFontSize}" title="Font Size" style="width:32px; height:20px; font-size: 12px; font-weight:700; text-align:center; background:#090d16; border:1px solid rgba(255,255,255,0.2); color:#f8fafc; border-radius:3px;">
                     </td>
                     <td style="padding:1px 2px; text-align:center; border-right:1px solid rgba(255,255,255,0.08);">
-                      <select class="bm-select" data-key="footerFontWeight" style="height:20px; font-size:11px; font-weight:600; background:#090d16; border:1px solid rgba(255,255,255,0.2); color:#cbd5e1; border-radius:3px; padding:0 1px;">
+                      <select class="bm-select" data-key="footerFontWeight" style="height:20px; font-size: 12px; font-weight:600; background:#090d16; border:1px solid rgba(255,255,255,0.2); color:#cbd5e1; border-radius:3px; padding:0 1px;">
                         <option value="600" ${cfg.footerFontWeight === '600' ? 'selected' : ''}>600 Semi</option>
                         <option value="700" ${cfg.footerFontWeight === '700' ? 'selected' : ''}>700 Bold</option>
                         <option value="800" ${cfg.footerFontWeight === '800' ? 'selected' : ''}>800 Extra</option>
@@ -888,7 +888,7 @@ export async function renderTableDesigns(area) {
 
             <!-- CARD FOOTER / CTA ACTIONS -->
             <div style="display:flex; justify-content:space-between; align-items:center; padding:8px 10px; background:#0f172a; border-top:1px solid rgba(255,255,255,0.12); flex-shrink:0;">
-              <div style="font-size:11px; color:#94a3b8;">
+              <div style="font-size: 12px; color:#94a3b8;">
                 *Equal Min &amp; Max = <strong style="color:#38bdf8;">Fixed Amount</strong>; Differing = <strong style="color:#95ff00;">Dynamic Range</strong>
               </div>
               <div style="display:flex; align-items:center; gap:8px;">
@@ -908,12 +908,12 @@ export async function renderTableDesigns(area) {
 
             <!-- CARD HEADER -->
             <div style="display:flex; justify-content:space-between; align-items:center; padding:8px 10px; background:#0f172a; border-bottom:1px solid rgba(255,255,255,0.12); flex-shrink:0;">
-              <div style="font-size:11px; font-weight:700; color:#f8fafc; text-transform:uppercase; letter-spacing:0.04em; display:flex; align-items:center; gap:6px;">
+              <div style="font-size: 12px; font-weight:700; color:#f8fafc; text-transform:uppercase; letter-spacing:0.04em; display:flex; align-items:center; gap:6px;">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block; vertical-align:middle;"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M9 21V9"/></svg>
                 <span>LIVE INTERACTIVE TABLE SPECIMEN</span>
               </div>
               <div style="display:flex; align-items:center; gap:6px;">
-                <span style="font-size:11px; font-weight:700; color:#38bdf8; background:rgba(56,189,248,0.12); border:1px solid rgba(56,189,248,0.25); border-radius:3px; padding:2px 6px;">
+                <span style="font-size: 12px; font-weight:700; color:#38bdf8; background:rgba(56,189,248,0.12); border:1px solid rgba(56,189,248,0.25); border-radius:3px; padding:2px 6px;">
                   6 Columns Specimen Object
                 </span>
               </div>
@@ -926,7 +926,7 @@ export async function renderTableDesigns(area) {
 
             <!-- CARD FOOTER / CTA -->
             <div style="display:flex; justify-content:space-between; align-items:center; padding:8px 10px; background:#0f172a; border-top:1px solid rgba(255,255,255,0.12); flex-shrink:0;">
-              <div style="font-size:11px; color:#94a3b8;">
+              <div style="font-size: 12px; color:#94a3b8;">
                 Real-time Specimen Canvas · 100% Invariant Compliant
               </div>
               <div style="display:flex; align-items:center; gap:8px;">
@@ -952,13 +952,13 @@ export async function renderTableDesigns(area) {
 
             <!-- CARD HEADER & GRID SELECTOR -->
             <div style="display:flex; justify-content:space-between; align-items:center; padding:8px 10px; background:#0f172a; border-bottom:1px solid rgba(255,255,255,0.12); flex-shrink:0;">
-              <div style="font-size:11px; font-weight:700; color:#f8fafc; text-transform:uppercase; letter-spacing:0.04em; display:flex; align-items:center; gap:6px;">
+              <div style="font-size: 12px; font-weight:700; color:#f8fafc; text-transform:uppercase; letter-spacing:0.04em; display:flex; align-items:center; gap:6px;">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#ff2d87" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block; vertical-align:middle;"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
                 <span>TABLE ARCHITECTURE &amp; GOVERNANCE (SSOT)</span>
               </div>
               <div style="display:flex; align-items:center; gap:6px;">
-                <span style="font-size:11px; color:#94a3b8;">Grid:</span>
-                <select id="sel-grid-mode" style="height:22px; font-size:11px; font-weight:600; background:#090d16; border:1px solid rgba(255,255,255,0.2); color:#f8fafc; border-radius:3px; padding:0 4px; cursor:pointer;">
+                <span style="font-size: 12px; color:#94a3b8;">Grid:</span>
+                <select id="sel-grid-mode" style="height:22px; font-size: 12px; font-weight:600; background:#090d16; border:1px solid rgba(255,255,255,0.2); color:#f8fafc; border-radius:3px; padding:0 4px; cursor:pointer;">
                   <option value="normal" ${cfg.gridMode === 'normal' ? 'selected' : ''}>Normal Grid (0.08)</option>
                   <option value="excel" ${cfg.gridMode === 'excel' ? 'selected' : ''}>Excel White (0.45)</option>
                 </select>
@@ -966,7 +966,7 @@ export async function renderTableDesigns(area) {
             </div>
 
             <!-- CARD BODY: SCROLLABLE EXHAUSTIVE RULES (6 SECTIONS) -->
-            <div style="flex:1; min-height:0; overflow-y:auto; padding:10px; display:flex; flex-direction:column; gap:8px; font-size:11px; color:#cbd5e1; box-sizing:border-box;">
+            <div style="flex:1; min-height:0; overflow-y:auto; padding:10px; display:flex; flex-direction:column; gap:8px; font-size: 12px; color:#cbd5e1; box-sizing:border-box;">
 
               <!-- SECTION 1: TWO-TIER STICKY HEADER ARCHITECTURE -->
               <div>
@@ -1042,7 +1042,7 @@ export async function renderTableDesigns(area) {
 
             <!-- CARD FOOTER / CTA ACTIONS -->
             <div style="display:flex; justify-content:space-between; align-items:center; padding:8px 10px; background:#0f172a; border-top:1px solid rgba(255,255,255,0.12); flex-shrink:0;">
-              <div style="font-size:11px; color:#94a3b8;">
+              <div style="font-size: 12px; color:#94a3b8;">
                 SSOT Architecture v2026.11
               </div>
               <div style="display:flex; align-items:center; gap:8px;">

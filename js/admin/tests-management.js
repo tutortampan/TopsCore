@@ -922,12 +922,12 @@ export async function renderTests(area) {
       .tac-theme-col.theme-col-A { border-top: 3px solid var(--quad-a, #ff2d87); }
       .tac-theme-col.theme-col-B { border-top: 3px solid var(--quad-b, #ff8c00); }
       .tac-theme-col.theme-col-C { border-top: 3px solid var(--quad-c, #95ff00); }
-      .tac-theme-col.theme-col-D { border-top: 3px solid var(--quad-d, #a855f7); }
+      .tac-theme-col.theme-col-D { border-top: 3px solid var(--quad-d, #38bdf8); }
 
       .theme-col-A .tac-theme-col-title { color: var(--quad-a, #ff2d87) !important; }
       .theme-col-B .tac-theme-col-title { color: var(--quad-b, #ff8c00) !important; }
       .theme-col-C .tac-theme-col-title { color: var(--quad-c, #95ff00) !important; }
-      .theme-col-D .tac-theme-col-title { color: var(--quad-d, #a855f7) !important; }
+      .theme-col-D .tac-theme-col-title { color: var(--quad-d, #38bdf8) !important; }
 
       .tac-theme-col-header {
         padding: 8px 12px;
@@ -956,7 +956,7 @@ export async function renderTests(area) {
       .badge-theme-A { background: rgba(var(--quad-a-rgb, 255, 45, 135), 0.12); color: var(--quad-a, #ff2d87); border: 1px solid rgba(var(--quad-a-rgb, 255, 45, 135), 0.3); }
       .badge-theme-B { background: rgba(var(--quad-b-rgb, 255, 140, 0), 0.12); color: var(--quad-b, #ff8c00); border: 1px solid rgba(var(--quad-b-rgb, 255, 140, 0), 0.3); }
       .badge-theme-C { background: rgba(var(--quad-c-rgb, 149, 255, 0), 0.12); color: var(--quad-c, #95ff00); border: 1px solid rgba(var(--quad-c-rgb, 149, 255, 0), 0.3); }
-      .badge-theme-D { background: rgba(var(--quad-d-rgb, 192, 132, 252), 0.12); color: var(--quad-d, #a855f7); border: 1px solid rgba(var(--quad-d-rgb, 192, 132, 252), 0.3); }
+      .badge-theme-D { background: rgba(var(--quad-d-rgb, 56, 189, 248), 0.12); color: var(--quad-d, #38bdf8); border: 1px solid rgba(var(--quad-d-rgb, 56, 189, 248), 0.3); }
 
       .tac-theme-col-body {
         flex: 1;
@@ -1761,7 +1761,7 @@ window._openTestAnalyticsCardModal = function(cardKey) {
           <div class="text-xs fw-700 uppercase mb-1 text-danger" style="letter-spacing:0.5px;">Real-Time Integrity Incident Logs (WITA Time)</div>
           <div style="max-height:240px; overflow-y:auto; border:1px solid rgba(255,255,255,0.08); border-radius:6px;">
             <table class="table w-100" style="margin:0; font-size:12px;">
-              <thead style="background:#0f172a; position:sticky; top:0;">
+              <thead style="background:var(--admin-header-bg, #0f172a); position:sticky; top:0;">
                 <tr>
                   <th style="padding:6px 10px;">TIME (WITA)</th>
                   <th style="padding:6px 10px;">STUDENT</th>
@@ -1792,7 +1792,7 @@ window._openTestAnalyticsCardModal = function(cardKey) {
             <div class="text-xs fw-700 uppercase mb-1 text-warning" style="letter-spacing:0.5px;">Detected Speed-Runners (&lt; 60s Submissions)</div>
             <div style="max-height:160px; overflow-y:auto; border:1px solid rgba(255,255,255,0.08); border-radius:6px;">
               <table class="table w-100" style="margin:0; font-size:12px;">
-                <thead style="background:#0f172a; position:sticky; top:0;">
+                <thead style="background:var(--admin-header-bg, #0f172a); position:sticky; top:0;">
                   <tr>
                     <th style="padding:6px 10px;">STUDENT</th>
                     <th style="padding:6px 10px;">TEST</th>
@@ -1877,7 +1877,7 @@ window._openTestAnalyticsCardModal = function(cardKey) {
         <p class="text-xs text-muted mb-0">These 20 questions represent the highest failure frequency across student task and exam attempts. Use these insights for class review drills.</p>
         <div style="max-height:420px; overflow-y:auto; border:1px solid rgba(255,255,255,0.08); border-radius:6px;">
           <table class="table w-100" style="margin:0; font-size:12px;">
-            <thead style="background:#0f172a; position:sticky; top:0;">
+            <thead style="background:var(--admin-header-bg, #0f172a); position:sticky; top:0;">
               <tr>
                 <th style="padding:6px 10px; width:45px;">RANK</th>
                 <th style="padding:6px 10px;">INDONESIAN PROMPT</th>
@@ -1977,7 +1977,7 @@ window._openTestAnalyticsCardModal = function(cardKey) {
 
         <div style="max-height:260px; overflow-y:auto; border:1px solid rgba(255,255,255,0.08); border-radius:6px;">
           <table class="table w-100" style="margin:0; font-size:12px;">
-            <thead style="background:#0f172a; position:sticky; top:0;">
+            <thead style="background:var(--admin-header-bg, #0f172a); position:sticky; top:0;">
               <tr>
                 <th style="padding:6px 10px;">RANK</th>
                 <th style="padding:6px 10px;">STUDENT NAME</th>
@@ -2022,7 +2022,7 @@ window._openTestAnalyticsCardModal = function(cardKey) {
         <p class="text-xs text-muted mb-0">Complete difficulty ranking of all 40 curriculum tests sorted from lowest student average rate (Toughest) to highest (Easiest).</p>
         <div style="max-height:420px; overflow-y:auto; border:1px solid rgba(255,255,255,0.08); border-radius:6px;">
           <table class="table w-100" style="margin:0; font-size:12px;">
-            <thead style="background:#0f172a; position:sticky; top:0;">
+            <thead style="background:var(--admin-header-bg, #0f172a); position:sticky; top:0;">
               <tr>
                 <th style="padding:6px 10px; width:45px;">RANK</th>
                 <th style="padding:6px 10px;">TEST TITLE</th>
@@ -2120,7 +2120,7 @@ window._openTestAnalyticsCardModal = function(cardKey) {
           <div class="text-xs fw-700 uppercase mb-2" style="letter-spacing:0.5px; color:#cbd5e1;">Audio Review Queue &amp; Teacher Override Console</div>
           <div style="max-height:360px; overflow-y:auto; border:1px solid rgba(255,255,255,0.08); border-radius:6px;">
             <table class="table w-100" style="margin:0; font-size:12px;">
-              <thead style="background:#0f172a; position:sticky; top:0;">
+              <thead style="background:var(--admin-header-bg, #0f172a); position:sticky; top:0;">
                 <tr>
                   <th style="padding:6px 10px;">STUDENT</th>
                   <th style="padding:6px 10px;">PROMPT (ID)</th>

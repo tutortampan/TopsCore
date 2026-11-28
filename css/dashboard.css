@@ -2602,7 +2602,7 @@ body.dashboard-page .attend-matrix-week-label {
   width: 22px !important;
   min-width: 22px !important;
   font-family: var(--fm-font-mono, 'JetBrains Mono', monospace) !important;
-  font-size: 10px !important;
+  font-size: 12px !important;
   font-weight: 700 !important;
   color: #64748b !important;
   text-align: center !important;
@@ -2634,7 +2634,7 @@ body.dashboard-page .att-matrix-box {
 
 body.dashboard-page .att-box-m-num {
   font-family: var(--fm-font-mono, 'JetBrains Mono', monospace) !important;
-  font-size: 9px !important;
+  font-size: 12px !important;
   font-weight: 700 !important;
   line-height: 1 !important;
   letter-spacing: -0.02em !important;
@@ -2642,7 +2642,7 @@ body.dashboard-page .att-box-m-num {
 
 body.dashboard-page .att-box-val {
   font-family: var(--fm-font-sans, 'Inter', sans-serif) !important;
-  font-size: 11px !important;
+  font-size: 12px !important;
   font-weight: 800 !important;
   line-height: 1 !important;
 }
@@ -2703,7 +2703,7 @@ body.dashboard-page .att-matrix-box.live .att-box-m-num {
 }
 body.dashboard-page .att-matrix-box.live .att-box-val {
   color: #00c000ff !important;
-  font-size: 10px !important;
+  font-size: 12px !important;
   letter-spacing: 0.5px !important;
 }
 
@@ -2738,7 +2738,7 @@ body.dashboard-page .att-legend-item {
   display: inline-flex !important;
   align-items: center !important;
   gap: 4px !important;
-  font-size: 11px !important;
+  font-size: 12px !important;
   color: #94a3b8 !important;
 }
 
@@ -2773,7 +2773,7 @@ body.dashboard-page .attend-card-header {
 }
 
 body.dashboard-page .attend-card-title {
-  font-size: 11px !important;
+  font-size: 12px !important;
   font-weight: 800 !important;
   text-transform: uppercase !important;
   letter-spacing: 0.5px !important;
@@ -2842,7 +2842,7 @@ body.dashboard-page .input-checkin-code {
   border-radius: 8px !important;
   color: #ffffff !important;
   padding: 0 10px !important;
-  font-size: 13px !important;
+  font-size: 12px !important;
   font-weight: 700 !important;
   letter-spacing: 1px !important;
   text-transform: uppercase !important;
@@ -2870,7 +2870,7 @@ body.dashboard-page .btn-enter-exam-arena {
   border-radius: 10px !important;
   background: linear-gradient(135deg, #ff2d87 0%, #d91b6e 100%) !important;
   color: #ffffff !important;
-  font-size: 13px !important;
+  font-size: 12px !important;
   font-weight: 800 !important;
   letter-spacing: 0.6px !important;
   text-transform: uppercase !important;
@@ -3317,7 +3317,7 @@ body.dashboard-page .class-deck-box.active .class-deck-progress {
 
 .classes-selector-item-name {
   font-family: var(--fm-font-sans, 'Inter', sans-serif) !important;
-  font-size: 15px !important;
+  font-size: 16px !important;
   font-weight: 700 !important;
   color: #f8fafc !important;
   line-height: 1.2 !important;
@@ -3337,7 +3337,7 @@ body.dashboard-page .class-deck-box.active .class-deck-progress {
 
 .classes-selector-item-pct {
   font-family: var(--fm-font-sans, 'Inter', sans-serif) !important;
-  font-size: 15px !important;
+  font-size: 16px !important;
   font-weight: 800 !important;
   flex-shrink: 0 !important;
   margin-left: 10px !important;
@@ -3652,8 +3652,8 @@ body.dashboard-page .class-deck-box.active .class-deck-progress {
 }
 
 .pip-box[data-pip="7"].active {
-  background: var(--quad-d, #a855f7) !important;
-  border-color: var(--quad-d, #a855f7) !important;
+  background: var(--quad-d, #38bdf8) !important;
+  border-color: var(--quad-d, #38bdf8) !important;
   color: #0f172a !important;
   font-weight: 900 !important;
   box-shadow: 132, 252, 0.7) !important;
@@ -4632,7 +4632,7 @@ body.dashboard-page .completed-summary-val {
 }
 
 .intro-address-suggestion-sub {
-  font-size: 11px !important;
+  font-size: 12px !important;
   color: #94a3b8 !important;
 }
 
@@ -6913,7 +6913,7 @@ body.dashboard-page .topscore-locked-banner {
   justify-content: space-between !important;
   padding: 0 10px !important;
   border-top: 1.5px solid rgba(var(--tier-rgb), 0.40) !important;
-  background: #070b19 !important;
+  background: var(--fm-bg-banner, #000000) !important;
   box-shadow: none !important;
   box-sizing: border-box !important;
   z-index: 50 !important;
@@ -6995,7 +6995,7 @@ body.dashboard-page .rainbow-pass-label {
   width: 26px !important;
   min-width: 26px !important;
   max-width: 26px !important;
-  font-size: 11px !important;
+  font-size: 12px !important;
   flex-shrink: 0 !important;
   line-height: 1 !important;
   text-align: left !important;
@@ -7007,7 +7007,7 @@ body.dashboard-page .task-mini-grade {
   flex-shrink: 0 !important;
   border-radius: 3px !important;
   font-family: var(--font-sans, 'Inter', sans-serif) !important;
-  font-size: 11px !important;
+  font-size: 12px !important;
   font-weight: 600 !important;
   display: inline-flex !important;
   align-items: center !important;

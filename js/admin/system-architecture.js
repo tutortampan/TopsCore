@@ -296,7 +296,7 @@ const ARCH_CATALOG = {
           height: 50,
           brandSize: 16,
           authorSize: 14,
-          bgBanner: '#030a12',
+          bgBanner: '#000000',
           borderTop: '1px solid rgba(56, 189, 248, 0.25)'
         },
         tokens: [

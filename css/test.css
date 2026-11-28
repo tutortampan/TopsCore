@@ -206,7 +206,6 @@
       gap: 6px !important;
       animation: none !important;
       white-space: nowrap !important;
-      text-overflow: ellipsis !important;
       overflow: hidden !important;
       max-width: 380px !important;
     }
@@ -234,7 +233,7 @@
       align-items: center !important;
       justify-content: center !important;
       text-align: center !important;
-      background: var(--fm-bg-banner, #030a12) !important;
+      background: var(--fm-bg-banner, #000000) !important;
       border-top: 1px solid rgba(56, 189, 248, 0.25) !important;
       border-left: none !important;
       border-right: none !important;
@@ -714,7 +713,7 @@
     #answer-container-mc {
       width: 100% !important;
       max-width: 430px !important;
-      flex: 0 1 auto !important;
+      flex: 6 1 0 !important;
       min-height: 28px !important;
       display: flex !important;
       flex-direction: column !important;
@@ -730,7 +729,6 @@
       -webkit-backdrop-filter: blur(16px) !important;
       backdrop-filter: blur(16px) !important;
       overflow-y: auto !important;
-      margin-bottom: 6px !important;
     }
 
     #answer-container-chips {
@@ -752,7 +750,6 @@
       -webkit-backdrop-filter: blur(16px) !important;
       backdrop-filter: blur(16px) !important;
       overflow-y: auto !important;
-      margin-bottom: 6px !important;
     }
 
     /* Virtual Keyboard (Authentic 1:1 Native Gboard Dark Replica - Priority Lock) */
@@ -1088,7 +1085,7 @@ body.test-page .test-top-header {
 }
 
 .test-main-title {
-  font-size: 13px !important;
+  font-size: 12px !important;
   font-weight: 800 !important;
   color: #f8fafc !important;
   font-family: 'Inter', sans-serif !important;
@@ -1164,7 +1161,7 @@ body.test-page .test-top-header {
 .test-page .timer-display {
   font-variant-numeric: tabular-nums !important;
   white-space: nowrap !important;
-  font-size: 13px !important;
+  font-size: 12px !important;
   font-weight: 800 !important;
   letter-spacing: 0.02em !important;
 }
@@ -2792,7 +2789,7 @@ div:has(> a[href*="netlify.com"]) {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 15px;
+  font-size: 16px;
   animation: gracePulse 1.5s infinite alternate;
 }
 
@@ -2823,7 +2820,6 @@ div:has(> a[href*="netlify.com"]) {
   line-height: 1.25;
   white-space: nowrap;
   overflow: hidden;
-  text-overflow: ellipsis;
 }
 
 .grace-banner-sub {
@@ -2834,7 +2830,6 @@ div:has(> a[href*="netlify.com"]) {
   line-height: 1.25;
   white-space: nowrap;
   overflow: hidden;
-  text-overflow: ellipsis;
 }
 
 .grace-banner-timer {

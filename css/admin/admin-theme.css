@@ -45,6 +45,12 @@ body.admin-body[data-theme="navy"] {
   --admin-input-bg: rgba(255, 255, 255, 0.03);
   --admin-input-border: rgba(255, 255, 255, 0.08);
   --admin-input-focus-border: var(--primary-tactical, #38bdf8);
+
+  /* Legacy / Alias Tokens for Cross-Module Stability */
+  --admin-bg-card: var(--admin-surface-card);
+  --admin-bg-main: var(--admin-surface-bg);
+  --admin-bg-input: var(--admin-input-bg);
+  --admin-border-medium: var(--admin-border-active);
 }
 
 /* ── 2. BLACK / CHARCOAL MODERN MODE (Antigravity IDE & VS Code Dark Modern SSOT) ── */
@@ -82,6 +88,12 @@ body.admin-body[data-theme="dark"] {
   --admin-accent: #38bdf8;
   --admin-accent-hover: var(--primary-tactical, #38bdf8);
   --admin-accent-glow: transparent;
+
+  /* Legacy / Alias Tokens for Cross-Module Stability */
+  --admin-bg-card: var(--admin-surface-card);
+  --admin-bg-main: var(--admin-surface-bg);
+  --admin-bg-input: var(--admin-input-bg);
+  --admin-border-medium: var(--admin-border-active);
 }
 
 /* ── 3. LIGHT MODE (Tiered Grey Canvas & Clean Excel Paper Table) ── */
@@ -122,34 +134,40 @@ body.admin-body[data-theme="light"] {
   --admin-input-border: #cbd5e1;
   --admin-input-focus-border: var(--primary-tactical, #38bdf8);
 
+  /* Legacy / Alias Tokens for Cross-Module Stability */
+  --admin-bg-card: var(--admin-surface-card);
+  --admin-bg-main: var(--admin-surface-bg);
+  --admin-bg-input: var(--admin-input-bg);
+  --admin-border-medium: var(--admin-border-active);
+
   /* Grade & Score Contrast Calibration for Light Mode (WCAG High Contrast) */
   --grade-star: #7e22ce;
   --grade-star-rgb: 126, 34, 206;
   --grade-star-glow: rgba(126, 34, 206, 0.35);
 
-  --grade-a: var(--grade-a, #00c000);
+  --grade-a: #00c000;
   --grade-a-rgb: 21, 128, 61;
 
-  --grade-b: var(--grade-a, #00c000);
+  --grade-b: #00c000;
   --grade-b-rgb: 21, 128, 61;
 
   --grade-c: #b45309;
   --grade-c-rgb: 180, 83, 9;
 
-  --grade-d: var(--grade-d, #ff8c00);
+  --grade-d: #ff8c00;
   --grade-d-rgb: 194, 65, 12;
 
-  --grade-e: var(--grade-e, #ff0000);
+  --grade-e: #ff0000;
   --grade-e-rgb: 185, 28, 28;
 
-  --primary-tactical: var(--primary-tactical, #38bdf8);
+  --primary-tactical: #38bdf8;
   --primary-tactical-rgb: 2, 132, 199;
-  --fm-accent-tactical: var(--primary-tactical, #38bdf8);
-  --brand-sky: var(--primary-tactical, #38bdf8);
+  --fm-accent-tactical: var(--primary-tactical);
+  --brand-sky: var(--primary-tactical);
 
-  --quad-b: var(--grade-d, #ff8c00);
-  --quad-c: var(--grade-a, #00c000);
-  --quad-d: var(--primary-tactical, #38bdf8);
+  --quad-b: var(--grade-d);
+  --quad-c: var(--grade-a);
+  --quad-d: var(--primary-tactical);
 
   --clr-warning: var(--grade-c);
   --clr-success: var(--grade-a);
@@ -295,6 +313,41 @@ body.admin-body[data-theme="black"] thead th:last-child {
   border-right: none !important;
 }
 
+/* Super-Headers & Sub-Headers in Dark Mode: Pure Charcoal (Zero Leftover Navy) */
+body.admin-body[data-theme="dark"] thead th.super-hdr,
+body.admin-body[data-theme="black"] thead th.super-hdr,
+body.admin-body[data-theme="dark"] thead th[class*="super-hdr-"],
+body.admin-body[data-theme="black"] thead th[class*="super-hdr-"],
+body.admin-body[data-theme="dark"] .datagrid-table thead th.super-hdr,
+body.admin-body[data-theme="black"] .datagrid-table thead th.super-hdr,
+body.admin-body[data-theme="dark"] #class-attendance-grid th[class*="super-hdr-"],
+body.admin-body[data-theme="black"] #class-attendance-grid th[class*="super-hdr-"],
+body.admin-body[data-theme="dark"] #class-attendance-grid th.super-hdr-overall,
+body.admin-body[data-theme="black"] #class-attendance-grid th.super-hdr-overall,
+body.admin-body[data-theme="dark"] #class-attendance-grid th.super-hdr-student,
+body.admin-body[data-theme="black"] #class-attendance-grid th.super-hdr-student,
+body.admin-body[data-theme="dark"] #class-attendance-grid th.super-hdr-identity,
+body.admin-body[data-theme="black"] #class-attendance-grid th.super-hdr-identity {
+  background: #1f1f1f !important;
+  border-color: #383838 !important;
+}
+
+body.admin-body[data-theme="dark"] thead th[class*="col-subhdr-"],
+body.admin-body[data-theme="black"] thead th[class*="col-subhdr-"],
+body.admin-body[data-theme="dark"] .datagrid-table thead th[class*="col-subhdr-"],
+body.admin-body[data-theme="black"] .datagrid-table thead th[class*="col-subhdr-"] {
+  background: #2a2a2a !important;
+  border-color: #383838 !important;
+}
+
+body.admin-body[data-theme="dark"] tfoot td,
+body.admin-body[data-theme="black"] tfoot td,
+body.admin-body[data-theme="dark"] tr.class-avg-row td,
+body.admin-body[data-theme="black"] tr.class-avg-row td {
+  background: #1a1a1a !important;
+  border-color: #383838 !important;
+}
+
 /* Table Body & Cards in Dark Mode: Antigravity Canvas (#212121) */
 body.admin-body[data-theme="dark"] tbody td,
 body.admin-body[data-theme="black"] tbody td,
@@ -333,10 +386,22 @@ body.admin-body[data-theme="black"] .deck-card,
 body.admin-body[data-theme="dark"] .card,
 body.admin-body[data-theme="black"] .card,
 body.admin-body[data-theme="dark"] .table-wrap,
-body.admin-body[data-theme="black"] .table-wrap {
+body.admin-body[data-theme="black"] .table-wrap,
+body.admin-body[data-theme="dark"] .modal-box,
+body.admin-body[data-theme="black"] .modal-box {
   background: #212121 !important;
   border: 1px solid #333333 !important;
   box-shadow: none !important;
+  color: #f3f4f6;
+}
+
+body.admin-body[data-theme="dark"] .admin-content code,
+body.admin-body[data-theme="black"] .admin-content code {
+  background: #2a2a2a !important;
+  color: #f3f4f6 !important;
+  border: 1px solid #383838;
+  padding: 1px 5px;
+  border-radius: 3px;
 }
 
 body.admin-body[data-theme="dark"] .topbar-tab-card.active,
@@ -369,6 +434,58 @@ body.admin-body[data-theme="black"] .admin-locked-banner {
   background: #121212 !important;
 }
 
+/* Additional Dark Mode Neutral Charcoal Overrides (Eliminate Hardcoded Navy Leaks) */
+body.admin-body[data-theme="dark"] .workspace-lower-panel,
+body.admin-body[data-theme="black"] .workspace-lower-panel {
+  background: #181818 !important;
+  border-top-color: #383838 !important;
+}
+
+body.admin-body[data-theme="dark"] .toast,
+body.admin-body[data-theme="black"] .toast,
+body.admin-body[data-theme="dark"] .card-add-time-menu,
+body.admin-body[data-theme="black"] .card-add-time-menu,
+body.admin-body[data-theme="dark"] #live-modal-add-time-menu,
+body.admin-body[data-theme="black"] #live-modal-add-time-menu {
+  background: #212121 !important;
+  border-color: #383838 !important;
+  color: #f3f4f6 !important;
+}
+
+body.admin-body[data-theme="dark"] .btn-sidebar-exit,
+body.admin-body[data-theme="black"] .btn-sidebar-exit,
+body.admin-body[data-theme="dark"] .btn-edit-mode-global.mode-off,
+body.admin-body[data-theme="black"] .btn-edit-mode-global.mode-off {
+  background: #242424 !important;
+  border-color: #383838 !important;
+  color: #a1a1aa !important;
+}
+
+body.admin-body[data-theme="dark"].global-edit-mode-on #vault-table td input,
+body.admin-body[data-theme="black"].global-edit-mode-on #vault-table td input,
+body.admin-body[data-theme="dark"].global-edit-mode-on #vault-table td select,
+body.admin-body[data-theme="black"].global-edit-mode-on #vault-table td select,
+body.admin-body[data-theme="dark"].global-edit-mode-on #theme-manager-flat-table td input,
+body.admin-body[data-theme="black"].global-edit-mode-on #theme-manager-flat-table td input,
+body.admin-body[data-theme="dark"].global-edit-mode-on #theme-manager-flat-table td select,
+body.admin-body[data-theme="black"].global-edit-mode-on #theme-manager-flat-table td select,
+body.admin-body[data-theme="dark"].global-edit-mode-on .vault-edit-input,
+body.admin-body[data-theme="black"].global-edit-mode-on .vault-edit-input {
+  background: #242424 !important;
+  color: #f3f4f6 !important;
+  border-color: #52525b !important;
+}
+
+body.admin-body[data-theme="dark"].global-edit-mode-on #vault-table td input:focus,
+body.admin-body[data-theme="black"].global-edit-mode-on #vault-table td input:focus,
+body.admin-body[data-theme="dark"].global-edit-mode-on #theme-manager-flat-table td input:focus,
+body.admin-body[data-theme="black"].global-edit-mode-on #theme-manager-flat-table td input:focus,
+body.admin-body[data-theme="dark"].global-edit-mode-on .vault-edit-input:focus,
+body.admin-body[data-theme="black"].global-edit-mode-on .vault-edit-input:focus {
+  background: #2a2a2a !important;
+  border-color: #38bdf8 !important;
+}
+
 /* ── C. LIGHT MODE (Dark Chrome Framing & Clean Excel Paper Canvas) ── */
 body.admin-body[data-theme="light"] {
   background-color: #f1f5f9 !important;
@@ -379,12 +496,24 @@ body.admin-body[data-theme="light"] .admin-topbar {
   background: #1e293b !important;
   border-bottom: 1px solid #334155 !important;
   color: #f8fafc !important;
+  --admin-text-main: #f8fafc;
+  --admin-text-muted: #94a3b8;
+  --admin-input-bg: rgba(255, 255, 255, 0.08);
+  --admin-input-border: rgba(255, 255, 255, 0.18);
+  --admin-border-subtle: rgba(255, 255, 255, 0.12);
+  --admin-border-active: rgba(255, 255, 255, 0.24);
 }
 
 body.admin-body[data-theme="light"] .admin-bottom-infobar {
   background: #1e293b !important;
   border-top: 1px solid #334155 !important;
   color: #f8fafc !important;
+  --admin-text-main: #f8fafc;
+  --admin-text-muted: #94a3b8;
+  --admin-input-bg: rgba(255, 255, 255, 0.08);
+  --admin-input-border: rgba(255, 255, 255, 0.18);
+  --admin-border-subtle: rgba(255, 255, 255, 0.12);
+  --admin-border-active: rgba(255, 255, 255, 0.24);
 }
 
 body.admin-body[data-theme="light"] .admin-sidebar,
@@ -453,6 +582,7 @@ body.admin-body[data-theme="light"] .admin-content,
 body.admin-body[data-theme="light"] .admin-main,
 body.admin-body[data-theme="light"] .workspace-container {
   background: #eef2f6 !important;
+  color: #0f172a;
   --clr-text-1: #0f172a;
   --clr-text-2: #334155;
   --clr-text-3: #475569;
@@ -460,6 +590,14 @@ body.admin-body[data-theme="light"] .workspace-container {
   --fm-text-primary: #0f172a;
   --fm-text-secondary: #334155;
   --fm-text-muted: #475569;
+}
+
+body.admin-body[data-theme="light"] .admin-content code {
+  background: #f1f5f9 !important;
+  color: #0f172a !important;
+  border: 1px solid #cbd5e1;
+  padding: 1px 5px;
+  border-radius: 3px;
 }
 
 /* 5. Cards & Table Wrapper (Crisp White Paper Card on Soft Canvas) */
@@ -573,6 +711,39 @@ body.admin-body[data-theme="light"] tr:nth-child(even) td {
 
 body.admin-body[data-theme="light"] tr:hover td {
   background: #f1f5f9 !important;
+}
+
+body.admin-body[data-theme="light"] .matrix-table tr.students-row td {
+  background: #f8fafc !important;
+}
+
+body.admin-body[data-theme="light"] .workspace-lower-panel {
+  background: #1e293b !important;
+  border-top-color: #334155 !important;
+  color: #f8fafc !important;
+}
+
+body.admin-body[data-theme="light"] .card-add-time-menu,
+body.admin-body[data-theme="light"] #live-modal-add-time-menu {
+  background: #ffffff !important;
+  color: #0f172a !important;
+}
+
+body.admin-body[data-theme="light"].global-edit-mode-on #vault-table td input,
+body.admin-body[data-theme="light"].global-edit-mode-on #vault-table td select,
+body.admin-body[data-theme="light"].global-edit-mode-on #theme-manager-flat-table td input,
+body.admin-body[data-theme="light"].global-edit-mode-on #theme-manager-flat-table td select,
+body.admin-body[data-theme="light"].global-edit-mode-on .vault-edit-input {
+  background: #ffffff !important;
+  color: #0f172a !important;
+  border-color: #64748b !important;
+}
+
+body.admin-body[data-theme="light"].global-edit-mode-on #vault-table td input:focus,
+body.admin-body[data-theme="light"].global-edit-mode-on #theme-manager-flat-table td input:focus,
+body.admin-body[data-theme="light"].global-edit-mode-on .vault-edit-input:focus {
+  background: #f8fafc !important;
+  border-color: #38bdf8 !important;
 }
 
 /* 9. Docked Summary Footer in Light Mode (Dark Anchor Row with Crisp White Text) */
@@ -1543,7 +1714,7 @@ body.admin-body[data-theme="dark"] th.col-sticky-2 {
   border: 1px solid rgba(34, 197, 94, 0.40) !important;
   padding: 2px 8px !important;
   border-radius: 4px !important;
-  font-size: 11px !important;
+  font-size: 12px !important;
   font-weight: 700 !important;
   cursor: pointer !important;
   display: inline-flex !important;
@@ -1574,5 +1745,15 @@ body.admin-body[data-theme="light"] .btn-level-up-cell {
 body.admin-body[data-theme="light"] .btn-level-up-cell:hover {
   background: #bbf7d0 !important;
   border-color: var(--grade-a, #00c000) !important;
+}
+
+/* GLOBAL INTER SSOT FOR ALL FORM CONTROLS (Checkboxes, Radios, Color Pickers, Hex Inputs, Buttons) */
+input,
+select,
+textarea,
+button,
+.cs-hex-input,
+input.cs-hex-input.form-control {
+  font-family: var(--fm-font-sans, 'Inter', sans-serif) !important;
 }
 

@@ -50,18 +50,18 @@ assert(
 );
 
 assert(
-  colgroup.includes('width: 45px') && colgroup.includes('width: 48px') && colgroup.includes('width: 140px') && colgroup.includes('width: 50px'),
-  'Calibrated fixed widths present for LVL (45px), TH-CD (48px), THEME (140px), TP-CD (48px), CODE (50px)'
+  colgroup.includes('min-width: 45px') && colgroup.includes('min-width: 58px') && colgroup.includes('min-width: 180px') && colgroup.includes('min-width: 72px'),
+  'Calibrated min-widths present for LVL (45px), TH-CD (58px), THEME (180px), TP-CD (52px), CODE (72px)'
 );
 
 assert(
-  colgroup.includes('width: 52px') && colgroup.includes('width: 58px') && colgroup.includes('width: 105px'),
-  'Calibrated fixed widths present for WORDS (52px), PHRASES (58px), TOTAL (52px), PROGRAMS (105px)'
+  colgroup.includes('min-width: 56px') && colgroup.includes('min-width: 68px') && colgroup.includes('min-width: 110px'),
+  'Calibrated min-widths present for WORDS (56px), PHRASES (68px), TOTAL (56px), PROGRAMS (110px)'
 );
 
 assert(
-  colgroup.includes('min-width: 240px') && !colgroup.match(/<col style="[^"]*min-width:\s*240px;[^"]*width:\s*\d/),
-  'TOPIC NAME column col definition is Flex Primary (min-width: 240px, no fixed width)'
+  colgroup.includes('min-width: 220px') && colgroup.includes('width: auto'),
+  'TOPIC NAME column col definition is Flex Primary (min-width: 220px, width: auto)'
 );
 
 // -------------------------------------------------------------
@@ -85,13 +85,13 @@ assert(
 );
 
 assert(
-  thead.includes('TOPIC NAME') && thead.includes('min-width: 240px'),
-  'TOPIC NAME header <th> configured as Flex Primary with min-width: 240px'
+  thead.includes('TOPIC NAME') && thead.includes('min-width: 220px'),
+  'TOPIC NAME header <th> configured as Flex Primary with min-width: 220px'
 );
 
 assert(
-  thead.includes('title="Theme Name">THEME</th>') && thead.includes('width: 140px;'),
-  'THEME header <th> configured with calibrated fixed width 140px'
+  thead.includes('title="Theme Name">THEME</th>') && thead.includes('min-width: 180px;'),
+  'THEME header <th> configured with calibrated min-width 180px'
 );
 
 // -------------------------------------------------------------

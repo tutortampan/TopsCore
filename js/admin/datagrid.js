@@ -516,7 +516,7 @@ export class DataGrid {
     // Tier 3: Sub-Sub Header Row (Min / Max) when columns define subSubLabel
     let subSubHtml = '';
     if (hasSubSubHdr) {
-      subSubHtml = '<tr>';
+      subSubHtml = '<tr class="datagrid-sub-sub-header-row">';
       visibleCols.forEach((col, visibleIdx) => {
         if (spannedKeys.has(col.key)) return;
         const isDivider = this.dividerColKeys && this.dividerColKeys.has(col.key);
@@ -524,11 +524,11 @@ export class DataGrid {
         const customClass = (col.className ? ` ${col.className}` : '') + dividerClass;
         const isStickyRight = this.stickyActionCol && visibleIdx === visibleCols.length - 1;
         const stickyStyle = isStickyRight
-          ? 'position:sticky; top:60px; right:0; z-index:21;'
-          : 'position:sticky; top:60px; z-index:19;';
+          ? 'position:sticky; top:60px; right:0; z-index:20;'
+          : 'position:sticky; top:60px; z-index:18;';
         const lbl = col.subSubLabel || '—';
         subSubHtml += `
-          <th class="text-center${customClass}" style="${stickyStyle} height:22px !important; line-height:22px !important; padding:0 4px !important; font-size:10px !important; font-weight:700 !important; color:#94a3b8 !important; background:#0b1120 !important; border-bottom:2px solid rgba(255,255,255,0.28) !important; white-space:nowrap;">
+          <th class="text-center datagrid-sub-sub-header${customClass}" style="${stickyStyle} height:22px !important; line-height:22px !important; padding:0 4px !important; font-size: 12px !important; font-weight:700 !important; color:#94a3b8 !important; background:var(--admin-header-bg, #0b1120) !important; border-bottom:2px solid rgba(255,255,255,0.28) !important; white-space:nowrap;">
             ${lbl}
           </th>
         `;

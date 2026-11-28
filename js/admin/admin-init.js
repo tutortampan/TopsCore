@@ -350,7 +350,7 @@ export function initRecordDrawer() {
 
 export function initAdminTheme() {
   const THEMES = ['light', 'navy', 'dark'];
-  const ICONS = { light: '☀️', navy: '🌊', dark: '🌑', black: '🌑' };
+  const ICONS = { light: 'LIGHT', navy: 'NAVY', dark: 'DARK', black: 'DARK' };
   const NAMES = { light: 'Light Theme', navy: 'Navy Theme', dark: 'Dark Theme', black: 'Dark Theme' };
 
   let saved = localStorage.getItem('topscore_theme');

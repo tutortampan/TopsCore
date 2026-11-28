@@ -542,17 +542,17 @@ export async function renderCurriculum(area) {
         const l3 = computeLevelMetrics(b, 3, bStus, lvlNum ?? -1, cleanBatch, passRate);
 
         // Status badge & tagging
-        let statusBadge = `<span class="status-tag status-inactive" data-status="inactive" style="color:var(--grade-e, #ff0000);font-size:11px;font-weight:700;">Inactive</span>`;
+        let statusBadge = `<span class="status-tag status-inactive" data-status="inactive" style="color:var(--grade-e, #ff0000);font-size: 12px;font-weight:700;">Inactive</span>`;
         let statusTag = 'Inactive';
         if (b.is_active && activeStudentCount > 0) {
           statusTag = 'Active';
-          statusBadge = `<span class="status-tag status-active" data-status="active" style="color:var(--grade-a, #00c000);font-size:11px;font-weight:700;">Active</span>`;
+          statusBadge = `<span class="status-tag status-active" data-status="active" style="color:var(--grade-a, #00c000);font-size: 12px;font-weight:700;">Active</span>`;
         } else if (b.is_active && studentCount === 0) {
           statusTag = 'Ongoing';
-          statusBadge = `<span class="status-tag status-ongoing" data-status="ongoing" style="color:var(--primary-tactical, #38bdf8);font-size:11px;font-weight:700;">Ongoing</span>`;
+          statusBadge = `<span class="status-tag status-ongoing" data-status="ongoing" style="color:var(--primary-tactical, #38bdf8);font-size: 12px;font-weight:700;">Ongoing</span>`;
         } else {
           statusTag = 'Completed';
-          statusBadge = `<span class="status-tag status-completed" data-status="completed" style="color:var(--grade-a, #00c000);font-size:11px;font-weight:700;">Completed</span>`;
+          statusBadge = `<span class="status-tag status-completed" data-status="completed" style="color:var(--grade-a, #00c000);font-size: 12px;font-weight:700;">Completed</span>`;
         }
 
         return {
@@ -694,12 +694,12 @@ export async function renderCurriculum(area) {
       // ────────────────────────────────────────────────────────────
       if (typeof window.setBottomInfobar === 'function') {
         const leftHtml = `
-          <div style="display:inline-flex;align-items:center;gap:6px;font-size:11px;">
+          <div style="display:inline-flex;align-items:center;gap:6px;font-size: 12px;">
             <span style="color:#64748b;font-weight:700;text-transform:uppercase;margin-right:2px;">Filter:</span>
-            <button type="button" onclick="window._setBoardBatchFilter('ALL')" style="padding:2px 8px;border-radius:4px;font-size:11px;font-weight:700;cursor:pointer;${curBatchFilter === 'ALL' ? 'background:#38bdf8;color:#060b18;border:none;' : 'background:rgba(255,255,255,0.06);color:#94a3b8;border:1px solid rgba(255,255,255,0.1);'}">ALL (${processedBatches.length})</button>
-            <button type="button" onclick="window._setBoardBatchFilter('ACTIVE')" style="padding:2px 8px;border-radius:4px;font-size:11px;font-weight:700;cursor:pointer;${curBatchFilter === 'ACTIVE' ? 'background:#95ff00;color:#060b18;border:none;' : 'background:rgba(149,255,0,0.1);color:#95ff00;border:1px solid rgba(149,255,0,0.3);'}">ACTIVE (${processedBatches.filter(b => b.isActive).length})</button>
-            <button type="button" onclick="window._setBoardBatchFilter('COMPLETED')" style="padding:2px 8px;border-radius:4px;font-size:11px;font-weight:700;cursor:pointer;${curBatchFilter === 'COMPLETED' ? 'background:#ff8c00;color:#060b18;border:none;' : 'background:rgba(255,140,0,0.1);color:#ff8c00;border:1px solid rgba(255,140,0,0.3);'}">COMPLETED (${processedBatches.filter(b => !b.isActive).length})</button>
-            <button type="button" onclick="window._setBoardBatchFilter('SCORED')" style="padding:2px 8px;border-radius:4px;font-size:11px;font-weight:700;cursor:pointer;${curBatchFilter === 'SCORED' ? 'background:var(--grade-star, #a855f7);color:#060b18;border:none;' : 'background:rgba(192,132,252,0.1);color:var(--grade-star, #a855f7);border:1px solid rgba(192,132,252,0.3);'}">SCORED (${processedBatches.filter(b => b.avgScore !== null).length})</button>
+            <button type="button" onclick="window._setBoardBatchFilter('ALL')" style="height:30px !important;line-height:28px !important;padding:0 10px;border-radius:4px;font-size:12px;font-weight:700;cursor:pointer;${curBatchFilter === 'ALL' ? 'background:#38bdf8;color:#060b18;border:none;' : 'background:rgba(255,255,255,0.06);color:#94a3b8;border:1px solid rgba(255,255,255,0.1);'}">ALL (${processedBatches.length})</button>
+            <button type="button" onclick="window._setBoardBatchFilter('ACTIVE')" style="height:30px !important;line-height:28px !important;padding:0 10px;border-radius:4px;font-size:12px;font-weight:700;cursor:pointer;${curBatchFilter === 'ACTIVE' ? 'background:#95ff00;color:#060b18;border:none;' : 'background:rgba(149,255,0,0.1);color:#95ff00;border:1px solid rgba(149,255,0,0.3);'}">ACTIVE (${processedBatches.filter(b => b.isActive).length})</button>
+            <button type="button" onclick="window._setBoardBatchFilter('COMPLETED')" style="height:30px !important;line-height:28px !important;padding:0 10px;border-radius:4px;font-size:12px;font-weight:700;cursor:pointer;${curBatchFilter === 'COMPLETED' ? 'background:#ff8c00;color:#060b18;border:none;' : 'background:rgba(255,140,0,0.1);color:#ff8c00;border:1px solid rgba(255,140,0,0.3);'}">COMPLETED (${processedBatches.filter(b => !b.isActive).length})</button>
+            <button type="button" onclick="window._setBoardBatchFilter('SCORED')" style="height:30px !important;line-height:28px !important;padding:0 10px;border-radius:4px;font-size:12px;font-weight:700;cursor:pointer;${curBatchFilter === 'SCORED' ? 'background:var(--grade-star, #a855f7);color:#060b18;border:none;' : 'background:rgba(192,132,252,0.1);color:var(--grade-star, #a855f7);border:1px solid rgba(192,132,252,0.3);'}">SCORED (${processedBatches.filter(b => b.avgScore !== null).length})</button>
           </div>
         `;
 
@@ -737,8 +737,8 @@ export async function renderCurriculum(area) {
       const getSIcon = (curSort, targetKey) => {
         if (curSort.key !== targetKey) return '';
         return curSort.asc
-          ? '<span style="color:#38bdf8;margin-left:3px;font-size:10px;">▲</span>'
-          : '<span style="color:#38bdf8;margin-left:3px;font-size:10px;">▼</span>';
+          ? '<span style="color:#38bdf8;margin-left:3px;font-size: 12px;">▲</span>'
+          : '<span style="color:#38bdf8;margin-left:3px;font-size: 12px;">▼</span>';
       };
 
       // ────────────────────────────────────────────────────────────
@@ -798,7 +798,7 @@ export async function renderCurriculum(area) {
 
               <!-- Action -->
               <td style="text-align:center;padding:0 8px;white-space:nowrap;">
-                <button type="button" class="btn btn-ghost btn-xs text-primary" onclick="window._editBoardBatch('${b.id}')" title="Edit Batch Details" style="padding:2px 8px;font-size:12px;font-weight:700;color:var(--primary-tactical, #38bdf8);border:1px solid rgba(56,189,248,0.3);border-radius:3px;background:rgba(56,189,248,0.08);cursor:pointer;display:inline-flex;align-items:center;gap:4px;">
+                <button type="button" class="btn btn-ghost btn-sm text-primary" onclick="window._editBoardBatch('${b.id}')" title="Edit Batch Details" style="height:30px !important;line-height:28px !important;padding:0 10px;font-size:12px;font-weight:700;color:var(--primary-tactical, #38bdf8);border:1px solid rgba(56,189,248,0.3);border-radius:3px;background:rgba(56,189,248,0.08);cursor:pointer;display:inline-flex;align-items:center;gap:4px;">
                   ${getSvgIcon('edit', 12)} Edit
                 </button>
               </td>
@@ -816,10 +816,10 @@ export async function renderCurriculum(area) {
             <!-- Zero-Scroll Datagrid Wrapper with Two-Tier Sticky Header & Footer -->
             <div class="table-wrap" style="flex:0 1 auto;min-height:0;max-height:100%;overflow-y:auto;overflow-x:auto;margin:0 !important;background:#0f172a;border:2px solid rgba(255,255,255,0.28) !important;border-radius:6px;">
               <table id="board-batches-table" class="datagrid-table has-super-headers" style="width:100%;table-layout:auto;border-collapse:separate;border-spacing:0;font-size:12px;font-family:'Inter',sans-serif;">
-                <thead class="datagrid-thead has-super-headers" style="position:sticky;top:0;z-index:20;background:#0f172a;">
+                <thead class="datagrid-thead has-super-headers" style="position:sticky;top:0;z-index:20;background:var(--admin-header-bg, #0f172a);">
                   <!-- Row 1: Super Headers (top: 0) -->
                   <tr class="datagrid-super-header-row" style="height:30px;line-height:30px;border-bottom:1px solid rgba(255,255,255,0.12);">
-                    <th colspan="10" class="super-hdr super-hdr-identity" style="background:#0e1b2f !important;color:var(--primary-tactical, #38bdf8) !important;font-weight:800;letter-spacing:0.04em;text-align:center;border-right:2px solid rgba(255,255,255,0.22);">
+                    <th colspan="10" class="super-hdr super-hdr-identity" style="background:var(--admin-header-bg, #0e1b2f) !important;color:var(--primary-tactical, #38bdf8) !important;font-weight:800;letter-spacing:0.04em;text-align:center;border-right:2px solid rgba(255,255,255,0.22);">
                       BATCH PROFILE &amp; OVERALL
                     </th>
                     <th colspan="2" class="super-hdr super-hdr-theme-c" style="background:#0d1e18 !important;color:var(--grade-b, #95ff00) !important;font-weight:800;letter-spacing:0.04em;text-align:center;border-right:2px solid rgba(255,255,255,0.22);">
@@ -834,7 +834,7 @@ export async function renderCurriculum(area) {
                     <th colspan="2" class="super-hdr" style="background:#1c122e !important;color:var(--grade-star, #a855f7) !important;font-weight:800;letter-spacing:0.04em;text-align:center;border-right:2px solid rgba(255,255,255,0.22);">
                       KING &amp; QUEEN
                     </th>
-                    <th rowspan="2" class="super-hdr super-hdr-action" style="background:#0e1726 !important;color:#94a3b8 !important;font-weight:800;letter-spacing:0.04em;text-align:center;vertical-align:middle;height:60px;padding:0 10px;white-space:nowrap;" title="Batch Action Controls">
+                    <th rowspan="2" class="super-hdr super-hdr-action" style="background:var(--admin-header-bg, #0e1726) !important;color:#94a3b8 !important;font-weight:800;letter-spacing:0.04em;text-align:center;vertical-align:middle;height:60px;padding:0 10px;white-space:nowrap;" title="Batch Action Controls">
                       ACTION
                     </th>
                   </tr>

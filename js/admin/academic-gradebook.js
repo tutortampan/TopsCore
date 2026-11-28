@@ -310,6 +310,13 @@ export async function renderAcademicGradebook({ container, currentClass, student
     _cachedCbtTests = cbtTests;
   }
 
+  const _clsCode = String(currentClass.code || '').toUpperCase();
+  const _clsName = String(currentClass.name || '');
+  const _isTopClass = /^(SHRT|EVNK|TPTC)-/i.test(_clsCode) || /^(Sheraton|Evnikom|Tamata)\b/i.test(_clsName) || String(currentClass.institutions?.code || '').toUpperCase() === 'TOP';
+  if (typeof globalThis !== 'undefined') {
+    globalThis.__TOPSCORE_ACTIVE_INSTITUTION__ = _isTopClass ? 'TOP' : 'CEC';
+  }
+
   const { discipline, subjectCode, stepLevel } = resolveClassSubjectAndStep(currentClass, levelMap);
   const schema = getSubjectSchema(subjectCode, stepLevel);
 
@@ -410,53 +417,53 @@ export async function renderAcademicGradebook({ container, currentClass, student
 
   // Build HTML Table Matrix (Strict Single Perimeter Ownership & 3-Tier Sticky Header with PTS | MIN | MAX)
   let html = `
-    <div class="academic-gradebook-wrapper table-wrap" style="flex:1 1 0; min-height:0; display:flex; flex-direction:column; overflow:auto; position:relative; background:var(--clr-surface-card); border-radius:6px; border:1px solid var(--clr-border);">
+    <div class="academic-gradebook-wrapper table-wrap" style="flex:1 1 0; min-height:0; display:flex; flex-direction:column; overflow:auto; position:relative; background:var(--admin-surface-card); border-radius:6px; border:1px solid var(--admin-border-subtle);">
       <table class="topscore-table gradebook-table" id="academic-gradebook-grid" style="width:max-content; min-width:100%; border-collapse:collapse; font-size:12px !important; text-align:left;">
         <thead>
           <!-- TIER 1: GROUP SUPER-HEADERS (top:0, height:30px) -->
-          <tr style="position:sticky; top:0; z-index:11; background:#0b1120;">
-            <th colspan="3" style="height:30px; padding:0 8px; font-size:12px; font-weight:800; text-transform:uppercase; letter-spacing:0.4px; border-bottom:1px solid rgba(255,255,255,0.15); border-right:1px solid rgba(255,255,255,0.15); color:#f8fafc; text-align:center; background:#0b1120;">
+          <tr style="position:sticky; top:0; z-index:11; background:var(--admin-header-bg, #0b1120);">
+            <th colspan="3" style="height:30px; padding:0 8px; font-size:12px; font-weight:800; text-transform:uppercase; letter-spacing:0.4px; border-bottom:1px solid rgba(255,255,255,0.15); border-right:1px solid rgba(255,255,255,0.15); color:#f8fafc; text-align:center; background:var(--admin-header-bg, #0b1120);">
               STUDENT DEMOGRAPHICS
             </th>
             ${schema.groups.map(g => {
               const gSpan = g.cols.reduce((acc, c) => acc + (c.min != null ? 3 : 2), 0);
               return `
-                <th colspan="${gSpan}" style="height:30px; padding:0 8px; font-size:12px; font-weight:800; text-transform:uppercase; letter-spacing:0.4px; border-bottom:1px solid rgba(255,255,255,0.15); border-right:1px solid rgba(255,255,255,0.15); color:var(${g.colorVar || '--primary-tactical'}); text-align:center; background:#0b1120;">
+                <th colspan="${gSpan}" style="height:30px; padding:0 8px; font-size:12px; font-weight:800; text-transform:uppercase; letter-spacing:0.4px; border-bottom:1px solid rgba(255,255,255,0.15); border-right:1px solid rgba(255,255,255,0.15); color:var(${g.colorVar || '--primary-tactical'}); text-align:center; background:var(--admin-header-bg, #0b1120);">
                   ${escapeHtml(g.title)}
                 </th>
               `;
             }).join('')}
-            <th colspan="3" style="height:30px; padding:0 8px; font-size:12px; font-weight:800; text-transform:uppercase; letter-spacing:0.4px; border-bottom:1px solid rgba(255,255,255,0.15); color:var(--grade-star, #a855f7); text-align:center; background:#0b1120;">
+            <th colspan="3" style="height:30px; padding:0 8px; font-size:12px; font-weight:800; text-transform:uppercase; letter-spacing:0.4px; border-bottom:1px solid rgba(255,255,255,0.15); color:#ffffff; text-align:center; background:var(--admin-header-bg, #0b1120);">
               SUBJECT COMPOSITE
             </th>
           </tr>
 
           <!-- TIER 2: EXAM SUB-HEADERS (top:30px, height:26px) -->
-          <tr style="position:sticky; top:30px; z-index:10; background:#0f172a;">
-            <th rowspan="2" style="width:36px; min-width:36px; text-align:center; padding:0 4px; font-size:12px; font-weight:700; border-bottom:1px solid rgba(255,255,255,0.2); border-right:1px solid rgba(255,255,255,0.08); color:#64748b; background:#0f172a; white-space:nowrap;">NO</th>
-            <th rowspan="2" style="min-width:240px; text-align:left !important; padding:0 10px; font-size:12px; font-weight:700; border-bottom:1px solid rgba(255,255,255,0.2); border-right:1px solid rgba(255,255,255,0.08); color:#f8fafc; background:#0f172a; white-space:nowrap;">STUDENT NAME</th>
-            <th rowspan="2" style="width:56px; min-width:56px; text-align:center; padding:0 4px; font-size:12px; font-weight:700; border-bottom:1px solid rgba(255,255,255,0.2); border-right:1px solid rgba(255,255,255,0.15); color:#f8fafc; background:#0f172a; white-space:nowrap;">BATCH</th>
+          <tr style="position:sticky; top:30px; z-index:10; background:var(--admin-header-bg, #0f172a);">
+            <th rowspan="2" style="width:36px; min-width:36px; text-align:center; padding:0 4px; font-size:12px; font-weight:700; border-bottom:1px solid rgba(255,255,255,0.2); border-right:1px solid rgba(255,255,255,0.08); color:#64748b; background:var(--admin-header-bg, #0f172a); white-space:nowrap;">NO</th>
+            <th rowspan="2" style="min-width:240px; text-align:left !important; padding:0 10px; font-size:12px; font-weight:700; border-bottom:1px solid rgba(255,255,255,0.2); border-right:1px solid rgba(255,255,255,0.08); color:#f8fafc; background:var(--admin-header-bg, #0f172a); white-space:nowrap;">STUDENT NAME</th>
+            <th rowspan="2" style="width:56px; min-width:56px; text-align:center; padding:0 4px; font-size:12px; font-weight:700; border-bottom:1px solid rgba(255,255,255,0.2); border-right:1px solid rgba(255,255,255,0.15); color:#f8fafc; background:var(--admin-header-bg, #0f172a); white-space:nowrap;">BATCH</th>
 
             ${allCols.map(col => {
               const cSpan = col.min != null ? 3 : 2;
               return `
-                <th colspan="${cSpan}" style="text-align:center; height:26px; padding:0 4px; font-size:12px; font-weight:700; border-bottom:1px solid rgba(255,255,255,0.12); border-right:1px solid rgba(255,255,255,0.12); color:var(${col.groupColor || '--primary-tactical'}); background:#0f172a; white-space:nowrap;">
+                <th colspan="${cSpan}" style="text-align:center; height:26px; padding:0 4px; font-size:12px; font-weight:700; border-bottom:1px solid rgba(255,255,255,0.12); border-right:1px solid rgba(255,255,255,0.12); color:var(${col.groupColor || '--primary-tactical'}); background:var(--admin-header-bg, #0f172a); white-space:nowrap;">
                   ${escapeHtml(col.label)}
                 </th>
               `;
             }).join('')}
 
-            <th rowspan="2" style="width:78px; min-width:74px; text-align:center; padding:0 6px; font-size:12px; font-weight:700; border-bottom:1px solid rgba(255,255,255,0.2); border-right:1px solid rgba(255,255,255,0.08); color:var(--grade-star, #a855f7); background:#0f172a; white-space:nowrap;">SCORE</th>
-            <th rowspan="2" style="width:56px; min-width:54px; text-align:center; padding:0 4px; font-size:12px; font-weight:700; border-bottom:1px solid rgba(255,255,255,0.2); border-right:1px solid rgba(255,255,255,0.08); color:var(--grade-star, #a855f7); background:#0f172a; white-space:nowrap;">GRADE</th>
-            <th rowspan="2" style="width:76px; min-width:72px; text-align:center; padding:0 4px; font-size:12px; font-weight:700; border-bottom:1px solid rgba(255,255,255,0.2); color:var(--grade-star, #a855f7); background:#0f172a; white-space:nowrap;">STATUS</th>
+            <th rowspan="2" style="width:78px; min-width:74px; text-align:center; padding:0 6px; font-size:12px; font-weight:700; border-bottom:1px solid rgba(255,255,255,0.2); border-right:1px solid rgba(255,255,255,0.08); color:#ffffff; background:var(--admin-header-bg, #0f172a); white-space:nowrap;">SCORE</th>
+            <th rowspan="2" style="width:56px; min-width:54px; text-align:center; padding:0 4px; font-size:12px; font-weight:700; border-bottom:1px solid rgba(255,255,255,0.2); border-right:1px solid rgba(255,255,255,0.08); color:#ffffff; background:var(--admin-header-bg, #0f172a); white-space:nowrap;">GRADE</th>
+            <th rowspan="2" style="width:76px; min-width:72px; text-align:center; padding:0 4px; font-size:12px; font-weight:700; border-bottom:1px solid rgba(255,255,255,0.2); color:#ffffff; background:var(--admin-header-bg, #0f172a); white-space:nowrap;">STATUS</th>
           </tr>
 
           <!-- TIER 3: PTS | MIN | MAX SUB-SUB HEADERS (top:56px, height:22px) -->
           <tr style="position:sticky; top:56px; z-index:9; background:#111827;">
             ${allCols.map(col => `
-              <th style="width:46px; min-width:44px; text-align:center; height:22px; padding:0 3px; font-size:11px; font-weight:700; border-bottom:1px solid rgba(255,255,255,0.2); border-right:1px solid rgba(255,255,255,0.06); color:#f8fafc; background:#111827; white-space:nowrap;">PTS</th>
-              ${col.min != null ? `<th style="width:38px; min-width:36px; text-align:center; height:22px; padding:0 3px; font-size:11px; font-weight:600; border-bottom:1px solid rgba(255,255,255,0.2); border-right:1px solid rgba(255,255,255,0.06); color:#64748b; background:#0b1120; white-space:nowrap;">MIN</th>` : ''}
-              <th style="width:38px; min-width:36px; text-align:center; height:22px; padding:0 3px; font-size:11px; font-weight:600; border-bottom:1px solid rgba(255,255,255,0.2); border-right:1px solid rgba(255,255,255,0.12); color:#64748b; background:#0b1120; white-space:nowrap;">MAX</th>
+              <th style="width:46px; min-width:44px; text-align:center; height:22px; padding:0 3px; font-size: 12px; font-weight:700; border-bottom:1px solid rgba(255,255,255,0.2); border-right:1px solid rgba(255,255,255,0.06); color:#f8fafc; background:#111827; white-space:nowrap;">PTS</th>
+              ${col.min != null ? `<th style="width:38px; min-width:36px; text-align:center; height:22px; padding:0 3px; font-size: 12px; font-weight:600; border-bottom:1px solid rgba(255,255,255,0.2); border-right:1px solid rgba(255,255,255,0.06); color:#64748b; background:var(--admin-header-bg, #0b1120); white-space:nowrap;">MIN</th>` : ''}
+              <th style="width:38px; min-width:36px; text-align:center; height:22px; padding:0 3px; font-size: 12px; font-weight:600; border-bottom:1px solid rgba(255,255,255,0.2); border-right:1px solid rgba(255,255,255,0.12); color:#64748b; background:var(--admin-header-bg, #0b1120); white-space:nowrap;">MAX</th>
             `).join('')}
           </tr>
         </thead>
@@ -533,7 +540,7 @@ export async function renderAcademicGradebook({ container, currentClass, student
 
                 <!-- COMPOSITE SCORE -->
                 <td id="final-score-${s.id}" style="text-align:center; padding:6px; font-weight:700; color:var(--clr-text-1);">
-                  ${fin.score != null ? (String(fin.score).includes('%') ? fin.score : `${fin.score} <span style="font-size:10px; font-weight:400; color:var(--clr-text-3);">(${fin.pct}%)</span>`) : '—'}
+                  ${fin.score != null ? (String(fin.score).includes('%') ? fin.score : `${fin.score} <span style="font-size: 12px; font-weight:400; color:var(--clr-text-3);">(${fin.pct}%)</span>`) : '—'}
                 </td>
 
                 <!-- COMPOSITE GRADE -->
@@ -542,7 +549,7 @@ export async function renderAcademicGradebook({ container, currentClass, student
                 </td>
 
                 <!-- COMPOSITE STATUS -->
-                <td id="final-status-${s.id}" style="text-align:center; padding:6px; font-weight:700; font-size:11px; color:${statusColor};">
+                <td id="final-status-${s.id}" style="text-align:center; padding:6px; font-weight:700; font-size: 12px; color:${statusColor};">
                   ${statusLabel}
                 </td>
               </tr>
@@ -562,7 +569,7 @@ export async function renderAcademicGradebook({ container, currentClass, student
   if (!skipInfobar && typeof window.setBottomInfobar === 'function') {
     const leftHtml = `
       <div style="display:flex; align-items:center; gap:8px;">
-        <span class="badge" style="background:var(--primary-tactical); color:#000; font-weight:700; padding:3px 8px; border-radius:4px; font-size:11px;">
+        <span class="badge" style="background:var(--primary-tactical); color:#000; font-weight:700; padding:3px 8px; border-radius:4px; font-size: 12px;">
           ${escapeHtml(discipline)} MANUAL GRADEBOOK
         </span>
         <span style="color:var(--clr-text-2); font-size:12px;">
@@ -580,10 +587,10 @@ export async function renderAcademicGradebook({ container, currentClass, student
 
     const rightHtml = `
       <div style="display:flex; align-items:center; gap:8px;">
-        <button type="button" class="btn btn-sm ${_activeGradebookEditMode ? 'btn-primary' : 'btn-secondary'}" id="btn-toggle-gb-edit" style="height:28px; padding:0 12px; font-size:11px; font-weight:600;">
+        <button type="button" class="btn btn-sm ${_activeGradebookEditMode ? 'btn-primary' : 'btn-secondary'}" id="btn-toggle-gb-edit" style="height:28px; padding:0 12px; font-size: 12px; font-weight:600;">
           ${_activeGradebookEditMode ? 'Finish Editing' : 'Toggle Edit Mode (M)'}
         </button>
-        <button type="button" class="btn btn-secondary btn-sm" id="btn-export-gb-csv" style="height:28px; padding:0 12px; font-size:11px; font-weight:600;">
+        <button type="button" class="btn btn-secondary btn-sm" id="btn-export-gb-csv" style="height:28px; padding:0 12px; font-size: 12px; font-weight:600;">
           ${getSvgIcon('download', 12)} Export CSV
         </button>
       </div>
@@ -706,7 +713,7 @@ function recalcStudentRow(studentId, schema) {
   const statusEl = document.getElementById(`final-status-${studentId}`);
 
   if (scoreEl) {
-    scoreEl.innerHTML = fin.score != null ? (String(fin.score).includes('%') ? fin.score : `${fin.score} <span style="font-size:10px; font-weight:400; color:var(--clr-text-3);">(${fin.pct}%)</span>`) : '—';
+    scoreEl.innerHTML = fin.score != null ? (String(fin.score).includes('%') ? fin.score : `${fin.score} <span style="font-size: 12px; font-weight:400; color:var(--clr-text-3);">(${fin.pct}%)</span>`) : '—';
   }
   if (gradeEl) {
     gradeEl.innerHTML = fin.grade !== '—' ? formatGradeBadgeHtml(fin.grade, fin.pct) : '<span style="color:var(--clr-text-muted);">—</span>';

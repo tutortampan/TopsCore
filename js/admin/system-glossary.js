@@ -447,7 +447,7 @@ export async function renderSystemGlossary(container) {
   const getSortTh = (colKey, label, widthEdit, widthView, align = 'left', borderRight = true) => {
     const w = _isEditMode ? widthEdit : widthView;
     const isSorted = _sortCol === colKey;
-    const arrow = isSorted ? (_sortDir === 'asc' ? ' ▲' : ' ▼') : ' <span style="opacity:0.35; font-size:10px;">⇅</span>';
+    const arrow = isSorted ? (_sortDir === 'asc' ? ' ▲' : ' ▼') : ' <span style="opacity:0.35; font-size: 12px;">⇅</span>';
     const brStyle = borderRight ? 'border-right:1px solid rgba(255,255,255,0.08);' : '';
     const textAl = align === 'center' ? 'text-align:center;' : '';
     return `
@@ -504,7 +504,7 @@ function renderTableRows(items, isEdit) {
   if (!items || items.length === 0) {
     return `
       <tr>
-        <td colspan="${isEdit ? '7' : '6'}" style="text-align:center; padding:3rem 1rem; color:#64748b; font-size:13px; font-weight:600;">
+        <td colspan="${isEdit ? '7' : '6'}" style="text-align:center; padding:3rem 1rem; color:#64748b; font-size: 12px; font-weight:600;">
           Tidak ada header tabel yang cocok dengan filter / pencarian.
         </td>
       </tr>
@@ -539,31 +539,31 @@ function renderTableRows(items, isEdit) {
               <span class="glossary-term-name" style="font-weight:800; color:var(--admin-text-main, #f8fafc); font-size:12px; letter-spacing:0.01em; line-height:1.3;">
                 ${escHtml(item.term || '')}
               </span>
-              <button type="button" class="btn-copy-term" data-copy-val="${escHtml(item.term || '')}" title="Salin nama header" style="background:none; border:none; padding:1px 3px; color:#64748b; cursor:pointer; border-radius:3px; display:inline-flex; align-items:center; flex-shrink:0;">
-                ${getSvgIcon('copy', 11)}
+              <button type="button" class="btn-copy-term" data-copy-val="${escHtml(item.term || '')}" title="Copy header name" style="background:none; border:none; padding:0 6px; height:30px; min-height:30px; color:#64748b; cursor:pointer; border-radius:3px; display:inline-flex; align-items:center; flex-shrink:0;">
+                ${getSvgIcon('copy', 12)}
               </button>
             </div>
             ${item.sample_val ? `
               <div style="margin-top:4px; display:inline-flex; align-items:center; gap:4px; font-size:12px; font-weight:600; color:var(--primary-tactical, #38bdf8); background:rgba(56,189,248,0.08); border:1px solid rgba(56,189,248,0.2); padding:1px 6px; border-radius:3px; max-width:100%; box-sizing:border-box;">
-                <span style="color:#64748b; font-weight:700; flex-shrink:0;">Contoh:</span>
-                <span style="font-family:monospace; word-break:break-all;">${escHtml(item.sample_val)}</span>
+                <span style="color:#64748b; font-weight:700; flex-shrink:0;">Sample:</span>
+                <span style="word-break:break-all;">${escHtml(item.sample_val)}</span>
               </div>
             ` : ''}
           </td>
 
-          <!-- 3. FUNGSI & CARA MEMBACA -->
-          <td class="col-glossary-desc" style="padding:6px 8px; vertical-align:top; line-height:1.45; color:var(--admin-text-main, #cbd5e1); font-size:12px; border-right:1px solid rgba(255,255,255,0.05); word-break:break-word; overflow-wrap:break-word; white-space:normal; box-sizing:border-box;">
+          <!-- 3. FUNCTION & USAGE -->
+          <td class="col-glossary-desc" style="padding:6px 8px; vertical-align:top; line-height:1.45; color:var(--admin-text-main, #cbd5e1); font-size:12px; border-right:1px solid rgba(255,255,255,0.05); word-break:break-word; overflow-wrap:anywhere; white-space:normal; box-sizing:border-box;">
             ${escHtml(item.function_desc || '')}
           </td>
 
-          <!-- 4. WARNA HEADER (Color Swatch + Hex) -->
+          <!-- 4. HEADER COLOR (Color Swatch + Hex) -->
           <td style="padding:6px 6px; vertical-align:top; text-align:center; border-right:1px solid rgba(255,255,255,0.05); word-break:break-word; box-sizing:border-box;">
             ${hasColor ? `
-              <div style="display:inline-flex; align-items:center; justify-content:center; gap:5px; background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.08); padding:3px 6px; border-radius:4px;">
+              <div style="display:inline-flex; align-items:center; justify-content:center; gap:5px; background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.08); padding:0 6px; border-radius:4px;">
                 <span style="display:inline-block; width:12px; height:12px; border-radius:2px; background:${escHtml(hexColor)}; border:1px solid rgba(255,255,255,0.3); flex-shrink:0;"></span>
-                <span style="font-family:monospace; color:var(--admin-text-main, #f8fafc); font-size:12px; font-weight:700;">${escHtml(hexColor)}</span>
-                <button type="button" class="btn-copy-term" data-copy-val="${escHtml(hexColor)}" title="Salin kode hex" style="background:none; border:none; padding:1px; color:#64748b; cursor:pointer; display:inline-flex; align-items:center;">
-                  ${getSvgIcon('copy', 10)}
+                <span style="color:var(--admin-text-main, #f8fafc); font-size:12px; font-weight:700;">${escHtml(hexColor)}</span>
+                <button type="button" class="btn-copy-term" data-copy-val="${escHtml(hexColor)}" title="Copy hex code" style="background:none; border:none; padding:0 6px; height:30px; min-height:30px; color:#64748b; cursor:pointer; display:inline-flex; align-items:center;">
+                  ${getSvgIcon('copy', 12)}
                 </button>
               </div>
             ` : `
@@ -571,15 +571,15 @@ function renderTableRows(items, isEdit) {
             `}
           </td>
 
-          <!-- 5. TOKEN / ATURAN -->
-          <td style="padding:6px 8px; vertical-align:top; border-right:1px solid rgba(255,255,255,0.05); word-break:break-all; overflow-wrap:break-word; white-space:normal; box-sizing:border-box;">
+          <!-- 5. TOKEN / RULE -->
+          <td style="padding:6px 8px; vertical-align:top; border-right:1px solid rgba(255,255,255,0.05); word-break:break-all; overflow-wrap:anywhere; white-space:normal; box-sizing:border-box;">
             ${token && token !== '—' ? `
               <div style="display:flex; align-items:flex-start; justify-content:space-between; gap:3px;">
-                <code style="font-family:monospace; font-size:12px; color:var(--primary-tactical, #38bdf8); background:rgba(56,189,248,0.08); border:1px solid rgba(56,189,248,0.2); padding:2px 5px; border-radius:3px; word-break:break-all; display:inline-block; line-height:1.3;">
+                <code style="font-size:12px; color:var(--primary-tactical, #38bdf8); background:rgba(56,189,248,0.08); border:1px solid rgba(56,189,248,0.2); padding:2px 5px; border-radius:3px; word-break:break-all; display:inline-block; line-height:1.3;">
                   ${escHtml(token)}
                 </code>
-                <button type="button" class="btn-copy-term" data-copy-val="${escHtml(token)}" title="Salin token" style="background:none; border:none; padding:1px 3px; color:#64748b; cursor:pointer; display:inline-flex; align-items:center; flex-shrink:0;">
-                  ${getSvgIcon('copy', 11)}
+                <button type="button" class="btn-copy-term" data-copy-val="${escHtml(token)}" title="Copy token" style="background:none; border:none; padding:0 6px; height:30px; min-height:30px; color:#64748b; cursor:pointer; display:inline-flex; align-items:center; flex-shrink:0;">
+                  ${getSvgIcon('copy', 12)}
                 </button>
               </div>
             ` : `

@@ -48,18 +48,18 @@ assert(
 );
 
 assert(
-  colgroup.includes('width: 85px') && colgroup.includes('width: 140px') && colgroup.includes('width: 180px') && colgroup.includes('width: 80px'),
-  'Calibrated fixed widths present for LEX-CD (85px), THEME (140px), TOPIC (180px), TYPE (80px)'
+  colgroup.includes('min-width: 85px') && colgroup.includes('min-width: 180px') && colgroup.includes('min-width: 90px'),
+  'Calibrated min-widths present for LEX-CD (85px), THEME (180px), TOPIC (180px), TYPE (90px)'
 );
 
 assert(
-  colgroup.includes('width: 280px'),
-  'ENGLISH column calibrated to fixed width 280px'
+  colgroup.includes('min-width: 240px'),
+  'ENGLISH column calibrated to min-width 240px'
 );
 
 assert(
-  colgroup.includes('min-width: 220px') && !colgroup.match(/<col style="[^"]*min-width:\s*220px;[^"]*width:\s*\d/),
-  'INDONESIAN column col definition is Flex Primary (min-width: 220px, no fixed width)'
+  colgroup.includes('min-width: 220px') && colgroup.includes('width: auto'),
+  'INDONESIAN column col definition is Flex Primary (min-width: 220px, width: auto)'
 );
 
 // -------------------------------------------------------------
@@ -83,8 +83,8 @@ assert(
 );
 
 assert(
-  thead.includes('data-sort="english"') && thead.includes('width: 280px'),
-  'ENGLISH header <th> configured with fixed width 280px'
+  thead.includes('data-sort="english"') && thead.includes('min-width: 240px'),
+  'ENGLISH header <th> configured with min-width 240px'
 );
 
 // -------------------------------------------------------------

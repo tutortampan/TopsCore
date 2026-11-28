@@ -117,7 +117,7 @@
   --rainbow-step-6: #4f46e5;
   --rainbow-step-6-rgb: 79, 70, 229;
   --rainbow-step-7: var(--grade-star, #a855f7);
-  --rainbow-step-7-rgb: 192, 132, 252;
+  --rainbow-step-7-rgb: 168, 85, 247;
 
   /* Text */
   --clr-text-1: #ffffff;
@@ -1011,7 +1011,6 @@ select.form-control {
   font-size: 12px !important;
   font-weight: 600 !important;
   white-space: nowrap !important;
-  text-overflow: ellipsis !important;
   overflow: hidden !important;
   box-sizing: border-box !important;
   border-left: 3px solid rgba(255, 255, 255, 0.2) !important;
@@ -1322,7 +1321,6 @@ tbody tr:hover {
   font-weight: 700 !important;
   letter-spacing: 0 !important;
   white-space: nowrap !important;
-  text-overflow: ellipsis !important;
   overflow: hidden !important;
 }
 
@@ -1353,7 +1351,6 @@ tbody tr:last-child td {
 
 .text-truncate-safe {
   overflow: hidden !important;
-  text-overflow: ellipsis !important;
   white-space: nowrap !important;
 }
 
@@ -2065,7 +2062,7 @@ body {
   height: 50px !important;
   min-height: 50px !important;
   max-height: 50px !important;
-  background-color: var(--fm-bg-banner, #030a12) !important;
+  background-color: var(--fm-bg-banner, #000000) !important;
   border-top: 1px solid rgba(56, 189, 248, 0.25) !important;
   box-shadow: 0 -2px 12px rgba(0, 0, 0, 0.6) !important;
   color: #cbd5e1 !important;

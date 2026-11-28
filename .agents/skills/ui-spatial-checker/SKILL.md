@@ -61,7 +61,7 @@ Whenever `/check-ui` is invoked on a live screen, component, or screenshot, insp
   - D Enough (60%–69% CEC) / Less (30%–59% TOP): Dark Orange (`#ff8c00`)
   - E Less (0%–59% CEC) / Fail (0%–29% TOP): Pure Red (`#ff0000`)
 - **Semantic Precision**: Red actions (delete, alert) link to Grade E (`#ff0000`). Yellow warnings link to Grade C (`#ffff00`). Green active states link to Grade A (`#00c000`).
-- **Optimal Text Contrast**: Dark surfaces (Navy, Slate, Pink) enforce crisp white text (`#ffffff`). Light surfaces (Tactical Blue, Orange, Lime) enforce dark slate text (`#0f172a`).
+- **Optimal Text Contrast & 3-Theme Verification Mandate (Light, Navy, Dark)**: Every UI audit MUST explicitly verify styling, contrast, and token compliance across all **3 official themes (`light`, `navy`, `dark`)**. Never hardcode dark-only hexes (`#0f172a`, `#0b1120`, `#070a13`, `#f8fafc`, `#cbd5e1`) on adaptive surfaces/text — always use theme-aware CSS variables (`var(--admin-bg-card)`, `var(--admin-bg-input)`, `var(--admin-text-main)`, `var(--admin-text-muted)`, `var(--admin-border-subtle)`). Dark surfaces enforce crisp white text (`#ffffff`); light surfaces enforce dark slate text (`#0f172a`).
 
 ### 6. Button Sizes & CTA Spatial Golden Rules
 - **In-Panel / Toolbar Buttons**: Strictly **30px** height (`height: 30px !important; line-height: 28px !important;`).

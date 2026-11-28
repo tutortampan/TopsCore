@@ -1150,6 +1150,7 @@ export async function renderSettings(area) {
   const maxAudioSecs = settings.ai_max_audio_duration_seconds || localStorage.getItem('ai_max_audio_duration_seconds') || '180';
 
   area.innerHTML = `
+    <div style="height:calc(100vh - 160px); max-height:100%; width:100%; overflow-y:auto; overflow-x:hidden; box-sizing:border-box;">
     <div class="section-header mb-3">
       <h2 class="section-title text-gradient">Site Settings &amp; API Cost Guard (Pillar D)</h2>
       <p class="section-subtitle">Platform configuration, API key vault, security credentials, and AI token bankruptcy prevention limits</p>
@@ -1244,7 +1245,7 @@ export async function renderSettings(area) {
                 <input type="radio" name="anti_cheat_sound_type" value="${s.id}" ${(settings.anti_cheat_sound_type || 'police_siren') === s.id ? 'checked' : ''} style="accent-color:var(--grade-c);" />
                 <span style="color:var(--clr-primary, #38bdf8);">${getSvgIcon(s.icon, 14)}</span>
                 <span class="text-xs fw-600">${s.label}</span>
-                <button type="button" class="btn-preview-sound" data-sound="${s.id}" title="Preview" style="margin-left:auto;background:none;border:none;cursor:pointer;font-size: 12px;opacity:0.7;padding:0 2px;" tabindex="-1">▶</button>
+                <button type="button" class="btn-preview-sound" data-sound="${s.id}" title="Preview" style="margin-left:auto;background:none;border:none;cursor:pointer;font-size:12px;height:30px;min-height:30px;padding:0 8px;display:inline-flex;align-items:center;justify-content:center;opacity:0.7;" tabindex="-1">▶</button>
               </label>`).join('')}
           </div>
         </div>
@@ -1416,6 +1417,7 @@ export async function renderSettings(area) {
         </button>
       </div>
 
+    </div>
     </div>
   `;
 
@@ -1918,7 +1920,7 @@ export async function renderInterfaceSettings(area) {
       <div style="display:flex; flex-direction:column; gap:10px;">
 
         <!-- CARD 1: ABCD NAVIGATION PILLARS -->
-        <div style="background:rgba(15,23,42,0.65); border:1px solid rgba(255,255,255,0.08); border-radius:8px; padding:10px; display:flex; flex-direction:column; box-sizing:border-box;">
+        <div style="background:var(--admin-surface-card); border:1px solid var(--admin-border-subtle); border-radius:8px; padding:10px; display:flex; flex-direction:column; box-sizing:border-box;">
           <div style="font-size:12px; font-weight:800; color:var(--quad-d, #38bdf8); text-transform:uppercase; letter-spacing:0.04em; margin-bottom:8px; display:flex; align-items:center; justify-content:space-between;">
             <span style="display:flex; align-items:center; gap:6px;">
               <span>${getSvgIcon('layers', 13)}</span>
@@ -1933,7 +1935,7 @@ export async function renderInterfaceSettings(area) {
         </div>
 
         <!-- CARD 2: EVALUATION SEMANTICS (RED ➔ GREEN) -->
-        <div style="background:rgba(15,23,42,0.65); border:1px solid rgba(255,255,255,0.08); border-radius:8px; padding:10px; display:flex; flex-direction:column; box-sizing:border-box;">
+        <div style="background:var(--admin-surface-card); border:1px solid var(--admin-border-subtle); border-radius:8px; padding:10px; display:flex; flex-direction:column; box-sizing:border-box;">
           <div style="font-size:12px; font-weight:800; color:var(--clr-success, #00c000); text-transform:uppercase; letter-spacing:0.04em; margin-bottom:8px; display:flex; align-items:center; justify-content:space-between;">
             <span style="display:flex; align-items:center; gap:6px;">
               <span>${getSvgIcon('check-circle', 13)}</span>
@@ -1947,7 +1949,7 @@ export async function renderInterfaceSettings(area) {
         </div>
 
         <!-- CARD 3: ACTION BUTTONS (RED ➔ BLUE) -->
-        <div style="background:rgba(15,23,42,0.65); border:1px solid rgba(255,255,255,0.08); border-radius:8px; padding:10px; display:flex; flex-direction:column; box-sizing:border-box;">
+        <div style="background:var(--admin-surface-card); border:1px solid var(--admin-border-subtle); border-radius:8px; padding:10px; display:flex; flex-direction:column; box-sizing:border-box;">
           <div style="font-size:12px; font-weight:800; color:#38bdf8; text-transform:uppercase; letter-spacing:0.04em; margin-bottom:8px; display:flex; align-items:center; justify-content:space-between;">
             <span style="display:flex; align-items:center; gap:6px;">
               <span>${getSvgIcon('zap', 13)}</span>
@@ -1965,7 +1967,7 @@ export async function renderInterfaceSettings(area) {
       <div style="display:flex; flex-direction:column; gap:10px;">
 
         <!-- CARD 4: ACADEMIC GRADES (RED ➔ PURPLE SPECTRUM) -->
-        <div style="background:rgba(15,23,42,0.65); border:1px solid rgba(255,255,255,0.08); border-radius:8px; padding:10px; display:flex; flex-direction:column; box-sizing:border-box;">
+        <div style="background:var(--admin-surface-card); border:1px solid var(--admin-border-subtle); border-radius:8px; padding:10px; display:flex; flex-direction:column; box-sizing:border-box;">
           <div style="font-size:12px; font-weight:800; color:#a855f7; text-transform:uppercase; letter-spacing:0.04em; margin-bottom:8px; display:flex; align-items:center; justify-content:space-between;">
             <span style="display:flex; align-items:center; gap:6px;">
               <span>${getSvgIcon('award', 13)}</span>
@@ -1982,7 +1984,7 @@ export async function renderInterfaceSettings(area) {
         </div>
 
         <!-- CARD 5: ASSESSMENT INSTRUMENTS (TESTS) -->
-        <div style="background:rgba(15,23,42,0.65); border:1px solid rgba(255,255,255,0.08); border-radius:8px; padding:10px; display:flex; flex-direction:column; box-sizing:border-box;">
+        <div style="background:var(--admin-surface-card); border:1px solid var(--admin-border-subtle); border-radius:8px; padding:10px; display:flex; flex-direction:column; box-sizing:border-box;">
           <div style="font-size:12px; font-weight:800; color:var(--quad-c, #95ff00); text-transform:uppercase; letter-spacing:0.04em; margin-bottom:8px; display:flex; align-items:center; justify-content:space-between;">
             <span style="display:flex; align-items:center; gap:6px;">
               <span>${getSvgIcon('target', 13)}</span>
@@ -1995,7 +1997,7 @@ export async function renderInterfaceSettings(area) {
         </div>
 
         <!-- CARD 6: CURRICULUM WORKSHEETS -->
-        <div style="background:rgba(15,23,42,0.65); border:1px solid rgba(255,255,255,0.08); border-radius:8px; padding:10px; display:flex; flex-direction:column; box-sizing:border-box;">
+        <div style="background:var(--admin-surface-card); border:1px solid var(--admin-border-subtle); border-radius:8px; padding:10px; display:flex; flex-direction:column; box-sizing:border-box;">
           <div style="font-size:12px; font-weight:800; color:var(--quad-d, #38bdf8); text-transform:uppercase; letter-spacing:0.04em; margin-bottom:8px; display:flex; align-items:center; justify-content:space-between;">
             <span style="display:flex; align-items:center; gap:6px;">
               <span>${getSvgIcon('file-text', 13)}</span>
@@ -2013,7 +2015,7 @@ export async function renderInterfaceSettings(area) {
       <div style="display:flex; flex-direction:column; gap:10px;">
 
         <!-- CARD 7: RAINBOW REPETITION PIPS (RED ➔ VIOLET SPECTRUM) -->
-        <div style="background:rgba(15,23,42,0.65); border:1px solid rgba(255,255,255,0.08); border-radius:8px; padding:10px; display:flex; flex-direction:column; box-sizing:border-box;">
+        <div style="background:var(--admin-surface-card); border:1px solid var(--admin-border-subtle); border-radius:8px; padding:10px; display:flex; flex-direction:column; box-sizing:border-box;">
           <div style="font-size:12px; font-weight:800; color:var(--primary-tactical, #38bdf8); text-transform:uppercase; letter-spacing:0.04em; margin-bottom:8px; display:flex; align-items:center; justify-content:space-between;">
             <span style="display:flex; align-items:center; gap:6px;">
               <span>${getSvgIcon('activity', 13)}</span>
@@ -2031,7 +2033,7 @@ export async function renderInterfaceSettings(area) {
         </div>
 
         <!-- CARD 8: TYPOGRAPHY FAMILIES (SSOT) -->
-        <div style="background:rgba(15,23,42,0.65); border:1px solid rgba(255,255,255,0.08); border-radius:8px; padding:10px; display:flex; flex-direction:column; box-sizing:border-box;">
+        <div style="background:var(--admin-surface-card); border:1px solid var(--admin-border-subtle); border-radius:8px; padding:10px; display:flex; flex-direction:column; box-sizing:border-box;">
           <div style="font-size:12px; font-weight:800; color:var(--quad-d, #38bdf8); text-transform:uppercase; letter-spacing:0.04em; margin-bottom:8px; display:flex; align-items:center; justify-content:space-between;">
             <span style="display:flex; align-items:center; gap:6px;">
               <span>${getSvgIcon('settings', 13)}</span>
@@ -2070,7 +2072,7 @@ export async function renderInterfaceSettings(area) {
       <div style="display:flex; flex-direction:column; gap:10px;">
 
         <!-- CARD 9: DARK CANVAS SURFACES -->
-        <div style="background:rgba(15,23,42,0.65); border:1px solid rgba(255,255,255,0.08); border-radius:8px; padding:10px; display:flex; flex-direction:column; box-sizing:border-box;">
+        <div style="background:var(--admin-surface-card); border:1px solid var(--admin-border-subtle); border-radius:8px; padding:10px; display:flex; flex-direction:column; box-sizing:border-box;">
           <div style="font-size:12px; font-weight:800; color:#94a3b8; text-transform:uppercase; letter-spacing:0.04em; margin-bottom:8px; display:flex; align-items:center; justify-content:space-between;">
             <span style="display:flex; align-items:center; gap:6px;">
               <span>${getSvgIcon('layers', 13)}</span>
@@ -2082,7 +2084,7 @@ export async function renderInterfaceSettings(area) {
           ${renderColorItem('bgSidebar', 'Sidebar &amp; Topbar Surface', 'Navy Slate', 'Left Sidebar Navigation &amp; Top Header Bar', ifaceSettings.surface.bgSidebar)}
           ${renderColorItem('bgCard', 'Card &amp; Panel Elevation', 'Midnight Elevation', 'Workstation Cards, Table Containers, Popovers &amp; Modals', ifaceSettings.surface.bgCard)}
           ${renderColorItem('bgStudent', 'Student Outer Canvas', 'Deep Pitch Black', 'Desktop Outer Canvas Surrounding 430px Student Corridor', ifaceSettings.surface.bgStudent || '#060911')}
-          ${renderColorItem('bgBanner', 'Locked Base Banner', 'Base Midnight Dark', 'Standardized 50px Bottom Identity Banner (TopsCore by Mr. Top)', ifaceSettings.surface.bgBanner || '#030a12')}
+          ${renderColorItem('bgBanner', 'Locked Base Banner', 'Base Pure Black', 'Standardized 50px Bottom Identity Banner (TopsCore by Mr. Top)', ifaceSettings.surface.bgBanner || '#000000')}
         </div>
 
         <!-- CARD 10: TEXT CONTRAST LEVELS (WHITE ➔ SLATE) -->
@@ -2136,6 +2138,7 @@ export async function renderInterfaceSettings(area) {
 
       </div>
 
+    </div>
     </div>
   `;
 
@@ -2192,7 +2195,7 @@ export async function renderInterfaceSettings(area) {
         bgSidebar: area.querySelector('.cs-hex-input[data-key="bgSidebar"]')?.value || '#0F172A',
         bgCard: area.querySelector('.cs-hex-input[data-key="bgCard"]')?.value || '#121c35',
         bgStudent: area.querySelector('.cs-hex-input[data-key="bgStudent"]')?.value || '#060911',
-        bgBanner: area.querySelector('.cs-hex-input[data-key="bgBanner"]')?.value || '#030a12',
+        bgBanner: area.querySelector('.cs-hex-input[data-key="bgBanner"]')?.value || '#000000',
         borderOpacity: document.getElementById('is-border-opacity')?.value || '0.08',
         glowIntensity: document.getElementById('is-glow-intensity')?.value || '1.0'
       }
