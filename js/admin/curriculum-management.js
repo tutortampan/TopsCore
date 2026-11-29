@@ -696,10 +696,10 @@ export async function renderCurriculum(area) {
         const leftHtml = `
           <div style="display:inline-flex;align-items:center;gap:6px;font-size: 12px;">
             <span style="color:#64748b;font-weight:700;text-transform:uppercase;margin-right:2px;">Filter:</span>
-            <button type="button" onclick="window._setBoardBatchFilter('ALL')" style="height:30px !important;line-height:28px !important;padding:0 10px;border-radius:4px;font-size:12px;font-weight:700;cursor:pointer;${curBatchFilter === 'ALL' ? 'background:#38bdf8;color:#060b18;border:none;' : 'background:rgba(255,255,255,0.06);color:#94a3b8;border:1px solid rgba(255,255,255,0.1);'}">ALL (${processedBatches.length})</button>
-            <button type="button" onclick="window._setBoardBatchFilter('ACTIVE')" style="height:30px !important;line-height:28px !important;padding:0 10px;border-radius:4px;font-size:12px;font-weight:700;cursor:pointer;${curBatchFilter === 'ACTIVE' ? 'background:#95ff00;color:#060b18;border:none;' : 'background:rgba(149,255,0,0.1);color:#95ff00;border:1px solid rgba(149,255,0,0.3);'}">ACTIVE (${processedBatches.filter(b => b.isActive).length})</button>
-            <button type="button" onclick="window._setBoardBatchFilter('COMPLETED')" style="height:30px !important;line-height:28px !important;padding:0 10px;border-radius:4px;font-size:12px;font-weight:700;cursor:pointer;${curBatchFilter === 'COMPLETED' ? 'background:#ff8c00;color:#060b18;border:none;' : 'background:rgba(255,140,0,0.1);color:#ff8c00;border:1px solid rgba(255,140,0,0.3);'}">COMPLETED (${processedBatches.filter(b => !b.isActive).length})</button>
-            <button type="button" onclick="window._setBoardBatchFilter('SCORED')" style="height:30px !important;line-height:28px !important;padding:0 10px;border-radius:4px;font-size:12px;font-weight:700;cursor:pointer;${curBatchFilter === 'SCORED' ? 'background:var(--grade-star, #a855f7);color:#060b18;border:none;' : 'background:rgba(192,132,252,0.1);color:var(--grade-star, #a855f7);border:1px solid rgba(192,132,252,0.3);'}">SCORED (${processedBatches.filter(b => b.avgScore !== null).length})</button>
+            <button type="button" onclick="window._setBoardBatchFilter('ALL')" style="height:30px !important;line-height:30px !important;padding:0 10px;border-radius:4px;font-size:12px;font-weight:700;cursor:pointer;${curBatchFilter === 'ALL' ? 'background:#38bdf8;color:#060b18;border:none;' : 'background:rgba(255,255,255,0.06);color:#94a3b8;border:1px solid rgba(255,255,255,0.1);'}">ALL (${processedBatches.length})</button>
+            <button type="button" onclick="window._setBoardBatchFilter('ACTIVE')" style="height:30px !important;line-height:30px !important;padding:0 10px;border-radius:4px;font-size:12px;font-weight:700;cursor:pointer;${curBatchFilter === 'ACTIVE' ? 'background:#95ff00;color:#060b18;border:none;' : 'background:rgba(149,255,0,0.1);color:#95ff00;border:1px solid rgba(149,255,0,0.3);'}">ACTIVE (${processedBatches.filter(b => b.isActive).length})</button>
+            <button type="button" onclick="window._setBoardBatchFilter('COMPLETED')" style="height:30px !important;line-height:30px !important;padding:0 10px;border-radius:4px;font-size:12px;font-weight:700;cursor:pointer;${curBatchFilter === 'COMPLETED' ? 'background:#ff8c00;color:#060b18;border:none;' : 'background:rgba(255,140,0,0.1);color:#ff8c00;border:1px solid rgba(255,140,0,0.3);'}">COMPLETED (${processedBatches.filter(b => !b.isActive).length})</button>
+            <button type="button" onclick="window._setBoardBatchFilter('SCORED')" style="height:30px !important;line-height:30px !important;padding:0 10px;border-radius:4px;font-size:12px;font-weight:700;cursor:pointer;${curBatchFilter === 'SCORED' ? 'background:var(--grade-star, #a855f7);color:#060b18;border:none;' : 'background:rgba(192,132,252,0.1);color:var(--grade-star, #a855f7);border:1px solid rgba(192,132,252,0.3);'}">SCORED (${processedBatches.filter(b => b.avgScore !== null).length})</button>
           </div>
         `;
 
@@ -714,8 +714,8 @@ export async function renderCurriculum(area) {
 
         const isEditMode = document.body.classList.contains('global-edit-mode-on') || window._boardEditMode;
         const editBtnStyle = isEditMode
-          ? 'height:30px !important;min-height:30px !important;max-height:30px !important;line-height:28px !important;padding:0 12px !important;font-size:12px !important;font-weight:700;border-radius:4px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;background:#38bdf8;border:1px solid #38bdf8;color:#060b18;box-shadow:0 0 10px rgba(56,189,248,0.4);transition:all 0.15s ease;'
-          : 'height:30px !important;min-height:30px !important;max-height:30px !important;line-height:28px !important;padding:0 12px !important;font-size:12px !important;font-weight:700;border-radius:4px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;background:transparent;border:1px solid #38bdf8;color:#38bdf8;transition:all 0.15s ease;';
+          ? 'height:30px !important;min-height:30px !important;max-height:30px !important;line-height:30px !important;padding:0 10px !important;font-size:12px !important;font-weight:700;border-radius:4px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;background:#38bdf8;border:1px solid #38bdf8;color:#060b18;box-shadow:0 0 10px rgba(56,189,248,0.4);transition:all 0.15s ease;'
+          : 'height:30px !important;min-height:30px !important;max-height:30px !important;line-height:30px !important;padding:0 10px !important;font-size:12px !important;font-weight:700;border-radius:4px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;background:transparent;border:1px solid #38bdf8;color:#38bdf8;transition:all 0.15s ease;';
         const editBtnLabel = isEditMode
           ? `${getSvgIcon('check', 14)} Done Editing`
           : `${getSvgIcon('edit', 14)} Edit Mode`;
@@ -746,7 +746,7 @@ export async function renderCurriculum(area) {
       // ────────────────────────────────────────────────────────────
       let batchRowsHtml = '';
       if (filteredBatches.length === 0) {
-        batchRowsHtml = `<tr><td colspan="19" style="text-align:center;padding:24px;color:#94a3b8;font-style:italic;">No batches match the selected criteria.</td></tr>`;
+        batchRowsHtml = `<tr><td colspan="19" style="text-align:center;padding:20px;color:#94a3b8;font-style:italic;">No batches match the selected criteria.</td></tr>`;
       } else {
         batchRowsHtml = filteredBatches.map((b, idx) => {
           const rowBg = idx % 2 === 1 ? 'rgba(255,255,255,0.015)' : 'transparent';
@@ -798,7 +798,7 @@ export async function renderCurriculum(area) {
 
               <!-- Action -->
               <td style="text-align:center;padding:0 8px;white-space:nowrap;">
-                <button type="button" class="btn btn-ghost btn-sm text-primary" onclick="window._editBoardBatch('${b.id}')" title="Edit Batch Details" style="height:30px !important;line-height:28px !important;padding:0 10px;font-size:12px;font-weight:700;color:var(--primary-tactical, #38bdf8);border:1px solid rgba(56,189,248,0.3);border-radius:3px;background:rgba(56,189,248,0.08);cursor:pointer;display:inline-flex;align-items:center;gap:4px;">
+                <button type="button" class="btn btn-ghost btn-sm text-primary" onclick="window._editBoardBatch('${b.id}')" title="Edit Batch Details" style="height:30px !important;line-height:30px !important;padding:0 10px;font-size:12px;font-weight:700;color:var(--primary-tactical, #38bdf8);border:1px solid rgba(56,189,248,0.3);border-radius:3px;background:rgba(56,189,248,0.08);cursor:pointer;display:inline-flex;align-items:center;gap:4px;">
                   ${getSvgIcon('edit', 12)} Edit
                 </button>
               </td>

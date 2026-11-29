@@ -429,12 +429,17 @@ function renderMasterQuotasViewHtml(items) {
     </style>
     <div class="table-wrap" style="flex:1 1 0; min-height:0; overflow:auto; width:100%;">
       <table class="data-table exam-rules-table">
-        <thead>
-          <tr>
+        <thead class="datagrid-thead has-super-headers">
+          <tr class="datagrid-super-header-row">
+            <th colspan="2" class="super-hdr super-hdr-divider" style="text-align:center; color:#38bdf8;">ASSESSMENT IDENTITY</th>
+            <th colspan="2" class="super-hdr super-hdr-divider" style="text-align:center; color:#f8fafc;">SCHEDULE &amp; TARGET</th>
+            <th colspan="2" class="super-hdr" style="text-align:center; color:#a5b4fc;">EVALUATION GOVERNANCE</th>
+          </tr>
+          <tr class="datagrid-sub-header-row">
             <th style="text-align:left; font-weight:700;">PHASE / LEVEL</th>
-            <th style="text-align:left; font-weight:700;">ASSESSMENT COMPONENT</th>
+            <th class="super-hdr-divider" style="text-align:left; font-weight:700;">ASSESSMENT COMPONENT</th>
             <th style="text-align:center; font-weight:700;">TIMING &amp; FREQUENCY</th>
-            <th style="text-align:left; font-weight:700;">TARGET METRIC / BENCHMARK</th>
+            <th class="super-hdr-divider" style="text-align:left; font-weight:700;">TARGET METRIC / BENCHMARK</th>
             <th style="text-align:left; font-weight:700;">EVALUATOR / PANEL</th>
             <th style="text-align:left; font-weight:700;">EVALUATION PROTOCOL &amp; RULES</th>
           </tr>
@@ -452,7 +457,7 @@ function renderMasterQuotasViewHtml(items) {
                 <span style="color:${row.badgeColor}; font-size:12px; font-weight:800;">${escHtml(row.levelLabel)}</span>
                 <span style="font-size:12px; color:var(--admin-text-muted); font-weight:600; margin-left:6px;">· ${escHtml(row.weightCategory)}</span>
               </td>
-              <td>
+              <td class="super-hdr-divider">
                 <span style="font-weight:700; color:var(--admin-text-main); font-size:12px;">${escHtml(row.component)}</span>
                 <span style="font-size:12px; color:var(--primary-tactical); font-weight:600; margin-left:6px;">(${row.dataPoints} pt${row.dataPoints > 1 ? 's' : ''})</span>
               </td>
@@ -460,7 +465,7 @@ function renderMasterQuotasViewHtml(items) {
                 <span style="color:var(--admin-text-main); font-weight:700; font-size:12px;">${escHtml(row.timing)}</span>
                 <span style="color:var(--admin-text-muted); font-size:12px; margin-left:4px;">(${escHtml(row.frequency)})</span>
               </td>
-              <td>
+              <td class="super-hdr-divider">
                 <span style="color:var(--grade-d); font-weight:700; font-size:12px; font-variant-numeric:tabular-nums;">
                   ${escHtml(row.targetMetric)}
                 </span>
@@ -759,7 +764,7 @@ function renderInteractiveSubjectCard(schema) {
                         max="${cfg.max}"
                         placeholder="—"
                         oninput="window.recalcFormulaTable('${schema.id}')"
-                        style="width:100%; height:100%; min-height:24px; text-align:center; background:transparent; border:none; border-radius:0; color:var(--admin-text-main); font-size:12px; font-weight:700; font-family:'Inter',sans-serif; font-variant-numeric:tabular-nums; outline:none; padding:2px;"
+                        style="width:100%; height:100%; min-height:20px; text-align:center; background:transparent; border:none; border-radius:0; color:var(--admin-text-main); font-size:12px; font-weight:700; font-family:'Inter',sans-serif; font-variant-numeric:tabular-nums; outline:none; padding:2px;"
                       />
                     </td>`;
                   if (col.isDiagnostic) {
@@ -957,7 +962,7 @@ function renderEvaluationsRubricsViewHtml() {
  * Tab 6: Live Grade Simulator (Detailed Raw-Score Input & Official Transcript Breakdown)
  */
 function renderSimulatorViewHtml() {
-  const inpStyle = "width:100%; height:24px; box-sizing:border-box; text-align:center; background:var(--admin-surface-subtle); border:1px solid var(--admin-border-medium); color:var(--admin-text-main); border-radius:4px; font-size:12px; font-weight:700; font-family:'Inter',sans-serif; font-variant-numeric:tabular-nums; outline:none; padding:0 4px;";
+  const inpStyle = "width:100%; height:20px; box-sizing:border-box; text-align:center; background:var(--admin-surface-subtle); border:1px solid var(--admin-border-medium); color:var(--admin-text-main); border-radius:4px; font-size:12px; font-weight:700; font-family:'Inter',sans-serif; font-variant-numeric:tabular-nums; outline:none; padding:0 4px;";
   const lblStyle = 'font-size:12px; font-weight:700; color:var(--admin-text-main); white-space:nowrap;';
   const subStyle = 'font-size:12px; color:var(--admin-text-muted); font-variant-numeric:tabular-nums;';
 
@@ -972,9 +977,9 @@ function renderSimulatorViewHtml() {
         <div style="display:flex; align-items:center; justify-content:space-between; padding:6px 10px; background:var(--admin-surface-bg); border-bottom:1px solid var(--admin-border-subtle);">
           <span style="font-weight:700; color:var(--admin-text-main); font-size:14px; text-transform:uppercase;">Interactive Raw Score Input</span>
           <div style="display:flex; align-items:center; gap:6px;">
-            <button type="button" class="btn btn-outline btn-sm" onclick="window.applySimPreset('sample')" style="height:30px !important; line-height:28px !important; padding:0 10px; font-size:12px; font-weight:600;">Sample</button>
-            <button type="button" class="btn btn-outline btn-sm" onclick="window.applySimPreset('pass')" style="height:30px !important; line-height:28px !important; padding:0 10px; font-size:12px; font-weight:600;">Min Pass</button>
-            <button type="button" class="btn btn-outline btn-sm" onclick="window.applySimPreset('reset')" style="height:30px !important; line-height:28px !important; padding:0 10px; font-size:12px; font-weight:600;">Clear</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="window.applySimPreset('sample')" style="height:30px !important; line-height:30px !important; padding:0 10px; font-size:12px; font-weight:600;">Sample</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="window.applySimPreset('pass')" style="height:30px !important; line-height:30px !important; padding:0 10px; font-size:12px; font-weight:600;">Min Pass</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="window.applySimPreset('reset')" style="height:30px !important; line-height:30px !important; padding:0 10px; font-size:12px; font-weight:600;">Clear</button>
           </div>
         </div>
 
@@ -1278,7 +1283,7 @@ function renderSubPanel() {
         <span style="color:var(--quad-a, #ff2d87); display:inline-flex; align-items:center;">${getSvgIcon('award', 14)}</span>
         <span>EXAM RULES ENGINE</span>
       </div>
-      <div style="width:1px; height:18px; background:var(--admin-border-subtle); flex-shrink:0;"></div>
+      <div style="width:1px; height:20px; background:var(--admin-border-subtle); flex-shrink:0;"></div>
       <div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">
         <span class="badge" style="background:var(--admin-input-bg); color:var(--grade-b); border:1px solid var(--admin-border-active); font-size:12px; font-weight:700; padding:2px 8px; border-radius:4px;">
           Step 1: 52 Pts
@@ -1304,15 +1309,15 @@ function renderSubPanel() {
         <span style="position:absolute; left:8px; top:50%; transform:translateY(-50%); color:var(--admin-text-muted); display:flex; align-items:center;">
           ${getSvgIcon('search', 12)}
         </span>
-        <input type="text" id="exam-rules-search-input" value="${escHtml(_searchFilter)}" placeholder="Filter rules..." oninput="window.handleExamRulesSearch(this.value)" style="width:100%; height:30px; box-sizing:border-box; background:var(--admin-input-bg); border:1px solid var(--admin-input-border); border-radius:4px; color:var(--admin-text-main); font-size:12px; font-weight:500; padding:0 22px 0 26px; outline:none;" />
+        <input type="text" id="exam-rules-search-input" value="${escHtml(_searchFilter)}" placeholder="Filter rules..." oninput="window.handleExamRulesSearch(this.value)" style="width:100%; height:30px; box-sizing:border-box; background:var(--admin-input-bg); border:1px solid var(--admin-input-border); border-radius:4px; color:var(--admin-text-main); font-size:12px; font-weight:500; padding:0 20px 0 30px; outline:none;" />
         ${_searchFilter ? `<button type="button" onclick="window.handleExamRulesSearch(''); document.getElementById('exam-rules-search-input').value='';" style="position:absolute; right:6px; top:50%; transform:translateY(-50%); background:none; border:none; color:var(--admin-text-muted); cursor:pointer; font-size:12px; font-weight:700;">×</button>` : ''}
       </div>
 
       <!-- Export Buttons -->
-      <button type="button" class="btn btn-outline btn-sm" onclick="window.exportExamRulesMarkdown()" title="Export Regulations to Markdown" style="height:30px !important; line-height:28px !important; padding:0 10px; font-size:12px; font-weight:700; border-color:var(--admin-border-active); color:var(--admin-text-main); border-radius:4px;">
+      <button type="button" class="btn btn-outline btn-sm" onclick="window.exportExamRulesMarkdown()" title="Export Regulations to Markdown" style="height:30px !important; line-height:30px !important; padding:0 10px; font-size:12px; font-weight:700; border-color:var(--admin-border-active); color:var(--admin-text-main); border-radius:4px;">
         .MD
       </button>
-      <button type="button" class="btn btn-outline btn-sm" onclick="window.exportExamRulesCSV()" title="Export Assessment Matrix to CSV" style="height:30px !important; line-height:28px !important; padding:0 10px; font-size:12px; font-weight:700; border-color:var(--admin-border-active); color:var(--admin-text-main); border-radius:4px;">
+      <button type="button" class="btn btn-outline btn-sm" onclick="window.exportExamRulesCSV()" title="Export Assessment Matrix to CSV" style="height:30px !important; line-height:30px !important; padding:0 10px; font-size:12px; font-weight:700; border-color:var(--admin-border-active); color:var(--admin-text-main); border-radius:4px;">
         .CSV
       </button>
     </div>

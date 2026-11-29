@@ -640,17 +640,22 @@ export async function renderTests(area) {
       </div>
     </div>
     <div class="tac-drawer-body">
-      <table class="tac-pacing-table" id="tac-pacing-table">
-        <thead>
-          <tr>
+      <table class="tac-pacing-table datagrid-table" id="tac-pacing-table">
+        <thead class="datagrid-thead has-super-headers">
+          <tr class="datagrid-super-header-row" style="height:30px;">
+            <th colspan="3" class="super-hdr super-hdr-divider" style="text-align:center; color:#38bdf8;">TEST IDENTITY</th>
+            <th colspan="5" class="super-hdr super-hdr-divider" style="text-align:center; color:#f8fafc;">PACING METRICS</th>
+            <th colspan="2" class="super-hdr" style="text-align:center; color:#a5b4fc;">STATUS &amp; ACTION</th>
+          </tr>
+          <tr class="datagrid-sub-header-row">
             <th style="min-width:140px;">TEST TITLE</th>
             <th style="width:95px; text-align:center;">SHELL CODE</th>
-            <th style="width:90px; text-align:center;">TYPE</th>
+            <th class="super-hdr-divider" style="width:90px; text-align:center;">TYPE</th>
             <th style="width:85px; text-align:center;">SUBMISSIONS</th>
             <th style="width:90px; text-align:center;">AVG DURATION</th>
             <th style="width:80px; text-align:center;">TIME LIMIT</th>
             <th style="width:75px; text-align:center;">PASS RATE</th>
-            <th style="width:105px; text-align:center;">TIMEOUT RATE</th>
+            <th class="super-hdr-divider" style="width:105px; text-align:center;">TIMEOUT RATE</th>
             <th style="width:125px; text-align:center;">PACING STATUS</th>
             <th style="width:75px; text-align:center;">ACTION</th>
           </tr>
@@ -750,11 +755,11 @@ export async function renderTests(area) {
         display: flex;
         align-items: center;
         justify-content: space-between;
-        gap: 12px;
+        gap: 10px;
         background: rgba(15, 23, 42, 0.85);
         border: 1px solid rgba(255, 255, 255, 0.08);
         border-radius: 10px;
-        padding: 8px 14px;
+        padding: 8px 10px;
         flex-shrink: 0;
         box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
         backdrop-filter: blur(12px);
@@ -770,7 +775,7 @@ export async function renderTests(area) {
         background: rgba(255, 255, 255, 0.03);
         border: 1px solid rgba(255, 255, 255, 0.08);
         border-radius: 8px;
-        padding: 6px 12px;
+        padding: 6px 10px;
         cursor: pointer;
         transition: all 0.2s ease;
       }
@@ -857,7 +862,7 @@ export async function renderTests(area) {
         background: linear-gradient(135deg, #1e293b, #0f172a);
         color: #38bdf8;
         border: 1px solid rgba(56, 189, 248, 0.35);
-        padding: 7px 14px;
+        padding: 7px 10px;
         border-radius: 8px;
         font-size: 12px;
         font-weight: 700;
@@ -930,7 +935,7 @@ export async function renderTests(area) {
       .theme-col-D .tac-theme-col-title { color: var(--quad-d, #38bdf8) !important; }
 
       .tac-theme-col-header {
-        padding: 8px 12px;
+        padding: 8px 10px;
         background: rgba(255, 255, 255, 0.02);
         border-bottom: 1px solid rgba(255, 255, 255, 0.06);
         display: flex;
@@ -1130,7 +1135,7 @@ export async function renderTests(area) {
       .tac-slide-drawer.open { transform: translateX(0); }
 
       .tac-drawer-head {
-        padding: 16px 20px;
+        padding: 20px 20px;
         border-bottom: 1px solid rgba(255, 255, 255, 0.08);
         display: flex;
         align-items: center;
@@ -1165,7 +1170,7 @@ export async function renderTests(area) {
         display: flex;
         align-items: center;
         justify-content: space-between;
-        gap: 12px;
+        gap: 10px;
         flex-shrink: 0;
         background: rgba(15, 23, 42, 0.5);
       }
@@ -1206,7 +1211,7 @@ export async function renderTests(area) {
         text-transform: uppercase;
         font-size: 12px;
         letter-spacing: 0.4px;
-        padding: 8px 12px;
+        padding: 8px 10px;
         text-align: left;
         position: sticky;
         top: 0;
@@ -1214,14 +1219,14 @@ export async function renderTests(area) {
         border-bottom: 1px solid rgba(255, 255, 255, 0.08);
       }
       .tac-pacing-table td {
-        padding: 8px 12px;
+        padding: 8px 10px;
         border-bottom: 1px solid rgba(255, 255, 255, 0.04);
         vertical-align: middle;
       }
       .tac-pacing-table tr:hover td { background: rgba(255, 255, 255, 0.025); }
 
       .tac-drawer-footer {
-        padding: 12px 20px;
+        padding: 10px 20px;
         border-top: 1px solid rgba(255, 255, 255, 0.08);
         display: flex;
         align-items: center;
@@ -2160,7 +2165,7 @@ window._openTestAnalyticsCardModal = function(cardKey) {
   modal.className = 'modal-backdrop';
   modal.id = 'tac-drilldown-modal';
   modal.innerHTML = `
-    <div class="modal-box" style="max-width:${maxWidth}; max-height:88vh; display:flex; flex-direction:column; padding:22px; background:#0b1120; border:1px solid rgba(255,255,255,0.12); box-shadow:0 25px 60px rgba(0,0,0,0.6); border-radius:12px;">
+    <div class="modal-box" style="max-width:${maxWidth}; max-height:88vh; display:flex; flex-direction:column; padding:20px; background:#0b1120; border:1px solid rgba(255,255,255,0.12); box-shadow:0 25px 60px rgba(0,0,0,0.6); border-radius:12px;">
       <div class="d-flex justify-between align-center mb-3 pb-2" style="border-bottom:1px solid rgba(255,255,255,0.08);">
         <div>
           <h3 class="fw-700" style="margin:0; font-size: 16px; color:#f8fafc;">${title}</h3>

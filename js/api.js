@@ -152,89 +152,233 @@ export function getInstitutionFullname(inst) {
 }
 
 /**
- * Smart conditional abbreviation for student names displayed in dense matrix tables (Class Hub Attendance Matrix, etc.).
- * Rule: "Kalau pendek, jangan disingkat".
- * - If cleanName.length <= maxChars (default 19), returns original cleanName intact.
- * - Pass 1: Common titles/prefixes:
- *     Muhammad/Muhamad/Mohammad/Mochammad/Moch./Muh. -> M.
- *     Lalu -> L.
- *     Baiq -> Bq.
- *     Raden Mas -> R.M.
- *     Raden Ajeng -> R.A.
- *     Raden -> R.
- *   If length <= maxChars, returns result.
- * - Pass 2: Compound religious prefixes (if still too long):
- *     Abdul / Abdur -> Abd.
- *   If length <= maxChars, returns result.
- * - Pass 3: Middle name initials (for names with >= 3 words still > maxChars):
- *     Abbreviates middle word(s) between primary name and last name to single letter initial with dot
- *     (e.g. "Adinda Karunia Farela" -> "Adinda K. Farela", "L. Yuda Handika Prawira" -> "L. Yuda H. Prawira").
- *   Stops as soon as length <= maxChars.
- * - Preserves original casing format via cleanStudentName.
+ * Smart conditional abbreviation for student names displayed in narrow columns or tight spaces.
+ * Rule 1: "Kalau tidak sempit, jangan disingkat" — if cleanName.length <= maxChars, returns full name intact.
+ * Rule 2: Priority order when too long:
+ *   1. Middle name(s) first (abbreviated to X., right-to-left)
+ *   2. First name / prefix second:
+ *      - Ahmad / Achmad / Akhmad / Ahmat -> A.
+ *      - Muhammad / Muhamad / Mohammad / Mohamad / Mochammad / Mochamad / Muhammada / Moch. / Moh. / Muh. -> M.
+ *      - Lalu -> L., Baiq -> Bq., Raden Mas -> R.M., Raden Ajeng -> R.A., Raden -> R., Abdul / Abdur -> Abd.
+ *      - Other first names -> X.
+ *   3. Last name last (only if still too long AND at least 1 other full word remains).
+ * Rule 3: "Jangan sampai jadi inisial" — NEVER turns the entire name into all initials (at least 1 full word always remains).
  */
 export function formatMatrixStudentName(name, maxChars = 19) {
   if (!name) return '';
   const clean = cleanStudentName(name).trim();
   if (!clean || clean.length <= maxChars) return clean;
 
-  let current = clean;
+  let words = clean.split(/\s+/).filter(Boolean);
+  if (words.length <= 1) return clean;
 
-  // Pass 1: Titles & Nobility / Religious Prefixes
-  // Muhammad variants
-  current = current.replace(/^(Muhammad|Muhamad|Mohammad|Mochammad|Moch\.?|Muh\.?)\s+/i, 'M. ');
-  if (current.length <= maxChars) return current;
+  const isAbbrevToken = (w) =>
+    /\.$/.test(w) || /^(?:I|Ni)$/i.test(w);
 
-  // Lalu -> L.
-  current = current.replace(/^Lalu\s+/i, 'L. ');
-  if (current.length <= maxChars) return current;
+  const countFullWords = (arr) => arr.filter((w) => !isAbbrevToken(w)).length;
 
-  // Baiq -> Bq.
-  current = current.replace(/^Baiq\s+/i, 'Bq. ');
-  if (current.length <= maxChars) return current;
+  // Helper: map known cultural/religious words (Bali, Sasak, Islam, Jawa) to standard short forms
+  const abbreviateKnownWord = (w) => {
+    if (/^(Ahmad|Achmad|Akhmad|Ahmat)$/i.test(w)) return 'A.';
+    if (/^(Muhammada|Muhammad|Muhamad|Mohammad|Mohamad|Mochammad|Mochamad|Moch\.?|Moh\.?|Muh\.?)$/i.test(w)) return 'M.';
+    if (/^(Abdul|Abdur|Abdu)$/i.test(w)) return 'Abd.';
+    if (/^Siti$/i.test(w)) return 'St.';
+    if (/^Haji$/i.test(w)) return 'H.';
+    if (/^(Hajjah|Hajah)$/i.test(w)) return 'Hj.';
+    if (/^Lalu$/i.test(w)) return 'L.';
+    if (/^Baiq$/i.test(w)) return 'Bq.';
+    if (/^Dende$/i.test(w)) return 'Dd.';
+    if (/^Mamiq$/i.test(w)) return 'Mq.';
+    if (/^Datu$/i.test(w)) return 'Dt.';
+    if (/^Raden$/i.test(w)) return 'R.';
+    if (/^Cokorda$/i.test(w)) return 'Cok.';
+    if (/^Tjokorda$/i.test(w)) return 'Tjok.';
+    if (/^Gusti$/i.test(w)) return 'Gst.';
+    if (/^Dewa$/i.test(w)) return 'Dw.';
+    if (/^Desak$/i.test(w)) return 'Dsk.';
+    if (/^Wayan$/i.test(w)) return 'Wyn.';
+    if (/^Putu$/i.test(w)) return 'Pt.';
+    if (/^Gede$/i.test(w)) return 'Gd.';
+    if (/^Made$/i.test(w)) return 'Md.';
+    if (/^Kadek$/i.test(w)) return 'Kd.';
+    if (/^Nengah$/i.test(w)) return 'Ng.';
+    if (/^Nyoman$/i.test(w)) return 'Nym.';
+    if (/^Komang$/i.test(w)) return 'Km.';
+    if (/^Ketut$/i.test(w)) return 'Kt.';
+    return null;
+  };
 
-  // Raden Mas -> R.M.
-  current = current.replace(/^Raden\s+Mas\s+/i, 'R.M. ');
-  if (current.length <= maxChars) return current;
+  // Detect 2-word nobility/cultural prefix at start so its 2nd word isn't treated as a middle name
+  const twoWordPrefixMap = [
+    [/^raden$/i, /^mas$/i, 'R.M.'],
+    [/^raden$/i, /^ajeng$/i, 'R.A.'],
+    [/^raden$/i, /^roro$/i, 'R.R.'],
+    [/^raden$/i, /^ngabehi$/i, 'R.Ng.'],
+    [/^kanjeng$/i, /^raden$/i, 'K.R.'],
+    [/^ida$/i, /^bagus$/i, 'I.B.'],
+    [/^ida$/i, /^ayu$/i, 'I.A.'],
+    [/^anak$/i, /^agung$/i, 'A.A.'],
+    [/^i$/i, /^gusti$/i, 'I Gst.'],
+    [/^ni$/i, /^gusti$/i, 'Ni Gst.']
+  ];
+  const matchedTwoWord = words.length >= 3
+    ? twoWordPrefixMap.find(([r1, r2]) => r1.test(words[0]) && r2.test(words[1]))
+    : null;
 
-  // Raden Ajeng -> R.A.
-  current = current.replace(/^Raden\s+Ajeng\s+/i, 'R.A. ');
-  if (current.length <= maxChars) return current;
+  const hasGenderMarkerPrefix = !matchedTwoWord && words.length >= 3 && /^(?:i|ni)$/i.test(words[0]);
 
-  // Raden -> R.
-  current = current.replace(/^Raden\s+/i, 'R. ');
-  if (current.length <= maxChars) return current;
-
-  // Pass 2: Religious compound prefix (Abdul / Abdur -> Abd.)
-  current = current.replace(/^(Abdul|Abdur)\s+/i, 'Abd. ');
-  if (current.length <= maxChars) return current;
-
-  // Pass 3: Middle Name Initializing
-  const words = current.split(/\s+/);
+  // Priority 1: Middle Name(s) first (between first name/title and last name, right-to-left)
   if (words.length >= 3) {
-    const firstIsTitle = words[0].endsWith('.') || words[0].length <= 3;
-    const middleStart = firstIsTitle ? 2 : 1;
+    const middleStart = matchedTwoWord ? 2 : (hasGenderMarkerPrefix ? 2 : 1);
     const middleEnd = words.length - 2;
-
-    if (middleStart <= middleEnd) {
-      for (let i = middleEnd; i >= middleStart; i--) {
-        if (words[i].length > 2 || !words[i].endsWith('.')) {
-          words[i] = words[i].charAt(0).toUpperCase() + '.';
-          const candidate = words.join(' ');
-          if (candidate.length <= maxChars) return candidate;
-        }
+    for (let i = middleEnd; i >= middleStart; i--) {
+      if (!isAbbrevToken(words[i]) && countFullWords(words) > 1) {
+        const known = abbreviateKnownWord(words[i]);
+        words[i] = known || (words[i].charAt(0).toUpperCase() + '.');
+        const candidate = words.join(' ');
+        if (candidate.length <= maxChars) return candidate;
       }
     }
-
-    if (words.join(' ').length > maxChars && firstIsTitle && words.length >= 3 && words[1].length > 2) {
-      words[1] = words[1].charAt(0).toUpperCase() + '.';
-      const candidate = words.join(' ');
-      if (candidate.length <= maxChars) return candidate;
-    }
-
-    current = words.join(' ');
   }
 
-  return current;
+  // Priority 2: First Name / Title / Prefix (only if >1 full word remains so we never make it all initials)
+  if (words.join(' ').length > maxChars && countFullWords(words) > 1) {
+    if (matchedTwoWord) {
+      words.splice(0, 2, matchedTwoWord[2]);
+    } else if (hasGenderMarkerPrefix && !isAbbrevToken(words[1])) {
+      // e.g. "I Wayan ..." -> "I Wyn. ..." or "Ni Putu ..." -> "Ni Pt. ..."
+      const knownSecond = abbreviateKnownWord(words[1]);
+      words[1] = knownSecond || (words[1].charAt(0).toUpperCase() + '.');
+    } else if (!isAbbrevToken(words[0])) {
+      const knownFirst = abbreviateKnownWord(words[0]);
+      words[0] = knownFirst || (words[0].charAt(0).toUpperCase() + '.');
+    }
+    const candidate = words.join(' ');
+    if (candidate.length <= maxChars) return candidate;
+  }
+
+  // Priority 3: Last Name (strictly guarded: NEVER abbreviate if it would leave 0 full words)
+  if (words.join(' ').length > maxChars && words.length >= 2 && countFullWords(words) > 1) {
+    const lastIdx = words.length - 1;
+    if (!isAbbrevToken(words[lastIdx])) {
+      words[lastIdx] = words[lastIdx].charAt(0).toUpperCase() + '.';
+    }
+  }
+
+  return words.join(' ');
+}
+
+function ensureSmartStudentNameStyle() {
+  if (typeof document === 'undefined') return;
+  if (document.getElementById('smart-student-name-style')) return;
+  const style = document.createElement('style');
+  style.id = 'smart-student-name-style';
+  style.textContent = `.smart-student-name{display:inline-block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom;}`;
+  (document.head || document.documentElement).appendChild(style);
+}
+
+/**
+ * Renders a student name wrapped in `.smart-student-name` so it displays the full name whenever
+ * column/container space permits, and automatically abbreviates when narrow.
+ */
+export function renderSmartStudentName(name, opts = {}) {
+  const full = cleanStudentName(name || '');
+  if (!full) return '';
+  const { prefix = '', maxChars = 0, className = '', style = '', title = '' } = opts;
+  const shortened = maxChars > 0 ? formatMatrixStudentName(full, maxChars) : full;
+  const display = `${prefix}${shortened}`;
+  const fullWithPrefix = `${prefix}${full}`;
+  const effectiveTitle = title || (shortened !== full ? fullWithPrefix : '');
+  const cls = className ? `smart-student-name ${className}` : 'smart-student-name';
+  const styleAttr = style ? ` style="${escapeHtml(style)}"` : '';
+  const titleAttr = effectiveTitle ? ` title="${escapeHtml(effectiveTitle)}"` : '';
+  const prefixAttr = prefix ? ` data-name-prefix="${escapeHtml(prefix)}"` : '';
+  return `<span class="${escapeHtml(cls)}" data-full-name="${escapeHtml(full)}"${prefixAttr}${styleAttr}${titleAttr}>${escapeHtml(display)}</span>`;
+}
+
+let _smartNameObserverInstalled = false;
+let _smartNameRaf = 0;
+
+/**
+ * Measures all `.smart-student-name[data-full-name]` elements in `root`.
+ * Restores full name when space permits; abbreviates progressively only when overflowing.
+ */
+export function autoFitStudentNames(root = typeof document !== 'undefined' ? document : null) {
+  if (!root || typeof window === 'undefined') return;
+  ensureSmartStudentNameStyle();
+  const els = root.querySelectorAll ? root.querySelectorAll('.smart-student-name[data-full-name]') : [];
+  if (!els.length) return;
+
+  els.forEach((el) => {
+    const full = el.getAttribute('data-full-name') || '';
+    const prefix = el.getAttribute('data-name-prefix') || '';
+    if (!full) return;
+    const fullWithPrefix = `${prefix}${full}`;
+
+    // Reset to full name first to test if container has enough room
+    if (el.textContent !== fullWithPrefix) el.textContent = fullWithPrefix;
+    if (el.dataset.autoTitle === '1') {
+      el.removeAttribute('title');
+      delete el.dataset.autoTitle;
+    }
+
+    if (el.clientWidth <= 0) return;
+    if (el.scrollWidth <= el.clientWidth + 1) return;
+
+    // Container is narrow: step down maxChars until it fits or reaches minimum
+    let best = full;
+    for (let target = full.length - 1; target >= 8; target--) {
+      const candidate = formatMatrixStudentName(full, target);
+      if (candidate === best) continue;
+      best = candidate;
+      el.textContent = `${prefix}${best}`;
+      if (el.scrollWidth <= el.clientWidth + 1) break;
+    }
+
+    if (el.textContent !== fullWithPrefix && !el.getAttribute('title')) {
+      el.setAttribute('title', fullWithPrefix);
+      el.dataset.autoTitle = '1';
+    }
+  });
+}
+
+function installSmartStudentNameAutoFit() {
+  if (typeof window === 'undefined' || typeof document === 'undefined' || _smartNameObserverInstalled) return;
+  _smartNameObserverInstalled = true;
+  ensureSmartStudentNameStyle();
+
+  const scheduleFit = () => {
+    if (_smartNameRaf) cancelAnimationFrame(_smartNameRaf);
+    _smartNameRaf = requestAnimationFrame(() => {
+      _smartNameRaf = 0;
+      autoFitStudentNames(document);
+    });
+  };
+
+  window.formatMatrixStudentName = formatMatrixStudentName;
+  window.renderSmartStudentName = renderSmartStudentName;
+  window.autoFitStudentNames = autoFitStudentNames;
+
+  window.addEventListener('resize', scheduleFit, { passive: true });
+  if (typeof MutationObserver !== 'undefined' && document.body) {
+    const mo = new MutationObserver((mutations) => {
+      for (const m of mutations) {
+        if (m.addedNodes && m.addedNodes.length > 0) {
+          scheduleFit();
+          break;
+        }
+      }
+    });
+    mo.observe(document.body, { childList: true, subtree: true });
+  }
+}
+
+if (typeof document !== 'undefined') {
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', installSmartStudentNameAutoFit, { once: true });
+  } else {
+    installSmartStudentNameAutoFit();
+  }
 }
 
 /**

@@ -100,7 +100,7 @@
       display: flex;
       align-items: center;
       gap: 10px;
-      padding: 10px 14px;
+      padding: 10px 10px;
       border-bottom: 1px solid rgba(255,255,255,0.06);
     }
 
@@ -132,7 +132,7 @@
       font-weight: 700;
       font-size: 16px;
       margin-left: 0;
-      margin-right: 12px;
+      margin-right: 10px;
       width: 8px;
       flex: 0 0 8px;
       display: inline-block;
@@ -151,8 +151,8 @@
     }
 
     .cascade-change-btn {
-      width: 28px;
-      height: 28px;
+      width: 30px;
+      height: 30px;
       padding: 0;
       display: inline-flex;
       align-items: center;
@@ -237,9 +237,9 @@
     .opt-card {
       display: flex;
       align-items: center;
-      gap: 12px;
-      min-height: 44px;
-      padding: 11px 14px;
+      gap: 10px;
+      min-height: 40px;
+      padding: 10px 10px;
       border-radius: 10px;
       border: 1px solid rgba(255,255,255,0.08);
       background: rgba(255,255,255,0.04);
@@ -328,7 +328,7 @@
     }
 
     .pin-digit {
-      width: 52px; height: 58px;
+      width: 52px; height: 60px;
       text-align: center;
       font-size: 20px;
       font-weight: 800;
@@ -414,7 +414,7 @@
       .cascade-colon { font-size: 14px; margin-right: 8px; }
       .cascade-selection-label { font-size: 14px; }
       .pin-section { padding: 8px 10px; }
-      .pin-digit { width: 44px; height: 48px; font-size: 16px; }
+      .pin-digit { width: 44px; height: 50px; font-size: 16px; }
       .btn-signin { padding: 0.68rem; font-size: 16px; }
       .remember-me-banner { padding: 0.55rem 0.85rem; margin: 0; }
       .options-grid { max-height: 200px; }
@@ -465,7 +465,7 @@
     }
     .pwa-install-icon {
       width: 32px;
-      height: 32px;
+      height: 30px;
       border-radius: 50%;
       background: rgba(56, 189, 248, 0.15);
       border: 1px solid rgba(56, 189, 248, 0.4);
@@ -494,7 +494,7 @@
     }
     .pwa-btn-install {
       height: 30px;
-      padding: 0 12px;
+      padding: 0 10px;
       border-radius: 6px;
       background: #38bdf8;
       color: #060911;
@@ -559,10 +559,10 @@
 
     #bottom-ad-banner .bottom-bar-btn {
       pointer-events: auto !important;
-      width: 36px !important;
-      height: 36px !important;
-      min-width: 36px !important;
-      max-width: 36px !important;
+      width: 40px !important;
+      height: 40px !important;
+      min-width: 40px !important;
+      max-width: 40px !important;
       border-radius: 8px !important;
       background: rgba(255, 255, 255, 0.05) !important;
       border: 1px solid rgba(255, 255, 255, 0.15) !important;

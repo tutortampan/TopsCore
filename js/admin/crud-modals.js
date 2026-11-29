@@ -195,12 +195,12 @@ async function openCrudModal(section, record) {
       if ((section === 'tests' || section === 'Tests') && record) {
         const infoCard = document.createElement('div');
         infoCard.className = 'test-settings-card';
-        infoCard.style.cssText = 'background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(56, 189, 248, 0.25); border-radius: 10px; padding: 12px 16px; margin-bottom: 18px; box-shadow: 0 4px 12px rgba(0,0,0,0.3);';
+        infoCard.style.cssText = 'background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(56, 189, 248, 0.25); border-radius: 10px; padding: 10px 20px; margin-bottom: 20px; box-shadow: 0 4px 12px rgba(0,0,0,0.3);';
         infoCard.innerHTML = `
           <div style="font-size: 16px; font-weight: 800; color: #38bdf8; line-height: 1.35;">
             ${escapeHtml(record.title || record.display_name || 'Test Settings')}
           </div>
-          <div style="display: flex; flex-wrap: wrap; gap: 12px; font-size: 12px; color: #94a3b8; margin-top: 6px;">
+          <div style="display: flex; flex-wrap: wrap; gap: 10px; font-size: 12px; color: #94a3b8; margin-top: 6px;">
             ${record.shell_code ? `<span>Code: <strong style="color:#f1f5f9;">${escapeHtml(record.shell_code)}</strong></span>` : ''}
             ${record.status ? `<span>Status: <strong style="color:${String(record.status).toUpperCase() === 'PUBLISHED' ? 'var(--clr-success)' : 'var(--clr-warning)'};">${escapeHtml(record.status)}</strong></span>` : ''}
             ${record.test_type ? `<span>Type: <strong style="color:#f1f5f9;">${escapeHtml(record.test_type)}</strong></span>` : ''}
@@ -1336,7 +1336,7 @@ async function loadDuplicateStudents(scope = 'all') {
             <div style="width: 100%;">
               <table style="width: 100%; border-collapse: collapse; font-family: var(--fm-font-sans, 'Inter', sans-serif); font-size: 12px; table-layout: auto;">
                 <thead>
-                  <tr style="height: 34px; border-bottom: 1.5px solid rgba(255, 255, 255, 0.12); background: #0f172a;">
+                  <tr style="height: 30px; border-bottom: 1.5px solid rgba(255, 255, 255, 0.12); background: #0f172a;">
                     <th style="padding: 0 10px; font-size: 12px; font-weight: 700; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.04em; text-align: left; width: 90px; white-space: nowrap !important;">RECORD UUID</th>
                     <th style="padding: 0 10px; font-size: 12px; font-weight: 700; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.04em; text-align: left; width: 140px; white-space: nowrap !important;">PROGRAM / LEVEL</th>
                     <th style="padding: 0 10px; font-size: 12px; font-weight: 700; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.04em; text-align: left; width: 90px; white-space: nowrap !important;">BATCH</th>
@@ -1359,27 +1359,27 @@ async function loadDuplicateStudents(scope = 'all') {
             const attCount = typeof student.attemptsCount === 'number' ? student.attemptsCount : 0;
 
             html += `
-                  <tr style="height: 38px; min-height: 38px; border-bottom: 1px solid rgba(255, 255, 255, 0.06); ${isPrimary ? 'background: rgba(0, 192, 0, 0.12);' : ''}">
+                  <tr style="height: 40px; min-height: 40px; border-bottom: 1px solid rgba(255, 255, 255, 0.06); ${isPrimary ? 'background: rgba(0, 192, 0, 0.12);' : ''}">
                     <td style="padding: 0 10px; font-family: var(--fm-font-sans, 'Inter', sans-serif); font-size: 12px; color: #94a3b8; font-weight: 600; white-space: nowrap !important;">${student.id.substring(0,8)}...</td>
-                    <td style="padding: 0 10px; font-size: 12px; white-space: nowrap !important; line-height: 38px;">
+                    <td style="padding: 0 10px; font-size: 12px; white-space: nowrap !important; line-height: 40px;">
                       <strong style="color: #f8fafc; font-weight: 700; font-size: 12px;">${escapeHtml(progDisplay)}</strong>
                       ${levelDisplay ? ` <span style="color: var(--grade-star, #a855f7); font-weight: 600; font-size: 12px;">(${escapeHtml(levelDisplay)})</span>` : ''}
                     </td>
-                    <td style="padding: 0 10px; font-size: 12px; font-weight: 700; color: ${batchDisplay !== 'Unassigned' ? 'var(--primary-tactical, #38bdf8)' : '#94a3b8'}; line-height: 38px; white-space: nowrap !important;">${escapeHtml(batchDisplay)}</td>
-                    <td style="padding: 0 10px; font-size: 12px; line-height: 38px; white-space: nowrap !important;">
+                    <td style="padding: 0 10px; font-size: 12px; font-weight: 700; color: ${batchDisplay !== 'Unassigned' ? 'var(--primary-tactical, #38bdf8)' : '#94a3b8'}; line-height: 40px; white-space: nowrap !important;">${escapeHtml(batchDisplay)}</td>
+                    <td style="padding: 0 10px; font-size: 12px; line-height: 40px; white-space: nowrap !important;">
                       <span style="font-size: 12px !important; font-weight: 700; color: ${instDisplay === 'TOP' ? 'var(--quad-b, #ff8c00)' : 'var(--quad-a, #ff2d87)'}; display: inline-block; white-space: nowrap !important;">${escapeHtml(instDisplay)}</span>
                     </td>
-                    <td style="padding: 0 10px; font-size: 12px; line-height: 38px; white-space: nowrap !important;">
+                    <td style="padding: 0 10px; font-size: 12px; line-height: 40px; white-space: nowrap !important;">
                       <span style="display: inline-block; color: ${attCount > 0 ? '#38bdf8' : '#94a3b8'}; font-weight: 700; font-size: 12px; font-variant-numeric: tabular-nums; white-space: nowrap !important;">${attCount} ATTEMPTS</span>
                     </td>
-                    <td style="padding: 0 10px; font-size: 12px; color: #94a3b8; font-variant-numeric: tabular-nums; line-height: 38px; white-space: nowrap !important;">${createdDateStr}</td>
-                    <td style="padding: 0 10px; text-align: right; white-space: nowrap !important; line-height: 38px;">
+                    <td style="padding: 0 10px; font-size: 12px; color: #94a3b8; font-variant-numeric: tabular-nums; line-height: 40px; white-space: nowrap !important;">${createdDateStr}</td>
+                    <td style="padding: 0 10px; text-align: right; white-space: nowrap !important; line-height: 40px;">
                       ${isPrimary ? `
-                        <span style="display: inline-flex; align-items: center; justify-content: center; height: 26px; padding: 0 8px; color: var(--grade-a, #00c000) !important; font-weight: 900 !important; font-size: 12px !important; text-transform: uppercase; letter-spacing: 0.04em; white-space: nowrap !important;">PRIMARY TARGET</span>
+                        <span style="display: inline-flex; align-items: center; justify-content: center; height: 30px; padding: 0 8px; color: var(--grade-a, #00c000) !important; font-weight: 900 !important; font-size: 12px !important; text-transform: uppercase; letter-spacing: 0.04em; white-space: nowrap !important;">PRIMARY TARGET</span>
                       ` : `
                         <div style="display: inline-flex; gap: 6px; align-items: center; justify-content: flex-end; white-space: nowrap !important;">
-                          <button type="button" class="btn btn-secondary btn-sm btn-set-primary" data-gidx="${gIdx}" data-id="${student.id}" style="height: 26px !important; min-height: 26px !important; line-height: 24px !important; padding: 0 8px !important; font-size: 12px !important; font-weight: 700; border-radius: 4px; border: 1px solid rgba(255, 255, 255, 0.25); white-space: nowrap !important;" title="Set this student as the primary profile to keep">Set as Primary</button>
-                          <button type="button" class="btn btn-warning btn-sm btn-merge-student" data-primary="${group.recommendedPrimaryId}" data-secondary="${student.id}" style="height: 26px !important; min-height: 26px !important; line-height: 24px !important; padding: 0 12px !important; font-size: 12px !important; font-weight: 800; border-radius: 4px; text-transform: uppercase; letter-spacing: 0.04em; white-space: nowrap !important;">Merge to Primary</button>
+                          <button type="button" class="btn btn-secondary btn-sm btn-set-primary" data-gidx="${gIdx}" data-id="${student.id}" style="height: 30px !important; min-height: 30px !important; line-height: 20px !important; padding: 0 8px !important; font-size: 12px !important; font-weight: 700; border-radius: 4px; border: 1px solid rgba(255, 255, 255, 0.25); white-space: nowrap !important;" title="Set this student as the primary profile to keep">Set as Primary</button>
+                          <button type="button" class="btn btn-warning btn-sm btn-merge-student" data-primary="${group.recommendedPrimaryId}" data-secondary="${student.id}" style="height: 30px !important; min-height: 30px !important; line-height: 20px !important; padding: 0 10px !important; font-size: 12px !important; font-weight: 800; border-radius: 4px; text-transform: uppercase; letter-spacing: 0.04em; white-space: nowrap !important;">Merge to Primary</button>
                         </div>
                       `}
                     </td>
@@ -1426,7 +1426,7 @@ async function loadDuplicateStudents(scope = 'all') {
           if (!confirm('Merge this student into the primary profile? All Test attempts and progress will be transferred, and this duplicate profile will be soft-deleted. This cannot be undone.')) return;
 
           e.currentTarget.disabled = true;
-          e.currentTarget.innerHTML = '<div class="spinner" style="width:12px;height:12px;"></div>';
+          e.currentTarget.innerHTML = '<div class="spinner" style="width:12px;height:10px;"></div>';
           try {
             const res = await mergeStudentPair(primaryId, secondaryId);
             showToast(`Successfully merged student! Transferred ${res.transferredAttempts || 0} attempts and ${res.transferredProgress || 0} progress records.`, 'success');
@@ -1555,7 +1555,7 @@ async function loadDuplicateQuestions() {
           if (!confirm('Resolve this duplicate question group? All student answers tied to the duplicates will be repointed to the primary question, and the duplicates will be removed. Finally, questions will be re-sequenced.')) return;
 
           e.currentTarget.disabled = true;
-          e.currentTarget.innerHTML = '<div class="spinner" style="width:12px;height:12px;"></div>';
+          e.currentTarget.innerHTML = '<div class="spinner" style="width:12px;height:10px;"></div>';
           try {
             let count = 0;
             for (let i = 1; i < group.candidates.length; i++) {

@@ -570,10 +570,10 @@ export async function renderTableDesigns(area) {
     `;
     const rightHtml = `
       <div style="display:flex; align-items:center; gap:8px;">
-        <button id="btn-reset-dimensions-infobar" class="btn btn-secondary" style="height:30px !important; line-height:28px !important; font-size:12px; font-weight:600; padding:0 12px; background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.15); color:#cbd5e1; border-radius:4px; cursor:pointer;">
+        <button id="btn-reset-dimensions-infobar" class="btn btn-secondary" style="height:30px !important; line-height:30px !important; font-size:12px; font-weight:600; padding:0 10px; background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.15); color:#cbd5e1; border-radius:4px; cursor:pointer;">
           Reset SSOT
         </button>
-        <button id="btn-save-dimensions-infobar" class="btn btn-primary" style="height:30px !important; line-height:28px !important; font-size:12px; font-weight:700; padding:0 14px; background:var(--quad-c, #95ff00); color:#090d16; border:none; border-radius:4px; cursor:pointer;">
+        <button id="btn-save-dimensions-infobar" class="btn btn-primary" style="height:30px !important; line-height:30px !important; font-size:12px; font-weight:700; padding:0 10px; background:var(--quad-c, #95ff00); color:#090d16; border:none; border-radius:4px; cursor:pointer;">
           Apply Globally
         </button>
       </div>
@@ -692,7 +692,7 @@ export async function renderTableDesigns(area) {
               <table style="width:100%; border-collapse:collapse; font-family:'Inter', sans-serif; font-size:12px; text-align:left;">
                 <thead>
                   <!-- TIER 1 SUPER-HEADERS -->
-                  <tr style="height:28px; background:#0b1120; border-bottom:1px solid rgba(255,255,255,0.08);">
+                  <tr style="height:30px; background:#0b1120; border-bottom:1px solid rgba(255,255,255,0.08);">
                     <th rowspan="2" style="padding:0 8px; font-size: 12px; font-weight:700; color:#cbd5e1; text-transform:uppercase; border-right:1px solid rgba(255,255,255,0.08); width:130px;">
                       SECTION NAME
                     </th>
@@ -711,7 +711,7 @@ export async function renderTableDesigns(area) {
                   </tr>
 
                   <!-- TIER 2 SUB-HEADERS (MIN & MAX) -->
-                  <tr style="height:24px; background:#0f172a; border-bottom:1px solid rgba(255,255,255,0.12);">
+                  <tr style="height:20px; background:#0f172a; border-bottom:1px solid rgba(255,255,255,0.12);">
                     <th style="padding:0 2px; font-size: 12px; font-weight:600; color:#94a3b8; border-right:1px solid rgba(255,255,255,0.06); text-align:center; width:48px;">MIN</th>
                     <th style="padding:0 2px; font-size: 12px; font-weight:600; color:#94a3b8; border-right:1px solid rgba(255,255,255,0.08); text-align:center; width:48px;">MAX</th>
                     <th style="padding:0 2px; font-size: 12px; font-weight:600; color:#94a3b8; border-right:1px solid rgba(255,255,255,0.06); text-align:center; width:48px;">MIN</th>
@@ -723,7 +723,7 @@ export async function renderTableDesigns(area) {
                 <tbody>
 
                   <!-- 1. REGULAR HEADER (3 COLS, ROWSPAN 2) -->
-                  <tr style="height:26px; border-bottom:1px solid rgba(255,255,255,0.06);">
+                  <tr style="height:30px; border-bottom:1px solid rgba(255,255,255,0.06);">
                     <td style="padding:2px 8px; border-right:1px solid rgba(255,255,255,0.08);">
                       <div style="font-weight:700; color:#f8fafc; font-size: 12px; white-space:nowrap;">Regular Header <span style="font-weight:400; color:#94a3b8; font-size: 12px;">(Rowspan 2)</span></div>
                     </td>
@@ -750,12 +750,12 @@ export async function renderTableDesigns(area) {
                       </select>
                     </td>
                     <td style="padding:1px 2px; text-align:center;">
-                      <input type="color" class="bm-color" data-key="regularHeaderBg" value="${cfg.regularHeaderBg.startsWith('#') ? cfg.regularHeaderBg : '#0f172a'}" title="Background Color" style="width:22px; height:18px; border:none; border-radius:3px; background:transparent; cursor:pointer;">
+                      <input type="color" class="bm-color" data-key="regularHeaderBg" value="${cfg.regularHeaderBg.startsWith('#') ? cfg.regularHeaderBg : '#0f172a'}" title="Background Color" style="width:22px; height:20px; border:none; border-radius:3px; background:transparent; cursor:pointer;">
                     </td>
                   </tr>
 
                   <!-- 2. SUPER-HEADER (3 COLS, TIER 1) -->
-                  <tr style="height:26px; border-bottom:1px solid rgba(255,255,255,0.06);">
+                  <tr style="height:30px; border-bottom:1px solid rgba(255,255,255,0.06);">
                     <td style="padding:2px 8px; border-right:1px solid rgba(255,255,255,0.08);">
                       <div style="font-weight:700; color:#f8fafc; font-size: 12px; white-space:nowrap;">Super Header <span style="font-weight:400; color:#94a3b8; font-size: 12px;">(Tier 1)</span></div>
                     </td>
@@ -782,12 +782,12 @@ export async function renderTableDesigns(area) {
                       </select>
                     </td>
                     <td style="padding:1px 2px; text-align:center;">
-                      <input type="color" class="bm-color" data-key="superHeaderBg" value="${cfg.superHeaderBg.startsWith('#') ? cfg.superHeaderBg : '#0f172a'}" title="Background Color" style="width:22px; height:18px; border:none; border-radius:3px; background:transparent; cursor:pointer;">
+                      <input type="color" class="bm-color" data-key="superHeaderBg" value="${cfg.superHeaderBg.startsWith('#') ? cfg.superHeaderBg : '#0f172a'}" title="Background Color" style="width:22px; height:20px; border:none; border-radius:3px; background:transparent; cursor:pointer;">
                     </td>
                   </tr>
 
                   <!-- 3. SUB-HEADER (3 COLS, TIER 2) -->
-                  <tr style="height:26px; border-bottom:1px solid rgba(255,255,255,0.06);">
+                  <tr style="height:30px; border-bottom:1px solid rgba(255,255,255,0.06);">
                     <td style="padding:2px 8px; border-right:1px solid rgba(255,255,255,0.08);">
                       <div style="font-weight:700; color:#f8fafc; font-size: 12px; white-space:nowrap;">Sub-Header <span style="font-weight:400; color:#94a3b8; font-size: 12px;">(Tier 2)</span></div>
                     </td>
@@ -814,12 +814,12 @@ export async function renderTableDesigns(area) {
                       </select>
                     </td>
                     <td style="padding:1px 2px; text-align:center;">
-                      <input type="color" class="bm-color" data-key="subHeaderBg" value="${cfg.subHeaderBg.startsWith('#') ? cfg.subHeaderBg : '#0f172a'}" title="Background Color" style="width:22px; height:18px; border:none; border-radius:3px; background:transparent; cursor:pointer;">
+                      <input type="color" class="bm-color" data-key="subHeaderBg" value="${cfg.subHeaderBg.startsWith('#') ? cfg.subHeaderBg : '#0f172a'}" title="Background Color" style="width:22px; height:20px; border:none; border-radius:3px; background:transparent; cursor:pointer;">
                     </td>
                   </tr>
 
                   <!-- 4. TABLE BODY (10 ROWS, 6 COLS) -->
-                  <tr style="height:26px; border-bottom:1px solid rgba(255,255,255,0.06);">
+                  <tr style="height:30px; border-bottom:1px solid rgba(255,255,255,0.06);">
                     <td style="padding:2px 8px; border-right:1px solid rgba(255,255,255,0.08);">
                       <div style="font-weight:700; color:#f8fafc; font-size: 12px; white-space:nowrap;">Table Body <span style="font-weight:400; color:#94a3b8; font-size: 12px;">(10 Rows)</span></div>
                     </td>
@@ -846,12 +846,12 @@ export async function renderTableDesigns(area) {
                       </select>
                     </td>
                     <td style="padding:1px 2px; text-align:center;">
-                      <input type="color" class="bm-color" data-key="bodyBg" value="${cfg.bodyBg.startsWith('#') ? cfg.bodyBg : '#0f172a'}" title="Zebra Row Color" style="width:22px; height:18px; border:none; border-radius:3px; background:transparent; cursor:pointer;">
+                      <input type="color" class="bm-color" data-key="bodyBg" value="${cfg.bodyBg.startsWith('#') ? cfg.bodyBg : '#0f172a'}" title="Zebra Row Color" style="width:22px; height:20px; border:none; border-radius:3px; background:transparent; cursor:pointer;">
                     </td>
                   </tr>
 
                   <!-- 5. STICKY FOOTER (6 COLS) -->
-                  <tr style="height:26px;">
+                  <tr style="height:30px;">
                     <td style="padding:2px 8px; border-right:1px solid rgba(255,255,255,0.08);">
                       <div style="font-weight:700; color:#f8fafc; font-size: 12px; white-space:nowrap;">Sticky Footer <span style="font-weight:400; color:#94a3b8; font-size: 12px;">(Summary Row)</span></div>
                     </td>
@@ -878,7 +878,7 @@ export async function renderTableDesigns(area) {
                       </select>
                     </td>
                     <td style="padding:1px 2px; text-align:center;">
-                      <input type="color" class="bm-color" data-key="footerBg" value="${cfg.footerBg.startsWith('#') ? cfg.footerBg : '#0f172a'}" title="Background Color" style="width:22px; height:18px; border:none; border-radius:3px; background:transparent; cursor:pointer;">
+                      <input type="color" class="bm-color" data-key="footerBg" value="${cfg.footerBg.startsWith('#') ? cfg.footerBg : '#0f172a'}" title="Background Color" style="width:22px; height:20px; border:none; border-radius:3px; background:transparent; cursor:pointer;">
                     </td>
                   </tr>
 
@@ -892,10 +892,10 @@ export async function renderTableDesigns(area) {
                 *Equal Min &amp; Max = <strong style="color:#38bdf8;">Fixed Amount</strong>; Differing = <strong style="color:#95ff00;">Dynamic Range</strong>
               </div>
               <div style="display:flex; align-items:center; gap:8px;">
-                <button id="btn-editor-reset" class="btn btn-secondary" style="height:30px !important; line-height:28px !important; font-size:12px; font-weight:600; padding:0 12px; background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.15); color:#cbd5e1; border-radius:4px; cursor:pointer;">
+                <button id="btn-editor-reset" class="btn btn-secondary" style="height:30px !important; line-height:30px !important; font-size:12px; font-weight:600; padding:0 10px; background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.15); color:#cbd5e1; border-radius:4px; cursor:pointer;">
                   Reset Defaults
                 </button>
-                <button id="btn-editor-apply" class="btn btn-primary" style="height:30px !important; line-height:28px !important; font-size:12px; font-weight:700; padding:0 14px; background:var(--quad-c, #95ff00); color:#090d16; border:none; border-radius:4px; cursor:pointer;">
+                <button id="btn-editor-apply" class="btn btn-primary" style="height:30px !important; line-height:30px !important; font-size:12px; font-weight:700; padding:0 10px; background:var(--quad-c, #95ff00); color:#090d16; border:none; border-radius:4px; cursor:pointer;">
                   Apply Globally
                 </button>
               </div>
@@ -930,7 +930,7 @@ export async function renderTableDesigns(area) {
                 Real-time Specimen Canvas · 100% Invariant Compliant
               </div>
               <div style="display:flex; align-items:center; gap:8px;">
-                <button id="btn-specimen-grid-toggle" class="btn btn-secondary" style="height:30px !important; line-height:28px !important; font-size:12px; font-weight:600; padding:0 12px; background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.15); color:#cbd5e1; border-radius:4px; cursor:pointer;">
+                <button id="btn-specimen-grid-toggle" class="btn btn-secondary" style="height:30px !important; line-height:30px !important; font-size:12px; font-weight:600; padding:0 10px; background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.15); color:#cbd5e1; border-radius:4px; cursor:pointer;">
                   Toggle Gridlines
                 </button>
               </div>
@@ -958,7 +958,7 @@ export async function renderTableDesigns(area) {
               </div>
               <div style="display:flex; align-items:center; gap:6px;">
                 <span style="font-size: 12px; color:#94a3b8;">Grid:</span>
-                <select id="sel-grid-mode" style="height:22px; font-size: 12px; font-weight:600; background:#090d16; border:1px solid rgba(255,255,255,0.2); color:#f8fafc; border-radius:3px; padding:0 4px; cursor:pointer;">
+                <select id="sel-grid-mode" style="height:20px; font-size: 12px; font-weight:600; background:#090d16; border:1px solid rgba(255,255,255,0.2); color:#f8fafc; border-radius:3px; padding:0 4px; cursor:pointer;">
                   <option value="normal" ${cfg.gridMode === 'normal' ? 'selected' : ''}>Normal Grid (0.08)</option>
                   <option value="excel" ${cfg.gridMode === 'excel' ? 'selected' : ''}>Excel White (0.45)</option>
                 </select>
@@ -1046,7 +1046,7 @@ export async function renderTableDesigns(area) {
                 SSOT Architecture v2026.11
               </div>
               <div style="display:flex; align-items:center; gap:8px;">
-                <button id="btn-copy-rules-spec" class="btn btn-secondary" style="height:30px !important; line-height:28px !important; font-size:12px; font-weight:600; padding:0 12px; background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.15); color:#cbd5e1; border-radius:4px; cursor:pointer;">
+                <button id="btn-copy-rules-spec" class="btn btn-secondary" style="height:30px !important; line-height:30px !important; font-size:12px; font-weight:600; padding:0 10px; background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.15); color:#cbd5e1; border-radius:4px; cursor:pointer;">
                   Copy Spec
                 </button>
               </div>

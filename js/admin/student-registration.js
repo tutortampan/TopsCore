@@ -2,7 +2,7 @@
 // Handles Bulk Excel/CSV Ingestion and Individual Student Registration
 
 import {
-  adminFetchAll, adminInsert, adminUpdate, formatStudentName, cleanStudentName,
+  adminFetchAll, adminInsert, adminUpdate, formatStudentName, cleanStudentName, renderSmartStudentName,
   normalizeStudentNameForMatch, clearAdminCache, sha256
 } from '../api.js?v=20261125_v688';
 import { showToast, showLoading, hideLoading, updateLoadingProgress, escapeHtml, escHtml } from '../app.js?v=20261106_v160';
@@ -81,7 +81,7 @@ async function renderUnifiedRegistrationView(container, rootArea) {
         <td>${escapeHtml(s.institutions?.name || '—')}</td>
         <td>${escapeHtml(s.programs?.name || '—')}</td>
         <td>${escapeHtml(s.batches?.name || '—')}</td>
-        <td style="font-weight: 600; color: #fff; cursor: pointer;" data-edit-student-id="${s.id}" title="Click to view/edit profile">${escapeHtml(s.name)}</td>
+        <td style="font-weight: 600; color: #fff; cursor: pointer;" data-edit-student-id="${s.id}" title="Click to view/edit profile">${renderSmartStudentName(s.name)}</td>
         <td style="text-align: center;">
           <span class="status-dot-badge">
             <span class="status-dot ${s.is_active ? 'dot-success' : 'dot-draft'}"></span>
@@ -624,7 +624,7 @@ async function renderUnifiedRegistrationView(container, rootArea) {
         <td>${escapeHtml(s.instName)}</td>
         <td>${escapeHtml(s.progName)}</td>
         <td>${escapeHtml(s.batchName)}</td>
-        <td style="font-weight: 600; color: #fff;">${escapeHtml(s.name)}</td>
+        <td style="font-weight: 600; color: #fff;">${renderSmartStudentName(s.name)}</td>
         <td style="text-align: center;"><code>${escapeHtml(s.pin)}</code></td>
         <td style="text-align: center;">${s.statusBadge}</td>
       </tr>
@@ -1098,7 +1098,7 @@ async function renderUnifiedRegistrationView(container, rootArea) {
 
   if (typeof window.setBottomInfobar === 'function') {
     const leftHtml = `
-      <div style="display:flex;align-items:center;gap:12px;font-size:12px;color:#94a3b8;font-weight:600;">
+      <div style="display:flex;align-items:center;gap:10px;font-size:12px;color:#94a3b8;font-weight:600;">
         <span><strong style="color:#f8fafc;">Domain B</strong> · Student Ingestion Engine</span>
         <span>·</span>
         <span style="color:#38bdf8;font-weight:700;">Unified Registration</span>
@@ -1106,13 +1106,13 @@ async function renderUnifiedRegistrationView(container, rootArea) {
     `;
     const rightHtml = `
       <div style="display:flex;align-items:center;gap:8px;">
-        <button type="button" class="btn btn-secondary btn-sm" id="btn-export-students-csv" style="height:30px !important;min-height:30px !important;max-height:30px !important;line-height:28px !important;padding:0 12px !important;font-size:12px !important;font-weight:600;display:inline-flex;align-items:center;gap:5px;border-radius:4px;cursor:pointer;">
+        <button type="button" class="btn btn-secondary btn-sm" id="btn-export-students-csv" style="height:30px !important;min-height:30px !important;max-height:30px !important;line-height:30px !important;padding:0 10px !important;font-size:12px !important;font-weight:600;display:inline-flex;align-items:center;gap:5px;border-radius:4px;cursor:pointer;">
           ${getSvgIcon('download', 14)} Export CSV
         </button>
-        <button type="button" class="btn btn-secondary btn-sm" id="btn-dl-student-template" style="height:30px !important;min-height:30px !important;max-height:30px !important;line-height:28px !important;padding:0 12px !important;font-size:12px !important;font-weight:600;display:inline-flex;align-items:center;gap:5px;border-radius:4px;cursor:pointer;">
+        <button type="button" class="btn btn-secondary btn-sm" id="btn-dl-student-template" style="height:30px !important;min-height:30px !important;max-height:30px !important;line-height:30px !important;padding:0 10px !important;font-size:12px !important;font-weight:600;display:inline-flex;align-items:center;gap:5px;border-radius:4px;cursor:pointer;">
           ${getSvgIcon('download', 14)} Template (.xlsx)
         </button>
-        <button type="button" class="btn btn-secondary btn-sm" id="btn-subpanel-reset-form" style="height:30px !important;font-size:12px;padding:0 12px !important;">Clear Form</button>
+        <button type="button" class="btn btn-secondary btn-sm" id="btn-subpanel-reset-form" style="height:30px !important;font-size:12px;padding:0 10px !important;">Clear Form</button>
         <button type="button" class="btn btn-primary btn-sm" id="btn-subpanel-save-student" style="height:30px !important;font-size:12px;font-weight:700;display:inline-flex;align-items:center;gap:5px;border-radius:4px;">
           ${getSvgIcon('user-plus', 14)} Register Student
         </button>

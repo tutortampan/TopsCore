@@ -2,7 +2,7 @@
 // Format: YYYYMMDD_vNNN  — This single change forces ALL student devices to
 // automatically download the new Service Worker and clear the old cache.
 // Students NEVER need to manually clear their browser cache.
-const BUILD_DATE = '20261129_v261';
+const BUILD_DATE = '20261129_v268';
 const CACHE_NAME = `topscore-cache-${BUILD_DATE}`;
 const ASSETS_TO_CACHE = [
   './',
@@ -13,22 +13,27 @@ const ASSETS_TO_CACHE = [
   './offline.html',
   './tutor.html',
   './manifest.json',
+  './manifest-tutor.json',
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/apple-touch-icon.png',
   './icons/icon.svg',
+  './icons/tutor-icon-192.png',
+  './icons/tutor-icon-512.png',
+  './icons/tutor-apple-touch-icon.png',
+  './icons/tutor-icon.svg',
   './css/style.css?v=20261119_v631',
   './css/dashboard.css?v=20261119_v631',
   './css/auth.css?v=20261125_v680',
   './css/test.css?v=20261121_v555',
   './css/result.css?v=20261125_v685',
-  './css/tutor.css?v=20261123_v50',
+  './css/tutor.css?v=20261129_v65',
   './css/components/avatars.css?v=20261028',
   './js/app.js?v=20261029',
   './js/api.js?v=20261127_v689',
   './js/auth.js?v=20261125_v680',
   './js/dashboard.js?v=20261127_v692',
-  './js/tutor.js?v=20261123_v50',
+  './js/tutor.js?v=20261129_v61',
   './js/test.js?v=20261127_v692',
   './js/result.js?v=20261127_v692',
   './js/session.js?v=20261108_v162',
@@ -99,8 +104,9 @@ self.addEventListener('fetch', event => {
   // Bypass third-party origins (Google Fonts, CDNs) so browser loads them natively via <link> without Service Worker connect-src CSP restrictions
   if (url.origin !== self.location.origin) return;
 
-  // Bypass Service Worker entirely for Admin & Tutor console to ensure zero-stale cache
-  if (url.pathname.includes('admin') || url.pathname.includes('/admin/') || url.pathname.includes('tutor')) return;
+  // Bypass Service Worker for Admin console to ensure zero-stale admin ops;
+  // Tutor Desk uses Network-First below so it stays fresh online & works offline.
+  if (url.pathname.includes('admin') || url.pathname.includes('/admin/')) return;
 
   const isDoc = event.request.destination === 'document' || url.pathname.endsWith('.html');
   const isScript = event.request.destination === 'script' || url.pathname.endsWith('.js');

@@ -72,6 +72,12 @@ Setiap kali merancang, mengusulkan, atau menetapkan aturan penamaan baru (header
    - **`GRD`**: Simbol huruf grade kelulusan (★, A, B, C, D, E).
    - **`EX-1`, `EX-2`, `EX-3`, `EX-4`**: Nomor urut resmi Ujian Periodik di seluruh kelas.
 
+### 0.2.5 Mandatory Round-Ten Element Height & Spacing Invariant (10px Multiples SSOT)
+Seluruh tinggi elemen antarmuka (`height`, `min-height`, `max-height`) — meliputi panel, header, footer, dock, banner, toolbar, baris tabel, input, dan tombol — serta jarak spasial (`padding`, `gap`, `margin`) **WAJIB menggunakan angka bulat puluhan kelipatan 10** mulai dari `10px` dan seterusnya (`10px`, `20px`, `30px`, `40px`, `50px`, `60px`, ...). Dilarang menggunakan tinggi elemen tanggung/non-puluhan (seperti `32px`, `36px`, `44px`, `54px`). Spesifikasi lengkap: [`.agents/rules/ui-invariants.md` §1.2.1](file:///.agents/rules/ui-invariants.md#121-mandatory-round-ten-element-height--spacing-invariant-10px-multiples-ssot).
+
+### 0.2.6 Admin-Only Internal Code Visibility Invariant (Zero Codes in Tutor & Student UI)
+Seluruh kode internal sistem — meliputi **kode soal/tes** (`shell_code`, `CMP-1VCB-A`), **kode kelas** (`CAMP-1VOCAB`), **kode tutor**, **kode ruang** (`R-01`, `HAL-0A`), **NIS / Student ID**, dan kode internal lainnya — **MUTLAK HANYA BOLEH MUNCUL DI DALAM ADMIN WORKSTATION (`admin.html`)**. Pada antarmuka **Tutor Desk (`tutor.html`)** dan **Student Portal (`index.html`, `dashboard.html`, `test.html`, `result.html`)**, sistem WAJIB menampilkan **Nama Manusiawi (Human-Readable Name)** seperti nama kelas, nama ruangan (`CEC Hall`, `New Room`, `Grass Room`), nama tutor, dan nama siswa tanpa kode internal.
+
 ## 0.3 Larangan Mutlak Tindakan Liar / Tanpa Permintaan (Strict Zero Unsolicited Action Invariant)
 Sistem dan AI coding agent MUTLAK DILARANG berinisiatif di luar batas perintah (detail operasional di [`.agents/rules/agent-workflow.md` §2.2](file:///.agents/rules/agent-workflow.md#22-strict-zero-unsolicited-action-invariant-no-unrequested-generation-modification-or-deletion)):
 1. **Dilarang Men-generate / Membuat (No Unsolicited Generation/Creation)**: Tidak boleh membuat file baru, folder baru, modul baru, aset, atau fitur tambahan apa pun yang TIDAK secara eksplisit diminta oleh pengguna.
@@ -558,6 +564,10 @@ All table columns, labels, titles, and metrics must display 100% in full without
 - **Two Approved Presentation Screens Only (Dashboard & Result Page)**: Both the **Student Dashboard** (`dashboard.html` / `js/dashboard.js`) and **Result Page** (`result.html` / `js/result.js`) prepend gender honorific titles (`Mr.` / `Miss`) or batch champion titles (`King` / `Queen`) to `studentName` identically (including `Lalu` -> `Mr.`/`King` and `Baiq` -> `Miss`/`Queen` detection).
 - **Universal Standard Name Everywhere Else**: Standard authentic name directly in database (`students.name`), session, admin tables, test/conversation rooms, dropdowns, and exports.
 
+### 2.23.1 Adaptive Student Name Abbreviation Invariant (SSOT)
+- **Full Name When Space Permits**: Seluruh tabel, kartu, lobby, wizard, Tutor Desk, dan Student Area (`CEC` & `TOP`) wajib menampilkan nama lengkap utuh melalui `renderSmartStudentName()` (`js/api.js`) dan hanya menyingkat otomatis via `formatMatrixStudentName()` saat kolom/kontainer meluber (*overflow*).
+- **Priority & Anti-All-Initials Guard**: Urutan prioritas penyingkatan: **Nama Tengah $\to$ Nama Depan/Awalan $\to$ Nama Belakang**, dengan guard mutlak minimal **1 kata penuh** wajib tersisa (*tidak pernah menjadi inisial semua*). Mendukung kamus baku **Islam, Sasak, Bali, dan Jawa** per [`.agents/rules/ui-invariants.md` §2.8.1](file:///.agents/rules/ui-invariants.md#281-adaptive-student-name-abbreviation-invariant-rendersmartstudentname--formatmatrixstudentname-ssot).
+
 ## 2.24 Authoritative Dummy Account Standard ("Top") & Ultra-Compact Avatars
 - **Canonical Dummy Name**: Strictly **"Top"** (e.g. `Top`, `Top Evnikom`, `Top Anon`). "Test", "Test Student", "test_anon" are permanently deprecated.
 - **Ultra-Compact Avatars**: Use zero-egress SVG data URI via `generateAvatarDataUri('Top')` (~500 B). Raster avatars $\le 2\text{ KB}$ ($120 \times 160$ px). Never upload raw images to Supabase for dummy accounts.
@@ -634,7 +644,14 @@ All table columns, labels, titles, and metrics must display 100% in full without
 
 ## 2.41 Result Page Unified Student Architecture, Card Ordering & Display Invariants (`result.html` SSOT)
 - Satu tampilan terpadu versi siswa (zero admin variant, zero `R`/`F` badge, zero `BACK TO ROOM`), urutan kartu wajib **`#result-identity-card` di atas `#result-Test-name-container`**, judul 2 baris autentik tanpa truncation, honorific `Mr.`/`Miss` & `King`/`Queen` (scoped ke siswa aktif batch terkait), serta deteksi `CEC Camp` (`3RD STEP`).
-- Authoritative spec: [`.agents/rules/ui-invariants.md` §5.6](file:///.agents/rules/ui-invariants.md#56-result-page-unified-student-architecture--vertical-card-invariants-resulthtml-ssot).
+- Authoritative spec: [`.agents/rules/ui-invariants.md` §5.6](file:///.agents/rules/ui-invariants.md#56-result-page-unified-student-architecture--vertical-card-invariants-resulthtml-ssot) & [`DECISION-089`](file:///docs/DECISIONS.md).
+
+## 2.42 Universal Question Order (`Random` Default) & Cache Purge SSOT (`DECISION-071` & `DECISION-072`)
+- Kolom `tests.question_order` wajib ikut diseleksi di seluruh kueri tes dan ber-default **`'random'`** (opsi `'sequential'` hanya jika dipilih eksplisit per tes), disertai auto-purge cache admin saat pengaturan tes disimpan.
+
+## 2.43 Indonesian Region Standardization & System Glossary SSOT
+- **Indonesian Regions (`js/indonesia-regions.js`)**: Singkatan provinsi resmi (`NTB`, `NTT`, `DIY`, dll.) dan penamaan kabupaten/kota berbahasa Inggris baku (`Mataram City`, `West Lombok Regency`) dengan urutan kolom **`VILLAGE` $\to$ `DISTRICT` $\to$ `REGENCY` $\to$ `PROVINCE`**.
+- **System Glossary (`js/admin/system-glossary-data.js`)**: Kamus induk resmi untuk super-header, sub-header, grade symbol, dan terminologi antarmuka di Domain D (`admin.html#system-glossary`).
 
 ---
 

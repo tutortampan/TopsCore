@@ -5,7 +5,7 @@
  *           Time Taken, Tutor Note Card, Staggered Entrance Animations
  */
 
-import { fetchAttemptResult, fetchAttemptAnswers, fetchAllStudentAttempts, fetchTestsForStudentLevel, fetchActiveTestSession, fetchStudentClasses, fetchClassTestSettings, startTest, submitTest, TOPSCORE_COLORS, getEvaluationColor, GRADE_PALETTE, getGradeColor, getScoreColor, getGradeTheme, cleanStudentName, formatStudentDashboardName, formatAcademicTier, isCampContext } from './api.js?v=20261127_v689';
+import { fetchAttemptResult, fetchAttemptAnswers, fetchAllStudentAttempts, fetchTestsForStudentLevel, fetchActiveTestSession, fetchStudentClasses, fetchClassTestSettings, startTest, submitTest, TOPSCORE_COLORS, getEvaluationColor, GRADE_PALETTE, getGradeColor, getScoreColor, getGradeTheme, cleanStudentName, formatStudentDashboardName, renderSmartStudentName, formatAcademicTier, isCampContext } from './api.js?v=20261127_v689';
 import { isExam, getGradeColorByScore, calculateGrade, formatTestDisplay, validateDescriptionSentence, isWordsOnlyTestOrClass, resolveTestCapabilities } from './grading.js?v=20261127_v692';
 import { getStudentSession, getAdminSession } from './session.js?v=20261106_v160';
 import { showToast, getGrade, showLoading, hideLoading, escapeHtml, escHtml } from './app.js?v=20261106_v160';
@@ -292,11 +292,11 @@ setTimeout(purgeExternalBadges, 2000);
       if (!lightbox) {
         lightbox = document.createElement('div');
         lightbox.id = 'photo-lightbox-modal';
-        lightbox.style.cssText = 'position:fixed; inset:0; background:rgba(2,6,23,0.92); -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px); z-index:100000; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:16px; box-sizing:border-box; animation:modal-pop-in 0.2s ease forwards;';
+        lightbox.style.cssText = 'position:fixed; inset:0; background:rgba(2,6,23,0.92); -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px); z-index:100000; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:20px; box-sizing:border-box; animation:modal-pop-in 0.2s ease forwards;';
         lightbox.innerHTML = `
           <div style="position:relative; max-width:92vw; max-height:86vh; display:flex; flex-direction:column; align-items:center;">
             <img id="photo-lightbox-img" src="" alt="Enlarged Photo Review" style="max-width:100%; max-height:76vh; border-radius:12px; border:1.5px solid rgba(255,255,255,0.25); box-shadow:0 10px 40px rgba(0,0,0,0.85); object-fit:contain;" />
-            <button type="button" id="photo-lightbox-close" style="margin-top:14px; background:rgba(255,255,255,0.12); border:1px solid rgba(255,255,255,0.3); border-radius:6px; color:#fff; font-size:14px; font-weight:800; padding:8px 24px; cursor:pointer;">CLOSE PREVIEW</button>
+            <button type="button" id="photo-lightbox-close" style="margin-top:10px; background:rgba(255,255,255,0.12); border:1px solid rgba(255,255,255,0.3); border-radius:6px; color:#fff; font-size:14px; font-weight:800; padding:8px 20px; cursor:pointer;">CLOSE PREVIEW</button>
           </div>
         `;
         document.body.appendChild(lightbox);
@@ -369,7 +369,7 @@ setTimeout(purgeExternalBadges, 2000);
         ];
 
         container.innerHTML = `
-          <div style="display:flex; flex-direction:column; gap:12px; padding:10px 0;">
+          <div style="display:flex; flex-direction:column; gap:10px; padding:10px 0;">
             <div style="display:grid; grid-template-columns:repeat(5, 1fr); gap:8px;">
               ${pillarCards.map(p => `
                 <div style="background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.08); border-radius:8px; padding:8px 4px; text-align:center;">
@@ -379,7 +379,7 @@ setTimeout(purgeExternalBadges, 2000);
               `).join('')}
             </div>
             ${evalData?.feedback ? `
-              <div style="padding:10px 12px; background:rgba(56,189,248,0.06); border:1px solid rgba(56,189,248,0.2); border-radius:8px; font-size:12px; color:#cbd5e1; line-height:1.5;">
+              <div style="padding:10px 10px; background:rgba(56,189,248,0.06); border:1px solid rgba(56,189,248,0.2); border-radius:8px; font-size:12px; color:#cbd5e1; line-height:1.5;">
                 <strong style="color:var(--primary-tactical);">AI Feedback:</strong> ${escapeHtml(evalData.feedback)}
               </div>
             ` : ''}
@@ -506,12 +506,12 @@ setTimeout(purgeExternalBadges, 2000);
 
               <div style="display:flex; gap:10px; align-items:flex-start;">
                 ${photoUrl ? `
-                  <div style="position:relative; width:72px; height:72px; flex-shrink:0;">
+                  <div style="position:relative; width:72px; height:70px; flex-shrink:0;">
                     <img src="${escapeHtml(photoUrl)}" alt="Object #${qNum}" class="desc-photo-thumb" onclick="window.previewPhotoInModal('${escapeHtml(photoUrl)}')" title="Click to enlarge" />
                     <div style="position:absolute; bottom:3px; right:3px; background:rgba(15,23,42,0.85); border-radius:3px; padding:1px 4px; font-size:12px; font-weight:800; color:#38bdf8; pointer-events:none;">ZOOM</div>
                   </div>
                 ` : `
-                  <div class="desc-photo-placeholder" style="width:72px; height:72px; flex-shrink:0; border-radius:8px; background:rgba(255,255,255,0.03); border:1px dashed rgba(255,255,255,0.15); display:flex; flex-direction:column; align-items:center; justify-content:center; color:#64748b; font-size:12px; text-align:center; padding:2px;">
+                  <div class="desc-photo-placeholder" style="width:72px; height:70px; flex-shrink:0; border-radius:8px; background:rgba(255,255,255,0.03); border:1px dashed rgba(255,255,255,0.15); display:flex; flex-direction:column; align-items:center; justify-content:center; color:#64748b; font-size:12px; text-align:center; padding:2px;">
                     ${getSvgIcon('camera', 16)}
                     <span style="margin-top:2px;">No Photo</span>
                   </div>
@@ -1511,7 +1511,8 @@ setTimeout(purgeExternalBadges, 2000);
         const nameLabel = document.getElementById('result-student-name-label');
         const isSessionChampion = Boolean(session.is_king || session.is_queen);
         if (nameLabel && studentFullName) {
-          nameLabel.textContent = formatStudentDashboardName(studentBaseName, studentEffGender, isSessionChampion);
+          const prefix = isSessionChampion ? (studentEffGender === 'male' ? 'King ' : (studentEffGender === 'female' ? 'Queen ' : '')) : (studentEffGender === 'male' ? 'Mr. ' : (studentEffGender === 'female' ? 'Miss ' : ''));
+          nameLabel.innerHTML = renderSmartStudentName(studentBaseName, { prefix });
         }
 
         // Authoritative Standard Grading System (Official Scale)
@@ -1826,7 +1827,8 @@ setTimeout(purgeExternalBadges, 2000);
                   crownBadgeEl.classList.toggle('hidden', !isChampion);
                 }
                 if (nameLabel && studentFullName) {
-                  nameLabel.textContent = formatStudentDashboardName(studentBaseName, studentEffGender, isChampion);
+                  const prefix = isChampion ? (studentEffGender === 'male' ? 'King ' : (studentEffGender === 'female' ? 'Queen ' : '')) : (studentEffGender === 'male' ? 'Mr. ' : (studentEffGender === 'female' ? 'Miss ' : ''));
+                  nameLabel.innerHTML = renderSmartStudentName(studentBaseName, { prefix });
                 }
               }
             }
@@ -1976,12 +1978,12 @@ setTimeout(purgeExternalBadges, 2000);
 
         return `
           <tr style="${isThis ? 'background:rgba(56,189,248,0.07);' : ''}">
-            <td style="padding:8px 12px;font-size:12px;color:var(--clr-text-3);">${escapeHtml(dateStr)}</td>
-            <td style="padding:8px 12px;font-weight:700;color:${pctColor};">${apct}%</td>
-            <td style="padding:8px 12px;text-align:center;">
+            <td style="padding:8px 10px;font-size:12px;color:var(--clr-text-3);">${escapeHtml(dateStr)}</td>
+            <td style="padding:8px 10px;font-weight:700;color:${pctColor};">${apct}%</td>
+            <td style="padding:8px 10px;text-align:center;">
               <span style="font-weight:800;font-size:14px;color:${gradeColor};">${displayGrade}</span>
             </td>
-            <td style="padding:8px 12px;">
+            <td style="padding:8px 10px;">
               ${isBestRow ? `<span style="font-size:12px;font-weight:700;color:${TOPSCORE_COLORS.A};">Best</span>` : ''}
               ${isThis ? '<span style="font-size:12px;color:#38bdf8;">&larr; This attempt</span>' : `<a href="result.html?attempt_id=${escapeHtml(a.id)}" style="font-size:12px;color:var(--clr-text-3);text-decoration:underline;">View</a>`}
             </td>
@@ -1996,10 +1998,10 @@ setTimeout(purgeExternalBadges, 2000);
             <table style="width:100%;border-collapse:collapse;">
               <thead>
                 <tr style="border-bottom:2px solid var(--clr-border, rgba(255, 255, 255, 0.28));">
-                  <th style="padding:8px 12px;font-size:12px;color:#ffffff;text-align:left;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;position:sticky;top:0;z-index:10;background:#0f172a;box-shadow:0 1px 0 rgba(255,255,255,0.1);">DATE</th>
-                  <th style="padding:8px 12px;font-size:12px;color:#ffffff;text-align:left;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;position:sticky;top:0;z-index:10;background:#0f172a;box-shadow:0 1px 0 rgba(255,255,255,0.1);">RATE</th>
-                  <th style="padding:8px 12px;font-size:12px;color:#ffffff;text-align:left;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;position:sticky;top:0;z-index:10;background:#0f172a;box-shadow:0 1px 0 rgba(255,255,255,0.1);">GRADE</th>
-                  <th style="padding:8px 12px;font-size:12px;color:#ffffff;text-align:left;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;position:sticky;top:0;z-index:10;background:#0f172a;box-shadow:0 1px 0 rgba(255,255,255,0.1);">ACTION</th>
+                  <th style="padding:8px 10px;font-size:12px;color:#ffffff;text-align:left;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;position:sticky;top:0;z-index:10;background:#0f172a;box-shadow:0 1px 0 rgba(255,255,255,0.1);">DATE</th>
+                  <th style="padding:8px 10px;font-size:12px;color:#ffffff;text-align:left;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;position:sticky;top:0;z-index:10;background:#0f172a;box-shadow:0 1px 0 rgba(255,255,255,0.1);">RATE</th>
+                  <th style="padding:8px 10px;font-size:12px;color:#ffffff;text-align:left;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;position:sticky;top:0;z-index:10;background:#0f172a;box-shadow:0 1px 0 rgba(255,255,255,0.1);">GRADE</th>
+                  <th style="padding:8px 10px;font-size:12px;color:#ffffff;text-align:left;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;position:sticky;top:0;z-index:10;background:#0f172a;box-shadow:0 1px 0 rgba(255,255,255,0.1);">ACTION</th>
                 </tr>
               </thead>
               <tbody>${rows}</tbody>

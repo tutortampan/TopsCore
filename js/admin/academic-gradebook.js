@@ -13,6 +13,7 @@
 import { getSupabase } from '../supabase.js';
 import { getSvgIcon } from '../svg-icons.js';
 import { detectClassDiscipline, calculateGrade, formatGradeBadgeHtml, getGradeColorByScore } from '../grading.js';
+import { renderSmartStudentName } from '../api.js?v=20261125_v688';
 
 let _activeGradebookEditMode = false;
 let _cachedAssessments = [];
@@ -423,7 +424,7 @@ export async function renderAcademicGradebook({ container, currentClass, student
           <!-- TIER 1: GROUP SUPER-HEADERS (top:0, height:30px) -->
           <tr class="datagrid-super-header-row" style="position:sticky; top:0; z-index:11; background:var(--admin-header-bg, #0b1120);">
             <th colspan="3" class="super-hdr super-hdr-divider" style="height:30px; padding:0 8px; font-size:12px; font-weight:800; text-transform:uppercase; letter-spacing:0.4px; color:#f8fafc; text-align:center; background:var(--admin-header-bg, #0b1120);">
-              STUDENT DEMOGRAPHICS
+              STUDENTS DATA
             </th>
             ${schema.groups.map(g => {
               const gSpan = g.cols.reduce((acc, c) => acc + (c.min != null ? 3 : 2), 0);
@@ -438,7 +439,7 @@ export async function renderAcademicGradebook({ container, currentClass, student
             </th>
           </tr>
 
-          <!-- TIER 2: EXAM SUB-HEADERS (top:30px, height:26px) -->
+          <!-- TIER 2: EXAM SUB-HEADERS (top:30px, height:30px) -->
           <tr class="datagrid-sub-header-row" style="position:sticky; top:30px; z-index:10; background:var(--admin-header-bg, #0f172a);">
             <th rowspan="2" class="datagrid-rowspan-2-header" style="width:36px; min-width:36px; text-align:center; padding:0 4px; font-size:12px; font-weight:700; color:#64748b; background:var(--admin-header-bg, #0f172a); white-space:nowrap;">NO</th>
             <th rowspan="2" class="datagrid-rowspan-2-header" style="min-width:240px; text-align:left !important; padding:0 10px; font-size:12px; font-weight:700; color:#f8fafc; background:var(--admin-header-bg, #0f172a); white-space:nowrap;">STUDENT NAME</th>
@@ -447,7 +448,7 @@ export async function renderAcademicGradebook({ container, currentClass, student
             ${allCols.map(col => {
               const cSpan = col.min != null ? 3 : 2;
               return `
-                <th colspan="${cSpan}" class="${col.isGroupEnd ? 'super-hdr-divider' : ''}" style="text-align:center; height:26px; padding:0 4px; font-size:12px; font-weight:700; color:var(${col.groupColor || '--primary-tactical'}); background:var(--admin-header-bg, #0f172a); white-space:nowrap;">
+                <th colspan="${cSpan}" class="${col.isGroupEnd ? 'super-hdr-divider' : ''}" style="text-align:center; height:30px; padding:0 4px; font-size:12px; font-weight:700; color:var(${col.groupColor || '--primary-tactical'}); background:var(--admin-header-bg, #0f172a); white-space:nowrap;">
                   ${escapeHtml(col.label)}
                 </th>
               `;
@@ -458,12 +459,12 @@ export async function renderAcademicGradebook({ container, currentClass, student
             <th rowspan="2" class="datagrid-rowspan-2-header" style="width:76px; min-width:72px; text-align:center; padding:0 4px; font-size:12px; font-weight:700; color:#ffffff; background:var(--admin-header-bg, #0f172a); white-space:nowrap;">STATUS</th>
           </tr>
 
-          <!-- TIER 3: PTS | MIN | MAX SUB-SUB HEADERS (top:56px, height:22px) -->
+          <!-- TIER 3: PTS | MIN | MAX SUB-SUB HEADERS (top:56px, height:20px) -->
           <tr class="datagrid-sub-sub-header-row" style="position:sticky; top:56px; z-index:9; background:#111827;">
             ${allCols.map(col => `
-              <th class="datagrid-sub-sub-header" style="width:46px; min-width:44px; text-align:center; height:22px; padding:0 3px; font-size: 12px; font-weight:700; color:#f8fafc; background:#111827; white-space:nowrap;">PTS</th>
-              ${col.min != null ? `<th class="datagrid-sub-sub-header" style="width:38px; min-width:36px; text-align:center; height:22px; padding:0 3px; font-size: 12px; font-weight:600; color:#64748b; background:var(--admin-header-bg, #0b1120); white-space:nowrap;">MIN</th>` : ''}
-              <th class="datagrid-sub-sub-header ${col.isGroupEnd ? 'super-hdr-divider' : ''}" style="width:38px; min-width:36px; text-align:center; height:22px; padding:0 3px; font-size: 12px; font-weight:600; color:#64748b; background:var(--admin-header-bg, #0b1120); white-space:nowrap;">MAX</th>
+              <th class="datagrid-sub-sub-header" style="width:46px; min-width:44px; text-align:center; height:20px; padding:0 3px; font-size: 12px; font-weight:700; color:#f8fafc; background:#111827; white-space:nowrap;">PTS</th>
+              ${col.min != null ? `<th class="datagrid-sub-sub-header" style="width:38px; min-width:36px; text-align:center; height:20px; padding:0 3px; font-size: 12px; font-weight:600; color:#64748b; background:var(--admin-header-bg, #0b1120); white-space:nowrap;">MIN</th>` : ''}
+              <th class="datagrid-sub-sub-header ${col.isGroupEnd ? 'super-hdr-divider' : ''}" style="width:38px; min-width:36px; text-align:center; height:20px; padding:0 3px; font-size: 12px; font-weight:600; color:#64748b; background:var(--admin-header-bg, #0b1120); white-space:nowrap;">MAX</th>
             `).join('')}
           </tr>
         </thead>
@@ -477,10 +478,10 @@ export async function renderAcademicGradebook({ container, currentClass, student
             const statusColor = fin.pct == null ? 'var(--clr-text-3)' : (isPassed ? 'var(--grade-a)' : 'var(--grade-e)');
 
             return `
-              <tr data-student-id="${s.id}" style="height:32px; transition:background 0.15s ease;">
+              <tr data-student-id="${s.id}" style="height:30px; transition:background 0.15s ease;">
                 <td style="text-align:center; padding:0 4px; color:#64748b; font-weight:500; font-variant-numeric:tabular-nums;">${idx + 1}</td>
                 <td style="text-align:left !important; padding:0 10px !important; font-weight:600; color:var(--admin-text-main, #f8fafc); white-space:nowrap;">
-                  ${escapeHtml(cleanStudentName(s.name))}
+                  ${renderSmartStudentName(s.name)}
                 </td>
                 <td class="super-hdr-divider" style="text-align:center; padding:0 4px; font-variant-numeric:tabular-nums;">
                   <span style="color:#64748b; font-size:12px; font-weight:500;">${escapeHtml(bName)}</span>
@@ -510,7 +511,7 @@ export async function renderAcademicGradebook({ container, currentClass, student
                                data-target="${col.target}"
                                value="${raw}"
                                placeholder="—"
-                               style="width:42px; height:24px; text-align:center; background:#111827; border:1px solid #38bdf8; border-radius:4px; color:#fff; font-size:12px; font-weight:700;" />
+                               style="width:42px; height:20px; text-align:center; background:#111827; border:1px solid #38bdf8; border-radius:4px; color:#fff; font-size:12px; font-weight:700;" />
                       </td>
                       ${minCell}
                       ${maxCell}
@@ -579,7 +580,7 @@ export async function renderAcademicGradebook({ container, currentClass, student
     `;
 
     const centerHtml = `
-      <div style="display:flex; align-items:center; gap:16px; font-size:12px;">
+      <div style="display:flex; align-items:center; gap:20px; font-size:12px;">
         <span>Class Avg: <strong style="color:var(--grade-a);">${classAvgPct}%</strong></span>
         <span>Passing Rate: <strong style="color:${passRate >= 70 ? 'var(--grade-a)' : 'var(--grade-d)'};">${passRate}%</strong></span>
       </div>
@@ -587,10 +588,10 @@ export async function renderAcademicGradebook({ container, currentClass, student
 
     const rightHtml = `
       <div style="display:flex; align-items:center; gap:8px;">
-        <button type="button" class="btn btn-sm ${_activeGradebookEditMode ? 'btn-primary' : 'btn-secondary'}" id="btn-toggle-gb-edit" style="height:28px; padding:0 12px; font-size: 12px; font-weight:600;">
+        <button type="button" class="btn btn-sm ${_activeGradebookEditMode ? 'btn-primary' : 'btn-secondary'}" id="btn-toggle-gb-edit" style="height:30px; padding:0 10px; font-size: 12px; font-weight:600;">
           ${_activeGradebookEditMode ? 'Finish Editing' : 'Toggle Edit Mode (M)'}
         </button>
-        <button type="button" class="btn btn-secondary btn-sm" id="btn-export-gb-csv" style="height:28px; padding:0 12px; font-size: 12px; font-weight:600;">
+        <button type="button" class="btn btn-secondary btn-sm" id="btn-export-gb-csv" style="height:30px; padding:0 10px; font-size: 12px; font-weight:600;">
           ${getSvgIcon('download', 12)} Export CSV
         </button>
       </div>

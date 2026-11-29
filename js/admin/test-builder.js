@@ -43,19 +43,19 @@ export async function openTestBuilder(testId = null, initialClassId = null, init
       <div class="modal-body p-0" style="flex: 1; overflow: hidden; display: flex; flex-direction: column;">
         <!-- Step Navigation Tabs -->
         <div class="builder-tabs" style="display: flex; border-bottom: 1px solid var(--clr-border); background: var(--clr-bg-2);">
-          <button class="builder-tab active" data-tab="tab-details" style="flex: 1; padding: 12px; border: none; background: transparent; cursor: pointer; font-weight: 700; border-bottom: 3px solid var(--clr-primary);">
+          <button class="builder-tab active" data-tab="tab-details" style="flex: 1; padding: 10px; border: none; background: transparent; cursor: pointer; font-weight: 700; border-bottom: 3px solid var(--clr-primary);">
             1. Details &amp; Type
           </button>
-          <button class="builder-tab" data-tab="tab-topics" style="flex: 1; padding: 12px; border: none; background: transparent; cursor: pointer; font-weight: 700;">
+          <button class="builder-tab" data-tab="tab-topics" style="flex: 1; padding: 10px; border: none; background: transparent; cursor: pointer; font-weight: 700;">
             2. Topic Coverage
           </button>
 
-          <button class="builder-tab" data-tab="tab-publish" style="flex: 1; padding: 12px; border: none; background: transparent; cursor: pointer; font-weight: 700;">
+          <button class="builder-tab" data-tab="tab-publish" style="flex: 1; padding: 10px; border: none; background: transparent; cursor: pointer; font-weight: 700;">
             3. Review &amp; Freeze
           </button>
         </div>
 
-        <div class="builder-content" style="flex: 1; overflow-y: auto; padding: 24px; background: var(--clr-bg-1);">
+        <div class="builder-content" style="flex: 1; overflow-y: auto; padding: 20px; background: var(--clr-bg-1);">
 
           <!-- TAB 1: BASIC DETAILS -->
           <div id="tab-details" class="b-tab-content">
@@ -78,7 +78,7 @@ export async function openTestBuilder(testId = null, initialClassId = null, init
                       <input type="checkbox" id="wiz-standalone" style="accent-color:#38bdf8;" />
                       <span style="font-size:12px;font-weight:700;color:#38bdf8;">Placement / Standalone Test</span>
                     </label>
-                    <div class="text-muted text-xs mt-1" style="margin-left:22px;line-height:1.4;">
+                    <div class="text-muted text-xs mt-1" style="margin-left:20px;line-height:1.4;">
                       Bypasses all prerequisite gating, 7×7 repetitive mastery, and linear topic sequences. Any student can take this test standalone.
                     </div>
                   </div>

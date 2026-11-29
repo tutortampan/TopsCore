@@ -13,12 +13,17 @@
 
 import { getSupabase } from './supabase.js';
 import { detectClassDiscipline, calculateGrade } from './grading.js';
+import { renderSmartStudentName } from './api.js?v=20261125_v688';
 import { getSvgIcon } from './svg-icons.js?v=20261124_01';
 import { cleanStudentName } from './api.js';
+import { initPWA } from './pwa.js?v=20261129_v262';
 
 // Configuration & Constants
 const FINE_RATE_PER_WORD = 2000;
 const DYNAMIC_CODE_ROTATION_SECONDS = 30;
+const TUTOR_MASTER_CACHE_KEY = 'topscore_tutor_master_cache';
+const TUTOR_STUDENTS_CACHE_KEY = 'topscore_tutor_students_cache';
+const TUTOR_SYNC_QUEUE_KEY = 'topscore_tutor_sync_queue';
 
 // Authoritative Faculty & Tutor Data with Nicknames & Friendly Callouts (Synced with Admin Panel)
 const FACULTY_REGISTRY = {
@@ -505,6 +510,13 @@ function isUuid(val) {
   return typeof val === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(val);
 }
 
+function getStudentBatchLabel(student) {
+  if (!student || !student.batch_id) return '—';
+  const batch = (_batches || []).find(b => b.id === student.batch_id);
+  if (!batch || !batch.name) return '—';
+  return String(batch.name).replace(/^Batch\s+/i, '').trim() || batch.name;
+}
+
 /**
  * Audio Context Initializer (safely unlocked on user interaction)
  */
@@ -661,29 +673,55 @@ function setSessionMode(mode) {
 }
 
 /**
- * Theme Controller (Locked Native Navy Theme SSOT)
+ * Theme Controller (3-Theme Cycle: Navy -> Pure Dark -> Light Mode, Persisted in LocalStorage)
  */
+const TUTOR_THEMES = ['navy', 'dark', 'light'];
+
 function initTheme() {
-  document.body.setAttribute('data-theme', 'navy');
-  document.body.classList.remove('theme-light');
+  let saved = 'navy';
   try {
-    localStorage.setItem('topscore_theme', 'navy');
-    localStorage.removeItem('topscore_tutor_theme');
+    saved = localStorage.getItem('topscore_tutor_theme') || 'navy';
   } catch (_) {}
+  applyTheme(TUTOR_THEMES.includes(saved) ? saved : 'navy');
 }
 
 function applyTheme(theme = 'navy') {
-  document.body.setAttribute('data-theme', 'navy');
-  document.body.classList.remove('theme-light');
+  const validTheme = TUTOR_THEMES.includes(theme) ? theme : 'navy';
+  const isLight = validTheme === 'light';
+  const isDark = validTheme === 'dark';
+
+  document.body.setAttribute('data-theme', validTheme);
+  document.body.classList.toggle('theme-light', isLight);
+  document.body.classList.toggle('theme-dark', isDark);
+
+  const sunIcon = document.getElementById('tutor-theme-icon-sun');
+  const moonIcon = document.getElementById('tutor-theme-icon-moon');
+  if (sunIcon && moonIcon) {
+    sunIcon.classList.toggle('hidden', isLight);
+    moonIcon.classList.toggle('hidden', !isLight);
+  }
+
   try {
-    localStorage.setItem('topscore_theme', 'navy');
+    localStorage.setItem('topscore_tutor_theme', validTheme);
   } catch (_) {}
 }
+
+function toggleTutorTheme() {
+  const current = document.body.getAttribute('data-theme') || 'navy';
+  const idx = TUTOR_THEMES.indexOf(current);
+  const next = TUTOR_THEMES[(idx + 1) % TUTOR_THEMES.length];
+  applyTheme(next);
+  const labels = { navy: 'Dark Navy', dark: 'Pure Dark', light: 'Light Mode' };
+  showTutorToast(`Theme: ${labels[next] || next}`, next === 'light' ? 'sun' : 'moon', 'info', 2000);
+}
+window.toggleTutorTheme = toggleTutorTheme;
 
 // Initialize on DOM Ready
 document.addEventListener('DOMContentLoaded', async () => {
   try {
+    initPWA();
     initTheme();
+    initOfflineSyncEngine();
     _sb = await getSupabase();
     initTenantContext();
     setupEventListeners();
@@ -693,6 +731,9 @@ document.addEventListener('DOMContentLoaded', async () => {
     await applyTenantView();
     await checkRestorableSession();
     initRealtimeSync();
+    if (navigator.onLine) {
+      flushTutorSyncQueue();
+    }
   } catch (err) {
     console.error('[TUTOR APP] Initialization error:', err);
   }
@@ -776,7 +817,26 @@ function initTenantContext() {
  * 2. Setup DOM Event Listeners
  */
 function setupEventListeners() {
-  // Bottom Master Switcher Dock (STUDY AREA | ENGLISH AREA)
+  // Bottom-Left Banner Theme Switcher
+  document.getElementById('btn-tutor-theme-toggle')?.addEventListener('click', toggleTutorTheme);
+
+  // Unified 4-Tab Bottom Navigation Dock (ATTEND | SCORES | FINES | PAY)
+  document.getElementById('btn-dock-attend')?.addEventListener('click', () => {
+    switchArea('study');
+    switchStudySubView('attendance');
+  });
+  document.getElementById('btn-dock-scores')?.addEventListener('click', () => {
+    switchArea('study');
+    switchStudySubView('scores');
+  });
+  document.getElementById('btn-dock-fines')?.addEventListener('click', () => {
+    switchArea('english');
+    switchEnglishSubView('fines');
+  });
+  document.getElementById('btn-dock-payment')?.addEventListener('click', () => {
+    switchArea('english');
+    switchEnglishSubView('payment');
+  });
   document.getElementById('btn-dock-study')?.addEventListener('click', () => switchArea('study'));
   document.getElementById('btn-dock-english')?.addEventListener('click', () => switchArea('english'));
 
@@ -1162,12 +1222,19 @@ function switchArea(area) {
   }
 }
 
+function syncDockActiveTab(tabKey) {
+  document.querySelectorAll('#tutor-master-dock .dock-switch-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.tab === tabKey);
+  });
+}
+
 /**
  * 6.1 Switch Study Area Sub-Views (ATTENDANCE ⇄ SCORES)
  */
 function switchStudySubView(view) {
   _studySubView = view;
   _activeTab = (view === 'attendance') ? 'attendance' : 'grade';
+  syncDockActiveTab(view === 'attendance' ? 'attend' : 'scores');
   const btnAtt = document.getElementById('sub-btn-attendance');
   const btnScr = document.getElementById('sub-btn-scores');
   const dotAtt = document.getElementById('dot-study-att');
@@ -1199,39 +1266,25 @@ function switchStudySubView(view) {
 }
 
 /**
- * 6.2 Switch English Area Sub-Views (FINES ⇄ PAYMENT)
+ * 6.2 Switch English Area Unified View (FINES & PAYMENT)
  */
-function switchEnglishSubView(view) {
-  _englishSubView = view;
+function switchEnglishSubView(view = 'fines') {
+  _englishSubView = 'fines';
   _activeTab = 'discipline';
+  syncDockActiveTab('fines');
   const btnFin = document.getElementById('sub-btn-fines');
-  const btnPay = document.getElementById('sub-btn-payment');
-  const dotFin = document.getElementById('dot-eng-fin');
-  const dotPay = document.getElementById('dot-eng-pay');
   const bladeAttend = document.getElementById('blade-attendance');
   const bladeGrade = document.getElementById('blade-grade');
   const bladeDisc = document.getElementById('blade-discipline');
-  const bladePay = document.getElementById('blade-payment');
 
-  btnFin?.classList.toggle('active', view === 'fines');
-  btnPay?.classList.toggle('active', view === 'payment');
-  dotFin?.classList.toggle('active', view === 'fines');
-  dotPay?.classList.toggle('active', view === 'payment');
-
+  btnFin?.classList.add('active');
   bladeAttend?.classList.add('hidden');
   bladeGrade?.classList.add('hidden');
   document.body.classList.toggle('blade-grade-active', false);
   document.body.classList.toggle('blade-discipline-active', true);
 
-  if (view === 'fines') {
-    bladeDisc?.classList.remove('hidden');
-    bladePay?.classList.add('hidden');
-    renderFinesTable();
-  } else {
-    bladePay?.classList.remove('hidden');
-    bladeDisc?.classList.add('hidden');
-    renderPaymentTable();
-  }
+  bladeDisc?.classList.remove('hidden');
+  renderFinesTable();
 }
 
 /**
@@ -1304,11 +1357,310 @@ function handleSwipeGesture() {
   }
 }
 
+// ============================================================
+// OFFLINE READ CACHE & OUTBOX AUTO-SYNC ENGINE (PWA Hybrid)
+// ============================================================
+let _isFlushingQueue = false;
+const _localToCloudSessionMap = new Map();
+
+function isNetworkError(err) {
+  if (typeof navigator !== 'undefined' && !navigator.onLine) return true;
+  const msg = String(err?.message || err || '').toLowerCase();
+  return msg.includes('failed to fetch') || msg.includes('network') || msg.includes('load failed') || msg.includes('fetch');
+}
+
+function getTutorSyncQueue() {
+  try {
+    const raw = localStorage.getItem(TUTOR_SYNC_QUEUE_KEY);
+    const parsed = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch (_) {
+    return [];
+  }
+}
+
+function saveTutorSyncQueue(queue) {
+  try {
+    localStorage.setItem(TUTOR_SYNC_QUEUE_KEY, JSON.stringify(queue));
+  } catch (_) {}
+  updateTutorSyncPill();
+}
+
+function enqueueTutorSync(op) {
+  const queue = getTutorSyncQueue();
+  const dedupeKey = op.dedupeKey || null;
+  const entry = {
+    id: `op_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+    type: op.type,
+    dedupeKey,
+    payload: op.payload,
+    createdAt: new Date().toISOString()
+  };
+
+  if (dedupeKey) {
+    const idx = queue.findIndex(item => item.dedupeKey === dedupeKey);
+    if (idx !== -1) {
+      queue[idx] = entry;
+    } else {
+      queue.push(entry);
+    }
+  } else {
+    queue.push(entry);
+  }
+  saveTutorSyncQueue(queue);
+}
+
+function updateTutorSyncPill() {
+  const pill = document.getElementById('tutor-sync-pill');
+  const textEl = document.getElementById('tutor-sync-pill-text');
+  if (!pill || !textEl) return;
+
+  const isOffline = typeof navigator !== 'undefined' && !navigator.onLine;
+  const pendingCount = getTutorSyncQueue().length;
+
+  pill.classList.remove('hidden', 'is-offline', 'is-pending');
+  if (isOffline && pendingCount > 0) {
+    pill.classList.add('is-offline');
+    textEl.textContent = `Offline Mode • ${pendingCount} pending sync`;
+  } else if (isOffline) {
+    pill.classList.add('is-offline');
+    textEl.textContent = 'Offline Mode — Changes saved locally';
+  } else if (pendingCount > 0) {
+    pill.classList.add('is-pending');
+    textEl.textContent = _isFlushingQueue
+      ? `Syncing ${pendingCount} pending change(s)...`
+      : `${pendingCount} change(s) waiting to sync — Tap to sync`;
+  } else {
+    pill.classList.add('hidden');
+  }
+}
+
+function saveTutorMasterCache(payload) {
+  try {
+    localStorage.setItem(TUTOR_MASTER_CACHE_KEY, JSON.stringify({
+      ...payload,
+      savedAt: new Date().toISOString()
+    }));
+  } catch (_) {}
+}
+
+function loadTutorMasterCache() {
+  try {
+    const raw = localStorage.getItem(TUTOR_MASTER_CACHE_KEY);
+    return raw ? JSON.parse(raw) : null;
+  } catch (_) {
+    return null;
+  }
+}
+
+function saveTutorStudentsCache(cacheKey, students) {
+  try {
+    const raw = localStorage.getItem(TUTOR_STUDENTS_CACHE_KEY);
+    const map = raw ? JSON.parse(raw) : {};
+    map[cacheKey] = students;
+    localStorage.setItem(TUTOR_STUDENTS_CACHE_KEY, JSON.stringify(map));
+  } catch (_) {}
+}
+
+function loadTutorStudentsCache(cacheKey) {
+  try {
+    const raw = localStorage.getItem(TUTOR_STUDENTS_CACHE_KEY);
+    const map = raw ? JSON.parse(raw) : {};
+    return Array.isArray(map[cacheKey]) ? map[cacheKey] : null;
+  } catch (_) {
+    return null;
+  }
+}
+
+async function processSingleSyncItem(sb, item) {
+  const { type, payload } = item;
+  const resolveSessionId = (sid) => _localToCloudSessionMap.get(sid) || sid;
+
+  if (type === 'SESSION_START') {
+    const { data, error } = await sb.from('class_sessions').insert(payload.dbSessionPayload).select().single();
+    if (error) throw error;
+    if (data?.id && payload.localSessionId) {
+      _localToCloudSessionMap.set(payload.localSessionId, data.id);
+      if (_activeSession && _activeSession.id === payload.localSessionId) {
+        _activeSession.id = data.id;
+        try {
+          localStorage.setItem('topscore_active_tutor_session', JSON.stringify(_activeSession));
+        } catch (_) {}
+      }
+    }
+    return;
+  }
+
+  if (type === 'ATTENDANCE_UPSERT') {
+    const realSid = resolveSessionId(payload.sessionId);
+    if (!isUuid(realSid)) return;
+    const rows = (payload.rows || []).map(r => ({ ...r, session_id: realSid }));
+    if (rows.length > 0) {
+      const { error } = await sb.from('session_attendance').upsert(rows, { onConflict: 'session_id,student_id' });
+      if (error) throw error;
+    }
+    return;
+  }
+
+  if (type === 'SESSION_CLOSE') {
+    const realSid = resolveSessionId(payload.sessionId);
+    if (!isUuid(realSid)) return;
+    try {
+      const { error } = await sb.rpc('close_class_session_with_auto_alpha', { p_session_id: realSid });
+      if (error) throw error;
+    } catch (_) {
+      const { error: updErr } = await sb.from('class_sessions')
+        .update({ status: 'CLOSED', closed_at: payload.closedAt || new Date().toISOString() })
+        .eq('id', realSid);
+      if (updErr) throw updErr;
+    }
+    return;
+  }
+
+  if (type === 'GRADE_DELETE') {
+    const { error } = await sb.from('student_academic_assessments')
+      .delete()
+      .eq('student_id', payload.studentId)
+      .eq('step_level', payload.stepLevel)
+      .eq('subject_code', payload.subjectCode)
+      .eq('assessment_key', payload.assessmentKey);
+    if (error) throw error;
+    return;
+  }
+
+  if (type === 'GRADE_UPSERT') {
+    const { error } = await sb.from('student_academic_assessments').upsert(payload, {
+      onConflict: 'student_id,step_level,subject_code,assessment_key'
+    });
+    if (error) throw error;
+    return;
+  }
+
+  if (type === 'VIOLATION_UPSERT') {
+    const realSid = resolveSessionId(payload.sessionId);
+    if (!isUuid(realSid)) return;
+    const { error } = await sb.from('language_violations').upsert({
+      session_id: realSid,
+      student_id: payload.studentId,
+      word_count: payload.word_count,
+      fine_amount: payload.fine_amount,
+      paid_amount: payload.paid_amount,
+      updated_at: payload.updated_at
+    }, { onConflict: 'session_id,student_id', ignoreDuplicates: false });
+    if (error) throw error;
+    return;
+  }
+
+  if (type === 'VIOLATION_PAYMENT') {
+    const realSid = resolveSessionId(payload.sessionId);
+    if (!isUuid(realSid)) return;
+    const { data, error } = await sb.from('language_violations').upsert({
+      session_id: realSid,
+      student_id: payload.studentId,
+      word_count: payload.word_count,
+      fine_amount: payload.fine_amount,
+      paid_amount: payload.paid_amount,
+      updated_at: payload.updated_at
+    }, { onConflict: 'session_id,student_id', ignoreDuplicates: false }).select('id').single();
+    if (error) throw error;
+    if (data?.id) {
+      const { error: payErr } = await sb.from('language_violation_payments').insert({
+        violation_id: data.id,
+        student_id: payload.studentId,
+        amount: payload.amount,
+        payment_method: payload.payment_method,
+        received_by_tutor_id: payload.received_by_tutor_id,
+        paid_at: payload.paid_at
+      });
+      if (payErr) throw payErr;
+    }
+  }
+}
+
+async function flushTutorSyncQueue() {
+  if (_isFlushingQueue) return;
+  if (typeof navigator !== 'undefined' && !navigator.onLine) {
+    updateTutorSyncPill();
+    return;
+  }
+  const queue = getTutorSyncQueue();
+  if (queue.length === 0) {
+    updateTutorSyncPill();
+    return;
+  }
+
+  _isFlushingQueue = true;
+  updateTutorSyncPill();
+  let syncedCount = 0;
+
+  try {
+    const sb = _sb || await getSupabase();
+    if (!sb) return;
+
+    const remaining = [...queue];
+    while (remaining.length > 0) {
+      const item = remaining[0];
+      try {
+        await processSingleSyncItem(sb, item);
+        remaining.shift();
+        syncedCount++;
+        saveTutorSyncQueue(remaining);
+      } catch (err) {
+        if (isNetworkError(err)) {
+          console.warn('[TUTOR SYNC] Network interrupted during flush; keeping remaining items queued.');
+          break;
+        }
+        // Non-network error: drop malformed item so queue doesn't jam forever
+        console.warn('[TUTOR SYNC] Dropping unrecoverable queued op:', item.type, err?.message || err);
+        remaining.shift();
+        saveTutorSyncQueue(remaining);
+      }
+    }
+
+    if (syncedCount > 0 && remaining.length === 0) {
+      showTutorToast(`Synced ${syncedCount} offline change(s) to cloud.`, 'check-circle', 'info', 3000);
+    }
+  } finally {
+    _isFlushingQueue = false;
+    updateTutorSyncPill();
+  }
+}
+
+function initOfflineSyncEngine() {
+  updateTutorSyncPill();
+  window.addEventListener('online', () => {
+    updateTutorSyncPill();
+    flushTutorSyncQueue();
+  });
+  window.addEventListener('offline', () => {
+    updateTutorSyncPill();
+    showTutorToast('You are offline. Changes will be saved locally.', 'alert-triangle', 'warning', 3500);
+  });
+  const syncPill = document.getElementById('tutor-sync-pill');
+  if (syncPill) {
+    syncPill.addEventListener('click', () => {
+      if (navigator.onLine) {
+        flushTutorSyncQueue();
+      } else {
+        showTutorToast('Still offline — will auto-sync when connected.', 'alert-triangle', 'warning', 2500);
+      }
+    });
+  }
+  setInterval(() => {
+    if (navigator.onLine && getTutorSyncQueue().length > 0) {
+      flushTutorSyncQueue();
+    }
+  }, 30000);
+}
+
 /**
  * 7. Load Master Data (Levels, Classes, Batches, Tests, Tutors Live Sync)
  */
 async function loadMasterData() {
   try {
+    if (typeof navigator !== 'undefined' && !navigator.onLine) {
+      throw new Error('Offline');
+    }
     const [
       { data: levelsData },
       { data: classesData },
@@ -1322,7 +1674,7 @@ async function loadMasterData() {
       _sb.from('batches').select('id, name, program_id, current_level_id, is_active, programs(id, name, code)').order('name'),
       _sb.from('tests').select('id, title, shell_code, class_id, working_duration_minutes, test_type').order('title'),
       _sb.from('tutor_profiles').select('id, full_name, gender, birth_date, address, specialty, photo_url, is_active').eq('is_active', true),
-      _sb.from('site_settings').select('key, value').in('key', ['deck_class_schedule_map', 'deck_class_tutor_map', 'deck_rooms_directory'])
+      _sb.from('site_settings').select('key, value').in('key', ['deck_faculty_registry', 'deck_class_schedule_map', 'deck_class_tutor_map', 'deck_rooms_directory'])
     ]);
 
     _levels = levelsData || [];
@@ -1330,8 +1682,47 @@ async function loadMasterData() {
     _batches = batchesData || [];
     _tests = testsData || [];
 
-    // Dynamically synchronize live schedule and tutor mapping from Admin Deck site_settings
+    if (_levels.length > 0 || _classes.length > 0) {
+      saveTutorMasterCache({
+        levels: _levels,
+        classes: _classes,
+        batches: _batches,
+        tests: _tests
+      });
+    }
+
+    // Dynamically synchronize live faculty, rooms, schedule, and tutor mapping from Admin Deck site_settings
     if (settingsData && Array.isArray(settingsData)) {
+      const sFaculty = settingsData.find(s => s.key === 'deck_faculty_registry');
+      if (sFaculty && sFaculty.value) {
+        try {
+          const parsed = typeof sFaculty.value === 'string' ? JSON.parse(sFaculty.value) : sFaculty.value;
+          if (parsed && typeof parsed === 'object') {
+            if (Array.isArray(parsed.CEC) && parsed.CEC.length > 0) FACULTY_REGISTRY.CEC = parsed.CEC;
+            if (Array.isArray(parsed.TOP) && parsed.TOP.length > 0) FACULTY_REGISTRY.TOP = parsed.TOP;
+            localStorage.setItem('topscore_faculty_registry', JSON.stringify(FACULTY_REGISTRY));
+          }
+        } catch (_) {}
+      }
+      const sRooms = settingsData.find(s => s.key === 'deck_rooms_directory');
+      if (sRooms && sRooms.value) {
+        try {
+          const parsed = typeof sRooms.value === 'string' ? JSON.parse(sRooms.value) : sRooms.value;
+          if (Array.isArray(parsed)) {
+            parsed.forEach(r => {
+              const code = r?.code || r?.id;
+              const name = r?.name || r?.label;
+              if (code && name) ROOM_NAMES[String(code).toUpperCase()] = name;
+            });
+          } else if (parsed && typeof parsed === 'object') {
+            Object.entries(parsed).forEach(([code, val]) => {
+              const name = typeof val === 'string' ? val : (val?.name || val?.label);
+              if (code && name) ROOM_NAMES[String(code).toUpperCase()] = name;
+            });
+          }
+          localStorage.setItem('topscore_rooms_directory', JSON.stringify(ROOM_NAMES));
+        } catch (_) {}
+      }
       const sSched = settingsData.find(s => s.key === 'deck_class_schedule_map');
       if (sSched && sSched.value) {
         try {
@@ -1386,9 +1777,71 @@ async function loadMasterData() {
     }
 
     await preloadStudentsAllLevels();
+    await preloadViolationsFromCloud();
   } catch (err) {
-    console.warn('[TUTOR APP] Error loading master data, fallback active:', err);
+    console.warn('[TUTOR APP] Error loading master data, restoring offline cache:', err);
+    const cached = loadTutorMasterCache();
+    if (cached) {
+      if (_levels.length === 0 && Array.isArray(cached.levels)) _levels = cached.levels;
+      if (_classes.length === 0 && Array.isArray(cached.classes)) _classes = cached.classes;
+      if (_batches.length === 0 && Array.isArray(cached.batches)) _batches = cached.batches;
+      if (_tests.length === 0 && Array.isArray(cached.tests)) _tests = cached.tests;
+    }
   }
+}
+
+async function preloadViolationsFromCloud() {
+  try {
+    if (typeof navigator !== 'undefined' && !navigator.onLine) return;
+    if (!_sb) return;
+    const { data, error } = await _sb
+      .from('language_violations')
+      .select('student_id, word_count, fine_amount, paid_amount, debt_amount');
+    if (error || !Array.isArray(data)) return;
+
+    const aggregated = new Map();
+    data.forEach(v => {
+      if (!v?.student_id) return;
+      const prev = aggregated.get(v.student_id) || { word_count: 0, fine_amount: 0, paid_amount: 0, debt_amount: 0 };
+      prev.word_count += Number(v.word_count) || 0;
+      prev.fine_amount += Number(v.fine_amount) || 0;
+      prev.paid_amount += Number(v.paid_amount) || 0;
+      prev.debt_amount = Math.max(0, prev.fine_amount - prev.paid_amount);
+      aggregated.set(v.student_id, prev);
+    });
+
+    aggregated.forEach((val, studentId) => {
+      _violationsMap.set(studentId, val);
+    });
+    try {
+      localStorage.setItem('topscore_fines_data', JSON.stringify(Array.from(_violationsMap.entries())));
+    } catch (_) {}
+    if (_activeTab === 'discipline') {
+      renderFinesTable();
+      renderPaymentTable();
+    }
+  } catch (err) {
+    console.warn('[TUTOR FINES] Cloud preload warning:', err?.message || err);
+  }
+}
+
+function isStudentInActiveCecBatch(s) {
+  if (!s || s.is_active !== true) return false;
+  const st = (s.program_status || '').toUpperCase();
+  if (st === 'INACTIVE' || st === 'ALUMNI') return false;
+  if (_batches && _batches.length > 0 && s.batch_id) {
+    const batch = _batches.find(b => b.id === s.batch_id);
+    if (batch) {
+      if (batch.is_active === false) return false;
+      const progName = (batch.programs?.name || '').toUpperCase();
+      const progCode = (batch.programs?.code || '').toUpperCase();
+      if (progName.includes('EVNIKOM') || progName.includes('SHERATON') || progName.includes('TAMATA') ||
+          progCode.includes('EVN') || progCode.includes('SHR') || progCode.includes('TMT')) {
+        return false;
+      }
+    }
+  }
+  return true;
 }
 
 /**
@@ -1402,10 +1855,13 @@ async function preloadStudentsAllLevels() {
       .order('name');
     _levels.forEach(lvl => {
       if (lvl.level_number >= 1 && lvl.level_number <= 3) {
+        const seenIds = new Set();
         const lStudents = (data || [])
           .filter(s => {
-            const st = (s.program_status || '').toUpperCase();
-            return s.level_id === lvl.id && s.is_active === true && st !== 'INACTIVE' && st !== 'ALUMNI';
+            if (s.level_id !== lvl.id || !isStudentInActiveCecBatch(s)) return false;
+            if (seenIds.has(s.id)) return false;
+            seenIds.add(s.id);
+            return true;
           })
           .map(s => ({
             ...s,
@@ -1455,7 +1911,7 @@ function selectClass(cls, mod, idx = 0) {
   const roomEl = document.getElementById('tutor-demographics-room');
   if (roomEl) {
     const resolvedRoomName = ROOM_NAMES[schedItem.room] || (schedItem.roomName && schedItem.roomName !== schedItem.room ? schedItem.roomName : 'CEC Hall');
-    roomEl.textContent = `${schedItem.room} (${resolvedRoomName})`;
+    roomEl.textContent = resolvedRoomName;
   }
   document.getElementById('tutor-profile-card')?.classList.remove('hidden');
 
@@ -1518,7 +1974,10 @@ async function onLevelChanged() {
 
     const classCode = matchedClass.code || mod.code;
     const assignedTutor = getAssignedTutorForClass(classCode);
-    const tutorNick = cleanHonorific(assignedTutor.nickname || assignedTutor.full_name);
+    const rawNick = (assignedTutor.nickname || assignedTutor.full_name || '').trim();
+    const tutorNick = /^(mr\.?|miss|ms\.?)\s/i.test(rawNick)
+      ? rawNick
+      : `${assignedTutor.gender === 'male' ? 'Mr.' : 'Miss'} ${rawNick}`;
     const schedItem = getClassScheduleItem(classCode);
     const scheduleStr = getClassSchedule(classCode);
 
@@ -1551,14 +2010,14 @@ async function onLevelChanged() {
     card.dataset.classId = matchedClass.id;
     card.dataset.classCode = classCode;
     const resolvedRoomName = ROOM_NAMES[schedItem.room] || schedItem.roomName || schedItem.room;
-    card.title = `${mod.name} (${assignedTutor.full_name}) - Room ${schedItem.room} (${resolvedRoomName}) - ${scheduleStr}`;
+    card.title = `${mod.name} (${assignedTutor.full_name}) - ${resolvedRoomName} - ${scheduleStr}`;
     card.innerHTML = `
       <div class="panel-col-class">
         <span class="panel-class-name">${mod.name}</span>
       </div>
-      <span class="panel-col-time">${scheduleStr}</span>
-      <span class="panel-col-room">${schedItem.room}</span>
+      <span class="panel-col-room">${resolvedRoomName}</span>
       <span class="panel-col-tutor" title="${assignedTutor.full_name}">${tutorNick}</span>
+      <span class="panel-col-time">${scheduleStr}</span>
     `;
 
     card.addEventListener('click', () => {
@@ -1599,21 +2058,24 @@ async function onTopProgramChanged() {
   const scheduleStr = getClassSchedule(classCode);
   const mod = { name: matchedClass.name, code: classCode, schedule: scheduleStr };
   const assignedTutor = getAssignedTutorForClass(classCode);
-  const tutorNick = cleanHonorific(assignedTutor.nickname || assignedTutor.full_name);
+  const rawNick = (assignedTutor.nickname || assignedTutor.full_name || '').trim();
+  const tutorNick = /^(mr\.?|miss|ms\.?)\s/i.test(rawNick)
+    ? rawNick
+    : `${assignedTutor.gender === 'male' ? 'Mr.' : 'Miss'} ${rawNick}`;
 
   const card = document.createElement('div');
   card.className = 'class-panel-card active';
   card.dataset.modality = 'VOCABULARY';
   card.dataset.classCode = classCode;
   const resolvedRoomName = ROOM_NAMES[schedItem.room] || schedItem.roomName || schedItem.room;
-  card.title = `${matchedClass.name} (${assignedTutor.full_name}) - Room ${schedItem.room} (${resolvedRoomName}) - ${scheduleStr}`;
+  card.title = `${matchedClass.name} (${assignedTutor.full_name}) - ${resolvedRoomName} - ${scheduleStr}`;
   card.innerHTML = `
     <div class="panel-col-class">
       <span class="panel-class-name">${matchedClass.name}</span>
     </div>
-    <span class="panel-col-time">${scheduleStr}</span>
-    <span class="panel-col-room">${schedItem.room}</span>
+    <span class="panel-col-room">${resolvedRoomName}</span>
     <span class="panel-col-tutor" title="${assignedTutor.full_name}">${tutorNick}</span>
+    <span class="panel-col-time">${scheduleStr}</span>
   `;
 
   card.addEventListener('click', () => {
@@ -1645,10 +2107,13 @@ async function loadStudentsForCecLevel(levelId) {
     }
 
     const { data } = await query;
+    const seenIds = new Set();
     _students = (data || [])
       .filter(s => {
-        const st = (s.program_status || '').toUpperCase();
-        return s.is_active === true && st !== 'INACTIVE' && st !== 'ALUMNI';
+        if (!isStudentInActiveCecBatch(s)) return false;
+        if (seenIds.has(s.id)) return false;
+        seenIds.add(s.id);
+        return true;
       })
       .map(s => ({
         ...s,
@@ -1664,6 +2129,7 @@ async function loadStudentsForCecLevel(levelId) {
     }
     if (_students.length > 0) {
       _studentsCacheByLevel[_selectedLevelNumber] = _students;
+      saveTutorStudentsCache(`cec_${_selectedLevelNumber}`, _students);
     }
 
     resetAttendanceState();
@@ -1673,6 +2139,17 @@ async function loadStudentsForCecLevel(levelId) {
     }
   } catch (err) {
     console.warn('[TUTOR APP] loadStudentsForCecLevel error:', err);
+    const cachedList = loadTutorStudentsCache(`cec_${_selectedLevelNumber}`);
+    if (cachedList && cachedList.length > 0) {
+      _students = cachedList;
+      _studentsCacheByLevel[_selectedLevelNumber] = _students;
+      resetAttendanceState();
+      if (_activeSession && _activeSession.status === 'ACTIVE') {
+        render4ColAttendanceTable();
+        updateArenaPresentCounter();
+      }
+      return;
+    }
     if (_students.length === 0 && COHORT_STUDENTS_BY_LEVEL[_selectedLevelNumber]) {
       _students = COHORT_STUDENTS_BY_LEVEL[_selectedLevelNumber].filter(s => {
         const st = (s.program_status || '').toUpperCase();
@@ -1712,15 +2189,26 @@ async function loadStudentsForTopProgram(programCode) {
     }
 
     const { data } = await query;
+    const seenIds = new Set();
     _students = (data || [])
       .filter(s => {
-        const st = (s.program_status || '').toUpperCase();
-        return s.is_active === true && st !== 'INACTIVE' && st !== 'ALUMNI';
+        if (!isStudentInActiveCecBatch(s)) return false;
+        if (seenIds.has(s.id)) return false;
+        seenIds.add(s.id);
+        return true;
       })
       .map(s => ({
         ...s,
         name: cleanStudentName(s.name)
       }));
+    if (_students.length > 0) {
+      saveTutorStudentsCache(`top_${progUpper}`, _students);
+    } else {
+      const cachedTop = loadTutorStudentsCache(`top_${progUpper}`);
+      if (cachedTop && cachedTop.length > 0) {
+        _students = cachedTop;
+      }
+    }
     if (_students.length === 0) {
       _students = [
         { id: 's_top_1', name: 'Budi Prasetyo', program_status: 'IN_PROGRESS' },
@@ -1863,7 +2351,7 @@ function openExamSelectionModal() {
 
   const renderCard = () => {
     container.innerHTML = `
-      <div class="theme-test-card-frame" style="border:1px solid rgba(255,45,135,0.4); background:#0f172a; border-radius:8px; padding:14px; display:flex; flex-direction:column; gap:10px; width:100%; box-sizing:border-box;">
+      <div class="theme-test-card-frame" style="border:1px solid rgba(255,45,135,0.4); background:#0f172a; border-radius:8px; padding:10px; display:flex; flex-direction:column; gap:10px; width:100%; box-sizing:border-box;">
         <!-- Top Line: Theme Badge + Readiness -->
         <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid rgba(255,255,255,0.08); padding-bottom:8px;">
           <span style="font-size: 12px; font-weight:800; color:#ff2d87; text-transform:uppercase; letter-spacing:0.04em;">
@@ -1880,7 +2368,7 @@ function openExamSelectionModal() {
         </div>
 
         <!-- Metadata Box -->
-        <div style="background:rgba(0,0,0,0.35); border:1px solid rgba(255,255,255,0.06); border-radius:6px; padding:8px 12px; display:flex; flex-direction:column; gap:6px;">
+        <div style="background:rgba(0,0,0,0.35); border:1px solid rgba(255,255,255,0.06); border-radius:6px; padding:8px 10px; display:flex; flex-direction:column; gap:6px;">
           <div style="display:flex; justify-content:space-between; font-size:12px;">
             <span style="color:#94a3b8;">Default Duration:</span>
             <span style="color:#ffffff; font-weight:700;">${duration} mins</span>
@@ -1893,10 +2381,10 @@ function openExamSelectionModal() {
 
         <!-- Mode Toggle Buttons -->
         <div style="display:flex; gap:10px;">
-          <button type="button" id="btn-tutor-mode-normal" style="flex:1; height:36px; font-size:12px; font-weight:800; border-radius:6px; cursor:pointer; border:1px solid ${!_tutorExamIsRemedial ? 'var(--grade-a, #00c000)' : 'rgba(255,255,255,0.15)'}; background:${!_tutorExamIsRemedial ? 'rgba(22,163,74,0.15)' : 'transparent'}; color:${!_tutorExamIsRemedial ? 'var(--grade-a, #00c000)' : '#94a3b8'};">
+          <button type="button" id="btn-tutor-mode-normal" style="flex:1; height:40px; font-size:12px; font-weight:800; border-radius:6px; cursor:pointer; border:1px solid ${!_tutorExamIsRemedial ? 'var(--grade-a, #00c000)' : 'rgba(255,255,255,0.15)'}; background:${!_tutorExamIsRemedial ? 'rgba(22,163,74,0.15)' : 'transparent'}; color:${!_tutorExamIsRemedial ? 'var(--grade-a, #00c000)' : '#94a3b8'};">
             NORMAL (${normalCount})
           </button>
-          <button type="button" id="btn-tutor-mode-remedial" style="flex:1; height:36px; font-size:12px; font-weight:800; border-radius:6px; cursor:pointer; border:1px solid ${_tutorExamIsRemedial ? 'var(--grade-c, #ffff00)' : 'rgba(255,255,255,0.15)'}; background:${_tutorExamIsRemedial ? 'rgba(245,158,11,0.15)' : 'transparent'}; color:${_tutorExamIsRemedial ? '#fbbf24' : '#94a3b8'};">
+          <button type="button" id="btn-tutor-mode-remedial" style="flex:1; height:40px; font-size:12px; font-weight:800; border-radius:6px; cursor:pointer; border:1px solid ${_tutorExamIsRemedial ? 'var(--grade-c, #ffff00)' : 'rgba(255,255,255,0.15)'}; background:${_tutorExamIsRemedial ? 'rgba(245,158,11,0.15)' : 'transparent'}; color:${_tutorExamIsRemedial ? '#fbbf24' : '#94a3b8'};">
             REMEDI (${remedialCount})
           </button>
         </div>
@@ -1950,16 +2438,33 @@ async function startSession(sessionType, targetTestId = null) {
   };
 
   if (dbSessionPayload.class_id && dbSessionPayload.batch_id) {
-    try {
-      const { data, error } = await _sb.from('class_sessions').insert(dbSessionPayload).select().single();
-      if (!error && data) {
-        _activeSession = data;
-      } else {
-        console.warn('[TUTOR APP] class_sessions insert fallback:', error?.message);
-        _activeSession = { id: 'sess_' + Date.now(), ...dbSessionPayload };
+    const localSessionId = 'sess_' + Date.now();
+    if (typeof navigator !== 'undefined' && !navigator.onLine) {
+      _activeSession = { id: localSessionId, ...dbSessionPayload };
+      enqueueTutorSync({
+        type: 'SESSION_START',
+        payload: { localSessionId, dbSessionPayload }
+      });
+    } else {
+      try {
+        const { data, error } = await _sb.from('class_sessions').insert(dbSessionPayload).select().single();
+        if (!error && data) {
+          _activeSession = data;
+        } else {
+          console.warn('[TUTOR APP] class_sessions insert fallback:', error?.message);
+          _activeSession = { id: localSessionId, ...dbSessionPayload };
+          enqueueTutorSync({
+            type: 'SESSION_START',
+            payload: { localSessionId, dbSessionPayload }
+          });
+        }
+      } catch (_) {
+        _activeSession = { id: localSessionId, ...dbSessionPayload };
+        enqueueTutorSync({
+          type: 'SESSION_START',
+          payload: { localSessionId, dbSessionPayload }
+        });
       }
-    } catch (_) {
-      _activeSession = { id: 'sess_' + Date.now(), ...dbSessionPayload };
     }
   } else {
     _activeSession = { id: 'sess_' + Date.now(), ...dbSessionPayload };
@@ -2070,9 +2575,11 @@ function render4ColAttendanceTable() {
     const status = _attendanceMap.get(s.id) || 'ABSENT';
     const tr = document.createElement('tr');
     const studentDisplayName = cleanStudentName(s.name);
+    const batchLabel = getStudentBatchLabel(s);
 
     tr.innerHTML = `
-      <td class="td-student-name" title="${studentDisplayName}">${studentDisplayName}</td>
+      <td class="td-batch-col" title="Batch ${batchLabel}">${batchLabel}</td>
+      <td class="td-student-name super-hdr-divider" title="${studentDisplayName}">${renderSmartStudentName(studentDisplayName)}</td>
       <td class="td-status-cell">
         <label class="status-radio-label" title="Mark Present">
           <input type="radio" name="status_${s.id}" class="radio-present" value="PRESENT" ${status === 'PRESENT' || status === 'PRESENT_PROXIMITY' || status === 'PRESENT_QR' ? 'checked' : ''} />
@@ -2349,8 +2856,9 @@ async function confirmCloseSession() {
   if (!_activeSession) return;
 
   const sessionId = _activeSession.id;
+  const isLocalSession = typeof sessionId === 'string' && sessionId.startsWith('sess_');
 
-  if (isUuid(sessionId)) {
+  if (isUuid(sessionId) || isLocalSession) {
     // Map UI radio statuses to DB CHECK constraint ('PRESENT_PROXIMITY', 'PRESENT_QR', 'LATE', 'EXCUSED', 'SICK', 'ALPHA')
     const toDbStatus = (st) => {
       if (st === 'PRESENT' || st === 'PRESENT_PROXIMITY') return 'PRESENT_PROXIMITY';
@@ -2359,26 +2867,58 @@ async function confirmCloseSession() {
       return 'ALPHA';
     };
 
-    try {
-      const payload = _students
-        .filter(s => isUuid(s.id))
-        .map(s => ({
-          session_id: sessionId,
-          student_id: s.id,
-          status: toDbStatus(_attendanceMap.get(s.id)),
-          checked_in_at: new Date().toISOString()
-        }));
-      if (payload.length > 0) {
-        await _sb.from('session_attendance').upsert(payload, { onConflict: 'session_id,student_id' });
-      }
-    } catch (err) {
-      console.warn('[TUTOR APP] Attendance upsert warning:', err);
-    }
+    const payload = _students
+      .filter(s => isUuid(s.id))
+      .map(s => ({
+        session_id: sessionId,
+        student_id: s.id,
+        status: toDbStatus(_attendanceMap.get(s.id)),
+        checked_in_at: new Date().toISOString()
+      }));
 
-    try {
-      await _sb.rpc('close_class_session_with_auto_alpha', { p_session_id: sessionId });
-    } catch (_) {
-      await _sb.from('class_sessions').update({ status: 'CLOSED', closed_at: new Date().toISOString() }).eq('id', sessionId);
+    if (isLocalSession || (typeof navigator !== 'undefined' && !navigator.onLine)) {
+      if (payload.length > 0) {
+        enqueueTutorSync({
+          type: 'ATTENDANCE_UPSERT',
+          payload: { sessionId, rows: payload }
+        });
+      }
+      enqueueTutorSync({
+        type: 'SESSION_CLOSE',
+        payload: { sessionId, closedAt: new Date().toISOString() }
+      });
+      showTutorToast('Attendance saved offline — will sync automatically.', 'check-circle', 'warning', 3000);
+    } else {
+      try {
+        if (payload.length > 0) {
+          const { error: attErr } = await _sb.from('session_attendance').upsert(payload, { onConflict: 'session_id,student_id' });
+          if (attErr) throw attErr;
+        }
+      } catch (err) {
+        console.warn('[TUTOR APP] Attendance upsert warning, queueing offline:', err);
+        if (payload.length > 0) {
+          enqueueTutorSync({
+            type: 'ATTENDANCE_UPSERT',
+            payload: { sessionId, rows: payload }
+          });
+        }
+      }
+
+      try {
+        await _sb.rpc('close_class_session_with_auto_alpha', { p_session_id: sessionId });
+      } catch (rpcErr) {
+        try {
+          const { error: updErr } = await _sb.from('class_sessions').update({ status: 'CLOSED', closed_at: new Date().toISOString() }).eq('id', sessionId);
+          if (updErr) throw updErr;
+        } catch (updCatch) {
+          if (isNetworkError(updCatch) || isNetworkError(rpcErr)) {
+            enqueueTutorSync({
+              type: 'SESSION_CLOSE',
+              payload: { sessionId, closedAt: new Date().toISOString() }
+            });
+          }
+        }
+      }
     }
   }
 
@@ -2546,7 +3086,7 @@ function openRubricGuideModal(exam, targetInput = null, studentName = '') {
 
   // Equivalence Banner
   html += `
-    <div style="background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.08); border-radius:8px; padding:8px 12px; margin-bottom:4px; font-size: 12px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+    <div style="background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.08); border-radius:8px; padding:8px 10px; margin-bottom:4px; font-size: 12px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
       <span style="color:#94a3b8; font-weight:700;">CEC PREDICATE SCALE:</span>
       <span style="color:#ff0000; font-weight:800;">1: LESS (20%)</span>
       <span style="color:#ff0000; font-weight:800;">2: LESS (40%)</span>
@@ -2579,7 +3119,7 @@ function openRubricGuideModal(exam, targetInput = null, studentName = '') {
       p.indicators.forEach(ind => {
         html += `
           <div class="rubric-score-card" data-score="${ind.score}" style="border-left: 4px solid ${ind.color} !important; padding:6px 10px !important;">
-            <div class="rubric-score-num" style="font-size: 16px; width:26px; height:26px; color:${ind.color};">${ind.score}</div>
+            <div class="rubric-score-num" style="font-size: 16px; width:30px; height:30px; color:${ind.color};">${ind.score}</div>
             <div class="rubric-score-info">
               <span class="rubric-predicate-badge" style="color:${ind.color}; font-size: 12px;">${ind.predicate}</span>
               <div class="rubric-desc-text" style="font-size: 12px;">${escHtml(ind.text)}</div>
@@ -2747,40 +3287,85 @@ function getScoreColorClass(score, target = 100) {
 const _gradeSaveTimers = new Map();
 
 async function syncGradeToCloud({ studentId, batchId, classId, stepLevel, subjectCode, assessmentKey, rawScore, targetScore, assessmentType }) {
-  try {
-    if (!isUuid(studentId) || !isUuid(batchId)) return;
-    const sb = _sb || await getSupabase();
-    if (!sb) return;
+  if (!isUuid(studentId) || !isUuid(batchId)) return;
+  const dedupeKey = `grade_${stepLevel}_${subjectCode}_${studentId}_${assessmentKey}`;
 
-    if (rawScore == null || isNaN(rawScore)) {
-      await sb.from('student_academic_assessments')
+  if (rawScore == null || isNaN(rawScore)) {
+    if (typeof navigator !== 'undefined' && !navigator.onLine) {
+      enqueueTutorSync({
+        type: 'GRADE_DELETE',
+        dedupeKey,
+        payload: { studentId, stepLevel, subjectCode, assessmentKey }
+      });
+      return;
+    }
+    try {
+      const sb = _sb || await getSupabase();
+      if (!sb) throw new Error('No Supabase client');
+      const { error } = await sb.from('student_academic_assessments')
         .delete()
         .eq('student_id', studentId)
         .eq('step_level', stepLevel)
         .eq('subject_code', subjectCode)
         .eq('assessment_key', assessmentKey);
-      return;
+      if (error) throw error;
+    } catch (err) {
+      if (isNetworkError(err)) {
+        enqueueTutorSync({
+          type: 'GRADE_DELETE',
+          dedupeKey,
+          payload: { studentId, stepLevel, subjectCode, assessmentKey }
+        });
+      } else {
+        console.warn('[TUTOR APP] Error deleting grade from cloud:', err);
+      }
     }
+    return;
+  }
 
-    const pct = targetScore > 0 ? Math.min(100, Math.round(((rawScore / targetScore) * 100) * 100) / 100) : rawScore;
-    const grade = typeof calculateGrade === 'function' ? calculateGrade(pct) : (pct >= 90 ? 'A' : pct >= 80 ? 'B' : pct >= 60 ? 'C' : 'E');
+  const pct = targetScore > 0 ? Math.min(100, Math.round(((rawScore / targetScore) * 100) * 100) / 100) : rawScore;
+  const grade = typeof calculateGrade === 'function' ? calculateGrade(pct) : (pct >= 90 ? 'A' : pct >= 80 ? 'B' : pct >= 60 ? 'C' : 'E');
+  const upsertPayload = {
+    student_id: studentId,
+    batch_id: batchId,
+    class_id: classId || null,
+    step_level: stepLevel,
+    subject_code: subjectCode,
+    assessment_type: assessmentType || 'PERIODIC_EXAM',
+    assessment_key: assessmentKey,
+    raw_score: rawScore,
+    target_score: targetScore,
+    percentage: pct,
+    grade: grade,
+    updated_at: new Date().toISOString()
+  };
 
-    await sb.from('student_academic_assessments').upsert({
-      student_id: studentId,
-      batch_id: batchId,
-      class_id: classId || null,
-      step_level: stepLevel,
-      subject_code: subjectCode,
-      assessment_type: assessmentType || 'PERIODIC_EXAM',
-      assessment_key: assessmentKey,
-      raw_score: rawScore,
-      target_score: targetScore,
-      percentage: pct,
-      grade: grade,
-      updated_at: new Date().toISOString()
-    }, { onConflict: 'student_id,step_level,subject_code,assessment_key' });
+  if (typeof navigator !== 'undefined' && !navigator.onLine) {
+    enqueueTutorSync({
+      type: 'GRADE_UPSERT',
+      dedupeKey,
+      payload: upsertPayload
+    });
+    return;
+  }
+
+  try {
+    const sb = _sb || await getSupabase();
+    if (!sb) throw new Error('No Supabase client');
+    const { error } = await sb.from('student_academic_assessments').upsert(upsertPayload, {
+      onConflict: 'student_id,step_level,subject_code,assessment_key'
+    });
+    if (error) throw error;
   } catch (err) {
-    console.warn('[TUTOR APP] Error syncing grade to cloud:', err);
+    if (isNetworkError(err)) {
+      enqueueTutorSync({
+        type: 'GRADE_UPSERT',
+        dedupeKey,
+        payload: upsertPayload
+      });
+    } else {
+      console.warn('[TUTOR APP] Error syncing grade to cloud:', err);
+    }
   }
 }
 
@@ -2882,14 +3467,17 @@ function renderGradeMatrix() {
     }];
   }
 
-  // Sort available classes strictly by scheduled start time ascending
-  availableClasses.sort((a, b) => {
-    const schedA = getClassScheduleItem(a.code);
-    const schedB = getClassScheduleItem(b.code);
-    const [hA, mA] = (schedA.start || '00:00').split(':').map(Number);
-    const [hB, mB] = (schedB.start || '00:00').split(':').map(Number);
-    return ((isNaN(hA) ? 9999 : hA) * 60 + (isNaN(mA) ? 0 : mA)) - ((isNaN(hB) ? 9999 : hB) * 60 + (isNaN(mB) ? 0 : mB));
-  });
+  // Sort available classes in canonical order: Vocab -> Storytelling -> Grammar -> Speaking -> Basic/GFS/Pronunciation
+  const CANONICAL_CLASS_ORDER = {
+    VOCABULARY: 1,
+    STORYTELLING: 2,
+    GRAMMAR: 3,
+    SPEAKING: 4,
+    BASIC: 5,
+    GFS: 5,
+    PRONUNCIATION: 5
+  };
+  availableClasses.sort((a, b) => (CANONICAL_CLASS_ORDER[a.modality] || 99) - (CANONICAL_CLASS_ORDER[b.modality] || 99));
 
   if (!_gradeSelectedClass || !availableClasses.some(c => c.modality === _gradeSelectedClass.modality)) {
     _gradeSelectedClass = availableClasses[0];
@@ -2932,7 +3520,8 @@ function renderGradeMatrix() {
   // 4. Render Table Header
   const thead = document.getElementById('thead-grade-matrix');
   if (thead) {
-    let thHtml = '<tr><th class="th-student-name">STUDENT NAME</th>';
+    let thHtml = `<tr class="tutor-super-hdr-row"><th colspan="2" class="super-hdr super-hdr-divider">STUDENTS DATA</th><th colspan="${Math.max(1, exams.length)}" class="super-hdr">EXAMS &amp; SCORES</th></tr>`;
+    thHtml += '<tr class="tutor-sub-hdr-row"><th class="th-batch-col" title="Batch">BTC</th><th class="th-student-name super-hdr-divider">STUDENT</th>';
     exams.forEach(e => {
       const hasRub = !!e.rubric;
       const rubIcon = hasRub ? ' <span style="font-size: 12px; color:#38bdf8;" title="View Rubric Guide">ℹ️</span>' : '';
@@ -2957,10 +3546,10 @@ function renderGradeMatrix() {
 
   const students = getStudentsForLevel(_gradeLevelNumber);
   if (students.length === 0) {
-    const colCount = 1 + (exams ? exams.length : 0);
+    const colCount = 2 + (exams ? exams.length : 0);
     const tr = document.createElement('tr');
     tr.innerHTML = `
-      <td colspan="${colCount}" class="table-empty-row" style="text-align:center; padding: 36px 12px !important; color: #94a3b8; font-size: 12px; font-weight: 700;">
+      <td colspan="${colCount}" class="table-empty-row" style="text-align:center; padding: 40px 10px !important; color: #94a3b8; font-size: 12px; font-weight: 700;">
         No active students enrolled in Level ${_gradeLevelNumber}
       </td>
     `;
@@ -2971,7 +3560,8 @@ function renderGradeMatrix() {
   students.forEach(s => {
     const tr = document.createElement('tr');
     const studentDisplayName = cleanStudentName(s.name);
-    let rowHtml = `<td class="td-student-name" style="padding:0 8px !important; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${studentDisplayName}</td>`;
+    const batchLabel = getStudentBatchLabel(s);
+    let rowHtml = `<td class="td-batch-col" title="Batch ${batchLabel}">${batchLabel}</td><td class="td-student-name super-hdr-divider" style="padding:0 6px !important; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" title="${studentDisplayName}">${renderSmartStudentName(studentDisplayName)}</td>`;
     exams.forEach(e => {
       const gradeKey = `${_gradeLevelNumber}_${_gradeSelectedClass.modality || _gradeSelectedClass.code}_${s.id}_${e.key}`;
       const score = _manualGrades.get(gradeKey) ?? '';
@@ -3092,7 +3682,7 @@ function renderFinesTable() {
   if (students.length === 0) {
     const tr = document.createElement('tr');
     tr.innerHTML = `
-      <td colspan="4" class="table-empty-row" style="text-align:center; padding: 36px 12px !important; color: #94a3b8; font-size: 12px; font-weight: 700;">
+      <td colspan="5" class="table-empty-row" style="text-align:center; padding: 40px 10px !important; color: #94a3b8; font-size: 12px; font-weight: 700;">
         No active students enrolled in Level ${_finesLevelNumber}
       </td>
     `;
@@ -3105,12 +3695,21 @@ function renderFinesTable() {
     const count = viol.word_count || 0;
     const amount = count * FINE_RATE_PER_WORD;
     const paid = viol.paid_amount || 0;
+    const debt = Math.max(0, amount - paid);
     const isPaidFull = paid >= amount && amount > 0;
+    const payBtnLabel = isPaidFull
+      ? formatCompactAmount(paid)
+      : (debt > 0 && paid === 0 ? 'PAY' : formatCompactAmount(paid));
+    const payBtnStyle = (!isPaidFull && debt > 0 && paid === 0)
+      ? 'background:rgba(56,189,248,0.16); color:#38bdf8; border-color:rgba(56,189,248,0.5);'
+      : '';
 
     const tr = document.createElement('tr');
     const studentDisplayName = cleanStudentName(s.name);
+    const batchLabel = getStudentBatchLabel(s);
     tr.innerHTML = `
-      <td class="td-student-name" title="${studentDisplayName}">${studentDisplayName}</td>
+      <td class="td-batch-col" title="Batch ${batchLabel}">${batchLabel}</td>
+      <td class="td-student-name super-hdr-divider" title="${studentDisplayName}">${renderSmartStudentName(studentDisplayName)}</td>
       <td class="td-fines-count">
         <div class="fines-stepper">
           <button type="button" class="btn-step-minus" data-id="${s.id}" title="Decrease count">−</button>
@@ -3118,12 +3717,12 @@ function renderFinesTable() {
           <button type="button" class="btn-step-plus" data-id="${s.id}" title="Add violation">+</button>
         </div>
       </td>
-      <td class="td-fines-amount" style="color:${amount > 0 ? 'var(--grade-e, #ff0000)' : '#94a3b8'};">
-        ${formatCompactAmount(amount)}
+      <td class="td-fines-amount" style="color:${debt > 0 ? 'var(--grade-e, #ff0000)' : '#94a3b8'};">
+        ${formatCompactAmount(debt)}
       </td>
       <td class="td-fines-paid">
-        <button type="button" class="btn-fines-pay-pill ${isPaidFull ? 'paid-full' : ''}" data-id="${s.id}" title="Record payment">
-          ${formatCompactAmount(paid)}
+        <button type="button" class="btn-fines-pay-pill ${isPaidFull ? 'paid-full' : ''}" data-id="${s.id}" style="${payBtnStyle}" title="Record payment (${formatCompactAmount(paid)} paid)">
+          ${payBtnLabel}
         </button>
       </td>
     `;
@@ -3156,21 +3755,45 @@ function stepFinesViolation(studentId, delta) {
     localStorage.setItem('topscore_fines_data', JSON.stringify(Array.from(_violationsMap.entries())));
   } catch (_) {}
 
-  // Sync to Supabase if a live session is active
-  if (_activeSession && isUuid(_activeSession.id) && isUuid(studentId)) {
+  // Sync to Supabase if a live session is active (or queue if offline)
+  if (_activeSession && isUuid(studentId)) {
     const sessionId = _activeSession.id;
-    _sb.from('language_violations')
-      .upsert({
-        session_id: sessionId,
-        student_id: studentId,
+    const isLocalSession = typeof sessionId === 'string' && sessionId.startsWith('sess_');
+    if (isUuid(sessionId) || isLocalSession) {
+      const violPayload = {
+        sessionId,
+        studentId,
         word_count: viol.word_count,
         fine_amount: viol.fine_amount,
         paid_amount: viol.paid_amount || 0,
         updated_at: new Date().toISOString()
-      }, { onConflict: 'session_id,student_id', ignoreDuplicates: false })
-      .then(({ error }) => {
-        if (error) console.warn('[TUTOR FINES] Supabase upsert error (stepFines):', error.message);
-      });
+      };
+      const dedupeKey = `viol_${sessionId}_${studentId}`;
+      if (isLocalSession || (typeof navigator !== 'undefined' && !navigator.onLine)) {
+        enqueueTutorSync({ type: 'VIOLATION_UPSERT', dedupeKey, payload: violPayload });
+      } else {
+        _sb.from('language_violations')
+          .upsert({
+            session_id: sessionId,
+            student_id: studentId,
+            word_count: viol.word_count,
+            fine_amount: viol.fine_amount,
+            paid_amount: viol.paid_amount || 0,
+            updated_at: violPayload.updated_at
+          }, { onConflict: 'session_id,student_id', ignoreDuplicates: false })
+          .then(({ error }) => {
+            if (error) {
+              console.warn('[TUTOR FINES] Supabase upsert error (stepFines):', error.message);
+              if (isNetworkError(error)) {
+                enqueueTutorSync({ type: 'VIOLATION_UPSERT', dedupeKey, payload: violPayload });
+              }
+            }
+          })
+          .catch(() => {
+            enqueueTutorSync({ type: 'VIOLATION_UPSERT', dedupeKey, payload: violPayload });
+          });
+      }
+    }
   }
 
   renderFinesTable();
@@ -3228,41 +3851,67 @@ function confirmPayment() {
     localStorage.setItem('topscore_fines_data', JSON.stringify(Array.from(_violationsMap.entries())));
   } catch (_) {}
 
-  // Sync payment update to Supabase if a live session is active
-  if (_activeSession && isUuid(_activeSession.id) && isUuid(_selectedStudentForPayment)) {
+  // Sync payment update to Supabase if a live session is active (or queue if offline)
+  if (_activeSession && isUuid(_selectedStudentForPayment)) {
     const sessionId = _activeSession.id;
-    const studentId = _selectedStudentForPayment;
-    const method = _selectedPayMethod || 'CASH';
-    const tutorDbId = isUuid(_currentTutor?.db_id) ? _currentTutor.db_id : null;
-    _sb.from('language_violations')
-      .upsert({
-        session_id: sessionId,
-        student_id: studentId,
+    const isLocalSession = typeof sessionId === 'string' && sessionId.startsWith('sess_');
+    if (isUuid(sessionId) || isLocalSession) {
+      const studentId = _selectedStudentForPayment;
+      const method = _selectedPayMethod || 'CASH';
+      const tutorDbId = isUuid(_currentTutor?.db_id) ? _currentTutor.db_id : null;
+      const nowIso = new Date().toISOString();
+      const payPayload = {
+        sessionId,
+        studentId,
         word_count: viol.word_count,
         fine_amount: viol.fine_amount,
         paid_amount: viol.paid_amount,
-        updated_at: new Date().toISOString()
-      }, { onConflict: 'session_id,student_id', ignoreDuplicates: false })
-      .select('id')
-      .single()
-      .then(({ data, error }) => {
-        if (error) {
-          console.warn('[TUTOR FINES] Supabase upsert error (confirmPayment):', error.message);
-          return;
-        }
-        if (data?.id) {
-          _sb.from('language_violation_payments').insert({
-            violation_id: data.id,
+        amount,
+        payment_method: method,
+        received_by_tutor_id: tutorDbId,
+        updated_at: nowIso,
+        paid_at: nowIso
+      };
+      if (isLocalSession || (typeof navigator !== 'undefined' && !navigator.onLine)) {
+        enqueueTutorSync({ type: 'VIOLATION_PAYMENT', payload: payPayload });
+      } else {
+        _sb.from('language_violations')
+          .upsert({
+            session_id: sessionId,
             student_id: studentId,
-            amount,
-            payment_method: method,
-            received_by_tutor_id: tutorDbId,
-            paid_at: new Date().toISOString()
-          }).then(({ error: payErr }) => {
-            if (payErr) console.warn('[TUTOR FINES] Payment history insert warning:', payErr.message);
+            word_count: viol.word_count,
+            fine_amount: viol.fine_amount,
+            paid_amount: viol.paid_amount,
+            updated_at: nowIso
+          }, { onConflict: 'session_id,student_id', ignoreDuplicates: false })
+          .select('id')
+          .single()
+          .then(({ data, error }) => {
+            if (error) {
+              console.warn('[TUTOR FINES] Supabase upsert error (confirmPayment):', error.message);
+              if (isNetworkError(error)) {
+                enqueueTutorSync({ type: 'VIOLATION_PAYMENT', payload: payPayload });
+              }
+              return;
+            }
+            if (data?.id) {
+              _sb.from('language_violation_payments').insert({
+                violation_id: data.id,
+                student_id: studentId,
+                amount,
+                payment_method: method,
+                received_by_tutor_id: tutorDbId,
+                paid_at: nowIso
+              }).then(({ error: payErr }) => {
+                if (payErr) console.warn('[TUTOR FINES] Payment history insert warning:', payErr.message);
+              });
+            }
+          })
+          .catch(() => {
+            enqueueTutorSync({ type: 'VIOLATION_PAYMENT', payload: payPayload });
           });
-        }
-      });
+      }
+    }
   }
 
   document.getElementById('modal-payment')?.classList.add('hidden');
@@ -3276,83 +3925,7 @@ function confirmPayment() {
  * 25. Render Payment Table (English Area Settlement Ledger)
  */
 function renderPaymentTable() {
-  // 1. Update Active Level Pill
-  document.querySelectorAll('#tutor-bottom-level-bar .btn-bottom-level, #payment-level-filter-bar .btn-level-pill').forEach(btn => {
-    btn.classList.toggle('active', parseInt(btn.dataset.level, 10) === _finesLevelNumber);
-  });
-
-  // 2. Load Students for Fines Level
-  const students = getStudentsForLevel(_finesLevelNumber);
-
-  // 3. Compute Totals for Payment
-  let totalFine = 0, totalPaid = 0, totalDebt = 0;
-  students.forEach(s => {
-    const viol = _violationsMap.get(s.id) || { word_count: 0, fine_amount: 0, paid_amount: 0, debt_amount: 0 };
-    totalFine += (viol.fine_amount || 0);
-    totalPaid += (viol.paid_amount || 0);
-    totalDebt += Math.max(0, (viol.fine_amount || 0) - (viol.paid_amount || 0));
-  });
-
-  const payTotalEl = document.getElementById('kpi-pay-total');
-  const payPaidEl = document.getElementById('kpi-pay-paid');
-  const payDebtEl = document.getElementById('kpi-pay-debt');
-
-  if (payTotalEl) payTotalEl.textContent = formatCompactAmount(totalFine);
-  if (payPaidEl) payPaidEl.textContent = formatCompactAmount(totalPaid);
-  if (payDebtEl) payDebtEl.textContent = formatCompactAmount(totalDebt);
-
-  // 4. Render Table Body
-  const tbody = document.getElementById('tbody-payment-matrix');
-  if (!tbody) return;
-  tbody.innerHTML = '';
-
-  if (students.length === 0) {
-    const tr = document.createElement('tr');
-    tr.innerHTML = `
-      <td colspan="4" class="table-empty-row" style="text-align:center; padding: 36px 12px !important; color: #94a3b8; font-size: 12px; font-weight: 700;">
-        No active students enrolled in Level ${_finesLevelNumber}
-      </td>
-    `;
-    tbody.appendChild(tr);
-    return;
-  }
-
-  students.forEach(s => {
-    const viol = _violationsMap.get(s.id) || { word_count: 0, fine_amount: 0, paid_amount: 0, debt_amount: 0 };
-    const debt = Math.max(0, (viol.fine_amount || 0) - (viol.paid_amount || 0));
-    const paid = viol.paid_amount || 0;
-    const isPaidFull = paid > 0 && debt === 0;
-
-    const tr = document.createElement('tr');
-    const studentDisplayName = cleanStudentName(s.name);
-    tr.innerHTML = `
-      <td class="td-student-name" title="${studentDisplayName}">${studentDisplayName}</td>
-      <td class="td-pay-debt" style="text-align:right; font-weight:700; color:${debt > 0 ? 'var(--grade-e, #ff0000)' : '#94a3b8'};">
-        ${formatCompactAmount(debt)}
-      </td>
-      <td class="td-pay-paid" style="text-align:right; font-weight:700; color:${paid > 0 ? 'var(--grade-a, #00c000)' : '#94a3b8'};">
-        ${formatCompactAmount(paid)}
-      </td>
-      <td class="td-pay-action" style="text-align:center;">
-        ${debt > 0 ? `
-          <button type="button" class="btn-fines-pay-pill" data-id="${s.id}" title="Record payment">
-            PAY
-          </button>
-        ` : (isPaidFull ? `
-          <span style="color:var(--grade-a, #00c000); font-weight:800; font-size:12px;" title="Paid in Full">PAID ★</span>
-        ` : `
-          <span style="color:var(--clr-text-muted, #94a3b8); font-weight:700; font-size:12px;" title="No Outstanding Debt">CLEAR</span>
-        `)}
-      </td>
-    `;
-
-    tr.querySelector('.btn-fines-pay-pill')?.addEventListener('click', (e) => {
-      e.stopPropagation();
-      openPaymentModal(s.id);
-    });
-
-    tbody.appendChild(tr);
-  });
+  // Unified into renderFinesTable() (single English Area Fines & Payment ledger)
 }
 
 /**

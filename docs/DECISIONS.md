@@ -2604,3 +2604,26 @@ Sebelumnya halaman hasil ujian (`result.html` / `js/result.js` / `css/result.css
 ### Consequences
 - Seluruh aturan Result Page (`AGENTS.md` §2.41, `.agents/rules/ui-invariants.md` §5.6, `.antigravityrules` #19) terdokumentasi utuh secara persisten agar konsistensi UI dan perilaku terjaga pada sesi pengembangan berikutnya.
 
+---
+
+## DECISION-090: Adaptive Student Name Abbreviation Invariant (Full Name First, Middle-First Priority, Anti-All-Initials Guard & Bali/Sasak/Islam/Jawa Dictionaries SSOT)
+
+### Context
+Banyak siswa memiliki nama panjang (3–5 kata, termasuk gelar/awalan budaya Bali, Sasak, Islam, dan Jawa). Penyingkatan statis terlalu dini merusak keterbacaan di layar lega, sementara nama tanpa penyingkatan terpotong `...` di kolom tabel sempit, wizard, Tutor Desk, dan mobile Student Area.
+
+### Decision
+1. **Full Name First (Only Abbreviate on Overflow)**:
+   - Seluruh tampilan nama siswa di Admin, Tutor Desk, dan Student Area (`CEC` & `TOP`) menggunakan `renderSmartStudentName()` (`js/api.js`) dengan auto-fit berbasis lebar kontainer aktual (`autoFitStudentNames` via `MutationObserver` & `resize`). Jika ruang muat, nama tampil **lengkap utuh**; jika meluber, disingkat bertahap hingga pas dan nama lengkap tersimpan di tooltip `title`.
+2. **Priority Order & Anti-All-Initials Guard**:
+   - Urutan penyingkatan di `formatMatrixStudentName()`: **Nama Tengah** (`X.`, kanan ke kiri) $\to$ **Nama Depan / Awalan** $\to$ **Nama Belakang**.
+   - Guard mutlak: minimal **1 kata penuh** non-inisial wajib selalu tersisa (`I` dan `Ni` tidak dihitung sebagai kata penuh) agar nama **tidak pernah** berubah menjadi inisial semua.
+3. **Cultural & Religious Dictionaries**:
+   - **Islam**: `Ahmad`/`Achmad`/`Akhmad`/`Ahmat` $\to$ `A.`, `Muhammad` & variasi (`Muhamad`, `Mohammad`, `Mohamad`, `Mochammad`, `Mochamad`, `Muhammada`, `Moch.`, `Moh.`, `Muh.`) $\to$ `M.`, `Abdul`/`Abdur`/`Abdu` $\to$ `Abd.`, `Siti` $\to$ `St.`, `Haji` $\to$ `H.`, `Hajjah`/`Hajah` $\to$ `Hj.`.
+   - **Sasak**: `Lalu` $\to$ `L.`, `Baiq` $\to$ `Bq.`, `Dende` $\to$ `Dd.`, `Mamiq` $\to$ `Mq.`, `Datu` $\to$ `Dt.`, `Raden` $\to$ `R.`.
+   - **Bali**: `Ida Bagus` $\to$ `I.B.`, `Ida Ayu` $\to$ `I.A.`, `Anak Agung` $\to$ `A.A.`, `I/Ni Gusti` $\to$ `I/Ni Gst.`, `Cokorda`/`Tjokorda` $\to$ `Cok.`/`Tjok.`, `Dewa` $\to$ `Dw.`, `Desak` $\to$ `Dsk.`, serta `Wayan` (`Wyn.`), `Putu` (`Pt.`), `Gede` (`Gd.`), `Made` (`Md.`), `Kadek` (`Kd.`), `Nengah` (`Ng.`), `Nyoman` (`Nym.`), `Komang` (`Km.`), `Ketut` (`Kt.`).
+   - **Jawa**: `Raden Mas` $\to$ `R.M.`, `Raden Ajeng` $\to$ `R.A.`, `Raden Roro` $\to$ `R.R.`, `Raden Ngabehi` $\to$ `R.Ng.`, `Kanjeng Raden` $\to$ `K.R.`, `Raden` $\to$ `R.`.
+
+### Consequences
+- Tercatat resmi sebagai SSOT di `AGENTS.md` §2.23.1, `.agents/rules/ui-invariants.md` §2.8.1, dan `docs/DECISIONS.md` (`DECISION-090`).
+
+

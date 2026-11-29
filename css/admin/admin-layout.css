@@ -623,7 +623,7 @@ body.tenant-top #divider-c-d {
   height: 40px !important;
   min-height: 40px !important;
   max-height: 40px !important;
-  padding: 0 16px;
+  padding: 0 20px;
   box-sizing: border-box;
   background: rgba(15, 23, 42, 0.85);
   -webkit-backdrop-filter: blur(12px);
@@ -665,12 +665,12 @@ body.tenant-top #divider-c-d {
 .topbar-tab-folder {
   flex: 1 1 0;
   min-width: 0;
-  height: 38px;
+  height: 40px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding: 0 16px;
+  padding: 0 20px;
   border-radius: 6px 6px 0 0;
   background: rgba(255, 255, 255, 0.02);
   border: 1px solid rgba(255, 255, 255, 0.08);
@@ -780,7 +780,7 @@ body.tenant-top #divider-c-d {
   height: 40px !important;
   min-height: 40px !important;
   max-height: 40px !important;
-  padding: 0 16px !important;
+  padding: 0 20px !important;
   box-sizing: border-box !important;
   background: #0f172a !important;
   border-top: 1px solid rgba(255, 255, 255, 0.08) !important;
@@ -834,8 +834,8 @@ body.tenant-top #divider-c-d {
   height: 30px !important;
   min-height: 30px !important;
   max-height: 30px !important;
-  line-height: 28px !important;
-  padding: 0 12px !important;
+  line-height: 30px !important;
+  padding: 0 10px !important;
   font-size: 12px !important;
   font-weight: 700 !important;
   white-space: nowrap !important;
@@ -993,7 +993,7 @@ body.tenant-top #divider-c-d {
 .btn-sm {
   padding: 0.35rem 0.65rem;
   font-size: 12px;
-  min-height: 32px;
+  min-height: 30px;
 }
 
 @media (pointer: coarse) {
@@ -1101,7 +1101,7 @@ body.tenant-top #divider-c-d {
 }
 
 .pill-filter-btn {
-  padding: 4px 12px;
+  padding: 4px 10px;
   border-radius: var(--fm-radius-sm);
   font-size: 12px;
   font-weight: 600;
@@ -1183,7 +1183,7 @@ body.tenant-top #divider-c-d {
     height: 50px !important;
     min-height: 50px !important;
     max-height: 50px !important;
-    padding: 0 12px !important;
+    padding: 0 10px !important;
     flex-wrap: nowrap !important;
     gap: 8px !important;
   }
@@ -1206,7 +1206,7 @@ body.tenant-top #divider-c-d {
   .topbar-tab-card {
     flex: 0 0 auto;
     min-width: 130px;
-    height: 38px;
+    height: 40px;
     padding: 0 10px;
   }
 
@@ -1498,10 +1498,10 @@ textarea.form-control {
   background: #0f172a !important;
   border: 1px solid rgba(255, 255, 255, 0.15) !important;
   border-radius: 8px !important;
-  padding: 0 16px !important;
-  height: 38px !important;
-  min-height: 38px !important;
-  max-height: 38px !important;
+  padding: 0 20px !important;
+  height: 40px !important;
+  min-height: 40px !important;
+  max-height: 40px !important;
   color: var(--fm-text-primary, #f8fafc) !important;
   font-family: var(--fm-font-sans, 'Inter', sans-serif) !important;
   font-size: 12px !important;
@@ -1813,7 +1813,7 @@ div#class-analytics-grid,
   align-items: center !important;
   justify-content: center !important;
   text-align: center !important;
-  padding: 0 16px !important;
+  padding: 0 20px !important;
   font-family: 'Inter', sans-serif !important;
   font-size: 12px !important;
   font-weight: 700 !important;
@@ -1923,12 +1923,12 @@ div#class-analytics-grid,
   background: rgba(15, 23, 42, 0.85);
   border: 1px solid rgba(255, 255, 255, 0.1);
   border-radius: 8px;
-  padding: 10px 14px;
+  padding: 10px 10px;
   display: flex;
   justify-content: space-between;
   align-items: center;
   flex-wrap: wrap;
-  gap: 12px;
+  gap: 10px;
 }
 
 /* Phase 398: Test Blueprint Super-Headers & Answer Type Badges */
@@ -2024,8 +2024,8 @@ div#class-analytics-grid,
 .datagrid-drawer-footer button {
   height: 40px !important;
   min-height: 40px !important;
-  line-height: 38px !important;
-  padding: 0 16px !important;
+  line-height: 40px !important;
+  padding: 0 20px !important;
   font-size: 12px !important;
   font-weight: 600 !important;
   border-radius: 4px !important;
@@ -2049,7 +2049,7 @@ div#class-analytics-grid,
   box-sizing: border-box !important;
   display: flex !important;
   align-items: center !important;
-  padding: 0 12px !important;
+  padding: 0 10px !important;
 }
 
 

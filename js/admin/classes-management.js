@@ -840,6 +840,12 @@ export async function loadClassLearningPath(classId) {
       initialSortKey: 'order',
       initialSortAsc: true,
       bulkActions: false,  // Rule 13: Checkbox columns purged
+      superHeaders: [
+        { label: 'TEST IDENTITY', colspan: 4, color: '#38bdf8' },
+        { label: 'CONFIGURATION', colspan: 5, color: '#f8fafc' },
+        { label: 'PASS & CONTENT', colspan: 4, color: '#a5b4fc' },
+        { label: 'GOVERNANCE', colspan: 2, color: '#f8fafc' }
+      ],
       customBulkActions: [
         {
           label: 'Publish Selected',

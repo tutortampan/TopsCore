@@ -636,7 +636,7 @@ body.tenant-top #divider-c-d {
   height: 40px !important;
   min-height: 40px !important;
   max-height: 40px !important;
-  padding: 0 16px;
+  padding: 0 20px;
   box-sizing: border-box;
   background: rgba(15, 23, 42, 0.85);
   -webkit-backdrop-filter: blur(12px);
@@ -678,12 +678,12 @@ body.tenant-top #divider-c-d {
 .topbar-tab-folder {
   flex: 1 1 0;
   min-width: 0;
-  height: 38px;
+  height: 40px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding: 0 16px;
+  padding: 0 20px;
   border-radius: 6px 6px 0 0;
   background: rgba(255, 255, 255, 0.02);
   border: 1px solid rgba(255, 255, 255, 0.08);
@@ -793,7 +793,7 @@ body.tenant-top #divider-c-d {
   height: 40px !important;
   min-height: 40px !important;
   max-height: 40px !important;
-  padding: 0 16px !important;
+  padding: 0 20px !important;
   box-sizing: border-box !important;
   background: #0f172a !important;
   border-top: 1px solid rgba(255, 255, 255, 0.08) !important;
@@ -847,8 +847,8 @@ body.tenant-top #divider-c-d {
   height: 30px !important;
   min-height: 30px !important;
   max-height: 30px !important;
-  line-height: 28px !important;
-  padding: 0 12px !important;
+  line-height: 30px !important;
+  padding: 0 10px !important;
   font-size: 12px !important;
   font-weight: 700 !important;
   white-space: nowrap !important;
@@ -1006,7 +1006,7 @@ body.tenant-top #divider-c-d {
 .btn-sm {
   padding: 0.35rem 0.65rem;
   font-size: 12px;
-  min-height: 32px;
+  min-height: 30px;
 }
 
 @media (pointer: coarse) {
@@ -1114,7 +1114,7 @@ body.tenant-top #divider-c-d {
 }
 
 .pill-filter-btn {
-  padding: 4px 12px;
+  padding: 4px 10px;
   border-radius: var(--fm-radius-sm);
   font-size: 12px;
   font-weight: 600;
@@ -1196,7 +1196,7 @@ body.tenant-top #divider-c-d {
     height: 50px !important;
     min-height: 50px !important;
     max-height: 50px !important;
-    padding: 0 12px !important;
+    padding: 0 10px !important;
     flex-wrap: nowrap !important;
     gap: 8px !important;
   }
@@ -1219,7 +1219,7 @@ body.tenant-top #divider-c-d {
   .topbar-tab-card {
     flex: 0 0 auto;
     min-width: 130px;
-    height: 38px;
+    height: 40px;
     padding: 0 10px;
   }
 
@@ -1511,10 +1511,10 @@ textarea.form-control {
   background: #0f172a !important;
   border: 1px solid rgba(255, 255, 255, 0.15) !important;
   border-radius: 8px !important;
-  padding: 0 16px !important;
-  height: 38px !important;
-  min-height: 38px !important;
-  max-height: 38px !important;
+  padding: 0 20px !important;
+  height: 40px !important;
+  min-height: 40px !important;
+  max-height: 40px !important;
   color: var(--fm-text-primary, #f8fafc) !important;
   font-family: var(--fm-font-sans, 'Inter', sans-serif) !important;
   font-size: 12px !important;
@@ -1826,7 +1826,7 @@ div#class-analytics-grid,
   align-items: center !important;
   justify-content: center !important;
   text-align: center !important;
-  padding: 0 16px !important;
+  padding: 0 20px !important;
   font-family: 'Inter', sans-serif !important;
   font-size: 12px !important;
   font-weight: 700 !important;
@@ -1936,12 +1936,12 @@ div#class-analytics-grid,
   background: rgba(15, 23, 42, 0.85);
   border: 1px solid rgba(255, 255, 255, 0.1);
   border-radius: 8px;
-  padding: 10px 14px;
+  padding: 10px 10px;
   display: flex;
   justify-content: space-between;
   align-items: center;
   flex-wrap: wrap;
-  gap: 12px;
+  gap: 10px;
 }
 
 /* Phase 398: Test Blueprint Super-Headers & Answer Type Badges */
@@ -2037,8 +2037,8 @@ div#class-analytics-grid,
 .datagrid-drawer-footer button {
   height: 40px !important;
   min-height: 40px !important;
-  line-height: 38px !important;
-  padding: 0 16px !important;
+  line-height: 40px !important;
+  padding: 0 20px !important;
   font-size: 12px !important;
   font-weight: 600 !important;
   border-radius: 4px !important;
@@ -2062,7 +2062,7 @@ div#class-analytics-grid,
   box-sizing: border-box !important;
   display: flex !important;
   align-items: center !important;
-  padding: 0 12px !important;
+  padding: 0 10px !important;
 }
 
 /* --- [MODULE: admin-tables.css] --- */
@@ -2085,7 +2085,7 @@ div#class-analytics-grid,
   border-radius: var(--fm-radius-md, 8px);
   overflow-x: hidden !important;
   overflow-y: auto;
-  max-height: calc(100vh - 215px);
+  max-height: calc(100vh - 220px);
   min-height: 200px;
   position: relative;
   margin-bottom: 0 !important;
@@ -2455,7 +2455,7 @@ th.sub-hdr:not(:last-child):not(.super-hdr-divider):not(.col-test-theme-grade):n
   align-items: center;
   justify-content: center;
   width: 22px;
-  height: 22px;
+  height: 20px;
   border-radius: var(--fm-radius-sm);
   font-size: 12px;
   font-weight: 800;
@@ -2591,8 +2591,8 @@ th.sub-hdr:not(:last-child):not(.super-hdr-divider):not(.col-test-theme-grade):n
 }
 
 .datagrid-pagination .btn {
-  min-width: 28px;
-  height: 28px;
+  min-width: 30px;
+  height: 30px;
   padding: 0 6px;
   font-size: 12px;
 }
@@ -2644,12 +2644,12 @@ th.sub-hdr:not(:last-child):not(.super-hdr-divider):not(.col-test-theme-grade):n
 
 .topscore-loading-center .spinner {
   width: 34px !important;
-  height: 34px !important;
+  height: 30px !important;
   border: 3px solid rgba(255, 255, 255, 0.12) !important;
   border-top-color: #38bdf8 !important;
   border-radius: 50% !important;
   animation: spin 0.8s linear infinite !important;
-  margin-bottom: 14px !important;
+  margin-bottom: 10px !important;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35) !important;
 }
 
@@ -2700,7 +2700,7 @@ th.sub-hdr:not(:last-child):not(.super-hdr-divider):not(.col-test-theme-grade):n
 
 .spinner {
   width: 28px;
-  height: 28px;
+  height: 30px;
   border: 2.5px solid var(--fm-border-medium);
   border-top-color: var(--fm-accent-tactical);
   border-radius: 50%;
@@ -2762,7 +2762,7 @@ input[type="checkbox"], input[type="radio"] {
   font-size: 12px !important;
   letter-spacing: 0.04em !important;
   padding: 4px 8px !important;
-  height: 24px !important;
+  height: 20px !important;
   border-bottom: 1px solid rgba(255, 255, 255, 0.1) !important;
   border-right: 1px solid rgba(255, 255, 255, 0.06);
 }
@@ -2825,7 +2825,7 @@ input[type="checkbox"], input[type="radio"] {
   align-items: center !important;
   justify-content: space-between !important;
   flex-wrap: nowrap !important;
-  padding: 0 14px !important;
+  padding: 0 10px !important;
   flex-shrink: 0 !important;
   width: calc(100% + 20px) !important;
   margin-left: -10px !important;
@@ -3065,7 +3065,7 @@ table td .pill-empty,
   display: flex !important;
   flex-direction: column !important;
   overflow: hidden !important;
-  --matrix-row-height: 28px;
+  --matrix-row-height: 30px;
   --matrix-font-size: 12px;
   --matrix-badge-font: 12px;
   --matrix-cell-padding: 3px 4px;
@@ -3150,8 +3150,8 @@ body.sidebar-collapsed .admin-main {
 }
 
 #class-attendance-grid tbody tr {
-  height: var(--matrix-row-height, 28px);
-  max-height: var(--matrix-row-height, 28px);
+  height: var(--matrix-row-height, 30px);
+  max-height: var(--matrix-row-height, 30px);
 }
 
 #class-attendance-grid tbody tr:hover {
@@ -3159,7 +3159,7 @@ body.sidebar-collapsed .admin-main {
 }
 
 #class-attendance-grid tbody td {
-  height: var(--matrix-row-height, 26px);
+  height: var(--matrix-row-height, 30px);
   padding: var(--matrix-cell-padding, 1px 1px) !important;
   font-size: 12px;
   vertical-align: middle;
@@ -4242,9 +4242,9 @@ th.col-subhdr-status * {
   align-items: center !important;
   justify-content: center !important;
   width: 19px !important;
-  height: 19px !important;
+  height: 20px !important;
   min-width: 19px !important;
-  min-height: 19px !important;
+  min-height: 20px !important;
   border-radius: 50% !important;
   font-size: 12px !important;
   font-weight: 800 !important;
@@ -4317,9 +4317,9 @@ th.col-subhdr-status * {
   font-weight: 900 !important;
   font-size: 12px !important;
   width: 19px !important;
-  height: 19px !important;
+  height: 20px !important;
   min-width: 19px !important;
-  min-height: 19px !important;
+  min-height: 20px !important;
   border-radius: 50% !important;
   line-height: 1 !important;
   border: 1px solid rgba(255, 255, 255, 0.5) !important;
@@ -4345,7 +4345,7 @@ th.col-subhdr-status * {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 14px;
+  padding: 0 10px;
   background: #0f172a;
   border-top: 1px solid var(--fm-border-subtle, rgba(255, 255, 255, 0.08));
   border-bottom: none !important;
@@ -4457,7 +4457,7 @@ th.col-subhdr-status * {
   height: 30px !important;
   min-height: 30px !important;
   max-height: 30px !important;
-  line-height: 28px !important;
+  line-height: 30px !important;
   box-sizing: border-box !important;
   padding: 0 6px !important;
   font-size: 12px !important;
@@ -4472,9 +4472,9 @@ th.col-subhdr-status * {
   letter-spacing: 0.03em !important;
   white-space: nowrap !important;
   transition: all 0.15s ease !important;
-  width: 95px !important;
-  min-width: 95px !important;
-  max-width: 95px !important;
+  width: 100px !important;
+  min-width: 100px !important;
+  max-width: 100px !important;
 }
 
 .btn-subpanel-nav:hover,
@@ -4538,7 +4538,7 @@ body.class-manual-edit-on td.col-theme-topic-att {
 body.class-manual-edit-on .input-matrix-rep-rate {
   width: 100% !important;
   height: 100% !important;
-  min-height: 28px !important;
+  min-height: 30px !important;
   background: transparent !important;
   border: none !important;
   outline: none !important;
@@ -4621,7 +4621,7 @@ tfoot.datagrid-tfoot,
   display: flex;
   align-items: center;
   gap: 8px;
-  height: 38px;
+  height: 40px;
   box-sizing: border-box;
 }
 
@@ -4629,11 +4629,11 @@ tfoot.datagrid-tfoot,
 .table-toolbar-unified input[type="text"],
 .table-toolbar-unified input[type="search"],
 .table-toolbar-unified select {
-  height: 38px !important;
-  min-height: 38px !important;
-  max-height: 38px !important;
+  height: 40px !important;
+  min-height: 40px !important;
+  max-height: 40px !important;
   box-sizing: border-box !important;
-  padding: 0 12px !important;
+  padding: 0 10px !important;
   font-size: 12px !important;
   border-radius: var(--fm-radius-sm, 6px) !important;
   background: var(--fm-bg-input, #090D16) !important;
@@ -4653,10 +4653,10 @@ tfoot.datagrid-tfoot,
 
 .toolbar-btn-38,
 .table-toolbar-unified .btn {
-  height: 38px !important;
-  min-height: 38px !important;
-  max-height: 38px !important;
-  padding: 0 14px !important;
+  height: 40px !important;
+  min-height: 40px !important;
+  max-height: 40px !important;
+  padding: 0 10px !important;
   display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;
@@ -4759,7 +4759,7 @@ tfoot.datagrid-tfoot,
 }
 
 .smart-empty-btn {
-  padding: 4px 12px;
+  padding: 4px 10px;
   font-size: 12px;
   font-weight: 600;
   border-radius: 6px;
@@ -5537,7 +5537,7 @@ button[data-edit-level]:hover {
   line-height: 1;
   flex-shrink: 0;
   width: 36px;
-  height: 36px;
+  height: 40px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -5592,8 +5592,8 @@ button[data-edit-level]:hover {
 .section-tab-bar[data-tabs="6"] { grid-template-columns: repeat(6, minmax(0, 1fr)); }
 
 .section-tab {
-  min-height: 68px;
-  max-height: 68px;
+  min-height: 70px;
+  max-height: 70px;
   padding: 0.75rem 1rem;
   border-radius: var(--fm-radius-md, 8px);
   border: 1px solid var(--fm-border-subtle);
@@ -5637,7 +5637,7 @@ button[data-edit-level]:hover {
   line-height: 1;
   flex-shrink: 0;
   width: 36px;
-  height: 36px;
+  height: 40px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -5933,7 +5933,7 @@ button[data-edit-level]:hover {
 
 .purge-confirm-input {
   width: 100%;
-  padding: 10px 14px;
+  padding: 10px 10px;
   background: rgba(0, 0, 0, 0.4);
   border: 1px solid var(--clr-danger);
   border-radius: 8px;
@@ -6102,7 +6102,7 @@ button[data-edit-level]:hover {
 
 .curriculum-inst-avatar {
   width: 48px;
-  height: 48px;
+  height: 50px;
   border-radius: 8px;
   background: linear-gradient(135deg, var(--clr-primary, #38bdf8), var(--grade-star, #a855f7));
   color: #fff;
@@ -6531,7 +6531,7 @@ body.global-edit-mode-on .vault-edit-input {
   color: #ffffff !important;
   font-size: 12px !important;
   line-height: 1.4 !important;
-  height: 26px !important;
+  height: 30px !important;
   padding: 2px 6px !important;
   width: 100% !important;
   box-sizing: border-box !important;
@@ -6789,7 +6789,7 @@ body.global-edit-mode-on .vault-edit-input:focus {
   .admin-content:has(#programs-grid-container),
   .admin-content:has(#batches-grid-container),
   .admin-content:has(#class-datagrid-container) {
-    height: calc(100vh - 50px - var(--fm-bottom-tab-h, 56px)) !important;
+    height: calc(100vh - 50px - var(--fm-bottom-tab-h, 60px)) !important;
     padding: 4px 6px 0 6px !important;
   }
 }
@@ -6803,9 +6803,9 @@ body.global-edit-mode-on .vault-edit-input:focus {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 6px 12px;
+  padding: 6px 10px;
   margin-bottom: 8px;
-  height: 38px;
+  height: 40px;
   background: var(--fm-bg-panel, #0F172A);
   border: 1px solid var(--fm-border-subtle, rgba(255, 255, 255, 0.08));
   border-radius: var(--fm-radius-md, 8px);
@@ -6813,9 +6813,9 @@ body.global-edit-mode-on .vault-edit-input:focus {
 }
 
 .students-filter-bar-slim select.form-input-slim {
-  padding: 2px 24px 2px 8px;
+  padding: 2px 20px 2px 8px;
   font-size: 12px;
-  height: 28px;
+  height: 30px;
   width: auto;
   min-width: 140px;
   max-width: 220px;
@@ -6855,7 +6855,7 @@ body.global-edit-mode-on .vault-edit-input:focus {
   border: 1px solid var(--fm-border-subtle, rgba(255, 255, 255, 0.08));
   border-bottom: 2px solid transparent;
   color: var(--clr-text-2, #94a3b8);
-  padding: 8px 18px;
+  padding: 8px 20px;
   font-size: 12px;
   font-weight: 600;
   cursor: pointer;
@@ -6969,7 +6969,7 @@ body.global-edit-mode-on .vault-edit-input:focus {
 .card-block-row-buttons {
   display: flex !important;
   gap: 8px !important;
-  height: 38px !important;
+  height: 40px !important;
   align-items: stretch !important;
 }
 
@@ -7169,7 +7169,7 @@ body.global-edit-mode-on .vault-edit-input:focus {
   font-size: 12px !important;
   letter-spacing: 0.04em !important;
   width: 100% !important;
-  height: 34px !important;
+  height: 30px !important;
   border-radius: 6px !important;
   display: flex !important;
   align-items: center !important;
@@ -7186,7 +7186,7 @@ body.global-edit-mode-on .vault-edit-input:focus {
   font-size: 12px !important;
   letter-spacing: 0.04em !important;
   width: 100% !important;
-  height: 34px !important;
+  height: 30px !important;
   border-radius: 6px !important;
   display: flex !important;
   align-items: center !important;
@@ -7231,7 +7231,7 @@ body.global-edit-mode-on .vault-edit-input:focus {
   font-size: 12px !important;
   letter-spacing: 0.03em !important;
   width: 100% !important;
-  height: 36px !important;
+  height: 40px !important;
   border-radius: 6px !important;
   display: flex !important;
   align-items: center !important;
@@ -7278,7 +7278,7 @@ body.global-edit-mode-on .vault-edit-input:focus {
 }
 
 .live-monitor-table thead th {
-  padding: 11px 14px;
+  padding: 10px 10px;
   font-size: 12px;
   font-weight: 800;
   color: #94a3b8;
@@ -7323,7 +7323,7 @@ body.global-edit-mode-on .vault-edit-input:focus {
 }
 
 .live-table-row td {
-  padding: 8px 14px;
+  padding: 8px 10px;
   vertical-align: middle;
   border-bottom: 1px solid rgba(255, 255, 255, 0.06);
   white-space: nowrap;
@@ -7371,8 +7371,8 @@ body.global-edit-mode-on .vault-edit-input:focus {
 .btn-session-edit-time,
 .btn-session-time {
   height: 30px;
-  line-height: 28px;
-  padding: 0 12px;
+  line-height: 30px;
+  padding: 0 10px;
   font-size: 12px;
   font-weight: 700;
   background: rgba(255, 255, 255, 0.03) !important;
@@ -7523,7 +7523,7 @@ body.role-tutor .col-manual-input {
 
 .attendance-grid-table thead tr:nth-child(2) th {
   top: 30px !important;
-  height: 38px !important;
+  height: 40px !important;
   background: #0b1120 !important;
   border-bottom: 2px solid rgba(255, 255, 255, 0.25) !important;
   border-right: 1px solid rgba(255, 255, 255, 0.08) !important;
@@ -7621,7 +7621,7 @@ body.role-tutor .col-manual-input {
 }
 
 .attendance-grid-table tbody td {
-  height: 34px !important;
+  height: 30px !important;
   padding: 2px 6px !important;
   border-bottom: 1px solid rgba(255, 255, 255, 0.05) !important;
   border-right: 1px solid rgba(255, 255, 255, 0.05) !important;
@@ -7667,7 +7667,7 @@ body.role-tutor .col-manual-input {
   align-items: center !important;
   justify-content: center !important;
   width: 26px !important;
-  height: 24px !important;
+  height: 20px !important;
   border-radius: 4px !important;
   font-weight: 800 !important;
   font-size: 12px !important;
@@ -7722,15 +7722,15 @@ body.role-tutor .col-manual-input {
   display: flex !important;
   align-items: center !important;
   gap: 8px !important;
-  padding: 8px 12px !important;
+  padding: 8px 10px !important;
   background: rgba(15, 23, 42, 0.6) !important;
   border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
   overflow-x: auto !important;
 }
 
 .batch-att-class-btn {
-  height: 28px !important;
-  padding: 0 12px !important;
+  height: 30px !important;
+  padding: 0 10px !important;
   border-radius: 4px !important;
   border: 1px solid rgba(255, 255, 255, 0.1) !important;
   background: rgba(255, 255, 255, 0.04) !important;
@@ -7825,7 +7825,7 @@ table td .grade-circle.grade-circle-s,
 /* Live Monitor Filter Tabs */
 .live-filter-btn {
   height: 30px !important;
-  line-height: 28px !important;
+  line-height: 30px !important;
   padding: 0 10px !important;
   font-size: 12px !important;
   font-weight: 700 !important;
@@ -7915,7 +7915,7 @@ table td .grade-circle.grade-circle-s,
   justify-content: flex-start !important; /* Left-aligned SSOT */
   text-align: left !important;
   margin-bottom: 0 !important;
-  padding: 0 16px !important;
+  padding: 0 20px !important;
   border-bottom: 1.5px solid rgba(255, 255, 255, 0.16) !important;
   border-left: 4px solid var(--theme-hex, #38bdf8) !important;
   background: linear-gradient(90deg, rgba(var(--theme-rgb, 56, 189, 248), 0.38) 0%, rgba(var(--theme-rgb, 56, 189, 248), 0.12) 55%, rgba(15, 23, 42, 0.95) 100%) !important;
@@ -7997,14 +7997,14 @@ table td .grade-circle.grade-circle-s,
   justify-content: flex-start !important;
   text-align: left !important;
   margin: 0 !important;
-  gap: 12px !important;
+  gap: 10px !important;
   max-width: 100% !important;
 }
 
 /* Icon Container (34px) */
 .title-icon-box {
   width: 34px !important;
-  height: 34px !important;
+  height: 30px !important;
   border-radius: 8px !important;
   display: inline-flex !important;
   align-items: center !important;
@@ -8076,7 +8076,7 @@ table td .grade-circle.grade-circle-s,
   display: flex !important;
   align-items: center !important;
   justify-content: space-between !important;
-  padding: 0 16px !important;
+  padding: 0 20px !important;
   box-sizing: border-box !important;
   border-top: 1.5px solid rgba(255, 255, 255, 0.16) !important;
   background: rgba(15, 23, 42, 0.95) !important;
@@ -8089,7 +8089,7 @@ table td .grade-circle.grade-circle-s,
 .modal-footer .btn-modal-close-left,
 .modal-footer .btn-secondary.btn-modal-close-left {
   height: 40px !important;
-  line-height: 38px !important;
+  line-height: 40px !important;
   padding: 0 20px !important;
   font-family: var(--fm-font-display, 'Inter', sans-serif) !important;
   font-size: 12px !important;
@@ -8126,8 +8126,8 @@ table td .grade-circle.grade-circle-s,
 .modal-footer .btn-primary,
 .bulk-edit-save-btn {
   height: 40px !important;
-  line-height: 38px !important;
-  padding: 0 22px !important;
+  line-height: 40px !important;
+  padding: 0 20px !important;
   font-family: var(--fm-font-display, 'Inter', sans-serif) !important;
   font-size: 12px !important;
   font-weight: 800 !important;
@@ -8167,8 +8167,8 @@ table td .grade-circle.grade-circle-s,
 .modal-footer .btn-danger,
 #delete-confirm-btn {
   height: 40px !important;
-  line-height: 38px !important;
-  padding: 0 22px !important;
+  line-height: 40px !important;
+  padding: 0 20px !important;
   font-family: var(--fm-font-display, 'Inter', sans-serif) !important;
   font-size: 12px !important;
   font-weight: 800 !important;
@@ -8205,8 +8205,8 @@ table td .grade-circle.grade-circle-s,
 .btn-cta-warning,
 .modal-footer .btn-warning {
   height: 40px !important;
-  line-height: 38px !important;
-  padding: 0 22px !important;
+  line-height: 40px !important;
+  padding: 0 20px !important;
   font-family: var(--fm-font-display, 'Inter', sans-serif) !important;
   font-size: 12px !important;
   font-weight: 800 !important;
@@ -8252,8 +8252,8 @@ table td .grade-circle.grade-circle-s,
   align-items: center !important;
   justify-content: flex-end !important;
   gap: 10px !important;
-  margin-top: 14px !important;
-  padding: 10px 16px !important;
+  margin-top: 10px !important;
+  padding: 10px 20px !important;
   border-top: 1px solid var(--clr-border, rgba(255, 255, 255, 0.08)) !important;
   flex-shrink: 0 !important;
 }
@@ -8270,7 +8270,7 @@ table td .grade-circle.grade-circle-s,
   display: flex !important;
   align-items: center !important;
   justify-content: space-between !important;
-  padding: 0 16px !important;
+  padding: 0 20px !important;
   background: rgba(15, 23, 42, 0.6) !important;
   border-bottom: 1px solid var(--clr-border, rgba(255, 255, 255, 0.08)) !important;
   flex-shrink: 0 !important;
@@ -8287,7 +8287,7 @@ table td .grade-circle.grade-circle-s,
   height: 30px !important;
   min-height: 30px !important;
   max-height: 30px !important;
-  line-height: 28px !important;
+  line-height: 30px !important;
   padding: 0 10px !important;
   font-size: 12px !important;
   box-sizing: border-box !important;
@@ -8423,7 +8423,7 @@ table td .grade-circle.grade-circle-s,
 
 .purge-confirm-input {
   width: 100%;
-  padding: 10px 14px;
+  padding: 10px 10px;
   background: rgba(0, 0, 0, 0.4);
   border: 1px solid var(--clr-danger);
   border-radius: 8px;
@@ -8512,7 +8512,7 @@ table td .grade-circle.grade-circle-s,
   border: none;
   border-bottom: 2px solid transparent;
   color: var(--fm-text-secondary, #94a3b8);
-  padding: 10px 16px;
+  padding: 10px 20px;
   font-size: 12px;
   font-weight: 600;
   cursor: pointer;
@@ -8539,7 +8539,7 @@ table td .grade-circle.grade-circle-s,
   background: rgba(255, 255, 255, 0.02);
   border: 1px solid var(--fm-border-subtle, rgba(255, 255, 255, 0.08));
   border-radius: 10px;
-  padding: 10px 14px;
+  padding: 10px 10px;
   display: flex;
   flex-direction: column;
   gap: 2px;
@@ -8575,7 +8575,7 @@ table td .grade-circle.grade-circle-s,
 }
 
 .dossier-modal-toolbar {
-  padding: 10px 18px;
+  padding: 10px 20px;
   background: rgba(255, 255, 255, 0.03);
   border-bottom: 1px solid var(--fm-border-subtle, rgba(255, 255, 255, 0.08));
   display: flex;
@@ -8597,7 +8597,7 @@ table td .grade-circle.grade-circle-s,
   background: #ffffff;
   color: #0f172a;
   border-radius: 8px;
-  padding: 32px 36px;
+  padding: 30px 40px;
   box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
   font-family: 'Inter', sans-serif;
   line-height: 1.45;
@@ -8629,7 +8629,7 @@ table td .grade-circle.grade-circle-s,
   text-transform: uppercase;
   font-size: 16px;
   letter-spacing: 0.04em;
-  padding: 10px 16px;
+  padding: 10px 20px;
   border-bottom: 2px solid #cbd5e1;
   border-right: none;
   border-left: none;
@@ -8638,7 +8638,7 @@ table td .grade-circle.grade-circle-s,
 }
 
 .dossier-table td {
-  padding: 12px 16px;
+  padding: 10px 20px;
   border-bottom: 1px solid #e2e8f0;
   border-right: none;
   border-left: none;
@@ -8770,10 +8770,10 @@ table td .grade-circle.grade-circle-s,
 .student-actions-cell .student-action-btn,
 .actions-col button,
 .student-actions-cell button {
-  width: 32px !important;
-  height: 32px !important;
-  min-width: 32px !important;
-  min-height: 32px !important;
+  width: 30px !important;
+  height: 30px !important;
+  min-width: 30px !important;
+  min-height: 30px !important;
   padding: 0 !important;
   display: inline-flex !important;
   align-items: center !important;
@@ -8837,9 +8837,9 @@ table td .grade-circle.grade-circle-s,
 .admin-user-chip .btn-logout {
   margin-left: auto !important;
   font-size: 12px !important;
-  height: 28px !important;
-  width: 28px !important;
-  min-height: 28px !important;
+  height: 30px !important;
+  width: 30px !important;
+  min-height: 30px !important;
   padding: 0 !important;
   display: flex !important;
   align-items: center !important;
@@ -8866,7 +8866,7 @@ table td .grade-circle.grade-circle-s,
   max-height: 88vh !important;
   display: flex !important;
   flex-direction: column !important;
-  padding: 24px !important;
+  padding: 20px !important;
 }
 
 .modal-header-bordered {
@@ -8926,7 +8926,7 @@ table td .grade-circle.grade-circle-s,
 }
 
 .pt-16 {
-  padding-top: 16px !important;
+  padding-top: 20px !important;
 }
 
 .datagrid-drawer-close-btn {
@@ -8937,7 +8937,7 @@ table td .grade-circle.grade-circle-s,
 
 .modal-box-add-class {
   max-width: 480px !important;
-  padding: 24px !important;
+  padding: 20px !important;
 }
 
 .modal-header-add-class {
@@ -9076,7 +9076,7 @@ table td .grade-circle.grade-circle-s,
 
 .bulk-edit-checkbox {
   width: 18px !important;
-  height: 18px !important;
+  height: 20px !important;
   cursor: pointer !important;
 }
 
@@ -9165,7 +9165,7 @@ table td .grade-circle.grade-circle-s,
   color: var(--grade-c) !important;
   font-weight: 700 !important;
   font-size: 12px !important;
-  height: 24px !important;
+  height: 20px !important;
   line-height: 1 !important;
   display: inline-flex !important;
   align-items: center !important;
@@ -9231,7 +9231,7 @@ table td .grade-circle.grade-circle-s,
   to { opacity: 1; transform: scale(1) translateY(0); }
 }
 .prereq-override-header {
-  padding: 14px 18px;
+  padding: 10px 20px;
   background: linear-gradient(180deg, rgba(245, 158, 11, 0.12), rgba(245, 158, 11, 0.02));
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
   display: flex;
@@ -9239,7 +9239,7 @@ table td .grade-circle.grade-circle-s,
   justify-content: space-between;
 }
 .prereq-override-body {
-  padding: 16px 18px;
+  padding: 20px 20px;
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -9247,7 +9247,7 @@ table td .grade-circle.grade-circle-s,
   overflow-y: auto;
 }
 .prereq-override-footer {
-  padding: 12px 18px;
+  padding: 10px 20px;
   background: rgba(15, 23, 42, 0.95);
   border-top: 1px solid rgba(255, 255, 255, 0.08);
   display: flex;
@@ -9289,7 +9289,7 @@ table td .grade-circle.grade-circle-s,
 .tac-slide-drawer.open { transform: translateX(0) !important; }
 
 .tac-drawer-head {
-  padding: 16px 20px !important;
+  padding: 20px 20px !important;
   border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
   display: flex !important;
   align-items: center !important;
@@ -9365,7 +9365,7 @@ table td .grade-circle.grade-circle-s,
   text-transform: uppercase !important;
   font-size: 12px !important;
   letter-spacing: 0.4px !important;
-  padding: 8px 12px !important;
+  padding: 8px 10px !important;
   text-align: left !important;
   position: sticky !important;
   top: 0 !important;
@@ -9373,14 +9373,14 @@ table td .grade-circle.grade-circle-s,
   border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
 }
 .tac-pacing-table td {
-  padding: 8px 12px !important;
+  padding: 8px 10px !important;
   border-bottom: 1px solid rgba(255, 255, 255, 0.04) !important;
   vertical-align: middle !important;
 }
 .tac-pacing-table tr:hover td { background: rgba(255, 255, 255, 0.025) !important; }
 
 .tac-drawer-footer {
-  padding: 12px 20px !important;
+  padding: 10px 20px !important;
   border-top: 1px solid rgba(255, 255, 255, 0.08) !important;
   display: flex !important;
   align-items: center !important;
@@ -9532,7 +9532,7 @@ table td .grade-circle.grade-circle-s,
   justify-content: center !important;
   gap: 1px !important;
   line-height: 1.1 !important;
-  min-height: 24px !important;
+  min-height: 20px !important;
 }
 
 .asm-rep-badge {
@@ -9577,14 +9577,14 @@ table td .grade-circle.grade-circle-s,
   font-size: 12px;
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  padding: 10px 12px;
+  padding: 10px 10px;
   border-bottom: 1.5px solid rgba(255, 255, 255, 0.12);
   text-align: center;
   white-space: nowrap;
 }
 
 .topic-attempts-table td {
-  padding: 12px;
+  padding: 10px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.06);
   color: #e2e8f0;
   text-align: center;
@@ -9672,7 +9672,7 @@ body.class-manual-edit-on .input-matrix-task-progress {
   padding: 2px 6px !important;
   width: 100% !important;
   height: 100% !important;
-  min-height: 26px !important;
+  min-height: 30px !important;
   line-height: 1.2 !important;
   box-sizing: border-box !important;
 }
@@ -9835,7 +9835,7 @@ body.global-edit-mode-on .admin-standard-table td select {
   border-radius: 0 !important;
   border: none !important;
   background: transparent !important;
-  height: 28px !important;
+  height: 30px !important;
   font-size: 12px !important;
   padding: 2px 6px !important;
   box-shadow: none !important;
@@ -9946,9 +9946,9 @@ body.global-edit-mode-off .banner-brand-content {
 .table-toolbar-32,
 .table-toolbar-unified,
 .workspace-filter-toolbar {
-  height: 32px !important;
-  min-height: 32px !important;
-  max-height: 32px !important;
+  height: 30px !important;
+  min-height: 30px !important;
+  max-height: 30px !important;
   display: flex !important;
   align-items: center !important;
   gap: 8px !important;
@@ -9987,8 +9987,8 @@ body.global-edit-mode-off .banner-brand-content {
   height: 30px !important;
   min-height: 30px !important;
   max-height: 30px !important;
-  line-height: 28px !important;
-  padding: 0 12px !important;
+  line-height: 30px !important;
+  padding: 0 10px !important;
   font-size: 12px !important;
   border-radius: 4px !important;
   box-sizing: border-box !important;
@@ -11718,7 +11718,7 @@ body.admin-body[data-theme="dark"] th.col-sticky-2 {
   align-items: center !important;
   justify-content: center !important;
   gap: 4px !important;
-  line-height: 18px !important;
+  line-height: 20px !important;
   text-transform: uppercase !important;
   letter-spacing: 0.03em !important;
   transition: all 0.15s ease !important;

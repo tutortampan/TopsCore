@@ -729,11 +729,11 @@ button:active,
   min-height: 60px !important;
   max-height: 60px !important;
   box-sizing: border-box !important;
-  padding: 10px 16px !important;
+  padding: 10px 20px !important;
   display: flex !important;
   align-items: center !important;
   justify-content: space-between !important;
-  gap: 12px !important;
+  gap: 10px !important;
   border-top: 1px solid rgba(255, 255, 255, 0.08) !important;
   flex-shrink: 0 !important;
 }
@@ -747,10 +747,10 @@ button:active,
 .component-selector-btn-confirm,
 .profile-modal-footer .btn,
 .change-pin-modal-footer .btn {
-  height: 36px !important;
+  height: 40px !important;
   max-height: 40px !important;
-  line-height: 34px !important;
-  padding: 0 16px !important;
+  line-height: 30px !important;
+  padding: 0 20px !important;
   font-size: 14px !important;
   font-weight: 700 !important;
   letter-spacing: 0.04em !important;
@@ -765,8 +765,8 @@ button:active,
 .btn-sm {
   height: 30px !important;
   max-height: 30px !important;
-  line-height: 28px !important;
-  padding: 0 12px !important;
+  line-height: 30px !important;
+  padding: 0 10px !important;
   font-size: 12px !important;
   border-radius: 4px !important;
 }
@@ -903,7 +903,7 @@ select.form-control {
    ============================================================ */
 .spinner {
   width: 24px;
-  height: 24px;
+  height: 20px;
   border: 3px solid var(--clr-border);
   border-top-color: var(--clr-accent-1);
   border-radius: 50%;
@@ -945,12 +945,12 @@ select.form-control {
 
 .topscore-loading-center .spinner {
   width: 34px !important;
-  height: 34px !important;
+  height: 30px !important;
   border: 3px solid rgba(255, 255, 255, 0.12) !important;
   border-top-color: #38bdf8 !important;
   border-radius: 50% !important;
   animation: spin 0.8s linear infinite !important;
-  margin-bottom: 14px !important;
+  margin-bottom: 10px !important;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35) !important;
 }
 
@@ -1005,11 +1005,11 @@ select.form-control {
   align-items: center !important;
   justify-content: center !important;
   gap: var(--space-3, 8px) !important;
-  padding: 0 16px !important;
+  padding: 0 20px !important;
   border-radius: 8px !important;
-  height: 38px !important;
-  min-height: 38px !important;
-  max-height: 38px !important;
+  height: 40px !important;
+  min-height: 40px !important;
+  max-height: 40px !important;
   background: #0f172a !important;
   border: 1px solid rgba(255, 255, 255, 0.15) !important;
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.6) !important;
@@ -1174,12 +1174,12 @@ select.form-control {
 .form-control {
   padding: var(--space-2) var(--space-3);
   font-size: 12px;
-  height: 38px;
+  height: 40px;
 }
 
 textarea.form-control {
   height: auto;
-  min-height: 54px;
+  min-height: 50px;
 }
 
 @media (max-width: 640px) {
@@ -1573,9 +1573,9 @@ tbody tr:last-child td {
   align-items: center !important;
   justify-content: center !important;
   width: 19px !important;
-  height: 19px !important;
+  height: 20px !important;
   min-width: 19px !important;
-  min-height: 19px !important;
+  min-height: 20px !important;
   border-radius: 50% !important;
   font-size: 12px !important;
   font-weight: 800 !important;
@@ -1991,8 +1991,8 @@ table td .grade-circle.grade-circle-s,
     max-width: 100% !important;
     white-space: normal !important;
     height: auto !important;
-    min-height: 38px !important;
-    padding: 6px 12px !important;
+    min-height: 40px !important;
+    padding: 6px 10px !important;
   }
 }
 
@@ -2077,7 +2077,7 @@ body {
   align-items: center !important;
   justify-content: center !important;
   text-align: center !important;
-  padding: 0 16px !important;
+  padding: 0 20px !important;
   font-size: 12px !important;
   font-weight: 700 !important;
   font-family: 'Inter', sans-serif !important;
@@ -2256,7 +2256,7 @@ button:hover .tc-icon,
   display: none;
   align-items: center;
   gap: 8px;
-  padding: 6px 14px;
+  padding: 6px 10px;
   border-radius: 999px;
   font-family: 'Inter', sans-serif;
   font-size: 12px;

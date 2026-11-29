@@ -68,7 +68,7 @@ table td .grade-circle.grade-circle-s,
 /* Live Monitor Filter Tabs */
 .live-filter-btn {
   height: 30px !important;
-  line-height: 28px !important;
+  line-height: 30px !important;
   padding: 0 10px !important;
   font-size: 12px !important;
   font-weight: 700 !important;
@@ -158,7 +158,7 @@ table td .grade-circle.grade-circle-s,
   justify-content: flex-start !important; /* Left-aligned SSOT */
   text-align: left !important;
   margin-bottom: 0 !important;
-  padding: 0 16px !important;
+  padding: 0 20px !important;
   border-bottom: 1.5px solid rgba(255, 255, 255, 0.16) !important;
   border-left: 4px solid var(--theme-hex, #38bdf8) !important;
   background: linear-gradient(90deg, rgba(var(--theme-rgb, 56, 189, 248), 0.38) 0%, rgba(var(--theme-rgb, 56, 189, 248), 0.12) 55%, rgba(15, 23, 42, 0.95) 100%) !important;
@@ -240,14 +240,14 @@ table td .grade-circle.grade-circle-s,
   justify-content: flex-start !important;
   text-align: left !important;
   margin: 0 !important;
-  gap: 12px !important;
+  gap: 10px !important;
   max-width: 100% !important;
 }
 
 /* Icon Container (34px) */
 .title-icon-box {
   width: 34px !important;
-  height: 34px !important;
+  height: 30px !important;
   border-radius: 8px !important;
   display: inline-flex !important;
   align-items: center !important;
@@ -319,7 +319,7 @@ table td .grade-circle.grade-circle-s,
   display: flex !important;
   align-items: center !important;
   justify-content: space-between !important;
-  padding: 0 16px !important;
+  padding: 0 20px !important;
   box-sizing: border-box !important;
   border-top: 1.5px solid rgba(255, 255, 255, 0.16) !important;
   background: rgba(15, 23, 42, 0.95) !important;
@@ -332,7 +332,7 @@ table td .grade-circle.grade-circle-s,
 .modal-footer .btn-modal-close-left,
 .modal-footer .btn-secondary.btn-modal-close-left {
   height: 40px !important;
-  line-height: 38px !important;
+  line-height: 40px !important;
   padding: 0 20px !important;
   font-family: var(--fm-font-display, 'Inter', sans-serif) !important;
   font-size: 12px !important;
@@ -369,8 +369,8 @@ table td .grade-circle.grade-circle-s,
 .modal-footer .btn-primary,
 .bulk-edit-save-btn {
   height: 40px !important;
-  line-height: 38px !important;
-  padding: 0 22px !important;
+  line-height: 40px !important;
+  padding: 0 20px !important;
   font-family: var(--fm-font-display, 'Inter', sans-serif) !important;
   font-size: 12px !important;
   font-weight: 800 !important;
@@ -410,8 +410,8 @@ table td .grade-circle.grade-circle-s,
 .modal-footer .btn-danger,
 #delete-confirm-btn {
   height: 40px !important;
-  line-height: 38px !important;
-  padding: 0 22px !important;
+  line-height: 40px !important;
+  padding: 0 20px !important;
   font-family: var(--fm-font-display, 'Inter', sans-serif) !important;
   font-size: 12px !important;
   font-weight: 800 !important;
@@ -448,8 +448,8 @@ table td .grade-circle.grade-circle-s,
 .btn-cta-warning,
 .modal-footer .btn-warning {
   height: 40px !important;
-  line-height: 38px !important;
-  padding: 0 22px !important;
+  line-height: 40px !important;
+  padding: 0 20px !important;
   font-family: var(--fm-font-display, 'Inter', sans-serif) !important;
   font-size: 12px !important;
   font-weight: 800 !important;
@@ -495,8 +495,8 @@ table td .grade-circle.grade-circle-s,
   align-items: center !important;
   justify-content: flex-end !important;
   gap: 10px !important;
-  margin-top: 14px !important;
-  padding: 10px 16px !important;
+  margin-top: 10px !important;
+  padding: 10px 20px !important;
   border-top: 1px solid var(--clr-border, rgba(255, 255, 255, 0.08)) !important;
   flex-shrink: 0 !important;
 }
@@ -513,7 +513,7 @@ table td .grade-circle.grade-circle-s,
   display: flex !important;
   align-items: center !important;
   justify-content: space-between !important;
-  padding: 0 16px !important;
+  padding: 0 20px !important;
   background: rgba(15, 23, 42, 0.6) !important;
   border-bottom: 1px solid var(--clr-border, rgba(255, 255, 255, 0.08)) !important;
   flex-shrink: 0 !important;
@@ -530,7 +530,7 @@ table td .grade-circle.grade-circle-s,
   height: 30px !important;
   min-height: 30px !important;
   max-height: 30px !important;
-  line-height: 28px !important;
+  line-height: 30px !important;
   padding: 0 10px !important;
   font-size: 12px !important;
   box-sizing: border-box !important;
@@ -666,7 +666,7 @@ table td .grade-circle.grade-circle-s,
 
 .purge-confirm-input {
   width: 100%;
-  padding: 10px 14px;
+  padding: 10px 10px;
   background: rgba(0, 0, 0, 0.4);
   border: 1px solid var(--clr-danger);
   border-radius: 8px;
@@ -755,7 +755,7 @@ table td .grade-circle.grade-circle-s,
   border: none;
   border-bottom: 2px solid transparent;
   color: var(--fm-text-secondary, #94a3b8);
-  padding: 10px 16px;
+  padding: 10px 20px;
   font-size: 12px;
   font-weight: 600;
   cursor: pointer;
@@ -782,7 +782,7 @@ table td .grade-circle.grade-circle-s,
   background: rgba(255, 255, 255, 0.02);
   border: 1px solid var(--fm-border-subtle, rgba(255, 255, 255, 0.08));
   border-radius: 10px;
-  padding: 10px 14px;
+  padding: 10px 10px;
   display: flex;
   flex-direction: column;
   gap: 2px;
@@ -818,7 +818,7 @@ table td .grade-circle.grade-circle-s,
 }
 
 .dossier-modal-toolbar {
-  padding: 10px 18px;
+  padding: 10px 20px;
   background: rgba(255, 255, 255, 0.03);
   border-bottom: 1px solid var(--fm-border-subtle, rgba(255, 255, 255, 0.08));
   display: flex;
@@ -840,7 +840,7 @@ table td .grade-circle.grade-circle-s,
   background: #ffffff;
   color: #0f172a;
   border-radius: 8px;
-  padding: 32px 36px;
+  padding: 30px 40px;
   box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
   font-family: 'Inter', sans-serif;
   line-height: 1.45;
@@ -872,7 +872,7 @@ table td .grade-circle.grade-circle-s,
   text-transform: uppercase;
   font-size: 16px;
   letter-spacing: 0.04em;
-  padding: 10px 16px;
+  padding: 10px 20px;
   border-bottom: 2px solid #cbd5e1;
   border-right: none;
   border-left: none;
@@ -881,7 +881,7 @@ table td .grade-circle.grade-circle-s,
 }
 
 .dossier-table td {
-  padding: 12px 16px;
+  padding: 10px 20px;
   border-bottom: 1px solid #e2e8f0;
   border-right: none;
   border-left: none;
@@ -1013,10 +1013,10 @@ table td .grade-circle.grade-circle-s,
 .student-actions-cell .student-action-btn,
 .actions-col button,
 .student-actions-cell button {
-  width: 32px !important;
-  height: 32px !important;
-  min-width: 32px !important;
-  min-height: 32px !important;
+  width: 30px !important;
+  height: 30px !important;
+  min-width: 30px !important;
+  min-height: 30px !important;
   padding: 0 !important;
   display: inline-flex !important;
   align-items: center !important;
@@ -1080,9 +1080,9 @@ table td .grade-circle.grade-circle-s,
 .admin-user-chip .btn-logout {
   margin-left: auto !important;
   font-size: 12px !important;
-  height: 28px !important;
-  width: 28px !important;
-  min-height: 28px !important;
+  height: 30px !important;
+  width: 30px !important;
+  min-height: 30px !important;
   padding: 0 !important;
   display: flex !important;
   align-items: center !important;
@@ -1109,7 +1109,7 @@ table td .grade-circle.grade-circle-s,
   max-height: 88vh !important;
   display: flex !important;
   flex-direction: column !important;
-  padding: 24px !important;
+  padding: 20px !important;
 }
 
 .modal-header-bordered {
@@ -1169,7 +1169,7 @@ table td .grade-circle.grade-circle-s,
 }
 
 .pt-16 {
-  padding-top: 16px !important;
+  padding-top: 20px !important;
 }
 
 .datagrid-drawer-close-btn {
@@ -1180,7 +1180,7 @@ table td .grade-circle.grade-circle-s,
 
 .modal-box-add-class {
   max-width: 480px !important;
-  padding: 24px !important;
+  padding: 20px !important;
 }
 
 .modal-header-add-class {
@@ -1319,7 +1319,7 @@ table td .grade-circle.grade-circle-s,
 
 .bulk-edit-checkbox {
   width: 18px !important;
-  height: 18px !important;
+  height: 20px !important;
   cursor: pointer !important;
 }
 
@@ -1408,7 +1408,7 @@ table td .grade-circle.grade-circle-s,
   color: var(--grade-c) !important;
   font-weight: 700 !important;
   font-size: 12px !important;
-  height: 24px !important;
+  height: 20px !important;
   line-height: 1 !important;
   display: inline-flex !important;
   align-items: center !important;
@@ -1474,7 +1474,7 @@ table td .grade-circle.grade-circle-s,
   to { opacity: 1; transform: scale(1) translateY(0); }
 }
 .prereq-override-header {
-  padding: 14px 18px;
+  padding: 10px 20px;
   background: linear-gradient(180deg, rgba(245, 158, 11, 0.12), rgba(245, 158, 11, 0.02));
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
   display: flex;
@@ -1482,7 +1482,7 @@ table td .grade-circle.grade-circle-s,
   justify-content: space-between;
 }
 .prereq-override-body {
-  padding: 16px 18px;
+  padding: 20px 20px;
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -1490,7 +1490,7 @@ table td .grade-circle.grade-circle-s,
   overflow-y: auto;
 }
 .prereq-override-footer {
-  padding: 12px 18px;
+  padding: 10px 20px;
   background: rgba(15, 23, 42, 0.95);
   border-top: 1px solid rgba(255, 255, 255, 0.08);
   display: flex;
@@ -1532,7 +1532,7 @@ table td .grade-circle.grade-circle-s,
 .tac-slide-drawer.open { transform: translateX(0) !important; }
 
 .tac-drawer-head {
-  padding: 16px 20px !important;
+  padding: 20px 20px !important;
   border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
   display: flex !important;
   align-items: center !important;
@@ -1608,7 +1608,7 @@ table td .grade-circle.grade-circle-s,
   text-transform: uppercase !important;
   font-size: 12px !important;
   letter-spacing: 0.4px !important;
-  padding: 8px 12px !important;
+  padding: 8px 10px !important;
   text-align: left !important;
   position: sticky !important;
   top: 0 !important;
@@ -1616,14 +1616,14 @@ table td .grade-circle.grade-circle-s,
   border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
 }
 .tac-pacing-table td {
-  padding: 8px 12px !important;
+  padding: 8px 10px !important;
   border-bottom: 1px solid rgba(255, 255, 255, 0.04) !important;
   vertical-align: middle !important;
 }
 .tac-pacing-table tr:hover td { background: rgba(255, 255, 255, 0.025) !important; }
 
 .tac-drawer-footer {
-  padding: 12px 20px !important;
+  padding: 10px 20px !important;
   border-top: 1px solid rgba(255, 255, 255, 0.08) !important;
   display: flex !important;
   align-items: center !important;
@@ -1775,7 +1775,7 @@ table td .grade-circle.grade-circle-s,
   justify-content: center !important;
   gap: 1px !important;
   line-height: 1.1 !important;
-  min-height: 24px !important;
+  min-height: 20px !important;
 }
 
 .asm-rep-badge {
@@ -1820,14 +1820,14 @@ table td .grade-circle.grade-circle-s,
   font-size: 12px;
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  padding: 10px 12px;
+  padding: 10px 10px;
   border-bottom: 1.5px solid rgba(255, 255, 255, 0.12);
   text-align: center;
   white-space: nowrap;
 }
 
 .topic-attempts-table td {
-  padding: 12px;
+  padding: 10px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.06);
   color: #e2e8f0;
   text-align: center;

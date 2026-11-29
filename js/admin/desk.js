@@ -78,26 +78,26 @@ export async function renderRecycleBin(container) {
         if (typeof window.setBottomInfobar !== 'function') return;
         const isEditOn = (typeof document !== 'undefined' && document.body.classList.contains('global-edit-mode-on')) || Boolean(window._globalEditMode);
         const editBtnStyle = isEditOn
-          ? 'height:30px !important;min-height:30px !important;max-height:30px !important;line-height:28px !important;padding:0 12px !important;font-size:12px !important;font-weight:700;border-radius:4px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;background:#38bdf8;border:1px solid #38bdf8;color:#090d16;transition:all 0.15s ease;'
-          : 'height:30px !important;min-height:30px !important;max-height:30px !important;line-height:28px !important;padding:0 12px !important;font-size:12px !important;font-weight:700;border-radius:4px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;background:transparent;border:1px solid #38bdf8;color:#38bdf8;transition:all 0.15s ease;';
+          ? 'height:30px !important;min-height:30px !important;max-height:30px !important;line-height:30px !important;padding:0 10px !important;font-size:12px !important;font-weight:700;border-radius:4px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;background:#38bdf8;border:1px solid #38bdf8;color:#090d16;transition:all 0.15s ease;'
+          : 'height:30px !important;min-height:30px !important;max-height:30px !important;line-height:30px !important;padding:0 10px !important;font-size:12px !important;font-weight:700;border-radius:4px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;background:transparent;border:1px solid #38bdf8;color:#38bdf8;transition:all 0.15s ease;';
         const editBtnLabel = isEditOn
           ? `${getSvgIcon('check-circle', 14)} Done Editing`
           : `${getSvgIcon('edit', 14)} Edit Mode`;
 
         const leftHtml = `
           <div class="d-flex gap-1 align-center" id="recycle-type-tabs" style="flex-wrap:nowrap;">
-            <button type="button" class="btn ${currentFilterType === 'all' ? 'btn-primary' : 'btn-secondary'} btn-sm recycle-tab-btn" data-type="all" style="height:30px !important;min-height:30px !important;max-height:30px !important;line-height:28px !important;padding:0 10px !important;font-size:12px !important;font-weight:600;border-radius:4px;cursor:pointer;">All Entities</button>
-            <button type="button" class="btn ${currentFilterType === 'students' ? 'btn-primary' : 'btn-secondary'} btn-sm recycle-tab-btn" data-type="students" style="height:30px !important;min-height:30px !important;max-height:30px !important;line-height:28px !important;padding:0 10px !important;font-size:12px !important;font-weight:600;border-radius:4px;cursor:pointer;">Students</button>
-            <button type="button" class="btn ${currentFilterType === 'programs' ? 'btn-primary' : 'btn-secondary'} btn-sm recycle-tab-btn" data-type="programs" style="height:30px !important;min-height:30px !important;max-height:30px !important;line-height:28px !important;padding:0 10px !important;font-size:12px !important;font-weight:600;border-radius:4px;cursor:pointer;">Classes</button>
-            <button type="button" class="btn ${currentFilterType === 'tests' ? 'btn-primary' : 'btn-secondary'} btn-sm recycle-tab-btn" data-type="tests" style="height:30px !important;min-height:30px !important;max-height:30px !important;line-height:28px !important;padding:0 10px !important;font-size:12px !important;font-weight:600;border-radius:4px;cursor:pointer;">Tests</button>
-            <button type="button" class="btn ${currentFilterType === 'vocabulary_vault' ? 'btn-primary' : 'btn-secondary'} btn-sm recycle-tab-btn" data-type="vocabulary_vault" style="height:30px !important;min-height:30px !important;max-height:30px !important;line-height:28px !important;padding:0 10px !important;font-size:12px !important;font-weight:600;border-radius:4px;cursor:pointer;">Vocabulary</button>
+            <button type="button" class="btn ${currentFilterType === 'all' ? 'btn-primary' : 'btn-secondary'} btn-sm recycle-tab-btn" data-type="all" style="height:30px !important;min-height:30px !important;max-height:30px !important;line-height:30px !important;padding:0 10px !important;font-size:12px !important;font-weight:600;border-radius:4px;cursor:pointer;">All Entities</button>
+            <button type="button" class="btn ${currentFilterType === 'students' ? 'btn-primary' : 'btn-secondary'} btn-sm recycle-tab-btn" data-type="students" style="height:30px !important;min-height:30px !important;max-height:30px !important;line-height:30px !important;padding:0 10px !important;font-size:12px !important;font-weight:600;border-radius:4px;cursor:pointer;">Students</button>
+            <button type="button" class="btn ${currentFilterType === 'programs' ? 'btn-primary' : 'btn-secondary'} btn-sm recycle-tab-btn" data-type="programs" style="height:30px !important;min-height:30px !important;max-height:30px !important;line-height:30px !important;padding:0 10px !important;font-size:12px !important;font-weight:600;border-radius:4px;cursor:pointer;">Classes</button>
+            <button type="button" class="btn ${currentFilterType === 'tests' ? 'btn-primary' : 'btn-secondary'} btn-sm recycle-tab-btn" data-type="tests" style="height:30px !important;min-height:30px !important;max-height:30px !important;line-height:30px !important;padding:0 10px !important;font-size:12px !important;font-weight:600;border-radius:4px;cursor:pointer;">Tests</button>
+            <button type="button" class="btn ${currentFilterType === 'vocabulary_vault' ? 'btn-primary' : 'btn-secondary'} btn-sm recycle-tab-btn" data-type="vocabulary_vault" style="height:30px !important;min-height:30px !important;max-height:30px !important;line-height:30px !important;padding:0 10px !important;font-size:12px !important;font-weight:600;border-radius:4px;cursor:pointer;">Vocabulary</button>
           </div>
         `;
         const rightHtml = `
           <div style="display:flex;align-items:center;gap:10px;white-space:nowrap;">
             <span class="badge badge-info" id="recycle-total-chip" style="font-size:12px;font-weight:700;">${items.length} Soft-Deleted</span>
             <button type="button" class="btn btn-sm" id="recycle-toggle-edit-mode" style="${editBtnStyle}" title="Toggle Master Edit Mode (Excel Gridlines)">${editBtnLabel}</button>
-            <button type="button" class="btn btn-secondary btn-sm" id="recycle-refresh-all-btn" style="height:30px !important;min-height:30px !important;max-height:30px !important;line-height:28px !important;padding:0 12px !important;font-size:12px !important;font-weight:700;border-radius:4px;display:inline-flex;align-items:center;gap:5px;cursor:pointer;">
+            <button type="button" class="btn btn-secondary btn-sm" id="recycle-refresh-all-btn" style="height:30px !important;min-height:30px !important;max-height:30px !important;line-height:30px !important;padding:0 10px !important;font-size:12px !important;font-weight:700;border-radius:4px;display:inline-flex;align-items:center;gap:5px;cursor:pointer;">
               ${getSvgIcon('refresh', 14)} Refresh Vault
             </button>
           </div>
@@ -143,11 +143,15 @@ export async function renderRecycleBin(container) {
     }
 
     let html = `
-      <table class="table w-100">
-        <thead>
-          <tr>
+      <table class="table w-100 datagrid-table">
+        <thead class="datagrid-thead has-super-headers">
+          <tr class="datagrid-super-header-row" style="height:30px;">
+            <th colspan="2" class="super-hdr super-hdr-divider" style="text-align:center; color:#38bdf8;">RECORD IDENTITY</th>
+            <th colspan="2" class="super-hdr" style="text-align:center; color:#f8fafc;">DELETION &amp; RESTORE</th>
+          </tr>
+          <tr class="datagrid-sub-header-row">
             <th style="width:110px;">ENTITY TYPE</th>
-            <th>NAME / DESCRIPTION</th>
+            <th class="super-hdr-divider">NAME / DESCRIPTION</th>
             <th class="text-center" style="width:180px;">DELETED AT</th>
             <th class="text-right" style="width:190px;">ACTIONS</th>
           </tr>
@@ -170,10 +174,10 @@ export async function renderRecycleBin(container) {
           </td>
           <td class="text-center text-sm text-muted" style="font-size:12px;">${item.deleted_at ? new Date(item.deleted_at).toLocaleString() : '&mdash;'}</td>
           <td class="text-right">
-            <button class="btn btn-secondary btn-sm btn-restore-item" data-table="${item._table}" data-id="${item.id}" data-name="${escapeHtml(item._name)}" title="Restore to active view" style="height:26px;font-size:12px;padding:0 8px;">
+            <button class="btn btn-secondary btn-sm btn-restore-item" data-table="${item._table}" data-id="${item.id}" data-name="${escapeHtml(item._name)}" title="Restore to active view" style="height:30px;font-size:12px;padding:0 8px;">
               Restore
             </button>
-            <button class="btn btn-danger btn-sm btn-purge-item" data-table="${item._table}" data-id="${item.id}" data-name="${escapeHtml(item._name)}" title="Permanently delete from database" style="height:26px;font-size:12px;padding:0 8px;margin-left:4px;">
+            <button class="btn btn-danger btn-sm btn-purge-item" data-table="${item._table}" data-id="${item.id}" data-name="${escapeHtml(item._name)}" title="Permanently delete from database" style="height:30px;font-size:12px;padding:0 8px;margin-left:4px;">
               Purge
             </button>
           </td>
@@ -476,6 +480,11 @@ export async function renderAuditLog(area) {
           initialSortKey: 'created_at',
           initialSortAsc: false,
           bulkActions: false,
+          superHeaders: [
+            { label: 'EVENT ORIGIN', colspan: 2, color: '#38bdf8' },
+            { label: 'AUDIT ACTION', colspan: 2, color: '#f8fafc' },
+            { label: 'CONTEXT & PAYLOAD', colspan: 1, color: '#a5b4fc' }
+          ],
           emptyStateHtml: `<div class="p-5 text-center text-muted">No audit events match the selected criteria.</div>`
         });
         applyFilters();
@@ -493,7 +502,7 @@ export async function renderAuditLog(area) {
 
     const leftHtml = `
       <div style="display:flex;align-items:center;gap:10px;flex-wrap:nowrap;">
-        <select id="audit-filter-action" style="height:30px !important;min-height:30px !important;max-height:30px !important;line-height:28px !important;font-size:12px;background:rgba(0,0,0,0.3);border:1px solid rgba(255,255,255,0.15);color:#f8fafc;border-radius:4px;padding:0 8px;outline:none;">
+        <select id="audit-filter-action" style="height:30px !important;min-height:30px !important;max-height:30px !important;line-height:30px !important;font-size:12px;background:rgba(0,0,0,0.3);border:1px solid rgba(255,255,255,0.15);color:#f8fafc;border-radius:4px;padding:0 8px;outline:none;">
           <option value="" ${currentCat === '' ? 'selected' : ''}>All Categories</option>
           <option value="AUTH" ${currentCat === 'AUTH' ? 'selected' : ''}>Logins &amp; Auth</option>
           <option value="CRUD" ${currentCat === 'CRUD' ? 'selected' : ''}>CRUD Actions</option>
@@ -504,7 +513,7 @@ export async function renderAuditLog(area) {
           <span style="position:absolute;left:8px;top:50%;transform:translateY(-50%);color:#94a3b8;font-size:12px;display:inline-flex;align-items:center;pointer-events:none;">
             ${getSvgIcon('search', 12)}
           </span>
-          <input type="text" id="audit-search-input" placeholder="Search actor, entity, action..." value="${escapeHtml(currentSearch)}" style="padding:0 8px 0 26px;font-size:12px;height:30px !important;min-height:30px !important;max-height:30px !important;line-height:28px !important;background:rgba(0,0,0,0.3);border:1px solid rgba(255,255,255,0.15);color:#f8fafc;border-radius:4px;width:240px;outline:none;box-sizing:border-box;" />
+          <input type="text" id="audit-search-input" placeholder="Search actor, entity, action..." value="${escapeHtml(currentSearch)}" style="padding:0 8px 0 30px;font-size:12px;height:30px !important;min-height:30px !important;max-height:30px !important;line-height:30px !important;background:rgba(0,0,0,0.3);border:1px solid rgba(255,255,255,0.15);color:#f8fafc;border-radius:4px;width:240px;outline:none;box-sizing:border-box;" />
         </div>
         <button type="button" class="btn btn-ghost btn-sm" id="audit-reset-btn" style="height:30px;font-size:12px;color:#94a3b8;padding:0 8px;">Reset</button>
       </div>
@@ -512,8 +521,8 @@ export async function renderAuditLog(area) {
 
     const isEditOn = (typeof document !== 'undefined' && document.body.classList.contains('global-edit-mode-on')) || Boolean(window._globalEditMode);
     const editBtnStyle = isEditOn
-      ? 'height:30px !important;min-height:30px !important;max-height:30px !important;line-height:28px !important;padding:0 12px !important;font-size:12px !important;font-weight:700;border-radius:4px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;background:#38bdf8;border:1px solid #38bdf8;color:#090d16;transition:all 0.15s ease;'
-      : 'height:30px !important;min-height:30px !important;max-height:30px !important;line-height:28px !important;padding:0 12px !important;font-size:12px !important;font-weight:700;border-radius:4px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;background:transparent;border:1px solid #38bdf8;color:#38bdf8;transition:all 0.15s ease;';
+      ? 'height:30px !important;min-height:30px !important;max-height:30px !important;line-height:30px !important;padding:0 10px !important;font-size:12px !important;font-weight:700;border-radius:4px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;background:#38bdf8;border:1px solid #38bdf8;color:#090d16;transition:all 0.15s ease;'
+      : 'height:30px !important;min-height:30px !important;max-height:30px !important;line-height:30px !important;padding:0 10px !important;font-size:12px !important;font-weight:700;border-radius:4px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;background:transparent;border:1px solid #38bdf8;color:#38bdf8;transition:all 0.15s ease;';
     const editBtnLabel = isEditOn
       ? `${getSvgIcon('check-circle', 14)} Done Editing`
       : `${getSvgIcon('edit', 14)} Edit Mode`;
@@ -522,7 +531,7 @@ export async function renderAuditLog(area) {
       <div style="display:flex;align-items:center;gap:10px;white-space:nowrap;">
         <span class="badge badge-info" id="audit-count-chip" style="font-size:12px;font-weight:700;">${count} Events</span>
         <button type="button" class="btn btn-sm" id="audit-toggle-edit-mode" style="${editBtnStyle}" title="Toggle Master Edit Mode (Excel Gridlines)">${editBtnLabel}</button>
-        <button type="button" class="btn btn-secondary btn-sm" id="audit-refresh-btn" style="height:30px !important;min-height:30px !important;max-height:30px !important;line-height:28px !important;padding:0 12px !important;font-size:12px !important;font-weight:700;border-radius:4px;display:inline-flex;align-items:center;gap:5px;cursor:pointer;">
+        <button type="button" class="btn btn-secondary btn-sm" id="audit-refresh-btn" style="height:30px !important;min-height:30px !important;max-height:30px !important;line-height:30px !important;padding:0 10px !important;font-size:12px !important;font-weight:700;border-radius:4px;display:inline-flex;align-items:center;gap:5px;cursor:pointer;">
           ${getSvgIcon('refresh', 14)} Refresh Logs
         </button>
       </div>
@@ -618,7 +627,7 @@ export async function renderDataHealth(container) {
             Detect students registered under duplicate records. Safely merge duplicate profiles, transferring historical attempts to the authoritative ID.
           </p>
         </div>
-        <button class="btn btn-primary btn-sm" id="btn-health-scan-students" style="width:100%;height:32px;font-size:12px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:6px;">
+        <button class="btn btn-primary btn-sm" id="btn-health-scan-students" style="width:100%;height:30px;font-size:12px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:6px;">
           ${getSvgIcon('search', 14)} Scan Students
         </button>
       </div>
@@ -637,7 +646,7 @@ export async function renderDataHealth(container) {
             Identify duplicate questions across the centralized question bank or within the same test to maintain question uniqueness.
           </p>
         </div>
-        <button class="btn btn-warning btn-sm" id="btn-health-scan-questions" style="width:100%;height:32px;font-size:12px;font-weight:700;color:#000;display:inline-flex;align-items:center;justify-content:center;gap:6px;">
+        <button class="btn btn-warning btn-sm" id="btn-health-scan-questions" style="width:100%;height:30px;font-size:12px;font-weight:700;color:#000;display:inline-flex;align-items:center;justify-content:center;gap:6px;">
           ${getSvgIcon('search', 14)} Scan Questions
         </button>
       </div>
@@ -656,7 +665,7 @@ export async function renderDataHealth(container) {
             Audit foreign key integrity. Identify unlinked attempt answers, progress records missing students, and Tests with dangling references.
           </p>
         </div>
-        <button class="btn btn-tactical btn-sm" id="btn-health-scan-orphans" style="width:100%;height:32px;font-size:12px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:6px;">
+        <button class="btn btn-tactical btn-sm" id="btn-health-scan-orphans" style="width:100%;height:30px;font-size:12px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:6px;">
           ${getSvgIcon('search', 14)} Scan Integrity
         </button>
       </div>
@@ -678,22 +687,22 @@ export async function renderDataHealth(container) {
         <span class="badge badge-warning" style="font-weight: 700; font-size: 12px;">Domain D Maintenance</span>
       </div>
 
-      <div class="d-flex align-center gap-3 flex-wrap mt-3" style="background: rgba(255, 255, 255, 0.02); padding: 14px; border-radius: 8px; border: 1px solid rgba(255, 255, 255, 0.06);">
+      <div class="d-flex align-center gap-3 flex-wrap mt-3" style="background: rgba(255, 255, 255, 0.02); padding: 10px; border-radius: 8px; border: 1px solid rgba(255, 255, 255, 0.06);">
         <div style="flex: 1; min-width: 260px;">
           <label class="form-label text-xs fw-700 text-muted mb-1" style="display: block;">Select Target Test</label>
-          <select class="form-control" id="recalibrator-Test-select" style="height: 38px;">
+          <select class="form-control" id="recalibrator-Test-select" style="height: 40px;">
             <option value="">&mdash; Choose an Test to Recalibrate &mdash;</option>
           </select>
         </div>
-        <div class="d-flex gap-2 align-end" style="padding-top: 18px;">
-          <button class="btn btn-primary" id="btn-preview-recal" disabled style="height: 38px;">${getSvgIcon('search', 14)} Preview Recalibration</button>
-          <button class="btn btn-tactical" id="btn-apply-recal" disabled style="height: 38px; font-weight: 700;">${getSvgIcon('zap', 14)} Apply Recalibration</button>
+        <div class="d-flex gap-2 align-end" style="padding-top: 20px;">
+          <button class="btn btn-primary" id="btn-preview-recal" disabled style="height: 40px;">${getSvgIcon('search', 14)} Preview Recalibration</button>
+          <button class="btn btn-tactical" id="btn-apply-recal" disabled style="height: 40px; font-weight: 700;">${getSvgIcon('zap', 14)} Apply Recalibration</button>
         </div>
       </div>
 
       <!-- Metrics Overview Panel -->
       <div id="recal-metrics-panel" class="hidden mt-4">
-        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px;">
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px;">
           <div class="glass-card p-3 text-center">
             <div class="text-xs text-muted mb-1">Total Questions</div>
             <div class="fw-700" style="font-size: 20px;" id="recal-metric-questions">0</div>
@@ -1017,8 +1026,8 @@ export async function renderDataHealth(container) {
                 <td class="text-center fw-700 ${isScoreUp ? 'text-success' : isScoreDown ? 'text-danger' : ''}">${item.newScore}</td>
                 <td class="text-center text-muted">${item.oldPercentage}%</td>
                 <td class="text-center fw-700 ${isScoreUp ? 'text-success' : isScoreDown ? 'text-danger' : ''}">${item.newPercentage}%</td>
-                <td class="text-center"><span class="grade-badge grade-${item.oldGrade}" style="width:24px;height:24px;font-size: 12px;display:inline-flex;align-items:center;justify-content:center;line-height:1;">${oldSymbol}</span></td>
-                <td class="text-center"><span class="grade-badge grade-${item.newGrade}" style="width:24px;height:24px;font-size: 12px;display:inline-flex;align-items:center;justify-content:center;line-height:1;">${newSymbol}</span></td>
+                <td class="text-center"><span class="grade-badge grade-${item.oldGrade}" style="width:24px;height:20px;font-size: 12px;display:inline-flex;align-items:center;justify-content:center;line-height:1;">${oldSymbol}</span></td>
+                <td class="text-center"><span class="grade-badge grade-${item.newGrade}" style="width:24px;height:20px;font-size: 12px;display:inline-flex;align-items:center;justify-content:center;line-height:1;">${newSymbol}</span></td>
                 <td class="text-center">${statusBadge}</td>
                 <td class="text-center"><span style="color:${changedAnswersCount > 0 ? 'var(--primary-tactical, #38bdf8)' : '#94a3b8'}; font-weight:700; font-size:12px;">${changedAnswersCount} q</span></td>
               `;
@@ -1115,14 +1124,14 @@ export async function renderDataHealth(container) {
 
   if (typeof window.setBottomInfobar === 'function') {
     const leftHtml = `
-      <div style="display:flex;align-items:center;gap:12px;font-size:12px;color:#94a3b8;font-weight:600;">
+      <div style="display:flex;align-items:center;gap:10px;font-size:12px;color:#94a3b8;font-weight:600;">
         <span><strong style="color:#f8fafc;">Domain D</strong> · Data Health &amp; Connectivity</span>
         <span>·</span>
         <span style="color:var(--grade-a);font-weight:700;">● Real-time Telemetry</span>
       </div>
     `;
     const rightHtml = `
-      <button type="button" class="btn btn-secondary btn-sm" id="btn-subpanel-ping-db" style="height:30px !important;min-height:30px !important;max-height:30px !important;line-height:28px !important;padding:0 12px !important;font-size:12px !important;font-weight:700;border-radius:4px;display:inline-flex;align-items:center;gap:5px;">
+      <button type="button" class="btn btn-secondary btn-sm" id="btn-subpanel-ping-db" style="height:30px !important;min-height:30px !important;max-height:30px !important;line-height:30px !important;padding:0 10px !important;font-size:12px !important;font-weight:700;border-radius:4px;display:inline-flex;align-items:center;gap:5px;">
         ${getSvgIcon('activity', 14)} Ping Database
       </button>
     `;
@@ -1183,7 +1192,7 @@ export async function renderSettings(area) {
           <div class="text-xs text-muted mt-1">Hard ceiling for voice recordings before auto-stopping STT (Default: 180s).</div>
         </div>
 
-        <button class="btn btn-danger btn-sm w-100" id="btn-save-cost-guard" style="height:32px;font-size:12px;font-weight:700;">
+        <button class="btn btn-danger btn-sm w-100" id="btn-save-cost-guard" style="height:30px;font-size:12px;font-weight:700;">
           ${getSvgIcon('lock', 13)} Save Cost Guard Limits
         </button>
       </div>
@@ -1264,7 +1273,7 @@ export async function renderSettings(area) {
           <div class="text-xs text-muted mt-1">Time allowed before auto-submit on cheating (Default: 10s).</div>
         </div>
 
-        <button class="btn btn-primary btn-sm w-100" id="btn-save-anti-cheat" style="height:32px;font-size:12px;font-weight:700;background:#7c3aed;border:1px solid var(--grade-star, #a855f7);color:#fff;">
+        <button class="btn btn-primary btn-sm w-100" id="btn-save-anti-cheat" style="height:30px;font-size:12px;font-weight:700;background:#7c3aed;border:1px solid var(--grade-star, #a855f7);color:#fff;">
           ${getSvgIcon('shield', 14)} Save Security Settings
         </button>
       </div>
@@ -1303,7 +1312,7 @@ export async function renderSettings(area) {
           </div>
         </div>
 
-        <button class="btn btn-primary btn-sm w-100" id="btn-save-vault" style="height:32px;font-size:12px;font-weight:700;background:#7c3aed;border:1px solid var(--grade-star, #a855f7);color:#fff;">
+        <button class="btn btn-primary btn-sm w-100" id="btn-save-vault" style="height:30px;font-size:12px;font-weight:700;background:#7c3aed;border:1px solid var(--grade-star, #a855f7);color:#fff;">
           Save API Key Vault
         </button>
       </div>
@@ -1328,7 +1337,7 @@ export async function renderSettings(area) {
           <input class="form-control" id="setting-login_background_url" value="${escapeHtml(settings.login_background_url || '')}" placeholder="https://..." />
         </div>
 
-        <button class="btn btn-secondary btn-sm w-100" id="save-settings-btn" style="height:32px;font-size:12px;font-weight:700;">
+        <button class="btn btn-secondary btn-sm w-100" id="save-settings-btn" style="height:30px;font-size:12px;font-weight:700;">
           Save Site Settings
         </button>
       </div>
@@ -1352,7 +1361,7 @@ export async function renderSettings(area) {
           <div class="text-xs text-muted mt-1">Leave blank to use default 'admin123' master key.</div>
         </div>
 
-        <button class="btn btn-secondary btn-sm w-100" id="btn-save-admin-password" style="height:32px;font-size:12px;font-weight:700;">
+        <button class="btn btn-secondary btn-sm w-100" id="btn-save-admin-password" style="height:30px;font-size:12px;font-weight:700;">
           Update Admin Credentials
         </button>
       </div>
@@ -1383,7 +1392,7 @@ export async function renderSettings(area) {
           <div class="text-xs text-muted mt-1">Leave blank to use default 'tutor123' master key.</div>
         </div>
 
-        <button class="btn btn-secondary btn-sm w-100" id="btn-save-tutor-password" style="height:32px;font-size:12px;font-weight:700;">
+        <button class="btn btn-secondary btn-sm w-100" id="btn-save-tutor-password" style="height:30px;font-size:12px;font-weight:700;">
           Update Tutor Credentials
         </button>
       </div>
@@ -1412,7 +1421,7 @@ export async function renderSettings(area) {
         <p class="text-xs text-muted mb-3" style="line-height:1.4;">
           Permanently delete all words, phrases, and topic data from the Vocabulary Vault database. This action cannot be undone. To prevent accidental mispresses, you must type <strong style="color: var(--grade-e);">RESET</strong> to confirm.
         </p>
-        <button class="btn btn-danger btn-sm w-100" id="btn-danger-reset-vault" style="font-weight:700; height: 32px; font-size:12px;">
+        <button class="btn btn-danger btn-sm w-100" id="btn-danger-reset-vault" style="font-weight:700; height: 30px; font-size:12px;">
           ${getSvgIcon('trash', 14)} Master Reset Vocabulary Vault
         </button>
       </div>
@@ -1825,7 +1834,7 @@ export async function renderSettings(area) {
   // Synchronize 40px Sub Panel for Site Settings per ui-invariants.md §1.3
   if (typeof window.setBottomInfobar === 'function') {
     const leftHtml = `
-      <div style="display:flex;align-items:center;gap:12px;font-size:12px;color:#94a3b8;font-weight:600;">
+      <div style="display:flex;align-items:center;gap:10px;font-size:12px;color:#94a3b8;font-weight:600;">
         <span><strong style="color:#f8fafc;">Domain D</strong> · Site Settings &amp; Cost Guard</span>
         <span>·</span>
         <span style="color:var(--grade-a);font-weight:700;">● Operational</span>
@@ -1833,7 +1842,7 @@ export async function renderSettings(area) {
     `;
     const rightHtml = `
       <div style="display:flex;align-items:center;gap:8px;">
-        <button type="button" class="btn btn-primary btn-sm" id="btn-subpanel-save-settings" style="height:30px !important;min-height:30px !important;max-height:30px !important;line-height:28px !important;padding:0 14px !important;font-size:12px !important;font-weight:700;border-radius:4px;display:inline-flex;align-items:center;gap:6px;background:#7c3aed;border:1px solid var(--grade-star, #a855f7);color:#ffffff;cursor:pointer;" title="Save All Platform Configurations">
+        <button type="button" class="btn btn-primary btn-sm" id="btn-subpanel-save-settings" style="height:30px !important;min-height:30px !important;max-height:30px !important;line-height:30px !important;padding:0 10px !important;font-size:12px !important;font-weight:700;border-radius:4px;display:inline-flex;align-items:center;gap:6px;background:#7c3aed;border:1px solid var(--grade-star, #a855f7);color:#ffffff;cursor:pointer;" title="Save All Platform Configurations">
           ${getSvgIcon('save', 14)} Save Settings
         </button>
       </div>
@@ -1891,7 +1900,7 @@ export async function renderInterfaceSettings(area) {
     const hexVal = currentHex || DEFAULT_COLOR_SYSTEM[key] || '#94a3b8';
     const hex7 = hexVal.startsWith('#') && hexVal.length >= 7 ? hexVal.substring(0, 7) : (hexVal.startsWith('#') ? hexVal : '#' + hexVal);
     return `
-      <div style="display:flex; align-items:center; justify-content:space-between; padding:6px 10px; border-radius:6px; background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.06); margin-bottom:8px; min-height:48px; box-sizing:border-box;">
+      <div style="display:flex; align-items:center; justify-content:space-between; padding:6px 10px; border-radius:6px; background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.06); margin-bottom:8px; min-height:50px; box-sizing:border-box;">
         <div style="min-width:0; flex:1; padding-right:10px;">
           <div style="font-size:12px; font-weight:700; color:#f8fafc; line-height:1.2; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" title="${escapeHtml(label)}">${label}</div>
           <div style="font-size:12px; color:#94a3b8; line-height:1.2; margin-top:3px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; display:flex; align-items:center; gap:5px;" title="${escapeHtml(colorName)} · Location: ${escapeHtml(loc)}">
@@ -1902,11 +1911,11 @@ export async function renderInterfaceSettings(area) {
           </div>
         </div>
         <div style="display:flex; align-items:center; gap:8px; flex-shrink:0;">
-          <label style="position:relative; width:26px; height:26px; margin:0; cursor:pointer; display:inline-block;" title="Pick color (${escapeHtml(label)} - ${escapeHtml(colorName)})">
-            <span class="cs-preview-swatch" id="cs-swatch-${key}" style="display:block; width:26px; height:26px; border-radius:5px; background:${hexVal}; border:1px solid rgba(255,255,255,0.3);"></span>
+          <label style="position:relative; width:26px; height:30px; margin:0; cursor:pointer; display:inline-block;" title="Pick color (${escapeHtml(label)} - ${escapeHtml(colorName)})">
+            <span class="cs-preview-swatch" id="cs-swatch-${key}" style="display:block; width:26px; height:30px; border-radius:5px; background:${hexVal}; border:1px solid rgba(255,255,255,0.3);"></span>
             <input type="color" class="cs-color-picker" data-key="${key}" value="${hex7}" style="position:absolute; top:0; left:0; width:100%; height:100%; opacity:0; cursor:pointer; padding:0; border:none;" />
           </label>
-          <input type="text" class="cs-hex-input form-control" data-key="${key}" value="${hexVal}" maxlength="9" style="height:26px; width:82px; padding:2px 6px; font-family:'Inter', sans-serif; font-size:12px; font-weight:700; text-align:center; text-transform:uppercase; background:rgba(0,0,0,0.4); border:1px solid rgba(255,255,255,0.15); border-radius:4px; color:#f8fafc;" />
+          <input type="text" class="cs-hex-input form-control" data-key="${key}" value="${hexVal}" maxlength="9" style="height:30px; width:82px; padding:2px 6px; font-family:'Inter', sans-serif; font-size:12px; font-weight:700; text-align:center; text-transform:uppercase; background:rgba(0,0,0,0.4); border:1px solid rgba(255,255,255,0.15); border-radius:4px; color:#f8fafc;" />
         </div>
       </div>
     `;
@@ -2158,10 +2167,10 @@ export async function renderInterfaceSettings(area) {
     `;
     const rightHtml = `
       <div style="display:flex; align-items:center; gap:8px;">
-        <button type="button" class="btn btn-secondary btn-sm" id="btn-reset-interface-system" style="height:30px !important; min-height:30px !important; max-height:30px !important; line-height:28px !important; font-size:12px !important; font-weight:700; border-color:rgba(255,255,255,0.2); padding:0 12px; cursor:pointer;">
+        <button type="button" class="btn btn-secondary btn-sm" id="btn-reset-interface-system" style="height:30px !important; min-height:30px !important; max-height:30px !important; line-height:30px !important; font-size:12px !important; font-weight:700; border-color:rgba(255,255,255,0.2); padding:0 10px; cursor:pointer;">
           ${getSvgIcon('refresh', 12)} Reset Defaults
         </button>
-        <button type="button" class="btn btn-primary btn-sm" id="btn-save-interface-system" style="height:30px !important; min-height:30px !important; max-height:30px !important; line-height:28px !important; font-size:12px !important; font-weight:800; background:var(--primary-tactical, #38bdf8); border:1px solid #38bdf8; color:#fff; padding:0 14px; cursor:pointer;">
+        <button type="button" class="btn btn-primary btn-sm" id="btn-save-interface-system" style="height:30px !important; min-height:30px !important; max-height:30px !important; line-height:30px !important; font-size:12px !important; font-weight:800; background:var(--primary-tactical, #38bdf8); border:1px solid #38bdf8; color:#fff; padding:0 10px; cursor:pointer;">
           ${getSvgIcon('save', 12)} Save System Designs
         </button>
       </div>

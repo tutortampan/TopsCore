@@ -1721,7 +1721,7 @@ body.admin-body[data-theme="dark"] th.col-sticky-2 {
   align-items: center !important;
   justify-content: center !important;
   gap: 4px !important;
-  line-height: 18px !important;
+  line-height: 20px !important;
   text-transform: uppercase !important;
   letter-spacing: 0.03em !important;
   transition: all 0.15s ease !important;

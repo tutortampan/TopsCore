@@ -11,6 +11,7 @@
 import { getSupabase } from '../supabase.js';
 import { isVocabularyClass, getGradeColorByScore } from '../grading.js?v=20261106_v160';
 import { showToast, escapeHtml } from '../app.js?v=20261106_v160';
+import { renderSmartStudentName } from '../api.js?v=20261125_v688';
 
 export function getMeetingsConfigForClass(classObjOrName) {
   const isVocab = isVocabularyClass(classObjOrName);
@@ -105,14 +106,14 @@ export async function renderClassMeetingsAttendance(container, context = {}) {
       const startM = (w - 1) * cfg.weekDays + 1;
       const endM = w * cfg.weekDays;
       superHeadersHtml += `
-        <th colspan="${cfg.weekDays}" class="col-week-end" style="background:#111827; color:#38bdf8;">
+        <th colspan="${cfg.weekDays}" class="super-hdr super-hdr-divider col-week-end" style="background:#111827; color:#38bdf8;">
           WEEK ${w} (M${startM}–M${endM})
         </th>
       `;
     }
 
     superHeadersHtml += `
-        <th colspan="5" class="super-hdr super-hdr-overall" style="color:#ffffff !important; border-bottom:1px solid rgba(255,255,255,0.15); height:30px; text-align:center;">
+        <th colspan="5" class="super-hdr super-hdr-overall" style="color:#ffffff !important; height:30px; text-align:center;">
           ATTENDANCE RECAP
         </th>
       </tr>
@@ -121,7 +122,7 @@ export async function renderClassMeetingsAttendance(container, context = {}) {
     let subHeadersHtml = `<tr>
       <th class="att-col-lvl col-sticky" title="${isCampClass ? 'Academic Step' : 'Academic Level'}">${isCampClass ? 'STEP' : 'LVL'}</th>
       <th class="att-col-btc col-sticky" title="Cohort Batch" style="color:#38bdf8;">BTC</th>
-      <th class="att-col-name col-sticky" title="Student Full Name" style="text-align:left; padding-left:10px; color:#ffffff;">STUDENT NAME</th>
+      <th class="att-col-name col-sticky super-hdr-divider" title="Student Full Name" style="text-align:left; padding-left:10px; color:#ffffff;">STUDENT NAME</th>
     `;
     for (let m = 1; m <= cfg.totalMeetings; m++) {
       const isWeekEnd = (m % cfg.weekDays === 0);
@@ -134,7 +135,7 @@ export async function renderClassMeetingsAttendance(container, context = {}) {
         timeHtml = `<span class="hdr-timestamp" id="hdr-time-m-${m}" title="${sess.session_type || 'REGULAR'} Session">${dtStr} ${tmStr}</span>`;
       }
       subHeadersHtml += `
-        <th class="col-meeting-th ${isWeekEnd ? 'col-week-end' : ''}" style="width:50px; min-width:50px;" data-session-num="${m}">
+        <th class="col-meeting-th ${isWeekEnd ? 'col-week-end super-hdr-divider' : ''}" style="width:50px; min-width:50px;" data-session-num="${m}">
           <span class="hdr-meeting-num">M${m}</span>
           ${timeHtml}
         </th>
@@ -189,8 +190,8 @@ export async function renderClassMeetingsAttendance(container, context = {}) {
       }
 
       const picHtml = st.photo_url
-        ? `<img src="${escapeHtml(st.photo_url)}" alt="" style="width:24px; height:24px; border-radius:50%; object-fit:cover;" />`
-        : `<div style="width:24px; height:24px; border-radius:50%; background:#1e293b; color:#94a3b8; display:inline-flex; align-items:center; justify-content:center; font-size: 12px; font-weight:700;">${escapeHtml((st.name || '?').charAt(0))}</div>`;
+        ? `<img src="${escapeHtml(st.photo_url)}" alt="" style="width:24px; height:20px; border-radius:50%; object-fit:cover;" />`
+        : `<div style="width:24px; height:20px; border-radius:50%; background:#1e293b; color:#94a3b8; display:inline-flex; align-items:center; justify-content:center; font-size: 12px; font-weight:700;">${escapeHtml((st.name || '?').charAt(0))}</div>`;
 
       let presentCount = 0;
       let excusedCount = 0;
@@ -224,7 +225,7 @@ export async function renderClassMeetingsAttendance(container, context = {}) {
         }
 
         cellsHtml += `
-          <td class="${isWeekEnd ? 'col-week-end' : ''}" style="text-align:center; padding:2px;">
+          <td class="${isWeekEnd ? 'col-week-end super-hdr-divider' : ''}" style="text-align:center; padding:2px;">
             <span class="att-cell-badge ${badgeClass}"
                   data-student-id="${st.id}"
                   data-student-name="${escapeHtml(st.displayName || st.name)}"
@@ -252,8 +253,8 @@ export async function renderClassMeetingsAttendance(container, context = {}) {
         <tr data-student-id="${st.id}">
           <td class="att-col-lvl col-sticky" style="text-align:center; font-weight:700; color:#f8fafc; font-size:12px;">${escapeHtml(lvlDisplay)}</td>
           <td class="att-col-btc col-sticky" style="text-align:center; color:#38bdf8; font-variant-numeric:tabular-nums; font-size:12px;" title="Batch ${escapeHtml(rawBatch)}">${escapeHtml(batchNumStr)}</td>
-          <td class="att-col-name col-sticky" style="font-weight:600; color:#f1f5f9; padding-left:10px; font-size:12px;" title="${escapeHtml(st.displayName || st.name)}">
-            ${escapeHtml(st.displayName || st.name)}
+          <td class="att-col-name col-sticky super-hdr-divider" style="font-weight:600; color:#f1f5f9; padding-left:10px; font-size:12px;" title="${escapeHtml(st.displayName || st.name)}">
+            ${renderSmartStudentName(st.displayName || st.name)}
           </td>
           ${cellsHtml}
           <td style="text-align:center; font-weight:700; color:var(--grade-a, #00c000); font-size:12px;" class="sum-p">${presentCount}</td>
@@ -280,7 +281,7 @@ export async function renderClassMeetingsAttendance(container, context = {}) {
         <!-- Table Viewport (Strict Top Element Invariant & Direct Ceiling Docking SSOT) -->
         <div class="attendance-grid-table-wrap" style="flex:1 1 0; min-height:0; height:100%; overflow:auto; background:#0f172a;">
           <table class="attendance-grid-table no-pic" id="class-meetings-attendance-table">
-            <thead>
+            <thead class="datagrid-thead has-super-headers">
               ${superHeadersHtml}
               ${subHeadersHtml}
             </thead>
@@ -308,11 +309,11 @@ export async function renderClassMeetingsAttendance(container, context = {}) {
         </div>
       `;
       const rightHtml = `
-        <div style="display:inline-flex; align-items:center; gap:12px; font-size: 12px; color:#94a3b8;">
-          <span style="display:inline-flex; align-items:center; gap:4px;"><span class="att-cell-badge badge-p" style="width:18px;height:18px;font-size: 12px;">P</span> Present</span>
-          <span style="display:inline-flex; align-items:center; gap:4px;"><span class="att-cell-badge badge-e" style="width:18px;height:18px;font-size: 12px;">E</span> Excused</span>
-          <span style="display:inline-flex; align-items:center; gap:4px;"><span class="att-cell-badge badge-s" style="width:18px;height:18px;font-size: 12px;">S</span> Sick</span>
-          <span style="display:inline-flex; align-items:center; gap:4px;"><span class="att-cell-badge badge-a" style="width:18px;height:18px;font-size: 12px;">A</span> Absent</span>
+        <div style="display:inline-flex; align-items:center; gap:10px; font-size: 12px; color:#94a3b8;">
+          <span style="display:inline-flex; align-items:center; gap:4px;"><span class="att-cell-badge badge-p" style="width:18px;height:20px;font-size: 12px;">P</span> Present</span>
+          <span style="display:inline-flex; align-items:center; gap:4px;"><span class="att-cell-badge badge-e" style="width:18px;height:20px;font-size: 12px;">E</span> Excused</span>
+          <span style="display:inline-flex; align-items:center; gap:4px;"><span class="att-cell-badge badge-s" style="width:18px;height:20px;font-size: 12px;">S</span> Sick</span>
+          <span style="display:inline-flex; align-items:center; gap:4px;"><span class="att-cell-badge badge-a" style="width:18px;height:20px;font-size: 12px;">A</span> Absent</span>
         </div>
       `;
       window.setBottomInfobar(leftHtml, rightHtml);
@@ -530,7 +531,7 @@ export async function renderBatchAttendance(container, context = {}) {
   );
 
   if (classesForBatch.length === 0) {
-    container.innerHTML = `<div style="padding:24px; color:#94a3b8; font-size:12px; text-align:center;">No active classes found for this batch.</div>`;
+    container.innerHTML = `<div style="padding:20px; color:#94a3b8; font-size:12px; text-align:center;">No active classes found for this batch.</div>`;
     return;
   }
 
@@ -603,15 +604,15 @@ export async function renderBatchAttendance(container, context = {}) {
 
     for (let w = 1; w <= 4; w++) {
       superHeadersHtml += `
-        <th colspan="${classesForBatch.length + 1}" class="col-week-end" style="background:#111827; color:#38bdf8;">
+        <th colspan="${classesForBatch.length + 1}" class="super-hdr super-hdr-divider col-week-end" style="background:#111827; color:#38bdf8;">
           WEEK ${w}
         </th>
       `;
     }
 
     superHeadersHtml += `
-        <th colspan="3" class="super-hdr super-hdr-overall" style="color:#ffffff !important; border-bottom:1px solid rgba(255,255,255,0.15); height:30px; text-align:center;">
-          OVERALL RECAP
+        <th colspan="3" class="super-hdr super-hdr-overall" style="color:#ffffff !important; height:30px; text-align:center;">
+          ATTENDANCE RECAP
         </th>
       </tr>
     `;
@@ -619,7 +620,7 @@ export async function renderBatchAttendance(container, context = {}) {
     let subHeadersHtml = `<tr>
       <th class="att-col-lvl col-sticky" title="${isCampProgram ? 'Academic Step' : 'Academic Level'}">${isCampProgram ? 'STEP' : 'LVL'}</th>
       <th class="att-col-btc col-sticky" title="Cohort Batch" style="color:#38bdf8;">BTC</th>
-      <th class="att-col-name col-sticky" title="Student Full Name" style="text-align:left; padding-left:10px; color:#ffffff;">STUDENT NAME</th>
+      <th class="att-col-name col-sticky super-hdr-divider" title="Student Full Name" style="text-align:left; padding-left:10px; color:#ffffff;">STUDENT NAME</th>
     `;
 
     for (let w = 1; w <= 4; w++) {
@@ -632,7 +633,7 @@ export async function renderBatchAttendance(container, context = {}) {
         `;
       });
       subHeadersHtml += `
-        <th class="col-week-end col-subhdr-total" style="min-width:55px; text-align:center;" title="Week ${w} Total Accumulation">
+        <th class="col-week-end col-subhdr-total super-hdr-divider" style="min-width:55px; text-align:center;" title="Week ${w} Total Accumulation">
           TOTAL
         </th>
       `;
@@ -667,8 +668,8 @@ export async function renderBatchAttendance(container, context = {}) {
       }
 
       const picHtml = st.photo_url
-        ? `<img src="${escapeHtml(st.photo_url)}" alt="" style="width:24px; height:24px; border-radius:50%; object-fit:cover;" />`
-        : `<div style="width:24px; height:24px; border-radius:50%; background:#1e293b; color:#94a3b8; display:inline-flex; align-items:center; justify-content:center; font-size: 12px; font-weight:700;">${escapeHtml((st.name || '?').charAt(0))}</div>`;
+        ? `<img src="${escapeHtml(st.photo_url)}" alt="" style="width:24px; height:20px; border-radius:50%; object-fit:cover;" />`
+        : `<div style="width:24px; height:20px; border-radius:50%; background:#1e293b; color:#94a3b8; display:inline-flex; align-items:center; justify-content:center; font-size: 12px; font-weight:700;">${escapeHtml((st.name || '?').charAt(0))}</div>`;
 
       let allWeeksTotalPresent = 0;
       let allWeeksTotalRecorded = 0;
@@ -731,7 +732,7 @@ export async function renderBatchAttendance(container, context = {}) {
           weekAccDisplay = `${weekSumPresent}`;
         }
         weeklyCellsHtml += `
-          <td class="col-week-end col-cell-total" style="padding:2px;" title="Week ${w} Total Accumulation: ${weekSumRecorded > 0 ? `${weekSumPresent}/${weekSumExpected} Meetings` : 'Unrecorded'}">
+          <td class="col-week-end col-cell-total super-hdr-divider" style="padding:2px;" title="Week ${w} Total Accumulation: ${weekSumRecorded > 0 ? `${weekSumPresent}/${weekSumExpected} Meetings` : 'Unrecorded'}">
             <span>${weekAccDisplay}</span>
           </td>
         `;
@@ -751,8 +752,8 @@ export async function renderBatchAttendance(container, context = {}) {
         <tr data-student-id="${st.id}">
           <td class="att-col-lvl col-sticky" style="text-align:center; font-weight:700; color:#f8fafc; font-size:12px;">${escapeHtml(lvlDisplay)}</td>
           <td class="att-col-btc col-sticky" style="text-align:center; color:#38bdf8; font-variant-numeric:tabular-nums; font-size:12px;" title="Batch ${escapeHtml(rawBatch)}">${escapeHtml(batchNumStr)}</td>
-          <td class="att-col-name col-sticky" style="font-weight:600; color:#f1f5f9; padding-left:10px; font-size:12px;" title="${escapeHtml(st.displayName || st.name)}">
-            ${escapeHtml(st.displayName || st.name)}
+          <td class="att-col-name col-sticky super-hdr-divider" style="font-weight:600; color:#f1f5f9; padding-left:10px; font-size:12px;" title="${escapeHtml(st.displayName || st.name)}">
+            ${renderSmartStudentName(st.displayName || st.name)}
           </td>
           ${weeklyCellsHtml}
           <td style="text-align:center; font-weight:700; color:var(--grade-a, #00c000); font-size:12px;" class="sum-tot">${allWeeksTotalRecorded > 0 ? allWeeksTotalPresent : '—'}</td>
@@ -779,7 +780,7 @@ export async function renderBatchAttendance(container, context = {}) {
         <!-- Table Viewport (Ceiling Docked with 10px perimeter gap) -->
         <div class="attendance-grid-table-wrap" style="flex:1 1 0; min-height:0; height:100%; overflow:auto;">
           <table class="attendance-grid-table no-pic" id="batch-weekly-attendance-table">
-            <thead>
+            <thead class="datagrid-thead has-super-headers">
               ${superHeadersHtml}
               ${subHeadersHtml}
             </thead>
@@ -796,11 +797,11 @@ export async function renderBatchAttendance(container, context = {}) {
       const levelOrdinal = levelNumber === 1 ? '1st' : (levelNumber === 2 ? '2nd' : (levelNumber === 3 ? '3rd' : ''));
       const levelTitle = levelNumber > 0 ? `Level ${levelNumber} (${levelOrdinal}) ` : '';
       const attendanceSwitcherHtml = (levelNumber > 0 || /camp/i.test(batchName || '')) ? `
-        <div class="attendance-page-switcher" style="display:inline-flex;align-items:stretch;height:32px;background:#0b1324;border:1px solid #334155;border-radius:6px;overflow:hidden;box-sizing:border-box;margin-right:8px;">
+        <div class="attendance-page-switcher" style="display:inline-flex;align-items:stretch;height:30px;background:#0b1324;border:1px solid #334155;border-radius:6px;overflow:hidden;box-sizing:border-box;margin-right:8px;">
           <span style="font-size: 12px;font-weight:800;color:var(--primary-tactical, #38bdf8);letter-spacing:0.05em;display:flex;align-items:center;padding:0 8px;border-right:1px solid #334155;background:rgba(255,255,255,0.02);">ATTENDANCE:</span>
-          <button type="button" class="btn btn-sm" onclick="event.stopPropagation();if(typeof window._switchAttendancePage==='function')window._switchAttendancePage(1);" style="border:none;border-right:1px solid #334155;border-radius:0;height:100%;padding:0 12px;font-size:12px;font-weight:900;cursor:pointer;transition:all 0.15s ease;display:flex;align-items:center;justify-content:center;${levelNumber === 1 ? 'background:var(--primary-tactical, #38bdf8);color:#090d16;box-shadow:inset 0 0 4px rgba(0,0,0,0.2);' : 'background:transparent;color:#94a3b8;'}" title="1st Level Attendance">1st</button>
-          <button type="button" class="btn btn-sm" onclick="event.stopPropagation();if(typeof window._switchAttendancePage==='function')window._switchAttendancePage(2);" style="border:none;border-right:1px solid #334155;border-radius:0;height:100%;padding:0 12px;font-size:12px;font-weight:900;cursor:pointer;transition:all 0.15s ease;display:flex;align-items:center;justify-content:center;${levelNumber === 2 ? 'background:var(--primary-tactical, #38bdf8);color:#090d16;box-shadow:inset 0 0 4px rgba(0,0,0,0.2);' : 'background:transparent;color:#94a3b8;'}" title="2nd Level Attendance">2nd</button>
-          <button type="button" class="btn btn-sm" onclick="event.stopPropagation();if(typeof window._switchAttendancePage==='function')window._switchAttendancePage(3);" style="border:none;border-radius:0;height:100%;padding:0 12px;font-size:12px;font-weight:900;cursor:pointer;transition:all 0.15s ease;display:flex;align-items:center;justify-content:center;${levelNumber === 3 ? 'background:var(--primary-tactical, #38bdf8);color:#090d16;box-shadow:inset 0 0 4px rgba(0,0,0,0.2);' : 'background:transparent;color:#94a3b8;'}" title="3rd Level Attendance">3rd</button>
+          <button type="button" class="btn btn-sm" onclick="event.stopPropagation();if(typeof window._switchAttendancePage==='function')window._switchAttendancePage(1);" style="border:none;border-right:1px solid #334155;border-radius:0;height:100%;padding:0 10px;font-size:12px;font-weight:900;cursor:pointer;transition:all 0.15s ease;display:flex;align-items:center;justify-content:center;${levelNumber === 1 ? 'background:var(--primary-tactical, #38bdf8);color:#090d16;box-shadow:inset 0 0 4px rgba(0,0,0,0.2);' : 'background:transparent;color:#94a3b8;'}" title="1st Level Attendance">1st</button>
+          <button type="button" class="btn btn-sm" onclick="event.stopPropagation();if(typeof window._switchAttendancePage==='function')window._switchAttendancePage(2);" style="border:none;border-right:1px solid #334155;border-radius:0;height:100%;padding:0 10px;font-size:12px;font-weight:900;cursor:pointer;transition:all 0.15s ease;display:flex;align-items:center;justify-content:center;${levelNumber === 2 ? 'background:var(--primary-tactical, #38bdf8);color:#090d16;box-shadow:inset 0 0 4px rgba(0,0,0,0.2);' : 'background:transparent;color:#94a3b8;'}" title="2nd Level Attendance">2nd</button>
+          <button type="button" class="btn btn-sm" onclick="event.stopPropagation();if(typeof window._switchAttendancePage==='function')window._switchAttendancePage(3);" style="border:none;border-radius:0;height:100%;padding:0 10px;font-size:12px;font-weight:900;cursor:pointer;transition:all 0.15s ease;display:flex;align-items:center;justify-content:center;${levelNumber === 3 ? 'background:var(--primary-tactical, #38bdf8);color:#090d16;box-shadow:inset 0 0 4px rgba(0,0,0,0.2);' : 'background:transparent;color:#94a3b8;'}" title="3rd Level Attendance">3rd</button>
         </div>
       ` : '';
       const leftHtml = `
@@ -815,7 +816,7 @@ export async function renderBatchAttendance(container, context = {}) {
         </div>
       `;
       const rightHtml = `
-        <div style="display:inline-flex; align-items:center; gap:12px; font-size: 12px; color:#94a3b8;">
+        <div style="display:inline-flex; align-items:center; gap:10px; font-size: 12px; color:#94a3b8;">
           <span style="display:inline-flex; align-items:center; gap:4px;"><span style="color:var(--grade-a, #00c000); font-weight:700;">●</span> Full</span>
           <span style="display:inline-flex; align-items:center; gap:4px;"><span style="color:var(--grade-c, #ffff00); font-weight:700;">●</span> Partial</span>
           <span style="display:inline-flex; align-items:center; gap:4px;"><span style="color:var(--grade-e, #ff0000); font-weight:700;">●</span> Missed</span>

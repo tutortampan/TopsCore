@@ -413,17 +413,21 @@ export async function renderUnifiedInstitutions(area) {
   hierarchy.forEach((inst, instIdx) => {
     html += `
       <div class="card mb-4 table-wrap" style="padding:0; overflow: auto; border: 1px solid rgba(255,255,255,0.08); border-radius: 8px; max-height: calc(100vh - 180px);">
-        <table class="matrix-table" id="matrix-table-${instIdx}">
+        <table class="matrix-table datagrid-table" id="matrix-table-${instIdx}">
           <colgroup>
             <col style="width: 18%; min-width: 140px;">
             <col style="width: 22%; min-width: 160px;">
             <col style="width: 12%; min-width: 90px;">
             <col style="width: 48%; min-width: 380px;">
           </colgroup>
-          <thead>
-            <tr>
+          <thead class="datagrid-thead has-super-headers">
+            <tr class="datagrid-super-header-row" style="height: 30px;">
+              <th colspan="2" class="super-hdr super-hdr-divider" style="text-align: center; color: #38bdf8;">PROGRAM IDENTITY</th>
+              <th colspan="2" class="super-hdr" style="text-align: center; color: #f8fafc;">BATCH &amp; LEVEL</th>
+            </tr>
+            <tr class="datagrid-sub-header-row">
               <th>INSTITUTION</th>
-              <th>PROGRAM</th>
+              <th class="super-hdr-divider">PROGRAM</th>
               <th style="text-align: center;">BATCH</th>
               <th>LEVEL / DATA</th>
             </tr>

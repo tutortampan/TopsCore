@@ -170,7 +170,7 @@ export function updateLoadingProgress(percent, message = null) {
   if (!pbarContainer) {
     pbarContainer = document.createElement('div');
     pbarContainer.className = 'progress-container';
-    pbarContainer.style = 'width:240px;height:8px;background:rgba(255,255,255,0.1);border-radius:4px;margin-top:12px;overflow:hidden;position:relative;';
+    pbarContainer.style = 'width:240px;height:8px;background:rgba(255,255,255,0.1);border-radius:4px;margin-top:10px;overflow:hidden;position:relative;';
     
     const pbarFill = document.createElement('div');
     pbarFill.className = 'progress-fill';

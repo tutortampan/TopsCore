@@ -469,7 +469,7 @@ function renderRegularAttendanceCard({
       </div>
 
       <!-- Line 3: Standard 12px Metadata Box -->
-      <div style="background: rgba(0, 0, 0, 0.35); border: 1px solid rgba(255, 255, 255, 0.06); border-radius: 6px; padding: 8px 12px; display: flex; flex-direction: column; gap: 6px; line-height: 1.5;">
+      <div style="background: rgba(0, 0, 0, 0.35); border: 1px solid rgba(255, 255, 255, 0.06); border-radius: 6px; padding: 8px 10px; display: flex; flex-direction: column; gap: 6px; line-height: 1.5;">
         <div style="display: flex; justify-content: space-between; align-items: center; font-size: 12px;">
           <span style="color: #94a3b8; font-weight: 500;">Dynamic Code:</span>
           <span style="color: ${isLive ? '#38bdf8' : '#cbd5e1'}; font-weight: 800; font-family: var(--fm-font-sans, 'Inter', sans-serif); letter-spacing: 0.08em;">${isLive ? liveCode : 'AUTO GENERATE'}</span>
@@ -487,7 +487,7 @@ function renderRegularAttendanceCard({
 
   if (isLive) {
     row2Content = `
-      <div style="height:36px;">
+      <div style="height:40px;">
         <button type="button" class="btn btn-wireframe-live-view btn-regular-live-view" title="Regular Class Attendance Session is Live">
           LIVE ATTENDANCE &bull; ${presentCount} PRESENT (${uncheckedCount} PENDING)
         </button>
@@ -509,7 +509,7 @@ function renderRegularAttendanceCard({
   } else {
     row2Content = `
       <div class="card-block-row-buttons" style="display:flex; gap:10px;">
-        <button type="button" class="btn btn-wireframe-normal btn-start-regular-session" style="height:36px;" title="Start Regular Class Session with Live Attendance">
+        <button type="button" class="btn btn-wireframe-normal btn-start-regular-session" style="height:40px;" title="Start Regular Class Session with Live Attendance">
           START CLASS (${activeBatchStudents.length} Students)
         </button>
       </div>
@@ -522,7 +522,7 @@ function renderRegularAttendanceCard({
   }
 
   return `
-    <div class="theme-test-card-frame" style="height:250px !important; min-height:250px !important; max-height:250px !important; padding:12px 14px !important; box-sizing:border-box !important; border:1px solid rgba(255,255,255,0.1) !important; background:#0f172a !important; border-radius:8px !important; display:flex !important; flex-direction:column !important; justify-content:space-between !important; overflow:hidden !important;">
+    <div class="theme-test-card-frame" style="height:250px !important; min-height:250px !important; max-height:250px !important; padding:10px 10px !important; box-sizing:border-box !important; border:1px solid rgba(255,255,255,0.1) !important; background:#0f172a !important; border-radius:8px !important; display:flex !important; flex-direction:column !important; justify-content:space-between !important; overflow:hidden !important;">
       <div class="theme-test-card-inner" style="height:100% !important; display:flex !important; flex-direction:column !important; justify-content:space-between !important; background:transparent !important; border:none !important; padding:0 !important; overflow:hidden !important;">
         ${topBlock}
         <div style="display:flex; flex-direction:column; gap:10px;">
@@ -542,7 +542,7 @@ function renderClassRosterAttendanceTable(activeBatchStudents, sessionAttendance
   const examId = activeTheme?.examTest?.id || activeTheme?.wordsTest?.id;
 
   const rowsHtml = activeBatchStudents.length === 0
-    ? `<tr><td colspan="5" style="padding:16px; text-align:center; color:#64748b; font-size:12px;">No students enrolled in this batch</td></tr>`
+    ? `<tr><td colspan="5" style="padding:20px; text-align:center; color:#64748b; font-size:12px;">No students enrolled in this batch</td></tr>`
     : activeBatchStudents.map((student, idx) => {
         const attStatus = sessionAttendanceMap.get(student.id) || 'UNCHECKED';
         const isPresent = String(attStatus).startsWith('PRESENT');
@@ -563,7 +563,7 @@ function renderClassRosterAttendanceTable(activeBatchStudents, sessionAttendance
           <tr style="border-bottom:1px solid rgba(255,255,255,0.06); transition:background 0.15s ease;" onmouseover="this.style.background='rgba(255,255,255,0.03)'" onmouseout="this.style.background='transparent'">
             <td style="padding:6px 8px; text-align:center; color:#64748b; font-weight:700; width:40px;">${idx + 1}</td>
             <td style="padding:6px 8px; color:#ffffff; font-weight:700; font-size:12px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" title="${escapeHtml(student.name)}">
-              ${escapeHtml(student.name)}
+              ${typeof window.renderSmartStudentName === 'function' ? window.renderSmartStudentName(student.name) : escapeHtml(student.name)}
             </td>
             <td style="padding:6px 8px; text-align:center;">
               <div style="display:inline-flex; gap:4px; align-items:center;">
@@ -685,7 +685,7 @@ function renderExamEligibleStudentsTable(activeTheme, activeBatchStudents, theme
 
   const totalCols = 3 + examThemes.length;
   const rowsHtml = items.length === 0
-    ? `<tr><td colspan="${totalCols}" style="padding:16px; text-align:center; color:#64748b; font-size:12px;">No students enrolled in this batch</td></tr>`
+    ? `<tr><td colspan="${totalCols}" style="padding:20px; text-align:center; color:#64748b; font-size:12px;">No students enrolled in this batch</td></tr>`
     : items.map((item, idx) => {
         const examCellsHtml = item.examScores.map((sc, i) => {
           const th = examThemes[i];
@@ -952,7 +952,7 @@ export async function renderClassTestSessions(container, context = {}) {
   container.innerHTML = `
     <div class="test-sessions-tab-wrapper" style="display: flex; flex-direction: column; flex: 1 1 0; min-height: 0; height: 100%; overflow: hidden; padding: 2px 0 0;">
       <!-- Single-Line Sleek Top Toolbar (Streamlined & Compact) -->
-      <div style="background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(255,255,255,0.08); border-radius: 8px; padding: 10px 16px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; box-shadow: 0 4px 12px rgba(0,0,0,0.25); flex-shrink: 0;">
+      <div style="background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(255,255,255,0.08); border-radius: 8px; padding: 10px 20px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; box-shadow: 0 4px 12px rgba(0,0,0,0.25); flex-shrink: 0;">
         <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
           <span style="font-size: 12px; text-transform:uppercase; letter-spacing:0.08em; font-weight:800; color:var(--quad-c, #95ff00); display:flex; align-items:center; gap:5px;">
             CLASS SESSIONS
@@ -1096,7 +1096,7 @@ export async function renderClassTestSessions(container, context = {}) {
             </div>
 
             <!-- Row 2B: Non-Vocab Class Exam Details (Dedicated for Basic English, Speaking, Storytelling, etc.) -->
-            <div id="open-modal-nonvocab-details-row" class="hidden" style="background:rgba(15,23,42,0.7); border:1px solid rgba(56,189,248,0.25); border-radius:6px; padding:8px 12px; display:none; flex-direction:column; gap:4px;">
+            <div id="open-modal-nonvocab-details-row" class="hidden" style="background:rgba(15,23,42,0.7); border:1px solid rgba(56,189,248,0.25); border-radius:6px; padding:8px 10px; display:none; flex-direction:column; gap:4px;">
               <div style="display:flex; justify-content:space-between; align-items:center; font-size:12px;">
                 <span style="color:#94a3b8; font-weight:700; text-transform:uppercase;">Exam:</span>
                 <span id="open-modal-nonvocab-exam-title" style="color:#ffffff; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:320px;">—</span>
@@ -1116,7 +1116,7 @@ export async function renderClassTestSessions(container, context = {}) {
               </div>
 
               <label id="open-modal-override-wrapper" style="font-size:12px; color:var(--grade-c); display:flex; align-items:center; gap:6px; cursor:pointer; margin:0; white-space:nowrap; flex-shrink:0;" title="Allow students who haven't completed tasks to participate">
-                <input type="checkbox" id="open-modal-override-checkbox" style="cursor:pointer; width:15px; height:15px; accent-color:var(--grade-c);">
+                <input type="checkbox" id="open-modal-override-checkbox" style="cursor:pointer; width:15px; height:20px; accent-color:var(--grade-c);">
                 <span style="font-weight:800; letter-spacing:0.03em; text-transform:uppercase; white-space:nowrap;">Tutor Override</span>
               </label>
             </div>
@@ -1138,7 +1138,7 @@ export async function renderClassTestSessions(container, context = {}) {
             <div class="table-wrap" style="flex:1; min-height:180px; overflow-y:auto; border:1px solid rgba(255,255,255,0.12); border-radius:6px; background:#090D16;">
               <table class="table" style="width:100%; border-collapse:collapse; font-size:12px; display:table; margin:0; table-layout:fixed;">
                 <thead>
-                  <tr style="background:#1E293B; border-bottom:1.5px solid rgba(255,255,255,0.18); height:38px;">
+                  <tr style="background:#1E293B; border-bottom:1.5px solid rgba(255,255,255,0.18); height:40px;">
                     <th style="position:sticky; top:0; background:var(--admin-header-bg, #1E293B); z-index:5; padding:6px 6px; text-align:center; font-size:12px; color:#ffffff; text-transform:uppercase; font-weight:800; letter-spacing:0.05em; width:40px;">NO</th>
                     <th style="position:sticky; top:0; background:var(--admin-header-bg, #1E293B); z-index:5; padding:6px 10px; text-align:left; font-size:12px; color:#ffffff; text-transform:uppercase; font-weight:800; letter-spacing:0.05em;">NAME</th>
                     <th style="position:sticky; top:0; background:var(--admin-header-bg, #1E293B); z-index:5; padding:6px 8px; text-align:right; font-size:12px; color:#ffffff; text-transform:uppercase; font-weight:800; letter-spacing:0.05em; width:215px;">STATUS</th>
@@ -1154,9 +1154,9 @@ export async function renderClassTestSessions(container, context = {}) {
         </div>
 
         <!-- 3. Modal Footer: Standardized 60px CTA Area Invariant (§1.5.2 & §1.5.4) - Red Left Cancel & Green Right Unlock -->
-        <div class="modal-footer" style="height:60px; min-height:60px; max-height:60px; padding:0 16px; border-top:1.5px solid rgba(255,255,255,0.16); display:flex; justify-content:space-between; align-items:center; background:#1E293B; box-sizing:border-box; flex-shrink:0; margin:0 !important;">
+        <div class="modal-footer" style="height:60px; min-height:60px; max-height:60px; padding:0 20px; border-top:1.5px solid rgba(255,255,255,0.16); display:flex; justify-content:space-between; align-items:center; background:#1E293B; box-sizing:border-box; flex-shrink:0; margin:0 !important;">
           <!-- Close Button: Strictly on Left with Red Accent -->
-          <button type="button" class="btn btn-secondary btn-modal-close-left" id="btn-cancel-open-modal" style="height:40px; min-height:40px; line-height:38px; padding:0 20px; font-size:14px; font-weight:800; border-radius:6px; color:#ffffff; background:rgba(255,0,0,0.15); border:1.5px solid var(--grade-e); box-shadow:0 0 10px rgba(255,0,0,0.3); cursor:pointer; text-transform:uppercase;">
+          <button type="button" class="btn btn-secondary btn-modal-close-left" id="btn-cancel-open-modal" style="height:40px; min-height:40px; line-height:40px; padding:0 20px; font-size:14px; font-weight:800; border-radius:6px; color:#ffffff; background:rgba(255,0,0,0.15); border:1.5px solid var(--grade-e); box-shadow:0 0 10px rgba(255,0,0,0.3); cursor:pointer; text-transform:uppercase;">
             CLOSE
           </button>
 
@@ -1164,7 +1164,7 @@ export async function renderClassTestSessions(container, context = {}) {
           <div id="open-modal-footer-summary" style="font-size:12px; color:#cbd5e1; font-weight:700; text-align:center;"></div>
 
           <!-- Confirm Unlock Button: Strictly on Right with Green Accent -->
-          <button type="button" class="btn btn-primary" id="btn-confirm-open-session" style="height:40px; min-height:40px; line-height:38px; font-weight:800; padding:0 20px; display:inline-flex; align-items:center; gap:10px; font-size:14px; border-radius:6px; letter-spacing:0.04em; text-transform:uppercase; background:var(--grade-a); color:#090D16; border:1.5px solid var(--grade-a); box-shadow:0 0 14px rgba(0,192,0,0.45); cursor:pointer;">
+          <button type="button" class="btn btn-primary" id="btn-confirm-open-session" style="height:40px; min-height:40px; line-height:40px; font-weight:800; padding:0 20px; display:inline-flex; align-items:center; gap:10px; font-size:14px; border-radius:6px; letter-spacing:0.04em; text-transform:uppercase; background:var(--grade-a); color:#090D16; border:1.5px solid var(--grade-a); box-shadow:0 0 14px rgba(0,192,0,0.45); cursor:pointer;">
             Unlock Test Now
           </button>
         </div>
@@ -1174,10 +1174,10 @@ export async function renderClassTestSessions(container, context = {}) {
     </div>
 
     <!-- Modal 2: Add Late Arrival Students to Live Session (Window L3) -->
-    <div id="modal-theme-add-late" class="modal-backdrop hidden" style="position:fixed; inset:0; background:rgba(0,0,0,0.85); display:flex; align-items:center; justify-content:center; z-index:9999; padding:16px;">
+    <div id="modal-theme-add-late" class="modal-backdrop hidden" style="position:fixed; inset:0; background:rgba(0,0,0,0.85); display:flex; align-items:center; justify-content:center; z-index:9999; padding:20px;">
       <div class="modal-box card" style="background:#0F172A; border:1.5px solid rgba(255,255,255,0.18); border-radius:12px; width:95vw; max-width:520px; height:560px; max-height:85vh; display:flex; flex-direction:column; overflow:hidden; box-shadow:0 24px 60px rgba(0,0,0,0.9);">
         <!-- Standardized 60px Solid Navy Title Area (§1.5.1 Centered Title & Stacked Subtitle Invariant) -->
-        <div class="title-area dual-line" style="position:relative; padding:0 16px; height:60px; min-height:60px; max-height:60px; border-bottom:1.5px solid rgba(255,255,255,0.12); display:flex; justify-content:center; align-items:center; background:#1E293B; box-sizing:border-box; flex-shrink:0;">
+        <div class="title-area dual-line" style="position:relative; padding:0 20px; height:60px; min-height:60px; max-height:60px; border-bottom:1.5px solid rgba(255,255,255,0.12); display:flex; justify-content:center; align-items:center; background:#1E293B; box-sizing:border-box; flex-shrink:0;">
           <div style="display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; max-width:calc(100% - 40px); overflow:hidden;">
             <h3 id="late-modal-theme-title" style="margin:0; font-size:16px; font-weight:800; font-family:var(--fm-font-display, 'Inter', sans-serif); color:#ffffff; letter-spacing:0.04em; text-transform:uppercase; text-align:center; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
               THEME G — GENERAL • LATE ARRIVAL
@@ -1189,7 +1189,7 @@ export async function renderClassTestSessions(container, context = {}) {
         </div>
 
         <!-- Top Info & Toolbar Settings Container (Strict 10px Padding & Gaps) -->
-        <div style="padding:10px 16px; display:flex; flex-direction:column; gap:10px; background:#0F172A; border-bottom:1px solid rgba(255,255,255,0.08); box-sizing:border-box; flex-shrink:0;">
+        <div style="padding:10px 20px; display:flex; flex-direction:column; gap:10px; background:#0F172A; border-bottom:1px solid rgba(255,255,255,0.08); box-sizing:border-box; flex-shrink:0;">
           <!-- Session Info Row (Mode Badge, Remaining Time, Tutor Override) -->
           <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:nowrap;">
             <div style="display:flex; align-items:center; gap:8px;">
@@ -1202,7 +1202,7 @@ export async function renderClassTestSessions(container, context = {}) {
               </span>
             </div>
             <label style="display:inline-flex; align-items:center; gap:6px; cursor:pointer; font-size:12px; font-weight:700; color:var(--grade-c); margin:0; user-select:none; white-space:nowrap;">
-              <input type="checkbox" id="late-modal-override-checkbox" style="width:14px; height:14px; cursor:pointer; accent-color:var(--grade-c);">
+              <input type="checkbox" id="late-modal-override-checkbox" style="width:14px; height:10px; cursor:pointer; accent-color:var(--grade-c);">
               <span>TUTOR OVERRIDE</span>
             </label>
           </div>
@@ -1211,14 +1211,14 @@ export async function renderClassTestSessions(container, context = {}) {
           <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
             <input type="text" id="late-modal-search" placeholder="Search student..." class="form-control" style="font-size:12px; height:30px; padding:0 10px; flex:1; background:#1e293b; border:1px solid rgba(255,255,255,0.18); color:#ffffff; border-radius:5px;">
             <div style="display:flex; gap:8px; align-items:center;">
-              <button type="button" class="btn btn-secondary btn-xs" id="btn-late-modal-select-all" style="height:30px; line-height:28px; padding:0 12px; font-size:12px; font-weight:700; border-radius:5px; background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.22); color:#ffffff;">All</button>
-              <button type="button" class="btn btn-secondary btn-xs" id="btn-late-modal-deselect-all" style="height:30px; line-height:28px; padding:0 12px; font-size:12px; font-weight:700; border-radius:5px; background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.22); color:#ffffff;">None</button>
+              <button type="button" class="btn btn-secondary btn-xs" id="btn-late-modal-select-all" style="height:30px; line-height:30px; padding:0 10px; font-size:12px; font-weight:700; border-radius:5px; background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.22); color:#ffffff;">All</button>
+              <button type="button" class="btn btn-secondary btn-xs" id="btn-late-modal-deselect-all" style="height:30px; line-height:30px; padding:0 10px; font-size:12px; font-weight:700; border-radius:5px; background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.22); color:#ffffff;">None</button>
             </div>
           </div>
         </div>
 
         <!-- Student Table Container (Zero-Truncation & Standardized Dimensions per §4.2) -->
-        <div style="padding:10px 16px; overflow-y:auto; flex:1; display:flex; flex-direction:column; box-sizing:border-box; min-height:220px;">
+        <div style="padding:10px 20px; overflow-y:auto; flex:1; display:flex; flex-direction:column; box-sizing:border-box; min-height:220px;">
           <div class="table-wrap" style="overflow-x:hidden !important; overflow-y:auto; flex:1; border-radius:6px;">
             <table class="admin-standard-table" style="width:100%; table-layout:fixed; border-collapse:collapse; font-size:12px; font-family:var(--fm-font-sans, 'Inter', sans-serif);">
               <colgroup>
@@ -1227,7 +1227,7 @@ export async function renderClassTestSessions(container, context = {}) {
                 <col style="width:215px;">
               </colgroup>
               <thead>
-                <tr style="height:36px;">
+                <tr style="height:40px;">
                   <th style="padding:6px 4px; text-align:center; font-size:12px; font-weight:700;">NO</th>
                   <th style="padding:6px 10px; text-align:left; font-size:12px; font-weight:700;">STUDENT NAME</th>
                   <th style="padding:6px 8px; text-align:right; font-size:12px; font-weight:700;">STATUS</th>
@@ -1242,9 +1242,9 @@ export async function renderClassTestSessions(container, context = {}) {
         </div>
 
         <!-- Standardized 60px CTA Area Invariant (Solid Navy, Left Red Cancel & Right Green Add) -->
-        <div class="modal-footer" style="height:60px; min-height:60px; max-height:60px; padding:0 16px; border-top:1.5px solid rgba(255,255,255,0.16); display:flex; justify-content:space-between; align-items:center; background:#1E293B; box-sizing:border-box; flex-shrink:0; margin:0 !important;">
+        <div class="modal-footer" style="height:60px; min-height:60px; max-height:60px; padding:0 20px; border-top:1.5px solid rgba(255,255,255,0.16); display:flex; justify-content:space-between; align-items:center; background:#1E293B; box-sizing:border-box; flex-shrink:0; margin:0 !important;">
           <!-- Close Button: Strictly on Left with Red Accent -->
-          <button type="button" class="btn btn-secondary btn-modal-close-left" id="btn-cancel-late-modal" style="height:40px; min-height:40px; line-height:38px; padding:0 20px; font-size:14px; font-weight:800; border-radius:6px; color:#ffffff; background:rgba(255,0,0,0.15); border:1.5px solid var(--grade-e); box-shadow:0 0 10px rgba(255,0,0,0.3); cursor:pointer; text-transform:uppercase;">
+          <button type="button" class="btn btn-secondary btn-modal-close-left" id="btn-cancel-late-modal" style="height:40px; min-height:40px; line-height:40px; padding:0 20px; font-size:14px; font-weight:800; border-radius:6px; color:#ffffff; background:rgba(255,0,0,0.15); border:1.5px solid var(--grade-e); box-shadow:0 0 10px rgba(255,0,0,0.3); cursor:pointer; text-transform:uppercase;">
             CLOSE
           </button>
 
@@ -1254,7 +1254,7 @@ export async function renderClassTestSessions(container, context = {}) {
           </div>
 
           <!-- Confirm Add Button: Strictly on Right with Green Accent -->
-          <button type="button" class="btn btn-primary" id="btn-confirm-add-late" style="height:40px; min-height:40px; line-height:38px; font-weight:800; padding:0 20px; display:inline-flex; align-items:center; gap:8px; font-size:14px; border-radius:6px; letter-spacing:0.04em; text-transform:uppercase; background:var(--grade-a); color:#090D16; border:1.5px solid var(--grade-a); box-shadow:0 0 14px rgba(0,192,0,0.45); cursor:pointer;">
+          <button type="button" class="btn btn-primary" id="btn-confirm-add-late" style="height:40px; min-height:40px; line-height:40px; font-weight:800; padding:0 20px; display:inline-flex; align-items:center; gap:8px; font-size:14px; border-radius:6px; letter-spacing:0.04em; text-transform:uppercase; background:var(--grade-a); color:#090D16; border:1.5px solid var(--grade-a); box-shadow:0 0 14px rgba(0,192,0,0.45); cursor:pointer;">
             Add to Test Now
           </button>
         </div>
@@ -1262,10 +1262,10 @@ export async function renderClassTestSessions(container, context = {}) {
     </div>
 
     <!-- Modal 3: Live Test Session Monitor & Student Controller (Window L2) -->
-    <div id="modal-theme-live-monitor" class="modal-backdrop hidden" style="position:fixed; inset:0; background:rgba(0,0,0,0.85); display:flex; align-items:center; justify-content:center; z-index:9999; padding:16px;">
+    <div id="modal-theme-live-monitor" class="modal-backdrop hidden" style="position:fixed; inset:0; background:rgba(0,0,0,0.85); display:flex; align-items:center; justify-content:center; z-index:9999; padding:20px;">
       <div class="modal-box card" style="background:#0F172A; border:1.5px solid rgba(255,255,255,0.18); border-radius:12px; width:95vw; max-width:860px; max-height:85vh; display:flex; flex-direction:column; overflow:hidden; box-shadow:0 24px 60px rgba(0,0,0,0.9);">
         <!-- Standardized 60px Solid Navy Title Area (§1.5.1 Centered Title & Stacked Subtitle Invariant) -->
-        <div class="title-area dual-line" style="position:relative; padding:0 16px; height:60px; min-height:60px; max-height:60px; border-bottom:1.5px solid rgba(255,255,255,0.12); display:flex; justify-content:center; align-items:center; background:#1E293B; box-sizing:border-box; flex-shrink:0;">
+        <div class="title-area dual-line" style="position:relative; padding:0 20px; height:60px; min-height:60px; max-height:60px; border-bottom:1.5px solid rgba(255,255,255,0.12); display:flex; justify-content:center; align-items:center; background:#1E293B; box-sizing:border-box; flex-shrink:0;">
           <div style="display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; max-width:calc(100% - 40px); overflow:hidden;">
             <span id="live-modal-theme-badge" style="display:none;"></span>
             <h3 id="live-modal-title" style="margin:0; font-size:16px; font-weight:800; font-family:var(--fm-font-display, 'Inter', sans-serif); color:#ffffff; letter-spacing:0.04em; text-transform:uppercase; text-align:center; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
@@ -1278,17 +1278,17 @@ export async function renderClassTestSessions(container, context = {}) {
         </div>
 
         <!-- Standardized In-Window Sub-Panel & Toolbar (40px Height, 10px Gap) -->
-        <div style="padding:0 16px; height:40px; min-height:40px; max-height:40px; display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:nowrap; background:#0F172A; border-bottom:1px solid rgba(255,255,255,0.08); box-sizing:border-box; flex-shrink:0;">
+        <div style="padding:0 20px; height:40px; min-height:40px; max-height:40px; display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:nowrap; background:#0F172A; border-bottom:1px solid rgba(255,255,255,0.08); box-sizing:border-box; flex-shrink:0;">
           <div style="display:flex; gap:8px; flex-wrap:nowrap; align-items:center;" id="live-modal-filter-tabs">
-            <button type="button" class="btn live-filter-btn active" data-filter="all" style="height:30px; line-height:28px; padding:0 10px; font-size:12px; font-weight:700; border-radius:5px; white-space:nowrap;">All (<span id="tab-cnt-all">0</span>)</button>
-            <button type="button" class="btn live-filter-btn" data-filter="in_progress" style="height:30px; line-height:28px; padding:0 10px; font-size:12px; font-weight:700; border-radius:5px; white-space:nowrap;">In Progress (<span id="tab-cnt-in-progress">0</span>)</button>
-            <button type="button" class="btn live-filter-btn" data-filter="submitted" style="height:30px; line-height:28px; padding:0 10px; font-size:12px; font-weight:700; border-radius:5px; white-space:nowrap;">Submitted (<span id="tab-cnt-submitted">0</span>)</button>
-            <button type="button" class="btn live-filter-btn" data-filter="not_started" style="height:30px; line-height:28px; padding:0 10px; font-size:12px; font-weight:700; border-radius:5px; white-space:nowrap;">Not Started (<span id="tab-cnt-not-started">0</span>)</button>
-            <button type="button" class="btn live-filter-btn" data-filter="alarm" style="height:30px; line-height:28px; padding:0 10px; font-size:12px; font-weight:700; border-radius:5px; white-space:nowrap;">Alarm (<span id="tab-cnt-alarm">0</span>)</button>
+            <button type="button" class="btn live-filter-btn active" data-filter="all" style="height:30px; line-height:30px; padding:0 10px; font-size:12px; font-weight:700; border-radius:5px; white-space:nowrap;">All (<span id="tab-cnt-all">0</span>)</button>
+            <button type="button" class="btn live-filter-btn" data-filter="in_progress" style="height:30px; line-height:30px; padding:0 10px; font-size:12px; font-weight:700; border-radius:5px; white-space:nowrap;">In Progress (<span id="tab-cnt-in-progress">0</span>)</button>
+            <button type="button" class="btn live-filter-btn" data-filter="submitted" style="height:30px; line-height:30px; padding:0 10px; font-size:12px; font-weight:700; border-radius:5px; white-space:nowrap;">Submitted (<span id="tab-cnt-submitted">0</span>)</button>
+            <button type="button" class="btn live-filter-btn" data-filter="not_started" style="height:30px; line-height:30px; padding:0 10px; font-size:12px; font-weight:700; border-radius:5px; white-space:nowrap;">Not Started (<span id="tab-cnt-not-started">0</span>)</button>
+            <button type="button" class="btn live-filter-btn" data-filter="alarm" style="height:30px; line-height:30px; padding:0 10px; font-size:12px; font-weight:700; border-radius:5px; white-space:nowrap;">Alarm (<span id="tab-cnt-alarm">0</span>)</button>
           </div>
 
           <div style="display:flex; align-items:center; gap:10px; flex-shrink:0;">
-            <button type="button" class="btn btn-secondary" id="btn-live-modal-refresh" style="height:30px; line-height:28px; padding:0 12px; font-size:12px; font-weight:700; display:inline-flex; align-items:center; gap:6px; border-radius:5px; color:#ffffff; background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.22); white-space:nowrap; cursor:pointer;" title="Manual Refresh">
+            <button type="button" class="btn btn-secondary" id="btn-live-modal-refresh" style="height:30px; line-height:30px; padding:0 10px; font-size:12px; font-weight:700; display:inline-flex; align-items:center; gap:6px; border-radius:5px; color:#ffffff; background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.22); white-space:nowrap; cursor:pointer;" title="Manual Refresh">
               Refresh
             </button>
             <select id="live-modal-poll-interval" class="form-control" style="font-size:12px; height:30px; padding:0 6px; width:95px; background:#1e293b; border:1px solid rgba(255,255,255,0.18); color:#cbd5e1; border-radius:5px; cursor:pointer;" title="Auto-Refresh Interval (Default: Off)">
@@ -1302,7 +1302,7 @@ export async function renderClassTestSessions(container, context = {}) {
         </div>
 
         <!-- Sortable Live Monitor Table Container (Zero Horizontal Scroll & Fixed Layout per §1.1 & §4.4) -->
-        <div style="padding:10px 16px; overflow-y:auto; flex:1; display:flex; flex-direction:column; box-sizing:border-box;">
+        <div style="padding:10px 20px; overflow-y:auto; flex:1; display:flex; flex-direction:column; box-sizing:border-box;">
           <div class="table-wrap live-monitor-table-wrapper" style="overflow-x:hidden !important; overflow-y:auto; flex:1; border-radius:6px;">
             <table class="live-monitor-table admin-standard-table" style="width:100%; table-layout:fixed; border-collapse:collapse; font-size:12px; font-family:var(--fm-font-sans, 'Inter', sans-serif);">
               <colgroup>
@@ -1315,7 +1315,7 @@ export async function renderClassTestSessions(container, context = {}) {
                 <col style="width:55px;">
               </colgroup>
               <thead>
-                <tr style="height:36px;">
+                <tr style="height:40px;">
                   <th style="padding:6px 4px; text-align:center; font-size:12px; font-weight:700;">BATCH</th>
                   <th class="sortable-th" data-sort-key="name" style="padding:6px 10px; text-align:left; font-size:12px; font-weight:700; cursor:pointer;">NAME <span class="sort-icon" id="th-sort-name"></span></th>
                   <th class="sortable-th" data-sort-key="status" style="padding:6px 6px; text-align:center; font-size:12px; font-weight:700; cursor:pointer;">TEST STATUS <span class="sort-icon" id="th-sort-status"></span></th>
@@ -1334,22 +1334,22 @@ export async function renderClassTestSessions(container, context = {}) {
         </div>
 
         <!-- Standardized 60px CTA Panel (Solid Navy, Left Red Close CTA & Right Operational Panel) -->
-        <div class="modal-footer" style="height:60px; min-height:60px; max-height:60px; padding:0 16px; border-top:1.5px solid rgba(255,255,255,0.16); display:flex; justify-content:space-between; align-items:center; background:#1E293B; box-sizing:border-box; flex-shrink:0; margin:0 !important;">
+        <div class="modal-footer" style="height:60px; min-height:60px; max-height:60px; padding:0 20px; border-top:1.5px solid rgba(255,255,255,0.16); display:flex; justify-content:space-between; align-items:center; background:#1E293B; box-sizing:border-box; flex-shrink:0; margin:0 !important;">
           <!-- Left: Bottom-Left Close CTA Invariant (Red Accent) -->
-          <button type="button" class="btn btn-secondary btn-modal-close-left" id="btn-close-live-modal-footer" style="height:40px; min-height:40px; line-height:38px; padding:0 20px; font-size:14px; font-weight:800; border-radius:6px; color:#ffffff; background:rgba(255,0,0,0.15); border:1.5px solid var(--grade-e); box-shadow:0 0 10px rgba(255,0,0,0.3); cursor:pointer; text-transform:uppercase;">
+          <button type="button" class="btn btn-secondary btn-modal-close-left" id="btn-close-live-modal-footer" style="height:40px; min-height:40px; line-height:40px; padding:0 20px; font-size:14px; font-weight:800; border-radius:6px; color:#ffffff; background:rgba(255,0,0,0.15); border:1.5px solid var(--grade-e); box-shadow:0 0 10px rgba(255,0,0,0.3); cursor:pointer; text-transform:uppercase;">
             CLOSE
           </button>
 
           <!-- Right Operational Controls: NORMAL/REMEDIAL -> EDIT TIME -> TIME (Standard 40px Height) -->
           <div style="display:flex; align-items:center; gap:10px;">
             <!-- 1. Keterangan Normal/Remedial (40px Height) -->
-            <button type="button" class="btn btn-session-mode mode-normal" id="live-modal-mode-badge" style="height:40px; min-height:40px; line-height:38px; padding:0 16px; font-size:12px; font-weight:800; border-radius:6px; border:1.5px solid rgba(0,192,0,0.4); background:rgba(0,192,0,0.08); color:var(--grade-a); cursor:default; text-transform:uppercase; white-space:nowrap;" title="Session Mode">
+            <button type="button" class="btn btn-session-mode mode-normal" id="live-modal-mode-badge" style="height:40px; min-height:40px; line-height:40px; padding:0 20px; font-size:12px; font-weight:800; border-radius:6px; border:1.5px solid rgba(0,192,0,0.4); background:rgba(0,192,0,0.08); color:var(--grade-a); cursor:default; text-transform:uppercase; white-space:nowrap;" title="Session Mode">
               NORMAL (FULL SCORE)
             </button>
 
             <!-- 2. Edit Session Time Button (40px Height) -->
             <div style="position:relative; display:inline-block;" id="live-modal-add-time-wrapper">
-              <button type="button" class="btn btn-session-edit-time" id="btn-live-modal-add-time" style="height:40px; min-height:40px; line-height:38px; padding:0 16px; font-size:12px; font-weight:800; border-radius:6px; background:rgba(255,255,255,0.08); border:1.5px solid rgba(255,255,255,0.22); color:var(--grade-c); cursor:pointer; display:inline-flex; align-items:center; gap:8px; text-transform:uppercase; white-space:nowrap;" title="Adjust Remaining Exam Time (+ / -)">
+              <button type="button" class="btn btn-session-edit-time" id="btn-live-modal-add-time" style="height:40px; min-height:40px; line-height:40px; padding:0 20px; font-size:12px; font-weight:800; border-radius:6px; background:rgba(255,255,255,0.08); border:1.5px solid rgba(255,255,255,0.22); color:var(--grade-c); cursor:pointer; display:inline-flex; align-items:center; gap:8px; text-transform:uppercase; white-space:nowrap;" title="Adjust Remaining Exam Time (+ / -)">
                 <span>EDIT TIME</span>
                 <span style="font-size:12px;">▲</span>
               </button>
@@ -1410,7 +1410,7 @@ export async function renderClassTestSessions(container, context = {}) {
             </div>
 
             <!-- 3. Time Button (40px Height) -->
-            <button type="button" class="btn btn-session-time" id="btn-live-modal-time" style="height:40px; min-height:40px; line-height:38px; padding:0 16px; font-size:12px; font-weight:800; border-radius:6px; background:rgba(255,255,255,0.06); border:1.5px solid rgba(255,255,255,0.15); color:#ffffff; display:inline-flex; align-items:center; gap:6px; cursor:default; white-space:nowrap;" title="Remaining Exam Time">
+            <button type="button" class="btn btn-session-time" id="btn-live-modal-time" style="height:40px; min-height:40px; line-height:40px; padding:0 20px; font-size:12px; font-weight:800; border-radius:6px; background:rgba(255,255,255,0.06); border:1.5px solid rgba(255,255,255,0.15); color:#ffffff; display:inline-flex; align-items:center; gap:6px; cursor:default; white-space:nowrap;" title="Remaining Exam Time">
               <span style="font-weight:600; color:#94a3b8;">TIME:</span>
               <span id="live-modal-remaining" style="font-weight:800; font-variant-numeric:tabular-nums; color:#ffffff;">--m</span>
             </button>
@@ -1422,22 +1422,22 @@ export async function renderClassTestSessions(container, context = {}) {
     </div>
 
     <!-- Modal 4: Kick Student Confirmation Modal -->
-    <div id="modal-kick-student-confirm" class="modal-backdrop hidden" style="position:fixed; inset:0; background:rgba(0,0,0,0.85); display:flex; align-items:center; justify-content:center; z-index:10005; padding:16px;">
+    <div id="modal-kick-student-confirm" class="modal-backdrop hidden" style="position:fixed; inset:0; background:rgba(0,0,0,0.85); display:flex; align-items:center; justify-content:center; z-index:10005; padding:20px;">
       <div class="modal-box card" style="background:#0f172a; border:2px solid var(--grade-e); border-radius:12px; width:100%; max-width:480px; overflow:hidden; box-shadow:0 20px 50px rgba(var(--grade-e-rgb),0.35);">
         <div style="height:60px; min-height:60px; max-height:60px; padding:0 20px; background:#1E293B; border-bottom:1px solid rgba(255,255,255,0.08); display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; box-sizing:border-box;">
           <h4 style="margin:0; font-family:'Inter',sans-serif; font-size:16px; font-weight:800; color:var(--grade-e); text-transform:uppercase; letter-spacing:0.5px;">EXPEL STUDENT FROM EXAM</h4>
           <div id="kick-confirm-student-name" style="font-family:'Inter',sans-serif; font-size:12px; font-weight:400; color:#94a3b8; margin-top:2px;">Student Name</div>
         </div>
-        <div style="padding:16px 20px; font-size:12px; color:#cbd5e1; display:flex; flex-direction:column; gap:10px; box-sizing:border-box;">
+        <div style="padding:20px 20px; font-size:12px; color:#cbd5e1; display:flex; flex-direction:column; gap:10px; box-sizing:border-box;">
           <div style="font-family:'Inter',sans-serif; font-size:12px; font-weight:600; color:#cbd5e1;">Select an action for the student's active exam attempt:</div>
-          <label style="display:flex; align-items:flex-start; gap:10px; background:rgba(255,255,255,0.04); padding:10px 12px; border-radius:8px; border:1px solid rgba(255,255,255,0.08); cursor:pointer;">
+          <label style="display:flex; align-items:flex-start; gap:10px; background:rgba(255,255,255,0.04); padding:10px 10px; border-radius:8px; border:1px solid rgba(255,255,255,0.08); cursor:pointer;">
             <input type="radio" name="kick_action" value="submit" checked style="margin-top:2px; cursor:pointer;">
             <div>
               <div style="font-family:'Inter',sans-serif; font-weight:700; color:#ffffff; font-size:12px;">Submit &amp; Grade Current Answers</div>
               <div style="font-family:'Inter',sans-serif; font-size:12px; font-weight:400; color:#94a3b8; margin-top:2px;">Student's exam is stopped immediately. Current answers are saved and graded automatically.</div>
             </div>
           </label>
-          <label style="display:flex; align-items:flex-start; gap:10px; background:rgba(255,255,255,0.04); padding:10px 12px; border-radius:8px; border:1px solid rgba(255,255,255,0.08); cursor:pointer;">
+          <label style="display:flex; align-items:flex-start; gap:10px; background:rgba(255,255,255,0.04); padding:10px 10px; border-radius:8px; border:1px solid rgba(255,255,255,0.08); cursor:pointer;">
             <input type="radio" name="kick_action" value="cancel" style="margin-top:2px; cursor:pointer;">
             <div>
               <div style="font-family:'Inter',sans-serif; font-weight:700; color:var(--grade-e); font-size:12px;">Cancel Exam (Score 0 / Cancelled)</div>
@@ -1446,8 +1446,8 @@ export async function renderClassTestSessions(container, context = {}) {
           </label>
         </div>
         <div style="height:60px; min-height:60px; max-height:60px; padding:10px 20px; border-top:1px solid rgba(255,255,255,0.08); display:flex; justify-content:space-between; align-items:center; background:#1E293B; box-sizing:border-box;">
-          <button type="button" class="btn btn-modal-close-left" id="btn-cancel-kick" style="height:40px; min-height:40px; line-height:38px; background:rgba(255,0,0,0.15); border:1.5px solid var(--grade-e); color:#ffffff; font-weight:600; font-size:12px; padding:0 18px; border-radius:4px; box-sizing:border-box; cursor:pointer;">CLOSE</button>
-          <button type="button" class="btn" id="btn-confirm-kick" style="height:40px; min-height:40px; line-height:38px; background:var(--grade-e) !important; border:1.5px solid var(--grade-e) !important; color:#ffffff !important; font-weight:800; font-size:14px; padding:0 18px; border-radius:4px; box-sizing:border-box; display:inline-flex; align-items:center; gap:6px; cursor:pointer; box-shadow:0 0 14px rgba(255,0,0,0.45);">
+          <button type="button" class="btn btn-modal-close-left" id="btn-cancel-kick" style="height:40px; min-height:40px; line-height:40px; background:rgba(255,0,0,0.15); border:1.5px solid var(--grade-e); color:#ffffff; font-weight:600; font-size:12px; padding:0 20px; border-radius:4px; box-sizing:border-box; cursor:pointer;">CLOSE</button>
+          <button type="button" class="btn" id="btn-confirm-kick" style="height:40px; min-height:40px; line-height:40px; background:var(--grade-e) !important; border:1.5px solid var(--grade-e) !important; color:#ffffff !important; font-weight:800; font-size:14px; padding:0 20px; border-radius:4px; box-sizing:border-box; display:inline-flex; align-items:center; gap:6px; cursor:pointer; box-shadow:0 0 14px rgba(255,0,0,0.45);">
             Expel Now
           </button>
         </div>
@@ -1455,17 +1455,17 @@ export async function renderClassTestSessions(container, context = {}) {
     </div>
 
     <!-- Modal 5: Student Alarm Detail & Forgive Modal -->
-    <div id="modal-student-alarm-detail" class="modal-backdrop hidden" style="position:fixed; inset:0; background:rgba(0,0,0,0.85); backdrop-filter:blur(6px); display:flex; align-items:center; justify-content:center; z-index:10010; padding:16px;">
+    <div id="modal-student-alarm-detail" class="modal-backdrop hidden" style="position:fixed; inset:0; background:rgba(0,0,0,0.85); backdrop-filter:blur(6px); display:flex; align-items:center; justify-content:center; z-index:10010; padding:20px;">
       <div class="modal-box card" style="background:#0f172a; border:1.5px solid rgba(var(--grade-e-rgb),0.35); border-radius:12px; width:100%; max-width:480px; overflow:hidden; box-shadow:0 24px 60px rgba(0,0,0,0.9);">
         <div style="height:60px; min-height:60px; max-height:60px; padding:0 20px; background:#1E293B; border-bottom:1px solid rgba(255,255,255,0.08); display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; box-sizing:border-box;">
           <h4 id="alarm-detail-student-name" style="margin:0; font-family:'Inter',sans-serif; font-size:16px; font-weight:800; color:#ffffff; text-transform:uppercase; letter-spacing:0.5px;">STUDENT INTEGRITY &amp; TAB-SWITCH ALARMS</h4>
         </div>
-        <div id="alarm-detail-logs-list" style="padding:10px 16px; max-height:50vh; overflow-y:auto; display:flex; flex-direction:column; gap:10px; box-sizing:border-box;">
+        <div id="alarm-detail-logs-list" style="padding:10px 20px; max-height:50vh; overflow-y:auto; display:flex; flex-direction:column; gap:10px; box-sizing:border-box;">
           <!-- Items injected dynamically -->
         </div>
         <div style="height:60px; min-height:60px; max-height:60px; padding:10px 20px; border-top:1px solid rgba(255,255,255,0.08); background:#1E293B; display:flex; justify-content:space-between; align-items:center; box-sizing:border-box;">
-          <button type="button" class="btn btn-modal-close-left" id="btn-dismiss-alarm-detail" style="height:40px; min-height:40px; line-height:38px; background:rgba(255,0,0,0.15); border:1.5px solid var(--grade-e); color:#ffffff; font-weight:600; font-size:12px; padding:0 18px; border-radius:4px; box-sizing:border-box; cursor:pointer;">CLOSE</button>
-          <button type="button" class="btn" id="btn-clear-student-alarms" style="height:40px; min-height:40px; line-height:38px; background:rgba(255,255,0,0.12); border:1.5px solid var(--grade-c); color:var(--grade-c); font-size:12px; font-weight:700; padding:0 16px; border-radius:4px; cursor:pointer; box-sizing:border-box;">
+          <button type="button" class="btn btn-modal-close-left" id="btn-dismiss-alarm-detail" style="height:40px; min-height:40px; line-height:40px; background:rgba(255,0,0,0.15); border:1.5px solid var(--grade-e); color:#ffffff; font-weight:600; font-size:12px; padding:0 20px; border-radius:4px; box-sizing:border-box; cursor:pointer;">CLOSE</button>
+          <button type="button" class="btn" id="btn-clear-student-alarms" style="height:40px; min-height:40px; line-height:40px; background:rgba(255,255,0,0.12); border:1.5px solid var(--grade-c); color:var(--grade-c); font-size:12px; font-weight:700; padding:0 20px; border-radius:4px; cursor:pointer; box-sizing:border-box;">
             Reset / Forgive Student Alarms
           </button>
         </div>
@@ -1689,7 +1689,7 @@ export function renderThemeAnalyticsColumn(theme, questions = []) {
   const borderRgba = theme.borderRgba || 'rgba(255, 255, 255, 0.08)';
 
   const rowsHtml = (!questions || questions.length === 0)
-    ? `<tr><td colspan="4" style="padding:14px 8px; text-align:center; color:#64748b; font-size: 12px;">No missed questions recorded yet</td></tr>`
+    ? `<tr><td colspan="4" style="padding:10px 8px; text-align:center; color:#64748b; font-size: 12px;">No missed questions recorded yet</td></tr>`
     : questions.map(q => {
         const target = q.text || q.target || '—';
         let rawMistake = q.commonWrong || (q.topErrors && q.topErrors[0] ? q.topErrors[0].answer : '') || '—';
@@ -1953,7 +1953,7 @@ function renderThemeCard(theme, context) {
       </div>
 
       <!-- Line 3: Standard 12px Metadata Box -->
-      <div style="background: rgba(0, 0, 0, 0.35); border: 1px solid rgba(255, 255, 255, 0.06); border-radius: 6px; padding: 8px 12px; display: flex; flex-direction: column; gap: 6px; line-height: 1.5;">
+      <div style="background: rgba(0, 0, 0, 0.35); border: 1px solid rgba(255, 255, 255, 0.06); border-radius: 6px; padding: 8px 10px; display: flex; flex-direction: column; gap: 6px; line-height: 1.5;">
         <div style="display: flex; justify-content: space-between; align-items: center; font-size: 12px;">
           <span style="color: #94a3b8; font-weight: 500;">Default Duration:</span>
           <span style="color: #ffffff; font-weight: 700;">${autoDur} mins</span>
@@ -1970,7 +1970,7 @@ function renderThemeCard(theme, context) {
   let row2Content = '';
   if (isLive) {
     row2Content = `
-      <div style="height:36px;">
+      <div style="height:40px;">
         <button type="button" class="btn btn-wireframe-live-view btn-theme-live-monitor" data-theme="${code}" data-exam-key="${escapeHtml(examKey)}">
           LIVE VIEW &bull; REALTIME MONITOR (${enrolledCount} STUDENTS)
         </button>
@@ -2106,7 +2106,7 @@ function renderThemeCard(theme, context) {
   }
 
   return `
-    <div class="theme-test-card-frame" style="height:250px !important; min-height:250px !important; max-height:250px !important; padding:12px 14px !important; box-sizing:border-box !important; border:1px solid rgba(255,255,255,0.1) !important; background:#0f172a !important; border-radius:8px !important; display:flex !important; flex-direction:column !important; justify-content:space-between !important; overflow:hidden !important;">
+    <div class="theme-test-card-frame" style="height:250px !important; min-height:250px !important; max-height:250px !important; padding:10px 10px !important; box-sizing:border-box !important; border:1px solid rgba(255,255,255,0.1) !important; background:#0f172a !important; border-radius:8px !important; display:flex !important; flex-direction:column !important; justify-content:space-between !important; overflow:hidden !important;">
       <div class="theme-test-card-inner" style="height:100% !important; display:flex !important; flex-direction:column !important; justify-content:space-between !important; background:transparent !important; border:none !important; padding:0 !important; overflow:hidden !important;">
         ${topBlock}
         <div style="display:flex; flex-direction:column; gap:10px;">
@@ -2800,7 +2800,7 @@ function openThemeSessionModal(container, theme, mode, context, themesData = [])
     if (displayList.length === 0) {
       tableBody.innerHTML = `
         <tr>
-          <td colspan="3" style="padding:24px 16px; text-align:center; color:#94a3b8; font-size:12px;">
+          <td colspan="3" style="padding:20px 20px; text-align:center; color:#94a3b8; font-size:12px;">
             ${q ? `No students match "${escapeHtml(q)}".` : 'No students found in this batch.'}
           </td>
         </tr>
@@ -2830,7 +2830,7 @@ function openThemeSessionModal(container, theme, mode, context, themesData = [])
           <tr style="border-bottom:1px solid rgba(255,255,255,0.08); transition:background 0.15s ease;" onmouseover="this.style.background='rgba(255,255,255,0.04)'" onmouseout="this.style.background='transparent'" title="${tooltipTitle}">
             <td style="padding:6px 6px; text-align:center; border-bottom:1px solid rgba(255,255,255,0.08); width:40px;">
               <label style="display:flex; align-items:center; justify-content:center; gap:10px; ${cursorStyle} margin:0;">
-                <input type="checkbox" class="open-student-checkbox" value="${s.id}" ${isChecked ? 'checked' : ''} ${disabledAttr} style="width:15px; height:15px; accent-color:var(--primary-tactical); ${cursorStyle}">
+                <input type="checkbox" class="open-student-checkbox" value="${s.id}" ${isChecked ? 'checked' : ''} ${disabledAttr} style="width:15px; height:20px; accent-color:var(--primary-tactical); ${cursorStyle}">
                 <span style="font-variant-numeric:tabular-nums; color:#94a3b8; font-weight:400; font-family:var(--fm-font-sans, 'Inter', sans-serif); font-size:12px;">${idx + 1}</span>
               </label>
             </td>
@@ -3208,7 +3208,7 @@ function openThemeLateModal(container, theme, context) {
     if (list.length === 0) {
       tableBody.innerHTML = `
         <tr>
-          <td colspan="3" style="padding:24px 16px; text-align:center; color:#94a3b8; font-size:12px;">
+          <td colspan="3" style="padding:20px 20px; text-align:center; color:#94a3b8; font-size:12px;">
             ${q ? `No students match "${escapeHtml(q)}".` : 'All eligible students in this batch are already enrolled in the test.'}
           </td>
         </tr>
@@ -3234,7 +3234,7 @@ function openThemeLateModal(container, theme, context) {
         <tr style="border-bottom:1px solid rgba(255,255,255,0.08); transition:background 0.15s ease;" onmouseover="this.style.background='rgba(255,255,255,0.04)'" onmouseout="this.style.background='transparent'">
           <td style="padding:6px 6px; text-align:center; border-bottom:1px solid rgba(255,255,255,0.08); width:40px;">
             <label style="display:flex; align-items:center; justify-content:center; gap:10px; cursor:pointer; margin:0;">
-              <input type="checkbox" class="late-student-checkbox" value="${s.id}" ${isChecked ? 'checked' : ''} style="width:15px; height:15px; accent-color:var(--primary-tactical); cursor:pointer;">
+              <input type="checkbox" class="late-student-checkbox" value="${s.id}" ${isChecked ? 'checked' : ''} style="width:15px; height:20px; accent-color:var(--primary-tactical); cursor:pointer;">
               <span style="font-variant-numeric:tabular-nums; color:#94a3b8; font-weight:400; font-family:var(--fm-font-sans, 'Inter', sans-serif); font-size:12px;">${idx + 1}</span>
             </label>
           </td>
@@ -4274,7 +4274,7 @@ function openStudentAlarmDetailModal(container, student, alarmsList = [], theme,
   if (listEl) {
     if (alarmsList.length === 0) {
       listEl.innerHTML = `
-        <div style="text-align:center; color:var(--grade-a); padding:24px 10px; font-family:'Inter',sans-serif; font-size:12px; font-weight:600;">
+        <div style="text-align:center; color:var(--grade-a); padding:20px 10px; font-family:'Inter',sans-serif; font-size:12px; font-weight:600;">
           No integrity alarm records for this student.
         </div>
       `;
@@ -4284,7 +4284,7 @@ function openStudentAlarmDetailModal(container, student, alarmsList = [], theme,
           ? new Date(item.time).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', second: '2-digit' })
           : '-';
         return `
-          <div style="background:rgba(239,68,68,0.08); border:1px solid rgba(239,68,68,0.25); border-radius:8px; padding:10px 14px; display:flex; justify-content:space-between; align-items:center; gap:10px; box-sizing:border-box;">
+          <div style="background:rgba(239,68,68,0.08); border:1px solid rgba(239,68,68,0.25); border-radius:8px; padding:10px 10px; display:flex; justify-content:space-between; align-items:center; gap:10px; box-sizing:border-box;">
             <div>
               <div style="font-family:'Inter',sans-serif; font-size:12px; display:flex; align-items:center; gap:6px;">
                 <span style="font-weight:700; color:var(--grade-e);">Incident #${idx + 1}</span>

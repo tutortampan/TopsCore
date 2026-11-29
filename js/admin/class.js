@@ -27,6 +27,7 @@ import {
   isPassing,
   calculatePercentage,
   formatStudentName,
+  renderSmartStudentName,
   toLevelLetter,
   labelAttemptRemedial
 } from '../api.js?v=20261125_v688';
@@ -82,11 +83,15 @@ export async function renderTopics(area) {
 
       <div class="table-wrap">
         <table class="data-table" id="topics-table">
-          <thead>
-            <tr>
+          <thead class="datagrid-thead has-super-headers">
+            <tr class="datagrid-super-header-row" style="height:30px;">
+              <th colspan="3" class="super-hdr super-hdr-divider" style="text-align:center; color:#38bdf8;">TOPIC IDENTITY</th>
+              <th colspan="3" class="super-hdr" style="text-align:center; color:#f8fafc;">GOVERNANCE &amp; ACTION</th>
+            </tr>
+            <tr class="datagrid-sub-header-row">
               <th>TOPIC NAME</th>
               <th>CODE</th>
-              <th>CLASS</th>
+              <th class="super-hdr-divider">CLASS</th>
               <th>STATUS</th>
               <th>CREATED</th>
               <th style="text-align:right;">ACTIONS</th>
@@ -504,7 +509,7 @@ export async function renderResults(area) {
             <input type="text" id="res-filter-search" class="form-control" placeholder="Type student name or test title&hellip;" style="padding:6px 10px;font-size: 12px;">
           </div>
 
-          <div class="d-flex align-end" style="padding-top:18px;">
+          <div class="d-flex align-end" style="padding-top:20px;">
             <button class="btn btn-ghost btn-sm" id="res-btn-reset" title="Reset all filters" style="display:inline-flex;align-items:center;gap:4px;">${getSvgIcon('refresh', 14)} Reset</button>
           </div>
         </div>
@@ -615,7 +620,7 @@ export async function renderResults(area) {
         },
         { key: 'students.programs.name', label: 'PROGRAM', sortable: true, render: (v, r) => `<span class="text-muted text-sm" style="font-size:12px;">${escapeHtml(r.students?.programs?.name || '&mdash;')}</span>` },
         { key: 'students.batches.name', label: 'BATCH', sortable: true, render: (v, r) => `<span class="text-sm fw-600" style="color:var(--clr-text-2); font-size:12px;">${escapeHtml(r.students?.batches?.name || 'Unassigned')}</span>` },
-        { key: 'students.name', label: 'STUDENT NAME', sortable: true, render: (v, r) => `<span class="fw-600" style="color:var(--clr-text-1); font-size:12px;">${escapeHtml(r.students?.name || '&mdash;')}</span>` },
+        { key: 'students.name', label: 'STUDENT NAME', sortable: true, render: (v, r) => r.students?.name ? renderSmartStudentName(r.students.name, { style: 'color:var(--clr-text-1); font-size:12px; font-weight:600;' }) : `<span class="fw-600" style="color:var(--clr-text-1); font-size:12px;">&mdash;</span>` },
         {
           key: 'tests.title', label: 'TEST', sortable: true, render: (v, r) => {
             const def = r.tests || {};

@@ -4,7 +4,7 @@ import { generateAvatarDataUri } from './utils/avatar-engine.js?v=20261106_v160'
  * Extracted from test.html
  */
 
-import { startTest, submitTest, getServerTimeWita, checkAndTriggerLevelUp, getSecuritySettings } from './api.js?v=20261127_v689';
+import { startTest, submitTest, getServerTimeWita, checkAndTriggerLevelUp, getSecuritySettings, renderSmartStudentName } from './api.js?v=20261127_v689';
     import { requireStudentSession, setStudentSession } from './session.js?v=20261106_v160';
     import { showToast, showLoading, hideLoading, formatTime, escapeHtml, escHtml } from './app.js?v=20261106_v160';
     import { startCountdown, isExpired } from './timer.js?v=20261106_v160';
@@ -1492,7 +1492,7 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
           const avatarEl = document.getElementById('test-student-avatar');
           const detailsEl = document.getElementById('test-student-details');
 
-          if (nameEl) nameEl.textContent = session.student_name || 'Student';
+          if (nameEl) nameEl.innerHTML = renderSmartStudentName(session.student_name || 'Student');
           if (detailsEl) {
             const fallbackParts = [session.batch_name ? `Batch ${session.batch_name}` : '', session.program_name].filter(Boolean);
             detailsEl.textContent = fallbackParts.length ? fallbackParts.join(' • ') : 'Cake English Course';
@@ -1860,13 +1860,13 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
                 <p class="text-sm" style="color:#e2e8f0;line-height:1.6;margin-bottom:1.75rem;font-size:16px;">
                   ${escapeHtml(errMsg.replace(/^Error:\s*/, ''))}
                 </p>
-                <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
+                <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
                   ${e?.prereqTestId ? `
-                    <button class="btn btn-primary" onclick="window.location.href='test.html?id=${e.prereqTestId}'" style="background:linear-gradient(135deg,var(--grade-a) 0%,#009900 100%);color:#fff;font-weight:700;padding:10px 24px;border:none;border-radius:8px;cursor:pointer;box-shadow:0 4px 14px rgba(var(--grade-a-rgb),0.35);">
+                    <button class="btn btn-primary" onclick="window.location.href='test.html?id=${e.prereqTestId}'" style="background:linear-gradient(135deg,var(--grade-a) 0%,#009900 100%);color:#fff;font-weight:700;padding:10px 20px;border:none;border-radius:8px;cursor:pointer;box-shadow:0 4px 14px rgba(var(--grade-a-rgb),0.35);">
                       Go to Prerequisite Task &rarr;
                     </button>
                   ` : ''}
-                  <button class="btn btn-secondary" onclick="window.location.href='dashboard.html'" style="background:#38bdf8;color:#090d16;font-weight:700;padding:10px 24px;border:none;border-radius:8px;cursor:pointer;">
+                  <button class="btn btn-secondary" onclick="window.location.href='dashboard.html'" style="background:#38bdf8;color:#090d16;font-weight:700;padding:10px 20px;border:none;border-radius:8px;cursor:pointer;">
                     Return to Dashboard
                   </button>
                 </div>
@@ -2024,7 +2024,7 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
         banner.classList.add('grace-submitting');
         if (titleEl) titleEl.textContent = 'FINALIZING & SUBMITTING TEST...';
         if (subEl) subEl.textContent = 'All answers are auto-saved. Loading your results...';
-        if (timerEl) timerEl.innerHTML = '<span class="tc-spinner-sm" style="display:inline-block;width:14px;height:14px;border:2px solid currentColor;border-top-color:transparent;border-radius:50%;animation:spin 0.8s linear infinite;"></span>';
+        if (timerEl) timerEl.innerHTML = '<span class="tc-spinner-sm" style="display:inline-block;width:14px;height:10px;border:2px solid currentColor;border-top-color:transparent;border-radius:50%;animation:spin 0.8s linear infinite;"></span>';
         if (pulseIcon) pulseIcon.innerHTML = getSvgIcon('zap', 16);
         _isGracePeriodActive = true;
         return;
@@ -2691,10 +2691,10 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
       ov.id = 'tc-phase-splash-overlay';
       ov.style.cssText = 'position:fixed; inset:0; z-index:9999; background:rgba(6,10,20,0.94); backdrop-filter:blur(12px); display:flex; align-items:center; justify-content:center; padding:20px;';
       ov.innerHTML = `
-        <div style="width:100%; max-width:360px; background:linear-gradient(180deg, rgba(20,32,58,0.95) 0%, rgba(10,16,30,0.98) 100%); border:1.5px solid ${accentColor}; border-radius:16px; padding:24px 20px; text-align:center; display:flex; flex-direction:column; gap:14px; box-shadow:0 20px 60px rgba(0,0,0,0.6);">
+        <div style="width:100%; max-width:360px; background:linear-gradient(180deg, rgba(20,32,58,0.95) 0%, rgba(10,16,30,0.98) 100%); border:1.5px solid ${accentColor}; border-radius:16px; padding:20px 20px; text-align:center; display:flex; flex-direction:column; gap:10px; box-shadow:0 20px 60px rgba(0,0,0,0.6);">
           <div style="font-size:28px; font-weight:900; letter-spacing:0.04em; color:${accentColor}; line-height:1.15;">${headline}</div>
           <div style="font-size:14px; font-weight:600; color:#cbd5e1; line-height:1.4;">${subtitle}</div>
-          <button type="button" id="tc-phase-splash-btn" style="margin-top:6px; height:44px; border-radius:10px; border:none; background:${accentColor}; color:#090d16; font-size: 16px; font-weight:800; cursor:pointer;">${btnLabel}</button>
+          <button type="button" id="tc-phase-splash-btn" style="margin-top:6px; height:40px; border-radius:10px; border:none; background:${accentColor}; color:#090d16; font-size: 16px; font-weight:800; cursor:pointer;">${btnLabel}</button>
         </div>
       `;
       document.body.appendChild(ov);
@@ -2969,7 +2969,7 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
         const metadataTable = document.createElement('div');
         metadataTable.className = 'w-full metadata-grid metadata-table notranslate';
         metadataTable.setAttribute('translate', 'no');
-        metadataTable.style.cssText = 'width:100% !important; max-width:440px !important; flex:1 1 0 !important; min-height:32px !important; max-height:42px !important; display:grid; grid-template-columns:1fr 1fr; grid-template-rows:1fr 1fr; gap:3px; align-items:center; box-sizing:border-box; margin:0 auto !important;';
+        metadataTable.style.cssText = 'width:100% !important; max-width:440px !important; flex:1 1 0 !important; min-height:30px !important; max-height:40px !important; display:grid; grid-template-columns:1fr 1fr; grid-template-rows:1fr 1fr; gap:3px; align-items:center; box-sizing:border-box; margin:0 auto !important;';
         metadataTable.innerHTML = `
           <!-- Row 1 Left: Theme name only -->
           <div style="height:100%; min-height:100%; max-height:100%; display:flex; align-items:center; justify-content:center; padding:0 8px; background:rgba(15, 23, 42, 0.75); border:1px solid rgba(255, 255, 255, 0.08); border-radius:6px; box-sizing:border-box; backdrop-filter:blur(10px);">
@@ -2995,7 +2995,7 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
         questionBox.id = 'question-box-prompt';
         questionBox.className = 'w-full flex flex-col question-box-prompt notranslate';
         questionBox.setAttribute('translate', 'no');
-        questionBox.style.cssText = 'width:100% !important; max-width:440px !important; flex:3 1 0 !important; min-height:60px !important; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; overflow:hidden; box-sizing:border-box; padding:6px 14px; background:#ffffff !important; border:1.5px solid #e2e8f0 !important; border-radius:14px; box-shadow:0 4px 20px rgba(0, 0, 0, 0.12) !important; margin:0 auto !important;';
+        questionBox.style.cssText = 'width:100% !important; max-width:440px !important; flex:3 1 0 !important; min-height:60px !important; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; overflow:hidden; box-sizing:border-box; padding:6px 10px; background:#ffffff !important; border:1.5px solid #e2e8f0 !important; border-radius:14px; box-shadow:0 4px 20px rgba(0, 0, 0, 0.12) !important; margin:0 auto !important;';
         questionBox.innerHTML = `
           <div class="speech-question-text notranslate" translate="no" style="font-size:20px; font-weight:800; color:#000000 !important; text-align:center; line-height:1.25; font-family:'Inter',sans-serif; width:100%; word-break:break-word; margin:auto; display:flex; align-items:center; justify-content:center; text-shadow:none !important;">
             ${escapeHtml(questionText)}
@@ -3008,7 +3008,7 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
         answerArea.id = 'answer-container-written';
         answerArea.className = 'w-full flex flex-col justify-center items-center notranslate';
         answerArea.setAttribute('translate', 'no');
-        answerArea.style.cssText = 'width:100% !important; max-width:440px !important; flex:3 1 0 !important; min-height:60px !important; display:flex; flex-direction:column; justify-content:center; align-items:center; overflow-y:auto; box-sizing:border-box; padding:6px 12px; background:#ffffff !important; border:1.5px solid #e2e8f0 !important; border-radius:12px; box-shadow:0 4px 20px rgba(0, 0, 0, 0.12) !important; position:relative; margin:0 auto !important;';
+        answerArea.style.cssText = 'width:100% !important; max-width:440px !important; flex:3 1 0 !important; min-height:60px !important; display:flex; flex-direction:column; justify-content:center; align-items:center; overflow-y:auto; box-sizing:border-box; padding:6px 10px; background:#ffffff !important; border:1.5px solid #e2e8f0 !important; border-radius:12px; box-shadow:0 4px 20px rgba(0, 0, 0, 0.12) !important; position:relative; margin:0 auto !important;';
         main.appendChild(answerArea);
 
         // Place Prev / Answered / Next bar above the Virtual Keyboard
@@ -3035,7 +3035,7 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
         const metadataTable = document.createElement('div');
         metadataTable.className = 'w-full metadata-grid metadata-table notranslate';
         metadataTable.setAttribute('translate', 'no');
-        metadataTable.style.cssText = 'width:100% !important; max-width:440px !important; flex:1 1 0 !important; min-height:32px !important; max-height:42px !important; display:grid; grid-template-columns:1fr 1fr; grid-template-rows:1fr 1fr; gap:3px; align-items:center; box-sizing:border-box; margin:0 auto !important;';
+        metadataTable.style.cssText = 'width:100% !important; max-width:440px !important; flex:1 1 0 !important; min-height:30px !important; max-height:40px !important; display:grid; grid-template-columns:1fr 1fr; grid-template-rows:1fr 1fr; gap:3px; align-items:center; box-sizing:border-box; margin:0 auto !important;';
         metadataTable.innerHTML = `
           <div style="height:100%; min-height:100%; max-height:100%; display:flex; align-items:center; justify-content:center; padding:0 8px; background:rgba(15, 23, 42, 0.75); border:1px solid rgba(255, 255, 255, 0.08); border-radius:6px; box-sizing:border-box; backdrop-filter:blur(10px);">
             <span style="color:#38bdf8; font-size:12px; font-weight:700; overflow:hidden; white-space:nowrap; width:100%; text-align:center;" title="${escapeHtml(displayTheme)}">${escapeHtml(displayTheme)}</span>
@@ -3057,7 +3057,7 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
         questionBox.id = 'question-box-prompt';
         questionBox.className = 'w-full flex flex-col question-box-prompt notranslate';
         questionBox.setAttribute('translate', 'no');
-        questionBox.style.cssText = 'width:100% !important; max-width:440px !important; flex:3 1 0 !important; min-height:60px !important; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; overflow:hidden; box-sizing:border-box; padding:6px 14px; background:#ffffff !important; border:1.5px solid #e2e8f0 !important; border-radius:14px; box-shadow:0 4px 20px rgba(0, 0, 0, 0.12) !important; margin:0 auto !important;';
+        questionBox.style.cssText = 'width:100% !important; max-width:440px !important; flex:3 1 0 !important; min-height:60px !important; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; overflow:hidden; box-sizing:border-box; padding:6px 10px; background:#ffffff !important; border:1.5px solid #e2e8f0 !important; border-radius:14px; box-shadow:0 4px 20px rgba(0, 0, 0, 0.12) !important; margin:0 auto !important;';
         questionBox.innerHTML = `
           <div class="speech-question-text notranslate" translate="no" style="font-size:20px; font-weight:800; color:#000000 !important; text-align:center; line-height:1.25; font-family:'Inter',sans-serif; width:100%; word-break:break-word; margin:auto; display:flex; align-items:center; justify-content:center; text-shadow:none !important;">
             ${escapeHtml(questionText)}
@@ -3070,7 +3070,7 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
           answerArea = document.createElement('div');
           answerArea.id = 'speech-answer-container';
           answerArea.className = 'w-full flex flex-col justify-between';
-          answerArea.style.cssText = 'width:100% !important; max-width:440px !important; flex:3 1 0 !important; min-height:60px !important; overflow-y:auto; margin:0 auto !important; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:6px 12px; background:#ffffff !important; border:1.5px solid #e2e8f0 !important; border-radius:14px; box-shadow:0 4px 20px rgba(0, 0, 0, 0.12) !important; box-sizing:border-box; position:relative;';
+          answerArea.style.cssText = 'width:100% !important; max-width:440px !important; flex:3 1 0 !important; min-height:60px !important; overflow-y:auto; margin:0 auto !important; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:6px 10px; background:#ffffff !important; border:1.5px solid #e2e8f0 !important; border-radius:14px; box-shadow:0 4px 20px rgba(0, 0, 0, 0.12) !important; box-sizing:border-box; position:relative;';
           main.appendChild(answerArea);
 
           // Place Prev / Answered / Next bar above the Mic Control Panel
@@ -3087,7 +3087,7 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
           controlArea = document.createElement('div');
           controlArea.id = 'speech-control-container';
           controlArea.className = 'w-full flex flex-col items-center justify-center speech-mic-panel';
-          controlArea.style.cssText = 'width:100% !important; max-width:440px !important; flex:3 1 0 !important; min-height:70px !important; margin:0 auto !important; padding:6px 16px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; background:linear-gradient(180deg, rgba(15, 23, 42, 0.65) 0%, rgba(10, 16, 30, 0.85) 100%); border:1px solid rgba(255, 255, 255, 0.08); border-radius:14px; box-shadow:0 8px 24px rgba(0, 0, 0, 0.35); backdrop-filter:blur(14px); box-sizing:border-box; position:relative;';
+          controlArea.style.cssText = 'width:100% !important; max-width:440px !important; flex:3 1 0 !important; min-height:70px !important; margin:0 auto !important; padding:6px 20px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; background:linear-gradient(180deg, rgba(15, 23, 42, 0.65) 0%, rgba(10, 16, 30, 0.85) 100%); border:1px solid rgba(255, 255, 255, 0.08); border-radius:14px; box-shadow:0 8px 24px rgba(0, 0, 0, 0.35); backdrop-filter:blur(14px); box-sizing:border-box; position:relative;';
           main.appendChild(controlArea);
 
           renderSpeech(answerArea, controlArea, row, savedAnswer, snap);
@@ -3106,7 +3106,7 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
           answerArea = document.createElement('div');
           answerArea.id = 'answer-container-mc';
           answerArea.className = 'w-full flex flex-col';
-          answerArea.style.cssText = 'width:100% !important; max-width:440px !important; flex:6 1 0 !important; min-height:28px !important; overflow-y:auto; margin:0 auto !important; display:flex; flex-direction:column; justify-content:flex-start; gap:10px; padding:10px; background:linear-gradient(180deg, rgba(20, 32, 58, 0.75) 0%, rgba(13, 20, 36, 0.9) 100%); border:1px solid rgba(255, 255, 255, 0.12); border-radius:14px; -webkit-overflow-scrolling:touch; box-sizing:border-box; box-shadow:0 8px 32px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.08); backdrop-filter:blur(16px);';
+          answerArea.style.cssText = 'width:100% !important; max-width:440px !important; flex:6 1 0 !important; min-height:30px !important; overflow-y:auto; margin:0 auto !important; display:flex; flex-direction:column; justify-content:flex-start; gap:10px; padding:10px; background:linear-gradient(180deg, rgba(20, 32, 58, 0.75) 0%, rgba(13, 20, 36, 0.9) 100%); border:1px solid rgba(255, 255, 255, 0.12); border-radius:14px; -webkit-overflow-scrolling:touch; box-sizing:border-box; box-shadow:0 8px 32px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.08); backdrop-filter:blur(16px);';
           main.appendChild(answerArea);
 
           renderMC(answerArea, row, savedAnswer, snap);
@@ -3115,7 +3115,7 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
           answerArea = document.createElement('div');
           answerArea.id = 'answer-container-chips';
           answerArea.className = 'w-full flex flex-col';
-          answerArea.style.cssText = 'width:100% !important; max-width:440px !important; flex:6 1 0 !important; min-height:28px !important; overflow-y:auto; margin:0 auto !important; display:flex; flex-direction:column; justify-content:space-between; gap:clamp(4px, 0.8vh, 8px); padding:13px 8px; background:linear-gradient(180deg, rgba(20, 32, 58, 0.75) 0%, rgba(13, 20, 36, 0.9) 100%); border:1px solid rgba(255, 255, 255, 0.12); border-radius:14px; -webkit-overflow-scrolling:touch; box-sizing:border-box; box-shadow:0 8px 32px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.08); backdrop-filter:blur(16px);';
+          answerArea.style.cssText = 'width:100% !important; max-width:440px !important; flex:6 1 0 !important; min-height:30px !important; overflow-y:auto; margin:0 auto !important; display:flex; flex-direction:column; justify-content:space-between; gap:clamp(4px, 0.8vh, 8px); padding:10px 8px; background:linear-gradient(180deg, rgba(20, 32, 58, 0.75) 0%, rgba(13, 20, 36, 0.9) 100%); border:1px solid rgba(255, 255, 255, 0.12); border-radius:14px; -webkit-overflow-scrolling:touch; box-sizing:border-box; box-shadow:0 8px 32px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.08); backdrop-filter:blur(16px);';
           main.appendChild(answerArea);
 
           renderPhraseChips(answerArea, row, savedAnswer, snap);
@@ -3513,7 +3513,7 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
         btn.setAttribute('tabindex', '0');
         btn.style.cssText = `min-height:40px; height:auto; display:flex; align-items:center; gap:10px; padding:8px 10px; border-radius:10px; border:${isSelected ? '2px solid var(--primary-tactical, #38bdf8)' : '1px solid rgba(255,255,255,0.08)'}; background:${isSelected ? 'rgba(56, 189, 248, 0.22)' : 'rgba(255,255,255,0.04)'}; color:${isSelected ? '#ffffff' : '#e2e8f0'}; cursor:pointer; font-size:14px; font-weight:600; box-sizing:border-box; transition:all 0.15s ease; box-shadow:${isSelected ? '0 0 0 1px rgba(56,189,248,0.25), 0 4px 12px rgba(0,0,0,0.35)' : '0 2px 6px rgba(0,0,0,0.2)'}; -webkit-tap-highlight-color:transparent; flex-shrink:0;`;
 
-        btn.innerHTML = `<div class="mc-letter" style="background:${isSelected ? 'var(--primary-tactical, #38bdf8)' : 'rgba(255,255,255,0.08)'}; color:${isSelected ? '#000000' : '#94a3b8'}; border-radius:8px; width:24px; height:24px; display:flex; align-items:center; justify-content:center; flex-shrink:0; font-size:12px; font-weight:800;">${letters[i] || i+1}</div><div style="flex:1; white-space:normal; word-break:break-word; line-height:1.25; text-align:left;">${optText}</div>`;
+        btn.innerHTML = `<div class="mc-letter" style="background:${isSelected ? 'var(--primary-tactical, #38bdf8)' : 'rgba(255,255,255,0.08)'}; color:${isSelected ? '#000000' : '#94a3b8'}; border-radius:8px; width:24px; height:20px; display:flex; align-items:center; justify-content:center; flex-shrink:0; font-size:12px; font-weight:800;">${letters[i] || i+1}</div><div style="flex:1; white-space:normal; word-break:break-word; line-height:1.25; text-align:left;">${optText}</div>`;
 
         btn.addEventListener('click', () => {
           area.querySelectorAll('.mc-option').forEach(o => {
@@ -3591,7 +3591,7 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
         btn.className = `mc-option ${isSelected ? 'selected' : ''}`;
         btn.setAttribute('role', 'radio');
         btn.setAttribute('aria-checked', isSelected ? 'true' : 'false');
-        btn.style.cssText = `min-height:38px; height:clamp(38px, 5.5vh, 50px); display:flex; align-items:center; justify-content:center; padding:4px 10px; border-radius:10px; border:${isSelected ? '2px solid var(--primary-tactical, #38bdf8)' : '1px solid rgba(255,255,255,0.08)'}; background:${isSelected ? 'rgba(56, 189, 248, 0.22)' : 'rgba(255,255,255,0.04)'}; color:${isSelected ? '#ffffff' : '#e2e8f0'}; font-weight:600; font-size:14px; cursor:pointer; text-align:center; box-sizing:border-box; transition:all 0.15s ease; box-shadow:${isSelected ? '0 0 0 1px rgba(56,189,248,0.25), 0 4px 12px rgba(0,0,0,0.35)' : '0 2px 6px rgba(0,0,0,0.2)'}; flex-shrink:0;`;
+        btn.style.cssText = `min-height:40px; height:clamp(40px, 5.5vh, 50px); display:flex; align-items:center; justify-content:center; padding:4px 10px; border-radius:10px; border:${isSelected ? '2px solid var(--primary-tactical, #38bdf8)' : '1px solid rgba(255,255,255,0.08)'}; background:${isSelected ? 'rgba(56, 189, 248, 0.22)' : 'rgba(255,255,255,0.04)'}; color:${isSelected ? '#ffffff' : '#e2e8f0'}; font-weight:600; font-size:14px; cursor:pointer; text-align:center; box-sizing:border-box; transition:all 0.15s ease; box-shadow:${isSelected ? '0 0 0 1px rgba(56,189,248,0.25), 0 4px 12px rgba(0,0,0,0.35)' : '0 2px 6px rgba(0,0,0,0.2)'}; flex-shrink:0;`;
         btn.innerHTML = `<div style="flex:1; white-space:normal; word-break:break-word; line-height:1.25;">${optText}</div>`;
         btn.addEventListener('click', () => {
           area.querySelectorAll('.mc-option').forEach(o => {
@@ -3726,8 +3726,8 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
     }
 
     // —— Unified Microphone Button SSOT (Shared across ALL Speech & Description Tests) ——
-    const UNIFIED_MIC_IDLE_SVG = '<svg style="width:clamp(22px, 5.5vw, 30px); height:clamp(22px, 5.5vw, 30px);" viewBox="0 0 24 24" fill="currentColor"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3z"/><path d="M19 11a1 1 0 1 0-2 0 5 5 0 0 1-10 0 1 1 0 1 0-2 0 7 7 0 0 0 6 6.92V21H8a1 1 0 1 0 0 2h8a1 1 0 1 0 0-2h-3v-3.08A7 7 0 0 0 19 11z"/></svg>';
-    const UNIFIED_MIC_ACTIVE_SVG = '<svg style="width:clamp(22px, 5.5vw, 30px); height:clamp(22px, 5.5vw, 30px);" viewBox="0 0 24 24" fill="currentColor"><rect x="4" y="9" width="3" height="6" rx="1.5"/><rect x="9.5" y="4" width="3" height="16" rx="1.5"/><rect x="15" y="7" width="3" height="10" rx="1.5"/><rect x="20" y="10" width="2.5" height="4" rx="1.25"/></svg>';
+    const UNIFIED_MIC_IDLE_SVG = '<svg style="width:clamp(22px, 5.5vw, 30px); height:clamp(20px, 5.5vw, 30px);" viewBox="0 0 24 24" fill="currentColor"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3z"/><path d="M19 11a1 1 0 1 0-2 0 5 5 0 0 1-10 0 1 1 0 1 0-2 0 7 7 0 0 0 6 6.92V21H8a1 1 0 1 0 0 2h8a1 1 0 1 0 0-2h-3v-3.08A7 7 0 0 0 19 11z"/></svg>';
+    const UNIFIED_MIC_ACTIVE_SVG = '<svg style="width:clamp(22px, 5.5vw, 30px); height:clamp(20px, 5.5vw, 30px);" viewBox="0 0 24 24" fill="currentColor"><rect x="4" y="9" width="3" height="6" rx="1.5"/><rect x="9.5" y="4" width="3" height="16" rx="1.5"/><rect x="15" y="7" width="3" height="10" rx="1.5"/><rect x="20" y="10" width="2.5" height="4" rx="1.25"/></svg>';
 
     function createUnifiedMicControl(title = 'Tap to Speak') {
       const micBtn = document.createElement('button');
@@ -3737,11 +3737,11 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
       const setListening = (isListening) => {
         if (isListening) {
           micBtn.classList.add('listening');
-          micBtn.style.cssText = 'width:clamp(56px, 14vw, 72px); height:clamp(56px, 14vw, 72px); border-radius:50%; border:3px solid #7dd3fc; background:linear-gradient(135deg, #38bdf8 0%, #0284c7 100%); color:#ffffff; display:flex; align-items:center; justify-content:center; cursor:pointer; transition:all 0.2s cubic-bezier(0.4, 0, 0.2, 1); outline:none; box-shadow:0 4px 16px rgba(56,189,248,0.4); flex-shrink:0; touch-action:manipulation;';
+          micBtn.style.cssText = 'width:clamp(56px, 14vw, 72px); height:clamp(60px, 14vw, 70px); border-radius:50%; border:3px solid #7dd3fc; background:linear-gradient(135deg, #38bdf8 0%, #0284c7 100%); color:#ffffff; display:flex; align-items:center; justify-content:center; cursor:pointer; transition:all 0.2s cubic-bezier(0.4, 0, 0.2, 1); outline:none; box-shadow:0 4px 16px rgba(56,189,248,0.4); flex-shrink:0; touch-action:manipulation;';
           micBtn.innerHTML = UNIFIED_MIC_ACTIVE_SVG;
         } else {
           micBtn.classList.remove('listening');
-          micBtn.style.cssText = 'width:clamp(56px, 14vw, 72px); height:clamp(56px, 14vw, 72px); border-radius:50%; border:3px solid rgba(148, 163, 184, 0.35); background:linear-gradient(135deg, #334155 0%, #1e293b 100%); color:#e2e8f0; display:flex; align-items:center; justify-content:center; cursor:pointer; transition:all 0.2s cubic-bezier(0.4, 0, 0.2, 1); outline:none; box-shadow:0 4px 12px rgba(0,0,0,0.35); flex-shrink:0; touch-action:manipulation;';
+          micBtn.style.cssText = 'width:clamp(56px, 14vw, 72px); height:clamp(60px, 14vw, 70px); border-radius:50%; border:3px solid rgba(148, 163, 184, 0.35); background:linear-gradient(135deg, #334155 0%, #1e293b 100%); color:#e2e8f0; display:flex; align-items:center; justify-content:center; cursor:pointer; transition:all 0.2s cubic-bezier(0.4, 0, 0.2, 1); outline:none; box-shadow:0 4px 12px rgba(0,0,0,0.35); flex-shrink:0; touch-action:manipulation;';
           micBtn.innerHTML = UNIFIED_MIC_IDLE_SVG;
         }
       };
@@ -3819,7 +3819,7 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
       const idleState = document.createElement('div');
       idleState.style.cssText = 'display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; width:100%; height:100%; cursor:pointer;';
       idleState.innerHTML = `
-        <div style="width:42px; height:42px; border-radius:50%; background:rgba(56, 189, 248, 0.12); border:1.5px solid rgba(56, 189, 248, 0.45); display:flex; align-items:center; justify-content:center; color:#38bdf8;">
+        <div style="width:42px; height:40px; border-radius:50%; background:rgba(56, 189, 248, 0.12); border:1.5px solid rgba(56, 189, 248, 0.45); display:flex; align-items:center; justify-content:center; color:#38bdf8;">
           ${getSvgIcon('camera', 22)}
         </div>
         <div style="font-size:12px; font-weight:700; color:#94a3b8; text-align:center;">
@@ -3833,7 +3833,7 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
       liveControls.style.cssText = 'position:absolute; bottom:8px; left:0; width:100%; display:none; align-items:center; justify-content:center; gap:8px; z-index:10;';
       const snapBtn = document.createElement('button');
       snapBtn.type = 'button';
-      snapBtn.style.cssText = 'padding:6px 14px; border-radius:6px; border:1px solid var(--grade-a); background:linear-gradient(135deg, var(--grade-a) 0%, #009900 100%); color:#0f172a; font-size:12px; font-weight:800; cursor:pointer; display:flex; align-items:center; gap:6px; box-shadow:0 4px 12px rgba(0,0,0,0.4);';
+      snapBtn.style.cssText = 'padding:6px 10px; border-radius:6px; border:1px solid var(--grade-a); background:linear-gradient(135deg, var(--grade-a) 0%, #009900 100%); color:#0f172a; font-size:12px; font-weight:800; cursor:pointer; display:flex; align-items:center; gap:6px; box-shadow:0 4px 12px rgba(0,0,0,0.4);';
       snapBtn.innerHTML = `${getSvgIcon('check-circle', 14)} Snap Frame`;
       const cancelBtn = document.createElement('button');
       cancelBtn.type = 'button';
@@ -3972,7 +3972,7 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
       transcriptInput.id = `desc-transcript-${row.id}`;
       transcriptInput.placeholder = `Your answer will appear here... (e.g. ${placeholderExample})`;
       transcriptInput.value = savedAnswer || '';
-      transcriptInput.style.cssText = 'width:100%; flex:1; min-height:36px; border:none; outline:none; background:transparent; color:#ffffff !important; font-size:14px; font-weight:700; text-align:center; font-family:"Inter",sans-serif; resize:none; padding:4px 6px; box-sizing:border-box; line-height:1.35; margin:2px 0;';
+      transcriptInput.style.cssText = 'width:100%; flex:1; min-height:40px; border:none; outline:none; background:transparent; color:#ffffff !important; font-size:14px; font-weight:700; text-align:center; font-family:"Inter",sans-serif; resize:none; padding:4px 6px; box-sizing:border-box; line-height:1.35; margin:2px 0;';
       card2.appendChild(transcriptInput);
 
       // Bottom Live Validator Strip
@@ -4041,7 +4041,7 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
       // Upload fallback button (top-left, shown during Camera mode)
       const uploadFallbackBtn = document.createElement('button');
       uploadFallbackBtn.type = 'button';
-      uploadFallbackBtn.style.cssText = 'position:absolute; top:8px; left:8px; background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.15); border-radius:6px; color:#cbd5e1; padding:2px 8px; font-size:12px; font-weight:700; height:24px; cursor:pointer;';
+      uploadFallbackBtn.style.cssText = 'position:absolute; top:8px; left:8px; background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.15); border-radius:6px; color:#cbd5e1; padding:2px 8px; font-size:12px; font-weight:700; height:20px; cursor:pointer;';
       uploadFallbackBtn.textContent = 'Upload';
       uploadFallbackBtn.addEventListener('click', () => fileInput.click());
       card3.appendChild(uploadFallbackBtn);
@@ -4049,7 +4049,7 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
       // Language Select pill in top-right of Card 3 (shown during Mic mode)
       const langSelect = document.createElement('select');
       langSelect.className = 'speech-lang-select';
-      langSelect.style.cssText = 'position:absolute; top:8px; right:8px; background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.15); border-radius:6px; color:#fff; padding:2px 6px; font-size:12px; font-weight:700; outline:none; height:24px; cursor:pointer; display:none;';
+      langSelect.style.cssText = 'position:absolute; top:8px; right:8px; background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.15); border-radius:6px; color:#fff; padding:2px 6px; font-size:12px; font-weight:700; outline:none; height:20px; cursor:pointer; display:none;';
       langSelect.innerHTML = `<option value="en-US">EN-US</option><option value="en-GB">EN-UK</option>`;
       card3.appendChild(langSelect);
 
@@ -4058,7 +4058,7 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
       camActionBtn.type = 'button';
       camActionBtn.className = 'desc-cam-btn-lg';
       camActionBtn.title = 'Take Photo';
-      camActionBtn.style.cssText = 'width:clamp(56px, 14vw, 72px); height:clamp(56px, 14vw, 72px); border-radius:50%; border:3px solid rgba(56, 189, 248, 0.45); background:linear-gradient(135deg, #0284c7 0%, #0369a1 100%); color:#ffffff; display:flex; align-items:center; justify-content:center; cursor:pointer; transition:all 0.2s cubic-bezier(0.4, 0, 0.2, 1); outline:none; box-shadow:0 4px 12px rgba(0,0,0,0.35); flex-shrink:0; touch-action:manipulation;';
+      camActionBtn.style.cssText = 'width:clamp(56px, 14vw, 72px); height:clamp(60px, 14vw, 70px); border-radius:50%; border:3px solid rgba(56, 189, 248, 0.45); background:linear-gradient(135deg, #0284c7 0%, #0369a1 100%); color:#ffffff; display:flex; align-items:center; justify-content:center; cursor:pointer; transition:all 0.2s cubic-bezier(0.4, 0, 0.2, 1); outline:none; box-shadow:0 4px 12px rgba(0,0,0,0.35); flex-shrink:0; touch-action:manipulation;';
       camActionBtn.innerHTML = getSvgIcon('camera', 26);
       card3.appendChild(camActionBtn);
 
@@ -4231,7 +4231,7 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
 
       const transcriptBox = document.createElement('div');
       transcriptBox.id = `speech-transcript-${row.id}`;
-      transcriptBox.style.cssText = 'flex:1; display:flex; align-items:center; justify-content:center; font-size:20px; font-weight:800; color:#000000 !important; text-align:center; width:100%; word-break:break-word; min-height:48px; text-shadow:none !important; font-family:\'Inter\',sans-serif; margin:auto;';
+      transcriptBox.style.cssText = 'flex:1; display:flex; align-items:center; justify-content:center; font-size:20px; font-weight:800; color:#000000 !important; text-align:center; width:100%; word-break:break-word; min-height:50px; text-shadow:none !important; font-family:\'Inter\',sans-serif; margin:auto;';
       if (savedAnswer) transcriptBox.textContent = savedAnswer;
       else transcriptBox.innerHTML = '<span style="color:#94a3b8; font-style:italic;">Listening...</span>';
       area.appendChild(transcriptBox);

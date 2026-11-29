@@ -413,7 +413,7 @@ export async function renderClassVocabularyAnalytics(container, context = {}) {
         align: 'center',
         width: '140px',
         render: (row) => `
-          <button type="button" class="btn btn-secondary btn-sm btn-inspect-vocab-mistakes" data-key="${escapeHtml(row.key)}" style="font-size: 12px; font-weight:700; padding:0 10px; height:28px; line-height:26px; white-space:nowrap; display:inline-flex; align-items:center; gap:4px;">
+          <button type="button" class="btn btn-secondary btn-sm btn-inspect-vocab-mistakes" data-key="${escapeHtml(row.key)}" style="font-size: 12px; font-weight:700; padding:0 10px; height:30px; line-height:30px; white-space:nowrap; display:inline-flex; align-items:center; gap:4px;">
             ${getSvgIcon('search', 12)} Student Details
           </button>
         `
@@ -537,7 +537,7 @@ function openVocabErrorDetailModal(item) {
         height: 60px !important; min-height: 60px !important; max-height: 60px !important;
         border-bottom: 1.5px solid rgba(255, 255, 255, 0.16) !important;
         display: flex; align-items: center; justify-content: center;
-        background: #1e293b !important; box-sizing: border-box; padding: 0 16px;
+        background: #1e293b !important; box-sizing: border-box; padding: 0 20px;
       }
       #vocab-error-details-modal .title-area h2 {
         margin: 0; font-family: var(--fm-font-display, 'Inter', sans-serif);
@@ -557,7 +557,7 @@ function openVocabErrorDetailModal(item) {
       }
       #vocab-error-details-modal .btn-cta-close {
         height: 40px !important; min-height: 40px !important; max-height: 40px !important;
-        line-height: 38px !important; padding: 0 20px !important; border-radius: 6px !important;
+        line-height: 40px !important; padding: 0 20px !important; border-radius: 6px !important;
         font-family: var(--fm-font-display, 'Inter', sans-serif) !important; font-size: 14px !important;
         font-weight: 800 !important; text-transform: uppercase; letter-spacing: 0.03em;
         background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.15);

@@ -43,7 +43,7 @@
 /* Header profile avatar */
 .header-avatar {
   width: 36px;
-  height: 36px;
+  height: 40px;
   border-radius: 50%;
   background: linear-gradient(135deg, var(--clr-primary), var(--clr-accent-1));
   border: 2px solid rgba(99,102,241,0.5);
@@ -65,8 +65,8 @@
 
 /* Header Action Icon Buttons (Profile, Logout) */
 .header-action-btn {
-  width: 36px;
-  height: 36px;
+  width: 40px;
+  height: 40px;
   padding: 0;
   display: inline-flex;
   align-items: center;
@@ -124,7 +124,7 @@
 /* Welcome banner (Compact & Mobile-First) */
 .welcome-banner {
   border-radius: var(--radius-xl);
-  padding: 14px 18px;
+  padding: 10px 20px;
   background: var(--clr-bg-2);
   border: 1px solid rgba(255, 255, 255, 0.08);
   margin-bottom: var(--space-4);
@@ -154,7 +154,7 @@
   margin-bottom: var(--space-6);
 }
 
-.class-card { border-radius: var(--radius-lg); background: var(--clr-bg-2); border: 1px solid rgba(255, 255, 255, 0.08); padding: 10px 14px; cursor: pointer; transition: all var(--transition-fast); position: relative; overflow: hidden; display: flex; flex-direction: row; align-items: center; justify-content: flex-start; gap: 10px; min-height: 0; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15); }
+.class-card { border-radius: var(--radius-lg); background: var(--clr-bg-2); border: 1px solid rgba(255, 255, 255, 0.08); padding: 10px 10px; cursor: pointer; transition: all var(--transition-fast); position: relative; overflow: hidden; display: flex; flex-direction: row; align-items: center; justify-content: flex-start; gap: 10px; min-height: 0; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15); }
 
 .class-card:hover {
   transform: none !important;
@@ -164,7 +164,7 @@
 
 .class-card .class-icon {
   width: 36px;
-  height: 36px;
+  height: 40px;
   border-radius: 10px;
   background: rgba(56, 189, 248, 0.08);
   border: 1px solid rgba(56, 189, 248, 0.2);
@@ -229,7 +229,7 @@
 
 /* Class card — slightly tighter */
 .class-card {
-  padding: 10px 14px;
+  padding: 10px 10px;
   gap: 6px;
 }
 .class-card .class-icon {
@@ -250,17 +250,17 @@
   border-radius: 10px;
 }
 .completed-summary-card {
-  padding: 14px 16px;
+  padding: 10px 20px;
   gap: 10px;
 }
 
 /* Test table — compact rows */
 .completed-exams-table td {
-  padding: 10px 14px;
+  padding: 10px 10px;
   font-size: 12px;
 }
 .completed-exams-table th {
-  padding: 10px 14px;
+  padding: 10px 10px;
   font-size: 12px !important;
 }
 
@@ -274,7 +274,7 @@
   }
 
   .class-card {
-    padding: 14px 16px;
+    padding: 10px 20px;
     gap: 10px;
   }
   .class-card .class-icon {
@@ -312,7 +312,7 @@
   .completed-summary-card {
     flex-direction: column;
     align-items: flex-start;
-    padding: 10px 12px;
+    padding: 10px 10px;
     gap: 4px;
   }
   .completed-summary-icon {
@@ -342,7 +342,7 @@
 
   /* Mobile test card list (v1 cards) */
   .v1-test-card {
-    padding: 14px 16px;
+    padding: 10px 20px;
   }
   .test-card-title {
     font-size: 16px;
@@ -385,7 +385,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 12px 16px 10px;
+  padding: 10px 20px 10px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
   background: rgba(255, 255, 255, 0.02);
 }
@@ -401,8 +401,8 @@
 }
 
 .profile-close-btn {
-  width: 28px;
-  height: 28px;
+  width: 30px;
+  height: 30px;
   border-radius: 50%;
   font-size: 12px;
   display: flex;
@@ -424,7 +424,7 @@
 
 /* Single-Page Academic CV Body (Strict 10px Element Gap) */
 .profile-cv-body {
-  padding: 10px 12px;
+  padding: 10px 10px;
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -471,7 +471,7 @@
 .profile-avatar-circle {
   height: 100% !important;
   aspect-ratio: 3 / 4 !important;
-  min-height: 84px !important;
+  min-height: 80px !important;
   border-radius: 8px !important;
   background: linear-gradient(135deg, #1e293b, #0f172a);
   position: relative !important;
@@ -560,7 +560,7 @@
   max-height: 40px !important;
   line-height: 40px !important;
   box-sizing: border-box !important;
-  padding: 0 16px !important;
+  padding: 0 20px !important;
   display: flex !important;
   align-items: center !important;
   justify-content: center !important;
@@ -724,7 +724,7 @@
 }
 
 .prof-dob-inline-input {
-  height: 24px;
+  height: 20px;
   padding: 0 6px;
   background: rgba(0, 0, 0, 0.35);
   border: 1px solid rgba(255, 255, 255, 0.15);
@@ -900,7 +900,7 @@
 
 .profile-address-card-outer,
 .profile-classes-card-outer {
-  padding: 6px 12px !important;
+  padding: 6px 10px !important;
   background: rgba(15, 23, 42, 0.6) !important;
   border: 1px solid rgba(255, 255, 255, 0.08) !important;
   border-radius: 8px !important;
@@ -1031,7 +1031,7 @@
 .address-select-ctrl,
 .address-input-ctrl {
   width: 100%;
-  height: 32px !important;
+  height: 30px !important;
   padding: 0 10px;
   background: rgba(0, 0, 0, 0.35);
   border: 1px solid rgba(255, 255, 255, 0.12);
@@ -1076,7 +1076,7 @@
 
 .address-tier-badge {
   width: 18px;
-  height: 18px;
+  height: 20px;
   border-radius: 4px;
   background: rgba(99, 102, 241, 0.18);
   color: #a5b4fc;
@@ -1110,7 +1110,7 @@
 
 /* Locked Educational Background (12px Standard) */
 .profile-education-card.locked {
-  padding: 8px 12px;
+  padding: 8px 10px;
   border-radius: 8px;
   background: rgba(99, 102, 241, 0.08);
   border: 1px solid rgba(99, 102, 241, 0.2);
@@ -1146,7 +1146,7 @@
 
 /* Security Action Row (Tactical Clean Styling - Zero Glow & No Pink SSOT) */
 .profile-security-card {
-  padding: 6px 12px !important;
+  padding: 6px 10px !important;
   border: 1px solid rgba(255, 255, 255, 0.1) !important;
   background: rgba(15, 23, 42, 0.6) !important;
   box-shadow: none !important;
@@ -1157,7 +1157,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 10px;
 }
 
 .profile-security-left {
@@ -1168,7 +1168,7 @@
 
 .profile-security-icon {
   width: 28px;
-  height: 28px;
+  height: 30px;
   border-radius: 6px;
   background: rgba(56, 189, 248, 0.12) !important;
   border: 1px solid rgba(56, 189, 248, 0.5) !important;
@@ -1182,7 +1182,7 @@
 }
 
 .profile-pin-box {
-  padding: 3px 12px;
+  padding: 3px 10px;
   border-radius: 6px;
   background: rgba(15, 23, 42, 0.95);
   border: 1px solid rgba(56, 189, 248, 0.4) !important;
@@ -1209,7 +1209,7 @@
 
 .btn-open-pin-modal {
   height: 30px !important;
-  padding: 0 12px !important;
+  padding: 0 10px !important;
   font-size: 12px !important;
   font-weight: 700 !important;
   letter-spacing: 0.02em !important;
@@ -1252,7 +1252,7 @@
   max-height: 40px !important;
   line-height: 40px !important;
   box-sizing: border-box !important;
-  padding: 0 16px !important;
+  padding: 0 20px !important;
   display: flex !important;
   align-items: center !important;
   justify-content: center !important;
@@ -1289,7 +1289,7 @@
 }
 
 .change-pin-modal-body {
-  padding: 14px 16px;
+  padding: 10px 20px;
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -1322,7 +1322,7 @@
 }
 
 .change-pin-input {
-  height: 38px;
+  height: 40px;
   border-radius: 8px;
   background: rgba(0, 0, 0, 0.35);
   border: 1px solid rgba(255, 255, 255, 0.12);
@@ -1342,7 +1342,7 @@
 .change-pin-modal-footer {
   height: 60px !important;
   box-sizing: border-box !important;
-  padding: 10px 16px !important;
+  padding: 10px 20px !important;
   display: flex !important;
   align-items: center !important;
   justify-content: space-between !important;
@@ -1356,7 +1356,7 @@
   height: 40px !important;
   font-size: 12px !important;
   font-weight: 700 !important;
-  padding: 0 16px !important;
+  padding: 0 20px !important;
   border-radius: 8px !important;
   flex: 1 !important;
 }
@@ -1477,7 +1477,7 @@
 .profile-pin-card {
   box-sizing: border-box;
   width: 100%;
-  padding: 12px 14px;
+  padding: 10px 10px;
   border-radius: 14px;
   background: rgba(255, 255, 255, 0.03);
   border: 1px solid rgba(255, 255, 255, 0.07);
@@ -1542,7 +1542,7 @@
   box-sizing: border-box !important;
   width: 100% !important;
   min-width: 0 !important;
-  height: 38px !important;
+  height: 40px !important;
   padding: 4px 6px !important;
   font-size: 14px !important;
   text-align: center !important;
@@ -1588,7 +1588,7 @@
   min-height: 60px !important;
   max-height: 60px !important;
   box-sizing: border-box !important;
-  padding: 10px 16px !important;
+  padding: 10px 20px !important;
   display: flex !important;
   align-items: center !important;
   justify-content: flex-start !important;
@@ -1600,11 +1600,11 @@
 
 .profile-modal-footer .btn,
 .btn-profile-modal-footer-close {
-  height: 36px !important;
+  height: 40px !important;
   max-height: 40px !important;
-  line-height: 34px !important;
+  line-height: 30px !important;
   width: auto !important;
-  padding: 0 16px !important;
+  padding: 0 20px !important;
   font-size: 12px !important;
   font-weight: 700 !important;
   letter-spacing: 0.04em !important;
@@ -1649,7 +1649,7 @@
 
 /* Compact Completed Tests Cards */
 .completed-Test-mobile-card {
-  padding: 8px 12px !important;
+  padding: 8px 10px !important;
   gap: 4px !important;
   margin-bottom: 8px !important;
 }
@@ -1685,7 +1685,7 @@
     .welcome-banner {
       margin-bottom: var(--space-4);
       width: 100%;
-      padding: 12px 16px;
+      padding: 10px 20px;
       border-radius: var(--radius-xl);
       background: var(--clr-bg-2);
       border: 1px solid rgba(255, 255, 255, 0.06);
@@ -1701,7 +1701,7 @@
     }
     .banner-avatar-box {
       width: 64px;
-      height: 64px;
+      height: 60px;
       flex-shrink: 0;
       border-radius: 16px;
       overflow: hidden;
@@ -1775,7 +1775,7 @@
       background: rgba(255, 255, 255, 0.04);
       border: 1px solid rgba(255, 255, 255, 0.06);
       border-radius: 12px;
-      padding: 6px 12px;
+      padding: 6px 10px;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -1827,7 +1827,7 @@
       display: flex;
       align-items: center;
       gap: 10px;
-      padding: 8px 12px;
+      padding: 8px 10px;
       border-radius: var(--radius-lg);
       border: 1px solid var(--clr-border);
       background: var(--clr-surface);
@@ -1840,7 +1840,7 @@
     .completed-summary-icon {
       font-size: 16px;
       width: 34px;
-      height: 34px;
+      height: 30px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -1883,7 +1883,7 @@
       text-align: left;
     }
     .completed-Tests-table th {
-      padding: 10px 14px;
+      padding: 10px 10px;
       font-family: var(--font-sans, 'Inter', sans-serif) !important;
       font-size: 12px;
       text-transform: uppercase;
@@ -1900,7 +1900,7 @@
       font-variant-numeric: tabular-nums;
     }
     .completed-Tests-table td {
-      padding: 10px 14px;
+      padding: 10px 10px;
       border-bottom: 1px solid rgba(255, 255, 255, 0.05);
       font-family: var(--font-sans, 'Inter', sans-serif) !important;
       font-size: 12px;
@@ -1929,7 +1929,7 @@
       background: rgba(255, 255, 255, 0.025);
       border: 1px solid var(--clr-border);
       border-radius: var(--radius-md);
-      padding: 10px 12px;
+      padding: 10px 10px;
       display: flex;
       flex-direction: column;
       gap: 6px;
@@ -1979,11 +1979,11 @@
 
     @media (max-width: 768px) {
       .welcome-banner {
-        padding: 10px 12px;
+        padding: 10px 10px;
       }
       .banner-avatar-box {
         width: 54px;
-        height: 54px;
+        height: 50px;
         font-size: 20px;
         border-radius: 14px;
       }
@@ -2012,7 +2012,7 @@
       }
       .completed-summary-icon {
         width: 28px;
-        height: 28px;
+        height: 30px;
         font-size: 16px;
         border-radius: 8px;
       }
@@ -2127,7 +2127,7 @@ body.dashboard-page #dashboard-top-header {
   width: 100% !important;
   max-width: 430px !important;
   margin: 0 auto !important;
-  padding: 0 14px !important;
+  padding: 0 10px !important;
   display: flex !important;
   align-items: center !important;
   justify-content: space-between !important;
@@ -2207,7 +2207,7 @@ body.dashboard-page .dashboard-classes-bar {
   display: flex !important;
   align-items: center !important;
   justify-content: space-between !important;
-  padding: 0 12px !important;
+  padding: 0 10px !important;
   cursor: pointer !important;
   -webkit-user-select: none !important;
   user-select: none !important;
@@ -2294,7 +2294,7 @@ body.dashboard-page .next-test-card {
   display: flex !important;
   align-items: center !important;
   justify-content: space-between !important;
-  padding: 0 12px !important;
+  padding: 0 10px !important;
   box-sizing: border-box !important;
   gap: 10px !important;
 }
@@ -2329,12 +2329,12 @@ body.dashboard-page .next-asm-title {
 
 body.dashboard-page .next-test-go-btn,
 body.dashboard-page .next-asm-go-btn {
-  width: 32px !important;
-  min-width: 32px !important;
-  max-width: 32px !important;
-  height: 28px !important;
-  min-height: 28px !important;
-  max-height: 28px !important;
+  width: 30px !important;
+  min-width: 30px !important;
+  max-width: 30px !important;
+  height: 30px !important;
+  min-height: 30px !important;
+  max-height: 30px !important;
   padding: 0 !important;
   font-family: 'Inter', sans-serif !important;
   border-radius: 6px !important;
@@ -2440,7 +2440,7 @@ body.dashboard-page .next-asm-status-icon {
   width: 32px !important;
   min-width: 32px !important;
   max-width: 32px !important;
-  height: 28px !important;
+  height: 30px !important;
   display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;
@@ -2463,9 +2463,9 @@ body.dashboard-page .dashboard-standings-card {
 
 body.dashboard-page .dock-tab-header,
 body.dashboard-page .standings-card-header {
-  height: 38px !important;
-  min-height: 38px !important;
-  max-height: 38px !important;
+  height: 40px !important;
+  min-height: 40px !important;
+  max-height: 40px !important;
   display: flex !important;
   align-items: stretch !important;
   justify-content: stretch !important;
@@ -2621,8 +2621,8 @@ body.dashboard-page .attend-matrix-grid {
 }
 
 body.dashboard-page .att-matrix-box {
-  height: 36px !important;
-  min-height: 36px !important;
+  height: 40px !important;
+  min-height: 40px !important;
   border-radius: 6px !important;
   display: flex !important;
   flex-direction: column !important;
@@ -2840,7 +2840,7 @@ body.dashboard-page .code-checkin-row {
 
 body.dashboard-page .input-checkin-code {
   flex: 1 1 auto !important;
-  height: 38px !important;
+  height: 40px !important;
   background: rgba(6, 11, 24, 0.8) !important;
   border: 1px solid rgba(255, 255, 255, 0.15) !important;
   border-radius: 8px !important;
@@ -2855,7 +2855,7 @@ body.dashboard-page .input-checkin-code {
 
 body.dashboard-page .btn-submit-code {
   width: 90px !important;
-  height: 38px !important;
+  height: 40px !important;
   background: var(--primary-tactical, #38bdf8) !important;
   border: none !important;
   border-radius: 8px !important;
@@ -2909,9 +2909,9 @@ body.dashboard-page .standings-table-header {
   gap: 0 !important;
   align-items: stretch !important;
   padding: 0 !important;
-  height: 36px !important;
-  min-height: 36px !important;
-  max-height: 36px !important;
+  height: 40px !important;
+  min-height: 40px !important;
+  max-height: 40px !important;
   font-family: var(--fm-font-sans, 'Inter', sans-serif) !important;
   font-size: 12px !important;
   font-weight: 700 !important;
@@ -2969,7 +2969,7 @@ body.dashboard-page .standings-row {
   gap: 0 !important;
   align-items: stretch !important;
   padding: 0 !important;
-  min-height: 42px !important;
+  min-height: 40px !important;
   border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
   transition: background 0.15s ease !important;
   box-sizing: border-box !important;
@@ -3099,7 +3099,7 @@ body.dashboard-page .completed-score-badge {
 
 body.dashboard-page .completed-grade-chip {
   width: 24px !important;
-  height: 24px !important;
+  height: 20px !important;
   border-radius: 6px !important;
   font-family: var(--font-sans, 'Inter', sans-serif) !important;
   font-size: 12px !important;
@@ -3205,7 +3205,7 @@ body.dashboard-page .class-deck-box.active .class-deck-progress {
   max-height: 60px !important;
   box-sizing: border-box !important;
   flex-shrink: 0 !important;
-  padding: 0 16px !important;
+  padding: 0 20px !important;
   display: flex !important;
   align-items: center !important;
   justify-content: flex-start !important;
@@ -3257,7 +3257,7 @@ body.dashboard-page .class-deck-box.active .class-deck-progress {
   display: flex !important;
   align-items: center !important;
   justify-content: space-between !important;
-  padding: 0 16px !important;
+  padding: 0 20px !important;
   border-radius: 0 !important;
   background: transparent !important;
   border: none !important;
@@ -3265,8 +3265,8 @@ body.dashboard-page .class-deck-box.active .class-deck-progress {
   border-left: 3px solid transparent !important;
   cursor: pointer !important;
   box-sizing: border-box !important;
-  min-height: 54px !important;
-  height: 54px !important;
+  min-height: 50px !important;
+  height: 50px !important;
   flex-shrink: 0 !important;
   transition: background 0.15s ease, border-color 0.15s ease !important;
 }
@@ -3291,13 +3291,13 @@ body.dashboard-page .class-deck-box.active .class-deck-progress {
 .classes-selector-item-left {
   display: flex !important;
   align-items: center !important;
-  gap: 12px !important;
+  gap: 10px !important;
   min-width: 0 !important;
 }
 
 .classes-selector-icon-wrap {
   width: 36px !important;
-  height: 36px !important;
+  height: 40px !important;
   border-radius: 8px !important;
   background: rgba(255, 255, 255, 0.05) !important;
   display: flex !important;
@@ -3355,12 +3355,12 @@ body.dashboard-page .class-deck-box.active .class-deck-progress {
   height: 60px !important;
   min-height: 60px !important;
   max-height: 60px !important;
-  padding: 10px 16px !important;
+  padding: 10px 20px !important;
   box-sizing: border-box !important;
   display: flex !important;
   align-items: center !important;
   justify-content: space-between !important;
-  gap: 12px !important;
+  gap: 10px !important;
   border-top: 1px solid rgba(255, 255, 255, 0.08) !important;
   background: rgba(15, 23, 42, 0.6) !important;
   width: 100% !important;
@@ -3369,10 +3369,10 @@ body.dashboard-page .class-deck-box.active .class-deck-progress {
 
 .classes-selector-modal-footer .btn-modal-close-left {
   height: 40px !important;
-  line-height: 38px !important;
+  line-height: 40px !important;
   width: auto !important;
   min-width: 90px !important;
-  padding: 0 16px !important;
+  padding: 0 20px !important;
   font-size: 12px !important;
   font-weight: 700 !important;
   letter-spacing: 0.04em !important;
@@ -3403,11 +3403,11 @@ body.dashboard-page .class-deck-box.active .class-deck-progress {
 
 .classes-selector-modal-footer .classes-selector-btn-confirm {
   height: 40px !important;
-  line-height: 38px !important;
+  line-height: 40px !important;
   flex: 1 !important;
   max-width: 240px !important;
   margin: 0 !important;
-  padding: 0 16px !important;
+  padding: 0 20px !important;
   font-size: 14px !important;
   font-weight: 700 !important;
   letter-spacing: 0.04em !important;
@@ -3463,7 +3463,7 @@ body.dashboard-page .class-deck-box.active .class-deck-progress {
   max-height: 60px !important;
   box-sizing: border-box !important;
   flex-shrink: 0 !important;
-  padding: 0 16px !important;
+  padding: 0 20px !important;
   display: flex !important;
   align-items: center !important;
   justify-content: flex-start !important;
@@ -3505,10 +3505,10 @@ body.dashboard-page .class-deck-box.active .class-deck-progress {
 
 /* Calibrated Component Choice Cards (Unified Tactical Blue Frame) */
 .component-choice-card {
-  height: 104px !important;
-  min-height: 104px !important;
-  max-height: 104px !important;
-  padding: 12px 14px !important;
+  height: 100px !important;
+  min-height: 100px !important;
+  max-height: 100px !important;
+  padding: 10px 10px !important;
   border-radius: 14px !important;
   background: #151D2F !important;
   border: 1.5px solid rgba(56, 189, 248, 0.22) !important;
@@ -3548,7 +3548,7 @@ body.dashboard-page .class-deck-box.active .class-deck-progress {
   align-items: center !important;
   justify-content: center !important;
   width: 18px !important;
-  height: 18px !important;
+  height: 20px !important;
   flex-shrink: 0 !important;
   color: #38bdf8 !important;
 }
@@ -3579,7 +3579,7 @@ body.dashboard-page .class-deck-box.active .class-deck-progress {
   justify-content: center !important;
   gap: 8px !important;
   width: 100% !important;
-  height: 32px !important;
+  height: 30px !important;
   flex-shrink: 0 !important;
 }
 
@@ -3589,7 +3589,7 @@ body.dashboard-page .class-deck-box.active .class-deck-progress {
 
 .pip-box {
   width: 32px !important;
-  height: 32px !important;
+  height: 30px !important;
   aspect-ratio: 1 / 1 !important;
   border-radius: 6px !important;
   box-sizing: border-box !important;
@@ -3668,7 +3668,7 @@ body.dashboard-page .class-deck-box.active .class-deck-progress {
   height: 60px !important;
   min-height: 60px !important;
   max-height: 60px !important;
-  padding: 10px 16px !important;
+  padding: 10px 20px !important;
   box-sizing: border-box !important;
   display: flex !important;
   align-items: center !important;
@@ -3681,10 +3681,10 @@ body.dashboard-page .class-deck-box.active .class-deck-progress {
 
 .component-selector-modal-footer .component-selector-btn-confirm {
   height: 40px !important;
-  line-height: 38px !important;
+  line-height: 40px !important;
   width: 100% !important;
   margin: 0 !important;
-  padding: 0 16px !important;
+  padding: 0 20px !important;
   font-size: 16px !important;
   font-weight: 700 !important;
   letter-spacing: 0.04em !important;
@@ -3730,18 +3730,18 @@ body.dashboard-page .class-deck-box.active .class-deck-progress {
 }
 
 .custom-confirm-body {
-  padding: 24px 20px 20px 20px !important;
+  padding: 20px 20px 20px 20px !important;
   display: flex !important;
   flex-direction: column !important;
   align-items: center !important;
   text-align: center !important;
-  gap: 12px !important;
+  gap: 10px !important;
   box-sizing: border-box !important;
 }
 
 .custom-confirm-icon-wrap {
   width: 52px !important;
-  height: 52px !important;
+  height: 50px !important;
   border-radius: 12px !important;
   display: flex !important;
   align-items: center !important;
@@ -3782,7 +3782,7 @@ body.dashboard-page .class-deck-box.active .class-deck-progress {
   max-height: 60px !important;
   box-sizing: border-box !important;
   border-top: 1.5px solid rgba(255, 255, 255, 0.16) !important;
-  padding: 10px 16px !important;
+  padding: 10px 20px !important;
   display: flex !important;
   align-items: center !important;
   gap: 10px !important;
@@ -3796,8 +3796,8 @@ body.dashboard-page .class-deck-box.active .class-deck-progress {
   height: 40px !important;
   min-height: 40px !important;
   max-height: 40px !important;
-  line-height: 38px !important;
-  padding: 0 14px !important;
+  line-height: 40px !important;
+  padding: 0 10px !important;
   border-radius: 8px !important;
   background: #1E293B !important;
   border: 1px solid rgba(0, 192, 0, 0.4) !important;
@@ -3828,8 +3828,8 @@ body.dashboard-page .class-deck-box.active .class-deck-progress {
   height: 40px !important;
   min-height: 40px !important;
   max-height: 40px !important;
-  line-height: 38px !important;
-  padding: 0 14px !important;
+  line-height: 40px !important;
+  padding: 0 10px !important;
   border-radius: 8px !important;
   background: #1E293B !important;
   border: 1px solid rgba(255, 0, 0, 0.4) !important;
@@ -3864,7 +3864,7 @@ body.dashboard-page .leaderboard-my-summary {
   display: flex !important;
   align-items: center !important;
   justify-content: space-between !important;
-  padding: 6px 12px !important;
+  padding: 6px 10px !important;
   background: rgba(30, 41, 59, 0.65) !important;
   border-bottom: 1px solid rgba(255, 255, 255, 0.06) !important;
   font-family: 'Inter', sans-serif !important;
@@ -3925,7 +3925,7 @@ body.dashboard-page .leaderboard-row {
   display: flex !important;
   align-items: center !important;
   justify-content: space-between !important;
-  padding: 8px 12px !important;
+  padding: 8px 10px !important;
   border-bottom: 1px solid rgba(255, 255, 255, 0.04) !important;
   transition: background 0.2s ease !important;
 }
@@ -3954,7 +3954,7 @@ body.dashboard-page .leaderboard-col-left {
 
 body.dashboard-page .leaderboard-rank-badge {
   width: 26px !important;
-  height: 26px !important;
+  height: 30px !important;
   border-radius: 50% !important;
   display: flex !important;
   align-items: center !important;
@@ -3986,7 +3986,7 @@ body.dashboard-page .leaderboard-rank-badge.rank-3 {
 
 body.dashboard-page .leaderboard-avatar-mini {
   width: 32px !important;
-  height: 32px !important;
+  height: 30px !important;
   border-radius: 50% !important;
   object-fit: cover !important;
   background: #1e293b !important;
@@ -3996,7 +3996,7 @@ body.dashboard-page .leaderboard-avatar-mini {
 
 body.dashboard-page .leaderboard-avatar-init {
   width: 32px !important;
-  height: 32px !important;
+  height: 30px !important;
   border-radius: 50% !important;
   background: #1e293b !important;
   border: 1px solid rgba(255, 255, 255, 0.12) !important;
@@ -4074,7 +4074,7 @@ body.dashboard-page .leaderboard-score-val {
 
 body.dashboard-page .leaderboard-grade-chip {
   width: 22px !important;
-  height: 22px !important;
+  height: 20px !important;
   border-radius: 6px !important;
   display: flex !important;
   align-items: center !important;
@@ -4088,7 +4088,7 @@ body.dashboard-page .completed-summary-bar {
   display: grid !important;
   grid-template-columns: repeat(3, 1fr) !important;
   gap: 6px !important;
-  padding: 8px 12px !important;
+  padding: 8px 10px !important;
   border-bottom: 1px solid rgba(255, 255, 255, 0.06) !important;
   flex-shrink: 0 !important;
 }
@@ -4112,7 +4112,7 @@ body.dashboard-page .completed-summary-val {
    ============================================================ */
 .header-avatar {
   width: 28px;
-  height: 28px;
+  height: 30px;
   border-radius: 50%;
   overflow: hidden;
   background: var(--clr-primary);
@@ -4176,7 +4176,7 @@ body.dashboard-page .completed-summary-val {
   line-height: 40px !important;
   box-sizing: border-box !important;
   flex-shrink: 0 !important;
-  padding: 0 16px !important;
+  padding: 0 20px !important;
   display: flex !important;
   align-items: center !important;
   justify-content: center !important;
@@ -4280,7 +4280,7 @@ body.dashboard-page .completed-summary-val {
   line-height: 40px !important;
   width: 100% !important;
   margin: 0 !important;
-  padding: 0 16px !important;
+  padding: 0 20px !important;
   font-size: 16px !important;
   font-weight: 700 !important;
   border-radius: 10px !important;
@@ -4339,7 +4339,7 @@ body.dashboard-page .completed-summary-val {
   align-items: center !important;
   justify-content: center !important;
   gap: 10px !important;
-  padding: 12px !important;
+  padding: 10px !important;
   box-sizing: border-box !important;
 }
 
@@ -4397,13 +4397,13 @@ body.dashboard-page .completed-summary-val {
 
 .gender-card-icon svg,
 .gender-btn-icon svg {
-  width: 48px;
-  height: 48px;
+  width: 50px;
+  height: 50px;
 }
 
 .gender-square-card .gender-card-icon svg {
-  width: 48px !important;
-  height: 48px !important;
+  width: 50px !important;
+  height: 50px !important;
 }
 
 .gender-card-emoji {
@@ -4598,7 +4598,7 @@ body.dashboard-page .completed-summary-val {
   left: 0 !important;
   right: 0 !important;
   z-index: 60 !important;
-  max-height: 185px !important;
+  max-height: 190px !important;
   overflow-y: auto !important;
   background: #0f172a !important;
   border: 1px solid rgba(56, 189, 248, 0.4) !important;
@@ -4641,7 +4641,7 @@ body.dashboard-page .completed-summary-val {
 }
 
 .intro-address-suggestion-empty {
-  padding: 10px 12px !important;
+  padding: 10px 10px !important;
   font-size: 12px !important;
   color: #94a3b8 !important;
   text-align: center !important;
@@ -4759,7 +4759,7 @@ select option.select-divider {
 .gender-cards-row {
   display: grid !important;
   grid-template-columns: 1fr 1fr !important;
-  gap: 12px !important;
+  gap: 10px !important;
   flex-wrap: unset !important;
 }
 
@@ -4776,7 +4776,7 @@ select option.select-divider {
   flex-direction: column;
   align-items: center;
   gap: 10px;
-  padding: 16px 12px !important;
+  padding: 20px 10px !important;
 }
 
 .gender-card:hover {
@@ -4900,7 +4900,7 @@ select option.select-divider {
   background: rgba(0,0,0,0.75);
   color: #fff;
   font-size: 12px;
-  padding: 12px;
+  padding: 10px;
 }
 
 .setup-controls-row {
@@ -4959,7 +4959,7 @@ select option.select-divider {
   background: #151D2F;
   border: 1.5px solid rgba(255, 255, 255, 0.08);
   border-radius: 10px !important;
-  padding: 0 14px !important;
+  padding: 0 10px !important;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -4980,7 +4980,7 @@ select option.select-divider {
 
 .verification-status-badge {
   width: 24px;
-  height: 24px;
+  height: 20px;
   border-radius: 50%;
   display: flex;
   align-items: center;
@@ -5104,7 +5104,7 @@ select option.select-divider {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 16px;
+  padding: 20px;
   box-sizing: border-box;
 }
 
@@ -5152,14 +5152,14 @@ select option.select-divider {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
   gap: 8px;
-  margin-bottom: 12px;
+  margin-bottom: 10px;
 }
 
 .edu-level-btn {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 8px 12px;
+  padding: 8px 10px;
   background: rgba(15, 23, 42, 0.6);
   border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 8px;
@@ -5169,7 +5169,7 @@ select option.select-divider {
   cursor: pointer;
   text-align: left;
   transition: all 0.15s ease;
-  min-height: 38px;
+  min-height: 40px;
 }
 
 .edu-level-btn:hover {
@@ -5202,8 +5202,8 @@ select option.select-divider {
   background: rgba(15, 23, 42, 0.75);
   border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 10px;
-  padding: 10px 12px;
-  margin-bottom: 14px;
+  padding: 10px 10px;
+  margin-bottom: 10px;
 }
 
 .edu-preview-title {
@@ -5367,7 +5367,7 @@ select option.select-divider {
 }
 .btn-practice {
   font-size: 12px !important;
-  padding: 4px 12px !important;
+  padding: 4px 10px !important;
   border: 1px solid rgba(var(--grade-c-rgb), 0.45) !important;
   color: var(--grade-c) !important;
   background: rgba(var(--grade-c-rgb), 0.12) !important;
@@ -5392,8 +5392,8 @@ body.dashboard-page .header-door-btn {
   display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;
-  width: 38px !important;
-  height: 38px !important;
+  width: 40px !important;
+  height: 40px !important;
   border-radius: 10px !important;
   background: rgba(30, 41, 59, 0.8) !important;
   border: 1px solid rgba(255, 255, 255, 0.12) !important;
@@ -5524,9 +5524,9 @@ body.dashboard-page .next-test-title-wrap .next-asm-title {
 
 /* 7 Kotak Pelangi (Square Pips 22px x 22px strictly in left column) */
 body.dashboard-page .rainbow-pass-bar {
-  height: 22px !important;
-  min-height: 22px !important;
-  max-height: 22px !important;
+  height: 20px !important;
+  min-height: 20px !important;
+  max-height: 20px !important;
   display: flex !important;
   align-items: center !important;
   justify-content: flex-start !important;
@@ -5537,7 +5537,7 @@ body.dashboard-page .rainbow-pass-bar {
 
 body.dashboard-page .rainbow-box {
   width: 24px !important;
-  height: 24px !important;
+  height: 20px !important;
   min-width: 24px !important;
   max-width: 24px !important;
   flex: 0 0 24px !important;
@@ -5590,8 +5590,8 @@ body.dashboard-page .next-test-col-right {
 }
 
 body.dashboard-page .next-test-col-right .pass-counter-btn {
-  width: 44px !important;
-  height: 44px !important;
+  width: 40px !important;
+  height: 40px !important;
   border-radius: 10px !important;
   font-family: var(--font-sans, 'Inter', sans-serif) !important;
   font-weight: 700 !important;
@@ -5621,7 +5621,7 @@ body.dashboard-page .pass-counter-btn.rainbow-step-7 { background: var(--rainbow
 /* Yellow Padlock (Waiting for Exam) in 80px Column */
 body.dashboard-page .next-test-col-right .is-exam-lock {
   width: 44px !important;
-  height: 44px !important;
+  height: 40px !important;
   border-radius: 10px !important;
   background: rgba(var(--grade-c-rgb), 0.15) !important;
   border: 1.5px solid var(--grade-c) !important;
@@ -5635,7 +5635,7 @@ body.dashboard-page .next-test-col-right .is-exam-lock {
 /* Green Play Button (Exam Ready & Unlocked) in 80px Column */
 body.dashboard-page .next-test-col-right .is-exam-play {
   width: 44px !important;
-  height: 44px !important;
+  height: 40px !important;
   border-radius: 10px !important;
   background: var(--grade-a) !important;
   border: 1.5px solid var(--grade-a) !important;
@@ -5658,9 +5658,9 @@ body.dashboard-page .standings-table-header {
   grid-template-columns: 36px 1fr 52px 38px !important;
   gap: 0 !important;
   padding: 0 !important;
-  height: 36px !important;
-  min-height: 36px !important;
-  max-height: 36px !important;
+  height: 40px !important;
+  min-height: 40px !important;
+  max-height: 40px !important;
   border-bottom: 2px solid rgba(255, 255, 255, 0.28) !important;
   background: #0f172a !important;
   box-sizing: border-box !important;
@@ -5671,7 +5671,7 @@ body.dashboard-page .standings-row {
   grid-template-columns: 36px 1fr 52px 38px !important;
   gap: 0 !important;
   padding: 0 !important;
-  min-height: 42px !important;
+  min-height: 40px !important;
   border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
   box-sizing: border-box !important;
 }
@@ -5720,9 +5720,9 @@ body.dashboard-page .completed-table-header {
   gap: 0 !important;
   align-items: stretch !important;
   padding: 0 !important;
-  height: 36px !important;
-  min-height: 36px !important;
-  max-height: 36px !important;
+  height: 40px !important;
+  min-height: 40px !important;
+  max-height: 40px !important;
   font-family: var(--fm-font-sans, 'Inter', sans-serif) !important;
   font-size: 12px !important;
   font-weight: 700 !important;
@@ -5758,7 +5758,7 @@ body.dashboard-page .completed-row {
   gap: 0 !important;
   align-items: stretch !important;
   padding: 0 !important;
-  min-height: 44px !important;
+  min-height: 40px !important;
   border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
   transition: background 0.15s ease !important;
   box-sizing: border-box !important;
@@ -5856,10 +5856,10 @@ body.dashboard-page .completed-col-action {
 }
 
 body.dashboard-page .completed-retry-btn {
-  width: 24px !important;
-  height: 24px !important;
-  min-width: 24px !important;
-  min-height: 24px !important;
+  width: 20px !important;
+  height: 20px !important;
+  min-width: 20px !important;
+  min-height: 20px !important;
   border-radius: 6px !important;
   display: inline-flex !important;
   align-items: center !important;
@@ -5895,7 +5895,7 @@ body.dashboard-page #bottom-ad-banner,
   align-items: center !important;
   justify-content: center !important;
   text-align: center !important;
-  padding: 0 16px !important;
+  padding: 0 20px !important;
   font-family: 'Inter', sans-serif !important;
   font-size: 12px !important;
   font-weight: 700 !important;
@@ -5980,7 +5980,7 @@ body.dashboard-page .dashboard-content {
   width: 100% !important;
   max-width: 430px !important;
   margin: 0 auto !important;
-  padding: 10px 14px 10px 14px !important; /* Strict 10px gap below Header & above Banner */
+  padding: 10px 10px 10px 10px !important; /* Strict 10px gap below Header & above Banner */
   display: flex !important;
   flex-direction: column !important;
   gap: 10px !important; /* Strict 10px gap between all inner panels */
@@ -6011,7 +6011,7 @@ body.dashboard-page .dashboard-header:not(#dashboard-top-header) {
   width: 100% !important;
   max-width: 430px !important;
   margin: 0 auto !important;
-  padding: 0 14px !important;
+  padding: 0 10px !important;
   display: flex !important;
   align-items: center !important;
   justify-content: space-between !important;
@@ -6088,7 +6088,7 @@ body.dashboard-page .unified-hero-card {
 body.dashboard-page .hero-identity-top {
   margin: -10px -10px 4px -10px !important;
   width: calc(100% + 20px) !important;
-  padding: 8px 12px !important;
+  padding: 8px 10px !important;
   background: var(--tier-color, #38bdf8) !important;
   border-bottom: 2px solid rgba(0, 0, 0, 0.25) !important;
   box-sizing: border-box !important;
@@ -6194,7 +6194,7 @@ body.dashboard-page .hero-body-row {
   flex-direction: row !important;
   align-items: flex-start !important; /* Photo aligned at top, follows biodata height */
   justify-content: flex-start !important;
-  gap: 12px !important;
+  gap: 10px !important;
   width: 100% !important;
   min-width: 0 !important;
 }
@@ -6209,15 +6209,15 @@ body.dashboard-page .banner-avatar-wrapper {
   padding: 0 !important;
   margin: 0 !important;
   width: 64px !important;
-  height: 84px !important;
+  height: 80px !important;
 }
 
 body.dashboard-page #banner-avatar-container,
 body.dashboard-page .hero-avatar-3x4 {
   width: 64px !important;
-  height: 84px !important;
+  height: 80px !important;
   min-width: 64px !important;
-  min-height: 84px !important;
+  min-height: 80px !important;
   aspect-ratio: 3 / 4 !important;
   border-radius: 8px !important;
   padding: 0 !important;
@@ -6290,7 +6290,7 @@ body.dashboard-page .banner-camera-badge {
   bottom: 3px !important;
   right: 3px !important;
   width: 18px !important;
-  height: 18px !important;
+  height: 20px !important;
   border-radius: 4px !important;
   background: rgba(15, 23, 42, 0.9) !important;
   border: 1px solid rgba(255, 255, 255, 0.25) !important;
@@ -6560,7 +6560,7 @@ body.dashboard-page .next-test-body-row {
   align-items: stretch !important;
   justify-content: space-between !important;
   box-sizing: border-box !important;
-  min-height: 56px !important;
+  min-height: 60px !important;
 }
 
 body.dashboard-page .next-test-body-row .next-test-col-left,
@@ -6725,9 +6725,9 @@ body.dashboard-page .next-test-topic-name {
 }
 
 body.dashboard-page .rainbow-pass-bar {
-  height: 24px !important;
-  min-height: 24px !important;
-  max-height: 24px !important;
+  height: 20px !important;
+  min-height: 20px !important;
+  max-height: 20px !important;
   display: flex !important;
   align-items: center !important;
   justify-content: flex-start !important;
@@ -6757,9 +6757,9 @@ body.dashboard-page .next-test-col-right .pass-counter-btn,
 body.dashboard-page .next-test-col-right .is-exam-lock,
 body.dashboard-page .next-test-col-right .is-exam-play {
   width: 44px !important;
-  height: 44px !important;
+  height: 40px !important;
   min-width: 44px !important;
-  min-height: 44px !important;
+  min-height: 40px !important;
   border-radius: 10px !important;
   display: flex !important;
   align-items: center !important;
@@ -6926,10 +6926,10 @@ body.dashboard-page .topscore-locked-banner {
 
 body.dashboard-page .bottom-bar-btn {
   pointer-events: auto !important;
-  width: 36px !important;
-  height: 36px !important;
-  min-width: 36px !important;
-  max-width: 36px !important;
+  width: 40px !important;
+  height: 40px !important;
+  min-width: 40px !important;
+  max-width: 40px !important;
   border-radius: 8px !important;
   background: rgba(255, 255, 255, 0.05) !important;
   border: 1px solid rgba(255, 255, 255, 0.15) !important;
@@ -7006,7 +7006,7 @@ body.dashboard-page .rainbow-pass-label {
 }
 body.dashboard-page .task-mini-grade {
   width: 15px !important;
-  height: 15px !important;
+  height: 20px !important;
   min-width: 15px !important;
   flex-shrink: 0 !important;
   border-radius: 3px !important;

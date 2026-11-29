@@ -1,7 +1,7 @@
 // TOPSCORE LMS — Quick Single-Step Action Wizards
 // Phase 545: Focused Single-Step Modals for Manual (Cyan/M), Remedi (Yellow/R), Forgive (Red/F), and Alumni (Purple/X)
 
-import { adminApplyForgiven, labelAttemptRemedial, labelAttemptForgiven, clearAdminCache } from '../api.js?v=20261125_v688';
+import { adminApplyForgiven, labelAttemptRemedial, labelAttemptForgiven, clearAdminCache, renderSmartStudentName } from '../api.js?v=20261125_v688';
 import { getSupabase } from '../supabase.js?v=20261106_v160';
 import { getSvgIcon } from '../svg-icons.js?v=20261114_v487';
 import { TOPSCORE_COLORS, getGradeColorByScore, isExam, isWeeklyExam } from '../app.js?v=20261112_v423';
@@ -81,12 +81,12 @@ export async function openQuickRemedialModal({ classId, classTests = [], student
   const rowsHtml = remedialCandidates.map(({ student, pendingTests }, idx) => {
     return `
       <tr style="border-bottom: 1px solid rgba(255, 255, 255, 0.06); font-size: 12px;">
-        <td style="padding: 10px 12px; font-weight: 600; color: #f8fafc; vertical-align: top;">
+        <td style="padding: 10px 10px; font-weight: 600; color: #f8fafc; vertical-align: top;">
           <span style="color: #64748b; font-size: 12px; margin-right: 6px;">${idx + 1}.</span>
-          ${student.displayName || student.name}
+          ${renderSmartStudentName(student.displayName || student.name)}
           <div style="font-size: 12px; color: #94a3b8; font-weight: 400;">Batch: ${student.batchName || student.batch || '—'}</div>
         </td>
-        <td style="padding: 10px 12px;">
+        <td style="padding: 10px 10px;">
           <div style="display: flex; flex-direction: column; gap: 6px;">
             ${pendingTests.map(({ test, attempt, pct, isRem }) => {
               const attId = attempt?.id || '';
@@ -99,7 +99,7 @@ export async function openQuickRemedialModal({ classId, classTests = [], student
                     <label style="display: flex; align-items: center; gap: 4px; cursor: pointer; color: var(--grade-c); font-weight: 700; font-size: 12px;">
                       <input type="checkbox" class="remedial-target-check"
                              data-attempt-id="${attId}" data-student-id="${student.id}" data-test-id="${test.id}"
-                             ${isRem ? 'checked' : ''} style="accent-color: var(--grade-c); width: 15px; height: 15px;">
+                             ${isRem ? 'checked' : ''} style="accent-color: var(--grade-c); width: 15px; height: 20px;">
                       <span>Authorize Remedial (Grade R)</span>
                     </label>
                   </div>
@@ -115,7 +115,7 @@ export async function openQuickRemedialModal({ classId, classTests = [], student
   overlay.innerHTML = `
     <div style="background: #0f172a; border: 1px solid rgba(255,255,0,0.3); border-radius: 12px; width: 100%; max-width: 860px; max-height: 85vh; display: flex; flex-direction: column; box-shadow: 0 25px 50px rgba(0,0,0,0.7); overflow: hidden; color: #f8fafc;">
       <!-- Header -->
-      <div style="padding: 14px 20px; border-bottom: 1px solid rgba(255, 255, 255, 0.08); display: flex; align-items: center; justify-content: space-between; background: rgba(255,255,0,0.06);">
+      <div style="padding: 10px 20px; border-bottom: 1px solid rgba(255, 255, 255, 0.08); display: flex; align-items: center; justify-content: space-between; background: rgba(255,255,0,0.06);">
         <div style="display: flex; align-items: center; gap: 8px;">
           <span style="color: var(--grade-c);">${getSvgIcon('refresh', 18)}</span>
           <div>
@@ -130,20 +130,20 @@ export async function openQuickRemedialModal({ classId, classTests = [], student
         <table class="admin-standard-table" style="width: 100%; border-collapse: collapse; font-size: 12px;">
           <thead>
             <tr>
-              <th style="padding: 8px 12px; text-align: left; width: 220px;">STUDENT</th>
-              <th style="padding: 8px 12px; text-align: left;">REMEDIATION CANDIDATE MODULES</th>
+              <th style="padding: 8px 10px; text-align: left; width: 220px;">STUDENT</th>
+              <th style="padding: 8px 10px; text-align: left;">REMEDIATION CANDIDATE MODULES</th>
             </tr>
           </thead>
           <tbody>
-            ${rowsHtml || '<tr><td colspan="2" style="text-align:center; padding:24px; color:var(--grade-a); font-weight:700;">✓ All students have passed their required tests! No remedial needed.</td></tr>'}
+            ${rowsHtml || '<tr><td colspan="2" style="text-align:center; padding:20px; color:var(--grade-a); font-weight:700;">✓ All students have passed their required tests! No remedial needed.</td></tr>'}
           </tbody>
         </table>
       </div>
 
       <!-- Footer CTA -->
-      <div style="padding: 12px 20px; border-top: 1px solid rgba(255, 255, 255, 0.08); background: rgba(30, 41, 59, 0.4); display: flex; align-items: center; justify-content: space-between;">
+      <div style="padding: 10px 20px; border-top: 1px solid rgba(255, 255, 255, 0.08); background: rgba(30, 41, 59, 0.4); display: flex; align-items: center; justify-content: space-between;">
         <button type="button" id="btn-cancel-quick-remedial" class="btn btn-secondary btn-sm btn-modal-close-left">CLOSE</button>
-        <button type="button" id="btn-save-quick-remedial" class="btn btn-sm" style="background: var(--grade-c); border: 1px solid var(--grade-c); color: #0f172a; font-weight: 800; padding: 6px 18px; display: inline-flex; align-items: center; gap: 6px;">
+        <button type="button" id="btn-save-quick-remedial" class="btn btn-sm" style="background: var(--grade-c); border: 1px solid var(--grade-c); color: #0f172a; font-weight: 800; padding: 6px 20px; display: inline-flex; align-items: center; gap: 6px;">
           ${getSvgIcon('check-circle', 14)} Apply Remedial Authorizations (Grade R)
         </button>
       </div>
@@ -256,12 +256,12 @@ export async function openQuickForgivenModal({ classId, classTests = [], student
   const rowsHtml = forgiveCandidates.map(({ student, incompleteExams }, idx) => {
     return `
       <tr style="border-bottom: 1px solid rgba(255, 255, 255, 0.06); font-size: 12px;">
-        <td style="padding: 10px 12px; font-weight: 600; color: #f8fafc; vertical-align: top;">
+        <td style="padding: 10px 10px; font-weight: 600; color: #f8fafc; vertical-align: top;">
           <span style="color: #64748b; font-size: 12px; margin-right: 6px;">${idx + 1}.</span>
-          ${student.displayName || student.name}
+          ${renderSmartStudentName(student.displayName || student.name)}
           <div style="font-size: 12px; color: #94a3b8; font-weight: 400;">Batch: ${student.batchName || student.batch || '—'}</div>
         </td>
-        <td style="padding: 10px 12px;">
+        <td style="padding: 10px 10px;">
           <div style="display: flex; flex-direction: column; gap: 6px;">
             ${incompleteExams.map(({ test, attempt, pct, isForgiven }) => {
               const attId = attempt?.id || '';
@@ -273,7 +273,7 @@ export async function openQuickForgivenModal({ classId, classTests = [], student
                     <label style="display: flex; align-items: center; gap: 4px; cursor: pointer; color: var(--grade-e); font-weight: 700; font-size: 12px;">
                       <input type="checkbox" class="forgiven-target-check"
                              data-attempt-id="${attId}" data-student-id="${student.id}" data-test-id="${test.id}"
-                             ${isForgiven ? 'checked' : ''} style="accent-color: var(--grade-e); width: 15px; height: 15px;">
+                             ${isForgiven ? 'checked' : ''} style="accent-color: var(--grade-e); width: 15px; height: 20px;">
                       <span>Grant Waiver (Grade F)</span>
                     </label>
                   </div>
@@ -289,7 +289,7 @@ export async function openQuickForgivenModal({ classId, classTests = [], student
   overlay.innerHTML = `
     <div style="background: #0f172a; border: 1px solid rgba(255,0,0,0.3); border-radius: 12px; width: 100%; max-width: 860px; max-height: 85vh; display: flex; flex-direction: column; box-shadow: 0 25px 50px rgba(0,0,0,0.7); overflow: hidden; color: #f8fafc;">
       <!-- Header -->
-      <div style="padding: 14px 20px; border-bottom: 1px solid rgba(255, 255, 255, 0.08); display: flex; align-items: center; justify-content: space-between; background: rgba(255,0,0,0.06);">
+      <div style="padding: 10px 20px; border-bottom: 1px solid rgba(255, 255, 255, 0.08); display: flex; align-items: center; justify-content: space-between; background: rgba(255,0,0,0.06);">
         <div style="display: flex; align-items: center; gap: 8px;">
           <span style="color: var(--grade-e);">${getSvgIcon('shield', 18)}</span>
           <div>
@@ -310,20 +310,20 @@ export async function openQuickForgivenModal({ classId, classTests = [], student
         <table class="admin-standard-table" style="width: 100%; border-collapse: collapse; font-size: 12px;">
           <thead>
             <tr>
-              <th style="padding: 8px 12px; text-align: left; width: 220px;">STUDENT</th>
-              <th style="padding: 8px 12px; text-align: left;">INCOMPLETE EXAMS REQUIRING WAIVER</th>
+              <th style="padding: 8px 10px; text-align: left; width: 220px;">STUDENT</th>
+              <th style="padding: 8px 10px; text-align: left;">INCOMPLETE EXAMS REQUIRING WAIVER</th>
             </tr>
           </thead>
           <tbody>
-            ${rowsHtml || '<tr><td colspan="2" style="text-align:center; padding:24px; color:var(--grade-a); font-weight:700;">✓ All students have completed their exams! No waiver needed.</td></tr>'}
+            ${rowsHtml || '<tr><td colspan="2" style="text-align:center; padding:20px; color:var(--grade-a); font-weight:700;">✓ All students have completed their exams! No waiver needed.</td></tr>'}
           </tbody>
         </table>
       </div>
 
       <!-- Footer CTA -->
-      <div style="padding: 12px 20px; border-top: 1px solid rgba(255, 255, 255, 0.08); background: rgba(30, 41, 59, 0.4); display: flex; align-items: center; justify-content: space-between;">
+      <div style="padding: 10px 20px; border-top: 1px solid rgba(255, 255, 255, 0.08); background: rgba(30, 41, 59, 0.4); display: flex; align-items: center; justify-content: space-between;">
         <button type="button" id="btn-cancel-quick-forgiven" class="btn btn-secondary btn-sm btn-modal-close-left">CLOSE</button>
-        <button type="button" id="btn-save-quick-forgiven" class="btn btn-sm" style="background: var(--grade-e); border: 1px solid var(--grade-e); color: #ffffff; font-weight: 800; padding: 6px 18px; display: inline-flex; align-items: center; gap: 6px;">
+        <button type="button" id="btn-save-quick-forgiven" class="btn btn-sm" style="background: var(--grade-e); border: 1px solid var(--grade-e); color: #ffffff; font-weight: 800; padding: 6px 20px; display: inline-flex; align-items: center; gap: 6px;">
           ${getSvgIcon('shield', 14)} Grant Forgiven Waivers (Grade F)
         </button>
       </div>
@@ -413,22 +413,22 @@ export async function openQuickAlumniGraduateModal({ students = [], onSaved }) {
   const rowsHtml = activeStudents.map((s, idx) => {
     return `
       <tr style="border-bottom: 1px solid rgba(255, 255, 255, 0.06); font-size: 12px;">
-        <td style="padding: 10px 12px; width: 40px; text-align: center;">
+        <td style="padding: 10px 10px; width: 40px; text-align: center;">
           <input type="checkbox" class="alumni-student-check" data-student-id="${s.id}" checked
-                 style="accent-color: #a855f7; width: 16px; height: 16px; cursor: pointer;">
+                 style="accent-color: #a855f7; width: 16px; height: 20px; cursor: pointer;">
         </td>
-        <td style="padding: 10px 12px; font-weight: 600; color: #f8fafc;">
+        <td style="padding: 10px 10px; font-weight: 600; color: #f8fafc;">
           <span style="color: #64748b; font-size: 12px; margin-right: 6px;">${idx + 1}.</span>
-          ${s.displayName || s.name}
+          ${renderSmartStudentName(s.displayName || s.name)}
           <div style="font-size: 12px; color: #94a3b8; font-weight: 400;">Batch: ${s.batchName || s.batch || '—'}</div>
         </td>
-        <td style="padding: 10px 12px; text-align: center; color: #38bdf8; font-weight: 600;">
+        <td style="padding: 10px 10px; text-align: center; color: #38bdf8; font-weight: 600;">
           ${s.levelName || '—'}
         </td>
-        <td style="padding: 10px 12px; text-align: center; font-weight: 700; color: ${s.overallColor || '#fff'};">
+        <td style="padding: 10px 10px; text-align: center; font-weight: 700; color: ${s.overallColor || '#fff'};">
           ${s.overallScoreStr || '—'}
         </td>
-        <td style="padding: 10px 12px; text-align: center;">
+        <td style="padding: 10px 10px; text-align: center;">
           ${s.isEligibleNext
             ? `<span style="color:var(--grade-a); font-weight:700; font-size:12px;">✓ Eligible</span>`
             : `<span style="color:var(--grade-star, #a855f7); font-weight:700; font-size:12px;">Direct Force</span>`}
@@ -440,7 +440,7 @@ export async function openQuickAlumniGraduateModal({ students = [], onSaved }) {
   overlay.innerHTML = `
     <div style="background: #0f172a; border: 1px solid rgba(168,85,247,0.4); border-radius: 12px; width: 100%; max-width: 780px; max-height: 85vh; display: flex; flex-direction: column; box-shadow: 0 25px 50px rgba(0,0,0,0.7); overflow: hidden; color: #f8fafc;">
       <!-- Header -->
-      <div style="padding: 14px 20px; border-bottom: 1px solid rgba(255, 255, 255, 0.08); display: flex; align-items: center; justify-content: space-between; background: rgba(168,85,247,0.08);">
+      <div style="padding: 10px 20px; border-bottom: 1px solid rgba(255, 255, 255, 0.08); display: flex; align-items: center; justify-content: space-between; background: rgba(168,85,247,0.08);">
         <div style="display: flex; align-items: center; gap: 8px;">
           <span style="color: #a855f7;">${getSvgIcon('graduation-cap', 20)}</span>
           <div>
@@ -466,23 +466,23 @@ export async function openQuickAlumniGraduateModal({ students = [], onSaved }) {
         <table class="admin-standard-table" style="width: 100%; border-collapse: collapse; font-size: 12px;">
           <thead>
             <tr>
-              <th style="padding: 8px 12px; text-align: center; width: 40px;"></th>
-              <th style="padding: 8px 12px; text-align: left;">STUDENT</th>
-              <th style="padding: 8px 12px; text-align: center;">CURRENT LEVEL</th>
-              <th style="padding: 8px 12px; text-align: center;">RATE</th>
-              <th style="padding: 8px 12px; text-align: center;">STATUS</th>
+              <th style="padding: 8px 10px; text-align: center; width: 40px;"></th>
+              <th style="padding: 8px 10px; text-align: left;">STUDENT</th>
+              <th style="padding: 8px 10px; text-align: center;">CURRENT LEVEL</th>
+              <th style="padding: 8px 10px; text-align: center;">RATE</th>
+              <th style="padding: 8px 10px; text-align: center;">STATUS</th>
             </tr>
           </thead>
           <tbody>
-            ${rowsHtml || '<tr><td colspan="5" style="text-align:center; padding:24px; color:#94a3b8;">No active students in current view.</td></tr>'}
+            ${rowsHtml || '<tr><td colspan="5" style="text-align:center; padding:20px; color:#94a3b8;">No active students in current view.</td></tr>'}
           </tbody>
         </table>
       </div>
 
       <!-- Footer CTA -->
-      <div style="padding: 12px 20px; border-top: 1px solid rgba(255, 255, 255, 0.08); background: rgba(30, 41, 59, 0.4); display: flex; align-items: center; justify-content: space-between;">
+      <div style="padding: 10px 20px; border-top: 1px solid rgba(255, 255, 255, 0.08); background: rgba(30, 41, 59, 0.4); display: flex; align-items: center; justify-content: space-between;">
         <button type="button" id="btn-cancel-quick-alumni" class="btn btn-secondary btn-sm btn-modal-close-left">CLOSE</button>
-        <button type="button" id="btn-confirm-quick-alumni" class="btn btn-purple btn-sm" style="font-weight: 800; padding: 6px 18px; display: inline-flex; align-items: center; gap: 6px;">
+        <button type="button" id="btn-confirm-quick-alumni" class="btn btn-purple btn-sm" style="font-weight: 800; padding: 6px 20px; display: inline-flex; align-items: center; gap: 6px;">
           ${getSvgIcon('graduation-cap', 16)} Confirm Graduation to ALUMNI
         </button>
       </div>

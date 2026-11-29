@@ -3,7 +3,7 @@
  * Extracted from dashboard.html
  */
 
-import { fetchStudentClasses, fetchStudentProgress, fetchTestsForStudentClass, fetchStudentAttemptsForTest, fetchAllStudentAttempts, fetchAttemptAnswers, updateStudentPin, changePin, uploadStudentPhoto, updateStudentGender, updateStudentBirthday, updateStudentEducation, formatStudentName, cleanStudentName, formatMatrixStudentName, fetchAssignments, fetchTests, toOrdinalLevel, toShortLevel, isCampContext, formatAcademicTier, resolveContextYear, fetchBatches, fetchStudentLevel, fetchFullStudentProfile, fetchActiveTestSession, fetchClassTestSettings } from './api.js?v=20261127_v689';
+import { fetchStudentClasses, fetchStudentProgress, fetchTestsForStudentClass, fetchStudentAttemptsForTest, fetchAllStudentAttempts, fetchAttemptAnswers, updateStudentPin, changePin, uploadStudentPhoto, updateStudentGender, updateStudentBirthday, updateStudentEducation, formatStudentName, cleanStudentName, formatMatrixStudentName, renderSmartStudentName, fetchAssignments, fetchTests, toOrdinalLevel, toShortLevel, isCampContext, formatAcademicTier, resolveContextYear, fetchBatches, fetchStudentLevel, fetchFullStudentProfile, fetchActiveTestSession, fetchClassTestSettings } from './api.js?v=20261127_v689';
     import { requireStudentSession, clearStudentSession, updateStudentSessionGender, setStudentSession } from './session.js?v=20261106_v160';
     import { showToast, showLoading, hideLoading, getGrade, withTimeout, escapeHtml, escHtml } from './app.js?v=20261106_v160';
     import { testMicrophoneCapability } from './speech.js?v=20261126_v691';
@@ -1721,7 +1721,7 @@ import { fetchStudentClasses, fetchStudentProgress, fetchTestsForStudentClass, f
               </div>
             </div>
             <div class="next-test-col-right" title="Review Academic Record">
-              <button type="button" class="btn btn-secondary btn-sm" onclick="document.getElementById('completed-Tests-container')?.scrollIntoView({ behavior:'smooth' })" style="height:32px; font-size: 12px; font-weight:700; padding:0 12px; border-radius:6px; background:rgba(56,189,248,0.15); border:1px solid rgba(56,189,248,0.4); color:#38bdf8;">
+              <button type="button" class="btn btn-secondary btn-sm" onclick="document.getElementById('completed-Tests-container')?.scrollIntoView({ behavior:'smooth' })" style="height:30px; font-size: 12px; font-weight:700; padding:0 10px; border-radius:6px; background:rgba(56,189,248,0.15); border:1px solid rgba(56,189,248,0.4); color:#38bdf8;">
                 Review Scores
               </button>
             </div>
@@ -3480,8 +3480,8 @@ import { fetchStudentClasses, fetchStudentProgress, fetchTestsForStudentClass, f
                   <div style="font-size:12px;color:var(--clr-text-3);">Best Rate</div>
                 </div>
                 ${(grade === '★' || grade === 'S' || bestPct >= 100)
-                  ? `<div class="grade-star" style="width:36px;height:36px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:16px;box-shadow: 0 2px 8px rgba(0,0,0,0.35);color:${TOPSCORE_COLORS.STAR};border:1.5px solid ${TOPSCORE_COLORS.STAR};">★</div>`
-                  : `<div style="width:36px;height:36px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px;border:2px solid ${gradeColor};color:${gradeColor};">${grade}</div>`
+                  ? `<div class="grade-star" style="width:36px;height:40px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:16px;box-shadow: 0 2px 8px rgba(0,0,0,0.35);color:${TOPSCORE_COLORS.STAR};border:1.5px solid ${TOPSCORE_COLORS.STAR};">★</div>`
+                  : `<div style="width:36px;height:40px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px;border:2px solid ${gradeColor};color:${gradeColor};">${grade}</div>`
                 }
               ` : ''}
               ${actionBtn}
@@ -4038,7 +4038,7 @@ import { fetchStudentClasses, fetchStudentProgress, fetchTestsForStudentClass, f
 
         if (!studentAssessments.length) {
           container.innerHTML = `
-            <div class="empty-state p-4 text-center" style="padding: 24px 12px;">
+            <div class="empty-state p-4 text-center" style="padding: 20px 10px;">
               <p style="color:var(--clr-text-3); font-size:12px; margin:0;">No evaluation records registered yet for this class.</p>
             </div>
           `;
@@ -4261,7 +4261,7 @@ import { fetchStudentClasses, fetchStudentProgress, fetchTestsForStudentClass, f
 
       if (!completedOnlyTests.length) {
         container.innerHTML = `
-          <div class="empty-state p-4 text-center" style="padding: 24px 12px;">
+          <div class="empty-state p-4 text-center" style="padding: 20px 10px;">
             <p style="color:var(--clr-text-3); font-size:12px; margin:0;">No completed tests yet.</p>
           </div>
         `;
@@ -4400,8 +4400,8 @@ import { fetchStudentClasses, fetchStudentProgress, fetchTestsForStudentClass, f
             const isSt = dispGrd === '★' || dispGrd === 'S';
             const txtClr = isSt ? TOPSCORE_COLORS.TEXT_STAR : (hasAttempt ? TOPSCORE_COLORS.TEXT_DARK : '#64748b');
             const gradeH = hasAttempt
-              ? `<span class="grade-circle grade-circle-${String(dispGrd).toLowerCase()}" style="background:${scoreClr} !important; color:${txtClr} !important; width:24px; height:24px; font-size:12px; display:inline-flex; align-items:center; justify-content:center; border-radius:50%; font-weight:600; box-shadow: none !important; font-family:'Inter', sans-serif;">${dispGrd}</span>`
-              : `<span class="grade-circle grade-circle-empty" style="background:rgba(255,255,255,0.08) !important; color:#64748b !important; width:24px; height:24px; font-size:12px; display:inline-flex; align-items:center; justify-content:center; border-radius:50%; font-weight:600; box-shadow: none !important; font-family:'Inter', sans-serif; border: 1px dashed rgba(255,255,255,0.18);">—</span>`;
+              ? `<span class="grade-circle grade-circle-${String(dispGrd).toLowerCase()}" style="background:${scoreClr} !important; color:${txtClr} !important; width:24px; height:20px; font-size:12px; display:inline-flex; align-items:center; justify-content:center; border-radius:50%; font-weight:600; box-shadow: none !important; font-family:'Inter', sans-serif;">${dispGrd}</span>`
+              : `<span class="grade-circle grade-circle-empty" style="background:rgba(255,255,255,0.08) !important; color:#64748b !important; width:24px; height:20px; font-size:12px; display:inline-flex; align-items:center; justify-content:center; border-radius:50%; font-weight:600; box-shadow: none !important; font-family:'Inter', sans-serif; border: 1px dashed rgba(255,255,255,0.18);">—</span>`;
 
             const rStyle = hasAttempt
               ? `background: linear-gradient(90deg, rgba(${rgbVal}, 0.08) 0%, rgba(${rgbVal}, 0.02) 60%, transparent 100%) !important; border-bottom: 1px solid rgba(${rgbVal}, 0.35) !important; border-top: none !important; box-shadow: none !important;`
@@ -4597,7 +4597,7 @@ import { fetchStudentClasses, fetchStudentProgress, fetchTestsForStudentClass, f
         const isStar = dispGrade === '★' || dispGrade === 'S';
         const textColor = isStar ? TOPSCORE_COLORS.TEXT_STAR : TOPSCORE_COLORS.TEXT_DARK;
         // Zero Table Glow: No box-shadow on grade-circle
-        const gradeHtml = `<span class="grade-circle grade-circle-${String(dispGrade).toLowerCase()}" style="background:${scoreColor} !important; color:${textColor} !important; width:24px; height:24px; font-size:12px; display:inline-flex; align-items:center; justify-content:center; border-radius:50%; font-weight:600; box-shadow: none !important; font-family:'Inter', sans-serif;">${dispGrade}</span>`;
+        const gradeHtml = `<span class="grade-circle grade-circle-${String(dispGrade).toLowerCase()}" style="background:${scoreColor} !important; color:${textColor} !important; width:24px; height:20px; font-size:12px; display:inline-flex; align-items:center; justify-content:center; border-radius:50%; font-weight:600; box-shadow: none !important; font-family:'Inter', sans-serif;">${dispGrade}</span>`;
 
         // Row styling without neon glow (Zero Table Glow Invariant)
         const rowClass = isEx ? 'completed-row is-exam-row' : 'completed-row';
@@ -4963,7 +4963,7 @@ import { fetchStudentClasses, fetchStudentProgress, fetchTestsForStudentClass, f
           legendEl.style.display = 'none';
         }
         container.innerHTML = `
-          <div style="padding:16px 14px;background:rgba(255,255,255,0.03);border:1px dashed rgba(255,255,255,0.15);border-radius:8px;text-align:center;font-size:12px;color:#94a3b8;line-height:1.5;">
+          <div style="padding:20px 10px;background:rgba(255,255,255,0.03);border:1px dashed rgba(255,255,255,0.15);border-radius:8px;text-align:center;font-size:12px;color:#94a3b8;line-height:1.5;">
             <span style="display:block;font-weight:700;color:#38bdf8;margin-bottom:4px;">CLASS SCHEDULE STANDBY</span>
             Class meeting schedule will be officially announced by instructor. Attendance is tracked live during active classroom sessions.
           </div>
@@ -5923,14 +5923,14 @@ import { fetchStudentClasses, fetchStudentProgress, fetchTestsForStudentClass, f
           const isBaiqName = /^baiq\s+/i.test(rawClean);
           const effectiveGender = isLaluName ? 'male' : (isBaiqName ? 'female' : st.gender);
 
-          let displayTitleName = rawClean;
+          let titlePrefix = '';
           if (isKing) {
-            displayTitleName = `King ${rawClean}`;
+            titlePrefix = 'King ';
           } else if (isQueen) {
-            displayTitleName = `Queen ${rawClean}`;
+            titlePrefix = 'Queen ';
           } else {
-            if (effectiveGender === 'male') displayTitleName = `Mr. ${rawClean}`;
-            else if (effectiveGender === 'female') displayTitleName = `Miss ${rawClean}`;
+            if (effectiveGender === 'male') titlePrefix = 'Mr. ';
+            else if (effectiveGender === 'female') titlePrefix = 'Miss ';
           }
 
           const hasExam = (st.completedExamCount ?? st.completedWeeklyCount ?? 0) > 0;
@@ -5952,7 +5952,7 @@ import { fetchStudentClasses, fetchStudentProgress, fetchTestsForStudentClass, f
                 ${avatarHtml}
                 <div style="min-width:0; overflow:hidden;">
                   <div class="leaderboard-name-wrap">
-                    <span class="leaderboard-student-name ${isMe ? 'is-current-user' : ''}" style="${isMe ? `color:${hasExam && typeof getGradeColorByScore === 'function' ? getGradeColorByScore(st.overallScore) : (hasExam ? theme.color : '#38bdf8')} !important; text-shadow: none !important;` : ''}">${(isKing || isQueen) ? `<span class="leaderboard-avatar-crown" title="${isKing ? 'Batch King' : 'Batch Queen'}">${getSvgIcon('crown', 12)}</span>` : ''}${escHtml(displayTitleName)}</span>
+                    <span class="leaderboard-student-name ${isMe ? 'is-current-user' : ''}" style="${isMe ? `color:${hasExam && typeof getGradeColorByScore === 'function' ? getGradeColorByScore(st.overallScore) : (hasExam ? theme.color : '#38bdf8')} !important; text-shadow: none !important;` : ''}">${(isKing || isQueen) ? `<span class="leaderboard-avatar-crown" title="${isKing ? 'Batch King' : 'Batch Queen'}">${getSvgIcon('crown', 12)}</span>` : ''}${renderSmartStudentName(rawClean, { prefix: titlePrefix })}</span>
                   </div>
 
                 </div>
@@ -5963,7 +5963,7 @@ import { fetchStudentClasses, fetchStudentProgress, fetchTestsForStudentClass, f
                 </span>
               </div>
               <div class="th-col th-grade" style="display:flex; align-items:center; justify-content:center;">
-                <div class="leaderboard-grade-chip" style="background:${hasExam ? theme.color : 'rgba(255,255,255,0.12)'}; width:22px; height:22px; border-radius:6px; font-size:12px; font-weight:600; display:flex; align-items:center; justify-content:center; color:${hasExam && (gradeSymbol === '★' || gradeSymbol === 'Star') ? TOPSCORE_COLORS.TEXT_STAR : (hasExam ? TOPSCORE_COLORS.TEXT_DARK : '#ffffff')} !important; font-family:'Inter', sans-serif;" title="${hasExam ? `Average: ${st.overallScore}%` : 'No exams completed yet'}">${gradeSymbol}</div>
+                <div class="leaderboard-grade-chip" style="background:${hasExam ? theme.color : 'rgba(255,255,255,0.12)'}; width:22px; height:20px; border-radius:6px; font-size:12px; font-weight:600; display:flex; align-items:center; justify-content:center; color:${hasExam && (gradeSymbol === '★' || gradeSymbol === 'Star') ? TOPSCORE_COLORS.TEXT_STAR : (hasExam ? TOPSCORE_COLORS.TEXT_DARK : '#ffffff')} !important; font-family:'Inter', sans-serif;" title="${hasExam ? `Average: ${st.overallScore}%` : 'No exams completed yet'}">${gradeSymbol}</div>
               </div>
             </div>
           `;

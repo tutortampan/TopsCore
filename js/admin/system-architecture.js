@@ -123,8 +123,8 @@ const ARCH_CATALOG = {
           { key: 'textPrimary', label: 'Text White', token: '--clr-text-1', hex: '#ffffff' }
         ],
         renderPreview: (specs, tokens) => `
-          <div style="background:${specs.bgCard}; border:1px solid ${specs.borderColor}; border-radius:${specs.borderRadius}px; padding:${specs.padding}px; width:100%; max-width:380px; display:flex; align-items:center; gap:12px; box-sizing:border-box;">
-            <div style="width:64px; height:64px; border-radius:10px; background:linear-gradient(135deg, ${tokens.gradeColor || 'var(--grade-star, #a855f7)'}, #6d28d9); display:flex; align-items:center; justify-content:center; font-size:${specs.symbolSize}px; font-weight:900; color:#0f172a; box-shadow:0 0 16px rgba(192,132,252,0.45); flex-shrink:0;">
+          <div style="background:${specs.bgCard}; border:1px solid ${specs.borderColor}; border-radius:${specs.borderRadius}px; padding:${specs.padding}px; width:100%; max-width:380px; display:flex; align-items:center; gap:10px; box-sizing:border-box;">
+            <div style="width:64px; height:60px; border-radius:10px; background:linear-gradient(135deg, ${tokens.gradeColor || 'var(--grade-star, #a855f7)'}, #6d28d9); display:flex; align-items:center; justify-content:center; font-size:${specs.symbolSize}px; font-weight:900; color:#0f172a; box-shadow:0 0 16px rgba(192,132,252,0.45); flex-shrink:0;">
               ★
             </div>
             <div style="flex:1; min-width:0;">
@@ -214,8 +214,8 @@ const ARCH_CATALOG = {
         ],
         renderPreview: (specs, tokens) => `
           <div style="height:${specs.height}px; width:100%; max-width:480px; background:linear-gradient(90deg, ${(tokens.themeBg || '#38bdf8')}66 0%, ${(tokens.themeBg || '#38bdf8')}22 60%, rgba(15,23,42,0.95) 100%); border-bottom:${specs.borderBottom}; border-left:4px solid ${tokens.themeBg || 'var(--primary-tactical, #38bdf8)'}; display:flex; align-items:center; padding:${specs.padding}; box-sizing:border-box; border-radius:8px 8px 0 0;">
-            <div style="display:flex; align-items:center; gap:12px;">
-              <div style="width:34px; height:34px; border-radius:6px; background:${tokens.themeBg || 'var(--primary-tactical, #38bdf8)'}; display:flex; align-items:center; justify-content:center; color:#ffffff;">
+            <div style="display:flex; align-items:center; gap:10px;">
+              <div style="width:34px; height:30px; border-radius:6px; background:${tokens.themeBg || 'var(--primary-tactical, #38bdf8)'}; display:flex; align-items:center; justify-content:center; color:#ffffff;">
                 ${getSvgIcon('shield', 18)}
               </div>
               <div style="font-size:${specs.fontSize}px; font-weight:${specs.fontWeight}; color:${tokens.titleColor || '#ffffff'}; text-transform:uppercase; letter-spacing:0.04em;">
@@ -242,7 +242,7 @@ const ARCH_CATALOG = {
         ],
         renderPreview: (specs, tokens) => `
           <div style="height:${specs.height}px; width:100%; max-width:480px; background:#0f172a; border-top:${specs.borderTop}; display:flex; align-items:center; justify-content:space-between; padding:${specs.padding}; box-sizing:border-box; border-radius:0 0 8px 8px;">
-            <button type="button" class="btn btn-outline" style="height:${specs.buttonHeight}px; padding:0 18px; font-size:14px; font-weight:800; border-radius:6px; background:transparent; border:1.5px solid #64748b; color:#cbd5e1; cursor:pointer;">
+            <button type="button" class="btn btn-outline" style="height:${specs.buttonHeight}px; padding:0 20px; font-size:14px; font-weight:800; border-radius:6px; background:transparent; border:1.5px solid #64748b; color:#cbd5e1; cursor:pointer;">
               CLOSE
             </button>
             <button type="button" class="btn btn-primary" style="height:${specs.buttonHeight}px; padding:0 20px; font-size:14px; font-weight:800; border-radius:6px; background:${tokens.ctaPrimary || '#38bdf8'}; border:1px solid ${tokens.ctaPrimary || '#38bdf8'}; color:#0f172a; box-shadow:0 0 14px ${(tokens.ctaPrimary || '#38bdf8')}66; cursor:pointer;">
@@ -280,7 +280,7 @@ const ARCH_CATALOG = {
               <span>·</span>
               <span style="color:#00c000; font-weight:700;">● Online</span>
             </div>
-            <button type="button" style="height:${specs.buttonHeight}px; line-height:28px; padding:0 12px; font-size:12px; font-weight:700; border-radius:4px; background:${tokens.btnAccent || '#ff2d87'}; border:1px solid ${tokens.btnAccent || '#ff2d87'}; color:#ffffff; cursor:pointer;">
+            <button type="button" style="height:${specs.buttonHeight}px; line-height:30px; padding:0 10px; font-size:12px; font-weight:700; border-radius:4px; background:${tokens.btnAccent || '#ff2d87'}; border:1px solid ${tokens.btnAccent || '#ff2d87'}; color:#ffffff; cursor:pointer;">
               Edit Mode
             </button>
           </div>
@@ -303,7 +303,7 @@ const ARCH_CATALOG = {
           { key: 'brandColor', label: 'Brand Tactical Glow', token: '--primary-tactical', hex: '#38bdf8' }
         ],
         renderPreview: (specs, tokens) => `
-          <div style="height:${specs.height}px; width:100%; max-width:480px; background:${specs.bgBanner}; border-top:${specs.borderTop}; display:flex; align-items:center; padding:0 16px; box-sizing:border-box; border-radius:6px;">
+          <div style="height:${specs.height}px; width:100%; max-width:480px; background:${specs.bgBanner}; border-top:${specs.borderTop}; display:flex; align-items:center; padding:0 20px; box-sizing:border-box; border-radius:6px;">
             <span style="font-size:${specs.brandSize}px; font-weight:900; color:${tokens.brandColor || '#38bdf8'}; letter-spacing:0.05em; text-shadow:0 0 14px ${(tokens.brandColor || '#38bdf8')}66;">
               TopsCore
             </span>
@@ -351,7 +351,7 @@ export async function renderSystemArchitecture(container) {
         <!-- Category Pill Tabs -->
         <div style="display:flex; align-items:center; gap:6px;">
           ${Object.entries(ARCH_CATALOG).map(([catKey, cat]) => `
-            <button type="button" class="arch-cat-tab btn btn-sm ${catKey === activeCategory ? 'active' : ''}" data-cat="${catKey}" style="height:28px; line-height:26px; padding:0 12px; font-size:12px; font-weight:700; border-radius:4px; cursor:pointer; background:${catKey === activeCategory ? 'var(--quad-d, #38bdf8)' : 'transparent'}; color:${catKey === activeCategory ? '#0f172a' : '#94a3b8'}; border:1px solid ${catKey === activeCategory ? 'var(--quad-d, #38bdf8)' : 'rgba(255,255,255,0.1)'};">
+            <button type="button" class="arch-cat-tab btn btn-sm ${catKey === activeCategory ? 'active' : ''}" data-cat="${catKey}" style="height:30px; line-height:30px; padding:0 10px; font-size:12px; font-weight:700; border-radius:4px; cursor:pointer; background:${catKey === activeCategory ? 'var(--quad-d, #38bdf8)' : 'transparent'}; color:${catKey === activeCategory ? '#0f172a' : '#94a3b8'}; border:1px solid ${catKey === activeCategory ? 'var(--quad-d, #38bdf8)' : 'rgba(255,255,255,0.1)'};">
               ${cat.label}
             </button>
           `).join('')}
@@ -379,7 +379,7 @@ export async function renderSystemArchitecture(container) {
           </div>
 
           <!-- Live Mockup Sandbox Stage -->
-          <div style="flex:1; min-height:240px; background:#060911; border:1px dashed rgba(255,255,255,0.15); border-radius:8px; padding:24px; display:flex; align-items:center; justify-content:center; position:relative; overflow:auto;">
+          <div style="flex:1; min-height:240px; background:#060911; border:1px dashed rgba(255,255,255,0.15); border-radius:8px; padding:20px; display:flex; align-items:center; justify-content:center; position:relative; overflow:auto;">
             <div style="position:absolute; top:8px; left:8px; font-size:12px; font-weight:700; color:#64748b; text-transform:uppercase; letter-spacing:0.04em;">Live Component Preview</div>
             <div id="live-mockup-stage" style="width:100%; display:flex; justify-content:center;">
               <!-- Live preview rendered dynamically -->
@@ -404,7 +404,7 @@ export async function renderSystemArchitecture(container) {
               <span>${getSvgIcon('edit', 14)}</span>
               <span>Architectural Blueprint</span>
             </div>
-            <button type="button" id="btn-reset-comp" class="btn btn-outline btn-sm" style="height:26px; font-size:12px; padding:0 8px; border-radius:4px;">
+            <button type="button" id="btn-reset-comp" class="btn btn-outline btn-sm" style="height:30px; font-size:12px; padding:0 8px; border-radius:4px;">
               ${getSvgIcon('refresh', 12)} Reset
             </button>
           </div>
@@ -434,7 +434,7 @@ export async function renderSystemArchitecture(container) {
   // Bind Sub Panel
   if (typeof window.setBottomInfobar === 'function') {
     const leftHtml = `
-      <div style="display:flex;align-items:center;gap:12px;font-size:12px;color:#94a3b8;font-weight:600;">
+      <div style="display:flex;align-items:center;gap:10px;font-size:12px;color:#94a3b8;font-weight:600;">
         <span><strong style="color:#f8fafc;">Domain D</strong> · System Architecture Studio</span>
         <span>·</span>
         <span style="color:var(--grade-a);font-weight:700;">● Online</span>
@@ -442,10 +442,10 @@ export async function renderSystemArchitecture(container) {
     `;
     const rightHtml = `
       <div style="display:flex;align-items:center;gap:8px;">
-        <button type="button" class="btn btn-outline btn-sm" id="btn-restore-ssot" style="height:30px !important;min-height:30px !important;max-height:30px !important;line-height:28px !important;padding:0 12px !important;font-size:12px !important;font-weight:700;border-radius:4px;border:1px solid rgba(255,255,255,0.2);color:#cbd5e1;background:transparent;cursor:pointer;">
+        <button type="button" class="btn btn-outline btn-sm" id="btn-restore-ssot" style="height:30px !important;min-height:30px !important;max-height:30px !important;line-height:30px !important;padding:0 10px !important;font-size:12px !important;font-weight:700;border-radius:4px;border:1px solid rgba(255,255,255,0.2);color:#cbd5e1;background:transparent;cursor:pointer;">
           ${getSvgIcon('refresh', 12)} Reset to SSOT Defaults
         </button>
-        <button type="button" class="btn btn-primary btn-sm" id="btn-save-system-arch" style="height:30px !important;min-height:30px !important;max-height:30px !important;line-height:28px !important;padding:0 14px !important;font-size:12px !important;font-weight:700;border-radius:4px;display:inline-flex;align-items:center;gap:6px;background:var(--quad-d,#38bdf8);border:1px solid #38bdf8;color:#0f172a;box-shadow:0 0 10px rgba(56,189,248,0.4);cursor:pointer;">
+        <button type="button" class="btn btn-primary btn-sm" id="btn-save-system-arch" style="height:30px !important;min-height:30px !important;max-height:30px !important;line-height:30px !important;padding:0 10px !important;font-size:12px !important;font-weight:700;border-radius:4px;display:inline-flex;align-items:center;gap:6px;background:var(--quad-d,#38bdf8);border:1px solid #38bdf8;color:#0f172a;box-shadow:0 0 10px rgba(56,189,248,0.4);cursor:pointer;">
           ${getSvgIcon('save', 12)} Save &amp; Apply System Architecture
         </button>
       </div>
@@ -479,7 +479,7 @@ function renderActiveView(container) {
   const selectorEl = container.querySelector('#arch-comp-selector');
   if (selectorEl) {
     selectorEl.innerHTML = cat.components.map(c => `
-      <button type="button" class="arch-comp-btn btn btn-sm ${c.id === activeComponentId ? 'active' : ''}" data-id="${c.id}" style="height:26px; line-height:24px; padding:0 10px; font-size:12px; font-weight:700; border-radius:4px; cursor:pointer; background:${c.id === activeComponentId ? 'rgba(56,189,248,0.2)' : 'transparent'}; color:${c.id === activeComponentId ? '#38bdf8' : '#94a3b8'}; border:1px solid ${c.id === activeComponentId ? '#38bdf8' : 'rgba(255,255,255,0.08)'};">
+      <button type="button" class="arch-comp-btn btn btn-sm ${c.id === activeComponentId ? 'active' : ''}" data-id="${c.id}" style="height:30px; line-height:20px; padding:0 10px; font-size:12px; font-weight:700; border-radius:4px; cursor:pointer; background:${c.id === activeComponentId ? 'rgba(56,189,248,0.2)' : 'transparent'}; color:${c.id === activeComponentId ? '#38bdf8' : '#94a3b8'}; border:1px solid ${c.id === activeComponentId ? '#38bdf8' : 'rgba(255,255,255,0.08)'};">
         ${c.name}
       </button>
     `).join('');
@@ -527,7 +527,7 @@ function renderBlueprintSpecs(container, comp) {
             <div style="font-size:12px; color:#64748b;">${isNum ? 'Unit: px' : 'CSS Value'}</div>
           </div>
           <div style="display:flex; align-items:center; gap:6px;">
-            <input type="${isNum ? 'number' : 'text'}" class="form-control arch-spec-input" data-key="${key}" value="${val}" style="width:${isNum ? '64px' : '140px'}; height:28px; font-size:12px; font-weight:700; text-align:${isNum ? 'center' : 'left'}; padding:0 6px; background:#090d16; border:1px solid rgba(255,255,255,0.15); color:#ffffff; border-radius:4px;">
+            <input type="${isNum ? 'number' : 'text'}" class="form-control arch-spec-input" data-key="${key}" value="${val}" style="width:${isNum ? '64px' : '140px'}; height:30px; font-size:12px; font-weight:700; text-align:${isNum ? 'center' : 'left'}; padding:0 6px; background:#090d16; border:1px solid rgba(255,255,255,0.15); color:#ffffff; border-radius:4px;">
             ${isNum ? '<span style="font-size:12px; color:#94a3b8;">px</span>' : ''}
           </div>
         </div>
@@ -545,8 +545,8 @@ function renderBlueprintSpecs(container, comp) {
             <div style="font-size:12px; color:#38bdf8; font-family: 'Inter', sans-serif;">${t.token}</div>
           </div>
           <div style="display:flex; align-items:center; gap:6px;">
-            <input type="color" class="arch-token-color" data-key="${t.key}" value="${currentHex.substring(0, 7)}" style="width:28px; height:28px; border:none; border-radius:4px; cursor:pointer; background:transparent;">
-            <input type="text" class="form-control arch-token-hex" data-key="${t.key}" value="${currentHex}" style="width:80px; height:28px; font-size:12px; font-weight:700; font-family: 'Inter', sans-serif; text-align:center; background:#090d16; border:1px solid rgba(255,255,255,0.15); color:#ffffff; border-radius:4px;">
+            <input type="color" class="arch-token-color" data-key="${t.key}" value="${currentHex.substring(0, 7)}" style="width:28px; height:30px; border:none; border-radius:4px; cursor:pointer; background:transparent;">
+            <input type="text" class="form-control arch-token-hex" data-key="${t.key}" value="${currentHex}" style="width:80px; height:30px; font-size:12px; font-weight:700; font-family: 'Inter', sans-serif; text-align:center; background:#090d16; border:1px solid rgba(255,255,255,0.15); color:#ffffff; border-radius:4px;">
           </div>
         </div>
       `;

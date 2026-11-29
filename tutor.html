@@ -6,42 +6,65 @@
   <meta name="google" content="notranslate" />
   <meta name="robots" content="noindex, nofollow" />
   <title>Tutor Desk — TOPS CORE</title>
+  <link rel="manifest" href="manifest-tutor.json" />
+  <meta name="theme-color" content="#060911" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Tutor Desk" />
+  <link rel="apple-touch-icon" href="icons/tutor-apple-touch-icon.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/style.css?v=20261123_v42" />
-  <link rel="stylesheet" href="css/tutor.css?v=20261124_v51" />
-  <link rel="icon" type="image/svg+xml" href="icons/icon.svg" />
+  <link rel="stylesheet" href="css/tutor.css?v=20261129_v65" />
+  <link rel="icon" type="image/svg+xml" href="icons/tutor-icon.svg" />
 </head>
 <body class="notranslate" data-theme="navy">
 
   <div id="tutor-app-container">
 
-    <!-- Top Header Landmark: Bento 3-Panel Model (Live Time | Day | Date) -->
-    <header class="tutor-header" id="tutor-top-header">
-      <div class="time-bento-grid" id="session-info-panel">
-        <div class="time-bento-card bento-time" title="Current Time">
-          <span class="info-val info-live-time" id="info-live-time">--:--:--</span>
-        </div>
-        <div class="time-bento-card bento-day" title="Current Day">
-          <span class="info-val info-live-day" id="info-live-day">---</span>
-        </div>
-        <div class="time-bento-card bento-date" title="Current Date">
-          <span class="info-val info-live-date" id="info-live-date">--/--/----</span>
-        </div>
-      </div>
-      <!-- Hidden Compatibility Hooks for Logic Engines -->
-      <span class="hidden" id="tutor-header-title" style="display:none !important;">CEC</span>
-      <span class="hidden" id="tutor-header-class-name" style="display:none !important;">Level 1 Basic English</span>
-      <span class="hidden" id="tutor-header-emblem" style="display:none !important;"></span>
-      <span class="hidden" id="session-status-badge" style="display:none !important;"></span>
-      <span class="hidden" id="session-status-text" style="display:none !important;">STANDBY</span>
-    </header>
-
     <!-- Floating In-App Toast Pill (5-Min Reminder & Alarm Notifications) -->
     <div id="tutor-floating-toast" class="tutor-toast-pill hidden">
       <span class="toast-icon" id="tutor-toast-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="tc-icon"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg></span>
       <span class="toast-msg" id="tutor-toast-msg">Notification message</span>
+    </div>
+
+    <!-- Offline & Pending Sync Status Pill (Visible only when offline or pending sync) -->
+    <button type="button" id="tutor-sync-pill" class="tutor-sync-pill hidden" title="Offline / Sync Status">
+      <span class="sync-dot"></span>
+      <span id="tutor-sync-pill-text">Offline Mode</span>
+    </button>
+
+    <!-- Universal Top Level Filter Bar (1st | 2nd | 3rd) - 60px (+20px) -->
+    <div class="tutor-field level-box universal-level-bar" id="box-level-selector" style="margin-bottom:0;">
+      <div class="segmented-select-bar three-level-cards" id="level-segmented-bar">
+        <button type="button" class="btn-segment level-card lvl-1 active" data-level="1" id="btn-lvl-1" title="1st Level">
+          <span class="lvl-card-num">1st</span>
+          <span class="lvl-card-tag hidden" style="display:none !important;">Grade E</span>
+        </button>
+        <button type="button" class="btn-segment level-card lvl-2" data-level="2" id="btn-lvl-2" title="2nd Level">
+          <span class="lvl-card-num">2nd</span>
+          <span class="lvl-card-tag hidden" style="display:none !important;">Grade C</span>
+        </button>
+        <button type="button" class="btn-segment level-card lvl-3" data-level="3" id="btn-lvl-3" title="3rd Level">
+          <span class="lvl-card-num">3rd</span>
+          <span class="lvl-card-tag hidden" style="display:none !important;">Grade A</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Hidden Legacy Sub-View Bar (Superseded by 1-Tap 4-Tab Bottom Dock) -->
+    <div class="tutor-sub-header-bar hidden" id="tutor-sub-header-bar" style="display:none !important;">
+      <div class="sub-view-group" id="sub-group-study">
+        <button type="button" class="btn-sub-view active" id="sub-btn-attendance">ATTENDANCE</button>
+        <div class="swipe-dots-wrap"><span class="swipe-dot active" id="dot-study-att"></span><span class="swipe-dot" id="dot-study-scr"></span></div>
+        <button type="button" class="btn-sub-view" id="sub-btn-scores">SCORES</button>
+      </div>
+      <div class="sub-view-group hidden" id="sub-group-english" style="display:none;">
+        <button type="button" class="btn-sub-view active" id="sub-btn-fines">FINES</button>
+        <div class="swipe-dots-wrap"><span class="swipe-dot active" id="dot-eng-fin"></span><span class="swipe-dot" id="dot-eng-pay"></span></div>
+        <button type="button" class="btn-sub-view" id="sub-btn-payment">PAYMENT</button>
+      </div>
     </div>
 
     <!-- Scrollable Blade Viewport -->
@@ -57,24 +80,6 @@
           <span class="hidden" id="launcher-title-text">Level &amp; Class Selection</span>
           <span class="hidden" id="launcher-institution-badge"></span>
 
-          <!-- Section 2: CEC 3 Level Cards (1st | 2nd | 3rd - Compact Height 48px) -->
-          <div class="tutor-field level-box" id="box-level-selector" style="margin-bottom:0;">
-            <div class="segmented-select-bar three-level-cards" id="level-segmented-bar">
-              <button type="button" class="btn-segment level-card lvl-1 active" data-level="1" id="btn-lvl-1" title="1st Level">
-                <span class="lvl-card-num">1st</span>
-                <span class="lvl-card-tag hidden" style="display:none !important;">Grade E</span>
-              </button>
-              <button type="button" class="btn-segment level-card lvl-2" data-level="2" id="btn-lvl-2" title="2nd Level">
-                <span class="lvl-card-num">2nd</span>
-                <span class="lvl-card-tag hidden" style="display:none !important;">Grade C</span>
-              </button>
-              <button type="button" class="btn-segment level-card lvl-3" data-level="3" id="btn-lvl-3" title="3rd Level">
-                <span class="lvl-card-num">3rd</span>
-                <span class="lvl-card-tag hidden" style="display:none !important;">Grade A</span>
-              </button>
-            </div>
-          </div>
-
           <!-- Section A2: TOP Program Selection Bar (Evnikom, Sheraton, Tamata) -->
           <div class="tutor-field hidden" id="box-top-program-selector" style="margin-bottom:0;">
             <div class="segmented-select-bar" id="top-program-bar">
@@ -88,9 +93,9 @@
           <div class="tutor-field" id="box-class-matrix" style="margin-bottom:0;">
             <div class="class-columns-header">
               <span class="col-hdr-class">CLASS</span>
-              <span class="col-hdr-time">TIME</span>
               <span class="col-hdr-room">ROOM</span>
               <span class="col-hdr-tutor">TUTOR</span>
+              <span class="col-hdr-time">TIME</span>
             </div>
             <div class="class-matrix-grid" id="class-matrix-grid">
               <!-- Dynamically rendered 5 vertical class cards -->
@@ -218,8 +223,13 @@
             <div class="attendance-table-wrap">
               <table class="attendance-4col-table" id="table-attendance-matrix">
                 <thead>
-                  <tr>
-                    <th class="th-student-name">STUDENT NAME</th>
+                  <tr class="tutor-super-hdr-row">
+                    <th colspan="2" class="super-hdr super-hdr-divider">STUDENTS DATA</th>
+                    <th colspan="4" class="super-hdr">ATTENDANCE</th>
+                  </tr>
+                  <tr class="tutor-sub-hdr-row">
+                    <th class="th-batch-col" title="Batch">BTC</th>
+                    <th class="th-student-name super-hdr-divider">STUDENT</th>
                     <th class="th-status th-present" title="Present">PRS</th>
                     <th class="th-status th-excused" title="Excused">EXC</th>
                     <th class="th-status th-sick" title="Sick">SCK</th>
@@ -257,18 +267,18 @@
 
       <!-- BLADE 2: GRADE (Manual Score Entry Datagrid Matrix) -->
       <section id="blade-grade" class="tutor-blade-pane hidden" role="tabpanel" aria-labelledby="tab-btn-grade">
-        <!-- Separate Top Control Panel: Class Modality Selection Bar -->
-        <div class="tutor-card grade-top-panel" id="grade-top-panel" style="padding:6px 10px !important;">
+        <!-- Top Class Modality Selection Bar (Full-Bleed, Zero Outer Capsule) -->
+        <div class="grade-top-panel" id="grade-top-panel">
           <!-- Class Modality Selection Bar -->
           <div class="grade-class-filter-bar" id="grade-class-filter-bar" style="margin:0 !important;">
-            <!-- Dynamically populated with classes: VOCAB, BASIC, STORY, GRAMMAR, SPEAKING -->
+            <!-- Dynamically populated with classes: VOCAB, STORY, GRAMMAR, SPEAKING, BASIC -->
           </div>
           <!-- Hidden compatibility anchor -->
           <div class="hidden" id="grade-level-filter-bar" style="display:none !important;"></div>
         </div>
 
         <!-- Separate Scrollable Student Grade Datagrid Table Panel with Sticky Header -->
-        <div class="tutor-card grade-table-card" id="grade-datagrid-card" style="padding:10px !important;">
+        <div class="tutor-card grade-table-card" id="grade-datagrid-card" style="padding:0 !important;">
           <div class="attendance-table-wrap grade-table-wrap">
             <table class="attendance-4col-table grade-datagrid-table" id="table-grade-matrix">
               <thead id="thead-grade-matrix">
@@ -293,81 +303,42 @@
           <!-- Hidden fallback for level bar -->
           <div class="hidden" id="fines-level-filter-bar" style="display:none !important;"></div>
 
-          <!-- Fines KPI Summary Bar -->
+          <!-- Fines KPI Summary Bar: DEBT (Red) - UNPAID (Yellow) - PAID (Cyan) -->
           <div class="fines-summary-bar" id="fines-summary-bar" style="margin:0 !important;">
             <div class="fines-kpi-pill kpi-total">
-              <span class="kpi-lbl">TOTAL</span>
+              <span class="kpi-lbl">DEBT</span>
               <span class="kpi-val" id="kpi-total-fine">0</span>
-            </div>
-            <div class="fines-kpi-pill kpi-paid">
-              <span class="kpi-lbl">PAID</span>
-              <span class="kpi-val" id="kpi-total-paid">0</span>
             </div>
             <div class="fines-kpi-pill kpi-debt">
               <span class="kpi-lbl">UNPAID</span>
               <span class="kpi-val" id="kpi-total-debt">0</span>
             </div>
+            <div class="fines-kpi-pill kpi-paid">
+              <span class="kpi-lbl">PAID</span>
+              <span class="kpi-val" id="kpi-total-paid">0</span>
+            </div>
           </div>
         </div>
 
         <!-- Separate Scrollable Fines Datagrid Table Panel with Sticky Header -->
-        <div class="tutor-card fines-table-card" id="fines-datagrid-card" style="padding:10px !important;">
+        <div class="tutor-card fines-table-card" id="fines-datagrid-card" style="padding:0 !important;">
           <div class="attendance-table-wrap fines-table-wrap">
             <table class="attendance-4col-table fines-datagrid-table" id="table-fines-matrix">
               <thead>
-                <tr>
-                  <th class="th-student-name" style="width:38%;">STUDENT NAME</th>
-                  <th class="th-fines-count" style="width:26%; text-align:center;">WORDS</th>
-                  <th class="th-fines-amount" style="width:18%; text-align:right;">AMOUNT</th>
-                  <th class="th-fines-paid" style="width:18%; text-align:right;">PAID</th>
+                <tr class="tutor-super-hdr-row">
+                  <th colspan="2" class="super-hdr super-hdr-divider">STUDENTS DATA</th>
+                  <th colspan="3" class="super-hdr">FINES &amp; PAYMENT</th>
+                </tr>
+                <tr class="tutor-sub-hdr-row">
+                  <th class="th-batch-col" style="width:40px; min-width:40px; max-width:40px; text-align:center;" title="Batch">BTC</th>
+                  <th class="th-student-name super-hdr-divider" style="text-align:left;">STUDENT</th>
+                  <th class="th-fines-count" style="width:76px; min-width:76px; max-width:76px; text-align:center;">WORDS</th>
+                  <th class="th-fines-amount" style="width:48px; min-width:48px; max-width:48px; text-align:center;">DEBT</th>
+                  <th class="th-fines-paid" style="width:48px; min-width:48px; max-width:48px; text-align:center;">PAY</th>
                 </tr>
               </thead>
               <tbody id="tbody-fines-matrix">
-                <!-- Dynamically rendered student rows with stepper & payment -->
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </section>
-
-      <!-- BLADE 4: PAYMENT (English Area Settlement Ledger & QRIS) -->
-      <section id="blade-payment" class="tutor-blade-pane hidden" role="tabpanel" aria-labelledby="sub-btn-payment">
-        <!-- Separate Top Control Panel: Payment KPI Summary -->
-        <div class="tutor-card payment-top-panel" id="payment-top-panel" style="padding:6px 10px !important;">
-          <!-- Hidden fallback for level bar -->
-          <div class="hidden" id="payment-level-filter-bar" style="display:none !important;"></div>
-
-          <!-- Payment KPI Summary Bar -->
-          <div class="fines-summary-bar" id="payment-summary-bar" style="margin:0 !important;">
-            <div class="fines-kpi-pill kpi-total">
-              <span class="kpi-lbl">TOTAL FINE</span>
-              <span class="kpi-val" id="kpi-pay-total">0</span>
-            </div>
-            <div class="fines-kpi-pill kpi-paid">
-              <span class="kpi-lbl">PAID</span>
-              <span class="kpi-val" id="kpi-pay-paid">0</span>
-            </div>
-            <div class="fines-kpi-pill kpi-debt">
-              <span class="kpi-lbl">UNPAID</span>
-              <span class="kpi-val" id="kpi-pay-debt">0</span>
-            </div>
-          </div>
-        </div>
-
-        <!-- Separate Scrollable Payment Ledger Datagrid Table Panel with Sticky Header -->
-        <div class="tutor-card payment-table-card" id="payment-datagrid-card" style="padding:10px !important;">
-          <div class="attendance-table-wrap payment-table-wrap">
-            <table class="attendance-4col-table payment-datagrid-table" id="table-payment-matrix">
-              <thead>
-                <tr>
-                  <th class="th-student-name" style="width:40%;">STUDENT NAME</th>
-                  <th class="th-pay-debt" style="width:20%; text-align:right;">DEBT</th>
-                  <th class="th-pay-paid" style="width:20%; text-align:right;">PAID</th>
-                  <th class="th-pay-action" style="width:20%; text-align:center;">ACTION</th>
-                </tr>
-              </thead>
-              <tbody id="tbody-payment-matrix">
-                <!-- Dynamically rendered student payment ledger rows -->
+                <!-- Dynamically rendered unified student fines & payment rows -->
               </tbody>
             </table>
           </div>
@@ -390,7 +361,7 @@
         </div>
         <div class="tutor-modal-body">
           Closing this session will:
-          <ul style="margin:8px 0 0 18px;padding:0;">
+          <ul style="margin:8px 0 0 20px;padding:0;">
             <li>Auto-mark all unchecked students as <strong>ABSENT</strong>.</li>
             <li>If Exam Session, auto-save student submissions (DECISION-065).</li>
             <li>Lock dynamic attendance codes and record meeting logs.</li>
@@ -435,7 +406,7 @@
         </div>
         <div class="tutor-modal-body">
           <div style="font-weight:700;font-size:14px;color:#ffffff;margin-bottom:4px;" id="modal-pay-student-name">Student Name</div>
-          <div style="font-size:12px;color:#94a3b8;margin-bottom:12px;">Outstanding Debt: <span id="modal-pay-current-debt" style="font-weight:800;color:var(--grade-e, #ff0000);">0</span></div>
+          <div style="font-size:12px;color:#94a3b8;margin-bottom:10px;">Outstanding Debt: <span id="modal-pay-current-debt" style="font-weight:800;color:var(--grade-e, #ff0000);">0</span></div>
 
           <div class="tutor-field" style="margin-bottom:10px;">
             <label class="tutor-label" for="modal-pay-amount">Payment Amount</label>
@@ -463,17 +434,17 @@
         <div class="tutor-modal-title" id="qris-modal-title" style="justify-content:center; font-size: 16px; font-weight:800; color:#38bdf8; text-transform:uppercase; letter-spacing:0.04em;">
           STUDENT CHECK-IN QRIS
         </div>
-        <div class="tutor-modal-body" style="display:flex; flex-direction:column; align-items:center; gap:12px; padding:16px 12px;">
+        <div class="tutor-modal-body" style="display:flex; flex-direction:column; align-items:center; gap:10px; padding:10px;">
           <div class="dynamic-qr-box" style="width:200px; height:200px; background:#ffffff; border-radius:8px; padding:10px; display:flex; align-items:center; justify-content:center; box-sizing:border-box; box-shadow:0 4px 16px rgba(0,0,0,0.4);">
             <canvas id="qr-canvas" width="180" height="180"></canvas>
           </div>
-          <div style="background:rgba(0,0,0,0.4); border:1px solid rgba(255,255,255,0.12); border-radius:8px; padding:10px 16px; width:100%; box-sizing:border-box;">
+          <div style="background:rgba(0,0,0,0.4); border:1px solid rgba(255,255,255,0.12); border-radius:8px; padding:10px 20px; width:100%; box-sizing:border-box;">
             <div style="font-size: 12px; color:#94a3b8; font-weight:700; text-transform:uppercase; letter-spacing:0.05em;">6-CHAR CHECK-IN PIN:</div>
             <div id="modal-qris-pin-text" style="font-size:22px; font-weight:900; color:#38bdf8; font-family: 'Inter', sans-serif; letter-spacing:0.12em; margin:4px 0;">--</div>
             <div id="modal-qris-countdown" style="font-size: 12px; color:#cbd5e1; font-weight:600;">Rotating in 30s</div>
           </div>
         </div>
-        <div class="tutor-modal-footer" style="justify-content:center; padding:10px 16px;">
+        <div class="tutor-modal-footer" style="justify-content:center; padding:10px 20px;">
           <button type="button" class="btn-modal-cancel" id="btn-close-qris-modal" style="width:100%; height:40px; font-size: 12px; font-weight:800; border-radius:6px; text-transform:uppercase; letter-spacing:0.04em;">BACK TO ATTENDANCE</button>
         </div>
       </div>
@@ -485,60 +456,68 @@
         <div class="tutor-modal-title" id="rubric-modal-title" style="display:flex; align-items:center; font-size:16px; font-weight:800; color:#f8fafc; text-transform:uppercase; letter-spacing:0.04em;">
           <span id="rubric-modal-title-text">RUBRIC EVALUATION GUIDE</span>
         </div>
-        <div class="tutor-modal-body" id="rubric-modal-body" style="padding:12px; display:flex; flex-direction:column; gap:8px; max-height:65vh; overflow-y:auto; box-sizing:border-box;">
+        <div class="tutor-modal-body" id="rubric-modal-body" style="padding:10px; display:flex; flex-direction:column; gap:8px; max-height:65vh; overflow-y:auto; box-sizing:border-box;">
           <!-- Dynamically populated by openRubricGuideModal in tutor.js -->
         </div>
-        <div class="tutor-modal-footer" style="display:flex; justify-content:space-between; align-items:center; padding:10px 16px;">
-          <button type="button" class="btn-modal-cancel" id="btn-dismiss-rubric-modal" style="height:36px; padding:0 16px; font-size:12px; font-weight:700;">CLOSE</button>
+        <div class="tutor-modal-footer" style="display:flex; justify-content:space-between; align-items:center; padding:10px 20px;">
+          <button type="button" class="btn-modal-cancel" id="btn-dismiss-rubric-modal" style="height:40px; padding:0 20px; font-size:12px; font-weight:700;">CLOSE</button>
           <span id="rubric-modal-footer-hint" style="font-size:12px; color:#94a3b8; font-weight:600;">Tap any criterion to select score</span>
         </div>
       </div>
     </div>
 
-    <!-- Sub-View Swipe Indicator Bar (Positioned directly above Study/English Area Dock) -->
-    <div class="tutor-sub-header-bar" id="tutor-sub-header-bar">
-      <!-- Study Area Sub-View (ATTENDANCE ⇄ SCORES) -->
-      <div class="sub-view-group" id="sub-group-study">
-        <button type="button" class="btn-sub-view active" id="sub-btn-attendance">ATTENDANCE</button>
-        <div class="swipe-dots-wrap" title="Swipe left or right to switch views">
-          <span class="swipe-dot active" id="dot-study-att"></span>
-          <span class="swipe-dot" id="dot-study-scr"></span>
-        </div>
-        <button type="button" class="btn-sub-view" id="sub-btn-scores">SCORES</button>
-      </div>
-
-      <!-- English Area Sub-View (FINES ⇄ PAYMENT) -->
-      <div class="sub-view-group hidden" id="sub-group-english" style="display:none;">
-        <button type="button" class="btn-sub-view active" id="sub-btn-fines">FINES</button>
-        <div class="swipe-dots-wrap" title="Swipe left or right to switch views">
-          <span class="swipe-dot active" id="dot-eng-fin"></span>
-          <span class="swipe-dot" id="dot-eng-pay"></span>
-        </div>
-        <button type="button" class="btn-sub-view" id="sub-btn-payment">PAYMENT</button>
-      </div>
-    </div>
-
-    <!-- Bottom Master Switcher Dock (STUDY AREA | ENGLISH AREA) -->
-    <nav class="tutor-master-dock" id="tutor-master-dock" role="navigation" aria-label="Main Work Area">
-      <button type="button" class="dock-switch-btn active" id="btn-dock-study" data-area="study" title="Study Area (Attendance &amp; Scores)">
-        <span class="dock-btn-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="tc-icon"><path d="M22 10v6M2 10l10-5 10 5-10 5z"></path><path d="M6 12v5c3 3 9 3 12 0v-5"></path></svg></span>
-        <span class="dock-btn-label">STUDY AREA</span>
+    <!-- Bottom Unified 3-Tab Navigation Dock (ATTEND | SCORES | FINES) -->
+    <nav class="tutor-master-dock" id="tutor-master-dock" role="navigation" aria-label="Main Navigation">
+      <button type="button" class="dock-switch-btn active" id="btn-dock-attend" data-tab="attend" title="Class Attendance">
+        <span class="dock-btn-icon"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="tc-icon"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><polyline points="16 11 18 13 22 9"></polyline></svg></span>
+        <span class="dock-btn-label">ATTEND</span>
       </button>
-      <button type="button" class="dock-switch-btn" id="btn-dock-english" data-area="english" title="English Area (Fines &amp; Payment)">
-        <span class="dock-btn-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="tc-icon"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg></span>
-        <span class="dock-btn-label">ENGLISH AREA</span>
+      <button type="button" class="dock-switch-btn" id="btn-dock-scores" data-tab="scores" title="Scores Matrix">
+        <span class="dock-btn-icon"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="tc-icon"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg></span>
+        <span class="dock-btn-label">SCORES</span>
+      </button>
+      <button type="button" class="dock-switch-btn" id="btn-dock-fines" data-tab="fines" title="English Area Fines &amp; Payment">
+        <span class="dock-btn-icon"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="tc-icon"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg></span>
+        <span class="dock-btn-label">FINES</span>
         <span class="tab-badge" id="badge-debt-count" style="display:none;">0</span>
       </button>
 
       <!-- Legacy Compatibility Hooks for Test Harness -->
+      <span class="hidden" id="btn-dock-study" style="display:none !important;"></span>
+      <span class="hidden" id="btn-dock-english" style="display:none !important;"></span>
       <span class="hidden" id="tab-btn-attendance" style="display:none !important;"></span>
       <span class="hidden" id="tab-btn-grade" style="display:none !important;"></span>
       <span class="hidden" id="tab-btn-discipline" style="display:none !important;"></span>
       <span class="hidden" id="badge-present-count" style="display:none !important;">0</span>
     </nav>
 
-    <!-- 50px Bottom Locked Banner -->
+    <!-- Bottom Info Strip: Live Time | Day | Date (30px directly above Bottom Banner) -->
+    <header class="tutor-header" id="tutor-top-header">
+      <div class="time-bento-grid" id="session-info-panel">
+        <div class="time-bento-card bento-time" title="Current Time">
+          <span class="info-val info-live-time" id="info-live-time">--:--:--</span>
+        </div>
+        <div class="time-bento-card bento-day" title="Current Day">
+          <span class="info-val info-live-day" id="info-live-day">---</span>
+        </div>
+        <div class="time-bento-card bento-date" title="Current Date">
+          <span class="info-val info-live-date" id="info-live-date">--/--/----</span>
+        </div>
+      </div>
+      <!-- Hidden Compatibility Hooks for Logic Engines -->
+      <span class="hidden" id="tutor-header-title" style="display:none !important;">CEC</span>
+      <span class="hidden" id="tutor-header-class-name" style="display:none !important;">Level 1 Basic English</span>
+      <span class="hidden" id="tutor-header-emblem" style="display:none !important;"></span>
+      <span class="hidden" id="session-status-badge" style="display:none !important;"></span>
+      <span class="hidden" id="session-status-text" style="display:none !important;">STANDBY</span>
+    </header>
+
+    <!-- 50px Bottom Locked Banner with Left Theme Switcher -->
     <div id="bottom-ad-banner" class="topscore-locked-banner">
+      <button type="button" class="tutor-banner-theme-btn" id="btn-tutor-theme-toggle" title="Switch Theme (Dark / Light)" aria-label="Switch Theme">
+        <svg id="tutor-theme-icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="tc-icon"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
+        <svg id="tutor-theme-icon-moon" class="hidden" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+      </button>
       <div class="banner-brand-wrap">
         <span class="banner-brand">TopsCore</span>&nbsp;<span class="banner-author">by Mr. Top</span>
       </div>
@@ -546,6 +525,6 @@
 
   </div>
 
-  <script type="module" src="js/tutor.js?v=20261124_v51"></script>
+  <script type="module" src="js/tutor.js?v=20261129_v61"></script>
 </body>
 </html>

@@ -168,13 +168,13 @@ export async function renderModules(area) {
     const rightHtml = `
       <div style="display:inline-flex; align-items:center; gap:6px;">
         ${CLASS_DISCIPLINES.map(d => `
-          <div style="display:inline-flex; align-items:center; gap:5px; padding:0 8px; height:28px; line-height:26px; border-radius:4px; background:${d.bg}; border:1px solid ${d.border}; box-sizing:border-box;">
+          <div style="display:inline-flex; align-items:center; gap:5px; padding:0 8px; height:30px; line-height:30px; border-radius:4px; background:${d.bg}; border:1px solid ${d.border}; box-sizing:border-box;">
             <span style="width:6px; height:6px; border-radius:50%; background:${d.color};"></span>
             <span style="font-size:12px; font-weight:700; color:${d.color};">${d.label}:</span>
             <span style="font-size:12px; font-weight:800; color:#ffffff; font-variant-numeric:tabular-nums;">${disciplineCounts[d.key]}</span>
           </div>
         `).join('')}
-        <span class="badge" style="background:rgba(var(--grade-a-rgb),0.15); color:var(--grade-a); border:1px solid rgba(0,192,0,0.3); font-size:12px; font-weight:700; padding:0 8px; height:28px; line-height:26px; border-radius:4px; display:inline-flex; align-items:center;">● ACTIVE</span>
+        <span class="badge" style="background:rgba(var(--grade-a-rgb),0.15); color:var(--grade-a); border:1px solid rgba(0,192,0,0.3); font-size:12px; font-weight:700; padding:0 8px; height:30px; line-height:30px; border-radius:4px; display:inline-flex; align-items:center;">● ACTIVE</span>
       </div>
     `;
     window.setBottomInfobar(leftHtml, rightHtml);
@@ -187,7 +187,7 @@ export async function renderModules(area) {
            onmouseover="this.style.borderColor='rgba(56, 189, 248, 0.35)'; this.style.boxShadow='0 4px 16px rgba(0, 0, 0, 0.4)'" 
            onmouseout="this.style.borderColor='rgba(255, 255, 255, 0.08)'; this.style.boxShadow='none'">
         
-        <div class="badge-area" style="width: 44px; height: 44px; border-radius: 10px; background: rgba(56, 189, 248, 0.1); border: 1.5px solid rgba(56, 189, 248, 0.3); box-shadow: 0 0 12px rgba(56, 189, 248, 0.15); display: flex; align-items: center; justify-content: center; margin: 2px auto 8px auto; color: var(--primary-tactical, #38bdf8); flex-shrink: 0;">
+        <div class="badge-area" style="width: 44px; height: 40px; border-radius: 10px; background: rgba(56, 189, 248, 0.1); border: 1.5px solid rgba(56, 189, 248, 0.3); box-shadow: 0 0 12px rgba(56, 189, 248, 0.15); display: flex; align-items: center; justify-content: center; margin: 2px auto 8px auto; color: var(--primary-tactical, #38bdf8); flex-shrink: 0;">
           ${getSvgIcon(mod.icon, 22)}
         </div>
 
@@ -200,7 +200,7 @@ export async function renderModules(area) {
           </span>
         </div>
         
-        <p style="font-size: 12px; color: #94a3b8; line-height: 1.4; margin: 0 0 8px 0; text-align: center; min-height: 34px; display: flex; align-items: center; justify-content: center;">
+        <p style="font-size: 12px; color: #94a3b8; line-height: 1.4; margin: 0 0 8px 0; text-align: center; min-height: 30px; display: flex; align-items: center; justify-content: center;">
           ${escapeHtml(mod.desc)}
         </p>
         
@@ -216,7 +216,7 @@ export async function renderModules(area) {
               return `
                 <button type="button" class="btn-toggle-disc-pill" data-mod="${mod.id}" data-mod-name="${escapeHtml(mod.name)}" data-disc="${d.key}" data-disc-label="${escapeHtml(d.label)}"
                         title="${isAssigned ? `Active for ${d.label} (Click to remove)` : `Inactive for ${d.label} (Click to add)`}"
-                        style="display: flex; align-items: center; justify-content: flex-start; gap: 8px; width: 100%; box-sizing: border-box; padding: 0 10px; height: 30px; line-height: 28px; border-radius: 4px; font-size: 12px; font-weight: ${isAssigned ? '700' : '600'}; color: ${isAssigned ? d.color : '#64748b'}; background: ${isAssigned ? d.bg : 'rgba(255,255,255,0.02)'}; border: 1px ${isAssigned ? 'solid ' + d.border : 'dashed rgba(255,255,255,0.12)'}; cursor: pointer; transition: background 0.15s, border-color 0.15s; user-select: none;">
+                        style="display: flex; align-items: center; justify-content: flex-start; gap: 8px; width: 100%; box-sizing: border-box; padding: 0 10px; height: 30px; line-height: 30px; border-radius: 4px; font-size: 12px; font-weight: ${isAssigned ? '700' : '600'}; color: ${isAssigned ? d.color : '#64748b'}; background: ${isAssigned ? d.bg : 'rgba(255,255,255,0.02)'}; border: 1px ${isAssigned ? 'solid ' + d.border : 'dashed rgba(255,255,255,0.12)'}; cursor: pointer; transition: background 0.15s, border-color 0.15s; user-select: none;">
                   <span style="display: inline-flex; align-items: center; justify-content: center; width: 14px; flex-shrink: 0;">${isAssigned ? getSvgIcon('check', 12) : getSvgIcon('plus', 12)}</span>
                   <span style="flex-grow: 1; text-align: left;">${d.label}</span>
                   ${isAssigned ? `<span style="font-size: 12px; opacity: 0.8; font-weight: 600;">Active</span>` : ''}
@@ -227,7 +227,7 @@ export async function renderModules(area) {
         </div>
 
         <button class="btn-configure-engine edit-mode-only" data-id="${mod.id}" data-name="${escapeHtml(mod.name)}" data-directive="${escapeHtml(mod.directive)}"
-                style="background: transparent; border: 1px solid rgba(56, 189, 248, 0.4); color: var(--primary-tactical, #38bdf8); padding: 0 10px; height: 30px; line-height: 28px; border-radius: 4px; font-size: 12px; font-weight: 600; cursor: pointer; transition: all 0.2s; width: 100%; display: inline-flex; align-items: center; justify-content: center; gap: 6px; margin-top: auto;"
+                style="background: transparent; border: 1px solid rgba(56, 189, 248, 0.4); color: var(--primary-tactical, #38bdf8); padding: 0 10px; height: 30px; line-height: 30px; border-radius: 4px; font-size: 12px; font-weight: 600; cursor: pointer; transition: all 0.2s; width: 100%; display: inline-flex; align-items: center; justify-content: center; gap: 6px; margin-top: auto;"
                 onmouseover="this.style.background='#38bdf8'; this.style.borderColor='#38bdf8'; this.style.color='#090d16'; this.style.boxShadow='0 0 10px rgba(56, 189, 248, 0.45)';"
                 onmouseout="this.style.background='transparent'; this.style.borderColor='rgba(56, 189, 248, 0.4)'; this.style.color='var(--primary-tactical, #38bdf8)'; this.style.boxShadow='none';">
           <span>${getSvgIcon('settings', 14)}</span>
@@ -261,7 +261,7 @@ export async function renderModules(area) {
                 ${groupMods.map(renderModuleCard).join('')}
               </div>
             ` : `
-              <div style="padding: 16px; text-align: center; font-size: 12px; color: #64748b;">No modules currently assigned to ${escapeHtml(d.label)}.</div>
+              <div style="padding: 20px; text-align: center; font-size: 12px; color: #64748b;">No modules currently assigned to ${escapeHtml(d.label)}.</div>
             `}
           </section>
         `;
@@ -315,11 +315,11 @@ export async function renderModules(area) {
       const currentAssigned = getModuleClassAssignments()[modId] || DEFAULT_MODULE_CLASS_MAP[modId] || [];
       
       const bodyHTML = `
-        <div style="display:flex; flex-direction:column; gap:14px;">
+        <div style="display:flex; flex-direction:column; gap:10px;">
           <!-- Engine Status -->
           <div class="form-group" style="display:flex; flex-direction:column; gap:4px;">
             <label style="font-weight:700; color:#94a3b8; font-size:12px; margin:0; text-transform:uppercase; letter-spacing:0.05em;">ENGINE STATUS</label>
-            <select class="form-control" style="background:#0f172a; border: 1px solid rgba(255,255,255,0.12); color:#f8fafc; padding: 6px 10px; border-radius: 6px; font-size: 12px; height: 32px;">
+            <select class="form-control" style="background:#0f172a; border: 1px solid rgba(255,255,255,0.12); color:#f8fafc; padding: 6px 10px; border-radius: 6px; font-size: 12px; height: 30px;">
               <option selected>Active</option>
               <option>Maintenance Mode</option>
               <option>Disabled</option>
@@ -329,12 +329,12 @@ export async function renderModules(area) {
           <!-- Applicable Class Disciplines -->
           <div class="form-group" style="display:flex; flex-direction:column; gap:6px;">
             <label style="font-weight:700; color:#94a3b8; font-size:12px; margin:0; text-transform:uppercase; letter-spacing:0.05em;">ASSIGNED CLASS DISCIPLINES</label>
-            <div style="display:flex; flex-direction:column; gap:8px; background:#0f172a; padding:10px 12px; border-radius:6px; border:1px solid rgba(255,255,255,0.08);">
+            <div style="display:flex; flex-direction:column; gap:8px; background:#0f172a; padding:10px 10px; border-radius:6px; border:1px solid rgba(255,255,255,0.08);">
               ${CLASS_DISCIPLINES.map(d => {
                 const checked = currentAssigned.includes(d.key);
                 return `
                   <label style="display:flex; align-items:flex-start; gap:8px; cursor:pointer; margin:0; user-select:none;">
-                    <input type="checkbox" class="drawer-disc-chk" data-disc="${d.key}" ${checked ? 'checked' : ''} style="margin-top:2px; accent-color: #38bdf8; width:15px; height:15px; cursor:pointer;">
+                    <input type="checkbox" class="drawer-disc-chk" data-disc="${d.key}" ${checked ? 'checked' : ''} style="margin-top:2px; accent-color: #38bdf8; width:15px; height:20px; cursor:pointer;">
                     <div style="display:flex; flex-direction:column;">
                       <span style="font-size:12px; font-weight:700; color:${d.color};">${d.label}</span>
                       <span style="font-size:12px; color:#94a3b8; line-height:1.3;">${d.desc}</span>
@@ -352,15 +352,15 @@ export async function renderModules(area) {
           </div>
           
           <!-- Teacher Override Checkbox -->
-          <div class="form-group" style="display:flex; justify-content:space-between; align-items:center; background:#0f172a; padding: 10px 12px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.08);">
+          <div class="form-group" style="display:flex; justify-content:space-between; align-items:center; background:#0f172a; padding: 10px 10px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.08);">
             <label style="margin:0; font-weight:600; color:#cbd5e1; font-size: 12px;">ALLOW TEACHER MANUAL OVERRIDE</label>
-            <input type="checkbox" checked style="accent-color:#38bdf8; width:16px; height:16px; cursor:pointer;">
+            <input type="checkbox" checked style="accent-color:#38bdf8; width:16px; height:20px; cursor:pointer;">
           </div>
           
           <!-- Tolerance Engine -->
           <div class="form-group" style="display:flex; flex-direction:column; gap:4px;">
             <label style="font-weight:700; color:#94a3b8; font-size:12px; margin:0; text-transform:uppercase; letter-spacing:0.05em;">TOLERANCE ENGINE (EDIT-DISTANCE)</label>
-            <select class="form-control" style="background:#0f172a; border: 1px solid rgba(255,255,255,0.12); color:#f8fafc; padding: 6px 10px; border-radius: 6px; font-size: 12px; height: 32px;">
+            <select class="form-control" style="background:#0f172a; border: 1px solid rgba(255,255,255,0.12); color:#f8fafc; padding: 6px 10px; border-radius: 6px; font-size: 12px; height: 30px;">
               <option>Default (0 err = 1pt, 1-2 err = 0.5pt, 3+ = 0)</option>
               <option>Strict (0 err = 1pt, else 0)</option>
               <option>Custom Engine Settings...</option>

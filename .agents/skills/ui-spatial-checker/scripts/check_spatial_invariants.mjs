@@ -80,8 +80,8 @@ assert.ok(
   adminCss.includes('.modal-footer,') &&
   adminCss.includes('.wizard-footer,') &&
   adminCss.includes('height: 60px !important;') &&
-  adminCss.includes('padding: 10px 16px !important;'),
-  '[Rule 1.5] Modal/wizard/popup footers must enforce height: 60px !important with 10px padding'
+  adminCss.includes('padding: 10px 20px !important;'),
+  '[Rule 1.5] Modal/wizard/popup footers must enforce height: 60px !important with 10px 20px padding'
 );
 console.log('  ✔ Window, Wizard, Card & Popup buttons (40px) and footers (60px) strictly verified');
 
@@ -161,12 +161,12 @@ assert.ok(
 );
 console.log('  ✔ Superscript 1.0em bold tags verified');
 
-// Master Edit Mode input height lock (24px)
+// Master Edit Mode input height lock (20px Round-Ten)
 assert.ok(
-  adminCss.includes('height: 24px !important;'),
-  '[Pillar 8] Interactive table inputs in Edit Mode must enforce height: 24px !important'
+  adminCss.includes('height: 20px !important;'),
+  '[Pillar 8] Interactive table inputs in Edit Mode must enforce height: 20px !important'
 );
-console.log('  ✔ Master Edit Mode 24px table input height lock verified');
+console.log('  ✔ Master Edit Mode 20px table input height lock verified');
 
 // 2. Audit js/admin/class-analytics.js
 console.log('\n--- 2. Auditing js/admin/class-analytics.js ---');
@@ -241,6 +241,64 @@ assert.ok(
   uiInvariantsText.includes('Authoritative 3-Level Typographic System'),
   'Authoritative 3-Level Typographic System must be codified in ui-invariants.md'
 );
-console.log('  ✔ Governance Master Index and ui-invariants.md SSOT verified active');
+assert.ok(
+  uiInvariantsText.includes('Mandatory Round-Ten Element Height & Spacing Invariant'),
+  '§1.2.1 Mandatory Round-Ten Element Height & Spacing Invariant must be codified in ui-invariants.md'
+);
+
+const agentsMdPath = path.join(ROOT_DIR, 'AGENTS.md');
+assert.ok(fs.existsSync(agentsMdPath), 'AGENTS.md must exist');
+const agentsMdText = fs.readFileSync(agentsMdPath, 'utf-8');
+assert.ok(
+  agentsMdText.includes('0.2.5') && agentsMdText.includes('Mandatory Round-Ten Element Height & Spacing Invariant'),
+  'AGENTS.md §0.2.5 Mandatory Round-Ten Element Height & Spacing Invariant must be codified'
+);
+console.log('  ✔ Governance Master Index, AGENTS.md §0.2.5, and ui-invariants.md SSOT verified active');
+
+// 5. Audit ALL HTML, CSS, and JS files for §1.2.1 Round-Ten Height & Spacing Invariant (>= 10px)
+console.log('\n--- 5. Auditing All Frontend Files (§1.2.1 Round-Ten >= 10px) ---');
+function collectFrontendFiles(dir, exts, out = []) {
+  for (const ent of fs.readdirSync(dir, { withFileTypes: true })) {
+    if (['node_modules', '.git', 'scripts', 'dist', 'build', '.agents'].includes(ent.name)) continue;
+    const fullPath = path.join(dir, ent.name);
+    if (ent.isDirectory()) collectFrontendFiles(fullPath, exts, out);
+    else if (exts.some((ext) => ent.name.endsWith(ext)) && !ent.name.endsWith('.min.css')) out.push(fullPath);
+  }
+  return out;
+}
+
+const frontendFiles = [
+  ...fs.readdirSync(ROOT_DIR).filter((f) => f.endsWith('.html')).map((f) => path.join(ROOT_DIR, f)),
+  ...collectFrontendFiles(path.join(ROOT_DIR, 'css'), ['.css']),
+  ...collectFrontendFiles(path.join(ROOT_DIR, 'js'), ['.js'])
+];
+
+const roundTenPropRe = /\b(height|min-height|max-height|padding|padding-top|padding-right|padding-bottom|padding-left|gap|row-gap|column-gap|margin|margin-top|margin-right|margin-bottom|margin-left)\s*:\s*([^;{}\"'`]+)/gi;
+const roundTenViolations = [];
+
+for (const filePath of frontendFiles) {
+  const relPath = path.relative(ROOT_DIR, filePath).replace(/\\/g, '/');
+  const lines = fs.readFileSync(filePath, 'utf-8').split(/\r?\n/);
+  lines.forEach((line, idx) => {
+    let match;
+    while ((match = roundTenPropRe.exec(line)) !== null) {
+      const pxMatches = match[2].match(/\b(\d+)px\b/g) || [];
+      const badPx = pxMatches.filter((val) => {
+        const n = parseInt(val, 10);
+        return n >= 10 && n % 10 !== 0;
+      });
+      if (badPx.length > 0) {
+        roundTenViolations.push(`${relPath}:${idx + 1}: ${line.trim()} (${badPx.join(', ')})`);
+      }
+    }
+  });
+}
+
+assert.strictEqual(
+  roundTenViolations.length,
+  0,
+  `[Rule 1.2.1] All HTML/CSS/JS files must use round-ten (>= 10px) height/spacing values:\n${roundTenViolations.slice(0, 15).join('\n')}`
+);
+console.log(`  ✔ All ${frontendFiles.length} HTML/CSS/JS files 100% compliant with §1.2.1 Round-Ten (>= 10px) height & spacing invariant`);
 
 console.log('\n🎉 [ui-spatial-checker] ALL SPATIAL & VISUAL INVARIANTS PASSED AUDIT (100%)!\n');

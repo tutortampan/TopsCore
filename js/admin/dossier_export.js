@@ -38,7 +38,7 @@ export function exportStudentDossier(studentData, educationList = [], skillsList
           </tr>
         `;
       }).join('')
-    : '<tr><td colspan="7" style="text-align:center; padding:16px; color:#94a3b8;">No official test history recorded.</td></tr>';
+    : '<tr><td colspan="7" style="text-align:center; padding:20px; color:#94a3b8;">No official test history recorded.</td></tr>';
 
   const htmlContent = `<!DOCTYPE html>
 <html lang="en">
@@ -70,7 +70,7 @@ export function exportStudentDossier(studentData, educationList = [], skillsList
       text-align: center;
       border-bottom: 2px solid #0f172a;
       padding-bottom: 10px;
-      margin-bottom: 14px;
+      margin-bottom: 10px;
     }
     .header-title {
       font-size: 16px;
@@ -101,9 +101,9 @@ export function exportStudentDossier(studentData, educationList = [], skillsList
     .grid-identity {
       display: grid;
       grid-template-columns: 1fr 120px;
-      gap: 18px;
+      gap: 20px;
       align-items: start;
-      margin-bottom: 14px;
+      margin-bottom: 10px;
     }
     .id-table {
       width: 100%;
@@ -122,7 +122,7 @@ export function exportStudentDossier(studentData, educationList = [], skillsList
     }
     .photo-box {
       width: 115px;
-      height: 153px;
+      height: 150px;
       border: 2px solid #cbd5e1;
       border-radius: 6px;
       overflow: hidden;
@@ -141,8 +141,8 @@ export function exportStudentDossier(studentData, educationList = [], skillsList
       background: #f8fafc;
       border: 1px solid #cbd5e1;
       border-radius: 6px;
-      padding: 10px 14px;
-      margin-bottom: 14px;
+      padding: 10px 10px;
+      margin-bottom: 10px;
       display: grid;
       grid-template-columns: repeat(4, 1fr);
       gap: 10px;
@@ -168,7 +168,7 @@ export function exportStudentDossier(studentData, educationList = [], skillsList
       letter-spacing: 0.04em;
       border-left: 4px solid #0f172a;
       padding-left: 6px;
-      margin: 12px 0 6px 0;
+      margin: 10px 0 6px 0;
     }
     .dossier-table {
       width: 100%;
@@ -202,18 +202,18 @@ export function exportStudentDossier(studentData, educationList = [], skillsList
     .signatures-block {
       display: grid;
       grid-template-columns: 1fr 110px 1fr;
-      gap: 16px;
+      gap: 20px;
       align-items: center;
-      padding-top: 14px;
+      padding-top: 10px;
       border-top: 1px dashed #cbd5e1;
-      margin-top: 14px;
+      margin-top: 10px;
       page-break-inside: avoid;
     }
     .seal-circle {
       border: 2px dashed #94a3b8;
       border-radius: 50%;
       width: 74px;
-      height: 74px;
+      height: 70px;
       margin: 0 auto;
       display: flex;
       flex-direction: column;
@@ -225,7 +225,7 @@ export function exportStudentDossier(studentData, educationList = [], skillsList
     }
     .footer-notice {
       text-align: center;
-      margin-top: 12px;
+      margin-top: 10px;
       font-size: 12px;
       color: #94a3b8;
       line-height: 1.3;
@@ -334,7 +334,7 @@ export function exportStudentDossier(studentData, educationList = [], skillsList
     </div>
 
     <!-- Education Background & Skills (if any) -->
-    <div style="display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:10px;">
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:10px;">
       <div>
         <div class="section-title">Education Background</div>
         <div style="font-size: 12px; line-height:1.4;">${eduHtml}</div>
@@ -348,7 +348,7 @@ export function exportStudentDossier(studentData, educationList = [], skillsList
     <!-- Signatures & Official Stamp Block -->
     <div class="signatures-block">
       <div style="text-align:center;">
-        <div style="font-size: 12px; color:#64748b; margin-bottom:32px;">Lead Academic Instructor:</div>
+        <div style="font-size: 12px; color:#64748b; margin-bottom:30px;">Lead Academic Instructor:</div>
         <div style="border-bottom:1px solid #0f172a; width:75%; margin:0 auto 3px;"></div>
         <div style="font-size: 12px; font-weight:700;">Academic Operations Officer</div>
       </div>
@@ -359,7 +359,7 @@ export function exportStudentDossier(studentData, educationList = [], skillsList
       </div>
 
       <div style="text-align:center;">
-        <div style="font-size: 12px; color:#64748b; margin-bottom:32px;">Director of Academic Board:</div>
+        <div style="font-size: 12px; color:#64748b; margin-bottom:30px;">Director of Academic Board:</div>
         <div style="border-bottom:1px solid #0f172a; width:75%; margin:0 auto 3px;"></div>
         <div style="font-size: 12px; font-weight:700;">Head of Academic Board</div>
       </div>

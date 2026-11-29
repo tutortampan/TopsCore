@@ -5,7 +5,7 @@ let deferredInstallPrompt = null;
 
 // ─── DEPLOY VERSION: Keep in sync with BUILD_DATE in sw.js ───────────────────
 // Update this string every deploy so browsers re-fetch the latest sw.js.
-const SW_VERSION = '20261129_v261';
+const SW_VERSION = '20261129_v268';
 
 export function initPWA() {
   // 1. Register Service Worker with safe update detection
@@ -92,6 +92,12 @@ export function initPWA() {
 }
 
 function mountTopGateBanner(banner) {
+  // Support Tutor Desk container
+  const tutorLevelBox = document.getElementById('box-level-selector');
+  if (tutorLevelBox && tutorLevelBox.parentNode) {
+    tutorLevelBox.parentNode.insertBefore(banner, tutorLevelBox);
+    return true;
+  }
   // Strictly for the Student Gate (index.html) below TOPS CORE header
   const secInstitution = document.getElementById('sec-institution');
   if (secInstitution && secInstitution.parentNode) {

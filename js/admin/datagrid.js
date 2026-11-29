@@ -528,7 +528,7 @@ export class DataGrid {
           : 'position:sticky; top:60px; z-index:18;';
         const lbl = col.subSubLabel || '—';
         subSubHtml += `
-          <th class="text-center datagrid-sub-sub-header${customClass}" style="${stickyStyle} height:22px !important; line-height:22px !important; padding:0 4px !important; font-size: 12px !important; font-weight:700 !important; color:#94a3b8 !important; background:var(--admin-header-bg, #0b1120) !important; border-bottom:2px solid rgba(255,255,255,0.28) !important; white-space:nowrap;">
+          <th class="text-center datagrid-sub-sub-header${customClass}" style="${stickyStyle} height:20px !important; line-height:20px !important; padding:0 4px !important; font-size: 12px !important; font-weight:700 !important; color:#94a3b8 !important; background:var(--admin-header-bg, #0b1120) !important; border-bottom:2px solid rgba(255,255,255,0.28) !important; white-space:nowrap;">
             ${lbl}
           </th>
         `;

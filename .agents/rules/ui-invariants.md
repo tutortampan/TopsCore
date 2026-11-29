@@ -41,6 +41,15 @@ The admin workspace (`admin.html`) strictly enforces a single-screen `100vh` vie
 - **Workspace Container Full-Perimeter Clearance**: Setiap container ruang kerja (`.admin-content`, `#mockup-table-canvas-wrap`, dialog container) konsisten menerapkan `padding: 10px 10px 10px 10px !important; box-sizing: border-box !important; gap: 10px !important;`.
 - **Single Perimeter Ownership SSOT (Zero Nested / Double Padding)**: Kontainer induk workspace (`#admin-content-area` / `.admin-content`) adalah SATU-SATUNYA pemilik `padding: 10px` perimeter ruang kerja. Modul, view, grid-wrapper, atau split-panel apa pun yang di-render ke dalamnya **DILARANG KERAS** menambahkan `padding: 10px` lagi pada elemen wrapper terluarnya (`<div style="padding:10px; ...">`). Penambahan padding anak menciptakan akumulasi padding ganda (10px + 10px = 20px Phantom Gap) yang merusak estetika dan melanggar presisi 10px.
 - **Zero Phantom Gaps**: Dilarang menggunakan margin ganda (20px–30px) atau jarak rapat 0px terhadap panel tepi. Seluruh perimeter dan celah internal seragam presisi 10px.
+
+### 1.2.1 Mandatory Round-Ten Element Height & Spacing Invariant (10px Multiples SSOT)
+- **Aturan Angka Bulat Kelipatan 10 (Strict Round-Ten Sizing Rule)**: Seluruh tinggi elemen antarmuka (`height`, `min-height`, `max-height`) — termasuk panel, header, footer, dock, banner, toolbar, baris tabel, input, dan tombol — serta jarak spasial (`padding`, `gap`, `margin`) **WAJIB menggunakan angka bulat puluhan kelipatan 10** mulai dari `10px` ke atas (`10px`, `20px`, `30px`, `40px`, `50px`, `60px`, `70px`, `80px`, dst.).
+- **Larangan Angka Ganjil/Pecahan Non-Puluhan**: Dilarang menetapkan tinggi komponen baru dengan angka tanggung seperti `26px`, `32px`, `34px`, `36px`, `44px`, `46px`, `48px`, atau `54px`. Seluruh komposisi wadah dan isi wajib selaras secara matematis dalam kelipatan 10 (contoh: Dock `60px` dengan padding `10px` dan tombol `40px`; Sub Panel `40px` dengan tombol `30px`; Banner `50px`; Master CTA `50px`).
+
+### 1.2.2 Admin-Only Internal Code Visibility Invariant (Zero Codes in Tutor & Student UI)
+- Seluruh kode internal sistem (**kode soal/tes**, **kode kelas**, **kode tutor**, **kode ruang** seperti `R-01`, **NIS / Student ID**, dan kode internal lainnya) **HANYA boleh muncul di Admin Workstation (`admin.html`)**.
+- **Tutor Desk (`tutor.html`)** dan **Student Portal** wajib selalu menampilkan **Nama Manusiawi** (nama kelas, nama ruangan seperti `CEC Hall`, nama tutor, nama topik/ujian, dan nama siswa) tanpa memunculkan kode internal.
+
 - **Strict Top Element Invariant & Direct Ceiling Docking SSOT**:
   Elemen pertama (paling atas) di dalam workspace container MUTLAK HANYA BOLEH salah satu dari dua entitas:
   1. **Table Header (`thead` dari `.table-wrap`)** untuk tampilan tabel/datagrid. Header tabel wajib menempel langsung pada ceiling ruang kerja dengan jarak persis 10px dari Top Panel (diberikan oleh padding 10px container induk). DILARANG KERAS menyisipkan sub-header bar, banner judul tabel, bar info, badge strip, atau legend mengambang di atas tabel!
@@ -87,7 +96,7 @@ The admin workspace (`admin.html`) strictly enforces a single-screen `100vh` vie
   - **100% English Language Invariant**: Seluruh judul, label formulir, tombol aksi, dan status dalam modal dan CTA wajib 100% dalam bahasa Inggris murni tanpa campuran bahasa Indonesia.
 - **1.5.2 Standardized 40px "Toolbar Area" & 60px "CTA Area" Invariant**:
   - Toolbar Area: 40px height with 30px controls.
-  - CTA Area: 60px height (`height: 60px !important; min-height: 60px !important; max-height: 60px !important;`) with 36px–40px buttons (`height: 36px` to `40px !important;`), prominent top divider `border-top: 1.5px solid rgba(255, 255, 255, 0.16) !important;`.
+  - CTA Area: 60px height (`height: 60px !important; min-height: 60px !important; max-height: 60px !important;`) with 40px Round-Ten buttons (`height: 40px !important;`), prominent top divider `border-top: 1.5px solid rgba(255, 255, 255, 0.16) !important;`.
   - **Distinction Between Perimeter Borders vs Internal Section Dividers**:
     - **Perimeter Boundaries (Title Area & CTA Area)**: Garis pembatas perimeter luar header dan footer wajib tegas dan jelas (`1.5px solid rgba(255, 255, 255, 0.16)`).
     - **Internal Section Dividers**: Garis pemisah internal antar-seksi dalam isi modal (misal: di bawah nama siswa atau antar-grup formulir) adalah garis pembatas seksi konten terpisah yang berkarakter halus (`1px solid rgba(255, 255, 255, 0.08)`). Keduanya memiliki fungsi struktural yang berbeda dan sengaja dipertahankan.
@@ -101,8 +110,8 @@ The admin workspace (`admin.html`) strictly enforces a single-screen `100vh` vie
     - **4 Tombol atau Lebih (N-Buttons Distribution)**: Terdistribusi merata dari ujung kiri ke ujung kanan (*evenly distributed edge-to-edge* via `justify-content: space-between !important;`).
     - **Universal Left-Anchored CLOSE Button Standard (Zero 'Cancel' Invariant)**: Tombol penutup/pembatalan di sisi kiri CTA Area **WAJIB bernama `CLOSE`** (DILARANG menggunakan `Cancel`). Seluruh tombol `CLOSE` di setiap floating window, modal, wizard, dialog, dan popup **MUTLAK berada di sisi KIRI CTA**. DILARANG KERAS tombol Close bergeser ke tengah saat terdapat tombol aksi di sisi kanan.
   - **Button Size Golden Rules**:
-    - Modal CTA Area: Strictly **36px–40px** height (`height: 36px` to `40px !important; padding: 0 20px !important; font-size: 14px !important; font-weight: 800 !important; border-radius: 6px !important;`). Must never exceed 40px.
-    - In-Panel / Toolbar: Strictly **30px** height (`height: 30px !important; line-height: 28px !important; padding: 0 12px !important; font-size: 12px !important; border-radius: 4px !important;`). Must never exceed 30px.
+    - Modal CTA Area: Strictly **40px** Round-Ten height (`height: 40px !important; padding: 0 20px !important; font-size: 14px !important; font-weight: 800 !important; border-radius: 6px !important;`). Must never exceed 40px.
+    - In-Panel / Toolbar: Strictly **30px** Round-Ten height (`height: 30px !important; line-height: 28px !important; padding: 0 10px !important; font-size: 12px !important; border-radius: 4px !important;`). Must never exceed 30px.
   - **CTA Ghost-to-Solid Button Invariant (Standby Ghost, Hover/Click Solid Matte)**:
     - Seluruh tombol aksi pada CTA Area (baik tombol sekunder `CLOSE` maupun tombol aksi utama) **WAJIB menggunakan pola Ghost-to-Solid**:
       - **Standby (Default)**: Ghost Outline Mode (`background: transparent !important;`, border 1.5px dan teks menyala mengikuti warna semantik token tanpa glow).
@@ -238,6 +247,16 @@ TopsCore LMS operates on a strict Dual-Scale Typography Architecture:
 - Student names across database, sessions, admin tables, exam rooms, and exports are authentic standard names (`studentName`).
 - Gender honorific titles (`Mr.` / `Miss`) and champion titles (`King` / `Queen`) are presented on both the **Student Dashboard** (`dashboard.html`) and **Result Page** (`result.html`).
 
+### 2.8.1 Adaptive Student Name Abbreviation Invariant (`renderSmartStudentName` & `formatMatrixStudentName` SSOT)
+- **Full Name First (Hanya Disingkat Saat Tidak Muat)**: Seluruh tabel, kartu, lobby, wizard, Tutor Desk, dan Student Area (`CEC` & `TOP`) wajib menampilkan **nama lengkap** via `renderSmartStudentName()` (`js/api.js`) selama lebar kolom/kontainer masih muat (`scrollWidth <= clientWidth`). Penyingkatan otomatis hanya aktif jika ruang benar-benar sempit, dan otomatis kembali utuh jika kontainer melebar, dengan nama lengkap tersimpan pada tooltip `title`.
+- **Urutan Prioritas Penyingkatan**: (1) **Nama Tengah** terlebih dahulu (`X.`, kanan ke kiri), (2) **Nama Depan / Awalan** kedua, (3) **Nama Belakang** terakhir.
+- **Guard Anti-Inisial Mutlak ("Jangan Sampai Jadi Inisial")**: Minimal **1 kata penuh** non-inisial wajib selalu tersisa (penanda gender `I` / `Ni` tidak dihitung sebagai kata penuh). Dilarang mengubah seluruh nama menjadi inisial semua (seperti `M. R. P.` atau `A. F.`).
+- **Kamus Singkatan Baku (Islam, Sasak, Bali, Jawa)**:
+  - **Islam**: `Ahmad`/`Achmad`/`Akhmad`/`Ahmat` $\to$ `A.`, `Muhammad` & variasi (`Muhamad`, `Mohammad`, `Mohamad`, `Mochammad`, `Mochamad`, `Muhammada`, `Moch.`, `Moh.`, `Muh.`) $\to$ `M.`, `Abdul`/`Abdur`/`Abdu` $\to$ `Abd.`, `Siti` $\to$ `St.`, `Haji` $\to$ `H.`, `Hajjah`/`Hajah` $\to$ `Hj.`.
+  - **Sasak**: `Lalu` $\to$ `L.`, `Baiq` $\to$ `Bq.`, `Dende` $\to$ `Dd.`, `Mamiq` $\to$ `Mq.`, `Datu` $\to$ `Dt.`, `Raden` $\to$ `R.`.
+  - **Bali**: `Ida Bagus` $\to$ `I.B.`, `Ida Ayu` $\to$ `I.A.`, `Anak Agung` $\to$ `A.A.`, `I/Ni Gusti` $\to$ `I/Ni Gst.`, `Cokorda`/`Tjokorda` $\to$ `Cok.`/`Tjok.`, `Dewa` $\to$ `Dw.`, `Desak` $\to$ `Dsk.`, serta urutan kelahiran `Wayan` (`Wyn.`), `Putu` (`Pt.`), `Gede` (`Gd.`), `Made` (`Md.`), `Kadek` (`Kd.`), `Nengah` (`Ng.`), `Nyoman` (`Nym.`), `Komang` (`Km.`), `Ketut` (`Kt.`).
+  - **Jawa**: `Raden Mas` $\to$ `R.M.`, `Raden Ajeng` $\to$ `R.A.`, `Raden Roro` $\to$ `R.R.`, `Raden Ngabehi` $\to$ `R.Ng.`, `Kanjeng Raden` $\to$ `K.R.`, `Raden` $\to$ `R.`.
+
 ---
 
 ## Bab 3: Desain Sistem & Warna Terpusat
@@ -353,7 +372,7 @@ Aturan baku antarmuka untuk seluruh tombol aksi, mode toggle, dan kontrol sistem
 - **Mandatory Sub Panel Trigger (SSOT)**: Di setiap halaman/view pada workspace yang memiliki tabel di dalamnya, bagian Sub Panel (Lower Panel 40px) **WAJIB memiliki tombol "Edit Mode"** (yang berganti status/label menjadi `Done Editing` saat aktif). Tidak boleh ada tabel di workspace yang berdiri tanpa tombol Edit Mode di Sub Panelnya.
 - **Peniadaan Tombol Edit di Baris Tabel**: Dilarang keras membuat kolom `ACTIONS` atau tombol `Edit` di dalam baris tabel hanya untuk membuka modal edit, karena pengeditan dilakukan secara terpusat melalui tombol Edit Mode di Sub Panel untuk mode inline gridline Excel.
 - When Master Edit Mode is active (`body.global-edit-mode-on`), all tables render crisp white Excel gridlines (`rgba(255, 255, 255, 0.45)`).
-- Global Master Edit Mode Across All Admin Pages: inputs and selects are borderless, transparent, flush, with glowing focus rings. Absolute Hiding when OFF: edit-mode-only controls completely collapse (`display: none !important;`).
+- Global Master Edit Mode Across All Admin Pages: inputs and selects are borderless, transparent, flush, with crisp matte focus borders (zero neon glow). Absolute Hiding when OFF: edit-mode-only controls completely collapse (`display: none !important;`).
 
 ### 4.4 Registered Flex-Primary Table Columns (§TABLE-FLEX-PRIMARY)
 - **Student Roster**: Student Name column (`col-name`).
@@ -366,6 +385,7 @@ Aturan baku antarmuka untuk seluruh tombol aksi, mode toggle, dan kontrol sistem
 - Sort icons (`▲`/`▼`) 10px, protected with `overflow: hidden;` and tight padding (`0 2px`) in narrow columns ($\le 55$px).
 
 ### 4.6 Universal Super-Header Continuous Neutral Divider Invariant ("Semua Garis yang Bersambung dari Header Sampai Footer Harus Tebal")
+- **Universal Centered Header & Sub-Header Invariant (SSOT)**: Seluruh teks pada baris **Super-Header** (Row 1), **Sub-Header** (Row 2), dan **Sub-Sub-Header** (Row 3) di seluruh tabel sistem (`thead th`) **WAJIB rata tengah (`text-align: center !important;`)**. Dilarang merata-kiri atau merata-kanan teks `th` di header tabel (alignment kiri/kanan hanya berlaku pada isi sel `tbody td`).
 - Every vertical line originating from a super-header boundary in Row 1 down to the footer is strictly thick (**2px solid neutral: `border-right: 2px solid rgba(255, 255, 255, 0.22) !important;`**).
 - Continuous across 4 tiers: Row 1 super-headers, Row 2 sub-headers (`.super-hdr-divider`), body data cells (`td.super-hdr-divider`), and summary footer cells (`tfoot td.super-hdr-divider`).
 - Automated DataGrid SSOT: `DataGrid` calculates `this.dividerColKeys` from `superHeaders` colspans and injects `.super-hdr-divider` automatically. Thematic colors are strictly forbidden on vertical dividers.
@@ -627,9 +647,8 @@ Aturan baku antarmuka untuk seluruh tombol aksi, mode toggle, dan kontrol sistem
 ### 6.6 Faculty & Tutor Identity Card Standards (2-Column Grid & Standardized Badge Geometry SSOT)
 - **2-Column Vertical Grid Layout**: On the Attendance Dashboard (Domain A, Right Panel 50%), tutor identity cards strictly render in a balanced **2-column grid** (`grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; align-content: start;`). For CEC (6 tutors), this forms an elegant 3-row $\times$ 2-column matrix; for TOP (2 tutors), it forms 1 row $\times$ 2 columns.
 - **Pure White Background & High Contrast**: Card backgrounds strictly enforce **`#ffffff`** (`background: #ffffff !important; color: #0f172a !important;`), paired with dark text for maximum legibility.
-- **Gender-Themed Title Area Banners**:
-  - **Male**: Lime green header (`#95ff00`, border `#84cc16`), dark slate text (`#0f172a`), badge `MALE`.
-  - **Female**: Electric pink header (`#ff2d87`, border `#db2777`), crisp white text (`#ffffff`), badge `FEMALE`.
+- **Unified Title Area Banners (Zero Gender Lime/Pink)**:
+  - Banner kartu profil tutor (`.tutor-card-banner`) **DILARANG** menggunakan warna gender Lime/Pink; gunakan warna Title Area resmi (`#0369a1` / `#0284c7` sesuai §1.5.1) dengan teks putih **16px Inter 800 ALL CAPS**.
 - **Friendly Callout Nicknames**: Banners must feature the tutor's formal name alongside their friendly nickname in quotes (e.g. `"Mr. Top"`, `"Mr. Amrul"`, `"Miss Elysa"`, `"Miss Nizan"`, `"Miss Cita"`, `"Miss Amelia"`, `"Miss Siti"`).
 - **Physical ID Badge Geometry**:
   - Banner height: ~28px (`padding: 6px 10px;`).
@@ -675,15 +694,11 @@ Aturan baku antarmuka untuk seluruh tombol aksi, mode toggle, dan kontrol sistem
   - **Penerapan Resmi pada Kolom BATCH**: Jika header kolom tabel adalah **`BATCH`**, maka isi sel kolom mutlak hanya menampilkan angka/nama pengenal murni (`135`, `134`, `123`, `EV-07`), DILARANG menambahkan awalan kata "Batch" (`Batch 135`, `Batch 134`) karena menciptakan redundansi visual (*visual clutter*). Seluruh awalan `Batch ` wajib di-strip secara konsisten.
 
 ### 6.9 Tutor Desk Mobile Navigation, Bottom Cluster & Spreadsheet Score Matrix SSOT
-- **1. Switcher Dock Height Invariant (Strict 40px SSOT Across All Areas)**:
-  - Bilah pengalih area kerja utama / switcher dock (`.tutor-master-dock` / `#tutor-master-dock`) dikunci mutlak dengan tinggi **`40px`** (`height: 40px !important; min-height: 40px !important; max-height: 40px !important; line-height: 40px !important; box-sizing: border-box;`) di seluruh area aplikasi.
-  - Tombol switcher (`.dock-switch-btn`) memiliki tinggi proporsional 32px (`height: 32px !important;`) dengan padding vertikal 4px dari batas dock.
-  - Memisahkan 2 kluster kerja utama: **`STUDY AREA`** (Attendance & Scores) dan **`ENGLISH AREA`** (Fines & Payment) yang dapat beralih via tap/klik atau gestur horizontal swipe.
-- **2. Bottom Level Selector Bar Invariant (Strict 30px SSOT)**:
-  - Bilah pemilih level (`.tutor-bottom-level-bar` / `#tutor-bottom-level-bar` dengan tombol `1st | 2nd | 3rd`) berlabuh di bagian bawah layar tepat di atas switcher dock 40px.
-  - Tinggi bilah level dikunci mutlak **`30px`** (`height: 30px !important; min-height: 30px !important; max-height: 30px !important; line-height: 28px !important;`).
-  - Tombol level memiliki tinggi 26px, mengisi porsi setara (`flex: 1 1 33.333%`), kontras tinggi, dan tersinkronisasi di seluruh view (Attendance, Scores, Fines, Payment).
-  - Peniadaan duplikasi: Level bar atas pada masing-masing panel datagrid dihilangkan, membebaskan ruang vertikal tabel untuk tampilan data yang lapang dan bersih.
+- **1. Unified 4-Tab Bottom Navigation Dock Invariant (Strict 60px Full-Bleed SSOT — Round-Ten)**:
+  - Bilah navigasi utama bawah (`.tutor-master-dock` / `#tutor-master-dock`) dikunci mutlak dengan tinggi full-bleed **`60px`** (`padding: 0; gap: 0;`) terbagi 4 bagian rata (`ATTEND | SCORES | FINES | PAY`, tombol **`60px`** tanpa kotak-di-dalam-kotak, indikator aktif garis atas `3px` cyan `var(--primary-tactical, #38bdf8)`).
+- **2. Universal Top Level Filter Bar (`1st | 2nd | 3rd` — 60px) & Bottom Time Info Strip (`30px`)**:
+  - Bilah pemilih level (`#box-level-selector` dengan tombol `1st | 2nd | 3rd`) ditempatkan tunggal di bagian paling atas dengan tinggi full-bleed **`60px`** (3 bagian rata tanpa celah), berfungsi sebagai filter level terpadu di seluruh view (Attend, Scores, Fines, Pay).
+  - Bilah informasi waktu (`#tutor-top-header`: `TIME | DAY | DATE`) ditempatkan di bagian bawah tepat di atas `#bottom-ad-banner` (`50px`) dengan tinggi **`30px`** (full-bleed 3 bagian rata).
 - **3. Spreadsheet Grid Score Input Invariant (Zero Floating Capsule Boxes)**:
   - Seluruh input nilai manual pada datagrid nilai (`.grade-manual-input` di kelas Vocabulary, Speaking, Storytelling, Grammar, Basic English, dsb.) WAJIB mengadopsi format **Spreadsheet Grid Cell murni**.
   - DILARANG KERAS menggunakan kotak input mengambang (floating capsule), border terpisah per-kotak, border-radius melengkung, atau latar belakang gelap terpisah di dalam sel data (`border: none !important; border-radius: 0 !important; background: transparent !important;`).

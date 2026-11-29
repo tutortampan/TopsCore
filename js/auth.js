@@ -3,7 +3,7 @@
  * Extracted from index.html
  */
 
-import { fetchInstitutions, fetchPrograms, fetchBatches, fetchStudentsByProgram, verifyStudentLogin, formatStudentName } from './api.js?v=20261127_v689';
+import { fetchInstitutions, fetchPrograms, fetchBatches, fetchStudentsByProgram, verifyStudentLogin, formatStudentName, renderSmartStudentName } from './api.js?v=20261127_v689';
     import { setStudentSession, getStudentSession } from './session.js?v=20261106_v160';
     import { showToast, showLoading, hideLoading, escapeHtml, escHtml } from './app.js?v=20261106_v160';
 
@@ -147,9 +147,12 @@ import { fetchInstitutions, fetchPrograms, fetchBatches, fetchStudentsByProgram,
           btn.className = 'opt-card' + (item.id === selectedId ? ' active' : '');
           btn.setAttribute('role', 'listitem');
           btn.dataset.id = item.id;
+          const nameHtml = container.id === 'opts-student'
+            ? renderSmartStudentName(item.name)
+            : escHtml(item.name);
           btn.innerHTML = `
             <span class="opt-card-icon"><svg width="8" height="8" viewBox="0 0 8 8" fill="currentColor"><circle cx="4" cy="4" r="3.5"/></svg></span>
-            <span class="opt-card-name">${escHtml(item.name)}</span>
+            <span class="opt-card-name">${nameHtml}</span>
             <span class="opt-card-check"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
           `;
           btn.addEventListener('click', () => {

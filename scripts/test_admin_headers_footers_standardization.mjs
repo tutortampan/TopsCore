@@ -59,17 +59,17 @@ console.log('  ✔ Workspace Lower Panel 50px lock verified');
 assert.ok(
   adminCss.includes('.table-wrap table tfoot tr,') &&
   adminCss.includes('.datagrid-tfoot tr.datagrid-summary-row {') &&
-  adminCss.includes('height: 32px !important;'),
-  'Table summary footer (tfoot) must enforce height: 32px !important'
+  adminCss.includes('height: 30px !important;'),
+  'Table summary footer (tfoot) must enforce height: 30px !important'
 );
-console.log('  ✔ Table summary row (tfoot) 32px lock verified');
+console.log('  ✔ Table summary row (tfoot) 30px lock verified');
 
 assert.ok(
   adminCss.includes('.table-wrap table tfoot td,') &&
-  adminCss.includes('height: 32px !important;'),
-  'Table summary cells (tfoot td) must enforce height: 32px !important'
+  adminCss.includes('height: 30px !important;'),
+  'Table summary cells (tfoot td) must enforce height: 30px !important'
 );
-console.log('  ✔ Table summary cells (tfoot td) 32px lock verified');
+console.log('  ✔ Table summary cells (tfoot td) 30px lock verified');
 
 // Pillar 2: Admin Topbar 50px lock (no 56px)
 assert.ok(
