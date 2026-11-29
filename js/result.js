@@ -584,7 +584,7 @@ setTimeout(purgeExternalBadges, 2000);
           <div class="answers-table-wrap" style="width: 100%; overflow-x: auto;">
             <table class="answers-table" style="width: 100%; border-collapse: collapse; text-align: left;">
               <thead>
-                <tr style="border-bottom: 1.5px solid rgba(255, 255, 255, 0.16); background: #0f172a;">
+                <tr style="border-bottom: 2px solid var(--clr-border, rgba(255, 255, 255, 0.28)); background: #0f172a;">
                   <th style="padding: 8px 8px; font-size: 12px; font-weight: 800; color: #94A3B8; text-transform: uppercase; letter-spacing: 0.5px; text-align: left; width: 50%;">QUESTION</th>
                   <th style="padding: 8px 8px; font-size: 12px; font-weight: 800; color: #94A3B8; text-transform: uppercase; letter-spacing: 0.5px; text-align: left; width: 35%;">YOUR ANSWER</th>
                   <th style="padding: 8px 8px; font-size: 12px; font-weight: 800; color: #94A3B8; text-transform: uppercase; letter-spacing: 0.5px; text-align: center; width: 15%;">PTS</th>
@@ -1995,7 +1995,7 @@ setTimeout(purgeExternalBadges, 2000);
           <div class="table-responsive" style="max-height:280px;overflow-y:auto;overflow-x:auto;">
             <table style="width:100%;border-collapse:collapse;">
               <thead>
-                <tr style="border-bottom:1px solid var(--clr-border);">
+                <tr style="border-bottom:2px solid var(--clr-border, rgba(255, 255, 255, 0.28));">
                   <th style="padding:8px 12px;font-size:12px;color:#ffffff;text-align:left;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;position:sticky;top:0;z-index:10;background:#0f172a;box-shadow:0 1px 0 rgba(255,255,255,0.1);">DATE</th>
                   <th style="padding:8px 12px;font-size:12px;color:#ffffff;text-align:left;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;position:sticky;top:0;z-index:10;background:#0f172a;box-shadow:0 1px 0 rgba(255,255,255,0.1);">RATE</th>
                   <th style="padding:8px 12px;font-size:12px;color:#ffffff;text-align:left;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;position:sticky;top:0;z-index:10;background:#0f172a;box-shadow:0 1px 0 rgba(255,255,255,0.1);">GRADE</th>

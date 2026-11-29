@@ -542,11 +542,11 @@ function renderBlueprintSpecs(container, comp) {
         <div style="display:flex; justify-content:space-between; align-items:center; background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.06); padding:6px 10px; border-radius:6px;">
           <div>
             <div style="font-size:12px; font-weight:700; color:#f8fafc;">${t.label}</div>
-            <div style="font-size:12px; color:#38bdf8; font-family:monospace;">${t.token}</div>
+            <div style="font-size:12px; color:#38bdf8; font-family: 'Inter', sans-serif;">${t.token}</div>
           </div>
           <div style="display:flex; align-items:center; gap:6px;">
             <input type="color" class="arch-token-color" data-key="${t.key}" value="${currentHex.substring(0, 7)}" style="width:28px; height:28px; border:none; border-radius:4px; cursor:pointer; background:transparent;">
-            <input type="text" class="form-control arch-token-hex" data-key="${t.key}" value="${currentHex}" style="width:80px; height:28px; font-size:12px; font-weight:700; font-family:monospace; text-align:center; background:#090d16; border:1px solid rgba(255,255,255,0.15); color:#ffffff; border-radius:4px;">
+            <input type="text" class="form-control arch-token-hex" data-key="${t.key}" value="${currentHex}" style="width:80px; height:28px; font-size:12px; font-weight:700; font-family: 'Inter', sans-serif; text-align:center; background:#090d16; border:1px solid rgba(255,255,255,0.15); color:#ffffff; border-radius:4px;">
           </div>
         </div>
       `;

@@ -1105,7 +1105,7 @@ window._openEditTutorModal = (tutorId) => {
           <div style="margin-bottom:10px;display:flex;gap:10px;">
             <div style="flex:0 0 100px;">
               <label style="display:block;font-size:12px;font-weight:700;color:var(--admin-text-muted);margin-bottom:4px;">TUTOR CODE</label>
-              <input type="text" id="tutor-edit-code" value="${escHtml(tutor.code || '')}" placeholder="e.g. T-TOP" required maxlength="10" style="width:100%;height:36px;background:var(--admin-input-bg);border:1px solid var(--admin-input-border);border-radius:4px;color:var(--admin-text-main);padding:0 8px;font-size:12px;font-family:monospace;font-weight:700;box-sizing:border-box;outline:none;text-transform:uppercase;" />
+              <input type="text" id="tutor-edit-code" value="${escHtml(tutor.code || '')}" placeholder="e.g. T-TOP" required maxlength="10" style="width:100%;height:36px;background:var(--admin-input-bg);border:1px solid var(--admin-input-border);border-radius:4px;color:var(--admin-text-main);padding:0 8px;font-size:12px;font-family: 'Inter', sans-serif;font-weight:700;box-sizing:border-box;outline:none;text-transform:uppercase;" />
             </div>
             <div style="flex:1 1 0;">
               <label style="display:block;font-size:12px;font-weight:700;color:var(--admin-text-muted);margin-bottom:4px;">NICKNAME / CALLOUT</label>
@@ -1197,7 +1197,7 @@ window._openAddTutorModal = () => {
           <div style="margin-bottom:10px;display:flex;gap:10px;">
             <div style="flex:0 0 100px;">
               <label style="display:block;font-size:12px;font-weight:700;color:var(--admin-text-muted);margin-bottom:4px;">TUTOR CODE</label>
-              <input type="text" id="tutor-add-code" placeholder="e.g. T-AME" required maxlength="10" style="width:100%;height:36px;background:var(--admin-input-bg);border:1px solid var(--admin-input-border);border-radius:4px;color:var(--admin-text-main);padding:0 8px;font-size:12px;font-family:monospace;font-weight:700;box-sizing:border-box;outline:none;text-transform:uppercase;" />
+              <input type="text" id="tutor-add-code" placeholder="e.g. T-AME" required maxlength="10" style="width:100%;height:36px;background:var(--admin-input-bg);border:1px solid var(--admin-input-border);border-radius:4px;color:var(--admin-text-main);padding:0 8px;font-size:12px;font-family: 'Inter', sans-serif;font-weight:700;box-sizing:border-box;outline:none;text-transform:uppercase;" />
             </div>
             <div style="flex:1 1 0;">
               <label style="display:block;font-size:12px;font-weight:700;color:var(--admin-text-muted);margin-bottom:4px;">NICKNAME / CALLOUT</label>
@@ -2089,7 +2089,7 @@ export async function renderDashboard(container) {
                       </td>
 
                       <!-- 2. CODE (Tepat Setelah Kolom Numbering LVL) -->
-                      <td style="text-align:left;font-family:monospace;font-size:12px;color:var(--admin-text-main, #f8fafc);font-weight:600;white-space:nowrap;">
+                      <td style="text-align:left;font-family: 'Inter', sans-serif;font-size:12px;color:var(--admin-text-main, #f8fafc);font-weight:600;white-space:nowrap;">
                         ${escHtml(item.code || '—')}
                       </td>
 
@@ -2283,7 +2283,7 @@ export async function renderDashboard(container) {
                       <tr class="dashboard-tutor-row" data-tutor-id="${escHtml(t.id)}" data-tutor-code="${escHtml(t.code || '')}" data-assigned-classes="${escHtml(assignedList.join(','))}" data-orig-bg="${rowBg}" style="display:table;width:100%;table-layout:fixed;height:28px;min-height:28px;border-bottom:1px solid rgba(255,255,255,0.04);background:${rowBg};transition:background .15s;align-items:center;">
 
                         <!-- 1. CODE (Monospace 12px, matching CAMP ROOMS & VENUES CODE column) -->
-                        <td class="col-tutor-code" style="padding:1px 4px;text-align:left;font-family:monospace;font-size:12px;color:var(--admin-text-main, #f8fafc);font-weight:700;white-space:nowrap;width:55px;vertical-align:middle;">
+                        <td class="col-tutor-code" style="padding:1px 4px;text-align:left;font-family: 'Inter', sans-serif;font-size:12px;color:var(--admin-text-main, #f8fafc);font-weight:700;white-space:nowrap;width:55px;vertical-align:middle;">
                           ${escHtml(t.code || '—')}
                         </td>
 
@@ -2364,7 +2364,7 @@ export async function renderDashboard(container) {
                     return `
                       <tr class="dashboard-room-row" data-room-code="${escHtml(r.code)}" data-room-name="${escHtml(r.name)}" data-orig-bg="${rowBg}" style="display:table;width:100%;table-layout:fixed;height:30px;min-height:30px;border-bottom:1px solid rgba(255,255,255,0.04);background:${rowBg};transition:background .15s;align-items:center;">
                         <!-- CODE (12px) -->
-                        <td class="col-room-code" style="padding:1px 4px;text-align:left;font-family:monospace;font-size:12px;color:var(--admin-text-main, #f8fafc);font-weight:700;white-space:nowrap;width:55px;vertical-align:middle;">
+                        <td class="col-room-code" style="padding:1px 4px;text-align:left;font-family: 'Inter', sans-serif;font-size:12px;color:var(--admin-text-main, #f8fafc);font-weight:700;white-space:nowrap;width:55px;vertical-align:middle;">
                           ${escHtml(r.code)}
                         </td>
                         <!-- ROOM NAME (12px) -->

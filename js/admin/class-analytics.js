@@ -390,7 +390,7 @@ export async function renderClassVocabularyAnalytics(container, context = {}) {
         key: 'topMistakesStr',
         label: 'STUDENT MISTAKES (TOP MISTAKES)',
         render: (row) => `
-          <div style="font-size: 12px; color:var(--grade-e); font-family:monospace; line-height:1.4; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" title="${escapeHtml(row.topMistakesStr)}">
+          <div style="font-size: 12px; color:var(--grade-e); font-family: 'Inter', sans-serif; line-height:1.4; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" title="${escapeHtml(row.topMistakesStr)}">
             ${escapeHtml(row.topMistakesStr)}
           </div>
         `
@@ -605,7 +605,7 @@ function openVocabErrorDetailModal(item) {
                 ${mistakes.map(m => `
                   <tr style="border-bottom:1px solid rgba(255,255,255,0.06); background:rgba(255,255,255,0.01);">
                     <td style="padding:8px 10px; font-weight:700; color:#ffffff;">${escapeHtml(m.studentName)}</td>
-                    <td style="padding:8px 10px; font-family:monospace; color:var(--grade-e); font-weight:700;">"${escapeHtml(m.studentAnswer)}"</td>
+                    <td style="padding:8px 10px; font-family: 'Inter', sans-serif; color:var(--grade-e); font-weight:700;">"${escapeHtml(m.studentAnswer)}"</td>
                     <td style="padding:8px 10px; text-align:center;">
                       <span style="color:${m.score > 0 ? 'var(--grade-c)' : 'var(--grade-e)'}; font-size:12px; font-weight:700; font-variant-numeric:tabular-nums;">
                         ${m.score} pt

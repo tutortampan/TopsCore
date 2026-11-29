@@ -561,14 +561,22 @@ export async function renderBatchAttendance(container, context = {}) {
     const sessionIds = (sessions || []).map(s => s.id);
     const sessMap = new Map((sessions || []).map(s => [s.id, s]));
 
-    // 3. Fetch attendance records
+    // 3. Fetch attendance records (paginated to bypass PostgREST 1000-row cap)
     let attList = [];
     if (sessionIds.length > 0) {
-      const { data: records, error: attErr } = await sb
-        .from('session_attendance')
-        .select('id, session_id, student_id, status')
-        .in('session_id', sessionIds);
-      if (!attErr && records) attList = records;
+      const PAGE_SIZE = 1000;
+      let offset = 0;
+      while (true) {
+        const { data: records, error: attErr } = await sb
+          .from('session_attendance')
+          .select('id, session_id, student_id, status')
+          .in('session_id', sessionIds)
+          .range(offset, offset + PAGE_SIZE - 1);
+        if (attErr || !records || records.length === 0) break;
+        attList = attList.concat(records);
+        if (records.length < PAGE_SIZE) break;
+        offset += PAGE_SIZE;
+      }
     }
 
     // Map by: `${student_id}::${class_id}::${session_number}` -> status

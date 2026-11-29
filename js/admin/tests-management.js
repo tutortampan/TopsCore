@@ -662,7 +662,7 @@ export async function renderTests(area) {
                 <div style="font-weight:700; color:#f8fafc; font-size: 12px;">${escapeHtml(r.title)}</div>
               </td>
               <td style="text-align:center;">
-                ${r.shellCode ? `<span style="color:#94a3b8; font-family:monospace; font-size: 12px; font-weight:500;">${escapeHtml(r.shellCode)}</span>` : '<span class="text-muted">—</span>'}
+                ${r.shellCode ? `<span style="color:#94a3b8; font-family: 'Inter', sans-serif; font-size: 12px; font-weight:500;">${escapeHtml(r.shellCode)}</span>` : '<span class="text-muted">—</span>'}
               </td>
               <td style="text-align:center;">
                 <span style="font-size: 12px; font-weight:700; color:${r.isExam ? 'var(--grade-star, #a855f7)' : 'var(--primary-tactical, #38bdf8)'};">
@@ -1759,8 +1759,8 @@ window._openTestAnalyticsCardModal = function(cardKey) {
 
         <div>
           <div class="text-xs fw-700 uppercase mb-1 text-danger" style="letter-spacing:0.5px;">Real-Time Integrity Incident Logs (WITA Time)</div>
-          <div style="max-height:240px; overflow-y:auto; border:1px solid rgba(255,255,255,0.08); border-radius:6px;">
-            <table class="table w-100" style="margin:0; font-size:12px;">
+          <div class="table-wrap" style="max-height:240px; overflow-y:auto; border-radius:6px;">
+            <table class="table w-100 admin-standard-table" style="margin:0; font-size:12px;">
               <thead style="background:var(--admin-header-bg, #0f172a); position:sticky; top:0;">
                 <tr>
                   <th style="padding:6px 10px;">TIME (WITA)</th>
@@ -1774,8 +1774,8 @@ window._openTestAnalyticsCardModal = function(cardKey) {
                   const d = new Date(l.created_at);
                   const witaStr = d.toLocaleTimeString('en-GB', { timeZone: 'Asia/Makassar', hour12: false }) + ' WITA';
                   return `
-                    <tr style="border-bottom:1px solid rgba(255,255,255,0.04);">
-                      <td style="padding:6px 10px; color:#94a3b8; font-family:monospace;">${witaStr}</td>
+                    <tr>
+                      <td style="padding:6px 10px; color:#94a3b8; font-family: 'Inter', sans-serif;">${witaStr}</td>
                       <td style="padding:6px 10px; font-weight:700; color:#f8fafc;">${esc(st.stuMap?.[l.actor_user_id] || l.actor_user_id)}</td>
                       <td style="padding:6px 10px;"><span style="color:var(--grade-e); font-weight:700; font-size: 12px;">CHEAT_ATTEMPT</span></td>
                       <td style="padding:6px 10px; color:#cbd5e1;">${esc(l.new_value || 'Window blur / tab switched during test')}</td>
@@ -1790,8 +1790,8 @@ window._openTestAnalyticsCardModal = function(cardKey) {
         ${speeders.length > 0 ? `
           <div>
             <div class="text-xs fw-700 uppercase mb-1 text-warning" style="letter-spacing:0.5px;">Detected Speed-Runners (&lt; 60s Submissions)</div>
-            <div style="max-height:160px; overflow-y:auto; border:1px solid rgba(255,255,255,0.08); border-radius:6px;">
-              <table class="table w-100" style="margin:0; font-size:12px;">
+            <div class="table-wrap" style="max-height:160px; overflow-y:auto; border-radius:6px;">
+              <table class="table w-100 admin-standard-table" style="margin:0; font-size:12px;">
                 <thead style="background:var(--admin-header-bg, #0f172a); position:sticky; top:0;">
                   <tr>
                     <th style="padding:6px 10px;">STUDENT</th>
@@ -1802,7 +1802,7 @@ window._openTestAnalyticsCardModal = function(cardKey) {
                 </thead>
                 <tbody>
                   ${speeders.map(s => `
-                    <tr style="border-bottom:1px solid rgba(255,255,255,0.04);">
+                    <tr>
                       <td style="padding:6px 10px; font-weight:700;">${esc(s.studentName)}</td>
                       <td style="padding:6px 10px; color:#cbd5e1;">${esc(s.testTitle)}</td>
                       <td style="padding:6px 10px; color:var(--grade-c); font-weight:700;">${s.durationSec}s</td>
@@ -1875,8 +1875,8 @@ window._openTestAnalyticsCardModal = function(cardKey) {
     bodyHtml = `
       <div style="display:flex; flex-direction:column; gap:0.8rem;">
         <p class="text-xs text-muted mb-0">These 20 questions represent the highest failure frequency across student task and exam attempts. Use these insights for class review drills.</p>
-        <div style="max-height:420px; overflow-y:auto; border:1px solid rgba(255,255,255,0.08); border-radius:6px;">
-          <table class="table w-100" style="margin:0; font-size:12px;">
+        <div class="table-wrap" style="max-height:420px; overflow-y:auto; border-radius:6px;">
+          <table class="table w-100 admin-standard-table" style="margin:0; font-size:12px;">
             <thead style="background:var(--admin-header-bg, #0f172a); position:sticky; top:0;">
               <tr>
                 <th style="padding:6px 10px; width:45px;">RANK</th>
@@ -1888,7 +1888,7 @@ window._openTestAnalyticsCardModal = function(cardKey) {
             </thead>
             <tbody>
               ${(st.hardestQs20 || []).map((q, idx) => `
-                <tr style="border-bottom:1px solid rgba(255,255,255,0.04);">
+                <tr>
                   <td style="padding:8px 10px; font-weight:800; color:${idx < 3 ? 'var(--grade-e)' : 'var(--grade-c)'}; text-align:center;">#${idx + 1}</td>
                   <td style="padding:8px 10px; font-weight:700; color:#f8fafc;">"${esc(q.text)}"</td>
                   <td style="padding:8px 10px;"><span style="color:#a5b4fc; font-size: 12px; font-weight:600;">${esc(q.wordType)}</span></td>
@@ -1957,7 +1957,7 @@ window._openTestAnalyticsCardModal = function(cardKey) {
           <!-- Hour Labels (00 to 23) -->
           <div style="display:flex; gap:4px; margin-top:4px;">
             ${st.witaHourly.map((_, h) => `
-              <div style="flex:1; text-align:center; font-size: 12px; color:#94a3b8; font-family:monospace;">${String(h).padStart(2, '0')}</div>
+              <div style="flex:1; text-align:center; font-size: 12px; color:#94a3b8; font-family: 'Inter', sans-serif;">${String(h).padStart(2, '0')}</div>
             `).join('')}
           </div>
         </div>
@@ -1975,8 +1975,8 @@ window._openTestAnalyticsCardModal = function(cardKey) {
       <div style="display:flex; flex-direction:column; gap:1rem;">
         <p class="text-xs text-muted mb-0">Students with the highest retake volume. In TopsCore, remedial retakes are capped at 60% with Grade C and an &quot;R&quot; indicator beside rate.</p>
 
-        <div style="max-height:260px; overflow-y:auto; border:1px solid rgba(255,255,255,0.08); border-radius:6px;">
-          <table class="table w-100" style="margin:0; font-size:12px;">
+        <div class="table-wrap" style="max-height:260px; overflow-y:auto; border-radius:6px;">
+          <table class="table w-100 admin-standard-table" style="margin:0; font-size:12px;">
             <thead style="background:var(--admin-header-bg, #0f172a); position:sticky; top:0;">
               <tr>
                 <th style="padding:6px 10px;">RANK</th>
@@ -1989,7 +1989,7 @@ window._openTestAnalyticsCardModal = function(cardKey) {
             </thead>
             <tbody>
               ${top15.map((s, idx) => `
-                <tr style="border-bottom:1px solid rgba(255,255,255,0.04);">
+                <tr>
                   <td style="padding:6px 10px; font-weight:800; color:var(--grade-star, #a855f7);">#${idx + 1}</td>
                   <td style="padding:6px 10px; font-weight:700; color:#f8fafc;">${esc(s.name)}</td>
                   <td style="padding:6px 10px; font-weight:700; color:var(--grade-star, #a855f7); font-size: 12px; font-variant-numeric:tabular-nums;">${s.count} Attempts</td>
@@ -2020,8 +2020,8 @@ window._openTestAnalyticsCardModal = function(cardKey) {
     bodyHtml = `
       <div style="display:flex; flex-direction:column; gap:0.8rem;">
         <p class="text-xs text-muted mb-0">Complete difficulty ranking of all 40 curriculum tests sorted from lowest student average rate (Toughest) to highest (Easiest).</p>
-        <div style="max-height:420px; overflow-y:auto; border:1px solid rgba(255,255,255,0.08); border-radius:6px;">
-          <table class="table w-100" style="margin:0; font-size:12px;">
+        <div class="table-wrap" style="max-height:420px; overflow-y:auto; border-radius:6px;">
+          <table class="table w-100 admin-standard-table" style="margin:0; font-size:12px;">
             <thead style="background:var(--admin-header-bg, #0f172a); position:sticky; top:0;">
               <tr>
                 <th style="padding:6px 10px; width:45px;">RANK</th>
@@ -2041,7 +2041,7 @@ window._openTestAnalyticsCardModal = function(cardKey) {
                 else if (t.avgScore < 80) { badgeClass = 'badge-info-soft'; tag = 'Moderate'; }
 
                 return `
-                  <tr style="border-bottom:1px solid rgba(255,255,255,0.04);">
+                  <tr>
                     <td style="padding:6px 10px; font-weight:800; color:var(--grade-e);">#${idx + 1}</td>
                     <td style="padding:6px 10px; font-weight:700; color:#f8fafc;">${esc(t.title)}</td>
                     <td style="padding:6px 10px; font-weight:700; color:${getGradeColorByScore(t.avgScore)}; font-size: 12px; font-variant-numeric:tabular-nums;">${t.avgScore}%</td>
@@ -2118,8 +2118,8 @@ window._openTestAnalyticsCardModal = function(cardKey) {
 
         <div>
           <div class="text-xs fw-700 uppercase mb-2" style="letter-spacing:0.5px; color:#cbd5e1;">Audio Review Queue &amp; Teacher Override Console</div>
-          <div style="max-height:360px; overflow-y:auto; border:1px solid rgba(255,255,255,0.08); border-radius:6px;">
-            <table class="table w-100" style="margin:0; font-size:12px;">
+          <div class="table-wrap" style="max-height:360px; overflow-y:auto; border-radius:6px;">
+            <table class="table w-100 admin-standard-table" style="margin:0; font-size:12px;">
               <thead style="background:var(--admin-header-bg, #0f172a); position:sticky; top:0;">
                 <tr>
                   <th style="padding:6px 10px;">STUDENT</th>
@@ -2131,7 +2131,7 @@ window._openTestAnalyticsCardModal = function(cardKey) {
               </thead>
               <tbody>
                 ${queue.length > 0 ? queue.map(q => `
-                  <tr style="border-bottom:1px solid rgba(255,255,255,0.04);">
+                  <tr>
                     <td style="padding:8px 10px; font-weight:700; color:#f8fafc;">${esc(q.studentName)}</td>
                     <td style="padding:8px 10px; color:#cbd5e1;">"${esc(q.prompt)}"</td>
                     <td style="padding:8px 10px; color:${TOPSCORE_COLORS.CORRECT}; font-weight:600;">${esc(q.expected)}</td>

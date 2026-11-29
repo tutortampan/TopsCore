@@ -3120,7 +3120,7 @@ if (typeof window !== 'undefined') {
                   <div style="background:rgba(15,23,42,0.75); border:1px solid rgba(255,255,255,0.12); border-top:3px solid ${accent}; border-radius:8px; padding:10px; display:flex; flex-direction:column; gap:10px;">
                     <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; border-bottom:1px solid rgba(255,255,255,0.08); padding-bottom:10px;">
                       <div style="min-width:0;">
-                        <div style="font-size:12px; font-weight:700; color:${accent}; font-family:var(--font-mono, monospace);">${escapeHtml(row.shellCode || 'EXAM')}</div>
+                        <div style="font-size:12px; font-weight:700; color:${accent}; font-family: var(--font-body, 'Inter', sans-serif);">${escapeHtml(row.shellCode || 'EXAM')}</div>
                         <div style="font-size:14px; font-weight:800; color:#f8fafc; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" title="${escapeHtml(row.title)}">${escapeHtml(row.title)}</div>
                       </div>
                       ${statusControl}
@@ -3200,7 +3200,7 @@ if (typeof window !== 'undefined') {
                 align: 'center',
                 render: (val, row) => {
                   if (row.shellCode) {
-                    return `<span style="font-size:12px; color:var(--clr-text-2, #cbd5e1); font-family:var(--font-mono, monospace); font-weight:500; white-space:nowrap;" title="${escapeHtml(row.shellCode)}">${escapeHtml(row.shellCode)}</span>`;
+                    return `<span style="font-size:12px; color:var(--clr-text-2, #cbd5e1); font-family: var(--font-body, 'Inter', sans-serif); font-weight:500; white-space:nowrap;" title="${escapeHtml(row.shellCode)}">${escapeHtml(row.shellCode)}</span>`;
                   }
                   return `<span style="font-size:12px; color:var(--clr-text-3, #94a3b8); font-weight:500; white-space:nowrap;">${row.order || '—'}</span>`;
                 }
@@ -3253,7 +3253,7 @@ if (typeof window !== 'undefined') {
                 render: (val, row) => {
                   const prereqDisplay = row.prereq || '';
                   if (!prereqDisplay) return '<span class="text-muted" style="font-size:12px; font-weight:500;">—</span>';
-                  return `<span style="font-size:12px; color:var(--clr-text-2, #cbd5e1); font-family:var(--font-mono, monospace); font-weight:500; white-space:nowrap;" title="${escapeHtml(prereqDisplay)}">${escapeHtml(prereqDisplay)}</span>`;
+                  return `<span style="font-size:12px; color:var(--clr-text-2, #cbd5e1); font-family: var(--font-body, 'Inter', sans-serif); font-weight:500; white-space:nowrap;" title="${escapeHtml(prereqDisplay)}">${escapeHtml(prereqDisplay)}</span>`;
                 }
               },
               ...(isVocabClassTable ? [{

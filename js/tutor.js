@@ -497,8 +497,13 @@ const STANDARD_CEC_SCHEDULES = [
 ];
 
 let _selectedStudentForPayment = null;
+let _selectedPayMethod = 'CASH'; // 'CASH' | 'TRANSFER'
 let _selectedSessionType = null; // 'REGULAR' | 'EXAM'
 let _selectedSessionMode = 'REGULAR'; // 'REGULAR' | 'EXAM'
+
+function isUuid(val) {
+  return typeof val === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(val);
+}
 
 /**
  * Audio Context Initializer (safely unlocked on user interaction)
@@ -812,15 +817,19 @@ function setupEventListeners() {
     setSessionMode('EXAM');
   });
 
-  // Master Bottom Start Button (Launches regular session directly - Pure Action)
+  // Master Bottom Start Button (Launches Regular or Exam Modal based on selected mode)
   document.getElementById('btn-start-class-master')?.addEventListener('click', () => {
     getAudioContext();
     requestNotificationPermission();
     if (!_selectedClass) {
-      alert('Please select a class first.');
+      showTutorToast('Please select a class first.', 'alert-triangle', 'warning', 3000);
       return;
     }
-    startSession('REGULAR');
+    if (_selectedSessionMode === 'EXAM') {
+      openExamSelectionModal();
+    } else {
+      startSession('REGULAR');
+    }
   });
 
   // Change Selected Class Button (Re-opens 5-panel selection fallback)
@@ -877,16 +886,15 @@ function setupEventListeners() {
   });
   document.getElementById('btn-confirm-payment')?.addEventListener('click', confirmPayment);
 
-  let payMethod = 'CASH';
   document.getElementById('btn-pay-method-cash')?.addEventListener('click', () => {
-    payMethod = 'CASH';
-    document.getElementById('btn-pay-method-cash').classList.add('selected-regular');
-    document.getElementById('btn-pay-method-transfer').classList.remove('selected-regular');
+    _selectedPayMethod = 'CASH';
+    document.getElementById('btn-pay-method-cash')?.classList.add('selected-regular');
+    document.getElementById('btn-pay-method-transfer')?.classList.remove('selected-regular');
   });
   document.getElementById('btn-pay-method-transfer')?.addEventListener('click', () => {
-    payMethod = 'TRANSFER';
-    document.getElementById('btn-pay-method-transfer').classList.add('selected-regular');
-    document.getElementById('btn-pay-method-cash').classList.remove('selected-regular');
+    _selectedPayMethod = 'TRANSFER';
+    document.getElementById('btn-pay-method-transfer')?.classList.add('selected-regular');
+    document.getElementById('btn-pay-method-cash')?.classList.remove('selected-regular');
   });
 }
 
@@ -1039,7 +1047,7 @@ function updateTutorCard(tutorOrCode = 'VOCABULARY') {
   }
   if (!tutor) tutor = FACULTY_REGISTRY.CEC[0];
 
-  _currentTutor = { id: tutor.id, full_name: tutor.full_name, tutor_pin: '1234' };
+  _currentTutor = { id: tutor.id, db_id: tutor.db_id || null, full_name: tutor.full_name, tutor_pin: '1234' };
 
   const bannerEl = document.getElementById('tutor-card-banner');
   const nameEl = document.getElementById('tutor-card-name');
@@ -1104,6 +1112,7 @@ async function applyTenantView() {
   const navTabs = document.getElementById('tutor-nav-tabs');
   const cecBox = document.getElementById('box-level-selector');
   const topBox = document.getElementById('box-top-program-selector');
+  const bottomLevelBar = document.getElementById('tutor-bottom-level-bar');
 
   if (isCEC) {
     if (headerTitle) headerTitle.textContent = 'CEC';
@@ -1113,6 +1122,7 @@ async function applyTenantView() {
     navTabs?.classList.remove('hidden');
     cecBox?.classList.remove('hidden');
     topBox?.classList.add('hidden');
+    bottomLevelBar?.classList.remove('hidden');
     await onLevelChanged();
   } else {
     if (headerTitle) headerTitle.textContent = 'TOP';
@@ -1122,6 +1132,7 @@ async function applyTenantView() {
     navTabs?.classList.add('hidden'); // Single page strictly for TOP
     cecBox?.classList.add('hidden');
     topBox?.classList.remove('hidden');
+    bottomLevelBar?.classList.add('hidden');
     switchBladeTab('attendance'); // Force attendance tab
     await onTopProgramChanged();
   }
@@ -1308,7 +1319,7 @@ async function loadMasterData() {
     ] = await Promise.all([
       _sb.from('levels').select('id, name, level_number').order('level_number'),
       _sb.from('classes').select('id, name, code, level_id, program_id, class_levels(level_id, levels(id, name, level_number))').order('name'),
-      _sb.from('batches').select('id, name, program_id, current_level_id, is_active').order('name'),
+      _sb.from('batches').select('id, name, program_id, current_level_id, is_active, programs(id, name, code)').order('name'),
       _sb.from('tests').select('id, title, shell_code, class_id, working_duration_minutes, test_type').order('title'),
       _sb.from('tutor_profiles').select('id, full_name, gender, birth_date, address, specialty, photo_url, is_active').eq('is_active', true),
       _sb.from('site_settings').select('key, value').in('key', ['deck_class_schedule_map', 'deck_class_tutor_map', 'deck_rooms_directory'])
@@ -1388,13 +1399,14 @@ async function preloadStudentsAllLevels() {
     const { data } = await _sb.from('students')
       .select('id, name, level_id, batch_id, is_active, program_status')
       .eq('is_active', true)
-      .neq('program_status', 'INACTIVE')
-      .neq('program_status', 'ALUMNI')
       .order('name');
     _levels.forEach(lvl => {
       if (lvl.level_number >= 1 && lvl.level_number <= 3) {
         const lStudents = (data || [])
-          .filter(s => s.level_id === lvl.id && s.is_active === true && (s.program_status || '').toUpperCase() !== 'INACTIVE')
+          .filter(s => {
+            const st = (s.program_status || '').toUpperCase();
+            return s.level_id === lvl.id && s.is_active === true && st !== 'INACTIVE' && st !== 'ALUMNI';
+          })
           .map(s => ({
             ...s,
             name: cleanStudentName(s.name)
@@ -1402,7 +1414,10 @@ async function preloadStudentsAllLevels() {
         if (lStudents.length > 0) {
           _studentsCacheByLevel[lvl.level_number] = lStudents;
         } else if (COHORT_STUDENTS_BY_LEVEL[lvl.level_number]) {
-          _studentsCacheByLevel[lvl.level_number] = COHORT_STUDENTS_BY_LEVEL[lvl.level_number];
+          _studentsCacheByLevel[lvl.level_number] = COHORT_STUDENTS_BY_LEVEL[lvl.level_number].filter(s => {
+            const st = (s.program_status || '').toUpperCase();
+            return st !== 'INACTIVE' && st !== 'ALUMNI';
+          });
         }
       }
     });
@@ -1623,8 +1638,6 @@ async function loadStudentsForCecLevel(levelId) {
     let query = _sb.from('students')
       .select('id, name, level_id, batch_id, is_active, program_status')
       .eq('is_active', true)
-      .neq('program_status', 'INACTIVE')
-      .neq('program_status', 'ALUMNI')
       .order('name');
 
     if (levelId) {
@@ -1633,46 +1646,24 @@ async function loadStudentsForCecLevel(levelId) {
 
     const { data } = await query;
     _students = (data || [])
-      .filter(s => s.is_active === true && (s.program_status || '').toUpperCase() !== 'INACTIVE')
+      .filter(s => {
+        const st = (s.program_status || '').toUpperCase();
+        return s.is_active === true && st !== 'INACTIVE' && st !== 'ALUMNI';
+      })
       .map(s => ({
         ...s,
         name: cleanStudentName(s.name)
       }));
 
-    // Fallback if empty in cloud (standard 30-student cohort)
-    if (_students.length === 0) {
-      _students = [
-        { id: 's1', name: 'Aditya Royzan Maulana', program_status: 'IN_PROGRESS' },
-        { id: 's2', name: 'Aminatuzzohriah', program_status: 'IN_PROGRESS' },
-        { id: 's3', name: 'Andre Setiawan', program_status: 'IN_PROGRESS' },
-        { id: 's4', name: 'Arman Algifari', program_status: 'IN_PROGRESS' },
-        { id: 's5', name: 'Deswita Mandalika', program_status: 'IN_PROGRESS' },
-        { id: 's6', name: 'Faesal Ramdani', program_status: 'IN_PROGRESS' },
-        { id: 's7', name: 'Firdasari Risma Cahyani', program_status: 'IN_PROGRESS' },
-        { id: 's8', name: 'Hadid Al - Fatnazi', program_status: 'IN_PROGRESS' },
-        { id: 's9', name: 'Hafifa Ismarani Putri', program_status: 'IN_PROGRESS' },
-        { id: 's10', name: 'Hakulil Amri', program_status: 'IN_PROGRESS' },
-        { id: 's11', name: 'Ilham Syahputra', program_status: 'IN_PROGRESS' },
-        { id: 's12', name: 'Intan Nuraini', program_status: 'IN_PROGRESS' },
-        { id: 's13', name: 'Joko Susilo', program_status: 'IN_PROGRESS' },
-        { id: 's14', name: 'Kartika Sari', program_status: 'IN_PROGRESS' },
-        { id: 's15', name: 'Lukman Hakim', program_status: 'IN_PROGRESS' },
-        { id: 's16', name: 'Maya Anggraini', program_status: 'IN_PROGRESS' },
-        { id: 's17', name: 'Nabila Syahrani', program_status: 'IN_PROGRESS' },
-        { id: 's18', name: 'Pandu Pratama', program_status: 'IN_PROGRESS' },
-        { id: 's19', name: 'Qori Al-Ghifari', program_status: 'IN_PROGRESS' },
-        { id: 's20', name: 'Rendra Setiawan', program_status: 'IN_PROGRESS' },
-        { id: 's21', name: 'Rina Marlina', program_status: 'IN_PROGRESS' },
-        { id: 's22', name: 'Rizky Ramadhan', program_status: 'IN_PROGRESS' },
-        { id: 's23', name: 'Salma Salsabila', program_status: 'IN_PROGRESS' },
-        { id: 's24', name: 'Satria Budi', program_status: 'IN_PROGRESS' },
-        { id: 's25', name: 'Taufiq Hidayat', program_status: 'IN_PROGRESS' },
-        { id: 's26', name: 'Tiara Andini', program_status: 'IN_PROGRESS' },
-        { id: 's27', name: 'Wahyu Nugroho', program_status: 'IN_PROGRESS' },
-        { id: 's28', name: 'Yoga Prasetyo', program_status: 'IN_PROGRESS' },
-        { id: 's29', name: 'Zahra Amelia', program_status: 'IN_PROGRESS' },
-        { id: 's30', name: 'Zulfikar Ali', program_status: 'IN_PROGRESS' }
-      ];
+    // Fallback if empty in cloud
+    if (_students.length === 0 && COHORT_STUDENTS_BY_LEVEL[_selectedLevelNumber]) {
+      _students = COHORT_STUDENTS_BY_LEVEL[_selectedLevelNumber].filter(s => {
+        const st = (s.program_status || '').toUpperCase();
+        return st !== 'INACTIVE' && st !== 'ALUMNI';
+      });
+    }
+    if (_students.length > 0) {
+      _studentsCacheByLevel[_selectedLevelNumber] = _students;
     }
 
     resetAttendanceState();
@@ -1682,39 +1673,11 @@ async function loadStudentsForCecLevel(levelId) {
     }
   } catch (err) {
     console.warn('[TUTOR APP] loadStudentsForCecLevel error:', err);
-    if (_students.length === 0) {
-      _students = [
-        { id: 's1', name: 'Aditya Royzan Maulana', program_status: 'IN_PROGRESS' },
-        { id: 's2', name: 'Aminatuzzohriah', program_status: 'IN_PROGRESS' },
-        { id: 's3', name: 'Andre Setiawan', program_status: 'IN_PROGRESS' },
-        { id: 's4', name: 'Arman Algifari', program_status: 'IN_PROGRESS' },
-        { id: 's5', name: 'Deswita Mandalika', program_status: 'IN_PROGRESS' },
-        { id: 's6', name: 'Faesal Ramdani', program_status: 'IN_PROGRESS' },
-        { id: 's7', name: 'Firdasari Risma Cahyani', program_status: 'IN_PROGRESS' },
-        { id: 's8', name: 'Hadid Al - Fatnazi', program_status: 'IN_PROGRESS' },
-        { id: 's9', name: 'Hafifa Ismarani Putri', program_status: 'IN_PROGRESS' },
-        { id: 's10', name: 'Hakulil Amri', program_status: 'IN_PROGRESS' },
-        { id: 's11', name: 'Ilham Syahputra', program_status: 'IN_PROGRESS' },
-        { id: 's12', name: 'Intan Nuraini', program_status: 'IN_PROGRESS' },
-        { id: 's13', name: 'Joko Susilo', program_status: 'IN_PROGRESS' },
-        { id: 's14', name: 'Kartika Sari', program_status: 'IN_PROGRESS' },
-        { id: 's15', name: 'Lukman Hakim', program_status: 'IN_PROGRESS' },
-        { id: 's16', name: 'Maya Anggraini', program_status: 'IN_PROGRESS' },
-        { id: 's17', name: 'Nabila Syahrani', program_status: 'IN_PROGRESS' },
-        { id: 's18', name: 'Pandu Pratama', program_status: 'IN_PROGRESS' },
-        { id: 's19', name: 'Qori Al-Ghifari', program_status: 'IN_PROGRESS' },
-        { id: 's20', name: 'Rendra Setiawan', program_status: 'IN_PROGRESS' },
-        { id: 's21', name: 'Rina Marlina', program_status: 'IN_PROGRESS' },
-        { id: 's22', name: 'Rizky Ramadhan', program_status: 'IN_PROGRESS' },
-        { id: 's23', name: 'Salma Salsabila', program_status: 'IN_PROGRESS' },
-        { id: 's24', name: 'Satria Budi', program_status: 'IN_PROGRESS' },
-        { id: 's25', name: 'Taufiq Hidayat', program_status: 'IN_PROGRESS' },
-        { id: 's26', name: 'Tiara Andini', program_status: 'IN_PROGRESS' },
-        { id: 's27', name: 'Wahyu Nugroho', program_status: 'IN_PROGRESS' },
-        { id: 's28', name: 'Yoga Prasetyo', program_status: 'IN_PROGRESS' },
-        { id: 's29', name: 'Zahra Amelia', program_status: 'IN_PROGRESS' },
-        { id: 's30', name: 'Zulfikar Ali', program_status: 'IN_PROGRESS' }
-      ];
+    if (_students.length === 0 && COHORT_STUDENTS_BY_LEVEL[_selectedLevelNumber]) {
+      _students = COHORT_STUDENTS_BY_LEVEL[_selectedLevelNumber].filter(s => {
+        const st = (s.program_status || '').toUpperCase();
+        return st !== 'INACTIVE' && st !== 'ALUMNI';
+      });
       resetAttendanceState();
       if (_activeSession && _activeSession.status === 'ACTIVE') {
         render4ColAttendanceTable();
@@ -1729,15 +1692,31 @@ async function loadStudentsForCecLevel(levelId) {
  */
 async function loadStudentsForTopProgram(programCode) {
   try {
-    const { data } = await _sb.from('students')
+    const progUpper = (programCode || '').toUpperCase();
+    const matchingBatchIds = (_batches || [])
+      .filter(b => {
+        const pName = (b.programs?.name || '').toUpperCase();
+        const pCode = (b.programs?.code || '').toUpperCase();
+        const bName = (b.name || '').toUpperCase();
+        return pName.includes(progUpper) || pCode.includes(progUpper) || bName.includes(progUpper.slice(0, 3));
+      })
+      .map(b => b.id);
+
+    let query = _sb.from('students')
       .select('id, name, level_id, batch_id, is_active, program_status')
       .eq('is_active', true)
-      .neq('program_status', 'INACTIVE')
-      .neq('program_status', 'ALUMNI')
       .order('name');
 
+    if (matchingBatchIds.length > 0) {
+      query = query.in('batch_id', matchingBatchIds);
+    }
+
+    const { data } = await query;
     _students = (data || [])
-      .filter(s => s.is_active === true && (s.program_status || '').toUpperCase() !== 'INACTIVE')
+      .filter(s => {
+        const st = (s.program_status || '').toUpperCase();
+        return s.is_active === true && st !== 'INACTIVE' && st !== 'ALUMNI';
+      })
       .map(s => ({
         ...s,
         name: cleanStudentName(s.name)
@@ -1948,21 +1927,21 @@ function openExamSelectionModal() {
  */
 async function startSession(sessionType, targetTestId = null) {
   if (!_selectedClass) {
-    alert('Please select a class first.');
+    showTutorToast('Please select a class first.', 'alert-triangle', 'warning', 3000);
     return;
   }
 
   const meetingStr = document.getElementById('auto-meeting-chip')?.textContent || 'Meeting 1';
-  const meetingNum = parseInt(meetingStr.replace(/\D/g, '') || '1', 10);
+  const meetingNum = Math.min(30, Math.max(1, parseInt(meetingStr.replace(/\D/g, '') || '1', 10)));
 
-  const newSession = {
-    id: 'sess_' + Date.now(),
-    class_id: _selectedClass.id,
-    batch_id: _students[0]?.batch_id || '00000000-0000-0000-0000-000000000000',
-    tutor_id: _currentTutor.id,
+  const batchId = _students.find(s => isUuid(s.batch_id))?.batch_id || null;
+  const dbSessionPayload = {
+    class_id: isUuid(_selectedClass.id) ? _selectedClass.id : null,
+    batch_id: batchId,
+    tutor_id: isUuid(_currentTutor?.db_id) ? _currentTutor.db_id : null,
     session_number: meetingNum,
     session_type: sessionType,
-    target_test_id: targetTestId,
+    target_test_id: isUuid(targetTestId) ? targetTestId : null,
     status: 'ACTIVE',
     beacon_lat: _gpsCoords?.lat || null,
     beacon_lng: _gpsCoords?.lng || null,
@@ -1970,18 +1949,27 @@ async function startSession(sessionType, targetTestId = null) {
     started_at: new Date().toISOString()
   };
 
-  try {
-    const { data } = await _sb.from('class_sessions').insert(newSession).select().single();
-    _activeSession = data || newSession;
-  } catch (_) {
-    _activeSession = newSession;
+  if (dbSessionPayload.class_id && dbSessionPayload.batch_id) {
+    try {
+      const { data, error } = await _sb.from('class_sessions').insert(dbSessionPayload).select().single();
+      if (!error && data) {
+        _activeSession = data;
+      } else {
+        console.warn('[TUTOR APP] class_sessions insert fallback:', error?.message);
+        _activeSession = { id: 'sess_' + Date.now(), ...dbSessionPayload };
+      }
+    } catch (_) {
+      _activeSession = { id: 'sess_' + Date.now(), ...dbSessionPayload };
+    }
+  } else {
+    _activeSession = { id: 'sess_' + Date.now(), ...dbSessionPayload };
   }
 
   localStorage.setItem('topscore_active_tutor_session', JSON.stringify(_activeSession));
 
   // Sync existing violations from Supabase for this session into _violationsMap
-  if (_activeSession && _activeSession.id) {
-    sb.from('language_violations')
+  if (_activeSession && isUuid(_activeSession.id)) {
+    _sb.from('language_violations')
       .select('student_id, word_count, fine_amount, paid_amount, debt_amount')
       .eq('session_id', _activeSession.id)
       .then(({ data, error }) => {
@@ -2176,7 +2164,7 @@ function toggleGpsBeacon() {
   }
 
   if (!navigator.geolocation) {
-    alert('Geolocation is not supported by your browser.');
+    showTutorToast('Geolocation is not supported by your browser.', 'alert-triangle', 'warning', 3500);
     return;
   }
 
@@ -2362,26 +2350,37 @@ async function confirmCloseSession() {
 
   const sessionId = _activeSession.id;
 
-  try {
-    // Call atomic RPC close_class_session_with_auto_alpha
-    await _sb.rpc('close_class_session_with_auto_alpha', { p_session_id: sessionId });
-  } catch (_) {
-    await _sb.from('class_sessions').update({ status: 'CLOSED', closed_at: new Date().toISOString() }).eq('id', sessionId);
-  }
+  if (isUuid(sessionId)) {
+    // Map UI radio statuses to DB CHECK constraint ('PRESENT_PROXIMITY', 'PRESENT_QR', 'LATE', 'EXCUSED', 'SICK', 'ALPHA')
+    const toDbStatus = (st) => {
+      if (st === 'PRESENT' || st === 'PRESENT_PROXIMITY') return 'PRESENT_PROXIMITY';
+      if (st === 'PRESENT_QR') return 'PRESENT_QR';
+      if (st === 'EXCUSED' || st === 'SICK' || st === 'LATE') return st;
+      return 'ALPHA';
+    };
 
-  // Save attendance records
-  try {
-    const payload = [];
-    _students.forEach(s => {
-      payload.push({
-        session_id: sessionId,
-        student_id: s.id,
-        status: _attendanceMap.get(s.id) || 'ABSENT',
-        checked_in_at: new Date().toISOString()
-      });
-    });
-    await _sb.from('session_attendance').upsert(payload, { onConflict: 'session_id,student_id' });
-  } catch (_) {}
+    try {
+      const payload = _students
+        .filter(s => isUuid(s.id))
+        .map(s => ({
+          session_id: sessionId,
+          student_id: s.id,
+          status: toDbStatus(_attendanceMap.get(s.id)),
+          checked_in_at: new Date().toISOString()
+        }));
+      if (payload.length > 0) {
+        await _sb.from('session_attendance').upsert(payload, { onConflict: 'session_id,student_id' });
+      }
+    } catch (err) {
+      console.warn('[TUTOR APP] Attendance upsert warning:', err);
+    }
+
+    try {
+      await _sb.rpc('close_class_session_with_auto_alpha', { p_session_id: sessionId });
+    } catch (_) {
+      await _sb.from('class_sessions').update({ status: 'CLOSED', closed_at: new Date().toISOString() }).eq('id', sessionId);
+    }
+  }
 
   // Cleanup
   localStorage.removeItem('topscore_active_tutor_session');
@@ -2411,17 +2410,20 @@ async function confirmCloseSession() {
   if (badgeText) badgeText.textContent = 'STANDBY';
 
   updateMeetingCounter();
-  alert('Session concluded successfully. Attendance locked.');
+  showTutorToast('Session concluded successfully. Attendance locked.', 'check-circle', 'success', 4000);
 }
 
 /**
  * 21. Helper: Get Students for specific Level (Cached or Authoritative Cohort)
  */
 function getStudentsForLevel(lvlNum) {
-  if (_studentsCacheByLevel[lvlNum] && Array.isArray(_studentsCacheByLevel[lvlNum])) {
-    return _studentsCacheByLevel[lvlNum];
-  }
-  return COHORT_STUDENTS_BY_LEVEL[lvlNum] || [];
+  const rawList = (_studentsCacheByLevel[lvlNum] && Array.isArray(_studentsCacheByLevel[lvlNum]))
+    ? _studentsCacheByLevel[lvlNum]
+    : (COHORT_STUDENTS_BY_LEVEL[lvlNum] || []);
+  return rawList.filter(s => {
+    const st = (s.program_status || '').toUpperCase();
+    return s.is_active !== false && st !== 'INACTIVE' && st !== 'ALUMNI';
+  });
 }
 
 /**
@@ -2626,105 +2628,105 @@ function getExamsForClass(cls, levelNum = _gradeLevelNumber) {
     if (levelNum === 1) {
       return [
         { key: 'PT', label: 'PT', title: 'Placement Test (Max 30)', target: 30, type: 'DIAGNOSTIC' },
-        { key: 'W1', label: 'W1', title: 'Week 1 Deposit (Max 90)', target: 90, type: 'WEEKLY_DEPOSIT' },
-        { key: 'W2', label: 'W2', title: 'Week 2 Deposit (Max 210)', target: 210, type: 'WEEKLY_DEPOSIT' },
-        { key: 'W3', label: 'W3', title: 'Week 3 Deposit (Max 300)', target: 300, type: 'WEEKLY_DEPOSIT' },
-        { key: 'W4', label: 'W4', title: 'Week 4 Deposit (Max 450)', target: 450, type: 'WEEKLY_DEPOSIT' }
+        { key: 'W1', label: 'EX1', title: 'Exam 1 Deposit (Max 90)', target: 90, type: 'WEEKLY_DEPOSIT' },
+        { key: 'W2', label: 'EX2', title: 'Exam 2 Deposit (Max 210)', target: 210, type: 'WEEKLY_DEPOSIT' },
+        { key: 'W3', label: 'EX3', title: 'Exam 3 Deposit (Max 300)', target: 300, type: 'WEEKLY_DEPOSIT' },
+        { key: 'W4', label: 'EX4', title: 'Exam 4 Deposit (Max 450)', target: 450, type: 'WEEKLY_DEPOSIT' }
       ];
     }
     if (levelNum === 2) {
       return [
-        { key: 'W1', label: 'W1', title: 'Week 1 Deposit (Max 120)', target: 120, type: 'WEEKLY_DEPOSIT' },
-        { key: 'W2', label: 'W2', title: 'Week 2 Deposit (Max 280)', target: 280, type: 'WEEKLY_DEPOSIT' },
-        { key: 'W3', label: 'W3', title: 'Week 3 Deposit (Max 440)', target: 440, type: 'WEEKLY_DEPOSIT' },
-        { key: 'W4', label: 'W4', title: 'Week 4 Deposit (Max 600)', target: 600, type: 'WEEKLY_DEPOSIT' }
+        { key: 'W1', label: 'EX1', title: 'Exam 1 Deposit (Max 120)', target: 120, type: 'WEEKLY_DEPOSIT' },
+        { key: 'W2', label: 'EX2', title: 'Exam 2 Deposit (Max 280)', target: 280, type: 'WEEKLY_DEPOSIT' },
+        { key: 'W3', label: 'EX3', title: 'Exam 3 Deposit (Max 440)', target: 440, type: 'WEEKLY_DEPOSIT' },
+        { key: 'W4', label: 'EX4', title: 'Exam 4 Deposit (Max 600)', target: 600, type: 'WEEKLY_DEPOSIT' }
       ];
     }
     if (levelNum === 3) {
       return [
-        { key: 'W1', label: 'W1', title: 'Week 1 Deposit (Max 150)', target: 150, type: 'WEEKLY_DEPOSIT' },
-        { key: 'W2', label: 'W2', title: 'Week 2 Deposit (Max 400)', target: 400, type: 'WEEKLY_DEPOSIT' },
-        { key: 'W3', label: 'W3', title: 'Week 3 Deposit (Max 650)', target: 650, type: 'WEEKLY_DEPOSIT' },
-        { key: 'W4', label: 'W4', title: 'Week 4 Deposit (Max 800)', target: 800, type: 'WEEKLY_DEPOSIT' }
+        { key: 'W1', label: 'EX1', title: 'Exam 1 Deposit (Max 150)', target: 150, type: 'WEEKLY_DEPOSIT' },
+        { key: 'W2', label: 'EX2', title: 'Exam 2 Deposit (Max 400)', target: 400, type: 'WEEKLY_DEPOSIT' },
+        { key: 'W3', label: 'EX3', title: 'Exam 3 Deposit (Max 650)', target: 650, type: 'WEEKLY_DEPOSIT' },
+        { key: 'W4', label: 'EX4', title: 'Exam 4 Deposit (Max 800)', target: 800, type: 'WEEKLY_DEPOSIT' }
       ];
     }
     return [
-      { key: 'W1', label: 'W1', title: 'Week 1 Deposit', target: 100, type: 'WEEKLY_DEPOSIT' },
-      { key: 'W2', label: 'W2', title: 'Week 2 Deposit', target: 100, type: 'WEEKLY_DEPOSIT' },
-      { key: 'W3', label: 'W3', title: 'Week 3 Deposit', target: 100, type: 'WEEKLY_DEPOSIT' },
-      { key: 'W4', label: 'W4', title: 'Week 4 Deposit', target: 100, type: 'WEEKLY_DEPOSIT' }
+      { key: 'W1', label: 'EX1', title: 'Exam 1 Deposit', target: 100, type: 'WEEKLY_DEPOSIT' },
+      { key: 'W2', label: 'EX2', title: 'Exam 2 Deposit', target: 100, type: 'WEEKLY_DEPOSIT' },
+      { key: 'W3', label: 'EX3', title: 'Exam 3 Deposit', target: 100, type: 'WEEKLY_DEPOSIT' },
+      { key: 'W4', label: 'EX4', title: 'Exam 4 Deposit', target: 100, type: 'WEEKLY_DEPOSIT' }
     ];
   }
   if (d === 'BASIC') {
     return [
-      { key: 'U1', label: 'U1', title: 'Unit 1 Mid-Exam (Max 100)', target: 100, type: 'PERIODIC_EXAM' },
-      { key: 'U2', label: 'U2', title: 'Unit 2 Final-Exam (Max 100)', target: 100, type: 'PERIODIC_EXAM' }
+      { key: 'U1', label: 'EX1', title: 'Exam 1 Mid-Exam (Max 100)', target: 100, type: 'PERIODIC_EXAM' },
+      { key: 'U2', label: 'EX2', title: 'Exam 2 Final-Exam (Max 100)', target: 100, type: 'PERIODIC_EXAM' }
     ];
   }
   if (d === 'STORYTELLING') {
     return [
-      { key: 'W1', label: 'W1', title: 'Week 1 Rubric (Max 5)', target: 5, type: 'WEEKLY_DEPOSIT', rubric: 'TELLING_STORY', week: 'W1' },
-      { key: 'W2', label: 'W2', title: 'Week 2 Rubric (Max 5)', target: 5, type: 'WEEKLY_DEPOSIT', rubric: 'TELLING_STORY', week: 'W2' },
-      { key: 'W3', label: 'W3', title: 'Week 3 Rubric (Max 5)', target: 5, type: 'WEEKLY_DEPOSIT', rubric: 'TELLING_STORY', week: 'W3' },
-      { key: 'W4', label: 'W4', title: 'Week 4 Rubric (Max 5)', target: 5, type: 'WEEKLY_DEPOSIT', rubric: 'TELLING_STORY', week: 'W4' }
+      { key: 'W1', label: 'EX1', title: 'Exam 1 Rubric (Max 5)', target: 5, type: 'WEEKLY_DEPOSIT', rubric: 'TELLING_STORY', week: 'W1' },
+      { key: 'W2', label: 'EX2', title: 'Exam 2 Rubric (Max 5)', target: 5, type: 'WEEKLY_DEPOSIT', rubric: 'TELLING_STORY', week: 'W2' },
+      { key: 'W3', label: 'EX3', title: 'Exam 3 Rubric (Max 5)', target: 5, type: 'WEEKLY_DEPOSIT', rubric: 'TELLING_STORY', week: 'W3' },
+      { key: 'W4', label: 'EX4', title: 'Exam 4 Rubric (Max 5)', target: 5, type: 'WEEKLY_DEPOSIT', rubric: 'TELLING_STORY', week: 'W4' }
     ];
   }
   if (d === 'GRAMMAR') {
     if (levelNum === 1) {
       return [
         { key: 'PT', label: 'PT', title: 'Placement Test (Max 25)', target: 25, type: 'DIAGNOSTIC' },
-        { key: 'W1', label: 'W1', title: 'Week 1 Exam (Max 15)', target: 15, type: 'PERIODIC_EXAM' },
-        { key: 'W2', label: 'W2', title: 'Week 2 Exam (Max 20)', target: 20, type: 'PERIODIC_EXAM' }
+        { key: 'W1', label: 'EX1', title: 'Exam 1 (Max 15)', target: 15, type: 'PERIODIC_EXAM' },
+        { key: 'W2', label: 'EX2', title: 'Exam 2 (Max 20)', target: 20, type: 'PERIODIC_EXAM' }
       ];
     }
     if (levelNum === 2) {
       return [
-        { key: 'W1', label: 'W1', title: 'Week 1 Exam (Max 30)', target: 30, type: 'PERIODIC_EXAM' },
-        { key: 'W2', label: 'W2', title: 'Week 2 Exam (Max 30)', target: 30, type: 'PERIODIC_EXAM' }
+        { key: 'W1', label: 'EX1', title: 'Exam 1 (Max 30)', target: 30, type: 'PERIODIC_EXAM' },
+        { key: 'W2', label: 'EX2', title: 'Exam 2 (Max 30)', target: 30, type: 'PERIODIC_EXAM' }
       ];
     }
     if (levelNum === 3) {
       return [
-        { key: 'W1', label: 'W1', title: 'Week 1 Exam (Max 15)', target: 15, type: 'PERIODIC_EXAM' },
-        { key: 'W2', label: 'W2', title: 'Week 2 Exam (Max 15)', target: 15, type: 'PERIODIC_EXAM' }
+        { key: 'W1', label: 'EX1', title: 'Exam 1 (Max 15)', target: 15, type: 'PERIODIC_EXAM' },
+        { key: 'W2', label: 'EX2', title: 'Exam 2 (Max 15)', target: 15, type: 'PERIODIC_EXAM' }
       ];
     }
     return [
-      { key: 'W1', label: 'W1', title: 'Week 1 Exam (Max 20)', target: 20, type: 'PERIODIC_EXAM' },
-      { key: 'W2', label: 'W2', title: 'Week 2 Exam (Max 20)', target: 20, type: 'PERIODIC_EXAM' }
+      { key: 'W1', label: 'EX1', title: 'Exam 1 (Max 20)', target: 20, type: 'PERIODIC_EXAM' },
+      { key: 'W2', label: 'EX2', title: 'Exam 2 (Max 20)', target: 20, type: 'PERIODIC_EXAM' }
     ];
   }
   if (d === 'GFS') {
     return [
-      { key: 'W1', label: 'W1', title: 'Week 1 Exam (Max 20)', target: 20, type: 'PERIODIC_EXAM' },
-      { key: 'W2', label: 'W2', title: 'Week 2 Exam (Max 20)', target: 20, type: 'PERIODIC_EXAM' }
+      { key: 'W1', label: 'EX1', title: 'Exam 1 (Max 20)', target: 20, type: 'PERIODIC_EXAM' },
+      { key: 'W2', label: 'EX2', title: 'Exam 2 (Max 20)', target: 20, type: 'PERIODIC_EXAM' }
     ];
   }
   if (d === 'SPEAKING') {
     if (levelNum === 1) {
       return [
         { key: 'PT', label: 'PT', title: 'Placement Test (Max 25)', target: 25, type: 'DIAGNOSTIC' },
-        { key: 'W1', label: 'W1', title: 'Week 1 Exam (Max 25)', target: 25, type: 'PERIODIC_EXAM', rubric: 'SPEAKING_5_AXIS' },
-        { key: 'W2', label: 'W2', title: 'Week 2 Exam (Max 25)', target: 25, type: 'PERIODIC_EXAM', rubric: 'SPEAKING_5_AXIS' },
-        { key: 'W3', label: 'W3', title: 'Week 3 Exam (Max 25)', target: 25, type: 'PERIODIC_EXAM', rubric: 'SPEAKING_5_AXIS' },
-        { key: 'W4', label: 'PRAC', title: 'Week 4 Practice (Max 25)', target: 25, type: 'PRACTICE', rubric: 'SPEAKING_5_AXIS' }
+        { key: 'W1', label: 'EX1', title: 'Exam 1 (Max 25)', target: 25, type: 'PERIODIC_EXAM', rubric: 'SPEAKING_5_AXIS' },
+        { key: 'W2', label: 'EX2', title: 'Exam 2 (Max 25)', target: 25, type: 'PERIODIC_EXAM', rubric: 'SPEAKING_5_AXIS' },
+        { key: 'W3', label: 'EX3', title: 'Exam 3 (Max 25)', target: 25, type: 'PERIODIC_EXAM', rubric: 'SPEAKING_5_AXIS' },
+        { key: 'W4', label: 'PRAC', title: 'Exam 4 Practice (Max 25)', target: 25, type: 'PRACTICE', rubric: 'SPEAKING_5_AXIS' }
       ];
     }
     return [
-      { key: 'W1', label: 'W1', title: 'Week 1 Exam (Max 25)', target: 25, type: 'PERIODIC_EXAM', rubric: 'SPEAKING_5_AXIS' },
-      { key: 'W2', label: 'W2', title: 'Week 2 Exam (Max 25)', target: 25, type: 'PERIODIC_EXAM', rubric: 'SPEAKING_5_AXIS' },
-      { key: 'W3', label: 'W3', title: 'Week 3 Exam (Max 25)', target: 25, type: 'PERIODIC_EXAM', rubric: 'SPEAKING_5_AXIS' }
+      { key: 'W1', label: 'EX1', title: 'Exam 1 (Max 25)', target: 25, type: 'PERIODIC_EXAM', rubric: 'SPEAKING_5_AXIS' },
+      { key: 'W2', label: 'EX2', title: 'Exam 2 (Max 25)', target: 25, type: 'PERIODIC_EXAM', rubric: 'SPEAKING_5_AXIS' },
+      { key: 'W3', label: 'EX3', title: 'Exam 3 (Max 25)', target: 25, type: 'PERIODIC_EXAM', rubric: 'SPEAKING_5_AXIS' }
     ];
   }
   if (d === 'PRONUNCIATION') {
     return [
-      { key: 'W1', label: 'W1', title: 'Week 1 Exam (Max 25)', target: 25, type: 'PERIODIC_EXAM' },
-      { key: 'W2', label: 'W2', title: 'Week 2 Exam (Max 25)', target: 25, type: 'PERIODIC_EXAM' }
+      { key: 'W1', label: 'EX1', title: 'Exam 1 (Max 25)', target: 25, type: 'PERIODIC_EXAM' },
+      { key: 'W2', label: 'EX2', title: 'Exam 2 (Max 25)', target: 25, type: 'PERIODIC_EXAM' }
     ];
   }
   return [
-    { key: 'U1', label: 'U1', title: 'Exam 1', target: 100, type: 'PERIODIC_EXAM' },
-    { key: 'U2', label: 'U2', title: 'Exam 2', target: 100, type: 'PERIODIC_EXAM' }
+    { key: 'U1', label: 'EX1', title: 'Exam 1', target: 100, type: 'PERIODIC_EXAM' },
+    { key: 'U2', label: 'EX2', title: 'Exam 2', target: 100, type: 'PERIODIC_EXAM' }
   ];
 }
 
@@ -2746,6 +2748,7 @@ const _gradeSaveTimers = new Map();
 
 async function syncGradeToCloud({ studentId, batchId, classId, stepLevel, subjectCode, assessmentKey, rawScore, targetScore, assessmentType }) {
   try {
+    if (!isUuid(studentId) || !isUuid(batchId)) return;
     const sb = _sb || await getSupabase();
     if (!sb) return;
 
@@ -2933,7 +2936,7 @@ function renderGradeMatrix() {
     exams.forEach(e => {
       const hasRub = !!e.rubric;
       const rubIcon = hasRub ? ' <span style="font-size: 12px; color:#38bdf8;" title="View Rubric Guide">ℹ️</span>' : '';
-      thHtml += `<th class="th-exam-score" style="text-align:center; min-width:44px; cursor:${hasRub ? 'pointer' : 'default'};" title="${e.title}" data-exam-key="${e.key}">${e.label}${rubIcon}</th>`;
+      thHtml += `<th class="th-exam-score" style="text-align:center; cursor:${hasRub ? 'pointer' : 'default'};" title="${e.title}" data-exam-key="${e.key}">${e.label}${rubIcon}</th>`;
     });
     thHtml += '</tr>';
     thead.innerHTML = thHtml;
@@ -3154,9 +3157,9 @@ function stepFinesViolation(studentId, delta) {
   } catch (_) {}
 
   // Sync to Supabase if a live session is active
-  if (_activeSession && _activeSession.id) {
+  if (_activeSession && isUuid(_activeSession.id) && isUuid(studentId)) {
     const sessionId = _activeSession.id;
-    sb.from('language_violations')
+    _sb.from('language_violations')
       .upsert({
         session_id: sessionId,
         student_id: studentId,
@@ -3197,9 +3200,12 @@ function openPaymentModal(studentId) {
   const debtEl = document.getElementById('modal-pay-current-debt');
   const amtInput = document.getElementById('modal-pay-amount');
 
-  if (nameEl) nameEl.textContent = student?.name || 'Student';
+  if (nameEl) nameEl.textContent = cleanStudentName(student?.name || 'Student');
   if (debtEl) debtEl.textContent = formatCompactAmount(currentDebt);
   if (amtInput) amtInput.value = currentDebt > 0 ? currentDebt : 2000;
+  _selectedPayMethod = 'CASH';
+  document.getElementById('btn-pay-method-cash')?.classList.add('selected-regular');
+  document.getElementById('btn-pay-method-transfer')?.classList.remove('selected-regular');
   document.getElementById('modal-payment')?.classList.remove('hidden');
 }
 
@@ -3208,8 +3214,8 @@ function confirmPayment() {
   const amountInput = document.getElementById('modal-pay-amount');
   const amount = parseInt(amountInput?.value || '0', 10);
 
-  if (amount <= 0) {
-    alert('Please enter a valid payment amount.');
+  if (isNaN(amount) || amount <= 0) {
+    showTutorToast('Please enter a valid payment amount.', 'alert-triangle', 'warning', 3000);
     return;
   }
 
@@ -3223,10 +3229,12 @@ function confirmPayment() {
   } catch (_) {}
 
   // Sync payment update to Supabase if a live session is active
-  if (_activeSession && _activeSession.id) {
+  if (_activeSession && isUuid(_activeSession.id) && isUuid(_selectedStudentForPayment)) {
     const sessionId = _activeSession.id;
     const studentId = _selectedStudentForPayment;
-    sb.from('language_violations')
+    const method = _selectedPayMethod || 'CASH';
+    const tutorDbId = isUuid(_currentTutor?.db_id) ? _currentTutor.db_id : null;
+    _sb.from('language_violations')
       .upsert({
         session_id: sessionId,
         student_id: studentId,
@@ -3235,8 +3243,25 @@ function confirmPayment() {
         paid_amount: viol.paid_amount,
         updated_at: new Date().toISOString()
       }, { onConflict: 'session_id,student_id', ignoreDuplicates: false })
-      .then(({ error }) => {
-        if (error) console.warn('[TUTOR FINES] Supabase upsert error (confirmPayment):', error.message);
+      .select('id')
+      .single()
+      .then(({ data, error }) => {
+        if (error) {
+          console.warn('[TUTOR FINES] Supabase upsert error (confirmPayment):', error.message);
+          return;
+        }
+        if (data?.id) {
+          _sb.from('language_violation_payments').insert({
+            violation_id: data.id,
+            student_id: studentId,
+            amount,
+            payment_method: method,
+            received_by_tutor_id: tutorDbId,
+            paid_at: new Date().toISOString()
+          }).then(({ error: payErr }) => {
+            if (payErr) console.warn('[TUTOR FINES] Payment history insert warning:', payErr.message);
+          });
+        }
       });
   }
 
@@ -3244,6 +3269,7 @@ function confirmPayment() {
   _selectedStudentForPayment = null;
   renderFinesTable();
   renderPaymentTable();
+  showTutorToast(`Payment of ${formatCompactAmount(amount)} recorded (${_selectedPayMethod}).`, 'check-circle', 'success', 3000);
 }
 
 /**
@@ -3364,8 +3390,8 @@ async function checkRestorableSession() {
         transitionToLiveActiveArena();
 
         // Sync violations from Supabase for the restored session
-        if (_activeSession && _activeSession.id) {
-          sb.from('language_violations')
+        if (_activeSession && isUuid(_activeSession.id)) {
+          _sb.from('language_violations')
             .select('student_id, word_count, fine_amount, paid_amount, debt_amount')
             .eq('session_id', _activeSession.id)
             .then(({ data, error }) => {

@@ -539,7 +539,7 @@ function _renderVaultGrid(area, words, topics, mode = 'single_words') {
       return `
         <tr data-word-id="${escapeHtml(w.id)}" style="border-bottom: 1px solid rgba(255, 255, 255, 0.05);">
           <td class="col-vault-lexicon-code" style="padding: 6px 8px; text-align: center; border-right: 1px solid rgba(255,255,255,0.08);">
-            <span class="vault-cell-view" style="color:#38bdf8;font-family:monospace;font-size: 12px;font-weight:800;">${escapeHtml(lexCode)}</span>
+            <span class="vault-cell-view" style="color:#38bdf8;font-family: 'Inter', sans-serif;font-size: 12px;font-weight:800;">${escapeHtml(lexCode)}</span>
           </td>
           <td class="editable-cell" style="padding: 6px 10px; color: #94a3b8; font-size: 12px; border-right: 1px solid rgba(255,255,255,0.08);">
             <span class="vault-cell-view" title="${escapeHtml(w.theme || '—')}">${escapeHtml(w.theme || '—')}</span>
@@ -2287,7 +2287,7 @@ function _renderThemeManagerTab(area, words, topics, meta = {}) {
                 <input type="number" min="0" max="6" class="vault-edit-input" data-action="edit-level" data-topic="${escapeHtml(tp.name)}" data-old-lvl="${lvl}" data-th-code="${thCode}" value="${lvl}" style="text-align:center;">
               </td>
               <!-- 2. TH-CD -->
-              <td class="editable-cell" style="text-align: center; color: ${(['A','B','C','D'].includes(thCode)) ? `var(--quad-${thCode.toLowerCase()})` : '#a5b4fc'}; font-family: monospace; font-weight: 700; font-size: 12px; border-right: 1px solid rgba(255,255,255,0.08);">
+              <td class="editable-cell" style="text-align: center; color: ${(['A','B','C','D'].includes(thCode)) ? `var(--quad-${thCode.toLowerCase()})` : '#a5b4fc'}; font-family: 'Inter', sans-serif; font-weight: 700; font-size: 12px; border-right: 1px solid rgba(255,255,255,0.08);">
                 <span class="vault-cell-view">${escapeHtml(thCode)}</span>
                 <input type="text" maxlength="12" class="vault-edit-input" data-action="edit-theme-code" data-old-th-code="${thCode}" data-lvl="${lvl}" value="${escapeHtml(thCode)}" style="text-align:center; text-transform:uppercase;">
               </td>
@@ -2297,7 +2297,7 @@ function _renderThemeManagerTab(area, words, topics, meta = {}) {
                 <input type="text" class="vault-edit-input" data-action="edit-theme-name" data-old-theme="${escapeHtml(th.name)}" data-lvl="${lvl}" data-th-code="${thCode}" value="${escapeHtml(th.name || '')}">
               </td>
               <!-- 4. TP-CD -->
-              <td class="editable-cell" style="text-align: center; color: #a5b4fc; font-family: monospace; font-weight: 700; font-size: 12px; border-right: 1px solid rgba(255,255,255,0.08);">
+              <td class="editable-cell" style="text-align: center; color: #a5b4fc; font-family: 'Inter', sans-serif; font-weight: 700; font-size: 12px; border-right: 1px solid rgba(255,255,255,0.08);">
                 <span class="vault-cell-view">${escapeHtml(cleanTopicCode)}</span>
                 <input type="text" maxlength="6" class="vault-edit-input" data-action="edit-topic-code" data-topic="${escapeHtml(tp.name)}" data-old-tp-code="${escapeHtml(cleanTopicCode)}" data-lvl="${lvl}" data-th-code="${thCode}" value="${escapeHtml(cleanTopicCode)}" style="text-align:center;">
               </td>
@@ -2307,7 +2307,7 @@ function _renderThemeManagerTab(area, words, topics, meta = {}) {
                 <input type="text" class="vault-edit-input" data-action="edit-topic-name" data-old-topic="${escapeHtml(tp.name)}" data-lvl="${lvl}" data-th-code="${thCode}" value="${escapeHtml(tp.name)}">
               </td>
               <!-- 6. CODE (Boundary Column 1) -->
-              <td class="col-theme-composite-code super-hdr-divider" style="text-align: center; font-family: monospace; font-weight: 800; color: #38bdf8; font-size: 12px; border-right: 2px solid rgba(255,255,255,0.22) !important;">
+              <td class="col-theme-composite-code super-hdr-divider" style="text-align: center; font-family: 'Inter', sans-serif; font-weight: 800; color: #38bdf8; font-size: 12px; border-right: 2px solid rgba(255,255,255,0.22) !important;">
                 ${escapeHtml(compositeCode)}
               </td>
               <!-- 7. VERB -->
@@ -3301,7 +3301,7 @@ async function _renderThemeBlueprintTab(area, words, topics, meta = {}) {
               <td style="text-align: center; font-weight: 800; font-size: 12px; color: ${lvl === 0 ? '#94a3b8' : '#38bdf8'}; padding: 8px 6px; border-right: 1px solid rgba(255,255,255,0.08); min-width: 58px;">
                 ${escapeHtml(lvlDisplay)}
               </td>
-              <td style="text-align: center; color: #a5b4fc; font-family: monospace; font-weight: 700; padding: 8px 6px; border-right: 1px solid rgba(255,255,255,0.08); font-size: 12px; min-width: 58px;">
+              <td style="text-align: center; color: #a5b4fc; font-family: 'Inter', sans-serif; font-weight: 700; padding: 8px 6px; border-right: 1px solid rgba(255,255,255,0.08); font-size: 12px; min-width: 58px;">
                 ${escapeHtml(compositeCode)}
               </td>
               <td style="color: ${(['A','B','C','D'].includes(thCode)) ? `var(--quad-${thCode.toLowerCase()})` : '#ffffff'}; font-weight: 700; padding: 8px 12px; border-right: 1px solid rgba(255,255,255,0.08); font-size: 12px; min-width: 220px;">

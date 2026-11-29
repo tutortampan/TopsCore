@@ -166,7 +166,7 @@ export async function renderRecycleBin(container) {
           <td><span style="font-size: 12px; color:var(--clr-text-2); font-weight:500;">${item._entityType}</span></td>
           <td>
             <div class="fw-600" style="color:var(--clr-text-1); font-size:12px;">${escapeHtml(item._name)}</div>
-            ${item._entityType === 'Student' ? '' : `<div class="text-xs text-muted" style="font-family:monospace; font-size:12px;">${escapeHtml(item._table || '')}</div>`}
+            ${item._entityType === 'Student' ? '' : `<div class="text-xs text-muted" style="font-family: 'Inter', sans-serif; font-size:12px;">${escapeHtml(item._table || '')}</div>`}
           </td>
           <td class="text-center text-sm text-muted" style="font-size:12px;">${item.deleted_at ? new Date(item.deleted_at).toLocaleString() : '&mdash;'}</td>
           <td class="text-right">
@@ -350,7 +350,7 @@ export async function renderAuditLog(area) {
       render: (val, row) => {
         const rawDate = (val && typeof val !== 'object') ? val : (row?.created_at || row?.timestamp);
         const dateStr = rawDate && !isNaN(new Date(rawDate).getTime()) ? new Date(rawDate).toLocaleString() : '—';
-        return `<span style="font-size:12px; color:var(--clr-text-3, #94a3b8); font-family:var(--font-mono, monospace); white-space:nowrap;">${dateStr}</span>`;
+        return `<span style="font-size:12px; color:var(--clr-text-3, #94a3b8); font-family: var(--font-body, 'Inter', sans-serif); white-space:nowrap;">${dateStr}</span>`;
       }
     },
     {
@@ -360,7 +360,7 @@ export async function renderAuditLog(area) {
       width: '130px',
       render: (val, row) => `
         <span class="badge badge-info" style="font-size: 12px; font-weight:600;">${escapeHtml(val || 'ADMIN')}</span>
-        ${row?.actor_user_id ? `<div style="font-size: 12px; color:var(--clr-text-3, #94a3b8); font-family:var(--font-mono, monospace); margin-top:2px;" title="${escapeHtml(row.actor_user_id)}">${escapeHtml(String(row.actor_user_id).substring(0, 8))}…</div>` : ''}
+        ${row?.actor_user_id ? `<div style="font-size: 12px; color:var(--clr-text-3, #94a3b8); font-family: var(--font-body, 'Inter', sans-serif); margin-top:2px;" title="${escapeHtml(row.actor_user_id)}">${escapeHtml(String(row.actor_user_id).substring(0, 8))}…</div>` : ''}
       `
     },
     {
@@ -385,7 +385,7 @@ export async function renderAuditLog(area) {
       width: '120px',
       render: (val, row) => {
         if (!val) return `<span style="color:var(--clr-text-3, #94a3b8); font-size:12px;">—</span>`;
-        return `<div style="font-size:12px; color:var(--clr-text-2, #cbd5e1); font-weight:500; white-space:nowrap;">${escapeHtml(val)}${row.entity_id ? ` <span style="font-family:var(--font-mono, monospace); font-size: 12px; color:var(--clr-text-3, #94a3b8);" title="${escapeHtml(row.entity_id)}">(${escapeHtml(String(row.entity_id).substring(0, 8))}…)</span>` : ''}</div>`;
+        return `<div style="font-size:12px; color:var(--clr-text-2, #cbd5e1); font-weight:500; white-space:nowrap;">${escapeHtml(val)}${row.entity_id ? ` <span style="font-family: var(--font-body, 'Inter', sans-serif); font-size: 12px; color:var(--clr-text-3, #94a3b8);" title="${escapeHtml(row.entity_id)}">(${escapeHtml(String(row.entity_id).substring(0, 8))}…)</span>` : ''}</div>`;
       }
     },
     {
@@ -1906,7 +1906,7 @@ export async function renderInterfaceSettings(area) {
             <span class="cs-preview-swatch" id="cs-swatch-${key}" style="display:block; width:26px; height:26px; border-radius:5px; background:${hexVal}; border:1px solid rgba(255,255,255,0.3);"></span>
             <input type="color" class="cs-color-picker" data-key="${key}" value="${hex7}" style="position:absolute; top:0; left:0; width:100%; height:100%; opacity:0; cursor:pointer; padding:0; border:none;" />
           </label>
-          <input type="text" class="cs-hex-input form-control" data-key="${key}" value="${hexVal}" maxlength="9" style="height:26px; width:82px; padding:2px 6px; font-family:'JetBrains Mono', 'Fira Code', monospace; font-size:12px; font-weight:700; text-align:center; text-transform:uppercase; background:rgba(0,0,0,0.4); border:1px solid rgba(255,255,255,0.15); border-radius:4px; color:#f8fafc;" />
+          <input type="text" class="cs-hex-input form-control" data-key="${key}" value="${hexVal}" maxlength="9" style="height:26px; width:82px; padding:2px 6px; font-family:'Inter', sans-serif; font-size:12px; font-weight:700; text-align:center; text-transform:uppercase; background:rgba(0,0,0,0.4); border:1px solid rgba(255,255,255,0.15); border-radius:4px; color:#f8fafc;" />
         </div>
       </div>
     `;
@@ -2059,9 +2059,8 @@ export async function renderInterfaceSettings(area) {
             </div>
             <div style="font-size:12px; color:#94a3b8; margin-bottom:4px; display:flex; align-items:center; gap:4px;"><span style="color:var(--quad-d, #38bdf8); display:inline-flex; align-items:center; flex-shrink:0;">${getSvgIcon('map-pin', 12)}</span><span>Exam Countdown Timers, Tabular Numbers &amp; Shell Codes</span></div>
             <select class="form-control" id="is-font-mono" style="height:30px; font-size:12px; padding:0 8px; background:rgba(0,0,0,0.35); border-color:rgba(255,255,255,0.12); color:#f8fafc;">
-              <option value="'JetBrains Mono', 'Fira Code', monospace" ${ifaceSettings.typography.fontMono?.includes('JetBrains') ? 'selected' : ''}>JetBrains Mono / Fira Code (SSOT)</option>
-              <option value="'Consolas', monospace" ${ifaceSettings.typography.fontMono?.includes('Consolas') ? 'selected' : ''}>Consolas</option>
-              <option value="'Courier New', monospace" ${ifaceSettings.typography.fontMono?.includes('Courier') ? 'selected' : ''}>Courier New</option>
+              <option value="'Inter', sans-serif" ${!ifaceSettings.typography.fontMono || ifaceSettings.typography.fontMono?.includes('Inter') ? 'selected' : ''}>Inter (SSOT Standard)</option>
+              <option value="'Inter', sans-serif; font-variant-numeric: tabular-nums;" ${ifaceSettings.typography.fontMono?.includes('tabular') ? 'selected' : ''}>Inter Tabular Numeric</option>
             </select>
           </div>
         </div>
@@ -2185,7 +2184,7 @@ export async function renderInterfaceSettings(area) {
       colors,
       typography: {
         fontSans: document.getElementById('is-font-sans')?.value || "'Inter', sans-serif",
-        fontMono: document.getElementById('is-font-mono')?.value || "'JetBrains Mono', 'Fira Code', monospace",
+        fontMono: document.getElementById('is-font-mono')?.value || "'Inter', sans-serif",
         text1: area.querySelector('.cs-hex-input[data-key="text1"]')?.value || '#ffffff',
         text2: area.querySelector('.cs-hex-input[data-key="text2"]')?.value || '#e2e8f0',
         text3: area.querySelector('.cs-hex-input[data-key="text3"]')?.value || '#94a3b8'

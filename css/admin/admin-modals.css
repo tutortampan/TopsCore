@@ -672,7 +672,7 @@ table td .grade-circle.grade-circle-s,
   border-radius: 8px;
   color: var(--clr-danger);
   font-weight: 700;
-  font-family: var(--fm-font-mono);
+  font-family: var(--fm-font-sans, 'Inter', sans-serif);
   font-size: 12px;
   text-align: center;
   letter-spacing: 2px;

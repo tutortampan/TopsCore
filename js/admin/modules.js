@@ -348,7 +348,7 @@ export async function renderModules(area) {
           <!-- System Prompt Instructions -->
           <div class="form-group" style="display:flex; flex-direction:column; gap:4px;">
             <label style="font-weight:700; color:#94a3b8; font-size:12px; margin:0; text-transform:uppercase; letter-spacing:0.05em;">SYSTEM PROMPT / INSTRUCTIONS (ENGLISH ONLY)</label>
-            <textarea class="form-control" rows="5" style="background:#0f172a; border: 1px solid rgba(255,255,255,0.12); color:#f8fafc; padding: 8px 10px; border-radius: 6px; resize:vertical; font-family: monospace; font-size: 12px;" placeholder="Enter base instructions for the AI...">${modDirective}</textarea>
+            <textarea class="form-control" rows="5" style="background:#0f172a; border: 1px solid rgba(255,255,255,0.12); color:#f8fafc; padding: 8px 10px; border-radius: 6px; resize:vertical; font-family: 'Inter', sans-serif; font-size: 12px;" placeholder="Enter base instructions for the AI...">${modDirective}</textarea>
           </div>
           
           <!-- Teacher Override Checkbox -->

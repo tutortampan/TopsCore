@@ -589,7 +589,7 @@ function renderTableRows(items, isEdit) {
 
           <!-- 6. REFERENSI SSOT -->
           <td style="padding:6px 8px; vertical-align:top; word-break:break-word; overflow-wrap:break-word; white-space:normal; box-sizing:border-box;">
-            <span class="glossary-ssot-ref" style="font-family:monospace; font-size:12px; font-weight:600; color:var(--admin-text-main, #0f172a); background:rgba(255,255,255,0.04); padding:2px 6px; border-radius:3px; border:1px solid rgba(255,255,255,0.07); display:inline-block; line-height:1.3;">
+            <span class="glossary-ssot-ref" style="font-family: 'Inter', sans-serif; font-size:12px; font-weight:600; color:var(--admin-text-main, #0f172a); background:rgba(255,255,255,0.04); padding:2px 6px; border-radius:3px; border:1px solid rgba(255,255,255,0.07); display:inline-block; line-height:1.3;">
               ${escHtml(ssotRef)}
             </span>
           </td>
@@ -609,8 +609,8 @@ function renderTableRows(items, isEdit) {
 
           <!-- 2. Nama Header Input -->
           <td style="padding:4px 6px; vertical-align:top; border-right:1px solid rgba(255,255,255,0.08); box-sizing:border-box;">
-            <input type="text" class="input-inline-edit" data-field="term" data-idx="${rawIdx}" value="${escHtml(item.term || '')}" placeholder="Nama Header" style="width:100%; height:26px; box-sizing:border-box; background:#070a13; border:1px solid #334155; border-radius:3px; color:#f8fafc; font-size:12px; font-weight:700; padding:0 5px;" />
-            <input type="text" class="input-inline-edit" data-field="sample_val" data-idx="${rawIdx}" value="${escHtml(item.sample_val || '')}" placeholder="Contoh data riil" style="width:100%; height:22px; margin-top:4px; box-sizing:border-box; background:#070a13; border:1px solid #334155; border-radius:3px; color:#38bdf8; font-size:12px; font-family:monospace; padding:0 5px;" />
+            <input type="text" class="input-inline-edit" data-field="term" data-idx="${rawIdx}" value="${escHtml(item.term || '')}" placeholder="Header Name" style="width:100%; height:26px; box-sizing:border-box; background:#070a13; border:1px solid #334155; border-radius:3px; color:#f8fafc; font-size:12px; font-weight:700; padding:0 5px;" />
+            <input type="text" class="input-inline-edit" data-field="sample_val" data-idx="${rawIdx}" value="${escHtml(item.sample_val || '')}" placeholder="Sample real data" style="width:100%; height:22px; margin-top:4px; box-sizing:border-box; background:#070a13; border:1px solid #334155; border-radius:3px; color:#38bdf8; font-size:12px; font-family:'Inter', sans-serif; padding:0 5px;" />
           </td>
 
           <!-- 3. Fungsi & Cara Membaca Textarea -->
@@ -622,18 +622,18 @@ function renderTableRows(items, isEdit) {
           <td style="padding:4px 6px; vertical-align:top; text-align:center; border-right:1px solid rgba(255,255,255,0.08); box-sizing:border-box;">
             <div style="display:flex; flex-direction:column; align-items:center; gap:3px;">
               <input type="color" class="input-inline-edit" data-field="color_code" data-idx="${rawIdx}" value="${hasColor ? escHtml(hexColor) : '#38bdf8'}" style="width:24px; height:24px; padding:0; border:1px solid #334155; border-radius:3px; background:none; cursor:pointer;" />
-              <input type="text" class="input-inline-edit" data-field="color_code_text" data-idx="${rawIdx}" value="${escHtml(hexColor)}" placeholder="#HEX / —" style="width:100%; height:24px; box-sizing:border-box; background:#070a13; border:1px solid #334155; border-radius:3px; color:#f8fafc; font-size:12px; font-family:monospace; text-align:center; padding:0 3px;" />
+              <input type="text" class="input-inline-edit" data-field="color_code_text" data-idx="${rawIdx}" value="${escHtml(hexColor)}" placeholder="#HEX / —" style="width:100%; height:24px; box-sizing:border-box; background:#070a13; border:1px solid #334155; border-radius:3px; color:#f8fafc; font-size:12px; font-family: 'Inter', sans-serif; text-align:center; padding:0 3px;" />
             </div>
           </td>
 
           <!-- 5. Token / Aturan Input -->
           <td style="padding:4px 6px; vertical-align:top; border-right:1px solid rgba(255,255,255,0.08); box-sizing:border-box;">
-            <input type="text" class="input-inline-edit" data-field="color_token" data-idx="${rawIdx}" value="${escHtml(token)}" placeholder="var(--token)" style="width:100%; height:26px; box-sizing:border-box; background:#070a13; border:1px solid #334155; border-radius:3px; color:#38bdf8; font-size:12px; font-family:monospace; padding:0 5px;" />
+            <input type="text" class="input-inline-edit" data-field="color_token" data-idx="${rawIdx}" value="${escHtml(token)}" placeholder="var(--token)" style="width:100%; height:26px; box-sizing:border-box; background:#070a13; border:1px solid #334155; border-radius:3px; color:#38bdf8; font-size:12px; font-family: 'Inter', sans-serif; padding:0 5px;" />
           </td>
 
           <!-- 6. Referensi SSOT Input -->
           <td style="padding:4px 6px; vertical-align:top; border-right:1px solid rgba(255,255,255,0.08); box-sizing:border-box;">
-            <input type="text" class="input-inline-edit" data-field="ssot_ref" data-idx="${rawIdx}" value="${escHtml(ssotRef)}" placeholder="AGENTS.md" style="width:100%; height:26px; box-sizing:border-box; background:#070a13; border:1px solid #334155; border-radius:3px; color:#94a3b8; font-size:12px; font-family:monospace; padding:0 5px;" />
+            <input type="text" class="input-inline-edit" data-field="ssot_ref" data-idx="${rawIdx}" value="${escHtml(ssotRef)}" placeholder="AGENTS.md" style="width:100%; height:26px; box-sizing:border-box; background:#070a13; border:1px solid #334155; border-radius:3px; color:#94a3b8; font-size:12px; font-family: 'Inter', sans-serif; padding:0 5px;" />
           </td>
 
           <!-- 7. Delete Row Action -->

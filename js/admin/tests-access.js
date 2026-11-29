@@ -472,7 +472,7 @@ function renderRegularAttendanceCard({
       <div style="background: rgba(0, 0, 0, 0.35); border: 1px solid rgba(255, 255, 255, 0.06); border-radius: 6px; padding: 8px 12px; display: flex; flex-direction: column; gap: 6px; line-height: 1.5;">
         <div style="display: flex; justify-content: space-between; align-items: center; font-size: 12px;">
           <span style="color: #94a3b8; font-weight: 500;">Dynamic Code:</span>
-          <span style="color: ${isLive ? '#38bdf8' : '#cbd5e1'}; font-weight: 800; font-family: var(--fm-font-mono, monospace); letter-spacing: 0.08em;">${isLive ? liveCode : 'AUTO GENERATE'}</span>
+          <span style="color: ${isLive ? '#38bdf8' : '#cbd5e1'}; font-weight: 800; font-family: var(--fm-font-sans, 'Inter', sans-serif); letter-spacing: 0.08em;">${isLive ? liveCode : 'AUTO GENERATE'}</span>
         </div>
         <div style="display: flex; justify-content: space-between; align-items: center; font-size: 12px;">
           <span style="color: #94a3b8; font-weight: 500;">Discipline &amp; QRIS:</span>
@@ -593,10 +593,10 @@ function renderClassRosterAttendanceTable(activeBatchStudents, sessionAttendance
           ${activeBatchStudents.length} Students Enrolled
         </span>
       </div>
-      <div class="analytics-table-wrap" style="flex: 1 1 0 !important; min-height: 0 !important; height: 100% !important; overflow-y: auto !important; position: relative !important; border: 1px solid rgba(255,255,255,0.06); border-radius: 6px;">
-        <table class="table" style="width: 100%; border-collapse: collapse; font-size: 12px; table-layout: fixed;">
+      <div class="table-wrap analytics-table-wrap" style="flex: 1 1 0 !important; min-height: 0 !important; height: 100% !important; overflow-y: auto !important; position: relative !important; border-radius: 6px;">
+        <table class="table admin-standard-table" style="width: 100%; border-collapse: collapse; font-size: 12px; table-layout: fixed;">
           <thead>
-            <tr style="background: #1e293b; border-bottom: 1px solid rgba(255,255,255,0.1);">
+            <tr>
               <th style="width: 40px; padding: 6px 8px; text-align: center; color: #94a3b8; position: sticky; top: 0; background: var(--admin-header-bg, #1e293b); z-index: 5;">#</th>
               <th style="width: 220px; padding: 6px 8px; text-align: left; color: #94a3b8; position: sticky; top: 0; background: var(--admin-header-bg, #1e293b); z-index: 5;">STUDENT NAME</th>
               <th style="padding: 6px 8px; text-align: center; color: #94a3b8; position: sticky; top: 0; background: var(--admin-header-bg, #1e293b); z-index: 5;">ATTENDANCE STATUS</th>
@@ -722,10 +722,10 @@ function renderExamEligibleStudentsTable(activeTheme, activeBatchStudents, theme
           ${examThemes.length} Exams &bull; ${eligibleTotal}/${items.length} Eligible
         </span>
       </div>
-      <div class="analytics-table-wrap" style="flex: 1 1 0 !important; min-height: 0 !important; height: 100% !important; overflow: auto !important; position: relative !important; border: 1px solid rgba(255,255,255,0.06); border-radius: 6px;">
-        <table class="table" style="width: 100%; border-collapse: collapse; font-size: 12px;">
+      <div class="table-wrap analytics-table-wrap" style="flex: 1 1 0 !important; min-height: 0 !important; height: 100% !important; overflow: auto !important; position: relative !important; border-radius: 6px;">
+        <table class="table admin-standard-table" style="width: 100%; border-collapse: collapse; font-size: 12px;">
           <thead>
-            <tr style="background: #1e293b; border-bottom: 1px solid rgba(255,255,255,0.1);">
+            <tr>
               <th style="width: 36px; padding: 6px 6px; text-align: center; color: #94a3b8; position: sticky; top: 0; background: var(--admin-header-bg, #1e293b); z-index: 5;">#</th>
               <th style="min-width: 160px; padding: 6px 8px; text-align: left; color: #94a3b8; position: sticky; top: 0; background: var(--admin-header-bg, #1e293b); z-index: 5;">STUDENT NAME</th>
               ${examHeadersHtml}
@@ -1219,18 +1219,18 @@ export async function renderClassTestSessions(container, context = {}) {
 
         <!-- Student Table Container (Zero-Truncation & Standardized Dimensions per §4.2) -->
         <div style="padding:10px 16px; overflow-y:auto; flex:1; display:flex; flex-direction:column; box-sizing:border-box; min-height:220px;">
-          <div class="table-wrap" style="overflow-x:hidden !important; overflow-y:auto; flex:1; border-radius:6px; border:1px solid rgba(255, 255, 255, 0.16) !important; background:#080D1A;">
-            <table style="width:100%; table-layout:fixed; border-collapse:separate; border-spacing:0; font-size:12px; font-family:var(--fm-font-sans, 'Inter', sans-serif);">
+          <div class="table-wrap" style="overflow-x:hidden !important; overflow-y:auto; flex:1; border-radius:6px;">
+            <table class="admin-standard-table" style="width:100%; table-layout:fixed; border-collapse:collapse; font-size:12px; font-family:var(--fm-font-sans, 'Inter', sans-serif);">
               <colgroup>
                 <col style="width:40px;">
                 <col style="min-width:160px;">
                 <col style="width:215px;">
               </colgroup>
               <thead>
-                <tr style="height:36px; background:#0F172A;">
-                  <th style="padding:6px 4px; text-align:center; font-size:12px; font-weight:700; color:#94a3b8; border-bottom:1px solid rgba(255,255,255,0.12);">NO</th>
-                  <th style="padding:6px 10px; text-align:left; font-size:12px; font-weight:700; color:#94a3b8; border-bottom:1px solid rgba(255,255,255,0.12);">STUDENT NAME</th>
-                  <th style="padding:6px 8px; text-align:right; font-size:12px; font-weight:700; color:#94a3b8; border-bottom:1px solid rgba(255,255,255,0.12);">STATUS</th>
+                <tr style="height:36px;">
+                  <th style="padding:6px 4px; text-align:center; font-size:12px; font-weight:700;">NO</th>
+                  <th style="padding:6px 10px; text-align:left; font-size:12px; font-weight:700;">STUDENT NAME</th>
+                  <th style="padding:6px 8px; text-align:right; font-size:12px; font-weight:700;">STATUS</th>
                 </tr>
               </thead>
               <tbody id="late-modal-students-table-body">
@@ -1303,8 +1303,8 @@ export async function renderClassTestSessions(container, context = {}) {
 
         <!-- Sortable Live Monitor Table Container (Zero Horizontal Scroll & Fixed Layout per §1.1 & §4.4) -->
         <div style="padding:10px 16px; overflow-y:auto; flex:1; display:flex; flex-direction:column; box-sizing:border-box;">
-          <div class="live-monitor-table-wrapper" style="overflow-x:hidden !important; overflow-y:auto; flex:1; border-radius:6px; border:1px solid rgba(255, 255, 255, 0.16) !important; background:#080D1A;">
-            <table class="live-monitor-table" style="width:100%; table-layout:fixed; border-collapse:separate; border-spacing:0; font-size:12px; font-family:var(--fm-font-sans, 'Inter', sans-serif);">
+          <div class="table-wrap live-monitor-table-wrapper" style="overflow-x:hidden !important; overflow-y:auto; flex:1; border-radius:6px;">
+            <table class="live-monitor-table admin-standard-table" style="width:100%; table-layout:fixed; border-collapse:collapse; font-size:12px; font-family:var(--fm-font-sans, 'Inter', sans-serif);">
               <colgroup>
                 <col style="width:75px;">
                 <col style="min-width:180px;">
@@ -1315,14 +1315,14 @@ export async function renderClassTestSessions(container, context = {}) {
                 <col style="width:55px;">
               </colgroup>
               <thead>
-                <tr style="height:36px; background:#0F172A;">
-                  <th style="padding:6px 4px; text-align:center; font-size:12px; font-weight:700; color:#94a3b8; border-bottom:1px solid rgba(255,255,255,0.12);">BATCH</th>
-                  <th class="sortable-th" data-sort-key="name" style="padding:6px 10px; text-align:left; font-size:12px; font-weight:700; color:#94a3b8; border-bottom:1px solid rgba(255,255,255,0.12); cursor:pointer;">NAME <span class="sort-icon" id="th-sort-name"></span></th>
-                  <th class="sortable-th" data-sort-key="status" style="padding:6px 6px; text-align:center; font-size:12px; font-weight:700; color:#94a3b8; border-bottom:1px solid rgba(255,255,255,0.12); cursor:pointer;">TEST STATUS <span class="sort-icon" id="th-sort-status"></span></th>
-                  <th class="sortable-th" data-sort-key="progress" style="padding:6px 6px; text-align:center; font-size:12px; font-weight:700; color:#94a3b8; border-bottom:1px solid rgba(255,255,255,0.12); cursor:pointer;">DONE <span class="sort-icon" id="th-sort-progress"></span></th>
-                  <th class="sortable-th" data-sort-key="score" style="padding:6px 6px; text-align:center; font-size:12px; font-weight:700; color:#94a3b8; border-bottom:1px solid rgba(255,255,255,0.12); cursor:pointer;">RATE <span class="sort-icon" id="th-sort-score"></span></th>
-                  <th class="sortable-th" data-sort-key="alarm" style="padding:6px 6px; text-align:center; font-size:12px; font-weight:700; color:#94a3b8; border-bottom:1px solid rgba(255,255,255,0.12); cursor:pointer;">ALARM <span class="sort-icon" id="th-sort-alarm"></span></th>
-                  <th style="padding:6px 4px; text-align:center; font-size:12px; font-weight:700; color:#94a3b8; border-bottom:1px solid rgba(255,255,255,0.12);">EXPEL</th>
+                <tr style="height:36px;">
+                  <th style="padding:6px 4px; text-align:center; font-size:12px; font-weight:700;">BATCH</th>
+                  <th class="sortable-th" data-sort-key="name" style="padding:6px 10px; text-align:left; font-size:12px; font-weight:700; cursor:pointer;">NAME <span class="sort-icon" id="th-sort-name"></span></th>
+                  <th class="sortable-th" data-sort-key="status" style="padding:6px 6px; text-align:center; font-size:12px; font-weight:700; cursor:pointer;">TEST STATUS <span class="sort-icon" id="th-sort-status"></span></th>
+                  <th class="sortable-th" data-sort-key="progress" style="padding:6px 6px; text-align:center; font-size:12px; font-weight:700; cursor:pointer;">DONE <span class="sort-icon" id="th-sort-progress"></span></th>
+                  <th class="sortable-th" data-sort-key="score" style="padding:6px 6px; text-align:center; font-size:12px; font-weight:700; cursor:pointer;">RATE <span class="sort-icon" id="th-sort-score"></span></th>
+                  <th class="sortable-th" data-sort-key="alarm" style="padding:6px 6px; text-align:center; font-size:12px; font-weight:700; cursor:pointer;">ALARM <span class="sort-icon" id="th-sort-alarm"></span></th>
+                  <th style="padding:6px 4px; text-align:center; font-size:12px; font-weight:700;">EXPEL</th>
                 </tr>
               </thead>
               <tbody id="live-modal-table-body">
@@ -1719,10 +1719,10 @@ export function renderThemeAnalyticsColumn(theme, questions = []) {
         </span>
         <span class="analytics-card-count" style="font-size: 12px; color: var(--admin-text-muted, #94a3b8); font-weight: normal; flex-shrink: 0;">${countLabel}</span>
       </div>
-      <div class="analytics-table-wrap" style="flex: 1 1 0 !important; min-height: 0 !important; height: 100% !important; overflow-y: auto !important; overflow-x: hidden !important; position: relative !important; border: 1px solid rgba(255,255,255,0.06); border-radius: 6px;">
-        <table class="table" style="width: 100%; border-collapse: collapse; font-size: 12px; display: table; margin: 0; table-layout: fixed;">
+      <div class="table-wrap analytics-table-wrap" style="flex: 1 1 0 !important; min-height: 0 !important; height: 100% !important; overflow-y: auto !important; overflow-x: hidden !important; position: relative !important; border-radius: 6px;">
+        <table class="table admin-standard-table" style="width: 100%; border-collapse: collapse; font-size: 12px; display: table; margin: 0; table-layout: fixed;">
           <thead>
-            <tr style="background: #1e293b; border-bottom: 1px solid rgba(255,255,255,0.1);">
+            <tr>
               <th style="position: sticky; top: 0; background: var(--admin-header-bg, #1e293b); z-index: 5; padding: 6px 8px; text-align: center; font-size: 12px; color: #94a3b8; text-transform: uppercase; white-space: nowrap !important; font-weight: 700; overflow: hidden; text-overflow: ellipsis;">TARGET</th>
               <th style="position: sticky; top: 0; background: var(--admin-header-bg, #1e293b); z-index: 5; padding: 6px 8px; text-align: center; font-size: 12px; color: #94a3b8; text-transform: uppercase; white-space: nowrap !important; font-weight: 700; overflow: hidden; text-overflow: ellipsis;">MISTAKE</th>
               <th style="position: sticky; top: 0; background: var(--admin-header-bg, #1e293b); z-index: 5; padding: 6px 4px; text-align: center; font-size: 12px; color: #94a3b8; text-transform: uppercase; white-space: nowrap !important; font-weight: 700; width: 50px;">COUNT</th>

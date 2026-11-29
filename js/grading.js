@@ -1467,7 +1467,7 @@ export const DEFAULT_INTERFACE_SYSTEM = Object.freeze({
   colors: { ...DEFAULT_COLOR_SYSTEM },
   typography: {
     fontSans: "'Inter', sans-serif",
-    fontMono: "'JetBrains Mono', 'Fira Code', monospace",
+    fontMono: "'Inter', sans-serif",
     text1: '#ffffff',
     text2: '#e2e8f0',
     text3: '#94a3b8'

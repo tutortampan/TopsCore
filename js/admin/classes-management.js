@@ -884,7 +884,7 @@ export async function loadClassLearningPath(classId) {
           key: 'order', label: 'CODE', sortable: true, align: 'center', width: '205px',
           render: (val, row) => {
             if (row.shellCode) {
-              return `<span style="font-size:12px; color:var(--clr-text-2, #cbd5e1); font-family:var(--font-mono, monospace); font-weight:500; white-space:nowrap;" title="${escapeHtml(row.shellCode)}">${escapeHtml(row.shellCode)}</span>`;
+              return `<span style="font-size:12px; color:var(--clr-text-2, #cbd5e1); font-family: var(--font-body, 'Inter', sans-serif); font-weight:500; white-space:nowrap;" title="${escapeHtml(row.shellCode)}">${escapeHtml(row.shellCode)}</span>`;
             }
             return `<span style="font-size:12px; color:var(--clr-text-3, #94a3b8); font-weight:500; white-space:nowrap;">${row.order}</span>`;
           }
@@ -898,7 +898,7 @@ export async function loadClassLearningPath(classId) {
           key: 'prereq', label: 'PREREQUISITE', sortable: true, align: 'center', width: '205px',
           render: (val, row) => {
              if(!row.prereq || row.prereq === '-') return `<span style="color:var(--clr-text-3); font-size:12px;">—</span>`;
-             return `<div style="font-size:12px; color:var(--clr-text-2, #cbd5e1); font-family:var(--font-mono, monospace); font-weight:500; white-space:nowrap;" title="${escapeHtml(row.prereq)}">${escapeHtml(row.prereq)}</div>`;
+             return `<div style="font-size:12px; color:var(--clr-text-2, #cbd5e1); font-family: var(--font-body, 'Inter', sans-serif); font-weight:500; white-space:nowrap;" title="${escapeHtml(row.prereq)}">${escapeHtml(row.prereq)}</div>`;
           }
         },
         {

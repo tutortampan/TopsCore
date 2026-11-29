@@ -1530,7 +1530,7 @@ body.test-page #fixed-bottom-area {
   display: flex !important;
   align-items: center !important;
   justify-content: center !important;
-  font-family: 'JetBrains Mono', monospace !important;
+  font-family: 'Inter', sans-serif !important;
   font-size: 12px !important;
   font-weight: 700 !important;
   border-radius: 8px !important;
@@ -2837,7 +2837,7 @@ div:has(> a[href*="netlify.com"]) {
   border: 1.5px solid var(--grade-d, #FF8C00);
   border-radius: 8px;
   color: var(--grade-d, #FF8C00);
-  font-family: monospace;
+  font-family: 'Inter', sans-serif;
   font-size: clamp(14px, 3.2vw, 16px);
   font-weight: 800;
   padding: 4px 10px;

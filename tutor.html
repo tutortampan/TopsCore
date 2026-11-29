@@ -44,29 +44,6 @@
       <span class="toast-msg" id="tutor-toast-msg">Notification message</span>
     </div>
 
-    <!-- Sub-View Swipe Indicator Bar (Top of Workspace) -->
-    <div class="tutor-sub-header-bar" id="tutor-sub-header-bar">
-      <!-- Study Area Sub-View (ATTENDANCE ⇄ SCORES) -->
-      <div class="sub-view-group" id="sub-group-study">
-        <button type="button" class="btn-sub-view active" id="sub-btn-attendance">ATTENDANCE</button>
-        <div class="swipe-dots-wrap" title="Swipe left or right to switch views">
-          <span class="swipe-dot active" id="dot-study-att"></span>
-          <span class="swipe-dot" id="dot-study-scr"></span>
-        </div>
-        <button type="button" class="btn-sub-view" id="sub-btn-scores">SCORES</button>
-      </div>
-
-      <!-- English Area Sub-View (FINES ⇄ PAYMENT) -->
-      <div class="sub-view-group hidden" id="sub-group-english" style="display:none;">
-        <button type="button" class="btn-sub-view active" id="sub-btn-fines">FINES</button>
-        <div class="swipe-dots-wrap" title="Swipe left or right to switch views">
-          <span class="swipe-dot active" id="dot-eng-fin"></span>
-          <span class="swipe-dot" id="dot-eng-pay"></span>
-        </div>
-        <button type="button" class="btn-sub-view" id="sub-btn-payment">PAYMENT</button>
-      </div>
-    </div>
-
     <!-- Scrollable Blade Viewport -->
     <main class="tutor-blade-container" id="tutor-blade-container">
 
@@ -492,7 +469,7 @@
           </div>
           <div style="background:rgba(0,0,0,0.4); border:1px solid rgba(255,255,255,0.12); border-radius:8px; padding:10px 16px; width:100%; box-sizing:border-box;">
             <div style="font-size: 12px; color:#94a3b8; font-weight:700; text-transform:uppercase; letter-spacing:0.05em;">6-CHAR CHECK-IN PIN:</div>
-            <div id="modal-qris-pin-text" style="font-size:22px; font-weight:900; color:#38bdf8; font-family:monospace; letter-spacing:0.12em; margin:4px 0;">--</div>
+            <div id="modal-qris-pin-text" style="font-size:22px; font-weight:900; color:#38bdf8; font-family: 'Inter', sans-serif; letter-spacing:0.12em; margin:4px 0;">--</div>
             <div id="modal-qris-countdown" style="font-size: 12px; color:#cbd5e1; font-weight:600;">Rotating in 30s</div>
           </div>
         </div>
@@ -518,12 +495,28 @@
       </div>
     </div>
 
-    <!-- Bottom Level Selector Bar (1st | 2nd | 3rd) - 30px Locked Height SSOT -->
-    <nav class="tutor-bottom-level-bar" id="tutor-bottom-level-bar" role="navigation" aria-label="Level Selector">
-      <button type="button" class="btn-bottom-level btn-level-pill lvl-1 active" data-level="1" id="btn-bottom-lvl-1" title="1st Level">1st</button>
-      <button type="button" class="btn-bottom-level btn-level-pill lvl-2" data-level="2" id="btn-bottom-lvl-2" title="2nd Level">2nd</button>
-      <button type="button" class="btn-bottom-level btn-level-pill lvl-3" data-level="3" id="btn-bottom-lvl-3" title="3rd Level">3rd</button>
-    </nav>
+    <!-- Sub-View Swipe Indicator Bar (Positioned directly above Study/English Area Dock) -->
+    <div class="tutor-sub-header-bar" id="tutor-sub-header-bar">
+      <!-- Study Area Sub-View (ATTENDANCE ⇄ SCORES) -->
+      <div class="sub-view-group" id="sub-group-study">
+        <button type="button" class="btn-sub-view active" id="sub-btn-attendance">ATTENDANCE</button>
+        <div class="swipe-dots-wrap" title="Swipe left or right to switch views">
+          <span class="swipe-dot active" id="dot-study-att"></span>
+          <span class="swipe-dot" id="dot-study-scr"></span>
+        </div>
+        <button type="button" class="btn-sub-view" id="sub-btn-scores">SCORES</button>
+      </div>
+
+      <!-- English Area Sub-View (FINES ⇄ PAYMENT) -->
+      <div class="sub-view-group hidden" id="sub-group-english" style="display:none;">
+        <button type="button" class="btn-sub-view active" id="sub-btn-fines">FINES</button>
+        <div class="swipe-dots-wrap" title="Swipe left or right to switch views">
+          <span class="swipe-dot active" id="dot-eng-fin"></span>
+          <span class="swipe-dot" id="dot-eng-pay"></span>
+        </div>
+        <button type="button" class="btn-sub-view" id="sub-btn-payment">PAYMENT</button>
+      </div>
+    </div>
 
     <!-- Bottom Master Switcher Dock (STUDY AREA | ENGLISH AREA) -->
     <nav class="tutor-master-dock" id="tutor-master-dock" role="navigation" aria-label="Main Work Area">

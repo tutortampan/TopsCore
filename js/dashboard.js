@@ -4049,7 +4049,7 @@ import { fetchStudentClasses, fetchStudentProgress, fetchTestsForStudentClass, f
           <div class="table-wrap" style="width:100%; overflow-x:auto;">
             <table class="topscore-table" style="width:100%; border-collapse:collapse; font-size:12px; text-align:left;">
               <thead>
-                <tr style="background:var(--clr-surface-elevated); height:30px;">
+                <tr style="background:var(--clr-surface-elevated); height:30px; border-bottom:2px solid var(--clr-border, rgba(255, 255, 255, 0.28));">
                   <th style="padding:6px 10px; color:var(--clr-text-3); width:40px; text-align:center;">NO</th>
                   <th style="padding:6px 10px; color:var(--clr-text-1);">ASSESSMENT INSTRUMENT</th>
                   <th style="padding:6px 10px; color:var(--clr-text-2); text-align:center; width:90px;">TYPE</th>

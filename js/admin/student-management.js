@@ -928,7 +928,7 @@ export async function renderStudents(area, options = {}) {
     // Build authoritative 3-Step academic assessment summaries
     const stepSummaries = {};
     [1, 2, 3].forEach(stepNum => {
-      // 1. Vocab NA (Strictly preserve existing system test attempts)
+      // 1. Vocab NA (Strictly preserve existing system test attempts, with per-week fallback to academicMap)
       let naVocab = null;
       const vocabCode = `CAMP-${stepNum}VOCAB`;
       let vocabClass = null;
@@ -938,12 +938,17 @@ export async function renderStudents(area, options = {}) {
           break;
         }
       }
-      if (vocabClass && perClassFinal.has(vocabClass.id)) {
-        const cs = perClassFinal.get(vocabClass.id);
-        const themeScores = Object.values(cs.themeScores || {}).filter(v => typeof v === 'number');
-        if (themeScores.length > 0) {
-          naVocab = Math.round((themeScores.reduce((a, b) => a + b, 0) / themeScores.length) * 100) / 100;
+      const csVocab = (vocabClass && perClassFinal.has(vocabClass.id)) ? perClassFinal.get(vocabClass.id) : null;
+      const vocabWeekScores = ['A', 'B', 'C', 'D'].map((tc, idx) => {
+        if (csVocab?.themeScores && typeof csVocab.themeScores[tc] === 'number') {
+          return csVocab.themeScores[tc];
         }
+        const itm = sAcademicMap.get(`${stepNum}:VOCABULARY:W${idx + 1}`);
+        return itm?.percentage != null ? Number(itm.percentage) : null;
+      }).filter(v => typeof v === 'number');
+
+      if (vocabWeekScores.length > 0) {
+        naVocab = Math.round((vocabWeekScores.reduce((a, b) => a + b, 0) / vocabWeekScores.length) * 100) / 100;
       }
       if (naVocab == null) {
         const vKey = `${stepNum}:VOCABULARY:NA`;
@@ -1062,6 +1067,44 @@ export async function renderStudents(area, options = {}) {
         rowObj[`_camp_fourth_${stepNum}_na`] = sum.naFourth ?? -1;
         rowObj[`_camp_spk_${stepNum}_na`] = sum.naSpeak ?? -1;
       }
+      const fourthCode = stepNum === 1 ? 'BASIC' : (stepNum === 2 ? 'GFS' : 'PRONUNCIATION');
+      ['u1', 'u2'].forEach(u => {
+        const itm = sAcademicMap.get(`${stepNum}:${fourthCode}:${u.toUpperCase()}`);
+        rowObj[`_camp_fourth_${stepNum}_${u}`] = itm?.raw_score != null ? Number(itm.raw_score) : -1;
+      });
+      const vPt = sAcademicMap.get(`${stepNum}:VOCABULARY:PT`);
+      rowObj[`_camp_vcb_${stepNum}_pt`] = vPt?.raw_score != null ? Number(vPt.raw_score) : -1;
+      const vocabCode = `CAMP-${stepNum}VOCAB`;
+      let vocabClass = null;
+      for (const c of classesMap.values()) {
+        if ((c.code || '').toUpperCase().replace(/^CMP-/, 'CAMP-') === vocabCode) {
+          vocabClass = c;
+          break;
+        }
+      }
+      const csVocab = (vocabClass && perClassFinal.has(vocabClass.id)) ? perClassFinal.get(vocabClass.id) : null;
+      ['A', 'B', 'C', 'D'].forEach((tc, idx) => {
+        const wKey = `W${idx + 1}`;
+        let sc = (csVocab?.themeScores && csVocab.themeScores[tc] != null) ? Number(csVocab.themeScores[tc]) : null;
+        if (sc == null) {
+          const itm = sAcademicMap.get(`${stepNum}:VOCABULARY:${wKey}`);
+          if (itm?.percentage != null) sc = Number(itm.percentage);
+        }
+        rowObj[`_camp_vcb_${stepNum}_${wKey.toLowerCase()}`] = sc ?? -1;
+      });
+      ['w1', 'w2', 'w3', 'w4'].forEach(w => {
+        const itm = sAcademicMap.get(`${stepNum}:STORYTELLING:${w.toUpperCase()}`);
+        rowObj[`_camp_stt_${stepNum}_${w}`] = itm?.raw_score != null ? Number(itm.raw_score) : -1;
+      });
+      ['pt', 'u1', 'u2'].forEach(k => {
+        const itm = sAcademicMap.get(`${stepNum}:GRAMMAR:${k.toUpperCase()}`);
+        rowObj[`_camp_grm_${stepNum}_${k}`] = itm?.raw_score != null ? Number(itm.raw_score) : -1;
+      });
+      const spkKeys = stepNum === 1 ? ['pt', 'u1', 'u2', 'practice'] : (stepNum === 2 ? ['pt', 'u1', 'u2'] : ['pt', 'u1', 'u2', 'u3']);
+      spkKeys.forEach(k => {
+        const itm = sAcademicMap.get(`${stepNum}:SPEAKING:${k.toUpperCase()}`);
+        rowObj[`_camp_spk_${stepNum}_${k}`] = itm?.raw_score != null ? Number(itm.raw_score) : -1;
+      });
     });
     if (sFinalExam) {
       rowObj['_fe_ex_tot'] = sFinalExam.examiner_total ?? -1;
@@ -1449,7 +1492,7 @@ export async function renderStudents(area, options = {}) {
     if (isRaportTabActive && isCampProgram) {
       levelSwitcherHtml = `
       <div class="raport-page-switcher" style="display:inline-flex;align-items:stretch;height:32px;background:#0b1324;border:1px solid #334155;border-radius:6px;overflow:hidden;box-sizing:border-box;margin-right:8px;">
-        <span style="font-size: 12px;font-weight:800;color:var(--primary-tactical, #38bdf8);letter-spacing:0.05em;display:flex;align-items:center;padding:0 8px;border-right:1px solid #334155;background:rgba(255,255,255,0.02);">RAPORT:</span>
+        <span style="font-size: 12px;font-weight:800;color:var(--primary-tactical, #38bdf8);letter-spacing:0.05em;display:flex;align-items:center;padding:0 8px;border-right:1px solid #334155;background:rgba(255,255,255,0.02);">REPORT:</span>
         <button type="button" class="btn btn-sm" onclick="event.stopPropagation();if(typeof window._switchRaportPage==='function')window._switchRaportPage(1);" style="border:none;border-right:1px solid #334155;border-radius:0;height:100%;padding:0 12px;font-size:12px;font-weight:900;cursor:pointer;transition:all 0.15s ease;display:flex;align-items:center;justify-content:center;${window._raportPage === 1 ? 'background:var(--grade-b, #95ff00);color:#090d16;box-shadow:inset 0 0 4px rgba(0,0,0,0.2);' : 'background:transparent;color:#94a3b8;'}" title="1st Level Raport (5 Classes)">1st</button>
         <button type="button" class="btn btn-sm" onclick="event.stopPropagation();if(typeof window._switchRaportPage==='function')window._switchRaportPage(2);" style="border:none;border-right:1px solid #334155;border-radius:0;height:100%;padding:0 12px;font-size:12px;font-weight:900;cursor:pointer;transition:all 0.15s ease;display:flex;align-items:center;justify-content:center;${window._raportPage === 2 ? 'background:var(--grade-b, #95ff00);color:#090d16;box-shadow:inset 0 0 4px rgba(0,0,0,0.2);' : 'background:transparent;color:#94a3b8;'}" title="2nd Level Raport (5 Classes)">2nd</button>
         <button type="button" class="btn btn-sm" onclick="event.stopPropagation();if(typeof window._switchRaportPage==='function')window._switchRaportPage(3);" style="border:none;border-radius:0;height:100%;padding:0 12px;font-size:12px;font-weight:900;cursor:pointer;transition:all 0.15s ease;display:flex;align-items:center;justify-content:center;${window._raportPage === 3 ? 'background:var(--grade-b, #95ff00);color:#090d16;box-shadow:inset 0 0 4px rgba(0,0,0,0.2);' : 'background:transparent;color:#94a3b8;'}" title="3rd Level Raport (5 Classes)">3rd</button>
@@ -1734,7 +1777,7 @@ export async function renderStudents(area, options = {}) {
           <td class="fw-600 text-sm" style="color:var(--clr-text-1);">
             <div style="display:flex;align-items:center;gap:6px;">
               <span>${escapeHtml(r.testTitle || '—')}</span>
-              ${r.shellCode ? `<span style="font-size:12px;color:#94a3b8;font-family:var(--font-mono, monospace);text-shadow:none;">${escapeHtml(r.shellCode)}</span>` : ''}
+              ${r.shellCode ? `<span style="font-size:12px;color:#94a3b8;font-family: var(--font-body, 'Inter', sans-serif);text-shadow:none;">${escapeHtml(r.shellCode)}</span>` : ''}
             </div>
           </td>
           <td class="text-center">
@@ -2600,7 +2643,7 @@ export async function renderStudents(area, options = {}) {
           <tr style="border-bottom: 1px solid #e2e8f0;" data-step="${stepNum}" data-subject="${sub.code}">
             <td style="padding: 10px 14px; font-weight: 700; color: #0f172a; font-size: 14px; line-height: 1.35;">
               ${escapeHtml(sub.name)}
-              <span style="display:block;font-size: 12px;color:#64748b;font-weight:600;font-family:monospace;">${escapeHtml(sub.classCode)}</span>
+              <span style="display:block;font-size: 12px;color:#64748b;font-weight:600;font-family: 'Inter', sans-serif;">${escapeHtml(sub.classCode)}</span>
             </td>
             <td style="padding: 10px 10px; text-align: center;">
               <div class="dossier-normal-view">
@@ -2812,7 +2855,7 @@ export async function renderStudents(area, options = {}) {
         <div style="margin-top:20px;padding:18px 20px;background:#f8fafc;border:1.5px solid #cbd5e1;border-radius:8px;">
           <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
             <h4 style="margin:0;font-size: 16px;font-weight:800;color:#0f172a;text-transform:uppercase;letter-spacing:0.04em;">Final Examination & Certificate Transcript</h4>
-            <span style="font-family:monospace;font-size:12px;font-weight:700;color:#38bdf8;background:rgba(56,189,248,0.08);padding:4px 10px;border-radius:4px;border:1px solid rgba(56,189,248,0.25);">${fe.certificate_nis || 'CEC/M/...'}</span>
+            <span style="font-family: 'Inter', sans-serif;font-size:12px;font-weight:700;color:#38bdf8;background:rgba(56,189,248,0.08);padding:4px 10px;border-radius:4px;border:1px solid rgba(56,189,248,0.25);">${fe.certificate_nis || 'CEC/M/...'}</span>
           </div>
           <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(160px, 1fr));gap:12px;">
             <div style="background:#ffffff;border:1px solid #e2e8f0;border-radius:6px;padding:10px 12px;box-shadow:0 1px 3px rgba(0,0,0,0.04);">
@@ -2871,24 +2914,24 @@ export async function renderStudents(area, options = {}) {
 
         <div id="student-certificate-sheet-wrap" style="display:flex; flex-direction:column; gap:28px;">
           <!-- PAGE 1: OFFICIAL CERTIFICATE OF ACHIEVEMENT (A4 Landscape Ratio) -->
-          <div class="certificate-page-front" style="background:#fdfbf7; color:#0f172a; border-radius:8px; padding:40px 48px; box-shadow:0 8px 32px rgba(0,0,0,0.5); width:100%; max-width:820px; margin:0 auto; box-sizing:border-box; border:2.5px solid #b45309; outline:8px solid var(--grade-c, #ffff00); outline-offset:-14px; position:relative; font-family:'Times New Roman', Georgia, serif; text-align:center;">
+          <div class="certificate-page-front" style="background:#fdfbf7; color:#0f172a; border-radius:8px; padding:40px 48px; box-shadow:0 8px 32px rgba(0,0,0,0.5); width:100%; max-width:820px; margin:0 auto; box-sizing:border-box; border:2.5px solid #b45309; outline:8px solid var(--grade-c, #ffff00); outline-offset:-14px; position:relative; font-family:'Inter', sans-serif; text-align:center;">
             
             <!-- Legal Authority Header -->
             <div style="margin-bottom:12px;">
               <div style="font-family:'Inter', sans-serif; font-size: 12px; font-weight:800; color:#78350f; letter-spacing:0.12em; text-transform:uppercase;">LEMBAGA KURSUS DAN PELATIHAN</div>
-              <h2 style="font-family:Georgia, serif; font-size:24px; font-weight:900; color:#0f172a; letter-spacing:0.06em; margin:4px 0 2px; text-transform:uppercase;">CAKE ENGLISH COURSE (CEC)</h2>
+              <h2 style="font-family:'Inter', sans-serif; font-size:24px; font-weight:900; color:#0f172a; letter-spacing:0.06em; margin:4px 0 2px; text-transform:uppercase;">CAKE ENGLISH COURSE (CEC)</h2>
               <div style="font-family:'Inter', sans-serif; font-size: 12px; font-weight:700; color:#64748b; letter-spacing:0.03em;">Kampoeng Pare Mataram &bull; NPSN K5669268 &bull; No. P PAUD PNF 421.9/3768/Disdik.B2/XI/2022</div>
               <div style="font-family:'Inter', sans-serif; font-size: 12px; color:#64748b; margin-top:2px;">Jl. Abdul Kadir Munsyi No.16, Punia, Kec. Mataram, Kota Mataram, Nusa Tenggara Barat</div>
               <hr style="border:none; border-top:1.5px solid #b45309; width:65%; margin:12px auto 14px;">
             </div>
 
             <!-- Certificate Title & Serial -->
-            <h1 style="font-family:Georgia, serif; font-size:28px; font-weight:900; color:#b45309; text-transform:uppercase; letter-spacing:0.08em; margin:8px 0 4px;">CERTIFICATE OF ACHIEVEMENT</h1>
-            <div style="font-family:monospace; font-size:12px; font-weight:800; color:#64748b; letter-spacing:0.05em; margin-bottom:16px;">Certificate No: ${escapeHtml(certNis)}</div>
+            <h1 style="font-family:'Inter', sans-serif; font-size:28px; font-weight:900; color:#b45309; text-transform:uppercase; letter-spacing:0.08em; margin:8px 0 4px;">CERTIFICATE OF ACHIEVEMENT</h1>
+            <div style="font-family: 'Inter', sans-serif; font-size:12px; font-weight:800; color:#64748b; letter-spacing:0.05em; margin-bottom:16px;">Certificate No: ${escapeHtml(certNis)}</div>
 
             <!-- Certification Body -->
-            <div style="font-family:Georgia, serif; font-style:italic; font-size:14px; color:#475569; margin-bottom:6px;">This is to certify that</div>
-            <h2 style="font-family:Georgia, serif; font-size:26px; font-weight:900; color:#0f172a; text-transform:uppercase; letter-spacing:0.04em; margin:6px 0 4px;">${escapeHtml(rec.displayName || rec.name)}</h2>
+            <div style="font-family:'Inter', sans-serif; font-style:italic; font-size:14px; color:#475569; margin-bottom:6px;">This is to certify that</div>
+            <h2 style="font-family:'Inter', sans-serif; font-size:26px; font-weight:900; color:#0f172a; text-transform:uppercase; letter-spacing:0.04em; margin:6px 0 4px;">${escapeHtml(rec.displayName || rec.name)}</h2>
             
             <div style="font-family:'Inter', sans-serif; font-size:12px; font-weight:600; color:#334155; margin-bottom:14px;">
               Place, Date of Birth: <strong>${escapeHtml(rec.birthplace || 'Mataram')}, ${formatDobEnglish(rec.birth_date)}</strong> &nbsp;|&nbsp; Religion: <strong>${escapeHtml(rec.religion || 'Islam')}</strong>
@@ -2901,7 +2944,7 @@ export async function renderStudents(area, options = {}) {
             <!-- Standing Pill -->
             <div style="display:inline-flex; align-items:center; gap:8px; background:#fffbeb; border:1.5px solid #fde68a; border-radius:6px; padding:6px 18px; margin:8px auto 20px;">
               <span style="font-family:'Inter', sans-serif; font-size:12px; font-weight:700; color:#78350f; text-transform:uppercase;">Overall Standing:</span>
-              <strong style="font-family:Georgia, serif; font-size:16px; font-weight:900; color:#b45309; text-transform:uppercase;">${escapeHtml(fe?.practice_predicate || 'EXCELLENT')}</strong>
+              <strong style="font-family:'Inter', sans-serif; font-size:16px; font-weight:900; color:#b45309; text-transform:uppercase;">${escapeHtml(fe?.practice_predicate || 'EXCELLENT')}</strong>
             </div>
 
             <div style="text-align:right; font-family:'Inter', sans-serif; font-size:12px; font-weight:600; color:#475569; margin-bottom:24px; padding-right:16px;">
@@ -2948,7 +2991,7 @@ export async function renderStudents(area, options = {}) {
             <!-- Student Metadata Strip -->
             <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:6px; padding:12px 16px; margin-bottom:18px; font-size: 12px;">
               <div><span style="color:#64748b; font-weight:600;">Full Name:</span> <strong style="color:#0f172a; text-transform:uppercase;">${escapeHtml(rec.displayName || rec.name)}</strong></div>
-              <div><span style="color:#64748b; font-weight:600;">Certificate NIS:</span> <strong style="color:#38bdf8; font-family:monospace;">${escapeHtml(certNis)}</strong></div>
+              <div><span style="color:#64748b; font-weight:600;">Certificate NIS:</span> <strong style="color:#38bdf8; font-family: 'Inter', sans-serif;">${escapeHtml(certNis)}</strong></div>
               <div><span style="color:#64748b; font-weight:600;">Place, DOB:</span> <strong style="color:#0f172a;">${escapeHtml(rec.birthplace || 'Mataram')}, ${formatDobEnglish(rec.birth_date)}</strong></div>
               <div><span style="color:#64748b; font-weight:600;">Program:</span> <strong style="color:#0f172a;">CEC Camp Intensive Program</strong></div>
             </div>
@@ -3953,8 +3996,8 @@ export async function renderStudents(area, options = {}) {
         headerTitle: `${fourthCode} ${exLabel} (Min ${fourthMin} / Max ${fourthTarget})`,
         sortable: true,
         align: 'center',
-        width: '58px',
-        minWidth: '52px',
+        width: '62px',
+        minWidth: '58px',
         render: (row) => {
           const itm = row.academicMap?.get(`${sNum}:${fourthCode}:${uKey}`);
           const raw = itm?.raw_score != null ? itm.raw_score : '';
@@ -4024,12 +4067,12 @@ export async function renderStudents(area, options = {}) {
       render: (row) => {
         const itm = row.academicMap?.get(`${sNum}:VOCABULARY:PT`);
         const raw = itm?.raw_score != null ? itm.raw_score : '';
-        const pct = itm?.percentage != null ? itm.percentage : (raw !== '' ? (raw / 30) * 100 : null);
+        const pct = itm?.percentage != null ? itm.percentage : (raw !== '' ? (raw / vocabPtMax) * 100 : null);
         const displayVal = raw !== '' ? raw : '—';
         const color = pct != null && typeof getGradeColorByScore === 'function' ? getGradeColorByScore(pct) : 'var(--clr-text-3)';
         return `
           <div class="student-cell-view" style="display:flex;align-items:center;justify-content:center;">
-            <span style="font-size:12px;font-weight:600;color:${color} !important;font-variant-numeric:tabular-nums;" title="Vocabulary PT: ${displayVal} / 30 wds">${displayVal}</span>
+            <span style="font-size:12px;font-weight:600;color:${color} !important;font-variant-numeric:tabular-nums;" title="Vocabulary PT: ${displayVal} / ${vocabPtMax} wds">${displayVal}</span>
           </div>
           <input type="number"
             class="student-inline-input student-inline-academic-input text-center"
@@ -4039,7 +4082,7 @@ export async function renderStudents(area, options = {}) {
             data-subject="VOCABULARY"
             data-type="DIAGNOSTIC"
             data-key="PT"
-            data-target="30"
+            data-target="${vocabPtMax}"
             min="0"
             max="100"
             step="1"
@@ -4071,8 +4114,8 @@ export async function renderStudents(area, options = {}) {
         headerTitle: `Vocabulary ${exLabel} (Theme ${tc}${sNum !== 3 ? ` · Min ${vocabMinMap[wKey]} / Max ${vocabMaxMap[wKey]}` : ''})`,
         sortable: true,
         align: 'center',
-        width: '52px',
-        minWidth: '48px',
+        width: '66px',
+        minWidth: '62px',
         render: (row) => {
           let score = null;
           if (vocabClass && row.perClassFinal?.has(vocabClass.id)) {
@@ -4202,12 +4245,12 @@ export async function renderStudents(area, options = {}) {
       render: (row) => {
         const itm = row.academicMap?.get(`${sNum}:GRAMMAR:PT`);
         const raw = itm?.raw_score != null ? itm.raw_score : '';
-        const pct = itm?.percentage != null ? itm.percentage : (raw !== '' ? (raw / 25) * 100 : null);
+        const pct = itm?.percentage != null ? itm.percentage : (raw !== '' ? (raw / gramPtMax) * 100 : null);
         const displayVal = raw !== '' ? raw : '—';
         const color = pct != null && typeof getGradeColorByScore === 'function' ? getGradeColorByScore(pct) : 'var(--clr-text-3)';
         return `
           <div class="student-cell-view" style="display:flex;align-items:center;justify-content:center;">
-            <span style="font-size:12px;font-weight:600;color:${color} !important;font-variant-numeric:tabular-nums;" title="Grammar PT: ${displayVal} / 25 pts">${displayVal}</span>
+            <span style="font-size:12px;font-weight:600;color:${color} !important;font-variant-numeric:tabular-nums;" title="Grammar PT: ${displayVal} / ${gramPtMax} pts">${displayVal}</span>
           </div>
           <input type="number"
             class="student-inline-input student-inline-academic-input text-center"
@@ -4217,9 +4260,9 @@ export async function renderStudents(area, options = {}) {
             data-subject="GRAMMAR"
             data-type="DIAGNOSTIC"
             data-key="PT"
-            data-target="25"
+            data-target="${gramPtMax}"
             min="0"
-            max="25"
+            max="${gramPtMax}"
             step="1"
             value="${raw}"
             placeholder="—"
@@ -4241,8 +4284,8 @@ export async function renderStudents(area, options = {}) {
         headerTitle: `Grammar ${exLabel} (Min ${gMin} / Max ${gMax})`,
         sortable: true,
         align: 'center',
-        width: '58px',
-        minWidth: '52px',
+        width: '62px',
+        minWidth: '58px',
         render: (row) => {
           const itm = row.academicMap?.get(`${sNum}:GRAMMAR:${uKey}`);
           const raw = itm?.raw_score != null ? itm.raw_score : '';
@@ -4676,7 +4719,7 @@ export async function renderStudents(area, options = {}) {
         const display = nis || '—';
         return `
           <div class="student-cell-view" style="display:flex;align-items:center;justify-content:center;">
-            <span style="font-family:var(--fm-font-mono, monospace);font-size: 12px;font-weight:600;color:var(--clr-text-2);white-space:nowrap;" title="Certificate NIS: ${display}">${display}</span>
+            <span style="font-family: var(--fm-font-sans, 'Inter', sans-serif);font-size: 12px;font-weight:600;color:var(--clr-text-2);white-space:nowrap;" title="Certificate NIS: ${display}">${display}</span>
           </div>
           <input type="text"
             class="student-inline-input student-inline-final-input text-center"
@@ -5187,7 +5230,7 @@ export async function renderStudents(area, options = {}) {
     searchKeys: (isRaportView || isFinalExamView) ? ['levelName', 'displayName', 'name', 'pinDisplay', 'globalGrade'] : ['levelName', 'displayName', 'name', 'pinDisplay', 'province', 'city', 'district', 'village'],
     initialSortKey: 'displayName',
     initialSortAsc: true,
-    stickyActionCol: true,
+    stickyActionCol: (!isRaportView && !isFinalExamView),
     superHeaders: buildSuperHeaders(),
     sortComparator: (sortKey, direction, a, b) => {
       // Active students ALWAYS on top, inactive at bottom
@@ -5941,7 +5984,7 @@ export async function renderStudents(area, options = {}) {
           const valPin = hasPin ? rawPin : '';
           return `
             <div class="student-cell-view" style="display:flex; align-items:center; justify-content:center; width:100%; height:100%;">
-              <span style="font-family:var(--fm-font-mono, monospace); font-size:12px; font-weight:600; color:${pinColor}; letter-spacing:0.08em; font-variant-numeric:tabular-nums;" title="Student Personal PIN: ${escapeHtml(displayPin)}">
+              <span style="font-family: var(--fm-font-sans, 'Inter', sans-serif); font-size:12px; font-weight:600; color:${pinColor}; letter-spacing:0.08em; font-variant-numeric:tabular-nums;" title="Student Personal PIN: ${escapeHtml(displayPin)}">
                 ${escapeHtml(displayPin)}
               </span>
             </div>
@@ -5954,7 +5997,7 @@ export async function renderStudents(area, options = {}) {
               maxlength="10"
               inputmode="numeric"
               onclick="event.stopPropagation();"
-              style="text-align:center !important; font-family:var(--fm-font-mono, monospace) !important; font-size:12px; font-weight:600; letter-spacing:0.08em; color:#38bdf8 !important; width:100%; box-sizing:border-box;">
+              style="text-align:center !important; font-family: var(--fm-font-sans, 'Inter', sans-serif) !important; font-size:12px; font-weight:600; letter-spacing:0.08em; color:#38bdf8 !important; width:100%; box-sizing:border-box;">
           `;
         }
       },
@@ -6242,7 +6285,7 @@ export async function renderStudents(area, options = {}) {
               const speakKeys = spkSubKeys.map(k => s.academicMap.get(`${stepLevel}:SPEAKING:${k}`)).filter(x => x?.percentage != null);
               sum.naSpeak = speakKeys.length > 0 ? Math.round((speakKeys.reduce((acc, x) => acc + Number(x.percentage), 0) / speakKeys.length) * 100) / 100 : null;
             }
-            const validNAs = [sum.naVocab, sum.naStory, sum.naGram, sum.naFourth, sum.naSpeak].filter(v => typeof v === 'number');
+            const validNAs = (stepLevel === 3 ? [sum.naVocab, sum.naStory, sum.naGram, sum.naFourth, sum.naSpeak] : [sum.naVocab, sum.naStory, sum.naGram, sum.naSpeak]).filter(v => typeof v === 'number');
             sum.stepAvg = validNAs.length > 0 ? Math.round((validNAs.reduce((a, b) => a + b, 0) / validNAs.length) * 100) / 100 : null;
             sum.predicate = sum.stepAvg != null ? (typeof getCertificatePredicate === 'function' ? getCertificatePredicate(sum.stepAvg) : (sum.stepAvg >= 90 ? 'EXCELLENT' : sum.stepAvg >= 80 ? 'VERY GOOD' : sum.stepAvg >= 70 ? 'GOOD' : sum.stepAvg >= 60 ? 'ENOUGH' : 'LESS')) : '—';
 

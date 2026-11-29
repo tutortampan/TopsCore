@@ -21,7 +21,7 @@ async function renderExportQuestions(area) {
     <div class="section-header"><div><h2 class="section-title">Export Questions (Excel)</h2></div></div>
     <div class="glass-card p-8" style="max-width:640px;">
       <p class="text-muted mb-4">Export questions from a Test into an Excel workbook formatted with standard columns:</p>
-      <div class="mb-5 p-3 rounded" style="background:rgba(255,255,255,0.03);border:1px solid var(--clr-border);font-size: 12px;font-family:monospace;">
+      <div class="mb-5 p-3 rounded" style="background:rgba(255,255,255,0.03);border:1px solid var(--clr-border);font-size: 12px;font-family: 'Inter', sans-serif;">
         PROGRAM | CLASS | Class | LEVEL | TITLE | WEEK | DAY | TYPE | NO | QUESTION | ANSWER
       </div>
       <div class="form-group"><label class="form-label">Select Test to Export</label>

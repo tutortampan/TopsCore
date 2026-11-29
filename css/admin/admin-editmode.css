@@ -77,7 +77,7 @@ body.global-edit-mode-on .student-inline-select {
   display: block !important;
 }
 body.global-edit-mode-on .student-inline-pin-input {
-  font-family: var(--fm-font-mono, monospace) !important;
+  font-family: var(--fm-font-sans, 'Inter', sans-serif) !important;
   letter-spacing: 0.08em !important;
   color: #38bdf8 !important;
   text-align: center !important;

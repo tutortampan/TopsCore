@@ -1360,7 +1360,7 @@ async function loadDuplicateStudents(scope = 'all') {
 
             html += `
                   <tr style="height: 38px; min-height: 38px; border-bottom: 1px solid rgba(255, 255, 255, 0.06); ${isPrimary ? 'background: rgba(0, 192, 0, 0.12);' : ''}">
-                    <td style="padding: 0 10px; font-family: var(--fm-font-mono, monospace); font-size: 12px; color: #94a3b8; font-weight: 600; white-space: nowrap !important;">${student.id.substring(0,8)}...</td>
+                    <td style="padding: 0 10px; font-family: var(--fm-font-sans, 'Inter', sans-serif); font-size: 12px; color: #94a3b8; font-weight: 600; white-space: nowrap !important;">${student.id.substring(0,8)}...</td>
                     <td style="padding: 0 10px; font-size: 12px; white-space: nowrap !important; line-height: 38px;">
                       <strong style="color: #f8fafc; font-weight: 700; font-size: 12px;">${escapeHtml(progDisplay)}</strong>
                       ${levelDisplay ? ` <span style="color: var(--grade-star, #a855f7); font-weight: 600; font-size: 12px;">(${escapeHtml(levelDisplay)})</span>` : ''}
@@ -1528,7 +1528,7 @@ async function loadDuplicateQuestions() {
         group.candidates.forEach((q, qIdx) => {
           html += `
                 <tr style="${qIdx === 0 ? 'background:rgba(var(--grade-a-rgb, 0, 192, 0), 0.1);' : 'background:rgba(var(--grade-e-rgb, 255, 0, 0), 0.05);'} border-bottom:1px solid rgba(255,255,255,0.05);">
-                  <td style="padding:6px 4px; font-family:monospace;">${q.id.substring(0,8)}...</td>
+                  <td style="padding:6px 4px; font-family: 'Inter', sans-serif;">${q.id.substring(0,8)}...</td>
                   <td style="padding:6px 4px; font-weight:700;">#${q.question_order}</td>
                   <td style="padding:6px 4px;">${escapeHtml(q.answer_type)}</td>
                   <td style="padding:6px 4px;" class="fw-700 text-primary">${q.answersCount || 0}</td>

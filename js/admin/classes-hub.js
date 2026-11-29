@@ -658,8 +658,8 @@ export async function renderClassesHub(area) {
             ${gradingScale.map(g => `
               <div style="background:var(--admin-surface-subtle); border:1px solid var(--admin-border-subtle); border-top:2px solid ${g.color}; border-radius:4px; padding:4px 4px; display:flex; flex-direction:column; align-items:center; text-align:center; gap:1px;">
                 <div style="display:flex; align-items:center; gap:3px;">
-                  <span style="font-family:var(--fm-font-mono, monospace); font-size: 12px; font-weight:900; line-height:1; color:${g.color};">${g.symbol}</span>
-                  <span style="font-family:var(--fm-font-mono, monospace); font-size: 12px; font-weight:700; color:var(--admin-text-main);">${g.label}</span>
+                  <span style="font-family: var(--fm-font-sans, 'Inter', sans-serif); font-size: 12px; font-weight:900; line-height:1; color:${g.color};">${g.symbol}</span>
+                  <span style="font-family: var(--fm-font-sans, 'Inter', sans-serif); font-size: 12px; font-weight:700; color:var(--admin-text-main);">${g.label}</span>
                 </div>
                 <span style="font-size: 12px; font-weight:800; text-transform:uppercase; color:${g.color}; letter-spacing:0.03em;">${g.predicate}</span>
                 <span style="font-size: 12px; color:var(--admin-text-muted); line-height:1; white-space:nowrap;">${g.note}</span>
@@ -760,7 +760,7 @@ export async function renderClassesHub(area) {
               <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:6px; margin-bottom:4px;">
                 <div style="min-width:0; overflow:hidden;">
                   <div style="font-size:12px; font-weight:800; color:var(--admin-text-main); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(cls.name)}</div>
-                  <div style="font-family:var(--fm-font-mono, monospace); font-size: 12px; font-weight:700; color:var(--primary-tactical, #38bdf8); margin-top:1px;">${escapeHtml(effectiveCode)}</div>
+                  <div style="font-family: var(--fm-font-sans, 'Inter', sans-serif); font-size: 12px; font-weight:700; color:var(--primary-tactical, #38bdf8); margin-top:1px;">${escapeHtml(effectiveCode)}</div>
                 </div>
                 <div style="display:flex; flex-direction:column; align-items:flex-end; gap:2px; flex-shrink:0;">
                   <span style="font-size: 12px; font-weight:800; padding:1px 5px; border-radius:3px; background:var(--admin-surface-subtle); border:1px solid var(--admin-border-subtle); color:var(--admin-text-main); white-space:nowrap;">${escapeHtml(shortLvl)}</span>
@@ -842,7 +842,7 @@ export async function renderClassesHub(area) {
           : '<span class="text-xs text-muted">—</span>';
 
         const effectiveCode = getStandardClassCode(cls, lvl, prog);
-        const codeHtml  = `<span style="font-family:var(--fm-font-mono, monospace);font-size:12px;font-weight:600;letter-spacing:0.04em;color:#e2e8f0;">${escapeHtml(effectiveCode)}</span>`;
+        const codeHtml  = `<span style="font-family: var(--fm-font-sans, 'Inter', sans-serif);font-size:12px;font-weight:600;letter-spacing:0.04em;color:#e2e8f0;">${escapeHtml(effectiveCode)}</span>`;
         const studentCount = getEligibleStudentCountForClass(cls);
         const studentsHtml = studentCount > 0
           ? `<span style="color:var(--fm-text-primary);font-weight:600;font-size:12px;font-variant-numeric:tabular-nums;">${studentCount}</span>`

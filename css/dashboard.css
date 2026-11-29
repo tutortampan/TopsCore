@@ -932,6 +932,10 @@
   vertical-align: middle;
 }
 
+.profile-classes-table td:not(:last-child) {
+  border-right: 1px solid var(--clr-border, rgba(255, 255, 255, 0.06));
+}
+
 .profile-classes-table .class-name-cell {
   text-align: left;
   font-weight: 600;
@@ -1190,7 +1194,7 @@
 }
 
 #prof-pin-display {
-  font-family: var(--font-mono, monospace, sans-serif);
+  font-family: var(--font-body, 'Inter', sans-serif);
   font-size: 16px !important;
   font-weight: 800;
   letter-spacing: 3px;
@@ -2601,7 +2605,7 @@ body.dashboard-page .attend-matrix-week-row {
 body.dashboard-page .attend-matrix-week-label {
   width: 22px !important;
   min-width: 22px !important;
-  font-family: var(--fm-font-mono, 'JetBrains Mono', monospace) !important;
+  font-family: var(--fm-font-sans, 'Inter', sans-serif) !important;
   font-size: 12px !important;
   font-weight: 700 !important;
   color: #64748b !important;
@@ -2633,7 +2637,7 @@ body.dashboard-page .att-matrix-box {
 }
 
 body.dashboard-page .att-box-m-num {
-  font-family: var(--fm-font-mono, 'JetBrains Mono', monospace) !important;
+  font-family: var(--fm-font-sans, 'Inter', sans-serif) !important;
   font-size: 12px !important;
   font-weight: 700 !important;
   line-height: 1 !important;

@@ -412,58 +412,58 @@ export async function renderAcademicGradebook({ container, currentClass, student
   // Flatten cols for thead & tbody
   const allCols = [];
   schema.groups.forEach(g => {
-    g.cols.forEach(c => allCols.push({ ...c, groupTitle: g.title, groupColor: g.colorVar }));
+    g.cols.forEach((c, cIdx) => allCols.push({ ...c, groupTitle: g.title, groupColor: g.colorVar, isGroupEnd: cIdx === g.cols.length - 1 }));
   });
 
   // Build HTML Table Matrix (Strict Single Perimeter Ownership & 3-Tier Sticky Header with PTS | MIN | MAX)
   let html = `
-    <div class="academic-gradebook-wrapper table-wrap" style="flex:1 1 0; min-height:0; display:flex; flex-direction:column; overflow:auto; position:relative; background:var(--admin-surface-card); border-radius:6px; border:1px solid var(--admin-border-subtle);">
-      <table class="topscore-table gradebook-table" id="academic-gradebook-grid" style="width:max-content; min-width:100%; border-collapse:collapse; font-size:12px !important; text-align:left;">
-        <thead>
+    <div class="academic-gradebook-wrapper table-wrap" style="flex:1 1 0; min-height:0; display:flex; flex-direction:column; overflow:auto; position:relative; background:var(--admin-surface-card); border-radius:6px;">
+      <table class="topscore-table gradebook-table datagrid-table" id="academic-gradebook-grid" style="width:max-content; min-width:100%; border-collapse:collapse; font-size:12px !important; text-align:left;">
+        <thead class="datagrid-thead has-super-headers">
           <!-- TIER 1: GROUP SUPER-HEADERS (top:0, height:30px) -->
-          <tr style="position:sticky; top:0; z-index:11; background:var(--admin-header-bg, #0b1120);">
-            <th colspan="3" style="height:30px; padding:0 8px; font-size:12px; font-weight:800; text-transform:uppercase; letter-spacing:0.4px; border-bottom:1px solid rgba(255,255,255,0.15); border-right:1px solid rgba(255,255,255,0.15); color:#f8fafc; text-align:center; background:var(--admin-header-bg, #0b1120);">
+          <tr class="datagrid-super-header-row" style="position:sticky; top:0; z-index:11; background:var(--admin-header-bg, #0b1120);">
+            <th colspan="3" class="super-hdr super-hdr-divider" style="height:30px; padding:0 8px; font-size:12px; font-weight:800; text-transform:uppercase; letter-spacing:0.4px; color:#f8fafc; text-align:center; background:var(--admin-header-bg, #0b1120);">
               STUDENT DEMOGRAPHICS
             </th>
             ${schema.groups.map(g => {
               const gSpan = g.cols.reduce((acc, c) => acc + (c.min != null ? 3 : 2), 0);
               return `
-                <th colspan="${gSpan}" style="height:30px; padding:0 8px; font-size:12px; font-weight:800; text-transform:uppercase; letter-spacing:0.4px; border-bottom:1px solid rgba(255,255,255,0.15); border-right:1px solid rgba(255,255,255,0.15); color:var(${g.colorVar || '--primary-tactical'}); text-align:center; background:var(--admin-header-bg, #0b1120);">
+                <th colspan="${gSpan}" class="super-hdr super-hdr-divider" style="height:30px; padding:0 8px; font-size:12px; font-weight:800; text-transform:uppercase; letter-spacing:0.4px; color:var(${g.colorVar || '--primary-tactical'}); text-align:center; background:var(--admin-header-bg, #0b1120);">
                   ${escapeHtml(g.title)}
                 </th>
               `;
             }).join('')}
-            <th colspan="3" style="height:30px; padding:0 8px; font-size:12px; font-weight:800; text-transform:uppercase; letter-spacing:0.4px; border-bottom:1px solid rgba(255,255,255,0.15); color:#ffffff; text-align:center; background:var(--admin-header-bg, #0b1120);">
+            <th colspan="3" class="super-hdr" style="height:30px; padding:0 8px; font-size:12px; font-weight:800; text-transform:uppercase; letter-spacing:0.4px; color:#ffffff; text-align:center; background:var(--admin-header-bg, #0b1120);">
               SUBJECT COMPOSITE
             </th>
           </tr>
 
           <!-- TIER 2: EXAM SUB-HEADERS (top:30px, height:26px) -->
-          <tr style="position:sticky; top:30px; z-index:10; background:var(--admin-header-bg, #0f172a);">
-            <th rowspan="2" style="width:36px; min-width:36px; text-align:center; padding:0 4px; font-size:12px; font-weight:700; border-bottom:1px solid rgba(255,255,255,0.2); border-right:1px solid rgba(255,255,255,0.08); color:#64748b; background:var(--admin-header-bg, #0f172a); white-space:nowrap;">NO</th>
-            <th rowspan="2" style="min-width:240px; text-align:left !important; padding:0 10px; font-size:12px; font-weight:700; border-bottom:1px solid rgba(255,255,255,0.2); border-right:1px solid rgba(255,255,255,0.08); color:#f8fafc; background:var(--admin-header-bg, #0f172a); white-space:nowrap;">STUDENT NAME</th>
-            <th rowspan="2" style="width:56px; min-width:56px; text-align:center; padding:0 4px; font-size:12px; font-weight:700; border-bottom:1px solid rgba(255,255,255,0.2); border-right:1px solid rgba(255,255,255,0.15); color:#f8fafc; background:var(--admin-header-bg, #0f172a); white-space:nowrap;">BATCH</th>
+          <tr class="datagrid-sub-header-row" style="position:sticky; top:30px; z-index:10; background:var(--admin-header-bg, #0f172a);">
+            <th rowspan="2" class="datagrid-rowspan-2-header" style="width:36px; min-width:36px; text-align:center; padding:0 4px; font-size:12px; font-weight:700; color:#64748b; background:var(--admin-header-bg, #0f172a); white-space:nowrap;">NO</th>
+            <th rowspan="2" class="datagrid-rowspan-2-header" style="min-width:240px; text-align:left !important; padding:0 10px; font-size:12px; font-weight:700; color:#f8fafc; background:var(--admin-header-bg, #0f172a); white-space:nowrap;">STUDENT NAME</th>
+            <th rowspan="2" class="datagrid-rowspan-2-header super-hdr-divider" style="width:56px; min-width:56px; text-align:center; padding:0 4px; font-size:12px; font-weight:700; color:#f8fafc; background:var(--admin-header-bg, #0f172a); white-space:nowrap;">BATCH</th>
 
             ${allCols.map(col => {
               const cSpan = col.min != null ? 3 : 2;
               return `
-                <th colspan="${cSpan}" style="text-align:center; height:26px; padding:0 4px; font-size:12px; font-weight:700; border-bottom:1px solid rgba(255,255,255,0.12); border-right:1px solid rgba(255,255,255,0.12); color:var(${col.groupColor || '--primary-tactical'}); background:var(--admin-header-bg, #0f172a); white-space:nowrap;">
+                <th colspan="${cSpan}" class="${col.isGroupEnd ? 'super-hdr-divider' : ''}" style="text-align:center; height:26px; padding:0 4px; font-size:12px; font-weight:700; color:var(${col.groupColor || '--primary-tactical'}); background:var(--admin-header-bg, #0f172a); white-space:nowrap;">
                   ${escapeHtml(col.label)}
                 </th>
               `;
             }).join('')}
 
-            <th rowspan="2" style="width:78px; min-width:74px; text-align:center; padding:0 6px; font-size:12px; font-weight:700; border-bottom:1px solid rgba(255,255,255,0.2); border-right:1px solid rgba(255,255,255,0.08); color:#ffffff; background:var(--admin-header-bg, #0f172a); white-space:nowrap;">SCORE</th>
-            <th rowspan="2" style="width:56px; min-width:54px; text-align:center; padding:0 4px; font-size:12px; font-weight:700; border-bottom:1px solid rgba(255,255,255,0.2); border-right:1px solid rgba(255,255,255,0.08); color:#ffffff; background:var(--admin-header-bg, #0f172a); white-space:nowrap;">GRADE</th>
-            <th rowspan="2" style="width:76px; min-width:72px; text-align:center; padding:0 4px; font-size:12px; font-weight:700; border-bottom:1px solid rgba(255,255,255,0.2); color:#ffffff; background:var(--admin-header-bg, #0f172a); white-space:nowrap;">STATUS</th>
+            <th rowspan="2" class="datagrid-rowspan-2-header" style="width:78px; min-width:74px; text-align:center; padding:0 6px; font-size:12px; font-weight:700; color:#ffffff; background:var(--admin-header-bg, #0f172a); white-space:nowrap;">SCORE</th>
+            <th rowspan="2" class="datagrid-rowspan-2-header" style="width:56px; min-width:54px; text-align:center; padding:0 4px; font-size:12px; font-weight:700; color:#ffffff; background:var(--admin-header-bg, #0f172a); white-space:nowrap;">GRADE</th>
+            <th rowspan="2" class="datagrid-rowspan-2-header" style="width:76px; min-width:72px; text-align:center; padding:0 4px; font-size:12px; font-weight:700; color:#ffffff; background:var(--admin-header-bg, #0f172a); white-space:nowrap;">STATUS</th>
           </tr>
 
           <!-- TIER 3: PTS | MIN | MAX SUB-SUB HEADERS (top:56px, height:22px) -->
-          <tr style="position:sticky; top:56px; z-index:9; background:#111827;">
+          <tr class="datagrid-sub-sub-header-row" style="position:sticky; top:56px; z-index:9; background:#111827;">
             ${allCols.map(col => `
-              <th style="width:46px; min-width:44px; text-align:center; height:22px; padding:0 3px; font-size: 12px; font-weight:700; border-bottom:1px solid rgba(255,255,255,0.2); border-right:1px solid rgba(255,255,255,0.06); color:#f8fafc; background:#111827; white-space:nowrap;">PTS</th>
-              ${col.min != null ? `<th style="width:38px; min-width:36px; text-align:center; height:22px; padding:0 3px; font-size: 12px; font-weight:600; border-bottom:1px solid rgba(255,255,255,0.2); border-right:1px solid rgba(255,255,255,0.06); color:#64748b; background:var(--admin-header-bg, #0b1120); white-space:nowrap;">MIN</th>` : ''}
-              <th style="width:38px; min-width:36px; text-align:center; height:22px; padding:0 3px; font-size: 12px; font-weight:600; border-bottom:1px solid rgba(255,255,255,0.2); border-right:1px solid rgba(255,255,255,0.12); color:#64748b; background:var(--admin-header-bg, #0b1120); white-space:nowrap;">MAX</th>
+              <th class="datagrid-sub-sub-header" style="width:46px; min-width:44px; text-align:center; height:22px; padding:0 3px; font-size: 12px; font-weight:700; color:#f8fafc; background:#111827; white-space:nowrap;">PTS</th>
+              ${col.min != null ? `<th class="datagrid-sub-sub-header" style="width:38px; min-width:36px; text-align:center; height:22px; padding:0 3px; font-size: 12px; font-weight:600; color:#64748b; background:var(--admin-header-bg, #0b1120); white-space:nowrap;">MIN</th>` : ''}
+              <th class="datagrid-sub-sub-header ${col.isGroupEnd ? 'super-hdr-divider' : ''}" style="width:38px; min-width:36px; text-align:center; height:22px; padding:0 3px; font-size: 12px; font-weight:600; color:#64748b; background:var(--admin-header-bg, #0b1120); white-space:nowrap;">MAX</th>
             `).join('')}
           </tr>
         </thead>
@@ -477,12 +477,12 @@ export async function renderAcademicGradebook({ container, currentClass, student
             const statusColor = fin.pct == null ? 'var(--clr-text-3)' : (isPassed ? 'var(--grade-a)' : 'var(--grade-e)');
 
             return `
-              <tr data-student-id="${s.id}" style="height:32px; border-bottom:1px solid rgba(255,255,255,0.06); transition:background 0.15s ease;">
-                <td style="text-align:center; padding:0 4px; color:#64748b; background:rgba(2,6,23,0.35); font-weight:500; font-variant-numeric:tabular-nums; border-right:1px solid rgba(255,255,255,0.06);">${idx + 1}</td>
-                <td style="text-align:left !important; padding:0 10px !important; font-weight:600; color:var(--clr-text-1); white-space:nowrap; border-right:1px solid rgba(255,255,255,0.06);">
+              <tr data-student-id="${s.id}" style="height:32px; transition:background 0.15s ease;">
+                <td style="text-align:center; padding:0 4px; color:#64748b; font-weight:500; font-variant-numeric:tabular-nums;">${idx + 1}</td>
+                <td style="text-align:left !important; padding:0 10px !important; font-weight:600; color:var(--admin-text-main, #f8fafc); white-space:nowrap;">
                   ${escapeHtml(cleanStudentName(s.name))}
                 </td>
-                <td style="text-align:center; padding:0 4px; border-right:1px solid rgba(255,255,255,0.12); background:rgba(2,6,23,0.35); font-variant-numeric:tabular-nums;">
+                <td class="super-hdr-divider" style="text-align:center; padding:0 4px; font-variant-numeric:tabular-nums;">
                   <span style="color:#64748b; font-size:12px; font-weight:500;">${escapeHtml(bName)}</span>
                 </td>
 
@@ -491,13 +491,13 @@ export async function renderAcademicGradebook({ container, currentClass, student
                   const raw = item?.raw_score != null ? Number(item.raw_score) : '';
                   const cellId = `cell-${s.id}-${col.key}`;
                   const minCell = col.min != null
-                    ? `<td style="text-align:center; padding:0 3px; font-size:12px; font-weight:500; font-variant-numeric:tabular-nums; color:#64748b; background:rgba(2,6,23,0.35); border-right:1px solid rgba(255,255,255,0.06);">${col.min}</td>`
+                    ? `<td style="text-align:center; padding:0 3px; font-size:12px; font-weight:500; font-variant-numeric:tabular-nums; color:#64748b;">${col.min}</td>`
                     : '';
-                  const maxCell = `<td style="text-align:center; padding:0 3px; font-size:12px; font-weight:500; font-variant-numeric:tabular-nums; color:#64748b; background:rgba(2,6,23,0.35); border-right:1px solid rgba(255,255,255,0.12);">${col.target}</td>`;
+                  const maxCell = `<td class="${col.isGroupEnd ? 'super-hdr-divider' : ''}" style="text-align:center; padding:0 3px; font-size:12px; font-weight:500; font-variant-numeric:tabular-nums; color:#64748b;">${col.target}</td>`;
 
                   if (_activeGradebookEditMode) {
                     return `
-                      <td style="text-align:center; padding:2px 3px; border-right:1px solid rgba(255,255,255,0.06);">
+                      <td style="text-align:center; padding:2px 3px;">
                         <input type="number"
                                step="0.5"
                                min="0"
@@ -526,7 +526,7 @@ export async function renderAcademicGradebook({ container, currentClass, student
                           data-key="${col.key}"
                           data-type="${col.type}"
                           data-target="${col.target}"
-                          style="text-align:center; padding:0 4px; border-right:1px solid rgba(255,255,255,0.06); cursor:pointer; font-variant-numeric:tabular-nums;"
+                          style="text-align:center; padding:0 4px; cursor:pointer; font-variant-numeric:tabular-nums;"
                           title="${col.label}: ${raw !== '' ? raw : '—'} (Min ${col.min ?? '—'} / Max ${col.target})">
                         <span style="font-weight:700; color:${ptsColor};">
                           ${scoreDisplay}
