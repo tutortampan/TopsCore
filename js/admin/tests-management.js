@@ -425,7 +425,7 @@ export async function renderTests(area) {
 
     if (completedCount === 0) {
       pacingStatus = 'No Data';
-      pacingBadgeHtml = `<span class="tac-badge" style="background:rgba(255,255,255,0.05); color:#94a3b8; border:1px solid rgba(255,255,255,0.08);">${getSvgIcon('clock', 12)} No Data</span>`;
+      pacingBadgeHtml = `<span class="tac-badge" style="background:rgba(255,255,255,0.05); color:var(--admin-text-muted, #94a3b8); border:1px solid rgba(255,255,255,0.08);">${getSvgIcon('clock', 12)} No Data</span>`;
     } else if (timeoutRate > 25) {
       pacingStatus = 'High Timeout';
       pacingBadgeHtml = `<span class="tac-badge" style="background:rgba(var(--grade-e-rgb),0.12); color:var(--grade-e); border:1px solid rgba(var(--grade-e-rgb),0.3);">${getSvgIcon('alert-triangle', 12)} High Timeout</span>`;
@@ -644,7 +644,7 @@ export async function renderTests(area) {
         <thead class="datagrid-thead has-super-headers">
           <tr class="datagrid-super-header-row" style="height:30px;">
             <th colspan="3" class="super-hdr super-hdr-divider" style="text-align:center; color:#38bdf8;">TEST IDENTITY</th>
-            <th colspan="5" class="super-hdr super-hdr-divider" style="text-align:center; color:#f8fafc;">PACING METRICS</th>
+            <th colspan="5" class="super-hdr super-hdr-divider" style="text-align:center; color:var(--admin-text-main, #f8fafc);">PACING METRICS</th>
             <th colspan="2" class="super-hdr" style="text-align:center; color:#a5b4fc;">STATUS &amp; ACTION</th>
           </tr>
           <tr class="datagrid-sub-header-row">
@@ -664,10 +664,10 @@ export async function renderTests(area) {
           ${drawerRows.map(r => `
             <tr data-test-type="${r.testTypeKey}" data-pacing-status="${r.pacingStatus.toLowerCase()}" data-search-text="${escapeHtml((r.title + ' ' + r.shellCode).toLowerCase())}">
               <td>
-                <div style="font-weight:700; color:#f8fafc; font-size: 12px;">${escapeHtml(r.title)}</div>
+                <div style="font-weight:700; color:var(--admin-text-main, #f8fafc); font-size: 12px;">${escapeHtml(r.title)}</div>
               </td>
               <td style="text-align:center;">
-                ${r.shellCode ? `<span style="color:#94a3b8; font-family: 'Inter', sans-serif; font-size: 12px; font-weight:500;">${escapeHtml(r.shellCode)}</span>` : '<span class="text-muted">—</span>'}
+                ${r.shellCode ? `<span style="color:var(--admin-text-muted, #94a3b8); font-family: 'Inter', sans-serif; font-size: 12px; font-weight:500;">${escapeHtml(r.shellCode)}</span>` : '<span class="text-muted">—</span>'}
               </td>
               <td style="text-align:center;">
                 <span style="font-size: 12px; font-weight:700; color:${r.isExam ? 'var(--grade-star, #a855f7)' : 'var(--primary-tactical, #38bdf8)'};">
@@ -675,10 +675,10 @@ export async function renderTests(area) {
                 </span>
               </td>
               <td style="text-align:center;">
-                <strong style="color:#f8fafc;">${r.completedCount}</strong>
+                <strong style="color:var(--admin-text-main, #f8fafc);">${r.completedCount}</strong>
               </td>
               <td style="text-align:center;">
-                <div style="font-weight:700; color:#f8fafc; font-size: 12px;">${getSvgIcon('clock', 12)} ${r.durDisplay}</div>
+                <div style="font-weight:700; color:var(--admin-text-main, #f8fafc); font-size: 12px;">${getSvgIcon('clock', 12)} ${r.durDisplay}</div>
                 ${r.testAvgDurSec ? `
                   <div style="height:3px; width:65px; margin:3px auto 0; background:rgba(255,255,255,0.08); border-radius:2px; overflow:hidden;">
                     <div style="width:${Math.min(100, Math.round((r.testAvgDurSec / (r.timeLimit * 60)) * 100))}%; height:100%; background:${(r.testAvgDurSec / (r.timeLimit * 60)) > 0.85 ? 'var(--grade-c)' : '#38bdf8'};"></div>
@@ -686,7 +686,7 @@ export async function renderTests(area) {
                 ` : ''}
               </td>
               <td style="text-align:center;">
-                <span style="color:#cbd5e1; font-weight:600; font-size: 12px;">${r.timeLimit}m</span>
+                <span style="color:var(--admin-text-main, #cbd5e1); font-weight:600; font-size: 12px;">${r.timeLimit}m</span>
               </td>
               <td style="text-align:center;">
                 ${r.completedCount > 0 ? `<strong style="color:${getGradeColorByScore(r.passRate)}; font-size: 12px;">${r.passRate}%</strong>` : '<span class="text-muted">—</span>'}
@@ -694,7 +694,7 @@ export async function renderTests(area) {
               <td style="text-align:center;">
                 ${r.completedCount > 0 ? `
                   <span style="color:${getInvertedGradeColor(r.timeoutRate)}; font-weight:700;">${r.timeoutRate}%</span>
-                  <div style="font-size: 12px; color:#94a3b8;">(${r.timeoutCount} timeouts)</div>
+                  <div style="font-size: 12px; color:var(--admin-text-muted, #94a3b8);">(${r.timeoutCount} timeouts)</div>
                 ` : '<span class="text-muted">—</span>'}
               </td>
               <td style="text-align:center;">
@@ -708,9 +708,9 @@ export async function renderTests(area) {
             </tr>
           `).join('')}
           <tr id="tac-pacing-no-results" style="display:none;">
-            <td colspan="10" style="text-align:center; padding:2.5rem 1rem; color:#94a3b8;">
-              <div style="margin-bottom:6px; color:#94a3b8;">${getSvgIcon('search', 20)}</div>
-              <div style="font-weight:700; color:#f8fafc; font-size: 12px;">No Tests Found</div>
+            <td colspan="10" style="text-align:center; padding:2.5rem 1rem; color:var(--admin-text-muted, #94a3b8);">
+              <div style="margin-bottom:6px; color:var(--admin-text-muted, #94a3b8);">${getSvgIcon('search', 20)}</div>
+              <div style="font-weight:700; color:var(--admin-text-main, #f8fafc); font-size: 12px;">No Tests Found</div>
               <div style="font-size: 12px; margin-top:2px;">Try adjusting your search query or filter selection.</div>
             </td>
           </tr>
@@ -719,7 +719,7 @@ export async function renderTests(area) {
     </div>
     <div class="tac-drawer-footer" style="display:flex; justify-content:space-between; align-items:center;">
       <button type="button" class="btn btn-secondary btn-sm btn-modal-close-left" onclick="window._closeTestPacingDrawer()">Close</button>
-      <span style="font-size: 12px; color:#94a3b8;">Showing <strong style="color:#f8fafc;" id="tac-drawer-count">${drawerRows.length}</strong> of ${drawerRows.length} tests</span>
+      <span style="font-size: 12px; color:var(--admin-text-muted, #94a3b8);">Showing <strong style="color:var(--admin-text-main, #f8fafc);" id="tac-drawer-count">${drawerRows.length}</strong> of ${drawerRows.length} tests</span>
     </div>
   `;
 
@@ -744,7 +744,7 @@ export async function renderTests(area) {
         flex-direction: column !important;
         gap: 8px !important;
         box-sizing: border-box !important;
-        color: #f8fafc;
+        color: var(--admin-text-main, #f8fafc);
         overflow: hidden !important;
         padding: 0 !important;
         margin: 0 !important;
@@ -756,7 +756,7 @@ export async function renderTests(area) {
         align-items: center;
         justify-content: space-between;
         gap: 10px;
-        background: rgba(15, 23, 42, 0.85);
+        background: var(--admin-bg-card, #0f172a);
         border: 1px solid rgba(255, 255, 255, 0.08);
         border-radius: 10px;
         padding: 8px 10px;
@@ -786,7 +786,7 @@ export async function renderTests(area) {
       .tac-pacing-icon { font-size: 16px; }
       .tac-pacing-label {
         font-size: 12px;
-        color: #94a3b8;
+        color: var(--admin-text-muted, #94a3b8);
         text-transform: uppercase;
         font-weight: 700;
         letter-spacing: 0.4px;
@@ -794,12 +794,12 @@ export async function renderTests(area) {
       .tac-pacing-val {
         font-size: 12px;
         font-weight: 800;
-        color: #f8fafc;
+        color: var(--admin-text-main, #f8fafc);
         display: flex;
         align-items: center;
         gap: 6px;
       }
-      .tac-pacing-val small { font-size: 12px; font-weight: 500; color: #94a3b8; }
+      .tac-pacing-val small { font-size: 12px; font-weight: 500; color: var(--admin-text-muted, #94a3b8); }
       .tac-pacing-dot { color: #475569; }
 
       /* ERROR DIAGNOSIS BREAKDOWN CHIPS */
@@ -813,7 +813,7 @@ export async function renderTests(area) {
       }
       .tac-diag-title {
         font-size: 12px;
-        color: #94a3b8;
+        color: var(--admin-text-muted, #94a3b8);
         font-weight: 700;
         text-transform: uppercase;
         letter-spacing: 0.3px;
@@ -913,7 +913,7 @@ export async function renderTests(area) {
       }
 
       .tac-theme-col {
-        background: rgba(15, 23, 42, 0.85);
+        background: var(--admin-bg-card, #0f172a);
         border: 1px solid rgba(255, 255, 255, 0.08);
         border-radius: 10px;
         display: flex;
@@ -949,9 +949,9 @@ export async function renderTests(area) {
         display: flex;
         align-items: center;
         gap: 6px;
-        color: #f8fafc;
+        color: var(--admin-text-main, #f8fafc);
       }
-      .tac-theme-col-subtitle { font-size: 12px; color: #94a3b8; margin-top: 1px; }
+      .tac-theme-col-subtitle { font-size: 12px; color: var(--admin-text-muted, #94a3b8); margin-top: 1px; }
       .tac-theme-col-badge {
         font-size: 12px;
         font-weight: 700;
@@ -998,7 +998,7 @@ export async function renderTests(area) {
       .tac-qcard-rank {
         font-size: 12px;
         font-weight: 800;
-        color: #94a3b8;
+        color: var(--admin-text-muted, #94a3b8);
         background: rgba(255, 255, 255, 0.05);
         border-radius: 4px;
         padding: 1px 5px;
@@ -1007,7 +1007,7 @@ export async function renderTests(area) {
       .tac-qcard-prompt {
         font-size: 12px;
         font-weight: 700;
-        color: #f8fafc;
+        color: var(--admin-text-main, #f8fafc);
         line-height: 1.25;
         flex: 1;
         word-break: break-word;
@@ -1033,7 +1033,7 @@ export async function renderTests(area) {
         padding: 1px 5px;
         border-radius: 4px;
         background: rgba(255, 255, 255, 0.05);
-        color: #cbd5e1;
+        color: var(--admin-text-main, #cbd5e1);
         border: 1px solid rgba(255, 255, 255, 0.08);
       }
 
@@ -1046,7 +1046,7 @@ export async function renderTests(area) {
         display: flex;
         align-items: center;
         gap: 5px;
-        color: #cbd5e1;
+        color: var(--admin-text-main, #cbd5e1);
       }
       .tac-qcard-target-label { font-weight: 600; color: var(--grade-a); }
       .tac-qcard-target-text { font-weight: 700; color: var(--grade-a); }
@@ -1075,7 +1075,7 @@ export async function renderTests(area) {
         max-width: 65%;
       }
       .tac-qcard-error-text.is-timeout { color: #fde68a; font-style: italic; }
-      .tac-qcard-error-stat { font-size: 12px; color: #94a3b8; white-space: nowrap; }
+      .tac-qcard-error-stat { font-size: 12px; color: var(--admin-text-muted, #94a3b8); white-space: nowrap; }
 
       .tac-qcard-footer {
         display: flex;
@@ -1100,7 +1100,7 @@ export async function renderTests(area) {
       .tac-theme-col-empty {
         padding: 2rem 1rem;
         text-align: center;
-        color: #94a3b8;
+        color: var(--admin-text-muted, #94a3b8);
       }
 
       /* SLIDE-OUT DRAWER: TEST-BY-TEST COMPLETION & PACING */
@@ -1123,7 +1123,7 @@ export async function renderTests(area) {
         width: 780px;
         max-width: 92vw;
         height: 100vh;
-        background: #0b1120;
+        background: var(--admin-surface-subtle, #0d1424);
         border-left: 1px solid rgba(255, 255, 255, 0.1);
         box-shadow: -12px 0 40px rgba(0, 0, 0, 0.6);
         z-index: 9999;
@@ -1140,29 +1140,29 @@ export async function renderTests(area) {
         display: flex;
         align-items: center;
         justify-content: space-between;
-        background: rgba(15, 23, 42, 0.85);
+        background: var(--admin-bg-card, #0f172a);
         flex-shrink: 0;
       }
       .tac-drawer-title {
         font-size: 16px;
         font-weight: 800;
-        color: #f8fafc;
+        color: var(--admin-text-main, #f8fafc);
         display: flex;
         align-items: center;
         gap: 8px;
       }
-      .tac-drawer-subtitle { font-size: 12px; color: #94a3b8; margin-top: 2px; }
+      .tac-drawer-subtitle { font-size: 12px; color: var(--admin-text-muted, #94a3b8); margin-top: 2px; }
       .tac-drawer-close {
         background: none;
         border: none;
-        color: #94a3b8;
+        color: var(--admin-text-muted, #94a3b8);
         font-size: 20px;
         line-height: 1;
         cursor: pointer;
         padding: 4px 8px;
         border-radius: 4px;
       }
-      .tac-drawer-close:hover { color: #f8fafc; background: rgba(255, 255, 255, 0.08); }
+      .tac-drawer-close:hover { color: var(--admin-text-main, #f8fafc); background: rgba(255, 255, 255, 0.08); }
 
       .tac-drawer-controls {
         padding: 10px 20px;
@@ -1172,13 +1172,13 @@ export async function renderTests(area) {
         justify-content: space-between;
         gap: 10px;
         flex-shrink: 0;
-        background: rgba(15, 23, 42, 0.5);
+        background: var(--admin-bg-card, #0f172a);
       }
       .tac-drawer-search {
         flex: 1;
-        background: #0f172a;
+        background: var(--admin-bg-card, #0f172a);
         border: 1px solid rgba(255, 255, 255, 0.12);
-        color: #f8fafc;
+        color: var(--admin-text-main, #f8fafc);
         padding: 6px 10px;
         border-radius: 6px;
         font-size: 12px;
@@ -1189,7 +1189,7 @@ export async function renderTests(area) {
       .tac-drawer-filter-btn {
         background: rgba(255, 255, 255, 0.04);
         border: 1px solid rgba(255, 255, 255, 0.08);
-        color: #cbd5e1;
+        color: var(--admin-text-main, #cbd5e1);
         font-size: 12px;
         padding: 4px 8px;
         border-radius: 5px;
@@ -1205,8 +1205,8 @@ export async function renderTests(area) {
       .tac-drawer-body { flex: 1; overflow-y: auto; padding: 0; }
       .tac-pacing-table { width: 100%; border-collapse: collapse; font-size: 12px; }
       .tac-pacing-table th {
-        background: #0f172a;
-        color: #94a3b8;
+        background: var(--admin-bg-card, #0f172a);
+        color: var(--admin-text-muted, #94a3b8);
         font-weight: 700;
         text-transform: uppercase;
         font-size: 12px;
@@ -1231,7 +1231,7 @@ export async function renderTests(area) {
         display: flex;
         align-items: center;
         justify-content: space-between;
-        background: rgba(15, 23, 42, 0.85);
+        background: var(--admin-bg-card, #0f172a);
         flex-shrink: 0;
       }
 
@@ -1370,8 +1370,8 @@ export async function renderTests(area) {
                 `).join('') : `
                   <div class="tac-theme-col-empty">
                     <div style="margin-bottom: 6px; color:#38bdf8;">${getSvgIcon('sparkles', 20)}</div>
-                    <div style="font-weight: 700; color: #f8fafc; font-size: 12px;">100% Mastery Recorded</div>
-                    <div style="color: #94a3b8; font-size: 12px; margin-top: 2px;">No critical error bottlenecks recorded in ${meta.name}.</div>
+                    <div style="font-weight: 700; color: var(--admin-text-main, #f8fafc); font-size: 12px;">100% Mastery Recorded</div>
+                    <div style="color: var(--admin-text-muted, #94a3b8); font-size: 12px; margin-top: 2px;">No critical error bottlenecks recorded in ${meta.name}.</div>
                   </div>
                 `}
               </div>
@@ -1780,10 +1780,10 @@ window._openTestAnalyticsCardModal = function(cardKey) {
                   const witaStr = d.toLocaleTimeString('en-GB', { timeZone: 'Asia/Makassar', hour12: false }) + ' WITA';
                   return `
                     <tr>
-                      <td style="padding:6px 10px; color:#94a3b8; font-family: 'Inter', sans-serif;">${witaStr}</td>
-                      <td style="padding:6px 10px; font-weight:700; color:#f8fafc;">${esc(st.stuMap?.[l.actor_user_id] || l.actor_user_id)}</td>
+                      <td style="padding:6px 10px; color:var(--admin-text-muted, #94a3b8); font-family: 'Inter', sans-serif;">${witaStr}</td>
+                      <td style="padding:6px 10px; font-weight:700; color:var(--admin-text-main, #f8fafc);">${esc(st.stuMap?.[l.actor_user_id] || l.actor_user_id)}</td>
                       <td style="padding:6px 10px;"><span style="color:var(--grade-e); font-weight:700; font-size: 12px;">CHEAT_ATTEMPT</span></td>
-                      <td style="padding:6px 10px; color:#cbd5e1;">${esc(l.new_value || 'Window blur / tab switched during test')}</td>
+                      <td style="padding:6px 10px; color:var(--admin-text-main, #cbd5e1);">${esc(l.new_value || 'Window blur / tab switched during test')}</td>
                     </tr>
                   `;
                 }).join('') : '<tr><td colspan="4" class="text-center text-muted p-3">No cheating violations recorded.</td></tr>'}
@@ -1809,7 +1809,7 @@ window._openTestAnalyticsCardModal = function(cardKey) {
                   ${speeders.map(s => `
                     <tr>
                       <td style="padding:6px 10px; font-weight:700;">${esc(s.studentName)}</td>
-                      <td style="padding:6px 10px; color:#cbd5e1;">${esc(s.testTitle)}</td>
+                      <td style="padding:6px 10px; color:var(--admin-text-main, #cbd5e1);">${esc(s.testTitle)}</td>
                       <td style="padding:6px 10px; color:var(--grade-c); font-weight:700;">${s.durationSec}s</td>
                       <td style="padding:6px 10px; color:${TOPSCORE_COLORS.E}; font-weight:700;">${s.score}% (Fail)</td>
                     </tr>
@@ -1852,15 +1852,15 @@ window._openTestAnalyticsCardModal = function(cardKey) {
         </div>
 
         <div>
-          <div class="text-xs fw-700 uppercase mb-2" style="letter-spacing:0.5px; color:#cbd5e1;">Official TopsCore Grade Distribution</div>
+          <div class="text-xs fw-700 uppercase mb-2" style="letter-spacing:0.5px; color:var(--admin-text-main, #cbd5e1);">Official TopsCore Grade Distribution</div>
           <div style="display:flex; flex-direction:column; gap:0.55rem;">
             ${gradePalette.map(g => {
               const pct = Math.round((g.count / totalGraded) * 100);
               return `
-                <div style="background:rgba(15,23,42,0.6); padding:0.5rem 0.75rem; border-radius:6px; border:1px solid rgba(255,255,255,0.06);">
+                <div style="background:var(--admin-bg-card, #0f172a); padding:0.5rem 0.75rem; border-radius:6px; border:1px solid rgba(255,255,255,0.06);">
                   <div class="d-flex justify-between align-center mb-1 text-xs">
                     <span style="font-weight:700; color:${g.color}; font-size: 12px;">${g.sym} &mdash; ${g.label} (${g.range})</span>
-                    <strong style="color:#f8fafc;">${g.count} attempts (${pct}%)</strong>
+                    <strong style="color:var(--admin-text-main, #f8fafc);">${g.count} attempts (${pct}%)</strong>
                   </div>
                   <div style="height:6px; width:100%; background:rgba(255,255,255,0.08); border-radius:3px; overflow:hidden;">
                     <div style="width:${pct}%; height:100%; background:${g.color}; border-radius:3px; transition:width 0.4s ease;"></div>
@@ -1895,7 +1895,7 @@ window._openTestAnalyticsCardModal = function(cardKey) {
               ${(st.hardestQs20 || []).map((q, idx) => `
                 <tr>
                   <td style="padding:8px 10px; font-weight:800; color:${idx < 3 ? 'var(--grade-e)' : 'var(--grade-c)'}; text-align:center;">#${idx + 1}</td>
-                  <td style="padding:8px 10px; font-weight:700; color:#f8fafc;">"${esc(q.text)}"</td>
+                  <td style="padding:8px 10px; font-weight:700; color:var(--admin-text-main, #f8fafc);">"${esc(q.text)}"</td>
                   <td style="padding:8px 10px;"><span style="color:#a5b4fc; font-size: 12px; font-weight:600;">${esc(q.wordType)}</span></td>
                   <td style="padding:8px 10px;"><span style="color:${getInvertedGradeColor(q.failRate)}; font-weight:700; font-size: 12px; font-variant-numeric:tabular-nums;">${q.failRate}% (${q.fail}/${q.total})</span></td>
                   <td style="padding:8px 10px; color:${TOPSCORE_COLORS.CORRECT}; font-weight:600;">${esc(q.correct)}</td>
@@ -1935,10 +1935,10 @@ window._openTestAnalyticsCardModal = function(cardKey) {
         </div>
 
         <!-- 24-Hour WITA Peak Traffic Heatmap / Bar Chart -->
-        <div style="background:rgba(15,23,42,0.7); border:1px solid rgba(255,255,255,0.08); border-radius:8px; padding:1rem;">
+        <div style="background:var(--admin-bg-card, #0f172a); border:1px solid rgba(255,255,255,0.08); border-radius:8px; padding:1rem;">
           <div class="d-flex justify-between align-center mb-3">
             <div>
-              <strong style="color:#f8fafc; font-size: 12px;">24-Hour Exam Traffic Heatmap (UTC+8 / WITA)</strong>
+              <strong style="color:var(--admin-text-main, #f8fafc); font-size: 12px;">24-Hour Exam Traffic Heatmap (UTC+8 / WITA)</strong>
               <div class="text-xs text-muted">Hourly distribution of 991 attempts. Peak testing load occurs between 19:00 - 22:00 WITA.</div>
             </div>
             <span class="tac-badge badge-warning-soft">Peak Traffic: 20:00 WITA</span>
@@ -1962,7 +1962,7 @@ window._openTestAnalyticsCardModal = function(cardKey) {
           <!-- Hour Labels (00 to 23) -->
           <div style="display:flex; gap:4px; margin-top:4px;">
             ${st.witaHourly.map((_, h) => `
-              <div style="flex:1; text-align:center; font-size: 12px; color:#94a3b8; font-family: 'Inter', sans-serif;">${String(h).padStart(2, '0')}</div>
+              <div style="flex:1; text-align:center; font-size: 12px; color:var(--admin-text-muted, #94a3b8); font-family: 'Inter', sans-serif;">${String(h).padStart(2, '0')}</div>
             `).join('')}
           </div>
         </div>
@@ -1996,7 +1996,7 @@ window._openTestAnalyticsCardModal = function(cardKey) {
               ${top15.map((s, idx) => `
                 <tr>
                   <td style="padding:6px 10px; font-weight:800; color:var(--grade-star, #a855f7);">#${idx + 1}</td>
-                  <td style="padding:6px 10px; font-weight:700; color:#f8fafc;">${esc(s.name)}</td>
+                  <td style="padding:6px 10px; font-weight:700; color:var(--admin-text-main, #f8fafc);">${esc(s.name)}</td>
                   <td style="padding:6px 10px; font-weight:700; color:var(--grade-star, #a855f7); font-size: 12px; font-variant-numeric:tabular-nums;">${s.count} Attempts</td>
                   <td style="padding:6px 10px; color:${getGradeColorByScore(s.firstScore)}; font-variant-numeric:tabular-nums;">${s.firstScore}%</td>
                   <td style="padding:6px 10px; color:${getGradeColorByScore(s.maxScore)}; font-weight:700; font-variant-numeric:tabular-nums;">${s.maxScore}%${s.count > 1 ? `<sup class="asm-rem-sup" style="color:${TOPSCORE_COLORS.C};">R</sup>` : ''}</td>
@@ -2048,10 +2048,10 @@ window._openTestAnalyticsCardModal = function(cardKey) {
                 return `
                   <tr>
                     <td style="padding:6px 10px; font-weight:800; color:var(--grade-e);">#${idx + 1}</td>
-                    <td style="padding:6px 10px; font-weight:700; color:#f8fafc;">${esc(t.title)}</td>
+                    <td style="padding:6px 10px; font-weight:700; color:var(--admin-text-main, #f8fafc);">${esc(t.title)}</td>
                     <td style="padding:6px 10px; font-weight:700; color:${getGradeColorByScore(t.avgScore)}; font-size: 12px; font-variant-numeric:tabular-nums;">${t.avgScore}%</td>
                     <td style="padding:6px 10px; color:${getInvertedGradeColor(t.remRate)}; font-variant-numeric:tabular-nums;">${t.remRate}% retakes</td>
-                    <td style="padding:6px 10px; color:#94a3b8;">${t.total || 0}</td>
+                    <td style="padding:6px 10px; color:var(--admin-text-muted, #94a3b8);">${t.total || 0}</td>
                     <td style="padding:6px 10px; font-weight:700;">${tag}</td>
                   </tr>
                 `;
@@ -2080,9 +2080,9 @@ window._openTestAnalyticsCardModal = function(cardKey) {
           ${categories.map(c => {
             const acc = c.tot > 0 ? Math.round((c.cor / c.tot) * 100) : 0;
             return `
-              <div class="card p-3" style="background:rgba(15,23,42,0.7); border:1px solid rgba(255,255,255,0.08); border-left:4px solid ${c.color}; border-radius:8px;">
+              <div class="card p-3" style="background:var(--admin-bg-card, #0f172a); border:1px solid rgba(255,255,255,0.08); border-left:4px solid ${c.color}; border-radius:8px;">
                 <div class="d-flex justify-between align-center mb-1">
-                  <strong style="color:#f8fafc; font-size:12px;">${c.icon} ${c.name}</strong>
+                  <strong style="color:var(--admin-text-main, #f8fafc); font-size:12px;">${c.icon} ${c.name}</strong>
                   <span class="tac-badge" style="background:rgba(255,255,255,0.1); color:${getGradeColorByScore(acc)}; font-weight:700;">${acc}% Mastery</span>
                 </div>
                 <div class="text-xl fw-800" style="color:${c.color}; margin:4px 0;">${c.cor} / ${c.tot} <span class="tac-unit">correct</span></div>
@@ -2094,8 +2094,8 @@ window._openTestAnalyticsCardModal = function(cardKey) {
           }).join('')}
         </div>
 
-        <div style="background:rgba(15,23,42,0.6); padding:0.75rem; border-radius:6px; border:1px solid rgba(255,255,255,0.06); font-size: 12px; color:#cbd5e1;">
-          <strong style="color:#f8fafc;">${getSvgIcon('alert-triangle', 13)} Linguistic Insight:</strong> Nouns currently demonstrate the highest retention (84%), while conversational idioms and phrases require reinforcement drills due to colloquial variation.
+        <div style="background:var(--admin-bg-card, #0f172a); padding:0.75rem; border-radius:6px; border:1px solid rgba(255,255,255,0.06); font-size: 12px; color:var(--admin-text-main, #cbd5e1);">
+          <strong style="color:var(--admin-text-main, #f8fafc);">${getSvgIcon('alert-triangle', 13)} Linguistic Insight:</strong> Nouns currently demonstrate the highest retention (84%), while conversational idioms and phrases require reinforcement drills due to colloquial variation.
         </div>
       </div>
     `;
@@ -2122,7 +2122,7 @@ window._openTestAnalyticsCardModal = function(cardKey) {
         </div>
 
         <div>
-          <div class="text-xs fw-700 uppercase mb-2" style="letter-spacing:0.5px; color:#cbd5e1;">Audio Review Queue &amp; Teacher Override Console</div>
+          <div class="text-xs fw-700 uppercase mb-2" style="letter-spacing:0.5px; color:var(--admin-text-main, #cbd5e1);">Audio Review Queue &amp; Teacher Override Console</div>
           <div class="table-wrap" style="max-height:360px; overflow-y:auto; border-radius:6px;">
             <table class="table w-100 admin-standard-table" style="margin:0; font-size:12px;">
               <thead style="background:var(--admin-header-bg, #0f172a); position:sticky; top:0;">
@@ -2137,8 +2137,8 @@ window._openTestAnalyticsCardModal = function(cardKey) {
               <tbody>
                 ${queue.length > 0 ? queue.map(q => `
                   <tr>
-                    <td style="padding:8px 10px; font-weight:700; color:#f8fafc;">${esc(q.studentName)}</td>
-                    <td style="padding:8px 10px; color:#cbd5e1;">"${esc(q.prompt)}"</td>
+                    <td style="padding:8px 10px; font-weight:700; color:var(--admin-text-main, #f8fafc);">${esc(q.studentName)}</td>
+                    <td style="padding:8px 10px; color:var(--admin-text-main, #cbd5e1);">"${esc(q.prompt)}"</td>
                     <td style="padding:8px 10px; color:${TOPSCORE_COLORS.CORRECT}; font-weight:600;">${esc(q.expected)}</td>
                     <td style="padding:8px 10px;" id="status-cell-${q.id}">
                       ${q.isCorrect ? '<span style="color:var(--grade-a); font-weight:700; font-size: 12px;">Correct</span>' : '<span style="color:var(--grade-e); font-weight:700; font-size: 12px;">Needs Review</span>'}
@@ -2165,10 +2165,10 @@ window._openTestAnalyticsCardModal = function(cardKey) {
   modal.className = 'modal-backdrop';
   modal.id = 'tac-drilldown-modal';
   modal.innerHTML = `
-    <div class="modal-box" style="max-width:${maxWidth}; max-height:88vh; display:flex; flex-direction:column; padding:20px; background:#0b1120; border:1px solid rgba(255,255,255,0.12); box-shadow:0 25px 60px rgba(0,0,0,0.6); border-radius:12px;">
+    <div class="modal-box" style="max-width:${maxWidth}; max-height:88vh; display:flex; flex-direction:column; padding:20px; background:var(--admin-surface-subtle, #0d1424); border:1px solid rgba(255,255,255,0.12); box-shadow:0 25px 60px rgba(0,0,0,0.6); border-radius:12px;">
       <div class="d-flex justify-between align-center mb-3 pb-2" style="border-bottom:1px solid rgba(255,255,255,0.08);">
         <div>
-          <h3 class="fw-700" style="margin:0; font-size: 16px; color:#f8fafc;">${title}</h3>
+          <h3 class="fw-700" style="margin:0; font-size: 16px; color:var(--admin-text-main, #f8fafc);">${title}</h3>
           ${badgeText ? `<span class="tac-badge badge-info-soft mt-1 d-inline-block">${badgeText}</span>` : ''}
         </div>
       </div>
@@ -2336,7 +2336,7 @@ window._openTestCardDrawer = function(testId) {
       </div>
       <hr style="border-color:var(--fm-border-subtle); margin:0;">
 
-      <div style="background:rgba(15,23,42,0.6); padding:0.75rem; border-radius:6px; border:1px solid rgba(255,255,255,0.06);">
+      <div style="background:var(--admin-bg-card, #0f172a); padding:0.75rem; border-radius:6px; border:1px solid rgba(255,255,255,0.06);">
         <div class="text-xs fw-700 text-info uppercase mb-2">${getSvgIcon('bar-chart', 12)} Real-Time Test Telemetry</div>
         <div class="d-flex justify-between text-sm py-1 border-bottom-subtle">
           <span class="text-muted">Total Submissions:</span>
@@ -2365,21 +2365,21 @@ window._openTestCardDrawer = function(testId) {
       </div>
 
       <!-- Top 3 Hardest Questions SPECIFIC to this test -->
-      <div style="background:rgba(15,23,42,0.6); padding:0.75rem; border-radius:6px; border:1px solid rgba(255,255,255,0.06);">
+      <div style="background:var(--admin-bg-card, #0f172a); padding:0.75rem; border-radius:6px; border:1px solid rgba(255,255,255,0.06);">
         <div class="text-xs fw-700 uppercase mb-2" style="color:var(--grade-c); letter-spacing:0.5px;">${getSvgIcon('layers', 12)} Top 3 Hardest Questions in this Test</div>
         ${specificHardest.length > 0 ? `
           <div style="display:flex; flex-direction:column; gap:0.4rem;">
             ${specificHardest.map((q, idx) => `
               <div style="background:rgba(255,255,255,0.03); padding:0.45rem 0.6rem; border-radius:6px; border:1px solid rgba(255,255,255,0.05); font-size: 12px;">
                 <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:2px;">
-                  <strong style="color:#f8fafc; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:210px;" title="${esc(q.text)}">#${idx + 1}. "${esc(q.text)}"</strong>
+                  <strong style="color:var(--admin-text-main, #f8fafc); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:210px;" title="${esc(q.text)}">#${idx + 1}. "${esc(q.text)}"</strong>
                   <span class="tac-badge" style="font-size: 12px; color:${getInvertedGradeColor(q.failRate)}; background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.1); font-weight:700;">${q.failRate}% Fail (${q.fail}/${q.total})</span>
                 </div>
-                ${q.correct ? `<div style="font-size: 12px; color:#94a3b8;">Target: <span style="color:${TOPSCORE_COLORS.CORRECT}; font-weight:600;">${esc(q.correct)}</span></div>` : ''}
+                ${q.correct ? `<div style="font-size: 12px; color:var(--admin-text-muted, #94a3b8);">Target: <span style="color:${TOPSCORE_COLORS.CORRECT}; font-weight:600;">${esc(q.correct)}</span></div>` : ''}
               </div>
             `).join('')}
           </div>
-        ` : `<div style="font-size: 12px; color:#94a3b8; font-style:italic;">No recorded question failure data for this test yet.</div>`}
+        ` : `<div style="font-size: 12px; color:var(--admin-text-muted, #94a3b8); font-style:italic;">No recorded question failure data for this test yet.</div>`}
       </div>
 
       <div>

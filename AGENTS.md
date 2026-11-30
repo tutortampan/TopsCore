@@ -36,6 +36,15 @@ When sources conflict:
 - **Windows CLI Standard**: Always invoke `npm.cmd run <script>` or direct `node scripts/<script>` with `WaitMsBeforeAsync: 8000–10000`.
 - **Minimal Supabase Footprint & Quota Minimization Priority (STRICT)**: Setiap perancangan fitur, perubahan alur kerja, kueri database, dan sinkronisasi data WAJIB mengutamakan peminimalisiran penggunaan kuota Supabase (Egress Bandwidth, Database Requests/Operations, dan Storage) semaksimal dan seekstrem mungkin pada ambang batas teknis yang memungkinkan. Dilarang polling kolom blob/payload besar dalam interval; utamakan client-side caching & in-memory buffering.
 
+### 0.1.1 Strict Zero-Egress & Supabase Quota Protection Protocol (CRITICAL)
+Setiap agen WAJIB mematuhi dan memverifikasi 6 larangan mutlak berikut sebelum menyelesaikan perubahan kode apa pun:
+1. **Zero Auto-Refetch on Focus/Visibility & Zero Idle Realtime WebSocket (`tutor.js`)**: DILARANG KERAS memasang `window.focus`, `visibilitychange`, atau Realtime `.channel(...).subscribe()` yang memicu `loadMasterData()` / refetch massal di Tutor Desk. Tutor Desk hanya memuat data saat buka halaman, melalui tombol Sync manual, atau sinkronisasi lokal same-device (`BroadcastChannel` / `storage`) yang 0 egress.
+2. **Zero Mid-Exam Heartbeat Polling (`test.js`)**: DILARANG polling status `attempts` secara periodik (`setInterval`) selama siswa mengerjakan ujian. Pelacakan ujian cukup mencatat saat mulai dan saat selesai/submit.
+3. **Zero Audio/Binary Blobs in Supabase (`site_settings` / `desk.js`)**: DILARANG menyimpan atau mengunduh audio Base64 (seperti `anti_cheat_custom_sound_b64`) dari Supabase. Seluruh audio anti-cheat WAJIB 100% menggunakan **Web Audio API browser** (0 egress).
+4. **Zero Uncached `forceRefresh = true` on Heavy Payloads (`admin/app.js`)**: DILARANG memanggil `adminFetchAll('tests', ..., {}, true)` dengan `forceRefresh = true` pada alur normal yang menarik kolom `payload` JSONB; wajib gunakan TTL cache dan `clearAdminCache` hanya saat admin menyimpan perubahan.
+5. **No `select('*')` on `site_settings` & Heavy Tables**: Kueri ke `site_settings` wajib memilih `key, value` secara eksplisit (dan mengecualikan key blob/legacy jika ada). Kolom `photo_url` dilarang ditarik dalam kueri list massal jika tidak dirender (seperti `tutor_profiles` di Tutor Desk).
+6. **Mandatory Egress Self-Audit Before Commit**: Sebelum melaporkan selesai atau menjalankan commit pada fitur yang menyentuh kueri Supabase, agen WAJIB memeriksa bahwa tidak ada `setInterval`, `focus`/`visibilitychange` refetch, `.channel().subscribe()`, atau `select('*')` baru yang melanggar protokol ini.
+
 ## 0.2 Aturan Penerapan di Setiap Perintah (Standing Operational Discipline: Cepat, Cermat, Tepat, dan Akurat)
 Setiap instruksi dan perintah dari pengguna WAJIB dieksekusi dengan 4 pilar kedisiplinan mutlak:
 1. **Cepat (Fast & Direct)**: Eksekusi langsung ke sasaran tanpa penundaan bertele-tele (zero ceremonial overhead). Gunakan tes cepat (`npm.cmd run test:fast`, `npm.cmd run test:table`) dan hindari proses lambat/unbounded grep.

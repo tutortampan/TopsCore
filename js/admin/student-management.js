@@ -10,6 +10,7 @@ import { getSvgIcon } from '../svg-icons.js?v=20261114_v487';
 import { INDONESIA_REGIONS, PROVINCE_DISPLAY_MAP, formatProvinceName, formatCityDistrict, formatDistrictName, formatVillageName, getDefaultDistrictAndVillage, getDistrictsForCity, getVillagesForDistrict, canonicalizeRegencyName } from '../indonesia-regions.js?v=20261117_v547';
 import { getCertificatePredicate } from './exam-rules-engine.js';
 import { renderBatchAttendance } from './class-attendance.js?v=20261123_v677';
+import { syncToSheets } from '../sheets-sync.js';
 
 if (typeof window !== 'undefined') {
   window.exportStudentDossier = exportStudentDossier;
@@ -1493,24 +1494,24 @@ export async function renderStudents(area, options = {}) {
       levelSwitcherHtml = `
       <div class="raport-page-switcher" style="display:inline-flex;align-items:stretch;height:30px;background:#0b1324;border:1px solid #334155;border-radius:6px;overflow:hidden;box-sizing:border-box;margin-right:8px;">
         <span style="font-size: 12px;font-weight:800;color:var(--primary-tactical, #38bdf8);letter-spacing:0.05em;display:flex;align-items:center;padding:0 8px;border-right:1px solid #334155;background:rgba(255,255,255,0.02);">REPORT:</span>
-        <button type="button" class="btn btn-sm" onclick="event.stopPropagation();if(typeof window._switchRaportPage==='function')window._switchRaportPage(1);" style="border:none;border-right:1px solid #334155;border-radius:0;height:100%;padding:0 10px;font-size:12px;font-weight:900;cursor:pointer;transition:all 0.15s ease;display:flex;align-items:center;justify-content:center;${window._raportPage === 1 ? 'background:var(--grade-b, #95ff00);color:#090d16;box-shadow:inset 0 0 4px rgba(0,0,0,0.2);' : 'background:transparent;color:#94a3b8;'}" title="1st Level Raport (5 Classes)">1st</button>
-        <button type="button" class="btn btn-sm" onclick="event.stopPropagation();if(typeof window._switchRaportPage==='function')window._switchRaportPage(2);" style="border:none;border-right:1px solid #334155;border-radius:0;height:100%;padding:0 10px;font-size:12px;font-weight:900;cursor:pointer;transition:all 0.15s ease;display:flex;align-items:center;justify-content:center;${window._raportPage === 2 ? 'background:var(--grade-b, #95ff00);color:#090d16;box-shadow:inset 0 0 4px rgba(0,0,0,0.2);' : 'background:transparent;color:#94a3b8;'}" title="2nd Level Raport (5 Classes)">2nd</button>
-        <button type="button" class="btn btn-sm" onclick="event.stopPropagation();if(typeof window._switchRaportPage==='function')window._switchRaportPage(3);" style="border:none;border-radius:0;height:100%;padding:0 10px;font-size:12px;font-weight:900;cursor:pointer;transition:all 0.15s ease;display:flex;align-items:center;justify-content:center;${window._raportPage === 3 ? 'background:var(--grade-b, #95ff00);color:#090d16;box-shadow:inset 0 0 4px rgba(0,0,0,0.2);' : 'background:transparent;color:#94a3b8;'}" title="3rd Level Raport (5 Classes)">3rd</button>
+        <button type="button" class="btn btn-sm" onclick="event.stopPropagation();if(typeof window._switchRaportPage==='function')window._switchRaportPage(1);" style="border:none;border-right:1px solid #334155;border-radius:0;height:100%;padding:0 10px;font-size:12px;font-weight:900;cursor:pointer;transition:all 0.15s ease;display:flex;align-items:center;justify-content:center;${window._raportPage === 1 ? 'background:var(--grade-b, #95ff00);color:#090d16;box-shadow:inset 0 0 4px rgba(0,0,0,0.2);' : 'background:transparent;color:var(--admin-text-muted, #94a3b8);'}" title="1st Level Raport (5 Classes)">1st</button>
+        <button type="button" class="btn btn-sm" onclick="event.stopPropagation();if(typeof window._switchRaportPage==='function')window._switchRaportPage(2);" style="border:none;border-right:1px solid #334155;border-radius:0;height:100%;padding:0 10px;font-size:12px;font-weight:900;cursor:pointer;transition:all 0.15s ease;display:flex;align-items:center;justify-content:center;${window._raportPage === 2 ? 'background:var(--grade-b, #95ff00);color:#090d16;box-shadow:inset 0 0 4px rgba(0,0,0,0.2);' : 'background:transparent;color:var(--admin-text-muted, #94a3b8);'}" title="2nd Level Raport (5 Classes)">2nd</button>
+        <button type="button" class="btn btn-sm" onclick="event.stopPropagation();if(typeof window._switchRaportPage==='function')window._switchRaportPage(3);" style="border:none;border-radius:0;height:100%;padding:0 10px;font-size:12px;font-weight:900;cursor:pointer;transition:all 0.15s ease;display:flex;align-items:center;justify-content:center;${window._raportPage === 3 ? 'background:var(--grade-b, #95ff00);color:#090d16;box-shadow:inset 0 0 4px rgba(0,0,0,0.2);' : 'background:transparent;color:var(--admin-text-muted, #94a3b8);'}" title="3rd Level Raport (5 Classes)">3rd</button>
       </div>`;
     } else if (isAttendanceTabActive && isCampProgram) {
       levelSwitcherHtml = `
       <div class="attendance-page-switcher" style="display:inline-flex;align-items:stretch;height:30px;background:#0b1324;border:1px solid #334155;border-radius:6px;overflow:hidden;box-sizing:border-box;margin-right:8px;">
         <span style="font-size: 12px;font-weight:800;color:var(--primary-tactical, #38bdf8);letter-spacing:0.05em;display:flex;align-items:center;padding:0 8px;border-right:1px solid #334155;background:rgba(255,255,255,0.02);">ATTENDANCE:</span>
-        <button type="button" class="btn btn-sm" onclick="event.stopPropagation();if(typeof window._switchAttendancePage==='function')window._switchAttendancePage(1);" style="border:none;border-right:1px solid #334155;border-radius:0;height:100%;padding:0 10px;font-size:12px;font-weight:900;cursor:pointer;transition:all 0.15s ease;display:flex;align-items:center;justify-content:center;${window._attendancePage === 1 ? 'background:var(--primary-tactical, #38bdf8);color:#090d16;box-shadow:inset 0 0 4px rgba(0,0,0,0.2);' : 'background:transparent;color:#94a3b8;'}" title="1st Level Attendance">1st</button>
-        <button type="button" class="btn btn-sm" onclick="event.stopPropagation();if(typeof window._switchAttendancePage==='function')window._switchAttendancePage(2);" style="border:none;border-right:1px solid #334155;border-radius:0;height:100%;padding:0 10px;font-size:12px;font-weight:900;cursor:pointer;transition:all 0.15s ease;display:flex;align-items:center;justify-content:center;${window._attendancePage === 2 ? 'background:var(--primary-tactical, #38bdf8);color:#090d16;box-shadow:inset 0 0 4px rgba(0,0,0,0.2);' : 'background:transparent;color:#94a3b8;'}" title="2nd Level Attendance">2nd</button>
-        <button type="button" class="btn btn-sm" onclick="event.stopPropagation();if(typeof window._switchAttendancePage==='function')window._switchAttendancePage(3);" style="border:none;border-radius:0;height:100%;padding:0 10px;font-size:12px;font-weight:900;cursor:pointer;transition:all 0.15s ease;display:flex;align-items:center;justify-content:center;${window._attendancePage === 3 ? 'background:var(--primary-tactical, #38bdf8);color:#090d16;box-shadow:inset 0 0 4px rgba(0,0,0,0.2);' : 'background:transparent;color:#94a3b8;'}" title="3rd Level Attendance">3rd</button>
+        <button type="button" class="btn btn-sm" onclick="event.stopPropagation();if(typeof window._switchAttendancePage==='function')window._switchAttendancePage(1);" style="border:none;border-right:1px solid #334155;border-radius:0;height:100%;padding:0 10px;font-size:12px;font-weight:900;cursor:pointer;transition:all 0.15s ease;display:flex;align-items:center;justify-content:center;${window._attendancePage === 1 ? 'background:var(--primary-tactical, #38bdf8);color:#090d16;box-shadow:inset 0 0 4px rgba(0,0,0,0.2);' : 'background:transparent;color:var(--admin-text-muted, #94a3b8);'}" title="1st Level Attendance">1st</button>
+        <button type="button" class="btn btn-sm" onclick="event.stopPropagation();if(typeof window._switchAttendancePage==='function')window._switchAttendancePage(2);" style="border:none;border-right:1px solid #334155;border-radius:0;height:100%;padding:0 10px;font-size:12px;font-weight:900;cursor:pointer;transition:all 0.15s ease;display:flex;align-items:center;justify-content:center;${window._attendancePage === 2 ? 'background:var(--primary-tactical, #38bdf8);color:#090d16;box-shadow:inset 0 0 4px rgba(0,0,0,0.2);' : 'background:transparent;color:var(--admin-text-muted, #94a3b8);'}" title="2nd Level Attendance">2nd</button>
+        <button type="button" class="btn btn-sm" onclick="event.stopPropagation();if(typeof window._switchAttendancePage==='function')window._switchAttendancePage(3);" style="border:none;border-radius:0;height:100%;padding:0 10px;font-size:12px;font-weight:900;cursor:pointer;transition:all 0.15s ease;display:flex;align-items:center;justify-content:center;${window._attendancePage === 3 ? 'background:var(--primary-tactical, #38bdf8);color:#090d16;box-shadow:inset 0 0 4px rgba(0,0,0,0.2);' : 'background:transparent;color:var(--admin-text-muted, #94a3b8);'}" title="3rd Level Attendance">3rd</button>
       </div>`;
     }
 
-    const leftHtml = `<div style="display:inline-flex;align-items:center;gap:8px;font-size: 12px;color:#94a3b8;font-weight:600;">
+    const leftHtml = `<div style="display:inline-flex;align-items:center;gap:8px;font-size: 12px;color:var(--admin-text-muted, #94a3b8);font-weight:600;">
       ${levelSwitcherHtml}
-      <span>${currentBatchStatus === 'alumni' ? `${getSvgIcon('graduation-cap', 12)} Graduating Batch:` : 'Enrolled:'} <strong style="color:#f8fafc;">${count} Student${count !== 1 ? 's' : ''}</strong></span>
-      ${currentBatchStatus === 'alumni' ? `<select id="select-alumni-batch-infobar" style="background:#1e293b;color:#f8fafc;border:1px solid #334155;border-radius:4px;padding:2px 8px;font-size: 12px;height:30px;min-width:170px;">
+      <span>${currentBatchStatus === 'alumni' ? `${getSvgIcon('graduation-cap', 12)} Graduating Batch:` : 'Enrolled:'} <strong style="color:var(--admin-text-main, #f8fafc);">${count} Student${count !== 1 ? 's' : ''}</strong></span>
+      ${currentBatchStatus === 'alumni' ? `<select id="select-alumni-batch-infobar" style="background:var(--admin-bg-card, #0f172a);color:var(--admin-text-main, #f8fafc);border:1px solid #334155;border-radius:4px;padding:2px 8px;font-size: 12px;height:30px;min-width:170px;">
         <option value="all" ${(!window._alumniFilterBatchId || window._alumniFilterBatchId === 'all') ? 'selected' : ''}>All Graduating Batches</option>
         ${alumniBatchOptions}
       </select>` : ''}
@@ -1518,7 +1519,7 @@ export async function renderStudents(area, options = {}) {
 
     const nextBtnStyle = eligibleCount > 0
       ? 'background:rgba(0,192,0,0.18);border:1.5px solid var(--grade-a);color:var(--grade-a);box-shadow:0 0 10px rgba(0,192,0,0.35);'
-      : 'background:#1e293b;border:1px solid #334155;color:#94a3b8;';
+      : 'background:var(--admin-bg-card, #0f172a);border:1px solid #334155;color:var(--admin-text-muted, #94a3b8);';
     const nextBtnTitle = eligibleCount > 0
       ? `Promote ${eligibleCount} eligible student(s) to next level or Alumni`
       : 'Click to view promotion requirements and pending exam progress';
@@ -1722,7 +1723,7 @@ export async function renderStudents(area, options = {}) {
 
     const modal = document.createElement('div');
     modal.id = 'prog-details-modal';
-    modal.style.cssText = 'position:fixed;inset:0;background:rgba(15,23,42,0.92);backdrop-filter:blur(6px);z-index:9999;display:flex;align-items:center;justify-content:center;overflow-y:auto;padding:20px;';
+    modal.style.cssText = 'position:fixed;inset:0;background:var(--admin-bg-card, #0f172a);backdrop-filter:blur(6px);z-index:9999;display:flex;align-items:center;justify-content:center;overflow-y:auto;padding:20px;';
 
     const renderDetailRow = (r) => {
       const attId = r.attemptId;
@@ -1777,11 +1778,11 @@ export async function renderStudents(area, options = {}) {
           <td class="fw-600 text-sm" style="color:var(--clr-text-1);">
             <div style="display:flex;align-items:center;gap:6px;">
               <span>${escapeHtml(r.testTitle || '—')}</span>
-              ${r.shellCode ? `<span style="font-size:12px;color:#94a3b8;font-family: var(--font-body, 'Inter', sans-serif);text-shadow:none;">${escapeHtml(r.shellCode)}</span>` : ''}
+              ${r.shellCode ? `<span style="font-size:12px;color:var(--admin-text-muted, #94a3b8);font-family: var(--font-body, 'Inter', sans-serif);text-shadow:none;">${escapeHtml(r.shellCode)}</span>` : ''}
             </div>
           </td>
           <td class="text-center">
-            <span style="color:#cbd5e1;font-weight:600;font-size:12px;white-space:nowrap;text-shadow:none;">
+            <span style="color:var(--admin-text-main, #cbd5e1);font-weight:600;font-size:12px;white-space:nowrap;text-shadow:none;">
               ${escapeHtml(typeof toShortLevel === 'function' ? toShortLevel(r.levelNumber || r.levelName) : (r.levelName || `Level ${r.levelNumber}`))}
             </span>
           </td>
@@ -1817,7 +1818,7 @@ export async function renderStudents(area, options = {}) {
             <div>
               <h3 style="margin:0;font-size: 16px;color:var(--clr-text-1);">${escapeHtml(rec.displayName || rec.name)}</h3>
               <div class="text-xs text-muted" style="margin-top:2px;font-size:12px;">
-                ${escapeHtml(rec.instName)} &bull; ${escapeHtml(rec.progName)} &bull; Batch ${escapeHtml(rec.batchName)}${rec.isRepeat && rec.originalBatchName ? ` <span style="font-size:12px;color:#94a3b8;font-weight:600;">(Orig: Batch ${escapeHtml(rec.originalBatchName)})</span>` : ''} &bull; ${escapeHtml(rec.levelName)}
+                ${escapeHtml(rec.instName)} &bull; ${escapeHtml(rec.progName)} &bull; Batch ${escapeHtml(rec.batchName)}${rec.isRepeat && rec.originalBatchName ? ` <span style="font-size:12px;color:var(--admin-text-muted, #94a3b8);font-weight:600;">(Orig: Batch ${escapeHtml(rec.originalBatchName)})</span>` : ''} &bull; ${escapeHtml(rec.levelName)}
               </div>
             </div>
           </div>
@@ -2121,7 +2122,7 @@ export async function renderStudents(area, options = {}) {
     const backdrop = document.createElement('div');
     backdrop.id = 'student-dossier-modal';
     backdrop.className = 'student-modal-backdrop animate-fade-in';
-    backdrop.style.cssText = 'position:fixed !important;top:0;left:0;right:0;bottom:0;width:100vw;height:100vh;background:rgba(9,13,22,0.88);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);z-index:99999;display:flex;align-items:center;justify-content:center;padding:20px;overflow-y:auto;box-sizing:border-box;margin:0;';
+    backdrop.style.cssText = 'position:fixed !important;top:0;left:0;right:0;bottom:0;width:100vw;height:100vh;background:var(--admin-surface-subtle, #0d1424);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);z-index:99999;display:flex;align-items:center;justify-content:center;padding:20px;overflow-y:auto;box-sizing:border-box;margin:0;';
     document.body.style.overflow = 'hidden';
 
     const cleanBatch = (rec.batchName || '').replace(/^batch\s*/i, '').trim();
@@ -2751,7 +2752,7 @@ export async function renderStudents(area, options = {}) {
       const rateColor = hasAnyAttempt ? (typeof getGradeColorByScore === 'function' ? getGradeColorByScore(avgPct) : color) : '#64748b';
       const ptsDisplay = hasAnyAttempt
         ? (totalMaxQ > 0 ? `${totalPts} <span style="font-size: 14px; color: #64748b; font-weight: 400;">/ ${totalMaxQ}</span>` : `${totalPts}`)
-        : `<span style="color:#94a3b8;">—</span>`;
+        : `<span style="color:var(--admin-text-muted, #94a3b8);">—</span>`;
 
       return `
         <tr style="border-bottom: 1px solid #e2e8f0;" data-class-id="${c.id}">
@@ -2813,7 +2814,7 @@ export async function renderStudents(area, options = {}) {
       `;
     }).join('') : `
       <tr>
-        <td colspan="6" style="text-align: center; padding: 30px; color: #94a3b8; font-style: italic; font-size: 16px; font-family: var(--fm-font-sans, 'Inter', sans-serif);">
+        <td colspan="6" style="text-align: center; padding: 30px; color: var(--admin-text-muted, #94a3b8); font-style: italic; font-size: 16px; font-family: var(--fm-font-sans, 'Inter', sans-serif);">
           No official class evaluations recorded for this student yet.
         </td>
       </tr>
@@ -2825,7 +2826,7 @@ export async function renderStudents(area, options = {}) {
     const validSummarySteps = [1, 2, 3].filter(st => recSummaries[st]?.stepAvg != null);
     if (validSummarySteps.length > 0) {
       stepSummariesHtml = `
-        <div style="margin-top:20px;padding:20px 20px;background:#f8fafc;border:1.5px solid #cbd5e1;border-radius:8px;">
+        <div style="margin-top:20px;">
           <h4 style="margin:0 0 10px;font-size: 16px;font-weight:800;color:#0f172a;text-transform:uppercase;letter-spacing:0.04em;">Academic Step Summaries</h4>
           <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(200px, 1fr));gap:10px;">
             ${validSummarySteps.map(st => {
@@ -2837,7 +2838,7 @@ export async function renderStudents(area, options = {}) {
                   <span style="font-size:12px;font-weight:700;color:#64748b;text-transform:uppercase;">${ord} Step Average</span>
                   <div style="display:flex;align-items:baseline;justify-content:space-between;">
                     <span style="font-size:22px;font-weight:900;color:#0f172a;font-variant-numeric:tabular-nums;">${Math.round(sObj.stepAvg)}%</span>
-                    <span style="font-size: 12px;font-weight:800;color:${pColor};background:rgba(15,23,42,0.06);padding:3px 8px;border-radius:4px;">${sObj.predicate}</span>
+                    <span style="font-size: 12px;font-weight:800;color:${pColor};background:var(--admin-bg-card, #0f172a);padding:3px 8px;border-radius:4px;">${sObj.predicate}</span>
                   </div>
                 </div>
               `;
@@ -3065,11 +3066,11 @@ export async function renderStudents(area, options = {}) {
             STUDENT DOSSIER
           </h3>
           <!-- Segmented Control Tab Switcher -->
-          <div class="dossier-tab-control" style="display:inline-flex; background:#0f172a; border:1px solid #334155; border-radius:6px; padding:3px; gap:4px;">
+          <div class="dossier-tab-control" style="display:inline-flex; background:var(--admin-bg-card, #0f172a); border:1px solid #334155; border-radius:6px; padding:3px; gap:4px;">
             <button type="button" id="tab-btn-raport" class="btn btn-sm" style="border:none; border-radius:4px; font-size:12px; font-weight:800; padding:5px 10px; cursor:pointer; background:var(--primary-tactical, #38bdf8); color:#090d16; transition:all 0.15s ease;">
               REPORT CARD
             </button>
-            <button type="button" id="tab-btn-certificate" class="btn btn-sm" style="border:none; border-radius:4px; font-size:12px; font-weight:800; padding:5px 10px; cursor:pointer; background:transparent; color:#94a3b8; transition:all 0.15s ease;">
+            <button type="button" id="tab-btn-certificate" class="btn btn-sm" style="border:none; border-radius:4px; font-size:12px; font-weight:800; padding:5px 10px; cursor:pointer; background:transparent; color:var(--admin-text-muted, #94a3b8); transition:all 0.15s ease;">
               OFFICIAL CERTIFICATE
             </button>
           </div>
@@ -3189,7 +3190,7 @@ export async function renderStudents(area, options = {}) {
 
           <!-- Pojok Kiri Bawah: CLOSE, TRANSFER BATCH & EDIT MODE Buttons -->
           <div style="flex: 1; display: flex; justify-content: flex-start; align-items: center; gap: 8px;">
-            <button type="button" class="btn btn-secondary btn-sm btn-modal-close-left" id="btn-close-dossier-modal" style="display: inline-flex !important; align-items: center; justify-content: center; font-family: var(--fm-font-sans, 'Inter', sans-serif); font-weight: 700; font-size: 14px; background: rgba(255, 255, 255, 0.08); color: #f8fafc; border: 1px solid rgba(255, 255, 255, 0.2); padding: 8px 20px; border-radius: 6px; cursor: pointer;">
+            <button type="button" class="btn btn-secondary btn-sm btn-modal-close-left" id="btn-close-dossier-modal" style="display: inline-flex !important; align-items: center; justify-content: center; font-family: var(--fm-font-sans, 'Inter', sans-serif); font-weight: 700; font-size: 14px; background: rgba(255, 255, 255, 0.08); color: var(--admin-text-main, #f8fafc); border: 1px solid rgba(255, 255, 255, 0.2); padding: 8px 20px; border-radius: 6px; cursor: pointer;">
               CLOSE
             </button>
             <button type="button" class="btn btn-sm" id="btn-dossier-transfer-batch" style="height:30px !important;min-height:30px !important;max-height:30px !important;line-height:30px !important;padding:0 10px !important;font-size:12px !important;font-weight:700;border-radius:4px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;background:rgba(56,189,248,0.12);border:1px solid #38bdf8;color:#38bdf8;transition:all 0.15s ease;" title="Transfer this student to another active batch">
@@ -3205,7 +3206,7 @@ export async function renderStudents(area, options = {}) {
             ${list.length > 1 ? `
               <div class="d-flex align-center gap-1" style="background: rgba(255, 255, 255, 0.05); padding: 3px 8px; border-radius: 6px; border: 1px solid rgba(255, 255, 255, 0.12);">
                 <button class="btn btn-secondary btn-sm" id="btn-modal-prev-dossier" ${!hasPrev ? 'disabled style="opacity:0.3;cursor:not-allowed;"' : 'style="cursor:pointer;"'} title="Previous Student (ArrowLeft)">←</button>
-                <span style="padding: 0 10px; font-weight: 700; color: #f8fafc; font-family: var(--fm-font-sans, 'Inter', sans-serif); font-size: 14px; font-variant-numeric: tabular-nums;">${positionText}</span>
+                <span style="padding: 0 10px; font-weight: 700; color: var(--admin-text-main, #f8fafc); font-family: var(--fm-font-sans, 'Inter', sans-serif); font-size: 14px; font-variant-numeric: tabular-nums;">${positionText}</span>
                 <button class="btn btn-secondary btn-sm" id="btn-modal-next-dossier" ${!hasNext ? 'disabled style="opacity:0.3;cursor:not-allowed;"' : 'style="cursor:pointer;"'} title="Next Student (ArrowRight)">→</button>
               </div>
             ` : ''}
@@ -3577,7 +3578,7 @@ export async function renderStudents(area, options = {}) {
             if (normalView) {
               normalView.innerHTML = count > 0
                 ? (rowTotalMaxQ > 0 ? `${rowTotalPts} <span style="font-size: 14px; color: #64748b; font-weight: 400;">/ ${rowTotalMaxQ}</span>` : `${rowTotalPts}`)
-                : `<span style="color:#94a3b8;">—</span>`;
+                : `<span style="color:var(--admin-text-muted, #94a3b8);">—</span>`;
             }
             const sumPtsEl = tr.querySelector('.dossier-sum-pts');
             if (sumPtsEl) sumPtsEl.textContent = rowTotalPts;
@@ -5358,7 +5359,7 @@ export async function renderStudents(area, options = {}) {
 
       const overlay = document.createElement('div');
       overlay.id = 'bulk-action-modal';
-      overlay.style.cssText = 'position:fixed;inset:0;background:rgba(15,23,42,0.95);backdrop-filter:blur(5px);z-index:9999;display:flex;align-items:center;justify-content:center;overflow-y:auto;padding:20px;';
+      overlay.style.cssText = 'position:fixed;inset:0;background:var(--admin-bg-card, #0f172a);backdrop-filter:blur(5px);z-index:9999;display:flex;align-items:center;justify-content:center;overflow-y:auto;padding:20px;';
       overlay.innerHTML = `
         <div style="background:var(--fm-bg-panel, #0F172A);border:1px solid var(--clr-border);border-radius:12px;padding:2rem;width:100%;max-width:500px;">
           <h3 style="margin:0 0 0.5rem;font-size: 16px;">Bulk Edit ${selectedIds.length} Student(s)</h3>
@@ -5549,7 +5550,7 @@ export async function renderStudents(area, options = {}) {
           if (shortLvl === '—') {
             return `
               <div class="student-cell-view" style="display:flex;align-items:center;justify-content:center;">
-                <span style="color:#94a3b8;font-weight:700;font-size: 12px;white-space:nowrap;font-variant-numeric:tabular-nums;">—</span>
+                <span style="color:var(--admin-text-muted, #94a3b8);font-weight:700;font-size: 12px;white-space:nowrap;font-variant-numeric:tabular-nums;">—</span>
               </div>
               <select class="student-inline-select student-level-select text-center" data-id="${row.id}" data-field="level_id" onclick="event.stopPropagation();">
                 ${levelOptionsHtml}
@@ -5558,7 +5559,7 @@ export async function renderStudents(area, options = {}) {
           }
           return `
             <div class="student-cell-view" style="display:flex;align-items:center;justify-content:center;">
-              <span style="color:#f8fafc;font-weight:700;font-size: 12px;white-space:nowrap;font-variant-numeric:tabular-nums;">${escapeHtml(shortLvl)}</span>
+              <span style="color:var(--admin-text-main, #f8fafc);font-weight:700;font-size: 12px;white-space:nowrap;font-variant-numeric:tabular-nums;">${escapeHtml(shortLvl)}</span>
             </div>
             <select class="student-inline-select student-level-select text-center" data-id="${row.id}" data-field="level_id" onclick="event.stopPropagation();">
               ${levelOptionsHtml}
@@ -5638,7 +5639,7 @@ export async function renderStudents(area, options = {}) {
             <div class="student-cell-view" style="cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"
                  onclick="event.stopPropagation();if(typeof window.showStudentDossierModal==='function')window.showStudentDossierModal('${row.id}');"
                  title="${escapeHtml(row.displayName)}&#10;Click to view official academic report (A4 Dossier)">
-              ${renderSmartStudentName(row.displayName, { style: 'color:var(--clr-text-1);font-weight:400;font-size:12px;flex:0 1 auto;min-width:0;' })}
+              ${renderSmartStudentName(row.displayName, { nickname: row.nickname || '', style: 'color:var(--clr-text-1);font-weight:400;font-size:12px;flex:0 1 auto;min-width:0;' })}
               ${row.isRepeat ? `<span style="white-space:nowrap;margin-left:6px;font-size:12px;font-weight:600;color:var(--quad-b, #FF8C00);text-shadow:none;">${escapeHtml(repeatText)}</span>` : (row.isAlumni ? `<span style="white-space:nowrap;margin-left:6px;font-size:12px;font-weight:600;color:var(--grade-star, #a855f7);text-shadow:none;">${escapeHtml(alumniText)}</span>` : '')}
               ${!isAlumniPanel && row.isOrphaned ? `<span style="margin-left:6px;font-size:12px;font-weight:600;color:var(--grade-e);text-shadow:none;">(Disconnected)</span>` : ''}
               ${row.remediationPending ? `<span style="white-space:nowrap;margin-left:6px;font-size:12px;font-weight:600;color:var(--grade-c);text-shadow:none;">(Remediation)</span>` : ''}
@@ -6969,9 +6970,24 @@ window.promoteStudentNextLevel = async function(rowOrId) {
     });
 
     clearAdminCache('students');
+    const instCode = String(row.institution_code || row.institutionName || 'CEC').toUpperCase().includes('TOP') ? 'TOP' : 'CEC';
     if (nextLevelNum === 99) {
+      syncToSheets('archiveAlumni', { institution: instCode, studentIds: [studentId] });
       showToast(`${row.displayName} has graduated to ALUMNI (Level X)!`, 'success');
     } else {
+      syncToSheets('upsertStudents', {
+        institution: instCode,
+        rows: [{
+          id: studentId,
+          institution: instCode,
+          program: row.programName || '',
+          batch: row.batchName || '',
+          level: nextLevelNum,
+          name: row.name || row.displayName || '',
+          program_status: promoUpdates.program_status || 'ACTIVE',
+          is_active: true
+        }]
+      });
       showToast(`${row.displayName} successfully promoted to ${targetLevel.name}!`, 'success');
     }
 
@@ -6993,12 +7009,12 @@ export function showPromotionRequirementsModal(students = []) {
 
   const modal = document.createElement('div');
   modal.id = 'promotion-requirements-modal';
-  modal.style.cssText = 'position:fixed;inset:0;background:rgba(15,23,42,0.85);backdrop-filter:blur(6px);z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px;';
+  modal.style.cssText = 'position:fixed;inset:0;background:var(--admin-bg-card, #0f172a);backdrop-filter:blur(6px);z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px;';
 
   const rowsHtml = activeStudents.slice(0, 15).map(s => {
     return `
       <tr style="border-bottom: 1px solid rgba(255,255,255,0.06); font-size: 12px;">
-        <td style="padding: 8px 10px; font-weight: 600; color: #f8fafc;">${renderSmartStudentName(s.displayName || s.name)}</td>
+        <td style="padding: 8px 10px; font-weight: 600; color: var(--admin-text-main, #f8fafc);">${renderSmartStudentName(s.displayName || s.name, { nickname: s.nickname || '' })}</td>
         <td style="padding: 8px 10px; text-align: center; color: var(--clr-accent-1, #38bdf8);">${escapeHtml(s.levelName || '—')}</td>
         <td style="padding: 8px 10px; text-align: center; font-weight: 700; color: ${s.overallColor || '#fff'};">${escapeHtml(s.overallScoreStr || '—')}</td>
         <td style="padding: 8px 10px; text-align: center;">
@@ -7009,19 +7025,19 @@ export function showPromotionRequirementsModal(students = []) {
   }).join('');
 
   modal.innerHTML = `
-    <div style="background:#0f172a; border:1px solid rgba(255,255,255,0.15); border-radius:12px; max-width:540px; width:100%; box-shadow:0 20px 40px rgba(0,0,0,0.6); overflow:hidden; display:flex; flex-direction:column; max-height:85vh;">
+    <div style="background:var(--admin-bg-card, #0f172a); border:1px solid rgba(255,255,255,0.15); border-radius:12px; max-width:540px; width:100%; box-shadow:0 20px 40px rgba(0,0,0,0.6); overflow:hidden; display:flex; flex-direction:column; max-height:85vh;">
       <div style="padding:20px 20px; border-bottom:1px solid rgba(255,255,255,0.08); display:flex; align-items:center; justify-content:space-between; background:rgba(30,41,59,0.5);">
         <div style="display:flex; align-items:center; gap:8px;">
           <span style="font-size: 16px;">${getSvgIcon('award', 16)}</span>
           <div>
-            <h3 style="margin:0; font-size: 16px; font-weight:700; color:#f8fafc;">Level Promotion Status</h3>
-            <p style="margin:2px 0 0; font-size: 12px; color:#94a3b8;">${eligibleStudents.length} of ${activeStudents.length} Students Currently Eligible</p>
+            <h3 style="margin:0; font-size: 16px; font-weight:700; color:var(--admin-text-main, #f8fafc);">Level Promotion Status</h3>
+            <p style="margin:2px 0 0; font-size: 12px; color:var(--admin-text-muted, #94a3b8);">${eligibleStudents.length} of ${activeStudents.length} Students Currently Eligible</p>
           </div>
         </div>
       </div>
 
       <div style="padding:20px 20px; overflow-y:auto; flex:1;">
-        <div style="background:rgba(56,189,248,0.08); border:1px solid rgba(56,189,248,0.25); border-radius:8px; padding:10px; margin-bottom:10px; font-size: 12px; line-height:1.45; color:#cbd5e1;">
+        <div style="background:rgba(56,189,248,0.08); border:1px solid rgba(56,189,248,0.25); border-radius:8px; padding:10px; margin-bottom:10px; font-size: 12px; line-height:1.45; color:var(--admin-text-main, #cbd5e1);">
           <strong style="color:#38bdf8;">Promotion Criteria:</strong>
           <ul style="margin:6px 0 0 20px; padding:0;">
             <li>Student must have completed <strong>all required exams</strong> for their current level.</li>
@@ -7033,7 +7049,7 @@ export function showPromotionRequirementsModal(students = []) {
         <div style="border:1px solid rgba(255,255,255,0.08); border-radius:8px; overflow:hidden;">
           <table style="width:100%; border-collapse:collapse; text-align:left;">
             <thead>
-              <tr style="background:#1e293b; font-size:12px; color:#ffffff; border-bottom:1px solid rgba(255,255,255,0.1);">
+              <tr style="background:var(--admin-bg-card, #0f172a); font-size:12px; color:#ffffff; border-bottom:1px solid rgba(255,255,255,0.1);">
                 <th style="padding:8px 10px;">STUDENT</th>
                 <th style="padding:8px 10px; text-align:center;">LEVEL</th>
                 <th style="padding:8px 10px; text-align:center;">RATE</th>
@@ -7041,7 +7057,7 @@ export function showPromotionRequirementsModal(students = []) {
               </tr>
             </thead>
             <tbody>
-              ${rowsHtml || '<tr><td colspan="4" style="padding:20px; text-align:center; color:#94a3b8;">No active students in current view.</td></tr>'}
+              ${rowsHtml || '<tr><td colspan="4" style="padding:20px; text-align:center; color:var(--admin-text-muted, #94a3b8);">No active students in current view.</td></tr>'}
             </tbody>
           </table>
         </div>
@@ -7189,9 +7205,9 @@ window.openTransferBatchModal = async function(studentId) {
 
   const overlay = document.createElement('div');
   overlay.id = 'transfer-batch-modal';
-  overlay.style.cssText = 'position:fixed;inset:0;background:rgba(15,23,42,0.92);backdrop-filter:blur(6px);z-index:100000;display:flex;align-items:center;justify-content:center;padding:20px;box-sizing:border-box;';
+  overlay.style.cssText = 'position:fixed;inset:0;background:var(--admin-bg-card, #0f172a);backdrop-filter:blur(6px);z-index:100000;display:flex;align-items:center;justify-content:center;padding:20px;box-sizing:border-box;';
   overlay.innerHTML = `
-    <div class="modal-box" style="background:#0F172A;border:1.5px solid rgba(255,255,255,0.18);border-radius:12px;width:100%;max-width:480px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,0.9);padding:0 !important;box-sizing:border-box;">
+    <div class="modal-box" style="background:var(--admin-bg-card, #0f172a);border:1.5px solid rgba(255,255,255,0.18);border-radius:12px;width:100%;max-width:480px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,0.9);padding:0 !important;box-sizing:border-box;">
 
       <!-- 1. Header (Standardized Title Area 60px Solid Navy Banner per Invariant 1.5.1, Left ALL CAPS) -->
       <div class="modal-header title-area" style="height:60px;min-height:60px;max-height:60px;padding:0 20px;border-bottom:1.5px solid rgba(255,255,255,0.16);display:flex;justify-content:flex-start;align-items:center;gap:10px;background:#1E293B;box-sizing:border-box;flex-shrink:0;">
@@ -7204,17 +7220,17 @@ window.openTransferBatchModal = async function(studentId) {
       </div>
 
       <!-- 2. Modal Body (Strict 10px Container Padding & 10px Gap) -->
-      <div class="modal-body" style="padding:20px 20px;display:flex;flex-direction:column;gap:10px;background:#0F172A;box-sizing:border-box;">
+      <div class="modal-body" style="padding:20px 20px;display:flex;flex-direction:column;gap:10px;background:var(--admin-bg-card, #0f172a);box-sizing:border-box;">
 
         <!-- Student Identity & Current Enrollment Card (Strict 10px Card Padding) -->
         <div style="background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);border-radius:8px;padding:10px;box-sizing:border-box;display:flex;flex-direction:column;gap:4px;">
           <div style="display:flex;align-items:center;justify-content:space-between;">
-            <span style="font-size:12px;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:0.04em;">STUDENT</span>
+            <span style="font-size:12px;font-weight:700;color:var(--admin-text-muted, #94a3b8);text-transform:uppercase;letter-spacing:0.04em;">STUDENT</span>
             <span style="font-size:12px;font-weight:700;color:#38bdf8;letter-spacing:0.02em;">${escapeHtml(s.displayName)}</span>
           </div>
           <div style="display:flex;align-items:center;justify-content:space-between;border-top:1px solid rgba(255,255,255,0.06);padding-top:4px;margin-top:2px;">
-            <span style="font-size:12px;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:0.04em;">CURRENT ENROLLMENT</span>
-            <span style="font-size:12px;font-weight:600;color:#f8fafc;font-variant-numeric:tabular-nums;">
+            <span style="font-size:12px;font-weight:700;color:var(--admin-text-muted, #94a3b8);text-transform:uppercase;letter-spacing:0.04em;">CURRENT ENROLLMENT</span>
+            <span style="font-size:12px;font-weight:600;color:var(--admin-text-main, #f8fafc);font-variant-numeric:tabular-nums;">
               Batch <strong style="color:#ffffff;">${escapeHtml(s.batchName.replace(/^batch\s*/i, ''))}</strong> &bull; <span style="color:var(--grade-star, #a855f7);">${escapeHtml(curStepText)}</span>
             </span>
           </div>
@@ -7222,10 +7238,10 @@ window.openTransferBatchModal = async function(studentId) {
 
         <!-- Destination Batch Group -->
         <div style="display:flex;flex-direction:column;gap:6px;">
-          <label class="form-label" style="display:block;margin:0;font-size:12px;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:0.04em;">
+          <label class="form-label" style="display:block;margin:0;font-size:12px;font-weight:700;color:var(--admin-text-muted, #94a3b8);text-transform:uppercase;letter-spacing:0.04em;">
             DESTINATION BATCH
           </label>
-          <select id="tb-target-batch" style="width:100%;height:40px;background:#1e293b;border:1px solid #334155;color:#f8fafc;padding:0 10px;border-radius:6px;font-size:12px;font-weight:600;box-sizing:border-box;outline:none;transition:border-color 0.15s ease;">
+          <select id="tb-target-batch" style="width:100%;height:40px;background:var(--admin-bg-card, #0f172a);border:1px solid #334155;color:var(--admin-text-main, #f8fafc);padding:0 10px;border-radius:6px;font-size:12px;font-weight:600;box-sizing:border-box;outline:none;transition:border-color 0.15s ease;">
             ${availableBatches.length === 0
               ? `<option value="" disabled selected>No other active batches available</option>`
               : availableBatches.map((b, idx) => {
@@ -7248,10 +7264,10 @@ window.openTransferBatchModal = async function(studentId) {
 
         <!-- Academic Status Group -->
         <div style="display:flex;flex-direction:column;gap:6px;">
-          <label class="form-label" style="display:block;margin:0;font-size:12px;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:0.04em;">
+          <label class="form-label" style="display:block;margin:0;font-size:12px;font-weight:700;color:var(--admin-text-muted, #94a3b8);text-transform:uppercase;letter-spacing:0.04em;">
             ACADEMIC STATUS
           </label>
-          <select id="tb-status" style="width:100%;height:40px;background:#1e293b;border:1px solid #334155;color:#f8fafc;padding:0 10px;border-radius:6px;font-size:12px;font-weight:600;box-sizing:border-box;outline:none;transition:border-color 0.15s ease;">
+          <select id="tb-status" style="width:100%;height:40px;background:var(--admin-bg-card, #0f172a);border:1px solid #334155;color:var(--admin-text-main, #f8fafc);padding:0 10px;border-radius:6px;font-size:12px;font-weight:600;box-sizing:border-box;outline:none;transition:border-color 0.15s ease;">
             <option value="active" selected>Active</option>
             <option value="inactive">Inactive</option>
           </select>
@@ -7382,7 +7398,7 @@ window.openRepeatLevelModal = async function(studentId) {
 
   const overlay = document.createElement('div');
   overlay.id = 'repeat-level-modal';
-  overlay.style.cssText = 'position:fixed;inset:0;background:rgba(15,23,42,0.92);backdrop-filter:blur(6px);z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px;';
+  overlay.style.cssText = 'position:fixed;inset:0;background:var(--admin-bg-card, #0f172a);backdrop-filter:blur(6px);z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px;';
   overlay.innerHTML = `
     <div style="background:var(--fm-bg-panel, #0F172A);border:1px solid var(--clr-border, rgba(255,255,255,0.12));border-radius:12px;padding:2rem;width:100%;max-width:480px;box-shadow:0 20px 40px rgba(0,0,0,0.6);">
       <div class="d-flex align-center justify-between mb-3">
@@ -7497,7 +7513,7 @@ function buildFullEditModal() {
   modal.className = 'modal-backdrop hidden';
   modal.style.zIndex = '9999';
   modal.innerHTML = `
-    <div class="modal-box" style="max-width:1120px;width:95vw;max-height:90vh;overflow-y:auto;background:#0f172a;border:1px solid var(--clr-border);border-radius:12px;box-shadow:0 20px 40px rgba(0,0,0,0.6);">
+    <div class="modal-box" style="max-width:1120px;width:95vw;max-height:90vh;overflow-y:auto;background:var(--admin-bg-card, #0f172a);border:1px solid var(--clr-border);border-radius:12px;box-shadow:0 20px 40px rgba(0,0,0,0.6);">
       <div class="modal-header" style="display:flex;justify-content:center;align-items:center;padding:0.9rem 1.25rem;border-bottom:1px solid var(--clr-border);text-align:center;">
         <h3 id="bfe-title" style="margin:0 auto;font-size: 16px;font-weight:800;color:var(--clr-text-1);text-align:center;">Edit Student</h3>
       </div>
@@ -7575,6 +7591,7 @@ export async function openStudentFullEdit(student, onSaved) {
   }
 
   const initialName = draftData?.name ?? (student?.name || '');
+  const initialNickname = draftData?.nickname ?? (student?.nickname || '');
   const initialGender = draftData?.gender ?? (student?.gender || '');
   const initialBirthplace = draftData?.birthplace ?? (student?.birthplace || '');
   const initialBirth = draftData?.birth_date ?? (student?.birth_date || '');
@@ -7640,7 +7657,7 @@ export async function openStudentFullEdit(student, onSaved) {
         <label class="form-label" style="display:block;margin-bottom:0.5rem;font-size: 12px;text-transform:uppercase;color:var(--clr-text-3);">3:4 Avatar</label>
         <div style="width:120px;height:160px;margin:0 auto;border-radius:8px;overflow:hidden;border:2px solid var(--clr-border);background:rgba(0,0,0,0.25);position:relative;">
           <img id="bfe-avatar-preview" src="${getBustedAvatarUrl(currentPhotoUrl)}" alt="Avatar" style="width:100%;height:100%;object-fit:cover;" />
-          <div id="bfe-avatar-loading" class="hidden" style="position:absolute;inset:0;background:rgba(15,23,42,0.95);backdrop-filter:blur(5px);display:flex;align-items:center;justify-content:center;">
+          <div id="bfe-avatar-loading" class="hidden" style="position:absolute;inset:0;background:var(--admin-bg-card, #0f172a);backdrop-filter:blur(5px);display:flex;align-items:center;justify-content:center;">
             <div class="spinner" style="width:20px;height:20px;"></div>
           </div>
         </div>
@@ -7669,6 +7686,17 @@ export async function openStudentFullEdit(student, onSaved) {
           </select>
         </div>
 
+        <div class="form-group mb-0" style="grid-column:span 3;">
+          <label class="form-label" style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+            <span>Nickname (Protected Call Name)</span>
+            <span style="font-size:11px;font-weight:500;color:var(--clr-text-3);">Click a word or type custom</span>
+          </label>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+            <input class="form-control" id="bfe-nickname" value="${escHtml(initialNickname)}" placeholder="e.g. Nune (optional)" style="flex:1;min-width:160px;max-width:240px;">
+            <div id="bfe-nickname-chips" style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;"></div>
+          </div>
+        </div>
+
         <div class="form-group mb-0">
           <label class="form-label">Birthplace (Tempat Lahir)</label>
           <input class="form-control" id="bfe-birthplace" value="${escHtml(initialBirthplace)}" placeholder="e.g. Praya, Mataram">
@@ -7677,7 +7705,7 @@ export async function openStudentFullEdit(student, onSaved) {
         <div class="form-group mb-0">
           <label class="form-label">Date of Birth <span style="color:var(--grade-e);font-weight:800;" title="Required">*</span></label>
           <input type="date" class="form-control" id="bfe-birth" value="${escHtml(initialBirth)}" required>
-          <div style="font-size: 12px;color:#94a3b8;margin-top:2px;line-height:1.25;">Required — used to calculate student age in the roster.</div>
+          <div style="font-size: 12px;color:var(--admin-text-muted, #94a3b8);margin-top:2px;line-height:1.25;">Required — used to calculate student age in the roster.</div>
         </div>
 
         <div class="form-group mb-0">
@@ -7766,6 +7794,7 @@ export async function openStudentFullEdit(student, onSaved) {
     window.isProfileDirty = true;
     const currentDraft = {
       name: document.getElementById('bfe-name').value,
+      nickname: document.getElementById('bfe-nickname')?.value || '',
       gender: document.getElementById('bfe-gender').value,
       birth_date: document.getElementById('bfe-birth').value,
       province: document.getElementById('bfe-province')?.value || '',
@@ -7782,10 +7811,35 @@ export async function openStudentFullEdit(student, onSaved) {
     } catch (e) { /* ignore */ }
   };
 
-  ['bfe-name', 'bfe-gender', 'bfe-birth', 'bfe-province', 'bfe-city', 'bfe-district', 'bfe-village', 'bfe-batch', 'bfe-level', 'bfe-pin', 'bfe-active'].forEach(id => {
+  ['bfe-name', 'bfe-nickname', 'bfe-gender', 'bfe-birth', 'bfe-province', 'bfe-city', 'bfe-district', 'bfe-village', 'bfe-batch', 'bfe-level', 'bfe-pin', 'bfe-active'].forEach(id => {
     document.getElementById(id)?.addEventListener('input', updateDraft);
     document.getElementById(id)?.addEventListener('change', updateDraft);
   });
+
+  // Dynamic Nickname Word Chips (Click any non-title word to fill #bfe-nickname)
+  const renderBfeNicknameChips = () => {
+    const chipsWrap = document.getElementById('bfe-nickname-chips');
+    const nameInput = document.getElementById('bfe-name');
+    const nickInput = document.getElementById('bfe-nickname');
+    if (!chipsWrap || !nameInput || !nickInput || typeof window.getNicknameCandidateWords !== 'function') return;
+    const { candidates } = window.getNicknameCandidateWords(nameInput.value || '');
+    const curNick = (nickInput.value || '').trim().toLowerCase();
+    chipsWrap.innerHTML = candidates.map(c => {
+      const isAct = curNick === c.word.toLowerCase();
+      return `<button type="button" class="btn btn-sm bfe-nick-chip" data-word="${escHtml(c.word)}" style="height:30px !important;padding:0 10px;border-radius:6px;border:1px solid ${isAct ? 'var(--primary-tactical,#38bdf8)' : 'var(--clr-border)'};background:${isAct ? 'rgba(56,189,248,0.16)' : 'transparent'};color:${isAct ? 'var(--primary-tactical,#38bdf8)' : 'inherit'};font-size:12px;font-weight:700;cursor:pointer;">${escHtml(c.word)}</button>`;
+    }).join('');
+    chipsWrap.querySelectorAll('.bfe-nick-chip').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const w = btn.getAttribute('data-word') || '';
+        nickInput.value = (nickInput.value.trim().toLowerCase() === w.toLowerCase()) ? '' : w;
+        updateDraft();
+        renderBfeNicknameChips();
+      });
+    });
+  };
+  renderBfeNicknameChips();
+  document.getElementById('bfe-name')?.addEventListener('input', renderBfeNicknameChips);
+  document.getElementById('bfe-nickname')?.addEventListener('input', renderBfeNicknameChips);
 
   // Cascading Address Dropdowns Linking (Province -> Regency -> District -> Village)
   const bfeProv = document.getElementById('bfe-province');
@@ -7908,6 +7962,7 @@ export async function openStudentFullEdit(student, onSaved) {
       birthplace:     document.getElementById('bfe-birthplace')?.value.trim() || null,
       birth_date:     document.getElementById('bfe-birth').value  || null,
       province:       document.getElementById('bfe-province')?.value.trim() || null,
+      nickname:       document.getElementById('bfe-nickname')?.value.trim() || null,
       city:           document.getElementById('bfe-city')?.value.trim() || null,
       district:       document.getElementById('bfe-district')?.value.trim() || null,
       village:        document.getElementById('bfe-village')?.value.trim() || null,

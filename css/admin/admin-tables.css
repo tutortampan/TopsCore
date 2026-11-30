@@ -575,7 +575,7 @@ th.sub-hdr:not(:last-child):not(.super-hdr-divider):not(.col-test-theme-grade):n
 }
 
 .topscore-loading-center .spinner {
-  width: 34px !important;
+  width: 30px !important;
   height: 30px !important;
   border: 3px solid rgba(255, 255, 255, 0.12) !important;
   border-top-color: #38bdf8 !important;
@@ -631,7 +631,7 @@ th.sub-hdr:not(:last-child):not(.super-hdr-divider):not(.col-test-theme-grade):n
 }
 
 .spinner {
-  width: 28px;
+  width: 30px;
   height: 30px;
   border: 2.5px solid var(--fm-border-medium);
   border-top-color: var(--fm-accent-tactical);

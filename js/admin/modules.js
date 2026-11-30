@@ -143,9 +143,9 @@ export async function renderModules(area) {
   if (topbarTabsEl) {
     topbarTabsEl.innerHTML = `
       <div style="display:flex; align-items:center; gap:8px;">
-        <span style="font-size:16px; font-weight:800; font-family:var(--fm-font-display, 'Inter', sans-serif); color:#f8fafc;">Modules (Core Engines)</span>
+        <span style="font-size:16px; font-weight:800; font-family:var(--fm-font-display, 'Inter', sans-serif); color:var(--admin-text-main, #f8fafc);">Modules (Core Engines)</span>
         <span style="color:#64748b; font-size:12px;">—</span>
-        <span style="font-size:12px; color:#94a3b8; font-weight:500;">Central warehouse for the 9 core AI evaluation engines &amp; class assignment mapping</span>
+        <span style="font-size:12px; color:var(--admin-text-muted, #94a3b8); font-weight:500;">Central warehouse for the 9 core AI evaluation engines &amp; class assignment mapping</span>
       </div>
     `;
   }
@@ -160,7 +160,7 @@ export async function renderModules(area) {
   // Houses the 4 Discipline Allocation Summary Pills and Engine Status strictly within Sub Panel (40px)
   if (window.setBottomInfobar) {
     const leftHtml = `
-      <div style="display:inline-flex; align-items:center; gap:8px; font-size:12px; color:#94a3b8; font-weight:600;">
+      <div style="display:inline-flex; align-items:center; gap:8px; font-size:12px; color:var(--admin-text-muted, #94a3b8); font-weight:600;">
         <span style="color:var(--primary-tactical, #38bdf8);">${getSvgIcon('layers', 14)}</span>
         <span>9 Core AI Evaluation Modules (Stateless &amp; Low-Egress)</span>
       </div>
@@ -183,7 +183,7 @@ export async function renderModules(area) {
   const renderModuleCard = (mod) => {
     const assignedList = assignments[mod.id] || DEFAULT_MODULE_CLASS_MAP[mod.id] || [];
     return `
-      <div class="module-card card" style="background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 8px; padding: 10px; display: flex; flex-direction: column; height: 100%; min-height: 270px; transition: border-color 0.2s, box-shadow 0.2s; box-sizing: border-box;" 
+      <div class="module-card card" style="background: var(--admin-bg-card, #0f172a); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 8px; padding: 10px; display: flex; flex-direction: column; height: 100%; min-height: 270px; transition: border-color 0.2s, box-shadow 0.2s; box-sizing: border-box;" 
            onmouseover="this.style.borderColor='rgba(56, 189, 248, 0.35)'; this.style.boxShadow='0 4px 16px rgba(0, 0, 0, 0.4)'" 
            onmouseout="this.style.borderColor='rgba(255, 255, 255, 0.08)'; this.style.boxShadow='none'">
         
@@ -192,7 +192,7 @@ export async function renderModules(area) {
         </div>
 
         <div class="title-area" style="height: 40px !important; min-height: 40px !important; max-height: 40px !important; border-bottom: 1.5px solid rgba(255, 255, 255, 0.16) !important; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; margin-bottom: 8px; flex-shrink: 0;">
-          <h3 style="font-size: 16px; font-family: var(--fm-font-display, 'Inter', sans-serif); font-weight: 700; color: #f8fafc; margin: 0; text-transform: uppercase; letter-spacing: 0.02em; line-height: 1.2;">
+          <h3 style="font-size: 16px; font-family: var(--fm-font-display, 'Inter', sans-serif); font-weight: 700; color: var(--admin-text-main, #f8fafc); margin: 0; text-transform: uppercase; letter-spacing: 0.02em; line-height: 1.2;">
             ${escapeHtml(mod.name)}
           </h3>
           <span style="font-size: 12px; font-weight: 700; color: var(--primary-tactical, #38bdf8); text-transform: uppercase; letter-spacing: 0.05em; line-height: 1.2;">
@@ -200,7 +200,7 @@ export async function renderModules(area) {
           </span>
         </div>
         
-        <p style="font-size: 12px; color: #94a3b8; line-height: 1.4; margin: 0 0 8px 0; text-align: center; min-height: 30px; display: flex; align-items: center; justify-content: center;">
+        <p style="font-size: 12px; color: var(--admin-text-muted, #94a3b8); line-height: 1.4; margin: 0 0 8px 0; text-align: center; min-height: 30px; display: flex; align-items: center; justify-content: center;">
           ${escapeHtml(mod.desc)}
         </p>
         
@@ -247,12 +247,12 @@ export async function renderModules(area) {
       ${CLASS_DISCIPLINES.map(d => {
         const groupMods = modules.filter(m => (assignments[m.id] || DEFAULT_MODULE_CLASS_MAP[m.id] || []).includes(d.key));
         return `
-          <section style="display: flex; flex-direction: column; gap: 10px; background: rgba(15, 23, 42, 0.45); border: 1px solid ${d.border}; border-radius: 8px; padding: 10px; box-sizing: border-box;">
+          <section style="display: flex; flex-direction: column; gap: 10px; background: var(--admin-bg-card, #0f172a); border: 1px solid ${d.border}; border-radius: 8px; padding: 10px; box-sizing: border-box;">
             <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; border-bottom: 1px solid rgba(255,255,255,0.08); padding-bottom: 8px;">
               <div style="display: flex; align-items: center; gap: 8px;">
                 <span style="width: 10px; height: 10px; border-radius: 50%; background: ${d.color}; box-shadow: 0 0 8px ${d.color}; flex-shrink: 0;"></span>
                 <h3 style="margin: 0; font-size: 14px; font-weight: 800; color: ${d.color}; text-transform: uppercase; letter-spacing: 0.04em;">${escapeHtml(d.label)} Class</h3>
-                <span style="font-size: 12px; color: #94a3b8;">— ${escapeHtml(d.desc)}</span>
+                <span style="font-size: 12px; color: var(--admin-text-muted, #94a3b8);">— ${escapeHtml(d.desc)}</span>
               </div>
               <span style="font-size: 12px; font-weight: 700; color: ${d.color}; background: ${d.bg}; border: 1px solid ${d.border}; padding: 2px 8px; border-radius: 4px; white-space: nowrap;">${groupMods.length} ${groupMods.length === 1 ? 'Module' : 'Modules'}</span>
             </div>
@@ -267,10 +267,10 @@ export async function renderModules(area) {
         `;
       }).join('')}
       ${unassignedModules.length > 0 ? `
-        <section style="display: flex; flex-direction: column; gap: 10px; background: rgba(15, 23, 42, 0.45); border: 1px dashed rgba(255,255,255,0.16); border-radius: 8px; padding: 10px; box-sizing: border-box;">
+        <section style="display: flex; flex-direction: column; gap: 10px; background: var(--admin-bg-card, #0f172a); border: 1px dashed rgba(255,255,255,0.16); border-radius: 8px; padding: 10px; box-sizing: border-box;">
           <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; border-bottom: 1px solid rgba(255,255,255,0.08); padding-bottom: 8px;">
-            <h3 style="margin: 0; font-size: 14px; font-weight: 800; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.04em;">Unassigned Modules</h3>
-            <span style="font-size: 12px; font-weight: 700; color: #94a3b8;">${unassignedModules.length}</span>
+            <h3 style="margin: 0; font-size: 14px; font-weight: 800; color: var(--admin-text-muted, #94a3b8); text-transform: uppercase; letter-spacing: 0.04em;">Unassigned Modules</h3>
+            <span style="font-size: 12px; font-weight: 700; color: var(--admin-text-muted, #94a3b8);">${unassignedModules.length}</span>
           </div>
           <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px;">
             ${unassignedModules.map(renderModuleCard).join('')}
@@ -318,8 +318,8 @@ export async function renderModules(area) {
         <div style="display:flex; flex-direction:column; gap:10px;">
           <!-- Engine Status -->
           <div class="form-group" style="display:flex; flex-direction:column; gap:4px;">
-            <label style="font-weight:700; color:#94a3b8; font-size:12px; margin:0; text-transform:uppercase; letter-spacing:0.05em;">ENGINE STATUS</label>
-            <select class="form-control" style="background:#0f172a; border: 1px solid rgba(255,255,255,0.12); color:#f8fafc; padding: 6px 10px; border-radius: 6px; font-size: 12px; height: 30px;">
+            <label style="font-weight:700; color:var(--admin-text-muted, #94a3b8); font-size:12px; margin:0; text-transform:uppercase; letter-spacing:0.05em;">ENGINE STATUS</label>
+            <select class="form-control" style="background:var(--admin-bg-card, #0f172a); border: 1px solid rgba(255,255,255,0.12); color:var(--admin-text-main, #f8fafc); padding: 6px 10px; border-radius: 6px; font-size: 12px; height: 30px;">
               <option selected>Active</option>
               <option>Maintenance Mode</option>
               <option>Disabled</option>
@@ -328,8 +328,8 @@ export async function renderModules(area) {
 
           <!-- Applicable Class Disciplines -->
           <div class="form-group" style="display:flex; flex-direction:column; gap:6px;">
-            <label style="font-weight:700; color:#94a3b8; font-size:12px; margin:0; text-transform:uppercase; letter-spacing:0.05em;">ASSIGNED CLASS DISCIPLINES</label>
-            <div style="display:flex; flex-direction:column; gap:8px; background:#0f172a; padding:10px 10px; border-radius:6px; border:1px solid rgba(255,255,255,0.08);">
+            <label style="font-weight:700; color:var(--admin-text-muted, #94a3b8); font-size:12px; margin:0; text-transform:uppercase; letter-spacing:0.05em;">ASSIGNED CLASS DISCIPLINES</label>
+            <div style="display:flex; flex-direction:column; gap:8px; background:var(--admin-bg-card, #0f172a); padding:10px 10px; border-radius:6px; border:1px solid rgba(255,255,255,0.08);">
               ${CLASS_DISCIPLINES.map(d => {
                 const checked = currentAssigned.includes(d.key);
                 return `
@@ -337,7 +337,7 @@ export async function renderModules(area) {
                     <input type="checkbox" class="drawer-disc-chk" data-disc="${d.key}" ${checked ? 'checked' : ''} style="margin-top:2px; accent-color: #38bdf8; width:15px; height:20px; cursor:pointer;">
                     <div style="display:flex; flex-direction:column;">
                       <span style="font-size:12px; font-weight:700; color:${d.color};">${d.label}</span>
-                      <span style="font-size:12px; color:#94a3b8; line-height:1.3;">${d.desc}</span>
+                      <span style="font-size:12px; color:var(--admin-text-muted, #94a3b8); line-height:1.3;">${d.desc}</span>
                     </div>
                   </label>
                 `;
@@ -347,20 +347,20 @@ export async function renderModules(area) {
           
           <!-- System Prompt Instructions -->
           <div class="form-group" style="display:flex; flex-direction:column; gap:4px;">
-            <label style="font-weight:700; color:#94a3b8; font-size:12px; margin:0; text-transform:uppercase; letter-spacing:0.05em;">SYSTEM PROMPT / INSTRUCTIONS (ENGLISH ONLY)</label>
-            <textarea class="form-control" rows="5" style="background:#0f172a; border: 1px solid rgba(255,255,255,0.12); color:#f8fafc; padding: 8px 10px; border-radius: 6px; resize:vertical; font-family: 'Inter', sans-serif; font-size: 12px;" placeholder="Enter base instructions for the AI...">${modDirective}</textarea>
+            <label style="font-weight:700; color:var(--admin-text-muted, #94a3b8); font-size:12px; margin:0; text-transform:uppercase; letter-spacing:0.05em;">SYSTEM PROMPT / INSTRUCTIONS (ENGLISH ONLY)</label>
+            <textarea class="form-control" rows="5" style="background:var(--admin-bg-card, #0f172a); border: 1px solid rgba(255,255,255,0.12); color:var(--admin-text-main, #f8fafc); padding: 8px 10px; border-radius: 6px; resize:vertical; font-family: 'Inter', sans-serif; font-size: 12px;" placeholder="Enter base instructions for the AI...">${modDirective}</textarea>
           </div>
           
           <!-- Teacher Override Checkbox -->
-          <div class="form-group" style="display:flex; justify-content:space-between; align-items:center; background:#0f172a; padding: 10px 10px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.08);">
-            <label style="margin:0; font-weight:600; color:#cbd5e1; font-size: 12px;">ALLOW TEACHER MANUAL OVERRIDE</label>
+          <div class="form-group" style="display:flex; justify-content:space-between; align-items:center; background:var(--admin-bg-card, #0f172a); padding: 10px 10px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.08);">
+            <label style="margin:0; font-weight:600; color:var(--admin-text-main, #cbd5e1); font-size: 12px;">ALLOW TEACHER MANUAL OVERRIDE</label>
             <input type="checkbox" checked style="accent-color:#38bdf8; width:16px; height:20px; cursor:pointer;">
           </div>
           
           <!-- Tolerance Engine -->
           <div class="form-group" style="display:flex; flex-direction:column; gap:4px;">
-            <label style="font-weight:700; color:#94a3b8; font-size:12px; margin:0; text-transform:uppercase; letter-spacing:0.05em;">TOLERANCE ENGINE (EDIT-DISTANCE)</label>
-            <select class="form-control" style="background:#0f172a; border: 1px solid rgba(255,255,255,0.12); color:#f8fafc; padding: 6px 10px; border-radius: 6px; font-size: 12px; height: 30px;">
+            <label style="font-weight:700; color:var(--admin-text-muted, #94a3b8); font-size:12px; margin:0; text-transform:uppercase; letter-spacing:0.05em;">TOLERANCE ENGINE (EDIT-DISTANCE)</label>
+            <select class="form-control" style="background:var(--admin-bg-card, #0f172a); border: 1px solid rgba(255,255,255,0.12); color:var(--admin-text-main, #f8fafc); padding: 6px 10px; border-radius: 6px; font-size: 12px; height: 30px;">
               <option>Default (0 err = 1pt, 1-2 err = 0.5pt, 3+ = 0)</option>
               <option>Strict (0 err = 1pt, else 0)</option>
               <option>Custom Engine Settings...</option>

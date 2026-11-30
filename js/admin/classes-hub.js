@@ -791,13 +791,13 @@ export async function renderClassesHub(area) {
                   <span style="font-weight:700; color:#95ff00; font-variant-numeric:tabular-nums;">${taskMinScore}% per rep</span>
                 </div>
                 <div style="display:flex; justify-content:space-between; align-items:center;">
-                  <span style="color:#94a3b8;">Enrolled:</span>
-                  <span style="font-weight:700; color:#f8fafc; font-variant-numeric:tabular-nums;">${studentCount} students</span>
+                  <span style="color:var(--admin-text-muted, #94a3b8);">Enrolled:</span>
+                  <span style="font-weight:700; color:var(--admin-text-main, #f8fafc); font-variant-numeric:tabular-nums;">${studentCount} students</span>
                 </div>
               </div>
 
               <!-- Formula Box -->
-              <div style="margin-top:5px; background:rgba(0,0,0,0.3); border-left:2px solid #38bdf8; border-radius:0 3px 3px 0; padding:4px 6px; font-size: 12px; color:#cbd5e1; line-height:1.2;">
+              <div style="margin-top:5px; background:rgba(0,0,0,0.3); border-left:2px solid #38bdf8; border-radius:0 3px 3px 0; padding:4px 6px; font-size: 12px; color:var(--admin-text-main, #cbd5e1); line-height:1.2;">
                 <strong>Formula:</strong> <code>Avg(EX-1 .. EX-4)</code> &rarr; Equal weight in ${activeTenant === 'CEC' ? shortLvl + ' Composite AVG' : 'Program Final Score'}.
               </div>
             </div>
@@ -853,7 +853,7 @@ export async function renderClassesHub(area) {
         let engineHtml = '<span class="text-xs text-muted">Standard</span>';
 
         if (disc === 'VOCABULARY') {
-          scopeHtml = '<span style="font-weight:700;font-size:12px;"><span style="color:#95ff00;">Words</span> <span style="color:#94a3b8;">&amp;</span> <span style="color:#ff2d87;">Phrases</span></span>';
+          scopeHtml = '<span style="font-weight:700;font-size:12px;"><span style="color:#95ff00;">Words</span> <span style="color:var(--admin-text-muted, #94a3b8);">&amp;</span> <span style="color:#ff2d87;">Phrases</span></span>';
           engineHtml = '<span style="color:#38bdf8;font-size:12px;font-weight:700;">Vocabulary Mastery</span>';
         } else if (disc === 'BASIC_ENGLISH') {
           scopeHtml = '<span style="color:#38bdf8;font-weight:700;font-size:12px;">Photo &amp; Selection</span>';
@@ -921,7 +921,7 @@ export async function renderClassesHub(area) {
         if (!list || list.length === 0) {
           return `
             <tr>
-              <td colspan="12" style="text-align:center;padding:30px 20px;color:#94a3b8;font-size:12px;">
+              <td colspan="12" style="text-align:center;padding:30px 20px;color:var(--admin-text-muted, #94a3b8);font-size:12px;">
                 No classes match the active filter or search query.
               </td>
             </tr>
@@ -963,7 +963,7 @@ export async function renderClassesHub(area) {
       // Step Filter Pills for CEC
       const stepFilterStripHtml = activeTenant === 'CEC' ? `
         <div style="display:flex; justify-content:space-between; align-items:center; flex:0 0 auto;">
-          <div style="font-size: 12px; font-weight:800; text-transform:uppercase; color:#94a3b8; letter-spacing:0.04em; display:flex; align-items:center; gap:6px;">
+          <div style="font-size: 12px; font-weight:800; text-transform:uppercase; color:var(--admin-text-muted, #94a3b8); letter-spacing:0.04em; display:flex; align-items:center; gap:6px;">
             <span style="color:#ff2d87;">●</span>
             <span>3. Curriculum Classes &amp; Exam Standards (${displayClasses.length} of ${tenantClasses.length} Classes)</span>
           </div>
@@ -977,7 +977,7 @@ export async function renderClassesHub(area) {
         </div>
       ` : `
         <div style="display:flex; justify-content:space-between; align-items:center; flex:0 0 auto;">
-          <div style="font-size: 12px; font-weight:800; text-transform:uppercase; color:#94a3b8; letter-spacing:0.04em; display:flex; align-items:center; gap:6px;">
+          <div style="font-size: 12px; font-weight:800; text-transform:uppercase; color:var(--admin-text-muted, #94a3b8); letter-spacing:0.04em; display:flex; align-items:center; gap:6px;">
             <span style="color:#38bdf8;">●</span>
             <span>3. Vocational Curriculum Classes &amp; Exam Standards (${displayClasses.length} Classes &middot; Level 0)</span>
           </div>
@@ -988,7 +988,7 @@ export async function renderClassesHub(area) {
       // Render outer workspace with strict 100vh lock & zero scrolling (overflow: hidden !important)
       if (viewMode === 'CARDS') {
         area.innerHTML = `
-          <div class="classes-hub-workspace" style="display:flex; flex-direction:column; flex:1 1 0 !important; min-height:0 !important; max-height:100% !important; height:100% !important; overflow:hidden !important; gap:8px; padding:0; box-sizing:border-box; background:#090d16;">
+          <div class="classes-hub-workspace" style="display:flex; flex-direction:column; flex:1 1 0 !important; min-height:0 !important; max-height:100% !important; height:100% !important; overflow:hidden !important; gap:8px; padding:0; box-sizing:border-box; background:var(--admin-surface-subtle, #0d1424);">
             <!-- TOP DECK: Dual-Card Deck (Grading SSOT + Step Composite Rules) -->
             <div style="display:grid; grid-template-columns:1.25fr 1fr; gap:8px; flex:0 0 auto; box-sizing:border-box;">
               ${gradingCardHtml}
@@ -1012,7 +1012,7 @@ export async function renderClassesHub(area) {
       } else {
         // Table Matrix View (Zero Scroll with internal datagrid fit)
         area.innerHTML = `
-          <div class="classes-hub-workspace" style="display:flex; flex-direction:column; flex:1 1 0 !important; min-height:0 !important; max-height:100% !important; height:100% !important; overflow:hidden !important; gap:8px; padding:0; box-sizing:border-box; background:#090d16;">
+          <div class="classes-hub-workspace" style="display:flex; flex-direction:column; flex:1 1 0 !important; min-height:0 !important; max-height:100% !important; height:100% !important; overflow:hidden !important; gap:8px; padding:0; box-sizing:border-box; background:var(--admin-surface-subtle, #0d1424);">
             <!-- TOP DECK: Dual-Card Deck -->
             <div style="display:grid; grid-template-columns:1.25fr 1fr; gap:8px; flex:0 0 auto; box-sizing:border-box;">
               ${gradingCardHtml}
@@ -1020,7 +1020,7 @@ export async function renderClassesHub(area) {
             </div>
 
             <!-- TABLE CONTAINER -->
-            <div class="table-wrap sticky-first" style="flex:1 1 0 !important; min-height:0 !important; max-height:100% !important; overflow-y:auto !important; overflow-x:auto !important; background:#0f172a; border:1px solid rgba(255,255,255,0.12) !important; border-radius:6px; margin:0;">
+            <div class="table-wrap sticky-first" style="flex:1 1 0 !important; min-height:0 !important; max-height:100% !important; overflow-y:auto !important; overflow-x:auto !important; background:var(--admin-bg-card, #0f172a); border:1px solid rgba(255,255,255,0.12) !important; border-radius:6px; margin:0;">
               <table class="datagrid-table" style="width:100%; min-width:1355px; border-collapse:collapse; table-layout:fixed;">
                 <colgroup>
                   <col style="width:40px;"><col style="width:75px;"><col style="width:95px;"><col style="width:55px;"><col style="width:110px;"><col style="width:170px;"><col style="width:65px;"><col style="width:185px;"><col style="width:320px;"><col style="width:80px;"><col style="width:80px;"><col style="width:80px;">
@@ -1059,9 +1059,9 @@ export async function renderClassesHub(area) {
       // Sub Panel (40px Lower Panel)
       if (window.setBottomInfobar) {
         const leftHtml = `
-          <div style="display:flex; align-items:center; gap:8px; font-size:12px; color:#cbd5e1; white-space:nowrap;">
+          <div style="display:flex; align-items:center; gap:8px; font-size:12px; color:var(--admin-text-main, #cbd5e1); white-space:nowrap;">
             <span style="font-weight:800; color:${activeTenant === 'CEC' ? '#ff2d87' : '#38bdf8'}; text-transform:uppercase;">${activeTenant} CURRICULUM:</span>
-            <span><strong style="color:#f8fafc;">${tenantClasses.length}</strong> Classes</span>
+            <span><strong style="color:var(--admin-text-main, #f8fafc);">${tenantClasses.length}</strong> Classes</span>
             <span>·</span>
             <span>Exam Standard: <strong style="color:#ffff00;">60% (Grade C)</strong></span>
             <span>·</span>
@@ -1077,7 +1077,7 @@ export async function renderClassesHub(area) {
             <button type="button" class="btn btn-outline btn-sm" onclick="window.toggleClassesHubView('VOCAB_SYSTEM')" style="height:30px !important; line-height:30px !important; padding:0 10px !important; font-size:12px !important; font-weight:700; border-radius:4px; cursor:pointer; display:inline-flex; align-items:center; gap:5px; border-color:var(--primary-tactical, #38bdf8); color:var(--primary-tactical, #38bdf8);" title="Switch to Vocabulary System Master Matrix">
               ${getSvgIcon('book-open', 13)} Vocab System
             </button>
-            <button type="button" class="btn btn-outline btn-sm" onclick="window.toggleClassesHubView(viewMode === 'CARDS' ? 'TABLE' : 'CARDS')" style="height:30px !important; line-height:30px !important; padding:0 10px !important; font-size:12px !important; font-weight:700; border-radius:4px; cursor:pointer; display:inline-flex; align-items:center; gap:5px; border-color:#94a3b8; color:#94a3b8;" title="Toggle between Cards Overview and Datagrid Matrix">
+            <button type="button" class="btn btn-outline btn-sm" onclick="window.toggleClassesHubView(viewMode === 'CARDS' ? 'TABLE' : 'CARDS')" style="height:30px !important; line-height:30px !important; padding:0 10px !important; font-size:12px !important; font-weight:700; border-radius:4px; cursor:pointer; display:inline-flex; align-items:center; gap:5px; border-color:var(--admin-text-muted, #94a3b8); color:var(--admin-text-muted, #94a3b8);" title="Toggle between Cards Overview and Datagrid Matrix">
               ${getSvgIcon(viewMode === 'CARDS' ? 'grid' : 'layers', 13)} ${viewMode === 'CARDS' ? 'Table Matrix' : 'Cards View'}
             </button>
             <button type="button" class="btn btn-outline btn-sm" onclick="if(typeof window.loadSection==='function'){window.loadSection('exam-rules');}else{window.location.hash='#exam-rules';}" style="height:30px !important; line-height:30px !important; padding:0 10px !important; font-size:12px !important; font-weight:700; border-radius:4px; cursor:pointer; display:inline-flex; align-items:center; gap:5px; border-color:#ff2d87; color:#ff2d87;" title="View Authoritative Exam & Assessment Regulations">
@@ -1112,7 +1112,7 @@ export async function renderClassesHub(area) {
     area.innerHTML = `
       <div style="padding:20px; text-align:center; color:var(--grade-e);">
         <p style="font-weight:700;">Failed to load Curriculum Hub</p>
-        <p style="font-size:12px; color:#94a3b8;">${err?.message || err}</p>
+        <p style="font-size:12px; color:var(--admin-text-muted, #94a3b8);">${err?.message || err}</p>
       </div>
     `;
   }

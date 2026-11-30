@@ -696,7 +696,7 @@ export async function renderCurriculum(area) {
         const leftHtml = `
           <div style="display:inline-flex;align-items:center;gap:6px;font-size: 12px;">
             <span style="color:#64748b;font-weight:700;text-transform:uppercase;margin-right:2px;">Filter:</span>
-            <button type="button" onclick="window._setBoardBatchFilter('ALL')" style="height:30px !important;line-height:30px !important;padding:0 10px;border-radius:4px;font-size:12px;font-weight:700;cursor:pointer;${curBatchFilter === 'ALL' ? 'background:#38bdf8;color:#060b18;border:none;' : 'background:rgba(255,255,255,0.06);color:#94a3b8;border:1px solid rgba(255,255,255,0.1);'}">ALL (${processedBatches.length})</button>
+            <button type="button" onclick="window._setBoardBatchFilter('ALL')" style="height:30px !important;line-height:30px !important;padding:0 10px;border-radius:4px;font-size:12px;font-weight:700;cursor:pointer;${curBatchFilter === 'ALL' ? 'background:#38bdf8;color:#060b18;border:none;' : 'background:rgba(255,255,255,0.06);color:var(--admin-text-muted, #94a3b8);border:1px solid rgba(255,255,255,0.1);'}">ALL (${processedBatches.length})</button>
             <button type="button" onclick="window._setBoardBatchFilter('ACTIVE')" style="height:30px !important;line-height:30px !important;padding:0 10px;border-radius:4px;font-size:12px;font-weight:700;cursor:pointer;${curBatchFilter === 'ACTIVE' ? 'background:#95ff00;color:#060b18;border:none;' : 'background:rgba(149,255,0,0.1);color:#95ff00;border:1px solid rgba(149,255,0,0.3);'}">ACTIVE (${processedBatches.filter(b => b.isActive).length})</button>
             <button type="button" onclick="window._setBoardBatchFilter('COMPLETED')" style="height:30px !important;line-height:30px !important;padding:0 10px;border-radius:4px;font-size:12px;font-weight:700;cursor:pointer;${curBatchFilter === 'COMPLETED' ? 'background:#ff8c00;color:#060b18;border:none;' : 'background:rgba(255,140,0,0.1);color:#ff8c00;border:1px solid rgba(255,140,0,0.3);'}">COMPLETED (${processedBatches.filter(b => !b.isActive).length})</button>
             <button type="button" onclick="window._setBoardBatchFilter('SCORED')" style="height:30px !important;line-height:30px !important;padding:0 10px;border-radius:4px;font-size:12px;font-weight:700;cursor:pointer;${curBatchFilter === 'SCORED' ? 'background:var(--grade-star, #a855f7);color:#060b18;border:none;' : 'background:rgba(192,132,252,0.1);color:var(--grade-star, #a855f7);border:1px solid rgba(192,132,252,0.3);'}">SCORED (${processedBatches.filter(b => b.avgScore !== null).length})</button>
@@ -705,10 +705,10 @@ export async function renderCurriculum(area) {
 
         const centerHtml = `
           <div style="display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:700;">
-            ${topScoringBatch ? `<span style="color:#f8fafc;">Top Batch: <strong style="color:#95ff00;">${escHtml(topScoringBatch.cleanBatch)} (${topScoringBatch.avgScore}%)</strong></span><span style="color:#475569;">·</span>` : ''}
-            <span style="color:#f8fafc;">Total Batches: <strong style="color:#38bdf8;">${filteredBatches.length}</strong></span>
+            ${topScoringBatch ? `<span style="color:var(--admin-text-main, #f8fafc);">Top Batch: <strong style="color:#95ff00;">${escHtml(topScoringBatch.cleanBatch)} (${topScoringBatch.avgScore}%)</strong></span><span style="color:#475569;">·</span>` : ''}
+            <span style="color:var(--admin-text-main, #f8fafc);">Total Batches: <strong style="color:#38bdf8;">${filteredBatches.length}</strong></span>
             <span style="color:#475569;">·</span>
-            <span style="color:#f8fafc;">Total Students: <strong style="color:#38bdf8;">${totalStudents}</strong></span>
+            <span style="color:var(--admin-text-main, #f8fafc);">Total Students: <strong style="color:#38bdf8;">${totalStudents}</strong></span>
           </div>
         `;
 
@@ -721,8 +721,8 @@ export async function renderCurriculum(area) {
           : `${getSvgIcon('edit', 14)} Edit Mode`;
 
         const rightHtml = `
-          <div style="display:inline-flex;align-items:center;gap:10px;font-size:12px;color:#94a3b8;font-weight:600;white-space:nowrap;">
-            <span><strong style="color:#f8fafc;">Domain A</strong> · Board</span>
+          <div style="display:inline-flex;align-items:center;gap:10px;font-size:12px;color:var(--admin-text-muted, #94a3b8);font-weight:600;white-space:nowrap;">
+            <span><strong style="color:var(--admin-text-main, #f8fafc);">Domain A</strong> · Board</span>
             <span>·</span>
             <button type="button" class="btn btn-sm" id="btn-toggle-board-edit-mode" onclick="window.toggleBoardEditMode()" style="${editBtnStyle}" title="Toggle Inline Edit Mode (Excel Gridlines)">
               ${editBtnLabel}
@@ -746,7 +746,7 @@ export async function renderCurriculum(area) {
       // ────────────────────────────────────────────────────────────
       let batchRowsHtml = '';
       if (filteredBatches.length === 0) {
-        batchRowsHtml = `<tr><td colspan="19" style="text-align:center;padding:20px;color:#94a3b8;font-style:italic;">No batches match the selected criteria.</td></tr>`;
+        batchRowsHtml = `<tr><td colspan="19" style="text-align:center;padding:20px;color:var(--admin-text-muted, #94a3b8);font-style:italic;">No batches match the selected criteria.</td></tr>`;
       } else {
         batchRowsHtml = filteredBatches.map((b, idx) => {
           const rowBg = idx % 2 === 1 ? 'rgba(255,255,255,0.015)' : 'transparent';
@@ -767,10 +767,10 @@ export async function renderCurriculum(area) {
               <!-- Batch Profile -->
               <td style="text-align:center;padding:0 8px;font-weight:700;color:var(--primary-tactical, #38bdf8);font-variant-numeric:tabular-nums;border-right:1px solid rgba(255,255,255,0.04);white-space:nowrap;">${escHtml(b.cleanBatch)}</td>
               <td style="text-align:left;padding:0 8px;color:var(--admin-text-main, #f8fafc);font-weight:500;border-right:1px solid rgba(255,255,255,0.04);white-space:nowrap;">${escHtml(b.progName)}</td>
-              <td style="text-align:center;padding:0 6px;color:#94a3b8;font-weight:700;border-right:1px solid rgba(255,255,255,0.04);white-space:nowrap;">${escHtml(b.lvlName)}</td>
+              <td style="text-align:center;padding:0 6px;color:var(--admin-text-muted, #94a3b8);font-weight:700;border-right:1px solid rgba(255,255,255,0.04);white-space:nowrap;">${escHtml(b.lvlName)}</td>
               <td class="col-board-std" style="text-align:center;padding:0 8px;font-weight:700;color:var(--primary-tactical, #38bdf8);font-variant-numeric:tabular-nums;border-right:1px solid rgba(255,255,255,0.04);white-space:nowrap;">${b.studentCount}</td>
-              <td style="text-align:center;padding:0 8px;color:#94a3b8;font-size:12px;font-variant-numeric:tabular-nums;border-right:1px solid rgba(255,255,255,0.04);white-space:nowrap;">${escHtml(b.startDate)}</td>
-              <td style="text-align:center;padding:0 8px;color:#94a3b8;font-size:12px;font-variant-numeric:tabular-nums;border-right:1px solid rgba(255,255,255,0.04);white-space:nowrap;">${escHtml(b.endDate)}</td>
+              <td style="text-align:center;padding:0 8px;color:var(--admin-text-muted, #94a3b8);font-size:12px;font-variant-numeric:tabular-nums;border-right:1px solid rgba(255,255,255,0.04);white-space:nowrap;">${escHtml(b.startDate)}</td>
+              <td style="text-align:center;padding:0 8px;color:var(--admin-text-muted, #94a3b8);font-size:12px;font-variant-numeric:tabular-nums;border-right:1px solid rgba(255,255,255,0.04);white-space:nowrap;">${escHtml(b.endDate)}</td>
               <td style="text-align:right;padding:0 8px;font-variant-numeric:tabular-nums;border-right:1px solid rgba(255,255,255,0.04);white-space:nowrap;">${scoreHtml}</td>
               <td style="text-align:center;padding:0 6px;border-right:1px solid rgba(255,255,255,0.04);white-space:nowrap;">${gradeHtml}</td>
               <td style="text-align:right;padding:0 8px;font-variant-numeric:tabular-nums;border-right:1px solid rgba(255,255,255,0.04);white-space:nowrap;">${passHtml}</td>
@@ -814,7 +814,7 @@ export async function renderCurriculum(area) {
         <div style="display:flex;flex-direction:column;box-sizing:border-box;height:100%;overflow:hidden;">
 
             <!-- Zero-Scroll Datagrid Wrapper with Two-Tier Sticky Header & Footer -->
-            <div class="table-wrap" style="flex:0 1 auto;min-height:0;max-height:100%;overflow-y:auto;overflow-x:auto;margin:0 !important;background:#0f172a;border:2px solid rgba(255,255,255,0.28) !important;border-radius:6px;">
+            <div class="table-wrap" style="flex:0 1 auto;min-height:0;max-height:100%;overflow-y:auto;overflow-x:auto;margin:0 !important;background:var(--admin-bg-card, #0f172a);border:2px solid rgba(255,255,255,0.28) !important;border-radius:6px;">
               <table id="board-batches-table" class="datagrid-table has-super-headers" style="width:100%;table-layout:auto;border-collapse:separate;border-spacing:0;font-size:12px;font-family:'Inter',sans-serif;">
                 <thead class="datagrid-thead has-super-headers" style="position:sticky;top:0;z-index:20;background:var(--admin-header-bg, #0f172a);">
                   <!-- Row 1: Super Headers (top: 0) -->
@@ -834,12 +834,12 @@ export async function renderCurriculum(area) {
                     <th colspan="2" class="super-hdr" style="background:#1c122e !important;color:var(--grade-star, #a855f7) !important;font-weight:800;letter-spacing:0.04em;text-align:center;border-right:2px solid rgba(255,255,255,0.22);">
                       KING &amp; QUEEN
                     </th>
-                    <th rowspan="2" class="super-hdr super-hdr-action" style="background:var(--admin-header-bg, #0e1726) !important;color:#94a3b8 !important;font-weight:800;letter-spacing:0.04em;text-align:center;vertical-align:middle;height:60px;padding:0 10px;white-space:nowrap;" title="Batch Action Controls">
+                    <th rowspan="2" class="super-hdr super-hdr-action" style="background:var(--admin-header-bg, #0e1726) !important;color:var(--admin-text-muted, #94a3b8) !important;font-weight:800;letter-spacing:0.04em;text-align:center;vertical-align:middle;height:60px;padding:0 10px;white-space:nowrap;" title="Batch Action Controls">
                       ACTION
                     </th>
                   </tr>
                   <!-- Row 2: Sub Headers (top: 30px) -->
-                  <tr style="height:30px;line-height:30px;border-bottom:1px solid rgba(255,255,255,0.12);background:#0f172a;">
+                  <tr style="height:30px;line-height:30px;border-bottom:1px solid rgba(255,255,255,0.12);background:var(--admin-bg-card, #0f172a);">
                     <!-- Batch Profile Columns -->
                     <th style="min-width:60px;text-align:center;padding:0 8px;border-right:1px solid rgba(255,255,255,0.06);cursor:pointer;white-space:nowrap;" onclick="window._sortBoardBatches('batch')" title="Sort by Cohort Batch">BATCH ${getSIcon(window._boardBatchSort, 'batch')}</th>
                     <th style="min-width:75px;text-align:left;padding:0 8px;border-right:1px solid rgba(255,255,255,0.06);cursor:pointer;white-space:nowrap;" onclick="window._sortBoardBatches('program')" title="Sort by Program">PROGRAM ${getSIcon(window._boardBatchSort, 'program')}</th>
@@ -872,10 +872,10 @@ export async function renderCurriculum(area) {
                 <tbody>
                   ${batchRowsHtml}
                 </tbody>
-                <tfoot style="position:sticky;bottom:0;z-index:10;background:#090d16;border-top:1px solid rgba(255,255,255,0.12);">
-                  <tr style="height:30px;line-height:30px;font-weight:700;color:#94a3b8;font-size:12px;">
+                <tfoot style="position:sticky;bottom:0;z-index:10;background:var(--admin-surface-subtle, #0d1424);border-top:1px solid rgba(255,255,255,0.12);">
+                  <tr style="height:30px;line-height:30px;font-weight:700;color:var(--admin-text-muted, #94a3b8);font-size:12px;">
                     <!-- Batch Profile Totals -->
-                    <td style="text-align:center;padding:0 4px;font-weight:700;color:#f8fafc;border-right:1px solid rgba(255,255,255,0.06);white-space:nowrap;">TOTAL</td>
+                    <td style="text-align:center;padding:0 4px;font-weight:700;color:var(--admin-text-main, #f8fafc);border-right:1px solid rgba(255,255,255,0.06);white-space:nowrap;">TOTAL</td>
                     <td style="text-align:left;padding:0 8px;color:var(--primary-tactical, #38bdf8);font-variant-numeric:tabular-nums;border-right:1px solid rgba(255,255,255,0.06);white-space:nowrap;">${filteredBatches.length} Batches</td>
                     <td style="text-align:center;padding:0 4px;border-right:1px solid rgba(255,255,255,0.06);white-space:nowrap;">—</td>
                     <td class="col-board-std" style="text-align:center;padding:0 4px;color:var(--primary-tactical, #38bdf8);font-weight:700;font-variant-numeric:tabular-nums;border-right:1px solid rgba(255,255,255,0.06);white-space:nowrap;">${totalStudents}</td>

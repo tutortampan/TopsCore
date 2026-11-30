@@ -2627,3 +2627,119 @@ Banyak siswa memiliki nama panjang (3–5 kata, termasuk gelar/awalan budaya Bal
 - Tercatat resmi sebagai SSOT di `AGENTS.md` §2.23.1, `.agents/rules/ui-invariants.md` §2.8.1, dan `docs/DECISIONS.md` (`DECISION-090`).
 
 
+
+---
+
+## DECISION-091: Google Sheets + Google Drive Integration Architecture (Phase 1 Blueprint SSOT)
+
+Date: 2026-11-30
+Status: ACCEPTED
+
+### Context
+TopsCore LMS requires an administrative mirror of student, attendance, and grade data in Google Sheets for offline access, certificate generation, and reporting — while Supabase remains the authoritative engine for student login, test delivery, AI evaluation, and scoring. The integration must respect the Zero-Egress Protocol and never modify Supabase data from the Sheets side.
+
+### Decision
+
+#### 1. Google Accounts & Drive Structure
+- **Account:** `tutortampan@gmail.com` (sole owner)
+- **Drive Root Folder:** `TopsCore Database/`
+- **Photo Folder:** `TopsCore_Photos/CEC/` and `TopsCore_Photos/TOP/`
+- **Photo filename format:** `[CEC|TOP] [Program] [Batch] - [Student Full Name].jpg`
+  - CEC example: `CEC Camp 123 - Asik Al-Van Villa.jpg`
+  - TOP example: `TOP Sheraton SH-26 - Desak.jpg`
+
+#### 2. Google Sheets Files (4 Spreadsheets)
+| File Name | Purpose | Sheet ID |
+|-----------|---------|----------|
+| `CEC-Members` | Active CEC students | `1zRfizFjSfWBE2g6Cf8dbV4gvboyzz1N6Ixphy9h__0I` |
+| `CEC-Alumni` | CEC graduated students | `12Hh89vK3TM3aEzkUEVzvBkX_q8ViynJLDonc0ilhYV0` |
+| `TOP-Students` | Active TOP students | `1fVa5ZQslFN9C-c7Q09zh5_q4BIuVrAnMWp3xn2eb3Yc` |
+| `TOP-Alumni` | TOP graduated students | `1eZsYwhhmD0psAa8PyvXRXBPha8CjX2QCEYjiTijJsQ8` |
+
+#### 3. Tab Structure (CEC-Members & CEC-Alumni)
+Tabs are named identically to Web Admin workspace tables. Each tab has the ABCD quadrant color:
+- 🟧 **B (Batch / Students):** `Students`
+- 🩷 **A (Admin / Attendance):** `Daily Attendance` | `Recap Attendance` | `Schedule & Venue` | `English Area`
+- 🟩 **C (Class / Grades):** `1st Step Grades` | `2nd Step Grades` | `3rd Step Grades` | `Final Evaluation` | `Vocab Daily & Weekly`
+- 🩵 **D (Data / Admin):** `Tutors` | `Audit`
+
+**TOP-Students & TOP-Alumni tabs:**
+`Students` | `Daily Attendance` | `Recap Attendance` | `Schedule & Venue` | `English Area` | `Grades` | `Vocab Daily & Weekly` | `Tutors` | `Audit`
+
+#### 4. Light Theme Color SSOT
+| Token | Hex | Usage |
+|-------|-----|-------|
+| Canvas | `#f1f5f9` | Row ODD background |
+| Header BG | `#1e293b` | All tab header rows |
+| Header Text | `#f8fafc` | All tab header text |
+| Row EVEN | `#ffffff` | Even data rows |
+| Pillar A | `#ff2d87` | Attendance / Schedule / English Area tabs |
+| Pillar B | `#FF8C00` | Students tab |
+| Pillar C | `#95FF00` | Grades / Vocab tabs |
+| Pillar D | `#38bdf8` | Tutors / Audit tabs |
+
+#### 5. Students Tab Column Order (SSOT)
+`id | nis | institution | program | batch | batch_joined_at | level | photo_preview | name | nickname | photo_url | photo_filename | photo_status | gender | birth_place | birth_date | age | education | province | city | district | village | phone | parent_name | parent_phone | is_active | program_status | is_repeat | original_batch | pin_hash* | created_at* | updated_at* | deleted_at*`
+
+*Hidden columns (cols 30–33): `pin_hash`, `created_at`, `updated_at`, `deleted_at`*
+
+Standard row identity columns in ALL tabs: `No | Batch | Level | Student Name` (NIS appears only in Students tab)
+
+#### 6. Grade Tab — Subject Column Order (All Grade Tabs)
+`Vocabulary → Storytelling → Grammar → Speaking → Basic English / GFS / Pronunciation`
+
+#### 7. Certificate Number Format
+- **CEC:** `CEC/M/C.<NIS>/<BulanRomawi>/<Tahun>`
+  - Example: `CEC/M/C.0012/XI/2026`
+- **TOP:** `TOP/M/<KodeProgram>.<NIS>/<BulanRomawi>/<Tahun>`
+  - Example: `TOP/M/EVK.0007/XI/2026`
+
+#### 8. Passing Score Rules
+| Context | Threshold |
+|---------|-----------|
+| General (all subjects, all grades) | ≥ 60% (Grade D — Enough for CEC) |
+| Vocabulary Repetitions (7x7 mastery tasks) | ≥ 70% per repetition |
+| 3rd Step Vocabulary Exam final | ≥ 70% (DECISION-084) |
+| `Schedule & Venue` tab → configurable `min_score` per class | Overrides default |
+
+#### 9. Google Apps Script Web App
+- **Script file:** `scripts/topscore_sheets_apps_script.gs`
+- **Web App URL:** `https://script.google.com/macros/s/AKfycbyKUPBFyPd7wF4K9DtSRr2Rfq6DNtRGSpTYGmL70UvdLfmg7hm4OMftMJ63lLy0ZrR3/exec`
+- **Secret:** stored in `.env` as `TOPSCORE_GAS_SECRET` (never hardcoded in JS)
+- **Execute as:** Me (`tutortampan@gmail.com`); Who has access: Anyone
+- **Supported POST actions:** `upsertStudents`, `upsertTutors`, `uploadPhoto`, `syncThemeColors`
+- **Supported GET actions:** `ping`, `readTab`
+
+#### 10. Node.js Exporter (Read-Only Supabase Snapshot)
+- **File:** `scripts/export_supabase_to_sheets.mjs`
+- **Normal run:** `node scripts/export_supabase_to_sheets.mjs`
+  - Saves: `supabase/sheets_export_snapshot/cec_students.json`, `top_students.json`, `tutors.json`
+- **Push run:** `node scripts/export_supabase_to_sheets.mjs --push`
+  - Uploads Base64 photos → Drive; upserts all rows to Sheets via GAS
+- **Zero-Egress:** This script is run-on-demand only; no polling, no Realtime, no auto-trigger
+
+#### 11. HTTP Redirect Handling (Technical SSOT)
+Google Apps Script Web Apps return HTTP 302 to `script.googleusercontent.com/macros/echo?...` after processing a POST. Node.js `fetch` with `redirect: 'manual'` intercepts the 302; then a **GET** to the echo URL retrieves the JSON response body. The POST was already fully executed server-side before the redirect.
+
+#### 12. Environment Variables (.env)
+```
+TOPSCORE_GAS_URL=https://script.google.com/macros/s/.../exec
+TOPSCORE_GAS_SECRET=<secret>
+SS_CEC_ACTIVE_ID=1zRfizFjSfWBE2g6Cf8dbV4gvboyzz1N6Ixphy9h__0I
+SS_CEC_ALUMNI_ID=12Hh89vK3TM3aEzkUEVzvBkX_q8ViynJLDonc0ilhYV0
+SS_TOP_ACTIVE_ID=1fVa5ZQslFN9C-c7Q09zh5_q4BIuVrAnMWp3xn2eb3Yc
+SS_TOP_ALUMNI_ID=1eZsYwhhmD0psAa8PyvXRXBPha8CjX2QCEYjiTijJsQ8
+```
+
+#### 13. Scope Boundaries (Phase 1)
+- **Supabase → Sheets only** (one-way push; Sheets never writes back to Supabase)
+- **Theme sync:** Web Admin → Sheets only (not Sheets → Web)
+- **Phase 2 (future):** Web Admin CRUD → Sheets via GAS; Tutor Desk attendance → `Daily Attendance` tab; `Schedule & Venue` tab from class schedule data
+- **Phase 3 (future):** Certificate No generator formula in `Final Evaluation` tab
+
+### Consequences
+- Google Sheets is the official administrative mirror for student records, attendance, grades, vocab, and certificates.
+- Supabase stores only the 9-column student core data needed for login/tests (no redundant columns).
+- NIS is an administrative field (Sheets + certificate only), never used for login or displayed in student-facing UI.
+- Tab names are identical between Web Admin workspace tables and Google Sheets tabs (enforced SSOT).
+

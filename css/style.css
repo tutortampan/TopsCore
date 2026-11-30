@@ -902,7 +902,7 @@ select.form-control {
    LOADING SPINNER
    ============================================================ */
 .spinner {
-  width: 24px;
+  width: 20px;
   height: 20px;
   border: 3px solid var(--clr-border);
   border-top-color: var(--clr-accent-1);
@@ -944,7 +944,7 @@ select.form-control {
 }
 
 .topscore-loading-center .spinner {
-  width: 34px !important;
+  width: 30px !important;
   height: 30px !important;
   border: 3px solid rgba(255, 255, 255, 0.12) !important;
   border-top-color: #38bdf8 !important;

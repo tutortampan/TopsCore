@@ -367,12 +367,8 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
         const ctx = _getCtx();
         stopPoliceSiren();
         const type = securityConfig.soundType || 'police_siren';
-        const fn = CHEAT_SOUNDS[type] || CHEAT_SOUNDS.police_siren;
-        if (type === 'custom') {
-          fn(ctx, securityConfig.customSoundB64);
-        } else {
-          fn(ctx);
-        }
+        const fn = (type !== 'custom' && CHEAT_SOUNDS[type]) ? CHEAT_SOUNDS[type] : CHEAT_SOUNDS.police_siren;
+        fn(ctx);
         // Phone haptic vibration
         if (navigator.vibrate) {
           try { navigator.vibrate([300, 150, 300, 150, 300, 150, 600]); } catch (_) {}
@@ -1884,73 +1880,14 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
     let _sessionHeartbeatTimer = null;
     let _lastKnownServerExpMs = 0;
     function startSessionHeartbeatGuard() {
-      if (_sessionHeartbeatTimer) clearInterval(_sessionHeartbeatTimer);
+      if (_sessionHeartbeatTimer) {
+        clearInterval(_sessionHeartbeatTimer);
+        _sessionHeartbeatTimer = null;
+      }
       if (attemptData?.expires_at) {
         _lastKnownServerExpMs = new Date(attemptData.expires_at).getTime();
       }
-      _sessionHeartbeatTimer = setInterval(async () => {
-        if (!isTestActive || !attemptData?.id) return;
-        try {
-          const sb = await getSupabase();
-          // 1. Check attempt status & dynamic time extensions from tutor
-          const { data: att } = await sb.from('attempts')
-            .select('status, expires_at')
-            .eq('id', attemptData.id)
-            .maybeSingle();
-
-          if (att) {
-            const st = String(att.status || '').toLowerCase();
-            if (st === 'cancelled') {
-              isTestActive = false;
-              clearInterval(_sessionHeartbeatTimer);
-              showToast('Your test session has been cancelled or terminated by the Proctor/Tutor.', 'error', 6000);
-              setTimeout(() => { window.location.href = 'dashboard.html'; }, 2000);
-              return;
-            }
-            if (st === 'auto_submitted') {
-              isTestActive = false;
-              clearInterval(_sessionHeartbeatTimer);
-              updateGracePeriodBanner(0, { mode: 'tutor_closed' });
-              saveCurrentAnswer();
-              showLoading('Session closed by Tutor. Submitting your test...');
-              setTimeout(() => {
-                window.location.href = `result.html?attempt_id=${attemptData.id}`;
-              }, 2000);
-              return;
-            }
-
-            // Real-time time adjustment detection from Tutor Live Controller (both extensions & reductions)
-            // Compares against _lastKnownServerExpMs to prevent false alarms on test startup
-            if (att.expires_at) {
-              const serverExp = new Date(att.expires_at).getTime();
-              if (!_lastKnownServerExpMs) {
-                _lastKnownServerExpMs = serverExp;
-              } else if (serverExp <= Date.now()) {
-                // Server deadline has arrived/been cut short by tutor
-                isTestActive = false;
-                clearInterval(_sessionHeartbeatTimer);
-                updateGracePeriodBanner(0, { mode: 'tutor_closed' });
-                saveCurrentAnswer();
-                showLoading('Test session has concluded. Auto-submitting answers...');
-                setTimeout(() => {
-                  autoSubmit();
-                }, 2000);
-                return;
-              } else if (Math.abs(serverExp - _lastKnownServerExpMs) > 15000) {
-                const diffMinutes = Math.round((serverExp - _lastKnownServerExpMs) / 60000);
-                _lastKnownServerExpMs = serverExp;
-                attemptData.expires_at = att.expires_at;
-                const currentSec = (testsections && testsections[currentSectionIndex]) || null;
-                startTimer(currentSec);
-                const toastMsg = diffMinutes > 0
-                  ? `Your test time has been extended by the Tutor (+${diffMinutes} minutes)!`
-                  : `Your test time has been adjusted by the Tutor (${diffMinutes} minutes).`;
-                showToast(toastMsg, 'info', 6000);
-              }
-            }
-          }
-        } catch (_) {}
-      }, 15000);
+      // Disabled 15s polling to minimize Supabase egress (live monitor only tracks start & submit).
     }
 
     function startSection(index, initialIdx = 0) {
@@ -3513,7 +3450,7 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
         btn.setAttribute('tabindex', '0');
         btn.style.cssText = `min-height:40px; height:auto; display:flex; align-items:center; gap:10px; padding:8px 10px; border-radius:10px; border:${isSelected ? '2px solid var(--primary-tactical, #38bdf8)' : '1px solid rgba(255,255,255,0.08)'}; background:${isSelected ? 'rgba(56, 189, 248, 0.22)' : 'rgba(255,255,255,0.04)'}; color:${isSelected ? '#ffffff' : '#e2e8f0'}; cursor:pointer; font-size:14px; font-weight:600; box-sizing:border-box; transition:all 0.15s ease; box-shadow:${isSelected ? '0 0 0 1px rgba(56,189,248,0.25), 0 4px 12px rgba(0,0,0,0.35)' : '0 2px 6px rgba(0,0,0,0.2)'}; -webkit-tap-highlight-color:transparent; flex-shrink:0;`;
 
-        btn.innerHTML = `<div class="mc-letter" style="background:${isSelected ? 'var(--primary-tactical, #38bdf8)' : 'rgba(255,255,255,0.08)'}; color:${isSelected ? '#000000' : '#94a3b8'}; border-radius:8px; width:24px; height:20px; display:flex; align-items:center; justify-content:center; flex-shrink:0; font-size:12px; font-weight:800;">${letters[i] || i+1}</div><div style="flex:1; white-space:normal; word-break:break-word; line-height:1.25; text-align:left;">${optText}</div>`;
+        btn.innerHTML = `<div class="mc-letter" style="background:${isSelected ? 'var(--primary-tactical, #38bdf8)' : 'rgba(255,255,255,0.08)'}; color:${isSelected ? '#000000' : '#94a3b8'}; border-radius:8px; width:20px; height:20px; display:flex; align-items:center; justify-content:center; flex-shrink:0; font-size:12px; font-weight:800;">${letters[i] || i+1}</div><div style="flex:1; white-space:normal; word-break:break-word; line-height:1.25; text-align:left;">${optText}</div>`;
 
         btn.addEventListener('click', () => {
           area.querySelectorAll('.mc-option').forEach(o => {

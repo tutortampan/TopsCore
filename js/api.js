@@ -151,87 +151,182 @@ export function getInstitutionFullname(inst) {
   return inst.name || inst.code || '—';
 }
 
+// Tiered cultural/religious/nobility title & common name detectors
+// Tier 1: Gelar Adat / Kebangsawanan
+function _abbreviateCulturalTitleWord(w) {
+  if (/^Lalu$/i.test(w)) return 'L.';
+  if (/^Baiq$/i.test(w)) return 'Bq.';
+  if (/^Dende$/i.test(w)) return 'Dd.';
+  if (/^Mamiq$/i.test(w)) return 'Mq.';
+  if (/^Datu$/i.test(w)) return 'Dt.';
+  if (/^Raden$/i.test(w)) return 'R.';
+  if (/^Cokorda$/i.test(w)) return 'Cok.';
+  if (/^Tjokorda$/i.test(w)) return 'Tjok.';
+  if (/^Gusti$/i.test(w)) return 'Gst.';
+  if (/^Dewa$/i.test(w)) return 'Dw.';
+  if (/^Desak$/i.test(w)) return 'Dsk.';
+  return null;
+}
+
+// Tier 2: Nama Umum Agama Hindu / Bali
+function _abbreviateHinduNameWord(w) {
+  if (/^Wayan$/i.test(w)) return 'Wyn.';
+  if (/^Putu$/i.test(w)) return 'Pt.';
+  if (/^Gede$/i.test(w)) return 'Gd.';
+  if (/^Made$/i.test(w)) return 'Md.';
+  if (/^Kadek$/i.test(w)) return 'Kd.';
+  if (/^Nengah$/i.test(w)) return 'Ng.';
+  if (/^Nyoman$/i.test(w)) return 'Nym.';
+  if (/^Komang$/i.test(w)) return 'Km.';
+  if (/^Ketut$/i.test(w)) return 'Kt.';
+  return null;
+}
+
+// Tier 3: Nama Umum Islam
+function _abbreviateIslamicNameWord(w) {
+  if (/^(Ahmad|Achmad|Akhmad|Ahmat)$/i.test(w)) return 'A.';
+  if (/^(Muhammada|Muhammad|Muhamad|Mohammad|Mohamad|Mochammad|Mochamad|Moch\.?|Moh\.?|Muh\.?)$/i.test(w)) return 'M.';
+  if (/^(Abdul|Abdur|Abdu)$/i.test(w)) return 'Abd.';
+  if (/^Siti$/i.test(w)) return 'St.';
+  if (/^(Haji|H\.?)$/i.test(w)) return 'H.';
+  if (/^(Hajjah|Hajah|Hj\.?)$/i.test(w)) return 'Hj.';
+  return null;
+}
+
+function _abbreviateKnownTitleWord(w) {
+  return _abbreviateCulturalTitleWord(w)
+    || _abbreviateHinduNameWord(w)
+    || _abbreviateIslamicNameWord(w);
+}
+
+const _TWO_WORD_PREFIX_MAP = [
+  [/^raden$/i, /^mas$/i, 'R.M.'],
+  [/^raden$/i, /^ajeng$/i, 'R.A.'],
+  [/^raden$/i, /^roro$/i, 'R.R.'],
+  [/^raden$/i, /^ngabehi$/i, 'R.Ng.'],
+  [/^kanjeng$/i, /^raden$/i, 'K.R.'],
+  [/^ida$/i, /^bagus$/i, 'I.B.'],
+  [/^ida$/i, /^ayu$/i, 'I.A.'],
+  [/^anak$/i, /^agung$/i, 'A.A.'],
+  [/^i$/i, /^gusti$/i, 'I Gst.'],
+  [/^ni$/i, /^gusti$/i, 'Ni Gst.']
+];
+
+/**
+ * Returns non-title candidate words from a student's full name for nickname selection.
+ * Excludes cultural/religious/nobility prefixes (Lalu, Baiq, Wayan, Haji, Raden, I, Ni, etc.).
+ */
+export function getNicknameCandidateWords(fullName) {
+  const clean = cleanStudentName(fullName || '').trim();
+  if (!clean) return { cleanFull: '', words: [], candidates: [] };
+  const words = clean.split(/\s+/).filter(Boolean);
+  const skipIndices = new Set();
+
+  if (words.length >= 2) {
+    const matchedTwo = _TWO_WORD_PREFIX_MAP.find(([r1, r2]) => r1.test(words[0]) && r2.test(words[1]));
+    if (matchedTwo) {
+      skipIndices.add(0);
+      skipIndices.add(1);
+    }
+  }
+
+  const candidates = [];
+  words.forEach((w, idx) => {
+    if (skipIndices.has(idx)) return;
+    if (/^(?:i|ni)$/i.test(w) && idx === 0 && words.length >= 2) return;
+    if (/^(?:drs|dr|ir|hj|h)\.?$/i.test(w)) return;
+    if (_abbreviateKnownTitleWord(w)) return;
+    if (w.replace(/\./g, '').length <= 1) return;
+    candidates.push({ word: w, index: idx });
+  });
+
+  return { cleanFull: clean, words, candidates };
+}
+
 /**
  * Smart conditional abbreviation for student names displayed in narrow columns or tight spaces.
  * Rule 1: "Kalau tidak sempit, jangan disingkat" — if cleanName.length <= maxChars, returns full name intact.
- * Rule 2: Priority order when too long:
+ * Rule 2: Protected nickname word (if matching a word in name) is NEVER abbreviated unless impossible.
+ * Rule 3: Priority order when too long:
  *   1. Middle name(s) first (abbreviated to X., right-to-left)
- *   2. First name / prefix second:
- *      - Ahmad / Achmad / Akhmad / Ahmat -> A.
- *      - Muhammad / Muhamad / Mohammad / Mohamad / Mochammad / Mochamad / Muhammada / Moch. / Moh. / Muh. -> M.
- *      - Lalu -> L., Baiq -> Bq., Raden Mas -> R.M., Raden Ajeng -> R.A., Raden -> R., Abdul / Abdur -> Abd.
- *      - Other first names -> X.
- *   3. Last name last (only if still too long AND at least 1 other full word remains).
- * Rule 3: "Jangan sampai jadi inisial" — NEVER turns the entire name into all initials (at least 1 full word always remains).
+ *   2. First name / prefix second
+ *   3. Last name last (strictly guarded: NEVER abbreviate if it would leave 0 full words)
  */
-export function formatMatrixStudentName(name, maxChars = 19) {
+export function formatMatrixStudentName(name, maxChars = 19, nickname = '') {
   if (!name) return '';
   const clean = cleanStudentName(name).trim();
-  if (!clean || clean.length <= maxChars) return clean;
+  const cleanNick = (nickname || '').trim().replace(/\s+/g, ' ');
+  if (!clean) return cleanNick || '';
 
   let words = clean.split(/\s+/).filter(Boolean);
+  const nickLower = cleanNick.toLowerCase();
+  const protectedIdx = cleanNick
+    ? words.findIndex((w) => w.toLowerCase() === nickLower)
+    : -1;
+  const isExternalNick = Boolean(cleanNick && protectedIdx === -1);
+
+  if (!isExternalNick && clean.length <= maxChars) return clean;
+  if (isExternalNick) {
+    const withNick = `${clean} (${cleanNick})`;
+    if (withNick.length <= maxChars) return withNick;
+    const budget = Math.max(6, maxChars - cleanNick.length - 3);
+    const baseShort = formatMatrixStudentName(clean, budget, '');
+    const candidate = `${baseShort} (${cleanNick})`;
+    if (candidate.length <= maxChars + 2 || maxChars >= cleanNick.length + 5) return candidate;
+    return cleanNick;
+  }
+
   if (words.length <= 1) return clean;
 
   const isAbbrevToken = (w) =>
     /\.$/.test(w) || /^(?:I|Ni)$/i.test(w);
 
   const countFullWords = (arr) => arr.filter((w) => !isAbbrevToken(w)).length;
+  const abbreviateKnownWord = _abbreviateKnownTitleWord;
 
-  // Helper: map known cultural/religious words (Bali, Sasak, Islam, Jawa) to standard short forms
-  const abbreviateKnownWord = (w) => {
-    if (/^(Ahmad|Achmad|Akhmad|Ahmat)$/i.test(w)) return 'A.';
-    if (/^(Muhammada|Muhammad|Muhamad|Mohammad|Mohamad|Mochammad|Mochamad|Moch\.?|Moh\.?|Muh\.?)$/i.test(w)) return 'M.';
-    if (/^(Abdul|Abdur|Abdu)$/i.test(w)) return 'Abd.';
-    if (/^Siti$/i.test(w)) return 'St.';
-    if (/^Haji$/i.test(w)) return 'H.';
-    if (/^(Hajjah|Hajah)$/i.test(w)) return 'Hj.';
-    if (/^Lalu$/i.test(w)) return 'L.';
-    if (/^Baiq$/i.test(w)) return 'Bq.';
-    if (/^Dende$/i.test(w)) return 'Dd.';
-    if (/^Mamiq$/i.test(w)) return 'Mq.';
-    if (/^Datu$/i.test(w)) return 'Dt.';
-    if (/^Raden$/i.test(w)) return 'R.';
-    if (/^Cokorda$/i.test(w)) return 'Cok.';
-    if (/^Tjokorda$/i.test(w)) return 'Tjok.';
-    if (/^Gusti$/i.test(w)) return 'Gst.';
-    if (/^Dewa$/i.test(w)) return 'Dw.';
-    if (/^Desak$/i.test(w)) return 'Dsk.';
-    if (/^Wayan$/i.test(w)) return 'Wyn.';
-    if (/^Putu$/i.test(w)) return 'Pt.';
-    if (/^Gede$/i.test(w)) return 'Gd.';
-    if (/^Made$/i.test(w)) return 'Md.';
-    if (/^Kadek$/i.test(w)) return 'Kd.';
-    if (/^Nengah$/i.test(w)) return 'Ng.';
-    if (/^Nyoman$/i.test(w)) return 'Nym.';
-    if (/^Komang$/i.test(w)) return 'Km.';
-    if (/^Ketut$/i.test(w)) return 'Kt.';
-    return null;
-  };
-
-  // Detect 2-word nobility/cultural prefix at start so its 2nd word isn't treated as a middle name
-  const twoWordPrefixMap = [
-    [/^raden$/i, /^mas$/i, 'R.M.'],
-    [/^raden$/i, /^ajeng$/i, 'R.A.'],
-    [/^raden$/i, /^roro$/i, 'R.R.'],
-    [/^raden$/i, /^ngabehi$/i, 'R.Ng.'],
-    [/^kanjeng$/i, /^raden$/i, 'K.R.'],
-    [/^ida$/i, /^bagus$/i, 'I.B.'],
-    [/^ida$/i, /^ayu$/i, 'I.A.'],
-    [/^anak$/i, /^agung$/i, 'A.A.'],
-    [/^i$/i, /^gusti$/i, 'I Gst.'],
-    [/^ni$/i, /^gusti$/i, 'Ni Gst.']
-  ];
   const matchedTwoWord = words.length >= 3
-    ? twoWordPrefixMap.find(([r1, r2]) => r1.test(words[0]) && r2.test(words[1]))
+    ? _TWO_WORD_PREFIX_MAP.find(([r1, r2]) => r1.test(words[0]) && r2.test(words[1]))
     : null;
 
   const hasGenderMarkerPrefix = !matchedTwoWord && words.length >= 3 && /^(?:i|ni)$/i.test(words[0]);
 
-  // Priority 1: Middle Name(s) first (between first name/title and last name, right-to-left)
-  if (words.length >= 3) {
-    const middleStart = matchedTwoWord ? 2 : (hasGenderMarkerPrefix ? 2 : 1);
+  // Helper to abbreviate words matching a specific tier (left-to-right, skipping protected nickname)
+  const applyTierAbbrev = (tierFn) => {
+    for (let i = 0; i < words.length; i++) {
+      if (i === protectedIdx || isAbbrevToken(words[i]) || countFullWords(words) <= 1) continue;
+      const mapped = tierFn(words[i]);
+      if (mapped) {
+        words[i] = mapped;
+        if (words.join(' ').length <= maxChars) return true;
+      }
+    }
+    return false;
+  };
+
+  // Priority 1: Gelar Adat / Kebangsawanan (2-word prefixes first, then single-word cultural titles)
+  if (matchedTwoWord && protectedIdx !== 0 && protectedIdx !== 1 && countFullWords(words) > 2) {
+    words.splice(0, 2, matchedTwoWord[2]);
+    if (words.join(' ').length <= maxChars) return words.join(' ');
+  }
+  if (applyTierAbbrev(_abbreviateCulturalTitleWord)) return words.join(' ');
+
+  // Priority 2: Nama Umum Agama Hindu / Bali
+  if (applyTierAbbrev(_abbreviateHinduNameWord)) return words.join(' ');
+
+  // Priority 3: Nama Umum Islam
+  if (applyTierAbbrev(_abbreviateIslamicNameWord)) return words.join(' ');
+
+  // Re-evaluate protectedIdx in case two-word prefix was spliced
+  const curProtectedIdx = cleanNick
+    ? words.findIndex((w) => w.toLowerCase() === nickLower)
+    : -1;
+
+  // Priority 4: Middle Name(s) (between first name/title and last name, right-to-left)
+  if (words.length >= 3 && words.join(' ').length > maxChars) {
+    const middleStart = hasGenderMarkerPrefix ? 2 : 1;
     const middleEnd = words.length - 2;
     for (let i = middleEnd; i >= middleStart; i--) {
+      if (i === curProtectedIdx) continue;
       if (!isAbbrevToken(words[i]) && countFullWords(words) > 1) {
         const known = abbreviateKnownWord(words[i]);
         words[i] = known || (words[i].charAt(0).toUpperCase() + '.');
@@ -241,15 +336,12 @@ export function formatMatrixStudentName(name, maxChars = 19) {
     }
   }
 
-  // Priority 2: First Name / Title / Prefix (only if >1 full word remains so we never make it all initials)
+  // Priority 5: First Name / Prefix (skip if protected)
   if (words.join(' ').length > maxChars && countFullWords(words) > 1) {
-    if (matchedTwoWord) {
-      words.splice(0, 2, matchedTwoWord[2]);
-    } else if (hasGenderMarkerPrefix && !isAbbrevToken(words[1])) {
-      // e.g. "I Wayan ..." -> "I Wyn. ..." or "Ni Putu ..." -> "Ni Pt. ..."
+    if (hasGenderMarkerPrefix && !isAbbrevToken(words[1]) && curProtectedIdx !== 1) {
       const knownSecond = abbreviateKnownWord(words[1]);
       words[1] = knownSecond || (words[1].charAt(0).toUpperCase() + '.');
-    } else if (!isAbbrevToken(words[0])) {
+    } else if (!isAbbrevToken(words[0]) && curProtectedIdx !== 0) {
       const knownFirst = abbreviateKnownWord(words[0]);
       words[0] = knownFirst || (words[0].charAt(0).toUpperCase() + '.');
     }
@@ -257,10 +349,10 @@ export function formatMatrixStudentName(name, maxChars = 19) {
     if (candidate.length <= maxChars) return candidate;
   }
 
-  // Priority 3: Last Name (strictly guarded: NEVER abbreviate if it would leave 0 full words)
+  // Priority 6: Last Name (strictly guarded: NEVER abbreviate protected nickname or leave 0 full words)
   if (words.join(' ').length > maxChars && words.length >= 2 && countFullWords(words) > 1) {
     const lastIdx = words.length - 1;
-    if (!isAbbrevToken(words[lastIdx])) {
+    if (lastIdx !== curProtectedIdx && !isAbbrevToken(words[lastIdx])) {
       words[lastIdx] = words[lastIdx].charAt(0).toUpperCase() + '.';
     }
   }
@@ -268,12 +360,32 @@ export function formatMatrixStudentName(name, maxChars = 19) {
   return words.join(' ');
 }
 
+function buildHighlightedStudentNameHtml(displayText, nickname = '') {
+  const text = String(displayText || '');
+  const nick = (nickname || '').trim().replace(/\s+/g, ' ');
+  if (!nick) return escapeHtml(text);
+
+  const escapedRegex = nick.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const wordRegex = new RegExp(`(^|\\s|\\()(${escapedRegex})(?=\\s|\\)|$)`, 'i');
+  const match = text.match(wordRegex);
+  if (!match) return escapeHtml(text);
+
+  const idx = match.index + match[1].length;
+  const before = text.slice(0, idx);
+  const matchedWord = text.slice(idx, idx + match[2].length);
+  const after = text.slice(idx + match[2].length);
+  return `${escapeHtml(before)}<span class="student-nickname-hl">${escapeHtml(matchedWord)}</span>${escapeHtml(after)}`;
+}
+
 function ensureSmartStudentNameStyle() {
   if (typeof document === 'undefined') return;
   if (document.getElementById('smart-student-name-style')) return;
   const style = document.createElement('style');
   style.id = 'smart-student-name-style';
-  style.textContent = `.smart-student-name{display:inline-block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom;}`;
+  style.textContent = `.smart-student-name{display:inline-block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom;}`
+    + `.student-nickname-hl{color:var(--primary-tactical,#38bdf8);font-weight:800;}`
+    + `body.theme-light .student-nickname-hl{color:#1e3a8a;font-weight:800;}`
+    + `@media (max-width:768px){td.td-student-name .smart-student-name{max-width:148px;}}`;
   (document.head || document.documentElement).appendChild(style);
 }
 
@@ -284,16 +396,21 @@ function ensureSmartStudentNameStyle() {
 export function renderSmartStudentName(name, opts = {}) {
   const full = cleanStudentName(name || '');
   if (!full) return '';
-  const { prefix = '', maxChars = 0, className = '', style = '', title = '' } = opts;
-  const shortened = maxChars > 0 ? formatMatrixStudentName(full, maxChars) : full;
+  const { prefix = '', maxChars = 0, className = '', style = '', title = '', nickname = '' } = opts;
+  const cleanNick = (nickname || '').trim().replace(/\s+/g, ' ');
+  const isExternalNick = Boolean(cleanNick && !full.toLowerCase().split(/\s+/).includes(cleanNick.toLowerCase()));
+  const fullWithNick = isExternalNick ? `${full} (${cleanNick})` : full;
+  const shortened = maxChars > 0 ? formatMatrixStudentName(full, maxChars, cleanNick) : fullWithNick;
   const display = `${prefix}${shortened}`;
-  const fullWithPrefix = `${prefix}${full}`;
-  const effectiveTitle = title || (shortened !== full ? fullWithPrefix : '');
+  const fullWithPrefix = `${prefix}${fullWithNick}`;
+  const effectiveTitle = title || (shortened !== fullWithNick ? fullWithPrefix : (cleanNick ? `${full} (Nickname: ${cleanNick})` : ''));
   const cls = className ? `smart-student-name ${className}` : 'smart-student-name';
   const styleAttr = style ? ` style="${escapeHtml(style)}"` : '';
   const titleAttr = effectiveTitle ? ` title="${escapeHtml(effectiveTitle)}"` : '';
   const prefixAttr = prefix ? ` data-name-prefix="${escapeHtml(prefix)}"` : '';
-  return `<span class="${escapeHtml(cls)}" data-full-name="${escapeHtml(full)}"${prefixAttr}${styleAttr}${titleAttr}>${escapeHtml(display)}</span>`;
+  const nickAttr = cleanNick ? ` data-nickname="${escapeHtml(cleanNick)}"` : '';
+  const innerHtml = `${escapeHtml(prefix)}${buildHighlightedStudentNameHtml(shortened, cleanNick)}`;
+  return `<span class="${escapeHtml(cls)}" data-full-name="${escapeHtml(full)}"${nickAttr}${prefixAttr}${styleAttr}${titleAttr}>${innerHtml}</span>`;
 }
 
 let _smartNameObserverInstalled = false;
@@ -308,31 +425,41 @@ export function autoFitStudentNames(root = typeof document !== 'undefined' ? doc
   ensureSmartStudentNameStyle();
   const els = root.querySelectorAll ? root.querySelectorAll('.smart-student-name[data-full-name]') : [];
   if (!els.length) return;
+  const isMobileViewport = window.innerWidth <= 768;
 
   els.forEach((el) => {
     const full = el.getAttribute('data-full-name') || '';
+    const nickname = el.getAttribute('data-nickname') || '';
     const prefix = el.getAttribute('data-name-prefix') || '';
     if (!full) return;
-    const fullWithPrefix = `${prefix}${full}`;
+
+    const isExternalNick = Boolean(nickname && !full.toLowerCase().split(/\s+/).includes(nickname.toLowerCase()));
+    const fullWithNick = isExternalNick ? `${full} (${nickname})` : full;
+    const fullWithPrefix = `${prefix}${fullWithNick}`;
 
     // Reset to full name first to test if container has enough room
-    if (el.textContent !== fullWithPrefix) el.textContent = fullWithPrefix;
+    const targetFullHtml = `${escapeHtml(prefix)}${buildHighlightedStudentNameHtml(fullWithNick, nickname)}`;
+    if (el.innerHTML !== targetFullHtml) el.innerHTML = targetFullHtml;
     if (el.dataset.autoTitle === '1') {
       el.removeAttribute('title');
       delete el.dataset.autoTitle;
     }
 
-    if (el.clientWidth <= 0) return;
-    if (el.scrollWidth <= el.clientWidth + 1) return;
+    if (el.clientWidth < 40) return;
+    const parentCell = el.closest ? el.closest('td, th') : null;
+    const isOverflowing = () => el.scrollWidth > el.clientWidth || (parentCell && parentCell.scrollWidth > parentCell.clientWidth);
+    const mobileCapNeeded = isMobileViewport && Boolean(parentCell) && fullWithNick.length > 17;
+    if (!mobileCapNeeded && !isOverflowing()) return;
 
-    // Container is narrow: step down maxChars until it fits or reaches minimum
-    let best = full;
-    for (let target = full.length - 1; target >= 8; target--) {
-      const candidate = formatMatrixStudentName(full, target);
+    const minFloor = Math.max(12, nickname ? nickname.length + 4 : 12);
+    const startTarget = mobileCapNeeded ? Math.min(fullWithNick.length - 1, 17) : fullWithNick.length - 1;
+    let best = fullWithNick;
+    for (let target = startTarget; target >= minFloor; target--) {
+      const candidate = formatMatrixStudentName(full, target, nickname);
       if (candidate === best) continue;
       best = candidate;
-      el.textContent = `${prefix}${best}`;
-      if (el.scrollWidth <= el.clientWidth + 1) break;
+      el.innerHTML = `${escapeHtml(prefix)}${buildHighlightedStudentNameHtml(best, nickname)}`;
+      if (!isOverflowing() && (!mobileCapNeeded || best.length <= 18)) break;
     }
 
     if (el.textContent !== fullWithPrefix && !el.getAttribute('title')) {
@@ -355,21 +482,32 @@ function installSmartStudentNameAutoFit() {
     });
   };
 
+  window.getNicknameCandidateWords = getNicknameCandidateWords;
   window.formatMatrixStudentName = formatMatrixStudentName;
   window.renderSmartStudentName = renderSmartStudentName;
   window.autoFitStudentNames = autoFitStudentNames;
 
   window.addEventListener('resize', scheduleFit, { passive: true });
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(scheduleFit).catch(() => {});
+  }
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(scheduleFit).catch(() => {});
+  }
   if (typeof MutationObserver !== 'undefined' && document.body) {
     const mo = new MutationObserver((mutations) => {
       for (const m of mutations) {
-        if (m.addedNodes && m.addedNodes.length > 0) {
+        if (m.type === 'childList' && m.addedNodes && m.addedNodes.length > 0) {
+          scheduleFit();
+          break;
+        }
+        if (m.type === 'attributes' && m.target && m.target.querySelector && m.target.querySelector('.smart-student-name[data-full-name]')) {
           scheduleFit();
           break;
         }
       }
     });
-    mo.observe(document.body, { childList: true, subtree: true });
+    mo.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'style'] });
   }
 }
 
@@ -837,7 +975,7 @@ export async function fetchStudentsByProgram(programId, batchId = null, activeOn
       try {
         const sb = await getSupabase();
         let query = sb.from('students')
-          .select('id, name, nis, gender, program_id, batch_id, is_active, program_status, batches!batch_id(id, is_active)')
+          .select('id, name, nickname, nis, gender, program_id, batch_id, is_active, program_status, batches!batch_id(id, is_active)')
           .eq('program_id', programId)
           .is('deleted_at', null);
         if (activeOnly) {
@@ -914,7 +1052,7 @@ export async function verifyStudentLogin({ institutionId, programId, batchId, st
   const sb = await getSupabase();
   const { data: student, error } = await sb
     .from('students')
-    .select('id, name, nis, gender, pin_hash, is_active, program_status, program_id, institution_id, batch_id, level_id, batches!batch_id(current_level_id)')
+    .select('id, name, nickname, nis, gender, pin_hash, is_active, program_status, program_id, institution_id, batch_id, level_id, batches!batch_id(current_level_id)')
     .eq('id', studentId)
     .single();
 
@@ -1027,11 +1165,68 @@ export async function updateStudentEducation(studentId, educationLevel) {
 
 export async function uploadStudentPhoto(studentId, photoBase64OrUrl) {
   const sb = await getSupabase();
+  let finalPhotoUrl = photoBase64OrUrl;
+
+  // Upload Base64 photo directly to Google Drive (overwrite=true trashes old file)
+  // so Supabase only stores the lightweight Drive CDN URL (0 image egress).
+  if (typeof photoBase64OrUrl === 'string' && /^data:image\/(jpeg|jpg|png|webp|gif);base64,/i.test(photoBase64OrUrl)) {
+    try {
+      const { data: st } = await sb.from('students')
+        .select('name, institution_id, program_id, batch_id, institutions(code, name), programs(name), batches!batch_id(name)')
+        .eq('id', studentId)
+        .maybeSingle();
+      if (st) {
+        const instCode = String(st.institutions?.code || st.institutions?.name || 'CEC').toUpperCase().includes('TOP') ? 'TOP' : 'CEC';
+        const progName = st.programs?.name || '';
+        const batchName = st.batches?.name || '';
+        const { syncToSheets } = await import('./sheets-sync.js');
+        const upRes = await syncToSheets('uploadPhoto', {
+          institution: instCode,
+          program: progName,
+          batch: batchName,
+          studentName: st.name || '',
+          base64: photoBase64OrUrl,
+          overwrite: true
+        });
+        if (upRes?.ok && upRes.photoUrl) {
+          finalPhotoUrl = upRes.photoUrl;
+          // Mirror updated Drive URL + filename to Google Sheets Students tab
+          syncToSheets('upsertStudents', {
+            institution: instCode,
+            rows: [{
+              id: studentId,
+              institution: instCode,
+              program: progName,
+              batch: batchName,
+              name: st.name || '',
+              photo_url: upRes.photoUrl,
+              photo_filename: upRes.fileName || '',
+              photo_status: 'set'
+            }]
+          });
+        }
+      }
+    } catch (driveErr) {
+      console.warn('[uploadStudentPhoto] Drive upload fallback to inline URL:', driveErr?.message || driveErr);
+    }
+  }
+
   const { error } = await sb.from('students')
-    .update({ photo_url: photoBase64OrUrl, photo_status: 'set', updated_at: new Date().toISOString() })
+    .update({ photo_url: finalPhotoUrl, photo_status: 'set', updated_at: new Date().toISOString() })
     .eq('id', studentId);
   if (error) throw error;
-  return { success: true };
+  return { success: true, photoUrl: finalPhotoUrl };
+}
+
+export async function updateStudentNickname(studentId, nickname) {
+  if (!studentId) throw new Error('Student ID is required');
+  const cleanNick = (nickname || '').trim().replace(/\s+/g, ' ') || null;
+  const sb = await getSupabase();
+  const { error } = await sb.from('students')
+    .update({ nickname: cleanNick, updated_at: new Date().toISOString() })
+    .eq('id', studentId);
+  if (error) throw error;
+  return { success: true, nickname: cleanNick };
 }
 
 // ============================================================
@@ -8208,21 +8403,52 @@ export async function syncAllCurriculumTests({ level = null, classId = null, for
   };
 }
 
-export async function getSecuritySettings() {
+let _securitySettingsMemCache = null;
+let _securitySettingsCacheAt = 0;
+const SECURITY_SETTINGS_TTL_MS = 10 * 60 * 1000; // 10 minutes
+const SECURITY_SETTINGS_STORAGE_KEY = 'topscore_security_settings_v1';
+
+export async function getSecuritySettings(forceRefresh = false) {
+  const now = Date.now();
+  if (!forceRefresh && _securitySettingsMemCache && (now - _securitySettingsCacheAt) < SECURITY_SETTINGS_TTL_MS) {
+    return _securitySettingsMemCache;
+  }
+  if (!forceRefresh) {
+    try {
+      const raw = localStorage.getItem(SECURITY_SETTINGS_STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.ts && (now - parsed.ts) < SECURITY_SETTINGS_TTL_MS && parsed.data) {
+          _securitySettingsMemCache = parsed.data;
+          _securitySettingsCacheAt = parsed.ts;
+          return parsed.data;
+        }
+      }
+    } catch (_) {}
+  }
+
   const sb = await getSupabase();
-  const { data, error } = await sb.from('site_settings').select('key, value').in('key', ['anti_cheat_enabled', 'anti_cheat_sound_enabled', 'anti_cheat_countdown_seconds', 'anti_cheat_sound_type', 'anti_cheat_custom_sound_b64']);
+  const { data, error } = await sb.from('site_settings').select('key, value').in('key', ['anti_cheat_enabled', 'anti_cheat_sound_enabled', 'anti_cheat_countdown_seconds', 'anti_cheat_sound_type']);
   if (error) {
     console.error('Failed to load security settings:', error);
     return null;
   }
   const settings = Object.fromEntries((data || []).map(r => [r.key, r.value]));
-  return {
+  const result = {
     enabled: settings.anti_cheat_enabled !== 'false',
     soundEnabled: settings.anti_cheat_sound_enabled !== 'false',
     countdownSeconds: parseInt(settings.anti_cheat_countdown_seconds || '10', 10) || 10,
     soundType: settings.anti_cheat_sound_type || 'police_siren',
-    customSoundB64: settings.anti_cheat_custom_sound_b64 || ''
+    customSoundB64: ''
   };
+
+  _securitySettingsMemCache = result;
+  _securitySettingsCacheAt = now;
+  try {
+    localStorage.setItem(SECURITY_SETTINGS_STORAGE_KEY, JSON.stringify({ ts: now, data: result }));
+  } catch (_) {}
+
+  return result;
 }
 
 export async function fetchActiveTestSession(testId, batchId = null) {

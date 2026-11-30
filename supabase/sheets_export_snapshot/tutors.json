@@ -1,0 +1,58 @@
+[
+  {
+    "id": "4cdf54ab-b74b-479c-9a4b-19e4829cbbe6",
+    "full_name": "Mr. Taufan Hadi Ahmad",
+    "gender": "male",
+    "specialty": "Lead Academic Director & Speaking Specialist",
+    "is_active": true,
+    "photo_url": null
+  },
+  {
+    "id": "cd253433-8f3c-4410-8654-2129584ea7b9",
+    "full_name": "Mr. Muhammad Amrullah",
+    "gender": "male",
+    "specialty": "Senior Grammar & Basic English Tutor",
+    "is_active": true,
+    "photo_url": null
+  },
+  {
+    "id": "2567468b-5d86-4108-8432-addf3b9f639a",
+    "full_name": "Miss Elysa Supiani",
+    "gender": "female",
+    "specialty": "Vocabulary & Monologue Specialist",
+    "is_active": true,
+    "photo_url": null
+  },
+  {
+    "id": "a270f4c2-44d4-4366-be30-7c9527959525",
+    "full_name": "Miss Nizan",
+    "gender": "female",
+    "specialty": "Pronunciation & Phonetics Instructor",
+    "is_active": true,
+    "photo_url": null
+  },
+  {
+    "id": "cd4617e3-2251-4186-9889-2cc01f7438d6",
+    "full_name": "Miss Cita",
+    "gender": "female",
+    "specialty": "Interactive Speaking & Dialogue Coach",
+    "is_active": true,
+    "photo_url": null
+  },
+  {
+    "id": "b24cea4f-5ff2-4548-a045-b787841c352e",
+    "full_name": "Miss Amelia",
+    "gender": "female",
+    "specialty": "Storytelling & Speech Evaluation Specialist",
+    "is_active": true,
+    "photo_url": null
+  },
+  {
+    "id": "9c827a6d-36a5-4abd-939b-7c487f42372c",
+    "full_name": "Miss Siti Qori' Atun Hizbaeni",
+    "gender": "female",
+    "specialty": "Hospitality & Tourism English Lead",
+    "is_active": true,
+    "photo_url": null
+  }
+]

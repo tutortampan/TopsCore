@@ -86,7 +86,7 @@ export async function renderTopics(area) {
           <thead class="datagrid-thead has-super-headers">
             <tr class="datagrid-super-header-row" style="height:30px;">
               <th colspan="3" class="super-hdr super-hdr-divider" style="text-align:center; color:#38bdf8;">TOPIC IDENTITY</th>
-              <th colspan="3" class="super-hdr" style="text-align:center; color:#f8fafc;">GOVERNANCE &amp; ACTION</th>
+              <th colspan="3" class="super-hdr" style="text-align:center; color:var(--admin-text-main, #f8fafc);">GOVERNANCE &amp; ACTION</th>
             </tr>
             <tr class="datagrid-sub-header-row">
               <th>TOPIC NAME</th>

@@ -349,16 +349,14 @@ export function initRecordDrawer() {
 }
 
 export function initAdminTheme() {
-  const THEMES = ['light', 'navy', 'dark'];
-  const ICONS = { light: 'LIGHT', navy: 'NAVY', dark: 'DARK', black: 'DARK' };
-  const NAMES = { light: 'Light Theme', navy: 'Navy Theme', dark: 'Dark Theme', black: 'Dark Theme' };
+  const THEMES = ['light', 'navy'];
+  const ICONS = { light: 'LIGHT', navy: 'DARK' };
+  const NAMES = { light: 'Light Theme', navy: 'Dark Theme' };
 
   let saved = localStorage.getItem('topscore_theme');
-  if (saved === 'black') saved = 'dark';
   if (!THEMES.includes(saved)) saved = 'navy';
 
   function apply(theme) {
-    if (theme === 'black') theme = 'dark';
     if (!THEMES.includes(theme)) theme = 'navy';
     document.documentElement.setAttribute('data-theme', theme);
     document.body.setAttribute('data-theme', theme);

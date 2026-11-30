@@ -432,7 +432,7 @@ function renderMasterQuotasViewHtml(items) {
         <thead class="datagrid-thead has-super-headers">
           <tr class="datagrid-super-header-row">
             <th colspan="2" class="super-hdr super-hdr-divider" style="text-align:center; color:#38bdf8;">ASSESSMENT IDENTITY</th>
-            <th colspan="2" class="super-hdr super-hdr-divider" style="text-align:center; color:#f8fafc;">SCHEDULE &amp; TARGET</th>
+            <th colspan="2" class="super-hdr super-hdr-divider" style="text-align:center; color:var(--admin-text-main, #f8fafc);">SCHEDULE &amp; TARGET</th>
             <th colspan="2" class="super-hdr" style="text-align:center; color:#a5b4fc;">EVALUATION GOVERNANCE</th>
           </tr>
           <tr class="datagrid-sub-header-row">

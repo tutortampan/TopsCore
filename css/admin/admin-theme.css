@@ -98,11 +98,11 @@ body.admin-body[data-theme="dark"] {
 
 /* ── 3. LIGHT MODE (Tiered Grey Canvas & Clean Excel Paper Table) ── */
 body.admin-body[data-theme="light"] {
-  /* Level 0: Outer Viewport Canvas (#eef2f6 Soft Calm Slate - Eliminates Blinding White Sea) */
-  --admin-canvas-bg: #eef2f6;
+  /* Level 0: Outer Viewport Canvas (#f1f5f9 Cool Slate-100 SSOT) */
+  --admin-canvas-bg: #f1f5f9;
   
-  /* Level 1: Workspace Canvas (#eef2f6 Soft Calm Slate - Anti-Glare) */
-  --admin-surface-bg: #eef2f6;
+  /* Level 1: Workspace Canvas (#f1f5f9 Cool Slate-100) */
+  --admin-surface-bg: #f1f5f9;
   --admin-surface-card: #ffffff;     /* Level 2: Workstation Cards & Off-White Paper Table */
   --admin-surface-subtle: #f8fafc;   /* Level 2b: Subtle Row Zebra (#f8fafc) */
   
@@ -119,10 +119,10 @@ body.admin-body[data-theme="light"] {
   --admin-accent-hover: var(--primary-tactical, #38bdf8);
   --admin-accent-glow: transparent;
   
-  --admin-header-bg: #0f172a;        /* Framing remains dark across all themes per SSOT */
+  --admin-header-bg: #131c31;        /* Light Chrome & Sub-Tab Anchor = Navy (#131C31) */
   --admin-header-height: 30px;
   --admin-footer-height: 30px;
-  --topbar-tab-active-bg: #1e293b;
+  --topbar-tab-active-bg: #0f172a;
   
   --admin-row-hover: #f1f5f9;
   --admin-row-zebra: #f8fafc;
@@ -140,16 +140,16 @@ body.admin-body[data-theme="light"] {
   --admin-bg-input: var(--admin-input-bg);
   --admin-border-medium: var(--admin-border-active);
 
-  /* Grade & Score Contrast Calibration for Light Mode (WCAG High Contrast) */
-  --grade-star: #7e22ce;
-  --grade-star-rgb: 126, 34, 206;
-  --grade-star-glow: rgba(126, 34, 206, 0.35);
+  /* Grade & Score Contrast Calibration for Light Mode (Clean White Cells + High-Contrast Text) */
+  --grade-star: #00c000;
+  --grade-star-rgb: 0, 192, 0;
+  --grade-star-glow: rgba(0, 192, 0, 0.35);
 
-  --grade-a: #00c000;
+  --grade-a: #15803d;
   --grade-a-rgb: 21, 128, 61;
 
-  --grade-b: #00c000;
-  --grade-b-rgb: 21, 128, 61;
+  --grade-b: #4d7c0f;
+  --grade-b-rgb: 77, 124, 15;
 
   --grade-c: #b45309;
   --grade-c-rgb: 180, 83, 9;
@@ -894,18 +894,15 @@ body.admin-body[data-theme="light"] .card [style*="#95ff00" i]:not(thead *):not(
 body.admin-body[data-theme="light"] .card [style*="#95FF00" i]:not(thead *):not(tfoot *),
 body.admin-body[data-theme="light"] .modal-box .modal-body [style*="#95ff00" i],
 body.admin-body[data-theme="light"] .modal-box .modal-body [style*="#95FF00" i] {
-  color: var(--grade-a, #00c000) !important;
+  color: var(--grade-b, #4d7c0f) !important;
 }
 
 body.admin-body[data-theme="light"] td [style*="var(--grade-star, #a855f7)" i],
 body.admin-body[data-theme="light"] td[style*="var(--grade-star, #a855f7)" i],
-body.admin-body[data-theme="light"] td [style*="var(--grade-star, #a855f7)" i],
-body.admin-body[data-theme="light"] td[style*="var(--grade-star, #a855f7)" i],
 body.admin-body[data-theme="light"] td [style*="rgb(192, 132, 252)" i],
 body.admin-body[data-theme="light"] td[style*="rgb(192, 132, 252)" i],
-body.admin-body[data-theme="light"] .card [style*="var(--grade-star, #a855f7)" i]:not(thead *):not(tfoot *),
 body.admin-body[data-theme="light"] .card [style*="var(--grade-star, #a855f7)" i]:not(thead *):not(tfoot *) {
-  color: #7e22ce !important;
+  color: var(--grade-a, #15803d) !important;
 }
 
 body.admin-body[data-theme="light"] td [style*="#00c000" i],
@@ -1539,16 +1536,7 @@ body.admin-body #class-attendance-grid thead tr:nth-child(2) th {
   font-weight: 400 !important;
 }
 
-/* ── LAYOUT PALETTE BINDING ACROSS THEMES ── */
-body.admin-body[data-theme="dark"],
-body.admin-body[data-theme="black"] {
-  --fm-bg-main: #161616;
-  --fm-bg-sidebar: #141414;
-  --fm-bg-topbar: #181818;
-  --fm-bg-panel: #212121;
-  --fm-border-subtle: #2d2d2d;
-}
-
+/* ── LAYOUT PALETTE BINDING ACROSS THEMES (2-THEME SSOT: NAVY & LIGHT) ── */
 body.admin-body[data-theme="navy"] {
   --fm-bg-main: #090D16;
   --fm-bg-sidebar: #0F172A;
@@ -1557,10 +1545,84 @@ body.admin-body[data-theme="navy"] {
 }
 
 body.admin-body[data-theme="light"] {
-  --fm-bg-main: #eef2f6;
-  --fm-bg-sidebar: #1e293b;
-  --fm-bg-topbar: #1e293b;
-  --fm-bg-panel: #ffffff;
+  --fm-bg-main: #F1F5F9;
+  --fm-bg-sidebar: #131C31;
+  --fm-bg-topbar: #131C31;
+  --fm-bg-panel: #FFFFFF;
+}
+
+/* ── ADMIN DATA CARDS (NAVY: OPSI A | LIGHT: OPSI B HEADER STRIP NAVY + WHITE BODY) ── */
+.admin-test-card {
+  background: #131C31;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 10px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.admin-test-card-hdr {
+  padding: 10px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+.admin-test-card-title {
+  color: #f8fafc;
+}
+.admin-test-card-body {
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.admin-test-card-lbl {
+  color: #94a3b8;
+}
+.admin-test-card-val {
+  color: #f8fafc;
+}
+.admin-test-card-subval {
+  color: #cbd5e1;
+}
+.admin-test-card-footer {
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+body.admin-body[data-theme="light"] .admin-test-card {
+  background: #ffffff !important;
+  border: 1px solid #cbd5e1 !important;
+  border-top-width: 1px !important;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06) !important;
+}
+body.admin-body[data-theme="light"] .admin-test-card-hdr {
+  background: #131C31 !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12) !important;
+}
+body.admin-body[data-theme="light"] .admin-test-card-title {
+  color: #ffffff !important;
+}
+body.admin-body[data-theme="light"] .admin-test-card-lbl {
+  color: #475569 !important;
+}
+body.admin-body[data-theme="light"] .admin-test-card-val,
+body.admin-body[data-theme="light"] .admin-test-card-subval {
+  color: #0f172a !important;
+}
+body.admin-body[data-theme="light"] .admin-test-card-footer {
+  border-top: 1px solid #e2e8f0 !important;
+}
+body.admin-body[data-theme="light"] #admin-bottom-infobar,
+body.admin-body[data-theme="light"] .workspace-lower-panel {
+  background: #131C31 !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.12) !important;
+  color: #ffffff !important;
+}
+body.admin-body[data-theme="light"] #bottom-ad-banner,
+body.admin-body[data-theme="light"] .topscore-locked-banner {
+  background: #000000 !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.12) !important;
 }
 
 /* ==========================================================================

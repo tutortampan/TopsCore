@@ -193,7 +193,7 @@ function _renderVaultGrid(area, words, topics, mode = 'single_words') {
           <thead class="datagrid-thead has-super-headers" style="background: var(--admin-header-bg, #1e293b); position: sticky; top: 0; z-index: 20;">
             <tr class="datagrid-super-header-row">
               <th colspan="4" class="super-hdr super-hdr-divider" style="text-align: center; color: #38bdf8;">LEXICON IDENTITY</th>
-              <th colspan="2" class="super-hdr super-hdr-divider" style="text-align: center; color: #f8fafc;">BILINGUAL CONTENT</th>
+              <th colspan="2" class="super-hdr super-hdr-divider" style="text-align: center; color: var(--admin-text-main, #f8fafc);">BILINGUAL CONTENT</th>
               <th colspan="1" class="super-hdr edit-mode-only" style="text-align: center; color: var(--grade-e);">ACTION</th>
             </tr>
             <tr class="datagrid-sub-header-row">
@@ -274,14 +274,14 @@ function _renderVaultGrid(area, words, topics, mode = 'single_words') {
 
     let leftHtml = `
       <div style="display: flex; align-items: center; gap: 6px; flex-wrap: nowrap; overflow-x: auto;">
-        <input type="search" id="vault-search" placeholder="Search..." value="${escapeHtml(searchVal)}" style="width: 160px; height: 30px; font-size: 12px; background: rgba(15,23,42,0.85); border: 1px solid rgba(255,255,255,0.15); color: #fff; border-radius: 6px; padding: 0 8px; outline: none;">
+        <input type="search" id="vault-search" placeholder="Search..." value="${escapeHtml(searchVal)}" style="width: 160px; height: 30px; font-size: 12px; background: var(--admin-bg-card, #0f172a); border: 1px solid rgba(255,255,255,0.15); color: #fff; border-radius: 6px; padding: 0 8px; outline: none;">
 
-        <select id="vault-level-filter" style="width: 95px; height: 30px; font-size: 12px; background: rgba(15,23,42,0.85); border: 1px solid rgba(255,255,255,0.15); color: #fff; border-radius: 6px; padding: 0 6px; cursor: pointer;">
+        <select id="vault-level-filter" style="width: 95px; height: 30px; font-size: 12px; background: var(--admin-bg-card, #0f172a); border: 1px solid rgba(255,255,255,0.15); color: #fff; border-radius: 6px; padding: 0 6px; cursor: pointer;">
           <option value="">All Levels</option>
           ${uniqueLevels.map(lvl => `<option value="${lvl}"${lvlVal === String(lvl) ? ' selected' : ''}>${lvl === 0 ? '0 (Non-Level)' : (typeof toShortLevel === 'function' ? toShortLevel(lvl) : (typeof toOrdinalLevel === 'function' ? toOrdinalLevel(lvl) : lvl))}</option>`).join('')}
         </select>
 
-        <select id="vault-topic-filter" style="width: 135px; height: 30px; font-size: 12px; background: rgba(15,23,42,0.85); border: 1px solid rgba(255,255,255,0.15); color: #fff; border-radius: 6px; padding: 0 6px; cursor: pointer;">
+        <select id="vault-topic-filter" style="width: 135px; height: 30px; font-size: 12px; background: var(--admin-bg-card, #0f172a); border: 1px solid rgba(255,255,255,0.15); color: #fff; border-radius: 6px; padding: 0 6px; cursor: pointer;">
           <option value="">All Topics</option>
           ${topics.map(t => {
             const tName = typeof t === 'string' ? t : (t.name || t.topic || '');
@@ -289,7 +289,7 @@ function _renderVaultGrid(area, words, topics, mode = 'single_words') {
           }).join('')}
         </select>
 
-        <select id="vault-program-filter" style="width: 105px; height: 30px; font-size: 12px; background: rgba(15,23,42,0.85); border: 1px solid rgba(255,255,255,0.15); color: #fff; border-radius: 6px; padding: 0 6px; cursor: pointer;">
+        <select id="vault-program-filter" style="width: 105px; height: 30px; font-size: 12px; background: var(--admin-bg-card, #0f172a); border: 1px solid rgba(255,255,255,0.15); color: #fff; border-radius: 6px; padding: 0 6px; cursor: pointer;">
           <option value="">All Programs</option>
           ${(window._vaultMeta?.programs || [])
             .filter(p => !p.deleted_at && p.is_active !== false)
@@ -303,7 +303,7 @@ function _renderVaultGrid(area, words, topics, mode = 'single_words') {
             `}
         </select>
 
-        <select id="vault-wordtype-filter" style="width: 110px; height: 30px; font-size: 12px; background: rgba(15,23,42,0.85); border: 1px solid rgba(255,255,255,0.15); color: #fff; border-radius: 6px; padding: 0 6px; cursor: pointer;">
+        <select id="vault-wordtype-filter" style="width: 110px; height: 30px; font-size: 12px; background: var(--admin-bg-card, #0f172a); border: 1px solid rgba(255,255,255,0.15); color: #fff; border-radius: 6px; padding: 0 6px; cursor: pointer;">
           <option value="">All Types</option>
           ${mode === 'single_words'
             ? `
@@ -338,8 +338,8 @@ function _renderVaultGrid(area, words, topics, mode = 'single_words') {
       <div style="display: flex; align-items: center; gap: 6px;">
         <button type="button" class="btn btn-sm" id="btn-toggle-vault-grid-edit-mode" style="${editBtnStyle}" title="Toggle Inline Edit Mode (Excel Gridlines)">${editBtnLabel}</button>
         <button class="btn btn-secondary btn-sm" id="btn-sync-vault-tests" style="height:30px; font-size: 12px; padding:0 8px; font-weight:700; background:rgba(149,255,0,0.12); border:1px solid rgba(149,255,0,0.35); color:var(--quad-c, #95ff00); border-radius:4px; cursor:pointer; display:inline-flex; align-items:center; gap:4px;" title="Synchronize test shells with latest Vocabulary Vault topics and themes">${getSvgIcon('refresh', 14)} Sync Tests</button>
-        <button class="btn btn-secondary btn-sm" id="btn-import-vault" style="height:30px; font-size: 12px; padding:0 8px; font-weight:600; background:rgba(30,41,59,0.85); border:1px solid rgba(255,255,255,0.15); color:#f8fafc; border-radius:4px; cursor:pointer; display:inline-flex; align-items:center; gap:4px;">${getSvgIcon('upload', 14)} Import</button>
-        <button class="btn btn-secondary btn-sm" id="btn-export-vault" style="height:30px; font-size: 12px; padding:0 8px; font-weight:600; background:rgba(30,41,59,0.85); border:1px solid rgba(255,255,255,0.15); color:#f8fafc; border-radius:4px; cursor:pointer; display:inline-flex; align-items:center; gap:4px;">${getSvgIcon('download', 14)} Export</button>
+        <button class="btn btn-secondary btn-sm" id="btn-import-vault" style="height:30px; font-size: 12px; padding:0 8px; font-weight:600; background:rgba(30,41,59,0.85); border:1px solid rgba(255,255,255,0.15); color:var(--admin-text-main, #f8fafc); border-radius:4px; cursor:pointer; display:inline-flex; align-items:center; gap:4px;">${getSvgIcon('upload', 14)} Import</button>
+        <button class="btn btn-secondary btn-sm" id="btn-export-vault" style="height:30px; font-size: 12px; padding:0 8px; font-weight:600; background:rgba(30,41,59,0.85); border:1px solid rgba(255,255,255,0.15); color:var(--admin-text-main, #f8fafc); border-radius:4px; cursor:pointer; display:inline-flex; align-items:center; gap:4px;">${getSvgIcon('download', 14)} Export</button>
         <button class="btn btn-secondary btn-sm" id="btn-check-duplicates" style="height:30px; font-size: 12px; padding:0 8px; font-weight:600; background:rgba(30,41,59,0.85); border:1px solid rgba(255,255,255,0.15); color:#38bdf8; border-radius:4px; cursor:pointer; display:inline-flex; align-items:center; gap:4px;">${getSvgIcon('search', 14)} Dups</button>
       </div>
     `;
@@ -546,11 +546,11 @@ function _renderVaultGrid(area, words, topics, mode = 'single_words') {
           <td class="col-vault-lexicon-code" style="padding: 6px 8px; text-align: center; border-right: 1px solid rgba(255,255,255,0.08);">
             <span class="vault-cell-view" style="color:#38bdf8;font-family: 'Inter', sans-serif;font-size: 12px;font-weight:800;">${escapeHtml(lexCode)}</span>
           </td>
-          <td class="editable-cell" style="padding: 6px 10px; color: #94a3b8; font-size: 12px; border-right: 1px solid rgba(255,255,255,0.08);">
+          <td class="editable-cell" style="padding: 6px 10px; color: var(--admin-text-muted, #94a3b8); font-size: 12px; border-right: 1px solid rgba(255,255,255,0.08);">
             <span class="vault-cell-view" title="${escapeHtml(w.theme || '—')}">${escapeHtml(w.theme || '—')}</span>
             <input type="text" class="vault-edit-input" data-id="${escapeHtml(w.id)}" data-field="theme" value="${escapeHtml(w.theme || '')}">
           </td>
-          <td class="editable-cell" style="padding: 6px 10px; color: #94a3b8; font-size: 12px; border-right: 1px solid rgba(255,255,255,0.08);">
+          <td class="editable-cell" style="padding: 6px 10px; color: var(--admin-text-muted, #94a3b8); font-size: 12px; border-right: 1px solid rgba(255,255,255,0.08);">
             <span class="vault-cell-view" title="${escapeHtml(w.topic || '')}">${escapeHtml(w.topic || '')}</span>
             <input type="text" class="vault-edit-input" data-id="${escapeHtml(w.id)}" data-field="topic" value="${escapeHtml(w.topic || '')}">
           </td>
@@ -558,7 +558,7 @@ function _renderVaultGrid(area, words, topics, mode = 'single_words') {
             <span class="vault-cell-view" style="font-size:12px; color: ${typeColor}; font-weight: 700;">${escapeHtml(w.word_type || 'Vocab')}</span>
             <select class="vault-edit-input" data-id="${escapeHtml(w.id)}" data-field="word_type">${typeOptionsHtml}</select>
           </td>
-          <td class="editable-cell col-vault-indonesian ${mode === 'phrases' ? 'col-vault-phrase' : ''}" style="padding: 8px 10px; font-weight: 500; color: #cbd5e1; font-size: 12px;">
+          <td class="editable-cell col-vault-indonesian ${mode === 'phrases' ? 'col-vault-phrase' : ''}" style="padding: 8px 10px; font-weight: 500; color: var(--admin-text-main, #cbd5e1); font-size: 12px;">
             <span class="vault-cell-view" title="${escapeHtml(w.indonesian)}">${escapeHtml(w.indonesian)}</span>
             <input type="text" class="vault-edit-input" data-id="${escapeHtml(w.id)}" data-field="indonesian" value="${escapeHtml(w.indonesian)}">
           </td>
@@ -566,7 +566,7 @@ function _renderVaultGrid(area, words, topics, mode = 'single_words') {
             <span class="vault-cell-view" title="${escapeHtml(w.english)}">${escapeHtml(w.english)}</span>
             <input type="text" class="vault-edit-input" data-id="${escapeHtml(w.id)}" data-field="english" value="${escapeHtml(w.english)}">
           </td>
-          <td class="edit-mode-only" style="padding: 6px 8px; text-align: center; width: 55px; position: sticky; right: 0; background: #0f172a; border-left: 1px solid rgba(255, 255, 255, 0.08); z-index: 5;">
+          <td class="edit-mode-only" style="padding: 6px 8px; text-align: center; width: 55px; position: sticky; right: 0; background: var(--admin-bg-card, #0f172a); border-left: 1px solid rgba(255, 255, 255, 0.08); z-index: 5;">
             <button type="button" class="btn-del-mini" data-del-vault="${escapeHtml(w.id)}" title="Delete word" style="background:transparent;border:none;cursor:pointer;color:var(--grade-e);font-size:12px;width:30px;height:30px;min-height:30px;padding:0;display:inline-flex;align-items:center;justify-content:center;">${getSvgIcon('trash', 14)}</button>
           </td>
         </tr>
@@ -2065,7 +2065,7 @@ function _renderThemeManagerTab(area, words, topics, meta = {}) {
 
     const leftHtml = `
       <div style="display: flex; align-items: center; gap: 8px; flex-wrap: nowrap; overflow-x: auto;">
-        <input type="search" id="vault-topic-search" placeholder="Search Theme or Topic..." value="${escapeHtml(window._vaultTopicSearchQuery || '')}" style="width: 200px; height: 30px; font-size: 12px; background: rgba(15,23,42,0.85); border: 1px solid rgba(255,255,255,0.15); color: #fff; border-radius: 6px; padding: 0 10px; outline: none;">
+        <input type="search" id="vault-topic-search" placeholder="Search Theme or Topic..." value="${escapeHtml(window._vaultTopicSearchQuery || '')}" style="width: 200px; height: 30px; font-size: 12px; background: var(--admin-bg-card, #0f172a); border: 1px solid rgba(255,255,255,0.15); color: #fff; border-radius: 6px; padding: 0 10px; outline: none;">
 
         <div style="display: flex; gap: 3px; align-items: center; background: rgba(255,255,255,0.04); padding: 2px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.08);">
           <button type="button" class="btn btn-tactical btn-sm btn-theme-curriculum-tab ${activeLevel === 'ALL' ? 'active' : ''}" data-lvl="ALL" style="height: 30px; font-size: 12px; font-weight: 800; padding: 0 10px; border-radius: 4px;">${getSvgIcon('target', 14)} ALL (${totalTopicsAll})</button>
@@ -2094,7 +2094,7 @@ function _renderThemeManagerTab(area, words, topics, meta = {}) {
             return progs.map(p => {
               const code = (p.code || p.name).toUpperCase().slice(0, 4);
               const isPActive = (curP === p.id || curP === p.name || curP === code);
-              return `<button type="button" class="btn-theme-prog-tab" data-prog="${escapeHtml(p.name)}" style="height: 30px; font-size: 12px; font-weight: 800; padding: 0 8px; border-radius: 4px; cursor: pointer; border: none; ${isPActive ? 'background: var(--grade-a); color: #ffffff;' : 'background: transparent; color: #94a3b8;'}">${escapeHtml(code)}</button>`;
+              return `<button type="button" class="btn-theme-prog-tab" data-prog="${escapeHtml(p.name)}" style="height: 30px; font-size: 12px; font-weight: 800; padding: 0 8px; border-radius: 4px; cursor: pointer; border: none; ${isPActive ? 'background: var(--grade-a); color: #ffffff;' : 'background: transparent; color: var(--admin-text-muted, #94a3b8);'}">${escapeHtml(code)}</button>`;
             }).join('');
           })()}
         </div>
@@ -2400,7 +2400,7 @@ function _renderThemeManagerTab(area, words, topics, meta = {}) {
     <div style="display: flex; flex-direction: column; height: 100%; flex: 1; min-height: 0; box-sizing: border-box; overflow: hidden; font-family: 'Inter', sans-serif;">
 
       <!-- Modernized Flat Data Table (Flush to top, only table container scrolls) -->
-      <div class="table-wrap sticky-first" style="flex: 1; min-height: 0; overflow-y: auto; overflow-x: auto; background: #0f172a; border: 2px solid rgba(255, 255, 255, 0.28) !important; border-radius: 0; margin: 0;">
+      <div class="table-wrap sticky-first" style="flex: 1; min-height: 0; overflow-y: auto; overflow-x: auto; background: var(--admin-bg-card, #0f172a); border: 2px solid rgba(255, 255, 255, 0.28) !important; border-radius: 0; margin: 0;">
         <table id="theme-manager-flat-table" style="width: 100%; border-collapse: separate; border-spacing: 0; text-align: left; font-size: 12px; table-layout: auto;">
           <colgroup>
             <col style="min-width: 45px;">
@@ -2877,15 +2877,15 @@ function openThemeProgramAssignModal(themeCode, themeName, targetLevel, instProg
   modal.setAttribute('role', 'dialog');
   modal.setAttribute('aria-modal', 'true');
   modal.innerHTML = `
-    <div class="modal-box" style="max-width: 560px; background: #0f172a; border: 1px solid rgba(255,255,255,0.15); border-radius: 10px; padding: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.8);">
+    <div class="modal-box" style="max-width: 560px; background: var(--admin-bg-card, #0f172a); border: 1px solid rgba(255,255,255,0.15); border-radius: 10px; padding: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.8);">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; border-bottom:1px solid rgba(255,255,255,0.1); padding-bottom:10px;">
         <div>
-          <h3 style="margin:0; font-size: 16px; font-weight:800; color:#f8fafc;">${getSvgIcon('building', 16)} Assign Theme to Programs</h3>
+          <h3 style="margin:0; font-size: 16px; font-weight:800; color:var(--admin-text-main, #f8fafc);">${getSvgIcon('building', 16)} Assign Theme to Programs</h3>
           <div style="font-size:12px; color:#38bdf8; margin-top:2px;">Theme: <strong>${escapeHtml(themeName)}</strong> (${escapeHtml(themeCode)}) &bull; Level ${targetLevel}</div>
         </div>
       </div>
 
-      <p style="font-size: 12px; color:#94a3b8; margin-bottom:10px;">
+      <p style="font-size: 12px; color:var(--admin-text-muted, #94a3b8); margin-bottom:10px;">
         Specify which Institution and Program uses this theme. All topics under this theme automatically inherit these assignments.
       </p>
 
@@ -2900,7 +2900,7 @@ function openThemeProgramAssignModal(themeCode, themeName, targetLevel, instProg
                 const assignKey = `${themeCode}_${targetLevel}_${p.id}`;
                 const checked = assignSet.has(assignKey);
                 return `
-                  <label style="display:flex; align-items:center; gap:8px; background:rgba(15,23,42,0.8); border:1px solid rgba(255,255,255,0.1); padding:8px 10px; border-radius:6px; cursor:pointer; font-size: 12px; color:#f1f5f9; font-weight:600;">
+                  <label style="display:flex; align-items:center; gap:8px; background:var(--admin-bg-card, #0f172a); border:1px solid rgba(255,255,255,0.1); padding:8px 10px; border-radius:6px; cursor:pointer; font-size: 12px; color:#f1f5f9; font-weight:600;">
                     <input type="checkbox" class="cb-theme-assign-prog" data-prog-id="${p.id}" data-prog-name="${escapeHtml(p.name)}" ${checked ? 'checked' : ''} style="accent-color:var(--grade-a); width:15px; height:20px; cursor:pointer;">
                     <span>${escapeHtml(p.name)}</span>
                   </label>
@@ -3198,12 +3198,12 @@ async function _renderThemeBlueprintTab(area, words, topics, meta = {}) {
     const leftHtml = `
       <div style="display: flex; align-items: center; gap: 8px;">
         <div style="display: flex; align-items: center; gap: 5px;">
-          <label style="font-size: 12px; font-weight: 700; color: #94a3b8; text-transform: uppercase;">PROGRAM:</label>
+          <label style="font-size: 12px; font-weight: 700; color: var(--admin-text-muted, #94a3b8); text-transform: uppercase;">PROGRAM:</label>
           <select id="bp-program-select" style="height: 30px; font-size: 12px; width: 140px; background: rgba(30,41,59,0.9); color: #fff; border: 1px solid rgba(255,255,255,0.18); border-radius: 5px; padding: 0 6px; cursor: pointer; outline: none; font-weight: 600;">
             ${activeProgs.map(p => `<option value="${p.id}" ${p.id === selectedProgId ? 'selected' : ''}>${escapeHtml(p.name)}</option>`).join('')}
           </select>
         </div>
-        <div style="display: flex; gap: 2px; align-items: center; background: rgba(15,23,42,0.8); padding: 2px; border-radius: 5px; border: 1px solid rgba(255,255,255,0.1);">
+        <div style="display: flex; gap: 2px; align-items: center; background: var(--admin-bg-card, #0f172a); padding: 2px; border-radius: 5px; border: 1px solid rgba(255,255,255,0.1);">
           <button type="button" class="btn btn-tactical btn-sm btn-bp-level-tab ${activeLevel === 'ALL' ? 'active' : ''}" data-lvl="ALL" style="height: 20px; font-size: 12px; font-weight: 800; padding: 0 8px; border-radius: 4px;">ALL LEVELS</button>
           ${availableLevels.map(lvl => {
             const isActive = (String(activeLevel) === String(lvl));
@@ -3220,7 +3220,7 @@ async function _renderThemeBlueprintTab(area, words, topics, meta = {}) {
       <div class="bottom-info-chip"><span class="chip-label">Readiness:</span><span class="chip-val" style="color: ${getGradeColorByScore(pctReady)}; font-weight: 800; font-variant-numeric: tabular-nums;">${pctReady}%</span></div>
     `;
     const rightHtml = `
-      <input type="search" id="bp-search-input" placeholder="Search Topics..." style="width: 140px; height: 30px; font-size: 12px; background: rgba(15,23,42,0.8); border: 1px solid rgba(255,255,255,0.15); color: #fff; border-radius: 5px; padding: 0 8px; outline: none;">
+      <input type="search" id="bp-search-input" placeholder="Search Topics..." style="width: 140px; height: 30px; font-size: 12px; background: var(--admin-bg-card, #0f172a); border: 1px solid rgba(255,255,255,0.15); color: #fff; border-radius: 5px; padding: 0 8px; outline: none;">
       <button class="btn btn-secondary btn-sm" id="btn-bp-settings" style="height: 30px; font-size: 12px; font-weight: 700; background: rgba(14,165,233,0.18); border: 1px solid rgba(14,165,233,0.4); color: #38bdf8; border-radius: 5px; cursor: pointer; display: inline-flex; align-items: center; gap: 4px;" title="Test System Settings">${getSvgIcon('settings', 14)} Test Settings</button>
       <button class="btn btn-secondary btn-sm" id="btn-bp-sync-tests" style="height: 30px; font-size: 12px; font-weight: 700; background: rgba(149,255,0,0.12); border: 1px solid rgba(149,255,0,0.35); color: var(--quad-c, #95ff00); border-radius: 5px; cursor: pointer; display: inline-flex; align-items: center; gap: 4px;" title="Synchronize test shells directly with latest Blueprint">${getSvgIcon('refresh', 14)} Sync Tests</button>
       <button class="btn btn-tactical btn-sm" id="btn-bp-autogen" style="font-size: 12px; padding: 0 10px; height: 30px; font-weight: 800; display: inline-flex; align-items: center; gap: 5px; border-radius: 5px;" title="Auto-Generate Curriculum Tests">${getSvgIcon('zap', 14)} Auto-Generate All Tests</button>
@@ -3321,7 +3321,7 @@ async function _renderThemeBlueprintTab(area, words, topics, meta = {}) {
                 <span class="bp-count-total" style="color: #38bdf8; font-weight: 700; font-size: 12px; font-variant-numeric: tabular-nums;">${tp.totalCount}</span>
               </td>
               <td style="text-align: center; padding: 8px 6px; border-right: 1px solid rgba(255,255,255,0.06); white-space: nowrap; min-width: 62px;">
-                <span style="color: #cbd5e1; font-weight: 600; font-size: 12px; font-variant-numeric: tabular-nums;">${tp.totalWords}</span>
+                <span style="color: var(--admin-text-main, #cbd5e1); font-weight: 600; font-size: 12px; font-variant-numeric: tabular-nums;">${tp.totalWords}</span>
               </td>
               <td class="col-bp-sep" style="text-align: center; padding: 8px 6px; white-space: nowrap; min-width: 76px; border-right: 2px solid rgba(255,255,255,0.22) !important;">
                 <span style="color: var(--grade-star, #a855f7); font-weight: 600; font-size: 12px; font-variant-numeric: tabular-nums;">${tp.totalPhrases}</span>
@@ -3329,10 +3329,10 @@ async function _renderThemeBlueprintTab(area, words, topics, meta = {}) {
 
               <!-- Generation Blueprint Split: Duration -->
               <td style="text-align: center; padding: 8px 6px; border-right: 1px solid rgba(255,255,255,0.06); white-space: nowrap; min-width: 82px;">
-                <span class="bp-setting-badge" style="font-size: 12px; font-weight: 700; color: #f8fafc; font-variant-numeric: tabular-nums;">${taskDuration} min</span>
+                <span class="bp-setting-badge" style="font-size: 12px; font-weight: 700; color: var(--admin-text-main, #f8fafc); font-variant-numeric: tabular-nums;">${taskDuration} min</span>
                 <span class="bp-setting-input edit-mode-only" style="align-items:center; gap:2px;">
-                  <input type="number" class="bp-inline-duration" data-topic="${escapeHtml(tp.name)}" value="${taskDuration}" min="5" max="180" style="width:44px; height:20px; font-size: 12px; background:#0f172a; color:#fff; border:1px solid var(--primary-tactical, #38bdf8); border-radius:4px; padding:0 3px; text-align:center;">
-                  <span style="font-size: 12px; color:#94a3b8;">m</span>
+                  <input type="number" class="bp-inline-duration" data-topic="${escapeHtml(tp.name)}" value="${taskDuration}" min="5" max="180" style="width:44px; height:20px; font-size: 12px; background:var(--admin-bg-card, #0f172a); color:#fff; border:1px solid var(--primary-tactical, #38bdf8); border-radius:4px; padding:0 3px; text-align:center;">
+                  <span style="font-size: 12px; color:var(--admin-text-muted, #94a3b8);">m</span>
                 </span>
               </td>
 
@@ -3340,7 +3340,7 @@ async function _renderThemeBlueprintTab(area, words, topics, meta = {}) {
               <td style="text-align: center; padding: 8px 6px; border-right: 1px solid rgba(255,255,255,0.06); white-space: nowrap; min-width: 88px;">
                 <span class="bp-setting-badge" style="font-size: 12px; font-weight: 700; color: var(--grade-c, ${getGradeColorByScore(taskScore)}); font-variant-numeric: tabular-nums;">${taskScore}%</span>
                 <span class="bp-setting-input edit-mode-only" style="align-items:center; gap:2px;">
-                  <input type="number" class="bp-inline-score" data-topic="${escapeHtml(tp.name)}" value="${taskScore}" min="10" max="100" style="width:44px; height:20px; font-size: 12px; background:#0f172a; color:#fff; border:1px solid var(--primary-tactical, #38bdf8); border-radius:4px; padding:0 3px; text-align:center;">
+                  <input type="number" class="bp-inline-score" data-topic="${escapeHtml(tp.name)}" value="${taskScore}" min="10" max="100" style="width:44px; height:20px; font-size: 12px; background:var(--admin-bg-card, #0f172a); color:#fff; border:1px solid var(--primary-tactical, #38bdf8); border-radius:4px; padding:0 3px; text-align:center;">
                   <span style="font-size: 12px; color:var(--grade-c, ${getGradeColorByScore(taskScore)}); font-weight:600;">%</span>
                 </span>
               </td>
@@ -3356,7 +3356,7 @@ async function _renderThemeBlueprintTab(area, words, topics, meta = {}) {
                   ${getSvgIcon('layers', 12)} Vocab Mastery
                 </span>
                 <span class="bp-setting-input edit-mode-only" style="align-items:center;">
-                  <select class="bp-inline-answer-type" data-topic-code="${escapeHtml(tp.topicCode)}" onchange="window._onBpAnswerTypeChange && window._onBpAnswerTypeChange('${escapeHtml(tp.topicCode)}', this.value)" style="height:20px; font-size: 12px; background:#0f172a; color:#fff; border:1px solid var(--primary-tactical, #38bdf8); border-radius:4px; padding:0 2px;">
+                  <select class="bp-inline-answer-type" data-topic-code="${escapeHtml(tp.topicCode)}" onchange="window._onBpAnswerTypeChange && window._onBpAnswerTypeChange('${escapeHtml(tp.topicCode)}', this.value)" style="height:20px; font-size: 12px; background:var(--admin-bg-card, #0f172a); color:#fff; border:1px solid var(--primary-tactical, #38bdf8); border-radius:4px; padding:0 2px;">
                     <option value="spoken" ${ansType === 'spoken' ? 'selected' : ''}>Spoken</option>
                     <option value="written" ${ansType === 'written' ? 'selected' : ''}>Written</option>
                     <option value="hybrid" ${ansType === 'hybrid' ? 'selected' : ''}>Hybrid</option>
@@ -3388,7 +3388,7 @@ async function _renderThemeBlueprintTab(area, words, topics, meta = {}) {
       const lvlText = activeLevel === 'ALL' ? '' : ` for Level ${typeof toShortLevel === 'function' ? toShortLevel(activeLevel) : activeLevel}`;
       rowsHtml = `
         <tr>
-          <td colspan="13" style="text-align: center; padding: 50px 20px; color: #94a3b8; font-size: 12px;">
+          <td colspan="13" style="text-align: center; padding: 50px 20px; color: var(--admin-text-muted, #94a3b8); font-size: 12px;">
             <div style="margin-bottom: 6px;">${getSvgIcon('layers', 28)}</div>
             <div style="font-weight: 700; color: #f1f5f9; font-size: 12px;">No Curriculum Themes Found</div>
             <div style="font-size: 12px; margin-top: 4px; color: #64748b;">
@@ -3408,7 +3408,7 @@ async function _renderThemeBlueprintTab(area, words, topics, meta = {}) {
   let html = `
     <div style="display: flex; flex-direction: column; height: 100%; flex: 1; min-height: 0; box-sizing: border-box; overflow: hidden; font-family: 'Inter', sans-serif;">
       <!-- Batch Configuration Grid (ONLY Container With Vertical Scroll) -->
-      <div class="table-wrap sticky-first" style="flex: 1; min-height: 0; overflow-y: auto; overflow-x: auto; background: #0f172a; border: 2px solid rgba(255, 255, 255, 0.28) !important; border-radius: 8px;">
+      <div class="table-wrap sticky-first" style="flex: 1; min-height: 0; overflow-y: auto; overflow-x: auto; background: var(--admin-bg-card, #0f172a); border: 2px solid rgba(255, 255, 255, 0.28) !important; border-radius: 8px;">
         <table id="blueprint-matrix-table" style="width: 100%; border-collapse: separate; border-spacing: 0; text-align: left; font-size: 12px; table-layout: auto;">
           <colgroup>
             <col style="min-width: 58px;">
@@ -4003,7 +4003,7 @@ function openTopicDuplicateCheckerModal(topicEntries, allWords, onResolved) {
     <div class="modal-box" style="max-width:640px; max-height:88vh; display:flex; flex-direction:column; padding:20px;">
       <div class="d-flex justify-between align-center mb-3">
         <div>
-          <h3 class="fw-700" style="margin:0; font-size: 16px; color:#f8fafc; display:flex; align-items:center; gap:6px;">${getSvgIcon('layers', 16)} Topic Merge &amp; Unification Wizard</h3>
+          <h3 class="fw-700" style="margin:0; font-size: 16px; color:var(--admin-text-main, #f8fafc); display:flex; align-items:center; gap:6px;">${getSvgIcon('layers', 16)} Topic Merge &amp; Unification Wizard</h3>
           <p class="text-muted text-xs mt-1 mb-0">${duplicateGroups.length} automated similar group(s) detected &bull; ${allDistinctTopics.length} total topics active</p>
         </div>
         <div class="d-flex gap-2">
@@ -4013,7 +4013,7 @@ function openTopicDuplicateCheckerModal(topicEntries, allWords, onResolved) {
 
       <div style="overflow-y:auto; flex-grow:1; display:flex; flex-direction:column; gap:20px;">
         <!-- 1. Automated Detection -->
-        <div style="background:rgba(15,23,42,0.6); border:1px solid rgba(255,255,255,0.08); border-radius:8px; padding:10px;">
+        <div style="background:var(--admin-bg-card, #0f172a); border:1px solid rgba(255,255,255,0.08); border-radius:8px; padding:10px;">
           <div class="text-xs fw-700 uppercase mb-2" style="color:#a5b4fc; letter-spacing:0.4px;">Automated Similarity Scanner</div>
           <table class="table w-100" id="dup-topic-table" style="margin:0;">
             ${buildTable()}
@@ -4021,7 +4021,7 @@ function openTopicDuplicateCheckerModal(topicEntries, allWords, onResolved) {
         </div>
 
         <!-- 2. Manual Topic Merge Tool -->
-        <div style="background:rgba(15,23,42,0.85); border:1px solid rgba(99,102,241,0.3); border-radius:8px; padding:10px;">
+        <div style="background:var(--admin-bg-card, #0f172a); border:1px solid rgba(99,102,241,0.3); border-radius:8px; padding:10px;">
           <div class="d-flex justify-between align-center mb-2">
             <strong style="color:#a5b4fc; font-size: 12px;">${getSvgIcon('zap', 14)} Manual Topic Merge</strong>
             <span class="text-xs text-muted">Merge any two custom topics seamlessly</span>
@@ -4034,7 +4034,7 @@ function openTopicDuplicateCheckerModal(topicEntries, allWords, onResolved) {
                 ${topicOptions}
               </select>
             </div>
-            <div style="font-size: 16px; color:#94a3b8; align-self:flex-end; padding-bottom:6px;">&rarr;</div>
+            <div style="font-size: 16px; color:var(--admin-text-muted, #94a3b8); align-self:flex-end; padding-bottom:6px;">&rarr;</div>
             <div style="flex:1; min-width:180px;">
               <label class="text-xs text-muted d-block mb-1" for="manual-merge-target">Target Topic (Keeper)</label>
               <select id="manual-merge-target" class="form-control" style="font-size: 12px; padding:6px 8px; width:100%;">

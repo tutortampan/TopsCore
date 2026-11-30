@@ -2,7 +2,7 @@
 // Format: YYYYMMDD_vNNN  — This single change forces ALL student devices to
 // automatically download the new Service Worker and clear the old cache.
 // Students NEVER need to manually clear their browser cache.
-const BUILD_DATE = '20261129_v268';
+const BUILD_DATE = '20261129_v281';
 const CACHE_NAME = `topscore-cache-${BUILD_DATE}`;
 const ASSETS_TO_CACHE = [
   './',
@@ -27,13 +27,13 @@ const ASSETS_TO_CACHE = [
   './css/auth.css?v=20261125_v680',
   './css/test.css?v=20261121_v555',
   './css/result.css?v=20261125_v685',
-  './css/tutor.css?v=20261129_v65',
+  './css/tutor.css?v=20261129_v74',
   './css/components/avatars.css?v=20261028',
   './js/app.js?v=20261029',
   './js/api.js?v=20261127_v689',
   './js/auth.js?v=20261125_v680',
   './js/dashboard.js?v=20261127_v692',
-  './js/tutor.js?v=20261129_v61',
+  './js/tutor.js?v=20261129_v65',
   './js/test.js?v=20261127_v692',
   './js/result.js?v=20261127_v692',
   './js/session.js?v=20261108_v162',

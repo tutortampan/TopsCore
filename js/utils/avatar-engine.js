@@ -89,10 +89,10 @@ function loadImageSource(source) {
 export async function processAndCompressAvatar(file, type = "student") {
   if (!file) throw new Error("No file provided.");
   const isStudent = type === "student";
-  const TARGET_WIDTH = isStudent ? 240 : 300;
-  const TARGET_HEIGHT = isStudent ? 320 : 400;
-  const MAX_SIZE_KB = isStudent ? 30 : 80;
-  const QUALITY = isStudent ? 0.75 : 0.85;
+  const TARGET_WIDTH = isStudent ? 900 : 900;
+  const TARGET_HEIGHT = isStudent ? 1200 : 1200;
+  const MAX_SIZE_KB = isStudent ? 250 : 250;
+  const QUALITY = isStudent ? 0.90 : 0.90;
 
   const img = await loadImageSource(file);
   const canvas = document.createElement("canvas");
@@ -147,10 +147,10 @@ export async function processAndCompressAvatar(file, type = "student") {
  */
 export async function uploadStudentAvatar(file, studentId = null) {
   if (!file) throw new Error("No file provided.");
-  const TARGET_WIDTH = 240;
-  const TARGET_HEIGHT = 320;
-  const QUALITY = 0.75;
-  const MAX_SIZE_KB = 30;
+  const TARGET_WIDTH = 900;
+  const TARGET_HEIGHT = 1200;
+  const QUALITY = 0.90;
+  const MAX_SIZE_KB = 250;
 
   const img = await loadImageSource(file);
   const canvas = document.createElement("canvas");

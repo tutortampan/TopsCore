@@ -3,7 +3,7 @@
  * Extracted from dashboard.html
  */
 
-import { fetchStudentClasses, fetchStudentProgress, fetchTestsForStudentClass, fetchStudentAttemptsForTest, fetchAllStudentAttempts, fetchAttemptAnswers, updateStudentPin, changePin, uploadStudentPhoto, updateStudentGender, updateStudentBirthday, updateStudentEducation, formatStudentName, cleanStudentName, formatMatrixStudentName, renderSmartStudentName, fetchAssignments, fetchTests, toOrdinalLevel, toShortLevel, isCampContext, formatAcademicTier, resolveContextYear, fetchBatches, fetchStudentLevel, fetchFullStudentProfile, fetchActiveTestSession, fetchClassTestSettings } from './api.js?v=20261127_v689';
+import { fetchStudentClasses, fetchStudentProgress, fetchTestsForStudentClass, fetchStudentAttemptsForTest, fetchAllStudentAttempts, fetchAttemptAnswers, updateStudentPin, changePin, uploadStudentPhoto, updateStudentGender, updateStudentBirthday, updateStudentEducation, updateStudentNickname, getNicknameCandidateWords, formatStudentName, cleanStudentName, formatMatrixStudentName, renderSmartStudentName, fetchAssignments, fetchTests, toOrdinalLevel, toShortLevel, isCampContext, formatAcademicTier, resolveContextYear, fetchBatches, fetchStudentLevel, fetchFullStudentProfile, fetchActiveTestSession, fetchClassTestSettings } from './api.js?v=20261127_v689';
     import { requireStudentSession, clearStudentSession, updateStudentSessionGender, setStudentSession } from './session.js?v=20261106_v160';
     import { showToast, showLoading, hideLoading, getGrade, withTimeout, escapeHtml, escHtml } from './app.js?v=20261106_v160';
     import { testMicrophoneCapability } from './speech.js?v=20261126_v691';
@@ -219,9 +219,10 @@ import { fetchStudentClasses, fetchStudentProgress, fetchTestsForStudentClass, f
     (async () => {
       try {
         const sb = await getSupabase();
-        const { data: st } = await sb.from('students').select('gender, birth_date, education, province, city, district, village').eq('id', session.student_id).maybeSingle();
+        const { data: st } = await sb.from('students').select('gender, nickname, birth_date, education, province, city, district, village').eq('id', session.student_id).maybeSingle();
         if (st) {
           if (st.gender) session.gender = st.gender;
+          if (st.nickname !== undefined) session.nickname = st.nickname;
           if (st.birth_date) { session.birth_date = st.birth_date; session.dob = st.birth_date; }
           if (st.education) { session.education = st.education; session.education_level = st.education; }
           if (st.province) session.province = st.province;
@@ -465,11 +466,12 @@ import { fetchStudentClasses, fetchStudentProgress, fetchTestsForStudentClass, f
         try {
           const sb = await getSupabase();
           const { data: st } = await withTimeout(
-            sb.from('students').select('gender, birth_date, education, province, city, district, village, birthplace').eq('id', session.student_id).maybeSingle(),
+            sb.from('students').select('gender, nickname, birth_date, education, province, city, district, village, birthplace').eq('id', session.student_id).maybeSingle(),
             1500
           );
           if (st) {
             if (st.gender) { currentGender = st.gender; session.gender = st.gender; }
+            if (st.nickname !== undefined) { session.nickname = st.nickname; }
             if (st.birth_date) { currentBirthDate = st.birth_date; session.birth_date = st.birth_date; session.dob = st.birth_date; }
             if (st.education) { currentEducation = st.education; session.education = st.education; session.education_level = st.education; }
             if (st.province) { currentProvince = st.province; session.province = st.province; }
@@ -485,7 +487,59 @@ import { fetchStudentClasses, fetchStudentProgress, fetchTestsForStudentClass, f
 
       if (currentGender && currentBirthDate && currentEducation && currentProvince && currentCity) {
         applyStudentGenderUI(currentGender);
+        maybePromptStudentNickname();
         return;
+      }
+
+      function maybePromptStudentNickname() {
+        try {
+          if (!session || !session.student_id || session.nickname) return;
+          const seenKey = `topscore_nick_prompt_${session.student_id}`;
+          if (localStorage.getItem(seenKey)) return;
+          const fullName = session.student_name || session.name || session.full_name || '';
+          const { candidates } = getNicknameCandidateWords(fullName);
+          if (!candidates || candidates.length < 2) return;
+          localStorage.setItem(seenKey, '1');
+
+          const existing = document.getElementById('student-nickname-prompt-modal');
+          if (existing) existing.remove();
+          const modalEl = document.createElement('div');
+          modalEl.id = 'student-nickname-prompt-modal';
+          modalEl.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(10,16,30,0.72);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:20px;';
+          modalEl.innerHTML = `
+            <div style="width:100%;max-width:420px;background:var(--bg-card,#0f172a);border:1.5px solid var(--primary-tactical,#38bdf8);border-radius:12px;padding:20px;box-shadow:0 16px 40px rgba(0,0,0,0.45);color:var(--text-primary,#f8fafc);">
+              <div style="font-size:16px;font-weight:800;margin-bottom:8px;">Choose Your Nickname</div>
+              <div style="font-size:12px;color:var(--text-secondary,#94a3b8);margin-bottom:10px;line-height:1.4;">Select which part of your name tutors should call you in class:</div>
+              <div style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:10px;">
+                ${candidates.map(c => `
+                  <button type="button" class="nick-pick-btn" data-nick="${escapeHtml(c.word)}" style="height:40px;padding:0 20px;border-radius:8px;border:1.5px solid var(--primary-tactical,#38bdf8);background:transparent;color:var(--primary-tactical,#38bdf8);font-weight:700;font-size:13px;cursor:pointer;">${escapeHtml(c.word)}</button>
+                `).join('')}
+              </div>
+              <div style="display:flex;justify-content:flex-end;">
+                <button type="button" id="nick-pick-skip" style="height:30px;padding:0 10px;border-radius:6px;border:1px solid rgba(148,163,184,0.35);background:transparent;color:var(--text-secondary,#94a3b8);font-size:12px;cursor:pointer;">Skip for now</button>
+              </div>
+            </div>
+          `;
+          document.body.appendChild(modalEl);
+
+          modalEl.querySelectorAll('.nick-pick-btn').forEach(btn => {
+            btn.addEventListener('click', async () => {
+              const chosen = btn.getAttribute('data-nick');
+              btn.disabled = true;
+              try {
+                await updateStudentNickname(session.student_id, chosen);
+                session.nickname = chosen;
+                sessionStorage.setItem('topscore_session', JSON.stringify(session));
+                showToast(`Nickname set to "${chosen}".`, 'success');
+              } catch (err) {
+                showToast('Failed to save nickname.', 'error');
+              } finally {
+                modalEl.remove();
+              }
+            });
+          });
+          modalEl.querySelector('#nick-pick-skip')?.addEventListener('click', () => modalEl.remove());
+        } catch (_) {}
       }
 
       hideLoading();
@@ -1051,8 +1105,9 @@ import { fetchStudentClasses, fetchStudentProgress, fetchTestsForStudentClass, f
           }
 
           try {
-            await uploadStudentPhoto(session.student_id, finalPhotoUrl);
-            applyPhotoEverywhere(finalPhotoUrl);
+            const upRes = await uploadStudentPhoto(session.student_id, finalPhotoUrl);
+            const savedPhotoUrl = upRes?.photoUrl || finalPhotoUrl;
+            applyPhotoEverywhere(savedPhotoUrl);
             localStorage.removeItem(`stu_photo_retake_eligible_${session.student_id}`);
             session.photo_retake_eligible = false;
             localStorage.setItem(`stu_last_photo_updated_${session.student_id}`, new Date().toISOString());

@@ -16,7 +16,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/style.css?v=20261123_v42" />
-  <link rel="stylesheet" href="css/tutor.css?v=20261129_v65" />
+  <link rel="stylesheet" href="css/tutor.css?v=20261129_v74" />
   <link rel="icon" type="image/svg+xml" href="icons/tutor-icon.svg" />
 </head>
 <body class="notranslate" data-theme="navy">
@@ -69,6 +69,30 @@
 
     <!-- Scrollable Blade Viewport -->
     <main class="tutor-blade-container" id="tutor-blade-container">
+
+      <!-- Top Info Card: Live Time | Day | Date (40px Segmented Card on ATTEND & SCORES, hidden on FINES) -->
+      <header class="tutor-header" id="tutor-top-header">
+        <div class="time-bento-grid" id="session-info-panel">
+          <div class="time-bento-card bento-time" title="Current Time">
+            <span class="info-lbl">TIME</span>
+            <span class="info-val info-live-time" id="info-live-time">--:--:--</span>
+          </div>
+          <div class="time-bento-card bento-day" title="Current Day">
+            <span class="info-lbl">DAY</span>
+            <span class="info-val info-live-day" id="info-live-day">---</span>
+          </div>
+          <div class="time-bento-card bento-date" title="Current Date">
+            <span class="info-lbl">DATE</span>
+            <span class="info-val info-live-date" id="info-live-date">--/--/----</span>
+          </div>
+        </div>
+        <!-- Hidden Compatibility Hooks for Logic Engines -->
+        <span class="hidden" id="tutor-header-title" style="display:none !important;">CEC</span>
+        <span class="hidden" id="tutor-header-class-name" style="display:none !important;">Level 1 Basic English</span>
+        <span class="hidden" id="tutor-header-emblem" style="display:none !important;"></span>
+        <span class="hidden" id="session-status-badge" style="display:none !important;"></span>
+        <span class="hidden" id="session-status-text" style="display:none !important;">STANDBY</span>
+      </header>
 
       <!-- BLADE 1: ATTENDANCE (Phase 1 Launcher & Phase 2 Arena) -->
       <section id="blade-attendance" class="tutor-blade-pane" role="tabpanel" aria-labelledby="tab-btn-attendance">
@@ -222,6 +246,14 @@
 
             <div class="attendance-table-wrap">
               <table class="attendance-4col-table" id="table-attendance-matrix">
+                <colgroup>
+                  <col style="width: 36px;" />
+                  <col />
+                  <col style="width: 40px;" />
+                  <col style="width: 40px;" />
+                  <col style="width: 40px;" />
+                  <col style="width: 40px;" />
+                </colgroup>
                 <thead>
                   <tr class="tutor-super-hdr-row">
                     <th colspan="2" class="super-hdr super-hdr-divider">STUDENTS DATA</th>
@@ -281,6 +313,7 @@
         <div class="tutor-card grade-table-card" id="grade-datagrid-card" style="padding:0 !important;">
           <div class="attendance-table-wrap grade-table-wrap">
             <table class="attendance-4col-table grade-datagrid-table" id="table-grade-matrix">
+              <colgroup id="colgroup-grade-matrix"></colgroup>
               <thead id="thead-grade-matrix">
                 <tr>
                   <th class="th-student-name">STUDENT NAME</th>
@@ -298,8 +331,8 @@
 
       <!-- BLADE 3: FINES / ENGLISH AREA (Discipline & Fine Ledger) -->
       <section id="blade-discipline" class="tutor-blade-pane hidden" role="tabpanel" aria-labelledby="tab-btn-discipline">
-        <!-- Separate Top Control Panel: Fines KPI Summary -->
-        <div class="tutor-card fines-top-panel" id="fines-top-panel" style="padding:6px 10px !important;">
+        <!-- Separate Top Control Panel: Fines KPI Summary (40px Full-Bleed Segmented Bar) -->
+        <div class="tutor-card fines-top-panel" id="fines-top-panel" style="padding:0 !important;">
           <!-- Hidden fallback for level bar -->
           <div class="hidden" id="fines-level-filter-bar" style="display:none !important;"></div>
 
@@ -324,17 +357,24 @@
         <div class="tutor-card fines-table-card" id="fines-datagrid-card" style="padding:0 !important;">
           <div class="attendance-table-wrap fines-table-wrap">
             <table class="attendance-4col-table fines-datagrid-table" id="table-fines-matrix">
+              <colgroup>
+                <col style="width: 36px;" />
+                <col />
+                <col style="width: 72px;" />
+                <col style="width: 46px;" />
+                <col style="width: 46px;" />
+              </colgroup>
               <thead>
                 <tr class="tutor-super-hdr-row">
                   <th colspan="2" class="super-hdr super-hdr-divider">STUDENTS DATA</th>
                   <th colspan="3" class="super-hdr">FINES &amp; PAYMENT</th>
                 </tr>
                 <tr class="tutor-sub-hdr-row">
-                  <th class="th-batch-col" style="width:40px; min-width:40px; max-width:40px; text-align:center;" title="Batch">BTC</th>
+                  <th class="th-batch-col" style="width:36px; min-width:36px; max-width:36px; text-align:center;" title="Batch">BTC</th>
                   <th class="th-student-name super-hdr-divider" style="text-align:left;">STUDENT</th>
-                  <th class="th-fines-count" style="width:76px; min-width:76px; max-width:76px; text-align:center;">WORDS</th>
-                  <th class="th-fines-amount" style="width:48px; min-width:48px; max-width:48px; text-align:center;">DEBT</th>
-                  <th class="th-fines-paid" style="width:48px; min-width:48px; max-width:48px; text-align:center;">PAY</th>
+                  <th class="th-fines-count" style="width:72px; min-width:72px; max-width:72px; text-align:center;">WORDS</th>
+                  <th class="th-fines-amount" style="width:46px; min-width:46px; max-width:46px; text-align:center;">DEBT</th>
+                  <th class="th-fines-paid" style="width:46px; min-width:46px; max-width:46px; text-align:center;">PAY</th>
                 </tr>
               </thead>
               <tbody id="tbody-fines-matrix">
@@ -491,27 +531,6 @@
       <span class="hidden" id="badge-present-count" style="display:none !important;">0</span>
     </nav>
 
-    <!-- Bottom Info Strip: Live Time | Day | Date (30px directly above Bottom Banner) -->
-    <header class="tutor-header" id="tutor-top-header">
-      <div class="time-bento-grid" id="session-info-panel">
-        <div class="time-bento-card bento-time" title="Current Time">
-          <span class="info-val info-live-time" id="info-live-time">--:--:--</span>
-        </div>
-        <div class="time-bento-card bento-day" title="Current Day">
-          <span class="info-val info-live-day" id="info-live-day">---</span>
-        </div>
-        <div class="time-bento-card bento-date" title="Current Date">
-          <span class="info-val info-live-date" id="info-live-date">--/--/----</span>
-        </div>
-      </div>
-      <!-- Hidden Compatibility Hooks for Logic Engines -->
-      <span class="hidden" id="tutor-header-title" style="display:none !important;">CEC</span>
-      <span class="hidden" id="tutor-header-class-name" style="display:none !important;">Level 1 Basic English</span>
-      <span class="hidden" id="tutor-header-emblem" style="display:none !important;"></span>
-      <span class="hidden" id="session-status-badge" style="display:none !important;"></span>
-      <span class="hidden" id="session-status-text" style="display:none !important;">STANDBY</span>
-    </header>
-
     <!-- 50px Bottom Locked Banner with Left Theme Switcher -->
     <div id="bottom-ad-banner" class="topscore-locked-banner">
       <button type="button" class="tutor-banner-theme-btn" id="btn-tutor-theme-toggle" title="Switch Theme (Dark / Light)" aria-label="Switch Theme">
@@ -525,6 +544,6 @@
 
   </div>
 
-  <script type="module" src="js/tutor.js?v=20261129_v61"></script>
+  <script type="module" src="js/tutor.js?v=20261129_v65"></script>
 </body>
 </html>

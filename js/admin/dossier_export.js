@@ -17,11 +17,11 @@ export function exportStudentDossier(studentData, educationList = [], skillsList
 
   const eduHtml = educationList && educationList.length > 0
     ? educationList.map(e => `<div style="margin-bottom:6px;"><strong>[${escapeHtml(e.period || '')}]</strong> ${escapeHtml(e.institution || '')} &mdash; <span style="color:#64748b;">${escapeHtml(e.details || '')}</span></div>`).join('')
-    : '<div style="color:#94a3b8; font-style:italic;">No formal education history recorded.</div>';
+    : '<div style="color:var(--admin-text-muted, #94a3b8); font-style:italic;">No formal education history recorded.</div>';
 
   const skillHtml = skillsList && skillsList.length > 0
     ? skillsList.map(s => `<span style="display:inline-block; background:#f1f5f9; border:1px solid #cbd5e1; border-radius:4px; padding:3px 8px; font-size: 12px; font-weight:600; margin:2px 4px 2px 0; color:#334155;">${escapeHtml(s)}</span>`).join('')
-    : '<div style="color:#94a3b8; font-style:italic;">No skill competencies recorded.</div>';
+    : '<div style="color:var(--admin-text-muted, #94a3b8); font-style:italic;">No skill competencies recorded.</div>';
 
   const testRowsHtml = testList && testList.length > 0
     ? testList.map((a, idx) => {
@@ -38,7 +38,7 @@ export function exportStudentDossier(studentData, educationList = [], skillsList
           </tr>
         `;
       }).join('')
-    : '<tr><td colspan="7" style="text-align:center; padding:20px; color:#94a3b8;">No official test history recorded.</td></tr>';
+    : '<tr><td colspan="7" style="text-align:center; padding:20px; color:var(--admin-text-muted, #94a3b8);">No official test history recorded.</td></tr>';
 
   const htmlContent = `<!DOCTYPE html>
 <html lang="en">
@@ -227,7 +227,7 @@ export function exportStudentDossier(studentData, educationList = [], skillsList
       text-align: center;
       margin-top: 10px;
       font-size: 12px;
-      color: #94a3b8;
+      color: var(--admin-text-muted, #94a3b8);
       line-height: 1.3;
       page-break-inside: avoid;
     }
@@ -284,9 +284,9 @@ export function exportStudentDossier(studentData, educationList = [], skillsList
       <div class="photo-box">
         ${studentData.photo_url 
           ? `<img src="${studentData.photo_url}" alt="Student Photo">` 
-          : `<div style="display:flex;align-items:center;justify-content:center;height:100%;color:#94a3b8;">${getSvgIcon('user', 36)}</div>`
+          : `<div style="display:flex;align-items:center;justify-content:center;height:100%;color:var(--admin-text-muted, #94a3b8);">${getSvgIcon('user', 36)}</div>`
         }
-        <div style="position:absolute; bottom:0; inset-inline:0; background:rgba(15,23,42,0.85); color:#fff; font-size: 12px; text-align:center; padding:2px 0; font-weight:700; letter-spacing:0.04em;">
+        <div style="position:absolute; bottom:0; inset-inline:0; background:var(--admin-bg-card, #0f172a); color:#fff; font-size: 12px; text-align:center; padding:2px 0; font-weight:700; letter-spacing:0.04em;">
           CERTIFIED
         </div>
       </div>

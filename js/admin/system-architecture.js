@@ -41,13 +41,13 @@ const ARCH_CATALOG = {
           { key: 'accentBar', label: 'Theme Accent', token: '--quad-c', hex: '#95ff00' }
         ],
         renderPreview: (specs) => `
-          <div style="background:#090d16; border:1px solid rgba(255,255,255,0.12); border-radius:6px; overflow:hidden; width:100%; max-width:540px;">
-            <div style="display:flex; height:${specs.superHeight}px; background:${specs.bgHeader}; border-bottom:1px solid rgba(255,255,255,0.1); line-height:${specs.superHeight}px; padding:0 10px; font-size:${specs.fontSize}px; font-weight:${specs.fontWeight}; color:#f8fafc; text-transform:uppercase; letter-spacing:0.04em;">
+          <div style="background:var(--admin-surface-subtle, #0d1424); border:1px solid rgba(255,255,255,0.12); border-radius:6px; overflow:hidden; width:100%; max-width:540px;">
+            <div style="display:flex; height:${specs.superHeight}px; background:${specs.bgHeader}; border-bottom:1px solid rgba(255,255,255,0.1); line-height:${specs.superHeight}px; padding:0 10px; font-size:${specs.fontSize}px; font-weight:${specs.fontWeight}; color:var(--admin-text-main, #f8fafc); text-transform:uppercase; letter-spacing:0.04em;">
               <div style="flex:1;">ROSTER DATA</div>
               <div style="flex:2; text-align:center; border-left:1px solid rgba(255,255,255,0.1); border-right:1px solid rgba(255,255,255,0.1); color:#38bdf8;">THEME A · WORK OF WORLD</div>
               <div style="flex:1; text-align:right;">OVERALL</div>
             </div>
-            <div style="display:flex; height:${specs.subHeight}px; background:rgba(15,23,42,0.95); line-height:${specs.subHeight}px; padding:0 10px; font-size:${specs.fontSize}px; font-weight:700; color:#94a3b8; text-transform:uppercase; border-bottom:${specs.borderBottom};">
+            <div style="display:flex; height:${specs.subHeight}px; background:var(--admin-bg-card, #0f172a); line-height:${specs.subHeight}px; padding:0 10px; font-size:${specs.fontSize}px; font-weight:700; color:var(--admin-text-muted, #94a3b8); text-transform:uppercase; border-bottom:${specs.borderBottom};">
               <div style="flex:1;">STUDENT</div>
               <div style="flex:0.6; text-align:center;">TASK</div>
               <div style="flex:0.7; text-align:center;">RATE</div>
@@ -55,7 +55,7 @@ const ARCH_CATALOG = {
               <div style="flex:0.6; text-align:center;">GRD</div>
               <div style="flex:1; text-align:right;">DONE</div>
             </div>
-            <div style="padding:8px 10px; font-size:12px; color:#cbd5e1; display:flex; align-items:center; background:rgba(255,255,255,0.01);">
+            <div style="padding:8px 10px; font-size:12px; color:var(--admin-text-main, #cbd5e1); display:flex; align-items:center; background:rgba(255,255,255,0.01);">
               <div style="flex:1; font-weight:700; color:#ffffff;">Ahmad Fauzi</div>
               <div style="flex:0.6; text-align:center;"><span style="color:#00c000; font-weight:700;">14/14</span></div>
               <div style="flex:0.7; text-align:center; font-variant-numeric:tabular-nums;">95%</div>
@@ -128,9 +128,9 @@ const ARCH_CATALOG = {
               ★
             </div>
             <div style="flex:1; min-width:0;">
-              <div style="font-size:12px; font-weight:700; color:#94a3b8; text-transform:uppercase; letter-spacing:0.04em;">Current Standing</div>
+              <div style="font-size:12px; font-weight:700; color:var(--admin-text-muted, #94a3b8); text-transform:uppercase; letter-spacing:0.04em;">Current Standing</div>
               <div style="font-size:16px; font-weight:800; color:${tokens.textPrimary || '#ffffff'}; text-transform:uppercase; margin-top:2px;">EXCELLENT</div>
-              <div style="font-size:12px; color:#cbd5e1; margin-top:4px; font-variant-numeric:tabular-nums;">Passing Rate: <strong style="color:${tokens.gradeColor || 'var(--grade-star, #a855f7)'}; font-size:12px;">100%</strong></div>
+              <div style="font-size:12px; color:var(--admin-text-main, #cbd5e1); margin-top:4px; font-variant-numeric:tabular-nums;">Passing Rate: <strong style="color:${tokens.gradeColor || 'var(--grade-star, #a855f7)'}; font-size:12px;">100%</strong></div>
             </div>
           </div>
         `
@@ -156,13 +156,13 @@ const ARCH_CATALOG = {
           <div style="background:${specs.bgHero}; border:1.5px solid ${tokens.auraColor || '#38bdf8'}40; border-radius:${specs.borderRadius}px; padding:${specs.padding}px; width:100%; max-width:380px; box-shadow:0 0 24px ${(tokens.auraColor || '#38bdf8')}30; box-sizing:border-box;">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
               <span class="badge" style="background:${tokens.auraColor || '#38bdf8'}; color:#0f172a; font-size:12px; font-weight:800; padding:2px 8px; border-radius:4px;">CAMP LEVEL 3</span>
-              <span style="font-size:12px; color:#94a3b8; font-weight:700;">CAMP 3RD VOCABULARY</span>
+              <span style="font-size:12px; color:var(--admin-text-muted, #94a3b8); font-weight:700;">CAMP 3RD VOCABULARY</span>
             </div>
             <div style="display:flex; align-items:baseline; gap:6px;">
-              <span style="font-size:${specs.scoreSize}px; font-weight:900; color:#f8fafc; line-height:1; font-variant-numeric:tabular-nums;">980</span>
+              <span style="font-size:${specs.scoreSize}px; font-weight:900; color:var(--admin-text-main, #f8fafc); line-height:1; font-variant-numeric:tabular-nums;">980</span>
               <span style="font-size:14px; font-weight:800; color:${tokens.auraColor || '#38bdf8'};">PTS</span>
             </div>
-            <div style="margin-top:8px; font-size:12px; color:#cbd5e1;">Next: <strong style="color:#ffffff;">Task D2 - Job Hunting &amp; Application</strong></div>
+            <div style="margin-top:8px; font-size:12px; color:var(--admin-text-main, #cbd5e1);">Next: <strong style="color:#ffffff;">Task D2 - Job Hunting &amp; Application</strong></div>
           </div>
         `
       },
@@ -184,7 +184,7 @@ const ARCH_CATALOG = {
         renderPreview: (specs, tokens) => `
           <div style="background:${specs.bgCard}; border:1px solid rgba(255,255,255,0.08); border-radius:${specs.borderRadius}px; padding:${specs.padding}px !important; width:160px; text-align:center; box-sizing:border-box;">
             <div style="font-size:${specs.numberSize}px; font-weight:800; color:${tokens.metricColor || '#38bdf8'}; line-height:1.1; font-variant-numeric:tabular-nums;">169</div>
-            <div style="font-size:12px; color:#94a3b8; text-transform:uppercase; font-weight:700; margin-top:4px;">Students</div>
+            <div style="font-size:12px; color:var(--admin-text-muted, #94a3b8); text-transform:uppercase; font-weight:700; margin-top:4px;">Students</div>
             <div style="font-size:12px; color:#64748b; margin-top:2px;">164 active</div>
           </div>
         `
@@ -241,8 +241,8 @@ const ARCH_CATALOG = {
           { key: 'ctaPrimary', label: 'Primary CTA Color', token: '--primary-tactical', hex: '#38bdf8' }
         ],
         renderPreview: (specs, tokens) => `
-          <div style="height:${specs.height}px; width:100%; max-width:480px; background:#0f172a; border-top:${specs.borderTop}; display:flex; align-items:center; justify-content:space-between; padding:${specs.padding}; box-sizing:border-box; border-radius:0 0 8px 8px;">
-            <button type="button" class="btn btn-outline" style="height:${specs.buttonHeight}px; padding:0 20px; font-size:14px; font-weight:800; border-radius:6px; background:transparent; border:1.5px solid #64748b; color:#cbd5e1; cursor:pointer;">
+          <div style="height:${specs.height}px; width:100%; max-width:480px; background:var(--admin-bg-card, #0f172a); border-top:${specs.borderTop}; display:flex; align-items:center; justify-content:space-between; padding:${specs.padding}; box-sizing:border-box; border-radius:0 0 8px 8px;">
+            <button type="button" class="btn btn-outline" style="height:${specs.buttonHeight}px; padding:0 20px; font-size:14px; font-weight:800; border-radius:6px; background:transparent; border:1.5px solid #64748b; color:var(--admin-text-main, #cbd5e1); cursor:pointer;">
               CLOSE
             </button>
             <button type="button" class="btn btn-primary" style="height:${specs.buttonHeight}px; padding:0 20px; font-size:14px; font-weight:800; border-radius:6px; background:${tokens.ctaPrimary || '#38bdf8'}; border:1px solid ${tokens.ctaPrimary || '#38bdf8'}; color:#0f172a; box-shadow:0 0 14px ${(tokens.ctaPrimary || '#38bdf8')}66; cursor:pointer;">
@@ -275,8 +275,8 @@ const ARCH_CATALOG = {
         ],
         renderPreview: (specs, tokens) => `
           <div style="height:${specs.height}px; width:100%; max-width:540px; background:${tokens.subPanelBg || '#0f172a'}; border:1px solid rgba(255,255,255,0.12); display:flex; align-items:center; justify-content:space-between; padding:${specs.padding}; box-sizing:border-box; border-radius:6px;">
-            <div style="display:flex; align-items:center; gap:8px; font-size:${specs.fontSize}px; color:#94a3b8; font-weight:600;">
-              <span><strong style="color:#f8fafc;">Domain D</strong> · System Architecture Studio</span>
+            <div style="display:flex; align-items:center; gap:8px; font-size:${specs.fontSize}px; color:var(--admin-text-muted, #94a3b8); font-weight:600;">
+              <span><strong style="color:var(--admin-text-main, #f8fafc);">Domain D</strong> · System Architecture Studio</span>
               <span>·</span>
               <span style="color:#00c000; font-weight:700;">● Online</span>
             </div>
@@ -307,7 +307,7 @@ const ARCH_CATALOG = {
             <span style="font-size:${specs.brandSize}px; font-weight:900; color:${tokens.brandColor || '#38bdf8'}; letter-spacing:0.05em; text-shadow:0 0 14px ${(tokens.brandColor || '#38bdf8')}66;">
               TopsCore
             </span>
-            <span style="font-size:${specs.authorSize}px; font-weight:800; color:#f8fafc; margin-left:6px; letter-spacing:0.02em;">
+            <span style="font-size:${specs.authorSize}px; font-weight:800; color:var(--admin-text-main, #f8fafc); margin-left:6px; letter-spacing:0.02em;">
               by Mr. Top
             </span>
           </div>
@@ -327,7 +327,7 @@ export async function renderSystemArchitecture(container) {
   const sb = await getSupabase();
   let serverSettings = {};
   try {
-    const { data } = await sb.from('site_settings').select('*');
+    const { data } = await sb.from('site_settings').select('key, value').neq('key', 'anti_cheat_custom_sound_b64');
     serverSettings = Object.fromEntries((data || []).map(r => [r.key, r.value]));
   } catch (e) {
     console.warn('[System Architecture] Failed to fetch server settings:', e);
@@ -341,10 +341,10 @@ export async function renderSystemArchitecture(container) {
     <div style="height:100%; display:flex; flex-direction:column; gap:10px; box-sizing:border-box; overflow:hidden;">
       
       <!-- TOP CONTROL STRIP (40px) -->
-      <div style="height:40px; min-height:40px; display:flex; align-items:center; justify-content:space-between; background:rgba(15,23,42,0.7); border:1px solid rgba(255,255,255,0.08); border-radius:6px; padding:0 10px; box-sizing:border-box;">
+      <div style="height:40px; min-height:40px; display:flex; align-items:center; justify-content:space-between; background:var(--admin-bg-card, #0f172a); border:1px solid rgba(255,255,255,0.08); border-radius:6px; padding:0 10px; box-sizing:border-box;">
         <div style="display:flex; align-items:center; gap:8px;">
           <span style="color:var(--quad-d, #38bdf8);">${getSvgIcon('layers', 16)}</span>
-          <span style="font-size:14px; font-weight:800; color:#f8fafc; text-transform:uppercase; letter-spacing:0.04em;">System Architecture Studio</span>
+          <span style="font-size:14px; font-weight:800; color:var(--admin-text-main, #f8fafc); text-transform:uppercase; letter-spacing:0.04em;">System Architecture Studio</span>
           <span class="badge" style="background:rgba(56,189,248,0.15); color:var(--quad-d, #38bdf8); font-size:12px; font-weight:700; border:1px solid rgba(56,189,248,0.3); padding:2px 6px; border-radius:4px;">SSOT LABORATORY</span>
         </div>
         
@@ -362,7 +362,7 @@ export async function renderSystemArchitecture(container) {
       <div style="flex:1 1 0; min-height:0; display:flex; gap:10px; overflow:hidden;">
         
         <!-- ZONE 1: LIVE MOCKUP CANVAS (62%) -->
-        <div style="flex:6.2; min-width:340px; display:flex; flex-direction:column; gap:10px; background:rgba(15,23,42,0.45); border:1px solid rgba(255,255,255,0.08); border-radius:8px; padding:10px; box-sizing:border-box; overflow-y:auto;">
+        <div style="flex:6.2; min-width:340px; display:flex; flex-direction:column; gap:10px; background:var(--admin-bg-card, #0f172a); border:1px solid rgba(255,255,255,0.08); border-radius:8px; padding:10px; box-sizing:border-box; overflow-y:auto;">
           
           <!-- Sub-Component Selector Pills -->
           <div id="arch-comp-selector" style="display:flex; gap:6px; flex-wrap:wrap; padding-bottom:8px; border-bottom:1px solid rgba(255,255,255,0.06);">
@@ -372,8 +372,8 @@ export async function renderSystemArchitecture(container) {
           <!-- Active Component Banner -->
           <div style="display:flex; justify-content:space-between; align-items:center;">
             <div>
-              <div id="arch-comp-title" style="font-size:16px; font-weight:800; color:#f8fafc; text-transform:uppercase;"></div>
-              <div id="arch-comp-desc" style="font-size:12px; color:#94a3b8; margin-top:2px;"></div>
+              <div id="arch-comp-title" style="font-size:16px; font-weight:800; color:var(--admin-text-main, #f8fafc); text-transform:uppercase;"></div>
+              <div id="arch-comp-desc" style="font-size:12px; color:var(--admin-text-muted, #94a3b8); margin-top:2px;"></div>
             </div>
             <div id="arch-comp-badges" style="display:flex; gap:6px;"></div>
           </div>
@@ -389,7 +389,7 @@ export async function renderSystemArchitecture(container) {
           <!-- Architectural Invariant Notes -->
           <div class="glass-card" style="padding:10px !important; border-left:4px solid var(--quad-d, #38bdf8);">
             <div style="display:flex; justify-content:space-between; align-items:center;">
-              <span style="font-size:12px; font-weight:800; color:#f8fafc; text-transform:uppercase;">SSOT Architectural Governance</span>
+              <span style="font-size:12px; font-weight:800; color:var(--admin-text-main, #f8fafc); text-transform:uppercase;">SSOT Architectural Governance</span>
               <span id="arch-rule-ref" style="font-size:12px; color:var(--quad-d, #38bdf8); font-weight:700;"></span>
             </div>
           </div>
@@ -397,7 +397,7 @@ export async function renderSystemArchitecture(container) {
         </div>
 
         <!-- ZONE 2: BLUEPRINT SPEC & LIVE MODIFIER PANEL (38%) -->
-        <div style="flex:3.8; min-width:300px; display:flex; flex-direction:column; gap:10px; background:rgba(15,23,42,0.85); border:1px solid rgba(255,255,255,0.12); border-radius:8px; padding:10px; box-sizing:border-box; overflow-y:auto;">
+        <div style="flex:3.8; min-width:300px; display:flex; flex-direction:column; gap:10px; background:var(--admin-bg-card, #0f172a); border:1px solid rgba(255,255,255,0.12); border-radius:8px; padding:10px; box-sizing:border-box; overflow-y:auto;">
           
           <div style="display:flex; justify-content:space-between; align-items:center; padding-bottom:8px; border-bottom:1px solid rgba(255,255,255,0.08);">
             <div style="font-size:14px; font-weight:800; color:#38bdf8; text-transform:uppercase; display:flex; align-items:center; gap:6px;">
@@ -416,7 +416,7 @@ export async function renderSystemArchitecture(container) {
 
           <!-- Color Tokens Editor -->
           <div style="margin-top:4px;">
-            <div style="font-size:12px; font-weight:800; color:#cbd5e1; text-transform:uppercase; margin-bottom:8px;">
+            <div style="font-size:12px; font-weight:800; color:var(--admin-text-main, #cbd5e1); text-transform:uppercase; margin-bottom:8px;">
               Color &amp; Semantic Tokens
             </div>
             <div id="blueprint-token-fields" style="display:flex; flex-direction:column; gap:8px;">
@@ -434,15 +434,15 @@ export async function renderSystemArchitecture(container) {
   // Bind Sub Panel
   if (typeof window.setBottomInfobar === 'function') {
     const leftHtml = `
-      <div style="display:flex;align-items:center;gap:10px;font-size:12px;color:#94a3b8;font-weight:600;">
-        <span><strong style="color:#f8fafc;">Domain D</strong> · System Architecture Studio</span>
+      <div style="display:flex;align-items:center;gap:10px;font-size:12px;color:var(--admin-text-muted, #94a3b8);font-weight:600;">
+        <span><strong style="color:var(--admin-text-main, #f8fafc);">Domain D</strong> · System Architecture Studio</span>
         <span>·</span>
         <span style="color:var(--grade-a);font-weight:700;">● Online</span>
       </div>
     `;
     const rightHtml = `
       <div style="display:flex;align-items:center;gap:8px;">
-        <button type="button" class="btn btn-outline btn-sm" id="btn-restore-ssot" style="height:30px !important;min-height:30px !important;max-height:30px !important;line-height:30px !important;padding:0 10px !important;font-size:12px !important;font-weight:700;border-radius:4px;border:1px solid rgba(255,255,255,0.2);color:#cbd5e1;background:transparent;cursor:pointer;">
+        <button type="button" class="btn btn-outline btn-sm" id="btn-restore-ssot" style="height:30px !important;min-height:30px !important;max-height:30px !important;line-height:30px !important;padding:0 10px !important;font-size:12px !important;font-weight:700;border-radius:4px;border:1px solid rgba(255,255,255,0.2);color:var(--admin-text-main, #cbd5e1);background:transparent;cursor:pointer;">
           ${getSvgIcon('refresh', 12)} Reset to SSOT Defaults
         </button>
         <button type="button" class="btn btn-primary btn-sm" id="btn-save-system-arch" style="height:30px !important;min-height:30px !important;max-height:30px !important;line-height:30px !important;padding:0 10px !important;font-size:12px !important;font-weight:700;border-radius:4px;display:inline-flex;align-items:center;gap:6px;background:var(--quad-d,#38bdf8);border:1px solid #38bdf8;color:#0f172a;box-shadow:0 0 10px rgba(56,189,248,0.4);cursor:pointer;">
@@ -495,7 +495,7 @@ function renderActiveView(container) {
   if (ruleEl) ruleEl.textContent = comp.ruleRef;
   if (badgesEl) {
     badgesEl.innerHTML = `
-      <span class="badge" style="background:#1e293b; color:#cbd5e1; font-size:12px; font-weight:700; border:1px solid rgba(255,255,255,0.1); padding:2px 8px; border-radius:4px;">${comp.realm}</span>
+      <span class="badge" style="background:var(--admin-bg-card, #0f172a); color:var(--admin-text-main, #cbd5e1); font-size:12px; font-weight:700; border:1px solid rgba(255,255,255,0.1); padding:2px 8px; border-radius:4px;">${comp.realm}</span>
     `;
   }
 
@@ -523,12 +523,12 @@ function renderBlueprintSpecs(container, comp) {
       return `
         <div style="display:flex; justify-content:space-between; align-items:center; background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.06); padding:6px 10px; border-radius:6px;">
           <div>
-            <div style="font-size:12px; font-weight:700; color:#f8fafc; text-transform:capitalize;">${key.replace(/([A-Z])/g, ' $1')}</div>
+            <div style="font-size:12px; font-weight:700; color:var(--admin-text-main, #f8fafc); text-transform:capitalize;">${key.replace(/([A-Z])/g, ' $1')}</div>
             <div style="font-size:12px; color:#64748b;">${isNum ? 'Unit: px' : 'CSS Value'}</div>
           </div>
           <div style="display:flex; align-items:center; gap:6px;">
-            <input type="${isNum ? 'number' : 'text'}" class="form-control arch-spec-input" data-key="${key}" value="${val}" style="width:${isNum ? '64px' : '140px'}; height:30px; font-size:12px; font-weight:700; text-align:${isNum ? 'center' : 'left'}; padding:0 6px; background:#090d16; border:1px solid rgba(255,255,255,0.15); color:#ffffff; border-radius:4px;">
-            ${isNum ? '<span style="font-size:12px; color:#94a3b8;">px</span>' : ''}
+            <input type="${isNum ? 'number' : 'text'}" class="form-control arch-spec-input" data-key="${key}" value="${val}" style="width:${isNum ? '64px' : '140px'}; height:30px; font-size:12px; font-weight:700; text-align:${isNum ? 'center' : 'left'}; padding:0 6px; background:var(--admin-surface-subtle, #0d1424); border:1px solid rgba(255,255,255,0.15); color:#ffffff; border-radius:4px;">
+            ${isNum ? '<span style="font-size:12px; color:var(--admin-text-muted, #94a3b8);">px</span>' : ''}
           </div>
         </div>
       `;
@@ -541,12 +541,12 @@ function renderBlueprintSpecs(container, comp) {
       return `
         <div style="display:flex; justify-content:space-between; align-items:center; background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.06); padding:6px 10px; border-radius:6px;">
           <div>
-            <div style="font-size:12px; font-weight:700; color:#f8fafc;">${t.label}</div>
+            <div style="font-size:12px; font-weight:700; color:var(--admin-text-main, #f8fafc);">${t.label}</div>
             <div style="font-size:12px; color:#38bdf8; font-family: 'Inter', sans-serif;">${t.token}</div>
           </div>
           <div style="display:flex; align-items:center; gap:6px;">
             <input type="color" class="arch-token-color" data-key="${t.key}" value="${currentHex.substring(0, 7)}" style="width:28px; height:30px; border:none; border-radius:4px; cursor:pointer; background:transparent;">
-            <input type="text" class="form-control arch-token-hex" data-key="${t.key}" value="${currentHex}" style="width:80px; height:30px; font-size:12px; font-weight:700; font-family: 'Inter', sans-serif; text-align:center; background:#090d16; border:1px solid rgba(255,255,255,0.15); color:#ffffff; border-radius:4px;">
+            <input type="text" class="form-control arch-token-hex" data-key="${t.key}" value="${currentHex}" style="width:80px; height:30px; font-size:12px; font-weight:700; font-family: 'Inter', sans-serif; text-align:center; background:var(--admin-surface-subtle, #0d1424); border:1px solid rgba(255,255,255,0.15); color:#ffffff; border-radius:4px;">
           </div>
         </div>
       `;

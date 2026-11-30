@@ -110,7 +110,7 @@ export async function renderClassVocabularyAnalytics(container, context = {}) {
   if (testIds.length === 0) {
     container.innerHTML = `
       <div class="card p-5 text-center text-muted" style="margin:0;">
-        <div style="margin-bottom:0.5rem; color:#94a3b8;">${getSvgIcon('bar-chart', 35)}</div>
+        <div style="margin-bottom:0.5rem; color:var(--admin-text-muted, #94a3b8);">${getSvgIcon('bar-chart', 35)}</div>
         <h3 style="color:var(--clr-text-1); font-weight:700; margin-bottom:0.4rem;">No Tests in This Class Yet</h3>
         <p style="font-size: 12px; max-width:420px; margin:0 auto;">Publish tasks or exams first in the <strong>Class Tests</strong> tab to begin gathering item-level mistake analytics.</p>
       </div>
@@ -298,7 +298,7 @@ export async function renderClassVocabularyAnalytics(container, context = {}) {
     if (typeof window.setBottomInfobar === 'function') {
       const totalMissedAcrossThemes = themesData.reduce((acc, t) => acc + (themeAnalyticsData[t.code]?.length || 0), 0);
       const leftHtml = `
-        <div style="display:inline-flex; align-items:center; gap:8px; font-size:12px; color:#94a3b8; font-weight:600;">
+        <div style="display:inline-flex; align-items:center; gap:8px; font-size:12px; color:var(--admin-text-muted, #94a3b8); font-weight:600;">
           <span>Class: <strong style="color:#ffffff;">${escapeHtml(className || 'Class Hub')}</strong></span>
           <span>&bull;</span>
           <span>Themes: <strong style="color:var(--quad-c, #95ff00);">${themesData.length} Themes</strong></span>
@@ -306,7 +306,7 @@ export async function renderClassVocabularyAnalytics(container, context = {}) {
       `;
       const centerHtml = `
         <div style="display:inline-flex; align-items:center; gap:8px; font-size:12px;">
-          <span style="color:#cbd5e1; font-weight:700;">Empirical Missed Items:</span>
+          <span style="color:var(--admin-text-main, #cbd5e1); font-weight:700;">Empirical Missed Items:</span>
           <span style="color:var(--grade-e, #ff0000); font-weight:800;">${totalMissedAcrossThemes} Questions Recorded</span>
         </div>
       `;
@@ -341,7 +341,7 @@ export async function renderClassVocabularyAnalytics(container, context = {}) {
           <div style="display:flex; flex-direction:column; gap:2px;">
             <div style="display:flex; align-items:center; gap:6px;">
               <span style="font-weight:700; font-size:12px; color:var(--clr-text-1);">${escapeHtml(row.targetWord)}</span>
-              <span class="badge" style="font-size: 12px; padding:1px 5px; background:rgba(255,255,255,0.06); color:#94a3b8; border:1px solid rgba(255,255,255,0.1); font-weight:600;">${escapeHtml(row.category)}</span>
+              <span class="badge" style="font-size: 12px; padding:1px 5px; background:rgba(255,255,255,0.06); color:var(--admin-text-muted, #94a3b8); border:1px solid rgba(255,255,255,0.1); font-weight:600;">${escapeHtml(row.category)}</span>
             </div>
             <div style="font-size:12px; color:var(--clr-text-muted);">${escapeHtml(row.translation)}</div>
           </div>
@@ -528,16 +528,16 @@ function openVocabErrorDetailModal(item) {
   backdrop.innerHTML = `
     <style>
       #vocab-error-details-modal .modal-card {
-        background: #0f172a; border: 1.5px solid rgba(255, 255, 255, 0.16); border-radius: 12px;
+        background: var(--admin-bg-card, #0f172a); border: 1.5px solid rgba(255, 255, 255, 0.16); border-radius: 12px;
         width: 100%; max-width: 680px; display: flex; flex-direction: column;
         max-height: 80vh !important; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7);
-        overflow: hidden; color: #f8fafc;
+        overflow: hidden; color: var(--admin-text-main, #f8fafc);
       }
       #vocab-error-details-modal .title-area {
         height: 60px !important; min-height: 60px !important; max-height: 60px !important;
         border-bottom: 1.5px solid rgba(255, 255, 255, 0.16) !important;
         display: flex; align-items: center; justify-content: center;
-        background: #1e293b !important; box-sizing: border-box; padding: 0 20px;
+        background: var(--admin-bg-card, #0f172a) !important; box-sizing: border-box; padding: 0 20px;
       }
       #vocab-error-details-modal .title-area h2 {
         margin: 0; font-family: var(--fm-font-display, 'Inter', sans-serif);
@@ -561,7 +561,7 @@ function openVocabErrorDetailModal(item) {
         font-family: var(--fm-font-display, 'Inter', sans-serif) !important; font-size: 14px !important;
         font-weight: 800 !important; text-transform: uppercase; letter-spacing: 0.03em;
         background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.15);
-        color: #94a3b8; cursor: pointer; transition: all 0.15s ease; box-sizing: border-box;
+        color: var(--admin-text-muted, #94a3b8); cursor: pointer; transition: all 0.15s ease; box-sizing: border-box;
       }
       #vocab-error-details-modal .btn-cta-close:hover {
         background: rgba(255,255,255,0.12) !important; color: #ffffff !important;
@@ -594,7 +594,7 @@ function openVocabErrorDetailModal(item) {
           <div style="border:1px solid rgba(255,255,255,0.12); border-radius:6px; overflow:hidden;">
             <table style="width:100%; border-collapse:collapse; font-size:12px; text-align:left;">
               <thead>
-                <tr style="background:#1e293b; color:#ffffff; border-bottom:1px solid rgba(255,255,255,0.12); text-transform:uppercase;">
+                <tr style="background:var(--admin-bg-card, #0f172a); color:#ffffff; border-bottom:1px solid rgba(255,255,255,0.12); text-transform:uppercase;">
                   <th style="padding:6px 10px; font-weight:700;">STUDENT NAME</th>
                   <th style="padding:6px 10px; font-weight:700;">STUDENT ANSWER</th>
                   <th style="padding:6px 10px; font-weight:700; text-align:center;">PTS</th>
@@ -611,7 +611,7 @@ function openVocabErrorDetailModal(item) {
                         ${m.score} pt
                       </span>
                     </td>
-                    <td style="padding:8px 10px; font-size:12px; color:#94a3b8;">${escapeHtml(m.testTitle)}</td>
+                    <td style="padding:8px 10px; font-size:12px; color:var(--admin-text-muted, #94a3b8);">${escapeHtml(m.testTitle)}</td>
                   </tr>
                 `).join('')}
               </tbody>

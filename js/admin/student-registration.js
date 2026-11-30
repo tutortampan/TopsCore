@@ -1098,8 +1098,8 @@ async function renderUnifiedRegistrationView(container, rootArea) {
 
   if (typeof window.setBottomInfobar === 'function') {
     const leftHtml = `
-      <div style="display:flex;align-items:center;gap:10px;font-size:12px;color:#94a3b8;font-weight:600;">
-        <span><strong style="color:#f8fafc;">Domain B</strong> · Student Ingestion Engine</span>
+      <div style="display:flex;align-items:center;gap:10px;font-size:12px;color:var(--admin-text-muted, #94a3b8);font-weight:600;">
+        <span><strong style="color:var(--admin-text-main, #f8fafc);">Domain B</strong> · Student Ingestion Engine</span>
         <span>·</span>
         <span style="color:#38bdf8;font-weight:700;">Unified Registration</span>
       </div>

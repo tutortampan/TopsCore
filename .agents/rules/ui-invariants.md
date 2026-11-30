@@ -50,6 +50,12 @@ The admin workspace (`admin.html`) strictly enforces a single-screen `100vh` vie
 - Seluruh kode internal sistem (**kode soal/tes**, **kode kelas**, **kode tutor**, **kode ruang** seperti `R-01`, **NIS / Student ID**, dan kode internal lainnya) **HANYA boleh muncul di Admin Workstation (`admin.html`)**.
 - **Tutor Desk (`tutor.html`)** dan **Student Portal** wajib selalu menampilkan **Nama Manusiawi** (nama kelas, nama ruangan seperti `CEC Hall`, nama tutor, nama topik/ujian, dan nama siswa) tanpa memunculkan kode internal.
 
+### 1.2.3 Zero Double-Containment Invariant (No Box-Inside-Capsule / Jangan Ganda)
+- **Aturan Tunggal Wadah (Single-Layer Containment SSOT)**: Dilarang keras membungkus kotak/pill berborder di dalam kapsul/panel luar berborder (`kotak dalam kapsul`).
+- **Kalau Kapsul ya Kapsul, Kalau Kotak ya Kotak**:
+  - Untuk bar tersegmen (tab filter kelas, bar KPI ringkas seperti `DEBT | UNPAID | PAID`), gunakan **satu wadah tunggal (`40px`)** tanpa padding dalam dan tanpa border kotak ganda pada item di dalamnya — item dipisahkan hanya dengan garis vertikal tipis `1px` (`border-right`) dan `:last-child { border-right: none; }`.
+  - Jika elemen menggunakan kartu/kotak individual berborder, letakkan langsung di grid tanpa pembungkus kapsul luar.
+
 - **Strict Top Element Invariant & Direct Ceiling Docking SSOT**:
   Elemen pertama (paling atas) di dalam workspace container MUTLAK HANYA BOLEH salah satu dari dua entitas:
   1. **Table Header (`thead` dari `.table-wrap`)** untuk tampilan tabel/datagrid. Header tabel wajib menempel langsung pada ceiling ruang kerja dengan jarak persis 10px dari Top Panel (diberikan oleh padding 10px container induk). DILARANG KERAS menyisipkan sub-header bar, banner judul tabel, bar info, badge strip, atau legend mengambang di atas tabel!
@@ -314,6 +320,23 @@ Aturan baku antarmuka untuk seluruh tombol aksi, mode toggle, dan kontrol sistem
    - **DILARANG KERAS** menggunakan animasi pergerakan fisik saat hover atau ditekan (`transform: translateY(...)`, `transform: scale(...)`, `translate`, atau pergeseran margin/top).
    - Pergerakan fisik sekecil 1px (`translateY(-1px)`) terbukti membuat garis batas atas tombol (*top border*) terpotong/hilang karena membentur batas *overflow* kontainer atau terdistorsi *sub-pixel rendering*.
    - Efek hover MURNI HANYA elevasi bayangan matte bersih (`box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);`, nol *neon glow* & `text-shadow: none !important;`) dan peningkatan saturasi warna latar tipis (*subtle background tint*), posisi fisik tombol WAJIB tetap diam 100% (*strictly stationary* `transform: none !important;`).
+
+### 3.3 2-Theme Dual-System Color Architecture (Light & Dark SSOT)
+Sistem TopsCore LMS secara resmi hanya mendukung **2 Tema Baku** (`Light` dan `Dark` dengan palet Native Navy sebagai default):
+
+| Lapisan / Elemen | Light Theme (`body.theme-light` / `data-theme="light"`) | Dark Theme — Native Navy Palette (Default / `data-theme="navy"`) |
+| :--- | :--- | :--- |
+| **Canvas Utama** (`--bg-canvas`) | `#F1F5F9` (Cool Slate-100) | `#090D16` (Deep Navy) |
+| **Card Body / Tabel** (`--bg-surface`) | `#FFFFFF` (Pure White) | `#131C31` (Elevated Navy) |
+| **Row / Inset / Input** (`--bg-inset`) | `#F8FAFC` (Slate-50) | `#0F172A` (Inset Navy) |
+| **Sel Read-Only / Terkunci** | Latar `#F1F5F9` · Teks `#64748B` | Latar `#0B1120` · Teks `#64748B` |
+| **Teks Utama & Sekunder** | Utama `#0F172A` · Muted `#475569` | Utama `#F8FAFC` · Muted `#94A3B8` |
+| **Aksen Link / Lokasi** | `#0284C7` (Dark Tactical Cyan) | `#38BDF8` (Tactical Cyan) |
+| **Chrome (Sidebar, Topbar, Sub Panel, Dock)** | **Navy (`#131C31`)**, teks `#FFFFFF` | **Native Navy (`#0F172A`)**, teks `#FFFFFF` |
+| **Gaya Kartu Data Admin** | **Opsi B**: Header strip **Navy (`#131C31`)** teks `#FFFFFF` + Body **Putih (`#FFFFFF`)** | **Opsi A**: Body **Navy (`#131C31`)** + garis aksen atas `3px` |
+| **Sel Nilai & Grade di Tabel** | Sel **Putih (`#FFFFFF`)** + teks Grade kalibrasi kontras tinggi (`#15803D`, `#4D7C0F`, `#B45309`, `#C2410C`, `#DC2626`) | Latar sel mengikuti tabel + warna Grade Vault asli |
+| **100% ★ (Admin vs Student Result)** | Admin: **Pure Green (`#00C000`)** · Student Result Gimmick: **Electric Pink (`#FF2D87`)** | Admin: **Pure Green (`#00C000`)** · Student Result Gimmick: **Electric Pink (`#FF2D87`)** |
+| **50px Base Banner (`.topscore-locked-banner`)** | **Black (`#000000`)**, teks `#FFFFFF` & `#38BDF8` | **Black (`#000000`)**, teks `#FFFFFF` & `#38BDF8` |
 
 ---
 

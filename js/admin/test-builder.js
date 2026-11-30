@@ -267,7 +267,7 @@ export async function openTestBuilder(testId = null, initialClassId = null, init
 
         </div>
       </div>
-      <div class="modal-footer" style="height:60px;min-height:60px;max-height:60px;padding:10px 20px;border-top:1px solid rgba(255,255,255,0.08);background:rgba(15,23,42,0.6);display:flex;justify-content:flex-start;align-items:center;box-sizing:border-box;">
+      <div class="modal-footer" style="height:60px;min-height:60px;max-height:60px;padding:10px 20px;border-top:1px solid rgba(255,255,255,0.08);background:var(--admin-bg-card, #0f172a);display:flex;justify-content:flex-start;align-items:center;box-sizing:border-box;">
         <button type="button" class="btn btn-secondary btn-sm btn-modal-close-left" id="close-test-builder">Close</button>
       </div>
     </div>

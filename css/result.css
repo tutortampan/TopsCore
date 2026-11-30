@@ -2,6 +2,13 @@
    TopsCore — css/result.css
    ============================================================ */
 
+/* Student Result Page Celebration Gimmick (100% ★ = Electric Pink #FF2D87) */
+:root {
+  --grade-star: #ff2d87;
+  --grade-star-rgb: 255, 45, 135;
+  --grade-star-glow: rgba(255, 45, 135, 0.45);
+}
+
 /* ===== ZERO-SCROLL PAGE ARCHITECTURE ===== */
     html, body.result-page {
       height: 100vh !important;

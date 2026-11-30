@@ -40,7 +40,7 @@ export async function renderRecycleBin(container) {
     </div>
 
     <!-- Aggregated Table (100vh workstation height lock, table-wrap scroll only) -->
-    <div class="table-wrap" id="recycle-results-wrap" style="flex:1 1 0 !important; min-height:0 !important; overflow-y:auto; overflow-x:auto !important; background:#0f172a; border:1px solid rgba(255,255,255,0.12) !important; border-radius:8px; margin:0;">
+    <div class="table-wrap" id="recycle-results-wrap" style="flex:1 1 0 !important; min-height:0 !important; overflow-y:auto; overflow-x:auto !important; background:var(--admin-bg-card, #0f172a); border:1px solid rgba(255,255,255,0.12) !important; border-radius:8px; margin:0;">
       ${(window.getLoadingStateHtml || ((msg) => `<div class="topscore-loading-center"><div class="spinner"></div><p class="loading-text">${msg}</p></div>`))('Scanning Recycle Bin...')}
     </div>
 
@@ -147,7 +147,7 @@ export async function renderRecycleBin(container) {
         <thead class="datagrid-thead has-super-headers">
           <tr class="datagrid-super-header-row" style="height:30px;">
             <th colspan="2" class="super-hdr super-hdr-divider" style="text-align:center; color:#38bdf8;">RECORD IDENTITY</th>
-            <th colspan="2" class="super-hdr" style="text-align:center; color:#f8fafc;">DELETION &amp; RESTORE</th>
+            <th colspan="2" class="super-hdr" style="text-align:center; color:var(--admin-text-main, #f8fafc);">DELETION &amp; RESTORE</th>
           </tr>
           <tr class="datagrid-sub-header-row">
             <th style="width:110px;">ENTITY TYPE</th>
@@ -251,8 +251,8 @@ function openPurgeConfirmationModal(table, id, name, onComplete) {
           </div>
         </div>
 
-        <p style="font-size:12px;line-height:1.5;color:#cbd5e1;margin-bottom:1rem;">
-          You are about to permanently purge <strong style="color:#f8fafc;">${escapeHtml(name)}</strong> (<code style="color:var(--grade-e);">${table}</code>).
+        <p style="font-size:12px;line-height:1.5;color:var(--admin-text-main, #cbd5e1);margin-bottom:1rem;">
+          You are about to permanently purge <strong style="color:var(--admin-text-main, #f8fafc);">${escapeHtml(name)}</strong> (<code style="color:var(--grade-e);">${table}</code>).
           This action will permanently delete this row and cannot be undone.
         </p>
 
@@ -337,7 +337,7 @@ export async function renderAuditLog(area) {
     </div>
 
     <!-- Audit Events Grid/Table (100vh workstation height lock, table-wrap scroll only) -->
-    <div class="table-wrap" id="audit-table-wrap" style="flex:1 1 0 !important; min-height:0 !important; overflow-y:auto; overflow-x:auto !important; background:#0f172a; border:1px solid rgba(255,255,255,0.12) !important; border-radius:8px; margin:0;">
+    <div class="table-wrap" id="audit-table-wrap" style="flex:1 1 0 !important; min-height:0 !important; overflow-y:auto; overflow-x:auto !important; background:var(--admin-bg-card, #0f172a); border:1px solid rgba(255,255,255,0.12) !important; border-radius:8px; margin:0;">
       ${(window.getLoadingStateHtml || ((msg) => `<div class="topscore-loading-center"><div class="spinner"></div><p class="loading-text">${msg}</p></div>`))('Fetching audit trail...')}
     </div>
   `;
@@ -502,7 +502,7 @@ export async function renderAuditLog(area) {
 
     const leftHtml = `
       <div style="display:flex;align-items:center;gap:10px;flex-wrap:nowrap;">
-        <select id="audit-filter-action" style="height:30px !important;min-height:30px !important;max-height:30px !important;line-height:30px !important;font-size:12px;background:rgba(0,0,0,0.3);border:1px solid rgba(255,255,255,0.15);color:#f8fafc;border-radius:4px;padding:0 8px;outline:none;">
+        <select id="audit-filter-action" style="height:30px !important;min-height:30px !important;max-height:30px !important;line-height:30px !important;font-size:12px;background:rgba(0,0,0,0.3);border:1px solid rgba(255,255,255,0.15);color:var(--admin-text-main, #f8fafc);border-radius:4px;padding:0 8px;outline:none;">
           <option value="" ${currentCat === '' ? 'selected' : ''}>All Categories</option>
           <option value="AUTH" ${currentCat === 'AUTH' ? 'selected' : ''}>Logins &amp; Auth</option>
           <option value="CRUD" ${currentCat === 'CRUD' ? 'selected' : ''}>CRUD Actions</option>
@@ -510,12 +510,12 @@ export async function renderAuditLog(area) {
           <option value="SECURITY" ${currentCat === 'SECURITY' ? 'selected' : ''}>Security &amp; Cheating</option>
         </select>
         <div style="position:relative;display:inline-flex;align-items:center;">
-          <span style="position:absolute;left:8px;top:50%;transform:translateY(-50%);color:#94a3b8;font-size:12px;display:inline-flex;align-items:center;pointer-events:none;">
+          <span style="position:absolute;left:8px;top:50%;transform:translateY(-50%);color:var(--admin-text-muted, #94a3b8);font-size:12px;display:inline-flex;align-items:center;pointer-events:none;">
             ${getSvgIcon('search', 12)}
           </span>
-          <input type="text" id="audit-search-input" placeholder="Search actor, entity, action..." value="${escapeHtml(currentSearch)}" style="padding:0 8px 0 30px;font-size:12px;height:30px !important;min-height:30px !important;max-height:30px !important;line-height:30px !important;background:rgba(0,0,0,0.3);border:1px solid rgba(255,255,255,0.15);color:#f8fafc;border-radius:4px;width:240px;outline:none;box-sizing:border-box;" />
+          <input type="text" id="audit-search-input" placeholder="Search actor, entity, action..." value="${escapeHtml(currentSearch)}" style="padding:0 8px 0 30px;font-size:12px;height:30px !important;min-height:30px !important;max-height:30px !important;line-height:30px !important;background:rgba(0,0,0,0.3);border:1px solid rgba(255,255,255,0.15);color:var(--admin-text-main, #f8fafc);border-radius:4px;width:240px;outline:none;box-sizing:border-box;" />
         </div>
-        <button type="button" class="btn btn-ghost btn-sm" id="audit-reset-btn" style="height:30px;font-size:12px;color:#94a3b8;padding:0 8px;">Reset</button>
+        <button type="button" class="btn btn-ghost btn-sm" id="audit-reset-btn" style="height:30px;font-size:12px;color:var(--admin-text-muted, #94a3b8);padding:0 8px;">Reset</button>
       </div>
     `;
 
@@ -599,13 +599,13 @@ export async function renderDataHealth(container) {
 
       <div class="antigravity-card p-4">
         <div class="text-xs text-muted text-uppercase fw-700 mb-2">Active Students</div>
-        <div style="font-size: 20px;font-weight:700;color:#f8fafc;" id="metric-students">&mdash;</div>
+        <div style="font-size: 20px;font-weight:700;color:var(--admin-text-main, #f8fafc);" id="metric-students">&mdash;</div>
         <div class="text-xs text-muted mt-1">Enrolled &amp; active records</div>
       </div>
 
       <div class="antigravity-card p-4">
         <div class="text-xs text-muted text-uppercase fw-700 mb-2">Tests &amp; Attempts</div>
-        <div style="font-size: 20px;font-weight:700;color:#f8fafc;" id="metric-Tests">&mdash;</div>
+        <div style="font-size: 20px;font-weight:700;color:var(--admin-text-main, #f8fafc);" id="metric-Tests">&mdash;</div>
         <div class="text-xs text-muted mt-1" id="metric-attempts-desc">Test attempts logged</div>
       </div>
     </div>
@@ -1124,8 +1124,8 @@ export async function renderDataHealth(container) {
 
   if (typeof window.setBottomInfobar === 'function') {
     const leftHtml = `
-      <div style="display:flex;align-items:center;gap:10px;font-size:12px;color:#94a3b8;font-weight:600;">
-        <span><strong style="color:#f8fafc;">Domain D</strong> · Data Health &amp; Connectivity</span>
+      <div style="display:flex;align-items:center;gap:10px;font-size:12px;color:var(--admin-text-muted, #94a3b8);font-weight:600;">
+        <span><strong style="color:var(--admin-text-main, #f8fafc);">Domain D</strong> · Data Health &amp; Connectivity</span>
         <span>·</span>
         <span style="color:var(--grade-a);font-weight:700;">● Real-time Telemetry</span>
       </div>
@@ -1149,7 +1149,7 @@ export async function renderDataHealth(container) {
 
 export async function renderSettings(area) {
   const sb = await getSupabase();
-  const { data } = await sb.from('site_settings').select('*');
+  const { data } = await sb.from('site_settings').select('key, value').neq('key', 'anti_cheat_custom_sound_b64');
   const settings = Object.fromEntries((data || []).map(r => [r.key, r.value]));
 
   // Local config cache
@@ -1248,7 +1248,6 @@ export async function renderSettings(area) {
               { id: 'klaxon',       icon: 'volume-2', label: 'Klaxon' },
               { id: 'whistle',      icon: 'activity', label: 'Whistle' },
               { id: 'dj_drop',      icon: 'activity', label: 'DJ Drop' },
-              { id: 'custom',       icon: 'upload', label: 'Custom Upload' },
             ].map(s => `
               <label style="display:flex;align-items:center;gap:0.4rem;cursor:pointer;padding:0.3rem 0.5rem;border-radius:6px;border:1px solid rgba(255,255,255,0.08);background:rgba(255,255,255,0.03);transition:background 0.15s;" class="sound-opt-label">
                 <input type="radio" name="anti_cheat_sound_type" value="${s.id}" ${(settings.anti_cheat_sound_type || 'police_siren') === s.id ? 'checked' : ''} style="accent-color:var(--grade-c);" />
@@ -1257,14 +1256,6 @@ export async function renderSettings(area) {
                 <button type="button" class="btn-preview-sound" data-sound="${s.id}" title="Preview" style="margin-left:auto;background:none;border:none;cursor:pointer;font-size:12px;height:30px;min-height:30px;padding:0 8px;display:inline-flex;align-items:center;justify-content:center;opacity:0.7;" tabindex="-1">▶</button>
               </label>`).join('')}
           </div>
-        </div>
-
-        <!-- Custom Sound Upload (shown only when 'custom' is selected) -->
-        <div class="form-group mb-3" id="custom-sound-upload-group" style="display:${(settings.anti_cheat_sound_type || 'police_siren') === 'custom' ? 'block' : 'none'};">
-          <label class="form-label text-sm fw-600">Upload Custom Alert Sound</label>
-          <div class="text-xs text-muted mb-1">MP3, WAV, or OGG — stored in browser settings (max ~2 MB)</div>
-          <input type="file" id="setting-custom-sound-file" accept="audio/*" class="form-control" style="padding:0.35rem;" />
-          ${settings.anti_cheat_custom_sound_b64 ? `<div class="text-xs mt-1" style="color:var(--grade-a);">${getSvgIcon('check-circle', 12)} Custom sound uploaded. Uploading a new file will replace it.</div>` : ''}
         </div>
 
         <div class="form-group mb-4">
@@ -1410,7 +1401,7 @@ export async function renderSettings(area) {
       </div>
 
       <!-- 6. Danger Zone: Vocabulary Vault Master Reset -->
-      <div class="antigravity-card p-5" style="border: 1px solid rgba(255, 0, 0, 0.45); box-shadow: 0 10px 30px rgba(255, 0, 0, 0.12); background: rgba(15, 23, 42, 0.65);">
+      <div class="antigravity-card p-5" style="border: 1px solid rgba(255, 0, 0, 0.45); box-shadow: 0 10px 30px rgba(255, 0, 0, 0.12); background: var(--admin-bg-card, #0f172a);">
         <div style="display:flex;align-items:center;gap:0.75rem;margin-bottom:1rem;">
           <div style="color:var(--grade-e);">${getSvgIcon('alert-triangle', 22)}</div>
           <div>
@@ -1646,26 +1637,9 @@ export async function renderSettings(area) {
     if (!countdown || isNaN(countdown) || parseInt(countdown) < 3) countdown = '3';
     if (parseInt(countdown) > 60) countdown = '60';
 
-    // Sound type selection
+    // Sound type selection (100% Web Audio API — zero Supabase audio storage)
     const selectedTypeEl = area.querySelector('input[name="anti_cheat_sound_type"]:checked');
-    const soundType = selectedTypeEl ? selectedTypeEl.value : 'police_siren';
-
-    // Custom sound file — read as base64 if provided
-    let customSoundB64 = settings.anti_cheat_custom_sound_b64 || '';
-    const customFileInput = document.getElementById('setting-custom-sound-file');
-    if (customFileInput && customFileInput.files && customFileInput.files[0]) {
-      const file = customFileInput.files[0];
-      if (file.size > 2 * 1024 * 1024) {
-        if (!silent) showToast('Custom sound file is too large (max 2 MB).', 'error');
-        throw new Error('Custom sound file is too large (max 2 MB).');
-      }
-      customSoundB64 = await new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = e => resolve(e.target.result);
-        reader.onerror = reject;
-        reader.readAsDataURL(file);
-      });
-    }
+    const soundType = (selectedTypeEl && selectedTypeEl.value !== 'custom') ? selectedTypeEl.value : 'police_siren';
 
     try {
       const upserts = [
@@ -1674,9 +1648,6 @@ export async function renderSettings(area) {
         sb.from('site_settings').upsert({ key: 'anti_cheat_countdown_seconds', value: countdown, updated_at: new Date().toISOString() }, { onConflict: 'key' }),
         sb.from('site_settings').upsert({ key: 'anti_cheat_sound_type', value: soundType, updated_at: new Date().toISOString() }, { onConflict: 'key' }),
       ];
-      if (customSoundB64) {
-        upserts.push(sb.from('site_settings').upsert({ key: 'anti_cheat_custom_sound_b64', value: customSoundB64, updated_at: new Date().toISOString() }, { onConflict: 'key' }));
-      }
       await Promise.all(upserts);
       if (!silent) showToast('Security Settings saved!', 'success');
       return true;
@@ -1834,8 +1805,8 @@ export async function renderSettings(area) {
   // Synchronize 40px Sub Panel for Site Settings per ui-invariants.md §1.3
   if (typeof window.setBottomInfobar === 'function') {
     const leftHtml = `
-      <div style="display:flex;align-items:center;gap:10px;font-size:12px;color:#94a3b8;font-weight:600;">
-        <span><strong style="color:#f8fafc;">Domain D</strong> · Site Settings &amp; Cost Guard</span>
+      <div style="display:flex;align-items:center;gap:10px;font-size:12px;color:var(--admin-text-muted, #94a3b8);font-weight:600;">
+        <span><strong style="color:var(--admin-text-main, #f8fafc);">Domain D</strong> · Site Settings &amp; Cost Guard</span>
         <span>·</span>
         <span style="color:var(--grade-a);font-weight:700;">● Operational</span>
       </div>
@@ -1861,7 +1832,7 @@ export async function renderSettings(area) {
 export async function renderInterfaceSettings(area) {
   if (!area) return;
   const sb = await getSupabase();
-  const { data } = await sb.from('site_settings').select('*');
+  const { data } = await sb.from('site_settings').select('key, value').neq('key', 'anti_cheat_custom_sound_b64');
   const settings = Object.fromEntries((data || []).map(r => [r.key, r.value]));
 
   // Parse interface system settings (Colours, Typography, Surfaces)
@@ -1902,8 +1873,8 @@ export async function renderInterfaceSettings(area) {
     return `
       <div style="display:flex; align-items:center; justify-content:space-between; padding:6px 10px; border-radius:6px; background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.06); margin-bottom:8px; min-height:50px; box-sizing:border-box;">
         <div style="min-width:0; flex:1; padding-right:10px;">
-          <div style="font-size:12px; font-weight:700; color:#f8fafc; line-height:1.2; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" title="${escapeHtml(label)}">${label}</div>
-          <div style="font-size:12px; color:#94a3b8; line-height:1.2; margin-top:3px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; display:flex; align-items:center; gap:5px;" title="${escapeHtml(colorName)} · Location: ${escapeHtml(loc)}">
+          <div style="font-size:12px; font-weight:700; color:var(--admin-text-main, #f8fafc); line-height:1.2; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" title="${escapeHtml(label)}">${label}</div>
+          <div style="font-size:12px; color:var(--admin-text-muted, #94a3b8); line-height:1.2; margin-top:3px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; display:flex; align-items:center; gap:5px;" title="${escapeHtml(colorName)} · Location: ${escapeHtml(loc)}">
             <span style="color:#f1f5f9; font-weight:700; flex-shrink:0;">${colorName}</span>
             <span style="color:#475569; flex-shrink:0;">·</span>
             <span style="color:var(--quad-d, #38bdf8); display:inline-flex; align-items:center; flex-shrink:0;">${getSvgIcon('map-pin', 12)}</span>
@@ -1915,7 +1886,7 @@ export async function renderInterfaceSettings(area) {
             <span class="cs-preview-swatch" id="cs-swatch-${key}" style="display:block; width:26px; height:30px; border-radius:5px; background:${hexVal}; border:1px solid rgba(255,255,255,0.3);"></span>
             <input type="color" class="cs-color-picker" data-key="${key}" value="${hex7}" style="position:absolute; top:0; left:0; width:100%; height:100%; opacity:0; cursor:pointer; padding:0; border:none;" />
           </label>
-          <input type="text" class="cs-hex-input form-control" data-key="${key}" value="${hexVal}" maxlength="9" style="height:30px; width:82px; padding:2px 6px; font-family:'Inter', sans-serif; font-size:12px; font-weight:700; text-align:center; text-transform:uppercase; background:rgba(0,0,0,0.4); border:1px solid rgba(255,255,255,0.15); border-radius:4px; color:#f8fafc;" />
+          <input type="text" class="cs-hex-input form-control" data-key="${key}" value="${hexVal}" maxlength="9" style="height:30px; width:82px; padding:2px 6px; font-family:'Inter', sans-serif; font-size:12px; font-weight:700; text-align:center; text-transform:uppercase; background:rgba(0,0,0,0.4); border:1px solid rgba(255,255,255,0.15); border-radius:4px; color:var(--admin-text-main, #f8fafc);" />
         </div>
       </div>
     `;
@@ -2052,10 +2023,10 @@ export async function renderInterfaceSettings(area) {
           </div>
           <div style="margin-bottom:10px;">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:2px;">
-              <label style="font-size:12px; font-weight:700; color:#cbd5e1; margin:0;">Primary Sans-Serif</label>
+              <label style="font-size:12px; font-weight:700; color:var(--admin-text-main, #cbd5e1); margin:0;">Primary Sans-Serif</label>
             </div>
-            <div style="font-size:12px; color:#94a3b8; margin-bottom:4px; display:flex; align-items:center; gap:4px;"><span style="color:var(--quad-d, #38bdf8); display:inline-flex; align-items:center; flex-shrink:0;">${getSvgIcon('map-pin', 12)}</span><span>Page Titles, Sidebar, Workstation Tables &amp; Dialogs</span></div>
-            <select class="form-control" id="is-font-sans" style="height:30px; font-size:12px; padding:0 8px; background:rgba(0,0,0,0.35); border-color:rgba(255,255,255,0.12); color:#f8fafc;">
+            <div style="font-size:12px; color:var(--admin-text-muted, #94a3b8); margin-bottom:4px; display:flex; align-items:center; gap:4px;"><span style="color:var(--quad-d, #38bdf8); display:inline-flex; align-items:center; flex-shrink:0;">${getSvgIcon('map-pin', 12)}</span><span>Page Titles, Sidebar, Workstation Tables &amp; Dialogs</span></div>
+            <select class="form-control" id="is-font-sans" style="height:30px; font-size:12px; padding:0 8px; background:rgba(0,0,0,0.35); border-color:rgba(255,255,255,0.12); color:var(--admin-text-main, #f8fafc);">
               <option value="'Inter', sans-serif" ${ifaceSettings.typography.fontSans?.includes('Inter') ? 'selected' : ''}>Inter (SSOT Standard)</option>
               <option value="'Plus Jakarta Sans', sans-serif" ${ifaceSettings.typography.fontSans?.includes('Plus Jakarta Sans') ? 'selected' : ''}>Plus Jakarta Sans</option>
               <option value="system-ui, -apple-system, sans-serif" ${ifaceSettings.typography.fontSans?.includes('system-ui') ? 'selected' : ''}>System UI Native</option>
@@ -2064,10 +2035,10 @@ export async function renderInterfaceSettings(area) {
           </div>
           <div>
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:2px;">
-              <label style="font-size:12px; font-weight:700; color:#cbd5e1; margin:0;">Monospace (Numeric &amp; Timers)</label>
+              <label style="font-size:12px; font-weight:700; color:var(--admin-text-main, #cbd5e1); margin:0;">Monospace (Numeric &amp; Timers)</label>
             </div>
-            <div style="font-size:12px; color:#94a3b8; margin-bottom:4px; display:flex; align-items:center; gap:4px;"><span style="color:var(--quad-d, #38bdf8); display:inline-flex; align-items:center; flex-shrink:0;">${getSvgIcon('map-pin', 12)}</span><span>Exam Countdown Timers, Tabular Numbers &amp; Shell Codes</span></div>
-            <select class="form-control" id="is-font-mono" style="height:30px; font-size:12px; padding:0 8px; background:rgba(0,0,0,0.35); border-color:rgba(255,255,255,0.12); color:#f8fafc;">
+            <div style="font-size:12px; color:var(--admin-text-muted, #94a3b8); margin-bottom:4px; display:flex; align-items:center; gap:4px;"><span style="color:var(--quad-d, #38bdf8); display:inline-flex; align-items:center; flex-shrink:0;">${getSvgIcon('map-pin', 12)}</span><span>Exam Countdown Timers, Tabular Numbers &amp; Shell Codes</span></div>
+            <select class="form-control" id="is-font-mono" style="height:30px; font-size:12px; padding:0 8px; background:rgba(0,0,0,0.35); border-color:rgba(255,255,255,0.12); color:var(--admin-text-main, #f8fafc);">
               <option value="'Inter', sans-serif" ${!ifaceSettings.typography.fontMono || ifaceSettings.typography.fontMono?.includes('Inter') ? 'selected' : ''}>Inter (SSOT Standard)</option>
               <option value="'Inter', sans-serif; font-variant-numeric: tabular-nums;" ${ifaceSettings.typography.fontMono?.includes('tabular') ? 'selected' : ''}>Inter Tabular Numeric</option>
             </select>
@@ -2081,7 +2052,7 @@ export async function renderInterfaceSettings(area) {
 
         <!-- CARD 9: DARK CANVAS SURFACES -->
         <div style="background:var(--admin-surface-card); border:1px solid var(--admin-border-subtle); border-radius:8px; padding:10px; display:flex; flex-direction:column; box-sizing:border-box;">
-          <div style="font-size:12px; font-weight:800; color:#94a3b8; text-transform:uppercase; letter-spacing:0.04em; margin-bottom:8px; display:flex; align-items:center; justify-content:space-between;">
+          <div style="font-size:12px; font-weight:800; color:var(--admin-text-muted, #94a3b8); text-transform:uppercase; letter-spacing:0.04em; margin-bottom:8px; display:flex; align-items:center; justify-content:space-between;">
             <span style="display:flex; align-items:center; gap:6px;">
               <span>${getSvgIcon('layers', 13)}</span>
               <span>Dark Canvas Surfaces</span>
@@ -2096,8 +2067,8 @@ export async function renderInterfaceSettings(area) {
         </div>
 
         <!-- CARD 10: TEXT CONTRAST LEVELS (WHITE ➔ SLATE) -->
-        <div style="background:rgba(15,23,42,0.65); border:1px solid rgba(255,255,255,0.08); border-radius:8px; padding:10px; display:flex; flex-direction:column; box-sizing:border-box;">
-          <div style="font-size:12px; font-weight:800; color:#f8fafc; text-transform:uppercase; letter-spacing:0.04em; margin-bottom:8px; display:flex; align-items:center; justify-content:space-between;">
+        <div style="background:var(--admin-bg-card, #0f172a); border:1px solid rgba(255,255,255,0.08); border-radius:8px; padding:10px; display:flex; flex-direction:column; box-sizing:border-box;">
+          <div style="font-size:12px; font-weight:800; color:var(--admin-text-main, #f8fafc); text-transform:uppercase; letter-spacing:0.04em; margin-bottom:8px; display:flex; align-items:center; justify-content:space-between;">
             <span style="display:flex; align-items:center; gap:6px;">
               <span>${getSvgIcon('file-text', 13)}</span>
               <span>Text Contrast Levels</span>
@@ -2110,7 +2081,7 @@ export async function renderInterfaceSettings(area) {
         </div>
 
         <!-- CARD 11: BORDERS & NEON AURA -->
-        <div style="background:rgba(15,23,42,0.65); border:1px solid rgba(255,255,255,0.08); border-radius:8px; padding:10px; display:flex; flex-direction:column; box-sizing:border-box;">
+        <div style="background:var(--admin-bg-card, #0f172a); border:1px solid rgba(255,255,255,0.08); border-radius:8px; padding:10px; display:flex; flex-direction:column; box-sizing:border-box;">
           <div style="font-size:12px; font-weight:800; color:#38bdf8; text-transform:uppercase; letter-spacing:0.04em; margin-bottom:8px; display:flex; align-items:center; justify-content:space-between;">
             <span style="display:flex; align-items:center; gap:6px;">
               <span>${getSvgIcon('sparkles', 13)}</span>
@@ -2120,10 +2091,10 @@ export async function renderInterfaceSettings(area) {
           </div>
           <div style="margin-bottom:10px;">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:2px;">
-              <label style="font-size:12px; font-weight:700; color:#cbd5e1; margin:0;">Border Line Opacity</label>
+              <label style="font-size:12px; font-weight:700; color:var(--admin-text-main, #cbd5e1); margin:0;">Border Line Opacity</label>
             </div>
-            <div style="font-size:12px; color:#94a3b8; margin-bottom:4px; display:flex; align-items:center; gap:4px;"><span style="color:var(--quad-d, #38bdf8); display:inline-flex; align-items:center; flex-shrink:0;">${getSvgIcon('map-pin', 12)}</span><span>Card Perimeter Borders, Column Dividers &amp; Modals</span></div>
-            <select class="form-control" id="is-border-opacity" style="height:30px; font-size:12px; padding:0 8px; background:rgba(0,0,0,0.35); border-color:rgba(255,255,255,0.12); color:#f8fafc;">
+            <div style="font-size:12px; color:var(--admin-text-muted, #94a3b8); margin-bottom:4px; display:flex; align-items:center; gap:4px;"><span style="color:var(--quad-d, #38bdf8); display:inline-flex; align-items:center; flex-shrink:0;">${getSvgIcon('map-pin', 12)}</span><span>Card Perimeter Borders, Column Dividers &amp; Modals</span></div>
+            <select class="form-control" id="is-border-opacity" style="height:30px; font-size:12px; padding:0 8px; background:rgba(0,0,0,0.35); border-color:rgba(255,255,255,0.12); color:var(--admin-text-main, #f8fafc);">
               <option value="0.08" ${ifaceSettings.surface.borderOpacity === '0.08' ? 'selected' : ''}>0.08 (Subtle Minimalist SSOT)</option>
               <option value="0.12" ${ifaceSettings.surface.borderOpacity === '0.12' ? 'selected' : ''}>0.12 (Crisp Definition)</option>
               <option value="0.18" ${ifaceSettings.surface.borderOpacity === '0.18' ? 'selected' : ''}>0.18 (High Contrast)</option>
@@ -2132,10 +2103,10 @@ export async function renderInterfaceSettings(area) {
           </div>
           <div>
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:2px;">
-              <label style="font-size:12px; font-weight:700; color:#cbd5e1; margin:0;">Neon Glow Intensity</label>
+              <label style="font-size:12px; font-weight:700; color:var(--admin-text-main, #cbd5e1); margin:0;">Neon Glow Intensity</label>
             </div>
-            <div style="font-size:12px; color:#94a3b8; margin-bottom:4px; display:flex; align-items:center; gap:4px;"><span style="color:var(--quad-d, #38bdf8); display:inline-flex; align-items:center; flex-shrink:0;">${getSvgIcon('map-pin', 12)}</span><span>Rainbow Pips, Active Badges &amp; Tactical Glow Buttons</span></div>
-            <select class="form-control" id="is-glow-intensity" style="height:30px; font-size:12px; padding:0 8px; background:rgba(0,0,0,0.35); border-color:rgba(255,255,255,0.12); color:#f8fafc;">
+            <div style="font-size:12px; color:var(--admin-text-muted, #94a3b8); margin-bottom:4px; display:flex; align-items:center; gap:4px;"><span style="color:var(--quad-d, #38bdf8); display:inline-flex; align-items:center; flex-shrink:0;">${getSvgIcon('map-pin', 12)}</span><span>Rainbow Pips, Active Badges &amp; Tactical Glow Buttons</span></div>
+            <select class="form-control" id="is-glow-intensity" style="height:30px; font-size:12px; padding:0 8px; background:rgba(0,0,0,0.35); border-color:rgba(255,255,255,0.12); color:var(--admin-text-main, #f8fafc);">
               <option value="1.0" ${ifaceSettings.surface.glowIntensity === '1.0' ? 'selected' : ''}>1.0x (Standard Tactical Glow SSOT)</option>
               <option value="0.7" ${ifaceSettings.surface.glowIntensity === '0.7' ? 'selected' : ''}>0.7x (Soft Subtle Glow)</option>
               <option value="1.3" ${ifaceSettings.surface.glowIntensity === '1.3' ? 'selected' : ''}>1.3x (Vivid Neon Aura)</option>
@@ -2154,11 +2125,11 @@ export async function renderInterfaceSettings(area) {
   const syncSubPanel = () => {
     if (typeof window.setBottomInfobar !== 'function') return;
     const leftHtml = `
-      <div style="display:flex; align-items:center; gap:8px; font-size:12px; font-weight:700; color:#f8fafc; white-space:nowrap;">
+      <div style="display:flex; align-items:center; gap:8px; font-size:12px; font-weight:700; color:var(--admin-text-main, #f8fafc); white-space:nowrap;">
         <span style="color:var(--quad-d, #38bdf8); display:inline-flex; align-items:center;">${getSvgIcon('layers', 15)}</span>
         <span>System Designs SSOT (Pillar D)</span>
         <span style="color:#475569;">·</span>
-        <span style="font-size:12px; color:#94a3b8; font-weight:500;">Unified Design System Governance</span>
+        <span style="font-size:12px; color:var(--admin-text-muted, #94a3b8); font-weight:500;">Unified Design System Governance</span>
         <span class="badge" style="background:rgba(56,189,248,0.12); color:#38bdf8; border:1px solid rgba(56,189,248,0.3); font-size:12px; font-weight:700; padding:2px 8px; border-radius:4px; display:inline-flex; align-items:center; gap:5px;">
           <span style="display:inline-block; width:6px; height:6px; border-radius:50%; background:#38bdf8;"></span>
           LIVE PROPAGATION ACTIVE

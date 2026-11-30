@@ -423,7 +423,7 @@ export async function renderAcademicGradebook({ container, currentClass, student
         <thead class="datagrid-thead has-super-headers">
           <!-- TIER 1: GROUP SUPER-HEADERS (top:0, height:30px) -->
           <tr class="datagrid-super-header-row" style="position:sticky; top:0; z-index:11; background:var(--admin-header-bg, #0b1120);">
-            <th colspan="3" class="super-hdr super-hdr-divider" style="height:30px; padding:0 8px; font-size:12px; font-weight:800; text-transform:uppercase; letter-spacing:0.4px; color:#f8fafc; text-align:center; background:var(--admin-header-bg, #0b1120);">
+            <th colspan="3" class="super-hdr super-hdr-divider" style="height:30px; padding:0 8px; font-size:12px; font-weight:800; text-transform:uppercase; letter-spacing:0.4px; color:var(--admin-text-main, #f8fafc); text-align:center; background:var(--admin-header-bg, #0b1120);">
               STUDENTS DATA
             </th>
             ${schema.groups.map(g => {
@@ -442,8 +442,8 @@ export async function renderAcademicGradebook({ container, currentClass, student
           <!-- TIER 2: EXAM SUB-HEADERS (top:30px, height:30px) -->
           <tr class="datagrid-sub-header-row" style="position:sticky; top:30px; z-index:10; background:var(--admin-header-bg, #0f172a);">
             <th rowspan="2" class="datagrid-rowspan-2-header" style="width:36px; min-width:36px; text-align:center; padding:0 4px; font-size:12px; font-weight:700; color:#64748b; background:var(--admin-header-bg, #0f172a); white-space:nowrap;">NO</th>
-            <th rowspan="2" class="datagrid-rowspan-2-header" style="min-width:240px; text-align:left !important; padding:0 10px; font-size:12px; font-weight:700; color:#f8fafc; background:var(--admin-header-bg, #0f172a); white-space:nowrap;">STUDENT NAME</th>
-            <th rowspan="2" class="datagrid-rowspan-2-header super-hdr-divider" style="width:56px; min-width:56px; text-align:center; padding:0 4px; font-size:12px; font-weight:700; color:#f8fafc; background:var(--admin-header-bg, #0f172a); white-space:nowrap;">BATCH</th>
+            <th rowspan="2" class="datagrid-rowspan-2-header" style="min-width:240px; text-align:left !important; padding:0 10px; font-size:12px; font-weight:700; color:var(--admin-text-main, #f8fafc); background:var(--admin-header-bg, #0f172a); white-space:nowrap;">STUDENT NAME</th>
+            <th rowspan="2" class="datagrid-rowspan-2-header super-hdr-divider" style="width:56px; min-width:56px; text-align:center; padding:0 4px; font-size:12px; font-weight:700; color:var(--admin-text-main, #f8fafc); background:var(--admin-header-bg, #0f172a); white-space:nowrap;">BATCH</th>
 
             ${allCols.map(col => {
               const cSpan = col.min != null ? 3 : 2;
@@ -462,7 +462,7 @@ export async function renderAcademicGradebook({ container, currentClass, student
           <!-- TIER 3: PTS | MIN | MAX SUB-SUB HEADERS (top:56px, height:20px) -->
           <tr class="datagrid-sub-sub-header-row" style="position:sticky; top:56px; z-index:9; background:#111827;">
             ${allCols.map(col => `
-              <th class="datagrid-sub-sub-header" style="width:46px; min-width:44px; text-align:center; height:20px; padding:0 3px; font-size: 12px; font-weight:700; color:#f8fafc; background:#111827; white-space:nowrap;">PTS</th>
+              <th class="datagrid-sub-sub-header" style="width:46px; min-width:44px; text-align:center; height:20px; padding:0 3px; font-size: 12px; font-weight:700; color:var(--admin-text-main, #f8fafc); background:#111827; white-space:nowrap;">PTS</th>
               ${col.min != null ? `<th class="datagrid-sub-sub-header" style="width:38px; min-width:36px; text-align:center; height:20px; padding:0 3px; font-size: 12px; font-weight:600; color:#64748b; background:var(--admin-header-bg, #0b1120); white-space:nowrap;">MIN</th>` : ''}
               <th class="datagrid-sub-sub-header ${col.isGroupEnd ? 'super-hdr-divider' : ''}" style="width:38px; min-width:36px; text-align:center; height:20px; padding:0 3px; font-size: 12px; font-weight:600; color:#64748b; background:var(--admin-header-bg, #0b1120); white-space:nowrap;">MAX</th>
             `).join('')}

@@ -18,7 +18,7 @@
     rel="stylesheet" />
   <link rel="stylesheet" href="css/style.css?v=20261115_v547" />
   <!-- TopsCore Consolidated Master Workstation Stylesheet (Minified) -->
-  <link rel="stylesheet" href="css/admin.min.css?v=20261125_v685" />
+  <link rel="stylesheet" href="css/admin.min.css?v=20261130_v689" />
   <link rel="stylesheet" href="css/components/avatars.css?v=20261107_v161" />
 
   <!-- High-Performance Parallel ES Module Preload Graph -->
@@ -63,6 +63,7 @@
     // Immediate Theme Preload (Zero Flash)
     (function() {
       var t = localStorage.getItem('topscore_theme') || 'navy';
+      if (t !== 'light' && t !== 'navy') t = 'navy';
       document.documentElement.setAttribute('data-theme', t);
     })();
   </script>
@@ -163,8 +164,7 @@
       <div class="sidebar-footer sidebar-corner-bottom" id="sidebar-theme-switcher-container">
         <div class="theme-switcher-capsule" id="theme-switcher-capsule" role="group" aria-label="Theme Switcher">
           <button type="button" class="btn-theme-toggle" id="btn-theme-light" data-theme="light" title="Light Theme">Light</button>
-          <button type="button" class="btn-theme-toggle active" id="btn-theme-navy" data-theme="navy" title="Navy Theme">Navy</button>
-          <button type="button" class="btn-theme-toggle" id="btn-theme-dark" data-theme="dark" title="Dark Theme">Dark</button>
+          <button type="button" class="btn-theme-toggle active" id="btn-theme-navy" data-theme="navy" title="Dark Theme">Dark</button>
         </div>
       </div>
     </aside>

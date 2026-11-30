@@ -13,10 +13,10 @@
 
 import { getSupabase } from './supabase.js';
 import { detectClassDiscipline, calculateGrade } from './grading.js';
-import { renderSmartStudentName } from './api.js?v=20261125_v688';
+import { renderSmartStudentName, autoFitStudentNames, getNicknameCandidateWords, updateStudentNickname, cleanStudentName } from './api.js';
 import { getSvgIcon } from './svg-icons.js?v=20261124_01';
-import { cleanStudentName } from './api.js';
 import { initPWA } from './pwa.js?v=20261129_v262';
+import { syncToSheets } from './sheets-sync.js';
 
 // Configuration & Constants
 const FINE_RATE_PER_WORD = 2000;
@@ -673,9 +673,9 @@ function setSessionMode(mode) {
 }
 
 /**
- * Theme Controller (3-Theme Cycle: Navy -> Pure Dark -> Light Mode, Persisted in LocalStorage)
+ * Theme Controller (2-Theme Toggle: Navy <-> Light Mode, Persisted in LocalStorage)
  */
-const TUTOR_THEMES = ['navy', 'dark', 'light'];
+const TUTOR_THEMES = ['navy', 'light'];
 
 function initTheme() {
   let saved = 'navy';
@@ -688,11 +688,10 @@ function initTheme() {
 function applyTheme(theme = 'navy') {
   const validTheme = TUTOR_THEMES.includes(theme) ? theme : 'navy';
   const isLight = validTheme === 'light';
-  const isDark = validTheme === 'dark';
 
   document.body.setAttribute('data-theme', validTheme);
   document.body.classList.toggle('theme-light', isLight);
-  document.body.classList.toggle('theme-dark', isDark);
+  document.body.classList.remove('theme-dark');
 
   const sunIcon = document.getElementById('tutor-theme-icon-sun');
   const moonIcon = document.getElementById('tutor-theme-icon-moon');
@@ -711,7 +710,7 @@ function toggleTutorTheme() {
   const idx = TUTOR_THEMES.indexOf(current);
   const next = TUTOR_THEMES[(idx + 1) % TUTOR_THEMES.length];
   applyTheme(next);
-  const labels = { navy: 'Dark Navy', dark: 'Pure Dark', light: 'Light Mode' };
+  const labels = { navy: 'Dark Mode', light: 'Light Mode' };
   showTutorToast(`Theme: ${labels[next] || next}`, next === 'light' ? 'sun' : 'moon', 'info', 2000);
 }
 window.toggleTutorTheme = toggleTutorTheme;
@@ -743,9 +742,15 @@ document.addEventListener('DOMContentLoaded', async () => {
 const _deckSyncChannel = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('topscore_deck_sync') : null;
 
 let _isSyncing = false;
-async function refreshTutorDeskSync() {
+let _lastTutorSyncAt = 0;
+const TUTOR_SYNC_COOLDOWN_MS = 60000; // 60s minimum cooldown for focus/visibility auto-sync (egress protection)
+
+async function refreshTutorDeskSync(force = false) {
+  const now = Date.now();
   if (_isSyncing) return;
+  if (!force && (now - _lastTutorSyncAt) < TUTOR_SYNC_COOLDOWN_MS) return;
   _isSyncing = true;
+  _lastTutorSyncAt = now;
   try {
     await loadMasterData();
     if (_currentTenant === 'CEC') {
@@ -764,40 +769,20 @@ async function refreshTutorDeskSync() {
 
 if (_deckSyncChannel) {
   _deckSyncChannel.onmessage = () => {
-    refreshTutorDeskSync();
+    refreshTutorDeskSync(true);
   };
 }
 
 window.addEventListener('storage', (e) => {
   if (e.key && (e.key.includes('class_schedule') || e.key.includes('class_tutor') || e.key.includes('rooms_directory') || e.key.includes('faculty_registry'))) {
-    refreshTutorDeskSync();
+    refreshTutorDeskSync(true);
   }
 });
 
-document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'visible') {
-    refreshTutorDeskSync();
-  }
-});
-
-window.addEventListener('focus', () => {
-  refreshTutorDeskSync();
-});
-
+// Auto-sync on focus/visibilitychange and Realtime WebSocket disabled per zero-egress policy.
+// Tutor Room loads on page open and syncs via manual button or local same-device BroadcastChannel/storage.
 function initRealtimeSync() {
-  if (!_sb) return;
-  try {
-    _sb.channel('public:site_settings')
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'site_settings' }, (payload) => {
-        const key = payload.new?.key;
-        if (key && (key.startsWith('deck_'))) {
-          refreshTutorDeskSync();
-        }
-      })
-      .subscribe();
-  } catch (err) {
-    console.warn('[TUTOR REALTIME] Could not init realtime channel:', err);
-  }
+  // Intentionally disabled to prevent idle WebSocket & auto-refetch Supabase egress.
 }
 
 /**
@@ -1257,11 +1242,13 @@ function switchStudySubView(view) {
     bladeAttend?.classList.remove('hidden');
     bladeGrade?.classList.add('hidden');
     document.body.classList.toggle('blade-grade-active', false);
+    requestAnimationFrame(() => autoFitStudentNames(bladeAttend));
   } else {
     bladeGrade?.classList.remove('hidden');
     bladeAttend?.classList.add('hidden');
     document.body.classList.toggle('blade-grade-active', true);
     renderGradeMatrix();
+    requestAnimationFrame(() => autoFitStudentNames(bladeGrade));
   }
 }
 
@@ -1285,6 +1272,7 @@ function switchEnglishSubView(view = 'fines') {
 
   bladeDisc?.classList.remove('hidden');
   renderFinesTable();
+  requestAnimationFrame(() => autoFitStudentNames(bladeDisc));
 }
 
 /**
@@ -1498,6 +1486,25 @@ async function processSingleSyncItem(sb, item) {
     if (rows.length > 0) {
       const { error } = await sb.from('session_attendance').upsert(rows, { onConflict: 'session_id,student_id' });
       if (error) throw error;
+      // Non-blocking Phase 2 mirror to Google Sheets Daily Attendance
+      const stuMap = new Map((_students || []).map(s => [String(s.id), s]));
+      const inst = String(_activeTenant || 'CEC').toUpperCase() === 'TOP' ? 'TOP' : 'CEC';
+      syncToSheets('upsertAttendance', {
+        institution: inst,
+        className: _activeSession?.subject_name || _activeSession?.class_name || payload.className || '',
+        tutorName: _activeSession?.tutor_name || payload.tutorName || '',
+        meetingNumber: _activeSession?.meeting_number || payload.meetingNumber || 1,
+        rows: rows.map(r => {
+          const st = stuMap.get(String(r.student_id));
+          return {
+            student_id: r.student_id,
+            batch: st?.batch_name || st?.batches?.name || '',
+            level: st?.level_number ?? '',
+            name: st?.name || '',
+            status: r.status || 'PRESENT'
+          };
+        })
+      });
     }
     return;
   }
@@ -1533,6 +1540,25 @@ async function processSingleSyncItem(sb, item) {
       onConflict: 'student_id,step_level,subject_code,assessment_key'
     });
     if (error) throw error;
+    // Non-blocking Phase 3 mirror to Google Sheets Step Grades
+    const st = (_students || []).find(s => String(s.id) === String(payload.student_id));
+    const inst = String(_activeTenant || 'CEC').toUpperCase() === 'TOP' ? 'TOP' : 'CEC';
+    const subj = String(payload.subject_code || '').toUpperCase();
+    const key = String(payload.assessment_key || '').toUpperCase();
+    const colLabel = `${subj.includes('STORY') ? 'Story' : (subj.includes('GRAMMAR') ? 'Grammar' : (subj.includes('SPEAK') ? 'Speaking' : (subj.includes('GFS') ? 'GFS' : (subj.includes('PRON') ? 'Pronunciation' : subj))))} ${key}`;
+    if (payload.score !== undefined && payload.score !== null) {
+      syncToSheets('upsertGrades', {
+        institution: inst,
+        stepLevel: Number(payload.step_level || 1),
+        rows: [{
+          student_id: payload.student_id,
+          batch: st?.batch_name || st?.batches?.name || '',
+          level: st?.level_number ?? payload.step_level ?? '',
+          name: st?.name || '',
+          fields: { [colLabel]: payload.score }
+        }]
+      });
+    }
     return;
   }
 
@@ -1673,7 +1699,7 @@ async function loadMasterData() {
       _sb.from('classes').select('id, name, code, level_id, program_id, class_levels(level_id, levels(id, name, level_number))').order('name'),
       _sb.from('batches').select('id, name, program_id, current_level_id, is_active, programs(id, name, code)').order('name'),
       _sb.from('tests').select('id, title, shell_code, class_id, working_duration_minutes, test_type').order('title'),
-      _sb.from('tutor_profiles').select('id, full_name, gender, birth_date, address, specialty, photo_url, is_active').eq('is_active', true),
+      _sb.from('tutor_profiles').select('id, full_name, gender, birth_date, address, specialty, is_active').eq('is_active', true),
       _sb.from('site_settings').select('key, value').in('key', ['deck_faculty_registry', 'deck_class_schedule_map', 'deck_class_tutor_map', 'deck_rooms_directory'])
     ]);
 
@@ -1850,7 +1876,7 @@ function isStudentInActiveCecBatch(s) {
 async function preloadStudentsAllLevels() {
   try {
     const { data } = await _sb.from('students')
-      .select('id, name, level_id, batch_id, is_active, program_status')
+      .select('id, name, nickname, level_id, batch_id, is_active, program_status')
       .eq('is_active', true)
       .order('name');
     _levels.forEach(lvl => {
@@ -2098,7 +2124,7 @@ async function onTopProgramChanged() {
 async function loadStudentsForCecLevel(levelId) {
   try {
     let query = _sb.from('students')
-      .select('id, name, level_id, batch_id, is_active, program_status')
+      .select('id, name, nickname, level_id, batch_id, is_active, program_status')
       .eq('is_active', true)
       .order('name');
 
@@ -2180,7 +2206,7 @@ async function loadStudentsForTopProgram(programCode) {
       .map(b => b.id);
 
     let query = _sb.from('students')
-      .select('id, name, level_id, batch_id, is_active, program_status')
+      .select('id, name, nickname, level_id, batch_id, is_active, program_status')
       .eq('is_active', true)
       .order('name');
 
@@ -2367,8 +2393,8 @@ function openExamSelectionModal() {
           ${activeTest.title}
         </div>
 
-        <!-- Metadata Box -->
-        <div style="background:rgba(0,0,0,0.35); border:1px solid rgba(255,255,255,0.06); border-radius:6px; padding:8px 10px; display:flex; flex-direction:column; gap:6px;">
+        <!-- Metadata Rows (Single-Layer Containment §1.2.3) -->
+        <div style="display:flex; flex-direction:column; gap:6px; padding:2px 0;">
           <div style="display:flex; justify-content:space-between; font-size:12px;">
             <span style="color:#94a3b8;">Default Duration:</span>
             <span style="color:#ffffff; font-weight:700;">${duration} mins</span>
@@ -2579,7 +2605,7 @@ function render4ColAttendanceTable() {
 
     tr.innerHTML = `
       <td class="td-batch-col" title="Batch ${batchLabel}">${batchLabel}</td>
-      <td class="td-student-name super-hdr-divider" title="${studentDisplayName}">${renderSmartStudentName(studentDisplayName)}</td>
+      <td class="td-student-name super-hdr-divider" data-nick-student-id="${s.id}" style="cursor:pointer;" title="${studentDisplayName} (Click to set nickname)">${renderSmartStudentName(studentDisplayName, { nickname: s.nickname || '' })}</td>
       <td class="td-status-cell">
         <label class="status-radio-label" title="Mark Present">
           <input type="radio" name="status_${s.id}" class="radio-present" value="PRESENT" ${status === 'PRESENT' || status === 'PRESENT_PROXIMITY' || status === 'PRESENT_QR' ? 'checked' : ''} />
@@ -2613,6 +2639,7 @@ function render4ColAttendanceTable() {
 
     tbody.appendChild(tr);
   });
+  requestAnimationFrame(() => autoFitStudentNames(tbody));
 }
 
 function updateArenaPresentCounter() {
@@ -3386,6 +3413,12 @@ async function loadGradesForActiveMatrix(lvlNum, subjectCode) {
     const sb = _sb || await getSupabase();
     if (!sb) return;
 
+    const studentsInLevel = getStudentsForLevel(lvlNum);
+    const studentIds = studentsInLevel.map(s => s.id).filter(Boolean);
+    const manualKeys = new Set();
+    let changed = false;
+
+    // 1. Load manual / tutor-entered assessments from student_academic_assessments
     const { data, error } = await sb
       .from('student_academic_assessments')
       .select('student_id, step_level, subject_code, assessment_key, raw_score, percentage')
@@ -3393,31 +3426,114 @@ async function loadGradesForActiveMatrix(lvlNum, subjectCode) {
       .eq('subject_code', subjectCode);
 
     if (!error && Array.isArray(data)) {
-      let changed = false;
       data.forEach(row => {
         const gradeKey = `${row.step_level}_${row.subject_code}_${row.student_id}_${row.assessment_key}`;
+        manualKeys.add(gradeKey);
         const val = row.raw_score != null ? row.raw_score : row.percentage;
         if (_manualGrades.get(gradeKey) !== val) {
           _manualGrades.set(gradeKey, val);
           changed = true;
         }
       });
-      if (changed) {
-        try {
-          localStorage.setItem('topscore_manual_grades', JSON.stringify(Array.from(_manualGrades.entries())));
-        } catch (_) {}
-        document.querySelectorAll('.grade-manual-input').forEach(inp => {
-          const k = inp.dataset.gradeKey;
-          if (_manualGrades.has(k)) {
-            const val = _manualGrades.get(k);
-            if (inp.value !== String(val)) {
-              inp.value = val;
-              const target = Number(inp.dataset.targetScore || 100);
-              inp.className = `grade-manual-input ${getScoreColorClass(val, target)}`;
-            }
+    }
+
+    // 2. Also load online exam attempts from `attempts` (Student Portal submissions)
+    if (studentIds.length > 0) {
+      let { data: attData, error: attErr } = await sb
+        .from('attempts')
+        .select('student_id, score, percentage, effective_score, test_shell_code, test_title, test_type, test_subtype, test_category, theme_code, tests(shell_code, title, test_type, test_subtype, category, classes(name))')
+        .in('student_id', studentIds)
+        .in('status', ['submitted', 'auto_submitted', 'evaluated', 'SUBMITTED', 'AUTO_SUBMITTED', 'EVALUATED']);
+
+      if (attErr) {
+        const fallbackRes = await sb
+          .from('attempts')
+          .select('student_id, score, percentage, effective_score, test_shell_code, test_title, test_type, test_subtype, test_category, theme_code')
+          .in('student_id', studentIds)
+          .in('status', ['submitted', 'auto_submitted', 'evaluated', 'SUBMITTED', 'AUTO_SUBMITTED', 'EVALUATED']);
+        attData = fallbackRes.data;
+        attErr = fallbackRes.error;
+      }
+
+      if (!attErr && Array.isArray(attData)) {
+        const targetDisc = detectClassDiscipline(subjectCode);
+        const activeExams = getExamsForClass({ code: subjectCode, modality: subjectCode }, lvlNum);
+        const bestOnlineMap = new Map();
+
+        attData.forEach(att => {
+          const tObj = att.tests || {};
+          const shell = String(tObj.shell_code || att.test_shell_code || '').toUpperCase();
+          const title = String(tObj.title || att.test_title || '').toUpperCase();
+          const className = String(tObj.classes?.name || '').toUpperCase();
+          const tType = String(tObj.test_type || att.test_type || '').toUpperCase();
+          const tSub = String(tObj.test_subtype || att.test_subtype || '').toUpperCase();
+          const tCat = String(tObj.category || att.test_category || '').toUpperCase();
+          const themeCode = String(att.theme_code || '').toUpperCase();
+
+          // Match discipline
+          const attDisc = detectClassDiscipline(`${className} ${shell} ${title}`);
+          if (attDisc !== targetDisc) return;
+
+          // Only include Exam / Placement / Diagnostic attempts (ignore formative Tasks)
+          const isPlacement = shell.includes('PT') || title.includes('PLACEMENT') || title.includes('PRE-TEST') || title.includes('PRETEST') || tType === 'DIAGNOSTIC' || tCat === 'DIAGNOSTIC';
+          const isExam = isPlacement || tType === 'EXAM' || tSub === 'EXAM' || tCat === 'EXAM' || /\b(EXAM|MID|FINAL|EVALUATION)\b/.test(title) || /-EX\d|-U\d/.test(shell);
+          if (!isExam) return;
+
+          let examKey = null;
+          if (isPlacement) {
+            examKey = 'PT';
+          } else if (targetDisc === 'BASIC') {
+            const combinedBasic = `${themeCode} ${shell} ${title}`;
+            if (/\b(FINAL|EX2|EXAM\s*2|U2|W2|WEEK\s*2)\b/.test(combinedBasic) || /EX2|U2|W2|FINAL/.test(shell)) examKey = 'U2';
+            else if (/\b(MID|EX1|EXAM\s*1|U1|W1|WEEK\s*1)\b/.test(combinedBasic) || /EX1|U1|W1|MID/.test(shell)) examKey = 'U1';
+          } else {
+            const combined = `${themeCode} ${shell} ${title}`;
+            if (/\b(T4|W4|TH4|THEME\s*4|WEEK\s*4|EXAM\s*4|EX4)\b/.test(combined) || /T4|W4|EX4/.test(shell)) examKey = 'W4';
+            else if (/\b(T3|W3|TH3|THEME\s*3|WEEK\s*3|EXAM\s*3|EX3)\b/.test(combined) || /T3|W3|EX3/.test(shell)) examKey = 'W3';
+            else if (/\b(T2|W2|TH2|THEME\s*2|WEEK\s*2|EXAM\s*2|EX2)\b/.test(combined) || /T2|W2|EX2/.test(shell)) examKey = 'W2';
+            else if (/\b(T1|W1|TH1|THEME\s*1|WEEK\s*1|EXAM\s*1|EX1)\b/.test(combined) || /T1|W1|EX1/.test(shell)) examKey = 'W1';
+          }
+          if (!examKey) return;
+
+          const examMeta = activeExams.find(e => e.key === examKey);
+          const targetScore = Number(examMeta?.target || 100);
+          const rawVal = targetScore === 100 && att.percentage != null
+            ? Math.round(Number(att.percentage))
+            : (att.score != null ? Number(att.score) : (att.percentage != null ? Math.round(Number(att.percentage)) : null));
+          if (rawVal === null || isNaN(rawVal)) return;
+
+          const gradeKey = `${lvlNum}_${subjectCode}_${att.student_id}_${examKey}`;
+          if (manualKeys.has(gradeKey)) return; // Manual tutor entry takes precedence
+          const prev = bestOnlineMap.get(gradeKey);
+          if (prev === undefined || rawVal > prev) {
+            bestOnlineMap.set(gradeKey, rawVal);
+          }
+        });
+
+        bestOnlineMap.forEach((val, gradeKey) => {
+          if (_manualGrades.get(gradeKey) !== val) {
+            _manualGrades.set(gradeKey, val);
+            changed = true;
           }
         });
       }
+    }
+
+    if (changed) {
+      try {
+        localStorage.setItem('topscore_manual_grades', JSON.stringify(Array.from(_manualGrades.entries())));
+      } catch (_) {}
+      document.querySelectorAll('.grade-manual-input').forEach(inp => {
+        const k = inp.dataset.gradeKey;
+        if (_manualGrades.has(k)) {
+          const val = _manualGrades.get(k);
+          if (inp.value !== String(val)) {
+            inp.value = val;
+            const target = Number(inp.dataset.targetScore || 100);
+            inp.className = `grade-manual-input ${getScoreColorClass(val, target)}`;
+          }
+        }
+      });
     }
   } catch (err) {
     console.warn('[TUTOR APP] Error loading grades from Supabase:', err);
@@ -3517,7 +3633,12 @@ function renderGradeMatrix() {
   // Trigger background cloud sync for active level + subject
   loadGradesForActiveMatrix(_gradeLevelNumber, _gradeSelectedClass.modality || _gradeSelectedClass.code);
 
-  // 4. Render Table Header
+  // 4. Render Table Colgroup & Header
+  const colgroup = document.getElementById('colgroup-grade-matrix');
+  if (colgroup) {
+    const examColW = exams.length <= 2 ? 52 : (exams.length <= 4 ? 38 : 34);
+    colgroup.innerHTML = '<col style="width: 36px;" /><col />' + exams.map(() => `<col style="width: ${examColW}px;" />`).join('');
+  }
   const thead = document.getElementById('thead-grade-matrix');
   if (thead) {
     let thHtml = `<tr class="tutor-super-hdr-row"><th colspan="2" class="super-hdr super-hdr-divider">STUDENTS DATA</th><th colspan="${Math.max(1, exams.length)}" class="super-hdr">EXAMS &amp; SCORES</th></tr>`;
@@ -3561,7 +3682,7 @@ function renderGradeMatrix() {
     const tr = document.createElement('tr');
     const studentDisplayName = cleanStudentName(s.name);
     const batchLabel = getStudentBatchLabel(s);
-    let rowHtml = `<td class="td-batch-col" title="Batch ${batchLabel}">${batchLabel}</td><td class="td-student-name super-hdr-divider" style="padding:0 6px !important; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" title="${studentDisplayName}">${renderSmartStudentName(studentDisplayName)}</td>`;
+    let rowHtml = `<td class="td-batch-col" title="Batch ${batchLabel}">${batchLabel}</td><td class="td-student-name super-hdr-divider" data-nick-student-id="${s.id}" style="padding:0 6px !important; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; cursor:pointer;" title="${studentDisplayName} (Click to set nickname)">${renderSmartStudentName(studentDisplayName, { nickname: s.nickname || '' })}</td>`;
     exams.forEach(e => {
       const gradeKey = `${_gradeLevelNumber}_${_gradeSelectedClass.modality || _gradeSelectedClass.code}_${s.id}_${e.key}`;
       const score = _manualGrades.get(gradeKey) ?? '';
@@ -3709,7 +3830,7 @@ function renderFinesTable() {
     const batchLabel = getStudentBatchLabel(s);
     tr.innerHTML = `
       <td class="td-batch-col" title="Batch ${batchLabel}">${batchLabel}</td>
-      <td class="td-student-name super-hdr-divider" title="${studentDisplayName}">${renderSmartStudentName(studentDisplayName)}</td>
+      <td class="td-student-name super-hdr-divider" data-nick-student-id="${s.id}" style="cursor:pointer;" title="${studentDisplayName} (Click to set nickname)">${renderSmartStudentName(studentDisplayName, { nickname: s.nickname || '' })}</td>
       <td class="td-fines-count">
         <div class="fines-stepper">
           <button type="button" class="btn-step-minus" data-id="${s.id}" title="Decrease count">−</button>
@@ -3742,6 +3863,7 @@ function renderFinesTable() {
 
     tbody.appendChild(tr);
   });
+  requestAnimationFrame(() => autoFitStudentNames(tbody));
 }
 
 function stepFinesViolation(studentId, delta) {
@@ -3986,4 +4108,124 @@ async function checkRestorableSession() {
       }
     } catch (_) {}
   }
+}
+
+// ============================================================
+// TUTOR QUICK-PICK NICKNAME POPOVER (Click student name in table)
+// ============================================================
+function findTutorStudentById(studentId) {
+  if (!studentId) return null;
+  let found = (_students || []).find(s => String(s.id) === String(studentId));
+  if (found) return found;
+  for (const lvlKey of Object.keys(_studentsCacheByLevel || {})) {
+    found = (_studentsCacheByLevel[lvlKey] || []).find(s => String(s.id) === String(studentId));
+    if (found) return found;
+  }
+  return null;
+}
+
+function syncTutorStudentNicknameLocally(studentId, newNick) {
+  const apply = (arr) => {
+    if (!Array.isArray(arr)) return;
+    arr.forEach(s => {
+      if (String(s.id) === String(studentId)) s.nickname = newNick || null;
+    });
+  };
+  apply(_students);
+  Object.values(_studentsCacheByLevel || {}).forEach(apply);
+
+  try {
+    const raw = localStorage.getItem(TUTOR_STUDENTS_CACHE_KEY);
+    if (raw) {
+      const map = JSON.parse(raw);
+      Object.values(map).forEach(apply);
+      localStorage.setItem(TUTOR_STUDENTS_CACHE_KEY, JSON.stringify(map));
+    }
+  } catch (_) {}
+
+  document.querySelectorAll(`td.td-student-name[data-nick-student-id="${studentId}"]`).forEach(td => {
+    const s = findTutorStudentById(studentId);
+    if (!s) return;
+    const cleanName = cleanStudentName(s.name);
+    td.innerHTML = renderSmartStudentName(cleanName, { nickname: newNick || '' });
+  });
+  if (typeof autoFitStudentNames === 'function') {
+    requestAnimationFrame(() => autoFitStudentNames(document));
+  }
+}
+
+function openTutorNicknamePicker(studentId) {
+  const student = findTutorStudentById(studentId);
+  if (!student) return;
+
+  const existing = document.getElementById('tutor-nickname-picker-modal');
+  if (existing) existing.remove();
+
+  const fullName = cleanStudentName(student.name);
+  const currentNick = (student.nickname || '').trim();
+  const { candidates } = getNicknameCandidateWords(fullName);
+
+  const escapeAttr = (str) => String(str || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+
+  const chipsHtml = candidates.map(c => {
+    const isActive = currentNick.toLowerCase() === c.word.toLowerCase();
+    return `<button type="button" class="tutor-nick-chip${isActive ? ' is-active' : ''}" data-nick="${escapeAttr(c.word)}" style="height:40px;padding:0 10px;border-radius:8px;border:1.5px solid ${isActive ? 'var(--primary-tactical,#38bdf8)' : 'rgba(148,163,184,0.35)'};background:${isActive ? 'rgba(56,189,248,0.16)' : 'transparent'};color:${isActive ? 'var(--primary-tactical,#38bdf8)' : 'inherit'};font-weight:700;font-size:13px;cursor:pointer;">${escapeAttr(c.word)}</button>`;
+  }).join('');
+
+  const modal = document.createElement('div');
+  modal.id = 'tutor-nickname-picker-modal';
+  modal.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(10,16,30,0.72);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:20px;';
+  modal.innerHTML = `
+    <div style="width:100%;max-width:420px;background:var(--bg-card,#0f172a);border:1.5px solid var(--primary-tactical,#38bdf8);border-radius:12px;padding:20px;box-shadow:0 16px 40px rgba(0,0,0,0.45);color:var(--text-primary,#f8fafc);">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px;">
+        <div style="font-size:15px;font-weight:800;">Set Student Nickname</div>
+        <button type="button" id="tutor-nick-close" style="height:30px;width:30px;border-radius:6px;border:1px solid rgba(148,163,184,0.3);background:transparent;color:inherit;font-size:14px;cursor:pointer;">✕</button>
+      </div>
+      <div style="font-size:12px;color:var(--text-secondary,#94a3b8);margin-bottom:10px;">Full Name: <strong style="color:var(--text-primary,#f8fafc);">${escapeAttr(fullName)}</strong></div>
+      ${chipsHtml ? `<div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;">${chipsHtml}</div>` : ''}
+      <div style="display:flex;gap:8px;align-items:center;margin-bottom:10px;">
+        <input type="text" id="tutor-nick-custom" value="${escapeAttr(currentNick)}" placeholder="Or type custom nickname..." style="flex:1;height:40px;padding:0 10px;border-radius:8px;border:1px solid rgba(148,163,184,0.35);background:rgba(15,23,42,0.5);color:inherit;font-size:13px;" />
+      </div>
+      <div style="display:flex;justify-content:space-between;gap:10px;">
+        <button type="button" id="tutor-nick-clear" style="height:40px;padding:0 10px;border-radius:8px;border:1px solid rgba(239,68,68,0.45);background:transparent;color:#ef4444;font-weight:700;font-size:12px;cursor:pointer;">Clear</button>
+        <button type="button" id="tutor-nick-save" style="height:40px;padding:0 20px;border-radius:8px;border:1.5px solid var(--primary-tactical,#38bdf8);background:var(--primary-tactical,#38bdf8);color:#0f172a;font-weight:800;font-size:13px;cursor:pointer;">Save Nickname</button>
+      </div>
+    </div>
+  `;
+  document.body.appendChild(modal);
+
+  const saveAndClose = async (nickValue) => {
+    const cleanVal = (nickValue || '').trim().replace(/\s+/g, ' ') || null;
+    try {
+      await updateStudentNickname(student.id, cleanVal);
+      syncTutorStudentNicknameLocally(student.id, cleanVal);
+      modal.remove();
+    } catch (err) {
+      alert('Failed to update nickname: ' + (err?.message || err));
+    }
+  };
+
+  modal.querySelectorAll('.tutor-nick-chip').forEach(btn => {
+    btn.addEventListener('click', () => saveAndClose(btn.getAttribute('data-nick')));
+  });
+  modal.querySelector('#tutor-nick-save')?.addEventListener('click', () => {
+    const val = modal.querySelector('#tutor-nick-custom')?.value || '';
+    saveAndClose(val);
+  });
+  modal.querySelector('#tutor-nick-clear')?.addEventListener('click', () => saveAndClose(''));
+  modal.querySelector('#tutor-nick-close')?.addEventListener('click', () => modal.remove());
+  modal.addEventListener('click', (e) => { if (e.target === modal) modal.remove(); });
+}
+
+if (typeof document !== 'undefined') {
+  document.addEventListener('click', (e) => {
+    const td = e.target && e.target.closest ? e.target.closest('td.td-student-name[data-nick-student-id]') : null;
+    if (!td) return;
+    const studentId = td.getAttribute('data-nick-student-id');
+    if (studentId) openTutorNicknamePicker(studentId);
+  });
 }

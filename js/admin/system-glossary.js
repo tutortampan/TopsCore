@@ -226,7 +226,7 @@ function renderSubPanel(container, data, filteredData) {
     const count = grp === 'ALL' ? data.length : data.filter(d => d.group === grp).length;
     if (count === 0 && !isAct && grp !== 'ALL') return '';
     return `
-      <button type="button" class="btn btn-sm ${isAct ? 'btn-primary' : 'btn-outline'}" data-group-filter="${escHtml(grp)}" style="height:30px; line-height:20px; padding:0 8px; font-size:12px; font-weight:700; white-space:nowrap; border-radius:4px; flex-shrink:0; ${isAct ? 'background:#38bdf8; border-color:#38bdf8; color:#090d16;' : 'border-color:#334155; color:#94a3b8;'}">
+      <button type="button" class="btn btn-sm ${isAct ? 'btn-primary' : 'btn-outline'}" data-group-filter="${escHtml(grp)}" style="height:30px; line-height:20px; padding:0 8px; font-size:12px; font-weight:700; white-space:nowrap; border-radius:4px; flex-shrink:0; ${isAct ? 'background:#38bdf8; border-color:#38bdf8; color:#090d16;' : 'border-color:#334155; color:var(--admin-text-muted, #94a3b8);'}">
         ${escHtml(grp)} <span style="font-size:12px; opacity:0.8; margin-left:2px;">(${count})</span>
       </button>
     `;
@@ -235,10 +235,10 @@ function renderSubPanel(container, data, filteredData) {
   // Left Sub Panel: Title, Counter & Location Filter Pills
   const leftHtml = `
     <div style="display:flex; align-items:center; gap:8px; flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; padding-right:8px;">
-      <div style="display:inline-flex; align-items:center; gap:6px; font-size:12px; font-weight:800; color:#f8fafc; white-space:nowrap; flex-shrink:0;">
+      <div style="display:inline-flex; align-items:center; gap:6px; font-size:12px; font-weight:800; color:var(--admin-text-main, #f8fafc); white-space:nowrap; flex-shrink:0;">
         <span style="color:#38bdf8; display:inline-flex; align-items:center;">${getSvgIcon('book-open', 14)}</span>
         <span>HEADERS</span>
-        <span class="badge" style="background:#1e293b; color:#38bdf8; border:1px solid #334155; font-size:12px; font-weight:800; padding:1px 6px; border-radius:3px;">
+        <span class="badge" style="background:var(--admin-bg-card, #0f172a); color:#38bdf8; border:1px solid #334155; font-size:12px; font-weight:800; padding:1px 6px; border-radius:3px;">
           ${filteredData.length}/${data.length}
         </span>
       </div>
@@ -257,15 +257,15 @@ function renderSubPanel(container, data, filteredData) {
         <span style="position:absolute; left:7px; top:50%; transform:translateY(-50%); color:#64748b; display:flex; align-items:center;">
           ${getSvgIcon('search', 12)}
         </span>
-        <input type="text" id="glossary-search-input" value="${escHtml(_searchQuery)}" placeholder="Search header..." style="width:100%; height:30px; box-sizing:border-box; background:#070a13; border:1px solid #334155; border-radius:4px; color:#f8fafc; font-size:12px; font-weight:500; padding:0 20px 0 20px; outline:none;" />
-        ${_searchQuery ? `<button type="button" id="btn-clear-glossary-search" style="position:absolute; right:6px; top:50%; transform:translateY(-50%); background:none; border:none; color:#94a3b8; cursor:pointer; font-size:12px; font-weight:700;">×</button>` : ''}
+        <input type="text" id="glossary-search-input" value="${escHtml(_searchQuery)}" placeholder="Search header..." style="width:100%; height:30px; box-sizing:border-box; background:#070a13; border:1px solid #334155; border-radius:4px; color:var(--admin-text-main, #f8fafc); font-size:12px; font-weight:500; padding:0 20px 0 20px; outline:none;" />
+        ${_searchQuery ? `<button type="button" id="btn-clear-glossary-search" style="position:absolute; right:6px; top:50%; transform:translateY(-50%); background:none; border:none; color:var(--admin-text-muted, #94a3b8); cursor:pointer; font-size:12px; font-weight:700;">×</button>` : ''}
       </div>
 
       <!-- Export Buttons -->
-      <button type="button" class="btn btn-outline btn-sm" id="btn-export-glossary-md" title="Export Markdown" style="height:30px; line-height:30px; padding:0 7px; font-size:12px; font-weight:700; border-color:#334155; color:#cbd5e1;">
+      <button type="button" class="btn btn-outline btn-sm" id="btn-export-glossary-md" title="Export Markdown" style="height:30px; line-height:30px; padding:0 7px; font-size:12px; font-weight:700; border-color:#334155; color:var(--admin-text-main, #cbd5e1);">
         .MD
       </button>
-      <button type="button" class="btn btn-outline btn-sm" id="btn-export-glossary-csv" title="Export CSV" style="height:30px; line-height:30px; padding:0 7px; font-size:12px; font-weight:700; border-color:#334155; color:#cbd5e1;">
+      <button type="button" class="btn btn-outline btn-sm" id="btn-export-glossary-csv" title="Export CSV" style="height:30px; line-height:30px; padding:0 7px; font-size:12px; font-weight:700; border-color:#334155; color:var(--admin-text-main, #cbd5e1);">
         .CSV
       </button>
 
@@ -280,13 +280,13 @@ function renderSubPanel(container, data, filteredData) {
       <button type="button" class="btn btn-sm" id="btn-toggle-glossary-edit" style="height:30px; line-height:30px; padding:0 10px; font-size:12px; font-weight:800; border-radius:4px; cursor:pointer; display:flex; align-items:center; gap:5px; ${
         _isEditMode 
           ? 'background:var(--grade-c, #ffff00); border:1px solid var(--grade-c, #ffff00); color:#0f172a;' 
-          : 'background:#1e293b; border:1px solid #475569; color:#f8fafc;'
+          : 'background:var(--admin-bg-card, #0f172a); border:1px solid #475569; color:var(--admin-text-main, #f8fafc);'
       }">
         ${getSvgIcon('edit-3', 12)} ${_isEditMode ? 'Exit' : 'Edit Mode'}
       </button>
 
       <!-- Reset & Save Changes -->
-      <button type="button" class="btn btn-outline btn-sm" id="btn-glossary-reset" title="Reset SSOT" style="height:30px; line-height:30px; padding:0 7px; font-size:12px; font-weight:700; border-color:#475569; color:#cbd5e1;">
+      <button type="button" class="btn btn-outline btn-sm" id="btn-glossary-reset" title="Reset SSOT" style="height:30px; line-height:30px; padding:0 7px; font-size:12px; font-weight:700; border-color:#475569; color:var(--admin-text-main, #cbd5e1);">
         ${getSvgIcon('rotate-ccw', 11)}
       </button>
       <button type="button" class="btn btn-primary btn-sm" id="btn-glossary-save" style="height:30px; line-height:30px; font-size:12px; font-weight:800; background:${_isDirty ? '#38bdf8' : '#1e293b'}; border:1px solid ${_isDirty ? '#38bdf8' : '#334155'}; color:${_isDirty ? '#090d16' : '#94a3b8'}; cursor:${_isDirty ? 'pointer' : 'default'}; opacity:${_isDirty ? '1' : '0.6'}; padding:0 10px;" ${_isDirty ? '' : 'disabled'}>
@@ -460,13 +460,13 @@ export async function renderSystemGlossary(container) {
   // Main Workstation Canvas — Full Height Table Card (Zero Floating Bar)
   container.innerHTML = `
     <div class="system-glossary-workstation" style="display:flex; flex-direction:column; height:100%; width:100%; max-width:100%; min-height:0; box-sizing:border-box; overflow:hidden; padding:10px; background:#070a13;">
-      <div class="card" style="flex:1; min-height:0; width:100%; max-width:100%; padding:0; background:#0b1120; border:1px solid #1e293b; border-radius:6px; overflow:hidden; display:flex; flex-direction:column; box-sizing:border-box;">
+      <div class="card" style="flex:1; min-height:0; width:100%; max-width:100%; padding:0; background:var(--admin-surface-subtle, #0d1424); border:1px solid #1e293b; border-radius:6px; overflow:hidden; display:flex; flex-direction:column; box-sizing:border-box;">
         <div class="table-wrap table-container" style="flex:1; min-height:0; width:100%; overflow-y:auto; overflow-x:hidden; position:relative; box-sizing:border-box;">
           <table class="data-table" id="table-system-glossary" style="width:100%; table-layout:fixed; border-collapse:collapse; text-align:left; font-size:12px; margin:0;">
             <thead class="datagrid-thead has-super-headers">
               <tr class="datagrid-super-header-row">
                 <th colspan="2" class="super-hdr super-hdr-divider" style="text-align:center; color:#38bdf8;">GLOSSARY IDENTITY</th>
-                <th colspan="1" class="super-hdr super-hdr-divider" style="text-align:center; color:#f8fafc;">DOCUMENTATION</th>
+                <th colspan="1" class="super-hdr super-hdr-divider" style="text-align:center; color:var(--admin-text-main, #f8fafc);">DOCUMENTATION</th>
                 <th colspan="${_isEditMode ? 4 : 3}" class="super-hdr" style="text-align:center; color:#a5b4fc;">STYLE &amp; GOVERNANCE</th>
               </tr>
               <tr class="datagrid-sub-header-row" style="position:sticky; top:30px; z-index:10; background:var(--admin-header-bg, #0f172a); height:30px;">
@@ -533,7 +533,7 @@ function renderTableRows(items, isEdit) {
           
           <!-- 1. LOKASI HEADER -->
           <td style="padding:6px 8px; vertical-align:top; border-right:1px solid rgba(255,255,255,0.05); word-break:break-word; overflow-wrap:break-word; white-space:normal; box-sizing:border-box;">
-            <span style="color:#94a3b8; font-size:12px; font-weight:700; display:inline-block; line-height:1.25;">
+            <span style="color:var(--admin-text-muted, #94a3b8); font-size:12px; font-weight:700; display:inline-block; line-height:1.25;">
               ${escHtml(item.group || 'Umum')}
             </span>
           </td>
@@ -609,25 +609,25 @@ function renderTableRows(items, isEdit) {
           
           <!-- 1. Lokasi Header Input -->
           <td style="padding:4px 6px; vertical-align:top; border-right:1px solid rgba(255,255,255,0.08); box-sizing:border-box;">
-            <input type="text" class="input-inline-edit" data-field="group" data-idx="${rawIdx}" value="${escHtml(item.group || '')}" placeholder="Lokasi Header" style="width:100%; height:30px; box-sizing:border-box; background:#070a13; border:1px solid #334155; border-radius:3px; color:#94a3b8; font-size:12px; padding:0 5px;" />
+            <input type="text" class="input-inline-edit" data-field="group" data-idx="${rawIdx}" value="${escHtml(item.group || '')}" placeholder="Lokasi Header" style="width:100%; height:30px; box-sizing:border-box; background:#070a13; border:1px solid #334155; border-radius:3px; color:var(--admin-text-muted, #94a3b8); font-size:12px; padding:0 5px;" />
           </td>
 
           <!-- 2. Nama Header Input -->
           <td style="padding:4px 6px; vertical-align:top; border-right:1px solid rgba(255,255,255,0.08); box-sizing:border-box;">
-            <input type="text" class="input-inline-edit" data-field="term" data-idx="${rawIdx}" value="${escHtml(item.term || '')}" placeholder="Header Name" style="width:100%; height:30px; box-sizing:border-box; background:#070a13; border:1px solid #334155; border-radius:3px; color:#f8fafc; font-size:12px; font-weight:700; padding:0 5px;" />
+            <input type="text" class="input-inline-edit" data-field="term" data-idx="${rawIdx}" value="${escHtml(item.term || '')}" placeholder="Header Name" style="width:100%; height:30px; box-sizing:border-box; background:#070a13; border:1px solid #334155; border-radius:3px; color:var(--admin-text-main, #f8fafc); font-size:12px; font-weight:700; padding:0 5px;" />
             <input type="text" class="input-inline-edit" data-field="sample_val" data-idx="${rawIdx}" value="${escHtml(item.sample_val || '')}" placeholder="Sample real data" style="width:100%; height:20px; margin-top:4px; box-sizing:border-box; background:#070a13; border:1px solid #334155; border-radius:3px; color:#38bdf8; font-size:12px; font-family:'Inter', sans-serif; padding:0 5px;" />
           </td>
 
           <!-- 3. Fungsi & Cara Membaca Textarea -->
           <td style="padding:4px 6px; vertical-align:top; border-right:1px solid rgba(255,255,255,0.08); box-sizing:border-box;">
-            <textarea class="input-inline-edit" data-field="function_desc" data-idx="${rawIdx}" rows="3" style="width:100%; box-sizing:border-box; background:#070a13; border:1px solid #334155; border-radius:3px; color:#cbd5e1; font-size:12px; line-height:1.3; padding:4px 5px; resize:vertical;">${escHtml(item.function_desc || '')}</textarea>
+            <textarea class="input-inline-edit" data-field="function_desc" data-idx="${rawIdx}" rows="3" style="width:100%; box-sizing:border-box; background:#070a13; border:1px solid #334155; border-radius:3px; color:var(--admin-text-main, #cbd5e1); font-size:12px; line-height:1.3; padding:4px 5px; resize:vertical;">${escHtml(item.function_desc || '')}</textarea>
           </td>
 
           <!-- 4. Warna Header (Color Picker + Hex Text) -->
           <td style="padding:4px 6px; vertical-align:top; text-align:center; border-right:1px solid rgba(255,255,255,0.08); box-sizing:border-box;">
             <div style="display:flex; flex-direction:column; align-items:center; gap:3px;">
               <input type="color" class="input-inline-edit" data-field="color_code" data-idx="${rawIdx}" value="${hasColor ? escHtml(hexColor) : '#38bdf8'}" style="width:24px; height:20px; padding:0; border:1px solid #334155; border-radius:3px; background:none; cursor:pointer;" />
-              <input type="text" class="input-inline-edit" data-field="color_code_text" data-idx="${rawIdx}" value="${escHtml(hexColor)}" placeholder="#HEX / —" style="width:100%; height:20px; box-sizing:border-box; background:#070a13; border:1px solid #334155; border-radius:3px; color:#f8fafc; font-size:12px; font-family: 'Inter', sans-serif; text-align:center; padding:0 3px;" />
+              <input type="text" class="input-inline-edit" data-field="color_code_text" data-idx="${rawIdx}" value="${escHtml(hexColor)}" placeholder="#HEX / —" style="width:100%; height:20px; box-sizing:border-box; background:#070a13; border:1px solid #334155; border-radius:3px; color:var(--admin-text-main, #f8fafc); font-size:12px; font-family: 'Inter', sans-serif; text-align:center; padding:0 3px;" />
             </div>
           </td>
 
@@ -638,7 +638,7 @@ function renderTableRows(items, isEdit) {
 
           <!-- 6. Referensi SSOT Input -->
           <td style="padding:4px 6px; vertical-align:top; border-right:1px solid rgba(255,255,255,0.08); box-sizing:border-box;">
-            <input type="text" class="input-inline-edit" data-field="ssot_ref" data-idx="${rawIdx}" value="${escHtml(ssotRef)}" placeholder="AGENTS.md" style="width:100%; height:30px; box-sizing:border-box; background:#070a13; border:1px solid #334155; border-radius:3px; color:#94a3b8; font-size:12px; font-family: 'Inter', sans-serif; padding:0 5px;" />
+            <input type="text" class="input-inline-edit" data-field="ssot_ref" data-idx="${rawIdx}" value="${escHtml(ssotRef)}" placeholder="AGENTS.md" style="width:100%; height:30px; box-sizing:border-box; background:#070a13; border:1px solid #334155; border-radius:3px; color:var(--admin-text-muted, #94a3b8); font-size:12px; font-family: 'Inter', sans-serif; padding:0 5px;" />
           </td>
 
           <!-- 7. Delete Row Action -->

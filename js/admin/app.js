@@ -377,7 +377,7 @@ export function setBottomInfobar(leftHtml = '', rightHtml = '', centerHtml = '')
   const bar = document.getElementById('admin-bottom-infobar');
   if (!bar) return;
   bar.classList.remove('hidden');
-  const defaultLeft = `<span style="font-size:12px; color:#94a3b8; font-weight:500;">TopsCore ABCD System</span>`;
+  const defaultLeft = `<span style="font-size:12px; color:var(--admin-text-muted, #94a3b8); font-weight:500;">TopsCore ABCD System</span>`;
   const defaultRight = `<span style="font-size: 12px; color:#64748b; font-weight:600;">Status: Operational</span>`;
   const finalLeft = (leftHtml !== null && leftHtml !== undefined && leftHtml !== '') ? leftHtml : (!rightHtml && !centerHtml ? defaultLeft : '');
   const finalRight = (rightHtml !== null && rightHtml !== undefined && rightHtml !== '') ? rightHtml : (!leftHtml && !centerHtml ? defaultRight : '');
@@ -896,10 +896,10 @@ if (typeof window !== 'undefined') {
       const buttons = document.querySelectorAll('.btn-theme-toggle');
       if (!buttons.length) return;
       let currentTheme = localStorage.getItem('topscore_theme') || 'navy';
-      if (currentTheme === 'black') currentTheme = 'dark';
+      if (!['light', 'navy'].includes(currentTheme)) currentTheme = 'navy';
 
       function apply(theme) {
-        if (!['light', 'navy', 'dark'].includes(theme)) theme = 'navy';
+        if (!['light', 'navy'].includes(theme)) theme = 'navy';
         document.documentElement.setAttribute('data-theme', theme);
         document.body.setAttribute('data-theme', theme);
         localStorage.setItem('topscore_theme', theme);
@@ -920,7 +920,7 @@ if (typeof window !== 'undefined') {
           const targetTheme = b.dataset.theme || 'navy';
           apply(targetTheme);
           if (typeof showToast === 'function') {
-            const labels = { light: 'Light Theme', navy: 'Navy Theme', dark: 'Dark Theme' };
+            const labels = { light: 'Light Theme', navy: 'Dark Theme' };
             showToast(`Theme switched: ${labels[targetTheme] || targetTheme}`, 'info');
           }
         };
@@ -951,7 +951,7 @@ if (typeof window !== 'undefined') {
       // Initialize Top Corner Tenant Switcher (ALL | CEC | TOP)
       setupTenantSwitcher();
 
-      // Initialize Low Corner Theme Switcher (Light | Navy | Dark)
+      // Initialize Low Corner Theme Switcher (Light | Navy)
       setupThemeSwitcher();
 
       if (!isTutor) {
@@ -1528,7 +1528,7 @@ if (typeof window !== 'undefined') {
         // OPTIMIZATION: attempts query is deferred and strictly scoped to this class's tests (pruning 95%+ egress & avoiding 9x pagination loops)
         let [allClasses, allTests, allStudents, allPrograms, allBatches, allLevels, allVault, allInstitutions, allClassLevels] = await Promise.all([
           adminFetchAll('classes', 'id, name, program_id, level_id').catch(() => []),
-          adminFetchAll('tests', 'id, title, category, test_type, test_subtype, shell_code, class_id, level_id, display_order, status, minimum_required_score, prerequisite_test_id, question_order, answer_type, payload, deleted_at, created_at', {}, true).catch(() => []),
+          adminFetchAll('tests', 'id, title, category, test_type, test_subtype, shell_code, class_id, level_id, display_order, status, minimum_required_score, prerequisite_test_id, question_order, answer_type, payload, deleted_at, created_at').catch(() => []),
           adminFetchAll('students', 'id, name, gender, birth_date, is_active, deleted_at, level_id, batch_id, program_id, institution_id').catch(() => []),
           adminFetchAll('programs', 'id, name, institution_id').catch(() => []),
           adminFetchAll('batches', 'id, name, is_active, program_id, current_level_id').catch(() => []),
@@ -1641,7 +1641,7 @@ if (typeof window !== 'undefined') {
 
         // Auto Cache-Bust: if cached test array has 0 items for this class, force-refresh tests directly from DB
         if (classTests.length === 0 && classId) {
-          const freshTests = await adminFetchAll('tests', 'id, title, category, test_type, test_subtype, shell_code, class_id, level_id, display_order, status, minimum_required_score, prerequisite_test_id, question_order, answer_type, payload, deleted_at, created_at', {}, true).catch(() => []);
+          const freshTests = await adminFetchAll('tests', 'id, title, category, test_type, test_subtype, shell_code, class_id, level_id, display_order, status, minimum_required_score, prerequisite_test_id, question_order, answer_type, payload, deleted_at, created_at').catch(() => []);
           const freshClassTests = (freshTests || []).filter(a => a.class_id === classId && !a.deleted_at);
           if (freshClassTests.length > 0) {
             allTests = freshTests;
@@ -1666,7 +1666,7 @@ if (typeof window !== 'undefined') {
                   explicitClassId: classId
                 });
                 if (syncRes && syncRes.synced) {
-                  const freshTests = await adminFetchAll('tests');
+                  const freshTests = await adminFetchAll('tests', 'id, title, category, test_type, test_subtype, shell_code, class_id, level_id, display_order, status, minimum_required_score, prerequisite_test_id, question_order, answer_type, payload, deleted_at, created_at');
                   if (freshTests && freshTests.length > 0) {
                     allTests = freshTests;
                     classTests = allTests.filter(a => a.class_id === classId);
@@ -2687,7 +2687,7 @@ if (typeof window !== 'undefined') {
             const leftHtml = `
               <div class="attendance-nav-left-cluster" style="display:inline-flex; align-items:center; gap:10px;">
                 ${navButtonsHtml}
-                <div class="attendance-summary-cluster" style="display:inline-flex; align-items:center; gap:8px; margin-left:4px; font-size:12px; color:#94a3b8; font-weight:600; white-space:nowrap;">
+                <div class="attendance-summary-cluster" style="display:inline-flex; align-items:center; gap:8px; margin-left:4px; font-size:12px; color:var(--admin-text-muted, #94a3b8); font-weight:600; white-space:nowrap;">
                   <span style="color:rgba(255,255,255,0.18);">|</span>
                   <span id="class-roster-count-badge">${activeBatchStudents.length} Enrolled</span>
                 </div>
@@ -2705,8 +2705,8 @@ if (typeof window !== 'undefined') {
 
             // 2. Remedial Button (Pure Yellow #FFFF00 / Grade R)
             const remedialBtnStyle = isRemedialOn
-              ? 'width: 155px; min-width: 155px; max-width: 155px; height: 30px; min-height: 30px; max-height: 30px; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; gap: 6px; font-size: 12px; font-weight: 700; white-space: nowrap; background: var(--grade-c); border: 1px solid var(--grade-c); color: #0f172a; padding: 0 10px; cursor: pointer; border-radius: 4px; box-shadow: 0 0 10px rgba(255,255,0,0.45); transition: all 0.15s ease;'
-              : 'width: 155px; min-width: 155px; max-width: 155px; height: 30px; min-height: 30px; max-height: 30px; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; gap: 6px; font-size: 12px; font-weight: 700; white-space: nowrap; background: transparent; border: 1px solid var(--grade-c); color: var(--grade-c); padding: 0 10px; cursor: pointer; border-radius: 4px; transition: all 0.15s ease;';
+              ? 'width: 160px; min-width: 160px; max-width: 160px; height: 30px; min-height: 30px; max-height: 30px; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; gap: 6px; font-size: 12px; font-weight: 700; white-space: nowrap; background: var(--grade-c); border: 1px solid var(--grade-c); color: #0f172a; padding: 0 10px; cursor: pointer; border-radius: 4px; box-shadow: 0 0 10px rgba(255,255,0,0.45); transition: all 0.15s ease;'
+              : 'width: 160px; min-width: 160px; max-width: 160px; height: 30px; min-height: 30px; max-height: 30px; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; gap: 6px; font-size: 12px; font-weight: 700; white-space: nowrap; background: transparent; border: 1px solid var(--grade-c); color: var(--grade-c); padding: 0 10px; cursor: pointer; border-radius: 4px; transition: all 0.15s ease;';
             const remedialBtnLabel = isRemedialOn
               ? `${getSvgIcon('check-circle', 14)} Done Remedi (R)`
               : `${getSvgIcon('refresh', 14)} Remedi (R)`;
@@ -2714,8 +2714,8 @@ if (typeof window !== 'undefined') {
 
             // 3. Forgiven Button (Pure Red #FF0000 / Grade F)
             const forgivenBtnStyle = isForgivenOn
-              ? 'width: 155px; min-width: 155px; max-width: 155px; height: 30px; min-height: 30px; max-height: 30px; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; gap: 6px; font-size: 12px; font-weight: 700; white-space: nowrap; background: var(--grade-e); border: 1px solid var(--grade-e); color: #ffffff; padding: 0 10px; cursor: pointer; border-radius: 4px; box-shadow: 0 0 10px rgba(255,0,0,0.45); transition: all 0.15s ease;'
-              : 'width: 155px; min-width: 155px; max-width: 155px; height: 30px; min-height: 30px; max-height: 30px; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; gap: 6px; font-size: 12px; font-weight: 700; white-space: nowrap; background: transparent; border: 1px solid var(--grade-e); color: var(--grade-e); padding: 0 10px; cursor: pointer; border-radius: 4px; transition: all 0.15s ease;';
+              ? 'width: 160px; min-width: 160px; max-width: 160px; height: 30px; min-height: 30px; max-height: 30px; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; gap: 6px; font-size: 12px; font-weight: 700; white-space: nowrap; background: var(--grade-e); border: 1px solid var(--grade-e); color: #ffffff; padding: 0 10px; cursor: pointer; border-radius: 4px; box-shadow: 0 0 10px rgba(255,0,0,0.45); transition: all 0.15s ease;'
+              : 'width: 160px; min-width: 160px; max-width: 160px; height: 30px; min-height: 30px; max-height: 30px; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; gap: 6px; font-size: 12px; font-weight: 700; white-space: nowrap; background: transparent; border: 1px solid var(--grade-e); color: var(--grade-e); padding: 0 10px; cursor: pointer; border-radius: 4px; transition: all 0.15s ease;';
             const forgivenBtnLabel = isForgivenOn
               ? `${getSvgIcon('check-circle', 14)} Done Forgive (F)`
               : `${getSvgIcon('shield', 14)} Forgive (F)`;
@@ -2739,8 +2739,8 @@ if (typeof window !== 'undefined') {
               : `${getSvgIcon('edit', 14)} Edit Mode`;
 
             const leftHtml = `
-              <div class="class-tests-summary-cluster" style="display:inline-flex; align-items:center; gap:10px; font-size:12px; color:#94a3b8; font-weight:600;">
-                <span>Total Tests: <strong style="color:#f8fafc;">${classTests.length}</strong></span>
+              <div class="class-tests-summary-cluster" style="display:inline-flex; align-items:center; gap:10px; font-size:12px; color:var(--admin-text-muted, #94a3b8); font-weight:600;">
+                <span>Total Tests: <strong style="color:var(--admin-text-main, #f8fafc);">${classTests.length}</strong></span>
                 ${isEditOn ? '<span class="badge" style="background:rgba(56,189,248,0.18); color:#38bdf8; border:1px solid rgba(56,189,248,0.4); font-size: 12px; font-weight:700;">EDIT MODE ACTIVE</span>' : ''}
               </div>
             `;
@@ -2774,7 +2774,7 @@ if (typeof window !== 'undefined') {
             setBottomInfobar(leftHtml, rightHtml);
           } else if (activeTab === 'test-sessions') {
             const leftHtml = `
-              <div style="display:inline-flex; align-items:center; gap:8px; font-size:12px; color:#94a3b8; font-weight:600;">
+              <div style="display:inline-flex; align-items:center; gap:8px; font-size:12px; color:var(--admin-text-muted, #94a3b8); font-weight:600;">
                 <span>Class Sessions (Attendance &amp; Progressive Exam)</span>
               </div>
             `;
@@ -2786,7 +2786,7 @@ if (typeof window !== 'undefined') {
             setBottomInfobar(leftHtml, rightHtml);
           } else if (activeTab === 'analytics') {
             const leftHtml = `
-              <div style="display:inline-flex; align-items:center; gap:8px; font-size:12px; color:#94a3b8; font-weight:600;">
+              <div style="display:inline-flex; align-items:center; gap:8px; font-size:12px; color:var(--admin-text-muted, #94a3b8); font-weight:600;">
                 <span>Class Vocabulary &amp; Error Analytics</span>
               </div>
             `;
@@ -2842,19 +2842,19 @@ if (typeof window !== 'undefined') {
 
           const leftHtml = `
             <div style="display:inline-flex;align-items:center;gap:8px;font-size:12px;white-space:nowrap;">
-              <span style="font-weight:800;color:#f8fafc;">${escapeHtml(stepLabel)}</span>
+              <span style="font-weight:800;color:var(--admin-text-main, #f8fafc);">${escapeHtml(stepLabel)}</span>
               <span style="color:#475569;">·</span>
               <span style="color:#38bdf8;font-weight:700;">${escapeHtml(className)}</span>
               <span style="color:#475569;">·</span>
-              <span style="color:#94a3b8;">${activeBatchStudents.length} Enrolled</span>
+              <span style="color:var(--admin-text-muted, #94a3b8);">${activeBatchStudents.length} Enrolled</span>
               <input type="file" id="camp-step-excel-input" accept=".xlsx,.xls,.csv" style="display:none;" />
               <button type="button" class="btn btn-sm toolbar-btn-30" id="btn-camp-import-excel" style="background:rgba(56,189,248,0.15);border:1px solid rgba(56,189,248,0.45);color:#38bdf8;font-weight:700;font-size: 12px;height:30px;padding:0 10px;border-radius:4px;cursor:pointer;">Import Excel</button>
             </div>
           `;
           const centerHtml = `
             <div style="display:inline-flex;align-items:stretch;height:30px;background:#0b1324;border:1px solid #334155;border-radius:5px;overflow:hidden;">
-              <button type="button" onclick="window._switchClassHubTab('class-attendance')" style="border:none;border-right:1px solid #334155;padding:0 10px;font-size:12px;font-weight:700;cursor:pointer;${!isGradesView ? 'background:#38bdf8;color:#090d16;' : 'background:transparent;color:#94a3b8;'}">Daily Attendance</button>
-              <button type="button" onclick="window._switchClassHubTab('attendance')" style="border:none;padding:0 10px;font-size:12px;font-weight:700;cursor:pointer;${isGradesView ? 'background:#38bdf8;color:#090d16;' : 'background:transparent;color:#94a3b8;'}">Grades</button>
+              <button type="button" onclick="window._switchClassHubTab('class-attendance')" style="border:none;border-right:1px solid #334155;padding:0 10px;font-size:12px;font-weight:700;cursor:pointer;${!isGradesView ? 'background:#38bdf8;color:#090d16;' : 'background:transparent;color:var(--admin-text-muted, #94a3b8);'}">Daily Attendance</button>
+              <button type="button" onclick="window._switchClassHubTab('attendance')" style="border:none;padding:0 10px;font-size:12px;font-weight:700;cursor:pointer;${isGradesView ? 'background:#38bdf8;color:#090d16;' : 'background:transparent;color:var(--admin-text-muted, #94a3b8);'}">Grades</button>
             </div>
           `;
           const rightHtml = `
@@ -3098,41 +3098,43 @@ if (typeof window !== 'undefined') {
 
                 const detailRows = isDesc
                   ? `
-                    <div style="display:flex; justify-content:space-between; font-size:12px;"><span style="color:#94a3b8;">Module Engine</span><strong style="color:#38bdf8;">Description (Point &amp; Speak + Camera)</strong></div>
-                    <div style="display:flex; justify-content:space-between; font-size:12px;"><span style="color:#94a3b8;">Question Format</span><strong style="color:#f8fafc;">20 Sentences (5× THIS, 5× THAT, 5× THESE, 5× THOSE)</strong></div>
-                    <div style="display:flex; justify-content:space-between; font-size:12px;"><span style="color:#94a3b8;">Workflow</span><strong style="color:#cbd5e1;">Take Photo → Unlock Mic → Speech + OSASCOMP</strong></div>
+                    <div style="display:flex; justify-content:space-between; font-size:12px;"><span class="admin-test-card-lbl">Module Engine</span><strong style="color:#0284c7;">Description (Point &amp; Speak + Camera)</strong></div>
+                    <div style="display:flex; justify-content:space-between; font-size:12px;"><span class="admin-test-card-lbl">Question Format</span><strong class="admin-test-card-val">20 Sentences (5× THIS, 5× THAT, 5× THESE, 5× THOSE)</strong></div>
+                    <div style="display:flex; justify-content:space-between; font-size:12px;"><span class="admin-test-card-lbl">Workflow</span><strong class="admin-test-card-subval">Take Photo → Unlock Mic → Speech + OSASCOMP</strong></div>
                   `
                   : `
-                    <div style="display:flex; justify-content:space-between; font-size:12px;"><span style="color:#94a3b8;">Module Engine</span><strong style="color:#95ff00;">Selection (4-Option MCQ)</strong></div>
-                    <div style="display:flex; justify-content:space-between; font-size:12px;"><span style="color:#94a3b8;">Phase 1 (LET'S WARM UP!)</span><strong style="color:#38bdf8;">3 Live Dynamic Qs • ${warmSec}s/Q</strong></div>
-                    <div style="display:flex; justify-content:space-between; font-size:12px;"><span style="color:#94a3b8;">Phase 2 (HERE WE GO!)</span><strong style="color:#95ff00;">${qTotal} Shuffled Topic Qs • ${coreSec}s/Q (Auto-Next)</strong></div>
-                    <div style="display:flex; justify-content:space-between; font-size:12px;"><span style="color:#94a3b8;">Phase 3 (BONUS ROUNDS!)</span><strong style="color:#a855f7;">2 Surprise Qs (Excluded from Score) • ${bonusSec}s/Q</strong></div>
+                    <div style="display:flex; justify-content:space-between; font-size:12px;"><span class="admin-test-card-lbl">Module Engine</span><strong style="color:#16a34a;">Selection (4-Option MCQ)</strong></div>
+                    <div style="display:flex; justify-content:space-between; font-size:12px;"><span class="admin-test-card-lbl">Phase 1 (LET'S WARM UP!)</span><strong style="color:#0284c7;">3 Live Dynamic Qs • ${warmSec}s/Q</strong></div>
+                    <div style="display:flex; justify-content:space-between; font-size:12px;"><span class="admin-test-card-lbl">Phase 2 (HERE WE GO!)</span><strong style="color:#16a34a;">${qTotal} Shuffled Topic Qs • ${coreSec}s/Q (Auto-Next)</strong></div>
+                    <div style="display:flex; justify-content:space-between; font-size:12px;"><span class="admin-test-card-lbl">Phase 3 (BONUS ROUNDS!)</span><strong style="color:#9333ea;">2 Surprise Qs (Excluded from Score) • ${bonusSec}s/Q</strong></div>
                   `;
 
                 const statusControl = isEditOn
-                  ? `<select class="form-control form-control-sm input-test-status-select" data-test-id="${row.id}" data-test-title="${escapeHtml(row.title || 'Test')}" data-original-status="${st}" style="height:20px !important; font-size:12px; font-weight:700; background:#090d16; border:1px solid rgba(56,189,248,0.4); border-radius:4px; color:${isPub ? 'var(--grade-a)' : '#94a3b8'}; padding:0 6px;">
+                  ? `<select class="form-control form-control-sm input-test-status-select" data-test-id="${row.id}" data-test-title="${escapeHtml(row.title || 'Test')}" data-original-status="${st}" style="height:20px !important; font-size:12px; font-weight:700; background:var(--admin-surface-subtle, #0d1424); border:1px solid rgba(56,189,248,0.4); border-radius:4px; color:${isPub ? 'var(--grade-a)' : '#94a3b8'}; padding:0 6px;">
                       <option value="published" ${isPub ? 'selected' : ''}>Published</option>
                       <option value="draft" ${!isPub ? 'selected' : ''}>Draft</option>
                     </select>`
                   : `<span style="font-size:12px; font-weight:700; color:${isPub ? 'var(--grade-a)' : '#94a3b8'};">${isPub ? 'Published' : 'Draft'}</span>`;
 
                 return `
-                  <div style="background:rgba(15,23,42,0.75); border:1px solid rgba(255,255,255,0.12); border-top:3px solid ${accent}; border-radius:8px; padding:10px; display:flex; flex-direction:column; gap:10px;">
-                    <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; border-bottom:1px solid rgba(255,255,255,0.08); padding-bottom:10px;">
+                  <div class="admin-test-card" style="border-top:3px solid ${accent};">
+                    <div class="admin-test-card-hdr">
                       <div style="min-width:0;">
                         <div style="font-size:12px; font-weight:700; color:${accent}; font-family: var(--font-body, 'Inter', sans-serif);">${escapeHtml(row.shellCode || 'EXAM')}</div>
-                        <div style="font-size:14px; font-weight:800; color:#f8fafc; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" title="${escapeHtml(row.title)}">${escapeHtml(row.title)}</div>
+                        <div class="admin-test-card-title" style="font-size:14px; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" title="${escapeHtml(row.title)}">${escapeHtml(row.title)}</div>
                       </div>
                       ${statusControl}
                     </div>
-                    <div style="display:flex; flex-direction:column; gap:8px; background:rgba(2,6,23,0.45); border:1px solid rgba(255,255,255,0.06); border-radius:6px; padding:10px;">
-                      ${detailRows}
-                    </div>
-                    <div style="display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:10px; padding-top:4px; border-top:1px solid rgba(255,255,255,0.06); text-align:center;">
-                      <div><div style="font-size:12px; color:#64748b;">LEVEL</div><strong style="font-size:12px; color:#f8fafc;">${escapeHtml(row.level || '1st')}</strong></div>
-                      <div><div style="font-size:12px; color:#64748b;">PASS RATE</div><strong style="font-size:12px; color:var(--grade-c);">${passRate}%</strong></div>
-                      <div><div style="font-size:12px; color:#64748b;">ORDER</div><strong style="font-size:12px; color:#f8fafc;">${escapeHtml(row.questionOrder || 'Random')}</strong></div>
-                      <div><div style="font-size:12px; color:#64748b;">DURATION</div><strong style="font-size:12px; color:#f8fafc;">${durLabel}</strong></div>
+                    <div class="admin-test-card-body">
+                      <div style="display:flex; flex-direction:column; gap:8px;">
+                        ${detailRows}
+                      </div>
+                      <div class="admin-test-card-footer" style="display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:10px; padding-top:10px; text-align:center;">
+                        <div><div class="admin-test-card-lbl" style="font-size:12px;">LEVEL</div><strong class="admin-test-card-val" style="font-size:12px;">${escapeHtml(row.level || '1st')}</strong></div>
+                        <div><div class="admin-test-card-lbl" style="font-size:12px;">PASS RATE</div><strong style="font-size:12px; color:#d97706;">${passRate}%</strong></div>
+                        <div><div class="admin-test-card-lbl" style="font-size:12px;">ORDER</div><strong class="admin-test-card-val" style="font-size:12px;">${escapeHtml(row.questionOrder || 'Random')}</strong></div>
+                        <div><div class="admin-test-card-lbl" style="font-size:12px;">DURATION</div><strong class="admin-test-card-val" style="font-size:12px;">${durLabel}</strong></div>
+                      </div>
                     </div>
                   </div>
                 `;
@@ -3214,7 +3216,7 @@ if (typeof window !== 'undefined') {
                 render: (val, row) => {
                   const isEditOn = document.body.classList.contains('global-edit-mode-on') || (typeof window.isGlobalEditModeActive === 'function' && window.isGlobalEditModeActive());
                   if (isEditOn) {
-                    return `<input type="text" class="form-control form-control-sm input-test-title" data-test-id="${row.id}" data-original-val="${escapeHtml(row.title || '')}" value="${escapeHtml(row.title || '')}" style="height:20px !important; font-size:12px; font-weight:600; width:100%; min-width:240px; background:#090d16; border:1px solid rgba(56,189,248,0.4); border-radius:4px; color:#f8fafc; padding:0 6px; box-sizing:border-box;" />`;
+                    return `<input type="text" class="form-control form-control-sm input-test-title" data-test-id="${row.id}" data-original-val="${escapeHtml(row.title || '')}" value="${escapeHtml(row.title || '')}" style="height:20px !important; font-size:12px; font-weight:600; width:100%; min-width:240px; background:var(--admin-surface-subtle, #0d1424); border:1px solid rgba(56,189,248,0.4); border-radius:4px; color:var(--admin-text-main, #f8fafc); padding:0 6px; box-sizing:border-box;" />`;
                   }
                   return `<div class="fw-600" style="color:var(--clr-text-1); font-size:12px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:240px;" title="${escapeHtml(row.title)}">${escapeHtml(row.title)}</div>`;
                 }
@@ -3285,8 +3287,8 @@ if (typeof window !== 'undefined') {
                   const isEditOn = document.body.classList.contains('global-edit-mode-on') || (typeof window.isGlobalEditModeActive === 'function' && window.isGlobalEditModeActive());
                   if (isEditOn) {
                     return `<div style="display:inline-flex; align-items:center; gap:3px;">
-                      <input type="number" min="1" max="100" class="form-control form-control-sm input-test-pass-score" data-test-id="${row.id}" data-original-val="${currentMin}" value="${currentMin}" style="width:52px; height:20px !important; text-align:center; font-weight:700; color:${passColor}; background:#090d16; border:1px solid rgba(56,189,248,0.4); border-radius:4px; font-size:12px; padding:0 4px;" />
-                      <span style="font-size:12px; color:#94a3b8; font-weight:700;">%</span>
+                      <input type="number" min="1" max="100" class="form-control form-control-sm input-test-pass-score" data-test-id="${row.id}" data-original-val="${currentMin}" value="${currentMin}" style="width:52px; height:20px !important; text-align:center; font-weight:700; color:${passColor}; background:var(--admin-surface-subtle, #0d1424); border:1px solid rgba(56,189,248,0.4); border-radius:4px; font-size:12px; padding:0 4px;" />
+                      <span style="font-size:12px; color:var(--admin-text-muted, #94a3b8); font-weight:700;">%</span>
                     </div>`;
                   }
                   return `<span style="font-size:12px; font-weight:600; font-variant-numeric:tabular-nums; color:${passColor};">${currentMin}%</span>`;
@@ -3302,7 +3304,7 @@ if (typeof window !== 'undefined') {
                   const isEditOn = document.body.classList.contains('global-edit-mode-on') || (typeof window.isGlobalEditModeActive === 'function' && window.isGlobalEditModeActive());
                   const isRand = String(row.questionOrder || '').toLowerCase().includes('rand');
                   if (isEditOn) {
-                    return `<select class="form-control form-control-sm select-test-order" data-test-id="${row.id}" style="height:20px !important; font-size:12px; font-weight:600; width:100%; background:#090d16; border:1px solid rgba(56,189,248,0.4); border-radius:4px; color:${isRand ? '#38bdf8' : '#94a3b8'}; padding:0 4px; box-sizing:border-box;">
+                    return `<select class="form-control form-control-sm select-test-order" data-test-id="${row.id}" style="height:20px !important; font-size:12px; font-weight:600; width:100%; background:var(--admin-surface-subtle, #0d1424); border:1px solid rgba(56,189,248,0.4); border-radius:4px; color:${isRand ? '#38bdf8' : '#94a3b8'}; padding:0 4px; box-sizing:border-box;">
                       <option value="random" ${isRand ? 'selected' : ''}>Random</option>
                       <option value="sequential" ${!isRand ? 'selected' : ''}>Sequential</option>
                     </select>`;
@@ -3442,7 +3444,7 @@ if (typeof window !== 'undefined') {
                   const isPub = st === 'published';
                   const isEditOn = document.body.classList.contains('global-edit-mode-on') || (typeof window.isGlobalEditModeActive === 'function' && window.isGlobalEditModeActive());
                   if (isEditOn) {
-                    return `<select class="form-control form-control-sm input-test-status-select" data-test-id="${row.id}" data-test-title="${escapeHtml(row.title || 'Test')}" data-original-status="${st}" style="height:20px !important; font-size:12px; font-weight:700; background:#090d16; border:1px solid rgba(56,189,248,0.4); border-radius:4px; color:${isPub ? 'var(--grade-a)' : '#94a3b8'}; padding:0 4px; width:100%; box-sizing:border-box;">
+                    return `<select class="form-control form-control-sm input-test-status-select" data-test-id="${row.id}" data-test-title="${escapeHtml(row.title || 'Test')}" data-original-status="${st}" style="height:20px !important; font-size:12px; font-weight:700; background:var(--admin-surface-subtle, #0d1424); border:1px solid rgba(56,189,248,0.4); border-radius:4px; color:${isPub ? 'var(--grade-a)' : '#94a3b8'}; padding:0 4px; width:100%; box-sizing:border-box;">
                       <option value="published" ${isPub ? 'selected' : ''} style="color:var(--grade-a); background:#0f172a;">Published</option>
                       <option value="draft" ${!isPub ? 'selected' : ''} style="color:#94a3b8; background:#0f172a;">Draft</option>
                       <option value="delete" style="color:var(--grade-e, #ff0000); background:#0f172a; font-weight:800;">Delete</option>
@@ -4645,13 +4647,13 @@ if (typeof window !== 'undefined') {
             overlay.id = 'manual-score-save-prompt-overlay';
             overlay.className = 'topscore-modal-overlay';
             overlay.style.cssText = `
-              position: fixed; inset: 0; background: rgba(9, 13, 22, 0.88); backdrop-filter: blur(6px);
+              position: fixed; inset: 0; background: var(--admin-surface-subtle, #0d1424); backdrop-filter: blur(6px);
               z-index: 10000; display: flex; align-items: center; justify-content: center; padding: 20px; box-sizing: border-box;
             `;
 
             overlay.innerHTML = `
               <div class="modal-card" style="
-                background: #0f172a; border: 1.5px solid rgba(56, 189, 248, 0.4); border-radius: 12px;
+                background: var(--admin-bg-card, #0f172a); border: 1.5px solid rgba(56, 189, 248, 0.4); border-radius: 12px;
                 width: 100%; max-width: 440px; box-shadow: 0 20px 40px rgba(0,0,0,0.6), 0 0 24px rgba(56,189,248,0.25);
                 overflow: hidden; display: flex; flex-direction: column;
               ">
@@ -4671,7 +4673,7 @@ if (typeof window !== 'undefined') {
                 </div>
 
                 <!-- Body (10px–20px standard padding & Level 2.5 typography) -->
-                <div style="padding: 20px 20px; font-size: 14px; font-weight: 500; font-family: 'Inter', sans-serif; color: #cbd5e1; line-height: 1.5; text-align: center;">
+                <div style="padding: 20px 20px; font-size: 14px; font-weight: 500; font-family: 'Inter', sans-serif; color: var(--admin-text-main, #cbd5e1); line-height: 1.5; text-align: center;">
                   Do you want to save all modified scores and task repetitions to the database, or discard the changes?
                 </div>
 
@@ -4680,7 +4682,7 @@ if (typeof window !== 'undefined') {
                   height: 60px !important; min-height: 60px !important; max-height: 60px !important;
                   box-sizing: border-box !important; display: flex !important; align-items: center !important;
                   justify-content: space-between !important; padding: 10px 20px !important; margin-top: 0 !important;
-                  border-top: 1.5px solid rgba(255, 255, 255, 0.16) !important; background: rgba(15, 23, 42, 0.6) !important;
+                  border-top: 1.5px solid rgba(255, 255, 255, 0.16) !important; background: var(--admin-bg-card, #0f172a) !important;
                   flex-shrink: 0 !important;
                 ">
                   <!-- Universal Left-Anchored CLOSE Button Standard (Zero 'Cancel' Invariant § 1.5.4) -->
@@ -4689,7 +4691,7 @@ if (typeof window !== 'undefined') {
                     padding: 0 20px !important; font-size: 14px !important; font-weight: 800 !important;
                     font-family: var(--fm-font-display, 'Inter', sans-serif) !important;
                     border: 1px solid rgba(255, 255, 255, 0.2) !important; background: transparent !important;
-                    color: #94a3b8 !important; cursor: pointer !important; border-radius: 6px !important;
+                    color: var(--admin-text-muted, #94a3b8) !important; cursor: pointer !important; border-radius: 6px !important;
                     letter-spacing: 0.04em !important; text-transform: uppercase !important; transition: all 0.15s ease;
                   ">
                     CLOSE
@@ -5304,21 +5306,21 @@ if (typeof window !== 'undefined') {
 
             // Dynamic super-headers: STUDENTS DATA (2 cols: BATCH & STUDENT NAME), active themes, and OVERALL (3 cols) at the far right
             const themeStyles = {
-              'A': 'background: #0b1120 !important; color: var(--quad-a, #ff2d87) !important;',
-              'B': 'background: #0b1120 !important; color: var(--quad-b, #ff8c00) !important;',
-              'C': 'background: #0b1120 !important; color: var(--quad-c, #95ff00) !important;',
-              'D': 'background: #0b1120 !important; color: var(--quad-d, #38bdf8) !important;'
+              'A': 'background: var(--admin-surface-subtle, #0d1424) !important; color: var(--quad-a, #ff2d87) !important;',
+              'B': 'background: var(--admin-surface-subtle, #0d1424) !important; color: var(--quad-b, #ff8c00) !important;',
+              'C': 'background: var(--admin-surface-subtle, #0d1424) !important; color: var(--quad-c, #95ff00) !important;',
+              'D': 'background: var(--admin-surface-subtle, #0d1424) !important; color: var(--quad-d, #38bdf8) !important;'
             };
 
             const themeSubHeaderStyles = {
-              'A': 'background: #0b1120 !important; color: var(--quad-a, #ff2d87) !important;',
-              'B': 'background: #0b1120 !important; color: var(--quad-b, #ff8c00) !important;',
-              'C': 'background: #0b1120 !important; color: var(--quad-c, #95ff00) !important;',
-              'D': 'background: #0b1120 !important; color: var(--quad-d, #38bdf8) !important;'
+              'A': 'background: var(--admin-surface-subtle, #0d1424) !important; color: var(--quad-a, #ff2d87) !important;',
+              'B': 'background: var(--admin-surface-subtle, #0d1424) !important; color: var(--quad-b, #ff8c00) !important;',
+              'C': 'background: var(--admin-surface-subtle, #0d1424) !important; color: var(--quad-c, #95ff00) !important;',
+              'D': 'background: var(--admin-surface-subtle, #0d1424) !important; color: var(--quad-d, #38bdf8) !important;'
             };
 
             const dynamicSuperHeaders = [
-              { label: 'STUDENTS DATA', colSpan: 2, className: 'super-hdr super-hdr-identity super-hdr-students-data', style: 'background: #0b1120 !important; color: #ffffff !important;' }
+              { label: 'STUDENTS DATA', colSpan: 2, className: 'super-hdr super-hdr-identity super-hdr-students-data', style: 'background: var(--admin-surface-subtle, #0d1424) !important; color: #ffffff !important;' }
             ];
 
             const themeColorClasses = {
@@ -5402,7 +5404,7 @@ if (typeof window !== 'undefined') {
                 label: `THEME ${activeThemeCode}${tName} EXAM`,
                 colSpan: activeExamHasPhrases ? 9 : 4,
                 className: `${themeColorClasses[activeThemeCode] || 'super-hdr super-hdr-theme'} super-hdr-exam super-hdr-exam-${activeThemeCode.toLowerCase()}`,
-                style: themeStyles[activeThemeCode] || 'background: #0b1120 !important;'
+                style: themeStyles[activeThemeCode] || 'background: var(--admin-surface-subtle, #0d1424) !important;'
               });
             }
 
@@ -6018,7 +6020,7 @@ if (typeof window !== 'undefined') {
                       ? (tc === 'B' ? 320 : tc === 'C' ? 480 : tc === 'D' ? 640 : 160)
                       : wordsTotalQ;
                     const wQ = row[`theme_${tc}_words_q`] || fixedWQ;
-                    return `<span class="asm-score asm-score-test test-score-theme-wrd-q" style="color:#94a3b8; font-weight:600; font-size:12px; font-variant-numeric:tabular-nums;" title="Theme ${tc} Word Questions: ${wQ}">${wQ}</span>`;
+                    return `<span class="asm-score asm-score-test test-score-theme-wrd-q" style="color:var(--admin-text-muted, #94a3b8); font-weight:600; font-size:12px; font-variant-numeric:tabular-nums;" title="Theme ${tc} Word Questions: ${wQ}">${wQ}</span>`;
                   }
                 });
 
@@ -6159,7 +6161,7 @@ if (typeof window !== 'undefined') {
                       ? (tc === 'B' ? 80 : tc === 'C' ? 120 : tc === 'D' ? 160 : 40)
                       : phrasesTotalQ;
                     const pQ = row[`theme_${tc}_phrases_q`] || fixedPQ;
-                    return `<span class="asm-score asm-score-test test-score-theme-phr-q" style="color:#94a3b8; font-weight:600; font-size:12px; font-variant-numeric:tabular-nums;" title="Theme ${tc} Phrase Questions: ${pQ}">${pQ}</span>`;
+                    return `<span class="asm-score asm-score-test test-score-theme-phr-q" style="color:var(--admin-text-muted, #94a3b8); font-weight:600; font-size:12px; font-variant-numeric:tabular-nums;" title="Theme ${tc} Phrase Questions: ${pQ}">${pQ}</span>`;
                   }
                 });
 
@@ -6218,7 +6220,7 @@ if (typeof window !== 'undefined') {
                     const wQ = Number(row[`theme_${tc}_words_q`] || fixedWQ);
                     const pQ = Number(row[`theme_${tc}_phrases_q`] || fixedPQ);
                     const sumQ = wQ + pQ;
-                    return `<span class="asm-score asm-score-test test-score-theme-total-q" style="color:#94a3b8; font-weight:600; font-size:12px; font-variant-numeric:tabular-nums;" title="Theme ${tc} Total Questions: ${sumQ} (${wQ}W + ${pQ}P)">${sumQ}</span>`;
+                    return `<span class="asm-score asm-score-test test-score-theme-total-q" style="color:var(--admin-text-muted, #94a3b8); font-weight:600; font-size:12px; font-variant-numeric:tabular-nums;" title="Theme ${tc} Total Questions: ${sumQ} (${wQ}W + ${pQ}P)">${sumQ}</span>`;
                   }
                 });
 
@@ -7212,7 +7214,7 @@ if (typeof window !== 'undefined') {
                     const displayQ = count > 0 ? Math.round(totalQSum / count) : fallbackFixedQ;
                     cellsHtml += `
                       <td class="text-center ${col.className || ''}">
-                        <span style="color:#94a3b8; font-weight:600; font-size:12px; font-variant-numeric:tabular-nums;" title="Theme ${tc} ${isPhrQ ? 'Phrase' : 'Word'} Questions: ${displayQ}">${displayQ}</span>
+                        <span style="color:var(--admin-text-muted, #94a3b8); font-weight:600; font-size:12px; font-variant-numeric:tabular-nums;" title="Theme ${tc} ${isPhrQ ? 'Phrase' : 'Word'} Questions: ${displayQ}">${displayQ}</span>
                       </td>
                     `;
                   } else if (col.key && col.key.startsWith('theme_') && col.key.endsWith('_phrases_rate')) {
@@ -7877,7 +7879,7 @@ if (typeof window !== 'undefined') {
           backdrop.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(5,8,15,0.78);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:20px;box-sizing:border-box;animation:fadeIn 0.15s ease-out;';
 
           backdrop.innerHTML = `
-            <div class="topic-attempts-dialog" style="max-width:820px; width:94vw; max-height:80vh; background:#0f172a; border:1.5px solid rgba(255,255,255,0.16); border-radius:12px; display:flex; flex-direction:column; overflow:hidden; box-shadow:0 25px 60px -15px rgba(0,0,0,0.85);">
+            <div class="topic-attempts-dialog" style="max-width:820px; width:94vw; max-height:80vh; background:var(--admin-bg-card, #0f172a); border:1.5px solid rgba(255,255,255,0.16); border-radius:12px; display:flex; flex-direction:column; overflow:hidden; box-shadow:0 25px 60px -15px rgba(0,0,0,0.85);">
               <!-- Standardized 60px Title Area (§1.5.1 Centered Title & Perimeter Border) -->
               <div class="modal-header title-area" style="height:60px !important; min-height:60px !important; max-height:60px !important; padding:0 20px !important; border-bottom:1.5px solid rgba(255,255,255,0.16) !important; display:flex !important; align-items:center !important; justify-content:center !important; text-align:center !important; background:#1e293b !important; box-sizing:border-box !important; flex-shrink:0 !important; margin:0 !important;">
                 <div style="display:inline-flex; align-items:center; gap:10px;">
@@ -7889,7 +7891,7 @@ if (typeof window !== 'undefined') {
               </div>
 
               <!-- Scrollable Body (§1.5.3 Single-Screen Max Height Limit) -->
-              <div class="modal-body" style="flex:1; overflow-y:auto; padding:20px 20px; background:#090d16; display:flex; flex-direction:column; gap:20px;">
+              <div class="modal-body" style="flex:1; overflow-y:auto; padding:20px 20px; background:var(--admin-surface-subtle, #0d1424); display:flex; flex-direction:column; gap:20px;">
                 <!-- Header Summary Card -->
                 <div style="background:#131c2e; border:1px solid rgba(255,255,255,0.08); border-radius:8px; padding:20px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:20px;">
                   <div style="display:flex; flex-direction:column; gap:4px; min-width:200px;">
@@ -7897,32 +7899,32 @@ if (typeof window !== 'undefined') {
                     <div style="font-family:var(--fm-font-display,'Inter',sans-serif); font-size:16px; font-weight:800; color:#ffffff;">
                       ${escapeHtml(studentName)}
                     </div>
-                    <div style="font-size:12px; color:#94a3b8; font-weight:500;">
+                    <div style="font-size:12px; color:var(--admin-text-muted, #94a3b8); font-weight:500;">
                       ${escapeHtml(taskTitle)} <span style="color:#64748b;">(${escapeHtml(taskCode)})</span>
                     </div>
                   </div>
 
-                  <!-- Quick Stats Strip -->
-                  <div style="display:flex; align-items:center; gap:20px; flex-wrap:wrap;">
+                  <!-- Quick Stats Strip (Single-Layer Containment §1.2.3) -->
+                  <div style="display:flex; align-items:center; flex-wrap:wrap;">
                     <!-- Repetitions Progress -->
-                    <div style="display:flex; flex-direction:column; align-items:center; justify-content:center; padding:8px 10px; background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.06); border-radius:6px;">
-                      <span style="font-size:12px; font-weight:700; color:#94a3b8; text-transform:uppercase;">Repetitions</span>
+                    <div style="display:flex; flex-direction:column; align-items:center; justify-content:center; padding:0 20px; border-right:1px solid rgba(255,255,255,0.08);">
+                      <span style="font-size:12px; font-weight:700; color:var(--admin-text-muted, #94a3b8); text-transform:uppercase;">Repetitions</span>
                       <span style="font-family:var(--fm-font-display,'Inter',sans-serif); font-size:16px; font-weight:800; color:${isTargetReached ? 'var(--grade-a)' : (completedReps > 0 ? '#38bdf8' : '#94a3b8')}; font-variant-numeric:tabular-nums;">
                         ${completedReps} / ${targetReps}
                       </span>
                     </div>
 
                     <!-- Best Rate -->
-                    <div style="display:flex; flex-direction:column; align-items:center; justify-content:center; padding:8px 10px; background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.06); border-radius:6px;">
-                      <span style="font-size:12px; font-weight:700; color:#94a3b8; text-transform:uppercase;">Best Rate</span>
+                    <div style="display:flex; flex-direction:column; align-items:center; justify-content:center; padding:0 20px; border-right:1px solid rgba(255,255,255,0.08);">
+                      <span style="font-size:12px; font-weight:700; color:var(--admin-text-muted, #94a3b8); text-transform:uppercase;">Best Rate</span>
                       <span style="font-family:var(--fm-font-display,'Inter',sans-serif); font-size:16px; font-weight:800; color:${bestAttempt ? (typeof getGradeColorByScore === 'function' ? getGradeColorByScore(bestAttempt.pct) : '#ffffff') : '#94a3b8'}; font-variant-numeric:tabular-nums;">
                         ${bestAttempt ? `${Math.round(bestAttempt.pct)}%` : '—'}
                       </span>
                     </div>
 
                     <!-- Best Grade Badge -->
-                    <div style="display:flex; flex-direction:column; align-items:center; justify-content:center; padding:8px 10px; background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.06); border-radius:6px;">
-                      <span style="font-size:12px; font-weight:700; color:#94a3b8; text-transform:uppercase; margin-bottom:2px;">Grade</span>
+                    <div style="display:flex; flex-direction:column; align-items:center; justify-content:center; padding:0 0 0 20px;">
+                      <span style="font-size:12px; font-weight:700; color:var(--admin-text-muted, #94a3b8); text-transform:uppercase; margin-bottom:2px;">Grade</span>
                       ${(() => {
                         if (!bestAttempt) return '<span style="color:#64748b; font-size:16px;">—</span>';
                         const gSym = String(bestAttempt.grade || (typeof calculateGrade === 'function' ? calculateGrade(bestAttempt.pct) : 'C')).trim();
@@ -7934,7 +7936,7 @@ if (typeof window !== 'undefined') {
                 </div>
 
                 <!-- Attempts Table Section -->
-                <div style="border:1px solid rgba(255,255,255,0.08); border-radius:8px; overflow:hidden; background:#0f172a;">
+                <div style="border:1px solid rgba(255,255,255,0.08); border-radius:8px; overflow:hidden; background:var(--admin-bg-card, #0f172a);">
                   <table class="topic-attempts-table" style="width:100%; border-collapse:collapse;">
                     <thead>
                       <tr>
@@ -7965,7 +7967,7 @@ if (typeof window !== 'undefined') {
                               #${idx + 1}
                               ${isBest ? '<span style="font-size:12px; font-weight:800; color:var(--grade-a); margin-left:4px;">★ BEST</span>' : ''}
                             </td>
-                            <td style="text-align:left; padding-left:20px; color:#cbd5e1; font-size:12px;">
+                            <td style="text-align:left; padding-left:20px; color:var(--admin-text-main, #cbd5e1); font-size:12px;">
                               ${escapeHtml(dateFormatted)}
                             </td>
                             <td style="font-weight:600; color:#ffffff;">
@@ -8002,8 +8004,8 @@ if (typeof window !== 'undefined') {
               </div>
 
               <!-- Standardized 60px CTA Area (§1.5.2 & §1.5.4 Centered Single Button SSOT) -->
-              <div class="modal-footer cta-area" style="height:60px !important; min-height:60px !important; max-height:60px !important; border-top:1.5px solid rgba(255,255,255,0.16) !important; display:flex !important; align-items:center !important; justify-content:center !important; background:#0f172a !important; flex-shrink:0 !important; margin:0 !important; padding:0 20px !important;">
-                <button type="button" id="btn-close-topic-attempts-modal" style="height:40px; padding:0 40px; border-radius:6px; font-family:var(--fm-font-sans,'Inter',sans-serif); font-size:14px; font-weight:700; text-transform:uppercase; letter-spacing:0.05em; background:rgba(255,255,255,0.06); border:1.5px solid rgba(255,255,255,0.22); color:#f8fafc; cursor:pointer; transition:all 0.15s ease;">
+              <div class="modal-footer cta-area" style="height:60px !important; min-height:60px !important; max-height:60px !important; border-top:1.5px solid rgba(255,255,255,0.16) !important; display:flex !important; align-items:center !important; justify-content:center !important; background:var(--admin-bg-card, #0f172a) !important; flex-shrink:0 !important; margin:0 !important; padding:0 20px !important;">
+                <button type="button" id="btn-close-topic-attempts-modal" style="height:40px; padding:0 40px; border-radius:6px; font-family:var(--fm-font-sans,'Inter',sans-serif); font-size:14px; font-weight:700; text-transform:uppercase; letter-spacing:0.05em; background:rgba(255,255,255,0.06); border:1.5px solid rgba(255,255,255,0.22); color:var(--admin-text-main, #f8fafc); cursor:pointer; transition:all 0.15s ease;">
                   CLOSE
                 </button>
               </div>
@@ -8671,7 +8673,7 @@ if (typeof window !== 'undefined') {
               }
               if (window.setBottomInfobar) {
                 window.setBottomInfobar(
-                  `<div style="display:inline-flex; align-items:center; gap:8px; font-size:12px; color:#94a3b8; font-weight:600;"><span>${getSvgIcon('lock', 14)} TopsCore System Settings &amp; Security Protocols</span></div>`,
+                  `<div style="display:inline-flex; align-items:center; gap:8px; font-size:12px; color:var(--admin-text-muted, #94a3b8); font-weight:600;"><span>${getSvgIcon('lock', 14)} TopsCore System Settings &amp; Security Protocols</span></div>`,
                   `<div style="display:inline-flex; align-items:center; gap:8px;"><span style="font-size: 12px; color:#64748b; font-weight:600;">Build 2026.11 • Operational</span></div>`
                 );
               }
@@ -8964,7 +8966,7 @@ if (typeof window !== 'undefined') {
            const badgeColor = !isExam ? 'background:rgba(var(--grade-d-rgb, 255,140,0),0.15);color:var(--grade-d);border:1px solid rgba(var(--grade-d-rgb, 255,140,0),0.3);' : 'background:rgba(var(--grade-e-rgb),0.15);color:var(--grade-e);border:1px solid rgba(var(--grade-e-rgb),0.3);';
            return `
              <tr style="border-bottom:1px solid var(--clr-border);">
-               <td style="padding:0.75rem 1rem;text-align:center;"><span style="color:#f8fafc;font-size: 12px;font-weight:700;white-space:nowrap;">${escapeHtml(typeof toShortLevel === 'function' ? toShortLevel(a.levels?.name || a.levels?.level_number) : (a.levels?.name || '—'))}</span></td>
+               <td style="padding:0.75rem 1rem;text-align:center;"><span style="color:var(--admin-text-main, #f8fafc);font-size: 12px;font-weight:700;white-space:nowrap;">${escapeHtml(typeof toShortLevel === 'function' ? toShortLevel(a.levels?.name || a.levels?.level_number) : (a.levels?.name || '—'))}</span></td>
                <td style="padding:0.75rem 1rem;color:var(--clr-text-muted);font-size: 12px;">${escapeHtml(c?.name || '—')}</td>
                <td style="padding:0.75rem 1rem;font-weight:600;color:var(--clr-text);">${escapeHtml(a.title || 'Untitled')}</td>
                <td style="padding:0.75rem 1rem;"><span style="color:${!isExam ? 'var(--grade-d)' : 'var(--grade-e)'}; font-size:12px; font-weight:700;">${catLabel}</span></td>
@@ -9039,7 +9041,7 @@ if (typeof window !== 'undefined') {
       const className = window._selectedClassName || 'Class';
 
       if (!classId) {
-        area.innerHTML = `<div class="empty-state"><div style="margin-bottom:0.5rem; color:#94a3b8;">${getSvgIcon('graduation-cap', 35)}</div><p>Select a class from the sidebar.</p></div>`;
+        area.innerHTML = `<div class="empty-state"><div style="margin-bottom:0.5rem; color:var(--admin-text-muted, #94a3b8);">${getSvgIcon('graduation-cap', 35)}</div><p>Select a class from the sidebar.</p></div>`;
         return;
       }
 
@@ -9167,7 +9169,7 @@ if (typeof window !== 'undefined') {
             <!-- Students Tab -->
             <div id="tab-students" class="cpanel-content-area" style="display:none;">
               ${eligibleStudents.length === 0 ? `
-                <div class="empty-state"><div style="margin-bottom:1rem; color:#94a3b8;">${getSvgIcon('users', 32)}</div><p>No students currently eligible for this class.</p></div>
+                <div class="empty-state"><div style="margin-bottom:1rem; color:var(--admin-text-muted, #94a3b8);">${getSvgIcon('users', 32)}</div><p>No students currently eligible for this class.</p></div>
               ` : `
                 <div style="background:var(--clr-surface);border:1px solid var(--clr-border);border-radius:8px;overflow:hidden;">
                   <div style="padding:0.75rem 1.25rem;border-bottom:1px solid var(--clr-border);font-weight:700;font-size: 12px;color:var(--clr-text-1);display:flex;justify-content:space-between;align-items:center;">
@@ -9176,7 +9178,7 @@ if (typeof window !== 'undefined') {
                   </div>
                   <table style="width:100%;border-collapse:collapse;font-size: 12px;">
                     <thead>
-                      <tr style="border-bottom:1px solid var(--clr-border);background:#1e293b;color:#ffffff;font-size: 12px;text-transform:uppercase;">
+                      <tr style="border-bottom:1px solid var(--clr-border);background:var(--admin-bg-card, #0f172a);color:#ffffff;font-size: 12px;text-transform:uppercase;">
                         <th style="padding:0.6rem 1rem;text-align:left;">INSTITUTION</th>
                         <th style="padding:0.6rem 1rem;text-align:left;">PROGRAM</th>
                         <th style="padding:0.6rem 1rem;text-align:left;">BATCH</th>
@@ -9196,7 +9198,7 @@ if (typeof window !== 'undefined') {
                             <td style="padding:0.65rem 1rem;color:var(--clr-text-muted);">${escapeHtml(sInst)}</td>
                             <td style="padding:0.65rem 1rem;color:var(--clr-text-muted);">${escapeHtml(sProg)}</td>
                             <td style="padding:0.65rem 1rem;color:var(--clr-text-muted);">${b ? escapeHtml(b.name) : '—'}</td>
-                            <td style="padding:0.65rem 1rem;text-align:center;"><span style="color:#f8fafc;font-size: 12px;font-weight:700;white-space:nowrap;">${escapeHtml(typeof toShortLevel === 'function' ? toShortLevel(sLvl) : sLvl)}</span></td>
+                            <td style="padding:0.65rem 1rem;text-align:center;"><span style="color:var(--admin-text-main, #f8fafc);font-size: 12px;font-weight:700;white-space:nowrap;">${escapeHtml(typeof toShortLevel === 'function' ? toShortLevel(sLvl) : sLvl)}</span></td>
                             <td style="padding:0.65rem 1.25rem;font-weight:600;color:var(--clr-text);">${renderSmartStudentName(s.name)}</td>
                             <td style="padding:0.65rem 1rem;text-align:center;">
                               <span style="font-size: 12px; font-weight:700; color:${s.is_active !== false ? 'var(--grade-a)' : 'var(--grade-e)'};">${s.is_active !== false ? 'Active' : 'Inactive'}</span>
@@ -9212,7 +9214,7 @@ if (typeof window !== 'undefined') {
 
             <!-- Gradebook Tab -->
             <div id="tab-gradebook" class="cpanel-content-area" style="display:none;">
-              <div class="empty-state"><div style="margin-bottom:1rem; color:#94a3b8;">${getSvgIcon('trending-up', 32)}</div><p>Gradebook will appear here.</p></div>
+              <div class="empty-state"><div style="margin-bottom:1rem; color:var(--admin-text-muted, #94a3b8);">${getSvgIcon('trending-up', 32)}</div><p>Gradebook will appear here.</p></div>
             </div>
           </div>
         `;
@@ -9427,7 +9429,7 @@ if (typeof window !== 'undefined') {
             window._subjRecords[r.id] = r;
             const tr = document.createElement('tr');
             tr.innerHTML = `
-              <td><span style="color:#f8fafc;font-size: 12px;font-weight:700;white-space:nowrap;">${escapeHtml(typeof toShortLevel === 'function' ? toShortLevel(r.levels?.name || r.levels?.level_number) : (r.levels?.name || '&mdash;'))}</span></td>
+              <td><span style="color:var(--admin-text-main, #f8fafc);font-size: 12px;font-weight:700;white-space:nowrap;">${escapeHtml(typeof toShortLevel === 'function' ? toShortLevel(r.levels?.name || r.levels?.level_number) : (r.levels?.name || '&mdash;'))}</span></td>
               <td class="fw-600" style="color:var(--clr-text-1);">${escapeHtml(r.name)}</td>
               <td class="text-center"><span style="font-size:12px; font-weight:700; color:${r.is_active ? 'var(--grade-a)' : 'var(--grade-e)'};">${r.is_active ? 'Active' : 'Inactive'}</span></td>
               <td class="text-right">
@@ -9531,8 +9533,8 @@ if (typeof window !== 'undefined') {
         const programName = (r.program_id && classMap[r.program_id]?.name) ? classMap[r.program_id].name : 'All Programs';
         const tr = document.createElement('tr');
         tr.innerHTML = `
-          <td><span style="color:#94a3b8; font-size:12px; font-weight:600;">${escapeHtml(progName)}</span></td>
-          <td><span style="color:#94a3b8; font-size:12px; font-weight:600;">${escapeHtml(programName)}</span></td>
+          <td><span style="color:var(--admin-text-muted, #94a3b8); font-size:12px; font-weight:600;">${escapeHtml(progName)}</span></td>
+          <td><span style="color:var(--admin-text-muted, #94a3b8); font-size:12px; font-weight:600;">${escapeHtml(programName)}</span></td>
           <td class="text-muted fw-600">${escapeHtml(r.classes?.name || '—')}</td>
           <td class="text-center"><span style="color:var(--primary-tactical, #38bdf8); font-size:12px; font-weight:700; white-space:nowrap;">${typeof toShortLevel === 'function' ? toShortLevel(r.level_number) : toLevelLetter(r.level_number)}</span></td>
           <td class="fw-600">${escapeHtml(r.name)}</td>
