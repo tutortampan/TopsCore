@@ -67,6 +67,14 @@ const checks = [
       { pattern: /adminFetchAll\(\s*['"]tests['"][^;]*,\s*\{\s*\}\s*,\s*true\s*\)/, reason: 'Uncached forceRefresh=true on tests.payload is forbidden' },
       { pattern: /adminFetchAll\(\s*['"]tests['"]\s*\)/, reason: 'Unscoped adminFetchAll("tests") select("*") is forbidden' }
     ]
+  },
+  {
+    name: 'Avatar Engine: Zero Supabase Storage (student-avatars) uploads',
+    file: 'js/utils/avatar-engine.js',
+    forbid: [
+      { pattern: /student-avatars/, reason: 'Supabase Storage bucket student-avatars is forbidden; use Google Drive Bridge' },
+      { pattern: /\.storage\.from\s*\(/, reason: 'Supabase Storage uploads are forbidden in avatar-engine.js' }
+    ]
   }
 ];
 

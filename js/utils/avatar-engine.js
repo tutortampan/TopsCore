@@ -142,81 +142,51 @@ export async function processAndCompressAvatar(file, type = "student") {
 }
 
 /**
- * Uploads student avatar as binary WebP into Supabase Storage bucket 'student-avatars',
- * returning the public CDN URL. Falls back to compressed dataURL if storage is unavailable.
+ * Processes and uploads student avatar to Google Drive Bridge (if configured),
+ * returning a Google Drive public URL (zero Supabase Storage egress).
+ * Falls back to compressed dataURL if Drive upload endpoint is not configured.
  */
-export async function uploadStudentAvatar(file, studentId = null) {
+export async function uploadStudentAvatar(file, studentId = null, meta = {}) {
   if (!file) throw new Error("No file provided.");
-  const TARGET_WIDTH = 900;
-  const TARGET_HEIGHT = 1200;
-  const QUALITY = 0.90;
-  const MAX_SIZE_KB = 250;
+  const compressedDataUrl = await processAndCompressAvatar(file, 'student');
 
-  const img = await loadImageSource(file);
-  const canvas = document.createElement("canvas");
-  canvas.width = TARGET_WIDTH;
-  canvas.height = TARGET_HEIGHT;
-  const ctx = canvas.getContext("2d");
+  const driveUploadUrl =
+    (typeof window !== 'undefined' && window.__TOPSCORE_DRIVE_UPLOAD_URL) ||
+    (typeof localStorage !== 'undefined' && localStorage.getItem('topscore_drive_upload_url')) ||
+    '';
 
-  const ratio = img.width / img.height;
-  const targetRatio = TARGET_WIDTH / TARGET_HEIGHT;
-
-  let sx, sy, sWidth, sHeight;
-  if (ratio > targetRatio) {
-    sHeight = img.height;
-    sWidth = img.height * targetRatio;
-    sx = (img.width - sWidth) / 2;
-    sy = 0;
-  } else {
-    sWidth = img.width;
-    sHeight = img.width / targetRatio;
-    sx = 0;
-    sy = (img.height - sHeight) * 0.35;
-  }
-
-  ctx.drawImage(img, sx, sy, sWidth, sHeight, 0, 0, TARGET_WIDTH, TARGET_HEIGHT);
-
-  // Convert canvas to WebP Blob
-  let blob = await new Promise(r => canvas.toBlob(r, 'image/webp', QUALITY));
-  if (!blob) {
-    // Fallback to jpeg blob if webp blob creation unsupported
-    blob = await new Promise(r => canvas.toBlob(r, 'image/jpeg', QUALITY));
-  }
-
-  // Attempt upload to Supabase Storage 'student-avatars'
-  try {
-    let getSupabase;
+  if (driveUploadUrl) {
     try {
-      const mod = await import('../supabase.js?v=20261103_v105');
-      getSupabase = mod.getSupabase;
-    } catch (_) {
-      const mod = await import('../supabase.js');
-      getSupabase = mod.getSupabase;
-    }
-
-    const sb = await getSupabase();
-    const cleanId = String(studentId || 'temp_' + Date.now()).replace(/[^a-zA-Z0-9_-]/g, '_');
-    const ext = blob?.type === 'image/jpeg' ? 'jpeg' : 'webp';
-    const fileName = `student_${cleanId}_${Date.now()}.${ext}`;
-
-    const { error: uploadErr } = await sb.storage
-      .from('student-avatars')
-      .upload(fileName, blob, {
-        contentType: blob?.type || 'image/webp',
-        upsert: true
+      const driveSecret =
+        (typeof window !== 'undefined' && window.__TOPSCORE_DRIVE_UPLOAD_SECRET) ||
+        (typeof localStorage !== 'undefined' && localStorage.getItem('topscore_drive_upload_secret')) ||
+        '';
+      const res = await fetch(driveUploadUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({
+          secret: driveSecret,
+          action: 'uploadPhoto',
+          institution: meta.institution || 'CEC',
+          program: meta.program || '',
+          batch: meta.batch || '',
+          studentName: meta.studentName || String(studentId || 'student_' + Date.now()),
+          base64: compressedDataUrl,
+          mimeType: compressedDataUrl.startsWith('data:image/webp') ? 'image/webp' : 'image/jpeg',
+          overwrite: true
+        })
       });
-
-    if (uploadErr) {
-      console.warn('[AvatarEngine] Supabase storage upload failed, falling back to compressed dataUrl:', uploadErr.message);
-      return await processAndCompressAvatar(file, 'student');
+      const json = await res.json();
+      if (json && json.ok && json.photoUrl) {
+        return json.photoUrl;
+      }
+      console.warn('[AvatarEngine] Drive upload returned non-ok response, using compressed dataUrl:', json);
+    } catch (err) {
+      console.warn('[AvatarEngine] Drive upload error, using compressed dataUrl:', err);
     }
-
-    const { data: pubData } = sb.storage.from('student-avatars').getPublicUrl(fileName);
-    return pubData.publicUrl;
-  } catch (err) {
-    console.warn('[AvatarEngine] Storage error, falling back to compressed dataUrl:', err);
-    return await processAndCompressAvatar(file, 'student');
   }
+
+  return compressedDataUrl;
 }
 
 /**
