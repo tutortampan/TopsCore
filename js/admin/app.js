@@ -3,6 +3,7 @@ import { escapeHtml, escHtml, showToast, showLoading, hideLoading, getGrade, cal
 import { computeUnifiedScore, computeTopicPassLevel, detectClassDiscipline, isVocabularyClass, isManualEvaluationClass, isCbtEvaluationClass } from '../grading.js?v=20261106_v160';
 import { fetchClassTestSettings, updateTestPassingScore, saveClassTestSettings, formatMatrixStudentName, renderSmartStudentName, adminApplyForgiven, logAuditEvent, calculateAutoDurationMinutes } from '../api.js?v=20261125_v688';
 import { getSvgIcon } from '../svg-icons.js?v=20261114_v487';
+import { renderEnglishArea } from './english-area.js?v=20261201_v2';
 
 if (typeof window !== 'undefined') {
   window.showToast = showToast;
@@ -439,6 +440,7 @@ if (typeof window !== 'undefined') {
     // ——— ABCD Primary Architecture Section Titles ———
     const sectionTitles = {
       dashboard: 'Attendance',
+      'english-area': 'English Area',
       organization: 'Board',
       board: 'Board',
       curriculum: 'Curriculum & Level Master',
@@ -455,7 +457,7 @@ if (typeof window !== 'undefined') {
 
     // ABCD 4-Domain Mapping
     const sectionDomainMap = {
-      dashboard: 'ADMIN', organization: 'ADMIN', board: 'ADMIN',
+      dashboard: 'ADMIN', 'english-area': 'ADMIN', organization: 'ADMIN', board: 'ADMIN',
       'classes-hub': 'ADMIN', curriculum: 'ADMIN',
       'exam-rules': 'ADMIN', 'exam_rules': 'ADMIN', 'assessment-rules': 'ADMIN', 'assessment_rules': 'ADMIN', 'assessment-matrix': 'ADMIN',
       institutions: 'BOARD', students: 'BOARD', alumni: 'BOARD', 'import-students': 'BOARD', 'student-registration': 'BOARD', 'students-registration': 'BOARD', 'progress-view': 'BOARD',
@@ -525,6 +527,11 @@ if (typeof window !== 'undefined') {
       'curriculum': 'classes-hub',
       'class-system': 'classes-hub',
       'discipline-governance': 'classes-hub',
+      'exam-rules': 'classes-hub',
+      'exam_rules': 'classes-hub',
+      'assessment-rules': 'classes-hub',
+      'assessment_rules': 'classes-hub',
+      'assessment-matrix': 'classes-hub',
       'curriculum-org': 'organization',
       'classes': 'class-hub',
       'class': 'class-hub',
@@ -651,6 +658,15 @@ if (typeof window !== 'undefined') {
           window._selectedClassId = params.class_id;
           try { localStorage.setItem('topscore_selected_class_id', params.class_id); } catch(_) {}
         }
+      } else if (targetSec === 'classes-hub') {
+        const isExamRulesAlias = ['exam-rules', 'exam_rules', 'assessment-rules', 'assessment_rules', 'assessment-matrix'].includes(rawSec);
+        const validTabs = ['CLASSES', 'MASTER_QUOTAS', 'FORMULAS', 'EVALUATIONS_RUBRICS', 'SIMULATOR'];
+        const normalizedSub = subTab ? subTab.toUpperCase() : '';
+        const tab = isExamRulesAlias
+          ? (validTabs.includes(normalizedSub) ? normalizedSub : 'MASTER_QUOTAS')
+          : (validTabs.includes(normalizedSub) ? normalizedSub : (window._curriculumActiveTab || localStorage.getItem('topscore_admin_curriculum_tab') || 'CLASSES'));
+        window._curriculumActiveTab = tab;
+        try { localStorage.setItem('topscore_admin_curriculum_tab', tab); } catch (_) {}
       } else if (targetSec === 'vocab_vault') {
         const tab = subTab || localStorage.getItem('topscore_admin_vault_tab') || 'theme_manager';
         window._activeVaultTab = tab;
@@ -1109,6 +1125,10 @@ if (typeof window !== 'undefined') {
         const alumniItem = document.getElementById('sidebar-alumni-item');
         if (alumniItem) {
           alumniItem.style.display = (currentTenant === 'TOP') ? 'none' : '';
+        }
+        const englishAreaItem = document.getElementById('sidebar-english-area-item');
+        if (englishAreaItem) {
+          englishAreaItem.style.display = (currentTenant === 'TOP') ? 'none' : '';
         }
 
         if (!activeItems || activeItems.length === 0) {
@@ -5306,21 +5326,21 @@ if (typeof window !== 'undefined') {
 
             // Dynamic super-headers: STUDENTS DATA (2 cols: BATCH & STUDENT NAME), active themes, and OVERALL (3 cols) at the far right
             const themeStyles = {
-              'A': 'background: var(--admin-surface-subtle, #0d1424) !important; color: var(--quad-a, #ff2d87) !important;',
-              'B': 'background: var(--admin-surface-subtle, #0d1424) !important; color: var(--quad-b, #ff8c00) !important;',
-              'C': 'background: var(--admin-surface-subtle, #0d1424) !important; color: var(--quad-c, #95ff00) !important;',
-              'D': 'background: var(--admin-surface-subtle, #0d1424) !important; color: var(--quad-d, #38bdf8) !important;'
+              'A': 'background: var(--admin-header-bg, #0f172a) !important; color: #ff2d87 !important;',
+              'B': 'background: var(--admin-header-bg, #0f172a) !important; color: #ff8c00 !important;',
+              'C': 'background: var(--admin-header-bg, #0f172a) !important; color: #95ff00 !important;',
+              'D': 'background: var(--admin-header-bg, #0f172a) !important; color: #38bdf8 !important;'
             };
 
             const themeSubHeaderStyles = {
-              'A': 'background: var(--admin-surface-subtle, #0d1424) !important; color: var(--quad-a, #ff2d87) !important;',
-              'B': 'background: var(--admin-surface-subtle, #0d1424) !important; color: var(--quad-b, #ff8c00) !important;',
-              'C': 'background: var(--admin-surface-subtle, #0d1424) !important; color: var(--quad-c, #95ff00) !important;',
-              'D': 'background: var(--admin-surface-subtle, #0d1424) !important; color: var(--quad-d, #38bdf8) !important;'
+              'A': 'background: var(--admin-header-bg, #0f172a) !important; color: #ff2d87 !important;',
+              'B': 'background: var(--admin-header-bg, #0f172a) !important; color: #ff8c00 !important;',
+              'C': 'background: var(--admin-header-bg, #0f172a) !important; color: #95ff00 !important;',
+              'D': 'background: var(--admin-header-bg, #0f172a) !important; color: #38bdf8 !important;'
             };
 
             const dynamicSuperHeaders = [
-              { label: 'STUDENTS DATA', colSpan: 2, className: 'super-hdr super-hdr-identity super-hdr-students-data', style: 'background: var(--admin-surface-subtle, #0d1424) !important; color: #ffffff !important;' }
+              { label: 'STUDENTS DATA', colSpan: 2, className: 'super-hdr super-hdr-identity super-hdr-students-data', style: 'background: var(--admin-header-bg, #0f172a) !important; color: #ffffff !important;' }
             ];
 
             const themeColorClasses = {
@@ -5404,7 +5424,7 @@ if (typeof window !== 'undefined') {
                 label: `THEME ${activeThemeCode}${tName} EXAM`,
                 colSpan: activeExamHasPhrases ? 9 : 4,
                 className: `${themeColorClasses[activeThemeCode] || 'super-hdr super-hdr-theme'} super-hdr-exam super-hdr-exam-${activeThemeCode.toLowerCase()}`,
-                style: themeStyles[activeThemeCode] || 'background: var(--admin-surface-subtle, #0d1424) !important;'
+                style: themeStyles[activeThemeCode] || 'background: var(--admin-header-bg, #0f172a) !important;'
               });
             }
 
@@ -8537,6 +8557,9 @@ if (typeof window !== 'undefined') {
         window._cleanupProfileView();
         window._cleanupProfileView = null;
       }
+      if (section !== 'classes-hub') {
+        window.switchCurriculumTab = null;
+      }
       if (section !== 'tests') {
         const d1 = document.getElementById('tac-pacing-drawer');
         if (d1) d1.remove();
@@ -8606,6 +8629,9 @@ if (typeof window !== 'undefined') {
 
       try {
         switch(section.toLowerCase()) {
+          case 'english-area':
+            await renderEnglishArea(area);
+            break;
           case 'board':
           case 'organization':
           case 'curriculum-org':
@@ -8613,8 +8639,38 @@ if (typeof window !== 'undefined') {
             break;
           case 'curriculum':
           case 'classes-hub':
-            await renderClassesHub(area);
+          case 'exam-rules':
+          case 'exam_rules':
+          case 'assessment-rules':
+          case 'assessment_rules':
+          case 'assessment-matrix': {
+            const curriculumTabs = [
+              { id: 'CLASSES',             icon: getSvgIcon('layers', 14), label: 'Classes & Standards' },
+              { id: 'MASTER_QUOTAS',       icon: getSvgIcon('grid', 14),   label: 'Master Quotas & Points', val: 18, valColor: 'var(--grade-star)' },
+              { id: 'FORMULAS',            icon: getSvgIcon('award', 14),  label: 'Scoring Formulas',       val: 8,  valColor: 'var(--grade-b)' },
+              { id: 'EVALUATIONS_RUBRICS', icon: getSvgIcon('book', 14),   label: 'Evaluations & Rubrics',  val: 17, valColor: 'var(--quad-a)' },
+              { id: 'SIMULATOR',           icon: getSvgIcon('play', 14),   label: 'Live Grade Simulator',   val: 'TEST', valColor: 'var(--primary-tactical)' }
+            ];
+            let activeCurrTab = window._curriculumActiveTab || localStorage.getItem('topscore_admin_curriculum_tab') || 'CLASSES';
+            const renderUnifiedCurriculumTab = async (tabId) => {
+              activeCurrTab = tabId;
+              window._curriculumActiveTab = tabId;
+              try { localStorage.setItem('topscore_admin_curriculum_tab', tabId); } catch (_) {}
+              if (window.setTopbarTabs) {
+                window.setTopbarTabs(curriculumTabs, tabId, 'window.switchCurriculumTab');
+              }
+              if (tabId === 'CLASSES') {
+                await renderClassesHub(area);
+              } else {
+                await renderExamRules(area, tabId);
+              }
+            };
+            window.switchCurriculumTab = async (tabId) => {
+              await renderUnifiedCurriculumTab(tabId);
+            };
+            await renderUnifiedCurriculumTab(activeCurrTab);
             break;
+          }
           case 'institutions':
           case 'batches':
             return window.loadSection ? window.loadSection('organization') : renderCurriculum(area);
@@ -8740,13 +8796,6 @@ if (typeof window !== 'undefined') {
           case 'system_glossary':
           case 'glossary':
             await renderSystemGlossary(area);
-            break;
-          case 'exam-rules':
-          case 'exam_rules':
-          case 'assessment-rules':
-          case 'assessment_rules':
-          case 'assessment-matrix':
-            await renderExamRules(area);
             break;
           case 'student-registration':
           case 'students-registration':

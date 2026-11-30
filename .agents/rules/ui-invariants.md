@@ -133,7 +133,7 @@ The admin workspace (`admin.html`) strictly enforces a single-screen `100vh` vie
 ### 1.5.6 Strict Zero-Pill & Zero-Box Inline Status Tag Invariant
 - **Eradication of Boxed Tags**: Tag status inline (seperti `(Cross-Class)`, `(Same Class)`, `(Repeat - 130)`, `(Alumni - 131)`) **MUTLAK DILARANG KERAS MENGGUNAKAN BORDER KOTAK, OUTLINE SQUIRCLE, ATAU LATAR BELAKANG PILL CAPSULE**.
 - **Pure Typography Inline Standard**: Tag status murni berupa teks tebal berbobot `font-weight: 600–700` dengan ukuran baku `font-size: 12px !important;` yang menempel rapi di sebelah nama siswa atau label grup:
-  - **Repeat**: Warna Oranye (`#FF8C00` / `var(--quad-b)`), contoh: `Suke Ajai (Repeat - 130)`.
+  - **Repeat**: Warna adaptif tema via `var(--repeat-tag-color)` (**Cyan `#38bdf8`** di Dark/Navy Mode, **Navy `#131C31`** di Light Mode), contoh: `Suke Ajai (Repeat - 130)`.
   - **Alumni**: Warna Ungu (`#c084fc` / `var(--grade-star)`), contoh: `Siti Qori' Atun Hizbaeni (Alumni - 131)`.
   - **Cross-Class**: Warna Oranye (`#FF8C00` / `var(--quad-b)`), contoh: `Duplicate Group 1 — Name: "..." (Cross-Class)`.
   - **Same Class**: Warna Cyan (`#38bdf8` / `var(--primary-tactical)`), contoh: `Duplicate Group 1 — Name: "..." (Same Class)`.
@@ -223,7 +223,15 @@ TopsCore LMS strictly governs typography through a pure Single-Font Architecture
 1. **`Inter`** (`--font-sans` / `--fm-font-sans` / `--font-display` / `--fm-font-display`):
    - **Exclusive Typeface**: The font **`Inter`** (`'Inter', sans-serif`) is the single authoritative typeface used throughout the entire application for all headers, titles, cards, hero metrics, datagrids, form controls, and CTAs.
    - **Eradication of Outfit**: The previous font `Outfit` is completely eradicated and forbidden from all parts of the system.
-   - **Weight Hierarchy**: Visual contrast and hierarchy are established exclusively through weights (`500` Medium for normal table data cells, `600` SemiBold for student names and sticky identifier columns, `700` Bold for table headers, sub-headers, labels, and CTA buttons, `800` Extra Bold for super-headers, card headers, and modal titles, `900` Black for brand hero titles and KPI landmarks).
+   - **Adaptive 3-Tier Weight Hierarchy (Optical Halation Compensation SSOT)**: Visual contrast and hierarchy are strictly standardized into **3 role-based weight tiers** via CSS tokens (`--fw-body`, `--fw-strong`, `--fw-title`) to compensate for optical halation on dark surfaces and white-surround thinning on light surfaces:
+     - **Dark Mode (`[data-theme="dark"]` / `[data-theme="navy"]`) — `400 · 600 · 800`**:
+       - `--fw-body: 400` (Regular — body text, descriptions, metadata, timestamps, normal table cells)
+       - `--fw-strong: 600` (SemiBold — student names, sticky identifier columns, scores, grades, table headers, labels, badges, CTA buttons)
+       - `--fw-title: 800` (ExtraBold — page titles, workspace headers, super-headers, card/modal titles, hero KPIs, brand titles)
+     - **Light Mode (`[data-theme="light"]`) — `500 · 700 · 900`**:
+       - `--fw-body: 500` (Medium — body text, descriptions, metadata, timestamps, normal table cells)
+       - `--fw-strong: 700` (Bold — student names, sticky identifier columns, scores, grades, table headers, labels, badges, CTA buttons)
+       - `--fw-title: 900` (Black — page titles, workspace headers, super-headers, card/modal titles, hero KPIs, brand titles)
 2. **`JetBrains Mono` / Monospace** (`--font-mono` / `--fm-font-mono`):
    - **Role**: Technical, Security & Audit Data only (PIN verification displays, raw UUIDs, JSON logs).
 
@@ -331,7 +339,7 @@ Sistem TopsCore LMS secara resmi hanya mendukung **2 Tema Baku** (`Light` dan `D
 | **Row / Inset / Input** (`--bg-inset`) | `#F8FAFC` (Slate-50) | `#0F172A` (Inset Navy) |
 | **Sel Read-Only / Terkunci** | Latar `#F1F5F9` · Teks `#64748B` | Latar `#0B1120` · Teks `#64748B` |
 | **Teks Utama & Sekunder** | Utama `#0F172A` · Muted `#475569` | Utama `#F8FAFC` · Muted `#94A3B8` |
-| **Aksen Link / Lokasi** | `#0284C7` (Dark Tactical Cyan) | `#38BDF8` (Tactical Cyan) |
+| **Aksen Cyan Adaptif** (`--cyan-adaptive`) | **Navy (`#131C31`)** pada surface terang (`#FFFFFF` / `#F1F5F9` — body tabel, isi card, modal) · Tetap **Cyan (`#38BDF8`)** di atas chrome gelap (`thead`, `tfoot`, Sidebar, Topbar, Sub Panel) | **Cyan (`#38BDF8`)** di seluruh surface |
 | **Chrome (Sidebar, Topbar, Sub Panel, Dock)** | **Navy (`#131C31`)**, teks `#FFFFFF` | **Native Navy (`#0F172A`)**, teks `#FFFFFF` |
 | **Gaya Kartu Data Admin** | **Opsi B**: Header strip **Navy (`#131C31`)** teks `#FFFFFF` + Body **Putih (`#FFFFFF`)** | **Opsi A**: Body **Navy (`#131C31`)** + garis aksen atas `3px` |
 | **Sel Nilai & Grade di Tabel** | Sel **Putih (`#FFFFFF`)** + teks Grade kalibrasi kontras tinggi (`#15803D`, `#4D7C0F`, `#B45309`, `#C2410C`, `#DC2626`) | Latar sel mengikuti tabel + warna Grade Vault asli |

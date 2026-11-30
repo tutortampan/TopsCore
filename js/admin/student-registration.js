@@ -65,7 +65,7 @@ async function renderUnifiedRegistrationView(container, rootArea) {
     if (!list || list.length === 0) {
       return `
         <tr>
-          <td colspan="7">
+          <td colspan="6">
             <div class="smart-empty-state">
               <span class="smart-empty-icon">${getSvgIcon('users', 32)}</span>
               <div class="smart-empty-title">No students registered yet</div>
@@ -75,9 +75,8 @@ async function renderUnifiedRegistrationView(container, rootArea) {
         </tr>
       `;
     }
-    return list.map((s, idx) => `
+    return list.map((s) => `
       <tr>
-        <td style="text-align: center; color: var(--fm-text-muted);">${idx + 1}</td>
         <td>${escapeHtml(s.institutions?.name || '—')}</td>
         <td>${escapeHtml(s.programs?.name || '—')}</td>
         <td>${escapeHtml(s.batches?.name || '—')}</td>
@@ -251,7 +250,6 @@ async function renderUnifiedRegistrationView(container, rootArea) {
           <table class="data-table" style="width: 100%;">
             <thead>
               <tr>
-                <th style="width: 38px; text-align: center;">#</th>
                 <th>INSTITUTION</th>
                 <th>PROGRAM</th>
                 <th>BATCH</th>
@@ -289,7 +287,6 @@ async function renderUnifiedRegistrationView(container, rootArea) {
           <table class="data-table" style="width: 100%;">
             <thead>
               <tr>
-                <th style="width: 38px; text-align: center;">#</th>
                 <th>INSTITUTION</th>
                 <th>PROGRAM</th>
                 <th>BATCH</th>
@@ -620,7 +617,6 @@ async function renderUnifiedRegistrationView(container, rootArea) {
     if (!tbody) return;
     tbody.innerHTML = parsedStudents.map(s => `
       <tr style="${s.status === 'error' ? 'background: rgba(239, 68, 68, 0.08);' : ''}">
-        <td style="text-align: center; color: var(--fm-text-muted);">${s.no}</td>
         <td>${escapeHtml(s.instName)}</td>
         <td>${escapeHtml(s.progName)}</td>
         <td>${escapeHtml(s.batchName)}</td>

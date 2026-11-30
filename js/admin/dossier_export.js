@@ -24,11 +24,10 @@ export function exportStudentDossier(studentData, educationList = [], skillsList
     : '<div style="color:var(--admin-text-muted, #94a3b8); font-style:italic;">No skill competencies recorded.</div>';
 
   const testRowsHtml = testList && testList.length > 0
-    ? testList.map((a, idx) => {
+    ? testList.map((a) => {
         const scoreColor = typeof getGradeColorByScore === 'function' ? getGradeColorByScore(a.score ?? 0) : '#0f172a';
         return `
           <tr>
-            <td style="text-align:center; color:#64748b; font-weight:600;">${idx + 1}</td>
             <td style="font-weight:700; color:#0f172a;">${escapeHtml(a.title || 'Test')}</td>
             <td style="text-align:center;"><span style="font-size: 12px; font-weight:700; color:#475569;">${escapeHtml(a.type || 'Exam')}</span></td>
             <td style="text-align:center; color:#64748b; font-size: 12px;">${escapeHtml(a.date || '—')}</td>
@@ -38,7 +37,7 @@ export function exportStudentDossier(studentData, educationList = [], skillsList
           </tr>
         `;
       }).join('')
-    : '<tr><td colspan="7" style="text-align:center; padding:20px; color:var(--admin-text-muted, #94a3b8);">No official test history recorded.</td></tr>';
+    : '<tr><td colspan="6" style="text-align:center; padding:20px; color:var(--admin-text-muted, #94a3b8);">No official test history recorded.</td></tr>';
 
   const htmlContent = `<!DOCTYPE html>
 <html lang="en">
@@ -318,7 +317,6 @@ export function exportStudentDossier(studentData, educationList = [], skillsList
       <table class="dossier-table">
         <thead>
           <tr>
-            <th style="width:28px; text-align:center;">#</th>
             <th>TEST TITLE</th>
             <th style="width:65px; text-align:center;">TYPE</th>
             <th style="width:85px; text-align:center;">DATE</th>

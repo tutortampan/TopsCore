@@ -569,103 +569,97 @@ export async function renderAuditLog(area) {
 
 export async function renderDataHealth(container) {
   container.innerHTML = `
-    <div class="section-header d-flex justify-between align-center flex-wrap gap-2 mb-4">
-      <div>
-        <h2 class="section-title text-gradient">Data Health &amp; Connectivity (Pillar D)</h2>
-        <p class="section-subtitle">Real-time database connectivity, WebSocket latency monitoring, storage metrics, and relational integrity diagnostics</p>
-      </div>
-      <div class="d-flex align-center gap-2" id="sync-heartbeat-badge">
-        <span class="heartbeat-dot pulse-emerald" id="health-heartbeat-dot"></span>
-        <span class="text-xs fw-700" id="health-heartbeat-text" style="color:var(--grade-a);">Supabase Live</span>
-      </div>
-    </div>
-
-    <!-- Real-Time Metrics Dashboard -->
-    <div class="grid mb-4" style="grid-template-columns:repeat(auto-fit, minmax(220px, 1fr));gap:1rem;">
-      <div class="antigravity-card p-4">
-        <div class="d-flex justify-between align-center mb-2">
+    <div style="display:flex;flex-direction:column;gap:10px;width:100%;">
+    <!-- Real-Time Metrics Dashboard (4 Columns) -->
+    <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(220px, 1fr));gap:10px;">
+      <div class="antigravity-card" style="padding:10px;display:flex;flex-direction:column;gap:4px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
           <span class="text-xs text-muted text-uppercase fw-700">WebSocket / DB Latency</span>
-          <button class="btn btn-ghost btn-xs" id="btn-ping-latency" title="Measure latency" style="display:inline-flex;align-items:center;gap:4px;">${getSvgIcon('activity', 12)} Ping</button>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <span class="heartbeat-dot pulse-emerald" id="health-heartbeat-dot"></span>
+            <span class="text-xs fw-700" id="health-heartbeat-text" style="color:var(--grade-a);">Live</span>
+            <button class="btn btn-ghost btn-xs" id="btn-ping-latency" title="Measure latency" style="display:inline-flex;align-items:center;gap:4px;height:30px;padding:0 10px;">${getSvgIcon('activity', 12)} Ping</button>
+          </div>
         </div>
-        <div style="font-size: 20px;font-weight:700;color:#38bdf8;" id="metric-latency">Measuring...</div>
-        <div class="text-xs text-muted mt-1" id="metric-latency-desc">Testing roundtrip response</div>
+        <div style="font-size:20px;font-weight:var(--fw-title,800);color:#38bdf8;" id="metric-latency">Measuring...</div>
+        <div class="text-xs text-muted" id="metric-latency-desc">Testing roundtrip response</div>
       </div>
 
-      <div class="antigravity-card p-4">
-        <div class="text-xs text-muted text-uppercase fw-700 mb-2">Storage Usage (Transient Blobs)</div>
-        <div style="font-size: 20px;font-weight:700;color:var(--clr-success);" id="metric-storage">0.00 MB</div>
-        <div class="text-xs text-muted mt-1">Zero audio blobs persisted (Low-Egress)</div>
+      <div class="antigravity-card" style="padding:10px;display:flex;flex-direction:column;gap:4px;">
+        <div class="text-xs text-muted text-uppercase fw-700">Storage Usage (Transient Blobs)</div>
+        <div style="font-size:20px;font-weight:var(--fw-title,800);color:var(--clr-success);" id="metric-storage">0.00 MB</div>
+        <div class="text-xs text-muted">Zero audio blobs persisted (Low-Egress)</div>
       </div>
 
-      <div class="antigravity-card p-4">
-        <div class="text-xs text-muted text-uppercase fw-700 mb-2">Active Students</div>
-        <div style="font-size: 20px;font-weight:700;color:var(--admin-text-main, #f8fafc);" id="metric-students">&mdash;</div>
-        <div class="text-xs text-muted mt-1">Enrolled &amp; active records</div>
+      <div class="antigravity-card" style="padding:10px;display:flex;flex-direction:column;gap:4px;">
+        <div class="text-xs text-muted text-uppercase fw-700">Active Students</div>
+        <div style="font-size:20px;font-weight:var(--fw-title,800);color:var(--admin-text-main, #f8fafc);" id="metric-students">&mdash;</div>
+        <div class="text-xs text-muted">Enrolled &amp; active records</div>
       </div>
 
-      <div class="antigravity-card p-4">
-        <div class="text-xs text-muted text-uppercase fw-700 mb-2">Tests &amp; Attempts</div>
-        <div style="font-size: 20px;font-weight:700;color:var(--admin-text-main, #f8fafc);" id="metric-Tests">&mdash;</div>
-        <div class="text-xs text-muted mt-1" id="metric-attempts-desc">Test attempts logged</div>
+      <div class="antigravity-card" style="padding:10px;display:flex;flex-direction:column;gap:4px;">
+        <div class="text-xs text-muted text-uppercase fw-700">Tests &amp; Attempts</div>
+        <div style="font-size:20px;font-weight:var(--fw-title,800);color:var(--admin-text-main, #f8fafc);" id="metric-Tests">&mdash;</div>
+        <div class="text-xs text-muted" id="metric-attempts-desc">Test attempts logged</div>
       </div>
     </div>
 
     <!-- 3 Relational Diagnostic Panels -->
-    <div class="grid" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(300px, 1fr)); gap:10px;">
+    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(300px, 1fr)); gap:10px;">
 
       <!-- Panel 1: Students Duplicate Engine -->
-      <div class="antigravity-card p-4" style="display:flex;flex-direction:column;justify-content:space-between;height:100%;border-radius:8px;">
-        <div>
-          <div style="display:flex;align-items:center;gap:0.75rem;margin-bottom:0.75rem;">
-            <div style="background:rgba(59,130,246,0.12);color:#60a5fa;padding:0.5rem;border-radius:8px;display:flex;align-items:center;justify-content:center;">${getSvgIcon('users', 24)}</div>
+      <div class="antigravity-card" style="padding:10px;display:flex;flex-direction:column;justify-content:space-between;gap:10px;height:100%;border-radius:8px;">
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <div style="background:rgba(59,130,246,0.12);color:#38bdf8;padding:8px;border-radius:8px;display:flex;align-items:center;justify-content:center;">${getSvgIcon('users', 20)}</div>
             <div>
-              <h3 style="font-weight:700;margin:0 0 2px 0;font-size: 16px;">Student Profile Duplicates</h3>
+              <h3 style="font-weight:var(--fw-title,800);margin:0;font-size:16px;color:var(--admin-text-main, #f8fafc);">Student Profile Duplicates</h3>
               <div class="text-xs text-muted">Identical names within the same batch</div>
             </div>
           </div>
-          <p style="font-size: 12px;color:var(--clr-text-2);line-height:1.4;margin:0 0 1rem 0;">
+          <p style="font-size:12px;color:var(--clr-text-2);line-height:1.4;margin:0;">
             Detect students registered under duplicate records. Safely merge duplicate profiles, transferring historical attempts to the authoritative ID.
           </p>
         </div>
-        <button class="btn btn-primary btn-sm" id="btn-health-scan-students" style="width:100%;height:30px;font-size:12px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:6px;">
+        <button class="btn btn-primary btn-sm" id="btn-health-scan-students" style="width:100%;height:30px;font-size:12px;font-weight:var(--fw-strong,600);display:inline-flex;align-items:center;justify-content:center;gap:6px;">
           ${getSvgIcon('search', 14)} Scan Students
         </button>
       </div>
 
       <!-- Panel 2: Question Duplicate Engine -->
-      <div class="antigravity-card p-4" style="display:flex;flex-direction:column;justify-content:space-between;height:100%;border-radius:8px;">
-        <div>
-          <div style="display:flex;align-items:center;gap:0.75rem;margin-bottom:0.75rem;">
-            <div style="background:rgba(250,204,21,0.12);color:var(--grade-c);padding:0.5rem;border-radius:8px;display:flex;align-items:center;justify-content:center;">${getSvgIcon('zap', 24)}</div>
+      <div class="antigravity-card" style="padding:10px;display:flex;flex-direction:column;justify-content:space-between;gap:10px;height:100%;border-radius:8px;">
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <div style="background:rgba(250,204,21,0.12);color:var(--grade-c);padding:8px;border-radius:8px;display:flex;align-items:center;justify-content:center;">${getSvgIcon('zap', 20)}</div>
             <div>
-              <h3 style="font-weight:700;margin:0 0 2px 0;font-size: 16px;">Question Bank Duplicates</h3>
+              <h3 style="font-weight:var(--fw-title,800);margin:0;font-size:16px;color:var(--admin-text-main, #f8fafc);">Question Bank Duplicates</h3>
               <div class="text-xs text-muted">Duplicate text or order conflicts</div>
             </div>
           </div>
-          <p style="font-size: 12px;color:var(--clr-text-2);line-height:1.4;margin:0 0 1rem 0;">
+          <p style="font-size:12px;color:var(--clr-text-2);line-height:1.4;margin:0;">
             Identify duplicate questions across the centralized question bank or within the same test to maintain question uniqueness.
           </p>
         </div>
-        <button class="btn btn-warning btn-sm" id="btn-health-scan-questions" style="width:100%;height:30px;font-size:12px;font-weight:700;color:#000;display:inline-flex;align-items:center;justify-content:center;gap:6px;">
+        <button class="btn btn-warning btn-sm" id="btn-health-scan-questions" style="width:100%;height:30px;font-size:12px;font-weight:var(--fw-strong,600);display:inline-flex;align-items:center;justify-content:center;gap:6px;">
           ${getSvgIcon('search', 14)} Scan Questions
         </button>
       </div>
 
       <!-- Panel 3: Orphaned Records & Integrity Scanner -->
-      <div class="antigravity-card p-4" style="display:flex;flex-direction:column;justify-content:space-between;height:100%;border-radius:8px;">
-        <div>
-          <div style="display:flex;align-items:center;gap:0.75rem;margin-bottom:0.75rem;">
-            <div style="background:rgba(16,185,129,0.12);color:var(--grade-a);padding:0.5rem;border-radius:8px;display:flex;align-items:center;justify-content:center;">${getSvgIcon('shield', 24)}</div>
+      <div class="antigravity-card" style="padding:10px;display:flex;flex-direction:column;justify-content:space-between;gap:10px;height:100%;border-radius:8px;">
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <div style="background:rgba(16,185,129,0.12);color:var(--grade-a);padding:8px;border-radius:8px;display:flex;align-items:center;justify-content:center;">${getSvgIcon('shield', 20)}</div>
             <div>
-              <h3 style="font-weight:700;margin:0 0 2px 0;font-size: 16px;">Orphaned Records &amp; Integrity</h3>
+              <h3 style="font-weight:var(--fw-title,800);margin:0;font-size:16px;color:var(--admin-text-main, #f8fafc);">Orphaned Records &amp; Integrity</h3>
               <div class="text-xs text-muted">Audits relational foreign keys &amp; integrity</div>
             </div>
           </div>
-          <p style="font-size: 12px;color:var(--clr-text-2);line-height:1.4;margin:0 0 1rem 0;">
-            Audit foreign key integrity. Identify unlinked attempt answers, progress records missing students, and Tests with dangling references.
+          <p style="font-size:12px;color:var(--clr-text-2);line-height:1.4;margin:0;">
+            Audit foreign key integrity. Identify unlinked attempt answers, progress records missing students, and tests with dangling references.
           </p>
         </div>
-        <button class="btn btn-tactical btn-sm" id="btn-health-scan-orphans" style="width:100%;height:30px;font-size:12px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:6px;">
+        <button class="btn btn-tactical btn-sm" id="btn-health-scan-orphans" style="width:100%;height:30px;font-size:12px;font-weight:var(--fw-strong,600);display:inline-flex;align-items:center;justify-content:center;gap:6px;">
           ${getSvgIcon('search', 14)} Scan Integrity
         </button>
       </div>
@@ -673,30 +667,30 @@ export async function renderDataHealth(container) {
     </div>
 
     <!-- Dedicated Maintenance Card: Test Engine Recalibration -->
-    <div class="antigravity-card p-5 mt-4" id="card-test-recalibration" style="border: 1px solid rgba(245, 158, 11, 0.25);">
-      <div class="d-flex justify-between align-center flex-wrap gap-2 mb-3">
-        <div class="d-flex align-center gap-3">
-          <div style="background: rgba(245, 158, 11, 0.12); padding: 0.5rem; border-radius: 10px; line-height: 1; color: var(--grade-c);">${getSvgIcon('zap', 20)}</div>
+    <div class="antigravity-card" id="card-test-recalibration" style="padding:10px;display:flex;flex-direction:column;gap:10px;border:1px solid rgba(245, 158, 11, 0.35);">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <div style="background:rgba(245, 158, 11, 0.12);padding:8px;border-radius:8px;line-height:1;color:var(--grade-c);display:flex;align-items:center;">${getSvgIcon('zap', 20)}</div>
           <div>
-            <h3 style="font-weight: 700; margin: 0 0 2px 0; font-size: 16px;">Test Engine Recalibration</h3>
-            <p class="text-xs text-muted" style="margin: 0;">
+            <h3 style="font-weight:var(--fw-title,800);margin:0;font-size:16px;color:var(--admin-text-main, #f8fafc);">Test Engine Recalibration</h3>
+            <p class="text-xs text-muted" style="margin:0;">
               Recalculate historical submitted student attempts after updating questions, adding multiple correct answers (separated by <code>;</code> or <code>|</code>), or enabling hyphen tolerance
             </p>
           </div>
         </div>
-        <span class="badge badge-warning" style="font-weight: 700; font-size: 12px;">Domain D Maintenance</span>
+        <span class="badge badge-warning" style="font-weight:var(--fw-strong,600);font-size:12px;">Domain D Maintenance</span>
       </div>
 
-      <div class="d-flex align-center gap-3 flex-wrap mt-3" style="background: rgba(255, 255, 255, 0.02); padding: 10px; border-radius: 8px; border: 1px solid rgba(255, 255, 255, 0.06);">
-        <div style="flex: 1; min-width: 260px;">
-          <label class="form-label text-xs fw-700 text-muted mb-1" style="display: block;">Select Target Test</label>
-          <select class="form-control" id="recalibrator-Test-select" style="height: 40px;">
-            <option value="">&mdash; Choose an Test to Recalibrate &mdash;</option>
+      <div style="display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap;background:var(--admin-surface-subtle, rgba(255, 255, 255, 0.02));padding:10px;border-radius:8px;border:1px solid var(--admin-border-subtle, rgba(255, 255, 255, 0.08));">
+        <div style="flex:1;min-width:260px;">
+          <label class="form-label text-xs fw-700 text-muted" style="display:block;margin-bottom:4px;">Select Target Test</label>
+          <select class="form-control" id="recalibrator-Test-select" style="height:40px;">
+            <option value="">&mdash; Choose a Test to Recalibrate &mdash;</option>
           </select>
         </div>
-        <div class="d-flex gap-2 align-end" style="padding-top: 20px;">
-          <button class="btn btn-primary" id="btn-preview-recal" disabled style="height: 40px;">${getSvgIcon('search', 14)} Preview Recalibration</button>
-          <button class="btn btn-tactical" id="btn-apply-recal" disabled style="height: 40px; font-weight: 700;">${getSvgIcon('zap', 14)} Apply Recalibration</button>
+        <div style="display:flex;gap:10px;align-items:center;">
+          <button class="btn btn-primary" id="btn-preview-recal" disabled style="height:40px;">${getSvgIcon('search', 14)} Preview Recalibration</button>
+          <button class="btn btn-tactical" id="btn-apply-recal" disabled style="height:40px;font-weight:var(--fw-strong,600);">${getSvgIcon('zap', 14)} Apply Recalibration</button>
         </div>
       </div>
 
@@ -1159,127 +1153,122 @@ export async function renderSettings(area) {
   const maxAudioSecs = settings.ai_max_audio_duration_seconds || localStorage.getItem('ai_max_audio_duration_seconds') || '180';
 
   area.innerHTML = `
-    <div style="height:calc(100vh - 160px); max-height:100%; width:100%; overflow-y:auto; overflow-x:hidden; box-sizing:border-box;">
-    <div class="section-header mb-3">
-      <h2 class="section-title text-gradient">Site Settings &amp; API Cost Guard (Pillar D)</h2>
-      <p class="section-subtitle">Platform configuration, API key vault, security credentials, and AI token bankruptcy prevention limits</p>
-    </div>
-
+    <div style="height:100%; max-height:100%; width:100%; overflow-y:auto; overflow-x:hidden; box-sizing:border-box;">
     <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(360px, 1fr));gap:10px;align-items:start;">
 
       <!-- 1. The Cost Guard Engine Card (Crucial) -->
-      <div class="antigravity-card p-5" style="border-color:rgba(255,0,0,0.3);box-shadow:0 20px 40px rgba(255,0,0,0.08);">
-        <div style="display:flex;align-items:center;gap:0.75rem;margin-bottom:1rem;">
-          <div style="color:var(--grade-e);display:flex;align-items:center;">${getSvgIcon('shield', 22)}</div>
+      <div class="antigravity-card" style="padding:10px;display:flex;flex-direction:column;gap:10px;border-color:rgba(255,0,0,0.3);">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <div style="color:var(--grade-e);display:flex;align-items:center;">${getSvgIcon('shield', 20)}</div>
           <div>
-            <h3 style="font-size: 16px;margin:0;color:var(--grade-e);font-weight:700;">The Cost Guard Engine</h3>
+            <h3 style="font-size:16px;margin:0;color:var(--grade-e);font-weight:var(--fw-title,800);">The Cost Guard Engine</h3>
             <div class="text-xs text-muted">Global AI Token Bankruptcy Defense</div>
           </div>
         </div>
-        <p class="text-xs text-muted mb-3" style="line-height:1.4;">
-          Strict safety throttles to eliminate infinite looping and runaway LLM token bills. Configured values are broadcast globally to all student Testination sessions.
+        <p class="text-xs text-muted" style="margin:0;line-height:1.4;">
+          Strict safety throttles to eliminate infinite looping and runaway LLM token bills. Configured values are broadcast globally to all student exam sessions.
         </p>
 
-        <div class="form-group mb-3">
+        <div class="form-group" style="margin:0;">
           <label class="form-label text-sm fw-600">Global Cooldown Limit (Seconds)</label>
           <input class="form-control" type="number" id="setting-ai_cooldown" value="${escapeHtml(cooldownSecs)}" min="5" max="300" />
-          <div class="text-xs text-muted mt-1">Mandatory wait time between AI submissions per student (Default: 60s).</div>
+          <div class="text-xs text-muted" style="margin-top:4px;">Mandatory wait time between AI submissions per student (Default: 60s).</div>
         </div>
 
-        <div class="form-group mb-4">
+        <div class="form-group" style="margin:0;">
           <label class="form-label text-sm fw-600">Max Audio Recording Duration (Seconds)</label>
           <input class="form-control" type="number" id="setting-ai_max_audio" value="${escapeHtml(maxAudioSecs)}" min="10" max="600" />
-          <div class="text-xs text-muted mt-1">Hard ceiling for voice recordings before auto-stopping STT (Default: 180s).</div>
+          <div class="text-xs text-muted" style="margin-top:4px;">Hard ceiling for voice recordings before auto-stopping STT (Default: 180s).</div>
         </div>
 
-        <button class="btn btn-danger btn-sm w-100" id="btn-save-cost-guard" style="height:30px;font-size:12px;font-weight:700;">
+        <button class="btn btn-danger btn-sm w-100" id="btn-save-cost-guard" style="height:30px;font-size:12px;font-weight:var(--fw-strong,600);">
           ${getSvgIcon('lock', 13)} Save Cost Guard Limits
         </button>
       </div>
 
       <!-- 1.5 Test Security & Anti-Cheat Engine Card -->
-      <div class="antigravity-card p-5" style="border-color:rgba(255, 255, 0, 0.3);box-shadow:0 20px 40px rgba(255, 255, 0, 0.08);">
-        <div style="display:flex;align-items:center;gap:0.75rem;margin-bottom:1rem;">
-          <div style="color:var(--grade-c);">${getSvgIcon('shield', 22)}</div>
+      <div class="antigravity-card" style="padding:10px;display:flex;flex-direction:column;gap:10px;border-color:rgba(255, 255, 0, 0.3);">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <div style="color:var(--grade-c);display:flex;align-items:center;">${getSvgIcon('shield', 20)}</div>
           <div>
-            <h3 style="font-size: 16px;margin:0;color:var(--grade-c);font-weight:700;">Test Security &amp; Anti-Cheat Engine</h3>
+            <h3 style="font-size:16px;margin:0;color:var(--grade-c);font-weight:var(--fw-title,800);">Test Security &amp; Anti-Cheat Engine</h3>
             <div class="text-xs text-muted">Controls for exam-taking integrity</div>
           </div>
         </div>
 
-        <p class="text-xs text-muted mb-3" style="line-height:1.4;">
+        <p class="text-xs text-muted" style="margin:0;line-height:1.4;">
           Configurable anti-cheat controls to prevent tab switching and enforce exam integrity. Settings are synced dynamically to the test runner.
         </p>
 
-        <div class="form-group mb-3 d-flex justify-between align-center">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
           <div>
-            <label class="form-label text-sm fw-600 mb-0">Anti-Cheat Gating</label>
+            <label class="form-label text-sm fw-600" style="margin:0;display:block;">Anti-Cheat Gating</label>
             <div class="text-xs text-muted">Enforce blur/tab-switch lock</div>
           </div>
-          <label class="switch">
+          <label class="switch" style="flex-shrink:0;margin:0;">
             <input type="checkbox" id="setting-anti_cheat_enabled" ${settings.anti_cheat_enabled !== 'false' ? 'checked' : ''} />
             <span class="slider round"></span>
           </label>
         </div>
 
-        <div class="form-group mb-3 d-flex justify-between align-center">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
           <div>
-            <label class="form-label text-sm fw-600 mb-0">Audio Alert</label>
+            <label class="form-label text-sm fw-600" style="margin:0;display:block;">Audio Alert</label>
             <div class="text-xs text-muted">Play cheat-detection sound on violation</div>
           </div>
-          <label class="switch">
+          <label class="switch" style="flex-shrink:0;margin:0;">
             <input type="checkbox" id="setting-anti_cheat_sound" ${settings.anti_cheat_sound_enabled !== 'false' ? 'checked' : ''} />
             <span class="slider round"></span>
           </label>
         </div>
 
         <!-- Sound Type Picker -->
-        <div class="form-group mb-3" id="sound-picker-group">
-          <label class="form-label text-sm fw-600 mb-2">${getSvgIcon('volume-2', 14)} Alert Sound Style</label>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.4rem 0.8rem;">
-            ${[
-              { id: 'police_siren', icon: 'shield', label: 'Police Siren' },
-              { id: 'alarm_beep',   icon: 'volume-2', label: 'Alarm Beeps' },
-              { id: 'red_alert',    icon: 'alert-triangle', label: 'Red Alert' },
-              { id: 'buzzer',       icon: 'clock', label: 'Buzzer' },
-              { id: 'warning_tone', icon: 'alert-triangle', label: 'Warning Tone' },
-              { id: 'laser_blast',  icon: 'zap', label: 'Laser Blast' },
-              { id: 'rapid_fire',   icon: 'zap', label: 'Rapid Fire' },
-              { id: 'klaxon',       icon: 'volume-2', label: 'Klaxon' },
-              { id: 'whistle',      icon: 'activity', label: 'Whistle' },
-              { id: 'dj_drop',      icon: 'activity', label: 'DJ Drop' },
-            ].map(s => `
-              <label style="display:flex;align-items:center;gap:0.4rem;cursor:pointer;padding:0.3rem 0.5rem;border-radius:6px;border:1px solid rgba(255,255,255,0.08);background:rgba(255,255,255,0.03);transition:background 0.15s;" class="sound-opt-label">
-                <input type="radio" name="anti_cheat_sound_type" value="${s.id}" ${(settings.anti_cheat_sound_type || 'police_siren') === s.id ? 'checked' : ''} style="accent-color:var(--grade-c);" />
-                <span style="color:var(--clr-primary, #38bdf8);">${getSvgIcon(s.icon, 14)}</span>
-                <span class="text-xs fw-600">${s.label}</span>
-                <button type="button" class="btn-preview-sound" data-sound="${s.id}" title="Preview" style="margin-left:auto;background:none;border:none;cursor:pointer;font-size:12px;height:30px;min-height:30px;padding:0 8px;display:inline-flex;align-items:center;justify-content:center;opacity:0.7;" tabindex="-1">▶</button>
-              </label>`).join('')}
+        <div class="form-group" id="sound-picker-group" style="margin:0;">
+          <label class="form-label text-sm fw-600" for="setting-anti_cheat_sound_type" style="margin-bottom:6px;display:flex;align-items:center;gap:6px;">${getSvgIcon('volume-2', 14)} Alert Sound Style</label>
+          <div style="display:flex;align-items:center;gap:10px;">
+            <select class="form-control" id="setting-anti_cheat_sound_type" style="flex:1;">
+              ${(() => {
+                const soundOptions = [
+                  { id: 'police_siren', label: 'Police Siren' },
+                  { id: 'alarm_beep',   label: 'Alarm Beeps' },
+                  { id: 'red_alert',    label: 'Red Alert' },
+                  { id: 'buzzer',       label: 'Buzzer' },
+                  { id: 'warning_tone', label: 'Warning Tone' },
+                  { id: 'laser_blast',  label: 'Laser Blast' },
+                  { id: 'klaxon',       label: 'Klaxon' },
+                ];
+                const currentSound = soundOptions.some(s => s.id === settings.anti_cheat_sound_type)
+                  ? settings.anti_cheat_sound_type
+                  : 'police_siren';
+                return soundOptions.map(s => `<option value="${s.id}" ${currentSound === s.id ? 'selected' : ''}>${s.label}</option>`).join('');
+              })()}
+            </select>
+            <button type="button" class="btn btn-outline btn-sm" id="btn-preview-sound" title="Preview selected alert sound" style="height:40px;min-height:40px;padding:0 20px;flex-shrink:0;display:inline-flex;align-items:center;gap:6px;">▶ Preview</button>
           </div>
         </div>
 
-        <div class="form-group mb-4">
+        <div class="form-group" style="margin:0;">
           <label class="form-label text-sm fw-600">Countdown Duration (Seconds)</label>
           <input class="form-control" type="number" id="setting-anti_cheat_countdown" value="${escapeHtml(settings.anti_cheat_countdown_seconds || '10')}" min="3" max="60" />
-          <div class="text-xs text-muted mt-1">Time allowed before auto-submit on cheating (Default: 10s).</div>
+          <div class="text-xs text-muted" style="margin-top:4px;">Time allowed before auto-submit on cheating (Default: 10s).</div>
         </div>
 
-        <button class="btn btn-primary btn-sm w-100" id="btn-save-anti-cheat" style="height:30px;font-size:12px;font-weight:700;background:#7c3aed;border:1px solid var(--grade-star, #a855f7);color:#fff;">
+        <button class="btn btn-primary btn-sm w-100" id="btn-save-anti-cheat" style="height:30px;font-size:12px;font-weight:var(--fw-strong,600);">
           ${getSvgIcon('shield', 14)} Save Security Settings
         </button>
       </div>
 
       <!-- 2. Secure API Key Vault Card -->
-      <div class="antigravity-card p-5">
-        <div style="display:flex;align-items:center;gap:0.75rem;margin-bottom:1rem;">
-          <div style="color:var(--clr-primary);display:flex;align-items:center;">${getSvgIcon('lock', 22)}</div>
+      <div class="antigravity-card" style="padding:10px;display:flex;flex-direction:column;gap:10px;">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <div style="color:var(--clr-primary);display:flex;align-items:center;">${getSvgIcon('lock', 20)}</div>
           <div>
-            <h3 style="font-size: 16px;margin:0;color:var(--clr-primary);font-weight:700;">API Key Vault</h3>
+            <h3 style="font-size:16px;margin:0;color:var(--clr-primary);font-weight:var(--fw-title,800);">API Key Vault</h3>
             <div class="text-xs text-muted">Masked credentials for LLM integration</div>
           </div>
         </div>
 
-        <div class="form-group mb-3">
+        <div class="form-group" style="margin:0;">
           <label class="form-label text-sm">OpenAI API Key</label>
           <div class="input-password-wrap">
             <input class="form-control" type="password" id="vault-openai-key" value="${escapeHtml(settings.openai_api_key || '')}" placeholder="sk-..." autocomplete="new-password" />
@@ -1287,7 +1276,7 @@ export async function renderSettings(area) {
           </div>
         </div>
 
-        <div class="form-group mb-3">
+        <div class="form-group" style="margin:0;">
           <label class="form-label text-sm">Anthropic Claude API Key</label>
           <div class="input-password-wrap">
             <input class="form-control" type="password" id="vault-anthropic-key" value="${escapeHtml(settings.anthropic_api_key || '')}" placeholder="sk-ant-..." autocomplete="new-password" />
@@ -1295,7 +1284,7 @@ export async function renderSettings(area) {
           </div>
         </div>
 
-        <div class="form-group mb-4">
+        <div class="form-group" style="margin:0;">
           <label class="form-label text-sm">Google Gemini API Key</label>
           <div class="input-password-wrap">
             <input class="form-control" type="password" id="vault-gemini-key" value="${escapeHtml(settings.gemini_api_key || '')}" placeholder="AIzaSy..." autocomplete="new-password" />
@@ -1303,116 +1292,116 @@ export async function renderSettings(area) {
           </div>
         </div>
 
-        <button class="btn btn-primary btn-sm w-100" id="btn-save-vault" style="height:30px;font-size:12px;font-weight:700;background:#7c3aed;border:1px solid var(--grade-star, #a855f7);color:#fff;">
+        <button class="btn btn-primary btn-sm w-100" id="btn-save-vault" style="height:30px;font-size:12px;font-weight:var(--fw-strong,600);">
           Save API Key Vault
         </button>
       </div>
 
       <!-- 3. Global Platform Configuration Card -->
-      <div class="antigravity-card p-5">
-        <h3 style="font-size: 16px;margin-bottom:1rem;color:var(--clr-text-1);">Global Platform Configuration</h3>
+      <div class="antigravity-card" style="padding:10px;display:flex;flex-direction:column;gap:10px;">
+        <h3 style="font-size:16px;margin:0;color:var(--clr-text-1);font-weight:var(--fw-title,800);">Global Platform Configuration</h3>
 
-        <div class="form-group mb-3">
+        <div class="form-group" style="margin:0;">
           <label class="form-label text-sm">Site Name</label>
           <input class="form-control" id="setting-site_name" value="${escapeHtml(settings.site_name || 'TOPS CORE')}" />
         </div>
 
-        <div class="form-group mb-3">
+        <div class="form-group" style="margin:0;">
           <label class="form-label text-sm">Default Passing Threshold (%)</label>
           <input class="form-control" type="number" id="setting-passing_threshold" value="${escapeHtml(settings.passing_threshold || '60')}" min="0" max="100" />
-          <small class="text-xs text-muted" style="display:block;margin-top:2px;">Default institutional fallback for new classes (Standard: 60% Grade C). Active class standards are managed centrally in Curriculum & Level Master.</small>
+          <small class="text-xs text-muted" style="display:block;margin-top:4px;">Default institutional fallback for new classes (Standard: 60% Grade C). Active class standards are managed centrally in Curriculum &amp; Level Master.</small>
         </div>
 
-        <div class="form-group mb-4">
+        <div class="form-group" style="margin:0;">
           <label class="form-label text-sm">Login Background URL (Optional)</label>
           <input class="form-control" id="setting-login_background_url" value="${escapeHtml(settings.login_background_url || '')}" placeholder="https://..." />
         </div>
 
-        <button class="btn btn-secondary btn-sm w-100" id="save-settings-btn" style="height:30px;font-size:12px;font-weight:700;">
+        <button class="btn btn-secondary btn-sm w-100" id="save-settings-btn" style="height:30px;font-size:12px;font-weight:var(--fw-strong,600);">
           Save Site Settings
         </button>
       </div>
 
       <!-- 4. Security & Administrator Credentials Card -->
-      <div class="antigravity-card p-5">
-        <h3 style="font-size: 16px;margin-bottom:1rem;color:var(--clr-text-1);">Administrator Authentication</h3>
-        <p class="text-xs text-muted mb-3">Configure custom local credentials or restore default master admin access.</p>
+      <div class="antigravity-card" style="padding:10px;display:flex;flex-direction:column;gap:10px;">
+        <h3 style="font-size:16px;margin:0;color:var(--clr-text-1);font-weight:var(--fw-title,800);">Administrator Authentication</h3>
+        <p class="text-xs text-muted" style="margin:0;">Configure custom local credentials or restore default master admin access.</p>
 
-        <div class="form-group mb-3">
+        <div class="form-group" style="margin:0;">
           <label class="form-label text-sm">Master Username</label>
           <input class="form-control" value="admin" disabled style="opacity:0.7;" />
         </div>
 
-        <div class="form-group mb-4">
+        <div class="form-group" style="margin:0;">
           <label class="form-label text-sm">Custom Master Password Override</label>
           <div class="input-password-wrap">
             <input class="form-control" type="password" id="setting-custom-password" placeholder="Default: admin123" value="${escapeHtml(currentCustomPass)}" />
             <button class="input-password-toggle" type="button" data-target="setting-custom-password" title="Toggle visibility">${getSvgIcon('eye', 14)}</button>
           </div>
-          <div class="text-xs text-muted mt-1">Leave blank to use default 'admin123' master key.</div>
+          <div class="text-xs text-muted" style="margin-top:4px;">Leave blank to use default 'admin123' master key.</div>
         </div>
 
-        <button class="btn btn-secondary btn-sm w-100" id="btn-save-admin-password" style="height:30px;font-size:12px;font-weight:700;">
+        <button class="btn btn-secondary btn-sm w-100" id="btn-save-admin-password" style="height:30px;font-size:12px;font-weight:var(--fw-strong,600);">
           Update Admin Credentials
         </button>
       </div>
 
       <!-- 4b. Security & Tutor Proctor Credentials Card -->
-      <div class="antigravity-card p-5">
-        <div style="display:flex;align-items:center;gap:0.75rem;margin-bottom:1rem;">
-          <div style="color:var(--clr-primary, #38bdf8);">${getSvgIcon('lock', 22)}</div>
+      <div class="antigravity-card" style="padding:10px;display:flex;flex-direction:column;gap:10px;">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <div style="color:var(--clr-primary, #38bdf8);display:flex;align-items:center;">${getSvgIcon('lock', 20)}</div>
           <div>
-            <h3 style="font-size: 16px;margin:0;color:var(--clr-text-1);font-weight:700;">Tutor Proctor Credentials</h3>
+            <h3 style="font-size:16px;margin:0;color:var(--clr-text-1);font-weight:var(--fw-title,800);">Tutor Proctor Credentials</h3>
             <div class="text-xs text-muted">Open/Close Exam &amp; Check Rate Access</div>
           </div>
         </div>
-        <p class="text-xs text-muted mb-3">Tutor accounts are restricted strictly to opening/closing exam sessions and inspecting student rate cards.</p>
+        <p class="text-xs text-muted" style="margin:0;">Tutor accounts are restricted strictly to opening/closing exam sessions and inspecting student rate cards.</p>
 
-        <div class="form-group mb-3">
+        <div class="form-group" style="margin:0;">
           <label class="form-label text-sm">Tutor Username</label>
           <input class="form-control" value="tutor" disabled style="opacity:0.7;" />
-          <div class="text-xs text-muted mt-1">Supported aliases: tutor, guru, proctor, pengawas</div>
+          <div class="text-xs text-muted" style="margin-top:4px;">Supported aliases: tutor, guru, proctor, pengawas</div>
         </div>
 
-        <div class="form-group mb-4">
+        <div class="form-group" style="margin:0;">
           <label class="form-label text-sm">Custom Tutor Password Override</label>
           <div class="input-password-wrap">
             <input class="form-control" type="password" id="setting-tutor-password" placeholder="Default: tutor123" value="${escapeHtml(currentTutorPass)}" />
             <button class="input-password-toggle" type="button" data-target="setting-tutor-password" title="Toggle visibility">${getSvgIcon('eye', 14)}</button>
           </div>
-          <div class="text-xs text-muted mt-1">Leave blank to use default 'tutor123' master key.</div>
+          <div class="text-xs text-muted" style="margin-top:4px;">Leave blank to use default 'tutor123' master key.</div>
         </div>
 
-        <button class="btn btn-secondary btn-sm w-100" id="btn-save-tutor-password" style="height:30px;font-size:12px;font-weight:700;">
+        <button class="btn btn-secondary btn-sm w-100" id="btn-save-tutor-password" style="height:30px;font-size:12px;font-weight:var(--fw-strong,600);">
           Update Tutor Credentials
         </button>
       </div>
 
       <!-- 5. Workspace Scratchpad -->
-      <div class="antigravity-card p-5">
-        <div style="display:flex;align-items:center;gap:0.75rem;margin-bottom:1rem;">
-          <div style="color:var(--clr-primary, #38bdf8);">${getSvgIcon('edit', 22)}</div>
+      <div class="antigravity-card" style="padding:10px;display:flex;flex-direction:column;gap:10px;">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <div style="color:var(--clr-primary, #38bdf8);display:flex;align-items:center;">${getSvgIcon('edit', 20)}</div>
           <div>
-            <h3 style="font-size: 16px;margin:0;color:var(--clr-text-1);font-weight:700;">Workspace Scratchpad</h3>
+            <h3 style="font-size:16px;margin:0;color:var(--clr-text-1);font-weight:var(--fw-title,800);">Workspace Scratchpad</h3>
             <div class="text-xs text-muted">Jot down quick notes, queries, or reminders.</div>
           </div>
         </div>
-        <textarea id="admin-scratchpad" style="width: 100%; height: 160px; background: rgba(0,0,0,0.1); border: 1px solid var(--clr-border); border-radius: 8px; padding: 0.8rem; color: var(--clr-text-1); font-family: inherit; resize: none;" placeholder="Start typing..."></textarea>
+        <textarea id="admin-scratchpad" style="width:100%;height:160px;background:rgba(0,0,0,0.1);border:1px solid var(--clr-border);border-radius:8px;padding:10px;color:var(--clr-text-1);font-family:inherit;resize:none;" placeholder="Start typing..."></textarea>
       </div>
 
       <!-- 6. Danger Zone: Vocabulary Vault Master Reset -->
-      <div class="antigravity-card p-5" style="border: 1px solid rgba(255, 0, 0, 0.45); box-shadow: 0 10px 30px rgba(255, 0, 0, 0.12); background: var(--admin-bg-card, #0f172a);">
-        <div style="display:flex;align-items:center;gap:0.75rem;margin-bottom:1rem;">
-          <div style="color:var(--grade-e);">${getSvgIcon('alert-triangle', 22)}</div>
+      <div class="antigravity-card" style="padding:10px;display:flex;flex-direction:column;gap:10px;border:1px solid rgba(255, 0, 0, 0.45);background:var(--admin-bg-card, #0f172a);">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <div style="color:var(--grade-e);display:flex;align-items:center;">${getSvgIcon('alert-triangle', 20)}</div>
           <div>
-            <h3 style="font-size: 16px;margin:0;color:var(--grade-e);font-weight:700;">Danger Zone: Vocabulary Vault Reset</h3>
+            <h3 style="font-size:16px;margin:0;color:var(--grade-e);font-weight:var(--fw-title,800);">Danger Zone: Vocabulary Vault Reset</h3>
             <div class="text-xs text-muted">Master Reset for Vocabulary Vault Items</div>
           </div>
         </div>
-        <p class="text-xs text-muted mb-3" style="line-height:1.4;">
+        <p class="text-xs text-muted" style="margin:0;line-height:1.4;">
           Permanently delete all words, phrases, and topic data from the Vocabulary Vault database. This action cannot be undone. To prevent accidental mispresses, you must type <strong style="color: var(--grade-e);">RESET</strong> to confirm.
         </p>
-        <button class="btn btn-danger btn-sm w-100" id="btn-danger-reset-vault" style="font-weight:700; height: 30px; font-size:12px;">
+        <button class="btn btn-danger btn-sm w-100" id="btn-danger-reset-vault" style="font-weight:var(--fw-strong,600);height:30px;font-size:12px;">
           ${getSvgIcon('trash', 14)} Master Reset Vocabulary Vault
         </button>
       </div>
@@ -1467,164 +1456,98 @@ export async function renderSettings(area) {
 
   document.getElementById('btn-save-cost-guard')?.addEventListener('click', () => saveCostGuard(false));
 
-  // Sound Picker: show/hide custom upload group
-  area.querySelectorAll('input[name="anti_cheat_sound_type"]').forEach(radio => {
-    radio.addEventListener('change', () => {
-      const upGrp = document.getElementById('custom-sound-upload-group');
-      if (upGrp) upGrp.style.display = radio.value === 'custom' ? 'block' : 'none';
-    });
-  });
-
-  // Preview sound buttons — uses same Web Audio engine as test.js inline here
-  area.querySelectorAll('.btn-preview-sound').forEach(btn => {
-    btn.addEventListener('click', async (e) => {
-      e.preventDefault();
-      const soundId = btn.dataset.sound;
-      const customB64 = settings.anti_cheat_custom_sound_b64 || '';
-      try {
-        const ctx = new (window.AudioContext || window.webkitAudioContext)();
-        await ctx.resume();
-        const PREVIEW_SOUNDS = {
-          police_siren(c) {
-            const o = c.createOscillator(), g = c.createGain();
-            o.type = 'sawtooth'; o.frequency.value = 650; g.gain.value = 0.28;
-            const now = c.currentTime;
-            for (let i = 0; i < 6; i++) {
-              o.frequency.linearRampToValueAtTime(1250, now + i * 1 + 0.5);
-              o.frequency.linearRampToValueAtTime(650, now + i * 1 + 1.0);
-            }
-            o.connect(g); g.connect(c.destination); o.start(); o.stop(now + 3.0);
-          },
-          alarm_beep(c) {
-            const now = c.currentTime;
-            for (let i = 0; i < 5; i++) {
-              const o = c.createOscillator(), g = c.createGain();
-              o.type = 'square'; o.frequency.value = 880;
-              g.gain.setValueAtTime(0, now + i * 0.35);
-              g.gain.linearRampToValueAtTime(0.35, now + i * 0.35 + 0.02);
-              g.gain.setValueAtTime(0.35, now + i * 0.35 + 0.18);
-              g.gain.linearRampToValueAtTime(0, now + i * 0.35 + 0.22);
-              o.connect(g); g.connect(c.destination);
-              o.start(now + i * 0.35); o.stop(now + i * 0.35 + 0.25);
-            }
-          },
-          red_alert(c) {
-            const o = c.createOscillator(), g = c.createGain();
-            o.type = 'sawtooth'; g.gain.value = 0.27;
-            const now = c.currentTime;
-            for (let i = 0; i < 4; i++) {
-              const t = now + i * 0.8;
-              o.frequency.setValueAtTime(1100, t);
-              o.frequency.exponentialRampToValueAtTime(400, t + 0.64);
-            }
-            o.connect(g); g.connect(c.destination); o.start(); o.stop(now + 3.5);
-          },
-          buzzer(c) {
-            const o = c.createOscillator(), g = c.createGain();
-            o.type = 'square'; o.frequency.value = 110; g.gain.value = 0;
-            const now = c.currentTime;
-            for (let i = 0; i < 4; i++) {
-              g.gain.setValueAtTime(0.4, now + i * 0.3);
-              g.gain.setValueAtTime(0, now + i * 0.3 + 0.15);
-            }
-            o.connect(g); g.connect(c.destination); o.start(); o.stop(now + 1.4);
-          },
-          warning_tone(c) {
-            const now = c.currentTime;
-            [660, 880].forEach((freq, idx) => {
-              const o = c.createOscillator(), g = c.createGain();
-              o.type = 'sine'; o.frequency.value = freq; g.gain.value = 0;
-              const off = idx * 0.5;
-              for (let i = 0; i < 3; i++) {
-                g.gain.setValueAtTime(0, now + off + i); g.gain.linearRampToValueAtTime(0.28, now + off + i + 0.05);
-                g.gain.setValueAtTime(0.28, now + off + i + 0.38); g.gain.linearRampToValueAtTime(0, now + off + i + 0.45);
-              }
-              o.connect(g); g.connect(c.destination); o.start(); o.stop(now + 4);
-            });
-          },
-          laser_blast(c) {
-            const now = c.currentTime;
-            for (let i = 0; i < 4; i++) {
-              const o = c.createOscillator(), g = c.createGain();
-              o.type = 'sawtooth'; const t = now + i * 0.4;
-              o.frequency.setValueAtTime(1200, t); o.frequency.exponentialRampToValueAtTime(200, t + 0.3);
-              g.gain.setValueAtTime(0.3, t); g.gain.linearRampToValueAtTime(0, t + 0.32);
-              o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + 0.35);
-            }
-          },
-          rapid_fire(c) {
-            const now = c.currentTime;
-            for (let i = 0; i < 12; i++) {
-              const o = c.createOscillator(), g = c.createGain();
-              o.type = 'sawtooth'; o.frequency.value = 300 + Math.random() * 400;
-              const t = now + i * 0.12;
-              g.gain.setValueAtTime(0.3, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.1);
-              o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + 0.12);
-            }
-          },
-          klaxon(c) {
-            const now = c.currentTime;
-            for (let i = 0; i < 6; i++) {
-              const o = c.createOscillator(), g = c.createGain();
-              o.type = 'square'; o.frequency.value = i % 2 === 0 ? 220 : 180;
-              const t = now + i * 0.35;
-              g.gain.setValueAtTime(0.4, t); g.gain.setValueAtTime(0, t + 0.28);
-              o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + 0.32);
-            }
-          },
-          whistle(c) {
-            const o = c.createOscillator(), g = c.createGain();
-            o.type = 'sine'; g.gain.value = 0;
-            const now = c.currentTime;
-            for (let i = 0; i < 3; i++) {
-              const t = now + i * 0.55;
-              g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.35, t + 0.04);
-              g.gain.setValueAtTime(0.35, t + 0.3); g.gain.linearRampToValueAtTime(0, t + 0.35);
-              o.frequency.setValueAtTime(2800, t); o.frequency.linearRampToValueAtTime(3200, t + 0.175); o.frequency.linearRampToValueAtTime(2600, t + 0.35);
-            }
-            o.connect(g); g.connect(c.destination); o.start(); o.stop(now + 2);
-          },
-          dj_drop(c) {
-            const now = c.currentTime;
-            for (let i = 0; i < 4; i++) {
-              const k = c.createOscillator(), kg = c.createGain();
-              k.type = 'sine'; const t = now + i * 0.25;
-              k.frequency.setValueAtTime(150, t); k.frequency.exponentialRampToValueAtTime(40, t + 0.2);
-              kg.gain.setValueAtTime(0.6, t); kg.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
-              k.connect(kg); kg.connect(c.destination); k.start(t); k.stop(t + 0.25);
-            }
-            [220, 330, 440, 660, 880, 1100, 1320, 1760].forEach((freq, idx) => {
-              const o = c.createOscillator(), g = c.createGain();
-              o.type = 'sawtooth'; o.frequency.value = freq;
-              const t = now + 1.0 + idx * 0.08;
-              g.gain.setValueAtTime(0.25, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.35);
-              o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + 0.4);
-            });
-            [440, 550, 660].forEach(freq => {
-              const o = c.createOscillator(), g = c.createGain();
-              o.type = 'sawtooth'; o.frequency.value = freq;
-              const t = now + 1.7;
-              g.gain.setValueAtTime(0.3, t); g.gain.exponentialRampToValueAtTime(0.001, t + 1.2);
-              o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + 1.3);
-            });
-          },
-          async custom(c) {
-            if (!customB64) { PREVIEW_SOUNDS.police_siren(c); return; }
-            const binary = atob(customB64.split(',').pop());
-            const bytes = new Uint8Array(binary.length);
-            for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
-            const buffer = await c.decodeAudioData(bytes.buffer);
-            const src = c.createBufferSource();
-            src.buffer = buffer; src.connect(c.destination); src.start(); src.stop(c.currentTime + 3);
+  // Preview sound button — uses same Web Audio engine as test.js inline here
+  document.getElementById('btn-preview-sound')?.addEventListener('click', async (e) => {
+    e.preventDefault();
+    const soundId = document.getElementById('setting-anti_cheat_sound_type')?.value || 'police_siren';
+    try {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      await ctx.resume();
+      const PREVIEW_SOUNDS = {
+        police_siren(c) {
+          const o = c.createOscillator(), g = c.createGain();
+          o.type = 'sawtooth'; o.frequency.value = 650; g.gain.value = 0.28;
+          const now = c.currentTime;
+          for (let i = 0; i < 6; i++) {
+            o.frequency.linearRampToValueAtTime(1250, now + i * 1 + 0.5);
+            o.frequency.linearRampToValueAtTime(650, now + i * 1 + 1.0);
           }
-        };
-        const fn = PREVIEW_SOUNDS[soundId] || PREVIEW_SOUNDS.police_siren;
-        await fn(ctx);
-        setTimeout(() => { try { ctx.close(); } catch (_) {} }, 4000);
-      } catch (e) {
-        showToast('Preview error: ' + e.message, 'error');
-      }
-    });
+          o.connect(g); g.connect(c.destination); o.start(); o.stop(now + 3.0);
+        },
+        alarm_beep(c) {
+          const now = c.currentTime;
+          for (let i = 0; i < 5; i++) {
+            const o = c.createOscillator(), g = c.createGain();
+            o.type = 'square'; o.frequency.value = 880;
+            g.gain.setValueAtTime(0, now + i * 0.35);
+            g.gain.linearRampToValueAtTime(0.35, now + i * 0.35 + 0.02);
+            g.gain.setValueAtTime(0.35, now + i * 0.35 + 0.18);
+            g.gain.linearRampToValueAtTime(0, now + i * 0.35 + 0.22);
+            o.connect(g); g.connect(c.destination);
+            o.start(now + i * 0.35); o.stop(now + i * 0.35 + 0.25);
+          }
+        },
+        red_alert(c) {
+          const o = c.createOscillator(), g = c.createGain();
+          o.type = 'sawtooth'; g.gain.value = 0.27;
+          const now = c.currentTime;
+          for (let i = 0; i < 4; i++) {
+            const t = now + i * 0.8;
+            o.frequency.setValueAtTime(1100, t);
+            o.frequency.exponentialRampToValueAtTime(400, t + 0.64);
+          }
+          o.connect(g); g.connect(c.destination); o.start(); o.stop(now + 3.5);
+        },
+        buzzer(c) {
+          const o = c.createOscillator(), g = c.createGain();
+          o.type = 'square'; o.frequency.value = 110; g.gain.value = 0;
+          const now = c.currentTime;
+          for (let i = 0; i < 4; i++) {
+            g.gain.setValueAtTime(0.4, now + i * 0.3);
+            g.gain.setValueAtTime(0, now + i * 0.3 + 0.15);
+          }
+          o.connect(g); g.connect(c.destination); o.start(); o.stop(now + 1.4);
+        },
+        warning_tone(c) {
+          const now = c.currentTime;
+          [660, 880].forEach((freq, idx) => {
+            const o = c.createOscillator(), g = c.createGain();
+            o.type = 'sine'; o.frequency.value = freq; g.gain.value = 0;
+            const off = idx * 0.5;
+            for (let i = 0; i < 3; i++) {
+              g.gain.setValueAtTime(0, now + off + i); g.gain.linearRampToValueAtTime(0.28, now + off + i + 0.05);
+              g.gain.setValueAtTime(0.28, now + off + i + 0.38); g.gain.linearRampToValueAtTime(0, now + off + i + 0.45);
+            }
+            o.connect(g); g.connect(c.destination); o.start(); o.stop(now + 4);
+          });
+        },
+        laser_blast(c) {
+          const now = c.currentTime;
+          for (let i = 0; i < 4; i++) {
+            const o = c.createOscillator(), g = c.createGain();
+            o.type = 'sawtooth'; const t = now + i * 0.4;
+            o.frequency.setValueAtTime(1200, t); o.frequency.exponentialRampToValueAtTime(200, t + 0.3);
+            g.gain.setValueAtTime(0.3, t); g.gain.linearRampToValueAtTime(0, t + 0.32);
+            o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + 0.35);
+          }
+        },
+        klaxon(c) {
+          const now = c.currentTime;
+          for (let i = 0; i < 6; i++) {
+            const o = c.createOscillator(), g = c.createGain();
+            o.type = 'square'; o.frequency.value = i % 2 === 0 ? 220 : 180;
+            const t = now + i * 0.35;
+            g.gain.setValueAtTime(0.4, t); g.gain.setValueAtTime(0, t + 0.28);
+            o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + 0.32);
+          }
+        }
+      };
+      const fn = PREVIEW_SOUNDS[soundId] || PREVIEW_SOUNDS.police_siren;
+      await fn(ctx);
+      setTimeout(() => { try { ctx.close(); } catch (_) {} }, 4000);
+    } catch (e) {
+      showToast('Preview error: ' + e.message, 'error');
+    }
   });
 
   // 2. Save Anti-Cheat Settings
@@ -1638,8 +1561,7 @@ export async function renderSettings(area) {
     if (parseInt(countdown) > 60) countdown = '60';
 
     // Sound type selection (100% Web Audio API — zero Supabase audio storage)
-    const selectedTypeEl = area.querySelector('input[name="anti_cheat_sound_type"]:checked');
-    const soundType = (selectedTypeEl && selectedTypeEl.value !== 'custom') ? selectedTypeEl.value : 'police_siren';
+    const soundType = document.getElementById('setting-anti_cheat_sound_type')?.value || 'police_siren';
 
     try {
       const upserts = [

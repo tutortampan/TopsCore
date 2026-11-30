@@ -487,7 +487,7 @@ export async function renderClassesHub(area) {
         }
       ];
 
-      if (window.setTopbarTabs) {
+      if (window.setTopbarTabs && typeof window.switchCurriculumTab !== 'function') {
         const currentGlobalTenant = typeof window.getActiveTenant === 'function' ? window.getActiveTenant() : 'ALL';
         const visibleTenantTabs = currentGlobalTenant === 'ALL'
           ? tenantTopTabs
@@ -877,7 +877,6 @@ export async function renderClassesHub(area) {
 
         return `
           <tr style="border-bottom:1px solid rgba(255,255,255,0.05);transition:background 0.15s ease;">
-            <td class="text-center" style="font-size:12px;color:var(--fm-text-muted);font-variant-numeric:tabular-nums;padding:8px 6px;">${idx + 1}</td>
             <td class="text-center" style="font-size:12px;white-space:nowrap;padding:8px 8px;">
               <span style="font-weight:600;font-size:12px;color:var(--fm-text-primary);">${instCode}</span>
             </td>
@@ -921,7 +920,7 @@ export async function renderClassesHub(area) {
         if (!list || list.length === 0) {
           return `
             <tr>
-              <td colspan="12" style="text-align:center;padding:30px 20px;color:var(--admin-text-muted, #94a3b8);font-size:12px;">
+              <td colspan="11" style="text-align:center;padding:30px 20px;color:var(--admin-text-muted, #94a3b8);font-size:12px;">
                 No classes match the active filter or search query.
               </td>
             </tr>
@@ -1023,17 +1022,16 @@ export async function renderClassesHub(area) {
             <div class="table-wrap sticky-first" style="flex:1 1 0 !important; min-height:0 !important; max-height:100% !important; overflow-y:auto !important; overflow-x:auto !important; background:var(--admin-bg-card, #0f172a); border:1px solid rgba(255,255,255,0.12) !important; border-radius:6px; margin:0;">
               <table class="datagrid-table" style="width:100%; min-width:1355px; border-collapse:collapse; table-layout:fixed;">
                 <colgroup>
-                  <col style="width:40px;"><col style="width:75px;"><col style="width:95px;"><col style="width:55px;"><col style="width:110px;"><col style="width:170px;"><col style="width:65px;"><col style="width:185px;"><col style="width:320px;"><col style="width:80px;"><col style="width:80px;"><col style="width:80px;">
+                  <col style="width:75px;"><col style="width:95px;"><col style="width:55px;"><col style="width:110px;"><col style="width:170px;"><col style="width:65px;"><col style="width:185px;"><col style="width:320px;"><col style="width:80px;"><col style="width:80px;"><col style="width:80px;">
                 </colgroup>
                 <thead class="datagrid-thead has-super-headers" style="position:sticky; top:0; z-index:20;">
                   <tr class="datagrid-super-header-row" style="height:30px;">
-                    <th colspan="7" class="super-hdr super-hdr-divider" style="background:var(--admin-header-bg, #0b1120) !important; color:#ffffff !important; font-size:12px; font-weight:800; text-align:center; padding:5px 8px; height:30px; line-height:30px;">CURRICULUM IDENTITY</th>
+                    <th colspan="6" class="super-hdr super-hdr-divider" style="background:var(--admin-header-bg, #0b1120) !important; color:#ffffff !important; font-size:12px; font-weight:800; text-align:center; padding:5px 8px; height:30px; line-height:30px;">CURRICULUM IDENTITY</th>
                     <th colspan="2" class="super-hdr super-hdr-divider" style="background:var(--admin-header-bg, #0b1120) !important; color:var(--primary-tactical, #38bdf8) !important; font-size:12px; font-weight:800; text-align:center; padding:5px 8px; height:30px; line-height:30px;">ASSESSMENT ENGINE</th>
                     <th colspan="2" class="super-hdr super-hdr-divider" style="background:var(--admin-header-bg, #0b1120) !important; color:var(--quad-b, #ff8c00) !important; font-size:12px; font-weight:800; text-align:center; padding:5px 8px; height:30px; line-height:30px;">PASSING STANDARDS</th>
                     <th colspan="1" class="super-hdr" style="background:var(--admin-header-bg, #0b1120) !important; color:var(--grade-b, #95ff00) !important; font-size:12px; font-weight:800; text-align:center; padding:5px 8px; height:30px; line-height:30px;">READINESS</th>
                   </tr>
                   <tr class="datagrid-sub-header-row" style="height:30px;">
-                    <th style="width:40px; text-align:center; background:var(--admin-header-bg, #0b1120) !important; color:#ffffff !important; font-weight:700; font-size:12px; height:30px; line-height:30px;">NO</th>
                     <th style="width:75px; text-align:center; cursor:pointer; background:var(--admin-header-bg, #0b1120) !important; color:#ffffff !important; font-weight:700; font-size:12px; height:30px; line-height:30px;" onclick="window.sortClassesHub('institution')" title="Sort by Institution">INSTITUTION ${getSortIcon('institution')}</th>
                     <th style="width:95px; text-align:left; cursor:pointer; background:var(--admin-header-bg, #0b1120) !important; color:#ffffff !important; font-weight:700; font-size:12px; height:30px; line-height:30px;" onclick="window.sortClassesHub('program')" title="Sort by Program">PROGRAM ${getSortIcon('program')}</th>
                     <th style="width:55px; text-align:center; cursor:pointer; background:var(--admin-header-bg, #0b1120) !important; color:#ffffff !important; font-weight:700; font-size:12px; height:30px; line-height:30px;" onclick="window.sortClassesHub('level')" title="Sort by Level">LVL ${getSortIcon('level')}</th>
@@ -1058,8 +1056,16 @@ export async function renderClassesHub(area) {
 
       // Sub Panel (40px Lower Panel)
       if (window.setBottomInfobar) {
+        const currentGlobalTenant = typeof window.getActiveTenant === 'function' ? window.getActiveTenant() : 'ALL';
+        const tenantPillHtml = currentGlobalTenant === 'ALL' ? `
+          <div style="display:inline-flex; align-items:center; gap:2px; background:var(--admin-input-bg, rgba(255,255,255,0.05)); border:1px solid var(--admin-border-subtle, rgba(255,255,255,0.12)); border-radius:4px; padding:2px; margin-right:6px;">
+            <button type="button" onclick="window.switchClassesHubTenant('CEC')" style="height:24px; padding:0 8px; font-size:11px; font-weight:800; border:none; border-radius:3px; cursor:pointer; background:${activeTenant === 'CEC' ? 'rgba(255,45,135,0.2)' : 'transparent'}; color:${activeTenant === 'CEC' ? '#ff2d87' : 'var(--admin-text-muted, #94a3b8)'};">CEC (${cecClasses.length})</button>
+            <button type="button" onclick="window.switchClassesHubTenant('TOP')" style="height:24px; padding:0 8px; font-size:11px; font-weight:800; border:none; border-radius:3px; cursor:pointer; background:${activeTenant === 'TOP' ? 'rgba(56,189,248,0.2)' : 'transparent'}; color:${activeTenant === 'TOP' ? '#38bdf8' : 'var(--admin-text-muted, #94a3b8)'};">TOP (${topClasses.length})</button>
+          </div>
+        ` : '';
         const leftHtml = `
           <div style="display:flex; align-items:center; gap:8px; font-size:12px; color:var(--admin-text-main, #cbd5e1); white-space:nowrap;">
+            ${tenantPillHtml}
             <span style="font-weight:800; color:${activeTenant === 'CEC' ? '#ff2d87' : '#38bdf8'}; text-transform:uppercase;">${activeTenant} CURRICULUM:</span>
             <span><strong style="color:var(--admin-text-main, #f8fafc);">${tenantClasses.length}</strong> Classes</span>
             <span>·</span>
@@ -1079,9 +1085,6 @@ export async function renderClassesHub(area) {
             </button>
             <button type="button" class="btn btn-outline btn-sm" onclick="window.toggleClassesHubView(viewMode === 'CARDS' ? 'TABLE' : 'CARDS')" style="height:30px !important; line-height:30px !important; padding:0 10px !important; font-size:12px !important; font-weight:700; border-radius:4px; cursor:pointer; display:inline-flex; align-items:center; gap:5px; border-color:var(--admin-text-muted, #94a3b8); color:var(--admin-text-muted, #94a3b8);" title="Toggle between Cards Overview and Datagrid Matrix">
               ${getSvgIcon(viewMode === 'CARDS' ? 'grid' : 'layers', 13)} ${viewMode === 'CARDS' ? 'Table Matrix' : 'Cards View'}
-            </button>
-            <button type="button" class="btn btn-outline btn-sm" onclick="if(typeof window.loadSection==='function'){window.loadSection('exam-rules');}else{window.location.hash='#exam-rules';}" style="height:30px !important; line-height:30px !important; padding:0 10px !important; font-size:12px !important; font-weight:700; border-radius:4px; cursor:pointer; display:inline-flex; align-items:center; gap:5px; border-color:#ff2d87; color:#ff2d87;" title="View Authoritative Exam & Assessment Regulations">
-              ${getSvgIcon('award', 13)} Exam Rules ↗
             </button>
             <button type="button" class="btn btn-secondary btn-sm" id="btn-classes-hub-open-vault" onclick="window.openVocabVaultFromClassHub()" style="height:30px !important; line-height:30px !important; padding:0 10px !important; font-size:12px !important; font-weight:600; display:inline-flex; align-items:center; gap:5px; border-radius:4px; cursor:pointer;" title="Open Topic Blueprint & Vocabulary Vault">
               ${getSvgIcon('book-open', 14)} Open Vault

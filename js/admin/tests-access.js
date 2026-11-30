@@ -561,7 +561,6 @@ function renderClassRosterAttendanceTable(activeBatchStudents, sessionAttendance
 
         return `
           <tr style="border-bottom:1px solid rgba(255,255,255,0.06); transition:background 0.15s ease;" onmouseover="this.style.background='rgba(255,255,255,0.03)'" onmouseout="this.style.background='transparent'">
-            <td style="padding:6px 8px; text-align:center; color:#64748b; font-weight:700; width:40px;">${idx + 1}</td>
             <td style="padding:6px 8px; color:#ffffff; font-weight:700; font-size:12px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" title="${escapeHtml(student.name)}">
               ${typeof window.renderSmartStudentName === 'function' ? window.renderSmartStudentName(student.name) : escapeHtml(student.name)}
             </td>
@@ -597,7 +596,6 @@ function renderClassRosterAttendanceTable(activeBatchStudents, sessionAttendance
         <table class="table admin-standard-table" style="width: 100%; border-collapse: collapse; font-size: 12px; table-layout: fixed;">
           <thead>
             <tr>
-              <th style="width: 40px; padding: 6px 8px; text-align: center; color: var(--admin-text-muted, #94a3b8); position: sticky; top: 0; background: var(--admin-header-bg, #1e293b); z-index: 5;">#</th>
               <th style="width: 220px; padding: 6px 8px; text-align: left; color: var(--admin-text-muted, #94a3b8); position: sticky; top: 0; background: var(--admin-header-bg, #1e293b); z-index: 5;">STUDENT NAME</th>
               <th style="padding: 6px 8px; text-align: center; color: var(--admin-text-muted, #94a3b8); position: sticky; top: 0; background: var(--admin-header-bg, #1e293b); z-index: 5;">ATTENDANCE STATUS</th>
               <th style="width: 150px; padding: 6px 8px; text-align: center; color: var(--admin-text-muted, #94a3b8); position: sticky; top: 0; background: var(--admin-header-bg, #1e293b); z-index: 5;">EXAM PROGRESS</th>
@@ -683,10 +681,10 @@ function renderExamEligibleStudentsTable(activeTheme, activeBatchStudents, theme
     return `<th style="min-width: 78px; padding: 6px 6px; text-align: center; color: ${hdrColor}; position: sticky; top: 0; background: var(--admin-header-bg, #1e293b); z-index: 5; white-space: nowrap;" title="${escapeHtml(exTitle)}">EX-${i + 1}</th>`;
   }).join('');
 
-  const totalCols = 3 + examThemes.length;
+  const totalCols = 2 + examThemes.length;
   const rowsHtml = items.length === 0
     ? `<tr><td colspan="${totalCols}" style="padding:20px; text-align:center; color:#64748b; font-size:12px;">No students enrolled in this batch</td></tr>`
-    : items.map((item, idx) => {
+    : items.map((item) => {
         const examCellsHtml = item.examScores.map((sc, i) => {
           const th = examThemes[i];
           const isActiveCol = isSameExamCol(th);
@@ -704,7 +702,6 @@ function renderExamEligibleStudentsTable(activeTheme, activeBatchStudents, theme
 
         return `
           <tr style="border-bottom:1px solid rgba(255,255,255,0.06); transition:background 0.15s ease;" onmouseover="this.style.background='rgba(255,255,255,0.03)'" onmouseout="this.style.background='transparent'">
-            <td style="padding:6px 6px; text-align:center; color:#64748b; font-weight:700; width:36px;">${idx + 1}</td>
             <td style="padding:6px 8px; color:#ffffff; font-weight:700; font-size:12px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" title="${escapeHtml(item.student.name)}">${escapeHtml(item.student.name)}</td>
             ${examCellsHtml}
             <td style="padding:6px 8px; color:${item.detailColor}; font-weight:600; font-size:12px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" title="${escapeHtml(item.detail)}">${escapeHtml(item.detail)}</td>
@@ -726,7 +723,6 @@ function renderExamEligibleStudentsTable(activeTheme, activeBatchStudents, theme
         <table class="table admin-standard-table" style="width: 100%; border-collapse: collapse; font-size: 12px;">
           <thead>
             <tr>
-              <th style="width: 36px; padding: 6px 6px; text-align: center; color: var(--admin-text-muted, #94a3b8); position: sticky; top: 0; background: var(--admin-header-bg, #1e293b); z-index: 5;">#</th>
               <th style="min-width: 160px; padding: 6px 8px; text-align: left; color: var(--admin-text-muted, #94a3b8); position: sticky; top: 0; background: var(--admin-header-bg, #1e293b); z-index: 5;">STUDENT NAME</th>
               ${examHeadersHtml}
               <th style="min-width: 165px; padding: 6px 8px; text-align: left; color: var(--admin-text-muted, #94a3b8); position: sticky; top: 0; background: var(--admin-header-bg, #1e293b); z-index: 5;">ELIGIBILITY DETAIL</th>
@@ -1139,7 +1135,7 @@ export async function renderClassTestSessions(container, context = {}) {
               <table class="table" style="width:100%; border-collapse:collapse; font-size:12px; display:table; margin:0; table-layout:fixed;">
                 <thead>
                   <tr style="background:var(--admin-bg-card, #0f172a); border-bottom:1.5px solid rgba(255,255,255,0.18); height:40px;">
-                    <th style="position:sticky; top:0; background:var(--admin-header-bg, #1E293B); z-index:5; padding:6px 6px; text-align:center; font-size:12px; color:#ffffff; text-transform:uppercase; font-weight:800; letter-spacing:0.05em; width:40px;">NO</th>
+                    <th style="position:sticky; top:0; background:var(--admin-header-bg, #1E293B); z-index:5; padding:6px 6px; text-align:center; font-size:12px; color:#ffffff; text-transform:uppercase; font-weight:800; letter-spacing:0.05em; width:40px;">SEL</th>
                     <th style="position:sticky; top:0; background:var(--admin-header-bg, #1E293B); z-index:5; padding:6px 10px; text-align:left; font-size:12px; color:#ffffff; text-transform:uppercase; font-weight:800; letter-spacing:0.05em;">NAME</th>
                     <th style="position:sticky; top:0; background:var(--admin-header-bg, #1E293B); z-index:5; padding:6px 8px; text-align:right; font-size:12px; color:#ffffff; text-transform:uppercase; font-weight:800; letter-spacing:0.05em; width:215px;">STATUS</th>
                   </tr>
@@ -1228,7 +1224,7 @@ export async function renderClassTestSessions(container, context = {}) {
               </colgroup>
               <thead>
                 <tr style="height:40px;">
-                  <th style="padding:6px 4px; text-align:center; font-size:12px; font-weight:700;">NO</th>
+                  <th style="padding:6px 4px; text-align:center; font-size:12px; font-weight:700;">SEL</th>
                   <th style="padding:6px 10px; text-align:left; font-size:12px; font-weight:700;">STUDENT NAME</th>
                   <th style="padding:6px 8px; text-align:right; font-size:12px; font-weight:700;">STATUS</th>
                 </tr>
@@ -2829,9 +2825,8 @@ function openThemeSessionModal(container, theme, mode, context, themesData = [])
         return `
           <tr style="border-bottom:1px solid rgba(255,255,255,0.08); transition:background 0.15s ease;" onmouseover="this.style.background='rgba(255,255,255,0.04)'" onmouseout="this.style.background='transparent'" title="${tooltipTitle}">
             <td style="padding:6px 6px; text-align:center; border-bottom:1px solid rgba(255,255,255,0.08); width:40px;">
-              <label style="display:flex; align-items:center; justify-content:center; gap:10px; ${cursorStyle} margin:0;">
+              <label style="display:flex; align-items:center; justify-content:center; ${cursorStyle} margin:0;">
                 <input type="checkbox" class="open-student-checkbox" value="${s.id}" ${isChecked ? 'checked' : ''} ${disabledAttr} style="width:15px; height:20px; accent-color:var(--primary-tactical); ${cursorStyle}">
-                <span style="font-variant-numeric:tabular-nums; color:var(--admin-text-muted, #94a3b8); font-weight:400; font-family:var(--fm-font-sans, 'Inter', sans-serif); font-size:12px;">${idx + 1}</span>
               </label>
             </td>
             <td style="padding:6px 10px; text-align:left; border-bottom:1px solid rgba(255,255,255,0.08); color:${selectable ? '#ffffff' : '#cbd5e1'}; font-weight:400; font-family:var(--fm-font-sans, 'Inter', sans-serif); font-size:12px; white-space:nowrap;">
@@ -3233,9 +3228,8 @@ function openThemeLateModal(container, theme, context) {
       return `
         <tr style="border-bottom:1px solid rgba(255,255,255,0.08); transition:background 0.15s ease;" onmouseover="this.style.background='rgba(255,255,255,0.04)'" onmouseout="this.style.background='transparent'">
           <td style="padding:6px 6px; text-align:center; border-bottom:1px solid rgba(255,255,255,0.08); width:40px;">
-            <label style="display:flex; align-items:center; justify-content:center; gap:10px; cursor:pointer; margin:0;">
+            <label style="display:flex; align-items:center; justify-content:center; cursor:pointer; margin:0;">
               <input type="checkbox" class="late-student-checkbox" value="${s.id}" ${isChecked ? 'checked' : ''} style="width:15px; height:20px; accent-color:var(--primary-tactical); cursor:pointer;">
-              <span style="font-variant-numeric:tabular-nums; color:var(--admin-text-muted, #94a3b8); font-weight:400; font-family:var(--fm-font-sans, 'Inter', sans-serif); font-size:12px;">${idx + 1}</span>
             </label>
           </td>
           <td style="padding:6px 10px; text-align:left; border-bottom:1px solid rgba(255,255,255,0.08); color:#ffffff; font-weight:400; font-family:var(--fm-font-sans, 'Inter', sans-serif); font-size:12px; white-space:nowrap;">

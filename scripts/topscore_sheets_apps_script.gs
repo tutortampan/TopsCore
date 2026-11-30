@@ -1,177 +1,361 @@
 /**
  * TopsCore LMS — Google Drive & Google Sheets Master Setup + Web App API
- * Phase 1 (Non-Destructive)
- *
- * Cara Pakai:
- * 1. Buka https://script.google.com -> New Project -> tempel seluruh isi file ini.
- * 2. Jalankan fungsi `setupTopsCoreDrive()` sekali (klik Run & beri izin akses Drive/Sheets).
- *    - Otomatis membuat folder `TopsCore_LMS/` + `TopsCore_Photos/CEC` & `TOP`
- *    - Otomatis membuat 4 file: `CEC-Members`, `CEC-Alumni`, `TOP-Students`, `TOP-Alumni`
- *    - Mengisi seluruh tab, header Tema Light (#1e293b), warna tab ABCD, kolom tersembunyi, dan rumus otomatis.
- * 3. Deploy -> New deployment -> Web app (Execute as: Me, Who has access: Anyone).
- * 4. Set Script Property `TOPSCORE_API_SECRET` untuk keamanan endpoint.
+ * Architecture v2 (Institution -> Program -> Batch Folders + 2-Tier Super/Sub Headers)
  */
 
 const TOPSCORE_FOLDER_NAME = 'TopsCore Database';
-const PHOTOS_FOLDER_NAME = 'TopsCore_Photos';
-
-const FILE_NAMES = {
-  CEC_ACTIVE: 'CEC-Members',
-  CEC_ALUMNI: 'CEC-Alumni',
-  TOP_ACTIVE: 'TOP-Students',
-  TOP_ALUMNI: 'TOP-Alumni'
-};
 
 const LIGHT_THEME = {
   HEADER_BG: '#1e293b',
   HEADER_TEXT: '#f8fafc',
+  SUBHEADER_BG: '#334155',
+  SUBHEADER_TEXT: '#f8fafc',
   ROW_EVEN: '#ffffff',
   ROW_ODD: '#f1f5f9',
   PILLAR_A: '#ff2d87', // Admin / Attendance / Schedule / English Area
-  PILLAR_B: '#FF8C00', // Batch / Students
+  PILLAR_B: '#FF8C00', // Batch / Students / Batches
   PILLAR_C: '#95FF00', // Class / Grades / Vocab
   PILLAR_D: '#38bdf8'  // Data / Tutors / Audit
 };
 
-/**
- * Definisi Tab untuk File Aktif (CEC-Members & TOP-Students)
- */
-function getTabDefinitions(isCec, isAlumni) {
+// ============================================================
+// 2-TIER HEADER DEFINITIONS (Row 1 = Super Header, Row 2 = Sub Header)
+// ============================================================
+
+function getMasterTabDefinitions() {
+  return [
+    {
+      name: 'Batches',
+      color: LIGHT_THEME.PILLAR_B,
+      freezeRows: 2,
+      freezeCols: 6,
+      hiddenCols: [1], // id
+      superGroups: [
+        { label: 'BATCH IDENTITY', span: 6 },
+        { label: 'STATUS & ACCESS', span: 4 }
+      ],
+      headers: [
+        'id', 'No', 'Institution', 'Program', 'Batch', 'Current Level',
+        'Students', 'Status', 'Folder Link', 'Spreadsheet Link'
+      ],
+      keys: [
+        'id', 'no', 'institution', 'program', 'batch', 'current_level',
+        'students', 'status', 'folder_url', 'sheet_url'
+      ]
+    },
+    {
+      name: 'Tutors',
+      color: LIGHT_THEME.PILLAR_D,
+      freezeRows: 2,
+      freezeCols: 4,
+      hiddenCols: [1], // id
+      superGroups: [
+        { label: 'TUTOR IDENTITY', span: 4 },
+        { label: 'TUTOR DETAILS', span: 4 }
+      ],
+      headers: [
+        'id', 'No', 'Photo', 'Full Name', 'Gender', 'Specialty', 'Status', 'Photo URL'
+      ],
+      keys: [
+        'id', 'no', 'photo_preview', 'full_name', 'gender', 'specialty', 'status', 'photo_url'
+      ]
+    },
+    {
+      name: 'Schedule & Venue',
+      color: LIGHT_THEME.PILLAR_A,
+      freezeRows: 2,
+      freezeCols: 5,
+      hiddenCols: [1], // id
+      superGroups: [
+        { label: 'CLASS IDENTITY', span: 5 },
+        { label: 'SCHEDULE & VENUE', span: 6 },
+        { label: 'METRICS & THRESHOLDS', span: 7 }
+      ],
+      headers: [
+        'id', 'No', 'Level', 'Code', 'Class Name',
+        'Day', 'Start', 'End', 'Duration', 'Room', 'Tutor',
+        'Students', 'Rate', 'Status', 'Mode', 'Passing Score (%)', 'Max Points', 'Min Points'
+      ],
+      keys: [
+        'id', 'no', 'level', 'code', 'class_name',
+        'day', 'start_time', 'end_time', 'duration', 'room', 'tutor',
+        'students', 'rate', 'status', 'mode', 'passing_score', 'max_points', 'min_points'
+      ]
+    },
+    {
+      name: 'Audit',
+      color: LIGHT_THEME.PILLAR_D,
+      freezeRows: 2,
+      freezeCols: 0,
+      hiddenCols: [],
+      superGroups: [
+        { label: 'SYSTEM AUDIT LOG', span: 5 }
+      ],
+      headers: ['Timestamp', 'Actor', 'Action', 'Target', 'Summary'],
+      keys: ['timestamp', 'actor', 'action', 'target', 'summary']
+    },
+    {
+      name: 'English Area',
+      color: LIGHT_THEME.PILLAR_A,
+      freezeRows: 2,
+      freezeCols: 4,
+      hiddenCols: [1],
+      superGroups: [
+        { label: 'STUDENTS DATA', span: 4 },
+        { label: 'WEEK 1', span: 7 },
+        { label: 'WEEK 2', span: 7 },
+        { label: 'WEEK 3', span: 7 },
+        { label: 'WEEK 4', span: 7 },
+        { label: 'SUMMARY & LEDGER', span: 5 }
+      ],
+      headers: [
+        'student_id', 'Batch', 'Level', 'Student Name',
+        'Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat',
+        'Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat',
+        'Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat',
+        'Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat',
+        'Total Violation', 'Total Fines', 'Paid', 'Debt', 'Recorded By'
+      ],
+      keys: [
+        'student_id', 'batch', 'level', 'student_name',
+        'w1_d0', 'w1_d1', 'w1_d2', 'w1_d3', 'w1_d4', 'w1_d5', 'w1_d6',
+        'w2_d0', 'w2_d1', 'w2_d2', 'w2_d3', 'w2_d4', 'w2_d5', 'w2_d6',
+        'w3_d0', 'w3_d1', 'w3_d2', 'w3_d3', 'w3_d4', 'w3_d5', 'w3_d6',
+        'w4_d0', 'w4_d1', 'w4_d2', 'w4_d3', 'w4_d4', 'w4_d5', 'w4_d6',
+        'total_violation', 'total_fines', 'paid', 'debt', 'recorded_by'
+      ]
+    }
+  ];
+}
+
+function getBatchTabDefinitions(isCec) {
+  const days = [];
+  const dayKeys = [];
+  for (let d = 1; d <= 20; d++) {
+    const lbl = 'Day ' + (d < 10 ? '0' + d : String(d));
+    const k = 'D' + (d < 10 ? '0' + d : String(d));
+    days.push(lbl);
+    dayKeys.push(k);
+  }
+
   const tabs = [
     {
       name: 'Students',
       color: LIGHT_THEME.PILLAR_B,
-      freezeRows: 1,
+      freezeRows: 2,
       freezeCols: 9,
-      // Hide technical/noisy columns for a clean admin view:
-      // id(1), institution(3), batch_joined_at(6), photo_url(11), photo_filename(12), photo_status(13),
-      // is_active(26), is_repeat(28), original_batch(29), pin_hash(30), created_at(31), updated_at(32), deleted_at(33)
-      hiddenCols: [1, 3, 6, 11, 12, 13, 26, 28, 29, 30, 31, 32, 33],
+      hiddenCols: [1, 30, 31, 32, 33], // id, pin_hash, created_at, updated_at, deleted_at
+      superGroups: [
+        { label: 'IDENTITY', span: 7 },
+        { label: 'PHOTO & NAME', span: 2 },
+        { label: 'PERSONAL PROFILE', span: 9 },
+        { label: 'ADDRESS', span: 4 },
+        { label: 'GUARDIAN & CONTACT', span: 3 },
+        { label: 'ENROLLMENT STATUS', span: 8 }
+      ],
       headers: [
+        'id', 'NIS', 'Institution', 'Program', 'Batch', 'Joined Date', 'Level',
+        'Photo', 'Full Name', 'Nickname', 'Photo URL', 'Photo Filename', 'Photo Status', 'Gender', 'Birth Place', 'Birth Date', 'Age', 'Education',
+        'Province', 'City', 'District', 'Village',
+        'Phone', 'Parent Name', 'Parent Phone',
+        'Active', 'Status', 'Repeat', 'Original Batch', 'pin_hash', 'created_at', 'updated_at', 'deleted_at'
+      ],
+      keys: [
         'id', 'nis', 'institution', 'program', 'batch', 'batch_joined_at', 'level',
-        'photo_preview', 'name', 'nickname', 'photo_url', 'photo_filename', 'photo_status',
-        'gender', 'birth_place', 'birth_date', 'age', 'education',
+        'photo_preview', 'name', 'nickname', 'photo_url', 'photo_filename', 'photo_status', 'gender', 'birth_place', 'birth_date', 'age', 'education',
         'province', 'city', 'district', 'village',
         'phone', 'parent_name', 'parent_phone',
-        'is_active', 'program_status', 'is_repeat', 'original_batch',
-        'pin_hash', 'created_at', 'updated_at', 'deleted_at'
+        'is_active', 'program_status', 'is_repeat', 'original_batch', 'pin_hash', 'created_at', 'updated_at', 'deleted_at'
       ]
     },
     {
       name: 'Daily Attendance',
       color: LIGHT_THEME.PILLAR_A,
-      freezeRows: 1,
-      freezeCols: 6,
-      hiddenCols: [1, 2], // id, student_id
+      freezeRows: 2,
+      freezeCols: 8,
+      hiddenCols: [1, 2],
+      superGroups: [
+        { label: 'STUDENT & CLASS', span: 8 },
+        { label: 'MEETING ATTENDANCE', span: 20 },
+        { label: 'SUMMARY', span: 5 }
+      ],
       headers: [
         'id', 'student_id', 'No', 'Batch', 'Level', 'Student Name', 'Class Name', 'Tutor',
-        'D01', 'D02', 'D03', 'D04', 'D05', 'D06', 'D07', 'D08', 'D09', 'D10',
-        'D11', 'D12', 'D13', 'D14', 'D15', 'D16', 'D17', 'D18', 'D19', 'D20',
+        ...days,
+        'Present', 'Late', 'Excused', 'Absent', 'Rate'
+      ],
+      keys: [
+        'id', 'student_id', 'No', 'Batch', 'Level', 'Student Name', 'Class Name', 'Tutor',
+        ...dayKeys,
         'P', 'L', 'E', 'A', 'Rate'
       ]
     },
     {
       name: 'Recap Attendance',
       color: LIGHT_THEME.PILLAR_A,
-      freezeRows: 1,
-      freezeCols: 6,
-      hiddenCols: [1], // student_id
+      freezeRows: 2,
+      freezeCols: 5,
+      hiddenCols: [1],
+      superGroups: [
+        { label: 'STUDENT', span: 5 },
+        { label: 'WEEKLY ATTENDANCE', span: 4 },
+        { label: 'SUBJECT ATTENDANCE RATE', span: 5 },
+        { label: 'TOTAL SUMMARY', span: 5 }
+      ],
       headers: [
         'student_id', 'No', 'Batch', 'Level', 'Student Name',
         'Week 1', 'Week 2', 'Week 3', 'Week 4',
         'Vocabulary Rate', 'Storytelling Rate', 'Grammar Rate', 'Speaking Rate',
-        isCec ? 'Basic/GFS/Pron Rate' : 'Program Rate',
+        isCec ? 'Basic / GFS / Pron Rate' : 'Program Rate',
         'Present', 'Late', 'Excused', 'Absent', 'Overall Rate'
+      ]
+    },
+    {
+      name: 'English Area',
+      color: LIGHT_THEME.PILLAR_A,
+      freezeRows: 2,
+      freezeCols: 6,
+      hiddenCols: [1, 2],
+      superGroups: [
+        { label: 'STUDENT', span: 6 },
+        { label: 'DISCIPLINE LEDGER', span: 9 }
+      ],
+      headers: [
+        'id', 'student_id', 'No', 'Batch', 'Level', 'Student Name',
+        'Date', 'Room', 'Tutor', 'Word Count', 'Fine Amount', 'Paid Amount', 'Debt', 'Payment Method', 'Paid At'
       ]
     }
   ];
-
-  if (!isAlumni) {
-    tabs.push({
-      name: 'Schedule & Venue',
-      color: LIGHT_THEME.PILLAR_A,
-      freezeRows: 1,
-      freezeCols: 5,
-      hiddenCols: [1], // id
-      headers: [
-        'id', 'No', 'Level', 'Code', 'Class Name', 'Day', 'Start', 'End', 'Duration',
-        'Room', 'Tutor', 'Students', 'Rate', 'Status', 'Mode',
-        'Passing Score (%)', 'Maximum Points', 'Minimum Points'
-      ]
-    });
-  }
-
-  tabs.push({
-    name: 'English Area',
-    color: LIGHT_THEME.PILLAR_A,
-    freezeRows: 1,
-    freezeCols: 6,
-    hiddenCols: [1, 2], // id, student_id
-    headers: [
-      'id', 'student_id', 'No', 'Batch', 'Level', 'Student Name',
-      'Date', 'Room', 'Tutor', 'Word Count', 'Fine Amount', 'Paid Amount', 'Debt', 'Payment Method', 'Paid At'
-    ]
-  });
 
   if (isCec) {
     tabs.push(
       {
         name: '1st Step Grades',
         color: LIGHT_THEME.PILLAR_C,
-        freezeRows: 1,
-        freezeCols: 6,
-        hiddenCols: [1], // student_id
+        freezeRows: 2,
+        freezeCols: 5,
+        hiddenCols: [1],
+        superGroups: [
+          { label: 'STUDENT', span: 5 },
+          { label: 'PLACEMENT', span: 3 },
+          { label: 'VOCABULARY', span: 7 },
+          { label: 'STORYTELLING', span: 6 },
+          { label: 'GRAMMAR', span: 4 },
+          { label: 'SPEAKING', span: 4 },
+          { label: 'BASIC ENGLISH', span: 2 },
+          { label: 'STEP 1 SUMMARY', span: 3 }
+        ],
         headers: [
           'student_id', 'No', 'Batch', 'Level', 'Student Name',
+          'Interview', 'Vocab', 'Grammar',
+          'Week 1', 'Week 2', 'Week 3', 'Week 4', 'Exam', 'Score', 'Grade',
+          'EX-1', 'EX-2', 'EX-3', 'EX-4', 'Score', 'Grade',
+          'EX-1', 'EX-2', 'Score', 'Grade',
+          'EX-1', 'EX-2', 'Score', 'Grade',
+          'Score', 'Grade',
+          'Avg', 'Grade', 'Status'
+        ],
+        keys: [
+          'student_id', 'No', 'Batch', 'Level', 'Student Name',
           'PT Interview', 'PT Vocab', 'PT Grammar',
-          'Vocab W1', 'Vocab W2', 'Vocab W3', 'Vocab W4', 'Vocab Exam', 'Vocab Score', 'Vocab Grade',
+          'Vocab Week 1', 'Vocab Week 2', 'Vocab Week 3', 'Vocab Week 4', 'Vocab Exam', 'Vocab Score', 'Vocab Grade',
           'Story EX-1', 'Story EX-2', 'Story EX-3', 'Story EX-4', 'Story Score', 'Story Grade',
           'Grammar EX-1', 'Grammar EX-2', 'Grammar Score', 'Grammar Grade',
           'Speaking EX-1', 'Speaking EX-2', 'Speaking Score', 'Speaking Grade',
           'Basic Score', 'Basic Grade',
-          'Step 1 Average', 'Step 1 Grade', 'Status'
+          'Step 1 Avg', 'Step 1 Grade', 'Status'
         ]
       },
       {
         name: '2nd Step Grades',
         color: LIGHT_THEME.PILLAR_C,
-        freezeRows: 1,
-        freezeCols: 6,
+        freezeRows: 2,
+        freezeCols: 5,
         hiddenCols: [1],
+        superGroups: [
+          { label: 'STUDENT', span: 5 },
+          { label: 'PLACEMENT', span: 1 },
+          { label: 'VOCABULARY', span: 7 },
+          { label: 'STORYTELLING', span: 6 },
+          { label: 'GRAMMAR', span: 4 },
+          { label: 'SPEAKING', span: 4 },
+          { label: 'GRAMMAR FOR SPEAKING', span: 4 },
+          { label: 'STEP 2 SUMMARY', span: 3 }
+        ],
         headers: [
           'student_id', 'No', 'Batch', 'Level', 'Student Name',
+          'Step 2',
+          'Week 1', 'Week 2', 'Week 3', 'Week 4', 'Exam', 'Score', 'Grade',
+          'EX-1', 'EX-2', 'EX-3', 'EX-4', 'Score', 'Grade',
+          'EX-1', 'EX-2', 'Score', 'Grade',
+          'EX-1', 'EX-2', 'Score', 'Grade',
+          'EX-1', 'EX-2', 'Score', 'Grade',
+          'Avg', 'Grade', 'Status'
+        ],
+        keys: [
+          'student_id', 'No', 'Batch', 'Level', 'Student Name',
           'PT Step 2',
-          'Vocab W1', 'Vocab W2', 'Vocab W3', 'Vocab W4', 'Vocab Exam', 'Vocab Score', 'Vocab Grade',
+          'Vocab Week 1', 'Vocab Week 2', 'Vocab Week 3', 'Vocab Week 4', 'Vocab Exam', 'Vocab Score', 'Vocab Grade',
           'Story EX-1', 'Story EX-2', 'Story EX-3', 'Story EX-4', 'Story Score', 'Story Grade',
           'Grammar EX-1', 'Grammar EX-2', 'Grammar Score', 'Grammar Grade',
           'Speaking EX-1', 'Speaking EX-2', 'Speaking Score', 'Speaking Grade',
           'GFS EX-1', 'GFS EX-2', 'GFS Score', 'GFS Grade',
-          'Step 2 Average', 'Step 2 Grade', 'Status'
+          'Step 2 Avg', 'Step 2 Grade', 'Status'
         ]
       },
       {
         name: '3rd Step Grades',
         color: LIGHT_THEME.PILLAR_C,
-        freezeRows: 1,
-        freezeCols: 6,
+        freezeRows: 2,
+        freezeCols: 5,
         hiddenCols: [1],
+        superGroups: [
+          { label: 'STUDENT', span: 5 },
+          { label: 'VOCABULARY', span: 7 },
+          { label: 'STORYTELLING', span: 6 },
+          { label: 'GRAMMAR', span: 4 },
+          { label: 'SPEAKING', span: 4 },
+          { label: 'PRONUNCIATION', span: 4 },
+          { label: 'STEP 3 SUMMARY', span: 3 }
+        ],
         headers: [
           'student_id', 'No', 'Batch', 'Level', 'Student Name',
-          'Vocab W1', 'Vocab W2', 'Vocab W3', 'Vocab W4', 'Vocab Exam', 'Vocab Score', 'Vocab Grade',
+          'Week 1', 'Week 2', 'Week 3', 'Week 4', 'Exam', 'Score', 'Grade',
+          'EX-1', 'EX-2', 'EX-3', 'EX-4', 'Score', 'Grade',
+          'EX-1', 'EX-2', 'Score', 'Grade',
+          'EX-1', 'EX-2', 'Score', 'Grade',
+          'EX-1', 'EX-2', 'Score', 'Grade',
+          'Avg', 'Grade', 'Status'
+        ],
+        keys: [
+          'student_id', 'No', 'Batch', 'Level', 'Student Name',
+          'Vocab Week 1', 'Vocab Week 2', 'Vocab Week 3', 'Vocab Week 4', 'Vocab Exam', 'Vocab Score', 'Vocab Grade',
           'Story EX-1', 'Story EX-2', 'Story EX-3', 'Story EX-4', 'Story Score', 'Story Grade',
           'Grammar EX-1', 'Grammar EX-2', 'Grammar Score', 'Grammar Grade',
           'Speaking EX-1', 'Speaking EX-2', 'Speaking Score', 'Speaking Grade',
           'Pronunciation EX-1', 'Pronunciation EX-2', 'Pronunciation Score', 'Pronunciation Grade',
-          'Step 3 Average', 'Step 3 Grade', 'Status'
+          'Step 3 Avg', 'Step 3 Grade', 'Status'
         ]
       },
       {
         name: 'Final Evaluation',
         color: LIGHT_THEME.PILLAR_C,
-        freezeRows: 1,
-        freezeCols: 6,
+        freezeRows: 2,
+        freezeCols: 5,
         hiddenCols: [1],
+        superGroups: [
+          { label: 'STUDENT', span: 5 },
+          { label: 'PART 1: FINAL EXAM', span: 6 },
+          { label: 'PART 2: FINAL PRACTICE', span: 6 },
+          { label: 'FINAL RESULT & CERTIFICATE', span: 5 }
+        ],
         headers: [
+          'student_id', 'No', 'Batch', 'Level', 'Student Name',
+          'Fluency (25)', 'Pronunciation (25)', 'Idea / Content (25)', 'Grammar (25)', 'Score', 'Grade',
+          'Fluency (25)', 'Pronunciation (25)', 'Grammar (25)', 'Comprehension (25)', 'Score', 'Grade',
+          'Final Avg', 'Final Grade', 'Status', 'Certificate Predicate', 'Certificate No'
+        ],
+        keys: [
           'student_id', 'No', 'Batch', 'Level', 'Student Name',
           'P1 Fluency (25)', 'P1 Pronunciation (25)', 'P1 Idea/Content (25)', 'P1 Grammar (25)', 'Final Exam Score', 'Final Exam Grade',
           'P2 Fluency (25)', 'P2 Pronunciation (25)', 'P2 Grammar (25)', 'P2 Comprehension (25)', 'Final Practice Score', 'Final Practice Grade',
@@ -183,10 +367,26 @@ function getTabDefinitions(isCec, isAlumni) {
     tabs.push({
       name: 'Grades',
       color: LIGHT_THEME.PILLAR_C,
-      freezeRows: 1,
+      freezeRows: 2,
       freezeCols: 6,
       hiddenCols: [1],
+      superGroups: [
+        { label: 'STUDENT', span: 6 },
+        { label: 'VOCABULARY', span: 2 },
+        { label: 'GRAMMAR', span: 2 },
+        { label: 'SPEAKING', span: 2 },
+        { label: 'PRACTICE', span: 2 },
+        { label: 'FINAL RESULT & CERTIFICATE', span: 5 }
+      ],
       headers: [
+        'student_id', 'No', 'Batch', 'Level', 'Student Name', 'Program',
+        'Score', 'Grade',
+        'Score', 'Grade',
+        'Score', 'Grade',
+        'Score', 'Grade',
+        'Final Avg', 'Final Grade', 'Status', 'Certificate Predicate', 'Certificate No'
+      ],
+      keys: [
         'student_id', 'No', 'Batch', 'Level', 'Student Name', 'Program',
         'Vocab Score', 'Vocab Grade',
         'Grammar Score', 'Grammar Grade',
@@ -200,10 +400,22 @@ function getTabDefinitions(isCec, isAlumni) {
   tabs.push({
     name: 'Vocab Daily & Weekly',
     color: LIGHT_THEME.PILLAR_C,
-    freezeRows: 1,
-    freezeCols: 6,
+    freezeRows: 2,
+    freezeCols: 8,
     hiddenCols: [1, 2],
+    superGroups: [
+      { label: 'STUDENT & TOPIC', span: 8 },
+      { label: 'WORDS (7x7 REPETITIONS)', span: 8 },
+      { label: 'PHRASES (7x7 REPETITIONS)', span: 8 },
+      { label: 'WEEKLY EXAM', span: 3 }
+    ],
     headers: [
+      'id', 'student_id', 'No', 'Batch', 'Level', 'Student Name', 'Week', 'Topic',
+      'Rep 1', 'Rep 2', 'Rep 3', 'Rep 4', 'Rep 5', 'Rep 6', 'Rep 7', 'Passed',
+      'Rep 1', 'Rep 2', 'Rep 3', 'Rep 4', 'Rep 5', 'Rep 6', 'Rep 7', 'Passed',
+      'Words', 'Score', 'Grade'
+    ],
+    keys: [
       'id', 'student_id', 'No', 'Batch', 'Level', 'Student Name', 'Week', 'Topic',
       'Words R1', 'Words R2', 'Words R3', 'Words R4', 'Words R5', 'Words R6', 'Words R7', 'Words Passed',
       'Phrases R1', 'Phrases R2', 'Phrases R3', 'Phrases R4', 'Phrases R5', 'Phrases R6', 'Phrases R7', 'Phrases Passed',
@@ -211,202 +423,317 @@ function getTabDefinitions(isCec, isAlumni) {
     ]
   });
 
-  if (!isAlumni) {
-    tabs.push(
-      {
-        name: 'Tutors',
-        color: LIGHT_THEME.PILLAR_D,
-        freezeRows: 1,
-        freezeCols: 4,
-        hiddenCols: [1],
-        headers: ['id', 'No', 'Photo', 'Full Name', 'Gender', 'Specialty', 'Status', 'Photo URL']
-      },
-      {
-        name: 'Audit',
-        color: LIGHT_THEME.PILLAR_D,
-        freezeRows: 1,
-        freezeCols: 0,
-        hiddenCols: [],
-        headers: ['Timestamp', 'Actor', 'Action', 'Tab Target', 'Summary']
-      }
-    );
-  }
-
   return tabs;
 }
 
-/**
- * 1-Click Idempotent Setup: Membuat folder Drive & 4 file Google Sheets dengan aman.
- */
-function setupTopsCoreDrive() {
+// ============================================================
+// FOLDER & SPREADSHEET HELPERS
+// ============================================================
+
+function getOrCreateSubfolder_(parent, name) {
+  const cleanName = String(name || '').replace(/[\\/:*?"<>|]/g, '').trim();
+  const it = parent.getFoldersByName(cleanName);
+  return it.hasNext() ? it.next() : parent.createFolder(cleanName);
+}
+
+function getRootFolder_() {
   const props = PropertiesService.getScriptProperties();
-  if (!props.getProperty('TOPSCORE_API_SECRET')) {
-    props.setProperty('TOPSCORE_API_SECRET', Utilities.getUuid().replace(/-/g, ''));
+  const id = props.getProperty('FOLDER_ROOT_ID');
+  if (id) {
+    try { return DriveApp.getFolderById(id); } catch (_) {}
+  }
+  const it = DriveApp.getFoldersByName(TOPSCORE_FOLDER_NAME);
+  const root = it.hasNext() ? it.next() : DriveApp.createFolder(TOPSCORE_FOLDER_NAME);
+  props.setProperty('FOLDER_ROOT_ID', root.getId());
+  return root;
+}
+
+function ensureBatchFolderAndPhotos_(inst, program, batch) {
+  const instClean = String(inst || 'CEC').toUpperCase() === 'TOP' ? 'TOP' : 'CEC';
+  const clean = s => String(s || '').replace(/[\\/:*?"<>|]/g, '').trim();
+  const progClean = clean(program || 'General');
+  const batchClean = clean(batch || 'General');
+
+  const progFolderName = `${instClean} ${progClean}`;
+  const batchFolderName = `${progFolderName} ${batchClean}`;
+  const photosFolderName = `${batchFolderName} Photos`;
+
+  const root = getRootFolder_();
+  const instFolder = getOrCreateSubfolder_(root, instClean);
+
+  // Reuse & rename legacy short-named folder if present so no duplicate folders are created
+  let progFolder = findSubfolder_(instFolder, progFolderName) || findSubfolder_(instFolder, progClean);
+  if (progFolder) {
+    if (progFolder.getName() !== progFolderName) progFolder.setName(progFolderName);
+  } else {
+    progFolder = instFolder.createFolder(progFolderName);
   }
 
-  const rootFolder = getOrCreateFolder_(DriveApp.getRootFolder(), TOPSCORE_FOLDER_NAME);
-  const photosRoot = getOrCreateFolder_(rootFolder, PHOTOS_FOLDER_NAME);
-  const cecPhotos = getOrCreateFolder_(photosRoot, 'CEC');
-  const topPhotos = getOrCreateFolder_(photosRoot, 'TOP');
+  let batchFolder = findSubfolder_(progFolder, batchFolderName) || findSubfolder_(progFolder, batchClean);
+  if (batchFolder) {
+    if (batchFolder.getName() !== batchFolderName) batchFolder.setName(batchFolderName);
+  } else {
+    batchFolder = progFolder.createFolder(batchFolderName);
+  }
 
-  props.setProperty('FOLDER_ROOT_ID', rootFolder.getId());
-  props.setProperty('FOLDER_PHOTOS_CEC_ID', cecPhotos.getId());
-  props.setProperty('FOLDER_PHOTOS_TOP_ID', topPhotos.getId());
+  let photosFolder = findSubfolder_(batchFolder, photosFolderName) || findSubfolder_(batchFolder, 'Photos');
+  if (photosFolder) {
+    if (photosFolder.getName() !== photosFolderName) photosFolder.setName(photosFolderName);
+  } else {
+    photosFolder = batchFolder.createFolder(photosFolderName);
+  }
 
-  const specs = [
-    { key: 'CEC_ACTIVE', name: FILE_NAMES.CEC_ACTIVE, isCec: true, isAlumni: false },
-    { key: 'CEC_ALUMNI', name: FILE_NAMES.CEC_ALUMNI, isCec: true, isAlumni: true },
-    { key: 'TOP_ACTIVE', name: FILE_NAMES.TOP_ACTIVE, isCec: false, isAlumni: false },
-    { key: 'TOP_ALUMNI', name: FILE_NAMES.TOP_ALUMNI, isCec: false, isAlumni: true }
-  ];
+  return { root, instFolder, progFolder, batchFolder, photosFolder };
+}
 
-  const createdIds = {};
-  specs.forEach(spec => {
-    const ss = getOrCreateSpreadsheet_(rootFolder, spec.name);
-    props.setProperty('SS_' + spec.key + '_ID', ss.getId());
-    createdIds[spec.key] = ss.getId();
-    configureSpreadsheetTabs_(ss, getTabDefinitions(spec.isCec, spec.isAlumni));
+function findSubfolder_(parent, name) {
+  const it = parent.getFoldersByName(name);
+  return it.hasNext() ? it.next() : null;
+}
+
+/**
+ * Rename all existing Program, Batch, and Photos folders in-place to full hierarchical names
+ */
+function handleRenameHierarchyFolders_() {
+  const root = getRootFolder_();
+  const renamed = [];
+  ['CEC', 'TOP'].forEach(instCode => {
+    const instFolder = findSubfolder_(root, instCode);
+    if (!instFolder) return;
+    const progIt = instFolder.getFolders();
+    while (progIt.hasNext()) {
+      const pf = progIt.next();
+      const oldProg = pf.getName();
+      const newProg = oldProg.startsWith(instCode + ' ') ? oldProg : `${instCode} ${oldProg}`;
+      if (oldProg !== newProg) {
+        pf.setName(newProg);
+        renamed.push(`${oldProg} -> ${newProg}`);
+      }
+      const batchIt = pf.getFolders();
+      while (batchIt.hasNext()) {
+        const bf = batchIt.next();
+        const oldBatch = bf.getName();
+        const newBatch = oldBatch.startsWith(newProg + ' ') ? oldBatch : `${newProg} ${oldBatch}`;
+        if (oldBatch !== newBatch) {
+          bf.setName(newBatch);
+          renamed.push(`${oldBatch} -> ${newBatch}`);
+        }
+        const photoIt = bf.getFolders();
+        while (photoIt.hasNext()) {
+          const phf = photoIt.next();
+          const oldPh = phf.getName();
+          const newPh = `${newBatch} Photos`;
+          if (oldPh !== newPh) {
+            phf.setName(newPh);
+            renamed.push(`${oldPh} -> ${newPh}`);
+          }
+        }
+      }
+    }
+  });
+  return { ok: true, count: renamed.length, renamed };
+}
+
+function apply2TierTabFormat_(ss, def) {
+  let sheet = ss.getSheetByName(def.name);
+  if (!sheet) sheet = ss.insertSheet(def.name);
+  sheet.setTabColor(def.color);
+
+  const colCount = def.headers.length;
+  // Expand columns if new sheet only has default 26 columns (Students=33, Grades=34)
+  const maxCols = sheet.getMaxColumns();
+  if (maxCols < colCount) {
+    sheet.insertColumnsAfter(maxCols, colCount - maxCols);
+  }
+  // Unmerge Row 1 before rewriting headers safely
+  sheet.getRange(1, 1, 1, Math.max(colCount, sheet.getMaxColumns())).breakApart();
+
+  // Build Row 1 (Super Headers)
+  const row1 = new Array(colCount).fill('');
+  let cursor = 0;
+  (def.superGroups || []).forEach(g => {
+    if (cursor < colCount) row1[cursor] = g.label;
+    cursor += g.span;
   });
 
-  Logger.log('Setup selesai! File IDs: ' + JSON.stringify(createdIds));
-  Logger.log('API Secret (simpan di .env / Admin): ' + props.getProperty('TOPSCORE_API_SECRET'));
-  return createdIds;
+  sheet.getRange(1, 1, 1, colCount).setValues([row1])
+    .setBackground(LIGHT_THEME.HEADER_BG)
+    .setFontColor(LIGHT_THEME.HEADER_TEXT)
+    .setFontWeight('bold')
+    .setFontSize(10)
+    .setHorizontalAlignment('center')
+    .setVerticalAlignment('middle');
+  sheet.setRowHeight(1, 30);
+
+  // Merge super header groups
+  cursor = 1;
+  (def.superGroups || []).forEach(g => {
+    if (g.span > 1 && cursor + g.span - 1 <= colCount) {
+      sheet.getRange(1, cursor, 1, g.span).merge();
+    }
+    cursor += g.span;
+  });
+
+  // Row 2 (Sub Headers)
+  sheet.getRange(2, 1, 1, colCount).setValues([def.headers])
+    .setBackground(LIGHT_THEME.SUBHEADER_BG)
+    .setFontColor(LIGHT_THEME.SUBHEADER_TEXT)
+    .setFontWeight('bold')
+    .setFontSize(10)
+    .setHorizontalAlignment('center')
+    .setVerticalAlignment('middle');
+  sheet.setRowHeight(2, 32);
+
+  sheet.setFrozenRows(def.freezeRows || 2);
+  if (def.freezeCols > 0) sheet.setFrozenColumns(def.freezeCols);
+  (def.hiddenCols || []).forEach(c => {
+    if (c <= colCount) sheet.hideColumns(c);
+  });
+
+  // Store internal key mapping in DeveloperMetadata / Note on cell A2 if needed?
+  // Better: we know def.keys directly from getBatchTabDefinitions / getMasterTabDefinitions!
+  return sheet;
 }
 
-function getOrCreateFolder_(parent, name) {
-  const iter = parent.getFoldersByName(name);
-  if (iter.hasNext()) return iter.next();
-  return parent.createFolder(name);
+function getOrCreateBatchSpreadsheet_(inst, program, batch) {
+  const instCode = String(inst || 'CEC').toUpperCase() === 'TOP' ? 'TOP' : 'CEC';
+  const clean = s => String(s || '').replace(/[\\/:*?"<>|]/g, '').trim();
+  const progClean = clean(program || 'General');
+  const batchClean = clean(batch || 'General');
+  const propKey = `SS_BATCH_${instCode}_${progClean}_${batchClean}`.replace(/\s+/g, '_').toUpperCase();
+  const props = PropertiesService.getScriptProperties();
+  const existingId = props.getProperty(propKey);
+
+  if (existingId) {
+    try {
+      const ss = SpreadsheetApp.openById(existingId);
+      return { ss, fileUrl: ss.getUrl(), folderUrl: ensureBatchFolderAndPhotos_(instCode, progClean, batchClean).batchFolder.getUrl() };
+    } catch (_) {}
+  }
+
+  const { batchFolder } = ensureBatchFolderAndPhotos_(instCode, progClean, batchClean);
+  const ssName = `${instCode} ${progClean} ${batchClean}`;
+  const files = batchFolder.getFilesByName(ssName);
+  let ss;
+  if (files.hasNext()) {
+    ss = SpreadsheetApp.openById(files.next().getId());
+  } else {
+    ss = SpreadsheetApp.create(ssName);
+    const f = DriveApp.getFileById(ss.getId());
+    f.moveTo(batchFolder);
+  }
+
+  props.setProperty(propKey, ss.getId());
+  const defs = getBatchTabDefinitions(instCode === 'CEC');
+  defs.forEach(def => apply2TierTabFormat_(ss, def));
+  const defaultSheet = ss.getSheetByName('Sheet1') || ss.getSheetByName('Laporan 1');
+  if (defaultSheet && ss.getSheets().length > 1) ss.deleteSheet(defaultSheet);
+
+  return { ss, fileUrl: ss.getUrl(), folderUrl: batchFolder.getUrl() };
 }
 
-function getOrCreateSpreadsheet_(folder, name) {
-  const iter = folder.getFilesByName(name);
-  if (iter.hasNext()) {
-    return SpreadsheetApp.openById(iter.next().getId());
+function getOrCreateMasterSpreadsheet_(inst) {
+  const instCode = String(inst || 'CEC').toUpperCase() === 'TOP' ? 'TOP' : 'CEC';
+  const propKey = `SS_MASTER_${instCode}_ID`;
+  const props = PropertiesService.getScriptProperties();
+  const existingId = props.getProperty(propKey);
+  const root = getRootFolder_();
+  const instFolder = getOrCreateSubfolder_(root, instCode);
+
+  if (existingId) {
+    try { return SpreadsheetApp.openById(existingId); } catch (_) {}
   }
-  const rootIter = DriveApp.getFilesByName(name);
-  if (rootIter.hasNext()) {
-    const existingFile = rootIter.next();
-    existingFile.moveTo(folder);
-    return SpreadsheetApp.openById(existingFile.getId());
+
+  const ssName = `${instCode} - Master Data`;
+  const files = instFolder.getFilesByName(ssName);
+  let ss;
+  if (files.hasNext()) {
+    ss = SpreadsheetApp.openById(files.next().getId());
+  } else {
+    ss = SpreadsheetApp.create(ssName);
+    DriveApp.getFileById(ss.getId()).moveTo(instFolder);
   }
-  const ss = SpreadsheetApp.create(name);
-  const file = DriveApp.getFileById(ss.getId());
-  file.moveTo(folder);
+  props.setProperty(propKey, ss.getId());
+  getMasterTabDefinitions().forEach(def => apply2TierTabFormat_(ss, def));
+  const defaultSheet = ss.getSheetByName('Sheet1') || ss.getSheetByName('Laporan 1');
+  if (defaultSheet && ss.getSheets().length > 1) ss.deleteSheet(defaultSheet);
   return ss;
 }
 
-function configureSpreadsheetTabs_(ss, tabDefs) {
-  const existingDefault = ss.getSheetByName('Sheet1');
-  tabDefs.forEach((def, idx) => {
-    let sheet = ss.getSheetByName(def.name);
-    if (!sheet) {
-      sheet = ss.insertSheet(def.name, idx);
-    }
-    sheet.setTabColor(def.color);
+// ============================================================
+// WEB APP ENDPOINTS (doGet / doPost)
+// ============================================================
 
-    // Header baris 1 hanya ditulis jika baris 1 masih kosong
-    const lastCol = def.headers.length;
-    const headerRange = sheet.getRange(1, 1, 1, lastCol);
-    const existingVals = headerRange.getValues()[0];
-    if (existingVals.every(v => v === '' || v === null)) {
-      headerRange.setValues([def.headers]);
-    }
-
-    headerRange
-      .setBackground(LIGHT_THEME.HEADER_BG)
-      .setFontColor(LIGHT_THEME.HEADER_TEXT)
-      .setFontWeight('bold')
-      .setHorizontalAlignment('center')
-      .setVerticalAlignment('middle');
-    sheet.setRowHeight(1, 30);
-
-    if (def.freezeRows > 0) sheet.setFrozenRows(def.freezeRows);
-    if (def.freezeCols > 0) sheet.setFrozenColumns(def.freezeCols);
-
-    (def.hiddenCols || []).forEach(colIdx => {
-      if (colIdx <= sheet.getMaxColumns()) {
-        sheet.hideColumns(colIdx);
-      }
-    });
-  });
-
-  if (existingDefault && ss.getSheets().length > 1) {
-    ss.deleteSheet(existingDefault);
-  }
-}
-
-/**
- * Web App Endpoints (GET & POST)
- */
 function doGet(e) {
-  const params = (e && e.parameter) || {};
-  if (!isAuthorized_(params.secret)) {
-    return jsonResponse_({ ok: false, error: 'Unauthorized' });
-  }
+  const params = e.parameter || {};
+  if (!isAuthorized_(params.secret)) return jsonResponse_({ ok: false, error: 'Unauthorized' });
   const action = params.action || 'ping';
-  if (action === 'ping') {
-    return jsonResponse_({ ok: true, service: 'TopsCore Google Sheets Bridge', timestamp: new Date().toISOString() });
-  }
-  if (action === 'getIds') {
-    const props = PropertiesService.getScriptProperties();
-    return jsonResponse_({
-      ok: true,
-      ids: {
-        CEC_ACTIVE: props.getProperty('SS_CEC_ACTIVE_ID') || '',
-        CEC_ALUMNI: props.getProperty('SS_CEC_ALUMNI_ID') || '',
-        TOP_ACTIVE: props.getProperty('SS_TOP_ACTIVE_ID') || '',
-        TOP_ALUMNI: props.getProperty('SS_TOP_ALUMNI_ID') || ''
-      }
-    });
+  if (action === 'ping') return jsonResponse_({ ok: true, service: 'TopsCore Sheets API v2' });
+  if (action === 'readEnglishArea') {
+    const ss = getOrCreateMasterSpreadsheet_('CEC');
+    const def = getMasterTabDefinitions().find(d => d.name === 'English Area');
+    const sheet = apply2TierTabFormat_(ss, def);
+    return jsonResponse_({ ok: true, rows: readSheetObjects_(sheet, 2) });
   }
   if (action === 'readTab') {
-    const ss = getSpreadsheetByKey_(params.target || 'CEC_ACTIVE');
-    const sheet = ss.getSheetByName(params.tab);
-    if (!sheet) return jsonResponse_({ ok: false, error: 'Tab not found: ' + params.tab });
-    return jsonResponse_({ ok: true, rows: readSheetObjects_(sheet) });
+    const ss = params.batch
+      ? getOrCreateBatchSpreadsheet_(params.institution, params.program, params.batch).ss
+      : getOrCreateMasterSpreadsheet_(params.institution);
+    const sheet = ss.getSheetByName(params.tab || 'Students');
+    if (!sheet) return jsonResponse_({ ok: false, error: 'Tab not found' });
+    return jsonResponse_({ ok: true, rows: readSheetObjects_(sheet, 2) });
   }
   return jsonResponse_({ ok: false, error: 'Unknown action' });
 }
 
 function doPost(e) {
-  let body = {};
+  let body;
   try {
-    body = JSON.parse((e && e.postData && e.postData.contents) || '{}');
+    body = JSON.parse(e.postData.contents);
   } catch (err) {
     return jsonResponse_({ ok: false, error: 'Invalid JSON payload' });
   }
-  if (!isAuthorized_(body.secret)) {
-    return jsonResponse_({ ok: false, error: 'Unauthorized' });
-  }
+  if (!isAuthorized_(body.secret)) return jsonResponse_({ ok: false, error: 'Unauthorized' });
 
   const lock = LockService.getScriptLock();
-  lock.waitLock(15000);
+  lock.waitLock(25000);
   try {
     switch (body.action) {
       case 'upsertStudents':
-        return jsonResponse_(handleUpsertStudents_(body.institution, body.rows || [], body.targetKey, Boolean(body.replace)));
+        return jsonResponse_(handleUpsertStudents_(body.institution, body.rows || []));
+      case 'upsertMasterBatches':
+        return jsonResponse_(handleUpsertMasterBatches_(body.institution, body.rows || []));
       case 'upsertTutors':
         return jsonResponse_(handleUpsertTutors_(body.rows || []));
-      case 'uploadPhoto':
-        return jsonResponse_(handleUploadPhoto_(body));
-      case 'syncThemeColors':
-        return jsonResponse_(handleSyncThemeColors_(body.theme || {}));
-      case 'upsertAttendance':
-        return jsonResponse_(handleUpsertAttendance_(body));
       case 'upsertSchedule':
         return jsonResponse_(handleUpsertSchedule_(body.institution, body.rows || []));
-      case 'archiveAlumni':
-        return jsonResponse_(handleArchiveAlumni_(body.institution, body.studentIds || []));
+      case 'uploadPhoto':
+        return jsonResponse_(handleUploadPhoto_(body));
+      case 'reorganizePhotos':
+        return jsonResponse_(handleReorganizePhotos_(body.moves || []));
+      case 'cleanupLegacy':
+        return jsonResponse_(handleCleanupLegacy_());
+      case 'renameHierarchyFolders':
+        return jsonResponse_(handleRenameHierarchyFolders_());
+      case 'upsertAttendance':
+        return jsonResponse_(handleUpsertAttendance_(body));
       case 'upsertGrades':
         return jsonResponse_(handleUpsertGrades_(body));
       case 'upsertFinalEvaluation':
         return jsonResponse_(handleUpsertFinalEvaluation_(body));
       case 'upsertVocab':
         return jsonResponse_(handleUpsertVocab_(body));
+      case 'syncThemeColors':
+        return jsonResponse_(handleSyncThemeColors_(body.theme || {}));
+      case 'archiveAttemptAnswers':
+        return jsonResponse_(handleArchiveAttemptAnswers_(body));
+      case 'upsertEnglishArea':
+        return jsonResponse_(handleUpsertEnglishArea_(body.rows || []));
       default:
         return jsonResponse_({ ok: false, error: 'Unknown action: ' + body.action });
     }
+  } catch (err) {
+    return jsonResponse_({ ok: false, error: String(err && err.message ? err.message : err) });
   } finally {
     lock.releaseLock();
   }
@@ -417,156 +744,199 @@ function isAuthorized_(secret) {
   return Boolean(expected && secret && secret === expected);
 }
 
-function getSpreadsheetByKey_(key) {
-  const id = PropertiesService.getScriptProperties().getProperty('SS_' + key + '_ID');
-  if (!id) throw new Error('Spreadsheet ID not configured for ' + key + '. Run setupTopsCoreDrive() first.');
-  return SpreadsheetApp.openById(id);
-}
-
-function readSheetObjects_(sheet) {
+function readSheetObjects_(sheet, headerRow = 2) {
   const values = sheet.getDataRange().getValues();
-  if (values.length < 2) return [];
-  const headers = values[0];
-  return values.slice(1).map(row => {
+  if (values.length <= headerRow) return [];
+  const headers = values[headerRow - 1];
+  return values.slice(headerRow).map(row => {
     const obj = {};
     headers.forEach((h, i) => { obj[h] = row[i]; });
     return obj;
   });
 }
 
-function formatStudentsSheet_(sheet, headers, rowCount) {
-  const hiddenCols = [1, 3, 6, 11, 12, 13, 26, 28, 29, 30, 31, 32, 33];
-  hiddenCols.forEach(c => {
-    if (c <= sheet.getMaxColumns()) sheet.hideColumns(c);
+// ============================================================
+// ACTION HANDLERS (BATCH-SCOPED, 2-TIER HEADERS, SORTED)
+// ============================================================
+
+function handleUpsertStudents_(institution, rows) {
+  const instCode = String(institution || 'CEC').toUpperCase() === 'TOP' ? 'TOP' : 'CEC';
+  const def = getBatchTabDefinitions(instCode === 'CEC').find(d => d.name === 'Students');
+  const keys = def.keys;
+
+  // Group rows by Program + Batch
+  const groups = {};
+  rows.forEach(r => {
+    const prog = String(r.program || 'General').trim();
+    const batch = String(r.batch || 'General').trim();
+    const gKey = prog + '::' + batch;
+    if (!groups[gKey]) groups[gKey] = { prog, batch, items: [] };
+    groups[gKey].items.push(r);
   });
-  sheet.setFrozenRows(1);
-  sheet.setFrozenColumns(9);
-  if (rowCount > 0) {
-    sheet.setRowHeights(2, rowCount, 32);
-    const dataRange = sheet.getRange(2, 1, rowCount, headers.length);
-    dataRange
-      .setVerticalAlignment('middle')
-      .setWrapStrategy(SpreadsheetApp.WrapStrategy.CLIP)
-      .setFontSize(10);
-    // Clean alternating row backgrounds
-    const bgs = [];
-    for (let i = 0; i < rowCount; i++) {
-      const bg = i % 2 === 0 ? LIGHT_THEME.ROW_EVEN : LIGHT_THEME.ROW_ODD;
-      bgs.push(new Array(headers.length).fill(bg));
+
+  const batchLinks = [];
+  let totalInserted = 0;
+  let totalUpdated = 0;
+
+  Object.keys(groups).forEach(gKey => {
+    const g = groups[gKey];
+    const { ss, fileUrl, folderUrl } = getOrCreateBatchSpreadsheet_(instCode, g.prog, g.batch);
+    const sheet = apply2TierTabFormat_(ss, def);
+
+    // Sort deterministically: Level asc -> Name A-Z
+    g.items.sort((a, b) => {
+      const la = Number(a.level ?? 999);
+      const lb = Number(b.level ?? 999);
+      if (la !== lb) return la - lb;
+      return String(a.name || '').localeCompare(String(b.name || ''));
+    });
+
+    const data = sheet.getDataRange().getValues();
+    const existingRowMap = {};
+    for (let r = 2; r < data.length; r++) {
+      const idVal = String(data[r][0] || '').trim();
+      if (idVal) existingRowMap[idVal] = r + 1;
     }
-    dataRange.setBackgrounds(bgs);
-  }
+
+    let inserted = 0;
+    let updated = 0;
+    const newRows = [];
+
+    g.items.forEach(item => {
+      const targetRow = existingRowMap[String(item.id)];
+      const rowNum = targetRow || (sheet.getLastRow() + newRows.length + 1);
+      const rowArr = keys.map(k => {
+        if (k === 'photo_preview') return `=IF(K${rowNum}="","",IMAGE(K${rowNum}))`;
+        if (k === 'age') return `=IF(P${rowNum}="","",DATEDIF(P${rowNum},TODAY(),"Y"))`;
+        return item[k] !== undefined && item[k] !== null ? item[k] : '';
+      });
+      if (targetRow) {
+        sheet.getRange(targetRow, 1, 1, keys.length).setValues([rowArr]);
+        updated++;
+      } else {
+        newRows.push(rowArr);
+        inserted++;
+      }
+    });
+
+    if (newRows.length > 0) {
+      const startRow = Math.max(3, sheet.getLastRow() + 1);
+      sheet.getRange(startRow, 1, newRows.length, keys.length).setValues(newRows);
+    }
+
+    totalInserted += inserted;
+    totalUpdated += updated;
+    batchLinks.push({ institution: instCode, program: g.prog, batch: g.batch, folder_url: folderUrl, sheet_url: fileUrl, count: g.items.length });
+  });
+
+  return { ok: true, institution: instCode, inserted: totalInserted, updated: totalUpdated, batches: batchLinks };
 }
 
-function handleUpsertStudents_(institution, rows, targetKey, replace) {
-  const inst = String(institution || 'CEC').toUpperCase();
-  const key = targetKey || (inst === 'TOP' ? 'TOP_ACTIVE' : 'CEC_ACTIVE');
-  const ss = getSpreadsheetByKey_(key);
-  const sheet = ss.getSheetByName('Students');
-  const data = sheet.getDataRange().getValues();
-  const headers = data[0];
-
-  const buildRow = (item, rowNum) => headers.map(h => {
-    if (h === 'photo_preview') {
-      return `=IF(K${rowNum}="","",IFERROR(IMAGE(K${rowNum}),HYPERLINK(K${rowNum},"View Photo")))`;
-    }
-    if (h === 'age') {
-      return `=IF(P${rowNum}="","",DATEDIF(P${rowNum},TODAY(),"Y"))`;
-    }
-    return item[h] !== undefined && item[h] !== null ? item[h] : '';
+function handleUpsertEnglishArea_(rows) {
+  const ss = getOrCreateMasterSpreadsheet_('CEC');
+  const def = getMasterTabDefinitions().find(d => d.name === 'English Area');
+  const sheet = apply2TierTabFormat_(ss, def);
+  const existing = readSheetObjects_(sheet, 2);
+  const byId = {};
+  existing.forEach((r, idx) => {
+    if (r.student_id) byId[String(r.student_id)] = { rowNum: idx + 3, data: r };
   });
 
-  if (replace) {
-    const lastRow = sheet.getLastRow();
-    if (lastRow > 1) {
-      sheet.getRange(2, 1, lastRow - 1, headers.length).clearContent();
-    }
-    if (rows.length > 0) {
-      const matrix = rows.map((item, idx) => buildRow(item, idx + 2));
-      sheet.getRange(2, 1, matrix.length, headers.length).setValues(matrix);
-    }
-    formatStudentsSheet_(sheet, headers, rows.length);
-    return { ok: true, target: key, replaced: rows.length };
-  }
-
-  const idCol = headers.indexOf('id');
-  const existingRowMap = {};
-  for (let r = 1; r < data.length; r++) {
-    const idVal = String(data[r][idCol] || '').trim();
-    if (idVal) existingRowMap[idVal] = r + 1;
-  }
-
-  let inserted = 0;
   let updated = 0;
-  rows.forEach(item => {
-    const targetRow = existingRowMap[String(item.id)];
-    const rowNum = targetRow || (sheet.getLastRow() + 1);
-    const rowArr = buildRow(item, rowNum);
-    if (targetRow) {
-      sheet.getRange(targetRow, 1, 1, headers.length).setValues([rowArr]);
+  let inserted = 0;
+  const toAppend = [];
+
+  (rows || []).forEach((incoming) => {
+    const sid = String(incoming.student_id || '');
+    if (!sid) return;
+    const hit = byId[sid];
+    const merged = Object.assign({}, hit ? hit.data : {}, incoming);
+    if (hit) {
+      const rowValues = def.keys.map(k => (merged[k] !== undefined && merged[k] !== null ? merged[k] : ''));
+      sheet.getRange(hit.rowNum, 1, 1, def.keys.length).setValues([rowValues]);
       updated++;
     } else {
-      sheet.appendRow(rowArr);
-      existingRowMap[String(item.id)] = sheet.getLastRow();
+      const rowValues = def.keys.map(k => (merged[k] !== undefined && merged[k] !== null ? merged[k] : ''));
+      toAppend.push(rowValues);
       inserted++;
     }
   });
-  formatStudentsSheet_(sheet, headers, Math.max(0, sheet.getLastRow() - 1));
-  return { ok: true, target: key, inserted, updated };
+
+  if (toAppend.length > 0) {
+    const startRow = Math.max(3, sheet.getLastRow() + 1);
+    sheet.getRange(startRow, 1, toAppend.length, def.keys.length).setValues(toAppend);
+  }
+  return { ok: true, updated, inserted };
+}
+
+function handleUpsertMasterBatches_(institution, rows) {
+  const instCode = String(institution || 'CEC').toUpperCase() === 'TOP' ? 'TOP' : 'CEC';
+  const ss = getOrCreateMasterSpreadsheet_(instCode);
+  const def = getMasterTabDefinitions().find(d => d.name === 'Batches');
+  const sheet = apply2TierTabFormat_(ss, def);
+
+  if (sheet.getLastRow() > 2) {
+    sheet.getRange(3, 1, sheet.getLastRow() - 2, def.keys.length).clearContent();
+  }
+  const values = rows.map((r, idx) => def.keys.map(k => k === 'no' ? (idx + 1) : (r[k] !== undefined ? r[k] : '')));
+  if (values.length > 0) {
+    sheet.getRange(3, 1, values.length, def.keys.length).setValues(values);
+  }
+  return { ok: true, institution: instCode, count: values.length };
 }
 
 function handleUpsertTutors_(rows) {
-  const targets = ['CEC_ACTIVE', 'TOP_ACTIVE'];
+  const def = getMasterTabDefinitions().find(d => d.name === 'Tutors');
   const summary = {};
-  targets.forEach(key => {
-    const ss = getSpreadsheetByKey_(key);
-    const sheet = ss.getSheetByName('Tutors');
-    const data = sheet.getDataRange().getValues();
-    const headers = data[0];
-    const idCol = headers.indexOf('id');
-    const map = {};
-    for (let r = 1; r < data.length; r++) {
-      const idVal = String(data[r][idCol] || '').trim();
-      if (idVal) map[idVal] = r + 1;
+  ['CEC', 'TOP'].forEach(instCode => {
+    const ss = getOrCreateMasterSpreadsheet_(instCode);
+    const sheet = apply2TierTabFormat_(ss, def);
+    if (sheet.getLastRow() > 2) {
+      sheet.getRange(3, 1, sheet.getLastRow() - 2, def.keys.length).clearContent();
     }
-    let count = 0;
-    rows.forEach((t, idx) => {
-      const rowNum = map[String(t.id)] || (sheet.getLastRow() + 1);
-      const rowArr = [
-        t.id || '',
-        idx + 1,
+    const sorted = rows.slice().sort((a, b) => String(a.full_name || '').localeCompare(String(b.full_name || '')));
+    const values = sorted.map((t, idx) => {
+      const rowNum = 3 + idx;
+      return [
+        t.id || '', idx + 1,
         `=IF(H${rowNum}="","",IMAGE(H${rowNum}))`,
-        t.full_name || '',
-        t.gender || '',
-        t.specialty || '',
-        t.is_active === false ? 'INACTIVE' : 'ACTIVE',
-        t.photo_url || ''
+        t.full_name || '', t.gender || '', t.specialty || '',
+        t.is_active === false ? 'INACTIVE' : 'ACTIVE', t.photo_url || ''
       ];
-      if (map[String(t.id)]) {
-        sheet.getRange(map[String(t.id)], 1, 1, headers.length).setValues([rowArr]);
-      } else {
-        sheet.appendRow(rowArr);
-      }
-      count++;
     });
-    summary[key] = count;
+    if (values.length > 0) sheet.getRange(3, 1, values.length, def.keys.length).setValues(values);
+    summary[instCode] = values.length;
   });
   return { ok: true, synced: summary };
 }
 
+function handleUpsertSchedule_(institution, rows) {
+  const instCode = String(institution || 'CEC').toUpperCase() === 'TOP' ? 'TOP' : 'CEC';
+  const ss = getOrCreateMasterSpreadsheet_(instCode);
+  const def = getMasterTabDefinitions().find(d => d.name === 'Schedule & Venue');
+  const sheet = apply2TierTabFormat_(ss, def);
+
+  if (sheet.getLastRow() > 2) {
+    sheet.getRange(3, 1, sheet.getLastRow() - 2, def.keys.length).clearContent();
+  }
+  const sorted = rows.slice().sort((a, b) => {
+    const la = Number(a.level ?? 99);
+    const lb = Number(b.level ?? 99);
+    if (la !== lb) return la - lb;
+    return String(a.class_name || '').localeCompare(String(b.class_name || ''));
+  });
+  const values = sorted.map((item, idx) => def.keys.map(k => k === 'no' ? (idx + 1) : (item[k] !== undefined ? item[k] : '')));
+  if (values.length > 0) sheet.getRange(3, 1, values.length, def.keys.length).setValues(values);
+  return { ok: true, institution: instCode, count: values.length };
+}
+
 function handleUploadPhoto_(body) {
   const inst = String(body.institution || 'CEC').toUpperCase() === 'TOP' ? 'TOP' : 'CEC';
-  const props = PropertiesService.getScriptProperties();
-  const folderId = props.getProperty(inst === 'CEC' ? 'FOLDER_PHOTOS_CEC_ID' : 'FOLDER_PHOTOS_TOP_ID');
-  const folder = DriveApp.getFolderById(folderId);
-
+  const { photosFolder } = ensureBatchFolderAndPhotos_(inst, body.program, body.batch);
   const clean = s => String(s || '').replace(/[\\/:*?"<>|]/g, '').trim();
-  const baseName = `${clean(inst)} ${clean(body.program)} ${clean(body.batch)} - ${clean(body.studentName)}`;
-  const fileName = `${baseName}.jpg`;
+  const fileName = `${inst} ${clean(body.program)} ${clean(body.batch)} - ${clean(body.studentName)}.jpg`;
 
-  // Reuse existing photo in Drive to prevent duplicate "(2).jpg" files;
-  // if overwrite=true (student/admin photo change), trash old file(s) first so only 1 copy remains.
-  const existingFiles = folder.getFilesByName(fileName);
+  const existingFiles = photosFolder.getFilesByName(fileName);
   if (existingFiles.hasNext()) {
     if (!body.overwrite) {
       const existing = existingFiles.next();
@@ -585,51 +955,73 @@ function handleUploadPhoto_(body) {
 
   const rawB64 = String(body.base64 || '').replace(/^data:image\/\w+;base64,/, '');
   const blob = Utilities.newBlob(Utilities.base64Decode(rawB64), body.mimeType || 'image/jpeg', fileName);
-  const file = folder.createFile(blob);
+  const file = photosFolder.createFile(blob);
   file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
-
-  const photoUrl = 'https://lh3.googleusercontent.com/d/' + file.getId();
-  return { ok: true, fileId: file.getId(), fileName: fileName, photoUrl: photoUrl };
-}
-
-function handleSyncThemeColors_(theme) {
-  const headerBg = theme.headerBg || LIGHT_THEME.HEADER_BG;
-  const headerText = theme.headerText || LIGHT_THEME.HEADER_TEXT;
-  ['CEC_ACTIVE', 'CEC_ALUMNI', 'TOP_ACTIVE', 'TOP_ALUMNI'].forEach(key => {
-    const ss = getSpreadsheetByKey_(key);
-    ss.getSheets().forEach(sheet => {
-      const lastCol = Math.max(1, sheet.getLastColumn());
-      sheet.getRange(1, 1, 1, lastCol).setBackground(headerBg).setFontColor(headerText);
-    });
-  });
-  return { ok: true, applied: { headerBg, headerText } };
+  return { ok: true, fileId: file.getId(), fileName, photoUrl: 'https://lh3.googleusercontent.com/d/' + file.getId() };
 }
 
 /**
- * Phase 2: Upsert Daily Attendance (1 row = 1 student per class)
- * body: { institution, className, tutorName, meetingNumber (1..20), rows: [{ student_id, batch, level, name, status }] }
+ * Move existing Drive photos into <Inst>/<Program>/<Batch>/Photos/ and rename without changing File IDs
  */
+function handleReorganizePhotos_(moves) {
+  let moved = 0;
+  let errors = 0;
+  moves.forEach(m => {
+    try {
+      const file = DriveApp.getFileById(m.fileId);
+      const { photosFolder } = ensureBatchFolderAndPhotos_(m.institution, m.program, m.batch);
+      if (m.newName && file.getName() !== m.newName) file.setName(m.newName);
+      file.moveTo(photosFolder);
+      moved++;
+    } catch (e) {
+      errors++;
+    }
+  });
+  return { ok: true, moved, errors };
+}
+
+/**
+ * Trash the 4 old flat Spreadsheets and old TopsCore_Photos folder
+ */
+function handleCleanupLegacy_() {
+  const root = getRootFolder_();
+  const trashed = [];
+  ['CEC-Members', 'CEC-Alumni', 'TOP-Students', 'TOP-Alumni'].forEach(name => {
+    const it = root.getFilesByName(name);
+    while (it.hasNext()) {
+      const f = it.next();
+      f.setTrashed(true);
+      trashed.push(name);
+    }
+  });
+  const oldPhotos = root.getFoldersByName('TopsCore_Photos');
+  while (oldPhotos.hasNext()) {
+    const fld = oldPhotos.next();
+    fld.setTrashed(true);
+    trashed.push('TopsCore_Photos/');
+  }
+  return { ok: true, trashed };
+}
+
 function handleUpsertAttendance_(body) {
   const inst = String(body.institution || 'CEC').toUpperCase() === 'TOP' ? 'TOP' : 'CEC';
-  const ss = getSpreadsheetByKey_(inst === 'TOP' ? 'TOP_ACTIVE' : 'CEC_ACTIVE');
-  const sheet = ss.getSheetByName('Daily Attendance');
-  if (!sheet) throw new Error('Daily Attendance tab not found');
+  const batchName = body.batch || (body.rows?.[0]?.batch) || 'General';
+  const progName = body.program || (inst === 'CEC' ? 'Camp' : 'General');
+  const { ss } = getOrCreateBatchSpreadsheet_(inst, progName, batchName);
+  const def = getBatchTabDefinitions(inst === 'CEC').find(d => d.name === 'Daily Attendance');
+  const sheet = apply2TierTabFormat_(ss, def);
 
   const data = sheet.getDataRange().getValues();
-  const headers = data[0];
-  const idCol = headers.indexOf('id');
   const meetingNum = Math.max(1, Math.min(20, Number(body.meetingNumber || 1)));
-  const dayHeader = 'D' + (meetingNum < 10 ? '0' + meetingNum : String(meetingNum));
-  const dayColIdx = headers.indexOf(dayHeader);
-  if (dayColIdx < 0) throw new Error('Day column not found: ' + dayHeader);
-
+  const dayKey = 'D' + (meetingNum < 10 ? '0' + meetingNum : String(meetingNum));
+  const dayColIdx = def.keys.indexOf(dayKey);
   const rowMap = {};
-  for (let r = 1; r < data.length; r++) {
-    const k = String(data[r][idCol] || '').trim();
+  for (let r = 2; r < data.length; r++) {
+    const k = String(data[r][0] || '').trim();
     if (k) rowMap[k] = r + 1;
   }
 
-  const statusCode = (st) => {
+  const statusCode = st => {
     const s = String(st || '').toUpperCase();
     if (s === 'PRESENT' || s === 'P') return 'P';
     if (s === 'LATE' || s === 'L') return 'L';
@@ -638,333 +1030,241 @@ function handleUpsertAttendance_(body) {
     return '';
   };
 
-  let updated = 0;
   let inserted = 0;
+  let updated = 0;
   const className = String(body.className || '').trim();
   const tutorName = String(body.tutorName || '').trim();
 
-  (body.rows || []).forEach((item, idx) => {
+  (body.rows || []).forEach(item => {
     const sid = String(item.student_id || '').trim();
     if (!sid) return;
     const compositeId = sid + '::' + className;
     const code = statusCode(item.status);
-    let targetRow = rowMap[compositeId];
-
+    const targetRow = rowMap[compositeId];
     if (targetRow) {
       sheet.getRange(targetRow, dayColIdx + 1).setValue(code);
-      if (tutorName) sheet.getRange(targetRow, headers.indexOf('Tutor') + 1).setValue(tutorName);
+      if (tutorName) sheet.getRange(targetRow, 8).setValue(tutorName);
       updated++;
     } else {
-      const nextRow = sheet.getLastRow() + 1;
-      const newRow = headers.map(h => {
-        if (h === 'id') return compositeId;
-        if (h === 'student_id') return sid;
-        if (h === 'No') return nextRow - 1;
-        if (h === 'Batch') return item.batch || '';
-        if (h === 'Level') return item.level ?? '';
-        if (h === 'Student Name') return item.name || '';
-        if (h === 'Class Name') return className;
-        if (h === 'Tutor') return tutorName;
-        if (h === dayHeader) return code;
-        if (h === 'P') return `=COUNTIF(I${nextRow}:AB${nextRow},"P")`;
-        if (h === 'L') return `=COUNTIF(I${nextRow}:AB${nextRow},"L")`;
-        if (h === 'E') return `=COUNTIF(I${nextRow}:AB${nextRow},"E")`;
-        if (h === 'A') return `=COUNTIF(I${nextRow}:AB${nextRow},"A")`;
-        if (h === 'Rate') return `=IF((AC${nextRow}+AD${nextRow}+AE${nextRow}+AF${nextRow})=0,0,ROUND((AC${nextRow}+AD${nextRow})/(AC${nextRow}+AD${nextRow}+AE${nextRow}+AF${nextRow})*100,1))`;
+      const nextRow = Math.max(3, sheet.getLastRow() + 1);
+      const newRow = def.keys.map(k => {
+        if (k === 'id') return compositeId;
+        if (k === 'student_id') return sid;
+        if (k === 'No') return nextRow - 2;
+        if (k === 'Batch') return item.batch || batchName;
+        if (k === 'Level') return item.level ?? '';
+        if (k === 'Student Name') return item.name || '';
+        if (k === 'Class Name') return className;
+        if (k === 'Tutor') return tutorName;
+        if (k === dayKey) return code;
+        if (k === 'P') return `=COUNTIF(I${nextRow}:AB${nextRow},"P")`;
+        if (k === 'L') return `=COUNTIF(I${nextRow}:AB${nextRow},"L")`;
+        if (k === 'E') return `=COUNTIF(I${nextRow}:AB${nextRow},"E")`;
+        if (k === 'A') return `=COUNTIF(I${nextRow}:AB${nextRow},"A")`;
+        if (k === 'Rate') return `=IF((AC${nextRow}+AD${nextRow}+AE${nextRow}+AF${nextRow})=0,0,ROUND((AC${nextRow}+AD${nextRow})/(AC${nextRow}+AD${nextRow}+AE${nextRow}+AF${nextRow})*100,1))`;
         return '';
       });
-      sheet.appendRow(newRow);
-      rowMap[compositeId] = sheet.getLastRow();
+      sheet.getRange(nextRow, 1, 1, def.keys.length).setValues([newRow]);
+      rowMap[compositeId] = nextRow;
       inserted++;
     }
   });
-
-  return { ok: true, institution: inst, day: dayHeader, inserted, updated };
+  return { ok: true, institution: inst, day: dayKey, inserted, updated };
 }
 
-/**
- * Phase 2: Upsert Schedule & Venue rows
- */
-function handleUpsertSchedule_(institution, rows) {
-  const inst = String(institution || 'CEC').toUpperCase() === 'TOP' ? 'TOP' : 'CEC';
-  const ss = getSpreadsheetByKey_(inst === 'TOP' ? 'TOP_ACTIVE' : 'CEC_ACTIVE');
-  const sheet = ss.getSheetByName('Schedule & Venue');
-  if (!sheet) throw new Error('Schedule & Venue tab not found');
-
-  const data = sheet.getDataRange().getValues();
-  const headers = data[0];
-  const idCol = headers.indexOf('id');
-  const rowMap = {};
-  for (let r = 1; r < data.length; r++) {
-    const k = String(data[r][idCol] || '').trim();
-    if (k) rowMap[k] = r + 1;
-  }
-
-  let inserted = 0;
-  let updated = 0;
-  rows.forEach((item, idx) => {
-    const rowId = String(item.id || item.code || '');
-    if (!rowId) return;
-    const rowArr = headers.map(h => {
-      if (h === 'id') return rowId;
-      if (h === 'No') return item.no || (idx + 1);
-      if (h === 'Level') return item.level ?? '';
-      if (h === 'Code') return item.code || '';
-      if (h === 'Class Name') return item.class_name || item.name || '';
-      if (h === 'Day') return item.day || '';
-      if (h === 'Start') return item.start_time || '';
-      if (h === 'End') return item.end_time || '';
-      if (h === 'Duration') return item.duration || '';
-      if (h === 'Room') return item.room || '';
-      if (h === 'Tutor') return item.tutor || '';
-      if (h === 'Students') return item.students ?? 0;
-      if (h === 'Rate') return item.rate ?? '';
-      if (h === 'Status') return item.status || 'ACTIVE';
-      if (h === 'Mode') return item.mode || '';
-      if (h === 'Passing Score (%)') return item.passing_score ?? 60;
-      if (h === 'Maximum Points') return item.max_points ?? '';
-      if (h === 'Minimum Points') return item.min_points ?? '';
-      return '';
-    });
-
-    if (rowMap[rowId]) {
-      sheet.getRange(rowMap[rowId], 1, 1, headers.length).setValues([rowArr]);
-      updated++;
-    } else {
-      sheet.appendRow(rowArr);
-      rowMap[rowId] = sheet.getLastRow();
-      inserted++;
-    }
-  });
-
-  return { ok: true, institution: inst, inserted, updated };
-}
-
-/**
- * Phase 2: Move graduated/archived students from Active sheet to Alumni sheet
- */
-function handleArchiveAlumni_(institution, studentIds) {
-  const inst = String(institution || 'CEC').toUpperCase() === 'TOP' ? 'TOP' : 'CEC';
-  const activeSs = getSpreadsheetByKey_(inst === 'TOP' ? 'TOP_ACTIVE' : 'CEC_ACTIVE');
-  const alumniSs = getSpreadsheetByKey_(inst === 'TOP' ? 'TOP_ALUMNI' : 'CEC_ALUMNI');
-  const activeSheet = activeSs.getSheetByName('Students');
-  const alumniSheet = alumniSs.getSheetByName('Students');
-  if (!activeSheet || !alumniSheet) throw new Error('Students tab missing');
-
-  const idSet = {};
-  (studentIds || []).forEach(id => { idSet[String(id)] = true; });
-  const data = activeSheet.getDataRange().getValues();
-  const headers = data[0];
-  const idCol = headers.indexOf('id');
-  const statusCol = headers.indexOf('program_status');
-  const activeCol = headers.indexOf('is_active');
-
-  const alumniData = alumniSheet.getDataRange().getValues();
-  const alumniIds = {};
-  for (let r = 1; r < alumniData.length; r++) {
-    const aid = String(alumniData[r][0] || '').trim();
-    if (aid) alumniIds[aid] = r + 1;
-  }
-
-  let moved = 0;
-  const rowsToDelete = [];
-  for (let r = 1; r < data.length; r++) {
-    const sid = String(data[r][idCol] || '').trim();
-    if (!idSet[sid]) continue;
-    const rowCopy = data[r].slice();
-    if (statusCol >= 0) rowCopy[statusCol] = 'GRADUATED';
-    if (activeCol >= 0) rowCopy[activeCol] = false;
-
-    if (alumniIds[sid]) {
-      alumniSheet.getRange(alumniIds[sid], 1, 1, headers.length).setValues([rowCopy]);
-    } else {
-      alumniSheet.appendRow(rowCopy);
-    }
-    rowsToDelete.push(r + 1);
-    moved++;
-  }
-
-  // Delete bottom-up so row indices stay valid
-  rowsToDelete.sort((a, b) => b - a).forEach(r => activeSheet.deleteRow(r));
-  return { ok: true, institution: inst, moved };
-}
-
-/**
- * Phase 3: Upsert Step Grades (CEC: 1st/2nd/3rd Step Grades, TOP: Grades)
- */
 function handleUpsertGrades_(body) {
   const inst = String(body.institution || 'CEC').toUpperCase() === 'TOP' ? 'TOP' : 'CEC';
-  const ss = getSpreadsheetByKey_(inst === 'TOP' ? 'TOP_ACTIVE' : 'CEC_ACTIVE');
   const step = Number(body.stepLevel || 1);
-  const tabName = inst === 'TOP'
-    ? 'Grades'
-    : (step === 2 ? '2nd Step Grades' : (step === 3 ? '3rd Step Grades' : '1st Step Grades'));
-  const sheet = ss.getSheetByName(tabName);
-  if (!sheet) throw new Error('Grades tab not found: ' + tabName);
+  const tabName = inst === 'TOP' ? 'Grades' : (step === 2 ? '2nd Step Grades' : (step === 3 ? '3rd Step Grades' : '1st Step Grades'));
+  const def = getBatchTabDefinitions(inst === 'CEC').find(d => d.name === tabName);
+  const keys = def.keys;
 
-  const data = sheet.getDataRange().getValues();
-  const headers = data[0];
-  const idCol = headers.indexOf('student_id');
-  const rowMap = {};
-  for (let r = 1; r < data.length; r++) {
-    const k = String(data[r][idCol] || '').trim();
-    if (k) rowMap[k] = r + 1;
-  }
+  const groups = {};
+  (body.rows || []).forEach(item => {
+    const prog = String(item.program || (inst === 'CEC' ? 'Camp' : 'General')).trim();
+    const batch = String(item.batch || 'General').trim();
+    const gKey = prog + '::' + batch;
+    if (!groups[gKey]) groups[gKey] = { prog, batch, items: [] };
+    groups[gKey].items.push(item);
+  });
 
   let inserted = 0;
   let updated = 0;
-  (body.rows || []).forEach(item => {
-    const sid = String(item.student_id || '').trim();
-    if (!sid) return;
-    const fields = item.fields || {};
-    let targetRow = rowMap[sid];
+  Object.keys(groups).forEach(gKey => {
+    const g = groups[gKey];
+    const { ss } = getOrCreateBatchSpreadsheet_(inst, g.prog, g.batch);
+    const sheet = apply2TierTabFormat_(ss, def);
 
-    if (targetRow) {
-      const existing = data[targetRow - 1] ? data[targetRow - 1].slice() : new Array(headers.length).fill('');
-      headers.forEach((h, i) => {
-        if (fields[h] !== undefined) existing[i] = fields[h];
-        if (inst === 'TOP' && h === 'Certificate No' && !existing[i]) {
-          existing[i] = `=IF(INDEX(Students!B:B,MATCH(A${targetRow},Students!A:A,0))="","","TOP/M/"&UPPER(LEFT(F${targetRow},3))&"."&INDEX(Students!B:B,MATCH(A${targetRow},Students!A:A,0))&"/"&ROMAN(MONTH(TODAY()))&"/"&YEAR(TODAY()))`;
-        }
-      });
-      sheet.getRange(targetRow, 1, 1, headers.length).setValues([existing]);
-      updated++;
-    } else {
-      const nextRow = sheet.getLastRow() + 1;
-      const newRow = headers.map(h => {
-        if (h === 'student_id') return sid;
-        if (h === 'No') return nextRow - 1;
-        if (h === 'Batch') return item.batch || '';
-        if (h === 'Level') return item.level ?? '';
-        if (h === 'Student Name') return item.name || '';
-        if (h === 'Program') return item.program || '';
-        if (inst === 'TOP' && h === 'Certificate No') {
-          return `=IF(INDEX(Students!B:B,MATCH(A${nextRow},Students!A:A,0))="","","TOP/M/"&UPPER(LEFT(F${nextRow},3))&"."&INDEX(Students!B:B,MATCH(A${nextRow},Students!A:A,0))&"/"&ROMAN(MONTH(TODAY()))&"/"&YEAR(TODAY()))`;
-        }
-        return fields[h] !== undefined ? fields[h] : '';
-      });
-      sheet.appendRow(newRow);
-      rowMap[sid] = sheet.getLastRow();
-      inserted++;
+    g.items.sort((a, b) => String(a.name || '').localeCompare(String(b.name || '')));
+    const data = sheet.getDataRange().getValues();
+    const rowMap = {};
+    for (let r = 2; r < data.length; r++) {
+      const k = String(data[r][0] || '').trim();
+      if (k) rowMap[k] = r + 1;
     }
+
+    g.items.forEach(item => {
+      const sid = String(item.student_id || '').trim();
+      if (!sid) return;
+      const fields = item.fields || {};
+      const targetRow = rowMap[sid];
+      if (targetRow) {
+        const existing = data[targetRow - 1] ? data[targetRow - 1].slice() : new Array(keys.length).fill('');
+        keys.forEach((k, i) => {
+          if (fields[k] !== undefined) existing[i] = fields[k];
+          if (inst === 'TOP' && k === 'Certificate No' && !existing[i]) {
+            existing[i] = `=IF(INDEX(Students!B:B,MATCH(A${targetRow},Students!A:A,0))="","","TOP/M/"&UPPER(LEFT(F${targetRow},3))&"."&INDEX(Students!B:B,MATCH(A${targetRow},Students!A:A,0))&"/"&ROMAN(MONTH(TODAY()))&"/"&YEAR(TODAY()))`;
+          }
+        });
+        sheet.getRange(targetRow, 1, 1, keys.length).setValues([existing]);
+        updated++;
+      } else {
+        const nextRow = Math.max(3, sheet.getLastRow() + 1);
+        const newRow = keys.map(k => {
+          if (k === 'student_id') return sid;
+          if (k === 'No') return nextRow - 2;
+          if (k === 'Batch') return item.batch || '';
+          if (k === 'Level') return item.level ?? '';
+          if (k === 'Student Name') return item.name || '';
+          if (k === 'Program') return item.program || '';
+          if (inst === 'TOP' && k === 'Certificate No') {
+            return `=IF(INDEX(Students!B:B,MATCH(A${nextRow},Students!A:A,0))="","","TOP/M/"&UPPER(LEFT(F${nextRow},3))&"."&INDEX(Students!B:B,MATCH(A${nextRow},Students!A:A,0))&"/"&ROMAN(MONTH(TODAY()))&"/"&YEAR(TODAY()))`;
+          }
+          return fields[k] !== undefined ? fields[k] : '';
+        });
+        sheet.getRange(nextRow, 1, 1, keys.length).setValues([newRow]);
+        rowMap[sid] = nextRow;
+        inserted++;
+      }
+    });
   });
 
   return { ok: true, institution: inst, tab: tabName, inserted, updated };
 }
 
-/**
- * Phase 3: Upsert Final Evaluation + Roman-numeral Certificate No formula (CEC)
- */
 function handleUpsertFinalEvaluation_(body) {
-  const ss = getSpreadsheetByKey_('CEC_ACTIVE');
-  const sheet = ss.getSheetByName('Final Evaluation');
-  if (!sheet) throw new Error('Final Evaluation tab not found');
-
-  const data = sheet.getDataRange().getValues();
-  const headers = data[0];
-  const idCol = headers.indexOf('student_id');
-  const rowMap = {};
-  for (let r = 1; r < data.length; r++) {
-    const k = String(data[r][idCol] || '').trim();
-    if (k) rowMap[k] = r + 1;
-  }
-
+  const def = getBatchTabDefinitions(true).find(d => d.name === 'Final Evaluation');
+  const keys = def.keys;
   let inserted = 0;
   let updated = 0;
+
   (body.rows || []).forEach(item => {
     const sid = String(item.student_id || '').trim();
     if (!sid) return;
+    const { ss } = getOrCreateBatchSpreadsheet_('CEC', item.program || 'Camp', item.batch || 'General');
+    const sheet = apply2TierTabFormat_(ss, def);
+    const data = sheet.getDataRange().getValues();
+    let targetRow = null;
+    for (let r = 2; r < data.length; r++) {
+      if (String(data[r][0] || '').trim() === sid) { targetRow = r + 1; break; }
+    }
     const fields = item.fields || {};
-    let targetRow = rowMap[sid];
-
     if (targetRow) {
-      const existing = data[targetRow - 1] ? data[targetRow - 1].slice() : new Array(headers.length).fill('');
-      headers.forEach((h, i) => {
-        if (fields[h] !== undefined) existing[i] = fields[h];
-        if (h === 'Certificate No' && !existing[i]) {
+      const existing = data[targetRow - 1].slice();
+      keys.forEach((k, i) => {
+        if (fields[k] !== undefined) existing[i] = fields[k];
+        if (k === 'Certificate No' && !existing[i]) {
           existing[i] = `=IF(INDEX(Students!B:B,MATCH(A${targetRow},Students!A:A,0))="","","CEC/M/C."&INDEX(Students!B:B,MATCH(A${targetRow},Students!A:A,0))&"/"&ROMAN(MONTH(TODAY()))&"/"&YEAR(TODAY()))`;
         }
       });
-      sheet.getRange(targetRow, 1, 1, headers.length).setValues([existing]);
+      sheet.getRange(targetRow, 1, 1, keys.length).setValues([existing]);
       updated++;
     } else {
-      const nextRow = sheet.getLastRow() + 1;
-      const newRow = headers.map(h => {
-        if (h === 'student_id') return sid;
-        if (h === 'No') return nextRow - 1;
-        if (h === 'Batch') return item.batch || '';
-        if (h === 'Level') return item.level ?? '';
-        if (h === 'Student Name') return item.name || '';
-        if (h === 'Certificate No') {
+      const nextRow = Math.max(3, sheet.getLastRow() + 1);
+      const newRow = keys.map(k => {
+        if (k === 'student_id') return sid;
+        if (k === 'No') return nextRow - 2;
+        if (k === 'Batch') return item.batch || '';
+        if (k === 'Level') return item.level ?? '';
+        if (k === 'Student Name') return item.name || '';
+        if (k === 'Certificate No') {
           return `=IF(INDEX(Students!B:B,MATCH(A${nextRow},Students!A:A,0))="","","CEC/M/C."&INDEX(Students!B:B,MATCH(A${nextRow},Students!A:A,0))&"/"&ROMAN(MONTH(TODAY()))&"/"&YEAR(TODAY()))`;
         }
-        return fields[h] !== undefined ? fields[h] : '';
+        return fields[k] !== undefined ? fields[k] : '';
       });
-      sheet.appendRow(newRow);
-      rowMap[sid] = sheet.getLastRow();
+      sheet.getRange(nextRow, 1, 1, keys.length).setValues([newRow]);
       inserted++;
     }
   });
-
   return { ok: true, tab: 'Final Evaluation', inserted, updated };
 }
 
-/**
- * Phase 3: Upsert Vocab Daily & Weekly (7x7 repetitions >= 70% mastery)
- */
 function handleUpsertVocab_(body) {
   const inst = String(body.institution || 'CEC').toUpperCase() === 'TOP' ? 'TOP' : 'CEC';
-  const ss = getSpreadsheetByKey_(inst === 'TOP' ? 'TOP_ACTIVE' : 'CEC_ACTIVE');
-  const sheet = ss.getSheetByName('Vocab Daily & Weekly');
-  if (!sheet) throw new Error('Vocab Daily & Weekly tab not found');
-
-  const data = sheet.getDataRange().getValues();
-  const headers = data[0];
-  const idCol = headers.indexOf('id');
-  const rowMap = {};
-  for (let r = 1; r < data.length; r++) {
-    const k = String(data[r][idCol] || '').trim();
-    if (k) rowMap[k] = r + 1;
-  }
-
+  const def = getBatchTabDefinitions(inst === 'CEC').find(d => d.name === 'Vocab Daily & Weekly');
+  const keys = def.keys;
   let inserted = 0;
   let updated = 0;
+
   (body.rows || []).forEach(item => {
     const sid = String(item.student_id || '').trim();
     const rowId = String(item.id || `${sid}::W${item.week || 1}::${item.topic || ''}`);
     if (!rowId) return;
+    const { ss } = getOrCreateBatchSpreadsheet_(inst, item.program || (inst === 'CEC' ? 'Camp' : 'General'), item.batch || 'General');
+    const sheet = apply2TierTabFormat_(ss, def);
+    const data = sheet.getDataRange().getValues();
+    let targetRow = null;
+    for (let r = 2; r < data.length; r++) {
+      if (String(data[r][0] || '').trim() === rowId) { targetRow = r + 1; break; }
+    }
     const fields = item.fields || {};
-    let targetRow = rowMap[rowId];
-
     if (targetRow) {
-      const existing = data[targetRow - 1] ? data[targetRow - 1].slice() : new Array(headers.length).fill('');
-      headers.forEach((h, i) => {
-        if (fields[h] !== undefined) existing[i] = fields[h];
-      });
-      sheet.getRange(targetRow, 1, 1, headers.length).setValues([existing]);
+      const existing = data[targetRow - 1].slice();
+      keys.forEach((k, i) => { if (fields[k] !== undefined) existing[i] = fields[k]; });
+      sheet.getRange(targetRow, 1, 1, keys.length).setValues([existing]);
       updated++;
     } else {
-      const nextRow = sheet.getLastRow() + 1;
-      const newRow = headers.map(h => {
-        if (h === 'id') return rowId;
-        if (h === 'student_id') return sid;
-        if (h === 'No') return nextRow - 1;
-        if (h === 'Batch') return item.batch || '';
-        if (h === 'Level') return item.level ?? '';
-        if (h === 'Student Name') return item.name || '';
-        if (h === 'Week') return item.week || '';
-        if (h === 'Topic') return item.topic || '';
-        if (h === 'Words Passed') return `=COUNTIF(I${nextRow}:O${nextRow},">=70")`;
-        if (h === 'Phrases Passed') return `=COUNTIF(Q${nextRow}:W${nextRow},">=70")`;
-        return fields[h] !== undefined ? fields[h] : '';
+      const nextRow = Math.max(3, sheet.getLastRow() + 1);
+      const newRow = keys.map(k => {
+        if (k === 'id') return rowId;
+        if (k === 'student_id') return sid;
+        if (k === 'No') return nextRow - 2;
+        if (k === 'Batch') return item.batch || '';
+        if (k === 'Level') return item.level ?? '';
+        if (k === 'Student Name') return item.name || '';
+        if (k === 'Week') return item.week ? ('Week ' + item.week) : '';
+        if (k === 'Topic') return item.topic || '';
+        if (k === 'Words Passed') return `=COUNTIF(I${nextRow}:O${nextRow},">=70")`;
+        if (k === 'Phrases Passed') return `=COUNTIF(Q${nextRow}:W${nextRow},">=70")`;
+        return fields[k] !== undefined ? fields[k] : '';
       });
-      sheet.appendRow(newRow);
-      rowMap[rowId] = sheet.getLastRow();
+      sheet.getRange(nextRow, 1, 1, keys.length).setValues([newRow]);
       inserted++;
     }
   });
-
   return { ok: true, institution: inst, tab: 'Vocab Daily & Weekly', inserted, updated };
+}
+
+function handleSyncThemeColors_(theme) {
+  const headerBg = theme.headerBg || LIGHT_THEME.HEADER_BG;
+  const headerText = theme.headerText || LIGHT_THEME.HEADER_TEXT;
+  const props = PropertiesService.getScriptProperties().getProperties();
+  let updated = 0;
+  Object.keys(props).forEach(k => {
+    if (k.startsWith('SS_BATCH_') || k.startsWith('SS_MASTER_')) {
+      try {
+        const ss = SpreadsheetApp.openById(props[k]);
+        ss.getSheets().forEach(sheet => {
+          const lastCol = Math.max(1, sheet.getLastColumn());
+          sheet.getRange(1, 1, 1, lastCol).setBackground(headerBg).setFontColor(headerText);
+        });
+        updated++;
+      } catch (_) {}
+    }
+  });
+  return { ok: true, updatedSpreadsheets: updated };
+}
+
+function handleArchiveAttemptAnswers_(body) {
+  const rootFolder = getRootFolder_();
+  const archiveFolder = getOrCreateSubfolder_(rootFolder, 'Attempt_Archives');
+  const clean = s => String(s || '').replace(/[\\/:*?"<>|]/g, '').trim();
+  const fileName = clean(body.fileName || ('Attempt_Archive_' + Date.now() + '.json'));
+  const content = JSON.stringify(body.records || []);
+  const existingFiles = archiveFolder.getFilesByName(fileName);
+  while (existingFiles.hasNext()) existingFiles.next().setTrashed(true);
+  const file = archiveFolder.createFile(fileName, content, MimeType.PLAIN_TEXT);
+  return { ok: true, fileId: file.getId(), fileName: file.getName(), count: (body.records || []).length };
 }
 
 function jsonResponse_(obj) {

@@ -144,7 +144,10 @@ console.log('  ✔ Student action tooltips standardized to English');
 
 // Check Level column render in student table has no capsule
 assert.ok(
-  studentMgmtJs.includes('color:#f8fafc;font-weight:700;font-size:0.75rem;white-space:nowrap;font-variant-numeric:tabular-nums;') || studentMgmtJs.includes('color:#f8fafc;font-weight:700;font-size: 12px;white-space:nowrap;font-variant-numeric:tabular-nums;') || studentMgmtJs.includes('color:#f8fafc;font-weight:700;font-size:12px;white-space:nowrap;font-variant-numeric:tabular-nums;'),
+  studentMgmtJs.includes('color:#f8fafc;font-weight:700;font-size:0.75rem;white-space:nowrap;font-variant-numeric:tabular-nums;') ||
+  studentMgmtJs.includes('color:#f8fafc;font-weight:700;font-size: 12px;white-space:nowrap;font-variant-numeric:tabular-nums;') ||
+  studentMgmtJs.includes('color:#f8fafc;font-weight:700;font-size:12px;white-space:nowrap;font-variant-numeric:tabular-nums;') ||
+  studentMgmtJs.includes('color:var(--admin-text-main, #f8fafc);font-weight:700;font-size: 12px;white-space:nowrap;font-variant-numeric:tabular-nums;'),
   'Student table level render must be clean flat text with tabular numbers'
 );
 console.log('  ✔ Student table level render normalized to clean flat text');

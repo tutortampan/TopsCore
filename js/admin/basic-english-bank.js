@@ -363,7 +363,7 @@ export async function renderBasicEnglishQuestionBank(area, ctx = {}) {
 
   const renderRows = (list) => {
     if (list.length === 0) {
-      return `<tr><td colspan="8" style="text-align:center; padding:30px; color:var(--clr-text-3);">No matching questions found.</td></tr>`;
+      return `<tr><td colspan="7" style="text-align:center; padding:30px; color:var(--clr-text-3);">No matching questions found.</td></tr>`;
     }
     const letters = ['A', 'B', 'C', 'D'];
     return list.map(q => {
@@ -386,7 +386,6 @@ export async function renderBasicEnglishQuestionBank(area, ctx = {}) {
 
       return `
         <tr>
-          <td style="text-align:center; font-weight:700; color:var(--clr-text-2);">${q.no}</td>
           <td style="font-weight:600; color:var(--clr-text-1); white-space:nowrap;">${escapeHtml(q.topic)}</td>
           <td style="color:var(--clr-text-3); white-space:nowrap; font-size:12px;">${escapeHtml(q.subTopic)}</td>
           <td style="color:var(--clr-text-1); font-size:12px; line-height:1.4; min-width:250px;">${escapeHtml(q.question)}</td>
@@ -690,12 +689,11 @@ export async function renderBasicEnglishQuestionBank(area, ctx = {}) {
       <table class="data-table" id="basic-english-bank-table">
         <thead class="datagrid-thead has-super-headers">
           <tr class="datagrid-super-header-row">
-            <th colspan="3" class="super-hdr super-hdr-divider" style="text-align:center; color:#38bdf8;">BANK IDENTITY</th>
+            <th colspan="2" class="super-hdr super-hdr-divider" style="text-align:center; color:#38bdf8;">BANK IDENTITY</th>
             <th colspan="3" class="super-hdr super-hdr-divider" style="text-align:center; color:var(--admin-text-main, #f8fafc);">QUESTION CONTENT</th>
             <th colspan="2" class="super-hdr" style="text-align:center; color:#a5b4fc;">SETTINGS &amp; ACTION</th>
           </tr>
           <tr class="datagrid-sub-header-row">
-            <th style="width:52px; text-align:center;">NO</th>
             <th style="width:130px;">TOPIC</th>
             <th class="super-hdr-divider" style="width:110px;">SUB-TOPIC</th>
             <th>QUESTION</th>

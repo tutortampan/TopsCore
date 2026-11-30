@@ -50,8 +50,8 @@ const cssFiles = [
 
 cssFiles.forEach(cssFile => {
   const content = fs.readFileSync(cssFile, 'utf8');
-  const hasBannerBrandFont = /\.banner-brand[\s\S]*?font-weight:\s*(700|800|900)/i.test(content);
-  const hasBannerAuthorFont = /\.banner-author[\s\S]*?font-weight:\s*(700|800|900)/i.test(content);
+  const hasBannerBrandFont = /\.banner-brand[\s\S]*?font-weight:\s*(700|800|900|var\(--fw-(strong|title)\))/i.test(content);
+  const hasBannerAuthorFont = /\.banner-author[\s\S]*?font-weight:\s*(700|800|900|var\(--fw-(strong|title)\))/i.test(content);
   const hasBannerSize = /clamp\s*\(\s*1(\.05)?rem|font-size:\s*(12|16)px/i.test(content);
 
   if (hasBannerBrandFont && hasBannerAuthorFont && hasBannerSize) {

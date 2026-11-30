@@ -324,10 +324,14 @@ export const ASSESSMENT_MASTER_DATA = [
 ];
 
 /**
- * Main Entry Point: renderExamRules(area)
+ * Main Entry Point: renderExamRules(area, initialTab)
  */
-export async function renderExamRules(area) {
+export async function renderExamRules(area, initialTab = null) {
   if (!area) return;
+
+  if (initialTab) {
+    _activePhaseTab = initialTab;
+  }
 
   // Window bridge for tab switching
   window.switchExamRulesPhase = (tabId) => {
@@ -359,8 +363,8 @@ export async function renderExamRules(area) {
  * Renders the view based on current tab state
  */
 function renderCurrentView(area) {
-  // 1. Sync Topbar Tabs via window.setTopbarTabs
-  if (typeof window.setTopbarTabs === 'function') {
+  // 1. Sync Topbar Tabs via window.setTopbarTabs (skip if unified Curriculum Topbar owns the tabs)
+  if (typeof window.setTopbarTabs === 'function' && typeof window.switchCurriculumTab !== 'function') {
     const tabsData = PHASE_TABS.map(t => ({
       id: t.id,
       label: t.label,

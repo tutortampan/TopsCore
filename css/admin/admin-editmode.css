@@ -63,7 +63,7 @@ body.class-manual-edit-on .input-matrix-task-progress {
   color: #ffffff !important;
   font-family: var(--fm-font-sans) !important;
   font-size: 12px !important;
-  font-weight: 400 !important;
+  font-weight: var(--fw-body) !important;
   padding: 2px 6px !important;
   width: 100% !important;
   height: 100% !important;
@@ -113,7 +113,7 @@ body.global-edit-mode-on .student-cell-view {
   border-radius: var(--fm-radius-sm, 4px) !important;
   font-family: var(--fm-font-sans, 'Inter', sans-serif) !important;
   font-size: 12px !important;
-  font-weight: 800 !important;
+  font-weight: var(--fw-title) !important;
   letter-spacing: 0.06em !important;
   cursor: pointer !important;
   transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1) !important;

@@ -35,7 +35,7 @@
 }
 
 .conv-brand-logo {
-  font-weight: 800;
+  font-weight: var(--fw-title);
   font-size: 16px;
   letter-spacing: -0.02em;
   color: #fff;
@@ -49,7 +49,7 @@
   border: 1px solid rgba(99, 102, 241, 0.4);
   color: #818cf8;
   font-size: 12px;
-  font-weight: 700;
+  font-weight: var(--fw-strong);
   padding: 2px 8px;
   border-radius: 6px;
   text-transform: uppercase;
@@ -79,7 +79,7 @@
 
 .conv-stage-pill {
   font-size: 12px;
-  font-weight: 600;
+  font-weight: var(--fw-strong);
   padding: 4px 10px;
   border-radius: 12px;
   background: rgba(255, 255, 255, 0.05);
@@ -112,7 +112,7 @@
   gap: 6px;
   font-family: var(--font-display, 'Inter', sans-serif);
   font-size: 16px;
-  font-weight: 700;
+  font-weight: var(--fw-strong);
   color: #f8fafc;
   background: rgba(15, 23, 42, 0.6);
   border: 1px solid rgba(255, 255, 255, 0.12);
@@ -136,7 +136,7 @@
   align-items: center;
   gap: 6px;
   font-size: 12px;
-  font-weight: 600;
+  font-weight: var(--fw-strong);
   padding: 4px 10px;
   border-radius: 6px;
 }
@@ -194,7 +194,7 @@
 
 .conv-card-title {
   font-size: 12px;
-  font-weight: 700;
+  font-weight: var(--fw-strong);
   text-transform: uppercase;
   letter-spacing: 0.04em;
   color: #94a3b8;
@@ -224,7 +224,7 @@
 .conv-topic-label {
   font-size: 12px;
   text-transform: uppercase;
-  font-weight: 700;
+  font-weight: var(--fw-strong);
   color: #818cf8;
   letter-spacing: 0.05em;
   margin-bottom: 4px;
@@ -232,7 +232,7 @@
 
 .conv-topic-title {
   font-size: 16px;
-  font-weight: 800;
+  font-weight: var(--fw-title);
   color: #ffffff;
   margin: 0 0 6px 0;
 }
@@ -254,7 +254,7 @@
 .conv-stage-badge {
   display: inline-block;
   font-size: 12px;
-  font-weight: 700;
+  font-weight: var(--fw-strong);
   color: var(--grade-a);
   background: rgba(0, 192, 0, 0.15);
   border: 1px solid rgba(0, 192, 0, 0.3);
@@ -265,7 +265,7 @@
 
 .conv-stage-headline {
   font-size: 16px;
-  font-weight: 700;
+  font-weight: var(--fw-strong);
   color: #f1f5f9;
   margin: 0 0 8px 0;
 }
@@ -287,7 +287,7 @@
 
 .conv-vocab-title {
   font-size: 12px;
-  font-weight: 700;
+  font-weight: var(--fw-strong);
   text-transform: uppercase;
   color: #64748b;
   margin-bottom: 8px;
@@ -304,7 +304,7 @@
   border: 1px solid rgba(149, 255, 0, 0.25);
   color: var(--grade-b);
   font-size: 12px;
-  font-weight: 600;
+  font-weight: var(--fw-strong);
   padding: 3px 8px;
   border-radius: 4px;
   transition: all 0.2s;
@@ -363,7 +363,7 @@
   align-items: center;
   justify-content: center;
   font-size: 12px;
-  font-weight: 700;
+  font-weight: var(--fw-strong);
   color: #fff;
   border: 2px solid rgba(255, 255, 255, 0.1);
 }
@@ -385,7 +385,7 @@
 
 .conv-speaker-name {
   font-size: 12px;
-  font-weight: 700;
+  font-weight: var(--fw-strong);
   color: #f1f5f9;
   white-space: nowrap;
   overflow: hidden;
@@ -512,7 +512,7 @@
   padding: 4px 10px;
   border-radius: 12px;
   font-size: 12px;
-  font-weight: 800;
+  font-weight: var(--fw-title);
   letter-spacing: 0.05em;
   text-transform: uppercase;
   background: rgba(255, 255, 255, 0.05);
@@ -689,7 +689,7 @@
   display: flex;
   justify-content: space-between;
   font-size: 12px;
-  font-weight: 600;
+  font-weight: var(--fw-strong);
   color: #94a3b8;
 }
 
@@ -817,7 +817,7 @@
   padding: 0 10px;
   border-radius: 6px;
   font-size: 12px;
-  font-weight: 600;
+  font-weight: var(--fw-strong);
   cursor: pointer;
   border: 1px solid transparent;
   transition: all 0.15s ease;
@@ -914,7 +914,7 @@
   margin: 0 !important;
   font-family: var(--fm-font-display, 'Inter', sans-serif) !important;
   font-size: 16px !important;
-  font-weight: 800 !important;
+  font-weight: var(--fw-title) !important;
   color: #FFFFFF !important;
   text-transform: uppercase !important;
   letter-spacing: 0.8px !important;
@@ -950,7 +950,7 @@
   border: 1px solid rgba(56, 189, 248, 0.3) !important;
   color: #38BDF8 !important;
   font-size: 12px !important;
-  font-weight: 700 !important;
+  font-weight: var(--fw-strong) !important;
   letter-spacing: 0.5px !important;
 }
 
@@ -982,7 +982,7 @@
   border-radius: 6px !important;
   font-family: var(--fm-font-display, 'Inter', sans-serif) !important;
   font-size: 14px !important;
-  font-weight: 800 !important;
+  font-weight: var(--fw-title) !important;
   letter-spacing: 0.6px !important;
   text-transform: uppercase !important;
   background: transparent !important;
@@ -1009,7 +1009,7 @@
   border-radius: 6px !important;
   font-family: var(--fm-font-display, 'Inter', sans-serif) !important;
   font-size: 14px !important;
-  font-weight: 800 !important;
+  font-weight: var(--fw-title) !important;
   letter-spacing: 0.6px !important;
   text-transform: uppercase !important;
   background: var(--clr-accent-1, #38bdf8) !important;
@@ -1035,7 +1035,7 @@
 
 .conv-input-label {
   font-size: 12px;
-  font-weight: 700;
+  font-weight: var(--fw-strong);
   text-transform: uppercase;
   color: #94a3b8;
 }
@@ -1093,7 +1093,7 @@
 
 .conv-pillar-name {
   font-size: 12px !important;
-  font-weight: 700 !important;
+  font-weight: var(--fw-strong) !important;
   color: #94A3B8 !important;
   text-transform: uppercase !important;
   letter-spacing: 0.3px !important;
@@ -1102,7 +1102,7 @@
 .conv-pillar-score {
   font-family: var(--fm-font-display, 'Inter', sans-serif) !important;
   font-size: 14px !important;
-  font-weight: 800 !important;
+  font-weight: var(--fw-title) !important;
   color: #FFFFFF !important;
   line-height: 1 !important;
 }
@@ -1118,7 +1118,7 @@
 
 .conv-feedback-title {
   font-size: 12px !important;
-  font-weight: 800 !important;
+  font-weight: var(--fw-title) !important;
   color: #818CF8 !important;
   text-transform: uppercase !important;
   letter-spacing: 0.5px !important;

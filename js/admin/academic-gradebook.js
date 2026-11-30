@@ -423,7 +423,7 @@ export async function renderAcademicGradebook({ container, currentClass, student
         <thead class="datagrid-thead has-super-headers">
           <!-- TIER 1: GROUP SUPER-HEADERS (top:0, height:30px) -->
           <tr class="datagrid-super-header-row" style="position:sticky; top:0; z-index:11; background:var(--admin-header-bg, #0b1120);">
-            <th colspan="3" class="super-hdr super-hdr-divider" style="height:30px; padding:0 8px; font-size:12px; font-weight:800; text-transform:uppercase; letter-spacing:0.4px; color:var(--admin-text-main, #f8fafc); text-align:center; background:var(--admin-header-bg, #0b1120);">
+            <th colspan="2" class="super-hdr super-hdr-divider" style="height:30px; padding:0 8px; font-size:12px; font-weight:800; text-transform:uppercase; letter-spacing:0.4px; color:var(--admin-text-main, #f8fafc); text-align:center; background:var(--admin-header-bg, #0b1120);">
               STUDENTS DATA
             </th>
             ${schema.groups.map(g => {
@@ -441,7 +441,6 @@ export async function renderAcademicGradebook({ container, currentClass, student
 
           <!-- TIER 2: EXAM SUB-HEADERS (top:30px, height:30px) -->
           <tr class="datagrid-sub-header-row" style="position:sticky; top:30px; z-index:10; background:var(--admin-header-bg, #0f172a);">
-            <th rowspan="2" class="datagrid-rowspan-2-header" style="width:36px; min-width:36px; text-align:center; padding:0 4px; font-size:12px; font-weight:700; color:#64748b; background:var(--admin-header-bg, #0f172a); white-space:nowrap;">NO</th>
             <th rowspan="2" class="datagrid-rowspan-2-header" style="min-width:240px; text-align:left !important; padding:0 10px; font-size:12px; font-weight:700; color:var(--admin-text-main, #f8fafc); background:var(--admin-header-bg, #0f172a); white-space:nowrap;">STUDENT NAME</th>
             <th rowspan="2" class="datagrid-rowspan-2-header super-hdr-divider" style="width:56px; min-width:56px; text-align:center; padding:0 4px; font-size:12px; font-weight:700; color:var(--admin-text-main, #f8fafc); background:var(--admin-header-bg, #0f172a); white-space:nowrap;">BATCH</th>
 
@@ -479,7 +478,6 @@ export async function renderAcademicGradebook({ container, currentClass, student
 
             return `
               <tr data-student-id="${s.id}" style="height:30px; transition:background 0.15s ease;">
-                <td style="text-align:center; padding:0 4px; color:#64748b; font-weight:500; font-variant-numeric:tabular-nums;">${idx + 1}</td>
                 <td style="text-align:left !important; padding:0 10px !important; font-weight:600; color:var(--admin-text-main, #f8fafc); white-space:nowrap;">
                   ${renderSmartStudentName(s.name)}
                 </td>
@@ -677,6 +675,27 @@ function setupGradebookInteractions(container, currentClass, batchMap, levelMap,
       }, 800);
 
       if (!error) {
+        // Non-blocking mirror to Google Sheets
+        const stuObj = _cachedStudents.find(s => String(s.id) === String(studentId));
+        const instCode = String(currentClass?.institution_code || stuObj?.institution_code || 'CEC').toUpperCase().includes('TOP') ? 'TOP' : 'CEC';
+        const subjPrefix = subjectCode.includes('STORY') ? 'Story' : (subjectCode.includes('GRAMMAR') ? 'Grammar' : (subjectCode.includes('SPEAK') ? 'Speaking' : (subjectCode.includes('GFS') ? 'GFS' : (subjectCode.includes('PRON') ? 'Pronunciation' : (subjectCode.includes('VOCAB') ? 'Vocab' : subjectCode)))));
+        const colLabel = `${subjPrefix} ${key}`;
+        import('../sheets-sync.js').then(({ syncToSheets }) => {
+          const action = stepLevel === 99 ? 'upsertFinalEvaluation' : 'upsertGrades';
+          syncToSheets(action, {
+            institution: instCode,
+            stepLevel: Number(stepLevel || 1),
+            rows: [{
+              student_id: studentId,
+              batch: stuObj?.batch_name || '',
+              level: stepLevel,
+              name: stuObj?.name || '',
+              program: stuObj?.program_name || '',
+              fields: { [colLabel]: pct }
+            }]
+          });
+        }).catch(() => {});
+
         // Update in-memory cached assessment
         let found = _cachedAssessments.find(a => a.student_id === studentId && a.assessment_key === key);
         if (found) {

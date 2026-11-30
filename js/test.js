@@ -246,24 +246,7 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
         }
       },
 
-      // 7. Rapid Fire — machine-gun pulse
-      rapid_fire(ctx) {
-        const now = ctx.currentTime;
-        for (let i = 0; i < 30; i++) {
-          const osc = ctx.createOscillator();
-          const g = ctx.createGain();
-          osc.type = 'sawtooth';
-          osc.frequency.value = 300 + Math.random() * 400;
-          const t = now + i * 0.12;
-          g.gain.setValueAtTime(0.3, t);
-          g.gain.exponentialRampToValueAtTime(0.001, t + 0.1);
-          osc.connect(g); g.connect(ctx.destination);
-          osc.start(t); osc.stop(t + 0.12);
-          _activeOscNodes.push(osc); _activeGainNodes.push(g);
-        }
-      },
-
-      // 8. Dramatic Klaxon — low pulsing klaxon like a ship alarm
+      // 7. Dramatic Klaxon — low pulsing klaxon like a ship alarm
       klaxon(ctx) {
         const now = ctx.currentTime;
         for (let i = 0; i < 12; i++) {
@@ -272,90 +255,6 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
           g.gain.setValueAtTime(0.4, t);
           g.gain.setValueAtTime(0, t + 0.28);
           osc.start(t); osc.stop(t + 0.32);
-        }
-      },
-
-      // 9. High-Pitch Whistle — sharp penalty-whistle sound
-      whistle(ctx) {
-        const { osc, g } = _makeOsc('sine', 2800, 0.0, ctx);
-        const now = ctx.currentTime;
-        const blastDur = 0.35;
-        const gap = 0.2;
-        for (let i = 0; i < 8; i++) {
-          const t = now + i * (blastDur + gap);
-          g.gain.setValueAtTime(0, t);
-          g.gain.linearRampToValueAtTime(0.35, t + 0.04);
-          g.gain.setValueAtTime(0.35, t + blastDur - 0.05);
-          g.gain.linearRampToValueAtTime(0, t + blastDur);
-          osc.frequency.setValueAtTime(2800, t);
-          osc.frequency.linearRampToValueAtTime(3200, t + blastDur * 0.5);
-          osc.frequency.linearRampToValueAtTime(2600, t + blastDur);
-        }
-        osc.start();
-      },
-
-      // 10. DJ Drop — rising synth stab with reverb-like decay (energetic DJ cue)
-      dj_drop(ctx) {
-        const now = ctx.currentTime;
-        // Bass kick
-        for (let i = 0; i < 4; i++) {
-          const kick = ctx.createOscillator();
-          const kg = ctx.createGain();
-          kick.type = 'sine';
-          const t = now + i * 0.25;
-          kick.frequency.setValueAtTime(150, t);
-          kick.frequency.exponentialRampToValueAtTime(40, t + 0.2);
-          kg.gain.setValueAtTime(0.6, t);
-          kg.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
-          kick.connect(kg); kg.connect(ctx.destination);
-          kick.start(t); kick.stop(t + 0.25);
-          _activeOscNodes.push(kick); _activeGainNodes.push(kg);
-        }
-        // Rising synth arp
-        const freqs = [220, 330, 440, 660, 880, 1100, 1320, 1760];
-        freqs.forEach((freq, idx) => {
-          const osc = ctx.createOscillator();
-          const g = ctx.createGain();
-          osc.type = 'sawtooth';
-          osc.frequency.value = freq;
-          const t = now + 1.0 + idx * 0.08;
-          g.gain.setValueAtTime(0.25, t);
-          g.gain.exponentialRampToValueAtTime(0.001, t + 0.35);
-          osc.connect(g); g.connect(ctx.destination);
-          osc.start(t); osc.stop(t + 0.4);
-          _activeOscNodes.push(osc); _activeGainNodes.push(g);
-        });
-        // Final stab chord (3 oscillators)
-        [440, 550, 660].forEach((freq) => {
-          const osc = ctx.createOscillator();
-          const g = ctx.createGain();
-          osc.type = 'sawtooth';
-          osc.frequency.value = freq;
-          const t = now + 1.7;
-          g.gain.setValueAtTime(0.3, t);
-          g.gain.exponentialRampToValueAtTime(0.001, t + 1.2);
-          osc.connect(g); g.connect(ctx.destination);
-          osc.start(t); osc.stop(t + 1.3);
-          _activeOscNodes.push(osc); _activeGainNodes.push(g);
-        });
-      },
-
-      // Custom: play base64-encoded audio file uploaded by admin
-      async custom(ctx, b64) {
-        if (!b64) return CHEAT_SOUNDS.police_siren(ctx);
-        try {
-          const binary = atob(b64.split(',').pop());
-          const bytes = new Uint8Array(binary.length);
-          for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
-          const buffer = await ctx.decodeAudioData(bytes.buffer);
-          const src = ctx.createBufferSource();
-          src.buffer = buffer;
-          src.loop = true;
-          src.connect(ctx.destination);
-          src.start();
-          _activeAudioSource = src;
-        } catch (_) {
-          CHEAT_SOUNDS.police_siren(ctx); // fallback
         }
       }
     };
@@ -4741,6 +4640,50 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
           isDescription: isDescriptionTest,
           answerRows: allAnswerRows
         });
+
+        // Non-blocking Phase 3 mirror to Google Sheets (Exams & Vocab Tasks)
+        try {
+          const scorePct = Math.round(parseFloat(result?.percentage ?? attemptData?.percentage ?? 0) * 10) / 10;
+          const instCode = String(session?.institution_code || session?.institution_name || 'CEC').toUpperCase().includes('TOP') ? 'TOP' : 'CEC';
+          const title = String(testData?.title || '');
+          const isExamTest = String(testData?.test_type).toLowerCase() === 'exam' || ['EXAM', 'TEST'].includes(testData?.category);
+          const lvlNum = Number(testData?.level_number || session?.level_number || 1);
+          import('./sheets-sync.js').then(({ syncToSheets }) => {
+            if (isExamTest) {
+              const upTitle = title.toUpperCase();
+              const fieldKey = upTitle.includes('VOCAB') ? 'Vocab Exam' : (upTitle.includes('GRAMMAR') ? 'Grammar Score' : (upTitle.includes('SPEAK') ? 'Speaking Score' : 'Vocab Exam'));
+              syncToSheets('upsertGrades', {
+                institution: instCode,
+                stepLevel: lvlNum,
+                rows: [{
+                  student_id: session.student_id,
+                  batch: session.batch_name || '',
+                  level: lvlNum,
+                  name: session.student_name || '',
+                  program: session.program_name || '',
+                  fields: { [fieldKey]: scorePct }
+                }]
+              });
+            } else {
+              const repNum = Number(attemptData?.repetition_number || 1);
+              const isPhrases = String(activeSec || '').toLowerCase() === 'phrases';
+              const colKey = `${isPhrases ? 'Phrases' : 'Words'} R${Math.max(1, Math.min(7, repNum))}`;
+              syncToSheets('upsertVocab', {
+                institution: instCode,
+                rows: [{
+                  id: `${session.student_id}::W1::${title}`,
+                  student_id: session.student_id,
+                  batch: session.batch_name || '',
+                  level: lvlNum,
+                  name: session.student_name || '',
+                  week: 1,
+                  topic: title,
+                  fields: { [colKey]: scorePct }
+                }]
+              });
+            }
+          }).catch(() => {});
+        } catch (_) {}
 
         if (String(testData?.test_type).toLowerCase() === 'exam' || ['EXAM', 'TEST'].includes(testData?.category)) {
           const finalPct = parseFloat(result?.percentage ?? attemptData?.percentage ?? 0);

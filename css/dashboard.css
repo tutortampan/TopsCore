@@ -33,7 +33,7 @@
 .dashboard-header-brand {
   font-family: var(--font-display);
   font-size: 16px;
-  font-weight: 800;
+  font-weight: var(--fw-title);
   background: var(--grad-primary);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -135,7 +135,7 @@
 
 .welcome-name {
   font-size: 20px;
-  font-weight: 800;
+  font-weight: var(--fw-title);
   margin-bottom: 2px;
   line-height: 1.25;
 }
@@ -174,7 +174,7 @@
   flex-shrink: 0;
 }
 
-.class-card .class-name { font-weight: 700; font-size: 16px; margin-bottom: 0; color: var(--clr-text-1); flex: 1; text-align: left; }
+.class-card .class-name { font-weight: var(--fw-strong); font-size: 16px; margin-bottom: 0; color: var(--clr-text-1); flex: 1; text-align: left; }
 
 /* Level progress track */
 .levels-track {
@@ -209,7 +209,7 @@
 /* Section headings: tighten on dashboard (override admin.css .section-title) */
 .dashboard-page .section-title {
   font-size: 16px;
-  font-weight: 800;
+  font-weight: var(--fw-title);
   gap: 0.4rem;
   margin-bottom: 6px;
 }
@@ -288,7 +288,7 @@
   /* Section titles readability on phone */
   .dashboard-page .section-title {
   font-size: 16px;
-  font-weight: 800;
+  font-weight: var(--fw-title);
   gap: 0.4rem;
   margin-bottom: 6px;
 }
@@ -393,7 +393,7 @@
 .profile-modal-header h3 {
   font-family: var(--font-display, 'Inter', sans-serif);
   font-size: 16px;
-  font-weight: 800;
+  font-weight: var(--fw-title);
   text-transform: uppercase !important;
   letter-spacing: 0.04em !important;
   margin: 0;
@@ -572,7 +572,7 @@
 .profile-modal-header h3 {
   font-family: var(--font-display, 'Inter', sans-serif) !important;
   font-size: 16px !important;
-  font-weight: 700 !important;
+  font-weight: var(--fw-strong) !important;
   letter-spacing: 0.02em !important;
   text-transform: uppercase !important;
   color: #ffffff !important;
@@ -611,7 +611,7 @@
 .profile-cv-hero-details .profile-student-name {
   font-family: var(--font-display, 'Inter', sans-serif);
   font-size: 16px;
-  font-weight: 800;
+  font-weight: var(--fw-title);
   color: #ffffff;
   white-space: nowrap;
   overflow: hidden;
@@ -623,7 +623,7 @@
 
 .profile-cv-top-name-wrap .profile-metadata-sentence {
   font-size: 12px !important;
-  font-weight: 700;
+  font-weight: var(--fw-strong);
   color: #38bdf8;
   letter-spacing: 0.02em;
   text-align: center;
@@ -655,7 +655,7 @@
 
 .profile-meta-lbl {
   width: 28px;
-  font-weight: 700;
+  font-weight: var(--fw-strong);
   color: #64748b;
   letter-spacing: 0.02em;
   flex-shrink: 0;
@@ -665,7 +665,7 @@
 .profile-meta-colon {
   width: 8px;
   text-align: center;
-  font-weight: 700;
+  font-weight: var(--fw-strong);
   color: #64748b;
   flex-shrink: 0;
   margin-right: 5px;
@@ -675,7 +675,7 @@
 .profile-meta-val,
 .profile-hero-val {
   font-size: 12px !important;
-  font-weight: 600;
+  font-weight: var(--fw-strong);
   color: #cbd5e1;
   line-height: 1.35;
   white-space: nowrap;
@@ -685,7 +685,7 @@
 
 .profile-hero-gender-val {
   color: #38bdf8 !important;
-  font-weight: 700;
+  font-weight: var(--fw-strong);
 }
 
 .profile-hero-meta-row.prof-adr-row {
@@ -742,7 +742,7 @@
 
 .meta-age-badge {
   font-size: 12px !important;
-  font-weight: 700;
+  font-weight: var(--fw-strong);
   color: #38bdf8;
 }
 
@@ -752,7 +752,7 @@
 
 .prof-meta-org-text {
   font-size: 12px !important;
-  font-weight: 500;
+  font-weight: var(--fw-body);
   color: #94a3b8;
   white-space: normal;
   line-height: 1.25;
@@ -761,7 +761,7 @@
 
 .profile-hero-meta-row .meta-label {
   font-size: 12px !important;
-  font-weight: 700;
+  font-weight: var(--fw-strong);
   color: #64748b;
   letter-spacing: 0.03em;
   min-width: 65px;
@@ -769,7 +769,7 @@
 
 .profile-hero-meta-row .meta-val {
   font-size: 12px !important;
-  font-weight: 700;
+  font-weight: var(--fw-strong);
   color: #f1f5f9;
 }
 
@@ -779,7 +779,7 @@
   gap: 5px;
   font-size: 12px;
   color: #cbd5e1;
-  font-weight: 600;
+  font-weight: var(--fw-strong);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -793,7 +793,7 @@
 .profile-cv-org {
   font-size: 12px;
   color: #94a3b8;
-  font-weight: 500;
+  font-weight: var(--fw-body);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -805,7 +805,7 @@
 
 .profile-cv-status-badge {
   font-size: 12px;
-  font-weight: 800;
+  font-weight: var(--fw-title);
   letter-spacing: 0.04em;
   color: var(--grade-a);
   background: rgba(0, 192, 0, 0.12);
@@ -842,7 +842,7 @@
 
 .profile-metadata-sentence {
   font-size: 12px !important;
-  font-weight: 700;
+  font-weight: var(--fw-strong);
   color: #38bdf8;
   letter-spacing: 0.02em;
   text-align: center;
@@ -860,7 +860,7 @@
 
 .profile-section-divider-title {
   font-size: 12px !important;
-  font-weight: 800 !important;
+  font-weight: var(--fw-title) !important;
   color: #38bdf8 !important;
   text-transform: uppercase !important;
   letter-spacing: 1.5px !important;
@@ -893,7 +893,7 @@
 
 .profile-edu-centered-row .profile-edu-title {
   font-size: 12px !important;
-  font-weight: 700 !important;
+  font-weight: var(--fw-strong) !important;
   color: #f1f5f9 !important;
   text-align: center !important;
 }
@@ -938,7 +938,7 @@
 
 .profile-classes-table .class-name-cell {
   text-align: left;
-  font-weight: 600;
+  font-weight: var(--fw-strong);
   color: #f1f5f9;
   white-space: nowrap;
   overflow: hidden;
@@ -948,7 +948,7 @@
 
 .profile-classes-table .class-grade-cell {
   text-align: right;
-  font-weight: 700;
+  font-weight: var(--fw-strong);
   white-space: nowrap;
   font-family: var(--font-display, 'Inter', sans-serif);
 }
@@ -956,7 +956,7 @@
 /* Section Title */
 .profile-cv-section-title {
   font-size: 12px;
-  font-weight: 800;
+  font-weight: var(--fw-title);
   letter-spacing: 0.04em;
   text-transform: uppercase;
   color: #94a3b8;
@@ -994,14 +994,14 @@
 .profile-address-table .addr-label {
   width: 82px;
   color: #64748b;
-  font-weight: 700;
+  font-weight: var(--fw-strong);
   letter-spacing: 0.03em;
   text-transform: uppercase;
 }
 
 .profile-address-table .addr-val {
   color: #f1f5f9;
-  font-weight: 600;
+  font-weight: var(--fw-strong);
   text-align: right;
   word-break: break-word;
 }
@@ -1022,7 +1022,7 @@
 
 .address-field-label {
   font-size: 12px !important;
-  font-weight: 700;
+  font-weight: var(--fw-strong);
   color: #64748b;
   letter-spacing: 0.02em;
   text-transform: uppercase;
@@ -1038,7 +1038,7 @@
   border-radius: 6px;
   color: #f8fafc;
   font-size: 12px !important;
-  font-weight: 600;
+  font-weight: var(--fw-strong);
   box-sizing: border-box;
 }
 
@@ -1081,7 +1081,7 @@
   background: rgba(99, 102, 241, 0.18);
   color: #a5b4fc;
   font-size: 12px;
-  font-weight: 800;
+  font-weight: var(--fw-title);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1090,7 +1090,7 @@
 
 .address-tier-label {
   font-size: 12px !important;
-  font-weight: 700;
+  font-weight: var(--fw-strong);
   color: #64748b;
   text-transform: uppercase;
   letter-spacing: 0.02em;
@@ -1100,7 +1100,7 @@
 
 .address-tier-val {
   font-size: 12px !important;
-  font-weight: 700;
+  font-weight: var(--fw-strong);
   color: #f1f5f9;
   white-space: normal;
   word-break: break-word;
@@ -1131,7 +1131,7 @@
 
 .profile-edu-title {
   font-size: 12px !important;
-  font-weight: 700;
+  font-weight: var(--fw-strong);
   color: #ffffff;
 }
 
@@ -1141,7 +1141,7 @@
   gap: 4px;
   font-size: 12px !important;
   color: #38bdf8;
-  font-weight: 600;
+  font-weight: var(--fw-strong);
 }
 
 /* Security Action Row (Tactical Clean Styling - Zero Glow & No Pink SSOT) */
@@ -1196,7 +1196,7 @@
 #prof-pin-display {
   font-family: var(--font-body, 'Inter', sans-serif);
   font-size: 16px !important;
-  font-weight: 800;
+  font-weight: var(--fw-title);
   letter-spacing: 3px;
   color: #38bdf8 !important;
   text-shadow: none !important;
@@ -1211,7 +1211,7 @@
   height: 30px !important;
   padding: 0 10px !important;
   font-size: 12px !important;
-  font-weight: 700 !important;
+  font-weight: var(--fw-strong) !important;
   letter-spacing: 0.02em !important;
   border-radius: 6px !important;
   flex-shrink: 0;
@@ -1264,7 +1264,7 @@
 .change-pin-modal-header h3 {
   font-family: var(--font-display, 'Inter', sans-serif) !important;
   font-size: 16px !important;
-  font-weight: 700 !important;
+  font-weight: var(--fw-strong) !important;
   letter-spacing: 0.02em !important;
   text-transform: uppercase !important;
   color: #ffffff !important;
@@ -1316,7 +1316,7 @@
 
 .change-pin-label {
   font-size: 12px !important;
-  font-weight: 700;
+  font-weight: var(--fw-strong);
   color: #94a3b8;
   letter-spacing: 0.02em;
 }
@@ -1328,7 +1328,7 @@
   border: 1px solid rgba(255, 255, 255, 0.12);
   color: #ffffff;
   font-size: 14px;
-  font-weight: 700;
+  font-weight: var(--fw-strong);
   letter-spacing: 2px;
   text-align: center;
 }
@@ -1355,7 +1355,7 @@
 .change-pin-modal-footer .btn {
   height: 40px !important;
   font-size: 12px !important;
-  font-weight: 700 !important;
+  font-weight: var(--fw-strong) !important;
   padding: 0 20px !important;
   border-radius: 8px !important;
   flex: 1 !important;
@@ -1377,7 +1377,7 @@
 
 .profile-cv-k {
   font-size: 12px;
-  font-weight: 600;
+  font-weight: var(--fw-strong);
   color: #64748b;
   text-transform: uppercase;
   letter-spacing: 0.02em;
@@ -1385,7 +1385,7 @@
 
 .profile-cv-v {
   font-size: 12px;
-  font-weight: 700;
+  font-weight: var(--fw-strong);
   color: #f1f5f9;
   white-space: nowrap;
   overflow: hidden;
@@ -1453,7 +1453,7 @@
 
 .profile-timeline-badge {
   font-size: 12px;
-  font-weight: 700;
+  font-weight: var(--fw-strong);
   color: var(--grade-a);
   background: rgba(0, 192, 0, 0.1);
   padding: 1px 6px;
@@ -1497,7 +1497,7 @@
 
 .profile-pin-title {
   font-size: 12px;
-  font-weight: 700;
+  font-weight: var(--fw-strong);
   color: #e2e8f0;
   letter-spacing: 0.02em;
 }
@@ -1529,7 +1529,7 @@
 
 .profile-pin-label {
   font-size: 12px;
-  font-weight: 600;
+  font-weight: var(--fw-strong);
   color: #94a3b8;
   margin: 0;
   text-transform: capitalize;
@@ -1562,7 +1562,7 @@
   width: 100% !important;
   height: 40px !important;
   font-size: 14px !important;
-  font-weight: 700 !important;
+  font-weight: var(--fw-strong) !important;
   letter-spacing: 0.03em !important;
   padding: 0 !important;
   border-radius: 8px !important;
@@ -1606,7 +1606,7 @@
   width: auto !important;
   padding: 0 20px !important;
   font-size: 12px !important;
-  font-weight: 700 !important;
+  font-weight: var(--fw-strong) !important;
   letter-spacing: 0.04em !important;
   text-transform: uppercase !important;
   border-radius: 6px !important;
@@ -1659,7 +1659,7 @@
 #bottom-stat-avg-score {
   font-family: 'Inter', sans-serif !important;
   font-size: 30px !important;
-  font-weight: 800 !important;
+  font-weight: var(--fw-title) !important;
   line-height: 1 !important;
   letter-spacing: -0.02em !important;
   display: flex !important;
@@ -1710,7 +1710,7 @@
       align-items: center;
       justify-content: center;
       font-size: 20px;
-      font-weight: 800;
+      font-weight: var(--fw-title);
       color: #ffffff;
       border: 2px solid var(--clr-primary, #38bdf8);
       box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.25), 0 6px 16px rgba(0,0,0,0.4);
@@ -1745,7 +1745,7 @@
     }
     .welcome-name {
       font-size: 16px;
-      font-weight: 800;
+      font-weight: var(--fw-title);
       margin: 0;
       line-height: 1.25;
       white-space: nowrap;
@@ -1790,7 +1790,7 @@
     }
     .stat-pill-label {
       font-size: 12px;
-      font-weight: 700;
+      font-weight: var(--fw-strong);
       color: var(--clr-text-3);
       text-transform: uppercase;
       letter-spacing: 0.05em;
@@ -1801,13 +1801,13 @@
       font-size: 20px;
       line-height: 1;
       font-family: var(--font-display, sans-serif);
-      font-weight: 800;
+      font-weight: var(--fw-title);
     }
     .stat-pill-val.banner-score-text {
       font-size: 16px;
       line-height: 1;
       font-family: var(--font-display, sans-serif);
-      font-weight: 800;
+      font-weight: var(--fw-title);
       color: var(--clr-accent-1, #a855f7);
     }
 
@@ -1851,14 +1851,14 @@
     }
     .completed-summary-val {
       font-size: 16px;
-      font-weight: 800;
+      font-weight: var(--fw-title);
       font-family: var(--font-display);
       color: var(--clr-text-1);
       line-height: 1.1;
     }
     .completed-summary-lbl {
       font-size: 12px;
-      font-weight: 600;
+      font-weight: var(--fw-strong);
       color: var(--clr-text-3);
       text-transform: uppercase;
       letter-spacing: 0.04em;
@@ -1892,7 +1892,7 @@
       background: #0f172a !important;
       border-bottom: 1px solid var(--clr-border);
       box-shadow: 0 1px 0 rgba(255, 255, 255, 0.08);
-      font-weight: 600;
+      font-weight: var(--fw-strong);
       white-space: nowrap;
       position: sticky !important;
       top: 0 !important;
@@ -1904,7 +1904,7 @@
       border-bottom: 1px solid rgba(255, 255, 255, 0.05);
       font-family: var(--font-sans, 'Inter', sans-serif) !important;
       font-size: 12px;
-      font-weight: 400 !important;
+      font-weight: var(--fw-body) !important;
       vertical-align: middle;
     }
     .completed-Tests-table tbody tr:last-child td {
@@ -1952,7 +1952,7 @@
     }
     .Test-card-title {
       font-size: 12px;
-      font-weight: 700;
+      font-weight: var(--fw-strong);
       color: var(--clr-text-1);
       line-height: 1.25;
     }
@@ -2142,7 +2142,7 @@ body.dashboard-page #dashboard-top-header {
 body.dashboard-page .dashboard-header-brand {
   font-family: 'Inter', sans-serif !important;
   font-size: 16px !important;
-  font-weight: 800 !important;
+  font-weight: var(--fw-title) !important;
   letter-spacing: 0.06em !important;
   text-transform: uppercase !important;
   color: #38bdf8 !important;
@@ -2236,7 +2236,7 @@ body.dashboard-page .classes-bar-icon {
 body.dashboard-page .classes-bar-name {
   font-family: 'Inter', sans-serif !important;
   font-size: 12px !important;
-  font-weight: 800 !important;
+  font-weight: var(--fw-title) !important;
   color: #f8fafc !important;
   white-space: nowrap !important;
   overflow: hidden !important;
@@ -2261,7 +2261,7 @@ body.dashboard-page .classes-bar-right {
 body.dashboard-page .classes-bar-pct {
   font-family: 'Inter', sans-serif !important;
   font-size: 12px !important;
-  font-weight: 800 !important;
+  font-weight: var(--fw-title) !important;
   color: var(--tier-color) !important;
   padding: 2px 7px !important;
   background: rgba(var(--tier-rgb), 0.15) !important;
@@ -2312,7 +2312,7 @@ body.dashboard-page .next-test-title,
 body.dashboard-page .next-asm-title {
   font-family: var(--font-sans, 'Inter', sans-serif) !important;
   font-size: 12px !important;
-  font-weight: 600 !important;
+  font-weight: var(--fw-strong) !important;
   color: #f8fafc !important;
   white-space: normal !important;
   display: -webkit-box !important;
@@ -2369,14 +2369,14 @@ body.dashboard-page .next-asm-go-btn.is-start-green {
   border: 1.5px solid #38bdf8 !important;
   box-shadow: 0 0 12px rgba(56, 189, 248, 0.45) !important;
   color: #090d16 !important;
-  font-weight: 800 !important;
+  font-weight: var(--fw-title) !important;
 }
 
 /* Dynamic Pass Counter Button Tiers (Section 6) */
 body.dashboard-page .next-test-go-btn.pass-counter-btn,
 body.dashboard-page .next-asm-go-btn.pass-counter-btn {
   font-size: 16px !important;
-  font-weight: 900 !important;
+  font-weight: var(--fw-title) !important;
   line-height: 1 !important;
   letter-spacing: -0.02em !important;
 }
@@ -2489,7 +2489,7 @@ body.dashboard-page .dock-tab-btn {
   color: #94a3b8 !important;
   font-family: var(--font-sans, 'Inter', sans-serif) !important;
   font-size: 12px !important;
-  font-weight: 600 !important;
+  font-weight: var(--fw-strong) !important;
   letter-spacing: 0.04em !important;
   padding: 0 4px !important;
   display: flex !important;
@@ -2529,7 +2529,7 @@ body.dashboard-page .rank-number-chip {
   border: 1px solid rgba(var(--tier-rgb), 0.4) !important;
   font-family: var(--font-sans, 'Inter', sans-serif) !important;
   font-size: 12px !important;
-  font-weight: 600 !important;
+  font-weight: var(--fw-strong) !important;
   padding: 1px 5px !important;
   border-radius: 4px !important;
   font-variant-numeric: tabular-nums !important;
@@ -2542,7 +2542,7 @@ body.dashboard-page .count-badge {
   border: 1px solid rgba(255, 255, 255, 0.2) !important;
   font-family: var(--font-sans, 'Inter', sans-serif) !important;
   font-size: 12px !important;
-  font-weight: 600 !important;
+  font-weight: var(--fw-strong) !important;
   padding: 1px 5px !important;
   border-radius: 4px !important;
   font-variant-numeric: tabular-nums !important;
@@ -2607,7 +2607,7 @@ body.dashboard-page .attend-matrix-week-label {
   min-width: 22px !important;
   font-family: var(--fm-font-sans, 'Inter', sans-serif) !important;
   font-size: 12px !important;
-  font-weight: 700 !important;
+  font-weight: var(--fw-strong) !important;
   color: #64748b !important;
   text-align: center !important;
   user-select: none !important;
@@ -2639,7 +2639,7 @@ body.dashboard-page .att-matrix-box {
 body.dashboard-page .att-box-m-num {
   font-family: var(--fm-font-sans, 'Inter', sans-serif) !important;
   font-size: 12px !important;
-  font-weight: 700 !important;
+  font-weight: var(--fw-strong) !important;
   line-height: 1 !important;
   letter-spacing: -0.02em !important;
 }
@@ -2647,7 +2647,7 @@ body.dashboard-page .att-box-m-num {
 body.dashboard-page .att-box-val {
   font-family: var(--fm-font-sans, 'Inter', sans-serif) !important;
   font-size: 12px !important;
-  font-weight: 800 !important;
+  font-weight: var(--fw-title) !important;
   line-height: 1 !important;
 }
 
@@ -2778,7 +2778,7 @@ body.dashboard-page .attend-card-header {
 
 body.dashboard-page .attend-card-title {
   font-size: 12px !important;
-  font-weight: 800 !important;
+  font-weight: var(--fw-title) !important;
   text-transform: uppercase !important;
   letter-spacing: 0.5px !important;
   color: #cbd5e1 !important;
@@ -2817,7 +2817,7 @@ body.dashboard-page .btn-attend-gps {
   border-radius: 8px !important;
   color: var(--primary-tactical, #38bdf8) !important;
   font-size: 12px !important;
-  font-weight: 700 !important;
+  font-weight: var(--fw-strong) !important;
   cursor: pointer !important;
   display: flex !important;
   align-items: center !important;
@@ -2847,7 +2847,7 @@ body.dashboard-page .input-checkin-code {
   color: #ffffff !important;
   padding: 0 10px !important;
   font-size: 12px !important;
-  font-weight: 700 !important;
+  font-weight: var(--fw-strong) !important;
   letter-spacing: 1px !important;
   text-transform: uppercase !important;
   outline: none !important;
@@ -2861,7 +2861,7 @@ body.dashboard-page .btn-submit-code {
   border-radius: 8px !important;
   color: #090d16 !important;
   font-size: 12px !important;
-  font-weight: 800 !important;
+  font-weight: var(--fw-title) !important;
   text-transform: uppercase !important;
   cursor: pointer !important;
   flex-shrink: 0 !important;
@@ -2875,7 +2875,7 @@ body.dashboard-page .btn-enter-exam-arena {
   background: linear-gradient(135deg, #ff2d87 0%, #d91b6e 100%) !important;
   color: #ffffff !important;
   font-size: 12px !important;
-  font-weight: 800 !important;
+  font-weight: var(--fw-title) !important;
   letter-spacing: 0.6px !important;
   text-transform: uppercase !important;
   border: none !important;
@@ -2914,7 +2914,7 @@ body.dashboard-page .standings-table-header {
   max-height: 40px !important;
   font-family: var(--fm-font-sans, 'Inter', sans-serif) !important;
   font-size: 12px !important;
-  font-weight: 700 !important;
+  font-weight: var(--fw-strong) !important;
   color: #ffffff !important;
   letter-spacing: 0.04em !important;
   background: #0f172a !important;
@@ -3048,7 +3048,7 @@ body.dashboard-page .completed-title-wrap {
 body.dashboard-page .completed-type-pill {
   font-family: var(--font-sans, 'Inter', sans-serif) !important;
   font-size: 12px !important;
-  font-weight: 500 !important;
+  font-weight: var(--fw-body) !important;
   padding: 1px 5px !important;
   border-radius: 4px !important;
   text-transform: uppercase !important;
@@ -3071,7 +3071,7 @@ body.dashboard-page .completed-type-pill.is-task {
 body.dashboard-page .completed-title {
   font-family: var(--font-sans, 'Inter', sans-serif) !important;
   font-size: 12px !important;
-  font-weight: 400 !important;
+  font-weight: var(--fw-body) !important;
   color: #f8fafc !important;
   white-space: nowrap !important;
   overflow: hidden !important;
@@ -3093,7 +3093,7 @@ body.dashboard-page .completed-right {
 body.dashboard-page .completed-score-badge {
   font-family: var(--font-sans, 'Inter', sans-serif) !important;
   font-size: 12px !important;
-  font-weight: 400 !important;
+  font-weight: var(--fw-body) !important;
   font-variant-numeric: tabular-nums !important;
 }
 
@@ -3103,7 +3103,7 @@ body.dashboard-page .completed-grade-chip {
   border-radius: 6px !important;
   font-family: var(--font-sans, 'Inter', sans-serif) !important;
   font-size: 12px !important;
-  font-weight: 600 !important;
+  font-weight: var(--fw-strong) !important;
   display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;
@@ -3117,7 +3117,7 @@ body.dashboard-page .btn-retry-test {
   padding: 3px 8px !important;
   font-family: var(--font-sans, 'Inter', sans-serif) !important;
   font-size: 12px !important;
-  font-weight: 500 !important;
+  font-weight: var(--fw-body) !important;
   border-radius: 6px !important;
   background: rgba(var(--grade-e-rgb), 0.15) !important;
   border: 1px solid rgba(var(--grade-e-rgb), 0.4) !important;
@@ -3138,7 +3138,7 @@ body.dashboard-page .btn-retry-test:hover {
 body.dashboard-page .class-deck-title {
   font-family: 'Inter', sans-serif !important;
   font-size: 12px !important;
-  font-weight: 800 !important;
+  font-weight: var(--fw-title) !important;
   color: #f8fafc !important;
   white-space: nowrap !important;
   overflow: hidden !important;
@@ -3169,14 +3169,14 @@ body.dashboard-page .class-deck-box.active .class-deck-title {
 body.dashboard-page .class-deck-progress {
   font-family: 'Inter', sans-serif !important;
   font-size: 12px !important;
-  font-weight: 700 !important;
+  font-weight: var(--fw-strong) !important;
   color: #94a3b8 !important;
   line-height: 1 !important;
 }
 
 body.dashboard-page .class-deck-box.active .class-deck-progress {
   color: #ffffff !important;
-  font-weight: 800 !important;
+  font-weight: var(--fw-title) !important;
 }
 
 /* Classes Selector Modal (Pop-up 03 - Symmetrical 350px Golden Width & 60px Footer) */
@@ -3225,7 +3225,7 @@ body.dashboard-page .class-deck-box.active .class-deck-progress {
 .classes-selector-title {
   font-family: var(--fm-font-display, 'Inter', sans-serif) !important;
   font-size: 16px !important;
-  font-weight: 800 !important;
+  font-weight: var(--fw-title) !important;
   letter-spacing: 0.04em !important;
   text-transform: uppercase !important;
   color: #FFFFFF !important;
@@ -3322,7 +3322,7 @@ body.dashboard-page .class-deck-box.active .class-deck-progress {
 .classes-selector-item-name {
   font-family: var(--fm-font-sans, 'Inter', sans-serif) !important;
   font-size: 16px !important;
-  font-weight: 700 !important;
+  font-weight: var(--fw-strong) !important;
   color: #f8fafc !important;
   line-height: 1.2 !important;
   white-space: nowrap !important;
@@ -3342,7 +3342,7 @@ body.dashboard-page .class-deck-box.active .class-deck-progress {
 .classes-selector-item-pct {
   font-family: var(--fm-font-sans, 'Inter', sans-serif) !important;
   font-size: 16px !important;
-  font-weight: 800 !important;
+  font-weight: var(--fw-title) !important;
   flex-shrink: 0 !important;
   margin-left: 10px !important;
   display: inline-flex !important;
@@ -3374,7 +3374,7 @@ body.dashboard-page .class-deck-box.active .class-deck-progress {
   min-width: 90px !important;
   padding: 0 20px !important;
   font-size: 12px !important;
-  font-weight: 700 !important;
+  font-weight: var(--fw-strong) !important;
   letter-spacing: 0.04em !important;
   border-radius: 8px !important;
   background: rgba(255, 255, 255, 0.06) !important;
@@ -3409,13 +3409,13 @@ body.dashboard-page .class-deck-box.active .class-deck-progress {
   margin: 0 !important;
   padding: 0 20px !important;
   font-size: 14px !important;
-  font-weight: 700 !important;
+  font-weight: var(--fw-strong) !important;
   letter-spacing: 0.04em !important;
   border-radius: 8px !important;
   background: var(--primary-tactical, #38bdf8) !important;
   border: 1px solid #38bdf8 !important;
   color: #090d16 !important;
-  font-weight: 800 !important;
+  font-weight: var(--fw-title) !important;
   cursor: pointer !important;
   transition: all 0.15s cubic-bezier(0.4, 0, 0.2, 1) !important;
   display: inline-flex !important;
@@ -3477,7 +3477,7 @@ body.dashboard-page .class-deck-box.active .class-deck-progress {
 .component-selector-title {
   font-family: var(--fm-font-display, 'Inter', sans-serif) !important;
   font-size: 16px !important;
-  font-weight: 800 !important;
+  font-weight: var(--fw-title) !important;
   letter-spacing: 0.04em !important;
   text-transform: uppercase !important;
   color: #FFFFFF !important;
@@ -3556,7 +3556,7 @@ body.dashboard-page .class-deck-box.active .class-deck-progress {
 .component-card-title {
   font-family: var(--fm-font-display, 'Inter', sans-serif) !important;
   font-size: 14px !important;
-  font-weight: 800 !important;
+  font-weight: var(--fw-title) !important;
   letter-spacing: 0.06em !important;
   text-transform: uppercase !important;
   line-height: 1 !important;
@@ -3598,7 +3598,7 @@ body.dashboard-page .class-deck-box.active .class-deck-progress {
   justify-content: center !important;
   font-family: var(--fm-font-display, 'Inter', sans-serif) !important;
   font-size: 12px !important;
-  font-weight: 800 !important;
+  font-weight: var(--fw-title) !important;
   font-variant-numeric: tabular-nums !important;
   background: rgba(255, 255, 255, 0.04) !important;
   border: 1px solid rgba(255, 255, 255, 0.12) !important;
@@ -3611,7 +3611,7 @@ body.dashboard-page .class-deck-box.active .class-deck-progress {
   background: var(--grade-e, #FF0000) !important;
   border-color: var(--grade-e, #FF0000) !important;
   color: #0f172a !important;
-  font-weight: 900 !important;
+  font-weight: var(--fw-title) !important;
   box-shadow: 0, 0, 0.6) !important;
 }
 
@@ -3619,7 +3619,7 @@ body.dashboard-page .class-deck-box.active .class-deck-progress {
   background: var(--grade-d, #FF8C00) !important;
   border-color: var(--grade-d, #FF8C00) !important;
   color: #0f172a !important;
-  font-weight: 900 !important;
+  font-weight: var(--fw-title) !important;
   box-shadow: 140, 0, 0.6) !important;
 }
 
@@ -3627,7 +3627,7 @@ body.dashboard-page .class-deck-box.active .class-deck-progress {
   background: var(--grade-c, #FFFF00) !important;
   border-color: var(--grade-c, #FFFF00) !important;
   color: #0f172a !important;
-  font-weight: 900 !important;
+  font-weight: var(--fw-title) !important;
   box-shadow: 255, 0, 0.6) !important;
 }
 
@@ -3635,7 +3635,7 @@ body.dashboard-page .class-deck-box.active .class-deck-progress {
   background: var(--grade-a, #00c000) !important;
   border-color: var(--grade-a, #00c000) !important;
   color: #0f172a !important;
-  font-weight: 900 !important;
+  font-weight: var(--fw-title) !important;
   box-shadow: 192, 0, 0.6) !important;
 }
 
@@ -3643,7 +3643,7 @@ body.dashboard-page .class-deck-box.active .class-deck-progress {
   background: var(--primary-tactical, #38bdf8) !important;
   border-color: var(--primary-tactical, #38bdf8) !important;
   color: #0f172a !important;
-  font-weight: 900 !important;
+  font-weight: var(--fw-title) !important;
   box-shadow: 189, 248, 0.6) !important;
 }
 
@@ -3651,7 +3651,7 @@ body.dashboard-page .class-deck-box.active .class-deck-progress {
   background: var(--clr-accent-1, #38bdf8) !important;
   border-color: var(--clr-accent-1, #38bdf8) !important;
   color: #0f172a !important;
-  font-weight: 900 !important;
+  font-weight: var(--fw-title) !important;
   box-shadow: 102, 241, 0.6) !important;
 }
 
@@ -3659,7 +3659,7 @@ body.dashboard-page .class-deck-box.active .class-deck-progress {
   background: var(--quad-d, #38bdf8) !important;
   border-color: var(--quad-d, #38bdf8) !important;
   color: #0f172a !important;
-  font-weight: 900 !important;
+  font-weight: var(--fw-title) !important;
   box-shadow: 132, 252, 0.7) !important;
 }
 
@@ -3686,13 +3686,13 @@ body.dashboard-page .class-deck-box.active .class-deck-progress {
   margin: 0 !important;
   padding: 0 20px !important;
   font-size: 16px !important;
-  font-weight: 700 !important;
+  font-weight: var(--fw-strong) !important;
   letter-spacing: 0.04em !important;
   border-radius: 10px !important;
   background: var(--primary-tactical, #38bdf8) !important;
   border: 1px solid #38bdf8 !important;
   color: #090d16 !important;
-  font-weight: 800 !important;
+  font-weight: var(--fw-title) !important;
   cursor: pointer !important;
   transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1) !important;
   display: flex !important;
@@ -3761,7 +3761,7 @@ body.dashboard-page .class-deck-box.active .class-deck-progress {
 .custom-confirm-title {
   font-family: var(--fm-font-display, 'Inter', sans-serif) !important;
   font-size: 16px !important;
-  font-weight: 800 !important;
+  font-weight: var(--fw-title) !important;
   letter-spacing: 0.5px !important;
   text-transform: uppercase !important;
   color: #f8fafc !important;
@@ -3804,7 +3804,7 @@ body.dashboard-page .class-deck-box.active .class-deck-progress {
   color: var(--grade-a, #00c000) !important;
   font-family: var(--fm-font-display, 'Inter', sans-serif) !important;
   font-size: 14px !important;
-  font-weight: 700 !important;
+  font-weight: var(--fw-strong) !important;
   letter-spacing: 0.5px !important;
   text-transform: uppercase !important;
   cursor: pointer !important;
@@ -3836,7 +3836,7 @@ body.dashboard-page .class-deck-box.active .class-deck-progress {
   color: var(--grade-e, #ff0000) !important;
   font-family: var(--fm-font-display, 'Inter', sans-serif) !important;
   font-size: 14px !important;
-  font-weight: 800 !important;
+  font-weight: var(--fw-title) !important;
   letter-spacing: 0.5px !important;
   text-transform: uppercase !important;
   cursor: pointer !important;
@@ -3874,25 +3874,25 @@ body.dashboard-page .leaderboard-my-summary {
 
 body.dashboard-page .leaderboard-my-summary .my-summary-title {
   color: #94a3b8 !important;
-  font-weight: 600 !important;
+  font-weight: var(--fw-strong) !important;
   margin-right: 4px !important;
 }
 
 body.dashboard-page .leaderboard-my-summary .my-summary-rank {
   color: #38bdf8 !important;
-  font-weight: 800 !important;
+  font-weight: var(--fw-title) !important;
   font-variant-numeric: tabular-nums !important;
 }
 
 body.dashboard-page .leaderboard-my-summary .my-champion-label {
   color: #94a3b8 !important;
-  font-weight: 600 !important;
+  font-weight: var(--fw-strong) !important;
   margin-right: 4px !important;
 }
 
 body.dashboard-page .leaderboard-my-summary .my-summary-champion {
   color: var(--grade-c) !important;
-  font-weight: 800 !important;
+  font-weight: var(--fw-title) !important;
 }
 
 /* Leaderboard List / Scroll Container */
@@ -3961,7 +3961,7 @@ body.dashboard-page .leaderboard-rank-badge {
   justify-content: center !important;
   font-family: var(--font-sans, 'Inter', sans-serif) !important;
   font-size: 12px !important;
-  font-weight: 400 !important;
+  font-weight: var(--fw-body) !important;
   flex-shrink: 0 !important;
   background: rgba(30, 41, 59, 0.8) !important;
   color: #94a3b8 !important;
@@ -4006,7 +4006,7 @@ body.dashboard-page .leaderboard-avatar-init {
   justify-content: center !important;
   font-family: var(--font-sans, 'Inter', sans-serif) !important;
   font-size: 12px !important;
-  font-weight: 500 !important;
+  font-weight: var(--fw-body) !important;
   flex-shrink: 0 !important;
 }
 
@@ -4028,7 +4028,7 @@ body.dashboard-page .leaderboard-name-wrap {
 body.dashboard-page .leaderboard-student-name {
   font-family: var(--font-sans, 'Inter', sans-serif) !important;
   font-size: 12px !important;
-  font-weight: 400 !important;
+  font-weight: var(--fw-body) !important;
   color: #f1f5f9 !important;
   white-space: normal !important;
   overflow: visible !important;
@@ -4042,7 +4042,7 @@ body.dashboard-page .leaderboard-royal-tag {
   align-items: center !important;
   gap: 2px !important;
   font-size: 12px !important;
-  font-weight: 600 !important;
+  font-weight: var(--fw-strong) !important;
   padding: 1px 6px !important;
   border-radius: 6px !important;
   background: rgba(var(--grade-c-rgb), 0.2) !important;
@@ -4068,7 +4068,7 @@ body.dashboard-page .leaderboard-col-right {
 body.dashboard-page .leaderboard-score-val {
   font-family: var(--font-sans, 'Inter', sans-serif) !important;
   font-size: 14px !important;
-  font-weight: 400 !important;
+  font-weight: var(--fw-body) !important;
   font-variant-numeric: tabular-nums !important;
 }
 
@@ -4081,7 +4081,7 @@ body.dashboard-page .leaderboard-grade-chip {
   justify-content: center !important;
   font-family: var(--font-sans, 'Inter', sans-serif) !important;
   font-size: 12px !important;
-  font-weight: 600 !important;
+  font-weight: var(--fw-strong) !important;
 }
 
 body.dashboard-page .completed-summary-bar {
@@ -4103,7 +4103,7 @@ body.dashboard-page .completed-summary-card {
 body.dashboard-page .completed-summary-val {
   font-family: var(--font-sans, 'Inter', sans-serif) !important;
   font-size: 16px !important;
-  font-weight: 600 !important;
+  font-weight: var(--fw-strong) !important;
   font-variant-numeric: tabular-nums !important;
 }
 
@@ -4120,7 +4120,7 @@ body.dashboard-page .completed-summary-val {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-weight: 700;
+  font-weight: var(--fw-strong);
   cursor: pointer;
 }
 
@@ -4190,7 +4190,7 @@ body.dashboard-page .completed-summary-val {
 .setup-welcome-title {
   font-family: var(--fm-font-display, 'Inter', sans-serif) !important;
   font-size: 16px !important;
-  font-weight: 700 !important;
+  font-weight: var(--fw-strong) !important;
   letter-spacing: 0.04em !important;
   text-transform: uppercase !important;
   color: #38bdf8 !important;
@@ -4201,7 +4201,7 @@ body.dashboard-page .completed-summary-val {
 
 .setup-welcome-student-name {
   font-size: 20px;
-  font-weight: 800;
+  font-weight: var(--fw-title);
   color: #f8fafc;
   margin-bottom: 10px;
   letter-spacing: 0.5px;
@@ -4282,7 +4282,7 @@ body.dashboard-page .completed-summary-val {
   margin: 0 !important;
   padding: 0 20px !important;
   font-size: 16px !important;
-  font-weight: 700 !important;
+  font-weight: var(--fw-strong) !important;
   border-radius: 10px !important;
 }
 
@@ -4441,7 +4441,7 @@ body.dashboard-page .completed-summary-val {
 .gender-btn-label {
   font-family: var(--fm-font-sans, 'Inter', sans-serif) !important;
   font-size: 14px !important;
-  font-weight: 700 !important;
+  font-weight: var(--fw-strong) !important;
   letter-spacing: 0.02em !important;
   color: #f8fafc !important;
   margin: 0 !important;
@@ -4453,7 +4453,7 @@ body.dashboard-page .completed-summary-val {
   top: 8px;
   right: 8px;
   font-size: 14px;
-  font-weight: 900;
+  font-weight: var(--fw-title);
   color: #95ff00;
   display: none;
 }
@@ -4497,7 +4497,7 @@ body.dashboard-page .completed-summary-val {
 .intro-field-label {
   display: block;
   font-size: 12px;
-  font-weight: 700;
+  font-weight: var(--fw-strong);
   color: #94a3b8;
   margin-bottom: 6px !important;
   text-transform: uppercase;
@@ -4541,7 +4541,7 @@ body.dashboard-page .completed-summary-val {
   color: #f8fafc;
   font-family: var(--fm-font-sans, 'Inter', sans-serif);
   font-size: 14px;
-  font-weight: 600;
+  font-weight: var(--fw-strong);
   box-sizing: border-box;
   color-scheme: dark;
   text-align: center !important;
@@ -4631,7 +4631,7 @@ body.dashboard-page .completed-summary-val {
 }
 
 .intro-address-suggestion-main {
-  font-weight: 700 !important;
+  font-weight: var(--fw-strong) !important;
   color: #f8fafc !important;
 }
 
@@ -4655,7 +4655,7 @@ body.dashboard-page .completed-summary-val {
 
 .intro-group-title {
   font-size: 12px !important;
-  font-weight: 800 !important;
+  font-weight: var(--fw-title) !important;
   color: #38bdf8 !important;
   text-transform: uppercase !important;
   letter-spacing: 1.5px !important;
@@ -4703,7 +4703,7 @@ select option.select-divider {
   min-width: 105px;
   flex-shrink: 0;
   font-size: 12px;
-  font-weight: 700;
+  font-weight: var(--fw-strong);
   color: #94a3b8;
   text-transform: uppercase;
   letter-spacing: 0.5px;
@@ -4748,7 +4748,7 @@ select option.select-divider {
 
 .setup-modal-title {
   font-size: 16px;
-  font-weight: 800;
+  font-weight: var(--fw-title);
   letter-spacing: 0.5px;
   text-transform: uppercase;
   color: var(--clr-text-1);
@@ -4803,7 +4803,7 @@ select option.select-divider {
   background: #38bdf8;
   color: #090D16;
   font-size: 12px;
-  font-weight: 900;
+  font-weight: var(--fw-title);
   display: none;
   align-items: center;
   justify-content: center;
@@ -4824,7 +4824,7 @@ select option.select-divider {
 
 .gender-card-label {
   font-size: 16px;
-  font-weight: 700;
+  font-weight: var(--fw-strong);
   color: var(--clr-text-1);
   margin-top: 0;
 }
@@ -4837,7 +4837,7 @@ select option.select-divider {
   border: 1px solid #38bdf8;
   color: #ffffff;
   font-size: 16px;
-  font-weight: 800;
+  font-weight: var(--fw-title);
   letter-spacing: 0.5px;
   box-shadow: 0 6px 20px rgba(2, 132, 199, 0.35);
   display: flex;
@@ -4973,7 +4973,7 @@ select option.select-divider {
 
 .verification-card-label {
   font-size: 16px;
-  font-weight: 700;
+  font-weight: var(--fw-strong);
   color: #f8fafc;
   text-align: left;
 }
@@ -4986,7 +4986,7 @@ select option.select-divider {
   align-items: center;
   justify-content: center;
   font-size: 12px;
-  font-weight: 900;
+  font-weight: var(--fw-title);
   margin-left: auto;
   transition: all 0.25s ease;
 }
@@ -5046,7 +5046,7 @@ select option.select-divider {
   margin: 0;
   color: #ffffff;
   font-size: 20px;
-  font-weight: 800;
+  font-weight: var(--fw-title);
 }
 
 .setup-card-subtitle {
@@ -5068,7 +5068,7 @@ select option.select-divider {
 .setup-input-label {
   display: block;
   font-size: 12px;
-  font-weight: 700;
+  font-weight: var(--fw-strong);
   color: #38bdf8;
   text-transform: uppercase;
   margin-bottom: 0.5rem;
@@ -5131,7 +5131,7 @@ select option.select-divider {
 
 .education-setup-header .setup-card-title {
   font-size: 16px;
-  font-weight: 700;
+  font-weight: var(--fw-strong);
   color: #f8fafc;
   margin: 4px 0;
 }
@@ -5145,7 +5145,7 @@ select option.select-divider {
 
 #edu-birth-year-display {
   color: #38bdf8;
-  font-weight: 700;
+  font-weight: var(--fw-strong);
 }
 
 .edu-levels-grid {
@@ -5165,7 +5165,7 @@ select option.select-divider {
   border-radius: 8px;
   color: #cbd5e1;
   font-size: 12px;
-  font-weight: 500;
+  font-weight: var(--fw-body);
   cursor: pointer;
   text-align: left;
   transition: all 0.15s ease;
@@ -5182,7 +5182,7 @@ select option.select-divider {
   background: rgba(99, 102, 241, 0.18);
   border-color: var(--primary-tactical, #38bdf8);
   color: #e0e7ff;
-  font-weight: 600;
+  font-weight: var(--fw-strong);
   box-shadow: 102, 241, 0.3);
 }
 
@@ -5211,7 +5211,7 @@ select option.select-divider {
   justify-content: space-between;
   align-items: center;
   font-size: 12px;
-  font-weight: 700;
+  font-weight: var(--fw-strong);
   color: #94a3b8;
   margin-bottom: 8px;
   text-transform: uppercase;
@@ -5220,7 +5220,7 @@ select option.select-divider {
 
 .edu-preview-badge {
   font-size: 12px;
-  font-weight: 600;
+  font-weight: var(--fw-strong);
   padding: 1px 6px;
   border-radius: 4px;
   background: rgba(56, 189, 248, 0.15);
@@ -5264,7 +5264,7 @@ select option.select-divider {
 
 .edu-item-year {
   font-size: 12px;
-  font-weight: 700;
+  font-weight: var(--fw-strong);
   color: var(--grade-a);
   background: rgba(0, 192, 0, 0.1);
   padding: 1px 6px;
@@ -5275,7 +5275,7 @@ select option.select-divider {
 #btn-confirm-education-setup {
   padding: 0.85rem;
   font-size: 16px;
-  font-weight: 700;
+  font-weight: var(--fw-strong);
   border-radius: 8px;
   background: linear-gradient(135deg, var(--primary-tactical, #38bdf8), #4f46e5);
   border: none;
@@ -5299,7 +5299,7 @@ select option.select-divider {
   padding: 2px 7px;
   border-radius: 4px;
   font-size: 12px;
-  font-weight: 800;
+  font-weight: var(--fw-title);
   letter-spacing: 0.02em;
   font-family: 'Inter', sans-serif;
   text-transform: uppercase;
@@ -5349,7 +5349,7 @@ select option.select-divider {
 /* Phase 305: Forgiven & Manual Override on Student Dashboard */
 .asm-forgiven-sup {
   color: var(--grade-c) !important;
-  font-weight: 900 !important;
+  font-weight: var(--fw-title) !important;
   font-size: 12px !important;
   vertical-align: super !important;
   cursor: help !important;
@@ -5358,7 +5358,7 @@ select option.select-divider {
 }
 .asm-manual-sup {
   color: #38bdf8 !important;
-  font-weight: 900 !important;
+  font-weight: var(--fw-title) !important;
   font-size: 12px !important;
   vertical-align: super !important;
   cursor: help !important;
@@ -5372,7 +5372,7 @@ select option.select-divider {
   color: var(--grade-c) !important;
   background: rgba(var(--grade-c-rgb), 0.12) !important;
   border-radius: 6px !important;
-  font-weight: 700 !important;
+  font-weight: var(--fw-strong) !important;
   cursor: pointer;
   transition: all 0.15s ease;
 }
@@ -5413,7 +5413,7 @@ body.dashboard-page .header-door-btn:hover {
 body.dashboard-page .dashboard-header-brand {
   font-family: 'Inter', sans-serif !important;
   font-size: 16px !important;
-  font-weight: 800 !important;
+  font-weight: var(--fw-title) !important;
   letter-spacing: 0.06em !important;
   text-transform: none !important;
   color: #ffffff !important;
@@ -5509,7 +5509,7 @@ body.dashboard-page .next-test-title-wrap {
 body.dashboard-page .next-test-title-wrap .next-asm-title {
   font-family: 'Inter', sans-serif !important;
   font-size: 12px !important;
-  font-weight: 800 !important;
+  font-weight: var(--fw-title) !important;
   color: #f8fafc !important;
   white-space: normal !important;
   display: -webkit-box !important;
@@ -5548,7 +5548,7 @@ body.dashboard-page .rainbow-box {
   justify-content: center !important;
   font-family: var(--font-sans, 'Inter', sans-serif) !important;
   font-size: 12px !important;
-  font-weight: 700 !important;
+  font-weight: var(--fw-strong) !important;
   line-height: 1 !important;
   font-variant-numeric: tabular-nums !important;
   transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1) !important;
@@ -5594,7 +5594,7 @@ body.dashboard-page .next-test-col-right .pass-counter-btn {
   height: 40px !important;
   border-radius: 10px !important;
   font-family: var(--font-sans, 'Inter', sans-serif) !important;
-  font-weight: 700 !important;
+  font-weight: var(--fw-strong) !important;
   font-size: 14px !important;
   display: inline-flex !important;
   align-items: center !important;
@@ -5725,7 +5725,7 @@ body.dashboard-page .completed-table-header {
   max-height: 40px !important;
   font-family: var(--fm-font-sans, 'Inter', sans-serif) !important;
   font-size: 12px !important;
-  font-weight: 700 !important;
+  font-weight: var(--fw-strong) !important;
   color: #ffffff !important;
   letter-spacing: 0.04em !important;
   background: #0f172a !important;
@@ -5795,7 +5795,7 @@ body.dashboard-page .completed-col-num {
   text-align: center !important;
   font-family: var(--font-sans, 'Inter', sans-serif) !important;
   font-size: 12px !important;
-  font-weight: 400 !important;
+  font-weight: var(--fw-body) !important;
   color: #f8fafc !important;
 }
 
@@ -5816,7 +5816,7 @@ body.dashboard-page .exam-number-box {
   border-radius: 4px !important;
   font-family: var(--font-sans, 'Inter', sans-serif) !important;
   font-size: 12px !important;
-  font-weight: 500 !important;
+  font-weight: var(--fw-body) !important;
   line-height: 1 !important;
   box-sizing: border-box !important;
 }
@@ -5824,7 +5824,7 @@ body.dashboard-page .exam-number-box {
 body.dashboard-page .completed-col-name {
   font-family: var(--font-sans, 'Inter', sans-serif) !important;
   font-size: 12px !important;
-  font-weight: 400 !important;
+  font-weight: var(--fw-body) !important;
   color: #f8fafc !important;
   white-space: normal !important;
   display: -webkit-box !important;
@@ -5841,7 +5841,7 @@ body.dashboard-page .completed-col-rate {
   text-align: center !important;
   font-family: var(--fm-font-sans, 'Inter', sans-serif) !important;
   font-size: 14px !important;
-  font-weight: 500 !important;
+  font-weight: var(--fw-body) !important;
   font-variant-numeric: tabular-nums !important;
 }
 
@@ -5898,7 +5898,7 @@ body.dashboard-page #bottom-ad-banner,
   padding: 0 20px !important;
   font-family: 'Inter', sans-serif !important;
   font-size: 12px !important;
-  font-weight: 700 !important;
+  font-weight: var(--fw-strong) !important;
   letter-spacing: 0.04em !important;
   box-sizing: border-box !important;
   flex-shrink: 0 !important;
@@ -5917,7 +5917,7 @@ body.dashboard-page #bottom-ad-banner,
 #bottom-ad-banner .banner-brand {
   font-family: 'Inter', sans-serif !important;
   font-size: 12px !important;
-  font-weight: 700 !important;
+  font-weight: var(--fw-strong) !important;
   color: #38bdf8 !important;
   letter-spacing: 0.04em !important;
   text-shadow: none !important;
@@ -5927,7 +5927,7 @@ body.dashboard-page #bottom-ad-banner,
 #bottom-ad-banner .banner-author {
   font-family: 'Inter', sans-serif !important;
   font-size: 12px !important;
-  font-weight: 700 !important;
+  font-weight: var(--fw-strong) !important;
   color: #f8fafc !important;
   letter-spacing: 0.04em !important;
 }
@@ -6039,7 +6039,7 @@ body.dashboard-page .dashboard-header-brand {
   text-transform: uppercase !important;
   font-family: 'Inter', sans-serif !important;
   font-size: 16px !important;
-  font-weight: 800 !important;
+  font-weight: var(--fw-title) !important;
   letter-spacing: 0.05em !important;
   color: #38bdf8 !important;
   text-shadow: none !important; /* PURE MATTE - ZERO GLOW */
@@ -6104,7 +6104,7 @@ body.dashboard-page #welcome-name,
 body.dashboard-page .hero-student-name {
   font-family: 'Inter', sans-serif !important;
   font-size: 16px !important;
-  font-weight: 800 !important;
+  font-weight: var(--fw-title) !important;
   color: #ffffff !important;
   letter-spacing: 0.01em !important;
   white-space: nowrap !important;
@@ -6127,7 +6127,7 @@ body.dashboard-page .hero-academic-meta {
   gap: 5px !important;
   font-family: var(--font-sans, 'Inter', sans-serif) !important;
   font-size: 12px !important; /* Level 3 Baseline SSOT */
-  font-weight: 700 !important;
+  font-weight: var(--fw-strong) !important;
   color: #ffffff !important;
   letter-spacing: 0.04em !important;
   text-shadow: none !important;
@@ -6243,7 +6243,7 @@ body.dashboard-page #banner-avatar-img {
 body.dashboard-page #banner-avatar-initial {
   font-family: 'Inter', sans-serif !important;
   font-size: 30px !important;
-  font-weight: 800 !important;
+  font-weight: var(--fw-title) !important;
   color: var(--tier-color, #FFFF00) !important;
   line-height: 1 !important;
   user-select: none !important;
@@ -6326,7 +6326,7 @@ body.dashboard-page .hero-bio-row {
 body.dashboard-page .hero-bio-lbl {
   font-family: var(--font-sans, 'Inter', sans-serif) !important;
   font-size: 12px !important;
-  font-weight: 700 !important;
+  font-weight: var(--fw-strong) !important;
   color: #64748b !important;
   letter-spacing: 0.03em !important;
   text-transform: uppercase !important;
@@ -6341,7 +6341,7 @@ body.dashboard-page .hero-bio-colon {
 body.dashboard-page .hero-bio-val {
   font-family: var(--font-sans, 'Inter', sans-serif) !important;
   font-size: 12px !important;
-  font-weight: 500 !important;
+  font-weight: var(--fw-body) !important;
   color: #cbd5e1 !important;
   white-space: nowrap !important;
   overflow: hidden !important;
@@ -6351,7 +6351,7 @@ body.dashboard-page .hero-bio-val {
 
 body.dashboard-page .hero-bio-gender-val {
   color: var(--primary-tactical, #38bdf8) !important;
-  font-weight: 700 !important;
+  font-weight: var(--fw-strong) !important;
 }
 
 body.dashboard-page .hero-bio-adr-val {
@@ -6431,7 +6431,7 @@ body.dashboard-page .perf-pillar-grade .perf-pillar-val,
 body.dashboard-page #stat-overall-grade-value {
   font-family: 'Inter', sans-serif !important;
   font-size: 20px !important;
-  font-weight: 900 !important;
+  font-weight: var(--fw-title) !important;
   color: var(--tier-color, #FFFF00) !important;
   text-shadow: none !important; /* PURE MATTE - NO GLOW */
   line-height: 1 !important;
@@ -6443,7 +6443,7 @@ body.dashboard-page .perf-pillar-desc .perf-pillar-val,
 body.dashboard-page #dashboard-achievement-text {
   font-family: 'Inter', sans-serif !important;
   font-size: 20px !important;
-  font-weight: 900 !important;
+  font-weight: var(--fw-title) !important;
   letter-spacing: -0.01em !important;
   text-transform: uppercase !important;
   color: var(--tier-color, #FFFF00) !important;
@@ -6458,7 +6458,7 @@ body.dashboard-page .perf-pillar-rate .perf-pillar-val,
 body.dashboard-page #bottom-stat-avg-score {
   font-family: 'Inter', sans-serif !important;
   font-size: 20px !important;
-  font-weight: 900 !important;
+  font-weight: var(--fw-title) !important;
   font-variant-numeric: tabular-nums !important;
   color: var(--tier-color, #FFFF00) !important;
   text-shadow: none !important; /* PURE MATTE - NO GLOW */
@@ -6530,7 +6530,7 @@ body.dashboard-page .next-test-header-bar .next-test-title-wrap {
 body.dashboard-page .next-test-header-bar .next-test-primary-name {
   font-family: var(--font-sans, 'Inter', sans-serif) !important;
   font-size: 14px !important;
-  font-weight: 700 !important;
+  font-weight: var(--fw-strong) !important;
   color: #ffffff !important;
   line-height: 1.25 !important;
   white-space: nowrap !important;
@@ -6543,7 +6543,7 @@ body.dashboard-page .next-test-header-bar .next-test-primary-name {
 body.dashboard-page .next-test-header-bar .next-test-topic-name {
   font-family: var(--font-sans, 'Inter', sans-serif) !important;
   font-size: 12px !important;
-  font-weight: 500 !important;
+  font-weight: var(--fw-body) !important;
   color: #cbd5e1 !important; /* High contrast bright slate */
   line-height: 1.25 !important;
   white-space: nowrap !important;
@@ -6641,7 +6641,7 @@ body.dashboard-page .next-test-card.is-banner-card .next-asm-title,
 body.dashboard-page .next-test-card:has(.next-test-left) .next-asm-title {
   font-family: var(--font-sans, 'Inter', sans-serif) !important;
   font-size: 12px !important;
-  font-weight: 600 !important;
+  font-weight: var(--fw-strong) !important;
   color: #ffffff !important;
   white-space: nowrap !important;
   overflow: hidden !important;
@@ -6653,7 +6653,7 @@ body.dashboard-page .next-test-card:has(.next-test-left) .next-asm-title {
 body.dashboard-page .next-test-completed-badge {
   font-family: var(--font-sans, 'Inter', sans-serif) !important;
   font-size: 12px !important;
-  font-weight: 800 !important;
+  font-weight: var(--fw-title) !important;
   color: var(--grade-star, #a855f7) !important;
   padding: 3px 8px !important;
   border-radius: 4px !important;
@@ -6699,7 +6699,7 @@ body.dashboard-page .next-test-title-wrap .next-asm-title,
 body.dashboard-page .next-test-primary-name {
   font-family: var(--font-sans, 'Inter', sans-serif) !important;
   font-size: 14px !important;
-  font-weight: 700 !important;
+  font-weight: var(--fw-strong) !important;
   color: #ffffff !important;
   line-height: 1.25 !important;
   white-space: nowrap !important;
@@ -6713,7 +6713,7 @@ body.dashboard-page .next-test-primary-name {
 body.dashboard-page .next-test-topic-name {
   font-family: var(--font-sans, 'Inter', sans-serif) !important;
   font-size: 12px !important;
-  font-weight: 500 !important;
+  font-weight: var(--fw-body) !important;
   color: #cbd5e1 !important; /* High contrast bright slate */
   line-height: 1.25 !important;
   white-space: nowrap !important;
@@ -6840,7 +6840,7 @@ body.dashboard-page .completed-table-header {
   background: rgba(15, 23, 42, 0.96) !important;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4) !important;
   color: #ffffff !important;
-  font-weight: 600 !important;
+  font-weight: var(--fw-strong) !important;
   letter-spacing: 0.06em !important;
 }
 
@@ -6849,7 +6849,7 @@ body.dashboard-page .completed-table-header span,
 body.dashboard-page .standings-table-header .th-col,
 body.dashboard-page .completed-table-header .th-col {
   color: #ffffff !important;
-  font-weight: 600 !important;
+  font-weight: var(--fw-strong) !important;
 }
 
 /* Scrollable Table Area with Touch Momentum */
@@ -6972,7 +6972,7 @@ body.dashboard-page .bottom-bar-center {
 /* Leaderboard Current User Highlighting (Regular 400 Weight SSOT, No (You) text) */
 body.dashboard-page .leaderboard-student-name.is-current-user {
   color: #38bdf8 !important;
-  font-weight: 400 !important;
+  font-weight: var(--fw-body) !important;
   text-shadow: none !important;
 }
 
@@ -7012,7 +7012,7 @@ body.dashboard-page .task-mini-grade {
   border-radius: 3px !important;
   font-family: var(--font-sans, 'Inter', sans-serif) !important;
   font-size: 12px !important;
-  font-weight: 600 !important;
+  font-weight: var(--fw-strong) !important;
   display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;

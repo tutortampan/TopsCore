@@ -301,4 +301,41 @@ assert.strictEqual(
 );
 console.log(`  ✔ All ${frontendFiles.length} HTML/CSS/JS files 100% compliant with §1.2.1 Round-Ten (>= 10px) height & spacing invariant`);
 
+// 6. Audit ALL HTML, CSS, and JS files for Off-Scale / Sub-12px Font-Size & CSS Font-Weight Token SSOT
+console.log('\n--- 6. Auditing All Frontend Files (Typography Scale & Adaptive Font-Weight Tokens) ---');
+const offScaleFontRe = /font-size\s*:\s*(1[0135]px|[0-9]px|0\.[67]rem)\b/gi;
+const offScaleFontViolations = [];
+const rawCssWeightRe = /font-weight\s*:\s*(400|500|600|700|800|900|normal|bold)(\s*!important)?\s*;/gi;
+const rawCssWeightViolations = [];
+
+for (const filePath of frontendFiles) {
+  const relPath = path.relative(ROOT_DIR, filePath).replace(/\\/g, '/');
+  const lines = fs.readFileSync(filePath, 'utf-8').split(/\r?\n/);
+  const isCss = relPath.endsWith('.css');
+  lines.forEach((line, idx) => {
+    let m;
+    while ((m = offScaleFontRe.exec(line)) !== null) {
+      offScaleFontViolations.push(`${relPath}:${idx + 1}: ${m[0]}`);
+    }
+    if (isCss) {
+      let w;
+      while ((w = rawCssWeightRe.exec(line)) !== null) {
+        rawCssWeightViolations.push(`${relPath}:${idx + 1}: ${w[0]}`);
+      }
+    }
+  });
+}
+
+assert.strictEqual(
+  offScaleFontViolations.length,
+  0,
+  `[Rule 2.1/2.2] All HTML/CSS/JS files must use Dual-Scale font sizes (>= 12px, no 11px/13px/15px):\n${offScaleFontViolations.slice(0, 15).join('\n')}`
+);
+assert.strictEqual(
+  rawCssWeightViolations.length,
+  0,
+  `[Rule 2.0] All CSS files must use adaptive weight tokens (--fw-body/--fw-strong/--fw-title) instead of raw numeric weights:\n${rawCssWeightViolations.slice(0, 15).join('\n')}`
+);
+console.log(`  ✔ All ${frontendFiles.length} HTML/CSS/JS files 100% compliant with Dual-Scale Typography (>= 12px) & Adaptive 3-Tier Font-Weight Tokens`);
+
 console.log('\n🎉 [ui-spatial-checker] ALL SPATIAL & VISUAL INVARIANTS PASSED AUDIT (100%)!\n');

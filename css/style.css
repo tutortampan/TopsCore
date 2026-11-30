@@ -9,6 +9,11 @@
    CSS CUSTOM PROPERTIES
    ============================================================ */
 :root {
+  /* Adaptive 3-Tier Font Weight Tokens (Dark: 400/600/800 | Light: 500/700/900) */
+  --fw-body: 400;
+  --fw-strong: 600;
+  --fw-title: 800;
+
   /* Brand palette */
   --clr-bg-0: #060b18;
   --clr-bg-1: #0d1424;
@@ -170,6 +175,12 @@
   --z-toast: 2000;
 }
 
+[data-theme="light"] {
+  --fw-body: 500;
+  --fw-strong: 700;
+  --fw-title: 900;
+}
+
 /* ============================================================
    UNIVERSAL SSOT COLOR UTILITY CLASSES (Rule 26: Rubah Satu Maka Rubah Semua)
    ============================================================ */
@@ -246,14 +257,14 @@ h4,
 h5,
 h6 {
   font-family: var(--font-display);
-  font-weight: 700;
+  font-weight: var(--fw-strong);
   line-height: 1.2;
   color: var(--clr-text-1);
 }
 
 h1 {
   font-size: 40px;
-  font-weight: 800;
+  font-weight: var(--fw-title);
 }
 
 h2 {
@@ -341,7 +352,7 @@ button,
   padding: 0.5rem 1rem;
   border-radius: var(--radius-md);
   font-family: var(--font-body);
-  font-weight: 600;
+  font-weight: var(--fw-strong);
   font-size: 12px;
   border: none;
   cursor: pointer;
@@ -390,7 +401,7 @@ button:active,
 .btn-tactical {
   background: var(--primary-tactical) !important;
   color: #090d16 !important;
-  font-weight: 700 !important;
+  font-weight: var(--fw-strong) !important;
   border: 1px solid var(--primary-tactical) !important;
   box-shadow: 0 0 10px rgba(56, 189, 248, 0.35) !important;
 }
@@ -752,7 +763,7 @@ button:active,
   line-height: 30px !important;
   padding: 0 20px !important;
   font-size: 14px !important;
-  font-weight: 700 !important;
+  font-weight: var(--fw-strong) !important;
   letter-spacing: 0.04em !important;
   border-radius: 6px !important;
   text-transform: uppercase !important;
@@ -797,7 +808,7 @@ button:active,
 
 .form-label {
   font-size: 12px;
-  font-weight: 600;
+  font-weight: var(--fw-strong);
   color: var(--clr-text-2);
   letter-spacing: 0.05em;
   text-transform: uppercase;
@@ -858,7 +869,7 @@ select.form-control {
   padding: 2px var(--space-3);
   border-radius: var(--radius-full);
   font-size: 12px;
-  font-weight: 600;
+  font-weight: var(--fw-strong);
   letter-spacing: 0.04em;
 }
 
@@ -958,7 +969,7 @@ select.form-control {
 .topscore-loading-center .loading-text {
   font-family: 'Inter', sans-serif !important;
   font-size: 12px !important;
-  font-weight: 600 !important;
+  font-weight: var(--fw-strong) !important;
   color: #94a3b8 !important;
   letter-spacing: 0.03em !important;
   margin: 0 !important;
@@ -1016,7 +1027,7 @@ select.form-control {
   pointer-events: auto !important;
   animation: toast-banner-in 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards !important;
   font-size: 12px !important;
-  font-weight: 600 !important;
+  font-weight: var(--fw-strong) !important;
   white-space: nowrap !important;
   overflow: hidden !important;
   box-sizing: border-box !important;
@@ -1165,7 +1176,7 @@ select.form-control {
 
 .form-label {
   font-size: 12px;
-  font-weight: 700;
+  font-weight: var(--fw-strong);
   color: var(--clr-text-2);
   letter-spacing: 0.05em;
   text-transform: uppercase;
@@ -1260,7 +1271,7 @@ thead th,
   padding: var(--space-3) var(--space-4);
   text-align: left;
   font-size: 12px;
-  font-weight: 700;
+  font-weight: var(--fw-strong);
   letter-spacing: 0.05em;
   text-transform: uppercase;
   color: var(--clr-text-1);
@@ -1292,7 +1303,7 @@ table tbody td,
 .completed-test-row .completed-title,
 .completed-test-row .completed-score-badge {
   font-family: var(--font-sans, 'Inter', sans-serif) !important;
-  font-weight: 400 !important;
+  font-weight: var(--fw-body) !important;
 }
 
 tbody td {
@@ -1301,7 +1312,7 @@ tbody td {
   color: var(--clr-text-2);
   vertical-align: middle;
   font-size: 12px;
-  font-weight: 400 !important;
+  font-weight: var(--fw-body) !important;
   font-family: var(--font-sans, 'Inter', sans-serif) !important;
   font-variant-numeric: tabular-nums;
 }
@@ -1325,7 +1336,7 @@ tbody tr:hover {
 .table-compact thead th {
   padding: 4px 6px !important;
   font-size: 12px !important;
-  font-weight: 700 !important;
+  font-weight: var(--fw-strong) !important;
   letter-spacing: 0 !important;
   white-space: nowrap !important;
   overflow: hidden !important;
@@ -1350,7 +1361,7 @@ tbody tr:last-child td {
 .datagrid-table td sup {
   font-size: 1.0em !important;
   vertical-align: super !important;
-  font-weight: 900 !important;
+  font-weight: var(--fw-title) !important;
   line-height: 0 !important;
   margin-left: 2px !important;
   display: inline-block !important;
@@ -1377,7 +1388,7 @@ tbody tr:last-child td {
   border-radius: var(--radius-md);
   font-family: var(--font-display);
   font-size: 16px;
-  font-weight: 800;
+  font-weight: var(--fw-title);
   letter-spacing: 0.02em;
   transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
@@ -1412,7 +1423,7 @@ tbody tr:last-child td {
 .grade-S {
   background: rgba(var(--grade-star-rgb), 0.18) !important;
   color: var(--grade-star) !important;
-  font-weight: 900;
+  font-weight: var(--fw-title);
   border: 1.5px solid var(--grade-star) !important;
   animation: star-badge-glow 2.2s infinite ease-in-out;
 }
@@ -1525,43 +1536,43 @@ tbody tr:last-child td {
 /* Score text colors - Glow ONLY on Grade S / Star */
 .score-high {
   color: var(--grade-star) !important;
-  font-weight: 700;
+  font-weight: var(--fw-strong);
   filter: drop-shadow(0 0 8px rgba(var(--grade-star-rgb), 0.45));
 } /* 100% Star ⭐ */
 
 .score-dist {
   color: var(--grade-a) !important;
-  font-weight: 700;
+  font-weight: var(--fw-strong);
   filter: none !important;
 } /* 90-99% A (Rich Jungle Green) */
 
 .score-pass {
   color: var(--grade-b) !important;
-  font-weight: 700;
+  font-weight: var(--fw-strong);
   filter: none !important;
 } /* 80-89% B (Lime 500) */
 
 .score-warn {
   color: var(--grade-c) !important;
-  font-weight: 700;
+  font-weight: var(--fw-strong);
   filter: none !important;
 } /* 60-79% C (Amber 500) */
 
 .score-remed {
   color: var(--grade-d) !important;
-  font-weight: 700;
+  font-weight: var(--fw-strong);
   filter: none !important;
 } /* 30-59% D (Orange 500) */
 
 .score-poor {
   color: var(--grade-e) !important;
-  font-weight: 700;
+  font-weight: var(--fw-strong);
   filter: none !important;
 } /* 0-29% E (Crimson Red) */
 
 .score-fail {
   color: var(--grade-e) !important;
-  font-weight: 700;
+  font-weight: var(--fw-strong);
   filter: none !important;
 } /* Legacy Fail Fallback */
 
@@ -1578,7 +1589,7 @@ tbody tr:last-child td {
   min-height: 20px !important;
   border-radius: 50% !important;
   font-size: 12px !important;
-  font-weight: 800 !important;
+  font-weight: var(--fw-title) !important;
   line-height: 1 !important;
   text-align: center !important;
   box-sizing: border-box !important;
@@ -1594,7 +1605,7 @@ tbody tr:last-child td {
   background: var(--grade-star) !important;
   color: var(--badge-text-star) !important;
   font-size: 12px !important;
-  font-weight: 900 !important;
+  font-weight: var(--fw-title) !important;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35) !important;
   border: 1px solid rgba(255, 255, 255, 0.5) !important;
 }
@@ -1620,43 +1631,43 @@ table td .grade-circle.grade-circle-s,
 .grade-circle.grade-circle-a {
   background: var(--grade-a) !important;
   color: var(--badge-text-dark) !important;
-  font-weight: 900 !important;
+  font-weight: var(--fw-title) !important;
 }
 
 .grade-circle.grade-circle-b {
   background: var(--grade-b) !important;
   color: var(--badge-text-dark) !important;
-  font-weight: 900 !important;
+  font-weight: var(--fw-title) !important;
 }
 
 .grade-circle.grade-circle-c {
   background: var(--grade-c) !important;
   color: var(--badge-text-dark) !important;
-  font-weight: 900 !important;
+  font-weight: var(--fw-title) !important;
 }
 
 .grade-circle.grade-circle-d {
   background: var(--grade-d) !important;
   color: var(--badge-text-dark) !important;
-  font-weight: 900 !important;
+  font-weight: var(--fw-title) !important;
 }
 
 .grade-circle.grade-circle-e {
   background: var(--grade-e) !important;
   color: var(--badge-text-dark) !important;
-  font-weight: 900 !important;
+  font-weight: var(--fw-title) !important;
 }
 
 .grade-circle.grade-circle-r {
   background: var(--grade-c) !important;
   color: var(--badge-text-dark) !important;
-  font-weight: 900 !important;
+  font-weight: var(--fw-title) !important;
 }
 
 .grade-circle.grade-circle-f {
   background: var(--grade-e) !important;
   color: var(--badge-text-dark) !important;
-  font-weight: 900 !important;
+  font-weight: var(--fw-title) !important;
 }
 
 /* ============================================================
@@ -1767,15 +1778,15 @@ table td .grade-circle.grade-circle-s,
 }
 
 .fw-600 {
-  font-weight: 600;
+  font-weight: var(--fw-strong);
 }
 
 .fw-700 {
-  font-weight: 700;
+  font-weight: var(--fw-strong);
 }
 
 .fw-800 {
-  font-weight: 800;
+  font-weight: var(--fw-title);
 }
 
 .d-flex {
@@ -2079,7 +2090,7 @@ body {
   text-align: center !important;
   padding: 0 20px !important;
   font-size: 12px !important;
-  font-weight: 700 !important;
+  font-weight: var(--fw-strong) !important;
   font-family: 'Inter', sans-serif !important;
   letter-spacing: 0.04em !important;
   z-index: 99999 !important;
@@ -2116,7 +2127,7 @@ body.dashboard-page {
 #bottom-ad-banner .banner-brand {
   font-family: 'Inter', sans-serif !important;
   font-size: 12px !important;
-  font-weight: 700 !important;
+  font-weight: var(--fw-strong) !important;
   color: #38bdf8 !important;
   letter-spacing: 0.04em !important;
   text-shadow: none !important;
@@ -2133,7 +2144,7 @@ body.dashboard-page {
 #bottom-ad-banner .banner-author {
   font-family: 'Inter', sans-serif !important;
   font-size: 12px !important;
-  font-weight: 700 !important;
+  font-weight: var(--fw-strong) !important;
   color: #f8fafc !important;
   letter-spacing: 0.04em !important;
 }
@@ -2188,19 +2199,19 @@ body.dashboard-page {
 .card-header h3,
 .card-title,
 .primary-kpi {
-  font-weight: 700;
+  font-weight: var(--fw-strong);
 }
 
 .table-text,
 .btn,
 .action-btn {
-  font-weight: 500;
+  font-weight: var(--fw-body);
 }
 
 .subtitle,
 .helper-desc,
 .text-muted {
-  font-weight: 400;
+  font-weight: var(--fw-body);
   color: var(--clr-text-3, #94a3b8);
 }
 
@@ -2260,7 +2271,7 @@ button:hover .tc-icon,
   border-radius: 999px;
   font-family: 'Inter', sans-serif;
   font-size: 12px;
-  font-weight: 700;
+  font-weight: var(--fw-strong);
   letter-spacing: 0.01em;
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
   backdrop-filter: blur(8px);
@@ -2367,7 +2378,7 @@ table td .pill-empty,
   text-shadow: none !important;
   padding: 0 !important;
   border-radius: 0 !important;
-  font-weight: 600 !important;
+  font-weight: var(--fw-strong) !important;
   font-size: 12px !important;
 }
 

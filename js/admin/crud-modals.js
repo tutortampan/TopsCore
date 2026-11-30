@@ -1296,7 +1296,7 @@ async function loadDuplicateStudents(scope = 'all') {
 
           if (isPrimaryNewer) {
             // Student is active in newer batch, repeating from earlier batch (user rule: suffix must show earlier batch!)
-            resultSuffixHtml = `<span style="color: var(--quad-b, #FF8C00); font-weight: 600; font-size: 12px; margin-left: 4px;">(Repeat - ${escapeHtml(otherBatchNum)})</span>`;
+            resultSuffixHtml = `<span style="color: var(--repeat-tag-color, #38bdf8); font-weight: var(--fw-strong, 600); font-size: 12px; margin-left: 4px;">(Repeat - ${escapeHtml(otherBatchNum)})</span>`;
           } else {
             // User manually selected earlier batch as primary
             if ((primaryCandidate?.program_status || '').toUpperCase() === 'ALUMNI' || primaryCandidate?.level_id === 99) {

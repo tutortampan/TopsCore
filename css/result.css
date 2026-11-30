@@ -142,7 +142,7 @@
       font-family: 'Inter', sans-serif !important;
       font-feature-settings: 'tnum' on, 'lnum' on !important;
       letter-spacing: -0.03em !important;
-      font-weight: 800 !important;
+      font-weight: var(--fw-title) !important;
       background: none !important;
       -webkit-background-clip: initial !important;
       background-clip: initial !important;
@@ -157,7 +157,7 @@
     #result-headline {
       font-family: 'Inter', sans-serif !important;
       font-size: 16px !important;
-      font-weight: 800 !important;
+      font-weight: var(--fw-title) !important;
       letter-spacing: -0.01em;
       margin-bottom: 0.3rem !important;
     }
@@ -186,7 +186,7 @@
     .result-title-row-type {
       font-family: 'Inter', sans-serif !important;
       font-size: 14px !important;
-      font-weight: 800 !important;
+      font-weight: var(--fw-title) !important;
       letter-spacing: 0.01em !important;
       text-transform: none !important;
       color: #F8FAFC !important;
@@ -200,7 +200,7 @@
     .result-title-row-topic {
       font-family: 'Inter', sans-serif !important;
       font-size: 12px !important;
-      font-weight: 700 !important;
+      font-weight: var(--fw-strong) !important;
       letter-spacing: 0.01em !important;
       text-transform: none !important;
       color: #38bdf8 !important;
@@ -215,7 +215,7 @@
     .result-curriculum-crumb {
       font-family: 'Inter', sans-serif !important;
       font-size: 12px !important;
-      font-weight: 700 !important;
+      font-weight: var(--fw-strong) !important;
       letter-spacing: 0.1em !important;
       text-transform: uppercase !important;
       color: #38bdf8 !important;
@@ -234,7 +234,7 @@
     #result-Test-name {
       font-family: 'Inter', sans-serif !important;
       font-size: 12px !important;
-      font-weight: 700 !important;
+      font-weight: var(--fw-strong) !important;
       letter-spacing: 0.06em !important;
       text-transform: uppercase !important;
       color: #F8FAFC !important;
@@ -247,7 +247,7 @@
       align-items: center !important;
       gap: 3px !important;
       font-size: 12px !important;
-      font-weight: 800 !important;
+      font-weight: var(--fw-title) !important;
       letter-spacing: 0.04em !important;
       text-transform: uppercase !important;
       color: var(--grade-star) !important;
@@ -261,7 +261,7 @@
       display: inline-flex !important;
       align-items: center !important;
       font-size: 12px !important;
-      font-weight: 700 !important;
+      font-weight: var(--fw-strong) !important;
       letter-spacing: 0.03em !important;
       color: #94A3B8 !important;
       background: rgba(255, 255, 255, 0.06) !important;
@@ -289,7 +289,7 @@
     .result-summary-lbl {
       font-family: 'Inter', sans-serif !important;
       font-size: 12px !important;
-  font-weight: 800 !important;
+  font-weight: var(--fw-title) !important;
       letter-spacing: 0.08em !important;
       text-transform: uppercase !important;
       color: #94A3B8 !important;
@@ -324,7 +324,7 @@
       padding: 6px 10px;
       color: #94a3b8;
       font-size: 12px;
-      font-weight: 600;
+      font-weight: var(--fw-strong);
       cursor: pointer;
       transition: all 0.2s ease;
     }
@@ -391,7 +391,7 @@
       padding: 6px 10px;
       color: #94a3b8;
       font-size: 12px;
-      font-weight: 700;
+      font-weight: var(--fw-strong);
       cursor: pointer;
       transition: all 0.2s ease;
     }
@@ -403,7 +403,7 @@
       background: var(--primary-tactical, #38bdf8);
       border-color: #38bdf8;
       color: #090d16;
-      font-weight: 800;
+      font-weight: var(--fw-title);
       box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
     }
 
@@ -455,7 +455,7 @@
     .btn-next-milestone .next-btn-tag {
       font-family: 'Inter', sans-serif !important;
       font-size: 12px !important;
-      font-weight: 700 !important;
+      font-weight: var(--fw-strong) !important;
       letter-spacing: 0.08em !important;
       text-transform: uppercase !important;
       opacity: 0.9 !important;
@@ -466,7 +466,7 @@
     .btn-next-milestone .next-btn-title {
       font-family: 'Inter', sans-serif !important;
       font-size: 14px !important;
-      font-weight: 800 !important;
+      font-weight: var(--fw-title) !important;
       letter-spacing: 0.02em !important;
       text-transform: uppercase !important;
       color: #ffffff !important;
@@ -509,7 +509,7 @@
       align-items: center;
       justify-content: center;
       font-size: 30px;
-      font-weight: 800;
+      font-weight: var(--fw-title);
       color: #fff;
       border: 3px solid rgba(255, 255, 255, 0.35);
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
@@ -519,7 +519,7 @@
     #result-avatar-initial {
       font-family: 'Inter', sans-serif !important;
       font-size: 30px !important;
-      font-weight: 800 !important;
+      font-weight: var(--fw-title) !important;
       color: #ffffff !important;
       line-height: 1 !important;
       text-shadow: none !important;
@@ -581,7 +581,7 @@
     .result-loading-overlay p {
       font-family: 'Inter', sans-serif !important;
       font-size: 12px !important;
-      font-weight: 600 !important;
+      font-weight: var(--fw-strong) !important;
       color: #94a3b8 !important;
       letter-spacing: 0.02em !important;
       margin: 0 !important;
@@ -650,7 +650,7 @@
     .result-identity-card .hero-student-name {
       font-family: 'Inter', sans-serif !important;
       font-size: 20px !important;
-      font-weight: 800 !important;
+      font-weight: var(--fw-title) !important;
       color: #ffffff !important;
       letter-spacing: 0.01em !important;
       white-space: nowrap !important;
@@ -671,7 +671,7 @@
       gap: 5px !important;
       font-family: var(--font-sans, 'Inter', sans-serif) !important;
       font-size: 12px !important;
-      font-weight: 700 !important;
+      font-weight: var(--fw-strong) !important;
       color: #ffffff !important;
       letter-spacing: 0.04em !important;
       text-shadow: none !important;
@@ -781,7 +781,7 @@
     .result-identity-card #result-avatar-initial {
       font-family: 'Inter', sans-serif !important;
       font-size: 20px !important;
-      font-weight: 800 !important;
+      font-weight: var(--fw-title) !important;
       color: var(--tier-color, var(--grade-star)) !important;
       line-height: 1 !important;
       user-select: none !important;
@@ -824,7 +824,7 @@
     .result-identity-card .hero-bio-lbl {
       font-family: var(--font-sans, 'Inter', sans-serif) !important;
       font-size: 12px !important;
-      font-weight: 700 !important;
+      font-weight: var(--fw-strong) !important;
       color: #94a3b8 !important;
       letter-spacing: 0.03em !important;
       text-transform: uppercase !important;
@@ -845,7 +845,7 @@
     .result-identity-card .hero-bio-val {
       font-family: var(--font-sans, 'Inter', sans-serif) !important;
       font-size: 12px !important;
-      font-weight: 500 !important;
+      font-weight: var(--fw-body) !important;
       color: #f8fafc !important;
       white-space: nowrap !important;
       overflow: hidden !important;
@@ -856,7 +856,7 @@
 
     .result-identity-card .hero-bio-gender-val {
       color: var(--primary-tactical, #38bdf8) !important;
-      font-weight: 600 !important;
+      font-weight: var(--fw-strong) !important;
       text-align: left !important;
     }
 
@@ -975,7 +975,7 @@
       text-align: center !important;
       font-family: 'Inter', sans-serif !important;
       font-size: 12px !important;
-  font-weight: 800 !important;
+  font-weight: var(--fw-title) !important;
       letter-spacing: 0.04em !important;
       line-height: 1.2 !important;
     }
@@ -1052,7 +1052,7 @@
     .metric-stacked-lbl {
       font-family: 'Inter', sans-serif !important;
       font-size: 12px !important;
-      font-weight: 800 !important;
+      font-weight: var(--fw-title) !important;
       letter-spacing: 0.08em !important;
       text-transform: uppercase !important;
       line-height: 1 !important;
@@ -1062,7 +1062,7 @@
       font-family: 'Inter', 'Inter', sans-serif !important;
       font-feature-settings: 'tnum' on, 'lnum' on !important;
       font-size: 16px !important;
-      font-weight: 900 !important;
+      font-weight: var(--fw-title) !important;
       line-height: 1 !important;
       letter-spacing: -0.01em !important;
     }
@@ -1143,7 +1143,7 @@
     .result-score-grade-card #result-percentage {
       font-family: 'Inter', sans-serif !important;
       font-size: 30px !important;
-      font-weight: 900 !important;
+      font-weight: var(--fw-title) !important;
       letter-spacing: -0.02em !important;
       line-height: 1 !important;
       color: var(--tier-color, var(--grade-star)) !important;
@@ -1155,7 +1155,7 @@
     .result-score-grade-card #result-grade-val {
       font-family: 'Inter', sans-serif !important;
       font-size: 30px !important;
-      font-weight: 900 !important;
+      font-weight: var(--fw-title) !important;
       line-height: 1 !important;
       color: var(--tier-color, var(--grade-star)) !important;
       display: inline-flex !important;
@@ -1193,7 +1193,7 @@
     .grade-predicate-text {
       font-family: 'Inter', sans-serif !important;
       font-size: 20px !important;
-      font-weight: 900 !important;
+      font-weight: var(--fw-title) !important;
       letter-spacing: 0.08em !important;
       text-transform: uppercase !important;
       color: var(--tier-color, var(--grade-star)) !important;
@@ -1233,7 +1233,7 @@
       box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25) !important;
       font-family: 'Inter', 'Inter', sans-serif !important;
       font-size: 16px !important;
-      font-weight: 900 !important;
+      font-weight: var(--fw-title) !important;
       letter-spacing: 0.14em !important;
       text-transform: uppercase !important;
       color: var(--tier-color, var(--grade-star)) !important;
@@ -1274,7 +1274,7 @@
       background: rgba(30, 41, 59, 0.65) !important;
       color: #f8fafc !important;
       font-family: 'Inter', sans-serif !important;
-      font-weight: 800 !important;
+      font-weight: var(--fw-title) !important;
       font-size: 14px !important;
       letter-spacing: 0.05em !important;
       text-transform: uppercase !important;
@@ -1310,7 +1310,7 @@
       border: 1px solid rgba(255, 255, 255, 0.12) !important;
       color: #cbd5e1 !important;
       font-family: 'Inter', sans-serif !important;
-      font-weight: 800 !important;
+      font-weight: var(--fw-title) !important;
       font-size: 14px !important;
       letter-spacing: 0.04em !important;
       text-transform: uppercase !important;
@@ -1359,18 +1359,18 @@
     }
     .metric-icon {
       font-size: 16px;
-      font-weight: 900;
+      font-weight: var(--fw-title);
       line-height: 1;
     }
     .metric-lbl {
       font-size: 12px;
-      font-weight: 700;
+      font-weight: var(--fw-strong);
       color: #94a3b8;
       text-transform: uppercase;
     }
     .metric-val {
       font-size: 16px;
-      font-weight: 900;
+      font-weight: var(--fw-title);
       font-variant-numeric: tabular-nums;
       line-height: 1;
     }
@@ -1449,7 +1449,7 @@
       display: flex;
       justify-content: space-between;
       font-size: 12px;
-      font-weight: 700;
+      font-weight: var(--fw-strong);
       color: #94a3b8;
       margin-top: 5px;
       font-variant-numeric: tabular-nums;
@@ -1536,7 +1536,7 @@
       margin: 0 !important;
       font-family: var(--fm-font-display, 'Inter', sans-serif) !important;
       font-size: 16px !important;
-      font-weight: 800 !important;
+      font-weight: var(--fw-title) !important;
       color: #FFFFFF !important; /* Crisp White text on Deep Navy */
       text-transform: uppercase !important;
       letter-spacing: 0.8px !important;
@@ -1567,7 +1567,7 @@
     }
     .ans-filter-btn {
       font-size: 12px;
-      font-weight: 800;
+      font-weight: var(--fw-title);
       letter-spacing: 0.5px;
       padding: 4px 10px;
       border-radius: 6px;
@@ -1640,7 +1640,7 @@
       border-radius: 6px !important;
       font-family: var(--fm-font-display, 'Inter', sans-serif) !important;
       font-size: 14px !important;
-      font-weight: 800 !important;
+      font-weight: var(--fw-title) !important;
       letter-spacing: 0.8px !important;
       text-transform: uppercase !important;
       /* Aturan Baku Ghost-to-Solid-Glow Invariant (§3.4) — Aksen Putih Bersih */
@@ -1681,7 +1681,7 @@
 .test-rem-sup {
   font-size: 1.0em !important;
   vertical-align: super !important;
-  font-weight: 900 !important;
+  font-weight: var(--fw-title) !important;
   margin-left: 2px !important;
   line-height: 0 !important;
   color: inherit !important;
@@ -1735,7 +1735,7 @@
 
 .topscore-locked-banner .banner-brand {
   color: #38bdf8;
-  font-weight: 700;
+  font-weight: var(--fw-strong);
   font-size: 12px;
 }
 
@@ -1746,7 +1746,7 @@
 
 .topscore-locked-banner .banner-author {
   color: #f8fafc;
-  font-weight: 700;
+  font-weight: var(--fw-strong);
   font-size: 12px;
 }
 
@@ -1774,7 +1774,7 @@
 .result-page table th {
   padding: 8px 10px !important;
   font-size: 12px !important;
-  font-weight: 700 !important;
+  font-weight: var(--fw-strong) !important;
   letter-spacing: 0.05em !important;
   text-transform: uppercase !important;
   color: #ffffff !important;
@@ -1954,7 +1954,7 @@ body.result-page.tier-glow-active .btn-next-milestone {
   border: 1px solid rgba(255, 255, 255, 0.14) !important;
   color: #cbd5e1 !important;
   font-family: 'Inter', sans-serif !important;
-  font-weight: 700 !important;
+  font-weight: var(--fw-strong) !important;
   font-size: 12px !important;
   letter-spacing: 0.05em !important;
   text-transform: uppercase !important;
@@ -1983,7 +1983,7 @@ body.result-page.tier-glow-active .btn-next-milestone {
   background: rgba(30, 41, 59, 0.65) !important;
   color: #f8fafc !important;
   font-family: 'Inter', sans-serif !important;
-  font-weight: 800 !important;
+  font-weight: var(--fw-title) !important;
   font-size: 14px !important;
   letter-spacing: 0.05em !important;
   text-transform: uppercase !important;
@@ -2108,7 +2108,7 @@ body.result-page #result-motivation-msg {
   padding: 0 20px !important;
   font-family: 'Inter', sans-serif !important;
   font-size: 12px !important;
-  font-weight: 700 !important;
+  font-weight: var(--fw-strong) !important;
   letter-spacing: 0.04em !important;
   box-sizing: border-box !important;
 }
@@ -2126,7 +2126,7 @@ body.result-page #result-motivation-msg {
 #bottom-ad-banner .banner-brand {
   font-family: 'Inter', sans-serif !important;
   font-size: 12px !important;
-  font-weight: 700 !important;
+  font-weight: var(--fw-strong) !important;
   color: #38bdf8 !important;
   letter-spacing: 0.04em !important;
   text-shadow: none !important;
@@ -2136,7 +2136,7 @@ body.result-page #result-motivation-msg {
 #bottom-ad-banner .banner-author {
   font-family: 'Inter', sans-serif !important;
   font-size: 12px !important;
-  font-weight: 700 !important;
+  font-weight: var(--fw-strong) !important;
   color: #f8fafc !important;
   letter-spacing: 0.04em !important;
 }

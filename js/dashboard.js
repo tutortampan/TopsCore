@@ -494,51 +494,56 @@ import { fetchStudentClasses, fetchStudentProgress, fetchTestsForStudentClass, f
       function maybePromptStudentNickname() {
         try {
           if (!session || !session.student_id || session.nickname) return;
-          const seenKey = `topscore_nick_prompt_${session.student_id}`;
-          if (localStorage.getItem(seenKey)) return;
           const fullName = session.student_name || session.name || session.full_name || '';
           const { candidates } = getNicknameCandidateWords(fullName);
-          if (!candidates || candidates.length < 2) return;
-          localStorage.setItem(seenKey, '1');
 
           const existing = document.getElementById('student-nickname-prompt-modal');
           if (existing) existing.remove();
           const modalEl = document.createElement('div');
           modalEl.id = 'student-nickname-prompt-modal';
-          modalEl.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(10,16,30,0.72);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:20px;';
+          modalEl.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(10,16,30,0.78);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:20px;';
           modalEl.innerHTML = `
             <div style="width:100%;max-width:420px;background:var(--bg-card,#0f172a);border:1.5px solid var(--primary-tactical,#38bdf8);border-radius:12px;padding:20px;box-shadow:0 16px 40px rgba(0,0,0,0.45);color:var(--text-primary,#f8fafc);">
               <div style="font-size:16px;font-weight:800;margin-bottom:8px;">Choose Your Nickname</div>
-              <div style="font-size:12px;color:var(--text-secondary,#94a3b8);margin-bottom:10px;line-height:1.4;">Select which part of your name tutors should call you in class:</div>
-              <div style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:10px;">
-                ${candidates.map(c => `
-                  <button type="button" class="nick-pick-btn" data-nick="${escapeHtml(c.word)}" style="height:40px;padding:0 20px;border-radius:8px;border:1.5px solid var(--primary-tactical,#38bdf8);background:transparent;color:var(--primary-tactical,#38bdf8);font-weight:700;font-size:13px;cursor:pointer;">${escapeHtml(c.word)}</button>
-                `).join('')}
-              </div>
-              <div style="display:flex;justify-content:flex-end;">
-                <button type="button" id="nick-pick-skip" style="height:30px;padding:0 10px;border-radius:6px;border:1px solid rgba(148,163,184,0.35);background:transparent;color:var(--text-secondary,#94a3b8);font-size:12px;cursor:pointer;">Skip for now</button>
+              <div style="font-size:12px;color:var(--text-secondary,#94a3b8);margin-bottom:10px;line-height:1.4;">Select or type the call-name tutors should use for you in class:</div>
+              ${candidates && candidates.length > 0 ? `
+                <div style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:10px;">
+                  ${candidates.map(c => `
+                    <button type="button" class="nick-pick-btn" data-nick="${escapeHtml(c.word)}" style="height:40px;padding:0 20px;border-radius:8px;border:1.5px solid var(--primary-tactical,#38bdf8);background:transparent;color:var(--primary-tactical,#38bdf8);font-weight:var(--fw-strong,600);font-size:14px;cursor:pointer;">${escapeHtml(c.word)}</button>
+                  `).join('')}
+                </div>
+              ` : ''}
+              <div style="display:flex;gap:10px;">
+                <input type="text" id="nick-custom-input" maxlength="30" placeholder="Or type custom nickname..." style="flex:1;height:40px;padding:0 10px;border-radius:8px;border:1px solid rgba(148,163,184,0.35);background:rgba(15,23,42,0.5);color:inherit;font-size:14px;" />
+                <button type="button" id="nick-custom-save" style="height:40px;padding:0 20px;border-radius:8px;border:none;background:var(--primary-tactical,#38bdf8);color:#0f172a;font-weight:var(--fw-title,800);font-size:14px;cursor:pointer;">Save</button>
               </div>
             </div>
           `;
           document.body.appendChild(modalEl);
 
+          const saveChosenNickname = async (chosen, triggerBtn) => {
+            const clean = String(chosen || '').trim().replace(/\s+/g, ' ');
+            if (!clean) { showToast('Please select or enter a nickname.', 'warning'); return; }
+            if (triggerBtn) triggerBtn.disabled = true;
+            try {
+              await updateStudentNickname(session.student_id, clean);
+              session.nickname = clean;
+              sessionStorage.setItem('topscore_session', JSON.stringify(session));
+              showToast(`Nickname set to "${clean}".`, 'success');
+              modalEl.remove();
+            } catch (err) {
+              if (triggerBtn) triggerBtn.disabled = false;
+              showToast('Failed to save nickname. Please try again.', 'error');
+            }
+          };
+
           modalEl.querySelectorAll('.nick-pick-btn').forEach(btn => {
-            btn.addEventListener('click', async () => {
-              const chosen = btn.getAttribute('data-nick');
-              btn.disabled = true;
-              try {
-                await updateStudentNickname(session.student_id, chosen);
-                session.nickname = chosen;
-                sessionStorage.setItem('topscore_session', JSON.stringify(session));
-                showToast(`Nickname set to "${chosen}".`, 'success');
-              } catch (err) {
-                showToast('Failed to save nickname.', 'error');
-              } finally {
-                modalEl.remove();
-              }
-            });
+            btn.addEventListener('click', () => saveChosenNickname(btn.getAttribute('data-nick'), btn));
           });
-          modalEl.querySelector('#nick-pick-skip')?.addEventListener('click', () => modalEl.remove());
+          modalEl.querySelector('#nick-custom-save')?.addEventListener('click', () => {
+            const inp = modalEl.querySelector('#nick-custom-input');
+            saveChosenNickname(inp?.value, modalEl.querySelector('#nick-custom-save'));
+          });
         } catch (_) {}
       }
 
@@ -3643,7 +3648,7 @@ import { fetchStudentClasses, fetchStudentProgress, fetchTestsForStudentClass, f
           const subCode = discipline === 'BASIC_ENGLISH' ? 'BASIC' : discipline;
           const { data } = await supabase
             .from('student_academic_assessments')
-            .select('*')
+            .select('id, student_id, step_level, subject_code, assessment_type, assessment_key, raw_score, target_score, percentage, grade, updated_at')
             .eq('student_id', studentId)
             .eq('subject_code', subCode);
           if (data) manualAssessments = data;
@@ -4081,7 +4086,7 @@ import { fetchStudentClasses, fetchStudentProgress, fetchTestsForStudentClass, f
           const subCode = discipline === 'BASIC_ENGLISH' ? 'BASIC' : discipline;
           const { data } = await supabase
             .from('student_academic_assessments')
-            .select('*')
+            .select('id, student_id, step_level, subject_code, assessment_type, assessment_key, raw_score, target_score, percentage, grade, updated_at')
             .eq('student_id', studentId)
             .eq('subject_code', subCode);
           if (data) studentAssessments = data;
@@ -4105,7 +4110,6 @@ import { fetchStudentClasses, fetchStudentProgress, fetchTestsForStudentClass, f
             <table class="topscore-table" style="width:100%; border-collapse:collapse; font-size:12px; text-align:left;">
               <thead>
                 <tr style="background:var(--clr-surface-elevated); height:30px; border-bottom:2px solid var(--clr-border, rgba(255, 255, 255, 0.28));">
-                  <th style="padding:6px 10px; color:var(--clr-text-3); width:40px; text-align:center;">NO</th>
                   <th style="padding:6px 10px; color:var(--clr-text-1);">ASSESSMENT INSTRUMENT</th>
                   <th style="padding:6px 10px; color:var(--clr-text-2); text-align:center; width:90px;">TYPE</th>
                   <th style="padding:6px 10px; color:var(--clr-text-2); text-align:center; width:90px;">SCORE</th>
@@ -4115,7 +4119,7 @@ import { fetchStudentClasses, fetchStudentProgress, fetchTestsForStudentClass, f
                 </tr>
               </thead>
               <tbody>
-                ${studentAssessments.map((a, idx) => {
+                ${studentAssessments.map((a) => {
                   const keyLabel = a.assessment_key === 'PT' ? 'Placement Test (Diagnostic)'
                     : a.assessment_key === 'U1' ? 'Periodical Exam U1 (Mid-Term)'
                     : a.assessment_key === 'U2' ? 'Periodical Exam U2 (Final-Term)'
@@ -4126,7 +4130,6 @@ import { fetchStudentClasses, fetchStudentProgress, fetchTestsForStudentClass, f
                   const gColor = typeof getGradeColorByScore === 'function' ? getGradeColorByScore(pct) : 'inherit';
                   return `
                     <tr style="border-bottom:1px solid var(--clr-border-muted);">
-                      <td style="padding:8px 10px; text-align:center; color:var(--clr-text-3);">${idx + 1}</td>
                       <td style="padding:8px 10px; font-weight:600; color:var(--clr-text-1);">${escapeHtml(keyLabel)}</td>
                       <td style="padding:8px 10px; text-align:center;"><span style="color:var(--clr-text-2); font-size:12px; font-weight:600;">${escapeHtml(a.assessment_type)}</span></td>
                       <td style="padding:8px 10px; text-align:center; font-weight:700; color:var(--clr-text-1);">${escapeHtml(scoreDisplay)}</td>
@@ -5239,7 +5242,7 @@ import { fetchStudentClasses, fetchStudentProgress, fetchTestsForStudentClass, f
           let attStatus = 'UNCHECKED';
           const { data: attData } = await sb
             .from('session_attendance')
-            .select('*')
+            .select('status')
             .eq('session_id', sessionData.id)
             .eq('student_id', session.student_id)
             .maybeSingle();

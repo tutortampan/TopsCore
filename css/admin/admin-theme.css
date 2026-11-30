@@ -8,11 +8,21 @@
   /* Global Dual-Opacity Standards */
   --opacity-subtle: 0.05;
   --opacity-active: 0.50;
+
+  /* Adaptive 3-Tier Font Weight Tokens (Dark Default: 400/600/800) */
+  --fw-body: 400;
+  --fw-strong: 600;
+  --fw-title: 800;
+  --repeat-tag-color: #38bdf8;
+  --cyan-adaptive: #38bdf8;
 }
 
 /* ── 1. NAVY MODE (Default Calm Navy — Signature TopsCore) ── */
 body.admin-body,
 body.admin-body[data-theme="navy"] {
+  --fw-body: 400;
+  --fw-strong: 600;
+  --fw-title: 800;
   --admin-canvas-bg: #090d16;
   --admin-surface-bg: #090d16;
   --admin-surface-subtle: #0d1424;
@@ -56,6 +66,9 @@ body.admin-body[data-theme="navy"] {
 /* ── 2. BLACK / CHARCOAL MODERN MODE (Antigravity IDE & VS Code Dark Modern SSOT) ── */
 body.admin-body[data-theme="black"],
 body.admin-body[data-theme="dark"] {
+  --fw-body: 400;
+  --fw-strong: 600;
+  --fw-title: 800;
   --admin-canvas-bg: #141414;        /* Level 0: Outer Viewport Canvas (#141414 Deep Matte Charcoal) */
   --admin-surface-bg: #181818;       /* Level 1: Workspace Canvas (#181818 Neutral Charcoal) */
   --admin-surface-card: #212121;     /* Level 2: Workstation Cards & Editor BG (#212121 Elevated Charcoal) */
@@ -98,6 +111,13 @@ body.admin-body[data-theme="dark"] {
 
 /* ── 3. LIGHT MODE (Tiered Grey Canvas & Clean Excel Paper Table) ── */
 body.admin-body[data-theme="light"] {
+  /* Adaptive 3-Tier Font Weight Tokens (Light Mode +100 Optical Compensation: 500/700/900) */
+  --fw-body: 500;
+  --fw-strong: 700;
+  --fw-title: 900;
+  --repeat-tag-color: #131c31;
+  --cyan-adaptive: #131c31;
+
   /* Level 0: Outer Viewport Canvas (#f1f5f9 Cool Slate-100 SSOT) */
   --admin-canvas-bg: #f1f5f9;
   
@@ -110,10 +130,10 @@ body.admin-body[data-theme="light"] {
   --admin-text-muted: #475569;
   --admin-text-dim: #64748b;
   
-  --admin-border-subtle: #cbd5e1;    /* Adaptive Table Gridlines & Card Subtle Borders (#cbd5e1) */
-  --admin-border-active: #94a3b8;
-  --admin-border-divider: #94a3b8;   /* Prominent super-header divider Slate 400 */
-  --admin-border-perimeter: #64748b; /* Slate 500 table framing perimeter */
+  --admin-border-subtle: #94a3b8;    /* Adaptive Table Gridlines & Card Borders (Slate 400 — crisp on white) */
+  --admin-border-active: #64748b;    /* Slate 500 */
+  --admin-border-divider: #64748b;   /* Prominent super-header divider Slate 500 */
+  --admin-border-perimeter: #475569; /* Slate 600 table framing perimeter */
   
   --admin-accent: var(--primary-tactical, #38bdf8);
   --admin-accent-hover: var(--primary-tactical, #38bdf8);
@@ -223,7 +243,7 @@ body.admin-body[data-theme="navy"] .datagrid-table thead th:not([class*="super-h
 body.admin-body[data-theme="navy"] .dashboard-academic-table thead th {
   background: #0f172a !important;
   color: #ffffff !important;
-  font-weight: 700 !important;
+  font-weight: var(--fw-strong) !important;
   border-bottom: 1px solid rgba(255, 255, 255, 0.12) !important;
   border-right: 1px solid rgba(255, 255, 255, 0.08) !important;
 }
@@ -243,7 +263,7 @@ body.admin-body[data-theme="navy"] .dashboard-academic-table td,
 body.admin-body:not([data-theme]) .dashboard-academic-table td {
   border-bottom: 1px solid rgba(255, 255, 255, 0.05) !important;
   border-right: 1px solid rgba(255, 255, 255, 0.05) !important;
-  font-weight: 500 !important;
+  font-weight: var(--fw-body) !important;
 }
 
 body.admin-body[data-theme="navy"] td:last-child,
@@ -303,7 +323,7 @@ body.admin-body[data-theme="dark"] .dashboard-academic-table thead th,
 body.admin-body[data-theme="black"] .dashboard-academic-table thead th {
   background: #2a2a2a !important;
   color: #f3f4f6 !important;
-  font-weight: 700 !important;
+  font-weight: var(--fw-strong) !important;
   border-bottom: 1px solid #383838 !important;
   border-right: 1px solid #383838 !important;
 }
@@ -361,7 +381,7 @@ body.admin-body[data-theme="black"] .dashboard-academic-table td {
   color: #f3f4f6 !important;
   border-bottom: 1px solid #2d2d2d !important;
   border-right: 1px solid #2d2d2d !important;
-  font-weight: 500 !important;
+  font-weight: var(--fw-body) !important;
 }
 
 body.admin-body[data-theme="dark"] td:last-child,
@@ -559,17 +579,24 @@ body.admin-body[data-theme="light"] .topbar-tab-folder:not(.active) {
   color: #94a3b8 !important;
 }
 
-/* 3. Table Header in Light Mode: Solid Light Charcoal Framing with White Text */
+/* 3. Table Header in Light Mode: Solid Navy Framing (#131C31) with Crisp Text */
 body.admin-body[data-theme="light"] thead,
 body.admin-body[data-theme="light"] thead th:not([class*="super-hdr-theme-"]),
 body.admin-body[data-theme="light"] .table-wrap thead th:not([class*="super-hdr-theme-"]),
 body.admin-body[data-theme="light"] .datagrid-table thead th:not([class*="super-hdr-theme-"]),
-body.admin-body[data-theme="light"] .dashboard-academic-table thead th {
-  background: #1e293b !important;
+body.admin-body[data-theme="light"] .dashboard-academic-table thead th,
+body.admin-body[data-theme="light"] #class-attendance-grid th.super-hdr-students-data,
+body.admin-body[data-theme="light"] #class-attendance-grid th.super-hdr-identity {
+  background: #131c31 !important;
   color: #ffffff !important;
-  font-weight: 700 !important;
-  border-bottom: 1px solid #334155 !important;
-  border-right: 1px solid #334155 !important;
+  font-weight: var(--fw-strong) !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14) !important;
+  border-right: 1px solid rgba(255, 255, 255, 0.12) !important;
+}
+
+body.admin-body[data-theme="light"] thead th[class*="super-hdr-theme-"],
+body.admin-body[data-theme="light"] #class-attendance-grid th[class*="super-hdr-theme-"] {
+  background: #131c31 !important;
 }
 
 body.admin-body[data-theme="light"] thead th:last-child {
@@ -605,10 +632,11 @@ body.admin-body[data-theme="light"] .table-wrap,
 body.admin-body[data-theme="light"] .card,
 body.admin-body[data-theme="light"] .glass-card,
 body.admin-body[data-theme="light"] .deck-card,
+body.admin-body[data-theme="light"] .antigravity-card,
 body.admin-body[data-theme="light"] .modal-box {
   background-color: #ffffff !important;
-  border: 1px solid #cbd5e1 !important;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04) !important;
+  border: 1px solid var(--admin-border-subtle, #94a3b8) !important;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06) !important;
   --clr-text-1: #0f172a;
   --clr-text-2: #334155;
   --clr-text-3: #475569;
@@ -618,12 +646,30 @@ body.admin-body[data-theme="light"] .modal-box {
   --fm-text-muted: #475569;
 }
 
+body.admin-body[data-theme="light"] thead,
+body.admin-body[data-theme="light"] tfoot,
 body.admin-body[data-theme="light"] .table-wrap thead,
 body.admin-body[data-theme="light"] .table-wrap tfoot {
   --clr-text-1: #ffffff;
   --clr-text-2: #e2e8f0;
   --clr-text-3: #cbd5e1;
   --clr-text-muted: #94a3b8;
+  --admin-text-main: #f8fafc;
+  --admin-text-muted: #cbd5e1;
+  --admin-text-dim: #94a3b8;
+  --admin-surface-subtle: #131c31;
+  --admin-surface-card: #131c31;
+  --cyan-adaptive: #38bdf8;
+  --grade-a: #00c000;
+  --grade-b: #95ff00;
+  --grade-c: #ffff00;
+  --grade-d: #ff8c00;
+  --grade-e: #ff0000;
+  --grade-star: #a855f7;
+  --quad-a: #ff2d87;
+  --quad-b: #ff8c00;
+  --quad-c: #95ff00;
+  --quad-d: #38bdf8;
 }
 
 body.admin-body[data-theme="light"] .glass-card h3,
@@ -648,7 +694,7 @@ body.admin-body[data-theme="light"] #class-attendance-grid td {
   color: #0f172a !important;
   border-bottom: 1px solid #cbd5e1 !important;
   border-right: 1px solid #cbd5e1 !important;
-  font-weight: 500 !important;
+  font-weight: var(--fw-body) !important;
 }
 
 body.admin-body[data-theme="light"] .dashboard-academic-table td:last-child,
@@ -799,19 +845,45 @@ body.admin-body[data-theme="light"] table td div[style*="#94a3b8" i]:not([class*
   color: #475569 !important;
 }
 
-/* 11. Form Controls inside Modal Body in Light Mode */
+/* 11. Form Controls inside Modal Body & Cards in Light Mode */
 body.admin-body[data-theme="light"] .modal-box .form-control,
 body.admin-body[data-theme="light"] .modal-box input:not([type="checkbox"]):not([type="radio"]),
 body.admin-body[data-theme="light"] .modal-box select,
-body.admin-body[data-theme="light"] .modal-box textarea {
+body.admin-body[data-theme="light"] .modal-box textarea,
+body.admin-body[data-theme="light"] .antigravity-card .form-control,
+body.admin-body[data-theme="light"] .antigravity-card input:not([type="checkbox"]):not([type="radio"]),
+body.admin-body[data-theme="light"] .antigravity-card select,
+body.admin-body[data-theme="light"] .antigravity-card textarea,
+body.admin-body[data-theme="light"] .card .form-control,
+body.admin-body[data-theme="light"] .glass-card .form-control,
+body.admin-body[data-theme="light"] .deck-card .form-control,
+body.admin-body[data-theme="light"] #admin-scratchpad {
   background: #f8fafc !important;
   color: #0f172a !important;
-  border: 1px solid rgba(0, 0, 0, 0.15) !important;
+  border: 1px solid #cbd5e1 !important;
 }
 
 body.admin-body[data-theme="light"] .modal-box .form-label,
-body.admin-body[data-theme="light"] .modal-box label {
+body.admin-body[data-theme="light"] .modal-box label,
+body.admin-body[data-theme="light"] .antigravity-card .form-label,
+body.admin-body[data-theme="light"] .antigravity-card label:not(.switch),
+body.admin-body[data-theme="light"] .card .form-label {
   color: #334155 !important;
+}
+
+body.admin-body[data-theme="light"] .antigravity-card .text-muted,
+body.admin-body[data-theme="light"] .card .text-muted {
+  color: #475569 !important;
+}
+
+body.admin-body[data-theme="light"] .sound-opt-label {
+  background: #f8fafc !important;
+  border-color: #cbd5e1 !important;
+  color: #0f172a !important;
+}
+
+body.admin-body[data-theme="light"] .sound-opt-label .btn-preview-sound {
+  color: #0f172a !important;
 }
 
 /* ── 12. WCAG HIGH-CONTRAST CALIBRATION FOR LIGHT MODE (Phases 430 & 450) ── */
@@ -938,14 +1010,19 @@ body.admin-body[data-theme="light"] .card [style*="#FF0000" i]:not(thead *):not(
   color: var(--grade-e, #ff0000) !important;
 }
 
-body.admin-body[data-theme="light"] td [style*="#38bdf8" i],
-body.admin-body[data-theme="light"] td[style*="#38bdf8" i],
-body.admin-body[data-theme="light"] td [style*="#38BDF8" i],
-body.admin-body[data-theme="light"] td[style*="#38BDF8" i],
-body.admin-body[data-theme="light"] td [style*="rgb(56, 189, 248)" i],
-body.admin-body[data-theme="light"] td[style*="rgb(56, 189, 248)" i],
-body.admin-body[data-theme="light"] .card [style*="#38bdf8" i]:not(thead *):not(tfoot *) {
-  color: var(--primary-tactical, #38bdf8) !important;
+/* Adaptive Cyan-to-Navy in Light Mode (White/Slate surfaces -> #131C31; Dark Chrome/Headers stay #38BDF8) */
+body.admin-body[data-theme="light"] td [style*="#38bdf8" i]:not(.btn):not(.badge):not(.pill),
+body.admin-body[data-theme="light"] td[style*="#38bdf8" i]:not(.btn):not(.badge):not(.pill),
+body.admin-body[data-theme="light"] td [style*="#38BDF8" i]:not(.btn):not(.badge):not(.pill),
+body.admin-body[data-theme="light"] td[style*="#38BDF8" i]:not(.btn):not(.badge):not(.pill),
+body.admin-body[data-theme="light"] td [style*="rgb(56, 189, 248)" i]:not(.btn):not(.badge):not(.pill),
+body.admin-body[data-theme="light"] td[style*="rgb(56, 189, 248)" i]:not(.btn):not(.badge):not(.pill),
+body.admin-body[data-theme="light"] .card [style*="#38bdf8" i]:not(thead *):not(tfoot *):not(.btn):not(.badge):not(.pill),
+body.admin-body[data-theme="light"] .antigravity-card [style*="#38bdf8" i]:not(thead *):not(tfoot *):not(.btn):not(.badge):not(.pill),
+body.admin-body[data-theme="light"] .glass-card [style*="#38bdf8" i]:not(thead *):not(tfoot *):not(.btn):not(.badge):not(.pill),
+body.admin-body[data-theme="light"] .deck-card [style*="#38bdf8" i]:not(thead *):not(tfoot *):not(.btn):not(.badge):not(.pill),
+body.admin-body[data-theme="light"] .modal-box .modal-body [style*="#38bdf8" i]:not(.btn):not(.badge):not(.pill) {
+  color: var(--cyan-adaptive, #131c31) !important;
 }
 
 /* C. Vocabulary Vault (#vocab_vault) Blueprint Matrix in Light Mode */
@@ -1159,7 +1236,7 @@ body.admin-body[data-theme="light"] .dashboard-tutor-row td:first-child,
 body.admin-body[data-theme="light"] .dashboard-room-row td:first-child,
 body.admin-body[data-theme="light"] .dashboard-batch-row td:first-child {
   color: #0f172a !important;
-  font-weight: 700 !important;
+  font-weight: var(--fw-strong) !important;
 }
 
 body.admin-body[data-theme="light"] .dashboard-tutor-row td span:first-child,
@@ -1201,7 +1278,7 @@ body.admin-body[data-theme="light"] .dashboard-academic-table tfoot td:nth-child
 body.admin-body[data-theme="light"] .dashboard-academic-table tfoot td:nth-child(3),
 body.admin-body[data-theme="light"] .dashboard-academic-table tfoot td:nth-child(4) {
   color: #38bdf8 !important;
-  font-weight: 700 !important;
+  font-weight: var(--fw-strong) !important;
 }
 
 /* Dashboard Batch Level Counts (1, 17, 24) on white paper rows */
@@ -1209,7 +1286,7 @@ body.admin-body[data-theme="light"] .dashboard-batch-row td:nth-child(2) span,
 body.admin-body[data-theme="light"] .dashboard-batch-row td:nth-child(3) span,
 body.admin-body[data-theme="light"] .dashboard-batch-row td:nth-child(4) span {
   color: var(--primary-tactical, #38bdf8) !important;
-  font-weight: 700 !important;
+  font-weight: var(--fw-strong) !important;
 }
 
 /* G. Board (#organization) Dual-Table Matrix & Student Counts Contrast */
@@ -1251,7 +1328,7 @@ body.admin-body[data-theme="light"] .board-workspace-matrix tbody td {
 body.admin-body[data-theme="light"] .board-workspace-matrix tbody td.col-board-std,
 body.admin-body[data-theme="light"] .board-workspace-matrix tbody td:nth-child(5) {
   color: var(--primary-tactical, #38bdf8) !important;
-  font-weight: 700 !important;
+  font-weight: var(--fw-strong) !important;
 }
 
 /* Board Docked Footers */
@@ -1267,7 +1344,7 @@ body.admin-body[data-theme="light"] .board-workspace-matrix tfoot td {
 body.admin-body[data-theme="light"] .board-workspace-matrix tfoot td.col-board-std,
 body.admin-body[data-theme="light"] .board-workspace-matrix tfoot td:nth-child(5) {
   color: #38bdf8 !important;
-  font-weight: 700 !important;
+  font-weight: var(--fw-strong) !important;
 }
 
 /* H. Test Sessions & Test Analytics Tables (#class-hub?tab=test-sessions & tab=analytics) */
@@ -1373,7 +1450,7 @@ body.admin-body[data-theme="light"] .test-analytics-view tbody td:nth-child(2),
 body.admin-body[data-theme="light"] #class-analytics-container tbody td:nth-child(2),
 body.admin-body[data-theme="light"] #analytics-4col-matrix-container tbody td:nth-child(2) {
   color: var(--grade-e, #ff0000) !important;
-  font-weight: 500 !important;
+  font-weight: var(--fw-body) !important;
 }
 
 body.admin-body[data-theme="light"] .col-analytics-count,
@@ -1382,7 +1459,7 @@ body.admin-body[data-theme="light"] #class-test-sessions-container tbody td:nth-
 body.admin-body[data-theme="light"] .test-analytics-view tbody td:nth-child(3),
 body.admin-body[data-theme="light"] #class-analytics-container tbody td:nth-child(3),
 body.admin-body[data-theme="light"] #analytics-4col-matrix-container tbody td:nth-child(3) {
-  font-weight: 600 !important;
+  font-weight: var(--fw-strong) !important;
 }
 
 body.admin-body[data-theme="light"] .col-analytics-rate,
@@ -1391,7 +1468,7 @@ body.admin-body[data-theme="light"] #class-test-sessions-container tbody td:nth-
 body.admin-body[data-theme="light"] .test-analytics-view tbody td:nth-child(4),
 body.admin-body[data-theme="light"] #class-analytics-container tbody td:nth-child(4),
 body.admin-body[data-theme="light"] #analytics-4col-matrix-container tbody td:nth-child(4) {
-  font-weight: 700 !important;
+  font-weight: var(--fw-strong) !important;
 }
 
 /* ── UNIVERSAL SLIM MUTED SCROLLBAR ── */
@@ -1513,7 +1590,7 @@ body.admin-body[data-theme="light"] .table-wrap {
 
 /* ── STANDARDIZED TYPOGRAPHY WEIGHT (INTER SSOT) ── */
 body.admin-body table td {
-  font-weight: 500 !important;
+  font-weight: var(--fw-body) !important;
 }
 
 body.admin-body table td.font-semibold,
@@ -1521,11 +1598,11 @@ body.admin-body table td strong,
 body.admin-body table td b,
 body.admin-body table td.col-sticky-2,
 body.admin-body table td.student-name-cell {
-  font-weight: 600 !important;
+  font-weight: var(--fw-strong) !important;
 }
 
 body.admin-body table th {
-  font-weight: 700 !important;
+  font-weight: var(--fw-strong) !important;
 }
 
 /* Sub-Headers (Row 2 underneath Super-Headers) strictly preserve Regular 400 per SSOT §4.1 */
@@ -1533,7 +1610,7 @@ body.admin-body table th.sub-hdr,
 body.admin-body table th.datagrid-sub-header,
 body.admin-body table thead.has-super-headers tr:nth-child(2) th,
 body.admin-body #class-attendance-grid thead tr:nth-child(2) th {
-  font-weight: 400 !important;
+  font-weight: var(--fw-body) !important;
 }
 
 /* ── LAYOUT PALETTE BINDING ACROSS THEMES (2-THEME SSOT: NAVY & LIGHT) ── */
@@ -1682,7 +1759,7 @@ body.admin-body[data-theme="dark"] th.col-sticky-2 {
 .status-tag,
 .table-status-cell,
 [data-field="status"] {
-  font-weight: 600 !important;
+  font-weight: var(--fw-strong) !important;
   font-size: 12px !important;
   display: inline-flex !important;
   align-items: center !important;
@@ -1695,7 +1772,7 @@ body.admin-body[data-theme="dark"] th.col-sticky-2 {
 [data-status="Active"],
 [data-status="ACTIVE"] {
   color: var(--grade-a) !important;
-  font-weight: 700 !important;
+  font-weight: var(--fw-strong) !important;
 }
 
 .status-tag.status-inactive,
@@ -1704,7 +1781,7 @@ body.admin-body[data-theme="dark"] th.col-sticky-2 {
 [data-status="Inactive"],
 [data-status="INACTIVE"] {
   color: var(--grade-e) !important;
-  font-weight: 700 !important;
+  font-weight: var(--fw-strong) !important;
 }
 
 .status-tag.status-hold,
@@ -1714,7 +1791,7 @@ body.admin-body[data-theme="dark"] th.col-sticky-2 {
 [data-status="HOLD"],
 [data-status="standby"] {
   color: var(--grade-c) !important;
-  font-weight: 700 !important;
+  font-weight: var(--fw-strong) !important;
 }
 
 .status-tag.status-alumni,
@@ -1723,7 +1800,7 @@ body.admin-body[data-theme="dark"] th.col-sticky-2 {
 [data-status="Alumni"],
 [data-status="ALUMNI"] {
   color: var(--quad-d) !important;
-  font-weight: 700 !important;
+  font-weight: var(--fw-strong) !important;
 }
 
 .status-tag.status-ongoing,
@@ -1731,7 +1808,7 @@ body.admin-body[data-theme="dark"] th.col-sticky-2 {
 [data-status="ongoing"],
 [data-status="Ongoing"] {
   color: var(--primary-tactical, #38bdf8) !important;
-  font-weight: 700 !important;
+  font-weight: var(--fw-strong) !important;
 }
 
 .status-tag.status-completed,
@@ -1739,7 +1816,7 @@ body.admin-body[data-theme="dark"] th.col-sticky-2 {
 [data-status="completed"],
 [data-status="Completed"] {
   color: var(--grade-a) !important;
-  font-weight: 700 !important;
+  font-weight: var(--fw-strong) !important;
 }
 
 /* 3. Universal Percentage Columns Across ALL Tables */
@@ -1748,7 +1825,7 @@ body.admin-body[data-theme="dark"] th.col-sticky-2 {
 .std-score-pct,
 .asm-rep-badge {
   font-variant-numeric: tabular-nums !important;
-  font-weight: 700 !important;
+  font-weight: var(--fw-strong) !important;
 }
 
 .metric-pct.pct-high,
@@ -1777,7 +1854,7 @@ body.admin-body[data-theme="dark"] th.col-sticky-2 {
   padding: 2px 8px !important;
   border-radius: 4px !important;
   font-size: 12px !important;
-  font-weight: 700 !important;
+  font-weight: var(--fw-strong) !important;
   cursor: pointer !important;
   display: inline-flex !important;
   align-items: center !important;

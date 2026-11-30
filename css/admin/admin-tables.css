@@ -73,7 +73,7 @@
 .modal-body table th {
   padding: 4px 8px !important;
   font-size: 12px !important;
-  font-weight: 700 !important;
+  font-weight: var(--fw-strong) !important;
   letter-spacing: 0.04em !important;
   text-transform: uppercase !important;
   color: #ffffff !important;
@@ -135,7 +135,7 @@
   height: 30px !important;
   line-height: 30px !important;
   font-size: 12px !important;
-  font-weight: 700 !important;
+  font-weight: var(--fw-strong) !important;
   padding: 0 8px !important;
   box-sizing: border-box !important;
   border-right: 1px solid rgba(255, 255, 255, 0.12) !important;
@@ -160,7 +160,7 @@ th.sub-hdr,
   height: 30px !important;
   line-height: 30px !important;
   font-size: 12px !important;
-  font-weight: 700 !important;
+  font-weight: var(--fw-strong) !important;
   padding: 0 6px !important;
   box-sizing: border-box !important;
   border-bottom: 2px solid rgba(255, 255, 255, 0.28) !important;
@@ -198,7 +198,7 @@ th.sub-hdr:not(:last-child):not(.super-hdr-divider):not(.col-test-theme-grade):n
   height: 60px !important;
   line-height: 60px !important;
   font-size: 12px !important;
-  font-weight: 700 !important;
+  font-weight: var(--fw-strong) !important;
   vertical-align: middle !important;
   z-index: 26 !important;
   background: #0f172a !important;
@@ -241,7 +241,7 @@ th.sub-hdr:not(:last-child):not(.super-hdr-divider):not(.col-test-theme-grade):n
 .dossier-table td {
   padding: 8px 8px !important;
   font-size: 12px !important;
-  font-weight: 500;
+  font-weight: var(--fw-body);
   color: #ffffff;
   border-bottom: 1px solid rgba(255, 255, 255, 0.05) !important;
   border-right: none !important;
@@ -328,7 +328,7 @@ th.sub-hdr:not(:last-child):not(.super-hdr-divider):not(.col-test-theme-grade):n
   padding: 2px 7px;
   border-radius: var(--fm-radius-sm);
   font-size: 12px;
-  font-weight: 700;
+  font-weight: var(--fw-strong);
   text-transform: uppercase;
   letter-spacing: 0.03em;
   border: 1px solid transparent;
@@ -390,56 +390,56 @@ th.sub-hdr:not(:last-child):not(.super-hdr-divider):not(.col-test-theme-grade):n
   height: 20px;
   border-radius: var(--fm-radius-sm);
   font-size: 12px;
-  font-weight: 800;
+  font-weight: var(--fw-title);
   margin-right: 3px;
 }
 .form-pill.grade-star,
 .form-pill.grade-s {
   background: linear-gradient(135deg, var(--grade-star) 0%, #be185d 100%);
   color: var(--badge-text-star);
-  font-weight: 900;
+  font-weight: var(--fw-title);
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
 }
 .form-pill.grade-a {
   background: var(--grade-a);
   color: var(--badge-text-dark);
-  font-weight: 900;
+  font-weight: var(--fw-title);
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
 }
 .form-pill.grade-b {
   background: var(--grade-b);
   color: var(--badge-text-dark);
-  font-weight: 900;
+  font-weight: var(--fw-title);
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
 }
 .form-pill.grade-c {
   background: var(--grade-c);
   color: var(--badge-text-dark);
-  font-weight: 900;
+  font-weight: var(--fw-title);
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
 }
 .form-pill.grade-d {
   background: var(--grade-d);
   color: var(--badge-text-dark);
-  font-weight: 900;
+  font-weight: var(--fw-title);
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
 }
 .form-pill.grade-e {
   background: var(--grade-e);
   color: var(--badge-text-dark);
-  font-weight: 900;
+  font-weight: var(--fw-title);
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
 }
 .form-pill.grade-r {
   background: var(--grade-c);
   color: var(--badge-text-dark);
-  font-weight: 900;
+  font-weight: var(--fw-title);
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
 }
 .form-pill.grade-f {
   background: var(--grade-e);
   color: var(--badge-text-dark);
-  font-weight: 900;
+  font-weight: var(--fw-title);
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
 }
 
@@ -487,7 +487,7 @@ th.sub-hdr:not(:last-child):not(.super-hdr-divider):not(.col-test-theme-grade):n
 .datagrid-count {
   font-size: 12px;
   color: var(--fm-text-muted);
-  font-weight: 600;
+  font-weight: var(--fw-strong);
   text-transform: uppercase;
   letter-spacing: 0.04em;
 }
@@ -589,7 +589,7 @@ th.sub-hdr:not(:last-child):not(.super-hdr-divider):not(.col-test-theme-grade):n
 .topscore-loading-center .loading-text {
   font-family: 'Inter', sans-serif !important;
   font-size: 12px !important;
-  font-weight: 600 !important;
+  font-weight: var(--fw-strong) !important;
   color: #94a3b8 !important;
   letter-spacing: 0.03em !important;
   margin: 0 !important;
@@ -619,7 +619,7 @@ th.sub-hdr:not(:last-child):not(.super-hdr-divider):not(.col-test-theme-grade):n
 .empty-state h3 {
   font-family: var(--fm-font-display);
   font-size: 16px;
-  font-weight: 700;
+  font-weight: var(--fw-strong);
   color: var(--fm-text-primary);
   margin-bottom: 0.35rem;
 }
@@ -689,7 +689,7 @@ input[type="checkbox"], input[type="radio"] {
   z-index: 10 !important;
   background: #0f172a !important;
   color: #ffffff !important;
-  font-weight: 700 !important;
+  font-weight: var(--fw-strong) !important;
   text-transform: uppercase !important;
   font-size: 12px !important;
   letter-spacing: 0.04em !important;
@@ -815,7 +815,7 @@ table tfoot {
   line-height: 40px !important;
   padding: 0 8px !important;
   font-size: 12px !important;
-  font-weight: 700 !important;
+  font-weight: var(--fw-strong) !important;
   border-top: 2px solid rgba(255, 255, 255, 0.28) !important;
   border-right: 1px solid rgba(255, 255, 255, 0.08) !important;
 }
@@ -965,7 +965,7 @@ table td .pill-empty,
   text-shadow: none !important;
   padding: 0 !important;
   border-radius: 0 !important;
-  font-weight: 500 !important;
+  font-weight: var(--fw-body) !important;
   font-size: 12px !important;
 }
 
@@ -1115,7 +1115,7 @@ body.sidebar-collapsed .admin-main {
 
 #class-attendance-grid th.super-hdr {
   font-size: 12px !important;
-  font-weight: 700 !important;
+  font-weight: var(--fw-strong) !important;
   letter-spacing: 0.03em;
   text-transform: uppercase;
   padding: 0 4px !important;
@@ -1152,7 +1152,7 @@ th.super-th {
   z-index: 37 !important;
   background: #1e293b !important;
   color: #ffffff !important;
-  font-weight: 800 !important;
+  font-weight: var(--fw-title) !important;
   letter-spacing: 0.04em !important;
   border-left: 2px solid rgba(255, 255, 255, 0.28) !important;
   border-right: 2px solid rgba(255, 255, 255, 0.22) !important;
@@ -1174,7 +1174,7 @@ th.super-hdr-class,
 .super-hdr-class {
   background: #1e293b !important;
   color: #ffffff !important;
-  font-weight: 800 !important;
+  font-weight: var(--fw-title) !important;
   letter-spacing: 0.04em !important;
   border-right: 2px solid rgba(255, 255, 255, 0.22) !important;
   border-bottom: 1px solid rgba(255, 255, 255, 0.35) !important;
@@ -1188,7 +1188,7 @@ th.super-hdr-overall {
   z-index: 30 !important;
   background: #0b1120 !important;
   color: #ffffff !important;
-  font-weight: 800 !important;
+  font-weight: var(--fw-title) !important;
   letter-spacing: 0.04em !important;
   border-top: 2px solid rgba(255, 255, 255, 0.28) !important;
   border-right: 2px solid rgba(255, 255, 255, 0.28) !important;
@@ -1221,7 +1221,7 @@ th.super-hdr-theme-a {
   border-right: 2px solid rgba(255, 255, 255, 0.22) !important;
   border-top: 1px solid rgba(255, 255, 255, 0.12) !important;
   border-bottom: 1px solid rgba(255, 255, 255, 0.18) !important;
-  font-weight: 800 !important;
+  font-weight: var(--fw-title) !important;
   letter-spacing: 0.04em !important;
   text-shadow: none !important;
 }
@@ -1234,7 +1234,7 @@ th.super-hdr-theme-b {
   border-right: 2px solid rgba(255, 255, 255, 0.22) !important;
   border-top: 1px solid rgba(255, 255, 255, 0.12) !important;
   border-bottom: 1px solid rgba(255, 255, 255, 0.18) !important;
-  font-weight: 800 !important;
+  font-weight: var(--fw-title) !important;
   letter-spacing: 0.04em !important;
   text-shadow: none !important;
 }
@@ -1247,7 +1247,7 @@ th.super-hdr-theme-c {
   border-right: 2px solid rgba(255, 255, 255, 0.22) !important;
   border-top: 1px solid rgba(255, 255, 255, 0.12) !important;
   border-bottom: 1px solid rgba(255, 255, 255, 0.18) !important;
-  font-weight: 800 !important;
+  font-weight: var(--fw-title) !important;
   letter-spacing: 0.04em !important;
   text-shadow: none !important;
 }
@@ -1260,7 +1260,7 @@ th.super-hdr-theme-d {
   border-right: 2px solid rgba(255, 255, 255, 0.22) !important;
   border-top: 1px solid rgba(255, 255, 255, 0.12) !important;
   border-bottom: 1px solid rgba(255, 255, 255, 0.18) !important;
-  font-weight: 800 !important;
+  font-weight: var(--fw-title) !important;
   letter-spacing: 0.04em !important;
   text-shadow: none !important;
 }
@@ -1272,7 +1272,7 @@ th.super-hdr-exam {
   border-right: 2px solid rgba(255, 255, 255, 0.22) !important;
   border-top: 1px solid rgba(255, 255, 255, 0.12) !important;
   border-bottom: 1px solid rgba(255, 255, 255, 0.18) !important;
-  font-weight: 800 !important;
+  font-weight: var(--fw-title) !important;
   letter-spacing: 0.04em !important;
 }
 
@@ -1314,7 +1314,7 @@ th.super-hdr-exam {
   color: #38bdf8 !important;
   border-top: 1px solid rgba(255, 255, 255, 0.12) !important;
   border-left: none !important;
-  font-weight: 800 !important;
+  font-weight: var(--fw-title) !important;
   font-size: 12px !important;
   letter-spacing: 0.04em !important;
   text-align: center !important;
@@ -1339,7 +1339,7 @@ th.super-hdr-exam {
   gap: 2px;
   font-family: inherit;
   font-size: 12px !important;
-  font-weight: 700 !important;
+  font-weight: var(--fw-strong) !important;
   padding: 2px 6px !important;
   border-radius: 8px !important;
   cursor: pointer !important;
@@ -1391,7 +1391,7 @@ th.super-hdr-exam {
 #class-attendance-grid .datagrid-thead tr:not(.datagrid-super-header-row) th {
   padding: 3px 6px !important;
   font-size: 12px !important;
-  font-weight: 700 !important;
+  font-weight: var(--fw-strong) !important;
   line-height: 30px !important;
   height: 30px !important;
   color: #ffffff !important;
@@ -1459,7 +1459,7 @@ th.super-hdr-exam {
 #class-attendance-grid thead th:not(.super-hdr) {
   padding: 3px 4px !important;
   font-size: 12px !important;
-  font-weight: 700 !important;
+  font-weight: var(--fw-strong) !important;
   white-space: nowrap !important;
   height: 30px !important;
   line-height: 30px !important;
@@ -1474,7 +1474,7 @@ th.super-hdr-exam {
   left: 0 !important;
   z-index: 36 !important;
   background: #0b1120 !important;
-  font-weight: 700 !important;
+  font-weight: var(--fw-strong) !important;
 }
 
 #class-attendance-grid thead th.col-sticky-1[rowspan="2"],
@@ -1500,7 +1500,7 @@ th.super-hdr-exam {
   left: var(--batch-col-width, 45px) !important;
   z-index: 36 !important;
   background: #0b1120 !important;
-  font-weight: 700 !important;
+  font-weight: var(--fw-strong) !important;
   border-right: 2px solid rgba(255, 255, 255, 0.22) !important;
 }
 
@@ -1580,7 +1580,7 @@ th.col-theme-task {
 /* Base number & score - Unbolded and Clean */
 #class-attendance-grid th.col-test .test-num {
   font-size: 12px !important;
-  font-weight: 500 !important;
+  font-weight: var(--fw-body) !important;
   font-family: 'Inter', sans-serif !important;
   font-variant-numeric: tabular-nums !important;
   font-feature-settings: "tnum" 1 !important;
@@ -1592,7 +1592,7 @@ th.col-theme-task {
 #class-attendance-grid .test-dot,
 #class-attendance-grid .asm-dot {
   color: rgba(255, 255, 255, 0.22);
-  font-weight: 400 !important;
+  font-weight: var(--fw-body) !important;
   font-size: 12px !important;
   line-height: 1;
   display: inline-block;
@@ -1687,7 +1687,7 @@ th.col-theme-task {
 
 #class-attendance-grid th.col-exam .test-num {
   color: #ffffff !important;
-  font-weight: 600;
+  font-weight: var(--fw-strong);
   background: rgba(255, 255, 255, 0.08);
   border: 1px solid rgba(255, 255, 255, 0.16);
   border-radius: 3px;
@@ -1698,7 +1698,7 @@ th.col-theme-task {
 #class-attendance-grid th.col-test-theme-total .test-num {
   background: rgba(255, 255, 255, 0.14) !important;
   border: 1px solid rgba(255, 255, 255, 0.3) !important;
-  font-weight: 600 !important;
+  font-weight: var(--fw-strong) !important;
   font-size: 12px !important;
 }
 
@@ -1750,14 +1750,14 @@ th.col-theme-task {
 
 #class-attendance-grid .test-num-total {
   font-size: 12px !important;
-  font-weight: 500 !important;
+  font-weight: var(--fw-body) !important;
   letter-spacing: -0.01em !important;
   line-height: 1.1 !important;
 }
 
 #class-attendance-grid .test-subtag {
   font-size: 12px !important;
-  font-weight: 700 !important;
+  font-weight: var(--fw-strong) !important;
   letter-spacing: 0.02em !important;
   margin-top: 0 !important;
   line-height: 1.2 !important;
@@ -1797,7 +1797,7 @@ th.col-subhdr-students-data *,
 #class-attendance-grid thead tr:nth-child(2) th.col-sticky-1 .datagrid-header-label,
 #class-attendance-grid thead tr:nth-child(2) th.col-sticky-2 .datagrid-header-label {
   color: #ffffff !important;
-  font-weight: 700 !important;
+  font-weight: var(--fw-strong) !important;
 }
 
 th.col-subhdr-theme-a,
@@ -1825,7 +1825,7 @@ th.col-subhdr-theme-a *,
 #class-attendance-grid thead tr:nth-child(2) th[class*="-theme-topic-a"] *,
 #class-attendance-grid thead tr:nth-child(2) th.col-subhdr-theme-a .datagrid-header-label {
   color: var(--quad-a, #ff2d87) !important;
-  font-weight: 700 !important;
+  font-weight: var(--fw-strong) !important;
 }
 
 th.col-subhdr-theme-b,
@@ -1853,7 +1853,7 @@ th.col-subhdr-theme-b *,
 #class-attendance-grid thead tr:nth-child(2) th[class*="-theme-topic-b"] *,
 #class-attendance-grid thead tr:nth-child(2) th.col-subhdr-theme-b .datagrid-header-label {
   color: var(--quad-b, #ff8c00) !important;
-  font-weight: 700 !important;
+  font-weight: var(--fw-strong) !important;
 }
 
 th.col-subhdr-theme-c,
@@ -1881,7 +1881,7 @@ th.col-subhdr-theme-c *,
 #class-attendance-grid thead tr:nth-child(2) th[class*="-theme-topic-c"] *,
 #class-attendance-grid thead tr:nth-child(2) th.col-subhdr-theme-c .datagrid-header-label {
   color: var(--quad-c, #95ff00) !important;
-  font-weight: 700 !important;
+  font-weight: var(--fw-strong) !important;
 }
 
 th.col-subhdr-theme-d,
@@ -1909,7 +1909,7 @@ th.col-subhdr-theme-d *,
 #class-attendance-grid thead tr:nth-child(2) th[class*="-theme-topic-d"] *,
 #class-attendance-grid thead tr:nth-child(2) th.col-subhdr-theme-d .datagrid-header-label {
   color: var(--quad-d, #38bdf8) !important;
-  font-weight: 700 !important;
+  font-weight: var(--fw-strong) !important;
 }
 
 th.col-subhdr-theme-overall,
@@ -1930,7 +1930,7 @@ th.col-subhdr-overall *,
 #class-attendance-grid thead tr:nth-child(2) th.col-overall .datagrid-header-label,
 #class-attendance-grid thead tr:nth-child(2) th.col-subhdr-theme-overall .datagrid-header-label {
   color: var(--grade-star, #a855f7) !important;
-  font-weight: 700 !important;
+  font-weight: var(--fw-strong) !important;
 }
 
 th.col-subhdr-demographic,
@@ -1943,7 +1943,7 @@ th.col-subhdr-demographic *,
 .datagrid-table thead tr:nth-child(2) th.col-subhdr-demographic *,
 .datagrid-table thead tr:not(.datagrid-super-header-row) th.col-subhdr-demographic * {
   color: #ffffff !important;
-  font-weight: 700 !important;
+  font-weight: var(--fw-strong) !important;
 }
 
 th.col-subhdr-address,
@@ -1956,7 +1956,7 @@ th.col-subhdr-address *,
 .datagrid-table thead tr:nth-child(2) th.col-subhdr-address *,
 .datagrid-table thead tr:not(.datagrid-super-header-row) th.col-subhdr-address * {
   color: #ffffff !important;
-  font-weight: 700 !important;
+  font-weight: var(--fw-strong) !important;
 }
 
 th.col-subhdr-security,
@@ -1969,7 +1969,7 @@ th.col-subhdr-security *,
 .datagrid-table thead tr:nth-child(2) th.col-subhdr-security *,
 .datagrid-table thead tr:not(.datagrid-super-header-row) th.col-subhdr-security * {
   color: #ffffff !important;
-  font-weight: 700 !important;
+  font-weight: var(--fw-strong) !important;
 }
 
 th.col-subhdr-class,
@@ -1982,7 +1982,7 @@ th.col-subhdr-class *,
 .datagrid-table thead tr:nth-child(2) th.col-subhdr-class *,
 .datagrid-table thead tr:not(.datagrid-super-header-row) th.col-subhdr-class * {
   color: #ffffff !important;
-  font-weight: 700 !important;
+  font-weight: var(--fw-strong) !important;
 }
 
 /* ============================================================
@@ -1999,7 +1999,7 @@ th.col-subhdr-topic {
 #blueprint-matrix-table thead tr:nth-child(2) th.col-subhdr-topic *,
 th.col-subhdr-topic * {
   color: var(--primary-tactical, #38bdf8) !important;
-  font-weight: 700 !important;
+  font-weight: var(--fw-strong) !important;
 }
 
 #blueprint-matrix-table th.bp-sh-vocab,
@@ -2012,7 +2012,7 @@ th.col-subhdr-vocab {
 #blueprint-matrix-table thead tr:nth-child(2) th.col-subhdr-vocab *,
 th.col-subhdr-vocab * {
   color: var(--grade-star, #a855f7) !important;
-  font-weight: 700 !important;
+  font-weight: var(--fw-strong) !important;
 }
 
 #blueprint-matrix-table th.bp-sh-blueprint,
@@ -2025,7 +2025,7 @@ th.col-subhdr-blueprint {
 #blueprint-matrix-table thead tr:nth-child(2) th.col-subhdr-blueprint *,
 th.col-subhdr-blueprint * {
   color: var(--quad-b, #ff8c00) !important;
-  font-weight: 700 !important;
+  font-weight: var(--fw-strong) !important;
 }
 
 #blueprint-matrix-table th.bp-sh-status,
@@ -2038,7 +2038,7 @@ th.col-subhdr-status {
 #blueprint-matrix-table thead tr:nth-child(2) th.col-subhdr-status *,
 th.col-subhdr-status * {
   color: var(--grade-b, #95ff00) !important;
-  font-weight: 700 !important;
+  font-weight: var(--fw-strong) !important;
 }
 
 /* Universal Single-Line Non-Wrapped Invariant for Student Cells (Rule 4.2.1) */
@@ -2073,7 +2073,7 @@ th.col-subhdr-status * {
   font-size: 1.0em !important;
   opacity: 0.9 !important;
   color: inherit !important;
-  font-weight: 900 !important;
+  font-weight: var(--fw-title) !important;
   margin-left: 1px !important;
   vertical-align: super !important;
   line-height: 0 !important;
@@ -2088,7 +2088,7 @@ th.col-subhdr-status * {
   padding: 1px 5px !important;
   border-radius: 4px !important;
   color: var(--grade-c) !important;
-  font-weight: 700 !important;
+  font-weight: var(--fw-strong) !important;
   margin-left: 5px !important;
   vertical-align: middle !important;
   letter-spacing: 0.02em;
@@ -2104,7 +2104,7 @@ th.col-subhdr-status * {
   align-items: center !important;
   justify-content: center !important;
   font-size: 12px !important;
-  font-weight: 600 !important;
+  font-weight: var(--fw-strong) !important;
   padding: 1px 4px !important;
   border-radius: 3px !important;
   line-height: 1.1 !important;
@@ -2154,7 +2154,7 @@ th.col-subhdr-status * {
   display: inline-block !important;
   text-align: center !important;
   font-family: 'Inter', sans-serif !important;
-  font-weight: 700 !important;
+  font-weight: var(--fw-strong) !important;
   font-size: 12px !important;
   line-height: 1 !important;
   vertical-align: middle !important;
@@ -2165,7 +2165,7 @@ th.col-subhdr-status * {
 
 .grid-grade-val.grid-grade-star {
   font-size: 12px !important;
-  font-weight: 700 !important;
+  font-weight: var(--fw-strong) !important;
   letter-spacing: normal !important;
 }
 
@@ -2179,7 +2179,7 @@ th.col-subhdr-status * {
   min-height: 20px !important;
   border-radius: 50% !important;
   font-size: 12px !important;
-  font-weight: 800 !important;
+  font-weight: var(--fw-title) !important;
   line-height: 1 !important;
   text-align: center !important;
   box-sizing: border-box !important;
@@ -2195,7 +2195,7 @@ th.col-subhdr-status * {
   background: linear-gradient(135deg, var(--grade-star) 0%, #be185d 100%) !important;
   color: var(--badge-text-dark) !important;
   font-size: 12px !important;
-  font-weight: 900 !important;
+  font-weight: var(--fw-title) !important;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35) !important;
   border: 1px solid rgba(255, 255, 255, 0.5) !important;
 }
@@ -2203,50 +2203,50 @@ th.col-subhdr-status * {
 .grade-circle.grade-circle-a {
   background: var(--grade-a) !important;
   color: var(--badge-text-dark) !important;
-  font-weight: 900 !important;
+  font-weight: var(--fw-title) !important;
 }
 
 .grade-circle.grade-circle-b {
   background: var(--grade-b) !important;
   color: var(--badge-text-dark) !important;
-  font-weight: 900 !important;
+  font-weight: var(--fw-title) !important;
 }
 
 .grade-circle.grade-circle-c {
   background: var(--grade-c) !important;
   color: var(--badge-text-dark) !important;
-  font-weight: 900 !important;
+  font-weight: var(--fw-title) !important;
 }
 
 .grade-circle.grade-circle-d {
   background: var(--grade-d) !important;
   color: var(--badge-text-dark) !important;
-  font-weight: 900 !important;
+  font-weight: var(--fw-title) !important;
 }
 
 .grade-circle.grade-circle-e {
   background: var(--grade-e) !important;
   color: var(--badge-text-dark) !important;
-  font-weight: 900 !important;
+  font-weight: var(--fw-title) !important;
 }
 
 .grade-circle.grade-circle-r {
   background: var(--grade-c) !important;
   color: var(--badge-text-dark) !important;
-  font-weight: 900 !important;
+  font-weight: var(--fw-title) !important;
 }
 
 .grade-circle.grade-circle-f {
   background: var(--grade-e) !important;
   color: var(--badge-text-dark) !important;
-  font-weight: 900 !important;
+  font-weight: var(--fw-title) !important;
 }
 
 /* Star Grade S (100% Pure Electric Pink with Dark Star and Glow) */
 .badge-grade-star-s {
   background: linear-gradient(135deg, var(--grade-star) 0%, #be185d 100%) !important;
   color: var(--badge-text-dark) !important;
-  font-weight: 900 !important;
+  font-weight: var(--fw-title) !important;
   font-size: 12px !important;
   width: 19px !important;
   height: 20px !important;
@@ -2269,7 +2269,7 @@ th.col-subhdr-status * {
 .text-gold-champion {
   color: var(--grade-c) !important;
   text-shadow: none !important;
-  font-weight: 900 !important;
+  font-weight: var(--fw-title) !important;
 }
 
 /* Attendance Matrix Toolbar (Theme Filter Pills in Lower Panel) */
@@ -2305,7 +2305,7 @@ th.col-subhdr-status * {
   padding: 2px 10px;
   border-radius: 6px;
   font-size: 12px;
-  font-weight: 700;
+  font-weight: var(--fw-strong);
   border: 1px solid rgba(255, 255, 255, 0.14);
   background: rgba(255, 255, 255, 0.04);
   color: #94a3b8;
@@ -2393,7 +2393,7 @@ th.col-subhdr-status * {
   box-sizing: border-box !important;
   padding: 0 6px !important;
   font-size: 12px !important;
-  font-weight: 700 !important;
+  font-weight: var(--fw-strong) !important;
   font-family: var(--fm-font-sans, 'Inter', sans-serif) !important;
   border-radius: 4px !important;
   cursor: pointer !important;
@@ -2452,7 +2452,7 @@ th.col-comp-phrases {
   width: 100% !important;
   height: 100% !important;
   font-size: 12px !important;
-  font-weight: 700 !important;
+  font-weight: var(--fw-strong) !important;
   font-variant-numeric: tabular-nums !important;
   cursor: pointer !important;
   transition: transform 0.1s ease !important;
@@ -2476,7 +2476,7 @@ body.class-manual-edit-on .input-matrix-rep-rate {
   outline: none !important;
   font-family: var(--fm-font-sans, 'Inter', sans-serif) !important;
   font-size: 12px !important;
-  font-weight: 700 !important;
+  font-weight: var(--fw-strong) !important;
   text-align: center !important;
   padding: 0 2px !important;
   font-variant-numeric: tabular-nums !important;
@@ -2593,7 +2593,7 @@ tfoot.datagrid-tfoot,
   align-items: center !important;
   justify-content: center !important;
   font-size: 12px !important;
-  font-weight: 600 !important;
+  font-weight: var(--fw-strong) !important;
   border-radius: var(--fm-radius-sm, 6px) !important;
   box-sizing: border-box !important;
   white-space: nowrap !important;
@@ -2605,7 +2605,7 @@ tfoot.datagrid-tfoot,
   align-items: center;
   gap: 6px;
   font-size: 12px;
-  font-weight: 600;
+  font-weight: var(--fw-strong);
   letter-spacing: 0.02em;
   padding: 3px 8px;
   border-radius: 4px;
@@ -2677,7 +2677,7 @@ tfoot.datagrid-tfoot,
 
 .smart-empty-title {
   font-size: 16px;
-  font-weight: 700;
+  font-weight: var(--fw-strong);
   color: #ffffff;
   margin: 0;
 }
@@ -2693,7 +2693,7 @@ tfoot.datagrid-tfoot,
 .smart-empty-btn {
   padding: 4px 10px;
   font-size: 12px;
-  font-weight: 600;
+  font-weight: var(--fw-strong);
   border-radius: 6px;
   background: rgba(255, 255, 255, 0.08);
   border: 1px solid rgba(255, 255, 255, 0.15);
@@ -2722,7 +2722,7 @@ tfoot.datagrid-tfoot,
 .vocab-vault-table tbody td,
 .datagrid-table tbody td,
 .admin-standard-table tbody td {
-  font-weight: 500 !important;
+  font-weight: var(--fw-body) !important;
 }
 /* Headers retain bold */
 #class-attendance-grid thead th,
@@ -2730,7 +2730,7 @@ tfoot.datagrid-tfoot,
 .vocab-vault-table thead th,
 .datagrid-table thead th,
 .admin-standard-table thead th {
-  font-weight: 700 !important;
+  font-weight: var(--fw-strong) !important;
 }
 
 
@@ -2752,7 +2752,7 @@ tfoot.datagrid-tfoot,
   align-items: center !important;
   gap: 3px !important;
   font-size: 12px !important;
-  font-weight: 500 !important;
+  font-weight: var(--fw-body) !important;
   white-space: nowrap !important;
 }
 
@@ -3203,7 +3203,7 @@ td.super-hdr-divider,
 #class-attendance-grid thead th,
 #blueprint-matrix-table thead th {
   text-transform: uppercase !important;
-  font-weight: 700 !important;
+  font-weight: var(--fw-strong) !important;
   font-size: 12px !important;
   font-family: var(--fm-font-sans) !important;
   white-space: nowrap !important;
@@ -3214,7 +3214,7 @@ td.super-hdr-divider,
 .table-wrap table thead th *,
 #class-attendance-grid thead th * {
   text-transform: uppercase !important;
-  font-weight: 700 !important;
+  font-weight: var(--fw-strong) !important;
   font-size: 12px !important;
   font-family: var(--fm-font-sans) !important;
 }
@@ -3238,7 +3238,7 @@ td.super-hdr-divider,
 .datagrid-thead:has(.datagrid-super-header-row) tr:not(.datagrid-super-header-row) th,
 th.datagrid-sub-header,
 th.sub-hdr {
-  font-weight: 400 !important;
+  font-weight: var(--fw-body) !important;
 }
 
 #admin-console table thead.has-super-headers tr:not(.datagrid-super-header-row) th *,
@@ -3253,7 +3253,7 @@ th.sub-hdr {
 .datagrid-thead:has(.datagrid-super-header-row) tr:not(.datagrid-super-header-row) th *,
 th.datagrid-sub-header *,
 th.sub-hdr * {
-  font-weight: 400 !important;
+  font-weight: var(--fw-body) !important;
 }
 
 /* Guarantee Spanning Standalone Headers (rowspan="2") always retain Bold (700) */
@@ -3263,7 +3263,7 @@ th.sub-hdr * {
 .datagrid-table thead tr.datagrid-super-header-row th[rowspan="2"],
 .datagrid-thead tr.datagrid-super-header-row th[rowspan="2"],
 .datagrid-thead tr.datagrid-super-header-row th.datagrid-rowspan-2-header {
-  font-weight: 700 !important;
+  font-weight: var(--fw-strong) !important;
 }
 
 #admin-console table thead tr.datagrid-super-header-row th[rowspan="2"] *,
@@ -3272,7 +3272,7 @@ th.sub-hdr * {
 .datagrid-table thead tr.datagrid-super-header-row th[rowspan="2"] *,
 .datagrid-thead tr.datagrid-super-header-row th[rowspan="2"] *,
 .datagrid-thead tr.datagrid-super-header-row th.datagrid-rowspan-2-header * {
-  font-weight: 700 !important;
+  font-weight: var(--fw-strong) !important;
 }
 
 #admin-console table tfoot td,
@@ -3281,7 +3281,7 @@ th.sub-hdr * {
 .table-wrap table tfoot td,
 #class-attendance-grid tfoot td,
 .datagrid-summary-row td {
-  font-weight: 700 !important;
+  font-weight: var(--fw-strong) !important;
   font-size: 12px !important;
   font-family: var(--fm-font-sans) !important;
   white-space: nowrap !important;
@@ -3292,7 +3292,7 @@ th.sub-hdr * {
 .table-wrap table tbody td,
 #class-attendance-grid tbody td,
 #blueprint-matrix-table tbody td {
-  font-weight: 400 !important;
+  font-weight: var(--fw-body) !important;
   font-size: 12px !important;
   font-family: var(--fm-font-sans) !important;
   white-space: nowrap !important;
@@ -3304,7 +3304,7 @@ th.sub-hdr * {
 #admin-console table tbody td a,
 .datagrid-table tbody td span:not(.grid-grade-star):not(.grade-circle):not(.badge-grade-symbol):not(sup):not(.asm-rem-sup),
 .datagrid-table tbody td div {
-  font-weight: 400 !important;
+  font-weight: var(--fw-body) !important;
   font-size: 12px !important;
   font-family: var(--fm-font-sans) !important;
 }
@@ -3324,7 +3324,7 @@ body.global-edit-mode-on .input-matrix-task-progress,
 body.global-edit-mode-on .student-inline-score-input {
   font-family: var(--fm-font-sans) !important;
   font-size: 12px !important;
-  font-weight: 700 !important;
+  font-weight: var(--fw-strong) !important;
   text-transform: none !important;
   text-align: center !important;
 }
@@ -3408,6 +3408,54 @@ button[data-edit-level]:hover {
   border-color: #38bdf8 !important;
   color: #ffffff !important;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35) !important;
+}
+
+/* =========================================================
+   UNIVERSAL SUPER-WIDE 2-TIER STICKY MATRIX (30+ COLUMNS)
+   Enforces Zero-Truncation + Dual-Axis Sticky Locking
+   ========================================================= */
+.super-wide-matrix {
+  table-layout: auto !important;
+  width: max-content !important;
+  min-width: 100% !important;
+  border-collapse: separate !important;
+  border-spacing: 0 !important;
+}
+.super-wide-matrix th,
+.super-wide-matrix td {
+  white-space: nowrap !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
+  box-sizing: border-box !important;
+  font-size: 12px !important;
+  height: 30px !important;
+  line-height: 30px !important;
+}
+.super-wide-matrix thead tr:nth-child(1) th {
+  position: sticky !important;
+  top: 0 !important;
+  z-index: 20 !important;
+  height: 30px !important;
+}
+.super-wide-matrix thead tr:nth-child(2) th {
+  position: sticky !important;
+  top: 30px !important;
+  z-index: 15 !important;
+  height: 30px !important;
+}
+.super-wide-matrix thead tr:nth-child(1) th.sticky-left-corner {
+  z-index: 30 !important;
+}
+.super-wide-matrix thead tr:nth-child(2) th.sticky-left-col {
+  z-index: 25 !important;
+}
+.super-wide-matrix tbody td.sticky-left-col {
+  position: sticky !important;
+  z-index: 5 !important;
+  background: var(--admin-bg-card, #0f172a) !important;
+}
+.super-wide-matrix tbody tr:hover td.sticky-left-col {
+  background: #172136 !important;
 }
 
 

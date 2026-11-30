@@ -1,4 +1,5 @@
 import { openQuickAlumniGraduateModal } from './quick-score-wizards.js?v=20261115_v549';
+import { getStudentEnglishAreaDebtMap } from '../sheets-english-area.js?v=20261201_v1';
 import { adminFetchAll, formatStudentName, cleanStudentName, renderSmartStudentName, normalizeStudentNameForMatch, adminSoftDelete, clearAdminCache, adminInsert, adminUpdate, sha256, toLevelLetter, toShortLevel, labelAttemptRemedial, labelAttemptForgiven, labelAttemptNormal, adminApplyForgiven } from '../api.js?v=20261125_v688';
 import { getSupabase } from '../supabase.js?v=20261106_v160';
 import { getGrade, showToast, getGradeColor, getGradeColorByScore, TOPSCORE_COLORS, isWeeklyExam, isExam, computeMilestoneExamMastery, calculateGrade } from '../app.js?v=20261112_v423';
@@ -412,8 +413,9 @@ export async function renderStudents(area, options = {}) {
   let allProgress = [];
   let allAcademicAssessments = [];
   let allFinalExams = [];
+  let finesDebtMap = new Map();
   if (studentIds.length > 0) {
-    const [attRes, progRes, saaRes, sfeRes] = await Promise.all([
+    const [attRes, progRes, saaRes, sfeRes, sheetsDebtMap] = await Promise.all([
       fetchInStudentChunks(
         'attempts',
         'id, student_id, test_id, status, score, total_questions, percentage, effective_score, created_at, is_remedial_unlocked, is_forgiven, forgiven_reason, forgiven_by, forgiven_at, is_remedial, tests(test_type, title, class_id)'
@@ -429,11 +431,14 @@ export async function renderStudents(area, options = {}) {
       fetchInStudentChunks(
         'student_final_examinations',
         'id, student_id, batch_id, exam_date, examiner_name, examiner_fluency, examiner_pronunciation, examiner_idea, examiner_grammar, examiner_total, tutor_name, tutor_fluency, tutor_pronunciation, tutor_grammar, tutor_comprehension, tutor_total, practice_score, practice_predicate, speaking_score, speaking_predicate, vocab_score, vocab_predicate, pronunciation_score, pronunciation_predicate, grammar_score, grammar_predicate, final_score, certificate_predicate, certificate_nis, certificate_month, certificate_year, status, notes'
-      )
+      ),
+      getStudentEnglishAreaDebtMap()
     ]);
     allAttempts = attRes || [];
     allProgress = progRes || [];
     allAcademicAssessments = saaRes || [];
+    allFinalExams = sfeRes || [];
+    finesDebtMap = sheetsDebtMap || new Map();
     allFinalExams = sfeRes || [];
   }
 
@@ -685,7 +690,9 @@ export async function renderStudents(area, options = {}) {
       if (!isPassed) allCurrentExamsPassed = false;
     });
 
-    const isEligibleNext = !isAlumni && !isNonLevel && currentLevelExams.length > 0 && allCurrentExamsPassed;
+    const finesDebt = finesDebtMap.get(s.id) || 0;
+    const isBlockedByDebt = finesDebt > 0;
+    const isEligibleNext = !isAlumni && !isNonLevel && currentLevelExams.length > 0 && allCurrentExamsPassed && !(studentLevelNum === 3 && isBlockedByDebt);
 
     const allExamsList = Array.from(examMapById.values());
     const mastery = (typeof computeMilestoneExamMastery === 'function')
@@ -1031,6 +1038,8 @@ export async function renderStudents(area, options = {}) {
       originalBatchName: s.original_batches?.name || (s.original_batch_id ? ((allBatches || []).find(b => b.id === s.original_batch_id)?.name || null) : null),
       original_batch_id: s.original_batch_id || null,
       studentLevelNum,
+      finesDebt,
+      isBlockedByDebt,
       isEligibleNext,
       activeLevelExamsCount: currentLevelExams.length,
       remediationPending,
@@ -3001,44 +3010,38 @@ export async function renderStudents(area, options = {}) {
             <table class="dossier-table" style="width:100%; border-collapse:collapse; font-variant-numeric:tabular-nums; margin-bottom:20px;">
               <thead>
                 <tr style="background:#f1f5f9; border-top:1.5px solid #cbd5e1; border-bottom:2px solid #cbd5e1;">
-                  <th style="width:8%; text-align:center; padding:10px 8px; font-size:12px; font-weight:800; color:#0f172a;">NO</th>
-                  <th style="width:28%; text-align:left; padding:10px 10px; font-size:12px; font-weight:800; color:#0f172a; text-transform:uppercase;">COMPETENCY / MODALITY</th>
-                  <th style="width:36%; text-align:left; padding:10px 10px; font-size:12px; font-weight:800; color:#0f172a; text-transform:uppercase;">EVALUATION SCOPE</th>
+                  <th style="width:32%; text-align:left; padding:10px 10px; font-size:12px; font-weight:800; color:#0f172a; text-transform:uppercase;">COMPETENCY / MODALITY</th>
+                  <th style="width:40%; text-align:left; padding:10px 10px; font-size:12px; font-weight:800; color:#0f172a; text-transform:uppercase;">EVALUATION SCOPE</th>
                   <th style="width:14%; text-align:center; padding:10px 10px; font-size:12px; font-weight:800; color:#0f172a; text-transform:uppercase;">SCORE</th>
                   <th style="width:14%; text-align:center; padding:10px 10px; font-size:12px; font-weight:800; color:#0f172a; text-transform:uppercase;">PREDICATE</th>
                 </tr>
               </thead>
               <tbody>
                 <tr style="border-bottom:1px solid #e2e8f0;">
-                  <td style="text-align:center; padding:10px 8px; font-weight:700; color:#64748b;">1</td>
                   <td style="padding:10px 10px; font-weight:800; color:#0f172a;">VOCABULARY</td>
                   <td style="padding:10px 10px; font-size:12px; color:#475569;">Active Lexical Acquisition & Cumulative Retention</td>
                   <td style="text-align:center; padding:10px 10px; font-weight:700; color:#0f172a;">${fe?.vocab_score != null ? `${Math.round(fe.vocab_score)}%` : '—'}</td>
                   <td style="text-align:center; padding:10px 10px;"><span style="font-size:12px; font-weight:700; color:#0f172a;">${escapeHtml(fe?.vocab_predicate || '—')}</span></td>
                 </tr>
                 <tr style="border-bottom:1px solid #e2e8f0;">
-                  <td style="text-align:center; padding:10px 8px; font-weight:700; color:#64748b;">2</td>
                   <td style="padding:10px 10px; font-weight:800; color:#0f172a;">SPEAKING</td>
                   <td style="padding:10px 10px; font-size:12px; color:#475569;">Oral Discourse, Spontaneous Fluency & Interaction</td>
                   <td style="text-align:center; padding:10px 10px; font-weight:700; color:#0f172a;">${fe?.speaking_score != null ? `${Math.round(fe.speaking_score)}%` : '—'}</td>
                   <td style="text-align:center; padding:10px 10px;"><span style="font-size:12px; font-weight:700; color:#0f172a;">${escapeHtml(fe?.speaking_predicate || '—')}</span></td>
                 </tr>
                 <tr style="border-bottom:1px solid #e2e8f0;">
-                  <td style="text-align:center; padding:10px 8px; font-weight:700; color:#64748b;">3</td>
                   <td style="padding:10px 10px; font-weight:800; color:#0f172a;">PRONUNCIATION</td>
                   <td style="padding:10px 10px; font-size:12px; color:#475569;">Phonetic Articulation, Rhythm, Stress & Intonation</td>
                   <td style="text-align:center; padding:10px 10px; font-weight:700; color:#0f172a;">${fe?.pronunciation_score != null ? `${Math.round(fe.pronunciation_score)}%` : '—'}</td>
                   <td style="text-align:center; padding:10px 10px;"><span style="font-size:12px; font-weight:700; color:#0f172a;">${escapeHtml(fe?.pronunciation_predicate || '—')}</span></td>
                 </tr>
                 <tr style="border-bottom:1px solid #e2e8f0;">
-                  <td style="text-align:center; padding:10px 8px; font-weight:700; color:#64748b;">4</td>
                   <td style="padding:10px 10px; font-weight:800; color:#0f172a;">GRAMMAR</td>
                   <td style="padding:10px 10px; font-size:12px; color:#475569;">Structural Mechanics, Syntax & Sentence Architecture</td>
                   <td style="text-align:center; padding:10px 10px; font-weight:700; color:#0f172a;">${fe?.grammar_score != null ? `${Math.round(fe.grammar_score)}%` : '—'}</td>
                   <td style="text-align:center; padding:10px 10px;"><span style="font-size:12px; font-weight:700; color:#0f172a;">${escapeHtml(fe?.grammar_predicate || '—')}</span></td>
                 </tr>
                 <tr style="border-bottom:2px solid #cbd5e1; background:#f8fafc;">
-                  <td style="text-align:center; padding:10px 8px; font-weight:700; color:#64748b;">5</td>
                   <td style="padding:10px 10px; font-weight:800; color:#0f172a;">FINAL PRACTICE EXAM</td>
                   <td style="padding:10px 10px; font-size:12px; color:#475569;">2-Panel Comprehensive Practical Interview</td>
                   <td style="text-align:center; padding:10px 10px; font-weight:800; color:#0f172a;">${fe?.practice_score != null ? `${fe.practice_score}` : '—'}</td>
@@ -5608,10 +5611,10 @@ export async function renderStudents(area, options = {}) {
           const isM = g === 'male' || g === 'm';
           const isF = g === 'female' || g === 'f';
           const titleText = isM ? 'Male' : (isF ? 'Female' : '—');
-          const titleColor = isM ? '#38bdf8' : (isF ? 'var(--grade-star, #a855f7)' : 'var(--clr-text-3)');
+          const titleColor = (isM || isF) ? 'var(--admin-text-main, #f8fafc)' : 'var(--clr-text-3)';
           return `
             <div class="student-cell-view" style="white-space:nowrap !important;">
-              <span style="color:${titleColor};font-size: 12px;font-weight:500;">${titleText}</span>
+              <span style="color:${titleColor};font-size: 12px;font-weight:var(--fw-body, 400);">${titleText}</span>
             </div>
             <select class="student-inline-select student-gender-select" data-id="${row.id}" data-field="gender" onclick="event.stopPropagation();">
               <option value="male" ${isM ? 'selected' : ''}>Male</option>
@@ -5640,7 +5643,7 @@ export async function renderStudents(area, options = {}) {
                  onclick="event.stopPropagation();if(typeof window.showStudentDossierModal==='function')window.showStudentDossierModal('${row.id}');"
                  title="${escapeHtml(row.displayName)}&#10;Click to view official academic report (A4 Dossier)">
               ${renderSmartStudentName(row.displayName, { nickname: row.nickname || '', style: 'color:var(--clr-text-1);font-weight:400;font-size:12px;flex:0 1 auto;min-width:0;' })}
-              ${row.isRepeat ? `<span style="white-space:nowrap;margin-left:6px;font-size:12px;font-weight:600;color:var(--quad-b, #FF8C00);text-shadow:none;">${escapeHtml(repeatText)}</span>` : (row.isAlumni ? `<span style="white-space:nowrap;margin-left:6px;font-size:12px;font-weight:600;color:var(--grade-star, #a855f7);text-shadow:none;">${escapeHtml(alumniText)}</span>` : '')}
+              ${row.isRepeat ? `<span style="white-space:nowrap;margin-left:6px;font-size:12px;font-weight:var(--fw-strong, 600);color:var(--repeat-tag-color, #38bdf8);text-shadow:none;">${escapeHtml(repeatText)}</span>` : (row.isAlumni ? `<span style="white-space:nowrap;margin-left:6px;font-size:12px;font-weight:var(--fw-strong, 600);color:var(--grade-star, #a855f7);text-shadow:none;">${escapeHtml(alumniText)}</span>` : '')}
               ${!isAlumniPanel && row.isOrphaned ? `<span style="margin-left:6px;font-size:12px;font-weight:600;color:var(--grade-e);text-shadow:none;">(Disconnected)</span>` : ''}
               ${row.remediationPending ? `<span style="white-space:nowrap;margin-left:6px;font-size:12px;font-weight:600;color:var(--grade-c);text-shadow:none;">(Remediation)</span>` : ''}
             </div>
@@ -7689,7 +7692,7 @@ export async function openStudentFullEdit(student, onSaved) {
         <div class="form-group mb-0" style="grid-column:span 3;">
           <label class="form-label" style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
             <span>Nickname (Protected Call Name)</span>
-            <span style="font-size:11px;font-weight:500;color:var(--clr-text-3);">Click a word or type custom</span>
+            <span style="font-size:12px;font-weight:var(--fw-body,400);color:var(--clr-text-3);">Click a word or type custom</span>
           </label>
           <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
             <input class="form-control" id="bfe-nickname" value="${escHtml(initialNickname)}" placeholder="e.g. Nune (optional)" style="flex:1;min-width:160px;max-width:240px;">

@@ -1222,10 +1222,21 @@ export async function updateStudentNickname(studentId, nickname) {
   if (!studentId) throw new Error('Student ID is required');
   const cleanNick = (nickname || '').trim().replace(/\s+/g, ' ') || null;
   const sb = await getSupabase();
-  const { error } = await sb.from('students')
+  const { data: updatedRow, error } = await sb.from('students')
     .update({ nickname: cleanNick, updated_at: new Date().toISOString() })
-    .eq('id', studentId);
+    .eq('id', studentId)
+    .select('id, name, institution_id, institutions(code, name)')
+    .maybeSingle();
   if (error) throw error;
+  // Non-blocking mirror to Google Sheets Students tab
+  try {
+    const instCode = String(updatedRow?.institutions?.code || updatedRow?.institutions?.name || 'CEC').toUpperCase().includes('TOP') ? 'TOP' : 'CEC';
+    const { syncToSheets } = await import('./sheets-sync.js');
+    syncToSheets('upsertStudents', {
+      institution: instCode,
+      rows: [{ id: studentId, institution: instCode, name: updatedRow?.name || '', nickname: cleanNick || '' }]
+    });
+  } catch (_) {}
   return { success: true, nickname: cleanNick };
 }
 

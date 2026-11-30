@@ -87,6 +87,9 @@ Seluruh tinggi elemen antarmuka (`height`, `min-height`, `max-height`) — melip
 ### 0.2.6 Admin-Only Internal Code Visibility Invariant (Zero Codes in Tutor & Student UI)
 Seluruh kode internal sistem — meliputi **kode soal/tes** (`shell_code`, `CMP-1VCB-A`), **kode kelas** (`CAMP-1VOCAB`), **kode tutor**, **kode ruang** (`R-01`, `HAL-0A`), **NIS / Student ID**, dan kode internal lainnya — **MUTLAK HANYA BOLEH MUNCUL DI DALAM ADMIN WORKSTATION (`admin.html`)**. Pada antarmuka **Tutor Desk (`tutor.html`)** dan **Student Portal (`index.html`, `dashboard.html`, `test.html`, `result.html`)**, sistem WAJIB menampilkan **Nama Manusiawi (Human-Readable Name)** seperti nama kelas, nama ruangan (`CEC Hall`, `New Room`, `Grass Room`), nama tutor, dan nama siswa tanpa kode internal.
 
+### 0.2.7 Zero Row-Numbering Column Invariant (Ranking Tables Only)
+Seluruh tabel di dalam sistem TopsCore (Admin, Tutor Desk, Student Portal, dan Google Sheets) **DILARANG menambahkan kolom nomor urut baris (`#` / `NO`)**, **KECUALI** pada **tabel ranking / peringkat** (seperti *Standings / Leaderboard*) di mana nomor tersebut merepresentasikan posisi peringkat resmi.
+
 ## 0.3 Larangan Mutlak Tindakan Liar / Tanpa Permintaan (Strict Zero Unsolicited Action Invariant)
 Sistem dan AI coding agent MUTLAK DILARANG berinisiatif di luar batas perintah (detail operasional di [`.agents/rules/agent-workflow.md` §2.2](file:///.agents/rules/agent-workflow.md#22-strict-zero-unsolicited-action-invariant-no-unrequested-generation-modification-or-deletion)):
 1. **Dilarang Men-generate / Membuat (No Unsolicited Generation/Creation)**: Tidak boleh membuat file baru, folder baru, modul baru, aset, atau fitur tambahan apa pun yang TIDAK secara eksplisit diminta oleh pengguna.
@@ -174,7 +177,7 @@ Server verifies that Program belongs to Institution, Batch belongs to Program, S
   - Entitas lama di angkatan sebelumnya di-*soft-delete* (`is_active = false`, `deleted_at = NOW()`), dan batch asalnya dicatat secara permanen di kolom database `original_batch_id` dengan flag `is_repeat = true`.
   - **Pemindahan Riwayat Belajar Utuh (Zero Loss of Progress)**: Seluruh progres dan riwayat attempt ujian/tugas (misal: 137 attempts) dari entitas lama dipindahkan secara atomik ke entitas profil aktif di batch baru sehingga siswa tidak kehilangan progres historisnya.
 - **Aturan Format Visual Teks Suffix (Strict Zero-Box & Dual-Category Invariant)**:
-  - **Siswa Repeat**: Ditampilkan sebagai teks inline polos tanpa kotak border/pill: **`Nama Siswa (Repeat - <Batch Awal>)`** dengan warna **Oranye (`#FF8C00` / `var(--quad-b)`)**, tebal (font-weight 600), font-size 12px baku.
+  - **Siswa Repeat**: Ditampilkan sebagai teks inline polos tanpa kotak border/pill: **`Nama Siswa (Repeat - <Batch Awal>)`** dengan warna adaptif tema via `var(--repeat-tag-color)` (**Cyan `#38bdf8`** di Dark/Navy Mode, **Navy `#131C31`** di Light Mode), tebal (`var(--fw-strong)`), font-size 12px baku.
   - **Siswa Alumni**: Ditampilkan sebagai teks inline polos tanpa kotak border/pill: **`Nama Siswa (Alumni - <Batch>)`** dengan warna **Ungu (`#a855f7` / `var(--grade-star)`)**, tebal (font-weight 600), font-size 12px baku.
   - **Mutually Exclusive**: Siswa yang berstatus Repeat mutlak menampilkan teks `(Repeat - ...)`; dilarang menampilkan teks `(Alumni - ...)` secara bersamaan.
 - **Unified Duplicate Resolver Modal Invariant**:

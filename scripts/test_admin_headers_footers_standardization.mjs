@@ -128,7 +128,8 @@ console.log('  ✔ Blueprint super-header 12px lock verified');
 assert.ok(
   adminCss.includes('#class-attendance-grid .datagrid-thead tr:not(.datagrid-super-header-row) th {\n  padding: 3px 6px !important;\n  font-size: 12px !important;\n  font-weight: 400 !important;\n  line-height: 30px !important;\n  height: 30px !important;') ||
   adminCss.includes('#class-attendance-grid .datagrid-thead tr:not(.datagrid-super-header-row) th {\n  padding: 3px 6px !important;\n  font-size: 12px !important;\n  font-weight: 700 !important;\n  line-height: 1.2 !important;\n  height: 24px !important;') ||
-  adminCss.includes('#class-attendance-grid .datagrid-thead tr:not(.datagrid-super-header-row) th {\n  padding: 3px 6px !important;\n  font-size: 12px !important;\n  font-weight: 700 !important;\n  line-height: 30px !important;\n  height: 30px !important;'),
+  adminCss.includes('#class-attendance-grid .datagrid-thead tr:not(.datagrid-super-header-row) th {\n  padding: 3px 6px !important;\n  font-size: 12px !important;\n  font-weight: 700 !important;\n  line-height: 30px !important;\n  height: 30px !important;') ||
+  adminCss.includes('#class-attendance-grid .datagrid-thead tr:not(.datagrid-super-header-row) th {\n  padding: 3px 6px !important;\n  font-size: 12px !important;\n  font-weight: var(--fw-strong) !important;\n  line-height: 30px !important;\n  height: 30px !important;'),
   'Class attendance sub-header must enforce 24px/30px height and 12px font'
 );
 console.log('  ✔ Class attendance sub-header 24px/30px and 12px lock verified');

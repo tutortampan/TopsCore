@@ -458,7 +458,7 @@ export async function renderVocabularySystemPage(container, options = {}) {
         render();
       };
 
-      if (typeof window.setTopbarTabs === 'function') {
+      if (typeof window.setTopbarTabs === 'function' && typeof window.switchCurriculumTab !== 'function') {
         const vocabTenantTabs = [
           {
             id: 'CEC',
@@ -508,8 +508,15 @@ export async function renderVocabularySystemPage(container, options = {}) {
       });
 
       // Sub Panel Monopoly for Status & Actions (AGENTS.md §0.2.3)
+      const tenantPillHtml = curGlobalTenant === 'ALL' ? `
+        <div style="display:inline-flex; align-items:center; gap:2px; background:var(--admin-input-bg, rgba(255,255,255,0.05)); border:1px solid var(--admin-border-subtle, rgba(255,255,255,0.12)); border-radius:4px; padding:2px; margin-right:6px;">
+          <button type="button" onclick="window._switchVocabSystemTenant('CEC')" style="height:24px; padding:0 8px; font-size:11px; font-weight:800; border:none; border-radius:3px; cursor:pointer; background:${activeVocabTenant === 'CEC' ? 'rgba(255,45,135,0.2)' : 'transparent'}; color:${activeVocabTenant === 'CEC' ? '#ff2d87' : 'var(--admin-text-muted, #94a3b8)'};">CEC (${cecVocabClasses.length})</button>
+          <button type="button" onclick="window._switchVocabSystemTenant('TOP')" style="height:24px; padding:0 8px; font-size:11px; font-weight:800; border:none; border-radius:3px; cursor:pointer; background:${activeVocabTenant === 'TOP' ? 'rgba(56,189,248,0.2)' : 'transparent'}; color:${activeVocabTenant === 'TOP' ? '#38bdf8' : 'var(--admin-text-muted, #94a3b8)'};">TOP (${topVocabClasses.length})</button>
+        </div>
+      ` : '';
       const leftHtml = `
         <div style="display:inline-flex; align-items:center; gap:8px; font-size:12px; color:var(--admin-text-main, #cbd5e1); font-weight:600; white-space:nowrap;">
+          ${tenantPillHtml}
           <span style="font-weight:800; color:${activeVocabTenant === 'CEC' ? '#ff2d87' : '#38bdf8'}; text-transform:uppercase;">${activeVocabTenant} VOCABULARY SYSTEM:</span>
           <span>Target: <strong style="color:var(--admin-text-main, #f8fafc);">${isAllUnlocked ? `All ${activeVocabTenant} Vocabulary Classes` : escapeHtml(activeClass?.name || '—')}</strong></span>
           ${isAllUnlocked ? '<span class="badge" style="background:rgba(255,140,0,0.2); color:#FF8C00; font-weight:700;">ALL UNLOCKED</span>' : ''}

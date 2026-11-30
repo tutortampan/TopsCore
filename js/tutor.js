@@ -13,6 +13,7 @@
 
 import { getSupabase } from './supabase.js';
 import { detectClassDiscipline, calculateGrade } from './grading.js';
+import { isSheetsConfigured, upsertEnglishAreaRow, fetchEnglishAreaLedger } from './sheets-english-area.js?v=20261201_v1';
 import { renderSmartStudentName, autoFitStudentNames, getNicknameCandidateWords, updateStudentNickname, cleanStudentName } from './api.js';
 import { getSvgIcon } from './svg-icons.js?v=20261124_01';
 import { initPWA } from './pwa.js?v=20261129_v262';
@@ -1489,8 +1490,13 @@ async function processSingleSyncItem(sb, item) {
       // Non-blocking Phase 2 mirror to Google Sheets Daily Attendance
       const stuMap = new Map((_students || []).map(s => [String(s.id), s]));
       const inst = String(_activeTenant || 'CEC').toUpperCase() === 'TOP' ? 'TOP' : 'CEC';
+      const firstStu = stuMap.get(String(rows[0]?.student_id));
+      const progName = firstStu?.program_name || firstStu?.programs?.name || (inst === 'CEC' ? 'Camp' : '');
+      const batchName = firstStu?.batch_name || firstStu?.batches?.name || '';
       syncToSheets('upsertAttendance', {
         institution: inst,
+        program: progName,
+        batch: batchName,
         className: _activeSession?.subject_name || _activeSession?.class_name || payload.className || '',
         tutorName: _activeSession?.tutor_name || payload.tutorName || '',
         meetingNumber: _activeSession?.meeting_number || payload.meetingNumber || 1,
@@ -1498,7 +1504,8 @@ async function processSingleSyncItem(sb, item) {
           const st = stuMap.get(String(r.student_id));
           return {
             student_id: r.student_id,
-            batch: st?.batch_name || st?.batches?.name || '',
+            program: st?.program_name || st?.programs?.name || progName,
+            batch: st?.batch_name || st?.batches?.name || batchName,
             level: st?.level_number ?? '',
             name: st?.name || '',
             status: r.status || 'PRESENT'
@@ -1552,6 +1559,7 @@ async function processSingleSyncItem(sb, item) {
         stepLevel: Number(payload.step_level || 1),
         rows: [{
           student_id: payload.student_id,
+          program: st?.program_name || st?.programs?.name || (inst === 'CEC' ? 'Camp' : ''),
           batch: st?.batch_name || st?.batches?.name || '',
           level: st?.level_number ?? payload.step_level ?? '',
           name: st?.name || '',
@@ -3877,46 +3885,8 @@ function stepFinesViolation(studentId, delta) {
     localStorage.setItem('topscore_fines_data', JSON.stringify(Array.from(_violationsMap.entries())));
   } catch (_) {}
 
-  // Sync to Supabase if a live session is active (or queue if offline)
-  if (_activeSession && isUuid(studentId)) {
-    const sessionId = _activeSession.id;
-    const isLocalSession = typeof sessionId === 'string' && sessionId.startsWith('sess_');
-    if (isUuid(sessionId) || isLocalSession) {
-      const violPayload = {
-        sessionId,
-        studentId,
-        word_count: viol.word_count,
-        fine_amount: viol.fine_amount,
-        paid_amount: viol.paid_amount || 0,
-        updated_at: new Date().toISOString()
-      };
-      const dedupeKey = `viol_${sessionId}_${studentId}`;
-      if (isLocalSession || (typeof navigator !== 'undefined' && !navigator.onLine)) {
-        enqueueTutorSync({ type: 'VIOLATION_UPSERT', dedupeKey, payload: violPayload });
-      } else {
-        _sb.from('language_violations')
-          .upsert({
-            session_id: sessionId,
-            student_id: studentId,
-            word_count: viol.word_count,
-            fine_amount: viol.fine_amount,
-            paid_amount: viol.paid_amount || 0,
-            updated_at: violPayload.updated_at
-          }, { onConflict: 'session_id,student_id', ignoreDuplicates: false })
-          .then(({ error }) => {
-            if (error) {
-              console.warn('[TUTOR FINES] Supabase upsert error (stepFines):', error.message);
-              if (isNetworkError(error)) {
-                enqueueTutorSync({ type: 'VIOLATION_UPSERT', dedupeKey, payload: violPayload });
-              }
-            }
-          })
-          .catch(() => {
-            enqueueTutorSync({ type: 'VIOLATION_UPSERT', dedupeKey, payload: violPayload });
-          });
-      }
-    }
-  }
+  // Sync 100% to Google Sheets (Zero Supabase quota for English Area)
+  syncTutorViolationToSheets(studentId, viol);
 
   renderFinesTable();
   renderPaymentTable();
@@ -3973,74 +3943,41 @@ function confirmPayment() {
     localStorage.setItem('topscore_fines_data', JSON.stringify(Array.from(_violationsMap.entries())));
   } catch (_) {}
 
-  // Sync payment update to Supabase if a live session is active (or queue if offline)
-  if (_activeSession && isUuid(_selectedStudentForPayment)) {
-    const sessionId = _activeSession.id;
-    const isLocalSession = typeof sessionId === 'string' && sessionId.startsWith('sess_');
-    if (isUuid(sessionId) || isLocalSession) {
-      const studentId = _selectedStudentForPayment;
-      const method = _selectedPayMethod || 'CASH';
-      const tutorDbId = isUuid(_currentTutor?.db_id) ? _currentTutor.db_id : null;
-      const nowIso = new Date().toISOString();
-      const payPayload = {
-        sessionId,
-        studentId,
-        word_count: viol.word_count,
-        fine_amount: viol.fine_amount,
-        paid_amount: viol.paid_amount,
-        amount,
-        payment_method: method,
-        received_by_tutor_id: tutorDbId,
-        updated_at: nowIso,
-        paid_at: nowIso
-      };
-      if (isLocalSession || (typeof navigator !== 'undefined' && !navigator.onLine)) {
-        enqueueTutorSync({ type: 'VIOLATION_PAYMENT', payload: payPayload });
-      } else {
-        _sb.from('language_violations')
-          .upsert({
-            session_id: sessionId,
-            student_id: studentId,
-            word_count: viol.word_count,
-            fine_amount: viol.fine_amount,
-            paid_amount: viol.paid_amount,
-            updated_at: nowIso
-          }, { onConflict: 'session_id,student_id', ignoreDuplicates: false })
-          .select('id')
-          .single()
-          .then(({ data, error }) => {
-            if (error) {
-              console.warn('[TUTOR FINES] Supabase upsert error (confirmPayment):', error.message);
-              if (isNetworkError(error)) {
-                enqueueTutorSync({ type: 'VIOLATION_PAYMENT', payload: payPayload });
-              }
-              return;
-            }
-            if (data?.id) {
-              _sb.from('language_violation_payments').insert({
-                violation_id: data.id,
-                student_id: studentId,
-                amount,
-                payment_method: method,
-                received_by_tutor_id: tutorDbId,
-                paid_at: nowIso
-              }).then(({ error: payErr }) => {
-                if (payErr) console.warn('[TUTOR FINES] Payment history insert warning:', payErr.message);
-              });
-            }
-          })
-          .catch(() => {
-            enqueueTutorSync({ type: 'VIOLATION_PAYMENT', payload: payPayload });
-          });
-      }
-    }
-  }
+  // Sync 100% to Google Sheets (Zero Supabase quota for English Area)
+  syncTutorViolationToSheets(_selectedStudentForPayment, viol);
 
   document.getElementById('modal-payment')?.classList.add('hidden');
   _selectedStudentForPayment = null;
   renderFinesTable();
   renderPaymentTable();
   showTutorToast(`Payment of ${formatCompactAmount(amount)} recorded (${_selectedPayMethod}).`, 'check-circle', 'success', 3000);
+}
+
+async function syncTutorViolationToSheets(studentId, viol) {
+  if (!isSheetsConfigured() || !studentId) return;
+  try {
+    const stu = (_students || []).find(x => x.id === studentId)
+      || (_studentsCacheByLevel[_finesLevelNumber] || []).find(x => x.id === studentId);
+    const { map } = await fetchEnglishAreaLedger();
+    const existing = map.get(String(studentId)) || {};
+    const week = Math.min(4, Math.max(1, Math.ceil((Number(_activeSession?.session_number) || 1) / 6)));
+    const day = new Date().getDay();
+    const fieldKey = `w${week}_d${day}`;
+    const lvlNum = Number(_finesLevelNumber || 0);
+    const lvlLabel = lvlNum === 1 ? '1st' : lvlNum === 2 ? '2nd' : lvlNum === 3 ? '3rd' : '';
+    await upsertEnglishAreaRow({
+      ...existing,
+      student_id: studentId,
+      batch: stu ? getStudentBatchLabel(stu) : (existing.batch || ''),
+      level: lvlLabel || existing.level || '',
+      student_name: stu ? cleanStudentName(stu.name) : (existing.student_name || ''),
+      [fieldKey]: viol.word_count || 0,
+      paid: viol.paid_amount || 0,
+      recorded_by: _currentTutor?.full_name || 'Tutor'
+    });
+  } catch (err) {
+    console.warn('[TUTOR FINES] Google Sheets sync warning:', err?.message || err);
+  }
 }
 
 /**
@@ -4173,7 +4110,7 @@ function openTutorNicknamePicker(studentId) {
 
   const chipsHtml = candidates.map(c => {
     const isActive = currentNick.toLowerCase() === c.word.toLowerCase();
-    return `<button type="button" class="tutor-nick-chip${isActive ? ' is-active' : ''}" data-nick="${escapeAttr(c.word)}" style="height:40px;padding:0 10px;border-radius:8px;border:1.5px solid ${isActive ? 'var(--primary-tactical,#38bdf8)' : 'rgba(148,163,184,0.35)'};background:${isActive ? 'rgba(56,189,248,0.16)' : 'transparent'};color:${isActive ? 'var(--primary-tactical,#38bdf8)' : 'inherit'};font-weight:700;font-size:13px;cursor:pointer;">${escapeAttr(c.word)}</button>`;
+    return `<button type="button" class="tutor-nick-chip${isActive ? ' is-active' : ''}" data-nick="${escapeAttr(c.word)}" style="height:40px;padding:0 10px;border-radius:8px;border:1.5px solid ${isActive ? 'var(--primary-tactical,#38bdf8)' : 'rgba(148,163,184,0.35)'};background:${isActive ? 'rgba(56,189,248,0.16)' : 'transparent'};color:${isActive ? 'var(--primary-tactical,#38bdf8)' : 'inherit'};font-weight:var(--fw-strong,600);font-size:14px;cursor:pointer;">${escapeAttr(c.word)}</button>`;
   }).join('');
 
   const modal = document.createElement('div');
@@ -4182,17 +4119,17 @@ function openTutorNicknamePicker(studentId) {
   modal.innerHTML = `
     <div style="width:100%;max-width:420px;background:var(--bg-card,#0f172a);border:1.5px solid var(--primary-tactical,#38bdf8);border-radius:12px;padding:20px;box-shadow:0 16px 40px rgba(0,0,0,0.45);color:var(--text-primary,#f8fafc);">
       <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px;">
-        <div style="font-size:15px;font-weight:800;">Set Student Nickname</div>
+        <div style="font-size:16px;font-weight:var(--fw-title,800);">Set Student Nickname</div>
         <button type="button" id="tutor-nick-close" style="height:30px;width:30px;border-radius:6px;border:1px solid rgba(148,163,184,0.3);background:transparent;color:inherit;font-size:14px;cursor:pointer;">✕</button>
       </div>
       <div style="font-size:12px;color:var(--text-secondary,#94a3b8);margin-bottom:10px;">Full Name: <strong style="color:var(--text-primary,#f8fafc);">${escapeAttr(fullName)}</strong></div>
       ${chipsHtml ? `<div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;">${chipsHtml}</div>` : ''}
       <div style="display:flex;gap:8px;align-items:center;margin-bottom:10px;">
-        <input type="text" id="tutor-nick-custom" value="${escapeAttr(currentNick)}" placeholder="Or type custom nickname..." style="flex:1;height:40px;padding:0 10px;border-radius:8px;border:1px solid rgba(148,163,184,0.35);background:rgba(15,23,42,0.5);color:inherit;font-size:13px;" />
+        <input type="text" id="tutor-nick-custom" value="${escapeAttr(currentNick)}" placeholder="Or type custom nickname..." style="flex:1;height:40px;padding:0 10px;border-radius:8px;border:1px solid rgba(148,163,184,0.35);background:rgba(15,23,42,0.5);color:inherit;font-size:14px;" />
       </div>
       <div style="display:flex;justify-content:space-between;gap:10px;">
-        <button type="button" id="tutor-nick-clear" style="height:40px;padding:0 10px;border-radius:8px;border:1px solid rgba(239,68,68,0.45);background:transparent;color:#ef4444;font-weight:700;font-size:12px;cursor:pointer;">Clear</button>
-        <button type="button" id="tutor-nick-save" style="height:40px;padding:0 20px;border-radius:8px;border:1.5px solid var(--primary-tactical,#38bdf8);background:var(--primary-tactical,#38bdf8);color:#0f172a;font-weight:800;font-size:13px;cursor:pointer;">Save Nickname</button>
+        <button type="button" id="tutor-nick-clear" style="height:40px;padding:0 10px;border-radius:8px;border:1px solid rgba(239,68,68,0.45);background:transparent;color:#ef4444;font-weight:var(--fw-strong,600);font-size:12px;cursor:pointer;">Clear</button>
+        <button type="button" id="tutor-nick-save" style="height:40px;padding:0 20px;border-radius:8px;border:1.5px solid var(--primary-tactical,#38bdf8);background:var(--primary-tactical,#38bdf8);color:#0f172a;font-weight:var(--fw-title,800);font-size:14px;cursor:pointer;">Save Nickname</button>
       </div>
     </div>
   `;

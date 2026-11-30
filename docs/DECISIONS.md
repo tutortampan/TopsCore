@@ -2640,13 +2640,16 @@ TopsCore LMS requires an administrative mirror of student, attendance, and grade
 
 ### Decision
 
-#### 1. Google Accounts & Drive Structure
+#### 1. Google Accounts & Drive Structure (Architecture v2)
 - **Account:** `tutortampan@gmail.com` (sole owner)
 - **Drive Root Folder:** `TopsCore Database/`
-- **Photo Folder:** `TopsCore_Photos/CEC/` and `TopsCore_Photos/TOP/`
-- **Photo filename format:** `[CEC|TOP] [Program] [Batch] - [Student Full Name].jpg`
-  - CEC example: `CEC Camp 123 - Asik Al-Van Villa.jpg`
-  - TOP example: `TOP Sheraton SH-26 - Desak.jpg`
+- **Institution Folders:** `CEC/` and `TOP/`
+  - Inside each Institution: `<Institution> - Master Data` (Spreadsheet: `Batches` | `Tutors` | `Schedule & Venue` | `Audit`)
+  - Inside each Institution → `<Inst> <Program>/<Inst> <Program> <Batch>/`:
+    - `<Inst> <Program> <Batch>` (Spreadsheet: `Students`, `Daily Attendance`, `Recap Attendance`, `English Area`, `1st/2nd/3rd Step Grades` + `Final Evaluation` [CEC] or `Grades` [TOP], `Vocab Daily & Weekly`)
+    - `<Inst> <Program> <Batch> Photos/` subfolder containing all student photos (`<Inst> <Program> <Batch> - <Full Name>.jpg`)
+- **Archive Folder:** `Attempt_Archives/` (JSON archives of old/Alumni `attempt_answers`)
+- **2-Tier Header Standard (`freezeRows: 2`):** Row 1 = merged Super Header (`#1e293b` / `#f8fafc`), Row 2 = Title Case Sub Header (`Week 1`–`Week 4`, `Rep 1`–`Rep 7`, `Day 01`–`Day 20`, `Score`, `Avg`, `Rate`, `Grade`). Rows sorted by `Level → Student Name (A–Z)`.
 
 #### 2. Google Sheets Files (4 Spreadsheets)
 | File Name | Purpose | Sheet ID |

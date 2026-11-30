@@ -3,6 +3,7 @@
 
 import { adminApplyForgiven, labelAttemptRemedial, labelAttemptForgiven, clearAdminCache, renderSmartStudentName } from '../api.js?v=20261125_v688';
 import { getSupabase } from '../supabase.js?v=20261106_v160';
+import { getStudentEnglishAreaDebtMap } from '../sheets-english-area.js?v=20261201_v1';
 import { getSvgIcon } from '../svg-icons.js?v=20261114_v487';
 import { TOPSCORE_COLORS, getGradeColorByScore, isExam, isWeeklyExam } from '../app.js?v=20261112_v423';
 
@@ -410,12 +411,17 @@ export async function openQuickAlumniGraduateModal({ students = [], onSaved }) {
   // Filter active students (non-alumni)
   const activeStudents = students.filter(s => !s.isAlumni && s.studentLevelNum !== 0 && (s.levelName || '').toLowerCase() !== 'alumni');
 
+  // Authoritative English Area debt check from Google Sheets (0 Supabase quota)
+  const debtMap = await getStudentEnglishAreaDebtMap({ force: true });
+
   const rowsHtml = activeStudents.map((s, idx) => {
+    const debtAmt = debtMap.get(s.id) ?? (s.finesDebt || 0);
+    const hasDebt = debtAmt > 0;
     return `
-      <tr style="border-bottom: 1px solid rgba(255, 255, 255, 0.06); font-size: 12px;">
+      <tr style="border-bottom: 1px solid rgba(255, 255, 255, 0.06); font-size: 12px; ${hasDebt ? 'opacity:0.75;' : ''}">
         <td style="padding: 10px 10px; width: 40px; text-align: center;">
-          <input type="checkbox" class="alumni-student-check" data-student-id="${s.id}" checked
-                 style="accent-color: #a855f7; width: 16px; height: 20px; cursor: pointer;">
+          <input type="checkbox" class="alumni-student-check" data-student-id="${s.id}" data-debt="${debtAmt}" ${hasDebt ? 'disabled title="Unpaid English Area debt"' : 'checked'}
+                 style="accent-color: #a855f7; width: 16px; height: 20px; cursor: ${hasDebt ? 'not-allowed' : 'pointer'};">
         </td>
         <td style="padding: 10px 10px; font-weight: 600; color: var(--admin-text-main, #f8fafc);">
           <span style="color: #64748b; font-size: 12px; margin-right: 6px;">${idx + 1}.</span>
@@ -429,9 +435,11 @@ export async function openQuickAlumniGraduateModal({ students = [], onSaved }) {
           ${s.overallScoreStr || '—'}
         </td>
         <td style="padding: 10px 10px; text-align: center;">
-          ${s.isEligibleNext
-            ? `<span style="color:var(--grade-a); font-weight:700; font-size:12px;">✓ Eligible</span>`
-            : `<span style="color:var(--grade-star, #a855f7); font-weight:700; font-size:12px;">Direct Force</span>`}
+          ${hasDebt
+            ? `<span style="color:var(--grade-e, #ff0000); font-weight:700; font-size:12px;">Debt: Rp ${Math.round(debtAmt).toLocaleString('id-ID')}</span>`
+            : (s.isEligibleNext
+              ? `<span style="color:var(--grade-a); font-weight:700; font-size:12px;">✓ Eligible</span>`
+              : `<span style="color:var(--grade-star, #a855f7); font-weight:700; font-size:12px;">Direct Force</span>`)}
         </td>
       </tr>
     `;
@@ -495,7 +503,7 @@ export async function openQuickAlumniGraduateModal({ students = [], onSaved }) {
   overlay.querySelector('#btn-cancel-quick-alumni').onclick = close;
 
   overlay.querySelector('#btn-select-all-alumni').onclick = () => {
-    overlay.querySelectorAll('.alumni-student-check').forEach(c => { c.checked = true; });
+    overlay.querySelectorAll('.alumni-student-check:not(:disabled)').forEach(c => { c.checked = true; });
   };
   overlay.querySelector('#btn-clear-all-alumni').onclick = () => {
     overlay.querySelectorAll('.alumni-student-check').forEach(c => { c.checked = false; });

@@ -71,7 +71,7 @@ table td .grade-circle.grade-circle-s,
   line-height: 30px !important;
   padding: 0 10px !important;
   font-size: 12px !important;
-  font-weight: 700 !important;
+  font-weight: var(--fw-strong) !important;
   border-radius: 5px !important;
   white-space: nowrap !important;
   background: rgba(255, 255, 255, 0.08) !important;
@@ -276,7 +276,7 @@ table td .grade-circle.grade-circle-s,
 #live-modal-title {
   font-family: var(--fm-font-display, 'Inter', sans-serif) !important;
   font-size: 16px !important;
-  font-weight: 800 !important;
+  font-weight: var(--fw-title) !important;
   color: #FFFFFF !important;
   margin: 0 !important;
   line-height: 1.2 !important;
@@ -336,7 +336,7 @@ table td .grade-circle.grade-circle-s,
   padding: 0 20px !important;
   font-family: var(--fm-font-display, 'Inter', sans-serif) !important;
   font-size: 12px !important;
-  font-weight: 800 !important;
+  font-weight: var(--fw-title) !important;
   text-transform: uppercase !important;
   letter-spacing: 0.04em !important;
   border-radius: 6px !important;
@@ -373,7 +373,7 @@ table td .grade-circle.grade-circle-s,
   padding: 0 20px !important;
   font-family: var(--fm-font-display, 'Inter', sans-serif) !important;
   font-size: 12px !important;
-  font-weight: 800 !important;
+  font-weight: var(--fw-title) !important;
   text-transform: uppercase !important;
   letter-spacing: 0.04em !important;
   border-radius: 6px !important;
@@ -414,7 +414,7 @@ table td .grade-circle.grade-circle-s,
   padding: 0 20px !important;
   font-family: var(--fm-font-display, 'Inter', sans-serif) !important;
   font-size: 12px !important;
-  font-weight: 800 !important;
+  font-weight: var(--fw-title) !important;
   text-transform: uppercase !important;
   letter-spacing: 0.04em !important;
   border-radius: 6px !important;
@@ -452,7 +452,7 @@ table td .grade-circle.grade-circle-s,
   padding: 0 20px !important;
   font-family: var(--fm-font-display, 'Inter', sans-serif) !important;
   font-size: 12px !important;
-  font-weight: 800 !important;
+  font-weight: var(--fw-title) !important;
   text-transform: uppercase !important;
   letter-spacing: 0.04em !important;
   border-radius: 6px !important;
@@ -617,7 +617,7 @@ table td .grade-circle.grade-circle-s,
 .datagrid-drawer-header h3 {
   margin: 0;
   font-size: 16px;
-  font-weight: 800;
+  font-weight: var(--fw-title);
   color: var(--fm-text-primary);
 }
 
@@ -671,7 +671,7 @@ table td .grade-circle.grade-circle-s,
   border: 1px solid var(--clr-danger);
   border-radius: 8px;
   color: var(--clr-danger);
-  font-weight: 700;
+  font-weight: var(--fw-strong);
   font-family: var(--fm-font-sans, 'Inter', sans-serif);
   font-size: 12px;
   text-align: center;
@@ -757,7 +757,7 @@ table td .grade-circle.grade-circle-s,
   color: var(--fm-text-secondary, #94a3b8);
   padding: 10px 20px;
   font-size: 12px;
-  font-weight: 600;
+  font-weight: var(--fw-strong);
   cursor: pointer;
   transition: all 0.15s ease;
   display: inline-flex;
@@ -793,12 +793,12 @@ table td .grade-circle.grade-circle-s,
   color: var(--fm-text-muted, #94a3b8);
   text-transform: uppercase;
   letter-spacing: 0.04em;
-  font-weight: 700;
+  font-weight: var(--fw-strong);
 }
 
 .profile-kpi-val {
   font-size: 20px;
-  font-weight: 800;
+  font-weight: var(--fw-title);
   font-family: var(--fm-font-display, sans-serif);
   line-height: 1.2;
 }
@@ -868,7 +868,7 @@ table td .grade-circle.grade-circle-s,
 .dossier-table th {
   background: #f1f5f9;
   color: #0f172a;
-  font-weight: 700;
+  font-weight: var(--fw-strong);
   text-transform: uppercase;
   font-size: 16px;
   letter-spacing: 0.04em;
@@ -888,7 +888,7 @@ table td .grade-circle.grade-circle-s,
   border-top: none;
   color: #1e293b;
   font-size: 16px;
-  font-weight: 500;
+  font-weight: var(--fw-body);
 }
 
 .dossier-table tr:nth-child(even) td {
@@ -1127,11 +1127,11 @@ table td .grade-circle.grade-circle-s,
 }
 
 .font-bold {
-  font-weight: 700 !important;
+  font-weight: var(--fw-strong) !important;
 }
 
 .font-bold-nowrap {
-  font-weight: 700 !important;
+  font-weight: var(--fw-strong) !important;
   white-space: nowrap !important;
 }
 
@@ -1204,7 +1204,7 @@ table td .grade-circle.grade-circle-s,
   color: #38bdf8 !important;
   font-family: 'Inter', sans-serif !important;
   font-size: 12px !important;
-  font-weight: 700 !important;
+  font-weight: var(--fw-strong) !important;
   letter-spacing: 0.04em !important;
 }
 
@@ -1218,7 +1218,7 @@ table td .grade-circle.grade-circle-s,
   color: #f8fafc !important;
   font-family: 'Inter', sans-serif !important;
   font-size: 12px !important;
-  font-weight: 700 !important;
+  font-weight: var(--fw-strong) !important;
   letter-spacing: 0.04em !important;
 }
 
@@ -1255,13 +1255,13 @@ table td .grade-circle.grade-circle-s,
 
 .bulk-edit-target-label {
   font-size: 12px !important;
-  font-weight: 800 !important;
+  font-weight: var(--fw-title) !important;
   color: #94a3b8 !important;
   text-transform: uppercase !important;
 }
 
 .bulk-edit-target-badge {
-  font-weight: 800 !important;
+  font-weight: var(--fw-title) !important;
   font-size: 12px !important;
 }
 
@@ -1276,7 +1276,7 @@ table td .grade-circle.grade-circle-s,
 .badge-task-chip {
   font-size: 12px !important;
   padding: 2px 6px !important;
-  font-weight: 600 !important;
+  font-weight: var(--fw-strong) !important;
   background: rgba(var(--grade-c-rgb, 255, 255, 0), 0.12) !important;
   color: var(--grade-c) !important;
   border: 1px solid rgba(var(--grade-c-rgb, 255, 255, 0), 0.25) !important;
@@ -1288,7 +1288,7 @@ table td .grade-circle.grade-circle-s,
 .badge-test-chip {
   font-size: 12px !important;
   padding: 2px 6px !important;
-  font-weight: 600 !important;
+  font-weight: var(--fw-strong) !important;
   background: rgba(56, 189, 248, 0.12) !important;
   color: #38bdf8 !important;
   border: 1px solid rgba(56, 189, 248, 0.25) !important;
@@ -1324,7 +1324,7 @@ table td .grade-circle.grade-circle-s,
 }
 
 .bulk-edit-field-label {
-  font-weight: 700 !important;
+  font-weight: var(--fw-strong) !important;
   font-size: 12px !important;
   cursor: pointer !important;
   color: var(--clr-text-1) !important;
@@ -1384,7 +1384,7 @@ table td .grade-circle.grade-circle-s,
   display: inline-flex !important;
   align-items: center !important;
   gap: 6px !important;
-  font-weight: 700 !important;
+  font-weight: var(--fw-strong) !important;
 }
 
 
@@ -1406,7 +1406,7 @@ table td .grade-circle.grade-circle-s,
 .btn-prereq-override-toolbar {
   background: linear-gradient(135deg, rgba(var(--grade-c-rgb), 0.18), rgba(var(--grade-c-rgb), 0.28)) !important;
   color: var(--grade-c) !important;
-  font-weight: 700 !important;
+  font-weight: var(--fw-strong) !important;
   font-size: 12px !important;
   height: 20px !important;
   line-height: 1 !important;
@@ -1542,7 +1542,7 @@ table td .grade-circle.grade-circle-s,
 }
 .tac-drawer-title {
   font-size: 16px !important;
-  font-weight: 800 !important;
+  font-weight: var(--fw-title) !important;
   color: #f8fafc !important;
   display: flex !important;
   align-items: center !important;
@@ -1596,7 +1596,7 @@ table td .grade-circle.grade-circle-s,
   background: var(--primary-tactical, #38bdf8) !important;
   border-color: #38bdf8 !important;
   color: #ffffff !important;
-  font-weight: 700 !important;
+  font-weight: var(--fw-strong) !important;
 }
 
 .tac-drawer-body { flex: 1 !important; overflow-y: auto !important; padding: 0 !important; }
@@ -1604,7 +1604,7 @@ table td .grade-circle.grade-circle-s,
 .tac-pacing-table th {
   background: #0f172a !important;
   color: #94a3b8 !important;
-  font-weight: 700 !important;
+  font-weight: var(--fw-strong) !important;
   text-transform: uppercase !important;
   font-size: 12px !important;
   letter-spacing: 0.4px !important;
@@ -1650,7 +1650,7 @@ table td .grade-circle.grade-circle-s,
   background: #1e293b !important;
   color: #f8fafc !important;
   letter-spacing: 0.5px;
-  font-weight: 800 !important;
+  font-weight: var(--fw-title) !important;
 }
 
 #blueprint-matrix-table td.cell-level-group {
@@ -1659,7 +1659,7 @@ table td .grade-circle.grade-circle-s,
   background: rgba(15, 23, 42, 0.95) !important;
   border-right: 1px solid rgba(255, 255, 255, 0.12) !important;
   color: #38bdf8 !important;
-  font-weight: 800 !important;
+  font-weight: var(--fw-title) !important;
 }
 
 #blueprint-matrix-table td.cell-theme-code {
@@ -1668,7 +1668,7 @@ table td .grade-circle.grade-circle-s,
   background: rgba(30, 41, 59, 0.5) !important;
   border-right: 1px solid rgba(255, 255, 255, 0.1) !important;
   color: #38bdf8 !important;
-  font-weight: 800 !important;
+  font-weight: var(--fw-title) !important;
 }
 
 #blueprint-matrix-table td.cell-theme-name {
@@ -1677,7 +1677,7 @@ table td .grade-circle.grade-circle-s,
   background: rgba(30, 41, 59, 0.35) !important;
   border-right: 1px solid rgba(255, 255, 255, 0.1) !important;
   color: #ffffff !important;
-  font-weight: 700 !important;
+  font-weight: var(--fw-strong) !important;
 }
 
 #blueprint-matrix-table tr.blueprint-table-row:hover td {
@@ -1736,21 +1736,21 @@ table td .grade-circle.grade-circle-s,
   border: 1px solid var(--grade-a);
   padding: 1.5px 8px;
   border-radius: 4px;
-  font-weight: 800;
+  font-weight: var(--fw-title);
   font-size: 12px;
   letter-spacing: 0.5px;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
 }
 .badge-theme-unassigned {
   color: #64748b;
-  font-weight: 600;
+  font-weight: var(--fw-strong);
   font-size: 12px;
 }
 
 /* Phase 305: Forgiven & Manual Override Superscripts (Rule 2.2 1.0em SSOT) */
 .asm-forgiven-sup {
   color: var(--grade-c) !important;
-  font-weight: 900 !important;
+  font-weight: var(--fw-title) !important;
   font-size: 12px !important;
   vertical-align: super !important;
   cursor: help !important;
@@ -1759,7 +1759,7 @@ table td .grade-circle.grade-circle-s,
 }
 .asm-manual-sup {
   color: #38bdf8 !important;
-  font-weight: 900 !important;
+  font-weight: var(--fw-title) !important;
   font-size: 12px !important;
   vertical-align: super !important;
   cursor: help !important;
@@ -1781,7 +1781,7 @@ table td .grade-circle.grade-circle-s,
 .asm-rep-badge {
   font-family: 'Inter', sans-serif !important;
   font-size: 12px !important;              /* Rule 2.39: Zero sub-11px — was 0.58rem */
-  font-weight: 500 !important;             /* Rule 9: data cell weight 500 */
+  font-weight: var(--fw-body) !important;             /* Rule 9: data cell weight 500 */
   font-variant-numeric: tabular-nums !important;
   letter-spacing: -0.2px !important;
   line-height: 1 !important;
@@ -1816,7 +1816,7 @@ table td .grade-circle.grade-circle-s,
 .topic-attempts-table th {
   background: #1e293b;
   color: #94a3b8;
-  font-weight: 700;
+  font-weight: var(--fw-strong);
   font-size: 12px;
   text-transform: uppercase;
   letter-spacing: 0.05em;
