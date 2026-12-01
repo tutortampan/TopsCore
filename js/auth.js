@@ -440,6 +440,7 @@ import { fetchInstitutions, fetchPrograms, fetchBatches, fetchStudentsByProgram,
         setStudentSession({
           student_id: state.studentId,
           student_name: result.student?.name || state.studentName,
+          nickname: result.student?.nickname || null,
           gender: result.student?.gender || null,
           institution_id: state.institutionId,
           institution_name: state.institutionName,

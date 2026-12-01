@@ -1548,12 +1548,15 @@ async function processSingleSyncItem(sb, item) {
   }
 
   if (type === 'GRADE_DELETE') {
+    const st = (_students || []).find(s => String(s.id) === String(payload.studentId));
     const inst = String(_activeTenant || 'CEC').toUpperCase() === 'TOP' ? 'TOP' : 'CEC';
     const subj = String(payload.subjectCode || '').toUpperCase();
     const key = String(payload.examKey || '').toUpperCase();
     const colLabel = `${subj.includes('STORY') ? 'Story' : (subj.includes('GRAMMAR') ? 'Grammar' : (subj.includes('SPEAK') ? 'Speaking' : (subj.includes('GFS') ? 'GFS' : (subj.includes('PRON') ? 'Pronunciation' : (subj.includes('VOCAB') ? 'Vocab' : (subj.includes('BASIC') ? 'Basic' : subj))))))} ${key}`;
     syncToSheets('deleteGrade', {
       institution: inst,
+      program: st?.program_name || st?.programs?.name || (inst === 'CEC' ? 'Camp' : 'General'),
+      batch: st?.batch_name || st?.batches?.name || '',
       stepLevel: Number(payload.stepLevel || 1),
       student_id: payload.studentId,
       subject_code: subj,
@@ -3397,12 +3400,15 @@ async function syncGradeToCloud({ studentId, batchId, classId, stepLevel, subjec
       return;
     }
     try {
+      const st = (_students || []).find(s => String(s.id) === String(studentId));
       const inst = String(_activeTenant || 'CEC').toUpperCase() === 'TOP' ? 'TOP' : 'CEC';
       const subj = String(subjectCode || '').toUpperCase();
       const key = String(examKey || '').toUpperCase();
       const colLabel = `${subj.includes('STORY') ? 'Story' : (subj.includes('GRAMMAR') ? 'Grammar' : (subj.includes('SPEAK') ? 'Speaking' : (subj.includes('GFS') ? 'GFS' : (subj.includes('PRON') ? 'Pronunciation' : (subj.includes('VOCAB') ? 'Vocab' : (subj.includes('BASIC') ? 'Basic' : subj))))))} ${key}`;
       await syncToSheets('deleteGrade', {
         institution: inst,
+        program: st?.program_name || st?.programs?.name || (inst === 'CEC' ? 'Camp' : 'General'),
+        batch: st?.batch_name || st?.batches?.name || '',
         stepLevel: Number(stepLevel || 1),
         student_id: studentId,
         subject_code: subj,
@@ -3515,8 +3521,11 @@ async function loadGradesForActiveMatrix(lvlNum, subjectCode) {
 
     // 1. Load manual / tutor-entered grades from Google Sheets (Zero Supabase quota)
     const inst = String(_activeTenant || 'CEC').toUpperCase() === 'TOP' ? 'TOP' : 'CEC';
+    const firstStu = studentsInLevel[0];
     const sheetsRes = await syncToSheets('getGrades', {
       institution: inst,
+      program: firstStu?.program_name || firstStu?.programs?.name || (inst === 'CEC' ? 'Camp' : 'General'),
+      batch: firstStu?.batch_name || firstStu?.batches?.name || '',
       stepLevel: Number(lvlNum || 1),
       subjectCode: String(subjectCode || '').toUpperCase(),
       studentIds

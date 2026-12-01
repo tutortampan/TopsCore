@@ -1090,6 +1090,7 @@ export async function verifyStudentLogin({ institutionId, programId, batchId, st
       id: student.id,
       nis: student.nis || null,
       name: student.name,
+      nickname: student.nickname || null,
       gender: student.gender,
       batch_id: student.batch_id,
       level_id: effectiveLevelId,

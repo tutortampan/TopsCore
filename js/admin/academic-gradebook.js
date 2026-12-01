@@ -341,6 +341,8 @@ export async function renderAcademicGradebook({ container, currentClass, student
       const instCode = String(currentClass?.institution_code || students[0]?.institution_code || 'CEC').toUpperCase().includes('TOP') ? 'TOP' : 'CEC';
       const sheetsRes = await syncToSheets('getGrades', {
         institution: instCode,
+        program: students[0]?.program_name || (instCode === 'CEC' ? 'Camp' : 'General'),
+        batch: students[0]?.batch_name || '',
         stepLevel,
         subjectCode,
         studentIds
@@ -650,6 +652,8 @@ function setupGradebookInteractions(container, currentClass, batchMap, levelMap,
           const { syncToSheets } = await import('../sheets-sync.js');
           await syncToSheets('deleteGrade', {
             institution: instCode,
+            program: stuObj?.program_name || (instCode === 'CEC' ? 'Camp' : 'General'),
+            batch: stuObj?.batch_name || '',
             stepLevel: Number(stepLevel || 1),
             student_id: studentId,
             subject_code: subjectCode,

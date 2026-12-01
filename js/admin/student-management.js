@@ -424,9 +424,21 @@ export async function renderStudents(area, options = {}) {
         'progress',
         'id, student_id, class_id, unlocked_level, highest_score'
       ),
-      import('../sheets-sync.js').then(({ syncToSheets }) =>
-        syncToSheets('getGrades', { studentIds: activeStudentIds })
-      ).then(r => (Array.isArray(r?.rows) ? r.rows : [])).catch(() => []),
+      import('../sheets-sync.js').then(({ syncToSheets }) => {
+        const grpMap = new Map();
+        (students || []).forEach(st => {
+          const inst = String(st.institutions?.code || st.institutions?.name || 'CEC').toUpperCase().includes('TOP') ? 'TOP' : 'CEC';
+          const prog = st.programs?.name || (inst === 'CEC' ? 'Camp' : 'General');
+          const batch = st.batches?.name || '';
+          if (!batch) return;
+          const k = `${inst}::${prog}::${batch}`;
+          if (!grpMap.has(k)) grpMap.set(k, { institution: inst, program: prog, batch, studentIds: [] });
+          grpMap.get(k).studentIds.push(st.id);
+        });
+        const batchGroups = Array.from(grpMap.values());
+        if (batchGroups.length === 0) return { rows: [] };
+        return syncToSheets('getGrades', { batchGroups, studentIds, allSteps: true });
+      }).then(r => (Array.isArray(r?.rows) ? r.rows : [])).catch(() => []),
       fetchInStudentChunks(
         'student_final_examinations',
         'id, student_id, batch_id, exam_date, examiner_name, examiner_fluency, examiner_pronunciation, examiner_idea, examiner_grammar, examiner_total, tutor_name, tutor_fluency, tutor_pronunciation, tutor_grammar, tutor_comprehension, tutor_total, practice_score, practice_predicate, speaking_score, speaking_predicate, vocab_score, vocab_predicate, pronunciation_score, pronunciation_predicate, grammar_score, grammar_predicate, final_score, certificate_predicate, certificate_nis, certificate_month, certificate_year, status, notes'
@@ -2183,6 +2195,8 @@ export async function renderStudents(area, options = {}) {
         import('../sheets-sync.js').then(({ syncToSheets }) =>
           syncToSheets('getGrades', {
             institution: String(rec?.instName || 'CEC').toUpperCase().includes('TOP') ? 'TOP' : 'CEC',
+            program: rec?.progName || 'Camp',
+            batch: rec?.batchName || '',
             studentIds: [studentId]
           })
         ).then(r => ({ data: Array.isArray(r?.rows) ? r.rows : [] })).catch(() => ({ data: [] })),
@@ -6273,6 +6287,8 @@ export async function renderStudents(area, options = {}) {
         const saveRes = rawScore == null
           ? await syncToSheets('deleteGrade', {
               institution: instCode,
+              program: stuObj?.progName || (instCode === 'CEC' ? 'Camp' : 'General'),
+              batch: stuObj?.batchName || '',
               stepLevel: Number(stepLevel || 1),
               student_id: studentId,
               subject_code: subjectCode,

@@ -719,6 +719,10 @@ function doPost(e) {
         return jsonResponse_(handleUpsertAttendance_(body));
       case 'upsertGrades':
         return jsonResponse_(handleUpsertGrades_(body));
+      case 'getGrades':
+        return jsonResponse_(handleGetGrades_(body));
+      case 'deleteGrade':
+        return jsonResponse_(handleDeleteGrade_(body));
       case 'upsertFinalEvaluation':
         return jsonResponse_(handleUpsertFinalEvaluation_(body));
       case 'upsertVocab':
@@ -1124,7 +1128,7 @@ function handleUpsertGrades_(body) {
     g.items.forEach(item => {
       const sid = String(item.student_id || '').trim();
       if (!sid) return;
-      const fields = item.fields || {};
+      const fields = resolveGradeFields_(item.fields || {});
       const targetRow = rowMap[sid];
       if (targetRow) {
         const existing = data[targetRow - 1] ? data[targetRow - 1].slice() : new Array(keys.length).fill('');
@@ -1158,6 +1162,146 @@ function handleUpsertGrades_(body) {
   });
 
   return { ok: true, institution: inst, tab: tabName, inserted, updated };
+}
+
+function resolveGradeFields_(rawFields) {
+  const out = {};
+  Object.keys(rawFields || {}).forEach(k => {
+    const v = rawFields[k];
+    out[k] = v;
+    const m = String(k).match(/^(Vocab|Story|Grammar|Speaking|GFS|Pronunciation|Basic)\s+(PT|EX-?[1-4]|PRACTICE)$/i);
+    if (m) {
+      const subj = m[1].toLowerCase();
+      const slot = m[2].toUpperCase().replace(/^EX(\d)$/, 'EX-$1');
+      if (slot === 'PT') {
+        if (subj === 'speaking') out['PT Interview'] = v;
+        else if (subj === 'vocab') out['PT Vocab'] = v;
+        else if (subj === 'grammar') out['PT Grammar'] = v;
+      } else if (subj === 'vocab' && /^EX-[1-4]$/.test(slot)) {
+        out['Vocab Week ' + slot.slice(3)] = v;
+      } else if (subj === 'basic') {
+        out['Basic Score'] = v;
+      } else {
+        const capSubj = subj === 'gfs' ? 'GFS' : subj.charAt(0).toUpperCase() + subj.slice(1);
+        out[capSubj + ' ' + slot] = v;
+      }
+    }
+  });
+  return out;
+}
+
+function reverseGradeSheetKey_(sheetKey) {
+  const s = String(sheetKey || '').trim();
+  if (s === 'PT Interview') return { subject_code: 'SPEAKING', exam_key: 'PT' };
+  if (s === 'PT Vocab') return { subject_code: 'VOCABULARY', exam_key: 'PT' };
+  if (s === 'PT Grammar') return { subject_code: 'GRAMMAR', exam_key: 'PT' };
+  if (s === 'Basic Score') return { subject_code: 'BASIC', exam_key: 'EX2' };
+  const vw = s.match(/^Vocab Week ([1-4])$/);
+  if (vw) return { subject_code: 'VOCABULARY', exam_key: 'EX' + vw[1] };
+  const ex = s.match(/^(Story|Grammar|Speaking|GFS|Pronunciation)\s+EX-([1-4])$/);
+  if (ex) {
+    const subjMap = { Story: 'STORYTELLING', Grammar: 'GRAMMAR', Speaking: 'SPEAKING', GFS: 'GFS', Pronunciation: 'PRONUNCIATION' };
+    return { subject_code: subjMap[ex[1]] || ex[1].toUpperCase(), exam_key: 'EX' + ex[2] };
+  }
+  return null;
+}
+
+function readGradesFromSheet_(ss, inst, step, wantIds, hasIdFilter, wantSubj) {
+  const tabName = inst === 'TOP' ? 'Grades' : (step === 2 ? '2nd Step Grades' : (step === 3 ? '3rd Step Grades' : '1st Step Grades'));
+  const def = getBatchTabDefinitions(inst === 'CEC').find(d => d.name === tabName);
+  if (!def) return [];
+  const keys = def.keys;
+  const sheet = ss.getSheetByName(tabName);
+  if (!sheet || sheet.getLastRow() < 3) return [];
+
+  const data = sheet.getDataRange().getValues();
+  const rows = [];
+  for (let r = 2; r < data.length; r++) {
+    const sid = String(data[r][0] || '').trim();
+    if (!sid || (hasIdFilter && !wantIds[sid])) continue;
+    keys.forEach((k, idx) => {
+      const val = data[r][idx];
+      if (val === '' || val === null || val === undefined) return;
+      const mapped = reverseGradeSheetKey_(k);
+      if (!mapped) return;
+      if (wantSubj && mapped.subject_code !== wantSubj) return;
+      rows.push({
+        student_id: sid,
+        step_level: step,
+        subject_code: mapped.subject_code,
+        exam_key: mapped.exam_key,
+        raw_score: Number(val)
+      });
+    });
+  }
+  return rows;
+}
+
+function handleGetGrades_(body) {
+  const wantSubj = body.subjectCode ? String(body.subjectCode).toUpperCase() : '';
+  const groups = Array.isArray(body.batchGroups) && body.batchGroups.length > 0
+    ? body.batchGroups
+    : [{
+        institution: body.institution || 'CEC',
+        program: body.program,
+        batch: body.batch,
+        stepLevel: body.stepLevel,
+        studentIds: body.studentIds
+      }];
+
+  const allRows = [];
+  groups.forEach(g => {
+    const inst = String(g.institution || body.institution || 'CEC').toUpperCase() === 'TOP' ? 'TOP' : 'CEC';
+    const prog = String(g.program || (inst === 'CEC' ? 'Camp' : 'General')).trim();
+    const batch = String(g.batch || '').trim();
+    if (!batch) return;
+
+    const wantIds = {};
+    (g.studentIds || body.studentIds || []).forEach(id => { wantIds[String(id)] = true; });
+    const hasIdFilter = Object.keys(wantIds).length > 0;
+    const { ss } = getOrCreateBatchSpreadsheet_(inst, prog, batch);
+    const stepsToRead = (inst === 'CEC' && (body.allSteps || (!g.stepLevel && !body.stepLevel)))
+      ? [1, 2, 3]
+      : [Number(g.stepLevel || body.stepLevel || 1)];
+
+    stepsToRead.forEach(step => {
+      const part = readGradesFromSheet_(ss, inst, step, wantIds, hasIdFilter, wantSubj);
+      for (let i = 0; i < part.length; i++) allRows.push(part[i]);
+    });
+  });
+
+  return { ok: true, rows: allRows };
+}
+
+function handleDeleteGrade_(body) {
+  const inst = String(body.institution || 'CEC').toUpperCase() === 'TOP' ? 'TOP' : 'CEC';
+  const step = Number(body.stepLevel || 1);
+  const tabName = inst === 'TOP' ? 'Grades' : (step === 2 ? '2nd Step Grades' : (step === 3 ? '3rd Step Grades' : '1st Step Grades'));
+  const def = getBatchTabDefinitions(inst === 'CEC').find(d => d.name === tabName);
+  if (!def) return { ok: true };
+  const keys = def.keys;
+  const prog = String(body.program || (inst === 'CEC' ? 'Camp' : 'General')).trim();
+  const batch = String(body.batch || '').trim();
+  if (!batch) return { ok: true };
+
+  const { ss } = getOrCreateBatchSpreadsheet_(inst, prog, batch);
+  const sheet = ss.getSheetByName(tabName);
+  if (!sheet || sheet.getLastRow() < 3) return { ok: true };
+
+  const mapped = resolveGradeFields_({ [String(body.field || '')]: '' });
+  const targetCols = [];
+  keys.forEach((k, idx) => { if (Object.prototype.hasOwnProperty.call(mapped, k)) targetCols.push(idx + 1); });
+  if (targetCols.length === 0) return { ok: true };
+
+  const data = sheet.getDataRange().getValues();
+  const sidTarget = String(body.student_id || '').trim();
+  for (let r = 2; r < data.length; r++) {
+    if (String(data[r][0] || '').trim() === sidTarget) {
+      targetCols.forEach(colIdx => sheet.getRange(r + 1, colIdx).clearContent());
+      break;
+    }
+  }
+  return { ok: true, institution: inst, tab: tabName };
 }
 
 function handleUpsertFinalEvaluation_(body) {

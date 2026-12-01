@@ -11,6 +11,8 @@ function getSpeechRecognitionClass() {
 
 // Track last native iOS WebKit speech teardown to avoid AVAudioSession / Dictation race on Q2+
 let _lastIOSTeardownAt = 0;
+// iOS WebKit singleton: reusing one SpeechRecognition instance prevents Q2+ silent-listening bug
+let _iosSharedRecognition = null;
 
 /**
  * Check if current client is iOS / iPadOS (Safari or WKWebView).
@@ -183,11 +185,7 @@ export function createSpeechSession({
   }
 
   const SpeechRecClass = getSpeechRecognitionClass();
-  const recognition = new SpeechRecClass();
-  recognition.lang = lang;
-  recognition.continuous = false;
-  recognition.interimResults = true;
-  recognition.maxAlternatives = 1;
+  let recognition = null;
 
   const maxDurationSecs = parseInt(
     (typeof localStorage !== 'undefined' ? localStorage.getItem('ai_max_audio_duration_seconds') : null) ||
@@ -227,18 +225,190 @@ export function createSpeechSession({
     }
   }
 
+  function _detachRecognition(rec) {
+    if (!rec) return;
+    rec.onstart = null;
+    rec.onresult = null;
+    rec.onerror = null;
+    rec.onend = null;
+  }
+
+  function _createRecognition(forceFresh = false) {
+    let rec;
+    if (isIOS() && !forceFresh) {
+      if (!_iosSharedRecognition) {
+        _iosSharedRecognition = new SpeechRecClass();
+      }
+      rec = _iosSharedRecognition;
+    } else {
+      rec = new SpeechRecClass();
+      if (isIOS()) {
+        _iosSharedRecognition = rec;
+      }
+    }
+    rec.lang = lang;
+    rec.continuous = false;
+    rec.interimResults = true;
+    rec.maxAlternatives = 1;
+
+    rec.onstart = () => {
+      if (rec !== recognition) return;
+      _clearWatchdog();
+      _clearCooldown();
+      _hasStarted = true;
+      _isRetrying = false;
+      _state = 'listening';
+      onStart?.();
+
+      // Cost Guard: Hard cap audio recording duration
+      if (maxDurationSecs > 0) {
+        if (_maxDurationTimer) clearTimeout(_maxDurationTimer);
+        _maxDurationTimer = setTimeout(() => {
+          if (_state === 'listening') {
+            console.warn(`[Cost Guard] Maximum recording ceiling reached (${maxDurationSecs}s). Stopping recording.`);
+            try { recognition?.stop(); } catch(_) {}
+            onError?.(`Cost Guard: Maximum recording limit of ${maxDurationSecs}s reached.`);
+          }
+        }, maxDurationSecs * 1000);
+      }
+    };
+
+    rec.onresult = (event) => {
+      if (rec !== recognition) return;
+      let interim = '';
+      let final = '';
+      for (let i = event.resultIndex; i < event.results.length; i++) {
+        const t = event.results[i][0].transcript;
+        if (event.results[i].isFinal) {
+          final += t;
+        } else {
+          interim += t;
+        }
+      }
+      if (interim) {
+        _latestInterim = interim;
+        onResult?.(interim);
+      }
+      if (final) {
+        _latestInterim = final;
+        onFinal?.(normalizeTranscript(final));
+      }
+    };
+
+    rec.onerror = (event) => {
+      if (rec !== recognition) return;
+      _clearWatchdog();
+      _clearCooldown();
+      _markIOSTeardown();
+      if (_maxDurationTimer) {
+        clearTimeout(_maxDurationTimer);
+        _maxDurationTimer = null;
+      }
+
+      // Suppress errors if session was intentionally aborted or stopped
+      if (_isAborted || _isStopping) {
+        _state = 'idle';
+        return;
+      }
+
+      // iOS WebKit Safari / Chrome Silence or Transient Abort Handling
+      if (event.error === 'aborted') {
+        // If aborted BEFORE onstart ever fired (e.g., iOS Q1->Q2 AVAudioSession release race), retry once with a fresh instance
+        if (!_hasStarted && !_didStartupRetry) {
+          _didStartupRetry = true;
+          _isRetrying = true;
+          _state = 'starting';
+          _detachRecognition(rec);
+          const watchdogMs = isIOS() ? 8000 : 4000;
+          _watchdogTimer = setTimeout(() => {
+            if (_state === 'starting') {
+              _state = 'idle';
+              _isRetrying = false;
+              try { recognition?.abort(); } catch(_) {}
+              onError?.('Microphone initialization timed out. Please tap to retry.');
+            }
+          }, watchdogMs);
+          _cooldownTimer = setTimeout(() => {
+            _cooldownTimer = null;
+            recognition = _createRecognition(true);
+            _invokeStart();
+          }, isIOS() ? 250 : 120);
+          return;
+        }
+        _state = 'idle';
+        _isRetrying = false;
+        // Auto-Commit Salvage: If student spoke words and WebKit aborted on pause, commit the text!
+        if (_latestInterim && _latestInterim.trim()) {
+          try {
+            onFinal?.(normalizeTranscript(_latestInterim.trim()));
+          } catch (_) {}
+          return;
+        }
+        if (!_hasStarted) {
+          onError?.('Microphone was interrupted on start. Please tap to retry.');
+        }
+        return;
+      }
+
+      _state = 'idle';
+      _isRetrying = false;
+      const isApple = isIOS();
+      let notAllowedMsg = 'Microphone permission was denied. Please allow access in browser settings.';
+      let serviceNotAllowedMsg = 'Speech service not allowed. Please check browser settings.';
+      let audioCaptureMsg = 'Microphone not found or busy. Please check your device settings.';
+
+      if (isApple) {
+        notAllowedMsg = 'Microphone blocked on iPhone. Tap "aA" in Safari address bar > Website Settings > Microphone > Allow, or tap "Type Instead".';
+        serviceNotAllowedMsg = 'Dictation disabled on iPhone. Check Settings > General > Keyboard > Enable Dictation, or tap "Type Instead".';
+        audioCaptureMsg = 'Microphone busy on iPhone. Please close other voice apps and tap to retry, or tap "Type Instead".';
+      }
+
+      const messages = {
+        'no-speech':           isApple ? 'No speech detected. On iPhone, speak immediately after tapping mic.' : 'No speech was detected. Please tap mic and speak clearly.',
+        'audio-capture':       audioCaptureMsg,
+        'not-allowed':         notAllowedMsg,
+        'network':             'Network error during recognition. Please check your internet connection.',
+        'service-not-allowed': serviceNotAllowedMsg,
+      };
+      onError?.(messages[event.error] || `Recognition error (${event.error})`);
+    };
+
+    rec.onend = () => {
+      if (rec !== recognition) return;
+      _markIOSTeardown();
+      if (_isRetrying) {
+        return;
+      }
+      _clearWatchdog();
+      _state = 'idle';
+      if (_maxDurationTimer) {
+        clearTimeout(_maxDurationTimer);
+        _maxDurationTimer = null;
+      }
+      if (_isAborted) {
+        return;
+      }
+      onEnd?.();
+    };
+
+    return rec;
+  }
+
   function _invokeStart() {
     if (_state !== 'starting' || _isAborted || _isStopping) return;
+    if (!recognition) recognition = _createRecognition();
     try {
       recognition.start();
     } catch (e) {
       if (e.name === 'InvalidStateError' || e.message?.includes('invalid state')) {
-        // iOS Safari WebKit transient state: retry once after hardware release
+        // iOS Safari WebKit transient state: retry once with a fresh instance
         _clearCooldown();
+        _detachRecognition(recognition);
         _cooldownTimer = setTimeout(() => {
           _cooldownTimer = null;
           if (_state === 'starting' && !_isAborted && !_isStopping) {
             try {
+              recognition = _createRecognition(true);
               recognition.start();
             } catch (retryErr) {
               _clearWatchdog();
@@ -247,7 +417,7 @@ export function createSpeechSession({
               onError?.(`Could not start recognition: ${retryErr.message}`);
             }
           }
-        }, isIOS() ? 320 : 100);
+        }, isIOS() ? 250 : 100);
         return;
       }
       _clearWatchdog();
@@ -257,139 +427,7 @@ export function createSpeechSession({
     }
   }
 
-  recognition.onstart = () => {
-    _clearWatchdog();
-    _clearCooldown();
-    _hasStarted = true;
-    _isRetrying = false;
-    _state = 'listening';
-    onStart?.();
-
-    // Cost Guard: Hard cap audio recording duration
-    if (maxDurationSecs > 0) {
-      if (_maxDurationTimer) clearTimeout(_maxDurationTimer);
-      _maxDurationTimer = setTimeout(() => {
-        if (_state === 'listening') {
-          console.warn(`[Cost Guard] Maximum recording ceiling reached (${maxDurationSecs}s). Stopping recording.`);
-          try { recognition.stop(); } catch(_) {}
-          onError?.(`Cost Guard: Maximum recording limit of ${maxDurationSecs}s reached.`);
-        }
-      }, maxDurationSecs * 1000);
-    }
-  };
-
-  recognition.onresult = (event) => {
-    let interim = '';
-    let final = '';
-    for (let i = event.resultIndex; i < event.results.length; i++) {
-      const t = event.results[i][0].transcript;
-      if (event.results[i].isFinal) {
-        final += t;
-      } else {
-        interim += t;
-      }
-    }
-    if (interim) {
-      _latestInterim = interim;
-      onResult?.(interim);
-    }
-    if (final) {
-      _latestInterim = final;
-      onFinal?.(normalizeTranscript(final));
-    }
-  };
-
-  recognition.onerror = (event) => {
-    _clearWatchdog();
-    _clearCooldown();
-    _markIOSTeardown();
-    if (_maxDurationTimer) {
-      clearTimeout(_maxDurationTimer);
-      _maxDurationTimer = null;
-    }
-
-    // Suppress errors if session was intentionally aborted or stopped
-    if (_isAborted || _isStopping) {
-      _state = 'idle';
-      return;
-    }
-
-    // iOS WebKit Safari / Chrome Silence or Transient Abort Handling
-    if (event.error === 'aborted') {
-      // If aborted BEFORE onstart ever fired (e.g., iOS Q1->Q2 AVAudioSession release race), retry once after cooldown
-      if (!_hasStarted && !_didStartupRetry) {
-        _didStartupRetry = true;
-        _isRetrying = true;
-        _state = 'starting';
-        const watchdogMs = isIOS() ? 8000 : 4000;
-        _watchdogTimer = setTimeout(() => {
-          if (_state === 'starting') {
-            _state = 'idle';
-            _isRetrying = false;
-            try { recognition.abort(); } catch(_) {}
-            onError?.('Microphone initialization timed out. Please tap to retry.');
-          }
-        }, watchdogMs);
-        _cooldownTimer = setTimeout(() => {
-          _cooldownTimer = null;
-          _invokeStart();
-        }, isIOS() ? 350 : 150);
-        return;
-      }
-      _state = 'idle';
-      _isRetrying = false;
-      // Auto-Commit Salvage: If student spoke words and WebKit aborted on pause, commit the text!
-      if (_latestInterim && _latestInterim.trim()) {
-        try {
-          onFinal?.(normalizeTranscript(_latestInterim.trim()));
-        } catch (_) {}
-        return;
-      }
-      if (!_hasStarted) {
-        onError?.('Microphone was interrupted on start. Please tap to retry.');
-      }
-      return;
-    }
-
-    _state = 'idle';
-    _isRetrying = false;
-    const isApple = isIOS();
-    let notAllowedMsg = 'Microphone permission was denied. Please allow access in browser settings.';
-    let serviceNotAllowedMsg = 'Speech service not allowed. Please check browser settings.';
-    let audioCaptureMsg = 'Microphone not found or busy. Please check your device settings.';
-
-    if (isApple) {
-      notAllowedMsg = 'Microphone blocked on iPhone. Tap "aA" in Safari address bar > Website Settings > Microphone > Allow, or tap "Type Instead".';
-      serviceNotAllowedMsg = 'Dictation disabled on iPhone. Check Settings > General > Keyboard > Enable Dictation, or tap "Type Instead".';
-      audioCaptureMsg = 'Microphone busy on iPhone. Please close other voice apps and tap to retry, or tap "Type Instead".';
-    }
-
-    const messages = {
-      'no-speech':           isApple ? 'No speech detected. On iPhone, speak immediately after tapping mic.' : 'No speech was detected. Please tap mic and speak clearly.',
-      'audio-capture':       audioCaptureMsg,
-      'not-allowed':         notAllowedMsg,
-      'network':             'Network error during recognition. Please check your internet connection.',
-      'service-not-allowed': serviceNotAllowedMsg,
-    };
-    onError?.(messages[event.error] || `Recognition error: ${event.error}`);
-  };
-
-  recognition.onend = () => {
-    _markIOSTeardown();
-    if (_isRetrying) {
-      return;
-    }
-    _clearWatchdog();
-    _state = 'idle';
-    if (_maxDurationTimer) {
-      clearTimeout(_maxDurationTimer);
-      _maxDurationTimer = null;
-    }
-    if (_isAborted) {
-      return;
-    }
-    onEnd?.();
-  };
+  recognition = _createRecognition();
 
   return {
     start() {
@@ -411,20 +449,12 @@ export function createSpeechSession({
           console.warn(`[SpeechSession] Watchdog timeout: microphone initialization took >${watchdogMs / 1000}s. Forcing abort.`);
           _state = 'idle';
           _isRetrying = false;
-          try { recognition.abort(); } catch(_) {}
+          try { recognition?.abort(); } catch(_) {}
           onError?.('Microphone initialization timed out. Please tap to retry.');
         }
       }, watchdogMs);
 
-      const cooldownMs = isIOS() ? Math.max(0, 320 - (Date.now() - _lastIOSTeardownAt)) : 0;
-      if (cooldownMs > 0) {
-        _cooldownTimer = setTimeout(() => {
-          _cooldownTimer = null;
-          _invokeStart();
-        }, cooldownMs);
-        return true;
-      }
-
+      // Call start synchronously within user gesture so iOS Safari preserves user-activation token
       _invokeStart();
       return true;
     },
@@ -440,7 +470,7 @@ export function createSpeechSession({
       }
       if (_state === 'listening' || _state === 'starting') {
         _state = 'stopping';
-        try { recognition.stop(); } catch (_) {}
+        try { recognition?.stop(); } catch (_) {}
       }
     },
     abort() {
@@ -453,13 +483,14 @@ export function createSpeechSession({
         clearTimeout(_maxDurationTimer);
         _maxDurationTimer = null;
       }
+      const wasActive = _state !== 'idle';
       _state = 'idle';
       // CRITICAL: Strip all event listeners immediately to prevent asynchronous ghost events from destroying subsequent sessions
-      recognition.onstart = null;
-      recognition.onresult = null;
-      recognition.onerror = null;
-      recognition.onend = null;
-      try { recognition.abort(); } catch (_) {}
+      _detachRecognition(recognition);
+      // Only call native abort() if actually active; calling abort() on an idle iOS instance wedges Q2+ audio tap
+      if (wasActive) {
+        try { recognition?.abort(); } catch (_) {}
+      }
     },
     getState() { return _state; },
     isListening() { return _state === 'listening' || _state === 'starting'; },

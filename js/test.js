@@ -99,18 +99,13 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
     }
 
     /**
-     * Prepare iOS AVAudioSession and anti-cheat focus guard BEFORE calling recognition.start().
-     * Prevents blur-triggered false cheat alerts and AudioContext playback locks during Q2+ mic init.
+     * Prepare iOS AVAudioSession and anti-cheat focus guard synchronously BEFORE calling recognition.start().
+     * Must remain synchronous so iOS Safari preserves the user-gesture token for recognition.start().
      */
-    async function prepareAudioRouteForSpeech() {
+    function prepareAudioRouteForSpeech() {
       window._isSpeechRecognitionEngaged = true;
       if (audioCtx && audioCtx.state === 'running') {
-        try {
-          await Promise.race([
-            audioCtx.suspend().catch(() => {}),
-            new Promise(r => setTimeout(r, 150))
-          ]);
-        } catch (_) {}
+        try { audioCtx.suspend().catch(() => {}); } catch (_) {}
       }
       const fbv = document.querySelector('video[webkit-playsinline]');
       if (fbv && !fbv.paused) {
@@ -4021,7 +4016,7 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
       };
 
       // Mic Speech Recognition Handler
-      micBtn.addEventListener('click', async () => {
+      micBtn.addEventListener('click', () => {
         if (currentActiveSpeechSession?.isListening()) {
           currentActiveSpeechSession.stop();
           setDescMicListening(false);
@@ -4030,7 +4025,7 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
         }
 
         abortActiveSpeechSession();
-        await prepareAudioRouteForSpeech();
+        prepareAudioRouteForSpeech();
         setDescMicListening(true);
         micStatus.innerHTML = '<span style="color:var(--primary-tactical, #38bdf8);font-weight:800;">● Listening... Speak your description</span>';
 
@@ -4174,7 +4169,7 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
       controlArea.appendChild(micBtn);
       controlArea.appendChild(micHelp);
 
-      micBtn.addEventListener('click', async () => {
+      micBtn.addEventListener('click', () => {
         if (currentActiveSpeechSession?.isListening()) {
           micHelp.textContent = 'Processing...';
           statusEl.textContent = '● Processing...';
@@ -4188,8 +4183,8 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
         micHelp.textContent = 'Connecting...';
         statusEl.textContent = '● Connecting mic...';
 
-        // iOS Audio Route & Focus Guard: Engage mic flag & suspend audioCtx BEFORE recognition.start()
-        await prepareAudioRouteForSpeech();
+        // iOS Audio Route & Focus Guard: Engage mic flag & suspend audioCtx synchronously BEFORE recognition.start()
+        prepareAudioRouteForSpeech();
 
         currentActiveSpeechSession = createSpeechSession({
           lang: langSelect.value,

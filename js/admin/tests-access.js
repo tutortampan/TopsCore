@@ -812,6 +812,12 @@ export async function renderClassTestSessions(container, context = {}) {
     _selectedExamKey = null;
     _selectedExamClassId = classId;
   }
+  if (!_selectedExamKey && classId) {
+    try {
+      const savedKey = localStorage.getItem(`topscore_card_exam_sel_${classId}`);
+      if (savedKey) _selectedExamKey = savedKey;
+    } catch (_) {}
+  }
 
   let activeTheme = _selectedExamKey
     ? themesData.find((t, idx) => getExamItemKey(t, idx) === _selectedExamKey)
@@ -871,6 +877,8 @@ export async function renderClassTestSessions(container, context = {}) {
     window.setBottomInfobar(leftHtml, rightHtml, centerHtml);
   };
 
+  context.activeBatchStudents = activeBatchStudents;
+  context.updateBottomInfobarForTheme = updateBottomInfobarForTheme;
   updateBottomInfobarForTheme(activeTheme);
 
   // 1. Attendance & Active Regular Session Data
@@ -1000,7 +1008,7 @@ export async function renderClassTestSessions(container, context = {}) {
           totalDebt: totalViolationsDebt
         })}
         <div id="exam-session-active-card-container">
-          ${renderThemeCard(activeTheme, context)}
+          ${renderThemeCard(activeTheme, context, themesData)}
         </div>
       </div>
 
@@ -1794,7 +1802,7 @@ function resolveLiveVaultBreakdown(testObj, context) {
   return { wCount, pCount, total: wCount + pCount };
 }
 
-function renderThemeCard(theme, context) {
+function renderThemeCard(theme, context, themesData = []) {
   if (!theme) {
     return `
       <div class="panel-card" style="height: 250px; background: var(--admin-bg-card, #0f172a); border: 1px dashed rgba(255,255,255,0.15); border-radius: 8px; padding: 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; box-sizing: border-box; text-align: center;">
@@ -1922,14 +1930,30 @@ function renderThemeCard(theme, context) {
         ? (pCount > 0 ? `Words: ${wCount}, Phrases: ${pCount} &bull; ${examQ} Qs` : `Words: ${wCount}, Phrases: 0 &bull; ${examQ} Qs`)
         : `Words: ${wordsQ}, Phrases: ${phrasesQ}`);
 
+  const listThemes = Array.isArray(themesData) && themesData.length > 0 ? themesData : (context?.themesData || []);
+  const hasMultipleExams = listThemes.length > 1;
+  const activeKey = getExamItemKey(theme, Math.max(0, listThemes.indexOf(theme)));
+
   // Top Group: Header Line, Exam Title Line, Standard 12px Metadata Box
   const topBlock = `
     <div style="display: flex; flex-direction: column; gap: 6px;">
-      <!-- Line 1: Theme Code + Name + Readiness / Live Badge -->
-      <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--admin-border-subtle, rgba(255,255,255,0.08)); padding-bottom: 8px; margin-bottom: 2px; line-height: 1.4;">
-        <span style="font-size: 12px; font-weight: 800; color: var(--admin-text-main, #f8fafc); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; letter-spacing: 0.02em;">
-          ${isNonVocab ? `[EXAM] ${escapeHtml(name)}` : `${code} - ${escapeHtml(name)}`}
-        </span>
+      <!-- Line 1: Theme Code + Name (or Exam Selector Dropdown) + Readiness / Live Badge -->
+      <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; border-bottom: 1px solid var(--admin-border-subtle, rgba(255,255,255,0.08)); padding-bottom: 8px; margin-bottom: 2px; line-height: 1.4;">
+        ${hasMultipleExams ? `
+          <select id="card-exam-selector" aria-label="Select Exam" style="flex: 1; min-width: 0; height: 30px; background: var(--admin-input-bg, rgba(15,23,42,0.9)); border: 1px solid var(--admin-input-border, rgba(255,255,255,0.18)); color: var(--admin-text-main, #f8fafc); border-radius: 6px; padding: 0 8px; font-family: var(--fm-font-sans, 'Inter', sans-serif); font-size: 12px; font-weight: 800; cursor: pointer; text-overflow: ellipsis;">
+            ${listThemes.map((t, idx) => {
+              const optKey = getExamItemKey(t, idx);
+              const optTitle = t.isNonVocab ? `[EXAM] ${t.name}` : `${t.code} - ${t.name}`;
+              const optSuffix = t.isLive ? ` (LIVE ${t.remainingMinutes}m)` : ` (${t.eligibleNormalCount}/${t.batchTotalStudents})`;
+              const isSelected = optKey === activeKey;
+              return `<option value="${escapeHtml(optKey)}" ${isSelected ? 'selected' : ''}>EX-${idx + 1}: ${escapeHtml(optTitle + optSuffix)}</option>`;
+            }).join('')}
+          </select>
+        ` : `
+          <span style="font-size: 12px; font-weight: 800; color: var(--admin-text-main, #f8fafc); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; letter-spacing: 0.02em;">
+            ${isNonVocab ? `[EXAM] ${escapeHtml(name)}` : `${code} - ${escapeHtml(name)}`}
+          </span>
+        `}
         <div style="display: flex; align-items: center; gap: 6px; flex-shrink: 0;">
           ${isLive ? `
             <span data-card-remaining-badge="${code}" style="font-size: 12px; font-weight: 800; padding: 2px 6px; border-radius: 4px; font-variant-numeric: tabular-nums; ${isRemedial ? 'background:rgba(var(--grade-c-rgb),0.12); border:1px solid rgba(var(--grade-c-rgb),0.55); color:var(--grade-c, #ffff00);' : 'background:rgba(var(--grade-a-rgb),0.12); border:1px solid rgba(var(--grade-a-rgb),0.55); color:var(--grade-a, #00c000);'}">
@@ -2116,6 +2140,33 @@ function renderThemeCard(theme, context) {
 
 function bindThemeCardEvents(cardRoot, container, themesData, context) {
   if (!cardRoot) return;
+
+  // 1. Exam Selector Dropdown (Instant Zero-Egress Card + Table Sync)
+  const cardExamSelect = cardRoot.querySelector('#card-exam-selector');
+  if (cardExamSelect) {
+    cardExamSelect.addEventListener('change', (e) => {
+      const newKey = e.target.value;
+      const newIdx = themesData.findIndex((t, idx) => getExamItemKey(t, idx) === newKey);
+      if (newIdx < 0) return;
+      const nextTheme = themesData[newIdx];
+      _selectedExamKey = newKey;
+      _selectedMatrixTheme = nextTheme.code;
+      if (context?.classId) {
+        try {
+          localStorage.setItem(`topscore_card_exam_sel_${context.classId}`, newKey);
+        } catch (_) {}
+      }
+      cardRoot.innerHTML = renderThemeCard(nextTheme, context, themesData);
+      bindThemeCardEvents(cardRoot, container, themesData, context);
+      const eligContainer = container?.querySelector('#exam-eligible-students-container');
+      if (eligContainer && context?.activeBatchStudents) {
+        eligContainer.innerHTML = renderExamEligibleStudentsTable(nextTheme, context.activeBatchStudents, themesData, context);
+      }
+      if (typeof context?.updateBottomInfobarForTheme === 'function') {
+        context.updateBottomInfobarForTheme(nextTheme);
+      }
+    });
+  }
 
   // 2. Open Session Triggers
   cardRoot.querySelectorAll('.btn-theme-open-session').forEach(btn => {

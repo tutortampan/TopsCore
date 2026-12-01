@@ -462,12 +462,12 @@ import { fetchStudentClasses, fetchStudentProgress, fetchTestsForStudentClass, f
       let currentVillage = session.village || null;
       let currentBirthplace = session.birthplace || null;
 
-      if (!currentGender || !currentBirthDate || !currentEducation || !currentProvince || !currentCity) {
+      if (!currentGender || !currentBirthDate || !currentEducation || !currentProvince || !currentCity || !session.nickname) {
         try {
           const sb = await getSupabase();
           const { data: st } = await withTimeout(
             sb.from('students').select('gender, nickname, birth_date, education, province, city, district, village, birthplace').eq('id', session.student_id).maybeSingle(),
-            1500
+            4000
           );
           if (st) {
             if (st.gender) { currentGender = st.gender; session.gender = st.gender; }
@@ -491,9 +491,19 @@ import { fetchStudentClasses, fetchStudentProgress, fetchTestsForStudentClass, f
         return;
       }
 
-      function maybePromptStudentNickname() {
+      async function maybePromptStudentNickname() {
         try {
           if (!session || !session.student_id || session.nickname) return;
+          try {
+            const sb = await getSupabase();
+            const { data: stNick } = await sb.from('students').select('nickname').eq('id', session.student_id).maybeSingle();
+            if (stNick && stNick.nickname) {
+              session.nickname = stNick.nickname;
+              sessionStorage.setItem('topscore_session', JSON.stringify(session));
+              return;
+            }
+          } catch (_) {}
+          if (session.nickname) return;
           const fullName = session.student_name || session.name || session.full_name || '';
           const { candidates } = getNicknameCandidateWords(fullName);
 
@@ -3699,6 +3709,8 @@ import { fetchStudentClasses, fetchStudentProgress, fetchTestsForStudentClass, f
             const lvlNum = Number(activeClass?.level_number || currentStudent?.level_number || 1);
             const sheetsRes = await syncToSheets('getGrades', {
               institution: instCode,
+              program: currentStudent?.program_name || (instCode === 'CEC' ? 'Camp' : 'General'),
+              batch: currentStudent?.batch_name || '',
               stepLevel: lvlNum,
               subjectCode: subCode,
               studentIds: [studentId]
@@ -4150,6 +4162,8 @@ import { fetchStudentClasses, fetchStudentProgress, fetchTestsForStudentClass, f
             const lvlNum = Number(activeClass?.level_number || currentStudent?.level_number || 1);
             const sheetsRes = await syncToSheets('getGrades', {
               institution: instCode,
+              program: currentStudent?.program_name || (instCode === 'CEC' ? 'Camp' : 'General'),
+              batch: currentStudent?.batch_name || '',
               stepLevel: lvlNum,
               subjectCode: subCode,
               studentIds: [studentId]

@@ -51,7 +51,7 @@ Deno.serve(async (req) => {
 
     // Validate student belongs to class and is active
     let query = supabase.from("students")
-      .select("id, name, pin_hash, is_active, program_id, institution_id, gender, batch_id")
+      .select("id, name, nickname, pin_hash, is_active, program_id, institution_id, gender, batch_id")
       .eq("id", studentId)
       .eq("program_id", programId)
       .eq("institution_id", institutionId)
@@ -117,6 +117,7 @@ Deno.serve(async (req) => {
       student: {
         id: student.id,
         name: formattedName,
+        nickname: student.nickname || null,
         gender: student.gender || null,
         batch_id: student.batch_id,
       }
