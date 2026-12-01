@@ -378,7 +378,7 @@ function buildHighlightedStudentNameHtml(displayText, nickname = '') {
 }
 
 function ensureSmartStudentNameStyle() {
-  if (typeof document === 'undefined') return;
+  if (typeof document === 'undefined' || typeof document.getElementById !== 'function') return;
   if (document.getElementById('smart-student-name-style')) return;
   const style = document.createElement('style');
   style.id = 'smart-student-name-style';
@@ -470,7 +470,7 @@ export function autoFitStudentNames(root = typeof document !== 'undefined' ? doc
 }
 
 function installSmartStudentNameAutoFit() {
-  if (typeof window === 'undefined' || typeof document === 'undefined' || _smartNameObserverInstalled) return;
+  if (typeof window === 'undefined' || typeof document === 'undefined' || typeof document.getElementById !== 'function' || _smartNameObserverInstalled) return;
   _smartNameObserverInstalled = true;
   ensureSmartStudentNameStyle();
 
@@ -2287,6 +2287,21 @@ export async function generateTestQuestions(sb, test) {
           });
         }
       } catch (_) {}
+    }
+
+    // Disambiguate topic_code collisions (e.g. legacy vs current topics sharing the same topic_code)
+    const expectedTopicName = String(test.payload?.topic || titleTopic || '').trim().toLowerCase();
+    if (topicCode && expectedTopicName && Array.isArray(vaultData) && vaultData.length > 0) {
+      const exactTopicRows = vaultData.filter(w => String(w.topic || '').trim().toLowerCase() === expectedTopicName);
+      if (exactTopicRows.length > 0) {
+        vaultData = exactTopicRows;
+      } else {
+        const partialTopicRows = vaultData.filter(w => {
+          const wt = String(w.topic || '').trim().toLowerCase();
+          return wt && (wt.includes(expectedTopicName) || expectedTopicName.includes(wt));
+        });
+        if (partialTopicRows.length > 0) vaultData = partialTopicRows;
+      }
     }
 
     let vaultWords = vaultData || [];

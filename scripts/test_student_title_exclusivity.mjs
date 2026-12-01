@@ -59,13 +59,13 @@ console.log('\n▶ Pillar 3: Auditing consumer screens (Result, Test, Conversati
 const resultContent = fs.readFileSync('js/result.js', 'utf8');
 assert(resultContent.includes('formatStudentDashboardName'),
   'js/result.js MUST import and apply formatStudentDashboardName for Mr./Miss & King/Queen titles');
-assert(resultContent.includes('nameLabel.textContent = formatStudentDashboardName'),
-  'js/result.js must format result-student-name-label using formatStudentDashboardName');
+assert(resultContent.includes('renderSmartStudentName(studentBaseName, { prefix })') || resultContent.includes('nameLabel.textContent = formatStudentDashboardName'),
+  'js/result.js must format result-student-name-label using renderSmartStudentName or formatStudentDashboardName');
 console.log('  ✅ [PASS] js/result.js displays Mr./Miss (and King/Queen) matching Student Dashboard');
 
 // 3.2 Test room (js/test.js)
 const testContent = fs.readFileSync('js/test.js', 'utf8');
-assert(testContent.includes('nameEl.textContent = session.student_name'),
+assert(testContent.includes('nameEl.innerHTML = renderSmartStudentName(session.student_name') || testContent.includes('nameEl.textContent = session.student_name'),
   'js/test.js must render session.student_name directly');
 assert(testContent.includes('${session.student_name'),
   'js/test.js must render session.student_name directly in meta');

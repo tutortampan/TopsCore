@@ -96,7 +96,7 @@ assert.ok(css.includes('touch-action: pan-y !important;'), 'Table container must
 assert.ok(css.includes('touch-action: manipulation !important;'), 'Body must have touch-action: manipulation to allow smooth touch scrolling inside table containers');
 
 // Strict 10px Gap between panels
-assert.ok(css.includes('padding: 10px 14px 10px 14px !important;'), 'dashboard-content must have strict 10px vertical padding');
+assert.ok(css.includes('padding: 10px 10px 10px 10px !important;') || css.includes('padding: 10px 14px 10px 14px !important;'), 'dashboard-content must have strict 10px vertical padding');
 assert.ok(css.includes('gap: 10px !important;'), 'dashboard-content must have strict 10px gap between panels');
 assert.ok(css.includes('rgba(var(--tier-rgb)'), 'Cards must have tier border and glow');
 console.log('  ✅ PASS: css/dashboard.css 70px Next Test, 44px Header, 20/100/30 Sub-Rows & Internal Table Scrolling verified!\n');

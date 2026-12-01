@@ -4,6 +4,8 @@
  * Google Apps Script Web App (`English Area` tab on CEC Master Spreadsheet).
  */
 
+import { getSupabase } from './supabase.js';
+
 export const FINE_RATE_PER_WORD = 2000;
 
 const LS_URL_KEY = 'topscore_sheets_webapp_url';
@@ -12,6 +14,7 @@ const CACHE_TTL_MS = 60 * 1000;
 
 let _cachedAt = 0;
 let _cachedMap = new Map(); // student_id -> row object
+let _settingsSynced = false;
 
 export function getSheetsWebAppConfig() {
   try {
@@ -24,13 +27,58 @@ export function getSheetsWebAppConfig() {
   }
 }
 
-export function saveSheetsWebAppConfig(url, secret) {
+export async function saveSheetsWebAppConfig(url, secret, { persistRemote = true } = {}) {
+  const cleanUrl = (url || '').trim();
+  const cleanSecret = (secret || '').trim();
   try {
-    localStorage.setItem(LS_URL_KEY, (url || '').trim());
-    localStorage.setItem(LS_SECRET_KEY, (secret || '').trim());
+    localStorage.setItem(LS_URL_KEY, cleanUrl);
+    localStorage.setItem(LS_SECRET_KEY, cleanSecret);
   } catch (_) {}
   _cachedAt = 0;
   _cachedMap = new Map();
+  _settingsSynced = true;
+
+  if (persistRemote && cleanUrl && cleanSecret) {
+    try {
+      const sb = await getSupabase();
+      const nowIso = new Date().toISOString();
+      await sb.from('site_settings').upsert([
+        { key: 'sheets_webapp_url', value: cleanUrl, updated_at: nowIso },
+        { key: 'sheets_webapp_secret', value: cleanSecret, updated_at: nowIso }
+      ], { onConflict: 'key' });
+    } catch (err) {
+      console.warn('[SheetsEnglishArea] Failed to persist config to site_settings:', err?.message || err);
+    }
+  }
+}
+
+export async function syncSheetsConfigFromSettings({ force = false } = {}) {
+  if (!force && (_settingsSynced || isSheetsConfigured())) {
+    _settingsSynced = true;
+    return getSheetsWebAppConfig();
+  }
+  _settingsSynced = true;
+  try {
+    const sb = await getSupabase();
+    const { data } = await sb
+      .from('site_settings')
+      .select('key, value')
+      .in('key', ['sheets_webapp_url', 'sheets_webapp_secret']);
+    if (Array.isArray(data) && data.length > 0) {
+      const map = new Map(data.map(r => [r.key, r.value]));
+      const u = (map.get('sheets_webapp_url') || '').trim();
+      const s = (map.get('sheets_webapp_secret') || '').trim();
+      if (u && s) {
+        try {
+          localStorage.setItem(LS_URL_KEY, u);
+          localStorage.setItem(LS_SECRET_KEY, s);
+        } catch (_) {}
+      }
+    }
+  } catch (err) {
+    console.warn('[SheetsEnglishArea] site_settings config sync warning:', err?.message || err);
+  }
+  return getSheetsWebAppConfig();
 }
 
 export function isSheetsConfigured() {

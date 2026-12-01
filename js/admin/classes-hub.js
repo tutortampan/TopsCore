@@ -1059,8 +1059,8 @@ export async function renderClassesHub(area) {
         const currentGlobalTenant = typeof window.getActiveTenant === 'function' ? window.getActiveTenant() : 'ALL';
         const tenantPillHtml = currentGlobalTenant === 'ALL' ? `
           <div style="display:inline-flex; align-items:center; gap:2px; background:var(--admin-input-bg, rgba(255,255,255,0.05)); border:1px solid var(--admin-border-subtle, rgba(255,255,255,0.12)); border-radius:4px; padding:2px; margin-right:6px;">
-            <button type="button" onclick="window.switchClassesHubTenant('CEC')" style="height:24px; padding:0 8px; font-size:11px; font-weight:800; border:none; border-radius:3px; cursor:pointer; background:${activeTenant === 'CEC' ? 'rgba(255,45,135,0.2)' : 'transparent'}; color:${activeTenant === 'CEC' ? '#ff2d87' : 'var(--admin-text-muted, #94a3b8)'};">CEC (${cecClasses.length})</button>
-            <button type="button" onclick="window.switchClassesHubTenant('TOP')" style="height:24px; padding:0 8px; font-size:11px; font-weight:800; border:none; border-radius:3px; cursor:pointer; background:${activeTenant === 'TOP' ? 'rgba(56,189,248,0.2)' : 'transparent'}; color:${activeTenant === 'TOP' ? '#38bdf8' : 'var(--admin-text-muted, #94a3b8)'};">TOP (${topClasses.length})</button>
+            <button type="button" onclick="window.switchClassesHubTenant('CEC')" style="height:30px; padding:0 8px; font-size:12px; font-weight:800; border:none; border-radius:3px; cursor:pointer; background:${activeTenant === 'CEC' ? 'rgba(255,45,135,0.2)' : 'transparent'}; color:${activeTenant === 'CEC' ? '#ff2d87' : 'var(--admin-text-muted, #94a3b8)'};">CEC (${cecClasses.length})</button>
+            <button type="button" onclick="window.switchClassesHubTenant('TOP')" style="height:30px; padding:0 8px; font-size:12px; font-weight:800; border:none; border-radius:3px; cursor:pointer; background:${activeTenant === 'TOP' ? 'rgba(56,189,248,0.2)' : 'transparent'}; color:${activeTenant === 'TOP' ? '#38bdf8' : 'var(--admin-text-muted, #94a3b8)'};">TOP (${topClasses.length})</button>
           </div>
         ` : '';
         const leftHtml = `

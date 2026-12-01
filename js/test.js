@@ -2927,8 +2927,8 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
           main.appendChild(controlArea);
 
           renderSpeech(answerArea, controlArea, row, savedAnswer, snap);
-        } else if (answerType === 'multiple_choice' || answerType === 'selection' || answerType === 'recognition') {
-          // Place Prev / Answered / Next bar below the question box and above the options
+        } else {
+          // Place Prev / Answered / Next bar below the question box and above the options/chips
           if (parkedBottomBar) {
             parkedBottomBar.style.display = 'flex';
             parkedBottomBar.style.setProperty('margin', '5px auto', 'important');
@@ -2938,23 +2938,25 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
             fixedBottomArea.style.setProperty('display', 'none', 'important');
           }
 
-          // 3. Multiple Choice Options Container (Dynamic shrink-to-fit height + strict 10px gap)
-          answerArea = document.createElement('div');
-          answerArea.id = 'answer-container-mc';
-          answerArea.className = 'w-full flex flex-col';
-          answerArea.style.cssText = 'width:100% !important; max-width:440px !important; flex:6 1 0 !important; min-height:30px !important; overflow-y:auto; margin:0 auto !important; display:flex; flex-direction:column; justify-content:flex-start; gap:10px; padding:10px; background:linear-gradient(180deg, rgba(20, 32, 58, 0.75) 0%, rgba(13, 20, 36, 0.9) 100%); border:1px solid rgba(255, 255, 255, 0.12); border-radius:14px; -webkit-overflow-scrolling:touch; box-sizing:border-box; box-shadow:0 8px 32px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.08); backdrop-filter:blur(16px);';
-          main.appendChild(answerArea);
+          if (answerType === 'multiple_choice' || answerType === 'selection' || answerType === 'recognition') {
+            // 3. Multiple Choice Options Container (Dynamic shrink-to-fit height + strict 10px gap)
+            answerArea = document.createElement('div');
+            answerArea.id = 'answer-container-mc';
+            answerArea.className = 'w-full flex flex-col';
+            answerArea.style.cssText = 'width:100% !important; max-width:440px !important; flex:6 1 0 !important; min-height:30px !important; overflow-y:auto; margin:0 auto !important; display:flex; flex-direction:column; justify-content:flex-start; gap:10px; padding:10px; background:linear-gradient(180deg, rgba(20, 32, 58, 0.75) 0%, rgba(13, 20, 36, 0.9) 100%); border:1px solid rgba(255, 255, 255, 0.12); border-radius:14px; -webkit-overflow-scrolling:touch; box-sizing:border-box; box-shadow:0 8px 32px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.08); backdrop-filter:blur(16px);';
+            main.appendChild(answerArea);
 
-          renderMC(answerArea, row, savedAnswer, snap);
-        } else {
-          // 3. Phrase Chips Container (Flex 6: Full chips area)
-          answerArea = document.createElement('div');
-          answerArea.id = 'answer-container-chips';
-          answerArea.className = 'w-full flex flex-col';
-          answerArea.style.cssText = 'width:100% !important; max-width:440px !important; flex:6 1 0 !important; min-height:30px !important; overflow-y:auto; margin:0 auto !important; display:flex; flex-direction:column; justify-content:space-between; gap:clamp(4px, 0.8vh, 8px); padding:10px 8px; background:linear-gradient(180deg, rgba(20, 32, 58, 0.75) 0%, rgba(13, 20, 36, 0.9) 100%); border:1px solid rgba(255, 255, 255, 0.12); border-radius:14px; -webkit-overflow-scrolling:touch; box-sizing:border-box; box-shadow:0 8px 32px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.08); backdrop-filter:blur(16px);';
-          main.appendChild(answerArea);
+            renderMC(answerArea, row, savedAnswer, snap);
+          } else {
+            // 3. Phrase Chips Container (Flex 6: Full chips area)
+            answerArea = document.createElement('div');
+            answerArea.id = 'answer-container-chips';
+            answerArea.className = 'w-full flex flex-col';
+            answerArea.style.cssText = 'width:100% !important; max-width:440px !important; flex:6 1 0 !important; min-height:30px !important; overflow-y:auto; margin:0 auto !important; display:flex; flex-direction:column; justify-content:space-between; gap:clamp(4px, 0.8vh, 8px); padding:10px 8px; background:linear-gradient(180deg, rgba(20, 32, 58, 0.75) 0%, rgba(13, 20, 36, 0.9) 100%); border:1px solid rgba(255, 255, 255, 0.12); border-radius:14px; -webkit-overflow-scrolling:touch; box-sizing:border-box; box-shadow:0 8px 32px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.08); backdrop-filter:blur(16px);';
+            main.appendChild(answerArea);
 
-          renderPhraseChips(answerArea, row, savedAnswer, snap);
+            renderPhraseChips(answerArea, row, savedAnswer, snap);
+          }
         }
       }
 

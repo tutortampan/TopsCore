@@ -2531,19 +2531,9 @@ export function formatTestDisplay(test) {
   // Exam: "2nd Vocabulary Exam A - Theme Name"
   const classPrefix = `${levelOrdinal} ${className}`.trim();
   const typeLabel = `${classPrefix} ${typePart} ${codePart}`.trim();
-  let fullTitle = topicOrTheme ? `${typeLabel} - ${topicOrTheme}` : typeLabel;
-  let line1 = `${typePart} ${codePart}`; // Zero Class Redundancy for standard mobile 2-line rendering: "Task A1" / "Exam A"
+  let fullTitle = rawTitle || (topicOrTheme ? `${typeLabel} - ${topicOrTheme}` : typeLabel);
+  let line1 = (dashIdx !== -1 ? rawTitle.substring(0, dashIdx).trim() : rawTitle) || typeLabel;
   const line2 = topicOrTheme;
-
-  // If rawTitle explicitly starts with Program name and has dash (e.g. "Camp 1st Basic English Exam - Tell Me What You See"),
-  // preserve the user-determined title and line1 verbatim:
-  if (dashIdx !== -1 && /^(Camp|Evnikom|Sheraton|Tamata)/i.test(rawTitle)) {
-    const customLine1 = rawTitle.substring(0, dashIdx).trim();
-    if (customLine1) {
-      line1 = customLine1;
-      fullTitle = rawTitle;
-    }
-  }
 
   return {
     typeLabel,

@@ -13,7 +13,7 @@
 
 import { getSupabase } from './supabase.js';
 import { detectClassDiscipline, calculateGrade } from './grading.js';
-import { isSheetsConfigured, upsertEnglishAreaRow, fetchEnglishAreaLedger } from './sheets-english-area.js?v=20261201_v1';
+import { isSheetsConfigured, syncSheetsConfigFromSettings, upsertEnglishAreaRow, fetchEnglishAreaLedger } from './sheets-english-area.js?v=20261201_v2';
 import { renderSmartStudentName, autoFitStudentNames, getNicknameCandidateWords, updateStudentNickname, cleanStudentName } from './api.js';
 import { getSvgIcon } from './svg-icons.js?v=20261124_01';
 import { initPWA } from './pwa.js?v=20261129_v262';
@@ -3954,7 +3954,11 @@ function confirmPayment() {
 }
 
 async function syncTutorViolationToSheets(studentId, viol) {
-  if (!isSheetsConfigured() || !studentId) return;
+  if (!studentId) return;
+  if (!isSheetsConfigured()) {
+    await syncSheetsConfigFromSettings();
+  }
+  if (!isSheetsConfigured()) return;
   try {
     const stu = (_students || []).find(x => x.id === studentId)
       || (_studentsCacheByLevel[_finesLevelNumber] || []).find(x => x.id === studentId);

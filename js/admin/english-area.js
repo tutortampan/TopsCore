@@ -16,11 +16,12 @@ import {
   FINE_RATE_PER_WORD,
   getSheetsWebAppConfig,
   saveSheetsWebAppConfig,
+  syncSheetsConfigFromSettings,
   isSheetsConfigured,
   fetchEnglishAreaLedger,
   upsertEnglishAreaRow,
   computeRowTotals
-} from '../sheets-english-area.js?v=20261201_v1';
+} from '../sheets-english-area.js?v=20261201_v2';
 
 const DAY_LABELS = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
 
@@ -113,6 +114,9 @@ export async function renderEnglishArea(container, opts = {}) {
     }
 
     // 3. Fetch English Area ledger from Google Sheets (0 Supabase quota)
+    if (!isSheetsConfigured()) {
+      await syncSheetsConfigFromSettings();
+    }
     let sheetsConfigured = isSheetsConfigured();
     let sheetsMap = new Map();
     let sheetsError = null;
@@ -137,17 +141,39 @@ export async function renderEnglishArea(container, opts = {}) {
       return 1;
     };
 
+    // Canonical batch-name overrides (highest priority, applied after level resolution)
+    const BATCH_STEP_OVERRIDES = { '134': 3, '135': 1 };
+
     const enriched = cecStudents.map(s => {
       const batch = batchMap.get(s.batch_id);
+      const bName = String(batch?.name || '').trim();
+
+      // 1. Canonical batch-name override takes absolute priority
+      if (BATCH_STEP_OVERRIDES[bName] != null) {
+        const lvlNum = BATCH_STEP_OVERRIDES[bName];
+        const lvlLabel = lvlNum === 1 ? '1st' : lvlNum === 2 ? '2nd' : '3rd';
+        const sheetRow = sheetsMap.get(String(s.id)) || {};
+        const totals = computeRowTotals(sheetRow);
+        return {
+          ...s,
+          batchName: bName,
+          lvlNum,
+          lvlLabel,
+          sheetRow,
+          totalWords: totals.totalViolation,
+          totalFines: totals.totalFines,
+          totalPaid: totals.paid,
+          totalDebt: totals.debt,
+          recordedByText: sheetRow.recorded_by || '—'
+        };
+      }
+
+      // 2. Fallback: resolve from level metadata
       const stuLvl = s.level_id ? levelMap.get(s.level_id) : null;
       const batchLvl = batch?.current_level_id ? levelMap.get(batch.current_level_id) : null;
       const lvl = stuLvl || batchLvl;
-      let lvlNum = lvl ? resolveStepNum(lvl) : null;
-      if (lvlNum == null) {
-        const bName = String(batch?.name || '').trim();
-        if (bName === '134') lvlNum = 3;
-        else lvlNum = 1;
-      } else if (batchLvl && resolveStepNum(batchLvl) > lvlNum) {
+      let lvlNum = lvl ? resolveStepNum(lvl) : 1;
+      if (batchLvl && resolveStepNum(batchLvl) > lvlNum) {
         lvlNum = resolveStepNum(batchLvl);
       }
       const lvlLabel = lvlNum === 1 ? '1st' : lvlNum === 2 ? '2nd' : lvlNum === 3 ? '3rd' : (lvl?.name || '1st');
@@ -296,8 +322,10 @@ export async function renderEnglishArea(container, opts = {}) {
       }
 
       // Single Perimeter Ownership: .table-wrap directly inside #admin-content-area
+      // flex:1 + min-height:0 ensures the flex child fills remaining space and scrolls internally
+      // so that position:sticky on thead th works correctly within this scroll container
       container.innerHTML = `
-        <div class="table-wrap" style="height:100%; overflow:auto;">
+        <div class="table-wrap" style="flex:1; min-height:0; overflow:auto;">
           <table class="data-table admin-standard-table super-wide-matrix" id="table-english-area-matrix">
             <thead class="datagrid-thead has-super-headers">
               ${superHdr}
@@ -338,13 +366,13 @@ export async function renderEnglishArea(container, opts = {}) {
 
         const leftHtml = `
           <div style="display:flex; align-items:center; gap:6px; flex-wrap:nowrap;">
-            <button type="button" id="ea-debt-only-btn" style="height:26px;padding:0 10px;font-size:11px;font-weight:700;border-radius:4px;border:1px solid ${st.debtOnly ? 'var(--grade-e, #ff0000)' : 'rgba(255,255,255,0.16)'};background:${st.debtOnly ? 'rgba(255,0,0,0.16)' : 'transparent'};color:${st.debtOnly ? '#ff4d4d' : 'var(--admin-text-muted, #94a3b8)'};cursor:pointer;">DEBT ONLY</button>
-            <input type="text" id="ea-search-input" value="${escapeHtml(st.search)}" placeholder="Search student / batch..." style="height:26px;width:160px;padding:0 8px;font-size:11px;border-radius:4px;border:1px solid rgba(255,255,255,0.16);background:rgba(15,23,42,0.5);color:var(--admin-text-main, #f8fafc);" />
-            <button type="button" id="ea-sheets-cfg-btn" style="height:26px;padding:0 10px;font-size:11px;font-weight:700;border-radius:4px;border:1px solid ${sheetsBadgeColor};background:transparent;color:${sheetsBadgeColor};cursor:pointer;" title="${escapeHtml(sheetsError || 'Configure Google Sheets Web App URL & Secret')}">${sheetsBadgeText}</button>
+            <button type="button" id="ea-debt-only-btn" style="height:30px;padding:0 10px;font-size:12px;font-weight:700;border-radius:4px;border:1px solid ${st.debtOnly ? 'var(--grade-e, #ff0000)' : 'rgba(255,255,255,0.16)'};background:${st.debtOnly ? 'rgba(255,0,0,0.16)' : 'transparent'};color:${st.debtOnly ? '#ff4d4d' : 'var(--admin-text-muted, #94a3b8)'};cursor:pointer;">DEBT ONLY</button>
+            <input type="text" id="ea-search-input" value="${escapeHtml(st.search)}" placeholder="Search student / batch..." style="height:30px;width:160px;padding:0 8px;font-size:12px;border-radius:4px;border:1px solid rgba(255,255,255,0.16);background:rgba(15,23,42,0.5);color:var(--admin-text-main, #f8fafc);" />
+            <button type="button" id="ea-sheets-cfg-btn" style="height:30px;padding:0 10px;font-size:12px;font-weight:700;border-radius:4px;border:1px solid ${sheetsBadgeColor};background:transparent;color:${sheetsBadgeColor};cursor:pointer;" title="${escapeHtml(sheetsError || 'Configure Google Sheets Web App URL & Secret')}">${sheetsBadgeText}</button>
           </div>
         `;
         const rightHtml = `
-          <div style="display:flex; align-items:center; gap:12px; font-size:11px; font-weight:700;">
+          <div style="display:flex; align-items:center; gap:10px; font-size:12px; font-weight:700;">
             <span>STUDENTS: <strong>${filtered.length}</strong></span>
             <span>VIOL: <strong style="color:var(--grade-d, #ff8c00);">${grandViol}</strong></span>
             <span>FINES: <strong>${formatRpShort(grandFines)}</strong></span>
@@ -372,7 +400,7 @@ export async function renderEnglishArea(container, opts = {}) {
   } catch (err) {
     console.error('[EnglishArea] Render error:', err);
     container.innerHTML = `
-      <div style="padding:30px; text-align:center; color:var(--grade-e, #ff0000); font-size:13px;">
+      <div style="padding:30px; text-align:center; color:var(--grade-e, #ff0000); font-size:12px;">
         Failed to load English Area ledger: ${escapeHtml(err?.message || String(err))}
       </div>
     `;
@@ -387,36 +415,39 @@ function openSheetsConfigModal(onSaved) {
   overlay.innerHTML = `
     <div style="width:440px;background:var(--admin-surface, #0f172a);border:1px solid rgba(56,189,248,0.45);border-radius:10px;padding:20px;color:var(--admin-text-main, #f8fafc);box-shadow:0 20px 50px rgba(0,0,0,0.6);">
       <div style="font-size:14px;font-weight:800;color:#38bdf8;margin-bottom:4px;">GOOGLE SHEETS WEB APP CONFIG</div>
-      <div style="font-size:12px;color:var(--admin-text-muted, #94a3b8);margin-bottom:14px;">
+      <div style="font-size:12px;color:var(--admin-text-muted, #94a3b8);margin-bottom:10px;">
         100% of English Area violations &amp; payments are stored directly in Google Sheets (0 Supabase quota).
       </div>
-      <div style="margin-bottom:12px;">
-        <label style="display:block;font-size:11px;font-weight:700;color:#94a3b8;margin-bottom:4px;">Apps Script Web App URL</label>
-        <input type="url" id="ea-cfg-url" value="${escapeHtml(cfg.url)}" placeholder="https://script.google.com/macros/s/.../exec" style="width:100%;height:36px;padding:0 10px;border-radius:6px;border:1px solid rgba(255,255,255,0.2);background:#020617;color:#fff;font-size:12px;box-sizing:border-box;" />
+      <div style="margin-bottom:10px;">
+        <label style="display:block;font-size:12px;font-weight:700;color:#94a3b8;margin-bottom:4px;">Apps Script Web App URL</label>
+        <input type="url" id="ea-cfg-url" value="${escapeHtml(cfg.url)}" placeholder="https://script.google.com/macros/s/.../exec" style="width:100%;height:40px;padding:0 10px;border-radius:6px;border:1px solid rgba(255,255,255,0.2);background:#020617;color:#fff;font-size:12px;box-sizing:border-box;" />
       </div>
-      <div style="margin-bottom:16px;">
-        <label style="display:block;font-size:11px;font-weight:700;color:#94a3b8;margin-bottom:4px;">TOPSCORE_API_SECRET</label>
-        <input type="password" id="ea-cfg-secret" value="${escapeHtml(cfg.secret)}" placeholder="Enter Apps Script secret" style="width:100%;height:36px;padding:0 10px;border-radius:6px;border:1px solid rgba(255,255,255,0.2);background:#020617;color:#fff;font-size:12px;box-sizing:border-box;" />
+      <div style="margin-bottom:20px;">
+        <label style="display:block;font-size:12px;font-weight:700;color:#94a3b8;margin-bottom:4px;">TOPSCORE_API_SECRET</label>
+        <input type="password" id="ea-cfg-secret" value="${escapeHtml(cfg.secret)}" placeholder="Enter Apps Script secret" style="width:100%;height:40px;padding:0 10px;border-radius:6px;border:1px solid rgba(255,255,255,0.2);background:#020617;color:#fff;font-size:12px;box-sizing:border-box;" />
       </div>
       <div style="display:flex;justify-content:flex-end;gap:8px;">
-        <button type="button" id="ea-cfg-cancel" style="height:30px;padding:0 14px;border-radius:6px;border:1px solid rgba(255,255,255,0.2);background:transparent;color:#94a3b8;font-size:12px;font-weight:700;cursor:pointer;">Cancel</button>
-        <button type="button" id="ea-cfg-save" style="height:30px;padding:0 16px;border-radius:6px;border:1px solid #38bdf8;background:#38bdf8;color:#020617;font-size:12px;font-weight:800;cursor:pointer;">Save &amp; Sync</button>
+        <button type="button" id="ea-cfg-cancel" style="height:30px;padding:0 20px;border-radius:6px;border:1px solid rgba(255,255,255,0.2);background:transparent;color:#94a3b8;font-size:12px;font-weight:700;cursor:pointer;">Cancel</button>
+        <button type="button" id="ea-cfg-save" style="height:30px;padding:0 20px;border-radius:6px;border:1px solid #38bdf8;background:#38bdf8;color:#020617;font-size:12px;font-weight:800;cursor:pointer;">Save &amp; Sync</button>
       </div>
     </div>
   `;
   document.body.appendChild(overlay);
   overlay.querySelector('#ea-cfg-cancel').onclick = () => overlay.remove();
   overlay.onclick = (e) => { if (e.target === overlay) overlay.remove(); };
-  overlay.querySelector('#ea-cfg-save').onclick = () => {
+  overlay.querySelector('#ea-cfg-save').onclick = async () => {
     const url = overlay.querySelector('#ea-cfg-url').value.trim();
     const secret = overlay.querySelector('#ea-cfg-secret').value.trim();
     if (!url || !secret) {
       showToast('Both Web App URL and Secret are required.', 'warning');
       return;
     }
-    saveSheetsWebAppConfig(url, secret);
+    const saveBtn = overlay.querySelector('#ea-cfg-save');
+    saveBtn.disabled = true;
+    saveBtn.textContent = 'Saving...';
+    await saveSheetsWebAppConfig(url, secret, { persistRemote: true });
     overlay.remove();
-    showToast('Google Sheets Web App configured.', 'success');
+    showToast('Google Sheets Web App configured & synced to Mobile.', 'success');
     if (onSaved) onSaved();
   };
 }
@@ -431,20 +462,20 @@ function openViolationEditorModal(stu, week, day, onSaved) {
   overlay.innerHTML = `
     <div style="width:360px;background:var(--admin-surface, #0f172a);border:1px solid rgba(255,45,135,0.4);border-radius:10px;padding:20px;color:var(--admin-text-main, #f8fafc);box-shadow:0 20px 50px rgba(0,0,0,0.6);">
       <div style="font-size:14px;font-weight:800;color:#ff2d87;margin-bottom:4px;">ENGLISH AREA VIOLATION</div>
-      <div style="font-size:12px;color:var(--admin-text-muted, #94a3b8);margin-bottom:16px;">
+      <div style="font-size:12px;color:var(--admin-text-muted, #94a3b8);margin-bottom:20px;">
         ${escapeHtml(stu.name)} · ${escapeHtml(stu.batchName)} · <strong>Week ${week} (${DAY_LABELS[day]})</strong>
       </div>
-      <div style="display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:14px;">
+      <div style="display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:10px;">
         <button type="button" id="ea-dec-btn" style="width:40px;height:40px;border-radius:6px;border:1px solid rgba(255,255,255,0.2);background:rgba(255,255,255,0.06);color:#fff;font-size:18px;font-weight:700;cursor:pointer;">−</button>
         <input type="number" id="ea-word-input" min="0" value="${count}" style="width:90px;height:40px;text-align:center;font-size:18px;font-weight:800;border-radius:6px;border:1px solid rgba(255,255,255,0.2);background:#020617;color:#fff;" />
         <button type="button" id="ea-inc-btn" style="width:40px;height:40px;border-radius:6px;border:1px solid rgba(255,45,135,0.5);background:rgba(255,45,135,0.18);color:#ff2d87;font-size:18px;font-weight:700;cursor:pointer;">+</button>
       </div>
-      <div id="ea-fine-preview" style="text-align:center;font-size:12px;color:var(--admin-text-muted, #94a3b8);margin-bottom:16px;">
+      <div id="ea-fine-preview" style="text-align:center;font-size:12px;color:var(--admin-text-muted, #94a3b8);margin-bottom:20px;">
         Fine: <strong style="color:#fff;">${formatRpCompact(count * FINE_RATE_PER_WORD)}</strong> (Rp 2,000 / word)
       </div>
       <div style="display:flex;justify-content:flex-end;gap:8px;">
-        <button type="button" id="ea-cancel-btn" style="height:30px;padding:0 14px;border-radius:6px;border:1px solid rgba(255,255,255,0.2);background:transparent;color:#94a3b8;font-size:12px;font-weight:700;cursor:pointer;">Cancel</button>
-        <button type="button" id="ea-save-btn" style="height:30px;padding:0 16px;border-radius:6px;border:1px solid #ff2d87;background:#ff2d87;color:#fff;font-size:12px;font-weight:700;cursor:pointer;">Save to Sheets</button>
+        <button type="button" id="ea-cancel-btn" style="height:30px;padding:0 20px;border-radius:6px;border:1px solid rgba(255,255,255,0.2);background:transparent;color:#94a3b8;font-size:12px;font-weight:700;cursor:pointer;">Cancel</button>
+        <button type="button" id="ea-save-btn" style="height:30px;padding:0 20px;border-radius:6px;border:1px solid #ff2d87;background:#ff2d87;color:#fff;font-size:12px;font-weight:700;cursor:pointer;">Save to Sheets</button>
       </div>
     </div>
   `;
@@ -504,10 +535,10 @@ function openPaymentSettlementModal(stu, onSaved) {
   overlay.innerHTML = `
     <div style="width:380px;background:var(--admin-surface, #0f172a);border:1px solid rgba(56,189,248,0.45);border-radius:10px;padding:20px;color:var(--admin-text-main, #f8fafc);box-shadow:0 20px 50px rgba(0,0,0,0.6);">
       <div style="font-size:14px;font-weight:800;color:#38bdf8;margin-bottom:4px;">FINE PAYMENT SETTLEMENT</div>
-      <div style="font-size:12px;color:var(--admin-text-muted, #94a3b8);margin-bottom:14px;">
+      <div style="font-size:12px;color:var(--admin-text-muted, #94a3b8);margin-bottom:10px;">
         ${escapeHtml(stu.name)} · ${escapeHtml(stu.batchName)}
       </div>
-      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:14px;font-size:11px;text-align:center;">
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:10px;font-size:12px;text-align:center;">
         <div style="padding:8px;border-radius:6px;background:rgba(255,255,255,0.04);">
           <div style="color:#94a3b8;">FINES</div>
           <div style="font-weight:700;">${formatRpCompact(stu.totalFines)}</div>
@@ -521,16 +552,16 @@ function openPaymentSettlementModal(stu, onSaved) {
           <div style="font-weight:700;color:#ff4d4d;">${formatRpCompact(stu.totalDebt)}</div>
         </div>
       </div>
-      <div style="margin-bottom:16px;">
-        <label style="display:block;font-size:11px;font-weight:700;color:#94a3b8;margin-bottom:4px;">Payment Amount (Rp)</label>
+      <div style="margin-bottom:20px;">
+        <label style="display:block;font-size:12px;font-weight:700;color:#94a3b8;margin-bottom:4px;">Payment Amount (Rp)</label>
         <div style="display:flex;gap:6px;">
-          <input type="number" id="ea-pay-amount" min="0" max="${stu.totalDebt}" value="${stu.totalDebt}" style="flex:1;height:36px;padding:0 10px;border-radius:6px;border:1px solid rgba(255,255,255,0.2);background:#020617;color:#fff;font-size:13px;font-weight:700;" />
-          <button type="button" id="ea-pay-full-btn" style="height:36px;padding:0 10px;border-radius:6px;border:1px solid rgba(0,229,255,0.4);background:rgba(0,229,255,0.12);color:#00e5ff;font-size:11px;font-weight:700;cursor:pointer;">FULL</button>
+          <input type="number" id="ea-pay-amount" min="0" max="${stu.totalDebt}" value="${stu.totalDebt}" style="flex:1;height:40px;padding:0 10px;border-radius:6px;border:1px solid rgba(255,255,255,0.2);background:#020617;color:#fff;font-size:14px;font-weight:700;" />
+          <button type="button" id="ea-pay-full-btn" style="height:40px;padding:0 10px;border-radius:6px;border:1px solid rgba(0,229,255,0.4);background:rgba(0,229,255,0.12);color:#00e5ff;font-size:12px;font-weight:700;cursor:pointer;">FULL</button>
         </div>
       </div>
       <div style="display:flex;justify-content:flex-end;gap:8px;">
-        <button type="button" id="ea-pay-cancel" style="height:30px;padding:0 14px;border-radius:6px;border:1px solid rgba(255,255,255,0.2);background:transparent;color:#94a3b8;font-size:12px;font-weight:700;cursor:pointer;">Cancel</button>
-        <button type="button" id="ea-pay-confirm" style="height:30px;padding:0 16px;border-radius:6px;border:1px solid #38bdf8;background:#38bdf8;color:#020617;font-size:12px;font-weight:800;cursor:pointer;">Save to Sheets</button>
+        <button type="button" id="ea-pay-cancel" style="height:30px;padding:0 20px;border-radius:6px;border:1px solid rgba(255,255,255,0.2);background:transparent;color:#94a3b8;font-size:12px;font-weight:700;cursor:pointer;">Cancel</button>
+        <button type="button" id="ea-pay-confirm" style="height:30px;padding:0 20px;border-radius:6px;border:1px solid #38bdf8;background:#38bdf8;color:#020617;font-size:12px;font-weight:800;cursor:pointer;">Save to Sheets</button>
       </div>
     </div>
   `;
