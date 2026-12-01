@@ -22,24 +22,40 @@ const LIGHT_THEME = {
 // 2-TIER HEADER DEFINITIONS (Row 1 = Super Header, Row 2 = Sub Header)
 // ============================================================
 
+function colLetter_(oneBasedIdx) {
+  let n = Number(oneBasedIdx || 1);
+  let s = '';
+  while (n > 0) {
+    const rem = (n - 1) % 26;
+    s = String.fromCharCode(65 + rem) + s;
+    n = Math.floor((n - 1) / 26);
+  }
+  return s || 'A';
+}
+
+function colLetterOf_(keys, key) {
+  const idx = Array.isArray(keys) ? keys.indexOf(key) : -1;
+  return colLetter_(idx >= 0 ? idx + 1 : 1);
+}
+
 function getMasterTabDefinitions() {
   return [
     {
       name: 'Batches',
       color: LIGHT_THEME.PILLAR_B,
       freezeRows: 2,
-      freezeCols: 6,
+      freezeCols: 5,
       hiddenCols: [1], // id
       superGroups: [
-        { label: 'BATCH IDENTITY', span: 6 },
+        { label: 'BATCH IDENTITY', span: 5 },
         { label: 'STATUS & ACCESS', span: 4 }
       ],
       headers: [
-        'id', 'No', 'Institution', 'Program', 'Batch', 'Current Level',
+        'id', 'Institution', 'Program', 'Current Level', 'Batch',
         'Students', 'Status', 'Folder Link', 'Spreadsheet Link'
       ],
       keys: [
-        'id', 'no', 'institution', 'program', 'batch', 'current_level',
+        'id', 'institution', 'program', 'current_level', 'batch',
         'students', 'status', 'folder_url', 'sheet_url'
       ]
     },
@@ -47,37 +63,44 @@ function getMasterTabDefinitions() {
       name: 'Tutors',
       color: LIGHT_THEME.PILLAR_D,
       freezeRows: 2,
-      freezeCols: 4,
+      freezeCols: 5,
       hiddenCols: [1], // id
       superGroups: [
-        { label: 'TUTOR IDENTITY', span: 4 },
-        { label: 'TUTOR DETAILS', span: 4 }
+        { label: 'TUTOR IDENTITY', span: 5 },
+        { label: 'DEMOGRAPHIC & PROFILE', span: 4 },
+        { label: 'STATUS & MEDIA', span: 2 }
       ],
       headers: [
-        'id', 'No', 'Photo', 'Full Name', 'Gender', 'Specialty', 'Status', 'Photo URL'
+        'id', 'Code', 'Photo', 'Full Name', 'Nickname',
+        'Gender', 'DOB', 'Age', 'Specialty',
+        'Status', 'Photo URL'
       ],
       keys: [
-        'id', 'no', 'photo_preview', 'full_name', 'gender', 'specialty', 'status', 'photo_url'
+        'id', 'code', 'photo_preview', 'full_name', 'nickname',
+        'gender', 'birth_date', 'age', 'specialty',
+        'status', 'photo_url'
       ]
     },
     {
       name: 'Schedule & Venue',
       color: LIGHT_THEME.PILLAR_A,
       freezeRows: 2,
-      freezeCols: 5,
+      freezeCols: 4,
       hiddenCols: [1], // id
       superGroups: [
-        { label: 'CLASS IDENTITY', span: 5 },
+        { label: 'CLASS IDENTITY', span: 4 },
         { label: 'SCHEDULE & VENUE', span: 6 },
-        { label: 'METRICS & THRESHOLDS', span: 7 }
+        { label: 'METRICS', span: 2 },
+        { label: 'STATUS & MODE', span: 2 },
+        { label: 'THRESHOLDS', span: 3 }
       ],
       headers: [
-        'id', 'No', 'Level', 'Code', 'Class Name',
+        'id', 'Level', 'Code', 'Class Name',
         'Day', 'Start', 'End', 'Duration', 'Room', 'Tutor',
         'Students', 'Rate', 'Status', 'Mode', 'Passing Score (%)', 'Max Points', 'Min Points'
       ],
       keys: [
-        'id', 'no', 'level', 'code', 'class_name',
+        'id', 'level', 'code', 'class_name',
         'day', 'start_time', 'end_time', 'duration', 'room', 'tutor',
         'students', 'rate', 'status', 'mode', 'passing_score', 'max_points', 'min_points'
       ]
@@ -93,37 +116,6 @@ function getMasterTabDefinitions() {
       ],
       headers: ['Timestamp', 'Actor', 'Action', 'Target', 'Summary'],
       keys: ['timestamp', 'actor', 'action', 'target', 'summary']
-    },
-    {
-      name: 'English Area',
-      color: LIGHT_THEME.PILLAR_A,
-      freezeRows: 2,
-      freezeCols: 4,
-      hiddenCols: [1],
-      superGroups: [
-        { label: 'STUDENTS DATA', span: 4 },
-        { label: 'WEEK 1', span: 7 },
-        { label: 'WEEK 2', span: 7 },
-        { label: 'WEEK 3', span: 7 },
-        { label: 'WEEK 4', span: 7 },
-        { label: 'SUMMARY & LEDGER', span: 5 }
-      ],
-      headers: [
-        'student_id', 'Batch', 'Level', 'Student Name',
-        'Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat',
-        'Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat',
-        'Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat',
-        'Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat',
-        'Total Violation', 'Total Fines', 'Paid', 'Debt', 'Recorded By'
-      ],
-      keys: [
-        'student_id', 'batch', 'level', 'student_name',
-        'w1_d0', 'w1_d1', 'w1_d2', 'w1_d3', 'w1_d4', 'w1_d5', 'w1_d6',
-        'w2_d0', 'w2_d1', 'w2_d2', 'w2_d3', 'w2_d4', 'w2_d5', 'w2_d6',
-        'w3_d0', 'w3_d1', 'w3_d2', 'w3_d3', 'w3_d4', 'w3_d5', 'w3_d6',
-        'w4_d0', 'w4_d1', 'w4_d2', 'w4_d3', 'w4_d4', 'w4_d5', 'w4_d6',
-        'total_violation', 'total_fines', 'paid', 'debt', 'recorded_by'
-      ]
     }
   ];
 }
@@ -143,27 +135,28 @@ function getBatchTabDefinitions(isCec) {
       name: 'Students',
       color: LIGHT_THEME.PILLAR_B,
       freezeRows: 2,
-      freezeCols: 9,
+      freezeCols: 10,
       hiddenCols: [1, 30, 31, 32, 33], // id, pin_hash, created_at, updated_at, deleted_at
       superGroups: [
         { label: 'IDENTITY', span: 7 },
-        { label: 'PHOTO & NAME', span: 2 },
-        { label: 'PERSONAL PROFILE', span: 9 },
+        { label: 'PHOTO & NAME', span: 3 },
+        { label: 'PHOTO METADATA', span: 3 },
+        { label: 'PERSONAL PROFILE', span: 5 },
         { label: 'ADDRESS', span: 4 },
         { label: 'GUARDIAN & CONTACT', span: 3 },
         { label: 'ENROLLMENT STATUS', span: 8 }
       ],
       headers: [
-        'id', 'NIS', 'Institution', 'Program', 'Batch', 'Joined Date', 'Level',
+        'id', 'NIS', 'Institution', 'Program', 'Level', 'Batch', 'Joined Date',
         'Photo', 'Full Name', 'Nickname', 'Photo URL', 'Photo Filename', 'Photo Status', 'Gender', 'Birth Place', 'Birth Date', 'Age', 'Education',
-        'Province', 'City', 'District', 'Village',
+        'Village', 'District', 'Regency', 'Province',
         'Phone', 'Parent Name', 'Parent Phone',
         'Active', 'Status', 'Repeat', 'Original Batch', 'pin_hash', 'created_at', 'updated_at', 'deleted_at'
       ],
       keys: [
-        'id', 'nis', 'institution', 'program', 'batch', 'batch_joined_at', 'level',
+        'id', 'nis', 'institution', 'program', 'level', 'batch', 'batch_joined_at',
         'photo_preview', 'name', 'nickname', 'photo_url', 'photo_filename', 'photo_status', 'gender', 'birth_place', 'birth_date', 'age', 'education',
-        'province', 'city', 'district', 'village',
+        'village', 'district', 'city', 'province',
         'phone', 'parent_name', 'parent_phone',
         'is_active', 'program_status', 'is_repeat', 'original_batch', 'pin_hash', 'created_at', 'updated_at', 'deleted_at'
       ]
@@ -172,56 +165,56 @@ function getBatchTabDefinitions(isCec) {
       name: 'Daily Attendance',
       color: LIGHT_THEME.PILLAR_A,
       freezeRows: 2,
-      freezeCols: 8,
+      freezeCols: 7,
       hiddenCols: [1, 2],
       superGroups: [
-        { label: 'STUDENT & CLASS', span: 8 },
+        { label: 'STUDENT & CLASS', span: 7 },
         { label: 'MEETING ATTENDANCE', span: 20 },
         { label: 'SUMMARY', span: 5 }
       ],
       headers: [
-        'id', 'student_id', 'No', 'Batch', 'Level', 'Student Name', 'Class Name', 'Tutor',
+        'id', 'student_id', 'Level', 'Batch', 'Student Name', 'Class Name', 'Tutor',
         ...days,
-        'Present', 'Late', 'Excused', 'Absent', 'Rate'
+        'Present', 'Excused', 'Sick', 'Absent', 'Rate'
       ],
       keys: [
-        'id', 'student_id', 'No', 'Batch', 'Level', 'Student Name', 'Class Name', 'Tutor',
+        'id', 'student_id', 'Level', 'Batch', 'Student Name', 'Class Name', 'Tutor',
         ...dayKeys,
-        'P', 'L', 'E', 'A', 'Rate'
+        'P', 'E', 'S', 'A', 'Rate'
       ]
     },
     {
       name: 'Recap Attendance',
       color: LIGHT_THEME.PILLAR_A,
       freezeRows: 2,
-      freezeCols: 5,
+      freezeCols: 4,
       hiddenCols: [1],
       superGroups: [
-        { label: 'STUDENT', span: 5 },
+        { label: 'STUDENT', span: 4 },
         { label: 'WEEKLY ATTENDANCE', span: 4 },
-        { label: 'SUBJECT ATTENDANCE RATE', span: 5 },
+        { label: 'CLASS ATTENDANCE RATE', span: 5 },
         { label: 'TOTAL SUMMARY', span: 5 }
       ],
       headers: [
-        'student_id', 'No', 'Batch', 'Level', 'Student Name',
+        'student_id', 'Level', 'Batch', 'Student Name',
         'Week 1', 'Week 2', 'Week 3', 'Week 4',
         'Vocabulary Rate', 'Storytelling Rate', 'Grammar Rate', 'Speaking Rate',
         isCec ? 'Basic / GFS / Pron Rate' : 'Program Rate',
-        'Present', 'Late', 'Excused', 'Absent', 'Overall Rate'
+        'Present', 'Excused', 'Sick', 'Absent', 'Overall Rate'
       ]
     },
     {
       name: 'English Area',
       color: LIGHT_THEME.PILLAR_A,
       freezeRows: 2,
-      freezeCols: 6,
+      freezeCols: 5,
       hiddenCols: [1, 2],
       superGroups: [
-        { label: 'STUDENT', span: 6 },
+        { label: 'STUDENT', span: 5 },
         { label: 'DISCIPLINE LEDGER', span: 9 }
       ],
       headers: [
-        'id', 'student_id', 'No', 'Batch', 'Level', 'Student Name',
+        'id', 'student_id', 'Level', 'Batch', 'Student Name',
         'Date', 'Room', 'Tutor', 'Word Count', 'Fine Amount', 'Paid Amount', 'Debt', 'Payment Method', 'Paid At'
       ]
     }
@@ -233,10 +226,10 @@ function getBatchTabDefinitions(isCec) {
         name: '1st Step Grades',
         color: LIGHT_THEME.PILLAR_C,
         freezeRows: 2,
-        freezeCols: 5,
+        freezeCols: 4,
         hiddenCols: [1],
         superGroups: [
-          { label: 'STUDENT', span: 5 },
+          { label: 'STUDENT', span: 4 },
           { label: 'PLACEMENT', span: 3 },
           { label: 'VOCABULARY', span: 7 },
           { label: 'STORYTELLING', span: 6 },
@@ -246,34 +239,34 @@ function getBatchTabDefinitions(isCec) {
           { label: 'STEP 1 SUMMARY', span: 3 }
         ],
         headers: [
-          'student_id', 'No', 'Batch', 'Level', 'Student Name',
+          'student_id', 'Level', 'Batch', 'Student Name',
           'Interview', 'Vocab', 'Grammar',
-          'Week 1', 'Week 2', 'Week 3', 'Week 4', 'Exam', 'Score', 'Grade',
+          'EX-1', 'EX-2', 'EX-3', 'EX-4', 'Exam', 'Score', 'Grade',
           'EX-1', 'EX-2', 'EX-3', 'EX-4', 'Score', 'Grade',
           'EX-1', 'EX-2', 'Score', 'Grade',
           'EX-1', 'EX-2', 'Score', 'Grade',
           'Score', 'Grade',
-          'Avg', 'Grade', 'Status'
+          'Avg', 'Grade', 'Predicate'
         ],
         keys: [
-          'student_id', 'No', 'Batch', 'Level', 'Student Name',
+          'student_id', 'Level', 'Batch', 'Student Name',
           'PT Interview', 'PT Vocab', 'PT Grammar',
           'Vocab Week 1', 'Vocab Week 2', 'Vocab Week 3', 'Vocab Week 4', 'Vocab Exam', 'Vocab Score', 'Vocab Grade',
           'Story EX-1', 'Story EX-2', 'Story EX-3', 'Story EX-4', 'Story Score', 'Story Grade',
           'Grammar EX-1', 'Grammar EX-2', 'Grammar Score', 'Grammar Grade',
           'Speaking EX-1', 'Speaking EX-2', 'Speaking Score', 'Speaking Grade',
           'Basic Score', 'Basic Grade',
-          'Step 1 Avg', 'Step 1 Grade', 'Status'
+          'Step 1 Avg', 'Step 1 Grade', 'Step 1 Predicate'
         ]
       },
       {
         name: '2nd Step Grades',
         color: LIGHT_THEME.PILLAR_C,
         freezeRows: 2,
-        freezeCols: 5,
+        freezeCols: 4,
         hiddenCols: [1],
         superGroups: [
-          { label: 'STUDENT', span: 5 },
+          { label: 'STUDENT', span: 4 },
           { label: 'PLACEMENT', span: 1 },
           { label: 'VOCABULARY', span: 7 },
           { label: 'STORYTELLING', span: 6 },
@@ -283,34 +276,34 @@ function getBatchTabDefinitions(isCec) {
           { label: 'STEP 2 SUMMARY', span: 3 }
         ],
         headers: [
-          'student_id', 'No', 'Batch', 'Level', 'Student Name',
+          'student_id', 'Level', 'Batch', 'Student Name',
           'Step 2',
-          'Week 1', 'Week 2', 'Week 3', 'Week 4', 'Exam', 'Score', 'Grade',
+          'EX-1', 'EX-2', 'EX-3', 'EX-4', 'Exam', 'Score', 'Grade',
           'EX-1', 'EX-2', 'EX-3', 'EX-4', 'Score', 'Grade',
           'EX-1', 'EX-2', 'Score', 'Grade',
           'EX-1', 'EX-2', 'Score', 'Grade',
           'EX-1', 'EX-2', 'Score', 'Grade',
-          'Avg', 'Grade', 'Status'
+          'Avg', 'Grade', 'Predicate'
         ],
         keys: [
-          'student_id', 'No', 'Batch', 'Level', 'Student Name',
+          'student_id', 'Level', 'Batch', 'Student Name',
           'PT Step 2',
           'Vocab Week 1', 'Vocab Week 2', 'Vocab Week 3', 'Vocab Week 4', 'Vocab Exam', 'Vocab Score', 'Vocab Grade',
           'Story EX-1', 'Story EX-2', 'Story EX-3', 'Story EX-4', 'Story Score', 'Story Grade',
           'Grammar EX-1', 'Grammar EX-2', 'Grammar Score', 'Grammar Grade',
           'Speaking EX-1', 'Speaking EX-2', 'Speaking Score', 'Speaking Grade',
           'GFS EX-1', 'GFS EX-2', 'GFS Score', 'GFS Grade',
-          'Step 2 Avg', 'Step 2 Grade', 'Status'
+          'Step 2 Avg', 'Step 2 Grade', 'Step 2 Predicate'
         ]
       },
       {
         name: '3rd Step Grades',
         color: LIGHT_THEME.PILLAR_C,
         freezeRows: 2,
-        freezeCols: 5,
+        freezeCols: 4,
         hiddenCols: [1],
         superGroups: [
-          { label: 'STUDENT', span: 5 },
+          { label: 'STUDENT', span: 4 },
           { label: 'VOCABULARY', span: 7 },
           { label: 'STORYTELLING', span: 6 },
           { label: 'GRAMMAR', span: 4 },
@@ -319,44 +312,44 @@ function getBatchTabDefinitions(isCec) {
           { label: 'STEP 3 SUMMARY', span: 3 }
         ],
         headers: [
-          'student_id', 'No', 'Batch', 'Level', 'Student Name',
-          'Week 1', 'Week 2', 'Week 3', 'Week 4', 'Exam', 'Score', 'Grade',
+          'student_id', 'Level', 'Batch', 'Student Name',
+          'EX-1', 'EX-2', 'EX-3', 'EX-4', 'Exam', 'Score', 'Grade',
           'EX-1', 'EX-2', 'EX-3', 'EX-4', 'Score', 'Grade',
           'EX-1', 'EX-2', 'Score', 'Grade',
           'EX-1', 'EX-2', 'Score', 'Grade',
           'EX-1', 'EX-2', 'Score', 'Grade',
-          'Avg', 'Grade', 'Status'
+          'Avg', 'Grade', 'Predicate'
         ],
         keys: [
-          'student_id', 'No', 'Batch', 'Level', 'Student Name',
+          'student_id', 'Level', 'Batch', 'Student Name',
           'Vocab Week 1', 'Vocab Week 2', 'Vocab Week 3', 'Vocab Week 4', 'Vocab Exam', 'Vocab Score', 'Vocab Grade',
           'Story EX-1', 'Story EX-2', 'Story EX-3', 'Story EX-4', 'Story Score', 'Story Grade',
           'Grammar EX-1', 'Grammar EX-2', 'Grammar Score', 'Grammar Grade',
           'Speaking EX-1', 'Speaking EX-2', 'Speaking Score', 'Speaking Grade',
           'Pronunciation EX-1', 'Pronunciation EX-2', 'Pronunciation Score', 'Pronunciation Grade',
-          'Step 3 Avg', 'Step 3 Grade', 'Status'
+          'Step 3 Avg', 'Step 3 Grade', 'Step 3 Predicate'
         ]
       },
       {
         name: 'Final Evaluation',
         color: LIGHT_THEME.PILLAR_C,
         freezeRows: 2,
-        freezeCols: 5,
+        freezeCols: 4,
         hiddenCols: [1],
         superGroups: [
-          { label: 'STUDENT', span: 5 },
+          { label: 'STUDENT', span: 4 },
           { label: 'PART 1: FINAL EXAM', span: 6 },
           { label: 'PART 2: FINAL PRACTICE', span: 6 },
           { label: 'FINAL RESULT & CERTIFICATE', span: 5 }
         ],
         headers: [
-          'student_id', 'No', 'Batch', 'Level', 'Student Name',
+          'student_id', 'Level', 'Batch', 'Student Name',
           'Fluency (25)', 'Pronunciation (25)', 'Idea / Content (25)', 'Grammar (25)', 'Score', 'Grade',
           'Fluency (25)', 'Pronunciation (25)', 'Grammar (25)', 'Comprehension (25)', 'Score', 'Grade',
           'Final Avg', 'Final Grade', 'Status', 'Certificate Predicate', 'Certificate No'
         ],
         keys: [
-          'student_id', 'No', 'Batch', 'Level', 'Student Name',
+          'student_id', 'Level', 'Batch', 'Student Name',
           'P1 Fluency (25)', 'P1 Pronunciation (25)', 'P1 Idea/Content (25)', 'P1 Grammar (25)', 'Final Exam Score', 'Final Exam Grade',
           'P2 Fluency (25)', 'P2 Pronunciation (25)', 'P2 Grammar (25)', 'P2 Comprehension (25)', 'Final Practice Score', 'Final Practice Grade',
           'Final Average', 'Final Grade', 'Status', 'Certificate Predicate', 'Certificate No'
@@ -368,10 +361,10 @@ function getBatchTabDefinitions(isCec) {
       name: 'Grades',
       color: LIGHT_THEME.PILLAR_C,
       freezeRows: 2,
-      freezeCols: 6,
+      freezeCols: 5,
       hiddenCols: [1],
       superGroups: [
-        { label: 'STUDENT', span: 6 },
+        { label: 'STUDENT', span: 5 },
         { label: 'VOCABULARY', span: 2 },
         { label: 'GRAMMAR', span: 2 },
         { label: 'SPEAKING', span: 2 },
@@ -379,7 +372,7 @@ function getBatchTabDefinitions(isCec) {
         { label: 'FINAL RESULT & CERTIFICATE', span: 5 }
       ],
       headers: [
-        'student_id', 'No', 'Batch', 'Level', 'Student Name', 'Program',
+        'student_id', 'Program', 'Level', 'Batch', 'Student Name',
         'Score', 'Grade',
         'Score', 'Grade',
         'Score', 'Grade',
@@ -387,7 +380,7 @@ function getBatchTabDefinitions(isCec) {
         'Final Avg', 'Final Grade', 'Status', 'Certificate Predicate', 'Certificate No'
       ],
       keys: [
-        'student_id', 'No', 'Batch', 'Level', 'Student Name', 'Program',
+        'student_id', 'Program', 'Level', 'Batch', 'Student Name',
         'Vocab Score', 'Vocab Grade',
         'Grammar Score', 'Grammar Grade',
         'Speaking Score', 'Speaking Grade',
@@ -401,22 +394,22 @@ function getBatchTabDefinitions(isCec) {
     name: 'Vocab Daily & Weekly',
     color: LIGHT_THEME.PILLAR_C,
     freezeRows: 2,
-    freezeCols: 8,
+    freezeCols: 7,
     hiddenCols: [1, 2],
     superGroups: [
-      { label: 'STUDENT & TOPIC', span: 8 },
+      { label: 'STUDENT & TOPIC', span: 7 },
       { label: 'WORDS (7x7 REPETITIONS)', span: 8 },
       { label: 'PHRASES (7x7 REPETITIONS)', span: 8 },
       { label: 'WEEKLY EXAM', span: 3 }
     ],
     headers: [
-      'id', 'student_id', 'No', 'Batch', 'Level', 'Student Name', 'Week', 'Topic',
+      'id', 'student_id', 'Level', 'Batch', 'Student Name', 'Week', 'Topic',
       'Rep 1', 'Rep 2', 'Rep 3', 'Rep 4', 'Rep 5', 'Rep 6', 'Rep 7', 'Passed',
       'Rep 1', 'Rep 2', 'Rep 3', 'Rep 4', 'Rep 5', 'Rep 6', 'Rep 7', 'Passed',
       'Words', 'Score', 'Grade'
     ],
     keys: [
-      'id', 'student_id', 'No', 'Batch', 'Level', 'Student Name', 'Week', 'Topic',
+      'id', 'student_id', 'Level', 'Batch', 'Student Name', 'Week', 'Topic',
       'Words R1', 'Words R2', 'Words R3', 'Words R4', 'Words R5', 'Words R6', 'Words R7', 'Words Passed',
       'Phrases R1', 'Phrases R2', 'Phrases R3', 'Phrases R4', 'Phrases R5', 'Phrases R6', 'Phrases R7', 'Phrases Passed',
       'Weekly Words', 'Weekly Score', 'Weekly Grade'
@@ -545,6 +538,9 @@ function apply2TierTabFormat_(ss, def) {
   if (maxCols < colCount) {
     sheet.insertColumnsAfter(maxCols, colCount - maxCols);
   }
+  // Reset frozen rows/cols BEFORE unmerging & merging super headers (prevents "You can't merge frozen and non-frozen columns.")
+  sheet.setFrozenColumns(0);
+  sheet.setFrozenRows(0);
   // Unmerge Row 1 before rewriting headers safely
   sheet.getRange(1, 1, 1, Math.max(colCount, sheet.getMaxColumns())).breakApart();
 
@@ -593,6 +589,43 @@ function apply2TierTabFormat_(ss, def) {
   // Store internal key mapping in DeveloperMetadata / Note on cell A2 if needed?
   // Better: we know def.keys directly from getBatchTabDefinitions / getMasterTabDefinitions!
   return sheet;
+}
+
+function ensure2TierTabSheetFast_(ss, def) {
+  const sheet = ss.getSheetByName(def.name);
+  if (!sheet || sheet.getLastRow() < 2 || sheet.getLastColumn() < def.headers.length) {
+    return apply2TierTabFormat_(ss, def);
+  }
+  return sheet;
+}
+
+function findBatchSpreadsheetIfExists_(inst, program, batch) {
+  const instCode = String(inst || 'CEC').toUpperCase() === 'TOP' ? 'TOP' : 'CEC';
+  const clean = s => String(s || '').replace(/[\\/:*?"<>|]/g, '').trim();
+  const progClean = clean(program || 'General');
+  const batchClean = clean(batch || 'General');
+  const propKey = `SS_BATCH_${instCode}_${progClean}_${batchClean}`.replace(/\s+/g, '_').toUpperCase();
+  const props = PropertiesService.getScriptProperties();
+  const existingId = props.getProperty(propKey);
+  if (existingId) {
+    try { return SpreadsheetApp.openById(existingId); } catch (_) {}
+  }
+
+  const root = getRootFolder_();
+  const instFolder = findSubfolder_(root, instCode);
+  if (!instFolder) return null;
+  const progFolderName = `${instCode} ${progClean}`;
+  const progFolder = findSubfolder_(instFolder, progFolderName) || findSubfolder_(instFolder, progClean);
+  if (!progFolder) return null;
+  const batchFolderName = `${progFolderName} ${batchClean}`;
+  const batchFolder = findSubfolder_(progFolder, batchFolderName) || findSubfolder_(progFolder, batchClean);
+  if (!batchFolder) return null;
+  const ssName = `${instCode} ${progClean} ${batchClean}`;
+  const files = batchFolder.getFilesByName(ssName);
+  if (!files.hasNext()) return null;
+  const ss = SpreadsheetApp.openById(files.next().getId());
+  props.setProperty(propKey, ss.getId());
+  return ss;
 }
 
 function getOrCreateBatchSpreadsheet_(inst, program, batch) {
@@ -665,25 +698,23 @@ function getOrCreateMasterSpreadsheet_(inst) {
 // ============================================================
 
 function doGet(e) {
-  const params = e.parameter || {};
-  if (!isAuthorized_(params.secret)) return jsonResponse_({ ok: false, error: 'Unauthorized' });
-  const action = params.action || 'ping';
-  if (action === 'ping') return jsonResponse_({ ok: true, service: 'TopsCore Sheets API v2' });
-  if (action === 'readEnglishArea') {
-    const ss = getOrCreateMasterSpreadsheet_('CEC');
-    const def = getMasterTabDefinitions().find(d => d.name === 'English Area');
-    const sheet = apply2TierTabFormat_(ss, def);
-    return jsonResponse_({ ok: true, rows: readSheetObjects_(sheet, 2) });
+  try {
+    const params = (e && e.parameter) || {};
+    if (!isAuthorized_(params.secret)) return jsonResponse_({ ok: false, error: 'Unauthorized' });
+    const action = params.action || 'ping';
+    if (action === 'ping') return jsonResponse_({ ok: true, service: 'TopsCore Sheets API v2' });
+    if (action === 'readTab') {
+      const ss = params.batch
+        ? getOrCreateBatchSpreadsheet_(params.institution, params.program, params.batch).ss
+        : getOrCreateMasterSpreadsheet_(params.institution);
+      const sheet = ss.getSheetByName(params.tab || 'Students');
+      if (!sheet) return jsonResponse_({ ok: false, error: 'Tab not found' });
+      return jsonResponse_({ ok: true, rows: readSheetObjects_(sheet, 2) });
+    }
+    return jsonResponse_({ ok: false, error: 'Unknown action' });
+  } catch (err) {
+    return jsonResponse_({ ok: false, error: String(err && err.message ? err.message : err) });
   }
-  if (action === 'readTab') {
-    const ss = params.batch
-      ? getOrCreateBatchSpreadsheet_(params.institution, params.program, params.batch).ss
-      : getOrCreateMasterSpreadsheet_(params.institution);
-    const sheet = ss.getSheetByName(params.tab || 'Students');
-    if (!sheet) return jsonResponse_({ ok: false, error: 'Tab not found' });
-    return jsonResponse_({ ok: true, rows: readSheetObjects_(sheet, 2) });
-  }
-  return jsonResponse_({ ok: false, error: 'Unknown action' });
 }
 
 function doPost(e) {
@@ -719,6 +750,10 @@ function doPost(e) {
         return jsonResponse_(handleUpsertAttendance_(body));
       case 'upsertGrades':
         return jsonResponse_(handleUpsertGrades_(body));
+      case 'getGrades':
+        return jsonResponse_(handleGetGrades_(body));
+      case 'deleteGrade':
+        return jsonResponse_(handleDeleteGrade_(body));
       case 'upsertFinalEvaluation':
         return jsonResponse_(handleUpsertFinalEvaluation_(body));
       case 'upsertVocab':
@@ -727,8 +762,6 @@ function doPost(e) {
         return jsonResponse_(handleSyncThemeColors_(body.theme || {}));
       case 'archiveAttemptAnswers':
         return jsonResponse_(handleArchiveAttemptAnswers_(body));
-      case 'upsertEnglishArea':
-        return jsonResponse_(handleUpsertEnglishArea_(body.rows || []));
       default:
         return jsonResponse_({ ok: false, error: 'Unknown action: ' + body.action });
     }
@@ -751,6 +784,16 @@ function readSheetObjects_(sheet, headerRow = 2) {
   return values.slice(headerRow).map(row => {
     const obj = {};
     headers.forEach((h, i) => { obj[h] = row[i]; });
+    return obj;
+  });
+}
+
+function readSheetObjectsByKeys_(sheet, keys, headerRow = 2) {
+  const values = sheet.getDataRange().getValues();
+  if (values.length <= headerRow) return [];
+  return values.slice(headerRow).map(row => {
+    const obj = {};
+    keys.forEach((k, i) => { obj[k] = row[i]; });
     return obj;
   });
 }
@@ -805,9 +848,11 @@ function handleUpsertStudents_(institution, rows) {
     g.items.forEach(item => {
       const targetRow = existingRowMap[String(item.id)];
       const rowNum = targetRow || (sheet.getLastRow() + newRows.length + 1);
+      const photoUrlCol = colLetterOf_(keys, 'photo_url');
+      const dobCol = colLetterOf_(keys, 'birth_date');
       const rowArr = keys.map(k => {
-        if (k === 'photo_preview') return `=IF(K${rowNum}="","",IMAGE(K${rowNum}))`;
-        if (k === 'age') return `=IF(P${rowNum}="","",DATEDIF(P${rowNum},TODAY(),"Y"))`;
+        if (k === 'photo_preview') return `=IF(${photoUrlCol}${rowNum}="","",IMAGE(${photoUrlCol}${rowNum}))`;
+        if (k === 'age') return `=IF(${dobCol}${rowNum}="","",DATEDIF(${dobCol}${rowNum},TODAY(),"Y"))`;
         return item[k] !== undefined && item[k] !== null ? item[k] : '';
       });
       if (targetRow) {
@@ -832,43 +877,6 @@ function handleUpsertStudents_(institution, rows) {
   return { ok: true, institution: instCode, inserted: totalInserted, updated: totalUpdated, batches: batchLinks };
 }
 
-function handleUpsertEnglishArea_(rows) {
-  const ss = getOrCreateMasterSpreadsheet_('CEC');
-  const def = getMasterTabDefinitions().find(d => d.name === 'English Area');
-  const sheet = apply2TierTabFormat_(ss, def);
-  const existing = readSheetObjects_(sheet, 2);
-  const byId = {};
-  existing.forEach((r, idx) => {
-    if (r.student_id) byId[String(r.student_id)] = { rowNum: idx + 3, data: r };
-  });
-
-  let updated = 0;
-  let inserted = 0;
-  const toAppend = [];
-
-  (rows || []).forEach((incoming) => {
-    const sid = String(incoming.student_id || '');
-    if (!sid) return;
-    const hit = byId[sid];
-    const merged = Object.assign({}, hit ? hit.data : {}, incoming);
-    if (hit) {
-      const rowValues = def.keys.map(k => (merged[k] !== undefined && merged[k] !== null ? merged[k] : ''));
-      sheet.getRange(hit.rowNum, 1, 1, def.keys.length).setValues([rowValues]);
-      updated++;
-    } else {
-      const rowValues = def.keys.map(k => (merged[k] !== undefined && merged[k] !== null ? merged[k] : ''));
-      toAppend.push(rowValues);
-      inserted++;
-    }
-  });
-
-  if (toAppend.length > 0) {
-    const startRow = Math.max(3, sheet.getLastRow() + 1);
-    sheet.getRange(startRow, 1, toAppend.length, def.keys.length).setValues(toAppend);
-  }
-  return { ok: true, updated, inserted };
-}
-
 function handleUpsertMasterBatches_(institution, rows) {
   const instCode = String(institution || 'CEC').toUpperCase() === 'TOP' ? 'TOP' : 'CEC';
   const ss = getOrCreateMasterSpreadsheet_(instCode);
@@ -878,7 +886,7 @@ function handleUpsertMasterBatches_(institution, rows) {
   if (sheet.getLastRow() > 2) {
     sheet.getRange(3, 1, sheet.getLastRow() - 2, def.keys.length).clearContent();
   }
-  const values = rows.map((r, idx) => def.keys.map(k => k === 'no' ? (idx + 1) : (r[k] !== undefined ? r[k] : '')));
+  const values = rows.map(r => def.keys.map(k => (r[k] !== undefined ? r[k] : '')));
   if (values.length > 0) {
     sheet.getRange(3, 1, values.length, def.keys.length).setValues(values);
   }
@@ -887,6 +895,8 @@ function handleUpsertMasterBatches_(institution, rows) {
 
 function handleUpsertTutors_(rows) {
   const def = getMasterTabDefinitions().find(d => d.name === 'Tutors');
+  const photoUrlCol = colLetterOf_(def.keys, 'photo_url');
+  const dobCol = colLetterOf_(def.keys, 'birth_date');
   const summary = {};
   ['CEC', 'TOP'].forEach(instCode => {
     const ss = getOrCreateMasterSpreadsheet_(instCode);
@@ -897,12 +907,20 @@ function handleUpsertTutors_(rows) {
     const sorted = rows.slice().sort((a, b) => String(a.full_name || '').localeCompare(String(b.full_name || '')));
     const values = sorted.map((t, idx) => {
       const rowNum = 3 + idx;
-      return [
-        t.id || '', idx + 1,
-        `=IF(H${rowNum}="","",IMAGE(H${rowNum}))`,
-        t.full_name || '', t.gender || '', t.specialty || '',
-        t.is_active === false ? 'INACTIVE' : 'ACTIVE', t.photo_url || ''
-      ];
+      return def.keys.map(k => {
+        if (k === 'id') return t.id || '';
+        if (k === 'code') return t.code || '';
+        if (k === 'photo_preview') return `=IF(${photoUrlCol}${rowNum}="","",IMAGE(${photoUrlCol}${rowNum}))`;
+        if (k === 'full_name') return t.full_name || '';
+        if (k === 'nickname') return t.nickname || '';
+        if (k === 'gender') return t.gender || '';
+        if (k === 'birth_date') return t.birth_date || '';
+        if (k === 'age') return `=IF(${dobCol}${rowNum}="","",DATEDIF(${dobCol}${rowNum},TODAY(),"Y"))`;
+        if (k === 'specialty') return t.specialty || '';
+        if (k === 'status') return t.is_active === false ? 'INACTIVE' : 'ACTIVE';
+        if (k === 'photo_url') return t.photo_url || '';
+        return t[k] !== undefined ? t[k] : '';
+      });
     });
     if (values.length > 0) sheet.getRange(3, 1, values.length, def.keys.length).setValues(values);
     summary[instCode] = values.length;
@@ -925,7 +943,7 @@ function handleUpsertSchedule_(institution, rows) {
     if (la !== lb) return la - lb;
     return String(a.class_name || '').localeCompare(String(b.class_name || ''));
   });
-  const values = sorted.map((item, idx) => def.keys.map(k => k === 'no' ? (idx + 1) : (item[k] !== undefined ? item[k] : '')));
+  const values = sorted.map(item => def.keys.map(k => (item[k] !== undefined ? item[k] : '')));
   if (values.length > 0) sheet.getRange(3, 1, values.length, def.keys.length).setValues(values);
   return { ok: true, institution: instCode, count: values.length };
 }
@@ -1042,9 +1060,9 @@ function handleUpsertAttendance_(body) {
   const statusCode = st => {
     const s = String(st || '').toUpperCase();
     if (s === 'PRESENT' || s === 'P') return 'P';
-    if (s === 'LATE' || s === 'L') return 'L';
-    if (s === 'EXCUSED' || s === 'SICK' || s === 'E') return 'E';
-    if (s === 'ABSENT' || s === 'A') return 'A';
+    if (s === 'EXCUSED' || s === 'E') return 'E';
+    if (s === 'SICK' || s === 'S') return 'S';
+    if (s === 'ABSENT' || s === 'ALPHA' || s === 'A') return 'A';
     return '';
   };
 
@@ -1052,6 +1070,13 @@ function handleUpsertAttendance_(body) {
   let updated = 0;
   const className = String(body.className || '').trim();
   const tutorName = String(body.tutorName || '').trim();
+  const tutorColIdx = def.keys.indexOf('Tutor') + 1;
+  const d01Col = colLetterOf_(def.keys, 'D01');
+  const d20Col = colLetterOf_(def.keys, 'D20');
+  const pCol = colLetterOf_(def.keys, 'P');
+  const eCol = colLetterOf_(def.keys, 'E');
+  const sCol = colLetterOf_(def.keys, 'S');
+  const aCol = colLetterOf_(def.keys, 'A');
 
   (body.rows || []).forEach(item => {
     const sid = String(item.student_id || '').trim();
@@ -1061,25 +1086,24 @@ function handleUpsertAttendance_(body) {
     const targetRow = rowMap[compositeId];
     if (targetRow) {
       sheet.getRange(targetRow, dayColIdx + 1).setValue(code);
-      if (tutorName) sheet.getRange(targetRow, 8).setValue(tutorName);
+      if (tutorName && tutorColIdx > 0) sheet.getRange(targetRow, tutorColIdx).setValue(tutorName);
       updated++;
     } else {
       const nextRow = Math.max(3, sheet.getLastRow() + 1);
       const newRow = def.keys.map(k => {
         if (k === 'id') return compositeId;
         if (k === 'student_id') return sid;
-        if (k === 'No') return nextRow - 2;
-        if (k === 'Batch') return item.batch || batchName;
         if (k === 'Level') return item.level ?? '';
+        if (k === 'Batch') return item.batch || batchName;
         if (k === 'Student Name') return item.name || '';
         if (k === 'Class Name') return className;
         if (k === 'Tutor') return tutorName;
         if (k === dayKey) return code;
-        if (k === 'P') return `=COUNTIF(I${nextRow}:AB${nextRow},"P")`;
-        if (k === 'L') return `=COUNTIF(I${nextRow}:AB${nextRow},"L")`;
-        if (k === 'E') return `=COUNTIF(I${nextRow}:AB${nextRow},"E")`;
-        if (k === 'A') return `=COUNTIF(I${nextRow}:AB${nextRow},"A")`;
-        if (k === 'Rate') return `=IF((AC${nextRow}+AD${nextRow}+AE${nextRow}+AF${nextRow})=0,0,ROUND((AC${nextRow}+AD${nextRow})/(AC${nextRow}+AD${nextRow}+AE${nextRow}+AF${nextRow})*100,1))`;
+        if (k === 'P') return `=COUNTIF(${d01Col}${nextRow}:${d20Col}${nextRow},"P")`;
+        if (k === 'E') return `=COUNTIF(${d01Col}${nextRow}:${d20Col}${nextRow},"E")`;
+        if (k === 'S') return `=COUNTIF(${d01Col}${nextRow}:${d20Col}${nextRow},"S")`;
+        if (k === 'A') return `=COUNTIF(${d01Col}${nextRow}:${d20Col}${nextRow},"A")`;
+        if (k === 'Rate') return `=IF((${pCol}${nextRow}+${eCol}${nextRow}+${sCol}${nextRow}+${aCol}${nextRow})=0,0,ROUND(${pCol}${nextRow}/(${pCol}${nextRow}+${eCol}${nextRow}+${sCol}${nextRow}+${aCol}${nextRow})*100,1))`;
         return '';
       });
       sheet.getRange(nextRow, 1, 1, def.keys.length).setValues([newRow]);
@@ -1124,14 +1148,15 @@ function handleUpsertGrades_(body) {
     g.items.forEach(item => {
       const sid = String(item.student_id || '').trim();
       if (!sid) return;
-      const fields = item.fields || {};
+      const fields = resolveGradeFields_(item.fields || {}, inst, step);
+      const progCol = colLetterOf_(keys, 'Program');
       const targetRow = rowMap[sid];
       if (targetRow) {
         const existing = data[targetRow - 1] ? data[targetRow - 1].slice() : new Array(keys.length).fill('');
         keys.forEach((k, i) => {
           if (fields[k] !== undefined) existing[i] = fields[k];
           if (inst === 'TOP' && k === 'Certificate No' && !existing[i]) {
-            existing[i] = `=IF(INDEX(Students!B:B,MATCH(A${targetRow},Students!A:A,0))="","","TOP/M/"&UPPER(LEFT(F${targetRow},3))&"."&INDEX(Students!B:B,MATCH(A${targetRow},Students!A:A,0))&"/"&ROMAN(MONTH(TODAY()))&"/"&YEAR(TODAY()))`;
+            existing[i] = `=IF(INDEX(Students!B:B,MATCH(A${targetRow},Students!A:A,0))="","","TOP/M/"&UPPER(LEFT(${progCol}${targetRow},3))&"."&INDEX(Students!B:B,MATCH(A${targetRow},Students!A:A,0))&"/"&ROMAN(MONTH(TODAY()))&"/"&YEAR(TODAY()))`;
           }
         });
         sheet.getRange(targetRow, 1, 1, keys.length).setValues([existing]);
@@ -1140,13 +1165,12 @@ function handleUpsertGrades_(body) {
         const nextRow = Math.max(3, sheet.getLastRow() + 1);
         const newRow = keys.map(k => {
           if (k === 'student_id') return sid;
-          if (k === 'No') return nextRow - 2;
-          if (k === 'Batch') return item.batch || '';
-          if (k === 'Level') return item.level ?? '';
-          if (k === 'Student Name') return item.name || '';
           if (k === 'Program') return item.program || '';
+          if (k === 'Level') return item.level ?? '';
+          if (k === 'Batch') return item.batch || '';
+          if (k === 'Student Name') return item.name || '';
           if (inst === 'TOP' && k === 'Certificate No') {
-            return `=IF(INDEX(Students!B:B,MATCH(A${nextRow},Students!A:A,0))="","","TOP/M/"&UPPER(LEFT(F${nextRow},3))&"."&INDEX(Students!B:B,MATCH(A${nextRow},Students!A:A,0))&"/"&ROMAN(MONTH(TODAY()))&"/"&YEAR(TODAY()))`;
+            return `=IF(INDEX(Students!B:B,MATCH(A${nextRow},Students!A:A,0))="","","TOP/M/"&UPPER(LEFT(${progCol}${nextRow},3))&"."&INDEX(Students!B:B,MATCH(A${nextRow},Students!A:A,0))&"/"&ROMAN(MONTH(TODAY()))&"/"&YEAR(TODAY()))`;
           }
           return fields[k] !== undefined ? fields[k] : '';
         });
@@ -1158,6 +1182,211 @@ function handleUpsertGrades_(body) {
   });
 
   return { ok: true, institution: inst, tab: tabName, inserted, updated };
+}
+
+function resolveGradeFields_(rawFields, inst, step) {
+  const out = {};
+  const isTop = String(inst || 'CEC').toUpperCase() === 'TOP';
+  const stepNum = Number(step || 1);
+  Object.keys(rawFields || {}).forEach(k => {
+    const v = rawFields[k];
+    out[k] = v;
+    if (isTop) {
+      const tm = String(k).match(/^(Vocab|Grammar|Speaking|Practice|General)\s*(.*)$/i);
+      if (tm) {
+        const subj = tm[1].toLowerCase();
+        const rest = String(tm[2] || '').toUpperCase();
+        if (subj === 'vocab') out['Vocab Score'] = v;
+        else if (subj === 'grammar') out['Grammar Score'] = v;
+        else if (subj === 'practice' || subj === 'general' || rest.indexOf('PRACTICE') >= 0) out['Practice Score'] = v;
+        else if (subj === 'speaking') out['Speaking Score'] = v;
+      }
+      return;
+    }
+    const m = String(k).match(/^(Vocab|Story|Grammar|Speaking|GFS|Pronunciation|Basic)\s+(PT|EX-?[1-4]|PRACTICE|EXAM)$/i);
+    if (m) {
+      const subj = m[1].toLowerCase();
+      const slot = m[2].toUpperCase().replace(/^EX(\d)$/, 'EX-$1');
+      if (slot === 'PT') {
+        if (stepNum === 2) {
+          out['PT Step 2'] = v;
+        } else {
+          if (subj === 'speaking') out['PT Interview'] = v;
+          else if (subj === 'vocab') out['PT Vocab'] = v;
+          else if (subj === 'grammar') out['PT Grammar'] = v;
+        }
+      } else if (subj === 'vocab' && slot === 'EXAM') {
+        out['Vocab Exam'] = v;
+      } else if (subj === 'vocab' && /^EX-[1-4]$/.test(slot)) {
+        out['Vocab Week ' + slot.slice(3)] = v;
+      } else if (subj === 'basic') {
+        out['Basic Score'] = v;
+      } else {
+        const capSubj = subj === 'gfs' ? 'GFS' : subj.charAt(0).toUpperCase() + subj.slice(1);
+        out[capSubj + ' ' + slot] = v;
+      }
+    }
+  });
+  return out;
+}
+
+function reverseGradeSheetKey_(sheetKey) {
+  const s = String(sheetKey || '').trim();
+  if (s === 'Vocab Score') return { subject_code: 'VOCABULARY', exam_key: 'EX1' };
+  if (s === 'Grammar Score') return { subject_code: 'GRAMMAR', exam_key: 'EX1' };
+  if (s === 'Speaking Score') return { subject_code: 'SPEAKING', exam_key: 'EX1' };
+  if (s === 'Practice Score') return { subject_code: 'SPEAKING', exam_key: 'PRACTICE', alt_subject: 'GENERAL' };
+  if (s === 'PT Interview') return { subject_code: 'SPEAKING', exam_key: 'PT' };
+  if (s === 'PT Vocab') return { subject_code: 'VOCABULARY', exam_key: 'PT' };
+  if (s === 'PT Grammar') return { subject_code: 'GRAMMAR', exam_key: 'PT' };
+  if (s === 'PT Step 2') return { subject_code: 'SPEAKING', exam_key: 'PT' };
+  if (s === 'Vocab Exam') return { subject_code: 'VOCABULARY', exam_key: 'EXAM' };
+  if (s === 'Basic Score') return { subject_code: 'BASIC', exam_key: 'EX2' };
+  const vw = s.match(/^Vocab Week ([1-4])$/);
+  if (vw) return { subject_code: 'VOCABULARY', exam_key: 'EX' + vw[1] };
+  const ex = s.match(/^(Story|Grammar|Speaking|GFS|Pronunciation)\s+EX-([1-4])$/);
+  if (ex) {
+    const subjMap = { Story: 'STORYTELLING', Grammar: 'GRAMMAR', Speaking: 'SPEAKING', GFS: 'GFS', Pronunciation: 'PRONUNCIATION' };
+    return { subject_code: subjMap[ex[1]] || ex[1].toUpperCase(), exam_key: 'EX' + ex[2] };
+  }
+  return null;
+}
+
+function getTargetScoreForGrade_(inst, step, subjectCode, examKey) {
+  if (inst === 'TOP') return 100;
+  const s = Number(step || 1);
+  if (subjectCode === 'STORYTELLING') return 5;
+  if (subjectCode === 'BASIC') return 100;
+  if (subjectCode === 'GFS') return 20;
+  if (subjectCode === 'PRONUNCIATION' || subjectCode === 'SPEAKING') return 25;
+  if (subjectCode === 'GRAMMAR') {
+    if (s === 2) return 30;
+    if (s === 3) return 15;
+    if (examKey === 'PT') return 25;
+    if (examKey === 'EX1') return 15;
+    return 20;
+  }
+  if (subjectCode === 'VOCABULARY') {
+    if (examKey === 'PT') return s === 1 ? 30 : 50;
+    if (examKey === 'EXAM') return 100;
+    if (s === 2) return ({ EX1: 120, EX2: 280, EX3: 440, EX4: 600 })[examKey] || 100;
+    if (s === 3) return ({ EX1: 150, EX2: 400, EX3: 650, EX4: 800 })[examKey] || 100;
+    return ({ EX1: 90, EX2: 210, EX3: 300, EX4: 450 })[examKey] || 100;
+  }
+  return 100;
+}
+
+function readGradesFromSheet_(ss, inst, step, wantIds, hasIdFilter, wantSubj) {
+  const tabName = inst === 'TOP' ? 'Grades' : (step === 2 ? '2nd Step Grades' : (step === 3 ? '3rd Step Grades' : '1st Step Grades'));
+  const def = getBatchTabDefinitions(inst === 'CEC').find(d => d.name === tabName);
+  if (!def) return [];
+  const keys = def.keys;
+  const sheet = ss.getSheetByName(tabName);
+  if (!sheet || sheet.getLastRow() < 3) return [];
+
+  const data = sheet.getDataRange().getValues();
+  const rows = [];
+  for (let r = 2; r < data.length; r++) {
+    const sid = String(data[r][0] || '').trim();
+    if (!sid || (hasIdFilter && !wantIds[sid])) continue;
+    keys.forEach((k, idx) => {
+      const val = data[r][idx];
+      if (val === '' || val === null || val === undefined) return;
+      const numVal = Number(val);
+      if (isNaN(numVal)) return;
+      const mapped = reverseGradeSheetKey_(k);
+      if (!mapped) return;
+      const matchedSubject = (wantSubj && mapped.alt_subject === wantSubj) ? mapped.alt_subject : mapped.subject_code;
+      if (wantSubj && matchedSubject !== wantSubj) return;
+      const targetScore = getTargetScoreForGrade_(inst, step, matchedSubject, mapped.exam_key);
+      const pct = targetScore > 0 ? Math.min(100, Math.round((numVal / targetScore) * 10000) / 100) : numVal;
+      const examType = mapped.exam_key === 'PT'
+        ? 'DIAGNOSTIC'
+        : (mapped.exam_key === 'PRACTICE'
+            ? 'PRACTICE'
+            : ((matchedSubject === 'STORYTELLING' || (matchedSubject === 'VOCABULARY' && /^EX[1-4]$/.test(mapped.exam_key))) ? 'WEEKLY_DEPOSIT' : 'PERIODIC_EXAM'));
+      rows.push({
+        student_id: sid,
+        step_level: step,
+        subject_code: matchedSubject,
+        exam_key: mapped.exam_key,
+        exam_type: examType,
+        raw_score: numVal,
+        target_score: targetScore,
+        percentage: pct
+      });
+    });
+  }
+  return rows;
+}
+
+function handleGetGrades_(body) {
+  const wantSubj = body.subjectCode ? String(body.subjectCode).toUpperCase() : '';
+  const groups = Array.isArray(body.batchGroups) && body.batchGroups.length > 0
+    ? body.batchGroups
+    : [{
+        institution: body.institution || 'CEC',
+        program: body.program,
+        batch: body.batch,
+        stepLevel: body.stepLevel,
+        studentIds: body.studentIds
+      }];
+
+  const allRows = [];
+  groups.forEach(g => {
+    const inst = String(g.institution || body.institution || 'CEC').toUpperCase() === 'TOP' ? 'TOP' : 'CEC';
+    const prog = String(g.program || (inst === 'CEC' ? 'Camp' : 'General')).trim();
+    const batch = String(g.batch || '').trim();
+    if (!batch) return;
+
+    const wantIds = {};
+    (g.studentIds || body.studentIds || []).forEach(id => { wantIds[String(id)] = true; });
+    const hasIdFilter = Object.keys(wantIds).length > 0;
+    const ss = findBatchSpreadsheetIfExists_(inst, prog, batch);
+    if (!ss) return;
+    const stepsToRead = (inst === 'CEC' && (body.allSteps || (!g.stepLevel && !body.stepLevel)))
+      ? [1, 2, 3]
+      : [Number(g.stepLevel || body.stepLevel || 1)];
+
+    stepsToRead.forEach(step => {
+      const part = readGradesFromSheet_(ss, inst, step, wantIds, hasIdFilter, wantSubj);
+      for (let i = 0; i < part.length; i++) allRows.push(part[i]);
+    });
+  });
+
+  return { ok: true, rows: allRows };
+}
+
+function handleDeleteGrade_(body) {
+  const inst = String(body.institution || 'CEC').toUpperCase() === 'TOP' ? 'TOP' : 'CEC';
+  const step = Number(body.stepLevel || 1);
+  const tabName = inst === 'TOP' ? 'Grades' : (step === 2 ? '2nd Step Grades' : (step === 3 ? '3rd Step Grades' : '1st Step Grades'));
+  const def = getBatchTabDefinitions(inst === 'CEC').find(d => d.name === tabName);
+  if (!def) return { ok: true };
+  const keys = def.keys;
+  const prog = String(body.program || (inst === 'CEC' ? 'Camp' : 'General')).trim();
+  const batch = String(body.batch || '').trim();
+  if (!batch) return { ok: true };
+
+  const ss = findBatchSpreadsheetIfExists_(inst, prog, batch);
+  if (!ss) return { ok: true };
+  const sheet = ss.getSheetByName(tabName);
+  if (!sheet || sheet.getLastRow() < 3) return { ok: true };
+
+  const mapped = resolveGradeFields_({ [String(body.field || '')]: '' }, inst, step);
+  const targetCols = [];
+  keys.forEach((k, idx) => { if (Object.prototype.hasOwnProperty.call(mapped, k)) targetCols.push(idx + 1); });
+  if (targetCols.length === 0) return { ok: true };
+
+  const data = sheet.getDataRange().getValues();
+  const sidTarget = String(body.student_id || '').trim();
+  for (let r = 2; r < data.length; r++) {
+    if (String(data[r][0] || '').trim() === sidTarget) {
+      targetCols.forEach(colIdx => sheet.getRange(r + 1, colIdx).clearContent());
+      break;
+    }
+  }
+  return { ok: true, institution: inst, tab: tabName };
 }
 
 function handleUpsertFinalEvaluation_(body) {
@@ -1191,9 +1420,8 @@ function handleUpsertFinalEvaluation_(body) {
       const nextRow = Math.max(3, sheet.getLastRow() + 1);
       const newRow = keys.map(k => {
         if (k === 'student_id') return sid;
-        if (k === 'No') return nextRow - 2;
-        if (k === 'Batch') return item.batch || '';
         if (k === 'Level') return item.level ?? '';
+        if (k === 'Batch') return item.batch || '';
         if (k === 'Student Name') return item.name || '';
         if (k === 'Certificate No') {
           return `=IF(INDEX(Students!B:B,MATCH(A${nextRow},Students!A:A,0))="","","CEC/M/C."&INDEX(Students!B:B,MATCH(A${nextRow},Students!A:A,0))&"/"&ROMAN(MONTH(TODAY()))&"/"&YEAR(TODAY()))`;
@@ -1233,17 +1461,20 @@ function handleUpsertVocab_(body) {
       updated++;
     } else {
       const nextRow = Math.max(3, sheet.getLastRow() + 1);
+      const wr1Col = colLetterOf_(keys, 'Words R1');
+      const wr7Col = colLetterOf_(keys, 'Words R7');
+      const pr1Col = colLetterOf_(keys, 'Phrases R1');
+      const pr7Col = colLetterOf_(keys, 'Phrases R7');
       const newRow = keys.map(k => {
         if (k === 'id') return rowId;
         if (k === 'student_id') return sid;
-        if (k === 'No') return nextRow - 2;
-        if (k === 'Batch') return item.batch || '';
         if (k === 'Level') return item.level ?? '';
+        if (k === 'Batch') return item.batch || '';
         if (k === 'Student Name') return item.name || '';
         if (k === 'Week') return item.week ? ('Week ' + item.week) : '';
         if (k === 'Topic') return item.topic || '';
-        if (k === 'Words Passed') return `=COUNTIF(I${nextRow}:O${nextRow},">=70")`;
-        if (k === 'Phrases Passed') return `=COUNTIF(Q${nextRow}:W${nextRow},">=70")`;
+        if (k === 'Words Passed') return `=COUNTIF(${wr1Col}${nextRow}:${wr7Col}${nextRow},">=70")`;
+        if (k === 'Phrases Passed') return `=COUNTIF(${pr1Col}${nextRow}:${pr7Col}${nextRow},">=70")`;
         return fields[k] !== undefined ? fields[k] : '';
       });
       sheet.getRange(nextRow, 1, 1, keys.length).setValues([newRow]);

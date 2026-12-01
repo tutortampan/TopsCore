@@ -339,10 +339,22 @@ export async function renderAcademicGradebook({ container, currentClass, student
     try {
       const { syncToSheets } = await import('../sheets-sync.js');
       const instCode = String(currentClass?.institution_code || students[0]?.institution_code || 'CEC').toUpperCase().includes('TOP') ? 'TOP' : 'CEC';
+      const grpMap = new Map();
+      students.forEach(st => {
+        const sInst = String(st?.institution_code || instCode).toUpperCase().includes('TOP') ? 'TOP' : 'CEC';
+        const sProg = st?.program_name || (sInst === 'CEC' ? 'Camp' : 'General');
+        const sBatch = st?.batch_name || batchMap[st?.batch_id]?.name || '';
+        if (!sBatch) return;
+        const gk = `${sInst}::${sProg}::${sBatch}`;
+        if (!grpMap.has(gk)) grpMap.set(gk, { institution: sInst, program: sProg, batch: sBatch, stepLevel, studentIds: [] });
+        grpMap.get(gk).studentIds.push(st.id);
+      });
+      const batchGroups = Array.from(grpMap.values());
       const sheetsRes = await syncToSheets('getGrades', {
         institution: instCode,
         program: students[0]?.program_name || (instCode === 'CEC' ? 'Camp' : 'General'),
-        batch: students[0]?.batch_name || '',
+        batch: students[0]?.batch_name || batchMap[students[0]?.batch_id]?.name || '',
+        ...(batchGroups.length > 0 ? { batchGroups } : {}),
         stepLevel,
         subjectCode,
         studentIds
@@ -451,14 +463,14 @@ export async function renderAcademicGradebook({ container, currentClass, student
               `;
             }).join('')}
             <th colspan="3" class="super-hdr" style="height:30px; padding:0 8px; font-size:12px; font-weight:800; text-transform:uppercase; letter-spacing:0.4px; color:#ffffff; text-align:center; background:var(--admin-header-bg, #0b1120);">
-              SUBJECT COMPOSITE
+              CLASS COMPOSITE
             </th>
           </tr>
 
           <!-- TIER 2: EXAM SUB-HEADERS (top:30px, height:30px) -->
           <tr class="datagrid-sub-header-row" style="position:sticky; top:30px; z-index:10; background:var(--admin-header-bg, #0f172a);">
-            <th rowspan="2" class="datagrid-rowspan-2-header" style="min-width:240px; text-align:left !important; padding:0 10px; font-size:12px; font-weight:700; color:var(--admin-text-main, #f8fafc); background:var(--admin-header-bg, #0f172a); white-space:nowrap;">STUDENT NAME</th>
-            <th rowspan="2" class="datagrid-rowspan-2-header super-hdr-divider" style="width:56px; min-width:56px; text-align:center; padding:0 4px; font-size:12px; font-weight:700; color:var(--admin-text-main, #f8fafc); background:var(--admin-header-bg, #0f172a); white-space:nowrap;">BATCH</th>
+            <th rowspan="2" class="datagrid-rowspan-2-header" style="width:56px; min-width:56px; text-align:center; padding:0 4px; font-size:12px; font-weight:700; color:var(--admin-text-main, #f8fafc); background:var(--admin-header-bg, #0f172a); white-space:nowrap;">BATCH</th>
+            <th rowspan="2" class="datagrid-rowspan-2-header super-hdr-divider" style="min-width:240px; text-align:left !important; padding:0 10px; font-size:12px; font-weight:700; color:var(--admin-text-main, #f8fafc); background:var(--admin-header-bg, #0f172a); white-space:nowrap;">STUDENT NAME</th>
 
             ${allCols.map(col => {
               const cSpan = col.min != null ? 3 : 2;
@@ -494,11 +506,11 @@ export async function renderAcademicGradebook({ container, currentClass, student
 
             return `
               <tr data-student-id="${s.id}" style="height:30px; transition:background 0.15s ease;">
-                <td style="text-align:left !important; padding:0 10px !important; font-weight:600; color:var(--admin-text-main, #f8fafc); white-space:nowrap;">
-                  ${renderSmartStudentName(s.name)}
-                </td>
-                <td class="super-hdr-divider" style="text-align:center; padding:0 4px; font-variant-numeric:tabular-nums;">
+                <td style="text-align:center; padding:0 4px; font-variant-numeric:tabular-nums;">
                   <span style="color:#64748b; font-size:12px; font-weight:500;">${escapeHtml(bName)}</span>
+                </td>
+                <td class="super-hdr-divider" style="text-align:left !important; padding:0 10px !important; font-weight:600; color:var(--admin-text-main, #f8fafc); white-space:nowrap;">
+                  ${renderSmartStudentName(s.name)}
                 </td>
 
                 ${allCols.map(col => {

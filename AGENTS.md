@@ -198,7 +198,16 @@ Server verifies that Program belongs to Institution, Batch belongs to Program, S
 Classes are assigned to a **Level**. Students/Batches progress through Levels.
 
 ### 2.4.1 Level Promotion & Passing Threshold Invariant (SSOT Aturan Baku Promosi Level)
-- **Syarat Kelulusan Promosi (Passing Threshold)**: Kelayakan kenaikan level (`isEligibleNext` / tombol `NEXT`) WAJIB merujuk 100% pada batas kelulusan resmi TopsCore, yaitu **skor $\ge 60\%$** (**Grade D — Enough** pada CEC atau **Grade C — Enough** pada TOP per §2.10) atau `min_score` pada metadata tes, dispensasi administratif resmi (**Grade F** / `is_forgiven = true`), atau Remedial yang diselesaikan (**Grade R**).
+- **Syarat Kelulusan Promosi (Passing Threshold)**: Kelayakan kenaikan level (`isEligibleNext` / tombol `NEXT` / `STEP UP`) WAJIB merujuk 100% pada batas kelulusan resmi TopsCore, yaitu **skor $\ge 60\%$** (**Grade D — Enough** pada CEC atau **Grade C — Enough** pada TOP per §2.10) atau `min_score` pada metadata tes, dispensasi administratif resmi (**Grade F** / `is_forgiven = true`), atau Remedial yang diselesaikan (**Grade R**).
+- **Pengecualian Mutlak Basic English & GFS pada Nilai Akhir & Kenaikan Step CEC (Non-Gating Subjects SSOT per DECISION-092)**:
+  - Mata pelajaran **Basic English** (`CAMP-1BASIC` / `BSC` di **1st Step**) dan **GFS / Grammar for Speaking** (`CAMP-2GFORS` / `GFS` di **2nd Step**) bersifat **pendukung / diagnostik** dan **MUTLAK TIDAK MENJADI SYARAT** dalam:
+    1. Kalkulasi Rata-rata Nilai Akhir Step (`AVG` / `stepSummaries[step].stepAvg`),
+    2. Kalkulasi Nilai Komposit Transkrip / Sertifikat Akhir (*Official Certificate Composite Average*), maupun
+    3. Syarat Kenaikan Step / Level di CEC (`isEligibleNext` / tombol `STEP UP` / `STEP UP ALL`).
+  - Nilai ujian Basic English maupun GFS tetap dicatat pada rapor dan log akademik sebagai referensi tutor/admin, namun ketidaklulusan atau ketidakhadiran pada dua kelas ini dilarang menghalangi kenaikan step siswa CEC.
+- **Eksklusivitas CBT 1st Step (Basic English Only CBT Invariant)**:
+  - Pada **1st Step (`CAMP-1*`)**, **satu-satunya kelas berbasis CBT (`System`) adalah Basic English (`CAMP-1BASIC`)**. Kelas **1st Step Vocabulary (`CAMP-1VOCAB`)**, Storytelling, Grammar, dan Speaking dijalankan secara **Manual** (tidak menggunakan tes CBT di tabel `tests`).
+  - Oleh karena itu, kelayakan kenaikan **1st Step $\to$ 2nd Step** (`isEligibleNext`) dievaluasi dari 4 mata pelajaran inti manual pada `stepSummaries[1]` (**Vocabulary, Storytelling, Grammar, Speaking** masing-masing $\ge 60\%$), dengan tetap mengecualikan Basic English.
 - **Mutlak Nol Angka Ambang Batas Arbitrer pada Promosi**: DILARANG KERAS menggunakan angka ambang batas arbitrer atau hardcoded di luar SSOT (seperti angka liar `70%` untuk menahan kenaikan level). Siswa yang telah mencapai ambang kelulusan resmi **$\ge 60\%$** (**Grade D — Enough** pada CEC / **Grade C — Enough** pada TOP) telah resmi lulus (*Enough*) dan mutlak berhak dipromosikan bersamaan tanpa ada yang tertahan.
 - **Pembedaan Ranah Baku (Vocabulary Tasks vs Theme Exams/Promotion SSOT)**:
   - **Aturan Baku Kelas VOCABULARY**: Sistem penguasaan tugas formatif kosakata (Vocabulary Tasks) menerapkan aturan khusus **7x7 Repetitions dengan standar minimal 70% per attempt** agar sebuah repetisi dinyatakan sah lulus (*passed repetition*). Pada Ujian Akhir Tema (Vocabulary Exam), batas kelulusan standar umum adalah **60% (Grade C)**, kecuali pada **3rd Step (Level 3)** di mana batas kelulusan Ujian Akhir Tema ditetapkan **70%** (DECISION-084).
@@ -340,13 +349,13 @@ Sistem evaluasi akademik TopsCore LMS mengikat pada struktur titik pengujian dan
    - Presensi Harian: 40 sesi (Senin–Jumat, 2 sesi/hari = 10 sesi/minggu).
    - Vocabulary Mastery (Target Kumulatif): 4 kali (W1: 60–90 kata, W2: 120–210 kata, W3: 180–300 kata, W4: 240–450 kata). Evaluasi mingguan; capaian di bawah target minimum ditandai merah.
    - Grammar Mastery: 2 kali (W1: 8–15 poin, W2: 12–20 poin).
-   - Basic English Test: 2 kali (W1 & W2: skala 60–100).
+   - Basic English Test: 2 kali (W1 & W2: skala 60–100). *(Catatan: Dicatat untuk pemantauan, tidak masuk rata-rata `AVG` Step maupun syarat kenaikan Step 1 $\to$ Step 2).*
    - Speaking Practice (Telling Story): 4 kali (W1, W2, W3, W4; 10–25 poin, rubrik skala 1–5).
 3. **2nd Step (Bulan ke-2 / Level 2) — Total 51 Titik Data**:
    - Presensi Harian: 40 sesi (2 sesi/hari).
    - Vocabulary Mastery (Intermediate): 4 kali (W1: 75–120 kata, W2: 155–280 kata, W3: 235–440 kata, W4: 315–600 kata). Pemantauan repeater terisolasi.
    - Advanced Grammar Mastery: 2 kali (W1: 10–30 poin, W2: 17–30 poin).
-   - GFS (Grammar for Speaking): 2 kali (W1 & W2: 12–20 poin). Mengukur penerapan tata bahasa langsung dalam percakapan.
+   - GFS (Grammar for Speaking): 2 kali (W1 & W2: 12–20 poin). Mengukur penerapan tata bahasa langsung dalam percakapan. *(Catatan: Dicatat untuk pemantauan, tidak masuk rata-rata `AVG` Step maupun syarat kenaikan Step 2 $\to$ Step 3).*
    - Speaking Practice (Telling Story): 3 sesi utama (W1, W2, W3; 12–25 poin / rubrik 1–5).
 4. **3rd Step (Bulan ke-3 / Level 3) — Total 11 Titik Nilai Akademik (+ 40 Sesi Presensi)**:
    - Vocabulary Mastery (Advanced / Tertinggi): 4 kali (W1: 90–150 kata, W2: 215–400 kata, W3: 340–650 kata, W4: 415–800 kata).

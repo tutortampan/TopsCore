@@ -1,9 +1,9 @@
 # CURRENT STATE — TOPSCORE LMS
 
 > **Purpose:** Single authoritative restart point across sessions and restarts.
-> **Last Updated:** 2026-11-22
-> **Current Milestone:** Phase 685 [COMPLETE] — Light Mode High-Contrast Table Text & Theme Harmonization
-> **Status:** READY FOR USER REVIEW (ALL 13 TABLE PILLARS & SUITES 100% GREEN)
+> **Last Updated:** 2026-12-01
+> **Current Milestone:** Phase 686 [COMPLETE] — Exclude Basic English & GFS from CEC Step Promotion & Final Grades (DECISION-092)
+> **Status:** READY FOR USER REVIEW
 
 ---
 
@@ -30,7 +30,8 @@
 - **Repetitive Mastery & Curriculum Discipline Gating**:
   - Level 3 Unified Tasks: 14 total repetitions (7 Words + 7 Phrases). Self-healing balancer auto-partitions untagged reps.
   - Level 2 Vocabulary: Strictly Words-Only (7 Reps, 0 phrases).
-  - Passing Threshold: Grade C (60%), Grade F (forgiven), or Grade R (remedial).
+  - Passing Threshold: $\ge 60\%$ (Grade D — Enough for CEC / Grade C — Enough for TOP), Grade F (forgiven), or Grade R (remedial).
+  - Non-Gating Subjects (CEC): Basic English (1st Step) and GFS (2nd Step) are excluded from Step Averages (`AVG`), Certificate Composite Grades, and CEC Step Promotion (`isEligibleNext` / `STEP UP`) per `DECISION-092`.
   - Non-Level Programs: Level 0 renders as neutral dash `—`. Alumni: Level X (`level_number = 99`, badge `X`).
 
 - **Universal Spatial & UI Invariants**:

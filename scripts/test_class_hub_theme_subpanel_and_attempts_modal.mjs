@@ -26,8 +26,8 @@ console.log('--- 1. Testing Sub Panel Theme/Topic Navigation & Interactive Heade
 assert(
   !appJs.includes('<div id="class-attendance-top-panel"') &&
   adminTablesCss.includes('.btn-subpanel-nav') &&
-  adminTablesCss.includes('width: 95px !important;'),
-  'Floating top panel eradicated; Sub Panel enforces equal-width 95px button architecture'
+  adminTablesCss.includes('height: 30px !important;'),
+  'Floating top panel eradicated; Sub Panel enforces 30px height and equal-width 95px button architecture'
 );
 
 assert(

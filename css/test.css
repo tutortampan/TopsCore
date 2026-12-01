@@ -745,10 +745,9 @@
     #virtual-keyboard-container {
       width: 100% !important;
       max-width: 430px !important;
-      flex: 0 0 auto !important;
-      height: auto !important;
-      min-height: 0 !important;
-      max-height: none !important;
+      flex: 3 1 0 !important;
+      min-height: 160px !important;
+      max-height: 220px !important;
       margin: 0 auto !important;
       padding: 10px 6px !important;
       background: #1e293b !important;
@@ -757,8 +756,8 @@
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45) !important;
       display: none;
       flex-direction: column !important;
-      justify-content: flex-start !important;
-      gap: 10px !important;
+      justify-content: space-between !important;
+      gap: 6px !important;
       box-sizing: border-box !important;
       z-index: 1000;
       overflow: hidden !important;
@@ -809,7 +808,8 @@
       margin: 0 !important;
       width: 100% !important;
       align-items: stretch !important;
-      flex: 0 0 auto !important;
+      flex: 1 1 0 !important;
+      min-height: 0 !important;
       box-sizing: border-box !important;
     }
 
@@ -833,8 +833,8 @@
 
     .vk-key {
       flex: 1 1 0 !important;
-      height: 40px !important;
-      min-height: 40px !important;
+      height: 100% !important;
+      min-height: 0 !important;
       max-height: 40px !important;
       display: flex !important;
       align-items: center !important;
@@ -932,12 +932,14 @@
 
     @media (max-height: 680px) {
       #virtual-keyboard-container {
+        min-height: 130px !important;
+        max-height: 170px !important;
         padding: 10px 4px !important;
-        gap: 10px !important;
+        gap: 6px !important;
       }
       .vk-key {
-        height: 30px !important;
-        min-height: 30px !important;
+        height: 100% !important;
+        min-height: 0 !important;
         max-height: 30px !important;
         font-size: 12px !important;
       }

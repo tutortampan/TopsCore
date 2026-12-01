@@ -3,7 +3,7 @@ import { escapeHtml, escHtml, showToast, showLoading, hideLoading, getGrade, cal
 import { computeUnifiedScore, computeTopicPassLevel, detectClassDiscipline, isVocabularyClass, isManualEvaluationClass, isCbtEvaluationClass } from '../grading.js?v=20261106_v160';
 import { fetchClassTestSettings, updateTestPassingScore, saveClassTestSettings, formatMatrixStudentName, renderSmartStudentName, adminApplyForgiven, logAuditEvent, calculateAutoDurationMinutes } from '../api.js?v=20261125_v688';
 import { getSvgIcon } from '../svg-icons.js?v=20261114_v487';
-import { renderEnglishArea } from './english-area.js?v=20261201_v2';
+import { renderEnglishArea } from './english-area.js?v=20261202_v7';
 
 if (typeof window !== 'undefined') {
   window.showToast = showToast;
@@ -401,30 +401,30 @@ import {
 import { parseExcelWorkbook, processStudentImportRows, processQuestionImportRows } from '../excel-parser.js?v=20261106_v160';
 import { setAdminSession, getAdminSession, clearAdminSession, isTutorRole, isAdminRole, getAdminRole } from '../session.js?v=20261106_v160';
 import { getSupabase } from '../supabase.js?v=20261106_v160';
-import { renderStudents as _renderStudentsModule } from './student-management.js?v=20261123_v677';
-import { renderClasses as _renderClassesModule, loadClassLearningPath } from './classes-management.js?v=20261127_v693';
+import { renderStudents as _renderStudentsModule } from './student-management.js?v=20261202_v702';
+import { renderClasses as _renderClassesModule, loadClassLearningPath } from './classes-management.js?v=20261201_v694';
 import { renderBatches as _renderBatchesModule, renderUnifiedInstitutions } from './program-management.js?v=20261121_v665';
 import { renderResults } from './class.js?v=20261116_v572';
 import { renderTests } from './tests-management.js?v=20261121_v665';
 import { renderTestAccess, renderClassTestSessions } from './tests-access.js?v=20261128_v695';
 import { renderClassVocabularyAnalytics } from './class-analytics.js?v=20261113_v450';
-import { renderVocabularyVault } from './vocab-vault.js?v=20261127_v694';
+import { renderVocabularyVault } from './vocab-vault.js?v=20261201_v695';
 import { renderBasicEnglishQuestionBank, BASIC_ENGLISH_BANK_QUESTIONS } from './basic-english-bank.js?v=20261128_v6';
 import { renderModules } from './modules.js?v=20261106_v160';
-import { renderAuditLog, renderSettings, renderInterfaceSettings, renderDataHealth, renderRecycleBin } from './desk.js?v=20261121_v665';
+import { renderAuditLog, renderSettings, renderInterfaceSettings, renderDataHealth, renderRecycleBin } from './desk.js?v=20261201_v666';
 import { renderSystemArchitecture } from './system-architecture.js?v=20261121_v656';
 import { renderSystemGlossary } from './system-glossary.js?v=20261121_v105';
-import { renderExamRules } from './exam-rules.js?v=20261122_v1';
+import { renderExamRules } from './exam-rules.js?v=20261202_v3';
 import { renderTableDesigns, initGlobalTableDimensions } from './table-designs.js?v=20261121_v106';
 import { renderClassMeetingsAttendance, getMeetingsConfigForClass } from './class-attendance.js?v=20261123_v678';
 import { renderExportQuestions } from './imports-exports.js?v=20261106_v160';
 import { openCrudModal, openDuplicateStudentsModal, openDuplicateQuestionsModal, openBulkEditTestsModal, hashPin } from './crud-modals.js?v=20261115_v528';
-import { renderCurriculum } from './curriculum-management.js?v=20261106_v160';
+import { renderCurriculum } from './curriculum-management.js?v=20261201_v161';
 import { renderClassesHub } from './classes-hub.js?v=20261127_v693';
-import { renderDashboard } from './admin-deck.js?v=20261121_v655';
-import { openStudentFullEdit } from './student-management.js?v=20261123_v677';
+import { renderDashboard } from './admin-deck.js?v=20261201_v657';
+import { openStudentFullEdit } from './student-management.js?v=20261202_v702';
 import { renderStudentsRegistration } from './student-registration.js?v=20261127_v701';
-import { renderAcademicGradebook, getAcademicGradebookEditMode, setAcademicGradebookEditMode } from './academic-gradebook.js?v=20261123_v678';
+import { renderAcademicGradebook, getAcademicGradebookEditMode, setAcademicGradebookEditMode } from './academic-gradebook.js?v=20261201_v679';
 
 if (typeof window !== 'undefined') {
   window.renderAcademicGradebook = renderAcademicGradebook;
@@ -5354,7 +5354,7 @@ if (typeof window !== 'undefined') {
             const isTopicOverview = selectedTopic === 'ALL' || selectedTopic === 'OVERVIEW';
 
             if (isOverviewMode) {
-              // Master Overview Super-Headers (6 cols for Vocab with Phrases: W-PTS, P-PTS, ACC, Q, GRD, STS; or 4 cols per active theme + 3 cols OVERALL)
+              // Master Overview Super-Headers (5 cols for Vocab with Phrases: W-PTS, P-PTS, ACC, GRD, STS; or 4 cols per active theme + 3 cols OVERALL)
               sortedActiveThemes.forEach(tc => {
                 const tName = themeNames[tc] ? ` (${themeNames[tc].toUpperCase()})` : '';
                 const asmsInTheme = themeGroups[tc] || [];
@@ -5363,7 +5363,7 @@ if (typeof window !== 'undefined') {
                 const themeHasExamPhrases = isVocab && !isLevel2Vocab && (checkThemeHasPhrases(taskAsms) || examAsms.some(e => e.payload?.is_unified || e.payload?.category === 'phrases' || /PHRASE/i.test(e.shell_code || e.title || '')));
                 dynamicSuperHeaders.push({
                   label: `THEME ${tc}${tName}`,
-                  colSpan: themeHasExamPhrases ? 6 : 4,
+                  colSpan: themeHasExamPhrases ? 5 : 4,
                   className: themeColorClasses[tc] || `super-hdr super-hdr-theme super-hdr-theme-${tc.toLowerCase()}`,
                   style: themeStyles[tc] || ''
                 });
@@ -6214,33 +6214,6 @@ if (typeof window !== 'undefined') {
                       `;
                     }
                     return `<span class="asm-score asm-score-test test-score-theme-total test-score-theme-total-${row.id}-${tc.toLowerCase()}" style="font-size:12px; font-weight:600; color:#64748b;">—</span>`;
-                  }
-                });
-
-                // 5b. TOTAL Q (Combined Questions Count - Overview Mode only)
-                if (isOverviewMode) dynamicAsmCols.push({
-                  key: `theme_${tc}_total_q`,
-                  className: `col-asm col-exam col-exam-total-q col-test-theme-total col-test-theme-total-${tc.toLowerCase()}`,
-                  width: '42px',
-                  minWidth: '34px',
-                  headerTitle: `Theme ${tc} Total Questions`,
-                  title: `Total Questions`,
-                  label: 'TOTAL Q',
-                  shortLabel: 'Q',
-                  microLabel: 'Q',
-                  sortable: true,
-                  align: 'center',
-                  render: (val, row) => {
-                    const fixedWQ = (isVocab && !isLevel2Vocab && ['A', 'B', 'C', 'D'].includes(tc))
-                      ? (tc === 'B' ? 320 : tc === 'C' ? 480 : tc === 'D' ? 640 : 160)
-                      : wordsTotalQ;
-                    const fixedPQ = (isVocab && !isLevel2Vocab && ['A', 'B', 'C', 'D'].includes(tc))
-                      ? (tc === 'B' ? 80 : tc === 'C' ? 120 : tc === 'D' ? 160 : 40)
-                      : phrasesTotalQ;
-                    const wQ = Number(row[`theme_${tc}_words_q`] || fixedWQ);
-                    const pQ = Number(row[`theme_${tc}_phrases_q`] || fixedPQ);
-                    const sumQ = wQ + pQ;
-                    return `<span class="asm-score asm-score-test test-score-theme-total-q" style="color:var(--admin-text-muted, #94a3b8); font-weight:600; font-size:12px; font-variant-numeric:tabular-nums;" title="Theme ${tc} Total Questions: ${sumQ} (${wQ}W + ${pQ}P)">${sumQ}</span>`;
                   }
                 });
 
@@ -9635,7 +9608,7 @@ if (typeof window !== 'undefined') {
       if (typeof window.showStudentDossierModal === 'function') {
         return window.showStudentDossierModal(studentId);
       }
-      const sm = await import('./student-management.js?v=20261123_v677');
+      const sm = await import('./student-management.js?v=20261202_v702');
       if (typeof sm.showStudentDossierModal === 'function') {
         return sm.showStudentDossierModal(studentId);
       }

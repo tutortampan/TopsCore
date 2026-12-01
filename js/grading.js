@@ -1386,6 +1386,7 @@ export function applyGlobalColorSystem(overrides = {}) {
     if (cfg.quadD) TOPSCORE_QUAD_COLORS.D = cfg.quadD;
   }
 
+  if (typeof document === 'undefined') return;
   const root = document.documentElement;
   if (!root || !root.style) return;
 
@@ -1497,6 +1498,7 @@ export function applyGlobalInterfaceSystem(custom = {}) {
   // 1. Apply colours
   applyGlobalColorSystem(cfg.colors);
 
+  if (typeof document === 'undefined') return;
   const root = document.documentElement;
   if (!root || !root.style) return;
 
@@ -1528,20 +1530,22 @@ export function applyGlobalInterfaceSystem(custom = {}) {
  * Load saved interface system from localStorage and apply to :root
  */
 export function loadAndApplyGlobalInterfaceSystem() {
-  try {
-    const cached = localStorage.getItem('topscore_interface_system');
-    if (cached) {
-      const parsed = JSON.parse(cached);
-      applyGlobalInterfaceSystem(parsed);
-      return;
+  if (typeof localStorage !== 'undefined' && typeof localStorage.getItem === 'function') {
+    try {
+      const cached = localStorage.getItem('topscore_interface_system');
+      if (cached) {
+        const parsed = JSON.parse(cached);
+        applyGlobalInterfaceSystem(parsed);
+        return;
+      }
+      const legacyColors = localStorage.getItem('topscore_color_system');
+      if (legacyColors) {
+        applyGlobalColorSystem(JSON.parse(legacyColors));
+        return;
+      }
+    } catch (e) {
+      console.warn('Failed to load interface system settings:', e);
     }
-    const legacyColors = localStorage.getItem('topscore_color_system');
-    if (legacyColors) {
-      applyGlobalColorSystem(JSON.parse(legacyColors));
-      return;
-    }
-  } catch (e) {
-    console.warn('Failed to load interface system settings:', e);
   }
   applyGlobalInterfaceSystem(DEFAULT_INTERFACE_SYSTEM);
 }
@@ -1559,17 +1563,12 @@ if (typeof document !== 'undefined') {
 }
 
 // Cross-tab synchronization
-if (typeof window !== 'undefined') {
+if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
   window.addEventListener('storage', (e) => {
     if (e.key === 'topscore_interface_system' || e.key === 'topscore_color_system') {
       loadAndApplyGlobalInterfaceSystem();
     }
   });
-}
-
-// Auto-apply on script evaluation
-if (typeof document !== 'undefined') {
-  loadAndApplyGlobalInterfaceSystem();
 }
 
 /**

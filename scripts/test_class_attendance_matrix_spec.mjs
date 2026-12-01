@@ -135,7 +135,7 @@ assert(classAttJs.includes('var(--grade-e'), 'Absent status links to var(--grade
 console.log('\n[PILLAR 6: Batch Multi-Class Weekly Attendance Matrix]');
 assert(classAttJs.includes('WEEK ${w}'), 'Batch table groups columns by 4 Weeks');
 assert(classAttJs.includes('col-subhdr-total') && classAttJs.includes('Week ${w} Total Accumulation'), 'Batch table includes weekly TOTAL accumulation column per week');
-assert(classAttJs.includes('OVERALL RECAP'), 'Batch table includes OVERALL RECAP with TOT, ABS, and RATE');
+assert(classAttJs.includes('ATTENDANCE RECAP') && classAttJs.includes('>TOT<') && classAttJs.includes('>ABS<') && classAttJs.includes('>RATE<'), 'Batch table includes ATTENDANCE RECAP with TOT, ABS, and RATE');
 assert(classAttJs.includes('formatClassShortHeader'), 'Batch table formats class headers with clean shortcodes');
 
 console.log('======================================================');

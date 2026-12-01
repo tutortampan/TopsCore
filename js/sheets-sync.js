@@ -10,8 +10,13 @@ import { SUPABASE_CLOUD_URL, SUPABASE_CLOUD_ANON_KEY, getSupabase } from './supa
  * @param {object} payload - Action payload without secret
  * @returns {Promise<object|null>}
  */
-export async function syncToSheets(action, payload = {}) {
+export async function syncToSheets(action, payload = {}, options = {}) {
   if (!action) return null;
+  const isReadAction = action === 'getGrades';
+  const timeoutMs = Number(options?.timeoutMs) || (isReadAction ? 3500 : 15000);
+  const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+  const timer = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
+
   try {
     let token = SUPABASE_CLOUD_ANON_KEY;
     try {
@@ -24,6 +29,7 @@ export async function syncToSheets(action, payload = {}) {
 
     const res = await fetch(`${SUPABASE_CLOUD_URL}/functions/v1/sync-sheets`, {
       method: 'POST',
+      signal: controller ? controller.signal : undefined,
       headers: {
         'Content-Type': 'application/json',
         'apikey': SUPABASE_CLOUD_ANON_KEY,
@@ -35,7 +41,10 @@ export async function syncToSheets(action, payload = {}) {
     if (!res.ok) return null;
     return await res.json().catch(() => null);
   } catch (err) {
-    console.warn(`[SheetsSync] ${action} skipped:`, err?.message || err);
+    const msg = err?.name === 'AbortError' ? `Timeout (${timeoutMs}ms)` : (err?.message || err);
+    console.warn(`[SheetsSync] ${action} skipped:`, msg);
     return null;
+  } finally {
+    if (timer) clearTimeout(timer);
   }
 }

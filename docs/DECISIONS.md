@@ -2746,3 +2746,31 @@ SS_TOP_ALUMNI_ID=1eZsYwhhmD0psAa8PyvXRXBPha8CjX2QCEYjiTijJsQ8
 - NIS is an administrative field (Sheets + certificate only), never used for login or displayed in student-facing UI.
 - Tab names are identical between Web Admin workspace tables and Google Sheets tabs (enforced SSOT).
 
+---
+
+## DECISION-092: Exclusion of Basic English & GFS from CEC Final Grades and Step Promotion Eligibility
+
+Date: 2026-12-01
+Status: ACCEPTED & ENFORCED
+
+### Context
+During Camp Step 1 → Step 2 promotion review, `isEligibleNext` in `js/admin/student-management.js` evaluated all published CBT `EXAM` records at the student's current level, including `CAMP-1BSC-A-EXAM` and `CAMP-1BSC-B-EXAM` (Basic English). Furthermore, the Live Grade Simulator in `js/admin/exam-rules.js` included Basic English and GFS in the composite overall average. The user clarified the authoritative institutional policy: **Basic English (1st Step) and GFS / Grammar for Speaking (2nd Step) do NOT serve as prerequisites or gating requirements for Step/Level promotion in CEC, nor do they enter the Step Average / Final Composite Grade.**
+
+### Decision
+1. **Non-Gating Subjects in CEC (`BASIC` & `GFS`)**:
+   - **Basic English** (`CAMP-1BASIC`, `BSC`) in 1st Step and **GFS / Grammar for Speaking** (`CAMP-2GFORS` / `CAMP-2GFS`, `GFS`) in 2nd Step are strictly non-gating / diagnostic subjects.
+   - Their scores remain visible on student gradebooks and sheets for tutor tracking, but are **excluded** from:
+     1. Step Composite Average (`stepSummaries[step].stepAvg` / `AVG`),
+     2. Final Certificate Composite Average (`generateStudentCertificateTranscript` & `exam-rules.js` Live Grade Simulator), and
+     3. CEC Step Promotion Eligibility (`isEligibleNext` / `STEP UP` / `STEP UP ALL` in `js/admin/student-management.js`).
+2. **1st Step CBT Exclusivity (`CAMP-1BASIC` Only) & Manual Step Promotion Fallback**:
+   - In **1st Step (`CAMP-1*`)**, **Basic English (`CAMP-1BASIC`)** is the **only** CBT (`System`) class; `CAMP-1VOCAB`, `CAMP-1STORY`, `CAMP-1GRMMR`, and `CAMP-1SPEAK` are `Manual`. The 9 legacy/stray 1st Step Vocabulary CBT tests (`CAMP-1VCB-*` and `CMP-1VCB-*`) were soft-deleted (`deleted_at` set, `status = 'DRAFT'`).
+   - When a CEC Step has 0 gating CBT exams (`currentLevelExams.length === 0`, as in 1st Step), `isEligibleNext` evaluates eligibility from the core manual subjects in `stepSummaries[stepNum]` (**Vocabulary, Storytelling, Grammar, Speaking** $\ge 60\%$ for Step 1–2; plus **Pronunciation** for Step 3), while keeping Basic English & GFS excluded.
+3. **Published & Active Exam Filtering + Transparent Promotion Blocker Feedback**:
+   - `isEligibleNext` only requires **published** exams in **active** classes at the student's current step (excluding Basic English and GFS for CEC).
+   - `showPromotionRequirementsModal` displays `Step Promotion Status` with CEC `Step` terminology, accurate `Grade D (Enough)` ($\ge 60\%$) threshold wording, the Basic English & GFS exclusion note, and the exact list of required exams or manual subjects and per-student pass progress (`Pending (X/Y)`).
+
+### Consequences
+- Basic English and GFS exams never artificially drag down a student's `RATE` or block CEC Camp step promotion.
+- `student-management.js`, `exam-rules.js`, `AGENTS.md`, and `docs/EXAM_ASSESSMENT_REGULATIONS.md` are 100% aligned.
+

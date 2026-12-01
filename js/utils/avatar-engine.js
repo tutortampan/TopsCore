@@ -29,7 +29,7 @@ export function generateAvatarSvg(name = '', gender = '') {
   const isMale = g === 'male' || g === 'm' || g === 'laki-laki' || g === 'l';
   const isFemale = g === 'female' || g === 'f' || g === 'perempuan' || g === 'p';
   
-  const bgGrad1 = isMale ? 'var(--primary-tactical, #38bdf8)' : isFemale ? '#a855f7' : 'var(--primary-tactical, #38bdf8)';
+  const bgGrad1 = isMale ? '#38bdf8' : isFemale ? '#a855f7' : '#38bdf8';
   const bgGrad2 = isMale ? '#1d4ed8' : isFemale ? '#7e22ce' : '#4338ca';
 
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 320" width="240" height="320">
@@ -42,7 +42,7 @@ export function generateAvatarSvg(name = '', gender = '') {
   <rect width="240" height="320" rx="16" fill="url(#avatarGrad_${initial})" />
   <circle cx="120" cy="120" r="50" fill="rgba(255,255,255,0.2)" />
   <path d="M 36 288 C 36 210, 204 210, 204 288 Z" fill="rgba(255,255,255,0.2)" />
-  <text x="120" y="138" font-family="'Inter', sans-serif" font-size="40" font-weight="800" fill="#ffffff" text-anchor="middle" dominant-baseline="middle">${initial}</text>
+  <text x="120" y="138" font-family="Inter, sans-serif" font-size="40" font-weight="800" fill="#ffffff" text-anchor="middle" dominant-baseline="middle">${initial}</text>
 </svg>`;
 }
 
@@ -51,7 +51,7 @@ export function generateAvatarSvg(name = '', gender = '') {
  */
 export function generateAvatarDataUri(name = '', gender = '') {
   const svg = generateAvatarSvg(name, gender);
-  return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
+  return `data:image/svg+xml;utf8,${encodeURIComponent(svg).replace(/'/g, '%27')}`;
 }
 
 /**

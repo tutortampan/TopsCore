@@ -1283,7 +1283,7 @@ async function loadDuplicateStudents(scope = 'all') {
         });
         const otherBatchNum = otherCandidateWithBatch ? (otherCandidateWithBatch.batches?.name || otherCandidateWithBatch.batchName || '').replace(/^batch\s*/i, '').trim() : '';
 
-        // Suffix preview: (Repeat - <earlier batch>) or (Alumni - <batch>) or clean
+        // Suffix preview: - Repeat <earlier batch> or - Alumni <batch> or clean
         let resultSuffixHtml = '';
         const pNum = parseInt(primaryBatchNum.replace(/\D/g, ''), 10);
         const oNum = parseInt(otherBatchNum.replace(/\D/g, ''), 10);
@@ -1296,15 +1296,15 @@ async function loadDuplicateStudents(scope = 'all') {
 
           if (isPrimaryNewer) {
             // Student is active in newer batch, repeating from earlier batch (user rule: suffix must show earlier batch!)
-            resultSuffixHtml = `<span style="color: var(--repeat-tag-color, #38bdf8); font-weight: var(--fw-strong, 600); font-size: 12px; margin-left: 4px;">(Repeat - ${escapeHtml(otherBatchNum)})</span>`;
+            resultSuffixHtml = `<span style="color: var(--repeat-tag-color, #38bdf8); font-weight: var(--fw-strong, 600); font-size: 12px; margin-left: 6px;">- Repeat ${escapeHtml(otherBatchNum)}</span>`;
           } else {
             // User manually selected earlier batch as primary
             if ((primaryCandidate?.program_status || '').toUpperCase() === 'ALUMNI' || primaryCandidate?.level_id === 99) {
-              resultSuffixHtml = `<span style="color: var(--grade-star, #a855f7); font-weight: 600; font-size: 12px; margin-left: 4px;">(Alumni - ${escapeHtml(primaryBatchNum)})</span>`;
+              resultSuffixHtml = `<span style="color: var(--alumni-tag-color, #a855f7); font-weight: var(--fw-strong, 600); font-size: 12px; margin-left: 6px;">- Alumni ${escapeHtml(primaryBatchNum)}</span>`;
             }
           }
         } else if ((primaryCandidate?.program_status || '').toUpperCase() === 'ALUMNI' || primaryCandidate?.level_id === 99) {
-          resultSuffixHtml = `<span style="color: var(--grade-star, #a855f7); font-weight: 600; font-size: 12px; margin-left: 4px;">(Alumni - ${escapeHtml(primaryBatchNum)})</span>`;
+          resultSuffixHtml = `<span style="color: var(--alumni-tag-color, #a855f7); font-weight: var(--fw-strong, 600); font-size: 12px; margin-left: 6px;">- Alumni ${escapeHtml(primaryBatchNum)}</span>`;
         }
 
         const activeBatchDisplay = primaryBatchNum ? `Batch ${primaryBatchNum}` : 'Unassigned';

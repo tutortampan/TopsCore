@@ -481,9 +481,9 @@ export async function renderAuditLog(area) {
           initialSortAsc: false,
           bulkActions: false,
           superHeaders: [
-            { label: 'EVENT ORIGIN', colspan: 2, color: '#38bdf8' },
-            { label: 'AUDIT ACTION', colspan: 2, color: '#f8fafc' },
-            { label: 'CONTEXT & PAYLOAD', colspan: 1, color: '#a5b4fc' }
+            { label: 'EVENT ORIGIN', colSpan: 2, className: 'super-hdr super-hdr-divider', style: 'color:#38bdf8;' },
+            { label: 'AUDIT ACTION', colSpan: 2, className: 'super-hdr super-hdr-divider', style: 'color:#f8fafc;' },
+            { label: 'CONTEXT & PAYLOAD', colSpan: 1, className: 'super-hdr', style: 'color:#a5b4fc;' }
           ],
           emptyStateHtml: `<div class="p-5 text-center text-muted">No audit events match the selected criteria.</div>`
         });

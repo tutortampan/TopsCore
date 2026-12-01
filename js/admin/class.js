@@ -89,8 +89,8 @@ export async function renderTopics(area) {
               <th colspan="3" class="super-hdr" style="text-align:center; color:var(--admin-text-main, #f8fafc);">GOVERNANCE &amp; ACTION</th>
             </tr>
             <tr class="datagrid-sub-header-row">
-              <th>TOPIC NAME</th>
               <th>CODE</th>
+              <th>TOPIC NAME</th>
               <th class="super-hdr-divider">CLASS</th>
               <th>STATUS</th>
               <th>CREATED</th>
@@ -181,8 +181,8 @@ function renderTopicRows(topicsList) {
   }
   return topicsList.map(t => `
     <tr>
-      <td><strong style="color:var(--clr-text-1);">${escapeHtml(t.name)}</strong></td>
       <td><code>${escapeHtml(t.code || '-')}</code></td>
+      <td><strong style="color:var(--clr-text-1);">${escapeHtml(t.name)}</strong></td>
       <td><span style="color:#38bdf8; font-size:12px; font-weight:600;">${escapeHtml(t.classes?.name || 'General')}</span></td>
       <td>
         <span style="font-size:12px; font-weight:700; color:${t.status === 'active' ? 'var(--grade-a)' : 'var(--grade-e)'};">

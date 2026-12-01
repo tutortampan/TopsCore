@@ -1,9 +1,9 @@
 import { openQuickAlumniGraduateModal } from './quick-score-wizards.js?v=20261115_v549';
-import { getStudentEnglishAreaDebtMap } from '../sheets-english-area.js?v=20261201_v1';
+import { getStudentEnglishAreaDebtMap } from '../english-area-store.js?v=20261202_v7';
 import { adminFetchAll, formatStudentName, cleanStudentName, renderSmartStudentName, normalizeStudentNameForMatch, adminSoftDelete, clearAdminCache, adminInsert, adminUpdate, sha256, toLevelLetter, toShortLevel, labelAttemptRemedial, labelAttemptForgiven, labelAttemptNormal, adminApplyForgiven } from '../api.js?v=20261125_v688';
 import { getSupabase } from '../supabase.js?v=20261106_v160';
 import { getGrade, showToast, getGradeColor, getGradeColorByScore, TOPSCORE_COLORS, isWeeklyExam, isExam, computeMilestoneExamMastery, calculateGrade } from '../app.js?v=20261112_v423';
-import { processAndCompressAvatar, uploadStudentAvatar, generateAvatarSvg, generateAvatarDataUri, getBustedAvatarUrl, stripHonorific, getStudentInitial } from '../utils/avatar-engine.js?v=20261201_v693';
+import { processAndCompressAvatar, uploadStudentAvatar, generateAvatarSvg, generateAvatarDataUri, getBustedAvatarUrl, stripHonorific, getStudentInitial } from '../utils/avatar-engine.js?v=20261201_v694';
 import { DataGrid } from './datagrid.js?v=20261114_v500';
 import { exportStudentDossier } from './dossier_export.js?v=20261106_v160';
 import { isTutorRole } from '../session.js?v=20261106_v160';
@@ -11,7 +11,7 @@ import { getSvgIcon } from '../svg-icons.js?v=20261114_v487';
 import { INDONESIA_REGIONS, PROVINCE_DISPLAY_MAP, formatProvinceName, formatCityDistrict, formatDistrictName, formatVillageName, getDefaultDistrictAndVillage, getDistrictsForCity, getVillagesForDistrict, canonicalizeRegencyName } from '../indonesia-regions.js?v=20261117_v547';
 import { getCertificatePredicate } from './exam-rules-engine.js';
 import { renderBatchAttendance } from './class-attendance.js?v=20261123_v677';
-import { syncToSheets } from '../sheets-sync.js';
+import { syncToSheets } from '../sheets-sync.js?v=20261201_v2';
 
 if (typeof window !== 'undefined') {
   window.exportStudentDossier = exportStudentDossier;
@@ -91,6 +91,92 @@ async function setCachedStudentPhoto(studentId, photoUrl) {
   } catch (_) {}
 }
 
+if (typeof window !== 'undefined') {
+  window._onStudentAvatarImgError = function(imgEl) {
+    if (!imgEl) return;
+    if (imgEl.dataset.retryState === 'waiting') return;
+    const targetUrl = imgEl.dataset.photoSrc || '';
+    const fallback = imgEl.dataset.fallbackUri || '';
+    const retry = parseInt(imgEl.dataset.retryCount || '0', 10) || 0;
+    if (!targetUrl || targetUrl.startsWith('data:') || retry >= 2) {
+      imgEl.onerror = null;
+      imgEl.dataset.retryState = 'failed';
+      if (fallback && imgEl.getAttribute('src') !== fallback) {
+        imgEl.src = fallback;
+      }
+      return;
+    }
+    const nextRetry = retry + 1;
+    imgEl.dataset.retryCount = String(nextRetry);
+    imgEl.dataset.retryState = 'waiting';
+    if (fallback && imgEl.getAttribute('src') !== fallback) {
+      imgEl.src = fallback;
+    }
+    const delayMs = nextRetry === 1 ? 650 : 1800;
+    setTimeout(() => {
+      if (!imgEl.isConnected) return;
+      imgEl.dataset.retryState = 'loading';
+      imgEl.referrerPolicy = 'no-referrer';
+      imgEl.src = targetUrl;
+    }, delayMs);
+  };
+}
+
+/**
+ * Renders a student avatar <img> with no-referrer policy (prevents Google Drive 429)
+ * and a safe SVG fallback URI with resilient retry on transient Drive throttling.
+ */
+function renderStudentAvatarImg(photoUrl, name, gender, style, extraAttrs = '') {
+  const fallbackUri = generateAvatarDataUri(name, gender);
+  const srcUri = photoUrl || fallbackUri;
+  const attrs = extraAttrs ? ` ${extraAttrs}` : '';
+  const photoAttr = photoUrl ? ` data-photo-src="${escapeHtml(photoUrl)}"` : '';
+  return `<img${attrs}${photoAttr} data-fallback-uri="${escapeHtml(fallbackUri)}" data-retry-count="0" src="${escapeHtml(srcUri)}" referrerpolicy="no-referrer" onerror="window._onStudentAvatarImgError && window._onStudentAvatarImgError(this)" style="${style}" />`;
+}
+
+async function prefetchStudentPhotos(studentRows = []) {
+  await ensurePhotoCacheLoaded();
+  if (!Array.isArray(studentRows) || studentRows.length === 0) return;
+  const toFetch = [];
+  studentRows.forEach((s) => {
+    if (!s || !s.id || s.deleted_at) return;
+    const pStatus = s.photo_status;
+    if (pStatus === 'none' || pStatus === 'unset' || pStatus === 'not_set') return;
+    if (_photoHydrationInFlight.has(s.id)) return;
+    if (_photoMemCache.has(s.id)) {
+      const cached = _photoMemCache.get(s.id);
+      if (cached || pStatus !== 'set') return; // Valid cached URL, or confirmed empty and still not_set
+    }
+    toFetch.push(s.id);
+  });
+  const uniqueIds = [...new Set(toFetch)];
+  if (!uniqueIds.length) return;
+
+  uniqueIds.forEach(id => _photoHydrationInFlight.add(id));
+  try {
+    const sb = await getSupabase();
+    const CHUNK = 40;
+    for (let i = 0; i < uniqueIds.length; i += CHUNK) {
+      const batchIds = uniqueIds.slice(i, i + CHUNK);
+      const { data } = await sb.from('students').select('id, photo_url').in('id', batchIds);
+      const foundIds = new Set();
+      (data || []).forEach((st) => {
+        foundIds.add(st.id);
+        setCachedStudentPhoto(st.id, st.photo_url || '');
+      });
+      batchIds.forEach((id) => {
+        if (!foundIds.has(id) && !_photoMemCache.has(id)) {
+          _photoMemCache.set(id, '');
+        }
+      });
+    }
+  } catch (err) {
+    console.warn('Prefetch student photos skipped:', err?.message || err);
+  } finally {
+    uniqueIds.forEach(id => _photoHydrationInFlight.delete(id));
+  }
+}
+
 async function hydrateVisibleStudentPhotos(container, rows = []) {
   if (!container) return;
   await ensurePhotoCacheLoaded();
@@ -100,23 +186,49 @@ async function hydrateVisibleStudentPhotos(container, rows = []) {
 
   const rowMap = new Map((rows || []).map(r => [r.id, r]));
   const missingIds = [];
+  let cachedAssignIdx = 0;
+
+  const applyPhotoUrlToImg = (imgEl, url, delayIdx = 0) => {
+    if (!imgEl || !url) return;
+    if (imgEl.dataset.photoSrc === url && (imgEl.getAttribute('src') === url || imgEl.dataset.retryState === 'waiting' || imgEl.dataset.retryState === 'failed')) {
+      return;
+    }
+    const assign = () => {
+      if (!imgEl.isConnected) return;
+      imgEl.dataset.photoSrc = url;
+      imgEl.dataset.retryCount = '0';
+      imgEl.dataset.retryState = 'loading';
+      imgEl.referrerPolicy = 'no-referrer';
+      imgEl.src = url;
+    };
+    if (delayIdx > 0) {
+      setTimeout(assign, Math.min(delayIdx * 25, 450));
+    } else {
+      assign();
+    }
+  };
 
   imgs.forEach((img) => {
     const sid = img.dataset.stuPicId;
     if (!sid) return;
 
+    const row = rowMap.get(sid);
+    const pStatus = row?.photo_status ?? row?._raw?.photo_status;
+
     if (_photoMemCache.has(sid)) {
       const cached = _photoMemCache.get(sid);
-      if (cached && img.getAttribute('src') !== cached) {
-        img.src = cached;
+      if (cached) {
+        applyPhotoUrlToImg(img, cached, cachedAssignIdx++);
+        return;
       }
-      return;
+      // If cached empty '' BUT DB now reports photo_status === 'set', invalidate negative cache and re-fetch
+      if (pStatus !== 'set') {
+        return;
+      }
     }
 
-    const row = rowMap.get(sid);
     // Only fetch from DB if photo_status === 'set' (or unknown/not yet marked) and not already in flight
-    const pStatus = row?.photo_status ?? row?._raw?.photo_status;
-    if (pStatus !== 'none' && pStatus !== 'unset' && !_photoHydrationInFlight.has(sid)) {
+    if (pStatus !== 'none' && pStatus !== 'unset' && pStatus !== 'not_set' && !_photoHydrationInFlight.has(sid)) {
       missingIds.push(sid);
     }
   });
@@ -128,6 +240,7 @@ async function hydrateVisibleStudentPhotos(container, rows = []) {
   try {
     const sb = await getSupabase();
     const CHUNK = 40;
+    let hydrateIdx = 0;
     for (let i = 0; i < uniqueMissing.length; i += CHUNK) {
       const batchIds = uniqueMissing.slice(i, i + CHUNK);
       const { data } = await sb.from('students').select('id, photo_url').in('id', batchIds);
@@ -138,7 +251,7 @@ async function hydrateVisibleStudentPhotos(container, rows = []) {
         setCachedStudentPhoto(st.id, url);
         if (url) {
           container.querySelectorAll(`img[data-stu-pic-id="${st.id}"]`).forEach((imgEl) => {
-            imgEl.src = url;
+            applyPhotoUrlToImg(imgEl, url, hydrateIdx++);
           });
         }
       });
@@ -287,6 +400,17 @@ export function compareStudentsHierarchical(a, b) {
   return nameA.localeCompare(nameB, undefined, { sensitivity: 'base', numeric: true });
 }
 
+function normalizeSheetsGradeRow(row) {
+  if (!row || row.percentage != null || row.raw_score == null) return row;
+  const subj = row.subject_code;
+  const tgt = row.target_score || (subj === 'STORYTELLING' ? 5 : (subj === 'GFS' ? 20 : ((subj === 'SPEAKING' || subj === 'PRONUNCIATION') ? 25 : 100)));
+  return {
+    ...row,
+    target_score: tgt,
+    percentage: tgt > 0 ? Math.min(100, Math.round((Number(row.raw_score) / tgt) * 10000) / 100) : Number(row.raw_score)
+  };
+}
+
 export async function renderStudents(area, options = {}) {
   if (area && !area.innerHTML.trim()) {
     const getLoading = typeof window.getLoadingStateHtml === 'function' ? window.getLoadingStateHtml : () => '<div class="topscore-loading-center"><div class="spinner"></div><p class="loading-text">Loading students...</p></div>';
@@ -302,8 +426,8 @@ export async function renderStudents(area, options = {}) {
     adminFetchAll('levels', 'id, name, level_number'),
     adminFetchAll('programs', 'id, name, institution_id, is_active'),
     adminFetchAll('batches', 'id, name, program_id, is_active, current_level_id'),
-    adminFetchAll('tests', 'id, title, test_type, shell_code, payload, display_order, category, level_id, class_id, program_id, institution_id, levels(name, level_number)').catch(() => []),
-    adminFetchAll('classes', 'id, name, program_id, institution_id, is_active').catch(() => [])
+    adminFetchAll('tests', 'id, title, test_type, test_subtype, shell_code, payload, display_order, category, status, level_id, class_id, program_id, institution_id, levels(name, level_number)').catch(() => []),
+    adminFetchAll('classes', 'id, code, name, program_id, institution_id, is_active').catch(() => [])
   ]);
 
   const levelsMap = new Map();
@@ -313,6 +437,47 @@ export async function renderStudents(area, options = {}) {
 
   // Classes map: id → class object (only active classes)
   const classesMap = new Map((allClasses || []).filter(c => c.is_active !== false).map(c => [c.id, c]));
+  const allClassesMap = new Map((allClasses || []).map(c => [c.id, c]));
+
+  /**
+   * Authoritative Exclusion Guard (CEC Step Promotion & Grade SSOT):
+   * Basic English (1st Step) and GFS / Grammar for Speaking (2nd Step)
+   * do NOT count toward Step Average (AVG), Final Grade, or CEC Step Promotion eligibility.
+   */
+  function isExcludedFromCecPromotion(test, clsMap = allClassesMap) {
+    if (!test) return false;
+    const cls = test.class_id ? clsMap.get(test.class_id) : null;
+    const classCode = String(cls?.code || '').toUpperCase();
+    const className = String(cls?.name || '').toLowerCase();
+    const shell = String(test.shell_code || test.payload?.shell_code || '').toUpperCase();
+    const subtype = String(test.test_subtype || '').toUpperCase();
+    const title = String(test.title || '').toLowerCase();
+
+    const isBasic = /(^|-)1?BASIC$|(^|-)BSC(-|$)/i.test(classCode)
+      || /(^|-)1?BSC(-|$)|BASIC_ENGLISH/i.test(shell)
+      || subtype.includes('BASIC_ENGLISH')
+      || /basic\s*english/i.test(className)
+      || /basic\s*english/i.test(title);
+
+    const isGfs = /(^|-)2?G(F|FOR)S$/i.test(classCode)
+      || /(^|-)2?GFS(-|$)/i.test(shell)
+      || subtype.includes('GFS')
+      || /grammar\s*for\s*speaking|\bgfs\b/i.test(className)
+      || /grammar\s*for\s*speaking|\bgfs\b/i.test(title);
+
+    return isBasic || isGfs;
+  }
+
+  function isPublishedActiveExam(test, clsMap = allClassesMap) {
+    if (!test || !isWeeklyExam(test)) return false;
+    const st = String(test.status || 'PUBLISHED').toUpperCase();
+    if (st !== 'PUBLISHED') return false;
+    if (test.class_id) {
+      const cls = clsMap.get(test.class_id);
+      if (cls && cls.is_active === false) return false;
+    }
+    return true;
+  }
 
   // Pre-build: tests grouped by class_id
   const testsByClass = new Map();
@@ -408,14 +573,17 @@ export async function renderStudents(area, options = {}) {
     return chunkArrays.flat();
   }
 
-  // 3. Scoped Attempts & Progress Fetch (Prunes 90%+ egress; strictly scoped to current cohort)
+  // 3. Scoped Attempts, Progress & Active-Cohort Photo Prefetch in parallel
+  const activeBatchFilterId = window._filterBatchId && window._filterBatchId !== 'ALL' ? window._filterBatchId : null;
+  const prefetchPhotoRows = (rawData || []).filter(s => !s.deleted_at && (!activeBatchFilterId || s.batch_id === activeBatchFilterId));
   let allAttempts = [];
   let allProgress = [];
   let allAcademicGrades = [];
+  let allSupabaseAcademic = [];
   let allFinalExams = [];
   let finesDebtMap = new Map();
   if (studentIds.length > 0) {
-    const [attRes, progRes, saaRes, sfeRes, sheetsDebtMap] = await Promise.all([
+    const [attRes, progRes, saaRes, sbSaaRes, sfeRes, sheetsDebtMap] = await Promise.all([
       fetchInStudentChunks(
         'attempts',
         'id, student_id, test_id, status, score, total_questions, percentage, effective_score, created_at, is_remedial_unlocked, is_forgiven, forgiven_reason, forgiven_by, forgiven_at, is_remedial, tests(test_type, title, class_id)'
@@ -424,9 +592,9 @@ export async function renderStudents(area, options = {}) {
         'progress',
         'id, student_id, class_id, unlocked_level, highest_score'
       ),
-      import('../sheets-sync.js').then(({ syncToSheets }) => {
+      (() => {
         const grpMap = new Map();
-        (students || []).forEach(st => {
+        (rawData || []).filter(st => !st.deleted_at).forEach(st => {
           const inst = String(st.institutions?.code || st.institutions?.name || 'CEC').toUpperCase().includes('TOP') ? 'TOP' : 'CEC';
           const prog = st.programs?.name || (inst === 'CEC' ? 'Camp' : 'General');
           const batch = st.batches?.name || '';
@@ -436,21 +604,26 @@ export async function renderStudents(area, options = {}) {
           grpMap.get(k).studentIds.push(st.id);
         });
         const batchGroups = Array.from(grpMap.values());
-        if (batchGroups.length === 0) return { rows: [] };
+        if (batchGroups.length === 0) return Promise.resolve({ rows: [] });
         return syncToSheets('getGrades', { batchGroups, studentIds, allSteps: true });
-      }).then(r => (Array.isArray(r?.rows) ? r.rows : [])).catch(() => []),
+      })().then(r => (Array.isArray(r?.rows) ? r.rows.map(normalizeSheetsGradeRow) : [])).catch(() => []),
+      fetchInStudentChunks(
+        'student_academic_assessments',
+        'student_id, step_level, subject_code, assessment_key, raw_score, target_score, percentage'
+      ),
       fetchInStudentChunks(
         'student_final_examinations',
         'id, student_id, batch_id, exam_date, examiner_name, examiner_fluency, examiner_pronunciation, examiner_idea, examiner_grammar, examiner_total, tutor_name, tutor_fluency, tutor_pronunciation, tutor_grammar, tutor_comprehension, tutor_total, practice_score, practice_predicate, speaking_score, speaking_predicate, vocab_score, vocab_predicate, pronunciation_score, pronunciation_predicate, grammar_score, grammar_predicate, final_score, certificate_predicate, certificate_nis, certificate_month, certificate_year, status, notes'
       ),
-      getStudentEnglishAreaDebtMap()
+      getStudentEnglishAreaDebtMap(),
+      prefetchStudentPhotos(prefetchPhotoRows).catch(() => {})
     ]);
     allAttempts = attRes || [];
     allProgress = progRes || [];
     allAcademicGrades = saaRes || [];
+    allSupabaseAcademic = sbSaaRes || [];
     allFinalExams = sfeRes || [];
     finesDebtMap = sheetsDebtMap || new Map();
-    allFinalExams = sfeRes || [];
   }
 
   const normalizeSlotKey = (rawKey) => {
@@ -469,6 +642,19 @@ export async function renderStudents(area, options = {}) {
     const normKey = normalizeSlotKey(item.exam_key);
     const itemKey = `${item.step_level}:${item.subject_code}:${normKey}`;
     sMap.set(itemKey, item);
+  });
+  (allSupabaseAcademic || []).forEach(item => {
+    if (!item.student_id) return;
+    if (!academicByStudent.has(item.student_id)) academicByStudent.set(item.student_id, new Map());
+    const sMap = academicByStudent.get(item.student_id);
+    const normKey = normalizeSlotKey(item.assessment_key);
+    const itemKey = `${item.step_level}:${item.subject_code}:${normKey}`;
+    if (!sMap.has(itemKey)) {
+      sMap.set(itemKey, normalizeSheetsGradeRow({
+        ...item,
+        exam_key: item.assessment_key
+      }));
+    }
   });
 
   const finalExamsByStudent = new Map();
@@ -628,48 +814,6 @@ export async function renderStudents(area, options = {}) {
     const completionPct = totalAssigned > 0 ? Math.min(100, Math.round((completedTestsCount / totalAssigned) * 100)) : 0;
     const latestAttempt = studentAttempts.sort((a,b) => new Date(b.created_at || 0) - new Date(a.created_at || 0))[0];
 
-    // Authoritative Milestone Progression Engine (Rule 2.7, 2.8 & 2.10)
-    // Academic Score, Grade, and Points are evaluated EXCLUSIVELY from Exams
-    const studentLevelExams = (allTests || []).filter(a => {
-      if (studentLevelId && a.level_id && a.level_id !== studentLevelId) return false;
-      const tProg = a.program_id || classesMap.get(a.class_id)?.program_id;
-      if (tProg && s.program_id && tProg !== s.program_id) return false;
-      return isWeeklyExam(a);
-    });
-
-    const examMapById = new Map(studentLevelExams.map(t => [t.id, t]));
-    const studentExamEntries = [];
-    studentLevelExams.forEach(examTest => {
-      const best = bestByAsm.get(examTest.id);
-      if (best) {
-        studentExamEntries.push({
-          test: examTest,
-          effPoints: best.score,
-          effPct: best.percentage,
-          totalQ: best.totalQuestions
-        });
-      }
-    });
-
-    // Also include any other exam attempts from bestByAsm not in studentLevelExams
-    bestByAsm.forEach((best, asmId) => {
-      if (!examMapById.has(asmId)) {
-        const tObj = testsMap.get(asmId);
-        if (tObj && isWeeklyExam(tObj)) {
-          studentExamEntries.push({
-            test: tObj,
-            effPoints: best.score,
-            effPct: best.percentage,
-            totalQ: best.totalQuestions
-          });
-          examMapById.set(asmId, tObj);
-        }
-      }
-    });
-
-    const hasRemedial = Array.from(bestByAsm.values()).some(b => Boolean(b.attempt?.is_remedial_unlocked || b.attempt?.is_remedial));
-    const hasForgiven = Array.from(bestByAsm.values()).some(b => Boolean(b.attempt?.is_forgiven));
-
     // Determine Student Level Number and Alumni status
     const studentLvlObj = levelsMap.get(studentLevelId);
     const studentLevelNum = studentLvlObj?.level_number != null ? studentLvlObj.level_number : 1;
@@ -688,26 +832,87 @@ export async function renderStudents(area, options = {}) {
       || (s.program_status || '').toUpperCase() === 'COMPLETED'
       || (s.program_status || '').toUpperCase() === 'PROGRAM_COMPLETED';
 
-    // Find all exams required for student's current active level
+    const isCecTenant = !isNonLevel && (
+      String(s.institutions?.name || '').toUpperCase().includes('CEC')
+      || String(s.institutions?.name || '').toUpperCase().includes('CAKE')
+      || /camp/i.test(s.programs?.name || s.batches?.name || '')
+    );
+
+    // Authoritative Milestone Progression Engine (Rule 2.4.1, 2.7, 2.8 & 2.10)
+    // Basic English (1st Step) and GFS (2nd Step) are excluded from CEC grade averages and step promotion.
+    const studentLevelExams = (allTests || []).filter(a => {
+      if (studentLevelId && a.level_id && a.level_id !== studentLevelId) return false;
+      const tProg = a.program_id || classesMap.get(a.class_id)?.program_id;
+      if (tProg && s.program_id && tProg !== s.program_id) return false;
+      if (!isPublishedActiveExam(a)) return false;
+      if (isCecTenant && isExcludedFromCecPromotion(a)) return false;
+      return true;
+    });
+
+    const examMapById = new Map(studentLevelExams.map(t => [t.id, t]));
+    const studentExamEntries = [];
+    studentLevelExams.forEach(examTest => {
+      const best = bestByAsm.get(examTest.id);
+      if (best) {
+        studentExamEntries.push({
+          test: examTest,
+          effPoints: best.score,
+          effPct: best.percentage,
+          totalQ: best.totalQuestions
+        });
+      }
+    });
+
+    // Also include any other eligible exam attempts from bestByAsm not in studentLevelExams
+    bestByAsm.forEach((best, asmId) => {
+      if (!examMapById.has(asmId)) {
+        const tObj = testsMap.get(asmId);
+        if (tObj && isPublishedActiveExam(tObj) && !(isCecTenant && isExcludedFromCecPromotion(tObj))) {
+          studentExamEntries.push({
+            test: tObj,
+            effPoints: best.score,
+            effPct: best.percentage,
+            totalQ: best.totalQuestions
+          });
+          examMapById.set(asmId, tObj);
+        }
+      }
+    });
+
+    const hasRemedial = Array.from(bestByAsm.values()).some(b => Boolean(b.attempt?.is_remedial_unlocked || b.attempt?.is_remedial));
+    const hasForgiven = Array.from(bestByAsm.values()).some(b => Boolean(b.attempt?.is_forgiven));
+
+    // Find all published exams required for student's current active level (excluding Basic English & GFS in CEC)
     const currentLevelExams = (allTests || []).filter(t => {
       const matchLvl = (studentLevelId && t.level_id === studentLevelId) || (t.levels?.level_number === studentLevelNum);
       const tProg = t.program_id || classesMap.get(t.class_id)?.program_id;
       const matchProg = !tProg || !s.program_id || tProg === s.program_id;
-      return matchLvl && matchProg && isWeeklyExam(t);
+      if (!matchLvl || !matchProg || !isPublishedActiveExam(t)) return false;
+      if (isCecTenant && isExcludedFromCecPromotion(t)) return false;
+      return true;
     });
 
     let allCurrentExamsPassed = currentLevelExams.length > 0;
+    let passedCurrentExamsCount = 0;
+    const missingOrFailedExams = [];
     currentLevelExams.forEach(ex => {
       const best = bestByAsm.get(ex.id);
+      const exLabel = ex.shell_code ? `${ex.shell_code} (${ex.title})` : (ex.title || 'Exam');
       if (!best) {
         allCurrentExamsPassed = false;
+        missingOrFailedExams.push(`${exLabel}: Not attempted`);
         return;
       }
       const att = best.attempt;
       const pct = best.percentage;
       const minPass = Number(ex.payload?.min_score || ex.payload?.minimum_required_score || 60);
       const isPassed = pct >= minPass || att?.is_forgiven === true || (Boolean(att?.is_remedial_unlocked || att?.is_remedial) && pct >= 60);
-      if (!isPassed) allCurrentExamsPassed = false;
+      if (isPassed) {
+        passedCurrentExamsCount++;
+      } else {
+        allCurrentExamsPassed = false;
+        missingOrFailedExams.push(`${exLabel}: ${Math.round(pct)}% (< ${minPass}%)`);
+      }
     });
 
     const finesDebt = finesDebtMap.get(s.id) || 0;
@@ -1019,6 +1224,52 @@ export async function renderStudents(area, options = {}) {
       };
     });
 
+    // When a CEC Step has no CBT required exams (e.g., 1st Step where CBT is exclusively Basic English),
+    // evaluate step promotion from the 4 core manual subjects in stepSummaries (Basic English & GFS excluded).
+    const usesManualStepCriteria = isCecTenant && !isAlumni && !isNonLevel && currentLevelExams.length === 0;
+    let finalIsEligibleNext = isEligibleNext;
+    let finalActiveReqCount = currentLevelExams.length;
+    let finalPassedReqCount = passedCurrentExamsCount;
+    let finalMissingOrFailed = missingOrFailedExams;
+    let finalReqTitles = currentLevelExams.map(ex => ex.shell_code ? `${ex.shell_code} (${ex.title})` : (ex.title || 'Exam'));
+    let promoScoreStr = overallScoreStr;
+    let promoScoreColor = overallColor;
+
+    if (usesManualStepCriteria) {
+      const curStepKey = [1, 2, 3].includes(studentLevelNum) ? studentLevelNum : 1;
+      const curSum = stepSummaries[curStepKey] || {};
+      const manualSubjects = [
+        { label: 'Vocabulary', score: curSum.naVocab },
+        { label: 'Storytelling', score: curSum.naStory },
+        { label: 'Grammar', score: curSum.naGram },
+        { label: 'Speaking', score: curSum.naSpeak },
+        ...(curStepKey === 3 ? [{ label: 'Pronunciation', score: curSum.naFourth }] : [])
+      ];
+      finalActiveReqCount = manualSubjects.length;
+      finalPassedReqCount = 0;
+      finalMissingOrFailed = [];
+      let allManualPassed = true;
+      manualSubjects.forEach(subj => {
+        if (subj.score == null || isNaN(subj.score)) {
+          allManualPassed = false;
+          finalMissingOrFailed.push(`${subj.label}: Not graded`);
+        } else if (Number(subj.score) < 60) {
+          allManualPassed = false;
+          finalMissingOrFailed.push(`${subj.label}: ${Math.round(subj.score)}% (< 60%)`);
+        } else {
+          finalPassedReqCount++;
+        }
+      });
+      finalIsEligibleNext = allManualPassed && !(studentLevelNum === 3 && isBlockedByDebt);
+      finalReqTitles = manualSubjects.map(subj => `${subj.label} (Manual Raport ≥ 60%)`);
+      if (promoScoreStr === '—' && curSum.stepAvg != null) {
+        promoScoreStr = `${Math.round(curSum.stepAvg)}%`;
+        promoScoreColor = (typeof getGradeColorByScore === 'function')
+          ? getGradeColorByScore(curSum.stepAvg)
+          : (curSum.stepAvg >= 60 ? (TOPSCORE_COLORS?.D || 'var(--grade-d)') : (TOPSCORE_COLORS?.E || 'var(--grade-e)'));
+      }
+    }
+
     const rowObj = {
       ...s,
       academicMap: sAcademicMap,
@@ -1060,8 +1311,15 @@ export async function renderStudents(area, options = {}) {
       studentLevelNum,
       finesDebt,
       isBlockedByDebt,
-      isEligibleNext,
-      activeLevelExamsCount: currentLevelExams.length,
+      isEligibleNext: finalIsEligibleNext,
+      isCecTenant,
+      usesManualStepCriteria,
+      promoScoreStr,
+      promoScoreColor,
+      activeLevelExamsCount: finalActiveReqCount,
+      passedCurrentExamsCount: finalPassedReqCount,
+      missingOrFailedExams: finalMissingOrFailed,
+      requiredExamTitles: finalReqTitles,
       remediationPending,
       isOrphaned,
       joinDate,
@@ -1090,6 +1348,7 @@ export async function renderStudents(area, options = {}) {
       const sum = stepSummaries[stepNum];
       if (sum) {
         rowObj[`_camp_sum_${stepNum}_avg`] = sum.stepAvg ?? -1;
+        rowObj[`_camp_sum_${stepNum}_grd`] = sum.stepAvg != null && typeof calculateGrade === 'function' ? calculateGrade(sum.stepAvg) : '';
         rowObj[`_camp_sum_${stepNum}_prd`] = sum.predicate ?? '';
         rowObj[`_camp_vcb_${stepNum}_na`] = sum.naVocab ?? -1;
         rowObj[`_camp_stt_${stepNum}_na`] = sum.naStory ?? -1;
@@ -1331,7 +1590,12 @@ export async function renderStudents(area, options = {}) {
       window._alumniFilterProgramId = 'all';
     }
 
-    window._switchAlumniProgram = (progId) => {
+    window._switchAlumniProgram = async (progId) => {
+      if (window._studentRosterPendingEdits && window._studentRosterPendingEdits.size > 0 && typeof window._flushPendingStudentEdits === 'function') {
+        const { savedCount, failedCount } = await window._flushPendingStudentEdits();
+        if (failedCount > 0) showToast(`Saved ${savedCount} student(s), ${failedCount} failed.`, 'warning');
+        else if (savedCount > 0) showToast(`Applied changes for ${savedCount} student${savedCount > 1 ? 's' : ''}`, 'success');
+      }
       window._alumniFilterProgramId = progId;
       window._alumniFilterBatchId = 'all';
       try {
@@ -1424,7 +1688,12 @@ export async function renderStudents(area, options = {}) {
       renderStudents(area, { isAlumniPanel });
     };
 
-    window._switchStudentRosterTab = (tabId) => {
+    window._switchStudentRosterTab = async (tabId) => {
+      if (window._studentRosterPendingEdits && window._studentRosterPendingEdits.size > 0 && typeof window._flushPendingStudentEdits === 'function') {
+        const { savedCount, failedCount } = await window._flushPendingStudentEdits();
+        if (failedCount > 0) showToast(`Saved ${savedCount} student(s), ${failedCount} failed.`, 'warning');
+        else if (savedCount > 0) showToast(`Applied changes for ${savedCount} student${savedCount > 1 ? 's' : ''}`, 'success');
+      }
       if (tabId === 'data') {
         window._studentRosterTab = 'data';
         window._filterBatchStatus = 'active';
@@ -1510,6 +1779,188 @@ export async function renderStudents(area, options = {}) {
 
   `;
 
+  // Track remote database column support to prevent console spam
+  let _dbHasAddressColumns = true;
+
+  // Pending inline edits queue (deferred until Done Editing is clicked)
+  const pendingStudentEdits = new Map();
+  window._studentRosterPendingEdits = pendingStudentEdits;
+  window._isHandlingRosterDoneEditing = false;
+  window._rerenderCurrentStudentRoster = () => renderStudents(area, { isAlumniPanel });
+
+  const ADDRESS_FIELDS = ['province', 'city', 'district', 'village'];
+  const hasAddressField = (obj) => ADDRESS_FIELDS.some(f => Object.prototype.hasOwnProperty.call(obj, f));
+  const clearDemographicFallbackKeys = (studentId, fields) => {
+    try {
+      const fallbackKey = 'topscore_student_demographics_fallback';
+      const cache = JSON.parse(localStorage.getItem(fallbackKey) || '{}');
+      if (cache[studentId]) {
+        fields.forEach(f => { delete cache[studentId][f]; });
+        if (Object.keys(cache[studentId]).length === 0) delete cache[studentId];
+        localStorage.setItem(fallbackKey, JSON.stringify(cache));
+      }
+    } catch (_) {}
+  };
+
+  async function flushPendingStudentEdits() {
+    if (window._isFlushingRosterEdits) return { savedCount: 0, needsRefresh: false, failedCount: 0 };
+    window._isFlushingRosterEdits = true;
+    try {
+      const gridEl = document.getElementById('student-grid-container');
+      if (document.activeElement && gridEl && gridEl.contains(document.activeElement) && typeof document.activeElement.blur === 'function') {
+        document.activeElement.blur();
+      }
+      if (pendingStudentEdits.size === 0) {
+        return { savedCount: 0, needsRefresh: false, failedCount: 0 };
+      }
+
+      const entries = Array.from(pendingStudentEdits.entries());
+      let savedCount = 0;
+      let failedCount = 0;
+      let needsRefresh = false;
+      let anyDbSuccess = false;
+
+      if (typeof showLoading === 'function') showLoading('Saving changes...');
+
+      // 1. Persist any local-only address fallbacks
+      entries.forEach(([studentId, entry]) => {
+        if (entry.localFallback && Object.keys(entry.localFallback).length > 0) {
+          try {
+            const fallbackKey = 'topscore_student_demographics_fallback';
+            const cache = JSON.parse(localStorage.getItem(fallbackKey) || '{}');
+            cache[studentId] = Object.assign(cache[studentId] || {}, entry.localFallback);
+            localStorage.setItem(fallbackKey, JSON.stringify(cache));
+            entry.localFallback = {};
+          } catch (_) {}
+        }
+      });
+
+      // 2. Persist database updates (batching identical status/field payloads to minimize Supabase requests)
+      const dbEntries = entries.filter(([, entry]) => entry.updates && Object.keys(entry.updates).length > 0);
+      if (dbEntries.length > 0) {
+        const sb = await getSupabase();
+        if (!sb) {
+          if (typeof hideLoading === 'function') hideLoading();
+          showToast('Database connection failed while saving changes.', 'error');
+          return { savedCount: 0, needsRefresh: false, failedCount: dbEntries.length };
+        }
+
+        const batchGroups = new Map();
+        const individualEntries = [];
+
+        for (const [studentId, entry] of dbEntries) {
+          const upd = { ...entry.updates };
+          if (upd.pin) {
+            individualEntries.push([studentId, entry, upd]);
+          } else {
+            const sig = JSON.stringify(Object.keys(upd).sort().map(k => [k, upd[k]]));
+            if (!batchGroups.has(sig)) batchGroups.set(sig, { upd, items: [] });
+            batchGroups.get(sig).items.push([studentId, entry]);
+          }
+        }
+
+        for (const { upd, items } of batchGroups.values()) {
+          const ids = items.map(([id]) => id);
+          const { error } = await sb.from('students').update(upd).in('id', ids);
+          if (!error) {
+            anyDbSuccess = true;
+            savedCount += items.length;
+            for (const [id, entry] of items) {
+              if (entry.needsRefresh) needsRefresh = true;
+              clearDemographicFallbackKeys(id, Object.keys(upd));
+              if (hasAddressField(upd)) _dbHasAddressColumns = true;
+              pendingStudentEdits.delete(id);
+            }
+          } else {
+            for (const [id, entry] of items) {
+              individualEntries.push([id, entry, { ...upd }]);
+            }
+          }
+        }
+
+        for (const [studentId, entry, upd] of individualEntries) {
+          if (upd.pin) {
+            upd.pin_hash = await sha256(upd.pin);
+          }
+          let { error } = await sb.from('students').update(upd).eq('id', studentId);
+          if (error && error.message && error.message.includes('pin') && upd.pin) {
+            const hashOnly = { ...upd };
+            delete hashOnly.pin;
+            const retry = await sb.from('students').update(hashOnly).eq('id', studentId);
+            if (!retry.error) error = null;
+          }
+          if (!error) {
+            anyDbSuccess = true;
+            savedCount += 1;
+            if (entry.needsRefresh) needsRefresh = true;
+            clearDemographicFallbackKeys(studentId, Object.keys(upd));
+            if (hasAddressField(upd)) _dbHasAddressColumns = true;
+            pendingStudentEdits.delete(studentId);
+          } else if (error.message && (error.message.includes('column') || error.code === 'PGRST204') && hasAddressField(upd)) {
+            _dbHasAddressColumns = false;
+            const nonAddrUpd = {};
+            const addrCache = {};
+            for (const [k, v] of Object.entries(upd)) {
+              if (ADDRESS_FIELDS.includes(k)) addrCache[k] = v;
+              else nonAddrUpd[k] = v;
+            }
+            try {
+              const fallbackKey = 'topscore_student_demographics_fallback';
+              const cache = JSON.parse(localStorage.getItem(fallbackKey) || '{}');
+              cache[studentId] = Object.assign(cache[studentId] || {}, addrCache);
+              localStorage.setItem(fallbackKey, JSON.stringify(cache));
+            } catch (_) {}
+            if (Object.keys(nonAddrUpd).length > 0) {
+              const retryNonAddr = await sb.from('students').update(nonAddrUpd).eq('id', studentId);
+              if (!retryNonAddr.error) {
+                anyDbSuccess = true;
+                savedCount += 1;
+                if (entry.needsRefresh) needsRefresh = true;
+                pendingStudentEdits.delete(studentId);
+              } else {
+                failedCount += 1;
+                console.error('Failed to save student edit:', studentId, retryNonAddr.error);
+              }
+            } else {
+              savedCount += 1;
+              pendingStudentEdits.delete(studentId);
+            }
+          } else {
+            failedCount += 1;
+            console.error('Failed to save student edit:', studentId, error);
+          }
+        }
+      } else {
+        for (const [studentId] of entries) {
+          savedCount += 1;
+          pendingStudentEdits.delete(studentId);
+        }
+      }
+
+      if (anyDbSuccess) {
+        clearAdminCache('students');
+      }
+
+      if (gridEl) {
+        gridEl.querySelectorAll('td[data-pending-edit="true"]').forEach(td => {
+          const ctrl = td.querySelector('[data-id]');
+          const sid = ctrl?.dataset?.id;
+          if (!sid || !pendingStudentEdits.has(sid)) {
+            delete td.dataset.pendingEdit;
+            td.style.background = '';
+            td.style.boxShadow = '';
+          }
+        });
+      }
+
+      if (typeof hideLoading === 'function') hideLoading();
+      return { savedCount, needsRefresh, failedCount };
+    } finally {
+      window._isFlushingRosterEdits = false;
+    }
+  }
+  window._flushPendingStudentEdits = flushPendingStudentEdits;
+
   // ── Canonical Bottom Infobar (single sub-panel, always visible) ──────────────
   function syncStudentRosterBottomInfobar() {
     if (typeof window.setBottomInfobar !== 'function') return;
@@ -1557,11 +2008,12 @@ export async function renderStudents(area, options = {}) {
       : 'Click to view promotion requirements and pending exam progress';
 
     const isEditOn = typeof window.getGlobalEditMode === 'function' ? window.getGlobalEditMode() : false;
+    const pendingCount = pendingStudentEdits.size;
     const editBtnStyle = isEditOn
       ? 'height:30px !important;min-height:30px !important;max-height:30px !important;line-height:30px !important;padding:0 10px !important;font-size:12px !important;font-weight:700;border-radius:4px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;background:#38bdf8;border:1px solid #38bdf8;color:#090d16;box-shadow:0 0 10px rgba(56,189,248,0.45);transition:all 0.15s ease;'
       : 'height:30px !important;min-height:30px !important;max-height:30px !important;line-height:30px !important;padding:0 10px !important;font-size:12px !important;font-weight:700;border-radius:4px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;background:transparent;border:1px solid #38bdf8;color:#38bdf8;transition:all 0.15s ease;';
     const editBtnLabel = isEditOn
-      ? `${getSvgIcon('check-circle', 14)} Done Editing`
+      ? `${getSvgIcon('check-circle', 14)} Done Editing${pendingCount > 0 ? ` (${pendingCount})` : ''}`
       : `${getSvgIcon('edit', 14)} Edit Mode`;
 
     const rightHtml = `<div style="display:inline-flex;align-items:center;gap:8px;overflow-y:hidden;">
@@ -1585,26 +2037,63 @@ export async function renderStudents(area, options = {}) {
     // Direct synchronous button bindings (No requestAnimationFrame async gap)
     const toggleEditBtn = document.getElementById('btn-toggle-roster-edit-mode');
     if (toggleEditBtn) {
-      toggleEditBtn.onclick = () => {
+      toggleEditBtn.onclick = async () => {
         if (document.activeElement && typeof document.activeElement.blur === 'function') {
           document.activeElement.blur();
         }
-        if (typeof window.toggleGlobalEditMode === 'function') {
+        const isCurrentlyEditOn = typeof window.getGlobalEditMode === 'function' ? window.getGlobalEditMode() : false;
+        if (isCurrentlyEditOn) {
+          window._isHandlingRosterDoneEditing = true;
+          try {
+            const { savedCount, needsRefresh, failedCount } = await flushPendingStudentEdits();
+            if (failedCount === 0 && typeof window.toggleGlobalEditMode === 'function') {
+              window.toggleGlobalEditMode();
+            }
+            syncStudentRosterBottomInfobar();
+            if (failedCount > 0) {
+              showToast(`Saved ${savedCount} student(s), ${failedCount} failed. Fix or retry Done Editing.`, 'warning');
+            } else if (savedCount > 0) {
+              showToast(`Applied changes for ${savedCount} student${savedCount > 1 ? 's' : ''}`, 'success');
+            } else {
+              showToast('Master Edit Mode OFF', 'success');
+            }
+            if (failedCount === 0 && (needsRefresh || window._studentRosterTab === 'raport')) {
+              renderStudents(area, { isAlumniPanel });
+            }
+          } finally {
+            window._isHandlingRosterDoneEditing = false;
+          }
+        } else if (typeof window.toggleGlobalEditMode === 'function') {
           const newState = window.toggleGlobalEditMode();
           syncStudentRosterBottomInfobar();
           showToast(newState ? 'Master Edit Mode ON (Inline Excel Grid)' : 'Master Edit Mode OFF', newState ? 'info' : 'success');
-          // If turning OFF edit mode in Raport view, refresh table to recalculate aggregated totals
-          if (!newState && window._studentRosterTab === 'raport') {
-            renderStudents(area, { isAlumniPanel });
-          }
         }
       };
     }
 
     if (!window._rosterEditModeListenerBound) {
       window._rosterEditModeListenerBound = true;
-      window.addEventListener('admin-edit-mode-changed', () => {
-        syncStudentRosterBottomInfobar();
+      window.addEventListener('admin-edit-mode-changed', async (ev) => {
+        if (typeof window._syncStudentRosterBottomInfobar === 'function') {
+          window._syncStudentRosterBottomInfobar();
+        }
+        if (ev?.detail?.active === false && !window._isHandlingRosterDoneEditing) {
+          const hasPending = window._studentRosterPendingEdits && window._studentRosterPendingEdits.size > 0;
+          if (hasPending && typeof window._flushPendingStudentEdits === 'function') {
+            const { savedCount, needsRefresh, failedCount } = await window._flushPendingStudentEdits();
+            if (typeof window._syncStudentRosterBottomInfobar === 'function') {
+              window._syncStudentRosterBottomInfobar();
+            }
+            if (failedCount > 0) {
+              showToast(`Saved ${savedCount} student(s), ${failedCount} failed.`, 'warning');
+            } else if (savedCount > 0) {
+              showToast(`Applied changes for ${savedCount} student${savedCount > 1 ? 's' : ''}`, 'success');
+            }
+            if ((needsRefresh || window._studentRosterTab === 'raport') && typeof window._rerenderCurrentStudentRoster === 'function') {
+              window._rerenderCurrentStudentRoster();
+            }
+          }
+        }
       });
     }
 
@@ -1657,6 +2146,7 @@ export async function renderStudents(area, options = {}) {
       };
     }
   }
+  window._syncStudentRosterBottomInfobar = syncStudentRosterBottomInfobar;
   syncStudentRosterBottomInfobar();
 
   // Bind Buttons
@@ -1843,10 +2333,7 @@ export async function renderStudents(area, options = {}) {
       <div style="background:var(--fm-bg-panel, #0F172A);border:1px solid var(--clr-border);border-radius:14px;width:100%;max-width:820px;max-height:85vh;display:flex;flex-direction:column;box-shadow:0 20px 40px rgba(0,0,0,0.6);overflow:hidden;">
         <div style="padding:1.25rem 1.5rem;border-bottom:1px solid var(--clr-border);display:flex;justify-content:space-between;align-items:center;background:rgba(255,255,255,0.02);">
           <div class="d-flex align-center gap-3">
-            ${rec.photo_url
-              ? `<img src="${rec.photo_url}" onerror="this.onerror=null;this.src='${generateAvatarDataUri(rec.displayName || rec.name, rec.gender)}';" style="width:40px;height:40px;border-radius:50%;object-fit:cover;border:1px solid var(--clr-border);">`
-              : `<img src="${generateAvatarDataUri(rec.displayName || rec.name, rec.gender)}" style="width:40px;height:40px;border-radius:50%;object-fit:cover;border:1px solid var(--clr-border);">`
-            }
+            ${renderStudentAvatarImg(rec.photo_url, rec.displayName || rec.name, rec.gender, 'width:40px;height:40px;border-radius:50%;object-fit:cover;border:1px solid var(--clr-border);')}
             <div>
               <h3 style="margin:0;font-size: 16px;color:var(--clr-text-1);">${escapeHtml(rec.displayName || rec.name)}</h3>
               <div class="text-xs text-muted" style="margin-top:2px;font-size:12px;">
@@ -2199,7 +2686,9 @@ export async function renderStudents(area, options = {}) {
             batch: rec?.batchName || '',
             studentIds: [studentId]
           })
-        ).then(r => ({ data: Array.isArray(r?.rows) ? r.rows : [] })).catch(() => ({ data: [] })),
+        ).then(r => ({
+          data: Array.isArray(r?.rows) ? r.rows.map(normalizeSheetsGradeRow) : []
+        })).catch(() => ({ data: [] })),
         sb.from('student_final_examinations')
           .select('*')
           .eq('student_id', studentId)
@@ -3131,10 +3620,7 @@ export async function renderStudents(area, options = {}) {
               <div class="student-profile-panel profile-cv-card profile-cv-hero" style="background: #f8fafc; border: 1.5px solid #cbd5e1; border-radius: 8px; padding: 20px 20px; margin-bottom: 20px; box-shadow: 0 2px 6px rgba(0,0,0,0.03); display: flex; gap: 20px; align-items: flex-start;">
                 <!-- Foto Siswa: Ukuran Tinggi Mengikuti Kolom Teks Secara Dinamis (Rasio 3:4) -->
                 <div id="raport-student-photo-box" style="height: 220px; width: 165px; border-radius: 8px; overflow: hidden; border: 2.5px solid #cbd5e1; flex-shrink: 0; background: #ffffff; box-shadow: 0 4px 12px rgba(0,0,0,0.08); display: flex; align-items: center; justify-content: center; position: relative;">
-                  ${rec.photo_url
-                    ? `<img src="${rec.photo_url}" onerror="this.onerror=null;this.src='${generateAvatarDataUri(rec.displayName || rec.name, rec.gender)}';" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; display: block;">`
-                    : `<img src="${generateAvatarDataUri(rec.displayName || rec.name, rec.gender)}" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; display: block;">`
-                  }
+                  ${renderStudentAvatarImg(rec.photo_url, rec.displayName || rec.name, rec.gender, 'position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; display: block;')}
                 </div>
 
                 <!-- Stacked Biodata Rows: Rapat, Rapi & Berbaris Atas ke Bawah (Zero Gap Buatan) -->
@@ -4025,75 +4511,7 @@ export async function renderStudents(area, options = {}) {
 
     const cols = [];
 
-    // 1. 4th Subject (Basic English [Step 1] / GFS [Step 2] / Pronunciation [Step 3]) - Di Kiri Kolom Vocab
-    ['EX-1', 'EX-2'].forEach((exLabel, idx) => {
-      const uKey = `U${idx + 1}`;
-      cols.push({
-        key: `_camp_fourth_${sNum}_${uKey.toLowerCase()}`,
-        label: exLabel,
-        shortLabel: exLabel,
-        microLabel: exLabel,
-        subSubLabel: `${fourthMin}/${fourthTarget}`,
-        headerTitle: `${fourthCode} ${exLabel} (Min ${fourthMin} / Max ${fourthTarget})`,
-        sortable: true,
-        align: 'center',
-        width: '62px',
-        minWidth: '58px',
-        render: (row) => {
-          const itm = row.academicMap?.get(`${sNum}:${fourthCode}:${uKey}`);
-          const raw = itm?.raw_score != null ? itm.raw_score : '';
-          const pct = itm?.percentage != null ? itm.percentage : (raw !== '' ? (raw / fourthTarget) * 100 : null);
-          const displayVal = raw !== '' ? raw : '—';
-          const color = pct != null && typeof getGradeColorByScore === 'function' ? getGradeColorByScore(pct) : 'var(--clr-text-3)';
-          return `
-            <div class="student-cell-view" style="display:flex;align-items:center;justify-content:center;">
-              <span style="font-size:12px;font-weight:600;color:${color} !important;font-variant-numeric:tabular-nums;" title="${fourthCode} ${exLabel}: ${displayVal} / ${fourthTarget} (${pct != null ? Math.round(pct) + '%' : '—'})">${displayVal}</span>
-            </div>
-            <input type="number"
-              class="student-inline-input student-inline-academic-input text-center"
-              data-student-id="${row.id}"
-              data-batch-id="${row.batch_id || ''}"
-              data-step="${sNum}"
-              data-subject="${fourthCode}"
-              data-type="PERIODIC_EXAM"
-              data-key="${uKey}"
-              data-target="${fourthTarget}"
-              min="0"
-              max="${fourthTarget}"
-              step="1"
-              value="${raw}"
-              placeholder="—"
-              onclick="event.stopPropagation();">
-          `;
-        }
-      });
-    });
-    // 4th Subject SCORE
-    cols.push({
-      key: `_camp_fourth_${sNum}_na`,
-      label: 'SCORE',
-      shortLabel: 'SCORE',
-      microLabel: 'SCORE',
-      headerTitle: `${fourthCode} Final Score (SCORE)`,
-      className: 'super-hdr-divider',
-      sortable: true,
-      align: 'center',
-      width: '55px',
-      minWidth: '50px',
-      render: (row) => {
-        const na = row.stepSummaries?.[sNum]?.naFourth;
-        const displayVal = na != null ? Math.round(na) : '—';
-        const color = na != null && typeof getGradeColorByScore === 'function' ? getGradeColorByScore(na) : 'var(--clr-text-3)';
-        return `
-          <div class="student-cell-view" style="display:flex;align-items:center;justify-content:center;">
-            <span style="font-size:12px;font-weight:700;color:${color} !important;font-variant-numeric:tabular-nums;" title="${fourthCode} SCORE: ${displayVal}%">${displayVal}</span>
-          </div>
-          <div class="student-inline-input text-center text-muted" style="display:none;font-size: 12px;line-height:30px;">${displayVal}</div>
-        `;
-      }
-    });
-
-    // 2. Vocabulary (6 cols: PT, W1, W2, W3, W4, NA)
+    // 1. Vocabulary (6 cols: PT, EX-1, EX-2, EX-3, EX-4, SCORE)
     cols.push({
       key: `_camp_vcb_${sNum}_pt`,
       label: 'PT',
@@ -4490,7 +4908,75 @@ export async function renderStudents(area, options = {}) {
       }
     });
 
-    // 6. Step Summary (2 cols: AVG, PRD)
+    // 5. 5th Class (Basic English [Step 1] / GFS [Step 2] / Pronunciation [Step 3]) - Di Kanan Kolom Speaking
+    ['EX-1', 'EX-2'].forEach((exLabel, idx) => {
+      const uKey = `U${idx + 1}`;
+      cols.push({
+        key: `_camp_fourth_${sNum}_${uKey.toLowerCase()}`,
+        label: exLabel,
+        shortLabel: exLabel,
+        microLabel: exLabel,
+        subSubLabel: `${fourthMin}/${fourthTarget}`,
+        headerTitle: `${fourthCode} ${exLabel} (Min ${fourthMin} / Max ${fourthTarget})`,
+        sortable: true,
+        align: 'center',
+        width: '62px',
+        minWidth: '58px',
+        render: (row) => {
+          const itm = row.academicMap?.get(`${sNum}:${fourthCode}:${uKey}`);
+          const raw = itm?.raw_score != null ? itm.raw_score : '';
+          const pct = itm?.percentage != null ? itm.percentage : (raw !== '' ? (raw / fourthTarget) * 100 : null);
+          const displayVal = raw !== '' ? raw : '—';
+          const color = pct != null && typeof getGradeColorByScore === 'function' ? getGradeColorByScore(pct) : 'var(--clr-text-3)';
+          return `
+            <div class="student-cell-view" style="display:flex;align-items:center;justify-content:center;">
+              <span style="font-size:12px;font-weight:600;color:${color} !important;font-variant-numeric:tabular-nums;" title="${fourthCode} ${exLabel}: ${displayVal} / ${fourthTarget} (${pct != null ? Math.round(pct) + '%' : '—'})">${displayVal}</span>
+            </div>
+            <input type="number"
+              class="student-inline-input student-inline-academic-input text-center"
+              data-student-id="${row.id}"
+              data-batch-id="${row.batch_id || ''}"
+              data-step="${sNum}"
+              data-subject="${fourthCode}"
+              data-type="PERIODIC_EXAM"
+              data-key="${uKey}"
+              data-target="${fourthTarget}"
+              min="0"
+              max="${fourthTarget}"
+              step="1"
+              value="${raw}"
+              placeholder="—"
+              onclick="event.stopPropagation();">
+          `;
+        }
+      });
+    });
+    // 5th Class SCORE
+    cols.push({
+      key: `_camp_fourth_${sNum}_na`,
+      label: 'SCORE',
+      shortLabel: 'SCORE',
+      microLabel: 'SCORE',
+      headerTitle: `${fourthCode} Final Score (SCORE)`,
+      className: 'super-hdr-divider',
+      sortable: true,
+      align: 'center',
+      width: '55px',
+      minWidth: '50px',
+      render: (row) => {
+        const na = row.stepSummaries?.[sNum]?.naFourth;
+        const displayVal = na != null ? Math.round(na) : '—';
+        const color = na != null && typeof getGradeColorByScore === 'function' ? getGradeColorByScore(na) : 'var(--clr-text-3)';
+        return `
+          <div class="student-cell-view" style="display:flex;align-items:center;justify-content:center;">
+            <span style="font-size:12px;font-weight:700;color:${color} !important;font-variant-numeric:tabular-nums;" title="${fourthCode} SCORE: ${displayVal}%">${displayVal}</span>
+          </div>
+          <div class="student-inline-input text-center text-muted" style="display:none;font-size: 12px;line-height:30px;">${displayVal}</div>
+        `;
+      }
+    });
+
+    // 6. Step Summary (3 cols: AVG, GRD, PRD — synced with Google Sheets Step Grades)
     cols.push({
       key: `_camp_sum_${sNum}_avg`,
       label: 'AVG',
@@ -4510,6 +4996,28 @@ export async function renderStudents(area, options = {}) {
             <span style="font-size:12px;font-weight:700;color:${color} !important;font-variant-numeric:tabular-nums;" title="Step ${sNum} Average: ${avg != null ? avg : '—'}">${displayVal}</span>
           </div>
           <div class="student-inline-input text-center text-muted" style="display:none;font-size: 12px;line-height:30px;">${displayVal}</div>
+        `;
+      }
+    });
+    cols.push({
+      key: `_camp_sum_${sNum}_grd`,
+      label: 'GRD',
+      shortLabel: 'GRD',
+      microLabel: 'GRD',
+      headerTitle: `Step ${sNum} Grade`,
+      sortable: true,
+      align: 'center',
+      width: '48px',
+      minWidth: '44px',
+      render: (row) => {
+        const avg = row.stepSummaries?.[sNum]?.stepAvg;
+        const grd = avg != null && typeof calculateGrade === 'function' ? calculateGrade(avg) : '—';
+        const color = avg != null && typeof getGradeColorByScore === 'function' ? getGradeColorByScore(avg) : 'var(--clr-text-3)';
+        return `
+          <div class="student-cell-view" style="display:flex;align-items:center;justify-content:center;">
+            <span style="font-size:12px;font-weight:800;color:${color} !important;" title="Step ${sNum} Grade: ${grd}">${grd}</span>
+          </div>
+          <div class="student-inline-input text-center text-muted" style="display:none;font-size: 12px;line-height:30px;">${grd}</div>
         `;
       }
     });
@@ -4964,10 +5472,10 @@ export async function renderStudents(area, options = {}) {
       };
 
       return [
-        buildThemeExamCol('A', '1', 'Exam 1', false),
-        buildThemeExamCol('B', '2', 'Exam 2', false),
-        buildThemeExamCol('C', '3', 'Exam 3', false),
-        buildThemeExamCol('D', '4', 'Exam 4', true)
+        buildThemeExamCol('A', '1', 'EX-1', false),
+        buildThemeExamCol('B', '2', 'EX-2', false),
+        buildThemeExamCol('C', '3', 'EX-3', false),
+        buildThemeExamCol('D', '4', 'EX-4', true)
       ];
     } else {
       // Dynamic columns for discrete tests (e.g. Evnikom Vocabulary, Sheraton Vocabulary)
@@ -5104,10 +5612,10 @@ export async function renderStudents(area, options = {}) {
         style: shStyle
       });
 
-      // Group 7: SECURITY (Colspan 2: PIN & STATUS)
+      // Group 7: SECURITY (Colspan 1: STATUS — PIN omitted in Final Exam)
       sh.push({
         label: 'SECURITY',
-        colSpan: 2,
+        colSpan: 1,
         className: 'super-hdr super-hdr-security',
         style: shStyle
       });
@@ -5122,15 +5630,7 @@ export async function renderStudents(area, options = {}) {
         style: shStyle
       });
 
-      // Group 2: 4TH SUBJECT (Basic English / GFS / Pronunciation - Di Kiri Kolom Vocab)
-      sh.push({
-        label: fourthName,
-        colSpan: 3,
-        className: 'super-hdr super-hdr-class super-hdr-divider',
-        style: shStyle
-      });
-
-      // Group 3: VOCABULARY (Colspan 6: PT, W1, W2, W3, W4, NA)
+      // Group 2: VOCABULARY (Colspan 6: PT, EX-1, EX-2, EX-3, EX-4, SCORE)
       sh.push({
         label: 'VOCABULARY',
         colSpan: 6,
@@ -5138,7 +5638,7 @@ export async function renderStudents(area, options = {}) {
         style: shStyle
       });
 
-      // Group 4: STORYTELLING (Colspan 5: W1, W2, W3, W4, NA)
+      // Group 3: STORYTELLING (Colspan 5: EX-1, EX-2, EX-3, EX-4, SCORE)
       sh.push({
         label: 'STORYTELLING',
         colSpan: 5,
@@ -5146,7 +5646,7 @@ export async function renderStudents(area, options = {}) {
         style: shStyle
       });
 
-      // Group 5: GRAMMAR (Colspan 4: PT, U1, U2, NA)
+      // Group 4: GRAMMAR (Colspan 4: PT, EX-1, EX-2, SCORE)
       sh.push({
         label: 'GRAMMAR',
         colSpan: 4,
@@ -5154,7 +5654,7 @@ export async function renderStudents(area, options = {}) {
         style: shStyle
       });
 
-      // Group 6: SPEAKING (Colspan: Step 1 = 5 [PT, U1, U2, PR, NA], Step 2 = 4 [PT, U1, U2, NA], Step 3 = 5 [PT, U1, U2, U3, NA])
+      // Group 5: SPEAKING (Colspan: Step 1 = 5, Step 2 = 4, Step 3 = 5)
       const spkColSpan = (pageNum === 2 ? 3 : 4) + 1;
       sh.push({
         label: 'SPEAKING',
@@ -5163,18 +5663,26 @@ export async function renderStudents(area, options = {}) {
         style: shStyle
       });
 
-      // Group 7: STEP SUMMARY (Colspan 2: AVG, PRD)
+      // Group 6: 5th Class (Basic English / GFS / Pronunciation - Di Kanan Kolom Speaking)
+      sh.push({
+        label: fourthName,
+        colSpan: 3,
+        className: 'super-hdr super-hdr-class super-hdr-divider',
+        style: shStyle
+      });
+
+      // Group 7: STEP SUMMARY (Colspan 3: AVG, GRD, PRD)
       sh.push({
         label: 'STEP SUMMARY',
-        colSpan: 2,
+        colSpan: 3,
         className: 'super-hdr super-hdr-overall super-hdr-divider',
         style: shStyle
       });
 
-      // Group 8: SECURITY (Colspan 2: PIN & STATUS)
+      // Group 8: SECURITY (Colspan 1: STATUS — PIN omitted in Raport)
       sh.push({
         label: 'SECURITY',
-        colSpan: 2,
+        colSpan: 1,
         className: 'super-hdr super-hdr-security',
         style: shStyle
       });
@@ -5215,26 +5723,26 @@ export async function renderStudents(area, options = {}) {
         style: shStyle
       });
 
-      // Group 4: SECURITY (Colspan 2: PIN & STATUS)
+      // Group 4: SECURITY (Colspan 1: STATUS — PIN omitted in Raport)
       sh.push({
         label: 'SECURITY',
-        colSpan: 2,
+        colSpan: 1,
         className: 'super-hdr super-hdr-security',
         style: shStyle
       });
     } else {
-      // Group 1: STUDENTS DATA (Colspan 4: Level, Photo, Gender, Name)
+      // Group 1: STUDENTS DATA (Colspan 3: Level, Photo, Name)
       sh.push({
         label: 'STUDENTS DATA',
-        colSpan: 4,
+        colSpan: 3,
         className: 'super-hdr super-hdr-identity super-hdr-students-data super-hdr-divider',
         style: shStyle
       });
 
-      // Group 2: DEMOGRAPHIC (Colspan 4: Birthplace, DOB, Age, Education)
+      // Group 2: DEMOGRAPHIC (Colspan 5: Gender, Birthplace, DOB, Age, Education)
       sh.push({
         label: 'DEMOGRAPHIC',
-        colSpan: 4,
+        colSpan: 5,
         className: 'super-hdr super-hdr-demographic super-hdr-divider',
         style: shStyle
       });
@@ -5551,8 +6059,8 @@ export async function renderStudents(area, options = {}) {
         className: 'col-narrow-header',
         sortable: true,
         align: 'center',
-        width: '46px',
-        minWidth: '42px',
+        width: '42px',
+        minWidth: '40px',
         render: (row) => {
           const isLvlX = row.isAlumni || isAlumniPanel || row.studentLevelNum === 99 || (row.levelName && (row.levelName.toLowerCase() === 'alumni' || row.levelName.toUpperCase() === 'X'));
           const isNonLvl = !isLvlX && (row.studentLevelNum === 0 || (row.levelName && (row.levelName.toLowerCase() === 'non-level' || row.levelName === '0' || row.levelName === '—' || row.levelName === '-')));
@@ -5617,50 +6125,20 @@ export async function renderStudents(area, options = {}) {
         className: 'col-narrow-header',
         sortable: false,
         align: 'center',
-        width: '46px',
-        minWidth: '42px',
+        width: '42px',
+        minWidth: '40px',
         render: (row) => {
           const cachedPhoto = getCachedStudentPhoto(row.id);
-          const avatarUri = cachedPhoto || row.photo_url || generateAvatarDataUri(row.displayName || row.name, row.gender);
           return `
             <div style="display:flex;align-items:center;justify-content:center;cursor:pointer;"
                  onclick="event.stopPropagation();if(typeof window.showStudentDossierModal==='function')window.showStudentDossierModal('${row.id}');"
                  title="Click to view official academic report (A4 Dossier)">
-              <img data-stu-pic-id="${row.id}" src="${avatarUri}" onerror="this.onerror=null;this.src='${generateAvatarDataUri(row.displayName || row.name, row.gender)}';"
-                   style="width:30px;height:30px;border-radius:50%;object-fit:cover;border:1px solid var(--clr-border);">
+              ${renderStudentAvatarImg(cachedPhoto || row.photo_url, row.displayName || row.name, row.gender, 'width:30px;height:30px;border-radius:50%;object-fit:cover;border:1px solid var(--clr-border);', `data-stu-pic-id="${escapeHtml(row.id)}"`)}
             </div>
           `;
         }
       },
-      // 3. Gender (Mister / Miss, Placed Before Name After Photo, Data View Only, Inline Editable in Edit Mode)
-      ...((!isRaportView && !isFinalExamView) ? [{
-        key: 'gender',
-        label: 'GENDER',
-        shortLabel: 'SEX',
-        microLabel: 'SEX',
-        headerTitle: 'GENDER',
-        sortable: true,
-        align: 'center',
-        width: '68px',
-        minWidth: '64px',
-        render: (row) => {
-          const g = (row.gender || '').trim().toLowerCase();
-          const isM = g === 'male' || g === 'm';
-          const isF = g === 'female' || g === 'f';
-          const titleText = isM ? 'Male' : (isF ? 'Female' : '—');
-          const titleColor = (isM || isF) ? 'var(--admin-text-main, #f8fafc)' : 'var(--clr-text-3)';
-          return `
-            <div class="student-cell-view" style="white-space:nowrap !important;">
-              <span style="color:${titleColor};font-size: 12px;font-weight:var(--fw-body, 400);">${titleText}</span>
-            </div>
-            <select class="student-inline-select student-gender-select" data-id="${row.id}" data-field="gender" onclick="event.stopPropagation();">
-              <option value="male" ${isM ? 'selected' : ''}>Male</option>
-              <option value="female" ${isF ? 'selected' : ''}>Female</option>
-            </select>
-          `;
-        }
-      }] : []),
-      // 4. Name (Flex Primary Column — absorbs all remaining container width, min 200px)
+      // 3. Name (Flex Primary Column — absorbs all remaining container width, min 255px for Repeat/Alumni tags)
       // Canonical key: 'name' aliased to sortName for Datagrid sorting
       {
         key: 'sortName',
@@ -5668,19 +6146,19 @@ export async function renderStudents(area, options = {}) {
         className: 'super-hdr-divider',
         sortable: true,
         align: 'left',
-        minWidth: '200px',
+        minWidth: '255px',
         render: (row) => {
           const cleanBatch = (row.batchName || '').replace(/^batch\s*/i, '').trim();
           const cleanOrigBatch = (row.originalBatchName || '').replace(/^batch\s*/i, '').trim();
-          const alumniText = cleanBatch && cleanBatch !== '—' && cleanBatch !== '— No Batch —' ? `(Alumni - ${cleanBatch})` : `(Alumni)`;
-          const repeatText = cleanOrigBatch && cleanOrigBatch !== '—' ? `(Repeat - ${cleanOrigBatch})` : `(Repeat)`;
+          const alumniText = cleanBatch && cleanBatch !== '—' && cleanBatch !== '— No Batch —' ? `- Alumni ${cleanBatch}` : `- Alumni`;
+          const repeatText = cleanOrigBatch && cleanOrigBatch !== '—' ? `- Repeat ${cleanOrigBatch}` : `- Repeat`;
 
           return `
-            <div class="student-cell-view" style="cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"
+            <div class="student-cell-view" style="cursor:pointer;white-space:nowrap;"
                  onclick="event.stopPropagation();if(typeof window.showStudentDossierModal==='function')window.showStudentDossierModal('${row.id}');"
                  title="${escapeHtml(row.displayName)}&#10;Click to view official academic report (A4 Dossier)">
               ${renderSmartStudentName(row.displayName, { nickname: row.nickname || '', style: 'color:var(--clr-text-1);font-weight:400;font-size:12px;flex:0 1 auto;min-width:0;' })}
-              ${row.isRepeat ? `<span style="white-space:nowrap;margin-left:6px;font-size:12px;font-weight:var(--fw-strong, 600);color:var(--repeat-tag-color, #38bdf8);text-shadow:none;">${escapeHtml(repeatText)}</span>` : (row.isAlumni ? `<span style="white-space:nowrap;margin-left:6px;font-size:12px;font-weight:var(--fw-strong, 600);color:var(--grade-star, #a855f7);text-shadow:none;">${escapeHtml(alumniText)}</span>` : '')}
+              ${row.isRepeat ? `<span style="white-space:nowrap;margin-left:6px;font-size:12px;font-weight:var(--fw-strong, 600);color:var(--repeat-tag-color, #38bdf8);text-shadow:none;">${escapeHtml(repeatText)}</span>` : (row.isAlumni ? `<span style="white-space:nowrap;margin-left:6px;font-size:12px;font-weight:var(--fw-strong, 600);color:var(--alumni-tag-color, #a855f7);text-shadow:none;">${escapeHtml(alumniText)}</span>` : '')}
               ${!isAlumniPanel && row.isOrphaned ? `<span style="margin-left:6px;font-size:12px;font-weight:600;color:var(--grade-e);text-shadow:none;">(Disconnected)</span>` : ''}
               ${row.remediationPending ? `<span style="white-space:nowrap;margin-left:6px;font-size:12px;font-weight:600;color:var(--grade-c);text-shadow:none;">(Remediation)</span>` : ''}
             </div>
@@ -5690,6 +6168,34 @@ export async function renderStudents(area, options = {}) {
       },
       // Demographic & Address Columns (Data View Only)
       ...((!isRaportView && !isFinalExamView) ? [
+        // 4. Gender (Sex — Under DEMOGRAPHIC category, Inline Editable in Edit Mode)
+        {
+          key: 'gender',
+          label: 'GENDER',
+          shortLabel: 'SEX',
+          microLabel: 'SEX',
+          headerTitle: 'GENDER',
+          sortable: true,
+          align: 'center',
+          width: '58px',
+          minWidth: '54px',
+          render: (row) => {
+            const g = (row.gender || '').trim().toLowerCase();
+            const isM = g === 'male' || g === 'm';
+            const isF = g === 'female' || g === 'f';
+            const titleText = isM ? 'Male' : (isF ? 'Female' : '—');
+            const titleColor = (isM || isF) ? 'var(--admin-text-main, #f8fafc)' : 'var(--clr-text-3)';
+            return `
+              <div class="student-cell-view" style="white-space:nowrap !important;">
+                <span style="color:${titleColor};font-size: 12px;font-weight:var(--fw-body, 400);">${titleText}</span>
+              </div>
+              <select class="student-inline-select student-gender-select" data-id="${row.id}" data-field="gender" onclick="event.stopPropagation();">
+                <option value="male" ${isM ? 'selected' : ''}>Male</option>
+                <option value="female" ${isF ? 'selected' : ''}>Female</option>
+              </select>
+            `;
+          }
+        },
         // 5. Birthplace (Place of Birth)
         {
           key: 'birthplace',
@@ -5697,14 +6203,14 @@ export async function renderStudents(area, options = {}) {
           title: 'Place of Birth',
           sortable: true,
           align: 'left',
-          width: '110px',
-          minWidth: '100px',
+          width: '90px',
+          minWidth: '84px',
           render: (row) => {
             const bp = row.birthplace || '';
             const display = bp || '—';
             return `
               <div class="student-cell-view" style="white-space:nowrap !important; overflow:hidden; text-overflow:ellipsis;">
-                <span style="font-size: 12px;color:${bp ? 'var(--clr-text-2)' : 'var(--grade-c)'};font-weight:400;white-space:nowrap !important;" title="Place of Birth: ${display}">${escapeHtml(display)}</span>
+                <span style="font-size: 12px;color:${bp ? 'var(--clr-text-2)' : 'var(--clr-text-3)'};font-weight:400;white-space:nowrap !important;" title="Place of Birth: ${display}">${escapeHtml(display)}</span>
               </div>
               <input type="text" class="student-inline-input" data-id="${row.id}" data-field="birthplace" value="${escapeHtml(bp)}" placeholder="Birthplace" onclick="event.stopPropagation();">
             `;
@@ -5717,15 +6223,14 @@ export async function renderStudents(area, options = {}) {
         title: 'Date of Birth',
         sortable: true,
         align: 'center',
-        width: '110px',
-        minWidth: '105px',
+        width: '92px',
+        minWidth: '88px',
         render: (row) => {
           const dobFormatted = formatBirthDate(row.birth_date);
+          const isEmptyDob = dobFormatted === '—';
           return `
             <div class="student-cell-view" style="white-space:nowrap !important; overflow:hidden; text-overflow:ellipsis;">
-              ${dobFormatted === '—'
-                ? `<span style="font-size: 12px;color:var(--grade-c);font-weight:400;white-space:nowrap !important;">No DOB</span>`
-                : `<span style="font-size: 12px;color:var(--clr-text-2);font-weight:400;font-variant-numeric:tabular-nums;white-space:nowrap !important;">${escapeHtml(dobFormatted)}</span>`}
+              <span style="font-size: 12px;color:${isEmptyDob ? 'var(--clr-text-3)' : 'var(--clr-text-2)'};font-weight:400;${isEmptyDob ? '' : 'font-variant-numeric:tabular-nums;'}white-space:nowrap !important;">${escapeHtml(dobFormatted)}</span>
             </div>
             <input type="date" class="student-inline-input" data-id="${row.id}" data-field="birth_date" value="${row.birth_date || ''}" onclick="event.stopPropagation();">
           `;
@@ -5737,11 +6242,11 @@ export async function renderStudents(area, options = {}) {
         label: 'AGE',
         sortable: true,
         align: 'center',
-        width: '50px',
-        minWidth: '45px',
+        width: '42px',
+        minWidth: '38px',
         render: (row) => {
           if (!row.birth_date) {
-            return `<span class="text-muted" style="font-size: 12px;font-weight:400;">—</span>`;
+            return `<span style="color:var(--clr-text-3);font-size: 12px;font-weight:400;">—</span>`;
           }
           return `<span class="col-ageDisplay" style="color:var(--clr-text-2);font-size: 12px;font-weight:400;font-variant-numeric:tabular-nums;">${row.ageDisplay}</span>`;
         }
@@ -5765,7 +6270,7 @@ export async function renderStudents(area, options = {}) {
 
           return `
             <div class="student-cell-view" title="${escapeHtml(eduStr)}">
-              <span style="font-size: 12px;font-weight:400;color:var(--clr-text-2);white-space:nowrap;">${escapeHtml(eduStr)}</span>
+              <span style="font-size: 12px;font-weight:400;color:${eduStr === '—' ? 'var(--clr-text-3)' : 'var(--clr-text-2)'};white-space:nowrap;">${escapeHtml(eduStr)}</span>
             </div>
             <select class="student-inline-select text-center student-education-select" data-id="${row.id}" data-field="education" onclick="event.stopPropagation();">
               <option value="" ${eduStr === '—' ? 'selected' : ''} disabled>Select Education</option>
@@ -5781,8 +6286,8 @@ export async function renderStudents(area, options = {}) {
         title: 'Village',
         sortable: true,
         align: 'center',
-        width: '130px',
-        minWidth: '120px',
+        width: '128px',
+        minWidth: '122px',
         render: (row) => {
           const rawCity = (row.city || '').trim();
           const rawDist = (row.district || '').trim();
@@ -5799,7 +6304,7 @@ export async function renderStudents(area, options = {}) {
 
           return `
             <div class="student-cell-view" title="${escapeHtml(displayVillage)}">
-              <span style="font-size: 12px;font-weight:400;color:var(--clr-text-2);white-space:nowrap;">${escapeHtml(displayVillage)}</span>
+              <span style="font-size: 12px;font-weight:400;color:${displayVillage === '—' ? 'var(--clr-text-3)' : 'var(--clr-text-2)'};white-space:nowrap;">${escapeHtml(displayVillage)}</span>
             </div>
             <select class="student-inline-select text-center student-village-select" data-id="${row.id}" data-field="village" onclick="event.stopPropagation();">
               ${villageOptionsHtml}
@@ -5814,8 +6319,8 @@ export async function renderStudents(area, options = {}) {
         title: 'District',
         sortable: true,
         align: 'center',
-        width: '130px',
-        minWidth: '120px',
+        width: '114px',
+        minWidth: '108px',
         render: (row) => {
           const rawCity = (row.city || '').trim();
           const rawDistrict = (row.district || '').trim();
@@ -5831,7 +6336,7 @@ export async function renderStudents(area, options = {}) {
 
           return `
             <div class="student-cell-view" title="${escapeHtml(displayDistrict)}">
-              <span style="font-size: 12px;font-weight:400;color:var(--clr-text-2);white-space:nowrap;">${escapeHtml(displayDistrict)}</span>
+              <span style="font-size: 12px;font-weight:400;color:${displayDistrict === '—' ? 'var(--clr-text-3)' : 'var(--clr-text-2)'};white-space:nowrap;">${escapeHtml(displayDistrict)}</span>
             </div>
             <select class="student-inline-select text-center student-district-select" data-id="${row.id}" data-field="district" onclick="event.stopPropagation();">
               ${districtOptionsHtml}
@@ -5846,7 +6351,7 @@ export async function renderStudents(area, options = {}) {
         title: 'Regency',
         sortable: true,
         align: 'center',
-        width: '160px',
+        width: '150px',
         minWidth: '150px',
         render: (row) => {
           const rawCity = (row.city || '').trim();
@@ -5874,7 +6379,7 @@ export async function renderStudents(area, options = {}) {
 
           return `
             <div class="student-cell-view" title="${escapeHtml(displayCity)}">
-              <span style="font-size: 12px;font-weight:400;color:var(--clr-text-2);white-space:nowrap;">${escapeHtml(displayCity)}</span>
+              <span style="font-size: 12px;font-weight:400;color:${displayCity === '—' ? 'var(--clr-text-3)' : 'var(--clr-text-2)'};white-space:nowrap;">${escapeHtml(displayCity)}</span>
             </div>
             <select class="student-inline-select text-center student-city-select" data-id="${row.id}" data-field="city" onclick="event.stopPropagation();">
               <option value="" ${!rawCity ? 'selected' : ''} disabled>Select Regency</option>
@@ -5909,7 +6414,7 @@ export async function renderStudents(area, options = {}) {
 
           return `
             <div class="student-cell-view" title="${escapeHtml(displayVal)}">
-              <span style="font-size: 12px;font-weight:400;color:var(--clr-text-2);white-space:nowrap;">${escapeHtml(displayVal)}</span>
+              <span style="font-size: 12px;font-weight:400;color:${displayVal === '—' ? 'var(--clr-text-3)' : 'var(--clr-text-2)'};white-space:nowrap;">${escapeHtml(displayVal)}</span>
             </div>
             <select class="student-inline-select text-center student-province-select" data-id="${row.id}" data-field="province" onclick="event.stopPropagation();">
               <option value="" ${!rawProv ? 'selected' : ''} disabled>Select Province</option>
@@ -6008,21 +6513,21 @@ export async function renderStudents(area, options = {}) {
         }
       }
     ] : []),
-      // 12. Security Group: PIN & STATUS (User Directive: "masukkan PIN dalam kategori SECURITY trus di sebelah kiri dari status, PIN DAN STATUS INI SATU KATEGORI")
-      {
+      // 12. Security Group: PIN (Students Data Only) & STATUS
+      ...((!isRaportView && !isFinalExamView) ? [{
         key: 'pin',
         label: 'PIN',
         shortLabel: 'PIN',
         microLabel: 'PIN',
         sortable: true,
         align: 'center',
-        width: '70px',
-        minWidth: '65px',
+        width: '54px',
+        minWidth: '50px',
         render: (row) => {
           const rawPin = row.pin || row.pinDisplay || '';
           const hasPin = rawPin && rawPin !== '——';
           const displayPin = hasPin ? rawPin : '——';
-          const pinColor = hasPin ? '#38bdf8' : '#64748b';
+          const pinColor = hasPin ? '#38bdf8' : 'var(--clr-text-3)';
           const valPin = hasPin ? rawPin : '';
           return `
             <div class="student-cell-view" style="display:flex; align-items:center; justify-content:center; width:100%; height:100%;">
@@ -6042,7 +6547,7 @@ export async function renderStudents(area, options = {}) {
               style="text-align:center !important; font-family: var(--fm-font-sans, 'Inter', sans-serif) !important; font-size:12px; font-weight:600; letter-spacing:0.08em; color:#38bdf8 !important; width:100%; box-sizing:border-box;">
           `;
         }
-      },
+      }] : []),
       // Status
       {
         key: 'program_status',
@@ -6052,8 +6557,8 @@ export async function renderStudents(area, options = {}) {
         className: 'super-hdr-divider',
         sortable: true,
         align: 'center',
-        width: '108px',
-        minWidth: '95px',
+        width: '82px',
+        minWidth: '76px',
         render: (row) => {
           const isInactive = ((row._raw || row).is_active === false) || ((row.program_status || '').toUpperCase() === 'INACTIVE') || ((row.program_status || '').toUpperCase() === 'HOLD');
           const rawStatus = (row.program_status || 'ACTIVE').toUpperCase();
@@ -6121,9 +6626,6 @@ export async function renderStudents(area, options = {}) {
       }
     ]
   });
-
-  // Track remote database column support to prevent console spam
-  let _dbHasAddressColumns = true;
 
   // Mount Column Resizing Memory (Phase 450)
   const stuTable = gridContainer.querySelector('table');
@@ -6372,6 +6874,11 @@ export async function renderStudents(area, options = {}) {
                 avgCell.textContent = sum.stepAvg != null ? Math.round(sum.stepAvg) : '—';
                 avgCell.style.color = sum.stepAvg != null && typeof getGradeColorByScore === 'function' ? getGradeColorByScore(sum.stepAvg) : 'var(--clr-text-3)';
               }
+              const grdCell = tr.querySelector(`td[data-col-key="_camp_sum_${stepLevel}_grd"] .student-cell-view span`);
+              if (grdCell) {
+                grdCell.textContent = sum.stepAvg != null && typeof calculateGrade === 'function' ? calculateGrade(sum.stepAvg) : '—';
+                grdCell.style.color = sum.stepAvg != null && typeof getGradeColorByScore === 'function' ? getGradeColorByScore(sum.stepAvg) : 'var(--clr-text-3)';
+              }
               const prdCell = tr.querySelector(`td[data-col-key="_camp_sum_${stepLevel}_prd"] .student-cell-view span`);
               if (prdCell) {
                 prdCell.textContent = sum.predicate || '—';
@@ -6516,39 +7023,80 @@ export async function renderStudents(area, options = {}) {
       const value = target.value;
       if (!studentId || !field) return;
 
-      // If address columns are known to be pending in DB, save immediately to local cache without console 400 errors
-      if (_dbHasAddressColumns === false && (field === 'province' || field === 'city' || field === 'district' || field === 'village')) {
-        try {
-          const fallbackKey = 'topscore_student_demographics_fallback';
-          const cache = JSON.parse(localStorage.getItem(fallbackKey) || '{}');
-          cache[studentId] = cache[studentId] || {};
-          cache[studentId][field] = value.trim();
-          localStorage.setItem(fallbackKey, JSON.stringify(cache));
-        } catch (_) {}
+      const cell = target.closest('td');
+      const s = filteredGridData.find(x => x.id === studentId);
 
-        const cell = target.closest('td');
-        if (cell) {
-          const origBg = cell.style.background;
-          cell.style.background = 'rgba(0, 192, 0, 0.25)';
-          setTimeout(() => { cell.style.background = origBg; }, 600);
+      // Capture original values once before any staged mutation so reverting clears pending state
+      if (s && !s._origSnapshot) {
+        const raw = s._raw || s;
+        s._origSnapshot = {
+          name: s.name || '',
+          gender: s.gender || '',
+          pin: (s.pin && s.pin !== '——') ? s.pin : '',
+          birthplace: s.birthplace || '',
+          birth_date: s.birth_date || '',
+          education: s.education || '',
+          province: s.province || '',
+          city: s.city || '',
+          district: s.district || '',
+          village: s.village || '',
+          level_id: s.level_id || '',
+          is_active: raw.is_active !== false,
+          program_status: (raw.program_status || s.program_status || 'ACTIVE').toUpperCase()
+        };
+      }
+
+      const markCellPending = (td, isPending) => {
+        if (!td) return;
+        if (isPending) {
+          td.dataset.pendingEdit = 'true';
+          td.style.background = 'rgba(56, 189, 248, 0.14)';
+          td.style.boxShadow = 'inset 0 0 0 1px rgba(56, 189, 248, 0.55)';
+        } else {
+          delete td.dataset.pendingEdit;
+          td.style.background = '';
+          td.style.boxShadow = '';
         }
+      };
 
-        const s = filteredGridData.find(x => x.id === studentId);
+      const stageLocalFallback = (fieldsMap) => {
+        let entry = pendingStudentEdits.get(studentId);
+        if (!entry) {
+          entry = { updates: {}, localFallback: {}, needsRefresh: false };
+          pendingStudentEdits.set(studentId, entry);
+        }
+        Object.entries(fieldsMap).forEach(([k, v]) => {
+          const origVal = s?._origSnapshot ? (s._origSnapshot[k] ?? '') : null;
+          if (origVal !== null && String(v ?? '') === String(origVal)) {
+            delete entry.localFallback[k];
+          } else {
+            entry.localFallback[k] = v;
+          }
+        });
+        if (Object.keys(entry.updates).length === 0 && Object.keys(entry.localFallback).length === 0) {
+          pendingStudentEdits.delete(studentId);
+          markCellPending(cell, false);
+        } else {
+          markCellPending(cell, true);
+        }
+        syncStudentRosterBottomInfobar();
+      };
+
+      // If address columns are known to be pending in DB, stage to local fallback (persisted on Done Editing)
+      if (_dbHasAddressColumns === false && ADDRESS_FIELDS.includes(field)) {
+        const trimmedVal = value.trim();
+        stageLocalFallback({ [field]: trimmedVal });
         if (s) {
-          s[field] = value.trim();
+          s[field] = trimmedVal;
           const viewEl = cell?.querySelector('.student-cell-view span');
           if (viewEl) {
-            const displayVal = field === 'province' ? formatProvinceName(value.trim()) : field === 'city' ? formatCityDistrict(value.trim()) : field === 'district' ? formatDistrictName(value.trim()) : field === 'village' ? formatVillageName(value.trim()) : value.trim();
+            const displayVal = field === 'province' ? formatProvinceName(trimmedVal) : field === 'city' ? formatCityDistrict(trimmedVal) : field === 'district' ? formatDistrictName(trimmedVal) : field === 'village' ? formatVillageName(trimmedVal) : trimmedVal;
             viewEl.textContent = displayVal || '—';
             cell.querySelector('.student-cell-view')?.setAttribute('title', displayVal || '—');
           }
         }
-        showToast('Saved locally in browser', 'info', 2500);
         return;
       }
-
-      const sb = await getSupabase();
-      if (!sb) return;
 
       const updates = {};
       if (field === 'gender') {
@@ -6559,13 +7107,10 @@ export async function renderStudents(area, options = {}) {
         const trimmedPin = value.trim();
         if (!trimmedPin) {
           showToast('PIN cannot be empty', 'warning');
-          const s = filteredGridData.find(x => x.id === studentId);
           target.value = (s?.pin && s.pin !== '——') ? s.pin : '1234';
           return;
         }
-        const pinHash = await sha256(trimmedPin);
         updates.pin = trimmedPin;
-        updates.pin_hash = pinHash;
       } else if (field === 'birthplace') {
         updates.birthplace = value ? value.trim() : null;
       } else if (field === 'birth_date') {
@@ -6668,7 +7213,6 @@ export async function renderStudents(area, options = {}) {
       } else if (field === 'district') {
         updates.district = value.trim();
         const tr = target.closest('tr');
-        const s = filteredGridData.find(x => x.id === studentId);
         const city = s?.city || tr?.querySelector('.student-city-select')?.value || 'Kota Mataram';
         const newVillages = getVillagesForDistrict(city, updates.district);
         const newVillage = newVillages[0] || 'Pejanggik';
@@ -6698,7 +7242,7 @@ export async function renderStudents(area, options = {}) {
           updates.program_status = 'ALUMNI';
           updates.is_active = true;
         } else {
-          const curStatus = (filteredGridData.find(x => x.id === studentId)?.program_status || '').toUpperCase();
+          const curStatus = (s?.program_status || '').toUpperCase();
           if (curStatus === 'ALUMNI') {
             updates.program_status = 'ACTIVE';
             updates.is_active = true;
@@ -6722,6 +7266,10 @@ export async function renderStudents(area, options = {}) {
           }
           const studentName = target.dataset.name || 'this student';
           if (!confirm(`Are you sure you want to delete ${studentName}? This will soft-delete the record.`)) return;
+          pendingStudentEdits.delete(studentId);
+          if (pendingStudentEdits.size > 0) {
+            await flushPendingStudentEdits();
+          }
           await adminSoftDelete('students', studentId);
           showToast('Student deleted successfully', 'success');
           renderStudents(area, { isAlumniPanel });
@@ -6743,174 +7291,203 @@ export async function renderStudents(area, options = {}) {
         }
       }
 
-      let { error } = await sb.from('students').update(updates).eq('id', studentId);
-      if (error && error.message && error.message.includes('pin') && updates.pin) {
-        const hashOnly = { ...updates };
-        delete hashOnly.pin;
-        const retry = await sb.from('students').update(hashOnly).eq('id', studentId);
-        if (!retry.error) {
-          error = null;
-        }
+      // Stage changes in pendingStudentEdits (committed & refreshed only when Done Editing is clicked)
+      let entry = pendingStudentEdits.get(studentId);
+      if (!entry) {
+        entry = { updates: {}, localFallback: {}, needsRefresh: false };
+        pendingStudentEdits.set(studentId, entry);
       }
-      if (!error) {
-        clearAdminCache('students');
-        const cell = target.closest('td');
-        if (cell) {
-          const origBg = cell.style.background;
-          cell.style.background = 'rgba(0, 192, 0, 0.25)';
-          setTimeout(() => { cell.style.background = origBg; }, 600);
-        }
-        const s = filteredGridData.find(x => x.id === studentId);
-        if (s) {
-          if (field === 'name') {
-            s.name = updates.name;
-            s.displayName = updates.name;
-            const viewEl = cell?.querySelector('.student-cell-view span');
-            if (viewEl) viewEl.textContent = updates.name;
-          } else if (field === 'pin') {
-            s.pin = updates.pin;
-            s.pinDisplay = updates.pin;
-            s.pin_hash = updates.pin_hash;
-            const viewEl = cell?.querySelector('.student-cell-view span');
-            if (viewEl) {
-              viewEl.textContent = updates.pin;
-              viewEl.style.color = '#38bdf8';
-              viewEl.setAttribute('title', `Student Personal PIN: ${updates.pin}`);
-            }
-          } else if (field === 'birthplace') {
-            s.birthplace = updates.birthplace;
-            const viewEl = cell?.querySelector('.student-cell-view span');
-            if (viewEl) {
-              viewEl.textContent = updates.birthplace || '—';
-              viewEl.style.color = updates.birthplace ? 'var(--clr-text-2)' : 'var(--grade-c)';
-            }
-          } else if (field === 'birth_date') {
-            s.birth_date = updates.birth_date;
-            if (s.birth_date) {
-              const bd = new Date(s.birth_date);
-              const today = new Date();
-              let age = today.getFullYear() - bd.getFullYear();
-              const m = today.getMonth() - bd.getMonth();
-              if (m < 0 || (m === 0 && today.getDate() < bd.getDate())) age--;
-              s.ageDisplay = age > 0 ? String(age) : '—';
-              const ageCell = target.closest('tr')?.querySelector('.col-ageDisplay');
-              if (ageCell) ageCell.textContent = s.ageDisplay;
-            }
-          } else if (field === 'province') {
-            s.province = updates.province;
-            if (updates.city) s.city = updates.city;
-            if (updates.district) s.district = updates.district;
-            if (updates.village) s.village = updates.village;
-            const viewEl = cell?.querySelector('.student-cell-view span');
-            if (viewEl) {
-              const formattedProv = formatProvinceName(updates.province);
-              viewEl.textContent = formattedProv;
-              cell.querySelector('.student-cell-view')?.setAttribute('title', formattedProv);
-            }
-          } else if (field === 'city') {
-            s.city = updates.city;
-            if (updates.district) s.district = updates.district;
-            if (updates.village) s.village = updates.village;
-            const viewEl = cell?.querySelector('.student-cell-view span');
-            if (viewEl) {
-              const formattedCity = formatCityDistrict(updates.city);
-              viewEl.textContent = formattedCity;
-              cell.querySelector('.student-cell-view')?.setAttribute('title', formattedCity);
-            }
-          } else if (field === 'district') {
-            s.district = updates.district;
-            const viewEl = cell?.querySelector('.student-cell-view span');
-            if (viewEl) {
-              const formattedDistrict = formatDistrictName(updates.district);
-              viewEl.textContent = formattedDistrict || '—';
-              cell.querySelector('.student-cell-view')?.setAttribute('title', formattedDistrict || '—');
-            }
-          } else if (field === 'village') {
-            s.village = updates.village;
-            const viewEl = cell?.querySelector('.student-cell-view span');
-            if (viewEl) {
-              const formattedVillage = formatVillageName(updates.village);
-              viewEl.textContent = formattedVillage || '—';
-              cell.querySelector('.student-cell-view')?.setAttribute('title', formattedVillage || '—');
-            }
-          } else if (field === 'gender') {
-            s.gender = updates.gender;
-            const viewEl = cell?.querySelector('.student-cell-view span');
-            if (viewEl) {
-              const newG = updates.gender;
-              viewEl.textContent = newG === 'male' ? 'Male' : newG === 'female' ? 'Female' : '—';
-              viewEl.style.color = newG === 'male' ? '#38bdf8' : newG === 'female' ? 'var(--grade-star, #a855f7)' : 'var(--clr-text-3)';
-            }
-          } else if (field === 'education') {
-            s.education = updates.education;
-            const viewEl = cell?.querySelector('.student-cell-view span');
-            if (viewEl) viewEl.textContent = formatLastEducation(updates.education);
-          } else if (field === 'level_id') {
-            const lvlObj = levelsMap.get(updates.level_id);
-            const shortLvl = lvlObj ? (typeof toShortLevel === 'function' ? toShortLevel(lvlObj.level_number || lvlObj.name) : (lvlObj.name || lvlObj.level_number)) : '—';
-            s.level_id = updates.level_id;
-            s.levelName = lvlObj?.name;
-            s.studentLevelNum = lvlObj?.level_number;
-            const viewEl = cell?.querySelector('.student-cell-view span');
-            if (viewEl) {
-              if (updates.program_status === 'ALUMNI' || lvlObj?.level_number === 99) {
-                viewEl.textContent = 'X';
-                viewEl.style.color = 'var(--grade-star, #a855f7)';
-                viewEl.setAttribute('title', 'Alumni (Level X)');
-              } else {
-                viewEl.textContent = shortLvl;
-                viewEl.style.color = '#f8fafc';
-                viewEl.removeAttribute('title');
-              }
-            }
-            renderStudents(area, { isAlumniPanel });
-          } else if (field === 'program_status') {
-            if (updates.is_active === false) {
-              renderStudents(area);
-            }
-          }
-        }
-        if (field === 'province' || field === 'city' || field === 'district' || field === 'village') _dbHasAddressColumns = true;
-        showToast('Saved changes', 'success');
-        try {
-          const fallbackKey = 'topscore_student_demographics_fallback';
-          const cache = JSON.parse(localStorage.getItem(fallbackKey) || '{}');
-          if (cache[studentId]) {
-            delete cache[studentId][field];
-            if (Object.keys(cache[studentId]).length === 0) delete cache[studentId];
-            localStorage.setItem(fallbackKey, JSON.stringify(cache));
-          }
-        } catch (_) {}
-      } else {
-        if (error.message && (error.message.includes('column') || error.code === 'PGRST204') && (field === 'province' || field === 'city' || field === 'district' || field === 'village')) {
-          _dbHasAddressColumns = false;
-          try {
-            const fallbackKey = 'topscore_student_demographics_fallback';
-            const cache = JSON.parse(localStorage.getItem(fallbackKey) || '{}');
-            cache[studentId] = cache[studentId] || {};
-            cache[studentId][field] = value.trim();
-            localStorage.setItem(fallbackKey, JSON.stringify(cache));
-          } catch (_) {}
+      Object.assign(entry.updates, updates);
 
-          const s = filteredGridData.find(x => x.id === studentId);
-          if (s) {
-            s[field] = value.trim();
-            const viewEl = target.closest('td')?.querySelector('.student-cell-view span');
-            if (viewEl) {
-              const displayVal = field === 'province' ? formatProvinceName(value.trim()) : field === 'city' ? formatCityDistrict(value.trim()) : field === 'district' ? formatDistrictName(value.trim()) : field === 'village' ? formatVillageName(value.trim()) : value.trim();
-              viewEl.textContent = displayVal || '—';
-              target.closest('td')?.querySelector('.student-cell-view')?.setAttribute('title', displayVal || '—');
-            }
+      // Reconcile against original snapshot so reverting a cell clears its pending change
+      if (s?._origSnapshot) {
+        const snap = s._origSnapshot;
+        for (const k of Object.keys(updates)) {
+          if (k === 'is_active' || k === 'program_status') continue;
+          if ((entry.updates[k] ?? '') === (snap[k] ?? '')) {
+            delete entry.updates[k];
           }
-          showToast('Saved locally (Database column pending in Supabase)', 'warning', 3500);
-        } else {
-          if (field === 'pin') {
-            const s = filteredGridData.find(x => x.id === studentId);
-            if (s) target.value = (s.pin && s.pin !== '——') ? s.pin : '';
+        }
+        if (Object.prototype.hasOwnProperty.call(entry.updates, 'is_active') || Object.prototype.hasOwnProperty.call(entry.updates, 'program_status')) {
+          const nextIsActive = Object.prototype.hasOwnProperty.call(entry.updates, 'is_active') ? entry.updates.is_active : snap.is_active;
+          const nextProgStatus = (entry.updates.program_status || snap.program_status || 'ACTIVE').toUpperCase();
+          if (nextIsActive === snap.is_active && nextProgStatus === snap.program_status) {
+            delete entry.updates.is_active;
+            delete entry.updates.program_status;
           }
-          showToast('Failed to save: ' + error.message, 'error');
         }
       }
+
+      entry.needsRefresh = Boolean(
+        entry.updates.level_id ||
+        entry.updates.program_status ||
+        Object.prototype.hasOwnProperty.call(entry.updates, 'is_active')
+      );
+
+      const fieldKeysForCell = field === 'program_status'
+        ? ['program_status', 'is_active']
+        : (field === 'level_id' ? ['level_id'] : [field]);
+      const cellStillPending = fieldKeysForCell.some(k => Object.prototype.hasOwnProperty.call(entry.updates, k));
+      markCellPending(cell, cellStillPending);
+
+      if (Object.keys(entry.updates).length === 0 && Object.keys(entry.localFallback).length === 0) {
+        pendingStudentEdits.delete(studentId);
+      }
+
+      // Immediately update in-memory row data & view DOM (zero table refresh while editing)
+      if (s) {
+        if (field === 'name') {
+          s.name = updates.name;
+          s.displayName = cleanStudentName(updates.name);
+          s.sortName = s.displayName.toLowerCase();
+          const viewEl = cell?.querySelector('.student-cell-view span');
+          if (viewEl) viewEl.textContent = updates.name;
+        } else if (field === 'pin') {
+          s.pin = updates.pin;
+          s.pinDisplay = updates.pin;
+          const viewEl = cell?.querySelector('.student-cell-view span');
+          if (viewEl) {
+            viewEl.textContent = updates.pin;
+            viewEl.style.color = '#38bdf8';
+            viewEl.setAttribute('title', `Student Personal PIN: ${updates.pin}`);
+          }
+        } else if (field === 'birthplace') {
+          s.birthplace = updates.birthplace;
+          const viewEl = cell?.querySelector('.student-cell-view span');
+          if (viewEl) {
+            viewEl.textContent = updates.birthplace || '—';
+            viewEl.style.color = updates.birthplace ? 'var(--clr-text-2)' : 'var(--clr-text-3)';
+          }
+        } else if (field === 'birth_date') {
+          s.birth_date = updates.birth_date;
+          const viewEl = cell?.querySelector('.student-cell-view span');
+          if (viewEl) {
+            const dobFormatted = formatBirthDate(updates.birth_date);
+            viewEl.textContent = dobFormatted;
+            viewEl.style.color = dobFormatted === '—' ? 'var(--clr-text-3)' : 'var(--clr-text-2)';
+          }
+          if (s.birth_date) {
+            const bd = new Date(s.birth_date);
+            const today = new Date();
+            let age = today.getFullYear() - bd.getFullYear();
+            const m = today.getMonth() - bd.getMonth();
+            if (m < 0 || (m === 0 && today.getDate() < bd.getDate())) age--;
+            s.ageDisplay = age > 0 ? String(age) : '—';
+          } else {
+            s.ageDisplay = '—';
+          }
+          const ageCell = target.closest('tr')?.querySelector('td[data-col-key="ageDisplay"] span, .col-ageDisplay');
+          if (ageCell) {
+            ageCell.textContent = s.ageDisplay;
+            ageCell.style.color = s.ageDisplay === '—' ? 'var(--clr-text-3)' : 'var(--clr-text-2)';
+          }
+        } else if (field === 'province') {
+          s.province = updates.province;
+          if (updates.city) s.city = updates.city;
+          if (updates.district) s.district = updates.district;
+          if (updates.village) s.village = updates.village;
+          const viewEl = cell?.querySelector('.student-cell-view span');
+          if (viewEl) {
+            const formattedProv = formatProvinceName(updates.province) || '—';
+            viewEl.textContent = formattedProv;
+            viewEl.style.color = formattedProv === '—' ? 'var(--clr-text-3)' : 'var(--clr-text-2)';
+            cell.querySelector('.student-cell-view')?.setAttribute('title', formattedProv);
+          }
+        } else if (field === 'city') {
+          s.city = updates.city;
+          if (updates.district) s.district = updates.district;
+          if (updates.village) s.village = updates.village;
+          const viewEl = cell?.querySelector('.student-cell-view span');
+          if (viewEl) {
+            const formattedCity = formatCityDistrict(updates.city) || '—';
+            viewEl.textContent = formattedCity;
+            viewEl.style.color = formattedCity === '—' ? 'var(--clr-text-3)' : 'var(--clr-text-2)';
+            cell.querySelector('.student-cell-view')?.setAttribute('title', formattedCity);
+          }
+        } else if (field === 'district') {
+          s.district = updates.district;
+          if (updates.village) s.village = updates.village;
+          const viewEl = cell?.querySelector('.student-cell-view span');
+          if (viewEl) {
+            const formattedDistrict = formatDistrictName(updates.district) || '—';
+            viewEl.textContent = formattedDistrict;
+            viewEl.style.color = formattedDistrict === '—' ? 'var(--clr-text-3)' : 'var(--clr-text-2)';
+            cell.querySelector('.student-cell-view')?.setAttribute('title', formattedDistrict);
+          }
+        } else if (field === 'village') {
+          s.village = updates.village;
+          const viewEl = cell?.querySelector('.student-cell-view span');
+          if (viewEl) {
+            const formattedVillage = formatVillageName(updates.village) || '—';
+            viewEl.textContent = formattedVillage;
+            viewEl.style.color = formattedVillage === '—' ? 'var(--clr-text-3)' : 'var(--clr-text-2)';
+            cell.querySelector('.student-cell-view')?.setAttribute('title', formattedVillage);
+          }
+        } else if (field === 'gender') {
+          s.gender = updates.gender;
+          const viewEl = cell?.querySelector('.student-cell-view span');
+          if (viewEl) {
+            const newG = updates.gender;
+            viewEl.textContent = newG === 'male' ? 'Male' : newG === 'female' ? 'Female' : '—';
+            viewEl.style.color = newG === 'male' ? '#38bdf8' : newG === 'female' ? 'var(--grade-star, #a855f7)' : 'var(--clr-text-3)';
+          }
+        } else if (field === 'education') {
+          s.education = updates.education;
+          const viewEl = cell?.querySelector('.student-cell-view span');
+          if (viewEl) {
+            const formattedEdu = formatLastEducation(updates.education) || '—';
+            viewEl.textContent = formattedEdu;
+            viewEl.style.color = formattedEdu === '—' ? 'var(--clr-text-3)' : 'var(--clr-text-2)';
+          }
+        } else if (field === 'level_id') {
+          const lvlObj = levelsMap.get(updates.level_id);
+          const shortLvl = lvlObj ? (typeof toShortLevel === 'function' ? toShortLevel(lvlObj.level_number || lvlObj.name) : (lvlObj.name || lvlObj.level_number)) : '—';
+          s.level_id = updates.level_id;
+          s.levelName = lvlObj?.name;
+          s.studentLevelNum = lvlObj?.level_number;
+          if (updates.program_status) {
+            s.program_status = updates.program_status;
+            s.is_active = updates.is_active;
+            if (s._raw) {
+              s._raw.program_status = updates.program_status;
+              s._raw.is_active = updates.is_active;
+            }
+          }
+          const viewEl = cell?.querySelector('.student-cell-view span');
+          if (viewEl) {
+            if (updates.program_status === 'ALUMNI' || lvlObj?.level_number === 99) {
+              viewEl.textContent = 'X';
+              viewEl.style.color = 'var(--grade-star, #a855f7)';
+              viewEl.setAttribute('title', 'Alumni (Level X)');
+            } else {
+              viewEl.textContent = shortLvl;
+              viewEl.style.color = '#f8fafc';
+              viewEl.removeAttribute('title');
+            }
+          }
+        } else if (field === 'program_status') {
+          target.dataset.prevStatus = value;
+          s.program_status = updates.program_status;
+          s.is_active = updates.is_active;
+          if (s._raw) {
+            s._raw.is_active = updates.is_active;
+            s._raw.program_status = updates.program_status;
+          }
+          target.style.color = value === 'inactive'
+            ? 'var(--grade-e)'
+            : value === 'alumni'
+              ? 'var(--grade-star, #a855f7)'
+              : 'var(--grade-a)';
+          const viewDiv = cell?.querySelector('.student-cell-view');
+          if (viewDiv) {
+            const label = value === 'inactive' ? 'Inactive' : value === 'alumni' ? 'Alumni' : 'Active';
+            const color = value === 'inactive' ? 'var(--grade-e)' : value === 'alumni' ? 'var(--grade-star, #a855f7)' : 'var(--grade-a)';
+            viewDiv.innerHTML = `<span style="color:${color};font-size: 12px;font-weight:600;">${label}</span>`;
+          }
+        }
+      }
+
+      syncStudentRosterBottomInfobar();
     }
   });
 
@@ -7073,44 +7650,89 @@ export function showPromotionRequirementsModal(students = []) {
 
   const activeStudents = (students || []).filter(s => !s.isAlumni && s.studentLevelNum !== 0);
   const eligibleStudents = activeStudents.filter(s => s.isEligibleNext);
+  const isCecView = activeStudents.some(s => s.isCecTenant || /camp/i.test(s.progName || s.batchName || ''));
+  const tierLabel = isCecView ? 'Step' : 'Level';
+  const formatStepDisplay = (s) => {
+    if (!isCecView) return s.levelName || '—';
+    const n = Number(s.studentLevelNum || 0);
+    if (n === 1) return '1st Step';
+    if (n === 2) return '2nd Step';
+    if (n === 3) return '3rd Step';
+    return String(s.levelName || '—').replace(/\bLevel\b/gi, 'Step');
+  };
+
+  const sampleWithReqs = activeStudents.find(s => Array.isArray(s.requiredExamTitles) && s.requiredExamTitles.length > 0);
+  const reqTitles = sampleWithReqs?.requiredExamTitles || [];
+  const isManualCriteria = Boolean(sampleWithReqs?.usesManualStepCriteria);
+  const reqSectionTitle = isManualCriteria
+    ? `Required ${tierLabel} Subjects — Manual Raport (${reqTitles.length})`
+    : `Required ${tierLabel} Exams (${reqTitles.length})`;
+  const reqSummaryHtml = reqTitles.length > 0
+    ? `<div style="margin-top:6px; padding-top:6px; border-top:1px solid rgba(56,189,248,0.2); font-size:12px;">
+        <strong style="color:#38bdf8;">${escapeHtml(reqSectionTitle)}:</strong>
+        <ul style="margin:4px 0 0 20px; padding:0; color:var(--admin-text-muted, #94a3b8);">
+          ${reqTitles.map(t => `<li>${escapeHtml(t)}</li>`).join('')}
+        </ul>
+      </div>`
+    : `<div style="margin-top:6px; padding-top:6px; border-top:1px solid rgba(56,189,248,0.2); font-size:12px; color:var(--grade-c, #ffff00);">
+        No published required exams found for this ${tierLabel.toLowerCase()}.
+      </div>`;
 
   const modal = document.createElement('div');
   modal.id = 'promotion-requirements-modal';
-  modal.style.cssText = 'position:fixed;inset:0;background:var(--admin-bg-card, #0f172a);backdrop-filter:blur(6px);z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px;';
+  modal.style.cssText = 'position:fixed;inset:0;background:rgba(9,13,22,0.85);backdrop-filter:blur(6px);z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px;';
 
   const rowsHtml = activeStudents.slice(0, 15).map(s => {
+    const missingList = Array.isArray(s.missingOrFailedExams) ? s.missingOrFailedExams : [];
+    const totalReq = Number(s.activeLevelExamsCount || 0);
+    const passedReq = Number(s.passedCurrentExamsCount || 0);
+    const pendingLabel = totalReq > 0
+      ? (s.studentLevelNum === 3 && s.isBlockedByDebt && passedReq >= totalReq
+        ? 'Unpaid Debt'
+        : `Pending (${passedReq}/${totalReq})`)
+      : 'No Required Exams';
+    const pendingTitle = missingList.length > 0
+      ? missingList.join('\n')
+      : (s.studentLevelNum === 3 && s.isBlockedByDebt ? 'Unpaid English Area debt' : 'No published required exams');
+    const displayRate = s.promoScoreStr || s.overallScoreStr || '—';
+    const displayColor = s.promoScoreColor || s.overallColor || '#fff';
+
     return `
       <tr style="border-bottom: 1px solid rgba(255,255,255,0.06); font-size: 12px;">
         <td style="padding: 8px 10px; font-weight: 600; color: var(--admin-text-main, #f8fafc);">${renderSmartStudentName(s.displayName || s.name, { nickname: s.nickname || '' })}</td>
-        <td style="padding: 8px 10px; text-align: center; color: var(--clr-accent-1, #38bdf8);">${escapeHtml(s.levelName || '—')}</td>
-        <td style="padding: 8px 10px; text-align: center; font-weight: 700; color: ${s.overallColor || '#fff'};">${escapeHtml(s.overallScoreStr || '—')}</td>
-        <td style="padding: 8px 10px; text-align: center;">
-          ${s.isEligibleNext ? `<span style="color:var(--grade-a);font-weight:600;display:inline-flex;align-items:center;gap:4px;text-shadow:none;">${getSvgIcon('check-circle', 12)} Eligible</span>` : `<span style="color:var(--grade-e);font-weight:600;display:inline-flex;align-items:center;gap:4px;text-shadow:none;">${getSvgIcon('clock', 12)} Pending Exams</span>`}
+        <td style="padding: 8px 10px; text-align: center; color: var(--clr-accent-1, #38bdf8);">${escapeHtml(formatStepDisplay(s))}</td>
+        <td style="padding: 8px 10px; text-align: center; font-weight: 700; color: ${displayColor};">${escapeHtml(displayRate)}</td>
+        <td style="padding: 8px 10px; text-align: center;" title="${escapeHtml(pendingTitle)}">
+          ${s.isEligibleNext
+            ? `<span style="color:var(--grade-a);font-weight:600;display:inline-flex;align-items:center;gap:4px;text-shadow:none;">${getSvgIcon('check-circle', 12)} Eligible</span>`
+            : `<span style="color:var(--grade-e);font-weight:600;display:inline-flex;align-items:center;gap:4px;text-shadow:none;">${getSvgIcon('clock', 12)} ${escapeHtml(pendingLabel)}</span>`}
         </td>
       </tr>
     `;
   }).join('');
 
   modal.innerHTML = `
-    <div style="background:var(--admin-bg-card, #0f172a); border:1px solid rgba(255,255,255,0.15); border-radius:12px; max-width:540px; width:100%; box-shadow:0 20px 40px rgba(0,0,0,0.6); overflow:hidden; display:flex; flex-direction:column; max-height:85vh;">
-      <div style="padding:20px 20px; border-bottom:1px solid rgba(255,255,255,0.08); display:flex; align-items:center; justify-content:space-between; background:rgba(30,41,59,0.5);">
-        <div style="display:flex; align-items:center; gap:8px;">
+    <div style="background:var(--admin-bg-card, #0f172a); border:1px solid rgba(255,255,255,0.15); border-radius:10px; max-width:580px; width:100%; box-shadow:0 20px 40px rgba(0,0,0,0.6); overflow:hidden; display:flex; flex-direction:column; max-height:85vh;">
+      <div style="padding:10px 20px; border-bottom:1px solid rgba(255,255,255,0.08); display:flex; align-items:center; justify-content:space-between; background:rgba(30,41,59,0.5);">
+        <div style="display:flex; align-items:center; gap:10px;">
           <span style="font-size: 16px;">${getSvgIcon('award', 16)}</span>
           <div>
-            <h3 style="margin:0; font-size: 16px; font-weight:700; color:var(--admin-text-main, #f8fafc);">Level Promotion Status</h3>
+            <h3 style="margin:0; font-size: 16px; font-weight:700; color:var(--admin-text-main, #f8fafc);">${tierLabel} Promotion Status</h3>
             <p style="margin:2px 0 0; font-size: 12px; color:var(--admin-text-muted, #94a3b8);">${eligibleStudents.length} of ${activeStudents.length} Students Currently Eligible</p>
           </div>
         </div>
       </div>
 
-      <div style="padding:20px 20px; overflow-y:auto; flex:1;">
+      <div style="padding:10px 20px; overflow-y:auto; flex:1;">
         <div style="background:rgba(56,189,248,0.08); border:1px solid rgba(56,189,248,0.25); border-radius:8px; padding:10px; margin-bottom:10px; font-size: 12px; line-height:1.45; color:var(--admin-text-main, #cbd5e1);">
           <strong style="color:#38bdf8;">Promotion Criteria:</strong>
           <ul style="margin:6px 0 0 20px; padding:0;">
-            <li>Student must have completed <strong>all required exams</strong> for their current level.</li>
-            <li>Each exam rate must meet the passing threshold: <strong>&ge; 60%</strong> (Grade C or above, or Admin Forgiven grade exemption).</li>
+            <li>Student must have completed <strong>all required exams</strong> for their current ${tierLabel.toLowerCase()}.</li>
+            <li>Each exam rate must meet the passing threshold: <strong>&ge; 60%</strong> (${isCecView ? 'Grade D — Enough' : 'Grade C — Enough'} or above, or Admin Forgiven / Remedial exemption).</li>
+            ${isCecView ? '<li><strong>Basic English (1st Step)</strong> and <strong>GFS (2nd Step)</strong> are excluded from grade averages and step promotion requirements.</li>' : ''}
             <li>Alumni graduates cannot be promoted further.</li>
           </ul>
+          ${reqSummaryHtml}
         </div>
 
         <div style="border:1px solid rgba(255,255,255,0.08); border-radius:8px; overflow:hidden;">
@@ -7118,7 +7740,7 @@ export function showPromotionRequirementsModal(students = []) {
             <thead>
               <tr style="background:var(--admin-bg-card, #0f172a); font-size:12px; color:#ffffff; border-bottom:1px solid rgba(255,255,255,0.1);">
                 <th style="padding:8px 10px;">STUDENT</th>
-                <th style="padding:8px 10px; text-align:center;">LEVEL</th>
+                <th style="padding:8px 10px; text-align:center;">${tierLabel.toUpperCase()}</th>
                 <th style="padding:8px 10px; text-align:center;">RATE</th>
                 <th style="padding:8px 10px; text-align:center;">STATUS</th>
               </tr>
@@ -7128,11 +7750,11 @@ export function showPromotionRequirementsModal(students = []) {
             </tbody>
           </table>
         </div>
-        ${activeStudents.length > 15 ? `<p style="font-size: 12px; color:#64748b; text-align:center; margin-top:8px;">Showing first 15 of ${activeStudents.length} students.</p>` : ''}
+        ${activeStudents.length > 15 ? `<p style="font-size: 12px; color:#64748b; text-align:center; margin-top:10px;">Showing first 15 of ${activeStudents.length} students.</p>` : ''}
       </div>
 
       <div style="padding:10px 20px; border-top:1px solid rgba(255,255,255,0.08); background:rgba(30,41,59,0.3); display:flex; justify-content:flex-start;">
-        <button id="btn-done-promo-req" class="btn btn-secondary btn-sm btn-modal-close-left" style="font-weight:600; padding:6px 20px;">Understood</button>
+        <button id="btn-done-promo-req" class="btn btn-secondary btn-sm btn-modal-close-left" style="font-weight:600; height:30px; min-height:30px; padding:0 20px;">Understood</button>
       </div>
     </div>
   `;
@@ -7723,7 +8345,7 @@ export async function openStudentFullEdit(student, onSaved) {
       <div style="flex:0 0 150px;text-align:center;">
         <label class="form-label" style="display:block;margin-bottom:0.5rem;font-size: 12px;text-transform:uppercase;color:var(--clr-text-3);">3:4 Avatar</label>
         <div style="width:120px;height:160px;margin:0 auto;border-radius:8px;overflow:hidden;border:2px solid var(--clr-border);background:rgba(0,0,0,0.25);position:relative;">
-          <img id="bfe-avatar-preview" src="${getBustedAvatarUrl(currentPhotoUrl)}" alt="Avatar" style="width:100%;height:100%;object-fit:cover;" />
+          <img id="bfe-avatar-preview" src="${getBustedAvatarUrl(currentPhotoUrl, student?.name || '', student?.gender || '')}" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='${generateAvatarDataUri(student?.name || '', student?.gender || '')}';" alt="Avatar" style="width:100%;height:100%;object-fit:cover;" />
           <div id="bfe-avatar-loading" class="hidden" style="position:absolute;inset:0;background:var(--admin-bg-card, #0f172a);backdrop-filter:blur(5px);display:flex;align-items:center;justify-content:center;">
             <div class="spinner" style="width:20px;height:20px;"></div>
           </div>

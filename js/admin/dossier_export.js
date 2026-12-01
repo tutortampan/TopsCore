@@ -282,7 +282,7 @@ export function exportStudentDossier(studentData, educationList = [], skillsList
       <!-- 3:4 Student Photo Box -->
       <div class="photo-box">
         ${studentData.photo_url 
-          ? `<img src="${studentData.photo_url}" alt="Student Photo">` 
+          ? `<img src="${studentData.photo_url}" referrerpolicy="no-referrer" alt="Student Photo">` 
           : `<div style="display:flex;align-items:center;justify-content:center;height:100%;color:var(--admin-text-muted, #94a3b8);">${getSvgIcon('user', 36)}</div>`
         }
         <div style="position:absolute; bottom:0; inset-inline:0; background:var(--admin-bg-card, #0f172a); color:#fff; font-size: 12px; text-align:center; padding:2px 0; font-weight:700; letter-spacing:0.04em;">

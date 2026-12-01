@@ -9,6 +9,17 @@
 
 ---
 
+## [2026-12-01 23:50] — Phase 686: Exclude Basic English & GFS from CEC Step Promotion & Final Grades (DECISION-092)
+- **Step Promotion & Grade Exclusion (`js/admin/student-management.js`, `js/admin/exam-rules.js`)**:
+  - Menambahkan guard `isExcludedFromCecPromotion` dan `isPublishedActiveExam` agar ujian **Basic English** (`CAMP-1BASIC`/`BSC`) dan **GFS** (`CAMP-2GFORS`/`GFS`) tidak dihitung ke dalam rata-rata nilai akhir, `RATE` promosi, maupun syarat kelayakan kenaikan step (`isEligibleNext` / `STEP UP`).
+  - Melakukan soft-delete (`deleted_at`, `status = 'DRAFT'`) terhadap 9 tes CBT Vocabulary 1st Step (`CAMP-1VCB-*` & `CMP-1VCB-*`) sehingga **CBT di 1st Step eksklusif hanya Basic English**; serta menambahkan evaluasi `usesManualStepCriteria` (menggunakan `stepSummaries` + fallback `student_academic_assessments`) untuk menilai kelayakan 1st Step dari 4 mapel inti manual (Vocabulary, Storytelling, Grammar, Speaking $\ge 60\%$).
+  - Menyertakan kolom `status` pada kueri `tests` serta kolom `code` pada kueri `classes`, mem-bump cache `?v=` di `admin.html` & `js/admin/app.js`, dan memperbarui `showPromotionRequirementsModal` (terminologi `Step`, `Grade D — Enough`, daftar syarat aktif, dan progres `Pending (X/Y)`).
+  - Menyesuaikan `EXAM_RULES_MASTER_DATA` dan `executeSimulator` di `exam-rules.js` agar Basic English dan GFS ditandai *Non-Gating* dan tidak masuk ke *Composite Average*.
+- **Governance & Regulations (`AGENTS.md`, `docs/EXAM_ASSESSMENT_REGULATIONS.md`, `docs/DECISIONS.md`, `docs/CURRENT_STATE.md`)**:
+  - Mengkodifikasi aturan pengecualian Basic English & GFS ke dalam `AGENTS.md` §2.4.1 & §2.5.8, `docs/EXAM_ASSESSMENT_REGULATIONS.md` §3.2, dan `DECISION-092`.
+
+---
+
 ## [2026-11-22 19:30] — Phase 685: Light Mode High-Contrast Table Text & Theme Harmonization
 - **Light Mode Text Contrast Fix (`js/admin/admin-deck.js`, `css/admin/admin-theme.css`)**:
   - Menyelesaikan keluhan teks tabel tidak terbaca pada Light Mode di Administration Domain A (`admin.html#dashboard`).

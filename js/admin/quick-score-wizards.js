@@ -3,7 +3,7 @@
 
 import { adminApplyForgiven, labelAttemptRemedial, labelAttemptForgiven, clearAdminCache, renderSmartStudentName } from '../api.js?v=20261125_v688';
 import { getSupabase } from '../supabase.js?v=20261106_v160';
-import { getStudentEnglishAreaDebtMap } from '../sheets-english-area.js?v=20261201_v1';
+import { getStudentEnglishAreaDebtMap } from '../english-area-store.js?v=20261202_v7';
 import { getSvgIcon } from '../svg-icons.js?v=20261114_v487';
 import { TOPSCORE_COLORS, getGradeColorByScore, isExam, isWeeklyExam } from '../app.js?v=20261112_v423';
 
@@ -411,7 +411,7 @@ export async function openQuickAlumniGraduateModal({ students = [], onSaved }) {
   // Filter active students (non-alumni)
   const activeStudents = students.filter(s => !s.isAlumni && s.studentLevelNum !== 0 && (s.levelName || '').toLowerCase() !== 'alumni');
 
-  // Authoritative English Area debt check from Google Sheets (0 Supabase quota)
+  // Authoritative English Area debt check from Supabase
   const debtMap = await getStudentEnglishAreaDebtMap({ force: true });
 
   const rowsHtml = activeStudents.map((s, idx) => {

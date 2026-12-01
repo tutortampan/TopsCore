@@ -1116,9 +1116,18 @@ window._openEditTutorModal = (tutorId) => {
             <label style="display:block;font-size:12px;font-weight:700;color:var(--admin-text-muted);margin-bottom:4px;">FULL NAME</label>
             <input type="text" id="tutor-edit-fullname" value="${escHtml(tutor.full_name || '')}" required style="width:100%;height:40px;background:var(--admin-input-bg);border:1px solid var(--admin-input-border);border-radius:4px;color:var(--admin-text-main);padding:0 8px;font-size:12px;box-sizing:border-box;outline:none;" />
           </div>
-          <div style="margin-bottom:10px;">
-            <label style="display:block;font-size:12px;font-weight:700;color:var(--admin-text-muted);margin-bottom:4px;">DATE OF BIRTH (DoB)</label>
-            <input type="date" id="tutor-edit-dob" value="${escHtml(tutor.birth_date || '')}" required style="width:100%;height:40px;background:var(--admin-input-bg);border:1px solid var(--admin-input-border);border-radius:4px;color:var(--admin-text-main);padding:0 8px;font-size:12px;box-sizing:border-box;outline:none;" />
+          <div style="margin-bottom:10px;display:flex;gap:10px;">
+            <div style="flex:0 0 110px;">
+              <label style="display:block;font-size:12px;font-weight:700;color:var(--admin-text-muted);margin-bottom:4px;">GENDER (SEX)</label>
+              <select id="tutor-edit-gender" style="width:100%;height:40px;background:var(--admin-input-bg);border:1px solid var(--admin-input-border);border-radius:4px;color:var(--admin-text-main);padding:0 8px;font-size:12px;box-sizing:border-box;outline:none;">
+                <option value="male" ${String(tutor.gender || '').toLowerCase() === 'male' ? 'selected' : ''}>Male</option>
+                <option value="female" ${String(tutor.gender || '').toLowerCase() !== 'male' ? 'selected' : ''}>Female</option>
+              </select>
+            </div>
+            <div style="flex:1 1 0;">
+              <label style="display:block;font-size:12px;font-weight:700;color:var(--admin-text-muted);margin-bottom:4px;">DATE OF BIRTH (DoB)</label>
+              <input type="date" id="tutor-edit-dob" value="${escHtml(tutor.birth_date || '')}" required style="width:100%;height:40px;background:var(--admin-input-bg);border:1px solid var(--admin-input-border);border-radius:4px;color:var(--admin-text-main);padding:0 8px;font-size:12px;box-sizing:border-box;outline:none;" />
+            </div>
           </div>
           <div style="margin-bottom:10px;">
             <label style="display:block;font-size:12px;font-weight:700;color:var(--admin-text-muted);margin-bottom:6px;">TUTOR PHOTO (WEB-COMPRESSED)</label>
@@ -1164,12 +1173,14 @@ window._saveTutorEdit = (tutorId) => {
   const code = document.getElementById('tutor-edit-code')?.value.trim().toUpperCase();
   const nick = document.getElementById('tutor-edit-nickname')?.value.trim();
   const full = document.getElementById('tutor-edit-fullname')?.value.trim();
+  const gender = document.getElementById('tutor-edit-gender')?.value;
   const dob = document.getElementById('tutor-edit-dob')?.value.trim();
   const photo = document.getElementById('tutor-edit-photo-val')?.value.trim();
 
   if (code) tutor.code = code;
   if (nick) tutor.nickname = nick;
   if (full) tutor.full_name = full;
+  if (gender) tutor.gender = gender;
   if (dob) tutor.birth_date = dob;
   tutor.avatar_url = photo || '';
 
@@ -1208,9 +1219,18 @@ window._openAddTutorModal = () => {
             <label style="display:block;font-size:12px;font-weight:700;color:var(--admin-text-muted);margin-bottom:4px;">FULL NAME</label>
             <input type="text" id="tutor-add-fullname" placeholder="e.g. Sarah Azhari" required style="width:100%;height:40px;background:var(--admin-input-bg);border:1px solid var(--admin-input-border);border-radius:4px;color:var(--admin-text-main);padding:0 8px;font-size:12px;box-sizing:border-box;outline:none;" />
           </div>
-          <div style="margin-bottom:10px;">
-            <label style="display:block;font-size:12px;font-weight:700;color:var(--admin-text-muted);margin-bottom:4px;">DATE OF BIRTH (DoB)</label>
-            <input type="date" id="tutor-add-dob" value="2000-01-01" required style="width:100%;height:40px;background:var(--admin-input-bg);border:1px solid var(--admin-input-border);border-radius:4px;color:var(--admin-text-main);padding:0 8px;font-size:12px;box-sizing:border-box;outline:none;" />
+          <div style="margin-bottom:10px;display:flex;gap:10px;">
+            <div style="flex:0 0 110px;">
+              <label style="display:block;font-size:12px;font-weight:700;color:var(--admin-text-muted);margin-bottom:4px;">GENDER (SEX)</label>
+              <select id="tutor-add-gender" style="width:100%;height:40px;background:var(--admin-input-bg);border:1px solid var(--admin-input-border);border-radius:4px;color:var(--admin-text-main);padding:0 8px;font-size:12px;box-sizing:border-box;outline:none;">
+                <option value="male">Male</option>
+                <option value="female" selected>Female</option>
+              </select>
+            </div>
+            <div style="flex:1 1 0;">
+              <label style="display:block;font-size:12px;font-weight:700;color:var(--admin-text-muted);margin-bottom:4px;">DATE OF BIRTH (DoB)</label>
+              <input type="date" id="tutor-add-dob" value="2000-01-01" required style="width:100%;height:40px;background:var(--admin-input-bg);border:1px solid var(--admin-input-border);border-radius:4px;color:var(--admin-text-main);padding:0 8px;font-size:12px;box-sizing:border-box;outline:none;" />
+            </div>
           </div>
           <div style="margin-bottom:10px;">
             <label style="display:block;font-size:12px;font-weight:700;color:var(--admin-text-muted);margin-bottom:6px;">TUTOR PHOTO (WEB-COMPRESSED)</label>
@@ -1253,6 +1273,7 @@ window._saveNewTutor = () => {
   const code = document.getElementById('tutor-add-code')?.value.trim().toUpperCase();
   const nick = document.getElementById('tutor-add-nickname')?.value.trim();
   const full = document.getElementById('tutor-add-fullname')?.value.trim();
+  const gender = document.getElementById('tutor-add-gender')?.value || 'female';
   const dob = document.getElementById('tutor-add-dob')?.value.trim();
   const photo = document.getElementById('tutor-add-photo-val')?.value.trim();
 
@@ -1263,7 +1284,7 @@ window._saveNewTutor = () => {
     code: code || generateTutorCodeFromName(nick, full),
     nickname: nick,
     full_name: full,
-    gender: 'female',
+    gender,
     birth_date: dob || '2000-01-01',
     address: 'Pare, Kediri',
     specialty: 'Faculty Instructor',
@@ -2038,7 +2059,8 @@ export async function renderDashboard(container) {
                 <tr class="datagrid-super-header-row" style="height:30px;">
                   <th colspan="3" class="super-hdr super-hdr-divider" style="text-align:center;color:#38bdf8;">CLASS IDENTITY</th>
                   <th colspan="6" class="super-hdr super-hdr-divider" style="text-align:center;color:var(--admin-text-main, #f8fafc);">SCHEDULE &amp; VENUE</th>
-                  <th colspan="4" class="super-hdr" style="text-align:center;color:#a5b4fc;">STATUS &amp; MODE</th>
+                  <th colspan="2" class="super-hdr super-hdr-divider" style="text-align:center;color:var(--admin-text-main, #f8fafc);">METRICS</th>
+                  <th colspan="2" class="super-hdr" style="text-align:center;color:#a5b4fc;">STATUS &amp; MODE</th>
                 </tr>
                 <tr class="datagrid-sub-header-row" style="height:30px;">
                   <th style="text-align:center;min-width:38px;">LVL</th>
@@ -2051,7 +2073,7 @@ export async function renderDashboard(container) {
                   <th style="text-align:left;min-width:96px;">ROOM</th>
                   <th class="super-hdr-divider" style="text-align:left;min-width:90px;">TUTOR</th>
                   <th style="text-align:center;min-width:48px;">STD</th>
-                  <th style="text-align:right;min-width:52px;" title="Class Attendance Rate (%)">RATE</th>
+                  <th class="super-hdr-divider" style="text-align:right;min-width:52px;" title="Class Attendance Rate (%)">RATE</th>
                   <th style="text-align:center;min-width:68px;">STATUS</th>
                   <th style="text-align:center;min-width:64px;">MODE</th>
                 </tr>
@@ -2264,20 +2286,21 @@ export async function renderDashboard(container) {
               </div>
             </div>
 
-            <!-- Compact Tutor Datagrid Table (Code + Photo/Pic Display + Name + DoB + Age + Act) -->
+            <!-- Compact Tutor Datagrid Table (Code + Photo/Pic Display + Name + Sex + DoB + Age + Act) -->
             <div style="flex:1 1 0;min-height:0;height:calc(100% - 30px);overflow-y:auto;overflow-x:hidden;margin-bottom:0 !important;display:flex;flex-direction:column;">
               <table class="dashboard-academic-table faculty-table datagrid-table" style="width:100%;height:100%;border-collapse:collapse;display:flex;flex-direction:column;">
                 <thead class="datagrid-thead has-super-headers" style="flex-shrink:0;background:var(--admin-header-bg, #0f172a);display:table;width:100%;table-layout:fixed;">
                   <tr class="datagrid-super-header-row" style="height:30px;">
                     <th colspan="3" class="super-hdr super-hdr-divider" style="text-align:center;color:#38bdf8;">TUTOR IDENTITY</th>
-                    <th colspan="2" class="super-hdr super-hdr-divider" style="text-align:center;color:var(--admin-text-main, #f8fafc);">DEMOGRAPHIC</th>
+                    <th colspan="3" class="super-hdr super-hdr-divider" style="text-align:center;color:var(--admin-text-main, #f8fafc);">DEMOGRAPHIC</th>
                     <th colspan="1" class="super-hdr" style="text-align:center;color:#a5b4fc;">ACTION</th>
                   </tr>
                   <tr class="datagrid-sub-header-row" style="height:20px;">
-                    <th style="padding:0 4px;text-align:left;width:55px;white-space:nowrap;">CODE</th>
-                    <th style="padding:0 4px;text-align:center;width:34px;white-space:nowrap;">PIC</th>
-                    <th class="super-hdr-divider" style="padding:0 6px;text-align:left;width:40%;min-width:110px;white-space:nowrap;">NAME</th>
-                    <th style="padding:0 4px;text-align:center;width:66px;white-space:nowrap;">DoB</th>
+                    <th style="padding:0 4px;text-align:left;width:52px;white-space:nowrap;">CODE</th>
+                    <th style="padding:0 4px;text-align:center;width:32px;white-space:nowrap;">PIC</th>
+                    <th class="super-hdr-divider" style="padding:0 6px;text-align:left;min-width:160px;white-space:nowrap;">NAME</th>
+                    <th style="padding:0 4px;text-align:center;width:48px;white-space:nowrap;">SEX</th>
+                    <th style="padding:0 4px;text-align:center;width:66px;white-space:nowrap;">DOB</th>
                     <th class="super-hdr-divider" style="padding:0 4px;text-align:center;width:36px;white-space:nowrap;">AGE</th>
                     <th style="padding:0 4px;text-align:center;width:44px;white-space:nowrap;">ACT</th>
                   </tr>
@@ -2287,18 +2310,20 @@ export async function renderDashboard(container) {
                     const assignedList = Array.isArray(t.assigned_classes) ? t.assigned_classes : [];
                     const age = calcAge(t.birth_date);
                     const ageStr = age !== null ? `${age}` : '—';
+                    const rawGender = String(t.gender || '').trim().toLowerCase();
+                    const sexStr = (rawGender === 'male' || rawGender === 'm') ? 'Male' : ((rawGender === 'female' || rawGender === 'f') ? 'Female' : '—');
                     const rowBg = idx % 2 === 1 ? 'rgba(255,255,255,0.015)' : 'transparent';
 
                     return `
                       <tr class="dashboard-tutor-row" data-tutor-id="${escHtml(t.id)}" data-tutor-code="${escHtml(t.code || '')}" data-assigned-classes="${escHtml(assignedList.join(','))}" data-orig-bg="${rowBg}" style="display:table;width:100%;table-layout:fixed;height:30px;min-height:30px;border-bottom:1px solid rgba(255,255,255,0.04);background:${rowBg};transition:background .15s;align-items:center;">
 
                         <!-- 1. CODE (Monospace 12px, matching CAMP ROOMS & VENUES CODE column) -->
-                        <td class="col-tutor-code" style="padding:1px 4px;text-align:left;font-family: 'Inter', sans-serif;font-size:12px;color:var(--admin-text-main, #f8fafc);font-weight:700;white-space:nowrap;width:55px;vertical-align:middle;">
+                        <td class="col-tutor-code" style="padding:1px 4px;text-align:left;font-family: 'Inter', sans-serif;font-size:12px;color:var(--admin-text-main, #f8fafc);font-weight:700;white-space:nowrap;width:52px;vertical-align:middle;">
                           ${escHtml(t.code || '—')}
                         </td>
 
                         <!-- 2. PHOTO/PIC DISPLAY (CLICKABLE TO EDIT) -->
-                        <td style="padding:1px 4px;text-align:center;width:34px;vertical-align:middle;">
+                        <td style="padding:1px 4px;text-align:center;width:32px;vertical-align:middle;">
                           <div onclick="window._openEditTutorModal('${escHtml(t.id)}')" title="Click to view/edit profile for ${escHtml(t.nickname)}" style="width:22px;height:20px;border-radius:4px;border:1px solid rgba(255,255,255,0.22);display:inline-flex;align-items:center;justify-content:center;background:rgba(255,255,255,0.06);overflow:hidden;cursor:pointer;margin:0 auto;transition:border-color .15s, transform .15s;">
                             ${t.avatar_url ? `
                               <img src="${escHtml(t.avatar_url)}" alt="${escHtml(t.nickname)}" style="width:100%;height:100%;object-fit:cover;">
@@ -2309,19 +2334,24 @@ export async function renderDashboard(container) {
                         </td>
 
                         <!-- 3. NAME (NO Dot, Nickname + Full Name) -->
-                        <td style="padding:1px 6px;text-align:left;width:40%;min-width:110px;vertical-align:middle;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+                        <td style="padding:1px 6px;text-align:left;min-width:160px;vertical-align:middle;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" title="${escHtml(t.specialty || t.full_name || '')}">
                           <div style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">
                             <span style="font-weight:700;color:var(--admin-text-main, #f8fafc);font-size:12px;">${escHtml(t.nickname)}</span>
                             <span style="color:var(--admin-text-muted, #94a3b8);font-size: 12px;margin-left:4px;">(${escHtml(cleanFullName(t.full_name))})</span>
                           </div>
                         </td>
 
-                        <!-- 4. DoB (Compact DD/MM/YY 12px) -->
+                        <!-- 4. SEX (Gender) -->
+                        <td style="padding:1px 4px;text-align:center;width:48px;vertical-align:middle;color:${sexStr === '—' ? 'var(--clr-text-3)' : 'var(--admin-text-main, #f8fafc)'};font-size:12px;white-space:nowrap;">
+                          ${sexStr}
+                        </td>
+
+                        <!-- 5. DoB (Compact DD/MM/YY 12px) -->
                         <td style="padding:1px 4px;text-align:center;width:66px;vertical-align:middle;color:var(--admin-text-main, #f8fafc);font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap;">
                           ${formatDobOnly(t.birth_date)}
                         </td>
 
-                        <!-- 5. AGE (12px) -->
+                        <!-- 6. AGE (12px) -->
                         <td style="padding:1px 4px;text-align:center;width:36px;vertical-align:middle;color:var(--admin-text-main, #f8fafc);font-weight:700;font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap;">
                           ${ageStr}
                         </td>

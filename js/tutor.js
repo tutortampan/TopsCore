@@ -8,12 +8,12 @@
    - Dual Start Actions: [ START REGULAR ] & [ START EXAM ]
    - Live Active Arena: GPS Beacon (10m) + Dynamic QRIS & 6-Char PIN
    - 4-Column Student Attendance Datagrid Table (NAME | PRESENT | EXCUSED | SICK | ABSENT)
-   - English Area Punishment Ledger (CEC Only, Rate: Rp 2.000 / Word)
+   - English Area Ledger (CEC Only, Supabase, Rate: Rp 2.000 / Word)
  */
 
 import { getSupabase } from './supabase.js';
 import { detectClassDiscipline, calculateGrade } from './grading.js';
-import { isSheetsConfigured, syncSheetsConfigFromSettings, upsertEnglishAreaRow, fetchEnglishAreaLedger } from './sheets-english-area.js?v=20261201_v2';
+import { upsertEnglishAreaRow, fetchEnglishAreaLedger, computeRowTotals } from './english-area-store.js?v=20261202_v7';
 import { renderSmartStudentName, autoFitStudentNames, getNicknameCandidateWords, updateStudentNickname, cleanStudentName } from './api.js';
 import { getSvgIcon } from './svg-icons.js?v=20261124_01';
 import { initPWA } from './pwa.js?v=20261129_v262';
@@ -375,7 +375,11 @@ let _batches = [];
 let _tests = [];
 let _students = [];
 let _attendanceMap = new Map(); // studentId -> status ('PRESENT' | 'EXCUSED' | 'SICK' | 'ABSENT' | 'UNCHECKED')
-let _violationsMap = new Map(); // studentId -> { word_count, fine_amount, paid_amount, debt_amount }
+let _violationsMap = new Map(); // `${studentId}::${step}` -> { word_count, fine_amount, paid_amount, debt_amount }
+function getViolationKey(studentId, stepNum = _finesLevelNumber) {
+  const step = Math.min(3, Math.max(1, Number(stepNum) || 1));
+  return `${studentId}::${step}`;
+}
 let _activeTab = 'attendance'; // 'attendance' | 'grade' | 'discipline'
 let _activeArea = 'study'; // 'study' | 'english'
 let _studySubView = 'attendance'; // 'attendance' | 'scores'
@@ -416,7 +420,9 @@ try {
   if (savedFines) {
     const parsed = JSON.parse(savedFines);
     if (Array.isArray(parsed)) {
-      _violationsMap = new Map(parsed);
+      _violationsMap = new Map(
+        parsed.map(([k, v]) => [String(k).includes('::') ? String(k) : `${k}::1`, v])
+      );
     }
   }
 } catch (e) {
@@ -527,6 +533,40 @@ function getStudentBatchLabel(student) {
   const batch = (_batches || []).find(b => b.id === student.batch_id);
   if (!batch || !batch.name) return '—';
   return String(batch.name).replace(/^Batch\s+/i, '').trim() || batch.name;
+}
+
+function enrichStudentBatchMeta(s) {
+  if (!s) return s;
+  const batchObj = (_batches || []).find(b => String(b.id) === String(s.batch_id));
+  const rawBatch = s.batch_name || batchObj?.name || '';
+  const cleanBatch = String(rawBatch).replace(/^Batch\s+/i, '').trim();
+  const progName = s.program_name || batchObj?.programs?.name || '';
+  const instCode = (/^(EVN|SHR|TMT)/i.test(batchObj?.programs?.code || '') || /^(Evnikom|Sheraton|Tamata)/i.test(progName)) ? 'TOP' : 'CEC';
+  return {
+    ...s,
+    name: cleanStudentName(s.name),
+    batch_name: cleanBatch,
+    program_name: progName || (instCode === 'CEC' ? 'Camp' : 'General'),
+    institution_code: s.institution_code || instCode
+  };
+}
+
+function resolveStudentGradeSheetMeta(studentId, fallbackStep = 1) {
+  const stu = findTutorStudentById(studentId);
+  const batchObj = stu?.batch_id ? (_batches || []).find(b => String(b.id) === String(stu.batch_id)) : null;
+  const rawBatch = stu?.batch_name || batchObj?.name || '';
+  const batch = String(rawBatch).replace(/^Batch\s+/i, '').trim();
+  const progName = stu?.program_name || batchObj?.programs?.name || '';
+  const inst = String(stu?.institution_code || _activeTenant || 'CEC').toUpperCase() === 'TOP' ? 'TOP' : 'CEC';
+  const lvlObj = stu?.level_id ? (_levels || []).find(l => String(l.id) === String(stu.level_id)) : null;
+  return {
+    stu,
+    institution: inst,
+    program: progName || (inst === 'CEC' ? 'Camp' : 'General'),
+    batch,
+    level: lvlObj?.level_number ?? fallbackStep ?? 1,
+    name: stu?.name || ''
+  };
 }
 
 /**
@@ -1548,43 +1588,44 @@ async function processSingleSyncItem(sb, item) {
   }
 
   if (type === 'GRADE_DELETE') {
-    const st = (_students || []).find(s => String(s.id) === String(payload.studentId));
-    const inst = String(_activeTenant || 'CEC').toUpperCase() === 'TOP' ? 'TOP' : 'CEC';
+    const meta = resolveStudentGradeSheetMeta(payload.studentId, payload.stepLevel);
+    if (!meta.batch) return;
     const subj = String(payload.subjectCode || '').toUpperCase();
     const key = String(payload.examKey || '').toUpperCase();
     const colLabel = `${subj.includes('STORY') ? 'Story' : (subj.includes('GRAMMAR') ? 'Grammar' : (subj.includes('SPEAK') ? 'Speaking' : (subj.includes('GFS') ? 'GFS' : (subj.includes('PRON') ? 'Pronunciation' : (subj.includes('VOCAB') ? 'Vocab' : (subj.includes('BASIC') ? 'Basic' : subj))))))} ${key}`;
-    syncToSheets('deleteGrade', {
-      institution: inst,
-      program: st?.program_name || st?.programs?.name || (inst === 'CEC' ? 'Camp' : 'General'),
-      batch: st?.batch_name || st?.batches?.name || '',
+    const delRes = await syncToSheets('deleteGrade', {
+      institution: meta.institution,
+      program: meta.program,
+      batch: meta.batch,
       stepLevel: Number(payload.stepLevel || 1),
       student_id: payload.studentId,
       subject_code: subj,
       exam_key: key,
       field: colLabel
     });
+    if (delRes?.ok === false) throw new Error(delRes.error || 'Sheets delete failed');
     return;
   }
 
   if (type === 'GRADE_UPSERT') {
     // Manual grades are stored directly in Google Sheets (0 Supabase quota)
-    const st = (_students || []).find(s => String(s.id) === String(payload.student_id));
-    const inst = String(_activeTenant || 'CEC').toUpperCase() === 'TOP' ? 'TOP' : 'CEC';
+    const meta = resolveStudentGradeSheetMeta(payload.student_id, payload.step_level);
+    if (!meta.batch) return;
     const subj = String(payload.subject_code || '').toUpperCase();
     const key = String(payload.exam_key || '').toUpperCase();
     const colLabel = `${subj.includes('STORY') ? 'Story' : (subj.includes('GRAMMAR') ? 'Grammar' : (subj.includes('SPEAK') ? 'Speaking' : (subj.includes('GFS') ? 'GFS' : (subj.includes('PRON') ? 'Pronunciation' : (subj.includes('VOCAB') ? 'Vocab' : (subj.includes('BASIC') ? 'Basic' : subj))))))} ${key}`;
     const scoreVal = payload.raw_score !== undefined && payload.raw_score !== null ? payload.raw_score : payload.percentage;
     if (scoreVal !== undefined && scoreVal !== null) {
       await syncToSheets('upsertGrades', {
-        institution: inst,
+        institution: meta.institution,
         stepLevel: Number(payload.step_level || 1),
         subjectCode: subj,
         rows: [{
           student_id: payload.student_id,
-          program: st?.program_name || st?.programs?.name || (inst === 'CEC' ? 'Camp' : ''),
-          batch: st?.batch_name || st?.batches?.name || '',
-          level: st?.level_number ?? payload.step_level ?? '',
-          name: st?.name || '',
+          program: meta.program,
+          batch: meta.batch,
+          level: meta.level,
+          name: meta.name,
           fields: { [colLabel]: scoreVal }
         }]
       });
@@ -1592,44 +1633,14 @@ async function processSingleSyncItem(sb, item) {
     return;
   }
 
-  if (type === 'VIOLATION_UPSERT') {
-    const realSid = resolveSessionId(payload.sessionId);
-    if (!isUuid(realSid)) return;
-    const { error } = await sb.from('language_violations').upsert({
-      session_id: realSid,
-      student_id: payload.studentId,
-      word_count: payload.word_count,
-      fine_amount: payload.fine_amount,
-      paid_amount: payload.paid_amount,
-      updated_at: payload.updated_at
-    }, { onConflict: 'session_id,student_id', ignoreDuplicates: false });
-    if (error) throw error;
+  if (type === 'ENGLISH_AREA_FINES_UPSERT' || type === 'VIOLATION_UPSERT') {
+    await syncTutorViolationToSheets(payload.studentId, { wordDelta: Number(payload.word_delta) || 0 });
     return;
   }
 
-  if (type === 'VIOLATION_PAYMENT') {
-    const realSid = resolveSessionId(payload.sessionId);
-    if (!isUuid(realSid)) return;
-    const { data, error } = await sb.from('language_violations').upsert({
-      session_id: realSid,
-      student_id: payload.studentId,
-      word_count: payload.word_count,
-      fine_amount: payload.fine_amount,
-      paid_amount: payload.paid_amount,
-      updated_at: payload.updated_at
-    }, { onConflict: 'session_id,student_id', ignoreDuplicates: false }).select('id').single();
-    if (error) throw error;
-    if (data?.id) {
-      const { error: payErr } = await sb.from('language_violation_payments').insert({
-        violation_id: data.id,
-        student_id: payload.studentId,
-        amount: payload.amount,
-        payment_method: payload.payment_method,
-        received_by_tutor_id: payload.received_by_tutor_id,
-        paid_at: payload.paid_at
-      });
-      if (payErr) throw payErr;
-    }
+  if (type === 'ENGLISH_AREA_FINES_PAYMENT' || type === 'VIOLATION_PAYMENT') {
+    await syncTutorViolationToSheets(payload.studentId, { paidDelta: Number(payload.amount) || 0 });
+    return;
   }
 }
 
@@ -1849,25 +1860,21 @@ async function loadMasterData() {
 async function preloadViolationsFromCloud() {
   try {
     if (typeof navigator !== 'undefined' && !navigator.onLine) return;
-    if (!_sb) return;
-    const { data, error } = await _sb
-      .from('language_violations')
-      .select('student_id, word_count, fine_amount, paid_amount, debt_amount');
-    if (error || !Array.isArray(data)) return;
+    const { stepMaps } = await fetchEnglishAreaLedger();
+    if (!stepMaps || stepMaps.size === 0) return;
 
-    const aggregated = new Map();
-    data.forEach(v => {
-      if (!v?.student_id) return;
-      const prev = aggregated.get(v.student_id) || { word_count: 0, fine_amount: 0, paid_amount: 0, debt_amount: 0 };
-      prev.word_count += Number(v.word_count) || 0;
-      prev.fine_amount += Number(v.fine_amount) || 0;
-      prev.paid_amount += Number(v.paid_amount) || 0;
-      prev.debt_amount = Math.max(0, prev.fine_amount - prev.paid_amount);
-      aggregated.set(v.student_id, prev);
-    });
-
-    aggregated.forEach((val, studentId) => {
-      _violationsMap.set(studentId, val);
+    stepMaps.forEach((stepMap, stepNum) => {
+      if (!stepMap) return;
+      stepMap.forEach((row, studentId) => {
+        if (!studentId) return;
+        const totals = computeRowTotals(row);
+        _violationsMap.set(getViolationKey(studentId, stepNum), {
+          word_count: totals.totalViolation,
+          fine_amount: totals.totalFines,
+          paid_amount: totals.paid,
+          debt_amount: totals.debt
+        });
+      });
     });
     try {
       localStorage.setItem('topscore_fines_data', JSON.stringify(Array.from(_violationsMap.entries())));
@@ -1877,7 +1884,7 @@ async function preloadViolationsFromCloud() {
       renderPaymentTable();
     }
   } catch (err) {
-    console.warn('[TUTOR FINES] Cloud preload warning:', err?.message || err);
+    console.warn('[ENGLISH AREA] Supabase preload warning:', err?.message || err);
   }
 }
 
@@ -1908,21 +1915,24 @@ async function preloadStudentsAllLevels() {
     const { data } = await _sb.from('students')
       .select('id, name, nickname, level_id, batch_id, is_active, program_status')
       .eq('is_active', true)
+      .is('deleted_at', null)
       .order('name');
     _levels.forEach(lvl => {
       if (lvl.level_number >= 1 && lvl.level_number <= 3) {
         const seenIds = new Set();
         const lStudents = (data || [])
           .filter(s => {
-            if (s.level_id !== lvl.id || !isStudentInActiveCecBatch(s)) return false;
+            if (!isStudentInActiveCecBatch(s)) return false;
+            const batchObj = (_batches || []).find(b => b.id === s.batch_id);
+            const batchLvlObj = batchObj?.current_level_id ? _levels.find(l => l.id === batchObj.current_level_id) : null;
+            const stuLvlObj = s.level_id ? _levels.find(l => l.id === s.level_id) : null;
+            const effLvlNum = Math.max(Number(stuLvlObj?.level_number) || 0, Number(batchLvlObj?.level_number) || 0);
+            if (effLvlNum !== Number(lvl.level_number)) return false;
             if (seenIds.has(s.id)) return false;
             seenIds.add(s.id);
             return true;
           })
-          .map(s => ({
-            ...s,
-            name: cleanStudentName(s.name)
-          }));
+          .map(s => enrichStudentBatchMeta(s));
         if (lStudents.length > 0) {
           _studentsCacheByLevel[lvl.level_number] = lStudents;
         } else if (COHORT_STUDENTS_BY_LEVEL[lvl.level_number]) {
@@ -2156,6 +2166,7 @@ async function loadStudentsForCecLevel(levelId) {
     let query = _sb.from('students')
       .select('id, name, nickname, level_id, batch_id, is_active, program_status')
       .eq('is_active', true)
+      .is('deleted_at', null)
       .order('name');
 
     if (levelId) {
@@ -2171,10 +2182,7 @@ async function loadStudentsForCecLevel(levelId) {
         seenIds.add(s.id);
         return true;
       })
-      .map(s => ({
-        ...s,
-        name: cleanStudentName(s.name)
-      }));
+      .map(s => enrichStudentBatchMeta(s));
 
     // Fallback if empty in cloud
     if (_students.length === 0 && COHORT_STUDENTS_BY_LEVEL[_selectedLevelNumber]) {
@@ -2238,6 +2246,7 @@ async function loadStudentsForTopProgram(programCode) {
     let query = _sb.from('students')
       .select('id, name, nickname, level_id, batch_id, is_active, program_status')
       .eq('is_active', true)
+      .is('deleted_at', null)
       .order('name');
 
     if (matchingBatchIds.length > 0) {
@@ -2253,10 +2262,7 @@ async function loadStudentsForTopProgram(programCode) {
         seenIds.add(s.id);
         return true;
       })
-      .map(s => ({
-        ...s,
-        name: cleanStudentName(s.name)
-      }));
+      .map(s => enrichStudentBatchMeta(s));
     if (_students.length > 0) {
       saveTutorStudentsCache(`top_${progUpper}`, _students);
     } else {
@@ -2297,10 +2303,12 @@ async function loadStudentsForTopProgram(programCode) {
 
 function resetAttendanceState() {
   _attendanceMap.clear();
+  const activeStep = Math.min(3, Math.max(1, Number(_selectedLevelNumber || _finesLevelNumber) || 1));
   _students.forEach(s => {
     _attendanceMap.set(s.id, 'ABSENT'); // Default initial state
-    if (!_violationsMap.has(s.id)) {
-      _violationsMap.set(s.id, { word_count: 0, fine_amount: 0, paid_amount: 0, debt_amount: 0 });
+    const vKey = getViolationKey(s.id, activeStep);
+    if (!_violationsMap.has(vKey)) {
+      _violationsMap.set(vKey, { word_count: 0, fine_amount: 0, paid_amount: 0, debt_amount: 0 });
     }
   });
 }
@@ -2570,26 +2578,9 @@ async function startSession(sessionType, targetTestId = null) {
 
   localStorage.setItem('topscore_active_tutor_session', JSON.stringify(_activeSession));
 
-  // Sync existing violations from Supabase for this session into _violationsMap
-  if (_activeSession && isUuid(_activeSession.id)) {
-    _sb.from('language_violations')
-      .select('student_id, word_count, fine_amount, paid_amount, debt_amount')
-      .eq('session_id', _activeSession.id)
-      .then(({ data, error }) => {
-        if (!error && data && data.length > 0) {
-          data.forEach(v => {
-            _violationsMap.set(v.student_id, {
-              word_count: v.word_count || 0,
-              fine_amount: Number(v.fine_amount) || 0,
-              paid_amount: Number(v.paid_amount) || 0,
-              debt_amount: Number(v.debt_amount) || 0
-            });
-          });
-          try {
-            localStorage.setItem('topscore_fines_data', JSON.stringify(Array.from(_violationsMap.entries())));
-          } catch (_) {}
-        }
-      });
+  // English Area ledger lives in Supabase (loaded via preloadViolationsFromCloud)
+  if (_violationsMap.size === 0) {
+    preloadViolationsFromCloud();
   }
 
   // Reset student attendance to ABSENT/UNCHECKED initially
@@ -3400,15 +3391,15 @@ async function syncGradeToCloud({ studentId, batchId, classId, stepLevel, subjec
       return;
     }
     try {
-      const st = (_students || []).find(s => String(s.id) === String(studentId));
-      const inst = String(_activeTenant || 'CEC').toUpperCase() === 'TOP' ? 'TOP' : 'CEC';
+      const meta = resolveStudentGradeSheetMeta(studentId, stepLevel);
+      if (!meta.batch) return;
       const subj = String(subjectCode || '').toUpperCase();
       const key = String(examKey || '').toUpperCase();
       const colLabel = `${subj.includes('STORY') ? 'Story' : (subj.includes('GRAMMAR') ? 'Grammar' : (subj.includes('SPEAK') ? 'Speaking' : (subj.includes('GFS') ? 'GFS' : (subj.includes('PRON') ? 'Pronunciation' : (subj.includes('VOCAB') ? 'Vocab' : (subj.includes('BASIC') ? 'Basic' : subj))))))} ${key}`;
       await syncToSheets('deleteGrade', {
-        institution: inst,
-        program: st?.program_name || st?.programs?.name || (inst === 'CEC' ? 'Camp' : 'General'),
-        batch: st?.batch_name || st?.batches?.name || '',
+        institution: meta.institution,
+        program: meta.program,
+        batch: meta.batch,
         stepLevel: Number(stepLevel || 1),
         student_id: studentId,
         subject_code: subj,
@@ -3456,21 +3447,21 @@ async function syncGradeToCloud({ studentId, batchId, classId, stepLevel, subjec
   }
 
   try {
-    const st = (_students || []).find(s => String(s.id) === String(studentId));
-    const inst = String(_activeTenant || 'CEC').toUpperCase() === 'TOP' ? 'TOP' : 'CEC';
+    const meta = resolveStudentGradeSheetMeta(studentId, stepLevel);
+    if (!meta.batch) return;
     const subj = String(subjectCode || '').toUpperCase();
     const key = String(examKey || '').toUpperCase();
     const colLabel = `${subj.includes('STORY') ? 'Story' : (subj.includes('GRAMMAR') ? 'Grammar' : (subj.includes('SPEAK') ? 'Speaking' : (subj.includes('GFS') ? 'GFS' : (subj.includes('PRON') ? 'Pronunciation' : (subj.includes('VOCAB') ? 'Vocab' : (subj.includes('BASIC') ? 'Basic' : subj))))))} ${key}`;
     const res = await syncToSheets('upsertGrades', {
-      institution: inst,
+      institution: meta.institution,
       stepLevel: Number(stepLevel || 1),
       subjectCode: subj,
       rows: [{
         student_id: studentId,
-        program: st?.program_name || st?.programs?.name || (inst === 'CEC' ? 'Camp' : ''),
-        batch: st?.batch_name || st?.batches?.name || '',
-        level: st?.level_number ?? stepLevel ?? '',
-        name: st?.name || '',
+        program: meta.program,
+        batch: meta.batch,
+        level: meta.level,
+        name: meta.name,
         fields: { [colLabel]: rawScore }
       }]
     });
@@ -3521,15 +3512,26 @@ async function loadGradesForActiveMatrix(lvlNum, subjectCode) {
 
     // 1. Load manual / tutor-entered grades from Google Sheets (Zero Supabase quota)
     const inst = String(_activeTenant || 'CEC').toUpperCase() === 'TOP' ? 'TOP' : 'CEC';
-    const firstStu = studentsInLevel[0];
-    const sheetsRes = await syncToSheets('getGrades', {
-      institution: inst,
-      program: firstStu?.program_name || firstStu?.programs?.name || (inst === 'CEC' ? 'Camp' : 'General'),
-      batch: firstStu?.batch_name || firstStu?.batches?.name || '',
-      stepLevel: Number(lvlNum || 1),
-      subjectCode: String(subjectCode || '').toUpperCase(),
-      studentIds
+    const grpMap = new Map();
+    studentsInLevel.forEach(st => {
+      const meta = resolveStudentGradeSheetMeta(st.id, lvlNum);
+      if (!meta.batch) return;
+      const gk = `${meta.institution}::${meta.program}::${meta.batch}`;
+      if (!grpMap.has(gk)) grpMap.set(gk, { institution: meta.institution, program: meta.program, batch: meta.batch, stepLevel: Number(lvlNum || 1), studentIds: [] });
+      grpMap.get(gk).studentIds.push(st.id);
     });
+    const batchGroups = Array.from(grpMap.values());
+    const sheetsRes = batchGroups.length > 0
+      ? await syncToSheets('getGrades', {
+          institution: batchGroups[0].institution,
+          program: batchGroups[0].program,
+          batch: batchGroups[0].batch,
+          batchGroups,
+          stepLevel: Number(lvlNum || 1),
+          subjectCode: String(subjectCode || '').toUpperCase(),
+          studentIds
+        })
+      : { rows: [] };
     const sheetRows = Array.isArray(sheetsRes?.rows) ? sheetsRes.rows : [];
     sheetRows.forEach(row => {
       const normalizedKey = normalizeLegacyExamKey(row.exam_key);
@@ -3884,10 +3886,10 @@ function renderFinesTable() {
   // 2. Load Students for Fines Level
   const students = getStudentsForLevel(_finesLevelNumber);
 
-  // 3. Compute Totals for Fines
+  // 3. Compute Totals for Fines (scoped to active Step)
   let totalFine = 0, totalPaid = 0, totalDebt = 0;
   students.forEach(s => {
-    const viol = _violationsMap.get(s.id) || { word_count: 0, fine_amount: 0, paid_amount: 0, debt_amount: 0 };
+    const viol = _violationsMap.get(getViolationKey(s.id, _finesLevelNumber)) || { word_count: 0, fine_amount: 0, paid_amount: 0, debt_amount: 0 };
     totalFine += (viol.fine_amount || 0);
     totalPaid += (viol.paid_amount || 0);
     totalDebt += Math.max(0, (viol.fine_amount || 0) - (viol.paid_amount || 0));
@@ -3920,7 +3922,7 @@ function renderFinesTable() {
   }
 
   students.forEach(s => {
-    const viol = _violationsMap.get(s.id) || { word_count: 0, fine_amount: 0, paid_amount: 0, debt_amount: 0 };
+    const viol = _violationsMap.get(getViolationKey(s.id, _finesLevelNumber)) || { word_count: 0, fine_amount: 0, paid_amount: 0, debt_amount: 0 };
     const count = viol.word_count || 0;
     const amount = count * FINE_RATE_PER_WORD;
     const paid = viol.paid_amount || 0;
@@ -3943,7 +3945,7 @@ function renderFinesTable() {
         <div class="fines-stepper">
           <button type="button" class="btn-step-minus" data-id="${s.id}" title="Decrease count">−</button>
           <span class="fines-count-display">${count}</span>
-          <button type="button" class="btn-step-plus" data-id="${s.id}" title="Add violation">+</button>
+          <button type="button" class="btn-step-plus" data-id="${s.id}" title="Add English Area fine">+</button>
         </div>
       </td>
       <td class="td-fines-amount" style="color:${debt > 0 ? 'var(--grade-e, #ff0000)' : '#94a3b8'};">
@@ -3975,18 +3977,25 @@ function renderFinesTable() {
 }
 
 function stepFinesViolation(studentId, delta) {
-  const viol = _violationsMap.get(studentId) || { word_count: 0, fine_amount: 0, paid_amount: 0, debt_amount: 0 };
-  viol.word_count = Math.max(0, (viol.word_count || 0) + delta);
+  const activeStep = Math.min(3, Math.max(1, Number(_finesLevelNumber) || 1));
+  const vKey = getViolationKey(studentId, activeStep);
+  const viol = _violationsMap.get(vKey) || { word_count: 0, fine_amount: 0, paid_amount: 0, debt_amount: 0 };
+  const prevCount = viol.word_count || 0;
+  const nextCount = Math.max(0, prevCount + delta);
+  const appliedDelta = nextCount - prevCount;
+  viol.word_count = nextCount;
   viol.fine_amount = viol.word_count * FINE_RATE_PER_WORD;
   viol.debt_amount = Math.max(0, viol.fine_amount - (viol.paid_amount || 0));
-  _violationsMap.set(studentId, viol);
+  _violationsMap.set(vKey, viol);
 
   try {
     localStorage.setItem('topscore_fines_data', JSON.stringify(Array.from(_violationsMap.entries())));
   } catch (_) {}
 
-  // Sync 100% to Google Sheets (Zero Supabase quota for English Area)
-  syncTutorViolationToSheets(studentId, viol);
+  // Sync delta to today's English Area cell in Supabase (per Step)
+  if (appliedDelta !== 0) {
+    syncTutorViolationToSheets(studentId, { wordDelta: appliedDelta, step: activeStep });
+  }
 
   renderFinesTable();
   renderPaymentTable();
@@ -4007,7 +4016,7 @@ function addStudentViolation(studentId, wordDelta) {
 function openPaymentModal(studentId) {
   const students = getStudentsForLevel(_finesLevelNumber);
   const student = students.find(s => s.id === studentId) || _students.find(s => s.id === studentId);
-  const viol = _violationsMap.get(studentId) || { word_count: 0, fine_amount: 0, paid_amount: 0, debt_amount: 0 };
+  const viol = _violationsMap.get(getViolationKey(studentId, _finesLevelNumber)) || { word_count: 0, fine_amount: 0, paid_amount: 0, debt_amount: 0 };
   const currentDebt = Math.max(0, (viol.fine_amount || 0) - (viol.paid_amount || 0));
 
   _selectedStudentForPayment = studentId;
@@ -4034,17 +4043,20 @@ function confirmPayment() {
     return;
   }
 
-  const viol = _violationsMap.get(_selectedStudentForPayment) || { word_count: 0, fine_amount: 0, paid_amount: 0, debt_amount: 0 };
+  const activeStep = Math.min(3, Math.max(1, Number(_finesLevelNumber) || 1));
+  const vKey = getViolationKey(_selectedStudentForPayment, activeStep);
+  const viol = _violationsMap.get(vKey) || { word_count: 0, fine_amount: 0, paid_amount: 0, debt_amount: 0 };
   viol.paid_amount = (viol.paid_amount || 0) + amount;
   viol.debt_amount = Math.max(0, (viol.fine_amount || 0) - viol.paid_amount);
-  _violationsMap.set(_selectedStudentForPayment, viol);
+  _violationsMap.set(vKey, viol);
 
   try {
     localStorage.setItem('topscore_fines_data', JSON.stringify(Array.from(_violationsMap.entries())));
   } catch (_) {}
 
-  // Sync 100% to Google Sheets (Zero Supabase quota for English Area)
-  syncTutorViolationToSheets(_selectedStudentForPayment, viol);
+  // Sync payment delta to Supabase (English Area per Step)
+  const targetStuId = _selectedStudentForPayment;
+  syncTutorViolationToSheets(targetStuId, { paidDelta: amount, step: activeStep });
 
   document.getElementById('modal-payment')?.classList.add('hidden');
   _selectedStudentForPayment = null;
@@ -4053,35 +4065,59 @@ function confirmPayment() {
   showTutorToast(`Payment of ${formatCompactAmount(amount)} recorded (${_selectedPayMethod}).`, 'check-circle', 'success', 3000);
 }
 
-async function syncTutorViolationToSheets(studentId, viol) {
-  if (!studentId) return;
-  if (!isSheetsConfigured()) {
-    await syncSheetsConfigFromSettings();
-  }
-  if (!isSheetsConfigured()) return;
+const _sheetsFinesChainByStudent = new Map();
+
+function syncTutorViolationToSheets(studentId, opts = {}) {
+  if (!studentId) return Promise.resolve();
+  const prevChain = _sheetsFinesChainByStudent.get(studentId) || Promise.resolve();
+  const nextChain = prevChain.then(() => _runSheetsFinesSync(studentId, opts)).catch(() => {});
+  _sheetsFinesChainByStudent.set(studentId, nextChain);
+  return nextChain;
+}
+
+async function _runSheetsFinesSync(studentId, opts = {}) {
+  const wordDelta = Number(opts.wordDelta) || 0;
+  const paidDelta = Number(opts.paidDelta) || 0;
+  if (wordDelta === 0 && paidDelta === 0) return;
+
   try {
+    const activeStep = Math.min(3, Math.max(1, Number(opts.step || _finesLevelNumber) || 1));
     const stu = (_students || []).find(x => x.id === studentId)
-      || (_studentsCacheByLevel[_finesLevelNumber] || []).find(x => x.id === studentId);
-    const { map } = await fetchEnglishAreaLedger();
-    const existing = map.get(String(studentId)) || {};
+      || (_studentsCacheByLevel[activeStep] || []).find(x => x.id === studentId);
     const sched = stu?.batch_id ? computeBatchSchedulePosition(stu.batch_id, true) : null;
-    const week = sched ? sched.week : Math.min(4, Math.max(1, Math.ceil((Number(_activeSession?.session_number) || 1) / 6)));
-    const day = sched ? sched.day : Math.min(6, Math.max(1, new Date().getDay() || 1));
+    const week = Math.min(4, Math.max(1, sched ? sched.week : Math.ceil((Number(_activeSession?.session_number) || 1) / 6)));
+    const day = new Date().getDay(); // 0=SUN..6=SAT matching English Area columns
     const fieldKey = `w${week}_d${day}`;
-    const lvlNum = Number(_finesLevelNumber || 0);
-    const lvlLabel = lvlNum === 1 ? '1st' : lvlNum === 2 ? '2nd' : lvlNum === 3 ? '3rd' : '';
-    await upsertEnglishAreaRow({
-      ...existing,
+    const lvlLabel = activeStep === 1 ? '1st' : activeStep === 2 ? '2nd' : activeStep === 3 ? '3rd' : '';
+
+    const savedRow = await upsertEnglishAreaRow({
       student_id: studentId,
-      batch: stu ? getStudentBatchLabel(stu) : (existing.batch || ''),
-      level: lvlLabel || existing.level || '',
-      student_name: stu ? cleanStudentName(stu.name) : (existing.student_name || ''),
-      [fieldKey]: viol.word_count || 0,
-      paid: viol.paid_amount || 0,
+      batch_id: stu?.batch_id || undefined,
+      step: activeStep,
+      batch: stu ? getStudentBatchLabel(stu) : '',
+      level: lvlLabel,
+      student_name: stu ? cleanStudentName(stu.name) : '',
+      deltaKey: wordDelta !== 0 ? fieldKey : undefined,
+      wordDelta: wordDelta !== 0 ? wordDelta : undefined,
+      paidDelta: paidDelta !== 0 ? paidDelta : undefined,
       recorded_by: _currentTutor?.full_name || 'Tutor'
     });
+    const totals = computeRowTotals(savedRow);
+    _violationsMap.set(getViolationKey(studentId, activeStep), {
+      word_count: totals.totalViolation,
+      fine_amount: totals.totalFines,
+      paid_amount: totals.paid,
+      debt_amount: totals.debt
+    });
+    try {
+      localStorage.setItem('topscore_fines_data', JSON.stringify(Array.from(_violationsMap.entries())));
+    } catch (_) {}
+    if (_activeTab === 'discipline') {
+      renderFinesTable();
+      renderPaymentTable();
+    }
   } catch (err) {
-    console.warn('[TUTOR FINES] Google Sheets sync warning:', err?.message || err);
+    console.warn('[ENGLISH AREA] Supabase sync warning:', err?.message || err);
   }
 }
 
@@ -4089,7 +4125,7 @@ async function syncTutorViolationToSheets(studentId, viol) {
  * 25. Render Payment Table (English Area Settlement Ledger)
  */
 function renderPaymentTable() {
-  // Unified into renderFinesTable() (single English Area Fines & Payment ledger)
+  // Unified into renderFinesTable() (single English Area & Payment ledger)
 }
 
 /**
@@ -4126,26 +4162,9 @@ async function checkRestorableSession() {
         }
         transitionToLiveActiveArena();
 
-        // Sync violations from Supabase for the restored session
-        if (_activeSession && isUuid(_activeSession.id)) {
-          _sb.from('language_violations')
-            .select('student_id, word_count, fine_amount, paid_amount, debt_amount')
-            .eq('session_id', _activeSession.id)
-            .then(({ data, error }) => {
-              if (!error && data && data.length > 0) {
-                data.forEach(v => {
-                  _violationsMap.set(v.student_id, {
-                    word_count: v.word_count || 0,
-                    fine_amount: Number(v.fine_amount) || 0,
-                    paid_amount: Number(v.paid_amount) || 0,
-                    debt_amount: Number(v.debt_amount) || 0
-                  });
-                });
-                try {
-                  localStorage.setItem('topscore_fines_data', JSON.stringify(Array.from(_violationsMap.entries())));
-                } catch (_) {}
-              }
-            });
+        // English Area ledger lives in Supabase (ensure loaded if empty)
+        if (_violationsMap.size === 0) {
+          preloadViolationsFromCloud();
         }
       }
     } catch (_) {}

@@ -12,6 +12,7 @@ import { fetchStudentClasses, fetchStudentProgress, fetchTestsForStudentClass, f
     import { INDONESIA_REGIONS, formatProvinceName, formatCityDistrict, formatDistrictName, formatVillageName, getDistrictsForCity, getVillagesForDistrict } from './indonesia-regions.js?v=20261117_v547';
     import { getSvgIcon } from './svg-icons.js?v=20261114_v487';
     import { getSupabase } from './supabase.js?v=20261121_v161';
+    import { FINE_RATE_PER_WORD, fetchEnglishAreaLedger, computeRowTotals } from './english-area-store.js?v=20261202_v7';
 
     if (typeof window !== 'undefined') {
       window.INDONESIA_REGIONS = INDONESIA_REGIONS;
@@ -3696,21 +3697,20 @@ import { fetchStudentClasses, fetchStudentProgress, fetchTestsForStudentClass, f
       const isManualClass = activeClass ? isManualEvaluationClass(activeClass) : false;
 
       if (isManualClass) {
-        const supabase = typeof getSupabase === 'function' ? await getSupabase() : window.supabase;
-        const currentStudent = window._currentStudent || (typeof getCurrentStudent === 'function' ? getCurrentStudent() : null);
-        const studentId = currentStudent?.id || window._studentId;
+        const studentId = session?.student_id;
+        const cleanBatch = String(session?.batch_name || '').replace(/^Batch\s+/i, '').trim();
 
         let manualGrades = [];
-        if (studentId) {
+        if (studentId && cleanBatch) {
           try {
             const { syncToSheets } = await import('./sheets-sync.js');
             const subCode = discipline === 'BASIC_ENGLISH' ? 'BASIC' : discipline;
-            const instCode = String(currentStudent?.institution_code || currentStudent?.institution_name || 'CEC').toUpperCase().includes('TOP') ? 'TOP' : 'CEC';
-            const lvlNum = Number(activeClass?.level_number || currentStudent?.level_number || 1);
+            const instCode = String(session?.institution_code || session?.institution_name || 'CEC').toUpperCase().includes('TOP') ? 'TOP' : 'CEC';
+            const lvlNum = Number(activeClass?.level_number || session?.level_number || 1);
             const sheetsRes = await syncToSheets('getGrades', {
               institution: instCode,
-              program: currentStudent?.program_name || (instCode === 'CEC' ? 'Camp' : 'General'),
-              batch: currentStudent?.batch_name || '',
+              program: session?.program_name || (instCode === 'CEC' ? 'Camp' : 'General'),
+              batch: cleanBatch,
               stepLevel: lvlNum,
               subjectCode: subCode,
               studentIds: [studentId]
@@ -4149,21 +4149,20 @@ import { fetchStudentClasses, fetchStudentProgress, fetchTestsForStudentClass, f
       const isManualClass = activeClass ? isManualEvaluationClass(activeClass) : false;
 
       if (isManualClass) {
-        const supabase = typeof getSupabase === 'function' ? await getSupabase() : window.supabase;
-        const currentStudent = window._currentStudent || (typeof getCurrentStudent === 'function' ? getCurrentStudent() : null);
-        const studentId = currentStudent?.id || window._studentId;
+        const studentId = session?.student_id;
+        const cleanBatch = String(session?.batch_name || '').replace(/^Batch\s+/i, '').trim();
 
         let studentGrades = [];
-        if (studentId) {
+        if (studentId && cleanBatch) {
           try {
             const { syncToSheets } = await import('./sheets-sync.js');
             const subCode = discipline === 'BASIC_ENGLISH' ? 'BASIC' : discipline;
-            const instCode = String(currentStudent?.institution_code || currentStudent?.institution_name || 'CEC').toUpperCase().includes('TOP') ? 'TOP' : 'CEC';
-            const lvlNum = Number(activeClass?.level_number || currentStudent?.level_number || 1);
+            const instCode = String(session?.institution_code || session?.institution_name || 'CEC').toUpperCase().includes('TOP') ? 'TOP' : 'CEC';
+            const lvlNum = Number(activeClass?.level_number || session?.level_number || 1);
             const sheetsRes = await syncToSheets('getGrades', {
               institution: instCode,
-              program: currentStudent?.program_name || (instCode === 'CEC' ? 'Camp' : 'General'),
-              batch: currentStudent?.batch_name || '',
+              program: session?.program_name || (instCode === 'CEC' ? 'Camp' : 'General'),
+              batch: cleanBatch,
               stepLevel: lvlNum,
               subjectCode: subCode,
               studentIds: [studentId]
@@ -5393,17 +5392,32 @@ import { fetchStudentClasses, fetchStudentProgress, fetchTestsForStudentClass, f
         }
 
         let words = 0, fine = 0, debt = 0;
-        const { data: violData } = await sb
-          .from('language_violations')
-          .select('word_count, fine_amount, paid_amount, debt_amount, created_at')
-          .eq('student_id', session.student_id);
-
-        if (violData && violData.length > 0) {
-          violData.forEach(v => {
-            words += v.word_count || 0;
-            fine += Number(v.fine_amount) || 0;
-            debt += Number(v.debt_amount) || 0;
-          });
+        const dailyEntries = [];
+        try {
+          const activeStepNum = Math.min(3, Math.max(1, Number(session.level_number) || 1));
+          const { map } = await fetchEnglishAreaLedger({ batchId: session.batch_id || null, step: activeStepNum });
+          const sheetRow = map.get(String(session.student_id));
+          if (sheetRow) {
+            const totals = computeRowTotals(sheetRow);
+            words = totals.totalViolation;
+            fine = totals.totalFines;
+            debt = totals.debt;
+            const dayNames = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
+            for (let w = 1; w <= 4; w++) {
+              for (let d = 0; d < 7; d++) {
+                const wc = Math.max(0, Number(sheetRow[`w${w}_d${d}`]) || 0);
+                if (wc > 0) {
+                  dailyEntries.push({
+                    label: `Week ${w} · ${dayNames[d]}`,
+                    words: wc,
+                    fineAmount: wc * FINE_RATE_PER_WORD
+                  });
+                }
+              }
+            }
+          }
+        } catch (sheetsErr) {
+          console.warn('[DASHBOARD] English Area read warning:', sheetsErr?.message || sheetsErr);
         }
 
         const wordsEl = document.getElementById('student-fine-words');
@@ -5443,22 +5457,21 @@ import { fetchStudentClasses, fetchStudentProgress, fetchTestsForStudentClass, f
           }
         }
 
-        // Populate Fine history container
+        // Populate English Area history container
         const historyEl = document.getElementById('student-fine-history-container');
         if (historyEl) {
-          if (violData && violData.length > 0) {
+          if (dailyEntries.length > 0) {
+            const isPaidAll = debt <= 0;
             let histHtml = '<div style="display:flex;flex-direction:column;gap:6px;">';
-            violData.forEach(v => {
-              const dt = v.created_at ? new Date(v.created_at).toLocaleDateString('id-ID', { day: 'numeric', month: 'short' }) : 'Recent';
-              const isPaid = Number(v.debt_amount) <= 0;
+            dailyEntries.forEach(entry => {
               histHtml += `
                 <div style="display:flex;align-items:center;justify-content:space-between;padding:6px 8px;background:rgba(0,0,0,0.25);border-radius:6px;font-size: 12px;">
                   <div>
-                    <strong style="color:#ffffff;">${v.word_count || 0} Words</strong>
-                    <span style="color:#64748b;margin-left:4px;">(${dt})</span>
+                    <strong style="color:#ffffff;">${entry.words} Words</strong>
+                    <span style="color:#64748b;margin-left:4px;">(${entry.label})</span>
                   </div>
-                  <div style="font-weight:700;color:${isPaid ? '#00c000ff' : '#ff0000'};">
-                    Rp ${Number(v.fine_amount || 0).toLocaleString('id-ID')} ${isPaid ? '(Paid)' : '(Unpaid)'}
+                  <div style="font-weight:700;color:${isPaidAll ? '#00c000ff' : '#ff0000'};">
+                    Rp ${Number(entry.fineAmount || 0).toLocaleString('id-ID')} ${isPaidAll ? '(Paid)' : '(Unpaid)'}
                   </div>
                 </div>
               `;
@@ -5468,10 +5481,10 @@ import { fetchStudentClasses, fetchStudentProgress, fetchTestsForStudentClass, f
           } else {
             historyEl.innerHTML = `
               <div style="display:flex;align-items:center;gap:8px;padding:4px 0;color:#00c000ff;font-weight:600;">
-                <span>✓</span> Clean English Zone Record
+                <span>✓</span> Clean English Area Record
               </div>
               <div style="font-size: 12px;color:#64748b;">
-                No language violations recorded. Keep using English in classes and camp zone!
+                No English Area records yet. Keep using English in classes and camp zone!
               </div>
             `;
           }
@@ -6092,7 +6105,7 @@ import { fetchStudentClasses, fetchStudentProgress, fetchTestsForStudentClass, f
           const gradeSymbol = hasExam ? getGradeSymbol(st.grade, st.overallScore) : '—';
 
           const avatarHtml = memberPhoto
-            ? `<img src="${escHtml(memberPhoto)}" class="leaderboard-avatar-mini" alt="${escHtml(st.cleanName)}" data-photo-url="${escHtml(memberPhoto)}" data-photo-name="${escHtml(st.cleanName)}" title="Click to enlarge photo" style="cursor:pointer;" onerror="this.outerHTML='<div class=\\'leaderboard-avatar-init\\' style=\\'background:${theme.color};\\'>${initChar}</div>'" />`
+            ? `<img src="${escHtml(memberPhoto)}" referrerpolicy="no-referrer" class="leaderboard-avatar-mini" alt="${escHtml(st.cleanName)}" data-photo-url="${escHtml(memberPhoto)}" data-photo-name="${escHtml(st.cleanName)}" title="Click to enlarge photo" style="cursor:pointer;" onerror="this.outerHTML='<div class=\\'leaderboard-avatar-init\\' style=\\'background:${theme.color};\\'>${initChar}</div>'" />`
             : `<div class="leaderboard-avatar-init" style="background:${theme.color};">${initChar}</div>`;
 
           html += `
@@ -6151,7 +6164,7 @@ import { fetchStudentClasses, fetchStudentProgress, fetchTestsForStudentClass, f
         lb.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(2,6,23,0.88);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:20px;cursor:pointer;';
         lb.innerHTML = `
           <div style="position:relative;width:min(84vw,320px);aspect-ratio:3/4;border-radius:16px;overflow:hidden;border:2px solid rgba(255,255,255,0.2);box-shadow:0 24px 60px rgba(0,0,0,0.7);background:#0f172a;">
-            <img id="student-photo-lightbox-img" alt="Student Photo" style="width:100%;height:100%;object-fit:cover;display:block;" />
+            <img id="student-photo-lightbox-img" referrerpolicy="no-referrer" alt="Student Photo" style="width:100%;height:100%;object-fit:cover;display:block;" />
           </div>
           <div id="student-photo-lightbox-name" style="font-family:'Inter',sans-serif;font-size:14px;font-weight:600;color:#f8fafc;text-align:center;"></div>
         `;

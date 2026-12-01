@@ -841,10 +841,10 @@ export async function loadClassLearningPath(classId) {
       initialSortAsc: true,
       bulkActions: false,  // Rule 13: Checkbox columns purged
       superHeaders: [
-        { label: 'TEST IDENTITY', colspan: 4, color: '#38bdf8' },
-        { label: 'CONFIGURATION', colspan: 5, color: '#f8fafc' },
-        { label: 'PASS & CONTENT', colspan: 4, color: '#a5b4fc' },
-        { label: 'GOVERNANCE', colspan: 2, color: '#f8fafc' }
+        { label: 'TEST IDENTITY', colSpan: 5, className: 'super-hdr super-hdr-divider', style: 'color:#38bdf8;' },
+        { label: 'RULES & TIMING', colSpan: 5, className: 'super-hdr super-hdr-divider', style: 'color:#f8fafc;' },
+        { label: 'CONTENT', colSpan: 3, className: 'super-hdr super-hdr-divider', style: 'color:#a5b4fc;' },
+        { label: 'GOVERNANCE', colSpan: 2, className: 'super-hdr', style: 'color:#f8fafc;' }
       ],
       customBulkActions: [
         {
@@ -994,7 +994,7 @@ export async function loadClassLearningPath(classId) {
           }
         },
         {
-          key: 'actions', label: '', sortable: false, width: '120px',
+          key: 'actions', label: 'ACTIONS', shortLabel: 'ACT', microLabel: 'ACT', sortable: false, width: '120px',
           render: (val, row) => `
             <div class="d-flex gap-1 justify-end align-center">
               <button class="btn btn-ghost" style="padding: 2px 6px; font-size: 12px; display:inline-flex; align-items:center; justify-content:center;" title="View Results" onclick="window._filterTestResults='${row.id}'; window.loadSection('results');"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg></button>

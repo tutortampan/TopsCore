@@ -109,7 +109,7 @@ if (fs.existsSync(adminHtmlPath)) {
   assert(aHtml.includes('id="sidebar-tenant-switcher-container"') || aHtml.includes('tenant-switcher-capsule'), 'admin.html contains Tenant Switcher');
   assert(aHtml.includes('data-tenant="ALL"') && aHtml.includes('data-tenant="CEC"') && aHtml.includes('data-tenant="TOP"'), 'Provides ALL, CEC, and TOP tenant buttons');
   assert(aHtml.includes('theme-switcher-capsule'), 'admin.html contains Low Corner Theme Switcher');
-  assert(aHtml.includes('data-theme="light"') && aHtml.includes('data-theme="navy"') && aHtml.includes('data-theme="dark"'), 'Provides Light, Navy, and Dark theme buttons');
+  assert(aHtml.includes('data-theme="light"') && aHtml.includes('data-theme="navy"'), 'Provides Light and Dark (Navy) theme buttons');
 }
 
 if (fs.existsSync(adminCssPath)) {

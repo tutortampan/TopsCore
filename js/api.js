@@ -380,7 +380,7 @@ function buildHighlightedStudentNameHtml(displayText, nickname = '') {
 }
 
 function ensureSmartStudentNameStyle() {
-  if (typeof document === 'undefined' || typeof document.getElementById !== 'function') return;
+  if (typeof document === 'undefined' || typeof document.getElementById !== 'function' || typeof document.createElement !== 'function') return;
   if (document.getElementById('smart-student-name-style')) return;
   const style = document.createElement('style');
   style.id = 'smart-student-name-style';
@@ -388,7 +388,8 @@ function ensureSmartStudentNameStyle() {
     + `.student-nickname-hl{color:var(--primary-tactical,#38bdf8);font-weight:800;}`
     + `body.theme-light .student-nickname-hl{color:#1e3a8a;font-weight:800;}`
     + `@media (max-width:768px){td.td-student-name .smart-student-name{max-width:148px;}}`;
-  (document.head || document.documentElement).appendChild(style);
+  const target = document.head || document.documentElement;
+  if (target && typeof target.appendChild === 'function') target.appendChild(style);
 }
 
 /**
@@ -472,7 +473,7 @@ export function autoFitStudentNames(root = typeof document !== 'undefined' ? doc
 }
 
 function installSmartStudentNameAutoFit() {
-  if (typeof window === 'undefined' || typeof document === 'undefined' || typeof document.getElementById !== 'function' || _smartNameObserverInstalled) return;
+  if (typeof window === 'undefined' || typeof document === 'undefined' || typeof document.getElementById !== 'function' || typeof document.createElement !== 'function' || _smartNameObserverInstalled) return;
   _smartNameObserverInstalled = true;
   ensureSmartStudentNameStyle();
 
@@ -489,9 +490,8 @@ function installSmartStudentNameAutoFit() {
   window.renderSmartStudentName = renderSmartStudentName;
   window.autoFitStudentNames = autoFitStudentNames;
 
-  window.addEventListener('resize', scheduleFit, { passive: true });
-  if (document.fonts && document.fonts.ready) {
-    document.fonts.ready.then(scheduleFit).catch(() => {});
+  if (typeof window.addEventListener === 'function') {
+    window.addEventListener('resize', scheduleFit, { passive: true });
   }
   if (document.fonts && document.fonts.ready) {
     document.fonts.ready.then(scheduleFit).catch(() => {});

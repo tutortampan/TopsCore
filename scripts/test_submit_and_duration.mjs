@@ -24,8 +24,25 @@ async function runTest() {
   }
 
   // 2. Fetch a valid student and a test to test submission
-  const { data: student } = await sb.from('students').select('id, name').limit(1).single();
-  const { data: test } = await sb.from('tests').select('id, shell_code, title').or('shell_code.eq.3A1-WORDS-QUIZ,shell_code.eq.3A1-WORDS-TASK').single();
+  const { data: student } = await sb.from('students').select('id, name').eq('is_active', true).limit(1).maybeSingle();
+  let { data: test } = await sb
+    .from('tests')
+    .select('id, shell_code, title')
+    .or('shell_code.ilike.%3A1-WORDS-QUIZ%,shell_code.ilike.%3A1-WORDS-TASK%')
+    .limit(1)
+    .maybeSingle();
+  if (!test) {
+    const fallbackRes = await sb
+      .from('tests')
+      .select('id, shell_code, title')
+      .or('shell_code.ilike.%WORDS-QUIZ%,shell_code.ilike.%WORDS-TASK%')
+      .limit(1)
+      .maybeSingle();
+    test = fallbackRes.data;
+  }
+  if (!student || !test) {
+    throw new Error(`Missing test fixture in database (student=${Boolean(student)}, test=${Boolean(test)})`);
+  }
 
   console.log(`\n[2] Testing Submission with Student: ${student.name} on ${test.shell_code}`);
 
@@ -151,4 +168,7 @@ async function runTest() {
   console.log('\n=== ALL VERIFICATIONS PASSED 100% ===');
 }
 
-runTest().catch(console.error);
+runTest().catch(err => {
+  console.error(err);
+  process.exit(1);
+});

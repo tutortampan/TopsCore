@@ -190,7 +190,7 @@ export async function renderClassMeetingsAttendance(container, context = {}) {
       }
 
       const picHtml = st.photo_url
-        ? `<img src="${escapeHtml(st.photo_url)}" alt="" style="width:24px; height:20px; border-radius:50%; object-fit:cover;" />`
+        ? `<img src="${escapeHtml(st.photo_url)}" referrerpolicy="no-referrer" alt="" style="width:24px; height:20px; border-radius:50%; object-fit:cover;" />`
         : `<div style="width:24px; height:20px; border-radius:50%; background:var(--admin-bg-card, #0f172a); color:var(--admin-text-muted, #94a3b8); display:inline-flex; align-items:center; justify-content:center; font-size: 12px; font-weight:700;">${escapeHtml((st.name || '?').charAt(0))}</div>`;
 
       let presentCount = 0;
@@ -683,7 +683,7 @@ export async function renderBatchAttendance(container, context = {}) {
       }
 
       const picHtml = st.photo_url
-        ? `<img src="${escapeHtml(st.photo_url)}" alt="" style="width:24px; height:20px; border-radius:50%; object-fit:cover;" />`
+        ? `<img src="${escapeHtml(st.photo_url)}" referrerpolicy="no-referrer" alt="" style="width:24px; height:20px; border-radius:50%; object-fit:cover;" />`
         : `<div style="width:24px; height:20px; border-radius:50%; background:var(--admin-bg-card, #0f172a); color:var(--admin-text-muted, #94a3b8); display:inline-flex; align-items:center; justify-content:center; font-size: 12px; font-weight:700;">${escapeHtml((st.name || '?').charAt(0))}</div>`;
 
       let allWeeksTotalPresent = 0;

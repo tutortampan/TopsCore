@@ -32,10 +32,10 @@ assert(
   'dynamicSuperHeaders correctly configures STUDENTS DATA (colSpan: 2) and OVERALL (3 cols)'
 );
 assert(
-  /label:\s*['"]STUDENTS DATA['"],\s*colSpan:\s*4/.test(studentMgmtJs) &&
-  /label:\s*['"]DEMOGRAPHIC['"],\s*colSpan:\s*[34]/.test(studentMgmtJs) &&
+  /label:\s*['"]STUDENTS DATA['"],\s*colSpan:\s*3/.test(studentMgmtJs) &&
+  /label:\s*['"]DEMOGRAPHIC['"],\s*colSpan:\s*5/.test(studentMgmtJs) &&
   /label:\s*['"]ADDRESS['"],\s*colSpan:\s*4/.test(studentMgmtJs),
-  'student-management.js correctly splits super-headers into STUDENTS DATA (4 cols), DEMOGRAPHIC (3-4 cols), and ADDRESS (4 cols)'
+  'student-management.js correctly splits super-headers into STUDENTS DATA (3 cols), DEMOGRAPHIC (5 cols), and ADDRESS (4 cols)'
 );
 assert(
   adminCss.includes('th.super-hdr-identity') && adminCss.includes('th.super-hdr-overall') && adminCss.includes('th.super-hdr-students-data'),
@@ -99,7 +99,7 @@ assert(
   adminCss.includes('#class-attendance-grid thead th:not(.super-hdr) {') && adminCss.includes('padding: 3px 4px !important;'),
   'Subheaders protected with safe padding (3px 4px) and height to prevent text clipping'
 );
-const vAdmin = parseInt((adminHtml.match(/css\/admin(?:\.min)?\.css\?v=202611\d+_v(\d+)/) || [])[1] || '0', 10);
+const vAdmin = parseInt((adminHtml.match(/css\/admin(?:\.min)?\.css\?v=\d+_v(\d+)/) || [])[1] || '0', 10);
 const vSw = parseInt((swJs.match(/topscore-cache-(?:option-a-)?v(\d+)/) || swJs.match(/BUILD_DATE\s*=\s*['"]\d+_v(\d+)['"]/) || [])[1] || '0', 10);
 assert(
   vAdmin >= 179,

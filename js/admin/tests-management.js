@@ -648,8 +648,8 @@ export async function renderTests(area) {
             <th colspan="2" class="super-hdr" style="text-align:center; color:#a5b4fc;">STATUS &amp; ACTION</th>
           </tr>
           <tr class="datagrid-sub-header-row">
-            <th style="min-width:140px;">TEST TITLE</th>
             <th style="width:95px; text-align:center;">SHELL CODE</th>
+            <th style="min-width:140px;">TEST TITLE</th>
             <th class="super-hdr-divider" style="width:90px; text-align:center;">TYPE</th>
             <th style="width:85px; text-align:center;">SUBMISSIONS</th>
             <th style="width:90px; text-align:center;">AVG DURATION</th>
@@ -663,11 +663,11 @@ export async function renderTests(area) {
         <tbody>
           ${drawerRows.map(r => `
             <tr data-test-type="${r.testTypeKey}" data-pacing-status="${r.pacingStatus.toLowerCase()}" data-search-text="${escapeHtml((r.title + ' ' + r.shellCode).toLowerCase())}">
-              <td>
-                <div style="font-weight:700; color:var(--admin-text-main, #f8fafc); font-size: 12px;">${escapeHtml(r.title)}</div>
-              </td>
               <td style="text-align:center;">
                 ${r.shellCode ? `<span style="color:var(--admin-text-muted, #94a3b8); font-family: 'Inter', sans-serif; font-size: 12px; font-weight:500;">${escapeHtml(r.shellCode)}</span>` : '<span class="text-muted">—</span>'}
+              </td>
+              <td>
+                <div style="font-weight:700; color:var(--admin-text-main, #f8fafc); font-size: 12px;">${escapeHtml(r.title)}</div>
               </td>
               <td style="text-align:center;">
                 <span style="font-size: 12px; font-weight:700; color:${r.isExam ? 'var(--grade-star, #a855f7)' : 'var(--primary-tactical, #38bdf8)'};">

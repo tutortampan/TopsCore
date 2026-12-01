@@ -14,6 +14,7 @@
   --fw-strong: 600;
   --fw-title: 800;
   --repeat-tag-color: #38bdf8;
+  --alumni-tag-color: #a855f7;
   --cyan-adaptive: #38bdf8;
 }
 
@@ -116,6 +117,7 @@ body.admin-body[data-theme="light"] {
   --fw-strong: 700;
   --fw-title: 900;
   --repeat-tag-color: #131c31;
+  --alumni-tag-color: #7e22ce;
   --cyan-adaptive: #131c31;
 
   /* Level 0: Outer Viewport Canvas (#f1f5f9 Cool Slate-100 SSOT) */

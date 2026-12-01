@@ -4697,6 +4697,7 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
             const scorePct = Math.round(parseFloat(result?.percentage ?? attemptData?.percentage ?? 0) * 10) / 10;
             const instCode = String(session?.institution_code || session?.institution_name || 'CEC').toUpperCase().includes('TOP') ? 'TOP' : 'CEC';
             const lvlNum = Number(testData?.level_number || session?.level_number || 1);
+            const cleanBatch = String(session?.batch_name || '').replace(/^Batch\s+/i, '').trim();
             const clsTxt = `${testData?.class_name || ''} ${shell} ${title}`.toUpperCase();
             const subjPrefix = clsTxt.includes('BASIC') || clsTxt.includes('BSC') ? 'Basic'
               : (clsTxt.includes('VOCAB') || clsTxt.includes('VCB') ? 'Vocab'
@@ -4711,7 +4712,9 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
               slotKey = 'PT';
             } else {
               const combined = `${themeCode} ${shell} ${title}`;
-              if (/\b(EX4|EXAM\s*4|T4|TH4|THEME\s*4|W4|WEEK\s*4)\b/.test(combined) || /EX4|T4|W4/.test(shell)) slotKey = 'EX4';
+              if (subjPrefix === 'Vocab' && /\b(FINAL|COMPREHENSIVE|100\s*WORDS?)\b/.test(combined) && !/\b(W[1-4]|WEEK\s*[1-4]|T[1-4]|TH[1-4]|EX[1-4])\b/.test(combined)) {
+                slotKey = 'EXAM';
+              } else if (/\b(EX4|EXAM\s*4|T4|TH4|THEME\s*4|W4|WEEK\s*4)\b/.test(combined) || /EX4|T4|W4/.test(shell)) slotKey = 'EX4';
               else if (/\b(EX3|EXAM\s*3|T3|TH3|THEME\s*3|W3|WEEK\s*3)\b/.test(combined) || /EX3|T3|W3/.test(shell)) slotKey = 'EX3';
               else if (/\b(EX2|EXAM\s*2|FINAL|100\s*QUESTIONS?|T2|TH2|THEME\s*2|U2|W2|WEEK\s*2)\b/.test(combined) || /EX2|T2|U2|W2|FINAL|BSC-B-EXAM|-B-EXAM/.test(shell)) slotKey = 'EX2';
               else if (/\b(EX1|EXAM\s*1|MID|TELL\s*ME\s*WHAT\s*YOU\s*SEE|T1|TH1|THEME\s*1|U1|W1|WEEK\s*1)\b/.test(combined) || /EX1|T1|U1|W1|MID|BSC-A-EXAM|-A-EXAM/.test(shell)) slotKey = 'EX1';
@@ -4719,21 +4722,47 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
                 slotKey = `EX${Number(testData.display_order)}`;
               }
             }
+
+            // Scale score to match the Google Sheet column target max so readGradesFromSheet_ recovers accurate %
+            let sheetTarget = 100;
+            if (instCode !== 'TOP') {
+              if (subjPrefix === 'Grammar') {
+                sheetTarget = lvlNum === 2 ? 30 : (lvlNum === 3 ? 15 : (slotKey === 'PT' ? 25 : (slotKey === 'EX1' ? 15 : 20)));
+              } else if (subjPrefix === 'Vocab') {
+                if (slotKey === 'PT') sheetTarget = lvlNum === 1 ? 30 : 50;
+                else if (slotKey === 'EXAM') sheetTarget = 100;
+                else if (lvlNum === 2) sheetTarget = ({ EX1: 120, EX2: 280, EX3: 440, EX4: 600 })[slotKey] || 100;
+                else if (lvlNum === 3) sheetTarget = ({ EX1: 150, EX2: 400, EX3: 650, EX4: 800 })[slotKey] || 100;
+                else sheetTarget = ({ EX1: 90, EX2: 210, EX3: 300, EX4: 450 })[slotKey] || 100;
+              } else if (subjPrefix === 'GFS') {
+                sheetTarget = 20;
+              } else if (subjPrefix === 'Speaking' || subjPrefix === 'Pronunciation') {
+                sheetTarget = 25;
+              } else if (subjPrefix === 'Story') {
+                sheetTarget = 5;
+              }
+            }
+            const sheetScoreVal = sheetTarget === 100
+              ? scorePct
+              : Math.round((scorePct / 100) * sheetTarget * 10) / 10;
+
             const colLabel = `${subjPrefix} ${slotKey}`;
-            import('./sheets-sync.js').then(({ syncToSheets }) => {
-              syncToSheets('upsertGrades', {
-                institution: instCode,
-                stepLevel: lvlNum,
-                rows: [{
-                  student_id: session.student_id,
-                  batch: session.batch_name || '',
-                  level: lvlNum,
-                  name: session.student_name || '',
-                  program: session.program_name || '',
-                  fields: { [colLabel]: scorePct }
-                }]
-              });
-            }).catch(() => {});
+            if (cleanBatch) {
+              import('./sheets-sync.js').then(({ syncToSheets }) => {
+                syncToSheets('upsertGrades', {
+                  institution: instCode,
+                  stepLevel: lvlNum,
+                  rows: [{
+                    student_id: session.student_id,
+                    batch: cleanBatch,
+                    level: lvlNum,
+                    name: session.student_name || '',
+                    program: session.program_name || (instCode === 'CEC' ? 'Camp' : 'General'),
+                    fields: { [colLabel]: sheetScoreVal }
+                  }]
+                });
+              }).catch(() => {});
+            }
           }
         } catch (_) {}
 

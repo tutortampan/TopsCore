@@ -29,6 +29,7 @@ import {
   getGrade
 } from '../api.js?v=20261125_v688';
 import { getSupabase } from '../supabase.js';
+import { getStudentEnglishAreaDebtMap } from '../english-area-store.js?v=20261202_v7';
 import { getGradeColorByScore, getInvertedGradeColor, GRADE_PALETTE, detectClassDiscipline, isVocabularyClass } from '../grading.js?v=20261106_v160';
 import { showToast, showLoading, hideLoading, escapeHtml, escHtml } from '../app.js?v=20261106_v160';
 
@@ -927,16 +928,11 @@ export async function renderClassTestSessions(container, context = {}) {
         }
       }
 
-      // Query language fines debt for active batch students
+      // Query English Area debt from Supabase for active batch students
       const sIds = activeBatchStudents.map(s => s.id).filter(Boolean);
       if (sIds.length > 0) {
-        const { data: fineData } = await sb
-          .from('language_violations')
-          .select('fine_amount, paid_amount')
-          .in('student_id', sIds);
-        if (fineData) {
-          totalViolationsDebt = fineData.reduce((acc, f) => acc + Math.max(0, (f.fine_amount || 0) - (f.paid_amount || 0)), 0);
-        }
+        const debtMap = await getStudentEnglishAreaDebtMap();
+        totalViolationsDebt = sIds.reduce((acc, sid) => acc + (debtMap.get(String(sid)) || 0), 0);
       }
     }
   } catch (err) {

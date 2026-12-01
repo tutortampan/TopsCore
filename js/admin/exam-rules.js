@@ -127,11 +127,11 @@ export const EXAM_RULES_MASTER_DATA = [
     component: 'Basic English Test (EX-1–EX-2)',
     timing: 'Exam 1 & Exam 2',
     frequency: '2 Exams',
-    targetMetric: 'Scale: 60 – 100 Pts',
+    targetMetric: 'Scale: 60 – 100 Pts (Non-Gating)',
     evaluator: 'Basic English Tutor',
-    protocol: 'Written and oral comprehension examination evaluating elementary English proficiency.',
+    protocol: 'Written and oral comprehension examination evaluating elementary English proficiency. Recorded for diagnostic tracking; excluded from Step Average (AVG), Certificate Composite Grade, and CEC Step Promotion requirements.',
     dataPoints: 2,
-    weightCategory: 'Academic Mastery'
+    weightCategory: 'Non-Gating / Diagnostic'
   },
   {
     phaseKey: 'STEP_1',
@@ -199,11 +199,11 @@ export const EXAM_RULES_MASTER_DATA = [
     component: 'GFS (Grammar for Speaking)',
     timing: 'Exam 1 & Exam 2',
     frequency: '2 Exams',
-    targetMetric: 'Target: 12/20 Pts',
+    targetMetric: 'Target: 12/20 Pts (Non-Gating)',
     evaluator: 'GFS Tutor',
-    protocol: 'Measures live real-time grammatical accuracy applied directly within conversational speech.',
+    protocol: 'Measures live real-time grammatical accuracy applied directly within conversational speech. Recorded for tracking; excluded from Step Average (AVG), Certificate Composite Grade, and CEC Step Promotion requirements.',
     dataPoints: 2,
-    weightCategory: 'Applied Practical'
+    weightCategory: 'Non-Gating / Applied Practical'
   },
   {
     phaseKey: 'STEP_2',
@@ -585,9 +585,9 @@ const INTERACTIVE_SUBJECT_TABLES = [
   {
     id: 'basic',
     title: '1. Basic English',
-    badge: '1st Step · 2 Exams',
+    badge: '1st Step · Non-Gating',
     accentColor: 'var(--grade-b)',
-    formulaDesc: 'AVG % = (EX-1% + EX-2%) / 2 | Pass ≥ 60%',
+    formulaDesc: 'AVG % = (EX-1% + EX-2%) / 2 | Non-Gating (Excluded from Step AVG & Step Promotion)',
     cols: [
       { key: 'u1', label: 'EX-1: Tell Me' },
       { key: 'u2', label: 'EX-2: 100 Qs' }
@@ -599,9 +599,9 @@ const INTERACTIVE_SUBJECT_TABLES = [
   {
     id: 'gfs',
     title: '2. GFS (Grammar for Speaking)',
-    badge: '2nd Step · 2 Exams',
+    badge: '2nd Step · Non-Gating',
     accentColor: 'var(--grade-d)',
-    formulaDesc: 'Exam % = (Score / 20) × 100 | AVG = (EX-1% + EX-2%) / 2',
+    formulaDesc: 'Exam % = (Score / 20) × 100 | Non-Gating (Excluded from Step AVG & Step Promotion)',
     cols: [
       { key: 'u1', label: 'EX-1' },
       { key: 'u2', label: 'EX-2' }
@@ -1195,8 +1195,8 @@ function executeSimulator(silent = false) {
   setTxt('sim-sub-finals', `P1:${fmt(p1Final)} · P2:${fmt(p2Final)}`);
 
   const rows = [
-    { name: 'Basic English', l1: basFinal, l2: null, l3: null, final: basFinal },
-    { name: 'GFS (Grammar for Speaking)', l1: null, l2: gfsFinal, l3: null, final: gfsFinal },
+    { name: 'Basic English (Non-Gating)', l1: basFinal, l2: null, l3: null, final: basFinal, excludedFromComposite: true },
+    { name: 'GFS (Non-Gating)', l1: null, l2: gfsFinal, l3: null, final: gfsFinal, excludedFromComposite: true },
     { name: 'Pronunciation', l1: null, l2: null, l3: prnFinal, final: prnFinal },
     { name: 'Grammar & Structure', l1: gL1, l2: gL2, l3: gL3, final: gFinal },
     { name: 'Vocabulary Mastery', l1: vL1, l2: vL2, l3: vL3, final: vFinal },
@@ -1206,7 +1206,8 @@ function executeSimulator(silent = false) {
     { name: 'Final Practice (Speaking Tutor)', l1: null, l2: null, l3: p2Final, final: p2Final }
   ];
 
-  const validFinals = rows.map(r => r.final).filter(v => v != null);
+  // Basic English (Step 1) and GFS (Step 2) are excluded from Composite Average & CEC Step Promotion
+  const validFinals = rows.filter(r => !r.excludedFromComposite).map(r => r.final).filter(v => v != null);
   const overallAvg = validFinals.length ? validFinals.reduce((a, b) => a + b, 0) / validFinals.length : null;
   const overallSt = getPredicateStyle(overallAvg);
 
@@ -1240,7 +1241,7 @@ function executeSimulator(silent = false) {
       <table class="data-table" style="width:100%; border-collapse:collapse; font-size:12px;">
         <thead>
           <tr>
-            <th style="text-align:left; font-weight:700; ${cellPad}">SUBJECT</th>
+            <th style="text-align:left; font-weight:700; ${cellPad}">CLASS</th>
             <th style="text-align:center; font-weight:700; ${cellPad}">L1</th>
             <th style="text-align:center; font-weight:700; ${cellPad}">L2</th>
             <th style="text-align:center; font-weight:700; ${cellPad}">L3</th>

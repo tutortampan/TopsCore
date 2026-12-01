@@ -140,7 +140,9 @@ const cityWidth = cityWidthMatch ? parseInt(cityWidthMatch[1], 10) : 0;
 assert(cityWidth >= 150, 'student-management.js CITY column must be >= 150px (found: ' + cityWidth + 'px)');
 
 assert(studentMgmtJs.includes("key: 'education'") && (studentMgmtJs.includes("width: '140px'") || studentMgmtJs.includes("width: '150px'") || studentMgmtJs.includes("width: 140")), 'student-management.js EDUCATION column must be >= 140px');
-assert((studentMgmtJs.includes("key: 'sortName'") || studentMgmtJs.includes("key: 'name'")) && (studentMgmtJs.includes("minWidth: '200px'") || studentMgmtJs.includes("minWidth: 200")), 'student-management.js NAME column must have minWidth >= 200px flex-primary');
+const nameMinWidthMatch = studentMgmtJs.match(/key:\s*'(?:sortName|name)'[\s\S]*?minWidth:\s*'(\d+)px'/);
+const nameMinWidth = nameMinWidthMatch ? parseInt(nameMinWidthMatch[1], 10) : 0;
+assert(nameMinWidth >= 200, 'student-management.js NAME column must have minWidth >= 200px flex-primary (found: ' + nameMinWidth + 'px)');
 
 const vocabVaultJs = fs.readFileSync(path.join(rootDir, 'js', 'admin', 'vocab-vault.js'), 'utf-8');
 assert(vocabVaultJs.includes('padding: 6px 2px;'), 'vocab-vault.js Theme Manager breakdown columns must enforce padding: 6px 2px; to prevent count truncation');

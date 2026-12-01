@@ -116,6 +116,9 @@ The grading engine (`js/admin/exam-rules-engine.js`) programmatically computes w
   * **Step 3:** Test 1 (Max 15 Pts), Test 2 (Max 15 Pts).
 * **Step Average:**
   $$\text{NA Step} = \frac{\text{Test 1\%} + \text{Test 2\%}}{2}$$
+* **Non-Gating Exemption Rule (Basic English & GFS — DECISION-092):**
+  * **Basic English (Step 1)** and **GFS / Grammar for Speaking (Step 2)** scores are recorded strictly for diagnostic/monitoring visibility on the report sheet.
+  * Neither Basic English nor GFS is included in the Step Composite Average (`AVG`), Certificate Transcript Composite Average, or CEC Step/Level Promotion eligibility (`isEligibleNext` / `STEP UP`). Failing or missing Basic English or GFS exams MUST NOT block a CEC Camp student from advancing to the next step.
 
 ### 3.3 Speaking & Telling Story Engine
 * **Periodic Test Percentage:**
