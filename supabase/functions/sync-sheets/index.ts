@@ -17,6 +17,8 @@ const ALLOWED_ACTIONS = new Set([
   "upsertSchedule",
   "archiveAlumni",
   "upsertGrades",
+  "getGrades",
+  "deleteGrade",
   "upsertFinalEvaluation",
   "upsertVocab",
 ]);

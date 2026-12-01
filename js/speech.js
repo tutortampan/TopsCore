@@ -9,6 +9,9 @@ function getSpeechRecognitionClass() {
   return null;
 }
 
+// Track last native iOS WebKit speech teardown to avoid AVAudioSession / Dictation race on Q2+
+let _lastIOSTeardownAt = 0;
+
 /**
  * Check if current client is iOS / iPadOS (Safari or WKWebView).
  */
@@ -194,10 +197,14 @@ export function createSpeechSession({
   );
   let _maxDurationTimer = null;
   let _watchdogTimer = null;
+  let _cooldownTimer = null;
   // Robust state machine: 'idle' | 'starting' | 'listening' | 'stopping'
   let _state = 'idle';
   let _isAborted = false;
   let _isStopping = false;
+  let _hasStarted = false;
+  let _didStartupRetry = false;
+  let _isRetrying = false;
   let _latestInterim = '';
 
   function _clearWatchdog() {
@@ -207,8 +214,54 @@ export function createSpeechSession({
     }
   }
 
+  function _clearCooldown() {
+    if (_cooldownTimer) {
+      clearTimeout(_cooldownTimer);
+      _cooldownTimer = null;
+    }
+  }
+
+  function _markIOSTeardown() {
+    if (isIOS()) {
+      _lastIOSTeardownAt = Date.now();
+    }
+  }
+
+  function _invokeStart() {
+    if (_state !== 'starting' || _isAborted || _isStopping) return;
+    try {
+      recognition.start();
+    } catch (e) {
+      if (e.name === 'InvalidStateError' || e.message?.includes('invalid state')) {
+        // iOS Safari WebKit transient state: retry once after hardware release
+        _clearCooldown();
+        _cooldownTimer = setTimeout(() => {
+          _cooldownTimer = null;
+          if (_state === 'starting' && !_isAborted && !_isStopping) {
+            try {
+              recognition.start();
+            } catch (retryErr) {
+              _clearWatchdog();
+              _state = 'idle';
+              _isRetrying = false;
+              onError?.(`Could not start recognition: ${retryErr.message}`);
+            }
+          }
+        }, isIOS() ? 320 : 100);
+        return;
+      }
+      _clearWatchdog();
+      _state = 'idle';
+      _isRetrying = false;
+      onError?.(`Could not start recognition: ${e.message}`);
+    }
+  }
+
   recognition.onstart = () => {
     _clearWatchdog();
+    _clearCooldown();
+    _hasStarted = true;
+    _isRetrying = false;
     _state = 'listening';
     onStart?.();
 
@@ -248,7 +301,8 @@ export function createSpeechSession({
 
   recognition.onerror = (event) => {
     _clearWatchdog();
-    _state = 'idle';
+    _clearCooldown();
+    _markIOSTeardown();
     if (_maxDurationTimer) {
       clearTimeout(_maxDurationTimer);
       _maxDurationTimer = null;
@@ -256,21 +310,49 @@ export function createSpeechSession({
 
     // Suppress errors if session was intentionally aborted or stopped
     if (_isAborted || _isStopping) {
+      _state = 'idle';
       return;
     }
 
     // iOS WebKit Safari / Chrome Silence or Transient Abort Handling
     if (event.error === 'aborted') {
+      // If aborted BEFORE onstart ever fired (e.g., iOS Q1->Q2 AVAudioSession release race), retry once after cooldown
+      if (!_hasStarted && !_didStartupRetry) {
+        _didStartupRetry = true;
+        _isRetrying = true;
+        _state = 'starting';
+        const watchdogMs = isIOS() ? 8000 : 4000;
+        _watchdogTimer = setTimeout(() => {
+          if (_state === 'starting') {
+            _state = 'idle';
+            _isRetrying = false;
+            try { recognition.abort(); } catch(_) {}
+            onError?.('Microphone initialization timed out. Please tap to retry.');
+          }
+        }, watchdogMs);
+        _cooldownTimer = setTimeout(() => {
+          _cooldownTimer = null;
+          _invokeStart();
+        }, isIOS() ? 350 : 150);
+        return;
+      }
+      _state = 'idle';
+      _isRetrying = false;
       // Auto-Commit Salvage: If student spoke words and WebKit aborted on pause, commit the text!
       if (_latestInterim && _latestInterim.trim()) {
         try {
           onFinal?.(normalizeTranscript(_latestInterim.trim()));
         } catch (_) {}
+        return;
       }
-      // Never display a disruptive warning toast for 'aborted'
+      if (!_hasStarted) {
+        onError?.('Microphone was interrupted on start. Please tap to retry.');
+      }
       return;
     }
 
+    _state = 'idle';
+    _isRetrying = false;
     const isApple = isIOS();
     let notAllowedMsg = 'Microphone permission was denied. Please allow access in browser settings.';
     let serviceNotAllowedMsg = 'Speech service not allowed. Please check browser settings.';
@@ -293,6 +375,10 @@ export function createSpeechSession({
   };
 
   recognition.onend = () => {
+    _markIOSTeardown();
+    if (_isRetrying) {
+      return;
+    }
     _clearWatchdog();
     _state = 'idle';
     if (_maxDurationTimer) {
@@ -312,47 +398,42 @@ export function createSpeechSession({
       _state = 'starting';
       _isAborted = false;
       _isStopping = false;
+      _hasStarted = false;
+      _didStartupRetry = false;
+      _isRetrying = false;
 
       // Watchdog in case browser speech service hangs on start (longer on iOS for permission prompt / Siri init)
       _clearWatchdog();
+      _clearCooldown();
       const watchdogMs = isIOS() ? 8000 : 4000;
       _watchdogTimer = setTimeout(() => {
         if (_state === 'starting') {
           console.warn(`[SpeechSession] Watchdog timeout: microphone initialization took >${watchdogMs / 1000}s. Forcing abort.`);
           _state = 'idle';
+          _isRetrying = false;
           try { recognition.abort(); } catch(_) {}
           onError?.('Microphone initialization timed out. Please tap to retry.');
         }
       }, watchdogMs);
 
-      try {
-        recognition.start();
+      const cooldownMs = isIOS() ? Math.max(0, 320 - (Date.now() - _lastIOSTeardownAt)) : 0;
+      if (cooldownMs > 0) {
+        _cooldownTimer = setTimeout(() => {
+          _cooldownTimer = null;
+          _invokeStart();
+        }, cooldownMs);
         return true;
-      } catch (e) {
-        if (e.name === 'InvalidStateError' || e.message?.includes('invalid state')) {
-          // iOS Safari WebKit transient state: retry once after brief hardware release
-          setTimeout(() => {
-            if (_state === 'starting') {
-              try {
-                recognition.start();
-              } catch (retryErr) {
-                _clearWatchdog();
-                _state = 'idle';
-                onError?.(`Could not start recognition: ${retryErr.message}`);
-              }
-            }
-          }, 80);
-          return true;
-        }
-        _clearWatchdog();
-        _state = 'idle';
-        onError?.(`Could not start recognition: ${e.message}`);
-        return false;
       }
+
+      _invokeStart();
+      return true;
     },
     stop() {
       _isStopping = true;
+      _isRetrying = false;
       _clearWatchdog();
+      _clearCooldown();
+      _markIOSTeardown();
       if (_maxDurationTimer) {
         clearTimeout(_maxDurationTimer);
         _maxDurationTimer = null;
@@ -364,7 +445,10 @@ export function createSpeechSession({
     },
     abort() {
       _isAborted = true;
+      _isRetrying = false;
       _clearWatchdog();
+      _clearCooldown();
+      _markIOSTeardown();
       if (_maxDurationTimer) {
         clearTimeout(_maxDurationTimer);
         _maxDurationTimer = null;

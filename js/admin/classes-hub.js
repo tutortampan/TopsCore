@@ -1027,7 +1027,7 @@ export async function renderClassesHub(area) {
                 <thead class="datagrid-thead has-super-headers" style="position:sticky; top:0; z-index:20;">
                   <tr class="datagrid-super-header-row" style="height:30px;">
                     <th colspan="6" class="super-hdr super-hdr-divider" style="background:var(--admin-header-bg, #0b1120) !important; color:#ffffff !important; font-size:12px; font-weight:800; text-align:center; padding:5px 8px; height:30px; line-height:30px;">CURRICULUM IDENTITY</th>
-                    <th colspan="2" class="super-hdr super-hdr-divider" style="background:var(--admin-header-bg, #0b1120) !important; color:var(--primary-tactical, #38bdf8) !important; font-size:12px; font-weight:800; text-align:center; padding:5px 8px; height:30px; line-height:30px;">ASSESSMENT ENGINE</th>
+                    <th colspan="2" class="super-hdr super-hdr-divider" style="background:var(--admin-header-bg, #0b1120) !important; color:var(--primary-tactical, #38bdf8) !important; font-size:12px; font-weight:800; text-align:center; padding:5px 8px; height:30px; line-height:30px;">EXAM ENGINE</th>
                     <th colspan="2" class="super-hdr super-hdr-divider" style="background:var(--admin-header-bg, #0b1120) !important; color:var(--quad-b, #ff8c00) !important; font-size:12px; font-weight:800; text-align:center; padding:5px 8px; height:30px; line-height:30px;">PASSING STANDARDS</th>
                     <th colspan="1" class="super-hdr" style="background:var(--admin-header-bg, #0b1120) !important; color:var(--grade-b, #95ff00) !important; font-size:12px; font-weight:800; text-align:center; padding:5px 8px; height:30px; line-height:30px;">READINESS</th>
                   </tr>

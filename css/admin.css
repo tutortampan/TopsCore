@@ -7298,6 +7298,39 @@ body.global-edit-mode-on .vault-edit-input:focus {
   transform: none;
 }
 
+/* Light Mode Calibration for Class Hub Wireframe Buttons */
+body.admin-body[data-theme="light"] .btn-wireframe-normal,
+body.admin-body[data-theme="light"] .btn-wireframe-late,
+body.admin-body[data-theme="light"] .btn-wireframe-remidi,
+body.admin-body[data-theme="light"] .btn-wireframe-edit-time,
+body.admin-body[data-theme="light"] .btn-wireframe-close,
+body.admin-body[data-theme="light"] .btn-wireframe-live-view {
+  background: #f8fafc !important;
+  border: 1px solid #cbd5e1 !important;
+  color: #0f172a !important;
+}
+body.admin-body[data-theme="light"] .btn-wireframe-remidi.btn-dimmed {
+  background: #f1f5f9 !important;
+  border: 1px dashed #cbd5e1 !important;
+  color: #94a3b8 !important;
+}
+body.admin-body[data-theme="light"] .btn-wireframe-edit-mode,
+body.admin-body[data-theme="light"] .btn-wireframe-beacon {
+  background: rgba(2, 132, 199, 0.08) !important;
+  border: 1px solid rgba(2, 132, 199, 0.55) !important;
+  color: #0284c7 !important;
+}
+body.admin-body[data-theme="light"] .btn-wireframe-edit-mode:hover,
+body.admin-body[data-theme="light"] .btn-wireframe-edit-mode:active,
+body.admin-body[data-theme="light"] .btn-wireframe-beacon:hover,
+body.admin-body[data-theme="light"] .btn-wireframe-beacon:active,
+body.admin-body[data-theme="light"] .btn-wireframe-live-view:hover,
+body.admin-body[data-theme="light"] .btn-wireframe-live-view:active {
+  background: rgba(2, 132, 199, 0.14) !important;
+  border-color: #0284c7 !important;
+  color: #0369a1 !important;
+}
+
 /* ==========================================================================
    Sortable Live Monitor Data Table
    ========================================================================== */

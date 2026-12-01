@@ -774,11 +774,15 @@
             </div>
           </div>
 
-          <!-- Single Centered Camera Action Button -->
-          <div class="d-flex justify-center setup-controls-row">
-            <button type="button" class="camera-square-btn" id="btn-camera-action" aria-label="Take or Retake Photo" title="Take or Retake Photo">
+          <!-- Camera & Retake Device Upload Controls -->
+          <div class="d-flex justify-center setup-controls-row" style="gap: 10px;">
+            <button type="button" class="camera-square-btn" id="btn-camera-action" aria-label="Take or Retake Photo" title="Take or Retake Photo" style="margin: 0;">
               <span class="camera-btn-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="tc-icon"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg></span>
             </button>
+            <label for="onboard-photo-file" class="camera-square-btn hidden" id="btn-upload-photo-device" role="button" tabindex="0" aria-label="Upload Photo from Device" title="Upload Photo from Device" style="margin: 0; background: rgba(255,255,255,0.08); border-color: rgba(255,255,255,0.25); box-shadow: none; color: #f8fafc;">
+              <span class="camera-btn-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="tc-icon"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg></span>
+            </label>
+            <input type="file" id="onboard-photo-file" accept="image/*" class="hidden" />
           </div>
 
           <!-- Vertical Verification Status Panels (Photo & Mic) -->

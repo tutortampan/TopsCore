@@ -1865,7 +1865,7 @@ export async function renderInterfaceSettings(area) {
 
       </div>
 
-      <!-- COLUMN 2: ACADEMICS & ASSESSMENTS (3 DISTINCT CARDS: 6 + 2 + 2 = 10 ITEMS) -->
+      <!-- COLUMN 2: ACADEMICS & EXAMS (3 DISTINCT CARDS: 6 + 2 + 2 = 10 ITEMS) -->
       <div style="display:flex; flex-direction:column; gap:10px;">
 
         <!-- CARD 4: ACADEMIC GRADES (RED ➔ PURPLE SPECTRUM) -->
@@ -1885,12 +1885,12 @@ export async function renderInterfaceSettings(area) {
           ${renderColorItem('gradeStar', 'Grade ★ (100% · Excellent)', 'Vibrant Purple', 'Perfect Score 100% · Purple Star Badge (.grade-circle)', colorSettings.gradeStar)}
         </div>
 
-        <!-- CARD 5: ASSESSMENT INSTRUMENTS (TESTS) -->
+        <!-- CARD 5: TEST & EXAM INSTRUMENTS -->
         <div style="background:var(--admin-surface-card); border:1px solid var(--admin-border-subtle); border-radius:8px; padding:10px; display:flex; flex-direction:column; box-sizing:border-box;">
           <div style="font-size:12px; font-weight:800; color:var(--quad-c, #95ff00); text-transform:uppercase; letter-spacing:0.04em; margin-bottom:8px; display:flex; align-items:center; justify-content:space-between;">
             <span style="display:flex; align-items:center; gap:6px;">
               <span>${getSvgIcon('target', 13)}</span>
-              <span>Assessment Instruments</span>
+              <span>Test &amp; Exam Instruments</span>
             </span>
             <span style="font-size:12px; font-weight:700; color:#64748b; background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.06); padding:1px 6px; border-radius:4px; text-transform:uppercase; letter-spacing:0.03em;">Tests &amp; Exams</span>
           </div>

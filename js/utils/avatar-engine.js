@@ -89,104 +89,98 @@ function loadImageSource(source) {
 export async function processAndCompressAvatar(file, type = "student") {
   if (!file) throw new Error("No file provided.");
   const isStudent = type === "student";
-  const TARGET_WIDTH = isStudent ? 900 : 900;
-  const TARGET_HEIGHT = isStudent ? 1200 : 1200;
-  const MAX_SIZE_KB = isStudent ? 250 : 250;
-  const QUALITY = isStudent ? 0.90 : 0.90;
+  let targetWidth = isStudent ? 900 : 900;
+  let targetHeight = isStudent ? 1200 : 1200;
+  const MAX_SIZE_KB = 100;
+  const QUALITY = 0.85;
 
   const img = await loadImageSource(file);
-  const canvas = document.createElement("canvas");
-  canvas.width = TARGET_WIDTH;
-  canvas.height = TARGET_HEIGHT;
-  const ctx = canvas.getContext("2d");
 
-  const ratio = img.width / img.height;
-  const targetRatio = TARGET_WIDTH / TARGET_HEIGHT;
+  const renderResized = (w, h, fmt, q) => {
+    const canvas = document.createElement("canvas");
+    canvas.width = w;
+    canvas.height = h;
+    const ctx = canvas.getContext("2d");
 
-  let sx, sy, sWidth, sHeight;
+    const ratio = img.width / img.height;
+    const targetRatio = w / h;
 
-  if (ratio > targetRatio) {
-    // Too wide: Crop left and right equally
-    sHeight = img.height;
-    sWidth = img.height * targetRatio;
-    sx = (img.width - sWidth) / 2;
-    sy = 0;
-  } else {
-    // Too tall: Apply proportional vertical crop (35% top bias, 65% bottom bias)
-    sWidth = img.width;
-    sHeight = img.width / targetRatio;
-    sx = 0;
-    sy = (img.height - sHeight) * 0.35;
-  }
+    let sx, sy, sWidth, sHeight;
+    if (ratio > targetRatio) {
+      sHeight = img.height;
+      sWidth = img.height * targetRatio;
+      sx = (img.width - sWidth) / 2;
+      sy = 0;
+    } else {
+      sWidth = img.width;
+      sHeight = img.width / targetRatio;
+      sx = 0;
+      sy = (img.height - sHeight) * 0.35;
+    }
 
-  ctx.drawImage(img, sx, sy, sWidth, sHeight, 0, 0, TARGET_WIDTH, TARGET_HEIGHT);
+    ctx.drawImage(img, sx, sy, sWidth, sHeight, 0, 0, w, h);
+    return canvas.toDataURL(fmt, q);
+  };
 
   // Attempt WebP, fallback to JPEG if browser doesn't support WebP canvas export
   let format = "image/webp";
   let currentQuality = QUALITY;
-  let dataUrl = canvas.toDataURL(format, currentQuality);
+  let dataUrl = renderResized(targetWidth, targetHeight, format, currentQuality);
   if (!dataUrl.startsWith("data:image/webp")) {
     format = "image/jpeg";
-    dataUrl = canvas.toDataURL(format, currentQuality);
+    dataUrl = renderResized(targetWidth, targetHeight, format, currentQuality);
   }
   let sizeKB = (dataUrl.length * 0.75) / 1024;
 
-  // Adaptive compression if size exceeds limit
-  while (sizeKB > MAX_SIZE_KB && currentQuality > 0.3) {
+  // Adaptive quality compression if size exceeds 100 KB
+  while (sizeKB > MAX_SIZE_KB && currentQuality > 0.35) {
     currentQuality -= 0.1;
-    dataUrl = canvas.toDataURL(format, currentQuality);
+    dataUrl = renderResized(targetWidth, targetHeight, format, currentQuality);
     sizeKB = (dataUrl.length * 0.75) / 1024;
+  }
+
+  // Fallback downscale to 600x800 if still > 100 KB
+  if (sizeKB > MAX_SIZE_KB) {
+    targetWidth = 600;
+    targetHeight = 800;
+    currentQuality = 0.80;
+    dataUrl = renderResized(targetWidth, targetHeight, format, currentQuality);
+    sizeKB = (dataUrl.length * 0.75) / 1024;
+    while (sizeKB > MAX_SIZE_KB && currentQuality > 0.3) {
+      currentQuality -= 0.1;
+      dataUrl = renderResized(targetWidth, targetHeight, format, currentQuality);
+      sizeKB = (dataUrl.length * 0.75) / 1024;
+    }
   }
 
   return dataUrl;
 }
 
 /**
- * Processes and uploads student avatar to Google Drive Bridge (if configured),
- * returning a Google Drive public URL (zero Supabase Storage egress).
- * Falls back to compressed dataURL if Drive upload endpoint is not configured.
+ * Processes (<= 100 KB 3:4) and uploads student avatar strictly to Google Drive
+ * via syncToSheets Edge Function (zero photos stored in Supabase).
+ * Never falls back to returning raw/Base64 data URLs.
  */
 export async function uploadStudentAvatar(file, studentId = null, meta = {}) {
   if (!file) throw new Error("No file provided.");
   const compressedDataUrl = await processAndCompressAvatar(file, 'student');
 
-  const driveUploadUrl =
-    (typeof window !== 'undefined' && window.__TOPSCORE_DRIVE_UPLOAD_URL) ||
-    (typeof localStorage !== 'undefined' && localStorage.getItem('topscore_drive_upload_url')) ||
-    '';
+  const { syncToSheets } = await import('../sheets-sync.js');
+  const upRes = await syncToSheets('uploadPhoto', {
+    institution: meta.institution || 'CEC',
+    program: meta.program || '',
+    batch: meta.batch || '',
+    studentName: meta.studentName || String(studentId || 'student_' + Date.now()),
+    base64: compressedDataUrl,
+    mimeType: compressedDataUrl.startsWith('data:image/webp') ? 'image/webp' : 'image/jpeg',
+    overwrite: true
+  });
 
-  if (driveUploadUrl) {
-    try {
-      const driveSecret =
-        (typeof window !== 'undefined' && window.__TOPSCORE_DRIVE_UPLOAD_SECRET) ||
-        (typeof localStorage !== 'undefined' && localStorage.getItem('topscore_drive_upload_secret')) ||
-        '';
-      const res = await fetch(driveUploadUrl, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({
-          secret: driveSecret,
-          action: 'uploadPhoto',
-          institution: meta.institution || 'CEC',
-          program: meta.program || '',
-          batch: meta.batch || '',
-          studentName: meta.studentName || String(studentId || 'student_' + Date.now()),
-          base64: compressedDataUrl,
-          mimeType: compressedDataUrl.startsWith('data:image/webp') ? 'image/webp' : 'image/jpeg',
-          overwrite: true
-        })
-      });
-      const json = await res.json();
-      if (json && json.ok && json.photoUrl) {
-        return json.photoUrl;
-      }
-      console.warn('[AvatarEngine] Drive upload returned non-ok response, using compressed dataUrl:', json);
-    } catch (err) {
-      console.warn('[AvatarEngine] Drive upload error, using compressed dataUrl:', err);
-    }
+  if (upRes && upRes.ok && upRes.photoUrl && /^https?:\/\//i.test(upRes.photoUrl)) {
+    return upRes.photoUrl;
   }
 
-  return compressedDataUrl;
+  throw new Error(upRes?.error || 'Google Drive photo upload failed. Please try again.');
 }
 
 /**

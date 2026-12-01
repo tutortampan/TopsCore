@@ -1,5 +1,5 @@
 /**
- * TopsCore LMS — Exam Rules & Assessment Calculation Engine (SSOT)
+ * TopsCore LMS — Exam Rules & Grade Calculation Engine (SSOT)
  * Authoritative system engine for computing step scores, exam quotas, rubrics, and certificate transcripts.
  * Directly codified from institutional spreadsheets (NILAI TUTOR MATERI, KALKULASI NILAI AKHIR, LEMBAR NILAI EXAM, PLACEMENT TEST).
  */
@@ -45,7 +45,7 @@ export const EXAM_RULES_SCHEMA = {
     levelName: '1st Step (Level 1)',
     totalDataPoints: 52,
     attendanceQuota: 40, // 4 weeks x 10 sessions (Mon-Fri 2x/day)
-    academicAssessmentsCount: 12,
+    academicExamsCount: 12,
     components: {
       vocabulary: {
         type: 'CUMULATIVE_DEPOSIT',
@@ -89,7 +89,7 @@ export const EXAM_RULES_SCHEMA = {
     levelName: '2nd Step (Level 2)',
     totalDataPoints: 51,
     attendanceQuota: 40,
-    academicAssessmentsCount: 11,
+    academicExamsCount: 11,
     components: {
       vocabulary: {
         type: 'CUMULATIVE_DEPOSIT',
@@ -132,7 +132,7 @@ export const EXAM_RULES_SCHEMA = {
     levelName: '3rd Step (Level 3)',
     totalDataPoints: 51, // 11 Academic + 40 Attendance
     attendanceQuota: 40,
-    academicAssessmentsCount: 11,
+    academicExamsCount: 11,
     components: {
       vocabulary: {
         type: 'CUMULATIVE_DEPOSIT',

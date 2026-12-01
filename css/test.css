@@ -121,17 +121,6 @@
         width: 20px !important;
         height: 20px !important;
       }
-      #virtual-keyboard-container {
-        min-height: 110px !important;
-        max-height: 150px !important;
-        padding: 4px 2px !important;
-        gap: 3px !important;
-      }
-      .vk-key {
-        height: 30px !important;
-        min-height: 30px !important;
-        font-size: 12px !important;
-      }
       body.test-page #fixed-bottom-area {
         gap: 6px !important;
         margin: 6px auto 0 auto !important;
@@ -756,9 +745,10 @@
     #virtual-keyboard-container {
       width: 100% !important;
       max-width: 430px !important;
-      flex: 3 1 0 !important;
-      min-height: 180px !important;
-      max-height: 260px !important;
+      flex: 0 0 auto !important;
+      height: auto !important;
+      min-height: 0 !important;
+      max-height: none !important;
       margin: 0 auto !important;
       padding: 10px 6px !important;
       background: #1e293b !important;
@@ -767,7 +757,7 @@
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45) !important;
       display: none;
       flex-direction: column !important;
-      justify-content: space-between !important;
+      justify-content: flex-start !important;
       gap: 10px !important;
       box-sizing: border-box !important;
       z-index: 1000;
@@ -819,7 +809,7 @@
       margin: 0 !important;
       width: 100% !important;
       align-items: stretch !important;
-      flex: 1 1 0 !important;
+      flex: 0 0 auto !important;
       box-sizing: border-box !important;
     }
 
@@ -843,9 +833,9 @@
 
     .vk-key {
       flex: 1 1 0 !important;
-      height: 100% !important;
-      min-height: 0 !important;
-      max-height: 50px !important;
+      height: 40px !important;
+      min-height: 40px !important;
+      max-height: 40px !important;
       display: flex !important;
       align-items: center !important;
       justify-content: center !important;
@@ -938,6 +928,19 @@
       transform: scale(0.96) !important;
       background: var(--primary-tactical, #38bdf8) !important;
       filter: brightness(0.9) !important;
+    }
+
+    @media (max-height: 680px) {
+      #virtual-keyboard-container {
+        padding: 10px 4px !important;
+        gap: 10px !important;
+      }
+      .vk-key {
+        height: 30px !important;
+        min-height: 30px !important;
+        max-height: 30px !important;
+        font-size: 12px !important;
+      }
     }
 
     /* Swipe Navigation Transitions & Edge Bump Feedback */

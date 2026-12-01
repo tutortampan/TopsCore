@@ -1,8 +1,8 @@
 /**
- * TopsCore LMS — Exam & Assessment Regulations Workstation (Domain A — Admin)
- * Authoritative Master Guide & Operational Execution Engine for Examination Points, Assessment Basis & Evaluation Protocols
+ * TopsCore LMS — Exam & Exam Regulations Workstation (Domain A — Admin)
+ * Authoritative Master Guide & Operational Execution Engine for Examination Points, Exam Basis & Evaluation Protocols
  * Standardized 100% Datagrid Layout conforming to Single Perimeter Ownership and Direct Ceiling Docking.
- * Route: admin.html#exam-rules or admin.html#assessment-rules
+ * Route: admin.html#exam-rules or admin.html#exam-rules
  */
 
 import { showToast, escHtml } from '../app.js?v=20261106_v160';
@@ -30,8 +30,8 @@ const PHASE_TABS = [
   { id: 'SIMULATOR', label: 'Live Grade Simulator', icon: 'play', count: 'TEST' }
 ];
 
-// Flat Assessment Items for Master Quota Datagrid
-export const ASSESSMENT_MASTER_DATA = [
+// Flat Exam Items for Master Quota Datagrid
+export const EXAM_RULES_MASTER_DATA = [
   // ── 0. DIAGNOSTIC PHASE: PLACEMENT TEST ──
   {
     phaseKey: 'DIAGNOSTIC',
@@ -96,12 +96,12 @@ export const ASSESSMENT_MASTER_DATA = [
     phaseName: '1st Step (Month 1 / Level 1)',
     levelLabel: '1st Level',
     badgeColor: 'var(--grade-b)',
-    component: 'Vocabulary Mastery (W1–W4)',
-    timing: 'Weekly (End of W1, W2, W3, W4)',
-    frequency: '4 Assessments',
-    targetMetric: 'W1: 60/90 | W2: 120/210 | W3: 180/300 | W4: 240/450 Words',
+    component: 'Vocabulary Mastery (EX-1–EX-4)',
+    timing: 'Weekly (EX-1, EX-2, EX-3, EX-4)',
+    frequency: '4 Exams',
+    targetMetric: 'EX-1: 60/90 | EX-2: 120/210 | EX-3: 180/300 | EX-4: 240/450 Words',
     evaluator: 'Vocabulary Tutor',
-    protocol: 'Cumulative word deposit. Words real-tested with tutor. Scores below minimum (<60 W1) trigger red highlight.',
+    protocol: 'Cumulative word deposit. Words real-tested with tutor. Scores below minimum (<60 EX-1) trigger red highlight.',
     dataPoints: 4,
     weightCategory: 'Academic Mastery'
   },
@@ -110,10 +110,10 @@ export const ASSESSMENT_MASTER_DATA = [
     phaseName: '1st Step (Month 1 / Level 1)',
     levelLabel: '1st Level',
     badgeColor: 'var(--grade-b)',
-    component: 'Grammar Mastery (W1–W2)',
-    timing: 'Week 1 & Week 2',
-    frequency: '2 Assessments',
-    targetMetric: 'W1: 8/15 Pts | W2: 12/20 Pts',
+    component: 'Grammar Mastery (EX-1–EX-2)',
+    timing: 'Exam 1 & Exam 2',
+    frequency: '2 Exams',
+    targetMetric: 'EX-1: 8/15 Pts | EX-2: 12/20 Pts',
     evaluator: 'Grammar Tutor',
     protocol: 'Foundational grammar tests evaluating basic sentence patterns and affirmative/negative structures.',
     dataPoints: 2,
@@ -124,9 +124,9 @@ export const ASSESSMENT_MASTER_DATA = [
     phaseName: '1st Step (Month 1 / Level 1)',
     levelLabel: '1st Level',
     badgeColor: 'var(--grade-b)',
-    component: 'Basic English Test (W1–W2)',
-    timing: 'Week 1 & Week 2',
-    frequency: '2 Assessments',
+    component: 'Basic English Test (EX-1–EX-2)',
+    timing: 'Exam 1 & Exam 2',
+    frequency: '2 Exams',
     targetMetric: 'Scale: 60 – 100 Pts',
     evaluator: 'Basic English Tutor',
     protocol: 'Written and oral comprehension examination evaluating elementary English proficiency.',
@@ -138,9 +138,9 @@ export const ASSESSMENT_MASTER_DATA = [
     phaseName: '1st Step (Month 1 / Level 1)',
     levelLabel: '1st Level',
     badgeColor: 'var(--grade-b)',
-    component: 'Speaking / Telling Story (W1–W4)',
-    timing: 'Weekly (W1, W2, W3, W4)',
-    frequency: '4 Assessments (Inc. Practice)',
+    component: 'Speaking / Telling Story (EX-1–EX-4)',
+    timing: 'Weekly (EX-1, EX-2, EX-3, EX-4)',
+    frequency: '4 Exams (Inc. Practice)',
     targetMetric: 'Target 10/25 Pts | Rubric 1–5',
     evaluator: 'Storytelling Tutor',
     protocol: 'Student presents story in front of class. Evaluated against authoritative 1–5 criteria rubric.',
@@ -169,9 +169,9 @@ export const ASSESSMENT_MASTER_DATA = [
     levelLabel: '2nd Level',
     badgeColor: 'var(--grade-d)',
     component: 'Vocabulary Mastery (Intermediate)',
-    timing: 'Weekly (End of W1, W2, W3, W4)',
-    frequency: '4 Assessments',
-    targetMetric: 'W1: 75/120 | W2: 155/280 | W3: 235/440 | W4: 315/600 Words',
+    timing: 'Weekly (EX-1, EX-2, EX-3, EX-4)',
+    frequency: '4 Exams',
+    targetMetric: 'EX-1: 75/120 | EX-2: 155/280 | EX-3: 235/440 | EX-4: 315/600 Words',
     evaluator: 'Vocabulary Tutor',
     protocol: 'Escalated intermediate cumulative targets. Repeater students tracked in isolated monitoring section.',
     dataPoints: 4,
@@ -182,10 +182,10 @@ export const ASSESSMENT_MASTER_DATA = [
     phaseName: '2nd Step (Month 2 / Level 2)',
     levelLabel: '2nd Level',
     badgeColor: 'var(--grade-d)',
-    component: 'Advanced Grammar Mastery (W1–W2)',
-    timing: 'Week 1 & Week 2',
-    frequency: '2 Assessments',
-    targetMetric: 'W1: 10/30 Pts | W2: 17/30 Pts',
+    component: 'Advanced Grammar Mastery (EX-1–EX-2)',
+    timing: 'Exam 1 & Exam 2',
+    frequency: '2 Exams',
+    targetMetric: 'EX-1: 10/30 Pts | EX-2: 17/30 Pts',
     evaluator: 'Grammar Tutor',
     protocol: 'Intermediate grammar tests covering complex tenses, modal verbs, and conjunctions.',
     dataPoints: 2,
@@ -197,8 +197,8 @@ export const ASSESSMENT_MASTER_DATA = [
     levelLabel: '2nd Level',
     badgeColor: 'var(--grade-d)',
     component: 'GFS (Grammar for Speaking)',
-    timing: 'Week 1 & Week 2',
-    frequency: '2 Assessments',
+    timing: 'Exam 1 & Exam 2',
+    frequency: '2 Exams',
     targetMetric: 'Target: 12/20 Pts',
     evaluator: 'GFS Tutor',
     protocol: 'Measures live real-time grammatical accuracy applied directly within conversational speech.',
@@ -210,9 +210,9 @@ export const ASSESSMENT_MASTER_DATA = [
     phaseName: '2nd Step (Month 2 / Level 2)',
     levelLabel: '2nd Level',
     badgeColor: 'var(--grade-d)',
-    component: 'Speaking / Telling Story (W1–W3)',
-    timing: 'Week 1, Week 2, Week 3',
-    frequency: '3 Assessments',
+    component: 'Speaking / Telling Story (EX-1–EX-3)',
+    timing: 'EX-1, EX-2, EX-3',
+    frequency: '3 Exams',
     targetMetric: 'Target 12/25 Pts | Rubric 1–5',
     evaluator: 'Storytelling Tutor',
     protocol: 'Narrative presentation focusing on structured sentence integration and conversational fluency.',
@@ -241,9 +241,9 @@ export const ASSESSMENT_MASTER_DATA = [
     levelLabel: '3rd Level',
     badgeColor: 'var(--grade-star)',
     component: 'Vocabulary Mastery (Advanced)',
-    timing: 'Weekly (End of W1, W2, W3, W4)',
-    frequency: '4 Assessments',
-    targetMetric: 'W1: 90/150 | W2: 215/400 | W3: 340/650 | W4: 415/800 Words',
+    timing: 'Weekly (EX-1, EX-2, EX-3, EX-4)',
+    frequency: '4 Exams',
+    targetMetric: 'EX-1: 90/150 | EX-2: 215/400 | EX-3: 340/650 | EX-4: 415/800 Words',
     evaluator: 'Vocabulary Tutor',
     protocol: 'Highest cumulative target volume in the camp program. Rigorous verification before graduation.',
     dataPoints: 4,
@@ -254,10 +254,10 @@ export const ASSESSMENT_MASTER_DATA = [
     phaseName: '3rd Step (Month 3 / Level 3)',
     levelLabel: '3rd Level',
     badgeColor: 'var(--grade-star)',
-    component: 'Complex Grammar Mastery (W1–W2)',
-    timing: 'Week 1 & Week 2',
-    frequency: '2 Assessments',
-    targetMetric: 'W1: 8/15 Pts | W2: 8/15 Pts',
+    component: 'Complex Grammar Mastery (EX-1–EX-2)',
+    timing: 'Exam 1 & Exam 2',
+    frequency: '2 Exams',
+    targetMetric: 'EX-1: 8/15 Pts | EX-2: 8/15 Pts',
     evaluator: 'Grammar Tutor',
     protocol: 'Advanced syntactic structures, passive clauses, conditionals, and academic discourse grammar.',
     dataPoints: 2,
@@ -270,7 +270,7 @@ export const ASSESSMENT_MASTER_DATA = [
     badgeColor: 'var(--grade-star)',
     component: 'Pronunciation Mastery (W1–W2)',
     timing: 'Week 1 & Week 2',
-    frequency: '2 Assessments',
+    frequency: '2 Exams',
     targetMetric: 'Target: 10/25 Pts (Phonetic Accuracy)',
     evaluator: 'Pronunciation Tutor',
     protocol: 'Focuses specifically on phonetic clarity, vowel/consonant accuracy, intonation, and syllable stress.',
@@ -284,7 +284,7 @@ export const ASSESSMENT_MASTER_DATA = [
     badgeColor: 'var(--grade-star)',
     component: 'Speaking Practice (W1–W3)',
     timing: 'Week 1, Week 2, Week 3',
-    frequency: '3 Assessments',
+    frequency: '3 Exams',
     targetMetric: 'Target: 15/25 Pts (Topic Mastery)',
     evaluator: 'Speaking Tutor',
     protocol: 'Evaluates fluency, spontaneity, and topical command as definitive qualification for Final Examination.',
@@ -390,7 +390,7 @@ function renderCurrentView(area) {
       break;
     case 'MASTER_QUOTAS':
     default: {
-      let filtered = ASSESSMENT_MASTER_DATA;
+      let filtered = EXAM_RULES_MASTER_DATA;
       if (_searchFilter) {
         filtered = filtered.filter(d =>
           d.phaseName.toLowerCase().includes(_searchFilter) ||
@@ -435,13 +435,13 @@ function renderMasterQuotasViewHtml(items) {
       <table class="data-table exam-rules-table">
         <thead class="datagrid-thead has-super-headers">
           <tr class="datagrid-super-header-row">
-            <th colspan="2" class="super-hdr super-hdr-divider" style="text-align:center; color:#38bdf8;">ASSESSMENT IDENTITY</th>
+            <th colspan="2" class="super-hdr super-hdr-divider" style="text-align:center; color:#38bdf8;">EXAM IDENTITY</th>
             <th colspan="2" class="super-hdr super-hdr-divider" style="text-align:center; color:var(--admin-text-main, #f8fafc);">SCHEDULE &amp; TARGET</th>
             <th colspan="2" class="super-hdr" style="text-align:center; color:#a5b4fc;">EVALUATION GOVERNANCE</th>
           </tr>
           <tr class="datagrid-sub-header-row">
             <th style="text-align:left; font-weight:700;">PHASE / LEVEL</th>
-            <th class="super-hdr-divider" style="text-align:left; font-weight:700;">ASSESSMENT COMPONENT</th>
+            <th class="super-hdr-divider" style="text-align:left; font-weight:700;">EXAM COMPONENT</th>
             <th style="text-align:center; font-weight:700;">TIMING &amp; FREQUENCY</th>
             <th class="super-hdr-divider" style="text-align:left; font-weight:700;">TARGET METRIC / BENCHMARK</th>
             <th style="text-align:left; font-weight:700;">EVALUATOR / PANEL</th>
@@ -452,7 +452,7 @@ function renderMasterQuotasViewHtml(items) {
           ${items.length === 0 ? `
             <tr>
               <td colspan="6" style="text-align:center; padding:30px; color:var(--admin-text-muted); font-weight:600;">
-                No assessment rules found matching your filter.
+                No exam rules found matching your filter.
               </td>
             </tr>
           ` : items.map((row) => `
@@ -1321,7 +1321,7 @@ function renderSubPanel() {
       <button type="button" class="btn btn-outline btn-sm" onclick="window.exportExamRulesMarkdown()" title="Export Regulations to Markdown" style="height:30px !important; line-height:30px !important; padding:0 10px; font-size:12px; font-weight:700; border-color:var(--admin-border-active); color:var(--admin-text-main); border-radius:4px;">
         .MD
       </button>
-      <button type="button" class="btn btn-outline btn-sm" onclick="window.exportExamRulesCSV()" title="Export Assessment Matrix to CSV" style="height:30px !important; line-height:30px !important; padding:0 10px; font-size:12px; font-weight:700; border-color:var(--admin-border-active); color:var(--admin-text-main); border-radius:4px;">
+      <button type="button" class="btn btn-outline btn-sm" onclick="window.exportExamRulesCSV()" title="Export Exam Matrix to CSV" style="height:30px !important; line-height:30px !important; padding:0 10px; font-size:12px; font-weight:700; border-color:var(--admin-border-active); color:var(--admin-text-main); border-radius:4px;">
         .CSV
       </button>
     </div>
@@ -1334,10 +1334,10 @@ function renderSubPanel() {
  * Export helpers
  */
 function exportToMarkdown() {
-  const content = `# TopsCore LMS — Exam & Assessment Regulations Export\n\nGenerated on: ${new Date().toISOString()}\n\n` +
-    `| Phase / Level | Assessment Component | Timing & Frequency | Target Metric | Evaluator | Protocol |\n` +
+  const content = `# TopsCore LMS — Exam & Exam Regulations Export\n\nGenerated on: ${new Date().toISOString()}\n\n` +
+    `| Phase / Level | Exam Component | Timing & Frequency | Target Metric | Evaluator | Protocol |\n` +
     `| :--- | :--- | :--- | :--- | :--- | :--- |\n` +
-    ASSESSMENT_MASTER_DATA.map(r => `| ${r.levelLabel} | ${r.component} | ${r.timing} (${r.frequency}) | ${r.targetMetric} | ${r.evaluator} | ${r.protocol} |`).join('\n');
+    EXAM_RULES_MASTER_DATA.map(r => `| ${r.levelLabel} | ${r.component} | ${r.timing} (${r.frequency}) | ${r.targetMetric} | ${r.evaluator} | ${r.protocol} |`).join('\n');
 
   downloadBlob(content, 'topscore_exam_regulations.md', 'text/markdown;charset=utf-8');
   showToast('✓ Exam regulations exported to Markdown (.md)', 'success');
@@ -1345,7 +1345,7 @@ function exportToMarkdown() {
 
 function exportToCSV() {
   const headers = ['Phase', 'Level', 'Component', 'Timing', 'Frequency', 'Target Metric', 'Evaluator', 'Data Points', 'Protocol'];
-  const rows = ASSESSMENT_MASTER_DATA.map(r => [
+  const rows = EXAM_RULES_MASTER_DATA.map(r => [
     `"${r.phaseName.replace(/"/g, '""')}"`,
     `"${r.levelLabel.replace(/"/g, '""')}"`,
     `"${r.component.replace(/"/g, '""')}"`,
@@ -1358,8 +1358,8 @@ function exportToCSV() {
   ]);
 
   const csv = [headers.join(','), ...rows.map(row => row.join(','))].join('\n');
-  downloadBlob(csv, 'topscore_assessment_matrix.csv', 'text/csv;charset=utf-8');
-  showToast('✓ Assessment matrix exported to CSV (.csv)', 'success');
+  downloadBlob(csv, 'topscore_exam_matrix.csv', 'text/csv;charset=utf-8');
+  showToast('✓ Exam matrix exported to CSV (.csv)', 'success');
 }
 
 function downloadBlob(content, filename, mimeType) {

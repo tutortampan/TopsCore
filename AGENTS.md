@@ -80,6 +80,12 @@ Setiap kali merancang, mengusulkan, atau menetapkan aturan penamaan baru (header
    - **`RATE`**: Persentase capaian ujian/topik di workstation kelas.
    - **`GRD`**: Simbol huruf grade kelulusan (★, A, B, C, D, E).
    - **`EX-1`, `EX-2`, `EX-3`, `EX-4`**: Nomor urut resmi Ujian Periodik di seluruh kelas.
+3. **Larangan Mutlak Istilah yang Sudah Dibuang atau Diganti (Zero Revival of Deprecated Terms)**:
+   - Setiap istilah yang telah resmi dibuang atau diganti di dalam sistem **MUTLAK DILARANG** dimunculkan kembali sebagai nama fitur, label UI, nama tabel/kolom baru, atau saran arsitektur di masa depan agar tidak menimbulkan kerancuan.
+   - Padanan resmi yang berlaku:
+     - Gunakan **`Classes`** (bukan *"Subjects"*).
+     - Gunakan **`Tests` (`Tasks` & `Exams`)** dan **`Grades` / `Scores`** (bukan istilah lama *"Assessments"* untuk penamaan UI, modul, atau saran struktur baru).
+     - Gunakan **`PT`** (Pre-Test) dan **`EX-1`–`EX-4`** / **`EX1`–`EX4`** (bukan slot lama `W1`–`W4` atau `U1`–`U2`).
 
 ### 0.2.5 Mandatory Round-Ten Element Height & Spacing Invariant (10px Multiples SSOT)
 Seluruh tinggi elemen antarmuka (`height`, `min-height`, `max-height`) — meliputi panel, header, footer, dock, banner, toolbar, baris tabel, input, dan tombol — serta jarak spasial (`padding`, `gap`, `margin`) **WAJIB menggunakan angka bulat puluhan kelipatan 10** mulai dari `10px` dan seterusnya (`10px`, `20px`, `30px`, `40px`, `50px`, `60px`, ...). Dilarang menggunakan tinggi elemen tanggung/non-puluhan (seperti `32px`, `36px`, `44px`, `54px`). Spesifikasi lengkap: [`.agents/rules/ui-invariants.md` §1.2.1](file:///.agents/rules/ui-invariants.md#121-mandatory-round-ten-element-height--spacing-invariant-10px-multiples-ssot).

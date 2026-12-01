@@ -278,7 +278,7 @@ export function isWordFormAnswerMatch(studentText, optText) {
 }
 
 /**
- * Curated Acoustic Homophone Pairs for Spoken Assessment
+ * Curated Acoustic Homophone Pairs for Spoken Evaluation
  * When students pronounce words correctly into a speech-to-text engine,
  * the engine frequently produces phonetic homophones (e.g. "buy" -> "bye" or "by",
  * "wrap" -> "rap", "sea" -> "see", "hear" -> "here").
@@ -2806,7 +2806,7 @@ export function resolveUnifiedExamAttemptBreakdown(attempt, opts = {}) {
   return { wordsPct: effPct, phrasesPct: null, wordsPts: wPts, phrasesPts: null, isFull200Q: false };
 }
 
-// ── EXAM RULES & FINAL ASSESSMENT SSOT ENGINE ──
+// ── EXAM RULES & FINAL EVALUATION SSOT ENGINE ──
 export {
   EXAM_RULES_SCHEMA,
   getCertificatePredicate,

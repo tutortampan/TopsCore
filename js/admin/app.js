@@ -445,7 +445,7 @@ if (typeof window !== 'undefined') {
       board: 'Board',
       curriculum: 'Curriculum & Level Master',
       'classes-hub': 'Curriculum & Level Master',
-      'exam-rules': 'Exam Regulations', 'exam_rules': 'Exam Regulations', 'assessment-rules': 'Exam Regulations', 'assessment_rules': 'Exam Regulations', 'assessment-matrix': 'Exam Regulations',
+      'exam-rules': 'Exam Regulations', 'exam_rules': 'Exam Regulations', 'exam-rules': 'Exam Regulations', 'exam_rules': 'Exam Regulations', 'exam-matrix': 'Exam Regulations',
       'class-hub': 'Class Hub',
       import_ai_tests: 'Import AI Tests',
       institutions: 'Batches', students: 'Students', alumni: 'Alumni', 'import-students': 'Students Registration', 'student-registration': 'Students Registration', 'students-registration': 'Students Registration', 'progress-view': 'Student Progress',
@@ -459,7 +459,7 @@ if (typeof window !== 'undefined') {
     const sectionDomainMap = {
       dashboard: 'ADMIN', 'english-area': 'ADMIN', organization: 'ADMIN', board: 'ADMIN',
       'classes-hub': 'ADMIN', curriculum: 'ADMIN',
-      'exam-rules': 'ADMIN', 'exam_rules': 'ADMIN', 'assessment-rules': 'ADMIN', 'assessment_rules': 'ADMIN', 'assessment-matrix': 'ADMIN',
+      'exam-rules': 'ADMIN', 'exam_rules': 'ADMIN', 'exam-rules': 'ADMIN', 'exam_rules': 'ADMIN', 'exam-matrix': 'ADMIN',
       institutions: 'BOARD', students: 'BOARD', alumni: 'BOARD', 'import-students': 'BOARD', 'student-registration': 'BOARD', 'students-registration': 'BOARD', 'progress-view': 'BOARD',
       Classes: 'CLASS', classes: 'CLASS', 'classes-org': 'CLASS', class_instances: 'CLASS', levels: 'CLASS', topics: 'CLASS', questions: 'CLASS', question_types: 'CLASS', 'import-questions': 'CLASS', 'export-questions': 'CLASS',
       tests: 'CLASS', 'test-access': 'CLASS', assignments: 'CLASS', results: 'CLASS', import_ai_tests: 'CLASS',
@@ -529,9 +529,9 @@ if (typeof window !== 'undefined') {
       'discipline-governance': 'classes-hub',
       'exam-rules': 'classes-hub',
       'exam_rules': 'classes-hub',
-      'assessment-rules': 'classes-hub',
-      'assessment_rules': 'classes-hub',
-      'assessment-matrix': 'classes-hub',
+      'exam-rules': 'classes-hub',
+      'exam_rules': 'classes-hub',
+      'exam-matrix': 'classes-hub',
       'curriculum-org': 'organization',
       'classes': 'class-hub',
       'class': 'class-hub',
@@ -659,7 +659,7 @@ if (typeof window !== 'undefined') {
           try { localStorage.setItem('topscore_selected_class_id', params.class_id); } catch(_) {}
         }
       } else if (targetSec === 'classes-hub') {
-        const isExamRulesAlias = ['exam-rules', 'exam_rules', 'assessment-rules', 'assessment_rules', 'assessment-matrix'].includes(rawSec);
+        const isExamRulesAlias = ['exam-rules', 'exam_rules', 'exam-rules', 'exam_rules', 'exam-matrix'].includes(rawSec);
         const validTabs = ['CLASSES', 'MASTER_QUOTAS', 'FORMULAS', 'EVALUATIONS_RUBRICS', 'SIMULATOR'];
         const normalizedSub = subTab ? subTab.toUpperCase() : '';
         const tab = isExamRulesAlias
@@ -2942,7 +2942,7 @@ if (typeof window !== 'undefined') {
                   student_id: studentId,
                   step_level: lvl,
                   subject_code: subjCode,
-                  assessment_key: key,
+                  exam_key: key,
                   raw_score: num,
                   percentage: pct,
                   grade,
@@ -2983,7 +2983,7 @@ if (typeof window !== 'undefined') {
                 return;
               }
               const sb = await getSupabase();
-              const { error } = await sb.from('student_academic_assessments').upsert(upserts, { onConflict: 'student_id,step_level,subject_code,assessment_key' });
+              const { error } = await sb.from('student_grades').upsert(upserts, { onConflict: 'student_id,step_level,subject_code,exam_key' });
               if (error) {
                 showToast(`Import failed: ${error.message}`, 'error');
                 return;
@@ -6724,7 +6724,7 @@ if (typeof window !== 'undefined') {
             attendanceGridInstance = new window.DataGrid({
               container: gridContainer,
               data: initialRosterData,
-              pageSize: 50,
+              pageSize: Math.max(1000, initialRosterData.length),
               stickyActionCol: false,
               tableLayout: 'fixed',
               hideToolbar: true,
@@ -8641,9 +8641,9 @@ if (typeof window !== 'undefined') {
           case 'classes-hub':
           case 'exam-rules':
           case 'exam_rules':
-          case 'assessment-rules':
-          case 'assessment_rules':
-          case 'assessment-matrix': {
+          case 'exam-rules':
+          case 'exam_rules':
+          case 'exam-matrix': {
             const curriculumTabs = [
               { id: 'CLASSES',             icon: getSvgIcon('layers', 14), label: 'Classes & Standards' },
               { id: 'MASTER_QUOTAS',       icon: getSvgIcon('grid', 14),   label: 'Master Quotas & Points', val: 18, valColor: 'var(--grade-star)' },

@@ -214,7 +214,9 @@ const _TWO_WORD_PREFIX_MAP = [
 
 /**
  * Returns non-title candidate words from a student's full name for nickname selection.
- * Excludes cultural/religious/nobility prefixes (Lalu, Baiq, Wayan, Haji, Raden, I, Ni, etc.).
+ * Excludes cultural/nobility prefixes at the first word (Lalu, Baiq, Raden, I, Ni, I Gusti, etc.)
+ * and academic/religious titles (Drs, Dr, Ir, Haji, Hajjah), while allowing given names such as
+ * Ahmad, Muhammad (and their variants), and Wayan/Balinese names.
  */
 export function getNicknameCandidateWords(fullName) {
   const clean = cleanStudentName(fullName || '').trim();
@@ -234,8 +236,8 @@ export function getNicknameCandidateWords(fullName) {
   words.forEach((w, idx) => {
     if (skipIndices.has(idx)) return;
     if (/^(?:i|ni)$/i.test(w) && idx === 0 && words.length >= 2) return;
-    if (/^(?:drs|dr|ir|hj|h)\.?$/i.test(w)) return;
-    if (_abbreviateKnownTitleWord(w)) return;
+    if (idx === 0 && words.length >= 2 && _abbreviateCulturalTitleWord(w)) return;
+    if (/^(?:drs|dr|ir|hj|h|haji|hajjah|hajah)\.?$/i.test(w)) return;
     if (w.replace(/\./g, '').length <= 1) return;
     candidates.push({ word: w, index: idx });
   });
@@ -1167,48 +1169,54 @@ export async function uploadStudentPhoto(studentId, photoBase64OrUrl) {
   const sb = await getSupabase();
   let finalPhotoUrl = photoBase64OrUrl;
 
-  // Upload Base64 photo directly to Google Drive (overwrite=true trashes old file)
-  // so Supabase only stores the lightweight Drive CDN URL (0 image egress).
+  // Strictly upload Base64 photo to Google Drive (archive old file as - 1, - 2, - 3)
+  // Zero raster photo data is ever allowed to be stored in Supabase.
   if (typeof photoBase64OrUrl === 'string' && /^data:image\/(jpeg|jpg|png|webp|gif);base64,/i.test(photoBase64OrUrl)) {
-    try {
-      const { data: st } = await sb.from('students')
-        .select('name, institution_id, program_id, batch_id, institutions(code, name), programs(name), batches!batch_id(name)')
-        .eq('id', studentId)
-        .maybeSingle();
-      if (st) {
-        const instCode = String(st.institutions?.code || st.institutions?.name || 'CEC').toUpperCase().includes('TOP') ? 'TOP' : 'CEC';
-        const progName = st.programs?.name || '';
-        const batchName = st.batches?.name || '';
-        const { syncToSheets } = await import('./sheets-sync.js');
-        const upRes = await syncToSheets('uploadPhoto', {
-          institution: instCode,
-          program: progName,
-          batch: batchName,
-          studentName: st.name || '',
-          base64: photoBase64OrUrl,
-          overwrite: true
-        });
-        if (upRes?.ok && upRes.photoUrl) {
-          finalPhotoUrl = upRes.photoUrl;
-          // Mirror updated Drive URL + filename to Google Sheets Students tab
-          syncToSheets('upsertStudents', {
-            institution: instCode,
-            rows: [{
-              id: studentId,
-              institution: instCode,
-              program: progName,
-              batch: batchName,
-              name: st.name || '',
-              photo_url: upRes.photoUrl,
-              photo_filename: upRes.fileName || '',
-              photo_status: 'set'
-            }]
-          });
-        }
-      }
-    } catch (driveErr) {
-      console.warn('[uploadStudentPhoto] Drive upload fallback to inline URL:', driveErr?.message || driveErr);
+    const { data: st, error: stErr } = await sb.from('students')
+      .select('name, institution_id, program_id, batch_id, institutions(code, name), programs(name), batches!batch_id(name)')
+      .eq('id', studentId)
+      .maybeSingle();
+    if (stErr || !st) {
+      throw new Error('Student record not found for Google Drive photo upload.');
     }
+
+    const instCode = String(st.institutions?.code || st.institutions?.name || 'CEC').toUpperCase().includes('TOP') ? 'TOP' : 'CEC';
+    const progName = st.programs?.name || '';
+    const batchName = st.batches?.name || '';
+    const { syncToSheets } = await import('./sheets-sync.js');
+    const upRes = await syncToSheets('uploadPhoto', {
+      institution: instCode,
+      program: progName,
+      batch: batchName,
+      studentName: st.name || '',
+      base64: photoBase64OrUrl,
+      mimeType: photoBase64OrUrl.startsWith('data:image/webp') ? 'image/webp' : 'image/jpeg',
+      overwrite: true
+    });
+
+    if (!upRes?.ok || !upRes?.photoUrl || !/^https?:\/\//i.test(upRes.photoUrl)) {
+      throw new Error(upRes?.error || 'Failed to upload photo to Google Drive. Please try again.');
+    }
+
+    finalPhotoUrl = upRes.photoUrl;
+    // Mirror updated Drive URL + filename to Google Sheets Students tab
+    syncToSheets('upsertStudents', {
+      institution: instCode,
+      rows: [{
+        id: studentId,
+        institution: instCode,
+        program: progName,
+        batch: batchName,
+        name: st.name || '',
+        photo_url: upRes.photoUrl,
+        photo_filename: upRes.fileName || '',
+        photo_status: 'set'
+      }]
+    });
+  }
+
+  if (!finalPhotoUrl || /^data:image\//i.test(finalPhotoUrl)) {
+    throw new Error('Invalid photo URL: raster images cannot be stored in Supabase.');
   }
 
   const { error } = await sb.from('students')
@@ -3984,7 +3992,7 @@ export async function adminFetchAll(table, select = '*', filters = {}, forceRefr
       'levels',
       'modules',
       'class_levels',   // junction table — no deleted_at column
-      'student_academic_assessments',
+      'student_grades',
       'student_final_examinations',
       'v_student_step_summaries',
       'tutor_profiles',

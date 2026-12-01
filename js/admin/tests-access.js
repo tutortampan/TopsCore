@@ -446,7 +446,7 @@ function renderRegularAttendanceCard({
   const topBlock = `
     <div style="display: flex; flex-direction: column; gap: 6px;">
       <!-- Line 1: Header + Live/Standby Badge -->
-      <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255,255,255,0.08); padding-bottom: 8px; margin-bottom: 2px; line-height: 1.4;">
+      <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--admin-border-subtle, rgba(255,255,255,0.08)); padding-bottom: 8px; margin-bottom: 2px; line-height: 1.4;">
         <span style="font-size: 12px; font-weight: 800; color: var(--admin-text-main, #f8fafc); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; letter-spacing: 0.02em;">
           REGULAR CLASS &bull; ATTENDANCE
         </span>
@@ -456,7 +456,7 @@ function renderRegularAttendanceCard({
               LIVE (ACTIVE)
             </span>
           ` : `
-            <span style="font-size: 12px; font-weight: 800; padding: 2px 7px; border-radius: 4px; background: rgba(255, 255, 255, 0.06); color: var(--admin-text-muted, #94a3b8); border: 1px solid rgba(255, 255, 255, 0.12);">
+            <span style="font-size: 12px; font-weight: 800; padding: 2px 7px; border-radius: 4px; background: var(--admin-surface-subtle, rgba(255, 255, 255, 0.06)); color: var(--admin-text-muted, #94a3b8); border: 1px solid var(--admin-border-subtle, rgba(255, 255, 255, 0.12));">
               STANDBY
             </span>
           `}
@@ -469,14 +469,14 @@ function renderRegularAttendanceCard({
       </div>
 
       <!-- Line 3: Standard 12px Metadata Box -->
-      <div style="background: rgba(0, 0, 0, 0.35); border: 1px solid rgba(255, 255, 255, 0.06); border-radius: 6px; padding: 8px 10px; display: flex; flex-direction: column; gap: 6px; line-height: 1.5;">
+      <div style="background: var(--admin-surface-subtle, rgba(0, 0, 0, 0.35)); border: 1px solid var(--admin-border-subtle, rgba(255, 255, 255, 0.06)); border-radius: 6px; padding: 8px 10px; display: flex; flex-direction: column; gap: 6px; line-height: 1.5;">
         <div style="display: flex; justify-content: space-between; align-items: center; font-size: 12px;">
           <span style="color: var(--admin-text-muted, #94a3b8); font-weight: 500;">Dynamic Code:</span>
-          <span style="color: ${isLive ? '#38bdf8' : '#cbd5e1'}; font-weight: 800; font-family: var(--fm-font-sans, 'Inter', sans-serif); letter-spacing: 0.08em;">${isLive ? liveCode : 'AUTO GENERATE'}</span>
+          <span style="color: ${isLive ? 'var(--cyan-adaptive, #38bdf8)' : 'var(--admin-text-muted, #cbd5e1)'}; font-weight: 800; font-family: var(--fm-font-sans, 'Inter', sans-serif); letter-spacing: 0.08em;">${isLive ? liveCode : 'AUTO GENERATE'}</span>
         </div>
         <div style="display: flex; justify-content: space-between; align-items: center; font-size: 12px;">
           <span style="color: var(--admin-text-muted, #94a3b8); font-weight: 500;">Discipline &amp; QRIS:</span>
-          <span style="color: #ffffff; font-weight: 700;">GPS Active (10m) &bull; Rp ${totalDebt.toLocaleString('id-ID')} Unpaid</span>
+          <span style="color: var(--admin-text-main, #ffffff); font-weight: 700;">GPS Active (10m) &bull; Rp ${totalDebt.toLocaleString('id-ID')} Unpaid</span>
         </div>
       </div>
     </div>
@@ -498,7 +498,7 @@ function renderRegularAttendanceCard({
         <button type="button" class="btn btn-wireframe-beacon btn-toggle-beacon" style="padding:4px 6px;">
           BEACON: 10m
         </button>
-        <button type="button" class="btn btn-wireframe-code btn-copy-code" data-code="${liveCode}" style="flex:1; border:1px solid rgba(255,255,255,0.14); color:var(--admin-text-main, #cbd5e1); background:rgba(255,255,255,0.04); font-weight:700; font-size:12px; padding:4px 6px; border-radius:6px; cursor:pointer;" title="Copy 6-character check-in code">
+        <button type="button" class="btn btn-wireframe-code btn-copy-code" data-code="${liveCode}" style="flex:1; border:1px solid var(--admin-border-subtle, rgba(255,255,255,0.14)); color:var(--admin-text-main, #cbd5e1); background:var(--admin-surface-subtle, rgba(255,255,255,0.04)); font-weight:700; font-size:12px; padding:4px 6px; border-radius:6px; cursor:pointer;" title="Copy 6-character check-in code">
           CODE: ${liveCode}
         </button>
         <button type="button" class="btn btn-wireframe-close btn-close-regular-session" style="padding:4px 6px;" title="Close Active Attendance Session (Auto-Alpha Unchecked)">
@@ -522,7 +522,7 @@ function renderRegularAttendanceCard({
   }
 
   return `
-    <div class="theme-test-card-frame" style="height:250px !important; min-height:250px !important; max-height:250px !important; padding:10px 10px !important; box-sizing:border-box !important; border:1px solid rgba(255,255,255,0.1) !important; background:var(--admin-bg-card, #0f172a) !important; border-radius:8px !important; display:flex !important; flex-direction:column !important; justify-content:space-between !important; overflow:hidden !important;">
+    <div class="theme-test-card-frame" style="height:250px !important; min-height:250px !important; max-height:250px !important; padding:10px 10px !important; box-sizing:border-box !important; border:1px solid var(--admin-border-subtle, rgba(255,255,255,0.1)) !important; background:var(--admin-bg-card, #0f172a) !important; border-radius:8px !important; display:flex !important; flex-direction:column !important; justify-content:space-between !important; overflow:hidden !important;">
       <div class="theme-test-card-inner" style="height:100% !important; display:flex !important; flex-direction:column !important; justify-content:space-between !important; background:transparent !important; border:none !important; padding:0 !important; overflow:hidden !important;">
         ${topBlock}
         <div style="display:flex; flex-direction:column; gap:10px;">
@@ -1926,17 +1926,17 @@ function renderThemeCard(theme, context) {
   const topBlock = `
     <div style="display: flex; flex-direction: column; gap: 6px;">
       <!-- Line 1: Theme Code + Name + Readiness / Live Badge -->
-      <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255,255,255,0.08); padding-bottom: 8px; margin-bottom: 2px; line-height: 1.4;">
+      <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--admin-border-subtle, rgba(255,255,255,0.08)); padding-bottom: 8px; margin-bottom: 2px; line-height: 1.4;">
         <span style="font-size: 12px; font-weight: 800; color: var(--admin-text-main, #f8fafc); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; letter-spacing: 0.02em;">
           ${isNonVocab ? `[EXAM] ${escapeHtml(name)}` : `${code} - ${escapeHtml(name)}`}
         </span>
         <div style="display: flex; align-items: center; gap: 6px; flex-shrink: 0;">
           ${isLive ? `
-            <span style="font-size: 12px; font-weight: 800; padding: 2px 6px; border-radius: 4px; ${isRemedial ? 'background:rgba(var(--grade-c-rgb),0.12); border:1px solid rgba(var(--grade-c-rgb),0.55); color:var(--grade-c, #ffff00);' : 'background:rgba(var(--grade-a-rgb),0.12); border:1px solid rgba(var(--grade-a-rgb),0.55); color:var(--grade-a, #00c000);'}">
+            <span data-card-remaining-badge="${code}" style="font-size: 12px; font-weight: 800; padding: 2px 6px; border-radius: 4px; font-variant-numeric: tabular-nums; ${isRemedial ? 'background:rgba(var(--grade-c-rgb),0.12); border:1px solid rgba(var(--grade-c-rgb),0.55); color:var(--grade-c, #ffff00);' : 'background:rgba(var(--grade-a-rgb),0.12); border:1px solid rgba(var(--grade-a-rgb),0.55); color:var(--grade-a, #00c000);'}">
               LIVE (${remainingMinutes}m)
             </span>
           ` : `
-            <span style="font-size: 12px; font-weight: 800; padding: 2px 7px; border-radius: 4px; background:rgba(255,255,255,0.06); color:var(--admin-text-main, #cbd5e1); border:1px solid rgba(255,255,255,0.12);">
+            <span style="font-size: 12px; font-weight: 800; padding: 2px 7px; border-radius: 4px; background:var(--admin-surface-subtle, rgba(255,255,255,0.06)); color:var(--admin-text-main, #cbd5e1); border:1px solid var(--admin-border-subtle, rgba(255,255,255,0.12));">
               ${eligibleNormalCount}/${batchTotalStudents} Ready (${readinessPct}%)
             </span>
           `}
@@ -1949,14 +1949,14 @@ function renderThemeCard(theme, context) {
       </div>
 
       <!-- Line 3: Standard 12px Metadata Box -->
-      <div style="background: rgba(0, 0, 0, 0.35); border: 1px solid rgba(255, 255, 255, 0.06); border-radius: 6px; padding: 8px 10px; display: flex; flex-direction: column; gap: 6px; line-height: 1.5;">
+      <div style="background: var(--admin-surface-subtle, rgba(0, 0, 0, 0.35)); border: 1px solid var(--admin-border-subtle, rgba(255, 255, 255, 0.06)); border-radius: 6px; padding: 8px 10px; display: flex; flex-direction: column; gap: 6px; line-height: 1.5;">
         <div style="display: flex; justify-content: space-between; align-items: center; font-size: 12px;">
-          <span style="color: var(--admin-text-muted, #94a3b8); font-weight: 500;">Default Duration:</span>
-          <span style="color: #ffffff; font-weight: 700;">${autoDur} mins</span>
+          <span style="color: var(--admin-text-muted, #94a3b8); font-weight: 500;">${isLive ? 'Remaining Time:' : 'Default Duration:'}</span>
+          <span ${isLive ? `data-card-remaining-value="${code}"` : ''} style="color: ${isLive ? (remainingMinutes <= 5 ? 'var(--grade-e, #ff0000)' : (isRemedial ? 'var(--grade-c, #ffff00)' : 'var(--grade-a, #00c000)')) : 'var(--admin-text-main, #ffffff)'}; font-weight: 700; font-variant-numeric: tabular-nums;">${isLive ? `${remainingMinutes} mins` : `${autoDur} mins`}</span>
         </div>
         <div style="display: flex; justify-content: space-between; align-items: center; font-size: 12px;">
           <span style="color: var(--admin-text-muted, #94a3b8); font-weight: 500;">Question Count:</span>
-          <span style="color: #ffffff; font-weight: 700;">${questionCountStr}</span>
+          <span style="color: var(--admin-text-main, #ffffff); font-weight: 700; font-variant-numeric: tabular-nums;">${questionCountStr}</span>
         </div>
       </div>
     </div>
@@ -2102,7 +2102,7 @@ function renderThemeCard(theme, context) {
   }
 
   return `
-    <div class="theme-test-card-frame" style="height:250px !important; min-height:250px !important; max-height:250px !important; padding:10px 10px !important; box-sizing:border-box !important; border:1px solid rgba(255,255,255,0.1) !important; background:var(--admin-bg-card, #0f172a) !important; border-radius:8px !important; display:flex !important; flex-direction:column !important; justify-content:space-between !important; overflow:hidden !important;">
+    <div class="theme-test-card-frame" style="height:250px !important; min-height:250px !important; max-height:250px !important; padding:10px 10px !important; box-sizing:border-box !important; border:1px solid var(--admin-border-subtle, rgba(255,255,255,0.1)) !important; background:var(--admin-bg-card, #0f172a) !important; border-radius:8px !important; display:flex !important; flex-direction:column !important; justify-content:space-between !important; overflow:hidden !important;">
       <div class="theme-test-card-inner" style="height:100% !important; display:flex !important; flex-direction:column !important; justify-content:space-between !important; background:transparent !important; border:none !important; padding:0 !important; overflow:hidden !important;">
         ${topBlock}
         <div style="display:flex; flex-direction:column; gap:10px;">
@@ -4213,6 +4213,15 @@ async function openThemeLiveMonitorModal(container, theme, context) {
       if (res.success) {
         theme.remainingMinutes = res.remainingMinutes;
         remainingEl.textContent = `${res.remainingMinutes}m`;
+        const cardBadge = document.querySelector(`[data-card-remaining-badge="${theme.code}"]`);
+        if (cardBadge) cardBadge.textContent = `LIVE (${res.remainingMinutes}m)`;
+        const cardVal = document.querySelector(`[data-card-remaining-value="${theme.code}"]`);
+        if (cardVal) {
+          cardVal.textContent = `${res.remainingMinutes} mins`;
+          cardVal.style.color = res.remainingMinutes <= 5
+            ? 'var(--grade-e, #ff0000)'
+            : (theme.isRemedial ? 'var(--grade-c, #ffff00)' : 'var(--grade-a, #00c000)');
+        }
         const resultMsg = mins > 0
           ? `Exam timer successfully extended by +${mins} minutes! Remaining time: ${res.remainingMinutes}m`
           : `Exam timer successfully reduced by ${Math.abs(mins)} minutes! Remaining time: ${res.remainingMinutes}m`;

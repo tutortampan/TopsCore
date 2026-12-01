@@ -7,7 +7,7 @@ import { fetchStudentClasses, fetchStudentProgress, fetchTestsForStudentClass, f
     import { requireStudentSession, clearStudentSession, updateStudentSessionGender, setStudentSession } from './session.js?v=20261106_v160';
     import { showToast, showLoading, hideLoading, getGrade, withTimeout, escapeHtml, escHtml } from './app.js?v=20261106_v160';
     import { testMicrophoneCapability } from './speech.js?v=20261126_v691';
-    import { processAndCompressAvatar } from './utils/avatar-engine.js?v=20261106_v160';
+    import { processAndCompressAvatar } from './utils/avatar-engine.js?v=20261201_v693';
     import { TOPSCORE_COLORS, GRADE_PALETTE, getGradeSymbol, getGradeColor, getScoreColor, getGradeColorByScore, getAchievementStatus, getTaskProgressVisual, isExam, isWeeklyExam, isPretest, isVocabQuiz, isNoRepetitionTest, calculateGrade, computeMilestoneExamMastery, computeUnifiedScore, computeTopicPassLevel, getClassSvgIcon, formatTestDisplay, formatTestTitleHtml, detectClassDiscipline, isVocabularyClass, formatGradeBadgeHtml, isManualEvaluationClass, isCbtEvaluationClass, resolveTaskRepTargets, isWordsOnlyTestOrClass, resolveTestCapabilities, resolveUnifiedExamAttemptBreakdown } from './grading.js?v=20261127_v692';
     import { INDONESIA_REGIONS, formatProvinceName, formatCityDistrict, formatDistrictName, formatVillageName, getDistrictsForCity, getVillagesForDistrict } from './indonesia-regions.js?v=20261117_v547';
     import { getSvgIcon } from './svg-icons.js?v=20261114_v487';
@@ -923,6 +923,7 @@ import { fetchStudentClasses, fetchStudentProgress, fetchTestsForStudentClass, f
     // ── First-Entry Photo & Microphone Onboarding (Phase 12) ──
     let webcamStream = null;
     let onboardPhotoData = null;
+    let isPhotoRetakeMode = false;
 
     async function startOnboardWebcam() {
       const video = document.getElementById('webcam-stream');
@@ -996,7 +997,7 @@ import { fetchStudentClasses, fetchStudentProgress, fetchTestsForStudentClass, f
       }
 
       if (confirmBtn) {
-        const ready = !!(onboardPhotoData && micReady);
+        const ready = !!(onboardPhotoData && (isPhotoRetakeMode || micReady));
         confirmBtn.disabled = !ready;
       }
     }
@@ -1033,6 +1034,31 @@ import { fetchStudentClasses, fetchStudentProgress, fetchTestsForStudentClass, f
     document.getElementById('card-status-mic')?.addEventListener('click', () => checkMicrophoneOnEntry(true));
     document.getElementById('btn-retry-mic')?.addEventListener('click', () => checkMicrophoneOnEntry(true));
 
+    // Device File Upload Handler (Retake Mode Only)
+    document.getElementById('onboard-photo-file')?.addEventListener('change', async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const video = document.getElementById('webcam-stream');
+      const img = document.getElementById('webcam-snapshot');
+      const overlay = document.getElementById('camera-loading-overlay');
+      try {
+        const compressed = await processAndCompressAvatar(file, 'student');
+        onboardPhotoData = compressed;
+        if (img) {
+          img.src = onboardPhotoData;
+          img.classList.remove('hidden');
+        }
+        if (video) video.classList.add('hidden');
+        if (overlay) overlay.classList.add('hidden');
+        stopOnboardWebcam();
+        updatePhotoGateState();
+      } catch (err) {
+        showToast('Failed to process selected image: ' + (err?.message || 'Invalid file'), 'error');
+      } finally {
+        e.target.value = '';
+      }
+    });
+
     // Single Camera Action Button (Toggles Snap / Retake)
     document.getElementById('btn-camera-action')?.addEventListener('click', async () => {
       const video = document.getElementById('webcam-stream');
@@ -1043,16 +1069,16 @@ import { fetchStudentClasses, fetchStudentProgress, fetchTestsForStudentClass, f
         // --- SNAP PHOTO ACTION ---
         if (!video || !canvas || !img) return;
 
-        canvas.width = 240;
-        canvas.height = 320;
+        canvas.width = 900;
+        canvas.height = 1200;
         const ctx = canvas.getContext('2d');
-        ctx.translate(240, 0);
+        ctx.translate(900, 0);
         ctx.scale(-1, 1);
 
-        const vw = video.videoWidth || 320;
-        const vh = video.videoHeight || 320;
+        const vw = video.videoWidth || 720;
+        const vh = video.videoHeight || 960;
         const vRatio = vw / vh;
-        const tRatio = 240 / 320;
+        const tRatio = 900 / 1200;
         let sx = 0, sy = 0, sw = vw, sh = vh;
         if (vRatio > tRatio) {
           sw = vh * tRatio;
@@ -1061,11 +1087,11 @@ import { fetchStudentClasses, fetchStudentProgress, fetchTestsForStudentClass, f
           sh = vw / tRatio;
           sy = (vh - sh) * 0.35;
         }
-        ctx.drawImage(video, sx, sy, sw, sh, 0, 0, 240, 320);
+        ctx.drawImage(video, sx, sy, sw, sh, 0, 0, 900, 1200);
 
-        let dataUrl = canvas.toDataURL('image/webp', 0.75);
+        let dataUrl = canvas.toDataURL('image/webp', 0.85);
         if (!dataUrl.startsWith('data:image/webp')) {
-          dataUrl = canvas.toDataURL('image/jpeg', 0.75);
+          dataUrl = canvas.toDataURL('image/jpeg', 0.85);
         }
         onboardPhotoData = dataUrl;
         img.src = onboardPhotoData;
@@ -1090,48 +1116,52 @@ import { fetchStudentClasses, fetchStudentProgress, fetchTestsForStudentClass, f
 
     // Save and enter dashboard
     document.getElementById('btn-confirm-photo-setup')?.addEventListener('click', async () => {
-      if (!onboardPhotoData || !micReady) {
-        showToast('Please capture your photo and allow microphone access to continue.', 'warning');
+      if (!onboardPhotoData || (!isPhotoRetakeMode && !micReady)) {
+        showToast(isPhotoRetakeMode ? 'Please capture or upload your photo to continue.' : 'Please capture your photo and allow microphone access to continue.', 'warning');
         return;
       }
 
       const btn = document.getElementById('btn-confirm-photo-setup');
       btn.disabled = true;
-      btn.textContent = 'Saving photo…';
+      btn.textContent = 'Uploading to Drive…';
 
+      let uploadSucceeded = false;
       try {
-        if (onboardPhotoData) {
-          let finalPhotoUrl = onboardPhotoData;
-          try {
-            finalPhotoUrl = await processAndCompressAvatar(onboardPhotoData, 'student');
-          } catch (compErr) {
-            console.warn('Avatar compression notice:', compErr);
-            finalPhotoUrl = onboardPhotoData;
-          }
-
-          try {
-            const upRes = await uploadStudentPhoto(session.student_id, finalPhotoUrl);
-            const savedPhotoUrl = upRes?.photoUrl || finalPhotoUrl;
-            applyPhotoEverywhere(savedPhotoUrl);
-            localStorage.removeItem(`stu_photo_retake_eligible_${session.student_id}`);
-            session.photo_retake_eligible = false;
-            localStorage.setItem(`stu_last_photo_updated_${session.student_id}`, new Date().toISOString());
-            try {
-              const { setStudentSession } = await import('./session.js?v=20261106_v154');
-              setStudentSession(session);
-            } catch (_) {}
-            showToast('Profile photo registered successfully! Continuing setup…', 'success');
-          } catch (uploadErr) {
-            console.warn('Photo upload warning:', uploadErr);
-            applyPhotoEverywhere(finalPhotoUrl);
-            showToast('Photo captured! Continuing setup.', 'info');
-          }
+        let finalPhotoUrl = onboardPhotoData;
+        try {
+          finalPhotoUrl = await processAndCompressAvatar(onboardPhotoData, 'student');
+        } catch (compErr) {
+          console.warn('Avatar compression notice:', compErr);
+          finalPhotoUrl = onboardPhotoData;
         }
-      } catch (err) {
-        console.warn('Photo setup flow error:', err);
-      } finally {
+
+        const upRes = await uploadStudentPhoto(session.student_id, finalPhotoUrl);
+        const savedPhotoUrl = upRes?.photoUrl;
+        if (!savedPhotoUrl || /^data:image\//i.test(savedPhotoUrl)) {
+          throw new Error('Google Drive upload did not return a valid URL.');
+        }
+
+        applyPhotoEverywhere(savedPhotoUrl);
+        localStorage.removeItem(`stu_photo_retake_eligible_${session.student_id}`);
+        session.photo_retake_eligible = false;
+        localStorage.setItem(`stu_last_photo_updated_${session.student_id}`, new Date().toISOString());
+        try {
+          const { setStudentSession } = await import('./session.js?v=20261106_v154');
+          setStudentSession(session);
+        } catch (_) {}
+        uploadSucceeded = true;
+        showToast('Profile photo saved to Google Drive!', 'success');
+      } catch (uploadErr) {
+        console.error('Photo Drive upload error:', uploadErr);
+        showToast(uploadErr?.message || 'Failed to upload photo to Google Drive. Please try again.', 'error');
+        btn.disabled = false;
+        btn.innerHTML = 'SAVE &amp; CONTINUE &rarr;';
+      }
+
+      if (uploadSucceeded) {
         stopOnboardWebcam();
         onboardPhotoData = null;
+        isPhotoRetakeMode = false;
         const fileInp = document.getElementById('onboard-photo-file');
         if (fileInp) fileInp.value = '';
         const img = document.getElementById('webcam-snapshot');
@@ -1141,6 +1171,19 @@ import { fetchStudentClasses, fetchStudentProgress, fetchTestsForStudentClass, f
           img.classList.add('hidden');
         }
         document.getElementById('photo-setup-modal').classList.add('hidden');
+      }
+    });
+
+    // Allow closing #photo-setup-modal via backdrop click in Retake Mode only
+    document.getElementById('photo-setup-modal')?.addEventListener('click', (e) => {
+      if (!isPhotoRetakeMode) return;
+      if (e.target && e.target.id === 'photo-setup-modal') {
+        stopOnboardWebcam();
+        onboardPhotoData = null;
+        isPhotoRetakeMode = false;
+        const fileInp = document.getElementById('onboard-photo-file');
+        if (fileInp) fileInp.value = '';
+        e.target.classList.add('hidden');
       }
     });
 
@@ -1165,10 +1208,14 @@ import { fetchStudentClasses, fetchStudentProgress, fetchTestsForStudentClass, f
         return;
       }
 
-      // No photo registered! Clean state and show Photo & Mic Setup Modal
+      // No photo registered! Clean state and show Photo & Mic Setup Modal (Camera Only)
       hideLoading();
+      isPhotoRetakeMode = false;
       onboardPhotoData = null;
       micReady = false;
+
+      const uploadBtn = document.getElementById('btn-upload-photo-device');
+      if (uploadBtn) uploadBtn.classList.add('hidden');
 
       const nameEl = document.getElementById('photo-student-name');
       if (nameEl) nameEl.textContent = session.student_name || 'Student';
@@ -1721,7 +1768,7 @@ import { fetchStudentClasses, fetchStudentProgress, fetchTestsForStudentClass, f
         leftEl.innerHTML = boxesHtml;
         rightEl.innerHTML = `<span class="rep-counter-pill">${displayPasses}/${targetReps}</span>`;
       } else {
-        // 2. Non-Vocab Class: Last Assessment Name on left, Last Score on right
+        // 2. Non-Vocab Class: Last Exam Name on left, Last Score on right
         const classAttempts = (attempts || []).filter(a => {
           const t = (allTests || []).find(x => x.id === (a.test_id || a.Test_id));
           return t && t.class_id === activeClassId;
@@ -1777,7 +1824,7 @@ import { fetchStudentClasses, fetchStudentProgress, fetchTestsForStudentClass, f
           <div class="next-test-body-row">
             <div class="next-test-col-left" style="flex:1;">
               <div class="next-test-sub" style="font-size:12px; font-weight:500; color:var(--clr-text-2);">
-                Direct classroom evaluations, weekly assessments & periodical examinations.
+                Direct classroom evaluations, weekly exams & periodical examinations.
               </div>
             </div>
             <div class="next-test-col-right" title="Review Academic Record">
@@ -3643,26 +3690,39 @@ import { fetchStudentClasses, fetchStudentProgress, fetchTestsForStudentClass, f
         const currentStudent = window._currentStudent || (typeof getCurrentStudent === 'function' ? getCurrentStudent() : null);
         const studentId = currentStudent?.id || window._studentId;
 
-        let manualAssessments = [];
-        if (supabase && studentId) {
-          const subCode = discipline === 'BASIC_ENGLISH' ? 'BASIC' : discipline;
-          const { data } = await supabase
-            .from('student_academic_assessments')
-            .select('id, student_id, step_level, subject_code, assessment_type, assessment_key, raw_score, target_score, percentage, grade, updated_at')
-            .eq('student_id', studentId)
-            .eq('subject_code', subCode);
-          if (data) manualAssessments = data;
+        let manualGrades = [];
+        if (studentId) {
+          try {
+            const { syncToSheets } = await import('./sheets-sync.js');
+            const subCode = discipline === 'BASIC_ENGLISH' ? 'BASIC' : discipline;
+            const instCode = String(currentStudent?.institution_code || currentStudent?.institution_name || 'CEC').toUpperCase().includes('TOP') ? 'TOP' : 'CEC';
+            const lvlNum = Number(activeClass?.level_number || currentStudent?.level_number || 1);
+            const sheetsRes = await syncToSheets('getGrades', {
+              institution: instCode,
+              stepLevel: lvlNum,
+              subjectCode: subCode,
+              studentIds: [studentId]
+            });
+            if (Array.isArray(sheetsRes?.rows)) {
+              manualGrades = sheetsRes.rows.map(r => {
+                const raw = r.raw_score != null ? Number(r.raw_score) : null;
+                const tgt = r.target_score != null ? Number(r.target_score) : (subCode === 'STORYTELLING' ? 5 : (subCode === 'BASIC' ? 100 : (subCode === 'GFS' ? 20 : 25)));
+                const pct = r.percentage != null ? Number(r.percentage) : (raw != null && tgt > 0 ? Math.min(100, Math.round((raw / tgt) * 100)) : 0);
+                return { ...r, raw_score: raw, target_score: tgt, percentage: pct, exam_type: r.exam_type || 'PERIODIC_EXAM' };
+              });
+            }
+          } catch (_) {}
         }
 
         const countEl = document.getElementById('stat-Tests-done');
-        if (countEl) countEl.textContent = manualAssessments.length;
+        if (countEl) countEl.textContent = manualGrades.length;
         const ovCountEl = document.getElementById('overview-Tests-count');
-        if (ovCountEl) ovCountEl.textContent = manualAssessments.length;
+        if (ovCountEl) ovCountEl.textContent = manualGrades.length;
 
-        const examScores = manualAssessments
-          .filter(a => a.assessment_type === 'PERIODIC_EXAM' && a.percentage != null)
+        const examScores = manualGrades
+          .filter(a => a.exam_type === 'PERIODIC_EXAM' && a.percentage != null)
           .map(a => Number(a.percentage));
-        const allScored = manualAssessments
+        const allScored = manualGrades
           .filter(a => a.percentage != null)
           .map(a => Number(a.percentage));
 
@@ -4081,22 +4141,35 @@ import { fetchStudentClasses, fetchStudentProgress, fetchTestsForStudentClass, f
         const currentStudent = window._currentStudent || (typeof getCurrentStudent === 'function' ? getCurrentStudent() : null);
         const studentId = currentStudent?.id || window._studentId;
 
-        let studentAssessments = [];
-        if (supabase && studentId) {
-          const subCode = discipline === 'BASIC_ENGLISH' ? 'BASIC' : discipline;
-          const { data } = await supabase
-            .from('student_academic_assessments')
-            .select('id, student_id, step_level, subject_code, assessment_type, assessment_key, raw_score, target_score, percentage, grade, updated_at')
-            .eq('student_id', studentId)
-            .eq('subject_code', subCode);
-          if (data) studentAssessments = data;
+        let studentGrades = [];
+        if (studentId) {
+          try {
+            const { syncToSheets } = await import('./sheets-sync.js');
+            const subCode = discipline === 'BASIC_ENGLISH' ? 'BASIC' : discipline;
+            const instCode = String(currentStudent?.institution_code || currentStudent?.institution_name || 'CEC').toUpperCase().includes('TOP') ? 'TOP' : 'CEC';
+            const lvlNum = Number(activeClass?.level_number || currentStudent?.level_number || 1);
+            const sheetsRes = await syncToSheets('getGrades', {
+              institution: instCode,
+              stepLevel: lvlNum,
+              subjectCode: subCode,
+              studentIds: [studentId]
+            });
+            if (Array.isArray(sheetsRes?.rows)) {
+              studentGrades = sheetsRes.rows.map(r => {
+                const raw = r.raw_score != null ? Number(r.raw_score) : null;
+                const tgt = r.target_score != null ? Number(r.target_score) : (subCode === 'STORYTELLING' ? 5 : (subCode === 'BASIC' ? 100 : (subCode === 'GFS' ? 20 : 25)));
+                const pct = r.percentage != null ? Number(r.percentage) : (raw != null && tgt > 0 ? Math.min(100, Math.round((raw / tgt) * 100)) : 0);
+                return { ...r, raw_score: raw, target_score: tgt, percentage: pct, exam_type: r.exam_type || 'EXAM' };
+              });
+            }
+          } catch (_) {}
         }
 
         if (countBadge) {
-          countBadge.textContent = studentAssessments.length;
+          countBadge.textContent = studentGrades.length;
         }
 
-        if (!studentAssessments.length) {
+        if (!studentGrades.length) {
           container.innerHTML = `
             <div class="empty-state p-4 text-center" style="padding: 20px 10px;">
               <p style="color:var(--clr-text-3); font-size:12px; margin:0;">No evaluation records registered yet for this class.</p>
@@ -4110,7 +4183,7 @@ import { fetchStudentClasses, fetchStudentProgress, fetchTestsForStudentClass, f
             <table class="topscore-table" style="width:100%; border-collapse:collapse; font-size:12px; text-align:left;">
               <thead>
                 <tr style="background:var(--clr-surface-elevated); height:30px; border-bottom:2px solid var(--clr-border, rgba(255, 255, 255, 0.28));">
-                  <th style="padding:6px 10px; color:var(--clr-text-1);">ASSESSMENT INSTRUMENT</th>
+                  <th style="padding:6px 10px; color:var(--clr-text-1);">EXAM INSTRUMENT</th>
                   <th style="padding:6px 10px; color:var(--clr-text-2); text-align:center; width:90px;">TYPE</th>
                   <th style="padding:6px 10px; color:var(--clr-text-2); text-align:center; width:90px;">SCORE</th>
                   <th style="padding:6px 10px; color:var(--clr-text-2); text-align:center; width:80px;">RATE</th>
@@ -4119,19 +4192,26 @@ import { fetchStudentClasses, fetchStudentProgress, fetchTestsForStudentClass, f
                 </tr>
               </thead>
               <tbody>
-                ${studentAssessments.map((a) => {
-                  const keyLabel = a.assessment_key === 'PT' ? 'Placement Test (Diagnostic)'
-                    : a.assessment_key === 'U1' ? 'Periodical Exam U1 (Mid-Term)'
-                    : a.assessment_key === 'U2' ? 'Periodical Exam U2 (Final-Term)'
-                    : a.assessment_key === 'PRACTICE' ? 'Practical Speaking Evaluation'
-                    : `Weekly Evaluation ${a.assessment_key}`;
+                ${studentGrades.map((a) => {
+                  const rawKey = String(a.exam_key || '').toUpperCase();
+                  const normKey = rawKey === 'W1' || rawKey === 'U1' ? 'EX1'
+                    : rawKey === 'W2' || rawKey === 'U2' ? 'EX2'
+                    : rawKey === 'W3' ? 'EX3'
+                    : rawKey === 'W4' ? 'EX4' : rawKey;
+                  const keyLabel = normKey === 'PT' ? 'Pre-Test / Placement (PT)'
+                    : normKey === 'EX1' ? 'Exam 1 (EX-1)'
+                    : normKey === 'EX2' ? 'Exam 2 (EX-2)'
+                    : normKey === 'EX3' ? 'Exam 3 (EX-3)'
+                    : normKey === 'EX4' ? 'Exam 4 (EX-4)'
+                    : normKey === 'PRACTICE' ? 'Practical Speaking Evaluation'
+                    : `Exam ${normKey}`;
                   const scoreDisplay = a.raw_score != null ? `${a.raw_score}${a.target_score ? ` / ${a.target_score}` : ''}` : '—';
                   const pct = a.percentage != null ? Math.round(a.percentage) : 0;
                   const gColor = typeof getGradeColorByScore === 'function' ? getGradeColorByScore(pct) : 'inherit';
                   return `
                     <tr style="border-bottom:1px solid var(--clr-border-muted);">
                       <td style="padding:8px 10px; font-weight:600; color:var(--clr-text-1);">${escapeHtml(keyLabel)}</td>
-                      <td style="padding:8px 10px; text-align:center;"><span style="color:var(--clr-text-2); font-size:12px; font-weight:600;">${escapeHtml(a.assessment_type)}</span></td>
+                      <td style="padding:8px 10px; text-align:center;"><span style="color:var(--clr-text-2); font-size:12px; font-weight:600;">${escapeHtml(a.exam_type)}</span></td>
                       <td style="padding:8px 10px; text-align:center; font-weight:700; color:var(--clr-text-1);">${escapeHtml(scoreDisplay)}</td>
                       <td style="padding:8px 10px; text-align:center; font-weight:700; color:${gColor};">${pct}%</td>
                       <td style="padding:8px 10px; text-align:center;">${typeof formatGradeBadgeHtml === 'function' ? formatGradeBadgeHtml(a.grade || 'C', pct) : (a.grade || '—')}</td>
@@ -5998,7 +6078,7 @@ import { fetchStudentClasses, fetchStudentProgress, fetchTestsForStudentClass, f
           const gradeSymbol = hasExam ? getGradeSymbol(st.grade, st.overallScore) : '—';
 
           const avatarHtml = memberPhoto
-            ? `<img src="${escHtml(memberPhoto)}" class="leaderboard-avatar-mini" alt="${escHtml(st.cleanName)}" onerror="this.outerHTML='<div class=\\'leaderboard-avatar-init\\' style=\\'background:${theme.color};\\'>${initChar}</div>'" />`
+            ? `<img src="${escHtml(memberPhoto)}" class="leaderboard-avatar-mini" alt="${escHtml(st.cleanName)}" data-photo-url="${escHtml(memberPhoto)}" data-photo-name="${escHtml(st.cleanName)}" title="Click to enlarge photo" style="cursor:pointer;" onerror="this.outerHTML='<div class=\\'leaderboard-avatar-init\\' style=\\'background:${theme.color};\\'>${initChar}</div>'" />`
             : `<div class="leaderboard-avatar-init" style="background:${theme.color};">${initChar}</div>`;
 
           html += `
@@ -6029,6 +6109,18 @@ import { fetchStudentClasses, fetchStudentProgress, fetchTestsForStudentClass, f
 
         container.innerHTML = html;
 
+        if (!container.dataset.lightboxBound) {
+          container.dataset.lightboxBound = '1';
+          container.addEventListener('click', (ev) => {
+            const avatarEl = ev.target?.closest?.('.leaderboard-avatar-mini');
+            if (!avatarEl) return;
+            ev.stopPropagation();
+            const photoSrc = avatarEl.getAttribute('data-photo-url') || avatarEl.getAttribute('src') || '';
+            const photoName = avatarEl.getAttribute('data-photo-name') || avatarEl.getAttribute('alt') || '';
+            if (photoSrc) openStudentPhotoLightbox(photoSrc, photoName);
+          });
+        }
+
       } catch (err) {
         console.error('Error loading batch leaderboard:', err);
         container.innerHTML = `
@@ -6037,6 +6129,35 @@ import { fetchStudentClasses, fetchStudentProgress, fetchTestsForStudentClass, f
           </div>`;
       }
     }
+    function openStudentPhotoLightbox(photoUrl, studentName = '') {
+      let lb = document.getElementById('student-photo-lightbox');
+      if (!lb) {
+        lb = document.createElement('div');
+        lb.id = 'student-photo-lightbox';
+        lb.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(2,6,23,0.88);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:20px;cursor:pointer;';
+        lb.innerHTML = `
+          <div style="position:relative;width:min(84vw,320px);aspect-ratio:3/4;border-radius:16px;overflow:hidden;border:2px solid rgba(255,255,255,0.2);box-shadow:0 24px 60px rgba(0,0,0,0.7);background:#0f172a;">
+            <img id="student-photo-lightbox-img" alt="Student Photo" style="width:100%;height:100%;object-fit:cover;display:block;" />
+          </div>
+          <div id="student-photo-lightbox-name" style="font-family:'Inter',sans-serif;font-size:14px;font-weight:600;color:#f8fafc;text-align:center;"></div>
+        `;
+        lb.addEventListener('click', () => {
+          lb.style.display = 'none';
+        });
+        document.addEventListener('keydown', (ev) => {
+          if (ev.key === 'Escape' && lb.style.display !== 'none') {
+            lb.style.display = 'none';
+          }
+        });
+        document.body.appendChild(lb);
+      }
+      const imgEl = document.getElementById('student-photo-lightbox-img');
+      const nameEl = document.getElementById('student-photo-lightbox-name');
+      if (imgEl) imgEl.src = photoUrl;
+      if (nameEl) nameEl.textContent = studentName || '';
+      lb.style.display = 'flex';
+    }
+
     window.loadBatchLeaderboard = loadBatchLeaderboard;
     window.renderLeaderboard = loadBatchLeaderboard;
 
@@ -6531,6 +6652,26 @@ import { fetchStudentClasses, fetchStudentProgress, fetchTestsForStudentClass, f
 
           const photoModal = document.getElementById('photo-setup-modal');
           if (photoModal) {
+            isPhotoRetakeMode = true;
+            onboardPhotoData = null;
+            const uploadBtn = document.getElementById('btn-upload-photo-device');
+            if (uploadBtn) uploadBtn.classList.remove('hidden');
+            const fileInp = document.getElementById('onboard-photo-file');
+            if (fileInp) fileInp.value = '';
+            const snapshotImg = document.getElementById('webcam-snapshot');
+            if (snapshotImg) {
+              snapshotImg.src = '';
+              snapshotImg.removeAttribute('src');
+              snapshotImg.classList.add('hidden');
+            }
+            const videoEl = document.getElementById('webcam-stream');
+            if (videoEl) videoEl.classList.remove('hidden');
+            const confirmBtn = document.getElementById('btn-confirm-photo-setup');
+            if (confirmBtn) {
+              confirmBtn.disabled = true;
+              confirmBtn.innerHTML = 'SAVE &amp; CONTINUE &rarr;';
+            }
+            updatePhotoGateState();
             photoModal.classList.remove('hidden');
             await startOnboardWebcam();
           }

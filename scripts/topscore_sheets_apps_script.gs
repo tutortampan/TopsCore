@@ -934,7 +934,9 @@ function handleUploadPhoto_(body) {
   const inst = String(body.institution || 'CEC').toUpperCase() === 'TOP' ? 'TOP' : 'CEC';
   const { photosFolder } = ensureBatchFolderAndPhotos_(inst, body.program, body.batch);
   const clean = s => String(s || '').replace(/[\\/:*?"<>|]/g, '').trim();
-  const fileName = `${inst} ${clean(body.program)} ${clean(body.batch)} - ${clean(body.studentName)}.jpg`;
+  const baseName = `${inst} ${clean(body.program)} ${clean(body.batch)} - ${clean(body.studentName)}`;
+  const ext = 'jpg';
+  const fileName = `${baseName}.${ext}`;
 
   const existingFiles = photosFolder.getFilesByName(fileName);
   if (existingFiles.hasNext()) {
@@ -948,8 +950,24 @@ function handleUploadPhoto_(body) {
         skipped: true
       };
     }
+
+    // Archive previous active photo(s) with sequential suffix: - 1, - 2, - 3
+    let maxIdx = 0;
+    const allFiles = photosFolder.getFiles();
+    const escBase = baseName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const archiveRe = new RegExp('^' + escBase + '\\s*-\\s*(\\d+)\\.' + ext + '$', 'i');
+    while (allFiles.hasNext()) {
+      const f = allFiles.next();
+      const m = f.getName().match(archiveRe);
+      if (m) {
+        const n = parseInt(m[1], 10);
+        if (n > maxIdx) maxIdx = n;
+      }
+    }
+
     while (existingFiles.hasNext()) {
-      existingFiles.next().setTrashed(true);
+      maxIdx += 1;
+      existingFiles.next().setName(`${baseName} - ${maxIdx}.${ext}`);
     }
   }
 

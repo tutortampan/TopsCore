@@ -3,7 +3,7 @@ import { getStudentEnglishAreaDebtMap } from '../sheets-english-area.js?v=202612
 import { adminFetchAll, formatStudentName, cleanStudentName, renderSmartStudentName, normalizeStudentNameForMatch, adminSoftDelete, clearAdminCache, adminInsert, adminUpdate, sha256, toLevelLetter, toShortLevel, labelAttemptRemedial, labelAttemptForgiven, labelAttemptNormal, adminApplyForgiven } from '../api.js?v=20261125_v688';
 import { getSupabase } from '../supabase.js?v=20261106_v160';
 import { getGrade, showToast, getGradeColor, getGradeColorByScore, TOPSCORE_COLORS, isWeeklyExam, isExam, computeMilestoneExamMastery, calculateGrade } from '../app.js?v=20261112_v423';
-import { processAndCompressAvatar, uploadStudentAvatar, generateAvatarSvg, generateAvatarDataUri, getBustedAvatarUrl, stripHonorific, getStudentInitial } from '../utils/avatar-engine.js?v=20261112_v423';
+import { processAndCompressAvatar, uploadStudentAvatar, generateAvatarSvg, generateAvatarDataUri, getBustedAvatarUrl, stripHonorific, getStudentInitial } from '../utils/avatar-engine.js?v=20261201_v693';
 import { DataGrid } from './datagrid.js?v=20261114_v500';
 import { exportStudentDossier } from './dossier_export.js?v=20261106_v160';
 import { isTutorRole } from '../session.js?v=20261106_v160';
@@ -411,7 +411,7 @@ export async function renderStudents(area, options = {}) {
   // 3. Scoped Attempts & Progress Fetch (Prunes 90%+ egress; strictly scoped to current cohort)
   let allAttempts = [];
   let allProgress = [];
-  let allAcademicAssessments = [];
+  let allAcademicGrades = [];
   let allFinalExams = [];
   let finesDebtMap = new Map();
   if (studentIds.length > 0) {
@@ -424,10 +424,9 @@ export async function renderStudents(area, options = {}) {
         'progress',
         'id, student_id, class_id, unlocked_level, highest_score'
       ),
-      fetchInStudentChunks(
-        'student_academic_assessments',
-        'id, student_id, batch_id, class_id, step_level, subject_code, assessment_type, assessment_key, raw_score, target_score, percentage, grade, notes'
-      ),
+      import('../sheets-sync.js').then(({ syncToSheets }) =>
+        syncToSheets('getGrades', { studentIds: activeStudentIds })
+      ).then(r => (Array.isArray(r?.rows) ? r.rows : [])).catch(() => []),
       fetchInStudentChunks(
         'student_final_examinations',
         'id, student_id, batch_id, exam_date, examiner_name, examiner_fluency, examiner_pronunciation, examiner_idea, examiner_grammar, examiner_total, tutor_name, tutor_fluency, tutor_pronunciation, tutor_grammar, tutor_comprehension, tutor_total, practice_score, practice_predicate, speaking_score, speaking_predicate, vocab_score, vocab_predicate, pronunciation_score, pronunciation_predicate, grammar_score, grammar_predicate, final_score, certificate_predicate, certificate_nis, certificate_month, certificate_year, status, notes'
@@ -436,18 +435,27 @@ export async function renderStudents(area, options = {}) {
     ]);
     allAttempts = attRes || [];
     allProgress = progRes || [];
-    allAcademicAssessments = saaRes || [];
+    allAcademicGrades = saaRes || [];
     allFinalExams = sfeRes || [];
     finesDebtMap = sheetsDebtMap || new Map();
     allFinalExams = sfeRes || [];
   }
 
+  const normalizeSlotKey = (rawKey) => {
+    const k = String(rawKey || '').trim().toUpperCase();
+    if (k === 'W1' || k === 'U1') return 'EX1';
+    if (k === 'W2' || k === 'U2') return 'EX2';
+    if (k === 'W3' || k === 'U3') return 'EX3';
+    if (k === 'W4') return 'EX4';
+    return k;
+  };
   const academicByStudent = new Map();
-  (allAcademicAssessments || []).forEach(item => {
+  (allAcademicGrades || []).forEach(item => {
     if (!item.student_id) return;
     if (!academicByStudent.has(item.student_id)) academicByStudent.set(item.student_id, new Map());
     const sMap = academicByStudent.get(item.student_id);
-    const itemKey = `${item.step_level}:${item.subject_code}:${item.assessment_key}`;
+    const normKey = normalizeSlotKey(item.exam_key);
+    const itemKey = `${item.step_level}:${item.subject_code}:${normKey}`;
     sMap.set(itemKey, item);
   });
 
@@ -912,7 +920,7 @@ export async function renderStudents(area, options = {}) {
     const sAcademicMap = academicByStudent.get(s.id) || new Map();
     const sFinalExam = finalExamsByStudent.get(s.id) || null;
 
-    // Fallback CBT Basic English scores (Theme A -> EX-1/U1, Theme B/C -> EX-2/U2) if no manual assessment exists
+    // Fallback CBT Basic English scores (Theme A -> EX-1, Theme B/C -> EX-2) if no manual grade exists
     let basicClass = null;
     for (const c of classesMap.values()) {
       const codeNorm = (c.code || '').toUpperCase().replace(/^CMP-/, 'CAMP-');
@@ -925,18 +933,18 @@ export async function renderStudents(area, options = {}) {
       const bcs = perClassFinal.get(basicClass.id);
       const tA = bcs.themeScores?.['A'];
       const tBC = bcs.themeScores?.['C'] ?? bcs.themeScores?.['B'];
-      if (typeof tA === 'number' && !sAcademicMap.has('1:BASIC:U1')) {
-        sAcademicMap.set('1:BASIC:U1', { raw_score: Math.round(tA), percentage: tA, is_cbt_fallback: true });
+      if (typeof tA === 'number' && !sAcademicMap.has('1:BASIC:EX1')) {
+        sAcademicMap.set('1:BASIC:EX1', { raw_score: Math.round(tA), percentage: tA, is_cbt_fallback: true });
       }
-      if (typeof tBC === 'number' && !sAcademicMap.has('1:BASIC:U2')) {
-        sAcademicMap.set('1:BASIC:U2', { raw_score: Math.round(tBC), percentage: tBC, is_cbt_fallback: true });
+      if (typeof tBC === 'number' && !sAcademicMap.has('1:BASIC:EX2')) {
+        sAcademicMap.set('1:BASIC:EX2', { raw_score: Math.round(tBC), percentage: tBC, is_cbt_fallback: true });
       }
     }
 
-    // Build authoritative 3-Step academic assessment summaries
+    // Build authoritative 3-Step academic summaries
     const stepSummaries = {};
     [1, 2, 3].forEach(stepNum => {
-      // 1. Vocab NA (Strictly preserve existing system test attempts, with per-week fallback to academicMap)
+      // 1. Vocab NA (Strictly preserve existing system test attempts, with per-exam fallback to academicMap)
       let naVocab = null;
       const vocabCode = `CAMP-${stepNum}VOCAB`;
       let vocabClass = null;
@@ -951,7 +959,7 @@ export async function renderStudents(area, options = {}) {
         if (csVocab?.themeScores && typeof csVocab.themeScores[tc] === 'number') {
           return csVocab.themeScores[tc];
         }
-        const itm = sAcademicMap.get(`${stepNum}:VOCABULARY:W${idx + 1}`);
+        const itm = sAcademicMap.get(`${stepNum}:VOCABULARY:EX${idx + 1}`);
         return itm?.percentage != null ? Number(itm.percentage) : null;
       }).filter(v => typeof v === 'number');
 
@@ -966,20 +974,20 @@ export async function renderStudents(area, options = {}) {
       }
 
       // 2. Storytelling NA
-      const storyKeys = ['W1', 'W2', 'W3', 'W4'].map(k => sAcademicMap.get(`${stepNum}:STORYTELLING:${k}`)).filter(x => x?.percentage != null);
+      const storyKeys = ['EX1', 'EX2', 'EX3', 'EX4'].map(k => sAcademicMap.get(`${stepNum}:STORYTELLING:${k}`)).filter(x => x?.percentage != null);
       const naStory = storyKeys.length > 0 ? Math.round((storyKeys.reduce((acc, x) => acc + Number(x.percentage), 0) / storyKeys.length) * 100) / 100 : null;
 
       // 3. Grammar NA
-      const gramKeys = ['U1', 'U2'].map(k => sAcademicMap.get(`${stepNum}:GRAMMAR:${k}`)).filter(x => x?.percentage != null);
+      const gramKeys = ['EX1', 'EX2'].map(k => sAcademicMap.get(`${stepNum}:GRAMMAR:${k}`)).filter(x => x?.percentage != null);
       const naGram = gramKeys.length > 0 ? Math.round((gramKeys.reduce((acc, x) => acc + Number(x.percentage), 0) / gramKeys.length) * 100) / 100 : null;
 
-      // 4. 4th Subject NA
+      // 4. 4th Class NA
       const fourthSubjCode = stepNum === 1 ? 'BASIC' : (stepNum === 2 ? 'GFS' : 'PRONUNCIATION');
-      const fourthKeys = ['U1', 'U2'].map(k => sAcademicMap.get(`${stepNum}:${fourthSubjCode}:${k}`)).filter(x => x?.percentage != null);
+      const fourthKeys = ['EX1', 'EX2'].map(k => sAcademicMap.get(`${stepNum}:${fourthSubjCode}:${k}`)).filter(x => x?.percentage != null);
       const naFourth = fourthKeys.length > 0 ? Math.round((fourthKeys.reduce((acc, x) => acc + Number(x.percentage), 0) / fourthKeys.length) * 100) / 100 : null;
 
       // 5. Speaking NA
-      const spkSubKeys = stepNum === 1 ? ['U1', 'U2', 'PRACTICE'] : (stepNum === 2 ? ['U1', 'U2'] : ['U1', 'U2', 'U3']);
+      const spkSubKeys = stepNum === 1 ? ['EX1', 'EX2', 'PRACTICE'] : (stepNum === 2 ? ['EX1', 'EX2'] : ['EX1', 'EX2', 'EX3']);
       const speakKeys = spkSubKeys.map(k => sAcademicMap.get(`${stepNum}:SPEAKING:${k}`)).filter(x => x?.percentage != null);
       const naSpeak = speakKeys.length > 0 ? Math.round((speakKeys.reduce((acc, x) => acc + Number(x.percentage), 0) / speakKeys.length) * 100) / 100 : null;
 
@@ -1078,8 +1086,8 @@ export async function renderStudents(area, options = {}) {
         rowObj[`_camp_spk_${stepNum}_na`] = sum.naSpeak ?? -1;
       }
       const fourthCode = stepNum === 1 ? 'BASIC' : (stepNum === 2 ? 'GFS' : 'PRONUNCIATION');
-      ['u1', 'u2'].forEach(u => {
-        const itm = sAcademicMap.get(`${stepNum}:${fourthCode}:${u.toUpperCase()}`);
+      ['u1', 'u2'].forEach((u, idx) => {
+        const itm = sAcademicMap.get(`${stepNum}:${fourthCode}:EX${idx + 1}`);
         rowObj[`_camp_fourth_${stepNum}_${u}`] = itm?.raw_score != null ? Number(itm.raw_score) : -1;
       });
       const vPt = sAcademicMap.get(`${stepNum}:VOCABULARY:PT`);
@@ -1094,25 +1102,28 @@ export async function renderStudents(area, options = {}) {
       }
       const csVocab = (vocabClass && perClassFinal.has(vocabClass.id)) ? perClassFinal.get(vocabClass.id) : null;
       ['A', 'B', 'C', 'D'].forEach((tc, idx) => {
-        const wKey = `W${idx + 1}`;
+        const wKey = `w${idx + 1}`;
+        const exKey = `EX${idx + 1}`;
         let sc = (csVocab?.themeScores && csVocab.themeScores[tc] != null) ? Number(csVocab.themeScores[tc]) : null;
         if (sc == null) {
-          const itm = sAcademicMap.get(`${stepNum}:VOCABULARY:${wKey}`);
+          const itm = sAcademicMap.get(`${stepNum}:VOCABULARY:${exKey}`);
           if (itm?.percentage != null) sc = Number(itm.percentage);
         }
-        rowObj[`_camp_vcb_${stepNum}_${wKey.toLowerCase()}`] = sc ?? -1;
+        rowObj[`_camp_vcb_${stepNum}_${wKey}`] = sc ?? -1;
       });
-      ['w1', 'w2', 'w3', 'w4'].forEach(w => {
-        const itm = sAcademicMap.get(`${stepNum}:STORYTELLING:${w.toUpperCase()}`);
+      ['w1', 'w2', 'w3', 'w4'].forEach((w, idx) => {
+        const itm = sAcademicMap.get(`${stepNum}:STORYTELLING:EX${idx + 1}`);
         rowObj[`_camp_stt_${stepNum}_${w}`] = itm?.raw_score != null ? Number(itm.raw_score) : -1;
       });
-      ['pt', 'u1', 'u2'].forEach(k => {
-        const itm = sAcademicMap.get(`${stepNum}:GRAMMAR:${k.toUpperCase()}`);
+      [['pt', 'PT'], ['u1', 'EX1'], ['u2', 'EX2']].forEach(([k, exKey]) => {
+        const itm = sAcademicMap.get(`${stepNum}:GRAMMAR:${exKey}`);
         rowObj[`_camp_grm_${stepNum}_${k}`] = itm?.raw_score != null ? Number(itm.raw_score) : -1;
       });
-      const spkKeys = stepNum === 1 ? ['pt', 'u1', 'u2', 'practice'] : (stepNum === 2 ? ['pt', 'u1', 'u2'] : ['pt', 'u1', 'u2', 'u3']);
-      spkKeys.forEach(k => {
-        const itm = sAcademicMap.get(`${stepNum}:SPEAKING:${k.toUpperCase()}`);
+      const spkKeys = stepNum === 1
+        ? [['pt', 'PT'], ['u1', 'EX1'], ['u2', 'EX2'], ['practice', 'PRACTICE']]
+        : (stepNum === 2 ? [['pt', 'PT'], ['u1', 'EX1'], ['u2', 'EX2']] : [['pt', 'PT'], ['u1', 'EX1'], ['u2', 'EX2'], ['u3', 'EX3']]);
+      spkKeys.forEach(([k, exKey]) => {
+        const itm = sAcademicMap.get(`${stepNum}:SPEAKING:${exKey}`);
         rowObj[`_camp_spk_${stepNum}_${k}`] = itm?.raw_score != null ? Number(itm.raw_score) : -1;
       });
     });
@@ -2157,9 +2168,9 @@ export async function renderStudents(area, options = {}) {
       return parts.length > 0 ? parts.join(', ') : '—';
     }
 
-    // Fetch attempts, academic assessments, and final exams for transcript table (stateless & low-egress)
+    // Fetch attempts, academic exams, and final exams for transcript table (stateless & low-egress)
     let studentAttempts = [];
-    let studentAcademicAssessments = [];
+    let studentAcademicGrades = [];
     let studentFinalExam = null;
     try {
       const sb = await getSupabase();
@@ -2169,16 +2180,19 @@ export async function renderStudents(area, options = {}) {
           .eq('student_id', studentId)
           .in('status', ['submitted', 'auto_submitted', 'evaluated', 'graded'])
           .order('submitted_at', { ascending: true }),
-        sb.from('student_academic_assessments')
-          .select('*')
-          .eq('student_id', studentId),
+        import('../sheets-sync.js').then(({ syncToSheets }) =>
+          syncToSheets('getGrades', {
+            institution: String(rec?.instName || 'CEC').toUpperCase().includes('TOP') ? 'TOP' : 'CEC',
+            studentIds: [studentId]
+          })
+        ).then(r => ({ data: Array.isArray(r?.rows) ? r.rows : [] })).catch(() => ({ data: [] })),
         sb.from('student_final_examinations')
           .select('*')
           .eq('student_id', studentId)
           .maybeSingle()
       ]);
       studentAttempts = attsRes?.data || [];
-      studentAcademicAssessments = saaRes?.data || [];
+      studentAcademicGrades = saaRes?.data || [];
       studentFinalExam = sfeRes?.data || null;
     } catch(err) {
       console.warn('Error fetching data for dossier:', err);
@@ -2334,10 +2348,10 @@ export async function renderStudents(area, options = {}) {
       console.warn('Error augmenting dossier curriculum classes:', err);
     }
 
-    // Augment with non-vocab academic assessments (Storytelling, Grammar, 4th Subject, Speaking)
-    if (studentAcademicAssessments && studentAcademicAssessments.length > 0) {
+    // Augment with non-vocab academic exams (Storytelling, Grammar, 4th Subject, Speaking)
+    if (studentAcademicGrades && studentAcademicGrades.length > 0) {
       const acadGroups = new Map();
-      studentAcademicAssessments.forEach(item => {
+      studentAcademicGrades.forEach(item => {
         const key = `${item.step_level}:${item.subject_code}`;
         if (!acadGroups.has(key)) acadGroups.set(key, []);
         acadGroups.get(key).push(item);
@@ -2363,7 +2377,7 @@ export async function renderStudents(area, options = {}) {
           testId: a.id,
           attemptId: a.id,
           hasAttempt: true,
-          title: a.assessment_key
+          title: a.exam_key
         }));
 
         byClass.set(pseudoClassId, {
@@ -2376,27 +2390,35 @@ export async function renderStudents(area, options = {}) {
       });
     }
 
-    // Detect Camp Student (CEC / Camp Program or has academic assessments)
+    // Detect Camp Student (CEC / Camp Program or has academic exams)
     const isCampStudent = Boolean(
       (rec.progName && /camp/i.test(rec.progName)) ||
       (rec.instName && /cec/i.test(rec.instName)) ||
-      (studentAcademicAssessments && studentAcademicAssessments.length > 0)
+      (studentAcademicGrades && studentAcademicGrades.length > 0)
     );
 
-    // Build academicMap (key: "step_level:subject_code:assessment_key")
+    // Build academicMap (key: "step_level:subject_code:EX1..EX4|PT|PRACTICE")
+    const normSlot = (k) => {
+      const u = String(k || '').trim().toUpperCase();
+      if (u === 'W1' || u === 'U1') return 'EX1';
+      if (u === 'W2' || u === 'U2') return 'EX2';
+      if (u === 'W3' || u === 'U3') return 'EX3';
+      if (u === 'W4') return 'EX4';
+      return u;
+    };
     const academicMap = rec.academicMap || new Map();
-    if (studentAcademicAssessments && studentAcademicAssessments.length > 0) {
-      studentAcademicAssessments.forEach(item => {
-        academicMap.set(`${item.step_level}:${item.subject_code}:${item.assessment_key}`, item);
+    if (studentAcademicGrades && studentAcademicGrades.length > 0) {
+      studentAcademicGrades.forEach(item => {
+        academicMap.set(`${item.step_level}:${item.subject_code}:${normSlot(item.exam_key)}`, item);
       });
       rec.academicMap = academicMap;
     }
 
-    // Helper: Vocab Week Score (Strictly preserve existing system test attempts)
+    // Helper: Vocab Exam Score (Strictly preserve existing system test attempts)
     function getVocabWeekScore(stepNum, weekCode) {
       const wNorm = String(weekCode || '').toUpperCase().trim();
-      const tc = wNorm.replace('W1', 'A').replace('W2', 'B').replace('W3', 'C').replace('W4', 'D');
-      const wKey = tc === 'A' ? 'W1' : tc === 'B' ? 'W2' : tc === 'C' ? 'W3' : tc === 'D' ? 'W4' : wNorm;
+      const tc = wNorm.replace('EX1', 'A').replace('EX2', 'B').replace('EX3', 'C').replace('EX4', 'D').replace('W1', 'A').replace('W2', 'B').replace('W3', 'C').replace('W4', 'D');
+      const exKey = tc === 'A' ? 'EX1' : tc === 'B' ? 'EX2' : tc === 'C' ? 'EX3' : tc === 'D' ? 'EX4' : wNorm;
 
       if (rec.perClassFinal) {
         for (const [cId, clsData] of rec.perClassFinal.entries()) {
@@ -2410,7 +2432,7 @@ export async function renderStudents(area, options = {}) {
         }
       }
 
-      const directAcad = academicMap.get(`${stepNum}:VOCABULARY:${wKey}`) || academicMap.get(`${stepNum}:VOCABULARY:${tc}`);
+      const directAcad = academicMap.get(`${stepNum}:VOCABULARY:${exKey}`) || academicMap.get(`${stepNum}:VOCABULARY:${tc}`);
       if (directAcad?.percentage != null) return Number(directAcad.percentage);
 
       const matchingAtts = studentAttempts.filter(att => {
@@ -2445,17 +2467,17 @@ export async function renderStudents(area, options = {}) {
           naVocab = Math.round((vocabPcts.reduce((a, b) => a + b, 0) / vocabPcts.length) * 100) / 100;
         }
 
-        const storyKeys = ['W1', 'W2', 'W3', 'W4'].map(k => academicMap.get(`${stepNum}:STORYTELLING:${k}`)).filter(x => x?.percentage != null);
+        const storyKeys = ['EX1', 'EX2', 'EX3', 'EX4'].map(k => academicMap.get(`${stepNum}:STORYTELLING:${k}`)).filter(x => x?.percentage != null);
         const naStory = storyKeys.length > 0 ? Math.round((storyKeys.reduce((acc, x) => acc + Number(x.percentage), 0) / storyKeys.length) * 100) / 100 : null;
 
-        const gramKeys = ['U1', 'U2'].map(k => academicMap.get(`${stepNum}:GRAMMAR:${k}`)).filter(x => x?.percentage != null);
+        const gramKeys = ['EX1', 'EX2'].map(k => academicMap.get(`${stepNum}:GRAMMAR:${k}`)).filter(x => x?.percentage != null);
         const naGram = gramKeys.length > 0 ? Math.round((gramKeys.reduce((acc, x) => acc + Number(x.percentage), 0) / gramKeys.length) * 100) / 100 : null;
 
         const fourthSubjCode = stepNum === 1 ? 'BASIC' : (stepNum === 2 ? 'GFS' : 'PRONUNCIATION');
-        const fourthKeys = ['U1', 'U2'].map(k => academicMap.get(`${stepNum}:${fourthSubjCode}:${k}`)).filter(x => x?.percentage != null);
+        const fourthKeys = ['EX1', 'EX2'].map(k => academicMap.get(`${stepNum}:${fourthSubjCode}:${k}`)).filter(x => x?.percentage != null);
         const naFourth = fourthKeys.length > 0 ? Math.round((fourthKeys.reduce((acc, x) => acc + Number(x.percentage), 0) / fourthKeys.length) * 100) / 100 : null;
 
-        const spkSubKeys = stepNum === 1 ? ['U1', 'U2', 'PRACTICE'] : (stepNum === 2 ? ['U1', 'U2'] : ['U1', 'U2', 'U3']);
+        const spkSubKeys = stepNum === 1 ? ['EX1', 'EX2', 'PRACTICE'] : (stepNum === 2 ? ['EX1', 'EX2'] : ['EX1', 'EX2', 'EX3']);
         const speakKeys = spkSubKeys.map(k => academicMap.get(`${stepNum}:SPEAKING:${k}`)).filter(x => x?.percentage != null);
         const naSpeak = speakKeys.length > 0 ? Math.round((speakKeys.reduce((acc, x) => acc + Number(x.percentage), 0) / speakKeys.length) * 100) / 100 : null;
 
@@ -2480,7 +2502,7 @@ export async function renderStudents(area, options = {}) {
     const activeCampSteps = [1, 2, 3].filter(st => {
       const sObj = rec.stepSummaries?.[st];
       if (sObj && sObj.stepAvg != null) return true;
-      if (studentAcademicAssessments && studentAcademicAssessments.some(a => Number(a.step_level) === st)) return true;
+      if (studentAcademicGrades && studentAcademicGrades.some(a => Number(a.step_level) === st)) return true;
       const sLvl = Number(rec.studentLevelNum || rec.level_number || 1);
       return sLvl >= st;
     });
@@ -2515,9 +2537,9 @@ export async function renderStudents(area, options = {}) {
               pct: academicMap.get(`${stepNum}:VOCABULARY:PT`)?.percentage != null ? Number(academicMap.get(`${stepNum}:VOCABULARY:PT`).percentage) : null,
               isDiagnostic: true
             },
-            ...['W1', 'W2', 'W3', 'W4'].map(k => {
+            ...['EX1', 'EX2', 'EX3', 'EX4'].map((k, idx) => {
               const p = getVocabWeekScore(stepNum, k);
-              return { key: k, label: k, raw: p != null ? Math.round(p) : null, max: 100, pct: p, isPct: true };
+              return { key: k, label: `EX-${idx + 1}`, raw: p != null ? Math.round(p) : null, max: 100, pct: p, isPct: true };
             })
           ]
         },
@@ -2527,9 +2549,9 @@ export async function renderStudents(area, options = {}) {
           classCode: `CAMP-${stepNum}STORY`,
           isSystemVocab: false,
           na: sObj.naStory,
-          items: ['W1', 'W2', 'W3', 'W4'].map(k => {
+          items: ['EX1', 'EX2', 'EX3', 'EX4'].map((k, idx) => {
             const item = academicMap.get(`${stepNum}:STORYTELLING:${k}`);
-            return { key: k, label: k, raw: item?.raw_score != null ? Number(item.raw_score) : null, max: 5, pct: item?.percentage != null ? Number(item.percentage) : null };
+            return { key: k, label: `EX-${idx + 1}`, raw: item?.raw_score != null ? Number(item.raw_score) : null, max: 5, pct: item?.percentage != null ? Number(item.percentage) : null };
           })
         },
         {
@@ -2547,9 +2569,9 @@ export async function renderStudents(area, options = {}) {
               pct: academicMap.get(`${stepNum}:GRAMMAR:PT`)?.percentage != null ? Number(academicMap.get(`${stepNum}:GRAMMAR:PT`).percentage) : null,
               isDiagnostic: true
             },
-            ...['U1', 'U2'].map(k => {
+            ...['EX1', 'EX2'].map((k, idx) => {
               const item = academicMap.get(`${stepNum}:GRAMMAR:${k}`);
-              return { key: k, label: k, raw: item?.raw_score != null ? Number(item.raw_score) : null, max: 15, pct: item?.percentage != null ? Number(item.percentage) : null };
+              return { key: k, label: `EX-${idx + 1}`, raw: item?.raw_score != null ? Number(item.raw_score) : null, max: 15, pct: item?.percentage != null ? Number(item.percentage) : null };
             })
           ]
         },
@@ -2559,9 +2581,9 @@ export async function renderStudents(area, options = {}) {
           classCode: `CAMP-${stepNum}${fourthSubjCode}`,
           isSystemVocab: false,
           na: sObj.naFourth,
-          items: ['U1', 'U2'].map(k => {
+          items: ['EX1', 'EX2'].map((k, idx) => {
             const item = academicMap.get(`${stepNum}:${fourthSubjCode}:${k}`);
-            return { key: k, label: k, raw: item?.raw_score != null ? Number(item.raw_score) : null, max: fourthTarget, pct: item?.percentage != null ? Number(item.percentage) : null };
+            return { key: k, label: `EX-${idx + 1}`, raw: item?.raw_score != null ? Number(item.raw_score) : null, max: fourthTarget, pct: item?.percentage != null ? Number(item.percentage) : null };
           })
         },
         {
@@ -2692,8 +2714,8 @@ export async function renderStudents(area, options = {}) {
           <table class="dossier-table" style="width: 100%; border-collapse: collapse; font-family: var(--fm-font-sans, 'Inter', sans-serif); font-variant-numeric: tabular-nums;">
             <thead>
               <tr style="background: #f1f5f9; border-top: 1.5px solid #cbd5e1; border-bottom: 2px solid #cbd5e1;">
-                <th style="width: 26%; text-align: left; padding: 10px 10px; font-size: 12px; font-weight: 800; color: #0f172a; text-transform: uppercase;">SUBJECT</th>
-                <th style="width: 40%; text-align: center; padding: 10px 10px; font-size: 12px; font-weight: 800; color: #0f172a; text-transform: uppercase;">ASSESSMENT BREAKDOWN</th>
+                <th style="width: 26%; text-align: left; padding: 10px 10px; font-size: 12px; font-weight: 800; color: #0f172a; text-transform: uppercase;">CLASS</th>
+                <th style="width: 40%; text-align: center; padding: 10px 10px; font-size: 12px; font-weight: 800; color: #0f172a; text-transform: uppercase;">EXAM BREAKDOWN</th>
                 <th style="width: 11%; text-align: center; padding: 10px 10px; font-size: 12px; font-weight: 800; color: #0f172a; text-transform: uppercase;">SCORE</th>
                 <th style="width: 9%; text-align: center; padding: 10px 8px; font-size: 12px; font-weight: 800; color: #0f172a; text-transform: uppercase;">GRADE</th>
                 <th style="width: 14%; text-align: left; padding: 10px 10px; font-size: 12px; font-weight: 800; color: #0f172a; text-transform: uppercase;">PREDICATE</th>
@@ -3331,16 +3353,16 @@ export async function renderStudents(area, options = {}) {
     backdrop.addEventListener('change', async (e) => {
       const target = e.target;
 
-      // 1. Handle Academic Assessment Input (Storytelling, Grammar, 4th Subject, Speaking)
+      // 1. Handle Academic Exam Input (Storytelling, Grammar, 4th Subject, Speaking)
       if (target.matches('.dossier-academic-input')) {
         const sId = target.dataset.studentId;
         const stepLevel = parseInt(target.dataset.step, 10);
         const subjectCode = target.dataset.subject;
-        const assessmentKey = target.dataset.key;
+        const examKey = target.dataset.key;
         const targetScore = Number(target.dataset.target) || 10;
         const valStr = (target.value || '').trim();
 
-        if (!sId || !stepLevel || !subjectCode || !assessmentKey) return;
+        if (!sId || !stepLevel || !subjectCode || !examKey) return;
         if (valStr === '') return;
 
         const valNum = Number(valStr);
@@ -3357,29 +3379,30 @@ export async function renderStudents(area, options = {}) {
         target.value = clampedRaw;
 
         try {
-          if (typeof showLoading === 'function') showLoading('Saving academic score...');
-          const sb = await getSupabase();
-          const payload = {
-            student_id: sId,
-            batch_id: rec.batch_id,
-            step_level: stepLevel,
-            subject_code: subjectCode,
-            assessment_key: assessmentKey,
-            raw_score: clampedRaw,
-            target_score: targetScore,
-            percentage: percentage,
-            grade: grade,
-            assessed_by: 'Academic Desk'
-          };
-          const { error } = await sb.from('student_academic_assessments')
-            .upsert(payload, { onConflict: 'student_id,step_level,subject_code,assessment_key' });
-          if (error) throw error;
+          if (typeof showLoading === 'function') showLoading('Saving grade to Google Sheets...');
+          const { syncToSheets } = await import('../sheets-sync.js');
+          const instCode = String(rec?.instName || 'CEC').toUpperCase().includes('TOP') ? 'TOP' : 'CEC';
+          const subjPrefix = subjectCode.includes('STORY') ? 'Story' : (subjectCode.includes('GRAMMAR') ? 'Grammar' : (subjectCode.includes('SPEAK') ? 'Speaking' : (subjectCode.includes('GFS') ? 'GFS' : (subjectCode.includes('PRON') ? 'Pronunciation' : (subjectCode.includes('VOCAB') ? 'Vocab' : (subjectCode.includes('BASIC') ? 'Basic' : subjectCode))))));
+          const colLabel = `${subjPrefix} ${examKey}`;
+          const saveRes = await syncToSheets('upsertGrades', {
+            institution: instCode,
+            stepLevel: Number(stepLevel || 1),
+            subjectCode,
+            rows: [{
+              student_id: sId,
+              batch: rec.batchName || '',
+              level: stepLevel,
+              name: rec.name || '',
+              program: rec.progName || '',
+              fields: { [colLabel]: clampedRaw }
+            }]
+          });
+          if (saveRes?.ok === false) throw new Error(saveRes.error || 'Google Sheets sync failed');
 
           hasDossierEdits = true;
-          if (typeof clearAdminCache === 'function') clearAdminCache('student_academic_assessments');
 
           // Update in-memory academicMap
-          academicMap.set(`${stepLevel}:${subjectCode}:${assessmentKey}`, {
+          academicMap.set(`${stepLevel}:${subjectCode}:${examKey}`, {
             raw_score: clampedRaw,
             target_score: targetScore,
             percentage: percentage,
@@ -3473,7 +3496,7 @@ export async function renderStudents(area, options = {}) {
             }
           }
 
-          if (typeof showToast === 'function') showToast(`✓ ${subjectCode} ${assessmentKey} saved: ${clampedRaw}/${targetScore} (${percentage}%)`, 'success', 2000);
+          if (typeof showToast === 'function') showToast(`✓ ${subjectCode} ${examKey} saved: ${clampedRaw}/${targetScore} (${percentage}%)`, 'success', 2000);
         } catch (err) {
           console.error('Error saving academic score:', err);
           if (typeof showToast === 'function') showToast('Failed to save score: ' + (err.message || err), 'error');
@@ -6202,12 +6225,12 @@ export async function renderStudents(area, options = {}) {
       const batchId = target.dataset.batchId;
       const stepLevel = parseInt(target.dataset.step, 10);
       const subjectCode = target.dataset.subject;
-      const assessmentType = target.dataset.type || 'PERIODIC_EXAM';
-      const assessmentKey = target.dataset.key;
+      const examType = target.dataset.type || 'PERIODIC_EXAM';
+      const examKey = target.dataset.key;
       const targetScore = parseFloat(target.dataset.target) || 100;
       const valStr = (target.value || '').trim();
 
-      if (!studentId || !stepLevel || !subjectCode || !assessmentKey) return;
+      if (!studentId || !stepLevel || !subjectCode || !examKey) return;
       const cell = target.closest('td');
 
       let rawScore = null;
@@ -6227,16 +6250,19 @@ export async function renderStudents(area, options = {}) {
       }
 
       try {
-        const sb = (await import('../supabase.js?v=20261106_v140')).getSupabase ? await (await import('../supabase.js?v=20261106_v140')).getSupabase() : null;
-        if (!sb) { showToast('Database connection failed', 'error'); return; }
+        const { syncToSheets } = await import('../sheets-sync.js');
+        const stuObj = filteredGridData.find(x => x.id === studentId);
+        const instCode = String(stuObj?.instName || 'CEC').toUpperCase().includes('TOP') ? 'TOP' : 'CEC';
+        const subjPrefix = subjectCode.includes('STORY') ? 'Story' : (subjectCode.includes('GRAMMAR') ? 'Grammar' : (subjectCode.includes('SPEAK') ? 'Speaking' : (subjectCode.includes('GFS') ? 'GFS' : (subjectCode.includes('PRON') ? 'Pronunciation' : (subjectCode.includes('VOCAB') ? 'Vocab' : (subjectCode.includes('BASIC') ? 'Basic' : subjectCode))))));
+        const colLabel = `${subjPrefix} ${examKey}`;
 
         const payload = {
           student_id: studentId,
           batch_id: batchId || window._filterBatchId,
           step_level: stepLevel,
           subject_code: subjectCode,
-          assessment_type: assessmentType,
-          assessment_key: assessmentKey,
+          exam_type: examType,
+          exam_key: examKey,
           raw_score: rawScore,
           target_score: targetScore,
           percentage: percentage,
@@ -6244,13 +6270,31 @@ export async function renderStudents(area, options = {}) {
           updated_at: new Date().toISOString()
         };
 
-        const { error } = await sb.from('student_academic_assessments').upsert(payload, {
-          onConflict: 'student_id,step_level,subject_code,assessment_key'
-        });
+        const saveRes = rawScore == null
+          ? await syncToSheets('deleteGrade', {
+              institution: instCode,
+              stepLevel: Number(stepLevel || 1),
+              student_id: studentId,
+              subject_code: subjectCode,
+              exam_key: examKey,
+              field: colLabel
+            })
+          : await syncToSheets('upsertGrades', {
+              institution: instCode,
+              stepLevel: Number(stepLevel || 1),
+              subjectCode,
+              rows: [{
+                student_id: studentId,
+                batch: stuObj?.batchName || '',
+                level: stepLevel,
+                name: stuObj?.name || '',
+                program: stuObj?.progName || '',
+                fields: { [colLabel]: rawScore }
+              }]
+            });
 
-        if (error) {
-          console.error('Save academic assessment error:', error);
-          showToast('Failed to save score: ' + error.message, 'error');
+        if (saveRes?.ok === false) {
+          showToast('Failed to save score to Sheets: ' + (saveRes.error || 'Unknown error'), 'error');
           return;
         }
 
@@ -6270,23 +6314,27 @@ export async function renderStudents(area, options = {}) {
         const s = filteredGridData.find(x => x.id === studentId);
         if (s) {
           if (!s.academicMap) s.academicMap = new Map();
-          const mapKey = `${stepLevel}:${subjectCode}:${assessmentKey}`;
+          const normKey = examKey === 'W1' || examKey === 'U1' ? 'EX1'
+            : examKey === 'W2' || examKey === 'U2' ? 'EX2'
+            : examKey === 'W3' || examKey === 'U3' ? 'EX3'
+            : examKey === 'W4' ? 'EX4' : examKey;
+          const mapKey = `${stepLevel}:${subjectCode}:${normKey}`;
           s.academicMap.set(mapKey, payload);
 
           // Re-calculate step summary for this student
           const sum = s.stepSummaries?.[stepLevel];
           if (sum) {
             if (subjectCode === 'STORYTELLING') {
-              const storyKeys = ['W1', 'W2', 'W3', 'W4'].map(k => s.academicMap.get(`${stepLevel}:STORYTELLING:${k}`)).filter(x => x?.percentage != null);
+              const storyKeys = ['EX1', 'EX2', 'EX3', 'EX4'].map(k => s.academicMap.get(`${stepLevel}:STORYTELLING:${k}`)).filter(x => x?.percentage != null);
               sum.naStory = storyKeys.length > 0 ? Math.round((storyKeys.reduce((acc, x) => acc + Number(x.percentage), 0) / storyKeys.length) * 100) / 100 : null;
             } else if (subjectCode === 'GRAMMAR') {
-              const gramKeys = ['U1', 'U2'].map(k => s.academicMap.get(`${stepLevel}:GRAMMAR:${k}`)).filter(x => x?.percentage != null);
+              const gramKeys = ['EX1', 'EX2'].map(k => s.academicMap.get(`${stepLevel}:GRAMMAR:${k}`)).filter(x => x?.percentage != null);
               sum.naGram = gramKeys.length > 0 ? Math.round((gramKeys.reduce((acc, x) => acc + Number(x.percentage), 0) / gramKeys.length) * 100) / 100 : null;
             } else if (['BASIC', 'GFS', 'PRONUNCIATION'].includes(subjectCode)) {
-              const fourthKeys = ['U1', 'U2'].map(k => s.academicMap.get(`${stepLevel}:${subjectCode}:${k}`)).filter(x => x?.percentage != null);
+              const fourthKeys = ['EX1', 'EX2'].map(k => s.academicMap.get(`${stepLevel}:${subjectCode}:${k}`)).filter(x => x?.percentage != null);
               sum.naFourth = fourthKeys.length > 0 ? Math.round((fourthKeys.reduce((acc, x) => acc + Number(x.percentage), 0) / fourthKeys.length) * 100) / 100 : null;
             } else if (subjectCode === 'SPEAKING') {
-              const spkSubKeys = stepLevel === 1 ? ['U1', 'U2', 'PRACTICE'] : (stepLevel === 2 ? ['U1', 'U2'] : ['U1', 'U2', 'U3']);
+              const spkSubKeys = stepLevel === 1 ? ['EX1', 'EX2', 'PRACTICE'] : (stepLevel === 2 ? ['EX1', 'EX2'] : ['EX1', 'EX2', 'EX3']);
               const speakKeys = spkSubKeys.map(k => s.academicMap.get(`${stepLevel}:SPEAKING:${k}`)).filter(x => x?.percentage != null);
               sum.naSpeak = speakKeys.length > 0 ? Math.round((speakKeys.reduce((acc, x) => acc + Number(x.percentage), 0) / speakKeys.length) * 100) / 100 : null;
             }
@@ -7669,7 +7717,7 @@ export async function openStudentFullEdit(student, onSaved) {
             ${getSvgIcon('camera', 14)} Upload (3:4)
           </label>
           <input type="file" id="bfe-avatar-file" accept="image/*" style="display:none;" />
-          <div class="text-xs text-muted mt-1" style="font-size: 12px;line-height:1.3;">240x320 WebP &bull; 35% Top Bias</div>
+          <div class="text-xs text-muted mt-1" style="font-size: 12px;line-height:1.3;">3:4 WebP &bull; Max 100 KB (Drive)</div>
         </div>
       </div>
 
@@ -7914,11 +7962,27 @@ export async function openStudentFullEdit(student, onSaved) {
     loading?.classList.remove('hidden');
 
     try {
-      const avatarUrl = await uploadStudentAvatar(file, student?.id);
+      const selBatchId = document.getElementById('bfe-batch')?.value || student?.batch_id || '';
+      const bObj = (batches || []).find(b => b.id === selBatchId);
+      const pId = bObj?.program_id || student?.program_id || '';
+      const pObj = (programs || []).find(p => p.id === pId);
+      const instNameRaw = bObj?.programs?.institutions?.name || pObj?.institutions?.name || student?.institutions?.name || 'CEC';
+      const instCode = String(instNameRaw).toUpperCase().includes('TOP') ? 'TOP' : 'CEC';
+      const progName = bObj?.programs?.name || pObj?.name || student?.programs?.name || '';
+      const batchName = bObj?.name || student?.batches?.name || '';
+      const stuName = document.getElementById('bfe-name')?.value.trim() || initialName || student?.name || '';
+      if (!stuName) throw new Error('Please enter Student Full Name before uploading photo.');
+
+      const avatarUrl = await uploadStudentAvatar(file, student?.id, {
+        institution: instCode,
+        program: progName,
+        batch: batchName,
+        studentName: stuName
+      });
       currentPhotoUrl = avatarUrl;
-      document.getElementById('bfe-avatar-preview').src = getBustedAvatarUrl(avatarUrl, initialName, initialGender);
+      document.getElementById('bfe-avatar-preview').src = getBustedAvatarUrl(avatarUrl, stuName, initialGender);
       updateDraft();
-      showToast('Student avatar uploaded to CDN (3:4 WebP format).', 'success');
+      showToast('Student avatar uploaded to Google Drive (<=100 KB 3:4).', 'success');
     } catch (err) {
       showToast('Avatar processing error: ' + err.message, 'error');
     } finally {
@@ -7977,7 +8041,7 @@ export async function openStudentFullEdit(student, onSaved) {
       program_status: document.getElementById('bfe-active').value === 'true'
         ? ((student?.program_status === 'ALUMNI') ? 'ALUMNI' : 'ACTIVE')
         : 'INACTIVE',
-      photo_url:      currentPhotoUrl || null,
+      photo_url:      (currentPhotoUrl && !/^data:image\//i.test(currentPhotoUrl)) ? currentPhotoUrl : null,
     };
     const pinVal = document.getElementById('bfe-pin').value.trim();
     if (pinVal) {

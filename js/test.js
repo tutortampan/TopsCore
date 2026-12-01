@@ -4,7 +4,7 @@ import { generateAvatarDataUri } from './utils/avatar-engine.js?v=20261106_v160'
  * Extracted from test.html
  */
 
-import { startTest, submitTest, getServerTimeWita, checkAndTriggerLevelUp, getSecuritySettings, renderSmartStudentName } from './api.js?v=20261127_v689';
+import { startTest, submitTest, getServerTimeWita, checkAndTriggerLevelUp, getSecuritySettings, renderSmartStudentName, fetchClassTestSettings } from './api.js?v=20261127_v689';
     import { requireStudentSession, setStudentSession } from './session.js?v=20261106_v160';
     import { showToast, showLoading, hideLoading, formatTime, escapeHtml, escHtml } from './app.js?v=20261106_v160';
     import { startCountdown, isExpired } from './timer.js?v=20261106_v160';
@@ -95,6 +95,26 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
       // Release iOS AVAudioSession from any active AudioContext output lock
       if (audioCtx && audioCtx.state === 'running') {
         try { audioCtx.suspend().catch(() => {}); } catch (_) {}
+      }
+    }
+
+    /**
+     * Prepare iOS AVAudioSession and anti-cheat focus guard BEFORE calling recognition.start().
+     * Prevents blur-triggered false cheat alerts and AudioContext playback locks during Q2+ mic init.
+     */
+    async function prepareAudioRouteForSpeech() {
+      window._isSpeechRecognitionEngaged = true;
+      if (audioCtx && audioCtx.state === 'running') {
+        try {
+          await Promise.race([
+            audioCtx.suspend().catch(() => {}),
+            new Promise(r => setTimeout(r, 150))
+          ]);
+        } catch (_) {}
+      }
+      const fbv = document.querySelector('video[webkit-playsinline]');
+      if (fbv && !fbv.paused) {
+        try { fbv.pause(); } catch (_) {}
       }
     }
 
@@ -751,6 +771,7 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
             if (countEl) countEl.textContent = remaining;
           }
         }
+        resyncExamTimerAfterInterruption();
       }
       if (!securityConfig.enabled) return;
       if (isTestActive && document.hidden) {
@@ -1322,6 +1343,14 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
         const hasPhraseRows = allAnswerRows.some(r => isPhraseRowUnified(r));
         if (requestedSection === 'words' || (requestedSection === 'phrases' && hasPhraseRows)) {
           await applySectionFilter(requestedSection);
+        } else if (attemptData) {
+          const isExamModeRoot = String(testData?.category || testData?.test_type || '').toUpperCase() === 'EXAM'
+            || /EXAM/i.test(testData?.shell_code || '');
+          const rootSessionEndIso = testData?.payload?.test_session?.auto_close_at || testData?.availability_end;
+          if (isExamModeRoot && rootSessionEndIso && !isNaN(new Date(rootSessionEndIso).getTime())) {
+            attemptData.expires_at = new Date(rootSessionEndIso).toISOString();
+            _lastKnownServerExpMs = new Date(attemptData.expires_at).getTime();
+          }
         }
 
         // Prefill any existing answers (resume from server)
@@ -1987,6 +2016,18 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
           handleTimeUp(isSectionTimer);
         }
       });
+    }
+
+    let _pendingAutoSubmit = false;
+    function resyncExamTimerAfterInterruption() {
+      if (!isTestActive || !attemptData) return;
+      if (_pendingAutoSubmit) {
+        _pendingAutoSubmit = false;
+        doSubmit(true);
+        return;
+      }
+      const curSec = (typeof testsections !== 'undefined' && testsections[currentSectionIndex]) || null;
+      startTimer(curSec);
     }
 
     async function nextSection() {
@@ -2857,10 +2898,10 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
           fixedBottomArea.style.setProperty('display', 'none', 'important');
         }
 
-        // 4. Virtual Keyboard Container (Flex 3: Matches questionBox & answerArea 1:1)
+        // 4. Virtual Keyboard Container (Intrinsic height driven by key height + 10px row gap in test.css)
         if (vk) {
+          vk.style.cssText = '';
           vk.style.display = 'flex';
-          vk.style.cssText = 'width:100% !important; max-width:440px !important; flex:3 1 0 !important; min-height:110px !important; max-height:220px !important; margin:0 auto !important; box-sizing:border-box !important; display:flex !important; flex-direction:column !important; justify-content:space-between !important; padding:6px 4px !important; gap:4px !important; overflow:hidden !important;';
           main.appendChild(vk);
           controlArea = vk;
         }
@@ -3980,7 +4021,7 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
       };
 
       // Mic Speech Recognition Handler
-      micBtn.addEventListener('click', () => {
+      micBtn.addEventListener('click', async () => {
         if (currentActiveSpeechSession?.isListening()) {
           currentActiveSpeechSession.stop();
           setDescMicListening(false);
@@ -3989,11 +4030,15 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
         }
 
         abortActiveSpeechSession();
+        await prepareAudioRouteForSpeech();
         setDescMicListening(true);
         micStatus.innerHTML = '<span style="color:var(--primary-tactical, #38bdf8);font-weight:800;">● Listening... Speak your description</span>';
 
         currentActiveSpeechSession = createSpeechSession({
           lang: langSelect.value,
+          onStart: () => {
+            window._isSpeechRecognitionEngaged = true;
+          },
           onResult: (transcript, isFinal) => {
             transcriptInput.value = transcript;
             answeredMap[row.id] = transcript;
@@ -4004,6 +4049,8 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
             }
           },
           onEnd: () => {
+            window._isSpeechRecognitionEngaged = false;
+            currentActiveSpeechSession = null;
             setDescMicListening(false);
             if (transcriptInput.value && transcriptInput.value.trim().length > 0) {
               micStatus.innerHTML = '<span style="color:var(--grade-a);font-weight:700;">● Speech Captured</span>';
@@ -4013,6 +4060,8 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
           },
           onError: (err) => {
             console.warn('Speech recognition error:', err);
+            window._isSpeechRecognitionEngaged = false;
+            currentActiveSpeechSession = null;
             setDescMicListening(false);
             micStatus.innerHTML = `<span style="color:var(--grade-e, #ff0000);">${escapeHtml(typeof err === 'string' ? err : 'Mic Error — Tap to Retry')}</span>`;
             if (typeof err === 'string' && err) showToast(err, 'warning');
@@ -4125,7 +4174,7 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
       controlArea.appendChild(micBtn);
       controlArea.appendChild(micHelp);
 
-      micBtn.addEventListener('click', () => {
+      micBtn.addEventListener('click', async () => {
         if (currentActiveSpeechSession?.isListening()) {
           micHelp.textContent = 'Processing...';
           statusEl.textContent = '● Processing...';
@@ -4136,17 +4185,11 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
         // Clean any stale session synchronously before starting
         abortActiveSpeechSession();
 
-        // iOS Audio Route Guard: Suspend audioCtx and pause any background media before starting mic
-        if (audioCtx && audioCtx.state === 'running') {
-          try { audioCtx.suspend().catch(() => {}); } catch (_) {}
-        }
-        const fbv = document.querySelector('video[webkit-playsinline]');
-        if (fbv && !fbv.paused) {
-          try { fbv.pause(); } catch (_) {}
-        }
-
         micHelp.textContent = 'Connecting...';
         statusEl.textContent = '● Connecting mic...';
+
+        // iOS Audio Route & Focus Guard: Engage mic flag & suspend audioCtx BEFORE recognition.start()
+        await prepareAudioRouteForSpeech();
 
         currentActiveSpeechSession = createSpeechSession({
           lang: langSelect.value,
@@ -4301,6 +4344,7 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
       const syncDot = document.getElementById('sync-dot');
       if (statusText) statusText.textContent = 'Saved';
       if (syncDot) syncDot.style.background = 'var(--clr-success)';
+      resyncExamTimerAfterInterruption();
     });
 
     window.toggleMatrixPopup = function(show) {
@@ -4643,17 +4687,45 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
           answerRows: allAnswerRows
         });
 
-        // Non-blocking Phase 3 mirror to Google Sheets (Exams & Vocab Tasks)
+        // Non-blocking Hybrid mirror to Google Sheets (Pre-Test & Exam only; 7x7 Tasks stay in Supabase)
         try {
-          const scorePct = Math.round(parseFloat(result?.percentage ?? attemptData?.percentage ?? 0) * 10) / 10;
-          const instCode = String(session?.institution_code || session?.institution_name || 'CEC').toUpperCase().includes('TOP') ? 'TOP' : 'CEC';
-          const title = String(testData?.title || '');
-          const isExamTest = String(testData?.test_type).toLowerCase() === 'exam' || ['EXAM', 'TEST'].includes(testData?.category);
-          const lvlNum = Number(testData?.level_number || session?.level_number || 1);
-          import('./sheets-sync.js').then(({ syncToSheets }) => {
-            if (isExamTest) {
-              const upTitle = title.toUpperCase();
-              const fieldKey = upTitle.includes('VOCAB') ? 'Vocab Exam' : (upTitle.includes('GRAMMAR') ? 'Grammar Score' : (upTitle.includes('SPEAK') ? 'Speaking Score' : 'Vocab Exam'));
+          const tType = String(testData?.test_type || '').toUpperCase();
+          const tSub = String(testData?.test_subtype || '').toUpperCase();
+          const tCat = String(testData?.category || '').toUpperCase();
+          const shell = String(testData?.shell_code || '').toUpperCase();
+          const title = String(testData?.title || '').toUpperCase();
+          const themeCode = String(testData?.payload?.theme_code || '').toUpperCase();
+          const isPreTest = shell.includes('PT') || title.includes('PLACEMENT') || title.includes('PRE-TEST') || title.includes('PRETEST') || tType === 'DIAGNOSTIC' || tCat === 'DIAGNOSTIC';
+          const isExamTest = isPreTest || tType === 'EXAM' || tSub.includes('EXAM') || tCat === 'EXAM' || /\b(EXAM|MID|FINAL|EVALUATION)\b/.test(title) || /-EX\d|-EXAM\b/.test(shell);
+
+          if (isExamTest) {
+            const scorePct = Math.round(parseFloat(result?.percentage ?? attemptData?.percentage ?? 0) * 10) / 10;
+            const instCode = String(session?.institution_code || session?.institution_name || 'CEC').toUpperCase().includes('TOP') ? 'TOP' : 'CEC';
+            const lvlNum = Number(testData?.level_number || session?.level_number || 1);
+            const clsTxt = `${testData?.class_name || ''} ${shell} ${title}`.toUpperCase();
+            const subjPrefix = clsTxt.includes('BASIC') || clsTxt.includes('BSC') ? 'Basic'
+              : (clsTxt.includes('VOCAB') || clsTxt.includes('VCB') ? 'Vocab'
+              : (clsTxt.includes('STORY') ? 'Story'
+              : (clsTxt.includes('GFS') ? 'GFS'
+              : (clsTxt.includes('GRAMMAR') || clsTxt.includes('GRM') ? 'Grammar'
+              : (clsTxt.includes('SPEAK') || clsTxt.includes('SPK') ? 'Speaking'
+              : (clsTxt.includes('PRONUN') || clsTxt.includes('PRN') ? 'Pronunciation' : 'Exam'))))));
+
+            let slotKey = 'EX1';
+            if (isPreTest) {
+              slotKey = 'PT';
+            } else {
+              const combined = `${themeCode} ${shell} ${title}`;
+              if (/\b(EX4|EXAM\s*4|T4|TH4|THEME\s*4|W4|WEEK\s*4)\b/.test(combined) || /EX4|T4|W4/.test(shell)) slotKey = 'EX4';
+              else if (/\b(EX3|EXAM\s*3|T3|TH3|THEME\s*3|W3|WEEK\s*3)\b/.test(combined) || /EX3|T3|W3/.test(shell)) slotKey = 'EX3';
+              else if (/\b(EX2|EXAM\s*2|FINAL|100\s*QUESTIONS?|T2|TH2|THEME\s*2|U2|W2|WEEK\s*2)\b/.test(combined) || /EX2|T2|U2|W2|FINAL|BSC-B-EXAM|-B-EXAM/.test(shell)) slotKey = 'EX2';
+              else if (/\b(EX1|EXAM\s*1|MID|TELL\s*ME\s*WHAT\s*YOU\s*SEE|T1|TH1|THEME\s*1|U1|W1|WEEK\s*1)\b/.test(combined) || /EX1|T1|U1|W1|MID|BSC-A-EXAM|-A-EXAM/.test(shell)) slotKey = 'EX1';
+              else if (Number(testData?.display_order) >= 1 && Number(testData?.display_order) <= 4) {
+                slotKey = `EX${Number(testData.display_order)}`;
+              }
+            }
+            const colLabel = `${subjPrefix} ${slotKey}`;
+            import('./sheets-sync.js').then(({ syncToSheets }) => {
               syncToSheets('upsertGrades', {
                 institution: instCode,
                 stepLevel: lvlNum,
@@ -4663,28 +4735,11 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
                   level: lvlNum,
                   name: session.student_name || '',
                   program: session.program_name || '',
-                  fields: { [fieldKey]: scorePct }
+                  fields: { [colLabel]: scorePct }
                 }]
               });
-            } else {
-              const repNum = Number(attemptData?.repetition_number || 1);
-              const isPhrases = String(activeSec || '').toLowerCase() === 'phrases';
-              const colKey = `${isPhrases ? 'Phrases' : 'Words'} R${Math.max(1, Math.min(7, repNum))}`;
-              syncToSheets('upsertVocab', {
-                institution: instCode,
-                rows: [{
-                  id: `${session.student_id}::W1::${title}`,
-                  student_id: session.student_id,
-                  batch: session.batch_name || '',
-                  level: lvlNum,
-                  name: session.student_name || '',
-                  week: 1,
-                  topic: title,
-                  fields: { [colKey]: scorePct }
-                }]
-              });
-            }
-          }).catch(() => {});
+            }).catch(() => {});
+          }
         } catch (_) {}
 
         if (String(testData?.test_type).toLowerCase() === 'exam' || ['EXAM', 'TEST'].includes(testData?.category)) {
@@ -4695,7 +4750,24 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
             } catch (e) {
               console.error('Level up check failed:', e);
             }
-            // Photo retake gating: Passing an Exam grants 1 photo retake credit (non-accumulative)
+          }
+
+          // Photo retake gating: Must pass according to this CBT Exam's dynamic passing threshold
+          let examPassMin = Number(
+            testData?.minimum_required_score ??
+            testData?.payload?.minimum_required_score ??
+            testData?.payload?.min_score
+          );
+          if (!examPassMin || isNaN(examPassMin)) {
+            try {
+              const cSettings = testData?.class_id ? await fetchClassTestSettings(testData.class_id) : null;
+              examPassMin = Number(cSettings?.examMinScore) || 60;
+            } catch (_) {
+              examPassMin = 60;
+            }
+          }
+          const isCbtExamPassed = (result?.passed === true) || (finalPct >= examPassMin);
+          if (isCbtExamPassed) {
             try {
               localStorage.setItem(`stu_photo_retake_eligible_${session.student_id}`, 'true');
               if (session) {
@@ -4774,6 +4846,21 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
         } else {
           showToast('Submission failed: ' + e.message, 'error', 8000);
           isTestActive = true;
+        }
+        if (isAuto) {
+          _pendingAutoSubmit = true;
+          const display = document.getElementById('timer-display');
+          if (display) display.textContent = formatHhMmSsMs(0);
+          if (navigator.onLine) {
+            setTimeout(() => {
+              if (_pendingAutoSubmit && navigator.onLine) {
+                _pendingAutoSubmit = false;
+                doSubmit(true);
+              }
+            }, 5000);
+          }
+        } else {
+          resyncExamTimerAfterInterruption();
         }
       }
     }

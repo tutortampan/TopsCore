@@ -431,6 +431,21 @@ export async function renderClassMeetingsAttendance(container, context = {}) {
                 student_id: studentId
               });
             }
+            import('../sheets-sync.js').then(({ syncToSheets }) => {
+              const instCode = String(cls?.institutions?.code || cls?.institution_code || 'CEC').toUpperCase().includes('TOP') ? 'TOP' : 'CEC';
+              syncToSheets('upsertAttendance', {
+                institution: instCode,
+                program: cls?.programs?.name || (instCode === 'CEC' ? 'Camp' : ''),
+                batch: cls?.batches?.name || '',
+                className: cls?.name || '',
+                meetingNumber: sessionNum,
+                rows: [{
+                  student_id: studentId,
+                  name: studentName || '',
+                  status: nextStatus || 'ABSENT'
+                }]
+              });
+            }).catch(() => {});
           }
           showToast(`M${sessionNum}: ${studentName} -> ${nextStatus || 'CLEAR'}`, 'success');
         } catch(err) {
