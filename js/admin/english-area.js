@@ -16,10 +16,12 @@ import {
   FINE_RATE_PER_WORD,
   fetchEnglishAreaLedger,
   upsertEnglishAreaRow,
-  computeRowTotals
+  computeRowTotals,
+  subscribeEnglishAreaSync
 } from '../english-area-store.js?v=20261202_v7';
 
 const DAY_LABELS = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
+const DAY_SHORT = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
 
 function formatRpCompact(val) {
   const num = Number(val) || 0;
@@ -111,8 +113,8 @@ export async function renderEnglishArea(container, opts = {}) {
       });
     }
 
-    // 3. Fetch English Area ledger from Supabase (isolated per Step)
-    const res = await fetchEnglishAreaLedger({ force: Boolean(opts.force) });
+    // 3. Fetch English Area ledger from Supabase (isolated per Step; fresh on view open)
+    const res = await fetchEnglishAreaLedger({ force: opts.force !== false });
     const stepMaps = res.stepMaps || new Map();
 
     // Enrich student rows with Google Sheets ledger data
@@ -221,24 +223,24 @@ export async function renderEnglishArea(container, opts = {}) {
         </tr>
       `;
 
-      // STUDENTS DATA: BTC (46px) | STUDENT NAME (untruncated width:max-content) — Step is already selected in Top Panel
+      // STUDENTS DATA: BTC (34px) | STUDENT NAME (untruncated, auto-fit) — Step is already selected in Top Panel
       let subHdr = `
         <tr class="datagrid-sub-header-row" style="height:30px;">
-          <th class="sticky-left-col" style="width:46px; min-width:46px; max-width:46px; left:0; background:var(--admin-header-bg, #0f172a) !important; text-align:center; color:#38bdf8 !important; padding:0 4px; border-bottom:1.5px solid rgba(255,255,255,0.18) !important;">BTC</th>
-          <th class="sticky-left-col super-hdr-divider" style="min-width:190px; width:max-content; left:46px; background:var(--admin-header-bg, #0f172a) !important; text-align:left; padding:0 8px; border-right:2px solid rgba(255,255,255,0.22) !important; border-bottom:1.5px solid rgba(255,255,255,0.18) !important;">STUDENT NAME</th>
+          <th class="sticky-left-col" style="width:34px; min-width:34px; max-width:34px; left:0; background:var(--admin-header-bg, #0f172a) !important; text-align:center; color:#38bdf8 !important; padding:0 2px; border-bottom:1.5px solid rgba(255,255,255,0.18) !important;">BTC</th>
+          <th class="sticky-left-col super-hdr-divider" style="min-width:140px; width:auto; left:34px; background:var(--admin-header-bg, #0f172a) !important; text-align:left; padding:0 6px; border-right:2px solid rgba(255,255,255,0.22) !important; border-bottom:1.5px solid rgba(255,255,255,0.18) !important;">STUDENT NAME</th>
       `;
       for (let w = 1; w <= 4; w++) {
-        DAY_LABELS.forEach((d, dIdx) => {
+        DAY_SHORT.forEach((d, dIdx) => {
           const isSat = dIdx === 6;
-          subHdr += `<th class="${isSat ? 'super-hdr-divider col-week-end' : ''}" style="width:28px; min-width:28px; background:var(--admin-header-bg, #0f172a) !important; text-align:center; padding:0 2px; border-bottom:1.5px solid rgba(255,255,255,0.18) !important; ${isSat ? 'border-right:2px solid rgba(255,255,255,0.22) !important;' : ''}">${d}</th>`;
+          subHdr += `<th class="ea-day-hdr ${isSat ? 'super-hdr-divider col-week-end' : ''}" title="${DAY_LABELS[dIdx]}" style="width:18px; min-width:18px; background:var(--admin-header-bg, #0f172a) !important; text-align:center; padding:0 1px; border-bottom:1.5px solid rgba(255,255,255,0.18) !important; ${isSat ? 'border-right:2px solid rgba(255,255,255,0.22) !important;' : ''}">${d}</th>`;
         });
       }
       subHdr += `
-          <th style="width:46px; min-width:46px; background:var(--admin-header-bg, #0f172a) !important; text-align:center; padding:0 6px; border-bottom:1.5px solid rgba(255,255,255,0.18) !important;" title="Total English Area Words">WORDS</th>
-          <th style="width:70px; min-width:70px; background:var(--admin-header-bg, #0f172a) !important; text-align:right; padding:0 6px; border-bottom:1.5px solid rgba(255,255,255,0.18) !important;" title="Total Fines">FINES</th>
-          <th style="width:70px; min-width:70px; background:var(--admin-header-bg, #0f172a) !important; text-align:right; padding:0 6px; border-bottom:1.5px solid rgba(255,255,255,0.18) !important;" title="Total Paid">PAID</th>
-          <th class="super-hdr-divider" style="width:70px; min-width:70px; background:var(--admin-header-bg, #0f172a) !important; text-align:right; padding:0 6px; border-right:2px solid rgba(255,255,255,0.22) !important; border-bottom:1.5px solid rgba(255,255,255,0.18) !important;" title="Remaining Debt">DEBT</th>
-          <th style="min-width:100px; background:var(--admin-header-bg, #0f172a) !important; text-align:left; padding:0 8px; border-bottom:1.5px solid rgba(255,255,255,0.18) !important;">RECORDED BY</th>
+          <th style="min-width:46px; background:var(--admin-header-bg, #0f172a) !important; text-align:center; padding:0 4px; border-bottom:1.5px solid rgba(255,255,255,0.18) !important;" title="Total English Area Words">WORDS</th>
+          <th style="min-width:48px; background:var(--admin-header-bg, #0f172a) !important; text-align:right; padding:0 4px; border-bottom:1.5px solid rgba(255,255,255,0.18) !important;" title="Total Fines">FINES</th>
+          <th style="min-width:48px; background:var(--admin-header-bg, #0f172a) !important; text-align:right; padding:0 4px; border-bottom:1.5px solid rgba(255,255,255,0.18) !important;" title="Total Paid">PAID</th>
+          <th class="super-hdr-divider" style="min-width:48px; background:var(--admin-header-bg, #0f172a) !important; text-align:right; padding:0 4px; border-right:2px solid rgba(255,255,255,0.22) !important; border-bottom:1.5px solid rgba(255,255,255,0.18) !important;" title="Remaining Debt">DEBT</th>
+          <th style="min-width:80px; background:var(--admin-header-bg, #0f172a) !important; text-align:left; padding:0 6px; border-bottom:1.5px solid rgba(255,255,255,0.18) !important;">RECORDED BY</th>
         </tr>
       `;
 
@@ -262,7 +264,7 @@ export async function renderEnglishArea(container, opts = {}) {
               weekCells += `
                 <td class="ea-day-cell ${isSat ? 'super-hdr-divider col-week-end' : ''}"
                     data-student-id="${r.id}" data-week="${w}" data-day="${d}"
-                    style="text-align:center; cursor:pointer; color:${cellColor}; padding:0 2px; ${isSat ? 'border-right:2px solid rgba(255,255,255,0.18) !important;' : ''}"
+                    style="text-align:center; cursor:pointer; color:${cellColor}; padding:0 1px; ${isSat ? 'border-right:2px solid rgba(255,255,255,0.18) !important;' : ''}"
                     title="Week ${w} ${DAY_LABELS[d]} — Click to update English Area">
                   ${wc > 0 ? wc : '·'}
                 </td>
@@ -275,14 +277,14 @@ export async function renderEnglishArea(container, opts = {}) {
 
           tbodyHtml += `
             <tr data-student-id="${r.id}" style="height:30px;">
-              <td class="sticky-left-col" style="width:46px; min-width:46px; max-width:46px; left:0; text-align:center; font-weight:700; color:#38bdf8; padding:0 4px;">${escapeHtml(r.batchName)}</td>
-              <td class="sticky-left-col super-hdr-divider" style="min-width:190px; width:max-content; left:46px; text-align:left; padding:0 8px; border-right:2px solid rgba(255,255,255,0.18) !important;">${renderSmartStudentName(r.name, { nickname: r.nickname || '' })}</td>
+              <td class="sticky-left-col" style="width:34px; min-width:34px; max-width:34px; left:0; text-align:center; font-weight:700; color:#38bdf8; padding:0 2px;">${escapeHtml(r.batchName)}</td>
+              <td class="sticky-left-col super-hdr-divider" style="min-width:140px; width:auto; left:34px; text-align:left; padding:0 6px; border-right:2px solid rgba(255,255,255,0.18) !important;">${renderSmartStudentName(r.name, { nickname: r.nickname || '' })}</td>
               ${weekCells}
-              <td style="text-align:center; font-weight:700; padding:0 6px; color:${r.totalWords > 0 ? 'var(--grade-d, #ff8c00)' : 'var(--admin-text-muted, #64748b)'};">${r.totalWords}</td>
-              <td style="text-align:right; font-variant-numeric:tabular-nums; padding:0 6px; color:${r.totalFines > 0 ? 'var(--admin-text-main, #f8fafc)' : 'var(--admin-text-muted, #64748b)'};">${formatRpCompact(r.totalFines)}</td>
-              <td class="ea-pay-cell" data-student-id="${r.id}" style="text-align:right; cursor:pointer; font-variant-numeric:tabular-nums; padding:0 6px; color:${paidColor}" title="Click to record payment">${formatRpCompact(r.totalPaid)}</td>
-              <td class="ea-pay-cell super-hdr-divider" data-student-id="${r.id}" style="text-align:right; cursor:pointer; font-variant-numeric:tabular-nums; padding:0 6px; border-right:2px solid rgba(255,255,255,0.18) !important; color:${debtColor}" title="${r.totalDebt > 0 ? 'Unpaid debt — click to settle' : 'Cleared'}">${formatRpCompact(r.totalDebt)}</td>
-              <td style="text-align:left; color:var(--admin-text-muted, #94a3b8); padding:0 8px;">${escapeHtml(r.recordedByText)}</td>
+              <td style="text-align:center; font-weight:700; padding:0 4px; color:${r.totalWords > 0 ? 'var(--grade-d, #ff8c00)' : 'var(--admin-text-muted, #64748b)'};">${r.totalWords}</td>
+              <td style="text-align:right; font-variant-numeric:tabular-nums; padding:0 4px; color:${r.totalFines > 0 ? 'var(--admin-text-main, #f8fafc)' : 'var(--admin-text-muted, #64748b)'};">${formatRpCompact(r.totalFines)}</td>
+              <td class="ea-pay-cell" data-student-id="${r.id}" style="text-align:right; cursor:pointer; font-variant-numeric:tabular-nums; padding:0 4px; color:${paidColor}" title="Click to record payment">${formatRpCompact(r.totalPaid)}</td>
+              <td class="ea-pay-cell super-hdr-divider" data-student-id="${r.id}" style="text-align:right; cursor:pointer; font-variant-numeric:tabular-nums; padding:0 4px; border-right:2px solid rgba(255,255,255,0.18) !important; color:${debtColor}" title="${r.totalDebt > 0 ? 'Unpaid debt — click to settle' : 'Cleared'}">${formatRpCompact(r.totalDebt)}</td>
+              <td style="text-align:left; color:var(--admin-text-muted, #94a3b8); padding:0 6px;">${escapeHtml(r.recordedByText)}</td>
             </tr>
           `;
         });
@@ -364,6 +366,15 @@ export async function renderEnglishArea(container, opts = {}) {
     };
 
     paintTable();
+
+    if (window._englishAreaSyncUnsub) {
+      try { window._englishAreaSyncUnsub(); } catch (_) {}
+    }
+    window._englishAreaSyncUnsub = subscribeEnglishAreaSync(() => {
+      if (document.body.contains(container) && container.querySelector('#table-english-area-matrix')) {
+        renderEnglishArea(container, { force: true });
+      }
+    });
   } catch (err) {
     console.error('[EnglishArea] Render error:', err);
     container.innerHTML = `
@@ -425,7 +436,6 @@ function openViolationEditorModal(stu, week, day, onSaved) {
 
     try {
       const updatedRow = {
-        ...stu.sheetRow,
         student_id: stu.id,
         batch_id: stu.batch_id,
         step: stu.lvlNum,
@@ -508,14 +518,13 @@ function openPaymentSettlementModal(stu, onSaved) {
 
     try {
       const updatedRow = {
-        ...stu.sheetRow,
         student_id: stu.id,
         batch_id: stu.batch_id,
         step: stu.lvlNum,
         batch: stu.batchName,
         level: stu.lvlLabel,
         student_name: stu.name,
-        paid: stu.totalPaid + payAmt,
+        paidDelta: payAmt,
         recorded_by: stu.sheetRow?.recorded_by || getCurrentAdminLabel()
       };
       await upsertEnglishAreaRow(updatedRow);

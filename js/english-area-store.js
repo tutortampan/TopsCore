@@ -11,9 +11,30 @@ export const FINE_RATE_PER_WORD = 2000;
 
 const SETTING_KEY_PREFIX = 'english_area_batch_';
 const CACHE_TTL_MS = 15000;
+const EA_SYNC_CHANNEL_NAME = 'topscore_english_area_sync';
 
 const _allCache = { at: 0, map: new Map(), stepMaps: new Map() };
 const _scopedCache = new Map(); // cacheKey -> { at, map, stepMaps }
+
+const _eaSyncChannel = (typeof BroadcastChannel !== 'undefined')
+  ? new BroadcastChannel(EA_SYNC_CHANNEL_NAME)
+  : null;
+
+export function notifyEnglishAreaSync(meta = {}) {
+  try {
+    _eaSyncChannel?.postMessage({ type: 'EA_UPDATED', at: Date.now(), ...meta });
+  } catch (_) {}
+}
+
+export function subscribeEnglishAreaSync(handler) {
+  if (!_eaSyncChannel || typeof handler !== 'function') return () => {};
+  const onMsg = (ev) => {
+    invalidateEnglishAreaCache();
+    handler(ev?.data || {});
+  };
+  _eaSyncChannel.addEventListener('message', onMsg);
+  return () => _eaSyncChannel.removeEventListener('message', onMsg);
+}
 
 export function normalizeStepNumber(raw) {
   if (typeof raw === 'number' && raw >= 1 && raw <= 3) return Math.trunc(raw);
@@ -328,6 +349,7 @@ export async function upsertEnglishAreaRow(rowObj) {
   if (writeErr) throw writeErr;
 
   invalidateEnglishAreaCache();
+  notifyEnglishAreaSync({ student_id: studentId, batch_id: batchId, step });
   return normalizedNext;
 }
 

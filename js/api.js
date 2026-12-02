@@ -3994,6 +3994,7 @@ export async function adminFetchAll(table, select = '*', filters = {}, forceRefr
       'modules',
       'class_levels',   // junction table — no deleted_at column
       'student_grades',
+      'student_academic_assessments',
       'student_final_examinations',
       'v_student_step_summaries',
       'tutor_profiles',
@@ -4707,7 +4708,7 @@ export async function getServerTimeWita() {
 // VOCABULARY VAULT — CRUD & IMPORT (OFFLINE-FIRST PERSISTENT CACHE)
 // ============================================================
 const VAULT_CACHE_KEY = 'vault_all_master_words';
-const VAULT_STORAGE_KEY = 'topscore_vault_cache_v4';
+const VAULT_STORAGE_KEY = 'topscore_vault_cache_v6';
 const VAULT_STORAGE_TTL_MS = 24 * 60 * 60 * 1000; // 24-hour persistent offline cache
 const VAULT_MEMORY_TTL_MS = 5 * 60 * 1000; // 5-minute in-memory refresh check
 
@@ -7221,10 +7222,17 @@ export async function upsertDynamicTestShell(config) {
   const progCode = rawProgCode;
   const classShort = (config.classShort || (levelNum === 0 ? 'VCB' : `${levelNum}VCB`)).toUpperCase();
 
-  const codeThemeTopic = levelNum === 0 ? `0${themeCode}${cleanTopCode}` : `${themeCode}${cleanTopCode}`;
-  const codeThemeExam = levelNum === 0 ? `0${themeCode}` : `${themeCode}`;
+  const hasPrefixedTheme = String(themeCode || '').includes('-');
+  const bareTheme = hasPrefixedTheme ? String(themeCode).split('-').pop().toUpperCase() : String(themeCode || '').toUpperCase();
+  const bareTopic = hasPrefixedTheme ? String(topicCode || `${bareTheme}1`).split('-').pop().toUpperCase() : '';
+  const codeThemeTopic = hasPrefixedTheme
+    ? bareTopic
+    : (levelNum === 0 ? `${themeCode}${cleanTopCode}` : `${themeCode}${cleanTopCode}`);
+  const codeThemeExam = hasPrefixedTheme
+    ? bareTheme
+    : (levelNum === 0 ? `${themeCode}` : `${themeCode}`);
 
-  const code = (isUnified || levelNum === 2)
+  const code = (isUnified || levelNum === 2 || levelNum === 0)
     ? (isTest ? `${progCode}-${classShort}-${codeThemeExam}-EXAM` : `${progCode}-${classShort}-${codeThemeTopic}-TASK`)
     : (isPhrase
         ? (isTest ? `${progCode}-${classShort}-${codeThemeExam}-PHRASES-EXAM` : `${progCode}-${classShort}-${codeThemeTopic}-PHRASES-TASK`)
@@ -7236,7 +7244,7 @@ export async function upsertDynamicTestShell(config) {
   const ordinal = toOrdinal(levelNum);
   const prefix = ordinal ? `${ordinal} ` : '';
   const classTitlePart = (levelNum === 0 && config.className) ? config.className : 'Vocabulary';
-  const generatedTitle = (isUnified || levelNum === 2)
+  const generatedTitle = (isUnified || levelNum === 2 || levelNum === 0)
     ? (isTest
         ? `${prefix}${classTitlePart} Exam ${codeThemeExam}${cleanTitle ? ' - ' + cleanTitle : ''}`
         : `${prefix}${classTitlePart} Task ${codeThemeTopic}${cleanTitle ? ' - ' + cleanTitle : ''}`)

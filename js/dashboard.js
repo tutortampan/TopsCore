@@ -12,7 +12,7 @@ import { fetchStudentClasses, fetchStudentProgress, fetchTestsForStudentClass, f
     import { INDONESIA_REGIONS, formatProvinceName, formatCityDistrict, formatDistrictName, formatVillageName, getDistrictsForCity, getVillagesForDistrict } from './indonesia-regions.js?v=20261117_v547';
     import { getSvgIcon } from './svg-icons.js?v=20261114_v487';
     import { getSupabase } from './supabase.js?v=20261121_v161';
-    import { FINE_RATE_PER_WORD, fetchEnglishAreaLedger, computeRowTotals } from './english-area-store.js?v=20261202_v7';
+    import { FINE_RATE_PER_WORD, fetchEnglishAreaLedger, computeRowTotals, subscribeEnglishAreaSync } from './english-area-store.js?v=20261202_v7';
 
     if (typeof window !== 'undefined') {
       window.INDONESIA_REGIONS = INDONESIA_REGIONS;
@@ -1530,6 +1530,12 @@ import { fetchStudentClasses, fetchStudentProgress, fetchTestsForStudentClass, f
             if (fullProf.photo_url) {
               session.photo_url = fullProf.photo_url;
               localStorage.setItem(`stu_photo_${session.student_id}`, fullProf.photo_url);
+            }
+            if (fullProf.batch_id) {
+              session.batch_id = fullProf.batch_id;
+            }
+            if (fullProf.batches?.levels?.level_number != null) {
+              session.batch_level_number = fullProf.batches.levels.level_number;
             }
             if (fullProf.batches?.name) {
               session.batch_name = fullProf.batches.name;
@@ -4943,7 +4949,7 @@ import { fetchStudentClasses, fetchStudentProgress, fetchTestsForStudentClass, f
           paneFines.classList.remove('hidden');
           paneFines.classList.add('active');
           try { sessionStorage.setItem('topscore_dock_tab', 'fines'); } catch (_) {}
-          loadStudentAttendanceAndFines();
+          loadStudentAttendanceAndFines({ force: true });
         } else {
           btnStandings.classList.add('active');
           btnStandings.setAttribute('aria-selected', 'true');
@@ -5276,7 +5282,16 @@ import { fetchStudentClasses, fetchStudentProgress, fetchTestsForStudentClass, f
 
     let _currentActiveSessionForStudent = null;
 
-    async function loadStudentAttendanceAndFines() {
+    let _isSubscribedEnglishAreaSync = false;
+    async function loadStudentAttendanceAndFines(opts = {}) {
+      if (!_isSubscribedEnglishAreaSync) {
+        _isSubscribedEnglishAreaSync = true;
+        subscribeEnglishAreaSync((meta) => {
+          if (!meta?.student_id || String(meta.student_id) === String(session?.student_id)) {
+            loadStudentAttendanceAndFines({ force: true });
+          }
+        });
+      }
       const descEl = document.getElementById('student-session-desc');
       const tagEl = document.getElementById('student-session-status-tag');
       const controlsEl = document.getElementById('student-checkin-controls');
@@ -5394,8 +5409,8 @@ import { fetchStudentClasses, fetchStudentProgress, fetchTestsForStudentClass, f
         let words = 0, fine = 0, debt = 0;
         const dailyEntries = [];
         try {
-          const activeStepNum = Math.min(3, Math.max(1, Number(session.level_number) || 1));
-          const { map } = await fetchEnglishAreaLedger({ batchId: session.batch_id || null, step: activeStepNum });
+          const activeStepNum = Math.min(3, Math.max(1, Math.max(Number(session.level_number) || 0, Number(session.batch_level_number) || 0) || 1));
+          const { map } = await fetchEnglishAreaLedger({ batchId: session.batch_id || null, step: activeStepNum, force: Boolean(opts.force) });
           const sheetRow = map.get(String(session.student_id));
           if (sheetRow) {
             const totals = computeRowTotals(sheetRow);

@@ -4563,6 +4563,7 @@ export async function renderStudents(area, options = {}) {
     const themeMap = { W1: 'A', W2: 'B', W3: 'C', W4: 'D' };
     ['EX-1', 'EX-2', 'EX-3', 'EX-4'].forEach((exLabel, idx) => {
       const wKey = `W${idx + 1}`;
+      const exKey = `EX${idx + 1}`;
       const tc = themeMap[wKey];
       cols.push({
         key: `_camp_vcb_${sNum}_${wKey.toLowerCase()}`,
@@ -4571,59 +4572,44 @@ export async function renderStudents(area, options = {}) {
         microLabel: exLabel,
         ...(sNum !== 3 ? { subSubLabel: `${vocabMinMap[wKey]}/${vocabMaxMap[wKey]}` } : {}),
         headerTitle: `Vocabulary ${exLabel} (Theme ${tc}${sNum !== 3 ? ` · Min ${vocabMinMap[wKey]} / Max ${vocabMaxMap[wKey]}` : ''})`,
+        ...(idx === 3 ? { className: 'super-hdr-divider' } : {}),
         sortable: true,
         align: 'center',
         width: '66px',
         minWidth: '62px',
         render: (row) => {
-          let score = null;
+          const itm = row.academicMap?.get(`${sNum}:VOCABULARY:${exKey}`) || row.academicMap?.get(`${sNum}:VOCABULARY:${wKey}`);
+          let pct = null;
           if (vocabClass && row.perClassFinal?.has(vocabClass.id)) {
             const cs = row.perClassFinal.get(vocabClass.id);
-            if (cs?.themeScores && cs.themeScores[tc] != null) score = cs.themeScores[tc];
+            if (cs?.themeScores && cs.themeScores[tc] != null) pct = cs.themeScores[tc];
           }
-          if (score == null) {
-            const itm = row.academicMap?.get(`${sNum}:VOCABULARY:${wKey}`);
-            if (itm?.percentage != null) score = itm.percentage;
+          if (pct == null && itm?.percentage != null) pct = itm.percentage;
+
+          let pts = itm?.raw_score != null ? Math.round(Number(itm.raw_score)) : null;
+          if (pts == null && pct != null && vocabMaxMap[wKey]) {
+            pts = Math.round((Number(pct) / 100) * vocabMaxMap[wKey]);
           }
-          const displayVal = score != null ? Math.round(score) : '—';
-          const color = score != null && typeof getGradeColorByScore === 'function' ? getGradeColorByScore(score) : 'var(--clr-text-3)';
+          if (pct == null && pts != null && vocabMaxMap[wKey]) {
+            pct = (pts / vocabMaxMap[wKey]) * 100;
+          }
+
+          const displayVal = pts != null ? pts : '—';
+          const color = pct != null && typeof getGradeColorByScore === 'function' ? getGradeColorByScore(pct) : 'var(--clr-text-3)';
           return `
             <div class="student-cell-view" style="display:flex;align-items:center;justify-content:center;">
-              <span style="font-size:12px;font-weight:600;color:${color} !important;font-variant-numeric:tabular-nums;" title="Vocabulary ${exLabel}: ${displayVal}%">${displayVal}</span>
+              <span style="font-size:12px;font-weight:600;color:${color} !important;font-variant-numeric:tabular-nums;" title="Vocabulary ${exLabel}: ${displayVal} / ${vocabMaxMap[wKey]} pts (${pct != null ? Math.round(pct) + '%' : '—'})">${displayVal}</span>
             </div>
             <div class="student-inline-input text-center text-muted" style="display:none;font-size: 12px;line-height:30px;">${displayVal}</div>
           `;
         }
       });
     });
-    // Vocab SCORE
-    cols.push({
-      key: `_camp_vcb_${sNum}_na`,
-      label: 'SCORE',
-      shortLabel: 'SCORE',
-      microLabel: 'SCORE',
-      headerTitle: 'Vocabulary Final Score (SCORE)',
-      className: 'super-hdr-divider',
-      sortable: true,
-      align: 'center',
-      width: '55px',
-      minWidth: '50px',
-      render: (row) => {
-        const na = row.stepSummaries?.[sNum]?.naVocab;
-        const displayVal = na != null ? Math.round(na) : '—';
-        const color = na != null && typeof getGradeColorByScore === 'function' ? getGradeColorByScore(na) : 'var(--clr-text-3)';
-        return `
-          <div class="student-cell-view" style="display:flex;align-items:center;justify-content:center;">
-            <span style="font-size:12px;font-weight:700;color:${color} !important;font-variant-numeric:tabular-nums;" title="Vocabulary SCORE: ${displayVal}%">${displayVal}</span>
-          </div>
-          <div class="student-inline-input text-center text-muted" style="display:none;font-size: 12px;line-height:30px;">${displayVal}</div>
-        `;
-      }
-    });
 
-    // 3. Storytelling (5 cols: EX-1, EX-2, EX-3, EX-4, SCORE) - Rubric 1-5, SCORE is average %
+    // 3. Storytelling (4 cols: EX-1, EX-2, EX-3, EX-4) - Rubric 1-5
     ['EX-1', 'EX-2', 'EX-3', 'EX-4'].forEach((exLabel, idx) => {
       const wKey = `W${idx + 1}`;
+      const exKey = `EX${idx + 1}`;
       cols.push({
         key: `_camp_stt_${sNum}_${wKey.toLowerCase()}`,
         label: exLabel,
@@ -4631,12 +4617,13 @@ export async function renderStudents(area, options = {}) {
         microLabel: exLabel,
         subSubLabel: '3/5',
         headerTitle: `Storytelling ${exLabel} (Min 3 / Max 5)`,
+        ...(idx === 3 ? { className: 'super-hdr-divider' } : {}),
         sortable: true,
         align: 'center',
         width: '52px',
         minWidth: '48px',
         render: (row) => {
-          const itm = row.academicMap?.get(`${sNum}:STORYTELLING:${wKey}`);
+          const itm = row.academicMap?.get(`${sNum}:STORYTELLING:${exKey}`) || row.academicMap?.get(`${sNum}:STORYTELLING:${wKey}`);
           const raw = itm?.raw_score != null ? itm.raw_score : '';
           const pct = itm?.percentage != null ? itm.percentage : (raw !== '' ? (raw / 5) * 100 : null);
           const displayVal = raw !== '' ? raw : '—';
@@ -4664,32 +4651,8 @@ export async function renderStudents(area, options = {}) {
         }
       });
     });
-    // Storytelling SCORE
-    cols.push({
-      key: `_camp_stt_${sNum}_na`,
-      label: 'SCORE',
-      shortLabel: 'SCORE',
-      microLabel: 'SCORE',
-      headerTitle: 'Storytelling Final Score (SCORE)',
-      className: 'super-hdr-divider',
-      sortable: true,
-      align: 'center',
-      width: '55px',
-      minWidth: '50px',
-      render: (row) => {
-        const na = row.stepSummaries?.[sNum]?.naStory;
-        const displayVal = na != null ? Math.round(na) : '—';
-        const color = na != null && typeof getGradeColorByScore === 'function' ? getGradeColorByScore(na) : 'var(--clr-text-3)';
-        return `
-          <div class="student-cell-view" style="display:flex;align-items:center;justify-content:center;">
-            <span style="font-size:12px;font-weight:700;color:${color} !important;font-variant-numeric:tabular-nums;" title="Storytelling SCORE: ${displayVal}%">${displayVal}</span>
-          </div>
-          <div class="student-inline-input text-center text-muted" style="display:none;font-size: 12px;line-height:30px;">${displayVal}</div>
-        `;
-      }
-    });
 
-    // 4. Grammar (4 cols: PT, U1, U2, NA)
+    // 4. Grammar (3 cols: PT, EX-1, EX-2)
     cols.push({
       key: `_camp_grm_${sNum}_pt`,
       label: 'PT',
@@ -4732,6 +4695,7 @@ export async function renderStudents(area, options = {}) {
 
     ['EX-1', 'EX-2'].forEach((exLabel, idx) => {
       const uKey = `U${idx + 1}`;
+      const exKey = `EX${idx + 1}`;
       const gMax = idx === 0 ? gramU1Max : gramU2Max;
       const gMin = idx === 0 ? gramU1Min : gramU2Min;
       cols.push({
@@ -4741,12 +4705,13 @@ export async function renderStudents(area, options = {}) {
         microLabel: exLabel,
         subSubLabel: `${gMin}/${gMax}`,
         headerTitle: `Grammar ${exLabel} (Min ${gMin} / Max ${gMax})`,
+        ...(idx === 1 ? { className: 'super-hdr-divider' } : {}),
         sortable: true,
         align: 'center',
         width: '62px',
         minWidth: '58px',
         render: (row) => {
-          const itm = row.academicMap?.get(`${sNum}:GRAMMAR:${uKey}`);
+          const itm = row.academicMap?.get(`${sNum}:GRAMMAR:${exKey}`) || row.academicMap?.get(`${sNum}:GRAMMAR:${uKey}`);
           const raw = itm?.raw_score != null ? itm.raw_score : '';
           const pct = itm?.percentage != null ? itm.percentage : (raw !== '' ? (raw / gMax) * 100 : null);
           const displayVal = raw !== '' ? raw : '—';
@@ -4774,32 +4739,8 @@ export async function renderStudents(area, options = {}) {
         }
       });
     });
-    // Grammar SCORE
-    cols.push({
-      key: `_camp_grm_${sNum}_na`,
-      label: 'SCORE',
-      shortLabel: 'SCORE',
-      microLabel: 'SCORE',
-      headerTitle: 'Grammar Final Score (SCORE)',
-      className: 'super-hdr-divider',
-      sortable: true,
-      align: 'center',
-      width: '55px',
-      minWidth: '50px',
-      render: (row) => {
-        const na = row.stepSummaries?.[sNum]?.naGram;
-        const displayVal = na != null ? Math.round(na) : '—';
-        const color = na != null && typeof getGradeColorByScore === 'function' ? getGradeColorByScore(na) : 'var(--clr-text-3)';
-        return `
-          <div class="student-cell-view" style="display:flex;align-items:center;justify-content:center;">
-            <span style="font-size:12px;font-weight:700;color:${color} !important;font-variant-numeric:tabular-nums;" title="Grammar SCORE: ${displayVal}%">${displayVal}</span>
-          </div>
-          <div class="student-inline-input text-center text-muted" style="display:none;font-size: 12px;line-height:30px;">${displayVal}</div>
-        `;
-      }
-    });
 
-    // 5. Speaking (5 cols: PT, EX-1, EX-2, EX-3, SCORE)
+    // 5. Speaking (Step 1: 4 cols, Step 2: 3 cols, Step 3: 4 cols)
     cols.push({
       key: `_camp_spk_${sNum}_pt`,
       label: 'PT',
@@ -4842,6 +4783,7 @@ export async function renderStudents(area, options = {}) {
 
     spkKeys.forEach((key, idx) => {
       const exLabel = `EX-${idx + 1}`;
+      const exLookupKey = key === 'U1' ? 'EX1' : key === 'U2' ? 'EX2' : key === 'U3' ? 'EX3' : key;
       const spkMin = key === 'PRACTICE' ? 5 : spkExamMin;
       cols.push({
         key: `_camp_spk_${sNum}_${key.toLowerCase()}`,
@@ -4850,12 +4792,13 @@ export async function renderStudents(area, options = {}) {
         microLabel: exLabel,
         subSubLabel: `${spkMin}/25`,
         headerTitle: `Speaking ${exLabel} (${key}) (Min ${spkMin} / Max 25)`,
+        ...(idx === spkKeys.length - 1 ? { className: 'super-hdr-divider' } : {}),
         sortable: true,
         align: 'center',
         width: '52px',
         minWidth: '48px',
         render: (row) => {
-          const itm = row.academicMap?.get(`${sNum}:SPEAKING:${key}`);
+          const itm = row.academicMap?.get(`${sNum}:SPEAKING:${exLookupKey}`) || row.academicMap?.get(`${sNum}:SPEAKING:${key}`);
           const raw = itm?.raw_score != null ? itm.raw_score : '';
           const pct = itm?.percentage != null ? itm.percentage : (raw !== '' ? (raw / 25) * 100 : null);
           const displayVal = raw !== '' ? raw : '—';
@@ -4883,34 +4826,11 @@ export async function renderStudents(area, options = {}) {
         }
       });
     });
-    // Speaking SCORE
-    cols.push({
-      key: `_camp_spk_${sNum}_na`,
-      label: 'SCORE',
-      shortLabel: 'SCORE',
-      microLabel: 'SCORE',
-      headerTitle: 'Speaking Final Score (SCORE)',
-      className: 'super-hdr-divider',
-      sortable: true,
-      align: 'center',
-      width: '55px',
-      minWidth: '50px',
-      render: (row) => {
-        const na = row.stepSummaries?.[sNum]?.naSpeak;
-        const displayVal = na != null ? Math.round(na) : '—';
-        const color = na != null && typeof getGradeColorByScore === 'function' ? getGradeColorByScore(na) : 'var(--clr-text-3)';
-        return `
-          <div class="student-cell-view" style="display:flex;align-items:center;justify-content:center;">
-            <span style="font-size:12px;font-weight:700;color:${color} !important;font-variant-numeric:tabular-nums;" title="Speaking SCORE: ${displayVal}%">${displayVal}</span>
-          </div>
-          <div class="student-inline-input text-center text-muted" style="display:none;font-size: 12px;line-height:30px;">${displayVal}</div>
-        `;
-      }
-    });
 
     // 5. 5th Class (Basic English [Step 1] / GFS [Step 2] / Pronunciation [Step 3]) - Di Kanan Kolom Speaking
     ['EX-1', 'EX-2'].forEach((exLabel, idx) => {
       const uKey = `U${idx + 1}`;
+      const exKey = `EX${idx + 1}`;
       cols.push({
         key: `_camp_fourth_${sNum}_${uKey.toLowerCase()}`,
         label: exLabel,
@@ -4918,12 +4838,13 @@ export async function renderStudents(area, options = {}) {
         microLabel: exLabel,
         subSubLabel: `${fourthMin}/${fourthTarget}`,
         headerTitle: `${fourthCode} ${exLabel} (Min ${fourthMin} / Max ${fourthTarget})`,
+        ...(idx === 1 ? { className: 'super-hdr-divider' } : {}),
         sortable: true,
         align: 'center',
         width: '62px',
         minWidth: '58px',
         render: (row) => {
-          const itm = row.academicMap?.get(`${sNum}:${fourthCode}:${uKey}`);
+          const itm = row.academicMap?.get(`${sNum}:${fourthCode}:${exKey}`) || row.academicMap?.get(`${sNum}:${fourthCode}:${uKey}`);
           const raw = itm?.raw_score != null ? itm.raw_score : '';
           const pct = itm?.percentage != null ? itm.percentage : (raw !== '' ? (raw / fourthTarget) * 100 : null);
           const displayVal = raw !== '' ? raw : '—';
@@ -4950,30 +4871,6 @@ export async function renderStudents(area, options = {}) {
           `;
         }
       });
-    });
-    // 5th Class SCORE
-    cols.push({
-      key: `_camp_fourth_${sNum}_na`,
-      label: 'SCORE',
-      shortLabel: 'SCORE',
-      microLabel: 'SCORE',
-      headerTitle: `${fourthCode} Final Score (SCORE)`,
-      className: 'super-hdr-divider',
-      sortable: true,
-      align: 'center',
-      width: '55px',
-      minWidth: '50px',
-      render: (row) => {
-        const na = row.stepSummaries?.[sNum]?.naFourth;
-        const displayVal = na != null ? Math.round(na) : '—';
-        const color = na != null && typeof getGradeColorByScore === 'function' ? getGradeColorByScore(na) : 'var(--clr-text-3)';
-        return `
-          <div class="student-cell-view" style="display:flex;align-items:center;justify-content:center;">
-            <span style="font-size:12px;font-weight:700;color:${color} !important;font-variant-numeric:tabular-nums;" title="${fourthCode} SCORE: ${displayVal}%">${displayVal}</span>
-          </div>
-          <div class="student-inline-input text-center text-muted" style="display:none;font-size: 12px;line-height:30px;">${displayVal}</div>
-        `;
-      }
     });
 
     // 6. Step Summary (3 cols: AVG, GRD, PRD — synced with Google Sheets Step Grades)
@@ -5630,32 +5527,32 @@ export async function renderStudents(area, options = {}) {
         style: shStyle
       });
 
-      // Group 2: VOCABULARY (Colspan 6: PT, EX-1, EX-2, EX-3, EX-4, SCORE)
+      // Group 2: VOCABULARY (Colspan 5: PT, EX-1, EX-2, EX-3, EX-4)
       sh.push({
         label: 'VOCABULARY',
-        colSpan: 6,
-        className: 'super-hdr super-hdr-class super-hdr-divider',
-        style: shStyle
-      });
-
-      // Group 3: STORYTELLING (Colspan 5: EX-1, EX-2, EX-3, EX-4, SCORE)
-      sh.push({
-        label: 'STORYTELLING',
         colSpan: 5,
         className: 'super-hdr super-hdr-class super-hdr-divider',
         style: shStyle
       });
 
-      // Group 4: GRAMMAR (Colspan 4: PT, EX-1, EX-2, SCORE)
+      // Group 3: STORYTELLING (Colspan 4: EX-1, EX-2, EX-3, EX-4)
       sh.push({
-        label: 'GRAMMAR',
+        label: 'STORYTELLING',
         colSpan: 4,
         className: 'super-hdr super-hdr-class super-hdr-divider',
         style: shStyle
       });
 
-      // Group 5: SPEAKING (Colspan: Step 1 = 5, Step 2 = 4, Step 3 = 5)
-      const spkColSpan = (pageNum === 2 ? 3 : 4) + 1;
+      // Group 4: GRAMMAR (Colspan 3: PT, EX-1, EX-2)
+      sh.push({
+        label: 'GRAMMAR',
+        colSpan: 3,
+        className: 'super-hdr super-hdr-class super-hdr-divider',
+        style: shStyle
+      });
+
+      // Group 5: SPEAKING (Colspan: Step 1 = 4, Step 2 = 3, Step 3 = 4)
+      const spkColSpan = (pageNum === 2 ? 3 : 4);
       sh.push({
         label: 'SPEAKING',
         colSpan: spkColSpan,
@@ -5666,7 +5563,7 @@ export async function renderStudents(area, options = {}) {
       // Group 6: 5th Class (Basic English / GFS / Pronunciation - Di Kanan Kolom Speaking)
       sh.push({
         label: fourthName,
-        colSpan: 3,
+        colSpan: 2,
         className: 'super-hdr super-hdr-class super-hdr-divider',
         style: shStyle
       });

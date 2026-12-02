@@ -1938,6 +1938,17 @@ if (typeof window !== 'undefined') {
             if (isVocab && phrasesCount > 0 && wordsCount === 0) phrasesTimeLimit = timeLimit;
           }
 
+          const wordsPerQSec = (isVocab && wordsCount > 0)
+            ? (Number(r?.payload?.words_pace_seconds || r?.payload?.wordsPaceSeconds || wordsPace) > 0
+                ? Number(r?.payload?.words_pace_seconds || r?.payload?.wordsPaceSeconds || wordsPace)
+                : (wordsTimeLimit > 0 ? Math.round((wordsTimeLimit * 60) / wordsCount) : (String(rawWordsAns).toLowerCase() === 'written' ? 15 : 10)))
+            : 0;
+          const phrasesPerQSec = (isVocab && phrasesCount > 0)
+            ? (Number(r?.payload?.phrases_pace_seconds || r?.payload?.phrasesPaceSeconds || phrasesPace) > 0
+                ? Number(r?.payload?.phrases_pace_seconds || r?.payload?.phrasesPaceSeconds || phrasesPace)
+                : (phrasesTimeLimit > 0 ? Math.round((phrasesTimeLimit * 60) / phrasesCount) : (String(rawPhrasesAns).toLowerCase() === 'selection' ? 10 : 20)))
+            : 0;
+
           return {
             id: r?.id || '',
             title,
@@ -1957,6 +1968,8 @@ if (typeof window !== 'undefined') {
             phrasesCount,
             wordsTimeLimit,
             phrasesTimeLimit,
+            wordsPerQSec,
+            phrasesPerQSec,
             timeLimit,
             minScore,
             qCount: (_isDyn && !_isDescriptionDyn) ? _vaultQ : qCount,
@@ -3096,6 +3109,7 @@ if (typeof window !== 'undefined') {
           };
 
           const isVocabClassTable = Boolean(currentClass && isVocabularyClass(currentClass));
+          const hasPhrasesInClass = isVocabClassTable && (testsGridData || []).some(r => (r.phrasesCount || 0) > 0);
 
           if (isBasicEnglishClass) {
             const gridContainer = document.getElementById('class-tests-grid');
@@ -3381,19 +3395,21 @@ if (typeof window !== 'undefined') {
                   }
                 },
                 {
-                  key: 'wordsTimeLimit',
+                  key: 'wordsPerQSec',
                   label: 'W-TIME',
                   sortable: true,
                   width: '75px',
                   align: 'center',
                   render: (val, row) => {
-                    if (row.isVocab === false || !row.wordsTimeLimit || row.wordsTimeLimit <= 0) {
+                    if (row.isVocab === false || !row.wordsPerQSec || row.wordsPerQSec <= 0) {
                       return `<span style="font-size:12px; color:var(--clr-text-3, #64748b);">—</span>`;
                     }
-                    const mins = Number(row.wordsTimeLimit);
-                    return `<span style="font-size:12px; color:var(--clr-text-2); white-space:nowrap; font-weight:600; font-variant-numeric:tabular-nums;" title="Word Category Duration (${mins} min)">${formatDur(mins)}</span>`;
+                    const sec = Number(row.wordsPerQSec);
+                    const mins = Number(row.wordsTimeLimit || 0);
+                    return `<span style="font-size:12px; color:var(--clr-text-2); white-space:nowrap; font-weight:600; font-variant-numeric:tabular-nums;" title="Word Pace: ${sec}s / question (${mins} min total)">${sec} s</span>`;
                   }
                 },
+                ...(hasPhrasesInClass ? [
                 {
                   key: 'phrasesCount',
                   label: 'PHRASES',
@@ -3421,19 +3437,21 @@ if (typeof window !== 'undefined') {
                   }
                 },
                 {
-                  key: 'phrasesTimeLimit',
+                  key: 'phrasesPerQSec',
                   label: 'P-TIME',
                   sortable: true,
                   width: '75px',
                   align: 'center',
                   render: (val, row) => {
-                    if (row.isVocab === false || !row.phrasesTimeLimit || row.phrasesTimeLimit <= 0) {
+                    if (row.isVocab === false || !row.phrasesPerQSec || row.phrasesPerQSec <= 0) {
                       return `<span style="font-size:12px; color:var(--clr-text-3, #64748b);">—</span>`;
                     }
-                    const mins = Number(row.phrasesTimeLimit);
-                    return `<span style="font-size:12px; color:var(--clr-text-2); white-space:nowrap; font-weight:600; font-variant-numeric:tabular-nums;" title="Phrase Category Duration (${mins} min)">${formatDur(mins)}</span>`;
+                    const sec = Number(row.phrasesPerQSec);
+                    const mins = Number(row.phrasesTimeLimit || 0);
+                    return `<span style="font-size:12px; color:var(--clr-text-2); white-space:nowrap; font-weight:600; font-variant-numeric:tabular-nums;" title="Phrase Pace: ${sec}s / question (${mins} min total)">${sec} s</span>`;
                   }
                 }
+                ] : []),
               ] : []),
               {
                 key: 'timeLimit',

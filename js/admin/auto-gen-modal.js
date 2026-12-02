@@ -917,7 +917,7 @@ export async function openVocabularySystemModal(options = {}) {
                       <span style="font-size:12px; font-weight:700; color:var(--admin-text-muted, #94a3b8);">s</span>
                     </div>
                     <div style="display:flex; gap:5px;">
-                      ${[10, 15, 20, 25, 30].map(v => `<button type="button" class="wiz-preset-pill-mini wiz-preset-pill-lime ${(s.wordsTaskPace || 15) === v ? 'active' : ''}" data-target="wiz-words-task-pace" data-val="${v}">${v}s</button>`).join('')}
+                      ${[5, 10, 15, 20, 25, 30].map(v => `<button type="button" class="wiz-preset-pill-mini wiz-preset-pill-lime ${(s.wordsTaskPace || 15) === v ? 'active' : ''}" data-target="wiz-words-task-pace" data-val="${v}">${v}s</button>`).join('')}
                     </div>
                   </div>
                 </div>
@@ -965,7 +965,7 @@ export async function openVocabularySystemModal(options = {}) {
                       <span style="font-size:12px; font-weight:700; color:var(--admin-text-muted, #94a3b8);">s</span>
                     </div>
                     <div style="display:flex; gap:5px;">
-                      ${[10, 15, 20, 25, 30].map(v => `<button type="button" class="wiz-preset-pill-mini wiz-preset-pill-orange ${(s.phrasesTaskPace || 20) === v ? 'active' : ''}" data-target="wiz-phrases-task-pace" data-val="${v}">${v}s</button>`).join('')}
+                      ${[5, 10, 15, 20, 25, 30].map(v => `<button type="button" class="wiz-preset-pill-mini wiz-preset-pill-orange ${(s.phrasesTaskPace || 20) === v ? 'active' : ''}" data-target="wiz-phrases-task-pace" data-val="${v}">${v}s</button>`).join('')}
                     </div>
                   </div>
                 </div>
@@ -1003,7 +1003,7 @@ export async function openVocabularySystemModal(options = {}) {
                 <div style="display:flex; gap:5px; margin-top:10px;">
                   <button type="button" class="wiz-preset-pill wiz-preset-pill-pink ${(s.examMinScore || 60) === 60 ? 'active' : ''}" data-target="wiz-exam-min-score" data-val="60">60%</button>
                   <button type="button" class="wiz-preset-pill wiz-preset-pill-pink ${(s.examMinScore || 60) === 70 ? 'active' : ''}" data-target="wiz-exam-min-score" data-val="70">70%</button>
-                  <button type="button" class="wiz-preset-pill wiz-preset-pill-pink ${(s.examMinScore || 60) === 75 ? 'active' : ''}" data-target="wiz-exam-min-score" data-val="75">75%</button>
+                  <button type="button" class="wiz-preset-pill wiz-preset-pill-pink ${(s.examMinScore || 60) === 80 ? 'active' : ''}" data-target="wiz-exam-min-score" data-val="80">80%</button>
                 </div>
               </div>
 
@@ -1063,7 +1063,7 @@ export async function openVocabularySystemModal(options = {}) {
                       <span style="font-size:12px; font-weight:700; color:var(--admin-text-muted, #94a3b8);">s</span>
                     </div>
                     <div style="display:flex; gap:5px;">
-                      ${[10, 15, 20, 25, 30].map(v => `<button type="button" class="wiz-preset-pill-mini wiz-preset-pill-pink ${(s.wordsExamPace || 15) === v ? 'active' : ''}" data-target="wiz-words-exam-pace" data-val="${v}">${v}s</button>`).join('')}
+                      ${[5, 10, 15, 20, 25, 30].map(v => `<button type="button" class="wiz-preset-pill-mini wiz-preset-pill-pink ${(s.wordsExamPace || 15) === v ? 'active' : ''}" data-target="wiz-words-exam-pace" data-val="${v}">${v}s</button>`).join('')}
                     </div>
                   </div>
                 </div>
@@ -1111,7 +1111,7 @@ export async function openVocabularySystemModal(options = {}) {
                       <span style="font-size:12px; font-weight:700; color:var(--admin-text-muted, #94a3b8);">s</span>
                     </div>
                     <div style="display:flex; gap:5px;">
-                      ${[10, 15, 20, 25, 30].map(v => `<button type="button" class="wiz-preset-pill-mini wiz-preset-pill-orange ${(s.phrasesExamPace || 20) === v ? 'active' : ''}" data-target="wiz-phrases-exam-pace" data-val="${v}">${v}s</button>`).join('')}
+                      ${[5, 10, 15, 20, 25, 30].map(v => `<button type="button" class="wiz-preset-pill-mini wiz-preset-pill-orange ${(s.phrasesExamPace || 20) === v ? 'active' : ''}" data-target="wiz-phrases-exam-pace" data-val="${v}">${v}s</button>`).join('')}
                     </div>
                   </div>
                 </div>

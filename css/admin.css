@@ -5508,6 +5508,13 @@ table.super-wide-matrix {
   font-size: 12px !important;
   height: 30px !important;
   line-height: 30px !important;
+  padding: 0 4px !important;
+}
+.super-wide-matrix th.ea-day-hdr,
+.super-wide-matrix td.ea-day-cell {
+  padding: 0 1px !important;
+  width: 18px !important;
+  min-width: 18px !important;
 }
 .super-wide-matrix thead tr:nth-child(1) th {
   position: sticky !important;
@@ -5542,6 +5549,22 @@ table.super-wide-matrix {
 }
 body.admin-body[data-theme="light"] .super-wide-matrix tbody tr:hover td.sticky-left-col {
   background: #f1f5f9 !important;
+}
+
+/* =========================================================
+   CLASS HUB — CLASS TESTS TABLE (Zero-Truncation SSOT)
+   ========================================================= */
+#class-tests-table {
+  table-layout: auto !important;
+  width: max-content !important;
+  min-width: 100% !important;
+}
+#class-tests-table th,
+#class-tests-table td {
+  padding: 0 4px !important;
+  white-space: nowrap !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
 }
 
 /* --- [MODULE: admin-views.css] --- */

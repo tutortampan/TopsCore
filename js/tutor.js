@@ -13,7 +13,7 @@
 
 import { getSupabase } from './supabase.js';
 import { detectClassDiscipline, calculateGrade } from './grading.js';
-import { upsertEnglishAreaRow, fetchEnglishAreaLedger, computeRowTotals } from './english-area-store.js?v=20261202_v7';
+import { upsertEnglishAreaRow, fetchEnglishAreaLedger, computeRowTotals, subscribeEnglishAreaSync } from './english-area-store.js?v=20261202_v7';
 import { renderSmartStudentName, autoFitStudentNames, getNicknameCandidateWords, updateStudentNickname, cleanStudentName } from './api.js';
 import { getSvgIcon } from './svg-icons.js?v=20261124_01';
 import { initPWA } from './pwa.js?v=20261129_v262';
@@ -557,7 +557,7 @@ function resolveStudentGradeSheetMeta(studentId, fallbackStep = 1) {
   const rawBatch = stu?.batch_name || batchObj?.name || '';
   const batch = String(rawBatch).replace(/^Batch\s+/i, '').trim();
   const progName = stu?.program_name || batchObj?.programs?.name || '';
-  const inst = String(stu?.institution_code || _activeTenant || 'CEC').toUpperCase() === 'TOP' ? 'TOP' : 'CEC';
+  const inst = String(stu?.institution_code || _currentTenant || 'CEC').toUpperCase() === 'TOP' ? 'TOP' : 'CEC';
   const lvlObj = stu?.level_id ? (_levels || []).find(l => String(l.id) === String(stu.level_id)) : null;
   return {
     stu,
@@ -804,7 +804,7 @@ async function refreshTutorDeskSync(force = false) {
   _isSyncing = true;
   _lastTutorSyncAt = now;
   try {
-    await loadMasterData();
+    await loadMasterData(force);
     if (_currentTenant === 'CEC') {
       await onLevelChanged();
     } else {
@@ -818,6 +818,10 @@ async function refreshTutorDeskSync(force = false) {
     _isSyncing = false;
   }
 }
+
+subscribeEnglishAreaSync(() => {
+  preloadViolationsFromCloud(true);
+});
 
 if (_deckSyncChannel) {
   _deckSyncChannel.onmessage = () => {
@@ -1324,6 +1328,7 @@ function switchEnglishSubView(view = 'fines') {
 
   bladeDisc?.classList.remove('hidden');
   renderFinesTable();
+  preloadViolationsFromCloud(true);
   requestAnimationFrame(() => autoFitStudentNames(bladeDisc));
 }
 
@@ -1515,7 +1520,7 @@ function loadTutorStudentsCache(cacheKey) {
 function mirrorAttendanceToSheets(rows, meta = {}) {
   if (!Array.isArray(rows) || rows.length === 0) return;
   const stuMap = new Map((_students || []).map(s => [String(s.id), s]));
-  const inst = String(_activeTenant || 'CEC').toUpperCase() === 'TOP' ? 'TOP' : 'CEC';
+  const inst = String(_currentTenant || 'CEC').toUpperCase() === 'TOP' ? 'TOP' : 'CEC';
   const firstStu = stuMap.get(String(rows[0]?.student_id));
   const progName = firstStu?.program_name || firstStu?.programs?.name || (inst === 'CEC' ? 'Camp' : '');
   const batchName = firstStu?.batch_name || firstStu?.batches?.name || '';
@@ -1723,7 +1728,7 @@ function initOfflineSyncEngine() {
 /**
  * 7. Load Master Data (Levels, Classes, Batches, Tests, Tutors Live Sync)
  */
-async function loadMasterData() {
+async function loadMasterData(force = false) {
   try {
     if (typeof navigator !== 'undefined' && !navigator.onLine) {
       throw new Error('Offline');
@@ -1844,7 +1849,7 @@ async function loadMasterData() {
     }
 
     await preloadStudentsAllLevels();
-    await preloadViolationsFromCloud();
+    await preloadViolationsFromCloud(force);
   } catch (err) {
     console.warn('[TUTOR APP] Error loading master data, restoring offline cache:', err);
     const cached = loadTutorMasterCache();
@@ -1857,12 +1862,14 @@ async function loadMasterData() {
   }
 }
 
-async function preloadViolationsFromCloud() {
+async function preloadViolationsFromCloud(force = false) {
   try {
     if (typeof navigator !== 'undefined' && !navigator.onLine) return;
-    const { stepMaps } = await fetchEnglishAreaLedger();
-    if (!stepMaps || stepMaps.size === 0) return;
+    const { stepMaps } = await fetchEnglishAreaLedger({ force });
+    if (!stepMaps) return;
 
+    // Replace stale local entries with authoritative Supabase ledger
+    _violationsMap.clear();
     stepMaps.forEach((stepMap, stepNum) => {
       if (!stepMap) return;
       stepMap.forEach((row, studentId) => {
@@ -3511,7 +3518,7 @@ async function loadGradesForActiveMatrix(lvlNum, subjectCode) {
     let changed = false;
 
     // 1. Load manual / tutor-entered grades from Google Sheets (Zero Supabase quota)
-    const inst = String(_activeTenant || 'CEC').toUpperCase() === 'TOP' ? 'TOP' : 'CEC';
+    const inst = String(_currentTenant || 'CEC').toUpperCase() === 'TOP' ? 'TOP' : 'CEC';
     const grpMap = new Map();
     studentsInLevel.forEach(st => {
       const meta = resolveStudentGradeSheetMeta(st.id, lvlNum);
@@ -3746,8 +3753,9 @@ function renderGradeMatrix() {
   // 4. Render Table Colgroup & Header
   const colgroup = document.getElementById('colgroup-grade-matrix');
   if (colgroup) {
-    const examColW = exams.length <= 2 ? 52 : (exams.length <= 4 ? 38 : 34);
-    colgroup.innerHTML = '<col style="width: 36px;" /><col />' + exams.map(() => `<col style="width: ${examColW}px;" />`).join('');
+    const examColCount = Math.max(1, exams.length);
+    const examColPct = (60 / examColCount).toFixed(4);
+    colgroup.innerHTML = '<col style="width: 10%;" /><col style="width: 30%;" />' + exams.map(() => `<col style="width: ${examColPct}%;" />`).join('');
   }
   const thead = document.getElementById('thead-grade-matrix');
   if (thead) {
@@ -4046,7 +4054,14 @@ function confirmPayment() {
   const activeStep = Math.min(3, Math.max(1, Number(_finesLevelNumber) || 1));
   const vKey = getViolationKey(_selectedStudentForPayment, activeStep);
   const viol = _violationsMap.get(vKey) || { word_count: 0, fine_amount: 0, paid_amount: 0, debt_amount: 0 };
-  viol.paid_amount = (viol.paid_amount || 0) + amount;
+  const currentDebt = Math.max(0, (viol.fine_amount || 0) - (viol.paid_amount || 0));
+  const appliedPay = currentDebt > 0 ? Math.min(currentDebt, amount) : 0;
+  if (appliedPay <= 0) {
+    showTutorToast('No unpaid English Area debt remaining for this student.', 'info', 'info', 3000);
+    return;
+  }
+
+  viol.paid_amount = (viol.paid_amount || 0) + appliedPay;
   viol.debt_amount = Math.max(0, (viol.fine_amount || 0) - viol.paid_amount);
   _violationsMap.set(vKey, viol);
 
@@ -4056,13 +4071,13 @@ function confirmPayment() {
 
   // Sync payment delta to Supabase (English Area per Step)
   const targetStuId = _selectedStudentForPayment;
-  syncTutorViolationToSheets(targetStuId, { paidDelta: amount, step: activeStep });
+  syncTutorViolationToSheets(targetStuId, { paidDelta: appliedPay, step: activeStep });
 
   document.getElementById('modal-payment')?.classList.add('hidden');
   _selectedStudentForPayment = null;
   renderFinesTable();
   renderPaymentTable();
-  showTutorToast(`Payment of ${formatCompactAmount(amount)} recorded (${_selectedPayMethod}).`, 'check-circle', 'success', 3000);
+  showTutorToast(`Payment of ${formatCompactAmount(appliedPay)} recorded (${_selectedPayMethod}).`, 'check-circle', 'success', 3000);
 }
 
 const _sheetsFinesChainByStudent = new Map();
@@ -4118,6 +4133,8 @@ async function _runSheetsFinesSync(studentId, opts = {}) {
     }
   } catch (err) {
     console.warn('[ENGLISH AREA] Supabase sync warning:', err?.message || err);
+    showTutorToast('Failed to sync English Area to cloud. Reloading latest state...', 'alert-triangle', 'warning', 3500);
+    preloadViolationsFromCloud(true);
   }
 }
 

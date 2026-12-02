@@ -3133,7 +3133,11 @@ async function _renderThemeBlueprintTab(area, words, topics, meta = {}) {
       : tpCode.replace(/^[A-Z-]+/i, '');
     const codeWithLvl = `${lvl}${thCode}${cleanNum}`;
     const codeBare = `${thCode}${cleanNum}`;
-    return classTests.find(t => (t.test_type === 'quiz' || (t.shell_code && t.shell_code.includes('TASK'))) &&
+    return classTests.find(t =>
+      (t.test_type === 'quiz' || (t.shell_code && t.shell_code.includes('TASK'))) &&
+      t.payload?.topic_code && String(t.payload.topic_code).toUpperCase() === String(tpCode || '').toUpperCase()
+    ) ||
+      classTests.find(t => (t.test_type === 'quiz' || (t.shell_code && t.shell_code.includes('TASK'))) &&
       (t.shell_code && (
         t.shell_code.toUpperCase().includes(`${codeWithLvl}-TASK`) ||
         t.shell_code.toUpperCase().includes(`${codeBare}-TASK`) ||
@@ -3151,7 +3155,11 @@ async function _renderThemeBlueprintTab(area, words, topics, meta = {}) {
     const classTests = tests.filter(t => t.class_id === classId);
     const codeWithLvl = `${lvl}${thCode}`;
     const codeBare = `${thCode}`;
-    return classTests.find(t => (t.test_type === 'exam' || (t.shell_code && t.shell_code.includes('EXAM'))) &&
+    return classTests.find(t =>
+      (t.test_type === 'exam' || (t.shell_code && t.shell_code.includes('EXAM'))) &&
+      t.payload?.theme_code && String(t.payload.theme_code).toUpperCase() === String(thCode || '').toUpperCase()
+    ) ||
+      classTests.find(t => (t.test_type === 'exam' || (t.shell_code && t.shell_code.includes('EXAM'))) &&
       (t.shell_code && (
         t.shell_code.toUpperCase().includes(`${codeWithLvl}-EXAM`) ||
         t.shell_code.toUpperCase().includes(`${codeBare}-EXAM`) ||

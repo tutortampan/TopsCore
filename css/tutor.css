@@ -2074,8 +2074,9 @@ body.theme-light .attendance-4col-table .super-hdr-divider {
 }
 
 .attendance-4col-table th.th-student-name {
-  width: auto !important;
+  width: 30% !important;
   min-width: 0 !important;
+  max-width: 30% !important;
   text-align: left !important;
   padding: 0 6px !important;
   font-size: 12px !important;
@@ -2086,9 +2087,9 @@ body.theme-light .attendance-4col-table .super-hdr-divider {
 
 /* Inverted Accent: From font to AREA (50% Opacity in Dark Mode) */
 .attendance-4col-table th.th-present {
-  width: 40px !important;
-  min-width: 40px !important;
-  max-width: 40px !important;
+  width: 15% !important;
+  min-width: 0 !important;
+  max-width: none !important;
   background: rgba(22, 163, 74, 0.5) !important;
   color: #ffffff !important;
   border-bottom: 2px solid rgba(255, 255, 255, 0.28) !important;
@@ -2097,9 +2098,9 @@ body.theme-light .attendance-4col-table .super-hdr-divider {
 }
 
 .attendance-4col-table th.th-excused {
-  width: 40px !important;
-  min-width: 40px !important;
-  max-width: 40px !important;
+  width: 15% !important;
+  min-width: 0 !important;
+  max-width: none !important;
   background: rgba(2, 132, 199, 0.5) !important;
   color: #ffffff !important;
   border-bottom: 2px solid rgba(255, 255, 255, 0.28) !important;
@@ -2108,9 +2109,9 @@ body.theme-light .attendance-4col-table .super-hdr-divider {
 }
 
 .attendance-4col-table th.th-sick {
-  width: 40px !important;
-  min-width: 40px !important;
-  max-width: 40px !important;
+  width: 15% !important;
+  min-width: 0 !important;
+  max-width: none !important;
   background: rgba(234, 88, 12, 0.5) !important;
   color: #ffffff !important;
   border-bottom: 2px solid rgba(255, 255, 255, 0.28) !important;
@@ -2119,9 +2120,9 @@ body.theme-light .attendance-4col-table .super-hdr-divider {
 }
 
 .attendance-4col-table th.th-absent {
-  width: 40px !important;
-  min-width: 40px !important;
-  max-width: 40px !important;
+  width: 15% !important;
+  min-width: 0 !important;
+  max-width: none !important;
   background: rgba(220, 38, 38, 0.5) !important;
   color: #ffffff !important;
   border-bottom: 2px solid rgba(255, 255, 255, 0.28) !important;
@@ -2156,8 +2157,9 @@ body.theme-light .attendance-4col-table .super-hdr-divider {
 }
 
 .attendance-4col-table td.td-student-name {
-  width: auto !important;
+  width: 30% !important;
   min-width: 0 !important;
+  max-width: 30% !important;
   text-align: left !important;
   padding: 0 6px !important;
   font-size: 12px !important;
@@ -2171,9 +2173,9 @@ body.theme-light .attendance-4col-table .super-hdr-divider {
 }
 
 .attendance-4col-table td.td-status-cell {
-  width: 40px !important;
-  min-width: 40px !important;
-  max-width: 40px !important;
+  width: 15% !important;
+  min-width: 0 !important;
+  max-width: none !important;
   text-align: center !important;
   padding: 0 !important;
   line-height: 30px !important;
@@ -2390,7 +2392,7 @@ body.theme-light .attendance-4col-table .super-hdr-divider {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 20px;
+  padding: 10px;
   z-index: 1000;
 }
 
@@ -2404,17 +2406,22 @@ body.theme-light .attendance-4col-table .super-hdr-divider {
   border-radius: 14px;
   width: 100%;
   max-width: 420px;
-  padding: 20px;
+  max-height: 80vh;
+  padding: 10px;
   display: flex;
   flex-direction: column;
   gap: 10px;
+  overflow: hidden;
   box-shadow: 0 10px 40px rgba(0, 0, 0, 0.8);
+  box-sizing: border-box;
 }
 
 .tutor-modal-title {
   font-size: 16px;
   font-weight: var(--fw-title);
   color: #ffffff;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -2424,47 +2431,138 @@ body.theme-light .attendance-4col-table .super-hdr-divider {
   font-size: 12px;
   color: #cbd5e1;
   line-height: 1.5;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  overflow-y: auto;
+}
+
+.modal-pay-student-name {
+  font-weight: var(--fw-title);
+  font-size: 14px;
+  color: #f8fafc;
+}
+
+.modal-pay-debt-row {
+  font-size: 12px;
+  color: #94a3b8;
+}
+
+.tutor-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+}
+
+.tutor-label {
+  font-size: 12px;
+  font-weight: var(--fw-strong);
+  color: #94a3b8;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.tutor-input {
+  width: 100%;
+  height: 40px;
+  padding: 0 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: #0f172a;
+  color: #f8fafc;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: var(--fw-strong);
+  box-sizing: border-box;
+  outline: none;
+  transition: border-color 0.15s ease;
+}
+
+.tutor-input:focus {
+  border-color: #38bdf8;
+}
+
+.mode-option-btn {
+  height: 40px;
+  padding: 0 10px;
+  border-radius: 8px;
+  border: 1.5px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.06);
+  color: #cbd5e1;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: var(--fw-title);
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.mode-option-btn.selected-regular {
+  background: rgba(56, 189, 248, 0.18);
+  border-color: #38bdf8;
+  color: #38bdf8;
 }
 
 .tutor-modal-footer {
   display: flex;
-  gap: 8px;
+  gap: 10px;
 }
 
 .btn-modal-cancel {
   flex: 1;
   height: 40px;
-  background: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: transparent;
+  border: 1.5px solid rgba(255, 255, 255, 0.25);
   border-radius: 8px;
-  color: #cbd5e1;
-  font-size: 12px;
+  color: #e2e8f0;
+  font-size: 14px;
   font-weight: var(--fw-strong);
   cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.btn-modal-cancel:hover {
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.4);
 }
 
 .btn-modal-confirm-close {
   flex: 1;
   height: 40px;
-  background: linear-gradient(135deg, var(--grade-e, #ff0000) 0%, var(--grade-e, #ff0000) 100%);
-  border: none;
+  background: transparent;
+  border: 1.5px solid var(--grade-e, #ff0000);
   border-radius: 8px;
-  color: #ffffff;
-  font-size: 12px;
+  color: var(--grade-e, #ff0000);
+  font-size: 14px;
   font-weight: var(--fw-title);
   cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.btn-modal-confirm-close:hover {
+  background: var(--grade-e, #ff0000);
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
 }
 
 .btn-modal-confirm-pay {
   flex: 1;
   height: 40px;
-  background: linear-gradient(135deg, var(--grade-a, #00c000) 0%, var(--grade-a, #00c000) 100%);
-  border: none;
+  background: transparent;
+  border: 1.5px solid var(--grade-a, #00c000);
   border-radius: 8px;
-  color: #ffffff;
-  font-size: 12px;
+  color: var(--grade-a, #00c000);
+  font-size: 14px;
   font-weight: var(--fw-title);
   cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.btn-modal-confirm-pay:hover {
+  background: var(--grade-a, #00c000);
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
 }
 
 /* Golden Standard Pop-up 04: Component/Exam Selector Modal */
@@ -3516,16 +3614,46 @@ body.theme-light .tutor-modal-body {
   color: #1e293b !important;
 }
 
+body.theme-light .modal-pay-student-name {
+  color: #0f172a !important;
+}
+
+body.theme-light .modal-pay-debt-row {
+  color: #475569 !important;
+}
+
+body.theme-light .tutor-input {
+  background: #f8fafc !important;
+  color: #0f172a !important;
+  border: 1.5px solid #cbd5e1 !important;
+}
+
+body.theme-light .tutor-input:focus {
+  border-color: #0284c7 !important;
+}
+
+body.theme-light .mode-option-btn {
+  background: #f8fafc !important;
+  border: 1.5px solid #cbd5e1 !important;
+  color: #475569 !important;
+}
+
+body.theme-light .mode-option-btn.selected-regular {
+  background: #131c31 !important;
+  border-color: #131c31 !important;
+  color: #ffffff !important;
+}
+
 body.theme-light .btn-modal-cancel {
-  background: #ffffff !important;
-  border: 1.5px solid #000000 !important;
-  color: #000000 !important;
+  background: transparent !important;
+  border: 1.5px solid #0f172a !important;
+  color: #0f172a !important;
   font-weight: var(--fw-title) !important;
 }
 
 body.theme-light .btn-modal-cancel:hover {
-  background: #f1f5f9 !important;
-  color: #000000 !important;
+  background: #0f172a !important;
+  color: #ffffff !important;
 }
 
 body.theme-light .component-selector-modal-box {
@@ -3900,9 +4028,9 @@ body.theme-light .payment-datagrid-table thead th {
 .grade-datagrid-table td.td-batch-col,
 .attendance-4col-table th.th-batch-col,
 .attendance-4col-table td.td-batch-col {
-  width: 36px !important;
-  min-width: 36px !important;
-  max-width: 36px !important;
+  width: 10% !important;
+  min-width: 0 !important;
+  max-width: 10% !important;
   text-align: center !important;
   padding: 0 2px !important;
   font-size: 12px !important;
@@ -3929,9 +4057,9 @@ body.theme-light .attendance-4col-table td.td-batch-col {
 
 .grade-datagrid-table th.th-student-name,
 .grade-datagrid-table td.td-student-name {
-  width: auto !important;
+  width: 30% !important;
   min-width: 0 !important;
-  max-width: none !important;
+  max-width: 30% !important;
   position: static !important;
   background: transparent !important;
   z-index: 6 !important;
@@ -4160,8 +4288,9 @@ body.theme-light .grade-datagrid-table thead th.th-student-name {
 /* Fines Datagrid Dedicated Proportions (Font 12px SSOT & Zero Overlap) */
 .fines-datagrid-table th.th-student-name,
 .fines-datagrid-table td.td-student-name {
-  width: auto !important;
+  width: 30% !important;
   min-width: 0 !important;
+  max-width: 30% !important;
   font-size: 12px !important;
   font-weight: var(--fw-strong) !important;
   padding: 0 6px !important;
@@ -4176,9 +4305,9 @@ body.theme-light .grade-datagrid-table thead th.th-student-name {
 
 .fines-datagrid-table th.th-fines-count,
 .fines-datagrid-table td.td-fines-count {
-  width: 82px !important;
-  min-width: 82px !important;
-  max-width: 82px !important;
+  width: 26% !important;
+  min-width: 0 !important;
+  max-width: none !important;
   text-align: center !important;
   padding: 0 4px !important;
   white-space: nowrap !important;
@@ -4186,9 +4315,9 @@ body.theme-light .grade-datagrid-table thead th.th-student-name {
 
 .fines-datagrid-table th.th-fines-amount,
 .fines-datagrid-table td.td-fines-amount {
-  width: 52px !important;
-  min-width: 52px !important;
-  max-width: 56px !important;
+  width: 17% !important;
+  min-width: 0 !important;
+  max-width: none !important;
   text-align: right !important;
   font-size: 12px !important;
   font-weight: var(--fw-strong) !important;
@@ -4199,9 +4328,9 @@ body.theme-light .grade-datagrid-table thead th.th-student-name {
 
 .fines-datagrid-table th.th-fines-paid,
 .fines-datagrid-table td.td-fines-paid {
-  width: 56px !important;
-  min-width: 56px !important;
-  max-width: 64px !important;
+  width: 17% !important;
+  min-width: 0 !important;
+  max-width: none !important;
   text-align: center !important;
   padding: 0 6px !important;
   white-space: nowrap !important;
@@ -4345,16 +4474,16 @@ body.theme-light .attendance-4col-table thead th.th-student-name {
 
 .fines-datagrid-table .th-batch-col,
 .fines-datagrid-table .td-batch-col {
-  width: 40px !important;
-  min-width: 40px !important;
-  max-width: 40px !important;
+  width: 10% !important;
+  min-width: 0 !important;
+  max-width: 10% !important;
 }
 
 .fines-datagrid-table td.td-fines-count {
   padding: 0 4px !important;
-  width: 82px !important;
-  min-width: 82px !important;
-  max-width: 82px !important;
+  width: 26% !important;
+  min-width: 0 !important;
+  max-width: none !important;
 }
 
 .fines-datagrid-table tbody tr:last-child td {
