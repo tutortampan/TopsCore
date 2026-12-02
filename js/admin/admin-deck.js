@@ -1,7 +1,6 @@
-import { adminFetchAll, formatStudentName } from '../api.js?v=20261125_v688';
-import { escHtml, showToast } from '../app.js?v=20261106_v160';
-import { getSvgIcon } from '../svg-icons.js?v=20261114_v487';
-import { getGradeColorByScore, getGradeSymbol, detectClassDiscipline } from '../grading.js?v=20261106_v160';
+import { adminFetchAll } from '../api.js?v=20261125_v688';
+import { escHtml, showToast, calcAge } from '../app.js?v=20261106_v160';
+import { getGradeColorByScore, getGradeSymbol } from '../grading.js?v=20261106_v160';
 import { getSupabase } from '../supabase.js?v=20261106_v160';
 
 // ═══════════════════════════════════════════════════════════════
@@ -491,19 +490,6 @@ function resolveRoomName(roomVal) {
   return roomVal;
 }
 
-// Calculate class duration in minutes: Storytelling = 90 mins (1.5 hrs), TOP classes = 90 mins (1.5 hrs), all others = 60 mins (1 hr)
-function getClassDefaultDurationMinutes(classCode, className = '') {
-  const code = String(classCode || '').toUpperCase();
-  const name = String(className || '').toUpperCase();
-  if (code.includes('STORY') || code.includes('STT') || name.includes('STORYTELLING') || name.includes('STORY')) {
-    return 90;
-  }
-  if (code.startsWith('EVN') || code.startsWith('SHR') || code.startsWith('TMT') || name.includes('EVNIKOM') || name.includes('SHERATON') || name.includes('TAMATA')) {
-    return 90;
-  }
-  return 60;
-}
-
 // Add minutes to time string "HH:mm" with 24-hour wrap
 function addMinutesToTime(timeStr, minutesToAdd) {
   if (!timeStr || !timeStr.includes(':')) return '—';
@@ -953,30 +939,6 @@ if (typeof window !== 'undefined' && !window._adminDeckEditModeBound) {
 
 function gradeColor(pct) { return getGradeColorByScore(pct); }
 function gradeSymbol(pct) { return getGradeSymbol(null, pct); }
-function gradeTextColor(pct) {
-  const p = Number(pct);
-  if (p >= 80 || (p >= 30 && p < 60)) return C.TEXT_DK;
-  return '#ffffff';
-}
-function fmtPct(v) { return isNaN(Number(v)) ? '—' : Math.round(Number(v)) + '%'; }
-function fmtDate(d) {
-  if (!d) return '—';
-  return new Date(d).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
-}
-
-// Calculate age from date of birth
-function calcAge(dobStr) {
-  if (!dobStr) return null;
-  const dob = new Date(dobStr);
-  if (isNaN(dob.getTime())) return null;
-  const today = new Date();
-  let age = today.getFullYear() - dob.getFullYear();
-  const m = today.getMonth() - dob.getMonth();
-  if (m < 0 || (m === 0 && today.getDate() < dob.getDate())) {
-    age--;
-  }
-  return age;
-}
 
 // Remove honorific title from full name (e.g. "Mr. Taufan Hadi Ahmad" -> "Taufan Hadi Ahmad")
 function cleanFullName(fullName) {
@@ -1004,10 +966,6 @@ function syncFacultyPhotos() {
   } catch (_) {}
 }
 syncFacultyPhotos();
-
-window._editTutorPhoto = (tutorId) => {
-  window._openEditTutorModal(tutorId);
-};
 
 // ── Master Tutor Image Compression (100% Client-Side Web-Only, Zero Supabase Quota) ──
 window._compressImageFileToDataUrl = (file, maxDim = 120, quality = 0.75) => {
@@ -1449,16 +1407,6 @@ window._saveNewRoom = () => {
 
   const modal = document.getElementById('modal-add-room');
   if (modal) modal.remove();
-  if (typeof window._rerenderDashboardView === 'function') {
-    window._rerenderDashboardView();
-  }
-};
-
-window._deleteRoom = (roomCode) => {
-  const tab = _currentDashboardTab || 'CEC';
-  if (!confirm(`Are you sure you want to delete room "${roomCode}"?`)) return;
-  _roomsDirectory[tab] = (_roomsDirectory[tab] || []).filter(r => r.code !== roomCode);
-  saveRoomsDirectory();
   if (typeof window._rerenderDashboardView === 'function') {
     window._rerenderDashboardView();
   }
@@ -2080,7 +2028,7 @@ export async function renderDashboard(container) {
               </thead>
               <tbody>
                 ${currentClasses.map((item, idx) => {
-                  const lvlStr = item.level === 0 ? '—' : item.level === 1 ? '1st' : item.level === 2 ? '2nd' : '3rd';
+                  const lvlStr = item.level === 0 ? '0' : item.level === 1 ? '1st' : item.level === 2 ? '2nd' : '3rd';
                   const cCode = canonicalizeClassCode(item.code);
                   const clsMode = getClassMode(item.code);
                   const assignedTutorId = _classTutorMap[item.code] || _classTutorMap[cCode];
@@ -2295,7 +2243,7 @@ export async function renderDashboard(container) {
                     <th colspan="3" class="super-hdr super-hdr-divider" style="text-align:center;color:var(--admin-text-main, #f8fafc);">DEMOGRAPHIC</th>
                     <th colspan="1" class="super-hdr" style="text-align:center;color:#a5b4fc;">ACTION</th>
                   </tr>
-                  <tr class="datagrid-sub-header-row" style="height:20px;">
+                  <tr class="datagrid-sub-header-row" style="height:30px;">
                     <th style="padding:0 4px;text-align:left;width:52px;white-space:nowrap;">CODE</th>
                     <th style="padding:0 4px;text-align:center;width:32px;white-space:nowrap;">PIC</th>
                     <th class="super-hdr-divider" style="padding:0 6px;text-align:left;min-width:160px;white-space:nowrap;">NAME</th>
@@ -2518,7 +2466,7 @@ export async function renderDashboard(container) {
                   }).join('')}
                 </tbody>
                 <tfoot style="flex-shrink:0;background:var(--admin-bg-card, #0f172a);border-top:1px solid rgba(255,255,255,0.15);display:table;width:100%;table-layout:fixed;">
-                  <tr style="height:20px;">
+                  <tr style="height:40px;">
                     <td style="padding:1px 6px;text-align:left;font-weight:800;font-size: 12px;color:var(--admin-text-muted, #94a3b8);width:55px;text-transform:uppercase;">TOTAL</td>
                     <td style="padding:1px 2px;text-align:center;font-weight:700;font-size:12px;color:#38bdf8;width:32px;font-variant-numeric:tabular-nums;">${sumL1}</td>
                     <td style="padding:1px 2px;text-align:center;font-weight:700;font-size:12px;color:#38bdf8;width:32px;font-variant-numeric:tabular-nums;">${sumL2}</td>

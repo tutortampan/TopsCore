@@ -1,7 +1,7 @@
 // TOPS CORE — API Module (Stabilized & Synchronized)
 // Centralized server & database interface for TOPS CORE LMS.
 import { getSupabase, SUPABASE_URL, callEdgeFunction, isEdgeFunctionOffline, markEdgeFunctionOffline } from './supabase.js?v=20261106_v160';
-import { evaluateAnswer, calculatePercentage, isPassing, calculateGrade, calculateOverallStudentScore, parseCorrectAnswers, stripHyphens, TOPSCORE_COLORS, getEvaluationColor, GRADE_PALETTE, INSTITUTION_GRADING_SCALES, getGradeColor, getGradeColorByScore, getInvertedGradeColor, getScoreColor, getGradeSymbol, getGradeTheme, formatGradeBadgeHtml, isExam, isWeeklyExam, isPretest, isVocabQuiz, isNoRepetitionTest, computeMilestoneExamMastery, validateDescriptionSentence, classifyAdjective, ADJECTIVE_CATEGORIES, detectClassDiscipline, isVocabularyClass, resolveTaskRepTargets, resolveTestCapabilities } from './grading.js?v=20261127_v692';
+import { evaluateAnswer, calculatePercentage, isPassing, resolveDynamicTier, getDynamicScoreColor, calculateGrade, calculateOverallStudentScore, parseCorrectAnswers, stripHyphens, TOPSCORE_COLORS, getEvaluationColor, GRADE_PALETTE, INSTITUTION_GRADING_SCALES, getGradeColor, getGradeColorByScore, getInvertedGradeColor, getScoreColor, getGradeSymbol, getGradeTheme, formatGradeBadgeHtml, isExam, isWeeklyExam, isPretest, isVocabQuiz, isNoRepetitionTest, computeMilestoneExamMastery, validateDescriptionSentence, classifyAdjective, ADJECTIVE_CATEGORIES, detectClassDiscipline, isVocabularyClass, resolveTaskRepTargets, resolveTestCapabilities } from './grading.js?v=20261202_v703';
 import { stripHonorific, getStudentInitial } from './utils/avatar-engine.js?v=20261106_v160';
 import { escapeHtml, escHtml, showToast } from './app.js?v=20261106_v160';
 
@@ -9,7 +9,7 @@ export function getGrade(pct, options) {
   return calculateGrade(pct, options);
 }
 
-export { evaluateAnswer, calculatePercentage, isPassing, calculateGrade, calculateOverallStudentScore, parseCorrectAnswers, stripHyphens, TOPSCORE_COLORS, getEvaluationColor, GRADE_PALETTE, INSTITUTION_GRADING_SCALES, getGradeColor, getGradeColorByScore, getInvertedGradeColor, getScoreColor, getGradeSymbol, getGradeTheme, formatGradeBadgeHtml, isExam, isWeeklyExam, isPretest, isVocabQuiz, isNoRepetitionTest, computeMilestoneExamMastery, validateDescriptionSentence, classifyAdjective, ADJECTIVE_CATEGORIES, detectClassDiscipline, isVocabularyClass, resolveTaskRepTargets, callEdgeFunction, stripHonorific, getStudentInitial, escapeHtml, escHtml, showToast };
+export { evaluateAnswer, calculatePercentage, isPassing, resolveDynamicTier, getDynamicScoreColor, calculateGrade, calculateOverallStudentScore, parseCorrectAnswers, stripHyphens, TOPSCORE_COLORS, getEvaluationColor, GRADE_PALETTE, INSTITUTION_GRADING_SCALES, getGradeColor, getGradeColorByScore, getInvertedGradeColor, getScoreColor, getGradeSymbol, getGradeTheme, formatGradeBadgeHtml, isExam, isWeeklyExam, isPretest, isVocabQuiz, isNoRepetitionTest, computeMilestoneExamMastery, validateDescriptionSentence, classifyAdjective, ADJECTIVE_CATEGORIES, detectClassDiscipline, isVocabularyClass, resolveTaskRepTargets, callEdgeFunction, stripHonorific, getStudentInitial, escapeHtml, escHtml, showToast };
 
 // ============================================================
 // AUTH / LOGIN & UTILITIES
@@ -118,37 +118,6 @@ export function normalizeStudentNameForMatch(name) {
   if (!name) return '';
   const stripped = stripHonorific(name);
   return stripped.toLowerCase().replace(/\s+/g, ' ').trim();
-}
-
-/**
- * Dual-Tier Institution Identity Architecture Helpers (SSOT per DECISION-076 & AGENTS.md §1.5)
- * Tier 1: Shortcode (CEC / TOP) for dense workstation tables, metadata, SKU, compact badges.
- * Tier 2: Fullname (Cake English Course / Top Occupational Program) for profile cards, certificates, modal headers.
- */
-export function getInstitutionShortcode(inst) {
-  if (!inst) return '—';
-  if (typeof inst === 'string') {
-    const s = inst.trim().toUpperCase();
-    if (s.includes('CAKE') || s === 'CEC') return 'CEC';
-    if (s.includes('TOP') || s.includes('OCCUPATIONAL') || s.includes('OPTIMAL')) return 'TOP';
-    return inst;
-  }
-  if (inst.code) return inst.code.toUpperCase();
-  if (inst.name) return getInstitutionShortcode(inst.name);
-  return '—';
-}
-
-export function getInstitutionFullname(inst) {
-  if (!inst) return '—';
-  if (typeof inst === 'string') {
-    const s = inst.trim().toUpperCase();
-    if (s === 'CEC' || s.includes('CAKE')) return 'Cake English Course';
-    if (s === 'TOP' || s.includes('OCCUPATIONAL') || s.includes('OPTIMAL')) return 'Top Occupational Program';
-    return inst;
-  }
-  if (inst.code === 'CEC' || (inst.name && inst.name.toUpperCase().includes('CAKE'))) return 'Cake English Course';
-  if (inst.code === 'TOP' || (inst.name && (inst.name.toUpperCase().includes('OCCUPATIONAL') || inst.name.toUpperCase().includes('TOP')))) return 'Top Occupational Program';
-  return inst.name || inst.code || '—';
 }
 
 // Tiered cultural/religious/nobility title & common name detectors
@@ -758,16 +727,6 @@ function _readMasterStorage(cacheKey) {
   return null;
 }
 
-export function refreshWeeklyDeviceCache() {
-  _clearMasterStorage();
-  _apiCache.clear();
-  clearAdminCache();
-  console.log('[TopsCore] Weekly device cache successfully refreshed!');
-}
-if (typeof window !== 'undefined') {
-  window.refreshWeeklyDeviceCache = refreshWeeklyDeviceCache;
-}
-
 function _writeMasterStorage(cacheKey, data) {
   try {
     const storage = _getPersistentStorage();
@@ -1133,8 +1092,6 @@ export async function updateStudentPin(studentId, oldPin, newPin) {
   return { success: true };
 }
 
-export const changePin = updateStudentPin;
-
 export async function updateStudentGender(studentId, gender) {
   const g = (gender || '').toLowerCase().trim();
   if (g !== 'male' && g !== 'female') {
@@ -1148,22 +1105,6 @@ export async function updateStudentGender(studentId, gender) {
 
   if (error) throw error;
   return { success: true, gender: g };
-}
-
-export async function updateStudentBirthday(studentId, birthDate) {
-  if (!birthDate) throw new Error('Birth date is required');
-  const sb = await getSupabase();
-  const { error } = await sb.from('students').update({ birth_date: birthDate, updated_at: new Date().toISOString() }).eq('id', studentId);
-  if (error) throw error;
-  return { success: true };
-}
-
-export async function updateStudentEducation(studentId, educationLevel) {
-  if (!educationLevel) throw new Error('Education level is required');
-  const sb = await getSupabase();
-  const { error } = await sb.from('students').update({ education: educationLevel, updated_at: new Date().toISOString() }).eq('id', studentId);
-  if (error) throw error;
-  return { success: true };
 }
 
 export async function uploadStudentPhoto(studentId, photoBase64OrUrl) {
@@ -1339,17 +1280,6 @@ export async function fetchStudentClasses(programId, institutionId, levelId = nu
   return [];
 }
 
-export async function fetchLevels(classId) {
-  return withCache('levels', async () => {
-    const sb = await getSupabase();
-    const { data, error } = await sb.from('levels')
-      .select('id, name, level_number')
-      .order('level_number');
-    if (error) throw error;
-    return data;
-  });
-}
-
 export async function fetchStudentProgress(studentId) {
   const sb = await getSupabase();
   const { data, error } = await sb
@@ -1361,44 +1291,6 @@ export async function fetchStudentProgress(studentId) {
     return [];
   }
   return data || [];
-}
-
-export async function fetchTestsForStudentClass(programId, classId, institutionId, levelId) {
-  const sb = await getSupabase();
-  let query = sb.from('tests')
-    .select('id, title, shell_code, payload, module_id, display_name, test_subtype, test_type, class_id, level_id, display_order, status, minimum_required_score, prerequisite_test_id, working_duration_minutes, schedule_mode, levels(id, name, level_number)')
-    .eq('class_id', classId)
-    .eq('status', 'PUBLISHED')
-    .is('deleted_at', null)
-    .order('display_order', { ascending: true });
-
-  const { data, error } = await query;
-
-  if (error) {
-    console.warn('fetchTestsForStudentClass notice:', error.message);
-    return [];
-  }
-
-  let results = (data || []).map(a => ({
-    ...a,
-    prerequisite_id: a.prerequisite_test_id || a.prerequisite_id,
-    prerequisite_test_id: a.prerequisite_test_id || a.prerequisite_id
-  }));
-
-  if (levelId) {
-    const { data: lvlData } = await sb.from('levels').select('level_number').eq('id', levelId).single();
-    if (lvlData && typeof lvlData.level_number === 'number') {
-      const maxLvl = lvlData.level_number;
-      // Alumni (Level 0) has Universal Access to all published tests in their program
-      if (maxLvl > 0) {
-        results = results.filter(a => !a.levels || typeof a.levels.level_number !== 'number' || a.levels.level_number <= maxLvl);
-      }
-    } else {
-      results = results.filter(a => a.level_id === levelId);
-    }
-  }
-
-  return results;
 }
 
 export async function fetchTestsForStudentLevel(programId, levelId, institutionId) {
@@ -1784,295 +1676,6 @@ export async function updateTestPassingScore(testId, newScore) {
   clearAdminCache('tests');
   clearAdminCache('vocabulary_vault');
   return { success: true, newScore: validScore };
-}
-
-/**
- * Authoritative Class Discipline Governance Architecture (SSOT)
- * Provides centralized configuration for each class discipline.
- */
-export const DEFAULT_DISCIPLINE_GOVERNANCE = {
-  VOCABULARY: {
-    discipline: 'VOCABULARY',
-    name: 'Vocabulary',
-    engineFamily: 'Vocabulary Mastery Modules',
-    badge: 'Tiered Discipline',
-    isTiered: true,
-    levels: ['1st Level', '2nd Level', '3rd Level', 'Non-Level'],
-    taskRepetitions: 7,
-    taskMinScore: 70,
-    examMinScore: 60,
-    taskDuration: 11,
-    examDuration: 54,
-    numThemes: 4,
-    wordsPacing: {
-      written: 15,
-      selection: 10,
-      spoken: 10
-    },
-    phrasesPacing: {
-      written: 25,
-      selection: 10,
-      spoken: 20
-    },
-    exclusiveModules: [
-      'Recognition Module',
-      'Spoken Module',
-      'Written Module'
-    ],
-    levelRules: {
-      LEVEL_1: {
-        levelNumber: 1,
-        name: '1st Level',
-        sku: 'CAMP-1VOCAB',
-        scope: 'Words & Phrases',
-        scopeShort: 'Words & Phrases',
-        taskRepetitions: 14,
-        wordsReps: 7,
-        phrasesReps: 7,
-        numThemes: 4,
-        numTopics: 16,
-        engine: 'Vocabulary Mastery Modules',
-        modules: ['Recognition Module', 'Spoken Module', 'Written Module'],
-        taskMinScore: 70,
-        examMinScore: 60,
-        taskDuration: 11,
-        examDuration: 54,
-        description: 'Basic Vocabulary · Dual Repetition 7×7 (7 Words + 7 Phrases = 14 reps)'
-      },
-      LEVEL_2: {
-        levelNumber: 2,
-        name: '2nd Level',
-        sku: 'CAMP-2VOCAB',
-        scope: '100% Words Only',
-        scopeShort: '100% Words Only',
-        taskRepetitions: 7,
-        wordsReps: 7,
-        phrasesReps: 0,
-        numThemes: 4,
-        numTopics: 16,
-        engine: 'Vocabulary Mastery Modules',
-        modules: ['Recognition Module', 'Spoken Module', 'Written Module'],
-        taskMinScore: 70,
-        examMinScore: 60,
-        taskDuration: 11,
-        examDuration: 54,
-        description: '100% Words Only (Zero-Phrases SSOT per § 2.7.1) · 7 Words Repetitions'
-      },
-      LEVEL_3: {
-        levelNumber: 3,
-        name: '3rd Level',
-        sku: 'CAMP-3VOCAB',
-        scope: 'Words & Phrases',
-        scopeShort: 'Words & Phrases',
-        taskRepetitions: 14,
-        wordsReps: 7,
-        phrasesReps: 7,
-        numThemes: 4,
-        numTopics: 16,
-        engine: 'Vocabulary Mastery Modules',
-        modules: ['Recognition Module', 'Spoken Module', 'Written Module'],
-        taskMinScore: 70,
-        examMinScore: 60,
-        taskDuration: 11,
-        examDuration: 54,
-        description: 'Unified Topic Package · 7×7 Repetitive Mastery (7 Words + 7 Phrases = 14 reps)'
-      },
-      NON_LEVEL: {
-        levelNumber: 0,
-        name: 'Non-Level',
-        sku: 'EVNK-VOCAB, SHRT-VOCAB, TPTC-VOCAB',
-        scope: '100% Words Only',
-        scopeShort: '100% Words Only',
-        taskRepetitions: 7,
-        wordsReps: 7,
-        phrasesReps: 0,
-        numThemes: 4,
-        numTopics: 16,
-        engine: 'Vocabulary Mastery Modules',
-        modules: ['Recognition Module', 'Spoken Module', 'Written Module'],
-        taskMinScore: 70,
-        examMinScore: 60,
-        taskDuration: 11,
-        examDuration: 54,
-        description: 'Single-Tier Institutional Curriculum · 100% Words Only (Zero Phrases SSOT) · Configurable 1–7 Repetitions'
-      }
-    },
-    dataSource: 'vocabulary_vault',
-    dataSourceLabel: 'Vocabulary Vault (Direct DB Link)',
-    description: 'One continuous tiered discipline sharing identical systemic rules across all levels: 7×7 repetitive mastery, 4 themes (A–D), and exclusive Vocabulary Vault data binding.'
-  },
-  BASIC_ENGLISH: {
-    discipline: 'BASIC_ENGLISH',
-    name: 'Basic English',
-    badge: 'Foundation Discipline',
-    isTiered: false,
-    levels: ['1st Level', 'Foundation'],
-    taskRepetitions: 1,
-    taskMinScore: 60,
-    examMinScore: 60,
-    taskDuration: 15,
-    examDuration: 40,
-    numThemes: 1,
-    exclusiveModules: ['BASIC-M1-DESC (Point & Speak Photo Description)'],
-    dataSource: 'grammar_demonstratives',
-    dataSourceLabel: 'Demonstrative & Adjective Grammar Matrix',
-    description: 'Dedicated demonstrative grammar rules (THIS, THAT, THESE, THOSE), adjective ordering, and camera photo capture evaluation engine.'
-  },
-  SPEAKING: {
-    discipline: 'SPEAKING',
-    name: 'Speaking',
-    badge: 'Oral Performance Discipline',
-    isTiered: true,
-    levels: ['2nd Level', '3rd Level'],
-    taskRepetitions: 1,
-    taskMinScore: 60,
-    examMinScore: 60,
-    taskDuration: 15,
-    examDuration: 30,
-    numThemes: 2,
-    exclusiveModules: ['SPEAK-M5-ORAL (Public Speaking Performance)', 'SPEAK-M7-DIALOGUE (Interactive Conversational)'],
-    dataSource: 'speaking_prompts',
-    dataSourceLabel: 'Oral Topic Prompts & Speech Rubrics',
-    description: 'Oral speech presentation, pronunciation clarity, fluency pacing, and conversational dialogue scoring.'
-  },
-  STORYTELLING: {
-    discipline: 'STORYTELLING',
-    name: 'Storytelling',
-    badge: 'Narrative Literature Discipline',
-    isTiered: true,
-    levels: ['1st Level', '2nd Level'],
-    taskRepetitions: 1,
-    taskMinScore: 60,
-    examMinScore: 60,
-    taskDuration: 15,
-    examDuration: 30,
-    numThemes: 2,
-    exclusiveModules: ['STORY-M6-NARRATIVE (Story Reading & Comprehension)'],
-    dataSource: 'narrative_texts',
-    dataSourceLabel: 'Narrative Story Passages & Comprehension Banks',
-    description: 'Story narrative comprehension, character dialogue, plot sequencing, and monologue retelling.'
-  }
-};
-
-export async function fetchDisciplineGovernance(disciplineKey = 'VOCABULARY') {
-  const disc = String(disciplineKey || 'VOCABULARY').toUpperCase();
-  const defaultObj = DEFAULT_DISCIPLINE_GOVERNANCE[disc] || DEFAULT_DISCIPLINE_GOVERNANCE.VOCABULARY;
-  const sb = await getSupabase();
-  const cacheKey = `topscore_disc_gov_${disc}`;
-
-  try {
-    const local = localStorage.getItem(cacheKey);
-    if (local) {
-      try { return { ...defaultObj, ...JSON.parse(local) }; } catch (_) {}
-    }
-  } catch (_) {}
-
-  try {
-    const { data, error } = await sb.from('site_settings')
-      .select('key, value')
-      .eq('key', `discipline_rules_${disc}`)
-      .maybeSingle();
-
-    if (!error && data && data.value) {
-      const parsed = typeof data.value === 'string' ? JSON.parse(data.value) : data.value;
-      const merged = { ...defaultObj, ...parsed };
-      try { localStorage.setItem(cacheKey, JSON.stringify(merged)); } catch (_) {}
-      return merged;
-    }
-  } catch (err) {
-    console.warn('[fetchDisciplineGovernance] Error:', err?.message || err);
-  }
-
-  return defaultObj;
-}
-
-export async function saveDisciplineGovernance(disciplineKey, updates = {}) {
-  const disc = String(disciplineKey || 'VOCABULARY').toUpperCase();
-  const defaultObj = DEFAULT_DISCIPLINE_GOVERNANCE[disc] || DEFAULT_DISCIPLINE_GOVERNANCE.VOCABULARY;
-  const merged = { ...defaultObj, ...updates, discipline: disc };
-  const payloadStr = JSON.stringify(merged);
-  const sb = await getSupabase();
-
-  try {
-    localStorage.setItem(`topscore_disc_gov_${disc}`, payloadStr);
-  } catch (_) {}
-
-  try {
-    const { error } = await sb.from('site_settings').upsert({
-      key: `discipline_rules_${disc}`,
-      value: payloadStr,
-      updated_at: new Date().toISOString()
-    }, { onConflict: 'key' });
-
-    if (error) throw error;
-  } catch (err) {
-    console.warn('[saveDisciplineGovernance] Error:', err?.message || err);
-    throw err;
-  }
-
-  return { success: true, data: merged };
-}
-
-/**
- * Fetches pass counts for tasks completed by a student.
- * Dynamically evaluates against class-configured task repetitions and minimum score.
- *
- * @param {string} studentId
- * @param {string|null} classId
- * @returns {Promise<Record<string, number>>} Map of test_id -> passCount
- */
-export async function fetchStudentTaskPassCounts(studentId, classId = null) {
-  if (!studentId) return {};
-  const sb = await getSupabase();
-  const testSettings = await fetchClassTestSettings(classId);
-  const targetReps = Number(testSettings?.taskRepetitions) || 7;
-  const taskMinScore = Number(testSettings?.taskMinScore) || 50;
-
-  let query = sb.from('attempts')
-    .select('test_id, percentage, effective_score, score, status, is_forgiven, tests!inner(id, class_id, test_type, category, test_subtype, minimum_required_score, payload)')
-    .eq('student_id', studentId)
-    .in('status', ['submitted', 'auto_submitted', 'evaluated', 'SUBMITTED', 'AUTO_SUBMITTED', 'EVALUATED']);
-
-  if (classId) {
-    query = query.eq('tests.class_id', classId);
-  }
-
-  const { data, error } = await query;
-  if (error || !data) {
-    // Fallback: fetch attempts directly without inner join
-    const { data: fallbackAtts } = await sb.from('attempts')
-      .select('test_id, percentage, effective_score, score, status, is_forgiven')
-      .eq('student_id', studentId)
-      .in('status', ['submitted', 'auto_submitted', 'evaluated', 'SUBMITTED', 'AUTO_SUBMITTED', 'EVALUATED']);
-    const passCounts = {};
-    for (const a of (fallbackAtts || [])) {
-      if (!a.test_id) continue;
-      if (a.is_forgiven) {
-        passCounts[a.test_id] = Math.max(passCounts[a.test_id] || 0, targetReps);
-      } else {
-        const pct = a.effective_score != null ? Number(a.effective_score) : parseFloat(a.percentage ?? a.score ?? 0);
-        if (pct >= taskMinScore) {
-          passCounts[a.test_id] = (passCounts[a.test_id] || 0) + 1;
-        }
-      }
-    }
-    return passCounts;
-  }
-
-  const passCounts = {};
-  for (const a of data) {
-    if (!a.test_id) continue;
-    if (a.is_forgiven) {
-      passCounts[a.test_id] = Math.max(passCounts[a.test_id] || 0, targetReps);
-    } else {
-      const minReq = Number(a.tests?.minimum_required_score || a.tests?.payload?.min_score || taskMinScore);
-      const pct = a.effective_score != null ? Number(a.effective_score) : parseFloat(a.percentage ?? a.score ?? 0);
-      if (pct >= minReq) {
-        passCounts[a.test_id] = (passCounts[a.test_id] || 0) + 1;
-      }
-    }
-  }
-  return passCounts;
 }
 
 // ============================================================
@@ -3486,17 +3089,6 @@ export async function startTest(studentId, testId) {
   });
 }
 
-/** ALIAS KRUSIAL: Mencegah SyntaxError crash di test.html */
-export const startTEST = startTest;
-
-export async function saveAnswer(attemptAnswerId, studentAnswer) {
-  const sb = await getSupabase();
-  const { error } = await sb.from('attempt_answers')
-    .update({ student_answer: studentAnswer, updated_at: new Date().toISOString() })
-    .eq('id', attemptAnswerId);
-  if (error) throw error;
-}
-
 export async function submitTest(attemptId, answersMap, options = {}) {
   const targetStatus = options?.status || 'submitted';
   let result = null;
@@ -4181,33 +3773,6 @@ export async function adminHardDelete(table, id) {
   clearAdminCache(normTable);
 }
 
-export async function recalculateBestScore(studentId, testId) {
-  const sb = await getSupabase();
-  const { data: attempts, error } = await sb.from('attempts')
-    .select('id, score, percentage, created_at')
-    .eq('student_id', studentId)
-    .eq('test_id', testId)
-    .in('status', ['submitted', 'auto_submitted'])
-    .order('percentage', { ascending: false })
-    .order('created_at', { ascending: false });
-
-  if (error || !attempts || !attempts.length) return null;
-
-  // Safe in-memory sort by percentage DESC, then created_at DESC
-  attempts.sort((a, b) => {
-    const scoreA = Number(a.percentage || 0);
-    const scoreB = Number(b.percentage || 0);
-    if (scoreB !== scoreA) return scoreB - scoreA;
-    return new Date(b.created_at || 0).getTime() - new Date(a.created_at || 0).getTime();
-  });
-
-  const bestAttemptId = attempts[0].id;
-  for (const a of attempts) {
-    await sb.from('attempts').update({ is_best_score: a.id === bestAttemptId }).eq('id', a.id);
-  }
-  return attempts[0];
-}
-
 export async function logCheatingEvent(studentId, testId, action, detail) {
   // Client-Side Telemetry Lock: Never spam Supabase audit_logs with tab-switch / blur events.
   // Warning overlays, strikes (1-10), and auto-submit penalty run 100% in-browser via test.js.
@@ -4270,11 +3835,6 @@ export async function fetchTests(filters = {}) {
   return [];
 }
 
-export async function fetchAssignments(filters = {}) {
-  // Legacy stub: Test assignment is level-centric & automatic (AGENTS.md 2.5)
-  return [];
-}
-
 // ============================================================
 // ALIAS BERSIH UNTUK ADMIN COMPATIBILITY
 // ============================================================
@@ -4287,10 +3847,6 @@ export async function publishTestDefinition(id) {
 }
 
 
-
-export async function createTestInstance(payload) {
-  return null; // Deprecated
-}
 
 
 
@@ -4491,19 +4047,6 @@ export async function mergeStudentPair(keepId, removeId) {
   return { merged: true, kept: keepId, removed: removeId };
 }
 
-export async function mergeDuplicateStudents(duplicateGroups) {
-  const results = [];
-  for (const group of (duplicateGroups || [])) {
-    if (!group || group.length < 2) continue;
-    const [keep, ...rest] = group;
-    for (const dup of rest) {
-      const r = await mergeStudentPair(keep.id, dup.id);
-      results.push(r);
-    }
-  }
-  return results;
-}
-
 // --- Duplicate question detection & resequencing (Legacy Stubs) ---
 export async function detectDuplicateQuestions(testId) {
   return { totalSameTestDupCount: 0, sameTestDuplicates: [], sameTestOrderConflicts: [], crossTestDuplicates: [] };
@@ -4555,10 +4098,6 @@ export async function fetchClasses(institutionId) {
   return await adminFetchAll('classes', '*', institutionId ? { institution_id: institutionId } : {});
 }
 
-export async function fetchGlobalClasses(institutionId) {
-  return await fetchClasses(institutionId);
-}
-
 export async function fetchTopics(classId) {
   const sb = await getSupabase();
   // Include class name join so UI can display it without a second query
@@ -4573,52 +4112,8 @@ export async function createTopic(payload) {
   return await adminInsert('topics', payload);
 }
 
-export async function updateTopic(id, payload) {
-  return await adminUpdate('topics', id, payload);
-}
-
-export async function deleteTopic(id) {
-  return await adminSoftDelete('topics', id);
-}
-
-// --- Word types (validation dictionary) ---
-export async function fetchWordTypes(classId) {
-  const sb = await getSupabase();
-  // word_types table has no deleted_at, order by name column
-  let query = sb.from('word_types').select('id, name, is_active, class_id').order('name');
-  if (classId) query = query.eq('class_id', classId);
-  const { data, error } = await query;
-  if (error) throw error;
-  return data || [];
-}
-
-export async function createWordType(payload) {
-  return await adminInsert('word_types', payload);
-}
-
-export async function toggleWordType(id, isActive) {
-  const sb = await getSupabase();
-  const { error } = await sb.from('word_types').update({ is_active: isActive }).eq('id', id);
-  if (error) throw error;
-}
-
 // --- Question bank (Unified into Vocabulary Vault) ---
 export async function fetchCentralQuestions(filters = {}) { return []; }
-export async function createCentralQuestion(payload) { return null; }
-export async function updateCentralQuestion(id, payload) { return null; }
-export async function deleteCentralQuestion(id) { return null; }
-
-export async function getTestQuestions(testOrId) {
-  if (!testOrId) return [];
-  if (typeof testOrId === 'object' && testOrId.payload?.questions) {
-    return testOrId.payload.questions;
-  }
-  const sb = await getSupabase();
-  const testId = typeof testOrId === 'string' ? testOrId : testOrId?.id;
-  if (!testId) return [];
-  const { data } = await sb.from('tests').select('payload').eq('id', testId).single();
-  return data?.payload?.questions || [];
-}
 
 // --- Test definitions (admin CRUD) ---
 export async function fetchTestDefinitions(filters = {}) {
@@ -4629,10 +4124,6 @@ export async function fetchTestDefinitions(filters = {}) {
   const { data, error } = await query.order('created_at', { ascending: false });
   if (error) throw error;
   return data || [];
-}
-
-export async function createTestDefinition(payload) {
-  return await adminInsert('tests', payload);
 }
 
 export async function reorderTest(testId, newOrder, classId) {
@@ -4665,29 +4156,7 @@ export async function updateTestWithTopics(id, payload, topicIds = []) {
   return await adminUpdate('tests', id, { ...payload, updated_at: new Date().toISOString() });
 }
 
-// --- Legacy Stubs for Deprecated Scheduling ---
-export async function fetchTestInstances(filters = {}) { return []; }
 export async function fetchClassInstances(filters = {}) { return []; }
-export async function fetchClassInstanceRoster(instanceId) { return []; }
-export async function addAdditionalMember(instanceId, studentId) { return null; }
-export async function fetchClassMeetings(filters = {}) { return []; }
-
-export async function invokeAIEvaluation(payload) {
-  return await callEdgeFunction('evaluate-test', payload);
-}
-
-export async function fetchTestResultsFromDB(filters = {}) {
-  const sb = await getSupabase();
-  let query = sb.from('attempts')
-    .select('id, student_id, test_id, score, percentage, grade, status, started_at, submitted_at, is_best_score, students(name), tests(title, classes(name))')
-    .in('status', ['submitted', 'auto_submitted']);
-  if (filters.test_id) query = query.eq('test_id', filters.test_id);
-  if (filters.student_id) query = query.eq('student_id', filters.student_id);
-  const { data, error } = await query.order('submitted_at', { ascending: false });
-  if (error) throw error;
-  return data || [];
-}
-
 // ============================================================
 // VOCABULARY VAULT — Server Time & WITA Sync
 // ============================================================
@@ -4871,42 +4340,6 @@ export async function fetchVaultTopics(targetLevelNum = null, programId = null) 
   if (error) throw error;
   const topics = [...new Set((data || []).map(r => r.topic).filter(Boolean))];
   return topics.sort((a, b) => a.localeCompare(b));
-}
-
-// Bulk-move all words belonging to the given topic names to a new target level
-export async function moveVaultTopicsToLevel(topicNames, targetLevel) {
-  if (!topicNames?.length) throw new Error('No topics selected.');
-  const sb = await getSupabase();
-  const { error } = await sb
-    .from('vocabulary_vault')
-    .update({ target_level: parseInt(targetLevel, 10) })
-    .in('topic', topicNames)
-    ;
-  if (error) throw error;
-}
-
-export async function fetchVaultStats() {
-  const sb = await getSupabase();
-  const { data, error } = await sb.from('vocabulary_vault')
-    .select('target_level, topic')
-    .is('deleted_at', null);
-  if (error) throw error;
-
-  const stats = {};
-  for (const row of (data || [])) {
-    const lvl = row.target_level || 1;
-    if (!stats[lvl]) {
-      stats[lvl] = { total_words: 0, unique_topics: new Set() };
-    }
-    stats[lvl].total_words++;
-    if (row.topic) stats[lvl].unique_topics.add(row.topic);
-  }
-
-  for (const lvl in stats) {
-    stats[lvl].topics_count = stats[lvl].unique_topics.size;
-    delete stats[lvl].unique_topics;
-  }
-  return stats;
 }
 
 export async function checkVaultDuplicates(newRows, existingVaultWords = null) {
@@ -5129,32 +4562,6 @@ export async function importVaultWords(rows, resolutionMap = {}, onProgress = nu
 }
 
 
-export async function mergeVaultDuplicates(groups) {
-  const sb = await getSupabase();
-  for (const group of groups) {
-    const primary = group[0];
-    const others = group.slice(1);
-
-    let allEnglish = [];
-    for (const w of group) {
-      allEnglish.push(...(w.english || '').split(/\s*[/;|]\s*/).map(s => s.trim()).filter(Boolean));
-    }
-    const mergedEnglish = [...new Set(allEnglish)].join(' / ');
-
-    const { error: updErr } = await sb.from('vocabulary_vault').update({
-      english: mergedEnglish,
-      updated_at: new Date().toISOString()
-    }).eq('id', primary.id);
-    if (updErr) throw updErr;
-
-    for (const o of others) {
-      await sb.from('vocabulary_vault').update({ deleted_at: new Date().toISOString() }).eq('id', o.id);
-    }
-  }
-  clearApiCache('vault');
-  return true;
-}
-
 export async function deleteVaultWord(id) {
   const sb = await getSupabase();
   const { error } = await sb.from('vocabulary_vault').update({ deleted_at: new Date().toISOString() }).eq('id', id);
@@ -5187,17 +4594,6 @@ export async function renameVaultTopic(oldTopic, newTopic) {
   const { error } = await sb.from('vocabulary_vault')
     .update({ topic: newTopic, updated_at: new Date().toISOString() })
     .eq('topic', oldTopic)
-    .is('deleted_at', null);
-  if (error) throw error;
-  clearApiCache('vault');
-  return true;
-}
-
-export async function renameVaultTheme(oldTheme, newTheme) {
-  const sb = await getSupabase();
-  const { error } = await sb.from('vocabulary_vault')
-    .update({ theme: newTheme, updated_at: new Date().toISOString() })
-    .eq('theme', oldTheme)
     .is('deleted_at', null);
   if (error) throw error;
   clearApiCache('vault');
@@ -5367,22 +4763,6 @@ export async function updateVaultTopicCodeCascade(oldCode, newCode, targetLevel 
   if (topic) query = query.ilike('topic', String(topic || '').trim());
   else if (oldCode) query = query.eq('topic_code', oldCode);
   if (targetLevel !== null && targetLevel !== undefined) query = query.eq('target_level', targetLevel);
-  if (themeCode) query = query.eq('theme_code', themeCode);
-  const { error } = await query;
-  if (error) throw error;
-  clearApiCache('vault');
-  return true;
-}
-
-export async function updateVaultTopicLevelCascade(topic, oldLevel, newLevel, themeCode = null) {
-  const sb = await getSupabase();
-  const parsedOld = (oldLevel !== null && oldLevel !== undefined) ? Number(oldLevel) : null;
-  const parsedNew = (newLevel !== null && newLevel !== undefined) ? Number(newLevel) : null;
-  let query = sb.from('vocabulary_vault')
-    .update({ target_level: parsedNew, updated_at: new Date().toISOString() })
-    .ilike('topic', String(topic || '').trim())
-    .is('deleted_at', null);
-  if (parsedOld !== null && !isNaN(parsedOld)) query = query.eq('target_level', parsedOld);
   if (themeCode) query = query.eq('theme_code', themeCode);
   const { error } = await query;
   if (error) throw error;
@@ -6031,439 +5411,6 @@ export async function exportVaultWords(mode = 'all') {
   XLSX.writeFile(wb, `Vocabulary_Vault_Export_${new Date().toISOString().split('T')[0]}.xlsx`);
 }
 
-export async function adminUnlockRemedialExam(attemptId) {
-  const sb = await getSupabase();
-  const { data: currentAtt } = await sb.from('attempts').select('id, student_id, test_id, is_remedial_unlocked').eq('id', attemptId).single();
-  const { data, error } = await sb.from('attempts')
-    .update({ is_remedial_unlocked: true, updated_at: new Date().toISOString() })
-    .eq('id', attemptId)
-    .select().single();
-  if (error) throw error;
-
-  // Rule 2.10: Paired Theme Exam Remedial Synchronization ("Satu Paket")
-  // If this exam belongs to a theme package, also synchronize its paired sibling exam for this student
-  if (currentAtt?.test_id && currentAtt?.student_id) {
-    try {
-      const { data: currentTest } = await sb.from('tests').select('id, class_id, shell_code, payload').eq('id', currentAtt.test_id).single();
-      if (currentTest?.shell_code && currentTest.shell_code.includes('-EXAM')) {
-        const rawTheme = currentTest.payload?.theme_code || currentTest.shell_code.replace(/^[0-9]+/, '').charAt(0) || 'A';
-        const tc = rawTheme.toUpperCase();
-        const { data: siblingTests } = await sb.from('tests')
-          .select('id, shell_code, payload')
-          .eq('class_id', currentTest.class_id)
-          .ilike('shell_code', `%${tc}-%-EXAM%`)
-          .neq('id', currentTest.id);
-
-        if (siblingTests && siblingTests.length > 0) {
-          for (const sTest of siblingTests) {
-            const { data: siblingAtts } = await sb.from('attempts')
-              .select('id, score, total_questions')
-              .eq('student_id', currentAtt.student_id)
-              .eq('test_id', sTest.id);
-
-            if (siblingAtts && siblingAtts.length > 0) {
-              for (const sAtt of siblingAtts) {
-                const totalQ = Number(sAtt.total_questions || 70);
-                const maxRemPts = totalQ * 0.6;
-                const effScore = Math.min(Number(sAtt.score ?? 0), maxRemPts);
-                const effGrade = effScore >= (totalQ * 0.6) ? 'C' : (effScore >= (totalQ * 0.3) ? 'D' : 'E');
-                await sb.from('attempts')
-                  .update({
-                    is_remedial_unlocked: true,
-                    effective_score: effScore,
-                    grade: effGrade,
-                    updated_at: new Date().toISOString()
-                  })
-                  .eq('id', sAtt.id);
-              }
-            }
-          }
-        }
-      }
-    } catch (e) {
-      console.warn('[adminUnlockRemedialExam] Sibling exam remedial sync warning:', e);
-    }
-  }
-
-  clearAdminCache('attempts');
-  return data;
-}
-
-export async function adminOverridePrerequisitesWithRemedial({
-  classId,
-  studentIds = [],
-  selectedTestIds = null,       // NEW: explicit list of test IDs to override (null = use legacy targetThemeCode logic)
-  targetScorePercent = 60,      // NEW: target fill score, default 60% (remedial)
-  onlyFillEmpty = false,         // NEW: if true, skip students who have ANY attempt (even failed); default false = fill empty OR below target
-  unlockLiveSessions = false,
-  // Legacy params (kept for backward compat, used when selectedTestIds is null)
-  targetThemeCode = 'ALL',
-  targetExamId = null,
-  includeWordsExamIfPhrasesSelected = true
-}) {
-  const sb = await getSupabase();
-
-  if (!classId) throw new Error('classId is required for prerequisite override.');
-
-  // 1. Fetch all tests for this class ordered by display_order
-  const { data: allClassTests, error: testErr } = await sb
-    .from('tests')
-    .select('id, title, test_type, category, shell_code, display_order, payload, class_id, level_id')
-    .eq('class_id', classId)
-    .order('display_order', { ascending: true });
-
-  if (testErr) throw testErr;
-  if (!allClassTests || allClassTests.length === 0) {
-    throw new Error('No tests found in this class.');
-  }
-
-  // Helper to accurately identify milestone exams vs tasks
-  const isWeeklyExam = (asm) => {
-    if (!asm) return false;
-    const t = String(asm.test_type || asm.type || '').toLowerCase();
-    if (t === 'exam') return true;
-    if (t === 'quiz') return false;
-    const c = String(asm.category || asm.payload?.tier || asm.payload?.category || '').toUpperCase();
-    if (c === 'EXAM') return true;
-    if (c === 'QUIZ' || c === 'TASK') return false;
-    const shell = String(asm.shell_code || asm.payload?.shell_code || '').toUpperCase();
-    if (shell.endsWith('-EXAM') || shell.includes('-EXAM-')) return true;
-    if (shell.endsWith('-QUIZ') || shell.includes('-QUIZ-')) return false;
-    if (shell.endsWith('-TEST') || shell.includes('-TEST-')) return true;
-    if (shell.endsWith('-TASK') || shell.includes('-TASK-')) return false;
-    return false;
-  };
-
-  const getExpectedMax = (asm) => {
-    if (!asm) return 40;
-    if (asm.payload?.total_questions && Number(asm.payload.total_questions) > 0) {
-      return Number(asm.payload.total_questions);
-    }
-    const isTest = isWeeklyExam(asm);
-    return isTest ? 150 : 40;
-  };
-
-  // 2. Identify which tests to override
-  // NEW FLOW: if selectedTestIds is provided, use it directly (any quiz or exam).
-  let prerequisiteTests = [];
-  let targetExams = [];
-
-  const fillScore = Math.max(1, Math.min(100, Number(targetScorePercent) || 60));
-  const isRemedial = fillScore <= 60; // Scores <= 60% are marked as remedial per Rule 2.10
-
-  if (Array.isArray(selectedTestIds) && selectedTestIds.length > 0) {
-    // NEW: user picked specific tests from the checklist
-    prerequisiteTests = allClassTests.filter(t => selectedTestIds.includes(t.id));
-    // Target exams = exams within selected tests (for session unlock)
-    targetExams = prerequisiteTests.filter(isWeeklyExam);
-  } else if (targetExamId) {
-    const targetExam = allClassTests.find(t => t.id === targetExamId);
-    if (!targetExam) throw new Error('Selected target exam not found.');
-    targetExams = [targetExam];
-    const targetOrder = targetExam.display_order ?? targetExam.order_index ?? 999;
-
-    // Is target exam a Phrases Exam?
-    const isPhrasesExam = Boolean(
-      targetExam.payload?.category === 'phrases' ||
-      /PHRASES/i.test(targetExam.shell_code || targetExam.payload?.shell_code || '') ||
-      /phrase/i.test(targetExam.title || '') ||
-      targetExam.test_subtype === 'PHRASE_EXAM' ||
-      targetExam.test_subtype === 'PHRASE_TEST'
-    );
-
-    prerequisiteTests = allClassTests.filter(t => {
-      if (t.id === targetExam.id) return false;
-      const tOrder = t.display_order ?? t.order_index ?? 0;
-      if (!isWeeklyExam(t)) return tOrder <= targetOrder;
-      if (isPhrasesExam && includeWordsExamIfPhrasesSelected && isWeeklyExam(t) && tOrder < targetOrder) return true;
-      return false;
-    });
-  } else if (targetThemeCode && targetThemeCode !== 'ALL') {
-    const themeUpper = targetThemeCode.toUpperCase();
-    targetExams = allClassTests.filter(t => {
-      const rawTheme = t.payload?.theme_code || (t.shell_code ? t.shell_code.replace(/^[0-9]+/, '').charAt(0) : 'A');
-      return isWeeklyExam(t) && (rawTheme || 'A').toUpperCase() === themeUpper;
-    });
-
-    const maxThemeOrder = targetExams.length > 0
-      ? Math.max(...targetExams.map(t => t.display_order ?? t.order_index ?? 999))
-      : 999;
-
-    prerequisiteTests = allClassTests.filter(t => {
-      const tOrder = t.display_order ?? t.order_index ?? 0;
-      // All quizzes up to this theme's exams
-      if (!isWeeklyExam(t)) {
-        return tOrder <= maxThemeOrder;
-      }
-
-      return false;
-    });
-  } else {
-    // ALL legacy: Override all quizzes and exams in the class
-    targetExams = allClassTests.filter(isWeeklyExam);
-    prerequisiteTests = allClassTests; // all tests including exams
-  }
-
-  if (prerequisiteTests.length === 0) {
-    prerequisiteTests = allClassTests;
-  }
-
-  // 3. Ensure studentIds is populated scoped to this class
-  let finalStudentIds = Array.isArray(studentIds) ? studentIds.filter(Boolean) : [];
-  if (finalStudentIds.length === 0) {
-    const { data: cls } = await sb.from('classes').select('id, program_id').eq('id', classId).single();
-    if (cls?.program_id) {
-      const { data: bData } = await sb.from('batches').select('id').eq('program_id', cls.program_id);
-      const bIds = (bData || []).map(b => b.id);
-      const { data: sData } = await sb.from('students')
-        .select('id')
-        .in('batch_id', bIds.length > 0 ? bIds : ['__dummy__'])
-        .is('deleted_at', null)
-        .eq('is_active', true);
-      finalStudentIds = (sData || []).map(s => s.id);
-    }
-  }
-
-  if (finalStudentIds.length === 0) {
-    throw new Error('No students found to override.');
-  }
-
-  // 4. Fetch existing attempts for these students across prerequisiteTests
-  const prereqIds = prerequisiteTests.map(t => t.id);
-  const { data: existingAttempts, error: attErr } = await sb
-    .from('attempts')
-    .select('id, student_id, test_id, score, percentage, effective_score, total_questions, is_best_score, is_remedial_unlocked, status, attempt_number')
-    .in('student_id', finalStudentIds)
-    .in('test_id', prereqIds);
-
-  if (attErr) throw attErr;
-
-  const attemptsByStudentTest = {};
-  (existingAttempts || []).forEach(att => {
-    const key = `${att.student_id}_${att.test_id}`;
-    if (!attemptsByStudentTest[key]) attemptsByStudentTest[key] = [];
-    attemptsByStudentTest[key].push(att);
-  });
-
-  const now = new Date();
-  const nowIso = now.toISOString();
-
-  let createdCount = 0;
-  let updatedCount = 0;
-  const affectedStudentSet = new Set();
-  const affectedTestSet = new Set();
-
-  const inserts = [];
-  const updates = [];
-
-  // Determine the grade at the fill score (inline, no dynamic import)
-  const _gradeForScore = (pct) => {
-    if (pct >= 100) return '★';
-    if (pct >= 90)  return 'A';
-    if (pct >= 80)  return 'B';
-    if (pct >= 60)  return 'C';
-    if (pct >= 30)  return 'D';
-    return 'E';
-  };
-  const fillGrade = _gradeForScore(fillScore);
-
-  for (const sId of finalStudentIds) {
-    for (const test of prerequisiteTests) {
-      const key = `${sId}_${test.id}`;
-      const atts = attemptsByStudentTest[key] || [];
-
-      // Check if student already has score >= fillScore (never downgrade)
-      const bestSubmittedPct = atts.reduce((best, a) => {
-        const st = String(a.status || '').toLowerCase();
-        const isSub = ['submitted', 'auto_submitted', 'evaluated', 'graded'].includes(st);
-        if (!isSub) return best;
-        const pct = a.effective_score != null ? Number(a.effective_score) : Number(a.percentage || 0);
-        return Math.max(best, pct);
-      }, -1);
-
-      if (bestSubmittedPct >= fillScore) {
-        // Already at or above fill score — never downgrade
-        continue;
-      }
-
-      // onlyFillEmpty mode: skip if any submitted attempt exists (regardless of score)
-      if (onlyFillEmpty && atts.some(a => ['submitted', 'auto_submitted', 'evaluated', 'graded'].includes(String(a.status || '').toLowerCase()))) {
-        continue;
-      }
-
-      // Expected questions and fill score calculation
-      const totalQ = Number(getExpectedMax(test) || 40);
-      const remScore = Math.round(totalQ * (fillScore / 100) * 10) / 10;
-      const remCorrect = Math.round(totalQ * (fillScore / 100));
-
-      affectedStudentSet.add(sId);
-      affectedTestSet.add(test.id);
-
-      if (atts.length > 0) {
-        atts.sort((x, y) => {
-          const scX = Number(x.score ?? 0), scY = Number(y.score ?? 0);
-          if (scY !== scX) return scY - scX;
-          return new Date(y.submitted_at || y.created_at || 0) - new Date(x.submitted_at || x.created_at || 0);
-        });
-        const topAtt = atts[0];
-        updates.push({
-          id: topAtt.id,
-          score: remScore,
-          correct_count: remCorrect,
-          total_questions: totalQ,
-          percentage: fillScore,
-          effective_score: fillScore,
-          grade: fillGrade,
-          status: 'submitted',
-          is_best_score: true,
-          is_remedial_unlocked: isRemedial,
-          submitted_at: nowIso,
-          updated_at: nowIso
-        });
-        updatedCount++;
-
-        // Clear other attempts' is_best_score
-        for (let i = 1; i < atts.length; i++) {
-          if (atts[i].is_best_score) {
-            updates.push({
-              id: atts[i].id,
-              is_best_score: false,
-              updated_at: nowIso
-            });
-          }
-        }
-      } else {
-        // Insert new completed attempt with fillScore Remedial
-        inserts.push({
-          student_id: sId,
-          test_id: test.id,
-          attempt_number: 1,
-          started_at: nowIso,
-          expires_at: nowIso,
-          submitted_at: nowIso,
-          status: 'submitted',
-          score: remScore,
-          correct_count: remCorrect,
-          total_questions: totalQ,
-          percentage: fillScore,
-          effective_score: fillScore,
-          grade: fillGrade,
-          is_best_score: true,
-          is_remedial_unlocked: isRemedial,
-          created_at: nowIso,
-          updated_at: nowIso
-        });
-        createdCount++;
-      }
-    }
-  }
-
-  // 5. Execute DB Inserts in safe chunks
-  if (inserts.length > 0) {
-    const chunk = 40;
-    for (let i = 0; i < inserts.length; i += chunk) {
-      const batch = inserts.slice(i, i + chunk);
-      const { error: insErr } = await sb.from('attempts').insert(batch);
-      if (insErr) {
-        console.error('[adminOverridePrerequisitesWithRemedial] Insert error:', insErr);
-        throw insErr;
-      }
-    }
-  }
-
-  // 6. Execute DB Updates
-  if (updates.length > 0) {
-    const chunk = 25;
-    for (let i = 0; i < updates.length; i += chunk) {
-      const batch = updates.slice(i, i + chunk);
-      await Promise.all(batch.map(u =>
-        sb.from('attempts').update({
-          score: u.score,
-          correct_count: u.correct_count,
-          total_questions: u.total_questions,
-          percentage: u.percentage,
-          effective_score: u.effective_score,
-          grade: u.grade,
-          status: u.status,
-          is_best_score: u.is_best_score,
-          is_remedial_unlocked: u.is_remedial_unlocked,
-          submitted_at: u.submitted_at,
-          updated_at: u.updated_at
-        }).eq('id', u.id)
-      ));
-    }
-  }
-
-
-
-  // 7. Whitelist and Unlock Test Sessions if requested
-  if (unlockLiveSessions && targetExams.length > 0) {
-    try {
-      const sessionDurationMins = 180; // 3-hour window
-      const autoClose = new Date(Date.now() + sessionDurationMins * 60 * 1000).toISOString();
-
-      for (const asm of targetExams) {
-        const payload = asm.payload || {};
-        const sess = payload.test_session || {};
-        const existingAllowed = Array.isArray(sess.allowed_student_ids) ? sess.allowed_student_ids : [];
-        const mergedAllowed = [...new Set([...existingAllowed, ...finalStudentIds])];
-
-        payload.test_session = {
-          ...sess,
-          status: 'UNLOCKED',
-          is_unlocked: true,
-          unlocked_at: nowIso,
-          auto_close_at: (sess.auto_close_at && new Date(sess.auto_close_at) > now) ? sess.auto_close_at : autoClose,
-          duration_minutes: sess.duration_minutes || sessionDurationMins,
-          allowed_student_ids: mergedAllowed
-        };
-
-        await sb.from('tests').update({ payload, updated_at: nowIso }).eq('id', asm.id);
-      }
-    } catch (sessErr) {
-      console.warn('[adminOverridePrerequisitesWithRemedial] Session unlock warning:', sessErr);
-    }
-  }
-
-  // 8. Clear Admin Caches
-  clearAdminCache('attempts');
-  clearAdminCache('tests');
-
-  // 9. Record Audit Log (Rule 2.19)
-  await logAuditEvent({
-    actor_role: 'ADMIN',
-    action: 'OVERRIDE_PREREQUISITE_REMEDIAL',
-    entity_type: 'class',
-    entity_id: classId,
-    new_value: {
-      target_theme: targetThemeCode,
-      target_exam_id: targetExamId,
-      selected_test_ids: selectedTestIds,
-      fill_score_percent: fillScore,
-      only_fill_empty: onlyFillEmpty,
-      is_remedial: isRemedial,
-      student_count: finalStudentIds.length,
-      affected_students: affectedStudentSet.size,
-      affected_tests: affectedTestSet.size,
-      created_attempts: createdCount,
-      updated_attempts: updatedCount,
-      grade: fillGrade
-    }
-  });
-
-  return {
-    success: true,
-    createdCount,
-    updatedCount,
-    affectedStudentsCount: affectedStudentSet.size,
-    affectedTestsCount: affectedTestSet.size,
-    totalOperations: createdCount + updatedCount,
-    targetExamsCount: targetExams.length,
-    fillScore,
-    fillGrade,
-    isRemedial
-  };
-}
 
 /**
  * Safe, non-blocking audit logging helper (Rule 2.19).
@@ -7024,106 +5971,6 @@ export async function adminApplyForgiven({
   };
 }
 
-/**
- * Phase 305: Revoke all Forgiven/Manual attempts for selected students + tests.
- * Removes the is_forgiven flag or deletes synthetic attempts if score was 0.
- */
-export async function adminRevokeForgiven({ classId, studentIds = [], testIds = [] }) {
-  const sb = await getSupabase();
-  if (!classId || !studentIds.length || !testIds.length) {
-    throw new Error('classId, studentIds, and testIds are all required for revoke.');
-  }
-
-  const { data: targets, error } = await sb
-    .from('attempts')
-    .select('id, score, percentage, is_forgiven, forgiven_reason, forgiven_by')
-    .in('student_id', studentIds)
-    .in('test_id', testIds);
-  if (error) throw error;
-
-  const forgivenTargets = (targets || []).filter(a =>
-    a.is_forgiven || (a.forgiven_reason && a.forgiven_reason.startsWith('MANUAL_OVERRIDE'))
-  );
-
-  const toDelete = forgivenTargets.filter(a => a.is_forgiven && Number(a.score || 0) === 0);
-  const toReset = forgivenTargets.filter(a => !toDelete.includes(a));
-
-  const nowIso = new Date().toISOString();
-
-  if (toDelete.length > 0) {
-    const { error: delErr } = await sb.from('attempts').delete().in('id', toDelete.map(a => a.id));
-    if (delErr) throw delErr;
-  }
-
-  for (const a of toReset) {
-    const effPct = parseFloat(a.percentage ?? a.score ?? 0);
-    const restoredGrade = a.is_remedial ? 'R' : getGrade(effPct);
-    await sb.from('attempts').update({
-      is_forgiven: false,
-      forgiven_by: null,
-      forgiven_at: null,
-      forgiven_reason: null,
-      effective_score: effPct,
-      grade: restoredGrade,
-      updated_at: nowIso
-    }).eq('id', a.id);
-  }
-
-  // Re-resolve is_best_score for all affected (student_id, test_id) combinations
-  const comboKeys = new Set();
-  const affectedCombos = [];
-  studentIds.forEach(sid => {
-    testIds.forEach(tid => {
-      const key = `${sid}_${tid}`;
-      if (!comboKeys.has(key)) {
-        comboKeys.add(key);
-        affectedCombos.push({ studentId: sid, testId: tid });
-      }
-    });
-  });
-
-  for (const combo of affectedCombos) {
-    const { data: remAtts } = await sb.from('attempts')
-      .select('id, effective_score, percentage, is_forgiven, is_remedial, created_at')
-      .eq('student_id', combo.studentId)
-      .eq('test_id', combo.testId)
-      .in('status', ['submitted', 'auto_submitted', 'evaluated']);
-    if (remAtts && remAtts.length > 0) {
-      remAtts.sort((a, b) => {
-        const scoreA = Number(a.effective_score ?? a.percentage ?? 0);
-        const scoreB = Number(b.effective_score ?? b.percentage ?? 0);
-        const aQual = a.is_forgiven || scoreA >= 60;
-        const bQual = b.is_forgiven || scoreB >= 60;
-        if (aQual !== bQual) return bQual ? 1 : -1;
-        if (scoreB !== scoreA) return scoreB - scoreA;
-        return new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
-      });
-      const bestId = remAtts[0].id;
-      for (const a of remAtts) {
-        await sb.from('attempts').update({ is_best_score: a.id === bestId }).eq('id', a.id);
-      }
-    }
-  }
-
-  try {
-    await sb.from('audit_logs').insert({
-      actor_role: 'ADMIN',
-      action: 'FORGIVEN_REVOKE',
-      entity_type: 'class',
-      entity_id: classId,
-      new_value: { studentIds, testIds, deletedCount: toDelete.length, resetCount: toReset.length },
-      created_at: nowIso
-    });
-  } catch (auditErr) {
-    console.warn('[adminRevokeForgiven] Audit log warning:', auditErr);
-  }
-
-  clearAdminCache('attempts');
-  clearAdminCache('tests');
-
-  return { success: true, deletedCount: toDelete.length, resetCount: toReset.length };
-}
-
 export const toOrdinal = (n) => {
   if (n === 0 || n === '0' || n == null) return '';
   const s = ["th", "st", "nd", "rd"];
@@ -7161,28 +6008,6 @@ export function calculateAutoDurationMinutes(questionCount, answerType = 'spoken
   }
 
   return Math.max(minMinutes, Math.ceil((count * rate) / 60));
-}
-
-/**
- * Calculate unified exam duration for Vocabulary Class combining Words and Phrases sections (DECISION-063 SSOT):
- * Words: 10s spoken, 15s written, 10s selection
- * Phrases: 20s spoken, 10s selection, 20s written
- */
-export function calculateVocabUnifiedDurationMinutes({
-  wordsCount = 160,
-  phrasesCount = 40,
-  wordsMode = 'written',
-  phrasesMode = 'multiple_choice',
-  minMinutes = 1
-} = {}) {
-  const wAns = String(wordsMode || 'written').toLowerCase();
-  const pAns = String(phrasesMode || 'multiple_choice').toLowerCase();
-
-  const wRate = (wAns === 'written') ? 15 : 10;
-  const pRate = (pAns === 'selection' || pAns === 'multiple_choice') ? 10 : 20;
-
-  const totalSeconds = (Number(wordsCount) * wRate) + (Number(phrasesCount) * pRate);
-  return Math.max(minMinutes, Math.ceil(totalSeconds / 60));
 }
 
 export async function upsertDynamicTestShell(config) {
@@ -8191,43 +7016,6 @@ export async function autoGenerateTestsHierarchy(targetLevels, config = {}) {
   clearAdminCache('tests');
   clearAdminCache('vocabulary_vault');
   return results;
-}
-
-export async function autoGenerateWordsTests({ classId, levelId, programId, institutionId }) {
-  if (!classId || !levelId || !programId) throw new Error("Missing required parameters for auto-generating words.");
-  const sb = await getSupabase();
-  const { data: levelData } = await sb.from('levels').select('level_number').eq('id', levelId).single();
-  if (!levelData) throw new Error("Level not found.");
-  return autoGenerateTestsHierarchy([levelData.level_number], {
-    programId,
-    explicitClassId: classId,
-    category: 'words'
-  });
-}
-
-export async function autoGeneratePhrasesTests({ classId, levelId, programId, institutionId }) {
-  if (!classId || !levelId || !programId) throw new Error("Missing required parameters for auto-generating phrases.");
-  const sb = await getSupabase();
-  const { data: levelData } = await sb.from('levels').select('level_number').eq('id', levelId).single();
-  if (!levelData) throw new Error("Level not found.");
-  return autoGenerateTestsHierarchy([levelData.level_number], {
-    programId,
-    explicitClassId: classId,
-    category: 'phrases'
-  });
-}
-
-export async function autoGenerateUnifiedTests({ classId, levelId, programId, institutionId }) {
-  if (!classId || !levelId || !programId) throw new Error("Missing required parameters for auto-generating unified tests.");
-  const sb = await getSupabase();
-  const { data: levelData } = await sb.from('levels').select('level_number').eq('id', levelId).single();
-  if (!levelData) throw new Error("Level not found.");
-  return autoGenerateTestsHierarchy([levelData.level_number], {
-    programId,
-    explicitClassId: classId,
-    category: 'unified',
-    unified: true
-  });
 }
 
 /**
@@ -9481,16 +8269,11 @@ if (typeof window !== 'undefined') {
   window.labelAttemptNormal = labelAttemptNormal;
   window.labelAttemptForgiven = labelAttemptForgiven;
   window.closeTestSession = closeTestSession;
-  window.checkStudentTestAccess = checkStudentTestAccess;
-  window.adminOverridePrerequisitesWithRemedial = adminOverridePrerequisitesWithRemedial;
   window.logAuditEvent = logAuditEvent;
   window.adminApplyForgiven = adminApplyForgiven;
-  window.adminRevokeForgiven = adminRevokeForgiven;
   window.fetchClassTestSettings = fetchClassTestSettings;
   window.saveClassTestSettings = saveClassTestSettings;
   window.updateTestPassingScore = updateTestPassingScore;
-  window.fetchDisciplineGovernance = fetchDisciplineGovernance;
-  window.saveDisciplineGovernance = saveDisciplineGovernance;
   window.fetchThemeProgramAssignments = fetchThemeProgramAssignments;
   window.toggleThemeProgramAssignment = toggleThemeProgramAssignment;
 }

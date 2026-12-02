@@ -92,26 +92,14 @@ for (const phrase of bannedIndonesianPhrases) {
 assert(testsAccessJs.includes("const circleText = isStar ? '#0f172a' :"), 'tests-access.js must enforce dark slate (#0f172a) on Star circular badge text');
 console.log('  ✅ Pillar 7 Passed: 100% Direct English and Star dark slate badge verified.');
 
-// 8. Pillar 8: Classes Management, Class Results & Topics Harmonization
-console.log('▶ Checking Pillar 8: Classes Management, Class Results & Topics Harmonization...');
-const classesMgmtJs = fs.readFileSync(path.join(rootDir, 'js', 'admin', 'classes-management.js'), 'utf-8');
-assert(classesMgmtJs.includes('hideToolbar: true'), 'classes-management.js ClassGrid must have hideToolbar: true');
-assert(classesMgmtJs.includes('pageSize: 1000'), 'classes-management.js ClassGrid must have pageSize: 1000');
-assert(classesMgmtJs.includes('white-space:nowrap !important; text-overflow:ellipsis; overflow:hidden;'), 'classes-management.js Title column must be single-line nowrap');
-assert(!classesMgmtJs.includes('<span class="badge ${statusColors[st]'), 'classes-management.js Status column must not render capsule badge in view mode');
-
+// 8. Pillar 8: Class Results Harmonization
+console.log('▶ Checking Pillar 8: Class Results Harmonization...');
 const classJs = fs.readFileSync(path.join(rootDir, 'js', 'admin', 'class.js'), 'utf-8').replace(/\r\n/g, '\n');
 assert(classJs.includes("container: 'results-grid-container'") && classJs.includes('hideToolbar: true'), 'class.js results-grid-container must have hideToolbar: true');
 assert(classJs.includes('pageSize: 1000'), 'class.js results-grid-container must have pageSize: 1000');
 assert(!classJs.includes('<span class="badge badge-success text-xs" style="font-size:0.65rem;padding:1px 5px;" title="Highest score recorded across attempts">Highest</span>'), 'class.js Score column must not render Highest capsule badge');
-assert(classJs.includes('<div class="table-wrap">\n        <table class="data-table" id="topics-table">'), 'class.js #topics-table must be wrapped in .table-wrap');
-assert(classJs.includes('btn-edit-topic edit-mode-only'), 'class.js topic edit button must have edit-mode-only class');
-assert(classJs.includes('btn-del-topic edit-mode-only'), 'class.js topic del button must have edit-mode-only class');
-
-const programMgmtJs = fs.readFileSync(path.join(rootDir, 'js', 'admin', 'program-management.js'), 'utf-8');
-assert(programMgmtJs.includes('<div class="card mb-4 table-wrap"'), 'program-management.js matrix table must be wrapped in table-wrap');
 assert(adminCss.includes('.matrix-table th {') && adminCss.includes('position: sticky !important;'), 'admin.css must declare sticky header for .matrix-table th');
-console.log('  ✅ Pillar 8 Passed: Classes Management, Class Results, Topics & Program Matrix fully harmonized.');
+console.log('  ✅ Pillar 8 Passed: Class Results & Matrix CSS fully harmonized.');
 
 // 9. Pillar 9: Universal Master Edit Mode White Excel Gridlines Invariant (SSOT Rule 2.22)
 console.log('▶ Checking Pillar 9: Universal Master Edit Mode White Excel Gridlines Invariant...');

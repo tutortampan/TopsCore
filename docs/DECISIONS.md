@@ -2774,3 +2774,50 @@ During Camp Step 1 → Step 2 promotion review, `isEligibleNext` in `js/admin/st
 - Basic English and GFS exams never artificially drag down a student's `RATE` or block CEC Camp step promotion.
 - `student-management.js`, `exam-rules.js`, `AGENTS.md`, and `docs/EXAM_ASSESSMENT_REGULATIONS.md` are 100% aligned.
 
+---
+
+## DECISION-093: Consolidation of Manual Grades & Attendance into Panel B (Batch) and CBT-Only Panel C (Class)
+
+Date: 2026-12-02
+Status: ACCEPTED & IMPLEMENTED
+
+### Context
+Manual class grades and daily attendance were previously duplicated across **Panel C (`C — Class`)** via grouped `Camp 1st Step`, `Camp 2nd Step`, and `Camp 3rd Step` sidebar entries (`isStepGroupView`) and **Panel B (`B — Batch`)** (`Student's Raport` and `Batch Attendance`). This caused scattered workflows and redundancy, while `Camp 1st/2nd Vocabulary` `EX-1`–`EX-4` cells in `Student's Raport` remained read-only and Panel B `Batch Attendance` only displayed read-only weekly recaps.
+
+### Decision
+1. **Panel C (`C — Class`) Strictly CBT / System Classes Only**:
+   - `loadSidebarClasses` and `renderClassHub` in `js/admin/app.js` display and manage only classes configured as `System` / CBT mode (`topscore_class_mode_map` / `!isManualEvaluationClass`).
+   - Removed the grouped `Camp 1st Step`, `Camp 2nd Step`, and `Camp 3rd Step` entries (`isStepGroupView`) and the legacy `btn-camp-import-excel` handler from Panel C.
+2. **Panel B (`B — Batch`) as Unified Cohort Grade & Attendance SSOT**:
+   - **`Student's Raport` (`1st | 2nd | 3rd`)** in `js/admin/student-management.js` displays both CBT scores (auto-pulled from `attempts`) and editable inline manual scores across all subjects, including `Camp 1st/2nd Vocabulary` (`EX-1`–`EX-4`) with live `naVocab` & `stepAvg` recalculation synced to Google Sheets (`syncToSheets`).
+   - **`Batch Attendance` (`1st | 2nd | 3rd`)** supports a Sub Panel view toggle (`Weekly | Daily`):
+     - **`Weekly` (default)**: Renders `renderBatchAttendance` (4-week cross-class summary).
+     - **`Daily`**: Renders `renderClassMeetingsAttendance` for a selected class in the active Step/Program (`skipInfobar: true`), enabling inline `M1–M20/24` (`P | E | S | A`) edits directly from the Batch workspace.
+   - Fixed `currentClass` reference in `renderClassMeetingsAttendance` (`js/admin/class-attendance.js`) so Google Sheets `upsertAttendance` sync resolves institution/class metadata reliably.
+3. **Tutor Desk Preservation**:
+   - `tutor.html` (`js/tutor.js`) remains untouched as the tutor's daily attendance and manual score entry desk.
+
+
+
+---
+
+## DECISION-094: Dynamic 5-Color Pass-Anchored Grading, Predicate & Color SSOT
+
+Date: 2026-12-02
+Status: ACCEPTED & IMPLEMENTED
+
+### Context
+Previously, TopsCore used static percentage grading brackets that differed between CEC (`60/70/80/90`), TOP (`30/60/70/90`), and Certificate Predicates (`exam-rules-engine.js`), while manual raw-point tests with sub-60% passing minimums (`Grammar 8/15 = 53%`, `Speaking 10/25 = 40%`) appeared Red (failing) even when passing. Additionally, the `100%` / `★` student-facing predicate used `LEGEND` instead of `PERFECT`.
+
+### Decision
+1. **Single Authoritative Dynamic Formula (`resolveDynamicTier` in `js/grading.js`)**:
+   - **Below `passMin` (`0 .. < passMin`)**: Divided into 2 equal bands → **Red (`E` — `LESS`)** and **Orange (`D` — `ENOUGH`)**.
+   - **At or Above `passMin` (`passMin .. maxScore`)**: Divided into 3 equal thirds → **Yellow (`C` — `GOOD`, Passing Standard)**, **Lime (`B` — `VERY GOOD`)**, and **Green (`A` / `★` — `EXCELLENT`)**.
+   - **Student-Facing `100%` (`★`) Predicate**: Standardized from `LEGEND` to **`PERFECT`** (`EXCELLENT` retained on official transcripts).
+   - **Default Percentage Threshold**: `passMin = 60%` (`maxScore = 100`) when no test-specific `minimum_required_score` is specified, preserving `>= 60%` promotion eligibility while unifying CEC and TOP scales.
+   - **Diagnostic `Pre-Test (PT)` (`passMin = null`)**: Displays neutral text (`var(--admin-text-main)`) rather than failure highlights.
+2. **System-Wide Propagation**:
+   - Updated `js/grading.js`, `js/api.js`, `js/app.js`, `js/admin/exam-rules-engine.js`, `js/admin/student-management.js`, `js/admin/academic-gradebook.js`, `js/admin/classes-hub.js`, `js/admin/app.js`, `js/admin/system-glossary-data.js`, `js/dashboard.js`, `js/result.js`, and `js/tutor.js` (Storytelling/Speaking 1–5 rubric).
+
+### Consequences
+- All test colors, letter grades (`E–A`, `★`), Tutor Desk rubrics, Student Dashboard/Result statuses, and Certificate Predicates share 100% identical semantics across CEC and TOP.

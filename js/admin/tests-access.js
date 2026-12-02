@@ -30,8 +30,8 @@ import {
 } from '../api.js?v=20261125_v688';
 import { getSupabase } from '../supabase.js';
 import { getStudentEnglishAreaDebtMap } from '../english-area-store.js?v=20261202_v7';
-import { getGradeColorByScore, getInvertedGradeColor, GRADE_PALETTE, detectClassDiscipline, isVocabularyClass } from '../grading.js?v=20261106_v160';
-import { showToast, showLoading, hideLoading, escapeHtml, escHtml } from '../app.js?v=20261106_v160';
+import { getGradeColorByScore, getInvertedGradeColor, detectClassDiscipline } from '../grading.js?v=20261106_v160';
+import { showToast, showLoading, hideLoading, escapeHtml } from '../app.js?v=20261106_v160';
 
 const THEME_PALETTES = {
   'A': { color: 'var(--quad-a, #ff2d87)', bgRgba: 'rgba(var(--quad-a-rgb, 255, 45, 135), 0.08)', borderRgba: 'rgba(var(--quad-a-rgb, 255, 45, 135), 0.35)' },
@@ -64,14 +64,6 @@ function findThemeByEventTarget(el, themesData) {
   }
   const themeCode = el?.getAttribute('data-theme');
   return themesData.find(t => t.code === themeCode);
-}
-
-// Backward-compatibility delegator for loadSection('test-access')
-export async function renderTestAccess(area) {
-  window._classHubActiveTab = 'test-sessions';
-  if (window.loadSection) {
-    window.loadSection('class-hub');
-  }
 }
 
 /**
@@ -1480,27 +1472,7 @@ export async function renderClassTestSessions(container, context = {}) {
  * Loads empirical exam mistake analytics across themes
  */
 export async function loadThemeExamAnalyticsData(themesData, context = {}) {
-  // 1. If window._themeTop20 is already populated (from tests-management), format and return it
-  if (window._themeTop20 && Object.keys(window._themeTop20).length > 0) {
-    const formatted = {};
-    (themesData || []).forEach(t => {
-      const qs = window._themeTop20[t.code] || [];
-      formatted[t.code] = qs.map(q => {
-        let rawWrong = (q.topErrors && q.topErrors[0]) ? q.topErrors[0].answer : (q.commonWrong || '—');
-        let cleanWrong = String(rawWrong || '').replace(/^["']|["']$/g, '').trim() || '—';
-        return {
-          text: q.text,
-          commonWrong: cleanWrong,
-          fail: q.fail != null ? q.fail : (q.failCount || 0),
-          failRate: q.failRate != null ? q.failRate : 0,
-          dominantErrorLabel: q.dominantErrorLabel || 'Spelling'
-        };
-      });
-    });
-    return formatted;
-  }
-
-  // 2. In-memory cache check
+  // 1. In-memory cache check
   if (window._testSessionsAnalyticsCache) {
     return window._testSessionsAnalyticsCache;
   }
@@ -4441,27 +4413,6 @@ function openKickConfirmationModal(container, studentId, studentName, theme, onD
   };
 
   kickModal.classList.remove('hidden');
-}
-
-/**
- * Universal Fail-Safe / Backward-Compatibility Wrapper
- * Handles both singular/positional and options object invocations.
- */
-function evaluateStudentEligibility(themeOrObj, students, allAttempts, mode = 'normal', classTests = []) {
-  if (themeOrObj && typeof themeOrObj === 'object' && themeOrObj.students) {
-    return evaluateStudentsEligibility(themeOrObj);
-  }
-  return evaluateStudentsEligibility({
-    students: students || [],
-    theme: themeOrObj,
-    themeTasks: themeOrObj?.tasks || [],
-    wordsTest: themeOrObj?.wordsTest,
-    phrasesTest: themeOrObj?.phrasesTest,
-    examTest: themeOrObj?.examTest,
-    classTests,
-    allAttempts,
-    mode
-  });
 }
 
 /**

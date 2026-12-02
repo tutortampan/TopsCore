@@ -2,10 +2,15 @@
 // Handles Bulk Excel/CSV Ingestion and Individual Student Registration
 
 import {
-  adminFetchAll, adminInsert, adminUpdate, formatStudentName, cleanStudentName, renderSmartStudentName,
-  normalizeStudentNameForMatch, clearAdminCache, sha256
+  adminFetchAll,
+  adminInsert,
+  cleanStudentName,
+  renderSmartStudentName,
+  normalizeStudentNameForMatch,
+  clearAdminCache,
+  sha256
 } from '../api.js?v=20261125_v688';
-import { showToast, showLoading, hideLoading, updateLoadingProgress, escapeHtml, escHtml } from '../app.js?v=20261106_v160';
+import { showToast, showLoading, hideLoading, updateLoadingProgress, escapeHtml } from '../app.js?v=20261106_v160';
 import { getSupabase } from '../supabase.js?v=20261106_v160';
 import { getSvgIcon } from '../svg-icons.js?v=20261114_v487';
 
@@ -1164,8 +1169,4 @@ async function renderUnifiedRegistrationView(container, rootArea) {
       document.getElementById('btn-save-indiv-student')?.click();
     });
   }
-}
-
-if (typeof window !== 'undefined') {
-  window.renderStudentsRegistration = renderStudentsRegistration;
 }

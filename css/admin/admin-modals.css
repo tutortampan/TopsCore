@@ -146,7 +146,6 @@ table td .grade-circle.grade-circle-s,
 .title-panel,
 .modal-header,
 .modal-header-bordered,
-.modal-header-add-class,
 .modal-title-bar {
   position: relative !important;
   height: 60px !important;
@@ -166,7 +165,7 @@ table td .grade-circle.grade-circle-s,
 }
 
 /* Domain-Themed Modal & Wizard Synchronization (Zero Color Deviation) */
-.title-area-technical, .title-area.accent-cyan, .modal-header.accent-cyan, .modal-header.modal-header-cyan, .modal-header-add-class, #crud-modal .modal-header, #bulk-edit-tests-modal .modal-header {
+.title-area-technical, .title-area.accent-cyan, .modal-header.accent-cyan, .modal-header.modal-header-cyan, #crud-modal .modal-header, #bulk-edit-tests-modal .modal-header {
   --theme-hex: #38bdf8 !important;
   --theme-rgb: 56, 189, 248 !important;
   --theme-text: #0f172a !important;
@@ -269,7 +268,6 @@ table td .grade-circle.grade-circle-s,
 .modal-header h3,
 .modal-header h4,
 .modal-header-bordered h3,
-.modal-header-add-class h3,
 .modal-header .modal-title,
 .modal-header .modal-title-lg,
 .modal-header-bordered .modal-title-lg,
@@ -910,7 +908,6 @@ table td .grade-circle.grade-circle-s,
   #admin-sidebar,
   #admin-header,
   #admin-bottom-infobar,
-  #mobile-bottom-bar,
   #admin-content-area,
   .toast-container,
   .tac-slide-drawer,
@@ -1178,28 +1175,6 @@ table td .grade-circle.grade-circle-s,
   padding: 0 0.5rem !important;
 }
 
-.modal-box-add-class {
-  max-width: 480px !important;
-  padding: 20px !important;
-}
-
-.modal-header-add-class {
-  margin-bottom: 10px !important;
-  border-bottom: 1px solid var(--clr-border) !important;
-}
-
-.add-class-levels-container {
-  display: flex !important;
-  flex-wrap: wrap !important;
-  gap: 10px !important;
-  max-height: 140px !important;
-  overflow-y: auto !important;
-  padding: 10px !important;
-  border: 1px solid var(--clr-border) !important;
-  border-radius: 6px !important;
-  background: var(--clr-surface-2) !important;
-}
-
 .topscore-locked-banner .banner-brand {
   color: #38bdf8 !important;
   font-family: 'Inter', sans-serif !important;
@@ -1445,60 +1420,6 @@ table td .grade-circle.grade-circle-s,
   transform: none !important;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35) !important;
 }
-
-#prereq-override-modal-overlay {
-  position: fixed;
-  inset: 0;
-  background: rgba(0, 0, 0, 0.75);
-  backdrop-filter: blur(4px);
-  z-index: 10000;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 1rem;
-}
-.prereq-override-modal {
-  background: #0f172a;
-  border: 1px solid rgba(245, 158, 11, 0.4);
-  border-radius: 12px;
-  max-width: 540px;
-  width: 100%;
-  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7);
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  animation: modalScaleIn 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-}
-@keyframes modalScaleIn {
-  from { opacity: 0; transform: scale(0.96) translateY(6px); }
-  to { opacity: 1; transform: scale(1) translateY(0); }
-}
-.prereq-override-header {
-  padding: 10px 20px;
-  background: linear-gradient(180deg, rgba(245, 158, 11, 0.12), rgba(245, 158, 11, 0.02));
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-.prereq-override-body {
-  padding: 20px 20px;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  max-height: 75vh;
-  overflow-y: auto;
-}
-.prereq-override-footer {
-  padding: 10px 20px;
-  background: rgba(15, 23, 42, 0.95);
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 10px;
-}
-
 
 /* SLIDE-OUT DRAWER: TEST-BY-TEST COMPLETION & PACING */
 .tac-drawer-backdrop {

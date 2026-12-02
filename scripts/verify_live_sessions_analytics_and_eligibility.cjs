@@ -241,7 +241,7 @@ assert.ok(
 assert.ok(
   cssAdminCode.includes('#class-test-sessions-container') &&
   cssAdminCode.includes('.test-sessions-tab-wrapper') &&
-  cssAdminCode.includes('#theme-exam-analytics-container'),
+  cssAdminCode.includes('#class-analytics-container'),
   'css/admin.css must include test session containers in flex stretch group'
 );
 assert.ok(

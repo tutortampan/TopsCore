@@ -34,12 +34,10 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
                        urlParams.get('test_id') ||
                        urlParams.get('Test_id') ||
                        urlParams.get('TEST_id') ||
-                       sessionStorage.getItem('topscore_test_id') ||
-                       sessionStorage.getItem('topscore_TEST_id');
+                       sessionStorage.getItem('topscore_test_id');
 
     if (testId === 'test-test-id') {
       sessionStorage.removeItem('topscore_test_id');
-      sessionStorage.removeItem('topscore_TEST_id');
       testId = urlParams.get('id') || urlParams.get('test_id');
     }
 
@@ -934,24 +932,6 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
       return result;
     }
 
-    // ─── Smart Web Proctored Shield: Fullscreen Disabled (Browser & PWA) ─────────────
-    async function requestFullscreenMode() {
-      // Disabled per user request: never force fullscreen in browser or PWA
-      return;
-    }
-
-    function isFullscreenSupported() {
-      return false;
-    }
-
-    function isFullscreenActive() {
-      return false;
-    }
-
-    function handleFullscreenChange() {
-      return;
-    }
-
     // —— Boot ——
     async function bootTest() {
       window.bootTest = bootTest;
@@ -1106,7 +1086,6 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
         if (detectedBonusRows.length > 0) {
           window._bonusRoundRows = detectedBonusRows;
           window._bonusRoundUnlocked = false;
-          window._bonusRoundCompleted = false;
           allAnswerRows = allAnswerRows.filter(r => !detectedBonusRows.includes(r));
           window.allAnswerRows = allAnswerRows;
         }
@@ -1277,9 +1256,6 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
                 const startedAt = attemptData?.started_at ? new Date(attemptData.started_at) : new Date();
                 attemptData.expires_at = new Date(startedAt.getTime() + manualDur * 60000).toISOString();
               }
-              if (attemptData.expires_at) {
-                _lastKnownServerExpMs = new Date(attemptData.expires_at).getTime();
-              }
             } else {
               // Task Mode: use unified duration for both Words and Phrases
               const sessModes = testData?.payload?.test_session?.answering_modes;
@@ -1290,7 +1266,6 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
               const unifiedDur = manualDur > 0 ? manualDur : autoCalcDur;
               const startedAt = attemptData?.started_at ? new Date(attemptData.started_at) : new Date();
               attemptData.expires_at = new Date(startedAt.getTime() + unifiedDur * 60000).toISOString();
-              _lastKnownServerExpMs = new Date(attemptData.expires_at).getTime();
             }
 
             // Sync authoritative expiration and count to database attempt record
@@ -1344,7 +1319,6 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
           const rootSessionEndIso = testData?.payload?.test_session?.auto_close_at || testData?.availability_end;
           if (isExamModeRoot && rootSessionEndIso && !isNaN(new Date(rootSessionEndIso).getTime())) {
             attemptData.expires_at = new Date(rootSessionEndIso).toISOString();
-            _lastKnownServerExpMs = new Date(attemptData.expires_at).getTime();
           }
         }
 
@@ -1560,16 +1534,11 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
 
         hideLoading();
 
-        const preExamModal = document.getElementById('pre-exam-focus-modal');
-        if (preExamModal) preExamModal.classList.add('hidden');
-
         const proceedStartExam = async () => {
-          if (preExamModal) preExamModal.classList.add('hidden');
           startSection(currentSectionIndex);
           isTestActive = true;
           requestScreenWakeLock();
           lockHistory();
-          startSessionHeartbeatGuard();
           setTimeout(initScreenSizeBaseline, 500);
           // Immediate translation check on exam start
           const initialTrans = checkTranslationArtifacts();
@@ -1798,19 +1767,6 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
         showToast(errMsg, 'error');
         setTimeout(() => { if (!window.__isTestHarnessMode) window.location.href = 'dashboard.html'; }, 3000);
       }
-    }
-
-    let _sessionHeartbeatTimer = null;
-    let _lastKnownServerExpMs = 0;
-    function startSessionHeartbeatGuard() {
-      if (_sessionHeartbeatTimer) {
-        clearInterval(_sessionHeartbeatTimer);
-        _sessionHeartbeatTimer = null;
-      }
-      if (attemptData?.expires_at) {
-        _lastKnownServerExpMs = new Date(attemptData.expires_at).getTime();
-      }
-      // Disabled 15s polling to minimize Supabase egress (live monitor only tracks start & submit).
     }
 
     function startSection(index, initialIdx = 0) {
@@ -3256,8 +3212,6 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
     window.__renderTestScenario = function(scenario) {
       window.__isTestHarnessMode = true;
       document.getElementById('loading-overlay')?.classList.add('hidden');
-      document.getElementById('pre-exam-focus-modal')?.classList.add('hidden');
-      document.getElementById('fullscreen-pause-modal')?.classList.add('hidden');
 
       testData = scenario.testData || { title: 'Test', status: 'PUBLISHED' };
       const formattedScenario = formatTestDisplay(testData);
@@ -3289,34 +3243,6 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
 
       renderQuestion(0);
     };
-
-    function renderUnansweredPanel(container, currentIdx) {
-      container.innerHTML = '';
-      const isPhased = Number(testData?.payload?.per_question_seconds || 0) > 0;
-      const activePhase = isPhased && answerRows[currentIdx] ? getRowPhaseKey(answerRows[currentIdx]) : null;
-      const phaseRows = activePhase ? answerRows.map((r, i) => ({ r, i })).filter(({ r }) => getRowPhaseKey(r) === activePhase) : answerRows.map((r, i) => ({ r, i }));
-      const unanswered = phaseRows.filter(({ r }) => !hasAnswer(answeredMap[r.id]));
-      if (unanswered.length === 0) {
-        container.innerHTML = `<div class="speech-unanswered-panel" style="border-color:rgba(52,211,153,0.25);background:rgba(52,211,153,0.06);"><div class="speech-all-answered-msg">All ${phaseRows.length} questions answered!</div></div>`;
-        return;
-      }
-      const panel = document.createElement('div');
-      panel.className = 'speech-unanswered-panel';
-      panel.innerHTML = `<div class="speech-unanswered-title">${unanswered.length} unanswered — tap to jump</div><div class="speech-unanswered-chips" id="unanswered-chips"></div>`;
-      container.appendChild(panel);
-      const chipsEl = panel.querySelector('#unanswered-chips');
-      unanswered.forEach(({ i }) => {
-        const chip = document.createElement('button');
-        chip.className = 'speech-unanswered-chip' + (i === currentIdx ? ' current' : '');
-        chip.textContent = i + 1;
-        chip.addEventListener('click', async () => {
-          saveCurrentAnswer();
-          await syncLiveSessionModality();
-          renderQuestion(i);
-        });
-        chipsEl.appendChild(chip);
-      });
-    }
 
     function parseSnapshotOptions(rawOptions) {
       if (Array.isArray(rawOptions)) return rawOptions;
@@ -4567,7 +4493,6 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
         showToast('All questions answered! Great job!', 'success');
       }
 
-      document.getElementById('qNavDrawer')?.classList.remove('open');
       if (window.toggleMatrixPopup) window.toggleMatrixPopup(false);
     }
 
@@ -4619,25 +4544,9 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
       openSubmitModal();
     });
 
-    // Drawer toggles
-    document.getElementById('qnav-toggle-btn')?.addEventListener('click', () => {
-      document.getElementById('qNavDrawer')?.classList.add('open');
-    });
-    document.getElementById('qnav-close-btn')?.addEventListener('click', () => {
-      document.getElementById('qNavDrawer')?.classList.remove('open');
-    });
-
     async function doSubmit(isAuto = false) {
       window.doSubmit = doSubmit;
       isTestActive = false; // Disable anti-cheat alerts on submission
-      // Maintain fullscreen seamlessly into Result Page per user specification
-      if (false && isFullscreenActive()) {
-        try {
-          if (document.exitFullscreen) await document.exitFullscreen();
-          else if (document.webkitExitFullscreen) await document.webkitExitFullscreen();
-        } catch (_) {}
-      }
-      if (_sessionHeartbeatTimer) { clearInterval(_sessionHeartbeatTimer); _sessionHeartbeatTimer = null; }
       releaseScreenWakeLock();
       timerController?.stop();
       clearPerQuestionTimer();

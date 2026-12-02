@@ -151,12 +151,9 @@ export function initSidebarDelegation() {
         if (pname) localStorage.setItem('topscore_selected_program_name', pname);
         if (bid) {
           localStorage.setItem('topscore_selected_batch_id', bid);
-          localStorage.setItem('topscore_selected_batch_name', bname);
         } else {
           localStorage.removeItem('topscore_selected_batch_id');
-          localStorage.removeItem('topscore_selected_batch_name');
         }
-        if (label) localStorage.setItem('topscore_selected_sidebar_label', label);
 
         if (window.history && window.history.replaceState) {
           const bParam = bid ? `?batch_id=${bid}` : (pid ? `?program_id=${pid}` : '');
@@ -189,7 +186,6 @@ export function initSidebarDelegation() {
         if (cid) localStorage.setItem('topscore_selected_class_id', cid);
         if (cname) localStorage.setItem('topscore_selected_class_name', cname);
       } catch (_) {}
-      window._selectedLevelId = null;
 
       document.querySelectorAll('.admin-nav-item').forEach(i => i.classList.remove('active'));
       classItem.classList.add('active');
@@ -374,7 +370,6 @@ export function initAdminTheme() {
     });
   }
 
-  window.applyAdminTheme = apply;
   apply(saved);
 
   // Wire up theme capsule buttons

@@ -60,13 +60,13 @@ Whenever `/check-ui` is invoked on a live screen, component, or screenshot, insp
 - **Master Edit Mode**: Centered 20px input/select height.
 
 ### 5. Color Tokens & Semantic SSOT ("Rubah Satu Maka Rubah Semua")
-- **Grade Vault** (`AGENTS.md` §2.10 & `INSTITUTION_GRADING_SCALES`):
-  - ★ System Grade (100%): Pure Green (`#00c000` / `--grade-a`); Result Page Celebration Gimmick: Vibrant Purple (`--grade-star`: `#a855f7` / `#c084fc`)
-  - A Excellent (90%–99%): Pure Green (`#00c000`)
-  - B Very Good (80%–89% CEC) / Good (70%–89% TOP): Electric Lime (`#95ff00`)
-  - C Good (70%–79% CEC) / Enough (60%–69% TOP): Pure Yellow (`#ffff00`)
-  - D Enough (60%–69% CEC) / Less (30%–59% TOP): Dark Orange (`#ff8c00`)
-  - E Less (0%–59% CEC) / Fail (0%–29% TOP): Pure Red (`#ff0000`)
+- **Dynamic 5-Color Pass-Anchored Grade Vault** (`AGENTS.md` §2.10, `DECISION-094` & `resolveDynamicTier(score, passMin, maxScore)` — **no fixed percentage brackets**):
+  - `★` (`100%` / `maxScore`): Pure Green (`#00c000` / `--grade-a` / Student View: `PERFECT`); Result Page Celebration Gimmick: Vibrant Purple (`--grade-star`: `#a855f7` / `#c084fc`)
+  - `A` **Excellent** (upper `1/3` of `[passMin .. maxScore]`): Pure Green (`#00c000`)
+  - `B` **Very Good** (middle `1/3` of `[passMin .. maxScore]`): Electric Lime (`#95ff00`)
+  - `C` **Good** (lower `1/3` of `[passMin .. maxScore]` — **Passing Standard**): Pure Yellow (`#ffff00`)
+  - `D` **Enough** (upper `1/2` below `passMin`, i.e. `passMin / 2 .. < passMin`): Dark Orange (`#ff8c00`)
+  - `E` **Less** (lower `1/2` below `passMin`, i.e. `< passMin / 2`): Pure Red (`#ff0000`)
 - **Semantic Precision**: Red actions (delete, alert) link to Grade E (`#ff0000`). Yellow warnings link to Grade C (`#ffff00`). Green active states link to Grade A (`#00c000`).
 - **Optimal Text Contrast & 2-Theme Dual-System SSOT (`Light` & `Dark`):** Every UI audit MUST explicitly verify styling, contrast, and token compliance across the **2 official themes (`light`, `dark`/native navy)**:
   - **Light Theme:** Canvas `#F1F5F9`, Card Body `#FFFFFF`, Inset `#F8FAFC`, Read-Only `#F1F5F9 / #64748B`, Text `#0F172A / #475569`, **Chrome (Sidebar, Topbar, Sub Panel, Dock, Card Header Strip) = Navy (`#131C31`)**, **50px Base Banner = Black (`#000000`)**.

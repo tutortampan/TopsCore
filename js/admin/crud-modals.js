@@ -1,11 +1,19 @@
 import {
-  adminFetchAll, adminInsert, adminUpdate, adminSoftDelete, clearAdminCache, clearApiCache,
-  mergeDuplicateStudents, detectDuplicateStudents, mergeStudentPair,
-  detectDuplicateQuestions, resequenceTestQuestions, resolveDuplicateQuestionGroup, batchResolveTestDuplicateQuestions,
+  adminFetchAll,
+  adminInsert,
+  adminUpdate,
+  clearAdminCache,
+  clearApiCache,
+  detectDuplicateStudents,
+  mergeStudentPair,
+  detectDuplicateQuestions,
+  resequenceTestQuestions,
+  resolveDuplicateQuestionGroup,
+  batchResolveTestDuplicateQuestions,
   toLevelLetter
 } from '../api.js?v=20261125_v688';
 import { cleanStudentName } from '../api.js?v=20261125_v688';
-import { showToast, showLoading, hideLoading, escapeHtml, escHtml } from '../app.js?v=20261106_v160';
+import { showToast, showLoading, hideLoading, escapeHtml } from '../app.js?v=20261106_v160';
 import { getSupabase } from '../supabase.js?v=20261106_v160';
 import { getSvgIcon } from '../svg-icons.js?v=20261114_01';
 import { getAllowedModulesForClass, OFFICIAL_MODULES } from './modules.js';
@@ -1123,7 +1131,7 @@ function _initCrudModals() {
 // ============================================================
 let currentDupStudScope = 'all';
 let dupStudentGroups = [];
-let currentDupQTab = 'same_Test';
+let currentDupQTab = 'same_test';
 let _dupModalsInitialized = false;
 
 function _initDuplicateModals() {
@@ -1137,20 +1145,6 @@ function _initDuplicateModals() {
   document.getElementById('close-dup-students-modal')?.addEventListener('click', () => {
     dupStudModal?.classList.add('hidden');
     if (typeof window.loadSection === 'function') window.loadSection('students');
-  });
-
-  document.querySelectorAll('.dup-stud-tab-btn').forEach(btn => {
-    btn.addEventListener('click', async (e) => {
-      document.querySelectorAll('.dup-stud-tab-btn').forEach(b => {
-        b.classList.remove('btn-primary');
-        b.classList.add('btn-secondary');
-      });
-      const target = e.currentTarget;
-      target.classList.remove('btn-secondary');
-      target.classList.add('btn-primary');
-      currentDupStudScope = target.dataset.scope || 'same_class';
-      await loadDuplicateStudents(currentDupStudScope);
-    });
   });
 
   document.getElementById('btn-merge-all-visible-students')?.addEventListener('click', async () => {
@@ -1296,15 +1290,15 @@ async function loadDuplicateStudents(scope = 'all') {
 
           if (isPrimaryNewer) {
             // Student is active in newer batch, repeating from earlier batch (user rule: suffix must show earlier batch!)
-            resultSuffixHtml = `<span style="color: var(--repeat-tag-color, #38bdf8); font-weight: var(--fw-strong, 600); font-size: 12px; margin-left: 6px;">- Repeat ${escapeHtml(otherBatchNum)}</span>`;
+            resultSuffixHtml = `<span style="color: var(--repeat-tag-color, #38bdf8); font-weight: var(--fw-strong, 600); font-size: 12px; margin-left: 6px;">(Repeat - ${escapeHtml(otherBatchNum)})</span>`;
           } else {
             // User manually selected earlier batch as primary
             if ((primaryCandidate?.program_status || '').toUpperCase() === 'ALUMNI' || primaryCandidate?.level_id === 99) {
-              resultSuffixHtml = `<span style="color: var(--alumni-tag-color, #a855f7); font-weight: var(--fw-strong, 600); font-size: 12px; margin-left: 6px;">- Alumni ${escapeHtml(primaryBatchNum)}</span>`;
+              resultSuffixHtml = `<span style="color: var(--alumni-tag-color, #a855f7); font-weight: var(--fw-strong, 600); font-size: 12px; margin-left: 6px;">(Alumni - ${escapeHtml(primaryBatchNum)})</span>`;
             }
           }
         } else if ((primaryCandidate?.program_status || '').toUpperCase() === 'ALUMNI' || primaryCandidate?.level_id === 99) {
-          resultSuffixHtml = `<span style="color: var(--alumni-tag-color, #a855f7); font-weight: var(--fw-strong, 600); font-size: 12px; margin-left: 6px;">- Alumni ${escapeHtml(primaryBatchNum)}</span>`;
+          resultSuffixHtml = `<span style="color: var(--alumni-tag-color, #a855f7); font-weight: var(--fw-strong, 600); font-size: 12px; margin-left: 6px;">(Alumni - ${escapeHtml(primaryBatchNum)})</span>`;
         }
 
         const activeBatchDisplay = primaryBatchNum ? `Batch ${primaryBatchNum}` : 'Unassigned';
@@ -1352,7 +1346,8 @@ async function loadDuplicateStudents(scope = 'all') {
           (group.candidates || []).forEach((student, sIdx) => {
             const isPrimary = student.id === group.recommendedPrimaryId || (!group.recommendedPrimaryId && sIdx === 0);
             const createdDateStr = student.created_at ? new Date(student.created_at).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : '—';
-            const batchDisplay = student.batchName || (student.batches?.name ? `Batch ${student.batches.name.replace(/^batch\s*/i, '')}` : 'Unassigned');
+            const rawBatchName = student.batchName || student.batches?.name || '';
+            const batchDisplay = rawBatchName ? (rawBatchName.replace(/^batch\s*/i, '').trim() || '—') : 'Unassigned';
             const progDisplay = student.programName || student.programs?.name || '—';
             const levelDisplay = student.levelName || student.levels?.name || '';
             const instDisplay = student.institutionName || student.programs?.institutions?.code || student.institutions?.name || '—';
@@ -1589,7 +1584,7 @@ async function loadDuplicateQuestions() {
           <div class="card p-4 mb-4" style="border-left:4px solid var(--clr-info, #38bdf8); background:var(--clr-surface, #1e293b); border-radius:8px;">
             <div class="d-flex justify-between align-center mb-2 flex-wrap gap-2">
               <div class="fw-700" style="color:var(--admin-text-main, #f8fafc);">Order Conflict (#${group.order}) in: ${escapeHtml(TestTitle)}</div>
-              <button class="btn btn-secondary btn-sm btn-resequence-Test" data-Test="${group.testId}" style="font-size: 12px;">Resequence Test (1..N)</button>
+              <button class="btn btn-secondary btn-sm btn-resequence-Test" data-test="${group.testId}" style="font-size: 12px;">Resequence Test (1..N)</button>
             </div>
             <table class="table-sm w-100 text-xs" style="border-collapse:collapse; width:100%;">
               <thead>
@@ -1616,7 +1611,11 @@ async function loadDuplicateQuestions() {
 
       dupQContent.querySelectorAll('.btn-resequence-Test').forEach(btn => {
         btn.addEventListener('click', async (e) => {
-          const testId = e.currentTarget.dataset.Test;
+          const testId = e.currentTarget.dataset.test;
+          if (!testId) {
+            showToast('Resequence failed: missing test ID.', 'error');
+            return;
+          }
           e.currentTarget.disabled = true;
           try {
             await resequenceTestQuestions(testId);
@@ -1632,7 +1631,7 @@ async function loadDuplicateQuestions() {
     }
 
     // View tab 3: CROSS Test DUPLICATES
-    if (currentDupQTab === 'cross_Test') {
+    if (currentDupQTab === 'cross_test' || currentDupQTab === 'cross_Test') {
       if (!data.crossTestDuplicates || data.crossTestDuplicates.length === 0) {
         dupQContent.innerHTML = `<div class="empty-state p-6 text-center"><p>${getSvgIcon('check-circle', 16)} No cross-Test duplicate questions found.</p></div>`;
         return;

@@ -94,13 +94,11 @@ console.log('\n▶ Check 6: Universal Module Hygiene & Zero Ad-hoc Spinners...')
 const deckJs = fs.readFileSync(path.join(ROOT_DIR, 'js/admin/admin-deck.js'), 'utf8');
 const regJs = fs.readFileSync(path.join(ROOT_DIR, 'js/admin/student-registration.js'), 'utf8');
 const autoGenJs = fs.readFileSync(path.join(ROOT_DIR, 'js/admin/auto-gen-modal.js'), 'utf8');
-const testMgmtJs = fs.readFileSync(path.join(ROOT_DIR, 'js/admin/tests-management.js'), 'utf8');
 const testBuilderJs = fs.readFileSync(path.join(ROOT_DIR, 'js/admin/test-builder.js'), 'utf8');
 
 assert(!autoGenJs.includes('spinner-style'), 'auto-gen-modal.js purged ad-hoc spinner-style injection');
 assert(!regJs.includes('margin: 2rem auto'), 'student-registration.js purged ad-hoc margin spinners');
 assert(deckJs.includes('topscore-loading-center'), 'admin-deck.js adopts canonical topscore-loading-center');
-assert(!testMgmtJs.includes("adminFetchAll('tests')"), 'tests-management.js uses lean select for tests');
 assert(!testBuilderJs.includes("adminFetchAll('tests')"), 'test-builder.js queries specific test by id');
 
 if (failed) {

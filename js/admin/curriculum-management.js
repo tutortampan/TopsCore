@@ -3,11 +3,11 @@
 // Panel Kiri: Batch Performance Matrix (Rank, Batch, Program, LVL, STD, Avg Score, Pass %, Top Achiever, Most Diligent, Least Active, Status)
 // Panel Kanan: Classes Performance Matrix (Rank, Code, Class Name, Tutor, STD, Avg Score, Pass %, Top Student, Least Active, Status)
 
-import { adminFetchAll, adminUpdate, adminInsert, adminSoftDelete, toShortLevel } from '../api.js?v=20261125_v688';
+import { adminFetchAll } from '../api.js?v=20261125_v688';
 import { openCrudModal } from './crud-modals.js?v=20261115_v528';
-import { showToast, escapeHtml, escHtml } from '../app.js?v=20261106_v160';
+import { showToast, escHtml } from '../app.js?v=20261106_v160';
 import { getSvgIcon } from '../svg-icons.js?v=20261114_v487';
-import { calculateGrade, getGradeColorByScore, getGradeSymbol } from '../grading.js?v=20261116_v591';
+import { calculateGrade, getGradeColorByScore } from '../grading.js?v=20261116_v591';
 
 // Theme Colors (SSOT Vault)
 const C = {
@@ -21,28 +21,6 @@ const C = {
   MUTED: '#94a3b8',
   BG_CARD: '#0f172a',
   BORDER: 'rgba(255, 255, 255, 0.08)'
-};
-
-// Default Tutor Lookup by Class Code
-const DEFAULT_CLASS_TUTORS = {
-  'CAMP-1BASIC': 'Mr. Top',
-  'CAMP-1VOCAB': 'Miss Elysa',
-  'CAMP-1STORY': 'Miss Amel',
-  'CAMP-1SPEAK': 'Miss Nizan',
-  'CAMP-1GRAM':  'Miss Nizan',
-  'CAMP-2GFS':   'Miss Elysa',
-  'CAMP-2VOCAB': 'Mr. Amrul',
-  'CAMP-2STORY': 'Mr. Top',
-  'CAMP-2SPEAK': 'Mr. Top',
-  'CAMP-2GRAM':  'Mr. Amrul',
-  'CAMP-3PRON':  'Miss Amel',
-  'CAMP-3VOCAB': 'Mr. Top',
-  'CAMP-3STORY': 'Miss Cita',
-  'CAMP-3SPEAK': 'Mr. Top',
-  'CAMP-3GRAM':  'Mr. Amrul',
-  'EVNK-VOCAB':  'Mr. Top',
-  'SHRT-VOCAB':  'Mr. Amrul',
-  'TPTC-VOCAB':  'Miss Elysa'
 };
 
 // Authoritative Batch Superlatives (King, Queen, Diligent, Laziest)
@@ -184,7 +162,7 @@ export async function renderCurriculum(area) {
       adminFetchAll('classes',      'id, name, code, is_active, program_id, level_id, deleted_at'),
       adminFetchAll('batches',      'id, name, is_active, program_id, current_level_id, enrollment_date, actual_final_date, deleted_at'),
       adminFetchAll('levels',       'id, name, level_number'),
-      adminFetchAll('students',     'id, name, gender, batch_id, level_id, program_id, is_active, deleted_at'),
+      adminFetchAll('students',     'id, name, gender, batch_id, level_id, program_id, program_status, is_active, deleted_at'),
       adminFetchAll('tests',        'id, title, shell_code, class_id, test_type, status, deleted_at'),
       adminFetchAll('attempts',     'id, student_id, test_id, percentage, grade, is_forgiven, submitted_at, status', { is_best_score: true }),
       adminFetchAll('session_attendance', 'id, student_id, session_id, status').catch(() => []),
@@ -880,7 +858,7 @@ export async function renderCurriculum(area) {
                   ${batchRowsHtml}
                 </tbody>
                 <tfoot style="position:sticky;bottom:0;z-index:10;background:var(--admin-surface-subtle, #0d1424);border-top:1px solid rgba(255,255,255,0.12);">
-                  <tr style="height:30px;line-height:30px;font-weight:700;color:var(--admin-text-muted, #94a3b8);font-size:12px;">
+                  <tr style="height:40px;line-height:40px;font-weight:700;color:var(--admin-text-muted, #94a3b8);font-size:12px;">
                     <!-- Batch Profile Totals -->
                     <td style="text-align:left;padding:0 8px;font-weight:700;color:var(--admin-text-main, #f8fafc);border-right:1px solid rgba(255,255,255,0.06);white-space:nowrap;">TOTAL</td>
                     <td style="text-align:center;padding:0 4px;border-right:1px solid rgba(255,255,255,0.06);white-space:nowrap;">—</td>

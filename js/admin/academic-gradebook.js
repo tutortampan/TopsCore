@@ -12,28 +12,14 @@
 
 import { getSupabase } from '../supabase.js';
 import { getSvgIcon } from '../svg-icons.js';
-import { detectClassDiscipline, calculateGrade, formatGradeBadgeHtml, getGradeColorByScore } from '../grading.js';
-import { renderSmartStudentName } from '../api.js?v=20261125_v688';
+import { escapeHtml } from '../app.js?v=20261106_v160';
+import { detectClassDiscipline, calculateGrade, formatGradeBadgeHtml, getDynamicScoreColor } from '../grading.js?v=20261202_v703';
+import { renderSmartStudentName, cleanStudentName } from '../api.js?v=20261125_v688';
 
 let _activeGradebookEditMode = false;
 let _cachedGrades = [];
 let _activeClassId = null;
 let _cachedCbtTests = [];
-
-function escapeHtml(str) {
-  if (str == null) return '';
-  return String(str)
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#039;');
-}
-
-function cleanStudentName(name) {
-  if (!name) return 'Unknown';
-  return name.replace(/\s+/g, ' ').trim();
-}
 
 /**
  * Infer subject_code and step_level for database matching
@@ -61,18 +47,7 @@ function resolveClassSubjectAndStep(currentClass, levelMap = {}) {
 
 function getMinMaxCellColor(raw, min, max) {
   if (raw === '' || raw === null || raw === undefined || isNaN(Number(raw))) return 'var(--clr-text-3)';
-  const val = Number(raw);
-  if (max != null && val >= max) return 'var(--grade-a, #00c000)';
-  if (min != null) {
-    if (val < min) return 'var(--grade-e, #ff0000)';
-    // Borderline / pas-pasan: exactly at MIN or within 10% above MIN
-    const range = (max || min) - min;
-    const yellowCap = min + Math.max(1, Math.floor(range * 0.1));
-    if (val <= yellowCap && val < (max || Infinity)) return 'var(--grade-c, #ffff00)';
-    return 'var(--grade-a, #00c000)';
-  }
-  const pct = max > 0 ? (val / max) * 100 : 0;
-  return getGradeColorByScore(pct);
+  return getDynamicScoreColor(Number(raw), min != null ? min : null, max || 100);
 }
 
 function normalizeGradeSlotKey(rawKey) {
@@ -302,14 +277,6 @@ function getSubjectSchema(subjectCode, stepLevel) {
   }
 }
 
-export function getAcademicGradebookEditMode() {
-  return _activeGradebookEditMode;
-}
-
-export function setAcademicGradebookEditMode(val) {
-  _activeGradebookEditMode = Boolean(val);
-}
-
 /**
  * Main Renderer for Manual Academic Gradebook
  */
@@ -486,10 +453,10 @@ export async function renderAcademicGradebook({ container, currentClass, student
             <th rowspan="2" class="datagrid-rowspan-2-header" style="width:76px; min-width:72px; text-align:center; padding:0 4px; font-size:12px; font-weight:700; color:#ffffff; background:var(--admin-header-bg, #0f172a); white-space:nowrap;">STATUS</th>
           </tr>
 
-          <!-- TIER 3: PTS | MIN | MAX SUB-SUB HEADERS (top:56px, height:20px) -->
-          <tr class="datagrid-sub-sub-header-row" style="position:sticky; top:56px; z-index:9; background:#111827;">
+          <!-- TIER 3: PTS | MIN | MAX SUB-SUB HEADERS (top:60px, height:20px) -->
+          <tr class="datagrid-sub-sub-header-row" style="position:sticky; top:60px; z-index:9; background:var(--admin-header-bg, #111827);">
             ${allCols.map(col => `
-              <th class="datagrid-sub-sub-header" style="width:46px; min-width:44px; text-align:center; height:20px; padding:0 3px; font-size: 12px; font-weight:700; color:var(--admin-text-main, #f8fafc); background:#111827; white-space:nowrap;">PTS</th>
+              <th class="datagrid-sub-sub-header" style="width:46px; min-width:44px; text-align:center; height:20px; padding:0 3px; font-size: 12px; font-weight:700; color:var(--admin-text-main, #f8fafc); background:var(--admin-header-bg, #111827); white-space:nowrap;">PTS</th>
               ${col.min != null ? `<th class="datagrid-sub-sub-header" style="width:38px; min-width:36px; text-align:center; height:20px; padding:0 3px; font-size: 12px; font-weight:600; color:#64748b; background:var(--admin-header-bg, #0b1120); white-space:nowrap;">MIN</th>` : ''}
               <th class="datagrid-sub-sub-header ${col.isGroupEnd ? 'super-hdr-divider' : ''}" style="width:38px; min-width:36px; text-align:center; height:20px; padding:0 3px; font-size: 12px; font-weight:600; color:#64748b; background:var(--admin-header-bg, #0b1120); white-space:nowrap;">MAX</th>
             `).join('')}
@@ -498,7 +465,7 @@ export async function renderAcademicGradebook({ container, currentClass, student
         <tbody id="gradebook-tbody">
           ${rowStats.map((row, idx) => {
             const s = row.student;
-            const bName = batchMap[s.batch_id]?.name || '134';
+            const bName = batchMap[s.batch_id]?.name || '—';
             const fin = row.final;
             const isPassed = fin.pct != null && fin.pct >= 60;
             const statusLabel = fin.pct == null ? '—' : (isPassed ? 'PASSED' : 'REMEDIAL');
@@ -524,7 +491,7 @@ export async function renderAcademicGradebook({ container, currentClass, student
 
                   if (_activeGradebookEditMode) {
                     return `
-                      <td style="text-align:center; padding:2px 3px;">
+                      <td style="text-align:center; padding:0;">
                         <input type="number"
                                step="0.5"
                                min="0"
@@ -537,7 +504,7 @@ export async function renderAcademicGradebook({ container, currentClass, student
                                data-target="${col.target}"
                                value="${raw}"
                                placeholder="—"
-                               style="width:42px; height:20px; text-align:center; background:#111827; border:1px solid #38bdf8; border-radius:4px; color:#fff; font-size:12px; font-weight:700;" />
+                               style="width:100%; height:30px; text-align:center; background:transparent; border:none; border-radius:0; color:#fff; font-size:12px; font-weight:700; outline:none; box-sizing:border-box;" />
                       </td>
                       ${minCell}
                       ${maxCell}

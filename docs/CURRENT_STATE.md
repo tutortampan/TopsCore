@@ -15,10 +15,10 @@
   - `C — CLASS`: Electric Lime (`#95ff00` / `var(--grade-b)`)
   - `D — DATA`: Tactical Cyan (`#38bdf8` / `var(--primary-tactical)`)
 
-- **Authoritative Grading Scale (Centralized SSOT)**:
-  - ★ Excellent (100%): Purple (`#c084fc`) | A Very Good (90%–99%): Pure Green (`#00c000`)
-  - B Good (80%–89%): Electric Lime (`#95ff00`) | C Enough (60%–79%): Pure Yellow (`#ffff00`)
-  - D Less (30%–59%): Dark Orange (`#ff8c00`) | E Fail (0%–29%): Pure Red (`#ff0000`)
+- **Authoritative Grading Scale (Centralized SSOT — `DECISION-094`)**:
+  - `★` (`100%`) / `A` Excellent (`87%–99%`): Pure Green (`#00c000`) / Purple Star (`#a855f7` / `100%` Student View = `PERFECT`) | `B` Very Good (`74%–86%`): Electric Lime (`#95ff00`) | `C` Good (`60%–73%`, **Passing Standard**): Pure Yellow (`#ffff00`)
+  - `D` Enough (`30%–59%`): Dark Orange (`#ff8c00`) | `E` Less (`0%–29%`): Pure Red (`#ff0000`)
+  - *Note*: Non-percentage thresholds (e.g., `passMin=3, maxScore=5` or `passMin=200, maxScore=300`) are anchored dynamically via `resolveDynamicTier(score, passMin, maxScore)`: `< passMin/2` (Red `E`), `passMin/2 .. < passMin` (Orange `D`), and `[passMin .. maxScore]` divided equally into 3 passing tiers (Yellow `C`, Lime `B`, Green `A`).
 
 - **Test & Curriculum Identification SSOT (DECISION-077)**:
   - Program Code: Strictly 4 letters (`CAMP`, `EVNK`, `SHRT`, `TPTC`).
@@ -30,9 +30,9 @@
 - **Repetitive Mastery & Curriculum Discipline Gating**:
   - Level 3 Unified Tasks: 14 total repetitions (7 Words + 7 Phrases). Self-healing balancer auto-partitions untagged reps.
   - Level 2 Vocabulary: Strictly Words-Only (7 Reps, 0 phrases).
-  - Passing Threshold: $\ge 60\%$ (Grade D — Enough for CEC / Grade C — Enough for TOP), Grade F (forgiven), or Grade R (remedial).
+  - Passing Threshold: $\ge 60\%$ (Grade C — Good, unified across CEC and TOP per `DECISION-094`), Grade F (forgiven), or Grade R (remedial).
   - Non-Gating Subjects (CEC): Basic English (1st Step) and GFS (2nd Step) are excluded from Step Averages (`AVG`), Certificate Composite Grades, and CEC Step Promotion (`isEligibleNext` / `STEP UP`) per `DECISION-092`.
-  - Non-Level Programs: Level 0 renders as neutral dash `—`. Alumni: Level X (`level_number = 99`, badge `X`).
+  - Non-Level Programs: Level 0 renders as numeric `'0'` (per `DECISION-066`). Alumni: Level X (`level_number = 99`, badge `X`).
 
 - **Universal Spatial & UI Invariants**:
   - Single-Screen 100vh lock (`#admin-console` deduction `calc(100vh - 50px)` for locked bottom banner).

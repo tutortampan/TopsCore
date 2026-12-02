@@ -501,42 +501,6 @@
     </div>
   </div>
 
-  <!-- Add Class Modal -->
-  <div class="modal-backdrop modal-z-1000 hidden" id="add-class-modal" role="dialog" aria-modal="true">
-    <div class="modal-box modal-box-add-class">
-      <div class="modal-header modal-header-add-class">
-        <div class="title-left-group">
-          <div class="title-icon-box">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
-          </div>
-          <h3 class="modal-title-lg">Add Class</h3>
-        </div>
-      </div>
-      <div class="form-group mb-4">
-        <label class="form-label">Class Name</label>
-        <input type="text" id="add-class-name" class="form-control" placeholder="e.g. Storytelling 1" required>
-      </div>
-      <div class="form-group mb-4">
-        <label class="form-label" for="add-class-program-id">Program</label>
-        <select id="add-class-program-id" class="form-control" title="Select Program" aria-label="Select Program"
-          required>
-          <option value="">Select Program...</option>
-        </select>
-      </div>
-      <div class="form-group mb-4">
-        <label class="form-label">Levels (Multiple selection allowed)</label>
-        <div id="add-class-level-checkboxes" class="add-class-levels-container">
-          <span class="text-muted text-sm">Loading levels...</span>
-        </div>
-      </div>
-      <div class="modal-footer">
-        <button class="btn btn-secondary btn-modal-close-left"
-          onclick="document.getElementById('add-class-modal').classList.add('hidden')">Close</button>
-        <button class="btn btn-primary" id="add-class-save-btn">Save Class</button>
-      </div>
-    </div>
-  </div>
-
   <script type="module" src="./js/svg-icons.js?v=20261116_v603"></script>
   <script type="module" src="./js/admin/admin-init.js?v=20261116_v603"></script>
   <script type="module" src="js/admin/app.js?v=20261202_v706"></script>

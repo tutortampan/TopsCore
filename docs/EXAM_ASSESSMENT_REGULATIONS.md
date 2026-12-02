@@ -132,13 +132,14 @@ The grading engine (`js/admin/exam-rules-engine.js`) programmatically computes w
 ### 3.4 Official Certificate Predicate Scale (ANGKET SERTIFIKAT)
 Every composite subject score maps to an authoritative institutional predicate:
 
-| Numeric Percentage Range | Official Certificate Predicate | Letter Grade | Hex Color Token |
+| Numeric Percentage Range (Default `passMin = 60%`) | Official Predicate | Letter Grade | Hex Color Token |
 | :---: | :---: | :---: | :---: |
-| **90.00% – 100.00%** | **EXCELLENT** | ★ (Star) | `#c084fc` |
-| **80.00% – 89.99%** | **VERY GOOD** | A | `#00c000` |
-| **70.00% – 79.99%** | **GOOD** | B | `#95ff00` |
-| **60.00% – 69.99%** | **ENOUGH** | C | `#ffff00` |
-| **0.00% – 59.99%** | **LESS** | E | `#ff0000` |
+| **100.00%** | **EXCELLENT** (`PERFECT` in Student View) | ★ (Star) | `#a855f7` |
+| **87.00% – 99.99%** | **EXCELLENT** | A | `#00c000` |
+| **74.00% – 86.99%** | **VERY GOOD** | B | `#95ff00` |
+| **60.00% – 73.99%** | **GOOD** *(Passing Standard)* | C | `#ffff00` |
+| **30.00% – 59.99%** | **ENOUGH** | D | `#ff8c00` |
+| **0.00% – 29.99%** | **LESS** | E | `#ff0000` |
 
 ---
 

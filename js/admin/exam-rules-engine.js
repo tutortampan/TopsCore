@@ -281,36 +281,39 @@ export const EXAM_RULES_SCHEMA = {
         { score: 5, text: 'Pemahaman penuh, respons detail dengan mudah.' }
       ],
       totalBands: [
-        { min: 1, max: 5, predicate: 'LESS', text: 'Kesulitan dalam memahami atau merespons dengan benar.' },
-        { min: 6, max: 10, predicate: 'LESS', text: 'Pemahaman dasar, memerlukan pengulangan berkali-kali.' },
-        { min: 11, max: 15, predicate: 'ENOUGH', text: 'Memahami arti umum, jeda minor.' },
-        { min: 16, max: 20, predicate: 'GOOD', text: 'Memahami sebagian besar detail, respons tepat.' },
-        { min: 21, max: 25, predicate: 'VERY GOOD', text: 'Pemahaman penuh, respons detail dengan mudah.' }
+        { min: 1, max: 7,  predicate: 'LESS',      text: 'Kesulitan dalam memahami atau merespons dengan benar.' },
+        { min: 8, max: 14, predicate: 'ENOUGH',    text: 'Pemahaman dasar, memerlukan pengulangan berkali-kali.' },
+        { min: 15, max: 18, predicate: 'GOOD',     text: 'Memahami arti umum, jeda minor (Lulus Standar).' },
+        { min: 19, max: 21, predicate: 'VERY GOOD',text: 'Memahami sebagian besar detail, respons tepat.' },
+        { min: 22, max: 25, predicate: 'EXCELLENT',text: 'Pemahaman penuh, respons detail dengan mudah.' }
       ]
     }
   },
 
-  // ── 6. CERTIFICATE PREDICATE SCALE (OFFICIAL TRANSCRIPT) ──
+  // ── 6. CERTIFICATE PREDICATE SCALE (UNIFIED DYNAMIC 5-COLOR SSOT @ 60% PASS) ──
   CERTIFICATE_PREDICATES: [
-    { min: 90.0, max: 100.0, predicate: 'EXCELLENT', color: 'var(--grade-star, #a855f7)', grade: '★' },
-    { min: 80.0, max: 89.99, predicate: 'VERY GOOD', color: '#00c000', grade: 'A' },
-    { min: 70.0, max: 79.99, predicate: 'GOOD',      color: '#95ff00', grade: 'B' },
-    { min: 60.0, max: 69.99, predicate: 'ENOUGH',    color: '#ffff00', grade: 'C' },
-    { min: 0.0,  max: 59.99, predicate: 'LESS',      color: '#ff0000', grade: 'E' }
+    { min: 86.666, max: 100.0,  predicate: 'EXCELLENT', color: '#00c000', grade: 'A' },
+    { min: 73.333, max: 86.665, predicate: 'VERY GOOD', color: '#95ff00', grade: 'B' },
+    { min: 60.0,   max: 73.332, predicate: 'GOOD',      color: '#ffff00', grade: 'C' },
+    { min: 30.0,   max: 59.999, predicate: 'ENOUGH',    color: '#ff8c00', grade: 'D' },
+    { min: 0.0,    max: 29.999, predicate: 'LESS',      color: '#ff0000', grade: 'E' }
   ]
 };
 
 /**
- * Calculates the authoritative Certificate Predicate for any numeric score (0–100)
+ * Calculates the authoritative Certificate / Transcript Predicate dynamically for any (score, passMin, maxScore).
  */
-export function getCertificatePredicate(score) {
-  const num = Math.max(0, Math.min(100, Number(score) || 0));
-  for (const band of EXAM_RULES_SCHEMA.CERTIFICATE_PREDICATES) {
-    if (num >= band.min) {
-      return band.predicate;
-    }
+export function getCertificatePredicate(score, passThreshold = 60, maxScore = 100) {
+  const s = Math.max(0, Number(score) || 0);
+  const max = Number(maxScore) > 0 ? Number(maxScore) : 100;
+  const pass = (passThreshold !== undefined && passThreshold !== null && !isNaN(Number(passThreshold))) ? Math.max(0, Number(passThreshold)) : 60;
+  if (s < pass) {
+    return s < (pass / 2) - 1e-6 ? 'LESS' : 'ENOUGH';
   }
-  return 'LESS';
+  const span = Math.max(1e-9, max - pass);
+  if (s < pass + span / 3 - 1e-6) return 'GOOD';
+  if (s < pass + (span * 2) / 3 - 1e-6) return 'VERY GOOD';
+  return 'EXCELLENT';
 }
 
 /**

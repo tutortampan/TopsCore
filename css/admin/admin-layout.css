@@ -648,8 +648,8 @@ body.tenant-top #divider-c-d {
 
 .topbar-tabs-container {
   display: flex;
-  align-items: flex-end;
-  gap: 4px;
+  align-items: stretch;
+  gap: 0;
   flex: 1;
   min-width: 0;
   height: 100%;
@@ -658,7 +658,7 @@ body.tenant-top #divider-c-d {
 }
 
 /* ============================================================
-   FOLDER ARCHIVE TAB STYLING (Murni Tab Folder Tanpa Lingkaran Kartu)
+   FLUSH DESK-STYLE TOPBAR TABS (Rapat Tanpa Celah + Bottom Indicator)
    ============================================================ */
 
 .topbar-tab-card,
@@ -671,10 +671,11 @@ body.tenant-top #divider-c-d {
   justify-content: space-between;
   gap: 8px;
   padding: 0 20px;
-  border-radius: 6px 6px 0 0;
+  border-radius: 0;
   background: rgba(255, 255, 255, 0.02);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-bottom: none;
+  border: none;
+  border-right: 1px solid rgba(255, 255, 255, 0.08);
+  border-bottom: 3px solid transparent;
   box-sizing: border-box;
   cursor: pointer;
   -webkit-user-select: none;
@@ -685,12 +686,17 @@ body.tenant-top #divider-c-d {
   font-size: 12px;
   font-weight: var(--fw-strong);
   position: relative;
-  margin-bottom: -1px;
+  margin-bottom: 0;
+}
+
+.topbar-tab-card:last-child,
+.topbar-tab-folder:last-child {
+  border-right: none;
 }
 
 .topbar-tab-card:hover,
 .topbar-tab-folder:hover {
-  background: rgba(255, 255, 255, 0.05);
+  background: rgba(255, 255, 255, 0.06);
   color: #f1f5f9;
 }
 
@@ -698,10 +704,140 @@ body.tenant-top #divider-c-d {
 .topbar-tab-folder.active {
   background: var(--topbar-tab-active-bg, #1e293b) !important;
   color: #ffffff !important;
-  border-color: rgba(99, 102, 241, 0.5) !important;
-  border-top: 2px solid var(--fm-accent-tactical, #38bdf8) !important;
-  border-bottom: 1px solid var(--topbar-tab-active-bg, #1e293b) !important;
+  border-top: none !important;
+  border-bottom: 3px solid var(--fm-accent-tactical, #38bdf8) !important;
   box-shadow: none !important;
+}
+
+/* Desk-Style 1st / 2nd / 3rd Level Colors in Topbar */
+.topbar-tab-card.desk-topbar-lvl {
+  justify-content: center;
+  opacity: 0.72;
+}
+.topbar-tab-card.desk-topbar-lvl .topbar-tab-left {
+  justify-content: center;
+}
+.topbar-tab-card.desk-topbar-lvl .topbar-tab-label {
+  font-size: 14px;
+  font-weight: var(--fw-title, 800);
+}
+.topbar-tab-card.desk-topbar-lvl.lvl-1 {
+  background: rgba(255, 0, 0, 0.06) !important;
+  color: #fca5a5 !important;
+}
+.topbar-tab-card.desk-topbar-lvl.lvl-1.active {
+  opacity: 1;
+  background: rgba(255, 0, 0, 0.16) !important;
+  color: #ffffff !important;
+  border-bottom: 3px solid var(--grade-e, #ff0000) !important;
+}
+.topbar-tab-card.desk-topbar-lvl.lvl-2 {
+  background: rgba(234, 179, 8, 0.06) !important;
+  color: #fde047 !important;
+}
+.topbar-tab-card.desk-topbar-lvl.lvl-2.active {
+  opacity: 1;
+  background: rgba(234, 179, 8, 0.16) !important;
+  color: #ffffff !important;
+  border-bottom: 3px solid var(--grade-c, #ffff00) !important;
+}
+.topbar-tab-card.desk-topbar-lvl.lvl-3 {
+  background: rgba(56, 189, 248, 0.06) !important;
+  color: #38bdf8 !important;
+}
+.topbar-tab-card.desk-topbar-lvl.lvl-3.active {
+  opacity: 1;
+  background: rgba(56, 189, 248, 0.16) !important;
+  color: #ffffff !important;
+  border-bottom: 3px solid var(--primary-tactical, #38bdf8) !important;
+}
+.topbar-tab-card.desk-topbar-lvl.lvl-final {
+  background: rgba(168, 85, 247, 0.06) !important;
+  color: #d8b4fe !important;
+}
+.topbar-tab-card.desk-topbar-lvl.lvl-final.active {
+  opacity: 1;
+  background: rgba(168, 85, 247, 0.16) !important;
+  color: #ffffff !important;
+  border-bottom: 3px solid var(--grade-star, #a855f7) !important;
+}
+
+/* Flush Desk-Style 1st / 2nd / 3rd Level Switcher (Sub Panel & Toolbars) */
+.desk-level-switcher {
+  display: inline-flex;
+  align-items: stretch;
+  height: 30px;
+  min-height: 30px;
+  max-height: 30px;
+  background: #0b1324;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 0;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+.desk-level-switcher .desk-level-label {
+  font-size: 12px;
+  font-weight: var(--fw-title, 800);
+  color: #38bdf8;
+  letter-spacing: 0.05em;
+  display: flex;
+  align-items: center;
+  padding: 0 10px;
+  border-right: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.02);
+  white-space: nowrap;
+}
+.desk-level-switcher .desk-lvl-btn {
+  border: none;
+  border-right: 1px solid rgba(255, 255, 255, 0.08);
+  border-bottom: 3px solid transparent;
+  border-radius: 0;
+  height: 100%;
+  padding: 0 10px;
+  font-size: 12px;
+  font-weight: var(--fw-title, 800);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.15s ease, color 0.15s ease, opacity 0.15s ease;
+  opacity: 0.72;
+}
+.desk-level-switcher .desk-lvl-btn:last-child {
+  border-right: none;
+}
+.desk-level-switcher .desk-lvl-btn:hover {
+  opacity: 0.95;
+}
+.desk-level-switcher .desk-lvl-btn.lvl-1 {
+  background: rgba(255, 0, 0, 0.06);
+  color: #fca5a5;
+}
+.desk-level-switcher .desk-lvl-btn.lvl-1.active {
+  opacity: 1;
+  background: rgba(255, 0, 0, 0.18);
+  color: #ffffff;
+  border-bottom: 3px solid var(--grade-e, #ff0000);
+}
+.desk-level-switcher .desk-lvl-btn.lvl-2 {
+  background: rgba(234, 179, 8, 0.06);
+  color: #fde047;
+}
+.desk-level-switcher .desk-lvl-btn.lvl-2.active {
+  opacity: 1;
+  background: rgba(234, 179, 8, 0.16);
+  color: #ffffff;
+  border-bottom: 3px solid var(--grade-c, #ffff00);
+}
+.desk-level-switcher .desk-lvl-btn.lvl-3 {
+  background: rgba(56, 189, 248, 0.06);
+  color: #38bdf8;
+}
+.desk-level-switcher .desk-lvl-btn.lvl-3.active {
+  opacity: 1;
+  background: rgba(56, 189, 248, 0.18);
+  color: #ffffff;
+  border-bottom: 3px solid var(--primary-tactical, #38bdf8);
 }
 
 .topbar-tab-card.is-stat,
@@ -889,45 +1025,6 @@ body.tenant-top #divider-c-d {
 .admin-content::-webkit-scrollbar-thumb {
   background: var(--fm-border-medium);
   border-radius: 4px;
-}
-
-/* Database Connection Banner */
-#db-connection-banner {
-  background: rgba(245, 158, 11, 0.06) !important;
-  border: 1px solid rgba(245, 158, 11, 0.25) !important;
-  border-radius: var(--fm-radius-sm) !important;
-  font-size: 12px !important;
-  color: var(--fm-text-primary) !important;
-}
-
-/* ABCD Status Overview Strip */
-#admin-kpi-banner {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  gap: 10px;
-  margin-bottom: 10px;
-}
-
-#admin-kpi-banner > div {
-  background: var(--fm-bg-panel) !important;
-  border: 1px solid var(--fm-border-subtle) !important;
-  border-radius: var(--fm-radius-md) !important;
-  padding: 0.75rem 1rem !important;
-  box-shadow: none !important;
-  transition: border-color 0.15s ease;
-}
-
-#admin-kpi-banner > div:hover {
-  border-color: var(--fm-border-medium) !important;
-}
-
-#admin-kpi-banner div[id^="kpi-"] {
-  font-family: var(--fm-font-display) !important;
-  font-size: 20px !important;
-  font-weight: var(--fw-title) !important;
-  color: var(--fm-text-primary) !important;
-  line-height: 1.2;
-  margin-top: 4px;
 }
 
 /* Section Header Bar */
@@ -1244,34 +1341,6 @@ body.tenant-top #divider-c-d {
     padding: 0 4px;
     box-shadow: 0 -4px 15px rgba(0, 0, 0, 0.5);
   }
-
-  .mobile-tab {
-    flex: 1;
-    height: 100%;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    background: transparent;
-    border: none;
-    color: var(--fm-text-secondary);
-    cursor: pointer;
-    font-size: 12px;
-    font-weight: var(--fw-strong);
-    gap: 2px;
-    transition: all 0.15s ease;
-  }
-
-  .mobile-tab-icon {
-    font-size: 16px;
-    line-height: 1;
-  }
-
-  .mobile-tab.active {
-    color: var(--fm-accent-tactical);
-    background: rgba(56, 189, 248, 0.06);
-    border-top: 2px solid var(--fm-accent-tactical);
-  }
 }
 
 /* Extra small mobile adjustments */
@@ -1284,9 +1353,6 @@ body.tenant-top #divider-c-d {
   }
   .breadcrumb-sep {
     display: none;
-  }
-  #admin-kpi-banner {
-    grid-template-columns: repeat(2, 1fr);
   }
 }
 
@@ -1645,33 +1711,10 @@ tr.deleted-row td {
         visibility: hidden;
     }
 
-    /* Make ONLY the cv-print-container and its children visible */
-    #cv-print-container, #cv-print-container * {
-        visibility: visible;
-    }
-
-    /* Position the container at the top left of the printed page */
-    #cv-print-container {
-        position: absolute;
-        left: 0;
-        top: 0;
-        width: 100%;
-        max-height: 280mm; /* Strict limit to prevent spillover */
-        overflow: hidden;
-        margin: 0;
-        padding: 0;
-    }
-
     /* A4 Portrait Specifications */
     @page {
         size: A4 portrait;
         margin: 8mm 10mm; /* 8mm top/bottom, 10mm left/right */
-    }
-
-    /* Optimize typography for dense fitting */
-    #cv-print-container {
-        font-size: 12px;
-        line-height: 1.3;
     }
 }
 
@@ -1727,15 +1770,11 @@ tr.deleted-row td {
 
 .admin-content:has(#vault-tab-content),
 .admin-content:has(#student-grid-container),
-.admin-content:has(#programs-grid-container),
-.admin-content:has(#batches-grid-container),
-.admin-content:has(#class-datagrid-container),
 .admin-content:has(#class-hub-tab-content),
 .admin-content:has(#class-attendance-container),
 .admin-content:has(#class-tests-grid),
 .admin-content:has(#class-analytics-container),
 .admin-content:has(#class-analytics-datagrid-container),
-.admin-content:has(#class-analytics-grid),
 .admin-content:has(.test-analytics-dashboard),
 .admin-content:has(.test-analytics-view),
 .admin-content:has(.table-wrap) {
@@ -1752,9 +1791,6 @@ tr.deleted-row td {
 
 #vault-tab-content,
 #student-grid-container,
-#programs-grid-container,
-#batches-grid-container,
-#class-datagrid-container,
 #class-hub-tab-content,
 #class-hub-tab-content > .card,
 #class-attendance-container,
@@ -1762,10 +1798,8 @@ div#class-attendance-grid,
 div#class-tests-grid,
 #class-analytics-container,
 #class-analytics-datagrid-container,
-div#class-analytics-grid,
 #class-test-sessions-container,
-.test-sessions-tab-wrapper,
-#theme-exam-analytics-container {
+.test-sessions-tab-wrapper {
   flex: 1 1 0 !important;
   width: 100% !important;
   max-width: 100% !important;

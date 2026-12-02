@@ -87,16 +87,14 @@
         max-height: 40px !important;
         margin: 0 auto 6px auto !important;
       }
-      .question-box-prompt,
-      #question-interaction-group .question-box-prompt {
+      .question-box-prompt {
         min-height: 50px !important;
         padding: 4px 10px !important;
       }
       .question-box-prompt .speech-question-text {
         font-size: 20px !important;
       }
-      #answer-container-written,
-      #question-interaction-group #answer-container-written {
+      #answer-container-written {
         min-height: 50px !important;
         padding: 4px 10px !important;
       }
@@ -539,27 +537,11 @@
       background: rgba(255, 255, 255, 0.12) !important;
     }
 
-    /* Group Upper Content Area (Strict 3 : 3 : 1 Proportional Space Distribution) */
-    #question-interaction-group {
-      width: 100% !important;
-      max-width: 430px !important;
-      flex: 1 1 0 !important;
-      min-height: 0 !important;
-      display: flex !important;
-      flex-direction: column !important;
-      justify-content: space-between !important;
-      gap: 6px !important;
-      overflow: hidden !important;
-      margin: 0 auto !important;
-      box-sizing: border-box !important;
-    }
-
     /* ============================================================
        UNIFIED & ADAPTIVE QUESTION BOX (ALL ANSWERING MODES)
        Strict 3 : 1 : 3 : 3 (Speaking & Writing) and 3 : 1 : 6 (MCQ & Chips)
        ============================================================ */
     .question-box-prompt,
-    #question-interaction-group .question-box-prompt,
     .test-main-content > .question-box-prompt {
       width: 100% !important;
       max-width: 430px !important;
@@ -579,8 +561,7 @@
       box-shadow: 0 4px 20px rgba(0, 0, 0, 0.12) !important;
     }
 
-    .question-box-prompt .speech-question-text,
-    #question-interaction-group .question-box-prompt .speech-question-text {
+    .question-box-prompt .speech-question-text {
       font-size: 20px !important;
       line-height: 1.25 !important;
       font-weight: var(--fw-title) !important;
@@ -597,8 +578,7 @@
     }
 
     .metadata-grid,
-    .metadata-table,
-    #question-interaction-group .metadata-grid {
+    .metadata-table {
       width: 100% !important;
       max-width: 430px !important;
       flex: 1 1 0 !important;
@@ -613,8 +593,7 @@
       margin: 0 auto !important;
     }
 
-    #answer-container-written,
-    #question-interaction-group #answer-container-written {
+    #answer-container-written {
       flex: 3 1 0 !important;
       min-height: 60px !important;
       display: flex !important;
@@ -631,19 +610,6 @@
       position: relative !important;
       width: 100% !important;
       max-width: 430px !important;
-    }
-
-    #interaction-container {
-      width: 100% !important;
-      max-width: 430px !important;
-      flex: 6 1 0 !important;
-      min-height: 0 !important;
-      margin: 0 auto !important;
-      display: flex !important;
-      flex-direction: column !important;
-      overflow: hidden !important;
-      gap: 5px !important;
-      box-sizing: border-box !important;
     }
 
     #speech-answer-container {
@@ -2319,238 +2285,6 @@ body.test-page #fixed-bottom-area {
   -webkit-user-select: text !important;
   user-select: text !important;
 }
-
-/* Pre-Exam Focus & Fullscreen Modal Backdrops (Pop-up 08 Golden Standard) */
-.pre-exam-modal-backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 999990;
-  background: rgba(10, 16, 30, 0.94);
-  -webkit-backdrop-filter: blur(14px);
-  backdrop-filter: blur(14px);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 20px;
-  box-sizing: border-box;
-}
-
-.pre-exam-modal-backdrop.hidden {
-  display: none !important;
-}
-
-.pre-exam-focus-box {
-  width: 90% !important;
-  max-width: 410px !important;
-  background: #0D1424 !important;
-  border: 1px solid rgba(255, 255, 255, 0.14) !important;
-  border-radius: 20px !important;
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.95) !important;
-  padding: 0 !important;
-  display: flex !important;
-  flex-direction: column !important;
-  overflow: hidden !important;
-  box-sizing: border-box !important;
-  animation: focusModalPop 0.25s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-@keyframes focusModalPop {
-  0% { transform: scale(0.92); opacity: 0; }
-  100% { transform: scale(1); opacity: 1; }
-}
-
-/* 3-Tier Modal Architecture: Header (Badge Area + Title Area + Authoritative 1.5px Divider) */
-.focus-modal-header {
-  padding: 20px 20px 10px 20px !important;
-  display: flex !important;
-  flex-direction: column !important;
-  align-items: center !important;
-  text-align: center !important;
-  border-bottom: 1.5px solid rgba(255, 255, 255, 0.16) !important;
-  background: rgba(15, 23, 42, 0.45) !important;
-  box-sizing: border-box !important;
-  width: 100% !important;
-}
-
-/* Official Badge Area (Positioned specifically ABOVE Title Area per Invariant 1.5.0) */
-.badge-area.focus-badge-area {
-  width: 100% !important;
-  display: flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  margin-bottom: 8px !important;
-}
-
-.badge-icon-box.focus-badge-box {
-  width: 48px !important;
-  height: 50px !important;
-  border-radius: 12px !important;
-  background: rgba(56, 189, 248, 0.12) !important;
-  border: 1.5px solid #38bdf8 !important;
-  color: #38bdf8 !important;
-  display: flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35) !important;
-}
-
-.focus-title-area {
-  width: 100% !important;
-  text-align: center !important;
-  margin: 0 !important;
-}
-
-.focus-title {
-  font-family: var(--fm-font-display, 'Inter', sans-serif) !important;
-  font-size: 16px !important;
-  font-weight: var(--fw-title) !important;
-  letter-spacing: 0.5px !important;
-  text-transform: uppercase !important;
-  color: #f8fafc !important;
-  margin: 0 0 3px 0 !important;
-}
-
-.focus-subtitle {
-  font-size: 12px !important;
-  color: #94a3b8 !important;
-  margin: 0 !important;
-  line-height: 1.35 !important;
-}
-
-.focus-modal-body {
-  padding: 10px 20px 10px 20px !important;
-  display: flex !important;
-  flex-direction: column !important;
-  align-items: center !important;
-  text-align: center !important;
-  box-sizing: border-box !important;
-  width: 100% !important;
-}
-
-.focus-checklist {
-  width: 100% !important;
-  box-sizing: border-box !important;
-  display: flex !important;
-  flex-direction: column !important;
-  gap: 8px !important;
-  text-align: left !important;
-  margin: 0 !important;
-  background: rgba(15, 23, 42, 0.65) !important;
-  border: 1px solid rgba(255, 255, 255, 0.08) !important;
-  border-radius: 12px !important;
-  padding: 10px 10px !important;
-}
-
-.focus-check-item {
-  display: flex !important;
-  align-items: flex-start !important;
-  gap: 8px !important;
-}
-
-.focus-check-item .check-ico {
-  width: 20px !important;
-  height: 20px !important;
-  flex-shrink: 0 !important;
-  margin-top: 1px !important;
-  display: flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-}
-
-/* Sequential 5-Tier Spectrum Icons (Merah -> Oranye -> Kuning -> Lime -> Hijau SSOT) */
-.focus-check-item .check-ico.ico-red,
-.focus-check-item .check-ico.ico-danger {
-  color: var(--grade-e) !important;
-}
-
-.focus-check-item .check-ico.ico-orange {
-  color: var(--grade-d) !important;
-}
-
-.focus-check-item .check-ico.ico-yellow,
-.focus-check-item .check-ico.ico-warning {
-  color: var(--grade-c) !important;
-}
-
-.focus-check-item .check-ico.ico-lime,
-.focus-check-item .check-ico.ico-tactical {
-  color: var(--grade-b) !important;
-}
-
-.focus-check-item .check-ico.ico-green,
-.focus-check-item .check-ico.ico-success {
-  color: var(--grade-a) !important;
-}
-
-.focus-check-item .check-text {
-  display: flex !important;
-  flex-direction: column !important;
-}
-
-.focus-check-item .check-text strong {
-  font-size: 12px !important;
-  color: #f1f5f9 !important;
-  font-weight: var(--fw-strong) !important;
-  margin-bottom: 1px !important;
-  line-height: 1.3 !important;
-}
-
-.focus-check-item .check-text span {
-  font-size: 12px !important;
-  color: #94a3b8 !important;
-  line-height: 1.3 !important;
-}
-
-/* Dedicated 60px CTA Area / Modal Footer Invariant */
-.focus-modal-footer {
-  height: 60px !important;
-  min-height: 60px !important;
-  max-height: 60px !important;
-  box-sizing: border-box !important;
-  border-top: 1.5px solid rgba(255, 255, 255, 0.16) !important;
-  padding: 10px 20px !important;
-  display: flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  background: rgba(15, 23, 42, 0.75) !important;
-  width: 100% !important;
-}
-
-.btn-focus-start {
-  width: 100% !important;
-  height: 40px !important;
-  min-height: 40px !important;
-  max-height: 40px !important;
-  line-height: 40px !important;
-  padding: 0 20px !important;
-  border-radius: 8px !important;
-  font-family: var(--fm-font-display, 'Inter', sans-serif) !important;
-  font-size: 14px !important;
-  font-weight: var(--fw-title) !important;
-  letter-spacing: 0.5px !important;
-  text-transform: uppercase !important;
-  background: var(--primary-tactical, #38bdf8) !important;
-  border: 1px solid #38bdf8 !important;
-  color: #090d16 !important;
-  box-shadow: 0 4px 14px rgba(56, 189, 248, 0.35) !important;
-  cursor: pointer !important;
-  transition: all 0.2s ease !important;
-  display: flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-}
-
-.btn-focus-start:hover {
-  background: linear-gradient(135deg, var(--primary-tactical, #38bdf8), var(--primary-tactical, #38bdf8)) !important;
-  border-color: #38bdf8 !important;
-  transform: none !important;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4) !important;
-}
-
-.btn-focus-start:active {
-  transform: none !important;
-}
-
 
 /* Next Milestone & Submit Transitions */
 .btn-nav-next.is-submit,

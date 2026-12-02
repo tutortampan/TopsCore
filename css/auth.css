@@ -68,12 +68,6 @@
       text-shadow: none;
     }
 
-    /* Remember Me & Clear Link (Hidden - Session is auto-persisted) */
-    .remember-me-banner,
-    .clear-session-link {
-      display: none !important;
-    }
-
     /* --- Cascading Section --- */
     .cascade-section {
       position: relative;
@@ -416,7 +410,6 @@
       .pin-section { padding: 8px 10px; }
       .pin-digit { width: 44px; height: 50px; font-size: 16px; }
       .btn-signin { padding: 0.68rem; font-size: 16px; }
-      .remember-me-banner { padding: 0.55rem 0.85rem; margin: 0; }
       .options-grid { max-height: 200px; }
     }
 

@@ -7,7 +7,7 @@
  */
 
 import { getSupabase } from '../supabase.js?v=20261106_v160';
-import { showToast, escHtml } from '../app.js?v=20261106_v160';
+import { showToast, escHtml, downloadBlob } from '../app.js?v=20261106_v160';
 import { getSvgIcon } from '../svg-icons.js?v=20261114_v487';
 import { DEFAULT_SYSTEM_GLOSSARY } from './system-glossary-data.js?v=20261121_v104';
 
@@ -192,18 +192,6 @@ function exportGlossary(format = 'markdown') {
     downloadBlob(csv, `topscore_headers_glossary_${nowStr}.csv`, 'text/csv;charset=utf-8');
     showToast('✓ Table Headers exported to CSV (.csv)', 'success');
   }
-}
-
-function downloadBlob(content, filename, mimeType) {
-  const blob = new Blob([content], { type: mimeType });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = filename;
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-  URL.revokeObjectURL(url);
 }
 
 /**
@@ -459,7 +447,7 @@ export async function renderSystemGlossary(container) {
 
   // Main Workstation Canvas — Full Height Table Card (Zero Floating Bar)
   container.innerHTML = `
-    <div class="system-glossary-workstation" style="display:flex; flex-direction:column; height:100%; width:100%; max-width:100%; min-height:0; box-sizing:border-box; overflow:hidden; padding:10px; background:#070a13;">
+    <div class="system-glossary-workstation" style="display:flex; flex-direction:column; height:100%; width:100%; max-width:100%; min-height:0; box-sizing:border-box; overflow:hidden;">
       <div class="card" style="flex:1; min-height:0; width:100%; max-width:100%; padding:0; background:var(--admin-surface-subtle, #0d1424); border:1px solid #1e293b; border-radius:6px; overflow:hidden; display:flex; flex-direction:column; box-sizing:border-box;">
         <div class="table-wrap table-container" style="flex:1; min-height:0; width:100%; overflow-y:auto; overflow-x:hidden; position:relative; box-sizing:border-box;">
           <table class="data-table" id="table-system-glossary" style="width:100%; table-layout:fixed; border-collapse:collapse; text-align:left; font-size:12px; margin:0;">
@@ -470,20 +458,20 @@ export async function renderSystemGlossary(container) {
                 <th colspan="${_isEditMode ? 4 : 3}" class="super-hdr" style="text-align:center; color:#a5b4fc;">STYLE &amp; GOVERNANCE</th>
               </tr>
               <tr class="datagrid-sub-header-row" style="position:sticky; top:30px; z-index:10; background:var(--admin-header-bg, #0f172a); height:30px;">
-                <!-- 1. LOKASI HEADER -->
-                ${getSortTh('group', 'Lokasi Header', '15%', '16%')}
-                <!-- 2. NAMA HEADER / ISTILAH -->
-                ${getSortTh('term', 'Nama Header / Istilah', '15%', '17%')}
-                <!-- 3. FUNGSI & CARA MEMBACA -->
-                ${getSortTh('function_desc', 'Fungsi &amp; Cara Membaca', '33%', '36%')}
-                <!-- 4. WARNA HEADER -->
-                ${getSortTh('color_code', 'Warna Header', '11%', '10%', 'center')}
-                <!-- 5. TOKEN / ATURAN -->
-                ${getSortTh('color_token', 'Token / Aturan', '11%', '11%')}
-                <!-- 6. REFERENSI SSOT -->
-                ${getSortTh('ssot_ref', 'Referensi SSOT', '10%', '10%', 'left', _isEditMode)}
-                <!-- 7. AKSI (Edit Mode Only) -->
-                ${_isEditMode ? `<th style="width:5%; text-align:center; padding:5px 4px; font-weight:800; color:var(--grade-e, #ff0000); text-transform:uppercase; font-size:12px; box-sizing:border-box;">Aksi</th>` : ''}
+                <!-- 1. HEADER LOCATION -->
+                ${getSortTh('group', 'Header Location', '15%', '16%')}
+                <!-- 2. HEADER / TERM NAME -->
+                ${getSortTh('term', 'Header / Term Name', '15%', '17%')}
+                <!-- 3. FUNCTION & GUIDE -->
+                ${getSortTh('function_desc', 'Function &amp; Guide', '33%', '36%')}
+                <!-- 4. HEADER COLOR -->
+                ${getSortTh('color_code', 'Header Color', '11%', '10%', 'center')}
+                <!-- 5. TOKEN / RULE -->
+                ${getSortTh('color_token', 'Token / Rule', '11%', '11%')}
+                <!-- 6. SSOT REFERENCE -->
+                ${getSortTh('ssot_ref', 'SSOT Reference', '10%', '10%', 'left', _isEditMode)}
+                <!-- 7. ACTION (Edit Mode Only) -->
+                ${_isEditMode ? `<th style="width:5%; text-align:center; padding:5px 4px; font-weight:800; color:var(--grade-e, #ff0000); text-transform:uppercase; font-size:12px; box-sizing:border-box;">Action</th>` : ''}
               </tr>
             </thead>
             <tbody>
@@ -510,7 +498,7 @@ function renderTableRows(items, isEdit) {
     return `
       <tr>
         <td colspan="${isEdit ? '7' : '6'}" style="text-align:center; padding:3rem 1rem; color:#64748b; font-size: 12px; font-weight:600;">
-          Tidak ada header tabel yang cocok dengan filter / pencarian.
+          No table headers match the current filter / search.
         </td>
       </tr>
     `;
@@ -534,7 +522,7 @@ function renderTableRows(items, isEdit) {
           <!-- 1. LOKASI HEADER -->
           <td style="padding:6px 8px; vertical-align:top; border-right:1px solid rgba(255,255,255,0.05); word-break:break-word; overflow-wrap:break-word; white-space:normal; box-sizing:border-box;">
             <span style="color:var(--admin-text-muted, #94a3b8); font-size:12px; font-weight:700; display:inline-block; line-height:1.25;">
-              ${escHtml(item.group || 'Umum')}
+              ${escHtml(item.group || 'General')}
             </span>
           </td>
 
@@ -609,7 +597,7 @@ function renderTableRows(items, isEdit) {
           
           <!-- 1. Lokasi Header Input -->
           <td style="padding:4px 6px; vertical-align:top; border-right:1px solid rgba(255,255,255,0.08); box-sizing:border-box;">
-            <input type="text" class="input-inline-edit" data-field="group" data-idx="${rawIdx}" value="${escHtml(item.group || '')}" placeholder="Lokasi Header" style="width:100%; height:30px; box-sizing:border-box; background:#070a13; border:1px solid #334155; border-radius:3px; color:var(--admin-text-muted, #94a3b8); font-size:12px; padding:0 5px;" />
+            <input type="text" class="input-inline-edit" data-field="group" data-idx="${rawIdx}" value="${escHtml(item.group || '')}" placeholder="Header Location" style="width:100%; height:30px; box-sizing:border-box; background:#070a13; border:1px solid #334155; border-radius:3px; color:var(--admin-text-muted, #94a3b8); font-size:12px; padding:0 5px;" />
           </td>
 
           <!-- 2. Nama Header Input -->

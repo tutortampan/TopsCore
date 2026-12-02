@@ -77,19 +77,6 @@ export function setStudentSession(data) {
   } catch (_) {}
 }
 
-export function updateStudentSessionGender(gender, studentName) {
-  const session = getStudentSession();
-  if (session) {
-    session.gender = gender;
-    if (studentName) session.student_name = studentName;
-    const jsonStr = JSON.stringify(session);
-    sessionStorage.setItem(SESSION_KEY, jsonStr);
-    try {
-      localStorage.setItem(SESSION_KEY, jsonStr);
-    } catch (_) {}
-  }
-}
-
 export function getStudentSession() {
   try {
     let raw = sessionStorage.getItem(SESSION_KEY);
@@ -166,15 +153,6 @@ export function isAdminRole() {
 export function clearAdminSession() {
   try { sessionStorage.removeItem(ADMIN_SESSION_KEY); } catch (_) {}
   try { localStorage.removeItem(ADMIN_SESSION_KEY); } catch (_) {}
-}
-
-export function requireAdminSession(redirectTo = '/admin.html') {
-  const session = getAdminSession();
-  if (!session) {
-    window.location.href = redirectTo;
-    return null;
-  }
-  return session;
 }
 
 // ─── Global Master Edit Mode (AGENTS.md Rule 2.24) ───────────

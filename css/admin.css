@@ -661,8 +661,8 @@ body.tenant-top #divider-c-d {
 
 .topbar-tabs-container {
   display: flex;
-  align-items: flex-end;
-  gap: 4px;
+  align-items: stretch;
+  gap: 0;
   flex: 1;
   min-width: 0;
   height: 100%;
@@ -671,7 +671,7 @@ body.tenant-top #divider-c-d {
 }
 
 /* ============================================================
-   FOLDER ARCHIVE TAB STYLING (Murni Tab Folder Tanpa Lingkaran Kartu)
+   FLUSH DESK-STYLE TOPBAR TABS (Rapat Tanpa Celah + Bottom Indicator)
    ============================================================ */
 
 .topbar-tab-card,
@@ -684,10 +684,11 @@ body.tenant-top #divider-c-d {
   justify-content: space-between;
   gap: 8px;
   padding: 0 20px;
-  border-radius: 6px 6px 0 0;
+  border-radius: 0;
   background: rgba(255, 255, 255, 0.02);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-bottom: none;
+  border: none;
+  border-right: 1px solid rgba(255, 255, 255, 0.08);
+  border-bottom: 3px solid transparent;
   box-sizing: border-box;
   cursor: pointer;
   -webkit-user-select: none;
@@ -698,12 +699,17 @@ body.tenant-top #divider-c-d {
   font-size: 12px;
   font-weight: var(--fw-strong);
   position: relative;
-  margin-bottom: -1px;
+  margin-bottom: 0;
+}
+
+.topbar-tab-card:last-child,
+.topbar-tab-folder:last-child {
+  border-right: none;
 }
 
 .topbar-tab-card:hover,
 .topbar-tab-folder:hover {
-  background: rgba(255, 255, 255, 0.05);
+  background: rgba(255, 255, 255, 0.06);
   color: #f1f5f9;
 }
 
@@ -711,10 +717,140 @@ body.tenant-top #divider-c-d {
 .topbar-tab-folder.active {
   background: var(--topbar-tab-active-bg, #1e293b) !important;
   color: #ffffff !important;
-  border-color: rgba(99, 102, 241, 0.5) !important;
-  border-top: 2px solid var(--fm-accent-tactical, #38bdf8) !important;
-  border-bottom: 1px solid var(--topbar-tab-active-bg, #1e293b) !important;
+  border-top: none !important;
+  border-bottom: 3px solid var(--fm-accent-tactical, #38bdf8) !important;
   box-shadow: none !important;
+}
+
+/* Desk-Style 1st / 2nd / 3rd Level Colors in Topbar */
+.topbar-tab-card.desk-topbar-lvl {
+  justify-content: center;
+  opacity: 0.72;
+}
+.topbar-tab-card.desk-topbar-lvl .topbar-tab-left {
+  justify-content: center;
+}
+.topbar-tab-card.desk-topbar-lvl .topbar-tab-label {
+  font-size: 14px;
+  font-weight: var(--fw-title, 800);
+}
+.topbar-tab-card.desk-topbar-lvl.lvl-1 {
+  background: rgba(255, 0, 0, 0.06) !important;
+  color: #fca5a5 !important;
+}
+.topbar-tab-card.desk-topbar-lvl.lvl-1.active {
+  opacity: 1;
+  background: rgba(255, 0, 0, 0.16) !important;
+  color: #ffffff !important;
+  border-bottom: 3px solid var(--grade-e, #ff0000) !important;
+}
+.topbar-tab-card.desk-topbar-lvl.lvl-2 {
+  background: rgba(234, 179, 8, 0.06) !important;
+  color: #fde047 !important;
+}
+.topbar-tab-card.desk-topbar-lvl.lvl-2.active {
+  opacity: 1;
+  background: rgba(234, 179, 8, 0.16) !important;
+  color: #ffffff !important;
+  border-bottom: 3px solid var(--grade-c, #ffff00) !important;
+}
+.topbar-tab-card.desk-topbar-lvl.lvl-3 {
+  background: rgba(56, 189, 248, 0.06) !important;
+  color: #38bdf8 !important;
+}
+.topbar-tab-card.desk-topbar-lvl.lvl-3.active {
+  opacity: 1;
+  background: rgba(56, 189, 248, 0.16) !important;
+  color: #ffffff !important;
+  border-bottom: 3px solid var(--primary-tactical, #38bdf8) !important;
+}
+.topbar-tab-card.desk-topbar-lvl.lvl-final {
+  background: rgba(168, 85, 247, 0.06) !important;
+  color: #d8b4fe !important;
+}
+.topbar-tab-card.desk-topbar-lvl.lvl-final.active {
+  opacity: 1;
+  background: rgba(168, 85, 247, 0.16) !important;
+  color: #ffffff !important;
+  border-bottom: 3px solid var(--grade-star, #a855f7) !important;
+}
+
+/* Flush Desk-Style 1st / 2nd / 3rd Level Switcher (Sub Panel & Toolbars) */
+.desk-level-switcher {
+  display: inline-flex;
+  align-items: stretch;
+  height: 30px;
+  min-height: 30px;
+  max-height: 30px;
+  background: #0b1324;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 0;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+.desk-level-switcher .desk-level-label {
+  font-size: 12px;
+  font-weight: var(--fw-title, 800);
+  color: #38bdf8;
+  letter-spacing: 0.05em;
+  display: flex;
+  align-items: center;
+  padding: 0 10px;
+  border-right: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.02);
+  white-space: nowrap;
+}
+.desk-level-switcher .desk-lvl-btn {
+  border: none;
+  border-right: 1px solid rgba(255, 255, 255, 0.08);
+  border-bottom: 3px solid transparent;
+  border-radius: 0;
+  height: 100%;
+  padding: 0 10px;
+  font-size: 12px;
+  font-weight: var(--fw-title, 800);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.15s ease, color 0.15s ease, opacity 0.15s ease;
+  opacity: 0.72;
+}
+.desk-level-switcher .desk-lvl-btn:last-child {
+  border-right: none;
+}
+.desk-level-switcher .desk-lvl-btn:hover {
+  opacity: 0.95;
+}
+.desk-level-switcher .desk-lvl-btn.lvl-1 {
+  background: rgba(255, 0, 0, 0.06);
+  color: #fca5a5;
+}
+.desk-level-switcher .desk-lvl-btn.lvl-1.active {
+  opacity: 1;
+  background: rgba(255, 0, 0, 0.18);
+  color: #ffffff;
+  border-bottom: 3px solid var(--grade-e, #ff0000);
+}
+.desk-level-switcher .desk-lvl-btn.lvl-2 {
+  background: rgba(234, 179, 8, 0.06);
+  color: #fde047;
+}
+.desk-level-switcher .desk-lvl-btn.lvl-2.active {
+  opacity: 1;
+  background: rgba(234, 179, 8, 0.16);
+  color: #ffffff;
+  border-bottom: 3px solid var(--grade-c, #ffff00);
+}
+.desk-level-switcher .desk-lvl-btn.lvl-3 {
+  background: rgba(56, 189, 248, 0.06);
+  color: #38bdf8;
+}
+.desk-level-switcher .desk-lvl-btn.lvl-3.active {
+  opacity: 1;
+  background: rgba(56, 189, 248, 0.18);
+  color: #ffffff;
+  border-bottom: 3px solid var(--primary-tactical, #38bdf8);
 }
 
 .topbar-tab-card.is-stat,
@@ -902,45 +1038,6 @@ body.tenant-top #divider-c-d {
 .admin-content::-webkit-scrollbar-thumb {
   background: var(--fm-border-medium);
   border-radius: 4px;
-}
-
-/* Database Connection Banner */
-#db-connection-banner {
-  background: rgba(245, 158, 11, 0.06) !important;
-  border: 1px solid rgba(245, 158, 11, 0.25) !important;
-  border-radius: var(--fm-radius-sm) !important;
-  font-size: 12px !important;
-  color: var(--fm-text-primary) !important;
-}
-
-/* ABCD Status Overview Strip */
-#admin-kpi-banner {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  gap: 10px;
-  margin-bottom: 10px;
-}
-
-#admin-kpi-banner > div {
-  background: var(--fm-bg-panel) !important;
-  border: 1px solid var(--fm-border-subtle) !important;
-  border-radius: var(--fm-radius-md) !important;
-  padding: 0.75rem 1rem !important;
-  box-shadow: none !important;
-  transition: border-color 0.15s ease;
-}
-
-#admin-kpi-banner > div:hover {
-  border-color: var(--fm-border-medium) !important;
-}
-
-#admin-kpi-banner div[id^="kpi-"] {
-  font-family: var(--fm-font-display) !important;
-  font-size: 20px !important;
-  font-weight: var(--fw-title) !important;
-  color: var(--fm-text-primary) !important;
-  line-height: 1.2;
-  margin-top: 4px;
 }
 
 /* Section Header Bar */
@@ -1257,34 +1354,6 @@ body.tenant-top #divider-c-d {
     padding: 0 4px;
     box-shadow: 0 -4px 15px rgba(0, 0, 0, 0.5);
   }
-
-  .mobile-tab {
-    flex: 1;
-    height: 100%;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    background: transparent;
-    border: none;
-    color: var(--fm-text-secondary);
-    cursor: pointer;
-    font-size: 12px;
-    font-weight: var(--fw-strong);
-    gap: 2px;
-    transition: all 0.15s ease;
-  }
-
-  .mobile-tab-icon {
-    font-size: 16px;
-    line-height: 1;
-  }
-
-  .mobile-tab.active {
-    color: var(--fm-accent-tactical);
-    background: rgba(56, 189, 248, 0.06);
-    border-top: 2px solid var(--fm-accent-tactical);
-  }
 }
 
 /* Extra small mobile adjustments */
@@ -1297,9 +1366,6 @@ body.tenant-top #divider-c-d {
   }
   .breadcrumb-sep {
     display: none;
-  }
-  #admin-kpi-banner {
-    grid-template-columns: repeat(2, 1fr);
   }
 }
 
@@ -1658,33 +1724,10 @@ tr.deleted-row td {
         visibility: hidden;
     }
 
-    /* Make ONLY the cv-print-container and its children visible */
-    #cv-print-container, #cv-print-container * {
-        visibility: visible;
-    }
-
-    /* Position the container at the top left of the printed page */
-    #cv-print-container {
-        position: absolute;
-        left: 0;
-        top: 0;
-        width: 100%;
-        max-height: 280mm; /* Strict limit to prevent spillover */
-        overflow: hidden;
-        margin: 0;
-        padding: 0;
-    }
-
     /* A4 Portrait Specifications */
     @page {
         size: A4 portrait;
         margin: 8mm 10mm; /* 8mm top/bottom, 10mm left/right */
-    }
-
-    /* Optimize typography for dense fitting */
-    #cv-print-container {
-        font-size: 12px;
-        line-height: 1.3;
     }
 }
 
@@ -1740,15 +1783,11 @@ tr.deleted-row td {
 
 .admin-content:has(#vault-tab-content),
 .admin-content:has(#student-grid-container),
-.admin-content:has(#programs-grid-container),
-.admin-content:has(#batches-grid-container),
-.admin-content:has(#class-datagrid-container),
 .admin-content:has(#class-hub-tab-content),
 .admin-content:has(#class-attendance-container),
 .admin-content:has(#class-tests-grid),
 .admin-content:has(#class-analytics-container),
 .admin-content:has(#class-analytics-datagrid-container),
-.admin-content:has(#class-analytics-grid),
 .admin-content:has(.test-analytics-dashboard),
 .admin-content:has(.test-analytics-view),
 .admin-content:has(.table-wrap) {
@@ -1765,9 +1804,6 @@ tr.deleted-row td {
 
 #vault-tab-content,
 #student-grid-container,
-#programs-grid-container,
-#batches-grid-container,
-#class-datagrid-container,
 #class-hub-tab-content,
 #class-hub-tab-content > .card,
 #class-attendance-container,
@@ -1775,10 +1811,8 @@ div#class-attendance-grid,
 div#class-tests-grid,
 #class-analytics-container,
 #class-analytics-datagrid-container,
-div#class-analytics-grid,
 #class-test-sessions-container,
-.test-sessions-tab-wrapper,
-#theme-exam-analytics-container {
+.test-sessions-tab-wrapper {
   flex: 1 1 0 !important;
   width: 100% !important;
   max-width: 100% !important;
@@ -2110,9 +2144,7 @@ div#class-analytics-grid,
 .admin-standard-table,
 .table.w-100,
 .table-sm.w-100,
-#vault-table,
-#vault-topic-table,
-#access-tests-table {
+#vault-table {
   width: 100%;
   border-collapse: collapse;
   text-align: left;
@@ -2131,8 +2163,6 @@ div#class-analytics-grid,
 .live-monitor-table th,
 .analytics-table-wrap th,
 #vault-table th,
-#vault-topic-table th,
-#access-tests-table th,
 .dossier-table th,
 .roster-table th,
 #dup-table th,
@@ -2242,7 +2272,14 @@ th.datagrid-sub-sub-header {
   position: sticky !important;
   top: 60px !important;
   z-index: 18 !important;
+  height: 30px !important;
+  line-height: 30px !important;
   font-size: 12px !important;
+}
+
+.datagrid-thead tr.datagrid-sub-sub-header-row th:has(> .datagrid-sub-sub-split),
+th.datagrid-sub-sub-header:has(> .datagrid-sub-sub-split) {
+  padding: 0 !important;
 }
 
 .datagrid-thead.has-super-headers tr:not(.datagrid-super-header-row) th:not(:last-child):not(.super-hdr-divider):not(.col-test-theme-grade):not([class*="col-test-theme-grade"]):not(.col-bp-sep):not(.col-sticky-2):not(.col-sticky-last),
@@ -2283,17 +2320,24 @@ th.sub-hdr:not(:last-child):not(.super-hdr-divider):not(.col-test-theme-grade):n
   top: 0 !important;
   left: 0 !important;
   z-index: 25 !important;
-  background: #0f172a !important;
+  background: var(--admin-header-bg, #0f172a) !important;
 }
 
-.datagrid-thead.has-super-headers tr:not(.datagrid-super-header-row) th:first-child,
-.datagrid-thead:has(.datagrid-super-header-row) tr:not(.datagrid-super-header-row) th:first-child,
+.datagrid-thead.has-super-headers tr:not(.datagrid-super-header-row):not(.datagrid-sub-sub-header-row) th:first-child,
+.datagrid-thead:has(.datagrid-super-header-row) tr:not(.datagrid-super-header-row):not(.datagrid-sub-sub-header-row) th:first-child,
 #class-attendance-grid thead tr:nth-child(2) th:first-child {
   position: sticky !important;
   top: 30px !important;
   left: 0 !important;
   z-index: 24 !important;
-  background: #0f172a !important;
+  background: var(--admin-header-bg, #0f172a) !important;
+}
+
+.datagrid-thead tr.datagrid-sub-sub-header-row th:first-child {
+  position: sticky !important;
+  top: 60px !important;
+  left: 0 !important;
+  z-index: 23 !important;
 }
 
 /* Standardized Table Data Cells (30px-40px Row Cadence) - Rule 4.1 */
@@ -2304,8 +2348,6 @@ th.sub-hdr:not(:last-child):not(.super-hdr-divider):not(.col-test-theme-grade):n
 .table.w-100 td,
 .table-sm.w-100 td,
 #vault-table td,
-#vault-topic-table td,
-#access-tests-table td,
 .dossier-table td {
   padding: 8px 8px !important;
   font-size: 12px !important;
@@ -2327,7 +2369,6 @@ th.sub-hdr:not(:last-child):not(.super-hdr-divider):not(.col-test-theme-grade):n
 .table-wrap td .text-muted,
 .data-table td .text-muted,
 .datagrid-table td .text-muted,
-#access-tests-table td .text-muted,
 .table.w-100 td .text-muted {
   color: #94a3b8 !important;
 }
@@ -2339,8 +2380,6 @@ th.sub-hdr:not(:last-child):not(.super-hdr-divider):not(.col-test-theme-grade):n
 .table.w-100 tbody tr,
 .table-sm.w-100 tbody tr,
 #vault-table tbody tr,
-#vault-topic-table tbody tr,
-#access-tests-table tbody tr,
 .dossier-table tbody tr {
   transition: background 0.12s ease;
 }
@@ -2352,8 +2391,6 @@ th.sub-hdr:not(:last-child):not(.super-hdr-divider):not(.col-test-theme-grade):n
 .table.w-100 tbody tr:nth-child(even) td,
 .table-sm.w-100 tbody tr:nth-child(even) td,
 #vault-table tbody tr:nth-child(even) td,
-#vault-topic-table tbody tr:nth-child(even) td,
-#access-tests-table tbody tr:nth-child(even) td,
 .dossier-table tbody tr:nth-child(even) td {
   background: rgba(255, 255, 255, 0.015);
 }
@@ -2365,8 +2402,6 @@ th.sub-hdr:not(:last-child):not(.super-hdr-divider):not(.col-test-theme-grade):n
 .table.w-100 tbody tr:hover td,
 .table-sm.w-100 tbody tr:hover td,
 #vault-table tbody tr:hover td,
-#vault-topic-table tbody tr:hover td,
-#access-tests-table tbody tr:hover td,
 .dossier-table tbody tr:hover td {
   background: rgba(99, 102, 241, 0.06) !important;
 }
@@ -2377,8 +2412,6 @@ th.sub-hdr:not(:last-child):not(.super-hdr-divider):not(.col-test-theme-grade):n
 .datagrid-table tbody tr:last-child td,
 .table.w-100 tbody tr:last-child td,
 #vault-table tbody tr:last-child td,
-#vault-topic-table tbody tr:last-child td,
-#access-tests-table tbody tr:last-child td,
 .dossier-table tbody tr:last-child td {
   border-bottom: 2px solid rgba(255, 255, 255, 0.28) !important;
 }
@@ -2902,9 +2935,6 @@ table tfoot {
 #class-attendance-container,
 #student-grid-container,
 #class-hub-tab-content,
-#programs-grid-container,
-#batches-grid-container,
-#class-datagrid-container,
 #vault-tab-content,
 .student-management-container {
   gap: 10px !important;
@@ -3128,7 +3158,6 @@ body.sidebar-collapsed #admin-sidebar {
   display: none !important;
 }
 
-body.sidebar-collapsed #admin-main-wrap,
 body.sidebar-collapsed .admin-main {
   width: 100vw !important;
   max-width: 100vw !important;
@@ -3997,7 +4026,7 @@ th.col-subhdr-overall *,
 #class-attendance-grid thead tr:nth-child(2) th.col-subhdr-theme-overall *,
 #class-attendance-grid thead tr:nth-child(2) th.col-overall .datagrid-header-label,
 #class-attendance-grid thead tr:nth-child(2) th.col-subhdr-theme-overall .datagrid-header-label {
-  color: var(--grade-star, #a855f7) !important;
+  color: #ffffff !important;
   font-weight: var(--fw-strong) !important;
 }
 
@@ -4523,11 +4552,6 @@ th.col-comp-phrases {
   font-weight: var(--fw-strong) !important;
   font-variant-numeric: tabular-nums !important;
   cursor: pointer !important;
-  transition: transform 0.1s ease !important;
-}
-
-.asm-cell-rep-rate:hover {
-  transform: scale(1.12) !important;
 }
 
 /* Inline Editable Repetition Inputs in Class Hub (Rule 2.10) */
@@ -4786,7 +4810,6 @@ tfoot.datagrid-tfoot,
 /* ---- Rule 9: Header-Only Bold Discipline ---- */
 /* Data cells strictly font-weight: 500 (Medium). Bold reserved for headers only. */
 #class-attendance-grid tbody td,
-#student-roster-grid tbody td,
 .vocab-vault-table tbody td,
 .datagrid-table tbody td,
 .admin-standard-table tbody td {
@@ -4794,7 +4817,6 @@ tfoot.datagrid-tfoot,
 }
 /* Headers retain bold */
 #class-attendance-grid thead th,
-#student-roster-grid thead th,
 .vocab-vault-table thead th,
 .datagrid-table thead th,
 .admin-standard-table thead th {
@@ -5129,7 +5151,6 @@ th.super-hdr:not([rowspan="2"]) {
 .table-wrap table thead:not(.has-super-headers) tr:last-child th,
 .datagrid-thead:not(.has-super-headers) tr:last-child th,
 #vault-table thead th,
-#access-tests-table thead th,
 .admin-standard-table thead th,
 .data-table thead th {
   border-bottom: 2px solid var(--admin-border-perimeter, rgba(255, 255, 255, 0.28)) !important;
@@ -5565,6 +5586,13 @@ body.admin-body[data-theme="light"] .super-wide-matrix tbody tr:hover td.sticky-
   white-space: nowrap !important;
   overflow: visible !important;
   text-overflow: clip !important;
+}
+#class-tests-table tbody tr,
+#class-tests-table tbody td {
+  height: 30px !important;
+  min-height: 30px !important;
+  vertical-align: middle !important;
+  box-sizing: border-box !important;
 }
 
 /* --- [MODULE: admin-views.css] --- */
@@ -6075,31 +6103,6 @@ body.admin-body[data-theme="light"] .super-wide-matrix tbody tr:hover td.sticky-
   padding-bottom: 0.5rem;
 }
 
-
-/* -- C-CLASS Secondary Nav Panel items -- */
-.cnav-item {
-  padding: 0.42rem 1rem;
-  font-size: 12px;
-  color: var(--clr-text-muted);
-  cursor: pointer;
-  border-radius: 0;
-  transition: background 0.12s, color 0.12s;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  -webkit-user-select: none;
-  user-select: none;
-}
-.cnav-item:hover {
-  background: rgba(var(--clr-primary-rgb, 99,102,241), 0.07);
-  color: var(--clr-text);
-}
-.cnav-item.active {
-  background: rgba(var(--clr-primary-rgb, 99,102,241), 0.12);
-  color: var(--clr-primary);
-  font-weight: var(--fw-strong);
-}
-
 .stat-card { box-shadow: inset 0 1px 0 rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.08); background: var(--fm-bg-panel); }
 
 /* Tabular Numbers for Numeric Alignment across Data Grids, Timers, and Metrics */
@@ -6142,7 +6145,6 @@ body.admin-body[data-theme="light"] .super-wide-matrix tbody tr:hover td.sticky-
 .section-title,
 .stat-card-val,
 .kpi-value,
-#admin-kpi-banner div[id^="kpi-"],
 .curriculum-inst-avatar,
 .profile-kpi-val {
   font-weight: var(--fw-strong) !important;
@@ -6713,10 +6715,7 @@ body.global-edit-mode-on .vault-edit-input:focus {
   display: block !important;
 }
 
-#student-grid-container,
-#programs-grid-container,
-#batches-grid-container,
-#class-datagrid-container {
+#student-grid-container {
   flex: 1 1 0 !important;
   min-height: 0 !important;
   height: 100% !important;
@@ -6730,10 +6729,7 @@ body.global-edit-mode-on .vault-edit-input:focus {
   box-shadow: none !important;
 }
 
-#student-grid-container .datagrid-container,
-#programs-grid-container .datagrid-container,
-#batches-grid-container .datagrid-container,
-#class-datagrid-container .datagrid-container {
+#student-grid-container .datagrid-container {
   flex: 1 1 0 !important;
   min-height: 0 !important;
   height: 100% !important;
@@ -6746,9 +6742,6 @@ body.global-edit-mode-on .vault-edit-input:focus {
 
 #vault-tab-content .table-wrap,
 #student-grid-container .table-wrap,
-#programs-grid-container .table-wrap,
-#batches-grid-container .table-wrap,
-#class-datagrid-container .table-wrap,
 #class-tests-grid .table-wrap,
 #class-analytics-container .table-wrap,
 #class-analytics-datagrid-container .table-wrap,
@@ -6769,9 +6762,6 @@ body.global-edit-mode-on .vault-edit-input:focus {
 
 #vault-tab-content .table-wrap table,
 #student-grid-container .table-wrap table,
-#programs-grid-container .table-wrap table,
-#batches-grid-container .table-wrap table,
-#class-datagrid-container .table-wrap table,
 #class-tests-grid .table-wrap table,
 #class-analytics-datagrid-container .table-wrap table {
   width: calc(100% - 2px) !important;
@@ -6874,10 +6864,7 @@ body.global-edit-mode-on .vault-edit-input:focus {
 }
 
 @media (max-width: 768px) {
-  .admin-content:has(#student-grid-container),
-  .admin-content:has(#programs-grid-container),
-  .admin-content:has(#batches-grid-container),
-  .admin-content:has(#class-datagrid-container) {
+  .admin-content:has(#student-grid-container) {
     height: calc(100vh - 50px - var(--fm-bottom-tab-h, 60px)) !important;
     padding: 4px 6px 0 6px !important;
   }
@@ -7632,7 +7619,7 @@ body.role-tutor .col-manual-input {
 .attendance-grid-table thead tr:nth-child(1) th {
   top: 0 !important;
   height: 30px !important;
-  background: #111827 !important;
+  background: var(--admin-header-bg, #0f172a) !important;
   border-bottom: 1px solid rgba(255, 255, 255, 0.15) !important;
   border-right: 1px solid rgba(255, 255, 255, 0.08) !important;
   color: #ffffff !important;
@@ -7646,7 +7633,7 @@ body.role-tutor .col-manual-input {
 .attendance-grid-table thead tr:nth-child(2) th {
   top: 30px !important;
   height: 40px !important;
-  background: #0b1120 !important;
+  background: var(--admin-header-bg, #0f172a) !important;
   border-bottom: 2px solid rgba(255, 255, 255, 0.25) !important;
   border-right: 1px solid rgba(255, 255, 255, 0.08) !important;
   color: #94a3b8 !important;
@@ -7661,7 +7648,7 @@ body.role-tutor .col-manual-input {
   position: sticky !important;
   left: 0 !important;
   z-index: 25 !important;
-  background: #0b1120 !important;
+  background: var(--admin-header-bg, #0f172a) !important;
   color: #ffffff !important;
   border-bottom: 1px solid rgba(255, 255, 255, 0.15) !important;
   border-right: 2px solid rgba(255, 255, 255, 0.35) !important;
@@ -8025,7 +8012,6 @@ table td .grade-circle.grade-circle-s,
 .title-panel,
 .modal-header,
 .modal-header-bordered,
-.modal-header-add-class,
 .modal-title-bar {
   position: relative !important;
   height: 60px !important;
@@ -8045,7 +8031,7 @@ table td .grade-circle.grade-circle-s,
 }
 
 /* Domain-Themed Modal & Wizard Synchronization (Zero Color Deviation) */
-.title-area-technical, .title-area.accent-cyan, .modal-header.accent-cyan, .modal-header.modal-header-cyan, .modal-header-add-class, #crud-modal .modal-header, #bulk-edit-tests-modal .modal-header {
+.title-area-technical, .title-area.accent-cyan, .modal-header.accent-cyan, .modal-header.modal-header-cyan, #crud-modal .modal-header, #bulk-edit-tests-modal .modal-header {
   --theme-hex: #38bdf8 !important;
   --theme-rgb: 56, 189, 248 !important;
   --theme-text: #0f172a !important;
@@ -8148,7 +8134,6 @@ table td .grade-circle.grade-circle-s,
 .modal-header h3,
 .modal-header h4,
 .modal-header-bordered h3,
-.modal-header-add-class h3,
 .modal-header .modal-title,
 .modal-header .modal-title-lg,
 .modal-header-bordered .modal-title-lg,
@@ -8789,7 +8774,6 @@ table td .grade-circle.grade-circle-s,
   #admin-sidebar,
   #admin-header,
   #admin-bottom-infobar,
-  #mobile-bottom-bar,
   #admin-content-area,
   .toast-container,
   .tac-slide-drawer,
@@ -9057,28 +9041,6 @@ table td .grade-circle.grade-circle-s,
   padding: 0 0.5rem !important;
 }
 
-.modal-box-add-class {
-  max-width: 480px !important;
-  padding: 20px !important;
-}
-
-.modal-header-add-class {
-  margin-bottom: 10px !important;
-  border-bottom: 1px solid var(--clr-border) !important;
-}
-
-.add-class-levels-container {
-  display: flex !important;
-  flex-wrap: wrap !important;
-  gap: 10px !important;
-  max-height: 140px !important;
-  overflow-y: auto !important;
-  padding: 10px !important;
-  border: 1px solid var(--clr-border) !important;
-  border-radius: 6px !important;
-  background: var(--clr-surface-2) !important;
-}
-
 .topscore-locked-banner .banner-brand {
   color: #38bdf8 !important;
   font-family: 'Inter', sans-serif !important;
@@ -9324,60 +9286,6 @@ table td .grade-circle.grade-circle-s,
   transform: none !important;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35) !important;
 }
-
-#prereq-override-modal-overlay {
-  position: fixed;
-  inset: 0;
-  background: rgba(0, 0, 0, 0.75);
-  backdrop-filter: blur(4px);
-  z-index: 10000;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 1rem;
-}
-.prereq-override-modal {
-  background: #0f172a;
-  border: 1px solid rgba(245, 158, 11, 0.4);
-  border-radius: 12px;
-  max-width: 540px;
-  width: 100%;
-  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7);
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  animation: modalScaleIn 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-}
-@keyframes modalScaleIn {
-  from { opacity: 0; transform: scale(0.96) translateY(6px); }
-  to { opacity: 1; transform: scale(1) translateY(0); }
-}
-.prereq-override-header {
-  padding: 10px 20px;
-  background: linear-gradient(180deg, rgba(245, 158, 11, 0.12), rgba(245, 158, 11, 0.02));
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-.prereq-override-body {
-  padding: 20px 20px;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  max-height: 75vh;
-  overflow-y: auto;
-}
-.prereq-override-footer {
-  padding: 10px 20px;
-  background: rgba(15, 23, 42, 0.95);
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 10px;
-}
-
 
 /* SLIDE-OUT DRAWER: TEST-BY-TEST COMPLETION & PACING */
 .tac-drawer-backdrop {
@@ -10550,7 +10458,8 @@ body.admin-body[data-theme="black"] .topbar-tab-card.active,
 body.admin-body[data-theme="dark"] .topbar-tab-folder.active,
 body.admin-body[data-theme="black"] .topbar-tab-folder.active {
   background: #181818 !important;
-  border-bottom-color: #181818 !important;
+  border-top: none !important;
+  border-bottom: 3px solid var(--fm-accent-tactical, #38bdf8) !important;
   color: #f3f4f6 !important;
 }
 
@@ -10685,13 +10594,13 @@ body.admin-body[data-theme="light"] .nav-domain-divider {
   background: #334155 !important;
 }
 
-/* 2. Top Bar Tabs in Light Mode: Sleek Elevated Dark Tabs (No Glaring White Square) */
+/* 2. Top Bar Tabs in Light Mode: Flush Dark Navy Tabs with Bottom Tactical Indicator */
 body.admin-body[data-theme="light"] .topbar-tab-card.active,
 body.admin-body[data-theme="light"] .topbar-tab-folder.active {
   background: #1e293b !important;
   color: #ffffff !important;
-  border-top: 2px solid #38bdf8 !important;
-  border-bottom-color: #1e293b !important;
+  border-top: none !important;
+  border-bottom: 3px solid #38bdf8 !important;
 }
 
 body.admin-body[data-theme="light"] .topbar-tab-card:not(.active),
@@ -11625,6 +11534,10 @@ body.admin-body .table-wrap thead th {
   height: var(--admin-header-height) !important;
   line-height: var(--admin-header-height) !important;
   padding: 0 4px !important;
+}
+
+body.admin-body .datagrid-table thead th.datagrid-sub-header {
+  padding: 0 2px !important;
 }
 
 body.admin-body thead tr.sub-header-row {

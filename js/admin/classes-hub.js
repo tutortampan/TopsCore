@@ -1,15 +1,9 @@
 import {
   adminFetchAll,
-  adminUpdate,
-  fetchClassTestSettings,
-  saveClassTestSettings,
-  toShortLevel,
-  fetchDisciplineGovernance,
-  saveDisciplineGovernance,
-  DEFAULT_DISCIPLINE_GOVERNANCE
+  toShortLevel
 } from '../api.js?v=20261125_v688';
 import { showToast, escapeHtml } from '../app.js?v=20261106_v160';
-import { detectClassDiscipline, INSTITUTION_GRADING_SCALES, TOPSCORE_COLORS, calculateGrade, getGradeColorByScore } from '../grading.js?v=20261106_v160';
+import { detectClassDiscipline, INSTITUTION_GRADING_SCALES, calculateGrade } from '../grading.js?v=20261106_v160';
 import { getSvgIcon } from '../svg-icons.js?v=20261114_v487';
 import { renderVocabularySystemPage } from './auto-gen-modal.js?v=20261124_v683';
 import { openTestBuilderModal as openVocabWizard } from './vocab-vault.js?v=20261127_v693';
@@ -191,23 +185,6 @@ export async function renderClassesHub(area) {
       renderView();
     };
 
-    // Switch institution filter tab
-    window.switchClassesHubInst = (instId) => {
-      window._classesHubActiveInst = instId;
-      renderView();
-    };
-
-    // Switch discipline filter tab (called from Top Panel Topbar Tabs)
-    window.switchClassesHubDiscipline = (discKey) => {
-      window._classesHubDiscipline = discKey;
-      renderView();
-    };
-
-    window.openClassesHubEdit = (table, id) => {
-      const rec = window._classesHubRecords[id];
-      if (rec && window.openCrudModal) window.openCrudModal(table, { ...rec });
-    };
-
     window.openClassesHubAddClass = (levelId) => {
       if (!window.openCrudModal) return;
       const filterInst = window._classesHubActiveInst;
@@ -215,32 +192,6 @@ export async function renderClassesHub(area) {
         ? (activeProgs.find(p => p.institution_id === filterInst)?.id || null)
         : (activeProgs[0]?.id || null);
       window.openCrudModal('classes', { level_id: levelId || null, program_id: defaultProg, is_active: true });
-    };
-
-    window.openClassesHubAddLevel = () => {
-      if (window.openCrudModal) window.openCrudModal('levels', { is_active: true });
-    };
-
-    window.deleteClassesHubRecord = (table, id, name) => {
-      if (window._deleteRecord) window._deleteRecord(table, id, name);
-    };
-
-    window.toggleClassesHubEntity = async (table, id, isActive) => {
-      try {
-        await adminUpdate(table, id, { is_active: isActive });
-        if (window._classesHubRecords && window._classesHubRecords[id]) {
-          window._classesHubRecords[id].is_active = isActive;
-        }
-        const clsObj = activeClasses.find(c => c.id === id);
-        if (clsObj) clsObj.is_active = isActive;
-
-        showToast(isActive ? 'Class activated successfully.' : 'Class deactivated.', 'success');
-        if (table === 'classes' && window.loadSidebarClasses) window.loadSidebarClasses();
-        renderView();
-      } catch (err) {
-        showToast('Failed to update status: ' + (err && err.message ? err.message : err), 'error');
-        renderView();
-      }
     };
 
     window._classesHubSort = window._classesHubSort || { key: 'level', asc: true };
@@ -263,68 +214,6 @@ export async function renderClassesHub(area) {
         window.loadSection('vocab_vault');
       } else {
         window.location.hash = '#vocab_vault';
-      }
-    };
-
-    window.toggleClassesHubEditMode = () => {
-      if (typeof window.toggleGlobalEditMode === 'function') {
-        const newState = window.toggleGlobalEditMode();
-        showToast(newState ? 'Master Edit Mode ON (Inline Standards)' : 'Master Edit Mode OFF', newState ? 'info' : 'success');
-        renderView();
-      }
-    };
-
-    window.handleClassPassingScoreChange = async (classId, type, rawVal) => {
-      const val = Math.max(1, Math.min(100, parseInt(rawVal, 10) || 60));
-      const classTests = testsByClass.get(classId) || [];
-      const targetTests = classTests.filter(t => {
-        const isExam = (t.category || (t.test_type === 'exam' ? 'EXAM' : 'TASK')).toUpperCase() === 'EXAM';
-        return type === 'EXAM' ? isExam : !isExam;
-      });
-      if (targetTests.length === 0) return;
-      try {
-        await Promise.all(targetTests.map(t => {
-          const updatedPayload = { ...(t.payload || {}) };
-          updatedPayload.minimum_required_score = val;
-          updatedPayload.min_score = val;
-          t.minimum_required_score = val;
-          t.payload = updatedPayload;
-          return adminUpdate('tests', t.id, {
-            minimum_required_score: val,
-            payload: updatedPayload
-          });
-        }));
-
-        // SSOT Synchronization: Propagate to class_test_settings in site_settings & cache
-        try {
-          const currentSettings = await fetchClassTestSettings(classId);
-          const updatedSettings = {
-            ...currentSettings,
-            taskMinScore: type === 'EXAM' ? currentSettings.taskMinScore : val,
-            examMinScore: type === 'EXAM' ? val : currentSettings.examMinScore
-          };
-          await saveClassTestSettings(classId, updatedSettings, false);
-        } catch (syncErr) {
-          console.warn('[ClassesHub] site_settings sync note:', syncErr);
-        }
-
-        showToast(`Updated passing rate to ${val}% for ${targetTests.length} ${type.toLowerCase()}(s).`, 'success');
-        renderView();
-      } catch (err) {
-        showToast('Failed to update passing rate: ' + (err?.message || err), 'error');
-      }
-    };
-
-    // Open specific class workstation directly
-    window.openClassWorkstation = (classId) => {
-      window._selectedClassId = classId;
-      try {
-        sessionStorage.setItem('topscore_current_class_context', JSON.stringify({ classId }));
-      } catch (_) {}
-      if (typeof window.loadSection === 'function') {
-        window.loadSection('class-hub');
-      } else {
-        window.location.hash = '#class-hub';
       }
     };
 
@@ -352,94 +241,6 @@ export async function renderClassesHub(area) {
       } catch (err) {
         console.error(err);
         showToast('Failed to open test settings: ' + (err?.message || err), 'error');
-      }
-    };
-
-    // Save Vocabulary Governance from inline workspace panel inputs
-    window.saveVocabGovInline = async () => {
-      const taskScoreInp = document.getElementById('gov-inline-task-score');
-      const examScoreInp = document.getElementById('gov-inline-exam-score');
-      const taskDurInp = document.getElementById('gov-inline-task-dur');
-      const examDurInp = document.getElementById('gov-inline-exam-dur');
-
-      const taskMinScore = Math.max(1, Math.min(100, parseInt(taskScoreInp?.value, 10) || 60));
-      const examMinScore = Math.max(1, Math.min(100, parseInt(examScoreInp?.value, 10) || 60));
-      const taskDuration = Math.max(1, parseInt(taskDurInp?.value, 10) || 11);
-      const examDuration = Math.max(1, parseInt(examDurInp?.value, 10) || 54);
-      const taskOrderInp = document.getElementById('gov-inline-task-order');
-      const examOrderInp = document.getElementById('gov-inline-exam-order');
-      const taskOrder = taskOrderInp?.value === 'sequential' ? 'sequential' : 'random';
-      const examOrder = examOrderInp?.value === 'sequential' ? 'sequential' : 'random';
-
-      // Read per-modality pacing
-      const pwWritten     = Math.max(1, parseInt(document.getElementById('pacing-words-written')?.value, 10) || 15);
-      const pwRecognition = Math.max(1, parseInt(document.getElementById('pacing-words-recognition')?.value || document.getElementById('pacing-words-selection')?.value, 10) || 10);
-      const pwSpoken      = Math.max(1, parseInt(document.getElementById('pacing-words-spoken')?.value, 10) || 10);
-
-      const ppWritten     = Math.max(1, parseInt(document.getElementById('pacing-phrases-written')?.value, 10) || 25);
-      const ppRecognition = Math.max(1, parseInt(document.getElementById('pacing-phrases-recognition')?.value || document.getElementById('pacing-phrases-selection')?.value, 10) || 10);
-      const ppSpoken      = Math.max(1, parseInt(document.getElementById('pacing-phrases-spoken')?.value, 10) || 20);
-
-      const wordsPacing = { written: pwWritten, recognition: pwRecognition, selection: pwRecognition, spoken: pwSpoken };
-      const phrasesPacing = { written: ppWritten, recognition: ppRecognition, selection: ppRecognition, spoken: ppSpoken };
-
-      showToast('Saving Vocabulary Governance Standards & Syncing...', 'info');
-
-      try {
-        await saveDisciplineGovernance('VOCABULARY', {
-          taskMinScore,
-          examMinScore,
-          taskDuration,
-          examDuration,
-          taskOrder,
-          examOrder,
-          wordsPacing,
-          phrasesPacing
-        });
-
-        // Synchronize all vocabulary classes
-        const discClasses = activeClasses.filter(c => detectClassDiscipline(c) === 'VOCABULARY');
-        for (const cls of discClasses) {
-          try {
-            const curSettings = await fetchClassTestSettings(cls.id);
-            await saveClassTestSettings(cls.id, {
-              ...curSettings,
-              taskMinScore,
-              examMinScore,
-              taskQuestionOrder: taskOrder,
-              examQuestionOrder: examOrder
-            }, false);
-          } catch (_) {}
-
-          const clsTests = testsByClass.get(cls.id) || [];
-          if (clsTests.length > 0) {
-            await Promise.all(clsTests.map(t => {
-              const isExam = (t.category || (t.test_type === 'exam' ? 'EXAM' : 'TASK')).toUpperCase() === 'EXAM';
-              const targetScore = isExam ? examMinScore : taskMinScore;
-              const targetOrder = isExam ? examOrder : taskOrder;
-              const updatedPayload = { ...(t.payload || {}) };
-              updatedPayload.minimum_required_score = targetScore;
-              updatedPayload.min_score = targetScore;
-              updatedPayload.question_order = targetOrder;
-              t.minimum_required_score = targetScore;
-              t.question_order = targetOrder;
-              t.payload = updatedPayload;
-              return adminUpdate('tests', t.id, {
-                minimum_required_score: targetScore,
-                question_order: targetOrder,
-                payload: updatedPayload
-              });
-            }));
-          }
-        }
-
-        const modalEl = document.getElementById('modal-vocab-discipline-rules');
-        if (modalEl) modalEl.remove();
-
-        showToast(`Vocabulary standards synced across ${discClasses.length} classes!`, 'success');
-        renderView();
-      } catch (err) {
-        showToast('Failed to save governance standards: ' + (err?.message || err), 'error');
       }
     };
 
@@ -784,7 +585,7 @@ export async function renderClassesHub(area) {
                 </div>
                 <div style="display:flex; justify-content:space-between; align-items:center; border-top:1px solid var(--admin-border-subtle); padding-top:3px;">
                   <span style="color:var(--admin-text-muted);">Exam Pass (KKM):</span>
-                  <span style="font-weight:800; color:var(--grade-c); font-variant-numeric:tabular-nums;">${examMinScore}% (${calculateGrade(examMinScore, { institution: activeTenant })})</span>
+                  <span style="font-weight:800; color:var(--grade-c); font-variant-numeric:tabular-nums;">${examMinScore}% (${calculateGrade(examMinScore, { institution: activeTenant, passThreshold: examMinScore })})</span>
                 </div>
                 <div style="display:flex; justify-content:space-between; align-items:center;">
                   <span style="color:var(--admin-text-muted);">Task Pass Threshold:</span>

@@ -5,13 +5,11 @@
  */
 
 import { getSupabase } from '../supabase.js?v=20261106_v160';
-import { showToast, escHtml } from '../app.js?v=20261106_v160';
+import { showToast } from '../app.js?v=20261106_v160';
 import { getSvgIcon } from '../svg-icons.js?v=20261114_v487';
-import { 
-  DEFAULT_COLOR_SYSTEM, 
-  DEFAULT_INTERFACE_SYSTEM, 
-  applyGlobalColorSystem, 
-  applyGlobalInterfaceSystem 
+import {
+  DEFAULT_INTERFACE_SYSTEM,
+  applyGlobalInterfaceSystem
 } from '../grading.js';
 
 // Component Architecture Catalog Definition
@@ -80,21 +78,21 @@ const ARCH_CATALOG = {
           fontWeight: 800
         },
         tokens: [
-          { key: 'star', label: 'Star (100% Excellent)', token: '--grade-star', hex: 'var(--grade-star, #a855f7)' },
-          { key: 'gradeA', label: 'Grade A (90-99% Very Good)', token: '--grade-a', hex: '#00c000' },
-          { key: 'gradeB', label: 'Grade B (80-89% Good)', token: '--grade-b', hex: '#95ff00' },
-          { key: 'gradeC', label: 'Grade C (60-79% Enough)', token: '--grade-c', hex: '#FFFF00' },
-          { key: 'gradeD', label: 'Grade D (30-59% Less)', token: '--grade-d', hex: '#FF8C00' },
-          { key: 'gradeE', label: 'Grade E (0-29% Fail)', token: '--grade-e', hex: '#FF0000' }
+          { key: 'star', label: 'Star (100% Perfect)', token: '--grade-star', hex: 'var(--grade-star, #a855f7)' },
+          { key: 'gradeA', label: 'Grade A (87-99% Excellent)', token: '--grade-a', hex: '#00c000' },
+          { key: 'gradeB', label: 'Grade B (74-86% Very Good)', token: '--grade-b', hex: '#95ff00' },
+          { key: 'gradeC', label: 'Grade C (60-73% Good)', token: '--grade-c', hex: '#FFFF00' },
+          { key: 'gradeD', label: 'Grade D (30-59% Enough)', token: '--grade-d', hex: '#FF8C00' },
+          { key: 'gradeE', label: 'Grade E (0-29% Less)', token: '--grade-e', hex: '#FF0000' }
         ],
         renderPreview: (specs, tokens) => `
           <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
-            <span style="background:${tokens.star || 'var(--grade-star, #a855f7)'}; color:#0f172a; font-weight:${specs.fontWeight}; font-size:${specs.fontSize}px; padding:${specs.badgePadding}; border-radius:${specs.borderRadius}px; box-shadow:0 0 10px rgba(192,132,252,0.4);">★ 100% EXCELLENT</span>
-            <span style="background:${tokens.gradeA || '#00c000'}; color:#ffffff; font-weight:${specs.fontWeight}; font-size:${specs.fontSize}px; padding:${specs.badgePadding}; border-radius:${specs.borderRadius}px;">A 95% VERY GOOD</span>
-            <span style="background:${tokens.gradeB || '#95ff00'}; color:#0f172a; font-weight:${specs.fontWeight}; font-size:${specs.fontSize}px; padding:${specs.badgePadding}; border-radius:${specs.borderRadius}px;">B 85% GOOD</span>
-            <span style="background:${tokens.gradeC || '#FFFF00'}; color:#0f172a; font-weight:${specs.fontWeight}; font-size:${specs.fontSize}px; padding:${specs.badgePadding}; border-radius:${specs.borderRadius}px;">C 70% ENOUGH</span>
-            <span style="background:${tokens.gradeD || '#FF8C00'}; color:#0f172a; font-weight:${specs.fontWeight}; font-size:${specs.fontSize}px; padding:${specs.badgePadding}; border-radius:${specs.borderRadius}px;">D 45% LESS</span>
-            <span style="background:${tokens.gradeE || '#FF0000'}; color:#ffffff; font-weight:${specs.fontWeight}; font-size:${specs.fontSize}px; padding:${specs.badgePadding}; border-radius:${specs.borderRadius}px;">E 20% FAIL</span>
+            <span style="background:${tokens.star || 'var(--grade-star, #a855f7)'}; color:#0f172a; font-weight:${specs.fontWeight}; font-size:${specs.fontSize}px; padding:${specs.badgePadding}; border-radius:${specs.borderRadius}px; box-shadow:0 0 10px rgba(192,132,252,0.4);">★ 100% PERFECT</span>
+            <span style="background:${tokens.gradeA || '#00c000'}; color:#ffffff; font-weight:${specs.fontWeight}; font-size:${specs.fontSize}px; padding:${specs.badgePadding}; border-radius:${specs.borderRadius}px;">A 95% EXCELLENT</span>
+            <span style="background:${tokens.gradeB || '#95ff00'}; color:#0f172a; font-weight:${specs.fontWeight}; font-size:${specs.fontSize}px; padding:${specs.badgePadding}; border-radius:${specs.borderRadius}px;">B 80% VERY GOOD</span>
+            <span style="background:${tokens.gradeC || '#FFFF00'}; color:#0f172a; font-weight:${specs.fontWeight}; font-size:${specs.fontSize}px; padding:${specs.badgePadding}; border-radius:${specs.borderRadius}px;">C 65% GOOD</span>
+            <span style="background:${tokens.gradeD || '#FF8C00'}; color:#0f172a; font-weight:${specs.fontWeight}; font-size:${specs.fontSize}px; padding:${specs.badgePadding}; border-radius:${specs.borderRadius}px;">D 45% ENOUGH</span>
+            <span style="background:${tokens.gradeE || '#FF0000'}; color:#ffffff; font-weight:${specs.fontWeight}; font-size:${specs.fontSize}px; padding:${specs.badgePadding}; border-radius:${specs.borderRadius}px;">E 20% LESS</span>
           </div>
         `
       }

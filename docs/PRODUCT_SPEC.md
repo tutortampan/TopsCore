@@ -33,15 +33,15 @@ STUDENT + CLASS
 - **Student Login (Rule 2.3)**: `INSTITUTION -> PROGRAM -> BATCH -> STUDENT NAME -> PERSONAL PIN`. Server validates that the student belongs to the program, batch, and institution, is active, and the PIN matches hashed record.
 - **Test Auto-Naming Formula (Rule 2.6)**: `INSTITUTION + PROGRAM + CLASS + LEVEL + TEST TYPE + TEST TITLE`. Test types are strictly `Task` (modular learning check) or `Exam` (formal examination). Legacy `Quiz` is eradicated.
 - **Scoring & Retakes**: Unlimited retakes bounded by availability windows. The main report card stores the **HIGHEST** score. Global average strictly counts unopened/unattempted available modules as 0. Tutors have manual override privileges.
-- **Prerequisites & Passing Threshold (Rule 2.4.1)**: Dynamic multi-level prerequisites supporting 0 to N parent tests, minimum score thresholds, and aggregate average score thresholds. Passing threshold is strictly Grade C ($\ge 60\%$). Sequential intra-theme progression requires passing Words Exam ($\ge 60\%$) before Phrases Exam unlocks.
+- **Prerequisites & Passing Threshold (Rule 2.4.1)**: Dynamic multi-level prerequisites supporting 0 to N parent tests, minimum score thresholds, and aggregate average score thresholds. Passing threshold is strictly Grade C — Good ($\ge 60\%$, or dynamic `passMin` per `DECISION-094`). Sequential intra-theme progression requires passing Words Exam ($\ge 60\%$) before Phrases Exam unlocks.
 - **Stateless AI Media Pipeline**: Supabase stores ONLY structured text/JSON. Media (audio/photos) is processed transiently in the browser, sent directly to the AI API for evaluation via Edge Functions, and immediately discarded.
-- **Official Grading Scale (Rule 2.10 & TOPSCORE_COLORS)**:
-  - `★` (100%): "Excellent" | Electric Pink (`#ff2d87` / `var(--grade-star)`)
-  - `A` (90% – 99%): "Very Good" | Pure Green (`#00c000ff` / `#00c000` / `var(--grade-a)`)
-  - `B` (80% – 89%): "Good" | Electric Lime (`#95ff00ff` / `#95ff00` / `var(--grade-b)`)
-  - `C` (60% – 79%): "Enough" | Pure Yellow (`#FFFF00` / `var(--grade-c)`) — Official passing threshold (KKM)
-  - `D` (30% – 59%): "Less" | Dark Orange (`#FF8C00` / `var(--grade-d)`)
-  - `E` (0% – 29%): "Fail" | Pure Red (`#FF0000` / `var(--grade-e)`)
+- **Official Dynamic 5-Color Pass-Anchored Grading Scale (Rule 2.10 & `DECISION-094`)**:
+  - `★` (`100%`): "Excellent" (Student View / Result: "Perfect") | Vibrant Purple (`#a855f7` / `var(--grade-star)`)
+  - `A` (`87% – 99%` / top 1/3 above `passMin`): "Excellent" | Pure Green (`#00c000` / `var(--grade-a)`)
+  - `B` (`74% – 86%` / middle 1/3 above `passMin`): "Very Good" | Electric Lime (`#95ff00` / `var(--grade-b)`)
+  - `C` (`60% – 73%` / lower 1/3 from `passMin`): "Good" | Pure Yellow (`#FFFF00` / `var(--grade-c)`) — **Official Passing Standard**
+  - `D` (`30% – 59%` / upper 1/2 below `passMin`): "Enough" | Dark Orange (`#FF8C00` / `var(--grade-d)`)
+  - `E` (`0% – 29%` / lower 1/2 below `passMin`): "Less" | Pure Red (`#FF0000` / `var(--grade-e)`)
   - **Special System Tokens**:
     - `Grade R (Remedial)`: Pure Yellow (`#FFFF00`), score capped at 60% (Grade C).
     - `Grade F (Forgiven / Waiver)`: Pure Red (`#FF0000`), administrative progression waiver.

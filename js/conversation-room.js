@@ -3,9 +3,9 @@
 
 import { getSupabase } from './supabase.js';
 import { WebRTCCallEngine } from './webrtc-call.js';
-import { ConversationPacingEngine, STAGE_DEFINITIONS } from './conversation-pacing.js';
+import { ConversationPacingEngine } from './conversation-pacing.js';
 import { evaluateAndSaveConversation } from './conversation-eval.js';
-import { getGradeColorByScore, GRADE_PALETTE, TOPSCORE_COLORS } from './grading.js';
+import { TOPSCORE_COLORS } from './grading.js';
 import { getSvgIcon } from './svg-icons.js?v=20261114_v487';
 
 class ConversationRoomApp {

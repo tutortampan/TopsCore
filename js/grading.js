@@ -124,10 +124,6 @@ export function cleanPunctuationAndSymbols(text) {
   return s.replace(/\s+/g, ' ').trim();
 }
 
-export function normalizeAnswerText(text) {
-  return cleanPunctuationAndSymbols(text);
-}
-
 /**
  * Strip all punctuation and spaces for compact comparison:
  */
@@ -821,42 +817,79 @@ export function isPassing(percentage, passingThreshold = 60) {
 }
 
 /**
- * Authoritative Prerequisite Engine (Phase 10)
- */
-export function isPrerequisiteMet(studentBestPercentage, requiredPercentage = 60) {
-  if (studentBestPercentage === null || studentBestPercentage === undefined) return false;
-  const best = Number(studentBestPercentage) || 0;
-  const req = Number(requiredPercentage) || 60;
-  return best >= req;
-}
-
-/**
- * Authoritative Points Rounder with Ceiling-Cap Star Protection (Rule 2.9 SSOT)
- * Normal half-up rounding (Math.round for >= .5), except when points approach
- * maximum points without fully reaching it (e.g. 49.5 out of 50 -> 49 via Math.floor)
- * to strictly protect 100% Star (★) integrity.
+ * Centralized Dynamic 5-Color Pass-Anchored Grading SSOT
+ * Evaluates any score (raw points or 0–100%) relative to passThreshold & maxScore:
+ * - Below passThreshold: split into 2 equal bands -> Red (E / LESS) and Orange (D / ENOUGH)
+ * - At or above passThreshold: split [passThreshold, maxScore] into 3 equal bands ->
+ *   Yellow (C / GOOD - Passing Standard), Lime (B / VERY GOOD), Green (A or ★ / EXCELLENT)
+ * - If passThreshold === null (e.g. diagnostic Pre-Test): returns neutral color without fail highlight.
  *
- * @param {number} points
- * @param {number} [maxPoints=0]
- * @returns {number}
+ * @param {number|string} score
+ * @param {number|null} [passThreshold=60]
+ * @param {number} [maxScore=100]
+ * @returns {{ tierIndex: number, grade: string, predicate: string, color: string, isPassing: boolean|null }}
  */
-export function roundPointsWithCeilingCap(points, maxPoints = 0) {
-  const p = Number(points) || 0;
-  const m = Number(maxPoints) || 0;
-  if (m > 0 && p < m && p >= m - 0.5) {
-    return Math.floor(p);
+export function resolveDynamicTier(score, passThreshold = 60, maxScore = 100) {
+  if (passThreshold === null) {
+    const valid = score !== null && score !== undefined && score !== '' && !isNaN(Number(score));
+    return {
+      tierIndex: -1,
+      grade: '—',
+      predicate: 'DIAGNOSTIC',
+      color: valid ? 'var(--admin-text-main, #f8fafc)' : '#94a3b8',
+      isPassing: null
+    };
   }
-  return Math.round(p);
+  if (score === null || score === undefined || score === '') {
+    return { tierIndex: -1, grade: '—', predicate: 'START', color: '#94a3b8', isPassing: false };
+  }
+  const s = Number(score);
+  const max = Number(maxScore) > 0 ? Number(maxScore) : 100;
+  const pass = (passThreshold !== undefined && !isNaN(Number(passThreshold))) ? Math.max(0, Number(passThreshold)) : 60;
+  if (isNaN(s) || s < 0) {
+    return { tierIndex: -1, grade: '—', predicate: 'START', color: '#94a3b8', isPassing: false };
+  }
+
+  if (s < pass) {
+    const half = pass / 2;
+    if (s < half - 1e-6) {
+      return { tierIndex: 0, grade: 'E', predicate: 'LESS', color: TOPSCORE_COLORS.E, isPassing: false };
+    }
+    return { tierIndex: 1, grade: 'D', predicate: 'ENOUGH', color: TOPSCORE_COLORS.D, isPassing: false };
+  }
+
+  if (s >= max) {
+    return { tierIndex: 4, grade: '★', predicate: 'EXCELLENT', color: TOPSCORE_COLORS.A, isPassing: true };
+  }
+
+  const span = Math.max(1e-9, max - pass);
+  const third1 = pass + span / 3;
+  const third2 = pass + (span * 2) / 3;
+
+  if (s < third1 - 1e-6) {
+    return { tierIndex: 2, grade: 'C', predicate: 'GOOD', color: TOPSCORE_COLORS.C, isPassing: true };
+  }
+  if (s < third2 - 1e-6) {
+    return { tierIndex: 3, grade: 'B', predicate: 'VERY GOOD', color: TOPSCORE_COLORS.B, isPassing: true };
+  }
+  return { tierIndex: 4, grade: 'A', predicate: 'EXCELLENT', color: TOPSCORE_COLORS.A, isPassing: true };
 }
 
 /**
- * Centralized Authoritative Grade Engine (Official Scale)
- * ★ (S) : 100%       - Excellent (Green / Hijau #00c000ff)
- * A     : 90% – 99%  - Very Good (Rich Green #00c000ff)
- * B     : 80% – 89%  - Good (Lime / Yellow-Green #95ff00ff)
- * C     : 60% – 79%  - Enough (Yellow #fff000)
- * D     : 30% – 59%  - Less (Orange #Ff8c00)
- * E     : 0% – 29%   - Fail (Red #ff0000)
+ * Dynamic 5-Color Pass-Anchored Color Resolver
+ *
+ * @param {number|string} score
+ * @param {number|null} [passThreshold=60]
+ * @param {number} [maxScore=100]
+ * @returns {string}
+ */
+export function getDynamicScoreColor(score, passThreshold = 60, maxScore = 100) {
+  return resolveDynamicTier(score, passThreshold, maxScore).color;
+}
+
+/**
+ * Centralized Authoritative Grade Engine (Dynamic 5-Tier SSOT)
+ * Red (E / LESS) | Orange (D / ENOUGH) | Yellow (C / GOOD - Passing) | Lime (B / VERY GOOD) | Green (A & ★ / EXCELLENT)
  */
 export function calculateGrade(percentage, options = {}) {
   const isAlumni = Boolean(options?.isAlumni);
@@ -867,29 +900,9 @@ export function calculateGrade(percentage, options = {}) {
   if (isForgiven) return 'F';
   if (isRem) return 'R';
 
-  const num = Number(percentage) || 0;
-  if (num >= 100) return '★';
-  const pct = Math.round(num);
-
-  const inst = typeof options === 'string'
-    ? options.toUpperCase()
-    : String(options?.institution || options?.tenant || options?.instCode || (typeof globalThis !== 'undefined' ? globalThis.__TOPSCORE_ACTIVE_INSTITUTION__ : '') || '').toUpperCase();
-
-  // TOP (Top Occupational Program) Scale: 100 ★ | 90-99 A | 70-89 B | 60-69 C | 30-59 D | 0-29 E
-  if (inst === 'TOP' || inst.includes('TOP OCCUPATIONAL') || (typeof options === 'object' && options?.isTop)) {
-    if (pct >= 90) return 'A';
-    if (pct >= 70) return 'B';
-    if (pct >= 60) return 'C';
-    if (pct >= 30) return 'D';
-    return 'E';
-  }
-
-  // CEC (Cake English Course) Scale: 100 ★ | 90-99 A | 80-89 B | 70-79 C | 60-69 D | 0-59 E
-  if (pct >= 90) return 'A';
-  if (pct >= 80) return 'B';
-  if (pct >= 70) return 'C';
-  if (pct >= 60) return 'D';
-  return 'E';
+  const passThreshold = options?.passThreshold !== undefined ? options.passThreshold : 60;
+  const maxScore = options?.maxScore !== undefined ? options.maxScore : 100;
+  return resolveDynamicTier(Number(percentage) || 0, passThreshold, maxScore).grade;
 }
 
 /**
@@ -991,12 +1004,12 @@ export const TOPSCORE_COLORS = {
   STAR_8HEX: '#00c000ff', // 8-digit hex alias with alpha
   LEGEND_GIMMICK: '#a855f7', // Vibrant Purple exclusively for 100% celebration gimmick on Result Page
   LEGEND_GIMMICK_RGB: '168, 85, 247',
-  A: '#00c000ff', // 90–99% Grade A (Pure Green - Excellent)
+  A: '#00c000ff', // Top 1/3 above pass (Default 87–99% | Pure Green - Excellent)
   A_8HEX: '#00c000ff', // 8-digit hex alias with alpha
-  B: '#95ff00ff', // 80–89% Grade B (Electric Lime - Very Good)
-  C: '#FFFF00', // 70–79% Grade C (Pure Yellow - Good)
-  D: '#FF8C00', // 60–69% Grade D (Dark Orange - Enough / KKM)
-  E: '#FF0000', // 0–59% Grade E (Pure Red - Less)
+  B: '#95ff00ff', // Middle 1/3 above pass (Default 74–86% | Electric Lime - Very Good)
+  C: '#FFFF00', // First 1/3 above pass (Default 60–73% | Pure Yellow - Good / Passing Standard)
+  D: '#FF8C00', // Upper 1/2 below pass (Default 30–59% | Dark Orange - Enough)
+  E: '#FF0000', // Lower 1/2 below pass (Default 0–29% | Pure Red - Less)
   REMEDIAL: '#FFFF00', // Remedial Exam Grade R (Pure Yellow - identical to Grade C)
   FORGIVEN: '#FF0000', // Admin-Forgiven Prerequisite Override Grade F (Pure Red #FF0000 - identical to Grade E)
   X: '#a855f7', // Special Grade X for Alumni (Purple)
@@ -1019,7 +1032,7 @@ export const TOPSCORE_COLORS = {
   // 3. Question Answer Evaluation Status (Result Page)
   CORRECT: '#00c000ff', // Full point (1.0 pt)  -> Pure Green (Strictly referencing Grade A, never Star)
   PARTIAL: '#FFFF00', // Half point (0.5 pt)  -> Pure Yellow (Grade C standard)
-  INCORRECT: '#FF0000', // Zero point (0.0 pt)  -> Pure Red (Grade E fail tier)
+  INCORRECT: '#FF0000', // Zero point (0.0 pt)  -> Pure Red (Grade E Less tier)
 
   // 4. Grade Badge Text Contrast
   TEXT_STAR: '#0F172A', // Deep dark slate star symbol on ★ badge (Universal Dark Standard)
@@ -1077,8 +1090,8 @@ export const GRADE_PALETTE = {
     rgb: TOPSCORE_COLORS.A_RGB,
     glow: 'rgba(0, 192, 0, 0.35)',
     textColor: TOPSCORE_COLORS.TEXT_DARK,
-    name: 'Excellent (90-99%)',
-    minScore: 90,
+    name: 'Excellent (87-99%)',
+    minScore: 87,
     maxScore: 99,
     sparkle: false,
   },
@@ -1092,9 +1105,9 @@ export const GRADE_PALETTE = {
     rgb: TOPSCORE_COLORS.B_RGB,
     glow: 'rgba(149, 255, 0, 0.35)',
     textColor: TOPSCORE_COLORS.TEXT_DARK,
-    name: 'Very Good (80-89%)',
-    minScore: 80,
-    maxScore: 89,
+    name: 'Very Good (74-86%)',
+    minScore: 74,
+    maxScore: 86,
     sparkle: false,
   },
   C: {
@@ -1107,9 +1120,9 @@ export const GRADE_PALETTE = {
     rgb: TOPSCORE_COLORS.C_RGB,
     glow: 'rgba(255, 255, 0, 0.35)',
     textColor: TOPSCORE_COLORS.TEXT_DARK,
-    name: 'Good (70-79%)',
-    minScore: 70,
-    maxScore: 79,
+    name: 'Good (60-73%)',
+    minScore: 60,
+    maxScore: 73,
     sparkle: false,
   },
   D: {
@@ -1122,9 +1135,9 @@ export const GRADE_PALETTE = {
     rgb: TOPSCORE_COLORS.D_RGB,
     glow: 'rgba(255, 140, 0, 0.35)',
     textColor: TOPSCORE_COLORS.TEXT_DARK,
-    name: 'Enough (60-69%)',
-    minScore: 60,
-    maxScore: 69,
+    name: 'Enough (30-59%)',
+    minScore: 30,
+    maxScore: 59,
     sparkle: false,
   },
   E: {
@@ -1137,9 +1150,9 @@ export const GRADE_PALETTE = {
     rgb: TOPSCORE_COLORS.E_RGB,
     glow: 'rgba(255, 0, 0, 0.35)',
     textColor: TOPSCORE_COLORS.TEXT_DARK,
-    name: 'Less (<60%)',
+    name: 'Less (<30%)',
     minScore: 0,
-    maxScore: 59,
+    maxScore: 29,
     sparkle: false,
   },
   R: {
@@ -1192,24 +1205,20 @@ export const GRADE_PALETTE = {
 /**
  * Authoritative Dual-Tenant Grading Scales SSOT (CEC vs TOP)
  */
-export const INSTITUTION_GRADING_SCALES = {
-  TOP: [
-    { symbol: '★', min: 100, max: 100, label: '100%', predicate: 'EXCELLENT', color: TOPSCORE_COLORS.STAR, note: 'Perfect Score' },
-    { symbol: 'A', min: 90, max: 99, label: '90 – 99%', predicate: 'VERY GOOD', color: TOPSCORE_COLORS.A, note: 'Very Good' },
-    { symbol: 'B', min: 70, max: 89, label: '70 – 89%', predicate: 'GOOD', color: TOPSCORE_COLORS.B, note: 'Good' },
-    { symbol: 'C', min: 60, max: 69, label: '60 – 69%', predicate: 'ENOUGH', color: TOPSCORE_COLORS.C, note: 'Passing Grade (KKM)' },
-    { symbol: 'D', min: 30, max: 59, label: '30 – 59%', predicate: 'LESS', color: TOPSCORE_COLORS.D, note: 'Needs Improvement' },
-    { symbol: 'E', min: 0, max: 29, label: '0 – 29%', predicate: 'FAIL', color: TOPSCORE_COLORS.E, note: 'Fail / Retake' },
-  ],
-  CEC: [
-    { symbol: '★', min: 100, max: 100, label: '100%', predicate: 'EXCELLENT', color: TOPSCORE_COLORS.STAR, note: 'Perfect Score' },
-    { symbol: 'A', min: 90, max: 99, label: '90 – 99%', predicate: 'VERY GOOD', color: TOPSCORE_COLORS.A, note: 'Very Good' },
-    { symbol: 'B', min: 80, max: 89, label: '80 – 89%', predicate: 'GOOD', color: TOPSCORE_COLORS.B, note: 'Good' },
-    { symbol: 'C', min: 70, max: 79, label: '70 – 79%', predicate: 'ENOUGH', color: TOPSCORE_COLORS.C, note: 'Enough' },
-    { symbol: 'D', min: 60, max: 69, label: '60 – 69%', predicate: 'LESS', color: TOPSCORE_COLORS.D, note: 'Step Passing Threshold (60%)' },
-    { symbol: 'E', min: 0, max: 59, label: '0 – 59%', predicate: 'FAIL', color: TOPSCORE_COLORS.E, note: 'Fail / Remedial' },
-  ],
-};
+export const INSTITUTION_GRADING_SCALES = (() => {
+  const unifiedDynamicScale = [
+    { symbol: '★', min: 100, max: 100, label: '100%', predicate: 'EXCELLENT', color: TOPSCORE_COLORS.STAR, note: 'Perfect Score (100%)' },
+    { symbol: 'A', min: 87, max: 99, label: '87 – 99%', predicate: 'EXCELLENT', color: TOPSCORE_COLORS.A, note: 'Excellent (Top 1/3 Above Pass)' },
+    { symbol: 'B', min: 74, max: 86, label: '74 – 86%', predicate: 'VERY GOOD', color: TOPSCORE_COLORS.B, note: 'Very Good (Middle 1/3 Above Pass)' },
+    { symbol: 'C', min: 60, max: 73, label: '60 – 73%', predicate: 'GOOD', color: TOPSCORE_COLORS.C, note: 'Good (Passing Standard)' },
+    { symbol: 'D', min: 30, max: 59, label: '30 – 59%', predicate: 'ENOUGH', color: TOPSCORE_COLORS.D, note: 'Enough (Upper Half Below Pass)' },
+    { symbol: 'E', min: 0, max: 29, label: '0 – 29%', predicate: 'LESS', color: TOPSCORE_COLORS.E, note: 'Less (Lower Half Below Pass)' },
+  ];
+  return {
+    TOP: unifiedDynamicScale,
+    CEC: unifiedDynamicScale,
+  };
+})();
 
 /**
  * Authoritative Canonical Default Color System (SSOT)
@@ -1572,32 +1581,21 @@ if (typeof window !== 'undefined' && typeof window.addEventListener === 'functio
 }
 
 /**
- * Universal Grade Color Resolver by Percentage Score (Single Source of Truth)
- * Returns authoritative color hex for any given percentage score.
+ * Universal Grade Color Resolver by Score & Dynamic Threshold (Single Source of Truth)
+ * Delegates to resolveDynamicTier(score, passThreshold ?? 60, maxScore ?? 100).
  *
- * @param {number|string} percentage Score percentage (0 - 100)
+ * @param {number|string} percentage Score percentage or raw score
+ * @param {Object|string} [options={}] Optional { passThreshold, maxScore }
  * @returns {string} Hex color string
  */
 export function getGradeColorByScore(percentage, options = {}) {
-  const p = Number(percentage);
-  if (isNaN(p) || p < 0) return '#94a3b8';
-  const inst = typeof options === 'string'
-    ? options.toUpperCase()
-    : String(options?.institution || options?.tenant || options?.instCode || (typeof globalThis !== 'undefined' ? globalThis.__TOPSCORE_ACTIVE_INSTITUTION__ : '') || '').toUpperCase();
-
-  if (inst === 'TOP' || inst.includes('TOP OCCUPATIONAL') || (typeof options === 'object' && options?.isTop)) {
-    if (p >= 90) return TOPSCORE_COLORS.A; // 90%–100% uses Pure Green; purple is reserved for ★ and Result LEGEND
-    if (p >= 70) return TOPSCORE_COLORS.B;
-    if (p >= 60) return TOPSCORE_COLORS.C;
-    if (p >= 30) return TOPSCORE_COLORS.D;
-    return TOPSCORE_COLORS.E;
-  }
-
-  if (p >= 90) return TOPSCORE_COLORS.A; // 90%–100% uses Pure Green; purple is reserved for ★ and Result LEGEND
-  if (p >= 80) return TOPSCORE_COLORS.B;
-  if (p >= 70) return TOPSCORE_COLORS.C;
-  if (p >= 60) return TOPSCORE_COLORS.D;
-  return TOPSCORE_COLORS.E;
+  const passThreshold = (typeof options === 'object' && options !== null && options.passThreshold !== undefined)
+    ? options.passThreshold
+    : 60;
+  const maxScore = (typeof options === 'object' && options !== null && options.maxScore !== undefined)
+    ? options.maxScore
+    : 100;
+  return getDynamicScoreColor(percentage, passThreshold, maxScore);
 }
 
 export function getGradeColor(grade, isRemedial = false) {
@@ -1650,18 +1648,11 @@ export function getEvaluationColor(category) {
   return TOPSCORE_COLORS.INCORRECT;
 }
 
-export function getGradeSymbol(grade, percentage = null, isRemedial = false) {
-  if (percentage !== null && !isNaN(Number(percentage))) {
-    const num = Number(percentage);
-    if (num >= 100) return '★';
-    const pct = Math.round(num);
-    if (pct >= 90) return 'A';
-    if (pct >= 80) return 'B';
-    if (pct >= 70) return 'C';
-    if (pct >= 60) return 'D';
-    return 'E';
-  }
+export function getGradeSymbol(grade, percentage = null, isRemedial = false, options = {}) {
   if (isRemedial) return 'R';
+  if (percentage !== null && !isNaN(Number(percentage))) {
+    return calculateGrade(percentage, { isRemedial, ...(typeof options === 'object' && options ? options : {}) });
+  }
   const g = String(grade || '').trim();
   if (g.toUpperCase() === 'R' || g.toUpperCase() === 'REMEDIAL') return 'R';
   if (g.toUpperCase() === 'F' || g.toUpperCase() === 'FORGIVEN') return 'F';
@@ -1714,22 +1705,19 @@ export function getGradeTheme(grade, isRemedial = false) {
 }
 
 /**
- * Authoritative Achievement Status (Official Predicate)
- * Strictly official tiers conforming to CEC Authentic Standard:
- * - 100% (Grade ★): 'LEGEND' for student-facing views, 'EXCELLENT' for official certificates.
- * - 90-99% (Grade A): 'EXCELLENT'
- * - 80-89% (Grade B): 'VERY GOOD'
- * - 70-79% (Grade C): 'GOOD'
- * - 60-69% (Grade D): 'ENOUGH' (Passing KKM)
- * - <60% (Grade E): 'LESS'
+ * Authoritative Achievement Status (Official Dynamic Predicate SSOT)
+ * Red (E) = LESS | Orange (D) = ENOUGH | Yellow (C) = GOOD (Passing Standard)
+ * Lime (B) = VERY GOOD | Green (A) = EXCELLENT | 100% (★) = PERFECT (Student View) / EXCELLENT (Certificates)
  */
-export function getAchievementStatus(grade, percentage = null, isStudentFacing = false) {
+export function getAchievementStatus(grade, percentage = null, isStudentFacing = false, options = {}) {
   const g = String(grade || '').trim().toUpperCase();
   const p = percentage !== null && !isNaN(Number(percentage)) ? Number(percentage) : null;
-  const isHundred = (p !== null && p >= 100) || g === '★' || g === '⭐' || g === 'S' || g === 'STAR';
+  const maxScore = options?.maxScore !== undefined ? options.maxScore : 100;
+  const passThreshold = options?.passThreshold !== undefined ? options.passThreshold : 60;
+  const isHundred = (p !== null && p >= maxScore) || g === '★' || g === '⭐' || g === 'S' || g === 'STAR';
 
   if (isHundred) {
-    return isStudentFacing ? 'LEGEND' : 'EXCELLENT';
+    return isStudentFacing ? 'PERFECT' : 'EXCELLENT';
   }
   if (g === 'X' || g === 'ALUMNI') {
     return 'ALUMNI';
@@ -1746,13 +1734,9 @@ export function getAchievementStatus(grade, percentage = null, isStudentFacing =
 
   let effGrade = g;
   if (!['A', 'B', 'C', 'D', 'E', 'R', 'F'].includes(effGrade)) {
-    const num = parseFloat(percentage ?? 0);
-    if (num >= 100) return isStudentFacing ? 'LEGEND' : 'EXCELLENT';
-    if (num >= 90) effGrade = 'A';
-    else if (num >= 80) effGrade = 'B';
-    else if (num >= 70) effGrade = 'C';
-    else if (num >= 60) effGrade = 'D';
-    else effGrade = 'E';
+    const tier = resolveDynamicTier(p ?? 0, passThreshold, maxScore);
+    if (tier.grade === '★') return isStudentFacing ? 'PERFECT' : 'EXCELLENT';
+    effGrade = tier.grade;
   }
   const map = {
     A: 'EXCELLENT',
@@ -1764,227 +1748,6 @@ export function getAchievementStatus(grade, percentage = null, isStudentFacing =
     F: 'FORGIVEN',
   };
   return map[effGrade] || 'START';
-}
-
-/**
- * 7×7 Repetitive Mastery Progress Visual Resolver
- * Returns the exact chip text, colors, tier class, and complete state based on pass count (0..7).
- *
- * @param {number} passCount Number of successful attempts (percentage >= 70%)
- * @returns {{ count: number, text: string, color: string, bg: string, border: string, tierClass: string, isComplete: boolean }}
- */
-export function getTaskProgressVisual(passCount, targetReps = 7) {
-  const maxR = Number(targetReps) || 7;
-  const count = Math.min(Math.max(Number(passCount) || 0, 0), maxR);
-  if (count >= maxR) {
-    return {
-      count: maxR,
-      text: `${maxR}/${maxR} ✓ Complete`,
-      color: TOPSCORE_COLORS.STAR,
-      bg: `rgba(${TOPSCORE_COLORS.STAR_RGB}, 0.15)`,
-      border: `rgba(${TOPSCORE_COLORS.STAR_RGB}, 0.45)`,
-      tierClass: `tier-${maxR}`,
-      isComplete: true
-    };
-  } else if (count >= Math.ceil(maxR * 0.7)) {
-    return {
-      count,
-      text: `${count}/${maxR}`,
-      color: TOPSCORE_COLORS.B,
-      bg: `rgba(${TOPSCORE_COLORS.B_RGB}, 0.15)`,
-      border: `rgba(${TOPSCORE_COLORS.B_RGB}, 0.45)`,
-      tierClass: `tier-${count}`,
-      isComplete: false
-    };
-  } else if (count >= Math.ceil(maxR * 0.4)) {
-    return {
-      count,
-      text: `${count}/${maxR}`,
-      color: TOPSCORE_COLORS.C,
-      bg: `rgba(${TOPSCORE_COLORS.C_RGB}, 0.15)`,
-      border: `rgba(${TOPSCORE_COLORS.C_RGB}, 0.45)`,
-      tierClass: `tier-${count}`,
-      isComplete: false
-    };
-  } else if (count >= 1) {
-    return {
-      count,
-      text: `${count}/${maxR}`,
-      color: TOPSCORE_COLORS.D,
-      bg: `rgba(${TOPSCORE_COLORS.D_RGB}, 0.15)`,
-      border: `rgba(${TOPSCORE_COLORS.D_RGB}, 0.45)`,
-      tierClass: `tier-${count}`,
-      isComplete: false
-    };
-  } else {
-    return {
-      count: 0,
-      text: `0/${maxR}`,
-      color: TOPSCORE_COLORS.E,
-      bg: `rgba(${TOPSCORE_COLORS.E_RGB}, 0.15)`,
-      border: `rgba(${TOPSCORE_COLORS.E_RGB}, 0.45)`,
-      tierClass: 'tier-0',
-      isComplete: false
-    };
-  }
-}
-
-/**
- * Authoritative Unified Topic & Exam Score Computer (Phase 298)
- * Aggregates Best Points from Words and Phrases into a unified score and percentage (Rule 2.7).
- *
- * @param {Object} params
- * @param {Object|null} params.wordsBest Best attempt record for Words component
- * @param {Object|null} params.phrasesBest Best attempt record for Phrases component
- * @param {number} [params.wordsMax=40] Maximum points for Words component (40 for Task, 120 for Exam)
- * @param {number} [params.phrasesMax=10] Maximum points for Phrases component (10 for Task, 30 for Exam)
- * @param {boolean} [params.hasPhrases=true] Whether this topic/class has a phrases component
- * @returns {{
- *   totalPoints: number,
- *   maxPoints: number,
- *   percentage: number,
- *   grade: string,
- *   gradeColor: string,
- *   wordsPoints: number,
- *   phrasesPoints: number,
- *   wordsPct: number|null,
- *   phrasesPct: number|null,
- *   isRemedial: boolean,
- *   isAttempted: boolean
- * }}
- */
-export function computeUnifiedScore({
-  wordsBest = null,
-  phrasesBest = null,
-  wordsMax = 40,
-  phrasesMax = 10,
-  hasPhrases = true
-} = {}) {
-  const parseAttemptPoints = (att, max) => {
-    if (!att) return null;
-    if (att.points_awarded !== undefined && att.points_awarded !== null) {
-      return Number(att.points_awarded);
-    }
-    if (att.points !== undefined && att.points !== null) {
-      return Number(att.points);
-    }
-    const pct = att.effective_score !== undefined && att.effective_score !== null
-      ? Number(att.effective_score)
-      : (att.percentage !== undefined && att.percentage !== null
-          ? Number(att.percentage)
-          : (att.total_questions && att.score !== undefined
-              ? (Number(att.score) / Number(att.total_questions)) * 100
-              : null));
-    if (pct !== null) {
-      return Math.round((pct / 100) * max * 10) / 10;
-    }
-    if (att.score !== undefined && att.score !== null) {
-      return Math.min(Number(att.score), max);
-    }
-    return 0;
-  };
-
-  const parseAttemptPct = (att, max = 0) => {
-    if (!att) return null;
-    if (att.effective_score !== undefined && att.effective_score !== null) return Number(att.effective_score);
-    if (att.percentage !== undefined && att.percentage !== null) return Number(att.percentage);
-    if (att.score !== undefined && att.score !== null && max > 0) {
-      return Math.round((Number(att.score) / max) * 100);
-    }
-    return null;
-  };
-
-  const wordsPts = parseAttemptPoints(wordsBest, wordsMax);
-  const phrasesPts = hasPhrases ? parseAttemptPoints(phrasesBest, phrasesMax) : 0;
-  const wordsPct = parseAttemptPct(wordsBest, wordsMax);
-  const phrasesPct = hasPhrases ? parseAttemptPct(phrasesBest, phrasesMax) : null;
-
-  const isAttempted = wordsBest != null || (hasPhrases && phrasesBest != null);
-  const effectiveWordsPts = wordsPts ?? 0;
-  const effectivePhrasesPts = phrasesPts ?? 0;
-
-  // Rule 2.9: Points Half-Up Whole Integer Invariant with Ceiling Cap Exception
-  const maxPoints = hasPhrases ? (wordsMax + phrasesMax) : wordsMax;
-  const rawSum = effectiveWordsPts + effectivePhrasesPts;
-  const totalPoints = roundPointsWithCeilingCap(rawSum, maxPoints);
-  const percentage = (isAttempted && maxPoints > 0) ? Math.round((totalPoints / maxPoints) * 100) : 0;
-  const isRemedial = Boolean(
-    wordsBest?.is_remedial || wordsBest?.is_remedial_unlocked ||
-    (hasPhrases && (phrasesBest?.is_remedial || phrasesBest?.is_remedial_unlocked))
-  );
-  const isForgiven = Boolean(
-    wordsBest?.is_forgiven || (hasPhrases && phrasesBest?.is_forgiven)
-  );
-
-  const grade = isAttempted ? calculateGrade(percentage, { isRemedial, isForgiven }) : '—';
-  const gradeColor = isAttempted ? getGradeColor(grade, isRemedial) : '#94a3b8';
-
-  return {
-    totalPoints,
-    maxPoints,
-    percentage,
-    grade,
-    gradeColor,
-    wordsPoints: effectiveWordsPts,
-    phrasesPoints: effectivePhrasesPts,
-    wordsPct,
-    phrasesPct,
-    isRemedial,
-    isForgiven,
-    isAttempted
-  };
-}
-
-/**
- * 7×7 Repetitive Mastery Topic Pass Level Resolver (Phase 298)
- * Implements Synchronized Leveling via Math.min (WordsPasses, PhrasesPasses).
- *
- * @param {number} wordsPasses Successful pass count for Words (>= 70%)
- * @param {number} phrasesPasses Successful pass count for Phrases (>= 70%)
- * @param {boolean} [hasPhrases=true] Whether topic includes phrases
- * @returns {number} Topic pass level (0..7)
- */
-export function computeTopicPassLevel(wordsPasses = 0, phrasesPasses = 0, hasPhrases = true, targetReps = 7) {
-  const maxR = Number(targetReps) || 7;
-  const w = Math.min(Math.max(Number(wordsPasses) || 0, 0), maxR);
-  if (!hasPhrases) return w;
-  const p = Math.min(Math.max(Number(phrasesPasses) || 0, 0), maxR);
-  return Math.min(w, p);
-}
-
-/** Alias for normalizeAnswerText */
-export function normalizeWrittenAnswer(text) {
-  return normalizeAnswerText(text);
-}
-
-/**
- * Authoritative Recalculate Attempt (Phases 15 & 16)
- * @param {Array<{student_answer, correct_answer, answer_type}>} answers
- * @param {number} passingThreshold
- */
-export function recalculateAttempt(answers, passingThreshold = 60, options = {}) {
-  let totalScore = 0;
-  const totalQuestions = answers.length;
-  const evaluatedAnswers = answers.map((ans) => {
-    const evalRes = evaluateAnswer(ans.student_answer, ans.correct_answer, ans.answer_type);
-    totalScore += evalRes.score;
-    return {
-      ...ans,
-      score: evalRes.score,
-      evaluation_result: evalRes.result,
-    };
-  });
-  const percentage = calculatePercentage(totalScore, totalQuestions);
-  const grade = calculateGrade(percentage, options);
-  const passed = isPassing(percentage, passingThreshold);
-  return {
-    score: totalScore,
-    totalQuestions,
-    percentage,
-    grade,
-    isPassing: passed,
-    answers: evaluatedAnswers,
-  };
 }
 
 /**
@@ -2623,10 +2386,6 @@ export function isManualEvaluationClass(classObjOrName) {
   }
 
   return true;
-}
-
-export function isCbtEvaluationClass(classObjOrName) {
-  return !isManualEvaluationClass(classObjOrName);
 }
 
 /**

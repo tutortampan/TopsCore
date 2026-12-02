@@ -182,6 +182,9 @@ Server verifies that Program belongs to Institution, Batch belongs to Program, S
   - Entitas aktif yang dipertahankan adalah entitas di **Batch Terbaru / Berjalan (Primary Target)**.
   - Entitas lama di angkatan sebelumnya di-*soft-delete* (`is_active = false`, `deleted_at = NOW()`), dan batch asalnya dicatat secara permanen di kolom database `original_batch_id` dengan flag `is_repeat = true`.
   - **Pemindahan Riwayat Belajar Utuh (Zero Loss of Progress)**: Seluruh progres dan riwayat attempt ujian/tugas (misal: 137 attempts) dari entitas lama dipindahkan secara atomik ke entitas profil aktif di batch baru sehingga siswa tidak kehilangan progres historisnya.
+  - **Aturan Nilai Siswa Mengulang (Repeat Score Retention & Step-Skip Preservation SSOT)**:
+    1. **Nilai Tertinggi Lintas Periode (`MAX(Nilai Lama, Nilai Baru)`)**: Apabila siswa repeat memiliki nilai lama (dari batch sebelumnya/arsip) dan juga mengerjakan ulang hingga memperoleh nilai baru pada tes yang sama, nilai lama tetap dipertahankan di sistem dan **nilai tertinggi (`is_best_score = true`)** yang menjadi nilai resminya (nilai baru hanya menggantikan nilai lama jika nilainya lebih tinggi).
+    2. **Masuk Langsung ke Step Lanjutan (Direct 2nd/3rd-Step Entry)**: Apabila siswa repeat langsung memulai dari **2nd Step** (atau step lebih tinggi) dan tidak mengulang dari **1st Step**, maka nilai **1st Step** lamanya tetap dibiarkan utuh dan sah menjadi nilai Step 1-nya selama program repeat berjalan.
 - **Aturan Format Visual Teks Suffix (Strict Zero-Box & Dual-Category Invariant)**:
   - **Siswa Repeat**: Ditampilkan sebagai teks inline polos tanpa kotak border/pill: **`Nama Siswa (Repeat - <Batch Awal>)`** dengan warna adaptif tema via `var(--repeat-tag-color)` (**Cyan `#38bdf8`** di Dark/Navy Mode, **Navy `#131C31`** di Light Mode), tebal (`var(--fw-strong)`), font-size 12px baku.
   - **Siswa Alumni**: Ditampilkan sebagai teks inline polos tanpa kotak border/pill: **`Nama Siswa (Alumni - <Batch>)`** dengan warna **Ungu (`#a855f7` / `var(--grade-star)`)**, tebal (font-weight 600), font-size 12px baku.
@@ -198,7 +201,7 @@ Server verifies that Program belongs to Institution, Batch belongs to Program, S
 Classes are assigned to a **Level**. Students/Batches progress through Levels.
 
 ### 2.4.1 Level Promotion & Passing Threshold Invariant (SSOT Aturan Baku Promosi Level)
-- **Syarat Kelulusan Promosi (Passing Threshold)**: Kelayakan kenaikan level (`isEligibleNext` / tombol `NEXT` / `STEP UP`) WAJIB merujuk 100% pada batas kelulusan resmi TopsCore, yaitu **skor $\ge 60\%$** (**Grade D — Enough** pada CEC atau **Grade C — Enough** pada TOP per §2.10) atau `min_score` pada metadata tes, dispensasi administratif resmi (**Grade F** / `is_forgiven = true`), atau Remedial yang diselesaikan (**Grade R**).
+- **Syarat Kelulusan Promosi (Passing Threshold)**: Kelayakan kenaikan level (`isEligibleNext` / tombol `NEXT` / `STEP UP`) WAJIB merujuk 100% pada batas kelulusan resmi TopsCore, yaitu **skor $\ge 60\%$** (**Grade C — Good** pada sistem pewarnaan 5-tingkat dinamis SSOT per §2.10) atau `min_score` pada metadata tes, dispensasi administratif resmi (**Grade F** / `is_forgiven = true`), atau Remedial yang diselesaikan (**Grade R**).
 - **Pengecualian Mutlak Basic English & GFS pada Nilai Akhir & Kenaikan Step CEC (Non-Gating Subjects SSOT per DECISION-092)**:
   - Mata pelajaran **Basic English** (`CAMP-1BASIC` / `BSC` di **1st Step**) dan **GFS / Grammar for Speaking** (`CAMP-2GFORS` / `GFS` di **2nd Step**) bersifat **pendukung / diagnostik** dan **MUTLAK TIDAK MENJADI SYARAT** dalam:
     1. Kalkulasi Rata-rata Nilai Akhir Step (`AVG` / `stepSummaries[step].stepAvg`),
@@ -208,7 +211,7 @@ Classes are assigned to a **Level**. Students/Batches progress through Levels.
 - **Eksklusivitas CBT 1st Step (Basic English Only CBT Invariant)**:
   - Pada **1st Step (`CAMP-1*`)**, **satu-satunya kelas berbasis CBT (`System`) adalah Basic English (`CAMP-1BASIC`)**. Kelas **1st Step Vocabulary (`CAMP-1VOCAB`)**, Storytelling, Grammar, dan Speaking dijalankan secara **Manual** (tidak menggunakan tes CBT di tabel `tests`).
   - Oleh karena itu, kelayakan kenaikan **1st Step $\to$ 2nd Step** (`isEligibleNext`) dievaluasi dari 4 mata pelajaran inti manual pada `stepSummaries[1]` (**Vocabulary, Storytelling, Grammar, Speaking** masing-masing $\ge 60\%$), dengan tetap mengecualikan Basic English.
-- **Mutlak Nol Angka Ambang Batas Arbitrer pada Promosi**: DILARANG KERAS menggunakan angka ambang batas arbitrer atau hardcoded di luar SSOT (seperti angka liar `70%` untuk menahan kenaikan level). Siswa yang telah mencapai ambang kelulusan resmi **$\ge 60\%$** (**Grade D — Enough** pada CEC / **Grade C — Enough** pada TOP) telah resmi lulus (*Enough*) dan mutlak berhak dipromosikan bersamaan tanpa ada yang tertahan.
+- **Mutlak Nol Angka Ambang Batas Arbitrer pada Promosi**: DILARANG KERAS menggunakan angka ambang batas arbitrer atau hardcoded di luar SSOT (seperti angka liar `70%` untuk menahan kenaikan level). Siswa yang telah mencapai ambang kelulusan resmi **$\ge 60\%$** (**Grade C — Good** pada sistem dinamis SSOT per §2.10) telah resmi lulus dan mutlak berhak dipromosikan bersamaan tanpa ada yang tertahan.
 - **Pembedaan Ranah Baku (Vocabulary Tasks vs Theme Exams/Promotion SSOT)**:
   - **Aturan Baku Kelas VOCABULARY**: Sistem penguasaan tugas formatif kosakata (Vocabulary Tasks) menerapkan aturan khusus **7x7 Repetitions dengan standar minimal 70% per attempt** agar sebuah repetisi dinyatakan sah lulus (*passed repetition*). Pada Ujian Akhir Tema (Vocabulary Exam), batas kelulusan standar umum adalah **60% (Grade C)**, kecuali pada **3rd Step (Level 3)** di mana batas kelulusan Ujian Akhir Tema ditetapkan **70%** (DECISION-084).
   - **Isolasi Domain Multi-Kelas (Multi-Class Scope Invariant)**: Aturan 7x7 minimal 70% ini **HANYA BERLAKU UNTUK KELAS VOCABULARY**. Setiap jenis kelas di TopsCore (Speaking, Storytelling, Grammar, Basic, dll.) memiliki passing grade, modalitas evaluasi, dan struktur tugasnya masing-masing. Sistem secara tegas membedakan aturan per-kelas melalui kode kelas, kode tes, dan metadata kurikulum agar tidak terjadi kerancuan antar-kelas.
@@ -441,17 +444,20 @@ Average of all Tests that are available/takeable under current rules and complet
 - **5-Pillar Theme Matrix Compact Header Standards (SSOT)**: Seluruh subheader matriks tema kelas resmi menggunakan format ringkas 3–4 huruf: **`TASK`** (Formative Tasks), **`RATE`** (Exam Rate %), **`PTS`** (Exam Points whole integer), **`GRD`** (Exam Grade), dan **`STS`** (Exam/Administrative Status). Mencegah tumpang tindih teks (*anti-crowding*) pada tabel workstation desktop.
 - **Overall Performance 3-Pillar Compact Header Standards (SSOT)**: Subheader performa keseluruhan di sisi kanan tabel resmi menggunakan format ringkas: **`DONE`** (Completion Rate %), **`PTS`** (Total Points whole integer), dan **`GRD`** (Overall Grade). Istilah `DONE` menggantikan `PROGRESS` / `PRGRS` untuk melenyapkan kerancuan dengan istilah Program (`PRG`).
 
-## 2.10 Grade
-Centralized authoritative grading (Official Grading Scale):
+## 2.10 Grade & Dynamic 5-Color Pass-Anchored SSOT
+Centralized authoritative grading across both **CEC** and **TOP** (`resolveDynamicTier(score, passMin, maxScore)` in `js/grading.js`; static legacy CEC/TOP percentage tables are superseded and obsolete):
 
-| Symbol | Predicate (Label) | Score Range | Main Color & Gradient | Hex Code |
-|:---:|:---:|:---:|:---:|:---:|
-| ★ | Excellent (Result Gimmick: Legend) | 100% | Pure Green (Result Gimmick: Purple) | `#00c000ff` (Gimmick: `#a855f7`) |
-| A | Excellent | 90% – 99% | Pure Green | `#00c000ff` (`#00c000`) |
-| B | Very Good | 80% – 89% | Electric Lime | `#95ff00ff` (`#95ff00`) |
-| C | Good | 70% – 79% | Pure Yellow | `#FFFF00` |
-| D | Enough | 60% – 69% | Dark Orange | `#FF8C00` |
-| E | Less | 0% – 59% | Pure Red | `#FF0000` |
+| Symbol | Predicate (Label) | Dynamic Range Formula (Relative to `passMin` & `maxScore`) | Default `%` Range (`passMin = 60`) | Main Color | Hex Code |
+|:---:|:---:|:---:|:---:|:---:|:---:|
+| ★ | Excellent (Student View / Result: Perfect) | `score >= maxScore` (`100%`) | `100%` | Pure Green (Result ★ Gimmick: Purple) | `#00c000ff` (Gimmick: `#a855f7`) |
+| A | Excellent | Top 1/3 above pass (`[passMin + 2/3 span, maxScore)`) | `87% – 99%` | Pure Green | `#00c000ff` (`#00c000`) |
+| B | Very Good | Middle 1/3 above pass (`[passMin + 1/3 span, +2/3 span)`) | `74% – 86%` | Electric Lime | `#95ff00ff` (`#95ff00`) |
+| C | **Good (Passing Standard)** | First 1/3 from pass line (`[passMin, passMin + 1/3 span)`) | **`60% – 73%`** | Pure Yellow | `#FFFF00` |
+| D | Enough *(Below Pass)* | Upper 1/2 below pass (`[passMin / 2, passMin)`) | `30% – 59%` | Dark Orange | `#FF8C00` |
+| E | Less *(Below Pass)* | Lower 1/2 below pass (`[0, passMin / 2)`) | `0% – 29%` | Pure Red | `#FF0000` |
+
+- **Diagnostic Pre-Test (`passMin = null`)**: Displays neutral text (`var(--admin-text-main)`) so diagnostic baselines are never flagged as failing.
+- **Test-Specific `passMin`**: Raw-point tests (`3/5`, `8/15`, `10/25`, `60/90`, `200/300`) and CBT tests with custom `minimum_required_score` (e.g., `70%` on Vocabulary Tasks) pass their own `(passMin, maxScore)` to `resolveDynamicTier` / `getGradeColorByScore`, guaranteeing that `passMin` always lands on **Yellow (`C` — `GOOD`)**.
 
 ### Unified Color Rules:
 - **SSOT One-Touch Global Propagation Protocol ("Rubah Satu Maka Rubah Semua")**:
@@ -460,7 +466,7 @@ Centralized authoritative grading (Official Grading Scale):
   - **Semua Hijau Ikut Grade A / Star**: Seluruh elemen hijau (sukses, kelulusan, online, published) WAJIB merujuk ke Grade A / Star (`--grade-a`, `--grade-star`, `TOPSCORE_COLORS.A`, `TOPSCORE_COLORS.STAR`, `.text-success`).
   - **Strict No-Hardcoding**: DILARANG mengetik hex mentah (`#ff0000`, `#ffff00`, `#00c000`) lepas. Semua styling wajib memanggil variabel CSS atau `TOPSCORE_COLORS`.
   - **System Chrome & Single Product Accent (`DECISION-087`)**: Elemen non-semantik menggunakan kanvas `#090D16`, sidebar `#0F172A`, border `rgba(255,255,255,0.08)`, metadata slate `#94A3B8`, dan **Single Product Accent** `#38bdf8` (`--primary-tactical`, mengikat `--clr-primary`, `--clr-accent-1`, `--clr-info`). Tombol solid berlatar `#38bdf8` WAJIB memakai teks gelap pekat (`#090d16`, rasio kontras WCAG AAA 9.8:1).
-- **Star (★) System vs Student Result Gimmick**: Nilai 100% di seluruh sistem (Admin, Tutor Desk, Database, Dashboard, Rapor, Sertifikat) secara baku menggunakan warna **Hijau Murni (`#00c000ff`)** dengan predikat **EXCELLENT** (`TOPSCORE_COLORS.STAR: '#00c000ff'`). Warna **Ungu (`#a855f7` / `--grade-star`)** (`DECISION-086`) dan predikat **LEGEND** digunakan untuk visual gimmick selebrasi pada Student Test Result Page (`result.html`) serta penanda Alumni (`Level X`).
+- **Star (★) System vs Student Result Gimmick**: Nilai 100% di seluruh sistem (Admin, Tutor Desk, Database, Dashboard, Rapor, Sertifikat) secara baku menggunakan warna **Hijau Murni (`#00c000ff`)** dengan predikat **EXCELLENT** (`TOPSCORE_COLORS.STAR: '#00c000ff'`). Warna **Ungu (`#a855f7` / `--grade-star`)** (`DECISION-086`) dan predikat **PERFECT** digunakan untuk tampilan siswa & visual selebrasi pada Student Test Result Page (`result.html`) serta penanda Alumni (`Level X`).
 - **Universal Dark Badge Text**: Round grade badges (`.grade-circle`) render dark slate (`#0F172A`) for ALL grade symbols (★, A, B, C, D, E).
 - **Dynamic Points**: Points (PTS) dynamically follow `getGradeColorByScore()`.
 - **Universal Percentage Metrics**:
@@ -487,10 +493,10 @@ Struktur 4 tahap, 4 tema kelas, atau 4 domain navigasi menetapkan palet resmi **
 - **WORDS & TASK**: Menggunakan warna **Electric Lime (`#95ff00` / `var(--grade-b)` / `--words-color` / `--task-color`)**. Mewakili komponen kata dan tugas formatif harian. Konteks dengan Grade B dibedakan melalui bentuk elemen UI (chip/label teks vs badge rapor bulat).
 - **PHRASES & EXAM**: Menggunakan warna **Electric Pink (`#ff2d87` / `var(--quad-a)` / `--phrases-color` / `--exam-color`)**. Mewakili komponen frasa dan ujian milestone tema resmi.
 - **Universal 7-Step Rainbow Progress Pips (Merah s/d Ungu SSOT)**: Ketujuh kotak indikator progres (pips 1–7) pada WORDS dan PHRASES mengadopsi spektrum pelangi resmi dari token sistem TopsCore yang menyala secara sekuensial:
-  1. **Pip 1 (Merah)**: `var(--grade-e)` (`#FF0000` / Grade E Fail)
-  2. **Pip 2 (Jingga)**: `var(--grade-d)` (`#FF8C00` / Grade D Less / Quad B)
-  3. **Pip 3 (Kuning)**: `var(--grade-c)` (`#FFFF00` / Grade C Enough)
-  4. **Pip 4 (Hijau)**: `var(--grade-a)` (`#00c000` / Grade A Very Good)
+  1. **Pip 1 (Merah)**: `var(--grade-e)` (`#FF0000` / Grade E Less)
+  2. **Pip 2 (Jingga)**: `var(--grade-d)` (`#FF8C00` / Grade D Enough / Quad B)
+  3. **Pip 3 (Kuning)**: `var(--grade-c)` (`#FFFF00` / Grade C Good)
+  4. **Pip 4 (Hijau)**: `var(--grade-a)` (`#00c000` / Grade A Excellent)
   5. **Pip 5 (Biru)**: `var(--primary-tactical)` (`#38bdf8` / Tactical Blue)
   6. **Pip 6 (Nila)**: `var(--rainbow-step-6)` (`#4f46e5` / Indigo — independen dari `--primary-tactical` per `DECISION-087`)
   7. **Pip 7 (Ungu Spektrum)**: `var(--rainbow-step-7)` (`#a855f7` / Violet Mastery — independen dari token Pilar D per `DECISION-086`)

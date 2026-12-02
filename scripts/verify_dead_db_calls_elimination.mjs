@@ -83,15 +83,9 @@ for (const dropped of ['assignments', 'user_professionals', 'class_meetings', 'c
 }
 console.log(`  ✅ Passed: All dropped tables purged from api.js noDeletedAtTables filter.`);
 
-console.log(`\n▶ Pillar 3: Checking Duplicate Test Logic Safety in tests-management.js`);
-const tmContent = fs.readFileSync('js/admin/tests-management.js', 'utf8');
-assert(!tmContent.includes("sb.from('questions')"), 'tests-management.js duplicateTest must not query questions table');
-assert(!tmContent.includes("adminFetchAll('test_items'"), 'tests-management.js must not fetch test_items');
-console.log(`  ✅ Passed: tests-management.js is completely clean of legacy questions and test_items queries.`);
-
-console.log(`\n▶ Pillar 4: Checking Student Management Level-Centric Assignment (Rule 2.5)`);
+console.log(`\n▶ Pillar 3: Checking Student Management Level-Centric Assignment (Rule 2.5)`);
 const smContent = fs.readFileSync('js/admin/student-management.js', 'utf8');
 assert(!smContent.includes("adminFetchAll('assignments'"), 'student-management.js must not query assignments table');
 console.log(`  ✅ Passed: student-management.js enforces 100% level-centric test inheritance.`);
 
-console.log(`\n🎉 ALL 4 PILLARS PASSED: ZERO DEAD DATABASE CALLS (100% INTEGRITY VERIFIED)!`);
+console.log(`\n🎉 ALL 3 PILLARS PASSED: ZERO DEAD DATABASE CALLS (100% INTEGRITY VERIFIED)!`);

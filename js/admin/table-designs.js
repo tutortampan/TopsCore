@@ -8,7 +8,7 @@
  * Route: admin.html#interface-settings (Tab: Table Designs)
  */
 
-import { showToast, escHtml } from '../app.js?v=20261106_v160';
+import { showToast } from '../app.js?v=20261106_v160';
 import { syncToSheets } from '../sheets-sync.js';
 
 const STORAGE_KEY = 'topscore_table_builder_settings';

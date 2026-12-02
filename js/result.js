@@ -5,8 +5,25 @@
  *           Time Taken, Tutor Note Card, Staggered Entrance Animations
  */
 
-import { fetchAttemptResult, fetchAttemptAnswers, fetchAllStudentAttempts, fetchTestsForStudentLevel, fetchActiveTestSession, fetchStudentClasses, fetchClassTestSettings, startTest, submitTest, TOPSCORE_COLORS, getEvaluationColor, GRADE_PALETTE, getGradeColor, getScoreColor, getGradeTheme, cleanStudentName, formatStudentDashboardName, renderSmartStudentName, formatAcademicTier, isCampContext } from './api.js?v=20261127_v689';
-import { isExam, getGradeColorByScore, calculateGrade, formatTestDisplay, validateDescriptionSentence, isWordsOnlyTestOrClass, resolveTestCapabilities } from './grading.js?v=20261127_v692';
+import {
+  fetchAttemptResult,
+  fetchAttemptAnswers,
+  fetchAllStudentAttempts,
+  fetchTestsForStudentLevel,
+  fetchActiveTestSession,
+  fetchStudentClasses,
+  fetchClassTestSettings,
+  submitTest,
+  TOPSCORE_COLORS,
+  GRADE_PALETTE,
+  getGradeColor,
+  getGradeTheme,
+  cleanStudentName,
+  renderSmartStudentName,
+  formatAcademicTier,
+  isCampContext
+} from './api.js?v=20261127_v689';
+import { isExam, getGradeColorByScore, calculateGrade, getAchievementStatus as getCoreAchievementStatus, formatTestDisplay, validateDescriptionSentence, resolveTestCapabilities } from './grading.js?v=20261202_v703';
 import { getStudentSession, getAdminSession } from './session.js?v=20261106_v160';
 import { showToast, getGrade, showLoading, hideLoading, escapeHtml, escHtml } from './app.js?v=20261106_v160';
 import { getSupabase } from './supabase.js?v=20261106_v160';
@@ -190,42 +207,12 @@ setTimeout(purgeExternalBadges, 2000);
     }
 
     // ═══════════════════════════════════════════════════════════
+    // FEATURE 4: Achievement Status (Dynamic 5-Color SSOT)
+    // Red (E) = LESS | Orange (D) = ENOUGH | Yellow (C) = GOOD (Passing Standard)
+    // Lime (B) = VERY GOOD | Green (A) = EXCELLENT | 100% (★) = PERFECT
     // ═══════════════════════════════════════════════════════════
-    // FEATURE 4: Achievement Status (Rule DECISION-018)
-    // Strictly 6 states: FAIL, LESS, ENOUGH, GOOD, VERY GOOD, EXCELLENT.
-    // REMEDIAL is an exam condition/status, NOT an Achievement Status!
-    // ═══════════════════════════════════════════════════════════
-    function getAchievementStatus(grade, pct = null) {
-      let g = String(grade || '').toUpperCase();
-      const p = pct != null && !isNaN(Number(pct)) ? parseFloat(pct) : null;
-      if (p !== null && p >= 100) return 'LEGEND';
-      if (g === 'S' || g === 'STAR' || g === '★' || g === '⭐') return 'LEGEND';
-
-      if (g === 'R' || !['A', 'B', 'C', 'D', 'E', 'F'].includes(g)) {
-        if (p !== null) {
-          if (p >= 90) g = 'A';
-          else if (p >= 80) g = 'B';
-          else if (p >= 70) g = 'C';
-          else if (p >= 60) g = 'D';
-          else g = 'E';
-        }
-      }
-      const map = {
-        A: 'EXCELLENT',
-        B: 'VERY GOOD',
-        C: 'GOOD',
-        D: 'ENOUGH',
-        E: 'LESS',
-        F: 'LESS'
-      };
-      return map[g] || 'ENOUGH';
-    }
-    const getEvaluationWord = (grade, isRemedial = false, pct = null) => getAchievementStatus(grade, pct);
-
-    // FEATURE 5: Rank in Batch (Suppressed per user request: "card 3 elemen tambahan itu buang saja")
-    // ═══════════════════════════════════════════════════════════
-    async function renderRankInBatch(targetStudentId, batchId) {
-      return; // Disabled per user request
+    function getAchievementStatus(grade, pct = null, passThreshold = 60) {
+      return getCoreAchievementStatus(grade, pct, true, { passThreshold });
     }
 
     // Victory Confetti Engine for Star (⭐) / 100%
@@ -968,7 +955,8 @@ setTimeout(purgeExternalBadges, 2000);
           const eff = attempt.effective_score != null ? parseFloat(attempt.effective_score) : raw;
           return (eff <= 100.0 && eff >= 0.0) ? eff : raw;
         })();
-        const gradeColor = getGradeColorByScore(safeAttemptPct);
+        const aPassMin = Number(attempt?.tests?.minimum_required_score || attempt?.tests?.payload?.min_score) || 60;
+        const gradeColor = getGradeColorByScore(safeAttemptPct, { passThreshold: aPassMin });
         const launchTargetUrl = targetUrl || `test.html?id=${nextTest.id}`;
 
         const hasStudentSession = Boolean(getStudentSession()?.student_id);
@@ -1134,13 +1122,14 @@ setTimeout(purgeExternalBadges, 2000);
         ptsEl.style.setProperty('text-shadow', 'none', 'important');
       }
 
-      // 5. Evaluation Word Card (Row 6 - 50px: LEGEND, EXCELLENT, GOOD, ENOUGH, etc.)
-      // Purple is reserved exclusively for LEGEND on Result Page and ★ star symbol
+      // 5. Evaluation Word Card (Row 6 - 50px: PERFECT, EXCELLENT, VERY GOOD, GOOD, ENOUGH, LESS)
+      // Purple is reserved exclusively for PERFECT (100%) on Result Page and ★ star symbol
       const motEl = document.getElementById('result-motivation-msg');
       if (motEl) {
-        const isLegend = motEl.textContent?.trim().toUpperCase() === 'LEGEND' || document.getElementById('result-predicate-text')?.textContent?.trim().toUpperCase() === 'LEGEND';
-        const motColor = isLegend ? (TOPSCORE_COLORS.LEGEND_GIMMICK || '#a855f7') : gradeColor;
-        const motRgb = isLegend ? (TOPSCORE_COLORS.LEGEND_GIMMICK_RGB || '168, 85, 247') : rgbColor;
+        const predTxt = (motEl.textContent || document.getElementById('result-predicate-text')?.textContent || '').trim().toUpperCase();
+        const isPerfect = predTxt === 'PERFECT';
+        const motColor = isPerfect ? (TOPSCORE_COLORS.LEGEND_GIMMICK || '#a855f7') : gradeColor;
+        const motRgb = isPerfect ? (TOPSCORE_COLORS.LEGEND_GIMMICK_RGB || '168, 85, 247') : rgbColor;
         motEl.dataset.tier = currentTier;
         motEl.style.setProperty('--tier-color', motColor);
         motEl.style.setProperty('--tier-rgb', motRgb);
@@ -1275,9 +1264,10 @@ setTimeout(purgeExternalBadges, 2000);
           }
         }
         const pct = isRemedial ? Math.min(effPct, 60.0) : Math.min(effPct, 100.0);
-        // Official canonical grade based on score percentage (Unified Student View SSOT)
-        const grade = typeof calculateGrade === 'function' ? calculateGrade(pct) : getGrade(pct);
-        let gradeColor = getGradeColorByScore(pct);
+        const testPassMin = Number(asmData?.minimum_required_score || asmData?.payload?.min_score) || (!isExam(asmData) && /VOCAB/i.test(asmData?.classes?.code || asmData?.classes?.name || '') ? 70 : 60);
+        // Official canonical grade based on score percentage & dynamic passing threshold
+        const grade = typeof calculateGrade === 'function' ? calculateGrade(pct, { passThreshold: testPassMin }) : getGrade(pct, { passThreshold: testPassMin });
+        let gradeColor = getGradeColorByScore(pct, { passThreshold: testPassMin });
         const theme = (typeof getGradeTheme === 'function' ? getGradeTheme(grade, false) : null) || GRADE_PALETTE[grade] || GRADE_PALETTE['★'] || GRADE_PALETTE.E;
         const isGradeS = (grade === '★' || grade === 'S' || grade === 'STAR' || pct >= 100);
 
@@ -1516,14 +1506,6 @@ setTimeout(purgeExternalBadges, 2000);
         }
 
         // Authoritative Standard Grading System (Official Scale)
-        const hexToRgba = (hex, alpha) => {
-          let c = String(hex || TOPSCORE_COLORS.STAR).replace('#', '').trim();
-          if (c.length === 3) c = c.split('').map(x => x + x).join('');
-          if (c.length === 8) c = c.substring(0, 6);
-          const num = parseInt(c, 16);
-          return `rgba(${(num >> 16) & 255}, ${(num >> 8) & 255}, ${num & 255}, ${alpha})`;
-        };
-
         const hexToRgbString = (hex) => {
           let c = String(hex || TOPSCORE_COLORS.STAR).replace('#', '').trim();
           if (c.length === 3) c = c.split('').map(x => x + x).join('');
@@ -1535,7 +1517,7 @@ setTimeout(purgeExternalBadges, 2000);
         const isGradeSOr100 = (pct >= 100 || grade === '★' || grade === 'S' || grade === 'STAR');
         const currentTier = isGradeSOr100 ? '★' : grade;
         if (isGradeSOr100) {
-          gradeColor = TOPSCORE_COLORS.A; // 100% percentage & points use Pure Green; purple is reserved for ★ and LEGEND
+          gradeColor = TOPSCORE_COLORS.A; // 100% percentage & points use Pure Green; purple is reserved for ★ and PERFECT
         }
         const rgbColor = TOPSCORE_COLORS[`${isGradeSOr100 ? 'A' : grade}_RGB`] || hexToRgbString(gradeColor);
 
@@ -1547,7 +1529,7 @@ setTimeout(purgeExternalBadges, 2000);
         // 5. Achievement Status (Prepared for Step 6 reveal)
         const motEl = document.getElementById('result-motivation-msg');
         if (motEl) {
-          const statusText = getAchievementStatus(grade, pct);
+          const statusText = getAchievementStatus(grade, pct, testPassMin);
           const predEl = document.getElementById('result-predicate-text');
           if (predEl) {
             predEl.textContent = statusText;
@@ -1964,16 +1946,17 @@ setTimeout(purgeExternalBadges, 2000);
       const maxPct = attempts.length > 0 ? Math.max(...attempts.map(x => parseFloat(x.percentage || 0))) : 0;
       const bestAttempt = attempts.find(x => parseFloat(x.percentage || 0) === maxPct);
 
+      const histPassMin = Number(attempt?.tests?.minimum_required_score || attempt?.tests?.payload?.min_score) || 60;
       const rows = attempts.map(a => {
         const apct = parseFloat(a.percentage || 0).toFixed(1);
-        const ag = typeof calculateGrade === 'function' ? calculateGrade(parseFloat(apct)) : (a.grade || getGrade(parseFloat(apct)));
+        const ag = typeof calculateGrade === 'function' ? calculateGrade(parseFloat(apct), { passThreshold: histPassMin }) : (a.grade || getGrade(parseFloat(apct), { passThreshold: histPassMin }));
         const isThis = a.id === currentAttemptId;
         const isBestRow = (a.is_best_score && parseFloat(a.percentage || 0) === maxPct) || (maxPct > 0 && a.id === bestAttempt?.id);
         const dateStr = a.submitted_at ? new Date(a.submitted_at).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' }) : '—';
         const aTheme = (typeof getGradeTheme === 'function' ? getGradeTheme(ag) : null) || GRADE_PALETTE[ag] || GRADE_PALETTE['★'] || GRADE_PALETTE.E;
         const isGradeS = (ag === '★' || ag === 'S' || ag === 'STAR');
         const displayGrade = isGradeS ? '★' : ag;
-        const pctColor = getGradeColorByScore(parseFloat(apct));
+        const pctColor = getGradeColorByScore(parseFloat(apct), { passThreshold: histPassMin });
         const gradeColor = isGradeS ? (TOPSCORE_COLORS.LEGEND_GIMMICK || TOPSCORE_COLORS.STAR) : (aTheme.hex || aTheme.color);
 
         return `

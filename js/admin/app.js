@@ -1,7 +1,28 @@
 import { DataGrid } from './datagrid.js?v=20261114_v500';
-import { escapeHtml, escHtml, showToast, showLoading, hideLoading, getGrade, calculateGrade, getGradeColorByScore, getGradeColor, getGradeSymbol, GRADE_PALETTE, TOPSCORE_COLORS, isExam, isWeeklyExam, computeMilestoneExamMastery } from '../app.js?v=20261106_v160';
-import { computeUnifiedScore, computeTopicPassLevel, detectClassDiscipline, isVocabularyClass, isManualEvaluationClass, isCbtEvaluationClass } from '../grading.js?v=20261106_v160';
-import { fetchClassTestSettings, updateTestPassingScore, saveClassTestSettings, formatMatrixStudentName, renderSmartStudentName, adminApplyForgiven, logAuditEvent, calculateAutoDurationMinutes } from '../api.js?v=20261125_v688';
+import {
+  escapeHtml,
+  escHtml,
+  showToast,
+  showLoading,
+  hideLoading,
+  getGrade,
+  calculateGrade,
+  getGradeColorByScore,
+  getGradeColor,
+  TOPSCORE_COLORS,
+  isExam,
+  isWeeklyExam,
+  computeMilestoneExamMastery
+} from '../app.js?v=20261106_v160';
+import { detectClassDiscipline, isVocabularyClass, isManualEvaluationClass } from '../grading.js?v=20261106_v160';
+import {
+  fetchClassTestSettings,
+  updateTestPassingScore,
+  renderSmartStudentName,
+  adminApplyForgiven,
+  logAuditEvent,
+  calculateAutoDurationMinutes
+} from '../api.js?v=20261125_v688';
 import { getSvgIcon } from '../svg-icons.js?v=20261114_v487';
 import { renderEnglishArea } from './english-area.js?v=20261202_v7';
 
@@ -356,13 +377,14 @@ export function setTopbarTabs(tabs = [], activeId = null, onSelect = null) {
     }
     const activeCls = isActive ? 'active' : '';
     const statCls = !isClickable ? 'is-stat' : '';
+    const extraCls = tab.extraClass ? String(tab.extraClass) : '';
     const valColor = tab.valColor ? `style="color:${tab.valColor};"` : '';
     const label = tab.label || tab.title || '';
     const icon = tab.icon || '';
     const hasVal = tab.val !== undefined && tab.val !== null;
     const badgeHtml = hasVal ? `<span class="topbar-tab-val topbar-tab-badge" ${valColor}>${tab.val}</span>` : '';
     return `
-      <div class="topbar-tab-card topbar-tab-folder ${activeCls} ${statCls}" data-tab-id="${tab.id || ''}" ${clickAttr} title="${_esc(label)}">
+      <div class="topbar-tab-card topbar-tab-folder ${activeCls} ${statCls} ${extraCls}" data-tab-id="${tab.id || ''}" ${clickAttr} title="${_esc(label)}">
         <div class="topbar-tab-left">
           ${icon ? `<span class="topbar-tab-icon">${icon}</span>` : ''}
           <span class="topbar-tab-label">${_esc(label)}</span>
@@ -390,41 +412,39 @@ export function setBottomInfobar(leftHtml = '', rightHtml = '', centerHtml = '')
 }
 window.setBottomInfobar = setBottomInfobar;
 import {
-  adminFetchAll, adminInsert, adminUpdate, adminSoftDelete, adminHardDelete, clearAdminCache,
-  adminFetchDeleted, adminRestore,
-  mergeDuplicateStudents, detectDuplicateStudents, mergeStudentPair,
-  detectDuplicateQuestions, resequenceTestQuestions, resolveDuplicateQuestionGroup, batchResolveTestDuplicateQuestions,
-  fetchInstitutions, fetchPrograms, fetchBatches, formatStudentName, cleanStudentName, stripHonorific, getStudentInitial,
-  testSupabaseConnection, previewRecalibrateTest, applyRecalibrateTest, isPassing, calculatePercentage, toLevelLetter, toShortLevel,
-  adminOverridePrerequisitesWithRemedial, autoSyncClassTestsForLevel
+  adminFetchAll,
+  adminInsert,
+  adminUpdate,
+  adminSoftDelete,
+  clearAdminCache,
+  cleanStudentName,
+  getStudentInitial,
+  toLevelLetter,
+  autoSyncClassTestsForLevel
 } from '../api.js?v=20261125_v688';
-import { parseExcelWorkbook, processStudentImportRows, processQuestionImportRows } from '../excel-parser.js?v=20261106_v160';
-import { setAdminSession, getAdminSession, clearAdminSession, isTutorRole, isAdminRole, getAdminRole } from '../session.js?v=20261106_v160';
+import { setAdminSession, getAdminSession, clearAdminSession, isTutorRole } from '../session.js?v=20261106_v160';
 import { getSupabase } from '../supabase.js?v=20261106_v160';
 import { renderStudents as _renderStudentsModule } from './student-management.js?v=20261202_v702';
-import { renderClasses as _renderClassesModule, loadClassLearningPath } from './classes-management.js?v=20261201_v694';
-import { renderBatches as _renderBatchesModule, renderUnifiedInstitutions } from './program-management.js?v=20261121_v665';
+import { openTestBuilder } from './test-builder.js?v=20261106_v160';
 import { renderResults } from './class.js?v=20261116_v572';
-import { renderTests } from './tests-management.js?v=20261121_v665';
-import { renderTestAccess, renderClassTestSessions } from './tests-access.js?v=20261128_v695';
+import { renderClassTestSessions } from './tests-access.js?v=20261128_v695';
 import { renderClassVocabularyAnalytics } from './class-analytics.js?v=20261113_v450';
-import { renderVocabularyVault } from './vocab-vault.js?v=20261201_v695';
+import { renderVocabularyVault, openTestBuilderModal as openVocabWizard } from './vocab-vault.js?v=20261201_v695';
 import { renderBasicEnglishQuestionBank, BASIC_ENGLISH_BANK_QUESTIONS } from './basic-english-bank.js?v=20261128_v6';
 import { renderModules } from './modules.js?v=20261106_v160';
 import { renderAuditLog, renderSettings, renderInterfaceSettings, renderDataHealth, renderRecycleBin } from './desk.js?v=20261201_v666';
 import { renderSystemArchitecture } from './system-architecture.js?v=20261121_v656';
 import { renderSystemGlossary } from './system-glossary.js?v=20261121_v105';
 import { renderExamRules } from './exam-rules.js?v=20261202_v3';
-import { renderTableDesigns, initGlobalTableDimensions } from './table-designs.js?v=20261121_v106';
-import { renderClassMeetingsAttendance, getMeetingsConfigForClass } from './class-attendance.js?v=20261123_v678';
-import { renderExportQuestions } from './imports-exports.js?v=20261106_v160';
-import { openCrudModal, openDuplicateStudentsModal, openDuplicateQuestionsModal, openBulkEditTestsModal, hashPin } from './crud-modals.js?v=20261115_v528';
+import { renderTableDesigns } from './table-designs.js?v=20261121_v106';
+import { renderClassMeetingsAttendance } from './class-attendance.js?v=20261123_v678';
+import { openCrudModal, openBulkEditTestsModal } from './crud-modals.js?v=20261115_v528';
 import { renderCurriculum } from './curriculum-management.js?v=20261201_v161';
 import { renderClassesHub } from './classes-hub.js?v=20261127_v693';
 import { renderDashboard } from './admin-deck.js?v=20261201_v657';
 import { openStudentFullEdit } from './student-management.js?v=20261202_v702';
 import { renderStudentsRegistration } from './student-registration.js?v=20261127_v701';
-import { renderAcademicGradebook, getAcademicGradebookEditMode, setAcademicGradebookEditMode } from './academic-gradebook.js?v=20261201_v679';
+import { renderAcademicGradebook } from './academic-gradebook.js?v=20261201_v679';
 
 if (typeof window !== 'undefined') {
   window.renderAcademicGradebook = renderAcademicGradebook;
@@ -432,10 +452,15 @@ if (typeof window !== 'undefined') {
   window.openStudentFullEdit = openStudentFullEdit;
   window.renderSystemGlossary = renderSystemGlossary;
   window.renderExamRules = renderExamRules;
+  window.handleOpenClassTestBuilder = (classId, className) => {
+    const n = (className || '').toLowerCase();
+    if (n.includes('vocab') || n.includes('phrase')) {
+      openVocabWizard(null, { classId, className, testType: 'VOCAB_MASTERY' });
+    } else {
+      openTestBuilder(null, classId);
+    }
+  };
 }
-
-    // -- Primary Tab Switching Variables --
-    const mobileTabs = document.querySelectorAll('.mobile-tab');
 
     // ——— ABCD Primary Architecture Section Titles ———
     const sectionTitles = {
@@ -445,11 +470,11 @@ if (typeof window !== 'undefined') {
       board: 'Board',
       curriculum: 'Curriculum & Level Master',
       'classes-hub': 'Curriculum & Level Master',
-      'exam-rules': 'Exam Regulations', 'exam_rules': 'Exam Regulations', 'exam-rules': 'Exam Regulations', 'exam_rules': 'Exam Regulations', 'exam-matrix': 'Exam Regulations',
+      'exam-rules': 'Exam Regulations', 'exam_rules': 'Exam Regulations', 'exam-matrix': 'Exam Regulations',
       'class-hub': 'Class Hub',
       import_ai_tests: 'Import AI Tests',
       institutions: 'Batches', students: 'Students', alumni: 'Alumni', 'import-students': 'Students Registration', 'student-registration': 'Students Registration', 'students-registration': 'Students Registration', 'progress-view': 'Student Progress',
-      Classes: 'Curriculum & Classes', classes: 'Classes', 'classes-org': 'Organization Hub', class_instances: 'Class Instances', levels: 'Levels', topics: 'Topics', questions: 'Question Bank', vocab_vault: 'Vocabulary Vault', modules: 'Modules (Core Engines)', 'import-questions': 'Import Questions', 'export-questions': 'Export Questions',
+      Classes: 'Curriculum & Classes', classes: 'Classes', class_instances: 'Class Instances', levels: 'Levels', topics: 'Topics', questions: 'Question Bank', vocab_vault: 'Vocabulary Vault', modules: 'Modules (Core Engines)', 'import-questions': 'Import Questions', 'export-questions': 'Export Questions',
       tests: 'Test Analytics', 'test-access': 'Test Access', assignments: 'Assignments & Rosters', results: 'Test Results', recalibrator: 'Test Engine Recalibration', question_types: 'Validation Dictionary',
       audit: 'Activity & Audit Logs', settings: 'Site Settings & Cost Guard', 'interface-settings': 'System Designs', 'system-designs': 'System Designs', 'system-palette': 'System Designs', palette: 'System Designs', interface: 'System Designs', 'interface-setting': 'System Designs', 'system-glossary': 'System Glossary', 'system_glossary': 'System Glossary', glossary: 'System Glossary', recycle: 'Recycle Bin', health: 'Data Health & Connectivity',
       'class-panel': 'Class Panel'
@@ -459,31 +484,12 @@ if (typeof window !== 'undefined') {
     const sectionDomainMap = {
       dashboard: 'ADMIN', 'english-area': 'ADMIN', organization: 'ADMIN', board: 'ADMIN',
       'classes-hub': 'ADMIN', curriculum: 'ADMIN',
-      'exam-rules': 'ADMIN', 'exam_rules': 'ADMIN', 'exam-rules': 'ADMIN', 'exam_rules': 'ADMIN', 'exam-matrix': 'ADMIN',
+      'exam-rules': 'ADMIN', 'exam_rules': 'ADMIN', 'exam-matrix': 'ADMIN',
       institutions: 'BOARD', students: 'BOARD', alumni: 'BOARD', 'import-students': 'BOARD', 'student-registration': 'BOARD', 'students-registration': 'BOARD', 'progress-view': 'BOARD',
-      Classes: 'CLASS', classes: 'CLASS', 'classes-org': 'CLASS', class_instances: 'CLASS', levels: 'CLASS', topics: 'CLASS', questions: 'CLASS', question_types: 'CLASS', 'import-questions': 'CLASS', 'export-questions': 'CLASS',
+      Classes: 'CLASS', classes: 'CLASS', class_instances: 'CLASS', levels: 'CLASS', topics: 'CLASS', questions: 'CLASS', question_types: 'CLASS', 'import-questions': 'CLASS', 'export-questions': 'CLASS',
       tests: 'CLASS', 'test-access': 'CLASS', assignments: 'CLASS', results: 'CLASS', import_ai_tests: 'CLASS',
       'class-panel': 'CLASS', 'class-hub': 'CLASS',
       audit: 'DATA', settings: 'DATA', 'interface-settings': 'DATA', 'system-palette': 'DATA', palette: 'DATA', interface: 'DATA', 'interface-setting': 'DATA', 'system-glossary': 'DATA', 'system_glossary': 'DATA', glossary: 'DATA', recycle: 'DATA', health: 'DATA', recalibrator: 'DATA', modules: 'DATA', vocab_vault: 'DATA'
-    };
-
-    // Mobile Bottom Tab Panels -> Primary Domain
-    const domainToPanelMap = {
-      ADMIN: 'admin', BOARD: 'board', CLASS: 'class', DATA: 'desk', DESK: 'desk',
-      TESTS: 'class', // Legacy alias
-      DATABASE: 'board', STUDENT: 'board', Test: 'class',
-      ACADEMY: 'board'
-    };
-
-    const tabDefaultSections = {
-      admin: 'dashboard',
-      board: 'students',
-      class: 'class-hub',
-      tests: 'tests', // Legacy alias
-      desk: 'settings',
-      data: 'settings',
-      database: 'class-hub', student: 'students', Test: 'tests',
-      academy: 'students'
     };
 
     // Section alias map to guarantee 100% backward compatibility & resilient routing
@@ -527,8 +533,6 @@ if (typeof window !== 'undefined') {
       'curriculum': 'classes-hub',
       'class-system': 'classes-hub',
       'discipline-governance': 'classes-hub',
-      'exam-rules': 'classes-hub',
-      'exam_rules': 'classes-hub',
       'exam-rules': 'classes-hub',
       'exam_rules': 'classes-hub',
       'exam-matrix': 'classes-hub',
@@ -659,7 +663,7 @@ if (typeof window !== 'undefined') {
           try { localStorage.setItem('topscore_selected_class_id', params.class_id); } catch(_) {}
         }
       } else if (targetSec === 'classes-hub') {
-        const isExamRulesAlias = ['exam-rules', 'exam_rules', 'exam-rules', 'exam_rules', 'exam-matrix'].includes(rawSec);
+        const isExamRulesAlias = ['exam-rules', 'exam_rules', 'exam-matrix'].includes(rawSec);
         const validTabs = ['CLASSES', 'MASTER_QUOTAS', 'FORMULAS', 'EVALUATIONS_RUBRICS', 'SIMULATOR'];
         const normalizedSub = subTab ? subTab.toUpperCase() : '';
         const tab = isExamRulesAlias
@@ -673,7 +677,6 @@ if (typeof window !== 'undefined') {
         try { localStorage.setItem('topscore_admin_vault_tab', tab); } catch(_) {}
       } else if (targetSec === 'student-registration') {
         const tab = subTab || localStorage.getItem('topscore_admin_student_reg_tab') || 'bulk';
-        window._activeStudentRegTab = tab;
         try { localStorage.setItem('topscore_admin_student_reg_tab', tab); } catch(_) {}
       } else if (targetSec === 'tests') {
         if (params && params.class_id) {
@@ -704,29 +707,6 @@ if (typeof window !== 'undefined') {
         try { localStorage.setItem('topscore_student_status_tab', window._filterBatchStatus); } catch(_) {}
       }
     }
-
-    async function updateAdminKpiBanner() {
-      try {
-        const sb = await getSupabase();
-        const [stds, asms, attCountRes] = await Promise.all([
-          adminFetchAll('students', 'id, deleted_at'),
-          adminFetchAll('tests', 'id, status, deleted_at'),
-          sb ? sb.from('attempts').select('*', { count: 'exact', head: true }) : Promise.resolve({ count: 0 })
-        ]);
-        const kpiAcad = document.getElementById('kpi-board');
-        if (kpiAcad) kpiAcad.textContent = stds.filter(s => !s.deleted_at).length;
-        const kpiChal = document.getElementById('kpi-class') || document.getElementById('kpi-tests');
-        if (kpiChal) kpiChal.textContent = asms.filter(a => !a.deleted_at && a.status === 'published').length;
-        const kpiDesk = document.getElementById('kpi-desk');
-        if (kpiDesk) kpiDesk.textContent = attCountRes?.count ?? 0;
-        const kpiAdmin = document.getElementById('kpi-admin');
-        if (kpiAdmin) kpiAdmin.textContent = 0;
-      } catch (err) {
-        console.warn('Could not refresh admin KPI banner:', err.message);
-      }
-    }
-
-
 
     // --- Auth ---
     const session = getAdminSession();
@@ -970,9 +950,6 @@ if (typeof window !== 'undefined') {
       // Initialize Low Corner Theme Switcher (Light | Navy)
       setupThemeSwitcher();
 
-      if (!isTutor) {
-        updateAdminKpiBanner();
-      }
       if (window.loadSidebarClasses) window.loadSidebarClasses();
       if (!isTutor && window.loadSidebarPrograms) window.loadSidebarPrograms();
 
@@ -985,7 +962,6 @@ if (typeof window !== 'undefined') {
         window._classHubActiveTab = subTab;
         try { localStorage.setItem('topscore_admin_class_hub_tab', subTab); } catch (_) {}
         await loadSection('class-hub', true);
-        initConnectionBanner();
         return;
       }
 
@@ -997,7 +973,6 @@ if (typeof window !== 'undefined') {
         applySubRouteState(bgTarget, bgParsed.subTab, bgParsed.params, bgParsed.section);
         await loadSection(bgTarget, true);
         openStudentProfile(parsed.studentId, [], true);
-        initConnectionBanner();
         return;
       }
 
@@ -1016,10 +991,8 @@ if (typeof window !== 'undefined') {
         applySubRouteState(savedTargetSec, savedParsed.subTab, savedParsed.params, savedParsed.section);
         loadSection(savedTargetSec, false);
       } else {
-        activatePrimaryTab('class');
         loadSection('tests', true);
       }
-      initConnectionBanner(); // Check live DB connection and show status banner
     }
 
     window.addEventListener('hashchange', () => {
@@ -1094,12 +1067,9 @@ if (typeof window !== 'undefined') {
                 localStorage.setItem('topscore_selected_program_name', pname);
                 if (bid) {
                   localStorage.setItem('topscore_selected_batch_id', bid);
-                  localStorage.setItem('topscore_selected_batch_name', bname);
                 } else {
                   localStorage.removeItem('topscore_selected_batch_id');
-                  localStorage.removeItem('topscore_selected_batch_name');
                 }
-                localStorage.setItem('topscore_selected_sidebar_label', label);
 
                 if (window.history && window.history.replaceState) {
                   const bParam = bid ? `?batch_id=${bid}` : (pid ? `?program_id=${pid}` : '');
@@ -1193,9 +1163,7 @@ if (typeof window !== 'undefined') {
             localStorage.setItem('topscore_selected_program_name', matched.program_name);
             if (matched.batch_id) {
               localStorage.setItem('topscore_selected_batch_id', matched.batch_id);
-              localStorage.setItem('topscore_selected_batch_name', matched.batch_name || '');
             }
-            localStorage.setItem('topscore_selected_sidebar_label', matched.label);
           } catch(err) {}
         }
       };
@@ -1302,39 +1270,12 @@ if (typeof window !== 'undefined') {
         return 'Manual';
       };
 
-      const inferCampStepNumber = (cls) => {
-        const s = `${cls.code || ''} ${cls.name || ''}`;
-        if (/1st|level\s*1|-1/i.test(s)) return 1;
-        if (/2nd|level\s*2|-2/i.test(s)) return 2;
-        if (/3rd|level\s*3|-3/i.test(s)) return 3;
-        return null;
-      };
-
       const bindEvents = () => {
         container.querySelectorAll('.sidebar-class-item').forEach(item => {
           if (item._hasClickBound) return;
           item._hasClickBound = true;
           item.addEventListener('click', (e) => {
             handleSidebarClick(e.currentTarget, () => {
-              const stepAttr = item.getAttribute('data-step-group');
-              if (stepAttr) {
-                const stepNum = Number(stepAttr);
-                window._selectedStepGroup = stepNum;
-                const stepClasses = (window._sidebarManualClassesByStep?.[stepNum] || []);
-                const currentInStep = stepClasses.find(c => c.id === window._selectedClassId) || stepClasses[0];
-                if (currentInStep) {
-                  window._selectedClassId = currentInStep.id;
-                  window._selectedClassName = currentInStep.name;
-                  try {
-                    localStorage.setItem('topscore_selected_class_id', currentInStep.id);
-                    localStorage.setItem('topscore_selected_class_name', currentInStep.name);
-                  } catch(err) {}
-                }
-                window._selectedLevelId = null;
-                loadSection('class-hub');
-                return;
-              }
-              window._selectedStepGroup = null;
               const cid = item.getAttribute('data-class-id');
               const cname = item.getAttribute('data-class-name');
               window._selectedClassId = cid;
@@ -1343,7 +1284,6 @@ if (typeof window !== 'undefined') {
                 localStorage.setItem('topscore_selected_class_id', cid);
                 localStorage.setItem('topscore_selected_class_name', cname);
               } catch(err) {}
-              window._selectedLevelId = null;
               loadSection('class-hub');
             });
           });
@@ -1354,55 +1294,27 @@ if (typeof window !== 'undefined') {
         const currentTenant = getActiveTenant();
         let tenantClasses = (classes || []).filter(cls => isClassInTenant(cls.name, currentTenant) && cls.is_active !== false);
         const sortedClasses = tenantClasses.slice().sort((a, b) => (a.name || '').localeCompare(b.name || ''));
-        let activeId = window._selectedClassId || localStorage.getItem('topscore_selected_class_id');
 
-        if (!sortedClasses.some(c => c.id === activeId) && sortedClasses.length > 0) {
-          activeId = sortedClasses[0].id;
+        // Panel C (Class) strictly displays System / CBT classes only (Manual classes live in Panel B Batch)
+        const systemClasses = sortedClasses.filter(cls => getSidebarClassMode(cls) === 'System');
+
+        let activeId = window._selectedClassId || localStorage.getItem('topscore_selected_class_id');
+        if (!systemClasses.some(c => c.id === activeId) && systemClasses.length > 0) {
+          activeId = systemClasses[0].id;
           window._selectedClassId = activeId;
-          window._selectedClassName = sortedClasses[0].name;
+          window._selectedClassName = systemClasses[0].name;
           try {
             localStorage.setItem('topscore_selected_class_id', activeId);
-            localStorage.setItem('topscore_selected_class_name', sortedClasses[0].name);
+            localStorage.setItem('topscore_selected_class_name', systemClasses[0].name);
           } catch(err) {}
         }
 
-        const systemClasses = [];
-        const manualByStep = { 1: [], 2: [], 3: [] };
-        sortedClasses.forEach(cls => {
-          const isCamp = /camp/i.test(cls.name || '') || /^ca?mp-/i.test(cls.code || '');
-          const mode = getSidebarClassMode(cls);
-          const stepNum = isCamp ? inferCampStepNumber(cls) : null;
-          if (isCamp && mode === 'Manual' && stepNum && manualByStep[stepNum]) {
-            manualByStep[stepNum].push(cls);
-          } else {
-            systemClasses.push(cls);
-          }
-        });
-        window._sidebarManualClassesByStep = manualByStep;
-
         let html = `<div class="sidebar-class-group" style="display:flex; flex-direction:column; gap:6px;">`;
-        if (sortedClasses.length === 0) {
-          html += `<div style="padding: 10px; color: var(--clr-text-muted); font-size: 12px;">No classes found.</div>`;
+        if (systemClasses.length === 0) {
+          html += `<div style="padding: 10px; color: var(--clr-text-muted); font-size: 12px;">No CBT classes found.</div>`;
         } else {
-          // 1. Grouped Manual Steps (Camp 1st Step, Camp 2nd Step, Camp 3rd Step)
-          [1, 2, 3].forEach(stepNum => {
-            if (manualByStep[stepNum].length === 0) return;
-            const stepLabel = stepNum === 1 ? 'Camp 1st Step' : stepNum === 2 ? 'Camp 2nd Step' : 'Camp 3rd Step';
-            const isStepActive = (window._selectedStepGroup === stepNum && (_currentSection === 'class-hub' || window._activeSectionAlias === 'class-hub')) ? 'active' : '';
-            const stepSvg = (typeof getClassSvgIcon === 'function')
-              ? getClassSvgIcon(stepLabel, 14, 'currentColor')
-              : `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>`;
-            html += `
-              <div class="admin-nav-item sidebar-class-item ${isStepActive}" data-step-group="${stepNum}" data-tenant="CEC" title="${stepLabel} (${manualByStep[stepNum].length} Manual Classes)">
-                <span class="nav-icon">${stepSvg}</span>
-                <span>${stepLabel}</span>
-              </div>
-            `;
-          });
-
-          // 2. Individual System (CBT) Classes (e.g. Camp 1st Basic English, Camp 3rd Vocabulary, TOP)
           systemClasses.forEach(cls => {
-            const isActive = (!window._selectedStepGroup && activeId === cls.id && (_currentSection === 'class-hub' || window._activeSectionAlias === 'class-hub')) ? 'active' : '';
+            const isActive = (activeId === cls.id && (_currentSection === 'class-hub' || window._activeSectionAlias === 'class-hub')) ? 'active' : '';
             const classTenant = isClassInTenant(cls.name, 'TOP') ? 'TOP' : 'CEC';
             const classSvg = (typeof getClassSvgIcon === 'function')
               ? getClassSvgIcon(cls.name, 14, 'currentColor')
@@ -1422,8 +1334,8 @@ if (typeof window !== 'undefined') {
           window.sortAllSidebarDomains();
         }
 
-        if (sortedClasses.length > 0 && (!window._selectedClassId || !sortedClasses.some(c => c.id === window._selectedClassId))) {
-          const selCls = sortedClasses.find(c => c.id === activeId) || sortedClasses[0];
+        if (systemClasses.length > 0 && (!window._selectedClassId || !systemClasses.some(c => c.id === window._selectedClassId))) {
+          const selCls = systemClasses.find(c => c.id === activeId) || systemClasses[0];
           window._selectedClassId = selCls.id;
           window._selectedClassName = selCls.name;
           try {
@@ -1563,7 +1475,28 @@ if (typeof window !== 'undefined') {
           allClasses = (allClasses || []).filter(c => isClassInTenant(c.name, currentTenant));
         }
 
-        if ((!classId || !allClasses.some(c => c.id === classId)) && allClasses && allClasses.length > 0) {
+        // Filter Panel C Class Hub strictly to CBT / System classes
+        const isHubSystemClass = (cls) => {
+          if (!cls || cls.is_active === false) return false;
+          try {
+            const saved = JSON.parse(localStorage.getItem('topscore_class_mode_map') || '{}');
+            const code = String(cls.code || '').toUpperCase().replace(/^CMP-/, 'CAMP-');
+            if (code && saved[code]) return /^system|cbt$/i.test(saved[code]);
+          } catch (_) {}
+          return !isManualEvaluationClass(cls);
+        };
+        const systemHubClasses = (allClasses || []).filter(isHubSystemClass).sort((a, b) => (a.name || '').localeCompare(b.name || ''));
+
+        if (systemHubClasses.length > 0 && (!classId || !systemHubClasses.some(c => c.id === classId))) {
+          window._selectedClassId = systemHubClasses[0].id;
+          window._selectedClassName = systemHubClasses[0].name;
+          classId = window._selectedClassId;
+          className = window._selectedClassName;
+          try {
+            localStorage.setItem('topscore_selected_class_id', classId);
+            localStorage.setItem('topscore_selected_class_name', className);
+          } catch(e) {}
+        } else if ((!classId || !allClasses.some(c => c.id === classId)) && allClasses && allClasses.length > 0) {
           const sorted = allClasses.slice().sort((a, b) => (a.name || '').localeCompare(b.name || ''));
           window._selectedClassId = sorted[0].id;
           window._selectedClassName = sorted[0].name;
@@ -2525,40 +2458,8 @@ if (typeof window !== 'undefined') {
           }
         }
 
-        const stepGroupNum = window._selectedStepGroup ? Number(window._selectedStepGroup) : null;
-        const stepGroupClasses = stepGroupNum ? (window._sidebarManualClassesByStep?.[stepGroupNum] || []) : [];
-        const isStepGroupView = Boolean(stepGroupNum && stepGroupClasses.length > 0 && !isCbtClass);
-
-        if (isStepGroupView) {
-          window._switchStepClassTab = (targetClassId) => {
-            const targetCls = stepGroupClasses.find(c => c.id === targetClassId);
-            if (!targetCls) return;
-            window._selectedClassId = targetCls.id;
-            window._selectedClassName = targetCls.name;
-            try {
-              localStorage.setItem('topscore_selected_class_id', targetCls.id);
-              localStorage.setItem('topscore_selected_class_name', targetCls.name);
-            } catch(_) {}
-            renderClassHub(area);
-          };
-
-          if (window._classHubActiveTab !== 'attendance' && window._classHubActiveTab !== 'class-attendance') {
-            window._classHubActiveTab = 'class-attendance';
-          }
-
-          if (window.setTopbarTabs) {
-            const stepTopTabs = stepGroupClasses.map(c => ({
-              id: c.id,
-              icon: getClassSvgIcon ? getClassSvgIcon(c.name, 14, 'currentColor') : getSvgIcon('book-open', 14),
-              val: 'Manual',
-              label: c.name
-            }));
-            window.setTopbarTabs(stepTopTabs, classId, 'window._switchStepClassTab');
-          }
-        } else {
-          if (window.setTopbarTabs) {
-            window.setTopbarTabs(classHubTabs, window._classHubActiveTab, 'window._switchClassHubTab');
-          }
+        if (window.setTopbarTabs) {
+          window.setTopbarTabs(classHubTabs, window._classHubActiveTab, 'window._switchClassHubTab');
         }
 
         let html = `
@@ -2866,149 +2767,6 @@ if (typeof window !== 'undefined') {
 
         syncClassHubLowerPanel(window._classHubActiveTab);
 
-        if (isStepGroupView && typeof window.setBottomInfobar === 'function') {
-          const stepLabel = stepGroupNum === 1 ? 'Camp 1st Step' : stepGroupNum === 2 ? 'Camp 2nd Step' : 'Camp 3rd Step';
-          const isGradesView = window._classHubActiveTab === 'attendance';
-          const isStepEditOn = isGradesView
-            ? getAcademicGradebookEditMode()
-            : (typeof window.getGlobalEditMode === 'function' ? window.getGlobalEditMode() : false);
-
-          const leftHtml = `
-            <div style="display:inline-flex;align-items:center;gap:8px;font-size:12px;white-space:nowrap;">
-              <span style="font-weight:800;color:var(--admin-text-main, #f8fafc);">${escapeHtml(stepLabel)}</span>
-              <span style="color:#475569;">·</span>
-              <span style="color:#38bdf8;font-weight:700;">${escapeHtml(className)}</span>
-              <span style="color:#475569;">·</span>
-              <span style="color:var(--admin-text-muted, #94a3b8);">${activeBatchStudents.length} Enrolled</span>
-              <input type="file" id="camp-step-excel-input" accept=".xlsx,.xls,.csv" style="display:none;" />
-              <button type="button" class="btn btn-sm toolbar-btn-30" id="btn-camp-import-excel" style="background:rgba(56,189,248,0.15);border:1px solid rgba(56,189,248,0.45);color:#38bdf8;font-weight:700;font-size: 12px;height:30px;padding:0 10px;border-radius:4px;cursor:pointer;">Import Excel</button>
-            </div>
-          `;
-          const centerHtml = `
-            <div style="display:inline-flex;align-items:stretch;height:30px;background:#0b1324;border:1px solid #334155;border-radius:5px;overflow:hidden;">
-              <button type="button" onclick="window._switchClassHubTab('class-attendance')" style="border:none;border-right:1px solid #334155;padding:0 10px;font-size:12px;font-weight:700;cursor:pointer;${!isGradesView ? 'background:#38bdf8;color:#090d16;' : 'background:transparent;color:var(--admin-text-muted, #94a3b8);'}">Daily Attendance</button>
-              <button type="button" onclick="window._switchClassHubTab('attendance')" style="border:none;padding:0 10px;font-size:12px;font-weight:700;cursor:pointer;${isGradesView ? 'background:#38bdf8;color:#090d16;' : 'background:transparent;color:var(--admin-text-muted, #94a3b8);'}">Grades</button>
-            </div>
-          `;
-          const rightHtml = `
-            <div style="display:inline-flex;align-items:center;gap:8px;">
-              <button type="button" class="btn btn-sm toolbar-btn-30" id="btn-step-hub-edit-mode" style="${isStepEditOn ? 'background:#38bdf8;border:1px solid #38bdf8;color:#090d16;box-shadow:0 0 8px rgba(56,189,248,0.4);' : 'background:transparent;border:1px solid rgba(255,255,255,0.25);color:#ffffff;'}font-weight:700;font-size:12px;height:30px;padding:0 10px;border-radius:4px;cursor:pointer;">${isStepEditOn ? '✓ Done Editing' : '✎ Edit Mode'}</button>
-            </div>
-          `;
-          window.setBottomInfobar(leftHtml, rightHtml, centerHtml);
-
-          document.getElementById('btn-step-hub-edit-mode')?.addEventListener('click', () => {
-            if (isGradesView) {
-              setAcademicGradebookEditMode(!getAcademicGradebookEditMode());
-              renderClassHub(area);
-            } else if (typeof window.toggleGlobalEditMode === 'function') {
-              window.toggleGlobalEditMode();
-              renderClassHub(area);
-            }
-          });
-
-          document.getElementById('btn-camp-import-excel')?.addEventListener('click', () => {
-            document.getElementById('camp-step-excel-input')?.click();
-          });
-
-          document.getElementById('camp-step-excel-input')?.addEventListener('change', async (ev) => {
-            const file = ev.target.files?.[0];
-            if (!file) return;
-            if (typeof XLSX === 'undefined') {
-              showToast('SheetJS (XLSX) library is not loaded.', 'error');
-              return;
-            }
-            try {
-              const buf = await file.arrayBuffer();
-              const wb = XLSX.read(buf, { type: 'array' });
-              const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: '' });
-              if (!rows || rows.length === 0) {
-                showToast('Excel/CSV file is empty.', 'warning');
-                return;
-              }
-              const norm = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
-              const findStudent = (row) => {
-                const rawName = row['Nama Peserta'] || row['Nama Siswa'] || row['Student Name'] || row['Name'] || row['NAME'] || '';
-                const nKey = norm(rawName);
-                if (!nKey) return null;
-                return activeBatchStudents.find(s => norm(s.name) === nKey)
-                  || activeBatchStudents.find(s => norm(s.name).includes(nKey) || nKey.includes(norm(s.name)));
-              };
-
-              const disc = detectClassDiscipline(currentClass);
-              const activeSubjCode = disc === 'STORYTELLING' ? 'STORYTELLING'
-                : disc === 'GRAMMAR' ? 'GRAMMAR'
-                : disc === 'GFS' ? 'GFS'
-                : disc === 'PRONUNCIATION' ? 'PRONUNCIATION'
-                : disc === 'VOCABULARY' ? 'VOCABULARY'
-                : disc === 'BASIC_ENGLISH' ? 'BASIC'
-                : 'SPEAKING';
-
-              const upserts = [];
-              let matched = 0;
-              const pushRec = (studentId, subjCode, lvl, key, rawVal, maxVal = 100) => {
-                const num = parseFloat(rawVal);
-                if (rawVal === '' || rawVal === null || rawVal === undefined || isNaN(num)) return;
-                const pct = Math.min(100, Math.max(0, Math.round((num / maxVal) * 100)));
-                const grade = calculateGrade(pct, 'CEC');
-                upserts.push({
-                  student_id: studentId,
-                  step_level: lvl,
-                  subject_code: subjCode,
-                  exam_key: key,
-                  raw_score: num,
-                  percentage: pct,
-                  grade,
-                  updated_at: new Date().toISOString()
-                });
-              };
-
-              rows.forEach(row => {
-                const st = findStudent(row);
-                if (!st) return;
-                matched++;
-                ['W1', 'W2', 'W3', 'W4'].forEach(wk => {
-                  if (row[wk] !== undefined && row[wk] !== '') pushRec(st.id, activeSubjCode, stepGroupNum, wk, row[wk], activeSubjCode === 'VOCABULARY' ? 100 : 5);
-                });
-                ['EX-1', 'EX-2', 'EX-3', 'EX-4'].forEach((ex, i) => {
-                  if (row[ex] !== undefined && row[ex] !== '') pushRec(st.id, activeSubjCode, stepGroupNum, `W${i + 1}`, row[ex], 5);
-                });
-                if (stepGroupNum === 1) {
-                  ['Vocab L1 M1', 'Vocab L1 M2', 'Vocab L1 M3', 'Vocab L1 M4', 'Vocab L1 M4 (Kata)'].forEach((col, idx) => {
-                    if (row[col] !== undefined && row[col] !== '') pushRec(st.id, 'VOCABULARY', 1, idx >= 3 ? 'W4' : `W${idx + 1}`, row[col], 100);
-                  });
-                  if (row['Grammar L1 U1'] !== undefined) pushRec(st.id, 'GRAMMAR', 1, 'U1', row['Grammar L1 U1'], 15);
-                  if (row['Grammar L1 U2'] !== undefined) pushRec(st.id, 'GRAMMAR', 1, 'U2', row['Grammar L1 U2'], 20);
-                  if (row['Speaking L1 U1'] !== undefined) pushRec(st.id, 'SPEAKING', 1, 'U1', row['Speaking L1 U1'], 25);
-                  if (row['Speaking L1 U2'] !== undefined) pushRec(st.id, 'SPEAKING', 1, 'U2', row['Speaking L1 U2'], 25);
-                } else if (stepGroupNum === 2) {
-                  if (row['Vocab L2 M1'] !== undefined) pushRec(st.id, 'VOCABULARY', 2, 'W1', row['Vocab L2 M1'], 100);
-                  if (row['Vocab L2 M2'] !== undefined) pushRec(st.id, 'VOCABULARY', 2, 'W2', row['Vocab L2 M2'], 100);
-                  if (row['Vocab L2 M2 (Kata)'] !== undefined) pushRec(st.id, 'VOCABULARY', 2, 'W2', row['Vocab L2 M2 (Kata)'], 100);
-                  if (row['GFS Score'] !== undefined) pushRec(st.id, 'GFS', 2, 'U1', row['GFS Score'], 30);
-                  if (row['Speaking L2 U1'] !== undefined) pushRec(st.id, 'SPEAKING', 2, 'U1', row['Speaking L2 U1'], 25);
-                  if (row['Speaking L2 U2'] !== undefined) pushRec(st.id, 'SPEAKING', 2, 'U2', row['Speaking L2 U2'], 25);
-                }
-              });
-
-              if (upserts.length === 0) {
-                showToast(`No matching scores found (${matched} students matched).`, 'warning');
-                return;
-              }
-              const sb = await getSupabase();
-              const { error } = await sb.from('student_grades').upsert(upserts, { onConflict: 'student_id,step_level,subject_code,exam_key' });
-              if (error) {
-                showToast(`Import failed: ${error.message}`, 'error');
-                return;
-              }
-              showToast(`Imported ${upserts.length} scores for ${matched} students`, 'success');
-              renderClassHub(area);
-            } catch (err) {
-              showToast(`Import error: ${err.message}`, 'error');
-            }
-          });
-        }
-
         let renderAttendanceGridMatrix = null;
 
         // Render content depending on tab
@@ -3022,7 +2780,7 @@ if (typeof window !== 'undefined') {
               students: activeBatchStudents,
               batchMap,
               levelMap,
-              skipInfobar: isStepGroupView,
+              skipInfobar: false,
               cbtTests: isBasicEnglishClass ? classTests : []
             });
           }
@@ -3043,7 +2801,7 @@ if (typeof window !== 'undefined') {
               batchMap,
               levelMap,
               showPic: false,
-              skipInfobar: isStepGroupView
+              skipInfobar: false
             });
           }
         } else if (window._classHubActiveTab === 'test-sessions') {
@@ -3189,6 +2947,29 @@ if (typeof window !== 'undefined') {
               });
             }
           } else {
+          const classAsmSuperHeaders = isVocabClassTable
+            ? (hasPhrasesInClass
+                ? [
+                    { label: 'TEST IDENTITY', colSpan: 3, className: 'super-hdr super-hdr-divider' },
+                    { label: 'RULES & QUESTIONS', colSpan: 4, className: 'super-hdr super-hdr-divider' },
+                    { label: 'WORDS', colSpan: 4, className: 'super-hdr super-hdr-divider', style: 'color:#38bdf8 !important;' },
+                    { label: 'PHRASES', colSpan: 4, className: 'super-hdr super-hdr-divider', style: 'color:#c084fc !important;' },
+                    { key: 'timeLimit', rowSpan: 2, className: 'super-hdr super-hdr-divider', style: 'border-left:none !important;' },
+                    { label: 'CHAIN & STATUS', colSpan: 3, className: 'super-hdr' }
+                  ]
+                : [
+                    { label: 'TEST IDENTITY', colSpan: 3, className: 'super-hdr super-hdr-divider' },
+                    { label: 'RULES & QUESTIONS', colSpan: 4, className: 'super-hdr super-hdr-divider' },
+                    { label: 'WORDS', colSpan: 4, className: 'super-hdr super-hdr-divider', style: 'color:#38bdf8 !important;' },
+                    { label: 'CHAIN & STATUS', colSpan: 3, className: 'super-hdr' }
+                  ])
+            : [
+                { label: 'TEST IDENTITY', colSpan: 3, className: 'super-hdr super-hdr-divider' },
+                { label: 'RULES & QUESTIONS', colSpan: 4, className: 'super-hdr super-hdr-divider' },
+                { key: 'timeLimit', rowSpan: 2, className: 'super-hdr super-hdr-divider', style: 'border-left:none !important;' },
+                { label: 'CHAIN & STATUS', colSpan: 3, className: 'super-hdr' }
+              ];
+
           const classAsmGrid = new window.DataGrid({
             container: document.getElementById('class-tests-grid'),
             tableId: 'class-tests-table',
@@ -3199,6 +2980,7 @@ if (typeof window !== 'undefined') {
             autoFitOnMount: false,
             searchKeys: ['title', 'shellCode', 'status', 'TestCategory'],
             bulkActions: false,  // Rule 13: Checkbox columns purged
+            superHeaders: classAsmSuperHeaders,
             customBulkActions: [
               {
                 label: `${getSvgIcon('zap', 14)} Bulk Edit`,
@@ -3211,13 +2993,18 @@ if (typeof window !== 'undefined') {
               }
             ],
             sortComparator: (sortKey, direction, a, b) => {
-              if (sortKey === 'title' || sortKey === 'TITLE' || sortKey === 'order') {
-                return direction === 'asc'
-                  ? (a.order ?? 0) - (b.order ?? 0)
-                  : (b.order ?? 0) - (a.order ?? 0);
+              if (sortKey === 'shellCode' || sortKey === 'order') {
+                const codeA = String(a.shellCode || a.order || '');
+                const codeB = String(b.shellCode || b.order || '');
+                const cmp = codeA.localeCompare(codeB, undefined, {
+                  numeric: true,
+                  ignorePunctuation: true,
+                  sensitivity: 'base'
+                });
+                return direction === 'asc' ? cmp : -cmp;
               }
             },
-            initialSortKey: 'order',
+            initialSortKey: 'shellCode',
             initialSortAsc: true,
             columns: [
               {
@@ -3229,16 +3016,17 @@ if (typeof window !== 'undefined') {
                 render: (val, row) => `<span style="font-size:12px; color:var(--clr-text-2); font-weight:500; white-space:nowrap;">${escapeHtml(row.level || '—')}</span>`
               },
               {
-                key: 'order',
-                label: 'CODE',
+                key: 'TestCategory',
+                label: 'TYPE',
                 sortable: true,
-                width: '205px',
+                width: '75px',
                 align: 'center',
                 render: (val, row) => {
-                  if (row.shellCode) {
-                    return `<span style="font-size:12px; color:var(--clr-text-2, #cbd5e1); font-family: var(--font-body, 'Inter', sans-serif); font-weight:500; white-space:nowrap;" title="${escapeHtml(row.shellCode)}">${escapeHtml(row.shellCode)}</span>`;
-                  }
-                  return `<span style="font-size:12px; color:var(--clr-text-3, #94a3b8); font-weight:500; white-space:nowrap;">${row.order || '—'}</span>`;
+                  const rawType = String(row.TestCategory || row._raw?.test_type || 'Task').toLowerCase();
+                  const isExam = rawType.includes('exam');
+                  const label = isExam ? 'Exam' : 'Task';
+                  const color = isExam ? 'var(--exam-color, #ff2d87)' : 'var(--task-color, #95ff00)';
+                  return `<span style="font-size:12px; color:${color}; font-weight:600; white-space:nowrap;">${label}</span>`;
                 }
               },
               {
@@ -3255,20 +3043,6 @@ if (typeof window !== 'undefined') {
                   return `<div class="fw-600" style="color:var(--clr-text-1); font-size:12px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:240px;" title="${escapeHtml(row.title)}">${escapeHtml(row.title)}</div>`;
                 }
               },
-              {
-                key: 'TestCategory',
-                label: 'TYPE',
-                sortable: true,
-                width: '75px',
-                align: 'center',
-                render: (val, row) => {
-                  const rawType = String(row.TestCategory || row._raw?.test_type || 'Task').toLowerCase();
-                  const isExam = rawType.includes('exam');
-                  const label = isExam ? 'Exam' : 'Task';
-                  const color = isExam ? 'var(--exam-color, #ff2d87)' : 'var(--task-color, #95ff00)';
-                  return `<span style="font-size:12px; color:${color}; font-weight:600; white-space:nowrap;">${label}</span>`;
-                }
-              },
               ...(!isVocabClassTable ? [{
                 key: 'answerType',
                 label: 'MODULE',
@@ -3280,18 +3054,6 @@ if (typeof window !== 'undefined') {
                   return `<span style="font-size:12px; color:#38bdf8; font-weight:700; white-space:nowrap;">${escapeHtml(mod)}</span>`;
                 }
               }] : []),
-              {
-                key: 'prereq',
-                label: 'PREREQUISITE',
-                sortable: true,
-                width: '205px',
-                align: 'center',
-                render: (val, row) => {
-                  const prereqDisplay = row.prereq || '';
-                  if (!prereqDisplay) return '<span class="text-muted" style="font-size:12px; font-weight:500;">—</span>';
-                  return `<span style="font-size:12px; color:var(--clr-text-2, #cbd5e1); font-family: var(--font-body, 'Inter', sans-serif); font-weight:500; white-space:nowrap;" title="${escapeHtml(prereqDisplay)}">${escapeHtml(prereqDisplay)}</span>`;
-                }
-              },
               ...(isVocabClassTable ? [{
                 key: 'repetitions',
                 label: 'REPS',
@@ -3370,35 +3132,35 @@ if (typeof window !== 'undefined') {
               ...(isVocabClassTable ? [
                 {
                   key: 'wordsCount',
-                  label: 'WORDS',
-                  shortLabel: 'WORD',
+                  label: 'COUNT',
+                  shortLabel: 'COUNT',
                   sortable: true,
-                  width: '75px',
+                  width: '70px',
                   align: 'center',
                   render: (val, row) => {
                     if (row.isVocab === false) return `<span class="text-muted" style="font-size:12px;">—</span>`;
                     const count = row.wordsCount || 0;
                     if (count <= 0) return `<span style="font-size:12px; color:var(--clr-text-3, #64748b);">—</span>`;
-                    return `<span style="font-size:12px; font-weight:700; color:var(--clr-text-1, #f8fafc); font-variant-numeric:tabular-nums;" title="${count} Words in test">${count}</span>`;
+                    return `<span style="font-size:12px; color:var(--clr-text-1, #f8fafc); font-variant-numeric:tabular-nums;" title="${count} Words in test">${count}</span>`;
                   }
                 },
                 {
                   key: 'wordsAnswerType',
-                  label: 'W-MODE',
+                  label: 'MODE',
                   sortable: true,
-                  width: '90px',
+                  width: '85px',
                   align: 'center',
                   render: (val, row) => {
                     const mode = String(row.wordsAnswerType || '—');
                     if (mode === '—') return `<span style="font-size:12px; color:var(--clr-text-3, #64748b);">—</span>`;
-                    return `<span class="fw-500" style="font-size:12px; color:var(--clr-text-1); white-space:nowrap;">${escapeHtml(mode)}</span>`;
+                    return `<span style="font-size:12px; color:var(--clr-text-1); white-space:nowrap;">${escapeHtml(mode)}</span>`;
                   }
                 },
                 {
                   key: 'wordsPerQSec',
-                  label: 'W-TIME',
+                  label: 'PACE',
                   sortable: true,
-                  width: '75px',
+                  width: '70px',
                   align: 'center',
                   render: (val, row) => {
                     if (row.isVocab === false || !row.wordsPerQSec || row.wordsPerQSec <= 0) {
@@ -3406,41 +3168,55 @@ if (typeof window !== 'undefined') {
                     }
                     const sec = Number(row.wordsPerQSec);
                     const mins = Number(row.wordsTimeLimit || 0);
-                    return `<span style="font-size:12px; color:var(--clr-text-2); white-space:nowrap; font-weight:600; font-variant-numeric:tabular-nums;" title="Word Pace: ${sec}s / question (${mins} min total)">${sec} s</span>`;
+                    return `<span style="font-size:12px; color:var(--clr-text-2); white-space:nowrap; font-variant-numeric:tabular-nums;" title="Words Pace: ${sec}s / question (${formatDur(mins)})">${sec} s</span>`;
                   }
                 },
                 ...(hasPhrasesInClass ? [
                 {
-                  key: 'phrasesCount',
-                  label: 'PHRASES',
-                  shortLabel: 'PHR',
+                  key: 'wordsTimeLimit',
+                  label: 'DUR',
                   sortable: true,
-                  width: '75px',
+                  width: '70px',
+                  align: 'center',
+                  render: (val, row) => {
+                    if (row.isVocab === false || !row.wordsTimeLimit || row.wordsTimeLimit <= 0) {
+                      return `<span style="font-size:12px; color:var(--clr-text-3, #64748b);">—</span>`;
+                    }
+                    const mins = Number(row.wordsTimeLimit);
+                    return `<span style="font-size:12px; color:var(--clr-text-1, #f8fafc); white-space:nowrap; font-variant-numeric:tabular-nums;" title="Words Section Duration (${mins} min)">${formatDur(mins)}</span>`;
+                  }
+                },
+                {
+                  key: 'phrasesCount',
+                  label: 'COUNT',
+                  shortLabel: 'COUNT',
+                  sortable: true,
+                  width: '70px',
                   align: 'center',
                   render: (val, row) => {
                     if (row.isVocab === false) return `<span class="text-muted" style="font-size:12px;">—</span>`;
                     const count = row.phrasesCount || 0;
                     if (count <= 0) return `<span style="font-size:12px; color:var(--clr-text-3, #64748b);">—</span>`;
-                    return `<span style="font-size:12px; font-weight:700; color:var(--clr-text-1, #f8fafc); font-variant-numeric:tabular-nums;" title="${count} Phrases in test">${count}</span>`;
+                    return `<span style="font-size:12px; color:var(--clr-text-1, #f8fafc); font-variant-numeric:tabular-nums;" title="${count} Phrases in test">${count}</span>`;
                   }
                 },
                 {
                   key: 'phrasesAnswerType',
-                  label: 'P-MODE',
+                  label: 'MODE',
                   sortable: true,
-                  width: '90px',
+                  width: '85px',
                   align: 'center',
                   render: (val, row) => {
                     const mode = String(row.phrasesAnswerType || '—');
                     if (mode === '—') return `<span style="font-size:12px; color:var(--clr-text-3, #64748b);">—</span>`;
-                    return `<span class="fw-500" style="font-size:12px; color:var(--clr-text-1); white-space:nowrap;">${escapeHtml(mode)}</span>`;
+                    return `<span style="font-size:12px; color:var(--clr-text-1); white-space:nowrap;">${escapeHtml(mode)}</span>`;
                   }
                 },
                 {
                   key: 'phrasesPerQSec',
-                  label: 'P-TIME',
+                  label: 'PACE',
                   sortable: true,
-                  width: '75px',
+                  width: '70px',
                   align: 'center',
                   render: (val, row) => {
                     if (row.isVocab === false || !row.phrasesPerQSec || row.phrasesPerQSec <= 0) {
@@ -3448,25 +3224,68 @@ if (typeof window !== 'undefined') {
                     }
                     const sec = Number(row.phrasesPerQSec);
                     const mins = Number(row.phrasesTimeLimit || 0);
-                    return `<span style="font-size:12px; color:var(--clr-text-2); white-space:nowrap; font-weight:600; font-variant-numeric:tabular-nums;" title="Phrase Pace: ${sec}s / question (${mins} min total)">${sec} s</span>`;
+                    return `<span style="font-size:12px; color:var(--clr-text-2); white-space:nowrap; font-variant-numeric:tabular-nums;" title="Phrases Pace: ${sec}s / question (${formatDur(mins)})">${sec} s</span>`;
+                  }
+                },
+                {
+                  key: 'phrasesTimeLimit',
+                  label: 'DUR',
+                  sortable: true,
+                  width: '70px',
+                  align: 'center',
+                  render: (val, row) => {
+                    if (row.isVocab === false || !row.phrasesTimeLimit || row.phrasesTimeLimit <= 0) {
+                      return `<span style="font-size:12px; color:var(--clr-text-3, #64748b);">—</span>`;
+                    }
+                    const mins = Number(row.phrasesTimeLimit);
+                    return `<span style="font-size:12px; color:var(--clr-text-1, #f8fafc); white-space:nowrap; font-variant-numeric:tabular-nums;" title="Phrases Section Duration (${mins} min)">${formatDur(mins)}</span>`;
                   }
                 }
                 ] : []),
               ] : []),
               {
                 key: 'timeLimit',
-                label: 'DURATION',
+                label: hasPhrasesInClass ? 'TOTAL' : 'DURATION',
                 sortable: true,
-                width: '115px',
+                width: hasPhrasesInClass ? '85px' : (isVocabClassTable ? '95px' : '115px'),
                 align: 'center',
                 render: (val, row) => {
                   const mins = Number(row.timeLimit || 60);
                   const perQSec = Number(row._raw?.payload?.per_question_seconds || 0);
                   const durText = perQSec > 0 ? `${formatDur(mins)} (${perQSec}s/Q)` : formatDur(mins);
+                  const wMins = Number(row.wordsTimeLimit || 0);
+                  const pMins = Number(row.phrasesTimeLimit || 0);
                   const tip = perQSec > 0
                     ? `Warm-up: 1m/Q • Core: ${perQSec}s/Q • Bonus: 1m/Q (Total ${mins}m)`
-                    : `Cumulative Duration (${mins} min)`;
-                  return `<span style="font-size:12px; color:var(--clr-text-1, #f8fafc); white-space:nowrap; font-weight:700; font-variant-numeric:tabular-nums;" title="${tip}">${durText}</span>`;
+                    : (hasPhrasesInClass && wMins > 0 && pMins > 0
+                        ? `Cumulative Total Duration: ${formatDur(wMins)} Words + ${formatDur(pMins)} Phrases`
+                        : `Cumulative Duration (${mins} min)`);
+                  return `<span style="font-size:12px; color:var(--clr-text-1, #f8fafc); white-space:nowrap; font-variant-numeric:tabular-nums;" title="${tip}">${durText}</span>`;
+                }
+              },
+              {
+                key: 'shellCode',
+                label: 'CODE',
+                sortable: true,
+                width: '205px',
+                align: 'center',
+                render: (val, row) => {
+                  if (row.shellCode) {
+                    return `<span style="font-size:12px; color:var(--clr-text-2, #cbd5e1); font-family: var(--font-body, 'Inter', sans-serif); font-weight:500; white-space:nowrap;" title="${escapeHtml(row.shellCode)}">${escapeHtml(row.shellCode)}</span>`;
+                  }
+                  return `<span style="font-size:12px; color:var(--clr-text-3, #94a3b8); font-weight:500; white-space:nowrap;">${row.order || '—'}</span>`;
+                }
+              },
+              {
+                key: 'prereq',
+                label: 'PREREQUISITE',
+                sortable: true,
+                width: '205px',
+                align: 'center',
+                render: (val, row) => {
+                  const prereqDisplay = row.prereq || '';
+                  if (!prereqDisplay) return '<span class="text-muted" style="font-size:12px; font-weight:500;">—</span>';
+                  return `<span style="font-size:12px; color:var(--clr-text-2, #cbd5e1); font-family: var(--font-body, 'Inter', sans-serif); font-weight:500; white-space:nowrap;" title="${escapeHtml(prereqDisplay)}">${escapeHtml(prereqDisplay)}</span>`;
                 }
               },
               {
@@ -3618,22 +3437,9 @@ if (typeof window !== 'undefined') {
                 const newVal = statusSelect.value;
 
                 if (newVal === 'delete') {
-                  const confirmDelete = window.confirm(`Are you sure you want to delete test "${testTitle}"?\nThis action will soft-delete the test.`);
-                  if (confirmDelete) {
-                    try {
-                      statusSelect.disabled = true;
-                      await window._deleteRecord('tests', testId, testTitle);
-                      window.renderClassHub(document.getElementById('admin-content-area'));
-                    } catch (err) {
-                      console.error(err);
-                      showToast('Failed to delete test: ' + err.message, 'error');
-                      statusSelect.value = origStatus;
-                      statusSelect.disabled = false;
-                    }
-                  } else {
-                    statusSelect.value = origStatus;
-                    statusSelect.style.color = origStatus === 'published' ? 'var(--grade-a)' : '#94a3b8';
-                  }
+                  statusSelect.value = origStatus;
+                  statusSelect.style.color = origStatus === 'published' ? 'var(--grade-a)' : '#94a3b8';
+                  await window._deleteRecord('tests', testId, testTitle);
                   return;
                 }
 
@@ -3799,10 +3605,6 @@ if (typeof window !== 'undefined') {
             };
           }
 
-          window.isStudentManualInputActive = (studentId) => {
-            return Boolean(window._manualInputState?.activeStudentIds?.has(studentId));
-          };
-
           window.onMatrixExamScoreChange = (studentId, testId, totalQ, valStr) => {
             if (!window._manualInputState.drafts[studentId]) {
               window._manualInputState.drafts[studentId] = {};
@@ -3962,29 +3764,6 @@ if (typeof window !== 'undefined') {
             }
           };
 
-          window.onMatrixTaskChange = (studentId, themeCode, maxTasks, valStr) => {
-            if (!window._manualInputState.drafts[studentId]) {
-              window._manualInputState.drafts[studentId] = {};
-            }
-            const taskKey = `task_${themeCode}`;
-            const input = document.querySelector(`.input-matrix-task-progress-${studentId}-${themeCode.toLowerCase()}`);
-            const origEarnedStr = input?.dataset?.originalEarned ?? '';
-
-            if (!valStr || valStr.trim() === '') {
-              const isDirty = origEarnedStr !== '';
-              window._manualInputState.drafts[studentId][taskKey] = { earned: null, maxTasks, isDirty };
-              return;
-            }
-            const valNum = parseInt(valStr, 10);
-            const clampedEarned = Math.max(0, Math.min(maxTasks, isNaN(valNum) ? 0 : valNum));
-            const isDirty = origEarnedStr === '' || Number(origEarnedStr) !== clampedEarned;
-            window._manualInputState.drafts[studentId][taskKey] = {
-              earned: clampedEarned,
-              maxTasks,
-              isDirty
-            };
-          };
-
           window.onMatrixTopicTaskChange = (studentId, themeCode, topicCode, targetReps, valStr, component = 'words') => {
             if (!window._manualInputState.drafts[studentId]) {
               window._manualInputState.drafts[studentId] = {};
@@ -4057,387 +3836,6 @@ if (typeof window !== 'undefined') {
               rawScore: Math.round(totalQ * (clampedPct / 100)),
               isDirty
             };
-          };
-
-          window.saveRowManualTaskInput = async (studentId, themeCode, maxTasks) => {
-            if (isTutorRole()) {
-              if (typeof showToast === 'function') showToast('Permission denied: Tutor accounts cannot manually modify student tasks.', 'warning');
-              return;
-            }
-            const taskKey = `task_${themeCode}`;
-            const studentDraft = window._manualInputState.drafts[studentId] || {};
-            let draft = studentDraft[taskKey];
-
-            if (!draft) {
-              const inputEl = document.querySelector(`.input-matrix-task-progress-${studentId}-${themeCode.toLowerCase()}`);
-              if (inputEl && inputEl.value !== '') {
-                window.onMatrixTaskChange(studentId, themeCode, maxTasks, inputEl.value);
-                draft = window._manualInputState.drafts[studentId]?.[taskKey];
-              }
-            }
-
-            if (draft && draft.isDirty && draft.earned != null) {
-              const earnedVal = Number(draft.earned);
-              const taskAsms = window._themeTaskAsmsMap?.[themeCode] || [];
-              if (taskAsms.length > 0) {
-                if (typeof showLoading === 'function') showLoading(`Saving Theme ${themeCode} task progress (${earnedVal}/${maxTasks})...`);
-                try {
-                  const testActions = taskAsms.map(t => {
-                    const isComplete = earnedVal >= maxTasks;
-                    const pct = isComplete ? 100 : Math.round((earnedVal / maxTasks) * 100);
-                    const maxQ = getAsmExpectedMax(t) || 40;
-                    const score = isComplete ? maxQ : Math.round(maxQ * (pct / 100) * 10) / 10;
-                    return {
-                      testId: t.id,
-                      action: isComplete ? 'forgive' : 'manual',
-                      percentage: pct,
-                      score
-                    };
-                  });
-
-                  await adminApplyForgiven({
-                    classId: window._selectedClassId || classId || cid,
-                    studentIds: [studentId],
-                    testActions,
-                    forgivenBy: 'Mr. Top',
-                    reason: `Manual Task Progress Input: ${earnedVal}/${maxTasks}`
-                  });
-
-                  if (typeof clearAdminCache === 'function') {
-                  clearAdminCache('attempts');
-                  clearAdminCache('tests');
-                }
-                const curClassId = (typeof targetClassId !== 'undefined' ? targetClassId : (window._selectedClassId || window._currentClassHubContext?.classId));
-                if (window._classHubCache && curClassId) {
-                  delete window._classHubCache[curClassId];
-                }
-                  if (typeof showToast === 'function') showToast(`✓ Theme ${themeCode} task progress (${earnedVal}/${maxTasks}) saved successfully!`, 'success');
-                } catch (err) {
-                  console.error('Save manual task progress error:', err);
-                  if (typeof showToast === 'function') showToast('Failed to save task progress: ' + (err.message || err), 'error');
-                  if (typeof hideLoading === 'function') hideLoading();
-                  return;
-                } finally {
-                  if (typeof hideLoading === 'function') hideLoading();
-                }
-              }
-              draft.isDirty = false;
-            }
-
-            window._manualInputState.activeStudentIds.delete(studentId);
-            delete window._manualInputState.drafts[studentId]?.[taskKey];
-
-            if (window.renderClassHub) {
-              await window.renderClassHub(document.getElementById('admin-content-area'));
-            }
-          };
-
-          window.saveRowManualTopicTaskInput = async (studentId, themeCode, topicCode, targetReps, component = 'words') => {
-            if (isTutorRole()) {
-              if (typeof showToast === 'function') showToast('Permission denied: Tutor accounts cannot manually modify student tasks.', 'warning');
-              return;
-            }
-            const taskKey = `task_${themeCode}_${topicCode}_${component}`;
-            const studentDraft = window._manualInputState.drafts[studentId] || {};
-            let draft = studentDraft[taskKey] || studentDraft[`task_${themeCode}_${topicCode}`];
-
-            if (!draft) {
-              const inputEl = document.querySelector(`.input-matrix-topic-reps-${studentId}-${themeCode.toLowerCase()}-${topicCode.toLowerCase()}-${component}`) ||
-                              document.querySelector(`.input-matrix-topic-reps-${studentId}-${themeCode.toLowerCase()}-${topicCode.toLowerCase()}`);
-              if (inputEl && inputEl.value !== '') {
-                window.onMatrixTopicTaskChange(studentId, themeCode, topicCode, targetReps, inputEl.value, component);
-                draft = window._manualInputState.drafts[studentId]?.[taskKey];
-              }
-            }
-
-            if (draft && draft.isDirty && draft.reps != null) {
-              const reps = Number(draft.reps);
-              const maxReps = Number(draft.targetReps || targetReps || 7);
-              const taskAsmsInTheme = window._themeTaskAsmsMap?.[themeCode] || [];
-              const targetTasks = taskAsmsInTheme.filter(a => String(a.payload?.topic_code || '') === topicCode);
-              const tasksToUpdate = targetTasks.length > 0 ? targetTasks : taskAsmsInTheme;
-
-              if (tasksToUpdate.length > 0) {
-                const compLabel = component === 'phrases' ? 'Phrases' : 'Words';
-                if (typeof showLoading === 'function') showLoading(`Saving Topic ${topicCode} ${compLabel} repetitions (${reps}/${maxReps})...`);
-                try {
-                  const compUpper = (component || 'words').toUpperCase();
-                  const mReason = `MANUAL_REPS: ${reps}/${maxReps} ${compUpper}`;
-                  const testActions = tasksToUpdate.map(t => ({
-                    testId: t.id,
-                    action: 'manual_reps',
-                    reps,
-                    maxReps,
-                    section: component,
-                    percentage: 70, // SSOT minimal passing 70% per process
-                    reason: mReason
-                  }));
-
-                  await adminApplyForgiven({
-                    classId: window._selectedClassId || classId || cid,
-                    studentIds: [studentId],
-                    testActions,
-                    forgivenBy: 'Mr. Top',
-                    reason: mReason
-                  });
-
-                  if (typeof clearAdminCache === 'function') {
-                  clearAdminCache('attempts');
-                  clearAdminCache('tests');
-                }
-                const curClassId = (typeof targetClassId !== 'undefined' ? targetClassId : (window._selectedClassId || window._currentClassHubContext?.classId));
-                if (window._classHubCache && curClassId) {
-                  delete window._classHubCache[curClassId];
-                }
-                  if (typeof showToast === 'function') showToast(`✓ Topic ${topicCode} ${compLabel} repetitions (${reps}/${maxReps}) saved successfully!`, 'success');
-                } catch (err) {
-                  console.error('Save manual topic repetitions error:', err);
-                  if (typeof showToast === 'function') showToast('Failed to save topic repetitions: ' + (err.message || err), 'error');
-                  if (typeof hideLoading === 'function') hideLoading();
-                  return;
-                } finally {
-                  if (typeof hideLoading === 'function') hideLoading();
-                }
-              }
-              draft.isDirty = false;
-            }
-
-            delete window._manualInputState.drafts[studentId]?.[taskKey];
-
-            if (window.renderClassHub) {
-              await window.renderClassHub(document.getElementById('admin-content-area'));
-            }
-          };
-
-          window.saveRowManualInput = async (studentId, testId, totalQ) => {
-            if (isTutorRole()) {
-              if (typeof showToast === 'function') showToast('Permission denied: Tutor accounts cannot manually modify exam grades.', 'warning');
-              return;
-            }
-            const studentDraft = window._manualInputState.drafts[studentId] || {};
-            let dirtyTestIds = Object.keys(studentDraft).filter(tId => studentDraft[tId]?.isDirty);
-
-            if (testId && !dirtyTestIds.includes(testId)) {
-              const scoreInput = document.querySelector(`.input-matrix-exam-score-${studentId}-${testId}`);
-              const ptsInput = document.querySelector(`.input-matrix-exam-pts-${studentId}-${testId}`);
-              if (scoreInput && scoreInput.value !== '') {
-                window.onMatrixExamScoreChange(studentId, testId, totalQ, scoreInput.value);
-                if (window._manualInputState.drafts?.[studentId]?.[testId]?.isDirty) {
-                  dirtyTestIds.push(testId);
-                }
-              } else if (ptsInput && ptsInput.value !== '') {
-                window.onMatrixExamPtsChange(studentId, testId, totalQ, ptsInput.value);
-                if (window._manualInputState.drafts?.[studentId]?.[testId]?.isDirty) {
-                  dirtyTestIds.push(testId);
-                }
-              }
-            }
-
-            if (dirtyTestIds.length > 0) {
-              if (typeof showLoading === 'function') showLoading('Saving exam rate...');
-              try {
-                const testActions = dirtyTestIds.map(tId => {
-                  const d = studentDraft[tId];
-                  const pct = Math.max(0, Math.min(100, Number(d?.score || 0)));
-                  // Rule 2.10: Points Half-Up Whole Integer Invariant (Math.round)
-                  const pts = d?.pts != null ? Math.round(Number(d.pts)) : Math.round((d?.totalQ || totalQ || 120) * (pct / 100));
-                  const g = typeof calculateGrade === 'function' ? calculateGrade(pct) : (typeof getGrade === 'function' ? getGrade(pct) : 'E');
-                  return {
-                    testId: tId,
-                    action: 'manual',
-                    percentage: pct,
-                    score: pts,
-                    grade: g
-                  };
-                });
-
-                await adminApplyForgiven({
-                  classId: window._selectedClassId || classId || cid,
-                  studentIds: [studentId],
-                  testActions,
-                  forgivenBy: 'Mr. Top',
-                  reason: 'Score Edit'
-                });
-
-                if (typeof clearAdminCache === 'function') {
-                  clearAdminCache('attempts');
-                  clearAdminCache('tests');
-                }
-                const curClassId = window._selectedClassId || classId || cid || window._currentClassHubContext?.classId;
-                if (window._classHubCache && curClassId) {
-                  delete window._classHubCache[curClassId];
-                }
-                if (typeof showToast === 'function') showToast('✓ Exam rate saved successfully!', 'success');
-              } catch (err) {
-                console.error('Save exam rate error:', err);
-                if (typeof showToast === 'function') showToast('Failed to save rate: ' + (err.message || err), 'error');
-                if (typeof hideLoading === 'function') hideLoading();
-                return;
-              } finally {
-                if (typeof hideLoading === 'function') hideLoading();
-              }
-            }
-
-            window._manualInputState.activeStudentIds.delete(studentId);
-            delete window._manualInputState.drafts[studentId];
-
-            if (window.renderClassHub) {
-              await window.renderClassHub(document.getElementById('admin-content-area'));
-            }
-          };
-
-          window.toggleRowManualInput = async (studentId, testId, totalQ) => {
-            if (isTutorRole()) {
-              if (typeof showToast === 'function') showToast('Permission denied: Tutor accounts cannot manually modify exam grades.', 'warning');
-              return;
-            }
-            const isCurrentlyActive = window._manualInputState.activeStudentIds.has(studentId);
-
-            if (isCurrentlyActive) {
-              await window.saveRowManualInput(studentId, testId, totalQ);
-            } else {
-              window._manualInputState.activeStudentIds.add(studentId);
-              if (typeof renderAttendanceGridMatrix === 'function') {
-                if (typeof renderAttendanceTopPanel === 'function') {
-            renderAttendanceTopPanel();
-          }
-          renderAttendanceGridMatrix(window._classAttendanceThemeFilter || 'ALL');
-              }
-              setTimeout(() => {
-                const selector = testId
-                  ? `.input-matrix-exam-score-${studentId}-${testId}`
-                  : `.input-matrix-exam-score[data-student-id="${studentId}"]`;
-                const firstInput = document.querySelector(selector);
-                if (firstInput) {
-                  firstInput.focus();
-                  firstInput.select();
-                }
-              }, 60);
-            }
-          };
-
-          window.toggleAllManualInputMode = async () => {
-            if (isTutorRole()) {
-              if (typeof showToast === 'function') showToast('Permission denied: Tutor accounts cannot manually modify exam grades.', 'warning');
-              return;
-            }
-            const hasActive = window._manualInputState.activeStudentIds.size > 0;
-
-            if (hasActive) {
-              const allActiveIds = Array.from(window._manualInputState.activeStudentIds);
-              const updatesByStudent = [];
-
-              allActiveIds.forEach(sId => {
-                const studentDraft = window._manualInputState.drafts[sId] || {};
-                const dirtyKeys = Object.keys(studentDraft).filter(k => studentDraft[k]?.isDirty);
-                const testActions = [];
-
-                dirtyKeys.forEach(k => {
-                  if (k.startsWith('task_')) {
-                    const d = studentDraft[k];
-                    const parts = k.replace('task_', '').split('_');
-                    const tc = d?.themeCode || parts[0];
-                    const topCode = d?.topicCode || (parts.length > 1 ? parts.slice(1).join('_') : null);
-                    const reps = Number(d?.reps != null ? d.reps : (d?.earned != null ? d.earned : 0));
-                    const maxReps = Number(d?.targetReps || d?.maxTasks || targetReps || 7);
-
-                    const taskAsmsInTheme = window._themeTaskAsmsMap?.[tc] || [];
-                    let targetTasks = [];
-                    if (topCode) {
-                      targetTasks = taskAsmsInTheme.filter(a => String(a.payload?.topic_code || '') === topCode);
-                    }
-                    if (targetTasks.length === 0) {
-                      targetTasks = taskAsmsInTheme;
-                    }
-
-                    targetTasks.forEach(t => {
-                      testActions.push({
-                        testId: t.id,
-                        action: 'manual_reps',
-                        reps,
-                        maxReps,
-                        percentage: 70, // SSOT minimal passing 70% per process
-                        reason: `MANUAL_REPS: ${reps}/${maxReps}`
-                      });
-                    });
-                  } else {
-                    const d = studentDraft[k];
-                    const pct = Math.max(0, Math.min(100, Number(d?.score || 0)));
-                    // Rule 2.10: Points Half-Up Whole Integer Invariant (Math.round)
-                    const pts = d?.pts != null ? Math.round(Number(d.pts)) : Math.round((d?.totalQ || 120) * (pct / 100));
-                    testActions.push({ testId: k, action: 'manual', percentage: pct, score: pts });
-                  }
-                });
-
-                if (testActions.length > 0) {
-                  updatesByStudent.push({ studentId: sId, testActions });
-                }
-              });
-
-              if (updatesByStudent.length > 0) {
-                if (typeof showLoading === 'function') showLoading(`Saving scores for ${updatesByStudent.length} student(s)...`);
-                const targetClassId = window._selectedClassId || classId || cid || window._currentClassHubContext?.classId;
-                try {
-                  const BATCH_SIZE = 5;
-                  for (let i = 0; i < updatesByStudent.length; i += BATCH_SIZE) {
-                    const slice = updatesByStudent.slice(i, i + BATCH_SIZE);
-                    await Promise.all(slice.map(item => adminApplyForgiven({
-                      classId: targetClassId,
-                      studentIds: [item.studentId],
-                      testActions: item.testActions,
-                      forgivenBy: 'Mr. Top',
-                      reason: 'Score Edit Batch',
-                      skipAudit: true
-                    })));
-                  }
-
-                  if (typeof logAuditEvent === 'function') {
-                    await logAuditEvent({
-                      actor_role: 'ADMIN',
-                      action: 'SCORE_EDIT_BATCH',
-                      entity_type: 'class',
-                      entity_id: targetClassId,
-                      new_value: {
-                        studentCount: updatesByStudent.length,
-                        reason: 'Score Edit Batch'
-                      }
-                    });
-                  }
-
-                  if (typeof clearAdminCache === 'function') {
-                  clearAdminCache('attempts');
-                  clearAdminCache('tests');
-                }
-                const curClassId = (typeof targetClassId !== 'undefined' ? targetClassId : (window._selectedClassId || window._currentClassHubContext?.classId));
-                if (window._classHubCache && curClassId) {
-                  delete window._classHubCache[curClassId];
-                }
-                  if (typeof showToast === 'function') showToast(`✓ Scores saved successfully for ${updatesByStudent.length} student(s)!`, 'success');
-                } catch (err) {
-                  console.error('Batch save error:', err);
-                  if (typeof showToast === 'function') showToast('Failed to save scores: ' + (err.message || err), 'error');
-                } finally {
-                  if (typeof hideLoading === 'function') hideLoading();
-                }
-              }
-
-              window._manualInputState.activeStudentIds.clear();
-              window._manualInputState.drafts = {};
-
-              if (window.renderClassHub) {
-                await window.renderClassHub(document.getElementById('admin-content-area'));
-              }
-            } else {
-              const visibleStudents = studentsGridData || [];
-              visibleStudents.forEach(s => window._manualInputState.activeStudentIds.add(s.id));
-              if (typeof renderAttendanceGridMatrix === 'function') {
-                if (typeof renderAttendanceTopPanel === 'function') {
-            renderAttendanceTopPanel();
-          }
-          renderAttendanceGridMatrix(window._classAttendanceThemeFilter || 'ALL');
-              }
-              if (typeof showToast === 'function') showToast('Manual input mode ACTIVE for all students.', 'info');
-            }
           };
 
           window.hasDirtyManualDrafts = () => {
@@ -5752,8 +5150,9 @@ if (typeof window !== 'undefined') {
 
                         if (att) {
                           const pct = origPct;
-                          const rateColor = typeof getGradeColorByScore === 'function' ? getGradeColorByScore(pct) : '#ffffff';
-                          const gradeSym = String(att.grade || (typeof calculateGrade === 'function' ? calculateGrade(pct) : 'C')).trim();
+                          const tPass = Number(task?.minimum_required_score) || 70;
+                          const rateColor = typeof getGradeColorByScore === 'function' ? getGradeColorByScore(pct, { passThreshold: tPass }) : '#ffffff';
+                          const gradeSym = String(att.grade || (typeof calculateGrade === 'function' ? calculateGrade(pct, { passThreshold: tPass }) : 'C')).trim();
 
                           return `
                             <div class="asm-cell-rep-rate" style="display:flex; align-items:center; justify-content:center; cursor:pointer;"
@@ -5852,8 +5251,9 @@ if (typeof window !== 'undefined') {
 
                           if (att) {
                             const pct = origPct;
-                            const rateColor = typeof getGradeColorByScore === 'function' ? getGradeColorByScore(pct) : '#ffffff';
-                            const gradeSym = String(att.grade || (typeof calculateGrade === 'function' ? calculateGrade(pct) : 'C')).trim();
+                            const tPass = Number(task?.minimum_required_score) || 70;
+                            const rateColor = typeof getGradeColorByScore === 'function' ? getGradeColorByScore(pct, { passThreshold: tPass }) : '#ffffff';
+                            const gradeSym = String(att.grade || (typeof calculateGrade === 'function' ? calculateGrade(pct, { passThreshold: tPass }) : 'C')).trim();
 
                             return `
                               <div class="asm-cell-rep-rate" style="display:flex; align-items:center; justify-content:center; cursor:pointer;"
@@ -6296,8 +5696,8 @@ if (typeof window !== 'undefined') {
                     const bestAtts = examAsms.map(e => row.asmScores?.[e.id]).filter(Boolean);
                     const themeAtts = studentAtts.length > 0 ? studentAtts : bestAtts;
                     const isForgiven = themeAtts.length > 0 && themeAtts.some(att => Boolean(att?.is_forgiven || att?.grade === 'F'));
-                    const isRem = hasExamAttempt && ((themeAtts.length > 0 && themeAtts.some(att => Boolean(att?.is_remedial_unlocked || att?.is_remedial || att?.grade === 'R'))) || (wRate != null && (pRate == null || pRate < 60)));
-                    const isPassed = ((scoreVal != null && scoreVal >= 60 && pRate != null && pRate >= 60) || isForgiven);
+                    const isRem = hasExamAttempt && ((themeAtts.length > 0 && themeAtts.some(att => Boolean(att?.is_remedial_unlocked || att?.is_remedial || att?.grade === 'R'))) || (wRate != null && (wRate < 60 || pRate == null || pRate < 60)) || (pRate != null && (wRate == null || wRate < 60)));
+                    const isPassed = ((scoreVal != null && scoreVal >= 60 && wRate != null && wRate >= 60 && pRate != null && pRate >= 60) || isForgiven);
 
                     const isRemMode = Boolean(window._classRemedialEditMode);
                     const isForgiveMode = Boolean(window._classForgivenEditMode);
@@ -6337,7 +5737,7 @@ if (typeof window !== 'undefined') {
 
                     if (isRem && !isPassed) {
                       return `
-                        <div style="display:flex; align-items:center; justify-content:center;" title="Needs Remedial (Phrases or Exam incomplete)">
+                        <div style="display:flex; align-items:center; justify-content:center;" title="Needs Remedial (Words or Phrases incomplete / below 60%)">
                           <span class="status-badge-rem" style="color:var(--grade-d); font-weight:700; font-size:12px; background:rgba(255,140,0,0.15); border:1px solid rgba(255,140,0,0.3); border-radius:3px; padding:1px 3px;">REM</span>
                         </div>
                       `;
@@ -7719,10 +7119,6 @@ if (typeof window !== 'undefined') {
             }
           };
 
-          window._setAttendanceThemeFilter = (targetTheme) => {
-            renderAttendanceGridMatrix(targetTheme);
-          };
-
           window.renderAttendanceGridMatrix = renderAttendanceGridMatrix;
 
           if (!window._attendanceGridEditModeBound) {
@@ -8308,62 +7704,6 @@ if (typeof window !== 'undefined') {
     }
     window.renderClassHub = renderClassHub;
 
-    // ── CLASS HUB OVERRIDE PREREQUISITE & REMEDIAL MODAL (DISABLED FOR PURE ACADEMIC DATA) ──
-    window._openClassOverridePrereqModal = function(opts = {}) {
-      return;
-    };
-
-
-
-    async function renderClassDetail(area) {
-      if (!window.currentClassContext) {
-        try {
-          const savedCtx = sessionStorage.getItem('topscore_current_class_context');
-          if (savedCtx) window.currentClassContext = JSON.parse(savedCtx);
-        } catch (_) {}
-      }
-      if (!window.currentClassContext) {
-        return loadSection('class-hub');
-      }
-
-      const { cid, lid, cname, lname, program, institution } = window.currentClassContext;
-      try {
-        sessionStorage.setItem('topscore_current_class_context', JSON.stringify(window.currentClassContext));
-      } catch (_) {}
-      const title = `${cname} - ${lname}`;
-      const subtitle = program && institution ? `${institution} → ${program}` : 'Manage tests and vocabulary for this class';
-
-      area.innerHTML = `
-        <div class="section-header">
-          <div>
-            <h2 class="section-title">${escapeHtml(title)}</h2>
-            <p class="section-subtitle">${escapeHtml(subtitle)}</p>
-          </div>
-        </div>
-        <div class="dashboard-grid mt-4">
-          <div class="stat-card" style="cursor:pointer;" onclick="window.handleOpenClassTestBuilder && window.handleOpenClassTestBuilder('${escapeHtml(cid)}', '${escapeHtml(cname).replace(/'/g, "\\'")}')">
-            <div class="stat-icon">${getSvgIcon('plus', 24)}</div>
-            <div class="stat-value">Test Builder</div>
-            <div class="stat-label">Generate Task, Exam, Quiz & Pre-Test</div>
-          </div>
-          <div class="stat-card" style="cursor:pointer;" onclick="window.loadSection('tests')">
-            <div class="stat-icon">${getSvgIcon('file-text', 24)}</div>
-            <div class="stat-value">Manage Tests</div>
-            <div class="stat-label">View all tests & assignments</div>
-          </div>
-          <div class="stat-card" style="cursor:pointer;" onclick="window.loadSection('vocab_vault')">
-            <div class="stat-icon">${getSvgIcon('book-open', 24)}</div>
-            <div class="stat-value">Vocab Vault</div>
-            <div class="stat-label">Manage word lists & phrases</div>
-          </div>
-        </div>
-        <div class="card mt-4" style="padding: 2rem; text-align: center;">
-          <h3 style="margin-bottom: 1rem;">Context Loaded: ${escapeHtml(title)}</h3>
-          <p class="text-muted">You can navigate to <strong>Manage Tests</strong> or <strong>Vocab Vault</strong> from the buttons above, or use the sidebar.</p>
-        </div>
-      `;
-    }
-
     window.addEventListener('popstate', (e) => {
       const hash = window.location.hash.substring(1);
       const parsed = parseHashRoute(hash);
@@ -8377,36 +7717,6 @@ if (typeof window !== 'undefined') {
         applySubRouteState(targetSec, parsed.subTab, parsed.params, parsed.section);
         loadSection(targetSec, true);
       }
-    });
-
-    function activatePrimaryTab(panel) {
-      // Update mobile bottom tabs (these exist in the DOM)
-      mobileTabs.forEach(t => t.classList.toggle('active', t.dataset.panel === panel));
-      // Update topbar breadcrumb domain label
-      const domainEl = document.getElementById('topbar-domain');
-      if (domainEl) {
-        const domainNameMap = {
-          admin: 'ADMIN',
-          board: 'BOARD',
-          class: 'CLASS',
-          tests: 'CLASS', // Legacy fallback
-          desk: 'DATA',
-          data: 'DATA',
-          academy: 'BOARD' // Legacy fallback
-        };
-        domainEl.textContent = domainNameMap[panel.toLowerCase()] || panel.toUpperCase();
-      }
-    }
-
-    // ──── Topbar Domain Switcher Click (removed — no domain pill elements exist) ────
-
-    // ──── Mobile Bottom Tab Switching ────
-    mobileTabs.forEach(tab => {
-      tab.addEventListener('click', () => {
-        const panel = tab.dataset.panel;
-        activatePrimaryTab(panel);
-        loadSection(tabDefaultSections[panel]);
-      });
     });
 
     // ──── Sidebar Toggle for Mobile ────
@@ -8443,23 +7753,6 @@ if (typeof window !== 'undefined') {
     // ──── Global String & HTML Utilities ────
     // escapeHtml / escHtml imported canonically
 
-    function getRowVal(row, possibleKeys) {
-      if (!row || typeof row !== 'object') return '';
-      const rowKeys = Object.keys(row);
-      for (const k of possibleKeys) {
-        const targetNorm = k.toLowerCase().replace(/[^a-z0-9]/g, '');
-        for (const rk of rowKeys) {
-          if (rk.toLowerCase().replace(/[^a-z0-9]/g, '') === targetNorm) {
-            const v = row[rk];
-            if (v !== undefined && v !== null && String(v).trim() !== '') {
-              return String(v).trim();
-            }
-          }
-        }
-      }
-      return '';
-    }
-
     function formatTestDisplayName(Test, classContext = '') {
       if (!Test) return '—';
       if (typeof formatTestDisplay === 'function') {
@@ -8469,33 +7762,6 @@ if (typeof window !== 'undefined') {
       return Test.title || Test.name || 'Test';
     }
     window.formatTestDisplayName = formatTestDisplayName;
-
-    // ── DB Connection Status Banner ──
-    async function initConnectionBanner() {
-      const banner = document.getElementById('db-connection-banner');
-      const statusDot = document.getElementById('db-status-dot');
-      const statusText = document.getElementById('db-status-text');
-      if (!banner) return;
-
-      // Show checking state — use CSS classes, not inline styles
-      statusText.textContent = 'Checking database connection...';
-
-      const result = await testSupabaseConnection();
-      if (result.connected) {
-        statusDot.classList.add('connected');
-        banner.classList.add('connected');
-        statusText.innerHTML = `<strong>Connected to Supabase</strong> &mdash; data is saved permanently to the cloud`;
-        setTimeout(() => { banner.style.display = 'none'; }, 4000); // Auto-hide when connected
-      } else {
-        statusDot.classList.add('error');
-        banner.classList.add('error');
-        if (result.mode === 'demo') {
-          statusText.innerHTML = `<strong>Demo / Offline Mode</strong> &mdash; data is in-memory only and will be lost on page reload`;
-        } else {
-          statusText.innerHTML = `<strong>Database Error</strong> &mdash; ${result.error}. <a href="docs/DATABASE_SCHEMA.md" target="_blank" style="color:var(--grade-e);">Check setup guide</a>`;
-        }
-      }
-    }
 
     function formatAnswerType(atype) {
       if (!atype) return 'Written Test';
@@ -8542,7 +7808,6 @@ if (typeof window !== 'undefined') {
       }
       _currentSection = section;
       window._activeSectionAlias = rawSection; // the hash alias
-      window._activeSection = section; // the actual section
 
       if (typeof window._cleanupProfileView === 'function') {
         window._cleanupProfileView();
@@ -8551,15 +7816,6 @@ if (typeof window !== 'undefined') {
       if (section !== 'classes-hub') {
         window.switchCurriculumTab = null;
       }
-      if (section !== 'tests') {
-        const d1 = document.getElementById('tac-pacing-drawer');
-        if (d1) d1.remove();
-        const d2 = document.getElementById('tac-pacing-drawer-backdrop');
-        if (d2) d2.remove();
-      }
-      const domain = sectionDomainMap[section] || 'BOARD';
-      const panel = domainToPanelMap[domain] || domain.toLowerCase();
-      activatePrimaryTab(panel);
 
       // Highlight active sub-nav item (support direct key and alias), excluding dynamic sidebar class and program items
       document.querySelectorAll('.admin-nav-item:not(.sidebar-class-item):not(.sidebar-program-item)').forEach(i => {
@@ -8614,27 +7870,15 @@ if (typeof window !== 'undefined') {
       }
       area.dataset.currentSection = section;
 
-
-      const addRecBtn = document.getElementById('add-record-btn');
-      if (addRecBtn) addRecBtn.style.display = 'none';
-
       try {
         switch(section.toLowerCase()) {
           case 'english-area':
             await renderEnglishArea(area);
             break;
-          case 'board':
           case 'organization':
-          case 'curriculum-org':
             await renderCurriculum(area);
             break;
-          case 'curriculum':
-          case 'classes-hub':
-          case 'exam-rules':
-          case 'exam_rules':
-          case 'exam-rules':
-          case 'exam_rules':
-          case 'exam-matrix': {
+          case 'classes-hub': {
             const curriculumTabs = [
               { id: 'CLASSES',             icon: getSvgIcon('layers', 14), label: 'Classes & Standards' },
               { id: 'MASTER_QUOTAS',       icon: getSvgIcon('grid', 14),   label: 'Master Quotas & Points', val: 18, valColor: 'var(--grade-star)' },
@@ -8663,26 +7907,19 @@ if (typeof window !== 'undefined') {
             break;
           }
           case 'institutions':
-          case 'batches':
             return window.loadSection ? window.loadSection('organization') : renderCurriculum(area);
-          case 'levels':
-          case 'classes':             await renderClassList(area); break;
-          case 'classes-org':         await _renderClassesModule(area); break;
           case 'class_instances':     return loadSection('class-hub');
-          case 'class-detail':        await renderClassDetail(area); break;
           case 'topics':
           case 'question_types':
           case 'vocab_vault':             await renderVocabularyVault(area); break;
           case 'modules':                 await renderModules(area); break;
           case 'alumni':
-            window._switchStudentTab = () => window.loadSection('alumni');
             window._isAlumniMainPanel = true;
             window._filterBatchStatus = 'alumni';
             await _renderStudentsModule(area, { isAlumniPanel: true });
             break;
           case 'students':
             window._isAlumniMainPanel = false;
-            window._switchStudentTab = () => window.loadSection('students');
             await _renderStudentsModule(area);
             break;
 
@@ -8691,20 +7928,6 @@ if (typeof window !== 'undefined') {
           case 'export-questions':    return loadSection('vocab_vault');
 
           case 'results':             await renderResults(area); break;
-          case 'progress-view':       return loadSection('students');
-          case 'audit':
-            window._activeSettingTab = 'audit';
-            try { localStorage.setItem('topscore_admin_settings_tab', 'audit'); } catch (_) {}
-            return loadSection('settings');
-          case 'health':
-          case 'recalibrator':
-            window._activeSettingTab = 'health';
-            try { localStorage.setItem('topscore_admin_settings_tab', 'health'); } catch (_) {}
-            return loadSection('settings');
-          case 'recycle':
-            window._activeSettingTab = 'recycle';
-            try { localStorage.setItem('topscore_admin_settings_tab', 'recycle'); } catch (_) {}
-            return loadSection('settings');
           case 'settings':
             const settingTabs = [
               { id: 'site',    icon: getSvgIcon('lock', 14),  title: 'Site Settings',  label: 'Cost Guard & Engine' },
@@ -8744,11 +7967,7 @@ if (typeof window !== 'undefined') {
             };
             await renderSettingSection();
             break;
-          case 'system-palette':
-          case 'palette':
-          case 'interface':
           case 'interface-settings':
-          case 'interface-setting':
             const interfaceTabs = [
               { id: 'settings', label: 'Colour Designs' },
               { id: 'architecture', label: 'Architecture Designs' },
@@ -8784,29 +8003,17 @@ if (typeof window !== 'undefined') {
             }
             break;
           case 'system-glossary':
-          case 'system_glossary':
-          case 'glossary':
             await renderSystemGlossary(area);
             break;
           case 'student-registration':
-          case 'students-registration':
-          case 'import-students':
             await renderStudentsRegistration(area);
             break;
-          case 'test-hub':
-          case 'import_ai_tests':
           case 'tests':
             window._classHubActiveTab = 'tests';
             try { localStorage.setItem('topscore_admin_class_hub_tab', 'tests'); } catch (_) {}
             await renderClassHub(area);
             break;
           case 'class-hub':           await renderClassHub(area); break;
-          case 'test-access':
-            window._classHubActiveTab = 'test-sessions';
-            try { localStorage.setItem('topscore_admin_class_hub_tab', 'test-sessions'); } catch (_) {}
-            await renderClassHub(area);
-            break;
-          case 'class-panel':         await renderClassPanel(area); break;
           case 'dashboard':           await renderDashboard(area); break;
 
           default: area.innerHTML = `<div class="empty-state"><div class="empty-state__icon" style="color:#64748b;">${getSvgIcon('settings', 32)}</div><h3>${sectionTitles[section] || section}</h3><p>This section is under development.</p></div>`;
@@ -8832,794 +8039,6 @@ if (typeof window !== 'undefined') {
       }
     }
 
-    // ── INSTITUTIONS ──
-
-    // ── CLASS NAV PANEL (secondary left panel within CLASS domain) ──
-    let _classNavLoaded = false;
-
-    async function initClassNavPanel() {
-      const list = document.getElementById('cnav-class-list');
-      if (!list) return;
-
-      // Wire fixed items only once
-      if (!_classNavLoaded) {
-        document.querySelectorAll('#cnav-fixed .cnav-item').forEach(el => {
-          el.addEventListener('click', () => {
-            setActiveCnavItem(el);
-            loadSection(el.dataset.cnav);
-          });
-        });
-      }
-
-      syncCnavActive();
-      if (_classNavLoaded) return;
-      _classNavLoaded = true;
-
-      list.innerHTML = '<div style="padding:0.5rem 1rem;font-size: 12px;color:var(--clr-text-muted);">Loading…</div>';
-      try {
-        const classes = await adminFetchAll('classes', 'id, name');
-        list.innerHTML = '';
-        if (!classes || !classes.length) {
-          list.innerHTML = '<div style="padding:0.5rem 1rem;font-size: 12px;color:var(--clr-text-muted);">No classes</div>';
-          return;
-        }
-        classes.sort((a, b) => (a.name || '').localeCompare(b.name || ''));
-        classes.forEach(cls => {
-          const el = document.createElement('div');
-          el.className = 'cnav-item';
-          el.dataset.classId = cls.id;
-          el.textContent = cls.name;
-          el.addEventListener('click', () => {
-            setActiveCnavItem(el);
-            window._selectedClassId   = cls.id;
-            window._selectedClassName = cls.name;
-            loadSection('class-panel');
-          });
-          list.appendChild(el);
-        });
-        syncCnavActive();
-      } catch(e) {
-        list.innerHTML = '<div style="padding:0.5rem 1rem;font-size: 12px;color:var(--grade-e);">Error loading classes</div>';
-        console.error('[initClassNavPanel]', e);
-      }
-    }
-
-    function setActiveCnavItem(el) {
-      document.querySelectorAll('.cnav-item').forEach(i => i.classList.remove('active'));
-      if (el) el.classList.add('active');
-    }
-
-    function syncCnavActive() {
-      const sec = _currentSection;
-      // Sync fixed items
-      document.querySelectorAll('#cnav-fixed .cnav-item').forEach(el => {
-        el.classList.toggle('active', el.dataset.cnav === sec);
-      });
-      // Sync class items
-      if (sec === 'class-panel' && window._selectedClassId) {
-        document.querySelectorAll('#cnav-class-list .cnav-item').forEach(el => {
-          el.classList.toggle('active', el.dataset.classId === window._selectedClassId);
-        });
-      }
-    }
-
-    // ── CLASS LIST ── simple alphabetical list of all classes in main content area
-    async function renderClassList(area) {
-      area.innerHTML = getLoadingStateHtml('Loading classes...');
-      try {
-        const [rawClasses, programs] = await Promise.all([
-          adminFetchAll('classes', 'id, name, is_active, program_id, class_levels(levels(name))'),
-          adminFetchAll('programs', 'id, name, institution_id, institutions(name)')
-        ]);
-
-        const classes = (rawClasses || []).sort((a, b) => (a.name || '').localeCompare(b.name || ''));
-
-        area.innerHTML = `
-          <div style="padding:1.5rem 2rem 0.5rem; border-bottom:1px solid var(--clr-border);">
-            <h2 style="margin:0 0 0.25rem; font-size: 16px; font-weight:700; color:var(--clr-text-1);">
-              Classes <span style="font-size: 12px; font-weight:400; color:var(--clr-text-muted); margin-left:0.5rem;">${classes.length} total</span>
-            </h2>
-            <p style="margin:0; font-size: 12px; color:var(--clr-text-muted);">Click a class to view its tests</p>
-          </div>
-          <div style="overflow-y:auto;">
-            <table style="width:100%; border-collapse:collapse;">
-              <thead>
-                <tr style="border-bottom:2px solid var(--clr-border); background:var(--clr-surface);">
-                  <th style="text-align:left; padding:0.6rem 1rem; font-size: 12px; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; color:var(--clr-text-muted);">PROGRAM</th>
-                  <th style="text-align:left; padding:0.6rem 2rem; font-size: 12px; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; color:var(--clr-text-muted);">CLASS NAME</th>
-                  <th style="text-align:center; padding:0.6rem 1rem; font-size: 12px; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; color:var(--clr-text-muted); width:80px;">STATUS</th>
-                </tr>
-              </thead>
-              <tbody id="class-list-tbody"></tbody>
-            </table>
-          </div>
-        `;
-
-        const tbody = document.getElementById('class-list-tbody');
-        if (!classes.length) {
-          tbody.innerHTML = '<tr><td colspan="3" style="text-align:center;padding:3rem;color:var(--clr-text-muted);">No classes yet.</td></tr>';
-          return;
-        }
-
-        classes.forEach((cls, idx) => {
-          const prog = (programs || []).find(p => p.id === cls.program_id);
-          const progName = prog?.name || '—';
-          const instName = prog?.institutions?.name || '';
-
-          const tr = document.createElement('tr');
-          tr.style.cssText = `
-            border-bottom:1px solid var(--clr-border);
-            cursor:pointer;
-            transition:background 0.1s;
-          `;
-          tr.innerHTML = `
-            <td style="padding:0.7rem 1rem; font-size: 12px; color:var(--clr-text-muted);">
-              ${instName ? `<span style="color:var(--clr-text-muted);font-size: 12px;">${escapeHtml(instName)} · </span>` : ''}${escapeHtml(progName)}
-            </td>
-            <td style="padding:0.7rem 2rem; font-size:12px; font-weight:600; color:var(--clr-text);">
-              ${escapeHtml(cls.name)}
-            </td>
-            <td style="padding:0.7rem 1rem; text-align:center;">
-              <span style="font-size: 12px; font-weight:700; color:${cls.is_active ? 'var(--grade-a)' : 'var(--grade-e)'};">
-                ${cls.is_active ? 'Active' : 'Inactive'}
-              </span>
-            </td>
-          `;
-          tr.addEventListener('mouseenter', () => tr.style.background = 'var(--clr-surface)');
-          tr.addEventListener('mouseleave', () => tr.style.background = '');
-          tr.addEventListener('click', () => {
-            // Sync sidebar active state
-            document.querySelectorAll('.sidebar-class-item').forEach(el => {
-              el.classList.toggle('active', el.dataset.classId === cls.id);
-            });
-            window._selectedClassId   = cls.id;
-            window._selectedClassName = cls.name;
-            loadSection('class-panel');
-          });
-          tbody.appendChild(tr);
-        });
-
-      } catch(e) {
-        console.error('[renderClassList]', e);
-        area.innerHTML = `<div class="empty-state"><p style="color:var(--grade-e);">Error: ${escapeHtml(e?.message || 'Unknown')}</p></div>`;
-      }
-    }
-
-    // ── TEST HUB ──
-    async function renderTestHub(area) {
-      area.innerHTML = getLoadingStateHtml('Loading Test Hub...');
-      try {
-        const [allTests, classes] = await Promise.all([
-          adminFetchAll('tests', 'id, title, test_type, status, class_id, level_id, levels(name)'),
-          adminFetchAll('classes', 'id, name')
-        ]);
-
-        const tasks = (allTests || []).filter(a => a.test_type === 'quiz' || a.category === 'TASK' || (a.test_subtype && a.test_subtype.includes('TASK')));
-        const tests = (allTests || []).filter(a => a.test_type === 'exam' || a.category === 'EXAM' || (a.test_subtype && (a.test_subtype.includes('TEST') || a.test_subtype.includes('EXAM'))));
-
-        let passRate = "—";
-
-        let tableHtml = (allTests || []).map(a => {
-           const c = (classes||[]).find(x => x.id === a.class_id);
-           const isExam = isWeeklyExam(a);
-           const catLabel = isExam ? 'Exam' : 'Task';
-           const badgeColor = !isExam ? 'background:rgba(var(--grade-d-rgb, 255,140,0),0.15);color:var(--grade-d);border:1px solid rgba(var(--grade-d-rgb, 255,140,0),0.3);' : 'background:rgba(var(--grade-e-rgb),0.15);color:var(--grade-e);border:1px solid rgba(var(--grade-e-rgb),0.3);';
-           return `
-             <tr style="border-bottom:1px solid var(--clr-border);">
-               <td style="padding:0.75rem 1rem;text-align:center;"><span style="color:var(--admin-text-main, #f8fafc);font-size: 12px;font-weight:700;white-space:nowrap;">${escapeHtml(typeof toShortLevel === 'function' ? toShortLevel(a.levels?.name || a.levels?.level_number) : (a.levels?.name || '—'))}</span></td>
-               <td style="padding:0.75rem 1rem;color:var(--clr-text-muted);font-size: 12px;">${escapeHtml(c?.name || '—')}</td>
-               <td style="padding:0.75rem 1rem;font-weight:600;color:var(--clr-text);">${escapeHtml(a.title || 'Untitled')}</td>
-               <td style="padding:0.75rem 1rem;"><span style="color:${!isExam ? 'var(--grade-d)' : 'var(--grade-e)'}; font-size:12px; font-weight:700;">${catLabel}</span></td>
-               <td style="padding:0.75rem 1rem;">
-                  ${a.modules?.name ? `<span style="color:#38bdf8; font-size:12px; font-weight:600;">${escapeHtml(a.modules.name)}</span>` : '—'}
-               </td>
-             </tr>
-           `;
-        }).join('');
-
-        area.innerHTML = `
-          <div style="padding:1.5rem 2rem 1rem; border-bottom:1px solid var(--clr-border);">
-            <h2 style="margin:0 0 0.5rem; font-size: 20px;">Test Hub</h2>
-            <p style="margin:0; color:var(--clr-text-muted); font-size: 12px;">Global view of all tasks and tests across classes.</p>
-          </div>
-
-          <div style="padding:2rem;">
-            <!-- Metric Cards -->
-            <div style="display:flex; gap:1.5rem; margin-bottom:2rem; flex-wrap:wrap;">
-              <div style="flex:1; min-width:200px; padding:1.5rem; background:var(--clr-surface); border:1px solid var(--clr-border); border-radius:12px; display:flex; align-items:center; gap:1rem;">
-                <div style="width:48px;height:50px;border-radius:50%;background:rgba(var(--grade-c-rgb),0.1);display:flex;align-items:center;justify-content:center;color:var(--grade-c);">${getSvgIcon('clipboard', 22)}</div>
-                <div>
-                  <div style="font-size: 20px; font-weight:800; color:var(--clr-text-1); line-height:1;">${tasks.length}</div>
-                  <div style="font-size: 12px; color:var(--clr-text-muted); font-weight:600; text-transform:uppercase; letter-spacing:0.05em; margin-top:4px;">Total Tasks</div>
-                </div>
-              </div>
-              <div style="flex:1; min-width:200px; padding:1.5rem; background:var(--clr-surface); border:1px solid var(--clr-border); border-radius:12px; display:flex; align-items:center; gap:1rem;">
-                <div style="width:48px;height:50px;border-radius:50%;background:rgba(var(--grade-e-rgb),0.1);display:flex;align-items:center;justify-content:center;color:var(--grade-e);">${getSvgIcon('award', 22)}</div>
-                <div>
-                  <div style="font-size: 20px; font-weight:800; color:var(--clr-text-1); line-height:1;">${tests.length}</div>
-                  <div style="font-size: 12px; color:var(--clr-text-muted); font-weight:600; text-transform:uppercase; letter-spacing:0.05em; margin-top:4px;">Total Tests</div>
-                </div>
-              </div>
-              <div style="flex:1; min-width:200px; padding:1.5rem; background:var(--clr-surface); border:1px solid var(--clr-border); border-radius:12px; display:flex; align-items:center; gap:1rem;">
-                <div style="width:48px;height:50px;border-radius:50%;background:rgba(56,189,248,0.12);display:flex;align-items:center;justify-content:center;color:#38bdf8;">${getSvgIcon('trending-up', 22)}</div>
-                <div>
-                  <div style="font-size: 20px; font-weight:800; color:var(--clr-text-1); line-height:1;">${passRate}</div>
-                  <div style="font-size: 12px; color:var(--clr-text-muted); font-weight:600; text-transform:uppercase; letter-spacing:0.05em; margin-top:4px;">Avg. Pass Rate</div>
-                </div>
-              </div>
-            </div>
-
-            <!-- Master Table -->
-            <div style="background:var(--clr-surface); border:1px solid var(--clr-border); border-radius:12px; overflow:hidden;">
-              <table style="width:100%; border-collapse:collapse;">
-                <thead>
-                  <tr style="background:var(--clr-bg-1); border-bottom:2px solid var(--clr-border);">
-                    <th style="padding:0.75rem 1rem; text-align:center; font-size: 12px; font-weight:700; color:var(--clr-text-muted); text-transform:uppercase; letter-spacing:0.05em; width:80px;">LEVEL</th>
-                    <th style="padding:0.75rem 1rem; text-align:left; font-size: 12px; font-weight:700; color:var(--clr-text-muted); text-transform:uppercase; letter-spacing:0.05em;">CLASS</th>
-                    <th style="padding:0.75rem 1rem; text-align:left; font-size: 12px; font-weight:700; color:var(--clr-text-muted); text-transform:uppercase; letter-spacing:0.05em;">TEST</th>
-                    <th style="padding:0.75rem 1rem; text-align:left; font-size: 12px; font-weight:700; color:var(--clr-text-muted); text-transform:uppercase; letter-spacing:0.05em; width:90px;">TYPE</th>
-                    <th style="padding:0.75rem 1rem; text-align:left; font-size: 12px; font-weight:700; color:var(--clr-text-muted); text-transform:uppercase; letter-spacing:0.05em;">MODULE</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  ${tableHtml || '<tr><td colspan="5" style="padding:2rem;text-align:center;color:var(--clr-text-muted);">No tests found</td></tr>'}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        `;
-      } catch (e) {
-        console.error(e);
-        area.innerHTML = `<div class="empty-state"><p style="color:var(--grade-e);">Error loading Test Hub</p></div>`;
-      }
-    }
-
-
-    // ── CLASS PANEL ── (per-class view, triggered from sidebar)
-    async function renderClassPanel(area) {
-      const classId   = window._selectedClassId;
-      const className = window._selectedClassName || 'Class';
-
-      if (!classId) {
-        area.innerHTML = `<div class="empty-state"><div style="margin-bottom:0.5rem; color:var(--admin-text-muted, #94a3b8);">${getSvgIcon('graduation-cap', 35)}</div><p>Select a class from the sidebar.</p></div>`;
-        return;
-      }
-
-      area.innerHTML = getLoadingStateHtml(`Loading ${className}...`);
-
-      try {
-        const [classRows, programs, students, batches, institutions, allLevels] = await Promise.all([
-          adminFetchAll('classes', '*, class_levels(levels(name, id))'),
-          adminFetchAll('programs', 'id, name, institution_id, institutions(name)'),
-          adminFetchAll('students', 'id, name, program_id, batch_id, level_id, is_active, deleted_at, institution_id, programs!program_id(name, institutions!institution_id(name)), institutions!institution_id(name)').catch(() => []),
-          adminFetchAll('batches', 'id, name, program_id, current_level_id, is_active, deleted_at').catch(() => []),
-          adminFetchAll('institutions', 'id, name').catch(() => []),
-          adminFetchAll('levels', 'id, name, level_number').catch(() => [])
-        ]);
-
-        const cls = (classRows || []).find(c => c.id === classId);
-        if (!cls) { area.innerHTML = `<div class="empty-state"><p>Class not found.</p></div>`; return; }
-
-        const prog     = (programs || []).find(p => p.id === cls.program_id);
-        const progName = prog?.name || 'Unassigned Program';
-        const instName = prog?.institutions?.name || 'TopsCore Global';
-
-        const instLookup = {};
-        (institutions || []).forEach(i => { instLookup[i.id] = i.name; });
-        const levelLookup = {};
-        (allLevels || []).forEach(l => { levelLookup[l.id] = l.name; });
-
-        let levelNames = [];
-        const classLevelIds = new Set();
-        if (cls.level_id) classLevelIds.add(cls.level_id);
-        if (cls.level) {
-           levelNames.push(typeof toShortLevel === 'function' ? toShortLevel(cls.level) : cls.level);
-        } else if (cls.class_levels?.length) {
-           levelNames = cls.class_levels.map(cl => typeof toShortLevel === 'function' ? toShortLevel(cl.levels?.name || cl.levels?.level_number) : cl.levels?.name).filter(Boolean);
-           cls.class_levels.forEach(cl => {
-             if (cl.level_id) classLevelIds.add(cl.level_id);
-             if (cl.levels?.id) classLevelIds.add(cl.levels.id);
-           });
-        }
-        const levelStr = levelNames.join(', ') || 'Unassigned Level';
-
-        const batchMap = new Map((batches || []).filter(b => !b.deleted_at).map(b => [b.id, b]));
-        const nonDeletedStudents = (students || []).filter(s => !s.deleted_at);
-
-        const eligibleStudents = nonDeletedStudents.filter(s => {
-          if (cls.program_id && s.program_id && s.program_id !== cls.program_id) return false;
-          const studentLevel = s.level_id || (s.batch_id ? batchMap.get(s.batch_id)?.current_level_id : null);
-          if (classLevelIds.size > 0) {
-            return studentLevel && classLevelIds.has(studentLevel);
-          }
-          return true;
-        });
-
-        eligibleStudents.sort((a, b) => {
-          const aActive = a.is_active !== false ? 1 : 0;
-          const bActive = b.is_active !== false ? 1 : 0;
-          if (aActive !== bActive) return bActive - aActive;
-
-          const aInst = a.institutions?.name || (a.institution_id ? instLookup[a.institution_id] : '') || a.programs?.institutions?.name || instName || '';
-          const bInst = b.institutions?.name || (b.institution_id ? instLookup[b.institution_id] : '') || b.programs?.institutions?.name || instName || '';
-          const instCmp = aInst.localeCompare(bInst, undefined, { sensitivity: 'base', numeric: true });
-          if (instCmp !== 0) return instCmp;
-
-          const aProg = a.programs?.name || (a.program_id === cls.program_id ? progName : '') || '';
-          const bProg = b.programs?.name || (b.program_id === cls.program_id ? progName : '') || '';
-          const progCmp = aProg.localeCompare(bProg, undefined, { sensitivity: 'base', numeric: true });
-          if (progCmp !== 0) return progCmp;
-
-          const aBatch = a.batch_id ? (batchMap.get(a.batch_id)?.name || '') : '';
-          const bBatch = b.batch_id ? (batchMap.get(b.batch_id)?.name || '') : '';
-          const batchCmp = aBatch.localeCompare(bBatch, undefined, { sensitivity: 'base', numeric: true });
-          if (batchCmp !== 0) return batchCmp;
-
-          const aLvl = a.level_id ? (levelLookup[a.level_id] || '') : (a.batch_id ? (levelLookup[batchMap.get(a.batch_id)?.current_level_id] || '') : '');
-          const bLvl = b.level_id ? (levelLookup[b.level_id] || '') : (b.batch_id ? (levelLookup[batchMap.get(b.batch_id)?.current_level_id] || '') : '');
-          const lvlCmp = aLvl.localeCompare(bLvl, undefined, { sensitivity: 'base', numeric: true });
-          if (lvlCmp !== 0) return lvlCmp;
-
-          return (a.name || '').localeCompare(b.name || '', undefined, { sensitivity: 'base', numeric: true });
-        });
-
-        const isVocabClass = className.toLowerCase().includes('vocab');
-
-        area.innerHTML = `
-          <!-- Header -->
-          <div style="padding:1.5rem 2rem 0; border-bottom:1px solid var(--clr-border); background:var(--clr-surface);">
-            <div style="display:flex; justify-content:space-between; align-items:flex-start;">
-              <div>
-                <h2 style="margin:0 0 0.5rem; font-size: 20px; color:var(--clr-text-1);">${escapeHtml(className)}</h2>
-                <div style="display:flex; gap:0.5rem; flex-wrap:wrap; margin-bottom:1.5rem;">
-                  <span class="badge badge-neutral" style="font-size: 12px;">${escapeHtml(instName)}</span>
-                  <span class="badge badge-neutral" style="font-size: 12px;">${escapeHtml(progName)}</span>
-                  <span class="badge badge-neutral" style="font-size: 12px;">${escapeHtml(levelStr)}</span>
-                  <span class="badge ${cls.is_active ? 'badge-success' : 'badge-neutral'}" style="font-size: 12px;">${cls.is_active ? 'Active' : 'Inactive'}</span>
-                  <span class="badge badge-neutral" style="font-size: 12px;">${eligibleStudents.length} Eligible Students</span>
-                </div>
-              </div>
-              <div style="display:flex; gap:0.5rem;">
-                ${isVocabClass ? `
-                  <button class="btn btn-tactical btn-sm" id="cpanel-auto-gen-words" style="font-weight:700;" title="Auto-Generate Vocabulary Tests">Gen Words</button>
-                  <button class="btn btn-purple btn-sm" id="cpanel-auto-gen-phrases" style="font-weight:700;" title="Auto-Generate Phrases & Idioms">${getSvgIcon('zap', 14)} Gen Phrases</button>
-                ` : `
-                  <button class="btn btn-tactical btn-sm" id="cpanel-auto-generate-btn" style="font-weight:700;" title="Auto-Generate Vocabulary Tests">${getSvgIcon('zap', 14)} Auto-Generate</button>
-                `}
-                <button class="btn btn-warning btn-sm" id="cpanel-add-task-btn" style="font-weight:700;">${getSvgIcon('plus', 14)} Add Task</button>
-                <button class="btn btn-danger btn-sm" id="cpanel-add-test-btn" style="font-weight:700;">${getSvgIcon('plus', 14)} Add Test</button>
-              </div>
-            </div>
-
-            <!-- Tabs -->
-            <div style="display:flex; gap:1.5rem; border-bottom:2px solid transparent;">
-              <div class="cpanel-tab active" data-target="tab-path" style="padding:0.75rem 0; cursor:pointer; font-size: 12px; font-weight:600; color:var(--clr-primary); border-bottom:2px solid var(--clr-primary); margin-bottom:-1px;">Learning Path & Tasks</div>
-              <div class="cpanel-tab" data-target="tab-students" style="padding:0.75rem 0; cursor:pointer; font-size: 12px; font-weight:600; color:var(--clr-text-muted); border-bottom:2px solid transparent; margin-bottom:-1px;">Eligible Students (${eligibleStudents.length})</div>
-              <div class="cpanel-tab" data-target="tab-gradebook" style="padding:0.75rem 0; cursor:pointer; font-size: 12px; font-weight:600; color:var(--clr-text-muted); border-bottom:2px solid transparent; margin-bottom:-1px;">Gradebook</div>
-            </div>
-          </div>
-
-          <!-- Content -->
-          <div style="padding:2rem;">
-            <!-- Learning Path Tab -->
-            <div id="tab-path" class="cpanel-content-area" style="display:block;">
-              <div id="class-learning-path-container"></div>
-            </div>
-
-            <!-- Students Tab -->
-            <div id="tab-students" class="cpanel-content-area" style="display:none;">
-              ${eligibleStudents.length === 0 ? `
-                <div class="empty-state"><div style="margin-bottom:1rem; color:var(--admin-text-muted, #94a3b8);">${getSvgIcon('users', 32)}</div><p>No students currently eligible for this class.</p></div>
-              ` : `
-                <div style="background:var(--clr-surface);border:1px solid var(--clr-border);border-radius:8px;overflow:hidden;">
-                  <div style="padding:0.75rem 1.25rem;border-bottom:1px solid var(--clr-border);font-weight:700;font-size: 12px;color:var(--clr-text-1);display:flex;justify-content:space-between;align-items:center;">
-                    <span>Eligible Students</span>
-                    <span class="badge badge-success" style="font-size: 12px;">${eligibleStudents.length} Students</span>
-                  </div>
-                  <table style="width:100%;border-collapse:collapse;font-size: 12px;">
-                    <thead>
-                      <tr style="border-bottom:1px solid var(--clr-border);background:var(--admin-bg-card, #0f172a);color:#ffffff;font-size: 12px;text-transform:uppercase;">
-                        <th style="padding:0.6rem 1rem;text-align:left;">INSTITUTION</th>
-                        <th style="padding:0.6rem 1rem;text-align:left;">PROGRAM</th>
-                        <th style="padding:0.6rem 1rem;text-align:left;">BATCH</th>
-                        <th style="padding:0.6rem 1rem;text-align:center;">LEVEL</th>
-                        <th style="padding:0.6rem 1.25rem;text-align:left;">STUDENT NAME</th>
-                        <th style="padding:0.6rem 1rem;text-align:center;">STATUS</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      ${eligibleStudents.map(s => {
-                        const b = s.batch_id ? batchMap.get(s.batch_id) : null;
-                        const sInst = s.institutions?.name || (s.institution_id ? instLookup[s.institution_id] : '') || s.programs?.institutions?.name || instName;
-                        const sProg = s.programs?.name || (s.program_id === cls.program_id ? progName : '—');
-                        const sLvl = s.level_id ? (levelLookup[s.level_id] || '—') : (b?.current_level_id ? (levelLookup[b.current_level_id] || '—') : '—');
-                        return `
-                          <tr style="border-bottom:1px solid var(--clr-border);">
-                            <td style="padding:0.65rem 1rem;color:var(--clr-text-muted);">${escapeHtml(sInst)}</td>
-                            <td style="padding:0.65rem 1rem;color:var(--clr-text-muted);">${escapeHtml(sProg)}</td>
-                            <td style="padding:0.65rem 1rem;color:var(--clr-text-muted);">${b ? escapeHtml(b.name) : '—'}</td>
-                            <td style="padding:0.65rem 1rem;text-align:center;"><span style="color:var(--admin-text-main, #f8fafc);font-size: 12px;font-weight:700;white-space:nowrap;">${escapeHtml(typeof toShortLevel === 'function' ? toShortLevel(sLvl) : sLvl)}</span></td>
-                            <td style="padding:0.65rem 1.25rem;font-weight:600;color:var(--clr-text);">${renderSmartStudentName(s.name)}</td>
-                            <td style="padding:0.65rem 1rem;text-align:center;">
-                              <span style="font-size: 12px; font-weight:700; color:${s.is_active !== false ? 'var(--grade-a)' : 'var(--grade-e)'};">${s.is_active !== false ? 'Active' : 'Inactive'}</span>
-                            </td>
-                          </tr>
-                        `;
-                      }).join('')}
-                    </tbody>
-                  </table>
-                </div>
-              `}
-            </div>
-
-            <!-- Gradebook Tab -->
-            <div id="tab-gradebook" class="cpanel-content-area" style="display:none;">
-              <div class="empty-state"><div style="margin-bottom:1rem; color:var(--admin-text-muted, #94a3b8);">${getSvgIcon('trending-up', 32)}</div><p>Gradebook will appear here.</p></div>
-            </div>
-          </div>
-        `;
-
-        // Tab Switching Logic
-        const tabs = area.querySelectorAll('.cpanel-tab');
-        const contents = area.querySelectorAll('.cpanel-content-area');
-        tabs.forEach(tab => {
-          tab.addEventListener('click', () => {
-            tabs.forEach(t => {
-              t.classList.remove('active');
-              t.style.color = 'var(--clr-text-muted)';
-              t.style.borderBottomColor = 'transparent';
-            });
-            contents.forEach(c => c.style.display = 'none');
-
-            tab.classList.add('active');
-            tab.style.color = 'var(--clr-primary)';
-            tab.style.borderBottomColor = 'var(--clr-primary)';
-
-            area.querySelector('#' + tab.dataset.target).style.display = 'block';
-          });
-        });
-
-        document.getElementById('cpanel-add-task-btn')?.addEventListener('click', () => {
-          if (window.handleAddTask) window.handleAddTask(classId, className);
-        });
-        document.getElementById('cpanel-add-test-btn')?.addEventListener('click', () => {
-          if (window.handleAddTest) window.handleAddTest(classId, className);
-        });
-
-        if (isVocabClass) {
-          document.getElementById('cpanel-auto-gen-words')?.addEventListener('click', async () => {
-            if (window.handleClassAutoGenerate) window.handleClassAutoGenerate(classId, window._selectedLevelId, 'words');
-          });
-          document.getElementById('cpanel-auto-gen-phrases')?.addEventListener('click', async () => {
-            if (window.handleClassAutoGenerate) window.handleClassAutoGenerate(classId, window._selectedLevelId, 'phrases');
-          });
-        } else {
-          document.getElementById('cpanel-auto-generate-btn')?.addEventListener('click', async () => {
-            if (window.handleClassAutoGenerate) window.handleClassAutoGenerate(classId, window._selectedLevelId);
-          });
-        }
-
-        try {
-          await loadClassLearningPath(classId);
-        } catch (e) {
-           console.warn('loadClassLearningPath failed', e);
-        }
-
-      } catch (e) {
-        console.error(e);
-        area.innerHTML = `<div class="empty-state"><p style="color:var(--grade-e);">Failed to load class panel.</p></div>`;
-      }
-    }
-
-        window.handleClassAutoGenerate = async (classId, levelId, category = null) => {
-           if (!classId) return;
-           try {
-              const { openAutoGenerateModal } = await import('./auto-gen-modal.js?v=20261106_v140');
-              await openAutoGenerateModal({
-                 explicitClassId: classId,
-                 category: category,
-                 onComplete: (res) => {
-                    renderClassPanel(area);
-                 }
-              });
-           } catch(e) {
-              console.error(e);
-              if (window.showToast) window.showToast('Error opening generator: ' + e.message, 'error');
-           }
-        };
-
-    async function renderPrograms(area) {
-      const rawData = await adminFetchAll('institutions');
-
-      // Enforce strict alphabetical ordering
-      const data = [...rawData].sort((a, b) => (a.name || '').localeCompare(b.name || ''));
-
-      area.innerHTML = `
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th class="text-left">INSTITUTION NAME</th>
-                <th class="text-center">STATUS</th>
-                <th class="text-center">CREATED DATE</th>
-                <th class="text-right">ACTIONS</th>
-              </tr>
-            </thead>
-            <tbody id="tbl-institutions"></tbody>
-          </table>
-        </div>
-      `;
-      const tbody = document.getElementById('tbl-institutions');
-      if (!data.length) { tbody.innerHTML = `<tr><td colspan="4"><div class="empty-state"><div class="empty-state__icon" style="color:#64748b;">${getSvgIcon('building', 32)}</div><p>No institutions yet.</p></div></td></tr>`; return; }
-      window._progRecords = {};
-      data.forEach(r => {
-        window._progRecords[r.id] = r;
-        const tr = document.createElement('tr');
-        tr.innerHTML = `
-          <td class="fw-600">${escapeHtml(r.name)}</td>
-          <td class="text-center"><span style="font-size:12px; font-weight:700; color:${r.is_active ? 'var(--grade-a)' : 'var(--grade-e)'};">${r.is_active ? 'Active' : 'Inactive'}</span></td>
-          <td class="text-center text-muted text-sm">${new Date(r.created_at).toLocaleDateString()}</td>
-          <td class="text-right">
-            <div class="d-flex gap-2 justify-end">
-              <button class="btn btn-outline btn-sm" data-nav-progs="${r.id}" title="View Programs in ${escapeHtml(r.name)}">Programs &rarr;</button>
-              <button class="btn btn-secondary btn-sm" data-edit-prog="${r.id}">Edit</button>
-              <button class="btn btn-danger btn-sm" data-del-prog="${r.id}">Delete</button>
-            </div>
-          </td>
-        `;
-        tbody.appendChild(tr);
-      });
-
-      tbody.querySelectorAll('[data-nav-progs]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const pid = btn.getAttribute('data-nav-progs');
-          const rec = window._progRecords[pid];
-          window._filterInstitutionId = pid;
-          window._filterInstitutionName = rec ? rec.name : '';
-          loadSection('programs');
-        });
-      });
-      tbody.querySelectorAll('[data-edit-prog]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const pid = btn.getAttribute('data-edit-prog');
-          const rec = window._progRecords[pid];
-          if (rec) openCrudModal('institutions', rec);
-        });
-      });
-      tbody.querySelectorAll('[data-del-prog]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const pid = btn.getAttribute('data-del-prog');
-          const rec = window._progRecords[pid];
-          if (rec) window._deleteRecord('institutions', pid, rec.name || 'Program');
-        });
-      });
-    }
-
-    // ──── CLASSES (Formerly Classes) ────
-    async function renderClasses(area) {
-      const [rawData, institutions, levelsData] = await Promise.all([
-        adminFetchAll('classes', '*, levels!classes_level_id_fkey(*)'),
-        adminFetchAll('institutions'),
-        adminFetchAll('levels', '*', { order: 'level_number', ascending: true })
-      ]);
-
-      // Group levels by name to merge duplicate tabs
-      const uniqueLevels = [];
-      const seen = new Set();
-      for (const l of levelsData) {
-        if (!seen.has(l.name)) {
-          seen.add(l.name);
-          uniqueLevels.push(l);
-        }
-      }
-
-
-      if (!window._activeClassLevelTab && uniqueLevels.length > 0) {
-        window._activeClassLevelTab = uniqueLevels[0].name;
-      }
-      const activeTabName = window._activeClassLevelTab;
-
-      const data = [...rawData].filter(r => r.levels?.name === activeTabName || r.level_id === activeTabName).sort((a, b) => {
-        return (a.name || '').localeCompare(b.name || '');
-      });
-
-      const tabsHtml = uniqueLevels.map(l =>
-        `<button class="btn ${activeTabName === l.name ? 'btn-primary' : 'btn-outline'} btn-sm" onclick="window._activeClassLevelTab='${l.name.replace(/'/g, "\\\'")}'; window.loadSection('classes');">${escapeHtml(l.name)}</button>`
-      ).join(' ');
-
-      area.innerHTML = `
-        <!-- C-CLASS TOOLS QUICK-ACCESS BAR -->
-        <div class="card p-3 mb-3" style="background:rgba(255,255,255,0.02);border:1px solid var(--clr-border);">
-          <div class="d-flex gap-2 flex-wrap mb-3">
-             ${tabsHtml}
-          </div>
-          <div class="text-xs fw-700 mb-2" style="color:var(--clr-text-2);letter-spacing:0.08em;">C &mdash; CLASS TOOLS</div>
-          <div class="d-flex gap-2 flex-wrap">
-            <button class="btn btn-ghost btn-sm" onclick="window.loadSection('levels')">${getSvgIcon('trending-up', 14)} Levels</button>
-            <button class="btn btn-ghost btn-sm" onclick="window.loadSection('topics')">${getSvgIcon('tag', 14)} Topics</button>
-            <button class="btn btn-ghost btn-sm" onclick="window.loadSection('vocab_vault')">${getSvgIcon('book-open', 14)} Vocabulary Vault</button>
-            <button class="btn btn-ghost btn-sm" onclick="window.loadSection('question_types')">${getSvgIcon('check-circle', 14)} Validation Dictionary</button>
-            <button class="btn btn-ghost btn-sm" onclick="window.loadSection('class-hub')">${getSvgIcon('calendar', 14)} Class Hub</button>
-            <button class="btn btn-ghost btn-sm" onclick="window.loadSection('health')">${getSvgIcon('zap', 14)} Recalibrator</button>
-            <button class="btn btn-ghost btn-sm" onclick="window.loadSection('vocab_vault')">${getSvgIcon('upload', 14)} Import Vault</button>
-            <button class="btn btn-ghost btn-sm" onclick="window.loadSection('vocab_vault')">${getSvgIcon('download', 14)} Export Vault</button>
-            <button class="btn btn-ghost btn-sm" onclick="window.loadSection('import_ai_tests')">${getSvgIcon('cpu', 14)} Import AI Tests</button>
-          </div>
-        </div>
-
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th class="text-left">LEVEL</th>
-                <th class="text-left">CLASS NAME</th>
-                <th class="text-center">STATUS</th>
-                <th class="text-right">ACTIONS</th>
-              </tr>
-            </thead>
-            <tbody id="tbl-Classes"></tbody>
-          </table>
-        </div>
-      `;
-      const tbody = document.getElementById('tbl-Classes');
-      if (!data.length) { tbody.innerHTML = '<tr><td colspan="4" class="text-center text-muted p-4">No classes in this level yet.</td></tr>'; }
-      else {
-          window._subjRecords = {};
-          data.forEach(r => {
-            window._subjRecords[r.id] = r;
-            const tr = document.createElement('tr');
-            tr.innerHTML = `
-              <td><span style="color:var(--admin-text-main, #f8fafc);font-size: 12px;font-weight:700;white-space:nowrap;">${escapeHtml(typeof toShortLevel === 'function' ? toShortLevel(r.levels?.name || r.levels?.level_number) : (r.levels?.name || '&mdash;'))}</span></td>
-              <td class="fw-600" style="color:var(--clr-text-1);">${escapeHtml(r.name)}</td>
-              <td class="text-center"><span style="font-size:12px; font-weight:700; color:${r.is_active ? 'var(--grade-a)' : 'var(--grade-e)'};">${r.is_active ? 'Active' : 'Inactive'}</span></td>
-              <td class="text-right">
-                <div class="d-flex gap-2 justify-end">
-                  <button class="btn btn-outline btn-sm" data-nav-topics="${r.id}" title="View Topics in ${escapeHtml(r.name)}">Topics &rarr;</button>
-                  <button class="btn btn-info btn-sm" data-nav-bank="${r.id}" title="Vocabulary Vault">${getSvgIcon('book-open', 14)} Vault</button>
-                  <button class="btn btn-secondary btn-sm" data-edit-subj="${r.id}">Edit</button>
-                  <button class="btn btn-danger btn-sm" data-del-subj="${r.id}">Delete</button>
-                </div>
-              </td>
-            `;
-            tbody.appendChild(tr);
-          });
-      }
-
-      tbody.querySelectorAll('[data-nav-topics]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const sid = btn.getAttribute('data-nav-topics');
-          const rec = window._subjRecords[sid];
-          window._filterClassId = sid;
-          window._filterClassName = rec ? rec.name : '';
-          loadSection('topics');
-        });
-      });
-      tbody.querySelectorAll('[data-nav-bank]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const sid = btn.getAttribute('data-nav-bank');
-          const rec = window._subjRecords[sid];
-          window._filterClassId = sid;
-          window._filterClassName = rec ? rec.name : '';
-          loadSection('vocab_vault');
-        });
-      });
-      tbody.querySelectorAll('[data-edit-subj]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const sid = btn.getAttribute('data-edit-subj');
-          const rec = window._subjRecords[sid];
-          if (rec) openCrudModal('classes', rec);
-        });
-      });
-      tbody.querySelectorAll('[data-del-subj]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const sid = btn.getAttribute('data-del-subj');
-          const rec = window._subjRecords[sid];
-          if (rec) window._deleteRecord('classes', sid, rec.name || 'Class');
-        });
-      });
-    }
-
-    // ──── LEVELS ────
-    async function renderLevels(area) {
-      const [rawData, allClasses] = await Promise.all([
-        adminFetchAll('levels', '*'),
-        adminFetchAll('programs', 'id, name, institution_id')
-      ]);
-      const classMap = {};
-      allClasses.forEach(c => { classMap[c.id] = c; });
-
-      // Sort by Institution Name (A-Z), Program Name, Class Name (A-Z), then level_number ascending
-      const data = [...rawData].sort((a, b) => {
-        const pA = a.classes?.institutions?.name || '';
-        const pB = b.classes?.institutions?.name || '';
-        const cA = (a.program_id && classMap[a.program_id]?.name) || '';
-        const cB = (b.program_id && classMap[b.program_id]?.name) || '';
-        const sA = a.classes?.name || '';
-        const sB = b.classes?.name || '';
-        return pA.localeCompare(pB) || cA.localeCompare(cB) || sA.localeCompare(sB) || (a.level_number - b.level_number) || (a.name || '').localeCompare(b.name || '');
-      });
-
-      area.innerHTML = `
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th class="text-left">INSTITUTION</th>
-                <th class="text-left">PROGRAM</th>
-                <th class="text-left">CLASS</th>
-                <th class="text-center">LEVEL #</th>
-                <th class="text-left">LEVEL NAME</th>
-                <th class="text-center">STATUS</th>
-                <th class="text-right">ACTIONS</th>
-              </tr>
-            </thead>
-            <tbody id="tbl-levels"></tbody>
-          </table>
-        </div>
-      `;
-      const tbody = document.getElementById('tbl-levels');
-      if (!data.length) { tbody.innerHTML = '<tr><td colspan="7" class="text-center text-muted p-4">No levels yet.</td></tr>'; return; }
-
-      window._levelRecords = {};
-      data.forEach(r => {
-        if (!r.institution_id && r.classes?.institution_id) {
-          r.institution_id = r.classes.institution_id;
-        }
-        window._levelRecords[r.id] = r;
-      });
-
-      data.forEach(r => {
-        const progName = r.classes?.institutions?.name || '—';
-        const programName = (r.program_id && classMap[r.program_id]?.name) ? classMap[r.program_id].name : 'All Programs';
-        const tr = document.createElement('tr');
-        tr.innerHTML = `
-          <td><span style="color:var(--admin-text-muted, #94a3b8); font-size:12px; font-weight:600;">${escapeHtml(progName)}</span></td>
-          <td><span style="color:var(--admin-text-muted, #94a3b8); font-size:12px; font-weight:600;">${escapeHtml(programName)}</span></td>
-          <td class="text-muted fw-600">${escapeHtml(r.classes?.name || '—')}</td>
-          <td class="text-center"><span style="color:var(--primary-tactical, #38bdf8); font-size:12px; font-weight:700; white-space:nowrap;">${typeof toShortLevel === 'function' ? toShortLevel(r.level_number) : toLevelLetter(r.level_number)}</span></td>
-          <td class="fw-600">${escapeHtml(r.name)}</td>
-          <td class="text-center"><span style="font-size:12px; font-weight:700; color:${r.is_active ? 'var(--grade-a)' : 'var(--grade-e)'};">${r.is_active ? 'Active' : 'Inactive'}</span></td>
-          <td class="text-right">
-            <div class="d-flex gap-2 justify-end">
-              <button class="btn btn-secondary btn-sm" data-edit-level="${r.id}">Edit</button>
-              <button class="btn btn-danger btn-sm" data-del-level="${r.id}">Delete</button>
-            </div>
-          </td>
-        `;
-        tbody.appendChild(tr);
-      });
-
-      tbody.querySelectorAll('[data-edit-level]').forEach(btn => {
-        btn.addEventListener('click', async () => {
-          const lid = btn.getAttribute('data-edit-level');
-          const rec = window._levelRecords[lid];
-          if (rec) await openCrudModal('levels', rec);
-        });
-      });
-      tbody.querySelectorAll('[data-del-level]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const lid = btn.getAttribute('data-del-level');
-          const rec = window._levelRecords[lid];
-          if (rec) window._deleteRecord('levels', lid, rec.name || 'Level');
-        });
-      });
-    }
-
-    // Helper function to calculate age from birth date string (YYYY-MM-DD)
-    function calculateAgeFromBirthDate(birthDateStr) {
-      if (!birthDateStr) return '—';
-      const birthDate = new Date(birthDateStr);
-      if (isNaN(birthDate.getTime())) return '—';
-      const today = new Date();
-      let age = today.getFullYear() - birthDate.getFullYear();
-      const monthDiff = today.getMonth() - birthDate.getMonth();
-      if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birthDate.getDate())) {
-        age--;
-      }
-      return (age && age > 0) ? `${age} yrs` : '—';
-    }
-
-
     // ──── INDIVIDUAL STUDENT PROFILE (Detailed Progress, Correct/Incorrect Counts, Batch Navigation) ────
     // ─── INDIVIDUAL STUDENT REPORT (A4 Printable Dossier Delegator) ───
     async function openStudentProfile(studentId, batchStudentIds = [], skipHistory = false) {
@@ -9631,9 +8050,6 @@ if (typeof window !== 'undefined') {
         return sm.showStudentDossierModal(studentId);
       }
     }
-    window.openStudentProfile = openStudentProfile;
-    // --- Test MANAGEMENT HUB (Restored & Elevated) ---
-
 
 // Global edit/delete handlers
 window._editRecord = async (section, id, jsonStr) => {
@@ -9864,6 +8280,7 @@ document.getElementById('delete-confirm-btn')?.addEventListener('click', async (
     clearAdminCache('batches');
     clearAdminCache('programs');
     clearAdminCache('institutions');
+    clearAdminCache('tests');
 
     showToast('Record and connected data safely deleted.', 'success');
     document.getElementById('delete-modal').classList.add('hidden');
@@ -9880,10 +8297,6 @@ document.getElementById('delete-confirm-btn')?.addEventListener('click', async (
   }
 });
 
-// Modal close handlers
-['close-crud-modal','crud-cancel-btn'].forEach(id => document.getElementById(id)?.addEventListener('click', () => document.getElementById('crud-modal')?.classList.add('hidden')));
-['delete-cancel-btn'].forEach(id => document.getElementById(id)?.addEventListener('click', () => document.getElementById('delete-modal')?.classList.add('hidden')));
-
 const _origOpenCrudModal = openCrudModal;
 window.openCrudModal = async function(...args) {
   if (isTutorRole()) {
@@ -9892,7 +8305,5 @@ window.openCrudModal = async function(...args) {
   }
   return _origOpenCrudModal(...args);
 };
-window.openDuplicateStudentsModal = openDuplicateStudentsModal;
-window.openDuplicateQuestionsModal = openDuplicateQuestionsModal;
 window.loadSection = loadSection;
 window.openStudentProfile = openStudentProfile;

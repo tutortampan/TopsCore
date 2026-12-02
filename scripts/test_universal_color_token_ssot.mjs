@@ -75,7 +75,6 @@ const targetFiles = [
   'js/admin/student-management.js',
   'js/admin/student-registration.js',
   'js/admin/auto-gen-modal.js',
-  'js/admin/tests-management.js',
   'js/admin/class-analytics.js'
 ];
 
@@ -120,4 +119,28 @@ assert.strictEqual(computedWarning, '#ffff00', '--grade-c must remain intact at 
 assert.strictEqual(computedSuccess, '#00c000ff', '--grade-a must remain intact at #00c000ff');
 console.log('  ✅ Pillar 6 Passed: One-Touch token modification correctly propagates to all dependent consumers.');
 
-console.log('\n🎉 ALL 6 PILLARS OF UNIVERSAL COLOR TOKENIZATION PASSED WITH 100% INTEGRITY!');
+// ── Pillar 7: Dynamic 5-Color Pass-Anchored Resolver SSOT ──
+console.log('\n▶ Pillar 7: Verifying Dynamic 5-Color Pass-Anchored Grading SSOT...');
+const { resolveDynamicTier, getDynamicScoreColor, TOPSCORE_COLORS } = await import('../js/grading.js');
+assert.strictEqual(getDynamicScoreColor(1, 3, 5), TOPSCORE_COLORS.E, '1/5 (< half of 3) must be Red');
+assert.strictEqual(getDynamicScoreColor(2, 3, 5), TOPSCORE_COLORS.D, '2/5 (>= half of 3, < 3) must be Orange');
+assert.strictEqual(getDynamicScoreColor(3, 3, 5), TOPSCORE_COLORS.C, '3/5 (at pass) must be Yellow');
+assert.strictEqual(getDynamicScoreColor(4, 3, 5), TOPSCORE_COLORS.B, '4/5 (middle third) must be Lime');
+assert.strictEqual(getDynamicScoreColor(5, 3, 5), TOPSCORE_COLORS.A, '5/5 (top third) must be Green');
+
+assert.strictEqual(getDynamicScoreColor(8, 8, 15), TOPSCORE_COLORS.C, '8/15 (Grammar min pass) must be Yellow');
+assert.strictEqual(getDynamicScoreColor(7, 8, 15), TOPSCORE_COLORS.D, '7/15 must be Orange');
+assert.strictEqual(getDynamicScoreColor(2, 8, 15), TOPSCORE_COLORS.E, '2/15 must be Red');
+
+assert.strictEqual(getDynamicScoreColor(199, 200, 300), TOPSCORE_COLORS.D, '199/300 must be Orange');
+assert.strictEqual(getDynamicScoreColor(99, 200, 300), TOPSCORE_COLORS.E, '99/300 must be Red');
+assert.strictEqual(getDynamicScoreColor(200, 200, 300), TOPSCORE_COLORS.C, '200/300 must be Yellow');
+assert.strictEqual(getDynamicScoreColor(250, 200, 300), TOPSCORE_COLORS.B, '250/300 must be Lime');
+assert.strictEqual(getDynamicScoreColor(280, 200, 300), TOPSCORE_COLORS.A, '280/300 must be Green');
+
+assert.strictEqual(resolveDynamicTier(70, 70, 100).predicate, 'GOOD', '70/100 @70% pass resolves to GOOD');
+assert.strictEqual(resolveDynamicTier(100, 60, 100).grade, '★', '100% resolves to ★');
+assert.strictEqual(resolveDynamicTier(12, null, 30).isPassing, null, 'PT diagnostic null passThreshold stays neutral');
+console.log('  ✅ Pillar 7 Passed: Dynamic 5-Color Pass-Anchored SSOT verified across all scales.');
+
+console.log('\n🎉 ALL 7 PILLARS OF UNIVERSAL COLOR TOKENIZATION PASSED WITH 100% INTEGRITY!');

@@ -202,19 +202,6 @@ async function run() {
       });
       await page.waitForTimeout(500);
     }
-    if (targetPageArg.includes('test.html')) {
-      try {
-        await page.waitForSelector('#btn-enter-fullscreen-start', { state: 'visible', timeout: 10000 });
-        await page.click('#btn-enter-fullscreen-start');
-        await page.waitForFunction(() => {
-          const m = document.getElementById('pre-exam-focus-modal');
-          return !m || m.classList.contains('hidden') || m.style.display === 'none';
-        }, { timeout: 10000 });
-        await page.waitForTimeout(2000);
-      } catch (err) {
-        console.log('  [Notice] Pre-exam modal bypass:', err.message);
-      }
-    }
     const outPath = path.join(previewDir, `${path.basename(targetPageArg, '.html')}_390x800.png`);
     await page.screenshot({ path: outPath });
     console.log(`  ✅ Saved: .mobile_previews/${path.basename(outPath)}`);

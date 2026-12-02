@@ -1,4 +1,5 @@
 import { getSvgIcon } from '../svg-icons.js?v=20261114_01';
+import { escapeHtml } from '../app.js?v=20261106_v160';
 
 /**
  * Canonical 1st Basic English Questions Bank (100 Core + 2 Bonus Round).
@@ -187,15 +188,6 @@ export const BASIC_ENGLISH_BANK_QUESTIONS = [
     isBonus: true
   }
 ];
-
-function escapeHtml(str) {
-  return String(str || '')
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#039;');
-}
 
 const BANK_STORAGE_KEY = 'topscore_basic_english_bank_v4';
 

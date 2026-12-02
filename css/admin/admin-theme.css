@@ -431,7 +431,8 @@ body.admin-body[data-theme="black"] .topbar-tab-card.active,
 body.admin-body[data-theme="dark"] .topbar-tab-folder.active,
 body.admin-body[data-theme="black"] .topbar-tab-folder.active {
   background: #181818 !important;
-  border-bottom-color: #181818 !important;
+  border-top: none !important;
+  border-bottom: 3px solid var(--fm-accent-tactical, #38bdf8) !important;
   color: #f3f4f6 !important;
 }
 
@@ -566,13 +567,13 @@ body.admin-body[data-theme="light"] .nav-domain-divider {
   background: #334155 !important;
 }
 
-/* 2. Top Bar Tabs in Light Mode: Sleek Elevated Dark Tabs (No Glaring White Square) */
+/* 2. Top Bar Tabs in Light Mode: Flush Dark Navy Tabs with Bottom Tactical Indicator */
 body.admin-body[data-theme="light"] .topbar-tab-card.active,
 body.admin-body[data-theme="light"] .topbar-tab-folder.active {
   background: #1e293b !important;
   color: #ffffff !important;
-  border-top: 2px solid #38bdf8 !important;
-  border-bottom-color: #1e293b !important;
+  border-top: none !important;
+  border-bottom: 3px solid #38bdf8 !important;
 }
 
 body.admin-body[data-theme="light"] .topbar-tab-card:not(.active),
@@ -1506,6 +1507,10 @@ body.admin-body .table-wrap thead th {
   height: var(--admin-header-height) !important;
   line-height: var(--admin-header-height) !important;
   padding: 0 4px !important;
+}
+
+body.admin-body .datagrid-table thead th.datagrid-sub-header {
+  padding: 0 2px !important;
 }
 
 body.admin-body thead tr.sub-header-row {

@@ -1,16 +1,40 @@
-import { openQuickAlumniGraduateModal } from './quick-score-wizards.js?v=20261115_v549';
 import { getStudentEnglishAreaDebtMap } from '../english-area-store.js?v=20261202_v7';
-import { adminFetchAll, formatStudentName, cleanStudentName, renderSmartStudentName, normalizeStudentNameForMatch, adminSoftDelete, clearAdminCache, adminInsert, adminUpdate, sha256, toLevelLetter, toShortLevel, labelAttemptRemedial, labelAttemptForgiven, labelAttemptNormal, adminApplyForgiven } from '../api.js?v=20261125_v688';
+import {
+  adminFetchAll,
+  cleanStudentName,
+  renderSmartStudentName,
+  normalizeStudentNameForMatch,
+  adminSoftDelete,
+  clearAdminCache,
+  adminInsert,
+  adminUpdate,
+  sha256,
+  toShortLevel,
+  labelAttemptRemedial,
+  labelAttemptForgiven,
+  labelAttemptNormal,
+  adminApplyForgiven
+} from '../api.js?v=20261125_v688';
 import { getSupabase } from '../supabase.js?v=20261106_v160';
-import { getGrade, showToast, getGradeColor, getGradeColorByScore, TOPSCORE_COLORS, isWeeklyExam, isExam, computeMilestoneExamMastery, calculateGrade } from '../app.js?v=20261112_v423';
-import { processAndCompressAvatar, uploadStudentAvatar, generateAvatarSvg, generateAvatarDataUri, getBustedAvatarUrl, stripHonorific, getStudentInitial } from '../utils/avatar-engine.js?v=20261201_v694';
+import { getGrade, showToast, getGradeColor, getGradeColorByScore, getDynamicScoreColor, TOPSCORE_COLORS, isWeeklyExam, isExam, computeMilestoneExamMastery, calculateGrade } from '../app.js?v=20261202_v703';
+import { uploadStudentAvatar, generateAvatarDataUri, getBustedAvatarUrl, stripHonorific } from '../utils/avatar-engine.js?v=20261201_v694';
 import { DataGrid } from './datagrid.js?v=20261114_v500';
 import { exportStudentDossier } from './dossier_export.js?v=20261106_v160';
 import { isTutorRole } from '../session.js?v=20261106_v160';
 import { getSvgIcon } from '../svg-icons.js?v=20261114_v487';
-import { INDONESIA_REGIONS, PROVINCE_DISPLAY_MAP, formatProvinceName, formatCityDistrict, formatDistrictName, formatVillageName, getDefaultDistrictAndVillage, getDistrictsForCity, getVillagesForDistrict, canonicalizeRegencyName } from '../indonesia-regions.js?v=20261117_v547';
+import {
+  INDONESIA_REGIONS,
+  PROVINCE_DISPLAY_MAP,
+  formatProvinceName,
+  formatCityDistrict,
+  formatDistrictName,
+  formatVillageName,
+  getDefaultDistrictAndVillage,
+  getDistrictsForCity,
+  getVillagesForDistrict
+} from '../indonesia-regions.js?v=20261117_v547';
 import { getCertificatePredicate } from './exam-rules-engine.js';
-import { renderBatchAttendance } from './class-attendance.js?v=20261123_v677';
+import { renderBatchAttendance, renderClassMeetingsAttendance } from './class-attendance.js?v=20261123_v677';
 import { syncToSheets } from '../sheets-sync.js?v=20261201_v2';
 
 if (typeof window !== 'undefined') {
@@ -412,6 +436,7 @@ function normalizeSheetsGradeRow(row) {
 }
 
 export async function renderStudents(area, options = {}) {
+  window._rerenderBatchAttendanceFast = null;
   if (area && !area.innerHTML.trim()) {
     const getLoading = typeof window.getLoadingStateHtml === 'function' ? window.getLoadingStateHtml : () => '<div class="topscore-loading-center"><div class="spinner"></div><p class="loading-text">Loading students...</p></div>';
     area.innerHTML = getLoading('Loading students...');
@@ -538,7 +563,6 @@ export async function renderStudents(area, options = {}) {
       window._filterBatchName = firstActiveBatch.name;
       try {
         localStorage.setItem('topscore_selected_batch_id', firstActiveBatch.id);
-        localStorage.setItem('topscore_selected_batch_name', firstActiveBatch.name);
       } catch(_) {}
     }
   }
@@ -553,7 +577,9 @@ export async function renderStudents(area, options = {}) {
     studentFilters
   );
 
-  const studentIds = (rawData || []).filter(s => !s.deleted_at).map(s => s.id);
+  const activeBatchFilterId = window._filterBatchId && window._filterBatchId !== 'ALL' ? window._filterBatchId : null;
+  const activeCohortRows = (rawData || []).filter(s => !s.deleted_at && (!activeBatchFilterId || s.batch_id === activeBatchFilterId));
+  const studentIds = activeCohortRows.map(s => s.id);
 
   // Helper: Chunked cohort fetching to prevent massive unconstrained scans while respecting Supabase URL length
   async function fetchInStudentChunks(table, select) {
@@ -574,8 +600,7 @@ export async function renderStudents(area, options = {}) {
   }
 
   // 3. Scoped Attempts, Progress & Active-Cohort Photo Prefetch in parallel
-  const activeBatchFilterId = window._filterBatchId && window._filterBatchId !== 'ALL' ? window._filterBatchId : null;
-  const prefetchPhotoRows = (rawData || []).filter(s => !s.deleted_at && (!activeBatchFilterId || s.batch_id === activeBatchFilterId));
+  const prefetchPhotoRows = activeCohortRows;
   let allAttempts = [];
   let allProgress = [];
   let allAcademicGrades = [];
@@ -583,7 +608,7 @@ export async function renderStudents(area, options = {}) {
   let allFinalExams = [];
   let finesDebtMap = new Map();
   if (studentIds.length > 0) {
-    const [attRes, progRes, saaRes, sbSaaRes, sfeRes, sheetsDebtMap] = await Promise.all([
+    const [attRes, progRes, sbSaaRes, sfeRes, sheetsDebtMap] = await Promise.all([
       fetchInStudentChunks(
         'attempts',
         'id, student_id, test_id, status, score, total_questions, percentage, effective_score, created_at, is_remedial_unlocked, is_forgiven, forgiven_reason, forgiven_by, forgiven_at, is_remedial, tests(test_type, title, class_id)'
@@ -592,21 +617,6 @@ export async function renderStudents(area, options = {}) {
         'progress',
         'id, student_id, class_id, unlocked_level, highest_score'
       ),
-      (() => {
-        const grpMap = new Map();
-        (rawData || []).filter(st => !st.deleted_at).forEach(st => {
-          const inst = String(st.institutions?.code || st.institutions?.name || 'CEC').toUpperCase().includes('TOP') ? 'TOP' : 'CEC';
-          const prog = st.programs?.name || (inst === 'CEC' ? 'Camp' : 'General');
-          const batch = st.batches?.name || '';
-          if (!batch) return;
-          const k = `${inst}::${prog}::${batch}`;
-          if (!grpMap.has(k)) grpMap.set(k, { institution: inst, program: prog, batch, studentIds: [] });
-          grpMap.get(k).studentIds.push(st.id);
-        });
-        const batchGroups = Array.from(grpMap.values());
-        if (batchGroups.length === 0) return Promise.resolve({ rows: [] });
-        return syncToSheets('getGrades', { batchGroups, studentIds, allSteps: true });
-      })().then(r => (Array.isArray(r?.rows) ? r.rows.map(normalizeSheetsGradeRow) : [])).catch(() => []),
       fetchInStudentChunks(
         'student_academic_assessments',
         'student_id, step_level, subject_code, assessment_key, raw_score, target_score, percentage'
@@ -618,6 +628,25 @@ export async function renderStudents(area, options = {}) {
       getStudentEnglishAreaDebtMap(),
       prefetchStudentPhotos(prefetchPhotoRows).catch(() => {})
     ]);
+    let saaRes = [];
+    // Only fall back to Google Sheets getGrades when Supabase has no academic records for this cohort
+    if (!sbSaaRes || sbSaaRes.length === 0) {
+      const grpMap = new Map();
+      activeCohortRows.forEach(st => {
+        const inst = String(st.institutions?.code || st.institutions?.name || 'CEC').toUpperCase().includes('TOP') ? 'TOP' : 'CEC';
+        const prog = st.programs?.name || (inst === 'CEC' ? 'Camp' : 'General');
+        const batch = st.batches?.name || '';
+        if (!batch) return;
+        const k = `${inst}::${prog}::${batch}`;
+        if (!grpMap.has(k)) grpMap.set(k, { institution: inst, program: prog, batch, studentIds: [] });
+        grpMap.get(k).studentIds.push(st.id);
+      });
+      const batchGroups = Array.from(grpMap.values());
+      if (batchGroups.length > 0) {
+        const r = await syncToSheets('getGrades', { batchGroups, studentIds, allSteps: true }).catch(() => null);
+        saaRes = Array.isArray(r?.rows) ? r.rows.map(normalizeSheetsGradeRow) : [];
+      }
+    }
     allAttempts = attRes || [];
     allProgress = progRes || [];
     allAcademicGrades = saaRes || [];
@@ -626,28 +655,43 @@ export async function renderStudents(area, options = {}) {
     finesDebtMap = sheetsDebtMap || new Map();
   }
 
-  const normalizeSlotKey = (rawKey) => {
+  const normalizeSlotKey = (rawKey, subjectCode = '') => {
     const k = String(rawKey || '').trim().toUpperCase();
-    if (k === 'W1' || k === 'U1') return 'EX1';
-    if (k === 'W2' || k === 'U2') return 'EX2';
-    if (k === 'W3' || k === 'U3') return 'EX3';
-    if (k === 'W4') return 'EX4';
+    const subj = String(subjectCode || '').trim().toUpperCase();
+    const isPeriodicUSubj = ['GRAMMAR', 'SPEAKING', 'BASIC', 'GFS', 'PRONUNCIATION'].includes(subj);
+    if (k === 'U1') return 'EX1';
+    if (k === 'U2') return 'EX2';
+    if (k === 'U3') return 'EX3';
+    // Prevent legacy weekly W1..W4 (1-5 rubric) from colliding with Periodic Exams U1..U3
+    if (!isPeriodicUSubj) {
+      if (k === 'W1') return 'EX1';
+      if (k === 'W2') return 'EX2';
+      if (k === 'W3') return 'EX3';
+      if (k === 'W4') return 'EX4';
+    }
     return k;
   };
+  const isLegacyStep3VocabRubric = (item) => (
+    Number(item?.step_level) === 3 &&
+    String(item?.subject_code || '').trim().toUpperCase() === 'VOCABULARY' &&
+    /^W[1-4]$/i.test(String(item?.exam_key || item?.assessment_key || '').trim()) &&
+    item?.target_score != null &&
+    Number(item.target_score) <= 6
+  );
   const academicByStudent = new Map();
   (allAcademicGrades || []).forEach(item => {
-    if (!item.student_id) return;
+    if (!item.student_id || isLegacyStep3VocabRubric(item)) return;
     if (!academicByStudent.has(item.student_id)) academicByStudent.set(item.student_id, new Map());
     const sMap = academicByStudent.get(item.student_id);
-    const normKey = normalizeSlotKey(item.exam_key);
+    const normKey = normalizeSlotKey(item.exam_key, item.subject_code);
     const itemKey = `${item.step_level}:${item.subject_code}:${normKey}`;
     sMap.set(itemKey, item);
   });
   (allSupabaseAcademic || []).forEach(item => {
-    if (!item.student_id) return;
+    if (!item.student_id || isLegacyStep3VocabRubric(item)) return;
     if (!academicByStudent.has(item.student_id)) academicByStudent.set(item.student_id, new Map());
     const sMap = academicByStudent.get(item.student_id);
-    const normKey = normalizeSlotKey(item.assessment_key);
+    const normKey = normalizeSlotKey(item.assessment_key, item.subject_code);
     const itemKey = `${item.step_level}:${item.subject_code}:${normKey}`;
     if (!sMap.has(itemKey)) {
       sMap.set(itemKey, normalizeSheetsGradeRow({
@@ -1123,16 +1167,10 @@ export async function renderStudents(area, options = {}) {
       } catch { joinDate = '—'; }
     }
 
-    let localDemographics = {};
-    try {
-      const cache = JSON.parse(localStorage.getItem('topscore_student_demographics_fallback') || '{}');
-      if (cache[s.id]) localDemographics = cache[s.id];
-    } catch (_) {}
-
-    const studentProvince = (localDemographics.province || s.province || '').trim();
-    const studentCity = (localDemographics.city || s.city || '').trim();
-    const studentDistrict = (localDemographics.district || s.district || '').trim();
-    const studentVillage = (localDemographics.village || s.village || '').trim();
+    const studentProvince = (s.province || '').trim();
+    const studentCity = (s.city || '').trim();
+    const studentDistrict = (s.district || '').trim();
+    const studentVillage = (s.village || '').trim();
 
     const sAcademicMap = academicByStudent.get(s.id) || new Map();
     const sFinalExam = finalExamsByStudent.get(s.id) || null;
@@ -1211,7 +1249,7 @@ export async function renderStudents(area, options = {}) {
       // Step Average & Predicate (Basic English [Step 1] & GFS [Step 2] excluded from final grading formula)
       const validNAs = (stepNum === 3 ? [naVocab, naStory, naGram, naFourth, naSpeak] : [naVocab, naStory, naGram, naSpeak]).filter(v => typeof v === 'number');
       const stepAvg = validNAs.length > 0 ? Math.round((validNAs.reduce((a, b) => a + b, 0) / validNAs.length) * 100) / 100 : null;
-      const predicate = stepAvg != null ? (typeof getCertificatePredicate === 'function' ? getCertificatePredicate(stepAvg) : (stepAvg >= 90 ? 'EXCELLENT' : stepAvg >= 80 ? 'VERY GOOD' : stepAvg >= 70 ? 'GOOD' : stepAvg >= 60 ? 'ENOUGH' : 'LESS')) : '—';
+      const predicate = stepAvg != null ? getCertificatePredicate(stepAvg) : '—';
 
       stepSummaries[stepNum] = {
         naVocab,
@@ -1394,7 +1432,11 @@ export async function renderStudents(area, options = {}) {
         ? [['pt', 'PT'], ['u1', 'EX1'], ['u2', 'EX2'], ['practice', 'PRACTICE']]
         : (stepNum === 2 ? [['pt', 'PT'], ['u1', 'EX1'], ['u2', 'EX2']] : [['pt', 'PT'], ['u1', 'EX1'], ['u2', 'EX2'], ['u3', 'EX3']]);
       spkKeys.forEach(([k, exKey]) => {
-        const itm = sAcademicMap.get(`${stepNum}:SPEAKING:${exKey}`);
+        const itm = sAcademicMap.get(`${stepNum}:SPEAKING:${exKey}`) || (
+          stepNum === 3 && exKey === 'PT'
+            ? (sAcademicMap.get('2:SPEAKING:EX2') || sAcademicMap.get('2:SPEAKING:EX1') || sAcademicMap.get('2:SPEAKING:PT'))
+            : null
+        );
         rowObj[`_camp_spk_${stepNum}_${k}`] = itm?.raw_score != null ? Number(itm.raw_score) : -1;
       });
     });
@@ -1516,17 +1558,6 @@ export async function renderStudents(area, options = {}) {
     }
   }
 
-  window._switchStudentRosterStatus = (statusId) => {
-    window._filterBatchStatus = statusId;
-    try {
-      localStorage.setItem('topscore_student_status_tab', statusId);
-      const url = new URL(window.location.href);
-      url.searchParams.set('status', statusId);
-      window.history.replaceState(null, '', url.toString());
-    } catch (e) {}
-    renderStudents(area, { isAlumniPanel });
-  };
-
   // Keyboard Quick-Switch (Hotkeys: 1 for Data, 2 for Raport, 3 for Hold & Inactive, 4 for All)
   if (!window._rosterHotkeysBound) {
     window._rosterHotkeysBound = true;
@@ -1598,9 +1629,6 @@ export async function renderStudents(area, options = {}) {
       }
       window._alumniFilterProgramId = progId;
       window._alumniFilterBatchId = 'all';
-      try {
-        localStorage.setItem('topscore_alumni_program_id', progId);
-      } catch (_) {}
       renderStudents(area, { isAlumniPanel });
     };
 
@@ -1632,6 +1660,7 @@ export async function renderStudents(area, options = {}) {
     const activeCount = rosterScopeStudents.filter(isStudentActive).length;
     const inactiveCount = rosterScopeStudents.filter(isStudentInactive).length;
     const totalCount = rosterScopeStudents.filter(s => !isStudentAlumni(s)).length;
+    window._rosterCounts = { active: activeCount, inactive: inactiveCount, total: totalCount };
 
     if (!window._studentRosterTab) {
       try {
@@ -1660,6 +1689,22 @@ export async function renderStudents(area, options = {}) {
       }
     }
 
+    if (!window._batchAttendanceViewMode) {
+      try {
+        window._batchAttendanceViewMode = localStorage.getItem('topscore_batch_att_view_mode') || 'weekly';
+      } catch (_) {
+        window._batchAttendanceViewMode = 'weekly';
+      }
+      if (!['weekly', 'daily'].includes(window._batchAttendanceViewMode)) window._batchAttendanceViewMode = 'weekly';
+    }
+    if (!window._batchAttendanceDailyClassId) {
+      try {
+        window._batchAttendanceDailyClassId = localStorage.getItem('topscore_batch_att_daily_class_id') || null;
+      } catch (_) {
+        window._batchAttendanceDailyClassId = null;
+      }
+    }
+
     const currentTabId = (currentBatchStatus === 'active')
       ? (window._studentRosterTab || 'data')
       : (currentBatchStatus === 'hold_inactive' ? 'inactive' : currentBatchStatus);
@@ -1678,12 +1723,39 @@ export async function renderStudents(area, options = {}) {
 
     window._switchAttendancePage = (pageNum) => {
       window._attendancePage = Number(pageNum) || 1;
+      window._batchAttendanceDailyClassId = null;
       try {
         localStorage.setItem('topscore_student_attendance_page', String(window._attendancePage));
+        localStorage.removeItem('topscore_batch_att_daily_class_id');
       } catch (_) {}
       if (window._studentRosterTab !== 'attendance') {
         window._studentRosterTab = 'attendance';
         try { localStorage.setItem('topscore_student_roster_tab', 'attendance'); } catch (_) {}
+      }
+      renderStudents(area, { isAlumniPanel });
+    };
+
+    window._switchBatchAttendanceMode = (mode) => {
+      window._batchAttendanceViewMode = mode === 'daily' ? 'daily' : 'weekly';
+      try {
+        localStorage.setItem('topscore_batch_att_view_mode', window._batchAttendanceViewMode);
+      } catch (_) {}
+      if (typeof window._rerenderBatchAttendanceFast === 'function') {
+        window._rerenderBatchAttendanceFast(window._batchAttendanceViewMode, window._batchAttendanceDailyClassId);
+        return;
+      }
+      renderStudents(area, { isAlumniPanel });
+    };
+
+    window._switchBatchAttendanceDailyClass = (clsId) => {
+      window._batchAttendanceDailyClassId = clsId || null;
+      try {
+        if (clsId) localStorage.setItem('topscore_batch_att_daily_class_id', clsId);
+        else localStorage.removeItem('topscore_batch_att_daily_class_id');
+      } catch (_) {}
+      if (typeof window._rerenderBatchAttendanceFast === 'function') {
+        window._rerenderBatchAttendanceFast(window._batchAttendanceViewMode, window._batchAttendanceDailyClassId);
+        return;
       }
       renderStudents(area, { isAlumniPanel });
     };
@@ -1719,30 +1791,31 @@ export async function renderStudents(area, options = {}) {
           localStorage.setItem('topscore_student_attendance_page', String(window._attendancePage || 1));
         } catch (_) {}
       } else if (tabId === 'inactive' || tabId === 'hold_inactive') {
+        window._studentRosterTab = 'data';
         window._filterBatchStatus = 'inactive';
       } else if (tabId === 'all') {
+        window._studentRosterTab = 'data';
         window._filterBatchStatus = 'all';
       }
       try {
         localStorage.setItem('topscore_student_roster_tab', window._studentRosterTab || 'data');
-        localStorage.setItem('topscore_student_roster_status', window._filterBatchStatus || 'active');
       } catch (_) {}
       renderStudents(area, { isAlumniPanel });
     };
-    window._switchStudentRosterStatus = window._switchStudentRosterTab;
 
     if (window.setTopbarTabs) {
+      const activeTopTab = (window._filterBatchStatus === 'inactive' || window._filterBatchStatus === 'all')
+        ? 'data'
+        : (window._studentRosterTab || 'data');
       const topTabs = [
-        { id: 'data', icon: getSvgIcon('user', 14), label: 'Students Data', val: activeCount, valColor: 'var(--clr-accent-1, #38bdf8)' },
-        { id: 'raport', icon: getSvgIcon('award', 14), label: "Student's Raport", val: activeCount, valColor: 'var(--grade-b)' },
-        { id: 'attendance', icon: getSvgIcon('clock', 14), label: 'Batch Attendance', val: activeCount, valColor: 'var(--primary-tactical, #38bdf8)' },
+        { id: 'data', icon: getSvgIcon('user', 14), label: 'Students', val: activeCount, valColor: 'var(--clr-accent-1, #38bdf8)' },
+        { id: 'raport', icon: getSvgIcon('award', 14), label: 'Grade', val: activeCount, valColor: 'var(--grade-b)' },
+        { id: 'attendance', icon: getSvgIcon('clock', 14), label: 'Attendance', val: activeCount, valColor: 'var(--primary-tactical, #38bdf8)' },
         ...(isCampProgram ? [
-          { id: 'final-exam', icon: getSvgIcon('check-circle', 14), label: 'Final Exam', val: activeCount, valColor: 'var(--primary-tactical, #38bdf8)' }
-        ] : []),
-        { id: 'inactive', icon: getSvgIcon('alert-circle', 14), label: 'Inactive', val: inactiveCount, valColor: 'var(--grade-e)' },
-        { id: 'all', icon: getSvgIcon('users', 14), label: 'All Students', val: totalCount, valColor: '#94a3b8' }
+          { id: 'final-exam', icon: getSvgIcon('check-circle', 14), label: 'Final Exam', val: activeCount, valColor: 'var(--grade-star, #a855f7)' }
+        ] : [])
       ];
-      window.setTopbarTabs(topTabs, currentTabId, 'window._switchStudentRosterTab');
+      window.setTopbarTabs(topTabs, activeTopTab, 'window._switchStudentRosterTab');
     }
   }
 
@@ -1775,7 +1848,7 @@ export async function renderStudents(area, options = {}) {
       </div>
     ` : ''}
 
-    <div id="student-grid-container" style="flex:1 1 0; min-height:0; margin-bottom:10px; display:flex; flex-direction:column;"></div>
+    <div id="student-grid-container" style="flex:1 1 0; min-height:0; display:flex; flex-direction:column;"></div>
 
   `;
 
@@ -1961,6 +2034,51 @@ export async function renderStudents(area, options = {}) {
   }
   window._flushPendingStudentEdits = flushPendingStudentEdits;
 
+  function buildRosterViewSwitcherHtml() {
+    if (isAlumniPanel) return '';
+    const statusVal = window._filterBatchStatus === 'inactive'
+      ? 'inactive'
+      : (window._filterBatchStatus === 'all' ? 'all' : 'data');
+    const activeView = (statusVal === 'inactive' || statusVal === 'all')
+      ? 'data'
+      : (window._studentRosterTab || 'data');
+
+    if (activeView === 'data') {
+      const rc = window._rosterCounts || { active: 0, inactive: 0, total: 0 };
+      return `
+        <select id="select-roster-status-filter" onchange="if(typeof window._switchStudentRosterTab==='function')window._switchStudentRosterTab(this.value);" style="height:30px;min-height:30px;max-height:30px;background:#0b1324;color:#f8fafc;border:1px solid #334155;border-radius:4px;padding:0 10px;font-size:12px;font-weight:700;cursor:pointer;margin-right:8px;" title="Filter student status">
+          <option value="data" style="background:#0f172a;color:#f8fafc;" ${statusVal === 'data' ? 'selected' : ''}>Active (${rc.active})</option>
+          <option value="inactive" style="background:#0f172a;color:#f8fafc;" ${statusVal === 'inactive' ? 'selected' : ''}>Inactive (${rc.inactive})</option>
+          <option value="all" style="background:#0f172a;color:#f8fafc;" ${statusVal === 'all' ? 'selected' : ''}>All Students (${rc.total})</option>
+        </select>
+      `;
+    }
+
+    if (activeView === 'raport' && isCampProgram) {
+      return `
+        <div class="raport-page-switcher desk-level-switcher" style="margin-right:8px;">
+          <span class="desk-level-label">STEP:</span>
+          <button type="button" class="desk-lvl-btn lvl-1 ${window._raportPage === 1 ? 'active' : ''}" onclick="event.stopPropagation();if(typeof window._switchRaportPage==='function')window._switchRaportPage(1);" title="1st Step Grade (5 Classes)">1st</button>
+          <button type="button" class="desk-lvl-btn lvl-2 ${window._raportPage === 2 ? 'active' : ''}" onclick="event.stopPropagation();if(typeof window._switchRaportPage==='function')window._switchRaportPage(2);" title="2nd Step Grade (5 Classes)">2nd</button>
+          <button type="button" class="desk-lvl-btn lvl-3 ${window._raportPage === 3 ? 'active' : ''}" onclick="event.stopPropagation();if(typeof window._switchRaportPage==='function')window._switchRaportPage(3);" title="3rd Step Grade (5 Classes)">3rd</button>
+        </div>
+      `;
+    }
+
+    if (activeView === 'attendance' && isCampProgram) {
+      return `
+        <div class="attendance-page-switcher desk-level-switcher" style="margin-right:8px;">
+          <span class="desk-level-label">STEP:</span>
+          <button type="button" class="desk-lvl-btn lvl-1 ${window._attendancePage === 1 ? 'active' : ''}" onclick="event.stopPropagation();if(typeof window._switchAttendancePage==='function')window._switchAttendancePage(1);" title="1st Step Attendance">1st</button>
+          <button type="button" class="desk-lvl-btn lvl-2 ${window._attendancePage === 2 ? 'active' : ''}" onclick="event.stopPropagation();if(typeof window._switchAttendancePage==='function')window._switchAttendancePage(2);" title="2nd Step Attendance">2nd</button>
+          <button type="button" class="desk-lvl-btn lvl-3 ${window._attendancePage === 3 ? 'active' : ''}" onclick="event.stopPropagation();if(typeof window._switchAttendancePage==='function')window._switchAttendancePage(3);" title="3rd Step Attendance">3rd</button>
+        </div>
+      `;
+    }
+
+    return '';
+  }
+
   // ── Canonical Bottom Infobar (single sub-panel, always visible) ──────────────
   function syncStudentRosterBottomInfobar() {
     if (typeof window.setBottomInfobar !== 'function') return;
@@ -1970,26 +2088,8 @@ export async function renderStudents(area, options = {}) {
 
     const isRaportTabActive = (window._studentRosterTab === 'raport');
     const isFinalExamActive = (window._studentRosterTab === 'final-exam');
-    const isAttendanceTabActive = (window._studentRosterTab === 'attendance');
 
-    let levelSwitcherHtml = '';
-    if (isRaportTabActive && isCampProgram) {
-      levelSwitcherHtml = `
-      <div class="raport-page-switcher" style="display:inline-flex;align-items:stretch;height:30px;background:#0b1324;border:1px solid #334155;border-radius:6px;overflow:hidden;box-sizing:border-box;margin-right:8px;">
-        <span style="font-size: 12px;font-weight:800;color:var(--primary-tactical, #38bdf8);letter-spacing:0.05em;display:flex;align-items:center;padding:0 8px;border-right:1px solid #334155;background:rgba(255,255,255,0.02);">REPORT:</span>
-        <button type="button" class="btn btn-sm" onclick="event.stopPropagation();if(typeof window._switchRaportPage==='function')window._switchRaportPage(1);" style="border:none;border-right:1px solid #334155;border-radius:0;height:100%;padding:0 10px;font-size:12px;font-weight:900;cursor:pointer;transition:all 0.15s ease;display:flex;align-items:center;justify-content:center;${window._raportPage === 1 ? 'background:var(--grade-b, #95ff00);color:#090d16;box-shadow:inset 0 0 4px rgba(0,0,0,0.2);' : 'background:transparent;color:var(--admin-text-muted, #94a3b8);'}" title="1st Level Raport (5 Classes)">1st</button>
-        <button type="button" class="btn btn-sm" onclick="event.stopPropagation();if(typeof window._switchRaportPage==='function')window._switchRaportPage(2);" style="border:none;border-right:1px solid #334155;border-radius:0;height:100%;padding:0 10px;font-size:12px;font-weight:900;cursor:pointer;transition:all 0.15s ease;display:flex;align-items:center;justify-content:center;${window._raportPage === 2 ? 'background:var(--grade-b, #95ff00);color:#090d16;box-shadow:inset 0 0 4px rgba(0,0,0,0.2);' : 'background:transparent;color:var(--admin-text-muted, #94a3b8);'}" title="2nd Level Raport (5 Classes)">2nd</button>
-        <button type="button" class="btn btn-sm" onclick="event.stopPropagation();if(typeof window._switchRaportPage==='function')window._switchRaportPage(3);" style="border:none;border-radius:0;height:100%;padding:0 10px;font-size:12px;font-weight:900;cursor:pointer;transition:all 0.15s ease;display:flex;align-items:center;justify-content:center;${window._raportPage === 3 ? 'background:var(--grade-b, #95ff00);color:#090d16;box-shadow:inset 0 0 4px rgba(0,0,0,0.2);' : 'background:transparent;color:var(--admin-text-muted, #94a3b8);'}" title="3rd Level Raport (5 Classes)">3rd</button>
-      </div>`;
-    } else if (isAttendanceTabActive && isCampProgram) {
-      levelSwitcherHtml = `
-      <div class="attendance-page-switcher" style="display:inline-flex;align-items:stretch;height:30px;background:#0b1324;border:1px solid #334155;border-radius:6px;overflow:hidden;box-sizing:border-box;margin-right:8px;">
-        <span style="font-size: 12px;font-weight:800;color:var(--primary-tactical, #38bdf8);letter-spacing:0.05em;display:flex;align-items:center;padding:0 8px;border-right:1px solid #334155;background:rgba(255,255,255,0.02);">ATTENDANCE:</span>
-        <button type="button" class="btn btn-sm" onclick="event.stopPropagation();if(typeof window._switchAttendancePage==='function')window._switchAttendancePage(1);" style="border:none;border-right:1px solid #334155;border-radius:0;height:100%;padding:0 10px;font-size:12px;font-weight:900;cursor:pointer;transition:all 0.15s ease;display:flex;align-items:center;justify-content:center;${window._attendancePage === 1 ? 'background:var(--primary-tactical, #38bdf8);color:#090d16;box-shadow:inset 0 0 4px rgba(0,0,0,0.2);' : 'background:transparent;color:var(--admin-text-muted, #94a3b8);'}" title="1st Level Attendance">1st</button>
-        <button type="button" class="btn btn-sm" onclick="event.stopPropagation();if(typeof window._switchAttendancePage==='function')window._switchAttendancePage(2);" style="border:none;border-right:1px solid #334155;border-radius:0;height:100%;padding:0 10px;font-size:12px;font-weight:900;cursor:pointer;transition:all 0.15s ease;display:flex;align-items:center;justify-content:center;${window._attendancePage === 2 ? 'background:var(--primary-tactical, #38bdf8);color:#090d16;box-shadow:inset 0 0 4px rgba(0,0,0,0.2);' : 'background:transparent;color:var(--admin-text-muted, #94a3b8);'}" title="2nd Level Attendance">2nd</button>
-        <button type="button" class="btn btn-sm" onclick="event.stopPropagation();if(typeof window._switchAttendancePage==='function')window._switchAttendancePage(3);" style="border:none;border-radius:0;height:100%;padding:0 10px;font-size:12px;font-weight:900;cursor:pointer;transition:all 0.15s ease;display:flex;align-items:center;justify-content:center;${window._attendancePage === 3 ? 'background:var(--primary-tactical, #38bdf8);color:#090d16;box-shadow:inset 0 0 4px rgba(0,0,0,0.2);' : 'background:transparent;color:var(--admin-text-muted, #94a3b8);'}" title="3rd Level Attendance">3rd</button>
-      </div>`;
-    }
+    const levelSwitcherHtml = buildRosterViewSwitcherHtml();
 
     const leftHtml = `<div style="display:inline-flex;align-items:center;gap:8px;font-size: 12px;color:var(--admin-text-muted, #94a3b8);font-weight:600;">
       ${levelSwitcherHtml}
@@ -2116,19 +2216,6 @@ export async function renderStudents(area, options = {}) {
         }
       };
     }
-    const graduateAlumniBtn = document.getElementById('btn-graduate-alumni-roster');
-    if (graduateAlumniBtn) {
-      graduateAlumniBtn.onclick = () => {
-        const alumniModalFn = typeof openQuickAlumniGraduateModal === 'function' ? openQuickAlumniGraduateModal : window.openQuickAlumniGraduateModal;
-        if (typeof alumniModalFn === 'function') {
-          alumniModalFn({
-            students: filteredGridData || [],
-            onSaved: () => renderStudents(area, { isAlumniPanel })
-          });
-        }
-      };
-    }
-
     const promoteAllBtn = document.getElementById('btn-promote-all-eligible');
     if (promoteAllBtn) {
       promoteAllBtn.onclick = () => {
@@ -2390,20 +2477,22 @@ export async function renderStudents(area, options = {}) {
               </div>
               <span class="text-xs text-muted">${(rec.details || []).filter(r => r.isExam && r.is_completed).length} / ${(rec.details || []).filter(r => r.isExam).length} Completed</span>
             </div>
-            <table class="table-wrap" style="width:100%;">
-              <thead>
-                <tr>
-                  <th class="text-left" style="padding:8px 10px;">EXAM TITLE</th>
-                  <th class="text-center" style="padding:8px 10px;width:120px;">LEVEL</th>
-                  <th class="text-center" style="padding:8px 10px;width:120px;">STATUS</th>
-                  <th class="text-center" style="padding:8px 10px;width:110px;">EXAM RESULT</th>
-                  <th class="text-center" style="padding:8px 10px;width:160px;">ACTION / REMEDIAL</th>
-                </tr>
-              </thead>
-              <tbody>
-                ${examRows || '<tr><td colspan="5" class="text-center text-muted p-4">No weekly exams assigned.</td></tr>'}
-              </tbody>
-            </table>
+            <div class="table-wrap" style="max-height:240px;overflow-y:auto;">
+              <table class="data-table" style="width:100%;">
+                <thead>
+                  <tr>
+                    <th class="text-left" style="padding:8px 10px;">EXAM TITLE</th>
+                    <th class="text-center" style="padding:8px 10px;width:120px;">LEVEL</th>
+                    <th class="text-center" style="padding:8px 10px;width:120px;">STATUS</th>
+                    <th class="text-center" style="padding:8px 10px;width:110px;">EXAM RESULT</th>
+                    <th class="text-center" style="padding:8px 10px;width:160px;">ACTION / REMEDIAL</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${examRows || '<tr><td colspan="5" class="text-center text-muted p-4">No weekly exams assigned.</td></tr>'}
+                </tbody>
+              </table>
+            </div>
           </div>
 
           <!-- 2. Daily Tasks Section (Practice & Curriculum Pacing) -->
@@ -2415,20 +2504,22 @@ export async function renderStudents(area, options = {}) {
               </div>
               <span class="text-xs text-muted">${(rec.details || []).filter(r => !r.isExam && r.is_completed).length} / ${(rec.details || []).filter(r => !r.isExam).length} Completed</span>
             </div>
-            <table class="table-wrap" style="width:100%;">
-              <thead>
-                <tr>
-                  <th class="text-left" style="padding:8px 10px;">TASK TITLE</th>
-                  <th class="text-center" style="padding:8px 10px;width:120px;">LEVEL</th>
-                  <th class="text-center" style="padding:8px 10px;width:120px;">STATUS</th>
-                  <th class="text-center" style="padding:8px 10px;width:110px;">TASK RATE</th>
-                  <th class="text-center" style="padding:8px 10px;width:160px;">ACTION / REMEDIAL</th>
-                </tr>
-              </thead>
-              <tbody>
-                ${taskRows || '<tr><td colspan="5" class="text-center text-muted p-4">No daily tasks assigned.</td></tr>'}
-              </tbody>
-            </table>
+            <div class="table-wrap" style="max-height:240px;overflow-y:auto;">
+              <table class="data-table" style="width:100%;">
+                <thead>
+                  <tr>
+                    <th class="text-left" style="padding:8px 10px;">TASK TITLE</th>
+                    <th class="text-center" style="padding:8px 10px;width:120px;">LEVEL</th>
+                    <th class="text-center" style="padding:8px 10px;width:120px;">STATUS</th>
+                    <th class="text-center" style="padding:8px 10px;width:110px;">TASK RATE</th>
+                    <th class="text-center" style="padding:8px 10px;width:160px;">ACTION / REMEDIAL</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${taskRows || '<tr><td colspan="5" class="text-center text-muted p-4">No daily tasks assigned.</td></tr>'}
+                </tbody>
+              </table>
+            </div>
           </div>
         </div>
         <div class="modal-footer" style="height:60px;min-height:60px;max-height:60px;padding:10px 20px;display:flex;align-items:center;justify-content:flex-start;border-top:1px solid rgba(255,255,255,0.08);background:rgba(0,0,0,0.2);flex-shrink:0;">
@@ -2529,15 +2620,6 @@ export async function renderStudents(area, options = {}) {
         }
       };
     });
-  };
-
-  // ─────────────────────────────────────────────────────────────
-  // STUDENT PROFILE (RETIRED PER USER DIRECTIVE -> OFFICIAL A4 DOSSIER)
-  // Per user directive: The dark tactical profile popup is retired;
-  // the single authoritative report is the A4 printable Dossier.
-  // ─────────────────────────────────────────────────────────────
-  window.showStudentProfileModal = async function(studentId) {
-    return window.showStudentDossierModal(studentId);
   };
 
   // ─────────────────────────────────────────────────────────────
@@ -2901,18 +2983,31 @@ export async function renderStudents(area, options = {}) {
     );
 
     // Build academicMap (key: "step_level:subject_code:EX1..EX4|PT|PRACTICE")
-    const normSlot = (k) => {
+    const normSlot = (k, subjectCode = '') => {
       const u = String(k || '').trim().toUpperCase();
-      if (u === 'W1' || u === 'U1') return 'EX1';
-      if (u === 'W2' || u === 'U2') return 'EX2';
-      if (u === 'W3' || u === 'U3') return 'EX3';
-      if (u === 'W4') return 'EX4';
+      const subj = String(subjectCode || '').trim().toUpperCase();
+      const isPeriodicUSubj = ['GRAMMAR', 'SPEAKING', 'BASIC', 'GFS', 'PRONUNCIATION'].includes(subj);
+      if (u === 'U1') return 'EX1';
+      if (u === 'U2') return 'EX2';
+      if (u === 'U3') return 'EX3';
+      if (!isPeriodicUSubj) {
+        if (u === 'W1') return 'EX1';
+        if (u === 'W2') return 'EX2';
+        if (u === 'W3') return 'EX3';
+        if (u === 'W4') return 'EX4';
+      }
       return u;
     };
     const academicMap = rec.academicMap || new Map();
     if (studentAcademicGrades && studentAcademicGrades.length > 0) {
       studentAcademicGrades.forEach(item => {
-        academicMap.set(`${item.step_level}:${item.subject_code}:${normSlot(item.exam_key)}`, item);
+        if (
+          Number(item.step_level) === 3 &&
+          String(item.subject_code || '').trim().toUpperCase() === 'VOCABULARY' &&
+          /^W[1-4]$/i.test(String(item.exam_key || '').trim()) &&
+          item.target_score != null && Number(item.target_score) <= 6
+        ) return;
+        academicMap.set(`${item.step_level}:${item.subject_code}:${normSlot(item.exam_key, item.subject_code)}`, item);
       });
       rec.academicMap = academicMap;
     }
@@ -2987,7 +3082,7 @@ export async function renderStudents(area, options = {}) {
         // Step Average & Predicate (Basic English [Step 1] & GFS [Step 2] excluded from final grading formula)
         const validNAs = (stepNum === 3 ? [naVocab, naStory, naGram, naFourth, naSpeak] : [naVocab, naStory, naGram, naSpeak]).filter(v => typeof v === 'number');
         const stepAvg = validNAs.length > 0 ? Math.round((validNAs.reduce((a, b) => a + b, 0) / validNAs.length) * 100) / 100 : null;
-        const predicate = stepAvg != null ? (typeof getCertificatePredicate === 'function' ? getCertificatePredicate(stepAvg) : (stepAvg >= 90 ? 'EXCELLENT' : stepAvg >= 80 ? 'VERY GOOD' : stepAvg >= 70 ? 'GOOD' : stepAvg >= 60 ? 'ENOUGH' : 'LESS')) : '—';
+        const predicate = stepAvg != null ? getCertificatePredicate(stepAvg) : '—';
 
         rec.stepSummaries[stepNum] = {
           naVocab,
@@ -3017,7 +3112,7 @@ export async function renderStudents(area, options = {}) {
       const sObj = rec.stepSummaries?.[stepNum] || {};
       const stepAvg = sObj.stepAvg;
       const predicate = sObj.predicate || '—';
-      const predColor = predicate === 'EXCELLENT' ? 'var(--grade-star, #a855f7)' : (predicate === 'VERY GOOD' ? 'var(--grade-a, #00c000)' : (predicate === 'GOOD' ? '#95ff00' : (predicate === 'ENOUGH' ? 'var(--grade-c, #ffff00)' : '#ff2d87')));
+      const predColor = predicate === 'EXCELLENT' ? 'var(--grade-a, #00c000)' : (predicate === 'VERY GOOD' ? 'var(--grade-b, #95ff00)' : (predicate === 'GOOD' ? 'var(--grade-c, #ffff00)' : (predicate === 'ENOUGH' ? 'var(--grade-d, #ff8c00)' : 'var(--grade-e, #ff0000)')));
 
       const fourthSubjCode = stepNum === 1 ? 'BASIC' : (stepNum === 2 ? 'GFS' : 'PRONUNCIATION');
       const fourthSubjName = stepNum === 1 ? 'Basic English' : (stepNum === 2 ? 'Grammar for Speaking' : 'Pronunciation');
@@ -3366,7 +3461,7 @@ export async function renderStudents(area, options = {}) {
             ${validSummarySteps.map(st => {
               const sObj = recSummaries[st];
               const ord = st === 1 ? '1st' : st === 2 ? '2nd' : '3rd';
-              const pColor = sObj.predicate === 'EXCELLENT' ? 'var(--grade-star, #a855f7)' : (sObj.predicate === 'VERY GOOD' ? 'var(--grade-a, #00c000)' : (sObj.predicate === 'GOOD' ? '#95ff00' : (sObj.predicate === 'ENOUGH' ? 'var(--grade-c, #ffff00)' : '#ff2d87')));
+              const pColor = sObj.predicate === 'EXCELLENT' ? 'var(--grade-a, #00c000)' : (sObj.predicate === 'VERY GOOD' ? 'var(--grade-b, #95ff00)' : (sObj.predicate === 'GOOD' ? 'var(--grade-c, #ffff00)' : (sObj.predicate === 'ENOUGH' ? 'var(--grade-d, #ff8c00)' : 'var(--grade-e, #ff0000)')));
               return `
                 <div style="background:#ffffff;border:1px solid #e2e8f0;border-radius:6px;padding:10px;display:flex;flex-direction:column;gap:6px;box-shadow:0 1px 3px rgba(0,0,0,0.04);">
                   <span style="font-size:12px;font-weight:700;color:#64748b;text-transform:uppercase;">${ord} Step Average</span>
@@ -3578,7 +3673,7 @@ export async function renderStudents(area, options = {}) {
             <!-- Grading Legend Scale -->
             <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:6px; padding:10px 10px; font-size: 12px; color:#475569;">
               <strong style="color:#0f172a; margin-right:8px;">Grading Scale:</strong>
-              <span>96 – 100: <strong>EXCELLENT</strong> &bull; 90 – 95: <strong>VERY GOOD</strong> &bull; 80 – 89: <strong>GOOD</strong> &bull; 60 – 79: <strong>ENOUGH</strong> (Passing Grade C) &bull; &lt; 60: <strong>LESS</strong> (Remedial Required)</span>
+              <span>87 – 100: <strong>EXCELLENT</strong> &bull; 74 – 86: <strong>VERY GOOD</strong> &bull; 60 – 73: <strong>GOOD</strong> (Passing Standard C) &bull; 30 – 59: <strong>ENOUGH</strong> &bull; &lt; 30: <strong>LESS</strong></span>
             </div>
 
           </div>
@@ -3971,8 +4066,8 @@ export async function renderStudents(area, options = {}) {
               }
             });
             const newStepAvg = naVals.length > 0 ? Math.round((naVals.reduce((a, b) => a + b, 0) / naVals.length) * 100) / 100 : null;
-            const newPred = newStepAvg != null ? (typeof getCertificatePredicate === 'function' ? getCertificatePredicate(newStepAvg) : (newStepAvg >= 90 ? 'EXCELLENT' : newStepAvg >= 80 ? 'VERY GOOD' : newStepAvg >= 70 ? 'GOOD' : newStepAvg >= 60 ? 'ENOUGH' : 'LESS')) : '—';
-            const newPredColor = newPred === 'EXCELLENT' ? 'var(--grade-star, #a855f7)' : (newPred === 'VERY GOOD' ? 'var(--grade-a, #00c000)' : (newPred === 'GOOD' ? '#95ff00' : (newPred === 'ENOUGH' ? 'var(--grade-c, #ffff00)' : '#ff2d87')));
+            const newPred = newStepAvg != null ? getCertificatePredicate(newStepAvg) : '—';
+            const newPredColor = newPred === 'EXCELLENT' ? 'var(--grade-a, #00c000)' : (newPred === 'VERY GOOD' ? 'var(--grade-b, #95ff00)' : (newPred === 'GOOD' ? 'var(--grade-c, #ffff00)' : (newPred === 'ENOUGH' ? 'var(--grade-d, #ff8c00)' : 'var(--grade-e, #ff0000)')));
 
             const headerAvg = stepContainer.querySelector('.step-header-avg');
             if (headerAvg) headerAvg.textContent = newStepAvg != null ? `${Math.round(newStepAvg)}%` : '—';
@@ -4428,26 +4523,111 @@ export async function renderStudents(area, options = {}) {
     };
   }
 
-  if (window._studentRosterTab === 'attendance') {
+  if (!isAlumniPanel && currentBatchStatus === 'active' && window._studentRosterTab === 'attendance') {
+    const attLvl = isCampProgram ? (window._attendancePage || 1) : 0;
     let attendanceClasses = [];
     if (isCampProgram) {
-      const attLvl = window._attendancePage || 1;
       const targetSpecs = CAMP_ATTENDANCE_CLASSES_BY_LEVEL[attLvl] || CAMP_ATTENDANCE_CLASSES_BY_LEVEL[1];
       attendanceClasses = targetSpecs.map(spec => findCampAttendanceClass(attLvl, spec));
+    } else {
+      attendanceClasses = (allClasses || []).filter(c =>
+        c.is_active !== false && (!currentProgramId || !c.program_id || c.program_id === currentProgramId)
+      );
     }
 
-    await renderBatchAttendance(gridContainer, {
-      batchId: window._filterBatchId,
-      batchName: window._filterBatchName || currentProgram?.name || 'Batch',
-      programId: currentProgramId,
-      levelNumber: isCampProgram ? (window._attendancePage || 1) : 0,
-      students: filteredGridData,
-      batchClasses: attendanceClasses,
-      allClasses,
-      allBatches,
-      allLevels,
-      classesMap
-    });
+    const viewMode = window._batchAttendanceViewMode === 'daily' ? 'daily' : 'weekly';
+    const selectableDailyClasses = attendanceClasses.filter(c => c && c.id && !String(c.id).startsWith('camp_'));
+    const dailyOptionsList = selectableDailyClasses.length > 0 ? selectableDailyClasses : attendanceClasses;
+    let selectedDailyClass = dailyOptionsList.find(c => c.id === window._batchAttendanceDailyClassId) || dailyOptionsList[0] || null;
+    if (selectedDailyClass && window._batchAttendanceDailyClassId !== selectedDailyClass.id) {
+      window._batchAttendanceDailyClassId = selectedDailyClass.id;
+    }
+
+    const batchMapObj = Object.fromEntries((allBatches || []).map(b => [b.id, b]));
+    const levelMapObj = Object.fromEntries(levelsMap.entries());
+    const batchLabel = window._filterBatchName || currentProgram?.name || 'Batch';
+
+    const renderAttendanceModeContent = async (modeArg, dailyClsArg) => {
+      const mode = modeArg === 'daily' ? 'daily' : 'weekly';
+      const dailyCls = dailyOptionsList.find(c => c.id === dailyClsArg) || dailyOptionsList[0] || null;
+      if (dailyCls && window._batchAttendanceDailyClassId !== dailyCls.id) {
+        window._batchAttendanceDailyClassId = dailyCls.id;
+      }
+
+      if (mode === 'daily' && dailyCls) {
+        await renderClassMeetingsAttendance(gridContainer, {
+          classId: dailyCls.id,
+          className: dailyCls.name,
+          currentClass: dailyCls,
+          batchId: window._filterBatchId || null,
+          activeBatchStudents: filteredGridData,
+          allBatches,
+          allLevels,
+          batchMap: batchMapObj,
+          levelMap: levelMapObj,
+          showPic: false,
+          skipInfobar: true
+        });
+      } else {
+        await renderBatchAttendance(gridContainer, {
+          batchId: window._filterBatchId,
+          batchName: batchLabel,
+          programId: currentProgramId,
+          levelNumber: attLvl,
+          students: filteredGridData,
+          batchClasses: attendanceClasses,
+          allClasses,
+          allBatches,
+          allLevels,
+          batchMap: batchMapObj,
+          levelMap: levelMapObj,
+          skipInfobar: true
+        });
+      }
+
+      if (typeof window.setBottomInfobar === 'function') {
+        const viewSwitcherHtml = buildRosterViewSwitcherHtml();
+        const viewToggleHtml = `
+          <div class="attendance-mode-switcher desk-level-switcher">
+            <button type="button" class="desk-lvl-btn lvl-3 ${mode === 'weekly' ? 'active' : ''}" onclick="event.stopPropagation();if(typeof window._switchBatchAttendanceMode==='function')window._switchBatchAttendanceMode('weekly');" title="Weekly Attendance Recap (Week 1–4)">Weekly</button>
+            <button type="button" class="desk-lvl-btn lvl-3 ${mode === 'daily' ? 'active' : ''}" onclick="event.stopPropagation();if(typeof window._switchBatchAttendanceMode==='function')window._switchBatchAttendanceMode('daily');" title="Daily Meeting Matrix (Edit M1–M20/24)">Daily</button>
+          </div>
+        `;
+
+        const dailyClassSelectHtml = (mode === 'daily' && dailyOptionsList.length > 0) ? `
+          <select id="select-batch-att-daily-class" onchange="if(typeof window._switchBatchAttendanceDailyClass==='function')window._switchBatchAttendanceDailyClass(this.value);" style="height:30px;min-height:30px;max-height:30px;background:#0b1324;color:#f8fafc;border:1px solid #38bdf8;border-radius:4px;padding:0 10px;font-size:12px;font-weight:700;cursor:pointer;">
+            ${dailyOptionsList.map(c => `<option value="${escapeHtml(c.id)}" style="background:#0f172a;color:#f8fafc;" ${dailyCls && c.id === dailyCls.id ? 'selected' : ''}>${escapeHtml(c.name)}</option>`).join('')}
+          </select>
+        ` : '';
+
+        const leftHtml = `
+          <div style="display:inline-flex;align-items:center;gap:8px;font-size:12px;color:var(--admin-text-muted, #94a3b8);font-weight:600;white-space:nowrap;">
+            ${viewSwitcherHtml}
+            ${viewToggleHtml}
+            ${dailyClassSelectHtml}
+          </div>
+        `;
+
+        const rightHtml = mode === 'daily' ? `
+          <div style="display:inline-flex;align-items:center;gap:10px;font-size:12px;color:var(--admin-text-muted, #94a3b8);">
+            <span style="display:inline-flex;align-items:center;gap:4px;"><span class="att-cell-badge badge-p" style="width:18px;height:20px;font-size:12px;">P</span> Present</span>
+            <span style="display:inline-flex;align-items:center;gap:4px;"><span class="att-cell-badge badge-e" style="width:18px;height:20px;font-size:12px;">E</span> Excused</span>
+            <span style="display:inline-flex;align-items:center;gap:4px;"><span class="att-cell-badge badge-s" style="width:18px;height:20px;font-size:12px;">S</span> Sick</span>
+            <span style="display:inline-flex;align-items:center;gap:4px;"><span class="att-cell-badge badge-a" style="width:18px;height:20px;font-size:12px;">A</span> Absent</span>
+          </div>
+        ` : `
+          <div style="display:inline-flex;align-items:center;gap:10px;font-size:12px;color:var(--admin-text-muted, #94a3b8);">
+            <span style="display:inline-flex;align-items:center;gap:4px;"><span style="color:var(--grade-a, #00c000);font-weight:700;">●</span> Full</span>
+            <span style="display:inline-flex;align-items:center;gap:4px;"><span style="color:var(--grade-c, #ffff00);font-weight:700;">●</span> Partial</span>
+            <span style="display:inline-flex;align-items:center;gap:4px;"><span style="color:var(--grade-e, #ff0000);font-weight:700;">●</span> Missed</span>
+          </div>
+        `;
+        window.setBottomInfobar(leftHtml, rightHtml, '');
+      }
+    };
+
+    window._rerenderBatchAttendanceFast = renderAttendanceModeContent;
+    await renderAttendanceModeContent(viewMode, window._batchAttendanceDailyClassId);
     return;
   }
 
@@ -4502,12 +4682,18 @@ export async function renderStudents(area, options = {}) {
     const vocabPtMax = sNum === 1 ? 30 : 50;
     const vocabMinMap = sNum === 1
       ? { W1: 60, W2: 120, W3: 180, W4: 240 }
-      : (sNum === 2 ? { W1: 75, W2: 155, W3: 235, W4: 315 } : { W1: 90, W2: 215, W3: 340, W4: 415 });
+      : (sNum === 2 ? { W1: 75, W2: 155, W3: 235, W4: 315 } : { W1: 140, W2: 280, W3: 420, W4: 560 });
     const vocabMaxMap = sNum === 1
       ? { W1: 90, W2: 210, W3: 300, W4: 450 }
-      : (sNum === 2 ? { W1: 120, W2: 280, W3: 440, W4: 600 } : { W1: 150, W2: 400, W3: 650, W4: 800 });
+      : (sNum === 2 ? { W1: 120, W2: 280, W3: 440, W4: 600 } : { W1: 200, W2: 400, W3: 600, W4: 800 });
     const spkExamMin = sNum === 1 ? 10 : (sNum === 2 ? 12 : 15);
     const spkKeys = sNum === 1 ? ['U1', 'U2', 'PRACTICE'] : (sNum === 2 ? ['U1', 'U2'] : ['U1', 'U2', 'U3']);
+    const fmtPassLabel = (minVal, maxVal) => {
+      const minStr = minVal != null ? String(minVal) : '—';
+      const maxStr = maxVal != null ? String(maxVal) : '—';
+      return `<div class="datagrid-sub-sub-split" style="display:grid;grid-template-columns:1fr 1fr;align-items:stretch;height:100%;width:100%;font-variant-numeric:tabular-nums;"><span style="display:flex;align-items:center;justify-content:center;${minVal == null ? 'color:var(--admin-text-muted, #94a3b8) !important;' : ''}border-right:1px solid rgba(255,255,255,0.18);padding:0 2px;">${minStr}</span><span style="display:flex;align-items:center;justify-content:center;${maxVal == null ? 'color:var(--admin-text-muted, #94a3b8) !important;' : ''}padding:0 2px;">${maxStr}</span></div>`;
+    };
+    const getPassAwareScoreColor = (rawScore, minVal, maxVal) => getDynamicScoreColor(rawScore, minVal, maxVal);
 
     const cols = [];
 
@@ -4517,18 +4703,17 @@ export async function renderStudents(area, options = {}) {
       label: 'PT',
       shortLabel: 'PT',
       microLabel: 'PT',
-      ...(sNum !== 3 ? { subSubLabel: `${vocabPtMax}` } : {}),
-      headerTitle: `Vocabulary Placement Test (Target ${vocabPtMax} wds)`,
+      subSubLabel: fmtPassLabel(null, vocabPtMax),
+      headerTitle: `Vocabulary Placement Test (Max ${vocabPtMax} wds)`,
       sortable: true,
       align: 'center',
-      width: '48px',
-      minWidth: '44px',
+      width: '44px',
+      minWidth: '42px',
       render: (row) => {
         const itm = row.academicMap?.get(`${sNum}:VOCABULARY:PT`);
         const raw = itm?.raw_score != null ? itm.raw_score : '';
-        const pct = itm?.percentage != null ? itm.percentage : (raw !== '' ? (raw / vocabPtMax) * 100 : null);
         const displayVal = raw !== '' ? raw : '—';
-        const color = pct != null && typeof getGradeColorByScore === 'function' ? getGradeColorByScore(pct) : 'var(--clr-text-3)';
+        const color = getPassAwareScoreColor(raw, null, vocabPtMax);
         return `
           <div class="student-cell-view" style="display:flex;align-items:center;justify-content:center;">
             <span style="font-size:12px;font-weight:600;color:${color} !important;font-variant-numeric:tabular-nums;" title="Vocabulary PT: ${displayVal} / ${vocabPtMax} wds">${displayVal}</span>
@@ -4560,6 +4745,13 @@ export async function renderStudents(area, options = {}) {
         break;
       }
     }
+    const isVocabManual = (() => {
+      try {
+        const saved = JSON.parse(localStorage.getItem('topscore_class_mode_map') || '{}');
+        if (saved[vocabClassCode]) return !/^system|cbt$/i.test(saved[vocabClassCode]);
+      } catch (_) {}
+      return sNum !== 3; // Step 1 & 2 default Manual; Step 3 default CBT/System
+    })();
     const themeMap = { W1: 'A', W2: 'B', W3: 'C', W4: 'D' };
     ['EX-1', 'EX-2', 'EX-3', 'EX-4'].forEach((exLabel, idx) => {
       const wKey = `W${idx + 1}`;
@@ -4570,13 +4762,13 @@ export async function renderStudents(area, options = {}) {
         label: exLabel,
         shortLabel: exLabel,
         microLabel: exLabel,
-        ...(sNum !== 3 ? { subSubLabel: `${vocabMinMap[wKey]}/${vocabMaxMap[wKey]}` } : {}),
-        headerTitle: `Vocabulary ${exLabel} (Theme ${tc}${sNum !== 3 ? ` · Min ${vocabMinMap[wKey]} / Max ${vocabMaxMap[wKey]}` : ''})`,
+        subSubLabel: fmtPassLabel(vocabMinMap[wKey], vocabMaxMap[wKey]),
+        headerTitle: `Vocabulary ${exLabel} (Theme ${tc} · Min ${vocabMinMap[wKey]} / Max ${vocabMaxMap[wKey]} · ${Math.round((vocabMinMap[wKey] / vocabMaxMap[wKey]) * 100)}%)`,
         ...(idx === 3 ? { className: 'super-hdr-divider' } : {}),
         sortable: true,
         align: 'center',
-        width: '66px',
-        minWidth: '62px',
+        width: idx === 0 && sNum !== 3 ? '50px' : '58px',
+        minWidth: idx === 0 && sNum !== 3 ? '48px' : '56px',
         render: (row) => {
           const itm = row.academicMap?.get(`${sNum}:VOCABULARY:${exKey}`) || row.academicMap?.get(`${sNum}:VOCABULARY:${wKey}`);
           let pct = null;
@@ -4586,7 +4778,10 @@ export async function renderStudents(area, options = {}) {
           }
           if (pct == null && itm?.percentage != null) pct = itm.percentage;
 
-          let pts = itm?.raw_score != null ? Math.round(Number(itm.raw_score)) : null;
+          const isCbtPointMode = !isVocabManual || sNum === 3;
+          let pts = isCbtPointMode
+            ? (pct != null && vocabMaxMap[wKey] ? Math.round((Number(pct) / 100) * vocabMaxMap[wKey]) : null)
+            : (itm?.raw_score != null ? Math.round(Number(itm.raw_score)) : null);
           if (pts == null && pct != null && vocabMaxMap[wKey]) {
             pts = Math.round((Number(pct) / 100) * vocabMaxMap[wKey]);
           }
@@ -4595,12 +4790,31 @@ export async function renderStudents(area, options = {}) {
           }
 
           const displayVal = pts != null ? pts : '—';
-          const color = pct != null && typeof getGradeColorByScore === 'function' ? getGradeColorByScore(pct) : 'var(--clr-text-3)';
+          const color = getPassAwareScoreColor(pts, vocabMinMap[wKey], vocabMaxMap[wKey]);
+          const cellTitle = `Vocabulary ${exLabel}${isCbtPointMode ? ' (CBT)' : ''}: ${displayVal} / ${vocabMaxMap[wKey]} pts (${pct != null ? Math.round(pct) + '%' : '—'})`;
           return `
             <div class="student-cell-view" style="display:flex;align-items:center;justify-content:center;">
-              <span style="font-size:12px;font-weight:600;color:${color} !important;font-variant-numeric:tabular-nums;" title="Vocabulary ${exLabel}: ${displayVal} / ${vocabMaxMap[wKey]} pts (${pct != null ? Math.round(pct) + '%' : '—'})">${displayVal}</span>
+              <span style="font-size:12px;font-weight:600;color:${color} !important;font-variant-numeric:tabular-nums;" title="${cellTitle}">${displayVal}</span>
             </div>
-            <div class="student-inline-input text-center text-muted" style="display:none;font-size: 12px;line-height:30px;">${displayVal}</div>
+            ${isVocabManual ? `
+              <input type="number"
+                class="student-inline-input student-inline-academic-input text-center"
+                data-student-id="${row.id}"
+                data-batch-id="${row.batch_id || ''}"
+                data-step="${sNum}"
+                data-subject="VOCABULARY"
+                data-type="WEEKLY_DEPOSIT"
+                data-key="${wKey}"
+                data-target="${vocabMaxMap[wKey]}"
+                min="0"
+                max="${vocabMaxMap[wKey]}"
+                step="1"
+                value="${pts != null ? pts : ''}"
+                placeholder="—"
+                onclick="event.stopPropagation();">
+            ` : `
+              <div class="student-inline-input text-center text-muted" style="display:none;font-size: 12px;line-height:30px;">${displayVal}</div>
+            `}
           `;
         }
       });
@@ -4615,19 +4829,19 @@ export async function renderStudents(area, options = {}) {
         label: exLabel,
         shortLabel: exLabel,
         microLabel: exLabel,
-        subSubLabel: '3/5',
-        headerTitle: `Storytelling ${exLabel} (Min 3 / Max 5)`,
+        subSubLabel: fmtPassLabel(3, 5),
+        headerTitle: `Storytelling ${exLabel} (Min 3 / Max 5 · 60%)`,
         ...(idx === 3 ? { className: 'super-hdr-divider' } : {}),
         sortable: true,
         align: 'center',
-        width: '52px',
-        minWidth: '48px',
+        width: '46px',
+        minWidth: '44px',
         render: (row) => {
           const itm = row.academicMap?.get(`${sNum}:STORYTELLING:${exKey}`) || row.academicMap?.get(`${sNum}:STORYTELLING:${wKey}`);
           const raw = itm?.raw_score != null ? itm.raw_score : '';
           const pct = itm?.percentage != null ? itm.percentage : (raw !== '' ? (raw / 5) * 100 : null);
           const displayVal = raw !== '' ? raw : '—';
-          const color = pct != null && typeof getGradeColorByScore === 'function' ? getGradeColorByScore(pct) : 'var(--clr-text-3)';
+          const color = getPassAwareScoreColor(raw, 3, 5);
           return `
             <div class="student-cell-view" style="display:flex;align-items:center;justify-content:center;">
               <span style="font-size:12px;font-weight:600;color:${color} !important;font-variant-numeric:tabular-nums;" title="Storytelling ${exLabel}: ${displayVal} / 5 (${pct != null ? Math.round(pct) + '%' : '—'})">${displayVal}</span>
@@ -4658,18 +4872,18 @@ export async function renderStudents(area, options = {}) {
       label: 'PT',
       shortLabel: 'PT',
       microLabel: 'PT',
-      subSubLabel: gramPtMin != null ? `${gramPtMin}/${gramPtMax}` : `${gramPtMax}`,
+      subSubLabel: fmtPassLabel(gramPtMin, gramPtMax),
       headerTitle: `Grammar Placement Test (${gramPtMin != null ? `Min ${gramPtMin} / ` : ''}Max ${gramPtMax} pts)`,
       sortable: true,
       align: 'center',
-      width: '48px',
-      minWidth: '44px',
+      width: '44px',
+      minWidth: '42px',
       render: (row) => {
         const itm = row.academicMap?.get(`${sNum}:GRAMMAR:PT`);
         const raw = itm?.raw_score != null ? itm.raw_score : '';
         const pct = itm?.percentage != null ? itm.percentage : (raw !== '' ? (raw / gramPtMax) * 100 : null);
         const displayVal = raw !== '' ? raw : '—';
-        const color = pct != null && typeof getGradeColorByScore === 'function' ? getGradeColorByScore(pct) : 'var(--clr-text-3)';
+        const color = getPassAwareScoreColor(raw, gramPtMin, gramPtMax);
         return `
           <div class="student-cell-view" style="display:flex;align-items:center;justify-content:center;">
             <span style="font-size:12px;font-weight:600;color:${color} !important;font-variant-numeric:tabular-nums;" title="Grammar PT: ${displayVal} / ${gramPtMax} pts">${displayVal}</span>
@@ -4703,19 +4917,19 @@ export async function renderStudents(area, options = {}) {
         label: exLabel,
         shortLabel: exLabel,
         microLabel: exLabel,
-        subSubLabel: `${gMin}/${gMax}`,
-        headerTitle: `Grammar ${exLabel} (Min ${gMin} / Max ${gMax})`,
+        subSubLabel: fmtPassLabel(gMin, gMax),
+        headerTitle: `Grammar ${exLabel} (Min ${gMin} / Max ${gMax} · ${Math.round((gMin / gMax) * 100)}%)`,
         ...(idx === 1 ? { className: 'super-hdr-divider' } : {}),
         sortable: true,
         align: 'center',
-        width: '62px',
-        minWidth: '58px',
+        width: '48px',
+        minWidth: '46px',
         render: (row) => {
           const itm = row.academicMap?.get(`${sNum}:GRAMMAR:${exKey}`) || row.academicMap?.get(`${sNum}:GRAMMAR:${uKey}`);
           const raw = itm?.raw_score != null ? itm.raw_score : '';
           const pct = itm?.percentage != null ? itm.percentage : (raw !== '' ? (raw / gMax) * 100 : null);
           const displayVal = raw !== '' ? raw : '—';
-          const color = pct != null && typeof getGradeColorByScore === 'function' ? getGradeColorByScore(pct) : 'var(--clr-text-3)';
+          const color = getPassAwareScoreColor(raw, gMin, gMax);
           return `
             <div class="student-cell-view" style="display:flex;align-items:center;justify-content:center;">
               <span style="font-size:12px;font-weight:600;color:${color} !important;font-variant-numeric:tabular-nums;" title="Grammar ${exLabel}: ${displayVal} / ${gMax} (Min ${gMin})">${displayVal}</span>
@@ -4746,21 +4960,25 @@ export async function renderStudents(area, options = {}) {
       label: 'PT',
       shortLabel: 'PT',
       microLabel: 'PT',
-      subSubLabel: '5/25',
-      headerTitle: 'Speaking Placement Test (Min 5 / Max 25 pts)',
+      subSubLabel: fmtPassLabel(5, 25),
+      headerTitle: 'Speaking Placement Test (Min 5 / Max 25 pts · 20%)',
       sortable: true,
       align: 'center',
-      width: '48px',
-      minWidth: '44px',
+      width: '44px',
+      minWidth: '42px',
       render: (row) => {
-        const itm = row.academicMap?.get(`${sNum}:SPEAKING:PT`);
+        const directItm = row.academicMap?.get(`${sNum}:SPEAKING:PT`);
+        const carryOverItm = !directItm && sNum === 3
+          ? (row.academicMap?.get('2:SPEAKING:EX2') || row.academicMap?.get('2:SPEAKING:U2') || row.academicMap?.get('2:SPEAKING:EX1') || row.academicMap?.get('2:SPEAKING:U1') || row.academicMap?.get('2:SPEAKING:PT'))
+          : null;
+        const itm = directItm || carryOverItm;
         const raw = itm?.raw_score != null ? itm.raw_score : '';
         const pct = itm?.percentage != null ? itm.percentage : (raw !== '' ? (raw / 25) * 100 : null);
         const displayVal = raw !== '' ? raw : '—';
-        const color = pct != null && typeof getGradeColorByScore === 'function' ? getGradeColorByScore(pct) : 'var(--clr-text-3)';
+        const color = getPassAwareScoreColor(raw, 5, 25);
         return `
           <div class="student-cell-view" style="display:flex;align-items:center;justify-content:center;">
-            <span style="font-size:12px;font-weight:600;color:${color} !important;font-variant-numeric:tabular-nums;" title="Speaking PT: ${displayVal} / 25 pts">${displayVal}</span>
+            <span style="font-size:12px;font-weight:600;color:${color} !important;font-variant-numeric:tabular-nums;" title="Speaking PT${carryOverItm ? ' (from Step 2)' : ''}: ${displayVal} / 25 pts">${displayVal}</span>
           </div>
           <input type="number"
             class="student-inline-input student-inline-academic-input text-center"
@@ -4790,19 +5008,19 @@ export async function renderStudents(area, options = {}) {
         label: exLabel,
         shortLabel: exLabel,
         microLabel: exLabel,
-        subSubLabel: `${spkMin}/25`,
-        headerTitle: `Speaking ${exLabel} (${key}) (Min ${spkMin} / Max 25)`,
+        subSubLabel: fmtPassLabel(spkMin, 25),
+        headerTitle: `Speaking ${exLabel} (${key}) (Min ${spkMin} / Max 25 · ${Math.round((spkMin / 25) * 100)}%)`,
         ...(idx === spkKeys.length - 1 ? { className: 'super-hdr-divider' } : {}),
         sortable: true,
         align: 'center',
-        width: '52px',
-        minWidth: '48px',
+        width: '48px',
+        minWidth: '46px',
         render: (row) => {
           const itm = row.academicMap?.get(`${sNum}:SPEAKING:${exLookupKey}`) || row.academicMap?.get(`${sNum}:SPEAKING:${key}`);
           const raw = itm?.raw_score != null ? itm.raw_score : '';
           const pct = itm?.percentage != null ? itm.percentage : (raw !== '' ? (raw / 25) * 100 : null);
           const displayVal = raw !== '' ? raw : '—';
-          const color = pct != null && typeof getGradeColorByScore === 'function' ? getGradeColorByScore(pct) : 'var(--clr-text-3)';
+          const color = getPassAwareScoreColor(raw, spkMin, 25);
           return `
             <div class="student-cell-view" style="display:flex;align-items:center;justify-content:center;">
               <span style="font-size:12px;font-weight:600;color:${color} !important;font-variant-numeric:tabular-nums;" title="Speaking ${exLabel}: ${displayVal} / 25 (${pct != null ? Math.round(pct) + '%' : '—'})">${displayVal}</span>
@@ -4836,19 +5054,19 @@ export async function renderStudents(area, options = {}) {
         label: exLabel,
         shortLabel: exLabel,
         microLabel: exLabel,
-        subSubLabel: `${fourthMin}/${fourthTarget}`,
-        headerTitle: `${fourthCode} ${exLabel} (Min ${fourthMin} / Max ${fourthTarget})`,
+        subSubLabel: fmtPassLabel(fourthMin, fourthTarget),
+        headerTitle: `${fourthCode} ${exLabel} (Min ${fourthMin} / Max ${fourthTarget} · ${Math.round((fourthMin / fourthTarget) * 100)}%)`,
         ...(idx === 1 ? { className: 'super-hdr-divider' } : {}),
         sortable: true,
         align: 'center',
-        width: '62px',
-        minWidth: '58px',
+        width: fourthTarget >= 100 ? '56px' : '48px',
+        minWidth: fourthTarget >= 100 ? '54px' : '46px',
         render: (row) => {
           const itm = row.academicMap?.get(`${sNum}:${fourthCode}:${exKey}`) || row.academicMap?.get(`${sNum}:${fourthCode}:${uKey}`);
           const raw = itm?.raw_score != null ? itm.raw_score : '';
           const pct = itm?.percentage != null ? itm.percentage : (raw !== '' ? (raw / fourthTarget) * 100 : null);
           const displayVal = raw !== '' ? raw : '—';
-          const color = pct != null && typeof getGradeColorByScore === 'function' ? getGradeColorByScore(pct) : 'var(--clr-text-3)';
+          const color = getPassAwareScoreColor(raw, fourthMin, fourthTarget);
           return `
             <div class="student-cell-view" style="display:flex;align-items:center;justify-content:center;">
               <span style="font-size:12px;font-weight:600;color:${color} !important;font-variant-numeric:tabular-nums;" title="${fourthCode} ${exLabel}: ${displayVal} / ${fourthTarget} (${pct != null ? Math.round(pct) + '%' : '—'})">${displayVal}</span>
@@ -4871,75 +5089,6 @@ export async function renderStudents(area, options = {}) {
           `;
         }
       });
-    });
-
-    // 6. Step Summary (3 cols: AVG, GRD, PRD — synced with Google Sheets Step Grades)
-    cols.push({
-      key: `_camp_sum_${sNum}_avg`,
-      label: 'AVG',
-      shortLabel: 'AVG',
-      microLabel: 'AVG',
-      headerTitle: `Step ${sNum} Average Score (NA Total Step)`,
-      sortable: true,
-      align: 'center',
-      width: '60px',
-      minWidth: '55px',
-      render: (row) => {
-        const avg = row.stepSummaries?.[sNum]?.stepAvg;
-        const displayVal = avg != null ? Math.round(avg) : '—';
-        const color = avg != null && typeof getGradeColorByScore === 'function' ? getGradeColorByScore(avg) : 'var(--clr-text-3)';
-        return `
-          <div class="student-cell-view" style="display:flex;align-items:center;justify-content:center;">
-            <span style="font-size:12px;font-weight:700;color:${color} !important;font-variant-numeric:tabular-nums;" title="Step ${sNum} Average: ${avg != null ? avg : '—'}">${displayVal}</span>
-          </div>
-          <div class="student-inline-input text-center text-muted" style="display:none;font-size: 12px;line-height:30px;">${displayVal}</div>
-        `;
-      }
-    });
-    cols.push({
-      key: `_camp_sum_${sNum}_grd`,
-      label: 'GRD',
-      shortLabel: 'GRD',
-      microLabel: 'GRD',
-      headerTitle: `Step ${sNum} Grade`,
-      sortable: true,
-      align: 'center',
-      width: '48px',
-      minWidth: '44px',
-      render: (row) => {
-        const avg = row.stepSummaries?.[sNum]?.stepAvg;
-        const grd = avg != null && typeof calculateGrade === 'function' ? calculateGrade(avg) : '—';
-        const color = avg != null && typeof getGradeColorByScore === 'function' ? getGradeColorByScore(avg) : 'var(--clr-text-3)';
-        return `
-          <div class="student-cell-view" style="display:flex;align-items:center;justify-content:center;">
-            <span style="font-size:12px;font-weight:800;color:${color} !important;" title="Step ${sNum} Grade: ${grd}">${grd}</span>
-          </div>
-          <div class="student-inline-input text-center text-muted" style="display:none;font-size: 12px;line-height:30px;">${grd}</div>
-        `;
-      }
-    });
-    cols.push({
-      key: `_camp_sum_${sNum}_prd`,
-      label: 'PRD',
-      shortLabel: 'PRD',
-      microLabel: 'PRD',
-      headerTitle: `Step ${sNum} Predicate`,
-      className: 'super-hdr-divider',
-      sortable: true,
-      align: 'center',
-      width: '85px',
-      minWidth: '80px',
-      render: (row) => {
-        const prd = row.stepSummaries?.[sNum]?.predicate || '—';
-        const avg = row.stepSummaries?.[sNum]?.stepAvg;
-        const color = avg != null && typeof getGradeColorByScore === 'function' ? getGradeColorByScore(avg) : '#94a3b8';
-        return `
-          <div class="student-cell-view" style="display:flex;align-items:center;justify-content:center;">
-            <span style="font-size: 12px;font-weight:700;color:${color};text-transform:uppercase;letter-spacing:0.03em;" title="Predicate: ${prd}">${prd}</span>
-          </div>
-          <div class="student-inline-input text-center text-muted" style="display:none;font-size: 12px;line-height:30px;">${prd}</div>
-        `;
-      }
     });
 
     return cols;
@@ -5129,8 +5278,8 @@ export async function renderStudents(area, options = {}) {
       headerTitle: 'Certificate Predicate',
       sortable: true,
       align: 'center',
-      width: '85px',
-      minWidth: '80px',
+      width: '108px',
+      minWidth: '104px',
       render: (row) => {
         const prd = row.finalExam?.certificate_predicate || '—';
         const score = row.finalExam?.final_score;
@@ -5568,15 +5717,7 @@ export async function renderStudents(area, options = {}) {
         style: shStyle
       });
 
-      // Group 7: STEP SUMMARY (Colspan 3: AVG, GRD, PRD)
-      sh.push({
-        label: 'STEP SUMMARY',
-        colSpan: 3,
-        className: 'super-hdr super-hdr-overall super-hdr-divider',
-        style: shStyle
-      });
-
-      // Group 8: SECURITY (Colspan 1: STATUS — PIN omitted in Raport)
+      // Group 7: SECURITY (Colspan 1: STATUS — PIN omitted in Raport)
       sh.push({
         label: 'SECURITY',
         colSpan: 1,
@@ -5673,7 +5814,7 @@ export async function renderStudents(area, options = {}) {
     data: filteredGridData,
     pageSize: 50,
     hideToolbar: true,
-    tableLayout: 'fixed',
+    tableLayout: (isRaportView && isCampProgram) ? 'auto' : 'fixed',
     searchKeys: (isRaportView || isFinalExamView) ? ['levelName', 'displayName', 'name', 'pinDisplay', 'globalGrade'] : ['levelName', 'displayName', 'name', 'pinDisplay', 'province', 'city', 'district', 'village'],
     initialSortKey: 'displayName',
     initialSortAsc: true,
@@ -5956,8 +6097,8 @@ export async function renderStudents(area, options = {}) {
         className: 'col-narrow-header',
         sortable: true,
         align: 'center',
-        width: '42px',
-        minWidth: '40px',
+        width: '46px',
+        minWidth: '44px',
         render: (row) => {
           const isLvlX = row.isAlumni || isAlumniPanel || row.studentLevelNum === 99 || (row.levelName && (row.levelName.toLowerCase() === 'alumni' || row.levelName.toUpperCase() === 'X'));
           const isNonLvl = !isLvlX && (row.studentLevelNum === 0 || (row.levelName && (row.levelName.toLowerCase() === 'non-level' || row.levelName === '0' || row.levelName === '—' || row.levelName === '-')));
@@ -6022,8 +6163,8 @@ export async function renderStudents(area, options = {}) {
         className: 'col-narrow-header',
         sortable: false,
         align: 'center',
-        width: '42px',
-        minWidth: '40px',
+        width: '40px',
+        minWidth: '38px',
         render: (row) => {
           const cachedPhoto = getCachedStudentPhoto(row.id);
           return `
@@ -6040,15 +6181,17 @@ export async function renderStudents(area, options = {}) {
       {
         key: 'sortName',
         label: 'NAME',
+        ...(isRaportView && isCampProgram ? { subSubLabel: `<div class="datagrid-sub-sub-split" style="display:grid;grid-template-columns:1fr 1fr;align-items:stretch;height:100%;width:100%;"><span style="display:flex;align-items:center;justify-content:center;border-right:1px solid rgba(255,255,255,0.18);padding:0 4px;">MIN</span><span style="display:flex;align-items:center;justify-content:center;padding:0 4px;">MAX</span></div>` } : {}),
         className: 'super-hdr-divider',
         sortable: true,
         align: 'left',
-        minWidth: '255px',
+        ...(isRaportView && isCampProgram ? { width: '230px' } : {}),
+        minWidth: '200px',
         render: (row) => {
           const cleanBatch = (row.batchName || '').replace(/^batch\s*/i, '').trim();
           const cleanOrigBatch = (row.originalBatchName || '').replace(/^batch\s*/i, '').trim();
-          const alumniText = cleanBatch && cleanBatch !== '—' && cleanBatch !== '— No Batch —' ? `- Alumni ${cleanBatch}` : `- Alumni`;
-          const repeatText = cleanOrigBatch && cleanOrigBatch !== '—' ? `- Repeat ${cleanOrigBatch}` : `- Repeat`;
+          const alumniText = cleanBatch && cleanBatch !== '—' && cleanBatch !== '— No Batch —' ? `(Alumni - ${cleanBatch})` : `(Alumni)`;
+          const repeatText = cleanOrigBatch && cleanOrigBatch !== '—' ? `(Repeat - ${cleanOrigBatch})` : `(Repeat)`;
 
           return `
             <div class="student-cell-view" style="cursor:pointer;white-space:nowrap;"
@@ -6120,8 +6263,8 @@ export async function renderStudents(area, options = {}) {
         title: 'Date of Birth',
         sortable: true,
         align: 'center',
-        width: '92px',
-        minWidth: '88px',
+        width: '112px',
+        minWidth: '108px',
         render: (row) => {
           const dobFormatted = formatBirthDate(row.birth_date);
           const isEmptyDob = dobFormatted === '—';
@@ -6449,13 +6592,13 @@ export async function renderStudents(area, options = {}) {
       {
         key: 'program_status',
         label: 'STATUS',
-        shortLabel: 'STATUS',
-        microLabel: 'STATUS',
+        shortLabel: 'STS',
+        microLabel: 'STS',
         className: 'super-hdr-divider',
         sortable: true,
         align: 'center',
         width: '82px',
-        minWidth: '76px',
+        minWidth: '78px',
         render: (row) => {
           const isInactive = ((row._raw || row).is_active === false) || ((row.program_status || '').toUpperCase() === 'INACTIVE') || ((row.program_status || '').toUpperCase() === 'HOLD');
           const rawStatus = (row.program_status || 'ACTIVE').toUpperCase();
@@ -6667,7 +6810,12 @@ export async function renderStudents(area, options = {}) {
         const stuObj = filteredGridData.find(x => x.id === studentId);
         const instCode = String(stuObj?.instName || 'CEC').toUpperCase().includes('TOP') ? 'TOP' : 'CEC';
         const subjPrefix = subjectCode.includes('STORY') ? 'Story' : (subjectCode.includes('GRAMMAR') ? 'Grammar' : (subjectCode.includes('SPEAK') ? 'Speaking' : (subjectCode.includes('GFS') ? 'GFS' : (subjectCode.includes('PRON') ? 'Pronunciation' : (subjectCode.includes('VOCAB') ? 'Vocab' : (subjectCode.includes('BASIC') ? 'Basic' : subjectCode))))));
-        const colLabel = `${subjPrefix} ${examKey}`;
+        const sheetSlot = examKey === 'W1' || examKey === 'U1' ? 'EX1'
+          : examKey === 'W2' || examKey === 'U2' ? 'EX2'
+          : examKey === 'W3' || examKey === 'U3' ? 'EX3'
+          : examKey === 'W4' ? 'EX4'
+          : examKey;
+        const colLabel = `${subjPrefix} ${sheetSlot}`;
 
         const payload = {
           student_id: studentId,
@@ -6739,7 +6887,10 @@ export async function renderStudents(area, options = {}) {
           // Re-calculate step summary for this student
           const sum = s.stepSummaries?.[stepLevel];
           if (sum) {
-            if (subjectCode === 'STORYTELLING') {
+            if (subjectCode === 'VOCABULARY') {
+              const vocabKeys = ['EX1', 'EX2', 'EX3', 'EX4'].map(k => s.academicMap.get(`${stepLevel}:VOCABULARY:${k}`)).filter(x => x?.percentage != null);
+              sum.naVocab = vocabKeys.length > 0 ? Math.round((vocabKeys.reduce((acc, x) => acc + Number(x.percentage), 0) / vocabKeys.length) * 100) / 100 : null;
+            } else if (subjectCode === 'STORYTELLING') {
               const storyKeys = ['EX1', 'EX2', 'EX3', 'EX4'].map(k => s.academicMap.get(`${stepLevel}:STORYTELLING:${k}`)).filter(x => x?.percentage != null);
               sum.naStory = storyKeys.length > 0 ? Math.round((storyKeys.reduce((acc, x) => acc + Number(x.percentage), 0) / storyKeys.length) * 100) / 100 : null;
             } else if (subjectCode === 'GRAMMAR') {
@@ -6755,13 +6906,22 @@ export async function renderStudents(area, options = {}) {
             }
             const validNAs = (stepLevel === 3 ? [sum.naVocab, sum.naStory, sum.naGram, sum.naFourth, sum.naSpeak] : [sum.naVocab, sum.naStory, sum.naGram, sum.naSpeak]).filter(v => typeof v === 'number');
             sum.stepAvg = validNAs.length > 0 ? Math.round((validNAs.reduce((a, b) => a + b, 0) / validNAs.length) * 100) / 100 : null;
-            sum.predicate = sum.stepAvg != null ? (typeof getCertificatePredicate === 'function' ? getCertificatePredicate(sum.stepAvg) : (sum.stepAvg >= 90 ? 'EXCELLENT' : sum.stepAvg >= 80 ? 'VERY GOOD' : sum.stepAvg >= 70 ? 'GOOD' : sum.stepAvg >= 60 ? 'ENOUGH' : 'LESS')) : '—';
+            sum.predicate = sum.stepAvg != null ? getCertificatePredicate(sum.stepAvg) : '—';
 
             // Also update the row in grid if rendered
             const tr = cell?.closest('tr');
             if (tr) {
-              const naSubjCell = tr.querySelector(`td[data-col-key="_camp_${subjectCode === 'STORYTELLING' ? 'stt' : subjectCode === 'GRAMMAR' ? 'grm' : subjectCode === 'SPEAKING' ? 'spk' : 'fourth'}_${stepLevel}_na"] .student-cell-view span`);
-              const naVal = subjectCode === 'STORYTELLING' ? sum.naStory : subjectCode === 'GRAMMAR' ? sum.naGram : subjectCode === 'SPEAKING' ? sum.naSpeak : sum.naFourth;
+              const subjKeyShort = subjectCode === 'VOCABULARY' ? 'vcb'
+                : subjectCode === 'STORYTELLING' ? 'stt'
+                : subjectCode === 'GRAMMAR' ? 'grm'
+                : subjectCode === 'SPEAKING' ? 'spk'
+                : 'fourth';
+              const naSubjCell = tr.querySelector(`td[data-col-key="_camp_${subjKeyShort}_${stepLevel}_na"] .student-cell-view span`);
+              const naVal = subjectCode === 'VOCABULARY' ? sum.naVocab
+                : subjectCode === 'STORYTELLING' ? sum.naStory
+                : subjectCode === 'GRAMMAR' ? sum.naGram
+                : subjectCode === 'SPEAKING' ? sum.naSpeak
+                : sum.naFourth;
               if (naSubjCell) {
                 naSubjCell.textContent = naVal != null ? Math.round(naVal) : '—';
                 naSubjCell.style.color = naVal != null && typeof getGradeColorByScore === 'function' ? getGradeColorByScore(naVal) : 'var(--clr-text-3)';
@@ -6831,7 +6991,7 @@ export async function renderStudents(area, options = {}) {
         fe.tutor_total = tuTot;
 
         const prcScore = (exTot > 0 || tuTot > 0) ? Math.round(((exTot + tuTot) / 2) * 100) / 100 : null;
-        const prcPrd = prcScore != null ? (typeof getCertificatePredicate === 'function' ? getCertificatePredicate(prcScore) : (prcScore >= 90 ? 'EXCELLENT' : prcScore >= 80 ? 'VERY GOOD' : prcScore >= 70 ? 'GOOD' : prcScore >= 60 ? 'ENOUGH' : 'LESS')) : null;
+        const prcPrd = prcScore != null ? getCertificatePredicate(prcScore) : null;
 
         fe.practice_score = prcScore;
         fe.practice_predicate = prcPrd;
@@ -7394,26 +7554,6 @@ export async function renderStudents(area, options = {}) {
     }
   });
 
-  window.activateStudent = async (studentId) => {
-    const sb = await getSupabase();
-    if (!sb) return;
-    const { error } = await sb.from('students').update({ is_active: true, program_status: 'ACTIVE' }).eq('id', studentId);
-    if (!error) {
-      clearAdminCache('students');
-      showToast('Student restored to Active', 'success');
-      renderStudents(area, { isAlumniPanel });
-    } else {
-      showToast('Error restoring student: ' + error.message, 'error');
-    }
-  };
-
-  window.deleteStudentDirect = async (studentId, studentName = 'student') => {
-    if (!confirm(`Are you sure you want to delete ${studentName}? This will soft-delete the record.`)) return;
-    await adminSoftDelete('students', studentId);
-    showToast('Student deleted successfully', 'success');
-    renderStudents(area, { isAlumniPanel });
-  };
-
   // Toolbar hidden per user directive (hideToolbar: true) - students added via Student Registration and batch sizes are compact.
 }
 
@@ -7562,7 +7702,7 @@ export function showPromotionRequirementsModal(students = []) {
   const reqTitles = sampleWithReqs?.requiredExamTitles || [];
   const isManualCriteria = Boolean(sampleWithReqs?.usesManualStepCriteria);
   const reqSectionTitle = isManualCriteria
-    ? `Required ${tierLabel} Subjects — Manual Raport (${reqTitles.length})`
+    ? `Required ${tierLabel} Classes — Manual Raport (${reqTitles.length})`
     : `Required ${tierLabel} Exams (${reqTitles.length})`;
   const reqSummaryHtml = reqTitles.length > 0
     ? `<div style="margin-top:6px; padding-top:6px; border-top:1px solid rgba(56,189,248,0.2); font-size:12px;">
@@ -7625,7 +7765,7 @@ export function showPromotionRequirementsModal(students = []) {
           <strong style="color:#38bdf8;">Promotion Criteria:</strong>
           <ul style="margin:6px 0 0 20px; padding:0;">
             <li>Student must have completed <strong>all required exams</strong> for their current ${tierLabel.toLowerCase()}.</li>
-            <li>Each exam rate must meet the passing threshold: <strong>&ge; 60%</strong> (${isCecView ? 'Grade D — Enough' : 'Grade C — Enough'} or above, or Admin Forgiven / Remedial exemption).</li>
+            <li>Each exam rate must meet the passing threshold: <strong>&ge; 60%</strong> (Grade C — Good or above, or Admin Forgiven / Remedial exemption).</li>
             ${isCecView ? '<li><strong>Basic English (1st Step)</strong> and <strong>GFS (2nd Step)</strong> are excluded from grade averages and step promotion requirements.</li>' : ''}
             <li>Alumni graduates cannot be promoted further.</li>
           </ul>
@@ -7951,134 +8091,6 @@ window.openTransferBatchModal = async function(studentId) {
   }
 };
 
-window.openRepeatLevelModal = async function(studentId) {
-  const source = window._currentStudentsGridData || [];
-  let s = source.find(d => d.id === studentId);
-  const sb = await getSupabase();
-  if (!s) {
-    const { data: st } = await sb.from('students')
-      .select('id, name, batch_id, level_id, program_id, batches!batch_id(name), levels(name, level_number)')
-      .eq('id', studentId)
-      .single();
-    if (!st) { showToast('Student not found.', 'error'); return; }
-    s = {
-      id: st.id,
-      displayName: cleanStudentName(st.name),
-      batch_id: st.batch_id,
-      level_id: st.level_id,
-      program_id: st.program_id,
-      batchName: st.batches?.name || '—',
-      levelName: st.levels?.name || '—'
-    };
-  }
-
-  const [{ data: levels }, { data: batches }] = await Promise.all([
-    sb.from('levels').select('id, name, level_number').gt('level_number', 0).order('level_number'),
-    sb.from('batches').select('id, name, program_id, current_level_id, is_active').is('deleted_at', null).order('name')
-  ]);
-
-  const availableBatches = (batches || []).filter(b => (!s.program_id || b.program_id === s.program_id) && b.is_active !== false);
-
-  const existing = document.getElementById('repeat-level-modal');
-  if (existing) existing.remove();
-
-  const overlay = document.createElement('div');
-  overlay.id = 'repeat-level-modal';
-  overlay.style.cssText = 'position:fixed;inset:0;background:var(--admin-bg-card, #0f172a);backdrop-filter:blur(6px);z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px;';
-  overlay.innerHTML = `
-    <div style="background:var(--fm-bg-panel, #0F172A);border:1px solid var(--clr-border, rgba(255,255,255,0.12));border-radius:12px;padding:2rem;width:100%;max-width:480px;box-shadow:0 20px 40px rgba(0,0,0,0.6);">
-      <div class="d-flex align-center justify-between mb-3">
-        <h3 style="margin:0;font-size: 16px;display:flex;align-items:center;gap:8px;">
-          <span>${getSvgIcon('refresh', 14)}</span> Repeat Level / Re-enroll: <span style="color:#a855f7;">${escapeHtml(s.displayName)}</span>
-        </h3>
-      </div>
-
-      <p style="color:var(--clr-text-3);font-size: 12px;margin:0 0 1.25rem;">
-        Student is currently marked as Alumni or requested to repeat curriculum. Select the academic level and batch to reactivate them.
-      </p>
-
-      <div style="display:flex;flex-direction:column;gap:1.1rem;margin-bottom:1.75rem;">
-        <div>
-          <label class="form-label" style="display:block;margin-bottom:0.35rem;font-size: 12px;font-weight:600;">Target Academic Level</label>
-          <select id="rl-target-level" class="form-input" style="width:100%;">
-            ${(levels || []).map(l => `<option value="${l.id}">${escapeHtml(l.name)}</option>`).join('')}
-          </select>
-        </div>
-
-        <div>
-          <label class="form-label" style="display:block;margin-bottom:0.35rem;font-size: 12px;font-weight:600;">Assign to Batch</label>
-          <select id="rl-target-batch" class="form-input" style="width:100%;">
-            <option value="">-- Keep Current / No Batch --</option>
-            ${availableBatches.map(b => `<option value="${b.id}" ${b.id === s.batch_id ? 'selected' : ''}>${escapeHtml(b.name)}</option>`).join('')}
-          </select>
-        </div>
-      </div>
-
-      <div class="d-flex align-center gap-2 justify-between mt-3 pt-3" style="border-top:1px solid rgba(255,255,255,0.08);">
-        <button id="rl-cancel-btn" class="btn btn-secondary btn-modal-close-left">CLOSE</button>
-        <button id="rl-save-btn" class="btn btn-purple" style="font-weight:700;display:inline-flex;align-items:center;gap:6px;">
-          ${getSvgIcon('refresh', 14)} Confirm Re-enrollment
-        </button>
-      </div>
-    </div>
-  `;
-  document.body.appendChild(overlay);
-
-  const close = () => overlay.remove();
-  overlay.querySelector('#rl-cancel-btn').onclick = close;
-  overlay.onclick = (e) => { if (e.target === overlay) close(); };
-
-  overlay.querySelector('#rl-save-btn').onclick = async () => {
-    const targetLevelId = overlay.querySelector('#rl-target-level').value;
-    const targetBatchId = overlay.querySelector('#rl-target-batch').value || null;
-
-    if (!targetLevelId) {
-      showToast('Please select a target level.', 'warning');
-      return;
-    }
-
-    const saveBtn = overlay.querySelector('#rl-save-btn');
-    saveBtn.disabled = true;
-    saveBtn.textContent = 'Re-enrolling...';
-
-    try {
-      const updates = {
-        level_id: targetLevelId,
-        is_active: true,
-        program_status: 'ACTIVE',
-        is_repeat: true
-      };
-      const origBatch = s.original_batch_id || s.batch_id;
-      if (origBatch) updates.original_batch_id = origBatch;
-      if (targetBatchId) updates.batch_id = targetBatchId;
-
-      const { error: updErr } = await sb.from('students').update(updates).eq('id', studentId);
-      if (updErr) throw updErr;
-
-      await sb.from('audit_logs').insert({
-        actor_role: 'admin',
-        action: 'REPEAT_LEVEL',
-        entity_type: 'students',
-        entity_id: studentId,
-        old_value: { level_id: s.level_id, batch_id: s.batch_id },
-        new_value: updates,
-        created_at: new Date().toISOString()
-      });
-
-      clearAdminCache('students');
-      close();
-      showToast(`${s.displayName} successfully re-enrolled!`, 'success');
-      if (typeof window.loadSection === 'function') {
-        window.loadSection(window._activeSectionAlias || window._currentSection || 'students');
-      }
-    } catch (err) {
-      console.error(err);
-      showToast('Re-enrollment failed: ' + err.message, 'error');
-      saveBtn.disabled = false;
-      saveBtn.textContent = 'Confirm Re-enrollment';
-    }
-  };
-};
 
 export function openStudentProfile(studentId, batchStudentIds = [], skipHistory = false) {
   if (typeof window.openStudentProfile === 'function') {
@@ -8647,13 +8659,6 @@ export async function openStudentFullEdit(student, onSaved) {
   };
 
   modal.classList.remove('hidden');
-}
-
-// Expose globally
-window.openStudentFullEdit = openStudentFullEdit;
-
-export async function showStudentProfileModal(studentId) {
-  return showStudentDossierModal(studentId);
 }
 
 export async function showStudentDossierModal(studentId) {

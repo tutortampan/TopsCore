@@ -3,20 +3,58 @@
  * Extracted from dashboard.html
  */
 
-import { fetchStudentClasses, fetchStudentProgress, fetchTestsForStudentClass, fetchStudentAttemptsForTest, fetchAllStudentAttempts, fetchAttemptAnswers, updateStudentPin, changePin, uploadStudentPhoto, updateStudentGender, updateStudentBirthday, updateStudentEducation, updateStudentNickname, getNicknameCandidateWords, formatStudentName, cleanStudentName, formatMatrixStudentName, renderSmartStudentName, fetchAssignments, fetchTests, toOrdinalLevel, toShortLevel, isCampContext, formatAcademicTier, resolveContextYear, fetchBatches, fetchStudentLevel, fetchFullStudentProfile, fetchActiveTestSession, fetchClassTestSettings } from './api.js?v=20261127_v689';
-    import { requireStudentSession, clearStudentSession, updateStudentSessionGender, setStudentSession } from './session.js?v=20261106_v160';
+import {
+  fetchStudentClasses,
+  fetchStudentProgress,
+  fetchAllStudentAttempts,
+  updateStudentPin,
+  uploadStudentPhoto,
+  updateStudentNickname,
+  getNicknameCandidateWords,
+  cleanStudentName,
+  formatMatrixStudentName,
+  renderSmartStudentName,
+  fetchTests,
+  toShortLevel,
+  isCampContext,
+  formatAcademicTier,
+  resolveContextYear,
+  fetchStudentLevel,
+  fetchFullStudentProfile,
+  fetchActiveTestSession,
+  fetchClassTestSettings
+} from './api.js?v=20261127_v689';
+    import { requireStudentSession, clearStudentSession, setStudentSession } from './session.js?v=20261106_v160';
     import { showToast, showLoading, hideLoading, getGrade, withTimeout, escapeHtml, escHtml } from './app.js?v=20261106_v160';
     import { testMicrophoneCapability } from './speech.js?v=20261126_v691';
     import { processAndCompressAvatar } from './utils/avatar-engine.js?v=20261201_v693';
-    import { TOPSCORE_COLORS, GRADE_PALETTE, getGradeSymbol, getGradeColor, getScoreColor, getGradeColorByScore, getAchievementStatus, getTaskProgressVisual, isExam, isWeeklyExam, isPretest, isVocabQuiz, isNoRepetitionTest, calculateGrade, computeMilestoneExamMastery, computeUnifiedScore, computeTopicPassLevel, getClassSvgIcon, formatTestDisplay, formatTestTitleHtml, detectClassDiscipline, isVocabularyClass, formatGradeBadgeHtml, isManualEvaluationClass, isCbtEvaluationClass, resolveTaskRepTargets, isWordsOnlyTestOrClass, resolveTestCapabilities, resolveUnifiedExamAttemptBreakdown } from './grading.js?v=20261127_v692';
-    import { INDONESIA_REGIONS, formatProvinceName, formatCityDistrict, formatDistrictName, formatVillageName, getDistrictsForCity, getVillagesForDistrict } from './indonesia-regions.js?v=20261117_v547';
+    import {
+      TOPSCORE_COLORS,
+      GRADE_PALETTE,
+      getGradeSymbol,
+      getGradeColorByScore,
+      getAchievementStatus,
+      isExam,
+      isPretest,
+      isVocabQuiz,
+      isNoRepetitionTest,
+      calculateGrade,
+      computeMilestoneExamMastery,
+      getClassSvgIcon,
+      formatTestDisplay,
+      detectClassDiscipline,
+      isVocabularyClass,
+      formatGradeBadgeHtml,
+      isManualEvaluationClass,
+      resolveTaskRepTargets,
+      isWordsOnlyTestOrClass,
+      resolveTestCapabilities,
+      resolveUnifiedExamAttemptBreakdown
+    } from './grading.js?v=20261127_v692';
+    import { INDONESIA_REGIONS, formatProvinceName, formatCityDistrict, formatDistrictName, formatVillageName } from './indonesia-regions.js?v=20261117_v547';
     import { getSvgIcon } from './svg-icons.js?v=20261114_v487';
     import { getSupabase } from './supabase.js?v=20261121_v161';
     import { FINE_RATE_PER_WORD, fetchEnglishAreaLedger, computeRowTotals, subscribeEnglishAreaSync } from './english-area-store.js?v=20261202_v7';
-
-    if (typeof window !== 'undefined') {
-      window.INDONESIA_REGIONS = INDONESIA_REGIONS;
-    }
 
     if (typeof window !== 'undefined') {
       window._isBatchChampion = false;
@@ -920,12 +958,6 @@ import { fetchStudentClasses, fetchStudentProgress, fetchTestsForStudentClass, f
       });
     }
 
-    // ── Onboarding Pop-up 02: WHERE DO YOU LIVE (Merged into Pop-up 01 ABOUT YOU) ──
-    async function checkAndPromptAddress() {
-      // Intentionally consolidated into checkAndPromptWelcome
-      return;
-    }
-
     // Unified wrapper for backward compatibility
     async function checkAndPromptIntroduce() {
       await checkAndPromptWelcome();
@@ -1260,77 +1292,6 @@ import { fetchStudentClasses, fetchStudentProgress, fetchTestsForStudentClass, f
       });
     }
 
-    async function checkAndPromptBirthday() {
-      let hasBirthday = localStorage.getItem(`stu_bd_${session.student_id}`) === 'true';
-      if (!hasBirthday) {
-        try {
-          const sb = await getSupabase();
-          const { data: st } = await sb.from('students').select('birth_date').eq('id', session.student_id).maybeSingle();
-          if (st && st.birth_date) {
-            hasBirthday = true;
-            localStorage.setItem(`stu_bd_${session.student_id}`, 'true');
-            const diff = Date.now() - new Date(st.birth_date).getTime();
-            const age = Math.abs(new Date(diff).getUTCFullYear() - 1970);
-            const ageEl = document.getElementById('welcome-age');
-            if (ageEl) ageEl.textContent = `${age} y.o. • `;
-          }
-        } catch (err) {
-          console.warn('Could not check birthday status from DB:', err);
-        }
-      }
-
-      if (hasBirthday) return;
-
-      hideLoading();
-      const modal = document.getElementById('birthday-setup-modal');
-      modal.classList.remove('hidden');
-
-      return new Promise((resolve) => {
-        let isResolved = false;
-        const doResolve = () => {
-          if (!isResolved) {
-            isResolved = true;
-            modal.classList.add('hidden');
-            if (headerBrandEl) {
-              const currentClass = window._dashboardActiveClasses?.[0];
-              headerBrandEl.textContent = currentClass ? String(currentClass.name || '').toUpperCase() : 'TopsCore';
-            }
-            resolve();
-          }
-        };
-
-        // Hard Gate: Birthday is mandatory before dashboard access
-        document.getElementById('btn-confirm-birthday-setup')?.addEventListener('click', async () => {
-          const bdInput = document.getElementById('onboard-birth-date');
-          const bd = bdInput?.value;
-          if (!bd) {
-            showToast('Date of Birth is mandatory. Please enter your birth date to continue.', 'warning');
-            return;
-          }
-
-          const btn = document.getElementById('btn-confirm-birthday-setup');
-          btn.disabled = true;
-          btn.textContent = 'Saving...';
-
-          try {
-            await updateStudentBirthday(session.student_id, bd);
-            const diff = Date.now() - new Date(bd).getTime();
-            const age = Math.abs(new Date(diff).getUTCFullYear() - 1970);
-            const ageEl = document.getElementById('welcome-age');
-            if (ageEl) ageEl.textContent = `${age} y.o. • `;
-
-            showToast('Birthday registered successfully!', 'success');
-            doResolve();
-          } catch (err) {
-            console.warn('Error saving birthday:', err);
-            showToast('Could not save birthday: ' + err.message, 'error');
-            btn.disabled = false;
-            btn.textContent = 'Save & Continue';
-          }
-        });
-      });
-    }
-
 
     // ===== AUTHORITATIVE EDUCATION TIMELINE ENGINE =====
     export const EDUCATION_TIERS = [
@@ -1379,137 +1340,6 @@ import { fetchStudentClasses, fetchStudentProgress, fetchTestsForStudentClass, f
       });
     }
 
-    let _eduModalInitialized = false;
-    let _eduResolve = null;
-
-    export function initEducationModalControls(birthYear = 2002) {
-      const modal = document.getElementById('education-setup-modal');
-      if (!modal) return;
-
-      const byDisplay = document.getElementById('edu-birth-year-display');
-      if (byDisplay) byDisplay.textContent = birthYear;
-
-      let selectedLevel = null;
-      let currentTimeline = [];
-
-      const levelButtons = modal.querySelectorAll('.edu-level-btn');
-      const confirmBtn = document.getElementById('btn-confirm-education-setup');
-      const previewWrap = document.getElementById('edu-timeline-preview-wrap');
-      const previewList = document.getElementById('edu-timeline-preview');
-      const countBadge = document.getElementById('edu-timeline-count');
-
-      levelButtons.forEach(btn => {
-        btn.onclick = () => {
-          levelButtons.forEach(b => {
-            b.classList.remove('selected');
-            b.setAttribute('aria-checked', 'false');
-          });
-          btn.classList.add('selected');
-          btn.setAttribute('aria-checked', 'true');
-          selectedLevel = btn.dataset.level;
-
-          currentTimeline = calculateEducationTimeline(birthYear, selectedLevel);
-
-          if (previewList) {
-            previewList.innerHTML = currentTimeline.map(item => `
-              <div class="edu-timeline-item">
-                <div class="edu-item-info">
-                  <span class="edu-item-dot"></span>
-                  <span class="fw-600">${escapeHtml(item.name)}</span>
-                </div>
-                <span class="edu-item-year">Graduated ${item.year}</span>
-              </div>
-            `).join('');
-          }
-
-          if (countBadge) countBadge.textContent = `${currentTimeline.length} Milestones`;
-          if (previewWrap) previewWrap.classList.remove('hidden');
-          if (confirmBtn) confirmBtn.disabled = false;
-        };
-      });
-
-      if (!_eduModalInitialized) {
-        _eduModalInitialized = true;
-        confirmBtn?.addEventListener('click', async () => {
-          if (!selectedLevel || currentTimeline.length === 0) {
-            showToast('Please select your highest education level.', 'warning');
-            return;
-          }
-
-          confirmBtn.disabled = true;
-          confirmBtn.textContent = 'Saving Academic Timeline…';
-
-          try {
-            await updateStudentEducation(session.student_id, currentTimeline);
-            session.education = currentTimeline;
-            const { setStudentSession } = await import('./session.js?v=20261106_v154');
-            setStudentSession(session);
-            showToast('Academic timeline verified!', 'success');
-            modal.classList.add('hidden');
-            if (typeof _eduResolve === 'function') {
-              _eduResolve();
-              _eduResolve = null;
-            }
-          } catch (err) {
-            console.warn('Error saving education level:', err);
-            showToast('Could not save education: ' + err.message, 'error');
-            confirmBtn.disabled = false;
-            confirmBtn.textContent = '✓ Confirm Academic Timeline & Continue';
-          }
-        });
-      }
-    }
-    window.initEducationModalControls = initEducationModalControls;
-
-    async function checkAndPromptEducation() {
-      let hasEducation = false;
-      let birthYear = 2002;
-
-      try {
-        const sb = await getSupabase();
-        const { data: st } = await sb.from('students').select('education, birth_date').eq('id', session.student_id).maybeSingle();
-        if (st && st.education) {
-          if (Array.isArray(st.education) && st.education.length > 0) {
-            hasEducation = true;
-          } else if (typeof st.education === 'string' && st.education.trim().length > 0) {
-            try {
-              const parsed = JSON.parse(st.education);
-              if (Array.isArray(parsed) && parsed.length > 0) hasEducation = true;
-              else hasEducation = true;
-            } catch (_) {
-              hasEducation = true;
-            }
-          }
-          if (hasEducation && !session.education) {
-             session.education = st.education;
-             const { setStudentSession } = await import('./session.js?v=20261106_v154');
-             setStudentSession(session);
-          }
-        }
-        if (st?.birth_date) {
-          const d = new Date(st.birth_date);
-          if (!isNaN(d.getFullYear())) birthYear = d.getFullYear();
-        } else if (session.dob || session.birth_date) {
-          const d = new Date(session.dob || session.birth_date);
-          if (!isNaN(d.getFullYear())) birthYear = d.getFullYear();
-        }
-      } catch (err) {
-        console.warn('Could not check education status from DB:', err);
-      }
-
-      initEducationModalControls(birthYear);
-
-      if (hasEducation) return;
-
-      hideLoading();
-      const modal = document.getElementById('education-setup-modal');
-      if (!modal) return;
-      modal.classList.remove('hidden');
-
-      return new Promise((resolve) => {
-        _eduResolve = resolve;
-      });
-    }
 
     // ── Load Classes & Dashboard ──
     async function loadDashboard() {
@@ -1688,7 +1518,6 @@ import { fetchStudentClasses, fetchStudentProgress, fetchTestsForStudentClass, f
 
         hideLoading();
         window._cachedBatchStudents = null;
-        window._cachedBatchAttempts = null;
         renderClasses(Classes, progress, testsRaw, attempts);
         await renderSelectedClassDashboard();
         setupProfileModal(attempts);
@@ -1703,117 +1532,12 @@ import { fetchStudentClasses, fetchStudentProgress, fetchTestsForStudentClass, f
       }
     }
 
-        async function renderRepetitionMasteryRow(allTests = [], attempts = [], classes = []) {
-      const leftEl = document.getElementById('repetition-deck-left');
-      const rightEl = document.getElementById('repetition-deck-right');
-      if (!leftEl || !rightEl) return;
-
-      const activeClassId = window._selectedClassId || (classes && classes[0]?.id);
-      const activeClass = (classes || []).find(c => c.id === activeClassId) || (classes && classes[0]);
-      const isVocab = activeClass && (
-        /vocab/i.test(activeClass.name || '') ||
-        (allTests || []).some(t => t.class_id === activeClassId && (/WORDS|PHRASE/i.test(t.shell_code || '') || /words|phrases/i.test(t.payload?.category || '')))
-      );
-
-      if (isVocab) {
-        // 1. Vocabulary Class: 7 boxes of color & 0/7 up to 7/7
-        let targetReps = 7;
-        let minScore = 50;
-        try {
-          if (typeof fetchClassTestSettings === 'function' && activeClassId) {
-            const settings = await fetchClassTestSettings(activeClassId).catch(() => null);
-            if (settings?.taskRepetitions) targetReps = Math.max(1, Number(settings.taskRepetitions) || 7);
-            if (settings?.taskMinScore) minScore = Number(settings.taskMinScore) || 50;
-          }
-        } catch (_) {}
-
-        // Find published tasks in this active class (matching up-next task list)
-        const classTasks = (allTests || []).filter(t => {
-          if (t.deleted_at) return false;
-          const status = (t.status || '').toUpperCase();
-          if (status !== 'PUBLISHED' && status !== 'ACTIVE') return false;
-          return t.class_id === activeClassId && !isExam(t) && !isNoRepetitionTest(t);
-        });
-        classTasks.sort((a, b) => {
-          const ordA = a.display_order ?? 999;
-          const ordB = b.display_order ?? 999;
-          if (ordA !== ordB) return ordA - ordB;
-          return (a.title || '').localeCompare(b.title || '');
-        });
-        const taskAttemptsMap = {};
-        (attempts || []).forEach(att => {
-          const tid = att.test_id || att.Test_id;
-          if (!tid) return;
-          if (!taskAttemptsMap[tid]) taskAttemptsMap[tid] = [];
-          taskAttemptsMap[tid].push(att);
-        });
-
-        // Compute passes per task
-        const passCountByTask = {};
-        classTasks.forEach(t => {
-          const atts = taskAttemptsMap[t.id] || [];
-          let passes = 0;
-          const tMin = Number(t.minimum_required_score) || Number(t.payload?.min_score) || minScore;
-          atts.forEach(a => {
-            const pct = parseFloat(a.effective_score ?? a.percentage ?? 0);
-            const st = (a.status || '').toLowerCase();
-            if (st === 'submitted' || st === 'auto_submitted' || st === 'evaluated') {
-              if (a.is_forgiven || pct >= tMin) passes++;
-            }
-          });
-          passCountByTask[t.id] = passes;
-        });
-
-        // Current active task is the first task not yet reaching targetReps
-        const activeTask = classTasks.find(t => (passCountByTask[t.id] || 0) < targetReps);
-        let activePasses = 0;
-        if (activeTask) {
-          activePasses = passCountByTask[activeTask.id] || 0;
-        } else if (classTasks.length > 0) {
-          activePasses = targetReps;
-        }
-
-        const displayPasses = Math.min(activePasses, targetReps);
-
-        let boxesHtml = '<div class="rep-boxes-wrap">';
-        for (let i = 1; i <= targetReps; i++) {
-          const isPassed = i <= displayPasses;
-          boxesHtml += `<span class="rep-box ${isPassed ? 'is-passed' : 'is-empty'}" title="Pass ${i} of ${targetReps}">${isPassed ? '✓' : i}</span>`;
-        }
-        boxesHtml += '</div>';
-
-        leftEl.innerHTML = boxesHtml;
-        rightEl.innerHTML = `<span class="rep-counter-pill">${displayPasses}/${targetReps}</span>`;
-      } else {
-        // 2. Non-Vocab Class: Last Exam Name on left, Last Score on right
-        const classAttempts = (attempts || []).filter(a => {
-          const t = (allTests || []).find(x => x.id === (a.test_id || a.Test_id));
-          return t && t.class_id === activeClassId;
-        });
-
-        classAttempts.sort((a, b) => new Date(b.submitted_at || 0) - new Date(a.submitted_at || 0));
-        const lastAttempt = classAttempts[0];
-
-        if (lastAttempt) {
-          const t = (allTests || []).find(x => x.id === (lastAttempt.test_id || lastAttempt.Test_id));
-          const title = t?.title || 'Last Test';
-          const pct = parseFloat(lastAttempt.percentage || 0).toFixed(0);
-          leftEl.innerHTML = `<span class="last-asm-title" title="${escapeHtml(title)}">Last: ${escapeHtml(title)}</span>`;
-          rightEl.innerHTML = `<span class="last-asm-score">${pct}%</span>`;
-        } else {
-          leftEl.innerHTML = `<span class="last-asm-title text-muted">No tests taken yet</span>`;
-          rightEl.innerHTML = `<span class="last-asm-score text-muted">—</span>`;
-        }
-      }
-    }
-
     async function renderNextAssignmentHero(allTests = [], attempts = [], classes = []) {
       const section = document.getElementById('up-next-section');
       const container = document.getElementById('up-next-container');
       if (!section || !container) return;
 
       section.classList.remove('hidden');
-      await renderRepetitionMasteryRow(allTests, attempts, classes).catch(() => {});
 
       const classMap = Object.fromEntries((classes || []).map(c => [c.id, c]));
       const validClass = (classes || []).find(c => c.id === window._selectedClassId) || (classes && classes[0]);
@@ -1827,9 +1551,6 @@ import { fetchStudentClasses, fetchStudentProgress, fetchTestsForStudentClass, f
       const isManualClass = validClass ? isManualEvaluationClass(validClass) : false;
 
       if (isManualClass) {
-        const repRow = document.getElementById('repetition-mastery-section');
-        if (repRow) repRow.style.display = 'none';
-
         container.innerHTML = `
           <div class="next-test-header-bar">
             <div class="next-test-title-wrap">
@@ -2418,7 +2139,7 @@ import { fetchStudentClasses, fetchStudentProgress, fetchTestsForStudentClass, f
 
           const renderExamCompStatus = (pct) => {
             if (pct > 0) {
-              const clr = typeof getGradeColorByScore === 'function' ? getGradeColorByScore(pct) : (pct >= reqMin ? 'var(--grade-a)' : 'var(--grade-d)');
+              const clr = typeof getGradeColorByScore === 'function' ? getGradeColorByScore(pct, { passThreshold: reqMin }) : (pct >= reqMin ? 'var(--grade-c)' : 'var(--grade-d)');
               const isPassed = pct >= reqMin;
               return `<span style="display:inline-flex; align-items:center; gap:4px; font-size:12px; font-weight:700; color:${clr};">Best: ${Math.round(pct)}% ${isPassed ? '✓' : ''}</span>`;
             }
@@ -2453,7 +2174,7 @@ import { fetchStudentClasses, fetchStudentProgress, fetchTestsForStudentClass, f
           const bestScore = bestMap[activeTestItem.id] ?? 0;
           let examStatusText = `Passing: ${reqMin}%`;
           if (bestScore > 0) {
-            const clr = typeof getGradeColorByScore === 'function' ? getGradeColorByScore(bestScore) : (bestScore >= reqMin ? 'var(--grade-a)' : 'var(--grade-d)');
+            const clr = typeof getGradeColorByScore === 'function' ? getGradeColorByScore(bestScore, { passThreshold: reqMin }) : (bestScore >= reqMin ? 'var(--grade-c)' : 'var(--grade-d)');
             examStatusText = `Best: <span style="color:${clr};font-weight:800;">${Math.round(bestScore)}% ${bestScore >= reqMin ? '✓' : ''}</span> &bull; Passing: ${reqMin}%`;
           }
           subIndicatorHtml = `<div class="next-test-sub" style="font-size:16px !important; font-weight:700; color:#94a3b8; letter-spacing:0.02em; margin:0;">${examStatusText}</div>`;
@@ -2528,7 +2249,6 @@ import { fetchStudentClasses, fetchStudentProgress, fetchTestsForStudentClass, f
     window.renderNextAssignmentHero = renderNextAssignmentHero;
     function renderClasses(rawClasses, progress, allTests = [], allAttempts = []) {
       window._loadedClasses = rawClasses;
-      window._classesProgress = progress;
       window._allTests = allTests;
       window._allAttempts = allAttempts;
 
@@ -3095,599 +2815,6 @@ import { fetchStudentClasses, fetchStudentProgress, fetchTestsForStudentClass, f
     // (Existing tests logic)
     // --- Render Completed Tests Section (Bottom of Dashboard) ---
     // --- Profile Modal & History ---
-    // --- Level Modal close ---
-    // --- Gamification: Show Level Up Popup ---
-    // --- Render Completed Tests Section (Bottom of Dashboard) ---
-    // --- Profile Modal & History ---
-    // --- Level Modal close ---
-    // --- Gamification: Show Level Up Popup ---
-    async function renderAssignedTests(tests, allAttempts) {
-      // Find or create the assigned-tests section
-      let section = document.getElementById('v1-tests-section');
-      if (!section) {
-        // Insert before the completed-Tests area
-        const completedSection = document.getElementById('completed-Tests-container')?.closest('section') ||
-          document.getElementById('completed-Tests-container')?.parentElement;
-        section = document.createElement('section');
-        section.id = 'v1-tests-section';
-        section.style.cssText = 'margin: 0 0 2rem 0;';
-        if (completedSection) {
-          completedSection.parentElement.insertBefore(section, completedSection);
-        } else {
-          document.querySelector('.dashboard-content, main, .main-content')?.appendChild(section);
-        }
-      }
-
-      // Build attempts map: test_id -> best attempt & pass count
-      const bestByTest = {};
-      const inProgressByTest = {};
-      const passCountByTest = {};
-      const hasForgivenByTest = {};
-      const hasRemedialByTest = {};
-      const wordsPassCountByTest = {};
-      const phrasesPassCountByTest = {};
-      const wordsBestByTest = {};
-      const phrasesBestByTest = {};
-      const manualRepsWByTest = {};
-      const manualRepsPByTest = {};
-
-      const getAttemptSection = (att) => {
-        if (!att) return 'words';
-        const rawSec = att?.payload?.section || att?.payload?.subtype || att?.payload?.component || att?.test_section || att?.section;
-        if (rawSec) {
-          const s = String(rawSec).toLowerCase();
-          if (s.includes('phrase') || s === 'phr') return 'phrases';
-          if (s.includes('word') || s === 'wrd') return 'words';
-        }
-        const fr = String(att?.forgiven_reason || '');
-        if (/\b(phrases?|phr)\b/i.test(fr)) return 'phrases';
-        if (/\b(words?|wrd)\b/i.test(fr)) return 'words';
-        const aid = att.test_id || att.Test_id || att.tests?.id;
-        const tObj = (typeof allTestsMap !== 'undefined' && allTestsMap ? allTestsMap[aid] : null) || att.tests;
-        const isEx = tObj ? isExam(tObj) : /exam/i.test(att?.test_title || att?.title || '');
-        const totalQ = Number(att?.total_questions || 0);
-        const correctCount = Number(att?.correct_count || att?.score || 0);
-        if (isEx) {
-          if (totalQ > 0 && totalQ <= 50) return 'phrases';
-          if (totalQ > 50) return 'words';
-          if (correctCount > 0 && correctCount <= 40) return 'phrases';
-          return 'words';
-        }
-        if (totalQ > 0 && totalQ <= 20) return 'phrases';
-        if (totalQ > 20) return 'words';
-        if (correctCount > 15) return 'words';
-        if (correctCount > 0 && correctCount <= 10) return 'phrases';
-        return 'words';
-      };
-
-      allAttempts.forEach(att => {
-        const aid = att.test_id || att.Test_id;
-        if (!aid) return;
-        const pct = parseFloat(att.effective_score ?? att.percentage ?? 0);
-        const st = (att.status || '').toUpperCase();
-        const isRem = Boolean(att.is_remedial_unlocked || att.is_remedial);
-
-        const fr = String(att.forgiven_reason || '');
-        const mMatch = fr.match(/MANUAL_REPS:?\s*(\d+)(?:\/(\d+))?(?:\s*(WORDS|PHRASES))?/i);
-        if (mMatch) {
-          const reps = Math.min(7, parseInt(mMatch[1], 10));
-          const comp = (mMatch[3] || '').toUpperCase();
-          if (comp === 'PHRASES') {
-            manualRepsPByTest[aid] = Math.max(manualRepsPByTest[aid] || 0, reps);
-          } else if (comp === 'WORDS') {
-            manualRepsWByTest[aid] = Math.max(manualRepsWByTest[aid] || 0, reps);
-          } else {
-            manualRepsWByTest[aid] = Math.max(manualRepsWByTest[aid] || 0, reps);
-            manualRepsPByTest[aid] = Math.max(manualRepsPByTest[aid] || 0, reps);
-          }
-        }
-
-        if (att.is_forgiven) {
-          hasForgivenByTest[aid] = true;
-          wordsPassCountByTest[aid] = Math.max(wordsPassCountByTest[aid] || 0, 7);
-          phrasesPassCountByTest[aid] = Math.max(phrasesPassCountByTest[aid] || 0, 7);
-        }
-        if (isRem) hasRemedialByTest[aid] = true;
-
-        if (st === 'IN_PROGRESS') {
-          inProgressByTest[aid] = att;
-        } else if (st === 'SUBMITTED' || st === 'AUTO_SUBMITTED' || st === 'EVALUATED') {
-          const tObj = tests.find(t => t.id === aid);
-          const isUni = resolveTestCapabilities(tObj, window._activeClassObj || null).isUnified;
-          const asmMin = Number(tObj?.minimum_required_score) || Number(tObj?.payload?.min_score) || 60;
-          const isPassing = att.is_forgiven || pct >= asmMin || (isRem && pct >= 60);
-
-          if (isUni) {
-            const sec = getAttemptSection(att);
-            if (sec === 'phrases') {
-              if (phrasesBestByTest[aid] == null || pct > phrasesBestByTest[aid]) phrasesBestByTest[aid] = pct;
-              if (isPassing) phrasesPassCountByTest[aid] = (phrasesPassCountByTest[aid] || 0) + 1;
-            } else {
-              if (wordsBestByTest[aid] == null || pct > wordsBestByTest[aid]) wordsBestByTest[aid] = pct;
-              if (isPassing) wordsPassCountByTest[aid] = (wordsPassCountByTest[aid] || 0) + 1;
-            }
-            passCountByTest[aid] = Math.min(wordsPassCountByTest[aid] || 0, phrasesPassCountByTest[aid] || 0);
-          } else {
-            if (att.is_forgiven) {
-              passCountByTest[aid] = Math.max(passCountByTest[aid] || 0, 7);
-            } else if (isPassing) {
-              passCountByTest[aid] = (passCountByTest[aid] || 0) + 1;
-            }
-          }
-        }
-
-        // AGENTS.md §2.7: Report card stores strictly HIGHEST score across attempts
-        // Forgiven waiver qualifies the module; authentic passing attempts (>=60%) can still outrank it.
-        const currentBest = bestByTest[aid];
-        if (!currentBest) {
-          bestByTest[aid] = att;
-        } else {
-          const curPct = parseFloat(currentBest.effective_score ?? currentBest.percentage ?? 0);
-          const curQualifies = Boolean(currentBest.is_forgiven) || curPct >= 60;
-          const newQualifies = Boolean(att.is_forgiven) || pct >= 60;
-
-          if (newQualifies && !curQualifies) {
-            bestByTest[aid] = att;
-          } else if (!newQualifies && curQualifies) {
-            // Keep the qualified attempt
-          } else if (pct > curPct) {
-            bestByTest[aid] = att;
-          } else if (pct === curPct && new Date(att.submitted_at || att.created_at || 0) > new Date(currentBest.submitted_at || currentBest.created_at || 0)) {
-            bestByTest[aid] = att;
-          }
-        }
-      });
-
-      // Synchronize manual repetition overrides into repetition mastery tracking
-      tests.forEach(asm => {
-        const tid = asm.id;
-        if (manualRepsWByTest[tid] != null) {
-          wordsPassCountByTest[tid] = Math.max(wordsPassCountByTest[tid] || 0, manualRepsWByTest[tid]);
-        }
-        if (manualRepsPByTest[tid] != null) {
-          phrasesPassCountByTest[tid] = Math.max(phrasesPassCountByTest[tid] || 0, manualRepsPByTest[tid]);
-        }
-        const isUni = resolveTestCapabilities(asm, window._activeClassObj || null).isUnified;
-        if (isUni) {
-          // Self-Healing Fail-Safe: If a unified task has words passes >= 14 while phrases is 0,
-          // auto-balance so untagged bulk reps never starve phrases
-          if ((phrasesPassCountByTest[tid] || 0) === 0 && (wordsPassCountByTest[tid] || 0) >= 14) {
-            const halfPasses = Math.floor(wordsPassCountByTest[tid] / 2);
-            wordsPassCountByTest[tid] = halfPasses;
-            phrasesPassCountByTest[tid] = halfPasses;
-          }
-          passCountByTest[tid] = Math.min(wordsPassCountByTest[tid] || 0, phrasesPassCountByTest[tid] || 0);
-        } else if (manualRepsWByTest[tid] != null) {
-          passCountByTest[tid] = Math.max(passCountByTest[tid] || 0, manualRepsWByTest[tid]);
-        }
-      });
-
-      // Grade colors resolved via canonical getGradeColorByScore() from grading.js
-
-      let cards = '';
-      for (const asm of tests) {
-        const bestAtt = bestByTest[asm.id];
-        const inProgAtt = inProgressByTest[asm.id];
-        const isRem = Boolean(bestAtt?.is_remedial_unlocked || bestAtt?.is_remedial || hasRemedialByTest[asm.id]);
-        const isForgiven = Boolean(bestAtt?.is_forgiven || hasForgivenByTest[asm.id]);
-        const rawBestPct = bestAtt ? parseFloat(bestAtt.percentage || 0) : null;
-        const bestPct = isRem && rawBestPct !== null ? Math.min(rawBestPct, 60.0) : rawBestPct;
-        const grade = bestPct !== null ? (typeof calculateGrade === 'function' ? calculateGrade(bestPct) : getGrade(bestPct)) : null;
-        const gradeColor = bestPct !== null ? getGradeColorByScore(bestPct) : 'var(--clr-text-1)';
-        const passed = bestPct !== null && (bestPct >= (asm.pass_threshold || 60) || isForgiven || (isRem && bestPct >= 60));
-
-        const isNoGate = isNoRepetitionTest(asm);
-        const isTaskItem = !isExam(asm) && !isNoGate;
-        const taskVisual = isTaskItem ? getTaskProgressVisual(passCountByTest[asm.id] || 0) : null;
-        const taskProgressBadge = taskVisual
-          ? `<span class="task-progress-chip ${taskVisual.tierClass}" style="background:${taskVisual.bg};color:${taskVisual.color};border:1px solid ${taskVisual.border};">${taskVisual.text}</span>`
-          : '';
-
-        // Check dynamic prerequisites (0 to N parents + min score thresholds + aggregate average)
-        let prereqMet = true;
-        let prereqTitle = '';
-
-        const isExamSubtype = asm.test_subtype === 'VOCAB_EXAM' || asm.test_subtype === 'PHRASE_EXAM' || asm.test_subtype === 'VOCAB_TEST' || asm.test_subtype === 'PHRASE_TEST';
-        const isExamShell = (asm.shell_code || '').endsWith('-EXAM') || (asm.shell_code || '').endsWith('-TEST');
-        const isExamTitle = ((asm.title || '').toLowerCase().includes('exam') || (asm.title || '').toLowerCase().includes('test')) && !(asm.title || '').toLowerCase().includes('quiz') && !(asm.title || '').toLowerCase().includes('task');
-        const isThemeTest = !isNoGate && ((asm.test_type || '').toLowerCase() === 'exam' || asm.category === 'EXAM' || isExamSubtype || isExamShell || isExamTitle) &&
-                            !(asm.shell_code || '').includes('-QUIZ') &&
-                            !(asm.shell_code || '').includes('-TASK') &&
-                            !(asm.test_subtype || '').includes('QUIZ') &&
-                            !(asm.test_subtype || '').includes('PRETEST') &&
-                            !(asm.test_subtype || '').includes('TASK') &&
-                            !(asm.title || '').toLowerCase().includes('quiz') &&
-                            !(asm.title || '').toLowerCase().includes('task') &&
-                            (asm.test_type || '').toLowerCase() !== 'quiz';
-
-        if (isNoGate) {
-          prereqMet = true;
-        } else if (isThemeTest) {
-          const themeCode = asm.payload?.theme_code;
-          if (themeCode) {
-            const siblingTasks = tests.filter(a =>
-              !isNoRepetitionTest(a) &&
-              (a.test_type === 'task' || a.test_type === 'quiz' || a.category === 'TASK' || a.category === 'QUIZ' || a.test_subtype === 'VOCAB_TASK' || a.test_subtype === 'PHRASE_TASK' || a.test_subtype === 'VOCAB_QUIZ' || a.test_subtype === 'PHRASE_QUIZ' || (a.shell_code || '').includes('-TASK') || (a.shell_code || '').includes('-QUIZ')) &&
-              a.payload?.theme_code === themeCode &&
-              a.level_id === asm.level_id &&
-              a.class_id === asm.class_id
-            );
-
-            // Dynamic Repetitive Mastery Hard Gate: All sibling tasks must reach N passes (>= passing threshold)
-            for (const task of siblingTasks) {
-              const { wordsTarget: wT, phrasesTarget: pT, maxTarget: mT, isUnified: isUniTask } = resolveTestCapabilities(task, window._activeClassObj || null, window._classTestSettings);
-              const tLabel = `${wT}×${pT}`;
-              const isTaskComplete = isUniTask
-                ? ((wordsPassCountByTest[task.id] || 0) >= wT && (phrasesPassCountByTest[task.id] || 0) >= pT)
-                : ((passCountByTest[task.id] || 0) >= mT);
-              if (!isTaskComplete) {
-                prereqMet = false;
-                prereqTitle = `All Theme Tasks Mastery (${tLabel} Passes Required)`;
-                break;
-              }
-            }
-          }
-
-          // Sequential Intra-Theme & Inter-Theme Exam Prerequisite Gating
-          const liveSess = (asm.payload?.test_session);
-          const isSessLive = liveSess?.status === 'UNLOCKED' &&
-            (!liveSess.auto_close_at || new Date(liveSess.auto_close_at) > new Date()) &&
-            (!Array.isArray(liveSess.allowed_student_ids) || liveSess.allowed_student_ids.length === 0 || liveSess.allowed_student_ids.includes(session?.student_id || session?.id));
-
-          const isRemedialSession = liveSess?.is_remedial === true ||
-            (Array.isArray(liveSess?.remedial_student_ids) && liveSess.remedial_student_ids.includes(session?.student_id || session?.id));
-          const isStudentRemedialUnlocked = Boolean(isRem || hasRemedialByTest[asm.id]);
-
-          // 1. Inter-Theme Gating: Theme B, C, D exams strictly require all prior theme's exams to be passed (>= 60%)
-          const currentTheme = String(themeCode || asm.payload?.theme_code || (asm.shell_code ? asm.shell_code.replace(/^[0-9]+/, '').charAt(0) : '')).toUpperCase();
-          const themeSequence = ['A', 'B', 'C', 'D'];
-          const curThemeIdx = themeSequence.indexOf(currentTheme);
-
-          if (curThemeIdx > 0 && !isRemedialSession && !isStudentRemedialUnlocked) {
-            const priorTheme = themeSequence[curThemeIdx - 1];
-            const priorExams = tests.filter(a => {
-              if (!isExam(a)) return false;
-              const tc = String(a.payload?.theme_code || (a.shell_code ? a.shell_code.replace(/^[0-9]+/, '').charAt(0) : '')).toUpperCase();
-              return tc === priorTheme && a.level_id === asm.level_id && a.class_id === asm.class_id;
-            });
-
-            if (priorExams.length > 0) {
-              for (const pe of priorExams) {
-                const peBest = bestByTest[pe.id];
-                const peRawPct = peBest ? parseFloat(peBest.effective_score ?? peBest.percentage ?? 0) : null;
-                const peRem = Boolean(peBest && (peBest.is_remedial_unlocked || peBest.is_remedial || hasRemedialByTest[pe.id]));
-                const pePct = peRem && peRawPct !== null ? Math.min(peRawPct, 60.0) : peRawPct;
-                const peMin = Number(pe.minimum_required_score) || Number(pe.pass_threshold) || Number(pe.payload?.min_score) || 60;
-                const pePassed = Boolean(peBest?.is_forgiven || hasForgivenByTest[pe.id]) || (pePct !== null && (pePct >= peMin || (peRem && pePct >= 60)));
-                if (!pePassed) {
-                  prereqMet = false;
-                  prereqTitle = `Theme ${priorTheme} Exams (Passed ≥${peMin}% required)`;
-                  break;
-                }
-              }
-            }
-          }
-
-          const isPhrasesExam = isExam(asm) && Boolean(
-            asm.category === 'phrases' || asm.test_subtype === 'PHRASE_EXAM' ||
-            (asm.title || '').toLowerCase().includes('phrase') ||
-            (asm.shell_code || '').toUpperCase().includes('PHRASE') ||
-            (asm.payload?.subtype || '').toUpperCase().includes('PHRASE')
-          );
-
-          // 2. Intra-Theme Sequential Gating: Phrases Exam requires sibling Words Exam >= 70%
-          if (prereqMet && isPhrasesExam && !isRemedialSession && !isStudentRemedialUnlocked) {
-            const siblingWordsExam = tests.find(a =>
-              a.id !== asm.id &&
-              isExam(a) &&
-              a.level_id === asm.level_id &&
-              a.class_id === asm.class_id &&
-              (
-                (themeCode && a.payload?.theme_code === themeCode) ||
-                (!themeCode && (a.title || '').substring(0, 3).toLowerCase() === (asm.title || '').substring(0, 3).toLowerCase())
-              ) &&
-              (
-                a.category === 'words' || a.test_subtype === 'VOCAB_EXAM' ||
-                (a.title || '').toLowerCase().includes('word') ||
-                (a.shell_code || '').toUpperCase().includes('WORD') ||
-                (a.payload?.subtype || '').toUpperCase().includes('WORD')
-              )
-            );
-            if (siblingWordsExam) {
-              const wBest = bestByTest[siblingWordsExam.id];
-              const wRawPct = wBest ? parseFloat(wBest.effective_score ?? wBest.percentage ?? 0) : null;
-              const wRem = Boolean(wBest && (wBest.is_remedial_unlocked || wBest.is_remedial || hasRemedialByTest[siblingWordsExam.id]));
-              const wPct = wRem && wRawPct !== null ? Math.min(wRawPct, 60.0) : wRawPct;
-              const wMin = Number(siblingWordsExam.minimum_required_score) || Number(siblingWordsExam.pass_threshold) || Number(siblingWordsExam.payload?.min_score) || 60;
-              const wPassed = Boolean(wBest?.is_forgiven || hasForgivenByTest[siblingWordsExam.id]) || (wPct !== null && (wPct >= wMin || (wRem && wPct >= 60)));
-              if (!wPassed) {
-                prereqMet = false;
-                prereqTitle = `${siblingWordsExam.display_name || siblingWordsExam.title || 'Words Exam'} (Rate ≥${wMin}% required)`;
-              }
-            }
-          }
-
-          // Explicit Remedial Session bypass authorization
-          if (isRemedialSession || isStudentRemedialUnlocked) {
-            prereqMet = true;
-          }
-        } else if (asm.prerequisites && typeof asm.prerequisites === 'object') {
-          const parents = Array.isArray(asm.prerequisites.parents) ? asm.prerequisites.parents : [];
-          let totalScore = 0;
-          let count = 0;
-          for (const parent of parents) {
-            const pid = parent.test_id;
-            const minScore = parent.min_score || 60;
-            const parentBest = bestByTest[pid];
-            const parentPct = parentBest ? parseFloat(parentBest.percentage || 0) : null;
-            if (parentPct === null || parentPct < minScore) {
-              prereqMet = false;
-              const pObj = tests.find(a => a.id === pid);
-              prereqTitle = (pObj ? (pObj.title || pObj.name) : 'Prerequisite') + ` (Required: ≥${minScore}%)`;
-              break;
-            }
-            totalScore += parentPct;
-            count++;
-          }
-          if (prereqMet && asm.prerequisites.aggregate_avg_threshold && count > 0) {
-            const avg = totalScore / count;
-            if (avg < asm.prerequisites.aggregate_avg_threshold) {
-              prereqMet = false;
-              prereqTitle = `Aggregate Avg Required: ${asm.prerequisites.aggregate_avg_threshold}% (Current: ${Math.round(avg)}%)`;
-            }
-          }
-        } else if (asm.prerequisite_id || asm.prerequisite_test_id || asm.prerequisite_Test_id) {
-          const pid = asm.prerequisite_id || asm.prerequisite_test_id || asm.prerequisite_Test_id;
-          const pObj = tests.find(a => a.id === pid);
-          const isPrereqTask = pObj ? !isExam(pObj) : false;
-          if (isPrereqTask) {
-            const { wordsTarget: wT, phrasesTarget: pT, maxTarget: mT, isUnified: isUniPrereq } = resolveTestCapabilities(pObj, window._activeClassObj || null, window._classTestSettings);
-            const pLabel = `${wT}×${pT}`;
-            const pCount = passCountByTest[pid] || 0;
-            const isForgiven = Boolean(bestByTest[pid]?.is_forgiven);
-            prereqMet = isForgiven || (isUniPrereq ? ((wordsPassCountByTest[pid] || 0) >= wT && (phrasesPassCountByTest[pid] || 0) >= pT) : (pCount >= mT));
-            prereqTitle = pObj ? `${pObj.title || 'Prerequisite'} (${pLabel} Passes Required)` : `Prerequisite Task (${pLabel} Passes Required)`;
-          } else {
-            const prereqBest = bestByTest[pid];
-            const prereqPct = prereqBest ? parseFloat(prereqBest.effective_score ?? prereqBest.percentage ?? 0) : null;
-            const pMin = Number(asm.prerequisite_min_score) || Number(pObj?.minimum_required_score) || Number(pObj?.payload?.min_score) || 60;
-            const isPrereqRem = Boolean(prereqBest && (prereqBest.is_remedial_unlocked || prereqBest.is_remedial));
-            prereqMet = Boolean(prereqBest?.is_forgiven) || (prereqPct !== null && (prereqPct >= pMin || (isPrereqRem && prereqPct >= 60)));
-            prereqTitle = pObj ? (pObj.title || pObj.Test_title || 'Prerequisite') : 'Prerequisite Test';
-          }
-        }
-
-        // Live test session state (Strict: ALL formal exams require Tutor-opened session, even for Alumni)
-        const isAlumni = studentLevelNum === 99 || (session?.program_status || '').toUpperCase() === 'ALUMNI';
-        const liveSession = asm.payload?.test_session;
-        const isSessionUnlocked = Boolean(liveSession?.status === 'UNLOCKED' && (!liveSession.auto_close_at || new Date(liveSession.auto_close_at) > new Date()));
-        const isWhitelisted = Boolean(isSessionUnlocked && (!Array.isArray(liveSession?.allowed_student_ids) || liveSession.allowed_student_ids.length === 0 || liveSession.allowed_student_ids.includes(session?.student_id || session?.id)));
-        const isAsmTest = isThemeTest;
-
-        // Availability window
-        const now = new Date();
-        const availStart = asm.availability_start ? new Date(asm.availability_start) : null;
-        const availEnd = asm.availability_end ? new Date(asm.availability_end) : null;
-        const inWindow = (!availStart || now >= availStart) && (!availEnd || now <= availEnd);
-
-        // Status
-        let statusBadge = '';
-        let actionBtn = '';
-        const isCompleted = bestAtt && ['SUBMITTED', 'AUTO_SUBMITTED'].includes((bestAtt.status || '').toUpperCase());
-
-        const isLocked = !isAlumni && !isWhitelisted && !prereqMet;
-
-        if (isLocked) {
-          statusBadge = `<span class="badge" style="background:rgba(255,255,255,0.1);color:#a1a1aa;border:1px solid rgba(255,255,255,0.2);display:inline-flex;align-items:center;">${getSvgIcon('lock', 12)} Locked</span>`;
-          actionBtn = `<div style="text-align:right;">
-                         <span style="font-size:12px;color:var(--clr-text-3);">Complete <b>${escapeHtml(prereqTitle)}</b><br>to unlock.</span>
-                       </div>`;
-        } else if (!inWindow) {
-          statusBadge = `<span class="badge" style="background:rgba(148,163,184,0.15);color:#94a3b8;border:1px solid rgba(148,163,184,0.3);">Not Yet Available</span>`;
-          actionBtn = `<button class="btn btn-sm" disabled style="opacity:0.45;cursor:not-allowed;background:rgba(255,255,255,0.05);border:1px solid var(--clr-border);">Unavailable</button>`;
-        } else if (isAsmTest && (!isSessionUnlocked || !isWhitelisted)) {
-          statusBadge = `<span class="badge" style="background:rgba(239,68,68,0.15);color:var(--grade-e);border:1px solid rgba(239,68,68,0.3);display:inline-flex;align-items:center;">${getSvgIcon('lock', 12)} Session Closed</span>`;
-          actionBtn = `<button class="btn btn-sm" disabled style="opacity:0.45;cursor:not-allowed;background:rgba(255,255,255,0.05);border:1px solid var(--clr-border);">${getSvgIcon('lock', 12)} Closed</button>`;
-        } else if (inProgAtt) {
-          statusBadge = `<span class="badge" style="background:rgba(${TOPSCORE_COLORS.D_RGB},0.15);color:${TOPSCORE_COLORS.D};border:1px solid rgba(${TOPSCORE_COLORS.D_RGB},0.3);">In Progress</span>`;
-          actionBtn = `<button class="btn btn-warning btn-sm" data-aid="${asm.id}">Resume</button>`;
-        } else if (isCompleted) {
-          const session = asm.payload?.test_session;
-          const isSessionUnlocked = isAlumni || (session?.status === 'UNLOCKED' && (!session.auto_close_at || new Date(session.auto_close_at) > new Date()));
-
-          let retakesAllowed = isPretest(asm)
-            ? false
-            : (isAlumni || asm.max_attempts == null || (asm.max_attempts > (allAttempts.filter(a => (a.test_id || a.Test_id) === asm.id && (a.status || '').toUpperCase() !== 'IN_PROGRESS').length)));
-
-          const isEligibleForSelfPacedExam = Boolean(isAlumni || passed || bestAtt?.is_forgiven || hasForgivenByTest[asm.id] || isStudentRemedialUnlocked || isRemedialSession);
-
-          if (isAsmTest) {
-            // For formal Tests: Students who passed (>=60%), are forgiven, OR have remedial unlocked can take 24/7 independently!
-            if (isEligibleForSelfPacedExam) {
-              retakesAllowed = true;
-            } else {
-              retakesAllowed = retakesAllowed && isSessionUnlocked;
-            }
-          }
-
-          statusBadge = passed
-            ? `<span class="badge" style="background:rgba(${TOPSCORE_COLORS.A_RGB},0.15);color:${TOPSCORE_COLORS.A};border:1px solid rgba(${TOPSCORE_COLORS.A_RGB},0.3);">✓ Passed</span>`
-            : `<span class="badge" style="background:rgba(${TOPSCORE_COLORS.D_RGB},0.15);color:${TOPSCORE_COLORS.D};border:1px solid rgba(${TOPSCORE_COLORS.D_RGB},0.3);">Needs Improvement</span>`;
-
-          const canRetake = isAsmTest ? (isEligibleForSelfPacedExam || (retakesAllowed && !passed)) : retakesAllowed;
-
-          if (canRetake) {
-            const isRemedialAction = !passed && (isStudentRemedialUnlocked || isRemedialSession);
-            const retakeBtnLabel = (bestAttPct === 100)
-              ? 'Retake Drill'
-              : (bestAtt?.is_forgiven || hasForgivenByTest[asm.id])
-                ? 'Retake Exam'
-                : (isRemedialAction)
-                  ? 'Take Remedial'
-                  : 'Retake';
-            const retakeBtnBg = isRemedialAction ? 'var(--grade-c)' : 'var(--primary-tactical, #38bdf8)';
-            const retakeBtnBorder = isRemedialAction ? 'var(--grade-c)' : 'var(--primary-tactical, #38bdf8)';
-            const retakeTextColor = isRemedialAction ? '#0F172A' : '#090d16';
-            const hasResultId = Boolean(bestAtt?.id);
-            const viewBtn = hasResultId
-              ? `<button class="btn btn-sm" style="background:rgba(255,255,255,0.05);border:1px solid var(--clr-border);padding:4px 8px;" data-aid-result="${bestAtt.id}">View</button>`
-              : '';
-            actionBtn = `<div style="display:flex;gap:6px;">${viewBtn}<button class="btn btn-sm btn-primary" style="padding:4px 8px;background:${retakeBtnBg};border-color:${retakeBtnBorder};color:${retakeTextColor};font-weight:700;" data-aid="${asm.id}">${retakeBtnLabel}</button></div>`;
-          } else if (isAsmTest && !passed && !isSessionUnlocked && !isAlumni) {
-            const hasResultId = Boolean(bestAtt?.id);
-            const viewBtn = hasResultId
-              ? `<button class="btn btn-sm" style="background:rgba(255,255,255,0.05);border:1px solid var(--clr-border);padding:4px 8px;" data-aid-result="${bestAtt.id}">View</button>`
-              : '';
-            actionBtn = `<div style="display:flex;gap:6px;align-items:center;">${viewBtn}<span style="font-size:12px;color:${TOPSCORE_COLORS.D};font-weight:700;padding:3px 6px;border-radius:4px;background:rgba(${TOPSCORE_COLORS.D_RGB},0.1);border:1px solid rgba(${TOPSCORE_COLORS.D_RGB},0.25);display:inline-flex;align-items:center;">${getSvgIcon('lock', 12)} Locked</span></div>`;
-          } else {
-            actionBtn = bestAtt?.id
-              ? `<button class="btn btn-sm" style="background:rgba(255,255,255,0.05);border:1px solid var(--clr-border);" data-aid-result="${bestAtt.id}">View Result</button>`
-              : `<button class="btn btn-sm" style="background:rgba(255,255,255,0.05);border:1px solid var(--clr-border);" data-aid="${asm.id}">Start</button>`;
-          }
-
-          if (isTaskItem && !inProgAtt) {
-            const drillLabel = (taskVisual && taskVisual.count >= 7) ? 'Retake Drill' : ((taskVisual && taskVisual.count > 0) ? 'Drill Again' : 'Start Drill');
-            const hasResultId = Boolean(bestAtt?.id);
-            const viewBtn = hasResultId
-              ? `<button class="btn btn-sm" style="background:rgba(255,255,255,0.05);border:1px solid var(--clr-border);padding:4px 8px;" data-aid-result="${bestAtt.id}">View</button>`
-              : '';
-            actionBtn = `<div style="display:flex;gap:6px;align-items:center;">
-              ${viewBtn}
-              <button class="btn btn-sm btn-primary" style="padding:4px 8px;" data-aid="${asm.id}">${drillLabel}</button>
-            </div>`;
-          }
-        } else {
-          statusBadge = `<span class="badge" style="background:rgba(56,189,248,0.15);color:#38bdf8;border:1px solid rgba(56,189,248,0.3);">Ready</span>`;
-          const readyLabel = isTaskItem ? 'Start Drill' : 'Start';
-          actionBtn = `<button class="btn btn-primary btn-sm" data-aid="${asm.id}">${readyLabel}</button>`;
-        }
-
-        const duration = asm.working_duration_minutes || asm.time_limit_minutes || 60;
-        const qCount = asm.question_count || '—';
-        const asmType = asm.test_type || asm.Test_type || 'Test';
-        const asmTitle = asm.title || asm.Test_title || 'Test';
-        const className = asm.classes?.name || '';
-
-        cards += `
-          <div class="v1-test-card" data-test-id="${asm.id}" ${isLocked ? 'data-locked="true"' : ''} style="
-            background: var(--clr-card, rgba(30,41,59,0.8));
-            border: 1px solid var(--clr-border, rgba(255,255,255,0.08));
-            border-radius: 14px;
-            padding: 1.25rem 1.5rem;
-            margin-bottom: 0.75rem;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 1rem;
-            flex-wrap: wrap;
-            transition: border-color 0.2s;
-            ${isLocked ? 'opacity: 0.65; filter: grayscale(100%); cursor: not-allowed;' : ''}
-          ">
-            <div style="flex:1;min-width:200px;">
-              <div style="display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap;margin-bottom:0.4rem;">
-                <span style="font-weight:700;font-size:16px;color:var(--clr-text-1);">${escapeHtml(asmTitle)}</span>
-                ${className ? `<span class="badge badge-neutral" style="font-size:12px;">${escapeHtml(className)}</span>` : ''}
-                <span class="badge" style="font-size:12px;background:rgba(255,255,255,0.06);color:var(--clr-text-3);border:1px solid var(--clr-border);">${escapeHtml(asmType)}</span>
-              </div>
-              <div style="display:flex;align-items:center;gap:0.75rem;flex-wrap:wrap;">
-                ${isTaskItem && taskProgressBadge ? taskProgressBadge : ''}
-                <span style="font-size:12px;color:var(--clr-text-3);">${duration} min</span>
-                ${qCount !== '—' ? `<span style="font-size:12px;color:var(--clr-text-3);">${qCount} Questions</span>` : ''}
-                ${statusBadge}
-              </div>
-              ${!prereqMet && prereqTitle ? `<div style="margin-top:0.5rem;"><span style="font-size:12px;color:var(--grade-e);">Complete prerequisite first: <em>${escapeHtml(prereqTitle)}</em></span></div>` : ''}
-            </div>
-            <div style="display:flex;align-items:center;gap:0.75rem;flex-shrink:0;">
-              ${bestPct !== null ? `
-                <div style="text-align:center;">
-                  <div style="font-size:16px;font-weight:800;color:${gradeColor}${(grade === '★' || grade === 'S') ? `;text-shadow: none !important;` : ''}">${bestPct.toFixed(0)}%</div>
-                  <div style="font-size:12px;color:var(--clr-text-3);">Best Rate</div>
-                </div>
-                ${(grade === '★' || grade === 'S' || bestPct >= 100)
-                  ? `<div class="grade-star" style="width:36px;height:40px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:16px;box-shadow: 0 2px 8px rgba(0,0,0,0.35);color:${TOPSCORE_COLORS.STAR};border:1.5px solid ${TOPSCORE_COLORS.STAR};">★</div>`
-                  : `<div style="width:36px;height:40px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px;border:2px solid ${gradeColor};color:${gradeColor};">${grade}</div>`
-                }
-              ` : ''}
-              ${actionBtn}
-            </div>
-          </div>
-        `;
-      }
-
-      section.innerHTML = `
-        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;">
-          <h3 style="font-size:16px;font-weight:700;color:var(--clr-text-1);margin:0;">Assigned Tests <span style="font-size:12px;color:var(--clr-text-3);font-weight:400;margin-left:8px;">${tests.length} total</span></h3>
-        </div>
-        ${cards || '<div class="empty-state" style="padding:2rem;text-align:center;"><p class="text-muted">No tests assigned to you yet.</p></div>'}
-      `;
-
-      // Wire up buttons
-      section.querySelectorAll('[data-aid]').forEach(btn => {
-        btn.addEventListener('click', async () => {
-          const testId = btn.dataset.aid;
-          sessionStorage.setItem('topscore_test_id', testId);
-          const matchedTest = (tests || []).find(t => t.id === testId);
-
-          if (matchedTest) {
-            const isEx = isExam(matchedTest);
-            const isStandaloneExempt = isPretest(matchedTest) || isVocabQuiz(matchedTest) || matchedTest.payload?.is_standalone_tryout === true;
-            if (isEx && !isStandaloneExempt) {
-              const liveSess = matchedTest.payload?.test_session;
-              const isSessOpen = Boolean(liveSess && liveSess.status === 'UNLOCKED' && (!liveSess.auto_close_at || new Date(liveSess.auto_close_at) > new Date()));
-              const allowedIds = Array.isArray(liveSess?.allowed_student_ids) ? liveSess.allowed_student_ids : [];
-              const isStudentAllowed = isSessOpen && (allowedIds.length === 0 || allowedIds.includes(session?.student_id || session?.id));
-              if (!isStudentAllowed) {
-                if (typeof showToast === 'function') {
-                  showToast('This exam session has not been opened by the Tutor yet.', 'warning');
-                } else {
-                  alert('This exam session has not been opened by the Tutor yet.');
-                }
-                return;
-              }
-            }
-          }
-
-          if (matchedTest && isDialogueTest(matchedTest)) {
-            const activeSession = await fetchActiveTestSession(testId, session?.batch_id).catch(() => null);
-            window.location.href = getTestLaunchUrl(matchedTest, activeSession);
-            return;
-          }
-
-          const isUnified = resolveTestCapabilities(matchedTest, window._activeClassObj || null).isUnified;
-
-          if (isUnified && typeof window.triggerComponentChoiceModal === 'function') {
-            const isEx = isExam(matchedTest);
-            const formatted = formatTestDisplay(matchedTest);
-            const encoded = encodeURIComponent(JSON.stringify({
-              badge: isEx ? 'OFFICIAL EXAM' : 'TOPIC TASK',
-              title: formatted.fullTitle || matchedTest.title,
-              subtitle: 'Choose which part you want to work on:',
-              isExam: isEx,
-              isUnified: true,
-              wordsTestId: matchedTest.id,
-              phrasesTestId: matchedTest.id,
-              wordsPasses: wordsPassCountByTest[matchedTest.id] || 0,
-              phrasesPasses: phrasesPassCountByTest[matchedTest.id] || 0,
-              targetReps: Number(window._classTestSettings?.taskRepetitions) || 7,
-              wordsBest: wordsBestByTest[matchedTest.id] != null ? { percentage: wordsBestByTest[matchedTest.id] } : (bestByTest[matchedTest.id] != null ? { percentage: bestByTest[matchedTest.id].effective_score ?? bestByTest[matchedTest.id].percentage } : null),
-              phrasesBest: phrasesBestByTest[matchedTest.id] != null ? { percentage: phrasesBestByTest[matchedTest.id] } : null
-            }));
-            window.triggerComponentChoiceModal(encoded);
-            return;
-          }
-
-          window.location.href = 'test.html';
-        });
-      });
-      section.querySelectorAll('[data-aid-result]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const aid = btn.dataset.aidResult;
-          if (aid && aid !== 'undefined' && aid !== 'null') {
-            window.location.href = `result.html?attempt_id=${encodeURIComponent(aid)}`;
-          }
-        });
-      });
-    }
 
     // ── Overall Stats Calculation (AGENTS.md §2.8 & §2.10) ──
 
@@ -3731,11 +2858,6 @@ import { fetchStudentClasses, fetchStudentProgress, fetchTestsForStudentClass, f
             }
           } catch (_) {}
         }
-
-        const countEl = document.getElementById('stat-Tests-done');
-        if (countEl) countEl.textContent = manualGrades.length;
-        const ovCountEl = document.getElementById('overview-Tests-count');
-        if (ovCountEl) ovCountEl.textContent = manualGrades.length;
 
         const examScores = manualGrades
           .filter(a => a.exam_type === 'PERIODIC_EXAM' && a.percentage != null)
@@ -3899,13 +3021,6 @@ import { fetchStudentClasses, fetchStudentProgress, fetchTestsForStudentClass, f
         }
       });
 
-      // Total completed activities (Tasks + Exams) for badges / progress in selected class
-      const completedCount = Object.keys(allBestMap).filter(k => !k.endsWith('_locked')).length;
-      const TestsCountEl = document.getElementById('stat-Tests-done');
-      if (TestsCountEl) TestsCountEl.textContent = completedCount;
-      const ovCountEl = document.getElementById('overview-Tests-count');
-      if (ovCountEl) ovCountEl.textContent = completedCount;
-
       // Academic Score & Grade: Calculated EXCLUSIVELY from Exams of the selected class
       const examEntries = Object.entries(examBestMap)
         .filter(([k]) => !k.endsWith('_locked'))
@@ -3991,7 +3106,7 @@ import { fetchStudentClasses, fetchStudentProgress, fetchTestsForStudentClass, f
 
       if (isAlumni) {
         if (hasExam) {
-          const statusWord = getAchievementStatus(overallGrade, avgPct);
+          const statusWord = getAchievementStatus(overallGrade, avgPct, true);
           if (achievementTextEl) {
             achievementTextEl.textContent = statusWord || 'ALUMNI';
           }
@@ -4016,7 +3131,7 @@ import { fetchStudentClasses, fetchStudentProgress, fetchTestsForStudentClass, f
           achievementTextEl.textContent = 'START';
         }
       } else {
-        const statusWord = getAchievementStatus(overallGrade, avgPct);
+        const statusWord = getAchievementStatus(overallGrade, avgPct, true);
         if (achievementTextEl) {
           achievementTextEl.textContent = statusWord;
         }
@@ -4204,7 +3319,7 @@ import { fetchStudentClasses, fetchStudentProgress, fetchTestsForStudentClass, f
                 <tr style="background:var(--clr-surface-elevated); height:30px; border-bottom:2px solid var(--clr-border, rgba(255, 255, 255, 0.28));">
                   <th style="padding:6px 10px; color:var(--clr-text-1);">EXAM INSTRUMENT</th>
                   <th style="padding:6px 10px; color:var(--clr-text-2); text-align:center; width:90px;">TYPE</th>
-                  <th style="padding:6px 10px; color:var(--clr-text-2); text-align:center; width:90px;">SCORE</th>
+                  <th style="padding:6px 10px; color:var(--clr-text-2); text-align:center; width:90px;">PTS</th>
                   <th style="padding:6px 10px; color:var(--clr-text-2); text-align:center; width:80px;">RATE</th>
                   <th style="padding:6px 10px; color:var(--clr-text-2); text-align:center; width:70px;">GRADE</th>
                   <th style="padding:6px 10px; color:var(--clr-text-3); text-align:right;">NOTES</th>
@@ -4598,11 +3713,12 @@ import { fetchStudentClasses, fetchStudentProgress, fetchTestsForStudentClass, f
         }
 
         const num = rowNum++;
+        const tPassMin = Number(t.minimum_required_score) || Number(t.payload?.min_score) || (!isEx && isVocabularyClass(activeClass) ? 70 : 60);
         const best = bestByTest[t.id] || { effPct: 0, grade: 'E', isRem: false, rawPct: 0, is_forgiven: false };
 
         let taskSubRowHtml = '';
         let displayScore = best.effPct;
-        let dispGrade = typeof calculateGrade === 'function' ? calculateGrade(best.effPct) : (typeof getGrade === 'function' ? getGrade(best.effPct) : (best.grade || 'E'));
+        let dispGrade = typeof calculateGrade === 'function' ? calculateGrade(best.effPct, { passThreshold: tPassMin }) : (typeof getGrade === 'function' ? getGrade(best.effPct, { passThreshold: tPassMin }) : (best.grade || 'E'));
 
         const isManualReps = Boolean(best.forgiven_reason && String(best.forgiven_reason).includes('MANUAL_REPS'));
         const mRepsMatch = best.forgiven_reason && String(best.forgiven_reason).match(/MANUAL_REPS:?\s*(\d+)/i);
@@ -4617,7 +3733,7 @@ import { fetchStudentClasses, fetchStudentProgress, fetchTestsForStudentClass, f
             const rawPct = parseFloat(a.effective_score != null ? a.effective_score : (a.percentage || 0));
             const isRem = Boolean(a.is_remedial_unlocked || a.is_remedial);
             const effPct = isRem ? Math.min(rawPct, 60.0) : rawPct;
-            const gr = typeof calculateGrade === 'function' ? calculateGrade(effPct) : (typeof getGrade === 'function' ? getGrade(effPct) : 'E');
+            const gr = typeof calculateGrade === 'function' ? calculateGrade(effPct, { passThreshold: tPassMin }) : (typeof getGrade === 'function' ? getGrade(effPct, { passThreshold: tPassMin }) : 'E');
             return { effPct, grade: gr, isRem };
           };
 
@@ -4665,7 +3781,7 @@ import { fetchStudentClasses, fetchStudentProgress, fetchTestsForStudentClass, f
               for (let i = 0; i < targetRepsCount; i++) {
                 const item = list[i];
                 if (item) {
-                  const c = typeof getGradeColorByScore === 'function' ? getGradeColorByScore(item.effPct) : '#94a3b8';
+                  const c = typeof getGradeColorByScore === 'function' ? getGradeColorByScore(item.effPct, { passThreshold: tPassMin }) : '#94a3b8';
                   const isSt = item.grade === '★' || item.grade === 'S';
                   const txt = isSt ? TOPSCORE_COLORS.TEXT_STAR : TOPSCORE_COLORS.TEXT_DARK;
                   chips += `<span class="task-mini-grade" style="background:${c}; color:${txt};" title="${label} Attempt: ${Math.round(item.effPct)}% (${item.grade})">${item.grade}</span>`;
@@ -4699,7 +3815,7 @@ import { fetchStudentClasses, fetchStudentProgress, fetchTestsForStudentClass, f
             } else if (avgP !== null) {
               displayScore = Math.round(avgP);
             }
-            dispGrade = typeof calculateGrade === 'function' ? calculateGrade(displayScore) : 'C';
+            dispGrade = typeof calculateGrade === 'function' ? calculateGrade(displayScore, { passThreshold: tPassMin }) : 'C';
           } else {
             const mappedAttempts = taskAttempts.map(mapAtt);
 
@@ -4720,14 +3836,14 @@ import { fetchStudentClasses, fetchStudentProgress, fetchTestsForStudentClass, f
             if (topN.length > 0 && (!best.is_forgiven || isManualReps)) {
               const sumPct = topN.reduce((acc, curr) => acc + curr.effPct, 0);
               displayScore = Math.round(sumPct / topN.length);
-              dispGrade = typeof calculateGrade === 'function' ? calculateGrade(displayScore) : 'C';
+              dispGrade = typeof calculateGrade === 'function' ? calculateGrade(displayScore, { passThreshold: tPassMin }) : 'C';
             }
 
             let chipsHtml = '';
             for (let i = 0; i < targetRepsCount; i++) {
               const item = topN[i];
               if (item) {
-                const c = typeof getGradeColorByScore === 'function' ? getGradeColorByScore(item.effPct) : '#94a3b8';
+                const c = typeof getGradeColorByScore === 'function' ? getGradeColorByScore(item.effPct, { passThreshold: tPassMin }) : '#94a3b8';
                 const isSt = item.grade === '★' || item.grade === 'S';
                 const txt = isSt ? TOPSCORE_COLORS.TEXT_STAR : TOPSCORE_COLORS.TEXT_DARK;
                 chipsHtml += `<span class="task-mini-grade" style="background:${c}; color:${txt};" title="Attempt: ${Math.round(item.effPct)}% (${item.grade})">${item.grade}</span>`;
@@ -4745,7 +3861,7 @@ import { fetchStudentClasses, fetchStudentProgress, fetchTestsForStudentClass, f
 
         const scoreColor = (dispGrade === 'F' && best.is_forgiven)
           ? (TOPSCORE_COLORS.E || '#FF0000')
-          : (typeof getGradeColorByScore === 'function' ? getGradeColorByScore(displayScore) : '#94a3b8');
+          : (typeof getGradeColorByScore === 'function' ? getGradeColorByScore(displayScore, { passThreshold: tPassMin }) : '#94a3b8');
         const scoreRgb = parseHexRgb(scoreColor);
 
         const remSup = best.isRem ? '<sup class="asm-rem-sup" style="color:var(--grade-c);font-size:12px;font-weight:600;margin-left:1px;">R</sup>' : '';
@@ -4793,7 +3909,6 @@ import { fetchStudentClasses, fetchStudentProgress, fetchTestsForStudentClass, f
       if (countBadge) countBadge.textContent = rowNum - 1;
     }
     window.renderCompletedTestsBottom = renderCompletedTestsBottom;
-    window.renderCompletedTests = renderCompletedTestsBottom;
 
     // Helper: Identify whether current student belongs to CEC institution (Cake English Course / Camp)
     function isCEC() {
@@ -5640,7 +4755,6 @@ import { fetchStudentClasses, fetchStudentProgress, fetchTestsForStudentClass, f
         const forceRefresh = options === true || Boolean(options?.forceRefresh);
         if (forceRefresh) {
           delete window._cachedBatchAttemptsByClass[cacheKey];
-          window._cachedBatchAttempts = null;
         }
         let studentList = window._cachedBatchStudents;
         let attempts = window._cachedBatchAttemptsByClass[cacheKey];
@@ -5686,6 +4800,9 @@ import { fetchStudentClasses, fetchStudentProgress, fetchTestsForStudentClass, f
             });
           }
 
+          // Build lightweight lookup map from selectedClassTests so we don't download repeated tests.payload per attempt row
+          const testById = new Map((selectedClassTests || []).map(t => [t.id, t]));
+
           // 2. Fetch submitted attempts scoped by studentIds and class test_ids using pagination to prevent 1000-row cutoff
           let allAttempts = [];
           let from = 0;
@@ -5693,9 +4810,10 @@ import { fetchStudentClasses, fetchStudentProgress, fetchTestsForStudentClass, f
           let hasMore = true;
 
           while (hasMore) {
-            let attQuery = sb
-              .from('attempts')
-              .select('id, student_id, test_id, score, total_questions, percentage, effective_score, is_remedial_unlocked, is_best_score, is_forgiven, is_manual_override, status, submitted_at, forgiven_reason, tests(id, title, test_type, category, test_subtype, shell_code, class_id, deleted_at, status, payload)')
+            const needJoinTest = selectedClassTestIds.size === 0;
+            let attQuery = (needJoinTest
+              ? sb.from('attempts').select('id, student_id, test_id, score, total_questions, percentage, effective_score, is_remedial_unlocked, is_best_score, is_forgiven, is_manual_override, status, submitted_at, forgiven_reason, tests(id, title, test_type, category, test_subtype, shell_code, class_id, deleted_at, status)')
+              : sb.from('attempts').select('id, student_id, test_id, score, total_questions, percentage, effective_score, is_remedial_unlocked, is_best_score, is_forgiven, is_manual_override, status, submitted_at, forgiven_reason'))
               .in('student_id', studentIds)
               .in('status', ['submitted', 'auto_submitted', 'evaluated', 'graded'])
               .order('submitted_at', { ascending: false })
@@ -5711,6 +4829,11 @@ import { fetchStudentClasses, fetchStudentProgress, fetchTestsForStudentClass, f
               break;
             }
             if (chunk && chunk.length > 0) {
+              chunk.forEach(a => {
+                if (!a.tests && a.test_id) {
+                  a.tests = testById.get(a.test_id) || null;
+                }
+              });
               allAttempts.push(...chunk);
               if (chunk.length < PAGE_SIZE) hasMore = false;
               else from += PAGE_SIZE;
@@ -5721,7 +4844,6 @@ import { fetchStudentClasses, fetchStudentProgress, fetchTestsForStudentClass, f
 
           attempts = allAttempts;
           window._cachedBatchAttemptsByClass[cacheKey] = attempts;
-          window._cachedBatchAttempts = attempts;
         }
 
         // 3. Compute best scores, points & overall averages per student for THIS SELECTED CLASS
@@ -6057,8 +5179,6 @@ import { fetchStudentClasses, fetchStudentProgress, fetchTestsForStudentClass, f
         });
 
         // 6. Royal Title & Crown Mechanics for Active Student
-        window._batchKingId = topMale ? topMale.id : null;
-        window._batchQueenId = topFemale ? topFemale.id : null;
         window._isKing = Boolean(topMale && session.student_id === topMale.id);
         window._isQueen = Boolean(topFemale && session.student_id === topFemale.id);
         window._isBatchChampion = window._isKing || window._isQueen;
@@ -6201,7 +5321,6 @@ import { fetchStudentClasses, fetchStudentProgress, fetchTestsForStudentClass, f
     }
 
     window.loadBatchLeaderboard = loadBatchLeaderboard;
-    window.renderLeaderboard = loadBatchLeaderboard;
 
     // --- Profile Modal (Student Academic CV Architecture) ---
     let profileModalListenersInitialized = false;
@@ -7020,31 +6139,6 @@ import { fetchStudentClasses, fetchStudentProgress, fetchTestsForStudentClass, f
       }
     }
 
-
-    // --- Gamification: Show Level Up Popup ---
-    window.showLevelUpPopup = function(newLevel) {
-      const overlay = document.getElementById('level-up-overlay');
-      const badgeText = document.getElementById('lu-badge-text');
-      badgeText.textContent = newLevel;
-
-      // Make it visible
-      overlay.classList.add('active');
-
-      // Trigger Confetti (using Canvas Confetti library if included, otherwise skip or use a custom one)
-      if (window.confetti) {
-        window.confetti({
-          particleCount: 150,
-          spread: 70,
-          origin: { y: 0.6 },
-          zIndex: 10000
-        });
-      }
-    };
-
-    // Close Gamification Popup
-    document.getElementById('close-levelup-btn')?.addEventListener('click', () => {
-      document.getElementById('level-up-overlay').classList.remove('active');
-    });
 
     // ── Universal Custom Confirmation Modal (Phase 3) ──
     window.showConfirmDialog = function({

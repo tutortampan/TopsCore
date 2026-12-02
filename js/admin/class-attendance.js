@@ -9,7 +9,7 @@
  */
 
 import { getSupabase } from '../supabase.js';
-import { isVocabularyClass, getGradeColorByScore } from '../grading.js?v=20261106_v160';
+import { isVocabularyClass } from '../grading.js?v=20261106_v160';
 import { showToast, escapeHtml } from '../app.js?v=20261106_v160';
 import { renderSmartStudentName } from '../api.js?v=20261125_v688';
 
@@ -106,7 +106,7 @@ export async function renderClassMeetingsAttendance(container, context = {}) {
       const startM = (w - 1) * cfg.weekDays + 1;
       const endM = w * cfg.weekDays;
       superHeadersHtml += `
-        <th colspan="${cfg.weekDays}" class="super-hdr super-hdr-divider col-week-end" style="background:#111827; color:#38bdf8;">
+        <th colspan="${cfg.weekDays}" class="super-hdr super-hdr-divider col-week-end" style="background:var(--admin-header-bg, #0f172a); color:#38bdf8;">
           WEEK ${w} (M${startM}–M${endM})
         </th>
       `;
@@ -122,7 +122,7 @@ export async function renderClassMeetingsAttendance(container, context = {}) {
     let subHeadersHtml = `<tr>
       <th class="att-col-lvl col-sticky" title="${isCampClass ? 'Academic Step' : 'Academic Level'}">${isCampClass ? 'STEP' : 'LVL'}</th>
       <th class="att-col-btc col-sticky" title="Cohort Batch" style="color:#38bdf8;">BTC</th>
-      <th class="att-col-name col-sticky super-hdr-divider" title="Student Full Name" style="text-align:left; padding-left:10px; color:#ffffff;">STUDENT NAME</th>
+      <th class="att-col-name col-sticky super-hdr-divider" title="Student Full Name" style="text-align:center; color:#ffffff;">STUDENT NAME</th>
     `;
     for (let m = 1; m <= cfg.totalMeetings; m++) {
       const isWeekEnd = (m % cfg.weekDays === 0);
@@ -253,15 +253,15 @@ export async function renderClassMeetingsAttendance(container, context = {}) {
         <tr data-student-id="${st.id}">
           <td class="att-col-lvl col-sticky" style="text-align:center; font-weight:700; color:var(--admin-text-main, #f8fafc); font-size:12px;">${escapeHtml(lvlDisplay)}</td>
           <td class="att-col-btc col-sticky" style="text-align:center; color:#38bdf8; font-variant-numeric:tabular-nums; font-size:12px;" title="Batch ${escapeHtml(rawBatch)}">${escapeHtml(batchNumStr)}</td>
-          <td class="att-col-name col-sticky super-hdr-divider" style="font-weight:600; color:#f1f5f9; padding-left:10px; font-size:12px;" title="${escapeHtml(st.displayName || st.name)}">
+          <td class="att-col-name col-sticky super-hdr-divider" style="font-weight:600; color:var(--admin-text-main, #f1f5f9); padding-left:10px; font-size:12px;" title="${escapeHtml(st.displayName || st.name)}">
             ${renderSmartStudentName(st.displayName || st.name)}
           </td>
           ${cellsHtml}
-          <td style="text-align:center; font-weight:700; color:var(--grade-a, #00c000); font-size:12px;" class="sum-p">${presentCount}</td>
-          <td style="text-align:center; font-weight:700; color:var(--primary-tactical, #38bdf8); font-size:12px;" class="sum-e">${excusedCount}</td>
-          <td style="text-align:center; font-weight:700; color:var(--grade-c, #ffff00); font-size:12px;" class="sum-s">${sickCount}</td>
-          <td style="text-align:center; font-weight:700; color:var(--grade-e, #ff0000); font-size:12px;" class="sum-a">${absentCount}</td>
-          <td style="text-align:center; font-weight:800; color:${rateColor}; font-size:12px; font-variant-numeric:tabular-nums;" class="sum-rate">${totalRecorded > 0 ? ratePct + '%' : '—'}</td>
+          <td style="text-align:center; font-size:12px;"><span class="sum-p" style="font-weight:700; color:var(--grade-a, #00c000); font-variant-numeric:tabular-nums;">${presentCount}</span></td>
+          <td style="text-align:center; font-size:12px;"><span class="sum-e" style="font-weight:700; color:var(--primary-tactical, #38bdf8); font-variant-numeric:tabular-nums;">${excusedCount}</span></td>
+          <td style="text-align:center; font-size:12px;"><span class="sum-s" style="font-weight:700; color:var(--grade-c, #ffff00); font-variant-numeric:tabular-nums;">${sickCount}</span></td>
+          <td style="text-align:center; font-size:12px;"><span class="sum-a" style="font-weight:700; color:var(--grade-e, #ff0000); font-variant-numeric:tabular-nums;">${absentCount}</span></td>
+          <td style="text-align:center; font-size:12px;"><span class="sum-rate" style="font-weight:800; color:${rateColor}; font-variant-numeric:tabular-nums;">${totalRecorded > 0 ? ratePct + '%' : '—'}</span></td>
         </tr>
       `;
     });
@@ -279,7 +279,7 @@ export async function renderClassMeetingsAttendance(container, context = {}) {
     container.innerHTML = `
       <div class="attendance-grid-container" style="flex:1 1 0; min-height:0; height:100%; display:flex; flex-direction:column;">
         <!-- Table Viewport (Strict Top Element Invariant & Direct Ceiling Docking SSOT) -->
-        <div class="attendance-grid-table-wrap" style="flex:1 1 0; min-height:0; height:100%; overflow:auto; background:var(--admin-bg-card, #0f172a);">
+        <div class="table-wrap attendance-grid-table-wrap" style="flex:1 1 0; min-height:0; height:100%; overflow:auto; background:var(--admin-bg-card, #0f172a);">
           <table class="attendance-grid-table no-pic" id="class-meetings-attendance-table">
             <thead class="datagrid-thead has-super-headers">
               ${superHeadersHtml}
@@ -432,12 +432,14 @@ export async function renderClassMeetingsAttendance(container, context = {}) {
               });
             }
             import('../sheets-sync.js').then(({ syncToSheets }) => {
-              const instCode = String(cls?.institutions?.code || cls?.institution_code || 'CEC').toUpperCase().includes('TOP') ? 'TOP' : 'CEC';
+              const cName = currentClass?.name || className || '';
+              const instCode = String(currentClass?.institutions?.code || currentClass?.institution_code || (/^(Sheraton|Evnikom|Tamata)/i.test(cName) ? 'TOP' : 'CEC')).toUpperCase().includes('TOP') ? 'TOP' : 'CEC';
+              const bObj = (batchId && batchMap?.[batchId]) || (allBatches || []).find(b => b.id === batchId);
               syncToSheets('upsertAttendance', {
                 institution: instCode,
-                program: cls?.programs?.name || (instCode === 'CEC' ? 'Camp' : ''),
-                batch: cls?.batches?.name || '',
-                className: cls?.name || '',
+                program: currentClass?.programs?.name || (instCode === 'CEC' ? 'Camp' : ''),
+                batch: bObj?.name || currentClass?.batches?.name || '',
+                className: cName,
                 meetingNumber: sessionNum,
                 rows: [{
                   student_id: studentId,
@@ -518,7 +520,8 @@ export async function renderBatchAttendance(container, context = {}) {
     allBatches = [],
     allLevels = [],
     batchMap = {},
-    levelMap = {}
+    levelMap = {},
+    skipInfobar = false
   } = context;
 
   // 1. Determine active classes for this batch
@@ -619,7 +622,7 @@ export async function renderBatchAttendance(container, context = {}) {
 
     for (let w = 1; w <= 4; w++) {
       superHeadersHtml += `
-        <th colspan="${classesForBatch.length + 1}" class="super-hdr super-hdr-divider col-week-end" style="background:#111827; color:#38bdf8;">
+        <th colspan="${classesForBatch.length + 1}" class="super-hdr super-hdr-divider col-week-end" style="background:var(--admin-header-bg, #0f172a); color:#38bdf8;">
           WEEK ${w}
         </th>
       `;
@@ -635,7 +638,7 @@ export async function renderBatchAttendance(container, context = {}) {
     let subHeadersHtml = `<tr>
       <th class="att-col-lvl col-sticky" title="${isCampProgram ? 'Academic Step' : 'Academic Level'}">${isCampProgram ? 'STEP' : 'LVL'}</th>
       <th class="att-col-btc col-sticky" title="Cohort Batch" style="color:#38bdf8;">BTC</th>
-      <th class="att-col-name col-sticky super-hdr-divider" title="Student Full Name" style="text-align:left; padding-left:10px; color:#ffffff;">STUDENT NAME</th>
+      <th class="att-col-name col-sticky super-hdr-divider" title="Student Full Name" style="text-align:center; color:#ffffff;">STUDENT NAME</th>
     `;
 
     for (let w = 1; w <= 4; w++) {
@@ -767,13 +770,13 @@ export async function renderBatchAttendance(container, context = {}) {
         <tr data-student-id="${st.id}">
           <td class="att-col-lvl col-sticky" style="text-align:center; font-weight:700; color:var(--admin-text-main, #f8fafc); font-size:12px;">${escapeHtml(lvlDisplay)}</td>
           <td class="att-col-btc col-sticky" style="text-align:center; color:#38bdf8; font-variant-numeric:tabular-nums; font-size:12px;" title="Batch ${escapeHtml(rawBatch)}">${escapeHtml(batchNumStr)}</td>
-          <td class="att-col-name col-sticky super-hdr-divider" style="font-weight:600; color:#f1f5f9; padding-left:10px; font-size:12px;" title="${escapeHtml(st.displayName || st.name)}">
+          <td class="att-col-name col-sticky super-hdr-divider" style="font-weight:600; color:var(--admin-text-main, #f1f5f9); padding-left:10px; font-size:12px;" title="${escapeHtml(st.displayName || st.name)}">
             ${renderSmartStudentName(st.displayName || st.name)}
           </td>
           ${weeklyCellsHtml}
-          <td style="text-align:center; font-weight:700; color:var(--grade-a, #00c000); font-size:12px;" class="sum-tot">${allWeeksTotalRecorded > 0 ? allWeeksTotalPresent : '—'}</td>
-          <td style="text-align:center; font-weight:700; color:var(--grade-e, #ff0000); font-size:12px;" class="sum-abs">${allWeeksTotalRecorded > 0 ? allWeeksTotalAbsent : '—'}</td>
-          <td style="text-align:center; font-weight:800; color:${rateColor}; font-size:12px; font-variant-numeric:tabular-nums;" class="sum-rate">${allWeeksTotalRecorded > 0 ? ratePct + '%' : '—'}</td>
+          <td style="text-align:center; font-size:12px;"><span class="sum-tot" style="font-weight:700; color:var(--grade-a, #00c000); font-variant-numeric:tabular-nums;">${allWeeksTotalRecorded > 0 ? allWeeksTotalPresent : '—'}</span></td>
+          <td style="text-align:center; font-size:12px;"><span class="sum-abs" style="font-weight:700; color:var(--grade-e, #ff0000); font-variant-numeric:tabular-nums;">${allWeeksTotalRecorded > 0 ? allWeeksTotalAbsent : '—'}</span></td>
+          <td style="text-align:center; font-size:12px;"><span class="sum-rate" style="font-weight:800; color:${rateColor}; font-variant-numeric:tabular-nums;">${allWeeksTotalRecorded > 0 ? ratePct + '%' : '—'}</span></td>
         </tr>
       `;
     });
@@ -793,7 +796,7 @@ export async function renderBatchAttendance(container, context = {}) {
     container.innerHTML = `
       <div class="attendance-grid-container" style="display:flex; flex-direction:column; flex:1 1 0; min-height:0; height:100%; overflow:hidden;">
         <!-- Table Viewport (Ceiling Docked with 10px perimeter gap) -->
-        <div class="attendance-grid-table-wrap" style="flex:1 1 0; min-height:0; height:100%; overflow:auto;">
+        <div class="table-wrap attendance-grid-table-wrap" style="flex:1 1 0; min-height:0; height:100%; overflow:auto;">
           <table class="attendance-grid-table no-pic" id="batch-weekly-attendance-table">
             <thead class="datagrid-thead has-super-headers">
               ${superHeadersHtml}
@@ -808,15 +811,15 @@ export async function renderBatchAttendance(container, context = {}) {
     `;
 
     // Dock Batch Info & Legend into Lower Sub Panel (Sole SSOT Domain for Legends & Triage)
-    if (typeof window.setBottomInfobar === 'function') {
+    if (!skipInfobar && typeof window.setBottomInfobar === 'function') {
       const levelOrdinal = levelNumber === 1 ? '1st' : (levelNumber === 2 ? '2nd' : (levelNumber === 3 ? '3rd' : ''));
       const levelTitle = levelNumber > 0 ? `Level ${levelNumber} (${levelOrdinal}) ` : '';
       const attendanceSwitcherHtml = (levelNumber > 0 || /camp/i.test(batchName || '')) ? `
-        <div class="attendance-page-switcher" style="display:inline-flex;align-items:stretch;height:30px;background:#0b1324;border:1px solid #334155;border-radius:6px;overflow:hidden;box-sizing:border-box;margin-right:8px;">
-          <span style="font-size: 12px;font-weight:800;color:var(--primary-tactical, #38bdf8);letter-spacing:0.05em;display:flex;align-items:center;padding:0 8px;border-right:1px solid #334155;background:rgba(255,255,255,0.02);">ATTENDANCE:</span>
-          <button type="button" class="btn btn-sm" onclick="event.stopPropagation();if(typeof window._switchAttendancePage==='function')window._switchAttendancePage(1);" style="border:none;border-right:1px solid #334155;border-radius:0;height:100%;padding:0 10px;font-size:12px;font-weight:900;cursor:pointer;transition:all 0.15s ease;display:flex;align-items:center;justify-content:center;${levelNumber === 1 ? 'background:var(--primary-tactical, #38bdf8);color:#090d16;box-shadow:inset 0 0 4px rgba(0,0,0,0.2);' : 'background:transparent;color:var(--admin-text-muted, #94a3b8);'}" title="1st Level Attendance">1st</button>
-          <button type="button" class="btn btn-sm" onclick="event.stopPropagation();if(typeof window._switchAttendancePage==='function')window._switchAttendancePage(2);" style="border:none;border-right:1px solid #334155;border-radius:0;height:100%;padding:0 10px;font-size:12px;font-weight:900;cursor:pointer;transition:all 0.15s ease;display:flex;align-items:center;justify-content:center;${levelNumber === 2 ? 'background:var(--primary-tactical, #38bdf8);color:#090d16;box-shadow:inset 0 0 4px rgba(0,0,0,0.2);' : 'background:transparent;color:var(--admin-text-muted, #94a3b8);'}" title="2nd Level Attendance">2nd</button>
-          <button type="button" class="btn btn-sm" onclick="event.stopPropagation();if(typeof window._switchAttendancePage==='function')window._switchAttendancePage(3);" style="border:none;border-radius:0;height:100%;padding:0 10px;font-size:12px;font-weight:900;cursor:pointer;transition:all 0.15s ease;display:flex;align-items:center;justify-content:center;${levelNumber === 3 ? 'background:var(--primary-tactical, #38bdf8);color:#090d16;box-shadow:inset 0 0 4px rgba(0,0,0,0.2);' : 'background:transparent;color:var(--admin-text-muted, #94a3b8);'}" title="3rd Level Attendance">3rd</button>
+        <div class="attendance-page-switcher desk-level-switcher" style="margin-right:8px;">
+          <span class="desk-level-label">ATTENDANCE:</span>
+          <button type="button" class="desk-lvl-btn lvl-1 ${levelNumber === 1 ? 'active' : ''}" onclick="event.stopPropagation();if(typeof window._switchAttendancePage==='function')window._switchAttendancePage(1);" title="1st Level Attendance">1st</button>
+          <button type="button" class="desk-lvl-btn lvl-2 ${levelNumber === 2 ? 'active' : ''}" onclick="event.stopPropagation();if(typeof window._switchAttendancePage==='function')window._switchAttendancePage(2);" title="2nd Level Attendance">2nd</button>
+          <button type="button" class="desk-lvl-btn lvl-3 ${levelNumber === 3 ? 'active' : ''}" onclick="event.stopPropagation();if(typeof window._switchAttendancePage==='function')window._switchAttendancePage(3);" title="3rd Level Attendance">3rd</button>
         </div>
       ` : '';
       const leftHtml = `

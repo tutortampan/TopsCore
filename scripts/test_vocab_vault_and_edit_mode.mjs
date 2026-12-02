@@ -59,17 +59,8 @@ assert(!vaultJs.includes('✓ Ready (${taskDuration}m'), 'Theme Blueprint Task S
 assert(!vaultJs.includes('✓ Ready (${examDuration}m'), 'Theme Blueprint Exam Status must NOT cram duration/score into pill');
 console.log('  ✓ js/admin/vocab-vault.js Single-Responsibility Columns verified.');
 
-// 6. Verify tests-management.js Single Responsibility Columns
-console.log('[Test 6] Verifying js/admin/tests-management.js Single-Responsibility Columns...');
-const testsMgmtJs = fs.readFileSync('js/admin/tests-management.js', 'utf8');
-assert((testsMgmtJs.includes('>Test Title</th>') || testsMgmtJs.includes('>TEST TITLE</th>')) && (testsMgmtJs.includes('>Shell Code</th>') || testsMgmtJs.includes('>SHELL CODE</th>')), 'Pacing table must separate Test Title and Shell Code');
-assert((testsMgmtJs.includes('>Avg Duration</th>') || testsMgmtJs.includes('>AVG DURATION</th>')) && (testsMgmtJs.includes('>Time Limit</th>') || testsMgmtJs.includes('>TIME LIMIT</th>')), 'Pacing table must separate Avg Duration and Time Limit');
-assert(!testsMgmtJs.includes('<th>Test &amp; Shell Code</th>'), 'Pacing table must NOT pack Test and Shell Code');
-assert(!testsMgmtJs.includes('<th>Duration / Limit</th>'), 'Pacing table must NOT pack Duration and Limit');
-console.log('  ✓ js/admin/tests-management.js Single-Responsibility Columns verified.');
-
-// 7. Verify student-management.js Fallback Single Responsibility Columns
-console.log('[Test 7] Verifying js/admin/student-management.js Single-Responsibility Columns...');
+// 6. Verify student-management.js Fallback Single Responsibility Columns
+console.log('[Test 6] Verifying js/admin/student-management.js Single-Responsibility Columns...');
 const studentMgmtJs = fs.readFileSync('js/admin/student-management.js', 'utf8');
 assert((studentMgmtJs.includes("label: 'Completed'") || studentMgmtJs.includes("label: 'COMPLETED'")) && (studentMgmtJs.includes("label: 'Assigned'") || studentMgmtJs.includes("label: 'ASSIGNED'")), 'Student grid fallback must separate Completed and Assigned columns');
 console.log('  ✓ js/admin/student-management.js Single-Responsibility Columns verified.');

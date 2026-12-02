@@ -505,31 +505,6 @@
   padding-bottom: 0.5rem;
 }
 
-
-/* -- C-CLASS Secondary Nav Panel items -- */
-.cnav-item {
-  padding: 0.42rem 1rem;
-  font-size: 12px;
-  color: var(--clr-text-muted);
-  cursor: pointer;
-  border-radius: 0;
-  transition: background 0.12s, color 0.12s;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  -webkit-user-select: none;
-  user-select: none;
-}
-.cnav-item:hover {
-  background: rgba(var(--clr-primary-rgb, 99,102,241), 0.07);
-  color: var(--clr-text);
-}
-.cnav-item.active {
-  background: rgba(var(--clr-primary-rgb, 99,102,241), 0.12);
-  color: var(--clr-primary);
-  font-weight: var(--fw-strong);
-}
-
 .stat-card { box-shadow: inset 0 1px 0 rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.08); background: var(--fm-bg-panel); }
 
 /* Tabular Numbers for Numeric Alignment across Data Grids, Timers, and Metrics */
@@ -572,7 +547,6 @@
 .section-title,
 .stat-card-val,
 .kpi-value,
-#admin-kpi-banner div[id^="kpi-"],
 .curriculum-inst-avatar,
 .profile-kpi-val {
   font-weight: var(--fw-strong) !important;
@@ -1143,10 +1117,7 @@ body.global-edit-mode-on .vault-edit-input:focus {
   display: block !important;
 }
 
-#student-grid-container,
-#programs-grid-container,
-#batches-grid-container,
-#class-datagrid-container {
+#student-grid-container {
   flex: 1 1 0 !important;
   min-height: 0 !important;
   height: 100% !important;
@@ -1160,10 +1131,7 @@ body.global-edit-mode-on .vault-edit-input:focus {
   box-shadow: none !important;
 }
 
-#student-grid-container .datagrid-container,
-#programs-grid-container .datagrid-container,
-#batches-grid-container .datagrid-container,
-#class-datagrid-container .datagrid-container {
+#student-grid-container .datagrid-container {
   flex: 1 1 0 !important;
   min-height: 0 !important;
   height: 100% !important;
@@ -1176,9 +1144,6 @@ body.global-edit-mode-on .vault-edit-input:focus {
 
 #vault-tab-content .table-wrap,
 #student-grid-container .table-wrap,
-#programs-grid-container .table-wrap,
-#batches-grid-container .table-wrap,
-#class-datagrid-container .table-wrap,
 #class-tests-grid .table-wrap,
 #class-analytics-container .table-wrap,
 #class-analytics-datagrid-container .table-wrap,
@@ -1199,9 +1164,6 @@ body.global-edit-mode-on .vault-edit-input:focus {
 
 #vault-tab-content .table-wrap table,
 #student-grid-container .table-wrap table,
-#programs-grid-container .table-wrap table,
-#batches-grid-container .table-wrap table,
-#class-datagrid-container .table-wrap table,
 #class-tests-grid .table-wrap table,
 #class-analytics-datagrid-container .table-wrap table {
   width: calc(100% - 2px) !important;
@@ -1304,10 +1266,7 @@ body.global-edit-mode-on .vault-edit-input:focus {
 }
 
 @media (max-width: 768px) {
-  .admin-content:has(#student-grid-container),
-  .admin-content:has(#programs-grid-container),
-  .admin-content:has(#batches-grid-container),
-  .admin-content:has(#class-datagrid-container) {
+  .admin-content:has(#student-grid-container) {
     height: calc(100vh - 50px - var(--fm-bottom-tab-h, 60px)) !important;
     padding: 4px 6px 0 6px !important;
   }
@@ -2062,7 +2021,7 @@ body.role-tutor .col-manual-input {
 .attendance-grid-table thead tr:nth-child(1) th {
   top: 0 !important;
   height: 30px !important;
-  background: #111827 !important;
+  background: var(--admin-header-bg, #0f172a) !important;
   border-bottom: 1px solid rgba(255, 255, 255, 0.15) !important;
   border-right: 1px solid rgba(255, 255, 255, 0.08) !important;
   color: #ffffff !important;
@@ -2076,7 +2035,7 @@ body.role-tutor .col-manual-input {
 .attendance-grid-table thead tr:nth-child(2) th {
   top: 30px !important;
   height: 40px !important;
-  background: #0b1120 !important;
+  background: var(--admin-header-bg, #0f172a) !important;
   border-bottom: 2px solid rgba(255, 255, 255, 0.25) !important;
   border-right: 1px solid rgba(255, 255, 255, 0.08) !important;
   color: #94a3b8 !important;
@@ -2091,7 +2050,7 @@ body.role-tutor .col-manual-input {
   position: sticky !important;
   left: 0 !important;
   z-index: 25 !important;
-  background: #0b1120 !important;
+  background: var(--admin-header-bg, #0f172a) !important;
   color: #ffffff !important;
   border-bottom: 1px solid rgba(255, 255, 255, 0.15) !important;
   border-right: 2px solid rgba(255, 255, 255, 0.35) !important;

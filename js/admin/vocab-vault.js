@@ -14,11 +14,8 @@ import {
   updateVaultWord,
   createVocabMasteryTest,
   fetchInstitutions,
-  fetchPrograms,
-  fetchTestDefinitions,
   adminFetchAll,
   renameVaultTopic,
-  renameVaultTheme,
   deleteVaultTopic,
   deleteVaultTheme,
   exportVaultWords,
@@ -33,14 +30,13 @@ import {
   updateVaultThemeCodeCascade,
   updateVaultTopicCascade,
   updateVaultTopicCodeCascade,
-  updateVaultTopicLevelCascade,
   updateVaultThemeLevelCascade,
   toTitleCase,
   formatVaultTerm
 } from '../api.js?v=20261125_v688';
 import { showToast, showLoading, hideLoading } from '../app.js?v=20261106_v160';
 import { getSupabase } from '../supabase.js?v=20261106_v160';
-import { getGradeColorByScore, getInvertedGradeColor } from '../grading.js?v=20261106_v160';
+import { getGradeColorByScore } from '../grading.js?v=20261106_v160';
 import { getSvgIcon } from '../svg-icons.js?v=20261114_v487';
 
 // ─── Helpers ───────────────────────────────────────────────
@@ -2423,15 +2419,15 @@ function _renderThemeManagerTab(area, words, topics, meta = {}) {
             <col style="min-width: 110px;">
             <col class="edit-mode-only" style="width: 65px;">
           </colgroup>
-          <thead style="background: var(--admin-header-bg, #1e293b); position: sticky; top: 0; z-index: 20;">
+          <thead class="datagrid-thead has-super-headers" style="background: var(--admin-header-bg, #1e293b); position: sticky; top: 0; z-index: 20;">
             <!-- Super-Headers Grouping (Dark Surface with Themed Colored Fonts SSOT §2.34 & Rule 4.11) -->
-            <tr>
+            <tr class="datagrid-super-header-row">
               <th colspan="6" class="super-th super-hdr" style="background:var(--admin-header-bg, #0b1120) !important; color:#ffffff !important; font-size: 12px; font-weight:800; text-align:center; padding:5px 8px; border-bottom:1px solid rgba(255,255,255,0.18); border-right:2px solid rgba(255,255,255,0.22) !important; height:30px; line-height:30px;">HIERARCHY &amp; IDENTITY</th>
-              <th colspan="4" class="super-th super-hdr" style="background:var(--admin-header-bg, #0b1120) !important; color:var(--primary-tactical, #38bdf8) !important; font-size: 12px; font-weight:800; text-align:center; padding:5px 8px; border-bottom:1px solid rgba(255,255,255,0.18); border-right:2px solid rgba(255,255,255,0.22) !important; height:30px; line-height:30px; text-shadow:0 0 10px rgba(56,189,248,0.35);">WORDS BREAKDOWN</th>
-              <th colspan="4" class="super-th super-hdr" style="background:var(--admin-header-bg, #0b1120) !important; color:var(--quad-a, #ff2d87) !important; font-size: 12px; font-weight:800; text-align:center; padding:5px 8px; border-bottom:1px solid rgba(255,255,255,0.18); border-right:2px solid rgba(255,255,255,0.22) !important; height:30px; line-height:30px; text-shadow:0 0 10px rgba(255,45,135,0.35);">PHRASES BREAKDOWN</th>
-              <th colspan="3" class="super-th super-hdr" style="background:var(--admin-header-bg, #0b1120) !important; color:var(--grade-b, #95ff00) !important; font-size: 12px; font-weight:800; text-align:center; padding:5px 8px; border-bottom:1px solid rgba(255,255,255,0.18); border-right:2px solid rgba(255,255,255,0.22) !important; height:30px; line-height:30px; text-shadow:0 0 10px rgba(149,255,0,0.35);">METRICS SUMMARY</th>
+              <th colspan="4" class="super-th super-hdr" style="background:var(--admin-header-bg, #0b1120) !important; color:var(--primary-tactical, #38bdf8) !important; font-size: 12px; font-weight:800; text-align:center; padding:5px 8px; border-bottom:1px solid rgba(255,255,255,0.18); border-right:2px solid rgba(255,255,255,0.22) !important; height:30px; line-height:30px;">WORDS BREAKDOWN</th>
+              <th colspan="4" class="super-th super-hdr" style="background:var(--admin-header-bg, #0b1120) !important; color:var(--quad-a, #ff2d87) !important; font-size: 12px; font-weight:800; text-align:center; padding:5px 8px; border-bottom:1px solid rgba(255,255,255,0.18); border-right:2px solid rgba(255,255,255,0.22) !important; height:30px; line-height:30px;">PHRASES BREAKDOWN</th>
+              <th colspan="3" class="super-th super-hdr" style="background:var(--admin-header-bg, #0b1120) !important; color:var(--grade-b, #95ff00) !important; font-size: 12px; font-weight:800; text-align:center; padding:5px 8px; border-bottom:1px solid rgba(255,255,255,0.18); border-right:2px solid rgba(255,255,255,0.22) !important; height:30px; line-height:30px;">METRICS SUMMARY</th>
               <th colspan="1" class="super-th super-hdr super-hdr-divider" style="background:var(--admin-header-bg, #0b1120) !important; color:#ffffff !important; font-size:12px; font-weight:800; text-align:center; padding:5px 8px; border-bottom:1px solid rgba(255,255,255,0.18); border-right:2px solid rgba(255,255,255,0.22) !important; height:30px; line-height:30px;" title="Program Assignment">ASSIGNMENT</th>
-              <th colspan="1" class="super-th super-hdr edit-mode-only" style="background:var(--admin-header-bg, #0b1120) !important; color:var(--grade-e, #ff0000) !important; font-size:12px; font-weight:800; text-align:center; padding:5px 6px; border-bottom:1px solid rgba(255,255,255,0.18); height:30px; line-height:30px; text-shadow:0 0 10px rgba(255,0,0,0.35);" title="Action">ACTION</th>
+              <th colspan="1" class="super-th super-hdr edit-mode-only" style="background:var(--admin-header-bg, #0b1120) !important; color:var(--grade-e, #ff0000) !important; font-size:12px; font-weight:800; text-align:center; padding:5px 6px; border-bottom:1px solid rgba(255,255,255,0.18); height:30px; line-height:30px;" title="Action">ACTION</th>
             </tr>
             <!-- Sub-Headers (Matching Themed Parent Colors on Dark Surface SSOT) -->
             <tr>
@@ -3437,10 +3433,10 @@ async function _renderThemeBlueprintTab(area, words, topics, meta = {}) {
           <thead style="position: sticky; top: 0; z-index: 10;">
             <!-- Super-Header Row (Dark Surface with Themed Colored Fonts SSOT §2.34 & Rule 4.11) -->
             <tr class="bp-super-header-row">
-              <th colspan="4" class="bp-sh-topic" style="background:var(--admin-header-bg, #0b1120) !important; color:var(--primary-tactical, #38bdf8) !important; padding:5px 8px; font-size:12px; font-weight:800; text-align:center; border-bottom:1px solid rgba(255,255,255,0.18); border-right:2px solid rgba(255,255,255,0.22) !important; height:30px; line-height:30px; text-shadow:0 0 10px rgba(56,189,248,0.35);">CURRICULUM TOPIC</th>
-              <th colspan="3" class="bp-sh-vocab" style="background:var(--admin-header-bg, #0b1120) !important; color:var(--grade-star, #a855f7) !important; padding:5px 8px; font-size:12px; font-weight:800; text-align:center; border-bottom:1px solid rgba(255,255,255,0.18); border-right:2px solid rgba(255,255,255,0.22) !important; height:30px; line-height:30px; text-shadow:0 0 10px rgba(192,132,252,0.35);">VOCABULARY POOL</th>
-              <th colspan="4" class="bp-sh-blueprint" style="background:var(--admin-header-bg, #0b1120) !important; color:var(--quad-b, #ff8c00) !important; padding:5px 8px; font-size:12px; font-weight:800; text-align:center; border-bottom:1px solid rgba(255,255,255,0.18); border-right:2px solid rgba(255,255,255,0.22) !important; height:30px; line-height:30px; text-shadow:0 0 10px rgba(255,140,0,0.35);">GENERATION BLUEPRINT</th>
-              <th colspan="2" class="bp-sh-status" style="background:var(--admin-header-bg, #0b1120) !important; color:var(--grade-b, #95ff00) !important; padding:5px 8px; font-size:12px; font-weight:800; text-align:center; border-bottom:1px solid rgba(255,255,255,0.18); height:30px; line-height:30px; text-shadow:0 0 10px rgba(149,255,0,0.35);">READINESS STATUS</th>
+              <th colspan="4" class="bp-sh-topic" style="background:var(--admin-header-bg, #0b1120) !important; color:var(--primary-tactical, #38bdf8) !important; padding:5px 8px; font-size:12px; font-weight:800; text-align:center; border-bottom:1px solid rgba(255,255,255,0.18); border-right:2px solid rgba(255,255,255,0.22) !important; height:30px; line-height:30px;">CURRICULUM TOPIC</th>
+              <th colspan="3" class="bp-sh-vocab" style="background:var(--admin-header-bg, #0b1120) !important; color:var(--grade-star, #a855f7) !important; padding:5px 8px; font-size:12px; font-weight:800; text-align:center; border-bottom:1px solid rgba(255,255,255,0.18); border-right:2px solid rgba(255,255,255,0.22) !important; height:30px; line-height:30px;">VOCABULARY POOL</th>
+              <th colspan="4" class="bp-sh-blueprint" style="background:var(--admin-header-bg, #0b1120) !important; color:var(--quad-b, #ff8c00) !important; padding:5px 8px; font-size:12px; font-weight:800; text-align:center; border-bottom:1px solid rgba(255,255,255,0.18); border-right:2px solid rgba(255,255,255,0.22) !important; height:30px; line-height:30px;">GENERATION BLUEPRINT</th>
+              <th colspan="2" class="bp-sh-status" style="background:var(--admin-header-bg, #0b1120) !important; color:var(--grade-b, #95ff00) !important; padding:5px 8px; font-size:12px; font-weight:800; text-align:center; border-bottom:1px solid rgba(255,255,255,0.18); height:30px; line-height:30px;">READINESS STATUS</th>
             </tr>
             <!-- Sub-Header Row (Matching Themed Parent Colors on Dark Surface SSOT) -->
             <tr>
@@ -3718,7 +3714,7 @@ function openDuplicateCheckerModal(allWords, onResolved) {
           <button class="btn btn-purple btn-sm" id="dup-modal-merge-all" style="display:inline-flex;align-items:center;gap:4px;">${getSvgIcon('zap', 14)} Merge All</button>
         </div>
       </div>
-      <div style="overflow-y:auto; flex-grow:1;">
+      <div class="table-wrap" style="overflow-y:auto; flex-grow:1;">
         <table class="table w-100" id="dup-table">
           <thead>
             <tr>
@@ -4024,9 +4020,11 @@ function openTopicDuplicateCheckerModal(topicEntries, allWords, onResolved) {
         <!-- 1. Automated Detection -->
         <div style="background:var(--admin-bg-card, #0f172a); border:1px solid rgba(255,255,255,0.08); border-radius:8px; padding:10px;">
           <div class="text-xs fw-700 uppercase mb-2" style="color:#a5b4fc; letter-spacing:0.4px;">Automated Similarity Scanner</div>
-          <table class="table w-100" id="dup-topic-table" style="margin:0;">
-            ${buildTable()}
-          </table>
+          <div class="table-wrap" style="overflow-x:auto;">
+            <table class="table w-100" id="dup-topic-table" style="margin:0;">
+              ${buildTable()}
+            </table>
+          </div>
         </div>
 
         <!-- 2. Manual Topic Merge Tool -->

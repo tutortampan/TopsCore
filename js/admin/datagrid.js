@@ -420,7 +420,7 @@ export class DataGrid {
       superHtml = '<tr class="datagrid-super-header-row">';
       if (this.bulkActions) {
         const bulkSpan = hasSubSubHdr ? 3 : 2;
-        const bulkH = hasSubSubHdr ? 82 : 60;
+        const bulkH = hasSubSubHdr ? 90 : 60;
         superHtml += `<th rowspan="${bulkSpan}" style="width:40px; text-align:center; position:sticky; top:0; left:0; z-index:26; background:var(--fm-bg-panel,#0f172a); border-bottom:1px solid rgba(255,255,255,0.12); height:${bulkH}px !important; line-height:${bulkH}px !important; vertical-align:middle !important;"><input type="checkbox" class="datagrid-select-all" /></th>`;
       }
       this.superHeaders.forEach((sh, shIdx) => {
@@ -442,7 +442,7 @@ export class DataGrid {
             const rawTitle = col.headerTitle || col.title || col.label;
             const titleAttr = rawTitle ? ` title="${String(rawTitle).replace(/"/g, '&quot;')}"` : '';
             const rSpan = hasSubSubHdr ? 3 : 2;
-            const rH = hasSubSubHdr ? 82 : 60;
+            const rH = hasSubSubHdr ? 90 : 60;
             superHtml += `
               <th rowspan="${rSpan}"
                   class="text-center ${col.sortable ? 'datagrid-sortable' : ''}${customClass} datagrid-rowspan-2-header"
@@ -524,11 +524,13 @@ export class DataGrid {
         const customClass = (col.className ? ` ${col.className}` : '') + dividerClass;
         const isStickyRight = this.stickyActionCol && visibleIdx === visibleCols.length - 1;
         const stickyStyle = isStickyRight
-          ? 'position:sticky; top:60px; right:0; z-index:20;'
-          : 'position:sticky; top:60px; z-index:18;';
+          ? 'position:sticky; top:60px !important; right:0; z-index:20;'
+          : 'position:sticky; top:60px !important; z-index:18;';
         const lbl = col.subSubLabel || '—';
+        const isSplit = typeof lbl === 'string' && lbl.includes('datagrid-sub-sub-split');
+        const padStyle = isSplit ? 'padding:0 !important;' : 'padding:0 4px !important;';
         subSubHtml += `
-          <th class="text-center datagrid-sub-sub-header${customClass}" style="${stickyStyle} height:20px !important; line-height:20px !important; padding:0 4px !important; font-size: 12px !important; font-weight:700 !important; color:var(--admin-text-muted, #94a3b8) !important; background:var(--admin-header-bg, #0b1120) !important; border-bottom:2px solid rgba(255,255,255,0.28) !important; white-space:nowrap;">
+          <th class="text-center datagrid-sub-sub-header${customClass}" style="${stickyStyle} height:30px !important; line-height:30px !important; ${padStyle} font-size: 12px !important; font-weight:700 !important; color:var(--admin-text-muted, #94a3b8) !important; background:var(--admin-header-bg, #0b1120) !important; border-bottom:2px solid rgba(255,255,255,0.28) !important; white-space:nowrap;">
             ${lbl}
           </th>
         `;
@@ -845,14 +847,25 @@ export class DataGrid {
         const customResult = this.sortComparator(this.sortKey, this.sortAsc ? 'asc' : 'desc', a, b);
         if (customResult !== undefined && customResult !== null) return customResult;
       }
-      let valA = a[this.sortKey];
-      let valB = b[this.sortKey];
-      if (typeof valA === 'string') valA = valA.toLowerCase();
-      if (typeof valB === 'string') valB = valB.toLowerCase();
+      const valA = a[this.sortKey];
+      const valB = b[this.sortKey];
 
-      if (valA < valB) return this.sortAsc ? -1 : 1;
-      if (valA > valB) return this.sortAsc ? 1 : -1;
-      return 0;
+      if (valA == null && valB == null) return 0;
+      if (valA == null) return this.sortAsc ? -1 : 1;
+      if (valB == null) return this.sortAsc ? 1 : -1;
+
+      if (typeof valA === 'number' && typeof valB === 'number') {
+        if (valA < valB) return this.sortAsc ? -1 : 1;
+        if (valA > valB) return this.sortAsc ? 1 : -1;
+        return 0;
+      }
+
+      const cmp = String(valA).localeCompare(String(valB), undefined, {
+        numeric: true,
+        ignorePunctuation: true,
+        sensitivity: 'base'
+      });
+      return this.sortAsc ? cmp : -cmp;
     });
   }
 

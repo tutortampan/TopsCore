@@ -89,5 +89,4 @@ export { getClassSvgIcon };
 if (typeof window !== 'undefined') {
   window.TOP_ICONS = TOP_ICONS;
   window.getSvgIcon = getSvgIcon;
-  window.getClassSvgIcon = getClassSvgIcon;
 }

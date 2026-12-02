@@ -6,20 +6,16 @@ import {
   fetchTopics,
   fetchCentralQuestions,
   fetchTestDefinitions,
-  createTestDefinition,
-  updateTestDefinition,
   createTestDefinitionWithTopics,
   updateTestWithTopics,
   publishTestDefinition,
-  createTestInstance,
   fetchBatches,
   fetchClassInstances,
   createTopic,
   adminFetchAll,
-  clearAdminCache,
   reorderTest
 } from '../api.js?v=20261125_v688';
-import { showToast, showLoading, hideLoading, escapeHtml, escHtml } from '../app.js?v=20261106_v160';
+import { showToast, showLoading, hideLoading, escapeHtml } from '../app.js?v=20261106_v160';
 import { getSvgIcon } from '../svg-icons.js?v=20261114_v487';
 import { getAllowedModulesForClass, OFFICIAL_MODULES } from './modules.js';
 
@@ -292,7 +288,7 @@ export async function openTestBuilder(testId = null, initialClassId = null, init
 
   const close = () => {
     builderDiv.remove();
-    if (window.loadSection) window.loadSection('Tests');
+    if (window.loadSection) window.loadSection('tests');
   };
   document.getElementById('close-test-builder').onclick = close;
 

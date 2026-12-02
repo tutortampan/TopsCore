@@ -30,6 +30,6 @@ npm.cmd run test:table
 8. **Curriculum & Topics Harmonization**: Standardized column widths across matrices.
 9. **Universal Master Edit Mode White Excel Gridlines**: Crisp `1px solid rgba(255, 255, 255, 0.45)` gridlines during Master Edit Mode (`rgba(255, 255, 255, 0.12)` when subtle/read-only).
 10. **Universal Zero-Truncation Invariant**: Single-line non-wrapped text (`white-space: nowrap !important;`), zero ellipsis/clipping.
-11. **Level Promotion Passing Threshold**: Minimum score **$\ge 60\%$** (Grade D *Enough* on CEC / Grade C *Enough* on TOP), Grade F (forgiven), or Grade R (remedial).
+11. **Level Promotion Passing Threshold**: Minimum score **$\ge 60\%$** (Grade C *Good* — Passing Standard per `DECISION-094`), Grade F (forgiven), or Grade R (remedial).
 12. **Super-Header & Sub-Header Exact Group Color Match**: Header borders and text themes matching parent quadrants.
 13. **Universal Zero False-Red & Code-After-Numbering Sequence**: Pending grades render neutral slate (`#64748b`), never red; entity codes immediately follow numbering before long descriptive titles; demographics enforce standard `Male`/`Female` (strictly zero `Mister`/`Miss`); legends dock in Sub Panel (`setBottomInfobar`).

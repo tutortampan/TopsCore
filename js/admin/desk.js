@@ -13,7 +13,6 @@ import {
   adminFetchDeleted,
   adminRestore,
   adminHardDelete,
-  clearAdminCache,
   testSupabaseConnection,
   previewRecalibrateTest,
   applyRecalibrateTest
@@ -23,8 +22,7 @@ import { showToast, showLoading, hideLoading, escapeHtml, escHtml } from '../app
 import { openDuplicateStudentsModal, openDuplicateQuestionsModal } from './crud-modals.js?v=20261115_v528';
 import { DataGrid } from './datagrid.js?v=20261106_v160';
 import { getSvgIcon } from '../svg-icons.js?v=20261114_v487';
-import { DEFAULT_COLOR_SYSTEM, DEFAULT_INTERFACE_SYSTEM, applyGlobalColorSystem, applyGlobalInterfaceSystem } from '../grading.js';
-import { renderSystemArchitecture } from './system-architecture.js?v=20261121_v656';
+import { DEFAULT_COLOR_SYSTEM, DEFAULT_INTERFACE_SYSTEM, applyGlobalInterfaceSystem } from '../grading.js';
 
 // escapeHtml / escHtml imported canonically
 
@@ -1877,12 +1875,12 @@ export async function renderInterfaceSettings(area) {
             </span>
             <span style="font-size:12px; font-weight:700; color:#64748b; background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.06); padding:1px 6px; border-radius:4px; text-transform:uppercase; letter-spacing:0.03em;">Red ➔ Purple</span>
           </div>
-          ${renderColorItem('gradeE', 'Grade E (0–29% · Fail)', 'Pure Red', 'Failed Score &amp; Danger Red Highlight (.badge-e)', colorSettings.gradeE)}
-          ${renderColorItem('gradeD', 'Grade D (30–59% · Less)', 'Dark Orange', 'Remedial Status &amp; Low Score Indicator (.badge-d)', colorSettings.gradeD)}
-          ${renderColorItem('gradeC', 'Grade C (60–79% · Enough)', 'Pure Yellow', 'Official Level Promotion Passing Threshold (.badge-c)', colorSettings.gradeC)}
-          ${renderColorItem('gradeB', 'Grade B (80–89% · Good)', 'Electric Lime', 'Score 80%–89% · Good Report &amp; Standings', colorSettings.gradeB)}
-          ${renderColorItem('gradeA', 'Grade A (90–99% · Very Good)', 'Pure Green', 'Score 90%–99% · Very Good Report &amp; Standings', colorSettings.gradeA)}
-          ${renderColorItem('gradeStar', 'Grade ★ (100% · Excellent)', 'Vibrant Purple', 'Perfect Score 100% · Purple Star Badge (.grade-circle)', colorSettings.gradeStar)}
+          ${renderColorItem('gradeE', 'Grade E (0–29% · Less)', 'Pure Red', 'Low Score &amp; Danger Red Highlight (.badge-e)', colorSettings.gradeE)}
+          ${renderColorItem('gradeD', 'Grade D (30–59% · Enough)', 'Dark Orange', 'Below Passing Threshold &amp; Remedial Indicator (.badge-d)', colorSettings.gradeD)}
+          ${renderColorItem('gradeC', 'Grade C (60–73% · Good)', 'Pure Yellow', 'Official Level Promotion Passing Threshold (.badge-c)', colorSettings.gradeC)}
+          ${renderColorItem('gradeB', 'Grade B (74–86% · Very Good)', 'Electric Lime', 'Score 74%–86% · Very Good Report &amp; Standings', colorSettings.gradeB)}
+          ${renderColorItem('gradeA', 'Grade A (87–99% · Excellent)', 'Pure Green', 'Score 87%–99% · Excellent Report &amp; Standings', colorSettings.gradeA)}
+          ${renderColorItem('gradeStar', 'Grade ★ (100% · Perfect)', 'Vibrant Purple', 'Perfect Score 100% · Purple Star Badge (.grade-circle)', colorSettings.gradeStar)}
         </div>
 
         <!-- CARD 5: TEST & EXAM INSTRUMENTS -->

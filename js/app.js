@@ -1,6 +1,8 @@
 import {
   TOPSCORE_COLORS,
   getEvaluationColor,
+  resolveDynamicTier,
+  getDynamicScoreColor,
   calculateGrade,
   calculateGrade as getGrade,
   getGradeSymbol,
@@ -22,7 +24,7 @@ import {
   loadAndApplyGlobalColorSystem,
   applyGlobalInterfaceSystem,
   loadAndApplyGlobalInterfaceSystem
-} from './grading.js?v=20261106_v160';
+} from './grading.js?v=20261202_v703';
 import { getSvgIcon } from './svg-icons.js?v=20261114_01';
 
 export {
@@ -35,6 +37,8 @@ export {
   applyGlobalInterfaceSystem,
   loadAndApplyGlobalInterfaceSystem,
   getEvaluationColor,
+  resolveDynamicTier,
+  getDynamicScoreColor,
   calculateGrade,
   calculateGrade as getGrade,
   getGradeSymbol,
@@ -52,6 +56,8 @@ export {
 };
 
 if (typeof window !== 'undefined') {
+  window.resolveDynamicTier = resolveDynamicTier;
+  window.getDynamicScoreColor = getDynamicScoreColor;
   window.calculateGrade = calculateGrade;
   window.getGrade = calculateGrade;
   window.getGradeColorByScore = getGradeColorByScore;
@@ -60,7 +66,6 @@ if (typeof window !== 'undefined') {
   window.getGradeSymbol = getGradeSymbol;
   window.GRADE_PALETTE = GRADE_PALETTE;
   window.TOPSCORE_COLORS = TOPSCORE_COLORS;
-  window.TOPSCORE_QUAD_COLORS = TOPSCORE_QUAD_COLORS;
   window.DEFAULT_COLOR_SYSTEM = DEFAULT_COLOR_SYSTEM;
   window.DEFAULT_INTERFACE_SYSTEM = DEFAULT_INTERFACE_SYSTEM;
   window.applyGlobalColorSystem = applyGlobalColorSystem;
@@ -241,17 +246,6 @@ export function formatTime(totalSeconds) {
   return `${m}:${s}`;
 }
 
-/** Truncate text to maxLen chars */
-export function truncate(str, maxLen = 60) {
-  if (!str) return '';
-  return str.length > maxLen ? str.slice(0, maxLen) + '…' : str;
-}
-
-/** Safely parse JSON or return fallback */
-export function safeJsonParse(str, fallback = null) {
-  try { return JSON.parse(str); } catch { return fallback; }
-}
-
 /** Create DOM element with attributes */
 export function el(tag, attrs = {}, children = []) {
   const elem = document.createElement(tag);
@@ -267,14 +261,6 @@ export function el(tag, attrs = {}, children = []) {
   return elem;
 }
 
-/** Delegate event (for dynamic lists) */
-export function delegate(parent, selector, event, handler) {
-  parent.addEventListener(event, (e) => {
-    const target = e.target.closest(selector);
-    if (target && parent.contains(target)) handler(e, target);
-  });
-}
-
 /** Debounce utility */
 export function debounce(fn, ms = 300) {
   let t;
@@ -284,6 +270,31 @@ export function debounce(fn, ms = 300) {
 /** Scroll a panel to top */
 export function scrollTop(el) {
   if (el) el.scrollTop = 0;
+}
+
+/** Calculate whole-year age from an ISO/parseable birth date string */
+export function calcAge(dobStr) {
+  if (!dobStr) return null;
+  const dob = new Date(dobStr);
+  if (isNaN(dob.getTime())) return null;
+  const today = new Date();
+  let age = today.getFullYear() - dob.getFullYear();
+  const m = today.getMonth() - dob.getMonth();
+  if (m < 0 || (m === 0 && today.getDate() < dob.getDate())) age--;
+  return age;
+}
+
+/** Trigger client-side file download from string content */
+export function downloadBlob(content, filename, mimeType) {
+  const blob = new Blob([content], { type: mimeType });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
 }
 
 

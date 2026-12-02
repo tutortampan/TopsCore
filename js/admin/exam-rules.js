@@ -5,17 +5,10 @@
  * Route: admin.html#exam-rules or admin.html#exam-rules
  */
 
-import { showToast, escHtml } from '../app.js?v=20261106_v160';
+import { showToast, escHtml, downloadBlob } from '../app.js?v=20261106_v160';
 import { getSvgIcon } from '../svg-icons.js?v=20261114_v487';
 import {
-  EXAM_RULES_SCHEMA,
-  getCertificatePredicate,
-  calculateWeeklyVocabPercentage,
-  calculateStepVocabAverage,
-  calculateSubjectCompositeScore,
-  calculateMainExaminerScore,
-  calculateSpeakingTutorScore,
-  generateStudentCertificateTranscript
+  EXAM_RULES_SCHEMA
 } from './exam-rules-engine.js';
 
 // Active UI State
@@ -498,9 +491,9 @@ const INTERACTIVE_SUBJECT_TABLES = [
   {
     id: 'vocabulary',
     title: '5. Vocabulary Mastery',
-    badge: 'Steps 1–3 · PT + 4 Weeks',
+    badge: 'Steps 1–3 · PT + 4 Periodic Exams',
     accentColor: '#95ff00',
-    formulaDesc: 'Week % = min(100, (Words / Max) × 100) | Step AVG = Avg(W1..W4) | Subject = Avg(Steps)',
+    formulaDesc: 'Exam % = min(100, (Words / Max) × 100) | Step AVG = Avg(EX-1..EX-4) | Class = Avg(Steps)',
     cols: [
       { key: 'pt', label: 'PT', isDiagnostic: true },
       { key: 'w1', label: 'W1' },
@@ -1048,9 +1041,9 @@ function renderSimulatorViewHtml() {
             </div>
           </div>
 
-          <!-- 4. Single-Step Subjects -->
+          <!-- 4. Step-Specific Classes -->
           <div style="background:var(--admin-surface-bg); border:1px solid var(--admin-border-subtle); border-radius:4px; padding:8px;">
-            <div style="margin-bottom:6px;"><span style="${lblStyle}">4. Step-Specific Subjects</span></div>
+            <div style="margin-bottom:6px;"><span style="${lblStyle}">4. Step-Specific Classes</span></div>
             <div style="display:grid; grid-template-columns:repeat(4, 1fr); gap:6px;">
               <div>
                 <div style="${subStyle}; margin-bottom:3px;">Basic (/100)</div>
@@ -1361,16 +1354,4 @@ function exportToCSV() {
   const csv = [headers.join(','), ...rows.map(row => row.join(','))].join('\n');
   downloadBlob(csv, 'topscore_exam_matrix.csv', 'text/csv;charset=utf-8');
   showToast('✓ Exam matrix exported to CSV (.csv)', 'success');
-}
-
-function downloadBlob(content, filename, mimeType) {
-  const blob = new Blob([content], { type: mimeType });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = filename;
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-  URL.revokeObjectURL(url);
 }

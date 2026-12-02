@@ -3,9 +3,9 @@
  * Extracted from index.html
  */
 
-import { fetchInstitutions, fetchPrograms, fetchBatches, fetchStudentsByProgram, verifyStudentLogin, formatStudentName, renderSmartStudentName } from './api.js?v=20261127_v689';
+import { fetchInstitutions, fetchPrograms, fetchBatches, fetchStudentsByProgram, verifyStudentLogin, renderSmartStudentName } from './api.js?v=20261127_v689';
     import { setStudentSession, getStudentSession } from './session.js?v=20261106_v160';
-    import { showToast, showLoading, hideLoading, escapeHtml, escHtml } from './app.js?v=20261106_v160';
+    import { showToast, showLoading, hideLoading, escHtml } from './app.js?v=20261106_v160';
 
     // ── Redirect if already logged in ──
     if (getStudentSession()) {
@@ -22,26 +22,6 @@ import { fetchInstitutions, fetchPrograms, fetchBatches, fetchStudentsByProgram,
 
     // ── Remember Me (Default: Enabled) ──
     const REMEMBER_KEY = 'topscore_saved_login_v2';
-    let rememberEnabled = localStorage.getItem('topscore_remember_enabled') !== 'false';
-
-    const rmbToggleEl = document.getElementById('rmb-toggle');
-    const clearLinkEl = document.getElementById('clear-session-link');
-    const rmbBanner = document.getElementById('remember-me-banner');
-
-    function updateRememberUI() {
-      if (rmbToggleEl) {
-        rmbToggleEl.classList.toggle('on', rememberEnabled);
-        rmbToggleEl.setAttribute('aria-checked', String(rememberEnabled));
-      }
-      const saved = getSavedLogin();
-      if (clearLinkEl) {
-        if (saved && rememberEnabled) {
-          if (clearLinkEl) clearLinkEl.classList.add('visible');
-        } else {
-          clearLinkEl.classList.remove('visible');
-        }
-      }
-    }
 
     function getSavedLogin() {
       try { return JSON.parse(localStorage.getItem(REMEMBER_KEY)) || null; }
@@ -49,42 +29,13 @@ import { fetchInstitutions, fetchPrograms, fetchBatches, fetchStudentsByProgram,
     }
 
     function saveLogin() {
-      if (!rememberEnabled) return;
       localStorage.setItem(REMEMBER_KEY, JSON.stringify({
         institutionId: state.institutionId, institutionName: state.institutionName,
         programId: state.programId, programName: state.programName,
         batchId: state.batchId, batchName: state.batchName,
         studentId: state.studentId, studentName: state.studentName,
       }));
-      updateRememberUI();
     }
-
-    function clearSavedLogin() {
-      localStorage.removeItem(REMEMBER_KEY);
-      updateRememberUI();
-    }
-
-    if (rmbBanner) {
-      rmbBanner.addEventListener('click', () => {
-        rememberEnabled = !rememberEnabled;
-        localStorage.setItem('topscore_remember_enabled', String(rememberEnabled));
-        updateRememberUI();
-        if (!rememberEnabled) clearSavedLogin();
-      });
-      rmbBanner.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') rmbBanner.click(); });
-    }
-
-    if (clearLinkEl) {
-      clearLinkEl.addEventListener('click', () => {
-        clearSavedLogin();
-        state.institutionId = null; state.institutionName = null;
-        resetFrom('program');
-        reopenSection('sec-institution');
-        showToast('Saved login cleared.', 'info');
-      });
-    }
-
-    updateRememberUI();
 
     // ── Section helpers ──
     function unlockSection(id) {
