@@ -3,7 +3,7 @@
 // Panel Kiri: Batch Performance Matrix (Rank, Batch, Program, LVL, STD, Avg Score, Pass %, Top Achiever, Most Diligent, Least Active, Status)
 // Panel Kanan: Classes Performance Matrix (Rank, Code, Class Name, Tutor, STD, Avg Score, Pass %, Top Student, Least Active, Status)
 
-import { adminFetchAll } from '../api.js?v=20261125_v688';
+import { adminFetchAll, fetchBatchScheduleMap, getBatchScheduleConfig, saveBatchScheduleConfig } from '../api.js?v=20261125_v688';
 import { openCrudModal } from './crud-modals.js?v=20261115_v528';
 import { showToast, escHtml } from '../app.js?v=20261106_v160';
 import { getSvgIcon } from '../svg-icons.js?v=20261114_v487';
@@ -166,7 +166,8 @@ export async function renderCurriculum(area) {
       adminFetchAll('tests',        'id, title, shell_code, class_id, test_type, status, deleted_at'),
       adminFetchAll('attempts',     'id, student_id, test_id, percentage, grade, is_forgiven, submitted_at, status', { is_best_score: true }),
       adminFetchAll('session_attendance', 'id, student_id, session_id, status').catch(() => []),
-      adminFetchAll('class_sessions', 'id, class_id, batch_id, session_number, status').catch(() => [])
+      adminFetchAll('class_sessions', 'id, class_id, batch_id, session_number, status').catch(() => []),
+      fetchBatchScheduleMap().catch(() => ({}))
     ]);
 
     const institutions = institutionsRes.status === 'fulfilled' ? institutionsRes.value || [] : [];
@@ -316,6 +317,21 @@ export async function renderCurriculum(area) {
       }
     };
 
+    window._onBoardBatchDurationChange = async (batchId, durationWeeks, meetingsPerWeek) => {
+      const curCfg = getBatchScheduleConfig(batchId);
+      const nextW = parseInt(durationWeeks, 10) || curCfg.durationWeeks || 4;
+      const nextMpw = parseInt(meetingsPerWeek, 10) || curCfg.meetingsPerWeek || 6;
+      const nextTot = nextW * nextMpw;
+      await saveBatchScheduleConfig(batchId, {
+        durationWeeks: nextW,
+        meetingsPerWeek: nextMpw,
+        totalMeetings: nextTot,
+        currentMeeting: curCfg.currentMeeting
+      });
+      showToast(`Batch duration updated: ${nextW}W × ${nextMpw}/wk (${nextTot} meetings)`, 'success');
+      renderBoardView();
+    };
+
     // ── Function to Toggle Master Edit Mode ──
     window.toggleBoardEditMode = () => {
       if (typeof window.toggleGlobalEditMode === 'function') {
@@ -389,7 +405,7 @@ export async function renderCurriculum(area) {
         }
 
         const attHtml = attPct !== null
-          ? `<span style="font-weight:700;color:${attPct >= 90 ? 'var(--grade-a, #00c000)' : attPct >= 80 ? 'var(--grade-b, #95ff00)' : attPct >= 60 ? 'var(--grade-c, #ffff00)' : 'var(--grade-e, #ff0000)'};font-variant-numeric:tabular-nums;">${attPct}%</span>`
+          ? `<span style="font-weight:700;color:${getGradeColorByScore(attPct)};font-variant-numeric:tabular-nums;">${attPct}%</span>`
           : `<span style="color:#64748b;">—</span>`;
 
         // 3. King (Top Male Achiever in this level)
@@ -533,6 +549,8 @@ export async function renderCurriculum(area) {
           statusBadge = `<span class="status-tag status-completed" data-status="completed" style="color:var(--grade-a, #00c000);font-size: 12px;font-weight:700;">Completed</span>`;
         }
 
+        const schedCfg = getBatchScheduleConfig(b);
+
         return {
           id: b.id,
           raw: b,
@@ -541,6 +559,7 @@ export async function renderCurriculum(area) {
           lvlName,
           lvlNum: lvlNum ?? -1,
           studentCount,
+          schedCfg,
           rawStart,
           rawEnd,
           startDate,
@@ -724,10 +743,21 @@ export async function renderCurriculum(area) {
       // ────────────────────────────────────────────────────────────
       let batchRowsHtml = '';
       if (filteredBatches.length === 0) {
-        batchRowsHtml = `<tr><td colspan="19" style="text-align:center;padding:20px;color:var(--admin-text-muted, #94a3b8);font-style:italic;">No batches match the selected criteria.</td></tr>`;
+        batchRowsHtml = `<tr><td colspan="20" style="text-align:center;padding:20px;color:var(--admin-text-muted, #94a3b8);font-style:italic;">No batches match the selected criteria.</td></tr>`;
       } else {
         batchRowsHtml = filteredBatches.map((b, idx) => {
           const rowBg = idx % 2 === 1 ? 'rgba(255,255,255,0.015)' : 'transparent';
+          const sc = b.schedCfg || { durationWeeks: 4, meetingsPerWeek: 6, totalMeetings: 24, currentMeeting: null, currentWeek: null };
+          const durCellHtml = isEditMode
+            ? `<div style="display:inline-flex;align-items:center;gap:4px;" onclick="event.stopPropagation();" ondblclick="event.stopPropagation();">
+                <select onchange="window._onBoardBatchDurationChange('${b.id}', this.value, ${sc.meetingsPerWeek})" style="height:24px;padding:0 4px;font-size:12px;font-weight:700;background:#0b1324;color:#38bdf8;border:1px solid rgba(56,189,248,0.45);border-radius:3px;cursor:pointer;" title="Program Duration (Weeks)">
+                  ${Array.from(new Set([1,2,3,4,5,6,7,8,9,10,11,12,sc.durationWeeks])).sort((a,b)=>a-b).map(w => `<option value="${w}" ${sc.durationWeeks === w ? 'selected' : ''}>${w}W</option>`).join('')}
+                </select>
+                <select onchange="window._onBoardBatchDurationChange('${b.id}', ${sc.durationWeeks}, this.value)" style="height:24px;padding:0 4px;font-size:12px;font-weight:700;background:#0b1324;color:#95ff00;border:1px solid rgba(149,255,0,0.4);border-radius:3px;cursor:pointer;" title="Meetings Per Week">
+                  ${[7,6,5,4,3,2,1].map(m => `<option value="${m}" ${sc.meetingsPerWeek === m ? 'selected' : ''}>${m}/wk</option>`).join('')}
+                </select>
+              </div>`
+            : `<span style="font-weight:700;color:var(--primary-tactical, #38bdf8);font-variant-numeric:tabular-nums;" title="${sc.durationWeeks} Weeks × ${sc.meetingsPerWeek} Meetings/Week = ${sc.totalMeetings} Meetings${sc.currentMeeting ? ` (Currently Week ${sc.currentWeek}, Day ${sc.currentMeeting})` : ''}">${sc.durationWeeks}W · ${sc.totalMeetings}M${sc.currentMeeting ? ` <span style="color:var(--grade-b, #95ff00);font-weight:800;">W${sc.currentWeek}·D${sc.currentMeeting}</span>` : ''}</span>`;
           const scoreHtml = b.avgScore !== null
             ? `<span style="font-weight:700;color:${getGradeColorByScore(b.avgScore)};font-variant-numeric:tabular-nums;">${b.avgScore}%</span>`
             : `<span style="color:#64748b;">—</span>`;
@@ -737,7 +767,7 @@ export async function renderCurriculum(area) {
             : `<span style="color:#64748b;">—</span>`;
 
           const passHtml = b.passRate !== null
-            ? `<span style="font-weight:700;color:${b.passRate >= 80 ? 'var(--grade-a, #00c000)' : b.passRate >= 60 ? 'var(--grade-c, #ffff00)' : 'var(--grade-e, #ff0000)'};font-variant-numeric:tabular-nums;">${b.passRate}%</span>`
+            ? `<span style="font-weight:700;color:${getGradeColorByScore(b.passRate)};font-variant-numeric:tabular-nums;">${b.passRate}%</span>`
             : `<span style="color:#64748b;">—</span>`;
 
           return `
@@ -749,6 +779,7 @@ export async function renderCurriculum(area) {
               <td class="col-board-std" style="text-align:center;padding:0 8px;font-weight:700;color:var(--primary-tactical, #38bdf8);font-variant-numeric:tabular-nums;border-right:1px solid rgba(255,255,255,0.04);white-space:nowrap;">${b.studentCount}</td>
               <td style="text-align:center;padding:0 8px;color:var(--admin-text-muted, #94a3b8);font-size:12px;font-variant-numeric:tabular-nums;border-right:1px solid rgba(255,255,255,0.04);white-space:nowrap;">${escHtml(b.startDate)}</td>
               <td style="text-align:center;padding:0 8px;color:var(--admin-text-muted, #94a3b8);font-size:12px;font-variant-numeric:tabular-nums;border-right:1px solid rgba(255,255,255,0.04);white-space:nowrap;">${escHtml(b.endDate)}</td>
+              <td style="text-align:center;padding:0 8px;font-size:12px;border-right:2px solid rgba(255,255,255,0.18);white-space:nowrap;">${durCellHtml}</td>
               <td style="text-align:right;padding:0 8px;font-variant-numeric:tabular-nums;border-right:1px solid rgba(255,255,255,0.04);white-space:nowrap;">${scoreHtml}</td>
               <td style="text-align:center;padding:0 6px;border-right:1px solid rgba(255,255,255,0.04);white-space:nowrap;">${gradeHtml}</td>
               <td style="text-align:right;padding:0 8px;font-variant-numeric:tabular-nums;border-right:1px solid rgba(255,255,255,0.04);white-space:nowrap;">${passHtml}</td>
@@ -797,7 +828,7 @@ export async function renderCurriculum(area) {
                 <thead class="datagrid-thead has-super-headers" style="position:sticky;top:0;z-index:20;background:var(--admin-header-bg, #0f172a);">
                   <!-- Row 1: Super Headers (top: 0) -->
                   <tr class="datagrid-super-header-row" style="height:30px;line-height:30px;border-bottom:1px solid rgba(255,255,255,0.12);">
-                    <th colspan="6" class="super-hdr super-hdr-identity" style="background:var(--admin-header-bg, #0e1b2f) !important;color:var(--primary-tactical, #38bdf8) !important;font-weight:800;letter-spacing:0.04em;text-align:center;border-right:2px solid rgba(255,255,255,0.22);">
+                    <th colspan="7" class="super-hdr super-hdr-identity" style="background:var(--admin-header-bg, #0e1b2f) !important;color:var(--primary-tactical, #38bdf8) !important;font-weight:800;letter-spacing:0.04em;text-align:center;border-right:2px solid rgba(255,255,255,0.22);">
                       BATCH IDENTITY
                     </th>
                     <th colspan="4" class="super-hdr super-hdr-overall" style="background:var(--admin-header-bg, #0e1b2f) !important;color:#ffffff !important;font-weight:800;letter-spacing:0.04em;text-align:center;border-right:2px solid rgba(255,255,255,0.22);">
@@ -827,7 +858,8 @@ export async function renderCurriculum(area) {
                     <th style="min-width:60px;text-align:center;padding:0 8px;border-right:1px solid rgba(255,255,255,0.06);cursor:pointer;white-space:nowrap;" onclick="window._sortBoardBatches('batch')" title="Sort by Cohort Batch">BATCH ${getSIcon(window._boardBatchSort, 'batch')}</th>
                     <th style="min-width:48px;text-align:center;padding:0 6px;border-right:1px solid rgba(255,255,255,0.06);cursor:pointer;white-space:nowrap;" onclick="window._sortBoardBatches('std')" title="Sort by Total Enrolled Students">STD ${getSIcon(window._boardBatchSort, 'std')}</th>
                     <th style="min-width:96px;text-align:center;padding:0 8px;border-right:1px solid rgba(255,255,255,0.06);cursor:pointer;white-space:nowrap;" onclick="window._sortBoardBatches('start')" title="Batch Start Date">START ${getSIcon(window._boardBatchSort, 'start')}</th>
-                    <th style="min-width:96px;text-align:center;padding:0 8px;border-right:2px solid rgba(255,255,255,0.22);cursor:pointer;white-space:nowrap;" onclick="window._sortBoardBatches('end')" title="Batch End Date">END ${getSIcon(window._boardBatchSort, 'end')}</th>
+                    <th style="min-width:96px;text-align:center;padding:0 8px;border-right:1px solid rgba(255,255,255,0.06);cursor:pointer;white-space:nowrap;" onclick="window._sortBoardBatches('end')" title="Batch End Date">END ${getSIcon(window._boardBatchSort, 'end')}</th>
+                    <th style="min-width:96px;text-align:center;padding:0 8px;border-right:2px solid rgba(255,255,255,0.22);white-space:nowrap;" title="Program Duration & Meetings">DURATION</th>
                     <!-- Overall Performance Columns -->
                     <th style="min-width:85px;text-align:right;padding:0 8px;border-right:1px solid rgba(255,255,255,0.06);cursor:pointer;white-space:nowrap;" onclick="window._sortBoardBatches('score')" title="Sort by Average Score">AVG SCORE ${getSIcon(window._boardBatchSort, 'score')}</th>
                     <th style="min-width:48px;text-align:center;padding:0 6px;border-right:1px solid rgba(255,255,255,0.06);cursor:pointer;white-space:nowrap;" onclick="window._sortBoardBatches('score')" title="Sort by Average Grade">GRD ${getSIcon(window._boardBatchSort, 'score')}</th>
@@ -866,6 +898,7 @@ export async function renderCurriculum(area) {
                     <td class="col-board-std" style="text-align:center;padding:0 4px;color:var(--primary-tactical, #38bdf8);font-weight:700;font-variant-numeric:tabular-nums;border-right:1px solid rgba(255,255,255,0.06);white-space:nowrap;">${totalStudents}</td>
                     <td style="text-align:center;padding:0 6px;border-right:1px solid rgba(255,255,255,0.06);white-space:nowrap;">—</td>
                     <td style="text-align:center;padding:0 6px;border-right:1px solid rgba(255,255,255,0.06);white-space:nowrap;">—</td>
+                    <td style="text-align:center;padding:0 6px;border-right:2px solid rgba(255,255,255,0.18);white-space:nowrap;">—</td>
                     <td style="text-align:right;padding:0 8px;color:${getGradeColorByScore(overallAvgBatchScore)};font-variant-numeric:tabular-nums;border-right:1px solid rgba(255,255,255,0.06);white-space:nowrap;">${overallAvgBatchScore > 0 ? `${overallAvgBatchScore}%` : '—'}</td>
                     <td style="text-align:center;padding:0 6px;color:${getGradeColorByScore(overallAvgBatchScore)};font-weight:800;border-right:1px solid rgba(255,255,255,0.06);white-space:nowrap;">${overallAvgBatchScore > 0 ? calculateGrade(overallAvgBatchScore) : '—'}</td>
                     <td style="text-align:right;padding:0 8px;color:#00c000;font-variant-numeric:tabular-nums;border-right:1px solid rgba(255,255,255,0.06);white-space:nowrap;">${overallPassRate > 0 ? `${overallPassRate}%` : '—'}</td>

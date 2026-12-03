@@ -18,6 +18,7 @@ import { renderSmartStudentName, cleanStudentName } from '../api.js?v=20261125_v
 
 let _activeGradebookEditMode = false;
 let _cachedGrades = [];
+let _cachedStudents = [];
 let _activeClassId = null;
 let _cachedCbtTests = [];
 
@@ -219,25 +220,43 @@ function getSubjectSchema(subjectCode, stepLevel) {
       };
     }
 
-    case 'BASIC':
+    case 'BASIC': {
+      const ex1Test = (_cachedCbtTests || []).find(t => {
+        const code = String(t.shell_code || '').toUpperCase();
+        const title = String(t.title || '').toLowerCase();
+        const themeCode = String(t.payload?.theme_code || '').toUpperCase();
+        return title.includes('tell me') || code.includes('1BSC-A') || code.includes('1BAS-A') || themeCode === 'A';
+      });
+      const ex2Test = (_cachedCbtTests || []).find(t => {
+        const code = String(t.shell_code || '').toUpperCase();
+        const title = String(t.title || '').toLowerCase();
+        const themeCode = String(t.payload?.theme_code || '').toUpperCase();
+        return title.includes('100 question') || title.includes('selection') || code.includes('1BSC-B') || code.includes('1BSC-C') || code.includes('1BAS-B') || code.includes('1BAS-C') || themeCode === 'B' || themeCode === 'C';
+      });
+      const ex1Label = ex1Test?.title ? `EX-1 - ${ex1Test.title}` : 'EX-1 - Tell Me What You See';
+      const ex2Label = ex2Test?.title ? `EX-2 - ${ex2Test.title}` : 'EX-2 - 100 Questions';
       return {
+        hideCompositeScoreGrade: true,
         groups: [
           {
             title: 'PERIODICAL EXAMS',
             colorVar: '--grade-a',
             cols: [
-              { key: 'EX1', type: 'PERIODIC_EXAM', min: 60, target: 100, label: 'EX-1' },
-              { key: 'EX2', type: 'PERIODIC_EXAM', min: 60, target: 100, label: 'EX-2' }
+              { key: 'EX1', type: 'PERIODIC_EXAM', min: 60, target: 100, label: ex1Label },
+              { key: 'EX2', type: 'PERIODIC_EXAM', min: 60, target: 100, label: ex2Label }
             ]
           }
         ],
         calcFinal: (scores) => {
-          const exams = ['EX1', 'EX2'].map(k => scores[k]?.raw_score).filter(v => v != null && v !== '').map(Number);
-          if (!exams.length) return { score: null, pct: null, grade: '—' };
-          const avg = Math.round(exams.reduce((a, b) => a + b, 0) / exams.length);
-          return { score: `${avg}%`, pct: avg, grade: calculateGrade(avg) };
+          // Graduation & final score for Basic English are determined by the final exam (EX-2).
+          // EX-1 (Tell Me What You See) acts as the prerequisite for EX-2.
+          const ex2 = scores['EX2']?.raw_score;
+          if (ex2 == null || ex2 === '') return { score: null, pct: null, grade: '—' };
+          const pct = Math.min(100, Math.max(0, Math.round(Number(ex2))));
+          return { score: `${pct}%`, pct, grade: calculateGrade(pct) };
         }
       };
+    }
 
     case 'SPEAKING':
     default: {
@@ -283,6 +302,7 @@ function getSubjectSchema(subjectCode, stepLevel) {
 export async function renderAcademicGradebook({ container, currentClass, students = [], batchMap = {}, levelMap = {}, skipInfobar = false, cbtTests = null }) {
   if (!container || !currentClass) return;
   _activeClassId = currentClass.id;
+  _cachedStudents = students;
   if (Array.isArray(cbtTests)) {
     _cachedCbtTests = cbtTests;
   }
@@ -393,8 +413,13 @@ export async function renderAcademicGradebook({ container, currentClass, student
     studentScoreMap[a.student_id][normKey] = a;
   });
 
+  // Sort students alphabetically A -> Z (numeric: true)
+  const sortedStudents = [...students].sort((a, b) =>
+    cleanStudentName(a.name).localeCompare(cleanStudentName(b.name), undefined, { sensitivity: 'base', numeric: true })
+  );
+
   // Calculate final scores for stats
-  const rowStats = students.map(s => {
+  const rowStats = sortedStudents.map(s => {
     const scores = studentScoreMap[s.id] || {};
     const final = schema.calcFinal(scores);
     return { student: s, scores, final };
@@ -429,7 +454,7 @@ export async function renderAcademicGradebook({ container, currentClass, student
                 </th>
               `;
             }).join('')}
-            <th colspan="3" class="super-hdr" style="height:30px; padding:0 8px; font-size:12px; font-weight:800; text-transform:uppercase; letter-spacing:0.4px; color:#ffffff; text-align:center; background:var(--admin-header-bg, #0b1120);">
+            <th colspan="${schema.hideCompositeScoreGrade ? 1 : 3}" class="super-hdr" style="height:30px; padding:0 8px; font-size:12px; font-weight:800; text-transform:uppercase; letter-spacing:0.4px; color:#ffffff; text-align:center; background:var(--admin-header-bg, #0b1120);">
               CLASS COMPOSITE
             </th>
           </tr>
@@ -448,8 +473,10 @@ export async function renderAcademicGradebook({ container, currentClass, student
               `;
             }).join('')}
 
+            ${schema.hideCompositeScoreGrade ? '' : `
             <th rowspan="2" class="datagrid-rowspan-2-header" style="width:78px; min-width:74px; text-align:center; padding:0 6px; font-size:12px; font-weight:700; color:#ffffff; background:var(--admin-header-bg, #0f172a); white-space:nowrap;">SCORE</th>
             <th rowspan="2" class="datagrid-rowspan-2-header" style="width:56px; min-width:54px; text-align:center; padding:0 4px; font-size:12px; font-weight:700; color:#ffffff; background:var(--admin-header-bg, #0f172a); white-space:nowrap;">GRADE</th>
+            `}
             <th rowspan="2" class="datagrid-rowspan-2-header" style="width:76px; min-width:72px; text-align:center; padding:0 4px; font-size:12px; font-weight:700; color:#ffffff; background:var(--admin-header-bg, #0f172a); white-space:nowrap;">STATUS</th>
           </tr>
 
@@ -477,7 +504,7 @@ export async function renderAcademicGradebook({ container, currentClass, student
                   <span style="color:#64748b; font-size:12px; font-weight:500;">${escapeHtml(bName)}</span>
                 </td>
                 <td class="super-hdr-divider" style="text-align:left !important; padding:0 10px !important; font-weight:600; color:var(--admin-text-main, #f8fafc); white-space:nowrap;">
-                  ${renderSmartStudentName(s.name)}
+                  ${renderSmartStudentName(s.name, { nickname: s.nickname || '', studentId: s.id })}
                 </td>
 
                 ${allCols.map(col => {
@@ -504,7 +531,9 @@ export async function renderAcademicGradebook({ container, currentClass, student
                                data-target="${col.target}"
                                value="${raw}"
                                placeholder="—"
-                               style="width:100%; height:30px; text-align:center; background:transparent; border:none; border-radius:0; color:#fff; font-size:12px; font-weight:700; outline:none; box-sizing:border-box;" />
+                               onfocus="this.style.borderColor='#38bdf8'; this.style.background='rgba(56, 189, 248, 0.18)';"
+                               onblur="this.style.borderColor='rgba(56, 189, 248, 0.45)'; this.style.background='rgba(56, 189, 248, 0.08)';"
+                               style="width:100%; height:26px; text-align:center; background:rgba(56, 189, 248, 0.08); border:1px solid rgba(56, 189, 248, 0.45); border-radius:3px; color:#fff; font-size:12px; font-weight:700; outline:none; box-sizing:border-box;" />
                       </td>
                       ${minCell}
                       ${maxCell}
@@ -532,6 +561,7 @@ export async function renderAcademicGradebook({ container, currentClass, student
                   }
                 }).join('')}
 
+                ${schema.hideCompositeScoreGrade ? '' : `
                 <!-- COMPOSITE SCORE -->
                 <td id="final-score-${s.id}" style="text-align:center; padding:6px; font-weight:700; color:var(--clr-text-1);">
                   ${fin.score != null ? (String(fin.score).includes('%') ? fin.score : `${fin.score} <span style="font-size: 12px; font-weight:400; color:var(--clr-text-3);">(${fin.pct}%)</span>`) : '—'}
@@ -541,6 +571,7 @@ export async function renderAcademicGradebook({ container, currentClass, student
                 <td id="final-grade-${s.id}" style="text-align:center; padding:6px;">
                   ${fin.grade !== '—' ? formatGradeBadgeHtml(fin.grade, fin.pct) : '<span style="color:var(--clr-text-muted);">—</span>'}
                 </td>
+                `}
 
                 <!-- COMPOSITE STATUS -->
                 <td id="final-status-${s.id}" style="text-align:center; padding:6px; font-weight:700; font-size: 12px; color:${statusColor};">
@@ -575,7 +606,7 @@ export async function renderAcademicGradebook({ container, currentClass, student
     const centerHtml = `
       <div style="display:flex; align-items:center; gap:20px; font-size:12px;">
         <span>Class Avg: <strong style="color:var(--grade-a);">${classAvgPct}%</strong></span>
-        <span>Passing Rate: <strong style="color:${passRate >= 70 ? 'var(--grade-a)' : 'var(--grade-d)'};">${passRate}%</strong></span>
+        <span>Passing Rate: <strong style="color:${getDynamicScoreColor(passRate)};">${passRate}%</strong></span>
       </div>
     `;
 
@@ -622,6 +653,8 @@ function setupGradebookInteractions(container, currentClass, batchMap, levelMap,
       const { subjectCode, stepLevel } = resolveClassSubjectAndStep(currentClass, levelMap);
       const stuObj = _cachedStudents.find(s => String(s.id) === String(studentId));
       const instCode = String(currentClass?.institution_code || stuObj?.institution_code || 'CEC').toUpperCase().includes('TOP') ? 'TOP' : 'CEC';
+      const stuBatchName = stuObj?.batch_name || batchMap[stuObj?.batch_id]?.name || '';
+      const stuProgramName = stuObj?.program_name || (instCode === 'CEC' ? 'Camp' : 'General');
       const subjPrefix = subjectCode.includes('STORY') ? 'Story' : (subjectCode.includes('GRAMMAR') ? 'Grammar' : (subjectCode.includes('SPEAK') ? 'Speaking' : (subjectCode.includes('GFS') ? 'GFS' : (subjectCode.includes('PRON') ? 'Pronunciation' : (subjectCode.includes('VOCAB') ? 'Vocab' : (subjectCode.includes('BASIC') ? 'Basic' : subjectCode))))));
       const colLabel = `${subjPrefix} ${key}`;
 
@@ -631,8 +664,8 @@ function setupGradebookInteractions(container, currentClass, batchMap, levelMap,
           const { syncToSheets } = await import('../sheets-sync.js');
           await syncToSheets('deleteGrade', {
             institution: instCode,
-            program: stuObj?.program_name || (instCode === 'CEC' ? 'Camp' : 'General'),
-            batch: stuObj?.batch_name || '',
+            program: stuProgramName,
+            batch: stuBatchName,
             stepLevel: Number(stepLevel || 1),
             student_id: studentId,
             subject_code: subjectCode,
@@ -667,18 +700,18 @@ function setupGradebookInteractions(container, currentClass, batchMap, levelMap,
           subjectCode,
           rows: [{
             student_id: studentId,
-            batch: stuObj?.batch_name || '',
+            batch: stuBatchName,
             level: stepLevel,
             name: stuObj?.name || '',
-            program: stuObj?.program_name || '',
+            program: stuProgramName,
             fields: { [colLabel]: numVal }
           }]
         });
       } catch (_) {}
 
       setTimeout(() => {
-        el.style.borderColor = '#374151';
-        el.style.background = '#111827';
+        el.style.borderColor = 'rgba(56, 189, 248, 0.45)';
+        el.style.background = 'rgba(56, 189, 248, 0.08)';
       }, 800);
 
       if (saveRes?.ok !== false) {

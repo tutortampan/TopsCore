@@ -9,18 +9,31 @@
  */
 
 import { getSupabase } from '../supabase.js';
-import { isVocabularyClass } from '../grading.js?v=20261106_v160';
+import { isVocabularyClass, getGradeColorByScore } from '../grading.js?v=20261202_v703';
 import { showToast, escapeHtml } from '../app.js?v=20261106_v160';
-import { renderSmartStudentName } from '../api.js?v=20261125_v688';
+import { renderSmartStudentName, fetchBatchScheduleMap, getBatchScheduleConfig } from '../api.js?v=20261125_v688';
 
-export function getMeetingsConfigForClass(classObjOrName) {
+export function getMeetingsConfigForClass(classObjOrName, batchObjOrId = null) {
   const isVocab = isVocabularyClass(classObjOrName);
+  const bCfg = getBatchScheduleConfig(batchObjOrId, classObjOrName);
+  const weekDays = bCfg.meetingsPerWeek || (isVocab ? 6 : 5);
+  const weekCount = bCfg.durationWeeks || 4;
+  const totalMeetings = bCfg.totalMeetings || (weekDays * weekCount);
+  const currentMeeting = bCfg.currentMeeting || null;
+  const currentWeek = bCfg.currentWeek || null;
+  const scheduleDaysText = weekDays === 6
+    ? 'Mon – Sat (6 days/week)'
+    : weekDays === 5
+      ? 'Mon – Fri (5 days/week)'
+      : `${weekDays} days/week`;
   return {
     isVocab,
-    totalMeetings: isVocab ? 24 : 20,
-    weekDays: isVocab ? 6 : 5,
-    weekCount: 4,
-    scheduleDaysText: isVocab ? 'Mon – Sat (6 days/week)' : 'Mon – Fri (5 days/week)'
+    totalMeetings,
+    weekDays,
+    weekCount,
+    currentMeeting,
+    currentWeek,
+    scheduleDaysText
   };
 }
 
@@ -31,6 +44,7 @@ export async function renderClassMeetingsAttendance(container, context = {}) {
     className,
     currentClass,
     batchId = null,
+    scheduleBatchObj = null,
     activeBatchStudents = [],
     allBatches = [],
     allLevels = [],
@@ -40,7 +54,16 @@ export async function renderClassMeetingsAttendance(container, context = {}) {
     skipInfobar = false
   } = context;
 
-  const cfg = getMeetingsConfigForClass(currentClass || className);
+  await fetchBatchScheduleMap().catch(() => ({}));
+  const fallbackStudentBatchId = (!batchId && !scheduleBatchObj && Array.isArray(activeBatchStudents))
+    ? (activeBatchStudents.find(s => s?.batch_id)?.batch_id || null)
+    : null;
+  const effBatchId = batchId || fallbackStudentBatchId;
+  const batchObj = scheduleBatchObj
+    || (effBatchId && Array.isArray(allBatches) ? allBatches.find(b => b.id === effBatchId) : null)
+    || (effBatchId && batchMap ? batchMap[effBatchId] : null)
+    || effBatchId;
+  const cfg = getMeetingsConfigForClass(currentClass || className, batchObj);
   const isCampClass = Boolean(
     (className && /camp/i.test(className)) ||
     (currentClass?.name && /camp/i.test(currentClass.name))
@@ -96,7 +119,7 @@ export async function renderClassMeetingsAttendance(container, context = {}) {
 
     // 3. Build Two-Tier Sticky Header (Row 1: Super-Headers, Row 2: Sub-Headers)
     let superHeadersHtml = `
-      <tr>
+      <tr class="datagrid-super-header-row">
         <th colspan="${identityColSpan}" class="super-hdr super-hdr-identity super-hdr-students-data col-sticky-group-hdr">
           STUDENTS DATA
         </th>
@@ -104,10 +127,12 @@ export async function renderClassMeetingsAttendance(container, context = {}) {
 
     for (let w = 1; w <= cfg.weekCount; w++) {
       const startM = (w - 1) * cfg.weekDays + 1;
-      const endM = w * cfg.weekDays;
+      const endM = Math.min(cfg.totalMeetings, w * cfg.weekDays);
+      const colSpanW = Math.max(1, endM - startM + 1);
+      const isCurWeek = cfg.currentWeek === w;
       superHeadersHtml += `
-        <th colspan="${cfg.weekDays}" class="super-hdr super-hdr-divider col-week-end" style="background:var(--admin-header-bg, #0f172a); color:#38bdf8;">
-          WEEK ${w} (M${startM}–M${endM})
+        <th colspan="${colSpanW}" class="super-hdr super-hdr-divider col-week-end" style="background:var(--admin-header-bg, #0f172a); color:#38bdf8;">
+          WEEK ${w} (M${startM}–M${endM})${isCurWeek ? ' <span style="color:#95ff00;font-weight:800;">· NOW</span>' : ''}
         </th>
       `;
     }
@@ -125,9 +150,12 @@ export async function renderClassMeetingsAttendance(container, context = {}) {
       <th class="att-col-name col-sticky super-hdr-divider" title="Student Full Name" style="text-align:center; color:#ffffff;">STUDENT NAME</th>
     `;
     for (let m = 1; m <= cfg.totalMeetings; m++) {
-      const isWeekEnd = (m % cfg.weekDays === 0);
+      const isWeekEnd = (m % cfg.weekDays === 0) || (m === cfg.totalMeetings);
+      const isCurMeeting = cfg.currentMeeting === m;
       const sess = sessionByNum.get(m);
-      let timeHtml = `<span class="hdr-timestamp" id="hdr-time-m-${m}" style="opacity:0.35;">—</span>`;
+      let timeHtml = isCurMeeting
+        ? `<span class="hdr-timestamp" id="hdr-time-m-${m}" style="color:#95ff00;font-weight:800;">NOW</span>`
+        : `<span class="hdr-timestamp" id="hdr-time-m-${m}" style="opacity:0.35;">—</span>`;
       if (sess && sess.created_at) {
         const d = new Date(sess.created_at);
         const dtStr = d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short' });
@@ -135,8 +163,8 @@ export async function renderClassMeetingsAttendance(container, context = {}) {
         timeHtml = `<span class="hdr-timestamp" id="hdr-time-m-${m}" title="${sess.session_type || 'REGULAR'} Session">${dtStr} ${tmStr}</span>`;
       }
       subHeadersHtml += `
-        <th class="col-meeting-th ${isWeekEnd ? 'col-week-end super-hdr-divider' : ''}" style="width:50px; min-width:50px;" data-session-num="${m}">
-          <span class="hdr-meeting-num">M${m}</span>
+        <th class="col-meeting-th ${isWeekEnd ? 'col-week-end super-hdr-divider' : ''}" style="width:50px; min-width:50px;${isCurMeeting ? ' background:rgba(56,189,248,0.16); box-shadow:inset 0 -2px 0 #95ff00;' : ''}" data-session-num="${m}">
+          <span class="hdr-meeting-num"${isCurMeeting ? ' style="color:#95ff00;"' : ''}>M${m}</span>
           ${timeHtml}
         </th>
       `;
@@ -241,20 +269,14 @@ export async function renderClassMeetingsAttendance(container, context = {}) {
 
       const totalRecorded = presentCount + excusedCount + sickCount + absentCount;
       const ratePct = totalRecorded > 0 ? Math.round((presentCount / totalRecorded) * 100) : 0;
-      const rateColor = totalRecorded === 0 ? '#64748b' : (
-        ratePct >= 90 ? 'var(--grade-a, #00c000)' : (
-          ratePct >= 80 ? 'var(--grade-b, #95ff00)' : (
-            ratePct >= 60 ? 'var(--grade-c, #ffff00)' : 'var(--grade-e, #ff0000)'
-          )
-        )
-      );
+      const rateColor = totalRecorded === 0 ? '#64748b' : getGradeColorByScore(ratePct);
 
       rowsHtml += `
         <tr data-student-id="${st.id}">
           <td class="att-col-lvl col-sticky" style="text-align:center; font-weight:700; color:var(--admin-text-main, #f8fafc); font-size:12px;">${escapeHtml(lvlDisplay)}</td>
           <td class="att-col-btc col-sticky" style="text-align:center; color:#38bdf8; font-variant-numeric:tabular-nums; font-size:12px;" title="Batch ${escapeHtml(rawBatch)}">${escapeHtml(batchNumStr)}</td>
           <td class="att-col-name col-sticky super-hdr-divider" style="font-weight:600; color:var(--admin-text-main, #f1f5f9); padding-left:10px; font-size:12px;" title="${escapeHtml(st.displayName || st.name)}">
-            ${renderSmartStudentName(st.displayName || st.name)}
+            ${renderSmartStudentName(st.displayName || st.name, { nickname: st.nickname || '', studentId: st.id })}
           </td>
           ${cellsHtml}
           <td style="text-align:center; font-size:12px;"><span class="sum-p" style="font-weight:700; color:var(--grade-a, #00c000); font-variant-numeric:tabular-nums;">${presentCount}</span></td>
@@ -375,13 +397,7 @@ export async function renderClassMeetingsAttendance(container, context = {}) {
           if (sumA) sumA.textContent = ra;
           if (sumRate) {
             sumRate.textContent = rTot > 0 ? rPct + '%' : '—';
-            sumRate.style.color = rTot === 0 ? '#64748b' : (
-              rPct >= 90 ? 'var(--grade-a, #00c000)' : (
-                rPct >= 80 ? 'var(--grade-b, #95ff00)' : (
-                  rPct >= 60 ? 'var(--grade-c, #ffff00)' : 'var(--grade-e, #ff0000)'
-                )
-              )
-            );
+            sumRate.style.color = rTot === 0 ? '#64748b' : getGradeColorByScore(rPct);
           }
         }
 
@@ -607,23 +623,36 @@ export async function renderBatchAttendance(container, context = {}) {
       }
     });
 
+    await fetchBatchScheduleMap().catch(() => ({}));
+    const batchObj = (batchId && Array.isArray(allBatches) ? allBatches.find(b => b.id === batchId) : null)
+      || (batchId && batchMap ? batchMap[batchId] : null)
+      || batchId;
+    const batchSchedCfg = getBatchScheduleConfig(batchObj);
+
     const classConfigs = new Map();
     classesForBatch.forEach(c => {
-      classConfigs.set(c.id, getMeetingsConfigForClass(c));
+      classConfigs.set(c.id, getMeetingsConfigForClass(c, batchObj));
     });
+    const maxWeeks = batchSchedCfg.isCustom
+      ? batchSchedCfg.durationWeeks
+      : Math.max(1, ...Array.from(classConfigs.values()).map(cfg => cfg.weekCount || 4));
 
     // 4. Build Two-Tier Sticky Header
     let superHeadersHtml = `
-      <tr>
+      <tr class="datagrid-super-header-row">
         <th colspan="3" class="super-hdr super-hdr-identity super-hdr-students-data col-sticky-group-hdr">
           STUDENTS DATA
         </th>
     `;
 
-    for (let w = 1; w <= 4; w++) {
+    for (let w = 1; w <= maxWeeks; w++) {
+      const isCurWeek = batchSchedCfg.currentWeek === w;
+      const curDayTag = (isCurWeek && batchSchedCfg.currentMeeting)
+        ? ` <span style="color:#95ff00;font-weight:800;">· D${batchSchedCfg.currentMeeting}</span>`
+        : '';
       superHeadersHtml += `
         <th colspan="${classesForBatch.length + 1}" class="super-hdr super-hdr-divider col-week-end" style="background:var(--admin-header-bg, #0f172a); color:#38bdf8;">
-          WEEK ${w}
+          WEEK ${w}${curDayTag}
         </th>
       `;
     }
@@ -641,7 +670,7 @@ export async function renderBatchAttendance(container, context = {}) {
       <th class="att-col-name col-sticky super-hdr-divider" title="Student Full Name" style="text-align:center; color:#ffffff;">STUDENT NAME</th>
     `;
 
-    for (let w = 1; w <= 4; w++) {
+    for (let w = 1; w <= maxWeeks; w++) {
       classesForBatch.forEach(c => {
         const shortName = formatClassShortHeader(c, levelNumber);
         subHeadersHtml += `
@@ -695,7 +724,7 @@ export async function renderBatchAttendance(container, context = {}) {
 
       let weeklyCellsHtml = '';
 
-      for (let w = 1; w <= 4; w++) {
+      for (let w = 1; w <= maxWeeks; w++) {
         let weekSumPresent = 0;
         let weekSumRecorded = 0;
         let weekSumExpected = 0;
@@ -703,8 +732,8 @@ export async function renderBatchAttendance(container, context = {}) {
         classesForBatch.forEach(c => {
           const cfg = classConfigs.get(c.id);
           const startM = (w - 1) * cfg.weekDays + 1;
-          const endM = w * cfg.weekDays;
-          weekSumExpected += cfg.weekDays;
+          const endM = Math.min(cfg.totalMeetings, w * cfg.weekDays);
+          weekSumExpected += Math.max(0, endM - startM + 1);
 
           let classPresent = 0;
           let classRecorded = 0;
@@ -758,20 +787,14 @@ export async function renderBatchAttendance(container, context = {}) {
 
       // Overall Recap Calculation
       const ratePct = allWeeksTotalRecorded > 0 ? Math.round((allWeeksTotalPresent / allWeeksTotalRecorded) * 100) : 0;
-      const rateColor = allWeeksTotalRecorded === 0 ? '#64748b' : (
-        ratePct >= 90 ? 'var(--grade-a, #00c000)' : (
-          ratePct >= 80 ? 'var(--grade-b, #95ff00)' : (
-            ratePct >= 60 ? 'var(--grade-c, #ffff00)' : 'var(--grade-e, #ff0000)'
-          )
-        )
-      );
+      const rateColor = allWeeksTotalRecorded === 0 ? '#64748b' : getGradeColorByScore(ratePct);
 
       rowsHtml += `
         <tr data-student-id="${st.id}">
           <td class="att-col-lvl col-sticky" style="text-align:center; font-weight:700; color:var(--admin-text-main, #f8fafc); font-size:12px;">${escapeHtml(lvlDisplay)}</td>
           <td class="att-col-btc col-sticky" style="text-align:center; color:#38bdf8; font-variant-numeric:tabular-nums; font-size:12px;" title="Batch ${escapeHtml(rawBatch)}">${escapeHtml(batchNumStr)}</td>
           <td class="att-col-name col-sticky super-hdr-divider" style="font-weight:600; color:var(--admin-text-main, #f1f5f9); padding-left:10px; font-size:12px;" title="${escapeHtml(st.displayName || st.name)}">
-            ${renderSmartStudentName(st.displayName || st.name)}
+            ${renderSmartStudentName(st.displayName || st.name, { nickname: st.nickname || '', studentId: st.id })}
           </td>
           ${weeklyCellsHtml}
           <td style="text-align:center; font-size:12px;"><span class="sum-tot" style="font-weight:700; color:var(--grade-a, #00c000); font-variant-numeric:tabular-nums;">${allWeeksTotalRecorded > 0 ? allWeeksTotalPresent : '—'}</span></td>
@@ -782,7 +805,7 @@ export async function renderBatchAttendance(container, context = {}) {
     });
 
     if (sortedStudents.length === 0) {
-      const totalCols = 3 + (4 * (classesForBatch.length + 1)) + 3;
+      const totalCols = 3 + (maxWeeks * (classesForBatch.length + 1)) + 3;
       rowsHtml = `
         <tr>
           <td colspan="${totalCols}" style="text-align:center; padding:30px; color:#64748b;">

@@ -235,7 +235,7 @@ function getBatchTabDefinitions(isCec) {
           { label: 'STORYTELLING', span: 6 },
           { label: 'GRAMMAR', span: 4 },
           { label: 'SPEAKING', span: 4 },
-          { label: 'BASIC ENGLISH', span: 2 },
+          { label: 'BASIC ENGLISH', span: 4 },
           { label: 'STEP 1 SUMMARY', span: 3 }
         ],
         headers: [
@@ -245,7 +245,7 @@ function getBatchTabDefinitions(isCec) {
           'EX-1', 'EX-2', 'EX-3', 'EX-4', 'Score', 'Grade',
           'EX-1', 'EX-2', 'Score', 'Grade',
           'EX-1', 'EX-2', 'Score', 'Grade',
-          'Score', 'Grade',
+          'EX-1', 'EX-2', 'Score', 'Grade',
           'Avg', 'Grade', 'Predicate'
         ],
         keys: [
@@ -255,7 +255,7 @@ function getBatchTabDefinitions(isCec) {
           'Story EX-1', 'Story EX-2', 'Story EX-3', 'Story EX-4', 'Story Score', 'Story Grade',
           'Grammar EX-1', 'Grammar EX-2', 'Grammar Score', 'Grammar Grade',
           'Speaking EX-1', 'Speaking EX-2', 'Speaking Score', 'Speaking Grade',
-          'Basic Score', 'Basic Grade',
+          'Basic EX-1', 'Basic EX-2', 'Basic Score', 'Basic Grade',
           'Step 1 Avg', 'Step 1 Grade', 'Step 1 Predicate'
         ]
       },
@@ -527,10 +527,42 @@ function handleRenameHierarchyFolders_() {
   return { ok: true, count: renamed.length, renamed };
 }
 
+function migrate1stStepBasicColsIfNeeded_(sheet) {
+  if (!sheet || sheet.getName() !== '1st Step Grades') return false;
+  if (sheet.getLastRow() < 2 || sheet.getLastColumn() < 33) return false;
+  const h29 = String(sheet.getRange(2, 29).getValue() || '').trim();
+  const h30 = String(sheet.getRange(2, 30).getValue() || '').trim();
+  const h31 = String(sheet.getRange(2, 31).getValue() || '').trim();
+  if (h29 === 'Score' && h30 === 'Grade' && h31 === 'Avg') {
+    sheet.setFrozenColumns(0);
+    sheet.setFrozenRows(0);
+    sheet.getRange(1, 1, 1, sheet.getMaxColumns()).breakApart();
+    sheet.insertColumnsBefore(29, 2);
+    const lastRow = sheet.getLastRow();
+    if (lastRow >= 3) {
+      const rng = sheet.getRange(3, 29, lastRow - 2, 4);
+      const vals = rng.getValues();
+      for (let i = 0; i < vals.length; i++) {
+        const oldBasicScore = vals[i][2]; // shifted from col 29 to col 31
+        vals[i][0] = oldBasicScore !== '' && oldBasicScore !== null ? oldBasicScore : ''; // Basic EX-1
+        vals[i][1] = ''; // Basic EX-2
+        vals[i][2] = ''; // Basic Score
+        vals[i][3] = ''; // Basic Grade
+      }
+      rng.setValues(vals);
+    }
+    return true;
+  }
+  return false;
+}
+
 function apply2TierTabFormat_(ss, def) {
   let sheet = ss.getSheetByName(def.name);
   if (!sheet) sheet = ss.insertSheet(def.name);
   sheet.setTabColor(def.color);
+  if (def.name === '1st Step Grades') {
+    migrate1stStepBasicColsIfNeeded_(sheet);
+  }
 
   const colCount = def.headers.length;
   // Expand columns if new sheet only has default 26 columns (Students=33, Grades=34)
@@ -1219,8 +1251,6 @@ function resolveGradeFields_(rawFields, inst, step) {
         out['Vocab Exam'] = v;
       } else if (subj === 'vocab' && /^EX-[1-4]$/.test(slot)) {
         out['Vocab Week ' + slot.slice(3)] = v;
-      } else if (subj === 'basic') {
-        out['Basic Score'] = v;
       } else {
         const capSubj = subj === 'gfs' ? 'GFS' : subj.charAt(0).toUpperCase() + subj.slice(1);
         out[capSubj + ' ' + slot] = v;
@@ -1241,12 +1271,11 @@ function reverseGradeSheetKey_(sheetKey) {
   if (s === 'PT Grammar') return { subject_code: 'GRAMMAR', exam_key: 'PT' };
   if (s === 'PT Step 2') return { subject_code: 'SPEAKING', exam_key: 'PT' };
   if (s === 'Vocab Exam') return { subject_code: 'VOCABULARY', exam_key: 'EXAM' };
-  if (s === 'Basic Score') return { subject_code: 'BASIC', exam_key: 'EX2' };
   const vw = s.match(/^Vocab Week ([1-4])$/);
   if (vw) return { subject_code: 'VOCABULARY', exam_key: 'EX' + vw[1] };
-  const ex = s.match(/^(Story|Grammar|Speaking|GFS|Pronunciation)\s+EX-([1-4])$/);
+  const ex = s.match(/^(Story|Grammar|Speaking|GFS|Pronunciation|Basic)\s+EX-([1-4])$/);
   if (ex) {
-    const subjMap = { Story: 'STORYTELLING', Grammar: 'GRAMMAR', Speaking: 'SPEAKING', GFS: 'GFS', Pronunciation: 'PRONUNCIATION' };
+    const subjMap = { Story: 'STORYTELLING', Grammar: 'GRAMMAR', Speaking: 'SPEAKING', GFS: 'GFS', Pronunciation: 'PRONUNCIATION', Basic: 'BASIC' };
     return { subject_code: subjMap[ex[1]] || ex[1].toUpperCase(), exam_key: 'EX' + ex[2] };
   }
   return null;
@@ -1283,6 +1312,9 @@ function readGradesFromSheet_(ss, inst, step, wantIds, hasIdFilter, wantSubj) {
   const keys = def.keys;
   const sheet = ss.getSheetByName(tabName);
   if (!sheet || sheet.getLastRow() < 3) return [];
+  if (tabName === '1st Step Grades' && migrate1stStepBasicColsIfNeeded_(sheet)) {
+    apply2TierTabFormat_(ss, def);
+  }
 
   const data = sheet.getDataRange().getValues();
   const rows = [];

@@ -13,7 +13,7 @@
 
 import { getSupabase } from './supabase.js';
 import { calcAge } from './app.js?v=20261106_v160';
-import { detectClassDiscipline, calculateGrade } from './grading.js';
+import { detectClassDiscipline, calculateGrade, resolveDynamicTier } from './grading.js';
 import { upsertEnglishAreaRow, fetchEnglishAreaLedger, computeRowTotals, subscribeEnglishAreaSync } from './english-area-store.js?v=20261202_v7';
 import { renderSmartStudentName, autoFitStudentNames, getNicknameCandidateWords, updateStudentNickname, cleanStudentName } from './api.js';
 import { getSvgIcon } from './svg-icons.js?v=20261124_01';
@@ -3312,16 +3312,17 @@ function getExamsForClass(cls, levelNum = _gradeLevelNumber) {
 }
 
 /**
- * Score Color Class Resolver (SSOT Color Standards)
+ * Score Color Class Resolver (Dynamic 5-Color Pass-Anchored SSOT)
  */
-function getScoreColorClass(score, target = 100) {
+function getScoreColorClass(score, target = 100, passThreshold = 60) {
   if (score == null || score === '' || isNaN(score)) return '';
   const n = Number(score);
   const pct = target > 0 ? (n / target) * 100 : n;
-  if (pct >= 90) return 'score-a'; // Green (Excellent)
-  if (pct >= 80) return 'score-b'; // Lime (Very Good)
-  if (pct >= 70) return 'score-c'; // Yellow (Good)
-  if (pct >= 60) return 'score-d'; // Orange (Enough)
+  const tier = resolveDynamicTier(pct, passThreshold, 100);
+  if (tier.tierIndex === 4) return 'score-a'; // Green (Excellent / ★)
+  if (tier.tierIndex === 3) return 'score-b'; // Lime (Very Good)
+  if (tier.tierIndex === 2) return 'score-c'; // Yellow (Good - Passing)
+  if (tier.tierIndex === 1) return 'score-d'; // Orange (Enough)
   return 'score-e'; // Red (Less)
 }
 
@@ -3371,7 +3372,7 @@ async function syncGradeToCloud({ studentId, batchId, classId, stepLevel, subjec
   }
 
   const pct = targetScore > 0 ? Math.min(100, Math.round(((rawScore / targetScore) * 100) * 100) / 100) : rawScore;
-  const grade = typeof calculateGrade === 'function' ? calculateGrade(pct) : (pct >= 90 ? 'A' : pct >= 80 ? 'B' : pct >= 60 ? 'C' : 'E');
+  const grade = calculateGrade(pct);
   const upsertPayload = {
     student_id: studentId,
     batch_id: batchId,

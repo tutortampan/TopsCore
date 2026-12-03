@@ -1752,8 +1752,14 @@ export async function renderDashboard(container) {
 
   function renderView() {
     const isCEC = _currentDashboardTab === 'CEC';
-    const activeTutors = isCEC ? FACULTY_REGISTRY.CEC : FACULTY_REGISTRY.TOP;
-    const activeRooms = _roomsDirectory[isCEC ? 'CEC' : 'TOP'] || [];
+    const activeTutors = [...(isCEC ? FACULTY_REGISTRY.CEC : FACULTY_REGISTRY.TOP)].sort((a, b) => {
+      const nA = String(a.nickname || a.full_name || '').replace(/^(Mr\.|Miss|Mrs\.|Ms\.)\s+/i, '').trim();
+      const nB = String(b.nickname || b.full_name || '').replace(/^(Mr\.|Miss|Mrs\.|Ms\.)\s+/i, '').trim();
+      return nA.localeCompare(nB, undefined, { sensitivity: 'base', numeric: true });
+    });
+    const activeRooms = [...(_roomsDirectory[isCEC ? 'CEC' : 'TOP'] || [])].sort((a, b) =>
+      String(a.name || '').localeCompare(String(b.name || ''), undefined, { sensitivity: 'base', numeric: true })
+    );
     const rawClasses = isCEC ? cec15Classes : topClasses;
     const currentClasses = sortClassesByLevelAndTime(rawClasses);
     const currentStudentCount = isCEC ? cecTotalStudents : topTotalStudents;

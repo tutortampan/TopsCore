@@ -19,6 +19,8 @@ import {
   fetchClassTestSettings,
   updateTestPassingScore,
   renderSmartStudentName,
+  updateStudentNickname,
+  getNicknameCandidateWords,
   adminApplyForgiven,
   logAuditEvent,
   calculateAutoDurationMinutes
@@ -420,14 +422,16 @@ import {
   cleanStudentName,
   getStudentInitial,
   toLevelLetter,
-  autoSyncClassTestsForLevel
+  autoSyncClassTestsForLevel,
+  fetchBatchScheduleMap,
+  getBatchScheduleConfig
 } from '../api.js?v=20261125_v688';
 import { setAdminSession, getAdminSession, clearAdminSession, isTutorRole } from '../session.js?v=20261106_v160';
 import { getSupabase } from '../supabase.js?v=20261106_v160';
 import { renderStudents as _renderStudentsModule } from './student-management.js?v=20261202_v702';
 import { openTestBuilder } from './test-builder.js?v=20261106_v160';
 import { renderResults } from './class.js?v=20261116_v572';
-import { renderClassTestSessions } from './tests-access.js?v=20261128_v695';
+import { renderClassTestSessions } from './tests-access.js?v=20261203_v713';
 import { renderClassVocabularyAnalytics } from './class-analytics.js?v=20261113_v450';
 import { renderVocabularyVault, openTestBuilderModal as openVocabWizard } from './vocab-vault.js?v=20261201_v695';
 import { renderBasicEnglishQuestionBank, BASIC_ENGLISH_BANK_QUESTIONS } from './basic-english-bank.js?v=20261128_v6';
@@ -2424,7 +2428,16 @@ if (typeof window !== 'undefined') {
         const taskTests = classTests.filter(a => a.test_type === 'quiz' || a.category === 'QUIZ' || a.category === 'TASK' || a.test_type === 'VOCAB_TASK' || a.test_type === 'PHRASE_TASK' || (a.test_subtype && a.test_subtype.includes('QUIZ')) || (a.test_subtype && a.test_subtype.includes('TASK')) || /\b(QUIZ|TASK)\b/i.test(a.title || ''));
         const testTests = classTests.filter(a => a.test_type === 'exam' || a.category === 'EXAM' || a.category === 'TEST' || a.test_type === 'VOCAB_TEST' || a.test_type === 'PHRASE_TEST' || (a.test_subtype && a.test_subtype.includes('EXAM')) || (a.test_subtype && a.test_subtype.includes('TEST')) || /\b(EXAM|TEST)\b/i.test(a.title || ''));
 
-        const totalMeetingsCount = (currentClass && isVocabularyClass(currentClass)) ? 24 : 20;
+        await fetchBatchScheduleMap().catch(() => ({}));
+        const resolvedClassBatchId = window._selectedBatchId
+          || (activeBatchStudents.find(s => s.batch_id)?.batch_id)
+          || (allBatches.find(b => b.is_active && currentClass?.program_id && b.program_id === currentClass.program_id)?.id)
+          || null;
+        const resolvedClassBatchObj = resolvedClassBatchId
+          ? (batchMap[resolvedClassBatchId] || allBatches.find(b => b.id === resolvedClassBatchId) || resolvedClassBatchId)
+          : null;
+        const classSchedCfg = getBatchScheduleConfig(resolvedClassBatchObj, currentClass);
+        const totalMeetingsCount = classSchedCfg.totalMeetings;
 
         const isBasicEnglishClass = Boolean(currentClass && (/basic\s*english/i.test(currentClass.name || '') || /1BASIC/i.test(currentClass.code || '')));
         let classHubTabs = [];
@@ -2795,6 +2808,7 @@ if (typeof window !== 'undefined') {
               className,
               currentClass,
               batchId: window._selectedBatchId || null,
+              scheduleBatchObj: resolvedClassBatchObj,
               activeBatchStudents,
               allBatches,
               allLevels,
@@ -8307,3 +8321,116 @@ window.openCrudModal = async function(...args) {
 };
 window.loadSection = loadSection;
 window.openStudentProfile = openStudentProfile;
+
+// =========================================================
+// GLOBAL ADMIN CLICK-TO-EDIT NICKNAME POPOVER / MODAL
+// =========================================================
+function openQuickNicknameModal(studentId, fullName, currentNickname = '') {
+  if (!studentId) return;
+  let modal = document.getElementById('quick-nickname-modal');
+  if (!modal) {
+    modal = document.createElement('div');
+    modal.id = 'quick-nickname-modal';
+    modal.className = 'modal-overlay';
+    modal.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(2,6,23,0.72);display:flex;align-items:center;justify-content:center;padding:16px;';
+    document.body.appendChild(modal);
+  }
+  const candidates = typeof getNicknameCandidateWords === 'function' ? (getNicknameCandidateWords(fullName)?.candidates || []).map(c => c.word) : [];
+  const chipsHtml = candidates.map(word => {
+    const isSel = currentNickname && currentNickname.toLowerCase() === word.toLowerCase();
+    return `<button type="button" class="btn btn-sm quick-nick-chip" data-word="${escapeHtml(word)}" style="height:26px;padding:0 10px;font-size:12px;font-weight:700;border-radius:4px;cursor:pointer;border:1px solid ${isSel ? '#38bdf8' : 'rgba(255,255,255,0.2)'};background:${isSel ? 'rgba(56,189,248,0.18)' : 'rgba(255,255,255,0.06)'};color:${isSel ? '#38bdf8' : '#e2e8f0'};">${escapeHtml(word)}</button>`;
+  }).join('');
+
+  modal.innerHTML = `
+    <div style="width:100%;max-width:420px;background:var(--admin-surface-card,#0f172a);border:1px solid rgba(56,189,248,0.35);border-radius:8px;padding:16px;box-shadow:0 20px 50px rgba(0,0,0,0.6);">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <h3 style="margin:0;font-size:14px;font-weight:800;color:#f8fafc;">Edit Student Nickname</h3>
+        <button type="button" id="quick-nick-close" style="background:transparent;border:none;color:#94a3b8;font-size:18px;cursor:pointer;line-height:1;">&times;</button>
+      </div>
+      <div style="font-size:12px;color:#94a3b8;margin-bottom:10px;">Student: <strong style="color:#f8fafc;">${escapeHtml(fullName)}</strong></div>
+      ${chipsHtml ? `<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;">${chipsHtml}</div>` : ''}
+      <input type="text" id="quick-nick-input" value="${escapeHtml(currentNickname || '')}" placeholder="Enter nickname (or leave blank to clear)" style="width:100%;height:34px;padding:0 10px;border-radius:5px;border:1px solid rgba(255,255,255,0.2);background:#090d16;color:#f8fafc;font-size:12px;font-weight:600;box-sizing:border-box;outline:none;margin-bottom:12px;" />
+      <div style="display:flex;justify-content:flex-end;gap:8px;">
+        <button type="button" id="quick-nick-clear" class="btn btn-secondary btn-sm" style="height:30px;padding:0 10px;font-size:12px;">Clear</button>
+        <button type="button" id="quick-nick-save" class="btn btn-primary btn-sm" style="height:30px;padding:0 14px;font-size:12px;font-weight:700;">Save Nickname</button>
+      </div>
+    </div>
+  `;
+  modal.classList.remove('hidden');
+
+  const inputEl = modal.querySelector('#quick-nick-input');
+  const closeModal = () => modal.classList.add('hidden');
+  modal.querySelector('#quick-nick-close')?.addEventListener('click', closeModal);
+  modal.addEventListener('click', (ev) => { if (ev.target === modal) closeModal(); });
+
+  modal.querySelectorAll('.quick-nick-chip').forEach(btn => {
+    btn.addEventListener('click', () => {
+      if (inputEl) inputEl.value = btn.getAttribute('data-word') || '';
+    });
+  });
+
+  const commitNickname = async (val) => {
+    const clean = (val || '').trim().replace(/\s+/g, ' ');
+    const saveBtn = modal.querySelector('#quick-nick-save');
+    if (saveBtn) saveBtn.disabled = true;
+    try {
+      await updateStudentNickname(studentId, clean);
+      clearAdminCache('students');
+      if (Array.isArray(window._currentClassStudents)) {
+        window._currentClassStudents.forEach(s => {
+          if (String(s.id) === String(studentId)) s.nickname = clean || null;
+        });
+      }
+      // Live-update all rendered instances of this student's name
+      document.querySelectorAll(`.smart-student-name[data-student-id="${studentId}"]`).forEach(el => {
+        const fName = el.getAttribute('data-full-name') || fullName;
+        const pfx = el.getAttribute('data-name-prefix') || '';
+        const tmp = document.createElement('div');
+        tmp.innerHTML = renderSmartStudentName(fName, {
+          nickname: clean,
+          studentId,
+          prefix: pfx,
+          className: el.className.replace('smart-student-name', '').replace('is-nick-editable', '').trim(),
+          style: el.getAttribute('style') || ''
+        });
+        const nextEl = tmp.firstElementChild;
+        if (nextEl) {
+          el.setAttribute('data-nickname', clean);
+          if (clean) el.setAttribute('title', `${fName} (Nickname: ${clean})`);
+          else el.removeAttribute('title');
+          el.innerHTML = nextEl.innerHTML;
+        }
+      });
+      showToast(clean ? `Nickname updated to "${clean}"` : 'Nickname cleared', 'success');
+      closeModal();
+    } catch (err) {
+      showToast('Failed to update nickname: ' + (err?.message || err), 'error');
+    } finally {
+      if (saveBtn) saveBtn.disabled = false;
+    }
+  };
+
+  modal.querySelector('#quick-nick-clear')?.addEventListener('click', () => commitNickname(''));
+  modal.querySelector('#quick-nick-save')?.addEventListener('click', () => commitNickname(inputEl?.value || ''));
+  inputEl?.addEventListener('keydown', (ev) => {
+    if (ev.key === 'Enter') commitNickname(inputEl.value);
+    if (ev.key === 'Escape') closeModal();
+  });
+  setTimeout(() => inputEl?.focus(), 30);
+}
+
+if (typeof document !== 'undefined' && !window._quickNicknameListenerBound) {
+  window._quickNicknameListenerBound = true;
+  document.addEventListener('click', (e) => {
+    const nameEl = e.target?.closest?.('.smart-student-name[data-student-id]');
+    if (!nameEl) return;
+    if (isTutorRole && isTutorRole()) return;
+    const sid = nameEl.getAttribute('data-student-id');
+    const fullName = nameEl.getAttribute('data-full-name') || nameEl.textContent || '';
+    const nick = nameEl.getAttribute('data-nickname') || '';
+    if (!sid) return;
+    e.preventDefault();
+    e.stopPropagation();
+    openQuickNicknameModal(sid, fullName, nick);
+  });
+}

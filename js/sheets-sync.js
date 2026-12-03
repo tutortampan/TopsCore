@@ -13,7 +13,7 @@ import { SUPABASE_CLOUD_URL, SUPABASE_CLOUD_ANON_KEY, getSupabase } from './supa
 export async function syncToSheets(action, payload = {}, options = {}) {
   if (!action) return null;
   const isReadAction = action === 'getGrades';
-  const timeoutMs = Number(options?.timeoutMs) || (isReadAction ? 3500 : 15000);
+  const timeoutMs = Number(options?.timeoutMs) || (isReadAction ? 10000 : 15000);
   const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
   const timer = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
 

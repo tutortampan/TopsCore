@@ -26,7 +26,9 @@ import {
   extendIndividualAttemptTime,
   reopenStudentAttempt,
   updateLiveSessionModality,
-  getGrade
+  getGrade,
+  getBatchScheduleConfig,
+  cleanStudentName
 } from '../api.js?v=20261125_v688';
 import { getSupabase } from '../supabase.js';
 import { getStudentEnglishAreaDebtMap } from '../english-area-store.js?v=20261202_v7';
@@ -50,6 +52,12 @@ let _selectedExamClassId = null;
 let _currentOpenModalTheme = null;
 let _currentOpenModalMode = 'normal'; // 'normal' | 'remedial'
 let _currentLateModalTheme = null;
+
+function invalidateClassHubCache(context) {
+  if (window._classHubCache && context?.classId) {
+    delete window._classHubCache[context.classId];
+  }
+}
 
 function getExamItemKey(t, idx = 0) {
   if (!t) return '';
@@ -515,8 +523,8 @@ function renderRegularAttendanceCard({
   }
 
   return `
-    <div class="theme-test-card-frame" style="height:250px !important; min-height:250px !important; max-height:250px !important; padding:10px 10px !important; box-sizing:border-box !important; border:1px solid var(--admin-border-subtle, rgba(255,255,255,0.1)) !important; background:var(--admin-bg-card, #0f172a) !important; border-radius:8px !important; display:flex !important; flex-direction:column !important; justify-content:space-between !important; overflow:hidden !important;">
-      <div class="theme-test-card-inner" style="height:100% !important; display:flex !important; flex-direction:column !important; justify-content:space-between !important; background:transparent !important; border:none !important; padding:0 !important; overflow:hidden !important;">
+    <div class="theme-test-card-frame" style="height:250px !important; min-height:250px !important; max-height:250px !important; padding:10px 10px !important; box-sizing:border-box !important; border:1px solid var(--admin-border-subtle, rgba(255,255,255,0.1)) !important; background:var(--admin-bg-card, #0f172a) !important; border-radius:8px !important; display:flex !important; flex-direction:column !important; justify-content:space-between !important; overflow:visible !important;">
+      <div class="theme-test-card-inner" style="height:100% !important; display:flex !important; flex-direction:column !important; justify-content:space-between !important; background:transparent !important; border:none !important; padding:0 !important; overflow:visible !important;">
         ${topBlock}
         <div style="display:flex; flex-direction:column; gap:10px;">
           ${row2Content}
@@ -549,7 +557,7 @@ function renderClassRosterAttendanceTable(activeBatchStudents, sessionAttendance
         if (studAttempts.length > 0) {
           const bestScore = Math.max(...studAttempts.map(a => Number(a.effective_score ?? a.percentage ?? 0)));
           examScoreStr = `${bestScore.toFixed(0)}%`;
-          examScoreColor = bestScore >= 60 ? 'var(--grade-a, #00c000)' : 'var(--grade-e, #ff0000)';
+          examScoreColor = getGradeColorByScore(bestScore);
         }
 
         return `
@@ -879,7 +887,8 @@ export async function renderClassTestSessions(container, context = {}) {
   const sessionAttendanceMap = new Map();
   let totalViolationsDebt = 0;
   let currentMeetingNum = 1;
-  const totalMeetingsCount = currentClass?.total_meetings || 24;
+  const bSched = getBatchScheduleConfig(_selectedBatchId, currentClass);
+  const totalMeetingsCount = bSched.isCustom ? bSched.totalMeetings : (currentClass?.total_meetings || bSched.totalMeetings || 24);
 
   try {
     const sb = await getSupabase();
@@ -1160,8 +1169,6 @@ export async function renderClassTestSessions(container, context = {}) {
             Unlock Test Now
           </button>
         </div>
-      </div>
-    </div>
       </div>
     </div>
 
@@ -2094,8 +2101,8 @@ function renderThemeCard(theme, context, themesData = []) {
   }
 
   return `
-    <div class="theme-test-card-frame" style="height:250px !important; min-height:250px !important; max-height:250px !important; padding:10px 10px !important; box-sizing:border-box !important; border:1px solid var(--admin-border-subtle, rgba(255,255,255,0.1)) !important; background:var(--admin-bg-card, #0f172a) !important; border-radius:8px !important; display:flex !important; flex-direction:column !important; justify-content:space-between !important; overflow:hidden !important;">
-      <div class="theme-test-card-inner" style="height:100% !important; display:flex !important; flex-direction:column !important; justify-content:space-between !important; background:transparent !important; border:none !important; padding:0 !important; overflow:hidden !important;">
+    <div class="theme-test-card-frame" style="height:250px !important; min-height:250px !important; max-height:250px !important; padding:10px 10px !important; box-sizing:border-box !important; border:1px solid var(--admin-border-subtle, rgba(255,255,255,0.1)) !important; background:var(--admin-bg-card, #0f172a) !important; border-radius:8px !important; display:flex !important; flex-direction:column !important; justify-content:space-between !important; overflow:visible !important;">
+      <div class="theme-test-card-inner" style="height:100% !important; display:flex !important; flex-direction:column !important; justify-content:space-between !important; background:transparent !important; border:none !important; padding:0 !important; overflow:visible !important;">
         ${topBlock}
         <div style="display:flex; flex-direction:column; gap:10px;">
           ${row2Content}
@@ -2202,13 +2209,21 @@ function bindThemeCardEvents(cardRoot, container, themesData, context) {
       showLoading();
       try {
         const promises = [];
-        if (theme.examTest) promises.push(extendTestSessionTime(theme.examTest.id, mins));
-        if (theme.wordsTest && (!theme.examTest || theme.wordsTest.id !== theme.examTest.id)) promises.push(extendTestSessionTime(theme.wordsTest.id, mins));
-        if (theme.phrasesTest && (!theme.examTest || theme.phrasesTest.id !== theme.examTest.id)) promises.push(extendTestSessionTime(theme.phrasesTest.id, mins));
-        await Promise.all(promises);
+        const testIds = Array.from(new Set([theme.examTest?.id, theme.wordsTest?.id, theme.phrasesTest?.id].filter(Boolean)));
+        const res = await extendTestSessionTime({ testIds, additionalMinutes: mins });
+        if (res?.remainingMinutes != null) {
+          theme.remainingMinutes = res.remainingMinutes;
+          const cardBadge = document.querySelector(`[data-card-remaining-badge="${theme.code}"]`);
+          if (cardBadge) cardBadge.textContent = `LIVE (${res.remainingMinutes}m)`;
+          const cardVal = document.querySelector(`[data-card-remaining-value="${theme.code}"]`);
+          if (cardVal) cardVal.textContent = `${res.remainingMinutes} mins`;
+        }
 
         const targetName = theme.isNonVocab ? theme.name : `Theme ${theme.code}`;
         showToast(`Exam timer for ${targetName} successfully ${actionText}!`, 'success');
+        if (window._classHubCache && context?.classId) {
+          delete window._classHubCache[context.classId];
+        }
         if (window.renderClassHub) {
           window.renderClassHub(document.getElementById('admin-content-area'));
         }
@@ -2253,12 +2268,20 @@ function bindThemeCardEvents(cardRoot, container, themesData, context) {
       showLoading();
       try {
         const promises = [];
-        if (theme.examTest) promises.push(extendTestSessionTime(theme.examTest.id, mins));
-        if (theme.wordsTest && (!theme.examTest || theme.wordsTest.id !== theme.examTest.id)) promises.push(extendTestSessionTime(theme.wordsTest.id, mins));
-        if (theme.phrasesTest && (!theme.examTest || theme.phrasesTest.id !== theme.examTest.id)) promises.push(extendTestSessionTime(theme.phrasesTest.id, mins));
-        await Promise.all(promises);
+        const testIds = Array.from(new Set([theme.examTest?.id, theme.wordsTest?.id, theme.phrasesTest?.id].filter(Boolean)));
+        const res = await extendTestSessionTime({ testIds, additionalMinutes: mins });
+        if (res?.remainingMinutes != null) {
+          theme.remainingMinutes = res.remainingMinutes;
+          const cardBadge = document.querySelector(`[data-card-remaining-badge="${theme.code}"]`);
+          if (cardBadge) cardBadge.textContent = `LIVE (${res.remainingMinutes}m)`;
+          const cardVal = document.querySelector(`[data-card-remaining-value="${theme.code}"]`);
+          if (cardVal) cardVal.textContent = `${res.remainingMinutes} mins`;
+        }
 
         showToast(`Exam timer for ${targetLabel} successfully ${actionText}!`, 'success');
+        if (window._classHubCache && context?.classId) {
+          delete window._classHubCache[context.classId];
+        }
         if (window.renderClassHub) {
           window.renderClassHub(document.getElementById('admin-content-area'));
         }
@@ -2324,6 +2347,7 @@ function bindThemeCardEvents(cardRoot, container, themesData, context) {
         const secLabel = section === 'words' ? 'Words' : 'Phrases';
         showToast(`Live modality for ${targetLabel} (${secLabel}) changed to ${mode.toUpperCase()}! Students will automatically switch on their next question.`, 'success');
 
+        invalidateClassHubCache(context);
         if (window.renderClassHub) {
           window.renderClassHub(document.getElementById('admin-content-area'));
         }
@@ -2355,6 +2379,7 @@ function bindThemeCardEvents(cardRoot, container, themesData, context) {
         await Promise.all(promises);
 
         showToast(`Test session "${theme.name}" closed successfully.`, 'success');
+        invalidateClassHubCache(context);
         if (window.renderClassHub) {
           window.renderClassHub(document.getElementById('admin-content-area'));
         }
@@ -2410,6 +2435,7 @@ function bindTestSessionsEvents(container, themesData, context) {
   // Refresh status
   container.querySelector('#btn-refresh-test-sessions')?.addEventListener('click', () => {
     window._testSessionsAnalyticsCache = null;
+    invalidateClassHubCache(context);
     if (window.renderClassHub) {
       window.renderClassHub(document.getElementById('admin-content-area'));
     }
@@ -2740,10 +2766,41 @@ function openThemeSessionModal(container, theme, mode, context, themesData = [])
   const overrideCheckbox = modal.querySelector('#open-modal-override-checkbox');
 
   let lastEvaluatedStudents = [];
+  const basicEx1SheetCache = new Map();
 
-  const renderModalStudents = () => {
+  const renderModalStudents = async () => {
     const curBatchId = batchSelect.value;
     const batchStudents = (context.allStudents || []).filter(s => s.batch_id === curBatchId && !s.deleted_at && s.is_active !== false);
+
+    const isBasicModal = /basic\s*english|1BSC|1BAS/i.test(String(activeModalTheme?.examTest?.shell_code || activeModalTheme?.examTest?.title || activeModalTheme?.title || ''));
+    let basicEx1SheetMap = basicEx1SheetCache.get(curBatchId) || null;
+    if (isBasicModal && !basicEx1SheetMap && batchStudents.length > 0) {
+      basicEx1SheetMap = {};
+      try {
+        const { syncToSheets } = await import('../sheets-sync.js');
+        const bObj = (context.allBatches || []).find(b => b.id === curBatchId);
+        const s0 = batchStudents[0];
+        const bName = String(bObj?.name || s0?.batch_name || '').replace(/^Batch\s+/i, '').trim();
+        if (bName) {
+          const res = await syncToSheets('getGrades', {
+            institution: 'CEC',
+            program: s0?.program_name || 'Camp',
+            batch: bName,
+            stepLevel: 1,
+            subjectCode: 'BASIC',
+            studentIds: batchStudents.map(s => s.id)
+          });
+          if (Array.isArray(res?.rows)) {
+            res.rows.forEach(r => {
+              if (r.exam_key === 'EX1' && r.raw_score != null) {
+                basicEx1SheetMap[r.student_id] = Number(r.raw_score);
+              }
+            });
+          }
+        }
+      } catch (_) {}
+      basicEx1SheetCache.set(curBatchId, basicEx1SheetMap);
+    }
 
     // Evaluate eligibility
     const evaluated = evaluateStudentsEligibility({
@@ -2756,7 +2813,8 @@ function openThemeSessionModal(container, theme, mode, context, themesData = [])
       classTests: context.classTests || [],
       allAttempts: context.allAttempts || [],
       mode,
-      classTestSettings: context.classTestSettings || null
+      classTestSettings: context.classTestSettings || null,
+      basicEx1SheetMap
     });
     lastEvaluatedStudents = evaluated;
 
@@ -2766,20 +2824,24 @@ function openThemeSessionModal(container, theme, mode, context, themesData = [])
     tutorOverrideActive = Boolean(overrideCheckbox && overrideCheckbox.checked);
 
     // Selectable condition:
-    // If Tutor Override is active -> student is selectable (unless passed in Remedial mode)
-    // If Tutor Override is inactive -> only eligible students are selectable
+    // If Tutor Override is active -> any student is selectable (including already-passed students in normal or remedial mode)
+    // If Tutor Override is inactive -> eligible students + already-passed students in normal mode (unchecked by default, manually selectable for retake)
     const isStudentSelectable = (item) => {
       if (tutorOverrideActive) {
-        return mode === 'normal' || !item.isAlreadyPassed;
+        return true;
+      }
+      if (mode === 'normal' && item.isAlreadyPassed) {
+        return true;
       }
       return item.isEligible;
     };
 
     const selectableList = evaluated.filter(isStudentSelectable);
 
-    // Initial check all selectable by default ONLY on first initialization
-    if (!hasInitializedSelection && selectableList.length > 0) {
-      selectableList.forEach(e => checkedStudentIds.add(e.student.id));
+    // Initial check ONLY strictly eligible students by default on first initialization
+    // (Already-passed students remain unchecked by default so tutor can opt them in for retake)
+    if (!hasInitializedSelection && eligibleList.length > 0) {
+      eligibleList.forEach(e => checkedStudentIds.add(e.student.id));
       hasInitializedSelection = true;
     }
 
@@ -2914,14 +2976,12 @@ function openThemeSessionModal(container, theme, mode, context, themesData = [])
       // When override turned ON, auto-check all previously ineligible students
       if (tutorOverrideActive) {
         (lastEvaluatedStudents || []).forEach(e => {
-          if (mode === 'normal' || !e.isAlreadyPassed) {
-            checkedStudentIds.add(e.student.id);
-          }
+          checkedStudentIds.add(e.student.id);
         });
       } else {
-        // When override turned OFF, purge ineligible students from checked set
+        // When override turned OFF, purge ineligible students from checked set (keep passed students in normal mode)
         (lastEvaluatedStudents || []).forEach(e => {
-          if (!e.isEligible) {
+          if (!e.isEligible && !(mode === 'normal' && e.isAlreadyPassed)) {
             checkedStudentIds.delete(e.student.id);
           }
         });
@@ -2980,7 +3040,7 @@ function openThemeSessionModal(container, theme, mode, context, themesData = [])
     selectAllBtn.onclick = () => {
       hasInitializedSelection = true;
       (lastEvaluatedStudents || []).forEach(e => {
-        const selectable = tutorOverrideActive ? (mode === 'normal' || !e.isAlreadyPassed) : e.isEligible;
+        const selectable = tutorOverrideActive || (mode === 'normal' && e.isAlreadyPassed) || e.isEligible;
         if (selectable) {
           checkedStudentIds.add(e.student.id);
         }
@@ -3103,6 +3163,7 @@ function openThemeSessionModal(container, theme, mode, context, themesData = [])
       const targetTitle = targetTheme.isNonVocab ? targetTheme.name : `Theme ${targetTheme.code}`;
       showToast(`Test session "${targetTitle}" (${mode.toUpperCase()}) successfully opened for ${allowedStudentIds.length} students (${duration} mins)!`, 'success');
       closeModal();
+      invalidateClassHubCache(context);
       if (window.renderClassHub) {
         window.renderClassHub(document.getElementById('admin-content-area'));
       }
@@ -3123,8 +3184,12 @@ function openThemeSessionModal(container, theme, mode, context, themesData = [])
  */
 function openThemeLateModal(container, theme, context) {
   _currentLateModalTheme = theme;
-  const modal = container.querySelector('#modal-theme-add-late');
-  if (!modal) return;
+  const modal = container?.querySelector('#modal-theme-add-late') || document.getElementById('modal-theme-add-late');
+  if (!modal) {
+    if (typeof showToast === 'function') showToast('Late Arrival modal not found.', 'error');
+    return;
+  }
+  try {
 
   const titleEl = modal.querySelector('#late-modal-theme-title');
   const batchNameEl = modal.querySelector('#late-modal-batch-name');
@@ -3153,7 +3218,8 @@ function openThemeLateModal(container, theme, context) {
   }
 
   // Filter ONLY unenrolled batch students!
-  const targetBatchId = theme.liveBatchId || _selectedBatchId;
+  const rawBatchId = theme.liveBatchId || _selectedBatchId;
+  const targetBatchId = (rawBatchId && rawBatchId !== 'ALL') ? rawBatchId : null;
   const studentSource = (context.allStudents && context.allStudents.length > 0) ? context.allStudents : (context.classStudents || []);
   const batchStudents = studentSource.filter(s =>
     (!targetBatchId || String(s.batch_id) === String(targetBatchId)) &&
@@ -3180,7 +3246,7 @@ function openThemeLateModal(container, theme, context) {
     classTestSettings: context.classTestSettings || null
   });
 
-  const eligibleLateList = evaluated.filter(e => e.isEligible);
+  const eligibleLateList = evaluated.filter(e => e.isEligible || (mode === 'normal' && e.isAlreadyPassed));
 
   let checkedLateIds = new Set();
   let lateSearchQuery = '';
@@ -3305,28 +3371,22 @@ function openThemeLateModal(container, theme, context) {
     const isRem = theme.isRemedial;
     showLoading();
     try {
-      const promises = [];
-      if (theme.examTest) {
-        promises.push(addLateStudentsToSession({
-          testId: theme.examTest.id,
-          studentIds: studentIds,
-          remedialStudentIds: isRem ? studentIds : []
-        }));
-      }
-      if (theme.wordsTest && (!theme.examTest || theme.wordsTest.id !== theme.examTest.id)) {
-        promises.push(addLateStudentsToSession({
-          testId: theme.wordsTest.id,
-          studentIds: studentIds,
-          remedialStudentIds: isRem ? studentIds : []
-        }));
-      }
-      if (theme.phrasesTest && (!theme.examTest || theme.phrasesTest.id !== theme.examTest.id)) {
-        promises.push(addLateStudentsToSession({
-          testId: theme.phrasesTest.id,
-          studentIds: studentIds,
-          remedialStudentIds: isRem ? studentIds : []
-        }));
-      }
+      const candidateTests = [];
+      const seenTestIds = new Set();
+      [theme.examTest, theme.wordsTest, theme.phrasesTest].forEach(t => {
+        if (t && t.id && !seenTestIds.has(t.id)) {
+          seenTestIds.add(t.id);
+          candidateTests.push(t);
+        }
+      });
+      const unlockedTests = candidateTests.filter(t => t.payload?.test_session?.status === 'UNLOCKED');
+      const targets = unlockedTests.length > 0 ? unlockedTests : candidateTests.slice(0, 1);
+
+      const promises = targets.map(t => addLateStudentsToSession({
+        testId: t.id,
+        studentIds: studentIds,
+        remedialStudentIds: isRem ? studentIds : []
+      }));
 
       await Promise.all(promises);
 
@@ -3349,6 +3409,10 @@ function openThemeLateModal(container, theme, context) {
 
   renderLateList();
   modal.classList.remove('hidden');
+  } catch (err) {
+    console.error('[openThemeLateModal] Error:', err);
+    if (typeof showToast === 'function') showToast('Failed to open Late Students modal: ' + (err?.message || err), 'error');
+  }
 }
 
 let _livePollingTimer = null;
@@ -4031,6 +4095,7 @@ async function openThemeLiveMonitorModal(container, theme, context) {
           await loadLiveData(false);
           const enrolledLabel = container.querySelector(`.btn-theme-live-monitor[data-theme="${theme.code}"]`);
           if (enrolledLabel) enrolledLabel.innerHTML = `Live Monitor & Exam Status (${theme.allowedStudentIds.length})`;
+          invalidateClassHubCache(context);
           if (window.renderClassHub) {
             // Background sync Class Hub if open
           }
@@ -4246,6 +4311,7 @@ async function openThemeLiveMonitorModal(container, theme, context) {
           : `Exam timer successfully reduced by ${Math.abs(mins)} minutes! Remaining time: ${res.remainingMinutes}m`;
         showToast(resultMsg, 'success', 5000);
         await loadLiveData(true);
+        invalidateClassHubCache(context);
         if (window.renderClassHub) {
           // Background sync
         }
@@ -4419,9 +4485,10 @@ function openKickConfirmationModal(container, studentId, studentName, theme, onD
  * Smart Eligibility Engine:
  * Evaluates whether students meet prerequisite tasks and prior exam status.
  */
-function evaluateStudentsEligibility({ students, theme, themeTasks, themeQuizzes, wordsTest, phrasesTest, examTest, classTests = [], allAttempts = [], mode, classTestSettings = null }) {
+function evaluateStudentsEligibility({ students, theme, themeTasks, themeQuizzes, wordsTest, phrasesTest, examTest, classTests = [], allAttempts = [], mode, classTestSettings = null, basicEx1SheetMap = null }) {
   const targetExam = examTest || theme?.examTest;
   const isNonVocab = Boolean(theme?.isNonVocab);
+  const isBasicEnglishExam = /basic\s*english|1BSC|1BAS/i.test(String(targetExam?.shell_code || targetExam?.title || theme?.title || ''));
   const hasTargetExam = Boolean(targetExam);
   const testMap = Object.fromEntries((classTests || []).map(t => [t.id, t]));
   const results = [];
@@ -4518,7 +4585,7 @@ function evaluateStudentsEligibility({ students, theme, themeTasks, themeQuizzes
     let priorThemePassed = true;
     let priorThemeCode = null;
 
-    if (curThemeIdx > 0 && !isNonVocab) {
+    if (curThemeIdx > 0 && (!isNonVocab || isBasicEnglishExam)) {
       priorThemeCode = themeSeq[curThemeIdx - 1];
       const priorExamAtts = studAtts.filter(a => {
         const t = a.tests || a.test || testMap[a.test_id] || testMap[a.Test_id] || {};
@@ -4532,7 +4599,12 @@ function evaluateStudentsEligibility({ students, theme, themeTasks, themeQuizzes
       });
 
       if (priorExamAtts.length === 0) {
-        priorThemePassed = false;
+        const sheetEx1 = basicEx1SheetMap && basicEx1SheetMap[student.id];
+        if (isBasicEnglishExam && priorThemeCode === 'A' && typeof sheetEx1 === 'number' && !isNaN(sheetEx1)) {
+          priorThemePassed = sheetEx1 >= 60;
+        } else {
+          priorThemePassed = false;
+        }
       } else {
         const priorBestScores = {};
         priorExamAtts.forEach(a => {
@@ -4718,8 +4790,8 @@ function evaluateStudentsEligibility({ students, theme, themeTasks, themeQuizzes
       } else if (isAlreadyPassed) {
         isEligible = false;
         statusType = 'success';
-        statusLabel = `Passed (${avgScore}%) • Retake via Student Portal`;
-        reason = `Passed with ${avgScore}%. Self-paced retake available 24/7 in student portal.`;
+        statusLabel = `Passed (${avgScore}%) • Retake Allowed`;
+        reason = `Passed with ${avgScore}%. Select checkbox to include for a retake exam.`;
       } else if (isFailed) {
         isEligible = false;
         statusType = 'warning';

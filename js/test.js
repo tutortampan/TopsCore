@@ -1876,19 +1876,60 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
       }
     }
 
+    // —— Live Exam Session Timer Broadcast Listener (Zero Polling / Zero DB Egress) ——
+    let _liveExamTimerChannel = null;
+    if (testData?.id && testData?.payload?.test_session?.status === 'UNLOCKED') {
+      getSupabase().then(sb => {
+        try {
+          _liveExamTimerChannel = sb.channel(`exam_live_${testData.id}`);
+          _liveExamTimerChannel
+            .on('broadcast', { event: 'time_update' }, ({ payload }) => {
+              if (!payload?.auto_close_at) return;
+              if (testData?.payload?.test_session) {
+                testData.payload.test_session.auto_close_at = payload.auto_close_at;
+              }
+              if (attemptData) {
+                attemptData.expires_at = payload.auto_close_at;
+              }
+              const curSec = testsections[currentSectionIndex] || null;
+              startTimer(curSec);
+              const minsDelta = Number(payload.added_minutes || 0);
+              if (minsDelta !== 0 && typeof showToast === 'function') {
+                showToast(`Exam time ${minsDelta > 0 ? `+${minsDelta}` : minsDelta}m updated by tutor.`, 'info');
+              }
+            })
+            .subscribe();
+          window.addEventListener('beforeunload', () => {
+            if (_liveExamTimerChannel) {
+              try { sb.removeChannel(_liveExamTimerChannel); } catch (_) {}
+            }
+          }, { once: true });
+        } catch (_) {}
+      }).catch(() => {});
+    }
+
     // —— Timer ——
     function startTimer(currentSection) {
       if (timerController) timerController.stop();
 
-      // V1 uses expires_at; legacy used expected_end_at — check both
-      const globalEndAt = attemptData?.expires_at
-        ? new Date(attemptData.expires_at)
-        : attemptData?.expected_end_at
-          ? new Date(attemptData.expected_end_at)
-          : null;
+      const liveSess = testData?.payload?.test_session;
+      const isLiveExamSess = Boolean(
+        liveSess?.status === 'UNLOCKED' &&
+        liveSess?.auto_close_at &&
+        !isNaN(new Date(liveSess.auto_close_at).getTime())
+      );
+
+      // V1 uses expires_at; legacy used expected_end_at — for active Exam Sessions,
+      // sync with liveSess.auto_close_at (taking the later timestamp if individual time was extended).
+      const attemptEndMs = attemptData?.expires_at
+        ? new Date(attemptData.expires_at).getTime()
+        : (attemptData?.expected_end_at ? new Date(attemptData.expected_end_at).getTime() : 0);
+      const sessEndMs = isLiveExamSess ? new Date(liveSess.auto_close_at).getTime() : 0;
+      const resolvedEndMs = isLiveExamSess ? Math.max(attemptEndMs || 0, sessEndMs) : attemptEndMs;
+      const globalEndAt = resolvedEndMs > 0 ? new Date(resolvedEndMs) : null;
 
       let sectionEndAt = null;
-      if (currentSection && currentSection.time_limit_minutes) {
+      if (!isLiveExamSess && currentSection && currentSection.time_limit_minutes) {
          let secStartedStr = localStorage.getItem(`topscore_sec_started_${attemptData.id}_${currentSectionIndex}`);
          let secStarted;
          if (!secStartedStr) {
@@ -4656,7 +4697,8 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
               : Math.round((scorePct / 100) * sheetTarget * 10) / 10;
 
             const colLabel = `${subjPrefix} ${slotKey}`;
-            if (cleanBatch) {
+            const isBestScore = result?.is_best_score !== false && attemptData?.is_best_score !== false;
+            if (cleanBatch && isBestScore) {
               import('./sheets-sync.js').then(({ syncToSheets }) => {
                 syncToSheets('upsertGrades', {
                   institution: instCode,
@@ -4725,6 +4767,15 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
       } catch(e) {
         console.error('Submit error:', e);
         hideLoading();
+        if (e?.code === 'SESSION_CLOSED_BY_TUTOR') {
+          try {
+            localStorage.removeItem(`topscore_local_answers_${attemptData.id}`);
+            sessionStorage.removeItem(`topscore_fallback_payload_${attemptData.id}`);
+          } catch (_) {}
+          showToast(e.message || 'Exam session has been closed by the Tutor.', 'error');
+          setTimeout(() => { window.location.href = 'dashboard.html'; }, 1800);
+          return;
+        }
         if (isAuto) {
           // 1. First fallback: Call server-authoritative emergency_submit_attempt RPC to score answers in PostgreSQL
           try {

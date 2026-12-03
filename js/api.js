@@ -356,6 +356,8 @@ function ensureSmartStudentNameStyle() {
   style.textContent = `.smart-student-name{display:inline-block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom;}`
     + `.student-nickname-hl{color:var(--primary-tactical,#38bdf8);font-weight:800;}`
     + `body.theme-light .student-nickname-hl{color:#1e3a8a;font-weight:800;}`
+    + `.smart-student-name.is-nick-editable{cursor:pointer;}`
+    + `.smart-student-name.is-nick-editable:hover{text-decoration:underline dotted rgba(56,189,248,0.65);text-underline-offset:3px;}`
     + `@media (max-width:768px){td.td-student-name .smart-student-name{max-width:148px;}}`;
   const target = document.head || document.documentElement;
   if (target && typeof target.appendChild === 'function') target.appendChild(style);
@@ -368,7 +370,7 @@ function ensureSmartStudentNameStyle() {
 export function renderSmartStudentName(name, opts = {}) {
   const full = cleanStudentName(name || '');
   if (!full) return '';
-  const { prefix = '', maxChars = 0, className = '', style = '', title = '', nickname = '' } = opts;
+  const { prefix = '', maxChars = 0, className = '', style = '', title = '', nickname = '', studentId = '' } = opts;
   const cleanNick = (nickname || '').trim().replace(/\s+/g, ' ');
   const isExternalNick = Boolean(cleanNick && !full.toLowerCase().split(/\s+/).includes(cleanNick.toLowerCase()));
   const fullWithNick = isExternalNick ? `${full} (${cleanNick})` : full;
@@ -376,13 +378,18 @@ export function renderSmartStudentName(name, opts = {}) {
   const display = `${prefix}${shortened}`;
   const fullWithPrefix = `${prefix}${fullWithNick}`;
   const effectiveTitle = title || (shortened !== fullWithNick ? fullWithPrefix : (cleanNick ? `${full} (Nickname: ${cleanNick})` : ''));
-  const cls = className ? `smart-student-name ${className}` : 'smart-student-name';
+  const cls = [
+    'smart-student-name',
+    studentId ? 'is-nick-editable' : '',
+    className
+  ].filter(Boolean).join(' ');
   const styleAttr = style ? ` style="${escapeHtml(style)}"` : '';
   const titleAttr = effectiveTitle ? ` title="${escapeHtml(effectiveTitle)}"` : '';
   const prefixAttr = prefix ? ` data-name-prefix="${escapeHtml(prefix)}"` : '';
   const nickAttr = cleanNick ? ` data-nickname="${escapeHtml(cleanNick)}"` : '';
+  const sidAttr = studentId ? ` data-student-id="${escapeHtml(String(studentId))}"` : '';
   const innerHtml = `${escapeHtml(prefix)}${buildHighlightedStudentNameHtml(shortened, cleanNick)}`;
-  return `<span class="${escapeHtml(cls)}" data-full-name="${escapeHtml(full)}"${nickAttr}${prefixAttr}${styleAttr}${titleAttr}>${innerHtml}</span>`;
+  return `<span class="${escapeHtml(cls)}" data-full-name="${escapeHtml(full)}"${sidAttr}${nickAttr}${prefixAttr}${styleAttr}${titleAttr}>${innerHtml}</span>`;
 }
 
 let _smartNameObserverInstalled = false;
@@ -3091,6 +3098,46 @@ export async function startTest(studentId, testId) {
 
 export async function submitTest(attemptId, answersMap, options = {}) {
   const targetStatus = options?.status || 'submitted';
+
+  // Opsi A (Zero-Egress Session Close Gate): Reject late submissions after Tutor closed the exam session (>30s grace)
+  try {
+    const sbCheck = await getSupabase();
+    const { data: attMeta } = await sbCheck.from('attempts')
+      .select('id, status, test_id, tests(id, title, shell_code, test_type, test_subtype, payload)')
+      .eq('id', attemptId)
+      .maybeSingle();
+    const tMeta = attMeta?.tests;
+    if (tMeta) {
+      const isExSub = (tMeta.test_subtype || '').toUpperCase().includes('TEST') || (tMeta.test_subtype || '').toUpperCase().includes('EXAM');
+      const isExSh = (tMeta.shell_code || '').toUpperCase().endsWith('-TEST') || (tMeta.shell_code || '').toUpperCase().endsWith('-EXAM');
+      const isExTtl = ((tMeta.title || '').toLowerCase().includes('test') || (tMeta.title || '').toLowerCase().includes('exam')) && !(tMeta.title || '').toLowerCase().includes('task');
+      const isFormal = ((tMeta.test_type || '').toLowerCase() === 'exam' || isExSub || isExSh || isExTtl) &&
+        !(tMeta.shell_code || '').toUpperCase().includes('-TASK') &&
+        !(tMeta.test_subtype || '').toUpperCase().includes('TASK') &&
+        !(tMeta.title || '').toLowerCase().includes('task') &&
+        !(tMeta.test_type || '').toLowerCase().includes('task') &&
+        !(tMeta.test_type || '').toLowerCase().includes('quiz') &&
+        !isPretest(tMeta) && !isVocabQuiz(tMeta) && tMeta.payload?.is_standalone_tryout !== true;
+      const liveSess = tMeta.payload?.test_session;
+      if (isFormal && liveSess?.status === 'LOCKED' && liveSess?.closed_at) {
+        const closedMs = new Date(liveSess.closed_at).getTime();
+        if (!isNaN(closedMs) && (Date.now() - closedMs) > 30000) {
+          if (String(attMeta.status || '').toLowerCase() === 'in_progress') {
+            await sbCheck.from('attempts')
+              .update({ status: 'expired', submitted_at: new Date().toISOString(), updated_at: new Date().toISOString() })
+              .eq('id', attemptId);
+          }
+          const closedErr = new Error('This exam session has been closed by the Tutor. Late submissions are not accepted.');
+          closedErr.code = 'SESSION_CLOSED_BY_TUTOR';
+          closedErr.status = 403;
+          throw closedErr;
+        }
+      }
+    }
+  } catch (gateErr) {
+    if (gateErr?.code === 'SESSION_CLOSED_BY_TUTOR') throw gateErr;
+  }
+
   let result = null;
   let usedClientFallback = false;
   try {
@@ -3368,7 +3415,7 @@ export async function submitTest(attemptId, answersMap, options = {}) {
     if (att && att.is_remedial_unlocked) {
       const rawPct = parseFloat(att.percentage || 0);
       const effPct = Math.min(rawPct, 60.0);
-      const remGrade = effPct >= 60 ? 'C' : (effPct >= 30 ? 'D' : 'E');
+      const remGrade = calculateGrade(effPct);
       if (parseFloat(att.effective_score ?? -1) !== effPct || att.grade !== remGrade) {
         await sb.from('attempts')
           .update({
@@ -4177,7 +4224,7 @@ export async function getServerTimeWita() {
 // VOCABULARY VAULT — CRUD & IMPORT (OFFLINE-FIRST PERSISTENT CACHE)
 // ============================================================
 const VAULT_CACHE_KEY = 'vault_all_master_words';
-const VAULT_STORAGE_KEY = 'topscore_vault_cache_v6';
+const VAULT_STORAGE_KEY = 'topscore_vault_cache_v7';
 const VAULT_STORAGE_TTL_MS = 24 * 60 * 60 * 1000; // 24-hour persistent offline cache
 const VAULT_MEMORY_TTL_MS = 5 * 60 * 1000; // 5-minute in-memory refresh check
 
@@ -5491,14 +5538,7 @@ export async function adminApplyForgiven({
   const testMetaMap = {};
   (testMeta || []).forEach(t => { testMetaMap[t.id] = t; });
 
-  const _gradeForScore = (pct) => {
-    if (pct >= 100) return '★';
-    if (pct >= 90)  return 'A';
-    if (pct >= 80)  return 'B';
-    if (pct >= 60)  return 'C';
-    if (pct >= 30)  return 'D';
-    return 'E';
-  };
+  const _gradeForScore = (pct) => calculateGrade(pct);
 
   const isUuid = (str) => typeof str === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(str);
   const validForgivenBy = isUuid(forgivenBy) ? forgivenBy : null;
@@ -7797,7 +7837,7 @@ export async function closeTestSession(testId) {
   try {
     const nowIso = new Date().toISOString();
     await sb.from('attempts')
-      .update({ expires_at: nowIso, updated_at: nowIso })
+      .update({ status: 'expired', expires_at: nowIso, submitted_at: nowIso, updated_at: nowIso })
       .eq('test_id', testId)
       .eq('status', 'in_progress');
   } catch (attCloseErr) {
@@ -8120,6 +8160,27 @@ export async function extendTestSessionTime(arg1, arg2) {
 
   const remainingMins = latestAutoClose ? Math.max(1, Math.ceil((latestAutoClose - now) / 60000)) : Math.max(1, Math.abs(mins));
 
+  // Broadcast live timer update to active student test sessions (0 DB egress, no polling)
+  if (latestAutoClose) {
+    const newCloseIsoBroadcast = new Date(latestAutoClose).toISOString();
+    testIds.forEach(tid => {
+      try {
+        const ch = sb.channel(`exam_live_${tid}`);
+        ch.subscribe((status) => {
+          if (status === 'SUBSCRIBED') {
+            ch.send({
+              type: 'broadcast',
+              event: 'time_update',
+              payload: { auto_close_at: newCloseIsoBroadcast, added_minutes: mins }
+            }).finally(() => {
+              setTimeout(() => { try { sb.removeChannel(ch); } catch (_) {} }, 500);
+            });
+          }
+        });
+      } catch (_) {}
+    });
+  }
+
   return {
     success: true,
     addedMinutes: mins,
@@ -8252,7 +8313,116 @@ export async function reopenStudentAttempt(attemptId, additionalMinutes = 30) {
   return { success: true, newExpiry };
 }
 
+// ── Per-Batch Program Duration & Schedule Config (SSOT via site_settings) ──
+let _batchScheduleMapCache = null;
+const BATCH_SCHEDULE_STORAGE_KEY = 'topscore_batch_schedule_map';
+
+export function getBatchScheduleMapSync() {
+  if (_batchScheduleMapCache) return _batchScheduleMapCache;
+  try {
+    const raw = localStorage.getItem(BATCH_SCHEDULE_STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && typeof parsed === 'object') {
+        _batchScheduleMapCache = parsed;
+        return _batchScheduleMapCache;
+      }
+    }
+  } catch (_) {}
+  return {};
+}
+
+export async function fetchBatchScheduleMap(forceRefresh = false) {
+  if (_batchScheduleMapCache && !forceRefresh) return _batchScheduleMapCache;
+  try {
+    const sb = await getSupabase();
+    if (!sb) return getBatchScheduleMapSync();
+    const { data, error } = await sb
+      .from('site_settings')
+      .select('key, value')
+      .eq('key', 'batch_schedule_map')
+      .maybeSingle();
+    if (!error && data?.value) {
+      const parsed = typeof data.value === 'string' ? JSON.parse(data.value) : data.value;
+      if (parsed && typeof parsed === 'object') {
+        _batchScheduleMapCache = parsed;
+        try { localStorage.setItem(BATCH_SCHEDULE_STORAGE_KEY, JSON.stringify(parsed)); } catch (_) {}
+        return _batchScheduleMapCache;
+      }
+    }
+  } catch (err) {
+    console.warn('[api] fetchBatchScheduleMap error:', err);
+  }
+  return getBatchScheduleMapSync();
+}
+
+export function getBatchScheduleConfig(batchIdOrObj, classObjOrName = null) {
+  const batchObj = (batchIdOrObj && typeof batchIdOrObj === 'object') ? batchIdOrObj : null;
+  const batchId = batchObj ? batchObj.id : (batchIdOrObj ? String(batchIdOrObj) : null);
+  const map = getBatchScheduleMapSync();
+  const saved = (batchId && map[batchId]) ? map[batchId] : null;
+
+  const classLabel = typeof classObjOrName === 'string'
+    ? classObjOrName
+    : `${classObjOrName?.name || ''} ${classObjOrName?.code || ''}`;
+  const isVocab = /vocab|vcb/i.test(classLabel);
+
+  const defaultMeetingsPerWeek = isVocab ? 6 : 5;
+  const rawDurationWeeks = Number(saved?.durationWeeks ?? batchObj?.duration_weeks) || 4;
+  const meetingsPerWeek = Number(saved?.meetingsPerWeek ?? batchObj?.meetings_per_week) || defaultMeetingsPerWeek;
+  const totalMeetings = Number(saved?.totalMeetings ?? batchObj?.total_meetings) || (rawDurationWeeks * meetingsPerWeek);
+  const durationWeeks = Math.max(1, Math.ceil(totalMeetings / meetingsPerWeek), rawDurationWeeks);
+  const rawCurrent = saved?.currentMeeting ?? batchObj?.current_meeting;
+  const currentMeeting = (rawCurrent !== undefined && rawCurrent !== null && rawCurrent !== '' && Number(rawCurrent) > 0)
+    ? Number(rawCurrent)
+    : null;
+  const currentWeek = currentMeeting ? Math.min(durationWeeks, Math.max(1, Math.ceil(currentMeeting / meetingsPerWeek))) : null;
+
+  return {
+    durationWeeks,
+    meetingsPerWeek,
+    totalMeetings,
+    currentMeeting,
+    currentWeek,
+    isCustom: Boolean(saved || batchObj?.duration_weeks || batchObj?.meetings_per_week || batchObj?.total_meetings)
+  };
+}
+
+export async function saveBatchScheduleConfig(batchId, config = {}) {
+  if (!batchId) return null;
+  const currentMap = await fetchBatchScheduleMap(false);
+  const durationWeeks = Math.max(1, Number(config.durationWeeks) || 4);
+  const meetingsPerWeek = Math.max(1, Math.min(7, Number(config.meetingsPerWeek) || 6));
+  const totalMeetings = Math.max(1, Number(config.totalMeetings) || (durationWeeks * meetingsPerWeek));
+  const currentMeeting = (config.currentMeeting !== undefined && config.currentMeeting !== null && config.currentMeeting !== '' && Number(config.currentMeeting) > 0)
+    ? Number(config.currentMeeting)
+    : null;
+
+  const nextEntry = { durationWeeks, meetingsPerWeek, totalMeetings, currentMeeting };
+  const nextMap = { ...currentMap, [batchId]: nextEntry };
+  _batchScheduleMapCache = nextMap;
+  try { localStorage.setItem(BATCH_SCHEDULE_STORAGE_KEY, JSON.stringify(nextMap)); } catch (_) {}
+
+  try {
+    const sb = await getSupabase();
+    if (sb) {
+      const { error } = await sb.from('site_settings').upsert({
+        key: 'batch_schedule_map',
+        value: JSON.stringify(nextMap),
+        updated_at: new Date().toISOString()
+      }, { onConflict: 'key' });
+      if (error) console.warn('[api] saveBatchScheduleConfig upsert error:', error.message);
+    }
+  } catch (err) {
+    console.warn('[api] saveBatchScheduleConfig error:', err);
+  }
+  return nextEntry;
+}
+
 if (typeof window !== 'undefined') {
+  window.fetchBatchScheduleMap = fetchBatchScheduleMap;
+  window.getBatchScheduleConfig = getBatchScheduleConfig;
+  window.saveBatchScheduleConfig = saveBatchScheduleConfig;
   window.adminFetchAll = adminFetchAll;
   window.adminUpdate = adminUpdate;
   window.adminInsert = adminInsert;

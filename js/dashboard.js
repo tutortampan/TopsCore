@@ -22,7 +22,9 @@ import {
   fetchStudentLevel,
   fetchFullStudentProfile,
   fetchActiveTestSession,
-  fetchClassTestSettings
+  fetchClassTestSettings,
+  fetchBatchScheduleMap,
+  getBatchScheduleConfig
 } from './api.js?v=20261127_v689';
     import { requireStudentSession, clearStudentSession, setStudentSession } from './session.js?v=20261106_v160';
     import { showToast, showLoading, hideLoading, getGrade, withTimeout, escapeHtml, escHtml } from './app.js?v=20261106_v160';
@@ -1854,7 +1856,13 @@ import {
         }
         return true;
       };
-      const liveUnlockedExam = published.find(t => !isTestPassed(t) && isLiveUnlockedForMe(t));
+      const liveUnlockedExam = published.find(t => {
+        if (!isLiveUnlockedForMe(t)) return false;
+        const sess = t.payload?.test_session;
+        const allowedIds = Array.isArray(sess?.allowed_student_ids) ? sess.allowed_student_ids : [];
+        const isExplicitlyWhitelisted = allowedIds.includes(session.student_id);
+        return !isTestPassed(t) || isExplicitlyWhitelisted;
+      });
       if (liveUnlockedExam) {
         const pair = getTestPairInfo(liveUnlockedExam, published);
         if (pair && pair.isPair) {
@@ -4247,10 +4255,11 @@ import {
         legendEl.style.display = 'flex';
       }
 
-      const isVocab = /vocab/i.test(className);
-      const totalMeetings = isVocab ? 24 : 20;
-      const weekDays = isVocab ? 6 : 5;
-      const weekCount = 4;
+      await fetchBatchScheduleMap().catch(() => ({}));
+      const bSched = getBatchScheduleConfig(session.batch_id, className);
+      const totalMeetings = bSched.totalMeetings;
+      const weekDays = bSched.meetingsPerWeek;
+      const weekCount = bSched.durationWeeks;
 
       if (titleEl) {
         titleEl.textContent = `${className} (${totalMeetings} M)`;

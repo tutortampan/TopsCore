@@ -191,7 +191,7 @@ setTimeout(purgeExternalBadges, 2000);
 
       circle.style.stroke = (pct >= 100 || grade === '★' || grade === 'S' || grade === 'STAR')
         ? TOPSCORE_COLORS.A
-        : (typeof getGradeColor === 'function' ? getGradeColor(grade) : TOPSCORE_COLORS.B);
+        : (typeof getGradeColor === 'function' ? getGradeColor(grade, isRemedial) : TOPSCORE_COLORS.B);
 
       const duration = 1400;
       const start = performance.now();
@@ -1266,8 +1266,10 @@ setTimeout(purgeExternalBadges, 2000);
         const pct = isRemedial ? Math.min(effPct, 60.0) : Math.min(effPct, 100.0);
         const testPassMin = Number(asmData?.minimum_required_score || asmData?.payload?.min_score) || (!isExam(asmData) && /VOCAB/i.test(asmData?.classes?.code || asmData?.classes?.name || '') ? 70 : 60);
         // Official canonical grade based on score percentage & dynamic passing threshold
-        const grade = typeof calculateGrade === 'function' ? calculateGrade(pct, { passThreshold: testPassMin }) : getGrade(pct, { passThreshold: testPassMin });
-        let gradeColor = getGradeColorByScore(pct, { passThreshold: testPassMin });
+        const grade = typeof calculateGrade === 'function' ? calculateGrade(pct, { passThreshold: testPassMin, isRemedial, isForgiven }) : getGrade(pct, { passThreshold: testPassMin, isRemedial, isForgiven });
+        let gradeColor = (isRemedial || isForgiven)
+          ? (typeof getGradeColor === 'function' ? getGradeColor(grade, isRemedial) : TOPSCORE_COLORS.C)
+          : getGradeColorByScore(pct, { passThreshold: testPassMin });
         const theme = (typeof getGradeTheme === 'function' ? getGradeTheme(grade, false) : null) || GRADE_PALETTE[grade] || GRADE_PALETTE['★'] || GRADE_PALETTE.E;
         const isGradeS = (grade === '★' || grade === 'S' || grade === 'STAR' || pct >= 100);
 
@@ -1946,17 +1948,24 @@ setTimeout(purgeExternalBadges, 2000);
       const maxPct = attempts.length > 0 ? Math.max(...attempts.map(x => parseFloat(x.percentage || 0))) : 0;
       const bestAttempt = attempts.find(x => parseFloat(x.percentage || 0) === maxPct);
 
-      const histPassMin = Number(attempt?.tests?.minimum_required_score || attempt?.tests?.payload?.min_score) || 60;
+      const histIsVocabTask = attempt?.tests && !isExam(attempt.tests) && /VOCAB/i.test(attempt.tests?.classes?.code || attempt.tests?.classes?.name || '');
+      const histPassMin = Number(attempt?.tests?.minimum_required_score || attempt?.tests?.payload?.min_score) || (histIsVocabTask ? 70 : 60);
       const rows = attempts.map(a => {
         const apct = parseFloat(a.percentage || 0).toFixed(1);
-        const ag = typeof calculateGrade === 'function' ? calculateGrade(parseFloat(apct), { passThreshold: histPassMin }) : (a.grade || getGrade(parseFloat(apct), { passThreshold: histPassMin }));
+        const isRem = Boolean(a.is_remedial_unlocked || a.is_remedial);
+        const isForg = Boolean(a.is_forgiven);
+        const ag = typeof calculateGrade === 'function'
+          ? calculateGrade(parseFloat(apct), { passThreshold: histPassMin, isRemedial: isRem, isForgiven: isForg })
+          : (a.grade || getGrade(parseFloat(apct), { passThreshold: histPassMin, isRemedial: isRem, isForgiven: isForg }));
         const isThis = a.id === currentAttemptId;
         const isBestRow = (a.is_best_score && parseFloat(a.percentage || 0) === maxPct) || (maxPct > 0 && a.id === bestAttempt?.id);
         const dateStr = a.submitted_at ? new Date(a.submitted_at).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' }) : '—';
-        const aTheme = (typeof getGradeTheme === 'function' ? getGradeTheme(ag) : null) || GRADE_PALETTE[ag] || GRADE_PALETTE['★'] || GRADE_PALETTE.E;
+        const aTheme = (typeof getGradeTheme === 'function' ? getGradeTheme(ag, isRem) : null) || GRADE_PALETTE[ag] || GRADE_PALETTE['★'] || GRADE_PALETTE.E;
         const isGradeS = (ag === '★' || ag === 'S' || ag === 'STAR');
         const displayGrade = isGradeS ? '★' : ag;
-        const pctColor = getGradeColorByScore(parseFloat(apct), { passThreshold: histPassMin });
+        const pctColor = (isRem || isForg)
+          ? (typeof getGradeColor === 'function' ? getGradeColor(ag, isRem) : TOPSCORE_COLORS.C)
+          : getGradeColorByScore(parseFloat(apct), { passThreshold: histPassMin });
         const gradeColor = isGradeS ? (TOPSCORE_COLORS.LEGEND_GIMMICK || TOPSCORE_COLORS.STAR) : (aTheme.hex || aTheme.color);
 
         return `

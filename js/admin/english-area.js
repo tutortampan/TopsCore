@@ -163,9 +163,10 @@ export async function renderEnglishArea(container, opts = {}) {
     });
 
     enriched.sort((a, b) => {
-      const bc = (a.batchName || '').localeCompare(b.batchName || '', undefined, { numeric: true });
+      if ((a.lvlNum || 0) !== (b.lvlNum || 0)) return (a.lvlNum || 0) - (b.lvlNum || 0);
+      const bc = (a.batchName || '').localeCompare(b.batchName || '', undefined, { sensitivity: 'base', numeric: true });
       if (bc !== 0) return bc;
-      return (a.name || '').localeCompare(b.name || '');
+      return cleanStudentName(a.name || '').localeCompare(cleanStudentName(b.name || ''), undefined, { sensitivity: 'base', numeric: true });
     });
 
     const paintTable = () => {
@@ -278,7 +279,7 @@ export async function renderEnglishArea(container, opts = {}) {
           tbodyHtml += `
             <tr data-student-id="${r.id}" style="height:30px;">
               <td class="sticky-left-col" style="width:34px; min-width:34px; max-width:34px; left:0; text-align:center; font-weight:700; color:#38bdf8; padding:0 2px;">${escapeHtml(r.batchName)}</td>
-              <td class="sticky-left-col super-hdr-divider" style="min-width:140px; width:auto; left:34px; text-align:left; padding:0 6px; border-right:2px solid rgba(255,255,255,0.18) !important;">${renderSmartStudentName(r.name, { nickname: r.nickname || '' })}</td>
+              <td class="sticky-left-col super-hdr-divider" style="min-width:140px; width:auto; left:34px; text-align:left; padding:0 6px; border-right:2px solid rgba(255,255,255,0.18) !important;">${renderSmartStudentName(r.name, { nickname: r.nickname || '', studentId: r.id })}</td>
               ${weekCells}
               <td style="text-align:center; font-weight:700; padding:0 4px; color:${r.totalWords > 0 ? 'var(--grade-d, #ff8c00)' : 'var(--admin-text-muted, #64748b)'};">${r.totalWords}</td>
               <td style="text-align:right; font-variant-numeric:tabular-nums; padding:0 4px; color:${r.totalFines > 0 ? 'var(--admin-text-main, #f8fafc)' : 'var(--admin-text-muted, #64748b)'};">${formatRpCompact(r.totalFines)}</td>

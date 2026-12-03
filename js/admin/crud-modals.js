@@ -10,7 +10,10 @@ import {
   resequenceTestQuestions,
   resolveDuplicateQuestionGroup,
   batchResolveTestDuplicateQuestions,
-  toLevelLetter
+  toLevelLetter,
+  fetchBatchScheduleMap,
+  getBatchScheduleConfig,
+  saveBatchScheduleConfig
 } from '../api.js?v=20261125_v688';
 import { cleanStudentName } from '../api.js?v=20261125_v688';
 import { showToast, showLoading, hideLoading, escapeHtml } from '../app.js?v=20261106_v160';
@@ -97,6 +100,18 @@ const formFields = {
     { id: 'program_id', label: 'Program', type: 'select', source: 'programs', required: true, dependsOn: 'institution_id' },
     { id: 'name', label: 'Batch Name', type: 'text', required: true, placeholder: 'e.g. 133' },
     { id: 'current_level_id', label: 'Current Level', type: 'select', source: 'levels', required: false },
+    { id: 'duration_weeks', label: 'Program Duration (Weeks)', type: 'number', uiOnly: true, placeholder: 'e.g. 3 or 4' },
+    { id: 'meetings_per_week', label: 'Meetings / Week', type: 'select', uiOnly: true, options: [
+      { value: '7', label: '7 Meetings / Week (Daily)' },
+      { value: '6', label: '6 Meetings / Week (Mon – Sat)' },
+      { value: '5', label: '5 Meetings / Week (Mon – Fri)' },
+      { value: '4', label: '4 Meetings / Week' },
+      { value: '3', label: '3 Meetings / Week' },
+      { value: '2', label: '2 Meetings / Week' },
+      { value: '1', label: '1 Meeting / Week' }
+    ]},
+    { id: 'total_meetings', label: 'Total Meetings', type: 'number', uiOnly: true, placeholder: 'e.g. 18 or 24' },
+    { id: 'current_meeting', label: 'Current Meeting / Day', type: 'number', uiOnly: true, placeholder: 'e.g. 10 (Week 2, Day 10)' },
     { id: 'enrollment_date', label: 'Start Date (Enrollment)', type: 'date', required: false },
     { id: 'actual_final_date', label: 'Finish Date', type: 'date', required: false },
     { id: 'is_active', label: 'Active', type: 'checkbox' },
@@ -563,6 +578,21 @@ async function openCrudModal(section, record) {
       if (_currentSection === 'batches') {
         const enrollInput = crudForm.querySelector('#field-enrollment_date');
         const finalInput = crudForm.querySelector('#field-actual_final_date');
+        const durWeeksInput = crudForm.querySelector('#field-duration_weeks');
+        const mpwInput = crudForm.querySelector('#field-meetings_per_week');
+        const totalMInput = crudForm.querySelector('#field-total_meetings');
+        const curMInput = crudForm.querySelector('#field-current_meeting');
+
+        const hydrateBatchScheduleFields = async () => {
+          await fetchBatchScheduleMap().catch(() => {});
+          const cfg = getBatchScheduleConfig(_editRecord || _editId);
+          if (durWeeksInput) durWeeksInput.value = String(cfg.durationWeeks || 4);
+          if (mpwInput) mpwInput.value = String(cfg.meetingsPerWeek || 6);
+          if (totalMInput) totalMInput.value = String(cfg.totalMeetings || (cfg.durationWeeks * cfg.meetingsPerWeek));
+          if (curMInput) curMInput.value = cfg.currentMeeting ? String(cfg.currentMeeting) : '';
+        };
+        hydrateBatchScheduleFields();
+
         if (enrollInput && finalInput) {
           // Live duration hint element placed after finish date group (keeps start and finish dates on one row!)
           let durationHint = crudForm.querySelector('#cec-batch-duration-hint');
@@ -577,10 +607,22 @@ async function openCrudModal(section, record) {
             finalInput.closest('.form-group')?.after(durationHint);
           }
 
-          const calcCEC = () => {
+          const syncTotalAndHint = (recalcDate = false) => {
+            const w = Math.max(1, parseInt(durWeeksInput?.value || '4', 10) || 4);
+            const mpw = Math.max(1, parseInt(mpwInput?.value || '6', 10) || 6);
+            if (totalMInput && recalcDate !== 'manualTotal') {
+              totalMInput.value = String(w * mpw);
+            }
+            const tot = Math.max(1, parseInt(totalMInput?.value || String(w * mpw), 10) || (w * mpw));
+            const curM = curMInput?.value ? parseInt(curMInput.value, 10) : null;
+            const curW = curM ? Math.min(w, Math.max(1, Math.ceil(curM / mpw))) : null;
+            const curSuffix = curM ? ` · <span style="color:#38bdf8;">Week ${curW}, Day ${curM}</span>` : '';
+
             const val = enrollInput.value;
             if (!val) {
-              if (durationHint) durationHint.innerHTML = '';
+              if (durationHint) {
+                durationHint.innerHTML = `<span style="color: var(--grade-a); font-weight: 600;">${getSvgIcon('zap', 13)} ${w} Week${w > 1 ? 's' : ''} × ${mpw}/wk = ${tot} Meetings</span>${curSuffix}`;
+              }
               return;
             }
             const parts = val.split('-');
@@ -588,42 +630,35 @@ async function openCrudModal(section, record) {
             const y = parseInt(parts[0], 10);
             const m = parseInt(parts[1], 10);
             const d = parseInt(parts[2], 10);
-            // Ignore incomplete partial year typing (e.g. 0002)
             if (isNaN(y) || y < 2000 || isNaN(m) || isNaN(d)) return;
 
-            // Start Monday -> Saturday of Week 4 is Start Date + 26 days
-            const startDate = new Date(Date.UTC(y, m - 1, d));
-            const endDate = new Date(startDate.getTime() + 26 * 86400000);
-            const endY = endDate.getUTCFullYear();
-            const endM = String(endDate.getUTCMonth() + 1).padStart(2, '0');
-            const endD = String(endDate.getUTCDate()).padStart(2, '0');
-            finalInput.value = `${endY}-${endM}-${endD}`;
+            if (recalcDate === true) {
+              const spanDays = (w - 1) * 7 + Math.max(0, mpw - 1);
+              const startDate = new Date(Date.UTC(y, m - 1, d));
+              const endDate = new Date(startDate.getTime() + spanDays * 86400000);
+              const endY = endDate.getUTCFullYear();
+              const endM = String(endDate.getUTCMonth() + 1).padStart(2, '0');
+              const endD = String(endDate.getUTCDate()).padStart(2, '0');
+              finalInput.value = `${endY}-${endM}-${endD}`;
+            }
 
+            const fParts = (finalInput.value || '').split('-');
+            const endTxt = fParts.length === 3 ? ` (${fParts[2]}/${fParts[1]}/${fParts[0]})` : '';
             if (durationHint) {
-              durationHint.innerHTML = `<span style="color: var(--grade-a); font-weight: 600;">${getSvgIcon('zap', 13)} 4 Weeks (Mon – Sat W4)</span>: Auto-calculated finish date (${endD}/${endM}/${endY})`;
+              durationHint.innerHTML = `<span style="color: var(--grade-a); font-weight: 600;">${getSvgIcon('zap', 13)} ${w} Week${w > 1 ? 's' : ''} × ${mpw}/wk = ${tot} Meetings</span>${endTxt}${curSuffix}`;
             }
           };
 
-          enrollInput.addEventListener('input', calcCEC);
-          enrollInput.addEventListener('change', calcCEC);
+          enrollInput.addEventListener('input', () => syncTotalAndHint(true));
+          enrollInput.addEventListener('change', () => syncTotalAndHint(true));
+          durWeeksInput?.addEventListener('input', () => syncTotalAndHint(true));
+          durWeeksInput?.addEventListener('change', () => syncTotalAndHint(true));
+          mpwInput?.addEventListener('change', () => syncTotalAndHint(true));
+          totalMInput?.addEventListener('input', () => syncTotalAndHint('manualTotal'));
+          curMInput?.addEventListener('input', () => syncTotalAndHint(false));
+          finalInput.addEventListener('input', () => syncTotalAndHint(false));
 
-          finalInput.addEventListener('input', () => {
-            if (durationHint && finalInput.value) {
-              durationHint.innerHTML = `<span style="color: #818cf8;">Custom Finish Date: ${finalInput.value}</span>`;
-            }
-          });
-
-          // Run immediately on open if enrollment date is already filled
-          if (enrollInput.value) {
-            if (!finalInput.value) {
-              calcCEC();
-            } else {
-              const parts = finalInput.value.split('-');
-              if (parts.length === 3) {
-                durationHint.innerHTML = `<span style="color: var(--grade-a); font-weight: 600;">${getSvgIcon('calendar', 13)} Scheduled Batch Duration</span>: Ends on ${parts[2]}/${parts[1]}/${parts[0]}`;
-              }
-            }
-          }
+          setTimeout(() => syncTotalAndHint(!finalInput.value), 0);
         }
       }
 
@@ -1083,6 +1118,21 @@ function _initCrudModals() {
             }
           }
           showToast('Record added.', 'success');
+        }
+        if (targetTable === 'batches') {
+          const savedBatchId = _editId || (typeof inserted !== 'undefined' ? inserted?.id : null);
+          if (savedBatchId) {
+            const dw = document.getElementById('field-duration_weeks')?.value;
+            const mpw = document.getElementById('field-meetings_per_week')?.value;
+            const tm = document.getElementById('field-total_meetings')?.value;
+            const cm = document.getElementById('field-current_meeting')?.value;
+            await saveBatchScheduleConfig(savedBatchId, {
+              durationWeeks: dw ? parseInt(dw, 10) : 4,
+              meetingsPerWeek: mpw ? parseInt(mpw, 10) : 6,
+              totalMeetings: tm ? parseInt(tm, 10) : undefined,
+              currentMeeting: cm ? parseInt(cm, 10) : null
+            });
+          }
         }
         window.isProfileDirty = false;
         _editRecord = null;

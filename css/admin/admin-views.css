@@ -2002,8 +2002,12 @@ body.role-tutor .col-manual-input {
   position: relative !important;
 }
 
+.table-wrap table.attendance-grid-table,
 .attendance-grid-table {
-  width: 100% !important;
+  width: max-content !important;
+  min-width: 100% !important;
+  max-width: none !important;
+  table-layout: auto !important;
   border-collapse: separate !important;
   border-spacing: 0 !important;
   font-family: var(--fm-font-sans, 'Inter', sans-serif) !important;
@@ -2046,10 +2050,12 @@ body.role-tutor .col-manual-input {
 }
 
 /* Frozen Identity Columns (Excel-style Left Pane Lock) */
+.attendance-grid-table thead tr:nth-child(1) th.col-sticky-group-hdr,
 .attendance-grid-table .col-sticky-group-hdr {
   position: sticky !important;
+  top: 0 !important;
   left: 0 !important;
-  z-index: 25 !important;
+  z-index: 38 !important;
   background: var(--admin-header-bg, #0f172a) !important;
   color: #ffffff !important;
   border-bottom: 1px solid rgba(255, 255, 255, 0.15) !important;
@@ -2079,29 +2085,29 @@ body.role-tutor .col-manual-input {
 }
 
 .attendance-grid-table.with-pic .att-col-name {
-  min-width: 180px !important;
-  max-width: 240px !important;
+  min-width: 200px !important;
+  max-width: none !important;
+  width: auto !important;
   left: 132px !important;
   border-right: 2px solid rgba(255, 255, 255, 0.35) !important;
-  overflow: hidden !important;
-  text-overflow: ellipsis !important;
   white-space: nowrap !important;
 }
 
 /* When Photo is omitted (Class Hub Table) */
 .attendance-grid-table.no-pic .att-col-name {
-  min-width: 180px !important;
-  max-width: 260px !important;
+  min-width: 200px !important;
+  max-width: none !important;
+  width: auto !important;
   left: 90px !important;
   border-right: 2px solid rgba(255, 255, 255, 0.35) !important;
-  overflow: hidden !important;
-  text-overflow: ellipsis !important;
   white-space: nowrap !important;
 }
 
+.attendance-grid-table thead tr:nth-child(2) th.col-sticky,
 .attendance-grid-table thead th.col-sticky {
   position: sticky !important;
-  z-index: 20 !important;
+  top: 30px !important;
+  z-index: 26 !important;
   background: var(--admin-header-bg, #1e293b) !important;
 }
 

@@ -2,7 +2,7 @@
 // Evaluates synchronized dialog transcript and persists to Supabase attempts.
 
 import { getSupabase, isEdgeFunctionOffline, markEdgeFunctionOffline } from './supabase.js';
-import { getGradeColorByScore, GRADE_PALETTE, TOPSCORE_COLORS } from './grading.js';
+import { getGradeColorByScore, resolveDynamicTier, GRADE_PALETTE, TOPSCORE_COLORS } from './grading.js';
 
 export function evaluate5PillarsLocally(payload) {
   const { studentId, chatLog = [], targetVocab = [] } = payload;
@@ -60,20 +60,15 @@ export function evaluate5PillarsLocally(payload) {
     (turnScore * 0.15)
   );
 
-  let grade = 'B';
-  let predicate = 'Good';
-  if (compositeScore >= 100) { grade = '★'; predicate = 'Excellent'; }
-  else if (compositeScore >= 90) { grade = 'A'; predicate = 'Very Good'; }
-  else if (compositeScore >= 80) { grade = 'B'; predicate = 'Good'; }
-  else if (compositeScore >= 60) { grade = 'C'; predicate = 'Enough'; }
-  else if (compositeScore >= 30) { grade = 'D'; predicate = 'Less'; }
-  else { grade = 'E'; predicate = 'Fail'; }
+  const tier = resolveDynamicTier(compositeScore);
+  const grade = tier.grade;
+  const predicate = tier.predicate;
 
   return {
     final_score: compositeScore,
     grade,
     predicate,
-    color: getGradeColorByScore(compositeScore),
+    color: tier.color,
     textColor: GRADE_PALETTE[grade]?.textColor || TOPSCORE_COLORS.TEXT_DARK,
     pillars: {
       fluency: {
