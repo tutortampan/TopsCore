@@ -4,7 +4,7 @@ import { generateAvatarDataUri } from './utils/avatar-engine.js?v=20261106_v160'
  * Extracted from test.html
  */
 
-import { startTest, submitTest, getServerTimeWita, checkAndTriggerLevelUp, getSecuritySettings, renderSmartStudentName, fetchClassTestSettings } from './api.js?v=20261127_v689';
+import { startTest, submitTest, getServerTimeWita, checkAndTriggerLevelUp, getSecuritySettings, renderSmartStudentName, fetchClassTestSettings, isCecVocabularyTest } from './api.js?v=20261127_v689';
     import { requireStudentSession, setStudentSession } from './session.js?v=20261106_v160';
     import { showToast, showLoading, hideLoading, formatTime, escapeHtml, escHtml } from './app.js?v=20261106_v160';
     import { startCountdown, isExpired } from './timer.js?v=20261106_v160';
@@ -708,6 +708,20 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
 
       saveCurrentAnswer();
       incrementTabSwitchCount(reason);
+
+      if (isStrictRemedialMode() && _tabSwitchCount >= 3) {
+        window._strictRemedialForceFailZero = true;
+        isTestActive = false;
+        clearPerQuestionTimer();
+        if (window._strictRemedialIdleArmTimer) {
+          clearTimeout(window._strictRemedialIdleArmTimer);
+          window._strictRemedialIdleArmTimer = null;
+        }
+        abortActiveSpeechSession();
+        showToast('3 tab-switch violations detected in Remedial Mode. Auto-submitting with Score 0.', 'error', 4000);
+        handleTimeUp(false);
+        return;
+      }
 
       if (!_focusLostTimestamp) {
         _focusLostTimestamp = Date.now();
@@ -2247,7 +2261,74 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
       }
     }
 
+    function isStrictRemedialMode() {
+      return Boolean(
+        testData?.is_strict_remedial ||
+        (testData?.payload?.test_session?.status === 'REMEDIAL' && isCecVocabularyTest(testData))
+      );
+    }
+
+    function clearStrictRemedialTimers() {
+      if (window._strictRemedialQTimer) {
+        clearInterval(window._strictRemedialQTimer);
+        window._strictRemedialQTimer = null;
+      }
+      if (window._strictRemedialIdleArmTimer) {
+        clearTimeout(window._strictRemedialIdleArmTimer);
+        window._strictRemedialIdleArmTimer = null;
+      }
+    }
+
+    function armStrictRemedialQuestionTimer(secondsLimit) {
+      if (window._strictRemedialQTimer) return; // Already running for this question
+      if (window._strictRemedialIdleArmTimer) {
+        clearTimeout(window._strictRemedialIdleArmTimer);
+        window._strictRemedialIdleArmTimer = null;
+      }
+      let remMs = Math.max(1000, secondsLimit * 1000);
+      const endAt = Date.now() + remMs;
+      const timerEl = document.getElementById('timer-display');
+      const timerBox = document.getElementById('test-timer');
+      const paint = () => {
+        if (timerEl) {
+          timerEl.textContent = formatHhMmSsMs(remMs);
+          timerEl.style.color = remMs <= 2000 ? '#ef4444' : '#fbbf24';
+        }
+        if (timerBox) {
+          timerBox.classList.remove('timer-green', 'timer-yellow', 'timer-red');
+          timerBox.classList.add(remMs <= 2000 ? 'timer-red' : 'timer-yellow');
+        }
+      };
+      paint();
+      window._strictRemedialQTimer = setInterval(() => {
+        if (!isTestActive) { clearStrictRemedialTimers(); return; }
+        remMs = Math.max(0, endAt - Date.now());
+        paint();
+        if (remMs <= 0) {
+          clearStrictRemedialTimers();
+          abortActiveSpeechSession();
+          saveCurrentAnswer();
+          if (currentIndex < answerRows.length - 1) {
+            renderQuestion(currentIndex + 1);
+          } else {
+            handleTimeUp(false);
+          }
+        }
+      }, 100);
+    }
+
     function syncPhasedNavButtons() {
+      if (isStrictRemedialMode() && answerRows[currentIndex]) {
+        const bottomPrev = document.getElementById('bottom-prev-btn');
+        const counterEl = document.getElementById('question-counter');
+        if (bottomPrev) bottomPrev.disabled = true;
+        if (counterEl) {
+          counterEl.style.pointerEvents = 'none';
+          counterEl.style.opacity = '0.45';
+          counterEl.setAttribute('aria-disabled', 'true');
+        }
+        return;
+      }
       const perQSec = Number(testData?.payload?.per_question_seconds || 0);
       if (perQSec <= 0 || !answerRows[currentIndex]) return;
       const activeMap = window.answeredMap || answeredMap;
@@ -2301,26 +2382,33 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
       const visibleRows = activePhase ? answerRows.filter(r => getRowPhaseKey(r) === activePhase) : allAnswerRows;
       const visibleRowIds = new Set(visibleRows.map(r => r.id));
 
-      // Update all buttons by data-row-id (strictly isolate 3-100-2 phases when phased)
+      // Option 1A: Group answered buttons at the top, unanswered below, and number sequentially 1, 2, 3...
       const allButtons = document.querySelectorAll('.q-nav-btn[data-row-id]');
       if (allButtons.length > 0) {
-        let phaseNum = 0;
+        const parentGroups = new Map();
         allButtons.forEach(btn => {
           const rowId = btn.dataset.rowId;
           if (!rowId) return;
-          if (activePhase) {
-            const inPhase = visibleRowIds.has(rowId);
-            btn.style.display = inPhase ? '' : 'none';
-            if (inPhase) {
-              phaseNum++;
-              btn.textContent = String(phaseNum);
-            }
-          }
+          const inPhase = !activePhase || visibleRowIds.has(rowId);
+          btn.style.display = inPhase ? '' : 'none';
           const isAnswered = hasAnswer(activeMap[rowId]);
           btn.classList.toggle('answered', isAnswered);
-
-          const isCurrent = (rowId === answerRows[currentIndex]?.id);
-          btn.classList.toggle('current', isCurrent);
+          btn.classList.toggle('current', rowId === answerRows[currentIndex]?.id);
+          if (!inPhase) return;
+          const p = btn.parentElement;
+          if (!parentGroups.has(p)) parentGroups.set(p, { ans: [], unans: [] });
+          parentGroups.get(p)[isAnswered ? 'ans' : 'unans'].push(btn);
+        });
+        let seqNum = 0;
+        const byOrigIdx = (a, b) => Number(a.dataset.globalIdx || 0) - Number(b.dataset.globalIdx || 0);
+        parentGroups.forEach((grp, parent) => {
+          const ordered = [...grp.ans.sort(byOrigIdx), ...grp.unans.sort(byOrigIdx)];
+          ordered.forEach(btn => {
+            seqNum++;
+            btn.textContent = String(seqNum);
+            btn.setAttribute('aria-label', `Question ${seqNum}`);
+            parent.appendChild(btn);
+          });
         });
       } else {
         answerRows.forEach((row, idx) => {
@@ -2379,6 +2467,28 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
       if (legendAnswered) legendAnswered.textContent = totalAnswered;
       const legendBlank = document.getElementById('matrix-legend-blank');
       if (legendBlank) legendBlank.textContent = totalUnanswered;
+
+      const jumpBtn = document.getElementById('btn-sidebar-jump-unanswered');
+      const giveupSubmitBtn = document.getElementById('btn-matrix-giveup-submit');
+      if (giveupSubmitBtn) {
+        const isAllAnswered = totalQuestions > 0 && totalUnanswered === 0;
+        if (isAllAnswered) {
+          giveupSubmitBtn.textContent = 'SUBMIT';
+          giveupSubmitBtn.classList.add('is-ready-submit');
+          giveupSubmitBtn.style.removeProperty('background');
+          giveupSubmitBtn.style.removeProperty('color');
+          giveupSubmitBtn.style.removeProperty('border-color');
+          if (jumpBtn) jumpBtn.style.display = 'none';
+        } else {
+          const pct = totalQuestions > 0 ? Math.round((totalAnswered / totalQuestions) * 100) : 0;
+          giveupSubmitBtn.textContent = 'GIVE UP';
+          giveupSubmitBtn.classList.remove('is-ready-submit');
+          giveupSubmitBtn.style.setProperty('background', `color-mix(in srgb, var(--grade-a, #00c000) ${pct}%, var(--grade-e, #ff0000))`, 'important');
+          giveupSubmitBtn.style.setProperty('color', pct >= 55 ? '#090d16' : '#ffffff', 'important');
+          giveupSubmitBtn.style.setProperty('border-color', 'rgba(255, 255, 255, 0.25)', 'important');
+          if (jumpBtn) jumpBtn.style.display = 'flex';
+        }
+      }
 
       updateProgressMetrics();
     }
@@ -2680,6 +2790,8 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
       }
       if (testData?.answer_type === 'description' || testData?.module === 'description' || testData?.module_type === 'POINT_AND_SPEAK' || snap?.module === 'description' || snap?.answer_type === 'description' || (testData?.title && testData.title.includes('Tell Me What You See'))) {
         answerType = 'description';
+      } else if (isStrictRemedialMode()) {
+        answerType = 'spoken';
       } else if (testData?.answer_type === 'selection' || testData?.test_subtype === 'BASIC_ENGLISH_SELECTION_EXAM' || String(testData?.shell_code || '').toUpperCase().includes('1BSC-B')) {
         answerType = 'selection';
       }
@@ -3092,6 +3204,24 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
       updateNavGrid();
       syncPhasedNavButtons();
       bindQuestionSwipeNavigation(main);
+
+      // Strict Take-Home Remedial Mode: 5s Words / 10s Phrases hard per-question timer
+      clearStrictRemedialTimers();
+      if (isStrictRemedialMode() && isTestActive) {
+        const strictSec = isPhraseRow ? 10 : 5;
+        window._strictRemedialQuestionSeconds = strictSec;
+        const timerEl = document.getElementById('timer-display');
+        if (timerEl) {
+          timerEl.textContent = formatHhMmSsMs(strictSec * 1000);
+          timerEl.style.color = '#fbbf24';
+        }
+        // Fallback: if student stalls >3s without tapping mic, arm countdown automatically
+        window._strictRemedialIdleArmTimer = setTimeout(() => {
+          if (isTestActive && currentIndex === idx) {
+            armStrictRemedialQuestionTimer(strictSec);
+          }
+        }, 3000);
+      }
 
       // 3-Phase Cumulative Session Timer & Splash Screens (Warm-Up 3m -> Core 50m -> Bonus 2m)
       const perQSec = Number(testData?.payload?.per_question_seconds || 0);
@@ -3566,6 +3696,39 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
       });
     }
 
+    // —— Unified Accent Flag Toggle SSOT (US / UK) ——
+    const FLAG_SVG_US = '<svg class="flag-icon" viewBox="0 0 60 40" aria-hidden="true"><rect width="60" height="40" fill="#ffffff"/><g fill="#B22234"><rect y="0" width="60" height="3.1"/><rect y="6.2" width="60" height="3.1"/><rect y="12.3" width="60" height="3.1"/><rect y="18.5" width="60" height="3.1"/><rect y="24.6" width="60" height="3.1"/><rect y="30.8" width="60" height="3.1"/><rect y="36.9" width="60" height="3.1"/></g><rect width="26" height="21.5" fill="#3C3B6E"/><g fill="#ffffff"><circle cx="5" cy="4" r="1.1"/><circle cx="13" cy="4" r="1.1"/><circle cx="21" cy="4" r="1.1"/><circle cx="9" cy="8" r="1.1"/><circle cx="17" cy="8" r="1.1"/><circle cx="5" cy="12" r="1.1"/><circle cx="13" cy="12" r="1.1"/><circle cx="21" cy="12" r="1.1"/><circle cx="9" cy="16" r="1.1"/><circle cx="17" cy="16" r="1.1"/></g></svg>';
+    const FLAG_SVG_UK = '<svg class="flag-icon" viewBox="0 0 60 40" aria-hidden="true"><rect width="60" height="40" fill="#012169"/><path d="M0,0 L60,40 M60,0 L0,40" stroke="#ffffff" stroke-width="8"/><path d="M0,0 L60,40 M60,0 L0,40" stroke="#C8102E" stroke-width="4"/><path d="M30,0 V40 M0,20 H60" stroke="#ffffff" stroke-width="12"/><path d="M30,0 V40 M0,20 H60" stroke="#C8102E" stroke-width="7"/></svg>';
+
+    function createSpeechFlagToggle() {
+      let currentLang = window._preferredSpeechLang || 'en-US';
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'speech-lang-flag-btn';
+      const renderFlag = () => {
+        const isUK = currentLang === 'en-GB';
+        btn.dataset.lang = currentLang;
+        btn.title = isUK ? 'UK English (Tap to switch to US)' : 'US English (Tap to switch to UK)';
+        btn.setAttribute('aria-label', btn.title);
+        btn.innerHTML = isUK ? FLAG_SVG_UK : FLAG_SVG_US;
+      };
+      Object.defineProperty(btn, 'value', {
+        get: () => currentLang,
+        set: (val) => {
+          currentLang = val === 'en-GB' ? 'en-GB' : 'en-US';
+          window._preferredSpeechLang = currentLang;
+          renderFlag();
+        }
+      });
+      btn.addEventListener('click', () => {
+        currentLang = currentLang === 'en-US' ? 'en-GB' : 'en-US';
+        window._preferredSpeechLang = currentLang;
+        renderFlag();
+      });
+      renderFlag();
+      return btn;
+    }
+
     // —— Unified Microphone Button SSOT (Shared across ALL Speech & Description Tests) ——
     const UNIFIED_MIC_IDLE_SVG = '<svg style="width:clamp(22px, 5.5vw, 30px); height:clamp(20px, 5.5vw, 30px);" viewBox="0 0 24 24" fill="currentColor"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3z"/><path d="M19 11a1 1 0 1 0-2 0 5 5 0 0 1-10 0 1 1 0 1 0-2 0 7 7 0 0 0 6 6.92V21H8a1 1 0 1 0 0 2h8a1 1 0 1 0 0-2h-3v-3.08A7 7 0 0 0 19 11z"/></svg>';
     const UNIFIED_MIC_ACTIVE_SVG = '<svg style="width:clamp(22px, 5.5vw, 30px); height:clamp(20px, 5.5vw, 30px);" viewBox="0 0 24 24" fill="currentColor"><rect x="4" y="9" width="3" height="6" rx="1.5"/><rect x="9.5" y="4" width="3" height="16" rx="1.5"/><rect x="15" y="7" width="3" height="10" rx="1.5"/><rect x="20" y="10" width="2.5" height="4" rx="1.25"/></svg>';
@@ -3887,11 +4050,9 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
       uploadFallbackBtn.addEventListener('click', () => fileInput.click());
       card3.appendChild(uploadFallbackBtn);
 
-      // Language Select pill in top-right of Card 3 (shown during Mic mode)
-      const langSelect = document.createElement('select');
-      langSelect.className = 'speech-lang-select';
-      langSelect.style.cssText = 'position:absolute; top:8px; right:8px; background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.15); border-radius:6px; color:#fff; padding:2px 6px; font-size:12px; font-weight:700; outline:none; height:20px; cursor:pointer; display:none;';
-      langSelect.innerHTML = `<option value="en-US">EN-US</option><option value="en-GB">EN-UK</option>`;
+      // Accent Flag Toggle in top-right of Card 3 (shown during Mic mode)
+      const langSelect = createSpeechFlagToggle();
+      langSelect.style.cssText = 'position:absolute; top:8px; right:8px; display:none;';
       card3.appendChild(langSelect);
 
       // Camera Circular Button (occupies Mic position before photo is taken)
@@ -4050,10 +4211,7 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
 
       const topRow = document.createElement('div');
       topRow.style.cssText = 'display:flex; justify-content:space-between; align-items:center; width:100%; flex-shrink:0;';
-      const langSelect = document.createElement('select');
-      langSelect.className = 'speech-lang-select';
-      langSelect.style.cssText = 'background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.15); border-radius:6px; color:#fff; padding:2px 8px; font-size:12px; font-weight:600; outline:none;';
-      langSelect.innerHTML = `<option value="en-US">EN-US</option><option value="en-GB">EN-UK</option>`;
+      const langSelect = createSpeechFlagToggle();
       const statusEl = document.createElement('div');
       statusEl.style.cssText = 'font-weight:700; font-size:12px; color:#94a3b8; display:flex; align-items:center; gap:8px;';
       statusEl.textContent = savedAnswer ? '● Recorded' : '● Ready';
@@ -4157,6 +4315,9 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
           lang: langSelect.value,
           onStart() {
             window._isSpeechRecognitionEngaged = true;
+            if (isStrictRemedialMode() && window._strictRemedialQuestionSeconds) {
+              armStrictRemedialQuestionTimer(window._strictRemedialQuestionSeconds);
+            }
             setSpeechMicListening(true);
             statusEl.innerHTML = '● Listening <span class="speech-wave-bars"><span class="speech-wave-bar"></span><span class="speech-wave-bar"></span><span class="speech-wave-bar"></span><span class="speech-wave-bar"></span></span>';
             statusEl.style.color = 'var(--primary-tactical, #38bdf8)';
@@ -4541,6 +4702,12 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
       jumpToNextUnanswered();
     });
 
+    document.getElementById('btn-matrix-giveup-submit')?.addEventListener('click', () => {
+      if (window.toggleMatrixPopup) window.toggleMatrixPopup(false);
+      saveCurrentAnswer();
+      openSubmitModal();
+    });
+
     document.getElementById('cancel-submit-btn')?.addEventListener('click', (e) => {
       e?.preventDefault();
       e?.stopPropagation();
@@ -4629,7 +4796,9 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
           status: targetStatus,
           section: activeSec,
           isDescription: isDescriptionTest,
-          answerRows: allAnswerRows
+          answerRows: allAnswerRows,
+          strictRemedial: isStrictRemedialMode(),
+          forceFailZero: Boolean(window._strictRemedialForceFailZero)
         });
 
         // Non-blocking Hybrid mirror to Google Sheets (Pre-Test & Exam only; 7x7 Tasks stay in Supabase)

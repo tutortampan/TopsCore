@@ -305,7 +305,7 @@ Deno.serve(async (req) => {
       const [prereqAttRes, prereqTestRes] = await Promise.all([
         supabase
           .from("attempts")
-          .select("effective_score, percentage, status, is_remedial_unlocked, is_forgiven, total_questions, correct_count, score, forgiven_reason")
+          .select("effective_score, percentage, status, is_remedial_unlocked, is_forgiven, total_questions, correct_count, score, forgiven_reason, is_passed, pass_threshold_snapshot")
           .eq("student_id", student_id)
           .eq("test_id", prereqId)
           .in("status", ["submitted", "auto_submitted", "evaluated", "SUBMITTED", "AUTO_SUBMITTED", "EVALUATED"]),
@@ -358,7 +358,7 @@ Deno.serve(async (req) => {
           }
           const pct = a.effective_score != null ? Number(a.effective_score) : Number(a.percentage || 0);
           const isRem = Boolean(a.is_remedial_unlocked || a.is_remedial);
-          if (pct >= reqScore || (isRem && pct >= 60)) {
+          if (a.is_passed === true || pct >= reqScore || (isRem && pct >= 60)) {
             const tQ = Number(a.total_questions || 0);
             const cCount = Number(a.correct_count || a.score || 0);
             const isPhrases = (tQ > 0 && tQ <= 20) || (cCount > 0 && cCount <= 10) || /PHRASES/i.test(fr);
@@ -379,7 +379,7 @@ Deno.serve(async (req) => {
           } else {
             const pct = a.effective_score != null ? Number(a.effective_score) : Number(a.percentage || 0);
             const isRem = Boolean(a.is_remedial_unlocked || a.is_remedial);
-            if (pct >= reqScore || (isRem && pct >= 60)) {
+            if (a.is_passed === true || pct >= reqScore || (isRem && pct >= 60)) {
               passCount++;
             }
           }
@@ -429,7 +429,7 @@ Deno.serve(async (req) => {
         const priorExamIds = matchingPriorExams.map((t: any) => t.id);
         const { data: priorAttempts } = await supabase
           .from('attempts')
-          .select('test_id, percentage, effective_score, status, is_remedial_unlocked, is_remedial, is_forgiven')
+          .select('test_id, percentage, effective_score, status, is_remedial_unlocked, is_remedial, is_forgiven, is_passed, pass_threshold_snapshot')
           .eq('student_id', student_id)
           .in('test_id', priorExamIds)
           .in('status', ["submitted", "auto_submitted", "evaluated", "SUBMITTED", "AUTO_SUBMITTED", "EVALUATED"]);
@@ -440,7 +440,7 @@ Deno.serve(async (req) => {
           const reqScore = Number(pe?.minimum_required_score) || Number(pe?.payload?.min_score) || 60;
           const pct = att.effective_score != null ? Number(att.effective_score) : Number(att.percentage || 0);
           const isRem = Boolean(att.is_remedial_unlocked || att.is_remedial);
-          if (pct >= reqScore || (isRem && pct >= 60) || att.is_forgiven) {
+          if (att.is_passed === true || pct >= reqScore || (isRem && pct >= 60) || att.is_forgiven) {
             passedPriorIds.add(att.test_id);
           }
         });
@@ -644,7 +644,7 @@ Deno.serve(async (req) => {
             const taskIds = filteredTasks.map((t: any) => t.id);
             const { data: siblingAttempts } = await supabase
               .from('attempts')
-              .select('test_id, percentage, effective_score, is_best_score, status, is_forgiven')
+              .select('test_id, percentage, effective_score, is_best_score, status, is_forgiven, is_passed, pass_threshold_snapshot')
               .eq('student_id', student_id)
               .in('test_id', taskIds)
               .in('status', ["submitted", "auto_submitted", "evaluated", "SUBMITTED", "AUTO_SUBMITTED", "EVALUATED"]);
@@ -658,7 +658,7 @@ Deno.serve(async (req) => {
                   const pct = att.effective_score != null ? Number(att.effective_score) : Number(att.percentage || 0);
                   const st = siblingTasks.find((t: any) => t.id === att.test_id);
                   const minReq = Number(st?.minimum_required_score) || Number(st?.payload?.min_score) || 50;
-                  if (pct >= minReq) {
+                  if (att.is_passed === true || pct >= minReq) {
                     passCountByTask[att.test_id] = (passCountByTask[att.test_id] || 0) + 1;
                   }
                 }
@@ -704,7 +704,7 @@ Deno.serve(async (req) => {
             const priorTaskIds = filteredPriorTasks.map((t: any) => t.id);
             const { data: priorAttempts } = await supabase
               .from('attempts')
-              .select('test_id, percentage, effective_score, status, is_forgiven, total_questions, correct_count, score, forgiven_reason')
+              .select('test_id, percentage, effective_score, status, is_forgiven, total_questions, correct_count, score, forgiven_reason, is_passed, pass_threshold_snapshot')
               .eq('student_id', student_id)
               .in('test_id', priorTaskIds)
               .in('status', ["submitted", "auto_submitted", "evaluated", "SUBMITTED", "AUTO_SUBMITTED", "EVALUATED"]);
@@ -743,7 +743,7 @@ Deno.serve(async (req) => {
 
                 const pct = att.effective_score != null ? Number(att.effective_score) : Number(att.percentage || 0);
                 const minReq = Number(taskMap[tid]?.minimum_required_score || taskMap[tid]?.payload?.min_score || 50);
-                if (pct >= minReq) {
+                if (att.is_passed === true || pct >= minReq) {
                   if (isUni) {
                     const tQ = Number(att.total_questions || 0);
                     const cCount = Number(att.correct_count || att.score || 0);
@@ -803,7 +803,7 @@ Deno.serve(async (req) => {
             const priorExamIds = matchingPriorExams.map((t: any) => t.id);
             const { data: priorAttempts } = await supabase
               .from('attempts')
-              .select('test_id, percentage, effective_score, status, is_remedial_unlocked, is_forgiven, is_remedial')
+              .select('test_id, percentage, effective_score, status, is_remedial_unlocked, is_forgiven, is_remedial, is_passed, pass_threshold_snapshot')
               .eq('student_id', student_id)
               .in('test_id', priorExamIds)
               .in('status', ["submitted", "auto_submitted", "evaluated", "SUBMITTED", "AUTO_SUBMITTED", "EVALUATED"]);
@@ -817,7 +817,7 @@ Deno.serve(async (req) => {
               const pe = matchingPriorExams.find((e: any) => e.id === att.test_id);
               const reqScore = Number(pe?.minimum_required_score) || Number(pe?.payload?.min_score) || 60;
               const pct = att.effective_score != null ? Number(att.effective_score) : Number(att.percentage || 0);
-              if ((att.is_remedial_unlocked || att.is_remedial) && pct >= 60) {
+              if (att.is_passed === true || (att.is_remedial_unlocked || att.is_remedial) && pct >= 60) {
                 passedPriorIds.add(att.test_id);
               } else if (pct >= reqScore) {
                 passedPriorIds.add(att.test_id);

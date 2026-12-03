@@ -28,7 +28,8 @@ import {
   updateLiveSessionModality,
   getGrade,
   getBatchScheduleConfig,
-  cleanStudentName
+  cleanStudentName,
+  isCecVocabularyTest
 } from '../api.js?v=20261125_v688';
 import { getSupabase } from '../supabase.js';
 import { getStudentEnglishAreaDebtMap } from '../english-area-store.js?v=20261202_v7';
@@ -211,26 +212,26 @@ export function buildClassThemesData(classTests = [], context = {}, selectedBatc
       const sessP = phrasesTest?.payload?.test_session;
 
       const _sessIsLive = (s) => {
-        if (!s || s.status !== 'UNLOCKED') return false;
+        if (!s || (s.status !== 'UNLOCKED' && s.status !== 'REMEDIAL')) return false;
         const ac = s.auto_close_at ? new Date(s.auto_close_at).getTime() : 0;
         return ac > now;
       };
 
-      if (examTest && sessE && sessE.status === 'UNLOCKED') {
+      if (examTest && sessE && (sessE.status === 'UNLOCKED' || sessE.status === 'REMEDIAL')) {
         const ac = sessE.auto_close_at ? new Date(sessE.auto_close_at).getTime() : 0;
         if (ac && ac <= now) {
           closeTestSession(examTest.id).catch(err => console.warn('[Auto-sync] Close expired examTest notice:', err?.message || err));
           sessE.status = 'LOCKED';
         }
       }
-      if (wordsTest && sessW && sessW.status === 'UNLOCKED') {
+      if (wordsTest && sessW && (sessW.status === 'UNLOCKED' || sessW.status === 'REMEDIAL')) {
         const ac = sessW.auto_close_at ? new Date(sessW.auto_close_at).getTime() : 0;
         if (ac && ac <= now) {
           closeTestSession(wordsTest.id).catch(err => console.warn('[Auto-sync] Close expired wordsTest notice:', err?.message || err));
           sessW.status = 'LOCKED';
         }
       }
-      if (phrasesTest && sessP && sessP.status === 'UNLOCKED') {
+      if (phrasesTest && sessP && (sessP.status === 'UNLOCKED' || sessP.status === 'REMEDIAL')) {
         const ac = sessP.auto_close_at ? new Date(sessP.auto_close_at).getTime() : 0;
         if (ac && ac <= now) {
           closeTestSession(phrasesTest.id).catch(err => console.warn('[Auto-sync] Close expired phrasesTest notice:', err?.message || err));
@@ -328,12 +329,12 @@ export function buildClassThemesData(classTests = [], context = {}, selectedBatc
       const now = Date.now();
       const sess = t.payload?.test_session;
       const _sessIsLive = (s) => {
-        if (!s || s.status !== 'UNLOCKED') return false;
+        if (!s || (s.status !== 'UNLOCKED' && s.status !== 'REMEDIAL')) return false;
         const ac = s.auto_close_at ? new Date(s.auto_close_at).getTime() : 0;
         return ac > now;
       };
 
-      if (sess && sess.status === 'UNLOCKED') {
+      if (sess && (sess.status === 'UNLOCKED' || sess.status === 'REMEDIAL')) {
         const ac = sess.auto_close_at ? new Date(sess.auto_close_at).getTime() : 0;
         if (ac && ac <= now) {
           closeTestSession(t.id).catch(err => console.warn('[Auto-sync] Close expired test notice:', err?.message || err));
@@ -1932,7 +1933,7 @@ function renderThemeCard(theme, context, themesData = []) {
         <div style="display: flex; align-items: center; gap: 6px; flex-shrink: 0;">
           ${isLive ? `
             <span data-card-remaining-badge="${code}" style="font-size: 12px; font-weight: 800; padding: 2px 6px; border-radius: 4px; font-variant-numeric: tabular-nums; ${isRemedial ? 'background:rgba(var(--grade-c-rgb),0.12); border:1px solid rgba(var(--grade-c-rgb),0.55); color:var(--grade-c, #ffff00);' : 'background:rgba(var(--grade-a-rgb),0.12); border:1px solid rgba(var(--grade-a-rgb),0.55); color:var(--grade-a, #00c000);'}">
-              LIVE (${remainingMinutes}m)
+              ${isRemedial ? 'REMEDIAL' : 'LIVE'} (${remainingMinutes}m)
             </span>
           ` : `
             <span style="font-size: 12px; font-weight: 800; padding: 2px 7px; border-radius: 4px; background:var(--admin-surface-subtle, rgba(255,255,255,0.06)); color:var(--admin-text-main, #cbd5e1); border:1px solid var(--admin-border-subtle, rgba(255,255,255,0.12));">
@@ -2585,8 +2586,19 @@ function openThemeSessionModal(container, theme, mode, context, themesData = [])
     }
   }
 
-  let _selectedAnswerModeWords = wordsModuleSelect ? wordsModuleSelect.value : 'written';
-  let _selectedAnswerModePhrases = phrasesModuleSelect ? phrasesModuleSelect.value : 'multiple_choice';
+  let _selectedAnswerModeWords = (mode === 'remedial' && isCecVocabularyTest(activeModalTheme.examTest || activeModalTheme.wordsTest))
+    ? 'spoken'
+    : (wordsModuleSelect ? wordsModuleSelect.value : 'written');
+  let _selectedAnswerModePhrases = (mode === 'remedial' && isCecVocabularyTest(activeModalTheme.examTest || activeModalTheme.phrasesTest))
+    ? 'spoken'
+    : (phrasesModuleSelect ? phrasesModuleSelect.value : 'multiple_choice');
+  if (mode === 'remedial' && isCecVocabularyTest(activeModalTheme.examTest || activeModalTheme.wordsTest)) {
+    if (wordsModuleSelect) wordsModuleSelect.value = 'spoken';
+    if (phrasesModuleSelect) phrasesModuleSelect.value = 'spoken';
+    if (durationInput && !durationInput.dataset.userSet) {
+      durationInput.value = '1440';
+    }
+  }
 
   // ── Auto-duration calculation (SSOT DECISION-063 Khusus Vocabulary Class) ────
   // Words: 10s spoken / 15s written / 10s selection
@@ -2668,7 +2680,8 @@ function openThemeSessionModal(container, theme, mode, context, themesData = [])
     }
 
     if (durationInput && !durationInput.dataset.userSet) {
-      durationInput.value = autoDur;
+      const isStrictCecRemedial = mode === 'remedial' && isCecVocabularyTest(curTheme.examTest || curTheme.wordsTest);
+      durationInput.value = isStrictCecRemedial ? 1440 : autoDur;
     }
   };
 
@@ -2681,14 +2694,15 @@ function openThemeSessionModal(container, theme, mode, context, themesData = [])
     const existingSessMode = curTheme.examTest?.payload?.test_session?.answering_mode ||
                              curTheme.wordsTest?.payload?.test_session?.answering_mode;
 
+    const isStrictCecRemedial = mode === 'remedial' && isCecVocabularyTest(curTheme.examTest || curTheme.wordsTest);
     if (wordsModuleSelect) {
-      wordsModuleSelect.value = existingSessModes?.words || existingSessMode || 'written';
+      wordsModuleSelect.value = isStrictCecRemedial ? 'spoken' : (existingSessModes?.words || existingSessMode || 'written');
     }
     if (phrasesModuleSelect) {
-      phrasesModuleSelect.value = existingSessModes?.phrases || 'multiple_choice';
+      phrasesModuleSelect.value = isStrictCecRemedial ? 'spoken' : (existingSessModes?.phrases || 'multiple_choice');
     }
-    _selectedAnswerModeWords = wordsModuleSelect ? wordsModuleSelect.value : 'written';
-    _selectedAnswerModePhrases = phrasesModuleSelect ? phrasesModuleSelect.value : 'multiple_choice';
+    _selectedAnswerModeWords = wordsModuleSelect ? wordsModuleSelect.value : (isStrictCecRemedial ? 'spoken' : 'written');
+    _selectedAnswerModePhrases = phrasesModuleSelect ? phrasesModuleSelect.value : (isStrictCecRemedial ? 'spoken' : 'multiple_choice');
 
     delete modal.dataset.modeChanged;
     if (durationInput) delete durationInput.dataset.userSet;
@@ -3114,6 +3128,8 @@ function openThemeSessionModal(container, theme, mode, context, themesData = [])
           allocatedMinutes: duration,
           allowedStudentIds: allowedStudentIds,
           isRemedial: isRemedial,
+          sessionStatus: isRemedial ? 'REMEDIAL' : 'UNLOCKED',
+          strictRemedial: Boolean(isRemedial),
           remedialStudentIds: isRemedial ? allowedStudentIds : [],
           answeringMode: targetTheme.isNonVocab ? resolvedNonVocabMode : selectedWordsMode,
           answeringModes: targetTheme.isNonVocab
@@ -3128,6 +3144,8 @@ function openThemeSessionModal(container, theme, mode, context, themesData = [])
           allocatedMinutes: duration,
           allowedStudentIds: allowedStudentIds,
           isRemedial: isRemedial,
+          sessionStatus: isRemedial ? 'REMEDIAL' : 'UNLOCKED',
+          strictRemedial: Boolean(isRemedial),
           remedialStudentIds: isRemedial ? allowedStudentIds : [],
           answeringMode: selectedWordsMode,
           answeringModes: {
@@ -3145,6 +3163,8 @@ function openThemeSessionModal(container, theme, mode, context, themesData = [])
           allocatedMinutes: duration,
           allowedStudentIds: allowedStudentIds,
           isRemedial: isRemedial,
+          sessionStatus: isRemedial ? 'REMEDIAL' : 'UNLOCKED',
+          strictRemedial: Boolean(isRemedial),
           remedialStudentIds: isRemedial ? allowedStudentIds : [],
           answeringMode: selectedPhrasesMode,
           answeringModes: {
@@ -3379,7 +3399,7 @@ function openThemeLateModal(container, theme, context) {
           candidateTests.push(t);
         }
       });
-      const unlockedTests = candidateTests.filter(t => t.payload?.test_session?.status === 'UNLOCKED');
+      const unlockedTests = candidateTests.filter(t => t.payload?.test_session?.status === 'UNLOCKED' || t.payload?.test_session?.status === 'REMEDIAL');
       const targets = unlockedTests.length > 0 ? unlockedTests : candidateTests.slice(0, 1);
 
       const promises = targets.map(t => addLateStudentsToSession({

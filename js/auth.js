@@ -433,7 +433,7 @@ import { fetchInstitutions, fetchPrograms, fetchBatches, fetchStudentsByProgram,
     // --- Restore saved login (Remember Me) ---
     async function restoreSavedLogin() {
       const saved = getSavedLogin();
-      if (!saved || !rememberEnabled) {
+      if (!saved) {
         await loadInstitutions();
         return;
       }
@@ -466,7 +466,6 @@ import { fetchInstitutions, fetchPrograms, fetchBatches, fetchStudentsByProgram,
       collapseSection('sec-student', saved.studentName || state.studentName, 'step-num-4');
       document.getElementById('pin-welcome-text').textContent = 'Enter your 4-digit PIN.';
       unlockSection('sec-pin');
-      if (clearLinkEl) clearLinkEl.classList.add('visible');
       setTimeout(() => document.getElementById('pin-0').focus(), 300);
     }
 

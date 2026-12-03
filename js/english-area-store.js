@@ -169,6 +169,8 @@ function mergeIntoAggregateRow(existingAgg, nextRow) {
   };
 }
 
+const _ledgerInFlight = new Map();
+
 export async function fetchEnglishAreaLedger({ batchId = null, step = null, force = false } = {}) {
   const now = Date.now();
   const cleanBatchId = batchId ? String(batchId).trim() : '';
@@ -186,7 +188,12 @@ export async function fetchEnglishAreaLedger({ batchId = null, step = null, forc
     }
   }
 
-  const sb = await getSupabase();
+  if (!force && _ledgerInFlight.has(scopeKey)) {
+    return _ledgerInFlight.get(scopeKey);
+  }
+
+  const runFetch = (async () => {
+    const sb = await getSupabase();
   let rows = [];
   if (cleanBatchId && cleanStep) {
     const { data, error } = await sb
@@ -257,6 +264,16 @@ export async function fetchEnglishAreaLedger({ batchId = null, step = null, forc
     _scopedCache.set(scopeKey, { at: Date.now(), map: resultMap, stepMaps });
   }
   return { configured: true, map: resultMap, stepMaps };
+  })();
+
+  if (!force) {
+    _ledgerInFlight.set(scopeKey, runFetch);
+  }
+  try {
+    return await runFetch;
+  } finally {
+    _ledgerInFlight.delete(scopeKey);
+  }
 }
 
 async function resolveStudentBatchAndStep(sb, rowObj) {

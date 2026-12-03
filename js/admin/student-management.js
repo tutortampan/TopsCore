@@ -182,11 +182,19 @@ async function prefetchStudentPhotos(studentRows = []) {
   try {
     const sb = await getSupabase();
     const CHUNK = 40;
+    const chunks = [];
     for (let i = 0; i < uniqueIds.length; i += CHUNK) {
-      const batchIds = uniqueIds.slice(i, i + CHUNK);
-      const { data } = await sb.from('students').select('id, photo_url').in('id', batchIds);
+      chunks.push(uniqueIds.slice(i, i + CHUNK));
+    }
+    const chunkResults = await Promise.all(
+      chunks.map(batchIds =>
+        sb.from('students').select('id, photo_url').in('id', batchIds).catch(() => ({ data: [] }))
+      )
+    );
+    chunks.forEach((batchIds, idx) => {
+      const data = chunkResults[idx]?.data || [];
       const foundIds = new Set();
-      (data || []).forEach((st) => {
+      data.forEach((st) => {
         foundIds.add(st.id);
         setCachedStudentPhoto(st.id, st.photo_url || '');
       });
@@ -195,7 +203,7 @@ async function prefetchStudentPhotos(studentRows = []) {
           _photoMemCache.set(id, '');
         }
       });
-    }
+    });
   } catch (err) {
     console.warn('Prefetch student photos skipped:', err?.message || err);
   } finally {
@@ -267,11 +275,19 @@ async function hydrateVisibleStudentPhotos(container, rows = []) {
     const sb = await getSupabase();
     const CHUNK = 40;
     let hydrateIdx = 0;
+    const chunks = [];
     for (let i = 0; i < uniqueMissing.length; i += CHUNK) {
-      const batchIds = uniqueMissing.slice(i, i + CHUNK);
-      const { data } = await sb.from('students').select('id, photo_url').in('id', batchIds);
+      chunks.push(uniqueMissing.slice(i, i + CHUNK));
+    }
+    const chunkResults = await Promise.all(
+      chunks.map(batchIds =>
+        sb.from('students').select('id, photo_url').in('id', batchIds).catch(() => ({ data: [] }))
+      )
+    );
+    chunks.forEach((batchIds, idx) => {
+      const data = chunkResults[idx]?.data || [];
       const foundIds = new Set();
-      (data || []).forEach((st) => {
+      data.forEach((st) => {
         foundIds.add(st.id);
         const url = st.photo_url || '';
         setCachedStudentPhoto(st.id, url);
@@ -286,7 +302,7 @@ async function hydrateVisibleStudentPhotos(container, rows = []) {
           _photoMemCache.set(id, '');
         }
       });
-    }
+    });
   } catch (err) {
     console.warn('Visible student photo hydration skipped:', err?.message || err);
   } finally {
@@ -610,7 +626,20 @@ export async function renderStudents(area, options = {}) {
   let allFinalExams = [];
   let finesDebtMap = new Map();
   if (studentIds.length > 0) {
-    const [attRes, progRes, sbSaaRes, sfeRes, sheetsDebtMap] = await Promise.all([
+    const grpMap = new Map();
+    activeCohortRows.forEach(st => {
+      const inst = String(st.institutions?.code || st.institutions?.name || 'CEC').toUpperCase().includes('TOP') ? 'TOP' : 'CEC';
+      const prog = st.programs?.name || (inst === 'CEC' ? 'Camp' : 'General');
+      const batch = st.batches?.name || '';
+      if (!batch) return;
+      const k = `${inst}::${prog}::${batch}`;
+      if (!grpMap.has(k)) grpMap.set(k, { institution: inst, program: prog, batch, studentIds: [] });
+      grpMap.get(k).studentIds.push(st.id);
+    });
+    const batchGroups = Array.from(grpMap.values());
+    const shouldPrefetchSheetsGrades = batchGroups.length > 0 && batchGroups.length <= 3;
+
+    const [attRes, progRes, sbSaaRes, sfeRes, sheetsDebtMap, , prefetchedSheetsRes] = await Promise.all([
       fetchInStudentChunks(
         'attempts',
         'id, student_id, test_id, status, score, total_questions, percentage, effective_score, created_at, is_remedial_unlocked, is_forgiven, forgiven_reason, forgiven_by, forgiven_at, is_remedial, tests(test_type, title, class_id)'
@@ -628,23 +657,17 @@ export async function renderStudents(area, options = {}) {
         'id, student_id, batch_id, exam_date, examiner_name, examiner_fluency, examiner_pronunciation, examiner_idea, examiner_grammar, examiner_total, tutor_name, tutor_fluency, tutor_pronunciation, tutor_grammar, tutor_comprehension, tutor_total, practice_score, practice_predicate, speaking_score, speaking_predicate, vocab_score, vocab_predicate, pronunciation_score, pronunciation_predicate, grammar_score, grammar_predicate, final_score, certificate_predicate, certificate_nis, certificate_month, certificate_year, status, notes'
       ),
       getStudentEnglishAreaDebtMap(),
-      prefetchStudentPhotos(prefetchPhotoRows).catch(() => {})
+      prefetchStudentPhotos(prefetchPhotoRows).catch(() => {}),
+      shouldPrefetchSheetsGrades
+        ? syncToSheets('getGrades', { batchGroups, studentIds, allSteps: true }).catch(() => null)
+        : Promise.resolve(null)
     ]);
     let saaRes = [];
     // Fetch Google Sheets grades when Supabase has no records OR when viewing a focused batch cohort (<= 3 batches)
     // so manual/migrated Sheets columns (e.g. Basic EX-1) always stay in sync with Class Gradebook.
-    const grpMap = new Map();
-    activeCohortRows.forEach(st => {
-      const inst = String(st.institutions?.code || st.institutions?.name || 'CEC').toUpperCase().includes('TOP') ? 'TOP' : 'CEC';
-      const prog = st.programs?.name || (inst === 'CEC' ? 'Camp' : 'General');
-      const batch = st.batches?.name || '';
-      if (!batch) return;
-      const k = `${inst}::${prog}::${batch}`;
-      if (!grpMap.has(k)) grpMap.set(k, { institution: inst, program: prog, batch, studentIds: [] });
-      grpMap.get(k).studentIds.push(st.id);
-    });
-    const batchGroups = Array.from(grpMap.values());
-    if (batchGroups.length > 0 && (!sbSaaRes || sbSaaRes.length === 0 || batchGroups.length <= 3)) {
+    if (shouldPrefetchSheetsGrades) {
+      saaRes = Array.isArray(prefetchedSheetsRes?.rows) ? prefetchedSheetsRes.rows.map(normalizeSheetsGradeRow) : [];
+    } else if (batchGroups.length > 0 && (!sbSaaRes || sbSaaRes.length === 0)) {
       const r = await syncToSheets('getGrades', { batchGroups, studentIds, allSteps: true }).catch(() => null);
       saaRes = Array.isArray(r?.rows) ? r.rows.map(normalizeSheetsGradeRow) : [];
     }

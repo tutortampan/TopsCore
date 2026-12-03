@@ -23,6 +23,7 @@ import {
   fetchFullStudentProfile,
   fetchActiveTestSession,
   fetchClassTestSettings,
+  getRemedialCooldownStatus,
   fetchBatchScheduleMap,
   getBatchScheduleConfig
 } from './api.js?v=20261127_v689';
@@ -51,7 +52,8 @@ import {
       resolveTaskRepTargets,
       isWordsOnlyTestOrClass,
       resolveTestCapabilities,
-      resolveUnifiedExamAttemptBreakdown
+      resolveUnifiedExamAttemptBreakdown,
+      resolveVocabExamThemeCapacities
     } from './grading.js?v=20261127_v692';
     import { INDONESIA_REGIONS, formatProvinceName, formatCityDistrict, formatDistrictName, formatVillageName } from './indonesia-regions.js?v=20261117_v547';
     import { getSvgIcon } from './svg-icons.js?v=20261114_v487';
@@ -1623,9 +1625,11 @@ import {
         const totalQ = Number(att?.total_questions || 0);
         const correctCount = Number(att?.correct_count || att?.score || 0);
         if (isEx) {
-          if (totalQ > 0 && totalQ <= 50) return 'phrases';
-          if (totalQ > 50) return 'words';
-          if (correctCount > 0 && correctCount <= 40) return 'phrases';
+          const { expW, expP } = resolveVocabExamThemeCapacities(tObj, att);
+          if (totalQ > expW) return null;
+          if (totalQ > 0 && totalQ <= Math.max(50, expP)) return 'phrases';
+          if (totalQ > Math.max(50, expP)) return 'words';
+          if (correctCount > 0 && correctCount <= expP) return 'phrases';
           return 'words';
         }
         if (totalQ > 0 && totalQ <= 20) return 'phrases';
@@ -1671,24 +1675,25 @@ import {
           const tObj = allTestsMap[aid];
           const isUni = resolveTestCapabilities(tObj, validClass).isUnified;
           const tMin = Number(tObj?.minimum_required_score) || Number(tObj?.payload?.min_score) || minScore;
-          const isPassing = a.is_forgiven || pct >= tMin || (isRemedialByTest[aid] && pct >= 60);
+          const isPassing = a.is_forgiven || a.is_passed === true || pct >= tMin || (isRemedialByTest[aid] && pct >= 60);
 
           if (isUni) {
             if (isExam(tObj)) {
               const isRemAtt = Boolean(a.is_remedial_unlocked || a.is_remedial || isRemedialByTest[aid]);
               const { wordsPct, phrasesPct } = resolveUnifiedExamAttemptBreakdown(a, {
+                test: tObj,
                 isRemedialOverride: isRemAtt,
                 sectionHint: getAttemptSection(a)
               });
               if (wordsPct != null) {
                 if (wordsBestByTest[aid] == null || wordsPct > wordsBestByTest[aid]) wordsBestByTest[aid] = wordsPct;
-                if (a.is_forgiven || wordsPct >= tMin || (isRemAtt && wordsPct >= 60)) {
+                if (a.is_forgiven || a.is_passed === true || wordsPct >= tMin || (isRemAtt && wordsPct >= 60)) {
                   wordsPassCountByTest[aid] = (wordsPassCountByTest[aid] || 0) + 1;
                 }
               }
               if (phrasesPct != null) {
                 if (phrasesBestByTest[aid] == null || phrasesPct > phrasesBestByTest[aid]) phrasesBestByTest[aid] = phrasesPct;
-                if (a.is_forgiven || phrasesPct >= tMin || (isRemAtt && phrasesPct >= 60)) {
+                if (a.is_forgiven || a.is_passed === true || phrasesPct >= tMin || (isRemAtt && phrasesPct >= 60)) {
                   phrasesPassCountByTest[aid] = (phrasesPassCountByTest[aid] || 0) + 1;
                 }
               }
@@ -1764,7 +1769,7 @@ import {
         if (isPretest(t)) return bestMap[t.id] != null;
         if (isNoRepetitionTest(t)) {
           const req = Number(t.minimum_required_score) || Number(t.payload?.min_score) || 60;
-          return bestMap[t.id] != null && bestMap[t.id] >= req;
+          return (passCountByTest[t.id] || 0) >= 1 || (bestMap[t.id] != null && bestMap[t.id] >= req);
         }
         const { isUnified: isUni, wordsTarget: wT, phrasesTarget: pT, maxTarget: mT } = resolveTestCapabilities(t, validClass, { taskRepetitions: targetReps });
         if (isExam(t)) {
@@ -1772,12 +1777,12 @@ import {
           if (isUni) {
             const wScore = wordsBestByTest[t.id];
             const pScore = phrasesBestByTest[t.id];
-            if (wScore == null || pScore == null) return false;
-            return (wScore >= req && pScore >= req) || (isRemedialByTest[t.id] && wScore >= 60 && pScore >= 60);
+            const wOk = (wordsPassCountByTest[t.id] || 0) >= 1 || (wScore != null && (wScore >= req || (isRemedialByTest[t.id] && wScore >= 60)));
+            const pOk = (phrasesPassCountByTest[t.id] || 0) >= 1 || (pScore != null && (pScore >= req || (isRemedialByTest[t.id] && pScore >= 60)));
+            return wOk && pOk;
           }
           const score = bestMap[t.id];
-          if (score == null) return false;
-          return score >= req || (isRemedialByTest[t.id] && score >= 60);
+          return (passCountByTest[t.id] || 0) >= 1 || (score != null && (score >= req || (isRemedialByTest[t.id] && score >= 60)));
         } else {
           // Task: Strictly requires dynamic per-component passes (supports 7x7, 5x5, 3x6, 5x4, 1x1, etc.)
           if (isUni) {
@@ -1842,12 +1847,13 @@ import {
       let nextAssignment = null;
       const visitedPairIds = new Set();
 
-      // Prioritize any currently UNLOCKED & whitelisted live exam whose prerequisite is met
+      // Prioritize any currently UNLOCKED or REMEDIAL & whitelisted live exam whose prerequisite is met
       const isLiveUnlockedForMe = (t) => {
         if (!t || !isExam(t)) return false;
         const sess = t.payload?.test_session;
-        if (!sess || sess.status !== 'UNLOCKED') return false;
+        if (!sess || (sess.status !== 'UNLOCKED' && sess.status !== 'REMEDIAL')) return false;
         if (sess.auto_close_at && new Date(sess.auto_close_at) <= new Date()) return false;
+        if (sess.status === 'REMEDIAL' && isTestPassed(t)) return false;
         const allowedIds = Array.isArray(sess.allowed_student_ids) ? sess.allowed_student_ids : [];
         if (allowedIds.length > 0 && !allowedIds.includes(session.student_id)) return false;
         if (t.prerequisite_test_id) {
@@ -1928,6 +1934,7 @@ import {
       if (!published || published.length === 0) {
         container.onclick = null;
         container.style.cursor = 'default';
+        container.classList.remove('is-exam-list-card');
         container.classList.add('is-banner-card');
         container.innerHTML = `
           <div class="next-test-left next-asm-left">
@@ -1941,6 +1948,7 @@ import {
       if (!nextAssignment) {
         container.onclick = null;
         container.style.cursor = 'default';
+        container.classList.remove('is-exam-list-card');
         container.classList.add('is-banner-card');
         container.innerHTML = `
           <div class="next-test-left next-asm-left">
@@ -1952,17 +1960,18 @@ import {
         return;
       }
 
-      container.classList.remove('is-banner-card');
+      container.classList.remove('is-banner-card', 'is-exam-list-card');
       container.style.cursor = '';
 
       const activeTestItem = nextAssignment.primaryTest;
       const isTest = nextAssignment.isExam;
 
-      // Selected Icons: 1A (Solid Yellow Padlock), 2B (Red Rotate Undo), 3C (Green Circle Play), 4D (White Forward Arrow)
-      const ICON_1A_YELLOW_LOCK = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M7 10V7a5 5 0 0 1 10 0v3" stroke="var(--grade-c)" stroke-width="2.6" stroke-linecap="round"/><rect x="4.5" y="10" width="15" height="11.5" rx="3" fill="var(--grade-c)" stroke="rgba(var(--grade-c-rgb),0.8)" stroke-width="1"/><circle cx="12" cy="14.8" r="1.5" fill="#713f12"/><path d="M12 15.5v2.2" stroke="#713f12" stroke-width="1.6" stroke-linecap="round"/></svg>';
+      // Option 2 Solid Gradient Icons: Red Padlock (Locked), Green Play (Normal Exam), Yellow Bolt (Strict Remedial), White Arrow (Task)
+      const ICON_RED_STOP     = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none"><rect x="5" y="11" width="14" height="10" rx="2.5" fill="#ffffff"/><path d="M8 11V7a4 4 0 0 1 8 0v4" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round"/><circle cx="12" cy="16" r="1.4" fill="#b91c1c"/></svg>';
       const ICON_2B_RED_RETAKE  = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>';
-      const ICON_3C_GREEN_PLAY  = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8" fill="#ffffff"/></svg>';
-      const ICON_4D_WHITE_ARROW_RIGHT = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>';
+      const ICON_3C_GREEN_PLAY  = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none"><polygon points="7 4 20 12 7 20 7 4" fill="#ffffff" stroke="#ffffff" stroke-width="1.5" stroke-linejoin="round"/></svg>';
+      const ICON_YELLOW_REMEDIAL = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none"><polygon points="13 2 4 14 11 14 10 22 20 10 13 10 13 2" fill="#0f172a" stroke="#0f172a" stroke-width="1.2" stroke-linejoin="round"/></svg>';
+      const ICON_4D_WHITE_ARROW_RIGHT = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>';
 
       // Resolve authentic test title per SSOT (AGENTS.md § 2.6 / DECISION-056)
       const displayItem = nextAssignment.isPair ? nextAssignment.wordsTest : activeTestItem;
@@ -2146,32 +2155,35 @@ import {
           const reqMin = Number(activeTestItem.minimum_required_score) || Number(activeTestItem.payload?.min_score) || 60;
 
           const renderExamCompStatus = (pct) => {
-            if (pct > 0) {
-              const clr = typeof getGradeColorByScore === 'function' ? getGradeColorByScore(pct, { passThreshold: reqMin }) : (pct >= reqMin ? 'var(--grade-c)' : 'var(--grade-d)');
-              const isPassed = pct >= reqMin;
-              return `<span style="display:inline-flex; align-items:center; gap:4px; font-size:12px; font-weight:700; color:${clr};">Best: ${Math.round(pct)}% ${isPassed ? '✓' : ''}</span>`;
-            }
-            return `<span style="display:inline-flex; align-items:center; gap:4px; font-size:12px; font-weight:600; color:#94a3b8;">Not Taken Yet <span style="color:#64748b; font-size:12px;">(Passing: ${reqMin}%)</span></span>`;
+            const safePct = Math.round(Number(pct) || 0);
+            const clr = typeof getGradeColorByScore === 'function'
+              ? getGradeColorByScore(safePct, { passThreshold: reqMin })
+              : (safePct >= reqMin ? 'var(--grade-c)' : 'var(--grade-d)');
+            const isPassed = safePct >= reqMin;
+            return `<span style="display:inline-flex; align-items:center; gap:10px; font-size:12px; white-space:nowrap;">
+              <span style="color:#94a3b8; font-weight:600; min-width:56px;">Min: ${reqMin}%</span>
+              <span style="color:${clr}; font-weight:800;">Best: ${safePct}% ${isPassed ? '✓' : ''}</span>
+            </span>`;
           };
 
           if (hasExamPhrasesComp) {
             subIndicatorHtml = `
-              <div class="exam-status-double-deck" style="display:flex; flex-direction:column; gap:4px; margin:0;">
-                <div class="exam-status-row" style="display:flex; align-items:center; gap:8px;">
-                  <span class="rainbow-pass-label" style="display:inline-block; width:26px; min-width:26px; max-width:26px; font-size: 12px; font-weight:800; color:var(--quad-c); letter-spacing:0.04em; text-transform:uppercase;">WRD</span>
+              <div class="exam-status-double-deck" style="display:flex; flex-direction:column; gap:6px; margin:0;">
+                <div class="exam-status-row" style="display:flex; align-items:center; gap:10px;">
+                  <span class="rainbow-pass-label" style="display:inline-block; width:68px; min-width:68px; max-width:68px; font-size: 12px; font-weight:800; color:#e2e8f0; letter-spacing:0.04em; text-transform:uppercase;">WORDS</span>
                   ${renderExamCompStatus(wBestPct)}
                 </div>
-                <div class="exam-status-row" style="display:flex; align-items:center; gap:8px;">
-                  <span class="rainbow-pass-label" style="display:inline-block; width:26px; min-width:26px; max-width:26px; font-size: 12px; font-weight:800; color:var(--quad-b); letter-spacing:0.04em; text-transform:uppercase;">PHR</span>
+                <div class="exam-status-row" style="display:flex; align-items:center; gap:10px;">
+                  <span class="rainbow-pass-label" style="display:inline-block; width:68px; min-width:68px; max-width:68px; font-size: 12px; font-weight:800; color:#e2e8f0; letter-spacing:0.04em; text-transform:uppercase;">PHRASES</span>
                   ${renderExamCompStatus(pBestPct)}
                 </div>
               </div>
             `;
           } else {
             subIndicatorHtml = `
-              <div class="exam-status-single-deck" style="display:flex; flex-direction:column; gap:4px; margin:0;">
-                <div class="exam-status-row" style="display:flex; align-items:center; gap:8px;">
-                  <span class="rainbow-pass-label" style="display:inline-block; width:26px; min-width:26px; max-width:26px; font-size: 12px; font-weight:800; color:var(--quad-c); letter-spacing:0.04em; text-transform:uppercase;">WRD</span>
+              <div class="exam-status-single-deck" style="display:flex; flex-direction:column; gap:6px; margin:0;">
+                <div class="exam-status-row" style="display:flex; align-items:center; gap:10px;">
+                  <span class="rainbow-pass-label" style="display:inline-block; width:68px; min-width:68px; max-width:68px; font-size: 12px; font-weight:800; color:#e2e8f0; letter-spacing:0.04em; text-transform:uppercase;">WORDS</span>
                   ${renderExamCompStatus(wBestPct)}
                 </div>
               </div>
@@ -2191,7 +2203,15 @@ import {
         if (isUnlocked && isWhitelisted) {
           const isFlexible = String(activeTestItem?.schedule_mode || '').toLowerCase() === 'flexible';
           const remMin = activeSession?.remaining_minutes || 40;
-          const playTitle = isAlumni ? 'Start Exam (Alumni Universal Access)' : (isFlexible ? 'Start Exam' : `Start Exam (${remMin}m left)`);
+          const isRemedialSess = activeSession?.status === 'REMEDIAL' || activeSession?.is_remedial === true;
+          const playTitle = isAlumni
+            ? 'Start Exam (Alumni Universal Access)'
+            : (isRemedialSess
+                ? `Start Remedial (${remMin}m left)`
+                : (isFlexible ? 'Start Exam' : `Start Exam (${remMin}m left)`));
+          const btnClass = isRemedialSess ? 'is-exam-remedial' : 'is-exam-play';
+          const btnIcon = isRemedialSess ? ICON_YELLOW_REMEDIAL : ICON_3C_GREEN_PLAY;
+          const btnLabel = isRemedialSess ? 'REMED' : 'START';
           container.innerHTML = `
             <div class="next-test-header-bar">
               ${formatNextTestTitleHtml(displayTitle)}
@@ -2201,8 +2221,9 @@ import {
                 ${subIndicatorHtml}
               </div>
               <div class="next-test-col-right" title="${playTitle}">
-                <button type="button" class="next-test-go-btn next-asm-go-btn is-exam-play">
-                  ${ICON_3C_GREEN_PLAY}
+                <button type="button" class="next-test-go-btn next-asm-go-btn ${btnClass}">
+                  ${btnIcon}
+                  <span class="hero-btn-label">${btnLabel}</span>
                 </button>
               </div>
             </div>
@@ -2243,9 +2264,10 @@ import {
               <div class="next-test-col-left">
                 ${subIndicatorHtml}
               </div>
-              <div class="next-test-col-right" title="Waiting for Tutor to unlock Exam">
+              <div class="next-test-col-right" title="Exam Locked — Not Accessible Yet">
                 <span class="next-test-status-icon next-asm-status-icon is-exam-lock">
-                  ${ICON_1A_YELLOW_LOCK}
+                  ${ICON_RED_STOP}
+                  <span class="hero-btn-label">LOCKED</span>
                 </span>
               </div>
             </div>
@@ -2428,9 +2450,11 @@ import {
       if (typeof updateDockTabsVisibility === 'function') {
         updateDockTabsVisibility();
       }
-      await renderNextAssignmentHero(window._allTests, window._allAttempts, window._activeClasses || window._loadedClasses);
-      await computeOverallStats(window._allAttempts, window._allTests);
-      await loadBatchLeaderboard();
+      await Promise.all([
+        renderNextAssignmentHero(window._allTests, window._allAttempts, window._activeClasses || window._loadedClasses),
+        computeOverallStats(window._allAttempts, window._allTests),
+        loadBatchLeaderboard()
+      ]);
       if (typeof renderStudentAttendanceMatrix === 'function') {
         renderStudentAttendanceMatrix(true);
       }
@@ -2460,15 +2484,79 @@ import {
         window._candidateClassId = window._selectedClassId;
       }
 
-      // Sort classes in modal: highest level first (descending), then alphabetical
-      const sortedClasses = [...(activeClasses || [])].sort((a, b) => {
+      const availableLevels = [...new Set(
+        (activeClasses || [])
+          .map(c => c.levels?.level_number)
+          .filter(lvl => lvl != null && lvl > 0)
+      )].sort((a, b) => a - b);
+
+      const studentLevelNum = session?.level_number != null ? Number(session.level_number) : null;
+      let activeLobbyLevel = window._lobbySelectedLevel;
+      if (availableLevels.length > 0) {
+        if (activeLobbyLevel == null || !availableLevels.includes(activeLobbyLevel)) {
+          if (studentLevelNum != null && availableLevels.includes(studentLevelNum)) {
+            activeLobbyLevel = studentLevelNum;
+          } else {
+            activeLobbyLevel = availableLevels[availableLevels.length - 1];
+          }
+          window._lobbySelectedLevel = activeLobbyLevel;
+        }
+      } else {
+        activeLobbyLevel = null;
+      }
+
+      const levelTabsEl = document.getElementById('classes-selector-level-tabs');
+      if (levelTabsEl) {
+        if (availableLevels.length > 1) {
+          levelTabsEl.classList.remove('hidden');
+          levelTabsEl.innerHTML = availableLevels.map(lvl => {
+            const isTabActive = lvl === activeLobbyLevel;
+            return `<button type="button" class="classes-selector-level-tab ${isTabActive ? 'active' : ''}" data-level="${lvl}">STEP ${lvl}</button>`;
+          }).join('');
+          levelTabsEl.querySelectorAll('.classes-selector-level-tab').forEach(btn => {
+            btn.addEventListener('click', () => {
+              const lvl = Number(btn.dataset.level);
+              if (Number.isFinite(lvl) && lvl !== window._lobbySelectedLevel) {
+                window._lobbySelectedLevel = lvl;
+                populateClassesSelectorModal(window._activeClasses);
+              }
+            });
+          });
+        } else {
+          levelTabsEl.classList.add('hidden');
+          levelTabsEl.innerHTML = '';
+        }
+      }
+
+      const filteredClasses = (availableLevels.length > 1 && activeLobbyLevel != null)
+        ? (activeClasses || []).filter(c => c.levels?.level_number === activeLobbyLevel || c.levels?.level_number == null)
+        : (activeClasses || []);
+
+      // Sort classes according to Grade Table column order:
+      // 1. Vocabulary -> 2. Storytelling -> 3. Grammar -> 4. Speaking -> 5. 5th Class (Basic English / GFS / Pronunciation)
+      const getGradeTableOrder = (c) => {
+        const n = (c?.name || '').toLowerCase();
+        const code = (c?.code || '').toLowerCase();
+        if (/\b(vocab|vocabulary)\b/.test(n) || /-(?:[0-9]*vcb|vocab)\b/.test(code)) return 1;
+        if (/\b(storytelling|story)\b/.test(n) || /-(?:[0-9]*stt|story)\b/.test(code)) return 2;
+        if (/\bgrammar\s*for\s*speaking\b/.test(n) || /-(?:[0-9]*gfs|gfors)\b/.test(code)) return 5;
+        if (/\bgrammar\b/.test(n) || /-(?:[0-9]*grm|gram)\b/.test(code)) return 3;
+        if (/\b(speaking|public\s*speaking)\b/.test(n) || /-(?:[0-9]*spk|speak)\b/.test(code)) return 4;
+        if (/\b(basic\s*english|basic|pronunciation)\b/.test(n) || /-(?:[0-9]*bas|basic|bsc|prn|pron|pronc)\b/.test(code)) return 5;
+        return 99;
+      };
+
+      const sortedClasses = [...filteredClasses].sort((a, b) => {
         const lvlA = a.levels?.level_number != null ? a.levels.level_number : 0;
         const lvlB = b.levels?.level_number != null ? b.levels.level_number : 0;
         if (lvlB !== lvlA) return lvlB - lvlA;
+        const ordA = getGradeTableOrder(a);
+        const ordB = getGradeTableOrder(b);
+        if (ordA !== ordB) return ordA - ordB;
         return (a.name || '').localeCompare(b.name || '');
       });
 
-      const CHECKMARK_ICON = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block; vertical-align:middle;"><polyline points="20 6 9 17 4 12"/></svg>';
+      const CHECKMARK_ICON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block; vertical-align:middle;"><polyline points="20 6 9 17 4 12"/></svg>';
 
       let html = '';
       sortedClasses.forEach(c => {
@@ -2478,6 +2566,9 @@ import {
         const isCompletedClass = Boolean(c._isCompleted || pct === 100);
         const scoreColor = isCompletedClass ? '#94a3b8' : (typeof getGradeColorByScore === 'function' ? getGradeColorByScore(pct) : '#38bdf8');
         const scoreText = isCompletedClass ? CHECKMARK_ICON : `${pct}%`;
+        const predicateText = typeof getAchievementStatus === 'function'
+          ? getAchievementStatus(null, pct, true)
+          : (pct >= 100 ? 'PERFECT' : pct >= 87 ? 'EXCELLENT' : pct >= 74 ? 'VERY GOOD' : pct >= 60 ? 'GOOD' : pct >= 30 ? 'ENOUGH' : 'LESS');
 
         html += `
           <div class="classes-selector-item ${isSelected ? 'selected' : ''}" data-cid="${c.id}" role="button" tabindex="0">
@@ -2489,7 +2580,10 @@ import {
                 <div class="classes-selector-item-name">${escapeHtml(c.name)}</div>
               </div>
             </div>
-            <div class="classes-selector-item-pct" style="color: ${scoreColor};">${scoreText}</div>
+            <div class="classes-selector-item-right" style="color: ${scoreColor};">
+              <span class="classes-selector-item-predicate">${escapeHtml(predicateText)}</span>
+              <span class="classes-selector-item-pct">${scoreText}</span>
+            </div>
           </div>
         `;
       });
@@ -2505,6 +2599,7 @@ import {
 
       const openSelectorModal = () => {
         window._candidateClassId = window._selectedClassId;
+        window._lobbySelectedLevel = null;
         populateClassesSelectorModal(window._activeClasses);
         document.getElementById('classes-selector-modal')?.classList.remove('hidden');
         try { window.location.hash = '#select-class'; } catch (_) {}
@@ -2690,10 +2785,10 @@ import {
           if (confirmBtn) {
             confirmBtn.classList.remove('btn-words', 'btn-phrases');
             if (selectedPart === 'words') {
-              confirmBtn.innerHTML = `START ${data.isExam ? 'WRD EXAM' : 'WRD'} &rarr;`;
+              confirmBtn.innerHTML = `START ${data.isExam ? 'WORDS EXAM' : 'WORDS'} &rarr;`;
               confirmBtn.disabled = false;
             } else if (selectedPart === 'phrases') {
-              confirmBtn.innerHTML = `START ${data.isExam ? 'PHR EXAM' : 'PHR'} &rarr;`;
+              confirmBtn.innerHTML = `START ${data.isExam ? 'PHRASES EXAM' : 'PHRASES'} &rarr;`;
               confirmBtn.disabled = false;
             } else {
               confirmBtn.textContent = 'SELECT COMPONENT';
@@ -2717,19 +2812,16 @@ import {
         // Populate Words Card
         if (data.wordsTestId) {
           wordsCard.style.display = 'flex';
-          if (wordsTitle) wordsTitle.textContent = data.isExam ? 'WRD EXAM' : 'WRD';
+          if (wordsTitle) wordsTitle.textContent = data.isExam ? 'WORDS EXAM' : 'WORDS';
           if (data.isExam) {
             if (wordsPips) wordsPips.classList.add('hidden');
             if (wordsExamView) {
               wordsExamView.classList.remove('hidden');
               wordsExamView.style.display = 'flex';
-              if (data.wordsBest) {
-                const pct = Number(data.wordsBest.percentage ?? data.wordsBest.effective_score ?? 0);
-                const clr = typeof getGradeColorByScore === 'function' ? getGradeColorByScore(pct) : (pct >= 60 ? 'var(--grade-a)' : 'var(--grade-d)');
-                wordsExamView.innerHTML = `<span style="color:${clr};font-size:14px;font-weight:800;">Best: ${pct.toFixed(0)}% ${pct >= 60 ? '✓' : ''}</span>`;
-              } else {
-                wordsExamView.innerHTML = `<span style="color:var(--clr-text-3);font-size:12px;font-weight:600;">Not Taken Yet</span>`;
-              }
+              const reqMinModal = Number(data.passThreshold) || 70;
+              const pct = data.wordsBest ? Math.round(Number(data.wordsBest.percentage ?? data.wordsBest.effective_score ?? 0)) : 0;
+              const clr = typeof getGradeColorByScore === 'function' ? getGradeColorByScore(pct, { passThreshold: reqMinModal }) : (pct >= reqMinModal ? 'var(--grade-a)' : 'var(--grade-d)');
+              wordsExamView.innerHTML = `<span style="color:${clr};font-size:14px;font-weight:800;">Best: ${pct}% ${pct >= reqMinModal ? '✓' : ''}</span>`;
             }
             if (wordsStatus) wordsStatus.textContent = '';
           } else {
@@ -2754,19 +2846,16 @@ import {
         // Populate Phrases Card
         if (effectivePhrasesTestId) {
           phrasesCard.style.display = 'flex';
-          if (phrasesTitle) phrasesTitle.textContent = data.isExam ? 'PHR EXAM' : 'PHR';
+          if (phrasesTitle) phrasesTitle.textContent = data.isExam ? 'PHRASES EXAM' : 'PHRASES';
           if (data.isExam) {
             if (phrasesPips) phrasesPips.classList.add('hidden');
             if (phrasesExamView) {
               phrasesExamView.classList.remove('hidden');
               phrasesExamView.style.display = 'flex';
-              if (data.phrasesBest) {
-                const pct = Number(data.phrasesBest.percentage ?? data.phrasesBest.effective_score ?? 0);
-                const clr = typeof getGradeColorByScore === 'function' ? getGradeColorByScore(pct) : (pct >= 60 ? 'var(--grade-a)' : 'var(--grade-d)');
-                phrasesExamView.innerHTML = `<span style="color:${clr};font-size:14px;font-weight:800;">Best: ${pct.toFixed(0)}% ${pct >= 60 ? '✓' : ''}</span>`;
-              } else {
-                phrasesExamView.innerHTML = `<span style="color:var(--clr-text-3);font-size:12px;font-weight:600;">Not Taken Yet</span>`;
-              }
+              const reqMinModal = Number(data.passThreshold) || 70;
+              const pct = data.phrasesBest ? Math.round(Number(data.phrasesBest.percentage ?? data.phrasesBest.effective_score ?? 0)) : 0;
+              const clr = typeof getGradeColorByScore === 'function' ? getGradeColorByScore(pct, { passThreshold: reqMinModal }) : (pct >= reqMinModal ? 'var(--grade-a)' : 'var(--grade-d)');
+              phrasesExamView.innerHTML = `<span style="color:${clr};font-size:14px;font-weight:800;">Best: ${pct}% ${pct >= reqMinModal ? '✓' : ''}</span>`;
             }
             if (phrasesStatus) phrasesStatus.textContent = '';
           } else {
@@ -3422,9 +3511,11 @@ import {
         const totalQ = Number(att?.total_questions || 0);
         const correctCount = Number(att?.correct_count || att?.score || 0);
         if (isEx) {
-          if (totalQ > 0 && totalQ <= 50) return 'phrases';
-          if (totalQ > 50) return 'words';
-          if (correctCount > 0 && correctCount <= 40) return 'phrases';
+          const { expW, expP } = resolveVocabExamThemeCapacities(tObj, att);
+          if (totalQ > expW) return null;
+          if (totalQ > 0 && totalQ <= Math.max(50, expP)) return 'phrases';
+          if (totalQ > Math.max(50, expP)) return 'words';
+          if (correctCount > 0 && correctCount <= expP) return 'phrases';
           return 'words';
         }
         if (totalQ > 0 && totalQ <= 20) return 'phrases';
@@ -3466,13 +3557,31 @@ import {
         const isPassing = att.is_forgiven || effPct >= 50.0;
 
         if (isUni) {
-          const sec = getAttemptSection(att);
-          if (sec === 'phrases') {
-            if (phrasesBestByTest[tid] == null || effPct > (phrasesBestByTest[tid]?.effPct ?? 0)) phrasesBestByTest[tid] = { effPct, grade };
-            if (isPassing) phrasesPassCountByTest[tid] = (phrasesPassCountByTest[tid] || 0) + 1;
+          if (isExam(tObj)) {
+            const { wordsPct, phrasesPct } = resolveUnifiedExamAttemptBreakdown(att, {
+              test: tObj,
+              isRemedialOverride: isRem,
+              sectionHint: getAttemptSection(att)
+            });
+            if (wordsPct != null) {
+              const wGrade = typeof calculateGrade === 'function' ? calculateGrade(wordsPct) : grade;
+              if (wordsBestByTest[tid] == null || wordsPct > (wordsBestByTest[tid]?.effPct ?? 0)) wordsBestByTest[tid] = { effPct: wordsPct, grade: wGrade };
+              if (att.is_forgiven || wordsPct >= 50.0) wordsPassCountByTest[tid] = (wordsPassCountByTest[tid] || 0) + 1;
+            }
+            if (phrasesPct != null) {
+              const pGrade = typeof calculateGrade === 'function' ? calculateGrade(phrasesPct) : grade;
+              if (phrasesBestByTest[tid] == null || phrasesPct > (phrasesBestByTest[tid]?.effPct ?? 0)) phrasesBestByTest[tid] = { effPct: phrasesPct, grade: pGrade };
+              if (att.is_forgiven || phrasesPct >= 50.0) phrasesPassCountByTest[tid] = (phrasesPassCountByTest[tid] || 0) + 1;
+            }
           } else {
-            if (wordsBestByTest[tid] == null || effPct > (wordsBestByTest[tid]?.effPct ?? 0)) wordsBestByTest[tid] = { effPct, grade };
-            if (isPassing) wordsPassCountByTest[tid] = (wordsPassCountByTest[tid] || 0) + 1;
+            const sec = getAttemptSection(att);
+            if (sec === 'phrases') {
+              if (phrasesBestByTest[tid] == null || effPct > (phrasesBestByTest[tid]?.effPct ?? 0)) phrasesBestByTest[tid] = { effPct, grade };
+              if (isPassing) phrasesPassCountByTest[tid] = (phrasesPassCountByTest[tid] || 0) + 1;
+            } else {
+              if (wordsBestByTest[tid] == null || effPct > (wordsBestByTest[tid]?.effPct ?? 0)) wordsBestByTest[tid] = { effPct, grade };
+              if (isPassing) wordsPassCountByTest[tid] = (wordsPassCountByTest[tid] || 0) + 1;
+            }
           }
           passCountByTest[tid] = Math.min(wordsPassCountByTest[tid] || 0, phrasesPassCountByTest[tid] || 0);
         } else {
@@ -3551,23 +3660,37 @@ import {
       // Order strictly from latest completed test down to earliest
       const sortedAccessible = [...completedOnlyTests].reverse();
 
-      const isExamSessionOpen = (tObj) => {
-        if (!tObj) return false;
+      const getExamSessionBlockReason = (tObj) => {
+        if (!tObj) return 'Exam session is locked.';
         const isStandaloneExempt = isPretest(tObj) || isVocabQuiz(tObj) || tObj.payload?.is_standalone_tryout === true;
-        if (isStandaloneExempt) return true;
+        if (isStandaloneExempt) return null;
         const liveSess = tObj.payload?.test_session;
-        const isSessOpen = Boolean(liveSess && liveSess.status === 'UNLOCKED' && (!liveSess.auto_close_at || new Date(liveSess.auto_close_at) > new Date()));
+        const isSessOpen = Boolean(liveSess && (liveSess.status === 'UNLOCKED' || liveSess.status === 'REMEDIAL') && (!liveSess.auto_close_at || new Date(liveSess.auto_close_at) > new Date()));
         const allowedIds = Array.isArray(liveSess?.allowed_student_ids) ? liveSess.allowed_student_ids : [];
-        return isSessOpen && (allowedIds.length === 0 || allowedIds.includes(session?.student_id || session?.id));
+        if (!isSessOpen || (allowedIds.length > 0 && !allowedIds.includes(session?.student_id || session?.id))) {
+          return 'Exam session is locked. Please wait for the Tutor to open the session.';
+        }
+        if (liveSess.status === 'REMEDIAL') {
+          if (isTestPassed(tObj)) {
+            return 'You have already passed this exam. Remedial mode is only for students who have not passed yet.';
+          }
+          const minPass = Number(tObj.minimum_required_score) || Number(tObj.payload?.min_score) || 60;
+          const cd = getRemedialCooldownStatus(attempts || [], tObj.id, minPass);
+          if (cd.inCooldown) {
+            return `Remedial cooldown active (3 failed attempts). Please wait ${cd.remainingMinutes} minute(s) before trying again.`;
+          }
+        }
+        return null;
       };
 
       window.handleCompletedExamComponentClick = function(tId, compKey) {
         const tObj = (completedOnlyTests || []).find(item => item.id === tId);
-        if (tObj && isExamItem(tObj) && !isExamSessionOpen(tObj)) {
+        const blockMsg = tObj && isExamItem(tObj) ? getExamSessionBlockReason(tObj) : null;
+        if (blockMsg) {
           if (typeof showToast === 'function') {
-            showToast('Exam session is locked. Please wait for the Tutor to open the session.', 'warning');
+            showToast(blockMsg, 'warning');
           } else {
-            alert('Exam session is locked. Please wait for the Tutor to open the session.');
+            alert(blockMsg);
           }
           return;
         }
@@ -3577,11 +3700,12 @@ import {
       window.handleCompletedExamClick = function(tId) {
         const tObj = (completedOnlyTests || []).find(item => item.id === tId);
         if (tObj) {
-          if (isExamItem(tObj) && !isExamSessionOpen(tObj)) {
+          const blockMsg = isExamItem(tObj) ? getExamSessionBlockReason(tObj) : null;
+          if (blockMsg) {
             if (typeof showToast === 'function') {
-              showToast('Exam session is locked. Please wait for the Tutor to open the session.', 'warning');
+              showToast(blockMsg, 'warning');
             } else {
-              alert('Exam session is locked. Please wait for the Tutor to open the session.');
+              alert(blockMsg);
             }
             return;
           }
@@ -3649,6 +3773,7 @@ import {
             const isRem = Boolean(a.is_remedial_unlocked || a.is_remedial);
             const isForgiven = Boolean(a.is_forgiven);
             const { wordsPct, phrasesPct } = resolveUnifiedExamAttemptBreakdown(a, {
+              test: t,
               sectionHint: getAttemptSection(a)
             });
             if (wordsPct != null) {
@@ -3741,8 +3866,9 @@ import {
             const rawPct = parseFloat(a.effective_score != null ? a.effective_score : (a.percentage || 0));
             const isRem = Boolean(a.is_remedial_unlocked || a.is_remedial);
             const effPct = isRem ? Math.min(rawPct, 60.0) : rawPct;
-            const gr = typeof calculateGrade === 'function' ? calculateGrade(effPct, { passThreshold: tPassMin }) : (typeof getGrade === 'function' ? getGrade(effPct, { passThreshold: tPassMin }) : 'E');
-            return { effPct, grade: gr, isRem };
+            const attThresh = (a.pass_threshold_snapshot != null && !isNaN(Number(a.pass_threshold_snapshot))) ? Number(a.pass_threshold_snapshot) : tPassMin;
+            const gr = typeof calculateGrade === 'function' ? calculateGrade(effPct, { passThreshold: attThresh }) : (typeof getGrade === 'function' ? getGrade(effPct, { passThreshold: attThresh }) : 'E');
+            return { effPct, grade: gr, isRem, passThreshold: attThresh };
           };
 
           if (isUniTask) {
@@ -3789,7 +3915,7 @@ import {
               for (let i = 0; i < targetRepsCount; i++) {
                 const item = list[i];
                 if (item) {
-                  const c = typeof getGradeColorByScore === 'function' ? getGradeColorByScore(item.effPct, { passThreshold: tPassMin }) : '#94a3b8';
+                  const c = typeof getGradeColorByScore === 'function' ? getGradeColorByScore(item.effPct, { passThreshold: item.passThreshold ?? tPassMin }) : '#94a3b8';
                   const isSt = item.grade === '★' || item.grade === 'S';
                   const txt = isSt ? TOPSCORE_COLORS.TEXT_STAR : TOPSCORE_COLORS.TEXT_DARK;
                   chips += `<span class="task-mini-grade" style="background:${c}; color:${txt};" title="${label} Attempt: ${Math.round(item.effPct)}% (${item.grade})">${item.grade}</span>`;
@@ -3844,14 +3970,15 @@ import {
             if (topN.length > 0 && (!best.is_forgiven || isManualReps)) {
               const sumPct = topN.reduce((acc, curr) => acc + curr.effPct, 0);
               displayScore = Math.round(sumPct / topN.length);
-              dispGrade = typeof calculateGrade === 'function' ? calculateGrade(displayScore, { passThreshold: tPassMin }) : 'C';
+              const rowThresh = Math.min(...topN.map(x => x.passThreshold ?? tPassMin));
+              dispGrade = typeof calculateGrade === 'function' ? calculateGrade(displayScore, { passThreshold: rowThresh }) : 'C';
             }
 
             let chipsHtml = '';
             for (let i = 0; i < targetRepsCount; i++) {
               const item = topN[i];
               if (item) {
-                const c = typeof getGradeColorByScore === 'function' ? getGradeColorByScore(item.effPct, { passThreshold: tPassMin }) : '#94a3b8';
+                const c = typeof getGradeColorByScore === 'function' ? getGradeColorByScore(item.effPct, { passThreshold: item.passThreshold ?? tPassMin }) : '#94a3b8';
                 const isSt = item.grade === '★' || item.grade === 'S';
                 const txt = isSt ? TOPSCORE_COLORS.TEXT_STAR : TOPSCORE_COLORS.TEXT_DARK;
                 chipsHtml += `<span class="task-mini-grade" style="background:${c}; color:${txt};" title="Attempt: ${Math.round(item.effPct)}% (${item.grade})">${item.grade}</span>`;
@@ -3867,9 +3994,10 @@ import {
           dispGrade = 'F';
         }
 
+        const rowScorePassMin = (best?.pass_threshold_snapshot != null && !isNaN(Number(best.pass_threshold_snapshot))) ? Number(best.pass_threshold_snapshot) : tPassMin;
         const scoreColor = (dispGrade === 'F' && best.is_forgiven)
           ? (TOPSCORE_COLORS.E || '#FF0000')
-          : (typeof getGradeColorByScore === 'function' ? getGradeColorByScore(displayScore, { passThreshold: tPassMin }) : '#94a3b8');
+          : (typeof getGradeColorByScore === 'function' ? getGradeColorByScore(displayScore, { passThreshold: rowScorePassMin }) : '#94a3b8');
         const scoreRgb = parseHexRgb(scoreColor);
 
         const remSup = best.isRem ? '<sup class="asm-rem-sup" style="color:var(--grade-c);font-size:12px;font-weight:600;margin-left:1px;">R</sup>' : '';

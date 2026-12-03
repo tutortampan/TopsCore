@@ -15,7 +15,7 @@ import { getSupabase } from './supabase.js';
 import { calcAge } from './app.js?v=20261106_v160';
 import { detectClassDiscipline, calculateGrade, resolveDynamicTier } from './grading.js';
 import { upsertEnglishAreaRow, fetchEnglishAreaLedger, computeRowTotals, subscribeEnglishAreaSync } from './english-area-store.js?v=20261202_v7';
-import { renderSmartStudentName, autoFitStudentNames, getNicknameCandidateWords, updateStudentNickname, cleanStudentName } from './api.js';
+import { renderSmartStudentName, autoFitStudentNames, getNicknameCandidateWords, updateStudentNickname, cleanStudentName, setTestSessionStatus } from './api.js';
 import { getSvgIcon } from './svg-icons.js?v=20261124_01';
 import { initPWA } from './pwa.js?v=20261129_v262';
 import { syncToSheets } from './sheets-sync.js';
@@ -1682,14 +1682,18 @@ async function loadMasterData(force = false) {
       { data: batchesData },
       { data: testsData },
       { data: tutorsData },
-      { data: settingsData }
+      { data: settingsData },
+      { data: studentsData },
+      _violationsPreloadRes
     ] = await Promise.all([
       _sb.from('levels').select('id, name, level_number').order('level_number'),
       _sb.from('classes').select('id, name, code, level_id, program_id, class_levels(level_id, levels(id, name, level_number))').order('name'),
       _sb.from('batches').select('id, name, enrollment_date, program_id, current_level_id, is_active, programs(id, name, code)').order('name'),
       _sb.from('tests').select('id, title, shell_code, class_id, working_duration_minutes, test_type').order('title'),
       _sb.from('tutor_profiles').select('id, full_name, gender, birth_date, address, specialty, is_active').eq('is_active', true),
-      _sb.from('site_settings').select('key, value').in('key', ['deck_faculty_registry', 'deck_class_schedule_map', 'deck_class_tutor_map', 'deck_rooms_directory'])
+      _sb.from('site_settings').select('key, value').in('key', ['deck_faculty_registry', 'deck_class_schedule_map', 'deck_class_tutor_map', 'deck_rooms_directory']),
+      _sb.from('students').select('id, name, nickname, level_id, batch_id, is_active, program_status').eq('is_active', true).is('deleted_at', null).order('name'),
+      preloadViolationsFromCloud(force)
     ]);
 
     _levels = levelsData || [];
@@ -1791,8 +1795,7 @@ async function loadMasterData(force = false) {
       });
     }
 
-    await preloadStudentsAllLevels();
-    await preloadViolationsFromCloud(force);
+    await preloadStudentsAllLevels(studentsData || null);
   } catch (err) {
     console.warn('[TUTOR APP] Error loading master data, restoring offline cache:', err);
     const cached = loadTutorMasterCache();
@@ -1860,13 +1863,17 @@ function isStudentInActiveCecBatch(s) {
 /**
  * Preload Students for all Levels (Levels 1, 2, 3) to enable instant Grade & Fines roster inspection
  */
-async function preloadStudentsAllLevels() {
+async function preloadStudentsAllLevels(preloadedRows = null) {
   try {
-    const { data } = await _sb.from('students')
-      .select('id, name, nickname, level_id, batch_id, is_active, program_status')
-      .eq('is_active', true)
-      .is('deleted_at', null)
-      .order('name');
+    let data = preloadedRows;
+    if (!Array.isArray(data)) {
+      const res = await _sb.from('students')
+        .select('id, name, nickname, level_id, batch_id, is_active, program_status')
+        .eq('is_active', true)
+        .is('deleted_at', null)
+        .order('name');
+      data = res?.data;
+    }
     _levels.forEach(lvl => {
       if (lvl.level_number >= 1 && lvl.level_number <= 3) {
         const seenIds = new Set();
@@ -2337,6 +2344,7 @@ let _selectedTargetExamId = null;
  * Golden Standard Progressive Exam Card Controller (100% Visual & Logical Parity with Room & Dashboard)
  */
 let _tutorExamIsRemedial = false;
+let _tutorExamStatus = 'LOCKED';
 
 function openExamSelectionModal() {
   const modal = document.getElementById('modal-select-exam');
@@ -2403,18 +2411,57 @@ function openExamSelectionModal() {
   const totalStudents = _students.length;
   // Estimate readiness based on sequential rules
   const normalCount = Math.max(0, totalStudents);
-  const remedialCount = 0;
+  const currentSessStatus = String(activeTest.payload?.test_session?.status || 'LOCKED').toUpperCase();
+  _tutorExamStatus = ['LOCKED', 'UNLOCKED', 'REMEDIAL'].includes(currentSessStatus) ? currentSessStatus : 'LOCKED';
+  _tutorExamIsRemedial = _tutorExamStatus === 'REMEDIAL';
+
+  const applyExamStatus = async (nextStatus) => {
+    _tutorExamStatus = nextStatus;
+    _tutorExamIsRemedial = nextStatus === 'REMEDIAL';
+    renderCard();
+    if (!isUuid(activeTest.id)) return;
+    try {
+      const batchId = _students.find(s => isUuid(s.batch_id))?.batch_id || null;
+      const res = await setTestSessionStatus({
+        testId: activeTest.id,
+        status: nextStatus,
+        batchId
+      });
+      if (!activeTest.payload) activeTest.payload = {};
+      if (res?.session) activeTest.payload.test_session = res.session;
+      const toastMsg = nextStatus === 'REMEDIAL'
+        ? 'Exam set to REMEDIAL (Strict Home Mode active).'
+        : nextStatus === 'UNLOCKED'
+          ? 'Exam set to UNLOCKED (Class Mode active).'
+          : 'Exam set to LOCKED.';
+      showTutorToast(toastMsg, nextStatus === 'LOCKED' ? 'lock' : 'check-circle', nextStatus === 'REMEDIAL' ? 'warning' : 'success', 3000);
+    } catch (err) {
+      console.warn('[Tutor Exam Status] Failed to update status:', err);
+      showTutorToast('Failed to update exam status.', 'alert-triangle', 'error', 3000);
+    }
+  };
 
   const renderCard = () => {
+    const statusBadgeColor = _tutorExamStatus === 'REMEDIAL'
+      ? '#fbbf24'
+      : _tutorExamStatus === 'UNLOCKED'
+        ? 'var(--grade-a, #00c000)'
+        : '#ef4444';
+    const statusBadgeBg = _tutorExamStatus === 'REMEDIAL'
+      ? 'rgba(245,158,11,0.15)'
+      : _tutorExamStatus === 'UNLOCKED'
+        ? 'rgba(22,163,74,0.15)'
+        : 'rgba(239,68,68,0.15)';
+
     container.innerHTML = `
       <div class="theme-test-card-frame" style="border:1px solid rgba(255,45,135,0.4); background:#0f172a; border-radius:8px; padding:10px; display:flex; flex-direction:column; gap:10px; width:100%; box-sizing:border-box;">
-        <!-- Top Line: Theme Badge + Readiness -->
+        <!-- Top Line: Theme Badge + Current Status -->
         <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid rgba(255,255,255,0.08); padding-bottom:8px;">
           <span style="font-size: 12px; font-weight:800; color:#ff2d87; text-transform:uppercase; letter-spacing:0.04em;">
             ${themeCode} - ${topicName}
           </span>
-          <span style="font-size:12px; font-weight:800; padding:2px 8px; border-radius:4px; background:rgba(255,255,0,0.15); color:var(--grade-c, #ffff00); border:1px solid rgba(255,255,0,0.3);">
-            ${normalCount}/${totalStudents} Ready (${totalStudents > 0 ? Math.round((normalCount / totalStudents) * 100) : 0}%)
+          <span style="font-size:12px; font-weight:800; padding:2px 8px; border-radius:4px; background:${statusBadgeBg}; color:${statusBadgeColor}; border:1px solid ${statusBadgeColor};">
+            ${_tutorExamStatus} • ${normalCount}/${totalStudents}
           </span>
         </div>
 
@@ -2435,26 +2482,29 @@ function openExamSelectionModal() {
           </div>
         </div>
 
-        <!-- Mode Toggle Buttons -->
+        <!-- 3-State Exam Control (LOCKED | UNLOCKED | REMEDIAL) -->
         <div style="display:flex; gap:10px;">
-          <button type="button" id="btn-tutor-mode-normal" style="flex:1; height:40px; font-size:12px; font-weight:800; border-radius:6px; cursor:pointer; border:1px solid ${!_tutorExamIsRemedial ? 'var(--grade-a, #00c000)' : 'rgba(255,255,255,0.15)'}; background:${!_tutorExamIsRemedial ? 'rgba(22,163,74,0.15)' : 'transparent'}; color:${!_tutorExamIsRemedial ? 'var(--grade-a, #00c000)' : '#94a3b8'};">
-            NORMAL (${normalCount})
+          <button type="button" id="btn-tutor-status-locked" style="flex:1; height:40px; font-size:12px; font-weight:800; border-radius:6px; cursor:pointer; border:1px solid ${_tutorExamStatus === 'LOCKED' ? '#ef4444' : 'rgba(255,255,255,0.15)'}; background:${_tutorExamStatus === 'LOCKED' ? 'rgba(239,68,68,0.18)' : 'transparent'}; color:${_tutorExamStatus === 'LOCKED' ? '#ef4444' : '#94a3b8'};">
+            LOCKED
           </button>
-          <button type="button" id="btn-tutor-mode-remedial" style="flex:1; height:40px; font-size:12px; font-weight:800; border-radius:6px; cursor:pointer; border:1px solid ${_tutorExamIsRemedial ? 'var(--grade-c, #ffff00)' : 'rgba(255,255,255,0.15)'}; background:${_tutorExamIsRemedial ? 'rgba(245,158,11,0.15)' : 'transparent'}; color:${_tutorExamIsRemedial ? '#fbbf24' : '#94a3b8'};">
-            REMEDI (${remedialCount})
+          <button type="button" id="btn-tutor-status-unlocked" style="flex:1; height:40px; font-size:12px; font-weight:800; border-radius:6px; cursor:pointer; border:1px solid ${_tutorExamStatus === 'UNLOCKED' ? 'var(--grade-a, #00c000)' : 'rgba(255,255,255,0.15)'}; background:${_tutorExamStatus === 'UNLOCKED' ? 'rgba(22,163,74,0.18)' : 'transparent'}; color:${_tutorExamStatus === 'UNLOCKED' ? 'var(--grade-a, #00c000)' : '#94a3b8'};">
+            UNLOCKED
+          </button>
+          <button type="button" id="btn-tutor-status-remedial" style="flex:1; height:40px; font-size:12px; font-weight:800; border-radius:6px; cursor:pointer; border:1px solid ${_tutorExamStatus === 'REMEDIAL' ? '#fbbf24' : 'rgba(255,255,255,0.15)'}; background:${_tutorExamStatus === 'REMEDIAL' ? 'rgba(245,158,11,0.18)' : 'transparent'}; color:${_tutorExamStatus === 'REMEDIAL' ? '#fbbf24' : '#94a3b8'};">
+            REMEDIAL
           </button>
         </div>
+        ${_tutorExamStatus === 'REMEDIAL' ? `
+          <div style="font-size:12px; color:#fbbf24; line-height:1.35;">
+            Strict Home Mode: Spoken-only • 5s Words / 10s Phrases • 3x Tab-Switch = 0 • 1h Cooldown
+          </div>
+        ` : ''}
       </div>
     `;
 
-    container.querySelector('#btn-tutor-mode-normal')?.addEventListener('click', () => {
-      _tutorExamIsRemedial = false;
-      renderCard();
-    });
-    container.querySelector('#btn-tutor-mode-remedial')?.addEventListener('click', () => {
-      _tutorExamIsRemedial = true;
-      renderCard();
-    });
+    container.querySelector('#btn-tutor-status-locked')?.addEventListener('click', () => applyExamStatus('LOCKED'));
+    container.querySelector('#btn-tutor-status-unlocked')?.addEventListener('click', () => applyExamStatus('UNLOCKED'));
+    container.querySelector('#btn-tutor-status-remedial')?.addEventListener('click', () => applyExamStatus('REMEDIAL'));
   };
 
   renderCard();
@@ -3472,8 +3522,8 @@ async function loadGradesForActiveMatrix(lvlNum, subjectCode) {
       grpMap.get(gk).studentIds.push(st.id);
     });
     const batchGroups = Array.from(grpMap.values());
-    const sheetsRes = batchGroups.length > 0
-      ? await syncToSheets('getGrades', {
+    const sheetsPromise = batchGroups.length > 0
+      ? syncToSheets('getGrades', {
           institution: batchGroups[0].institution,
           program: batchGroups[0].program,
           batch: batchGroups[0].batch,
@@ -3482,7 +3532,18 @@ async function loadGradesForActiveMatrix(lvlNum, subjectCode) {
           subjectCode: String(subjectCode || '').toUpperCase(),
           studentIds
         })
-      : { rows: [] };
+      : Promise.resolve({ rows: [] });
+
+    const attemptsPromise = studentIds.length > 0
+      ? sb
+          .from('attempts')
+          .select('student_id, test_id, score, percentage, effective_score, test_shell_code, test_title, test_type, test_subtype, test_category, theme_code, tests(id, shell_code, title, test_type, test_subtype, category, display_order, classes(name))')
+          .in('student_id', studentIds)
+          .in('status', ['submitted', 'auto_submitted', 'evaluated', 'SUBMITTED', 'AUTO_SUBMITTED', 'EVALUATED'])
+      : Promise.resolve({ data: null, error: null });
+
+    const [sheetsRes, initialAttRes] = await Promise.all([sheetsPromise, attemptsPromise]);
+
     const sheetRows = Array.isArray(sheetsRes?.rows) ? sheetsRes.rows : [];
     sheetRows.forEach(row => {
       const normalizedKey = normalizeLegacyExamKey(row.exam_key);
@@ -3498,11 +3559,8 @@ async function loadGradesForActiveMatrix(lvlNum, subjectCode) {
 
     // 2. Also load online Pre-Test & Exam attempts from `attempts` (Student Portal submissions)
     if (studentIds.length > 0) {
-      let { data: attData, error: attErr } = await sb
-        .from('attempts')
-        .select('student_id, test_id, score, percentage, effective_score, test_shell_code, test_title, test_type, test_subtype, test_category, theme_code, tests(id, shell_code, title, test_type, test_subtype, category, display_order, classes(name))')
-        .in('student_id', studentIds)
-        .in('status', ['submitted', 'auto_submitted', 'evaluated', 'SUBMITTED', 'AUTO_SUBMITTED', 'EVALUATED']);
+      let attData = initialAttRes?.data;
+      let attErr = initialAttRes?.error;
 
       if (attErr) {
         const fallbackRes = await sb

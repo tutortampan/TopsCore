@@ -752,7 +752,7 @@ setTimeout(purgeExternalBadges, 2000);
           const p = parseFloat(a.effective_score != null ? a.effective_score : (a.percentage || 0));
           const tObj = published.find(t => t.id === aid) || (aid === curAsm?.id ? curAsm : null);
           const tMin = Number(tObj?.minimum_required_score) || Number(tObj?.payload?.min_score) || (isExam(tObj) ? 60 : minScore);
-          const isPass = Boolean(a.is_forgiven || (a.is_remedial_unlocked || a.is_remedial ? p >= 60 : p >= tMin));
+          const isPass = Boolean(a.is_forgiven || a.is_passed === true || (a.is_remedial_unlocked || a.is_remedial ? p >= 60 : p >= tMin));
 
           const sec = getAttemptComp(a);
           if (sec === 'phrases') {
@@ -774,13 +774,13 @@ setTimeout(purgeExternalBadges, 2000);
               const wScore = wordsBestByTest[t.id];
               const pScore = phrasesBestByTest[t.id];
               const isRem = Boolean(isRemedialByTest[t.id]);
-              const wPass = (wScore != null && (wScore >= req || (isRem && wScore >= 60))) || Boolean(isForgivenByTest[t.id]);
-              const pPass = (pScore != null && (pScore >= req || (isRem && pScore >= 60))) || Boolean(isForgivenByTest[t.id]);
+              const wPass = (wordsPassCountByTest[t.id] || 0) >= 1 || (wScore != null && (wScore >= req || (isRem && wScore >= 60))) || Boolean(isForgivenByTest[t.id]);
+              const pPass = (phrasesPassCountByTest[t.id] || 0) >= 1 || (pScore != null && (pScore >= req || (isRem && pScore >= 60))) || Boolean(isForgivenByTest[t.id]);
               isPassedByTest[t.id] = Boolean((wPass && pPass) || isForgivenByTest[t.id]);
             } else {
               const score = bestMap[t.id];
               const isRem = Boolean(isRemedialByTest[t.id]);
-              isPassedByTest[t.id] = Boolean((score != null && (score >= req || (isRem && score >= 60))) || isForgivenByTest[t.id]);
+              isPassedByTest[t.id] = Boolean((wordsPassCountByTest[t.id] || 0) >= 1 || (score != null && (score >= req || (isRem && score >= 60))) || isForgivenByTest[t.id]);
             }
           } else {
             if (isUni) {
@@ -791,7 +791,7 @@ setTimeout(purgeExternalBadges, 2000);
             } else {
               const passes = (combinedAtts || []).filter(at =>
                 (at.test_id === t.id || at.Test_id === t.id) &&
-                (at.is_forgiven || Boolean(at.is_remedial_unlocked || at.is_remedial) || parseFloat(at.percentage || 0) >= req || parseFloat(at.effective_score || 0) >= req)
+                (at.is_forgiven || at.is_passed === true || Boolean(at.is_remedial_unlocked || at.is_remedial) || parseFloat(at.percentage || 0) >= req || parseFloat(at.effective_score || 0) >= req)
               ).length;
               passCountByTest[t.id] = passes;
               isPassedByTest[t.id] = Boolean(passes >= targetReps || isForgivenByTest[t.id]);
@@ -804,7 +804,7 @@ setTimeout(purgeExternalBadges, 2000);
         const curExamReq = Number(curAsm?.minimum_required_score) || Number(curAsm?.payload?.min_score) || 60;
         const curReq = curIsExam ? curExamReq : minScore;
         const curAttScore = parseFloat(attempt.effective_score != null ? attempt.effective_score : (attempt.percentage || 0));
-        const currentAttemptPassed = Boolean(attempt.is_forgiven) || (curAttScore >= curReq) || (parseFloat(attempt.percentage || 0) >= curReq);
+        const currentAttemptPassed = Boolean(attempt.is_forgiven || attempt.is_passed === true) || (curAttScore >= curReq) || (parseFloat(attempt.percentage || 0) >= curReq);
 
         let nextTest = null;
         let actionTag = 'GO TO NEXT TEST:';
@@ -955,7 +955,7 @@ setTimeout(purgeExternalBadges, 2000);
           const eff = attempt.effective_score != null ? parseFloat(attempt.effective_score) : raw;
           return (eff <= 100.0 && eff >= 0.0) ? eff : raw;
         })();
-        const aPassMin = Number(attempt?.tests?.minimum_required_score || attempt?.tests?.payload?.min_score) || 60;
+        const aPassMin = (attempt?.pass_threshold_snapshot != null && !isNaN(Number(attempt.pass_threshold_snapshot))) ? Number(attempt.pass_threshold_snapshot) : (Number(attempt?.tests?.minimum_required_score || attempt?.tests?.payload?.min_score) || 60);
         const gradeColor = getGradeColorByScore(safeAttemptPct, { passThreshold: aPassMin });
         const launchTargetUrl = targetUrl || `test.html?id=${nextTest.id}`;
 
@@ -1264,7 +1264,9 @@ setTimeout(purgeExternalBadges, 2000);
           }
         }
         const pct = isRemedial ? Math.min(effPct, 60.0) : Math.min(effPct, 100.0);
-        const testPassMin = Number(asmData?.minimum_required_score || asmData?.payload?.min_score) || (!isExam(asmData) && /VOCAB/i.test(asmData?.classes?.code || asmData?.classes?.name || '') ? 70 : 60);
+        const testPassMin = (attempt?.pass_threshold_snapshot != null && !isNaN(Number(attempt.pass_threshold_snapshot)))
+          ? Number(attempt.pass_threshold_snapshot)
+          : (Number(asmData?.minimum_required_score || asmData?.payload?.min_score) || (!isExam(asmData) && /VOCAB/i.test(asmData?.classes?.code || asmData?.classes?.name || '') ? 70 : 60));
         // Official canonical grade based on score percentage & dynamic passing threshold
         const grade = typeof calculateGrade === 'function' ? calculateGrade(pct, { passThreshold: testPassMin, isRemedial, isForgiven }) : getGrade(pct, { passThreshold: testPassMin, isRemedial, isForgiven });
         let gradeColor = (isRemedial || isForgiven)
@@ -1954,9 +1956,10 @@ setTimeout(purgeExternalBadges, 2000);
         const apct = parseFloat(a.percentage || 0).toFixed(1);
         const isRem = Boolean(a.is_remedial_unlocked || a.is_remedial);
         const isForg = Boolean(a.is_forgiven);
+        const rowPassMin = (a.pass_threshold_snapshot != null && !isNaN(Number(a.pass_threshold_snapshot))) ? Number(a.pass_threshold_snapshot) : histPassMin;
         const ag = typeof calculateGrade === 'function'
-          ? calculateGrade(parseFloat(apct), { passThreshold: histPassMin, isRemedial: isRem, isForgiven: isForg })
-          : (a.grade || getGrade(parseFloat(apct), { passThreshold: histPassMin, isRemedial: isRem, isForgiven: isForg }));
+          ? calculateGrade(parseFloat(apct), { passThreshold: rowPassMin, isRemedial: isRem, isForgiven: isForg })
+          : (a.grade || getGrade(parseFloat(apct), { passThreshold: rowPassMin, isRemedial: isRem, isForgiven: isForg }));
         const isThis = a.id === currentAttemptId;
         const isBestRow = (a.is_best_score && parseFloat(a.percentage || 0) === maxPct) || (maxPct > 0 && a.id === bestAttempt?.id);
         const dateStr = a.submitted_at ? new Date(a.submitted_at).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' }) : '—';
@@ -1965,7 +1968,7 @@ setTimeout(purgeExternalBadges, 2000);
         const displayGrade = isGradeS ? '★' : ag;
         const pctColor = (isRem || isForg)
           ? (typeof getGradeColor === 'function' ? getGradeColor(ag, isRem) : TOPSCORE_COLORS.C)
-          : getGradeColorByScore(parseFloat(apct), { passThreshold: histPassMin });
+          : getGradeColorByScore(parseFloat(apct), { passThreshold: rowPassMin });
         const gradeColor = isGradeS ? (TOPSCORE_COLORS.LEGEND_GIMMICK || TOPSCORE_COLORS.STAR) : (aTheme.hex || aTheme.color);
 
         return `

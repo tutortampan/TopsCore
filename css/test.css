@@ -1506,28 +1506,28 @@ body.test-page #fixed-bottom-area {
   font-weight: var(--fw-strong) !important;
   border-radius: 8px !important;
   cursor: pointer !important;
-  background: rgba(255, 0, 0, 0.08) !important;
-  color: var(--grade-e) !important;
-  border: 1px solid rgba(255, 0, 0, 0.35) !important;
+  background: rgba(255, 255, 255, 0.04) !important;
+  color: #64748b !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
   transition: all 0.15s ease !important;
   padding: 0 !important;
 }
 
 .matrix-scroll-area .q-nav-btn:hover {
-  background: rgba(255, 0, 0, 0.18) !important;
-  border-color: var(--grade-e) !important;
-  color: #ffffff !important;
+  background: rgba(255, 255, 255, 0.1) !important;
+  border-color: rgba(255, 255, 255, 0.25) !important;
+  color: #e2e8f0 !important;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35) !important;
 }
 
 .matrix-scroll-area .q-nav-btn.answered {
-  background: rgba(0, 192, 0, 0.12) !important;
-  color: var(--grade-a) !important;
-  border: 1.5px solid var(--grade-a) !important;
+  background: rgba(56, 189, 248, 0.15) !important;
+  color: var(--primary-tactical, #38bdf8) !important;
+  border: 1.5px solid var(--primary-tactical, #38bdf8) !important;
 }
 
 .matrix-scroll-area .q-nav-btn.answered:hover {
-  background: rgba(0, 192, 0, 0.2) !important;
+  background: rgba(56, 189, 248, 0.24) !important;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35) !important;
 }
 
@@ -1554,7 +1554,7 @@ body.test-page #fixed-bottom-area {
   flex-direction: row !important;
   align-items: center !important;
   justify-content: space-between !important;
-  gap: 8px !important;
+  gap: 6px !important;
   background: rgba(15, 23, 42, 0.75) !important;
   flex-shrink: 0 !important;
 }
@@ -1564,7 +1564,7 @@ body.test-page #fixed-bottom-area {
   min-height: 40px !important;
   max-height: 40px !important;
   line-height: 40px !important;
-  padding: 0 10px !important;
+  padding: 0 12px !important;
   border-radius: 8px !important;
   font-family: var(--fm-font-display, 'Inter', sans-serif) !important;
   font-size: 12px !important;
@@ -1593,7 +1593,7 @@ body.test-page #fixed-bottom-area {
 }
 
 .matrix-jump-btn {
-  flex: 1 1 auto !important;
+  flex: 1 1 0 !important;
   min-width: 0 !important;
   height: 40px !important;
   min-height: 40px !important;
@@ -1605,13 +1605,13 @@ body.test-page #fixed-bottom-area {
   border: 1px solid #38bdf8 !important;
   color: #090d16 !important;
   font-family: var(--fm-font-display, 'Inter', sans-serif) !important;
-  font-size: 12px !important;
+  font-size: clamp(11px, 2.8vw, 12px) !important;
   font-weight: var(--fw-title) !important;
-  letter-spacing: 0.3px !important;
+  letter-spacing: 0.2px !important;
   display: flex !important;
   align-items: center !important;
   justify-content: center !important;
-  gap: 6px !important;
+  gap: 4px !important;
   box-shadow: 0 4px 14px rgba(2, 132, 199, 0.35) !important;
   cursor: pointer !important;
   text-transform: uppercase !important;
@@ -1628,6 +1628,71 @@ body.test-page #fixed-bottom-area {
 
 .matrix-jump-btn:active {
   transform: none !important;
+}
+
+.matrix-giveup-submit-btn {
+  flex: 0 0 auto !important;
+  min-width: 78px !important;
+  height: 40px !important;
+  min-height: 40px !important;
+  max-height: 40px !important;
+  line-height: 40px !important;
+  padding: 0 12px !important;
+  border-radius: 8px !important;
+  background: var(--grade-e, #ff0000) !important;
+  border: 1px solid rgba(255, 255, 255, 0.2) !important;
+  color: #ffffff !important;
+  font-family: var(--fm-font-display, 'Inter', sans-serif) !important;
+  font-size: clamp(11px, 2.8vw, 12px) !important;
+  font-weight: var(--fw-title) !important;
+  letter-spacing: 0.3px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  cursor: pointer !important;
+  text-transform: uppercase !important;
+  transition: background 0.3s ease, color 0.3s ease, box-shadow 0.2s ease !important;
+  white-space: nowrap !important;
+}
+
+.matrix-giveup-submit-btn.is-ready-submit {
+  flex: 1 1 auto !important;
+  background: var(--grade-a, #00c000) !important;
+  border-color: var(--grade-a, #00c000) !important;
+  color: #090d16 !important;
+  box-shadow: 0 4px 14px rgba(0, 192, 0, 0.35) !important;
+}
+
+.speech-lang-flag-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  height: 30px;
+  min-height: 30px;
+  max-height: 30px;
+  padding: 0 8px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 8px;
+  color: #ffffff;
+  cursor: pointer;
+  outline: none;
+  transition: background 0.15s ease, border-color 0.15s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.speech-lang-flag-btn:hover {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.32);
+}
+
+.speech-lang-flag-btn svg.flag-icon {
+  width: 24px;
+  height: 16px;
+  border-radius: 3px;
+  display: block;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
 }
 
 /* ============================================================

@@ -576,6 +576,7 @@ export async function renderBatchAttendance(container, context = {}) {
   `;
 
   try {
+    const scheduleMapPromise = fetchBatchScheduleMap().catch(() => ({}));
     const sb = await getSupabase();
     const classIds = classesForBatch.map(c => c.id);
 
@@ -623,7 +624,7 @@ export async function renderBatchAttendance(container, context = {}) {
       }
     });
 
-    await fetchBatchScheduleMap().catch(() => ({}));
+    await scheduleMapPromise;
     const batchObj = (batchId && Array.isArray(allBatches) ? allBatches.find(b => b.id === batchId) : null)
       || (batchId && batchMap ? batchMap[batchId] : null)
       || batchId;

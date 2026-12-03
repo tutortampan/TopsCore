@@ -3242,6 +3242,72 @@ body.dashboard-page .class-deck-box.active .class-deck-progress {
   flex-direction: column !important;
 }
 
+.classes-selector-level-tabs {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fit, minmax(0, 1fr)) !important;
+  gap: 0 !important;
+  width: 100% !important;
+  height: 40px !important;
+  min-height: 40px !important;
+  max-height: 40px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  box-sizing: border-box !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1) !important;
+  background: rgba(255, 255, 255, 0.02) !important;
+  flex-shrink: 0 !important;
+}
+
+.classes-selector-level-tabs.hidden {
+  display: none !important;
+}
+
+.classes-selector-level-tab {
+  width: 100% !important;
+  min-width: 0 !important;
+  height: 40px !important;
+  min-height: 40px !important;
+  max-height: 40px !important;
+  padding: 0 10px !important;
+  border-radius: 0 !important;
+  border: none !important;
+  border-right: 1px solid rgba(255, 255, 255, 0.08) !important;
+  border-bottom: 3px solid transparent !important;
+  background: transparent !important;
+  color: #94a3b8 !important;
+  font-family: var(--fm-font-sans, 'Inter', sans-serif) !important;
+  font-size: 12px !important;
+  font-weight: var(--fw-strong) !important;
+  letter-spacing: 0.04em !important;
+  text-transform: uppercase !important;
+  text-align: center !important;
+  cursor: pointer !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease !important;
+}
+
+.classes-selector-level-tab:last-child {
+  border-right: none !important;
+}
+
+.classes-selector-level-tab:hover {
+  background: rgba(255, 255, 255, 0.05) !important;
+  color: #f8fafc !important;
+}
+
+.classes-selector-level-tab.active {
+  background: rgba(56, 189, 248, 0.14) !important;
+  border-bottom: 3px solid var(--primary-tactical, #38bdf8) !important;
+  color: #ffffff !important;
+  font-weight: var(--fw-title) !important;
+  box-shadow: none !important;
+}
+
 .classes-selector-modal-list {
   display: flex !important;
   flex-direction: column !important;
@@ -3321,7 +3387,7 @@ body.dashboard-page .class-deck-box.active .class-deck-progress {
 
 .classes-selector-item-name {
   font-family: var(--fm-font-sans, 'Inter', sans-serif) !important;
-  font-size: 16px !important;
+  font-size: 12px !important;
   font-weight: var(--fw-strong) !important;
   color: #f8fafc !important;
   line-height: 1.2 !important;
@@ -3339,12 +3405,31 @@ body.dashboard-page .class-deck-box.active .class-deck-progress {
   display: none !important;
 }
 
-.classes-selector-item-pct {
-  font-family: var(--fm-font-sans, 'Inter', sans-serif) !important;
-  font-size: 16px !important;
-  font-weight: var(--fw-title) !important;
+.classes-selector-item-right {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: flex-end !important;
+  gap: 10px !important;
   flex-shrink: 0 !important;
   margin-left: 10px !important;
+}
+
+.classes-selector-item-predicate {
+  font-family: var(--fm-font-sans, 'Inter', sans-serif) !important;
+  font-size: 12px !important;
+  font-weight: var(--fw-strong) !important;
+  letter-spacing: 0.03em !important;
+  text-transform: uppercase !important;
+  white-space: nowrap !important;
+  line-height: 1.2 !important;
+}
+
+.classes-selector-item-pct {
+  font-family: var(--fm-font-sans, 'Inter', sans-serif) !important;
+  font-size: 12px !important;
+  font-weight: var(--fw-title) !important;
+  font-variant-numeric: tabular-nums !important;
+  flex-shrink: 0 !important;
   display: inline-flex !important;
   align-items: center !important;
   justify-content: flex-end !important;
@@ -6481,15 +6566,19 @@ body.dashboard-page .next-test-col-right {
 body.dashboard-page .next-test-col-right .next-test-go-btn,
 body.dashboard-page .next-test-col-right .pass-counter-btn,
 body.dashboard-page .next-test-col-right .is-exam-lock,
-body.dashboard-page .next-test-col-right .is-exam-play {
-  width: 44px !important;
-  height: 40px !important;
-  min-width: 44px !important;
-  min-height: 40px !important;
+body.dashboard-page .next-test-col-right .is-exam-play,
+body.dashboard-page .next-test-col-right .is-exam-remedial {
+  width: 50px !important;
+  height: 50px !important;
+  min-width: 50px !important;
+  min-height: 50px !important;
   border-radius: 10px !important;
   display: flex !important;
+  flex-direction: column !important;
   align-items: center !important;
   justify-content: center !important;
+  gap: 3px !important;
+  padding: 4px !important;
   cursor: pointer !important;
   box-sizing: border-box !important;
   border: 1.5px solid #38bdf8 !important;
@@ -6498,10 +6587,51 @@ body.dashboard-page .next-test-col-right .is-exam-play {
   color: #ffffff !important;
 }
 
+body.dashboard-page .next-test-col-right .hero-btn-label {
+  font-size: 9px !important;
+  font-weight: 900 !important;
+  line-height: 1 !important;
+  letter-spacing: 0.04em !important;
+  text-transform: uppercase !important;
+  white-space: nowrap !important;
+}
+
+/* Red Padlock Square (Exam Locked / Not Accessible Yet) */
 body.dashboard-page .next-test-col-right .is-exam-lock {
-  background: rgba(var(--grade-c-rgb), 0.15) !important;
-  border: 1.5px solid var(--grade-c) !important;
-  box-shadow: none !important;
+  background: var(--grade-e, #ff0000) !important;
+  border: 1.5px solid var(--grade-e, #ff0000) !important;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35) !important;
+  color: #ffffff !important;
+  cursor: not-allowed !important;
+}
+
+/* Green Play Square (Exam Normal Unlocked) */
+body.dashboard-page .next-test-col-right .is-exam-play {
+  background: var(--grade-a, #00c000) !important;
+  border: 1.5px solid var(--grade-a, #00c000) !important;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35) !important;
+  color: #ffffff !important;
+  cursor: pointer !important;
+}
+
+/* Yellow Lightning Square (Strict Remedial Mode) */
+body.dashboard-page .next-test-col-right .is-exam-remedial {
+  background: var(--grade-c, #ffff00) !important;
+  border: 1.5px solid var(--grade-c, #ffff00) !important;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35) !important;
+  color: #0f172a !important;
+  cursor: pointer !important;
+}
+
+body.dashboard-page .next-test-col-right {
+  border-left: none !important;
+}
+
+body.dashboard-page .exam-status-row .rainbow-pass-label {
+  width: 68px !important;
+  min-width: 68px !important;
+  max-width: 68px !important;
+  white-space: nowrap !important;
 }
 
 /* 6. Standings & Leaderboard: Scroll INSIDE Table (Page remains locked) */

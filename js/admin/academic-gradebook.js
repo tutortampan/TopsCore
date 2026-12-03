@@ -322,39 +322,10 @@ export async function renderAcademicGradebook({ container, currentClass, student
   const studentIds = students.map(s => s.id);
 
   let exams = [];
-  if (studentIds.length > 0) {
-    try {
-      const { syncToSheets } = await import('../sheets-sync.js');
-      const instCode = String(currentClass?.institution_code || students[0]?.institution_code || 'CEC').toUpperCase().includes('TOP') ? 'TOP' : 'CEC';
-      const grpMap = new Map();
-      students.forEach(st => {
-        const sInst = String(st?.institution_code || instCode).toUpperCase().includes('TOP') ? 'TOP' : 'CEC';
-        const sProg = st?.program_name || (sInst === 'CEC' ? 'Camp' : 'General');
-        const sBatch = st?.batch_name || batchMap[st?.batch_id]?.name || '';
-        if (!sBatch) return;
-        const gk = `${sInst}::${sProg}::${sBatch}`;
-        if (!grpMap.has(gk)) grpMap.set(gk, { institution: sInst, program: sProg, batch: sBatch, stepLevel, studentIds: [] });
-        grpMap.get(gk).studentIds.push(st.id);
-      });
-      const batchGroups = Array.from(grpMap.values());
-      const sheetsRes = await syncToSheets('getGrades', {
-        institution: instCode,
-        program: students[0]?.program_name || (instCode === 'CEC' ? 'Camp' : 'General'),
-        batch: students[0]?.batch_name || batchMap[students[0]?.batch_id]?.name || '',
-        ...(batchGroups.length > 0 ? { batchGroups } : {}),
-        stepLevel,
-        subjectCode,
-        studentIds
-      });
-      if (Array.isArray(sheetsRes?.rows)) {
-        exams = sheetsRes.rows;
-      }
-    } catch (_) {}
-  }
-
-  // Fallback for Basic English CBT exams (EX-1: Tell Me What You See, EX-2: 100 Questions Exam)
+  // Prepare Basic English CBT exam fallback map upfront so it can run in parallel with Sheets getGrades
+  const examMap = {};
+  let examTestIds = [];
   if (subjectCode === 'BASIC' && _cachedCbtTests.length > 0 && studentIds.length > 0) {
-    const examMap = {};
     _cachedCbtTests.forEach(t => {
       const code = String(t.shell_code || '').toUpperCase();
       const title = String(t.title || '').toLowerCase();
@@ -365,41 +336,81 @@ export async function renderAcademicGradebook({ container, currentClass, student
         examMap[t.id] = 'EX2';
       }
     });
-    const examTestIds = Object.keys(examMap);
-    if (examTestIds.length > 0) {
-      const { data: cbtAtts } = await supabase
-        .from('attempts')
-        .select('student_id, test_id, score, total_questions, percentage, status')
-        .in('student_id', studentIds)
-        .in('test_id', examTestIds)
-        .in('status', ['submitted', 'auto_submitted', 'evaluated', 'graded']);
-      if (Array.isArray(cbtAtts)) {
-        const bestByStudentKey = {};
-        cbtAtts.forEach(att => {
-          const exKey = examMap[att.test_id];
-          if (!exKey) return;
-          const tq = Number(att.total_questions || 100);
-          const pct = att.percentage != null ? Number(att.percentage) : (tq > 0 ? (Number(att.score || 0) / tq) * 100 : 0);
-          const rawScore = Math.round(pct);
-          const mapKey = `${att.student_id}:${exKey}`;
-          if (!bestByStudentKey[mapKey] || rawScore > bestByStudentKey[mapKey].raw_score) {
-            bestByStudentKey[mapKey] = {
-              student_id: att.student_id,
-              exam_key: exKey,
-              raw_score: rawScore,
-              percentage: Math.round(pct * 100) / 100,
-              grade: calculateGrade(pct),
-              is_cbt_fallback: true
-            };
-          }
+    examTestIds = Object.keys(examMap);
+  }
+
+  if (studentIds.length > 0) {
+    const sheetsPromise = (async () => {
+      try {
+        const { syncToSheets } = await import('../sheets-sync.js');
+        const instCode = String(currentClass?.institution_code || students[0]?.institution_code || 'CEC').toUpperCase().includes('TOP') ? 'TOP' : 'CEC';
+        const grpMap = new Map();
+        students.forEach(st => {
+          const sInst = String(st?.institution_code || instCode).toUpperCase().includes('TOP') ? 'TOP' : 'CEC';
+          const sProg = st?.program_name || (sInst === 'CEC' ? 'Camp' : 'General');
+          const sBatch = st?.batch_name || batchMap[st?.batch_id]?.name || '';
+          if (!sBatch) return;
+          const gk = `${sInst}::${sProg}::${sBatch}`;
+          if (!grpMap.has(gk)) grpMap.set(gk, { institution: sInst, program: sProg, batch: sBatch, stepLevel, studentIds: [] });
+          grpMap.get(gk).studentIds.push(st.id);
         });
-        Object.values(bestByStudentKey).forEach(fb => {
-          const hasManual = exams.some(a => a.student_id === fb.student_id && normalizeGradeSlotKey(a.exam_key) === fb.exam_key);
-          if (!hasManual) {
-            exams.push(fb);
-          }
+        const batchGroups = Array.from(grpMap.values());
+        return await syncToSheets('getGrades', {
+          institution: instCode,
+          program: students[0]?.program_name || (instCode === 'CEC' ? 'Camp' : 'General'),
+          batch: students[0]?.batch_name || batchMap[students[0]?.batch_id]?.name || '',
+          ...(batchGroups.length > 0 ? { batchGroups } : {}),
+          stepLevel,
+          subjectCode,
+          studentIds
         });
+      } catch (_) {
+        return null;
       }
+    })();
+
+    const cbtPromise = examTestIds.length > 0
+      ? supabase
+          .from('attempts')
+          .select('student_id, test_id, score, total_questions, percentage, status')
+          .in('student_id', studentIds)
+          .in('test_id', examTestIds)
+          .in('status', ['submitted', 'auto_submitted', 'evaluated', 'graded'])
+      : Promise.resolve({ data: null });
+
+    const [sheetsRes, cbtRes] = await Promise.all([sheetsPromise, cbtPromise]);
+    if (Array.isArray(sheetsRes?.rows)) {
+      exams = sheetsRes.rows;
+    }
+
+    // Fallback for Basic English CBT exams (EX-1: Tell Me What You See, EX-2: 100 Questions Exam)
+    const cbtAtts = cbtRes?.data;
+    if (Array.isArray(cbtAtts)) {
+      const bestByStudentKey = {};
+      cbtAtts.forEach(att => {
+        const exKey = examMap[att.test_id];
+        if (!exKey) return;
+        const tq = Number(att.total_questions || 100);
+        const pct = att.percentage != null ? Number(att.percentage) : (tq > 0 ? (Number(att.score || 0) / tq) * 100 : 0);
+        const rawScore = Math.round(pct);
+        const mapKey = `${att.student_id}:${exKey}`;
+        if (!bestByStudentKey[mapKey] || rawScore > bestByStudentKey[mapKey].raw_score) {
+          bestByStudentKey[mapKey] = {
+            student_id: att.student_id,
+            exam_key: exKey,
+            raw_score: rawScore,
+            percentage: Math.round(pct * 100) / 100,
+            grade: calculateGrade(pct),
+            is_cbt_fallback: true
+          };
+        }
+      });
+      Object.values(bestByStudentKey).forEach(fb => {
+        const hasManual = exams.some(a => a.student_id === fb.student_id && normalizeGradeSlotKey(a.exam_key) === fb.exam_key);
+        if (!hasManual) {
+          exams.push(fb);
+        }
+      });
     }
   }
   _cachedGrades = exams;

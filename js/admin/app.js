@@ -6135,8 +6135,8 @@ if (typeof window !== 'undefined') {
               hideToolbar: true,
               rowClassName: (row) => row.hasRemedial ? 'row-remedial' : '',
               searchKeys: [],
-              initialSortKey: 'progressPct',
-              initialSortAsc: false,
+              initialSortKey: 'displayName',
+              initialSortAsc: true,
               sortComparator: (key, direction, a, b) => {
                 const dir = direction === 'asc' ? 1 : -1;
                 if (key === 'progressPct') {

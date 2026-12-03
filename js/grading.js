@@ -2513,12 +2513,38 @@ export function resolveTestCapabilities(testObj = null, classObj = null, classSe
 }
 
 /**
- * Single Source of Truth (SSOT) for decomposing a Unified Exam attempt into Words (160) & Phrases (40)
- * when legacy/combined attempts store total_questions > 160 (e.g., 200Q), vs section-isolated attempts (<= 160Q).
+ * Resolve expected question capacities (Words, Phrases, Full Unified) for a Vocab Exam theme.
+ * Theme A = 160W / 40P (200 Full)
+ * Theme B = 320W / 80P (400 Full)
+ * Theme C = 480W / 120P (600 Full)
+ * Theme D = 640W / 160P (800 Full)
+ *
+ * @param {Object} [testOrMeta] Test metadata object (with payload/shell_code/title)
+ * @param {Object} [attempt] Optional attempt fallback (may carry .tests or .test_shell_code)
+ * @returns {{ themeCode: string, expW: number, expP: number, expFull: number }}
+ */
+export function resolveVocabExamThemeCapacities(testOrMeta, attempt = null) {
+  const src = testOrMeta || attempt?.tests || {};
+  const rawTc = String(
+    src?.payload?.theme_code ||
+    src?.theme_code ||
+    (String(src?.shell_code || attempt?.test_shell_code || '').match(/-(?:[0-9]*)([A-D])(?:-|$)/i)?.[1]) ||
+    (String(src?.title || attempt?.test_title || '').match(/\bExam\s+([A-D])\b/i)?.[1]) ||
+    'A'
+  ).toUpperCase();
+  const expW = rawTc === 'B' ? 320 : rawTc === 'C' ? 480 : rawTc === 'D' ? 640 : 160;
+  const expP = expW / 4;
+  return { themeCode: rawTc, expW, expP, expFull: expW + expP };
+}
+
+/**
+ * Single Source of Truth (SSOT) for decomposing a Unified Exam attempt into Words & Phrases
+ * using theme-aware capacities (A: 160/40, B: 320/80, C: 480/120, D: 640/160).
  * Prevents discrepancies between Next Assignment Hero, TESTS tab, Leaderboard, and Class Hub.
  *
  * @param {Object} attempt Attempt row from DB
  * @param {Object} [opts]
+ * @param {Object} [opts.test] Optional test metadata object for theme capacity resolution
  * @param {boolean} [opts.isRemedialOverride=false] Additional remedial flag (e.g. from test-level remedial map)
  * @param {string} [opts.sectionHint] Optional pre-classified section ('words' | 'phrases')
  * @returns {{ wordsPct: number|null, phrasesPct: number|null, wordsPts: number|null, phrasesPts: number|null, isFull200Q: boolean }}
@@ -2529,38 +2555,51 @@ export function resolveUnifiedExamAttemptBreakdown(attempt, opts = {}) {
   const isForgiven = Boolean(attempt.is_forgiven);
   const tQ = Number(attempt.total_questions || 0);
   const fr = String(attempt.forgiven_reason || '');
+  const { expW, expP } = resolveVocabExamThemeCapacities(opts.test, attempt);
 
-  if (tQ > 160) {
+  const rawExplicitSec = attempt?.payload?.section || attempt?.payload?.subtype || attempt?.payload?.component || attempt?.test_section || attempt?.section;
+  const explicitSecStr = rawExplicitSec ? String(rawExplicitSec).toLowerCase() : '';
+  const isExplicitWords = fr.includes('[SECTION: WORDS]') || explicitSecStr.includes('word') || explicitSecStr === 'wrd';
+  const isExplicitPhrases = fr.includes('[SECTION: PHRASES]') || explicitSecStr.includes('phrase') || explicitSecStr === 'phr';
+  const isTaggedWords = isExplicitWords || (tQ <= expW && opts.sectionHint === 'words');
+  const isTaggedPhrases = isExplicitPhrases || (tQ <= expW && opts.sectionHint === 'phrases');
+
+  // Full Unified Attempt: only when NOT section-tagged AND total_questions exceeds single-section Words capacity (expW)
+  if (!isTaggedWords && !isTaggedPhrases && tQ > expW) {
     const rawScore = Number(attempt.score ?? attempt.correct_count ?? 0);
-    const wSc = Math.min(160, Math.round(rawScore));
-    const rawWPct = (wSc / 160) * 100;
+    const wSc = Math.min(expW, Math.round(rawScore));
+    const rawWPct = expW > 0 ? (wSc / expW) * 100 : 0;
     const wordsPct = isRem ? Math.min(rawWPct, 60.0) : rawWPct;
 
     let phrasesPct = null;
     let phrasesPts = null;
-    if (rawScore > 160 || isForgiven) {
-      phrasesPts = Math.min(40, Math.round(Math.max(0, rawScore - 160)));
-      const rawPPct = isForgiven && rawScore <= 160 ? 60.0 : (phrasesPts / 40) * 100;
+    if (rawScore > expW || isForgiven) {
+      phrasesPts = Math.min(expP, Math.round(Math.max(0, rawScore - expW)));
+      const rawPPct = isForgiven && rawScore <= expW ? 60.0 : (expP > 0 ? (phrasesPts / expP) * 100 : 0);
       phrasesPct = isRem ? Math.min(rawPPct, 60.0) : rawPPct;
     }
 
     return { wordsPct, phrasesPct, wordsPts: wSc, phrasesPts, isFull200Q: true };
   }
 
-  const rawPct = parseFloat(attempt.effective_score != null ? attempt.effective_score : (attempt.percentage || 0));
+  let rawPct = parseFloat(attempt.effective_score != null ? attempt.effective_score : (attempt.percentage ?? 0));
+  if (tQ > 0 && attempt.score != null && !isForgiven && !/MANUAL_OVERRIDE/i.test(fr)) {
+    const computedPct = (Number(attempt.score) / tQ) * 100;
+    if (Math.abs(computedPct - rawPct) > 0.5) {
+      rawPct = computedPct;
+    }
+  }
   const effPct = isRem ? Math.min(rawPct, 60.0) : rawPct;
-  const sec = opts.sectionHint || (
-    fr.includes('[SECTION: PHRASES]') || (!fr.includes('[SECTION: WORDS]') && tQ > 0 && tQ <= 40)
-      ? 'phrases'
-      : 'words'
-  );
+  const sec = isTaggedPhrases
+    ? 'phrases'
+    : (isTaggedWords ? 'words' : (tQ > 0 && tQ <= expP ? 'phrases' : 'words'));
 
   if (sec === 'phrases') {
-    const pPts = tQ === 40 ? Math.round(Number(attempt.score ?? 0)) : Math.round(40 * (effPct / 100));
+    const pPts = tQ === expP ? Math.round(Number(attempt.score ?? 0)) : Math.round(expP * (effPct / 100));
     return { wordsPct: null, phrasesPct: effPct, wordsPts: null, phrasesPts: pPts, isFull200Q: false };
   }
 
-  const wPts = tQ === 160 ? Math.round(Number(attempt.score ?? 0)) : Math.round(160 * (effPct / 100));
+  const wPts = tQ === expW ? Math.round(Number(attempt.score ?? 0)) : Math.round(expW * (effPct / 100));
   return { wordsPct: effPct, phrasesPct: null, wordsPts: wPts, phrasesPts: null, isFull200Q: false };
 }
 
