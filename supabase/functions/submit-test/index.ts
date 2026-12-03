@@ -712,7 +712,7 @@ Deno.serve(async (req) => {
     const isExamRec = (testRec?.test_type || '').toLowerCase() === 'exam' || (testRec?.test_subtype || '').toUpperCase().includes('EXAM');
     const passThresholdSnapshot = Number(testRec?.minimum_required_score) || Number(testRec?.payload?.min_score) || (isExamRec ? 60 : 50);
     const isPassed = Boolean(isForgiven || isRem || effectiveScore >= passThresholdSnapshot);
-    const grade = isForgiven ? 'F' : (isRem ? 'R' : calculateGrade(effectiveScore));
+    const grade = calculateGrade(effectiveScore);
 
     // 6. Update Attempt Record with 60s network transmission grace period
     const now = new Date();

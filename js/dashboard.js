@@ -1856,7 +1856,7 @@ import {
         if (sess.status === 'REMEDIAL' && isTestPassed(t)) return false;
         const allowedIds = Array.isArray(sess.allowed_student_ids) ? sess.allowed_student_ids : [];
         if (allowedIds.length > 0 && !allowedIds.includes(session.student_id)) return false;
-        if (t.prerequisite_test_id) {
+        if (sess.status !== 'REMEDIAL' && t.prerequisite_test_id) {
           const prereqTest = published.find(p => p.id === t.prerequisite_test_id);
           if (prereqTest && !isTestPassed(prereqTest)) return false;
         }
@@ -1981,17 +1981,6 @@ import {
       function formatNextTestTitleHtml(target) {
         const item = (target && typeof target === 'object') ? target : displayItem;
         const fullTitle = (item?.title || item?.name || (typeof target === 'string' ? target : '') || displayTitle || '').replace(/\s+(?:Words|Phrases)\s+/i, ' ').trim();
-        const parts = fullTitle.split(/\s+[-–:]\s+/);
-        if (parts.length > 1) {
-          const line1 = parts[0].trim();
-          const line2 = parts.slice(1).join(' - ').trim();
-          return `
-            <div class="next-test-title-wrap">
-              <span class="next-test-primary-name" title="${escapeHtml(line1)}">${escapeHtml(line1)}</span>
-              <span class="next-test-topic-name" title="${escapeHtml(line2)}">${escapeHtml(line2)}</span>
-            </div>
-          `;
-        }
         return `
           <div class="next-test-title-wrap">
             <span class="next-test-primary-name" title="${escapeHtml(fullTitle)}">${escapeHtml(fullTitle)}</span>
@@ -2017,37 +2006,91 @@ import {
           );
 
           const { wordsTarget: wBoxTarget, phrasesTarget: pBoxTarget } = resolveTaskRepTargets(activeTestItem, { taskRepetitions: targetReps });
+          const wordsTestId = nextAssignment.isPair ? nextAssignment.wordsTest.id : activeTestItem.id;
+          const phrasesTestId = nextAssignment.isPair ? nextAssignment.phrasesTest?.id : activeTestItem.id;
+          const baseMin = Number(activeTestItem.minimum_required_score) || Number(activeTestItem.payload?.min_score) || 70;
 
-          const wordsP = nextAssignment.isPair
-            ? (nextAssignment.isUnified ? (wordsPassCountByTest[nextAssignment.wordsTest.id] || 0) : (passCountByTest[nextAssignment.wordsTest.id] || 0))
-            : (wordsPassCountByTest[activeTestItem.id] != null ? wordsPassCountByTest[activeTestItem.id] : (passCountByTest[activeTestItem.id] || 0));
-          const phrasesP = nextAssignment.isPair
-            ? (nextAssignment.isUnified ? (phrasesPassCountByTest[nextAssignment.phrasesTest.id] || 0) : (passCountByTest[nextAssignment.phrasesTest.id] || 0))
-            : (phrasesPassCountByTest[activeTestItem.id] != null ? phrasesPassCountByTest[activeTestItem.id] : (passCountByTest[activeTestItem.id] || 0));
+          const mapHeroAtt = (a, tObj) => {
+            const rawPct = parseFloat(a.effective_score != null ? a.effective_score : (a.percentage || 0));
+            const isRem = Boolean(a.is_remedial_unlocked || a.is_remedial || isRemedialByTest[a.test_id || a.Test_id]);
+            const effPct = a.is_forgiven ? 100 : (isRem ? Math.min(rawPct, 60.0) : rawPct);
+            const attThresh = Number(tObj?.minimum_required_score) || Number(tObj?.payload?.min_score) || baseMin;
+            const gr = typeof calculateGrade === 'function'
+              ? calculateGrade(effPct, { passThreshold: attThresh })
+              : (typeof getGrade === 'function' ? getGrade(effPct, { passThreshold: attThresh }) : 'E');
+            return { effPct, grade: gr, passThreshold: attThresh };
+          };
 
-          let wordsBoxesHtml = '';
-          let phrasesBoxesHtml = '';
-          for (let s = 1; s <= wBoxTarget; s++) {
-            wordsBoxesHtml += `<span class="rainbow-box ${s <= wordsP ? 'is-lit' : 'is-dim'}" data-step="${s}">${s}</span>`;
-          }
-          if (hasPhrasesComp) {
-            for (let s = 1; s <= pBoxTarget; s++) {
-              phrasesBoxesHtml += `<span class="rainbow-box ${s <= phrasesP ? 'is-lit' : 'is-dim'}" data-step="${s}">${s}</span>`;
+          const submittedAtts = (attempts || []).filter(a => {
+            const st = (a.status || '').toLowerCase();
+            return st === 'submitted' || st === 'auto_submitted' || st === 'evaluated' || st === 'graded';
+          });
+
+          let wordsAtts = submittedAtts.filter(a => (a.test_id || a.Test_id) === wordsTestId);
+          let phrasesAtts = phrasesTestId ? submittedAtts.filter(a => (a.test_id || a.Test_id) === phrasesTestId) : [];
+          if (nextAssignment.isUnified) {
+            const uniAtts = wordsAtts;
+            wordsAtts = uniAtts.filter(a => getAttemptSection(a) !== 'phrases');
+            phrasesAtts = uniAtts.filter(a => getAttemptSection(a) === 'phrases');
+            if (phrasesAtts.length === 0 && wordsAtts.length >= 14) {
+              const half = Math.floor(wordsAtts.length / 2);
+              phrasesAtts = wordsAtts.splice(half, wordsAtts.length - half);
             }
           }
+
+          const mappedWords = wordsAtts.map(a => mapHeroAtt(a, nextAssignment.wordsTest || activeTestItem));
+          const mRepsW = manualRepsWByTest[wordsTestId] ?? 0;
+          if (mRepsW > 0 && mappedWords.length < mRepsW) {
+            for (let k = mappedWords.length; k < mRepsW; k++) {
+              mappedWords.push({ effPct: 70.0, grade: 'C', passThreshold: baseMin });
+            }
+          }
+          mappedWords.sort((a, b) => b.effPct - a.effPct);
+
+          const mappedPhrases = phrasesAtts.map(a => mapHeroAtt(a, nextAssignment.phrasesTest || activeTestItem));
+          if (phrasesTestId) {
+            const mRepsP = manualRepsPByTest[phrasesTestId] ?? 0;
+            if (mRepsP > 0 && mappedPhrases.length < mRepsP) {
+              for (let k = mappedPhrases.length; k < mRepsP; k++) {
+                mappedPhrases.push({ effPct: 70.0, grade: 'C', passThreshold: baseMin });
+              }
+            }
+            mappedPhrases.sort((a, b) => b.effPct - a.effPct);
+          }
+
+          const buildHeroGradeChips = (list, targetCount, label) => {
+            let chips = '';
+            for (let i = 0; i < targetCount; i++) {
+              const item = list[i];
+              if (item) {
+                const c = typeof getGradeColorByScore === 'function'
+                  ? getGradeColorByScore(item.effPct, { passThreshold: item.passThreshold ?? baseMin })
+                  : '#94a3b8';
+                const isSt = item.grade === '★' || item.grade === 'S';
+                const txt = isSt ? TOPSCORE_COLORS.TEXT_STAR : TOPSCORE_COLORS.TEXT_DARK;
+                chips += `<span class="task-mini-grade" style="background:${c}; color:${txt};" title="${label} Attempt: ${Math.round(item.effPct)}% (${item.grade})">${item.grade}</span>`;
+              } else {
+                chips += `<span class="task-mini-grade is-empty" title="Unattempted ${label} slot">—</span>`;
+              }
+            }
+            return chips;
+          };
+
+          const wordsBoxesHtml = buildHeroGradeChips(mappedWords.slice(0, wBoxTarget), wBoxTarget, 'Words');
+          const phrasesBoxesHtml = hasPhrasesComp ? buildHeroGradeChips(mappedPhrases.slice(0, pBoxTarget), pBoxTarget, 'Phrases') : '';
 
           if (hasPhrasesComp) {
             subIndicatorHtml = `
               <div class="rainbow-pass-double-deck" style="display:flex; flex-direction:column; gap:4px; margin:0;">
                 <div class="rainbow-pass-row" style="display:flex; align-items:center; gap:6px;">
-                  <span class="rainbow-pass-label" style="display:inline-block; width:26px; min-width:26px; max-width:26px; font-size: 12px; font-weight:800; color:var(--quad-c); letter-spacing:0.04em; text-transform:uppercase;">WRD</span>
-                  <div class="rainbow-pass-bar">
+                  <span class="rainbow-pass-label" style="display:inline-block; width:26px; min-width:26px; max-width:26px; font-size: 12px; font-weight:800; color:#94a3b8; letter-spacing:0.04em; text-transform:uppercase;">WRD</span>
+                  <div class="task-grades-subrow" style="display:flex; align-items:center; gap:2px; margin:0;">
                     ${wordsBoxesHtml}
                   </div>
                 </div>
                 <div class="rainbow-pass-row" style="display:flex; align-items:center; gap:6px;">
-                  <span class="rainbow-pass-label" style="display:inline-block; width:26px; min-width:26px; max-width:26px; font-size: 12px; font-weight:800; color:var(--quad-b); letter-spacing:0.04em; text-transform:uppercase;">PHR</span>
-                  <div class="rainbow-pass-bar">
+                  <span class="rainbow-pass-label" style="display:inline-block; width:26px; min-width:26px; max-width:26px; font-size: 12px; font-weight:800; color:#94a3b8; letter-spacing:0.04em; text-transform:uppercase;">PHR</span>
+                  <div class="task-grades-subrow" style="display:flex; align-items:center; gap:2px; margin:0;">
                     ${phrasesBoxesHtml}
                   </div>
                 </div>
@@ -2057,8 +2100,8 @@ import {
             subIndicatorHtml = `
               <div class="rainbow-pass-single-deck" style="display:flex; flex-direction:column; gap:4px; margin:0;">
                 <div class="rainbow-pass-row" style="display:flex; align-items:center; gap:6px;">
-                  <span class="rainbow-pass-label" style="display:inline-block; width:26px; min-width:26px; max-width:26px; font-size: 12px; font-weight:800; color:var(--quad-c); letter-spacing:0.04em; text-transform:uppercase;">WRD</span>
-                  <div class="rainbow-pass-bar">
+                  <span class="rainbow-pass-label" style="display:inline-block; width:26px; min-width:26px; max-width:26px; font-size: 12px; font-weight:800; color:#94a3b8; letter-spacing:0.04em; text-transform:uppercase;">WRD</span>
+                  <div class="task-grades-subrow" style="display:flex; align-items:center; gap:2px; margin:0;">
                     ${wordsBoxesHtml}
                   </div>
                 </div>

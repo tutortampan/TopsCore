@@ -750,10 +750,10 @@ export async function renderCurriculum(area) {
           const sc = b.schedCfg || { durationWeeks: 4, meetingsPerWeek: 6, totalMeetings: 24, currentMeeting: null, currentWeek: null };
           const durCellHtml = isEditMode
             ? `<div style="display:inline-flex;align-items:center;gap:4px;" onclick="event.stopPropagation();" ondblclick="event.stopPropagation();">
-                <select onchange="window._onBoardBatchDurationChange('${b.id}', this.value, ${sc.meetingsPerWeek})" style="height:24px;padding:0 4px;font-size:12px;font-weight:700;background:#0b1324;color:#38bdf8;border:1px solid rgba(56,189,248,0.45);border-radius:3px;cursor:pointer;" title="Program Duration (Weeks)">
+                <select onchange="window._onBoardBatchDurationChange('${b.id}', this.value, ${sc.meetingsPerWeek})" style="height:20px;padding:0 4px;font-size:12px;font-weight:700;background:#0b1324;color:#38bdf8;border:1px solid rgba(56,189,248,0.45);border-radius:3px;cursor:pointer;" title="Program Duration (Weeks)">
                   ${Array.from(new Set([1,2,3,4,5,6,7,8,9,10,11,12,sc.durationWeeks])).sort((a,b)=>a-b).map(w => `<option value="${w}" ${sc.durationWeeks === w ? 'selected' : ''}>${w}W</option>`).join('')}
                 </select>
-                <select onchange="window._onBoardBatchDurationChange('${b.id}', ${sc.durationWeeks}, this.value)" style="height:24px;padding:0 4px;font-size:12px;font-weight:700;background:#0b1324;color:#95ff00;border:1px solid rgba(149,255,0,0.4);border-radius:3px;cursor:pointer;" title="Meetings Per Week">
+                <select onchange="window._onBoardBatchDurationChange('${b.id}', ${sc.durationWeeks}, this.value)" style="height:20px;padding:0 4px;font-size:12px;font-weight:700;background:#0b1324;color:#95ff00;border:1px solid rgba(149,255,0,0.4);border-radius:3px;cursor:pointer;" title="Meetings Per Week">
                   ${[7,6,5,4,3,2,1].map(m => `<option value="${m}" ${sc.meetingsPerWeek === m ? 'selected' : ''}>${m}/wk</option>`).join('')}
                 </select>
               </div>`

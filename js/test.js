@@ -955,7 +955,7 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
       try {
         const [fetchedConfig, result] = await Promise.all([
           getSecuritySettings().catch(() => null),
-          startTest(session.student_id, testId)
+          startTest(session.student_id, testId, requestedSection)
         ]);
         if (fetchedConfig) securityConfig = fetchedConfig;
         attemptData = result.attempt;
@@ -1017,7 +1017,7 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
           (testData?.test_subtype || '').toUpperCase() === 'VOCAB_QUIZ_TEST';
         const liveSession = testData?.payload?.test_session;
         if (isFormalExam && !isStandaloneTestExempt) {
-          const isSessOpen = liveSession?.status === 'UNLOCKED' && (!liveSession.auto_close_at || new Date(liveSession.auto_close_at) > new Date());
+          const isSessOpen = (liveSession?.status === 'UNLOCKED' || liveSession?.status === 'REMEDIAL') && (!liveSession.auto_close_at || new Date(liveSession.auto_close_at) > new Date());
           const allowedIds = Array.isArray(liveSession?.allowed_student_ids) ? liveSession.allowed_student_ids : [];
           const isStudentAllowed = isSessOpen && (allowedIds.length === 0 || allowedIds.includes(session?.student_id || session?.id));
           if (!isStudentAllowed) {
@@ -1549,8 +1549,8 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
         hideLoading();
 
         const proceedStartExam = async () => {
-          startSection(currentSectionIndex);
           isTestActive = true;
+          startSection(currentSectionIndex);
           requestScreenWakeLock();
           lockHistory();
           setTimeout(initScreenSizeBaseline, 500);
@@ -1892,7 +1892,7 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
 
     // —— Live Exam Session Timer Broadcast Listener (Zero Polling / Zero DB Egress) ——
     let _liveExamTimerChannel = null;
-    if (testData?.id && testData?.payload?.test_session?.status === 'UNLOCKED') {
+    if (testData?.id && (testData?.payload?.test_session?.status === 'UNLOCKED' || testData?.payload?.test_session?.status === 'REMEDIAL')) {
       getSupabase().then(sb => {
         try {
           _liveExamTimerChannel = sb.channel(`exam_live_${testData.id}`);
@@ -1928,7 +1928,7 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
 
       const liveSess = testData?.payload?.test_session;
       const isLiveExamSess = Boolean(
-        liveSess?.status === 'UNLOCKED' &&
+        (liveSess?.status === 'UNLOCKED' || liveSess?.status === 'REMEDIAL') &&
         liveSess?.auto_close_at &&
         !isNaN(new Date(liveSess.auto_close_at).getTime())
       );
@@ -1990,7 +1990,7 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
       timerController = startCountdown(activeEndAt.toISOString(), {
         totalSeconds: totalDurationSeconds,
         onTick(remaining) {
-          if (!window._perQuestionInterval && !document.getElementById('tc-phase-splash-overlay')) {
+          if (!isStrictRemedialMode() && !window._strictRemedialQTimer && !window._perQuestionInterval && !document.getElementById('tc-phase-splash-overlay')) {
             display.textContent = formatHhMmSsMs(remaining * 1000);
             const pct = totalDurationSeconds > 0 ? (remaining / totalDurationSeconds) : 1;
             timerEl.classList.remove('timer-green', 'timer-yellow', 'timer-red', 'warning', 'critical');
@@ -2264,7 +2264,8 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
     function isStrictRemedialMode() {
       return Boolean(
         testData?.is_strict_remedial ||
-        (testData?.payload?.test_session?.status === 'REMEDIAL' && isCecVocabularyTest(testData))
+        testData?.payload?.test_session?.strict_remedial === true ||
+        testData?.payload?.test_session?.status === 'REMEDIAL'
       );
     }
 
@@ -3211,9 +3212,14 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
         const strictSec = isPhraseRow ? 10 : 5;
         window._strictRemedialQuestionSeconds = strictSec;
         const timerEl = document.getElementById('timer-display');
+        const timerBox = document.getElementById('test-timer');
         if (timerEl) {
           timerEl.textContent = formatHhMmSsMs(strictSec * 1000);
           timerEl.style.color = '#fbbf24';
+        }
+        if (timerBox) {
+          timerBox.classList.remove('timer-green', 'timer-yellow', 'timer-red', 'warning', 'critical');
+          timerBox.classList.add('timer-yellow');
         }
         // Fallback: if student stalls >3s without tapping mic, arm countdown automatically
         window._strictRemedialIdleArmTimer = setTimeout(() => {
@@ -3224,8 +3230,9 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
       }
 
       // 3-Phase Cumulative Session Timer & Splash Screens (Warm-Up 3m -> Core 50m -> Bonus 2m)
+      // Disabled in Strict Remedial Mode (uses hard 5s Words / 10s Phrases per-question timer instead)
       const perQSec = Number(testData?.payload?.per_question_seconds || 0);
-      if (perQSec > 0) {
+      if (perQSec > 0 && !isStrictRemedialMode()) {
         const activePhase = getRowPhaseKey(row);
         const phaseRows = answerRows.filter(r => getRowPhaseKey(r) === activePhase);
         const warmupSec = Number(testData?.payload?.warmup_per_question_seconds || 60);

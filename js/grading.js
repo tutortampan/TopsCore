@@ -893,12 +893,8 @@ export function getDynamicScoreColor(score, passThreshold = 60, maxScore = 100) 
  */
 export function calculateGrade(percentage, options = {}) {
   const isAlumni = Boolean(options?.isAlumni);
-  const isForgiven = Boolean(options?.isForgiven);
-  const isRem = typeof options === 'boolean' ? options : Boolean(options?.isRemedial);
 
   if (isAlumni) return 'X';
-  if (isForgiven) return 'F';
-  if (isRem) return 'R';
 
   const passThreshold = options?.passThreshold !== undefined ? options.passThreshold : 60;
   const maxScore = options?.maxScore !== undefined ? options.maxScore : 100;
@@ -1599,10 +1595,7 @@ export function getGradeColorByScore(percentage, options = {}) {
 }
 
 export function getGradeColor(grade, isRemedial = false) {
-  if (isRemedial) return TOPSCORE_COLORS.C; // Grade R Remedial is Yellow (Grade C)
   const g = String(grade || '').trim();
-  if (g.toUpperCase() === 'R' || g.toUpperCase() === 'REMEDIAL') return TOPSCORE_COLORS.C;
-  if (g.toUpperCase() === 'F' || g.toUpperCase() === 'FORGIVEN') return TOPSCORE_COLORS.E;
   if (g === '★' || g.toUpperCase() === 'S') return TOPSCORE_COLORS.STAR;
   if (g.toUpperCase() === 'X' || g.toUpperCase() === 'ALUMNI') return TOPSCORE_COLORS.X;
   if (g.toUpperCase() === "LET'S GO" || g.toUpperCase() === 'LETS GO' || g === '—' || g === '-' || g.toUpperCase() === 'START') return TOPSCORE_COLORS.NEUTRAL;
@@ -1649,29 +1642,29 @@ export function getEvaluationColor(category) {
 }
 
 export function getGradeSymbol(grade, percentage = null, isRemedial = false, options = {}) {
-  if (isRemedial) return 'R';
   if (percentage !== null && !isNaN(Number(percentage))) {
-    return calculateGrade(percentage, { isRemedial, ...(typeof options === 'object' && options ? options : {}) });
+    return calculateGrade(percentage, typeof options === 'object' && options ? options : {});
   }
   const g = String(grade || '').trim();
-  if (g.toUpperCase() === 'R' || g.toUpperCase() === 'REMEDIAL') return 'R';
-  if (g.toUpperCase() === 'F' || g.toUpperCase() === 'FORGIVEN') return 'F';
   if (g === '★' || g === '⭐' || g.toUpperCase() === 'S' || g.toUpperCase() === 'STAR') {
     return '★';
+  }
+  if (g.toUpperCase() === 'R' || g.toUpperCase() === 'REMEDIAL' || g.toUpperCase() === 'F' || g.toUpperCase() === 'FORGIVEN') {
+    return 'E';
   }
   return GRADE_PALETTE[g.toUpperCase()]?.symbol || g || '—';
 }
 
 export function formatGradeBadgeHtml(grade, isRemedial = false, customStyle = '') {
-  if (isRemedial) {
-    return `<span class="grade-circle grade-circle-r" style="background:${TOPSCORE_COLORS.C}; color:${TOPSCORE_COLORS.TEXT_DARK}; ${customStyle}" title="Grade R (Remedial)">R</span>`;
-  }
   const g = String(grade || '').trim();
   const isStar = g === '★' || g === '⭐' || g.toUpperCase() === 'S' || g.toUpperCase() === 'STAR';
   if (isStar) {
     return `<span class="grade-circle grade-circle-star" title="Grade ★ (100% Excellent)" style="${customStyle}">★</span>`;
   }
-  const cleanGrade = g.toUpperCase();
+  let cleanGrade = g.toUpperCase();
+  if (cleanGrade === 'R' || cleanGrade === 'REMEDIAL' || cleanGrade === 'F' || cleanGrade === 'FORGIVEN') {
+    cleanGrade = 'E';
+  }
   const lowerG = cleanGrade.toLowerCase();
   const color = GRADE_PALETTE[cleanGrade]?.color || '#94a3b8';
   const textColor = GRADE_PALETTE[cleanGrade]?.textColor || TOPSCORE_COLORS.TEXT_DARK;
@@ -1679,10 +1672,12 @@ export function formatGradeBadgeHtml(grade, isRemedial = false, customStyle = ''
 }
 
 export function getGradeTheme(grade, isRemedial = false) {
-  let g = String(grade || '').trim();
-  if (isRemedial) g = 'R';
+  const g = String(grade || '').trim();
   const isStar = g === '★' || g === '⭐' || g.toUpperCase() === 'S' || g.toUpperCase() === 'STAR';
-  const effectiveKey = isStar ? '★' : g.toUpperCase();
+  let effectiveKey = isStar ? '★' : g.toUpperCase();
+  if (effectiveKey === 'R' || effectiveKey === 'REMEDIAL' || effectiveKey === 'F' || effectiveKey === 'FORGIVEN') {
+    effectiveKey = 'E';
+  }
   const theme = GRADE_PALETTE[effectiveKey] || {
     symbol: isStar ? '★' : g || '—',
     color: isStar ? TOPSCORE_COLORS.STAR : '#94a3b8',
@@ -1694,13 +1689,6 @@ export function getGradeTheme(grade, isRemedial = false) {
     name: isStar ? 'Excellent (100%)' : 'Standard',
     sparkle: isStar,
   };
-  if (isRemedial || effectiveKey === 'R') {
-    return {
-      ...theme,
-      isRemedial: true,
-      symbol: 'R',
-    };
-  }
   return theme;
 }
 
@@ -1722,18 +1710,12 @@ export function getAchievementStatus(grade, percentage = null, isStudentFacing =
   if (g === 'X' || g === 'ALUMNI') {
     return 'ALUMNI';
   }
-  if (g === 'R' || g === 'REMEDIAL') {
-    return 'REMEDIAL';
-  }
-  if (g === 'F' || g === 'FORGIVEN') {
-    return 'FORGIVEN';
-  }
   if (g === "LET'S GO" || g === 'LETS GO' || g === '—' || g === '-' || g === 'START') {
     return 'START';
   }
 
   let effGrade = g;
-  if (!['A', 'B', 'C', 'D', 'E', 'R', 'F'].includes(effGrade)) {
+  if (!['A', 'B', 'C', 'D', 'E'].includes(effGrade)) {
     const tier = resolveDynamicTier(p ?? 0, passThreshold, maxScore);
     if (tier.grade === '★') return isStudentFacing ? 'PERFECT' : 'EXCELLENT';
     effGrade = tier.grade;
@@ -1744,8 +1726,6 @@ export function getAchievementStatus(grade, percentage = null, isStudentFacing =
     C: 'GOOD',
     D: 'ENOUGH',
     E: 'LESS',
-    R: 'REMEDIAL',
-    F: 'FORGIVEN',
   };
   return map[effGrade] || 'START';
 }

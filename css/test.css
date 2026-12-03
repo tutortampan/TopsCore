@@ -1564,7 +1564,7 @@ body.test-page #fixed-bottom-area {
   min-height: 40px !important;
   max-height: 40px !important;
   line-height: 40px !important;
-  padding: 0 12px !important;
+  padding: 0 10px !important;
   border-radius: 8px !important;
   font-family: var(--fm-font-display, 'Inter', sans-serif) !important;
   font-size: 12px !important;
@@ -1637,7 +1637,7 @@ body.test-page #fixed-bottom-area {
   min-height: 40px !important;
   max-height: 40px !important;
   line-height: 40px !important;
-  padding: 0 12px !important;
+  padding: 0 10px !important;
   border-radius: 8px !important;
   background: var(--grade-e, #ff0000) !important;
   border: 1px solid rgba(255, 255, 255, 0.2) !important;
@@ -1689,7 +1689,7 @@ body.test-page #fixed-bottom-area {
 
 .speech-lang-flag-btn svg.flag-icon {
   width: 24px;
-  height: 16px;
+  height: 20px;
   border-radius: 3px;
   display: block;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);

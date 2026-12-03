@@ -544,7 +544,7 @@ export async function renderAcademicGradebook({ container, currentClass, student
                                placeholder="—"
                                onfocus="this.style.borderColor='#38bdf8'; this.style.background='rgba(56, 189, 248, 0.18)';"
                                onblur="this.style.borderColor='rgba(56, 189, 248, 0.45)'; this.style.background='rgba(56, 189, 248, 0.08)';"
-                               style="width:100%; height:26px; text-align:center; background:rgba(56, 189, 248, 0.08); border:1px solid rgba(56, 189, 248, 0.45); border-radius:3px; color:#fff; font-size:12px; font-weight:700; outline:none; box-sizing:border-box;" />
+                               style="width:100%; height:20px; text-align:center; background:rgba(56, 189, 248, 0.08); border:1px solid rgba(56, 189, 248, 0.45); border-radius:3px; color:#fff; font-size:12px; font-weight:700; outline:none; box-sizing:border-box;" />
                       </td>
                       ${minCell}
                       ${maxCell}

@@ -6588,10 +6588,10 @@ body.dashboard-page .next-test-col-right .is-exam-remedial {
 }
 
 body.dashboard-page .next-test-col-right .hero-btn-label {
-  font-size: 9px !important;
-  font-weight: 900 !important;
+  font-size: 12px !important;
+  font-weight: var(--fw-title) !important;
   line-height: 1 !important;
-  letter-spacing: 0.04em !important;
+  letter-spacing: 0 !important;
   text-transform: uppercase !important;
   white-space: nowrap !important;
 }

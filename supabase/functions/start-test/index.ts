@@ -281,7 +281,7 @@ Deno.serve(async (req) => {
     const verifyStrictExamSession = () => {
       if (!isFormalExam) return null;
       const liveSess = test.payload?.test_session;
-      const isSessUnlocked = liveSess?.status === 'UNLOCKED' && (!liveSess.auto_close_at || new Date(liveSess.auto_close_at) > now);
+      const isSessUnlocked = (liveSess?.status === 'UNLOCKED' || liveSess?.status === 'REMEDIAL') && (!liveSess.auto_close_at || new Date(liveSess.auto_close_at) > now);
       if (!isSessUnlocked) {
         return new Response(JSON.stringify({ error: "This exam session has not been opened by the Tutor yet." }), {
           status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" }
@@ -301,7 +301,8 @@ Deno.serve(async (req) => {
       return null;
     };
     const prereqId = test.prerequisite_test_id;
-    if (prereqId && !isStandaloneTryout) {
+    const isRemedialSessPrereqExempt = test.payload?.test_session?.status === 'REMEDIAL' || test.payload?.test_session?.is_remedial === true;
+    if (prereqId && !isStandaloneTryout && !isRemedialSessPrereqExempt) {
       const [prereqAttRes, prereqTestRes] = await Promise.all([
         supabase
           .from("attempts")
@@ -405,7 +406,8 @@ Deno.serve(async (req) => {
     const currentThemeEdge = String(test.payload?.theme_code || (test.shell_code ? test.shell_code.replace(/^[0-9]+/, '').charAt(0) : '')).toUpperCase();
     const themeSeqEdge = ['A', 'B', 'C', 'D'];
     const curThemeIdxEdge = themeSeqEdge.indexOf(currentThemeEdge);
-    const isRemedialSessionEdge = test.payload?.test_session?.is_remedial === true ||
+    const isRemedialSessionEdge = test.payload?.test_session?.status === 'REMEDIAL' ||
+      test.payload?.test_session?.is_remedial === true ||
       (Array.isArray(test.payload?.test_session?.remedial_student_ids) && test.payload.test_session.remedial_student_ids.includes(student_id));
 
     if (curThemeIdxEdge > 0 && !isStandaloneTryout && !isRemedialSessionEdge) {
@@ -553,7 +555,8 @@ Deno.serve(async (req) => {
     }
 
     // Exam retake cap: max 2 retakes = max 3 attempts total (unless authorized for remedial by tutor OR eligible for 24/7 self-paced retake)
-    const isRemedialSession = test.payload?.test_session?.is_remedial === true ||
+    const isRemedialSession = test.payload?.test_session?.status === 'REMEDIAL' ||
+                              test.payload?.test_session?.is_remedial === true ||
                               (Array.isArray(test.payload?.test_session?.remedial_student_ids) && test.payload.test_session.remedial_student_ids.includes(student_id)) ||
                               hasPastRemedialUnlocked;
     if (!isStandaloneTryout && test.test_type === 'exam' && attemptCount >= 3 && !isRemedialSession && !isEligibleForSelfPaced) {
@@ -782,7 +785,7 @@ Deno.serve(async (req) => {
         // 4. Strict Cross-Theme Exam Prerequisite: Taking Theme B, C, or D requires passing prior theme's exams (>= 70%)
         const themeSeq = ['A', 'B', 'C', 'D'];
         const curThemeIdx = themeSeq.indexOf(String(themeCode || '').toUpperCase());
-        if (curThemeIdx > 0 && !isStandaloneTryout && test.test_type === 'exam') {
+        if (curThemeIdx > 0 && !isStandaloneTryout && test.test_type === 'exam' && !isStudentRemedialAuthorized) {
           const priorTheme = themeSeq[curThemeIdx - 1];
           const { data: priorExams } = await supabase
             .from('tests')

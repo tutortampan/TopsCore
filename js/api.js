@@ -2281,9 +2281,9 @@ export function enrichTestSections(result) {
   return result;
 }
 
-export async function startTest(studentId, testId) {
+export async function startTest(studentId, testId, section = '') {
   try {
-    const edgeRes = await callEdgeFunction('start-test', { student_id: studentId, test_id: testId });
+    const edgeRes = await callEdgeFunction('start-test', { student_id: studentId, test_id: testId, ...(section ? { section } : {}) });
     if (edgeRes && edgeRes.attempt) {
       return enrichTestSections(edgeRes);
     }
@@ -2319,7 +2319,7 @@ export async function startTest(studentId, testId) {
   // 1. Ambil detail test & existing in_progress attempt in parallel (Zero-Waterfall Fast Path)
   const [testRes, existingAttemptsRes] = await Promise.all([
     sb.from('tests')
-      .select('id, title, shell_code, status, deleted_at, test_subtype, test_type, answer_type, class_id, level_id, display_order, working_duration_minutes, schedule_mode, minimum_required_score, prerequisite_test_id, payload, module_id, question_order, classes(name), levels(name, level_number)')
+      .select('id, title, shell_code, status, deleted_at, test_subtype, test_type, answer_type, class_id, level_id, display_order, working_duration_minutes, schedule_mode, minimum_required_score, prerequisite_test_id, payload, module_id, question_order, classes(name, programs(name, institutions(code))), levels(name, level_number)')
       .eq('id', testId)
       .single(),
     sb.from('attempts')
@@ -2389,11 +2389,18 @@ export async function startTest(studentId, testId) {
       }
     }
     const liveSessForOverride = asmData.payload?.test_session;
+    const isSessTimeValid = !liveSessForOverride?.auto_close_at || new Date(liveSessForOverride.auto_close_at) > new Date();
     const isTutorSessionOverride = Boolean(
-      liveSessForOverride?.status === 'UNLOCKED' &&
-      (!liveSessForOverride.auto_close_at || new Date(liveSessForOverride.auto_close_at) > new Date()) &&
-      Array.isArray(liveSessForOverride.allowed_student_ids) &&
-      liveSessForOverride.allowed_student_ids.includes(studentId)
+      isSessTimeValid &&
+      (
+        (liveSessForOverride?.status === 'UNLOCKED' &&
+         Array.isArray(liveSessForOverride.allowed_student_ids) &&
+         liveSessForOverride.allowed_student_ids.includes(studentId)) ||
+        (liveSessForOverride?.status === 'REMEDIAL' &&
+         (!Array.isArray(liveSessForOverride.allowed_student_ids) ||
+          liveSessForOverride.allowed_student_ids.length === 0 ||
+          liveSessForOverride.allowed_student_ids.includes(studentId)))
+      )
     );
     const prereqId = asmData.prerequisite_test_id || asmData.prerequisite_id;
     if (prereqId && !isStandaloneTryout && !isTutorSessionOverride) {
@@ -2585,6 +2592,7 @@ export async function startTest(studentId, testId) {
   const curThemeIdxFallback = themeSeqFallback.indexOf(currentThemeFallback);
 
   const isRemedialSessionFallback = asmData.payload?.test_session?.is_remedial === true ||
+    asmData.payload?.test_session?.status === 'REMEDIAL' ||
     (Array.isArray(asmData.payload?.test_session?.remedial_student_ids) && asmData.payload.test_session.remedial_student_ids.includes(studentId));
 
   if (curThemeIdxFallback > 0 && !isStandaloneTryout && !isRemedialSessionFallback) {
@@ -2744,7 +2752,7 @@ export async function startTest(studentId, testId) {
   // Guard: Strict Exam Session Access & Attendance Whitelist (ALL formal exams require active Tutor-opened session, even for Alumni or flexible mode)
   const isStandaloneExamExempt = isPretest(asmData) || isVocabQuiz(asmData) || asmData.payload?.is_standalone_tryout === true;
   if (isFormalExam && !isStandaloneExamExempt) {
-    const accessCheck = await checkStudentTestAccess(studentId, testId);
+    const accessCheck = await checkStudentTestAccess(studentId, testId, section);
     if (!accessCheck.allowed) {
       const err = new Error(accessCheck.message);
       err.code = accessCheck.reason;
@@ -2771,14 +2779,14 @@ export async function startTest(studentId, testId) {
 
     if (liveSess?.status === 'REMEDIAL' && !attempt) {
       const { data: remHistory } = await sb.from('attempts')
-        .select('id, status, is_passed, effective_score, percentage, is_remedial, is_remedial_unlocked, submitted_at, created_at')
+        .select('id, status, is_passed, effective_score, percentage, is_remedial, is_remedial_unlocked, total_questions, correct_count, score, forgiven_reason, submitted_at, created_at')
         .eq('student_id', studentId)
         .eq('test_id', testId)
         .neq('status', 'in_progress')
         .order('submitted_at', { ascending: false })
-        .limit(12);
+        .limit(20);
       const minPass = Number(asmData.minimum_required_score) || Number(asmData.payload?.min_score) || 60;
-      const alreadyPassed = (remHistory || []).some(a => a.is_passed === true || Number(a.effective_score ?? a.percentage ?? 0) >= minPass);
+      const alreadyPassed = hasStudentAlreadyPassedForRemedial(remHistory || [], asmData, section, minPass);
       if (alreadyPassed) {
         const passErr = new Error('You have already passed this exam. Remedial mode is only for students who have not passed yet.');
         passErr.code = 'ALREADY_PASSED';
@@ -7422,7 +7430,7 @@ export function isCecVocabularyTest(testObj) {
   const isTop = instCode.includes('TOP') || /^(TOP|EVN|SHR|TAM)-/.test(shell);
   if (isTop) return false;
 
-  const isCec = instCode.includes('CEC') || /^(CEC|CMP|CAMP)-/.test(shell) || shell.includes('CAMP');
+  const isCec = instCode.includes('CEC') || /^(CEC|CMP|CAMP)-/.test(shell) || shell.includes('CAMP') || className.includes('CAMP') || /^[123](ST|ND|RD)\s+VOCAB/i.test(title);
   const isVocab = isVocabularyClass(className || title) ||
     shell.includes('VCB') ||
     shell.includes('VOCAB') ||
@@ -7468,6 +7476,40 @@ export function getRemedialCooldownStatus(attemptsList = [], testId = null, pass
   }
 
   return { inCooldown: false, remainingMs: 0, remainingMinutes: 0, failedCount: failedRemedials.length };
+}
+
+export function hasStudentAlreadyPassedForRemedial(attemptsList = [], testObj = null, section = '', minPass = 60) {
+  const list = Array.isArray(attemptsList) ? attemptsList : [];
+  if (list.length === 0) return false;
+  const reqMin = Number(minPass) || Number(testObj?.minimum_required_score) || Number(testObj?.payload?.min_score) || 60;
+  const isAttPassed = (a) => a.is_passed === true || Number(a.effective_score ?? a.percentage ?? 0) >= reqMin;
+
+  const isUnified = Boolean(
+    testObj?.payload?.is_unified === true ||
+    testObj?.payload?.category === 'unified' ||
+    String(testObj?.test_subtype || '').toUpperCase().startsWith('UNIFIED')
+  );
+  if (!isUnified) {
+    return list.some(isAttPassed);
+  }
+
+  const isPhraseAttempt = (a) => {
+    const fr = String(a.forgiven_reason || '');
+    const tQ = Number(a.total_questions || 0);
+    const cCount = Number(a.correct_count || a.score || 0);
+    return (tQ > 0 && tQ <= 20) || (cCount > 0 && cCount <= 10 && tQ <= 20) || /PHRASES/i.test(fr);
+  };
+
+  const sec = String(section || '').toLowerCase();
+  if (sec === 'phrases') {
+    return list.filter(isPhraseAttempt).some(isAttPassed);
+  }
+  if (sec === 'words') {
+    return list.filter(a => !isPhraseAttempt(a)).some(isAttPassed);
+  }
+  const wordsPassed = list.filter(a => !isPhraseAttempt(a)).some(isAttPassed);
+  const phrasesPassed = list.filter(isPhraseAttempt).some(isAttPassed);
+  return wordsPassed && phrasesPassed;
 }
 
 export async function setTestSessionStatus({ testId, status, batchId = null, allocatedMinutes = null, allowedStudentIds = [], answeringMode = null, answeringModes = null }) {
@@ -7785,7 +7827,7 @@ export async function labelAttemptRemedial(attemptId, isRemedial = true, cap = 6
 
   const rawPct = parseFloat(att.percentage || 0);
   const effectiveScore = isRemedial ? Math.min(rawPct, cap) : rawPct; // Remedial capped at max 60%
-  const grade = isRemedial ? 'R' : getGrade(effectiveScore);
+  const grade = getGrade(effectiveScore);
 
   const { data: updated, error: updErr } = await sb.from('attempts')
     .update({
@@ -8029,7 +8071,7 @@ export async function closeTestSession(testId) {
   return { success: true, session: testSession, test: updated };
 }
 
-export async function checkStudentTestAccess(studentId, testId) {
+export async function checkStudentTestAccess(studentId, testId, section = '') {
   const sb = await getSupabase();
 
   const { data: student, error: studErr } = await sb.from('students')
@@ -8079,14 +8121,14 @@ export async function checkStudentTestAccess(studentId, testId) {
 
   if (session.status === 'REMEDIAL') {
     const { data: remHistory } = await sb.from('attempts')
-      .select('id, status, is_passed, effective_score, percentage, is_remedial, is_remedial_unlocked, submitted_at, created_at')
+      .select('id, status, is_passed, effective_score, percentage, is_remedial, is_remedial_unlocked, total_questions, correct_count, score, forgiven_reason, submitted_at, created_at')
       .eq('student_id', studentId)
       .eq('test_id', testId)
       .neq('status', 'in_progress')
       .order('submitted_at', { ascending: false })
-      .limit(12);
+      .limit(20);
     const minPass = Number(asm.minimum_required_score) || Number(asm.payload?.min_score) || 60;
-    const alreadyPassed = (remHistory || []).some(a => a.is_passed === true || Number(a.effective_score ?? a.percentage ?? 0) >= minPass);
+    const alreadyPassed = hasStudentAlreadyPassedForRemedial(remHistory || [], asm, section, minPass);
     if (alreadyPassed) {
       return {
         allowed: false,

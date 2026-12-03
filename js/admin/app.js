@@ -8332,27 +8332,27 @@ function openQuickNicknameModal(studentId, fullName, currentNickname = '') {
     modal = document.createElement('div');
     modal.id = 'quick-nickname-modal';
     modal.className = 'modal-overlay';
-    modal.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(2,6,23,0.72);display:flex;align-items:center;justify-content:center;padding:16px;';
+    modal.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(2,6,23,0.72);display:flex;align-items:center;justify-content:center;padding:10px;';
     document.body.appendChild(modal);
   }
   const candidates = typeof getNicknameCandidateWords === 'function' ? (getNicknameCandidateWords(fullName)?.candidates || []).map(c => c.word) : [];
   const chipsHtml = candidates.map(word => {
     const isSel = currentNickname && currentNickname.toLowerCase() === word.toLowerCase();
-    return `<button type="button" class="btn btn-sm quick-nick-chip" data-word="${escapeHtml(word)}" style="height:26px;padding:0 10px;font-size:12px;font-weight:700;border-radius:4px;cursor:pointer;border:1px solid ${isSel ? '#38bdf8' : 'rgba(255,255,255,0.2)'};background:${isSel ? 'rgba(56,189,248,0.18)' : 'rgba(255,255,255,0.06)'};color:${isSel ? '#38bdf8' : '#e2e8f0'};">${escapeHtml(word)}</button>`;
+    return `<button type="button" class="btn btn-sm quick-nick-chip" data-word="${escapeHtml(word)}" style="height:30px;padding:0 10px;font-size:12px;font-weight:700;border-radius:4px;cursor:pointer;border:1px solid ${isSel ? '#38bdf8' : 'rgba(255,255,255,0.2)'};background:${isSel ? 'rgba(56,189,248,0.18)' : 'rgba(255,255,255,0.06)'};color:${isSel ? '#38bdf8' : '#e2e8f0'};">${escapeHtml(word)}</button>`;
   }).join('');
 
   modal.innerHTML = `
-    <div style="width:100%;max-width:420px;background:var(--admin-surface-card,#0f172a);border:1px solid rgba(56,189,248,0.35);border-radius:8px;padding:16px;box-shadow:0 20px 50px rgba(0,0,0,0.6);">
+    <div style="width:100%;max-width:420px;background:var(--admin-surface-card,#0f172a);border:1px solid rgba(56,189,248,0.35);border-radius:8px;padding:10px;box-shadow:0 20px 50px rgba(0,0,0,0.6);">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
         <h3 style="margin:0;font-size:14px;font-weight:800;color:#f8fafc;">Edit Student Nickname</h3>
         <button type="button" id="quick-nick-close" style="background:transparent;border:none;color:#94a3b8;font-size:18px;cursor:pointer;line-height:1;">&times;</button>
       </div>
       <div style="font-size:12px;color:#94a3b8;margin-bottom:10px;">Student: <strong style="color:#f8fafc;">${escapeHtml(fullName)}</strong></div>
       ${chipsHtml ? `<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;">${chipsHtml}</div>` : ''}
-      <input type="text" id="quick-nick-input" value="${escapeHtml(currentNickname || '')}" placeholder="Enter nickname (or leave blank to clear)" style="width:100%;height:34px;padding:0 10px;border-radius:5px;border:1px solid rgba(255,255,255,0.2);background:#090d16;color:#f8fafc;font-size:12px;font-weight:600;box-sizing:border-box;outline:none;margin-bottom:12px;" />
+      <input type="text" id="quick-nick-input" value="${escapeHtml(currentNickname || '')}" placeholder="Enter nickname (or leave blank to clear)" style="width:100%;height:30px;padding:0 10px;border-radius:5px;border:1px solid rgba(255,255,255,0.2);background:#090d16;color:#f8fafc;font-size:12px;font-weight:600;box-sizing:border-box;outline:none;margin-bottom:10px;" />
       <div style="display:flex;justify-content:flex-end;gap:8px;">
         <button type="button" id="quick-nick-clear" class="btn btn-secondary btn-sm" style="height:30px;padding:0 10px;font-size:12px;">Clear</button>
-        <button type="button" id="quick-nick-save" class="btn btn-primary btn-sm" style="height:30px;padding:0 14px;font-size:12px;font-weight:700;">Save Nickname</button>
+        <button type="button" id="quick-nick-save" class="btn btn-primary btn-sm" style="height:30px;padding:0 10px;font-size:12px;font-weight:700;">Save Nickname</button>
       </div>
     </div>
   `;
