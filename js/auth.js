@@ -9,7 +9,7 @@ import { fetchInstitutions, fetchPrograms, fetchBatches, fetchStudentsByProgram,
 
     // ── Redirect if already logged in ──
     if (getStudentSession()) {
-      window.location.href = 'dashboard.html';
+      window.location.href = 'lobby.html';
     }
 
     // ── State ──
@@ -408,8 +408,8 @@ import { fetchInstitutions, fetchPrograms, fetchBatches, fetchStudentsByProgram,
 
         saveLogin();
         hideLoading();
-        console.log('[AUTH] Session saved to sessionStorage. Navigating to dashboard.html...');
-        window.location.href = 'dashboard.html';
+        console.log('[AUTH] Session saved to sessionStorage. Navigating to lobby.html...');
+        window.location.href = 'lobby.html';
       } catch (e) {
         console.error('[AUTH] Login FAILED with error:', e);
         hideLoading();

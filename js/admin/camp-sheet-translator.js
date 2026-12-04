@@ -690,7 +690,6 @@ export function openCampSheetTranslatorModal({ students, batchId, batchName, ins
         border-bottom: 1.5px solid rgba(255,255,255,0.16);
         display: flex;
         align-items: center;
-        justify-content: space-between;
         gap: 10px;
         box-sizing: border-box;
       }
@@ -794,8 +793,8 @@ export function openCampSheetTranslatorModal({ students, batchId, batchName, ins
         color: var(--cyan-adaptive, #38bdf8);
       }
       #camp-sheet-translator-modal .cst-panel-btn-cyan:hover {
-        background: #0284c7;
-        border-color: #0284c7;
+        background: #0369a1;
+        border-color: #0369a1;
         color: #ffffff;
         box-shadow: 0 4px 12px rgba(0,0,0,0.4);
       }
@@ -860,8 +859,11 @@ export function openCampSheetTranslatorModal({ students, batchId, batchName, ins
       }
       #camp-sheet-translator-modal .cst-cta-apply:not(:disabled):hover {
         background: var(--grade-a, #00c000);
-        color: #ffffff;
+        color: #0f172a;
         box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+      }
+      body.admin-body[data-theme="light"] #camp-sheet-translator-modal .cst-cta-apply:not(:disabled):hover {
+        color: #ffffff;
       }
       #camp-sheet-translator-modal .cst-cta-apply:disabled {
         opacity: 0.45;
@@ -878,13 +880,13 @@ export function openCampSheetTranslatorModal({ students, batchId, batchName, ins
     </style>
     <div class="cst-box">
       <div class="cst-title-area">
-        <div class="cst-title-text">CAMP SHEET TRANSLATOR (${titleProgram} — ${titleBatch})</div>
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;">
           <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
           <polyline points="14 2 14 8 20 8"></polyline>
           <line x1="8" y1="13" x2="16" y2="13"></line>
           <line x1="8" y1="17" x2="16" y2="17"></line>
         </svg>
+        <div class="cst-title-text">CAMP SHEET TRANSLATOR (${titleProgram} — ${titleBatch})</div>
       </div>
 
       <div class="cst-body">
@@ -896,17 +898,14 @@ export function openCampSheetTranslatorModal({ students, batchId, batchName, ins
           <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
             <input type="url" id="cst-sheet-url-input" class="cst-input" placeholder="https://docs.google.com/spreadsheets/d/..." />
             <button type="button" id="cst-save-link-btn" class="cst-panel-btn cst-panel-btn-violet-ghost">Save Link</button>
-            <button type="button" id="cst-fetch-link-btn" class="cst-panel-btn cst-panel-btn-violet-solid">Fetch &amp; Parse Link</button>
+            <button type="button" id="cst-fetch-link-btn" class="cst-panel-btn cst-panel-btn-violet-ghost">Fetch &amp; Parse Link</button>
           </div>
         </div>
 
         <div class="cst-card cst-card-cyan">
-          <div style="display:flex;flex-direction:column;gap:4px;">
-            <div style="font-size:14px;font-weight:var(--fw-strong,700);color:var(--cyan-adaptive,#38bdf8);">Export / Push Web Grades to Camp Sheet</div>
-            <div style="font-size:12px;color:var(--admin-text-muted,#94a3b8);">Download .xlsx or push Web scores (Vocabulary CBT + checked subjects) directly into the saved Google Sheet link without overwriting formulas.</div>
-          </div>
-          <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
-            <button type="button" id="cst-push-link-btn" class="cst-panel-btn cst-panel-btn-violet-solid">Push to Sheet Link</button>
+          <div style="font-size:14px;font-weight:var(--fw-strong,700);color:var(--cyan-adaptive,#38bdf8);">Export / Push Web Grades to Camp Sheet</div>
+          <div style="display:flex;align-items:center;gap:10px;flex-shrink:0;">
+            <button type="button" id="cst-push-link-btn" class="cst-panel-btn cst-panel-btn-cyan">Push to Sheet Link</button>
             <button type="button" id="cst-export-btn" class="cst-panel-btn cst-panel-btn-cyan">Export .xlsx</button>
           </div>
         </div>

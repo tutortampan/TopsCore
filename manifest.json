@@ -1,8 +1,9 @@
 {
+  "id": "./gate.html",
   "name": "TopsCore — Student Portal",
   "short_name": "TopsCore",
   "description": "Student Test Portal for TopsCore English Learning System",
-  "start_url": "./index.html",
+  "start_url": "./gate.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",

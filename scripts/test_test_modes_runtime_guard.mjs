@@ -91,7 +91,7 @@ async function runGuard() {
     // Prevent harness auto-redirect on boot error
     const origSetTimeout = window.setTimeout;
     window.setTimeout = function(fn, delay, ...args) {
-      if (typeof fn === 'function' && fn.toString().includes('dashboard.html')) {
+      if (typeof fn === 'function' && fn.toString().includes('lobby.html')) {
         return -1;
       }
       return origSetTimeout(fn, delay, ...args);

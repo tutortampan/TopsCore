@@ -39,16 +39,24 @@ if (!session) {
   if (admin || isAdminParam) {
     session = { student_name: 'Student' };
   } else {
-    window.location.replace('index.html');
+    window.location.replace('gate.html');
     throw new Error('Not authenticated');
   }
+}
+
+// Route mobile Back button cleanly from Result Page to Student Lobby
+if (!isAdminParam && typeof window !== 'undefined' && window.history?.pushState) {
+  window.history.pushState({ resultGuard: true }, '', window.location.href);
+  window.addEventListener('popstate', () => {
+    window.location.replace('lobby.html');
+  });
 }
 
 // V1: support ?attempt_id= URL param (from dashboard "View Result" button)
 let attemptId = urlParams.get('attempt_id') || sessionStorage.getItem('topscore_attempt_id');
 if (attemptId === 'undefined' || attemptId === 'null') attemptId = null;
 if (!attemptId) {
-  window.location.href = 'dashboard.html';
+  window.location.href = 'lobby.html';
 }
 
 // ─── Universal Netlify Badge & External Floating Injections Purge ───
@@ -1290,19 +1298,19 @@ setTimeout(purgeExternalBadges, 2000);
 
         if (profileBtn) {
           profileBtn.title = 'Back to Class';
-          profileBtn.onclick = () => location.href = 'dashboard.html';
+          profileBtn.onclick = () => location.href = 'lobby.html';
         }
         if (logoutBtn) {
           logoutBtn.onclick = () => {
             sessionStorage.clear();
             localStorage.removeItem('topscore_student_session');
-            location.href = 'index.html';
+            location.href = 'gate.html';
           };
         }
         const backBtn = document.getElementById('back-dashboard-btn');
         if (backBtn) {
           backBtn.textContent = 'BACK TO CLASS';
-          backBtn.href = 'dashboard.html';
+          backBtn.href = 'lobby.html';
         }
 
         // Helper utilities for consistent Student Dashboard + Result Page naming (Mr./Miss & King/Queen)
@@ -1931,7 +1939,7 @@ setTimeout(purgeExternalBadges, 2000);
           <div class="empty-state__icon" style="color:var(--grade-e, #FF0000);"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="15" y1="9" x2="9" y2="15"></line><line x1="9" y1="9" x2="15" y2="15"></line></svg></div>
           <h3>Could not load results</h3>
           <p class="text-muted">${escapeHtml(e.message)}</p>
-          <a href="dashboard.html" class="btn btn-primary mt-4">Back to Class</a>
+          <a href="lobby.html" class="btn btn-primary mt-4">Back to Class</a>
         `;
       }
     }

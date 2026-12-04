@@ -12,7 +12,7 @@ console.log('=== [TEST SUITE] Starting Streamlining & Analytics Overhaul Verific
 
 // 1. Check admin.html navigation elements
 console.log('[Test 1] Verifying admin.html Navigation Structure (Edit Mode & Logout)...');
-const adminHtml = fs.readFileSync('admin.html', 'utf8');
+const adminHtml = fs.readFileSync('room.html', 'utf8');
 
 assert(adminHtml.includes('class="sidebar-logo') || adminHtml.includes('class="sidebar-corner-top'), 'admin.html must contain top corner');
 assert(!adminHtml.includes('id="global-edit-mode-toggle"'), 'admin.html must be clean of #global-edit-mode-toggle (purged per Phase 556)');

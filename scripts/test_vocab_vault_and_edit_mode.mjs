@@ -14,7 +14,7 @@ console.log('  ✓ UI Invariants Section 2.23 and 2.24 verified.');
 
 // 2. Verify admin.html Structure (Master Edit Mode Purged per Phase 556)
 console.log('[Test 2] Verifying admin.html Clean of Master Edit Mode Toggle...');
-const adminHtml = fs.readFileSync('admin.html', 'utf8');
+const adminHtml = fs.readFileSync('room.html', 'utf8');
 assert(!adminHtml.includes('id="global-edit-mode-toggle"'), 'admin.html must be clean of master global-edit-mode-toggle');
 assert(!adminHtml.includes('id="master-edit-safety-hud"'), 'admin.html must be clean of #master-edit-safety-hud');
 console.log('  ✓ admin.html clean of legacy master edit mode toggle.');

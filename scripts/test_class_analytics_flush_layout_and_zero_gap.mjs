@@ -76,7 +76,7 @@ assert(
 
 // 4. Cache Busters
 console.log('\n--- 4. Testing Cache Busters ---');
-const adminHtml = fs.readFileSync(path.resolve('admin.html'), 'utf8');
+const adminHtml = fs.readFileSync(path.resolve('room.html'), 'utf8');
 const swJs = fs.readFileSync(path.resolve('sw.js'), 'utf8');
 const vAdmin = parseInt((adminHtml.match(/css\/admin(?:\.min)?\.css\?v=\d+_v(\d+)/) || [])[1] || '0', 10);
 const vSw = parseInt((swJs.match(/topscore-cache-(?:option-a-)?v(\d+)/) || swJs.match(/BUILD_DATE\s*=\s*['"]\d+_v(\d+)['"]/) || [])[1] || '0', 10);

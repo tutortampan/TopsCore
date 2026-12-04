@@ -4,7 +4,7 @@ import { generateAvatarDataUri } from './utils/avatar-engine.js?v=20261106_v160'
  * Extracted from test.html
  */
 
-import { startTest, submitTest, getServerTimeWita, checkAndTriggerLevelUp, getSecuritySettings, renderSmartStudentName, fetchClassTestSettings, isCecVocabularyTest, isVocabularyTest, resolveActiveTestSession } from './api.js?v=20261127_v689';
+import { startTest, submitTest, getServerTimeWita, checkAndTriggerLevelUp, getSecuritySettings, renderSmartStudentName, fetchClassTestSettings, isCecVocabularyTest, isVocabularyTest, resolveActiveTestSession, hydrateMissingMcOptions } from './api.js?v=20261127_v689';
     import { requireStudentSession, setStudentSession } from './session.js?v=20261106_v160';
     import { showToast, showLoading, hideLoading, formatTime, escapeHtml, escHtml } from './app.js?v=20261106_v160';
     import { startCountdown, isExpired } from './timer.js?v=20261106_v160';
@@ -28,6 +28,19 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
     const session = requireStudentSession();
     if (!session) throw new Error('Not authenticated');
 
+    // Back-Forward Cache (bfcache) & Post-Submit Re-Entry Guard:
+    // Prevents mobile Back button from restoring a submitted test from browser cache.
+    window.addEventListener('pageshow', (event) => {
+      if (event.persisted || window._testSubmittedLock) {
+        const targetAttemptId = attemptData?.id || sessionStorage.getItem('topscore_attempt_id');
+        if (targetAttemptId) {
+          window.location.replace(`result.html?attempt_id=${encodeURIComponent(targetAttemptId)}`);
+        } else {
+          window.location.replace('lobby.html');
+        }
+      }
+    });
+
     const urlParams = new URLSearchParams(window.location.search);
     // Case-insensitive test ID extraction — resilient across all URL param casings
     let testId = urlParams.get('id') ||
@@ -50,7 +63,7 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
     }
     if (!testId) {
       console.warn('No valid test ID found. Redirecting to dashboard.');
-      window.location.href = 'dashboard.html';
+      window.location.href = 'lobby.html';
     }
 
     let currentIndex = 0;
@@ -991,7 +1004,7 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
               <div class="glass-panel text-center p-5 mx-auto" style="max-width:500px;margin-top:10vh;">
                 <h2 class="fw-800 text-xl mb-3" style="color:var(--grade-e);">${getSvgIcon('lock', 20)} Test Unavailable</h2>
                 <p class="text-sm" style="color:var(--clr-text-2);">This test is unavailable or is in draft mode. Retakes are not available.</p>
-                <button class="btn btn-primary mt-4" onclick="window.location.href='dashboard.html'">Return to Dashboard</button>
+                <button class="btn btn-primary mt-4" onclick="window.location.href='lobby.html'">Return to Dashboard</button>
               </div>
             `;
           }
@@ -1022,7 +1035,10 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
         if (isFormalExam && !isStandaloneTestExempt) {
           const isSessOpen = (liveSession?.status === 'UNLOCKED' || liveSession?.status === 'REMEDIAL') && (!liveSession.auto_close_at || new Date(liveSession.auto_close_at) > new Date());
           const allowedIds = Array.isArray(liveSession?.allowed_student_ids) ? liveSession.allowed_student_ids : [];
-          const isStudentAllowed = isSessOpen && (allowedIds.length === 0 || allowedIds.includes(session?.student_id || session?.id));
+          const remIds = liveSession?.status === 'REMEDIAL' && Array.isArray(liveSession?.remedial_student_ids) ? liveSession.remedial_student_ids : [];
+          const combinedAllowed = [...new Set([...allowedIds, ...remIds])];
+          const curStudId = session?.student_id || session?.id;
+          const isStudentAllowed = isSessOpen && (combinedAllowed.length === 0 || combinedAllowed.includes(curStudId));
           if (!isStudentAllowed) {
             const main = document.getElementById('test-main');
             if (main) {
@@ -1030,7 +1046,7 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
                 <div class="glass-panel text-center p-5 mx-auto" style="max-width:500px;margin-top:10vh;">
                   <h2 class="fw-800 text-xl mb-3" style="color:var(--grade-e);">${getSvgIcon('lock', 20)} Session Locked</h2>
                   <p class="text-sm" style="color:var(--clr-text-2);">This exam session has not been opened by the Tutor or has already closed. Access is locked.</p>
-                  <button class="btn btn-primary mt-4" onclick="window.location.href='dashboard.html'">Return to Dashboard</button>
+                  <button class="btn btn-primary mt-4" onclick="window.location.href='lobby.html'">Return to Dashboard</button>
                 </div>
               `;
             }
@@ -1045,7 +1061,7 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
               <div class="glass-panel text-center p-5 mx-auto" style="max-width:500px;margin-top:10vh;">
                 <h2 class="fw-800 text-xl mb-3" style="color:var(--clr-text-1);">${getSvgIcon('lock', 20)} Test Locked</h2>
                 <p class="text-sm" style="color:var(--clr-text-2);">Waiting for your tutor to unlock this session in class.</p>
-                <button class="btn btn-primary mt-4" onclick="window.location.href='dashboard.html'">Return to Dashboard</button>
+                <button class="btn btn-primary mt-4" onclick="window.location.href='lobby.html'">Return to Dashboard</button>
               </div>
             `;
           }
@@ -1061,13 +1077,13 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
           if (witaStart && witaNow < witaStart) {
             hideLoading();
             alert('This test has not started yet. Please wait until ' + witaStart.toLocaleString());
-            window.location.href = 'dashboard.html';
+            window.location.href = 'lobby.html';
             return;
           }
           if (witaEnd && witaNow > witaEnd) {
             hideLoading();
             alert('This test has already expired.');
-            window.location.href = 'dashboard.html';
+            window.location.href = 'lobby.html';
             return;
           }
         }
@@ -1117,9 +1133,34 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
             return shuffled[0];
           };
           const daysEn = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+          const shortWeekdays = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
           const monthsEn = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
           const ordinals = ['', 'first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth', 'tenth', 'eleventh', 'twelfth', 'thirteenth', 'fourteenth', 'fifteenth', 'sixteenth', 'seventeenth', 'eighteenth', 'nineteenth', 'twentieth', 'twenty-first', 'twenty-second', 'twenty-third', 'twenty-fourth', 'twenty-fifth', 'twenty-sixth', 'twenty-seventh', 'twenty-eighth', 'twenty-ninth', 'thirtieth', 'thirty-first'];
           const hourWords = ['twelve', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
+
+          const witaFormatter = new Intl.DateTimeFormat('en-US', {
+            timeZone: 'Asia/Makassar',
+            year: 'numeric',
+            month: 'numeric',
+            day: 'numeric',
+            weekday: 'short',
+            hour: '2-digit',
+            minute: '2-digit',
+            hourCycle: 'h23'
+          });
+          const getWitaParts = (baseDate, dayOffset = 0) => {
+            const shifted = new Date(baseDate.getTime() + dayOffset * 86400000);
+            const parts = witaFormatter.formatToParts(shifted);
+            const map = {};
+            parts.forEach(p => { map[p.type] = p.value; });
+            return {
+              hour: Number(map.hour) % 24,
+              minute: Number(map.minute),
+              dayOfWeek: Math.max(0, shortWeekdays.indexOf(map.weekday)),
+              monthIdx: Math.max(0, Number(map.month) - 1),
+              dayNum: Number(map.day)
+            };
+          };
 
           const formatTimeExpr = (h24, m) => {
             const h12 = h24 % 12;
@@ -1132,11 +1173,14 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
             return `${60 - m} minutes to ${hourWords[nextH12 === 0 ? 12 : nextH12]}`;
           };
 
+          const witaNowParts = getWitaParts(witaBase, 0);
           const livePersistPromises = [];
           liveDynamicRows.forEach(r => {
             const s = getRowSnap(r);
             const dtype = getDynamicType(r);
-            const alreadyHydrated = Array.isArray(s.accepted_answers_snapshot) &&
+            const hasStudentAnswer = Boolean(String(r.student_answer || '').trim());
+            const alreadyHydrated = hasStudentAnswer &&
+              Array.isArray(s.accepted_answers_snapshot) &&
               s.accepted_answers_snapshot.length > 0 &&
               !String(s.accepted_answers_snapshot[0] || '').includes('Dynamic');
             if (alreadyHydrated) {
@@ -1146,8 +1190,8 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
               return;
             }
             if (dtype === 'live_time') {
-              const hh = witaBase.getHours();
-              const mm = witaBase.getMinutes();
+              const hh = witaNowParts.hour;
+              const mm = witaNowParts.minute;
               const snappedMin = Math.round(mm / 5) * 5;
               const adjHour = snappedMin === 60 ? (hh + 1) % 24 : hh;
               const finalMin = snappedMin === 60 ? 0 : snappedMin;
@@ -1170,7 +1214,7 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
                 { prompt: 'What day is the day after tomorrow?', offset: 2 }
               ];
               const chosen = seededPick(targets, 'live_day');
-              const targetIdx = (witaBase.getDay() + chosen.offset + 7) % 7;
+              const targetIdx = (witaNowParts.dayOfWeek + chosen.offset + 7) % 7;
               const correctDay = daysEn[targetIdx];
               const opts = [
                 correctDay,
@@ -1189,18 +1233,18 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
                 { prompt: "How do you read tomorrow's date in English?", offset: 1 }
               ];
               const chosen = seededPick(targets, 'live_date');
-              const dt = new Date(witaBase.getTime() + chosen.offset * 86400000);
-              const mName = monthsEn[dt.getMonth()];
-              const dNum = dt.getDate();
+              const dtParts = getWitaParts(witaBase, chosen.offset);
+              const mName = monthsEn[dtParts.monthIdx];
+              const dNum = dtParts.dayNum;
               const ordWord = ordinals[dNum] || `${dNum}th`;
               const correctDate = `${mName} the ${ordWord}`;
-              const nextDt = new Date(dt.getTime() + 86400000);
-              const prevDt = new Date(dt.getTime() - 86400000);
+              const nextParts = getWitaParts(witaBase, chosen.offset + 1);
+              const prevParts = getWitaParts(witaBase, chosen.offset - 1);
               const opts = [
                 correctDate,
                 `${mName} ${dNum}`,
-                `${monthsEn[nextDt.getMonth()]} the ${ordinals[nextDt.getDate()] || nextDt.getDate()}`,
-                `${monthsEn[prevDt.getMonth()]} the ${ordinals[prevDt.getDate()] || prevDt.getDate()}`
+                `${monthsEn[nextParts.monthIdx]} the ${ordinals[nextParts.dayNum] || nextParts.dayNum}`,
+                `${monthsEn[prevParts.monthIdx]} the ${ordinals[prevParts.dayNum] || prevParts.dayNum}`
               ];
               s.question_text = chosen.prompt;
               s.options_snapshot = opts;
@@ -1471,7 +1515,7 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
                 </p>
                 <div style="display:flex;gap:10px;justify-content:center;">
                   <button class="btn btn-secondary" onclick="window.location.reload()">Retry Loading</button>
-                  <button class="btn btn-primary" onclick="window.location.href='dashboard.html'">Return to Dashboard</button>
+                  <button class="btn btn-primary" onclick="window.location.href='lobby.html'">Return to Dashboard</button>
                 </div>
               </div>
             `;
@@ -1645,7 +1689,7 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
 
             if (closeBtn) {
               closeBtn.onclick = () => {
-                window.location.href = 'dashboard.html';
+                window.location.href = 'lobby.html';
               };
             }
 
@@ -1775,7 +1819,7 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
                       Go to Prerequisite Task &rarr;
                     </button>
                   ` : ''}
-                  <button class="btn btn-secondary" onclick="window.location.href='dashboard.html'" style="background:#38bdf8;color:#090d16;font-weight:700;padding:10px 20px;border:none;border-radius:8px;cursor:pointer;">
+                  <button class="btn btn-secondary" onclick="window.location.href='lobby.html'" style="background:#38bdf8;color:#090d16;font-weight:700;padding:10px 20px;border:none;border-radius:8px;cursor:pointer;">
                     Return to Dashboard
                   </button>
                 </div>
@@ -1786,7 +1830,7 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
         }
 
         showToast(errMsg, 'error');
-        setTimeout(() => { if (!window.__isTestHarnessMode) window.location.href = 'dashboard.html'; }, 3000);
+        setTimeout(() => { if (!window.__isTestHarnessMode) window.location.href = 'lobby.html'; }, 3000);
       }
     }
 
@@ -1936,7 +1980,7 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
               if (isTestActive && typeof doSubmit === 'function') {
                 doSubmit(true);
               } else {
-                setTimeout(() => { window.location.href = 'dashboard.html'; }, 1200);
+                setTimeout(() => { window.location.href = 'lobby.html'; }, 1200);
               }
             })
             .subscribe();
@@ -2618,10 +2662,11 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
           .select('payload, answer_type')
           .eq('id', testId)
           .single();
-        if (data && data.payload?.test_session) {
+        if (data && data.payload) {
           if (!testData) testData = {};
           if (!testData.payload) testData.payload = {};
-          testData.payload.test_session = data.payload.test_session;
+          if (data.payload.test_session) testData.payload.test_session = data.payload.test_session;
+          if (data.payload.remedial_session) testData.payload.remedial_session = data.payload.remedial_session;
           if (data.answer_type) testData.answer_type = data.answer_type;
         }
       } catch (_) {}
@@ -2777,7 +2822,7 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
               <div style="margin-bottom:1rem; color:var(--grade-c);">${getSvgIcon('alert-triangle', 40)}</div>
               <h3 style="font-size:16px;font-weight:700;margin-bottom:0.75rem;">Question Unavailable</h3>
               <p class="text-muted" style="font-size:12px;margin-bottom:1.5rem;">Could not load question item. Please return to dashboard or retry.</p>
-              <button class="btn btn-primary" onclick="window.location.href='dashboard.html'">Return to Dashboard</button>
+              <button class="btn btn-primary" onclick="window.location.href='lobby.html'">Return to Dashboard</button>
             </div>
           `;
         }
@@ -3484,7 +3529,7 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
 
       // Dynamic Distractor Self-Healing:
       // If snapshot options are empty (e.g. attempt initialized prior to modality selection),
-      // dynamically construct distractors from other questions in this attempt
+      // dynamically construct distractors from other questions in this attempt or hydrate once from DB.
       if (options.length < 2) {
         const accepted = snap?.accepted_answers || snap?.accepted_answers_snapshot || row?.accepted_answers_snapshot || row?.accepted_answers;
         const correctOpt = Array.isArray(accepted) ? accepted[0] : (snap?.correct_answer || row?.correct_answer_snapshot || row?.correct_answer || '');
@@ -3501,6 +3546,26 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
           pool.sort(() => 0.5 - Math.random());
           const distractors = pool.slice(0, 4);
           options = [correctOpt, ...distractors].sort(() => 0.5 - Math.random());
+        } else if (attemptData?.id && window._hydratedMcOptionsAttemptId !== attemptData.id) {
+          window._hydratedMcOptionsAttemptId = attemptData.id;
+          area.innerHTML = `<div class="opts-spinner" style="margin:auto;"><div class="spinner"></div></div>`;
+          hydrateMissingMcOptions(attemptData.id).then((optMap) => {
+            if (optMap && Object.keys(optMap).length > 0) {
+              (allAnswerRows || []).forEach(r => {
+                if (optMap[r.id]) {
+                  r.options_snapshot = optMap[r.id];
+                  if (r.question_snapshot && typeof r.question_snapshot === 'object') {
+                    r.question_snapshot.options_snapshot = optMap[r.id];
+                  }
+                }
+              });
+              area.innerHTML = '';
+              renderMC(area, row, savedAnswer, snap);
+            } else {
+              area.innerHTML = `<div style="padding:10px;text-align:center;color:#94a3b8;font-size:12px;">Options unavailable for this question. Please tap Next or refresh.</div>`;
+            }
+          });
+          return;
         }
       }
 
@@ -3567,7 +3632,7 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
 
       // Dynamic Distractor Self-Healing:
       // If snapshot options are empty (e.g. attempt initialized prior to modality selection),
-      // dynamically construct distractors from other questions in this attempt
+      // dynamically construct distractors from other questions in this attempt or hydrate once from DB.
       if (options.length < 2) {
         const accepted = snap?.accepted_answers || snap?.accepted_answers_snapshot || row?.accepted_answers_snapshot || row?.accepted_answers;
         const correctOpt = Array.isArray(accepted) ? accepted[0] : (snap?.correct_answer || row?.correct_answer_snapshot || row?.correct_answer || '');
@@ -3584,6 +3649,26 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
           pool.sort(() => 0.5 - Math.random());
           const distractors = pool.slice(0, 4);
           options = [correctOpt, ...distractors].sort(() => 0.5 - Math.random());
+        } else if (attemptData?.id && window._hydratedMcOptionsAttemptId !== attemptData.id) {
+          window._hydratedMcOptionsAttemptId = attemptData.id;
+          area.innerHTML = `<div class="opts-spinner" style="margin:auto;"><div class="spinner"></div></div>`;
+          hydrateMissingMcOptions(attemptData.id).then((optMap) => {
+            if (optMap && Object.keys(optMap).length > 0) {
+              (allAnswerRows || []).forEach(r => {
+                if (optMap[r.id]) {
+                  r.options_snapshot = optMap[r.id];
+                  if (r.question_snapshot && typeof r.question_snapshot === 'object') {
+                    r.question_snapshot.options_snapshot = optMap[r.id];
+                  }
+                }
+              });
+              area.innerHTML = '';
+              renderMC(area, row, savedAnswer, snap);
+            } else {
+              area.innerHTML = `<div style="padding:10px;text-align:center;color:#94a3b8;font-size:12px;">Options unavailable for this question. Please tap Next or refresh.</div>`;
+            }
+          });
+          return;
         }
       }
 
@@ -4868,7 +4953,7 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
           if (isExamTest) {
             const scorePct = Math.round(parseFloat(result?.percentage ?? attemptData?.percentage ?? 0) * 10) / 10;
             const instCode = String(session?.institution_code || session?.institution_name || 'CEC').toUpperCase().includes('TOP') ? 'TOP' : 'CEC';
-            const lvlNum = Number(testData?.level_number || session?.level_number || 1);
+            const lvlNum = Number(testData?.level_number ?? session?.level_number ?? 1);
             const cleanBatch = String(session?.batch_name || '').replace(/^Batch\s+/i, '').trim();
             const clsTxt = `${testData?.class_name || ''} ${shell} ${title}`.toUpperCase();
             const subjPrefix = clsTxt.includes('BASIC') || clsTxt.includes('BSC') ? 'Basic'
@@ -4984,8 +5069,9 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
         } catch (_) {}
 
         hideLoading();
+        window._testSubmittedLock = true;
         sessionStorage.setItem('topscore_attempt_id', attemptData.id);
-        window.location.href = `result.html?attempt_id=${encodeURIComponent(attemptData.id)}${secParam}`;
+        window.location.replace(`result.html?attempt_id=${encodeURIComponent(attemptData.id)}${secParam}`);
       } catch(e) {
         console.error('Submit error:', e);
         hideLoading();
@@ -4995,7 +5081,7 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
             sessionStorage.removeItem(`topscore_fallback_payload_${attemptData.id}`);
           } catch (_) {}
           showToast(e.message || 'Exam session has been closed by the Tutor.', 'error');
-          setTimeout(() => { window.location.href = 'dashboard.html'; }, 1800);
+          setTimeout(() => { window.location.href = 'lobby.html'; }, 1800);
           return;
         }
         if (isAuto) {
@@ -5017,8 +5103,9 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
               keepalive: true
             });
             if (rpcRes.ok) {
+              window._testSubmittedLock = true;
               sessionStorage.setItem('topscore_attempt_id', attemptData.id);
-              window.location.href = `result.html?attempt_id=${encodeURIComponent(attemptData.id)}${secParam}`;
+              window.location.replace(`result.html?attempt_id=${encodeURIComponent(attemptData.id)}${secParam}`);
               return;
             }
           } catch (rpcErr) {
@@ -5039,8 +5126,9 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
               keepalive: true
             });
             if (rpcRes.ok) {
+              window._testSubmittedLock = true;
               sessionStorage.setItem('topscore_attempt_id', attemptData.id);
-              window.location.href = `result.html?attempt_id=${encodeURIComponent(attemptData.id)}`;
+              window.location.replace(`result.html?attempt_id=${encodeURIComponent(attemptData.id)}`);
               return;
             }
           } catch (rpcErr) {

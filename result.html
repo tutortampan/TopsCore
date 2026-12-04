@@ -20,8 +20,8 @@
           try { sessionStorage.setItem('topscore_session', raw); } catch (_) {}
         }
         var sess = raw ? JSON.parse(raw) : null;
-        if (!sess || !sess.student_id) { window.location.replace('index.html'); }
-      } catch (_) { window.location.replace('index.html'); }
+        if (!sess || !sess.student_id) { window.location.replace('gate.html'); }
+      } catch (_) { window.location.replace('gate.html'); }
     })();
 
     // Universal Netlify Badge & External Floating Injections Purge
@@ -53,7 +53,7 @@
   <link rel="stylesheet" href="css/dashboard.css?v=20261119_v631" />
   <link rel="stylesheet" href="css/result.css?v=20261127_v693" />
   <!-- Instant Transition Prefetch Pipeline (Prefetch dashboard for return trip) -->
-  <link rel="prefetch" href="dashboard.html" />
+  <link rel="prefetch" href="lobby.html" />
   <link rel="prefetch" href="css/dashboard.css" />
   <link rel="prefetch" href="js/dashboard.js" />
   <!-- Web App Manifest & PWA Metadata -->
@@ -202,7 +202,7 @@
 
       <!-- 5. Actions (Strict 50px Smart Next Action & Strict 50px Back to Class / Room) -->
       <div class="result-action-slot cascade-item" id="smart-next-action-container"></div>
-      <a href="dashboard.html" class="btn btn-dashboard-primary cascade-item" id="back-dashboard-btn">BACK TO CLASS</a>
+      <a href="lobby.html" class="btn btn-dashboard-primary cascade-item" id="back-dashboard-btn">BACK TO CLASS</a>
 
       <!-- Hidden compatibility elements -->
       <button class="btn btn-primary hidden" id="try-again-btn">Try Again</button>

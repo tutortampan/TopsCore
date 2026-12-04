@@ -5,7 +5,7 @@ console.log('🧪 Starting Class Hub Super-Headers & Continuous Dividers Verific
 
 const appJs = fs.readFileSync(path.resolve('js/admin/app.js'), 'utf8');
 const adminCss = fs.readFileSync(path.resolve('css/admin.css'), 'utf8');
-const adminHtml = fs.readFileSync(path.resolve('admin.html'), 'utf8');
+const adminHtml = fs.readFileSync(path.resolve('room.html'), 'utf8');
 const swJs = fs.readFileSync(path.resolve('sw.js'), 'utf8');
 
 let passed = 0;

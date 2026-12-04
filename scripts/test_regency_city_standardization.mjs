@@ -155,15 +155,15 @@ assert(
 );
 console.log('  ✅ [PASS] Datagrid dictionary mappings synchronized to REGENCY / RGNCY / REG');
 
-// ── 4. Audit Student Dashboard (dashboard.html & js/dashboard.js) ───────────
+// ── 4. Audit Student Dashboard (lobby.html & js/dashboard.js) ───────────
 console.log('\n▶ Pillar 4: Auditing Student Dashboard...');
 
-const dashboardHtml = fs.readFileSync('dashboard.html', 'utf8');
+const dashboardHtml = fs.readFileSync('lobby.html', 'utf8');
 assert(
   dashboardHtml.includes('id="intro-address-search"') && dashboardHtml.includes('id="intro-city"'),
-  "dashboard.html onboarding modal must contain address autocomplete ('intro-address-search') and 'intro-city'"
+  "lobby.html onboarding modal must contain address autocomplete ('intro-address-search') and 'intro-city'"
 );
-console.log('  ✅ [PASS] dashboard.html onboarding modal uses unified address autocomplete with intro-city');
+console.log('  ✅ [PASS] lobby.html onboarding modal uses unified address autocomplete with intro-city');
 
 const dashboardJs = fs.readFileSync('js/dashboard.js', 'utf8');
 assert(

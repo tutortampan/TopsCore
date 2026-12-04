@@ -3169,14 +3169,16 @@ export async function startTest(studentId, testId, section = '') {
 
     let changed = false;
     if (targetMode) {
-      const targetAnsType = (targetMode === 'selection' || targetMode === 'multiple_choice') ? 'selection' : targetMode;
+      const targetAnsType = (targetMode === 'selection' || targetMode === 'multiple_choice')
+        ? 'selection'
+        : (targetMode === 'recognition' ? 'recognition' : targetMode);
       if (snap.answer_type !== targetAnsType) {
         snap.answer_type = targetAnsType;
         changed = true;
       }
     }
 
-    if (snap.answer_type === 'selection') {
+    if (snap.answer_type === 'selection' || snap.answer_type === 'recognition' || snap.answer_type === 'multiple_choice') {
       if (!Array.isArray(snap.options_snapshot) || snap.options_snapshot.length < 2) {
         const acc = Array.isArray(a.accepted_answers_snapshot) ? a.accepted_answers_snapshot[0] : (typeof a.accepted_answers_snapshot === 'string' ? a.accepted_answers_snapshot.split(/[;,/]/)[0]?.trim() : (a.correct_answer_snapshot || ''));
         if (acc) {
@@ -3236,7 +3238,7 @@ export async function submitTest(attemptId, answersMap, options = {}) {
   try {
     const sbCheck = await getSupabase();
     const { data: attMeta } = await sbCheck.from('attempts')
-      .select('id, status, test_id, tests(id, title, shell_code, test_type, test_subtype, payload)')
+      .select('id, student_id, status, test_id, tests(id, title, shell_code, test_type, test_subtype, payload)')
       .eq('id', attemptId)
       .maybeSingle();
     const tMeta = attMeta?.tests;
@@ -4386,11 +4388,19 @@ export async function getServerTimeWita() {
     const { data, error } = await sb.rpc('get_server_time_wita');
     if (!error && data) {
       const isoString = typeof data === 'object' ? (data.utc_iso || data.wita_timestamp) : data;
-      return new Date(isoString);
+      const parsed = new Date(isoString);
+      if (!Number.isNaN(parsed.getTime())) {
+        // Legacy DB RPC `NOW() AT TIME ZONE 'Asia/Makassar'` cast to timestamptz shifts +8h as UTC;
+        // detect that ~8h offset against client UTC and normalize back to true UTC instant.
+        const diffMs = parsed.getTime() - Date.now();
+        if (diffMs > 7 * 3600000 && diffMs < 9 * 3600000) {
+          return new Date(parsed.getTime() - 8 * 3600000);
+        }
+        return parsed;
+      }
     }
   } catch (_) {}
-  const now = new Date();
-  return new Date(now.getTime() + (now.getTimezoneOffset() + 480) * 60000);
+  return new Date();
 }
 
 // ============================================================
@@ -7788,6 +7798,10 @@ export async function openTestSession({ testId, batchId, allocatedMinutes, allow
                      (existing.payload?.module_code === 'm7');
   const code = dialogueRoomCode || (isDialogue ? ('DIAL-' + Math.floor(1000 + Math.random() * 9000)) : null);
 
+  const existingRemMode = resolvedStatus === 'REMEDIAL' ? existing.payload?.remedial_session?.answering_mode : null;
+  const existingRemModes = resolvedStatus === 'REMEDIAL' ? existing.payload?.remedial_session?.answering_modes : null;
+  const resolvedModes = answeringModes || existingRemModes || null;
+
   const testSession = {
     batch_id: batchId,
     status: resolvedStatus,
@@ -7798,9 +7812,9 @@ export async function openTestSession({ testId, batchId, allocatedMinutes, allow
     is_remedial: Boolean(isRemedial || resolvedStatus === 'REMEDIAL'),
     strict_remedial: Boolean(strictRemedial || resolvedStatus === 'REMEDIAL'),
     remedial_student_ids: Array.isArray(remedialStudentIds) ? remedialStudentIds : [],
-    // Strictly spoken remedial fallback applies ONLY to Vocabulary classes; non-vocab classes preserve their native module.
-    answering_mode: answeringMode || (resolvedStatus === 'REMEDIAL' && isVocabularyTest(existing) ? 'spoken' : (existing.answer_type || existing.payload?.answer_type || null)),
-    ...(answeringModes ? { answering_modes: answeringModes } : {}),
+    // Preserve previously configured remedial mode; only fall back to spoken for Vocabulary classes when unset.
+    answering_mode: answeringMode || existingRemMode || (resolvedStatus === 'REMEDIAL' && isVocabularyTest(existing) ? 'spoken' : (existing.answer_type || existing.payload?.answer_type || null)),
+    ...(resolvedModes ? { answering_modes: resolvedModes } : {}),
     ...(code ? { dialogue_room_code: code } : {})
   };
 
@@ -8923,6 +8937,48 @@ if (typeof window !== 'undefined') {
   window.updateTestPassingScore = updateTestPassingScore;
   window.fetchThemeProgramAssignments = fetchThemeProgramAssignments;
   window.toggleThemeProgramAssignment = toggleThemeProgramAssignment;
+}
+
+/**
+ * One-shot fallback to build shuffled multiple-choice / recognition options for an in-progress attempt
+ * when the tutor switches modality from spoken/written to recognition/selection mid-session.
+ * Never returns answer keys; returns only { [answerRowId]: string[] }.
+ */
+export async function hydrateMissingMcOptions(attemptId) {
+  if (!attemptId || isPlaceholderUrl()) return {};
+  try {
+    const sb = await getSupabase();
+    const { data, error } = await sb
+      .from('attempt_answers')
+      .select('id, accepted_answers_snapshot, correct_answer_snapshot')
+      .eq('attempt_id', attemptId);
+    if (error || !Array.isArray(data) || data.length === 0) return {};
+
+    const extractCorrect = (row) => {
+      const acc = row.accepted_answers_snapshot;
+      if (Array.isArray(acc) && acc.length > 0) return String(acc[0] || '').trim();
+      if (typeof acc === 'string' && acc.trim()) return acc.split(/[;,/]/)[0].trim();
+      return String(row.correct_answer_snapshot || '').trim();
+    };
+
+    const pool = [];
+    data.forEach(r => {
+      const c = extractCorrect(r);
+      if (c && !pool.includes(c)) pool.push(c);
+    });
+
+    const result = {};
+    data.forEach(r => {
+      const correct = extractCorrect(r);
+      if (!correct) return;
+      const distractors = pool.filter(c => c !== correct).sort(() => 0.5 - Math.random()).slice(0, 4);
+      result[r.id] = [correct, ...distractors].sort(() => 0.5 - Math.random());
+    });
+    return result;
+  } catch (err) {
+    console.warn('[API] hydrateMissingMcOptions failed:', err);
+    return {};
+  }
 }
 
 

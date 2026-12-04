@@ -2,16 +2,17 @@
 // Format: YYYYMMDD_vNNN  — This single change forces ALL student devices to
 // automatically download the new Service Worker and clear the old cache.
 // Students NEVER need to manually clear their browser cache.
-const BUILD_DATE = '20261204_v295';
+const BUILD_DATE = '20261205_v297';
 const CACHE_NAME = `topscore-cache-${BUILD_DATE}`;
 const ASSETS_TO_CACHE = [
   './',
+  './gate.html',
   './index.html',
-  './dashboard.html',
+  './lobby.html',
   './test.html',
   './result.html',
   './offline.html',
-  './tutor.html',
+  './desk.html',
   './manifest.json',
   './manifest-tutor.json',
   './icons/icon-192.png',
@@ -106,7 +107,7 @@ self.addEventListener('fetch', event => {
 
   // Bypass Service Worker for Admin console to ensure zero-stale admin ops;
   // Tutor Desk uses Network-First below so it stays fresh online & works offline.
-  if (url.pathname.includes('admin') || url.pathname.includes('/admin/')) return;
+  if (url.pathname.includes('admin') || url.pathname.includes('/admin/') || url.pathname.includes('room.html')) return;
 
   const isDoc = event.request.destination === 'document' || url.pathname.endsWith('.html');
   const isScript = event.request.destination === 'script' || url.pathname.endsWith('.js');

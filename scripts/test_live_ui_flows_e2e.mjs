@@ -234,7 +234,7 @@ async function runSuite() {
 
     // Scenario 4: Student Dashboard Retake Gating
     console.log('\n[Scenario 4] Student Dashboard Retake Gating...');
-    await studentPage.goto(`${baseUrl}/dashboard.html`);
+    await studentPage.goto(`${baseUrl}/lobby.html`);
     await studentPage.waitForTimeout(1500);
 
     const gatingCheck = await studentPage.evaluate(() => {
@@ -382,7 +382,7 @@ async function runSuite() {
     }, studentSessionPayload);
 
     const mobilePage = await mobileContext.newPage();
-    await mobilePage.goto(`${baseUrl}/dashboard.html`);
+    await mobilePage.goto(`${baseUrl}/lobby.html`);
     await mobilePage.waitForTimeout(800);
 
     // Open Component Choice Modal on mobile

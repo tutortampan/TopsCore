@@ -107,7 +107,7 @@ export function clearStudentSession() {
   } catch (_) {}
 }
 
-export function requireStudentSession(redirectTo = '/index.html') {
+export function requireStudentSession(redirectTo = '/gate.html') {
   const session = getStudentSession();
   if (!session) {
     window.location.href = redirectTo;

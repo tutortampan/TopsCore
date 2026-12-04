@@ -8,6 +8,25 @@
   PUPPETEER_SKIP_DOWNLOAD = "true"
   PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD = "1"
 
+# Legacy HTML route redirects
+[[redirects]]
+  from = "/tutor.html"
+  to = "/desk.html"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/admin.html"
+  to = "/room.html"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/dashboard.html"
+  to = "/lobby.html"
+  status = 301
+  force = true
+
 # Block public web access to internal development folders
 [[redirects]]
   from = "/scripts/*"

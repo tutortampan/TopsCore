@@ -6427,7 +6427,7 @@ import {
         type: 'danger',
         onConfirm: () => {
           clearStudentSession();
-          window.location.href = '/index.html';
+          window.location.href = '/gate.html';
         }
       });
     });

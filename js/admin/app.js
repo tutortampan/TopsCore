@@ -886,7 +886,7 @@ if (typeof window !== 'undefined') {
         tutorRoomBtn.onclick = (e) => {
           e.preventDefault();
           const tenant = getActiveTenant();
-          const url = 'tutor.html' + (tenant !== 'ALL' ? '?tenant=' + tenant : '');
+          const url = 'desk.html' + (tenant !== 'ALL' ? '?tenant=' + tenant : '');
           window.open(url, '_blank');
         };
       }

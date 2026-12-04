@@ -2378,8 +2378,11 @@ function openExamSelectionModal() {
 
   const availableExams = classExams.length > 0 ? classExams : classTests;
 
-  // Progressive auto-selection: Theme A -> B -> C -> D
-  let activeTest = availableExams[0] || {
+  // Progressive auto-selection: Theme A -> B -> C -> D (or currently active UNLOCKED/REMEDIAL exam first)
+  let activeTest = availableExams.find(t => {
+    const st = String(t?.payload?.test_session?.status || '').toUpperCase();
+    return st === 'UNLOCKED' || st === 'REMEDIAL';
+  }) || availableExams[0] || {
     id: 'default_exam',
     title: `${_selectedClass.name} Exam`,
     shell_code: 'EXAM',
@@ -2387,33 +2390,42 @@ function openExamSelectionModal() {
     duration_minutes: 30
   };
 
-  // Determine theme code & topic
-  const shell = (activeTest.shell_code || '').toUpperCase();
-  const themeMatch = shell.match(/-([A-D0-9]+)-(?:EXAM|TASK)/);
-  const themeCode = themeMatch ? themeMatch[1] : 'A';
-  let topicName = activeTest.payload?.topic_name || activeTest.topics?.name || '';
-  if (!topicName && activeTest.title) {
-    const m = activeTest.title.match(/-\s*([^-\n]+)$/);
-    topicName = m ? m[1].trim() : activeTest.title;
-  }
-  if (!topicName) topicName = `${_selectedClass.name}`;
+  let themeCode = 'A';
+  let topicName = '';
+  let duration = 30;
+  let qStr = '';
 
-  _selectedTargetExamId = activeTest.id;
-  if (hiddenSelect) {
-    hiddenSelect.innerHTML = `<option value="${activeTest.id}" selected>${activeTest.title}</option>`;
-    hiddenSelect.value = activeTest.id;
-  }
+  const syncSelectedExamMeta = () => {
+    const shell = (activeTest.shell_code || '').toUpperCase();
+    const themeMatch = shell.match(/-([A-D0-9]+)-(?:EXAM|TASK)/);
+    themeCode = themeMatch ? themeMatch[1] : 'A';
+    topicName = activeTest.payload?.topic_name || activeTest.topics?.name || '';
+    if (!topicName && activeTest.title) {
+      const m = activeTest.title.match(/-\s*([^-\n]+)$/);
+      topicName = m ? m[1].trim() : activeTest.title;
+    }
+    if (!topicName) topicName = `${_selectedClass.name}`;
 
-  const duration = activeTest.duration_minutes || activeTest.working_duration_minutes || 30;
-  const qCount = activeTest.payload?.questions?.length || activeTest.total_questions || 120;
-  const qStr = modality === 'VOCABULARY' ? `Words: ${qCount}, Phrases: 0 • ${qCount} Qs` : `${qCount} Questions`;
+    _selectedTargetExamId = activeTest.id;
+    if (hiddenSelect) {
+      hiddenSelect.innerHTML = `<option value="${activeTest.id}" selected>${activeTest.title}</option>`;
+      hiddenSelect.value = activeTest.id;
+    }
+
+    duration = activeTest.duration_minutes || activeTest.working_duration_minutes || 30;
+    const qCount = activeTest.payload?.questions?.length || activeTest.total_questions || 120;
+    qStr = modality === 'VOCABULARY' ? `Words: ${qCount}, Phrases: 0 • ${qCount} Qs` : `${qCount} Questions`;
+
+    const currentSessStatus = String(activeTest.payload?.test_session?.status || 'LOCKED').toUpperCase();
+    _tutorExamStatus = ['LOCKED', 'UNLOCKED', 'REMEDIAL'].includes(currentSessStatus) ? currentSessStatus : 'LOCKED';
+    _tutorExamIsRemedial = _tutorExamStatus === 'REMEDIAL';
+  };
+
+  syncSelectedExamMeta();
 
   const totalStudents = _students.length;
   // Estimate readiness based on sequential rules
   const normalCount = Math.max(0, totalStudents);
-  const currentSessStatus = String(activeTest.payload?.test_session?.status || 'LOCKED').toUpperCase();
-  _tutorExamStatus = ['LOCKED', 'UNLOCKED', 'REMEDIAL'].includes(currentSessStatus) ? currentSessStatus : 'LOCKED';
-  _tutorExamIsRemedial = _tutorExamStatus === 'REMEDIAL';
 
   const applyExamStatus = async (nextStatus) => {
     _tutorExamStatus = nextStatus;
@@ -2455,6 +2467,11 @@ function openExamSelectionModal() {
 
     container.innerHTML = `
       <div class="theme-test-card-frame" style="border:1px solid rgba(255,45,135,0.4); background:#0f172a; border-radius:8px; padding:10px; display:flex; flex-direction:column; gap:10px; width:100%; box-sizing:border-box;">
+        ${availableExams.length > 1 ? `
+          <select id="tutor-exam-picker" aria-label="Select Exam" style="width:100%; height:40px; padding:0 10px; border-radius:6px; border:1px solid rgba(255,255,255,0.16); background:#1e293b; color:#f8fafc; font-size:12px; font-weight:700; outline:none; box-sizing:border-box;">
+            ${availableExams.map(ex => `<option value="${ex.id}" ${ex.id === activeTest.id ? 'selected' : ''}>${ex.title || `${_selectedClass.name} Exam`}</option>`).join('')}
+          </select>
+        ` : ''}
         <!-- Top Line: Theme Badge + Current Status -->
         <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid rgba(255,255,255,0.08); padding-bottom:8px;">
           <span style="font-size: 12px; font-weight:800; color:#ff2d87; text-transform:uppercase; letter-spacing:0.04em;">
@@ -2502,6 +2519,14 @@ function openExamSelectionModal() {
       </div>
     `;
 
+    container.querySelector('#tutor-exam-picker')?.addEventListener('change', (e) => {
+      const picked = availableExams.find(ex => ex.id === e.target.value);
+      if (picked) {
+        activeTest = picked;
+        syncSelectedExamMeta();
+        renderCard();
+      }
+    });
     container.querySelector('#btn-tutor-status-locked')?.addEventListener('click', () => applyExamStatus('LOCKED'));
     container.querySelector('#btn-tutor-status-unlocked')?.addEventListener('click', () => applyExamStatus('UNLOCKED'));
     container.querySelector('#btn-tutor-status-remedial')?.addEventListener('click', () => applyExamStatus('REMEDIAL'));
@@ -3543,12 +3568,46 @@ async function loadGradesForActiveMatrix(lvlNum, subjectCode) {
         })
       : Promise.resolve({ ok: true, rows: [] });
 
+    const activeExamsForQuery = getExamsForClass({ code: subjectCode, modality: subjectCode }, lvlNum);
+    const activeExamTestIds = _tests
+      .filter(t => {
+        const clsObj = t.class_id ? _classes.find(c => c.id === t.class_id) : null;
+        const ek = resolveExamSlotFromTest(
+          {
+            shell_code: t.shell_code,
+            title: t.title,
+            test_type: t.test_type,
+            test_subtype: t.test_subtype,
+            category: t.category,
+            display_order: t.display_order,
+            classes: clsObj
+          },
+          detectClassDiscipline(subjectCode),
+          lvlNum,
+          { levelNumber: lvlNum }
+        );
+        return Boolean(ek && activeExamsForQuery.some(e => e.key === ek && e.type !== 'WEEKLY_DEPOSIT'));
+      })
+      .map(t => t.id)
+      .filter(Boolean);
+
+    const buildAttemptsQuery = (selectCols) => {
+      let q = sb
+        .from('attempts')
+        .select(selectCols)
+        .in('student_id', studentIds)
+        .in('status', ['submitted', 'auto_submitted', 'evaluated', 'graded', 'SUBMITTED', 'AUTO_SUBMITTED', 'EVALUATED', 'GRADED']);
+      if (activeExamTestIds.length > 0) {
+        q = q.in('test_id', activeExamTestIds);
+      }
+      return q;
+    };
+
+    const attemptsSelectFull = 'student_id, test_id, score, total_questions, percentage, effective_score, is_manual_override, is_forgiven, forgiven_reason, is_remedial, is_remedial_unlocked, test_shell_code, test_title, test_type, test_subtype, test_category, theme_code, tests(id, class_id, shell_code, title, test_type, test_subtype, category, display_order, classes(name, code))';
+    const attemptsSelectFallback = 'student_id, test_id, score, total_questions, percentage, effective_score, is_manual_override, is_forgiven, forgiven_reason, is_remedial, is_remedial_unlocked, test_shell_code, test_title, test_type, test_subtype, test_category, theme_code';
+
     const attemptsPromise = studentIds.length > 0
-      ? sb
-          .from('attempts')
-          .select('student_id, test_id, score, total_questions, percentage, effective_score, is_manual_override, test_shell_code, test_title, test_type, test_subtype, test_category, theme_code, tests(id, class_id, shell_code, title, test_type, test_subtype, category, display_order, classes(name, code))')
-          .in('student_id', studentIds)
-          .in('status', ['submitted', 'auto_submitted', 'evaluated', 'graded', 'SUBMITTED', 'AUTO_SUBMITTED', 'EVALUATED', 'GRADED'])
+      ? buildAttemptsQuery(attemptsSelectFull)
       : Promise.resolve({ data: null, error: null });
 
     const [sheetsRes, initialAttRes] = await Promise.all([sheetsPromise, attemptsPromise]);
@@ -3577,11 +3636,7 @@ async function loadGradesForActiveMatrix(lvlNum, subjectCode) {
       attErr = initialAttRes?.error;
 
       if (attErr) {
-        const fallbackRes = await sb
-          .from('attempts')
-          .select('student_id, test_id, score, total_questions, percentage, effective_score, is_manual_override, test_shell_code, test_title, test_type, test_subtype, test_category, theme_code')
-          .in('student_id', studentIds)
-          .in('status', ['submitted', 'auto_submitted', 'evaluated', 'graded', 'SUBMITTED', 'AUTO_SUBMITTED', 'EVALUATED', 'GRADED']);
+        const fallbackRes = await buildAttemptsQuery(attemptsSelectFallback);
         attData = fallbackRes.data;
         attErr = fallbackRes.error;
       }
@@ -3636,14 +3691,33 @@ async function loadGradesForActiveMatrix(lvlNum, subjectCode) {
           const gradeKey = `${lvlNum}_${subjectCode}_${att.student_id}_${examKey}`;
           const isAdminOverride = Boolean(att.is_manual_override);
 
+          const isForgiven = Boolean(att.is_forgiven);
+          const fr = String(att.forgiven_reason || '');
+
           if (isCbtVocab) {
-            const sc = att.score != null ? Number(att.score) : null;
-            if (sc === null || isNaN(sc)) return;
+            const rawSc = att.score != null ? Number(att.score) : null;
             const tq = Number(att.total_questions || 0);
             const shellUp = String(tObj.shell_code || att.test_shell_code || '').toUpperCase();
             const titleUp = String(tObj.title || att.test_title || '').toUpperCase();
-            const isPhrases = shellUp.includes('PHRASES') || titleUp.includes('PHRASES') || (tq > 0 && tq <= 100 && tq < targetScore * 0.4);
-            const isUnified = tq > 0 && tq >= targetScore;
+            const isExplicitWords = fr.includes('[SECTION: WORDS]');
+            const isExplicitPhrases = fr.includes('[SECTION: PHRASES]');
+            const isPhrases = isExplicitPhrases || (!isExplicitWords && (shellUp.includes('PHRASES') || titleUp.includes('PHRASES') || (tq > 0 && tq <= 100 && tq < targetScore * 0.4)));
+            const isUnified = !isExplicitWords && !isExplicitPhrases && tq > 0 && tq >= targetScore;
+
+            let sc = rawSc;
+            if (isForgiven || isAdminOverride || att.effective_score != null) {
+              const sectionCap = isUnified ? targetScore : (tq > 0 ? tq : targetScore);
+              const effPct = isForgiven
+                ? Math.max(60, Number(att.effective_score ?? att.percentage ?? 60))
+                : (att.effective_score != null ? Number(att.effective_score) : null);
+              if (effPct != null && !isNaN(effPct)) {
+                const effPts = Math.round((effPct / 100) * sectionCap);
+                if (sc === null || isNaN(sc) || isAdminOverride || (isForgiven && effPts > sc)) {
+                  sc = effPts;
+                }
+              }
+            }
+            if (sc === null || isNaN(sc)) return;
 
             if (!vocabBuckets.has(gradeKey)) {
               vocabBuckets.set(gradeKey, { unified: null, unifiedOverride: false, words: null, wordsOverride: false, phrases: null, phrasesOverride: false, targetScore });
@@ -3668,10 +3742,17 @@ async function loadGradesForActiveMatrix(lvlNum, subjectCode) {
             return;
           }
 
-          if (manualKeys.has(gradeKey) && !isAdminOverride) return; // Manual entry takes precedence over raw CBT; Admin Override wins over all
-          const rawVal = targetScore === 100 && att.percentage != null
-            ? Math.round(Number(att.percentage))
-            : (att.score != null ? Number(att.score) : (att.percentage != null ? Math.round(Number(att.percentage)) : null));
+          if (manualKeys.has(gradeKey) && !isAdminOverride && !isForgiven) return; // Manual entry takes precedence over raw CBT; Admin Override / Forgiven wins over all
+          const effPctNonVocab = isForgiven
+            ? Math.max(60, Number(att.effective_score ?? att.percentage ?? 60))
+            : (att.effective_score != null ? Number(att.effective_score) : (att.percentage != null ? Number(att.percentage) : null));
+          let rawVal = targetScore === 100 && effPctNonVocab != null
+            ? Math.round(effPctNonVocab)
+            : (att.score != null ? Number(att.score) : (effPctNonVocab != null ? Math.round((effPctNonVocab / 100) * targetScore) : null));
+          if (isForgiven && effPctNonVocab != null) {
+            const forgivenVal = Math.round((effPctNonVocab / 100) * targetScore);
+            if (rawVal === null || isNaN(rawVal) || forgivenVal > rawVal) rawVal = forgivenVal;
+          }
           if (rawVal === null || isNaN(rawVal)) return;
 
           const prev = bestOnlineMap.get(gradeKey);

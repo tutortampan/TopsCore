@@ -82,8 +82,8 @@ const hasCoreChange = changedFiles.some(f =>
   f === 'package.json' ||
   f === 'js/api.js' ||
   f === 'js/grading.js' ||
-  f === 'admin.html' ||
-  f === 'dashboard.html'
+  f === 'room.html' ||
+  f === 'lobby.html'
 );
 
 const sourceFiles = changedFiles.filter(f => !f.startsWith('scripts/'));

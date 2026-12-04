@@ -286,7 +286,7 @@ class ConversationRoomApp {
     const btnDash = document.getElementById('btn-return-dashboard');
     if (btnDash) {
       btnDash.onclick = () => {
-        window.location.href = 'dashboard.html';
+        window.location.href = 'lobby.html';
       };
     }
 

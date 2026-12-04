@@ -81,7 +81,7 @@ ALTER FUNCTION "public"."auto_close_expired_attempts"("p_attempt_id" "uuid") OWN
 CREATE OR REPLACE FUNCTION "public"."get_server_time_wita"() RETURNS timestamp with time zone
     LANGUAGE "sql" STABLE SECURITY DEFINER
     AS $$
-  SELECT NOW() AT TIME ZONE 'Asia/Makassar';
+  SELECT NOW();
 $$;
 
 

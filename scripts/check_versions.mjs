@@ -1,5 +1,5 @@
 import { readFileSync } from 'fs';
-const html = readFileSync('admin.html', 'utf8');
+const html = readFileSync('room.html', 'utf8');
 
 // Find version strings for key files
 const dgMatch = html.match(/datagrid\.js\?v=[^\s"']*/g);

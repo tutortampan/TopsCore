@@ -1,9 +1,10 @@
 {
+  "id": "./desk.html",
   "name": "TopsCore — Tutor Desk",
   "short_name": "Tutor Desk",
   "description": "Offline-Capable Tutor Desk for TopsCore English Learning System",
-  "start_url": "./tutor.html",
-  "scope": "./",
+  "start_url": "./desk.html",
+  "scope": "./desk.html",
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#060911",

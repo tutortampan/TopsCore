@@ -5,7 +5,7 @@ let deferredInstallPrompt = null;
 
 // ─── DEPLOY VERSION: Keep in sync with BUILD_DATE in sw.js ───────────────────
 // Update this string every deploy so browsers re-fetch the latest sw.js.
-const SW_VERSION = '20261204_v295';
+const SW_VERSION = '20261205_v297';
 
 export function initPWA() {
   // 1. Register Service Worker with safe update detection
@@ -76,7 +76,8 @@ export function initPWA() {
     console.log('[PWA] beforeinstallprompt captured.');
 
     // Only show if user hasn't dismissed it in current session
-    if (sessionStorage.getItem('topscore_pwa_dismissed') === '1') {
+    const dismissKey = getPwaDismissKey();
+    if (sessionStorage.getItem(dismissKey) === '1') {
       return;
     }
 
@@ -89,6 +90,18 @@ export function initPWA() {
     deferredInstallPrompt = null;
     hideInstallBanner();
   });
+}
+
+function isTutorDeskPage() {
+  return typeof window !== 'undefined' && window.location.pathname.includes('desk.html');
+}
+
+function getPwaAppLabel() {
+  return isTutorDeskPage() ? 'Tutor Desk' : 'TopsCore App';
+}
+
+function getPwaDismissKey() {
+  return isTutorDeskPage() ? 'topscore_tutor_pwa_dismissed' : 'topscore_pwa_dismissed';
 }
 
 function mountTopGateBanner(banner) {
@@ -124,11 +137,12 @@ function renderUpdateBanner() {
   if (document.getElementById('pwa-update-banner')) return;
   hideInstallBanner();
 
+  const appLabel = getPwaAppLabel();
   const banner = document.createElement('div');
   banner.id = 'pwa-update-banner';
   banner.className = 'pwa-install-banner';
   banner.setAttribute('role', 'region');
-  banner.setAttribute('aria-label', 'Update TopsCore App');
+  banner.setAttribute('aria-label', `Update ${appLabel}`);
   banner.innerHTML = `
     <div class="pwa-install-card">
       <div class="pwa-install-icon" aria-hidden="true">
@@ -137,7 +151,7 @@ function renderUpdateBanner() {
         </svg>
       </div>
       <div class="pwa-install-content">
-        <div class="pwa-install-title">Update TopsCore App</div>
+        <div class="pwa-install-title">Update ${appLabel}</div>
       </div>
       <div class="pwa-install-actions">
         <button type="button" class="pwa-btn-install" id="pwa-btn-update">Update</button>
@@ -168,11 +182,12 @@ function renderUpdateBanner() {
 function renderInstallBanner() {
   if (document.getElementById('pwa-install-banner') || document.getElementById('pwa-update-banner')) return;
 
+  const appLabel = getPwaAppLabel();
   const banner = document.createElement('div');
   banner.id = 'pwa-install-banner';
   banner.className = 'pwa-install-banner';
   banner.setAttribute('role', 'region');
-  banner.setAttribute('aria-label', 'Install TopsCore App');
+  banner.setAttribute('aria-label', `Install ${appLabel}`);
   banner.innerHTML = `
     <div class="pwa-install-card">
       <div class="pwa-install-icon" aria-hidden="true">
@@ -182,7 +197,7 @@ function renderInstallBanner() {
         </svg>
       </div>
       <div class="pwa-install-content">
-        <div class="pwa-install-title">Install TopsCore App</div>
+        <div class="pwa-install-title">Install ${appLabel}</div>
       </div>
       <div class="pwa-install-actions">
         <button type="button" class="pwa-btn-install" id="pwa-btn-install">Install</button>
@@ -222,7 +237,7 @@ function renderInstallBanner() {
   const dismissBtn = document.getElementById('pwa-btn-dismiss');
   if (dismissBtn) {
     dismissBtn.addEventListener('click', () => {
-      sessionStorage.setItem('topscore_pwa_dismissed', '1');
+      sessionStorage.setItem(getPwaDismissKey(), '1');
       hideInstallBanner();
     });
   }
@@ -297,6 +312,7 @@ export async function forceHardResetApp() {
       }
     }
     sessionStorage.removeItem('topscore_pwa_dismissed');
+    sessionStorage.removeItem('topscore_tutor_pwa_dismissed');
   } catch (err) {
     console.error('[PWA] Force reset error:', err);
   } finally {

@@ -15,7 +15,7 @@ import http from 'http';
 const args = process.argv.slice(2);
 const isScreenshot = args.includes('--screenshot');
 const isAllScreenshots = args.includes('--all-screenshots');
-const targetPageArg = args.find(a => !a.startsWith('--')) || 'dashboard.html';
+const targetPageArg = args.find(a => !a.startsWith('--')) || 'lobby.html';
 
 // Verify local server on port 5500 (Five Server)
 async function isServerRunning(port = 5500) {
@@ -131,7 +131,7 @@ async function run() {
   }
 
   if (isAllScreenshots) {
-    const pages = ['dashboard.html', 'result.html', 'index.html', 'test.html', 'admin.html'];
+    const pages = ['lobby.html', 'result.html', 'gate.html', 'test.html', 'room.html'];
     console.log('📸 Capturing mobile snapshots for all 5 core pages at 390x800...');
 
     for (const p of pages) {
@@ -143,7 +143,7 @@ async function run() {
           const overlay = document.querySelector('.loading-overlay');
           return !overlay || overlay.style.display === 'none';
         }, { timeout: 20000 }).catch(() => {});
-        if (p === 'dashboard.html') {
+        if (p === 'lobby.html') {
           await page.waitForSelector('#batch-leaderboard-container .leaderboard-row', { timeout: 10000 }).catch(() => {});
         }
         if (p.includes('result.html')) {
@@ -196,7 +196,7 @@ async function run() {
       });
       await page.waitForTimeout(500);
     }
-    if (targetPageArg.includes('dashboard.html')) {
+    if (targetPageArg.includes('lobby.html')) {
       await page.evaluate(() => {
         document.getElementById('profile-modal')?.classList.add('hidden');
       });

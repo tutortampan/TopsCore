@@ -686,6 +686,10 @@ export async function renderCurriculum(area) {
         window.setTopbarTabs(visibleTabs, window._boardActiveTab, 'window._switchBoardTab');
       }
 
+      const isEditMode = document.body.classList.contains('global-edit-mode-on') || window._boardEditMode;
+      const showProgramCol = window._boardActiveTab !== 'CEC';
+      const identityColspan = (showProgramCol ? 1 : 0) + 5 + (isEditMode ? 1 : 0);
+
       // ────────────────────────────────────────────────────────────
       // 3. SET BOTTOM INFOBAR (SUB PANEL 40px - SUMMARY & EDIT BUTTON)
       // ────────────────────────────────────────────────────────────
@@ -709,7 +713,6 @@ export async function renderCurriculum(area) {
           </div>
         `;
 
-        const isEditMode = document.body.classList.contains('global-edit-mode-on') || window._boardEditMode;
         const editBtnStyle = isEditMode
           ? 'height:30px !important;min-height:30px !important;max-height:30px !important;line-height:30px !important;padding:0 10px !important;font-size:12px !important;font-weight:700;border-radius:4px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;background:#38bdf8;border:1px solid #38bdf8;color:#060b18;box-shadow:0 0 10px rgba(56,189,248,0.4);transition:all 0.15s ease;'
           : 'height:30px !important;min-height:30px !important;max-height:30px !important;line-height:30px !important;padding:0 10px !important;font-size:12px !important;font-weight:700;border-radius:4px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;background:transparent;border:1px solid #38bdf8;color:#38bdf8;transition:all 0.15s ease;';
@@ -739,77 +742,69 @@ export async function renderCurriculum(area) {
       };
 
       // ────────────────────────────────────────────────────────────
-      // 4. BUILD BATCH ROWS HTML (COHORT PROGRESSION & LEVEL DIRECTORY)
+      // 4. BUILD BATCH ROWS HTML (OPTION B: IDENTITY -> LEVELS -> OVERALL -> CHAMPIONS)
       // ────────────────────────────────────────────────────────────
       let batchRowsHtml = '';
       if (filteredBatches.length === 0) {
-        batchRowsHtml = `<tr><td colspan="20" style="text-align:center;padding:20px;color:var(--admin-text-muted, #94a3b8);font-style:italic;">No batches match the selected criteria.</td></tr>`;
+        batchRowsHtml = `<tr><td colspan="${identityColspan + 11}" style="text-align:center;padding:20px;color:var(--admin-text-muted, #94a3b8);font-style:italic;">No batches match the selected criteria.</td></tr>`;
       } else {
         batchRowsHtml = filteredBatches.map((b, idx) => {
-          const rowBg = idx % 2 === 1 ? 'rgba(255,255,255,0.015)' : 'transparent';
+          const rowBg = idx % 2 === 1 ? 'var(--admin-row-zebra, rgba(255,255,255,0.015))' : 'transparent';
           const sc = b.schedCfg || { durationWeeks: 4, meetingsPerWeek: 6, totalMeetings: 24, currentMeeting: null, currentWeek: null };
-          const durCellHtml = isEditMode
-            ? `<div style="display:inline-flex;align-items:center;gap:4px;" onclick="event.stopPropagation();" ondblclick="event.stopPropagation();">
-                <select onchange="window._onBoardBatchDurationChange('${b.id}', this.value, ${sc.meetingsPerWeek})" style="height:20px;padding:0 4px;font-size:12px;font-weight:700;background:#0b1324;color:#38bdf8;border:1px solid rgba(56,189,248,0.45);border-radius:3px;cursor:pointer;" title="Program Duration (Weeks)">
-                  ${Array.from(new Set([1,2,3,4,5,6,7,8,9,10,11,12,sc.durationWeeks])).sort((a,b)=>a-b).map(w => `<option value="${w}" ${sc.durationWeeks === w ? 'selected' : ''}>${w}W</option>`).join('')}
-                </select>
-                <select onchange="window._onBoardBatchDurationChange('${b.id}', ${sc.durationWeeks}, this.value)" style="height:20px;padding:0 4px;font-size:12px;font-weight:700;background:#0b1324;color:#95ff00;border:1px solid rgba(149,255,0,0.4);border-radius:3px;cursor:pointer;" title="Meetings Per Week">
-                  ${[7,6,5,4,3,2,1].map(m => `<option value="${m}" ${sc.meetingsPerWeek === m ? 'selected' : ''}>${m}/wk</option>`).join('')}
-                </select>
-              </div>`
-            : `<span style="font-weight:700;color:var(--primary-tactical, #38bdf8);font-variant-numeric:tabular-nums;" title="${sc.durationWeeks} Weeks × ${sc.meetingsPerWeek} Meetings/Week = ${sc.totalMeetings} Meetings${sc.currentMeeting ? ` (Currently Week ${sc.currentWeek}, Day ${sc.currentMeeting})` : ''}">${sc.durationWeeks}W · ${sc.totalMeetings}M${sc.currentMeeting ? ` <span style="color:var(--grade-b, #95ff00);font-weight:800;">W${sc.currentWeek}·D${sc.currentMeeting}</span>` : ''}</span>`;
+          const durCellHtml = `<div style="display:inline-flex;align-items:center;gap:4px;" onclick="event.stopPropagation();" ondblclick="event.stopPropagation();">
+              <select onchange="window._onBoardBatchDurationChange('${b.id}', this.value, ${sc.meetingsPerWeek})" style="height:20px;padding:0 4px;font-size:12px;font-weight:700;background:var(--admin-input-bg,#0b1324);color:var(--cyan-adaptive,#38bdf8);border:1px solid rgba(56,189,248,0.45);border-radius:3px;cursor:pointer;" title="Program Duration (Weeks)">
+                ${Array.from(new Set([1,2,3,4,5,6,7,8,9,10,11,12,sc.durationWeeks])).sort((a,b)=>a-b).map(w => `<option value="${w}" ${sc.durationWeeks === w ? 'selected' : ''}>${w}W</option>`).join('')}
+              </select>
+              <select onchange="window._onBoardBatchDurationChange('${b.id}', ${sc.durationWeeks}, this.value)" style="height:20px;padding:0 4px;font-size:12px;font-weight:700;background:var(--admin-input-bg,#0b1324);color:var(--grade-b,#95ff00);border:1px solid rgba(149,255,0,0.4);border-radius:3px;cursor:pointer;" title="Meetings Per Week">
+                ${[7,6,5,4,3,2,1].map(m => `<option value="${m}" ${sc.meetingsPerWeek === m ? 'selected' : ''}>${m}/wk</option>`).join('')}
+              </select>
+            </div>`;
           const scoreHtml = b.avgScore !== null
             ? `<span style="font-weight:700;color:${getGradeColorByScore(b.avgScore)};font-variant-numeric:tabular-nums;">${b.avgScore}%</span>`
-            : `<span style="color:#64748b;">—</span>`;
+            : `<span style="color:var(--admin-text-dim,#64748b);">—</span>`;
 
           const gradeHtml = b.avgScore !== null
             ? `<span style="font-weight:800;color:${getGradeColorByScore(b.avgScore)};">${calculateGrade(b.avgScore)}</span>`
-            : `<span style="color:#64748b;">—</span>`;
+            : `<span style="color:var(--admin-text-dim,#64748b);">—</span>`;
 
           const passHtml = b.passRate !== null
             ? `<span style="font-weight:700;color:${getGradeColorByScore(b.passRate)};font-variant-numeric:tabular-nums;">${b.passRate}%</span>`
-            : `<span style="color:#64748b;">—</span>`;
+            : `<span style="color:var(--admin-text-dim,#64748b);">—</span>`;
 
           return `
-            <tr style="height:30px;line-height:30px;border-bottom:1px solid rgba(255,255,255,0.05);background:${rowBg};cursor:pointer;" ondblclick="window._editBoardBatch('${b.id}')" title="Double click to edit batch">
-              <!-- Batch Profile (Hierarchy: PROGRAM | LVL | BATCH | STD | START | END) -->
-              <td style="text-align:left;padding:0 8px;color:var(--admin-text-main, #f8fafc);font-weight:500;border-right:1px solid rgba(255,255,255,0.04);white-space:nowrap;">${escHtml(b.progName)}</td>
-              <td style="text-align:center;padding:0 6px;color:var(--admin-text-muted, #94a3b8);font-weight:700;border-right:1px solid rgba(255,255,255,0.04);white-space:nowrap;">${escHtml(b.lvlName)}</td>
-              <td style="text-align:center;padding:0 8px;font-weight:700;color:var(--primary-tactical, #38bdf8);font-variant-numeric:tabular-nums;border-right:1px solid rgba(255,255,255,0.04);white-space:nowrap;">${escHtml(b.cleanBatch)}</td>
-              <td class="col-board-std" style="text-align:center;padding:0 8px;font-weight:700;color:var(--primary-tactical, #38bdf8);font-variant-numeric:tabular-nums;border-right:1px solid rgba(255,255,255,0.04);white-space:nowrap;">${b.studentCount}</td>
-              <td style="text-align:center;padding:0 8px;color:var(--admin-text-muted, #94a3b8);font-size:12px;font-variant-numeric:tabular-nums;border-right:1px solid rgba(255,255,255,0.04);white-space:nowrap;">${escHtml(b.startDate)}</td>
-              <td style="text-align:center;padding:0 8px;color:var(--admin-text-muted, #94a3b8);font-size:12px;font-variant-numeric:tabular-nums;border-right:1px solid rgba(255,255,255,0.04);white-space:nowrap;">${escHtml(b.endDate)}</td>
-              <td style="text-align:center;padding:0 8px;font-size:12px;border-right:2px solid rgba(255,255,255,0.18);white-space:nowrap;">${durCellHtml}</td>
-              <td style="text-align:right;padding:0 8px;font-variant-numeric:tabular-nums;border-right:1px solid rgba(255,255,255,0.04);white-space:nowrap;">${scoreHtml}</td>
-              <td style="text-align:center;padding:0 6px;border-right:1px solid rgba(255,255,255,0.04);white-space:nowrap;">${gradeHtml}</td>
-              <td style="text-align:right;padding:0 8px;font-variant-numeric:tabular-nums;border-right:1px solid rgba(255,255,255,0.04);white-space:nowrap;">${passHtml}</td>
-              <td style="text-align:center;padding:0 8px;white-space:nowrap;border-right:2px solid rgba(255,255,255,0.18);">${b.statusBadge}</td>
+            <tr style="height:30px;line-height:30px;border-bottom:1px solid var(--admin-border-subtle,rgba(255,255,255,0.05));background:${rowBg};cursor:pointer;" ondblclick="window._editBoardBatch('${b.id}')" title="Double click to edit batch">
+              <!-- Batch Identity: [PROGRAM] | BATCH | STATUS | STD | START | END | [DURATION] -->
+              ${showProgramCol ? `<td style="text-align:left;padding:0 8px;color:var(--admin-text-main, #f8fafc);font-weight:500;border-right:1px solid var(--admin-border-subtle,rgba(255,255,255,0.04));white-space:nowrap;">${escHtml(b.progName)}</td>` : ''}
+              <td style="text-align:center;padding:0 8px;font-weight:700;color:var(--cyan-adaptive, #38bdf8);font-variant-numeric:tabular-nums;border-right:1px solid var(--admin-border-subtle,rgba(255,255,255,0.04));white-space:nowrap;">${escHtml(b.cleanBatch)}</td>
+              <td style="text-align:center;padding:0 8px;white-space:nowrap;border-right:1px solid var(--admin-border-subtle,rgba(255,255,255,0.04));">${b.statusBadge}</td>
+              <td class="col-board-std" style="text-align:center;padding:0 8px;font-weight:700;color:var(--cyan-adaptive, #38bdf8);font-variant-numeric:tabular-nums;border-right:1px solid var(--admin-border-subtle,rgba(255,255,255,0.04));white-space:nowrap;">${b.studentCount}</td>
+              <td style="text-align:center;padding:0 8px;color:var(--admin-text-muted, #94a3b8);font-size:12px;font-variant-numeric:tabular-nums;border-right:1px solid var(--admin-border-subtle,rgba(255,255,255,0.04));white-space:nowrap;">${escHtml(b.startDate)}</td>
+              <td style="text-align:center;padding:0 8px;color:var(--admin-text-muted, #94a3b8);font-size:12px;font-variant-numeric:tabular-nums;border-right:${isEditMode ? '1px solid var(--admin-border-subtle,rgba(255,255,255,0.04))' : '2px solid var(--admin-border-divider,rgba(255,255,255,0.18))'};white-space:nowrap;">${escHtml(b.endDate)}</td>
+              ${isEditMode ? `<td style="text-align:center;padding:0 8px;font-size:12px;border-right:2px solid var(--admin-border-divider,rgba(255,255,255,0.18));white-space:nowrap;">${durCellHtml}</td>` : ''}
 
               <!-- 1st Level -->
-              <td style="text-align:center;padding:0 8px;font-weight:700;color:var(--grade-b, #95ff00);font-variant-numeric:tabular-nums;border-right:1px solid rgba(255,255,255,0.04);white-space:nowrap;">${b.l1.std}</td>
-              <td style="text-align:right;padding:0 10px;border-right:2px solid rgba(255,255,255,0.18);white-space:nowrap;">${b.l1.attHtml}</td>
+              <td style="text-align:center;padding:0 8px;font-weight:700;color:var(--grade-b, #95ff00);font-variant-numeric:tabular-nums;border-right:1px solid var(--admin-border-subtle,rgba(255,255,255,0.04));white-space:nowrap;">${b.l1.std}</td>
+              <td style="text-align:right;padding:0 10px;border-right:2px solid var(--admin-border-divider,rgba(255,255,255,0.18));white-space:nowrap;">${b.l1.attHtml}</td>
 
               <!-- 2nd Level -->
-              <td style="text-align:center;padding:0 8px;font-weight:700;color:var(--grade-d, #ff8c00);font-variant-numeric:tabular-nums;border-right:1px solid rgba(255,255,255,0.04);white-space:nowrap;">${b.l2.std}</td>
-              <td style="text-align:right;padding:0 10px;border-right:2px solid rgba(255,255,255,0.18);white-space:nowrap;">${b.l2.attHtml}</td>
+              <td style="text-align:center;padding:0 8px;font-weight:700;color:var(--grade-d, #ff8c00);font-variant-numeric:tabular-nums;border-right:1px solid var(--admin-border-subtle,rgba(255,255,255,0.04));white-space:nowrap;">${b.l2.std}</td>
+              <td style="text-align:right;padding:0 10px;border-right:2px solid var(--admin-border-divider,rgba(255,255,255,0.18));white-space:nowrap;">${b.l2.attHtml}</td>
 
               <!-- 3rd Level -->
-              <td style="text-align:center;padding:0 8px;font-weight:700;color:var(--quad-a, #ff2d87);font-variant-numeric:tabular-nums;border-right:1px solid rgba(255,255,255,0.04);white-space:nowrap;">${b.l3.std}</td>
-              <td style="text-align:right;padding:0 10px;border-right:2px solid rgba(255,255,255,0.18);white-space:nowrap;">${b.l3.attHtml}</td>
+              <td style="text-align:center;padding:0 8px;font-weight:700;color:var(--quad-a, #ff2d87);font-variant-numeric:tabular-nums;border-right:1px solid var(--admin-border-subtle,rgba(255,255,255,0.04));white-space:nowrap;">${b.l3.std}</td>
+              <td style="text-align:right;padding:0 10px;border-right:2px solid var(--admin-border-divider,rgba(255,255,255,0.18));white-space:nowrap;">${b.l3.attHtml}</td>
+
+              <!-- Overall Performance: AVG SCORE | GRD | PASS % -->
+              <td style="text-align:right;padding:0 8px;font-variant-numeric:tabular-nums;border-right:1px solid var(--admin-border-subtle,rgba(255,255,255,0.04));white-space:nowrap;">${scoreHtml}</td>
+              <td style="text-align:center;padding:0 6px;border-right:1px solid var(--admin-border-subtle,rgba(255,255,255,0.04));white-space:nowrap;">${gradeHtml}</td>
+              <td style="text-align:right;padding:0 8px;font-variant-numeric:tabular-nums;border-right:2px solid var(--admin-border-divider,rgba(255,255,255,0.18));white-space:nowrap;">${passHtml}</td>
 
               <!-- Cumulative King & Queen -->
-              <td style="text-align:left;padding:0 10px;color:var(--admin-text-main, #f8fafc);font-weight:600;border-right:1px solid rgba(255,255,255,0.04);white-space:nowrap;" title="${escHtml(b.king)}">
-                ${b.king !== '—' ? escHtml(b.king) : '<span style="color:#64748b;">—</span>'}
+              <td style="text-align:left;padding:0 10px;color:var(--admin-text-main, #f8fafc);font-weight:600;border-right:1px solid var(--admin-border-subtle,rgba(255,255,255,0.04));white-space:nowrap;" title="${escHtml(b.king)}">
+                ${b.king !== '—' ? escHtml(b.king) : '<span style="color:var(--admin-text-dim,#64748b);">—</span>'}
               </td>
-              <td style="text-align:left;padding:0 10px;color:var(--admin-text-main, #f8fafc);font-weight:600;border-right:2px solid rgba(255,255,255,0.18);white-space:nowrap;" title="${escHtml(b.queen)}">
-                ${b.queen !== '—' ? escHtml(b.queen) : '<span style="color:#64748b;">—</span>'}
-              </td>
-
-              <!-- Action -->
-              <td style="text-align:center;padding:0 8px;white-space:nowrap;">
-                <button type="button" class="btn btn-ghost btn-sm text-primary" onclick="window._editBoardBatch('${b.id}')" title="Edit Batch Details" style="height:30px !important;line-height:30px !important;padding:0 10px;font-size:12px;font-weight:700;color:var(--primary-tactical, #38bdf8);border:1px solid rgba(56,189,248,0.3);border-radius:3px;background:rgba(56,189,248,0.08);cursor:pointer;display:inline-flex;align-items:center;gap:4px;">
-                  ${getSvgIcon('edit', 12)} Edit
-                </button>
+              <td style="text-align:left;padding:0 10px;color:var(--admin-text-main, #f8fafc);font-weight:600;white-space:nowrap;" title="${escHtml(b.queen)}">
+                ${b.queen !== '—' ? escHtml(b.queen) : '<span style="color:var(--admin-text-dim,#64748b);">—</span>'}
               </td>
             </tr>
           `;
@@ -823,48 +818,40 @@ export async function renderCurriculum(area) {
         <div style="display:flex;flex-direction:column;box-sizing:border-box;height:100%;overflow:hidden;">
 
             <!-- Zero-Scroll Datagrid Wrapper with Two-Tier Sticky Header & Footer -->
-            <div class="table-wrap" style="flex:0 1 auto;min-height:0;max-height:100%;overflow-y:auto;overflow-x:auto;margin:0 !important;background:var(--admin-bg-card, #0f172a);border:2px solid rgba(255,255,255,0.28) !important;border-radius:6px;">
+            <div class="table-wrap" style="flex:0 1 auto;min-height:0;max-height:100%;overflow-y:auto;overflow-x:auto;margin:0 !important;background:var(--admin-bg-card, #0f172a);border:2px solid var(--admin-border-perimeter, rgba(255,255,255,0.28)) !important;border-radius:6px;">
               <table id="board-batches-table" class="datagrid-table has-super-headers" style="width:100%;table-layout:auto;border-collapse:separate;border-spacing:0;font-size:12px;font-family:'Inter',sans-serif;">
-                <thead class="datagrid-thead has-super-headers" style="position:sticky;top:0;z-index:20;background:var(--admin-header-bg, #0f172a);">
+                <thead class="datagrid-thead has-super-headers" style="position:sticky;top:0;z-index:20;background:var(--admin-header-bg, #0f172a);color:#ffffff;">
                   <!-- Row 1: Super Headers (top: 0) -->
                   <tr class="datagrid-super-header-row" style="height:30px;line-height:30px;border-bottom:1px solid rgba(255,255,255,0.12);">
-                    <th colspan="7" class="super-hdr super-hdr-identity" style="background:var(--admin-header-bg, #0e1b2f) !important;color:var(--primary-tactical, #38bdf8) !important;font-weight:800;letter-spacing:0.04em;text-align:center;border-right:2px solid rgba(255,255,255,0.22);">
+                    <th colspan="${identityColspan}" class="super-hdr super-hdr-identity" style="background:var(--admin-header-bg, #0e1b2f) !important;color:#38bdf8 !important;font-weight:800;letter-spacing:0.04em;text-align:center;border-right:2px solid rgba(255,255,255,0.22);">
                       BATCH IDENTITY
                     </th>
-                    <th colspan="4" class="super-hdr super-hdr-overall" style="background:var(--admin-header-bg, #0e1b2f) !important;color:#ffffff !important;font-weight:800;letter-spacing:0.04em;text-align:center;border-right:2px solid rgba(255,255,255,0.22);">
-                      OVERALL PERFORMANCE
-                    </th>
-                    <th colspan="2" class="super-hdr super-hdr-theme-c" style="background:#0d1e18 !important;color:var(--grade-b, #95ff00) !important;font-weight:800;letter-spacing:0.04em;text-align:center;border-right:2px solid rgba(255,255,255,0.22);">
+                    <th colspan="2" class="super-hdr super-hdr-theme-c" style="background:#0d1e18 !important;color:#95ff00 !important;font-weight:800;letter-spacing:0.04em;text-align:center;border-right:2px solid rgba(255,255,255,0.22);">
                       1ST LEVEL
                     </th>
-                    <th colspan="2" class="super-hdr super-hdr-theme-b" style="background:#22160d !important;color:var(--grade-d, #ff8c00) !important;font-weight:800;letter-spacing:0.04em;text-align:center;border-right:2px solid rgba(255,255,255,0.22);">
+                    <th colspan="2" class="super-hdr super-hdr-theme-b" style="background:#22160d !important;color:#ff8c00 !important;font-weight:800;letter-spacing:0.04em;text-align:center;border-right:2px solid rgba(255,255,255,0.22);">
                       2ND LEVEL
                     </th>
-                    <th colspan="2" class="super-hdr super-hdr-theme-a" style="background:#220e1d !important;color:var(--quad-a, #ff2d87) !important;font-weight:800;letter-spacing:0.04em;text-align:center;border-right:2px solid rgba(255,255,255,0.22);">
+                    <th colspan="2" class="super-hdr super-hdr-theme-a" style="background:#220e1d !important;color:#ff2d87 !important;font-weight:800;letter-spacing:0.04em;text-align:center;border-right:2px solid rgba(255,255,255,0.22);">
                       3RD LEVEL
                     </th>
-                    <th colspan="2" class="super-hdr" style="background:#1c122e !important;color:var(--grade-star, #a855f7) !important;font-weight:800;letter-spacing:0.04em;text-align:center;border-right:2px solid rgba(255,255,255,0.22);">
-                      KING &amp; QUEEN
+                    <th colspan="3" class="super-hdr super-hdr-overall" style="background:var(--admin-header-bg, #0e1b2f) !important;color:#ffffff !important;font-weight:800;letter-spacing:0.04em;text-align:center;border-right:2px solid rgba(255,255,255,0.22);">
+                      OVERALL PERFORMANCE
                     </th>
-                    <th colspan="1" class="super-hdr super-hdr-action" style="background:var(--admin-header-bg, #0e1726) !important;color:var(--admin-text-muted, #94a3b8) !important;font-weight:800;letter-spacing:0.04em;text-align:center;padding:0 10px;white-space:nowrap;" title="Batch Action Controls">
-                      ACTION
+                    <th colspan="2" class="super-hdr" style="background:#1c122e !important;color:#c084fc !important;font-weight:800;letter-spacing:0.04em;text-align:center;">
+                      KING &amp; QUEEN
                     </th>
                   </tr>
                   <!-- Row 2: Sub Headers (top: 30px) -->
-                  <tr style="height:30px;line-height:30px;border-bottom:1px solid rgba(255,255,255,0.12);background:var(--admin-bg-card, #0f172a);">
-                    <!-- Batch Identity Columns (Hierarchy: PROGRAM | LVL | BATCH) -->
-                    <th style="min-width:75px;text-align:left;padding:0 8px;border-right:1px solid rgba(255,255,255,0.06);cursor:pointer;white-space:nowrap;" onclick="window._sortBoardBatches('program')" title="Sort by Program">PROGRAM ${getSIcon(window._boardBatchSort, 'program')}</th>
-                    <th style="min-width:45px;text-align:center;padding:0 6px;border-right:1px solid rgba(255,255,255,0.06);cursor:pointer;white-space:nowrap;" onclick="window._sortBoardBatches('lvl')" title="Sort by Current Level">LVL ${getSIcon(window._boardBatchSort, 'lvl')}</th>
+                  <tr style="height:30px;line-height:30px;border-bottom:1px solid rgba(255,255,255,0.12);background:var(--admin-header-bg, #0f172a);color:#ffffff;">
+                    <!-- Batch Identity Columns: [PROGRAM] | BATCH | STATUS | STD | START | END | [DURATION] -->
+                    ${showProgramCol ? `<th style="min-width:75px;text-align:left;padding:0 8px;border-right:1px solid rgba(255,255,255,0.06);cursor:pointer;white-space:nowrap;" onclick="window._sortBoardBatches('program')" title="Sort by Program">PROGRAM ${getSIcon(window._boardBatchSort, 'program')}</th>` : ''}
                     <th style="min-width:60px;text-align:center;padding:0 8px;border-right:1px solid rgba(255,255,255,0.06);cursor:pointer;white-space:nowrap;" onclick="window._sortBoardBatches('batch')" title="Sort by Cohort Batch">BATCH ${getSIcon(window._boardBatchSort, 'batch')}</th>
+                    <th style="min-width:88px;text-align:center;padding:0 8px;border-right:1px solid rgba(255,255,255,0.06);cursor:pointer;white-space:nowrap;" onclick="window._sortBoardBatches('status')" title="Batch Operational Status">STATUS ${getSIcon(window._boardBatchSort, 'status')}</th>
                     <th style="min-width:48px;text-align:center;padding:0 6px;border-right:1px solid rgba(255,255,255,0.06);cursor:pointer;white-space:nowrap;" onclick="window._sortBoardBatches('std')" title="Sort by Total Enrolled Students">STD ${getSIcon(window._boardBatchSort, 'std')}</th>
                     <th style="min-width:96px;text-align:center;padding:0 8px;border-right:1px solid rgba(255,255,255,0.06);cursor:pointer;white-space:nowrap;" onclick="window._sortBoardBatches('start')" title="Batch Start Date">START ${getSIcon(window._boardBatchSort, 'start')}</th>
-                    <th style="min-width:96px;text-align:center;padding:0 8px;border-right:1px solid rgba(255,255,255,0.06);cursor:pointer;white-space:nowrap;" onclick="window._sortBoardBatches('end')" title="Batch End Date">END ${getSIcon(window._boardBatchSort, 'end')}</th>
-                    <th style="min-width:96px;text-align:center;padding:0 8px;border-right:2px solid rgba(255,255,255,0.22);white-space:nowrap;" title="Program Duration & Meetings">DURATION</th>
-                    <!-- Overall Performance Columns -->
-                    <th style="min-width:85px;text-align:right;padding:0 8px;border-right:1px solid rgba(255,255,255,0.06);cursor:pointer;white-space:nowrap;" onclick="window._sortBoardBatches('score')" title="Sort by Average Score">AVG SCORE ${getSIcon(window._boardBatchSort, 'score')}</th>
-                    <th style="min-width:48px;text-align:center;padding:0 6px;border-right:1px solid rgba(255,255,255,0.06);cursor:pointer;white-space:nowrap;" onclick="window._sortBoardBatches('score')" title="Sort by Average Grade">GRD ${getSIcon(window._boardBatchSort, 'score')}</th>
-                    <th style="min-width:65px;text-align:right;padding:0 8px;border-right:1px solid rgba(255,255,255,0.06);cursor:pointer;white-space:nowrap;" onclick="window._sortBoardBatches('pass')" title="Sort by Passing Rate %">PASS % ${getSIcon(window._boardBatchSort, 'pass')}</th>
-                    <th style="min-width:88px;text-align:center;padding:0 8px;border-right:2px solid rgba(255,255,255,0.22);cursor:pointer;white-space:nowrap;" onclick="window._sortBoardBatches('status')" title="Batch Operational Status">STATUS ${getSIcon(window._boardBatchSort, 'status')}</th>
+                    <th style="min-width:96px;text-align:center;padding:0 8px;border-right:${isEditMode ? '1px solid rgba(255,255,255,0.06)' : '2px solid rgba(255,255,255,0.22)'};cursor:pointer;white-space:nowrap;" onclick="window._sortBoardBatches('end')" title="Batch End Date">END ${getSIcon(window._boardBatchSort, 'end')}</th>
+                    ${isEditMode ? `<th style="min-width:96px;text-align:center;padding:0 8px;border-right:2px solid rgba(255,255,255,0.22);white-space:nowrap;" title="Program Duration & Meetings">DURATION</th>` : ''}
 
                     <!-- 1st Level Columns -->
                     <th style="min-width:48px;text-align:center;padding:0 8px;border-right:1px solid rgba(255,255,255,0.06);cursor:pointer;white-space:nowrap;" onclick="window._sortBoardBatches('l1_std')" title="1st Level Students">STD ${getSIcon(window._boardBatchSort, 'l1_std')}</th>
@@ -878,50 +865,50 @@ export async function renderCurriculum(area) {
                     <th style="min-width:48px;text-align:center;padding:0 8px;border-right:1px solid rgba(255,255,255,0.06);cursor:pointer;white-space:nowrap;" onclick="window._sortBoardBatches('l3_std')" title="3rd Level Students">STD ${getSIcon(window._boardBatchSort, 'l3_std')}</th>
                     <th style="min-width:60px;text-align:right;padding:0 10px;border-right:2px solid rgba(255,255,255,0.22);cursor:pointer;white-space:nowrap;" onclick="window._sortBoardBatches('l3_att')" title="3rd Level Attendance Rate">ATT % ${getSIcon(window._boardBatchSort, 'l3_att')}</th>
 
+                    <!-- Overall Performance Columns -->
+                    <th style="min-width:85px;text-align:right;padding:0 8px;border-right:1px solid rgba(255,255,255,0.06);cursor:pointer;white-space:nowrap;" onclick="window._sortBoardBatches('score')" title="Sort by Average Score">AVG SCORE ${getSIcon(window._boardBatchSort, 'score')}</th>
+                    <th style="min-width:48px;text-align:center;padding:0 6px;border-right:1px solid rgba(255,255,255,0.06);cursor:pointer;white-space:nowrap;" onclick="window._sortBoardBatches('score')" title="Sort by Average Grade">GRD ${getSIcon(window._boardBatchSort, 'score')}</th>
+                    <th style="min-width:65px;text-align:right;padding:0 8px;border-right:2px solid rgba(255,255,255,0.22);cursor:pointer;white-space:nowrap;" onclick="window._sortBoardBatches('pass')" title="Sort by Passing Rate %">PASS % ${getSIcon(window._boardBatchSort, 'pass')}</th>
+
                     <!-- Cumulative King & Queen Columns -->
                     <th style="min-width:130px;text-align:left;padding:0 10px;border-right:1px solid rgba(255,255,255,0.06);cursor:pointer;white-space:nowrap;" onclick="window._sortBoardBatches('king')" title="Batch King (Top Cumulative Male Achiever)">KING ${getSIcon(window._boardBatchSort, 'king')}</th>
-                    <th style="min-width:130px;text-align:left;padding:0 10px;border-right:2px solid rgba(255,255,255,0.22);cursor:pointer;white-space:nowrap;" onclick="window._sortBoardBatches('queen')" title="Batch Queen (Top Cumulative Female Achiever)">QUEEN ${getSIcon(window._boardBatchSort, 'queen')}</th>
-
-                    <!-- Action Column -->
-                    <th style="min-width:68px;text-align:center;padding:0 8px;white-space:nowrap;color:var(--admin-text-muted, #94a3b8);" title="Edit Batch Details">ACT</th>
+                    <th style="min-width:130px;text-align:left;padding:0 10px;cursor:pointer;white-space:nowrap;" onclick="window._sortBoardBatches('queen')" title="Batch Queen (Top Cumulative Female Achiever)">QUEEN ${getSIcon(window._boardBatchSort, 'queen')}</th>
                   </tr>
                 </thead>
                 <tbody>
                   ${batchRowsHtml}
                 </tbody>
-                <tfoot style="position:sticky;bottom:0;z-index:10;background:var(--admin-surface-subtle, #0d1424);border-top:1px solid rgba(255,255,255,0.12);">
+                <tfoot style="position:sticky;bottom:0;z-index:10;background:var(--admin-surface-subtle, #0d1424);border-top:1px solid var(--admin-border-divider, rgba(255,255,255,0.12));">
                   <tr style="height:40px;line-height:40px;font-weight:700;color:var(--admin-text-muted, #94a3b8);font-size:12px;">
-                    <!-- Batch Profile Totals -->
-                    <td style="text-align:left;padding:0 8px;font-weight:700;color:var(--admin-text-main, #f8fafc);border-right:1px solid rgba(255,255,255,0.06);white-space:nowrap;">TOTAL</td>
-                    <td style="text-align:center;padding:0 4px;border-right:1px solid rgba(255,255,255,0.06);white-space:nowrap;">—</td>
-                    <td style="text-align:center;padding:0 8px;color:var(--primary-tactical, #38bdf8);font-variant-numeric:tabular-nums;border-right:1px solid rgba(255,255,255,0.06);white-space:nowrap;">${filteredBatches.length} Batches</td>
-                    <td class="col-board-std" style="text-align:center;padding:0 4px;color:var(--primary-tactical, #38bdf8);font-weight:700;font-variant-numeric:tabular-nums;border-right:1px solid rgba(255,255,255,0.06);white-space:nowrap;">${totalStudents}</td>
-                    <td style="text-align:center;padding:0 6px;border-right:1px solid rgba(255,255,255,0.06);white-space:nowrap;">—</td>
-                    <td style="text-align:center;padding:0 6px;border-right:1px solid rgba(255,255,255,0.06);white-space:nowrap;">—</td>
-                    <td style="text-align:center;padding:0 6px;border-right:2px solid rgba(255,255,255,0.18);white-space:nowrap;">—</td>
-                    <td style="text-align:right;padding:0 8px;color:${getGradeColorByScore(overallAvgBatchScore)};font-variant-numeric:tabular-nums;border-right:1px solid rgba(255,255,255,0.06);white-space:nowrap;">${overallAvgBatchScore > 0 ? `${overallAvgBatchScore}%` : '—'}</td>
-                    <td style="text-align:center;padding:0 6px;color:${getGradeColorByScore(overallAvgBatchScore)};font-weight:800;border-right:1px solid rgba(255,255,255,0.06);white-space:nowrap;">${overallAvgBatchScore > 0 ? calculateGrade(overallAvgBatchScore) : '—'}</td>
-                    <td style="text-align:right;padding:0 8px;color:#00c000;font-variant-numeric:tabular-nums;border-right:1px solid rgba(255,255,255,0.06);white-space:nowrap;">${overallPassRate > 0 ? `${overallPassRate}%` : '—'}</td>
-                    <td style="text-align:center;padding:0 6px;white-space:nowrap;border-right:2px solid rgba(255,255,255,0.18);">—</td>
+                    <!-- Batch Identity Totals -->
+                    ${showProgramCol ? `<td style="text-align:left;padding:0 8px;font-weight:700;color:var(--admin-text-main, #f8fafc);border-right:1px solid var(--admin-border-subtle,rgba(255,255,255,0.06));white-space:nowrap;">TOTAL</td>` : ''}
+                    <td style="text-align:center;padding:0 8px;color:var(--cyan-adaptive, #38bdf8);font-variant-numeric:tabular-nums;border-right:1px solid var(--admin-border-subtle,rgba(255,255,255,0.06));white-space:nowrap;">${showProgramCol ? `${filteredBatches.length} Batches` : `TOTAL (${filteredBatches.length})`}</td>
+                    <td style="text-align:center;padding:0 6px;border-right:1px solid var(--admin-border-subtle,rgba(255,255,255,0.06));white-space:nowrap;">—</td>
+                    <td class="col-board-std" style="text-align:center;padding:0 4px;color:var(--cyan-adaptive, #38bdf8);font-weight:700;font-variant-numeric:tabular-nums;border-right:1px solid var(--admin-border-subtle,rgba(255,255,255,0.06));white-space:nowrap;">${totalStudents}</td>
+                    <td style="text-align:center;padding:0 6px;border-right:1px solid var(--admin-border-subtle,rgba(255,255,255,0.06));white-space:nowrap;">—</td>
+                    <td style="text-align:center;padding:0 6px;border-right:${isEditMode ? '1px solid var(--admin-border-subtle,rgba(255,255,255,0.06))' : '2px solid var(--admin-border-divider,rgba(255,255,255,0.18))'};white-space:nowrap;">—</td>
+                    ${isEditMode ? `<td style="text-align:center;padding:0 6px;border-right:2px solid var(--admin-border-divider,rgba(255,255,255,0.18));white-space:nowrap;">—</td>` : ''}
 
                     <!-- 1st Level Totals -->
-                    <td style="text-align:center;padding:0 8px;color:var(--grade-b, #95ff00);font-weight:700;font-variant-numeric:tabular-nums;border-right:1px solid rgba(255,255,255,0.06);white-space:nowrap;">${totalL1Students}</td>
-                    <td style="text-align:right;padding:0 10px;color:var(--grade-b, #95ff00);font-weight:700;font-variant-numeric:tabular-nums;border-right:2px solid rgba(255,255,255,0.18);white-space:nowrap;">${avgL1Att > 0 ? `${avgL1Att}%` : '—'}</td>
+                    <td style="text-align:center;padding:0 8px;color:var(--grade-b, #95ff00);font-weight:700;font-variant-numeric:tabular-nums;border-right:1px solid var(--admin-border-subtle,rgba(255,255,255,0.06));white-space:nowrap;">${totalL1Students}</td>
+                    <td style="text-align:right;padding:0 10px;color:var(--grade-b, #95ff00);font-weight:700;font-variant-numeric:tabular-nums;border-right:2px solid var(--admin-border-divider,rgba(255,255,255,0.18));white-space:nowrap;">${avgL1Att > 0 ? `${avgL1Att}%` : '—'}</td>
 
                     <!-- 2nd Level Totals -->
-                    <td style="text-align:center;padding:0 8px;color:var(--grade-d, #ff8c00);font-weight:700;font-variant-numeric:tabular-nums;border-right:1px solid rgba(255,255,255,0.06);white-space:nowrap;">${totalL2Students}</td>
-                    <td style="text-align:right;padding:0 10px;color:var(--grade-d, #ff8c00);font-weight:700;font-variant-numeric:tabular-nums;border-right:2px solid rgba(255,255,255,0.18);white-space:nowrap;">${avgL2Att > 0 ? `${avgL2Att}%` : '—'}</td>
+                    <td style="text-align:center;padding:0 8px;color:var(--grade-d, #ff8c00);font-weight:700;font-variant-numeric:tabular-nums;border-right:1px solid var(--admin-border-subtle,rgba(255,255,255,0.06));white-space:nowrap;">${totalL2Students}</td>
+                    <td style="text-align:right;padding:0 10px;color:var(--grade-d, #ff8c00);font-weight:700;font-variant-numeric:tabular-nums;border-right:2px solid var(--admin-border-divider,rgba(255,255,255,0.18));white-space:nowrap;">${avgL2Att > 0 ? `${avgL2Att}%` : '—'}</td>
 
                     <!-- 3rd Level Totals -->
-                    <td style="text-align:center;padding:0 8px;color:var(--quad-a, #ff2d87);font-weight:700;font-variant-numeric:tabular-nums;border-right:1px solid rgba(255,255,255,0.06);white-space:nowrap;">${totalL3Students}</td>
-                    <td style="text-align:right;padding:0 10px;color:var(--quad-a, #ff2d87);font-weight:700;font-variant-numeric:tabular-nums;border-right:2px solid rgba(255,255,255,0.18);white-space:nowrap;">${avgL3Att > 0 ? `${avgL3Att}%` : '—'}</td>
+                    <td style="text-align:center;padding:0 8px;color:var(--quad-a, #ff2d87);font-weight:700;font-variant-numeric:tabular-nums;border-right:1px solid var(--admin-border-subtle,rgba(255,255,255,0.06));white-space:nowrap;">${totalL3Students}</td>
+                    <td style="text-align:right;padding:0 10px;color:var(--quad-a, #ff2d87);font-weight:700;font-variant-numeric:tabular-nums;border-right:2px solid var(--admin-border-divider,rgba(255,255,255,0.18));white-space:nowrap;">${avgL3Att > 0 ? `${avgL3Att}%` : '—'}</td>
+
+                    <!-- Overall Performance Totals -->
+                    <td style="text-align:right;padding:0 8px;color:${getGradeColorByScore(overallAvgBatchScore)};font-variant-numeric:tabular-nums;border-right:1px solid var(--admin-border-subtle,rgba(255,255,255,0.06));white-space:nowrap;">${overallAvgBatchScore > 0 ? `${overallAvgBatchScore}%` : '—'}</td>
+                    <td style="text-align:center;padding:0 6px;color:${getGradeColorByScore(overallAvgBatchScore)};font-weight:800;border-right:1px solid var(--admin-border-subtle,rgba(255,255,255,0.06));white-space:nowrap;">${overallAvgBatchScore > 0 ? calculateGrade(overallAvgBatchScore) : '—'}</td>
+                    <td style="text-align:right;padding:0 8px;color:var(--grade-a,#00c000);font-variant-numeric:tabular-nums;border-right:2px solid var(--admin-border-divider,rgba(255,255,255,0.18));white-space:nowrap;">${overallPassRate > 0 ? `${overallPassRate}%` : '—'}</td>
 
                     <!-- Cumulative King & Queen Totals -->
-                    <td style="text-align:left;padding:0 10px;border-right:1px solid rgba(255,255,255,0.06);white-space:nowrap;">—</td>
-                    <td style="text-align:left;padding:0 10px;border-right:2px solid rgba(255,255,255,0.18);white-space:nowrap;">—</td>
-
-                    <!-- Action Column Footer -->
-                    <td style="text-align:center;padding:0 4px;white-space:nowrap;">—</td>
+                    <td style="text-align:left;padding:0 10px;border-right:1px solid var(--admin-border-subtle,rgba(255,255,255,0.06));white-space:nowrap;">—</td>
+                    <td style="text-align:left;padding:0 10px;white-space:nowrap;">—</td>
                   </tr>
                 </tfoot>
               </table>

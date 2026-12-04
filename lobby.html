@@ -23,8 +23,8 @@
         console.log('[DASHBOARD PRE-PAINT] raw session:', raw ? 'present (' + raw.length + ' chars)' : 'MISSING');
         var sess = raw ? JSON.parse(raw) : null;
         if (!sess || !sess.student_id) {
-          console.warn('[DASHBOARD PRE-PAINT] No student_id, redirecting to index.html');
-          window.location.replace('index.html');
+          console.warn('[DASHBOARD PRE-PAINT] No student_id, redirecting to gate.html');
+          window.location.replace('gate.html');
           return;
         }
         // Instant Pre-Paint Tier Hydration: Apply authentic saved dashboard color before CSS/DOM paints
@@ -38,7 +38,7 @@
         }
       } catch (err) {
         console.error('[DASHBOARD PRE-PAINT] Exception in pre-paint script:', err);
-        window.location.replace('index.html');
+        window.location.replace('gate.html');
       }
     })();
   </script>

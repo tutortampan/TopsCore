@@ -26,7 +26,7 @@ const mimeTypes = {
 
 const server = http.createServer((req, res) => {
   let reqPath = req.url.split('?')[0];
-  if (reqPath === '/' || reqPath === '') reqPath = '/admin.html';
+  if (reqPath === '/' || reqPath === '') reqPath = '/room.html';
   const filePath = path.join(ROOT_DIR, reqPath);
 
   if (!fs.existsSync(filePath)) {
@@ -139,7 +139,7 @@ console.log('\n--- 2. Live DOM Verification on admin.html via Edge Chromium ---'
 async function runLiveAudit() {
   await new Promise(resolve => server.listen(0, resolve));
   const port = server.address().port;
-  const targetUrl = `http://localhost:${port}/admin.html`;
+  const targetUrl = `http://localhost:${port}/room.html`;
 
   const browser = await chromium.launch({ channel: 'msedge', headless: true });
 

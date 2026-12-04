@@ -4,6 +4,21 @@
   "trailingSlash": false,
   "redirects": [
     {
+      "source": "/tutor.html",
+      "destination": "/desk.html",
+      "permanent": true
+    },
+    {
+      "source": "/admin.html",
+      "destination": "/room.html",
+      "permanent": true
+    },
+    {
+      "source": "/dashboard.html",
+      "destination": "/lobby.html",
+      "permanent": true
+    },
+    {
       "source": "/scripts",
       "destination": "/",
       "permanent": false

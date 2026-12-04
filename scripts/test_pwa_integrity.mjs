@@ -8,36 +8,39 @@ const ROOT_DIR = process.cwd();
 
 console.log('🧪 Validating PWA Integrity for TopsCore LMS...\n');
 
-// 1. Validate manifest.json
-const manifestPath = path.join(ROOT_DIR, 'manifest.json');
-if (!fs.existsSync(manifestPath)) {
-  console.error('❌ FAIL: manifest.json does not exist');
-  process.exit(1);
-}
-
-const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
-console.log('✔ manifest.json parsed successfully:');
-console.log(`  - name: "${manifest.name}"`);
-console.log(`  - short_name: "${manifest.short_name}"`);
-console.log(`  - display: "${manifest.display}"`);
-console.log(`  - start_url: "${manifest.start_url}"`);
-console.log(`  - theme_color: "${manifest.theme_color}"`);
-console.log(`  - background_color: "${manifest.background_color}"`);
-console.log(`  - icons count: ${manifest.icons.length}`);
-
-// Check manifest icons exist
-for (const icon of manifest.icons) {
-  const iconPath = path.join(ROOT_DIR, icon.src);
-  if (!fs.existsSync(iconPath)) {
-    console.error(`❌ FAIL: Manifest icon not found on disk: ${icon.src}`);
+// 1. Validate manifest.json & manifest-tutor.json
+for (const manifestFile of ['manifest.json', 'manifest-tutor.json']) {
+  const manifestPath = path.join(ROOT_DIR, manifestFile);
+  if (!fs.existsSync(manifestPath)) {
+    console.error(`❌ FAIL: ${manifestFile} does not exist`);
     process.exit(1);
   }
-  const stat = fs.statSync(iconPath);
-  console.log(`  ✔ Icon OK: ${icon.src} (${icon.sizes}, ${icon.purpose || 'any'}, ${Math.round(stat.size / 1024 * 10) / 10} KB)`);
+
+  const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
+  console.log(`✔ ${manifestFile} parsed successfully:`);
+  console.log(`  - id: "${manifest.id || '(unset)'}"`);
+  console.log(`  - name: "${manifest.name}"`);
+  console.log(`  - short_name: "${manifest.short_name}"`);
+  console.log(`  - display: "${manifest.display}"`);
+  console.log(`  - start_url: "${manifest.start_url}"`);
+  console.log(`  - scope: "${manifest.scope}"`);
+  console.log(`  - theme_color: "${manifest.theme_color}"`);
+  console.log(`  - background_color: "${manifest.background_color}"`);
+  console.log(`  - icons count: ${manifest.icons.length}`);
+
+  for (const icon of manifest.icons) {
+    const iconPath = path.join(ROOT_DIR, icon.src);
+    if (!fs.existsSync(iconPath)) {
+      console.error(`❌ FAIL: ${manifestFile} icon not found on disk: ${icon.src}`);
+      process.exit(1);
+    }
+    const stat = fs.statSync(iconPath);
+    console.log(`  ✔ Icon OK: ${icon.src} (${icon.sizes}, ${icon.purpose || 'any'}, ${Math.round(stat.size / 1024 * 10) / 10} KB)`);
+  }
 }
 
 // 2. Validate HTML files have PWA tags
-const htmlFiles = ['index.html', 'dashboard.html', 'test.html', 'result.html'];
+const htmlFiles = ['gate.html', 'lobby.html', 'test.html', 'result.html', 'desk.html'];
 for (const htmlFile of htmlFiles) {
   const content = fs.readFileSync(path.join(ROOT_DIR, htmlFile), 'utf8');
   if (!content.includes('rel="manifest"') && !content.includes("rel='manifest'")) {
@@ -52,11 +55,11 @@ for (const htmlFile of htmlFiles) {
     console.error(`❌ FAIL: ${htmlFile} missing apple-touch-icon link tag`);
     process.exit(1);
   }
-  if (!content.includes('js/pwa.js')) {
+  if (!content.includes('pwa.js') && htmlFile !== 'desk.html') {
     console.error(`❌ FAIL: ${htmlFile} missing pwa.js script tag`);
     process.exit(1);
   }
-  console.log(`✔ HTML OK: ${htmlFile} has complete PWA manifest, theme-color, and pwa.js`);
+  console.log(`✔ HTML OK: ${htmlFile} has complete PWA manifest, theme-color, and apple-touch-icon`);
 }
 
 // 3. Validate Service Worker

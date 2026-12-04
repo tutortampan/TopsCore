@@ -128,13 +128,13 @@ if (fs.existsSync(adminJsPath)) {
 // PILLAR 5: Student Dashboard Blade 3 Integration
 // ----------------------------------------------------
 console.log('\n[PILLAR 5: Student Dashboard Blade 3 Integration]');
-const dashHtmlPath = path.join(ROOT_DIR, 'dashboard.html');
+const dashHtmlPath = path.join(ROOT_DIR, 'lobby.html');
 const dashJsPath = path.join(ROOT_DIR, 'js', 'dashboard.js');
 
 if (fs.existsSync(dashHtmlPath)) {
   const dHtml = fs.readFileSync(dashHtmlPath, 'utf-8');
-  assert(dHtml.includes('id="btn-dock-attendance"'), 'dashboard.html contains Blade 3 tab #btn-dock-attendance');
-  assert(dHtml.includes('id="dock-pane-attendance"'), 'dashboard.html contains Blade 3 panel #dock-pane-attendance');
+  assert(dHtml.includes('id="btn-dock-attendance"'), 'lobby.html contains Blade 3 tab #btn-dock-attendance');
+  assert(dHtml.includes('id="dock-pane-attendance"'), 'lobby.html contains Blade 3 panel #dock-pane-attendance');
   assert(dHtml.includes('id="btn-student-gps-checkin"'), 'Blade 3 provides GPS Check In button');
   assert(dHtml.includes('id="btn-student-submit-code"'), 'Blade 3 provides 6-character Code entry input');
   assert(dHtml.includes('id="btn-student-enter-exam"'), 'Blade 3 provides Direct Exam Arena CTA');

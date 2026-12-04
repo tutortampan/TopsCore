@@ -29,11 +29,11 @@ assert.strictEqual(getGradeColor("LET'S GO"), '#94a3b8', 'getGradeColor("LET\'S 
 assert.strictEqual(getGradeColor('★'), '#00c000ff', 'getGradeColor("★") must be #00c000ff (Pure Green)');
 console.log('  ✅ PASS: Green Star (#00c000ff), Alumni Purple (#a855f7), and Neutral LET\'S GO (#94a3b8) verified!\n');
 
-// 2. Verify dashboard.html DOM Structure
-console.log('[2] Testing dashboard.html Structure:');
-const html = fs.readFileSync('dashboard.html', 'utf8');
+// 2. Verify lobby.html DOM Structure
+console.log('[2] Testing lobby.html Structure:');
+const html = fs.readFileSync('lobby.html', 'utf8');
 
-assert.ok(html.includes('topscore_tier_'), 'dashboard.html must have instant pre-paint tier hydration in head');
+assert.ok(html.includes('topscore_tier_'), 'lobby.html must have instant pre-paint tier hydration in head');
 assert.ok(html.includes('id="dashboard-top-header"') || html.includes('class="dashboard-header-left"'), 'Must have #dashboard-top-header or .dashboard-header-left');
 assert.ok(html.includes('id="bottom-ad-banner"') || html.includes('class="dashboard-header-right dashboard-header-actions"'), 'Must have #bottom-ad-banner or .dashboard-header-right');
 assert.ok(html.includes('id="btn-change-class"'), 'Must have #btn-change-class (Door Icon)');
@@ -53,7 +53,7 @@ assert.ok(html.includes('id="bottom-dock-section"'), 'Must have #bottom-dock-sec
 assert.ok(html.includes('completed-table-header'), 'Must have .completed-table-header');
 assert.ok(html.includes('<span class="th-col th-action">ACT</span>') || html.includes('<span class="th-col th-action">RETRY</span>'), 'Must have ACT or RETRY column in completed table header');
 assert.ok(html.includes('id="dashboard-classes-bar"'), 'Must have #dashboard-classes-bar active class selector');
-console.log('  ✅ PASS: dashboard.html DOM elements verified!\n');
+console.log('  ✅ PASS: lobby.html DOM elements verified!\n');
 
 // 3. Verify css/dashboard.css Pixel Precision, Sub-Rows & Internal Table Scrolling
 console.log('[3] Testing css/dashboard.css Precision & Internal Table Scrolling:');
