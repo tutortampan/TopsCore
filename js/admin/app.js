@@ -1695,12 +1695,13 @@ if (typeof window !== 'undefined') {
           const progMatch = classProgramId && (s.program_id === classProgramId || batchProgId === classProgramId);
           if (!progMatch) return false;
 
-          // Level must match: student.level_id first, fallback to batch.current_level_id
-          // If no class level is defined, include all program students (safe fallback)
+          // Level must match either the student's level_id OR their active batch's current_level_id
+          // (prevents active batch students from disappearing if their individual level_id was promoted early).
           if (classLevelIds.size === 0) return true;
-          const studentEffectiveLevelId = s.level_id || batchObj?.current_level_id || null;
-          if (!studentEffectiveLevelId) return true; // No level data on student → include (safe fallback)
-          return classLevelIds.has(studentEffectiveLevelId);
+          const studentLvlId = s.level_id || null;
+          const batchLvlId = batchObj?.current_level_id || null;
+          if (!studentLvlId && !batchLvlId) return true; // No level data → include (safe fallback)
+          return Boolean((studentLvlId && classLevelIds.has(studentLvlId)) || (batchLvlId && classLevelIds.has(batchLvlId)));
         });
 
         const activeStudents = classStudents.filter(s => s.is_active !== false);
@@ -5328,6 +5329,14 @@ if (typeof window !== 'undefined') {
                 ? (tc === 'B' ? 80 : tc === 'C' ? 120 : tc === 'D' ? 160 : 40)
                 : phrasesTotalQ;
 
+              const passPct = isVocab ? 0.70 : 0.60;
+              const fmtMinMaxSubSub = (minVal, maxVal) => {
+                const minStr = minVal != null ? String(minVal) : '—';
+                const maxStr = maxVal != null ? String(maxVal) : '—';
+                return `<div class="datagrid-sub-sub-split" style="display:grid;grid-template-columns:1fr 1fr;align-items:stretch;height:100%;width:100%;font-variant-numeric:tabular-nums;"><span style="display:flex;align-items:center;justify-content:center;${minVal == null ? 'color:var(--admin-text-muted, #94a3b8) !important;' : ''}border-right:1px solid rgba(255,255,255,0.18);padding:0 2px;">${minStr}</span><span style="display:flex;align-items:center;justify-content:center;${maxVal == null ? 'color:var(--admin-text-muted, #94a3b8) !important;' : ''}padding:0 2px;">${maxStr}</span></div>`;
+              };
+              const themeTotalMaxQ = themeWordsTotalQ + themePhrasesTotalQ;
+
               if (hasExamPhrases) {
                 // 1. WRD RATE (Words Exam Rate % - Detail Mode only)
                 if (!isOverviewMode) dynamicAsmCols.push({
@@ -5403,13 +5412,14 @@ if (typeof window !== 'undefined') {
                 dynamicAsmCols.push({
                   key: `theme_${tc}_words_pts`,
                   className: `col-asm col-exam col-exam-wrd-pts col-test-theme-total col-test-theme-total-${tc.toLowerCase()}`,
-                  width: '44px',
-                  minWidth: '36px',
+                  width: '48px',
+                  minWidth: '42px',
                   headerTitle: `Theme ${tc} Words Points`,
                   title: `Words Points`,
                   label: 'WRD PTS',
                   shortLabel: 'W-PTS',
                   microLabel: 'W-PTS',
+                  subSubLabel: fmtMinMaxSubSub(Math.round(themeWordsTotalQ * passPct), themeWordsTotalQ),
                   sortable: true,
                   align: 'center',
                   render: (val, row) => {
@@ -5544,13 +5554,14 @@ if (typeof window !== 'undefined') {
                 dynamicAsmCols.push({
                   key: `theme_${tc}_phrases_pts`,
                   className: `col-asm col-exam col-exam-phr-pts col-test-theme-total col-test-theme-total-${tc.toLowerCase()}`,
-                  width: '44px',
-                  minWidth: '36px',
+                  width: '48px',
+                  minWidth: '42px',
                   headerTitle: `Theme ${tc} Phrase Points`,
                   title: `Phrase Points`,
                   label: 'PHR PTS',
                   shortLabel: 'P-PTS',
                   microLabel: 'P-PTS',
+                  subSubLabel: fmtMinMaxSubSub(Math.round(themePhrasesTotalQ * passPct), themePhrasesTotalQ),
                   sortable: true,
                   align: 'center',
                   render: (val, row) => {
@@ -5617,17 +5628,20 @@ if (typeof window !== 'undefined') {
                   }
                 });
 
-                // 5. ACC PTS (Accumulative Points)
+                // 5. EXP-1..EXP-4 (Exam Points — Authoritative Point-Based Exam Score)
+                const expNum = tc === 'A' ? 1 : (tc === 'B' ? 2 : (tc === 'C' ? 3 : (tc === 'D' ? 4 : (sortedActiveThemes.indexOf(tc) + 1 || 1))));
+                const classShortPrefix = String(currentClass?.code || '').toUpperCase().replace(/^(?:CAMP|CMP)-/, '') || 'EXAM';
                 dynamicAsmCols.push({
                   key: `theme_${tc}_total_pts`,
                   className: `col-asm col-exam col-exam-pts col-test-theme-total col-test-theme-total-${tc.toLowerCase()}`,
-                  width: '46px',
-                  minWidth: '38px',
-                  headerTitle: `Theme ${tc} Accumulative Exam Points`,
-                  title: `Accumulative Points`,
-                  label: 'ACC PTS',
-                  shortLabel: 'ACC',
-                  microLabel: 'ACC',
+                  width: '54px',
+                  minWidth: '48px',
+                  headerTitle: `${classShortPrefix} EXP-${expNum} (Exam Points)`,
+                  title: `${classShortPrefix} EXP-${expNum} (Exam Points)`,
+                  label: `EXP-${expNum}`,
+                  shortLabel: `EXP-${expNum}`,
+                  microLabel: `EXP-${expNum}`,
+                  subSubLabel: fmtMinMaxSubSub(Math.round(themeTotalMaxQ * passPct), themeTotalMaxQ),
                   sortable: true,
                   align: 'center',
                   render: (val, row) => {
@@ -5640,7 +5654,7 @@ if (typeof window !== 'undefined') {
                       return `
                         <span class="asm-score asm-score-test test-score-theme-total test-score-theme-total-${row.id}-${tc.toLowerCase()}"
                               style="color:${color}; font-weight:800; font-size:12px; font-variant-numeric:tabular-nums;"
-                              title="Theme ${tc} Accumulative Points: ${cleanTotal}">
+                              title="${classShortPrefix} EXP-${expNum}: ${cleanTotal} / ${themeTotalMaxQ} pts">
                           ${cleanTotal}
                         </span>
                       `;
@@ -5866,17 +5880,20 @@ if (typeof window !== 'undefined') {
                 }
               });
 
-              // 3. Theme Exam POINTS Column
+              // 3. Theme Exam POINTS Column (EXP-1..EXP-4)
+              const expNumNonSplit = tc === 'A' ? 1 : (tc === 'B' ? 2 : (tc === 'C' ? 3 : (tc === 'D' ? 4 : (sortedActiveThemes.indexOf(tc) + 1 || 1))));
+              const classShortPrefixNonSplit = String(currentClass?.code || '').toUpperCase().replace(/^(?:CAMP|CMP)-/, '') || 'EXAM';
               dynamicAsmCols.push({
                 key: `theme_${tc}_total_pts`,
                 className: `col-asm col-exam col-exam-pts col-test-theme-total col-test-theme-total-${tc.toLowerCase()}`,
-                width: '42px',
-                minWidth: '34px',
-                headerTitle: `Theme ${tc} Exam Points`,
-                title: `Theme ${tc} Exam Points`,
-                label: 'PTS',
-                shortLabel: 'PTS',
-                microLabel: 'PTS',
+                width: '54px',
+                minWidth: '48px',
+                headerTitle: `${classShortPrefixNonSplit} EXP-${expNumNonSplit} (Exam Points)`,
+                title: `${classShortPrefixNonSplit} EXP-${expNumNonSplit} (Exam Points)`,
+                label: `EXP-${expNumNonSplit}`,
+                shortLabel: `EXP-${expNumNonSplit}`,
+                microLabel: `EXP-${expNumNonSplit}`,
+                subSubLabel: fmtMinMaxSubSub(Math.round(totalQ * passPct), totalQ),
                 sortable: true,
                 align: 'center',
                 render: (val, row) => {
@@ -6949,12 +6966,21 @@ if (typeof window !== 'undefined') {
                     label: 'PTS',
                     shortLabel: 'PTS',
                     microLabel: 'PTS',
+                    subSubLabel: (() => {
+                      const oMax = (typeof themeMaxQMap !== 'undefined' && typeof sortedActiveThemes !== 'undefined' && sortedActiveThemes.length > 0)
+                        ? sortedActiveThemes.reduce((acc, tc) => acc + Number(themeMaxQMap[tc] || 0), 0)
+                        : Number(totalPossibleScore || 0);
+                      const oPass = isVocab ? 0.70 : 0.60;
+                      return oMax > 0
+                        ? `<div class="datagrid-sub-sub-split" style="display:grid;grid-template-columns:1fr 1fr;align-items:stretch;height:100%;width:100%;font-variant-numeric:tabular-nums;"><span style="display:flex;align-items:center;justify-content:center;border-right:1px solid rgba(255,255,255,0.18);padding:0 2px;">${Math.round(oMax * oPass)}</span><span style="display:flex;align-items:center;justify-content:center;padding:0 2px;">${oMax}</span></div>`
+                        : '—';
+                    })(),
                     className: 'col-overall col-overall-pts col-subhdr-theme-overall',
                     headerStyle: 'color: #ffffff !important;',
                     sortable: true,
                     align: 'center',
-                    width: '42px',
-                    minWidth: '34px',
+                    width: '54px',
+                    minWidth: '46px',
                     render: (val, row) => {
                       const isExamTaken = (row.completedExamCount || row.completedWeeklyCount || 0) > 0;
                       if (!isExamTaken && !row._hasClassReachedBaseline && (!val || val === 0)) {

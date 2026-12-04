@@ -13,7 +13,7 @@
 
 import { getSupabase } from './supabase.js';
 import { calcAge } from './app.js?v=20261106_v160';
-import { detectClassDiscipline, calculateGrade, resolveDynamicTier } from './grading.js';
+import { detectClassDiscipline, calculateGrade, resolveDynamicTier, resolveExamSlotFromTest, isManualEvaluationClass } from './grading.js';
 import { upsertEnglishAreaRow, fetchEnglishAreaLedger, computeRowTotals, subscribeEnglishAreaSync } from './english-area-store.js?v=20261202_v7';
 import { renderSmartStudentName, autoFitStudentNames, getNicknameCandidateWords, updateStudentNickname, cleanStudentName, setTestSessionStatus } from './api.js';
 import { getSvgIcon } from './svg-icons.js?v=20261124_01';
@@ -3258,106 +3258,107 @@ function getExamsForClass(cls, levelNum = _gradeLevelNumber) {
   if (d === 'VOCABULARY') {
     if (levelNum === 1) {
       return [
-        { key: 'PT', label: 'PT', title: 'Placement Test (Max 30)', target: 30, type: 'DIAGNOSTIC' },
-        { key: 'EX1', label: 'EX1', title: 'Exam 1 Deposit (Max 90)', target: 90, type: 'WEEKLY_DEPOSIT' },
-        { key: 'EX2', label: 'EX2', title: 'Exam 2 Deposit (Max 210)', target: 210, type: 'WEEKLY_DEPOSIT' },
-        { key: 'EX3', label: 'EX3', title: 'Exam 3 Deposit (Max 300)', target: 300, type: 'WEEKLY_DEPOSIT' },
-        { key: 'EX4', label: 'EX4', title: 'Exam 4 Deposit (Max 450)', target: 450, type: 'WEEKLY_DEPOSIT' }
+        { key: 'PT', label: 'PT', title: 'Placement Test (Max 30)', min: null, target: 30, type: 'DIAGNOSTIC' },
+        { key: 'EX1', label: 'EXP-1', title: 'Exam 1 Deposit (Min 60 / Max 90)', min: 60, target: 90, type: 'WEEKLY_DEPOSIT' },
+        { key: 'EX2', label: 'EXP-2', title: 'Exam 2 Deposit (Min 120 / Max 210)', min: 120, target: 210, type: 'WEEKLY_DEPOSIT' },
+        { key: 'EX3', label: 'EXP-3', title: 'Exam 3 Deposit (Min 180 / Max 300)', min: 180, target: 300, type: 'WEEKLY_DEPOSIT' },
+        { key: 'EX4', label: 'EXP-4', title: 'Exam 4 Deposit (Min 240 / Max 450)', min: 240, target: 450, type: 'WEEKLY_DEPOSIT' }
       ];
     }
     if (levelNum === 2) {
       return [
-        { key: 'EX1', label: 'EX1', title: 'Exam 1 Deposit (Max 120)', target: 120, type: 'WEEKLY_DEPOSIT' },
-        { key: 'EX2', label: 'EX2', title: 'Exam 2 Deposit (Max 280)', target: 280, type: 'WEEKLY_DEPOSIT' },
-        { key: 'EX3', label: 'EX3', title: 'Exam 3 Deposit (Max 440)', target: 440, type: 'WEEKLY_DEPOSIT' },
-        { key: 'EX4', label: 'EX4', title: 'Exam 4 Deposit (Max 600)', target: 600, type: 'WEEKLY_DEPOSIT' }
+        { key: 'EX1', label: 'EXP-1', title: 'Exam 1 Deposit (Min 75 / Max 120)', min: 75, target: 120, type: 'WEEKLY_DEPOSIT' },
+        { key: 'EX2', label: 'EXP-2', title: 'Exam 2 Deposit (Min 155 / Max 280)', min: 155, target: 280, type: 'WEEKLY_DEPOSIT' },
+        { key: 'EX3', label: 'EXP-3', title: 'Exam 3 Deposit (Min 336 / Max 480)', min: 336, target: 480, type: 'WEEKLY_DEPOSIT' },
+        { key: 'EX4', label: 'EXP-4', title: 'Exam 4 Deposit (Min 448 / Max 640)', min: 448, target: 640, type: 'WEEKLY_DEPOSIT' }
       ];
     }
     if (levelNum === 3) {
       return [
-        { key: 'EX1', label: 'EX1', title: 'Exam 1 Deposit (Max 150)', target: 150, type: 'WEEKLY_DEPOSIT' },
-        { key: 'EX2', label: 'EX2', title: 'Exam 2 Deposit (Max 400)', target: 400, type: 'WEEKLY_DEPOSIT' },
-        { key: 'EX3', label: 'EX3', title: 'Exam 3 Deposit (Max 650)', target: 650, type: 'WEEKLY_DEPOSIT' },
-        { key: 'EX4', label: 'EX4', title: 'Exam 4 Deposit (Max 800)', target: 800, type: 'WEEKLY_DEPOSIT' }
+        { key: 'EX1', label: 'EXP-1', title: 'Exam 1 (Min 140 / Max 200)', min: 140, target: 200, type: 'PERIODIC_EXAM' },
+        { key: 'EX2', label: 'EXP-2', title: 'Exam 2 (Min 280 / Max 400)', min: 280, target: 400, type: 'PERIODIC_EXAM' },
+        { key: 'EX3', label: 'EXP-3', title: 'Exam 3 (Min 420 / Max 600)', min: 420, target: 600, type: 'PERIODIC_EXAM' },
+        { key: 'EX4', label: 'EXP-4', title: 'Exam 4 (Min 560 / Max 800)', min: 560, target: 800, type: 'PERIODIC_EXAM' }
       ];
     }
     return [
-      { key: 'EX1', label: 'EX1', title: 'Exam 1 Deposit', target: 100, type: 'WEEKLY_DEPOSIT' },
-      { key: 'EX2', label: 'EX2', title: 'Exam 2 Deposit', target: 100, type: 'WEEKLY_DEPOSIT' },
-      { key: 'EX3', label: 'EX3', title: 'Exam 3 Deposit', target: 100, type: 'WEEKLY_DEPOSIT' },
-      { key: 'EX4', label: 'EX4', title: 'Exam 4 Deposit', target: 100, type: 'WEEKLY_DEPOSIT' }
+      { key: 'EX1', label: 'EXP-1', title: 'Exam 1 Deposit', min: 60, target: 100, type: 'WEEKLY_DEPOSIT' },
+      { key: 'EX2', label: 'EXP-2', title: 'Exam 2 Deposit', min: 60, target: 100, type: 'WEEKLY_DEPOSIT' },
+      { key: 'EX3', label: 'EXP-3', title: 'Exam 3 Deposit', min: 60, target: 100, type: 'WEEKLY_DEPOSIT' },
+      { key: 'EX4', label: 'EXP-4', title: 'Exam 4 Deposit', min: 60, target: 100, type: 'WEEKLY_DEPOSIT' }
     ];
   }
   if (d === 'BASIC') {
     return [
-      { key: 'EX1', label: 'EX1', title: 'Exam 1 Mid-Exam (Max 100)', target: 100, type: 'PERIODIC_EXAM' },
-      { key: 'EX2', label: 'EX2', title: 'Exam 2 Final-Exam (Max 100)', target: 100, type: 'PERIODIC_EXAM' }
+      { key: 'EX1', label: 'EXP-1', title: 'Exam 1 Mid-Exam (Min 60 / Max 100)', min: 60, target: 100, type: 'PERIODIC_EXAM' },
+      { key: 'EX2', label: 'EXP-2', title: 'Exam 2 Final-Exam (Min 60 / Max 100)', min: 60, target: 100, type: 'PERIODIC_EXAM' }
     ];
   }
   if (d === 'STORYTELLING') {
     return [
-      { key: 'EX1', label: 'EX1', title: 'Exam 1 Rubric (Max 5)', target: 5, type: 'WEEKLY_DEPOSIT', rubric: 'TELLING_STORY', week: 'W1' },
-      { key: 'EX2', label: 'EX2', title: 'Exam 2 Rubric (Max 5)', target: 5, type: 'WEEKLY_DEPOSIT', rubric: 'TELLING_STORY', week: 'W2' },
-      { key: 'EX3', label: 'EX3', title: 'Exam 3 Rubric (Max 5)', target: 5, type: 'WEEKLY_DEPOSIT', rubric: 'TELLING_STORY', week: 'W3' },
-      { key: 'EX4', label: 'EX4', title: 'Exam 4 Rubric (Max 5)', target: 5, type: 'WEEKLY_DEPOSIT', rubric: 'TELLING_STORY', week: 'W4' }
+      { key: 'EX1', label: 'EXP-1', title: 'Exam 1 Rubric (Min 3 / Max 5)', min: 3, target: 5, type: 'WEEKLY_DEPOSIT', rubric: 'TELLING_STORY', week: 'W1' },
+      { key: 'EX2', label: 'EXP-2', title: 'Exam 2 Rubric (Min 3 / Max 5)', min: 3, target: 5, type: 'WEEKLY_DEPOSIT', rubric: 'TELLING_STORY', week: 'W2' },
+      { key: 'EX3', label: 'EXP-3', title: 'Exam 3 Rubric (Min 3 / Max 5)', min: 3, target: 5, type: 'WEEKLY_DEPOSIT', rubric: 'TELLING_STORY', week: 'W3' },
+      { key: 'EX4', label: 'EXP-4', title: 'Exam 4 Rubric (Min 3 / Max 5)', min: 3, target: 5, type: 'WEEKLY_DEPOSIT', rubric: 'TELLING_STORY', week: 'W4' }
     ];
   }
   if (d === 'GRAMMAR') {
     if (levelNum === 1) {
       return [
-        { key: 'PT', label: 'PT', title: 'Placement Test (Max 25)', target: 25, type: 'DIAGNOSTIC' },
-        { key: 'EX1', label: 'EX1', title: 'Exam 1 (Max 15)', target: 15, type: 'PERIODIC_EXAM' },
-        { key: 'EX2', label: 'EX2', title: 'Exam 2 (Max 20)', target: 20, type: 'PERIODIC_EXAM' }
+        { key: 'PT', label: 'PT', title: 'Placement Test (Max 25)', min: null, target: 25, type: 'DIAGNOSTIC' },
+        { key: 'EX1', label: 'EXP-1', title: 'Exam 1 (Min 8 / Max 15)', min: 8, target: 15, type: 'PERIODIC_EXAM' },
+        { key: 'EX2', label: 'EXP-2', title: 'Exam 2 (Min 12 / Max 20)', min: 12, target: 20, type: 'PERIODIC_EXAM' }
       ];
     }
     if (levelNum === 2) {
       return [
-        { key: 'EX1', label: 'EX1', title: 'Exam 1 (Max 30)', target: 30, type: 'PERIODIC_EXAM' },
-        { key: 'EX2', label: 'EX2', title: 'Exam 2 (Max 30)', target: 30, type: 'PERIODIC_EXAM' }
+        { key: 'EX1', label: 'EXP-1', title: 'Exam 1 (Min 17 / Max 30)', min: 17, target: 30, type: 'PERIODIC_EXAM' },
+        { key: 'EX2', label: 'EXP-2', title: 'Exam 2 (Min 17 / Max 30)', min: 17, target: 30, type: 'PERIODIC_EXAM' }
       ];
     }
     if (levelNum === 3) {
       return [
-        { key: 'EX1', label: 'EX1', title: 'Exam 1 (Max 15)', target: 15, type: 'PERIODIC_EXAM' },
-        { key: 'EX2', label: 'EX2', title: 'Exam 2 (Max 15)', target: 15, type: 'PERIODIC_EXAM' }
+        { key: 'EX1', label: 'EXP-1', title: 'Exam 1 (Min 8 / Max 15)', min: 8, target: 15, type: 'PERIODIC_EXAM' },
+        { key: 'EX2', label: 'EXP-2', title: 'Exam 2 (Min 8 / Max 15)', min: 8, target: 15, type: 'PERIODIC_EXAM' }
       ];
     }
     return [
-      { key: 'EX1', label: 'EX1', title: 'Exam 1 (Max 20)', target: 20, type: 'PERIODIC_EXAM' },
-      { key: 'EX2', label: 'EX2', title: 'Exam 2 (Max 20)', target: 20, type: 'PERIODIC_EXAM' }
+      { key: 'EX1', label: 'EXP-1', title: 'Exam 1 (Min 12 / Max 20)', min: 12, target: 20, type: 'PERIODIC_EXAM' },
+      { key: 'EX2', label: 'EXP-2', title: 'Exam 2 (Min 12 / Max 20)', min: 12, target: 20, type: 'PERIODIC_EXAM' }
     ];
   }
   if (d === 'GFS') {
     return [
-      { key: 'EX1', label: 'EX1', title: 'Exam 1 (Max 20)', target: 20, type: 'PERIODIC_EXAM' },
-      { key: 'EX2', label: 'EX2', title: 'Exam 2 (Max 20)', target: 20, type: 'PERIODIC_EXAM' }
+      { key: 'EX1', label: 'EXP-1', title: 'Exam 1 (Min 12 / Max 20)', min: 12, target: 20, type: 'PERIODIC_EXAM' },
+      { key: 'EX2', label: 'EXP-2', title: 'Exam 2 (Min 12 / Max 20)', min: 12, target: 20, type: 'PERIODIC_EXAM' }
     ];
   }
   if (d === 'SPEAKING') {
+    const spkMin = levelNum === 1 ? 10 : (levelNum === 2 ? 12 : 15);
     if (levelNum === 1) {
       return [
-        { key: 'PT', label: 'PT', title: 'Placement Test (Max 25)', target: 25, type: 'DIAGNOSTIC' },
-        { key: 'EX1', label: 'EX1', title: 'Exam 1 (Max 25)', target: 25, type: 'PERIODIC_EXAM', rubric: 'SPEAKING_5_AXIS' },
-        { key: 'EX2', label: 'EX2', title: 'Exam 2 (Max 25)', target: 25, type: 'PERIODIC_EXAM', rubric: 'SPEAKING_5_AXIS' },
-        { key: 'EX3', label: 'EX3', title: 'Exam 3 (Max 25)', target: 25, type: 'PERIODIC_EXAM', rubric: 'SPEAKING_5_AXIS' },
-        { key: 'EX4', label: 'PRAC', title: 'Exam 4 Practice (Max 25)', target: 25, type: 'PRACTICE', rubric: 'SPEAKING_5_AXIS' }
+        { key: 'PT', label: 'PT', title: 'Placement Test (Max 25)', min: null, target: 25, type: 'DIAGNOSTIC' },
+        { key: 'EX1', label: 'EXP-1', title: `Exam 1 (Min ${spkMin} / Max 25)`, min: spkMin, target: 25, type: 'PERIODIC_EXAM', rubric: 'SPEAKING_5_AXIS' },
+        { key: 'EX2', label: 'EXP-2', title: `Exam 2 (Min ${spkMin} / Max 25)`, min: spkMin, target: 25, type: 'PERIODIC_EXAM', rubric: 'SPEAKING_5_AXIS' },
+        { key: 'EX3', label: 'EXP-3', title: `Exam 3 (Min ${spkMin} / Max 25)`, min: spkMin, target: 25, type: 'PERIODIC_EXAM', rubric: 'SPEAKING_5_AXIS' },
+        { key: 'EX4', label: 'PRAC', title: `Exam 4 Practice (Min ${spkMin} / Max 25)`, min: spkMin, target: 25, type: 'PRACTICE', rubric: 'SPEAKING_5_AXIS' }
       ];
     }
     return [
-      { key: 'EX1', label: 'EX1', title: 'Exam 1 (Max 25)', target: 25, type: 'PERIODIC_EXAM', rubric: 'SPEAKING_5_AXIS' },
-      { key: 'EX2', label: 'EX2', title: 'Exam 2 (Max 25)', target: 25, type: 'PERIODIC_EXAM', rubric: 'SPEAKING_5_AXIS' },
-      { key: 'EX3', label: 'EX3', title: 'Exam 3 (Max 25)', target: 25, type: 'PERIODIC_EXAM', rubric: 'SPEAKING_5_AXIS' }
+      { key: 'EX1', label: 'EXP-1', title: `Exam 1 (Min ${spkMin} / Max 25)`, min: spkMin, target: 25, type: 'PERIODIC_EXAM', rubric: 'SPEAKING_5_AXIS' },
+      { key: 'EX2', label: 'EXP-2', title: `Exam 2 (Min ${spkMin} / Max 25)`, min: spkMin, target: 25, type: 'PERIODIC_EXAM', rubric: 'SPEAKING_5_AXIS' },
+      { key: 'EX3', label: 'EXP-3', title: `Exam 3 (Min ${spkMin} / Max 25)`, min: spkMin, target: 25, type: 'PERIODIC_EXAM', rubric: 'SPEAKING_5_AXIS' }
     ];
   }
   if (d === 'PRONUNCIATION') {
     return [
-      { key: 'EX1', label: 'EX1', title: 'Exam 1 (Max 25)', target: 25, type: 'PERIODIC_EXAM' },
-      { key: 'EX2', label: 'EX2', title: 'Exam 2 (Max 25)', target: 25, type: 'PERIODIC_EXAM' }
+      { key: 'EX1', label: 'EXP-1', title: 'Exam 1 (Min 10 / Max 25)', min: 10, target: 25, type: 'PERIODIC_EXAM' },
+      { key: 'EX2', label: 'EXP-2', title: 'Exam 2 (Min 10 / Max 25)', min: 10, target: 25, type: 'PERIODIC_EXAM' }
     ];
   }
   return [
-    { key: 'EX1', label: 'EX1', title: 'Exam 1', target: 100, type: 'PERIODIC_EXAM' },
-    { key: 'EX2', label: 'EX2', title: 'Exam 2', target: 100, type: 'PERIODIC_EXAM' }
+    { key: 'EX1', label: 'EXP-1', title: 'Exam 1', min: 60, target: 100, type: 'PERIODIC_EXAM' },
+    { key: 'EX2', label: 'EXP-2', title: 'Exam 2', min: 60, target: 100, type: 'PERIODIC_EXAM' }
   ];
 }
 
@@ -3511,18 +3512,26 @@ async function loadGradesForActiveMatrix(lvlNum, subjectCode) {
     const manualKeys = new Set();
     let changed = false;
 
-    // 1. Load manual / tutor-entered grades from Google Sheets (Zero Supabase quota)
+    const isManualClass = isManualEvaluationClass({
+      code: `${String(_currentTenant || 'CEC').toUpperCase() === 'TOP' ? 'TOP' : 'CAMP'}-${lvlNum}${subjectCode}`,
+      name: subjectCode
+    });
+    const isCbtVocabSubject = detectClassDiscipline(subjectCode) === 'VOCABULARY' && !isManualClass;
+
+    // 1. Load manual / Admin-override grades from Google Sheets (for Manual classes & Basic English; skip for CBT Vocab L3/TOP)
     const inst = String(_currentTenant || 'CEC').toUpperCase() === 'TOP' ? 'TOP' : 'CEC';
     const grpMap = new Map();
-    studentsInLevel.forEach(st => {
-      const meta = resolveStudentGradeSheetMeta(st.id, lvlNum);
-      if (!meta.batch) return;
-      const gk = `${meta.institution}::${meta.program}::${meta.batch}`;
-      if (!grpMap.has(gk)) grpMap.set(gk, { institution: meta.institution, program: meta.program, batch: meta.batch, stepLevel: Number(lvlNum || 1), studentIds: [] });
-      grpMap.get(gk).studentIds.push(st.id);
-    });
+    if (!isCbtVocabSubject) {
+      studentsInLevel.forEach(st => {
+        const meta = resolveStudentGradeSheetMeta(st.id, lvlNum);
+        if (!meta.batch) return;
+        const gk = `${meta.institution}::${meta.program}::${meta.batch}`;
+        if (!grpMap.has(gk)) grpMap.set(gk, { institution: meta.institution, program: meta.program, batch: meta.batch, stepLevel: Number(lvlNum || 1), studentIds: [] });
+        grpMap.get(gk).studentIds.push(st.id);
+      });
+    }
     const batchGroups = Array.from(grpMap.values());
-    const sheetsPromise = batchGroups.length > 0
+    const sheetsPromise = !isCbtVocabSubject && batchGroups.length > 0
       ? syncToSheets('getGrades', {
           institution: batchGroups[0].institution,
           program: batchGroups[0].program,
@@ -3532,18 +3541,19 @@ async function loadGradesForActiveMatrix(lvlNum, subjectCode) {
           subjectCode: String(subjectCode || '').toUpperCase(),
           studentIds
         })
-      : Promise.resolve({ rows: [] });
+      : Promise.resolve({ ok: true, rows: [] });
 
     const attemptsPromise = studentIds.length > 0
       ? sb
           .from('attempts')
-          .select('student_id, test_id, score, percentage, effective_score, test_shell_code, test_title, test_type, test_subtype, test_category, theme_code, tests(id, shell_code, title, test_type, test_subtype, category, display_order, classes(name))')
+          .select('student_id, test_id, score, total_questions, percentage, effective_score, is_manual_override, test_shell_code, test_title, test_type, test_subtype, test_category, theme_code, tests(id, class_id, shell_code, title, test_type, test_subtype, category, display_order, classes(name, code))')
           .in('student_id', studentIds)
-          .in('status', ['submitted', 'auto_submitted', 'evaluated', 'SUBMITTED', 'AUTO_SUBMITTED', 'EVALUATED'])
+          .in('status', ['submitted', 'auto_submitted', 'evaluated', 'graded', 'SUBMITTED', 'AUTO_SUBMITTED', 'EVALUATED', 'GRADED'])
       : Promise.resolve({ data: null, error: null });
 
     const [sheetsRes, initialAttRes] = await Promise.all([sheetsPromise, attemptsPromise]);
 
+    const sheetsOk = !!(sheetsRes && Array.isArray(sheetsRes.rows) && !sheetsRes.error && sheetsRes.ok !== false);
     const sheetRows = Array.isArray(sheetsRes?.rows) ? sheetsRes.rows : [];
     sheetRows.forEach(row => {
       const normalizedKey = normalizeLegacyExamKey(row.exam_key);
@@ -3557,17 +3567,21 @@ async function loadGradesForActiveMatrix(lvlNum, subjectCode) {
       }
     });
 
-    // 2. Also load online Pre-Test & Exam attempts from `attempts` (Student Portal submissions)
+    const bestOnlineMap = new Map();
+    let attErr = null;
+
+    // 2. Also load online Pre-Test & Periodic Exam attempts from `attempts` (Student Portal submissions)
+    //    Strictly scoped to the active Step Level and excluding manual WEEKLY_DEPOSIT slots (e.g. Vocab/Story EX1-EX4).
     if (studentIds.length > 0) {
       let attData = initialAttRes?.data;
-      let attErr = initialAttRes?.error;
+      attErr = initialAttRes?.error;
 
       if (attErr) {
         const fallbackRes = await sb
           .from('attempts')
-          .select('student_id, test_id, score, percentage, effective_score, test_shell_code, test_title, test_type, test_subtype, test_category, theme_code')
+          .select('student_id, test_id, score, total_questions, percentage, effective_score, is_manual_override, test_shell_code, test_title, test_type, test_subtype, test_category, theme_code')
           .in('student_id', studentIds)
-          .in('status', ['submitted', 'auto_submitted', 'evaluated', 'SUBMITTED', 'AUTO_SUBMITTED', 'EVALUATED']);
+          .in('status', ['submitted', 'auto_submitted', 'evaluated', 'graded', 'SUBMITTED', 'AUTO_SUBMITTED', 'EVALUATED', 'GRADED']);
         attData = fallbackRes.data;
         attErr = fallbackRes.error;
       }
@@ -3575,59 +3589,124 @@ async function loadGradesForActiveMatrix(lvlNum, subjectCode) {
       if (!attErr && Array.isArray(attData)) {
         const targetDisc = detectClassDiscipline(subjectCode);
         const activeExams = getExamsForClass({ code: subjectCode, modality: subjectCode }, lvlNum);
-        const bestOnlineMap = new Map();
+        const isCbtVocab = targetDisc === 'VOCABULARY' && !isManualClass;
+        const vocabBuckets = new Map(); // gradeKey -> { unified, words, phrases, targetScore }
 
         attData.forEach(att => {
           const tObj = att.tests || {};
-          const shell = String(tObj.shell_code || att.test_shell_code || '').toUpperCase();
-          const title = String(tObj.title || att.test_title || '').toUpperCase();
-          const className = String(tObj.classes?.name || '').toUpperCase();
-          const tType = String(tObj.test_type || att.test_type || '').toUpperCase();
-          const tSub = String(tObj.test_subtype || att.test_subtype || '').toUpperCase();
-          const tCat = String(tObj.category || att.test_category || '').toUpperCase();
-          const themeCode = String(att.theme_code || '').toUpperCase();
-
-          // Match discipline
-          const attDisc = detectClassDiscipline(`${className} ${shell} ${title}`);
-          if (attDisc !== targetDisc) return;
-
-          // Only include Pre-Test (Placement/Diagnostic) & Exam attempts (ignore formative Tasks)
-          const isPreTest = shell.includes('PT') || title.includes('PLACEMENT') || title.includes('PRE-TEST') || title.includes('PRETEST') || tType === 'DIAGNOSTIC' || tCat === 'DIAGNOSTIC';
-          const isExam = isPreTest || tType === 'EXAM' || tSub === 'EXAM' || tSub.includes('EXAM') || tCat === 'EXAM' || /\b(EXAM|MID|FINAL|EVALUATION)\b/.test(title) || /-EX\d|-EXAM\b/.test(shell);
-          if (!isExam) return;
-
-          let examKey = null;
-          if (isPreTest) {
-            examKey = 'PT';
-          } else {
-            const combined = `${themeCode} ${shell} ${title}`;
-            if (/\b(EX4|EXAM\s*4|T4|TH4|THEME\s*4|W4|WEEK\s*4)\b/.test(combined) || /EX4|T4|W4/.test(shell)) examKey = 'EX4';
-            else if (/\b(EX3|EXAM\s*3|T3|TH3|THEME\s*3|W3|WEEK\s*3)\b/.test(combined) || /EX3|T3|W3/.test(shell)) examKey = 'EX3';
-            else if (/\b(EX2|EXAM\s*2|FINAL|100\s*QUESTIONS?|T2|TH2|THEME\s*2|U2|W2|WEEK\s*2)\b/.test(combined) || /EX2|T2|U2|W2|FINAL|BSC-B-EXAM|-B-EXAM/.test(shell)) examKey = 'EX2';
-            else if (/\b(EX1|EXAM\s*1|MID|TELL\s*ME\s*WHAT\s*YOU\s*SEE|T1|TH1|THEME\s*1|U1|W1|WEEK\s*1)\b/.test(combined) || /EX1|T1|U1|W1|MID|BSC-A-EXAM|-A-EXAM/.test(shell)) examKey = 'EX1';
-            else {
-              const ord = Number(tObj.display_order);
-              if (ord >= 1 && ord <= 4) examKey = `EX${ord}`;
+          const matchedTest = _tests.find(t => t.id === att.test_id);
+          const clsId = tObj.class_id || matchedTest?.class_id;
+          const clsObj = clsId ? _classes.find(c => c.id === clsId) : null;
+          let attLevelNum = null;
+          if (clsObj) {
+            if (Array.isArray(clsObj.class_levels) && clsObj.class_levels.length > 0) {
+              const lvlNums = clsObj.class_levels
+                .map(cl => Number(cl.levels?.level_number || _levels.find(l => l.id === cl.level_id)?.level_number))
+                .filter(Boolean);
+              if (lvlNums.length > 0) {
+                if (!lvlNums.includes(Number(lvlNum))) return;
+                attLevelNum = Number(lvlNum);
+              }
+            } else if (clsObj.level_id) {
+              const lObj = _levels.find(l => l.id === clsObj.level_id);
+              if (lObj?.level_number) attLevelNum = Number(lObj.level_number);
             }
           }
+
+          const examKey = resolveExamSlotFromTest(
+            {
+              shell_code: tObj.shell_code || att.test_shell_code,
+              title: tObj.title || att.test_title,
+              test_type: tObj.test_type || att.test_type,
+              test_subtype: tObj.test_subtype || att.test_subtype,
+              category: tObj.category || att.test_category,
+              display_order: tObj.display_order,
+              classes: tObj.classes || clsObj
+            },
+            targetDisc,
+            lvlNum,
+            { themeCode: att.theme_code, levelNumber: attLevelNum }
+          );
           if (!examKey) return;
 
           const examMeta = activeExams.find(e => e.key === examKey);
-          if (!examMeta) return;
+          if (!examMeta || examMeta.type === 'WEEKLY_DEPOSIT') return;
 
           const targetScore = Number(examMeta.target || 100);
+          const gradeKey = `${lvlNum}_${subjectCode}_${att.student_id}_${examKey}`;
+          const isAdminOverride = Boolean(att.is_manual_override);
+
+          if (isCbtVocab) {
+            const sc = att.score != null ? Number(att.score) : null;
+            if (sc === null || isNaN(sc)) return;
+            const tq = Number(att.total_questions || 0);
+            const shellUp = String(tObj.shell_code || att.test_shell_code || '').toUpperCase();
+            const titleUp = String(tObj.title || att.test_title || '').toUpperCase();
+            const isPhrases = shellUp.includes('PHRASES') || titleUp.includes('PHRASES') || (tq > 0 && tq <= 100 && tq < targetScore * 0.4);
+            const isUnified = tq > 0 && tq >= targetScore;
+
+            if (!vocabBuckets.has(gradeKey)) {
+              vocabBuckets.set(gradeKey, { unified: null, unifiedOverride: false, words: null, wordsOverride: false, phrases: null, phrasesOverride: false, targetScore });
+            }
+            const b = vocabBuckets.get(gradeKey);
+            if (isUnified) {
+              if (isAdminOverride || (!b.unifiedOverride && (b.unified === null || sc > b.unified))) {
+                b.unified = sc;
+                if (isAdminOverride) b.unifiedOverride = true;
+              }
+            } else if (isPhrases) {
+              if (isAdminOverride || (!b.phrasesOverride && (b.phrases === null || sc > b.phrases))) {
+                b.phrases = sc;
+                if (isAdminOverride) b.phrasesOverride = true;
+              }
+            } else {
+              if (isAdminOverride || (!b.wordsOverride && (b.words === null || sc > b.words))) {
+                b.words = sc;
+                if (isAdminOverride) b.wordsOverride = true;
+              }
+            }
+            return;
+          }
+
+          if (manualKeys.has(gradeKey) && !isAdminOverride) return; // Manual entry takes precedence over raw CBT; Admin Override wins over all
           const rawVal = targetScore === 100 && att.percentage != null
             ? Math.round(Number(att.percentage))
             : (att.score != null ? Number(att.score) : (att.percentage != null ? Math.round(Number(att.percentage)) : null));
           if (rawVal === null || isNaN(rawVal)) return;
 
-          const gradeKey = `${lvlNum}_${subjectCode}_${att.student_id}_${examKey}`;
-          if (manualKeys.has(gradeKey)) return; // Manual tutor entry takes precedence
           const prev = bestOnlineMap.get(gradeKey);
-          if (prev === undefined || rawVal > prev) {
+          const prevIsOverride = bestOnlineMap.get(`${gradeKey}__ovr`);
+          if (isAdminOverride || (!prevIsOverride && (prev === undefined || rawVal > prev))) {
             bestOnlineMap.set(gradeKey, rawVal);
+            if (isAdminOverride) bestOnlineMap.set(`${gradeKey}__ovr`, true);
           }
         });
+
+        // Clean internal override marker keys before applying to _manualGrades
+        for (const k of Array.from(bestOnlineMap.keys())) {
+          if (k.endsWith('__ovr')) bestOnlineMap.delete(k);
+        }
+
+        if (isCbtVocab) {
+          vocabBuckets.forEach((b, gradeKey) => {
+            const splitSum = (b.words || 0) + (b.phrases || 0);
+            const hasSplit = b.words !== null || b.phrases !== null;
+            const best = b.unified !== null && (!hasSplit || b.unified >= splitSum)
+              ? b.unified
+              : splitSum;
+            if (best !== null && !isNaN(best)) {
+              const finalVal = Math.min(b.targetScore, Math.round(best));
+              bestOnlineMap.set(gradeKey, finalVal);
+              manualKeys.delete(gradeKey); // CBT attempts are authoritative for L2/L3 Vocab
+            }
+          });
+          // Clear any legacy Sheet entries for L2/L3 Vocab that don't have a matching CBT attempt
+          for (const mk of Array.from(manualKeys)) {
+            if (mk.startsWith(`${lvlNum}_${subjectCode}_`) && !bestOnlineMap.has(mk)) {
+              manualKeys.delete(mk);
+            }
+          }
+        }
 
         bestOnlineMap.forEach((val, gradeKey) => {
           if (_manualGrades.get(gradeKey) !== val) {
@@ -3638,12 +3717,25 @@ async function loadGradesForActiveMatrix(lvlNum, subjectCode) {
       }
     }
 
+    // Reconcile stale localStorage entries for the active level & subject when cloud sync succeeded
+    if ((sheetsOk || !isManualClass) && (!attErr || studentIds.length === 0)) {
+      const prefix = `${lvlNum}_${subjectCode}_`;
+      for (const k of Array.from(_manualGrades.keys())) {
+        if (k.startsWith(prefix) && !manualKeys.has(k) && !bestOnlineMap.has(k) && !_gradeSaveTimers.has(k)) {
+          _manualGrades.delete(k);
+          changed = true;
+        }
+      }
+    }
+
     if (changed) {
       try {
         localStorage.setItem('topscore_manual_grades', JSON.stringify(Array.from(_manualGrades.entries())));
       } catch (_) {}
+      const prefix = `${lvlNum}_${subjectCode}_`;
       document.querySelectorAll('.grade-manual-input').forEach(inp => {
         const k = inp.dataset.gradeKey;
+        if (!k || !k.startsWith(prefix)) return;
         if (_manualGrades.has(k)) {
           const val = _manualGrades.get(k);
           if (inp.value !== String(val)) {
@@ -3651,6 +3743,9 @@ async function loadGradesForActiveMatrix(lvlNum, subjectCode) {
             const target = Number(inp.dataset.targetScore || 100);
             inp.className = `grade-manual-input ${getScoreColorClass(val, target)}`;
           }
+        } else if (inp.value !== '') {
+          inp.value = '';
+          inp.className = 'grade-manual-input';
         }
       });
     }
@@ -3673,15 +3768,16 @@ function renderGradeMatrix() {
   if (_currentTenant === 'CEC') {
     const stdMods = getStandardModalitiesForLevel(_gradeLevelNumber);
     availableClasses = stdMods.map(m => {
+      const targetDisc = m.key === 'BASIC' ? 'BASIC_ENGLISH' : m.key;
       const matchedClass = _classes.find(c => {
-        const dMatch = detectClassDiscipline(c.code || c.name) === m.key;
-        if (!dMatch) return false;
-        if (c.code && c.code.includes(`-${_gradeLevelNumber}`)) return true;
-        return true;
-      });
+        if (detectClassDiscipline(c) !== targetDisc) return false;
+        const codeMatch = c.code && new RegExp(`-${_gradeLevelNumber}(?:[A-Z]|$)`, 'i').test(c.code);
+        const lvlMatch = Array.isArray(c.class_levels) && c.class_levels.some(cl => Number(cl.levels?.level_number) === Number(_gradeLevelNumber));
+        return codeMatch || lvlMatch;
+      }) || _classes.find(c => detectClassDiscipline(c) === targetDisc && !/-[1-3](?:[A-Z]|$)/i.test(c.code || ''));
       return {
         id: matchedClass ? matchedClass.id : `cls_${m.key.toLowerCase()}_${_gradeLevelNumber}`,
-        code: matchedClass ? matchedClass.code : m.code,
+        code: m.code,
         name: m.name,
         modality: m.key
       };
@@ -3769,6 +3865,14 @@ function renderGradeMatrix() {
       thHtml += `<th class="th-exam-score" style="text-align:center; cursor:${hasRub ? 'pointer' : 'default'};" title="${e.title}" data-exam-key="${e.key}">${e.label}${rubIcon}</th>`;
     });
     thHtml += '</tr>';
+    // Tier 3: Sub-Sub Header Row (Min | Max)
+    thHtml += '<tr class="tutor-sub-sub-hdr-row"><th class="th-batch-col" style="font-size:12px; color:#64748b; text-align:center;">—</th><th class="th-student-name super-hdr-divider" style="font-size:12px; color:#64748b; text-align:center;">MIN | MAX</th>';
+    exams.forEach(e => {
+      const minStr = e.min != null ? String(e.min) : '—';
+      const maxStr = e.target != null ? String(e.target) : '—';
+      thHtml += `<th class="th-exam-minmax" style="padding:0 !important; text-align:center; font-size:12px; font-variant-numeric:tabular-nums;" title="Min ${minStr} / Max ${maxStr}"><div style="display:grid;grid-template-columns:1fr 1fr;align-items:center;height:100%;width:100%;"><span style="color:#94a3b8;border-right:1px solid rgba(255,255,255,0.16);padding:0 2px;">${minStr}</span><span style="color:#cbd5e1;padding:0 2px;">${maxStr}</span></div></th>`;
+    });
+    thHtml += '</tr>';
     thead.innerHTML = thHtml;
 
     // Click handler for Rubric Guide on column headers
@@ -3798,6 +3902,12 @@ function renderGradeMatrix() {
     return;
   }
 
+  const stepPrefix = _currentTenant === 'TOP' ? '' : `${_gradeLevelNumber === 1 ? '1st' : (_gradeLevelNumber === 2 ? '2nd' : '3rd')} `;
+  const isManualClass = isManualEvaluationClass({
+    code: _gradeSelectedClass?.code || `${_gradeLevelNumber}${_gradeSelectedClass?.modality || ''}`,
+    name: `${stepPrefix}${_gradeSelectedClass?.name || _gradeSelectedClass?.modality || ''}`
+  });
+
   students.forEach(s => {
     const tr = document.createElement('tr');
     const studentDisplayName = cleanStudentName(s.name);
@@ -3807,7 +3917,9 @@ function renderGradeMatrix() {
       const gradeKey = `${_gradeLevelNumber}_${_gradeSelectedClass.modality || _gradeSelectedClass.code}_${s.id}_${e.key}`;
       const score = _manualGrades.get(gradeKey) ?? '';
       const colorCls = getScoreColorClass(score, e.target || 100);
-      const titleAttr = e.rubric ? 'title="Double-click to open 1–5 Rubric Picker"' : '';
+      const lockAttrs = isManualClass
+        ? (e.rubric ? 'title="Double-click to open 1–5 Rubric Picker"' : '')
+        : 'disabled readonly tabindex="-1" style="cursor:not-allowed; pointer-events:none; opacity:0.95;" title="System CBT Score — Read-Only in Tutor Desk (Manage in Admin)"';
       rowHtml += `
         <td class="td-grade-cell">
           <input type="number" min="0" max="${e.target || 100}" class="grade-manual-input ${colorCls}"
@@ -3819,13 +3931,14 @@ function renderGradeMatrix() {
                  data-batch-id="${s.batch_id || ''}"
                  value="${score !== '' ? score : ''}"
                  placeholder="—"
-                 ${titleAttr} />
+                 ${lockAttrs} />
         </td>
       `;
     });
     tr.innerHTML = rowHtml;
 
-    tr.querySelectorAll('.grade-manual-input').forEach(inp => {
+    if (isManualClass) {
+      tr.querySelectorAll('.grade-manual-input').forEach(inp => {
       const examKey = inp.dataset.examKey;
       const matchedExam = exams.find(x => x.key === examKey);
       if (matchedExam && matchedExam.rubric) {
@@ -3869,7 +3982,8 @@ function renderGradeMatrix() {
           examType: examType
         });
       });
-    });
+      });
+    }
 
     tbody.appendChild(tr);
   });
@@ -4249,26 +4363,28 @@ function openTutorNicknamePicker(studentId) {
 
   const chipsHtml = candidates.map(c => {
     const isActive = currentNick.toLowerCase() === c.word.toLowerCase();
-    return `<button type="button" class="tutor-nick-chip${isActive ? ' is-active' : ''}" data-nick="${escapeAttr(c.word)}" style="height:40px;padding:0 10px;border-radius:8px;border:1.5px solid ${isActive ? 'var(--primary-tactical,#38bdf8)' : 'rgba(148,163,184,0.35)'};background:${isActive ? 'rgba(56,189,248,0.16)' : 'transparent'};color:${isActive ? 'var(--primary-tactical,#38bdf8)' : 'inherit'};font-weight:var(--fw-strong,600);font-size:14px;cursor:pointer;">${escapeAttr(c.word)}</button>`;
+    return `<button type="button" class="tutor-nick-chip${isActive ? ' is-active' : ''}" data-nick="${escapeAttr(c.word)}" style="width:100%;height:40px;padding:0 20px;border-radius:6px;border:1.5px solid ${isActive ? 'var(--primary-tactical,#38bdf8)' : 'rgba(148,163,184,0.35)'};background:${isActive ? 'rgba(56,189,248,0.16)' : 'transparent'};color:${isActive ? 'var(--primary-tactical,#38bdf8)' : 'inherit'};font-weight:var(--fw-strong,700);font-size:14px;cursor:pointer;">${escapeAttr(c.word)}</button>`;
   }).join('');
 
   const modal = document.createElement('div');
   modal.id = 'tutor-nickname-picker-modal';
-  modal.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(10,16,30,0.72);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:20px;';
+  modal.className = 'tutor-modal-overlay';
+  modal.style.zIndex = '9999';
   modal.innerHTML = `
-    <div style="width:100%;max-width:420px;background:var(--bg-card,#0f172a);border:1.5px solid var(--primary-tactical,#38bdf8);border-radius:12px;padding:20px;box-shadow:0 16px 40px rgba(0,0,0,0.45);color:var(--text-primary,#f8fafc);">
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px;">
-        <div style="font-size:16px;font-weight:var(--fw-title,800);">Set Student Nickname</div>
-        <button type="button" id="tutor-nick-close" style="height:30px;width:30px;border-radius:6px;border:1px solid rgba(148,163,184,0.3);background:transparent;color:inherit;font-size:14px;cursor:pointer;">✕</button>
+    <div class="tutor-modal-dialog" style="padding:0;gap:0;overflow:hidden;">
+      <div class="title-area" style="height:60px;min-height:60px;max-height:60px;flex-shrink:0;padding:0 20px;background:#0369a1;border-bottom:1.5px solid rgba(255,255,255,0.16);display:flex;align-items:center;gap:10px;box-sizing:border-box;">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        <span style="font-size:16px;font-family:var(--fm-font-display,'Inter',sans-serif);font-weight:800;text-transform:uppercase;letter-spacing:0.04em;color:#ffffff;text-align:left;line-height:1;">SET STUDENT NICKNAME</span>
       </div>
-      <div style="font-size:12px;color:var(--text-secondary,#94a3b8);margin-bottom:10px;">Full Name: <strong style="color:var(--text-primary,#f8fafc);">${escapeAttr(fullName)}</strong></div>
-      ${chipsHtml ? `<div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;">${chipsHtml}</div>` : ''}
-      <div style="display:flex;gap:8px;align-items:center;margin-bottom:10px;">
-        <input type="text" id="tutor-nick-custom" value="${escapeAttr(currentNick)}" placeholder="Or type custom nickname..." style="flex:1;height:40px;padding:0 10px;border-radius:8px;border:1px solid rgba(148,163,184,0.35);background:rgba(15,23,42,0.5);color:inherit;font-size:14px;" />
+      <div class="tutor-modal-body" style="padding:10px;gap:10px;">
+        <div>Full Name: <strong style="color:inherit;font-weight:var(--fw-title,800);">${escapeAttr(fullName)}</strong></div>
+        ${chipsHtml
+          ? `<div style="display:flex;flex-direction:column;gap:10px;">${chipsHtml}</div>`
+          : `<div style="opacity:0.7;">No selectable name parts available.</div>`
+        }
       </div>
-      <div style="display:flex;justify-content:space-between;gap:10px;">
-        <button type="button" id="tutor-nick-clear" style="height:40px;padding:0 10px;border-radius:8px;border:1px solid rgba(239,68,68,0.45);background:transparent;color:#ef4444;font-weight:var(--fw-strong,600);font-size:12px;cursor:pointer;">Clear</button>
-        <button type="button" id="tutor-nick-save" style="height:40px;padding:0 20px;border-radius:8px;border:1.5px solid var(--primary-tactical,#38bdf8);background:var(--primary-tactical,#38bdf8);color:#0f172a;font-weight:var(--fw-title,800);font-size:14px;cursor:pointer;">Save Nickname</button>
+      <div class="tutor-modal-footer" style="height:60px;min-height:60px;max-height:60px;flex-shrink:0;padding:10px;border-top:1.5px solid rgba(255,255,255,0.16);display:flex;align-items:center;justify-content:center;box-sizing:border-box;">
+        <button type="button" id="tutor-nick-close" class="btn-modal-cancel" style="flex:0 0 auto;width:auto;margin:0 auto;height:40px;padding:0 20px;font-size:14px;font-weight:800;border-radius:6px;">CLOSE</button>
       </div>
     </div>
   `;
@@ -4276,6 +4392,10 @@ function openTutorNicknamePicker(studentId) {
 
   const saveAndClose = async (nickValue) => {
     const cleanVal = (nickValue || '').trim().replace(/\s+/g, ' ') || null;
+    if (cleanVal) {
+      const matched = candidates.find(c => c.word.toLowerCase() === cleanVal.toLowerCase());
+      if (!matched) return;
+    }
     try {
       await updateStudentNickname(student.id, cleanVal);
       syncTutorStudentNicknameLocally(student.id, cleanVal);
@@ -4288,11 +4408,6 @@ function openTutorNicknamePicker(studentId) {
   modal.querySelectorAll('.tutor-nick-chip').forEach(btn => {
     btn.addEventListener('click', () => saveAndClose(btn.getAttribute('data-nick')));
   });
-  modal.querySelector('#tutor-nick-save')?.addEventListener('click', () => {
-    const val = modal.querySelector('#tutor-nick-custom')?.value || '';
-    saveAndClose(val);
-  });
-  modal.querySelector('#tutor-nick-clear')?.addEventListener('click', () => saveAndClose(''));
   modal.querySelector('#tutor-nick-close')?.addEventListener('click', () => modal.remove());
   modal.addEventListener('click', (e) => { if (e.target === modal) modal.remove(); });
 }

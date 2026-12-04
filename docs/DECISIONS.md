@@ -2821,3 +2821,25 @@ Previously, TopsCore used static percentage grading brackets that differed betwe
 
 ### Consequences
 - All test colors, letter grades (`E–A`, `★`), Tutor Desk rubrics, Student Dashboard/Result statuses, and Certificate Predicates share 100% identical semantics across CEC and TOP.
+
+---
+
+## DECISION-095: Class-Discipline Gating & Vocabulary-Only Strict Spoken Remedial Rule (SSOT)
+- **Date**: 2026-12-04
+- **Status**: APPROVED & ENFORCED
+
+### Context
+During a Basic English remedial session, a `Selection` exam (`1BSC-B` / `BASIC_ENGLISH_SELECTION_EXAM`) was unintentionally forced into `spoken` mode because `test.js` evaluated `isStrictRemedialMode()` before checking `selection`, and `openTestSession()` in `api.js` fell back to `'spoken'` whenever `status === 'REMEDIAL'`.
+
+### Decision
+1. **Strict Scope Declaration for All Rules**: Every remedial, pacing, or answering-mode rule MUST explicitly declare its **Class Discipline Scope** (`VOCABULARY` vs `BASIC_ENGLISH` vs `ALL_CBT`) so rules never leak across unrelated classes.
+2. **Vocabulary-Only Strictly Spoken Remedial**:
+   - The `strictly spoken` remedial rule (`answer_type = 'spoken'`) applies **EXCLUSIVELY to Vocabulary classes** (`isVocabularyTest(testObj)` in `js/api.js` — covering CEC Camp Vocabulary and TOP Vocabulary).
+   - **Non-Vocabulary / Module-Locked Classes** (such as **Basic English** `1BSC-A` `description` / Point & Speak and `1BSC-B` `selection`, **Dialogue**, **Storytelling**, **Speaking**) MUST strictly preserve their native module (`testData.answer_type` / `testData.test_subtype`) in both Normal and Remedial sessions.
+3. **Evaluation Precedence (`js/test.js` & `js/api.js`)**:
+   - Module-locked types (`description`, `selection` / `1BSC-B`) are always resolved **before** any remedial override.
+   - `isStrictRemedialMode()` only overrides `answerType` to `'spoken'` when `isVocabularyTest(testData)` is `true`.
+
+### Consequences
+- Basic English `Selection` and `Point & Speak` exams retain their exact native modules during remedial sessions.
+- Vocabulary remedial sessions continue to enforce strict spoken mode cleanly without affecting non-vocabulary classes.

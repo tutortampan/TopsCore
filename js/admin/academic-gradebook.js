@@ -13,7 +13,7 @@
 import { getSupabase } from '../supabase.js';
 import { getSvgIcon } from '../svg-icons.js';
 import { escapeHtml } from '../app.js?v=20261106_v160';
-import { detectClassDiscipline, calculateGrade, formatGradeBadgeHtml, getDynamicScoreColor } from '../grading.js?v=20261202_v703';
+import { detectClassDiscipline, calculateGrade, formatGradeBadgeHtml, getDynamicScoreColor, resolveExamSlotFromTest, isManualEvaluationClass } from '../grading.js?v=20261202_v703';
 import { renderSmartStudentName, cleanStudentName } from '../api.js?v=20261125_v688';
 
 let _activeGradebookEditMode = false;
@@ -68,14 +68,14 @@ function getSubjectSchema(subjectCode, stepLevel) {
     case 'VOCABULARY': {
       const ptTarget = stepLevel === 1 ? 30 : 50;
       const vTargets = stepLevel === 2
-        ? { EX1: 120, EX2: 280, EX3: 440, EX4: 600 }
+        ? { EX1: 120, EX2: 280, EX3: 480, EX4: 640 }
         : (stepLevel === 3
-            ? { EX1: 150, EX2: 400, EX3: 650, EX4: 800 }
+            ? { EX1: 200, EX2: 400, EX3: 600, EX4: 800 }
             : { EX1: 90, EX2: 210, EX3: 300, EX4: 450 });
       const vMins = stepLevel === 2
-        ? { EX1: 75, EX2: 155, EX3: 235, EX4: 315 }
+        ? { EX1: 75, EX2: 155, EX3: 336, EX4: 448 }
         : (stepLevel === 3
-            ? { EX1: 90, EX2: 215, EX3: 340, EX4: 415 }
+            ? { EX1: 140, EX2: 280, EX3: 420, EX4: 560 }
             : { EX1: 60, EX2: 120, EX3: 180, EX4: 240 });
       return {
         groups: [
@@ -90,10 +90,10 @@ function getSubjectSchema(subjectCode, stepLevel) {
             title: 'WEEKLY WORD DEPOSITS',
             colorVar: '--grade-b',
             cols: [
-              { key: 'EX1', type: 'WEEKLY_DEPOSIT', min: vMins.EX1, target: vTargets.EX1, label: 'EX-1' },
-              { key: 'EX2', type: 'WEEKLY_DEPOSIT', min: vMins.EX2, target: vTargets.EX2, label: 'EX-2' },
-              { key: 'EX3', type: 'WEEKLY_DEPOSIT', min: vMins.EX3, target: vTargets.EX3, label: 'EX-3' },
-              { key: 'EX4', type: 'WEEKLY_DEPOSIT', min: vMins.EX4, target: vTargets.EX4, label: 'EX-4' }
+              { key: 'EX1', type: 'WEEKLY_DEPOSIT', min: vMins.EX1, target: vTargets.EX1, label: 'EXP-1' },
+              { key: 'EX2', type: 'WEEKLY_DEPOSIT', min: vMins.EX2, target: vTargets.EX2, label: 'EXP-2' },
+              { key: 'EX3', type: 'WEEKLY_DEPOSIT', min: vMins.EX3, target: vTargets.EX3, label: 'EXP-3' },
+              { key: 'EX4', type: 'WEEKLY_DEPOSIT', min: vMins.EX4, target: vTargets.EX4, label: 'EXP-4' }
             ]
           }
         ],
@@ -122,10 +122,10 @@ function getSubjectSchema(subjectCode, stepLevel) {
             title: 'WEEKLY PERFORMANCE EXAMS',
             colorVar: '--grade-d',
             cols: [
-              { key: 'EX1', type: 'WEEKLY_DEPOSIT', min: 3, target: 5, label: 'EX-1' },
-              { key: 'EX2', type: 'WEEKLY_DEPOSIT', min: 3, target: 5, label: 'EX-2' },
-              { key: 'EX3', type: 'WEEKLY_DEPOSIT', min: 3, target: 5, label: 'EX-3' },
-              { key: 'EX4', type: 'WEEKLY_DEPOSIT', min: 3, target: 5, label: 'EX-4' }
+              { key: 'EX1', type: 'WEEKLY_DEPOSIT', min: 3, target: 5, label: 'EXP-1' },
+              { key: 'EX2', type: 'WEEKLY_DEPOSIT', min: 3, target: 5, label: 'EXP-2' },
+              { key: 'EX3', type: 'WEEKLY_DEPOSIT', min: 3, target: 5, label: 'EXP-3' },
+              { key: 'EX4', type: 'WEEKLY_DEPOSIT', min: 3, target: 5, label: 'EXP-4' }
             ]
           }
         ],
@@ -146,8 +146,8 @@ function getSubjectSchema(subjectCode, stepLevel) {
             title: 'PERIODICAL EXAMS',
             colorVar: '--grade-a',
             cols: [
-              { key: 'EX1', type: 'PERIODIC_EXAM', min: 12, target: 20, label: 'EX-1' },
-              { key: 'EX2', type: 'PERIODIC_EXAM', min: 12, target: 20, label: 'EX-2' }
+              { key: 'EX1', type: 'PERIODIC_EXAM', min: 12, target: 20, label: 'EXP-1' },
+              { key: 'EX2', type: 'PERIODIC_EXAM', min: 12, target: 20, label: 'EXP-2' }
             ]
           }
         ],
@@ -167,8 +167,8 @@ function getSubjectSchema(subjectCode, stepLevel) {
             title: 'PERIODICAL EXAMS',
             colorVar: '--grade-a',
             cols: [
-              { key: 'EX1', type: 'PERIODIC_EXAM', min: 10, target: 25, label: 'EX-1' },
-              { key: 'EX2', type: 'PERIODIC_EXAM', min: 10, target: 25, label: 'EX-2' }
+              { key: 'EX1', type: 'PERIODIC_EXAM', min: 10, target: 25, label: 'EXP-1' },
+              { key: 'EX2', type: 'PERIODIC_EXAM', min: 10, target: 25, label: 'EXP-2' }
             ]
           }
         ],
@@ -201,8 +201,8 @@ function getSubjectSchema(subjectCode, stepLevel) {
             title: 'PERIODICAL EXAMS',
             colorVar: '--grade-a',
             cols: [
-              { key: 'EX1', type: 'PERIODIC_EXAM', min: gEx1Min, target: gEx1Target, label: 'EX-1' },
-              { key: 'EX2', type: 'PERIODIC_EXAM', min: gEx2Min, target: gEx2Target, label: 'EX-2' }
+              { key: 'EX1', type: 'PERIODIC_EXAM', min: gEx1Min, target: gEx1Target, label: 'EXP-1' },
+              { key: 'EX2', type: 'PERIODIC_EXAM', min: gEx2Min, target: gEx2Target, label: 'EXP-2' }
             ]
           }
         ],
@@ -233,8 +233,8 @@ function getSubjectSchema(subjectCode, stepLevel) {
         const themeCode = String(t.payload?.theme_code || '').toUpperCase();
         return title.includes('100 question') || title.includes('selection') || code.includes('1BSC-B') || code.includes('1BSC-C') || code.includes('1BAS-B') || code.includes('1BAS-C') || themeCode === 'B' || themeCode === 'C';
       });
-      const ex1Label = ex1Test?.title ? `EX-1 - ${ex1Test.title}` : 'EX-1 - Tell Me What You See';
-      const ex2Label = ex2Test?.title ? `EX-2 - ${ex2Test.title}` : 'EX-2 - 100 Questions';
+      const ex1Label = ex1Test?.title ? `EXP-1 - ${ex1Test.title}` : 'EXP-1 - Tell Me What You See';
+      const ex2Label = ex2Test?.title ? `EXP-2 - ${ex2Test.title}` : 'EXP-2 - 100 Questions';
       return {
         hideCompositeScoreGrade: true,
         groups: [
@@ -274,9 +274,9 @@ function getSubjectSchema(subjectCode, stepLevel) {
             title: 'PERIODICAL EXAMS',
             colorVar: '--grade-a',
             cols: [
-              { key: 'EX1', type: 'PERIODIC_EXAM', min: spkExamMin, target: 25, label: 'EX-1' },
-              { key: 'EX2', type: 'PERIODIC_EXAM', min: spkExamMin, target: 25, label: 'EX-2' },
-              ...(stepLevel === 1 ? [{ key: 'PRACTICE', type: 'PRACTICE', min: 5, target: 25, label: 'EX-3' }] : (stepLevel === 3 ? [{ key: 'EX3', type: 'PERIODIC_EXAM', min: spkExamMin, target: 25, label: 'EX-3' }] : []))
+              { key: 'EX1', type: 'PERIODIC_EXAM', min: spkExamMin, target: 25, label: 'EXP-1' },
+              { key: 'EX2', type: 'PERIODIC_EXAM', min: spkExamMin, target: 25, label: 'EXP-2' },
+              ...(stepLevel === 1 ? [{ key: 'PRACTICE', type: 'PRACTICE', min: 5, target: 25, label: 'EXP-3' }] : (stepLevel === 3 ? [{ key: 'EX3', type: 'PERIODIC_EXAM', min: spkExamMin, target: 25, label: 'EXP-3' }] : []))
             ]
           }
         ],
@@ -322,92 +322,165 @@ export async function renderAcademicGradebook({ container, currentClass, student
   const studentIds = students.map(s => s.id);
 
   let exams = [];
-  // Prepare Basic English CBT exam fallback map upfront so it can run in parallel with Sheets getGrades
+  const isManualClass = isManualEvaluationClass(currentClass);
+  const isCbtVocab = subjectCode === 'VOCABULARY' && !isManualClass;
+
+  // Prepare unified CBT exam map upfront using SSOT resolveExamSlotFromTest
+  const colMetaMap = {};
+  (schema?.groups || []).forEach(g => (g.cols || []).forEach(c => { colMetaMap[c.key] = c; }));
   const examMap = {};
   let examTestIds = [];
-  if (subjectCode === 'BASIC' && _cachedCbtTests.length > 0 && studentIds.length > 0) {
+  if (_cachedCbtTests.length > 0 && studentIds.length > 0) {
     _cachedCbtTests.forEach(t => {
-      const code = String(t.shell_code || '').toUpperCase();
-      const title = String(t.title || '').toLowerCase();
-      const themeCode = String(t.payload?.theme_code || '').toUpperCase();
-      if (title.includes('tell me') || code.includes('1BSC-A') || code.includes('1BAS-A') || themeCode === 'A') {
-        examMap[t.id] = 'EX1';
-      } else if (title.includes('100 question') || title.includes('selection') || code.includes('1BSC-B') || code.includes('1BSC-C') || code.includes('1BAS-B') || code.includes('1BAS-C') || themeCode === 'B' || themeCode === 'C') {
-        examMap[t.id] = 'EX2';
-      }
+      const slot = resolveExamSlotFromTest(t, subjectCode, stepLevel);
+      if (!slot) return;
+      const colMeta = colMetaMap[slot];
+      if (!colMeta || (isManualClass && colMeta.type === 'WEEKLY_DEPOSIT')) return;
+      examMap[t.id] = { slot, test: t };
     });
     examTestIds = Object.keys(examMap);
   }
 
   if (studentIds.length > 0) {
-    const sheetsPromise = (async () => {
-      try {
-        const { syncToSheets } = await import('../sheets-sync.js');
-        const instCode = String(currentClass?.institution_code || students[0]?.institution_code || 'CEC').toUpperCase().includes('TOP') ? 'TOP' : 'CEC';
-        const grpMap = new Map();
-        students.forEach(st => {
-          const sInst = String(st?.institution_code || instCode).toUpperCase().includes('TOP') ? 'TOP' : 'CEC';
-          const sProg = st?.program_name || (sInst === 'CEC' ? 'Camp' : 'General');
-          const sBatch = st?.batch_name || batchMap[st?.batch_id]?.name || '';
-          if (!sBatch) return;
-          const gk = `${sInst}::${sProg}::${sBatch}`;
-          if (!grpMap.has(gk)) grpMap.set(gk, { institution: sInst, program: sProg, batch: sBatch, stepLevel, studentIds: [] });
-          grpMap.get(gk).studentIds.push(st.id);
-        });
-        const batchGroups = Array.from(grpMap.values());
-        return await syncToSheets('getGrades', {
-          institution: instCode,
-          program: students[0]?.program_name || (instCode === 'CEC' ? 'Camp' : 'General'),
-          batch: students[0]?.batch_name || batchMap[students[0]?.batch_id]?.name || '',
-          ...(batchGroups.length > 0 ? { batchGroups } : {}),
-          stepLevel,
-          subjectCode,
-          studentIds
-        });
-      } catch (_) {
-        return null;
-      }
-    })();
+    const sheetsPromise = (!isCbtVocab)
+      ? (async () => {
+          try {
+            const { syncToSheets } = await import('../sheets-sync.js');
+            const instCode = String(currentClass?.institution_code || students[0]?.institution_code || 'CEC').toUpperCase().includes('TOP') ? 'TOP' : 'CEC';
+            const grpMap = new Map();
+            students.forEach(st => {
+              const sInst = String(st?.institution_code || instCode).toUpperCase().includes('TOP') ? 'TOP' : 'CEC';
+              const sProg = st?.program_name || (sInst === 'CEC' ? 'Camp' : 'General');
+              const sBatch = st?.batch_name || batchMap[st?.batch_id]?.name || '';
+              if (!sBatch) return;
+              const gk = `${sInst}::${sProg}::${sBatch}`;
+              if (!grpMap.has(gk)) grpMap.set(gk, { institution: sInst, program: sProg, batch: sBatch, stepLevel, studentIds: [] });
+              grpMap.get(gk).studentIds.push(st.id);
+            });
+            const batchGroups = Array.from(grpMap.values());
+            return await syncToSheets('getGrades', {
+              institution: instCode,
+              program: students[0]?.program_name || (instCode === 'CEC' ? 'Camp' : 'General'),
+              batch: students[0]?.batch_name || batchMap[students[0]?.batch_id]?.name || '',
+              ...(batchGroups.length > 0 ? { batchGroups } : {}),
+              stepLevel,
+              subjectCode,
+              studentIds
+            });
+          } catch (_) {
+            return null;
+          }
+        })()
+      : Promise.resolve({ ok: true, rows: [] });
 
     const cbtPromise = examTestIds.length > 0
       ? supabase
           .from('attempts')
-          .select('student_id, test_id, score, total_questions, percentage, status')
+          .select('student_id, test_id, score, total_questions, percentage, status, is_manual_override')
           .in('student_id', studentIds)
           .in('test_id', examTestIds)
-          .in('status', ['submitted', 'auto_submitted', 'evaluated', 'graded'])
+          .in('status', ['submitted', 'auto_submitted', 'evaluated', 'graded', 'SUBMITTED', 'AUTO_SUBMITTED', 'EVALUATED', 'GRADED'])
       : Promise.resolve({ data: null });
 
     const [sheetsRes, cbtRes] = await Promise.all([sheetsPromise, cbtPromise]);
-    if (Array.isArray(sheetsRes?.rows)) {
+    if (!isCbtVocab && Array.isArray(sheetsRes?.rows)) {
       exams = sheetsRes.rows;
     }
 
-    // Fallback for Basic English CBT exams (EX-1: Tell Me What You See, EX-2: 100 Questions Exam)
+    // Load CBT Periodic Exams & Admin Overrides (Words+Phrases bucketed for CBT Vocab; Admin Override wins)
     const cbtAtts = cbtRes?.data;
     if (Array.isArray(cbtAtts)) {
       const bestByStudentKey = {};
+      const vocabBuckets = new Map();
+
       cbtAtts.forEach(att => {
-        const exKey = examMap[att.test_id];
-        if (!exKey) return;
+        const entry = examMap[att.test_id];
+        if (!entry) return;
+        const exKey = entry.slot;
+        const tObj = entry.test || {};
+        const targetScore = Number(colMetaMap[exKey]?.target || 100);
+        const isAdminOverride = Boolean(att.is_manual_override);
+
+        if (isCbtVocab) {
+          const sc = att.score != null ? Number(att.score) : null;
+          if (sc === null || isNaN(sc)) return;
+          const tq = Number(att.total_questions || 0);
+          const shellUp = String(tObj.shell_code || '').toUpperCase();
+          const titleUp = String(tObj.title || '').toUpperCase();
+          const isPhrases = shellUp.includes('PHRASES') || titleUp.includes('PHRASES') || (tq > 0 && tq <= 100 && tq < targetScore * 0.4);
+          const isUnified = tq > 0 && tq >= targetScore;
+          const mapKey = `${att.student_id}:${exKey}`;
+          if (!vocabBuckets.has(mapKey)) {
+            vocabBuckets.set(mapKey, { student_id: att.student_id, exam_key: exKey, unified: null, unifiedOverride: false, words: null, wordsOverride: false, phrases: null, phrasesOverride: false, targetScore });
+          }
+          const b = vocabBuckets.get(mapKey);
+          if (isUnified) {
+            if (isAdminOverride || (!b.unifiedOverride && (b.unified === null || sc > b.unified))) {
+              b.unified = sc;
+              if (isAdminOverride) b.unifiedOverride = true;
+            }
+          } else if (isPhrases) {
+            if (isAdminOverride || (!b.phrasesOverride && (b.phrases === null || sc > b.phrases))) {
+              b.phrases = sc;
+              if (isAdminOverride) b.phrasesOverride = true;
+            }
+          } else {
+            if (isAdminOverride || (!b.wordsOverride && (b.words === null || sc > b.words))) {
+              b.words = sc;
+              if (isAdminOverride) b.wordsOverride = true;
+            }
+          }
+          return;
+        }
+
         const tq = Number(att.total_questions || 100);
         const pct = att.percentage != null ? Number(att.percentage) : (tq > 0 ? (Number(att.score || 0) / tq) * 100 : 0);
-        const rawScore = Math.round(pct);
+        const rawScore = targetScore === 100 && att.percentage != null
+          ? Math.round(pct)
+          : (att.score != null ? Number(att.score) : Math.round((pct / 100) * targetScore));
+        const effectivePct = targetScore > 0 ? Math.min(100, Math.round((rawScore / targetScore) * 10000) / 100) : pct;
         const mapKey = `${att.student_id}:${exKey}`;
-        if (!bestByStudentKey[mapKey] || rawScore > bestByStudentKey[mapKey].raw_score) {
+        const prev = bestByStudentKey[mapKey];
+        if (isAdminOverride || !prev || (!prev.is_manual_override && rawScore > prev.raw_score)) {
           bestByStudentKey[mapKey] = {
             student_id: att.student_id,
             exam_key: exKey,
             raw_score: rawScore,
-            percentage: Math.round(pct * 100) / 100,
-            grade: calculateGrade(pct),
-            is_cbt_fallback: true
+            percentage: effectivePct,
+            grade: calculateGrade(effectivePct),
+            is_cbt_fallback: true,
+            is_manual_override: isAdminOverride
           };
         }
       });
+
+      if (isCbtVocab) {
+        vocabBuckets.forEach((b, mapKey) => {
+          const splitSum = (b.words || 0) + (b.phrases || 0);
+          const hasSplit = b.words !== null || b.phrases !== null;
+          const best = b.unified !== null && (!hasSplit || b.unified >= splitSum) ? b.unified : splitSum;
+          if (best !== null && !isNaN(best)) {
+            const rawScore = Math.min(b.targetScore, Math.round(best));
+            const effectivePct = b.targetScore > 0 ? Math.min(100, Math.round((rawScore / b.targetScore) * 10000) / 100) : 0;
+            bestByStudentKey[mapKey] = {
+              student_id: b.student_id,
+              exam_key: b.exam_key,
+              raw_score: rawScore,
+              percentage: effectivePct,
+              grade: calculateGrade(effectivePct),
+              is_cbt_fallback: true,
+              is_manual_override: b.unifiedOverride || b.wordsOverride || b.phrasesOverride
+            };
+          }
+        });
+      }
+
       Object.values(bestByStudentKey).forEach(fb => {
         const hasManual = exams.some(a => a.student_id === fb.student_id && normalizeGradeSlotKey(a.exam_key) === fb.exam_key);
-        if (!hasManual) {
+        if (!hasManual || fb.is_manual_override) {
+          if (hasManual) {
+            exams = exams.filter(a => !(a.student_id === fb.student_id && normalizeGradeSlotKey(a.exam_key) === fb.exam_key));
+          }
           exams.push(fb);
         }
       });
@@ -494,7 +567,7 @@ export async function renderAcademicGradebook({ container, currentClass, student
           <!-- TIER 3: PTS | MIN | MAX SUB-SUB HEADERS (top:60px, height:20px) -->
           <tr class="datagrid-sub-sub-header-row" style="position:sticky; top:60px; z-index:9; background:var(--admin-header-bg, #111827);">
             ${allCols.map(col => `
-              <th class="datagrid-sub-sub-header" style="width:46px; min-width:44px; text-align:center; height:20px; padding:0 3px; font-size: 12px; font-weight:700; color:var(--admin-text-main, #f8fafc); background:var(--admin-header-bg, #111827); white-space:nowrap;">PTS</th>
+              <th class="datagrid-sub-sub-header" style="width:46px; min-width:44px; text-align:center; height:20px; padding:0 3px; font-size: 12px; font-weight:700; color:var(--admin-text-main, #f8fafc); background:var(--admin-header-bg, #111827); white-space:nowrap;">EXP</th>
               ${col.min != null ? `<th class="datagrid-sub-sub-header" style="width:38px; min-width:36px; text-align:center; height:20px; padding:0 3px; font-size: 12px; font-weight:600; color:#64748b; background:var(--admin-header-bg, #0b1120); white-space:nowrap;">MIN</th>` : ''}
               <th class="datagrid-sub-sub-header ${col.isGroupEnd ? 'super-hdr-divider' : ''}" style="width:38px; min-width:36px; text-align:center; height:20px; padding:0 3px; font-size: 12px; font-weight:600; color:#64748b; background:var(--admin-header-bg, #0b1120); white-space:nowrap;">MAX</th>
             `).join('')}
@@ -670,8 +743,15 @@ function setupGradebookInteractions(container, currentClass, batchMap, levelMap,
       const colLabel = `${subjPrefix} ${key}`;
 
       if (rawVal === '') {
-        // Clear manual grade in Google Sheets
+        // Clear manual grade (and Admin Override in attempts for CBT/System classes)
         try {
+          if (!isManualEvaluationClass(currentClass)) {
+            const matchingTest = (_cachedCbtTests || []).find(t => resolveExamSlotFromTest(t, subjectCode, stepLevel) === key);
+            if (matchingTest) {
+              const sb = await getSupabase();
+              await sb.from('attempts').delete().eq('student_id', studentId).eq('test_id', matchingTest.id).eq('is_manual_override', true);
+            }
+          }
           const { syncToSheets } = await import('../sheets-sync.js');
           await syncToSheets('deleteGrade', {
             institution: instCode,
@@ -702,10 +782,59 @@ function setupGradebookInteractions(container, currentClass, batchMap, levelMap,
       el.style.background = 'rgba(149, 255, 0, 0.15)';
 
       let saveRes = null;
+      const isManualClass = isManualEvaluationClass(currentClass);
       try {
+        // For CBT/System classes (Basic English, Vocab L2/L3, TOP Vocab), persist Admin Override directly to `attempts`
+        // so Workstation (app.js), Raport (student-management.js), and Tutor Desk (tutor.js) stay 100% synced!
+        if (!isManualClass) {
+          const matchingTest = (_cachedCbtTests || []).find(t => resolveExamSlotFromTest(t, subjectCode, stepLevel) === key);
+          if (matchingTest) {
+            const sb = await getSupabase();
+            const { data: existingOvr } = await sb
+              .from('attempts')
+              .select('id')
+              .eq('student_id', studentId)
+              .eq('test_id', matchingTest.id)
+              .eq('is_manual_override', true)
+              .limit(1);
+            const nowIso = new Date().toISOString();
+            if (Array.isArray(existingOvr) && existingOvr.length > 0) {
+              const { error: upErr } = await sb.from('attempts').update({
+                score: numVal,
+                total_questions: target,
+                percentage: pct,
+                effective_score: pct,
+                grade,
+                is_passed: pct >= 60,
+                status: 'evaluated',
+                submitted_at: nowIso
+              }).eq('id', existingOvr[0].id);
+              if (!upErr) saveRes = { ok: true };
+            } else {
+              const { error: insErr } = await sb.from('attempts').insert({
+                student_id: studentId,
+                test_id: matchingTest.id,
+                score: numVal,
+                total_questions: target,
+                percentage: pct,
+                effective_score: pct,
+                grade,
+                is_passed: pct >= 60,
+                is_manual_override: true,
+                status: 'evaluated',
+                submitted_at: nowIso,
+                test_shell_code: matchingTest.shell_code || null,
+                test_title: matchingTest.title || null,
+                test_type: matchingTest.test_type || null
+              });
+              if (!insErr) saveRes = { ok: true };
+            }
+          }
+        }
+
         const { syncToSheets } = await import('../sheets-sync.js');
         const action = stepLevel === 99 ? 'upsertFinalEvaluation' : 'upsertGrades';
-        saveRes = await syncToSheets(action, {
+        const sheetsSave = await syncToSheets(action, {
           institution: instCode,
           stepLevel: Number(stepLevel || 1),
           subjectCode,
@@ -718,14 +847,15 @@ function setupGradebookInteractions(container, currentClass, batchMap, levelMap,
             fields: { [colLabel]: numVal }
           }]
         });
+        if (!saveRes) saveRes = sheetsSave;
       } catch (_) {}
 
       setTimeout(() => {
-        el.style.borderColor = 'rgba(56, 189, 248, 0.45)';
-        el.style.background = 'rgba(56, 189, 248, 0.08)';
+        el.style.borderColor = saveRes && saveRes.ok !== false ? 'rgba(56, 189, 248, 0.45)' : 'var(--grade-e)';
+        el.style.background = saveRes && saveRes.ok !== false ? 'rgba(56, 189, 248, 0.08)' : 'rgba(239, 68, 68, 0.12)';
       }, 800);
 
-      if (saveRes?.ok !== false) {
+      if (saveRes && saveRes.ok !== false) {
         // Update in-memory cached grade
         let found = _cachedGrades.find(a => a.student_id === studentId && normalizeGradeSlotKey(a.exam_key) === key);
         if (found) {

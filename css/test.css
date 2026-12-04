@@ -711,11 +711,12 @@
     #virtual-keyboard-container {
       width: 100% !important;
       max-width: 430px !important;
-      flex: 3 1 0 !important;
-      min-height: 160px !important;
-      max-height: 220px !important;
+      flex: 0 0 auto !important;
+      height: 250px !important;
+      min-height: 250px !important;
+      max-height: 250px !important;
       margin: 0 auto !important;
-      padding: 10px 6px !important;
+      padding: 10px !important;
       background: #1e293b !important;
       border: 1px solid rgba(255, 255, 255, 0.1) !important;
       border-radius: 12px !important;
@@ -723,7 +724,7 @@
       display: none;
       flex-direction: column !important;
       justify-content: space-between !important;
-      gap: 6px !important;
+      gap: 10px !important;
       box-sizing: border-box !important;
       z-index: 1000;
       overflow: hidden !important;
@@ -763,7 +764,7 @@
         border-radius: 0 !important;
         border-left: none !important;
         border-right: none !important;
-        padding: 10px 4px !important;
+        padding: 10px !important;
       }
     }
 
@@ -800,8 +801,8 @@
     .vk-key {
       flex: 1 1 0 !important;
       height: 100% !important;
-      min-height: 0 !important;
-      max-height: 40px !important;
+      min-height: 40px !important;
+      max-height: 50px !important;
       display: flex !important;
       align-items: center !important;
       justify-content: center !important;
@@ -809,7 +810,7 @@
       background: #334155 !important;
       border: 1px solid #475569 !important;
       color: #f8fafc !important;
-      font-size: 16px !important;
+      font-size: 18px !important;
       font-family: 'Inter', sans-serif !important;
       font-weight: var(--fw-strong) !important;
       text-transform: uppercase !important;
@@ -898,16 +899,17 @@
 
     @media (max-height: 680px) {
       #virtual-keyboard-container {
-        min-height: 130px !important;
-        max-height: 170px !important;
-        padding: 10px 4px !important;
-        gap: 6px !important;
+        height: 220px !important;
+        min-height: 220px !important;
+        max-height: 220px !important;
+        padding: 10px !important;
+        gap: 10px !important;
       }
       .vk-key {
         height: 100% !important;
         min-height: 0 !important;
-        max-height: 30px !important;
-        font-size: 12px !important;
+        max-height: 50px !important;
+        font-size: 16px !important;
       }
     }
 

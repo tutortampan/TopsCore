@@ -22,6 +22,7 @@ import {
   fetchStudentLevel,
   fetchFullStudentProfile,
   fetchActiveTestSession,
+  resolveActiveTestSession,
   fetchClassTestSettings,
   getRemedialCooldownStatus,
   fetchBatchScheduleMap,
@@ -549,6 +550,7 @@ import {
           if (session.nickname) return;
           const fullName = session.student_name || session.name || session.full_name || '';
           const { candidates } = getNicknameCandidateWords(fullName);
+          if (!candidates || candidates.length === 0) return;
 
           const existing = document.getElementById('student-nickname-prompt-modal');
           if (existing) existing.remove();
@@ -557,18 +559,12 @@ import {
           modalEl.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(10,16,30,0.78);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:20px;';
           modalEl.innerHTML = `
             <div style="width:100%;max-width:420px;background:var(--bg-card,#0f172a);border:1.5px solid var(--primary-tactical,#38bdf8);border-radius:12px;padding:20px;box-shadow:0 16px 40px rgba(0,0,0,0.45);color:var(--text-primary,#f8fafc);">
-              <div style="font-size:16px;font-weight:800;margin-bottom:8px;">Choose Your Nickname</div>
-              <div style="font-size:12px;color:var(--text-secondary,#94a3b8);margin-bottom:10px;line-height:1.4;">Select or type the call-name tutors should use for you in class:</div>
-              ${candidates && candidates.length > 0 ? `
-                <div style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:10px;">
-                  ${candidates.map(c => `
-                    <button type="button" class="nick-pick-btn" data-nick="${escapeHtml(c.word)}" style="height:40px;padding:0 20px;border-radius:8px;border:1.5px solid var(--primary-tactical,#38bdf8);background:transparent;color:var(--primary-tactical,#38bdf8);font-weight:var(--fw-strong,600);font-size:14px;cursor:pointer;">${escapeHtml(c.word)}</button>
-                  `).join('')}
-                </div>
-              ` : ''}
-              <div style="display:flex;gap:10px;">
-                <input type="text" id="nick-custom-input" maxlength="30" placeholder="Or type custom nickname..." style="flex:1;height:40px;padding:0 10px;border-radius:8px;border:1px solid rgba(148,163,184,0.35);background:rgba(15,23,42,0.5);color:inherit;font-size:14px;" />
-                <button type="button" id="nick-custom-save" style="height:40px;padding:0 20px;border-radius:8px;border:none;background:var(--primary-tactical,#38bdf8);color:#0f172a;font-weight:var(--fw-title,800);font-size:14px;cursor:pointer;">Save</button>
+              <div style="font-size:16px;font-weight:800;margin-bottom:10px;">Choose Your Nickname</div>
+              <div style="font-size:12px;color:var(--text-secondary,#94a3b8);margin-bottom:10px;line-height:1.4;">Select the call-name from your name that tutors should use for you in class:</div>
+              <div style="display:flex;flex-direction:column;gap:10px;">
+                ${candidates.map(c => `
+                  <button type="button" class="nick-pick-btn" data-nick="${escapeHtml(c.word)}" style="width:100%;height:40px;padding:0 20px;border-radius:8px;border:1.5px solid var(--primary-tactical,#38bdf8);background:transparent;color:var(--primary-tactical,#38bdf8);font-weight:var(--fw-strong,600);font-size:14px;cursor:pointer;">${escapeHtml(c.word)}</button>
+                `).join('')}
               </div>
             </div>
           `;
@@ -576,13 +572,14 @@ import {
 
           const saveChosenNickname = async (chosen, triggerBtn) => {
             const clean = String(chosen || '').trim().replace(/\s+/g, ' ');
-            if (!clean) { showToast('Please select or enter a nickname.', 'warning'); return; }
+            const matched = candidates.find(c => c.word.toLowerCase() === clean.toLowerCase());
+            if (!matched) { showToast('Please select a nickname from your name.', 'warning'); return; }
             if (triggerBtn) triggerBtn.disabled = true;
             try {
-              await updateStudentNickname(session.student_id, clean);
-              session.nickname = clean;
+              await updateStudentNickname(session.student_id, matched.word);
+              session.nickname = matched.word;
               sessionStorage.setItem('topscore_session', JSON.stringify(session));
-              showToast(`Nickname set to "${clean}".`, 'success');
+              showToast(`Nickname set to "${matched.word}".`, 'success');
               modalEl.remove();
             } catch (err) {
               if (triggerBtn) triggerBtn.disabled = false;
@@ -592,10 +589,6 @@ import {
 
           modalEl.querySelectorAll('.nick-pick-btn').forEach(btn => {
             btn.addEventListener('click', () => saveChosenNickname(btn.getAttribute('data-nick'), btn));
-          });
-          modalEl.querySelector('#nick-custom-save')?.addEventListener('click', () => {
-            const inp = modalEl.querySelector('#nick-custom-input');
-            saveChosenNickname(inp?.value, modalEl.querySelector('#nick-custom-save'));
           });
         } catch (_) {}
       }
@@ -1850,7 +1843,7 @@ import {
       // Prioritize any currently UNLOCKED or REMEDIAL & whitelisted live exam whose prerequisite is met
       const isLiveUnlockedForMe = (t) => {
         if (!t || !isExam(t)) return false;
-        const sess = t.payload?.test_session;
+        const sess = resolveActiveTestSession(t, session.student_id);
         if (!sess || (sess.status !== 'UNLOCKED' && sess.status !== 'REMEDIAL')) return false;
         if (sess.auto_close_at && new Date(sess.auto_close_at) <= new Date()) return false;
         if (sess.status === 'REMEDIAL' && isTestPassed(t)) return false;
@@ -1864,7 +1857,7 @@ import {
       };
       const liveUnlockedExam = published.find(t => {
         if (!isLiveUnlockedForMe(t)) return false;
-        const sess = t.payload?.test_session;
+        const sess = resolveActiveTestSession(t, session.student_id);
         const allowedIds = Array.isArray(sess?.allowed_student_ids) ? sess.allowed_student_ids : [];
         const isExplicitlyWhitelisted = allowedIds.includes(session.student_id);
         return !isTestPassed(t) || isExplicitlyWhitelisted;
@@ -1899,11 +1892,17 @@ import {
           visitedPairIds.add(pair.wordsTest.id);
           if (pair.phrasesTest) visitedPairIds.add(pair.phrasesTest.id);
           const { wordsTarget: wT, phrasesTarget: pT } = resolveTaskRepTargets(pair.wordsTest, { taskRepetitions: targetReps });
+          const examReq = Number(pair.wordsTest?.minimum_required_score) || Number(pair.wordsTest?.payload?.min_score) || 60;
+          const isPairRem = Boolean(isRemedialByTest[pair.wordsTest.id]);
           const wordsPassed = pair.isUnified
-            ? (pair.isExam ? ((wordsBestByTest[pair.wordsTest.id] ?? 0) >= minScore || Boolean(isForgivenByTest[pair.wordsTest.id])) : ((wordsPassCountByTest[pair.wordsTest.id] || 0) >= wT || Boolean(isForgivenByTest[pair.wordsTest.id])))
+            ? (pair.isExam
+                ? ((wordsPassCountByTest[pair.wordsTest.id] || 0) >= 1 || (wordsBestByTest[pair.wordsTest.id] != null && (wordsBestByTest[pair.wordsTest.id] >= examReq || (isPairRem && wordsBestByTest[pair.wordsTest.id] >= 60))) || Boolean(isForgivenByTest[pair.wordsTest.id]))
+                : ((wordsPassCountByTest[pair.wordsTest.id] || 0) >= wT || Boolean(isForgivenByTest[pair.wordsTest.id])))
             : isTestPassed(pair.wordsTest);
           const phrasesPassed = pair.isUnified
-            ? (pair.isExam ? ((phrasesBestByTest[pair.phrasesTest.id] ?? 0) >= minScore || Boolean(isForgivenByTest[pair.phrasesTest.id])) : ((phrasesPassCountByTest[pair.phrasesTest.id] || 0) >= pT || Boolean(isForgivenByTest[pair.phrasesTest.id])))
+            ? (pair.isExam
+                ? ((phrasesPassCountByTest[pair.phrasesTest.id] || 0) >= 1 || (phrasesBestByTest[pair.phrasesTest.id] != null && (phrasesBestByTest[pair.phrasesTest.id] >= examReq || (isPairRem && phrasesBestByTest[pair.phrasesTest.id] >= 60))) || Boolean(isForgivenByTest[pair.phrasesTest.id]))
+                : ((phrasesPassCountByTest[pair.phrasesTest.id] || 0) >= pT || Boolean(isForgivenByTest[pair.phrasesTest.id])))
             : isTestPassed(pair.phrasesTest);
           if (!wordsPassed || !phrasesPassed) {
             nextAssignment = {
@@ -3707,7 +3706,7 @@ import {
         if (!tObj) return 'Exam session is locked.';
         const isStandaloneExempt = isPretest(tObj) || isVocabQuiz(tObj) || tObj.payload?.is_standalone_tryout === true;
         if (isStandaloneExempt) return null;
-        const liveSess = tObj.payload?.test_session;
+        const liveSess = resolveActiveTestSession(tObj, session?.student_id || session?.id);
         const isSessOpen = Boolean(liveSess && (liveSess.status === 'UNLOCKED' || liveSess.status === 'REMEDIAL') && (!liveSess.auto_close_at || new Date(liveSess.auto_close_at) > new Date()));
         const allowedIds = Array.isArray(liveSess?.allowed_student_ids) ? liveSess.allowed_student_ids : [];
         if (!isSessOpen || (allowedIds.length > 0 && !allowedIds.includes(session?.student_id || session?.id))) {

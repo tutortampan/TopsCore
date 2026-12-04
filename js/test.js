@@ -4,7 +4,7 @@ import { generateAvatarDataUri } from './utils/avatar-engine.js?v=20261106_v160'
  * Extracted from test.html
  */
 
-import { startTest, submitTest, getServerTimeWita, checkAndTriggerLevelUp, getSecuritySettings, renderSmartStudentName, fetchClassTestSettings, isCecVocabularyTest } from './api.js?v=20261127_v689';
+import { startTest, submitTest, getServerTimeWita, checkAndTriggerLevelUp, getSecuritySettings, renderSmartStudentName, fetchClassTestSettings, isCecVocabularyTest, isVocabularyTest, resolveActiveTestSession } from './api.js?v=20261127_v689';
     import { requireStudentSession, setStudentSession } from './session.js?v=20261106_v160';
     import { showToast, showLoading, hideLoading, formatTime, escapeHtml, escHtml } from './app.js?v=20261106_v160';
     import { startCountdown, isExpired } from './timer.js?v=20261106_v160';
@@ -709,7 +709,10 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
       saveCurrentAnswer();
       incrementTabSwitchCount(reason);
 
-      if (isStrictRemedialMode() && _tabSwitchCount >= 3) {
+      const activeTabLimit = isStrictRemedialMode()
+        ? (testData?.remedial_config?.remedialTabSwitchLimit != null ? Number(testData.remedial_config.remedialTabSwitchLimit) : 3)
+        : Number(testData?.tab_switch_limit || 0);
+      if (activeTabLimit > 0 && _tabSwitchCount >= activeTabLimit) {
         window._strictRemedialForceFailZero = true;
         isTestActive = false;
         clearPerQuestionTimer();
@@ -718,7 +721,7 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
           window._strictRemedialIdleArmTimer = null;
         }
         abortActiveSpeechSession();
-        showToast('3 tab-switch violations detected in Remedial Mode. Auto-submitting with Score 0.', 'error', 4000);
+        showToast(`${activeTabLimit} tab-switch violations detected. Auto-submitting with Score 0.`, 'error', 4000);
         handleTimeUp(false);
         return;
       }
@@ -1015,7 +1018,7 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
           (testData?.shell_code || '').toUpperCase().startsWith('QUIZ-') ||
           (testData?.test_subtype || '').toUpperCase() === 'VOCAB_PRETEST' ||
           (testData?.test_subtype || '').toUpperCase() === 'VOCAB_QUIZ_TEST';
-        const liveSession = testData?.payload?.test_session;
+        const liveSession = resolveActiveTestSession(testData, session?.student_id || session?.id);
         if (isFormalExam && !isStandaloneTestExempt) {
           const isSessOpen = (liveSession?.status === 'UNLOCKED' || liveSession?.status === 'REMEDIAL') && (!liveSession.auto_close_at || new Date(liveSession.auto_close_at) > new Date());
           const allowedIds = Array.isArray(liveSession?.allowed_student_ids) ? liveSession.allowed_student_ids : [];
@@ -1263,7 +1266,8 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
 
             if (isExamMode) {
               // Exam Mode (Unified Words + Phrases): students share one unified exam window/duration
-              const sessionEndIso = testData?.payload?.test_session?.auto_close_at || testData?.availability_end;
+              const activeSess1269 = resolveActiveTestSession(testData, session?.student_id || session?.id);
+              const sessionEndIso = activeSess1269?.auto_close_at || testData?.availability_end;
               if (sessionEndIso && !isNaN(new Date(sessionEndIso).getTime())) {
                 attemptData.expires_at = new Date(sessionEndIso).toISOString();
               } else if (manualDur > 0) {
@@ -1272,8 +1276,9 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
               }
             } else {
               // Task Mode: use unified duration for both Words and Phrases
-              const sessModes = testData?.payload?.test_session?.answering_modes;
-              const sessMode = testData?.payload?.test_session?.answering_mode;
+              const activeSess1278 = resolveActiveTestSession(testData, session?.student_id || session?.id);
+              const sessModes = activeSess1278?.answering_modes;
+              const sessMode = activeSess1278?.answering_mode;
               const curMode = (sectionKey === 'phrases' ? sessModes?.phrases : sessModes?.words) || sessMode || testData?.answer_type || 'spoken';
               const pace = (curMode === 'written') ? 15 : 10;
               const autoCalcDur = Math.max(1, Math.ceil((allAnswerRows.length * pace) / 60));
@@ -1330,7 +1335,8 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
         } else if (attemptData) {
           const isExamModeRoot = String(testData?.category || testData?.test_type || '').toUpperCase() === 'EXAM'
             || /EXAM/i.test(testData?.shell_code || '');
-          const rootSessionEndIso = testData?.payload?.test_session?.auto_close_at || testData?.availability_end;
+          const activeSess1337 = resolveActiveTestSession(testData, session?.student_id || session?.id);
+          const rootSessionEndIso = activeSess1337?.auto_close_at || testData?.availability_end;
           if (isExamModeRoot && rootSessionEndIso && !isNaN(new Date(rootSessionEndIso).getTime())) {
             attemptData.expires_at = new Date(rootSessionEndIso).toISOString();
           }
@@ -1892,7 +1898,8 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
 
     // —— Live Exam Session Timer Broadcast Listener (Zero Polling / Zero DB Egress) ——
     let _liveExamTimerChannel = null;
-    if (testData?.id && (testData?.payload?.test_session?.status === 'UNLOCKED' || testData?.payload?.test_session?.status === 'REMEDIAL')) {
+    const activeLiveChanSess = resolveActiveTestSession(testData, session?.student_id || session?.id);
+    if (testData?.id && (activeLiveChanSess?.status === 'UNLOCKED' || activeLiveChanSess?.status === 'REMEDIAL')) {
       getSupabase().then(sb => {
         try {
           _liveExamTimerChannel = sb.channel(`exam_live_${testData.id}`);
@@ -1902,6 +1909,9 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
               if (testData?.payload?.test_session) {
                 testData.payload.test_session.auto_close_at = payload.auto_close_at;
               }
+              if (testData?.payload?.remedial_session) {
+                testData.payload.remedial_session.auto_close_at = payload.auto_close_at;
+              }
               if (attemptData) {
                 attemptData.expires_at = payload.auto_close_at;
               }
@@ -1910,6 +1920,22 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
               const minsDelta = Number(payload.added_minutes || 0);
               if (minsDelta !== 0 && typeof showToast === 'function') {
                 showToast(`Exam time ${minsDelta > 0 ? `+${minsDelta}` : minsDelta}m updated by tutor.`, 'info');
+              }
+            })
+            .on('broadcast', { event: 'session_closed' }, ({ payload }) => {
+              const closedMode = String(payload?.mode || 'all').toLowerCase();
+              const amRemedial = isStrictRemedialMode();
+              if (closedMode === 'remedial' && !amRemedial) return;
+              if (closedMode === 'normal' && amRemedial) return;
+              if (timerController) timerController.stop();
+              updateGracePeriodBanner(0, { mode: 'tutor_closed' });
+              if (typeof showToast === 'function') {
+                showToast('Exam session has been closed. Submitting your answers...', 'warning', 4000);
+              }
+              if (isTestActive && typeof doSubmit === 'function') {
+                doSubmit(true);
+              } else {
+                setTimeout(() => { window.location.href = 'dashboard.html'; }, 1200);
               }
             })
             .subscribe();
@@ -1926,7 +1952,7 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
     function startTimer(currentSection) {
       if (timerController) timerController.stop();
 
-      const liveSess = testData?.payload?.test_session;
+      const liveSess = resolveActiveTestSession(testData, session?.student_id || session?.id);
       const isLiveExamSess = Boolean(
         (liveSess?.status === 'UNLOCKED' || liveSess?.status === 'REMEDIAL') &&
         liveSess?.auto_close_at &&
@@ -2262,10 +2288,11 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
     }
 
     function isStrictRemedialMode() {
+      const activeSess = resolveActiveTestSession(testData, session?.student_id || session?.id);
       return Boolean(
         testData?.is_strict_remedial ||
-        testData?.payload?.test_session?.strict_remedial === true ||
-        testData?.payload?.test_session?.status === 'REMEDIAL'
+        activeSess?.strict_remedial === true ||
+        activeSess?.status === 'REMEDIAL'
       );
     }
 
@@ -2319,7 +2346,8 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
     }
 
     function syncPhasedNavButtons() {
-      if (isStrictRemedialMode() && answerRows[currentIndex]) {
+      const noBacktrack = testData?.remedial_config?.remedialNoBacktrack !== false;
+      if (isStrictRemedialMode() && noBacktrack && answerRows[currentIndex]) {
         const bottomPrev = document.getElementById('bottom-prev-btn');
         const counterEl = document.getElementById('question-counter');
         if (bottomPrev) bottomPrev.disabled = true;
@@ -2771,8 +2799,9 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
       if (typeof snap === 'string') {
         try { snap = JSON.parse(snap); } catch { snap = { question_text: snap, answer_type: 'spoken' }; }
       }
-      const sessAnsweringMode = testData?.payload?.test_session?.answering_mode;
-      const sessModes = testData?.payload?.test_session?.answering_modes;
+      const activeSess2778 = resolveActiveTestSession(testData, session?.student_id || session?.id);
+      const sessAnsweringMode = activeSess2778?.answering_mode;
+      const sessModes = activeSess2778?.answering_modes;
       const isPhraseRow = (row?.category || snap?.category || '').toLowerCase() === 'phrases' ||
                           /phrase/i.test(row?.topics?.name || snap?.topic || '') ||
                           /phrase/i.test(snap?.section_label || '') ||
@@ -2791,10 +2820,11 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
       }
       if (testData?.answer_type === 'description' || testData?.module === 'description' || testData?.module_type === 'POINT_AND_SPEAK' || snap?.module === 'description' || snap?.answer_type === 'description' || (testData?.title && testData.title.includes('Tell Me What You See'))) {
         answerType = 'description';
-      } else if (isStrictRemedialMode()) {
-        answerType = 'spoken';
       } else if (testData?.answer_type === 'selection' || testData?.test_subtype === 'BASIC_ENGLISH_SELECTION_EXAM' || String(testData?.shell_code || '').toUpperCase().includes('1BSC-B')) {
         answerType = 'selection';
+      } else if (isStrictRemedialMode() && isVocabularyTest(testData)) {
+        // Strictly spoken remedial applies ONLY to Vocabulary classes; non-vocab classes preserve their locked module.
+        answerType = 'spoken';
       }
       const questionText = snap?.question_text || snap?.questionText || snap?.question || snap?.text || snap?.soal || snap?.indonesia || row.question_text_snapshot || (typeof row.question_snapshot === 'string' ? row.question_snapshot : '') || 'Question text unavailable';
       // Extract Theme (Name + Code), Topic, Category, and Type for 4 corners
@@ -3209,7 +3239,9 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
       // Strict Take-Home Remedial Mode: 5s Words / 10s Phrases hard per-question timer
       clearStrictRemedialTimers();
       if (isStrictRemedialMode() && isTestActive) {
-        const strictSec = isPhraseRow ? 10 : 5;
+        const dynWordsPace = Math.max(1, Number(testData?.remedial_config?.wordsRemedialPace) || 5);
+        const dynPhrasesPace = Math.max(1, Number(testData?.remedial_config?.phrasesRemedialPace) || 10);
+        const strictSec = isPhraseRow ? dynPhrasesPace : dynWordsPace;
         window._strictRemedialQuestionSeconds = strictSec;
         const timerEl = document.getElementById('timer-display');
         const timerBox = document.getElementById('test-timer');
@@ -4516,8 +4548,9 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
              if (typeof snap === 'string') {
                try { snap = JSON.parse(snap); } catch { snap = {}; }
              }
-             const sessAnsweringMode = testData?.payload?.test_session?.answering_mode;
-             const sessModes = testData?.payload?.test_session?.answering_modes;
+             const activeSess4525 = resolveActiveTestSession(testData, session?.student_id || session?.id);
+             const sessAnsweringMode = activeSess4525?.answering_mode;
+             const sessModes = activeSess4525?.answering_modes;
              const isPhraseRow = (row?.category || snap?.category || '').toLowerCase() === 'phrases' ||
                                  /phrase/i.test(row?.topics?.name || snap?.topic || '') ||
                                  /phrase/i.test(snap?.section_label || '') ||

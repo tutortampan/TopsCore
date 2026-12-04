@@ -2308,30 +2308,110 @@ export function formatTestTitleHtml(test) {
 export function detectClassDiscipline(classObjOrName) {
   if (!classObjOrName) return 'GENERAL';
   const name = typeof classObjOrName === 'string' ? classObjOrName : (classObjOrName.name || '');
-  const code = typeof classObjOrName === 'object' ? (classObjOrName.code || '') : '';
+  const code = typeof classObjOrName === 'string' ? classObjOrName : (classObjOrName.code || '');
 
-  if (/\b(vocab|vocabulary)\b/i.test(name) || /-(?:[0-9]*VCB|VOCAB)\b/i.test(code)) {
+  if (/\b(vocab|vocabulary)\b/i.test(name) || /-[0-9]*(?:VCB|VOCAB)\b/i.test(code)) {
     return 'VOCABULARY';
   }
-  if (/\b(basic\s*english|basic)\b/i.test(name) || /-(?:[0-9]*BAS|BASIC|BSC)\b/i.test(code)) {
+  if (/\b(basic\s*english|basic)\b/i.test(name) || /-[0-9]*(?:BAS|BASIC|BSC)\b/i.test(code)) {
     return 'BASIC_ENGLISH';
   }
-  if (/\b(speaking|public\s*speaking)\b/i.test(name) || /-(?:[0-9]*SPK|SPEAK)\b/i.test(code)) {
+  if (/\b(speaking|public\s*speaking)\b/i.test(name) || /-[0-9]*(?:SPK|SPEAK)\b/i.test(code)) {
     return 'SPEAKING';
   }
-  if (/\b(storytelling|story)\b/i.test(name) || /-(?:[0-9]*STT|STORY)\b/i.test(code)) {
+  if (/\b(storytelling|story)\b/i.test(name) || /-[0-9]*(?:STT|STORY)\b/i.test(code)) {
     return 'STORYTELLING';
   }
-  if (/\bgrammar\s*for\s*speaking\b/i.test(name) || /-(?:[0-9]*GFS|GFORS)\b/i.test(code)) {
+  if (/\bgrammar\s*for\s*speaking\b/i.test(name) || /-[0-9]*(?:GFS|GFORS)\b/i.test(code)) {
     return 'GFS';
   }
-  if (/\bpronunciation\b/i.test(name) || /-(?:[0-9]*PRN|PRON|PRONC)\b/i.test(code)) {
+  if (/\bpronunciation\b/i.test(name) || /-[0-9]*(?:PRN|PRON|PRONC)\b/i.test(code)) {
     return 'PRONUNCIATION';
   }
-  if (/\bgrammar\b/i.test(name) || /-(?:[0-9]*GRM|GRAM|GRMMR)\b/i.test(code)) {
+  if (/\bgrammar\b/i.test(name) || /-[0-9]*(?:GRM|GRAM|GRMMR)\b/i.test(code)) {
     return 'GRAMMAR';
   }
   return 'GENERAL';
+}
+
+/**
+ * Canonical SSOT Exam Slot Resolver for CBT tests -> Gradebook / Tutor Desk / Sheets slots.
+ * Supports all TopsCore disciplines including Storytelling (STT), Vocabulary (VCB),
+ * Grammar (GRM), Speaking (SPK), Basic English (BSC), GFS, and Pronunciation (PRN).
+ *
+ * @param {Object} testObj - Test metadata (or attempt-joined test object)
+ * @param {string} targetDiscipline - e.g. 'VOCABULARY', 'STORYTELLING', 'STT', 'BASIC', 'GRAMMAR', 'SPEAKING', 'GFS', 'PRONUNCIATION'
+ * @param {number|null} [targetStepLevel=null] - Optional Step Level (1, 2, 3) to prevent cross-level leakage
+ * @param {Object} [options={}] - Optional overrides: { themeCode, levelNumber }
+ * @returns {'PT'|'EX1'|'EX2'|'EX3'|'EX4'|null}
+ */
+export function resolveExamSlotFromTest(testObj, targetDiscipline, targetStepLevel = null, options = {}) {
+  if (!testObj) return null;
+
+  const normDisc = (d) => {
+    const u = String(d || '').toUpperCase().trim();
+    if (u === 'BASIC' || u === 'BASIC_ENGLISH' || u === 'BSC') return 'BASIC_ENGLISH';
+    if (u === 'STT' || u === 'STORY' || u === 'STORYTELLING') return 'STORYTELLING';
+    if (u === 'VCB' || u === 'VOCAB' || u === 'VOCABULARY') return 'VOCABULARY';
+    if (u === 'GRM' || u === 'GRAM' || u === 'GRAMMAR') return 'GRAMMAR';
+    if (u === 'SPK' || u === 'SPEAK' || u === 'SPEAKING') return 'SPEAKING';
+    if (u === 'PRN' || u === 'PRON' || u === 'PRONUNCIATION') return 'PRONUNCIATION';
+    if (u === 'GFS') return 'GFS';
+    return detectClassDiscipline(u);
+  };
+
+  const wantDisc = normDisc(targetDiscipline);
+  const shell = String(testObj.shell_code || testObj.test_shell_code || '').toUpperCase();
+  const title = String(testObj.title || testObj.test_title || '').toUpperCase();
+  const className = String(testObj.classes?.name || '').toUpperCase();
+  const classCode = String(testObj.classes?.code || '').toUpperCase();
+  const tType = String(testObj.test_type || '').toUpperCase();
+  const tSub = String(testObj.test_subtype || '').toUpperCase();
+  const tCat = String(testObj.category || '').toUpperCase();
+  const themeCode = String(options.themeCode || testObj.theme_code || testObj.payload?.theme_code || '').toUpperCase();
+
+  // Exclude formative tasks/quizzes from exam slots
+  if (tType === 'QUIZ' || /-TASK\b/.test(shell) || /\bTASK\b/.test(title)) {
+    return null;
+  }
+
+  const isPreTest = shell.includes('PT') || title.includes('PLACEMENT') || title.includes('PRE-TEST') || title.includes('PRETEST') || tType === 'DIAGNOSTIC' || tCat === 'DIAGNOSTIC';
+  const isExam = isPreTest || tType === 'EXAM' || tSub === 'EXAM' || tSub.includes('EXAM') || tCat === 'EXAM' || /\b(EXAM|MID|FINAL|EVALUATION)\b/.test(title) || /-(?:EX[1-4]|EXAM|[A-D]-EXAM)\b/.test(shell);
+  if (!isExam) return null;
+
+  // Match discipline (checks both class metadata and test shell_code/title, including STT)
+  const testDisc = detectClassDiscipline({
+    name: `${className} ${title}`,
+    code: `${classCode} ${shell}`
+  });
+  if (wantDisc && wantDisc !== 'GENERAL' && testDisc !== wantDisc) {
+    return null;
+  }
+
+  // Strict Step Level guard when targetStepLevel is provided
+  if (targetStepLevel != null && Number(targetStepLevel) > 0) {
+    let detectedLevel = options.levelNumber != null ? Number(options.levelNumber) : null;
+    if (detectedLevel == null || isNaN(detectedLevel)) {
+      const lvlMatch = `${classCode} ${shell} ${className} ${title}`.match(/(?:CAMP-|CMP-|STEP\s*|LEVEL\s*|LVL\s*)([1-3])(?:[A-Z]{2,6}|-|\b)|\b([1-3])(?:ST|ND|RD)\b/);
+      if (lvlMatch) detectedLevel = Number(lvlMatch[1] || lvlMatch[2]);
+    }
+    if (detectedLevel != null && !isNaN(detectedLevel) && detectedLevel !== Number(targetStepLevel)) {
+      return null;
+    }
+  }
+
+  if (isPreTest) return 'PT';
+
+  const combined = `${themeCode} ${shell} ${title}`;
+  if (/\b(EX4|EXAM\s*4|T4|TH4|THEME\s*4|W4|WEEK\s*4)\b/.test(combined) || /-(?:EX4|D-EXAM)\b|EX4|T4|W4/.test(shell) || themeCode === 'D') return 'EX4';
+  if (/\b(EX3|EXAM\s*3|T3|TH3|THEME\s*3|W3|WEEK\s*3)\b/.test(combined) || /-(?:EX3|C-EXAM)\b|EX3|T3|W3/.test(shell) || themeCode === 'C') return 'EX3';
+  if (/\b(EX2|EXAM\s*2|FINAL|100\s*QUESTIONS?|SELECTION|T2|TH2|THEME\s*2|U2|W2|WEEK\s*2)\b/.test(combined) || /-(?:EX2|B-EXAM)\b|EX2|T2|U2|W2|FINAL|BSC-B-EXAM|BAS-B-EXAM/.test(shell) || themeCode === 'B') return 'EX2';
+  if (/\b(EX1|EXAM\s*1|MID|TELL\s*ME\s*WHAT\s*YOU\s*SEE|T1|TH1|THEME\s*1|U1|W1|WEEK\s*1)\b/.test(combined) || /-(?:EX1|A-EXAM)\b|EX1|T1|U1|W1|MID|BSC-A-EXAM|BAS-A-EXAM/.test(shell) || themeCode === 'A') return 'EX1';
+
+  const ord = Number(testObj.display_order);
+  if (ord >= 1 && ord <= 4) return `EX${ord}`;
+
+  return null;
 }
 
 /**
@@ -2346,8 +2426,8 @@ export function isVocabularyClass(classObjOrName) {
 /**
  * Strict boolean guard: is this class evaluated manually by tutors rather than online TopsCore CBT tests?
  * - All Speaking, Storytelling, Grammar, GFS, Pronunciation classes are MANUAL
- * - Vocabulary 1st Step (Vocab 1) is MANUAL (weekly word deposits W1..W4 + PT)
- * - Vocabulary 2nd & 3rd Step + Non-level Vocab + Basic English are CBT
+ * - Vocabulary 1st & 2nd Step (Vocab 1 & 2) are MANUAL
+ * - Vocabulary 3rd Step + Non-level Vocab + Basic English are CBT / SYSTEM
  * @param {Object|string} classObjOrName
  * @returns {boolean}
  */
@@ -2358,11 +2438,10 @@ export function isManualEvaluationClass(classObjOrName) {
 
   const name = typeof classObjOrName === 'string' ? classObjOrName : (classObjOrName.name || '');
   const code = typeof classObjOrName === 'object' ? (classObjOrName.code || '') : '';
-  
+
   if (discipline === 'VOCABULARY') {
-    // Vocab 1st Step is Manual per official curriculum rules
-    const isLevel1 = /\b1st\b|level\s*1|-1(?:VCB|VOCAB)/i.test(name) || /-1(?:VCB|VOCAB)/i.test(code);
-    return isLevel1;
+    // Vocab 1st & 2nd Step are Manual; 3rd Step & Non-level TOP Vocab are System/CBT
+    return /\b(1st|2nd)\b|level\s*[12]|-[12](?:VCB|VOCAB)/i.test(name) || /-[12](?:VCB|VOCAB)/i.test(code);
   }
 
   return true;
@@ -2594,5 +2673,46 @@ export {
   calculateSpeakingTutorScore,
   generateStudentCertificateTranscript
 } from './admin/exam-rules-engine.js';
+
+/**
+ * Component-specific Certificate Predicate SSOT (per CEC LEMBAR NILAI EXAM):
+ * - SPEAKING: 0–25 point scale (<=5 LESS, <=10 ENOUGH, <=15 GOOD, <=20 VERY GOOD, <=25 EXCELLENT)
+ * - PRONUNCIATION: 0–100% scale with <=95 VERY GOOD, 96–100 EXCELLENT
+ * - PRACTICE / VOCABULARY / GRAMMAR / FINAL: 0–100% scale (<=60 LESS, <=70 ENOUGH, <=80 GOOD, <=90 VERY GOOD, <=100 EXCELLENT)
+ */
+export function getCertificateComponentPredicate(value, componentType = 'GENERAL') {
+  const num = Number(value);
+  if (value === null || value === undefined || value === '' || isNaN(num)) return '—';
+  const t = String(componentType || 'GENERAL').toUpperCase();
+  if (t === 'SPEAKING') {
+    if (num <= 5) return 'LESS';
+    if (num <= 10) return 'ENOUGH';
+    if (num <= 15) return 'GOOD';
+    if (num <= 20) return 'VERY GOOD';
+    return 'EXCELLENT';
+  }
+  if (t === 'PRONUNCIATION') {
+    if (num <= 60) return 'LESS';
+    if (num <= 70) return 'ENOUGH';
+    if (num <= 80) return 'GOOD';
+    if (num <= 95) return 'VERY GOOD';
+    return 'EXCELLENT';
+  }
+  if (num <= 60) return 'LESS';
+  if (num <= 70) return 'ENOUGH';
+  if (num <= 80) return 'GOOD';
+  if (num <= 90) return 'VERY GOOD';
+  return 'EXCELLENT';
+}
+
+export function getCertificatePredicateColor(predicate) {
+  const p = String(predicate || '').toUpperCase().trim();
+  if (p === 'EXCELLENT') return 'var(--grade-a, #22c55e)';
+  if (p === 'VERY GOOD') return 'var(--grade-b, #95ff00)';
+  if (p === 'GOOD') return 'var(--grade-c, #facc15)';
+  if (p === 'ENOUGH') return 'var(--grade-d, #ff8c00)';
+  if (p === 'LESS') return 'var(--grade-e, #ef4444)';
+  return '#94a3b8';
+}
 
 

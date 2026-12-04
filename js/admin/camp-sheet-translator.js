@@ -1,0 +1,1459 @@
+/**
+ * TopsCore LMS — Camp Sheet Translator (Parser & Exporter)
+ * Bidirectional translator for LEMBAR_PENILAIAN_CAMP_XXX.xlsx <-> TopsCore Gradebook.
+ * Supports Camp 130-134+ multi-block layouts, normalizes Excel date-formatted MIN/MAX
+ * headers (e.g. 46167 -> "5/25", "2026-08-15" -> "8/15") and header typos.
+ */
+
+const SUBJECT_CODE_MAP = {
+  1: {
+    VOCABULARY: 'CAMP-1VOCAB',
+    GRAMMAR: 'CAMP-1GRAMMAR',
+    'BASIC ENGLISH': 'CAMP-1BASIC',
+    SPEAKING: 'CAMP-1SPEAK'
+  },
+  2: {
+    VOCABULARY: 'CAMP-2VOCAB',
+    GRAMMAR: 'CAMP-2GRAMMAR',
+    GFS: 'CAMP-2GFS',
+    SPEAKING: 'CAMP-2SPEAK'
+  },
+  3: {
+    VOCABULARY: 'CAMP-3VOCAB',
+    GRAMMAR: 'CAMP-3GRAMMAR',
+    PRONUNCIATION: 'CAMP-3PRON',
+    SPEAKING: 'CAMP-3SPEAK'
+  }
+};
+
+const SUBJECT_PREFIX_MAP = {
+  VOCABULARY: 'Vocab',
+  GRAMMAR: 'Grammar',
+  'BASIC ENGLISH': 'Basic',
+  GFS: 'GFS',
+  PRONUNCIATION: 'Pronunciation',
+  SPEAKING: 'Speaking'
+};
+
+export function normalizeHeaderText(val) {
+  return String(val ?? '')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .toUpperCase()
+    .replace(/PRONOUNCIATION/g, 'PRONUNCIATION')
+    .replace(/VOCABULLARY/g, 'VOCABULARY')
+    .replace(/CONPREHENSION/g, 'COMPREHENSION');
+}
+
+export function normalizeMinMaxToken(val) {
+  if (val == null || val === '') return '';
+  if (typeof val === 'number' && val > 40000 && val < 60000) {
+    // Excel serial date accidentally auto-formatted from "M/D" (e.g. 5/25 -> 46167)
+    const utcMs = Math.round((val - 25569) * 86400 * 1000);
+    const d = new Date(utcMs);
+    return `${d.getUTCMonth() + 1}/${d.getUTCDate()}`;
+  }
+  const s = String(val).replace(/\s+/g, '').trim();
+  const isoMatch = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+  if (isoMatch) {
+    return `${parseInt(isoMatch[2], 10)}/${parseInt(isoMatch[3], 10)}`;
+  }
+  return s;
+}
+
+export function normalizeNis(val) {
+  return String(val ?? '').replace(/[^a-zA-Z0-9]/g, '').trim();
+}
+
+export function normalizeStudentName(val) {
+  return String(val ?? '')
+    .replace(/\(.*?\)/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .toUpperCase();
+}
+
+function parseNumericScore(val) {
+  if (val == null || val === '') return null;
+  if (typeof val === 'number') return Number.isFinite(val) ? val : null;
+  const s = String(val).trim();
+  if (!s || /^(-|—|#N\/A|#REF!|#DIV\/0!|#VALUE!)$/i.test(s)) return null;
+  const num = Number(s.replace(/,/g, '.'));
+  return Number.isFinite(num) ? num : null;
+}
+
+function canonicalSubjectName(raw) {
+  const norm = normalizeHeaderText(raw);
+  if (!norm) return null;
+  if (norm.includes('VOCAB')) return 'VOCABULARY';
+  if (norm.includes('GRAMMAR')) return 'GRAMMAR';
+  if (norm.includes('BASIC')) return 'BASIC ENGLISH';
+  if (norm === 'GFS' || norm.includes('GRAMMAR FOR SPEAKING')) return 'GFS';
+  if (norm.includes('PRONUNCIATION')) return 'PRONUNCIATION';
+  if (norm.includes('SPEAKING')) return 'SPEAKING';
+  return null;
+}
+
+function canonicalSlotKey(subjName, rawSub) {
+  const s = normalizeHeaderText(rawSub);
+  if (!s) return null;
+  if (s === 'PT' || s === 'PRE-TEST' || s === 'PRETEST') return 'PT';
+  if (s === 'PRACTICE' || s === 'PRAC') return 'PRAC';
+  if (s === '1' || s === 'EX1' || s === 'EX-1' || s === 'W1' || s === 'U1') return 'EX1';
+  if (s === '2' || s === 'EX2' || s === 'EX-2' || s === 'W2' || s === 'U2') return 'EX2';
+  if (s === '3' || s === 'EX3' || s === 'EX-3' || s === 'W3' || s === 'U3') return 'EX3';
+  if (s === '4' || s === 'EX4' || s === 'EX-4' || s === 'W4') return 'EX4';
+  return null;
+}
+
+function findSheetByPatterns(wb, patterns) {
+  const names = wb?.SheetNames || [];
+  for (const pat of patterns) {
+    const found = names.find(n => pat.test(normalizeHeaderText(n)));
+    if (found) return found;
+  }
+  return null;
+}
+
+function parseDatabaseSheet(rows) {
+  const out = [];
+  let hdrIdx = -1;
+  for (let i = 0; i < Math.min(rows.length, 15); i++) {
+    const normRow = rows[i].map(normalizeHeaderText);
+    if (normRow.includes('NIS') && normRow.some(c => c.includes('NAMA'))) {
+      hdrIdx = i;
+      break;
+    }
+  }
+  if (hdrIdx < 0) return out;
+  const hdr = rows[hdrIdx].map(normalizeHeaderText);
+  const nisCol = hdr.indexOf('NIS');
+  const nameCol = hdr.findIndex(c => c.includes('NAMA'));
+  const tutorCol = hdr.findIndex(c => c === 'TUTOR');
+  const phoneCol = hdr.findIndex(c => c.includes('WHATSAPP') || c.includes('HP') || c.includes('PHONE'));
+  const progCol = hdr.findIndex(c => c === 'PROGRAM');
+
+  for (let i = hdrIdx + 1; i < rows.length; i++) {
+    const r = rows[i];
+    const nis = normalizeNis(r[nisCol]);
+    const name = String(r[nameCol] ?? '').trim();
+    if (!name || /^#N\/A$/i.test(name)) continue;
+    out.push({
+      nis,
+      name,
+      normName: normalizeStudentName(name),
+      tutor: tutorCol >= 0 ? String(r[tutorCol] ?? '').trim() : '',
+      phone: phoneCol >= 0 ? String(r[phoneCol] ?? '').trim() : '',
+      program: progCol >= 0 ? String(r[progCol] ?? '').trim() : ''
+    });
+  }
+  return out;
+}
+
+function parseNilaiTutorMateriSheet(rows) {
+  const stepGrades = [];
+  const warnings = [];
+  let currentStep = null;
+
+  for (let i = 0; i < rows.length; i++) {
+    const row = rows[i];
+    const rowJoined = row.slice(0, 5).map(normalizeHeaderText).join(' ');
+    const stepMatch = rowJoined.match(/\b(1ST|2ND|3RD)\s*STEP\b/);
+    if (stepMatch) {
+      currentStep = stepMatch[1] === '1ST' ? 1 : (stepMatch[1] === '2ND' ? 2 : 3);
+      continue;
+    }
+
+    const normRow = row.map(normalizeHeaderText);
+    const hasNameCol = normRow.some(c => c === 'NAMA' || c === 'NAMA PESERTA');
+    const hasNisCol = normRow.some(c => c === 'NIS' || c === 'NO. INDUK');
+    if (!hasNameCol || !hasNisCol) continue;
+
+    // Found a step block header row!
+    const step = currentStep || 1;
+    const nisCol = normRow.findIndex(c => c === 'NIS' || c === 'NO. INDUK');
+    const nameCol = normRow.findIndex(c => c === 'NAMA' || c === 'NAMA PESERTA');
+    const subRow = rows[i + 1] || [];
+    const minMaxRow = rows[i + 2] || [];
+
+    // Forward-fill subject group headers across merged cells
+    const colSpecs = [];
+    let activeSubj = null;
+    const maxCols = Math.max(row.length, subRow.length);
+    for (let c = Math.max(nisCol, nameCol) + 1; c < maxCols; c++) {
+      const topNorm = normalizeHeaderText(row[c]);
+      if (topNorm === 'TOTAL') {
+        activeSubj = null;
+        continue;
+      }
+      const detectedSubj = canonicalSubjectName(row[c]);
+      if (detectedSubj) activeSubj = detectedSubj;
+      if (!activeSubj) continue;
+
+      const slotKey = canonicalSlotKey(activeSubj, subRow[c]);
+      if (!slotKey) continue;
+
+      const subjectCode = SUBJECT_CODE_MAP[step]?.[activeSubj];
+      const prefix = SUBJECT_PREFIX_MAP[activeSubj];
+      if (!subjectCode || !prefix) continue;
+
+      const minMaxText = normalizeMinMaxToken(minMaxRow[c]);
+      let targetMax = null;
+      if (minMaxText.includes('/')) {
+        const parts = minMaxText.split('/');
+        targetMax = parseNumericScore(parts[1]);
+      } else if (minMaxText.includes('-')) {
+        const parts = minMaxText.split('-');
+        targetMax = parseNumericScore(parts[1]);
+      } else {
+        targetMax = parseNumericScore(minMaxText);
+      }
+
+      colSpecs.push({
+        colIndex: c,
+        subjName: activeSubj,
+        subjectCode,
+        slotKey,
+        colLabel: `${prefix} ${slotKey === 'PRAC' ? 'Practice' : slotKey}`,
+        minMaxText,
+        targetMax
+      });
+    }
+
+    // Determine where student rows start (skip subRow and optional minMaxRow)
+    let dataStart = i + 2;
+    const checkMinMax = (rows[i + 2] || []).slice(0, 3).every(v => String(v ?? '').trim() === '');
+    if (checkMinMax) dataStart = i + 3;
+
+    for (let rIdx = dataStart; rIdx < rows.length; rIdx++) {
+      const dr = rows[rIdx];
+      const probe = dr.slice(0, 5).map(normalizeHeaderText).join(' ');
+      if (/\b(1ST|2ND|3RD)\s*STEP\b/.test(probe)) {
+        i = rIdx - 1;
+        break;
+      }
+      const nis = normalizeNis(dr[nisCol]);
+      const name = String(dr[nameCol] ?? '').trim();
+      if (!name || /^#N\/A$/i.test(name)) {
+        // Stop if we hit 3 consecutive empty rows
+        if (rIdx + 2 < rows.length && !rows[rIdx + 1]?.[nameCol] && !rows[rIdx + 2]?.[nameCol]) {
+          i = rIdx;
+          break;
+        }
+        continue;
+      }
+
+      const entries = [];
+      for (const spec of colSpecs) {
+        const score = parseNumericScore(dr[spec.colIndex]);
+        if (score == null) continue;
+        entries.push({
+          stepLevel: step,
+          subjName: spec.subjName,
+          subjectCode: spec.subjectCode,
+          slotKey: spec.slotKey,
+          colLabel: spec.colLabel,
+          rawScore: score,
+          targetMax: spec.targetMax
+        });
+      }
+      if (entries.length > 0) {
+        stepGrades.push({
+          stepLevel: step,
+          nis,
+          name,
+          normName: normalizeStudentName(name),
+          entries
+        });
+      }
+      if (rIdx === rows.length - 1) i = rIdx;
+    }
+  }
+
+  return { stepGrades, warnings };
+}
+
+function parseFinalExamSheet(rows) {
+  const out = [];
+  let hdrIdx = -1;
+  for (let i = 0; i < Math.min(rows.length, 15); i++) {
+    const normRow = rows[i].map(normalizeHeaderText);
+    if (normRow.includes('NIS') && normRow.some(c => c.includes('NAMA'))) {
+      hdrIdx = i;
+      break;
+    }
+  }
+  if (hdrIdx < 0) return out;
+
+  const hdr = rows[hdrIdx].map(normalizeHeaderText);
+  const nisCol = hdr.indexOf('NIS');
+  const nameCol = hdr.findIndex(c => c.includes('NAMA'));
+  const examinerCol = hdr.findIndex(c => c.includes('PENGUJI'));
+  const repeatCol = hdr.findIndex(c => c.includes('MENGULANG'));
+
+  // Fluency/Pronunciation/Grammar appear twice: first for Examiner, second for Tutor
+  const fluencyCols = hdr.reduce((acc, c, idx) => (c === 'FLUENCY' ? [...acc, idx] : acc), []);
+  const pronCols = hdr.reduce((acc, c, idx) => (c === 'PRONUNCIATION' ? [...acc, idx] : acc), []);
+  const grammarCols = hdr.reduce((acc, c, idx) => (c === 'GRAMMAR' ? [...acc, idx] : acc), []);
+  const ideaCol = hdr.findIndex(c => c === 'IDEA');
+  const compCol = hdr.findIndex(c => c === 'COMPREHENSION');
+  const pracCol = hdr.findIndex(c => c === 'NILAI PRACTICE');
+  const finalPracCol = hdr.findIndex(c => c === 'FINAL SCORE PRACTICE');
+
+  const startRow = (rows[hdrIdx + 1] || []).slice(0, 2).every(v => String(v ?? '').trim() === '') ? hdrIdx + 2 : hdrIdx + 1;
+  for (let i = startRow; i < rows.length; i++) {
+    const r = rows[i];
+    const nis = normalizeNis(r[nisCol]);
+    const name = String(r[nameCol] ?? '').trim();
+    if (!name || /^#N\/A$/i.test(name)) continue;
+
+    const examinerName = examinerCol >= 0 ? String(r[examinerCol] ?? '').trim() : '';
+    const repeatNote = repeatCol >= 0 ? String(r[repeatCol] ?? '').trim() : '';
+    const exFlu = fluencyCols[0] != null ? parseNumericScore(r[fluencyCols[0]]) : null;
+    const exPron = pronCols[0] != null ? parseNumericScore(r[pronCols[0]]) : null;
+    const exIdea = ideaCol >= 0 ? parseNumericScore(r[ideaCol]) : null;
+    const exGram = grammarCols[0] != null ? parseNumericScore(r[grammarCols[0]]) : null;
+    const tuFlu = fluencyCols[1] != null ? parseNumericScore(r[fluencyCols[1]]) : null;
+    const tuPron = pronCols[1] != null ? parseNumericScore(r[pronCols[1]]) : null;
+    const tuGram = grammarCols[1] != null ? parseNumericScore(r[grammarCols[1]]) : null;
+    const tuComp = compCol >= 0 ? parseNumericScore(r[compCol]) : null;
+    const prac = pracCol >= 0 ? parseNumericScore(r[pracCol]) : null;
+    const finalPrac = finalPracCol >= 0 ? parseNumericScore(r[finalPracCol]) : null;
+
+    const hasAnyScore = [exFlu, exPron, exIdea, exGram, tuFlu, tuPron, tuGram, tuComp, prac, finalPrac].some(v => v != null) || Boolean(examinerName);
+    if (!hasAnyScore) continue;
+
+    out.push({
+      nis,
+      name,
+      normName: normalizeStudentName(name),
+      examiner_name: examinerName || null,
+      repeat_note: repeatNote || null,
+      examiner_fluency: exFlu,
+      examiner_pronunciation: exPron,
+      examiner_idea: exIdea,
+      examiner_grammar: exGram,
+      tutor_fluency: tuFlu,
+      tutor_pronunciation: tuPron,
+      tutor_grammar: tuGram,
+      tutor_comprehension: tuComp,
+      practice_score: prac,
+      final_practice_score: finalPrac
+    });
+  }
+  return out;
+}
+
+export function parseCampWorkbook(wb, XLSXLib) {
+  const sheetNames = wb?.SheetNames || [];
+  const dbSheetName = findSheetByPatterns(wb, [/^DATABASE$/]);
+  const nilaiSheetName = findSheetByPatterns(wb, [/NILAI TUTOR MATERI/]);
+  const examSheetName = findSheetByPatterns(wb, [/LEMBAR NILAI EXAM/]);
+
+  const toRows = (name) => name ? XLSXLib.utils.sheet_to_json(wb.Sheets[name], { header: 1, defval: '' }) : [];
+
+  const databaseRows = parseDatabaseSheet(toRows(dbSheetName));
+  const { stepGrades, warnings } = parseNilaiTutorMateriSheet(toRows(nilaiSheetName));
+  const finalExams = parseFinalExamSheet(toRows(examSheetName));
+
+  // Guess batch number from NIS prefix (e.g. 134012 -> 134)
+  let batchGuess = '';
+  const firstNis = databaseRows[0]?.nis || stepGrades[0]?.nis || finalExams[0]?.nis || '';
+  if (/^\d{6}$/.test(firstNis)) batchGuess = firstNis.slice(0, 3);
+
+  return {
+    meta: {
+      sheetNames,
+      dbSheetName,
+      nilaiSheetName,
+      examSheetName,
+      batchGuess
+    },
+    databaseRows,
+    stepGrades,
+    finalExams,
+    warnings
+  };
+}
+
+export function buildCampWorkbook(students, opts, XLSXLib) {
+  const wb = XLSXLib.utils.book_new();
+  const sorted = [...(students || [])].sort((a, b) => String(a.name || '').localeCompare(String(b.name || '')));
+
+  // 1. DATABASE sheet
+  const dbRows = [['NO', 'NIS', 'Nama Peserta', 'Tutor', 'Nomor Whatsapp', 'Program']];
+  sorted.forEach((s, idx) => {
+    dbRows.push([
+      idx + 1,
+      s.nis || '',
+      s.name || '',
+      s.pic_name || '',
+      s.phone && s.phone !== '—' ? s.phone : '',
+      s.progName || 'Camp'
+    ]);
+  });
+  const wsDb = XLSXLib.utils.aoa_to_sheet(dbRows);
+  XLSXLib.utils.book_append_sheet(wb, wsDb, 'DATABASE');
+
+  // 2. NILAI TUTOR MATERI (1ST, 2ND, 3RD STEP stacked following Camp 134 layout)
+  const nilaiRows = [];
+  const getAcademicScore = (s, step, subjCodes, slotKey) => {
+    const codes = Array.isArray(subjCodes) ? subjCodes : [subjCodes];
+    const slots = slotKey === 'PRAC' ? ['PRAC', 'PRACTICE'] : [slotKey];
+    for (const code of codes) {
+      for (const sl of slots) {
+        const rec = s.academicMap?.get?.(`${step}:${code}:${sl}`);
+        if (rec && rec.raw_score != null) return Number(rec.raw_score);
+      }
+    }
+    return '';
+  };
+
+  const stepConfigs = [
+    {
+      title: '1ST STEP',
+      step: 1,
+      fourthLabel: 'BASIC ENGLISH',
+      fourthCodes: ['BASIC', 'BASIC ENGLISH', 'CAMP-1BASIC'],
+      fourthMinMax: ['60-100', '60-100'],
+      gramMinMax: [25, '8/15', '12/20'],
+      vocabMinMax: [30, '60/90', '120/210', '180/300', '240/450'],
+      speakingSlots: ['PT', 'EX1', 'EX2', 'PRAC'],
+      speakingSubs: ['PT', 1, 2, 'Practice'],
+      speakingMinMax: ['5/25', '10/25', '10/25', '']
+    },
+    {
+      title: '2ND STEP',
+      step: 2,
+      fourthLabel: 'GFS',
+      fourthCodes: ['GFS', 'CAMP-2GFS'],
+      fourthMinMax: ['', ''],
+      gramMinMax: ['10/30', '', '17/30'],
+      vocabMinMax: [50, '75/120', '155/280', '235/440', '315/600'],
+      speakingSlots: ['PT', 'EX1', 'EX2'],
+      speakingSubs: ['PT', 1, 2],
+      speakingMinMax: ['5/25', '12/25', '12/25']
+    },
+    {
+      title: '3RD STEP',
+      step: 3,
+      fourthLabel: 'PRONUNCIATION',
+      fourthCodes: ['PRONUNCIATION', 'CAMP-3PRON'],
+      fourthMinMax: ['10/25', '10/25'],
+      gramMinMax: [15, '', '8/15'],
+      vocabMinMax: ['', '90/150', '215/400', '340/650', '415/800'],
+      speakingSlots: ['EX1', 'EX2', 'EX3'],
+      speakingSubs: [1, 2, 3],
+      speakingMinMax: ['5/25', '5/25', '5/25']
+    }
+  ];
+
+  stepConfigs.forEach((cfg, sIdx) => {
+    if (sIdx > 0) nilaiRows.push([]);
+    nilaiRows.push([cfg.title]);
+    nilaiRows.push(['NO', 'NO. INDUK', 'NAMA', 'VOCABULARY', '', '', '', '', 'GRAMMAR', '', '', cfg.fourthLabel, '', 'SPEAKING']);
+    nilaiRows.push(['', '', '', 'PT', 1, 2, 3, 4, 'PT', 1, 2, 1, 2, ...cfg.speakingSubs]);
+    nilaiRows.push(['', '', '', ...cfg.vocabMinMax, ...cfg.gramMinMax, ...cfg.fourthMinMax, ...cfg.speakingMinMax]);
+
+    sorted.forEach((s, idx) => {
+      const st = cfg.step;
+      nilaiRows.push([
+        idx + 1,
+        s.nis || '',
+        s.name || '',
+        getAcademicScore(s, st, ['VOCABULARY', `CAMP-${st}VOCAB`], 'PT'),
+        getAcademicScore(s, st, ['VOCABULARY', `CAMP-${st}VOCAB`], 'EX1'),
+        getAcademicScore(s, st, ['VOCABULARY', `CAMP-${st}VOCAB`], 'EX2'),
+        getAcademicScore(s, st, ['VOCABULARY', `CAMP-${st}VOCAB`], 'EX3'),
+        getAcademicScore(s, st, ['VOCABULARY', `CAMP-${st}VOCAB`], 'EX4'),
+        getAcademicScore(s, st, ['GRAMMAR', `CAMP-${st}GRAMMAR`], 'PT'),
+        getAcademicScore(s, st, ['GRAMMAR', `CAMP-${st}GRAMMAR`], 'EX1'),
+        getAcademicScore(s, st, ['GRAMMAR', `CAMP-${st}GRAMMAR`], 'EX2'),
+        getAcademicScore(s, st, cfg.fourthCodes, 'EX1'),
+        getAcademicScore(s, st, cfg.fourthCodes, 'EX2'),
+        ...cfg.speakingSlots.map(slot => getAcademicScore(s, st, ['SPEAKING', `CAMP-${st}SPEAK`], slot))
+      ]);
+    });
+  });
+
+  const wsNilai = XLSXLib.utils.aoa_to_sheet(nilaiRows);
+  XLSXLib.utils.book_append_sheet(wb, wsNilai, 'NILAI TUTOR MATERI');
+
+  // 3. LEMBAR NILAI EXAM
+  const examRows = [
+    ['PENILAIAN FINAL EXAM CAMP'],
+    ['', '', '', 'EXAMINER', '', '', '', '', '', 'TUTOR SPEAKING'],
+    ['NIS', 'NAMA', 'PENGUJI', 'MENGULANG/ TIDAK', 'FLUENCY', 'PRONUNCIATION', 'IDEA', 'GRAMMAR', 'TOTAL NILAI', 'FLUENCY', 'PRONUNCIATION', 'GRAMMAR', 'COMPREHENSION', 'TOTAL NILAI TUTOR', 'NILAI PRACTICE', 'FINAL SCORE PRACTICE'],
+    ['', '', '', '', '1 - 25 POINT', '1 - 25 POINT', '1 - 25 POINT', '1 - 25 POINT', '', '1 - 25 POINT', '1 - 25 POINT', '1 - 25 POINT', '1 - 25 POINT', '', '', '']
+  ];
+  sorted.forEach((s) => {
+    const fe = s.finalExam || {};
+    const exTotal = [fe.examiner_fluency, fe.examiner_pronunciation, fe.examiner_idea, fe.examiner_grammar]
+      .reduce((sum, v) => sum + (Number(v) || 0), 0);
+    const tuTotal = [fe.tutor_fluency, fe.tutor_pronunciation, fe.tutor_grammar, fe.tutor_comprehension]
+      .reduce((sum, v) => sum + (Number(v) || 0), 0);
+    examRows.push([
+      s.nis || '',
+      s.name || '',
+      fe.examiner_name || '',
+      s.is_repeat ? (s.original_batch_name ? `Repeat (${s.original_batch_name})` : 'Repeat') : '',
+      fe.examiner_fluency ?? '',
+      fe.examiner_pronunciation ?? '',
+      fe.examiner_idea ?? '',
+      fe.examiner_grammar ?? '',
+      exTotal || '',
+      fe.tutor_fluency ?? '',
+      fe.tutor_pronunciation ?? '',
+      fe.tutor_grammar ?? '',
+      fe.tutor_comprehension ?? '',
+      tuTotal || '',
+      fe.practice_score ?? '',
+      fe.final_practice_score ?? ''
+    ]);
+  });
+  const wsExam = XLSXLib.utils.aoa_to_sheet(examRows);
+  XLSXLib.utils.book_append_sheet(wb, wsExam, 'LEMBAR NILAI EXAM');
+
+  return wb;
+}
+
+function isStudentInactiveRecord(s) {
+  return s?.is_active === false || String(s?.program_status || '').toUpperCase() === 'INACTIVE';
+}
+
+function matchStudents(parsed, students, currentBatchId = '') {
+  const byNis = new Map();
+  const byNameInBatch = new Map();
+  const byNameCrossBatch = new Map();
+
+  const isInBatch = (s) => !currentBatchId || s.batch_id === currentBatchId || s.original_batch_id === currentBatchId;
+  // Priority: active in-batch -> inactive in-batch -> active cross-batch/repeat -> inactive cross-batch
+  const ordered = [...(students || [])].sort((a, b) => {
+    const aRank = (isInBatch(a) ? 0 : 2) + (isStudentInactiveRecord(a) ? 1 : 0);
+    const bRank = (isInBatch(b) ? 0 : 2) + (isStudentInactiveRecord(b) ? 1 : 0);
+    return aRank - bRank;
+  });
+
+  ordered.forEach(s => {
+    const nis = normalizeNis(s.nis);
+    if (nis && !byNis.has(nis)) byNis.set(nis, s);
+    const nm = normalizeStudentName(s.name);
+    if (nm) {
+      if (isInBatch(s) && !byNameInBatch.has(nm)) byNameInBatch.set(nm, s);
+      if (!byNameCrossBatch.has(nm)) byNameCrossBatch.set(nm, s);
+    }
+  });
+
+  const findMatch = (nis, normName) => {
+    if (nis && byNis.has(nis)) return byNis.get(nis);
+    if (normName && byNameInBatch.has(normName)) return byNameInBatch.get(normName);
+    if (normName && byNameCrossBatch.has(normName)) return byNameCrossBatch.get(normName);
+    return null;
+  };
+
+  const matchedStepRows = [];
+  const matchedInactiveNames = new Set();
+  const matchedRepeatNames = new Set();
+  const unmatchedNames = new Set();
+  const recordMatchMeta = (stu) => {
+    const label = `${stu.name}${stu.nis ? ` (${stu.nis})` : ''}`;
+    if (currentBatchId && stu.batch_id && stu.batch_id !== currentBatchId) {
+      matchedRepeatNames.add(`${label}${stu.batchName ? ` -> ${stu.batchName}` : ''}`);
+    } else if (isStudentInactiveRecord(stu)) {
+      matchedInactiveNames.add(label);
+    }
+  };
+
+  parsed.stepGrades.forEach(row => {
+    const stu = findMatch(row.nis, row.normName);
+    if (stu) {
+      matchedStepRows.push({ student: stu, ...row });
+      recordMatchMeta(stu);
+    } else {
+      unmatchedNames.add(`${row.name}${row.nis ? ` (${row.nis})` : ''}`);
+    }
+  });
+
+  const matchedExamRows = [];
+  parsed.finalExams.forEach(row => {
+    const stu = findMatch(row.nis, row.normName);
+    if (stu) {
+      matchedExamRows.push({ student: stu, ...row });
+      recordMatchMeta(stu);
+    } else {
+      unmatchedNames.add(`${row.name}${row.nis ? ` (${row.nis})` : ''}`);
+    }
+  });
+
+  return {
+    matchedStepRows,
+    matchedExamRows,
+    matchedInactiveList: [...matchedInactiveNames],
+    matchedRepeatList: [...matchedRepeatNames],
+    unmatchedList: [...unmatchedNames]
+  };
+}
+
+const CAMP_SHEET_LINKS_SETTING_KEY = 'camp_batch_sheet_links';
+let _sheetLinksCache = null;
+
+export function extractGoogleSheetId(urlOrId) {
+  const s = String(urlOrId || '').trim();
+  if (!s) return '';
+  const m = s.match(/\/spreadsheets\/d\/([a-zA-Z0-9-_]+)/);
+  if (m) return m[1];
+  if (/^[a-zA-Z0-9-_]{20,}$/.test(s)) return s;
+  return '';
+}
+
+export async function loadCampBatchSheetLinks(sb, force = false) {
+  if (_sheetLinksCache && !force) return _sheetLinksCache;
+  if (!sb) return {};
+  try {
+    const { data, error } = await sb
+      .from('site_settings')
+      .select('key, value')
+      .eq('key', CAMP_SHEET_LINKS_SETTING_KEY)
+      .maybeSingle();
+    if (error) throw error;
+    const parsed = data?.value ? (typeof data.value === 'string' ? JSON.parse(data.value) : data.value) : {};
+    _sheetLinksCache = parsed && typeof parsed === 'object' ? parsed : {};
+  } catch (err) {
+    console.warn('loadCampBatchSheetLinks error:', err);
+    _sheetLinksCache = _sheetLinksCache || {};
+  }
+  return _sheetLinksCache;
+}
+
+export async function saveCampBatchSheetLink(sb, batchKey, batchName, url) {
+  if (!sb || !batchKey) return null;
+  const current = await loadCampBatchSheetLinks(sb);
+  const next = {
+    ...current,
+    [batchKey]: {
+      url: String(url || '').trim(),
+      batchName: String(batchName || ''),
+      sheetId: extractGoogleSheetId(url),
+      updatedAt: new Date().toISOString()
+    }
+  };
+  const { error } = await sb
+    .from('site_settings')
+    .upsert({ key: CAMP_SHEET_LINKS_SETTING_KEY, value: JSON.stringify(next) }, { onConflict: 'key' });
+  if (error) throw error;
+  _sheetLinksCache = next;
+  return next[batchKey];
+}
+
+export function openCampSheetTranslatorModal({ students, batchId, batchName, institutionId, programId, programName, levelId, sb, syncToSheets, clearAdminCache, showToast, onSaved, autoFetchFromLink = false }) {
+  const XLSXLib = window.XLSX;
+  if (!XLSXLib) {
+    showToast?.('Excel library (XLSX) is not loaded yet.', 'error');
+    return;
+  }
+
+  const batchKey = String(batchId || batchName || 'ALL');
+  const existing = document.getElementById('camp-sheet-translator-modal');
+  if (existing) existing.remove();
+
+  const modal = document.createElement('div');
+  modal.id = 'camp-sheet-translator-modal';
+  modal.className = 'modal-overlay';
+  modal.style.cssText = 'position:fixed;inset:0;background:rgba(2,6,23,0.75);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px;';
+
+  const titleProgram = String(programName || 'Camp').toUpperCase();
+  const titleBatch = String(batchName || 'All Batches').toUpperCase();
+
+  modal.innerHTML = `
+    <style>
+      #camp-sheet-translator-modal .cst-box {
+        background: var(--admin-surface-card, #0f172a);
+        border: 1px solid var(--admin-border-perimeter, rgba(255,255,255,0.28));
+        border-radius: 8px;
+        width: 100%;
+        max-width: 780px;
+        max-height: 80vh;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+        color: var(--admin-text-main, #f8fafc);
+        font-family: var(--font-sans, 'Inter', sans-serif);
+      }
+      #camp-sheet-translator-modal .cst-title-area {
+        height: 60px;
+        min-height: 60px;
+        max-height: 60px;
+        flex-shrink: 0;
+        padding: 0 20px;
+        background: #6d28d9;
+        border-bottom: 1.5px solid rgba(255,255,255,0.16);
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        box-sizing: border-box;
+      }
+      #camp-sheet-translator-modal .cst-title-text {
+        font-size: 16px;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: #ffffff;
+        line-height: 1.2;
+      }
+      #camp-sheet-translator-modal .cst-body {
+        padding: 10px;
+        overflow-y: auto;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        flex: 1 1 auto;
+        box-sizing: border-box;
+      }
+      #camp-sheet-translator-modal .cst-card {
+        padding: 10px;
+        border-radius: 6px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        box-sizing: border-box;
+      }
+      #camp-sheet-translator-modal .cst-card-violet {
+        border: 1px solid rgba(168,85,247,0.40);
+        background: rgba(168,85,247,0.08);
+      }
+      #camp-sheet-translator-modal .cst-card-cyan {
+        border: 1px solid rgba(56,189,248,0.40);
+        background: rgba(56,189,248,0.08);
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+      #camp-sheet-translator-modal .cst-card-neutral {
+        border: 1px solid var(--admin-border-subtle, rgba(255,255,255,0.12));
+        background: var(--admin-surface-card, #0f172a);
+      }
+      #camp-sheet-translator-modal .cst-input {
+        flex: 1;
+        min-width: 240px;
+        height: 30px;
+        padding: 0 10px;
+        border-radius: 4px;
+        border: 1px solid var(--admin-input-border, rgba(255,255,255,0.16));
+        background: var(--admin-input-bg, #090d16);
+        color: var(--admin-text-main, #f8fafc);
+        font-size: 12px;
+        box-sizing: border-box;
+      }
+      #camp-sheet-translator-modal .cst-input:focus {
+        outline: none;
+        border-color: var(--admin-input-focus-border, #38bdf8);
+      }
+      #camp-sheet-translator-modal .cst-panel-btn {
+        height: 30px;
+        line-height: 1;
+        padding: 0 10px;
+        font-size: 12px;
+        font-weight: var(--fw-strong, 700);
+        border-radius: 4px;
+        cursor: pointer;
+        white-space: nowrap;
+        box-sizing: border-box;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        text-decoration: none;
+        transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+        transform: none !important;
+      }
+      #camp-sheet-translator-modal .cst-panel-btn-violet-ghost {
+        background: transparent;
+        border: 1.5px solid var(--alumni-tag-color, #c084fc);
+        color: var(--alumni-tag-color, #c084fc);
+      }
+      #camp-sheet-translator-modal .cst-panel-btn-violet-ghost:hover {
+        background: #7c3aed;
+        border-color: #7c3aed;
+        color: #ffffff;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+      }
+      #camp-sheet-translator-modal .cst-panel-btn-violet-solid {
+        background: #7c3aed;
+        border: 1.5px solid #7c3aed;
+        color: #ffffff;
+      }
+      #camp-sheet-translator-modal .cst-panel-btn-violet-solid:hover {
+        background: #6d28d9;
+        border-color: #6d28d9;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+      }
+      #camp-sheet-translator-modal .cst-panel-btn-cyan {
+        background: transparent;
+        border: 1.5px solid var(--cyan-adaptive, #38bdf8);
+        color: var(--cyan-adaptive, #38bdf8);
+      }
+      #camp-sheet-translator-modal .cst-panel-btn-cyan:hover {
+        background: #0284c7;
+        border-color: #0284c7;
+        color: #ffffff;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+      }
+      #camp-sheet-translator-modal .cst-panel-btn-neutral {
+        background: transparent;
+        border: 1px solid var(--admin-border-active, #64748b);
+        color: var(--admin-text-main, #f8fafc);
+      }
+      #camp-sheet-translator-modal .cst-panel-btn-neutral:hover {
+        background: var(--admin-row-hover, rgba(255,255,255,0.08));
+      }
+      #camp-sheet-translator-modal .cst-preview-box {
+        font-size: 12px;
+        line-height: 1.5;
+        color: var(--admin-text-muted, #94a3b8);
+        background: var(--admin-surface-subtle, #0d1424);
+        border: 1px solid var(--admin-border-subtle, rgba(255,255,255,0.12));
+        border-radius: 4px;
+        padding: 10px;
+        min-height: 60px;
+        box-sizing: border-box;
+      }
+      #camp-sheet-translator-modal .cst-cta-area {
+        height: 60px;
+        min-height: 60px;
+        max-height: 60px;
+        flex-shrink: 0;
+        padding: 0 20px;
+        border-top: 1.5px solid var(--admin-border-divider, rgba(255,255,255,0.16));
+        background: var(--admin-surface-subtle, #0d1424);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        box-sizing: border-box;
+      }
+      #camp-sheet-translator-modal .cst-cta-btn {
+        height: 40px;
+        padding: 0 20px;
+        font-size: 14px;
+        font-weight: 800;
+        text-transform: uppercase;
+        border-radius: 6px;
+        cursor: pointer;
+        background: transparent;
+        transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+        transform: none !important;
+        box-sizing: border-box;
+      }
+      #camp-sheet-translator-modal .cst-cta-close {
+        border: 1.5px solid var(--admin-border-active, #64748b);
+        color: var(--admin-text-main, #f8fafc);
+      }
+      #camp-sheet-translator-modal .cst-cta-close:hover {
+        background: var(--admin-border-active, #475569);
+        color: #ffffff;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+      }
+      #camp-sheet-translator-modal .cst-cta-apply {
+        border: 1.5px solid var(--grade-a, #00c000);
+        color: var(--grade-a, #00c000);
+      }
+      #camp-sheet-translator-modal .cst-cta-apply:not(:disabled):hover {
+        background: var(--grade-a, #00c000);
+        color: #ffffff;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+      }
+      #camp-sheet-translator-modal .cst-cta-apply:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+      }
+      body.admin-body[data-theme="light"] #camp-sheet-translator-modal .cst-card-violet {
+        background: rgba(126,34,206,0.06);
+        border-color: rgba(126,34,206,0.30);
+      }
+      body.admin-body[data-theme="light"] #camp-sheet-translator-modal .cst-card-cyan {
+        background: rgba(2,132,199,0.06);
+        border-color: rgba(2,132,199,0.30);
+      }
+    </style>
+    <div class="cst-box">
+      <div class="cst-title-area">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+          <polyline points="14 2 14 8 20 8"></polyline>
+          <line x1="8" y1="13" x2="16" y2="13"></line>
+          <line x1="8" y1="17" x2="16" y2="17"></line>
+        </svg>
+        <div class="cst-title-text">CAMP SHEET TRANSLATOR (${titleProgram} — ${titleBatch})</div>
+      </div>
+
+      <div class="cst-body">
+        <div class="cst-card cst-card-violet">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+            <div style="font-size:14px;font-weight:var(--fw-strong,700);color:var(--alumni-tag-color,#c084fc);">Batch Google Sheet Link (${batchName || 'Selected Batch'})</div>
+            <span id="cst-link-status" style="font-size:12px;font-weight:var(--fw-strong,600);color:var(--admin-text-muted,#94a3b8);">Loading saved link...</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+            <input type="url" id="cst-sheet-url-input" class="cst-input" placeholder="https://docs.google.com/spreadsheets/d/..." />
+            <button type="button" id="cst-save-link-btn" class="cst-panel-btn cst-panel-btn-violet-ghost">Save Link</button>
+            <button type="button" id="cst-fetch-link-btn" class="cst-panel-btn cst-panel-btn-violet-solid">Fetch &amp; Parse Link</button>
+          </div>
+        </div>
+
+        <div class="cst-card cst-card-cyan">
+          <div style="display:flex;flex-direction:column;gap:4px;">
+            <div style="font-size:14px;font-weight:var(--fw-strong,700);color:var(--cyan-adaptive,#38bdf8);">Export / Push Web Grades to Camp Sheet</div>
+            <div style="font-size:12px;color:var(--admin-text-muted,#94a3b8);">Download .xlsx or push Web scores (Vocabulary CBT + checked subjects) directly into the saved Google Sheet link without overwriting formulas.</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
+            <button type="button" id="cst-push-link-btn" class="cst-panel-btn cst-panel-btn-violet-solid">Push to Sheet Link</button>
+            <button type="button" id="cst-export-btn" class="cst-panel-btn cst-panel-btn-cyan">Export .xlsx</button>
+          </div>
+        </div>
+
+        <div class="cst-card cst-card-neutral">
+          <div style="font-size:14px;font-weight:var(--fw-strong,700);color:var(--admin-text-main,#f8fafc);">Import from LEMBAR_PENILAIAN_CAMP (.xlsx / .csv)</div>
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+            <input type="file" id="cst-file-input" accept=".xlsx,.xls,.csv" style="display:none;" />
+            <label for="cst-file-input" class="cst-panel-btn cst-panel-btn-neutral">Choose File</label>
+            <span id="cst-file-name" style="font-size:12px;color:var(--admin-text-muted,#94a3b8);">No file chosen</span>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:10px;font-size:12px;color:var(--admin-text-main,#f8fafc);">
+            <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;color:var(--cyan-adaptive,#38bdf8);font-weight:var(--fw-strong,700);"><input type="checkbox" id="cst-chk-students" checked style="accent-color:var(--primary-tactical,#38bdf8);margin:0;" /> Student Data (NIS, WhatsApp &amp; Register Missing)</label>
+            <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="cst-chk-grammar" checked style="accent-color:var(--primary-tactical,#38bdf8);margin:0;" /> Grammar</label>
+            <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="cst-chk-fourth" checked style="accent-color:var(--primary-tactical,#38bdf8);margin:0;" /> Basic English / GFS / Pronunciation</label>
+            <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="cst-chk-speaking" checked style="accent-color:var(--primary-tactical,#38bdf8);margin:0;" /> Speaking</label>
+            <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="cst-chk-exam" checked style="accent-color:var(--primary-tactical,#38bdf8);margin:0;" /> Final Exam</label>
+            <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;color:var(--grade-c,#fbbf24);font-weight:var(--fw-strong,700);"><input type="checkbox" id="cst-chk-vocab" style="accent-color:var(--grade-c,#fbbf24);margin:0;" /> Vocabulary (Override Web CBT)</label>
+          </div>
+          <div id="cst-preview-box" class="cst-preview-box">
+            Select a Camp Excel file (.xlsx) or click "Fetch &amp; Parse Link" above to preview matched students and scores.
+          </div>
+        </div>
+      </div>
+
+      <div class="cst-cta-area">
+        <button type="button" id="cst-close-btn" class="cst-cta-btn cst-cta-close">CLOSE</button>
+        <button type="button" id="cst-apply-btn" class="cst-cta-btn cst-cta-apply" disabled>APPLY IMPORT</button>
+      </div>
+    </div>
+  `;
+
+  document.body.appendChild(modal);
+
+  const closeModal = () => modal.remove();
+  modal.querySelector('#cst-close-btn').onclick = closeModal;
+  modal.onclick = (e) => { if (e.target === modal) closeModal(); };
+
+  modal.querySelector('#cst-export-btn').onclick = () => {
+    try {
+      const wb = buildCampWorkbook(students, { batchName, programName }, XLSXLib);
+      const safeBatch = String(batchName || 'ALL').replace(/[^a-zA-Z0-9_-]/g, '_');
+      XLSXLib.writeFile(wb, `LEMBAR_PENILAIAN_CAMP_${safeBatch}.xlsx`);
+      showToast?.('Exported Camp Sheet workbook successfully!', 'success');
+    } catch (err) {
+      console.error('Camp Sheet export error:', err);
+      showToast?.('Failed to export Camp Sheet.', 'error');
+    }
+  };
+
+  const pushLinkBtn = modal.querySelector('#cst-push-link-btn');
+  if (pushLinkBtn) {
+    pushLinkBtn.onclick = async () => {
+      const sheetId = extractGoogleSheetId(urlInput.value.trim());
+      if (!sheetId) {
+        showToast?.('Please paste or save a valid Google Sheets URL first.', 'warning');
+        urlInput.focus();
+        return;
+      }
+      if (typeof syncToSheets !== 'function') {
+        showToast?.('Google Sheets sync bridge is unavailable.', 'error');
+        return;
+      }
+      pushLinkBtn.disabled = true;
+      pushLinkBtn.textContent = 'Pushing...';
+      try {
+        const readVal = (s, step, codes, slot) => {
+          const slots = slot === 'PRAC' ? ['PRAC', 'PRACTICE'] : [slot];
+          for (const c of codes) {
+            for (const sl of slots) {
+              const rec = s.academicMap?.get?.(`${step}:${c}:${sl}`);
+              if (rec && rec.raw_score != null) return Number(rec.raw_score);
+            }
+          }
+          return null;
+        };
+        const rowsByStep = { '1': [], '2': [], '3': [] };
+        const allPushStudents = await getAllBatchStudentsIncludingInactive(currentParsed || {});
+        for (const s of allPushStudents) {
+          if (!s.academicMap) continue;
+          for (const st of [1, 2, 3]) {
+            const values = {};
+            const mapPairs = [
+              ['Vocab PT', ['VOCABULARY', `CAMP-${st}VOCAB`], 'PT'],
+              ['Vocab EX1', ['VOCABULARY', `CAMP-${st}VOCAB`], 'EX1'],
+              ['Vocab EX2', ['VOCABULARY', `CAMP-${st}VOCAB`], 'EX2'],
+              ['Vocab EX3', ['VOCABULARY', `CAMP-${st}VOCAB`], 'EX3'],
+              ['Vocab EX4', ['VOCABULARY', `CAMP-${st}VOCAB`], 'EX4'],
+              ['Grammar PT', ['GRAMMAR', `CAMP-${st}GRAMMAR`], 'PT'],
+              ['Grammar EX1', ['GRAMMAR', `CAMP-${st}GRAMMAR`], 'EX1'],
+              ['Grammar EX2', ['GRAMMAR', `CAMP-${st}GRAMMAR`], 'EX2'],
+              ['Speaking PT', ['SPEAKING', `CAMP-${st}SPEAK`], 'PT'],
+              ['Speaking EX1', ['SPEAKING', `CAMP-${st}SPEAK`], 'EX1'],
+              ['Speaking EX2', ['SPEAKING', `CAMP-${st}SPEAK`], 'EX2'],
+              ['Speaking EX3', ['SPEAKING', `CAMP-${st}SPEAK`], 'EX3'],
+              ['Speaking Practice', ['SPEAKING', `CAMP-${st}SPEAK`], 'PRAC']
+            ];
+            if (st === 1) {
+              mapPairs.push(['Basic EX1', ['BASIC', 'BASIC ENGLISH', 'CAMP-1BASIC'], 'EX1']);
+              mapPairs.push(['Basic EX2', ['BASIC', 'BASIC ENGLISH', 'CAMP-1BASIC'], 'EX2']);
+            } else if (st === 2) {
+              mapPairs.push(['GFS EX1', ['GFS', 'CAMP-2GFS'], 'EX1']);
+              mapPairs.push(['GFS EX2', ['GFS', 'CAMP-2GFS'], 'EX2']);
+            } else if (st === 3) {
+              mapPairs.push(['Pronunciation EX1', ['PRONUNCIATION', 'CAMP-3PRON'], 'EX1']);
+              mapPairs.push(['Pronunciation EX2', ['PRONUNCIATION', 'CAMP-3PRON'], 'EX2']);
+            }
+            mapPairs.forEach(([label, codes, slot]) => {
+              const v = readVal(s, st, codes, slot);
+              if (v !== null) values[label] = v;
+            });
+            if (Object.keys(values).length > 0) {
+              rowsByStep[String(st)].push({ nis: s.nis || '', name: s.name || '', values });
+            }
+          }
+        }
+        const res = await syncToSheets('pushCampSheetValues', { spreadsheetId: sheetId, rowsByStep }, { timeoutMs: 30000 });
+        if (!res?.ok) throw new Error(res?.error || 'GAS pushCampSheetValues failed (redeploy Code.js if not yet deployed)');
+        showToast?.(`Pushed ${res.updatedCells || 0} cells (${res.matchedRows || 0} student rows) to Google Sheet!`, 'success');
+      } catch (err) {
+        console.error('Push to Sheet Link error:', err);
+        showToast?.('Push failed: ' + err.message, 'error');
+      } finally {
+        pushLinkBtn.disabled = false;
+        pushLinkBtn.textContent = 'Push to Sheet Link';
+      }
+    };
+  }
+
+  let currentParsed = null;
+  let currentMatched = null;
+  const previewBox = modal.querySelector('#cst-preview-box');
+  const applyBtn = modal.querySelector('#cst-apply-btn');
+  const urlInput = modal.querySelector('#cst-sheet-url-input');
+  const linkStatus = modal.querySelector('#cst-link-status');
+  const saveLinkBtn = modal.querySelector('#cst-save-link-btn');
+  const fetchLinkBtn = modal.querySelector('#cst-fetch-link-btn');
+
+  let _mergedStudentsCache = null;
+  const getAllBatchStudentsIncludingInactive = async (parsed) => {
+    if (_mergedStudentsCache) return _mergedStudentsCache;
+    const mergedMap = new Map();
+    (students || []).forEach(s => { if (s?.id) mergedMap.set(s.id, s); });
+    if (sb) {
+      try {
+        const selectCols = 'id, name, nis, batch_id, original_batch_id, is_repeat, program_id, is_active, program_status, batches!batch_id(name)';
+        const queries = [];
+        if (batchId) {
+          queries.push(sb.from('students').select(selectCols).eq('batch_id', batchId).is('deleted_at', null));
+          queries.push(sb.from('students').select(selectCols).eq('original_batch_id', batchId).is('deleted_at', null));
+        } else if (parsed?.meta?.batchGuess) {
+          const { data: bRows } = await sb.from('batches').select('id, name').ilike('name', `%${parsed.meta.batchGuess}%`).limit(5);
+          const bIds = (bRows || []).map(b => b.id).filter(Boolean);
+          if (bIds.length > 0) {
+            queries.push(sb.from('students').select(selectCols).in('batch_id', bIds).is('deleted_at', null));
+            queries.push(sb.from('students').select(selectCols).in('original_batch_id', bIds).is('deleted_at', null));
+          }
+        }
+        // Also pull cross-batch NIS & repeat students in the same program so Repeat/Alumni students (e.g. Camp 132/135) resolve cleanly
+        const sheetNisList = [...new Set([
+          ...(parsed?.databaseRows || []).map(r => r.nis),
+          ...(parsed?.stepGrades || []).map(r => r.nis),
+          ...(parsed?.finalExams || []).map(r => r.nis)
+        ].filter(Boolean))];
+        if (sheetNisList.length > 0) {
+          queries.push(sb.from('students').select(selectCols).in('nis', sheetNisList).is('deleted_at', null));
+        }
+        if (programId) {
+          queries.push(sb.from('students').select(selectCols).eq('program_id', programId).eq('is_repeat', true).is('deleted_at', null));
+        }
+
+        const results = await Promise.all(queries);
+        results.forEach(({ data: dbStudents }) => {
+          (dbStudents || []).forEach(ds => {
+            if (!ds?.id || mergedMap.has(ds.id)) return;
+            mergedMap.set(ds.id, {
+              ...ds,
+              batchName: ds.batches?.name || batchName || '',
+              progName: programName || 'Camp'
+            });
+          });
+        });
+      } catch (err) {
+        console.warn('Could not load inactive/repeat batch students:', err);
+      }
+    }
+    _mergedStudentsCache = [...mergedMap.values()];
+    return _mergedStudentsCache;
+  };
+
+  const renderParsedPreview = async (sourceLabel, buf) => {
+    const wb = XLSXLib.read(buf, { type: 'array' });
+    currentParsed = parseCampWorkbook(wb, XLSXLib);
+    const allStudents = await getAllBatchStudentsIncludingInactive(currentParsed);
+    currentMatched = matchStudents(currentParsed, allStudents, batchId);
+
+    const stepCounts = { 1: 0, 2: 0, 3: 0 };
+    currentMatched.matchedStepRows.forEach(r => { stepCounts[r.stepLevel] = (stepCounts[r.stepLevel] || 0) + 1; });
+    const dbRowCount = currentParsed.databaseRows?.length || 0;
+
+    previewBox.innerHTML = `
+      <div style="color:var(--admin-text-main,#f8fafc);font-weight:var(--fw-strong,700);margin-bottom:6px;">Parsed: ${sourceLabel}</div>
+      <div>Sheets detected: <span style="color:var(--cyan-adaptive,#38bdf8);font-weight:var(--fw-strong,600);">${currentParsed.meta.sheetNames.join(', ')}</span></div>
+      <div>Student Rows in DATABASE tab: <b>${dbRowCount}</b></div>
+      <div>Matched Step Grade Rows: <b>1st Step:</b> ${stepCounts[1]} | <b>2nd Step:</b> ${stepCounts[2]} | <b>3rd Step:</b> ${stepCounts[3]}</div>
+      <div>Matched Final Exam Rows: <b>${currentMatched.matchedExamRows.length}</b></div>
+      ${currentMatched.matchedInactiveList.length > 0
+        ? `<div style="color:var(--cyan-adaptive,#38bdf8);margin-top:6px;">Matched Inactive Students (${currentMatched.matchedInactiveList.length} — still imported to DB): ${currentMatched.matchedInactiveList.slice(0, 8).join(', ')}${currentMatched.matchedInactiveList.length > 8 ? '...' : ''}</div>`
+        : ''}
+      ${currentMatched.matchedRepeatList.length > 0
+        ? `<div style="color:var(--alumni-tag-color,#c084fc);margin-top:6px;">Matched Repeat / Cross-Batch Students (${currentMatched.matchedRepeatList.length}): ${currentMatched.matchedRepeatList.slice(0, 8).join(', ')}${currentMatched.matchedRepeatList.length > 8 ? '...' : ''}</div>`
+        : ''}
+      ${currentMatched.unmatchedList.length > 0
+        ? `<div style="color:var(--grade-c,#fbbf24);font-weight:var(--fw-strong,600);margin-top:6px;">Not yet in DB (${currentMatched.unmatchedList.length} — will auto-register if Student Data checked): ${currentMatched.unmatchedList.slice(0, 8).join(', ')}${currentMatched.unmatchedList.length > 8 ? '...' : ''}</div>`
+        : '<div style="color:var(--grade-a,#00c000);font-weight:var(--fw-strong,600);margin-top:6px;">All rows matched students in database!</div>'}
+    `;
+
+    const hasWork = dbRowCount > 0 || currentMatched.matchedStepRows.length > 0 || currentMatched.matchedExamRows.length > 0 || currentMatched.unmatchedList.length > 0;
+    applyBtn.disabled = !hasWork;
+  };
+
+  const fetchFromGoogleSheetUrl = async () => {
+    const rawUrl = urlInput.value.trim();
+    const sheetId = extractGoogleSheetId(rawUrl);
+    if (!sheetId) {
+      showToast?.('Please paste a valid Google Sheets URL first.', 'warning');
+      urlInput.focus();
+      return;
+    }
+    fetchLinkBtn.disabled = true;
+    fetchLinkBtn.textContent = 'Fetching...';
+    previewBox.innerHTML = '<span style="color:var(--cyan-adaptive,#38bdf8);font-weight:var(--fw-strong,600);">Fetching Google Sheet (.xlsx)...</span>';
+    const exportUrl = `https://docs.google.com/spreadsheets/d/${sheetId}/export?format=xlsx`;
+    try {
+      let arrayBuf = null;
+      // 1. Try GAS proxy first (bypasses browser CORS cleanly for Any-With-Link sheets)
+      if (typeof syncToSheets === 'function') {
+        const gasRes = await syncToSheets('fetchExternalXlsx', { spreadsheetId: sheetId }).catch(() => null);
+        if (gasRes?.ok && gasRes?.base64) {
+          const binStr = atob(gasRes.base64);
+          const bytes = new Uint8Array(binStr.length);
+          for (let i = 0; i < binStr.length; i++) bytes[i] = binStr.charCodeAt(i);
+          arrayBuf = bytes.buffer;
+        }
+      }
+      // 2. Fallback to direct browser fetch
+      if (!arrayBuf) {
+        const resp = await fetch(exportUrl);
+        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+        arrayBuf = await resp.arrayBuffer();
+      }
+      await renderParsedPreview(`Google Sheet (${sheetId.slice(0, 12)}...)`, arrayBuf);
+      showToast?.('Fetched & parsed Google Sheet successfully!', 'success');
+    } catch (err) {
+      console.warn('Fetch sheet link fallback:', err);
+      previewBox.innerHTML = `
+        <div style="color:var(--grade-c,#fbbf24);font-weight:var(--fw-strong,700);margin-bottom:4px;">Direct browser fetch blocked by CORS or private link.</div>
+        <div>Click below to download the <code>.xlsx</code> directly from Google Sheets, then drop/select it in the file input above:</div>
+        <div style="margin-top:10px;">
+          <a href="${exportUrl}" target="_blank" rel="noopener noreferrer" class="cst-panel-btn cst-panel-btn-cyan">Download .xlsx from Google Sheets</a>
+        </div>
+      `;
+    } finally {
+      fetchLinkBtn.disabled = false;
+      fetchLinkBtn.textContent = 'Fetch & Parse Link';
+    }
+  };
+
+  saveLinkBtn.onclick = async () => {
+    const rawUrl = urlInput.value.trim();
+    if (!extractGoogleSheetId(rawUrl)) {
+      showToast?.('Invalid Google Sheets URL.', 'warning');
+      return;
+    }
+    try {
+      await saveCampBatchSheetLink(sb, batchKey, batchName, rawUrl);
+      linkStatus.textContent = 'Saved';
+      linkStatus.style.color = 'var(--grade-a, #00c000)';
+      showToast?.(`Saved Sheet link for ${batchName || 'batch'}.`, 'success');
+    } catch (err) {
+      showToast?.('Failed to save link: ' + err.message, 'error');
+    }
+  };
+
+  fetchLinkBtn.onclick = fetchFromGoogleSheetUrl;
+
+  loadCampBatchSheetLinks(sb).then(map => {
+    const rec = map?.[batchKey];
+    if (rec?.url) {
+      urlInput.value = rec.url;
+      linkStatus.textContent = `Saved (${new Date(rec.updatedAt).toLocaleDateString()})`;
+      linkStatus.style.color = 'var(--grade-a, #00c000)';
+      if (autoFetchFromLink) fetchFromGoogleSheetUrl();
+    } else {
+      linkStatus.textContent = 'No link saved for this batch yet';
+      linkStatus.style.color = 'var(--admin-text-muted, #94a3b8)';
+      if (autoFetchFromLink) urlInput.focus();
+    }
+  });
+
+  const fileNameLabel = modal.querySelector('#cst-file-name');
+  modal.querySelector('#cst-file-input').onchange = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (fileNameLabel) fileNameLabel.textContent = file.name;
+    try {
+      const buf = await file.arrayBuffer();
+      await renderParsedPreview(file.name, buf);
+    } catch (err) {
+      console.error('Camp Sheet parse error:', err);
+      previewBox.innerHTML = `<span style="color:var(--grade-e,#ff0000);font-weight:var(--fw-strong,600);">Failed to parse file: ${err.message}</span>`;
+      applyBtn.disabled = true;
+    }
+  };
+
+  applyBtn.onclick = async () => {
+    if (!currentMatched || !currentParsed) return;
+    const includeStudents = modal.querySelector('#cst-chk-students')?.checked;
+    const includeGrammar = modal.querySelector('#cst-chk-grammar').checked;
+    const includeFourth = modal.querySelector('#cst-chk-fourth').checked;
+    const includeSpeaking = modal.querySelector('#cst-chk-speaking').checked;
+    const includeExam = modal.querySelector('#cst-chk-exam').checked;
+    const includeVocab = modal.querySelector('#cst-chk-vocab').checked;
+
+    const allowedSubj = new Set();
+    if (includeGrammar) allowedSubj.add('GRAMMAR');
+    if (includeFourth) {
+      allowedSubj.add('BASIC ENGLISH');
+      allowedSubj.add('GFS');
+      allowedSubj.add('PRONUNCIATION');
+    }
+    if (includeSpeaking) allowedSubj.add('SPEAKING');
+    if (includeVocab) allowedSubj.add('VOCABULARY');
+
+    applyBtn.disabled = true;
+    applyBtn.textContent = 'IMPORTING...';
+
+    try {
+      let createdStudentsCount = 0;
+      let updatedStudentsCount = 0;
+      if (includeStudents && sb) {
+        const allKnown = await getAllBatchStudentsIncludingInactive(currentParsed);
+        const byNis = new Map();
+        const byName = new Map();
+        allKnown.forEach(s => {
+          const nis = normalizeNis(s.nis);
+          if (nis && !byNis.has(nis)) byNis.set(nis, s);
+          const nm = normalizeStudentName(s.name);
+          if (nm && !byName.has(nm)) byName.set(nm, s);
+        });
+
+        // Consolidate unique student candidates from DATABASE, NILAI TUTOR MATERI, and LEMBAR NILAI EXAM
+        const candidates = new Map();
+        const addCandidate = (row) => {
+          const normName = row?.normName || normalizeStudentName(row?.name);
+          const nis = normalizeNis(row?.nis);
+          if (!normName) return;
+          const key = nis || normName;
+          const prev = candidates.get(key) || { nis: '', name: '', normName, phone: '' };
+          candidates.set(key, {
+            nis: prev.nis || nis,
+            name: prev.name || String(row.name || '').trim(),
+            normName,
+            phone: prev.phone || String(row.phone || '').trim()
+          });
+        };
+        (currentParsed.databaseRows || []).forEach(addCandidate);
+        (currentParsed.stepGrades || []).forEach(addCandidate);
+        (currentParsed.finalExams || []).forEach(addCandidate);
+
+        // Resolve target batch_id (selected batch or guessed from NIS prefix)
+        let targetBatchId = batchId || null;
+        let targetLevelId = levelId || null;
+        if (!targetBatchId && currentParsed.meta?.batchGuess) {
+          const { data: bMatch } = await sb
+            .from('batches')
+            .select('id, current_level_id')
+            .ilike('name', `%${currentParsed.meta.batchGuess}%`)
+            .limit(1)
+            .maybeSingle();
+          if (bMatch?.id) {
+            targetBatchId = bMatch.id;
+            if (!targetLevelId && bMatch.current_level_id) targetLevelId = bMatch.current_level_id;
+          }
+        }
+        if (!targetLevelId) {
+          const { data: lvl1 } = await sb.from('levels').select('id').eq('level_number', 1).limit(1).maybeSingle();
+          if (lvl1?.id) targetLevelId = lvl1.id;
+        }
+
+        // Compute SHA-256 hash of default PIN '1234'
+        const pinBuf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('1234'));
+        const defaultPinHash = Array.from(new Uint8Array(pinBuf)).map(b => b.toString(16).padStart(2, '0')).join('');
+
+        // Check all existing NIS in students table (including soft-deleted) to avoid uq_students_institution_nis violation
+        const candNisList = [...new Set([...candidates.values()].map(c => c.nis).filter(Boolean))];
+        const occupiedNisSet = new Set();
+        if (candNisList.length > 0) {
+          const { data: occRows } = await sb.from('students').select('id, nis, institution_id').in('nis', candNisList);
+          (occRows || []).forEach(r => {
+            if (!institutionId || !r.institution_id || r.institution_id === institutionId) {
+              const n = normalizeNis(r.nis);
+              if (n) occupiedNisSet.add(n);
+            }
+          });
+        }
+
+        const toInsert = [];
+        const seenInsertNames = new Set();
+        for (const cand of candidates.values()) {
+          const existingStu = (cand.nis && byNis.get(cand.nis)) || byName.get(cand.normName);
+          if (existingStu) {
+            const patch = {};
+            if (cand.nis && !existingStu.nis && !occupiedNisSet.has(cand.nis)) {
+              patch.nis = cand.nis;
+              occupiedNisSet.add(cand.nis);
+            }
+            if (cand.phone && (!existingStu.phone || existingStu.phone === '—')) patch.phone = cand.phone;
+            if (Object.keys(patch).length > 0) {
+              patch.updated_at = new Date().toISOString();
+              const { error: uErr } = await sb.from('students').update(patch).eq('id', existingStu.id);
+              if (!uErr) updatedStudentsCount++;
+            }
+          } else if (targetBatchId && !seenInsertNames.has(cand.normName)) {
+            seenInsertNames.add(cand.normName);
+            const safeNis = (cand.nis && !occupiedNisSet.has(cand.nis)) ? cand.nis : null;
+            if (safeNis) occupiedNisSet.add(safeNis);
+            toInsert.push({
+              name: cand.name,
+              nis: safeNis,
+              phone: cand.phone || null,
+              institution_id: institutionId || null,
+              program_id: programId || null,
+              batch_id: targetBatchId,
+              level_id: targetLevelId,
+              pin: '1234',
+              pin_hash: defaultPinHash,
+              is_active: true,
+              program_status: 'ACTIVE'
+            });
+          }
+        }
+
+        if (toInsert.length > 0) {
+          const { data: insertedRows, error: insErr } = await sb
+            .from('students')
+            .insert(toInsert)
+            .select('id, name, nis, batch_id, original_batch_id, is_repeat, program_id, is_active, program_status');
+          if (insErr) throw insErr;
+          createdStudentsCount = (insertedRows || []).length;
+          (insertedRows || []).forEach(ns => {
+            allKnown.push({ ...ns, batchName: batchName || '', progName: programName || 'Camp' });
+          });
+          // Re-match so newly created students get their grades & final exam imported in this same pass
+          currentMatched = matchStudents(currentParsed, allKnown, batchId);
+        }
+      }
+      // Group step grades by stepLevel (1 call per step instead of 1 per subject) for fast GAS upsertGrades
+      const stepGroups = new Map();
+      for (const row of currentMatched.matchedStepRows) {
+        const stu = row.student;
+        const fields = {};
+        for (const entry of row.entries) {
+          if (!allowedSubj.has(entry.subjName)) continue;
+          fields[entry.colLabel] = entry.rawScore;
+        }
+        if (Object.keys(fields).length === 0) continue;
+        if (!stepGroups.has(row.stepLevel)) stepGroups.set(row.stepLevel, { stepLevel: row.stepLevel, rowsByStu: new Map() });
+        const sg = stepGroups.get(row.stepLevel);
+        const prevRow = sg.rowsByStu.get(stu.id);
+        if (prevRow) {
+          Object.assign(prevRow.fields, fields);
+        } else {
+          sg.rowsByStu.set(stu.id, {
+            student_id: stu.id,
+            batch: stu.batchName || batchName || '',
+            level: row.stepLevel,
+            name: stu.name || '',
+            program: stu.progName || programName || 'Camp',
+            fields
+          });
+        }
+      }
+
+      let updatedBatches = 0;
+      const batchErrors = [];
+      for (const sg of stepGroups.values()) {
+        const rows = [...sg.rowsByStu.values()];
+        if (rows.length === 0) continue;
+        const res = await syncToSheets('upsertGrades', {
+          institution: 'CEC',
+          stepLevel: sg.stepLevel,
+          rows
+        }, { timeoutMs: 30000 });
+        if (res?.ok) {
+          updatedBatches++;
+        } else {
+          batchErrors.push(`Step ${sg.stepLevel}: ${res?.error || 'Sync failed'}`);
+        }
+      }
+
+      let updatedExams = 0;
+      if (includeExam && currentMatched.matchedExamRows.length > 0 && sb) {
+        const examPayloads = currentMatched.matchedExamRows.map(r => {
+          const prev = r.student.finalExam || {};
+          return {
+            student_id: r.student.id,
+            batch_id: r.student.batch_id || prev.batch_id || batchId || null,
+            examiner_name: r.examiner_name ?? prev.examiner_name ?? null,
+            examiner_fluency: r.examiner_fluency ?? prev.examiner_fluency ?? null,
+            examiner_pronunciation: r.examiner_pronunciation ?? prev.examiner_pronunciation ?? null,
+            examiner_idea: r.examiner_idea ?? prev.examiner_idea ?? null,
+            examiner_grammar: r.examiner_grammar ?? prev.examiner_grammar ?? null,
+            tutor_fluency: r.tutor_fluency ?? prev.tutor_fluency ?? null,
+            tutor_pronunciation: r.tutor_pronunciation ?? prev.tutor_pronunciation ?? null,
+            tutor_grammar: r.tutor_grammar ?? prev.tutor_grammar ?? null,
+            tutor_comprehension: r.tutor_comprehension ?? prev.tutor_comprehension ?? null,
+            practice_score: r.practice_score ?? prev.practice_score ?? null,
+            final_practice_score: r.final_practice_score ?? prev.final_practice_score ?? null,
+            updated_at: new Date().toISOString()
+          };
+        });
+        const { error } = await sb.from('student_final_examinations').upsert(examPayloads, { onConflict: 'student_id' });
+        if (error) throw error;
+        updatedExams = examPayloads.length;
+      }
+
+      if (batchErrors.length > 0 && updatedBatches === 0 && updatedExams === 0) {
+        throw new Error(batchErrors[0]);
+      }
+      const studentSummary = (createdStudentsCount > 0 || updatedStudentsCount > 0)
+        ? `${createdStudentsCount} new, ${updatedStudentsCount} enriched, `
+        : '';
+      if (batchErrors.length > 0) {
+        showToast?.(`Imported ${studentSummary}${updatedBatches} grade groups, ${updatedExams} final exams (${batchErrors.length} group warning: ${batchErrors[0]}).`, 'warning');
+      } else {
+        showToast?.(`Imported Camp Sheet (${studentSummary}${updatedBatches} grade groups, ${updatedExams} final exams).`, 'success');
+      }
+      if (typeof clearAdminCache === 'function') {
+        clearAdminCache('students');
+      }
+      closeModal();
+      if (typeof onSaved === 'function') await onSaved();
+    } catch (err) {
+      console.error('Camp Sheet apply error:', err);
+      showToast?.('Import failed: ' + err.message, 'error');
+      applyBtn.disabled = false;
+      applyBtn.textContent = 'APPLY IMPORT';
+    }
+  };
+}

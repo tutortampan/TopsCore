@@ -241,11 +241,11 @@ function getBatchTabDefinitions(isCec) {
         headers: [
           'student_id', 'Level', 'Batch', 'Student Name',
           'Interview', 'Vocab', 'Grammar',
-          'EX-1', 'EX-2', 'EX-3', 'EX-4', 'Exam', 'Score', 'Grade',
-          'EX-1', 'EX-2', 'EX-3', 'EX-4', 'Score', 'Grade',
-          'EX-1', 'EX-2', 'Score', 'Grade',
-          'EX-1', 'EX-2', 'Score', 'Grade',
-          'EX-1', 'EX-2', 'Score', 'Grade',
+          'EXP-1', 'EXP-2', 'EXP-3', 'EXP-4', 'Exam', 'Score', 'Grade',
+          'EXP-1', 'EXP-2', 'EXP-3', 'EXP-4', 'Score', 'Grade',
+          'EXP-1', 'EXP-2', 'Score', 'Grade',
+          'EXP-1', 'EXP-2', 'Score', 'Grade',
+          'EXP-1', 'EXP-2', 'Score', 'Grade',
           'Avg', 'Grade', 'Predicate'
         ],
         keys: [
@@ -278,11 +278,11 @@ function getBatchTabDefinitions(isCec) {
         headers: [
           'student_id', 'Level', 'Batch', 'Student Name',
           'Step 2',
-          'EX-1', 'EX-2', 'EX-3', 'EX-4', 'Exam', 'Score', 'Grade',
-          'EX-1', 'EX-2', 'EX-3', 'EX-4', 'Score', 'Grade',
-          'EX-1', 'EX-2', 'Score', 'Grade',
-          'EX-1', 'EX-2', 'Score', 'Grade',
-          'EX-1', 'EX-2', 'Score', 'Grade',
+          'EXP-1', 'EXP-2', 'EXP-3', 'EXP-4', 'Exam', 'Score', 'Grade',
+          'EXP-1', 'EXP-2', 'EXP-3', 'EXP-4', 'Score', 'Grade',
+          'EXP-1', 'EXP-2', 'Score', 'Grade',
+          'EXP-1', 'EXP-2', 'Score', 'Grade',
+          'EXP-1', 'EXP-2', 'Score', 'Grade',
           'Avg', 'Grade', 'Predicate'
         ],
         keys: [
@@ -313,11 +313,11 @@ function getBatchTabDefinitions(isCec) {
         ],
         headers: [
           'student_id', 'Level', 'Batch', 'Student Name',
-          'EX-1', 'EX-2', 'EX-3', 'EX-4', 'Exam', 'Score', 'Grade',
-          'EX-1', 'EX-2', 'EX-3', 'EX-4', 'Score', 'Grade',
-          'EX-1', 'EX-2', 'Score', 'Grade',
-          'EX-1', 'EX-2', 'Score', 'Grade',
-          'EX-1', 'EX-2', 'Score', 'Grade',
+          'EXP-1', 'EXP-2', 'EXP-3', 'EXP-4', 'Exam', 'Score', 'Grade',
+          'EXP-1', 'EXP-2', 'EXP-3', 'EXP-4', 'Score', 'Grade',
+          'EXP-1', 'EXP-2', 'Score', 'Grade',
+          'EXP-1', 'EXP-2', 'Score', 'Grade',
+          'EXP-1', 'EXP-2', 'Score', 'Grade',
           'Avg', 'Grade', 'Predicate'
         ],
         keys: [
@@ -794,6 +794,10 @@ function doPost(e) {
         return jsonResponse_(handleSyncThemeColors_(body.theme || {}));
       case 'archiveAttemptAnswers':
         return jsonResponse_(handleArchiveAttemptAnswers_(body));
+      case 'fetchExternalXlsx':
+        return jsonResponse_(handleFetchExternalXlsx_(body));
+      case 'pushCampSheetValues':
+        return jsonResponse_(handlePushCampSheetValues_(body));
       default:
         return jsonResponse_({ ok: false, error: 'Unknown action: ' + body.action });
     }
@@ -1184,9 +1188,9 @@ function handleUpsertGrades_(body) {
       const progCol = colLetterOf_(keys, 'Program');
       const targetRow = rowMap[sid];
       if (targetRow) {
-        const existing = data[targetRow - 1] ? data[targetRow - 1].slice() : new Array(keys.length).fill('');
+        const rawExisting = data[targetRow - 1] ? data[targetRow - 1] : [];
+        const existing = keys.map((k, i) => (fields[k] !== undefined ? fields[k] : (rawExisting[i] !== undefined ? rawExisting[i] : '')));
         keys.forEach((k, i) => {
-          if (fields[k] !== undefined) existing[i] = fields[k];
           if (inst === 'TOP' && k === 'Certificate No' && !existing[i]) {
             existing[i] = `=IF(INDEX(Students!B:B,MATCH(A${targetRow},Students!A:A,0))="","","TOP/M/"&UPPER(LEFT(${progCol}${targetRow},3))&"."&INDEX(Students!B:B,MATCH(A${targetRow},Students!A:A,0))&"/"&ROMAN(MONTH(TODAY()))&"/"&YEAR(TODAY()))`;
           }
@@ -1546,6 +1550,139 @@ function handleArchiveAttemptAnswers_(body) {
   while (existingFiles.hasNext()) existingFiles.next().setTrashed(true);
   const file = archiveFolder.createFile(fileName, content, MimeType.PLAIN_TEXT);
   return { ok: true, fileId: file.getId(), fileName: file.getName(), count: (body.records || []).length };
+}
+
+function handleFetchExternalXlsx_(body) {
+  const spreadsheetId = String(body && body.spreadsheetId ? body.spreadsheetId : '').replace(/[^a-zA-Z0-9-_]/g, '');
+  if (!spreadsheetId) return { ok: false, error: 'Missing spreadsheetId' };
+  const url = 'https://docs.google.com/spreadsheets/d/' + spreadsheetId + '/export?format=xlsx';
+  const resp = UrlFetchApp.fetch(url, { muteHttpExceptions: true });
+  const code = resp.getResponseCode();
+  if (code < 200 || code >= 300) {
+    return { ok: false, error: 'HTTP ' + code + ' fetching spreadsheet export' };
+  }
+  const bytes = resp.getContent();
+  return { ok: true, base64: Utilities.base64Encode(bytes) };
+}
+
+function handlePushCampSheetValues_(body) {
+  const spreadsheetId = String(body && body.spreadsheetId ? body.spreadsheetId : '').replace(/[^a-zA-Z0-9-_]/g, '');
+  if (!spreadsheetId) return { ok: false, error: 'Missing spreadsheetId' };
+  const ss = SpreadsheetApp.openById(spreadsheetId);
+  const normText = (v) => String(v == null ? '' : v)
+    .replace(/\s+/g, ' ').trim().toUpperCase()
+    .replace(/PRONOUNCIATION/g, 'PRONUNCIATION')
+    .replace(/VOCABULLARY/g, 'VOCABULARY')
+    .replace(/CONPREHENSION/g, 'COMPREHENSION');
+  const normNis = (v) => String(v == null ? '' : v).replace(/[^a-zA-Z0-9]/g, '').trim();
+  const normName = (v) => String(v == null ? '' : v).replace(/\(.*?\)/g, ' ').replace(/\s+/g, ' ').trim().toUpperCase();
+
+  const subjCanon = (raw) => {
+    const n = normText(raw);
+    if (!n) return null;
+    if (n.indexOf('VOCAB') >= 0) return 'Vocab';
+    if (n.indexOf('GRAMMAR') >= 0) return 'Grammar';
+    if (n.indexOf('BASIC') >= 0) return 'Basic';
+    if (n === 'GFS' || n.indexOf('GRAMMAR FOR SPEAKING') >= 0) return 'GFS';
+    if (n.indexOf('PRONUNCIATION') >= 0) return 'Pronunciation';
+    if (n.indexOf('SPEAKING') >= 0) return 'Speaking';
+    return null;
+  };
+  const slotCanon = (raw) => {
+    const s = normText(raw);
+    if (!s) return null;
+    if (s === 'PT' || s === 'PRE-TEST' || s === 'PRETEST') return 'PT';
+    if (s === 'PRACTICE' || s === 'PRAC') return 'Practice';
+    if (s === '1' || s === 'EX1' || s === 'EX-1') return 'EX1';
+    if (s === '2' || s === 'EX2' || s === 'EX-2') return 'EX2';
+    if (s === '3' || s === 'EX3' || s === 'EX-3') return 'EX3';
+    if (s === '4' || s === 'EX4' || s === 'EX-4') return 'EX4';
+    return null;
+  };
+
+  let updatedCells = 0;
+  let matchedRows = 0;
+  const rowsByStep = body.rowsByStep || {};
+
+  // 1. Update NILAI TUTOR MATERI
+  const nilaiSheet = ss.getSheets().find(sh => normText(sh.getName()).indexOf('NILAI TUTOR MATERI') >= 0);
+  if (nilaiSheet) {
+    const range = nilaiSheet.getDataRange();
+    const values = range.getValues();
+    const formulas = range.getFormulas();
+    let currentStep = 1;
+
+    for (let i = 0; i < values.length; i++) {
+      const row = values[i];
+      const probe = row.slice(0, 5).map(normText).join(' ');
+      const stepMatch = probe.match(/\b(1ST|2ND|3RD)\s*STEP\b/);
+      if (stepMatch) {
+        currentStep = stepMatch[1] === '1ST' ? 1 : (stepMatch[1] === '2ND' ? 2 : 3);
+        continue;
+      }
+      const normRow = row.map(normText);
+      const nisCol = normRow.findIndex(c => c === 'NIS' || c === 'NO. INDUK');
+      const nameCol = normRow.findIndex(c => c === 'NAMA' || c === 'NAMA PESERTA');
+      if (nisCol < 0 || nameCol < 0) continue;
+
+      const subRow = values[i + 1] || [];
+      const colMap = {};
+      let activeSubj = null;
+      const maxCols = Math.max(row.length, subRow.length);
+      for (let c = Math.max(nisCol, nameCol) + 1; c < maxCols; c++) {
+        if (normText(row[c]) === 'TOTAL') { activeSubj = null; continue; }
+        const detected = subjCanon(row[c]);
+        if (detected) activeSubj = detected;
+        if (!activeSubj) continue;
+        const sl = slotCanon(subRow[c]);
+        if (!sl) continue;
+        colMap[activeSubj + ' ' + sl] = c;
+      }
+
+      const stepPayload = rowsByStep[String(currentStep)] || [];
+      const byNis = {};
+      const byName = {};
+      stepPayload.forEach(p => {
+        const pn = normNis(p.nis);
+        const pm = normName(p.name);
+        if (pn) byNis[pn] = p;
+        if (pm) byName[pm] = p;
+      });
+
+      let dataStart = i + 2;
+      if ((values[i + 2] || []).slice(0, 3).every(v => String(v == null ? '' : v).trim() === '')) {
+        dataStart = i + 3;
+      }
+      for (let rIdx = dataStart; rIdx < values.length; rIdx++) {
+        const dr = values[rIdx];
+        const rProbe = dr.slice(0, 5).map(normText).join(' ');
+        if (/\b(1ST|2ND|3RD)\s*STEP\b/.test(rProbe)) { i = rIdx - 1; break; }
+        const rNis = normNis(dr[nisCol]);
+        const rName = normName(dr[nameCol]);
+        if (!rName) {
+          if (rIdx + 2 < values.length && !values[rIdx + 1][nameCol] && !values[rIdx + 2][nameCol]) { i = rIdx; break; }
+          continue;
+        }
+        const stu = (rNis && byNis[rNis]) || byName[rName];
+        if (!stu || !stu.values) continue;
+        matchedRows++;
+        Object.keys(stu.values).forEach(label => {
+          const cIdx = colMap[label];
+          if (cIdx === undefined) return;
+          if (formulas[rIdx] && formulas[rIdx][cIdx]) return; // Never overwrite formulas
+          const newVal = stu.values[label];
+          if (newVal === '' || newVal === null || newVal === undefined) return;
+          if (values[rIdx][cIdx] !== newVal) {
+            nilaiSheet.getRange(rIdx + 1, cIdx + 1).setValue(newVal);
+            updatedCells++;
+          }
+        });
+        if (rIdx === values.length - 1) i = rIdx;
+      }
+    }
+  }
+
+  return { ok: true, updatedCells, matchedRows };
 }
 
 function jsonResponse_(obj) {

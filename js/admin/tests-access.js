@@ -33,8 +33,9 @@ import {
 } from '../api.js?v=20261125_v688';
 import { getSupabase } from '../supabase.js';
 import { getStudentEnglishAreaDebtMap } from '../english-area-store.js?v=20261202_v7';
-import { getGradeColorByScore, getInvertedGradeColor, detectClassDiscipline } from '../grading.js?v=20261106_v160';
+import { getGradeColorByScore, getDynamicScoreColor, getInvertedGradeColor, detectClassDiscipline } from '../grading.js?v=20261106_v160';
 import { showToast, showLoading, hideLoading, escapeHtml } from '../app.js?v=20261106_v160';
+import { getSvgIcon } from '../svg-icons.js?v=20261114_v487';
 
 const THEME_PALETTES = {
   'A': { color: 'var(--quad-a, #ff2d87)', bgRgba: 'rgba(var(--quad-a-rgb, 255, 45, 135), 0.08)', borderRgba: 'rgba(var(--quad-a-rgb, 255, 45, 135), 0.35)' },
@@ -210,6 +211,9 @@ export function buildClassThemesData(classTests = [], context = {}, selectedBatc
       const sessE = examTest?.payload?.test_session;
       const sessW = wordsTest?.payload?.test_session;
       const sessP = phrasesTest?.payload?.test_session;
+      const remSessE = examTest?.payload?.remedial_session;
+      const remSessW = wordsTest?.payload?.remedial_session;
+      const remSessP = phrasesTest?.payload?.remedial_session;
 
       const _sessIsLive = (s) => {
         if (!s || (s.status !== 'UNLOCKED' && s.status !== 'REMEDIAL')) return false;
@@ -217,30 +221,47 @@ export function buildClassThemesData(classTests = [], context = {}, selectedBatc
         return ac > now;
       };
 
-      if (examTest && sessE && (sessE.status === 'UNLOCKED' || sessE.status === 'REMEDIAL')) {
-        const ac = sessE.auto_close_at ? new Date(sessE.auto_close_at).getTime() : 0;
-        if (ac && ac <= now) {
-          closeTestSession(examTest.id).catch(err => console.warn('[Auto-sync] Close expired examTest notice:', err?.message || err));
-          sessE.status = 'LOCKED';
+      const _expireSlotIfNeeded = (testObj, slotObj, modeArg) => {
+        if (testObj && slotObj && (slotObj.status === 'UNLOCKED' || slotObj.status === 'REMEDIAL')) {
+          const ac = slotObj.auto_close_at ? new Date(slotObj.auto_close_at).getTime() : 0;
+          if (ac && ac <= now) {
+            closeTestSession(testObj.id, modeArg).catch(err => console.warn('[Auto-sync] Close expired test notice:', err?.message || err));
+            slotObj.status = 'LOCKED';
+          }
         }
-      }
-      if (wordsTest && sessW && (sessW.status === 'UNLOCKED' || sessW.status === 'REMEDIAL')) {
-        const ac = sessW.auto_close_at ? new Date(sessW.auto_close_at).getTime() : 0;
-        if (ac && ac <= now) {
-          closeTestSession(wordsTest.id).catch(err => console.warn('[Auto-sync] Close expired wordsTest notice:', err?.message || err));
-          sessW.status = 'LOCKED';
-        }
-      }
-      if (phrasesTest && sessP && (sessP.status === 'UNLOCKED' || sessP.status === 'REMEDIAL')) {
-        const ac = sessP.auto_close_at ? new Date(sessP.auto_close_at).getTime() : 0;
-        if (ac && ac <= now) {
-          closeTestSession(phrasesTest.id).catch(err => console.warn('[Auto-sync] Close expired phrasesTest notice:', err?.message || err));
-          sessP.status = 'LOCKED';
-        }
-      }
+      };
 
-      const isLive = _sessIsLive(sessE) || _sessIsLive(sessW) || _sessIsLive(sessP);
-      const activeSess = (sessE && _sessIsLive(sessE)) ? sessE : ((sessW && _sessIsLive(sessW)) ? sessW : sessP);
+      _expireSlotIfNeeded(examTest, sessE, 'normal');
+      _expireSlotIfNeeded(wordsTest, sessW, 'normal');
+      _expireSlotIfNeeded(phrasesTest, sessP, 'normal');
+      _expireSlotIfNeeded(examTest, remSessE, 'remedial');
+      _expireSlotIfNeeded(wordsTest, remSessW, 'remedial');
+      _expireSlotIfNeeded(phrasesTest, remSessP, 'remedial');
+
+      const _pickLive = (...slots) => slots.find(s => _sessIsLive(s)) || null;
+      const liveNorm = _pickLive(
+        sessE?.status === 'UNLOCKED' ? sessE : null,
+        sessW?.status === 'UNLOCKED' ? sessW : null,
+        sessP?.status === 'UNLOCKED' ? sessP : null
+      );
+      const liveRem = _pickLive(
+        remSessE, remSessW, remSessP,
+        sessE?.status === 'REMEDIAL' ? sessE : null,
+        sessW?.status === 'REMEDIAL' ? sessW : null,
+        sessP?.status === 'REMEDIAL' ? sessP : null
+      );
+
+      const isNormalLive = Boolean(liveNorm);
+      const isRemedialLive = Boolean(liveRem);
+      const isLive = isNormalLive || isRemedialLive;
+      const activeSess = liveNorm || liveRem;
+
+      const normalRemainingMinutes = liveNorm ? Math.max(0, Math.ceil((new Date(liveNorm.auto_close_at).getTime() - now) / 60000)) : 0;
+      const remedialRemainingMinutes = liveRem ? Math.max(0, Math.ceil((new Date(liveRem.auto_close_at).getTime() - now) / 60000)) : 0;
+      const normalAutoCloseAt = liveNorm?.auto_close_at || null;
+      const remedialAutoCloseAt = liveRem?.auto_close_at || null;
+      const normalAllowedStudentIds = liveNorm?.allowed_student_ids || [];
+      const remedialAllowedStudentIds = liveRem?.allowed_student_ids || [];
 
       let remainingMinutes = 0;
       let liveBatchName = '';
@@ -254,7 +275,7 @@ export function buildClassThemesData(classTests = [], context = {}, selectedBatc
         liveBatchId = activeSess.batch_id || null;
         liveBatchName = context.batchMap?.[liveBatchId]?.name || activeSess.batch_name || 'Batch';
         allowedStudentIds = activeSess.allowed_student_ids || [];
-        isRemedial = Boolean(activeSess.is_remedial);
+        isRemedial = Boolean(isRemedialLive && !isNormalLive);
       }
 
       const themeObj = {
@@ -268,6 +289,14 @@ export function buildClassThemesData(classTests = [], context = {}, selectedBatc
         examTest,
         tasks,
         isLive,
+        isNormalLive,
+        isRemedialLive,
+        normalRemainingMinutes,
+        remedialRemainingMinutes,
+        normalAutoCloseAt,
+        remedialAutoCloseAt,
+        normalAllowedStudentIds,
+        remedialAllowedStudentIds,
         remainingMinutes,
         liveBatchName,
         liveBatchId,
@@ -328,6 +357,7 @@ export function buildClassThemesData(classTests = [], context = {}, selectedBatc
 
       const now = Date.now();
       const sess = t.payload?.test_session;
+      const remSess = t.payload?.remedial_session;
       const _sessIsLive = (s) => {
         if (!s || (s.status !== 'UNLOCKED' && s.status !== 'REMEDIAL')) return false;
         const ac = s.auto_close_at ? new Date(s.auto_close_at).getTime() : 0;
@@ -337,25 +367,45 @@ export function buildClassThemesData(classTests = [], context = {}, selectedBatc
       if (sess && (sess.status === 'UNLOCKED' || sess.status === 'REMEDIAL')) {
         const ac = sess.auto_close_at ? new Date(sess.auto_close_at).getTime() : 0;
         if (ac && ac <= now) {
-          closeTestSession(t.id).catch(err => console.warn('[Auto-sync] Close expired test notice:', err?.message || err));
+          closeTestSession(t.id, 'normal').catch(err => console.warn('[Auto-sync] Close expired test notice:', err?.message || err));
           sess.status = 'LOCKED';
         }
       }
+      if (remSess && (remSess.status === 'UNLOCKED' || remSess.status === 'REMEDIAL')) {
+        const ac = remSess.auto_close_at ? new Date(remSess.auto_close_at).getTime() : 0;
+        if (ac && ac <= now) {
+          closeTestSession(t.id, 'remedial').catch(err => console.warn('[Auto-sync] Close expired remedial notice:', err?.message || err));
+          remSess.status = 'LOCKED';
+        }
+      }
 
-      const isLive = _sessIsLive(sess);
+      const liveNorm = _sessIsLive(sess?.status === 'UNLOCKED' ? sess : null) ? sess : null;
+      const liveRem = _sessIsLive(remSess) ? remSess : (_sessIsLive(sess?.status === 'REMEDIAL' ? sess : null) ? sess : null);
+      const isNormalLive = Boolean(liveNorm);
+      const isRemedialLive = Boolean(liveRem);
+      const isLive = isNormalLive || isRemedialLive;
+      const activeSess = liveNorm || liveRem;
+
+      const normalRemainingMinutes = liveNorm ? Math.max(0, Math.ceil((new Date(liveNorm.auto_close_at).getTime() - now) / 60000)) : 0;
+      const remedialRemainingMinutes = liveRem ? Math.max(0, Math.ceil((new Date(liveRem.auto_close_at).getTime() - now) / 60000)) : 0;
+      const normalAutoCloseAt = liveNorm?.auto_close_at || null;
+      const remedialAutoCloseAt = liveRem?.auto_close_at || null;
+      const normalAllowedStudentIds = liveNorm?.allowed_student_ids || [];
+      const remedialAllowedStudentIds = liveRem?.allowed_student_ids || [];
+
       let remainingMinutes = 0;
       let liveBatchName = '';
       let liveBatchId = null;
       let allowedStudentIds = [];
       let isRemedial = false;
 
-      if (isLive && sess) {
-        const autoClose = new Date(sess.auto_close_at).getTime();
+      if (isLive && activeSess) {
+        const autoClose = new Date(activeSess.auto_close_at).getTime();
         remainingMinutes = Math.max(0, Math.ceil((autoClose - now) / 60000));
-        liveBatchId = sess.batch_id || null;
-        liveBatchName = context.batchMap?.[liveBatchId]?.name || sess.batch_name || 'Batch';
-        allowedStudentIds = sess.allowed_student_ids || [];
-        isRemedial = Boolean(sess.is_remedial);
+        liveBatchId = activeSess.batch_id || null;
+        liveBatchName = context.batchMap?.[liveBatchId]?.name || activeSess.batch_name || 'Batch';
+        allowedStudentIds = activeSess.allowed_student_ids || [];
+        isRemedial = Boolean(isRemedialLive && !isNormalLive);
       }
 
       const tasks = classTests.filter(other => {
@@ -384,6 +434,14 @@ export function buildClassThemesData(classTests = [], context = {}, selectedBatc
           return m ? (m.charAt(0).toUpperCase() + m.slice(1)) : (t.test_type || 'Exam Module');
         })(),
         isLive,
+        isNormalLive,
+        isRemedialLive,
+        normalRemainingMinutes,
+        remedialRemainingMinutes,
+        normalAutoCloseAt,
+        remedialAutoCloseAt,
+        normalAllowedStudentIds,
+        remedialAllowedStudentIds,
         remainingMinutes,
         liveBatchName,
         liveBatchId,
@@ -524,10 +582,10 @@ function renderRegularAttendanceCard({
   }
 
   return `
-    <div class="theme-test-card-frame" style="height:250px !important; min-height:250px !important; max-height:250px !important; padding:10px 10px !important; box-sizing:border-box !important; border:1px solid var(--admin-border-subtle, rgba(255,255,255,0.1)) !important; background:var(--admin-bg-card, #0f172a) !important; border-radius:8px !important; display:flex !important; flex-direction:column !important; justify-content:space-between !important; overflow:visible !important;">
-      <div class="theme-test-card-inner" style="height:100% !important; display:flex !important; flex-direction:column !important; justify-content:space-between !important; background:transparent !important; border:none !important; padding:0 !important; overflow:visible !important;">
+    <div class="theme-test-card-frame" style="height:280px !important; min-height:280px !important; max-height:280px !important; padding:0 !important; box-sizing:border-box !important; border:1px solid var(--admin-border-subtle, rgba(255,255,255,0.1)) !important; background:var(--admin-bg-card, #0f172a) !important; border-radius:10px !important; display:flex !important; flex-direction:column !important; justify-content:space-between !important; overflow:visible !important;">
+      <div class="theme-test-card-inner" style="height:100% !important; display:flex !important; flex-direction:column !important; justify-content:space-between !important; background:transparent !important; border:none !important; padding:0 !important; gap:0 !important; overflow:visible !important;">
         ${topBlock}
-        <div style="display:flex; flex-direction:column; gap:10px;">
+        <div style="padding:0 10px 10px 10px; display:flex; flex-direction:column; gap:10px;">
           ${row2Content}
           ${row3Content}
         </div>
@@ -614,6 +672,216 @@ function renderClassRosterAttendanceTable(activeBatchStudents, sessionAttendance
 }
 
 /**
+ * Renders a compact per-Exam Student Eligibility Table directly beneath its Exam Card.
+ */
+function renderExamColumnStudentTable(theme, activeBatchStudents, context = {}, cardIdx = 0) {
+  const { allAttempts = [] } = context;
+  const normalEvals = theme?.normalEvals || [];
+  const remedialEvals = theme?.remedialEvals || [];
+  const normById = new Map(normalEvals.map(e => [e.student?.id, e]));
+  const remById = new Map(remedialEvals.map(e => [e.student?.id, e]));
+
+  const getBestStats = (studentId) => {
+    const testIds = [theme?.examTest?.id, theme?.wordsTest?.id, theme?.phrasesTest?.id].filter(Boolean);
+    if (testIds.length === 0) return { pct: null, pts: null };
+    const atts = allAttempts.filter(a => {
+      const st = String(a.status || '').toLowerCase();
+      return a.student_id === studentId && testIds.includes(a.test_id) && !a.deleted_at &&
+        ['submitted', 'auto_submitted', 'evaluated', 'graded'].includes(st);
+    });
+    if (atts.length === 0) return { pct: null, pts: null };
+    const pickBest = (list) => list.reduce((best, cur) => {
+      const bScore = Number(best?.effective_score ?? best?.percentage ?? -1);
+      const cScore = Number(cur?.effective_score ?? cur?.percentage ?? -1);
+      return cScore > bScore ? cur : best;
+    }, null);
+
+    if (theme?.examTest?.id) {
+      const exAtts = atts.filter(a => a.test_id === theme.examTest.id);
+      if (exAtts.length === 0) return { pct: null, pts: null };
+      const targetExam = theme.examTest;
+      const isUnifiedExam = Boolean(
+        !theme?.isNonVocab && (
+          targetExam?.payload?.is_unified ||
+          targetExam?.category === 'unified' ||
+          (targetExam?.test_subtype && targetExam.test_subtype.startsWith('UNIFIED')) ||
+          (theme?.tasks || []).some(t => t.payload?.is_unified || t.payload?.category === 'phrases' || /PHRASE/i.test(t.shell_code || t.title || ''))
+        )
+      );
+
+      if (isUnifiedExam) {
+        const rawTc = String(theme?.code || targetExam?.payload?.theme_code || 'A').toUpperCase();
+        const expW = rawTc === 'B' ? 320 : rawTc === 'C' ? 480 : rawTc === 'D' ? 640 : 160;
+        const expP = expW / 4;
+
+        const wordsAtts = exAtts.filter(a => {
+          const fr = String(a.forgiven_reason || '');
+          const tQ = Number(a.total_questions || 0);
+          if (fr.includes('[SECTION: PHRASES]')) return false;
+          return fr.includes('[SECTION: WORDS]') || (tQ > expP && tQ <= expW);
+        });
+        const phrasesAtts = exAtts.filter(a => {
+          const fr = String(a.forgiven_reason || '');
+          const tQ = Number(a.total_questions || 0);
+          if (fr.includes('[SECTION: WORDS]')) return false;
+          return fr.includes('[SECTION: PHRASES]') || (tQ > 0 && tQ <= expP);
+        });
+        const fullAtts = exAtts.filter(a => {
+          const fr = String(a.forgiven_reason || '');
+          if (fr.includes('[SECTION: WORDS]') || fr.includes('[SECTION: PHRASES]')) return false;
+          return Number(a.total_questions || 0) > expW;
+        });
+
+        let wBestPts = null;
+        let wBestPct = null;
+        if (wordsAtts.length > 0) {
+          const wb = pickBest(wordsAtts);
+          wBestPct = Number(wb.effective_score ?? wb.percentage ?? 0);
+          wBestPts = wb.score != null ? Number(wb.score) : (wb.correct_count != null ? Number(wb.correct_count) : Math.round((wBestPct / 100) * expW));
+        }
+        fullAtts.forEach(a => {
+          const wSc = Math.min(expW, Number(a.score ?? a.correct_count ?? 0));
+          const wPct = (wSc / expW) * 100;
+          if (wBestPts === null || wSc > wBestPts) wBestPts = wSc;
+          if (wBestPct === null || wPct > wBestPct) wBestPct = wPct;
+        });
+
+        let pBestPts = null;
+        let pBestPct = null;
+        if (phrasesAtts.length > 0) {
+          const pb = pickBest(phrasesAtts);
+          pBestPct = Number(pb.effective_score ?? pb.percentage ?? 0);
+          pBestPts = pb.score != null ? Number(pb.score) : (pb.correct_count != null ? Number(pb.correct_count) : Math.round((pBestPct / 100) * expP));
+        }
+        fullAtts.forEach(a => {
+          const rawSc = Number(a.score ?? a.correct_count ?? 0);
+          if (rawSc > expW) {
+            const pSc = Math.min(expP, rawSc - expW);
+            const pPct = (pSc / expP) * 100;
+            if (pBestPts === null || pSc > pBestPts) pBestPts = pSc;
+            if (pBestPct === null || pPct > pBestPct) pBestPct = pPct;
+          }
+        });
+
+        const totalPts = Math.round((wBestPts || 0) + (pBestPts || 0));
+        const hasAny = wBestPts !== null || pBestPts !== null;
+        if (!hasAny) return { pct: null, pts: null };
+        const pct = (wBestPts !== null && pBestPts !== null)
+          ? Math.round((totalPts / (expW + expP)) * 100)
+          : Math.round(wBestPct ?? pBestPct ?? 0);
+        return { pct, pts: totalPts };
+      }
+
+      const best = pickBest(exAtts);
+      const pct = Math.round(Number(best.effective_score ?? best.percentage ?? 0));
+      const pts = best.score != null ? Math.round(Number(best.score)) : (best.correct_count != null ? Math.round(Number(best.correct_count)) : null);
+      return { pct, pts };
+    }
+    const wAtts = atts.filter(a => a.test_id === theme?.wordsTest?.id);
+    const pAtts = atts.filter(a => a.test_id === theme?.phrasesTest?.id);
+    const wBest = wAtts.length > 0 ? pickBest(wAtts) : null;
+    const pBest = pAtts.length > 0 ? pickBest(pAtts) : null;
+    const wPct = wBest ? Number(wBest.effective_score ?? wBest.percentage ?? 0) : null;
+    const pPct = pBest ? Number(pBest.effective_score ?? pBest.percentage ?? 0) : null;
+    const pct = (wPct !== null && pPct !== null) ? Math.round((wPct + pPct) / 2) : (wPct !== null ? Math.round(wPct) : (pPct !== null ? Math.round(pPct) : null));
+    const wPts = wBest ? Number(wBest.score ?? wBest.correct_count ?? 0) : 0;
+    const pPts = pBest ? Number(pBest.score ?? pBest.correct_count ?? 0) : 0;
+    const pts = (wBest || pBest) ? Math.round(wPts + pPts) : null;
+    return { pct, pts };
+  };
+
+  const minPassScore = Number(theme?.examTest?.minimum_required_score || theme?.wordsTest?.minimum_required_score || theme?.examTest?.payload?.min_score || 60);
+
+  const items = (activeBatchStudents || []).map(student => {
+    const nEval = normById.get(student.id);
+    const rEval = remById.get(student.id);
+    const isNormal = Boolean(nEval?.isEligible);
+    const isRemedial = !isNormal && Boolean(rEval?.isEligible);
+    const isPassed = !isNormal && nEval?.statusType === 'success';
+    const bestStats = getBestStats(student.id);
+    const rank = isNormal ? 0 : (isRemedial ? 1 : (isPassed ? 2 : 3));
+
+    let statusText = 'Not Ready';
+    let statusColor = 'var(--grade-e, #ff0000)';
+    let tooltipText = nEval?.reason || nEval?.statusLabel || 'Prerequisites incomplete';
+
+    let tasksDone = -1;
+    if (isNormal) {
+      statusText = 'Eligible';
+      statusColor = 'var(--grade-a, #00c000)';
+      tooltipText = 'Eligible for Normal Exam';
+    } else if (isRemedial) {
+      statusText = bestStats.pts !== null ? `Remedial (${bestStats.pts} pts)` : 'Remedial';
+      statusColor = 'var(--grade-c, #ffff00)';
+      tooltipText = rEval?.statusLabel || rEval?.reason || 'Eligible for Remedial Session';
+    } else if (isPassed) {
+      statusText = bestStats.pts !== null ? `Passed (${bestStats.pts} pts)` : 'Passed';
+      statusColor = bestStats.pct !== null ? getDynamicScoreColor(bestStats.pct, minPassScore) : 'var(--grade-a, #00c000)';
+      tooltipText = bestStats.pct !== null ? `Passed (${bestStats.pct}% • ${bestStats.pts ?? '—'} pts)` : (nEval?.statusLabel || 'Already passed');
+    } else {
+      const taskMatch = String(nEval?.statusLabel || '').match(/\((\d+)\s*\/\s*(\d+)\)/);
+      if (taskMatch) {
+        tasksDone = Number(taskMatch[1]);
+        statusText = `Tasks ${taskMatch[1]}/${taskMatch[2]}`;
+        statusColor = '#94a3b8';
+      } else {
+        statusText = 'Not Ready';
+        statusColor = 'var(--grade-e, #ff0000)';
+      }
+    }
+
+    const ptsVal = bestStats.pts !== null ? Number(bestStats.pts) : -1;
+    const pctVal = bestStats.pct !== null ? Number(bestStats.pct) : -1;
+    // Tier 0: Has exam points/score -> Tier 1: Eligible -> Tier 2: Has task progress (Tasks 3/4 .. 0/4) -> Tier 3: Not Ready (alphabetical)
+    const sortTier = (ptsVal >= 0 || pctVal >= 0) ? 0 : (isNormal ? 1 : (tasksDone >= 0 ? 2 : 3));
+
+    const sortNumeric = (ptsVal >= 0) ? (10000 + ptsVal) : (pctVal >= 0 ? (10000 + pctVal) : (isNormal ? 5000 : (tasksDone >= 0 ? (1000 + tasksDone) : 0)));
+
+    return { student, rank, sortTier, ptsVal, pctVal, tasksDone, sortNumeric, statusText, statusColor, tooltipText };
+  }).sort((a, b) => {
+    if (a.sortTier !== b.sortTier) return a.sortTier - b.sortTier;
+    if (a.sortTier === 0) {
+      if (b.ptsVal !== a.ptsVal) return b.ptsVal - a.ptsVal;
+      if (b.pctVal !== a.pctVal) return b.pctVal - a.pctVal;
+    }
+    if (a.sortTier === 2 && b.tasksDone !== a.tasksDone) {
+      return b.tasksDone - a.tasksDone;
+    }
+    return String(a.student.name || '').localeCompare(String(b.student.name || ''), undefined, { sensitivity: 'base', numeric: true });
+  });
+
+  const rowsHtml = items.length === 0
+    ? `<tr><td colspan="2" style="padding:20px; text-align:center; color:#64748b; font-size:12px;">No students in batch</td></tr>`
+    : items.map(item => {
+        const displayName = typeof window.renderSmartStudentName === 'function'
+          ? window.renderSmartStudentName(item.student.name)
+          : escapeHtml(item.student.name);
+        return `
+          <tr style="height:30px; border-bottom:1px solid rgba(255,255,255,0.06);" title="${escapeHtml(item.student.name)} — ${escapeHtml(item.tooltipText)}">
+            <td style="padding:0 10px; color:#ffffff; font-weight:700; font-size:12px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${displayName}</td>
+            <td data-sort-val="${item.sortNumeric}" style="padding:0 10px; text-align:right; color:${item.statusColor}; font-weight:800; font-size:12px; white-space:nowrap; font-variant-numeric:tabular-nums;">${escapeHtml(item.statusText)}</td>
+          </tr>
+        `;
+      }).join('');
+
+  return `
+    <div class="table-wrap analytics-table-wrap" style="flex: 1 1 0 !important; min-height: 0 !important; height: 100% !important; overflow-y: auto !important; position: relative !important; background: var(--admin-bg-card, #0f172a); border: 1px solid rgba(255,255,255,0.08); border-radius: 8px; box-sizing: border-box;">
+      <table class="table admin-standard-table" style="width: 100%; border-collapse: collapse; font-size: 12px; table-layout: fixed; margin: 0;">
+        <thead>
+          <tr style="height: 40px;">
+            <th style="padding: 0 10px; text-align: left; color: var(--admin-text-muted, #94a3b8); position: sticky; top: 0; background: var(--admin-header-bg, #1e293b); z-index: 5; font-size: 12px; font-weight: 800;">STUDENT NAME</th>
+            <th style="width: 140px; padding: 0 10px; text-align: right; color: var(--admin-text-muted, #94a3b8); position: sticky; top: 0; background: var(--admin-header-bg, #1e293b); z-index: 5; font-size: 12px; font-weight: 800;">STATUS</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${rowsHtml}
+        </tbody>
+      </table>
+    </div>
+  `;
+}
+
+/**
  * Renders Lower Right Table: Exam Eligibility Monitor (Directly below Exam Session card)
  */
 function renderExamEligibleStudentsTable(activeTheme, activeBatchStudents, themesData = [], context = {}) {
@@ -670,8 +938,15 @@ function renderExamEligibleStudentsTable(activeTheme, activeBatchStudents, theme
       }
     }
     const examScores = examThemes.map(th => getStudentThemeExamScore(student.id, th));
-    return { student, rank, badgeLabel, badgeColor, detail, detailColor, examScores };
-  }).sort((a, b) => a.rank - b.rank || String(a.student.name || '').localeCompare(String(b.student.name || '')));
+    const maxExScore = examScores.reduce((mx, v) => (v !== null && v > mx ? v : mx), -1);
+    return { student, rank, maxExScore, badgeLabel, badgeColor, detail, detailColor, examScores };
+  }).sort((a, b) => {
+    if (a.maxExScore >= 0 || b.maxExScore >= 0) {
+      if (b.maxExScore !== a.maxExScore) return b.maxExScore - a.maxExScore;
+    }
+    if (a.rank !== b.rank) return a.rank - b.rank;
+    return String(a.student.name || '').localeCompare(String(b.student.name || ''), undefined, { sensitivity: 'base', numeric: true });
+  });
 
   const isSameExamCol = (th) => Boolean(activeTheme && th && (th === activeTheme || (th.examTest?.id && activeTheme.examTest?.id ? th.examTest.id === activeTheme.examTest.id : th.code === activeTheme.code)));
 
@@ -704,9 +979,9 @@ function renderExamEligibleStudentsTable(activeTheme, activeBatchStudents, theme
 
         return `
           <tr style="border-bottom:1px solid rgba(255,255,255,0.06); transition:background 0.15s ease;" onmouseover="this.style.background='rgba(255,255,255,0.03)'" onmouseout="this.style.background='transparent'">
-            <td style="padding:6px 8px; color:#ffffff; font-weight:700; font-size:12px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" title="${escapeHtml(item.student.name)}">${escapeHtml(item.student.name)}</td>
+            <td style="padding:6px 8px; color:#ffffff; font-weight:700; font-size:12px; white-space:nowrap;">${escapeHtml(item.student.name)}</td>
             ${examCellsHtml}
-            <td style="padding:6px 8px; color:${item.detailColor}; font-weight:600; font-size:12px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" title="${escapeHtml(item.detail)}">${escapeHtml(item.detail)}</td>
+            <td style="padding:6px 8px; color:${item.detailColor}; font-weight:600; font-size:12px; white-space:nowrap;">${escapeHtml(item.detail)}</td>
           </tr>
         `;
       }).join('');
@@ -722,12 +997,12 @@ function renderExamEligibleStudentsTable(activeTheme, activeBatchStudents, theme
         </span>
       </div>
       <div class="table-wrap analytics-table-wrap" style="flex: 1 1 0 !important; min-height: 0 !important; height: 100% !important; overflow: auto !important; position: relative !important; border-radius: 6px;">
-        <table class="table admin-standard-table" style="width: 100%; border-collapse: collapse; font-size: 12px;">
+        <table class="table admin-standard-table" style="width: max-content; min-width: 100%; border-collapse: collapse; font-size: 12px;">
           <thead>
             <tr>
-              <th style="min-width: 160px; padding: 6px 8px; text-align: left; color: var(--admin-text-muted, #94a3b8); position: sticky; top: 0; background: var(--admin-header-bg, #1e293b); z-index: 5;">STUDENT NAME</th>
+              <th style="min-width: 160px; padding: 6px 8px; text-align: left; color: var(--admin-text-muted, #94a3b8); position: sticky; top: 0; background: var(--admin-header-bg, #1e293b); z-index: 5; white-space: nowrap;">STUDENT NAME</th>
               ${examHeadersHtml}
-              <th style="min-width: 165px; padding: 6px 8px; text-align: left; color: var(--admin-text-muted, #94a3b8); position: sticky; top: 0; background: var(--admin-header-bg, #1e293b); z-index: 5;">ELIGIBILITY DETAIL</th>
+              <th style="min-width: 165px; padding: 6px 8px; text-align: left; color: var(--admin-text-muted, #94a3b8); position: sticky; top: 0; background: var(--admin-header-bg, #1e293b); z-index: 5; white-space: nowrap;">ELIGIBILITY DETAIL</th>
             </tr>
           </thead>
           <tbody>
@@ -954,30 +1229,30 @@ export async function renderClassTestSessions(container, context = {}) {
   container.innerHTML = `
     <div class="test-sessions-tab-wrapper" style="display: flex; flex-direction: column; flex: 1 1 0; min-height: 0; height: 100%; overflow: hidden; padding: 2px 0 0;">
       <!-- Single-Line Sleek Top Toolbar (Streamlined & Compact) -->
-      <div style="background: var(--admin-bg-card, #0f172a); border: 1px solid rgba(255,255,255,0.08); border-radius: 8px; padding: 10px 20px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; box-shadow: 0 4px 12px rgba(0,0,0,0.25); flex-shrink: 0;">
+      <div style="background: var(--admin-bg-card, #0f172a); border: 1px solid var(--admin-border-subtle, rgba(255,255,255,0.08)); border-radius: 8px; padding: 10px 20px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; box-shadow: 0 4px 12px rgba(0,0,0,0.25); flex-shrink: 0;">
         <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
-          <span style="font-size: 12px; text-transform:uppercase; letter-spacing:0.08em; font-weight:800; color:var(--quad-c, #95ff00); display:flex; align-items:center; gap:5px;">
+          <span style="font-size: 12px; text-transform:uppercase; letter-spacing:0.08em; font-weight:800; color:var(--grade-a, #95ff00); display:flex; align-items:center; gap:5px;">
             CLASS SESSIONS
           </span>
-          <span style="color:rgba(255,255,255,0.2);">|</span>
-          <span style="font-size: 16px; font-weight:800; color:#ffffff;">
+          <span style="color:var(--admin-border-subtle, rgba(255,255,255,0.2));">|</span>
+          <span style="font-size: 16px; font-weight:800; color:var(--admin-text-main, #ffffff);">
             ${escapeHtml(className || 'Class Hub')}
           </span>
-          ${classProgramName ? `<span style="font-size: 12px; padding:2px 7px; border-radius:4px; background:rgba(var(--quad-c-rgb, 149, 255, 0),0.12); color:var(--quad-c, #95ff00); border:1px solid rgba(var(--quad-c-rgb, 149, 255, 0),0.25); font-weight:700;">Program: ${escapeHtml(classProgramName)}</span>` : ''}
+          ${classProgramName ? `<span style="font-size: 12px; padding:2px 7px; border-radius:4px; background:rgba(var(--quad-c-rgb, 149, 255, 0),0.12); color:var(--grade-a, #95ff00); border:1px solid rgba(var(--quad-c-rgb, 149, 255, 0),0.25); font-weight:700;">Program: ${escapeHtml(classProgramName)}</span>` : ''}
         </div>
 
         <div style="display:flex; align-items:center; gap:10px;">
           ${isSingleBatch ? `
             <div style="display:flex; align-items:center; gap:6px;">
               <span style="font-size:12px; font-weight:700; color:var(--admin-text-main, #cbd5e1);">Target Batch:</span>
-              <span class="badge" style="background:var(--admin-bg-card, #0f172a); border:1px solid rgba(56,189,248,0.3); color:#38bdf8; font-size:12px; font-weight:800; padding:4px 10px; border-radius:6px;">Batch ${escapeHtml(effectiveBatches[0]?.name || _selectedBatchId || '—')} (${activeBatchStudents.length} Students)</span>
+              <span class="badge" style="background:var(--admin-bg-card, #0f172a); border:1px solid rgba(56,189,248,0.3); color:var(--cyan-adaptive, #38bdf8); font-size:12px; font-weight:800; padding:4px 10px; border-radius:6px;">Batch ${escapeHtml(effectiveBatches[0]?.name || _selectedBatchId || '—')} (${activeBatchStudents.length} Students)</span>
               <input type="hidden" id="test-session-batch-select" value="${_selectedBatchId}">
             </div>
           ` : `
             <label for="test-session-batch-select" style="font-size: 12px; font-weight:700; color:var(--admin-text-main, #cbd5e1); margin:0; white-space:nowrap;">
               Target Batch:
             </label>
-            <select id="test-session-batch-select" class="form-control" style="background:var(--admin-bg-card, #0f172a); border:1px solid rgba(56,189,248,0.3); color:#ffffff; padding:5px 10px; border-radius:6px; font-weight:700; font-size: 12px; min-width:180px; cursor:pointer;">
+            <select id="test-session-batch-select" class="form-control" style="background:var(--admin-bg-card, #0f172a); border:1px solid rgba(56,189,248,0.3); color:var(--admin-text-main, #ffffff); padding:5px 10px; border-radius:6px; font-weight:700; font-size: 12px; min-width:180px; cursor:pointer;">
               ${effectiveBatches.map(b => {
                 const bStuds = (classStudents || []).filter(s => s.batch_id === b.id).length;
                 const isSel = b.id === _selectedBatchId;
@@ -992,32 +1267,20 @@ export async function renderClassTestSessions(container, context = {}) {
         </div>
       </div>
 
-      <!-- Dual Harmonious Session Cards (Regular Attendance & Selected Exam, Matching 250px Height & 10px Gap) -->
-      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; flex-shrink: 0;">
-        ${renderRegularAttendanceCard({
-          className: className || currentClass?.name || 'General Class',
-          meetingNum: currentMeetingNum,
-          totalMeetings: totalMeetingsCount,
-          isLive: isRegularLive,
-          liveCode: regularLiveCode,
-          activeBatchStudents,
-          presentCount: regularPresentCount,
-          uncheckedCount: regularUncheckedCount,
-          totalDebt: totalViolationsDebt
-        })}
-        <div id="exam-session-active-card-container">
-          ${renderThemeCard(activeTheme, context, themesData)}
-        </div>
-      </div>
-
-      <!-- Dual Harmonized Monitor Tables (Left: Live Attendance, Right: Exam Eligibility) -->
-      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; flex: 1 1 0; min-height: 0; height: 100%; overflow: hidden;">
-        <div id="class-roster-attendance-container" style="display: flex; flex-direction: column; flex: 1 1 0; min-height: 0; height: 100%; overflow: hidden;">
-          ${renderClassRosterAttendanceTable(activeBatchStudents, sessionAttendanceMap, activeTheme, context, totalViolationsDebt)}
-        </div>
-        <div id="exam-eligible-students-container" style="display: flex; flex-direction: column; flex: 1 1 0; min-height: 0; height: 100%; overflow: hidden;">
-          ${renderExamEligibleStudentsTable(activeTheme, activeBatchStudents, themesData, context)}
-        </div>
+      <!-- Multi-Exam Columns (Option B: 1 Card + Per-Exam Student Eligibility List Underneath Each Card) -->
+      <div id="exam-session-active-card-container" style="display: grid; grid-template-columns: ${themesData.length <= 4 ? `repeat(${Math.max(1, themesData.length)}, minmax(0, 1fr))` : 'repeat(auto-fit, minmax(260px, 1fr))'}; gap: 10px; flex: 1 1 0; min-height: 0; height: 100%; overflow: hidden;">
+        ${themesData.length > 0
+          ? themesData.map((tItem, idx) => `
+              <div style="display: flex; flex-direction: column; gap: 10px; flex: 1 1 0; min-height: 0; height: 100%; overflow: hidden;">
+                ${renderThemeCard(tItem, context, themesData, idx)}
+                ${renderExamColumnStudentTable(tItem, activeBatchStudents, context, idx)}
+              </div>
+            `).join('')
+          : `
+              <div style="display: flex; flex-direction: column; gap: 10px; flex: 1 1 0; min-height: 0; height: 100%; overflow: hidden;">
+                ${renderThemeCard(null, context, themesData, 0)}
+              </div>
+            `}
       </div>
     </div>
 
@@ -1778,7 +2041,7 @@ function resolveLiveVaultBreakdown(testObj, context) {
   return { wCount, pCount, total: wCount + pCount };
 }
 
-function renderThemeCard(theme, context, themesData = []) {
+function renderThemeCard(theme, context, themesData = [], cardIdx = 0) {
   if (!theme) {
     return `
       <div class="panel-card" style="height: 250px; background: var(--admin-bg-card, #0f172a); border: 1px dashed rgba(255,255,255,0.15); border-radius: 8px; padding: 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; box-sizing: border-box; text-align: center;">
@@ -1798,6 +2061,14 @@ function renderThemeCard(theme, context, themesData = []) {
     examTest,
     tasks,
     isLive,
+    isNormalLive = false,
+    isRemedialLive = false,
+    normalRemainingMinutes = 0,
+    remedialRemainingMinutes = 0,
+    normalAutoCloseAt = null,
+    remedialAutoCloseAt = null,
+    normalAllowedStudentIds = [],
+    remedialAllowedStudentIds = [],
     remainingMinutes,
     liveBatchName,
     allowedStudentIds = [],
@@ -1830,8 +2101,13 @@ function renderThemeCard(theme, context, themesData = []) {
   let wCount = 0;
   let pCount = 0;
 
+  let perQuestionPaceStr = '';
   if (isNonVocab) {
     autoDur = theme.duration || examTest?.working_duration_minutes || 40;
+    const pqSec = Number(examTest?.per_question_seconds || examTest?.payload?.per_question_seconds || 0);
+    perQuestionPaceStr = pqSec > 0
+      ? `${pqSec}s / question`
+      : `~${Math.round((autoDur * 60) / Math.max(1, totalQ))}s / question`;
   } else {
     const curModes = examTest?.payload?.test_session?.answering_modes || wordsTest?.payload?.test_session?.answering_modes || {};
     const curMode = examTest?.payload?.test_session?.answering_mode || wordsTest?.payload?.test_session?.answering_mode || 'written';
@@ -1885,11 +2161,19 @@ function renderThemeCard(theme, context, themesData = []) {
     const savedExamDur = primaryExam
       ? Number(primaryExam.working_duration_minutes || primaryExam?.payload?.working_duration_minutes || 0)
       : 0;
-    autoDur = savedExamDur > 0
-      ? savedExamDur
-      : (totalSeconds > 0
-          ? Math.max(5, Math.ceil(totalSeconds / 60))
-          : (examTest?.working_duration_minutes || wordsTest?.working_duration_minutes || phrasesTest?.working_duration_minutes || 45));
+    autoDur = totalSeconds > 0
+      ? Math.max(5, Math.ceil(totalSeconds / 60))
+      : (savedExamDur > 0 ? savedExamDur : 45);
+
+    const effWPace = (isRemedialLive && !isNormalLive)
+      ? (Number(context?.classTestSettings?.wordsRemedialPace) || 5)
+      : wPace;
+    const effPPace = (isRemedialLive && !isNormalLive)
+      ? (Number(context?.classTestSettings?.phrasesRemedialPace) || 10)
+      : pPace;
+    perQuestionPaceStr = pCount > 0
+      ? `Words: ${effWPace}s/Q, Phrases: ${effPPace}s/Q`
+      : `${effWPace}s / question`;
   }
 
   const examTitleStr = isNonVocab
@@ -1907,78 +2191,106 @@ function renderThemeCard(theme, context, themesData = []) {
         : `Words: ${wordsQ}, Phrases: ${phrasesQ}`);
 
   const listThemes = Array.isArray(themesData) && themesData.length > 0 ? themesData : (context?.themesData || []);
-  const hasMultipleExams = listThemes.length > 1;
-  const activeKey = getExamItemKey(theme, Math.max(0, listThemes.indexOf(theme)));
+  const resolvedIdx = listThemes.indexOf(theme) >= 0 ? listThemes.indexOf(theme) : cardIdx;
+  const activeKey = getExamItemKey(theme, resolvedIdx);
+  const normalEnrolled = normalAllowedStudentIds.length;
+  const remedialEnrolled = remedialAllowedStudentIds.length;
 
-  // Top Group: Header Line, Exam Title Line, Standard 12px Metadata Box
+  // Top Group: Canonical 60px .title-area (100% identical to Wizards, Windows & Popups per §1.5.1)
   const topBlock = `
-    <div style="display: flex; flex-direction: column; gap: 6px;">
-      <!-- Line 1: Theme Code + Name (or Exam Selector Dropdown) + Readiness / Live Badge -->
-      <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; border-bottom: 1px solid var(--admin-border-subtle, rgba(255,255,255,0.08)); padding-bottom: 8px; margin-bottom: 2px; line-height: 1.4;">
-        ${hasMultipleExams ? `
-          <select id="card-exam-selector" aria-label="Select Exam" style="flex: 1; min-width: 0; height: 30px; background: var(--admin-input-bg, rgba(15,23,42,0.9)); border: 1px solid var(--admin-input-border, rgba(255,255,255,0.18)); color: var(--admin-text-main, #f8fafc); border-radius: 6px; padding: 0 8px; font-family: var(--fm-font-sans, 'Inter', sans-serif); font-size: 12px; font-weight: 800; cursor: pointer; text-overflow: ellipsis;">
-            ${listThemes.map((t, idx) => {
-              const optKey = getExamItemKey(t, idx);
-              const optTitle = t.isNonVocab ? `[EXAM] ${t.name}` : `${t.code} - ${t.name}`;
-              const optSuffix = t.isLive ? ` (LIVE ${t.remainingMinutes}m)` : ` (${t.eligibleNormalCount}/${t.batchTotalStudents})`;
-              const isSelected = optKey === activeKey;
-              return `<option value="${escapeHtml(optKey)}" ${isSelected ? 'selected' : ''}>EX-${idx + 1}: ${escapeHtml(optTitle + optSuffix)}</option>`;
-            }).join('')}
-          </select>
-        ` : `
-          <span style="font-size: 12px; font-weight: 800; color: var(--admin-text-main, #f8fafc); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; letter-spacing: 0.02em;">
-            ${isNonVocab ? `[EXAM] ${escapeHtml(name)}` : `${code} - ${escapeHtml(name)}`}
+    <div style="display: flex; flex-direction: column;">
+      <!-- Line 1: Canonical 60px Title Area (Zero Pill, 16px Inter 800 ALL CAPS, Left-Aligned + Icon) -->
+      <div class="title-area title-area-board" style="border-radius: 9px 9px 0 0 !important; padding: 0 10px !important;">
+        <div class="title-left-group" style="min-width: 0; flex: 1;">
+          <div class="title-icon-box">${getSvgIcon('zap', 16)}</div>
+          <h3 class="title-text" style="margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="EX-${resolvedIdx + 1}: ${isNonVocab ? escapeHtml(name) : `${code} - ${escapeHtml(name)}`}">
+            EX-${resolvedIdx + 1}: ${isNonVocab ? escapeHtml(name) : escapeHtml(name)}
+          </h3>
+        </div>
+      </div>
+
+      <!-- Card Body Top: Exam Subtitle + Metadata Box (10px Perimeter) -->
+      <div style="padding: 10px 10px 0 10px; display: flex; flex-direction: column; gap: 6px;">
+        <!-- Line 2: Associated Exam Title + Readiness/Live Status -->
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 12px; font-weight: 600; color: var(--admin-text-muted, #94a3b8); line-height: 1.3;">
+          <span style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0;">
+            ${isLive ? `${examTitleStr} &bull; ${escapeHtml(liveBatchName || '')} (${enrolledCount})` : examTitleStr}
           </span>
-        `}
-        <div style="display: flex; align-items: center; gap: 6px; flex-shrink: 0;">
-          ${isLive ? `
-            <span data-card-remaining-badge="${code}" style="font-size: 12px; font-weight: 800; padding: 2px 6px; border-radius: 4px; font-variant-numeric: tabular-nums; ${isRemedial ? 'background:rgba(var(--grade-c-rgb),0.12); border:1px solid rgba(var(--grade-c-rgb),0.55); color:var(--grade-c, #ffff00);' : 'background:rgba(var(--grade-a-rgb),0.12); border:1px solid rgba(var(--grade-a-rgb),0.55); color:var(--grade-a, #00c000);'}">
-              ${isRemedial ? 'REMEDIAL' : 'LIVE'} (${remainingMinutes}m)
-            </span>
-          ` : `
-            <span style="font-size: 12px; font-weight: 800; padding: 2px 7px; border-radius: 4px; background:var(--admin-surface-subtle, rgba(255,255,255,0.06)); color:var(--admin-text-main, #cbd5e1); border:1px solid var(--admin-border-subtle, rgba(255,255,255,0.12));">
-              ${eligibleNormalCount}/${batchTotalStudents} Ready (${readinessPct}%)
-            </span>
-          `}
+          <span style="flex-shrink: 0; font-weight: 800; font-variant-numeric: tabular-nums; color: ${isLive ? (isRemedialLive && !isNormalLive ? 'var(--grade-c, #ffff00)' : 'var(--grade-a, #00c000)') : 'var(--admin-text-main, #cbd5e1)'};">
+            ${isNormalLive && isRemedialLive
+              ? `<span data-card-remaining-badge="${code}" data-card-autoclose="${escapeHtml(normalAutoCloseAt || '')}" data-card-prefix="LIVE" data-card-exam-key="${escapeHtml(examKey)}" data-card-slot-mode="normal">LIVE ${normalRemainingMinutes}m</span> &bull; <span data-card-remaining-badge="${code}-REM" data-card-autoclose="${escapeHtml(remedialAutoCloseAt || '')}" data-card-prefix="REM" data-card-exam-key="${escapeHtml(examKey)}" data-card-slot-mode="remedial" style="color:var(--grade-c, #ffff00);">REM ${remedialRemainingMinutes}m</span>`
+              : (isNormalLive
+                  ? `<span data-card-remaining-badge="${code}" data-card-autoclose="${escapeHtml(normalAutoCloseAt || '')}" data-card-prefix="LIVE" data-card-exam-key="${escapeHtml(examKey)}" data-card-slot-mode="normal">LIVE ${normalRemainingMinutes}m</span>`
+                  : (isRemedialLive
+                      ? `<span data-card-remaining-badge="${code}-REM" data-card-autoclose="${escapeHtml(remedialAutoCloseAt || '')}" data-card-prefix="REM" data-card-exam-key="${escapeHtml(examKey)}" data-card-slot-mode="remedial">REM ${remedialRemainingMinutes}m</span>`
+                      : `${eligibleNormalCount}/${batchTotalStudents} Ready (${readinessPct}%)`))}
+          </span>
         </div>
-      </div>
 
-      <!-- Line 2: Associated Exam Title -->
-      <div style="font-size: 12px; font-weight: 600; color: var(--admin-text-muted, #94a3b8); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.3;">
-        ${isLive ? `${examTitleStr} &bull; ${escapeHtml(liveBatchName || '')} (${enrolledCount})` : examTitleStr}
-      </div>
-
-      <!-- Line 3: Standard 12px Metadata Box -->
-      <div style="background: var(--admin-surface-subtle, rgba(0, 0, 0, 0.35)); border: 1px solid var(--admin-border-subtle, rgba(255, 255, 255, 0.06)); border-radius: 6px; padding: 8px 10px; display: flex; flex-direction: column; gap: 6px; line-height: 1.5;">
-        <div style="display: flex; justify-content: space-between; align-items: center; font-size: 12px;">
-          <span style="color: var(--admin-text-muted, #94a3b8); font-weight: 500;">${isLive ? 'Remaining Time:' : 'Default Duration:'}</span>
-          <span ${isLive ? `data-card-remaining-value="${code}"` : ''} style="color: ${isLive ? (remainingMinutes <= 5 ? 'var(--grade-e, #ff0000)' : (isRemedial ? 'var(--grade-c, #ffff00)' : 'var(--grade-a, #00c000)')) : 'var(--admin-text-main, #ffffff)'}; font-weight: 700; font-variant-numeric: tabular-nums;">${isLive ? `${remainingMinutes} mins` : `${autoDur} mins`}</span>
-        </div>
-        <div style="display: flex; justify-content: space-between; align-items: center; font-size: 12px;">
-          <span style="color: var(--admin-text-muted, #94a3b8); font-weight: 500;">Question Count:</span>
-          <span style="color: var(--admin-text-main, #ffffff); font-weight: 700; font-variant-numeric: tabular-nums;">${questionCountStr}</span>
+        <!-- Line 3: Standard 12px Metadata Box -->
+        <div style="background: var(--admin-surface-subtle, rgba(0, 0, 0, 0.35)); border: 1px solid var(--admin-border-subtle, rgba(255, 255, 255, 0.06)); border-radius: 6px; padding: 6px 10px; display: flex; flex-direction: column; gap: 4px; line-height: 1.4;">
+          <div style="display: flex; justify-content: space-between; align-items: center; font-size: 12px;">
+            <span style="color: var(--admin-text-muted, #94a3b8); font-weight: 500;">${isLive ? 'Remaining Time:' : 'Default Duration:'}</span>
+            <span ${isLive ? `data-card-remaining-value="${code}" data-card-autoclose="${escapeHtml(normalAutoCloseAt || remedialAutoCloseAt || '')}"` : ''} style="color: ${isLive ? (remainingMinutes <= 5 ? 'var(--grade-e, #ff0000)' : (isRemedial ? 'var(--grade-c, #ffff00)' : 'var(--grade-a, #00c000)')) : 'var(--admin-text-main, #ffffff)'}; font-weight: 700; font-variant-numeric: tabular-nums;">${isLive ? `${remainingMinutes} mins` : `${autoDur} mins`}</span>
+          </div>
+          <div style="display: flex; justify-content: space-between; align-items: center; font-size: 12px;">
+            <span style="color: var(--admin-text-muted, #94a3b8); font-weight: 500;">Question Count:</span>
+            <span style="color: var(--admin-text-main, #ffffff); font-weight: 700; font-variant-numeric: tabular-nums;">${questionCountStr}</span>
+          </div>
+          <div style="display: flex; justify-content: space-between; align-items: center; font-size: 12px;">
+            <span style="color: var(--admin-text-muted, #94a3b8); font-weight: 500;">Time / Question:</span>
+            <span style="color: var(--cyan-adaptive, #38bdf8); font-weight: 700; font-variant-numeric: tabular-nums;">${perQuestionPaceStr}</span>
+          </div>
         </div>
       </div>
     </div>
   `;
 
-  // Row 2: Primary Action Row
+  // Row 2: Primary Action Row (Supports Dual-Slot Normal + Remedial Simultaneously)
   let row2Content = '';
-  if (isLive) {
+  const halfBtnStyle = 'flex: 1 1 0 !important; width: auto !important; min-width: 0 !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;';
+  if (isNormalLive && isRemedialLive) {
     row2Content = `
-      <div style="height:40px;">
-        <button type="button" class="btn btn-wireframe-live-view btn-theme-live-monitor" data-theme="${code}" data-exam-key="${escapeHtml(examKey)}">
-          LIVE VIEW &bull; REALTIME MONITOR (${enrolledCount} STUDENTS)
+      <div class="card-block-row-buttons" style="display:flex; gap:10px;">
+        <button type="button" class="btn btn-wireframe-live-view btn-theme-live-monitor" data-theme="${code}" data-exam-key="${escapeHtml(examKey)}" data-mode="normal" style="${halfBtnStyle}" title="Monitor Live Normal Session">
+          LIVE NORMAL (${normalEnrolled})
+        </button>
+        <button type="button" class="btn btn-wireframe-remidi btn-theme-live-monitor" data-theme="${code}" data-exam-key="${escapeHtml(examKey)}" data-mode="remedial" style="${halfBtnStyle}" title="Monitor Live Remedial Session">
+          LIVE REMEDI (${remedialEnrolled})
+        </button>
+      </div>
+    `;
+  } else if (isNormalLive) {
+    row2Content = `
+      <div class="card-block-row-buttons" style="display:flex; gap:10px;">
+        <button type="button" class="btn btn-wireframe-live-view btn-theme-live-monitor" data-theme="${code}" data-exam-key="${escapeHtml(examKey)}" data-mode="normal" style="${halfBtnStyle}">
+          LIVE VIEW (${normalEnrolled})
+        </button>
+        ${eligibleRemedialCount > 0 ? `
+          <button type="button" class="btn btn-wireframe-remidi btn-theme-open-session" data-theme="${code}" data-exam-key="${escapeHtml(examKey)}" data-mode="remedial" style="${halfBtnStyle}" title="Open Remedial Session Simultaneously (Max 60%)">
+            REMEDI (${eligibleRemedialCount})
+          </button>
+        ` : ''}
+      </div>
+    `;
+  } else if (isRemedialLive) {
+    row2Content = `
+      <div class="card-block-row-buttons" style="display:flex; gap:10px;">
+        <button type="button" class="btn btn-wireframe-normal ${eligibleNormalCount === 0 ? 'btn-dimmed' : ''} btn-theme-open-session" data-theme="${code}" data-exam-key="${escapeHtml(examKey)}" data-mode="normal" style="${halfBtnStyle}" title="Open Normal Session Simultaneously" ${eligibleNormalCount === 0 ? 'disabled' : ''}>
+          NORMAL (${eligibleNormalCount})
+        </button>
+        <button type="button" class="btn btn-wireframe-remidi btn-theme-live-monitor" data-theme="${code}" data-exam-key="${escapeHtml(examKey)}" data-mode="remedial" style="${halfBtnStyle}">
+          LIVE REMEDI (${remedialEnrolled})
         </button>
       </div>
     `;
   } else {
     row2Content = `
       <div class="card-block-row-buttons" style="display:flex; gap:10px;">
-        <button type="button" class="btn btn-wireframe-normal btn-theme-open-session" data-theme="${code}" data-exam-key="${escapeHtml(examKey)}" data-mode="normal" title="Open Normal Session (Full Score) - ${eligibleNormalCount} Eligible">
+        <button type="button" class="btn btn-wireframe-normal btn-theme-open-session" data-theme="${code}" data-exam-key="${escapeHtml(examKey)}" data-mode="normal" style="${halfBtnStyle}" title="Open Normal Session (Full Score) - ${eligibleNormalCount} Eligible">
           NORMAL (${eligibleNormalCount})
         </button>
-        <button type="button" class="btn btn-wireframe-remidi ${eligibleRemedialCount === 0 ? 'btn-dimmed' : ''} btn-theme-open-session" data-theme="${code}" data-exam-key="${escapeHtml(examKey)}" data-mode="remedial" title="Open Remedial Session (Max 60%) - ${eligibleRemedialCount} Eligible" ${eligibleRemedialCount === 0 ? 'disabled' : ''}>
+        <button type="button" class="btn btn-wireframe-remidi ${eligibleRemedialCount === 0 ? 'btn-dimmed' : ''} btn-theme-open-session" data-theme="${code}" data-exam-key="${escapeHtml(examKey)}" data-mode="remedial" style="${halfBtnStyle}" title="Open Remedial Session (Max 60%) - ${eligibleRemedialCount} Eligible" ${eligibleRemedialCount === 0 ? 'disabled' : ''}>
           REMEDI (${eligibleRemedialCount})
         </button>
       </div>
@@ -2102,10 +2414,10 @@ function renderThemeCard(theme, context, themesData = []) {
   }
 
   return `
-    <div class="theme-test-card-frame" style="height:250px !important; min-height:250px !important; max-height:250px !important; padding:10px 10px !important; box-sizing:border-box !important; border:1px solid var(--admin-border-subtle, rgba(255,255,255,0.1)) !important; background:var(--admin-bg-card, #0f172a) !important; border-radius:8px !important; display:flex !important; flex-direction:column !important; justify-content:space-between !important; overflow:visible !important;">
-      <div class="theme-test-card-inner" style="height:100% !important; display:flex !important; flex-direction:column !important; justify-content:space-between !important; background:transparent !important; border:none !important; padding:0 !important; overflow:visible !important;">
+    <div class="theme-test-card-frame" style="height:280px !important; min-height:280px !important; max-height:280px !important; padding:0 !important; box-sizing:border-box !important; border:1px solid var(--admin-border-subtle, rgba(255,255,255,0.1)) !important; background:var(--admin-bg-card, #0f172a) !important; border-radius:10px !important; display:flex !important; flex-direction:column !important; justify-content:space-between !important; overflow:visible !important;">
+      <div class="theme-test-card-inner" style="height:100% !important; display:flex !important; flex-direction:column !important; justify-content:space-between !important; background:transparent !important; border:none !important; padding:0 !important; gap:0 !important; overflow:visible !important;">
         ${topBlock}
-        <div style="display:flex; flex-direction:column; gap:10px;">
+        <div style="padding:0 10px 10px 10px; display:flex; flex-direction:column; gap:10px;">
           ${row2Content}
           ${row3Content}
         </div>
@@ -2170,8 +2482,17 @@ function bindThemeCardEvents(cardRoot, container, themesData, context) {
     btn.addEventListener('click', (e) => {
       const theme = findThemeByEventTarget(e.currentTarget, themesData);
       if (!theme) return;
+      const modeAttr = e.currentTarget.getAttribute('data-mode');
+      const targetTheme = modeAttr
+        ? {
+            ...theme,
+            isRemedial: modeAttr === 'remedial',
+            allowedStudentIds: modeAttr === 'remedial' ? (theme.remedialAllowedStudentIds || theme.allowedStudentIds) : (theme.normalAllowedStudentIds || theme.allowedStudentIds),
+            remainingMinutes: modeAttr === 'remedial' ? (theme.remedialRemainingMinutes || theme.remainingMinutes) : (theme.normalRemainingMinutes || theme.remainingMinutes)
+          }
+        : theme;
 
-      openThemeLiveMonitorModal(container, theme, context);
+      openThemeLiveMonitorModal(container, targetTheme, context);
     });
   });
 
@@ -2222,9 +2543,7 @@ function bindThemeCardEvents(cardRoot, container, themesData, context) {
 
         const targetName = theme.isNonVocab ? theme.name : `Theme ${theme.code}`;
         showToast(`Exam timer for ${targetName} successfully ${actionText}!`, 'success');
-        if (window._classHubCache && context?.classId) {
-          delete window._classHubCache[context.classId];
-        }
+        invalidateClassHubCache(context);
         if (window.renderClassHub) {
           window.renderClassHub(document.getElementById('admin-content-area'));
         }
@@ -2280,9 +2599,7 @@ function bindThemeCardEvents(cardRoot, container, themesData, context) {
         }
 
         showToast(`Exam timer for ${targetLabel} successfully ${actionText}!`, 'success');
-        if (window._classHubCache && context?.classId) {
-          delete window._classHubCache[context.classId];
-        }
+        invalidateClassHubCache(context);
         if (window.renderClassHub) {
           window.renderClassHub(document.getElementById('admin-content-area'));
         }
@@ -2419,6 +2736,68 @@ function bindTestSessionsEvents(container, themesData, context) {
 
   const initialCardRoot = container.querySelector('#exam-session-active-card-container') || container;
   bindThemeCardEvents(initialCardRoot, container, themesData, context);
+
+  // Real-time 1s client-side countdown ticker for live exam cards (Zero DB Egress)
+  if (window._classSessionsCountdownTimer) {
+    clearInterval(window._classSessionsCountdownTimer);
+    window._classSessionsCountdownTimer = null;
+  }
+  const _autoClosingKeys = new Set();
+  const tickCardCountdowns = () => {
+    const nowMs = Date.now();
+    const els = initialCardRoot.querySelectorAll('[data-card-autoclose]');
+    if (!els.length) return;
+    els.forEach(el => {
+      const iso = el.getAttribute('data-card-autoclose');
+      if (!iso) return;
+      const endMs = new Date(iso).getTime();
+      if (isNaN(endMs)) return;
+      const remSec = Math.max(0, Math.floor((endMs - nowMs) / 1000));
+      const mm = Math.floor(remSec / 60);
+      const ss = String(remSec % 60).padStart(2, '0');
+      if (el.hasAttribute('data-card-remaining-badge')) {
+        const prefix = el.getAttribute('data-card-prefix') || 'LIVE';
+        el.textContent = `${prefix} ${mm}:${ss}`;
+        if (remSec <= 0) {
+          const examKeyAttr = el.getAttribute('data-card-exam-key');
+          const slotMode = el.getAttribute('data-card-slot-mode') || 'normal';
+          const guardKey = `${examKeyAttr || ''}:${slotMode}`;
+          if (examKeyAttr && !_autoClosingKeys.has(guardKey)) {
+            _autoClosingKeys.add(guardKey);
+            const targetTheme = themesData.find((t, idx) => getExamItemKey(t, idx) === examKeyAttr);
+            if (targetTheme) {
+              const testIds = Array.from(new Set([targetTheme.examTest?.id, targetTheme.wordsTest?.id, targetTheme.phrasesTest?.id].filter(Boolean)));
+              Promise.all(testIds.map(tid => closeTestSession(tid, slotMode)))
+                .then(() => {
+                  if (window._classSessionsCountdownTimer) {
+                    clearInterval(window._classSessionsCountdownTimer);
+                    window._classSessionsCountdownTimer = null;
+                  }
+                  showToast(`Exam session "${targetTheme.name || targetTheme.code}" time expired and closed automatically.`, 'info');
+                  invalidateClassHubCache(context);
+                  if (window.renderClassHub) {
+                    window.renderClassHub(document.getElementById('admin-content-area'));
+                  }
+                })
+                .catch(err => console.warn('[AutoClose] Failed to close expired session:', err?.message || err));
+            }
+          }
+        }
+      } else if (el.hasAttribute('data-card-remaining-value')) {
+        el.textContent = `${mm}:${ss}`;
+        if (mm < 5) el.style.color = 'var(--grade-e, #ff0000)';
+      }
+    });
+  };
+  tickCardCountdowns();
+  window._classSessionsCountdownTimer = setInterval(() => {
+    if (!document.body.contains(initialCardRoot)) {
+      clearInterval(window._classSessionsCountdownTimer);
+      window._classSessionsCountdownTimer = null;
+      return;
+    }
+    tickCardCountdowns();
+  }, 1000);
 
   // 1. Batch Selection Toolbar
   const batchSelect = container.querySelector('#test-session-batch-select');
@@ -2586,17 +2965,21 @@ function openThemeSessionModal(container, theme, mode, context, themesData = [])
     }
   }
 
+  const _clsRemCfg = context?.classTestSettings || {};
+  const _remWordsAns = _clsRemCfg.wordsRemedialAnswer || 'spoken';
+  const _remPhrasesAns = _clsRemCfg.phrasesRemedialAnswer || 'spoken';
+  const _remWinMins = String(_clsRemCfg.remedialWindowMinutes || 1440);
   let _selectedAnswerModeWords = (mode === 'remedial' && isCecVocabularyTest(activeModalTheme.examTest || activeModalTheme.wordsTest))
-    ? 'spoken'
+    ? _remWordsAns
     : (wordsModuleSelect ? wordsModuleSelect.value : 'written');
   let _selectedAnswerModePhrases = (mode === 'remedial' && isCecVocabularyTest(activeModalTheme.examTest || activeModalTheme.phrasesTest))
-    ? 'spoken'
+    ? _remPhrasesAns
     : (phrasesModuleSelect ? phrasesModuleSelect.value : 'multiple_choice');
   if (mode === 'remedial' && isCecVocabularyTest(activeModalTheme.examTest || activeModalTheme.wordsTest)) {
-    if (wordsModuleSelect) wordsModuleSelect.value = 'spoken';
-    if (phrasesModuleSelect) phrasesModuleSelect.value = 'spoken';
+    if (wordsModuleSelect) wordsModuleSelect.value = _remWordsAns;
+    if (phrasesModuleSelect) phrasesModuleSelect.value = _remPhrasesAns;
     if (durationInput && !durationInput.dataset.userSet) {
-      durationInput.value = '1440';
+      durationInput.value = _remWinMins;
     }
   }
 

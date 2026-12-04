@@ -10153,13 +10153,13 @@ body.admin-body[data-theme="light"] {
   --alumni-tag-color: #7e22ce;
   --cyan-adaptive: #131c31;
 
-  /* Level 0: Outer Viewport Canvas (#f1f5f9 Cool Slate-100 SSOT) */
-  --admin-canvas-bg: #f1f5f9;
+  /* Level 0: Outer Viewport Canvas (#cbd5e1 Slate-300 High-Contrast SSOT) */
+  --admin-canvas-bg: #cbd5e1;
   
-  /* Level 1: Workspace Canvas (#f1f5f9 Cool Slate-100) */
-  --admin-surface-bg: #f1f5f9;
+  /* Level 1: Workspace Canvas (#cbd5e1 Slate-300) */
+  --admin-surface-bg: #cbd5e1;
   --admin-surface-card: #ffffff;     /* Level 2: Workstation Cards & Off-White Paper Table */
-  --admin-surface-subtle: #f8fafc;   /* Level 2b: Subtle Row Zebra (#f8fafc) */
+  --admin-surface-subtle: #f1f5f9;   /* Level 2b: Inset Sub-Panels & Row Zebra (#f1f5f9) */
   
   --admin-text-main: #0f172a;
   --admin-text-muted: #475569;
@@ -10179,8 +10179,8 @@ body.admin-body[data-theme="light"] {
   --admin-footer-height: 30px;
   --topbar-tab-active-bg: #0f172a;
   
-  --admin-row-hover: #f1f5f9;
-  --admin-row-zebra: #f8fafc;
+  --admin-row-hover: #e2e8f0;
+  --admin-row-zebra: #f1f5f9;
   
   --admin-scrollbar-thumb: rgba(0, 0, 0, 0.15);
   --admin-scrollbar-track: transparent;
@@ -10544,7 +10544,7 @@ body.admin-body[data-theme="black"].global-edit-mode-on .vault-edit-input:focus 
 
 /* ── C. LIGHT MODE (Dark Chrome Framing & Clean Excel Paper Canvas) ── */
 body.admin-body[data-theme="light"] {
-  background-color: #f1f5f9 !important;
+  background-color: #cbd5e1 !important;
 }
 
 /* 1. Framing Tetap Gelap (Top Bar, Sub Panel, Sidebar) — Light Charcoal / Slate Gray SSOT */
@@ -10762,7 +10762,7 @@ body.admin-body[data-theme="light"] #class-attendance-grid tbody tr:nth-child(ev
 body.admin-body[data-theme="light"] .datagrid-table tbody tr:nth-child(even) td.col-sticky,
 body.admin-body[data-theme="light"] .datagrid-table tbody tr:nth-child(even) td.col-sticky-1,
 body.admin-body[data-theme="light"] .datagrid-table tbody tr:nth-child(even) td.col-sticky-2 {
-  background: #f8fafc !important;
+  background: #f1f5f9 !important;
 }
 
 body.admin-body[data-theme="light"] #class-attendance-grid tbody tr:hover td.col-sticky,
@@ -10771,7 +10771,7 @@ body.admin-body[data-theme="light"] #class-attendance-grid tbody tr:hover td.col
 body.admin-body[data-theme="light"] .datagrid-table tbody tr:hover td.col-sticky,
 body.admin-body[data-theme="light"] .datagrid-table tbody tr:hover td.col-sticky-1,
 body.admin-body[data-theme="light"] .datagrid-table tbody tr:hover td.col-sticky-2 {
-  background: #f1f5f9 !important;
+  background: #e2e8f0 !important;
 }
 
 body.admin-body[data-theme="light"] #class-attendance-grid td.col-sticky-2,
@@ -10788,15 +10788,15 @@ body.admin-body[data-theme="light"] .datagrid-table td.col-sticky-1 * {
 
 /* 8. Zebra Rows & Hover in Light Mode */
 body.admin-body[data-theme="light"] tr:nth-child(even) td {
-  background: #f8fafc !important;
-}
-
-body.admin-body[data-theme="light"] tr:hover td {
   background: #f1f5f9 !important;
 }
 
+body.admin-body[data-theme="light"] tr:hover td {
+  background: #e2e8f0 !important;
+}
+
 body.admin-body[data-theme="light"] .matrix-table tr.students-row td {
-  background: #f8fafc !important;
+  background: #f1f5f9 !important;
 }
 
 body.admin-body[data-theme="light"] .workspace-lower-panel {
@@ -11178,7 +11178,7 @@ body.admin-body[data-theme="light"] .btn-configure-engine {
 
 /* E. System Glossary (#system-glossary) in Light Mode */
 body.admin-body[data-theme="light"] .system-glossary-workstation {
-  background: #f1f5f9 !important;
+  background: #cbd5e1 !important;
 }
 body.admin-body[data-theme="light"] .system-glossary-workstation .card {
   background: #ffffff !important;
@@ -11197,10 +11197,10 @@ body.admin-body[data-theme="light"] #table-system-glossary tbody tr {
   border-bottom: 1px solid rgba(0, 0, 0, 0.06) !important;
 }
 body.admin-body[data-theme="light"] #table-system-glossary tbody tr:nth-child(even) {
-  background: #f8fafc !important;
+  background: #f1f5f9 !important;
 }
 body.admin-body[data-theme="light"] #table-system-glossary tbody tr:hover {
-  background: #f1f5f9 !important;
+  background: #e2e8f0 !important;
 }
 body.admin-body[data-theme="light"] #table-system-glossary tbody td {
   border-right: 1px solid rgba(0, 0, 0, 0.06) !important;
@@ -11480,8 +11480,6 @@ body.admin-body[data-theme="light"] #analytics-4col-matrix-container tbody td:fi
 }
 
 body.admin-body[data-theme="light"] .col-analytics-mistake,
-body.admin-body[data-theme="light"] .test-sessions-tab-wrapper tbody td:nth-child(2),
-body.admin-body[data-theme="light"] #class-test-sessions-container tbody td:nth-child(2),
 body.admin-body[data-theme="light"] .test-analytics-view tbody td:nth-child(2),
 body.admin-body[data-theme="light"] #class-analytics-container tbody td:nth-child(2),
 body.admin-body[data-theme="light"] #analytics-4col-matrix-container tbody td:nth-child(2) {
@@ -11662,7 +11660,7 @@ body.admin-body[data-theme="navy"] {
 }
 
 body.admin-body[data-theme="light"] {
-  --fm-bg-main: #F1F5F9;
+  --fm-bg-main: #CBD5E1;
   --fm-bg-sidebar: #131C31;
   --fm-bg-topbar: #131C31;
   --fm-bg-panel: #FFFFFF;

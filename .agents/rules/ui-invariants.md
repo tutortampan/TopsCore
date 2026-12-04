@@ -335,9 +335,9 @@ Sistem TopsCore LMS secara resmi hanya mendukung **2 Tema Baku** (`Light` dan `D
 
 | Lapisan / Elemen | Light Theme (`body.theme-light` / `data-theme="light"`) | Dark Theme — Native Navy Palette (Default / `data-theme="navy"`) |
 | :--- | :--- | :--- |
-| **Canvas Utama** (`--bg-canvas`) | `#F1F5F9` (Cool Slate-100) | `#090D16` (Deep Navy) |
+| **Canvas Utama** (`--bg-canvas`) | `#CBD5E1` (Slate-300) | `#090D16` (Deep Navy) |
 | **Card Body / Tabel** (`--bg-surface`) | `#FFFFFF` (Pure White) | `#131C31` (Elevated Navy) |
-| **Row / Inset / Input** (`--bg-inset`) | `#F8FAFC` (Slate-50) | `#0F172A` (Inset Navy) |
+| **Row / Inset / Input** (`--bg-inset`) | `#F1F5F9` (Slate-100) | `#0F172A` (Inset Navy) |
 | **Sel Read-Only / Terkunci** | Latar `#F1F5F9` · Teks `#64748B` | Latar `#0B1120` · Teks `#64748B` |
 | **Teks Utama & Sekunder** | Utama `#0F172A` · Muted `#475569` | Utama `#F8FAFC` · Muted `#94A3B8` |
 | **Aksen Cyan Adaptif** (`--cyan-adaptive`) | **Navy (`#131C31`)** pada surface terang (`#FFFFFF` / `#F1F5F9` — body tabel, isi card, modal) · Tetap **Cyan (`#38BDF8`)** di atas chrome gelap (`thead`, `tfoot`, Sidebar, Topbar, Sub Panel) | **Cyan (`#38BDF8`)** di seluruh surface |

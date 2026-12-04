@@ -1458,7 +1458,22 @@ export async function fetchClassTestSettings(classId = null) {
           wordsExamPace: parseInt(parsed.wordsExamPace, 10) || 15,
           phrasesExamPace: parseInt(parsed.phrasesExamPace, 10) || 20,
           wordsExamDur: parseInt(parsed.wordsExamDur, 10) || 30,
-          phrasesExamDur: parseInt(parsed.phrasesExamDur, 10) || 10
+          phrasesExamDur: parseInt(parsed.phrasesExamDur, 10) || 10,
+          remedialWindowMinutes: parseInt(parsed.remedialWindowMinutes, 10) || 1440,
+          remedialMinScore: Math.min(100, Math.max(1, parseInt(parsed.remedialMinScore, 10) || parseInt(parsed.examMinScore, 10) || 60)),
+          remedialQuestionOrder: parsed.remedialQuestionOrder === 'sequential' ? 'sequential' : 'random',
+          remedialMaxFails: Math.max(1, parseInt(parsed.remedialMaxFails, 10) || 3),
+          remedialCooldownMinutes: Math.max(1, parseInt(parsed.remedialCooldownMinutes, 10) || 60),
+          taskTabSwitchLimit: Math.max(0, parseInt(parsed.taskTabSwitchLimit, 10) || 0),
+          examTabSwitchLimit: Math.max(0, parseInt(parsed.examTabSwitchLimit, 10) || 0),
+          remedialTabSwitchLimit: Math.max(0, parseInt(parsed.remedialTabSwitchLimit, 10) || 3),
+          remedialNoBacktrack: parsed.remedialNoBacktrack !== false,
+          wordsRemedialQuestions: parsed.wordsRemedialQuestions || 'ALL',
+          phrasesRemedialQuestions: parsed.phrasesRemedialQuestions || 'ALL',
+          wordsRemedialAnswer: parsed.wordsRemedialAnswer || 'spoken',
+          phrasesRemedialAnswer: parsed.phrasesRemedialAnswer || 'spoken',
+          wordsRemedialPace: Math.max(1, parseInt(parsed.wordsRemedialPace, 10) || 5),
+          phrasesRemedialPace: Math.max(1, parseInt(parsed.phrasesRemedialPace, 10) || 10)
         };
         setLocal(`topscore_test_settings_${classId}`, JSON.stringify(res));
         return res;
@@ -1568,7 +1583,32 @@ export async function saveClassTestSettings(classId, settings = {}, applyToExist
     wordsExamPace: parseInt(settings.wordsExamPace, 10) || existingSettings?.wordsExamPace || 15,
     phrasesExamPace: parseInt(settings.phrasesExamPace, 10) || existingSettings?.phrasesExamPace || 20,
     wordsExamDur: parseInt(settings.wordsExamDur, 10) || existingSettings?.wordsExamDur || 30,
-    phrasesExamDur: parseInt(settings.phrasesExamDur, 10) || existingSettings?.phrasesExamDur || 10
+    phrasesExamDur: parseInt(settings.phrasesExamDur, 10) || existingSettings?.phrasesExamDur || 10,
+    remedialWindowMinutes: parseInt(settings.remedialWindowMinutes, 10) || existingSettings?.remedialWindowMinutes || 1440,
+    remedialMinScore: settings.remedialMinScore != null
+      ? Math.min(100, Math.max(1, parseInt(settings.remedialMinScore, 10) || 60))
+      : (existingSettings?.remedialMinScore ? Number(existingSettings.remedialMinScore) : 60),
+    remedialQuestionOrder: (settings.remedialQuestionOrder || existingSettings?.remedialQuestionOrder) === 'sequential' ? 'sequential' : 'random',
+    remedialMaxFails: Math.max(1, parseInt(settings.remedialMaxFails, 10) || existingSettings?.remedialMaxFails || 3),
+    remedialCooldownMinutes: Math.max(1, parseInt(settings.remedialCooldownMinutes, 10) || existingSettings?.remedialCooldownMinutes || 60),
+    taskTabSwitchLimit: settings.taskTabSwitchLimit != null
+      ? Math.max(0, parseInt(settings.taskTabSwitchLimit, 10) || 0)
+      : (existingSettings?.taskTabSwitchLimit != null ? Math.max(0, parseInt(existingSettings.taskTabSwitchLimit, 10) || 0) : 0),
+    examTabSwitchLimit: settings.examTabSwitchLimit != null
+      ? Math.max(0, parseInt(settings.examTabSwitchLimit, 10) || 0)
+      : (existingSettings?.examTabSwitchLimit != null ? Math.max(0, parseInt(existingSettings.examTabSwitchLimit, 10) || 0) : 0),
+    remedialTabSwitchLimit: settings.remedialTabSwitchLimit != null
+      ? Math.max(0, parseInt(settings.remedialTabSwitchLimit, 10) || 0)
+      : (existingSettings?.remedialTabSwitchLimit != null ? Math.max(0, parseInt(existingSettings.remedialTabSwitchLimit, 10) || 0) : 3),
+    remedialNoBacktrack: settings.remedialNoBacktrack !== undefined
+      ? Boolean(settings.remedialNoBacktrack)
+      : (existingSettings?.remedialNoBacktrack !== undefined ? Boolean(existingSettings.remedialNoBacktrack) : true),
+    wordsRemedialQuestions: settings.wordsRemedialQuestions || existingSettings?.wordsRemedialQuestions || 'ALL',
+    phrasesRemedialQuestions: settings.phrasesRemedialQuestions || existingSettings?.phrasesRemedialQuestions || 'ALL',
+    wordsRemedialAnswer: settings.wordsRemedialAnswer || existingSettings?.wordsRemedialAnswer || 'spoken',
+    phrasesRemedialAnswer: settings.phrasesRemedialAnswer || existingSettings?.phrasesRemedialAnswer || 'spoken',
+    wordsRemedialPace: Math.max(1, parseInt(settings.wordsRemedialPace, 10) || existingSettings?.wordsRemedialPace || 5),
+    phrasesRemedialPace: Math.max(1, parseInt(settings.phrasesRemedialPace, 10) || existingSettings?.phrasesRemedialPace || 10)
   };
   const payloadStr = JSON.stringify(cleanSettings);
 
@@ -2388,7 +2428,7 @@ export async function startTest(studentId, testId, section = '') {
         throw pErr;
       }
     }
-    const liveSessForOverride = asmData.payload?.test_session;
+    const liveSessForOverride = resolveActiveTestSession(asmData, studentId);
     const isSessTimeValid = !liveSessForOverride?.auto_close_at || new Date(liveSessForOverride.auto_close_at) > new Date();
     const isTutorSessionOverride = Boolean(
       isSessTimeValid &&
@@ -2591,9 +2631,10 @@ export async function startTest(studentId, testId, section = '') {
   const themeSeqFallback = ['A', 'B', 'C', 'D'];
   const curThemeIdxFallback = themeSeqFallback.indexOf(currentThemeFallback);
 
-  const isRemedialSessionFallback = asmData.payload?.test_session?.is_remedial === true ||
-    asmData.payload?.test_session?.status === 'REMEDIAL' ||
-    (Array.isArray(asmData.payload?.test_session?.remedial_student_ids) && asmData.payload.test_session.remedial_student_ids.includes(studentId));
+  const activeSessFallback = resolveActiveTestSession(asmData, studentId);
+  const isRemedialSessionFallback = activeSessFallback?.is_remedial === true ||
+    activeSessFallback?.status === 'REMEDIAL' ||
+    (Array.isArray(activeSessFallback?.remedial_student_ids) && activeSessFallback.remedial_student_ids.includes(studentId));
 
   if (curThemeIdxFallback > 0 && !isStandaloneTryout && !isRemedialSessionFallback) {
     const priorTheme = themeSeqFallback[curThemeIdxFallback - 1];
@@ -2766,7 +2807,7 @@ export async function startTest(studentId, testId, section = '') {
   // Enforce strict session lock on ALL formal exams (both new & resumed attempts, and even for Alumni or missing test_session)
   const isStandaloneExamExemptOuter = isPretest(asmData) || isVocabQuiz(asmData) || asmData.payload?.is_standalone_tryout === true;
   if (isFormalExam && !isStandaloneExamExemptOuter) {
-    const liveSess = asmData.payload?.test_session;
+    const liveSess = resolveActiveTestSession(asmData, studentId);
     const isSessOpen = liveSess && (liveSess.status === 'UNLOCKED' || liveSess.status === 'REMEDIAL') && (!liveSess.auto_close_at || new Date(liveSess.auto_close_at) > new Date());
     const allowedIds = Array.isArray(liveSess?.allowed_student_ids) ? liveSess.allowed_student_ids : [];
     const isWhitelisted = isSessOpen && (allowedIds.length === 0 || allowedIds.includes(studentId));
@@ -2803,20 +2844,55 @@ export async function startTest(studentId, testId, section = '') {
     }
   }
 
+  const resolvedSessForMode = resolveActiveTestSession(asmData, studentId);
+  const isRemedialSessionMode = resolvedSessForMode?.status === 'REMEDIAL' || resolvedSessForMode?.is_remedial === true;
   const isStrictCecVocabRemedial = Boolean(
-    asmData.payload?.test_session?.status === 'REMEDIAL' &&
+    isRemedialSessionMode &&
     isCecVocabularyTest(asmData)
   );
+  let remedialConfig = null;
+  let classTabSwitchLimit = isRemedialSessionMode ? 3 : 0;
+  if (asmData.class_id) {
+    try {
+      const clsCfg = await fetchClassTestSettings(asmData.class_id);
+      if (clsCfg) {
+        if (isRemedialSessionMode) {
+          classTabSwitchLimit = Number(clsCfg.remedialTabSwitchLimit ?? 3);
+          remedialConfig = {
+            remedialWindowMinutes: clsCfg.remedialWindowMinutes || 1440,
+            remedialMinScore: clsCfg.remedialMinScore || 60,
+            remedialQuestionOrder: clsCfg.remedialQuestionOrder || 'random',
+            remedialMaxFails: clsCfg.remedialMaxFails || 3,
+            remedialCooldownMinutes: clsCfg.remedialCooldownMinutes || 60,
+            remedialTabSwitchLimit: classTabSwitchLimit,
+            remedialNoBacktrack: clsCfg.remedialNoBacktrack !== false,
+            wordsRemedialAnswer: clsCfg.wordsRemedialAnswer || 'spoken',
+            phrasesRemedialAnswer: clsCfg.phrasesRemedialAnswer || 'spoken',
+            wordsRemedialPace: clsCfg.wordsRemedialPace || 5,
+            phrasesRemedialPace: clsCfg.phrasesRemedialPace || 10
+          };
+        } else {
+          classTabSwitchLimit = isFormalExam
+            ? Number(clsCfg.examTabSwitchLimit ?? 0)
+            : Number(clsCfg.taskTabSwitchLimit ?? 0);
+        }
+      }
+    } catch (_) {}
+  }
 
   const test = {
     ...asmData,
     answer_type: isStrictCecVocabRemedial
-      ? 'spoken'
+      ? (remedialConfig?.wordsRemedialAnswer || 'spoken')
       : (asmData.answer_type || asmData.payload?.test_session?.answering_mode || asmData.payload?.answer_type),
     name: asmData.title || asmData.name,
-    question_order: isStrictCecVocabRemedial ? 'random' : (asmData.question_order || asmData.payload?.question_order || 'random'),
+    question_order: isRemedialSessionMode
+      ? (remedialConfig?.remedialQuestionOrder || 'random')
+      : (asmData.question_order || asmData.payload?.question_order || 'random'),
     time_limit_minutes: asmData.working_duration_minutes || asmData.time_limit_minutes || 60,
-    is_strict_remedial: isStrictCecVocabRemedial
+    is_strict_remedial: isStrictCecVocabRemedial || isRemedialSessionMode,
+    tab_switch_limit: classTabSwitchLimit,
+    remedial_config: remedialConfig
   };
 
   if (!attempt) {
@@ -3034,8 +3110,9 @@ export async function startTest(studentId, testId, section = '') {
     });
   }
 
-  const sessAnsweringModes = asmData.payload?.test_session?.answering_modes || {};
-  const sessAnsweringMode = asmData.payload?.test_session?.answering_mode;
+  const activeSessSync = resolveActiveTestSession(asmData, studentId);
+  const sessAnsweringModes = activeSessSync?.answering_modes || {};
+  const sessAnsweringMode = activeSessSync?.answering_mode;
   let _csSync = null;
   if (asmData.class_id) {
     try { _csSync = await fetchClassTestSettings(asmData.class_id); } catch (_) {}
@@ -3160,10 +3237,12 @@ export async function submitTest(attemptId, answersMap, options = {}) {
         !(tMeta.test_type || '').toLowerCase().includes('task') &&
         !(tMeta.test_type || '').toLowerCase().includes('quiz') &&
         !isPretest(tMeta) && !isVocabQuiz(tMeta) && tMeta.payload?.is_standalone_tryout !== true;
-      const liveSess = tMeta.payload?.test_session;
+      const liveSess = resolveActiveTestSession(tMeta, attMeta?.student_id || null);
       if (isFormal && liveSess?.status === 'LOCKED' && liveSess?.closed_at) {
         const closedMs = new Date(liveSess.closed_at).getTime();
-        if (!isNaN(closedMs) && (Date.now() - closedMs) > 30000) {
+        // Allow 5-minute auto-submit flush window for locally buffered answers on session close
+        const flushGraceMs = 300000;
+        if (!isNaN(closedMs) && (Date.now() - closedMs) > flushGraceMs) {
           if (String(attMeta.status || '').toLowerCase() === 'in_progress') {
             await sbCheck.from('attempts')
               .update({ status: 'expired', submitted_at: new Date().toISOString(), updated_at: new Date().toISOString() })
@@ -7413,6 +7492,101 @@ export async function getSecuritySettings(forceRefresh = false) {
 }
 
 /**
+ * Resolve the active session slot for a test and optional student.
+ * Supports dual-slot execution: `payload.test_session` (Normal) and `payload.remedial_session` (Remedial).
+ * @param {Object} testObj
+ * @param {string|null} studentId
+ * @param {'normal'|'remedial'|null} preferredMode
+ * @returns {Object|null}
+ */
+export function resolveActiveTestSession(testObj, studentId = null, preferredMode = null) {
+  const normalSess = testObj?.payload?.test_session || null;
+  const remSess = testObj?.payload?.remedial_session || null;
+  const now = Date.now();
+  const isLiveSess = (s) => {
+    if (!s || (s.status !== 'UNLOCKED' && s.status !== 'REMEDIAL')) return false;
+    if (s.auto_close_at && new Date(s.auto_close_at).getTime() <= now) return false;
+    return true;
+  };
+
+  if (preferredMode === 'remedial') {
+    if (isLiveSess(remSess)) return remSess;
+    if (isLiveSess(normalSess) && (normalSess.status === 'REMEDIAL' || normalSess.is_remedial)) return normalSess;
+    return remSess || null;
+  }
+  if (preferredMode === 'normal') {
+    if (isLiveSess(normalSess) && normalSess.status !== 'REMEDIAL' && !normalSess.is_remedial) return normalSess;
+    return normalSess && normalSess.status !== 'REMEDIAL' ? normalSess : null;
+  }
+
+  if (studentId) {
+    if (isLiveSess(remSess)) {
+      const remAllowed = Array.isArray(remSess.allowed_student_ids) ? remSess.allowed_student_ids : [];
+      const remList = Array.isArray(remSess.remedial_student_ids) ? remSess.remedial_student_ids : [];
+      if (remAllowed.includes(studentId) || remList.includes(studentId)) {
+        return remSess;
+      }
+    }
+    if (isLiveSess(normalSess)) {
+      const normAllowed = Array.isArray(normalSess.allowed_student_ids) ? normalSess.allowed_student_ids : [];
+      if (normAllowed.length === 0 || normAllowed.includes(studentId)) {
+        return normalSess;
+      }
+    }
+    if (isLiveSess(remSess)) {
+      const remAllowed = Array.isArray(remSess.allowed_student_ids) ? remSess.allowed_student_ids : [];
+      if (remAllowed.length === 0) return remSess;
+    }
+  }
+
+  if (isLiveSess(normalSess)) return normalSess;
+  if (isLiveSess(remSess)) return remSess;
+  return normalSess || remSess || null;
+}
+
+/**
+ * Check if a test belongs to any Vocabulary class (CEC Camp Vocabulary or TOP Vocabulary).
+ * Strictly returns false for Non-Vocabulary / module-locked classes such as Basic English (1BSC-A/B),
+ * Point & Speak (description), Selection, Dialogue, Speaking, and Storytelling.
+ * @param {Object} testObj
+ * @returns {boolean}
+ */
+export function isVocabularyTest(testObj) {
+  if (!testObj) return false;
+  const shell = String(testObj.shell_code || testObj.test_shell_code || '').toUpperCase();
+  const title = String(testObj.title || testObj.name || '').toUpperCase();
+  const className = String(testObj.classes?.name || testObj.class_name || '').toUpperCase();
+  const subtype = String(testObj.test_subtype || '').toUpperCase();
+  const answerType = String(testObj.answer_type || testObj.payload?.answer_type || '').toLowerCase();
+
+  // Explicit exclusion for module-locked non-vocabulary tests
+  if (
+    shell.includes('1BSC') ||
+    subtype.includes('BASIC_ENGLISH') ||
+    subtype.includes('POINT_AND_SPEAK') ||
+    subtype.includes('DIALOGUE') ||
+    subtype.includes('STORYTELLING') ||
+    answerType === 'description' ||
+    answerType === 'dialogue' ||
+    /basic\s*english/i.test(className || title)
+  ) {
+    return false;
+  }
+
+  if (isCecVocabularyTest(testObj)) return true;
+
+  return Boolean(
+    isVocabularyClass(testObj.classes || className || title) ||
+    shell.includes('VCB') ||
+    shell.includes('VOCAB') ||
+    subtype.includes('VOCAB') ||
+    subtype.includes('WORD') ||
+    subtype.includes('PHRASE') ||
+    title.includes('VOCAB')
+  );
+}
+
+/**
  * Check if a test belongs to CEC Vocabulary (initial scope for strict take-home remedial).
  */
 export function isCecVocabularyTest(testObj) {
@@ -7445,10 +7619,12 @@ export function isCecVocabularyTest(testObj) {
 /**
  * Compute 1-hour cooldown status after 3 failed remedial attempts (zero extra egress when attempts are preloaded).
  */
-export function getRemedialCooldownStatus(attemptsList = [], testId = null, passThreshold = 60) {
+export function getRemedialCooldownStatus(attemptsList = [], testId = null, passThreshold = 60, opts = {}) {
+  const maxFails = Math.max(1, parseInt(opts?.maxFails, 10) || 3);
+  const cooldownMinutes = Math.max(1, parseInt(opts?.cooldownMinutes, 10) || 60);
   const list = (Array.isArray(attemptsList) ? attemptsList : [])
     .filter(a => (!testId || a.test_id === testId) && a.status !== 'in_progress')
-    .sort((a, b) => new Date(b.submitted_at || b.created_at || 0).getTime() - new Date(a.submitted_at || a.created_at || 0).getTime());
+    .sort((a, b) => new Date(b.submitted_at || b.created_at || 0).getTime() - new Date(a.submitted_at || b.created_at || 0).getTime());
 
   const remedialAttempts = list.filter(a => Boolean(a.is_remedial || a.is_remedial_unlocked));
   const failedRemedials = remedialAttempts.filter(a => {
@@ -7457,12 +7633,12 @@ export function getRemedialCooldownStatus(attemptsList = [], testId = null, pass
     return sc < passThreshold || String(a.forgiven_reason || '').includes('[ANTI_CHEAT_ZERO_FAIL]');
   });
 
-  if (failedRemedials.length >= 3 && (failedRemedials.length % 3 === 0)) {
+  if (failedRemedials.length >= maxFails && (failedRemedials.length % maxFails === 0)) {
     const latest = failedRemedials[0];
     const lastMs = new Date(latest.submitted_at || latest.updated_at || latest.created_at || 0).getTime();
     if (!isNaN(lastMs) && lastMs > 0) {
       const elapsed = Date.now() - lastMs;
-      const cooldownMs = 60 * 60 * 1000;
+      const cooldownMs = cooldownMinutes * 60 * 1000;
       if (elapsed < cooldownMs) {
         const remainingMs = cooldownMs - elapsed;
         return {
@@ -7611,15 +7787,17 @@ export async function openTestSession({ testId, batchId, allocatedMinutes, allow
     is_remedial: Boolean(isRemedial || resolvedStatus === 'REMEDIAL'),
     strict_remedial: Boolean(strictRemedial || resolvedStatus === 'REMEDIAL'),
     remedial_student_ids: Array.isArray(remedialStudentIds) ? remedialStudentIds : [],
-    answering_mode: answeringMode || (resolvedStatus === 'REMEDIAL' ? 'spoken' : null),
+    // Strictly spoken remedial fallback applies ONLY to Vocabulary classes; non-vocab classes preserve their native module.
+    answering_mode: answeringMode || (resolvedStatus === 'REMEDIAL' && isVocabularyTest(existing) ? 'spoken' : (existing.answer_type || existing.payload?.answer_type || null)),
     ...(answeringModes ? { answering_modes: answeringModes } : {}),
     ...(code ? { dialogue_room_code: code } : {})
   };
 
+  const isRemSlot = (resolvedStatus === 'REMEDIAL');
   const updatedPayload = {
     ...(existing.payload || {}),
-    ...(answeringMode ? { answer_type: answeringMode } : {}),
-    test_session: testSession
+    ...(answeringMode && !isRemSlot ? { answer_type: answeringMode } : {}),
+    ...(isRemSlot ? { remedial_session: testSession } : { test_session: testSession })
   };
 
   const updateFields = {
@@ -7629,7 +7807,7 @@ export async function openTestSession({ testId, batchId, allocatedMinutes, allow
     schedule_mode: 'strict',
     payload: updatedPayload
   };
-  if (answeringMode) {
+  if (answeringMode && !isRemSlot) {
     updateFields.answer_type = answeringMode;
   }
 
@@ -7654,7 +7832,7 @@ export async function openTestSession({ testId, batchId, allocatedMinutes, allow
   return { success: true, session: testSession, test: updated };
 }
 
-export async function addLateStudentsToSession({ testId, studentIds = [], remedialStudentIds = [] }) {
+export async function addLateStudentsToSession({ testId, studentIds = [], remedialStudentIds = [], mode = null }) {
   const sb = await getSupabase();
   const { data: existing, error: fetchErr } = await sb.from('tests')
     .select('id, payload')
@@ -7662,8 +7840,10 @@ export async function addLateStudentsToSession({ testId, studentIds = [], remedi
     .single();
   if (fetchErr || !existing) throw new Error('Test not found');
 
-  const currentSession = existing.payload?.test_session;
-  if (!currentSession || currentSession.status !== 'UNLOCKED') {
+  const preferRemedial = mode === 'remedial' || (Array.isArray(remedialStudentIds) && remedialStudentIds.length > 0);
+  const slotKey = preferRemedial && existing.payload?.remedial_session ? 'remedial_session' : 'test_session';
+  const currentSession = existing.payload?.[slotKey];
+  if (!currentSession || (currentSession.status !== 'UNLOCKED' && currentSession.status !== 'REMEDIAL')) {
     throw new Error('This test session is inactive or has been closed.');
   }
 
@@ -7681,7 +7861,7 @@ export async function addLateStudentsToSession({ testId, studentIds = [], remedi
 
   const updatedPayload = {
     ...(existing.payload || {}),
-    test_session: updatedSession
+    [slotKey]: updatedSession
   };
 
   const updated = await adminUpdate('tests', testId, {
@@ -8033,7 +8213,7 @@ export async function labelAttemptForgiven(attemptId, reason = 'Tutor Result Wai
   return { success: true, attempt: updated };
 }
 
-export async function closeTestSession(testId) {
+export async function closeTestSession(testId, mode = 'all') {
   const sb = await getSupabase();
   const { data: existing, error: fetchErr } = await sb.from('tests')
     .select('id, payload')
@@ -8041,34 +8221,62 @@ export async function closeTestSession(testId) {
     .single();
   if (fetchErr || !existing) throw new Error('Test not found');
 
-  const testSession = {
-    ...(existing.payload?.test_session || {}),
-    status: 'LOCKED',
-    closed_at: new Date().toISOString()
-  };
+  const nowIso = new Date().toISOString();
+  const updatedPayload = { ...(existing.payload || {}) };
+  let closedSession = null;
 
-  const updatedPayload = {
-    ...(existing.payload || {}),
-    test_session: testSession
-  };
+  if ((mode === 'all' || mode === 'normal') && updatedPayload.test_session) {
+    updatedPayload.test_session = {
+      ...updatedPayload.test_session,
+      status: 'LOCKED',
+      closed_at: nowIso
+    };
+    closedSession = updatedPayload.test_session;
+  }
+  if ((mode === 'all' || mode === 'remedial') && updatedPayload.remedial_session) {
+    updatedPayload.remedial_session = {
+      ...updatedPayload.remedial_session,
+      status: 'LOCKED',
+      closed_at: nowIso
+    };
+    closedSession = closedSession || updatedPayload.remedial_session;
+  }
 
   const updated = await adminUpdate('tests', testId, {
-    availability_end: new Date().toISOString(),
+    availability_end: nowIso,
     payload: updatedPayload
   });
 
-  // Authoritative session termination: immediately expire all remaining in-progress attempts
+  // Authoritative session termination: expire matching in-progress attempts
   try {
-    const nowIso = new Date().toISOString();
-    await sb.from('attempts')
+    let expQuery = sb.from('attempts')
       .update({ status: 'expired', expires_at: nowIso, submitted_at: nowIso, updated_at: nowIso })
       .eq('test_id', testId)
       .eq('status', 'in_progress');
+    if (mode === 'remedial') expQuery = expQuery.eq('is_remedial', true);
+    else if (mode === 'normal') expQuery = expQuery.eq('is_remedial', false);
+    await expQuery;
   } catch (attCloseErr) {
     console.warn('Failed to expire in-progress attempts on close session:', attCloseErr);
   }
 
-  return { success: true, session: testSession, test: updated };
+  // Broadcast immediate session termination to all connected student tabs (0 DB egress)
+  try {
+    const ch = sb.channel(`exam_live_${testId}`);
+    ch.subscribe((status) => {
+      if (status === 'SUBSCRIBED') {
+        ch.send({
+          type: 'broadcast',
+          event: 'session_closed',
+          payload: { mode: mode || 'all', closed_at: nowIso }
+        }).finally(() => {
+          setTimeout(() => { try { sb.removeChannel(ch); } catch (_) {} }, 500);
+        });
+      }
+    });
+  } catch (_) {}
+
+  return { success: true, session: closedSession, test: updated };
 }
 
 export async function checkStudentTestAccess(studentId, testId, section = '') {
@@ -8109,7 +8317,7 @@ export async function checkStudentTestAccess(studentId, testId, section = '') {
     return { allowed: true, is_test: false };
   }
 
-  const session = asm.payload?.test_session;
+  const session = resolveActiveTestSession(asm, studentId);
   if (!session || (session.status !== 'UNLOCKED' && session.status !== 'REMEDIAL')) {
     return {
       allowed: false,
@@ -8200,7 +8408,9 @@ export async function removeStudentFromTestSession({ testId, studentId, action =
     .single();
   if (fetchErr || !existing) throw new Error('Test not found');
 
-  const currentSession = existing.payload?.test_session;
+  const remAllowed = existing.payload?.remedial_session?.allowed_student_ids || [];
+  const slotKey = remAllowed.includes(studentId) ? 'remedial_session' : 'test_session';
+  const currentSession = existing.payload?.[slotKey];
   if (!currentSession) {
     throw new Error('No active test session found.');
   }
@@ -8216,7 +8426,7 @@ export async function removeStudentFromTestSession({ testId, studentId, action =
 
   const updatedPayload = {
     ...(existing.payload || {}),
-    test_session: updatedSession
+    [slotKey]: updatedSession
   };
 
   await adminUpdate('tests', testId, {
@@ -8347,46 +8557,47 @@ export async function extendTestSessionTime(arg1, arg2) {
   const now = Date.now();
 
   for (const t of tests) {
-    const currentSession = t.payload?.test_session;
-    if (!currentSession || currentSession.status !== 'UNLOCKED') continue;
+    const normSess = t.payload?.test_session;
+    const remSess = t.payload?.remedial_session;
+    const isNormLive = normSess && (normSess.status === 'UNLOCKED' || normSess.status === 'REMEDIAL');
+    const isRemLive = remSess && (remSess.status === 'UNLOCKED' || remSess.status === 'REMEDIAL');
+    if (!isNormLive && !isRemLive) continue;
 
-    const baseCloseTime = currentSession.auto_close_at
-      ? new Date(currentSession.auto_close_at).getTime()
-      : (t.availability_end ? new Date(t.availability_end).getTime() : (now + 30 * 60 * 1000));
+    const updatedPayload = { ...(t.payload || {}) };
+    let newCloseIsoForTest = null;
+    let newDurForTest = t.working_duration_minutes || 0;
 
-    // Calculate new close time: add or subtract
-    let newCloseMs = (mins > 0)
-      ? Math.max(now, baseCloseTime) + (mins * 60 * 1000)
-      : baseCloseTime + (mins * 60 * 1000);
-
-    // Safety guard: ensure the session remains open for at least 1 minute into the future
-    const minSafeCloseMs = now + 60 * 1000;
-    if (newCloseMs < minSafeCloseMs) {
-      newCloseMs = minSafeCloseMs;
-    }
-    const newCloseIso = new Date(newCloseMs).toISOString();
-
-    const updatedSession = {
-      ...currentSession,
-      auto_close_at: newCloseIso,
-      allocated_minutes: Math.max(1, (currentSession.allocated_minutes || 0) + mins)
+    const adjustSlot = (slotObj) => {
+      const baseCloseTime = slotObj.auto_close_at
+        ? new Date(slotObj.auto_close_at).getTime()
+        : (t.availability_end ? new Date(t.availability_end).getTime() : (now + 30 * 60 * 1000));
+      let newCloseMs = (mins > 0)
+        ? Math.max(now, baseCloseTime) + (mins * 60 * 1000)
+        : baseCloseTime + (mins * 60 * 1000);
+      const minSafeCloseMs = now + 60 * 1000;
+      if (newCloseMs < minSafeCloseMs) newCloseMs = minSafeCloseMs;
+      const newCloseIso = new Date(newCloseMs).toISOString();
+      if (!latestAutoClose || newCloseMs > latestAutoClose) latestAutoClose = newCloseMs;
+      newCloseIsoForTest = newCloseIso;
+      newDurForTest = Math.max(1, (slotObj.allocated_minutes || 0) + mins);
+      return {
+        ...slotObj,
+        auto_close_at: newCloseIso,
+        allocated_minutes: newDurForTest
+      };
     };
 
-    const updatedPayload = {
-      ...(t.payload || {}),
-      test_session: updatedSession
-    };
+    if (isNormLive) updatedPayload.test_session = adjustSlot(normSess);
+    if (isRemLive) updatedPayload.remedial_session = adjustSlot(remSess);
 
     await sb.from('tests').update({
-      availability_end: newCloseIso,
-      working_duration_minutes: Math.max(1, (t.working_duration_minutes || 0) + mins),
+      availability_end: newCloseIsoForTest || t.availability_end,
+      working_duration_minutes: Math.max(1, newDurForTest),
       payload: updatedPayload
     }).eq('id', t.id);
-
-    if (!latestAutoClose || newCloseMs > latestAutoClose) {
-      latestAutoClose = newCloseMs;
-    }
   }
+  clearAdminCache('tests');
+  clearAdminCache('attempts');
 
   // Also adjust expires_at for all in_progress attempts belonging to these testIds
   if (latestAutoClose) {

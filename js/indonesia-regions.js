@@ -607,6 +607,124 @@ export function getVillagesForDistrict(cityName, districtName) {
   return [def.village];
 }
 
+/**
+ * Normalize Indonesian place names into Proper Title Case (e.g. "PRAYA" -> "Praya", "Lombok tengah" -> "Lombok Tengah").
+ */
+export function toProperPlaceCase(str) {
+  const s = String(str || '').trim().replace(/\s{2,}/g, ' ');
+  if (!s) return '';
+  const ACRONYMS = new Set(['DKI', 'DI', 'NTB', 'NTT']);
+  const CONNECTORS = new Set(['dan', 'di', 'ke', 'dari']);
+  return s.split(' ').map((word, idx) => {
+    const up = word.toUpperCase();
+    if (ACRONYMS.has(up)) return up;
+    const low = word.toLowerCase();
+    if (idx > 0 && CONNECTORS.has(low)) return low;
+    return low.charAt(0).toUpperCase() + low.slice(1);
+  }).join(' ');
+}
+
+/**
+ * Sanitize and enrich an address so ONLY official Village, District, City/Regency, and Province are kept.
+ * Strips street/gang/BTN/RT/RW prefixes, enforces Proper Title Case, and auto-resolves known NTB villages/districts.
+ */
+export function sanitizeOfficialAddress({ village = '', district = '', city = '', province = '', rawAddress = '' } = {}) {
+  const stripStreet = (val) => {
+    const s = String(val || '').trim();
+    if (!s) return '';
+    if (/^(?:jl\.?|jalan|gg\.?|gang|btn|perum|perumahan|rt\.?|rw\.?|blok|komp\.?|komplek)\b/i.test(s)) return '';
+    return s.replace(/\b(?:no\.?\s*\d+|rt\.?\s*\d+|rw\.?\s*\d+|perluasan)\b/gi, '').replace(/\s{2,}/g, ' ').trim();
+  };
+
+  let v = toProperPlaceCase(stripStreet(village));
+  let d = toProperPlaceCase(district);
+  let c = toProperPlaceCase(city);
+  let p = toProperPlaceCase(province);
+
+  const haystack = `${rawAddress || ''} ${village || ''} ${d} ${c}`.toUpperCase();
+  const LOCALITY_ALIASES = {
+    'SUKARAJA TIMUR': { village: 'Sukaraja Timur', district: 'Ampenan', city: 'Kota Mataram', province: 'Nusa Tenggara Barat' },
+    'KARANG SIDEMEN': { village: 'Karang Sidemen', district: 'Batukliang Utara', city: 'Kab. Lombok Tengah', province: 'Nusa Tenggara Barat' }
+  };
+  for (const [aliasKey, resolved] of Object.entries(LOCALITY_ALIASES)) {
+    if (haystack.includes(aliasKey)) {
+      return {
+        village: resolved.village,
+        district: d || resolved.district,
+        city: c ? toProperPlaceCase(canonicalizeRegencyName(c)) : resolved.city,
+        province: p || resolved.province
+      };
+    }
+  }
+  if ((!v || !d || !c) && typeof NTB_DISTRICTS_AND_VILLAGES === 'object') {
+    const candidates = [];
+    for (const [cityKey, distMap] of Object.entries(NTB_DISTRICTS_AND_VILLAGES)) {
+      for (const [distKey, vList] of Object.entries(distMap || {})) {
+        for (const vn of (vList || [])) {
+          candidates.push({ cityKey, distKey, vn });
+        }
+      }
+    }
+    candidates.sort((a, b) => b.vn.length - a.vn.length);
+    const matched = candidates.find(({ vn }) => {
+      const up = vn.toUpperCase();
+      return (v && v.toUpperCase() === up) || new RegExp(`\\b${up.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`).test(haystack);
+    });
+    if (matched) {
+      if (!v) v = matched.vn;
+      if (!d) d = matched.distKey;
+      if (!c) c = matched.cityKey;
+      if (!p) p = 'Nusa Tenggara Barat';
+    }
+  }
+
+  return {
+    village: v || '',
+    district: d || '',
+    city: c ? toProperPlaceCase(canonicalizeRegencyName(c)) : '',
+    province: p || ''
+  };
+}
+
+const KNOWN_INDONESIAN_CAPITALS_AND_CITIES = [
+  'Jakarta', 'Tenggarong', 'Larantuka', 'Kefamenanu', 'Kotabumi', 'Praya', 'Selong',
+  'Taliwang', 'Sumbawa Besar', 'Raba', 'Woha', 'Tanjung', 'Gerung', 'Dompu',
+  'Ampenan', 'Sekotong', 'Sekotong Barat', 'Gili Gede', 'Gili Gede Indah',
+  'Kerandangan', 'Tumpangsari', 'Tanak Awu', 'Sembalun', 'Dasan Tapen', 'Wanasaba', 'Beber'
+];
+
+/**
+ * Validate whether a birthplace string matches an official Indonesian Regency/City (514),
+ * known Indonesian regency capital, or verified NTB District/Village, returning Proper Title Case.
+ */
+export function isValidIndonesianBirthplace(place) {
+  const raw = String(place || '').trim();
+  if (!raw) return { valid: false, normalized: '' };
+  const clean = raw.toLowerCase().replace(/^(?:kab\.?|kabupaten|kota)\s+/i, '').trim();
+
+  for (const [, cities] of Object.entries(INDONESIA_REGIONS)) {
+    for (const c of cities) {
+      const cClean = c.toLowerCase().replace(/^(?:kab\.?|kabupaten|kota)\s+/i, '').trim();
+      if (cClean === clean || c.toLowerCase() === raw.toLowerCase()) {
+        return { valid: true, normalized: toProperPlaceCase(c.replace(/^(?:Kab\.|Kota)\s+/i, '')) };
+      }
+    }
+  }
+
+  const capMatch = KNOWN_INDONESIAN_CAPITALS_AND_CITIES.find(c => c.toLowerCase() === clean);
+  if (capMatch) return { valid: true, normalized: capMatch };
+
+  for (const [, distMap] of Object.entries(NTB_DISTRICTS_AND_VILLAGES || {})) {
+    for (const [distKey, vList] of Object.entries(distMap || {})) {
+      if (distKey.toLowerCase() === clean) return { valid: true, normalized: toProperPlaceCase(distKey) };
+      const vMatch = (vList || []).find(v => v.toLowerCase() === clean);
+      if (vMatch) return { valid: true, normalized: toProperPlaceCase(vMatch) };
+    }
+  }
+
+  return { valid: false, normalized: toProperPlaceCase(raw) };
+}
+
 if (typeof window !== 'undefined') {
   window.INDONESIA_REGIONS = INDONESIA_REGIONS;
   window.NTB_DISTRICTS_AND_VILLAGES = NTB_DISTRICTS_AND_VILLAGES;
@@ -620,4 +738,7 @@ if (typeof window !== 'undefined') {
   window.formatCityDistrict = formatCityDistrict;
   window.formatDistrictName = formatDistrictName;
   window.formatVillageName = formatVillageName;
+  window.toProperPlaceCase = toProperPlaceCase;
+  window.sanitizeOfficialAddress = sanitizeOfficialAddress;
+  window.isValidIndonesianBirthplace = isValidIndonesianBirthplace;
 }
