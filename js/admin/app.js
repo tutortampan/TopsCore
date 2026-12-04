@@ -894,7 +894,8 @@ if (typeof window !== 'undefined') {
 
     function setupThemeSwitcher() {
       const buttons = document.querySelectorAll('.btn-theme-toggle');
-      if (!buttons.length) return;
+      const dayNightBtn = document.getElementById('btn-theme-daynight');
+      if (!buttons.length && !dayNightBtn) return;
       let currentTheme = localStorage.getItem('topscore_theme') || 'navy';
       if (!['light', 'navy'].includes(currentTheme)) currentTheme = 'navy';
 
@@ -911,6 +912,9 @@ if (typeof window !== 'undefined') {
             btn.classList.remove('active');
           }
         });
+        if (dayNightBtn) {
+          dayNightBtn.title = theme === 'light' ? 'Day Mode (Click for Night Mode)' : 'Night Mode (Click for Day Mode)';
+        }
       }
 
       apply(currentTheme);
@@ -925,6 +929,18 @@ if (typeof window !== 'undefined') {
           }
         };
       });
+
+      if (dayNightBtn) {
+        dayNightBtn.onclick = () => {
+          const cur = document.documentElement.getAttribute('data-theme') || 'navy';
+          const targetTheme = cur === 'light' ? 'navy' : 'light';
+          apply(targetTheme);
+          if (typeof showToast === 'function') {
+            const labels = { light: 'Light Theme', navy: 'Dark Theme' };
+            showToast(`Theme switched: ${labels[targetTheme] || targetTheme}`, 'info');
+          }
+        };
+      }
     }
 
     async function showConsole() {
@@ -1465,7 +1481,7 @@ if (typeof window !== 'undefined') {
         let [allClasses, allTests, allStudents, allPrograms, allBatches, allLevels, allVault, allInstitutions, allClassLevels] = await Promise.all([
           adminFetchAll('classes', 'id, name, program_id, level_id').catch(() => []),
           adminFetchAll('tests', 'id, title, category, test_type, test_subtype, shell_code, class_id, level_id, display_order, status, minimum_required_score, prerequisite_test_id, question_order, answer_type, payload, deleted_at, created_at').catch(() => []),
-          adminFetchAll('students', 'id, name, gender, birth_date, is_active, deleted_at, level_id, batch_id, program_id, institution_id').catch(() => []),
+          adminFetchAll('students', 'id, name, nickname, gender, birth_date, is_active, deleted_at, level_id, batch_id, program_id, institution_id').catch(() => []),
           adminFetchAll('programs', 'id, name, institution_id').catch(() => []),
           adminFetchAll('batches', 'id, name, is_active, program_id, current_level_id').catch(() => []),
           adminFetchAll('levels').catch(() => []),
@@ -2283,6 +2299,7 @@ if (typeof window !== 'undefined') {
           return {
             id: s.id,
             name: s.name || 'Unknown',
+            nickname: s.nickname || '',
             displayName: (typeof cleanStudentName === 'function') ? (cleanStudentName(s.name) || s.name || 'Unknown') : (s.name || 'Unknown'),
             instName,
             instShort,
@@ -2556,8 +2573,6 @@ if (typeof window !== 'undefined') {
         const syncClassHubLowerPanel = (activeTab) => {
           if (activeTab === 'attendance') {
             const isManualOn = Boolean(window._classManualScoreEditMode);
-            const isRemedialOn = Boolean(window._classRemedialEditMode);
-            const isForgivenOn = Boolean(window._classForgivenEditMode);
 
             const currentTheme = window._classAttendanceThemeFilter || 'ALL';
             const currentTopic = window._classAttendanceTopicFilter || 'ALL';
@@ -2651,29 +2666,9 @@ if (typeof window !== 'undefined') {
               : `${getSvgIcon('edit', 14)} Edit Mode`;
             const manualBtnHtml = `<button type="button" class="btn btn-sm" id="btn-subpanel-manual" style="${manualBtnStyle}" title="Toggle Inline Edit Mode (Excel Gridlines)">${manualBtnLabel}</button>`;
 
-            // 2. Remedial Button (Pure Yellow #FFFF00 / Grade R)
-            const remedialBtnStyle = isRemedialOn
-              ? 'width: 160px; min-width: 160px; max-width: 160px; height: 30px; min-height: 30px; max-height: 30px; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; gap: 6px; font-size: 12px; font-weight: 700; white-space: nowrap; background: var(--grade-c); border: 1px solid var(--grade-c); color: #0f172a; padding: 0 10px; cursor: pointer; border-radius: 4px; box-shadow: 0 0 10px rgba(255,255,0,0.45); transition: all 0.15s ease;'
-              : 'width: 160px; min-width: 160px; max-width: 160px; height: 30px; min-height: 30px; max-height: 30px; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; gap: 6px; font-size: 12px; font-weight: 700; white-space: nowrap; background: transparent; border: 1px solid var(--grade-c); color: var(--grade-c); padding: 0 10px; cursor: pointer; border-radius: 4px; transition: all 0.15s ease;';
-            const remedialBtnLabel = isRemedialOn
-              ? `${getSvgIcon('check-circle', 14)} Done Remedi (R)`
-              : `${getSvgIcon('refresh', 14)} Remedi (R)`;
-            const remedialBtnHtml = `<button type="button" class="btn btn-sm" id="btn-subpanel-remedial" style="${remedialBtnStyle}" title="Toggle Remedial Table Mode (Grade R - Yellow, Cap 60%)">${remedialBtnLabel}</button>`;
-
-            // 3. Forgiven Button (Pure Red #FF0000 / Grade F)
-            const forgivenBtnStyle = isForgivenOn
-              ? 'width: 160px; min-width: 160px; max-width: 160px; height: 30px; min-height: 30px; max-height: 30px; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; gap: 6px; font-size: 12px; font-weight: 700; white-space: nowrap; background: var(--grade-e); border: 1px solid var(--grade-e); color: #ffffff; padding: 0 10px; cursor: pointer; border-radius: 4px; box-shadow: 0 0 10px rgba(255,0,0,0.45); transition: all 0.15s ease;'
-              : 'width: 160px; min-width: 160px; max-width: 160px; height: 30px; min-height: 30px; max-height: 30px; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; gap: 6px; font-size: 12px; font-weight: 700; white-space: nowrap; background: transparent; border: 1px solid var(--grade-e); color: var(--grade-e); padding: 0 10px; cursor: pointer; border-radius: 4px; transition: all 0.15s ease;';
-            const forgivenBtnLabel = isForgivenOn
-              ? `${getSvgIcon('check-circle', 14)} Done Forgive (F)`
-              : `${getSvgIcon('shield', 14)} Forgive (F)`;
-            const forgivenBtnHtml = `<button type="button" class="btn btn-sm" id="btn-subpanel-forgiven" style="${forgivenBtnStyle}" title="Toggle Forgiven Waiver Mode (Grade F - Red)">${forgivenBtnLabel}</button>`;
-
             const rightHtml = `
               <div class="attendance-actions-cluster" style="display:inline-flex; align-items:center; gap:8px;">
                 ${manualBtnHtml}
-                ${remedialBtnHtml}
-                ${forgivenBtnHtml}
               </div>
             `;
             setBottomInfobar(leftHtml, rightHtml, '');
@@ -4178,207 +4173,6 @@ if (typeof window !== 'undefined') {
             };
           };
 
-          window.toggleCellRemedial = async (studentId, testIdsInput, isChecked) => {
-            if (isTutorRole()) {
-              if (typeof showToast === 'function') showToast('Permission denied: Tutor accounts cannot modify grades.', 'warning');
-              return;
-            }
-            const testIds = Array.isArray(testIdsInput) ? testIdsInput : [testIdsInput];
-            if (!studentId || !testIds.length) return;
-
-            try {
-              if (typeof showLoading === 'function') showLoading(isChecked ? 'Applying Remedial (Grade R)...' : 'Removing Remedial...');
-              const sb = await getSupabase();
-              const nowIso = new Date().toISOString();
-
-              for (const testId of testIds) {
-                const { data: atts, error: fetchErr } = await sb
-                  .from('attempts')
-                  .select('id, percentage, score, total_questions, status, is_remedial, is_forgiven, grade, effective_score')
-                  .eq('student_id', studentId)
-                  .eq('test_id', testId)
-                  .order('created_at', { ascending: false });
-
-                if (fetchErr) throw fetchErr;
-
-                if (isChecked) {
-                  if (atts && atts.length > 0) {
-                    const sorted = [...atts].sort((a, b) => Number(b.percentage || b.score || 0) - Number(a.percentage || a.score || 0));
-                    const topAtt = sorted[0];
-                    const rawPct = parseFloat(topAtt.percentage || topAtt.score || 0);
-                    const cappedScore = Math.min(rawPct, 60.0);
-                    const cappedGrade = typeof calculateGrade === 'function' ? calculateGrade(cappedScore) : 'C';
-
-                    const { error: updErr } = await sb
-                      .from('attempts')
-                      .update({
-                        is_remedial: true,
-                        is_remedial_unlocked: true,
-                        is_forgiven: false,
-                        effective_score: cappedScore,
-                        grade: cappedGrade,
-                        is_best_score: true,
-                        updated_at: nowIso
-                      })
-                      .eq('id', topAtt.id);
-
-                    if (updErr) throw updErr;
-
-                    for (const other of atts) {
-                      if (other.id !== topAtt.id && other.is_best_score) {
-                        await sb.from('attempts').update({ is_best_score: false, updated_at: nowIso }).eq('id', other.id);
-                      }
-                    }
-                  } else {
-                    const totalQ = 120;
-                    const pts = Math.round(totalQ * 0.6);
-                    const { error: insErr } = await sb
-                      .from('attempts')
-                      .insert({
-                        student_id: studentId,
-                        test_id: testId,
-                        attempt_number: 1,
-                        started_at: nowIso,
-                        expires_at: nowIso,
-                        submitted_at: nowIso,
-                        status: 'submitted',
-                        score: pts,
-                        correct_count: pts,
-                        total_questions: totalQ,
-                        percentage: 60.0,
-                        effective_score: 60.0,
-                        grade: 'C',
-                        is_best_score: true,
-                        is_remedial: true,
-                        is_remedial_unlocked: true,
-                        is_forgiven: false,
-                        created_at: nowIso,
-                        updated_at: nowIso
-                      });
-                    if (insErr) throw insErr;
-                  }
-                } else {
-                  // Uncheck: revert remedial
-                  if (atts && atts.length > 0) {
-                    for (const att of atts) {
-                      if (att.is_remedial || att.grade === 'R') {
-                        const rawPct = parseFloat(att.percentage || att.score || 0);
-                        const normalGrade = typeof calculateGrade === 'function' ? calculateGrade(rawPct) : (typeof getGrade === 'function' ? getGrade(rawPct) : '—');
-                        await sb
-                          .from('attempts')
-                          .update({
-                            is_remedial: false,
-                            is_remedial_unlocked: false,
-                            effective_score: rawPct,
-                            grade: normalGrade,
-                            updated_at: nowIso
-                          })
-                          .eq('id', att.id);
-                      }
-                    }
-                  }
-                }
-              }
-
-              if (typeof clearAdminCache === 'function') clearAdminCache('attempts');
-              if (typeof showToast === 'function') showToast(isChecked ? '✓ Remedial (Grade R, cap 60%) applied' : '✓ Remedial removed', 'success');
-
-              if (window.renderClassHub) {
-                await window.renderClassHub(document.getElementById('admin-content-area'));
-              }
-            } catch (err) {
-              console.error('Error in toggleCellRemedial:', err);
-              if (typeof showToast === 'function') showToast('Failed to update remedial: ' + (err.message || err), 'error');
-            } finally {
-              if (typeof hideLoading === 'function') hideLoading();
-            }
-          };
-
-          window.toggleCellForgiven = async (studentId, testIdsInput, isChecked) => {
-            if (isTutorRole()) {
-              if (typeof showToast === 'function') showToast('Permission denied: Tutor accounts cannot modify grades.', 'warning');
-              return;
-            }
-            const testIds = Array.isArray(testIdsInput) ? testIdsInput : [testIdsInput];
-            if (!studentId || !testIds.length) return;
-
-            try {
-              if (typeof showLoading === 'function') showLoading(isChecked ? 'Granting Forgiven Waiver (Grade F)...' : 'Removing Forgiven Waiver...');
-              const sb = await getSupabase();
-              const nowIso = new Date().toISOString();
-
-              if (isChecked) {
-                // User directive: "saat diberikan nilai F maka berarpun nilainya dianggap selesai tapi tidak dinaikkan , hanya dianggap paSSED saja."
-                const testActions = testIds.map(tId => ({ testId: tId, action: 'forgive' }));
-                await adminApplyForgiven({
-                  classId: window._selectedClassId || window._currentClassHubContext?.classId,
-                  studentIds: [studentId],
-                  testActions,
-                  forgivenBy: 'Mr. Top',
-                  reason: 'Tutor Result Waiver'
-                });
-                if (typeof clearAdminCache === 'function') {
-                  clearAdminCache('attempts');
-                  clearAdminCache('tests');
-                }
-                const curClassId = (typeof targetClassId !== 'undefined' ? targetClassId : (window._selectedClassId || window._currentClassHubContext?.classId));
-                if (window._classHubCache && curClassId) {
-                  delete window._classHubCache[curClassId];
-                }
-                if (typeof showToast === 'function') showToast('✓ Forgiven waiver (Grade F - Passed) granted', 'success');
-              } else {
-                // Uncheck: revoke waiver
-                for (const testId of testIds) {
-                  const { data: atts, error: fetchErr } = await sb
-                    .from('attempts')
-                    .select('id, percentage, score, total_questions, is_forgiven, grade')
-                    .eq('student_id', studentId)
-                    .eq('test_id', testId);
-
-                  if (fetchErr) throw fetchErr;
-
-                  if (atts && atts.length > 0) {
-                    for (const att of atts) {
-                      if (att.is_forgiven || att.grade === 'F') {
-                        const rawPct = parseFloat(att.percentage || att.score || 0);
-                        const normalGrade = typeof calculateGrade === 'function' ? calculateGrade(rawPct) : (typeof getGrade === 'function' ? getGrade(rawPct) : '—');
-                        await sb
-                          .from('attempts')
-                          .update({
-                            is_forgiven: false,
-                            forgiven_reason: null,
-                            forgiven_at: null,
-                            forgiven_by: null,
-                            grade: normalGrade,
-                            updated_at: nowIso
-                          })
-                          .eq('id', att.id);
-                      }
-                    }
-                  }
-                }
-                if (typeof clearAdminCache === 'function') {
-                  clearAdminCache('attempts');
-                  clearAdminCache('tests');
-                }
-                const curClassId = (typeof targetClassId !== 'undefined' ? targetClassId : (window._selectedClassId || window._currentClassHubContext?.classId));
-                if (window._classHubCache && curClassId) {
-                  delete window._classHubCache[curClassId];
-                }
-                if (typeof showToast === 'function') showToast('✓ Forgiven waiver removed', 'info');
-              }
-
-              if (window.renderClassHub) {
-                await window.renderClassHub(document.getElementById('admin-content-area'));
-              }
-            } catch (err) {
-              console.error('Error in toggleCellForgiven:', err);
-              if (typeof showToast === 'function') showToast('Failed to update waiver: ' + (err.message || err), 'error');
-            } finally {
-              if (typeof hideLoading === 'function') hideLoading();
-            }
-          };
-
           // Function to build and mount the attendance grid based on selected theme
           renderAttendanceGridMatrix = (selectedTheme = 'ALL') => {
             window._classAttendanceThemeFilter = selectedTheme;
@@ -5727,42 +5521,6 @@ if (typeof window !== 'undefined') {
                     const isRem = hasExamAttempt && ((themeAtts.length > 0 && themeAtts.some(att => Boolean(att?.is_remedial_unlocked || att?.is_remedial || att?.grade === 'R'))) || (wRate != null && (wRate < 60 || pRate == null || pRate < 60)) || (pRate != null && (wRate == null || wRate < 60)));
                     const isPassed = ((scoreVal != null && scoreVal >= 60 && wRate != null && wRate >= 60 && pRate != null && pRate >= 60) || isForgiven);
 
-                    const isRemMode = Boolean(window._classRemedialEditMode);
-                    const isForgiveMode = Boolean(window._classForgivenEditMode);
-
-                    if ((isRemMode || isForgiveMode) && examAsms.length > 0) {
-                      const examTestIdsArr = examAsms.map(e => e.id);
-                      const examTestIdsJson = JSON.stringify(examTestIdsArr).replace(/"/g, '&quot;');
-                      if (isRemMode) {
-                        return `
-                          <div style="display:flex; align-items:center; justify-content:center; gap:4px; width:100%; height:100%;">
-                            <input type="checkbox"
-                                   class="table-remedial-check"
-                                   data-student-id="${row.id}"
-                                   ${isRem ? 'checked' : ''}
-                                   title="Click to toggle Remedial"
-                                   onclick="event.stopPropagation(); window.toggleCellRemedial('${row.id}', ${examTestIdsJson}, this.checked);"
-                                   style="cursor:pointer; width:14px; height:10px; accent-color:var(--grade-c); margin:0;">
-                            ${isRem ? '<span style="font-weight:700; font-size:12px; color:var(--grade-c);">R</span>' : ''}
-                          </div>
-                        `;
-                      }
-                      if (isForgiveMode) {
-                        return `
-                          <div style="display:flex; align-items:center; justify-content:center; gap:4px; width:100%; height:100%;">
-                            <input type="checkbox"
-                                   class="table-forgiven-check"
-                                   data-student-id="${row.id}"
-                                   ${isForgiven ? 'checked' : ''}
-                                   title="Click to toggle Forgiven Waiver"
-                                   onclick="event.stopPropagation(); window.toggleCellForgiven('${row.id}', ${examTestIdsJson}, this.checked);"
-                                   style="cursor:pointer; width:14px; height:10px; accent-color:var(--grade-e); margin:0;">
-                            ${isForgiven ? '<span style="font-weight:700; font-size:12px; color:var(--grade-e);">F</span>' : ''}
-                          </div>
-                        `;
-                      }
-                    }
-
                     if (isRem && !isPassed) {
                       return `
                         <div style="display:flex; align-items:center; justify-content:center;" title="Needs Remedial (Words or Phrases incomplete / below 60%)">
@@ -6045,45 +5803,6 @@ if (typeof window !== 'undefined') {
                   const isForgiven = themeAtts.length > 0 && themeAtts.some(att => Boolean(att?.is_forgiven || att?.grade === 'F'));
                   const isRem = themeAtts.length > 0 && themeAtts.some(att => Boolean(att?.is_remedial_unlocked || att?.is_remedial || att?.grade === 'R'));
                   const isPassed = (scoreVal !== undefined && scoreVal !== null && scoreVal >= 60) || isForgiven;
-
-                  const isRemMode = Boolean(window._classRemedialEditMode);
-                  const isForgiveMode = Boolean(window._classForgivenEditMode);
-
-                  // Interactive Sub Panel Checkbox Modes
-                  if ((isRemMode || isForgiveMode) && examAsms.length > 0) {
-                    const examTestIds = examAsms.map(e => e.id);
-                    const examTestIdsJson = JSON.stringify(examTestIds).replace(/"/g, '&quot;');
-
-                    if (isRemMode) {
-                      return `
-                        <div style="display:flex; align-items:center; justify-content:center; gap:4px; width:100%; height:100%;">
-                          <input type="checkbox"
-                                 class="table-remedial-check"
-                                 data-student-id="${row.id}"
-                                 ${isRem ? 'checked' : ''}
-                                 title="Click to toggle Remedial (Grade R, cap 60%)"
-                                 onclick="event.stopPropagation(); window.toggleCellRemedial('${row.id}', ${examTestIdsJson}, this.checked);"
-                                 style="cursor:pointer; width:14px; height:10px; accent-color:var(--grade-c); margin:0;">
-                          ${isRem ? '<span style="font-weight:700; font-size:12px; color:var(--grade-c);">R</span>' : ''}
-                        </div>
-                      `;
-                    }
-
-                    if (isForgiveMode) {
-                      return `
-                        <div style="display:flex; align-items:center; justify-content:center; gap:4px; width:100%; height:100%;">
-                          <input type="checkbox"
-                                 class="table-forgiven-check"
-                                 data-student-id="${row.id}"
-                                 ${isForgiven ? 'checked' : ''}
-                                 title="Click to toggle Forgiven Waiver (Grade F - Passed)"
-                                 onclick="event.stopPropagation(); window.toggleCellForgiven('${row.id}', ${examTestIdsJson}, this.checked);"
-                                 style="cursor:pointer; width:14px; height:10px; accent-color:var(--grade-e); margin:0;">
-                          ${isForgiven ? '<span style="font-weight:700; font-size:12px; color:var(--grade-e);">F</span>' : ''}
-                        </div>
-                      `;
-                    }
-                  }
 
                   // Normal Display State:
                   if (isRem) {
@@ -6924,12 +6643,11 @@ if (typeof window !== 'undefined') {
                   render: (val, row) => {
                     const origName = row.displayName || row.name || '';
                     const smartHtml = (typeof renderSmartStudentName === 'function')
-                      ? renderSmartStudentName(origName, { style: 'color:var(--clr-text-1); font-size:12px; font-weight:400; flex:1; min-width:0;' })
+                      ? renderSmartStudentName(origName, { nickname: row.nickname || '', studentId: row.id, style: 'color:var(--clr-text-1); font-size:12px; font-weight:400; flex:1; min-width:0;' })
                       : `<span style="color:var(--clr-text-1); font-size:12px; font-weight:400; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; flex:1;">${escapeHtml(origName)}</span>`;
                     return `
-                      <div style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap; width:100%; display:flex; align-items:center; gap:2px; cursor:pointer;"
-                           onclick="event.stopPropagation(); if (typeof window.showStudentDossierModal === 'function') window.showStudentDossierModal('${row.id}');"
-                           title="${escapeHtml(origName)}&#10;PIN: ${escapeHtml(row.pin)}${row.hasRemedial ? '&#10;[Remedial] Student has remedial rate' : ''}&#10;Click to view official academic report">
+                      <div style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap; width:100%; display:flex; align-items:center; gap:2px;"
+                           title="${escapeHtml(origName)}&#10;Click name to choose nickname">
                         ${smartHtml}
                       </div>
                     `;
@@ -7560,8 +7278,6 @@ if (typeof window !== 'undefined') {
                 }
               } else {
                 window._classManualScoreEditMode = true;
-                window._classRemedialEditMode = false;
-                window._classForgivenEditMode = false;
                 document.body.classList.add('class-manual-edit-on');
                 if (typeof showToast === 'function') showToast('Table Edit Mode ACTIVE: Enter scores/points directly. Press "Done Editing" when finished to save.', 'info');
                 if (typeof window.renderAttendanceGridMatrix === 'function') {
@@ -7570,50 +7286,6 @@ if (typeof window !== 'undefined') {
                 if (typeof window.syncClassHubLowerPanel === 'function') {
                   window.syncClassHubLowerPanel('attendance');
                 }
-              }
-              return;
-            }
-
-            const remBtn = e.target.closest('#btn-subpanel-remedial');
-            if (remBtn) {
-              e.preventDefault();
-              e.stopPropagation();
-              window._classRemedialEditMode = !window._classRemedialEditMode;
-              if (window._classRemedialEditMode) {
-                window._classManualScoreEditMode = false;
-                window._classForgivenEditMode = false;
-                document.body.classList.remove('class-manual-edit-on');
-                if (typeof showToast === 'function') showToast('Remedial Table Mode ACTIVE: Check the box beside any Grade to apply Remedial (Grade R, cap 60%).', 'info');
-              } else {
-                if (typeof showToast === 'function') showToast('Remedial Table Mode closed.', 'info');
-              }
-              if (typeof window.renderAttendanceGridMatrix === 'function') {
-                window.renderAttendanceGridMatrix(window._classAttendanceThemeFilter || 'ALL');
-              }
-              if (typeof window.syncClassHubLowerPanel === 'function') {
-                window.syncClassHubLowerPanel('attendance');
-              }
-              return;
-            }
-
-            const forgiveBtn = e.target.closest('#btn-subpanel-forgiven');
-            if (forgiveBtn) {
-              e.preventDefault();
-              e.stopPropagation();
-              window._classForgivenEditMode = !window._classForgivenEditMode;
-              if (window._classForgivenEditMode) {
-                window._classManualScoreEditMode = false;
-                window._classRemedialEditMode = false;
-                document.body.classList.remove('class-manual-edit-on');
-                if (typeof showToast === 'function') showToast('Forgiven Table Mode ACTIVE: Check the box beside any Grade to grant Forgiven Waiver (Grade F).', 'info');
-              } else {
-                if (typeof showToast === 'function') showToast('Forgiven Table Mode closed.', 'info');
-              }
-              if (typeof window.renderAttendanceGridMatrix === 'function') {
-                window.renderAttendanceGridMatrix(window._classAttendanceThemeFilter || 'ALL');
-              }
-              if (typeof window.syncClassHubLowerPanel === 'function') {
-                window.syncClassHubLowerPanel('attendance');
               }
               return;
             }
@@ -7661,15 +7333,6 @@ if (typeof window !== 'undefined') {
                   if (typeof window.syncClassHubLowerPanel === 'function') {
                     window.syncClassHubLowerPanel('attendance');
                   }
-                }
-              } else if (window._classRemedialEditMode || window._classForgivenEditMode) {
-                window._classRemedialEditMode = false;
-                window._classForgivenEditMode = false;
-                if (typeof window.renderAttendanceGridMatrix === 'function') {
-                  window.renderAttendanceGridMatrix(window._classAttendanceThemeFilter || 'ALL');
-                }
-                if (typeof window.syncClassHubLowerPanel === 'function') {
-                  window.syncClassHubLowerPanel('attendance');
                 }
               }
             }
@@ -7759,7 +7422,7 @@ if (typeof window !== 'undefined') {
       }
     });
 
-    // ──── Sidebar Toggle for Mobile ────
+    // ──── Auto-Hide Sidebar Drawer Toggle ────
     const sidebarToggleBtn = document.getElementById('sidebar-toggle');
     const adminSidebar = document.getElementById('admin-sidebar');
     const sidebarOverlay = document.getElementById('sidebar-overlay');
@@ -7767,18 +7430,26 @@ if (typeof window !== 'undefined') {
     function openSidebar() {
       adminSidebar.classList.add('open');
       sidebarOverlay.classList.remove('hidden');
-      document.body.style.overflow = 'hidden';
     }
     function closeSidebar() {
       adminSidebar.classList.remove('open');
       sidebarOverlay.classList.add('hidden');
-      document.body.style.overflow = '';
     }
 
     sidebarToggleBtn?.addEventListener('click', () => {
       adminSidebar.classList.contains('open') ? closeSidebar() : openSidebar();
     });
     sidebarOverlay?.addEventListener('click', closeSidebar);
+    adminSidebar?.addEventListener('click', (e) => {
+      if (e.target.closest('.admin-nav-item')) {
+        closeSidebar();
+      }
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && adminSidebar?.classList.contains('open')) {
+        closeSidebar();
+      }
+    });
 
     // ──── Sub-nav item click ────
     document.querySelectorAll('.admin-nav-item').forEach(item => {
@@ -7786,7 +7457,7 @@ if (typeof window !== 'undefined') {
         document.querySelectorAll('.admin-nav-item').forEach(i => i.classList.remove('active'));
         item.classList.add('active');
         loadSection(item.dataset.sub);
-        if (window.innerWidth <= 1024) closeSidebar();
+        closeSidebar();
       });
     });
 
@@ -8364,41 +8035,33 @@ function openQuickNicknameModal(studentId, fullName, currentNickname = '') {
   const candidates = typeof getNicknameCandidateWords === 'function' ? (getNicknameCandidateWords(fullName)?.candidates || []).map(c => c.word) : [];
   const chipsHtml = candidates.map(word => {
     const isSel = currentNickname && currentNickname.toLowerCase() === word.toLowerCase();
-    return `<button type="button" class="btn btn-sm quick-nick-chip" data-word="${escapeHtml(word)}" style="height:30px;padding:0 10px;font-size:12px;font-weight:700;border-radius:4px;cursor:pointer;border:1px solid ${isSel ? '#38bdf8' : 'rgba(255,255,255,0.2)'};background:${isSel ? 'rgba(56,189,248,0.18)' : 'rgba(255,255,255,0.06)'};color:${isSel ? '#38bdf8' : '#e2e8f0'};">${escapeHtml(word)}</button>`;
+    return `<button type="button" class="btn btn-sm quick-nick-chip" data-word="${escapeHtml(word)}" style="height:40px;padding:0 20px;font-size:14px;font-weight:700;border-radius:6px;cursor:pointer;border:1.5px solid ${isSel ? 'var(--primary-tactical)' : 'var(--clr-border)'};background:${isSel ? 'rgba(56,189,248,0.16)' : 'transparent'};color:${isSel ? 'var(--primary-tactical)' : 'var(--clr-text-1)'};">${escapeHtml(word)}</button>`;
   }).join('');
 
   modal.innerHTML = `
-    <div style="width:100%;max-width:420px;background:var(--admin-surface-card,#0f172a);border:1px solid rgba(56,189,248,0.35);border-radius:8px;padding:10px;box-shadow:0 20px 50px rgba(0,0,0,0.6);">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-        <h3 style="margin:0;font-size:14px;font-weight:800;color:#f8fafc;">Edit Student Nickname</h3>
-        <button type="button" id="quick-nick-close" style="background:transparent;border:none;color:#94a3b8;font-size:18px;cursor:pointer;line-height:1;">&times;</button>
+    <div style="width:100%;max-width:420px;background:var(--admin-surface-card);border:1px solid var(--clr-border);border-radius:8px;padding:10px;box-shadow:0 20px 50px rgba(0,0,0,0.6);">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;height:40px;">
+        <h3 style="margin:0;font-size:14px;font-weight:800;color:var(--clr-text-1);">Select Student Nickname</h3>
+        <button type="button" id="quick-nick-close" style="background:transparent;border:none;color:var(--clr-text-3);font-size:18px;cursor:pointer;line-height:1;height:30px;width:30px;">&times;</button>
       </div>
-      <div style="font-size:12px;color:#94a3b8;margin-bottom:10px;">Student: <strong style="color:#f8fafc;">${escapeHtml(fullName)}</strong></div>
-      ${chipsHtml ? `<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;">${chipsHtml}</div>` : ''}
-      <input type="text" id="quick-nick-input" value="${escapeHtml(currentNickname || '')}" placeholder="Enter nickname (or leave blank to clear)" style="width:100%;height:30px;padding:0 10px;border-radius:5px;border:1px solid rgba(255,255,255,0.2);background:#090d16;color:#f8fafc;font-size:12px;font-weight:600;box-sizing:border-box;outline:none;margin-bottom:10px;" />
-      <div style="display:flex;justify-content:flex-end;gap:8px;">
-        <button type="button" id="quick-nick-clear" class="btn btn-secondary btn-sm" style="height:30px;padding:0 10px;font-size:12px;">Clear</button>
-        <button type="button" id="quick-nick-save" class="btn btn-primary btn-sm" style="height:30px;padding:0 10px;font-size:12px;font-weight:700;">Save Nickname</button>
+      <div style="font-size:12px;color:var(--clr-text-3);margin-bottom:10px;">Student: <strong style="color:var(--clr-text-1);">${escapeHtml(fullName)}</strong></div>
+      ${chipsHtml
+        ? `<div style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:10px;">${chipsHtml}</div>`
+        : `<div style="font-size:12px;color:var(--clr-text-3);margin-bottom:10px;">No selectable name words found.</div>`}
+      <div style="display:flex;justify-content:flex-end;gap:10px;">
+        <button type="button" id="quick-nick-clear" class="btn btn-secondary btn-sm" style="height:40px;padding:0 20px;font-size:12px;">Clear Nickname</button>
       </div>
     </div>
   `;
   modal.classList.remove('hidden');
 
-  const inputEl = modal.querySelector('#quick-nick-input');
   const closeModal = () => modal.classList.add('hidden');
   modal.querySelector('#quick-nick-close')?.addEventListener('click', closeModal);
   modal.addEventListener('click', (ev) => { if (ev.target === modal) closeModal(); });
 
-  modal.querySelectorAll('.quick-nick-chip').forEach(btn => {
-    btn.addEventListener('click', () => {
-      if (inputEl) inputEl.value = btn.getAttribute('data-word') || '';
-    });
-  });
-
   const commitNickname = async (val) => {
     const clean = (val || '').trim().replace(/\s+/g, ' ');
-    const saveBtn = modal.querySelector('#quick-nick-save');
-    if (saveBtn) saveBtn.disabled = true;
+    modal.querySelectorAll('button').forEach(b => { b.disabled = true; });
     try {
       await updateStudentNickname(studentId, clean);
       clearAdminCache('students');
@@ -8432,22 +8095,29 @@ function openQuickNicknameModal(studentId, fullName, currentNickname = '') {
     } catch (err) {
       showToast('Failed to update nickname: ' + (err?.message || err), 'error');
     } finally {
-      if (saveBtn) saveBtn.disabled = false;
+      modal.querySelectorAll('button').forEach(b => { b.disabled = false; });
     }
   };
 
-  modal.querySelector('#quick-nick-clear')?.addEventListener('click', () => commitNickname(''));
-  modal.querySelector('#quick-nick-save')?.addEventListener('click', () => commitNickname(inputEl?.value || ''));
-  inputEl?.addEventListener('keydown', (ev) => {
-    if (ev.key === 'Enter') commitNickname(inputEl.value);
-    if (ev.key === 'Escape') closeModal();
+  modal.querySelectorAll('.quick-nick-chip').forEach(btn => {
+    btn.addEventListener('click', () => commitNickname(btn.getAttribute('data-word') || ''));
   });
-  setTimeout(() => inputEl?.focus(), 30);
+  modal.querySelector('#quick-nick-clear')?.addEventListener('click', () => commitNickname(''));
 }
 
 if (typeof document !== 'undefined' && !window._quickNicknameListenerBound) {
   window._quickNicknameListenerBound = true;
   document.addEventListener('click', (e) => {
+    const picEl = e.target?.closest?.('[data-stu-pic-id]');
+    if (picEl && !(isTutorRole && isTutorRole())) {
+      const picSid = picEl.getAttribute('data-stu-pic-id');
+      if (picSid && typeof window.showStudentDossierModal === 'function') {
+        e.preventDefault();
+        e.stopPropagation();
+        window.showStudentDossierModal(picSid);
+        return;
+      }
+    }
     const nameEl = e.target?.closest?.('.smart-student-name[data-student-id]');
     if (!nameEl) return;
     if (isTutorRole && isTutorRole()) return;

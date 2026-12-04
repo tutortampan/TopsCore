@@ -355,7 +355,7 @@ function ensureSmartStudentNameStyle() {
   style.id = 'smart-student-name-style';
   style.textContent = `.smart-student-name{display:inline-block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom;}`
     + `.student-nickname-hl{color:var(--primary-tactical,#38bdf8);font-weight:800;}`
-    + `body.theme-light .student-nickname-hl{color:#1e3a8a;font-weight:800;}`
+    + `body.theme-light .student-nickname-hl,body.admin-body[data-theme="light"] .student-nickname-hl{color:#1e3a8a;font-weight:800;}`
     + `.smart-student-name.is-nick-editable{cursor:pointer;}`
     + `.smart-student-name.is-nick-editable:hover{text-decoration:underline dotted rgba(56,189,248,0.65);text-underline-offset:3px;}`
     + `@media (max-width:768px){td.td-student-name .smart-student-name{max-width:148px;}}`;
@@ -1177,8 +1177,22 @@ export async function uploadStudentPhoto(studentId, photoBase64OrUrl) {
 
 export async function updateStudentNickname(studentId, nickname) {
   if (!studentId) throw new Error('Student ID is required');
-  const cleanNick = (nickname || '').trim().replace(/\s+/g, ' ') || null;
+  let cleanNick = (nickname || '').trim().replace(/\s+/g, ' ') || null;
   const sb = await getSupabase();
+  const { data: existingStu, error: fetchErr } = await sb.from('students')
+    .select('id, name')
+    .eq('id', studentId)
+    .maybeSingle();
+  if (fetchErr) throw fetchErr;
+  if (!existingStu) throw new Error('Student record not found');
+  if (cleanNick) {
+    const { candidates } = getNicknameCandidateWords(existingStu.name || '');
+    const matched = candidates.find(c => c.word.toLowerCase() === cleanNick.toLowerCase());
+    if (!matched) {
+      throw new Error('Nickname must be a word from the student\'s real full name');
+    }
+    cleanNick = matched.word;
+  }
   const { data: updatedRow, error } = await sb.from('students')
     .update({ nickname: cleanNick, updated_at: new Date().toISOString() })
     .eq('id', studentId)
@@ -2883,7 +2897,7 @@ export async function startTest(studentId, testId, section = '') {
   const test = {
     ...asmData,
     answer_type: isStrictCecVocabRemedial
-      ? (remedialConfig?.wordsRemedialAnswer || 'spoken')
+      ? (resolvedSessForMode?.answering_mode || remedialConfig?.wordsRemedialAnswer || asmData.answer_type || 'spoken')
       : (asmData.answer_type || asmData.payload?.test_session?.answering_mode || asmData.payload?.answer_type),
     name: asmData.title || asmData.name,
     question_order: isRemedialSessionMode
@@ -3375,10 +3389,6 @@ export async function submitTest(attemptId, answersMap, options = {}) {
 
       const forceZero = Boolean(options?.forceFailZero);
       const pct = forceZero ? 0 : (totalQuestions > 0 ? Math.round((totalPoints / totalQuestions) * 10000) / 100 : 0);
-      let effectiveScore = pct;
-      if (attempt?.is_remedial_unlocked && !forceZero) {
-        effectiveScore = Math.min(pct, 60.0);
-      }
       let passThresholdSnapshot = 60;
       if (attempt?.test_id) {
         try {
@@ -3387,13 +3397,12 @@ export async function submitTest(attemptId, answersMap, options = {}) {
           passThresholdSnapshot = Number(tMeta?.minimum_required_score) || Number(tMeta?.payload?.min_score) || (isExMeta ? 60 : 50);
         } catch (_) {}
       }
-      const isStrictRemedialSubmit = Boolean(options?.strictRemedial || forceZero);
-      const isPassedSnapshot = forceZero
-        ? false
-        : (isStrictRemedialSubmit
-            ? (effectiveScore >= passThresholdSnapshot)
-            : Boolean(attempt?.is_remedial_unlocked || effectiveScore >= passThresholdSnapshot));
-      const grade = getGrade(effectiveScore);
+      let effectiveScore = pct;
+      if (attempt?.is_remedial_unlocked && !forceZero) {
+        effectiveScore = Math.min(pct, passThresholdSnapshot);
+      }
+      const isPassedSnapshot = forceZero ? false : (effectiveScore >= passThresholdSnapshot);
+      const grade = (attempt?.is_remedial_unlocked && !forceZero && isPassedSnapshot) ? 'R' : getGrade(effectiveScore);
 
       const attUpdateFields = {
         status: targetStatus,
@@ -3535,8 +3544,9 @@ export async function submitTest(attemptId, answersMap, options = {}) {
 
       if (needsRescore && totalQ > 0) {
         const pct = Math.round((newScore / totalQ) * 10000) / 100;
-        const effScore = currentAtt?.is_remedial_unlocked ? Math.min(pct, 60.0) : pct;
-        const grade = getGrade(effScore);
+        const remCap = Number(currentAtt?.pass_threshold_snapshot) || Number(result?.pass_threshold_snapshot) || 60;
+        const effScore = currentAtt?.is_remedial_unlocked ? Math.min(pct, remCap) : pct;
+        const grade = (currentAtt?.is_remedial_unlocked && effScore >= remCap) ? 'R' : getGrade(effScore);
         const { data: fixedAtt } = await sb.from('attempts').update({
           score: newScore,
           correct_count: newCorrect,
@@ -3553,16 +3563,17 @@ export async function submitTest(attemptId, answersMap, options = {}) {
     }
   }
 
-  // Authoritative Remedial Sync (Remedial retains earned score, grade follows score)
+  // Authoritative Remedial Sync (Caps score at class passing threshold & sets Grade R on pass)
   try {
     const sb = await getSupabase();
-    const att = (result && result.percentage != null && result.is_remedial_unlocked !== undefined)
+    const att = (result && result.percentage != null && result.is_remedial_unlocked !== undefined && result.pass_threshold_snapshot != null)
       ? result
-      : (await sb.from('attempts').select('id, is_remedial_unlocked, percentage, effective_score, grade').eq('id', attemptId).single()).data;
+      : (await sb.from('attempts').select('id, is_remedial_unlocked, percentage, effective_score, grade, pass_threshold_snapshot').eq('id', attemptId).single()).data;
     if (att && att.is_remedial_unlocked) {
+      const remCap = Number(att.pass_threshold_snapshot) || 60;
       const rawPct = parseFloat(att.percentage || 0);
-      const effPct = Math.min(rawPct, 60.0);
-      const remGrade = calculateGrade(effPct);
+      const effPct = Math.min(rawPct, remCap);
+      const remGrade = effPct >= remCap ? 'R' : calculateGrade(effPct);
       if (parseFloat(att.effective_score ?? -1) !== effPct || att.grade !== remGrade) {
         await sb.from('attempts')
           .update({
@@ -7702,7 +7713,7 @@ export async function setTestSessionStatus({ testId, status, batchId = null, all
       isRemedial: true,
       sessionStatus: 'REMEDIAL',
       strictRemedial: true,
-      answeringMode: answeringMode || 'spoken',
+      answeringMode: answeringMode || null,
       answeringModes
     });
   }
@@ -8466,8 +8477,9 @@ export async function removeStudentFromTestSession({ testId, studentId, action =
         const totalQ = att.total_questions || (ansRows ? ansRows.length : 1);
         const rawScore = totalQ > 0 ? (correctCount / totalQ) * 100 : 0;
         const isRem = Boolean(currentSession.is_remedial);
-        const effectiveScore = isRem ? Math.min(rawScore, 60.0) : rawScore;
-        const grade = getGrade(effectiveScore);
+        const remCap = Number(att.pass_threshold_snapshot || currentSession.min_score) || 60;
+        const effectiveScore = isRem ? Math.min(rawScore, remCap) : rawScore;
+        const grade = (isRem && effectiveScore >= remCap) ? 'R' : getGrade(effectiveScore);
 
         await sb.from('attempts')
           .update({

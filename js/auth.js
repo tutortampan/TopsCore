@@ -99,7 +99,7 @@ import { fetchInstitutions, fetchPrograms, fetchBatches, fetchStudentsByProgram,
           btn.setAttribute('role', 'listitem');
           btn.dataset.id = item.id;
           const nameHtml = container.id === 'opts-student'
-            ? renderSmartStudentName(item.name)
+            ? renderSmartStudentName(item.name, { nickname: item.nickname || '' })
             : escHtml(item.name);
           btn.innerHTML = `
             <span class="opt-card-icon"><svg width="8" height="8" viewBox="0 0 8 8" fill="currentColor"><circle cx="4" cy="4" r="3.5"/></svg></span>

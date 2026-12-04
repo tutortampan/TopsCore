@@ -358,7 +358,7 @@ export function initAdminTheme() {
     document.body.setAttribute('data-theme', theme);
     localStorage.setItem('topscore_theme', theme);
 
-    // Update Theme Switcher Capsule buttons
+    // Update Theme Switcher Capsule buttons & Top-Right Day/Night Button
     const themeButtons = document.querySelectorAll('.btn-theme-toggle');
     themeButtons.forEach(btn => {
       const bTheme = btn.dataset.theme;
@@ -368,6 +368,10 @@ export function initAdminTheme() {
         btn.classList.remove('active');
       }
     });
+    const dayNightBtn = document.getElementById('btn-theme-daynight');
+    if (dayNightBtn) {
+      dayNightBtn.title = theme === 'light' ? 'Day Mode (Click for Night Mode)' : 'Night Mode (Click for Day Mode)';
+    }
   }
 
   apply(saved);
@@ -383,6 +387,19 @@ export function initAdminTheme() {
       }
     };
   });
+
+  // Wire up Top-Right Day/Night toggle button
+  const dayNightBtn = document.getElementById('btn-theme-daynight');
+  if (dayNightBtn) {
+    dayNightBtn.onclick = () => {
+      const cur = document.documentElement.getAttribute('data-theme') || 'navy';
+      const targetTheme = cur === 'light' ? 'navy' : 'light';
+      apply(targetTheme);
+      if (typeof window.showToast === 'function') {
+        window.showToast(`Theme switched: ${NAMES[targetTheme] || targetTheme}`, 'info');
+      }
+    };
+  }
 }
 if (typeof window !== 'undefined') {
   window.initAdminTheme = initAdminTheme;

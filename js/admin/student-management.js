@@ -600,7 +600,7 @@ export async function renderStudents(area, options = {}) {
   const studentFilters = isAlumniPanel ? {} : (currentProgramId ? { program_id: currentProgramId } : {});
   const rawData = await adminFetchAll(
     'students',
-    'id, nis, name, pin, pin_hash, gender, birth_date, birthplace, education, province, city, district, village, photo_status, is_active, program_status, created_at, deleted_at, level_id, batch_id, program_id, institution_id, is_repeat, original_batch_id, programs!program_id(name, is_active), institutions!institution_id(name, is_active), batches!batch_id(name, is_active, current_level_id), original_batches:batches!original_batch_id(name)',
+    'id, nis, name, nickname, pin, pin_hash, gender, birth_date, birthplace, education, province, city, district, village, photo_status, is_active, program_status, created_at, deleted_at, level_id, batch_id, program_id, institution_id, is_repeat, original_batch_id, programs!program_id(name, is_active), institutions!institution_id(name, is_active), batches!batch_id(name, is_active, current_level_id), original_batches:batches!original_batch_id(name)',
     studentFilters
   );
 
@@ -1446,6 +1446,7 @@ export async function renderStudents(area, options = {}) {
       city: studentCity,
       district: studentDistrict,
       village: studentVillage,
+      nickname: s.nickname || '',
       displayName: cleanStudentName(s.name),
       sortName: cleanStudentName(s.name).toLowerCase(),
       ageDisplay,
@@ -5858,6 +5859,8 @@ export async function renderStudents(area, options = {}) {
   const isFinalExamView = (window._studentRosterTab === 'final-exam');
   const isCertificateView = (window._studentRosterTab === 'certificate');
   const showBatchAndNis = isAlumniPanel && !isRaportView && !isFinalExamView && !isCertificateView;
+  const showLevelCol = Boolean(isCampProgram || isAlumniPanel || !selectedBatchId);
+  const studentsDataColSpan = (showLevelCol ? 1 : 0) + (showBatchAndNis ? 2 : 0) + 2;
 
   const buildSuperHeaders = () => {
     const sh = [];
@@ -5867,7 +5870,7 @@ export async function renderStudents(area, options = {}) {
       // Group 1: STUDENTS DATA (Colspan 3: Level, Photo, Name)
       sh.push({
         label: 'STUDENTS DATA',
-        colSpan: 3,
+        colSpan: studentsDataColSpan,
         className: 'super-hdr super-hdr-identity super-hdr-students-data super-hdr-divider',
         style: shStyle
       });
@@ -5907,7 +5910,7 @@ export async function renderStudents(area, options = {}) {
       // Group 1: STUDENTS DATA (Colspan 3: Level, Photo, Name)
       sh.push({
         label: 'STUDENTS DATA',
-        colSpan: 3,
+        colSpan: studentsDataColSpan,
         className: 'super-hdr super-hdr-identity super-hdr-students-data super-hdr-divider',
         style: shStyle
       });
@@ -5940,7 +5943,7 @@ export async function renderStudents(area, options = {}) {
       // Group 1: STUDENTS DATA (Colspan 3: Level, Photo, Name)
       sh.push({
         label: 'STUDENTS DATA',
-        colSpan: 3,
+        colSpan: studentsDataColSpan,
         className: 'super-hdr super-hdr-identity super-hdr-students-data super-hdr-divider',
         style: shStyle
       });
@@ -5997,7 +6000,7 @@ export async function renderStudents(area, options = {}) {
       // Group 1: STUDENTS DATA (Colspan 3: Level, Photo, Name)
       sh.push({
         label: 'STUDENTS DATA',
-        colSpan: 3,
+        colSpan: studentsDataColSpan,
         className: 'super-hdr super-hdr-identity super-hdr-students-data super-hdr-divider',
         style: shStyle
       });
@@ -6041,7 +6044,7 @@ export async function renderStudents(area, options = {}) {
       // Group 1: STUDENTS DATA (Colspan 3: Level, Photo, Name; +2 when Batch & NIS shown in Alumni)
       sh.push({
         label: 'STUDENTS DATA',
-        colSpan: showBatchAndNis ? 5 : 3,
+        colSpan: studentsDataColSpan,
         className: 'super-hdr super-hdr-identity super-hdr-students-data super-hdr-divider',
         style: shStyle
       });
@@ -6370,8 +6373,8 @@ export async function renderStudents(area, options = {}) {
     // User directive: Do not open modals on general row clicks. Only clicking photo or name opens the report.
     onRowClick: null,
     columns: [
-      // 1. Level / Step (CEC Step vs TOP Level SSOT per DECISION-083)
-      {
+      // 1. Level / Step (Shown only when scope has levels — hidden on Non-Level single-batch views)
+      ...(showLevelCol ? [{
         key: 'levelName',
         label: isCampProgram ? 'STEP' : 'LEVEL',
         shortLabel: isCampProgram ? 'STEP' : 'LEVEL',
@@ -6435,7 +6438,7 @@ export async function renderStudents(area, options = {}) {
             </select>
           `;
         }
-      },
+      }] : []),
       // Batch & NIS (Alumni Data View: positioned right after STEP/LVL and before PIC/NAME per §6.8)
       ...(showBatchAndNis ? [
         {
@@ -6526,9 +6529,8 @@ export async function renderStudents(area, options = {}) {
           const repeatText = cleanOrigBatch && cleanOrigBatch !== '—' ? `(Repeat - ${cleanOrigBatch})` : `(Repeat)`;
 
           return `
-            <div class="student-cell-view" style="cursor:pointer;white-space:nowrap;"
-                 onclick="event.stopPropagation();if(typeof window.showStudentDossierModal==='function')window.showStudentDossierModal('${row.id}');"
-                 title="${escapeHtml(row.displayName)}&#10;Click to view official academic report (A4 Dossier)">
+            <div class="student-cell-view" style="white-space:nowrap;"
+                 title="${escapeHtml(row.displayName)}&#10;Click name to set nickname">
               ${renderSmartStudentName(row.displayName, { nickname: row.nickname || '', studentId: row.id, style: 'color:var(--clr-text-1);font-weight:400;font-size:12px;flex:0 1 auto;min-width:0;' })}
               ${row.isRepeat ? `<span style="white-space:nowrap;margin-left:6px;font-size:12px;font-weight:var(--fw-strong, 600);color:var(--repeat-tag-color, #38bdf8);text-shadow:none;">${escapeHtml(repeatText)}</span>` : (row.isAlumni ? `<span style="white-space:nowrap;margin-left:6px;font-size:12px;font-weight:var(--fw-strong, 600);color:var(--alumni-tag-color, #a855f7);text-shadow:none;">${escapeHtml(alumniText)}</span>` : '')}
               ${!isAlumniPanel && row.isOrphaned ? `<span style="margin-left:6px;font-size:12px;font-weight:600;color:var(--grade-e);text-shadow:none;">(Disconnected)</span>` : ''}
@@ -6540,30 +6542,30 @@ export async function renderStudents(area, options = {}) {
       },
       // Demographic & Address Columns (Data View Only)
       ...((!isRaportView && !isFinalExamView && !isCertificateView) ? [
-        // 4. Gender (Sex — Under DEMOGRAPHIC category, Inline Editable in Edit Mode)
+        // 4. M/F (Under DEMOGRAPHIC category, Inline Editable in Edit Mode)
         {
           key: 'gender',
-          label: 'GENDER',
-          shortLabel: 'SEX',
-          microLabel: 'SEX',
-          headerTitle: 'GENDER',
+          label: 'M/F',
+          shortLabel: 'M/F',
+          microLabel: 'M/F',
+          headerTitle: 'M/F',
           sortable: true,
           align: 'center',
-          width: '58px',
-          minWidth: '54px',
+          width: '48px',
+          minWidth: '44px',
           render: (row) => {
             const g = (row.gender || '').trim().toLowerCase();
             const isM = g === 'male' || g === 'm';
             const isF = g === 'female' || g === 'f';
-            const titleText = isM ? 'Male' : (isF ? 'Female' : '—');
+            const titleText = isM ? 'M' : (isF ? 'F' : '—');
             const titleColor = (isM || isF) ? 'var(--admin-text-main, #f8fafc)' : 'var(--clr-text-3)';
             return `
               <div class="student-cell-view" style="white-space:nowrap !important;">
                 <span style="color:${titleColor};font-size: 12px;font-weight:var(--fw-body, 400);">${titleText}</span>
               </div>
               <select class="student-inline-select student-gender-select" data-id="${row.id}" data-field="gender" onclick="event.stopPropagation();">
-                <option value="male" ${isM ? 'selected' : ''}>Male</option>
-                <option value="female" ${isF ? 'selected' : ''}>Female</option>
+                <option value="male" ${isM ? 'selected' : ''}>M</option>
+                <option value="female" ${isF ? 'selected' : ''}>F</option>
               </select>
             `;
           }
@@ -7874,7 +7876,7 @@ export async function renderStudents(area, options = {}) {
           const viewEl = cell?.querySelector('.student-cell-view span');
           if (viewEl) {
             const newG = updates.gender;
-            viewEl.textContent = newG === 'male' ? 'Male' : newG === 'female' ? 'Female' : '—';
+            viewEl.textContent = newG === 'male' ? 'M' : newG === 'female' ? 'F' : '—';
             viewEl.style.color = newG === 'male' ? '#38bdf8' : newG === 'female' ? 'var(--grade-star, #a855f7)' : 'var(--clr-text-3)';
           }
         } else if (field === 'education') {
@@ -7960,12 +7962,13 @@ window.promoteStudentNextLevel = async function(rowOrId) {
 
   if (!row && typeof rowOrId === 'string') {
     const { data: st } = await sb.from('students')
-      .select('id, name, level_id, batch_id, program_id, program_status, levels(name, level_number)')
+      .select('id, name, nickname, level_id, batch_id, program_id, program_status, levels(name, level_number)')
       .eq('id', rowOrId)
       .single();
     if (st) {
       row = {
         id: st.id,
+        nickname: st.nickname || '',
         displayName: cleanStudentName(st.name),
         studentLevelNum: st.levels?.level_number,
         levelName: st.levels?.name,
@@ -8265,12 +8268,13 @@ window.openTransferBatchModal = async function(studentId) {
     const sb = await getSupabase();
     if (!s) {
       const { data: st, error: stErr } = await sb.from('students')
-        .select('id, name, batch_id, level_id, program_id, batches!batch_id(name, current_level_id), levels(name, level_number)')
+        .select('id, name, nickname, batch_id, level_id, program_id, batches!batch_id(name, current_level_id), levels(name, level_number)')
         .eq('id', studentId)
         .single();
       if (stErr || !st) { showToast('Student not found.', 'error'); return; }
       s = {
         id: st.id,
+        nickname: st.nickname || '',
         displayName: cleanStudentName(st.name),
         batch_id: st.batch_id,
         level_id: st.level_id,
@@ -8324,14 +8328,14 @@ window.openTransferBatchModal = async function(studentId) {
   overlay.innerHTML = `
     <div class="modal-box" style="background:var(--admin-bg-card, #0f172a);border:1.5px solid rgba(255,255,255,0.18);border-radius:12px;width:100%;max-width:480px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,0.9);padding:0 !important;box-sizing:border-box;">
 
-      <!-- 1. Header (Standardized Title Area 60px Solid Navy Banner per Invariant 1.5.1, Left ALL CAPS) -->
-      <div class="modal-header title-area" style="height:60px;min-height:60px;max-height:60px;padding:0 20px;border-bottom:1.5px solid rgba(255,255,255,0.16);display:flex;justify-content:flex-start;align-items:center;gap:10px;background:#1E293B;box-sizing:border-box;flex-shrink:0;">
-        <div style="width:36px;height:40px;border-radius:8px;background:rgba(56,189,248,0.14);border:1.5px solid rgba(56,189,248,0.3);display:flex;align-items:center;justify-content:center;color:#38bdf8;flex-shrink:0;">
-          ${getSvgIcon('refresh', 18)}
-        </div>
+      <!-- 1. Header (Standardized Title Area 60px Solid Navy Banner per Invariant 1.5.1, Title Left + Icon Right) -->
+      <div class="modal-header title-area" style="height:60px;min-height:60px;max-height:60px;padding:0 20px;border-bottom:1.5px solid rgba(255,255,255,0.16);display:flex;justify-content:space-between;align-items:center;gap:10px;background:#1E293B;box-sizing:border-box;flex-shrink:0;">
         <h2 style="margin:0;font-family:var(--fm-font-display, 'Inter', sans-serif);font-size:16px;font-weight:800;color:#FFFFFF;line-height:1.2;letter-spacing:0.04em;text-transform:uppercase;">
           TRANSFER BATCH
         </h2>
+        <div style="width:36px;height:40px;border-radius:8px;background:rgba(56,189,248,0.14);border:1.5px solid rgba(56,189,248,0.3);display:flex;align-items:center;justify-content:center;color:#38bdf8;flex-shrink:0;">
+          ${getSvgIcon('refresh', 18)}
+        </div>
       </div>
 
       <!-- 2. Modal Body (Strict 10px Container Padding & 10px Gap) -->
@@ -8676,10 +8680,10 @@ export async function openStudentFullEdit(student, onSaved) {
         <div class="form-group mb-0" style="grid-column:span 3;">
           <label class="form-label" style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
             <span>Nickname (Protected Call Name)</span>
-            <span style="font-size:12px;font-weight:var(--fw-body,400);color:var(--clr-text-3);">Click a word or type custom</span>
+            <span style="font-size:12px;font-weight:var(--fw-body,400);color:var(--clr-text-3);">Select a word from full name</span>
           </label>
           <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-            <input class="form-control" id="bfe-nickname" value="${escHtml(initialNickname)}" placeholder="e.g. Nune (optional)" style="flex:1;min-width:160px;max-width:240px;">
+            <input class="form-control" id="bfe-nickname" value="${escHtml(initialNickname)}" placeholder="Select word below (optional)" readonly style="flex:1;min-width:160px;max-width:240px;cursor:default;">
             <div id="bfe-nickname-chips" style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;"></div>
           </div>
         </div>
@@ -8959,13 +8963,21 @@ export async function openStudentFullEdit(student, onSaved) {
       }
     }
 
+    const rawNick = document.getElementById('bfe-nickname')?.value.trim() || '';
+    let validNick = null;
+    if (rawNick && typeof window.getNicknameCandidateWords === 'function') {
+      const { candidates } = window.getNicknameCandidateWords(name);
+      const matched = candidates.find(c => c.word.toLowerCase() === rawNick.toLowerCase());
+      if (matched) validNick = matched.word;
+    }
+
     const payload = {
       name,
       gender:         document.getElementById('bfe-gender').value || null,
       birthplace:     document.getElementById('bfe-birthplace')?.value.trim() || null,
       birth_date:     document.getElementById('bfe-birth').value  || null,
       province:       document.getElementById('bfe-province')?.value.trim() || null,
-      nickname:       document.getElementById('bfe-nickname')?.value.trim() || null,
+      nickname:       validNick,
       city:           document.getElementById('bfe-city')?.value.trim() || null,
       district:       document.getElementById('bfe-district')?.value.trim() || null,
       village:        document.getElementById('bfe-village')?.value.trim() || null,

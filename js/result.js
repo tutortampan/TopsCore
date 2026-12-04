@@ -1263,12 +1263,14 @@ setTimeout(purgeExternalBadges, 2000);
             effPct = parsedEff;
           }
         }
-        const pct = isRemedial ? Math.min(effPct, 60.0) : Math.min(effPct, 100.0);
         const testPassMin = (attempt?.pass_threshold_snapshot != null && !isNaN(Number(attempt.pass_threshold_snapshot)))
           ? Number(attempt.pass_threshold_snapshot)
           : (Number(asmData?.minimum_required_score || asmData?.payload?.min_score) || (!isExam(asmData) && /VOCAB/i.test(asmData?.classes?.code || asmData?.classes?.name || '') ? 70 : 60));
-        // Official canonical grade based on score percentage & dynamic passing threshold
-        const grade = typeof calculateGrade === 'function' ? calculateGrade(pct, { passThreshold: testPassMin }) : getGrade(pct, { passThreshold: testPassMin });
+        const pct = isRemedial ? Math.min(effPct, testPassMin) : Math.min(effPct, 100.0);
+        // Official canonical grade: Remedial pass displays Grade 'R' instead of 'C'
+        const grade = (isRemedial && pct >= testPassMin)
+          ? 'R'
+          : (typeof calculateGrade === 'function' ? calculateGrade(pct, { passThreshold: testPassMin }) : getGrade(pct, { passThreshold: testPassMin }));
         let gradeColor = getGradeColorByScore(pct, { passThreshold: testPassMin });
         const theme = (typeof getGradeTheme === 'function' ? getGradeTheme(grade, false) : null) || GRADE_PALETTE[grade] || GRADE_PALETTE['★'] || GRADE_PALETTE.E;
         const isGradeS = (grade === '★' || grade === 'S' || grade === 'STAR' || pct >= 100);
@@ -1321,6 +1323,7 @@ setTimeout(purgeExternalBadges, 2000);
 
         // Fetch student identity, institutional metadata, and photo
         let studentFullName = session.student_name || 'Student';
+        let studentNickname = session.nickname || '';
         let studentGender = session.gender || '';
         let resolvedBatchId = session.batch_id || null;
         let resolvedInstName = session.institution_name || 'CEC';
@@ -1333,11 +1336,12 @@ setTimeout(purgeExternalBadges, 2000);
           const supabase = await getSupabase();
           if (targetStudentId) {
             const { data: st } = await supabase.from('students')
-              .select('id, name, gender, birth_date, village, district, city, province, photo_url, batch_id, level_id, program_id, institution_id, institutions(name), programs(name), batches!batch_id(name, enrollment_date), levels(name)')
+              .select('id, name, nickname, gender, birth_date, village, district, city, province, photo_url, batch_id, level_id, program_id, institution_id, institutions(name), programs(name), batches!batch_id(name, enrollment_date), levels(name)')
               .eq('id', targetStudentId)
               .maybeSingle();
             if (st) {
               studentFullName = st.name || studentFullName;
+              studentNickname = st.nickname || studentNickname;
               studentGender = st.gender || studentGender;
               if (st.batch_id) resolvedBatchId = st.batch_id;
 
@@ -1504,7 +1508,7 @@ setTimeout(purgeExternalBadges, 2000);
         const isSessionChampion = Boolean(session.is_king || session.is_queen);
         if (nameLabel && studentFullName) {
           const prefix = isSessionChampion ? (studentEffGender === 'male' ? 'King ' : (studentEffGender === 'female' ? 'Queen ' : '')) : (studentEffGender === 'male' ? 'Mr. ' : (studentEffGender === 'female' ? 'Miss ' : ''));
-          nameLabel.innerHTML = renderSmartStudentName(studentBaseName, { prefix });
+          nameLabel.innerHTML = renderSmartStudentName(studentBaseName, { prefix, nickname: studentNickname });
         }
 
         // Authoritative Standard Grading System (Official Scale)
@@ -1812,7 +1816,7 @@ setTimeout(purgeExternalBadges, 2000);
                 }
                 if (nameLabel && studentFullName) {
                   const prefix = isChampion ? (studentEffGender === 'male' ? 'King ' : (studentEffGender === 'female' ? 'Queen ' : '')) : (studentEffGender === 'male' ? 'Mr. ' : (studentEffGender === 'female' ? 'Miss ' : ''));
-                  nameLabel.innerHTML = renderSmartStudentName(studentBaseName, { prefix });
+                  nameLabel.innerHTML = renderSmartStudentName(studentBaseName, { prefix, nickname: studentNickname });
                 }
               }
             }

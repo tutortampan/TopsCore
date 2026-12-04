@@ -93,8 +93,8 @@ The admin workspace (`admin.html`) strictly enforces a single-screen `100vh` vie
       - 🌸 **Pillar A (Admin / Master Curriculum)**: Electric Pink (`#ff2d87` / `var(--quad-a)`).
       - 🟠 **Pillar B (Board / Live Exam Sessions)**: Dark Orange (`#FF8C00` / `var(--quad-b)`).
       - 🟢 **Pillar C (Class / Active Learning)**: Electric Lime (`#95ff00` / `var(--quad-c)`).
-  - **Pure 16px Left-Aligned White Title Typography (Rata Kiri Tepat di Samping Ikon)**:
-    - Teks judul **MUTLAK RATA KIRI** (`text-align: left; display: flex; align-items: center;`), diposisikan tepat di sebelah kanan kotak ikon (`gap: 12px;`).
+  - **Pure 16px Left-Aligned White Title Typography & Right-Anchored Icon (Judul Rata Kiri, Ikon di Ujung Kanan)**:
+    - Teks judul **MUTLAK RATA KIRI** (`text-align: left; display: flex; align-items: center;`), sedangkan kotak ikon (`.title-icon-box` / ikon header) **MUTLAK berada di ujung KANAN** (`flex-direction: row-reverse; justify-content: space-between; width: 100%;` pada `.title-left-group`).
     - Ukuran font **WAJIB 16px Inter 800/900 ALL CAPS** (`font-size: 16px !important; font-family: var(--fm-font-display, 'Inter', sans-serif) !important; font-weight: 800 !important; text-transform: uppercase !important; letter-spacing: 0.04em; color: #FFFFFF !important;`).
   - **Strict Zero-Clutter Invariants (Zero Subtitle, Zero Pill, Zero Description)**:
     - **Zero Subtitle & Zero Pill in Header**: Title Area HANYA berisi Ikon dan Judul 16px. DILARANG ada teks deskripsi, subtitle, atau teks di dalam kotak/pil/tag di area header. Sisi kanan header bebas dari tombol silang `✕`.

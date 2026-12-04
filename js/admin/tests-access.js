@@ -622,7 +622,7 @@ function renderClassRosterAttendanceTable(activeBatchStudents, sessionAttendance
         return `
           <tr style="border-bottom:1px solid rgba(255,255,255,0.06); transition:background 0.15s ease;" onmouseover="this.style.background='rgba(255,255,255,0.03)'" onmouseout="this.style.background='transparent'">
             <td style="padding:6px 8px; color:#ffffff; font-weight:700; font-size:12px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" title="${escapeHtml(student.name)}">
-              ${typeof window.renderSmartStudentName === 'function' ? window.renderSmartStudentName(student.name) : escapeHtml(student.name)}
+              ${typeof window.renderSmartStudentName === 'function' ? window.renderSmartStudentName(student.name, { nickname: student.nickname || '', studentId: student.id }) : escapeHtml(student.name)}
             </td>
             <td style="padding:6px 8px; text-align:center;">
               <div style="display:inline-flex; gap:4px; align-items:center;">
@@ -854,7 +854,7 @@ function renderExamColumnStudentTable(theme, activeBatchStudents, context = {}, 
     ? `<tr><td colspan="2" style="padding:20px; text-align:center; color:#64748b; font-size:12px;">No students in batch</td></tr>`
     : items.map(item => {
         const displayName = typeof window.renderSmartStudentName === 'function'
-          ? window.renderSmartStudentName(item.student.name)
+          ? window.renderSmartStudentName(item.student.name, { nickname: item.student.nickname || '', studentId: item.student.id })
           : escapeHtml(item.student.name);
         return `
           <tr style="height:30px; border-bottom:1px solid rgba(255,255,255,0.06);" title="${escapeHtml(item.student.name)} — ${escapeHtml(item.tooltipText)}">
@@ -979,7 +979,7 @@ function renderExamEligibleStudentsTable(activeTheme, activeBatchStudents, theme
 
         return `
           <tr style="border-bottom:1px solid rgba(255,255,255,0.06); transition:background 0.15s ease;" onmouseover="this.style.background='rgba(255,255,255,0.03)'" onmouseout="this.style.background='transparent'">
-            <td style="padding:6px 8px; color:#ffffff; font-weight:700; font-size:12px; white-space:nowrap;">${escapeHtml(item.student.name)}</td>
+            <td style="padding:6px 8px; color:#ffffff; font-weight:700; font-size:12px; white-space:nowrap;">${typeof window.renderSmartStudentName === 'function' ? window.renderSmartStudentName(item.student.name, { nickname: item.student.nickname || '', studentId: item.student.id }) : escapeHtml(item.student.name)}</td>
             ${examCellsHtml}
             <td style="padding:6px 8px; color:${item.detailColor}; font-weight:600; font-size:12px; white-space:nowrap;">${escapeHtml(item.detail)}</td>
           </tr>
@@ -2965,9 +2965,15 @@ function openThemeSessionModal(container, theme, mode, context, themesData = [])
     }
   }
 
+  const normalizeRemModalVal = (v, fallback) => {
+    const norm = String(v || '').toLowerCase();
+    if (norm === 'selection' || norm === 'recognition') return 'multiple_choice';
+    if (['multiple_choice', 'spoken', 'written'].includes(norm)) return norm;
+    return fallback;
+  };
   const _clsRemCfg = context?.classTestSettings || {};
-  const _remWordsAns = _clsRemCfg.wordsRemedialAnswer || 'spoken';
-  const _remPhrasesAns = _clsRemCfg.phrasesRemedialAnswer || 'spoken';
+  const _remWordsAns = normalizeRemModalVal(_clsRemCfg.wordsRemedialAnswer, 'spoken');
+  const _remPhrasesAns = normalizeRemModalVal(_clsRemCfg.phrasesRemedialAnswer, 'spoken');
   const _remWinMins = String(_clsRemCfg.remedialWindowMinutes || 1440);
   let _selectedAnswerModeWords = (mode === 'remedial' && isCecVocabularyTest(activeModalTheme.examTest || activeModalTheme.wordsTest))
     ? _remWordsAns
@@ -3077,15 +3083,23 @@ function openThemeSessionModal(container, theme, mode, context, themesData = [])
     const existingSessMode = curTheme.examTest?.payload?.test_session?.answering_mode ||
                              curTheme.wordsTest?.payload?.test_session?.answering_mode;
 
+    const existingRemModes = curTheme.examTest?.payload?.remedial_session?.answering_modes ||
+                              curTheme.wordsTest?.payload?.remedial_session?.answering_modes;
+    const existingRemMode = curTheme.examTest?.payload?.remedial_session?.answering_mode ||
+                             curTheme.wordsTest?.payload?.remedial_session?.answering_mode;
     const isStrictCecRemedial = mode === 'remedial' && isCecVocabularyTest(curTheme.examTest || curTheme.wordsTest);
     if (wordsModuleSelect) {
-      wordsModuleSelect.value = isStrictCecRemedial ? 'spoken' : (existingSessModes?.words || existingSessMode || 'written');
+      wordsModuleSelect.value = isStrictCecRemedial
+        ? normalizeRemModalVal(existingRemModes?.words || existingRemMode, _remWordsAns)
+        : normalizeRemModalVal(existingSessModes?.words || existingSessMode, 'written');
     }
     if (phrasesModuleSelect) {
-      phrasesModuleSelect.value = isStrictCecRemedial ? 'spoken' : (existingSessModes?.phrases || 'multiple_choice');
+      phrasesModuleSelect.value = isStrictCecRemedial
+        ? normalizeRemModalVal(existingRemModes?.phrases || existingRemMode, _remPhrasesAns)
+        : normalizeRemModalVal(existingSessModes?.phrases, 'multiple_choice');
     }
-    _selectedAnswerModeWords = wordsModuleSelect ? wordsModuleSelect.value : (isStrictCecRemedial ? 'spoken' : 'written');
-    _selectedAnswerModePhrases = phrasesModuleSelect ? phrasesModuleSelect.value : (isStrictCecRemedial ? 'spoken' : 'multiple_choice');
+    _selectedAnswerModeWords = wordsModuleSelect ? wordsModuleSelect.value : (isStrictCecRemedial ? _remWordsAns : 'written');
+    _selectedAnswerModePhrases = phrasesModuleSelect ? phrasesModuleSelect.value : (isStrictCecRemedial ? _remPhrasesAns : 'multiple_choice');
 
     delete modal.dataset.modeChanged;
     if (durationInput) delete durationInput.dataset.userSet;

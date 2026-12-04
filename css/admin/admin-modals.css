@@ -229,14 +229,25 @@ table td .grade-circle.grade-circle-s,
   background: linear-gradient(90deg, rgba(149, 255, 0, 0.38) 0%, rgba(149, 255, 0, 0.12) 55%, rgba(15, 23, 42, 0.95) 100%) !important;
 }
 
-/* Left Group Container in Title Area */
+/* Title + Right-Anchored Icon Container in Title Area (SSOT §1.5.1) */
 .title-area > div:first-child,
-.modal-header > div:first-child,
+.modal-header > div:first-child {
+  display: flex !important;
+  align-items: center !important;
+  text-align: left !important;
+  margin: 0 !important;
+  gap: 10px !important;
+  max-width: 100% !important;
+}
+
 .title-left-group {
   display: flex !important;
-  flex-direction: row !important;
+  flex-direction: row-reverse !important;
   align-items: center !important;
-  justify-content: flex-start !important;
+  justify-content: space-between !important;
+  width: 100% !important;
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
   text-align: left !important;
   margin: 0 !important;
   gap: 10px !important;

@@ -51,7 +51,7 @@ async function renderUnifiedRegistrationView(container, rootArea) {
       adminFetchAll('institutions', 'id, name, is_active'),
       adminFetchAll('programs', 'id, name, is_active, institution_id'),
       adminFetchAll('batches', 'id, name, is_active, program_id'),
-      adminFetchAll('students', 'id, name, gender, birth_date, is_active, created_at, institution_id, program_id, batch_id, institutions(name), programs(name), batches!batch_id(name)')
+      adminFetchAll('students', 'id, name, nickname, gender, birth_date, is_active, created_at, institution_id, program_id, batch_id, institutions(name), programs(name), batches!batch_id(name)')
     ]);
     allInsts = (results[0].status === 'fulfilled' && Array.isArray(results[0].value)) ? results[0].value : [];
     allProgs = (results[1].status === 'fulfilled' && Array.isArray(results[1].value)) ? results[1].value : [];
@@ -85,7 +85,7 @@ async function renderUnifiedRegistrationView(container, rootArea) {
         <td>${escapeHtml(s.institutions?.name || '—')}</td>
         <td>${escapeHtml(s.programs?.name || '—')}</td>
         <td>${escapeHtml(s.batches?.name || '—')}</td>
-        <td style="font-weight: 600; color: #fff; cursor: pointer;" data-edit-student-id="${s.id}" title="Click to view/edit profile">${renderSmartStudentName(s.name)}</td>
+        <td style="font-weight: 600; color: #fff; cursor: pointer;" data-edit-student-id="${s.id}" title="Click to view/edit profile">${renderSmartStudentName(s.name, { nickname: s.nickname || '', studentId: s.id })}</td>
         <td style="text-align: center;">
           <span class="status-dot-badge">
             <span class="status-dot ${s.is_active ? 'dot-success' : 'dot-draft'}"></span>
@@ -832,7 +832,7 @@ async function renderUnifiedRegistrationView(container, rootArea) {
 
   async function refreshRecentStudents() {
     try {
-      const fresh = await adminFetchAll('students', 'id, name, gender, birth_date, is_active, created_at, institution_id, program_id, batch_id, institutions(name), programs(name), batches!batch_id(name)');
+      const fresh = await adminFetchAll('students', 'id, name, nickname, gender, birth_date, is_active, created_at, institution_id, program_id, batch_id, institutions(name), programs(name), batches!batch_id(name)');
       if (Array.isArray(fresh)) {
         recentStudents = fresh;
         const latest = recentStudents.filter(s => s && !s.deleted_at).sort((a, b) => (b.created_at || '').localeCompare(a.created_at || '')).slice(0, 10);

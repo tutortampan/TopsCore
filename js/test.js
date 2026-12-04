@@ -1405,7 +1405,7 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
           const avatarEl = document.getElementById('test-student-avatar');
           const detailsEl = document.getElementById('test-student-details');
 
-          if (nameEl) nameEl.innerHTML = renderSmartStudentName(session.student_name || 'Student');
+          if (nameEl) nameEl.innerHTML = renderSmartStudentName(session.student_name || 'Student', { nickname: session.nickname || '' });
           if (detailsEl) {
             const fallbackParts = [session.batch_name ? `Batch ${session.batch_name}` : '', session.program_name].filter(Boolean);
             detailsEl.textContent = fallbackParts.length ? fallbackParts.join(' • ') : 'Cake English Course';
@@ -1416,6 +1416,7 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
           }).then(r => r.json()).then(stuRes => {
             if (stuRes && stuRes[0]) {
               const s = stuRes[0];
+              if (nameEl) nameEl.innerHTML = renderSmartStudentName(s.name || session.student_name || 'Student', { nickname: s.nickname || session.nickname || '' });
               if (s.photo_url && avatarEl) {
                 avatarEl.src = s.photo_url;
                 avatarEl.onerror = () => {
@@ -2812,19 +2813,25 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
                           ['expression', 'idiom', 'proverb', 'phrase'].includes((snap?.word_type || row?.question_type_snapshot || '').toLowerCase()) ||
                           ((testData?.test_subtype || testData?.shell_code || '').toUpperCase().includes('PHRASE'));
       const sessTargetMode = isPhraseRow ? (sessModes?.phrases || sessAnsweringMode) : (sessModes?.words || sessAnsweringMode);
+      const remCfgMode = isStrictRemedialMode()
+        ? (isPhraseRow ? testData?.remedial_config?.phrasesRemedialAnswer : testData?.remedial_config?.wordsRemedialAnswer)
+        : null;
+      const effectiveSessMode = (sessTargetMode && sessTargetMode !== 'mixed')
+        ? sessTargetMode
+        : ((remCfgMode && remCfgMode !== 'mixed') ? remCfgMode : null);
 
-      let answerType = sessTargetMode || snap?.answer_type || row?.answer_type || testData?.answer_type || testData?.payload?.answer_type || 'spoken';
+      let answerType = effectiveSessMode || snap?.answer_type || row?.answer_type || testData?.answer_type || testData?.payload?.answer_type || 'spoken';
 
       if (testData?.answer_type === 'written' || (testData?.shell_code && testData.shell_code.endsWith('-WORDS-EXAM')) || (testData?.title && testData.title.toUpperCase().includes('WORDS EXAM'))) {
-        answerType = sessTargetMode || 'written';
+        answerType = effectiveSessMode || ((sessTargetMode === 'mixed' || remCfgMode === 'mixed') ? (snap?.answer_type || row?.answer_type || 'written') : 'written');
       }
       if (testData?.answer_type === 'description' || testData?.module === 'description' || testData?.module_type === 'POINT_AND_SPEAK' || snap?.module === 'description' || snap?.answer_type === 'description' || (testData?.title && testData.title.includes('Tell Me What You See'))) {
         answerType = 'description';
       } else if (testData?.answer_type === 'selection' || testData?.test_subtype === 'BASIC_ENGLISH_SELECTION_EXAM' || String(testData?.shell_code || '').toUpperCase().includes('1BSC-B')) {
         answerType = 'selection';
-      } else if (isStrictRemedialMode() && isVocabularyTest(testData)) {
-        // Strictly spoken remedial applies ONLY to Vocabulary classes; non-vocab classes preserve their locked module.
-        answerType = 'spoken';
+      } else if (isStrictRemedialMode() && isVocabularyTest(testData) && effectiveSessMode) {
+        // Vocabulary remedial respects configured answering mode (spoken, recognition/selection/multiple_choice, or written).
+        answerType = effectiveSessMode;
       }
       const questionText = snap?.question_text || snap?.questionText || snap?.question || snap?.text || snap?.soal || snap?.indonesia || row.question_text_snapshot || (typeof row.question_snapshot === 'string' ? row.question_snapshot : '') || 'Question text unavailable';
       // Extract Theme (Name + Code), Topic, Category, and Type for 4 corners
@@ -4561,9 +4568,15 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
                                  ['expression', 'idiom', 'proverb', 'phrase'].includes((snap?.word_type || row?.question_type_snapshot || '').toLowerCase()) ||
                                  ((testData?.test_subtype || testData?.shell_code || '').toUpperCase().includes('PHRASE'));
              const sessTargetMode = isPhraseRow ? (sessModes?.phrases || sessAnsweringMode) : (sessModes?.words || sessAnsweringMode);
-             let answerType = sessTargetMode || snap?.answer_type || row?.answer_type || testData?.answer_type || 'written';
+             const remCfgMode = isStrictRemedialMode()
+               ? (isPhraseRow ? testData?.remedial_config?.phrasesRemedialAnswer : testData?.remedial_config?.wordsRemedialAnswer)
+               : null;
+             const effectiveSessMode = (sessTargetMode && sessTargetMode !== 'mixed')
+               ? sessTargetMode
+               : ((remCfgMode && remCfgMode !== 'mixed') ? remCfgMode : null);
+             let answerType = effectiveSessMode || snap?.answer_type || row?.answer_type || testData?.answer_type || 'written';
              if (testData?.answer_type === 'written' || (testData?.shell_code && testData.shell_code.endsWith('-WORDS-EXAM')) || (testData?.title && testData.title.toUpperCase().includes('WORDS EXAM'))) {
-               answerType = sessTargetMode || 'written';
+               answerType = effectiveSessMode || ((sessTargetMode === 'mixed' || remCfgMode === 'mixed') ? (snap?.answer_type || row?.answer_type || 'written') : 'written');
              }
              if ((answerType === 'written' || answerType.includes('written')) && vk) {
                vk.style.display = 'flex';

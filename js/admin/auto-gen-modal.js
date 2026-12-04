@@ -879,9 +879,9 @@ export async function openVocabularySystemModal(options = {}) {
           
           <!-- Pillar 1: Formative Tasks Engine (Lime Theme) -->
           <div class="wizard-panel card-tasks" style="min-width:0; background:#131c31; border:1.5px solid rgba(149,255,0,0.45); border-radius:8px; overflow:hidden; display:flex; flex-direction:column;">
-            <div class="wiz-card-title-area" style="height:40px; min-height:40px; max-height:40px; background:#15803d; border-bottom:1.5px solid rgba(255,255,255,0.16); padding:0 10px; display:flex; align-items:center; gap:10px; box-sizing:border-box;">
-              <span style="color:#ffffff; display:inline-flex;">${getSvgIcon('repeat', 16)}</span>
+            <div class="wiz-card-title-area" style="height:40px; min-height:40px; max-height:40px; background:#15803d; border-bottom:1.5px solid rgba(255,255,255,0.16); padding:0 10px; display:flex; align-items:center; justify-content:space-between; gap:10px; box-sizing:border-box;">
               <span style="font-size:12px; font-weight:800; color:#ffffff; text-transform:uppercase; letter-spacing:0.04em;">FORMATIVE TASKS CONFIGURATION</span>
+              <span style="color:#ffffff; display:inline-flex; flex-shrink:0;">${getSvgIcon('repeat', 16)}</span>
             </div>
             <div class="wiz-card-body" style="padding:10px; display:flex; flex-direction:column; gap:10px; flex:1;">
 
@@ -1040,9 +1040,9 @@ export async function openVocabularySystemModal(options = {}) {
 
           <!-- Pillar 2: Milestone Exams Engine (Pink Theme) -->
           <div class="wizard-panel card-exams" style="min-width:0; background:#131c31; border:1.5px solid rgba(255,45,135,0.45); border-radius:8px; overflow:hidden; display:flex; flex-direction:column;">
-            <div class="wiz-card-title-area" style="height:40px; min-height:40px; max-height:40px; background:#be185d; border-bottom:1.5px solid rgba(255,255,255,0.16); padding:0 10px; display:flex; align-items:center; gap:10px; box-sizing:border-box;">
-              <span style="color:#ffffff; display:inline-flex;">${getSvgIcon('award', 16)}</span>
+            <div class="wiz-card-title-area" style="height:40px; min-height:40px; max-height:40px; background:#be185d; border-bottom:1.5px solid rgba(255,255,255,0.16); padding:0 10px; display:flex; align-items:center; justify-content:space-between; gap:10px; box-sizing:border-box;">
               <span style="font-size:12px; font-weight:800; color:#ffffff; text-transform:uppercase; letter-spacing:0.04em;">MILESTONE EXAMS CONFIGURATION</span>
+              <span style="color:#ffffff; display:inline-flex; flex-shrink:0;">${getSvgIcon('award', 16)}</span>
             </div>
             <div class="wiz-card-body" style="padding:10px; display:flex; flex-direction:column; gap:10px; flex:1;">
 
@@ -1201,9 +1201,9 @@ export async function openVocabularySystemModal(options = {}) {
             const pRemPace = s.phrasesRemedialPace || 10;
             return `
           <div class="wizard-panel card-remedial" style="min-width:0; background:#131c31; border:1.5px solid rgba(250,204,21,0.45); border-radius:8px; overflow:hidden; display:flex; flex-direction:column;">
-            <div class="wiz-card-title-area" style="height:40px; min-height:40px; max-height:40px; background:#b45309; border-bottom:1.5px solid rgba(255,255,255,0.16); padding:0 10px; display:flex; align-items:center; gap:10px; box-sizing:border-box;">
-              <span style="color:#ffffff; display:inline-flex;">${getSvgIcon('zap', 16)}</span>
+            <div class="wiz-card-title-area" style="height:40px; min-height:40px; max-height:40px; background:#b45309; border-bottom:1.5px solid rgba(255,255,255,0.16); padding:0 10px; display:flex; align-items:center; justify-content:space-between; gap:10px; box-sizing:border-box;">
               <span style="font-size:12px; font-weight:800; color:#ffffff; text-transform:uppercase; letter-spacing:0.04em;">REMEDIAL EXAMS CONFIGURATION</span>
+              <span style="color:#ffffff; display:inline-flex; flex-shrink:0;">${getSvgIcon('zap', 16)}</span>
             </div>
             <div class="wiz-card-body" style="padding:10px; display:flex; flex-direction:column; gap:10px; flex:1;">
 
@@ -1382,7 +1382,8 @@ export async function openVocabularySystemModal(options = {}) {
         #vocabulary-system-modal-overlay .title-area h2 {
           margin: 0; font-family: var(--fm-font-display, 'Inter', sans-serif);
           font-size: 16px; font-weight: var(--fw-title, 800); text-transform: uppercase;
-          letter-spacing: 0.04em; color: #FFFFFF !important; display: flex; align-items: center; gap: 10px;
+          letter-spacing: 0.04em; color: #FFFFFF !important; width: 100%;
+          display: flex; align-items: center; justify-content: space-between; gap: 10px;
         }
         #vocabulary-system-modal-overlay .modal-body {
           padding: 10px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; box-sizing: border-box;
@@ -1587,7 +1588,7 @@ export async function openVocabularySystemModal(options = {}) {
       <div class="modal-card">
         <!-- Title Area -->
         <div class="title-area">
-          <h2>${getSvgIcon('settings', 16)} VOCABULARY SYSTEM WIZARD</h2>
+          <h2><span>VOCABULARY SYSTEM WIZARD</span>${getSvgIcon('settings', 16)}</h2>
         </div>
 
         <!-- Modal Body -->

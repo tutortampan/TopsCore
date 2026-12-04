@@ -24,11 +24,10 @@ assert(adminHtml.includes('id="admin-logout-btn"'), 'admin.html must contain #ad
 assert(adminHtml.includes('Exit Console') || adminHtml.includes('EXIT') || adminHtml.includes('Exit'), 'admin-logout-btn must contain clean Exit label/title');
 console.log('  ✓ Top corner verified: "ADMIN/TUTOR", dynamic role label, and SVG logout Exit');
 
-// Ensure bottom corner (.sidebar-footer) is clean of edit mode toggle
-const sidebarFooterMatch = adminHtml.match(/<div class="sidebar-footer[\s\S]*?<\/aside>/);
-assert(sidebarFooterMatch, 'admin.html must contain .sidebar-footer');
-assert(!sidebarFooterMatch[0].includes('id="global-edit-mode-toggle"'), 'sidebar-footer must not contain #global-edit-mode-toggle');
-console.log('  ✓ Bottom corner (.sidebar-footer) verified clean of master edit mode toggle');
+// Ensure top-right Day/Night theme switcher exists in admin.html and old sidebar-footer is removed
+assert(adminHtml.includes('id="btn-theme-daynight"'), 'admin.html must contain #btn-theme-daynight');
+assert(!adminHtml.includes('class="sidebar-footer'), 'admin.html must not contain legacy .sidebar-footer');
+console.log('  ✓ Top-right Day/Night theme switcher verified and legacy .sidebar-footer purged');
 
 // Check admin-topbar-actions is clean of the old toggle
 const topbarActionsMatch = adminHtml.match(/<div class="admin-topbar-actions" id="admin-topbar-actions">([\s\S]*?)<\/div>/);
@@ -52,8 +51,9 @@ console.log('\n[Test 3] Verifying Action Buttons in Students Grade and Score too
 const appJs = fs.readFileSync('js/admin/app.js', 'utf8');
 
 assert(appJs.includes('attendance-actions-cluster'), 'app.js must place action buttons in attendance-actions-cluster');
-assert(appJs.includes('id="btn-subpanel-forgiven"') || appJs.includes('id="btn-open-forgiven-wizard"'), 'app.js must contain forgiven action button');
-console.log('  ✓ app.js verified: Authoritative Grade and Score action buttons placed in attendance toolbar');
+assert(appJs.includes('id="btn-subpanel-manual"'), 'app.js must contain Edit Mode action button');
+assert(!appJs.includes('id="btn-subpanel-forgiven"') && !appJs.includes('id="btn-subpanel-remedial"'), 'app.js must be clean of obsolete Forgiven and manual Remedial buttons');
+console.log('  ✓ app.js verified: Streamlined Grade and Score action buttons placed in attendance toolbar');
 
 // 4. Check 4-Tab Navigation in Class Hub
 console.log('\n[Test 4] Verifying 4-Tab Navigation in Class Hub...');

@@ -536,14 +536,14 @@ function openVocabErrorDetailModal(item) {
       #vocab-error-details-modal .title-area {
         height: 60px !important; min-height: 60px !important; max-height: 60px !important;
         border-bottom: 1.5px solid rgba(255, 255, 255, 0.16) !important;
-        display: flex; align-items: center; justify-content: center;
+        display: flex; align-items: center; justify-content: flex-start;
         background: var(--admin-bg-card, #0f172a) !important; box-sizing: border-box; padding: 0 20px;
       }
       #vocab-error-details-modal .title-area h2 {
         margin: 0; font-family: var(--fm-font-display, 'Inter', sans-serif);
         font-size: 16px; font-weight: 800; text-transform: uppercase;
-        letter-spacing: 0.05em; color: #ffffff; text-align: center;
-        display: flex; align-items: center; gap: 8px;
+        letter-spacing: 0.05em; color: #ffffff; text-align: left; width: 100%;
+        display: flex; align-items: center; justify-content: space-between; gap: 8px;
       }
       #vocab-error-details-modal .modal-body {
         padding: 10px !important; overflow-y: auto; max-height: calc(80vh - 120px);
@@ -570,9 +570,9 @@ function openVocabErrorDetailModal(item) {
     </style>
 
     <div class="modal-card">
-      <!-- Title Area (Strict 60px, ALL CAPS, Centered, Zero Subtitle Clutter) -->
+      <!-- Title Area (Strict 60px, ALL CAPS, Title Left + Icon Right, Zero Subtitle Clutter) -->
       <div class="title-area">
-        <h2>${getSvgIcon('alert-triangle', 18)} STUDENT MISTAKE DETAILS: ${escapeHtml((item.targetWord || '').toUpperCase())}</h2>
+        <h2><span>STUDENT MISTAKE DETAILS: ${escapeHtml((item.targetWord || '').toUpperCase())}</span>${getSvgIcon('alert-triangle', 18)}</h2>
       </div>
 
       <!-- Modal Body (Strict 10px padding, 10px gap) -->

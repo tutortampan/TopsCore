@@ -80,7 +80,7 @@
   --tr-size-mono: 12px;
 
   /* Dimensions */
-  --fm-sidebar-w: 200px;
+  --fm-sidebar-w: 270px;
   --fm-topbar-h: 40px;
   --fm-bottom-tab-h: 40px;
   --fm-radius-sm: 4px;
@@ -145,18 +145,28 @@ textarea {
    ============================================================ */
 
 .admin-sidebar {
-  width: var(--fm-sidebar-w);
-  height: 100% !important;
-  max-height: 100% !important;
+  position: fixed !important;
+  top: 0 !important;
+  bottom: 50px !important;
+  left: 0 !important;
+  width: var(--fm-sidebar-w, 270px) !important;
+  height: calc(100vh - 50px) !important;
+  max-height: calc(100vh - 50px) !important;
   background: var(--fm-bg-sidebar);
   border-right: 1px solid var(--fm-border-subtle);
   display: flex;
   flex-direction: column;
   flex-shrink: 0;
-  z-index: 50;
+  z-index: 200 !important;
+  box-shadow: 10px 0 30px rgba(0, 0, 0, 0.7);
   -webkit-user-select: none;
   user-select: none;
+  transform: translateX(-100%);
   transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.admin-sidebar.open {
+  transform: translateX(0) !important;
 }
 
 .sidebar-logo,
@@ -164,12 +174,12 @@ textarea {
   height: var(--fm-topbar-h, 40px) !important;
   min-height: var(--fm-topbar-h, 40px) !important;
   max-height: var(--fm-topbar-h, 40px) !important;
-  padding: 0 !important;
+  padding: 0 10px !important;
   display: flex !important;
   flex-direction: row !important;
   align-items: center !important;
   justify-content: flex-start !important;
-  gap: 0 !important;
+  gap: 8px !important;
   border-bottom: 1px solid var(--fm-border-subtle) !important;
   background: var(--fm-bg-topbar) !important;
   flex-shrink: 0 !important;
@@ -647,16 +657,76 @@ body.tenant-top #divider-c-d {
 }
 
 #sidebar-toggle {
-  display: none;
-  font-size: 16px;
-  padding: 0.35rem 0.55rem;
-  margin-bottom: 6px;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  align-self: center !important;
+  width: 30px !important;
+  height: 30px !important;
+  min-width: 30px !important;
+  padding: 0 !important;
+  margin: 0 !important;
   border-radius: var(--fm-radius-sm);
   color: var(--fm-text-secondary);
-  background: transparent;
+  background: rgba(255, 255, 255, 0.05);
   border: 1px solid var(--fm-border-subtle);
   cursor: pointer;
   flex-shrink: 0;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+#sidebar-toggle:hover {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.22);
+}
+
+/* Top-Right Day/Night Theme Switcher Icon Button (30px Round-Ten) */
+.btn-theme-daynight {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  align-self: center !important;
+  width: 30px !important;
+  height: 30px !important;
+  min-width: 30px !important;
+  max-width: 30px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border-radius: 6px !important;
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
+  background: rgba(255, 255, 255, 0.06) !important;
+  color: #38bdf8 !important;
+  cursor: pointer !important;
+  flex-shrink: 0 !important;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.btn-theme-daynight:hover {
+  background: rgba(255, 255, 255, 0.14) !important;
+  border-color: rgba(255, 255, 255, 0.3) !important;
+}
+
+.btn-theme-daynight .icon-sun {
+  display: none !important;
+}
+
+.btn-theme-daynight .icon-moon {
+  display: block !important;
+}
+
+body.admin-body[data-theme="light"] .btn-theme-daynight {
+  color: #facc15 !important;
+  border-color: rgba(250, 204, 21, 0.35) !important;
+  background: rgba(250, 204, 21, 0.1) !important;
+}
+
+body.admin-body[data-theme="light"] .btn-theme-daynight .icon-sun {
+  display: block !important;
+}
+
+body.admin-body[data-theme="light"] .btn-theme-daynight .icon-moon {
+  display: none !important;
 }
 
 .topbar-tabs-container {
@@ -1272,7 +1342,7 @@ body.tenant-top #divider-c-d {
   position: fixed;
   inset: 0;
   background: rgba(0, 0, 0, 0.7);
-  z-index: 45;
+  z-index: 150 !important;
   transition: opacity 0.2s ease;
 }
 
@@ -1898,25 +1968,65 @@ div#class-tests-grid,
   letter-spacing: 0.04em !important;
 }
 
-#bottom-ad-banner .bottom-banner-exit-btn {
+#bottom-ad-banner .bottom-banner-tenant-switcher {
   position: absolute !important;
   left: 10px !important;
   top: 50% !important;
   transform: translateY(-50%) !important;
-  width: 30px !important;
+  width: auto !important;
   height: 30px !important;
-  min-width: 30px !important;
-  max-width: 30px !important;
-  padding: 0 !important;
-  display: inline-flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  border-radius: var(--fm-radius-sm, 4px) !important;
-  box-sizing: border-box !important;
+  border-radius: 6px !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  background: rgba(0, 0, 0, 0.45) !important;
+  padding: 3px !important;
+  gap: 3px !important;
   z-index: 2 !important;
 }
 
-#admin-console.hidden ~ #bottom-ad-banner .bottom-banner-exit-btn {
+#bottom-ad-banner .bottom-banner-tenant-switcher .btn-tenant-toggle {
+  flex: 0 0 auto !important;
+  min-width: 44px !important;
+  padding: 0 10px !important;
+}
+
+#bottom-ad-banner .bottom-banner-exit-btn {
+  position: absolute !important;
+  right: 10px !important;
+  left: auto !important;
+  top: 50% !important;
+  transform: translateY(-50%) !important;
+  width: auto !important;
+  height: 30px !important;
+  min-width: 70px !important;
+  max-width: none !important;
+  padding: 0 10px !important;
+  gap: 6px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  border-radius: 6px !important;
+  font-family: var(--fm-font-sans, 'Inter', sans-serif) !important;
+  font-size: 12px !important;
+  font-weight: var(--fw-title) !important;
+  letter-spacing: 0.04em !important;
+  text-transform: uppercase !important;
+  color: #f87171 !important;
+  background: rgba(239, 68, 68, 0.12) !important;
+  border: 1px solid rgba(239, 68, 68, 0.35) !important;
+  box-sizing: border-box !important;
+  z-index: 2 !important;
+  cursor: pointer !important;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease !important;
+}
+
+#bottom-ad-banner .bottom-banner-exit-btn:hover {
+  background: #dc2626 !important;
+  border-color: #ef4444 !important;
+  color: #ffffff !important;
+}
+
+#admin-console.hidden ~ #bottom-ad-banner .bottom-banner-exit-btn,
+#admin-console.hidden ~ #bottom-ad-banner .bottom-banner-tenant-switcher {
   display: none !important;
 }
 
@@ -8101,14 +8211,25 @@ table td .grade-circle.grade-circle-s,
   background: linear-gradient(90deg, rgba(149, 255, 0, 0.38) 0%, rgba(149, 255, 0, 0.12) 55%, rgba(15, 23, 42, 0.95) 100%) !important;
 }
 
-/* Left Group Container in Title Area */
+/* Title + Right-Anchored Icon Container in Title Area (SSOT §1.5.1) */
 .title-area > div:first-child,
-.modal-header > div:first-child,
+.modal-header > div:first-child {
+  display: flex !important;
+  align-items: center !important;
+  text-align: left !important;
+  margin: 0 !important;
+  gap: 10px !important;
+  max-width: 100% !important;
+}
+
 .title-left-group {
   display: flex !important;
-  flex-direction: row !important;
+  flex-direction: row-reverse !important;
   align-items: center !important;
-  justify-content: flex-start !important;
+  justify-content: space-between !important;
+  width: 100% !important;
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
   text-align: left !important;
   margin: 0 !important;
   gap: 10px !important;

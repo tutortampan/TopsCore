@@ -12,7 +12,7 @@ import { getSvgIcon } from '../svg-icons.js?v=20261114_v487';
 export async function renderResults(area) {
   const filterOpts = window._filterTestResults ? { test_id: window._filterTestResults } : { is_best_score: true };
   const [rawData, allInstitutions, allPrograms, allBatches] = await Promise.all([
-    adminFetchAll('attempts', 'id, student_id, test_id, attempt_number, status, score, percentage, effective_score, is_remedial_unlocked, created_at, submitted_at, students(name, gender, batch_id, batches!batch_id(name), program_id, programs(name, institution_id, institutions(name))), tests(id, title, test_type, prerequisite_test_id, minimum_required_score, shell_code)', filterOpts),
+    adminFetchAll('attempts', 'id, student_id, test_id, attempt_number, status, score, percentage, effective_score, is_remedial_unlocked, created_at, submitted_at, students(id, name, nickname, gender, batch_id, batches!batch_id(name), program_id, programs(name, institution_id, institutions(name))), tests(id, title, test_type, prerequisite_test_id, minimum_required_score, shell_code)', filterOpts),
     adminFetchAll('institutions', 'id, name, is_active'),
     adminFetchAll('programs', 'id, name, is_active, institution_id'),
     adminFetchAll('batches', 'id, name, is_active, program_id')
@@ -207,7 +207,7 @@ export async function renderResults(area) {
         },
         { key: 'students.programs.name', label: 'PROGRAM', sortable: true, render: (v, r) => `<span class="text-muted text-sm" style="font-size:12px;">${escapeHtml(r.students?.programs?.name || '&mdash;')}</span>` },
         { key: 'students.batches.name', label: 'BATCH', sortable: true, render: (v, r) => `<span class="text-sm fw-600" style="color:var(--clr-text-2); font-size:12px;">${escapeHtml(r.students?.batches?.name || 'Unassigned')}</span>` },
-        { key: 'students.name', label: 'STUDENT NAME', sortable: true, render: (v, r) => r.students?.name ? renderSmartStudentName(r.students.name, { style: 'color:var(--clr-text-1); font-size:12px; font-weight:600;' }) : `<span class="fw-600" style="color:var(--clr-text-1); font-size:12px;">&mdash;</span>` },
+        { key: 'students.name', label: 'STUDENT NAME', sortable: true, render: (v, r) => r.students?.name ? renderSmartStudentName(r.students.name, { nickname: r.students.nickname || '', studentId: r.students.id || r.student_id, style: 'color:var(--clr-text-1); font-size:12px; font-weight:600;' }) : `<span class="fw-600" style="color:var(--clr-text-1); font-size:12px;">&mdash;</span>` },
         {
           key: 'tests.title', label: 'TEST', sortable: true, render: (v, r) => {
             const def = r.tests || {};
@@ -272,11 +272,6 @@ export async function renderResults(area) {
         { key: 'actions', label: 'ACTIONS', sortable: false, render: (v, r) => {
            let btns = `<a href="result.html?attempt_id=${r.id}&from=admin" target="_blank" class="btn btn-secondary btn-sm" style="font-size: 12px; padding:3px 8px; display:inline-flex; align-items:center; gap:4px; text-decoration:none;" title="Inspect Result & Answers Breakdown">Result</a>`;
            btns += `<button class="btn btn-ghost btn-sm results-view-profile-btn" data-sid="${r.student_id}" style="font-size: 12px; padding:3px 10px; display:inline-flex; align-items:center; gap:4px;" title="View full student profile">Profile</button>`;
-           if (r.is_remedial_unlocked || r.is_remedial) {
-             btns += `<button class="btn btn-secondary btn-sm toggle-remedial-btn" data-aid="${r.id}" data-set-remedial="false" style="font-size: 12px; padding:3px 8px; background:rgba(var(--grade-c-rgb),0.15); border:1px solid var(--grade-c); color:var(--grade-c);" title="Revert remedial status (return to normal)">Normal</button>`;
-           } else {
-             btns += `<button class="btn btn-warning btn-sm toggle-remedial-btn" data-aid="${r.id}" data-set-remedial="true" style="font-size: 12px; padding:3px 8px;" title="Mark this score as Remedial">Remedial</button>`;
-           }
            return `<div class="text-center d-flex gap-2 justify-center flex-wrap" style="min-width:180px;">${btns}</div>`;
         } }
       ]
@@ -350,37 +345,6 @@ export async function renderResults(area) {
   });
 
   document.getElementById('results-grid-container')?.addEventListener('click', async e => {
-    const toggleRemBtn = e.target.closest('.toggle-remedial-btn');
-    if (toggleRemBtn) {
-      const attemptId = toggleRemBtn.getAttribute('data-aid');
-      const targetRemedial = toggleRemBtn.getAttribute('data-set-remedial') === 'true';
-      const promptMsg = targetRemedial
-        ? 'Mark this score as REMEDIAL (Grade will display with small "R", max score capped at 60%)?'
-        : 'Revert this score to NORMAL?';
-
-      if (confirm(promptMsg)) {
-        showLoading();
-        try {
-          await labelAttemptRemedial(attemptId, targetRemedial, 60);
-          const record = allData.find(x => x.id === attemptId);
-          if (record) {
-            record.is_remedial_unlocked = targetRemedial;
-            const raw = parseFloat(record.percentage || 0);
-            record.effective_score = targetRemedial ? Math.min(raw, 60.0) : raw;
-            record.grade = getGrade(record.effective_score);
-          }
-          renderTable();
-          showToast(targetRemedial ? 'Successfully labeled as Remedial.' : 'Remedial status reverted to Normal.', 'success');
-        } catch (err) {
-          console.error('Failed to toggle remedial:', err);
-          showToast('Failed to update remedial status: ' + err.message, 'error');
-        } finally {
-          hideLoading();
-        }
-      }
-      return;
-    }
-
     const btn = e.target.closest('.results-view-profile-btn');
     if (!btn) return;
     const sid = btn.getAttribute('data-sid');

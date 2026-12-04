@@ -488,12 +488,6 @@ export function formatClassShortHeader(cls, levelNumber = 0) {
   const name = cls.name || '';
   const code = cls.code || '';
 
-  // Explicit ordinal prefix detection
-  let lvlPrefix = '';
-  if (levelNumber === 1 || /\b1st\b|1vocab|1basic|1story|1gram|1speak/i.test(code + ' ' + name)) lvlPrefix = '1ST ';
-  else if (levelNumber === 2 || /\b2nd\b|2vocab|2gfors|2gfs|2story|2gram|2speak/i.test(code + ' ' + name)) lvlPrefix = '2ND ';
-  else if (levelNumber === 3 || /\b3rd\b|3vocab|3pron|3story|3gram|3speak/i.test(code + ' ' + name)) lvlPrefix = '3RD ';
-
   let mod = '';
   if (/vocab|vcb/i.test(code + ' ' + name)) mod = 'VCB';
   else if (/basic|bsc/i.test(code + ' ' + name)) mod = 'BASIC';
@@ -503,7 +497,7 @@ export function formatClassShortHeader(cls, levelNumber = 0) {
   else if (/grammar|grm|gram/i.test(code + ' ' + name)) mod = 'GRAM';
   else if (/speak|spk/i.test(code + ' ' + name)) mod = 'SPEAK';
 
-  if (lvlPrefix && mod) return `${lvlPrefix}${mod}`;
+  if (mod) return mod;
 
   if (code) {
     const parts = code.split('-');
@@ -675,22 +669,22 @@ export async function renderBatchAttendance(container, context = {}) {
       classesForBatch.forEach(c => {
         const shortName = formatClassShortHeader(c, levelNumber);
         subHeadersHtml += `
-          <th style="min-width:55px; text-align:center;" title="${escapeHtml(c.name)} (Week ${w})">
+          <th style="padding:0 4px; text-align:center;" title="${escapeHtml(c.name)} (Week ${w})">
             ${escapeHtml(shortName)}
           </th>
         `;
       });
       subHeadersHtml += `
-        <th class="col-week-end col-subhdr-total super-hdr-divider" style="min-width:55px; text-align:center;" title="Week ${w} Total Accumulation">
-          TOTAL
+        <th class="col-week-end col-subhdr-total super-hdr-divider" style="padding:0 4px; text-align:center;" title="Week ${w} Total Accumulation">
+          TOT
         </th>
       `;
     }
 
     subHeadersHtml += `
-      <th style="width:44px; text-align:center; color:var(--grade-a, #00c000); background:var(--admin-header-bg, #1e293b);" title="Total Attended Across All Classes">TOT</th>
-      <th style="width:44px; text-align:center; color:var(--grade-e, #ff0000); background:var(--admin-header-bg, #1e293b);" title="Total Absent Across All Classes">ABS</th>
-      <th style="width:56px; text-align:center; color:#ffffff; background:var(--admin-header-bg, #1e293b);" title="Cumulative Attendance Rate %">RATE</th>
+      <th style="width:40px; padding:0 4px; text-align:center; color:var(--grade-a, #00c000); background:var(--admin-header-bg, #1e293b);" title="Total Attended Across All Classes">TOT</th>
+      <th style="width:40px; padding:0 4px; text-align:center; color:var(--grade-e, #ff0000); background:var(--admin-header-bg, #1e293b);" title="Total Absent Across All Classes">ABS</th>
+      <th style="width:50px; padding:0 4px; text-align:center; color:#ffffff; background:var(--admin-header-bg, #1e293b);" title="Cumulative Attendance Rate %">RATE</th>
     </tr>`;
 
     // 5. Build Table Rows
@@ -821,7 +815,7 @@ export async function renderBatchAttendance(container, context = {}) {
       <div class="attendance-grid-container" style="display:flex; flex-direction:column; flex:1 1 0; min-height:0; height:100%; overflow:hidden;">
         <!-- Table Viewport (Ceiling Docked with 10px perimeter gap) -->
         <div class="table-wrap attendance-grid-table-wrap" style="flex:1 1 0; min-height:0; height:100%; overflow:auto;">
-          <table class="attendance-grid-table no-pic" id="batch-weekly-attendance-table">
+          <table class="attendance-grid-table no-pic" id="batch-weekly-attendance-table" style="width:100%; min-width:0;">
             <thead class="datagrid-thead has-super-headers">
               ${superHeadersHtml}
               ${subHeadersHtml}

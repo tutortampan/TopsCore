@@ -2608,9 +2608,11 @@ import {
         const isCompletedClass = Boolean(c._isCompleted || pct === 100);
         const scoreColor = isCompletedClass ? '#94a3b8' : (typeof getGradeColorByScore === 'function' ? getGradeColorByScore(pct) : '#38bdf8');
         const scoreText = isCompletedClass ? CHECKMARK_ICON : `${pct}%`;
-        const predicateText = typeof getAchievementStatus === 'function'
-          ? getAchievementStatus(null, pct, true)
-          : (pct >= 100 ? 'PERFECT' : pct >= 87 ? 'EXCELLENT' : pct >= 74 ? 'VERY GOOD' : pct >= 60 ? 'GOOD' : pct >= 30 ? 'ENOUGH' : 'LESS');
+        const examStats = (c._examPredicate && c._examColor)
+          ? { predicateText: c._examPredicate, targetColor: c._examColor }
+          : computeClassExamMasteryStats(c, window._allTests || [], window._allAttempts || []);
+        const predicateText = examStats.predicateText;
+        const predicateColor = examStats.targetColor;
 
         html += `
           <div class="classes-selector-item ${isSelected ? 'selected' : ''}" data-cid="${c.id}" role="button" tabindex="0">
@@ -2622,9 +2624,9 @@ import {
                 <div class="classes-selector-item-name">${escapeHtml(c.name)}</div>
               </div>
             </div>
-            <div class="classes-selector-item-right" style="color: ${scoreColor};">
-              <span class="classes-selector-item-predicate">${escapeHtml(predicateText)}</span>
-              <span class="classes-selector-item-pct">${scoreText}</span>
+            <div class="classes-selector-item-right">
+              <span class="classes-selector-item-predicate" style="color: ${predicateColor};">${escapeHtml(predicateText)}</span>
+              <span class="classes-selector-item-pct" style="color: ${scoreColor};">${scoreText}</span>
             </div>
           </div>
         `;
@@ -2961,6 +2963,193 @@ import {
       renderNextAssignmentHero(myTests, attempts, window._loadedClasses);
     }
 
+    function computeClassExamMasteryStats(classObj, allTests = [], attempts = []) {
+      const targetClassId = classObj?.id || null;
+      const isAlumni = session?.level_number === 99 || (session?.program_status || '').toUpperCase() === 'ALUMNI' || (session?.level_name || '').toLowerCase() === 'alumni' || (session?.level_name || '').toUpperCase() === 'X';
+
+      const classTests = (allTests || []).filter(t => {
+        const cid = t.class_id || t.Class_id;
+        return (!targetClassId || cid === targetClassId) && !t.deleted_at && (t.status || '').toUpperCase() === 'PUBLISHED';
+      });
+      const classTestIds = new Set(classTests.map(t => t.id));
+      const activeAsmMap = new Map(classTests.map(a => [a.id, a]));
+      const allBestMap = {};
+      const examBestMap = {};
+
+      (attempts || []).forEach(att => {
+        if (att.tests && att.tests.deleted_at) return;
+        const uniqueKey = att.test_instance_id || att.test_id || att.Test_id;
+        if (!uniqueKey) return;
+        if (!classTestIds.has(uniqueKey) && (!att.tests || !classTestIds.has(att.tests.id))) return;
+
+        const asm = activeAsmMap.get(uniqueKey) || att.tests;
+        if (asm?.deleted_at) return;
+
+        const rawPct = parseFloat(att.effective_score != null ? att.effective_score : (att.percentage || 0));
+        const isRem = Boolean(att.is_remedial_unlocked || att.is_remedial);
+        const effPct = isRem ? Math.min(rawPct, 60.0) : rawPct;
+        const attTime = new Date(att.submitted_at || att.created_at || 0).getTime();
+
+        if (allBestMap[uniqueKey] == null || effPct > allBestMap[uniqueKey]) {
+          allBestMap[uniqueKey] = effPct;
+        }
+
+        if (isExam(asm)) {
+          const isUnified = resolveTestCapabilities(asm, classObj).isUnified;
+          const fr = String(att.forgiven_reason || '');
+          const tQ = Number(att.total_questions || asm?.total_questions || asm?.payload?.total_questions || 50);
+          const rawScore = Number(att.score ?? 0);
+          const maxRemPts = tQ * 0.6;
+          const effPoints = isRem ? Math.min(rawScore, maxRemPts) : rawScore;
+
+          if (isUnified) {
+            const rawTc = String(
+              asm?.payload?.theme_code ||
+              (String(asm?.shell_code || '').match(/-(?:[0-9]*)([A-D])(?:-|$)/i)?.[1]) ||
+              'A'
+            ).toUpperCase();
+            const expW = rawTc === 'B' ? 320 : rawTc === 'C' ? 480 : rawTc === 'D' ? 640 : 160;
+            const expP = expW / 4;
+
+            let sectionKey = uniqueKey;
+            let sectionTQ = tQ;
+            let sectionPts = effPoints;
+            let sectionPct = effPct;
+
+            if (fr.includes('[SECTION: WORDS]') || (!fr.includes('[SECTION: PHRASES]') && tQ > expP && tQ <= expW)) {
+              sectionKey = `${uniqueKey}_words`;
+              sectionTQ = expW;
+              sectionPts = tQ === expW ? Math.round(effPoints) : Math.round(expW * (effPct / 100));
+            } else if (fr.includes('[SECTION: PHRASES]') || (!fr.includes('[SECTION: WORDS]') && tQ > 0 && tQ <= expP)) {
+              sectionKey = `${uniqueKey}_phrases`;
+              sectionTQ = expP;
+              sectionPts = tQ === expP ? Math.round(effPoints) : Math.round(expP * (effPct / 100));
+            } else if (tQ > expW) {
+              const wPts = Math.min(expW, Math.round(effPoints));
+              const wPct = (wPts / expW) * 100;
+              const curWPts = examBestMap[`${uniqueKey}_words`]?.effPoints ?? -1;
+              if (examBestMap[`${uniqueKey}_words`] == null || wPts > curWPts) {
+                examBestMap[`${uniqueKey}_words`] = {
+                  effPct: wPct,
+                  effPoints: wPts,
+                  totalQ: expW,
+                  test: asm,
+                  testId: `${uniqueKey}_words`,
+                  attTime,
+                  isForgiven: Boolean(att.is_forgiven)
+                };
+              }
+              if (rawScore > expW) {
+                const pPts = Math.min(expP, Math.round(effPoints - expW));
+                const pPct = (pPts / expP) * 100;
+                const curPPts = examBestMap[`${uniqueKey}_phrases`]?.effPoints ?? -1;
+                if (examBestMap[`${uniqueKey}_phrases`] == null || pPts > curPPts) {
+                  examBestMap[`${uniqueKey}_phrases`] = {
+                    effPct: pPct,
+                    effPoints: pPts,
+                    totalQ: expP,
+                    test: asm,
+                    testId: `${uniqueKey}_phrases`,
+                    attTime,
+                    isForgiven: Boolean(att.is_forgiven)
+                  };
+                }
+              }
+              return;
+            }
+
+            const curPts = examBestMap[sectionKey]?.effPoints ?? -1;
+            const curPct = examBestMap[sectionKey]?.effPct ?? -1;
+            const curTime = examBestMap[sectionKey]?.attTime || 0;
+            if (examBestMap[sectionKey] == null || sectionPts > curPts || (sectionPts === curPts && sectionPct > curPct) || (sectionPts === curPts && attTime > curTime)) {
+              examBestMap[sectionKey] = {
+                effPct: sectionPct,
+                effPoints: sectionPts,
+                totalQ: sectionTQ,
+                test: asm,
+                testId: sectionKey,
+                attTime,
+                isForgiven: Boolean(att.is_forgiven)
+              };
+            }
+          } else {
+            const curPts = examBestMap[uniqueKey]?.effPoints ?? -1;
+            const curPct = examBestMap[uniqueKey]?.effPct ?? -1;
+            const curTime = examBestMap[uniqueKey]?.attTime || 0;
+            if (examBestMap[uniqueKey] == null || effPoints > curPts || (effPoints === curPts && effPct > curPct) || (effPoints === curPts && attTime > curTime)) {
+              examBestMap[uniqueKey] = {
+                effPct,
+                effPoints,
+                totalQ: tQ,
+                test: asm,
+                testId: uniqueKey,
+                attTime,
+                isForgiven: Boolean(att.is_forgiven)
+              };
+            }
+          }
+        }
+      });
+
+      const examEntries = Object.entries(examBestMap)
+        .filter(([k]) => !k.endsWith('_locked'))
+        .map(([, v]) => v);
+      const allClassExams = classTests.filter(isExam);
+      const mastery = (typeof computeMilestoneExamMastery === 'function')
+        ? computeMilestoneExamMastery(examEntries, allClassExams)
+        : {
+            totalPoints: examEntries.reduce((acc, curr) => acc + (curr.effPoints || 0), 0),
+            overallScore: 0,
+            grade: '—',
+            denominator: 0,
+            completedExamCount: examEntries.length,
+            completedWeeklyCount: examEntries.length
+          };
+
+      const hasExam = (mastery.completedExamCount ?? mastery.completedWeeklyCount ?? 0) > 0;
+      const validExamEntriesForCard = examEntries.filter(e => {
+        const isPureForgivenZero = Boolean(e.isForgiven) && Number(e.effPoints ?? e.points ?? 0) === 0;
+        return !isPureForgivenZero;
+      });
+      const validCardPts = validExamEntriesForCard.reduce((sum, e) => sum + Number(e.effPoints ?? e.points ?? 0), 0);
+      const validCardQ = validExamEntriesForCard.reduce((sum, e) => sum + Number(e.totalQ || 0), 0);
+      const avgPct = validCardQ > 0
+        ? Math.min(100, Math.max(0, Math.round((validCardPts / validCardQ) * 100)))
+        : (validExamEntriesForCard.length > 0
+            ? Math.round(validExamEntriesForCard.reduce((sum, e) => sum + Number(e.effPct ?? e.pct ?? 0), 0) / validExamEntriesForCard.length)
+            : (hasExam ? mastery.overallScore : 0));
+      const overallGrade = validCardQ > 0
+        ? (typeof calculateGrade === 'function' ? calculateGrade(avgPct) : mastery.grade)
+        : (hasExam ? mastery.grade : '-');
+      const isGradeS = overallGrade === '★' || overallGrade === 'S' || avgPct >= 100;
+      let targetColor = '#94a3b8';
+      let rgbColor = '148, 163, 184';
+      let predicateText = isAlumni ? 'ALUMNI' : 'START';
+
+      if (hasExam) {
+        const theme = (GRADE_PALETTE && GRADE_PALETTE[overallGrade]) ? GRADE_PALETTE[overallGrade] : (GRADE_PALETTE['★'] || {
+          color: TOPSCORE_COLORS.STAR, dark: '#7e22ce', light: '#d8b4fe', rgb: TOPSCORE_COLORS.STAR_RGB, glow: `rgba(${TOPSCORE_COLORS.STAR_RGB}, 0.45)`
+        });
+        targetColor = theme.color;
+        rgbColor = theme.rgb || TOPSCORE_COLORS.STAR_RGB;
+        predicateText = typeof getAchievementStatus === 'function'
+          ? (getAchievementStatus(overallGrade, avgPct, true) || (isAlumni ? 'ALUMNI' : 'START'))
+          : (avgPct >= 100 ? 'PERFECT' : avgPct >= 87 ? 'EXCELLENT' : avgPct >= 74 ? 'VERY GOOD' : avgPct >= 60 ? 'GOOD' : avgPct >= 30 ? 'ENOUGH' : 'LESS');
+      }
+
+      return {
+        allBestMap,
+        mastery,
+        hasExam,
+        avgPct,
+        overallGrade,
+        isGradeS,
+        targetColor,
+        rgbColor,
+        predicateText
+      };
+    }
+
     async function computeOverallStats(attempts = [], testsParam = null) {
       // Scoped Strictly to the Selected Class (User Rule: Dashboard represents active class only)
       const activeClassId = window._selectedClassId || (window._loadedClasses && window._loadedClasses[0]?.id);
@@ -3028,6 +3217,13 @@ import {
           gradeCardEl.dataset.tier = hasExam ? overallGrade : 'NEW';
           gradeCardEl.style.setProperty('--tier-color', targetColor, 'important');
         }
+        if (activeClass) {
+          const isAlumniManual = session?.level_number === 99 || (session?.program_status || '').toUpperCase() === 'ALUMNI' || (session?.level_name || '').toLowerCase() === 'alumni' || (session?.level_name || '').toUpperCase() === 'X';
+          activeClass._examPredicate = hasExam
+            ? (typeof getAchievementStatus === 'function' ? getAchievementStatus(overallGrade, avgPct, true) : 'START')
+            : (isAlumniManual ? 'ALUMNI' : 'START');
+          activeClass._examColor = hasExam ? targetColor : '#94a3b8';
+        }
         return;
       }
 
@@ -3035,176 +3231,23 @@ import {
         ? testsParam
         : (window._allTests || []);
 
-      const classTests = allTests.filter(t => {
-        const cid = t.class_id || t.Class_id;
-        return (!activeClassId || cid === activeClassId) && !t.deleted_at && (t.status || '').toUpperCase() === 'PUBLISHED';
-      });
-      const classTestIds = new Set(classTests.map(t => t.id));
-      const activeAsmMap = new Map(classTests.map(a => [a.id, a]));
-      const allBestMap = {};
-      const examBestMap = {};
-
-      (attempts || []).forEach(att => {
-        if (att.tests && att.tests.deleted_at) return;
-        const uniqueKey = att.test_instance_id || att.test_id || att.Test_id;
-        if (!uniqueKey) return;
-        if (!classTestIds.has(uniqueKey) && (!att.tests || !classTestIds.has(att.tests.id))) return;
-
-        const asm = activeAsmMap.get(uniqueKey) || att.tests;
-        if (asm?.deleted_at) return;
-
-        const rawPct = parseFloat(att.effective_score != null ? att.effective_score : (att.percentage || 0));
-        const isRem = Boolean(att.is_remedial_unlocked || att.is_remedial);
-        const effPct = isRem ? Math.min(rawPct, 60.0) : rawPct;
-        const attTime = new Date(att.submitted_at || att.created_at || 0).getTime();
-
-        if (allBestMap[uniqueKey] == null || effPct > allBestMap[uniqueKey]) {
-          allBestMap[uniqueKey] = effPct;
-        }
-
-        if (isExam(asm)) {
-          const isUnified = resolveTestCapabilities(asm, activeClass).isUnified;
-          const fr = String(att.forgiven_reason || '');
-          const tQ = Number(att.total_questions || asm?.total_questions || asm?.payload?.total_questions || 50);
-          const rawScore = Number(att.score ?? 0);
-          const maxRemPts = tQ * 0.6;
-          const effPoints = isRem ? Math.min(rawScore, maxRemPts) : rawScore;
-
-          if (isUnified) {
-            const rawTc = String(
-              asm?.payload?.theme_code ||
-              (String(asm?.shell_code || '').match(/-(?:[0-9]*)([A-D])(?:-|$)/i)?.[1]) ||
-              'A'
-            ).toUpperCase();
-            const expW = rawTc === 'B' ? 320 : rawTc === 'C' ? 480 : rawTc === 'D' ? 640 : 160;
-            const expP = expW / 4;
-
-            let sectionKey = uniqueKey;
-            let sectionTQ = tQ;
-            let sectionPts = effPoints;
-            let sectionPct = effPct;
-
-            if (fr.includes('[SECTION: WORDS]') || (!fr.includes('[SECTION: PHRASES]') && tQ > expP && tQ <= expW)) {
-              sectionKey = `${uniqueKey}_words`;
-              sectionTQ = expW;
-              sectionPts = tQ === expW ? Math.round(effPoints) : Math.round(expW * (effPct / 100));
-            } else if (fr.includes('[SECTION: PHRASES]') || (!fr.includes('[SECTION: WORDS]') && tQ > 0 && tQ <= expP)) {
-              sectionKey = `${uniqueKey}_phrases`;
-              sectionTQ = expP;
-              sectionPts = tQ === expP ? Math.round(effPoints) : Math.round(expP * (effPct / 100));
-            } else if (tQ > expW) {
-              // Full Unified attempt: decompose into words (expW) and phrases (expP)
-              const wPts = Math.min(expW, Math.round(effPoints));
-              const wPct = (wPts / expW) * 100;
-              const curWPts = examBestMap[`${uniqueKey}_words`]?.effPoints ?? -1;
-              if (examBestMap[`${uniqueKey}_words`] == null || wPts > curWPts) {
-                examBestMap[`${uniqueKey}_words`] = {
-                  effPct: wPct,
-                  effPoints: wPts,
-                  totalQ: expW,
-                  test: asm,
-                  testId: `${uniqueKey}_words`,
-                  attTime,
-                  isForgiven: Boolean(att.is_forgiven)
-                };
-              }
-              if (rawScore > expW) {
-                const pPts = Math.min(expP, Math.round(effPoints - expW));
-                const pPct = (pPts / expP) * 100;
-                const curPPts = examBestMap[`${uniqueKey}_phrases`]?.effPoints ?? -1;
-                if (examBestMap[`${uniqueKey}_phrases`] == null || pPts > curPPts) {
-                  examBestMap[`${uniqueKey}_phrases`] = {
-                    effPct: pPct,
-                    effPoints: pPts,
-                    totalQ: expP,
-                    test: asm,
-                    testId: `${uniqueKey}_phrases`,
-                    attTime,
-                    isForgiven: Boolean(att.is_forgiven)
-                  };
-                }
-              }
-              return;
-            }
-
-            const curPts = examBestMap[sectionKey]?.effPoints ?? -1;
-            const curPct = examBestMap[sectionKey]?.effPct ?? -1;
-            const curTime = examBestMap[sectionKey]?.attTime || 0;
-            if (examBestMap[sectionKey] == null || sectionPts > curPts || (sectionPts === curPts && sectionPct > curPct) || (sectionPts === curPts && attTime > curTime)) {
-              examBestMap[sectionKey] = {
-                effPct: sectionPct,
-                effPoints: sectionPts,
-                totalQ: sectionTQ,
-                test: asm,
-                testId: sectionKey,
-                attTime,
-                isForgiven: Boolean(att.is_forgiven)
-              };
-            }
-          } else {
-            const curPts = examBestMap[uniqueKey]?.effPoints ?? -1;
-            const curPct = examBestMap[uniqueKey]?.effPct ?? -1;
-            const curTime = examBestMap[uniqueKey]?.attTime || 0;
-            if (examBestMap[uniqueKey] == null || effPoints > curPts || (effPoints === curPts && effPct > curPct) || (effPoints === curPts && attTime > curTime)) {
-              examBestMap[uniqueKey] = {
-                effPct,
-                effPoints,
-                totalQ: tQ,
-                test: asm,
-                testId: uniqueKey,
-                attTime,
-                isForgiven: Boolean(att.is_forgiven)
-              };
-            }
-          }
-        }
-      });
-
-      // Academic Score & Grade: Calculated EXCLUSIVELY from Exams of the selected class
-      const examEntries = Object.entries(examBestMap)
-        .filter(([k]) => !k.endsWith('_locked'))
-        .map(([, v]) => v);
-
-      const allClassExams = classTests.filter(isExam);
-
-      const mastery = (typeof computeMilestoneExamMastery === 'function')
-        ? computeMilestoneExamMastery(examEntries, allClassExams)
-        : {
-            totalPoints: examEntries.reduce((acc, curr) => acc + (curr.effPoints || 0), 0),
-            overallScore: 0,
-            grade: '—',
-            denominator: 0,
-            completedExamCount: examEntries.length,
-            completedWeeklyCount: examEntries.length
-          };
-
-      const hasExam = (mastery.completedExamCount ?? mastery.completedWeeklyCount ?? 0) > 0;
-
-      // Rule 2.8: Use weighted average of completed exam points / questions as academic score
-      const validExamEntriesForCard = examEntries.filter(e => {
-        const isPureForgivenZero = Boolean(e.isForgiven) && Number(e.effPoints ?? e.points ?? 0) === 0;
-        return !isPureForgivenZero;
-      });
-      const validCardPts = validExamEntriesForCard.reduce((sum, e) => sum + Number(e.effPoints ?? e.points ?? 0), 0);
-      const validCardQ = validExamEntriesForCard.reduce((sum, e) => sum + Number(e.totalQ || 0), 0);
-      let avgPct = validCardQ > 0
-        ? Math.min(100, Math.max(0, Math.round((validCardPts / validCardQ) * 100)))
-        : (validExamEntriesForCard.length > 0
-            ? Math.round(validExamEntriesForCard.reduce((sum, e) => sum + Number(e.effPct ?? e.pct ?? 0), 0) / validExamEntriesForCard.length)
-            : (hasExam ? mastery.overallScore : 0));
-      let overallGrade = validCardQ > 0
-        ? (typeof calculateGrade === 'function' ? calculateGrade(avgPct) : mastery.grade)
-        : (hasExam ? mastery.grade : '-');
-      let isGradeS = overallGrade === '★' || overallGrade === 'S' || avgPct >= 100;
-      let targetColor = '#94a3b8';
-      let rgbColor = '148, 163, 184';
-
-      if (hasExam) {
-        const theme = (GRADE_PALETTE && GRADE_PALETTE[overallGrade]) ? GRADE_PALETTE[overallGrade] : (GRADE_PALETTE['★'] || {
-          color: TOPSCORE_COLORS.STAR, dark: '#7e22ce', light: '#d8b4fe', rgb: TOPSCORE_COLORS.STAR_RGB, glow: `rgba(${TOPSCORE_COLORS.STAR_RGB}, 0.45)`
-        });
-        targetColor = theme.color;
-        rgbColor = theme.rgb || TOPSCORE_COLORS.STAR_RGB;
+      const {
+        allBestMap,
+        mastery,
+        hasExam,
+        avgPct,
+        overallGrade: computedGrade,
+        isGradeS,
+        targetColor: computedTargetColor,
+        rgbColor: computedRgbColor,
+        predicateText: computedPredicateText
+      } = computeClassExamMasteryStats(activeClass, allTests, attempts);
+      let overallGrade = computedGrade;
+      let targetColor = computedTargetColor;
+      let rgbColor = computedRgbColor;
+      if (activeClass) {
+        activeClass._examPredicate = computedPredicateText;
+        activeClass._examColor = targetColor;
       }
 
       window._studentGradeColor = targetColor;
@@ -4945,7 +4988,7 @@ import {
           if (!studentList || studentList.length === 0) {
             const { data: students, error: stuErr } = await sb
               .from('students')
-              .select('id, name, gender, photo_url, is_active, program_status')
+              .select('id, name, nickname, gender, photo_url, is_active, program_status')
               .eq('batch_id', batchId)
               .eq('is_active', true)
               .neq('program_status', 'INACTIVE')
@@ -5253,6 +5296,7 @@ import {
           return {
             id: st.id,
             rawName: st.name || '',
+            nickname: st.nickname || '',
             cleanName: cleanName || st.name || 'Student',
             gender: st.gender || null,
             photo_url: st.photo_url || null,
@@ -5431,7 +5475,7 @@ import {
                 ${avatarHtml}
                 <div style="min-width:0; overflow:hidden;">
                   <div class="leaderboard-name-wrap">
-                    <span class="leaderboard-student-name ${isMe ? 'is-current-user' : ''}" style="${isMe ? `color:${hasExam && typeof getGradeColorByScore === 'function' ? getGradeColorByScore(st.overallScore) : (hasExam ? theme.color : '#38bdf8')} !important; text-shadow: none !important;` : ''}">${(isKing || isQueen) ? `<span class="leaderboard-avatar-crown" title="${isKing ? 'Batch King' : 'Batch Queen'}">${getSvgIcon('crown', 12)}</span>` : ''}${renderSmartStudentName(rawClean, { prefix: titlePrefix })}</span>
+                    <span class="leaderboard-student-name ${isMe ? 'is-current-user' : ''}" style="${isMe ? `color:${hasExam && typeof getGradeColorByScore === 'function' ? getGradeColorByScore(st.overallScore) : (hasExam ? theme.color : '#38bdf8')} !important; text-shadow: none !important;` : ''}">${(isKing || isQueen) ? `<span class="leaderboard-avatar-crown" title="${isKing ? 'Batch King' : 'Batch Queen'}">${getSvgIcon('crown', 12)}</span>` : ''}${renderSmartStudentName(rawClean, { prefix: titlePrefix, nickname: st.nickname || '' })}</span>
                   </div>
 
                 </div>

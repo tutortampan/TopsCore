@@ -164,7 +164,7 @@ console.log('  ✅ Pillar 12 Passed: Super-Header & Sub-Header Exact Group Color
 console.log('▶ Checking Pillar 13: Zero False-Red & Code-After-Numbering Sequence Invariant...');
 const freshStudentMgmtJs = fs.readFileSync(path.join(rootDir, 'js', 'admin', 'student-management.js'), 'utf-8');
 assert(!freshStudentMgmtJs.includes("const titleText = isM ? 'Mister' : (isF ? 'Miss'"), 'student-management.js must not render Mister / Miss in master table');
-assert(freshStudentMgmtJs.includes("const titleText = isM ? 'Male' : (isF ? 'Female'"), 'student-management.js must render Male / Female demographic');
+assert(freshStudentMgmtJs.includes("const titleText = isM ? 'M' : (isF ? 'F'"), 'student-management.js must render M / F demographic');
 assert(freshStudentMgmtJs.includes("const isPending = grd === '—' || !row.overallColor;"), 'student-management.js must check isPending for overall grade circle');
 assert(freshStudentMgmtJs.includes("const color = isPending ? '#64748b' : row.overallColor;"), 'student-management.js must enforce slate #64748b on pending grades');
 
