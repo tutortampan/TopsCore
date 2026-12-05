@@ -8123,16 +8123,16 @@ table td .grade-circle.grade-circle-s,
   --theme-text: #0f172a;
 }
 
-/* Base Title Area (60px, Left-aligned, Smooth Gradient, Left Accent Bar) */
+/* Base Title Area (40px for 1-line, Left-aligned, Smooth Gradient, Left Accent Bar) */
 .title-area,
 .title-panel,
 .modal-header,
 .modal-header-bordered,
 .modal-title-bar {
   position: relative !important;
-  height: 60px !important;
-  min-height: 60px !important;
-  max-height: 60px !important;
+  height: 40px !important;
+  min-height: 40px !important;
+  max-height: 40px !important;
   box-sizing: border-box !important;
   display: flex !important;
   align-items: center !important;
@@ -8144,6 +8144,17 @@ table td .grade-circle.grade-circle-s,
   border-left: 4px solid var(--theme-hex, #38bdf8) !important;
   background: linear-gradient(90deg, rgba(var(--theme-rgb, 56, 189, 248), 0.38) 0%, rgba(var(--theme-rgb, 56, 189, 248), 0.12) 55%, rgba(15, 23, 42, 0.95) 100%) !important;
   flex-shrink: 0 !important;
+}
+
+/* Dual-Line Title Area (60px when 2 lines of text) */
+.title-area.dual-line,
+.title-panel.dual-line,
+.modal-header.dual-line,
+.modal-header-bordered.dual-line,
+.modal-title-bar.dual-line {
+  height: 60px !important;
+  min-height: 60px !important;
+  max-height: 60px !important;
 }
 
 /* Domain-Themed Modal & Wizard Synchronization (Zero Color Deviation) */

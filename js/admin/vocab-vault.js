@@ -332,11 +332,11 @@ function _renderVaultGrid(area, words, topics, mode = 'single_words') {
 
     const rightHtml = `
       <div style="display: flex; align-items: center; gap: 6px;">
-        <button type="button" class="btn btn-sm" id="btn-toggle-vault-grid-edit-mode" style="${editBtnStyle}" title="Toggle Inline Edit Mode (Excel Gridlines)">${editBtnLabel}</button>
         <button class="btn btn-secondary btn-sm" id="btn-sync-vault-tests" style="height:30px; font-size: 12px; padding:0 8px; font-weight:700; background:rgba(149,255,0,0.12); border:1px solid rgba(149,255,0,0.35); color:var(--quad-c, #95ff00); border-radius:4px; cursor:pointer; display:inline-flex; align-items:center; gap:4px;" title="Synchronize test shells with latest Vocabulary Vault topics and themes">${getSvgIcon('refresh', 14)} Sync Tests</button>
         <button class="btn btn-secondary btn-sm" id="btn-import-vault" style="height:30px; font-size: 12px; padding:0 8px; font-weight:600; background:rgba(30,41,59,0.85); border:1px solid rgba(255,255,255,0.15); color:var(--admin-text-main, #f8fafc); border-radius:4px; cursor:pointer; display:inline-flex; align-items:center; gap:4px;">${getSvgIcon('upload', 14)} Import</button>
         <button class="btn btn-secondary btn-sm" id="btn-export-vault" style="height:30px; font-size: 12px; padding:0 8px; font-weight:600; background:rgba(30,41,59,0.85); border:1px solid rgba(255,255,255,0.15); color:var(--admin-text-main, #f8fafc); border-radius:4px; cursor:pointer; display:inline-flex; align-items:center; gap:4px;">${getSvgIcon('download', 14)} Export</button>
         <button class="btn btn-secondary btn-sm" id="btn-check-duplicates" style="height:30px; font-size: 12px; padding:0 8px; font-weight:600; background:rgba(30,41,59,0.85); border:1px solid rgba(255,255,255,0.15); color:#38bdf8; border-radius:4px; cursor:pointer; display:inline-flex; align-items:center; gap:4px;">${getSvgIcon('search', 14)} Dups</button>
+        <button type="button" class="btn btn-sm" id="btn-toggle-vault-grid-edit-mode" style="${editBtnStyle}" title="Toggle Inline Edit Mode (Excel Gridlines)">${editBtnLabel}</button>
       </div>
     `;
 
@@ -2111,9 +2111,9 @@ function _renderThemeManagerTab(area, words, topics, meta = {}) {
 
     const rightHtml = `
       <div style="display: flex; align-items: center; gap: 8px;">
-        <button type="button" class="btn btn-sm" id="btn-toggle-theme-edit-mode" style="${editBtnStyle}" title="Toggle Inline Edit Mode (Excel Gridlines)">${editBtnLabel}</button>
         <button class="btn btn-secondary btn-sm" id="btn-theme-sync-tests" style="height: 30px; font-size: 12px; padding: 0 10px; font-weight: 700; background: rgba(149,255,0,0.12); border: 1px solid rgba(149,255,0,0.35); color: var(--quad-c, #95ff00); border-radius: 4px; cursor: pointer; display: inline-flex; align-items: center; gap: 5px;" title="Synchronize all test shells with latest Theme Manager hierarchy">${getSvgIcon('refresh', 14)} Sync Tests</button>
         <button class="btn btn-secondary btn-sm edit-mode-only" id="btn-theme-bottom-merge" style="height: 30px; font-size: 12px; padding: 0 10px; font-weight: 600; background: rgba(30,41,59,0.85); border: 1px solid rgba(255,255,255,0.15); color: #38bdf8; border-radius: 4px; cursor: pointer; display: inline-flex; align-items: center; gap: 5px;" title="Merge Similar Topics">${getSvgIcon('zap', 14)} Merge Topics</button>
+        <button type="button" class="btn btn-sm" id="btn-toggle-theme-edit-mode" style="${editBtnStyle}" title="Toggle Inline Edit Mode (Excel Gridlines)">${editBtnLabel}</button>
       </div>
     `;
     window.setBottomInfobar(leftHtml, rightHtml);

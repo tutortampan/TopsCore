@@ -3874,8 +3874,8 @@ export async function renderStudents(area, options = {}) {
 
     backdrop.innerHTML = `
       <div class="student-dossier-dialog" style="max-width: 860px; width: 94vw; max-height: 94vh;">
-        <!-- Standardized 60px Title Area (§1.5.1 Centered Title & Zero Subtitle Clutter Invariant) -->
-        <div class="modal-header title-area dossier-modal-toolbar" style="height: 60px !important; min-height: 60px !important; max-height: 60px !important; padding: 0 20px !important; border-bottom: 1.5px solid rgba(255, 255, 255, 0.16) !important; display: flex !important; align-items: center !important; justify-content: space-between !important; background: #1E293B !important; box-sizing: border-box !important; flex-shrink: 0 !important; margin: 0 !important;">
+        <!-- Standardized 40px Title Area (§1.5.1 Centered Title & Zero Subtitle Clutter Invariant) -->
+        <div class="modal-header title-area dossier-modal-toolbar" style="height: 40px !important; min-height: 40px !important; max-height: 40px !important; padding: 0 20px !important; border-bottom: 1.5px solid rgba(255, 255, 255, 0.16) !important; display: flex !important; align-items: center !important; justify-content: space-between !important; background: #1E293B !important; box-sizing: border-box !important; flex-shrink: 0 !important; margin: 0 !important;">
           <h3 class="modal-title" style="margin: 0 !important; font-family: var(--fm-font-display, 'Inter', sans-serif) !important; font-size: 16px !important; font-weight: 800 !important; color: #ffffff !important; line-height: 1 !important; letter-spacing: 0.05em !important; text-transform: uppercase !important;">
             STUDENT DOSSIER
           </h3>
@@ -8328,12 +8328,12 @@ window.openTransferBatchModal = async function(studentId) {
   overlay.innerHTML = `
     <div class="modal-box" style="background:var(--admin-bg-card, #0f172a);border:1.5px solid rgba(255,255,255,0.18);border-radius:12px;width:100%;max-width:480px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,0.9);padding:0 !important;box-sizing:border-box;">
 
-      <!-- 1. Header (Standardized Title Area 60px Solid Navy Banner per Invariant 1.5.1, Title Left + Icon Right) -->
-      <div class="modal-header title-area" style="height:60px;min-height:60px;max-height:60px;padding:0 20px;border-bottom:1.5px solid rgba(255,255,255,0.16);display:flex;justify-content:space-between;align-items:center;gap:10px;background:#1E293B;box-sizing:border-box;flex-shrink:0;">
+      <!-- 1. Header (Standardized Title Area 40px Solid Navy Banner per Invariant 1.5.1, Title Left + Icon Right) -->
+      <div class="modal-header title-area" style="height:40px;min-height:40px;max-height:40px;padding:0 20px;border-bottom:1.5px solid rgba(255,255,255,0.16);display:flex;justify-content:space-between;align-items:center;gap:10px;background:#1E293B;box-sizing:border-box;flex-shrink:0;">
         <h2 style="margin:0;font-family:var(--fm-font-display, 'Inter', sans-serif);font-size:16px;font-weight:800;color:#FFFFFF;line-height:1.2;letter-spacing:0.04em;text-transform:uppercase;">
           TRANSFER BATCH
         </h2>
-        <div style="width:36px;height:40px;border-radius:8px;background:rgba(56,189,248,0.14);border:1.5px solid rgba(56,189,248,0.3);display:flex;align-items:center;justify-content:center;color:#38bdf8;flex-shrink:0;">
+        <div style="width:30px;height:30px;border-radius:8px;background:rgba(56,189,248,0.14);border:1.5px solid rgba(56,189,248,0.3);display:flex;align-items:center;justify-content:center;color:#38bdf8;flex-shrink:0;">
           ${getSvgIcon('refresh', 18)}
         </div>
       </div>

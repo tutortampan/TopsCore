@@ -696,11 +696,11 @@ export async function renderAcademicGradebook({ container, currentClass, student
 
     const rightHtml = `
       <div style="display:flex; align-items:center; gap:8px;">
-        <button type="button" class="btn btn-sm ${_activeGradebookEditMode ? 'btn-primary' : 'btn-secondary'}" id="btn-toggle-gb-edit" style="height:30px; padding:0 10px; font-size: 12px; font-weight:600;">
-          ${_activeGradebookEditMode ? 'Finish Editing' : 'Toggle Edit Mode (M)'}
-        </button>
         <button type="button" class="btn btn-secondary btn-sm" id="btn-export-gb-csv" style="height:30px; padding:0 10px; font-size: 12px; font-weight:600;">
           ${getSvgIcon('download', 12)} Export CSV
+        </button>
+        <button type="button" class="btn btn-sm ${_activeGradebookEditMode ? 'btn-primary' : 'btn-secondary'}" id="btn-toggle-gb-edit" style="height:30px; padding:0 10px; font-size: 12px; font-weight:600;">
+          ${_activeGradebookEditMode ? 'Finish Editing' : 'Toggle Edit Mode (M)'}
         </button>
       </div>
     `;

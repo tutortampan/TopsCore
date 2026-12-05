@@ -1915,6 +1915,7 @@ if (typeof window !== 'undefined') {
             wordsAnswerType: (isVocab && wordsCount > 0) ? formatAnswerType(rawWordsAns, isVocab && _isDyn) : '—',
             phrasesAnswerType: (isVocab && phrasesCount > 0) ? formatAnswerType(rawPhrasesAns, isVocab && _isDyn) : '—',
             questionOrder: (String(r?.question_order || r?.payload?.question_order || 'random').toLowerCase() === 'sequential') ? 'Seq' : 'Random',
+            backtrackLocked: isExamTest ? Boolean(r?.payload?.no_backtrack ?? parsedClassSettings?.examNoBacktrack) : false,
             TestCategory,
             repetitions,
             isVocab,
@@ -2674,47 +2675,50 @@ if (typeof window !== 'undefined') {
             setBottomInfobar(leftHtml, rightHtml, '');
           } else if (activeTab === 'tests') {
             const isEditOn = document.body.classList.contains('global-edit-mode-on') || (typeof window.isGlobalEditModeActive === 'function' && window.isGlobalEditModeActive());
+            const neutralGhostStyle = 'height:30px !important; min-height:30px !important; max-height:30px !important; line-height:30px !important; padding:0 10px !important; font-size:12px !important; font-weight:700; border-radius:4px; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:6px; background:transparent; border:1px solid rgba(255,255,255,0.2); color:#cbd5e1; transition:all 0.15s ease;';
             const editBtnStyle = isEditOn
-              ? 'width: 140px; min-width: 140px; max-width: 140px; height: 30px; min-height: 30px; max-height: 30px; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; gap: 6px; font-size: 12px; font-weight: 700; white-space: nowrap; background: #38bdf8; border: 1px solid #38bdf8; color: #090d16; padding: 0 10px; cursor: pointer; border-radius: 4px; box-shadow: 0 0 10px rgba(56,189,248,0.45); transition: all 0.15s ease;'
-              : 'width: 140px; min-width: 140px; max-width: 140px; height: 30px; min-height: 30px; max-height: 30px; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; gap: 6px; font-size: 12px; font-weight: 700; white-space: nowrap; background: transparent; border: 1px solid #38bdf8; color: #38bdf8; padding: 0 10px; cursor: pointer; border-radius: 4px; transition: all 0.15s ease;';
+              ? 'height:30px !important; min-height:30px !important; max-height:30px !important; line-height:30px !important; padding:0 10px !important; font-size:12px !important; font-weight:700; border-radius:4px; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:6px; background:#38bdf8; border:1px solid #38bdf8; color:#090d16; box-shadow:0 0 10px rgba(56,189,248,0.45); transition:all 0.15s ease; white-space:nowrap;'
+              : `${neutralGhostStyle} white-space:nowrap;`;
             const editBtnLabel = isEditOn
               ? `${getSvgIcon('check-circle', 14)} Done Editing`
               : `${getSvgIcon('edit', 14)} Edit Mode`;
 
             const leftHtml = `
+              <div style="display:inline-flex; align-items:center; position:relative;">
+                <input type="text" id="class-tests-search-input" placeholder="Search tests..." autocomplete="off" style="height:30px; width:240px; padding:0 10px; font-size:12px; font-weight:600; background:rgba(15,23,42,0.75); border:1px solid rgba(255,255,255,0.18); border-radius:4px; color:#f8fafc; outline:none; box-sizing:border-box;" oninput="(function(q){const rows=document.querySelectorAll('#admin-content-area table tbody tr');const v=q.trim().toLowerCase();rows.forEach(r=>{r.style.display=(!v||r.textContent.toLowerCase().includes(v))?'':'none';});})(this.value)" />
+              </div>
+            `;
+            const centerHtml = `
               <div class="class-tests-summary-cluster" style="display:inline-flex; align-items:center; gap:10px; font-size:12px; color:var(--admin-text-muted, #94a3b8); font-weight:600;">
                 <span>Total Tests: <strong style="color:var(--admin-text-main, #f8fafc);">${classTests.length}</strong></span>
-                ${isEditOn ? '<span class="badge" style="background:rgba(56,189,248,0.18); color:#38bdf8; border:1px solid rgba(56,189,248,0.4); font-size: 12px; font-weight:700;">EDIT MODE ACTIVE</span>' : ''}
+                ${isEditOn ? '<span class="badge" style="background:rgba(56,189,248,0.18); color:#38bdf8; border:1px solid rgba(56,189,248,0.4); font-size: 12px; font-weight:700;">EDIT MODE</span>' : ''}
               </div>
             `;
             const safeClsId = escapeHtml(classId || cid || '');
             const safeClsName = escapeHtml(className || currentClass?.name || '').replace(/'/g, "\\'");
-            const testBuilderBtn = `<button type="button" class="btn btn-primary btn-sm" id="btn-class-hub-test-builder" onclick="window.handleOpenClassTestBuilder('${safeClsId}', '${safeClsName}')" style="height:30px !important; line-height:30px !important; padding:0 10px !important; font-size:12px !important; font-weight:800; border-radius:4px; cursor:pointer; display:inline-flex; align-items:center; gap:5px; background:var(--primary-tactical, #38bdf8); border:1px solid #38bdf8; color:#090d16;" title="Open Test Builder (Task, Exam, Quiz, Pre-Test, Try-Out)">${getSvgIcon('plus', 14)} Test Builder</button>`;
+            const editToggleBtn = `<button type="button" class="btn btn-sm" id="btn-class-tests-toggle-edit" onclick="window.toggleClassTestsEditMode()" style="${editBtnStyle}" title="Toggle Master Edit Mode (Inline Table Editing &amp; Delete)">${editBtnLabel}</button>`;
+            const testBuilderBtn = `<button type="button" class="btn btn-secondary btn-sm" id="btn-class-hub-test-builder" onclick="window.handleOpenClassTestBuilder('${safeClsId}', '${safeClsName}')" style="${neutralGhostStyle}" title="Open Test Builder (Task, Exam, Quiz, Pre-Test, Try-Out)">${getSvgIcon('plus', 14)} Test Builder</button>`;
             const rightHtml = isVocab ? `
-              <div class="class-tests-actions-cluster" style="display:inline-flex; align-items:center; gap:8px;">
-                <button type="button" class="btn btn-sm" id="btn-class-tests-toggle-edit" onclick="window.toggleClassTestsEditMode()" style="${editBtnStyle}" title="Toggle Master Edit Mode (Inline Table Editing &amp; Delete)">
-                  ${editBtnLabel}
-                </button>
-                ${testBuilderBtn}
-                <button type="button" class="btn btn-secondary btn-sm" id="btn-sync-class-tests" style="height:30px !important; line-height:30px !important; padding:0 10px !important; font-size:12px !important; font-weight:700; border-radius:4px; cursor:pointer;" title="Sync tests for this class with Vocabulary Vault themes &amp; topics">
+              <div class="class-tests-actions-cluster" style="display:inline-flex; align-items:center; gap:10px;">
+                <button type="button" class="btn btn-secondary btn-sm" id="btn-sync-class-tests" style="${neutralGhostStyle}" title="Sync tests for this class with Vocabulary Vault themes &amp; topics">
                   ${getSvgIcon('refresh', 14)} Sync Tests
                 </button>
-                <button type="button" class="btn btn-primary btn-sm" id="btn-open-generator-from-class" style="height:30px !important; line-height:30px !important; padding:0 10px !important; font-size:12px !important; font-weight:700; border-radius:4px; cursor:pointer; background:rgba(56,189,248,0.15); border:1.5px solid #38bdf8; color:#38bdf8;" title="Open Vocabulary System Master Matrix Studio">
+                <button type="button" class="btn btn-secondary btn-sm" id="btn-open-generator-from-class" style="${neutralGhostStyle}" title="Open Vocabulary System Master Matrix Studio">
                   ${getSvgIcon('settings', 14)} Vocabulary System
                 </button>
+                ${testBuilderBtn}
+                ${editToggleBtn}
               </div>
             ` : `
-              <div class="class-tests-actions-cluster" style="display:inline-flex; align-items:center; gap:8px;">
-                <button type="button" class="btn btn-sm" id="btn-class-tests-toggle-edit" onclick="window.toggleClassTestsEditMode()" style="${editBtnStyle}" title="Toggle Master Edit Mode (Inline Table Editing &amp; Delete)">
-                  ${editBtnLabel}
-                </button>
-                ${testBuilderBtn}
-                <button type="button" class="btn btn-secondary btn-sm" onclick="window.renderClassHub(document.getElementById('admin-content-area'))" style="height:30px !important; line-height:30px !important; padding:0 10px !important; font-size:12px !important; font-weight:700; border-radius:4px; cursor:pointer;" title="Refresh Class Tests">
+              <div class="class-tests-actions-cluster" style="display:inline-flex; align-items:center; gap:10px;">
+                <button type="button" class="btn btn-secondary btn-sm" onclick="window.renderClassHub(document.getElementById('admin-content-area'))" style="${neutralGhostStyle}" title="Refresh Class Tests">
                   ${getSvgIcon('refresh', 14)} Refresh Tests
                 </button>
+                ${testBuilderBtn}
+                ${editToggleBtn}
               </div>
             `;
-            setBottomInfobar(leftHtml, rightHtml);
+            setBottomInfobar(leftHtml, rightHtml, centerHtml);
           } else if (activeTab === 'test-sessions') {
             const leftHtml = `
               <div style="display:inline-flex; align-items:center; gap:8px; font-size:12px; color:var(--admin-text-muted, #94a3b8); font-weight:600;">
@@ -2961,7 +2965,7 @@ if (typeof window !== 'undefined') {
             ? (hasPhrasesInClass
                 ? [
                     { label: 'TEST IDENTITY', colSpan: 3, className: 'super-hdr super-hdr-divider' },
-                    { label: 'RULES & QUESTIONS', colSpan: 4, className: 'super-hdr super-hdr-divider' },
+                    { label: 'RULES & QUESTIONS', colSpan: 5, className: 'super-hdr super-hdr-divider' },
                     { label: 'WORDS', colSpan: 4, className: 'super-hdr super-hdr-divider', style: 'color:#38bdf8 !important;' },
                     { label: 'PHRASES', colSpan: 4, className: 'super-hdr super-hdr-divider', style: 'color:#c084fc !important;' },
                     { key: 'timeLimit', rowSpan: 2, className: 'super-hdr super-hdr-divider', style: 'border-left:none !important;' },
@@ -2969,13 +2973,13 @@ if (typeof window !== 'undefined') {
                   ]
                 : [
                     { label: 'TEST IDENTITY', colSpan: 3, className: 'super-hdr super-hdr-divider' },
-                    { label: 'RULES & QUESTIONS', colSpan: 4, className: 'super-hdr super-hdr-divider' },
+                    { label: 'RULES & QUESTIONS', colSpan: 5, className: 'super-hdr super-hdr-divider' },
                     { label: 'WORDS', colSpan: 4, className: 'super-hdr super-hdr-divider', style: 'color:#38bdf8 !important;' },
                     { label: 'CHAIN & STATUS', colSpan: 3, className: 'super-hdr' }
                   ])
             : [
                 { label: 'TEST IDENTITY', colSpan: 3, className: 'super-hdr super-hdr-divider' },
-                { label: 'RULES & QUESTIONS', colSpan: 4, className: 'super-hdr super-hdr-divider' },
+                { label: 'RULES & QUESTIONS', colSpan: 5, className: 'super-hdr super-hdr-divider' },
                 { key: 'timeLimit', rowSpan: 2, className: 'super-hdr super-hdr-divider', style: 'border-left:none !important;' },
                 { label: 'CHAIN & STATUS', colSpan: 3, className: 'super-hdr' }
               ];
@@ -3117,6 +3121,28 @@ if (typeof window !== 'undefined') {
                   }
                   const accessLabel = isRand ? 'Random' : 'Sequential';
                   return `<span style="font-size:12px; color:var(--clr-text-2); white-space:nowrap; font-weight:500;">${accessLabel}</span>`;
+                }
+              },
+              {
+                key: 'backtrackLocked',
+                label: 'BACKTRACK',
+                sortable: true,
+                width: '90px',
+                align: 'center',
+                render: (val, row) => {
+                  const isExam = String(row.TestCategory || row._raw?.test_type || '').toLowerCase().includes('exam') || String(row.title || '').toLowerCase().includes('exam');
+                  if (!isExam) {
+                    return `<span style="font-size:12px; color:#64748b; font-weight:600; white-space:nowrap;">Allowed</span>`;
+                  }
+                  const isLocked = row.backtrackLocked === true;
+                  const isEditOn = document.body.classList.contains('global-edit-mode-on') || (typeof window.isGlobalEditModeActive === 'function' && window.isGlobalEditModeActive());
+                  if (isEditOn) {
+                    return `<select class="form-control form-control-sm select-test-backtrack" data-test-id="${row.id}" style="height:20px !important; font-size:12px; font-weight:600; width:100%; background:var(--admin-surface-subtle, #0d1424); border:1px solid rgba(56,189,248,0.4); border-radius:4px; color:${isLocked ? '#facc15' : '#94a3b8'}; padding:0 4px; box-sizing:border-box;">
+                      <option value="false" ${!isLocked ? 'selected' : ''}>Allowed</option>
+                      <option value="true" ${isLocked ? 'selected' : ''}>Locked</option>
+                    </select>`;
+                  }
+                  return `<span style="font-size:12px; font-weight:700; white-space:nowrap; color:${isLocked ? '#facc15' : '#94a3b8'};">${isLocked ? 'Locked' : 'Allowed'}</span>`;
                 }
               },
               {
@@ -3533,6 +3559,35 @@ if (typeof window !== 'undefined') {
                   showToast('Failed to update question order: ' + err.message, 'error');
                 } finally {
                   orderSelect.disabled = false;
+                }
+                return;
+              }
+
+              // 5. Backtrack lock change (Allowed / Locked)
+              const backtrackSelect = e.target.closest('.select-test-backtrack');
+              if (backtrackSelect) {
+                const testId = backtrackSelect.dataset.testId;
+                const isLocked = backtrackSelect.value === 'true';
+                try {
+                  backtrackSelect.disabled = true;
+                  const testRecord = window._classHubRecords && window._classHubRecords[testId];
+                  const updatedPayload = {
+                    ...(testRecord?.payload || {}),
+                    no_backtrack: isLocked
+                  };
+                  await adminUpdate('tests', testId, { payload: updatedPayload });
+                  backtrackSelect.style.color = isLocked ? '#facc15' : '#94a3b8';
+                  const targetRow = testsGridData.find(t => t.id === testId);
+                  if (targetRow) targetRow.backtrackLocked = isLocked;
+                  if (testRecord) {
+                    testRecord.payload = updatedPayload;
+                  }
+                  showToast(`Exam backtrack set to ${isLocked ? 'LOCKED' : 'ALLOWED'}`, 'success');
+                } catch (err) {
+                  console.error(err);
+                  showToast('Failed to update backtrack setting: ' + err.message, 'error');
+                } finally {
+                  backtrackSelect.disabled = false;
                 }
                 return;
               }
@@ -7045,8 +7100,8 @@ if (typeof window !== 'undefined') {
 
           backdrop.innerHTML = `
             <div class="topic-attempts-dialog" style="max-width:820px; width:94vw; max-height:80vh; background:var(--admin-bg-card, #0f172a); border:1.5px solid rgba(255,255,255,0.16); border-radius:12px; display:flex; flex-direction:column; overflow:hidden; box-shadow:0 25px 60px -15px rgba(0,0,0,0.85);">
-              <!-- Standardized 60px Title Area (§1.5.1 Centered Title & Perimeter Border) -->
-              <div class="modal-header title-area" style="height:60px !important; min-height:60px !important; max-height:60px !important; padding:0 20px !important; border-bottom:1.5px solid rgba(255,255,255,0.16) !important; display:flex !important; align-items:center !important; justify-content:center !important; text-align:center !important; background:#1e293b !important; box-sizing:border-box !important; flex-shrink:0 !important; margin:0 !important;">
+              <!-- Standardized 40px Title Area (§1.5.1 Centered Title & Perimeter Border) -->
+              <div class="modal-header title-area" style="height:40px !important; min-height:40px !important; max-height:40px !important; padding:0 20px !important; border-bottom:1.5px solid rgba(255,255,255,0.16) !important; display:flex !important; align-items:center !important; justify-content:center !important; text-align:center !important; background:#1e293b !important; box-sizing:border-box !important; flex-shrink:0 !important; margin:0 !important;">
                 <div style="display:inline-flex; align-items:center; gap:10px;">
                   <span style="display:inline-block; width:10px; height:10px; border-radius:50%; background:${themeColor}; box-shadow:0 0 10px ${themeColor}; flex-shrink:0;"></span>
                   <h3 class="modal-title" style="margin:0 !important; font-family:var(--fm-font-display,'Inter',sans-serif) !important; font-size:16px !important; font-weight:800 !important; color:#ffffff !important; line-height:1 !important; letter-spacing:0.04em !important; text-transform:uppercase !important;">

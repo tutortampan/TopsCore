@@ -68,6 +68,11 @@ The admin workspace (`admin.html`) strictly enforces a single-screen `100vh` vie
 - **In-Panel 30px Button Invariant**: Buttons and form controls inside any panel (Sub Panel, toolbars, filter strips) strictly enforce **`30px`** height (`height: 30px !important; line-height: 28px !important; padding: 0 12px !important; font-size: 12px !important; border-radius: 4px !important;`), leaving exact 5px vertical margin.
 - **Workspace Containment**: Docked flush at bottom, reserved for action buttons, summary info, search, triage pills. Table footers (`tfoot`) live 100% inside `.table-wrap` and NEVER enter Sub Panel.
 - **Mandatory Sub Panel Edit Mode Button on All Table Pages**: On **EVERY workspace page or view containing a datagrid or table** (e.g. `#organization`, `#classes-hub`, `#students`, `#vocab-vault`, `#settings?tab=audit`, `#registration`, etc.), the 40px Sub Panel (`setBottomInfobar`) **MUST feature an authoritative 30px "Edit Mode" button** (`[Edit Mode]` / `[Done Editing]`). Clicking this button toggles Master Edit Mode (`window.toggleGlobalEditMode()`), activating inline Excel gridlines across the table. In-row buttons dedicated solely to "Edit" are strictly forbidden.
+- **Sub Panel Zone Placement Invariant (Left Search — Center Info — Right Actions / Edit Mode Always Rightmost)**:
+  - **Left (`leftHtml`)**: Search bar / filter controls (when present).
+  - **Center (`centerHtml`)**: General page info / summary counters (e.g., `Total Tests`, `Enrolled`, `Class Avg`, schedule status), when present.
+  - **Right (`rightHtml`)**: Action buttons, with the **`Edit Mode` button ALWAYS positioned at the far right (paling kanan)**.
+- **Uniform Neutral Standby Color for All Bottom Bar Buttons**: All action buttons inside `#admin-bottom-infobar` / `.workspace-lower-panel` MUST share a uniform neutral dark ghost outline in standby (`background: transparent; border: 1px solid rgba(255,255,255,0.2); color: #cbd5e1;`), highlighting only on hover or when an edit toggle is actively ON.
 
 ### 1.4 Centered Loading States & Canonical Component Invariant (Rule SSOT)
 - **Zero Corner-Drifting Rule**: All loading spinners, skeletons, and async messages strictly render centered horizontally and vertically (`display: flex !important; flex-direction: column !important; align-items: center !important; justify-content: center !important; width: 100% !important; height: 100% !important; flex: 1 1 0 !important; margin: auto !important;`). Spinners must NEVER drift into top-left or corners.
@@ -81,8 +86,11 @@ The admin workspace (`admin.html`) strictly enforces a single-screen `100vh` vie
   - **SIGN Area** (`.sign-area` / `.hazard-sign-area`): Dedicated visual hero status glyph container positioned specifically **UNDER the Title Area** (e.g. Incomplete Test Warning, Alert Windows).
     - **No Divider Rule**: The SIGN Area connects seamlessly into the body without an internal divider line (`border-bottom: none !important;`).
     - **50% Window Width Square Rule**: The icon container is strictly a **Square** scaled to **50% of the modal box width** (`width: 50% !important; aspect-ratio: 1 / 1 !important; border-radius: 20px !important;`), with a centered SVG icon scaled to 50–55% of the box, soft ambient glow, and high-contrast styling.
-- **1.5.1 Standardized 60px "Title Area" Height Invariant & Striking Semantic Backgrounds (SSOT)**:
-  - Official term **"Title Area"** (`.title-area` / `.modal-header`), height strictly baku **`60px`** (`height: 60px !important; min-height: 60px !important; max-height: 60px !important; flex-shrink: 0 !important;`) with prominent perimeter border `border-bottom: 1.5px solid rgba(255, 255, 255, 0.16) !important;`.
+- **1.5.1 Standardized "Title Area" Height Invariant (`40px` 1-Line / `60px` 2-Line) & Striking Semantic Backgrounds (SSOT)**:
+  - Official term **"Title Area"** (`.title-area` / `.modal-header`):
+    - **1 Baris Teks (Default)**: Height strictly baku **`40px`** (`height: 40px !important; min-height: 40px !important; max-height: 40px !important; flex-shrink: 0 !important;`).
+    - **2 Baris Teks (`.dual-line`)**: Height strictly baku **`60px`** (`height: 60px !important; min-height: 60px !important; max-height: 60px !important; flex-shrink: 0 !important;`).
+  - Both variants enforce prominent perimeter border `border-bottom: 1.5px solid rgba(255, 255, 255, 0.16) !important;`.
   - **Striking Semantic Area Background (Warna Aksen Terlihat Mencolok pada Kanvas Area)**:
     - Seluruh aksen warna tema/status **WAJIB diberikan ke bagian background AREANYA secara tegas dan mencolok** (bukan gradasi tipis transparan dan bukan pada font tulisannya) agar pengguna langsung mengenali tipe jendela secara instan:
       - 🔵 **Technical / Wizards / Config**: Tactical Cyan (`#0284c7` / `#0369a1`).
@@ -239,7 +247,7 @@ TopsCore LMS strictly governs typography through a pure Single-Font Architecture
 TopsCore LMS operates on a strict Dual-Scale Typography Architecture:
 1. **Primary Structural Scale (20px – 16px – 14px – 12px SSOT & Authoritative 3-Level Typographic System)**:
    - **Level 1 (20px)**: Major Page Header (`.page-title`, `.workspace-title`), Student Greeting.
-   - **Level 2 (16px)**: Title Area (Modal Header 60px), Modal/Card Titles (`.modal-title`, `.card-title`).
+   - **Level 2 (16px)**: Title Area (40px 1-line / 60px 2-line), Modal/Card Titles (`.modal-title`, `.card-title`).
    - **Level 2.5 (14px Specialized)**: Modal CTA 40px Buttons (`.modal-footer .btn`), Reading/Storytelling Passages, Standalone Dropdown/Selects, Lead Subtitles.
    - **Level 3 (12px Baseline)**: Table data cells (`td`), table headers (`th`), Toolbar/Sub Panel buttons (30px), badges, form inputs, toolbars, descriptions.
 2. **Secondary Functional Scale (30px & 40px Hero Metrics & Brand Hero Titles)**:

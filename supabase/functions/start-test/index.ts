@@ -908,8 +908,8 @@ Deno.serve(async (req) => {
           wordsPool.sort(() => Math.random() - 0.5);
           phrasesPool.sort(() => Math.random() - 0.5);
         } else {
-          wordsPool.sort((a: any, b: any) => (a.indonesian || "").localeCompare(b.indonesian || ""));
-          phrasesPool.sort((a: any, b: any) => (a.indonesian || "").localeCompare(b.indonesian || ""));
+          wordsPool.sort((a: any, b: any) => (a.english || "").localeCompare(b.english || ""));
+          phrasesPool.sort((a: any, b: any) => (a.english || "").localeCompare(b.english || ""));
         }
 
         const taggedWords = wordsPool.map((w: any) => ({ ...w, test_section: 'words', section_label: 'Part 1: Words' }));
@@ -926,7 +926,7 @@ Deno.serve(async (req) => {
         if (orderSetting === 'random') {
           vaultWords.sort(() => Math.random() - 0.5);
         } else {
-          vaultWords.sort((a: any, b: any) => (a.indonesian || "").localeCompare(b.indonesian || ""));
+          vaultWords.sort((a: any, b: any) => (a.english || "").localeCompare(b.english || ""));
         }
       }
 

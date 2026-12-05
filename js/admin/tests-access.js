@@ -268,6 +268,9 @@ export function buildClassThemesData(classTests = [], context = {}, selectedBatc
       let liveBatchId = null;
       let allowedStudentIds = [];
       let isRemedial = false;
+      let activeUnlockedAt = null;
+      let activeAutoCloseAt = null;
+      let activeAllocatedMinutes = null;
 
       if (isLive && activeSess) {
         const autoClose = new Date(activeSess.auto_close_at).getTime();
@@ -276,6 +279,9 @@ export function buildClassThemesData(classTests = [], context = {}, selectedBatc
         liveBatchName = context.batchMap?.[liveBatchId]?.name || activeSess.batch_name || 'Batch';
         allowedStudentIds = activeSess.allowed_student_ids || [];
         isRemedial = Boolean(isRemedialLive && !isNormalLive);
+        activeUnlockedAt = activeSess.unlocked_at || null;
+        activeAutoCloseAt = activeSess.auto_close_at || null;
+        activeAllocatedMinutes = Number(activeSess.allocated_minutes || 0) || null;
       }
 
       const themeObj = {
@@ -298,6 +304,9 @@ export function buildClassThemesData(classTests = [], context = {}, selectedBatc
         normalAllowedStudentIds,
         remedialAllowedStudentIds,
         remainingMinutes,
+        activeUnlockedAt,
+        activeAutoCloseAt,
+        activeAllocatedMinutes,
         liveBatchName,
         liveBatchId,
         allowedStudentIds,
@@ -398,6 +407,9 @@ export function buildClassThemesData(classTests = [], context = {}, selectedBatc
       let liveBatchId = null;
       let allowedStudentIds = [];
       let isRemedial = false;
+      let activeUnlockedAt = null;
+      let activeAutoCloseAt = null;
+      let activeAllocatedMinutes = null;
 
       if (isLive && activeSess) {
         const autoClose = new Date(activeSess.auto_close_at).getTime();
@@ -406,6 +418,9 @@ export function buildClassThemesData(classTests = [], context = {}, selectedBatc
         liveBatchName = context.batchMap?.[liveBatchId]?.name || activeSess.batch_name || 'Batch';
         allowedStudentIds = activeSess.allowed_student_ids || [];
         isRemedial = Boolean(isRemedialLive && !isNormalLive);
+        activeUnlockedAt = activeSess.unlocked_at || null;
+        activeAutoCloseAt = activeSess.auto_close_at || null;
+        activeAllocatedMinutes = Number(activeSess.allocated_minutes || 0) || null;
       }
 
       const tasks = classTests.filter(other => {
@@ -443,6 +458,9 @@ export function buildClassThemesData(classTests = [], context = {}, selectedBatc
         normalAllowedStudentIds,
         remedialAllowedStudentIds,
         remainingMinutes,
+        activeUnlockedAt,
+        activeAutoCloseAt,
+        activeAllocatedMinutes,
         liveBatchName,
         liveBatchId,
         allowedStudentIds,
@@ -582,7 +600,7 @@ function renderRegularAttendanceCard({
   }
 
   return `
-    <div class="theme-test-card-frame" style="height:280px !important; min-height:280px !important; max-height:280px !important; padding:0 !important; box-sizing:border-box !important; border:1px solid var(--admin-border-subtle, rgba(255,255,255,0.1)) !important; background:var(--admin-bg-card, #0f172a) !important; border-radius:10px !important; display:flex !important; flex-direction:column !important; justify-content:space-between !important; overflow:visible !important;">
+    <div class="theme-test-card-frame" style="height:350px !important; min-height:350px !important; max-height:350px !important; flex-shrink:0 !important; padding:0 !important; box-sizing:border-box !important; border:1px solid var(--admin-border-subtle, rgba(255,255,255,0.1)) !important; background:var(--admin-bg-card, #0f172a) !important; border-radius:10px !important; display:flex !important; flex-direction:column !important; justify-content:space-between !important; overflow:visible !important;">
       <div class="theme-test-card-inner" style="height:100% !important; display:flex !important; flex-direction:column !important; justify-content:space-between !important; background:transparent !important; border:none !important; padding:0 !important; gap:0 !important; overflow:visible !important;">
         ${topBlock}
         <div style="padding:0 10px 10px 10px; display:flex; flex-direction:column; gap:10px;">
@@ -792,6 +810,16 @@ function renderExamColumnStudentTable(theme, activeBatchStudents, context = {}, 
 
   const minPassScore = Number(theme?.examTest?.minimum_required_score || theme?.wordsTest?.minimum_required_score || theme?.examTest?.payload?.min_score || 60);
 
+  const isLiveSession = Boolean(theme?.isLive);
+  const enrolledLiveSet = new Set([
+    ...(theme?.normalAllowedStudentIds || []),
+    ...(theme?.remedialAllowedStudentIds || [])
+  ]);
+  const sessionTestIds = [theme?.examTest?.id, theme?.wordsTest?.id, theme?.phrasesTest?.id].filter(Boolean);
+  const unlockedAtMs = theme?.activeUnlockedAt ? new Date(theme.activeUnlockedAt).getTime() : 0;
+  const nowMs = Date.now();
+  const cardExamKey = getExamItemKey(theme, cardIdx);
+
   const items = (activeBatchStudents || []).map(student => {
     const nEval = normById.get(student.id);
     const rEval = remById.get(student.id);
@@ -800,13 +828,51 @@ function renderExamColumnStudentTable(theme, activeBatchStudents, context = {}, 
     const isPassed = !isNormal && nEval?.statusType === 'success';
     const bestStats = getBestStats(student.id);
     const rank = isNormal ? 0 : (isRemedial ? 1 : (isPassed ? 2 : 3));
+    const isEnrolledLive = isLiveSession && enrolledLiveSet.has(student.id);
 
     let statusText = 'Not Ready';
     let statusColor = 'var(--grade-e, #ff0000)';
     let tooltipText = nEval?.reason || nEval?.statusLabel || 'Prerequisites incomplete';
+    let liveSubRank = 9;
 
     let tasksDone = -1;
-    if (isNormal) {
+    let latestAtt = null;
+    let latestSt = '';
+    if (isEnrolledLive) {
+      const stuAtts = allAttempts
+        .filter(a => a.student_id === student.id && sessionTestIds.includes(a.test_id) && !a.deleted_at)
+        .sort((a, b) => new Date(b.started_at || b.created_at || 0).getTime() - new Date(a.started_at || a.created_at || 0).getTime());
+      latestAtt = stuAtts[0] || null;
+      latestSt = String(latestAtt?.status || '').toLowerCase();
+      const latestTimeMs = latestAtt ? new Date(latestAtt.submitted_at || latestAtt.started_at || latestAtt.created_at || 0).getTime() : 0;
+      const isFromCurrentSession = !unlockedAtMs || latestTimeMs >= (unlockedAtMs - 120000);
+
+      if (latestAtt && latestSt === 'in_progress') {
+        const lastActMs = new Date(latestAtt.updated_at || latestAtt.started_at || 0).getTime();
+        const inactiveMins = lastActMs > 0 ? Math.floor((nowMs - lastActMs) / 60000) : 0;
+        if (inactiveMins >= 3) {
+          statusText = `Inactive ${inactiveMins}m`;
+          statusColor = 'var(--grade-e, #ff0000)';
+          liveSubRank = 0;
+        } else {
+          statusText = 'In Progress';
+          statusColor = 'var(--grade-a, #00c000)';
+          liveSubRank = 1;
+        }
+        tooltipText = 'Currently taking live exam';
+      } else if (latestAtt && ['submitted', 'auto_submitted', 'evaluated', 'graded'].includes(latestSt) && isFromCurrentSession) {
+        const pct = Math.round(Number(latestAtt.effective_score ?? latestAtt.percentage ?? 0));
+        statusText = `Submitted (${pct}%)`;
+        statusColor = typeof getDynamicScoreColor === 'function' ? getDynamicScoreColor(pct, minPassScore) : 'var(--grade-a, #00c000)';
+        tooltipText = `Submitted this session (${pct}%)`;
+        liveSubRank = 3;
+      } else {
+        statusText = 'Not Started';
+        statusColor = 'var(--grade-c, #ffff00)';
+        tooltipText = 'Enrolled in live session — has not started yet';
+        liveSubRank = 2;
+      }
+    } else if (isNormal) {
       statusText = 'Eligible';
       statusColor = 'var(--grade-a, #00c000)';
       tooltipText = 'Eligible for Normal Exam';
@@ -832,14 +898,15 @@ function renderExamColumnStudentTable(theme, activeBatchStudents, context = {}, 
 
     const ptsVal = bestStats.pts !== null ? Number(bestStats.pts) : -1;
     const pctVal = bestStats.pct !== null ? Number(bestStats.pct) : -1;
-    // Tier 0: Has exam points/score -> Tier 1: Eligible -> Tier 2: Has task progress (Tasks 3/4 .. 0/4) -> Tier 3: Not Ready (alphabetical)
-    const sortTier = (ptsVal >= 0 || pctVal >= 0) ? 0 : (isNormal ? 1 : (tasksDone >= 0 ? 2 : 3));
+    // Tier -1 (Live Enrolled): Active/Inactive -> Not Started -> Submitted; Tier 0..3: Standby Eligibility
+    const sortTier = isEnrolledLive ? -1 : ((ptsVal >= 0 || pctVal >= 0) ? 0 : (isNormal ? 1 : (tasksDone >= 0 ? 2 : 3)));
 
-    const sortNumeric = (ptsVal >= 0) ? (10000 + ptsVal) : (pctVal >= 0 ? (10000 + pctVal) : (isNormal ? 5000 : (tasksDone >= 0 ? (1000 + tasksDone) : 0)));
+    const sortNumeric = isEnrolledLive ? (20000 - liveSubRank) : ((ptsVal >= 0) ? (10000 + ptsVal) : (pctVal >= 0 ? (10000 + pctVal) : (isNormal ? 5000 : (tasksDone >= 0 ? (1000 + tasksDone) : 0))));
 
-    return { student, rank, sortTier, ptsVal, pctVal, tasksDone, sortNumeric, statusText, statusColor, tooltipText };
+    return { student, rank, sortTier, liveSubRank, isEnrolledLive, latestAtt, latestSt, ptsVal, pctVal, tasksDone, sortNumeric, statusText, statusColor, tooltipText };
   }).sort((a, b) => {
     if (a.sortTier !== b.sortTier) return a.sortTier - b.sortTier;
+    if (a.sortTier === -1 && a.liveSubRank !== b.liveSubRank) return a.liveSubRank - b.liveSubRank;
     if (a.sortTier === 0) {
       if (b.ptsVal !== a.ptsVal) return b.ptsVal - a.ptsVal;
       if (b.pctVal !== a.pctVal) return b.pctVal - a.pctVal;
@@ -851,15 +918,29 @@ function renderExamColumnStudentTable(theme, activeBatchStudents, context = {}, 
   });
 
   const rowsHtml = items.length === 0
-    ? `<tr><td colspan="2" style="padding:20px; text-align:center; color:#64748b; font-size:12px;">No students in batch</td></tr>`
+    ? `<tr><td colspan="3" style="padding:20px; text-align:center; color:#64748b; font-size:12px;">No students in batch</td></tr>`
     : items.map(item => {
         const displayName = typeof window.renderSmartStudentName === 'function'
           ? window.renderSmartStudentName(item.student.name, { nickname: item.student.nickname || '', studentId: item.student.id })
           : escapeHtml(item.student.name);
+        let actionCellHtml = `<span style="color:#64748b;">—</span>`;
+        if (item.isEnrolledLive) {
+          const attId = item.latestAtt?.id || '';
+          const isSubmitted = ['submitted', 'auto_submitted', 'evaluated', 'graded'].includes(item.latestSt);
+          const timeBtnHtml = (attId && !isSubmitted)
+            ? `<button type="button" class="btn-inline-add-time" data-attempt-id="${escapeHtml(attId)}" data-student-name="${escapeHtml(item.student.name)}" title="Adjust Time (±mins) for ${escapeHtml(item.student.name)}" style="background:rgba(250,204,21,0.12); border:1px solid rgba(250,204,21,0.45); color:#facc15; border-radius:4px; padding:2px 6px; font-size:12px; font-weight:800; cursor:pointer; line-height:1.2;">&plusmn;Time</button>`
+            : '';
+          const reopenBtnHtml = (attId && isSubmitted)
+            ? `<button type="button" class="btn-inline-reopen-attempt" data-attempt-id="${escapeHtml(attId)}" data-student-name="${escapeHtml(item.student.name)}" title="Reopen Exam (+30m) for ${escapeHtml(item.student.name)}" style="background:rgba(56,189,248,0.12); border:1px solid rgba(56,189,248,0.45); color:#38bdf8; border-radius:4px; padding:2px 6px; font-size:12px; font-weight:800; cursor:pointer; line-height:1.2;">Reopen</button>`
+            : '';
+          const expelBtnHtml = `<button type="button" class="btn-inline-expel-student" data-student-id="${escapeHtml(item.student.id)}" data-student-name="${escapeHtml(item.student.name)}" data-theme="${escapeHtml(theme?.code || '')}" data-exam-key="${escapeHtml(cardExamKey)}" title="Expel ${escapeHtml(item.student.name)} from Exam" style="background:rgba(239,68,68,0.12); border:1px solid rgba(239,68,68,0.45); color:#ef4444; border-radius:4px; padding:2px 6px; font-size:12px; font-weight:800; cursor:pointer; line-height:1.2;">Expel</button>`;
+          actionCellHtml = `<div style="display:inline-flex; align-items:center; justify-content:center; gap:5px;">${timeBtnHtml}${reopenBtnHtml}${expelBtnHtml}</div>`;
+        }
         return `
           <tr style="height:30px; border-bottom:1px solid rgba(255,255,255,0.06);" title="${escapeHtml(item.student.name)} — ${escapeHtml(item.tooltipText)}">
             <td style="padding:0 10px; color:#ffffff; font-weight:700; font-size:12px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${displayName}</td>
-            <td data-sort-val="${item.sortNumeric}" style="padding:0 10px; text-align:right; color:${item.statusColor}; font-weight:800; font-size:12px; white-space:nowrap; font-variant-numeric:tabular-nums;">${escapeHtml(item.statusText)}</td>
+            <td data-sort-val="${item.sortNumeric}" style="padding:0 8px; text-align:right; color:${item.statusColor}; font-weight:800; font-size:12px; white-space:nowrap; font-variant-numeric:tabular-nums;">${escapeHtml(item.statusText)}</td>
+            <td style="padding:0 6px; text-align:center; white-space:nowrap;">${actionCellHtml}</td>
           </tr>
         `;
       }).join('');
@@ -870,7 +951,8 @@ function renderExamColumnStudentTable(theme, activeBatchStudents, context = {}, 
         <thead>
           <tr style="height: 40px;">
             <th style="padding: 0 10px; text-align: left; color: var(--admin-text-muted, #94a3b8); position: sticky; top: 0; background: var(--admin-header-bg, #1e293b); z-index: 5; font-size: 12px; font-weight: 800;">STUDENT NAME</th>
-            <th style="width: 140px; padding: 0 10px; text-align: right; color: var(--admin-text-muted, #94a3b8); position: sticky; top: 0; background: var(--admin-header-bg, #1e293b); z-index: 5; font-size: 12px; font-weight: 800;">STATUS</th>
+            <th style="width: 125px; padding: 0 8px; text-align: right; color: var(--admin-text-muted, #94a3b8); position: sticky; top: 0; background: var(--admin-header-bg, #1e293b); z-index: 5; font-size: 12px; font-weight: 800;">STATUS</th>
+            <th style="width: 125px; padding: 0 6px; text-align: center; color: var(--admin-text-muted, #94a3b8); position: sticky; top: 0; background: var(--admin-header-bg, #1e293b); z-index: 5; font-size: 12px; font-weight: 800;">ACTION</th>
           </tr>
         </thead>
         <tbody>
@@ -1288,8 +1370,8 @@ export async function renderClassTestSessions(container, context = {}) {
     <div id="modal-theme-open-session" class="modal-backdrop hidden" style="position:fixed; inset:0; background:rgba(0,0,0,0.8); display:flex; align-items:center; justify-content:center; z-index:9999; padding:10px;">
       <div class="modal-box" style="background:var(--admin-bg-card, #0f172a); border:1.5px solid rgba(255,255,255,0.18); border-radius:14px; width:100%; max-width:580px; max-height:90vh; height:700px; display:flex; flex-direction:column; overflow:hidden; box-shadow:0 24px 60px rgba(0,0,0,0.9); padding:0 !important;">
 
-        <!-- 1. Header (Standardized Title Area 60px Solid Navy Banner per Invariant 1.5.1, Centered ALL CAPS) -->
-        <div class="modal-header title-area" style="height:60px; min-height:60px; max-height:60px; padding:0 20px; border-bottom:1.5px solid rgba(255,255,255,0.16); display:flex; justify-content:center; align-items:center; background:#1E293B; box-sizing:border-box; flex-shrink:0; margin:0 !important;">
+        <!-- 1. Header (Standardized Title Area 40px Solid Navy Banner per Invariant 1.5.1, Centered ALL CAPS) -->
+        <div class="modal-header title-area" style="height:40px; min-height:40px; max-height:40px; padding:0 20px; border-bottom:1.5px solid rgba(255,255,255,0.16); display:flex; justify-content:center; align-items:center; background:#1E293B; box-sizing:border-box; flex-shrink:0; margin:0 !important;">
           <h2 id="open-modal-title" style="margin:0; font-family:var(--fm-font-display, 'Inter', sans-serif); font-size:16px; font-weight:800; color:#ffffff; line-height:1; letter-spacing:0.05em; text-transform:uppercase; text-align:center;">THEME A — WORKPLACE • EXAM SESSION</h2>
         </div>
 
@@ -1439,7 +1521,7 @@ export async function renderClassTestSessions(container, context = {}) {
     <!-- Modal 2: Add Late Arrival Students to Live Session (Window L3) -->
     <div id="modal-theme-add-late" class="modal-backdrop hidden" style="position:fixed; inset:0; background:rgba(0,0,0,0.85); display:flex; align-items:center; justify-content:center; z-index:9999; padding:20px;">
       <div class="modal-box card" style="background:var(--admin-bg-card, #0f172a); border:1.5px solid rgba(255,255,255,0.18); border-radius:12px; width:95vw; max-width:520px; height:560px; max-height:85vh; display:flex; flex-direction:column; overflow:hidden; box-shadow:0 24px 60px rgba(0,0,0,0.9);">
-        <!-- Standardized 60px Solid Navy Title Area (§1.5.1 Centered Title & Stacked Subtitle Invariant) -->
+        <!-- Standardized 60px Solid Navy Dual-Line Title Area (§1.5.1 Centered Title & Stacked Subtitle Invariant) -->
         <div class="title-area dual-line" style="position:relative; padding:0 20px; height:60px; min-height:60px; max-height:60px; border-bottom:1.5px solid rgba(255,255,255,0.12); display:flex; justify-content:center; align-items:center; background:#1E293B; box-sizing:border-box; flex-shrink:0;">
           <div style="display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; max-width:calc(100% - 40px); overflow:hidden;">
             <h3 id="late-modal-theme-title" style="margin:0; font-size:16px; font-weight:800; font-family:var(--fm-font-display, 'Inter', sans-serif); color:#ffffff; letter-spacing:0.04em; text-transform:uppercase; text-align:center; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
@@ -1527,7 +1609,7 @@ export async function renderClassTestSessions(container, context = {}) {
     <!-- Modal 3: Live Test Session Monitor & Student Controller (Window L2) -->
     <div id="modal-theme-live-monitor" class="modal-backdrop hidden" style="position:fixed; inset:0; background:rgba(0,0,0,0.85); display:flex; align-items:center; justify-content:center; z-index:9999; padding:20px;">
       <div class="modal-box card" style="background:var(--admin-bg-card, #0f172a); border:1.5px solid rgba(255,255,255,0.18); border-radius:12px; width:95vw; max-width:860px; max-height:85vh; display:flex; flex-direction:column; overflow:hidden; box-shadow:0 24px 60px rgba(0,0,0,0.9);">
-        <!-- Standardized 60px Solid Navy Title Area (§1.5.1 Centered Title & Stacked Subtitle Invariant) -->
+        <!-- Standardized 60px Solid Navy Dual-Line Title Area (§1.5.1 Centered Title & Stacked Subtitle Invariant) -->
         <div class="title-area dual-line" style="position:relative; padding:0 20px; height:60px; min-height:60px; max-height:60px; border-bottom:1.5px solid rgba(255,255,255,0.12); display:flex; justify-content:center; align-items:center; background:#1E293B; box-sizing:border-box; flex-shrink:0;">
           <div style="display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; max-width:calc(100% - 40px); overflow:hidden;">
             <span id="live-modal-theme-badge" style="display:none;"></span>
@@ -1575,7 +1657,7 @@ export async function renderClassTestSessions(container, context = {}) {
                 <col style="width:130px;">
                 <col style="width:90px;">
                 <col style="width:80px;">
-                <col style="width:55px;">
+                <col style="width:130px;">
               </colgroup>
               <thead>
                 <tr style="height:40px;">
@@ -1585,7 +1667,7 @@ export async function renderClassTestSessions(container, context = {}) {
                   <th class="sortable-th" data-sort-key="progress" style="padding:6px 6px; text-align:center; font-size:12px; font-weight:700; cursor:pointer;">DONE <span class="sort-icon" id="th-sort-progress"></span></th>
                   <th class="sortable-th" data-sort-key="score" style="padding:6px 6px; text-align:center; font-size:12px; font-weight:700; cursor:pointer;">RATE <span class="sort-icon" id="th-sort-score"></span></th>
                   <th class="sortable-th" data-sort-key="alarm" style="padding:6px 6px; text-align:center; font-size:12px; font-weight:700; cursor:pointer;">ALARM <span class="sort-icon" id="th-sort-alarm"></span></th>
-                  <th style="padding:6px 4px; text-align:center; font-size:12px; font-weight:700;">EXPEL</th>
+                  <th style="padding:6px 4px; text-align:center; font-size:12px; font-weight:700;">ACTION</th>
                 </tr>
               </thead>
               <tbody id="live-modal-table-body">
@@ -2102,20 +2184,27 @@ function renderThemeCard(theme, context, themesData = [], cardIdx = 0) {
   let pCount = 0;
 
   let perQuestionPaceStr = '';
+  let cardEffWPace = 0;
+  let cardEffPPace = 0;
+  let cardWCalcMins = 0;
+  let cardPCalcMins = 0;
+  let cardCalcTotalMins = 0;
   if (isNonVocab) {
     autoDur = theme.duration || examTest?.working_duration_minutes || 40;
     const pqSec = Number(examTest?.per_question_seconds || examTest?.payload?.per_question_seconds || 0);
     perQuestionPaceStr = pqSec > 0
       ? `${pqSec}s / question`
       : `~${Math.round((autoDur * 60) / Math.max(1, totalQ))}s / question`;
+    cardCalcTotalMins = autoDur;
   } else {
+    const clsCfg = context?.classTestSettings || {};
     const curModes = examTest?.payload?.test_session?.answering_modes || wordsTest?.payload?.test_session?.answering_modes || {};
-    const curMode = examTest?.payload?.test_session?.answering_mode || wordsTest?.payload?.test_session?.answering_mode || 'written';
-    const wordsAns = (curModes.words || curMode || 'written').toLowerCase();
-    const phrasesAns = (curModes.phrases || 'multiple_choice').toLowerCase();
+    const curMode = examTest?.payload?.test_session?.answering_mode || wordsTest?.payload?.test_session?.answering_mode || '';
+    const wordsAns = (curModes.words || curMode || examTest?.payload?.words_answer_type || examTest?.answer_type || clsCfg.wordsExamAnswer || 'written').toLowerCase();
+    const phrasesAns = (curModes.phrases || examTest?.payload?.phrases_answer_type || phrasesTest?.answer_type || clsCfg.phrasesExamAnswer || 'multiple_choice').toLowerCase();
 
-    const wPace = (wordsAns === 'written') ? 15 : 10;
-    const pPace = (phrasesAns === 'selection' || phrasesAns === 'multiple_choice') ? 10 : 20;
+    const wPace = Number(examTest?.payload?.words_pace_seconds || clsCfg.wordsExamPace || 0) || ((wordsAns === 'written') ? 15 : 10);
+    const pPace = Number(examTest?.payload?.phrases_pace_seconds || clsCfg.phrasesExamPace || 0) || ((phrasesAns === 'selection' || phrasesAns === 'multiple_choice' || phrasesAns === 'recognition') ? 10 : 20);
 
     if (hasExam) {
       if (liveBreakdown) {
@@ -2158,12 +2247,14 @@ function renderThemeCard(theme, context, themesData = [], cardIdx = 0) {
 
     const totalSeconds = (wCount * wPace) + (pCount * pPace);
     const primaryExam = examTest || wordsTest || phrasesTest;
-    const savedExamDur = primaryExam
-      ? Number(primaryExam.working_duration_minutes || primaryExam?.payload?.working_duration_minutes || 0)
-      : 0;
-    autoDur = totalSeconds > 0
-      ? Math.max(5, Math.ceil(totalSeconds / 60))
-      : (savedExamDur > 0 ? savedExamDur : 45);
+    const savedWordsDur = Number(primaryExam?.payload?.words_duration_minutes || primaryExam?.payload?.wordsDurationMinutes || 0);
+    const savedPhrasesDur = Number(primaryExam?.payload?.phrases_duration_minutes || primaryExam?.payload?.phrasesDurationMinutes || 0);
+    const savedExamDur = (savedWordsDur > 0 && pCount > 0 && savedPhrasesDur > 0)
+      ? (savedWordsDur + savedPhrasesDur)
+      : Number(primaryExam?.working_duration_minutes || primaryExam?.payload?.working_duration_minutes || 0);
+    autoDur = savedExamDur > 0
+      ? savedExamDur
+      : (totalSeconds > 0 ? Math.max(5, Math.ceil(totalSeconds / 60)) : 45);
 
     const effWPace = (isRemedialLive && !isNormalLive)
       ? (Number(context?.classTestSettings?.wordsRemedialPace) || 5)
@@ -2171,6 +2262,11 @@ function renderThemeCard(theme, context, themesData = [], cardIdx = 0) {
     const effPPace = (isRemedialLive && !isNormalLive)
       ? (Number(context?.classTestSettings?.phrasesRemedialPace) || 10)
       : pPace;
+    cardEffWPace = effWPace;
+    cardEffPPace = effPPace;
+    cardWCalcMins = wCount > 0 ? Math.max(1, Math.ceil((wCount * effWPace) / 60)) : 0;
+    cardPCalcMins = pCount > 0 ? Math.max(1, Math.ceil((pCount * effPPace) / 60)) : 0;
+    cardCalcTotalMins = cardWCalcMins + cardPCalcMins;
     perQuestionPaceStr = pCount > 0
       ? `Words: ${effWPace}s/Q, Phrases: ${effPPace}s/Q`
       : `${effWPace}s / question`;
@@ -2196,15 +2292,15 @@ function renderThemeCard(theme, context, themesData = [], cardIdx = 0) {
   const normalEnrolled = normalAllowedStudentIds.length;
   const remedialEnrolled = remedialAllowedStudentIds.length;
 
-  // Top Group: Canonical 60px .title-area (100% identical to Wizards, Windows & Popups per §1.5.1)
+  // Top Group: Canonical 40px .title-area (100% identical to Wizards, Windows & Popups per §1.5.1)
   const topBlock = `
     <div style="display: flex; flex-direction: column;">
-      <!-- Line 1: Canonical 60px Title Area (Zero Pill, 16px Inter 800 ALL CAPS, Left-Aligned + Icon) -->
+      <!-- Line 1: Canonical 40px Title Area (Zero Pill, 16px Inter 800 ALL CAPS, Left-Aligned + Icon) -->
       <div class="title-area title-area-board" style="border-radius: 9px 9px 0 0 !important; padding: 0 10px !important;">
         <div class="title-left-group" style="min-width: 0; flex: 1;">
           <div class="title-icon-box">${getSvgIcon('zap', 16)}</div>
-          <h3 class="title-text" style="margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="EX-${resolvedIdx + 1}: ${isNonVocab ? escapeHtml(name) : `${code} - ${escapeHtml(name)}`}">
-            EX-${resolvedIdx + 1}: ${isNonVocab ? escapeHtml(name) : escapeHtml(name)}
+          <h3 class="title-text" style="margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="Exam ${resolvedIdx + 1} - ${isNonVocab ? escapeHtml(name) : `${code} - ${escapeHtml(name)}`}">
+            EXAM ${resolvedIdx + 1} - ${escapeHtml(name)}
           </h3>
         </div>
       </div>
@@ -2227,64 +2323,77 @@ function renderThemeCard(theme, context, themesData = [], cardIdx = 0) {
           </span>
         </div>
 
-        <!-- Line 3: Standard 12px Metadata Box -->
+        <!-- Line 3: Standard 12px Metadata Box (Unified 6-Row Height in Idle & Active) -->
         <div style="background: var(--admin-surface-subtle, rgba(0, 0, 0, 0.35)); border: 1px solid var(--admin-border-subtle, rgba(255, 255, 255, 0.06)); border-radius: 6px; padding: 6px 10px; display: flex; flex-direction: column; gap: 4px; line-height: 1.4;">
           <div style="display: flex; justify-content: space-between; align-items: center; font-size: 12px;">
-            <span style="color: var(--admin-text-muted, #94a3b8); font-weight: 500;">${isLive ? 'Remaining Time:' : 'Default Duration:'}</span>
-            <span ${isLive ? `data-card-remaining-value="${code}" data-card-autoclose="${escapeHtml(normalAutoCloseAt || remedialAutoCloseAt || '')}"` : ''} style="color: ${isLive ? (remainingMinutes <= 5 ? 'var(--grade-e, #ff0000)' : (isRemedial ? 'var(--grade-c, #ffff00)' : 'var(--grade-a, #00c000)')) : 'var(--admin-text-main, #ffffff)'}; font-weight: 700; font-variant-numeric: tabular-nums;">${isLive ? `${remainingMinutes} mins` : `${autoDur} mins`}</span>
+            <span style="color: var(--admin-text-muted, #94a3b8); font-weight: 500;">Question Count:</span>
+            <span style="color: var(--admin-text-main, #ffffff); font-weight: 700; font-variant-numeric: tabular-nums;">${isNonVocab ? questionCountStr : (hasExam ? examQ : (wCount + pCount))}</span>
+          </div>
+          ${!isNonVocab ? (() => {
+            const fmtDur = (m) => {
+              const total = Math.max(0, Math.round(Number(m) || 0));
+              if (total < 60) return `${total} mins`;
+              const h = Math.floor(total / 60);
+              const rem = total % 60;
+              return rem > 0 ? `${h}h ${rem}m` : `${h}h`;
+            };
+            return `
+          <div style="display: flex; justify-content: space-between; align-items: center; font-size: 12px;">
+            <span style="color: var(--admin-text-muted, #94a3b8); font-weight: 500;">Words:</span>
+            <span style="color: var(--cyan-adaptive, #38bdf8); font-weight: 700; font-variant-numeric: tabular-nums;">${cardEffWPace}s/Q &times; ${wCount} = ${fmtDur(cardWCalcMins)}</span>
           </div>
           <div style="display: flex; justify-content: space-between; align-items: center; font-size: 12px;">
-            <span style="color: var(--admin-text-muted, #94a3b8); font-weight: 500;">Question Count:</span>
-            <span style="color: var(--admin-text-main, #ffffff); font-weight: 700; font-variant-numeric: tabular-nums;">${questionCountStr}</span>
+            <span style="color: var(--admin-text-muted, #94a3b8); font-weight: 500;">Phrases:</span>
+            <span style="color: var(--cyan-adaptive, #38bdf8); font-weight: 700; font-variant-numeric: tabular-nums;">${pCount > 0 ? `${cardEffPPace}s/Q &times; ${pCount} = ${fmtDur(cardPCalcMins)}` : '—'}</span>
           </div>
+          `;
+          })() : `
           <div style="display: flex; justify-content: space-between; align-items: center; font-size: 12px;">
             <span style="color: var(--admin-text-muted, #94a3b8); font-weight: 500;">Time / Question:</span>
             <span style="color: var(--cyan-adaptive, #38bdf8); font-weight: 700; font-variant-numeric: tabular-nums;">${perQuestionPaceStr}</span>
+          </div>
+          `}
+          <div style="display: flex; justify-content: space-between; align-items: center; font-size: 12px;">
+            <span style="color: var(--admin-text-muted, #94a3b8); font-weight: 500;">Exam Duration:</span>
+            <span style="color: var(--admin-text-main, #ffffff); font-weight: 700; font-variant-numeric: tabular-nums;">${(() => {
+              const total = Math.max(0, Math.round(Number(isLive ? (theme.activeAllocatedMinutes || autoDur) : autoDur) || 0));
+              if (total < 60) return `${total} mins`;
+              const h = Math.floor(total / 60);
+              const rem = total % 60;
+              return rem > 0 ? `${h}h ${rem}m` : `${h}h`;
+            })()}</span>
+          </div>
+          <div style="display: flex; justify-content: space-between; align-items: center; font-size: 12px;">
+            <span style="color: var(--admin-text-muted, #94a3b8); font-weight: 500;">Schedule:</span>
+            <span style="color: var(--admin-text-main, #ffffff); font-weight: 700; font-variant-numeric: tabular-nums;">${isLive ? (() => {
+              const fmtHm = (iso) => {
+                if (!iso) return '—';
+                const d = new Date(iso);
+                if (isNaN(d.getTime())) return '—';
+                return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+              };
+              return `${fmtHm(theme.activeUnlockedAt)} – ${fmtHm(theme.activeAutoCloseAt || normalAutoCloseAt || remedialAutoCloseAt)}`;
+            })() : '—'}</span>
+          </div>
+          <div style="display: flex; justify-content: space-between; align-items: center; font-size: 12px;">
+            <span style="color: var(--admin-text-muted, #94a3b8); font-weight: 500;">Remaining Time:</span>
+            <span ${isLive ? `data-card-remaining-value="${code}" data-card-autoclose="${escapeHtml(normalAutoCloseAt || remedialAutoCloseAt || '')}"` : ''} style="color: ${isLive ? (remainingMinutes <= 5 ? 'var(--grade-e, #ff0000)' : (isRemedial ? 'var(--grade-c, #ffff00)' : 'var(--grade-a, #00c000)')) : 'var(--admin-text-muted, #94a3b8)'}; font-weight: 700; font-variant-numeric: tabular-nums;">${isLive ? (() => {
+              const total = Math.max(0, Math.round(Number(remainingMinutes) || 0));
+              if (total < 60) return `${total} mins`;
+              const h = Math.floor(total / 60);
+              const rem = total % 60;
+              return rem > 0 ? `${h}h ${rem}m` : `${h}h`;
+            })() : '—'}</span>
           </div>
         </div>
       </div>
     </div>
   `;
 
-  // Row 2: Primary Action Row (Supports Dual-Slot Normal + Remedial Simultaneously)
+  // Row 2: Primary Action Row (Hidden when LIVE — live status & actions are in the table below)
   let row2Content = '';
   const halfBtnStyle = 'flex: 1 1 0 !important; width: auto !important; min-width: 0 !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;';
-  if (isNormalLive && isRemedialLive) {
-    row2Content = `
-      <div class="card-block-row-buttons" style="display:flex; gap:10px;">
-        <button type="button" class="btn btn-wireframe-live-view btn-theme-live-monitor" data-theme="${code}" data-exam-key="${escapeHtml(examKey)}" data-mode="normal" style="${halfBtnStyle}" title="Monitor Live Normal Session">
-          LIVE NORMAL (${normalEnrolled})
-        </button>
-        <button type="button" class="btn btn-wireframe-remidi btn-theme-live-monitor" data-theme="${code}" data-exam-key="${escapeHtml(examKey)}" data-mode="remedial" style="${halfBtnStyle}" title="Monitor Live Remedial Session">
-          LIVE REMEDI (${remedialEnrolled})
-        </button>
-      </div>
-    `;
-  } else if (isNormalLive) {
-    row2Content = `
-      <div class="card-block-row-buttons" style="display:flex; gap:10px;">
-        <button type="button" class="btn btn-wireframe-live-view btn-theme-live-monitor" data-theme="${code}" data-exam-key="${escapeHtml(examKey)}" data-mode="normal" style="${halfBtnStyle}">
-          LIVE VIEW (${normalEnrolled})
-        </button>
-        ${eligibleRemedialCount > 0 ? `
-          <button type="button" class="btn btn-wireframe-remidi btn-theme-open-session" data-theme="${code}" data-exam-key="${escapeHtml(examKey)}" data-mode="remedial" style="${halfBtnStyle}" title="Open Remedial Session Simultaneously (Max 60%)">
-            REMEDI (${eligibleRemedialCount})
-          </button>
-        ` : ''}
-      </div>
-    `;
-  } else if (isRemedialLive) {
-    row2Content = `
-      <div class="card-block-row-buttons" style="display:flex; gap:10px;">
-        <button type="button" class="btn btn-wireframe-normal ${eligibleNormalCount === 0 ? 'btn-dimmed' : ''} btn-theme-open-session" data-theme="${code}" data-exam-key="${escapeHtml(examKey)}" data-mode="normal" style="${halfBtnStyle}" title="Open Normal Session Simultaneously" ${eligibleNormalCount === 0 ? 'disabled' : ''}>
-          NORMAL (${eligibleNormalCount})
-        </button>
-        <button type="button" class="btn btn-wireframe-remidi btn-theme-live-monitor" data-theme="${code}" data-exam-key="${escapeHtml(examKey)}" data-mode="remedial" style="${halfBtnStyle}">
-          LIVE REMEDI (${remedialEnrolled})
-        </button>
-      </div>
-    `;
-  } else {
+  if (!isLive) {
     row2Content = `
       <div class="card-block-row-buttons" style="display:flex; gap:10px;">
         <button type="button" class="btn btn-wireframe-normal btn-theme-open-session" data-theme="${code}" data-exam-key="${escapeHtml(examKey)}" data-mode="normal" style="${halfBtnStyle}" title="Open Normal Session (Full Score) - ${eligibleNormalCount} Eligible">
@@ -2406,21 +2515,16 @@ function renderThemeCard(theme, context, themesData = [], cardIdx = 0) {
       </div>
     `;
   } else {
-    row3Content = `
-      <div class="box-wireframe-standby">
-        STANDBY &bull; AWAITING UNLOCK
-      </div>
-    `;
+    row3Content = '';
   }
 
+  const cardActionRows = [row2Content, row3Content].filter(Boolean).join('');
+
   return `
-    <div class="theme-test-card-frame" style="height:280px !important; min-height:280px !important; max-height:280px !important; padding:0 !important; box-sizing:border-box !important; border:1px solid var(--admin-border-subtle, rgba(255,255,255,0.1)) !important; background:var(--admin-bg-card, #0f172a) !important; border-radius:10px !important; display:flex !important; flex-direction:column !important; justify-content:space-between !important; overflow:visible !important;">
+    <div class="theme-test-card-frame" style="height:300px !important; min-height:300px !important; max-height:300px !important; flex-shrink:0 !important; padding:0 !important; box-sizing:border-box !important; border:1px solid var(--admin-border-subtle, rgba(255,255,255,0.1)) !important; background:var(--admin-bg-card, #0f172a) !important; border-radius:10px !important; display:flex !important; flex-direction:column !important; justify-content:space-between !important; overflow:visible !important;">
       <div class="theme-test-card-inner" style="height:100% !important; display:flex !important; flex-direction:column !important; justify-content:space-between !important; background:transparent !important; border:none !important; padding:0 !important; gap:0 !important; overflow:visible !important;">
         ${topBlock}
-        <div style="padding:0 10px 10px 10px; display:flex; flex-direction:column; gap:10px;">
-          ${row2Content}
-          ${row3Content}
-        </div>
+        ${cardActionRows ? `<div style="padding:0 10px 10px 10px; display:flex; flex-direction:column; gap:10px;">${cardActionRows}</div>` : ''}
       </div>
     </div>
   `;
@@ -2477,22 +2581,85 @@ function bindThemeCardEvents(cardRoot, container, themesData, context) {
     });
   });
 
-  // 3b. Live Monitor Triggers
-  cardRoot.querySelectorAll('.btn-theme-live-monitor').forEach(btn => {
+  // 3b. Inline Expel Triggers (directly in the per-exam student table below each card)
+  cardRoot.querySelectorAll('.btn-inline-expel-student').forEach(btn => {
     btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const studentId = e.currentTarget.getAttribute('data-student-id');
+      const studentName = e.currentTarget.getAttribute('data-student-name') || 'Student';
       const theme = findThemeByEventTarget(e.currentTarget, themesData);
-      if (!theme) return;
-      const modeAttr = e.currentTarget.getAttribute('data-mode');
-      const targetTheme = modeAttr
-        ? {
-            ...theme,
-            isRemedial: modeAttr === 'remedial',
-            allowedStudentIds: modeAttr === 'remedial' ? (theme.remedialAllowedStudentIds || theme.allowedStudentIds) : (theme.normalAllowedStudentIds || theme.allowedStudentIds),
-            remainingMinutes: modeAttr === 'remedial' ? (theme.remedialRemainingMinutes || theme.remainingMinutes) : (theme.normalRemainingMinutes || theme.remainingMinutes)
-          }
-        : theme;
+      if (!theme || !studentId) return;
+      openKickConfirmationModal(container, studentId, studentName, theme, async () => {
+        invalidateClassHubCache(context);
+        if (window.renderClassHub) {
+          window.renderClassHub(document.getElementById('admin-content-area'));
+        }
+      });
+    });
+  });
 
-      openThemeLiveMonitorModal(container, targetTheme, context);
+  // 3b-inline. Inline ±Time & Reopen Triggers (directly in the per-exam student table)
+  cardRoot.querySelectorAll('.btn-inline-add-time').forEach(btn => {
+    btn.addEventListener('click', async (e) => {
+      e.stopPropagation();
+      const attemptId = e.currentTarget.getAttribute('data-attempt-id');
+      const studentName = e.currentTarget.getAttribute('data-student-name') || 'Student';
+      if (!attemptId) return;
+
+      const input = prompt(
+        `Adjust remaining time for ${studentName}:\n` +
+        `• Enter a positive number to extend (e.g. 10 or +10)\n` +
+        `• Enter a negative number to reduce (e.g. -5)\n` +
+        `Allowed range: -180 to +180 minutes (cannot be 0).`,
+        '10'
+      );
+      if (input === null) return;
+      const mins = parseInt(input.trim(), 10);
+      if (isNaN(mins) || mins === 0 || mins < -180 || mins > 180) {
+        showToast('Invalid minutes (enter a number between -180 and +180, non-zero)', 'warning');
+        return;
+      }
+
+      const actionText = mins > 0 ? `extended by +${mins} minutes` : `reduced by ${Math.abs(mins)} minutes`;
+      showLoading();
+      try {
+        await extendIndividualAttemptTime(attemptId, mins);
+        showToast(`Time for ${studentName} successfully ${actionText}!`, 'success');
+        invalidateClassHubCache(context);
+        if (window.renderClassHub) {
+          window.renderClassHub(document.getElementById('admin-content-area'));
+        }
+      } catch (err) {
+        showToast('Failed to adjust student time: ' + err.message, 'error');
+      } finally {
+        hideLoading();
+      }
+    });
+  });
+
+  cardRoot.querySelectorAll('.btn-inline-reopen-attempt').forEach(btn => {
+    btn.addEventListener('click', async (e) => {
+      e.stopPropagation();
+      const attemptId = e.currentTarget.getAttribute('data-attempt-id');
+      const studentName = e.currentTarget.getAttribute('data-student-name') || 'Student';
+      if (!attemptId) return;
+
+      const confirmed = confirm(`Reopen exam session for ${studentName}?\nStatus will be restored to 'in_progress' and exam time extended by +30 minutes so the student can resume.`);
+      if (!confirmed) return;
+
+      showLoading();
+      try {
+        await reopenStudentAttempt(attemptId, 30);
+        showToast(`Exam for ${studentName} reopened successfully!`, 'success');
+        invalidateClassHubCache(context);
+        if (window.renderClassHub) {
+          window.renderClassHub(document.getElementById('admin-content-area'));
+        }
+      } catch (err) {
+        showToast('Failed to reopen exam: ' + err.message, 'error');
+      } finally {
+        hideLoading();
+      }
     });
   });
 
@@ -2998,8 +3165,13 @@ function openThemeSessionModal(container, theme, mode, context, themesData = [])
     const wordsAns = (_selectedAnswerModeWords || 'written').toLowerCase();
     const phrasesAns = (_selectedAnswerModePhrases || 'multiple_choice').toLowerCase();
 
-    const wPace = (wordsAns === 'written') ? 15 : 10;
-    const pPace = (phrasesAns === 'selection' || phrasesAns === 'multiple_choice' || phrasesAns === 'recognition') ? 10 : 20;
+    const primaryExamForPace = curTheme.examTest || curTheme.wordsTest || curTheme.phrasesTest;
+    const wPace = modal.dataset.modeChanged === 'true'
+      ? ((wordsAns === 'written') ? 15 : 10)
+      : (Number(primaryExamForPace?.payload?.words_pace_seconds || _clsRemCfg.wordsExamPace || 0) || ((wordsAns === 'written') ? 15 : 10));
+    const pPace = modal.dataset.modeChanged === 'true'
+      ? ((phrasesAns === 'selection' || phrasesAns === 'multiple_choice' || phrasesAns === 'recognition') ? 10 : 20)
+      : (Number(primaryExamForPace?.payload?.phrases_pace_seconds || _clsRemCfg.phrasesExamPace || 0) || ((phrasesAns === 'selection' || phrasesAns === 'multiple_choice' || phrasesAns === 'recognition') ? 10 : 20));
 
     const modalLiveBreakdown = resolveLiveVaultBreakdown(curTheme.examTest, context);
     const _examQ = modalLiveBreakdown ? modalLiveBreakdown.total : (curTheme.examTest?.total_questions || curTheme.examTest?.payload?.total_questions || (Array.isArray(curTheme.examTest?.questions) ? curTheme.examTest.questions.length : 0) || 0);
@@ -3048,7 +3220,11 @@ function openThemeSessionModal(container, theme, mode, context, themesData = [])
 
     const totalSeconds = (wCount * wPace) + (pCount * pPace);
     const primaryExam = curTheme.examTest || curTheme.wordsTest || curTheme.phrasesTest;
-    const savedExamDur = Number(primaryExam?.working_duration_minutes || primaryExam?.payload?.working_duration_minutes || 0);
+    const savedWordsDur = Number(primaryExam?.payload?.words_duration_minutes || primaryExam?.payload?.wordsDurationMinutes || 0);
+    const savedPhrasesDur = Number(primaryExam?.payload?.phrases_duration_minutes || primaryExam?.payload?.phrasesDurationMinutes || 0);
+    const savedExamDur = (savedWordsDur > 0 && pCount > 0 && savedPhrasesDur > 0)
+      ? (savedWordsDur + savedPhrasesDur)
+      : Number(primaryExam?.working_duration_minutes || primaryExam?.payload?.working_duration_minutes || 0);
     const useExamSavedDur = !modal.dataset.modeChanged && savedExamDur > 0;
     const autoDur = useExamSavedDur
       ? savedExamDur
@@ -3091,12 +3267,12 @@ function openThemeSessionModal(container, theme, mode, context, themesData = [])
     if (wordsModuleSelect) {
       wordsModuleSelect.value = isStrictCecRemedial
         ? normalizeRemModalVal(existingRemModes?.words || existingRemMode, _remWordsAns)
-        : normalizeRemModalVal(existingSessModes?.words || existingSessMode, 'written');
+        : normalizeRemModalVal(existingSessModes?.words || existingSessMode || curTheme.examTest?.payload?.words_answer_type || curTheme.examTest?.answer_type || _clsRemCfg.wordsExamAnswer, 'written');
     }
     if (phrasesModuleSelect) {
       phrasesModuleSelect.value = isStrictCecRemedial
         ? normalizeRemModalVal(existingRemModes?.phrases || existingRemMode, _remPhrasesAns)
-        : normalizeRemModalVal(existingSessModes?.phrases, 'multiple_choice');
+        : normalizeRemModalVal(existingSessModes?.phrases || curTheme.examTest?.payload?.phrases_answer_type || _clsRemCfg.phrasesExamAnswer, 'multiple_choice');
     }
     _selectedAnswerModeWords = wordsModuleSelect ? wordsModuleSelect.value : (isStrictCecRemedial ? _remWordsAns : 'written');
     _selectedAnswerModePhrases = phrasesModuleSelect ? phrasesModuleSelect.value : (isStrictCecRemedial ? _remPhrasesAns : 'multiple_choice');
@@ -4485,16 +4661,28 @@ async function openThemeLiveMonitorModal(container, theme, context) {
             `}
           </td>
 
-          <!-- 7. EXPEL: Single responsibility column with SVG vector icon -->
+          <!-- 7. ACTION: Reopen / ±Time / Expel -->
           <td style="padding:6px 4px; text-align:center; white-space:nowrap; border-bottom:1px solid rgba(255,255,255,0.08);">
-            <button type="button" class="btn-kick-student" data-student-id="${s.id}" data-student-name="${escapeHtml(studentName)}" style="background:transparent; border:none; padding:4px; color:var(--grade-e); cursor:pointer; display:inline-flex; align-items:center; justify-content:center; transition:color 0.15s ease, transform 0.15s ease;" title="Expel student from exam session">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
-                <circle cx="8.5" cy="7" r="4"></circle>
-                <line x1="18" y1="8" x2="23" y2="13"></line>
-                <line x1="23" y1="8" x2="18" y2="13"></line>
-              </svg>
-            </button>
+            <div style="display:inline-flex; align-items:center; justify-content:center; gap:6px;">
+              ${item.targetAtt?.id && item.status === 'submitted' ? `
+                <button type="button" class="btn btn-xs btn-student-reopen-attempt" data-attempt-id="${item.targetAtt.id}" data-student-name="${escapeHtml(studentName)}" style="padding:3px 7px; font-size:12px; font-weight:700; border-radius:4px; border:1px solid #38bdf8; background:rgba(56,189,248,0.12); color:#38bdf8; cursor:pointer;" title="Reopen submitted/auto-submitted exam (+30m)">
+                  Reopen
+                </button>
+              ` : ''}
+              ${item.targetAtt?.id && item.status === 'in_progress' ? `
+                <button type="button" class="btn btn-xs btn-student-add-time" data-attempt-id="${item.targetAtt.id}" data-student-name="${escapeHtml(studentName)}" style="padding:3px 7px; font-size:12px; font-weight:700; border-radius:4px; border:1px solid #facc15; background:rgba(250,204,21,0.12); color:#facc15; cursor:pointer;" title="Adjust remaining time for this student">
+                  ±Time
+                </button>
+              ` : ''}
+              <button type="button" class="btn-kick-student" data-student-id="${s.id}" data-student-name="${escapeHtml(studentName)}" style="background:transparent; border:none; padding:4px; color:var(--grade-e); cursor:pointer; display:inline-flex; align-items:center; justify-content:center; transition:color 0.15s ease, transform 0.15s ease;" title="Expel student from exam session">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                  <circle cx="8.5" cy="7" r="4"></circle>
+                  <line x1="18" y1="8" x2="23" y2="13"></line>
+                  <line x1="23" y1="8" x2="18" y2="13"></line>
+                </svg>
+              </button>
+            </div>
           </td>
         </tr>
       `;
@@ -4511,7 +4699,10 @@ async function openThemeLiveMonitorModal(container, theme, context) {
           theme.allowedStudentIds = (theme.allowedStudentIds || []).filter(id => id !== studentId);
           await loadLiveData(false);
           const enrolledLabel = container.querySelector(`.btn-theme-live-monitor[data-theme="${theme.code}"]`);
-          if (enrolledLabel) enrolledLabel.innerHTML = `Live Monitor & Exam Status (${theme.allowedStudentIds.length})`;
+          if (enrolledLabel) {
+            const prefix = enrolledLabel.textContent.trim().split('(')[0].trim() || 'LIVE SESSION';
+            enrolledLabel.textContent = `${prefix} (${theme.allowedStudentIds.length})`;
+          }
           invalidateClassHubCache(context);
           if (window.renderClassHub) {
             // Background sync Class Hub if open

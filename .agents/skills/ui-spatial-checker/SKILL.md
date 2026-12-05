@@ -46,7 +46,7 @@ Whenever `/check-ui` is invoked on a live screen, component, or screenshot, insp
 - **Single-Font Architecture**: 100% **`Inter`** (`--font-sans`, `--fm-font-display`). Zero Outfit font.
 - **Hierarchy Scale**:
   - `20px`: Major Page Header / Workspace Title.
-  - `16px`: Title Area (60px header), Modal Titles (ALL CAPS `text-transform: uppercase`).
+  - `16px`: Title Area (40px 1-line / 60px 2-line header), Modal Titles (ALL CAPS `text-transform: uppercase`).
   - `14px`: Modal CTA Buttons (40px), Passages, Dropdowns.
   - `12px`: Table body data cells (`td`), table headers (`th`), Sub Panel buttons (30px), badges, form inputs.
 - **Strict Zero Sub-12px Font**: No microscopic text below 12px anywhere.

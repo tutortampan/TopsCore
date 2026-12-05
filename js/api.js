@@ -1423,7 +1423,8 @@ export async function fetchClassTestSettings(classId = null) {
     taskMinScore: 60,
     examMinScore: 60,
     taskQuestionOrder: 'random',
-    examQuestionOrder: 'random'
+    examQuestionOrder: 'random',
+    examNoBacktrack: false
   };
 
   const getLocal = (k) => {
@@ -1480,6 +1481,7 @@ export async function fetchClassTestSettings(classId = null) {
           remedialCooldownMinutes: Math.max(1, parseInt(parsed.remedialCooldownMinutes, 10) || 60),
           taskTabSwitchLimit: Math.max(0, parseInt(parsed.taskTabSwitchLimit, 10) || 0),
           examTabSwitchLimit: Math.max(0, parseInt(parsed.examTabSwitchLimit, 10) || 0),
+          examNoBacktrack: parsed.examNoBacktrack === true,
           remedialTabSwitchLimit: Math.max(0, parseInt(parsed.remedialTabSwitchLimit, 10) || 3),
           remedialNoBacktrack: parsed.remedialNoBacktrack !== false,
           wordsRemedialQuestions: parsed.wordsRemedialQuestions || 'ALL',
@@ -1611,6 +1613,9 @@ export async function saveClassTestSettings(classId, settings = {}, applyToExist
     examTabSwitchLimit: settings.examTabSwitchLimit != null
       ? Math.max(0, parseInt(settings.examTabSwitchLimit, 10) || 0)
       : (existingSettings?.examTabSwitchLimit != null ? Math.max(0, parseInt(existingSettings.examTabSwitchLimit, 10) || 0) : 0),
+    examNoBacktrack: settings.examNoBacktrack !== undefined
+      ? Boolean(settings.examNoBacktrack)
+      : (existingSettings?.examNoBacktrack !== undefined ? Boolean(existingSettings.examNoBacktrack) : false),
     remedialTabSwitchLimit: settings.remedialTabSwitchLimit != null
       ? Math.max(0, parseInt(settings.remedialTabSwitchLimit, 10) || 0)
       : (existingSettings?.remedialTabSwitchLimit != null ? Math.max(0, parseInt(existingSettings.remedialTabSwitchLimit, 10) || 0) : 3),
@@ -1672,14 +1677,47 @@ export async function saveClassTestSettings(classId, settings = {}, applyToExist
         for (const t of classTests) {
           const isExamTest = isWeeklyExam(t);
           const isPhrase = String(t.category || t.payload?.category || t.shell_code || '').toLowerCase().includes('phrase');
+          const isUnifiedTest = Boolean(t.payload?.is_unified || t.payload?.category === 'unified');
+          const hasUnifiedPhrases = isUnifiedTest && (
+            Number(t.payload?.phrases_count || 0) > 0 ||
+            (Array.isArray(t.payload?.questions) && t.payload.questions.some(q => q.test_section === 'phrases' || q.category === 'phrases'))
+          );
           const newScore = isExamTest ? cleanSettings.examMinScore : cleanSettings.taskMinScore;
           const newOrder = isExamTest ? cleanSettings.examQuestionOrder : cleanSettings.taskQuestionOrder;
           const newAns = isExamTest
             ? (isPhrase ? cleanSettings.phrasesExamAnswer : cleanSettings.wordsExamAnswer)
             : (isPhrase ? cleanSettings.phrasesTaskAnswer : cleanSettings.wordsTaskAnswer);
-          const newDur = isExamTest
-            ? (isPhrase ? cleanSettings.phrasesExamDur : cleanSettings.wordsExamDur)
-            : (isPhrase ? cleanSettings.phrasesTaskDur : cleanSettings.wordsTaskDur);
+
+          // Calculate per-test duration dynamically from each test's actual question count × pace
+          const wPace = isExamTest ? cleanSettings.wordsExamPace : cleanSettings.wordsTaskPace;
+          const pPace = isExamTest ? cleanSettings.phrasesExamPace : cleanSettings.phrasesTaskPace;
+          const wCustom = isExamTest ? cleanSettings.wordsExamQuestionsCustom : cleanSettings.wordsTaskQuestionsCustom;
+          const pCustom = isExamTest ? cleanSettings.phrasesExamQuestionsCustom : cleanSettings.phrasesTaskQuestionsCustom;
+
+          const totalQ = Number(t.payload?.total_questions || t.payload?.snapshot_question_count || 0);
+          let wCount = Number(t.payload?.words_count || 0);
+          let pCount = Number(t.payload?.phrases_count || 0);
+          if (wCount === 0 && pCount === 0 && totalQ > 0) {
+            if (hasUnifiedPhrases) {
+              pCount = Math.round(totalQ * 0.2);
+              wCount = totalQ - pCount;
+            } else if (isPhrase) {
+              pCount = totalQ;
+            } else {
+              wCount = totalQ;
+            }
+          }
+
+          const calcW = (!wCustom && wCount > 0)
+            ? Math.max(1, Math.ceil((wCount * wPace) / 60))
+            : (isExamTest ? cleanSettings.wordsExamDur : cleanSettings.wordsTaskDur);
+          const calcP = (!pCustom && pCount > 0)
+            ? Math.max(1, Math.ceil((pCount * pPace) / 60))
+            : (isExamTest ? cleanSettings.phrasesExamDur : cleanSettings.phrasesTaskDur);
+
+          const newDur = hasUnifiedPhrases
+            ? (calcW + calcP)
+            : (isPhrase ? calcP : calcW);
 
           const updatedPayload = {
             ...(t.payload || {}),
@@ -1689,7 +1727,22 @@ export async function saveClassTestSettings(classId, settings = {}, applyToExist
             question_order: newOrder,
             answer_type: newAns,
             working_duration_minutes: newDur,
-            duration_minutes: newDur
+            duration_minutes: newDur,
+            ...(isExamTest ? {
+              words_pace_seconds: cleanSettings.wordsExamPace,
+              phrases_pace_seconds: cleanSettings.phrasesExamPace,
+              ...(hasUnifiedPhrases ? {
+                words_duration_minutes: calcW,
+                phrases_duration_minutes: calcP
+              } : {})
+            } : {
+              words_pace_seconds: cleanSettings.wordsTaskPace,
+              phrases_pace_seconds: cleanSettings.phrasesTaskPace,
+              ...(hasUnifiedPhrases ? {
+                words_duration_minutes: calcW,
+                phrases_duration_minutes: calcP
+              } : {})
+            })
           };
 
           const updateFields = {
@@ -2012,8 +2065,8 @@ export async function generateTestQuestions(sb, test) {
         fisherYates(wordsPool);
         fisherYates(phrasesPool);
       } else {
-        wordsPool.sort((a, b) => (a.indonesian || '').localeCompare(b.indonesian || ''));
-        phrasesPool.sort((a, b) => (a.indonesian || '').localeCompare(b.indonesian || ''));
+        wordsPool.sort((a, b) => (a.english || '').localeCompare(b.english || ''));
+        phrasesPool.sort((a, b) => (a.english || '').localeCompare(b.english || ''));
       }
 
       const taggedWords = wordsPool.map(w => ({ ...w, test_section: 'words', section_label: 'Part 1: Words' }));
@@ -2069,7 +2122,7 @@ export async function generateTestQuestions(sb, test) {
       if (orderSetting === 'random') {
         fisherYates(vaultWords);
       } else {
-        vaultWords.sort((a, b) => (a.indonesian || '').localeCompare(b.indonesian || ''));
+        vaultWords.sort((a, b) => (a.english || '').localeCompare(b.english || ''));
       }
     }
 
@@ -2865,6 +2918,7 @@ export async function startTest(studentId, testId, section = '') {
     isCecVocabularyTest(asmData)
   );
   let remedialConfig = null;
+  let examNoBacktrack = false;
   let classTabSwitchLimit = isRemedialSessionMode ? 3 : 0;
   if (asmData.class_id) {
     try {
@@ -2889,6 +2943,11 @@ export async function startTest(studentId, testId, section = '') {
           classTabSwitchLimit = isFormalExam
             ? Number(clsCfg.examTabSwitchLimit ?? 0)
             : Number(clsCfg.taskTabSwitchLimit ?? 0);
+          if (isFormalExam) {
+            examNoBacktrack = asmData.payload?.no_backtrack !== undefined
+              ? Boolean(asmData.payload.no_backtrack)
+              : (clsCfg.examNoBacktrack === true);
+          }
         }
       }
     } catch (_) {}
@@ -2906,6 +2965,7 @@ export async function startTest(studentId, testId, section = '') {
     time_limit_minutes: asmData.working_duration_minutes || asmData.time_limit_minutes || 60,
     is_strict_remedial: isStrictCecVocabRemedial || isRemedialSessionMode,
     tab_switch_limit: classTabSwitchLimit,
+    exam_no_backtrack: examNoBacktrack,
     remedial_config: remedialConfig
   };
 
@@ -7608,6 +7668,39 @@ export function isVocabularyTest(testObj) {
 }
 
 /**
+ * Canonical Gating: Selection vs Recognition (SSOT)
+ * - SELECTION: Predetermined options per question (A, B, C, D) with shuffled option order (Basic English).
+ *              NEVER pulls random distractors from Vocabulary Vault.
+ * - RECOGNITION: Random distractors drawn dynamically from Vocabulary Vault (Vocabulary classes).
+ */
+export function isSelectionExam(testObj) {
+  if (!testObj) return false;
+  if (isVocabularyTest(testObj)) return false;
+  const shell = String(testObj.shell_code || testObj.test_shell_code || '').toUpperCase();
+  const subtype = String(testObj.test_subtype || '').toUpperCase();
+  const answerType = String(testObj.answer_type || testObj.payload?.answer_type || '').toLowerCase();
+  return (
+    subtype === 'BASIC_ENGLISH_SELECTION_EXAM' ||
+    shell.includes('1BSC-B') ||
+    shell.includes('1BAS-B') ||
+    answerType === 'selection'
+  );
+}
+
+export function isRecognitionVocabTest(testObj) {
+  if (!testObj) return false;
+  if (!isVocabularyTest(testObj)) return false;
+  const answerType = String(testObj.answer_type || testObj.payload?.answer_type || '').toLowerCase();
+  return answerType === 'selection' || answerType === 'recognition' || answerType === 'multiple_choice';
+}
+
+export function resolveMcQuestionSystem(testObj) {
+  if (isSelectionExam(testObj)) return 'selection';
+  if (isRecognitionVocabTest(testObj) || isVocabularyTest(testObj)) return 'recognition';
+  return null;
+}
+
+/**
  * Check if a test belongs to CEC Vocabulary (initial scope for strict take-home remedial).
  */
 export function isCecVocabularyTest(testObj) {
@@ -7730,7 +7823,7 @@ export async function setTestSessionStatus({ testId, status, batchId = null, all
   return openTestSession({
     testId,
     batchId,
-    allocatedMinutes: allocatedMinutes || 30,
+    allocatedMinutes: allocatedMinutes || null,
     allowedStudentIds,
     isRemedial: false,
     sessionStatus: 'UNLOCKED',
@@ -7781,13 +7874,14 @@ export async function fetchActiveTestSession(testId, batchId = null) {
 export async function openTestSession({ testId, batchId, allocatedMinutes, allowedStudentIds = [], isRemedial = false, remedialStudentIds = [], answeringMode = null, answeringModes = null, dialogueRoomCode = null, sessionStatus = null, strictRemedial = false }) {
   const sb = await getSupabase();
   const { data: existing, error: fetchErr } = await sb.from('tests')
-    .select('id, module_id, shell_code, payload')
+    .select('id, module_id, shell_code, working_duration_minutes, payload')
     .eq('id', testId)
     .single();
   if (fetchErr || !existing) throw new Error('Test not found');
 
   const resolvedStatus = String(sessionStatus || '').toUpperCase() === 'REMEDIAL' ? 'REMEDIAL' : 'UNLOCKED';
-  const defaultMins = resolvedStatus === 'REMEDIAL' ? 1440 : 30;
+  const testDefaultMins = Number(existing.working_duration_minutes || existing.payload?.working_duration_minutes || 0);
+  const defaultMins = resolvedStatus === 'REMEDIAL' ? 1440 : (testDefaultMins > 0 ? testDefaultMins : 30);
   const minutes = Math.max(1, parseInt(allocatedMinutes, 10) || defaultMins);
   const now = new Date();
   const autoClose = new Date(now.getTime() + minutes * 60 * 1000);
@@ -8758,7 +8852,7 @@ export async function extendIndividualAttemptTime(attemptId, additionalMinutes =
 
   const { data: att, error: fetchErr } = await sb
     .from('attempts')
-    .select('id, expires_at, status')
+    .select('id, test_id, expires_at, status')
     .eq('id', attemptId)
     .single();
   if (fetchErr) throw fetchErr;
@@ -8778,6 +8872,24 @@ export async function extendIndividualAttemptTime(attemptId, additionalMinutes =
     .update({ expires_at: newExpiry, updated_at: new Date().toISOString() })
     .eq('id', attemptId);
   if (updErr) throw updErr;
+
+  // Broadcast live timer update to this specific student's active exam session (0 DB egress)
+  if (att.test_id) {
+    try {
+      const ch = sb.channel(`exam_live_${att.test_id}`);
+      ch.subscribe((status) => {
+        if (status === 'SUBSCRIBED') {
+          ch.send({
+            type: 'broadcast',
+            event: 'time_update',
+            payload: { auto_close_at: newExpiry, added_minutes: mins, target_attempt_id: attemptId }
+          }).finally(() => {
+            setTimeout(() => { try { sb.removeChannel(ch); } catch (_) {} }, 500);
+          });
+        }
+      });
+    } catch (_) {}
+  }
 
   return { success: true, newExpiry, addedMinutes: mins };
 }

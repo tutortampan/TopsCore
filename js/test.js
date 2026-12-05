@@ -4,7 +4,7 @@ import { generateAvatarDataUri } from './utils/avatar-engine.js?v=20261106_v160'
  * Extracted from test.html
  */
 
-import { startTest, submitTest, getServerTimeWita, checkAndTriggerLevelUp, getSecuritySettings, renderSmartStudentName, fetchClassTestSettings, isCecVocabularyTest, isVocabularyTest, resolveActiveTestSession, hydrateMissingMcOptions } from './api.js?v=20261127_v689';
+import { startTest, submitTest, getServerTimeWita, checkAndTriggerLevelUp, getSecuritySettings, renderSmartStudentName, fetchClassTestSettings, isCecVocabularyTest, isVocabularyTest, isSelectionExam, isRecognitionVocabTest, resolveMcQuestionSystem, resolveActiveTestSession, hydrateMissingMcOptions } from './api.js?v=20261127_v689';
     import { requireStudentSession, setStudentSession } from './session.js?v=20261106_v160';
     import { showToast, showLoading, hideLoading, formatTime, escapeHtml, escHtml } from './app.js?v=20261106_v160';
     import { startCountdown, isExpired } from './timer.js?v=20261106_v160';
@@ -847,7 +847,7 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
     });
 
     window.addEventListener('beforeunload', (e) => {
-      if (isTestActive) {
+      if (isTestActive && !window.__isIntentionalPwaRefresh) {
         // BUG FIX: Do NOT call submitOnPageExit() here!
         // If the user clicks 'Cancel' on the browser's reload warning, they should be able to continue.
         // Actual forceful submission is handled reliably by the 'pagehide' event if they do leave.
@@ -1285,6 +1285,25 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
             allAnswerRows = [...pinnedLive, ...shuffledWords, ...shuffledPhrases];
           } else {
             allAnswerRows = [...pinnedLive, ...shuffleWithSeed(regularRows, attemptData?.id || testId)];
+          }
+          window.allAnswerRows = allAnswerRows;
+        } else if (orderSetting === 'sequential' && isVocabularyTest(testData) && allAnswerRows.length > 1 && allAnswerRows.every(r => !hasAnswer(answeredMap[r.id]))) {
+          const pinnedLive = allAnswerRows.filter(r => ['live_time', 'live_day', 'live_date'].includes(getDynamicType(r)));
+          const regularRows = allAnswerRows.filter(r => !['live_time', 'live_day', 'live_date'].includes(getDynamicType(r)));
+          const getSeqEng = (r) => {
+            const acc = r.accepted_answers_snapshot || r.question_snapshot?.accepted_answers;
+            const raw = Array.isArray(acc) ? acc[0] : (r.correct_answer_snapshot || r.question_snapshot?.correct_answer || r.question_snapshot?.question_text || '');
+            return String(raw).trim();
+          };
+          const sortSeq = (arr) => [...arr].sort((a, b) => getSeqEng(a).localeCompare(getSeqEng(b)));
+          const hasTwoSections = regularRows.some(r => !isPhraseRowUnified(r)) &&
+                                regularRows.some(r => isPhraseRowUnified(r));
+          if (hasTwoSections) {
+            const wordRows = sortSeq(regularRows.filter(r => !isPhraseRowUnified(r)));
+            const phraseRows = sortSeq(regularRows.filter(r => isPhraseRowUnified(r)));
+            allAnswerRows = [...pinnedLive, ...wordRows, ...phraseRows];
+          } else {
+            allAnswerRows = [...pinnedLive, ...sortSeq(regularRows)];
           }
           window.allAnswerRows = allAnswerRows;
         }
@@ -1951,18 +1970,28 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
           _liveExamTimerChannel
             .on('broadcast', { event: 'time_update' }, ({ payload }) => {
               if (!payload?.auto_close_at) return;
-              if (testData?.payload?.test_session) {
-                testData.payload.test_session.auto_close_at = payload.auto_close_at;
-              }
-              if (testData?.payload?.remedial_session) {
-                testData.payload.remedial_session.auto_close_at = payload.auto_close_at;
+              if (payload.target_attempt_id && payload.target_attempt_id !== attemptData?.id) return;
+              if (!payload.target_attempt_id) {
+                if (testData?.payload?.test_session) {
+                  testData.payload.test_session.auto_close_at = payload.auto_close_at;
+                }
+                if (testData?.payload?.remedial_session) {
+                  testData.payload.remedial_session.auto_close_at = payload.auto_close_at;
+                }
               }
               if (attemptData) {
                 attemptData.expires_at = payload.auto_close_at;
               }
+              const minsDelta = Number(payload.added_minutes || 0);
+              if (minsDelta !== 0 && window._activePhaseKey && typeof window._phaseRemainingMs?.[window._activePhaseKey] === 'number') {
+                const updatedPhaseMs = Math.max(1000, window._phaseRemainingMs[window._activePhaseKey] + (minsDelta * 60000));
+                window._phaseRemainingMs[window._activePhaseKey] = updatedPhaseMs;
+                if (window._perQuestionInterval) {
+                  startCumulativePhaseTimer(window._activePhaseKey, updatedPhaseMs / 1000, window._activePhaseOnExpire, { forceRestart: true });
+                }
+              }
               const curSec = testsections[currentSectionIndex] || null;
               startTimer(curSec);
-              const minsDelta = Number(payload.added_minutes || 0);
               if (minsDelta !== 0 && typeof showToast === 'function') {
                 showToast(`Exam time ${minsDelta > 0 ? `+${minsDelta}` : minsDelta}m updated by tutor.`, 'info');
               }
@@ -2088,11 +2117,53 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
             showToast(`${formatTime(remaining)} remaining.`, 'warning', 4000);
           }
         },
-        onExpire() {
+        async onExpire() {
+          if (!isSectionTimer) {
+            const extended = await verifyExtensionBeforeAutoSubmit(activeEndAt.getTime());
+            if (extended) return;
+          }
           updateGracePeriodBanner(0, { mode: 'submitting' });
           handleTimeUp(isSectionTimer);
         }
       });
+    }
+
+    async function verifyExtensionBeforeAutoSubmit(localEndMs = 0) {
+      if (!navigator.onLine || !attemptData?.id || !testData?.id) return false;
+      try {
+        const sb = await getSupabase();
+        const [{ data: attRow }, { data: testRow }] = await Promise.all([
+          sb.from('attempts').select('expires_at, status').eq('id', attemptData.id).maybeSingle(),
+          sb.from('tests').select('payload').eq('id', testData.id).maybeSingle()
+        ]);
+        const dbAttMs = attRow?.expires_at ? new Date(attRow.expires_at).getTime() : 0;
+        const dbSess = resolveActiveTestSession({ payload: testRow?.payload }, session?.student_id || session?.id);
+        const dbSessMs = dbSess?.auto_close_at ? new Date(dbSess.auto_close_at).getTime() : 0;
+        const dbEndMs = Math.max(dbAttMs || 0, dbSessMs || 0);
+        const now = Date.now();
+        if (dbEndMs > now + 2000 && dbEndMs > (localEndMs || 0) + 1000) {
+          const newIso = new Date(dbEndMs).toISOString();
+          attemptData.expires_at = newIso;
+          if (testData?.payload?.test_session && dbSessMs > 0) {
+            testData.payload.test_session.auto_close_at = new Date(dbSessMs).toISOString();
+          }
+          if (testData?.payload?.remedial_session && dbSessMs > 0) {
+            testData.payload.remedial_session.auto_close_at = new Date(dbSessMs).toISOString();
+          }
+          if (window._activePhaseKey && typeof window._phaseRemainingMs?.[window._activePhaseKey] === 'number') {
+            const remMs = Math.max(1000, dbEndMs - now);
+            window._phaseRemainingMs[window._activePhaseKey] = remMs;
+            startCumulativePhaseTimer(window._activePhaseKey, remMs / 1000, window._activePhaseOnExpire, { forceRestart: true });
+          }
+          const curSec = (typeof testsections !== 'undefined' && testsections[currentSectionIndex]) || null;
+          startTimer(curSec);
+          if (typeof showToast === 'function') {
+            showToast('Exam time has been extended! Timer synced.', 'info', 4000);
+          }
+          return true;
+        }
+      } catch (_) {}
+      return false;
     }
 
     let _pendingAutoSubmit = false;
@@ -2391,11 +2462,22 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
     }
 
     function syncPhasedNavButtons() {
-      const noBacktrack = testData?.remedial_config?.remedialNoBacktrack !== false;
-      if (isStrictRemedialMode() && noBacktrack && answerRows[currentIndex]) {
+      const remedialNoBacktrack = testData?.remedial_config?.remedialNoBacktrack !== false;
+      const examNoBacktrack = testData?.exam_no_backtrack === true;
+      const isBacktrackLocked = isStrictRemedialMode() ? remedialNoBacktrack : examNoBacktrack;
+      const perQSec = Number(testData?.payload?.per_question_seconds || 0);
+      const activeMap = window.answeredMap || answeredMap;
+      const row = answerRows[currentIndex];
+      const isCurrentAnswered = row ? hasAnswer(activeMap[row.id]) : false;
+
+      if (isBacktrackLocked && row) {
         const bottomPrev = document.getElementById('bottom-prev-btn');
+        const bottomNext = document.getElementById('bottom-next-btn');
         const counterEl = document.getElementById('question-counter');
         if (bottomPrev) bottomPrev.disabled = true;
+        if (bottomNext && perQSec > 0 && !isStrictRemedialMode()) {
+          bottomNext.disabled = !isCurrentAnswered;
+        }
         if (counterEl) {
           counterEl.style.pointerEvents = 'none';
           counterEl.style.opacity = '0.45';
@@ -2403,13 +2485,9 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
         }
         return;
       }
-      const perQSec = Number(testData?.payload?.per_question_seconds || 0);
-      if (perQSec <= 0 || !answerRows[currentIndex]) return;
-      const activeMap = window.answeredMap || answeredMap;
-      const row = answerRows[currentIndex];
+      if (perQSec <= 0 || !row) return;
       const activePhase = getRowPhaseKey(row);
       const firstInPhase = answerRows.findIndex(r => getRowPhaseKey(r) === activePhase);
-      const isCurrentAnswered = hasAnswer(activeMap[row.id]);
       const bottomPrev = document.getElementById('bottom-prev-btn');
       const bottomNext = document.getElementById('bottom-next-btn');
       const counterEl = document.getElementById('question-counter');
@@ -2691,14 +2769,15 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
         window._perQuestionInterval = null;
       }
     }
-    function startCumulativePhaseTimer(phaseKey, totalSeconds, onExpire) {
-      if (window._activePhaseKey === phaseKey && window._perQuestionInterval) {
+    function startCumulativePhaseTimer(phaseKey, totalSeconds, onExpire, opts = {}) {
+      if (!opts?.forceRestart && window._activePhaseKey === phaseKey && window._perQuestionInterval) {
         return;
       }
       clearPerQuestionTimer();
       window._activePhaseKey = phaseKey;
+      window._activePhaseOnExpire = onExpire;
       const totalMs = Math.max(1000, Number(totalSeconds || 60) * 1000);
-      if (typeof window._phaseRemainingMs[phaseKey] !== 'number') {
+      if (opts?.forceRestart || typeof window._phaseRemainingMs[phaseKey] !== 'number') {
         window._phaseRemainingMs[phaseKey] = totalMs;
       }
       const endAt = Date.now() + window._phaseRemainingMs[phaseKey];
@@ -2872,9 +2951,9 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
       }
       if (testData?.answer_type === 'description' || testData?.module === 'description' || testData?.module_type === 'POINT_AND_SPEAK' || snap?.module === 'description' || snap?.answer_type === 'description' || (testData?.title && testData.title.includes('Tell Me What You See'))) {
         answerType = 'description';
-      } else if (testData?.answer_type === 'selection' || testData?.test_subtype === 'BASIC_ENGLISH_SELECTION_EXAM' || String(testData?.shell_code || '').toUpperCase().includes('1BSC-B')) {
+      } else if (isSelectionExam(testData)) {
         answerType = 'selection';
-      } else if (isStrictRemedialMode() && isVocabularyTest(testData) && effectiveSessMode) {
+      } else if (isStrictRemedialMode() && isRecognitionVocabTest(testData) && effectiveSessMode) {
         // Vocabulary remedial respects configured answering mode (spoken, recognition/selection/multiple_choice, or written).
         answerType = effectiveSessMode;
       }
@@ -3338,19 +3417,30 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
         };
 
         const armPhaseTimer = () => {
-          startCumulativePhaseTimer(activePhase, phaseTotalSec, () => {
-            cancelMcAutoAdvance();
-            abortActiveSpeechSession();
-            saveCurrentAnswer();
+          startCumulativePhaseTimer(activePhase, phaseTotalSec, async () => {
             if (activePhase === 'warmup') {
+              cancelMcAutoAdvance();
+              abortActiveSpeechSession();
+              saveCurrentAnswer();
               window._warmupTimerExpired = true;
               const nextCoreIdx = answerRows.findIndex(r => getRowPhaseKey(r) === 'core');
               if (nextCoreIdx !== -1) { renderQuestion(nextCoreIdx); return; }
             }
             if (activePhase === 'warmup' || activePhase === 'core') {
               const nextBonusIdx = answerRows.findIndex(r => getRowPhaseKey(r) === 'bonus');
-              if (nextBonusIdx !== -1) { renderQuestion(nextBonusIdx); return; }
+              if (nextBonusIdx !== -1) {
+                cancelMcAutoAdvance();
+                abortActiveSpeechSession();
+                saveCurrentAnswer();
+                renderQuestion(nextBonusIdx);
+                return;
+              }
             }
+            const extended = await verifyExtensionBeforeAutoSubmit(0);
+            if (extended) return;
+            cancelMcAutoAdvance();
+            abortActiveSpeechSession();
+            saveCurrentAnswer();
             handleTimeUp(false);
           });
         };
@@ -3527,10 +3617,9 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
       const rawOptions = parseSnapshotOptions(snap.options_snapshot || row.options_snapshot);
       let options = [...rawOptions];
 
-      // Dynamic Distractor Self-Healing:
-      // If snapshot options are empty (e.g. attempt initialized prior to modality selection),
-      // dynamically construct distractors from other questions in this attempt or hydrate once from DB.
-      if (options.length < 2) {
+      // Dynamic Distractor Self-Healing (Recognition / Vocabulary ONLY — strictly gated away from Selection):
+      // Selection exams use predetermined A/B/C/D options per question; Recognition pulls random distractors from Vocabulary Vault.
+      if (options.length < 2 && !isSelectionExam(testData)) {
         const accepted = snap?.accepted_answers || snap?.accepted_answers_snapshot || row?.accepted_answers_snapshot || row?.accepted_answers;
         const correctOpt = Array.isArray(accepted) ? accepted[0] : (snap?.correct_answer || row?.correct_answer_snapshot || row?.correct_answer || '');
         if (correctOpt) {
@@ -3630,10 +3719,9 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
       const rawOptions = parseSnapshotOptions(snap.options_snapshot || row.options_snapshot);
       let options = [...rawOptions];
 
-      // Dynamic Distractor Self-Healing:
-      // If snapshot options are empty (e.g. attempt initialized prior to modality selection),
-      // dynamically construct distractors from other questions in this attempt or hydrate once from DB.
-      if (options.length < 2) {
+      // Dynamic Distractor Self-Healing (Recognition / Vocabulary ONLY — strictly gated away from Selection):
+      // Selection exams use predetermined A/B/C/D options per question; Recognition pulls random distractors from Vocabulary Vault.
+      if (options.length < 2 && !isSelectionExam(testData)) {
         const accepted = snap?.accepted_answers || snap?.accepted_answers_snapshot || row?.accepted_answers_snapshot || row?.accepted_answers;
         const correctOpt = Array.isArray(accepted) ? accepted[0] : (snap?.correct_answer || row?.correct_answer_snapshot || row?.correct_answer || '');
         if (correctOpt) {

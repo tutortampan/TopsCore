@@ -85,7 +85,14 @@ assert.ok(
 );
 console.log('  ✔ Window, Wizard, Card & Popup buttons (40px) and footers (60px) strictly verified');
 
-// Title Area 60px & ALL CAPS Typography Invariant (§1.5.1)
+// Title Area (40px 1-line / 60px 2-line) & ALL CAPS Typography Invariant (§1.5.1)
+assert.ok(
+  adminCss.includes('.title-area,') &&
+  adminCss.includes('height: 40px !important;') &&
+  adminCss.includes('.title-area.dual-line,') &&
+  adminCss.includes('height: 60px !important;'),
+  '[Rule 1.5.1] Title Area must enforce 40px (1-line) and 60px (.dual-line 2-line)'
+);
 assert.ok(
   adminCss.includes('.title-area h3,') &&
   adminCss.includes('text-transform: uppercase !important;'),
@@ -96,7 +103,7 @@ assert.ok(
   adminCss.includes('display: none !important;'),
   '[Rule 1.5.1] Title Areas must enforce Zero Subtitle Clutter (display: none !important)'
 );
-console.log('  ✔ Title Area titles strictly locked to ALL CAPS & Zero Subtitle Clutter (§1.5.1)');
+console.log('  ✔ Title Area (40px 1-line / 60px 2-line), ALL CAPS & Zero Subtitle Clutter strictly verified (§1.5.1)');
 
 // Standard Modal 80vh Height Invariant (§1.5.3)
 assert.ok(

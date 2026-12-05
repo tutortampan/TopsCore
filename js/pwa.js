@@ -5,7 +5,7 @@ let deferredInstallPrompt = null;
 
 // ─── DEPLOY VERSION: Keep in sync with BUILD_DATE in sw.js ───────────────────
 // Update this string every deploy so browsers re-fetch the latest sw.js.
-const SW_VERSION = '20261205_v297';
+const SW_VERSION = '20261205_v298';
 
 export function initPWA() {
   // 1. Register Service Worker with safe update detection
@@ -59,6 +59,7 @@ export function initPWA() {
 
   // 3. Self-healing UI Sync Control Binding
   bindSelfHealingSync();
+  mountInlinePwaRefreshButton();
 
   // Check if running in standalone mode (already installed as PWA)
   const isStandalone = window.matchMedia('(display-mode: standalone)').matches ||
@@ -332,6 +333,87 @@ export function bindSelfHealingSync() {
     syncBtn.setAttribute('aria-label', 'Refreshing...');
     await forceHardResetApp();
   });
+}
+
+/**
+ * Inline Neutral Refresh Button for Student PWA Pages (lobby, test, result)
+ * Docked in the right corner of #bottom-ad-banner and reloads in-place without logout.
+ */
+function mountInlinePwaRefreshButton() {
+  if (typeof document === 'undefined' || typeof window === 'undefined') return;
+  const path = (window.location.pathname || '').toLowerCase();
+  const isLobby = path.includes('lobby.html');
+  const isTest = path.includes('test.html');
+  const isResult = path.includes('result.html');
+  if (!isLobby && !isTest && !isResult) return;
+
+  const attach = () => {
+    if (document.getElementById('pwa-inline-refresh-btn')) return;
+    const bottomBanner = document.getElementById('bottom-ad-banner');
+    if (!bottomBanner) return;
+
+    const btn = document.createElement('button');
+    btn.id = 'pwa-inline-refresh-btn';
+    btn.type = 'button';
+    btn.title = 'Refresh / Sync';
+    btn.setAttribute('aria-label', 'Refresh / Sync');
+    btn.innerHTML = `
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/>
+      </svg>
+    `;
+
+    btn.addEventListener('click', async (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      btn.disabled = true;
+      btn.style.opacity = '0.5';
+      const svg = btn.querySelector('svg');
+      if (svg) svg.style.transform = 'rotate(180deg)';
+      window.__isIntentionalPwaRefresh = true;
+      try {
+        if ('serviceWorker' in navigator) {
+          const reg = await navigator.serviceWorker.getRegistration();
+          if (reg) reg.update().catch(() => {});
+        }
+      } catch (_) {}
+      window.location.reload();
+    });
+
+    if (isLobby) {
+      btn.className = 'bottom-bar-btn app-sync-btn';
+      bottomBanner.appendChild(btn);
+      return;
+    }
+
+    // Test & Result: match .bottom-bar-btn 40x40 square neutral style at right corner of #bottom-ad-banner
+    btn.style.cssText = [
+      'position:absolute',
+      'right:10px',
+      'top:50%',
+      'transform:translateY(-50%)',
+      'pointer-events:auto',
+      'width:40px',
+      'height:40px',
+      'border-radius:8px',
+      'background:rgba(255,255,255,0.05)',
+      'border:1px solid rgba(255,255,255,0.15)',
+      'color:#94a3b8',
+      'display:flex',
+      'align-items:center',
+      'justify-content:center',
+      'cursor:pointer',
+      'padding:0',
+      'transition:all 0.2s ease'
+    ].join(';');
+    bottomBanner.appendChild(btn);
+  };
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', attach, { once: true });
+  } else {
+    attach();
+  }
 }
 
 if (typeof window !== 'undefined') {

@@ -2843,3 +2843,20 @@ During a Basic English remedial session, a `Selection` exam (`1BSC-B` / `BASIC_E
 ### Consequences
 - Basic English `Selection` and `Point & Speak` exams retain their exact native modules during remedial sessions.
 - Vocabulary remedial sessions continue to enforce strict spoken mode cleanly without affecting non-vocabulary classes.
+
+---
+
+## DECISION-096: Selection vs Recognition Gating & Backtrack Lock Behavior (SSOT)
+- **Date**: 2026-12-05
+- **Status**: Approved & Enforced
+- **Problem**: Both Basic English Multiple Choice (`Selection`) and Vocabulary Multiple Choice (`Recognition`) share `answer_type = 'selection'` in database storage, creating risk of mixing distractor generation and navigation/timing rules.
+- **Decision**:
+  1. **Selection (`isSelectionExam(testObj)` in `js/api.js`)**:
+     - Used for **Basic English** (`BASIC_ENGLISH_SELECTION_EXAM` / `1BSC-B` / `1BAS-B`).
+     - Questions carry **predetermined A/B/C/D options** whose **option order** is shuffled; **never** pulls random distractors from Vocabulary Vault (`!isVocabularyTest(testObj)`).
+  2. **Recognition (`isRecognitionVocabTest(testObj)` in `js/api.js`)**:
+     - Used for **Vocabulary classes** (`isVocabularyTest(testObj) === true`).
+     - Options are **not** predetermined statically per item; distractors are drawn **dynamically and randomly from the Vocabulary Vault** (`vocabulary_vault` / attempt pool).
+  3. **Canonical Resolver**: `resolveMcQuestionSystem(testObj)` returns `'selection'`, `'recognition'`, or `null`.
+  4. **Backtrack Lock + Phased Selection (`per_question_seconds > 0`)**:
+     - When `Backtrack = Locked` (`exam_no_backtrack = true`), `Previous` and the Question Matrix (`#question-counter`) stay locked, and for phased Selection (`per_question_seconds > 0`), `Next` also remains locked until the current question is answered (Opsi A: unlocks / auto-advances on selection, or advances automatically on timer expiry).

@@ -1879,7 +1879,7 @@ export async function renderDashboard(container) {
 
     // ── 2. REGISTER SUB PANEL (TOOLBAR / LOWER PANEL 40px - CLEAN & STREAMLINED) ──
     if (typeof window.setBottomInfobar === 'function') {
-      const leftToolbarHtml = isCEC ? `
+      const centerToolbarHtml = isCEC ? `
         <div style="display:inline-flex;align-items:center;gap:8px;font-size:12px;white-space:nowrap;">
           <span style="font-weight:800;color:var(--admin-text-main, #f8fafc);display:inline-flex;align-items:center;gap:6px;">
             <span>Cake English Course</span>
@@ -1919,17 +1919,17 @@ export async function renderDashboard(container) {
         </div>
       `;
 
-      const centerToolbarHtml = `
-        <div style="display:inline-flex;align-items:center;gap:8px;">
-          <button type="button" class="btn btn-sm toolbar-btn-30" id="btn-toggle-dashboard-edit-mode" onclick="window._toggleDashboardEditMode()" style="${isEditOn ? 'background:#38bdf8;border:1px solid #38bdf8;color:#090d16;box-shadow:0 0 8px rgba(56,189,248,0.4);' : 'background:transparent;border:1px solid rgba(255,255,255,0.25);color:#ffffff;'}font-weight:700;font-size:12px;height:30px;line-height:30px;padding:0 10px;border-radius:4px;cursor:pointer;" title="Toggle Edit Mode to Assign Tutors & Edit Schedules">${isEditOn ? '✓ Done Editing' : '✎ Edit Mode'}</button>
-        </div>
-      `;
-
-      const rightToolbarHtml = `
+      const leftToolbarHtml = `
         <div style="display:inline-flex;align-items:center;gap:8px;font-size:12px;color:var(--admin-text-muted, #94a3b8);font-weight:600;white-space:nowrap;">
           <span><strong style="color:var(--admin-text-main, #f8fafc);">Domain A</strong> · Attendance</span>
           <span>·</span>
           <span style="color:${C.A};font-weight:700;">● Online</span>
+        </div>
+      `;
+
+      const rightToolbarHtml = `
+        <div style="display:inline-flex;align-items:center;gap:8px;">
+          <button type="button" class="btn btn-sm toolbar-btn-30" id="btn-toggle-dashboard-edit-mode" onclick="window._toggleDashboardEditMode()" style="${isEditOn ? 'background:#38bdf8;border:1px solid #38bdf8;color:#090d16;box-shadow:0 0 8px rgba(56,189,248,0.4);' : 'background:transparent;border:1px solid rgba(255,255,255,0.25);color:#ffffff;'}font-weight:700;font-size:12px;height:30px;line-height:30px;padding:0 10px;border-radius:4px;cursor:pointer;" title="Toggle Edit Mode to Assign Tutors & Edit Schedules">${isEditOn ? '✓ Done Editing' : '✎ Edit Mode'}</button>
         </div>
       `;
 

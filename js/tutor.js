@@ -2412,7 +2412,7 @@ function openExamSelectionModal() {
       hiddenSelect.value = activeTest.id;
     }
 
-    duration = activeTest.duration_minutes || activeTest.working_duration_minutes || 30;
+    duration = Number(activeTest.working_duration_minutes || activeTest.duration_minutes || 30);
     const qCount = activeTest.payload?.questions?.length || activeTest.total_questions || 120;
     qStr = modality === 'VOCABULARY' ? `Words: ${qCount}, Phrases: 0 • ${qCount} Qs` : `${qCount} Questions`;
 
@@ -2437,7 +2437,10 @@ function openExamSelectionModal() {
       const res = await setTestSessionStatus({
         testId: activeTest.id,
         status: nextStatus,
-        batchId
+        batchId,
+        allocatedMinutes: nextStatus === 'UNLOCKED'
+          ? (Number(activeTest.working_duration_minutes || activeTest.duration_minutes || 0) || null)
+          : null
       });
       if (!activeTest.payload) activeTest.payload = {};
       if (res?.session) activeTest.payload.test_session = res.session;
@@ -4453,7 +4456,7 @@ function openTutorNicknamePicker(studentId) {
   modal.style.zIndex = '9999';
   modal.innerHTML = `
     <div class="tutor-modal-dialog" style="padding:0;gap:0;overflow:hidden;">
-      <div class="title-area" style="height:60px;min-height:60px;max-height:60px;flex-shrink:0;padding:0 20px;background:#0369a1;border-bottom:1.5px solid rgba(255,255,255,0.16);display:flex;align-items:center;justify-content:space-between;gap:10px;box-sizing:border-box;">
+      <div class="title-area" style="height:40px;min-height:40px;max-height:40px;flex-shrink:0;padding:0 20px;background:#0369a1;border-bottom:1.5px solid rgba(255,255,255,0.16);display:flex;align-items:center;justify-content:space-between;gap:10px;box-sizing:border-box;">
         <span style="font-size:16px;font-family:var(--fm-font-display,'Inter',sans-serif);font-weight:800;text-transform:uppercase;letter-spacing:0.04em;color:#ffffff;text-align:left;line-height:1;">SET STUDENT NICKNAME</span>
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
       </div>

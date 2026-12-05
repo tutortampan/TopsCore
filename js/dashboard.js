@@ -1857,10 +1857,11 @@ import {
       };
       const liveUnlockedExam = published.find(t => {
         if (!isLiveUnlockedForMe(t)) return false;
-        const sess = resolveActiveTestSession(t, session.student_id);
-        const allowedIds = Array.isArray(sess?.allowed_student_ids) ? sess.allowed_student_ids : [];
-        const isExplicitlyWhitelisted = allowedIds.includes(session.student_id);
-        return !isTestPassed(t) || isExplicitlyWhitelisted;
+        const pair = getTestPairInfo(t, published);
+        if (pair && pair.isPair && !pair.isUnified) {
+          return !isTestPassed(pair.wordsTest) || !isTestPassed(pair.phrasesTest);
+        }
+        return !isTestPassed(t);
       });
       if (liveUnlockedExam) {
         const pair = getTestPairInfo(liveUnlockedExam, published);
@@ -2244,7 +2245,9 @@ import {
 
         if (isUnlocked && isWhitelisted) {
           const isFlexible = String(activeTestItem?.schedule_mode || '').toLowerCase() === 'flexible';
-          const remMin = activeSession?.remaining_minutes || 40;
+          const remMin = activeSession?.remaining_minutes
+            || activeSession?.allocated_minutes
+            || Number(activeTestItem?.working_duration_minutes || activeTestItem?.payload?.working_duration_minutes || 40);
           const isRemedialSess = activeSession?.status === 'REMEDIAL' || activeSession?.is_remedial === true;
           const playTitle = isAlumni
             ? 'Start Exam (Alumni Universal Access)'
