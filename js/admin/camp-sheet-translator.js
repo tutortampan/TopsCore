@@ -681,11 +681,11 @@ export function openCampSheetTranslatorModal({ students, batchId, batchName, ins
         font-family: var(--font-sans, 'Inter', sans-serif);
       }
       #camp-sheet-translator-modal .cst-title-area {
-        height: 60px;
-        min-height: 60px;
-        max-height: 60px;
+        height: 40px;
+        min-height: 40px;
+        max-height: 40px;
         flex-shrink: 0;
-        padding: 0 20px;
+        padding: 0 10px;
         background: #6d28d9;
         border-bottom: 1.5px solid rgba(255,255,255,0.16);
         display: flex;

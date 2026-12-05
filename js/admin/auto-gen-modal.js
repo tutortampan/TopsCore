@@ -623,9 +623,14 @@ export async function renderVocabularySystemPage(container, options = {}) {
           <button type="button" onclick="window._switchVocabSystemTenant('TOP')" style="height:30px; padding:0 8px; font-size:12px; font-weight:800; border:none; border-radius:3px; cursor:pointer; background:${activeVocabTenant === 'TOP' ? 'rgba(56,189,248,0.2)' : 'transparent'}; color:${activeVocabTenant === 'TOP' ? '#38bdf8' : 'var(--admin-text-muted, #94a3b8)'};">TOP (${topVocabClasses.length})</button>
         </div>
       ` : '';
+      const neutralGhostBtn = 'height:30px !important; min-height:30px !important; max-height:30px !important; line-height:30px !important; padding:0 10px !important; font-size:12px !important; font-weight:700; border-radius:4px; cursor:pointer; display:inline-flex; align-items:center; gap:5px; background:transparent; border:1px solid rgba(255,255,255,0.2); color:#cbd5e1; transition:all 0.15s ease;';
       const leftHtml = `
         <div style="display:inline-flex; align-items:center; gap:8px; font-size:12px; color:var(--admin-text-main, #cbd5e1); font-weight:600; white-space:nowrap;">
           ${tenantPillHtml}
+        </div>
+      `;
+      const centerHtml = `
+        <div style="display:inline-flex; align-items:center; gap:8px; font-size:12px; color:var(--admin-text-main, #cbd5e1); font-weight:600; white-space:nowrap;">
           <span style="font-weight:800; color:${activeVocabTenant === 'CEC' ? '#ff2d87' : '#38bdf8'}; text-transform:uppercase;">${activeVocabTenant} VOCABULARY SYSTEM:</span>
           <span>Target: <strong style="color:var(--admin-text-main, #f8fafc);">${isAllUnlocked ? `All ${activeVocabTenant} Vocabulary Classes` : escapeHtml(activeClass?.name || '—')}</strong></span>
           ${isAllUnlocked ? '<span class="badge" style="background:rgba(255,140,0,0.2); color:#FF8C00; font-weight:700;">ALL UNLOCKED</span>' : ''}
@@ -634,26 +639,26 @@ export async function renderVocabularySystemPage(container, options = {}) {
 
       const rightHtml = `
         <div style="display:inline-flex; align-items:center; gap:8px; white-space:nowrap;">
-          <button type="button" class="btn btn-outline btn-sm" id="btn-toggle-unlock-all" style="height:30px !important; line-height:30px !important; padding:0 10px !important; font-size:12px !important; font-weight:700; border-radius:4px; cursor:pointer; display:inline-flex; align-items:center; gap:5px; border-color:${isAllUnlocked ? '#FF8C00' : 'rgba(255,255,255,0.2)'}; color:${isAllUnlocked ? '#FF8C00' : '#cbd5e1'};" title="Toggle full matrix editing">
+          <button type="button" class="btn btn-sm" id="btn-toggle-unlock-all" style="${isAllUnlocked ? 'height:30px !important; line-height:30px !important; padding:0 10px !important; font-size:12px !important; font-weight:700; border-radius:4px; cursor:pointer; display:inline-flex; align-items:center; gap:5px; background:#FF8C00; border:1px solid #FF8C00; color:#090d16;' : neutralGhostBtn}" title="Toggle full matrix editing">
             ${getSvgIcon('unlock', 13)} ${isAllUnlocked ? 'Lock Other Classes' : 'Unlock All Classes'}
           </button>
-          <button type="button" class="btn btn-outline btn-sm" id="btn-page-open-vault" style="height:30px !important; line-height:30px !important; padding:0 10px !important; font-size:12px !important; font-weight:700; border-radius:4px; cursor:pointer; display:inline-flex; align-items:center; gap:5px; border-color:var(--grade-star, #a855f7); color:var(--grade-star, #a855f7);" title="Open Topic Blueprint &amp; Vocabulary Vault">
+          <button type="button" class="btn btn-sm" id="btn-page-open-vault" style="${neutralGhostBtn}" title="Open Topic Blueprint &amp; Vocabulary Vault">
             ${getSvgIcon('book-open', 13)} Vault ↗
           </button>
-          <button type="button" class="btn btn-outline btn-sm" onclick="if(window.toggleClassesHubView){window.toggleClassesHubView('CARDS');}" style="height:30px !important; line-height:30px !important; padding:0 10px !important; font-size:12px !important; font-weight:700; border-radius:4px; cursor:pointer; display:inline-flex; align-items:center; gap:5px; border-color:var(--admin-text-muted, #94a3b8); color:var(--admin-text-muted, #94a3b8);" title="Switch to Class Directory Overview">
+          <button type="button" class="btn btn-sm" onclick="if(window.toggleClassesHubView){window.toggleClassesHubView('CARDS');}" style="${neutralGhostBtn}" title="Switch to Class Directory Overview">
             ${getSvgIcon('grid', 13)} Directory Cards
           </button>
-          <button type="button" class="btn btn-secondary btn-sm" id="btn-save-page-settings" style="height:30px !important; line-height:30px !important; padding:0 10px !important; font-size:12px !important; font-weight:700; border-radius:4px; cursor:pointer; display:inline-flex; align-items:center; gap:5px;" title="Save settings without generating new tests">
+          <button type="button" class="btn btn-sm" id="btn-save-page-settings" style="${neutralGhostBtn}" title="Save settings without generating new tests">
             ${getSvgIcon('save', 14)} Update Settings
           </button>
-          <button type="button" class="btn btn-primary btn-sm" id="btn-sync-page-all" style="height:30px !important; line-height:30px !important; padding:0 10px !important; font-size:12px !important; font-weight:800; border-radius:4px; cursor:pointer; background:var(--primary-tactical, #38bdf8); color:#0f172a; display:inline-flex; align-items:center; gap:5px;" title="Generate and synchronize tests for active class">
+          <button type="button" class="btn btn-sm" id="btn-sync-page-all" style="${neutralGhostBtn}" title="Generate and synchronize tests for active class">
             ${getSvgIcon('zap', 14)} Generate &amp; Sync
           </button>
         </div>
       `;
 
       if (typeof window.setBottomInfobar === 'function') {
-        window.setBottomInfobar(leftHtml, rightHtml);
+        window.setBottomInfobar(leftHtml, rightHtml, centerHtml);
       }
 
       // Wire Bottom Toolbar triggers
@@ -1350,7 +1355,7 @@ export async function openVocabularySystemModal(options = {}) {
           -moz-appearance: textfield !important;
         }
         #vocabulary-system-modal-overlay .title-area {
-          height: 50px !important; min-height: 50px !important; max-height: 50px !important;
+          height: 40px !important; min-height: 40px !important; max-height: 40px !important;
           border-bottom: 1.5px solid rgba(255, 255, 255, 0.16) !important;
           display: flex; align-items: center; justify-content: flex-start;
           background: #0284c7 !important; box-sizing: border-box; padding: 0 20px;

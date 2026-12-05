@@ -191,7 +191,7 @@ export async function renderModules(area) {
           ${getSvgIcon(mod.icon, 22)}
         </div>
 
-        <div class="title-area" style="height: 40px !important; min-height: 40px !important; max-height: 40px !important; border-bottom: 1.5px solid rgba(255, 255, 255, 0.16) !important; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; margin-bottom: 8px; flex-shrink: 0;">
+        <div class="title-area dual-line" style="height: 60px !important; min-height: 60px !important; max-height: 60px !important; border-bottom: 1.5px solid rgba(255, 255, 255, 0.16) !important; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; margin-bottom: 8px; flex-shrink: 0;">
           <h3 style="font-size: 16px; font-family: var(--fm-font-display, 'Inter', sans-serif); font-weight: 700; color: var(--admin-text-main, #f8fafc); margin: 0; text-transform: uppercase; letter-spacing: 0.02em; line-height: 1.2;">
             ${escapeHtml(mod.name)}
           </h3>

@@ -378,7 +378,15 @@ Sistem TopsCore LMS secara resmi hanya mendukung **2 Tema Baku** (`Light` dan `D
 
 #### 4.2.1 Universal Zero-Truncation Invariant
 - Table cells, headers, cards, and dialogs MUST NEVER truncate or clip text with ellipsis (`...`) when viewport space exists.
-- Calibrated column widths: `PROVINCE` $\ge 160$px, `REGENCY` $\ge 160$px, `DISTRICT` $\ge 130$px, `VILLAGE` $\ge 130$px, `EDUCATION` $\ge 140$px, `NAME` $\ge 200$px flex-primary. Single-line non-wrapped discipline (`white-space: nowrap !important;`). Multiline allowed for Vocabulary Vault phrases.
+- Calibrated column widths: `PROVINCE` $\ge 160$px, `REGENCY` $\ge 160$px, `DISTRICT` $\ge 130$px, `VILLAGE` $\ge 130$px, `EDUCATION` $\ge 140$px, `NAME` $\ge 200$px flex-primary.
+- **Universal Table Sizing & Alignment Standard (Auto-Size First, Equal Surplus, Dynamic Wrap, View=Edit Alignment SSOT)**:
+  1. **Priority 1 — Content-First Auto-Size + Equal Surplus Distribution (`window.autoSizeTableColumns`)**: Every column first measures its exact single-line content width (`nowrap`). If total width $\le$ viewport width, all columns stay 1-line (`30px`) and remaining surplus space is **divided equally across all columns** (`Math.floor(surplus / colCount)`).
+  2. **Priority 2 — Dynamic Row Height (`30px`–`60px`) & Auto-Wrap (`.col-wrap`)**: When total content exceeds viewport width, compact columns lock to content width (`.col-fit`) and remaining space flows proportionally to wide columns; only columns still narrower than their text wrap cleanly (`white-space: normal !important; line-height: 1.35 !important; padding: 6px 8px !important; height: auto !important; min-height: 30px !important; max-height: 60px !important;`) with zero ellipsis (`...`).
+  3. **Universal Semantic Column Alignment & View/Edit Mode Parity**:
+     - **Long / Descriptive Text** (`NAME`, `CLASS NAME`, `BIRTHPLACE`, `VILLAGE`, `DISTRICT`, `REGENCY`, `PROVINCE`, `TARGET BENCHMARK`, `PROTOCOL`): **Left-Aligned (`text-align: left`)**.
+     - **Short / Single-Word / Codes / Badges** (`LVL`, `BATCH`, `M/F`, `CODE`, `MODE`, `STATUS`/`STS`, `GRD`, `PIN`, `DOB`, `ACT`): **Center-Aligned (`text-align: center`)**.
+     - **Numeric / Quantitative Values** (`PTS`, `SCORE`, `AVG`, `RATE`, `PASS %`, `ATT %`, `AGE`): **Right-Aligned (`text-align: right`)** with `tabular-nums` (or center-aligned when explicitly configured for compact single-column counters like `STD`).
+     - **Edit Mode Parity Invariant**: Turning on `Edit Mode` MUST NEVER flip a left-aligned text column (such as `NAME` or `BIRTHPLACE`) or right-aligned numeric column to `text-align: center` — inline `<input>` and `<select>` controls MUST preserve their parent column's exact alignment (`left` stays `left`, `right` stays `right`, `center` stays `center`).
 
 #### 4.2.2 Standar Singkatan Header 3-Tier (Full Form, 5-Letter Form, 3-Letter Form SSOT)
 - **Aturan Singkatan 3 Huruf**: Konsonan murni tanpa vokal, kecuali vokal awalan kata (`EDU`, `ATT`, `AVG`, `ACT`, `ACC`, `INS`).

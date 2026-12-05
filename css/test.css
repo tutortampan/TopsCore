@@ -1386,11 +1386,11 @@ body.test-page #fixed-bottom-area {
   100% { transform: scale(1); opacity: 1; }
 }
 
-/* 1. Header Area (Strict 60px Title Area per Invariant 1.5.1) */
+/* 1. Header Area (Strict 40px Title Area per Invariant 1.5.1) */
 .matrix-header {
-  height: 60px !important;
-  min-height: 60px !important;
-  max-height: 60px !important;
+  height: 40px !important;
+  min-height: 40px !important;
+  max-height: 40px !important;
   box-sizing: border-box !important;
   border-bottom: 1.5px solid rgba(255, 255, 255, 0.16) !important;
   padding: 0 20px !important;
@@ -1925,11 +1925,11 @@ body.test-page #fixed-bottom-area {
   flex-shrink: 0 !important;
 }
 
-/* Title Area Invariant (Top of Modal, Strict 60px Height Baku) */
+/* Title Area Invariant (Top of Modal, Strict 40px Height Baku) */
 .hazard-title-area {
-  height: 60px !important;
-  min-height: 60px !important;
-  max-height: 60px !important;
+  height: 40px !important;
+  min-height: 40px !important;
+  max-height: 40px !important;
   width: 100% !important;
   box-sizing: border-box !important;
   border-top-left-radius: 18px !important;

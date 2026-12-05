@@ -2651,17 +2651,18 @@ if (typeof window !== 'undefined') {
             const leftHtml = `
               <div class="attendance-nav-left-cluster" style="display:inline-flex; align-items:center; gap:10px;">
                 ${navButtonsHtml}
-                <div class="attendance-summary-cluster" style="display:inline-flex; align-items:center; gap:8px; margin-left:4px; font-size:12px; color:var(--admin-text-muted, #94a3b8); font-weight:600; white-space:nowrap;">
-                  <span style="color:rgba(255,255,255,0.18);">|</span>
-                  <span id="class-roster-count-badge">${activeBatchStudents.length} Enrolled</span>
-                </div>
+              </div>
+            `;
+            const centerHtml = `
+              <div class="attendance-summary-cluster" style="display:inline-flex; align-items:center; gap:8px; font-size:12px; color:var(--admin-text-muted, #94a3b8); font-weight:600; white-space:nowrap;">
+                <span id="class-roster-count-badge">${activeBatchStudents.length} Enrolled</span>
               </div>
             `;
 
-            // 1. Manual / Edit Mode Button (Cyan #38bdf8 / var(--primary-tactical, #38bdf8))
+            // 1. Manual / Edit Mode Button (Uniform Neutral Ghost Standby -> Active Cyan)
             const manualBtnStyle = isManualOn
-              ? 'height: 30px !important; min-height: 30px !important; max-height: 30px !important; line-height: 30px !important; padding: 0 10px !important; font-size: 12px !important; font-weight: 700; border-radius: 4px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; background: #38bdf8; border: 1px solid #38bdf8; color: #090d16; box-shadow: 0 0 10px rgba(56,189,248,0.45); transition: all 0.15s ease;'
-              : 'height: 30px !important; min-height: 30px !important; max-height: 30px !important; line-height: 30px !important; padding: 0 10px !important; font-size: 12px !important; font-weight: 700; border-radius: 4px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; background: transparent; border: 1px solid #38bdf8; color: #38bdf8; transition: all 0.15s ease;';
+              ? 'height: 30px !important; min-height: 30px !important; max-height: 30px !important; line-height: 30px !important; padding: 0 10px !important; font-size: 12px !important; font-weight: 700; border-radius: 4px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; background: #38bdf8; border: 1px solid #38bdf8; color: #090d16; transition: all 0.15s ease;'
+              : 'height: 30px !important; min-height: 30px !important; max-height: 30px !important; line-height: 30px !important; padding: 0 10px !important; font-size: 12px !important; font-weight: 700; border-radius: 4px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; background: transparent; border: 1px solid rgba(255,255,255,0.2); color: #cbd5e1; transition: all 0.15s ease;';
             const manualBtnLabel = isManualOn
               ? `${getSvgIcon('check-circle', 14)} Done Editing`
               : `${getSvgIcon('edit', 14)} Edit Mode`;
@@ -2672,7 +2673,7 @@ if (typeof window !== 'undefined') {
                 ${manualBtnHtml}
               </div>
             `;
-            setBottomInfobar(leftHtml, rightHtml, '');
+            setBottomInfobar(leftHtml, rightHtml, centerHtml);
           } else if (activeTab === 'tests') {
             const isEditOn = document.body.classList.contains('global-edit-mode-on') || (typeof window.isGlobalEditModeActive === 'function' && window.isGlobalEditModeActive());
             const neutralGhostStyle = 'height:30px !important; min-height:30px !important; max-height:30px !important; line-height:30px !important; padding:0 10px !important; font-size:12px !important; font-weight:700; border-radius:4px; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:6px; background:transparent; border:1px solid rgba(255,255,255,0.2); color:#cbd5e1; transition:all 0.15s ease;';
@@ -4160,7 +4161,7 @@ if (typeof window !== 'undefined') {
               ">
                 <!-- Title Area (60px Strict Invariant & Centered Title § 1.5.1) -->
                 <div class="title-area accent-cyan" style="
-                  height: 60px !important; min-height: 60px !important; max-height: 60px !important;
+                  height: 40px !important; min-height: 40px !important; max-height: 40px !important;
                   box-sizing: border-box !important; display: flex !important; align-items: center !important;
                   justify-content: center !important; text-align: center !important; margin-bottom: 0 !important;
                   padding: 0 20px !important; background: rgba(56, 189, 248, 0.18) !important;
@@ -4643,12 +4644,12 @@ if (typeof window !== 'undefined') {
                 const themeHasExamPhrases = isVocab && !isLevel2Vocab && (checkThemeHasPhrases(taskAsms) || examAsms.some(e => e.payload?.is_unified || e.payload?.category === 'phrases' || /PHRASE/i.test(e.shell_code || e.title || '')));
                 dynamicSuperHeaders.push({
                   label: `THEME ${tc}${tName}`,
-                  colSpan: themeHasExamPhrases ? 5 : 4,
+                  colSpan: themeHasExamPhrases ? 6 : 4,
                   className: themeColorClasses[tc] || `super-hdr super-hdr-theme super-hdr-theme-${tc.toLowerCase()}`,
                   style: themeStyles[tc] || ''
                 });
               });
-              dynamicSuperHeaders.push({ label: 'OVERALL', colSpan: 3, className: 'super-hdr super-hdr-overall', style: 'color: #ffffff !important;' });
+              dynamicSuperHeaders.push({ label: 'OVERALL', colSpan: 4, className: 'super-hdr super-hdr-overall', style: 'color: #ffffff !important;' });
             } else {
               const activeThemeCode = sortedActiveThemes.includes(selectedTheme) ? selectedTheme : (sortedActiveThemes[0] || 'A');
               const asmsInTheme = themeGroups[activeThemeCode] || [];
@@ -5178,11 +5179,18 @@ if (typeof window !== 'undefined') {
                 ? (tc === 'B' ? 80 : tc === 'C' ? 120 : tc === 'D' ? 160 : 40)
                 : phrasesTotalQ;
 
-              const passPct = isVocab ? 0.70 : 0.60;
+              const rawExamPass = Number(
+                wordsExam?.minimum_required_score ??
+                wordsExam?.payload?.minimum_required_score ??
+                examAsm?.minimum_required_score ??
+                examAsm?.payload?.minimum_required_score ??
+                60
+              );
+              const passPct = (!isNaN(rawExamPass) && rawExamPass > 0) ? (rawExamPass / 100) : 0.60;
               const fmtMinMaxSubSub = (minVal, maxVal) => {
                 const minStr = minVal != null ? String(minVal) : '—';
                 const maxStr = maxVal != null ? String(maxVal) : '—';
-                return `<div class="datagrid-sub-sub-split" style="display:grid;grid-template-columns:1fr 1fr;align-items:stretch;height:100%;width:100%;font-variant-numeric:tabular-nums;"><span style="display:flex;align-items:center;justify-content:center;${minVal == null ? 'color:var(--admin-text-muted, #94a3b8) !important;' : ''}border-right:1px solid rgba(255,255,255,0.18);padding:0 2px;">${minStr}</span><span style="display:flex;align-items:center;justify-content:center;${maxVal == null ? 'color:var(--admin-text-muted, #94a3b8) !important;' : ''}padding:0 2px;">${maxStr}</span></div>`;
+                return `<div class="datagrid-sub-sub-split" style="display:grid;grid-template-columns:1fr 1fr;align-items:stretch;height:100%;width:100%;font-variant-numeric:tabular-nums;"><span style="display:flex;align-items:center;justify-content:center;white-space:nowrap;${minVal == null ? 'color:var(--admin-text-muted, #94a3b8) !important;' : ''}border-right:1px solid rgba(255,255,255,0.18);padding:0 4px;">${minStr}</span><span style="display:flex;align-items:center;justify-content:center;white-space:nowrap;${maxVal == null ? 'color:var(--admin-text-muted, #94a3b8) !important;' : ''}padding:0 4px;">${maxStr}</span></div>`;
               };
               const themeTotalMaxQ = themeWordsTotalQ + themePhrasesTotalQ;
 
@@ -5232,7 +5240,7 @@ if (typeof window !== 'undefined') {
                     if (!isTaskCompleted && row[`theme_${tc}_baseline_zero`]) {
                       return `
                         <div style="display:flex; align-items:center; justify-content:center;" title="Tasks Incomplete (${earnedTasks}/${maxTasks}). Baseline 0% until completed.">
-                          <span style="color:var(--grade-e); display:inline-flex; align-items:center;">${getSvgIcon('lock', 12)}</span>
+                          <span style="font-size:12px; font-weight:600; color:var(--admin-text-muted, #94a3b8);">—</span>
                         </div>
                       `;
                     }
@@ -5249,7 +5257,7 @@ if (typeof window !== 'undefined') {
                     if (!isTaskCompleted) {
                       return `
                         <div style="display:flex; align-items:center; justify-content:center;" title="Tasks Incomplete (${earnedTasks}/${maxTasks}). Complete all tasks to unlock exam.">
-                          <span style="color:var(--grade-e); display:inline-flex; align-items:center;">${getSvgIcon('lock', 12)}</span>
+                          <span style="font-size:12px; font-weight:600; color:var(--admin-text-muted, #94a3b8);">—</span>
                         </div>
                       `;
                     }
@@ -5388,7 +5396,7 @@ if (typeof window !== 'undefined') {
                     if (!isTaskCompleted && row[`theme_${tc}_baseline_zero`]) {
                       return `
                         <div style="display:flex; align-items:center; justify-content:center;" title="Tasks Incomplete (${earnedTasks}/${maxTasks}). Baseline 0% until completed.">
-                          <span style="color:var(--grade-e); display:inline-flex; align-items:center;">${getSvgIcon('lock', 12)}</span>
+                          <span style="font-size:12px; font-weight:600; color:var(--admin-text-muted, #94a3b8);">—</span>
                         </div>
                       `;
                     }
@@ -5512,12 +5520,43 @@ if (typeof window !== 'undefined') {
                   }
                 });
 
+                // 5b. RATE (Theme Combined Exam Percentage %)
+                dynamicAsmCols.push({
+                  key: `theme_${tc}_score`,
+                  className: `col-asm col-exam col-exam-score col-test-theme-score col-test-theme-score-${tc.toLowerCase()}`,
+                  width: '48px',
+                  minWidth: '42px',
+                  headerTitle: `Theme ${tc} Exam Rate %`,
+                  title: `Theme ${tc} Rate %`,
+                  label: 'RATE',
+                  shortLabel: 'RATE',
+                  microLabel: 'RATE',
+                  sortable: true,
+                  align: 'center',
+                  render: (val, row) => {
+                    const scoreVal = row[`theme_${tc}_score`];
+                    const hasExamAttempt = Boolean(row[`theme_${tc}_has_exam_att`] || row[`theme_${tc}_baseline_zero`]);
+                    if (hasExamAttempt && scoreVal != null && scoreVal >= 0) {
+                      const pctVal = Math.round(Number(scoreVal));
+                      const color = typeof getGradeColorByScore === 'function' ? getGradeColorByScore(pctVal) : '#ffffff';
+                      return `
+                        <span class="asm-score asm-score-test test-score-theme-rate"
+                              style="color:${color}; font-weight:700; font-size:12px; font-variant-numeric:tabular-nums;"
+                              title="Theme ${tc} Exam Rate: ${pctVal}%">
+                          ${pctVal}%
+                        </span>
+                      `;
+                    }
+                    return `<span class="asm-score asm-score-test" style="font-size:12px; font-weight:600; color:#64748b;">—</span>`;
+                  }
+                });
+
                 // 6. GRADE (Theme Grade Column)
                 dynamicAsmCols.push({
                   key: `theme_${tc}_grade`,
                   className: `col-asm col-exam col-exam-grade col-test-theme-grade col-test-theme-grade-${tc.toLowerCase()}`,
-                  width: '34px',
-                  minWidth: '28px',
+                  width: '40px',
+                  minWidth: '34px',
                   headerTitle: `Theme ${tc} Exam Grade`,
                   title: `Theme ${tc} Grade`,
                   label: 'GRD',
@@ -5680,14 +5719,14 @@ if (typeof window !== 'undefined') {
                   if (!isTaskCompleted) {
                     return `
                       <div style="display:flex; align-items:center; justify-content:center;" title="Tasks Incomplete (${earnedTasks}/${maxTasks}). Complete all tasks to unlock exam.">
-                        <span style="color:var(--grade-e); display:inline-flex; align-items:center;">${getSvgIcon('lock', 12)}</span>
+                        <span style="font-size:12px; font-weight:600; color:var(--admin-text-muted, #94a3b8);">—</span>
                       </div>
                     `;
                   }
 
                   return `
                     <div style="display:flex; align-items:center; justify-content:center;" title="Exam Ready & Unlocked (${earnedTasks}/${maxTasks} Tasks Done). Waiting for student attempt.">
-                      <span style="color:var(--grade-c); display:inline-flex; align-items:center;">${getSvgIcon('lock', 12)}</span>
+                      <span style="color:var(--primary-tactical, #38bdf8); display:inline-flex; align-items:center;">${getSvgIcon('lock', 12)}</span>
                     </div>
                   `;
                 }
@@ -5765,14 +5804,14 @@ if (typeof window !== 'undefined') {
                   if (!isTaskCompleted) {
                     return `
                       <div style="display:flex; align-items:center; justify-content:center;" title="Tasks Incomplete (${earnedTasks}/${maxTasks}). Complete all tasks to unlock exam.">
-                        <span style="color:var(--grade-e); display:inline-flex; align-items:center;">${getSvgIcon('lock', 12)}</span>
+                        <span style="font-size:12px; font-weight:600; color:var(--admin-text-muted, #94a3b8);">—</span>
                       </div>
                     `;
                   }
 
                   return `
                     <div style="display:flex; align-items:center; justify-content:center;" title="Exam Ready & Unlocked (${earnedTasks}/${maxTasks} Tasks Done). Waiting for student attempt.">
-                      <span style="color:var(--grade-c); display:inline-flex; align-items:center;">${getSvgIcon('lock', 12)}</span>
+                      <span style="color:var(--primary-tactical, #38bdf8); display:inline-flex; align-items:center;">${getSvgIcon('lock', 12)}</span>
                     </div>
                   `;
                 }});
@@ -5818,19 +5857,19 @@ if (typeof window !== 'undefined') {
                     `;
                   }
 
-                  // State 2: Exam not taken & Incomplete tasks -> Red Lock / Incomplete Icon
+                  // State 2: Exam not taken & Incomplete tasks -> Neutral Dash (Not accessible yet)
                   if (!isTaskCompleted) {
                     return `
                       <div style="display:flex; align-items:center; justify-content:center;" title="Tasks Incomplete (${earnedTasks}/${maxTasks}). Complete all tasks to unlock exam.">
-                        <span style="display:inline-flex;color:var(--grade-e);">${getSvgIcon('lock', 12)}</span>
+                        <span style="font-size:12px; font-weight:600; color:var(--admin-text-muted, #94a3b8);">—</span>
                       </div>
                     `;
                   }
 
-                  // State 3: Exam not taken & Tasks completed -> Yellow Lock Icon
+                  // State 3: Exam not taken & Tasks completed -> Cyan Lock Icon (Accessible / Unlocked)
                   return `
                     <div style="display:flex; align-items:center; justify-content:center;" title="Exam Ready & Unlocked (${earnedTasks}/${maxTasks} Tasks Done). Waiting for student attempt.">
-                      <span style="display:inline-flex;color:var(--grade-c);filter:drop-shadow(0 0 2px rgba(255,255,0,0.4));">${getSvgIcon('lock', 13)}</span>
+                      <span style="display:inline-flex;color:var(--primary-tactical, #38bdf8);">${getSvgIcon('lock', 12)}</span>
                     </div>
                   `;
                 }});
@@ -6085,6 +6124,15 @@ if (typeof window !== 'undefined') {
                       <td class="col-overall col-overall-pts text-center">
                         <div style="font-weight:700; font-size:12px; font-variant-numeric:tabular-nums; line-height:1; color:${avgPtsColor};" title="Class Avg Exam Points: ${avgPts}">
                           ${avgPts}
+                        </div>
+                      </td>
+                    `;
+                  } else if (col.key === 'averageScorePct') {
+                    const avgRateColor = typeof getGradeColorByScore === 'function' ? getGradeColorByScore(avgScore) : '#ffffff';
+                    cellsHtml += `
+                      <td class="col-overall col-overall-rate text-center">
+                        <div style="font-weight:700; font-size:12px; font-variant-numeric:tabular-nums; line-height:1; color:${avgRateColor};" title="Class Avg Rate: ${avgScore}%">
+                          ${avgScore}%
                         </div>
                       </td>
                     `;
@@ -6743,17 +6791,19 @@ if (typeof window !== 'undefined') {
                       const oMax = (typeof themeMaxQMap !== 'undefined' && typeof sortedActiveThemes !== 'undefined' && sortedActiveThemes.length > 0)
                         ? sortedActiveThemes.reduce((acc, tc) => acc + Number(themeMaxQMap[tc] || 0), 0)
                         : Number(totalPossibleScore || 0);
-                      const oPass = isVocab ? 0.70 : 0.60;
+                      const primaryExam = (typeof allClassTests !== 'undefined' ? allClassTests : []).find(a => isWeeklyExam(a));
+                      const rawOPass = Number(primaryExam?.minimum_required_score ?? primaryExam?.payload?.minimum_required_score ?? 60);
+                      const oPass = (!isNaN(rawOPass) && rawOPass > 0) ? (rawOPass / 100) : 0.60;
                       return oMax > 0
-                        ? `<div class="datagrid-sub-sub-split" style="display:grid;grid-template-columns:1fr 1fr;align-items:stretch;height:100%;width:100%;font-variant-numeric:tabular-nums;"><span style="display:flex;align-items:center;justify-content:center;border-right:1px solid rgba(255,255,255,0.18);padding:0 2px;">${Math.round(oMax * oPass)}</span><span style="display:flex;align-items:center;justify-content:center;padding:0 2px;">${oMax}</span></div>`
+                        ? `<div class="datagrid-sub-sub-split" style="display:grid;grid-template-columns:1fr 1fr;align-items:stretch;height:100%;width:100%;font-variant-numeric:tabular-nums;"><span style="display:flex;align-items:center;justify-content:center;white-space:nowrap;border-right:1px solid rgba(255,255,255,0.18);padding:0 4px;">${Math.round(oMax * oPass)}</span><span style="display:flex;align-items:center;justify-content:center;white-space:nowrap;padding:0 4px;">${oMax}</span></div>`
                         : '—';
                     })(),
                     className: 'col-overall col-overall-pts col-subhdr-theme-overall',
                     headerStyle: 'color: #ffffff !important;',
                     sortable: true,
                     align: 'center',
-                    width: '54px',
-                    minWidth: '46px',
+                    width: '88px',
+                    minWidth: '84px',
                     render: (val, row) => {
                       const isExamTaken = (row.completedExamCount || row.completedWeeklyCount || 0) > 0;
                       if (!isExamTaken && !row._hasClassReachedBaseline && (!val || val === 0)) {
@@ -6772,6 +6822,33 @@ if (typeof window !== 'undefined') {
                     }
                   },
                   {
+                    key: 'averageScorePct',
+                    label: 'RATE',
+                    shortLabel: 'RATE',
+                    microLabel: 'RATE',
+                    className: 'col-overall col-overall-rate col-subhdr-theme-overall',
+                    headerStyle: 'color: #ffffff !important;',
+                    sortable: true,
+                    align: 'center',
+                    width: '48px',
+                    minWidth: '42px',
+                    render: (val, row) => {
+                      const isExamTaken = (row.completedExamCount || row.completedWeeklyCount || 0) > 0;
+                      if (!isExamTaken && !row._hasClassReachedBaseline && (val == null || val < 0)) {
+                        return '<span class="text-muted" style="font-size:12px;">—</span>';
+                      }
+                      const pct = Math.round(Number(val || 0));
+                      const rateColor = (typeof getGradeColorByScore === 'function')
+                        ? getGradeColorByScore(pct)
+                        : '#ffffff';
+                      return `
+                        <div style="font-weight:400; font-size:12px; font-variant-numeric:tabular-nums; line-height:1; color:${rateColor};" title="Overall Exam Rate: ${pct}%">
+                          ${pct}%
+                        </div>
+                      `;
+                    }
+                  },
+                  {
                     key: 'grade',
                     label: 'GRD',
                     shortLabel: 'GRD',
@@ -6780,8 +6857,8 @@ if (typeof window !== 'undefined') {
                     headerStyle: 'color: #ffffff !important;',
                     sortable: true,
                     align: 'center',
-                    width: '32px',
-                    minWidth: '26px',
+                    width: '40px',
+                    minWidth: '34px',
                     render: (val, row) => {
                       if (!row.grade || row.grade === '—' || row.grade === '-') {
                         return '<span class="text-muted" style="font-size:12px;" title="No exams completed">&mdash;</span>';
@@ -7647,12 +7724,12 @@ if (typeof window !== 'undefined') {
           case 'classes-hub': {
             const curriculumTabs = [
               { id: 'CLASSES',             icon: getSvgIcon('layers', 14), label: 'Classes & Standards' },
-              { id: 'MASTER_QUOTAS',       icon: getSvgIcon('grid', 14),   label: 'Master Quotas & Points', val: 18, valColor: 'var(--grade-star)' },
               { id: 'FORMULAS',            icon: getSvgIcon('award', 14),  label: 'Scoring Formulas',       val: 8,  valColor: 'var(--grade-b)' },
               { id: 'EVALUATIONS_RUBRICS', icon: getSvgIcon('book', 14),   label: 'Evaluations & Rubrics',  val: 17, valColor: 'var(--quad-a)' },
-              { id: 'SIMULATOR',           icon: getSvgIcon('play', 14),   label: 'Live Grade Simulator',   val: 'TEST', valColor: 'var(--primary-tactical)' }
+              { id: 'SIMULATOR',           icon: getSvgIcon('play', 14),   label: 'CEC Grade Calculator',   val: 'CEC',  valColor: 'var(--primary-tactical)' }
             ];
             let activeCurrTab = window._curriculumActiveTab || localStorage.getItem('topscore_admin_curriculum_tab') || 'CLASSES';
+            if (!curriculumTabs.some(t => t.id === activeCurrTab)) activeCurrTab = 'CLASSES';
             const renderUnifiedCurriculumTab = async (tabId) => {
               activeCurrTab = tabId;
               window._curriculumActiveTab = tabId;
@@ -8176,6 +8253,7 @@ if (typeof document !== 'undefined' && !window._quickNicknameListenerBound) {
     const nameEl = e.target?.closest?.('.smart-student-name[data-student-id]');
     if (!nameEl) return;
     if (isTutorRole && isTutorRole()) return;
+    if (document.body.classList.contains('global-edit-mode-on')) return;
     const sid = nameEl.getAttribute('data-student-id');
     const fullName = nameEl.getAttribute('data-full-name') || nameEl.textContent || '';
     const nick = nameEl.getAttribute('data-nickname') || '';
@@ -8184,4 +8262,193 @@ if (typeof document !== 'undefined' && !window._quickNicknameListenerBound) {
     e.stopPropagation();
     openQuickNicknameModal(sid, fullName, nick);
   });
+}
+
+// ============================================================================
+// UNIVERSAL TABLE COLUMN ENGINE: AUTO-SIZE FIRST, EQUAL SURPLUS, DYNAMIC WRAP SECOND
+// ============================================================================
+let _isAutoSizingTables = false;
+window.autoSizeTableColumns = function autoSizeTableColumns(tableEl) {
+  if (_isAutoSizingTables || !tableEl || !document.body.contains(tableEl)) return;
+  if (
+    tableEl.dataset.autofitSkip === '1' ||
+    tableEl.classList.contains('super-wide-matrix') ||
+    tableEl.classList.contains('gradebook-table') ||
+    tableEl.classList.contains('dossier-table') ||
+    tableEl.classList.contains('no-autofit') ||
+    tableEl.id === 'class-attendance-grid' ||
+    tableEl.id === 'class-tests-table' ||
+    tableEl.querySelector('thead [rowspan]') ||
+    tableEl.closest('.super-wide-matrix, .print-only, #a4-dossier')
+  ) {
+    return;
+  }
+  const cs = window.getComputedStyle(tableEl);
+  if (cs.display !== 'table' || tableEl.offsetParent === null) return;
+
+  const wrap = tableEl.closest('.table-wrap') || tableEl.parentElement;
+  const availWidth = Math.floor((wrap?.clientWidth || 0) - 4);
+  if (availWidth <= 100) return;
+
+  const headerRow = tableEl.querySelector('thead tr:last-child');
+  if (!headerRow) return;
+  const headerCells = Array.from(headerRow.children);
+  const colCount = headerCells.length;
+  if (colCount === 0 || colCount >= 16) return;
+
+  // Skip tables whose first row is a colspan message or whose column count mismatches
+  const bodyRows = Array.from(tableEl.querySelectorAll('tbody tr'));
+  const hasRealDataRow = bodyRows.some(tr => tr.children.length === colCount);
+  if (bodyRows.length > 0 && !hasRealDataRow) return;
+
+  // Avoid redundant re-runs if dimensions and row count haven't changed
+  const sig = `${availWidth}:${colCount}:${bodyRows.length}:${tableEl.tBodies[0]?.rows[0]?.textContent?.length || 0}`;
+  if (tableEl.dataset.autofitSig === sig) return;
+
+  _isAutoSizingTables = true;
+  try {
+    tableEl.dataset.autofitSig = sig;
+    // 1. Measure natural single-line width of every column (Content-First)
+    const existingCg = tableEl.querySelector('colgroup.datagrid-colgroup, colgroup.auto-fit-colgroup');
+    if (existingCg) existingCg.innerHTML = '';
+
+    tableEl.style.tableLayout = '';
+    tableEl.style.width = '';
+    tableEl.classList.add('measuring-autofit');
+
+    const naturalWidths = headerCells.map(th => Math.ceil(th.getBoundingClientRect().width) + 2);
+    tableEl.classList.remove('measuring-autofit');
+
+    const totalNatural = naturalWidths.reduce((a, b) => a + b, 0);
+    const assigned = new Array(colCount).fill(0);
+
+    if (totalNatural <= availWidth) {
+      // Fits on 1 line: start each column at its exact content width, then divide remaining surplus EVENLY across ALL columns
+      const surplus = availWidth - totalNatural;
+      const perCol = Math.floor(surplus / colCount);
+      const remainder = surplus - (perCol * colCount);
+      for (let i = 0; i < colCount; i++) {
+        assigned[i] = naturalWidths[i] + perCol + (i < remainder ? 1 : 0);
+      }
+    } else {
+      // Overflow viewport: Priority 1 = lock compact columns to exact content width; Priority 2 = water-fill remaining space to wide columns
+      const isCompact = headerCells.map((th, i) => th.classList.contains('col-fit') || naturalWidths[i] <= 125);
+      let compactSum = 0;
+      const wideIdx = [];
+      for (let i = 0; i < colCount; i++) {
+        if (isCompact[i]) {
+          assigned[i] = naturalWidths[i];
+          compactSum += assigned[i];
+        } else {
+          wideIdx.push(i);
+        }
+      }
+
+      if (wideIdx.length === 0 || compactSum >= availWidth * 0.85) {
+        let used = 0;
+        for (let i = 0; i < colCount; i++) {
+          assigned[i] = i === colCount - 1
+            ? Math.max(36, availWidth - used)
+            : Math.max(36, Math.floor((naturalWidths[i] / totalNatural) * availWidth));
+          used += assigned[i];
+        }
+      } else {
+        let remAvail = availWidth - compactSum;
+        let unresolved = [...wideIdx];
+        while (unresolved.length > 0) {
+          const sumNat = unresolved.reduce((s, i) => s + naturalWidths[i], 0) || 1;
+          let cappedAny = false;
+          const nextUnresolved = [];
+          for (const i of unresolved) {
+            const share = Math.floor((naturalWidths[i] / sumNat) * remAvail);
+            if (share >= naturalWidths[i]) {
+              assigned[i] = naturalWidths[i];
+              remAvail -= assigned[i];
+              cappedAny = true;
+            } else {
+              nextUnresolved.push(i);
+            }
+          }
+          if (!cappedAny) {
+            let used = 0;
+            nextUnresolved.forEach((i, pos) => {
+              if (pos === nextUnresolved.length - 1) {
+                assigned[i] = Math.max(60, remAvail - used);
+              } else {
+                assigned[i] = Math.max(60, Math.floor((naturalWidths[i] / sumNat) * remAvail));
+                used += assigned[i];
+              }
+            });
+            break;
+          }
+          unresolved = nextUnresolved;
+        }
+      }
+    }
+
+    // 2. Apply <colgroup> exact pixel widths
+    let cg = existingCg;
+    if (!cg) {
+      cg = document.createElement('colgroup');
+      cg.className = 'auto-fit-colgroup';
+      tableEl.prepend(cg);
+    }
+    cg.innerHTML = assigned.map(w => `<col style="width:${w}px;">`).join('');
+    tableEl.style.tableLayout = 'fixed';
+    tableEl.style.width = '100%';
+
+    // 3. Priority 2: Apply .col-wrap ONLY on columns where assigned width < natural content width
+    bodyRows.forEach(tr => {
+      const cells = Array.from(tr.children);
+      if (cells.length !== colCount) return;
+      cells.forEach((td, i) => {
+        if (td.querySelector('input, select, button')) return;
+        if (assigned[i] < naturalWidths[i] - 2) {
+          td.classList.add('col-wrap');
+        } else {
+          td.classList.remove('col-wrap');
+        }
+      });
+    });
+
+    if (!tableEl.dataset.autofitResizeBound) {
+      tableEl.dataset.autofitResizeBound = '1';
+      let resizeTimer = null;
+      window.addEventListener('resize', () => {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(() => {
+          if (document.body.contains(tableEl)) {
+            delete tableEl.dataset.autofitSig;
+            window.autoSizeTableColumns(tableEl);
+          }
+        }, 120);
+      });
+    }
+  } finally {
+    _isAutoSizingTables = false;
+  }
+};
+
+// Universal Auto-Size Observer across ALL pages, modals, popups, wizards & panels
+if (typeof document !== 'undefined' && !window._universalTableAutofitObserverBound) {
+  window._universalTableAutofitObserverBound = true;
+  let _autofitRaf = null;
+  const runUniversalTableAutofit = () => {
+    if (_isAutoSizingTables) return;
+    document.querySelectorAll('#admin-console table, .modal-overlay table, .modal-backdrop table, .modal-box table').forEach(tbl => {
+      window.autoSizeTableColumns(tbl);
+    });
+  };
+  const _tblObserver = new MutationObserver(() => {
+    if (_isAutoSizingTables) return;
+    if (_autofitRaf) cancelAnimationFrame(_autofitRaf);
+    _autofitRaf = requestAnimationFrame(runUniversalTableAutofit);
+  });
+  if (document.body) {
+    _tblObserver.observe(document.body, { childList: true, subtree: true });
+  } else {
+    document.addEventListener('DOMContentLoaded', () => {
+      _tblObserver.observe(document.body, { childList: true, subtree: true });
+    });
+  }
 }

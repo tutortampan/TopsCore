@@ -491,24 +491,30 @@ export async function renderBasicEnglishQuestionBank(area, ctx = {}) {
       }))
       .join('');
 
+    const neutralGhostBtn = 'height:30px !important; line-height:30px !important; font-size:12px !important; font-weight:700; padding:0 10px; border-radius:4px; cursor:pointer; display:inline-flex; align-items:center; gap:5px; background:transparent; border:1px solid rgba(255,255,255,0.2); color:#cbd5e1; transition:all 0.15s ease;';
     const leftHtml = `
       <div style="display:inline-flex; align-items:center; gap:8px;">
         <select id="be-bank-topic-filter" class="form-control" style="height:30px; font-size:12px; padding:2px 8px; min-width:170px; background:var(--admin-bg-card, #0f172a); border:1px solid rgba(255,255,255,0.14); color:var(--admin-text-main, #f8fafc);">
           ${topicOpts}
         </select>
         <input type="search" id="be-bank-search" value="${escapeHtml(searchQuery)}" placeholder="Search question or answer..." class="form-control" style="height:30px; font-size:12px; padding:2px 10px; width:190px; background:var(--admin-bg-card, #0f172a); border:1px solid rgba(255,255,255,0.14); color:var(--admin-text-main, #f8fafc);" />
-        <button type="button" id="be-bank-add-btn" class="btn btn-secondary btn-sm" style="height:30px; font-size:12px; padding:0 10px;">+ Add Material</button>
+      </div>
+    `;
+
+    const centerHtml = `
+      <div style="display:inline-flex; align-items:center; gap:8px; font-size:12px;">
+        <span style="color:var(--admin-text-muted, #94a3b8); font-weight:600;">Showing <strong id="be-bank-count" style="color:var(--admin-text-main, #f8fafc);">${filteredCount}</strong> / ${bankQuestions.length}</span>
       </div>
     `;
 
     const rightHtml = `
-      <div style="display:inline-flex; align-items:center; gap:10px; font-size:12px;">
-        <span style="color:var(--admin-text-muted, #94a3b8); font-weight:600;">Showing <strong id="be-bank-count" style="color:var(--admin-text-main, #f8fafc);">${filteredCount}</strong> / ${bankQuestions.length}</span>
-        ${ctx.classId ? `<button type="button" id="be-bank-open-wizard-btn" class="btn btn-primary btn-sm" style="height:30px; font-size:12px; font-weight:700; padding:0 10px;">${getSvgIcon('zap', 13)} Test Generator</button>` : `<span style="color:#38bdf8; font-weight:700;">${getSvgIcon('check-circle', 13)} Selection Module Ready</span>`}
+      <div style="display:inline-flex; align-items:center; gap:8px; font-size:12px;">
+        <button type="button" id="be-bank-add-btn" class="btn btn-sm" style="${neutralGhostBtn}">+ Add Material</button>
+        ${ctx.classId ? `<button type="button" id="be-bank-open-wizard-btn" class="btn btn-sm" style="${neutralGhostBtn}">${getSvgIcon('zap', 13)} Test Generator</button>` : `<span style="color:#38bdf8; font-weight:700;">${getSvgIcon('check-circle', 13)} Selection Module Ready</span>`}
       </div>
     `;
 
-    window.setBottomInfobar(leftHtml, rightHtml);
+    window.setBottomInfobar(leftHtml, rightHtml, centerHtml);
 
     const sel = document.getElementById('be-bank-topic-filter');
     const inp = document.getElementById('be-bank-search');

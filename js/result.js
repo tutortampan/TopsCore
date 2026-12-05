@@ -963,7 +963,7 @@ setTimeout(purgeExternalBadges, 2000);
           const eff = attempt.effective_score != null ? parseFloat(attempt.effective_score) : raw;
           return (eff <= 100.0 && eff >= 0.0) ? eff : raw;
         })();
-        const aPassMin = (attempt?.pass_threshold_snapshot != null && !isNaN(Number(attempt.pass_threshold_snapshot))) ? Number(attempt.pass_threshold_snapshot) : (Number(attempt?.tests?.minimum_required_score || attempt?.tests?.payload?.min_score) || 60);
+        const aPassMin = resolveResultPassThreshold(attempt, attempt?.tests);
         const gradeColor = getGradeColorByScore(safeAttemptPct, { passThreshold: aPassMin });
         const launchTargetUrl = targetUrl || `test.html?id=${nextTest.id}`;
 
@@ -1020,6 +1020,15 @@ setTimeout(purgeExternalBadges, 2000);
       }
     }
 
+
+    function resolveResultPassThreshold(attemptObj, testObj) {
+      const liveMin = Number(testObj?.minimum_required_score || testObj?.payload?.min_score);
+      if (liveMin > 0) return liveMin;
+      const snap = (attemptObj?.pass_threshold_snapshot != null && !isNaN(Number(attemptObj.pass_threshold_snapshot)))
+        ? Number(attemptObj.pass_threshold_snapshot)
+        : null;
+      return snap ?? 60;
+    }
 
     // Synchronized Tier Glow Trigger: Ignites ALL panels when evaluation description reveals
     function activateTierGlow(gradeColor, rgbColor, currentTier, isGradeSOr100) {
@@ -1124,7 +1133,6 @@ setTimeout(purgeExternalBadges, 2000);
       }
       const ptsEl = document.getElementById('res-points');
       if (ptsEl) {
-        pctEl.style.setProperty('color', gradeColor, 'important');
         ptsEl.style.setProperty('color', gradeColor, 'important');
         ptsEl.style.setProperty('-webkit-text-fill-color', gradeColor, 'important');
         ptsEl.style.setProperty('text-shadow', 'none', 'important');
@@ -1271,9 +1279,7 @@ setTimeout(purgeExternalBadges, 2000);
             effPct = parsedEff;
           }
         }
-        const testPassMin = (attempt?.pass_threshold_snapshot != null && !isNaN(Number(attempt.pass_threshold_snapshot)))
-          ? Number(attempt.pass_threshold_snapshot)
-          : (Number(asmData?.minimum_required_score || asmData?.payload?.min_score) || (!isExam(asmData) && /VOCAB/i.test(asmData?.classes?.code || asmData?.classes?.name || '') ? 70 : 60));
+        const testPassMin = resolveResultPassThreshold(attempt, asmData);
         const pct = isRemedial ? Math.min(effPct, testPassMin) : Math.min(effPct, 100.0);
         // Official canonical grade: Remedial pass displays Grade 'R' instead of 'C'
         const grade = (isRemedial && pct >= testPassMin)
@@ -1960,13 +1966,12 @@ setTimeout(purgeExternalBadges, 2000);
       const maxPct = attempts.length > 0 ? Math.max(...attempts.map(x => parseFloat(x.percentage || 0))) : 0;
       const bestAttempt = attempts.find(x => parseFloat(x.percentage || 0) === maxPct);
 
-      const histIsVocabTask = attempt?.tests && !isExam(attempt.tests) && /VOCAB/i.test(attempt.tests?.classes?.code || attempt.tests?.classes?.name || '');
-      const histPassMin = Number(attempt?.tests?.minimum_required_score || attempt?.tests?.payload?.min_score) || (histIsVocabTask ? 70 : 60);
+      const histPassMin = resolveResultPassThreshold(attempt, attempt?.tests);
       const rows = attempts.map(a => {
         const apct = parseFloat(a.percentage || 0).toFixed(1);
         const isRem = Boolean(a.is_remedial_unlocked || a.is_remedial);
         const isForg = Boolean(a.is_forgiven);
-        const rowPassMin = (a.pass_threshold_snapshot != null && !isNaN(Number(a.pass_threshold_snapshot))) ? Number(a.pass_threshold_snapshot) : histPassMin;
+        const rowPassMin = resolveResultPassThreshold(a, attempt?.tests) || histPassMin;
         const ag = typeof calculateGrade === 'function'
           ? calculateGrade(parseFloat(apct), { passThreshold: rowPassMin })
           : getGrade(parseFloat(apct), { passThreshold: rowPassMin });

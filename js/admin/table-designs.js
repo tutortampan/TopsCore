@@ -576,12 +576,13 @@ export async function renderTableDesigns(area) {
         <span style="font-size: 12px; font-weight:700; color:#95ff00; background:rgba(149,255,0,0.1); border:1px solid rgba(149,255,0,0.25); border-radius:3px; padding:2px 6px;">⚡ Auto-Applied</span>
       </div>
     `;
+    const neutralGhostBtn = 'height:30px !important; line-height:30px !important; font-size:12px; font-weight:700; padding:0 10px; background:transparent; border:1px solid rgba(255,255,255,0.2); color:#cbd5e1; border-radius:4px; cursor:pointer;';
     const rightHtml = `
       <div style="display:flex; align-items:center; gap:8px;">
-        <button id="btn-reset-dimensions-infobar" class="btn btn-secondary" style="height:30px !important; line-height:30px !important; font-size:12px; font-weight:600; padding:0 10px; background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.15); color:var(--admin-text-main, #cbd5e1); border-radius:4px; cursor:pointer;">
+        <button id="btn-reset-dimensions-infobar" class="btn" style="${neutralGhostBtn}">
           Reset SSOT
         </button>
-        <button id="btn-save-dimensions-infobar" class="btn btn-primary" style="height:30px !important; line-height:30px !important; font-size:12px; font-weight:700; padding:0 10px; background:var(--quad-c, #95ff00); color:#090d16; border:none; border-radius:4px; cursor:pointer;">
+        <button id="btn-save-dimensions-infobar" class="btn" style="${neutralGhostBtn}">
           Apply Globally
         </button>
       </div>

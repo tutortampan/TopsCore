@@ -893,11 +893,11 @@
   box-sizing: border-box !important;
 }
 
-/* 1. Header (Strict 60px Height + Navy Accent per Invariant 1.5.1) */
+/* 1. Header (Strict 40px Height + Navy Accent per Invariant 1.5.1) */
 .conv-modal-header {
-  height: 60px !important;
-  min-height: 60px !important;
-  max-height: 60px !important;
+  height: 40px !important;
+  min-height: 40px !important;
+  max-height: 40px !important;
   width: 100% !important;
   box-sizing: border-box !important;
   display: flex !important;

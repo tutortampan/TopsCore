@@ -534,7 +534,7 @@ function openVocabErrorDetailModal(item) {
         overflow: hidden; color: var(--admin-text-main, #f8fafc);
       }
       #vocab-error-details-modal .title-area {
-        height: 60px !important; min-height: 60px !important; max-height: 60px !important;
+        height: 40px !important; min-height: 40px !important; max-height: 40px !important;
         border-bottom: 1.5px solid rgba(255, 255, 255, 0.16) !important;
         display: flex; align-items: center; justify-content: flex-start;
         background: var(--admin-bg-card, #0f172a) !important; box-sizing: border-box; padding: 0 20px;

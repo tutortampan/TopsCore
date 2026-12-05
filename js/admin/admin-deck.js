@@ -1929,7 +1929,7 @@ export async function renderDashboard(container) {
 
       const rightToolbarHtml = `
         <div style="display:inline-flex;align-items:center;gap:8px;">
-          <button type="button" class="btn btn-sm toolbar-btn-30" id="btn-toggle-dashboard-edit-mode" onclick="window._toggleDashboardEditMode()" style="${isEditOn ? 'background:#38bdf8;border:1px solid #38bdf8;color:#090d16;box-shadow:0 0 8px rgba(56,189,248,0.4);' : 'background:transparent;border:1px solid rgba(255,255,255,0.25);color:#ffffff;'}font-weight:700;font-size:12px;height:30px;line-height:30px;padding:0 10px;border-radius:4px;cursor:pointer;" title="Toggle Edit Mode to Assign Tutors & Edit Schedules">${isEditOn ? '✓ Done Editing' : '✎ Edit Mode'}</button>
+          <button type="button" class="btn btn-sm toolbar-btn-30" id="btn-toggle-dashboard-edit-mode" onclick="window._toggleDashboardEditMode()" style="${isEditOn ? 'background:#38bdf8;border:1px solid #38bdf8;color:#090d16;' : 'background:transparent;border:1px solid rgba(255,255,255,0.2);color:#cbd5e1;'}font-weight:700;font-size:12px;height:30px;line-height:30px;padding:0 10px;border-radius:4px;cursor:pointer;" title="Toggle Edit Mode to Assign Tutors & Edit Schedules">${isEditOn ? '✓ Done Editing' : '✎ Edit Mode'}</button>
         </div>
       `;
 

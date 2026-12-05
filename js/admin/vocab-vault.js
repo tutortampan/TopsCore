@@ -316,32 +316,37 @@ function _renderVaultGrid(area, words, topics, mode = 'single_words') {
             `
           }
         </select>
+      </div>
+    `;
 
+    const centerHtml = `
+      <div style="display:flex; align-items:center; gap:8px; font-size:12px;">
         <div class="bottom-info-chip" style="border: 1px solid rgba(56, 189, 248, 0.4);"><span class="chip-label" style="color: #38bdf8;">Showing:</span><span class="chip-val" style="color: #38bdf8;">${filtered.length} / ${totalCount}</span></div>
         <div class="bottom-info-chip"><span class="chip-label">Questions:</span><span class="chip-val">${qCount}</span></div>
       </div>
     `;
 
     const isEditOn = document.body.classList.contains('global-edit-mode-on') || Boolean(window._globalEditMode);
+    const neutralGhostBtn = 'height:30px !important;min-height:30px !important;max-height:30px !important;line-height:30px !important;padding:0 10px !important;font-size:12px !important;font-weight:700;border-radius:4px;cursor:pointer;display:inline-flex;align-items:center;gap:5px;background:transparent;border:1px solid rgba(255,255,255,0.2);color:#cbd5e1;transition:all 0.15s ease;';
     const editBtnStyle = isEditOn
-      ? 'height:30px !important;min-height:30px !important;max-height:30px !important;line-height:30px !important;padding:0 10px !important;font-size:12px !important;font-weight:700;border-radius:4px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;background:#38bdf8;border:1px solid #38bdf8;color:#090d16;box-shadow:0 0 10px rgba(56,189,248,0.45);'
-      : 'height:30px !important;min-height:30px !important;max-height:30px !important;line-height:30px !important;padding:0 10px !important;font-size:12px !important;font-weight:700;border-radius:4px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;background:transparent;border:1px solid #38bdf8;color:#38bdf8;transition:all 0.15s ease;';
+      ? 'height:30px !important;min-height:30px !important;max-height:30px !important;line-height:30px !important;padding:0 10px !important;font-size:12px !important;font-weight:700;border-radius:4px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;background:#38bdf8;border:1px solid #38bdf8;color:#090d16;'
+      : neutralGhostBtn;
     const editBtnLabel = isEditOn
       ? `${getSvgIcon('check-circle', 14)} Done Editing`
       : `${getSvgIcon('edit', 14)} Edit Mode`;
 
     const rightHtml = `
       <div style="display: flex; align-items: center; gap: 6px;">
-        <button class="btn btn-secondary btn-sm" id="btn-sync-vault-tests" style="height:30px; font-size: 12px; padding:0 8px; font-weight:700; background:rgba(149,255,0,0.12); border:1px solid rgba(149,255,0,0.35); color:var(--quad-c, #95ff00); border-radius:4px; cursor:pointer; display:inline-flex; align-items:center; gap:4px;" title="Synchronize test shells with latest Vocabulary Vault topics and themes">${getSvgIcon('refresh', 14)} Sync Tests</button>
-        <button class="btn btn-secondary btn-sm" id="btn-import-vault" style="height:30px; font-size: 12px; padding:0 8px; font-weight:600; background:rgba(30,41,59,0.85); border:1px solid rgba(255,255,255,0.15); color:var(--admin-text-main, #f8fafc); border-radius:4px; cursor:pointer; display:inline-flex; align-items:center; gap:4px;">${getSvgIcon('upload', 14)} Import</button>
-        <button class="btn btn-secondary btn-sm" id="btn-export-vault" style="height:30px; font-size: 12px; padding:0 8px; font-weight:600; background:rgba(30,41,59,0.85); border:1px solid rgba(255,255,255,0.15); color:var(--admin-text-main, #f8fafc); border-radius:4px; cursor:pointer; display:inline-flex; align-items:center; gap:4px;">${getSvgIcon('download', 14)} Export</button>
-        <button class="btn btn-secondary btn-sm" id="btn-check-duplicates" style="height:30px; font-size: 12px; padding:0 8px; font-weight:600; background:rgba(30,41,59,0.85); border:1px solid rgba(255,255,255,0.15); color:#38bdf8; border-radius:4px; cursor:pointer; display:inline-flex; align-items:center; gap:4px;">${getSvgIcon('search', 14)} Dups</button>
+        <button class="btn btn-sm" id="btn-sync-vault-tests" style="${neutralGhostBtn}" title="Synchronize test shells with latest Vocabulary Vault topics and themes">${getSvgIcon('refresh', 14)} Sync Tests</button>
+        <button class="btn btn-sm" id="btn-import-vault" style="${neutralGhostBtn}">${getSvgIcon('upload', 14)} Import</button>
+        <button class="btn btn-sm" id="btn-export-vault" style="${neutralGhostBtn}">${getSvgIcon('download', 14)} Export</button>
+        <button class="btn btn-sm" id="btn-check-duplicates" style="${neutralGhostBtn}">${getSvgIcon('search', 14)} Dups</button>
         <button type="button" class="btn btn-sm" id="btn-toggle-vault-grid-edit-mode" style="${editBtnStyle}" title="Toggle Inline Edit Mode (Excel Gridlines)">${editBtnLabel}</button>
       </div>
     `;
 
     window._syncActiveVaultGridBottomBar = () => _syncVaultGridBottomBar(filtered, allModeWords, currentMode);
-    window.setBottomInfobar(leftHtml, rightHtml);
+    window.setBottomInfobar(leftHtml, rightHtml, centerHtml);
     bindVaultGridBottomActions();
   }
 
@@ -2094,7 +2099,11 @@ function _renderThemeManagerTab(area, words, topics, meta = {}) {
             }).join('');
           })()}
         </div>
+      </div>
+    `;
 
+    const centerHtml = `
+      <div style="display: flex; align-items: center; gap: 8px; font-size: 12px;">
         <div class="bottom-info-chip"><span class="chip-label">Themes:</span><span class="chip-val">${activeThemesCount}</span></div>
         <div class="bottom-info-chip"><span class="chip-label">Topics:</span><span class="chip-val">${activeTopicsCount}</span></div>
         <div class="bottom-info-chip"><span class="chip-label">Vault:</span><span class="chip-val">${words.length}</span></div>
@@ -2102,21 +2111,22 @@ function _renderThemeManagerTab(area, words, topics, meta = {}) {
     `;
 
     const isEditOn = document.body.classList.contains('global-edit-mode-on') || Boolean(window._globalEditMode);
+    const neutralGhostBtn = 'height:30px !important;min-height:30px !important;max-height:30px !important;line-height:30px !important;padding:0 10px !important;font-size:12px !important;font-weight:700;border-radius:4px;cursor:pointer;display:inline-flex;align-items:center;gap:5px;background:transparent;border:1px solid rgba(255,255,255,0.2);color:#cbd5e1;transition:all 0.15s ease;';
     const editBtnStyle = isEditOn
-      ? 'height:30px !important;min-height:30px !important;max-height:30px !important;line-height:30px !important;padding:0 10px !important;font-size:12px !important;font-weight:700;border-radius:4px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;background:#38bdf8;border:1px solid #38bdf8;color:#090d16;box-shadow:0 0 10px rgba(56,189,248,0.45);'
-      : 'height:30px !important;min-height:30px !important;max-height:30px !important;line-height:30px !important;padding:0 10px !important;font-size:12px !important;font-weight:700;border-radius:4px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;background:transparent;border:1px solid #38bdf8;color:#38bdf8;transition:all 0.15s ease;';
+      ? 'height:30px !important;min-height:30px !important;max-height:30px !important;line-height:30px !important;padding:0 10px !important;font-size:12px !important;font-weight:700;border-radius:4px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;background:#38bdf8;border:1px solid #38bdf8;color:#090d16;'
+      : neutralGhostBtn;
     const editBtnLabel = isEditOn
       ? `${getSvgIcon('check-circle', 14)} Done Editing`
       : `${getSvgIcon('edit', 14)} Edit Mode`;
 
     const rightHtml = `
       <div style="display: flex; align-items: center; gap: 8px;">
-        <button class="btn btn-secondary btn-sm" id="btn-theme-sync-tests" style="height: 30px; font-size: 12px; padding: 0 10px; font-weight: 700; background: rgba(149,255,0,0.12); border: 1px solid rgba(149,255,0,0.35); color: var(--quad-c, #95ff00); border-radius: 4px; cursor: pointer; display: inline-flex; align-items: center; gap: 5px;" title="Synchronize all test shells with latest Theme Manager hierarchy">${getSvgIcon('refresh', 14)} Sync Tests</button>
-        <button class="btn btn-secondary btn-sm edit-mode-only" id="btn-theme-bottom-merge" style="height: 30px; font-size: 12px; padding: 0 10px; font-weight: 600; background: rgba(30,41,59,0.85); border: 1px solid rgba(255,255,255,0.15); color: #38bdf8; border-radius: 4px; cursor: pointer; display: inline-flex; align-items: center; gap: 5px;" title="Merge Similar Topics">${getSvgIcon('zap', 14)} Merge Topics</button>
+        <button class="btn btn-sm" id="btn-theme-sync-tests" style="${neutralGhostBtn}" title="Synchronize all test shells with latest Theme Manager hierarchy">${getSvgIcon('refresh', 14)} Sync Tests</button>
+        <button class="btn btn-sm edit-mode-only" id="btn-theme-bottom-merge" style="${neutralGhostBtn}" title="Merge Similar Topics">${getSvgIcon('zap', 14)} Merge Topics</button>
         <button type="button" class="btn btn-sm" id="btn-toggle-theme-edit-mode" style="${editBtnStyle}" title="Toggle Inline Edit Mode (Excel Gridlines)">${editBtnLabel}</button>
       </div>
     `;
-    window.setBottomInfobar(leftHtml, rightHtml);
+    window.setBottomInfobar(leftHtml, rightHtml, centerHtml);
     bindBottomControls();
   };
 
@@ -3220,6 +3230,7 @@ async function _renderThemeBlueprintTab(area, words, topics, meta = {}) {
             return `<button type="button" class="btn btn-tactical btn-sm btn-bp-level-tab ${isActive ? 'active' : ''}" data-lvl="${lvl}" style="height: 20px; font-size: 12px; font-weight: 800; padding: 0 8px; border-radius: 4px;">${displayLbl}</button>`;
           }).join('')}
         </div>
+        <input type="search" id="bp-search-input" placeholder="Search Topics..." style="width: 140px; height: 30px; font-size: 12px; background: var(--admin-bg-card, #0f172a); border: 1px solid rgba(255,255,255,0.15); color: #fff; border-radius: 5px; padding: 0 8px; outline: none;">
       </div>
     `;
     const centerHtml = `
@@ -3227,11 +3238,11 @@ async function _renderThemeBlueprintTab(area, words, topics, meta = {}) {
       <div class="bottom-info-chip"><span class="chip-label">Exams:</span><span class="chip-val" style="color: var(--grade-star, #a855f7);">${totalExamsReady}/${totalExamsExpected}</span></div>
       <div class="bottom-info-chip"><span class="chip-label">Readiness:</span><span class="chip-val" style="color: ${getGradeColorByScore(pctReady)}; font-weight: 800; font-variant-numeric: tabular-nums;">${pctReady}%</span></div>
     `;
+    const neutralGhostBtn = 'height:30px; padding:0 10px; font-size:12px; font-weight:700; background:transparent; border:1px solid rgba(255,255,255,0.2); color:#cbd5e1; border-radius:4px; cursor:pointer; display:inline-flex; align-items:center; gap:5px;';
     const rightHtml = `
-      <input type="search" id="bp-search-input" placeholder="Search Topics..." style="width: 140px; height: 30px; font-size: 12px; background: var(--admin-bg-card, #0f172a); border: 1px solid rgba(255,255,255,0.15); color: #fff; border-radius: 5px; padding: 0 8px; outline: none;">
-      <button class="btn btn-secondary btn-sm" id="btn-bp-settings" style="height: 30px; font-size: 12px; font-weight: 700; background: rgba(14,165,233,0.18); border: 1px solid rgba(14,165,233,0.4); color: #38bdf8; border-radius: 5px; cursor: pointer; display: inline-flex; align-items: center; gap: 4px;" title="Test System Settings">${getSvgIcon('settings', 14)} Test Settings</button>
-      <button class="btn btn-secondary btn-sm" id="btn-bp-sync-tests" style="height: 30px; font-size: 12px; font-weight: 700; background: rgba(149,255,0,0.12); border: 1px solid rgba(149,255,0,0.35); color: var(--quad-c, #95ff00); border-radius: 5px; cursor: pointer; display: inline-flex; align-items: center; gap: 4px;" title="Synchronize test shells directly with latest Blueprint">${getSvgIcon('refresh', 14)} Sync Tests</button>
-      <button class="btn btn-tactical btn-sm" id="btn-bp-autogen" style="font-size: 12px; padding: 0 10px; height: 30px; font-weight: 800; display: inline-flex; align-items: center; gap: 5px; border-radius: 5px;" title="Auto-Generate Curriculum Tests">${getSvgIcon('zap', 14)} Auto-Generate All Tests</button>
+      <button class="btn btn-sm" id="btn-bp-settings" style="${neutralGhostBtn}" title="Test System Settings">${getSvgIcon('settings', 14)} Test Settings</button>
+      <button class="btn btn-sm" id="btn-bp-sync-tests" style="${neutralGhostBtn}" title="Synchronize test shells directly with latest Blueprint">${getSvgIcon('refresh', 14)} Sync Tests</button>
+      <button class="btn btn-sm" id="btn-bp-autogen" style="${neutralGhostBtn}" title="Auto-Generate Curriculum Tests">${getSvgIcon('zap', 14)} Auto-Generate All Tests</button>
     `;
     window.setBottomInfobar(leftHtml, rightHtml, centerHtml);
   }

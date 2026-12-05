@@ -2582,9 +2582,9 @@ body.theme-light .attendance-4col-table .super-hdr-divider {
 
 .component-selector-modal-header {
   position: relative !important;
-  height: 50px !important;
-  min-height: 50px !important;
-  max-height: 50px !important;
+  height: 40px !important;
+  min-height: 40px !important;
+  max-height: 40px !important;
   box-sizing: border-box !important;
   flex-shrink: 0 !important;
   padding: 0 20px !important;

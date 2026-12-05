@@ -55,7 +55,7 @@ Whenever `/check-ui` is invoked on a live screen, component, or screenshot, insp
 ### 4. Table & Datagrid Standardization (13 Pillars)
 - **Two-Tier Sticky Headers**: Super-Header (30px) + Sub-Header (30px) = exactly 60px height. Solid background, no muddy opacity.
 - **Gridlines**: Crisp white Excel gridlines (`rgba(255, 255, 255, 0.12)`).
-- **Zero Truncation**: Single-line non-wrapped text (`white-space: nowrap !important;`), zero ellipsis.
+- **Zero Truncation**: Auto-size columns first (`window.autoSizeTableColumns` + even surplus distribution), then dynamic wrap (`30px`–`60px`, `.col-wrap`) for overflowing text; zero ellipsis (`...`).
 - **Summary Footer**: Exactly 40px height (`.datagrid-summary-row`).
 - **Master Edit Mode**: Centered 20px input/select height.
 

@@ -63,7 +63,7 @@ function normalizeGradeSlotKey(rawKey) {
 /**
  * Schema definition for each class's columns and exam targets (Official Step 1/2/3 Min & Max SSOT)
  */
-function getSubjectSchema(subjectCode, stepLevel) {
+function getSubjectSchema(subjectCode, stepLevel, passPct = 0.60) {
   switch (subjectCode) {
     case 'VOCABULARY': {
       const ptTarget = stepLevel === 1 ? 30 : 50;
@@ -72,11 +72,12 @@ function getSubjectSchema(subjectCode, stepLevel) {
         : (stepLevel === 3
             ? { EX1: 200, EX2: 400, EX3: 600, EX4: 800 }
             : { EX1: 90, EX2: 210, EX3: 300, EX4: 450 });
-      const vMins = stepLevel === 2
-        ? { EX1: 75, EX2: 155, EX3: 336, EX4: 448 }
-        : (stepLevel === 3
-            ? { EX1: 140, EX2: 280, EX3: 420, EX4: 560 }
-            : { EX1: 60, EX2: 120, EX3: 180, EX4: 240 });
+      const vMins = {
+        EX1: Math.round(vTargets.EX1 * passPct),
+        EX2: Math.round(vTargets.EX2 * passPct),
+        EX3: Math.round(vTargets.EX3 * passPct),
+        EX4: Math.round(vTargets.EX4 * passPct)
+      };
       return {
         groups: [
           {
@@ -676,30 +677,32 @@ export async function renderAcademicGradebook({ container, currentClass, student
 
   // Sync Authoritative Sub-Panel (40px Lower Panel SSOT)
   if (!skipInfobar && typeof window.setBottomInfobar === 'function') {
+    const neutralGhostStyle = 'height:30px !important;min-height:30px !important;max-height:30px !important;line-height:30px !important;padding:0 10px !important;font-size:12px !important;font-weight:700;border-radius:4px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;background:transparent;border:1px solid rgba(255,255,255,0.2);color:#cbd5e1;transition:all 0.15s ease;';
+    const editActiveStyle = 'height:30px !important;min-height:30px !important;max-height:30px !important;line-height:30px !important;padding:0 10px !important;font-size:12px !important;font-weight:700;border-radius:4px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;background:#38bdf8;border:1px solid #38bdf8;color:#090d16;transition:all 0.15s ease;';
     const leftHtml = `
       <div style="display:flex; align-items:center; gap:8px;">
         <span class="badge" style="background:var(--primary-tactical); color:#000; font-weight:700; padding:3px 8px; border-radius:4px; font-size: 12px;">
           ${escapeHtml(discipline)} MANUAL GRADEBOOK
         </span>
-        <span style="color:var(--clr-text-2); font-size:12px;">
-          ${students.length} Enrolled • Step ${stepLevel}
-        </span>
       </div>
     `;
 
     const centerHtml = `
-      <div style="display:flex; align-items:center; gap:20px; font-size:12px;">
+      <div style="display:flex; align-items:center; gap:10px; font-size:12px;">
+        <span style="color:var(--clr-text-2);">${students.length} Enrolled • Step ${stepLevel}</span>
+        <span>·</span>
         <span>Class Avg: <strong style="color:var(--grade-a);">${classAvgPct}%</strong></span>
+        <span>·</span>
         <span>Passing Rate: <strong style="color:${getDynamicScoreColor(passRate)};">${passRate}%</strong></span>
       </div>
     `;
 
     const rightHtml = `
       <div style="display:flex; align-items:center; gap:8px;">
-        <button type="button" class="btn btn-secondary btn-sm" id="btn-export-gb-csv" style="height:30px; padding:0 10px; font-size: 12px; font-weight:600;">
+        <button type="button" class="btn btn-sm" id="btn-export-gb-csv" style="${neutralGhostStyle}">
           ${getSvgIcon('download', 12)} Export CSV
         </button>
-        <button type="button" class="btn btn-sm ${_activeGradebookEditMode ? 'btn-primary' : 'btn-secondary'}" id="btn-toggle-gb-edit" style="height:30px; padding:0 10px; font-size: 12px; font-weight:600;">
+        <button type="button" class="btn btn-sm" id="btn-toggle-gb-edit" style="${_activeGradebookEditMode ? editActiveStyle : neutralGhostStyle}">
           ${_activeGradebookEditMode ? 'Finish Editing' : 'Toggle Edit Mode (M)'}
         </button>
       </div>

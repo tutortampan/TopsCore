@@ -3715,7 +3715,7 @@ export async function fetchAttemptResult(attemptId) {
       id, student_id, status, score, total_questions, percentage, effective_score, is_remedial_unlocked, grade, is_passed, pass_threshold_snapshot, submitted_at, started_at,
       expires_at, test_id, is_best_score,
       test_shell_code, test_title, test_type, test_subtype, test_category, class_id, level_id, theme_code, topic_code,
-      tests:test_id(id, title, display_name, shell_code, status, test_subtype, test_type, class_id, classes(name), levels(name, level_number))
+      tests:test_id(id, title, display_name, shell_code, status, test_subtype, test_type, minimum_required_score, payload, class_id, classes(code, name), levels(name, level_number))
     `)
     .eq('id', attemptId)
     .single();

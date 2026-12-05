@@ -1924,7 +1924,7 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
         banner.classList.add('grace-submitting');
         if (titleEl) titleEl.textContent = 'FINALIZING & SUBMITTING TEST...';
         if (subEl) subEl.textContent = 'All answers are auto-saved. Loading your results...';
-        if (timerEl) timerEl.innerHTML = '<span class="tc-spinner-sm" style="display:inline-block;width:14px;height:10px;border:2px solid currentColor;border-top-color:transparent;border-radius:50%;animation:spin 0.8s linear infinite;"></span>';
+        if (timerEl) timerEl.innerHTML = '<span class="tc-spinner-sm" style="display:inline-block;width:10px;height:10px;flex-shrink:0;box-sizing:border-box;border:2px solid currentColor;border-top-color:transparent;border-radius:50%;animation:spin 0.8s linear infinite;"></span>';
         if (pulseIcon) pulseIcon.innerHTML = getSvgIcon('zap', 16);
         _isGracePeriodActive = true;
         return;

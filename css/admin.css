@@ -2475,6 +2475,28 @@ th.sub-hdr:not(:last-child):not(.super-hdr-divider):not(.col-test-theme-grade):n
   font-variant-numeric: tabular-nums !important;
 }
 
+/* Dynamic Auto-Wrap Cell (30px–50px+ dynamic row height, zero truncation) */
+.datagrid-table td.col-wrap,
+.data-table td.col-wrap {
+  white-space: normal !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
+  line-height: 1.35 !important;
+  padding: 6px 8px !important;
+  height: auto !important;
+  min-height: 30px !important;
+  word-break: break-word;
+}
+
+/* Shrink-to-Fit Compact Column (gives remaining width to .col-wrap columns) */
+.datagrid-table th.col-fit,
+.datagrid-table td.col-fit,
+.data-table th.col-fit,
+.data-table td.col-fit {
+  width: 1% !important;
+  white-space: nowrap !important;
+}
+
 /* Secondary / muted helper text inside cells */
 .table-wrap td .text-muted,
 .data-table td .text-muted,
@@ -5545,6 +5567,26 @@ body.global-edit-mode-on .student-inline-pin-input {
   text-align: center !important;
 }
 
+/* Edit Mode Alignment Parity: preserve Left/Right column alignment on inline inputs/selects */
+body.global-edit-mode-on td.text-left input,
+body.global-edit-mode-on td.text-left select,
+body.global-edit-mode-on td.col-wrap input,
+body.global-edit-mode-on td.col-wrap select,
+body.global-edit-mode-on td[style*="text-align:left"] input,
+body.global-edit-mode-on td[style*="text-align: left"] input,
+body.global-edit-mode-on td[style*="text-align:left"] select,
+body.global-edit-mode-on td[style*="text-align: left"] select,
+body.global-edit-mode-on .student-inline-input[data-field="name"],
+body.global-edit-mode-on .student-inline-input[data-field="birthplace"] {
+  text-align: left !important;
+}
+body.global-edit-mode-on td.text-right input,
+body.global-edit-mode-on td.text-right select,
+body.global-edit-mode-on td[style*="text-align:right"] input,
+body.global-edit-mode-on td[style*="text-align: right"] input {
+  text-align: right !important;
+}
+
 /* ============================================================
    STUDENT ROSTER — DARK SELECT DROPDOWN OPTION FIX
    Forces dark background + readable text for all inline
@@ -5703,6 +5745,66 @@ body.admin-body[data-theme="light"] .super-wide-matrix tbody tr:hover td.sticky-
   min-height: 30px !important;
   vertical-align: middle !important;
   box-sizing: border-box !important;
+}
+
+/* =========================================================
+   UNIVERSAL DYNAMIC AUTO-WRAP & SHRINK-TO-FIT (Zero-Truncation SSOT)
+   Placed at end of admin-tables.css to override base nowrap rules.
+   ========================================================= */
+#admin-console table tbody td.col-wrap,
+.datagrid-table tbody td.col-wrap,
+.table-wrap table tbody td.col-wrap,
+.data-table tbody td.col-wrap {
+  white-space: normal !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
+  line-height: 1.35 !important;
+  padding: 6px 8px !important;
+  height: auto !important;
+  min-height: 30px !important;
+  max-height: 60px !important;
+  word-break: break-word !important;
+}
+#admin-console table tbody td.col-wrap .student-cell-view,
+.datagrid-table tbody td.col-wrap .student-cell-view,
+#admin-console table tbody td.col-wrap .student-cell-view span,
+.datagrid-table tbody td.col-wrap .student-cell-view span {
+  white-space: normal !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
+  line-height: 1.35 !important;
+}
+#admin-console table tbody tr:has(td.col-wrap),
+.datagrid-table tbody tr:has(td.col-wrap) {
+  height: auto !important;
+  min-height: 30px !important;
+}
+#admin-console table th.col-fit,
+.datagrid-table th.col-fit,
+#admin-console table td.col-fit,
+.datagrid-table td.col-fit {
+  width: 1px !important;
+  min-width: 0 !important;
+  white-space: nowrap !important;
+}
+
+/* Measurement mode for universal autoSizeTableColumns() */
+table.measuring-autofit {
+  table-layout: auto !important;
+  width: max-content !important;
+  min-width: 0 !important;
+  max-width: none !important;
+}
+table.measuring-autofit th,
+table.measuring-autofit td,
+table.measuring-autofit td .student-cell-view,
+table.measuring-autofit td .student-cell-view span {
+  width: auto !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  white-space: nowrap !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
 }
 
 /* --- [MODULE: admin-views.css] --- */

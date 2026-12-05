@@ -2240,16 +2240,13 @@ export async function renderStudents(area, options = {}) {
 
     const leftHtml = `<div style="display:inline-flex;align-items:center;gap:8px;font-size: 12px;color:var(--admin-text-muted, #94a3b8);font-weight:600;">
       ${levelSwitcherHtml}
-      <span>${currentBatchStatus === 'alumni' ? `${getSvgIcon('graduation-cap', 12)} Graduating Batch:` : 'Enrolled:'} <strong style="color:var(--admin-text-main, #f8fafc);">${count} Student${count !== 1 ? 's' : ''}</strong></span>
       ${currentBatchStatus === 'alumni' ? `<select id="select-alumni-batch-infobar" style="background:var(--admin-bg-card, #0f172a);color:var(--admin-text-main, #f8fafc);border:1px solid #334155;border-radius:4px;padding:2px 8px;font-size: 12px;height:30px;min-width:170px;">
         <option value="all" ${(!window._alumniFilterBatchId || window._alumniFilterBatchId === 'all') ? 'selected' : ''}>All Graduating Batches</option>
         ${alumniBatchOptions}
       </select>` : ''}
     </div>`;
 
-    const nextBtnStyle = eligibleCount > 0
-      ? 'background:rgba(0,192,0,0.18);border:1.5px solid var(--grade-a);color:var(--grade-a);box-shadow:0 0 10px rgba(0,192,0,0.35);'
-      : 'background:var(--admin-bg-card, #0f172a);border:1px solid #334155;color:var(--admin-text-muted, #94a3b8);';
+    const neutralGhostBtn = 'height:30px !important;min-height:30px !important;max-height:30px !important;line-height:30px !important;padding:0 10px !important;font-size:12px !important;font-weight:700;border-radius:4px;cursor:pointer;display:inline-flex;align-items:center;gap:5px;background:transparent;border:1px solid rgba(255,255,255,0.2);color:#cbd5e1;transition:all 0.15s ease;';
     const nextBtnTitle = eligibleCount > 0
       ? `Promote ${eligibleCount} eligible student(s) to next level or Alumni`
       : 'Click to view promotion requirements and pending exam progress';
@@ -2257,35 +2254,43 @@ export async function renderStudents(area, options = {}) {
     const isEditOn = typeof window.getGlobalEditMode === 'function' ? window.getGlobalEditMode() : false;
     const pendingCount = pendingStudentEdits.size;
     const editBtnStyle = isEditOn
-      ? 'height:30px !important;min-height:30px !important;max-height:30px !important;line-height:30px !important;padding:0 10px !important;font-size:12px !important;font-weight:700;border-radius:4px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;background:#38bdf8;border:1px solid #38bdf8;color:#090d16;box-shadow:0 0 10px rgba(56,189,248,0.45);transition:all 0.15s ease;'
-      : 'height:30px !important;min-height:30px !important;max-height:30px !important;line-height:30px !important;padding:0 10px !important;font-size:12px !important;font-weight:700;border-radius:4px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;background:transparent;border:1px solid #38bdf8;color:#38bdf8;transition:all 0.15s ease;';
+      ? 'height:30px !important;min-height:30px !important;max-height:30px !important;line-height:30px !important;padding:0 10px !important;font-size:12px !important;font-weight:700;border-radius:4px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;background:#38bdf8;border:1px solid #38bdf8;color:#090d16;transition:all 0.15s ease;'
+      : neutralGhostBtn;
     const editBtnLabel = isEditOn
       ? `${getSvgIcon('check-circle', 14)} Done Editing${pendingCount > 0 ? ` (${pendingCount})` : ''}`
       : `${getSvgIcon('edit', 14)} Edit Mode`;
 
     const rightHtml = `<div style="display:inline-flex;align-items:center;gap:8px;overflow-y:hidden;">
-      <button type="button" class="btn btn-sm" id="btn-toggle-roster-edit-mode" style="${editBtnStyle}" title="Toggle Inline Edit Mode (Excel Gridlines)">${editBtnLabel}</button>
       ${currentBatchStatus !== 'alumni' ? `
-        <button type="button" class="btn btn-success btn-sm" id="btn-promote-all-eligible" style="${nextBtnStyle}height:30px !important;min-height:30px !important;max-height:30px !important;line-height:30px !important;padding:0 10px !important;font-size: 12px !important;font-weight:700;border-radius:4px;cursor:pointer;display:inline-flex;align-items:center;gap:5px;" title="${nextBtnTitle}">${getSvgIcon('chevrons-up', 14)} ${isCampProgram ? 'STEP UP ALL' : 'LEVEL UP ALL'} (${eligibleCount} Eligible)</button>
+        <button type="button" class="btn btn-sm" id="btn-promote-all-eligible" style="${neutralGhostBtn}" title="${nextBtnTitle}">${getSvgIcon('chevrons-up', 14)} ${isCampProgram ? 'STEP UP ALL' : 'LEVEL UP ALL'} (${eligibleCount} Eligible)</button>
       ` : ''}
-      <button type="button" class="btn btn-tactical btn-sm" id="btn-add-student-direct" style="height:30px !important;min-height:30px !important;max-height:30px !important;line-height:30px !important;padding:0 10px !important;font-size: 12px !important;font-weight:700;border-radius:4px;cursor:pointer;display:inline-flex;align-items:center;gap:5px;" title="Register New Student">${getSvgIcon('plus', 14)} Add Student</button>
+      <button type="button" class="btn btn-sm" id="btn-add-student-direct" style="${neutralGhostBtn}" title="Register New Student">${getSvgIcon('plus', 14)} Add Student</button>
       ${(isCampProgram || isAlumniPanel) ? `
-        <button type="button" class="btn btn-secondary btn-sm" id="btn-camp-sheet-translator" style="height:30px !important;min-height:30px !important;max-height:30px !important;line-height:30px !important;padding:0 10px !important;font-size: 12px !important;font-weight:700;border-radius:4px;cursor:pointer;display:inline-flex;align-items:center;gap:5px;" title="Import or Export LEMBAR_PENILAIAN_CAMP (.xlsx)">${getSvgIcon('file-spreadsheet', 14)} Camp Sheet</button>
-        <button type="button" class="btn btn-secondary btn-sm" id="btn-camp-sheet-sync-link" style="height:30px !important;min-height:30px !important;max-height:30px !important;line-height:30px !important;padding:0 10px !important;font-size: 12px !important;font-weight:700;border-radius:4px;cursor:pointer;display:inline-flex;align-items:center;gap:5px;border-color:#a855f7;color:#c084fc;" title="Fetch &amp; Sync from Saved Batch Google Sheet Link">${getSvgIcon('refresh-cw', 14)} Sync Sheet Link</button>
+        <button type="button" class="btn btn-sm" id="btn-camp-sheet-translator" style="${neutralGhostBtn}" title="Import or Export LEMBAR_PENILAIAN_CAMP (.xlsx)">${getSvgIcon('file-spreadsheet', 14)} Camp Sheet</button>
+        <button type="button" class="btn btn-sm" id="btn-camp-sheet-sync-link" style="${neutralGhostBtn}" title="Fetch &amp; Sync from Saved Batch Google Sheet Link">${getSvgIcon('refresh-cw', 14)} Sync Sheet Link</button>
       ` : ''}
-      <button type="button" class="btn btn-secondary btn-sm" id="btn-import-students-direct" style="height:30px !important;min-height:30px !important;max-height:30px !important;line-height:30px !important;padding:0 10px !important;font-size: 12px !important;font-weight:700;border-radius:4px;cursor:pointer;display:inline-flex;align-items:center;gap:5px;" title="Import Students from Excel / CSV">${getSvgIcon('upload', 14)} Import Excel / CSV</button>
+      <button type="button" class="btn btn-sm" id="btn-import-students-direct" style="${neutralGhostBtn}" title="Import Students from Excel / CSV">${getSvgIcon('upload', 14)} Import Excel / CSV</button>
+      <button type="button" class="btn btn-sm" id="btn-toggle-roster-edit-mode" style="${editBtnStyle}" title="Toggle Inline Edit Mode (Excel Gridlines)">${editBtnLabel}</button>
     </div>`;
 
-    let centerHtml = '';
+    let centerHtml = `<div style="display:inline-flex;align-items:center;gap:10px;font-size:12px;color:var(--admin-text-muted, #94a3b8);font-weight:600;">
+      <span>${currentBatchStatus === 'alumni' ? `${getSvgIcon('graduation-cap', 12)} Alumni:` : 'Enrolled:'} <strong style="color:var(--admin-text-main, #f8fafc);">${count} Student${count !== 1 ? 's' : ''}</strong></span>
+    </div>`;
     if (isFinalExamActive) {
       centerHtml = `
-      <div style="display:inline-flex;align-items:center;gap:6px;background:#0b1324;border:1.5px solid #334155;border-radius:6px;padding:2px 10px;height:30px;box-sizing:border-box;">
-        <span style="font-size:12px;font-weight:800;color:var(--primary-tactical, #38bdf8);letter-spacing:0.04em;">FINAL EXAM</span>
+      <div style="display:inline-flex;align-items:center;gap:10px;font-size:12px;">
+        <span style="color:var(--admin-text-muted, #94a3b8);font-weight:600;">Enrolled: <strong style="color:var(--admin-text-main, #f8fafc);">${count} Student${count !== 1 ? 's' : ''}</strong></span>
+        <div style="display:inline-flex;align-items:center;gap:6px;background:#0b1324;border:1.5px solid #334155;border-radius:6px;padding:2px 10px;height:30px;box-sizing:border-box;">
+          <span style="font-size:12px;font-weight:800;color:var(--primary-tactical, #38bdf8);letter-spacing:0.04em;">FINAL EXAM</span>
+        </div>
       </div>`;
     } else if (isCertificateActive) {
       centerHtml = `
-      <div style="display:inline-flex;align-items:center;gap:6px;background:#0b1324;border:1.5px solid #334155;border-radius:6px;padding:2px 10px;height:30px;box-sizing:border-box;">
-        <span style="font-size:12px;font-weight:800;color:var(--grade-a, #22c55e);letter-spacing:0.04em;">CERTIFICATE & PREDICATES</span>
+      <div style="display:inline-flex;align-items:center;gap:10px;font-size:12px;">
+        <span style="color:var(--admin-text-muted, #94a3b8);font-weight:600;">Enrolled: <strong style="color:var(--admin-text-main, #f8fafc);">${count} Student${count !== 1 ? 's' : ''}</strong></span>
+        <div style="display:inline-flex;align-items:center;gap:6px;background:#0b1324;border:1.5px solid #334155;border-radius:6px;padding:2px 10px;height:30px;box-sizing:border-box;">
+          <span style="font-size:12px;font-weight:800;color:var(--grade-a, #22c55e);letter-spacing:0.04em;">CERTIFICATE & PREDICATES</span>
+        </div>
       </div>`;
     }
     window.setBottomInfobar(leftHtml, rightHtml, centerHtml);
@@ -5858,9 +5863,10 @@ export async function renderStudents(area, options = {}) {
   const isRaportView = (window._studentRosterTab === 'raport');
   const isFinalExamView = (window._studentRosterTab === 'final-exam');
   const isCertificateView = (window._studentRosterTab === 'certificate');
-  const showBatchAndNis = isAlumniPanel && !isRaportView && !isFinalExamView && !isCertificateView;
-  const showLevelCol = Boolean(isCampProgram || isAlumniPanel || !selectedBatchId);
-  const studentsDataColSpan = (showLevelCol ? 1 : 0) + (showBatchAndNis ? 2 : 0) + 2;
+  const showBatchCol = true;
+  const showNisCol = isAlumniPanel && !isRaportView && !isFinalExamView && !isCertificateView;
+  const showLevelCol = true;
+  const studentsDataColSpan = (showLevelCol ? 1 : 0) + (showBatchCol ? 1 : 0) + (showNisCol ? 1 : 0) + 2;
 
   const buildSuperHeaders = () => {
     const sh = [];
@@ -6081,12 +6087,12 @@ export async function renderStudents(area, options = {}) {
 
   studentGrid = new DataGrid({
     container: gridContainer,
-    tableId: isCertificateView ? 'student_roster_certificate_grid_v1' : (isFinalExamView ? 'student_roster_final_exam_grid_v2' : (isRaportView ? 'student_roster_raport_grid_v2' : (showBatchAndNis ? 'alumni_roster_data_grid_v1' : 'student_roster_data_grid_v2'))),
+    tableId: isCertificateView ? 'student_roster_certificate_grid_v1' : (isFinalExamView ? 'student_roster_final_exam_grid_v2' : (isRaportView ? 'student_roster_raport_grid_v2' : (showNisCol ? 'alumni_roster_data_grid_v1' : 'student_roster_data_grid_v3'))),
     autoFitOnMount: false,
     data: filteredGridData,
     pageSize: 50,
     hideToolbar: true,
-    tableLayout: (isRaportView && isCampProgram) ? 'auto' : 'fixed',
+    tableLayout: 'auto',
     searchKeys: (isRaportView || isFinalExamView || isCertificateView) ? ['levelName', 'displayName', 'name', 'pinDisplay', 'globalGrade'] : ['levelName', 'displayName', 'name', 'batchName', 'nis', 'pinDisplay', 'province', 'city', 'district', 'village'],
     initialSortKey: 'displayName',
     initialSortAsc: true,
@@ -6439,15 +6445,15 @@ export async function renderStudents(area, options = {}) {
           `;
         }
       }] : []),
-      // Batch & NIS (Alumni Data View: positioned right after STEP/LVL and before PIC/NAME per §6.8)
-      ...(showBatchAndNis ? [
+      // Batch & NIS (Batch always shown in STUDENTS DATA; NIS shown in Alumni Data View)
+      ...(showBatchCol ? [
         {
           key: 'batchName',
           label: 'BATCH',
+          className: 'col-fit',
           sortable: true,
           align: 'center',
-          width: '80px',
-          minWidth: '72px',
+          minWidth: '58px',
           render: (row) => {
             const cleanBatch = (row.batchName || '').replace(/^batch\s*/i, '').trim();
             const displayBatch = (cleanBatch && cleanBatch !== '—' && cleanBatch !== '— No Batch —') ? cleanBatch : '—';
@@ -6468,13 +6474,15 @@ export async function renderStudents(area, options = {}) {
               </select>
             `;
           }
-        },
+        }
+      ] : []),
+      ...(showNisCol ? [
         {
           key: 'nis',
           label: 'NIS',
+          className: 'col-fit',
           sortable: true,
           align: 'center',
-          width: '100px',
           minWidth: '90px',
           render: (row) => {
             const rawNis = (row.nis || '').trim();
@@ -6570,21 +6578,21 @@ export async function renderStudents(area, options = {}) {
             `;
           }
         },
-        // 5. Birthplace (Place of Birth)
+        // 5. Birthplace (Place of Birth — Auto-Wrap, Zero Truncation)
         {
           key: 'birthplace',
           label: 'BIRTHPLACE',
           title: 'Place of Birth',
+          className: 'col-wrap',
           sortable: true,
           align: 'left',
-          width: '90px',
-          minWidth: '84px',
+          minWidth: '100px',
           render: (row) => {
             const bp = row.birthplace || '';
             const display = bp || '—';
             return `
-              <div class="student-cell-view" style="white-space:nowrap !important; overflow:hidden; text-overflow:ellipsis;">
-                <span style="font-size: 12px;color:${bp ? 'var(--clr-text-2)' : 'var(--clr-text-3)'};font-weight:400;white-space:nowrap !important;" title="Place of Birth: ${display}">${escapeHtml(display)}</span>
+              <div class="student-cell-view">
+                <span style="font-size: 12px;color:${bp ? 'var(--clr-text-2)' : 'var(--clr-text-3)'};font-weight:400;" title="Place of Birth: ${escapeHtml(display)}">${escapeHtml(display)}</span>
               </div>
               <input type="text" class="student-inline-input" data-id="${row.id}" data-field="birthplace" value="${escapeHtml(bp)}" placeholder="Birthplace" onclick="event.stopPropagation();">
             `;
@@ -6653,15 +6661,15 @@ export async function renderStudents(area, options = {}) {
           `;
         }
       },
-      // 8. Village (Alamat: Desa / Kelurahan — Under ADDRESS category)
+      // 8. Village (Alamat: Desa / Kelurahan — Under ADDRESS category, Auto-Wrap)
       {
         key: 'village',
         label: 'VILLAGE',
         title: 'Village',
+        className: 'col-wrap',
         sortable: true,
         align: 'center',
-        width: '128px',
-        minWidth: '122px',
+        minWidth: '110px',
         render: (row) => {
           const rawCity = (row.city || '').trim();
           const rawDist = (row.district || '').trim();
@@ -6686,15 +6694,15 @@ export async function renderStudents(area, options = {}) {
           `;
         }
       },
-      // 9. District (Alamat: Kecamatan — Under ADDRESS category)
+      // 9. District (Alamat: Kecamatan — Under ADDRESS category, Auto-Wrap)
       {
         key: 'district',
         label: 'DISTRICT',
         title: 'District',
+        className: 'col-wrap',
         sortable: true,
         align: 'center',
-        width: '114px',
-        minWidth: '108px',
+        minWidth: '110px',
         render: (row) => {
           const rawCity = (row.city || '').trim();
           const rawDistrict = (row.district || '').trim();
@@ -7005,7 +7013,9 @@ export async function renderStudents(area, options = {}) {
 
   // Mount Column Resizing Memory (Phase 450)
   const stuTable = gridContainer.querySelector('table');
-  if (stuTable && typeof window.initColumnResize === 'function') {
+  if (stuTable && typeof window.autoSizeTableColumns === 'function' && !isRaportView && !isFinalExamView && !isCertificateView) {
+    requestAnimationFrame(() => window.autoSizeTableColumns(stuTable));
+  } else if (stuTable && typeof window.initColumnResize === 'function') {
     window.initColumnResize(stuTable, 'topscore_col_widths_student_roster_grid');
   }
 
@@ -8505,8 +8515,8 @@ function buildFullEditModal() {
   modal.style.zIndex = '9999';
   modal.innerHTML = `
     <div class="modal-box" style="max-width:1120px;width:95vw;max-height:90vh;overflow-y:auto;background:var(--admin-bg-card, #0f172a);border:1px solid var(--clr-border);border-radius:12px;box-shadow:0 20px 40px rgba(0,0,0,0.6);">
-      <div class="modal-header" style="display:flex;justify-content:center;align-items:center;padding:0.9rem 1.25rem;border-bottom:1px solid var(--clr-border);text-align:center;">
-        <h3 id="bfe-title" style="margin:0 auto;font-size: 16px;font-weight:800;color:var(--clr-text-1);text-align:center;">Edit Student</h3>
+      <div class="modal-header title-area" style="height:40px !important;min-height:40px !important;max-height:40px !important;display:flex;justify-content:center;align-items:center;padding:0 20px;border-bottom:1.5px solid rgba(255,255,255,0.16);text-align:center;">
+        <h3 id="bfe-title" style="margin:0 auto;font-size: 16px;font-weight:800;color:#ffffff;text-align:center;text-transform:uppercase;">Edit Student</h3>
       </div>
       <div id="bfe-body" style="padding:1.25rem;"></div>
       <div class="modal-footer" style="display:flex;justify-content:space-between;align-items:center;padding:0.85rem 1.25rem;border-top:1px solid var(--clr-border);">

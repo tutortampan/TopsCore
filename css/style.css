@@ -910,6 +910,9 @@ select.form-control {
 .spinner {
   width: 20px;
   height: 20px;
+  aspect-ratio: 1 / 1;
+  flex-shrink: 0;
+  box-sizing: border-box;
   border: 3px solid var(--clr-border);
   border-top-color: var(--clr-accent-1);
   border-radius: 50%;
@@ -952,6 +955,9 @@ select.form-control {
 .topscore-loading-center .spinner {
   width: 30px !important;
   height: 30px !important;
+  aspect-ratio: 1 / 1 !important;
+  flex-shrink: 0 !important;
+  box-sizing: border-box !important;
   border: 3px solid rgba(255, 255, 255, 0.12) !important;
   border-top-color: #38bdf8 !important;
   border-radius: 50% !important;

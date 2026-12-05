@@ -220,15 +220,15 @@ function renderSubPanel(container, data, filteredData) {
     `;
   }).join('');
 
-  // Left Sub Panel: Title, Counter & Location Filter Pills
+  // Left Sub Panel: Search Bar & Location Filter Pills
   const leftHtml = `
     <div style="display:flex; align-items:center; gap:8px; flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; padding-right:8px;">
-      <div style="display:inline-flex; align-items:center; gap:6px; font-size:12px; font-weight:800; color:var(--admin-text-main, #f8fafc); white-space:nowrap; flex-shrink:0;">
-        <span style="color:#38bdf8; display:inline-flex; align-items:center;">${getSvgIcon('book-open', 14)}</span>
-        <span>HEADERS</span>
-        <span class="badge" style="background:var(--admin-bg-card, #0f172a); color:#38bdf8; border:1px solid #334155; font-size:12px; font-weight:800; padding:1px 6px; border-radius:3px;">
-          ${filteredData.length}/${data.length}
+      <div style="position:relative; width:170px; flex-shrink:0;">
+        <span style="position:absolute; left:7px; top:50%; transform:translateY(-50%); color:#64748b; display:flex; align-items:center;">
+          ${getSvgIcon('search', 12)}
         </span>
+        <input type="text" id="glossary-search-input" value="${escHtml(_searchQuery)}" placeholder="Search header..." style="width:100%; height:30px; box-sizing:border-box; background:#070a13; border:1px solid #334155; border-radius:4px; color:var(--admin-text-main, #f8fafc); font-size:12px; font-weight:500; padding:0 20px 0 20px; outline:none;" />
+        ${_searchQuery ? `<button type="button" id="btn-clear-glossary-search" style="position:absolute; right:6px; top:50%; transform:translateY(-50%); background:none; border:none; color:var(--admin-text-muted, #94a3b8); cursor:pointer; font-size:12px; font-weight:700;">×</button>` : ''}
       </div>
       <div style="width:1px; height:20px; background:rgba(255,255,255,0.12); flex-shrink:0;"></div>
       <div style="display:flex; align-items:center; gap:4px; flex-shrink:0;">
@@ -237,53 +237,41 @@ function renderSubPanel(container, data, filteredData) {
     </div>
   `;
 
-  // Right Sub Panel: Search, Export, Add Term, Edit Mode Toggle & Save Changes
+  // Right Sub Panel: Export, Add Term, Save & Edit Mode Toggle (Rightmost)
+  const neutralGhostBtn = 'height:30px; line-height:30px; padding:0 10px; font-size:12px; font-weight:700; background:transparent; border:1px solid rgba(255,255,255,0.2); color:#cbd5e1; border-radius:4px; cursor:pointer; display:inline-flex; align-items:center; gap:5px;';
+
+  // Center Sub Panel: Summary
+  const centerHtml = `
+    <div style="display:flex; align-items:center; gap:8px; font-size:12px; color:var(--admin-text-muted, #94a3b8); font-weight:600;">
+      <span>HEADERS: <strong style="color:var(--admin-text-main, #f8fafc);">${filteredData.length} / ${data.length}</strong></span>
+    </div>
+  `;
+
+  // Right Sub Panel: Actions with Edit Mode rightmost
   const rightHtml = `
     <div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">
-      <!-- Live Search Bar -->
-      <div style="position:relative; width:160px;">
-        <span style="position:absolute; left:7px; top:50%; transform:translateY(-50%); color:#64748b; display:flex; align-items:center;">
-          ${getSvgIcon('search', 12)}
-        </span>
-        <input type="text" id="glossary-search-input" value="${escHtml(_searchQuery)}" placeholder="Search header..." style="width:100%; height:30px; box-sizing:border-box; background:#070a13; border:1px solid #334155; border-radius:4px; color:var(--admin-text-main, #f8fafc); font-size:12px; font-weight:500; padding:0 20px 0 20px; outline:none;" />
-        ${_searchQuery ? `<button type="button" id="btn-clear-glossary-search" style="position:absolute; right:6px; top:50%; transform:translateY(-50%); background:none; border:none; color:var(--admin-text-muted, #94a3b8); cursor:pointer; font-size:12px; font-weight:700;">×</button>` : ''}
-      </div>
-
-      <!-- Export Buttons -->
-      <button type="button" class="btn btn-outline btn-sm" id="btn-export-glossary-md" title="Export Markdown" style="height:30px; line-height:30px; padding:0 7px; font-size:12px; font-weight:700; border-color:#334155; color:var(--admin-text-main, #cbd5e1);">
-        .MD
-      </button>
-      <button type="button" class="btn btn-outline btn-sm" id="btn-export-glossary-csv" title="Export CSV" style="height:30px; line-height:30px; padding:0 7px; font-size:12px; font-weight:700; border-color:#334155; color:var(--admin-text-main, #cbd5e1);">
-        .CSV
-      </button>
-
-      <!-- Add Term (Edit Mode Only) -->
+      <button type="button" class="btn btn-sm" id="btn-export-glossary-md" title="Export Markdown" style="${neutralGhostBtn}">.MD</button>
+      <button type="button" class="btn btn-sm" id="btn-export-glossary-csv" title="Export CSV" style="${neutralGhostBtn}">.CSV</button>
       ${_isEditMode ? `
-        <button type="button" class="btn btn-primary btn-sm" id="btn-add-glossary-term" style="height:30px; line-height:30px; padding:0 9px; font-size:12px; font-weight:800; background:#059669; border:1px solid var(--grade-a, #00c000); color:#fff;">
-          + Add
-        </button>
+        <button type="button" class="btn btn-sm" id="btn-add-glossary-term" style="${neutralGhostBtn}">+ Add</button>
       ` : ''}
-
-      <!-- Edit Mode Toggle Button -->
-      <button type="button" class="btn btn-sm" id="btn-toggle-glossary-edit" style="height:30px; line-height:30px; padding:0 10px; font-size:12px; font-weight:800; border-radius:4px; cursor:pointer; display:flex; align-items:center; gap:5px; ${
-        _isEditMode 
-          ? 'background:var(--grade-c, #ffff00); border:1px solid var(--grade-c, #ffff00); color:#0f172a;' 
-          : 'background:var(--admin-bg-card, #0f172a); border:1px solid #475569; color:var(--admin-text-main, #f8fafc);'
-      }">
-        ${getSvgIcon('edit-3', 12)} ${_isEditMode ? 'Exit' : 'Edit Mode'}
-      </button>
-
-      <!-- Reset & Save Changes -->
-      <button type="button" class="btn btn-outline btn-sm" id="btn-glossary-reset" title="Reset SSOT" style="height:30px; line-height:30px; padding:0 7px; font-size:12px; font-weight:700; border-color:#475569; color:var(--admin-text-main, #cbd5e1);">
+      <button type="button" class="btn btn-sm" id="btn-glossary-reset" title="Reset SSOT" style="${neutralGhostBtn}">
         ${getSvgIcon('rotate-ccw', 11)}
       </button>
-      <button type="button" class="btn btn-primary btn-sm" id="btn-glossary-save" style="height:30px; line-height:30px; font-size:12px; font-weight:800; background:${_isDirty ? '#38bdf8' : '#1e293b'}; border:1px solid ${_isDirty ? '#38bdf8' : '#334155'}; color:${_isDirty ? '#090d16' : '#94a3b8'}; cursor:${_isDirty ? 'pointer' : 'default'}; opacity:${_isDirty ? '1' : '0.6'}; padding:0 10px;" ${_isDirty ? '' : 'disabled'}>
+      <button type="button" class="btn btn-sm" id="btn-glossary-save" style="${_isDirty ? 'height:30px; line-height:30px; font-size:12px; font-weight:800; background:#38bdf8; border:1px solid #38bdf8; color:#090d16; padding:0 10px; border-radius:4px; cursor:pointer;' : `${neutralGhostBtn} opacity:0.6; cursor:default;`}" ${_isDirty ? '' : 'disabled'}>
         ${getSvgIcon('save', 12)} Save
+      </button>
+      <button type="button" class="btn btn-sm" id="btn-toggle-glossary-edit" style="${
+        _isEditMode
+          ? 'height:30px; line-height:30px; padding:0 10px; font-size:12px; font-weight:800; border-radius:4px; cursor:pointer; display:flex; align-items:center; gap:5px; background:#38bdf8; border:1px solid #38bdf8; color:#090d16;'
+          : neutralGhostBtn
+      }">
+        ${getSvgIcon('edit-3', 12)} ${_isEditMode ? 'Done Editing' : 'Edit Mode'}
       </button>
     </div>
   `;
 
-  window.setBottomInfobar(leftHtml, rightHtml);
+  window.setBottomInfobar(leftHtml, rightHtml, centerHtml);
 
   // Wire Sub Panel Events
   wireSubPanelEvents(container, data);

@@ -27,7 +27,7 @@ export async function openTestBuilder(testId = null, initialClassId = null, init
   builderDiv.className = 'modal-backdrop';
   builderDiv.innerHTML = `
     <div class="modal-content" style="max-width: 960px; height: 80vh; max-height: 80vh; display: flex; flex-direction: column;">
-      <div class="modal-header d-flex justify-between align-center p-3" style="border-bottom: 1px solid var(--clr-border);">
+      <div class="modal-header title-area dual-line d-flex justify-between align-center" style="height: 60px !important; min-height: 60px !important; max-height: 60px !important; padding: 0 20px; border-bottom: 1.5px solid rgba(255,255,255,0.16);">
         <div>
           <h2 class="modal-title m-0 text-gradient" style="font-size: 16px;">
             ${isEdit ? 'Edit Test' : 'New Test Wizard (V1)'}

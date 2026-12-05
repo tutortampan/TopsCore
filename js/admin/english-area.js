@@ -322,14 +322,14 @@ export async function renderEnglishArea(container, opts = {}) {
       });
 
       if (typeof window.setBottomInfobar === 'function') {
+        const neutralGhostBtn = 'height:30px;padding:0 10px;font-size:12px;font-weight:700;border-radius:4px;border:1px solid rgba(255,255,255,0.2);background:transparent;color:#cbd5e1;cursor:pointer;';
         const leftHtml = `
           <div style="display:flex; align-items:center; gap:6px; flex-wrap:nowrap;">
-            <button type="button" id="ea-debt-only-btn" style="height:30px;padding:0 10px;font-size:12px;font-weight:700;border-radius:4px;border:1px solid ${st.debtOnly ? 'var(--grade-e, #ff0000)' : 'rgba(255,255,255,0.16)'};background:${st.debtOnly ? 'rgba(255,0,0,0.16)' : 'transparent'};color:${st.debtOnly ? '#ff4d4d' : 'var(--admin-text-muted, #94a3b8)'};cursor:pointer;">DEBT ONLY</button>
+            <button type="button" id="ea-debt-only-btn" style="height:30px;padding:0 10px;font-size:12px;font-weight:700;border-radius:4px;border:1px solid ${st.debtOnly ? 'var(--grade-e, #ff0000)' : 'rgba(255,255,255,0.2)'};background:${st.debtOnly ? 'rgba(255,0,0,0.16)' : 'transparent'};color:${st.debtOnly ? '#ff4d4d' : '#cbd5e1'};cursor:pointer;">DEBT ONLY</button>
             <input type="text" id="ea-search-input" value="${escapeHtml(st.search)}" placeholder="Search student / batch..." style="height:30px;width:160px;padding:0 8px;font-size:12px;border-radius:4px;border:1px solid rgba(255,255,255,0.16);background:rgba(15,23,42,0.5);color:var(--admin-text-main, #f8fafc);" />
-            <button type="button" id="ea-refresh-btn" style="height:30px;padding:0 10px;font-size:12px;font-weight:700;border-radius:4px;border:1px solid rgba(56,189,248,0.4);background:transparent;color:#38bdf8;cursor:pointer;" title="Reload English Area ledger from Supabase">REFRESH</button>
           </div>
         `;
-        const rightHtml = `
+        const centerHtml = `
           <div style="display:flex; align-items:center; gap:10px; font-size:12px; font-weight:700;">
             <span>STUDENTS: <strong>${filtered.length}</strong></span>
             <span>WORDS: <strong style="color:var(--grade-d, #ff8c00);">${grandViol}</strong></span>
@@ -338,11 +338,16 @@ export async function renderEnglishArea(container, opts = {}) {
             <span>DEBT: <strong style="color:${grandDebt > 0 ? 'var(--grade-e, #ff0000)' : 'var(--grade-c, #00e5ff)'};">${formatRpCompact(grandDebt)}</strong></span>
           </div>
         `;
+        const rightHtml = `
+          <div style="display:flex; align-items:center; gap:8px;">
+            <button type="button" id="ea-refresh-btn" style="${neutralGhostBtn}" title="Reload English Area ledger from Supabase">REFRESH</button>
+          </div>
+        `;
         const wasSearchFocused = document.activeElement?.id === 'ea-search-input';
         const prevCaretStart = wasSearchFocused ? document.activeElement.selectionStart : null;
         const prevCaretEnd = wasSearchFocused ? document.activeElement.selectionEnd : null;
 
-        window.setBottomInfobar(leftHtml, rightHtml);
+        window.setBottomInfobar(leftHtml, rightHtml, centerHtml);
 
         const searchInp = document.getElementById('ea-search-input');
         if (wasSearchFocused && searchInp) {

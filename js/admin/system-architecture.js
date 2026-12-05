@@ -443,7 +443,7 @@ export async function renderSystemArchitecture(container) {
         <button type="button" class="btn btn-outline btn-sm" id="btn-restore-ssot" style="height:30px !important;min-height:30px !important;max-height:30px !important;line-height:30px !important;padding:0 10px !important;font-size:12px !important;font-weight:700;border-radius:4px;border:1px solid rgba(255,255,255,0.2);color:var(--admin-text-main, #cbd5e1);background:transparent;cursor:pointer;">
           ${getSvgIcon('refresh', 12)} Reset to SSOT Defaults
         </button>
-        <button type="button" class="btn btn-primary btn-sm" id="btn-save-system-arch" style="height:30px !important;min-height:30px !important;max-height:30px !important;line-height:30px !important;padding:0 10px !important;font-size:12px !important;font-weight:700;border-radius:4px;display:inline-flex;align-items:center;gap:6px;background:var(--quad-d,#38bdf8);border:1px solid #38bdf8;color:#0f172a;box-shadow:0 0 10px rgba(56,189,248,0.4);cursor:pointer;">
+        <button type="button" class="btn btn-sm" id="btn-save-system-arch" style="height:30px !important;min-height:30px !important;max-height:30px !important;line-height:30px !important;padding:0 10px !important;font-size:12px !important;font-weight:700;border-radius:4px;display:inline-flex;align-items:center;gap:6px;background:transparent;border:1px solid rgba(255,255,255,0.2);color:#cbd5e1;cursor:pointer;">
           ${getSvgIcon('save', 12)} Save &amp; Apply System Architecture
         </button>
       </div>

@@ -75,9 +75,10 @@ export async function renderRecycleBin(container) {
       const syncRecycleSubPanel = () => {
         if (typeof window.setBottomInfobar !== 'function') return;
         const isEditOn = (typeof document !== 'undefined' && document.body.classList.contains('global-edit-mode-on')) || Boolean(window._globalEditMode);
+        const neutralGhostBtn = 'height:30px !important;min-height:30px !important;max-height:30px !important;line-height:30px !important;padding:0 10px !important;font-size:12px !important;font-weight:700;border-radius:4px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;background:transparent;border:1px solid rgba(255,255,255,0.2);color:#cbd5e1;transition:all 0.15s ease;';
         const editBtnStyle = isEditOn
           ? 'height:30px !important;min-height:30px !important;max-height:30px !important;line-height:30px !important;padding:0 10px !important;font-size:12px !important;font-weight:700;border-radius:4px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;background:#38bdf8;border:1px solid #38bdf8;color:#090d16;transition:all 0.15s ease;'
-          : 'height:30px !important;min-height:30px !important;max-height:30px !important;line-height:30px !important;padding:0 10px !important;font-size:12px !important;font-weight:700;border-radius:4px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;background:transparent;border:1px solid #38bdf8;color:#38bdf8;transition:all 0.15s ease;';
+          : neutralGhostBtn;
         const editBtnLabel = isEditOn
           ? `${getSvgIcon('check-circle', 14)} Done Editing`
           : `${getSvgIcon('edit', 14)} Edit Mode`;
@@ -91,16 +92,20 @@ export async function renderRecycleBin(container) {
             <button type="button" class="btn ${currentFilterType === 'vocabulary_vault' ? 'btn-primary' : 'btn-secondary'} btn-sm recycle-tab-btn" data-type="vocabulary_vault" style="height:30px !important;min-height:30px !important;max-height:30px !important;line-height:30px !important;padding:0 10px !important;font-size:12px !important;font-weight:600;border-radius:4px;cursor:pointer;">Vocabulary</button>
           </div>
         `;
-        const rightHtml = `
-          <div style="display:flex;align-items:center;gap:10px;white-space:nowrap;">
-            <span class="badge badge-info" id="recycle-total-chip" style="font-size:12px;font-weight:700;">${items.length} Soft-Deleted</span>
-            <button type="button" class="btn btn-sm" id="recycle-toggle-edit-mode" style="${editBtnStyle}" title="Toggle Master Edit Mode (Excel Gridlines)">${editBtnLabel}</button>
-            <button type="button" class="btn btn-secondary btn-sm" id="recycle-refresh-all-btn" style="height:30px !important;min-height:30px !important;max-height:30px !important;line-height:30px !important;padding:0 10px !important;font-size:12px !important;font-weight:700;border-radius:4px;display:inline-flex;align-items:center;gap:5px;cursor:pointer;">
-              ${getSvgIcon('refresh', 14)} Refresh Vault
-            </button>
+        const centerHtml = `
+          <div style="display:flex;align-items:center;gap:8px;font-size:12px;color:var(--admin-text-muted,#94a3b8);font-weight:600;">
+            <span id="recycle-total-chip" style="color:var(--admin-text-main,#f8fafc);font-weight:700;">${items.length} Soft-Deleted</span>
           </div>
         `;
-        window.setBottomInfobar(leftHtml, rightHtml);
+        const rightHtml = `
+          <div style="display:flex;align-items:center;gap:10px;white-space:nowrap;">
+            <button type="button" class="btn btn-sm" id="recycle-refresh-all-btn" style="${neutralGhostBtn}">
+              ${getSvgIcon('refresh', 14)} Refresh Vault
+            </button>
+            <button type="button" class="btn btn-sm" id="recycle-toggle-edit-mode" style="${editBtnStyle}" title="Toggle Master Edit Mode (Excel Gridlines)">${editBtnLabel}</button>
+          </div>
+        `;
+        window.setBottomInfobar(leftHtml, rightHtml, centerHtml);
 
         document.querySelectorAll('#recycle-type-tabs .recycle-tab-btn').forEach(tab => {
           tab.addEventListener('click', (e) => {
@@ -518,24 +523,30 @@ export async function renderAuditLog(area) {
     `;
 
     const isEditOn = (typeof document !== 'undefined' && document.body.classList.contains('global-edit-mode-on')) || Boolean(window._globalEditMode);
+    const neutralGhostBtn = 'height:30px !important;min-height:30px !important;max-height:30px !important;line-height:30px !important;padding:0 10px !important;font-size:12px !important;font-weight:700;border-radius:4px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;background:transparent;border:1px solid rgba(255,255,255,0.2);color:#cbd5e1;transition:all 0.15s ease;';
     const editBtnStyle = isEditOn
       ? 'height:30px !important;min-height:30px !important;max-height:30px !important;line-height:30px !important;padding:0 10px !important;font-size:12px !important;font-weight:700;border-radius:4px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;background:#38bdf8;border:1px solid #38bdf8;color:#090d16;transition:all 0.15s ease;'
-      : 'height:30px !important;min-height:30px !important;max-height:30px !important;line-height:30px !important;padding:0 10px !important;font-size:12px !important;font-weight:700;border-radius:4px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;background:transparent;border:1px solid #38bdf8;color:#38bdf8;transition:all 0.15s ease;';
+      : neutralGhostBtn;
     const editBtnLabel = isEditOn
       ? `${getSvgIcon('check-circle', 14)} Done Editing`
       : `${getSvgIcon('edit', 14)} Edit Mode`;
 
-    const rightHtml = `
-      <div style="display:flex;align-items:center;gap:10px;white-space:nowrap;">
-        <span class="badge badge-info" id="audit-count-chip" style="font-size:12px;font-weight:700;">${count} Events</span>
-        <button type="button" class="btn btn-sm" id="audit-toggle-edit-mode" style="${editBtnStyle}" title="Toggle Master Edit Mode (Excel Gridlines)">${editBtnLabel}</button>
-        <button type="button" class="btn btn-secondary btn-sm" id="audit-refresh-btn" style="height:30px !important;min-height:30px !important;max-height:30px !important;line-height:30px !important;padding:0 10px !important;font-size:12px !important;font-weight:700;border-radius:4px;display:inline-flex;align-items:center;gap:5px;cursor:pointer;">
-          ${getSvgIcon('refresh', 14)} Refresh Logs
-        </button>
+    const centerHtml = `
+      <div style="display:flex;align-items:center;gap:8px;font-size:12px;color:var(--admin-text-muted,#94a3b8);font-weight:600;">
+        <span id="audit-count-chip" style="color:var(--admin-text-main,#f8fafc);font-weight:700;">${count} Events</span>
       </div>
     `;
 
-    window.setBottomInfobar(leftHtml, rightHtml);
+    const rightHtml = `
+      <div style="display:flex;align-items:center;gap:10px;white-space:nowrap;">
+        <button type="button" class="btn btn-sm" id="audit-refresh-btn" style="${neutralGhostBtn}">
+          ${getSvgIcon('refresh', 14)} Refresh Logs
+        </button>
+        <button type="button" class="btn btn-sm" id="audit-toggle-edit-mode" style="${editBtnStyle}" title="Toggle Master Edit Mode (Excel Gridlines)">${editBtnLabel}</button>
+      </div>
+    `;
+
+    window.setBottomInfobar(leftHtml, rightHtml, centerHtml);
 
     document.getElementById('audit-filter-action')?.addEventListener('change', applyFilters);
     document.getElementById('audit-search-input')?.addEventListener('input', applyFilters);
@@ -1123,7 +1134,7 @@ export async function renderDataHealth(container) {
       </div>
     `;
     const rightHtml = `
-      <button type="button" class="btn btn-secondary btn-sm" id="btn-subpanel-ping-db" style="height:30px !important;min-height:30px !important;max-height:30px !important;line-height:30px !important;padding:0 10px !important;font-size:12px !important;font-weight:700;border-radius:4px;display:inline-flex;align-items:center;gap:5px;">
+      <button type="button" class="btn btn-sm" id="btn-subpanel-ping-db" style="height:30px !important;min-height:30px !important;max-height:30px !important;line-height:30px !important;padding:0 10px !important;font-size:12px !important;font-weight:700;border-radius:4px;display:inline-flex;align-items:center;gap:5px;background:transparent;border:1px solid rgba(255,255,255,0.2);color:#cbd5e1;cursor:pointer;">
         ${getSvgIcon('activity', 14)} Ping Database
       </button>
     `;
@@ -1733,7 +1744,7 @@ export async function renderSettings(area) {
     `;
     const rightHtml = `
       <div style="display:flex;align-items:center;gap:8px;">
-        <button type="button" class="btn btn-primary btn-sm" id="btn-subpanel-save-settings" style="height:30px !important;min-height:30px !important;max-height:30px !important;line-height:30px !important;padding:0 10px !important;font-size:12px !important;font-weight:700;border-radius:4px;display:inline-flex;align-items:center;gap:6px;background:#7c3aed;border:1px solid var(--grade-star, #a855f7);color:#ffffff;cursor:pointer;" title="Save All Platform Configurations">
+        <button type="button" class="btn btn-sm" id="btn-subpanel-save-settings" style="height:30px !important;min-height:30px !important;max-height:30px !important;line-height:30px !important;padding:0 10px !important;font-size:12px !important;font-weight:700;border-radius:4px;display:inline-flex;align-items:center;gap:6px;background:transparent;border:1px solid rgba(255,255,255,0.2);color:#cbd5e1;cursor:pointer;" title="Save All Platform Configurations">
           ${getSvgIcon('save', 14)} Save Settings
         </button>
       </div>
@@ -2056,12 +2067,13 @@ export async function renderInterfaceSettings(area) {
         </span>
       </div>
     `;
+    const neutralGhostBtn = 'height:30px !important; min-height:30px !important; max-height:30px !important; line-height:30px !important; font-size:12px !important; font-weight:700; background:transparent; border:1px solid rgba(255,255,255,0.2); color:#cbd5e1; padding:0 10px; border-radius:4px; cursor:pointer; display:inline-flex; align-items:center; gap:5px;';
     const rightHtml = `
       <div style="display:flex; align-items:center; gap:8px;">
-        <button type="button" class="btn btn-secondary btn-sm" id="btn-reset-interface-system" style="height:30px !important; min-height:30px !important; max-height:30px !important; line-height:30px !important; font-size:12px !important; font-weight:700; border-color:rgba(255,255,255,0.2); padding:0 10px; cursor:pointer;">
+        <button type="button" class="btn btn-sm" id="btn-reset-interface-system" style="${neutralGhostBtn}">
           ${getSvgIcon('refresh', 12)} Reset Defaults
         </button>
-        <button type="button" class="btn btn-primary btn-sm" id="btn-save-interface-system" style="height:30px !important; min-height:30px !important; max-height:30px !important; line-height:30px !important; font-size:12px !important; font-weight:800; background:var(--primary-tactical, #38bdf8); border:1px solid #38bdf8; color:#fff; padding:0 10px; cursor:pointer;">
+        <button type="button" class="btn btn-sm" id="btn-save-interface-system" style="${neutralGhostBtn}">
           ${getSvgIcon('save', 12)} Save System Designs
         </button>
       </div>

@@ -1105,16 +1105,17 @@ async function renderUnifiedRegistrationView(container, rootArea) {
         <span style="color:#38bdf8;font-weight:700;">Unified Registration</span>
       </div>
     `;
+    const neutralGhostBtn = 'height:30px !important;min-height:30px !important;max-height:30px !important;line-height:30px !important;padding:0 10px !important;font-size:12px !important;font-weight:700;display:inline-flex;align-items:center;gap:5px;border-radius:4px;background:transparent;border:1px solid rgba(255,255,255,0.2);color:#cbd5e1;cursor:pointer;';
     const rightHtml = `
       <div style="display:flex;align-items:center;gap:8px;">
-        <button type="button" class="btn btn-secondary btn-sm" id="btn-export-students-csv" style="height:30px !important;min-height:30px !important;max-height:30px !important;line-height:30px !important;padding:0 10px !important;font-size:12px !important;font-weight:600;display:inline-flex;align-items:center;gap:5px;border-radius:4px;cursor:pointer;">
+        <button type="button" class="btn btn-sm" id="btn-export-students-csv" style="${neutralGhostBtn}">
           ${getSvgIcon('download', 14)} Export CSV
         </button>
-        <button type="button" class="btn btn-secondary btn-sm" id="btn-dl-student-template" style="height:30px !important;min-height:30px !important;max-height:30px !important;line-height:30px !important;padding:0 10px !important;font-size:12px !important;font-weight:600;display:inline-flex;align-items:center;gap:5px;border-radius:4px;cursor:pointer;">
+        <button type="button" class="btn btn-sm" id="btn-dl-student-template" style="${neutralGhostBtn}">
           ${getSvgIcon('download', 14)} Template (.xlsx)
         </button>
-        <button type="button" class="btn btn-secondary btn-sm" id="btn-subpanel-reset-form" style="height:30px !important;font-size:12px;padding:0 10px !important;">Clear Form</button>
-        <button type="button" class="btn btn-primary btn-sm" id="btn-subpanel-save-student" style="height:30px !important;font-size:12px;font-weight:700;display:inline-flex;align-items:center;gap:5px;border-radius:4px;">
+        <button type="button" class="btn btn-sm" id="btn-subpanel-reset-form" style="${neutralGhostBtn}">Clear Form</button>
+        <button type="button" class="btn btn-sm" id="btn-subpanel-save-student" style="${neutralGhostBtn}">
           ${getSvgIcon('user-plus', 14)} Register Student
         </button>
       </div>
