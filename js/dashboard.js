@@ -1848,8 +1848,9 @@ import {
         if (sess.auto_close_at && new Date(sess.auto_close_at) <= new Date()) return false;
         if (sess.status === 'REMEDIAL' && isTestPassed(t)) return false;
         const allowedIds = Array.isArray(sess.allowed_student_ids) ? sess.allowed_student_ids : [];
-        if (allowedIds.length > 0 && !allowedIds.includes(session.student_id)) return false;
-        if (sess.status !== 'REMEDIAL' && t.prerequisite_test_id) {
+        const isExplicitlyWhitelisted = allowedIds.includes(session.student_id);
+        if (allowedIds.length > 0 && !isExplicitlyWhitelisted) return false;
+        if (sess.status !== 'REMEDIAL' && !isExplicitlyWhitelisted && t.prerequisite_test_id) {
           const prereqTest = published.find(p => p.id === t.prerequisite_test_id);
           if (prereqTest && !isTestPassed(prereqTest)) return false;
         }
@@ -2162,9 +2163,9 @@ import {
       } else {
         const isAlumni = session.level_number === 99 || (session.program_status || '').toUpperCase() === 'ALUMNI';
         const testIdToCheck = nextAssignment.isPair ? nextAssignment.wordsTest.id : activeTestItem.id;
-        let activeSession = await fetchActiveTestSession(testIdToCheck, session.batch_id).catch(() => null);
+        let activeSession = await fetchActiveTestSession(testIdToCheck, session.batch_id, session.student_id).catch(() => null);
         if (!activeSession && nextAssignment.isPair) {
-          activeSession = await fetchActiveTestSession(nextAssignment.phrasesTest.id, session.batch_id).catch(() => null);
+          activeSession = await fetchActiveTestSession(nextAssignment.phrasesTest.id, session.batch_id, session.student_id).catch(() => null);
         }
 
         // Strict Exam Session Gate: ALL formal exams require an active Tutor-opened session (even for Alumni or flexible schedule_mode)

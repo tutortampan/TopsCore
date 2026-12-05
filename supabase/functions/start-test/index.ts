@@ -278,9 +278,35 @@ Deno.serve(async (req) => {
       && !(test.test_type || '').toLowerCase().includes('task')
       && !(test.test_type || '').toLowerCase().includes('quiz');
 
+    const resolveActiveSessionEdge = (tObj: any, stuId: string) => {
+      const p = tObj?.payload || {};
+      const sessions = p.test_sessions || {};
+      const checkSlot = (slot: any) => {
+        if (!slot || (slot.status !== 'UNLOCKED' && slot.status !== 'REMEDIAL')) return false;
+        if (slot.auto_close_at && new Date(slot.auto_close_at) <= now) return false;
+        return true;
+      };
+      const remSlot = sessions.remedial || p.remedial_session;
+      const normSlot = sessions.normal || p.test_session;
+      if (checkSlot(remSlot)) {
+        const remAllow = Array.isArray(remSlot.allowed_student_ids) ? remSlot.allowed_student_ids : [];
+        if (remAllow.length === 0 || remAllow.includes(stuId)) return remSlot;
+      }
+      if (checkSlot(normSlot)) {
+        const normAllow = Array.isArray(normSlot.allowed_student_ids) ? normSlot.allowed_student_ids : [];
+        if (normAllow.length === 0 || normAllow.includes(stuId)) return normSlot;
+      }
+      if (checkSlot(remSlot)) return remSlot;
+      if (checkSlot(normSlot)) return normSlot;
+      return p.test_session || p.remedial_session || null;
+    };
+
+    const activeEdgeSession = resolveActiveSessionEdge(test, student_id);
+    const isTutorOverrideEdge = activeEdgeSession?.tutor_override === true;
+
     const verifyStrictExamSession = () => {
       if (!isFormalExam) return null;
-      const liveSess = test.payload?.test_session;
+      const liveSess = activeEdgeSession;
       const isSessUnlocked = (liveSess?.status === 'UNLOCKED' || liveSess?.status === 'REMEDIAL') && (!liveSess.auto_close_at || new Date(liveSess.auto_close_at) > now);
       if (!isSessUnlocked) {
         return new Response(JSON.stringify({ error: "This exam session has not been opened by the Tutor yet." }), {
@@ -301,8 +327,8 @@ Deno.serve(async (req) => {
       return null;
     };
     const prereqId = test.prerequisite_test_id;
-    const isRemedialSessPrereqExempt = test.payload?.test_session?.status === 'REMEDIAL' || test.payload?.test_session?.is_remedial === true;
-    if (prereqId && !isStandaloneTryout && !isRemedialSessPrereqExempt) {
+    const isRemedialSessPrereqExempt = activeEdgeSession?.status === 'REMEDIAL' || activeEdgeSession?.is_remedial === true;
+    if (prereqId && !isStandaloneTryout && !isRemedialSessPrereqExempt && !isTutorOverrideEdge) {
       const [prereqAttRes, prereqTestRes] = await Promise.all([
         supabase
           .from("attempts")
@@ -387,13 +413,14 @@ Deno.serve(async (req) => {
         });
       }
 
-      const requiredPasses = isPrereqExam ? 1 : 7;
+      const dynTaskReps = Math.max(1, Number(prereqTest?.payload?.task_repetitions || test.payload?.task_repetitions) || 7);
+      const requiredPasses = isPrereqExam ? 1 : dynTaskReps;
       if (passCount < requiredPasses) {
         const errorMsg = isPrereqExam
           ? `Prerequisite not completed. You must pass "${prereqTest?.title || 'the prerequisite exam'}" with at least ${reqScore}% before starting this test.`
           : (isPrereqUnified
-              ? `Prerequisite not completed. You must achieve 7×7 Repetitive Mastery on both Words (${wordsPasses}/${requiredPasses}) and Phrases (${phrasesPasses}/${requiredPasses}) with at least ${reqScore}% on "${prereqTest?.title || 'the prerequisite task'}" before starting this test.`
-              : `Prerequisite not completed. You must achieve 7×7 Repetitive Mastery (${passCount}/${requiredPasses} passes with at least ${reqScore}%) on "${prereqTest?.title || 'the prerequisite task'}" before starting this test.`);
+              ? `Prerequisite not completed. You must achieve ${requiredPasses}×${requiredPasses} Repetitive Mastery on both Words (${wordsPasses}/${requiredPasses}) and Phrases (${phrasesPasses}/${requiredPasses}) with at least ${reqScore}% on "${prereqTest?.title || 'the prerequisite task'}" before starting this test.`
+              : `Prerequisite not completed. You must achieve Repetitive Mastery (${passCount}/${requiredPasses} passes with at least ${reqScore}%) on "${prereqTest?.title || 'the prerequisite task'}" before starting this test.`);
         return new Response(JSON.stringify({
           error: errorMsg
         }), {
@@ -406,11 +433,11 @@ Deno.serve(async (req) => {
     const currentThemeEdge = String(test.payload?.theme_code || (test.shell_code ? test.shell_code.replace(/^[0-9]+/, '').charAt(0) : '')).toUpperCase();
     const themeSeqEdge = ['A', 'B', 'C', 'D'];
     const curThemeIdxEdge = themeSeqEdge.indexOf(currentThemeEdge);
-    const isRemedialSessionEdge = test.payload?.test_session?.status === 'REMEDIAL' ||
-      test.payload?.test_session?.is_remedial === true ||
-      (Array.isArray(test.payload?.test_session?.remedial_student_ids) && test.payload.test_session.remedial_student_ids.includes(student_id));
+    const isRemedialSessionEdge = activeEdgeSession?.status === 'REMEDIAL' ||
+      activeEdgeSession?.is_remedial === true ||
+      (Array.isArray(activeEdgeSession?.remedial_student_ids) && activeEdgeSession.remedial_student_ids.includes(student_id));
 
-    if (curThemeIdxEdge > 0 && !isStandaloneTryout && !isRemedialSessionEdge) {
+    if (curThemeIdxEdge > 0 && !isStandaloneTryout && !isRemedialSessionEdge && !isTutorOverrideEdge) {
       const priorTheme = themeSeqEdge[curThemeIdxEdge - 1];
       const { data: priorExams } = await supabase
         .from('tests')
@@ -622,7 +649,7 @@ Deno.serve(async (req) => {
         const topicCode = test.payload?.topic_code;
         const topicNum = parseInt(String(topicCode || '').replace(/^[A-Za-z]+/, ''), 10);
 
-        if (isExamTest && themeCode && !isStudentRemedialAuthorized && !isEligibleForSelfPaced) {
+        if (isExamTest && themeCode && !isStudentRemedialAuthorized && !isEligibleForSelfPaced && !isTutorOverrideEdge) {
           const { data: siblingTasks } = await supabase
             .from('tests')
             .select('id, payload, test_type, category, shell_code')
@@ -668,10 +695,14 @@ Deno.serve(async (req) => {
               });
             }
 
-            const unmasteredTask = siblingTasks.find((t: any) => (passCountByTask[t.id] || 0) < 7);
+            const unmasteredTask = filteredTasks.find((t: any) => {
+              const tReps = Math.max(1, Number(t.payload?.task_repetitions || test.payload?.task_repetitions) || 7);
+              return (passCountByTask[t.id] || 0) < tReps;
+            });
             if (unmasteredTask) {
+              const tReps = Math.max(1, Number(unmasteredTask.payload?.task_repetitions || test.payload?.task_repetitions) || 7);
               const minReq = Number(unmasteredTask.minimum_required_score) || Number(unmasteredTask.payload?.min_score) || 50;
-              return new Response(JSON.stringify({ error: `Prerequisite not completed. You must achieve 7×7 Repetitive Mastery (7 passes with at least ${minReq}%) on all Theme Tasks before taking the Exam.` }), {
+              return new Response(JSON.stringify({ error: `Prerequisite not completed. You must achieve ${tReps}×${tReps} Repetitive Mastery (${tReps} passes with at least ${minReq}%) on all Theme Tasks before taking the Exam.` }), {
                 status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" }
               });
             }

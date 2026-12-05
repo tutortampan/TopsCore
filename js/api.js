@@ -4,6 +4,7 @@ import { getSupabase, SUPABASE_URL, callEdgeFunction, isEdgeFunctionOffline, mar
 import { evaluateAnswer, calculatePercentage, isPassing, resolveDynamicTier, getDynamicScoreColor, calculateGrade, calculateOverallStudentScore, parseCorrectAnswers, stripHyphens, TOPSCORE_COLORS, getEvaluationColor, GRADE_PALETTE, INSTITUTION_GRADING_SCALES, getGradeColor, getGradeColorByScore, getInvertedGradeColor, getScoreColor, getGradeSymbol, getGradeTheme, formatGradeBadgeHtml, isExam, isWeeklyExam, isPretest, isVocabQuiz, isNoRepetitionTest, computeMilestoneExamMastery, validateDescriptionSentence, classifyAdjective, ADJECTIVE_CATEGORIES, detectClassDiscipline, isVocabularyClass, resolveTaskRepTargets, resolveTestCapabilities, resolveVocabExamThemeCapacities } from './grading.js?v=20261202_v703';
 import { stripHonorific, getStudentInitial } from './utils/avatar-engine.js?v=20261106_v160';
 import { escapeHtml, escHtml, showToast } from './app.js?v=20261106_v160';
+import { syncToSheets } from './sheets-sync.js?v=20261205_v299';
 
 export function getGrade(pct, options) {
   return calculateGrade(pct, options);
@@ -1132,7 +1133,6 @@ export async function uploadStudentPhoto(studentId, photoBase64OrUrl) {
     const instCode = String(st.institutions?.code || st.institutions?.name || 'CEC').toUpperCase().includes('TOP') ? 'TOP' : 'CEC';
     const progName = st.programs?.name || '';
     const batchName = st.batches?.name || '';
-    const { syncToSheets } = await import('./sheets-sync.js');
     const upRes = await syncToSheets('uploadPhoto', {
       institution: instCode,
       program: progName,
@@ -1202,7 +1202,6 @@ export async function updateStudentNickname(studentId, nickname) {
   // Non-blocking mirror to Google Sheets Students tab
   try {
     const instCode = String(updatedRow?.institutions?.code || updatedRow?.institutions?.name || 'CEC').toUpperCase().includes('TOP') ? 'TOP' : 'CEC';
-    const { syncToSheets } = await import('./sheets-sync.js');
     syncToSheets('upsertStudents', {
       institution: instCode,
       rows: [{ id: studentId, institution: instCode, name: updatedRow?.name || '', nickname: cleanNick || '' }]
@@ -7833,7 +7832,7 @@ export async function setTestSessionStatus({ testId, status, batchId = null, all
   });
 }
 
-export async function fetchActiveTestSession(testId, batchId = null) {
+export async function fetchActiveTestSession(testId, batchId = null, studentId = null) {
   const sb = await getSupabase();
   const { data: asm, error } = await sb.from('tests')
     .select('id, title, test_type, test_subtype, working_duration_minutes, availability_start, availability_end, payload')
@@ -7841,23 +7840,17 @@ export async function fetchActiveTestSession(testId, batchId = null) {
     .single();
   if (error || !asm) return null;
 
-  const session = asm.payload?.test_session || null;
+  const session = resolveActiveTestSession(asm, studentId);
   if (!session) return null;
 
   const now = new Date();
   const autoClose = session.auto_close_at ? new Date(session.auto_close_at) : null;
-  const isExpired = autoClose && autoClose.getTime() <= now.getTime();
+  const isExpired = Boolean(autoClose && autoClose.getTime() <= now.getTime());
   const isUnlocked = (session.status === 'UNLOCKED' || session.status === 'REMEDIAL') && !isExpired;
 
-  // Auto-sync: if session is marked UNLOCKED/REMEDIAL but its auto_close_at has expired,
-  // update database status to LOCKED in background so historical state remains clean.
-  if ((session.status === 'UNLOCKED' || session.status === 'REMEDIAL') && isExpired) {
-    session.status = 'LOCKED';
-    session.closed_at = now.toISOString();
-    closeTestSession(testId).catch(() => {});
-  }
-
-  const batchMatches = !batchId || !session.batch_id || session.batch_id === batchId;
+  const allowedIds = Array.isArray(session.allowed_student_ids) ? session.allowed_student_ids : [];
+  const isExplicitlyAllowed = Boolean(studentId && allowedIds.includes(studentId));
+  const batchMatches = !batchId || !session.batch_id || session.batch_id === batchId || isExplicitlyAllowed;
   const remainingMs = autoClose ? Math.max(0, autoClose.getTime() - now.getTime()) : 0;
   const remainingMinutes = Math.ceil(remainingMs / 60000);
 

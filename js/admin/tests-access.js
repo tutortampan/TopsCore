@@ -29,7 +29,8 @@ import {
   getGrade,
   getBatchScheduleConfig,
   cleanStudentName,
-  isCecVocabularyTest
+  isCecVocabularyTest,
+  getServerTimeWita
 } from '../api.js?v=20261125_v688';
 import { getSupabase } from '../supabase.js';
 import { getStudentEnglishAreaDebtMap } from '../english-area-store.js?v=20261202_v7';
@@ -207,7 +208,8 @@ export function buildClassThemesData(classTests = [], context = {}, selectedBatc
         topicName = `Theme ${code} Curriculum`;
       }
 
-      const now = Date.now();
+      const now = Number(context?.serverNowMs) || Date.now();
+      const canAutoCloseWithServerTime = Boolean(context?.hasConfirmedServerTime);
       const sessE = examTest?.payload?.test_session;
       const sessW = wordsTest?.payload?.test_session;
       const sessP = phrasesTest?.payload?.test_session;
@@ -225,7 +227,9 @@ export function buildClassThemesData(classTests = [], context = {}, selectedBatc
         if (testObj && slotObj && (slotObj.status === 'UNLOCKED' || slotObj.status === 'REMEDIAL')) {
           const ac = slotObj.auto_close_at ? new Date(slotObj.auto_close_at).getTime() : 0;
           if (ac && ac <= now) {
-            closeTestSession(testObj.id, modeArg).catch(err => console.warn('[Auto-sync] Close expired test notice:', err?.message || err));
+            if (canAutoCloseWithServerTime) {
+              closeTestSession(testObj.id, modeArg).catch(err => console.warn('[Auto-sync] Close expired test notice:', err?.message || err));
+            }
             slotObj.status = 'LOCKED';
           }
         }
@@ -364,7 +368,8 @@ export function buildClassThemesData(classTests = [], context = {}, selectedBatc
       const code = codeMatch ? codeMatch[1] : (String.fromCharCode(65 + idx));
       const palette = THEME_PALETTES[code] || THEME_PALETTES['A'];
 
-      const now = Date.now();
+      const now = Number(context?.serverNowMs) || Date.now();
+      const canAutoCloseWithServerTime = Boolean(context?.hasConfirmedServerTime);
       const sess = t.payload?.test_session;
       const remSess = t.payload?.remedial_session;
       const _sessIsLive = (s) => {
@@ -376,14 +381,18 @@ export function buildClassThemesData(classTests = [], context = {}, selectedBatc
       if (sess && (sess.status === 'UNLOCKED' || sess.status === 'REMEDIAL')) {
         const ac = sess.auto_close_at ? new Date(sess.auto_close_at).getTime() : 0;
         if (ac && ac <= now) {
-          closeTestSession(t.id, 'normal').catch(err => console.warn('[Auto-sync] Close expired test notice:', err?.message || err));
+          if (canAutoCloseWithServerTime) {
+            closeTestSession(t.id, 'normal').catch(err => console.warn('[Auto-sync] Close expired test notice:', err?.message || err));
+          }
           sess.status = 'LOCKED';
         }
       }
       if (remSess && (remSess.status === 'UNLOCKED' || remSess.status === 'REMEDIAL')) {
         const ac = remSess.auto_close_at ? new Date(remSess.auto_close_at).getTime() : 0;
         if (ac && ac <= now) {
-          closeTestSession(t.id, 'remedial').catch(err => console.warn('[Auto-sync] Close expired remedial notice:', err?.message || err));
+          if (canAutoCloseWithServerTime) {
+            closeTestSession(t.id, 'remedial').catch(err => console.warn('[Auto-sync] Close expired remedial notice:', err?.message || err));
+          }
           remSess.status = 'LOCKED';
         }
       }
@@ -1117,6 +1126,23 @@ export async function renderClassTestSessions(container, context = {}) {
 
   if (!context.classTestSettings && classId && typeof window.fetchClassTestSettings === 'function') {
     context.classTestSettings = await window.fetchClassTestSettings(classId).catch(() => null);
+  }
+
+  // Sync authoritative server time once if any session is active so skewed client clocks cannot falsely lock live exams
+  const hasAnyActiveSess = (classTests || []).some(t => {
+    const s = t.payload?.test_session;
+    const rs = t.payload?.remedial_session;
+    return (s && (s.status === 'UNLOCKED' || s.status === 'REMEDIAL')) ||
+           (rs && (rs.status === 'UNLOCKED' || rs.status === 'REMEDIAL'));
+  });
+  if (hasAnyActiveSess && typeof getServerTimeWita === 'function') {
+    try {
+      const serverDate = await getServerTimeWita();
+      if (serverDate && !Number.isNaN(serverDate.getTime())) {
+        context.serverNowMs = serverDate.getTime();
+        context.hasConfirmedServerTime = true;
+      }
+    } catch (_) {}
   }
 
   // Program isolation: determine current class's program_id
