@@ -443,16 +443,18 @@ export class DataGrid {
             const titleAttr = rawTitle ? ` title="${String(rawTitle).replace(/"/g, '&quot;')}"` : '';
             const rSpan = hasSubSubHdr ? 3 : 2;
             const rH = hasSubSubHdr ? 90 : 60;
+            const isSortedCol = Boolean(col.sortable && this.sortKey === col.key);
+            const sortCls = isSortedCol ? ' datagrid-sorted-active' : '';
+            const sortDirAttr = isSortedCol ? ` data-sort-dir="${this.sortAsc ? 'asc' : 'desc'}"` : '';
             superHtml += `
               <th rowspan="${rSpan}"
-                  class="text-center ${col.sortable ? 'datagrid-sortable' : ''}${customClass} datagrid-rowspan-2-header"
+                  class="text-center ${col.sortable ? 'datagrid-sortable' : ''}${customClass}${sortCls} datagrid-rowspan-2-header"
                   data-key="${col.key || ''}"
-                  data-idx="${this.columns.indexOf(col)}"
+                  data-idx="${this.columns.indexOf(col)}"${sortDirAttr}
                   draggable="true"${titleAttr}
                   style="${col.sortable ? 'cursor:pointer; user-select:none;' : ''} ${widthStyle} ${stickyStyle} ${borderLeftStyle} height:${rH}px !important; line-height:${rH}px !important; vertical-align:middle !important; font-size:12px !important; font-weight:700 !important; text-align:center !important; border-bottom:2px solid rgba(255,255,255,0.28) !important; ${sh.style || ''}">
                 <div class="datagrid-header-content" style="display:inline-flex; align-items:center; justify-content:center; gap:2px; width:100%; max-width:100%; white-space:nowrap; vertical-align:middle; overflow:hidden;">
                   <span class="datagrid-header-label" data-full="${String(col.label || '').replace(/"/g, '&quot;')}" style="display:inline-flex; align-items:center;">${displayLabel}</span>
-                  ${col.sortable ? (this.sortKey === col.key ? `<span class="sort-icon" style="display:inline-flex; align-items:center; font-size: 12px; line-height:1; color:#38bdf8; margin-left:2px; flex-shrink:0;">${this.sortAsc ? '▲' : '▼'}</span>` : '') : ''}
                 </div>
               </th>
             `;
@@ -497,15 +499,17 @@ export class DataGrid {
       const rawTitle = col.headerTitle || col.title || col.label;
       const titleAttr = rawTitle ? ` title="${String(rawTitle).replace(/"/g, '&quot;')}"` : '';
       const subHdrWeight = hasSuperHdr ? 'font-weight:700 !important;' : '';
+      const isSortedSub = Boolean(col.sortable && this.sortKey === col.key);
+      const sortSubCls = isSortedSub ? ' datagrid-sorted-active' : '';
+      const sortSubDirAttr = isSortedSub ? ` data-sort-dir="${this.sortAsc ? 'asc' : 'desc'}"` : '';
       html += `
-        <th class="text-center ${col.sortable ? 'datagrid-sortable' : ''}${customClass}${hasSuperHdr ? ' datagrid-sub-header' : ''}"
+        <th class="text-center ${col.sortable ? 'datagrid-sortable' : ''}${customClass}${sortSubCls}${hasSuperHdr ? ' datagrid-sub-header' : ''}"
             data-key="${col.key || ''}"
-            data-idx="${this.columns.indexOf(col)}"
+            data-idx="${this.columns.indexOf(col)}"${sortSubDirAttr}
             draggable="true"${titleAttr}
             style="${col.sortable ? 'cursor:pointer; user-select:none;' : ''} ${widthStyle} ${stickyStyle} ${subHdrWeight} ${col.headerStyle || ''} text-align:center !important;">
           <div class="datagrid-header-content" style="display:inline-flex; align-items:center; justify-content:center; gap:2px; width:100%; max-width:100%; white-space:nowrap; vertical-align:middle; overflow:hidden; color:inherit;">
             <span class="datagrid-header-label" data-full="${String(col.label || '').replace(/"/g, '&quot;')}" style="display:inline-flex; align-items:center; color:inherit;">${displayLabel}</span>
-            ${col.sortable ? (this.sortKey === col.key ? `<span class="sort-icon" style="display:inline-flex; align-items:center; font-size: 12px; line-height:1; color:inherit; margin-left:2px; flex-shrink:0;">${this.sortAsc ? '▲' : '▼'}</span>` : '') : ''}
           </div>
         </th>
       `;
@@ -555,6 +559,7 @@ export class DataGrid {
         this.sortData();
         this.renderHeaders();
         this.render();
+        this.table?.dispatchEvent(new CustomEvent('datagrid:sorted', { bubbles: true }));
       });
     });
 

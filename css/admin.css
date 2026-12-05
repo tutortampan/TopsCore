@@ -3714,6 +3714,21 @@ th.super-hdr-exam {
   vertical-align: middle !important;
 }
 
+/* Active Sorted Column Highlight (Cyan Box Border — Zero Triangle Icon Reflow) */
+th.datagrid-sorted-active,
+#admin-console th.datagrid-sorted-active,
+#class-attendance-grid th.datagrid-sorted-active {
+  box-shadow: inset 0 0 0 1.5px var(--primary-tactical, #38bdf8) !important;
+  background-color: rgba(56, 189, 248, 0.10) !important;
+}
+
+body.admin-body[data-theme="light"] th.datagrid-sorted-active,
+body.theme-light th.datagrid-sorted-active,
+body.admin-body[data-theme="light"] #class-attendance-grid th.datagrid-sorted-active {
+  box-shadow: inset 0 0 0 1.5px #0284c7 !important;
+  background-color: rgba(56, 189, 248, 0.14) !important;
+}
+
 #class-attendance-grid thead th.col-sticky-1:not([rowspan="2"]),
 #class-attendance-grid thead tr:nth-child(2) th.col-sticky-1 {
   top: 30px !important;
@@ -3739,6 +3754,21 @@ th.super-hdr-exam {
   height: 60px !important;
   line-height: 60px !important;
   vertical-align: middle !important;
+}
+
+/* Active Sorted Column Highlight (Cyan Box Border — Zero Triangle Icon Reflow) */
+th.datagrid-sorted-active,
+#admin-console th.datagrid-sorted-active,
+#class-attendance-grid th.datagrid-sorted-active {
+  box-shadow: inset 0 0 0 1.5px var(--primary-tactical, #38bdf8) !important;
+  background-color: rgba(56, 189, 248, 0.10) !important;
+}
+
+body.admin-body[data-theme="light"] th.datagrid-sorted-active,
+body.theme-light th.datagrid-sorted-active,
+body.admin-body[data-theme="light"] #class-attendance-grid th.datagrid-sorted-active {
+  box-shadow: inset 0 0 0 1.5px #0284c7 !important;
+  background-color: rgba(56, 189, 248, 0.14) !important;
 }
 
 #class-attendance-grid thead th.col-sticky-2:not([rowspan="2"]),
@@ -4731,6 +4761,21 @@ tfoot.datagrid-tfoot,
   line-height: 40px !important;
   box-sizing: border-box !important;
   vertical-align: middle !important;
+}
+
+/* Active Sorted Column Highlight (Cyan Box Border — Zero Triangle Icon Reflow) */
+th.datagrid-sorted-active,
+#admin-console th.datagrid-sorted-active,
+#class-attendance-grid th.datagrid-sorted-active {
+  box-shadow: inset 0 0 0 1.5px var(--primary-tactical, #38bdf8) !important;
+  background-color: rgba(56, 189, 248, 0.10) !important;
+}
+
+body.admin-body[data-theme="light"] th.datagrid-sorted-active,
+body.theme-light th.datagrid-sorted-active,
+body.admin-body[data-theme="light"] #class-attendance-grid th.datagrid-sorted-active {
+  box-shadow: inset 0 0 0 1.5px #0284c7 !important;
+  background-color: rgba(56, 189, 248, 0.14) !important;
 }
 
 .datagrid-tfoot tr.datagrid-summary-row td {
@@ -9646,6 +9691,21 @@ table td .grade-circle.grade-circle-s,
   padding: 8px 10px !important;
   border-bottom: 1px solid rgba(255, 255, 255, 0.04) !important;
   vertical-align: middle !important;
+}
+
+/* Active Sorted Column Highlight (Cyan Box Border — Zero Triangle Icon Reflow) */
+th.datagrid-sorted-active,
+#admin-console th.datagrid-sorted-active,
+#class-attendance-grid th.datagrid-sorted-active {
+  box-shadow: inset 0 0 0 1.5px var(--primary-tactical, #38bdf8) !important;
+  background-color: rgba(56, 189, 248, 0.10) !important;
+}
+
+body.admin-body[data-theme="light"] th.datagrid-sorted-active,
+body.theme-light th.datagrid-sorted-active,
+body.admin-body[data-theme="light"] #class-attendance-grid th.datagrid-sorted-active {
+  box-shadow: inset 0 0 0 1.5px #0284c7 !important;
+  background-color: rgba(56, 189, 248, 0.14) !important;
 }
 .tac-pacing-table tr:hover td { background: rgba(255, 255, 255, 0.025) !important; }
 

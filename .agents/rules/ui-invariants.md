@@ -279,6 +279,11 @@ TopsCore LMS operates on a strict Dual-Scale Typography Architecture:
   - **Bali**: `Ida Bagus` $\to$ `I.B.`, `Ida Ayu` $\to$ `I.A.`, `Anak Agung` $\to$ `A.A.`, `I/Ni Gusti` $\to$ `I/Ni Gst.`, `Cokorda`/`Tjokorda` $\to$ `Cok.`/`Tjok.`, `Dewa` $\to$ `Dw.`, `Desak` $\to$ `Dsk.`, serta urutan kelahiran `Wayan` (`Wyn.`), `Putu` (`Pt.`), `Gede` (`Gd.`), `Made` (`Md.`), `Kadek` (`Kd.`), `Nengah` (`Ng.`), `Nyoman` (`Nym.`), `Komang` (`Km.`), `Ketut` (`Kt.`).
   - **Jawa**: `Raden Mas` $\to$ `R.M.`, `Raden Ajeng` $\to$ `R.A.`, `Raden Roro` $\to$ `R.R.`, `Raden Ngabehi` $\to$ `R.Ng.`, `Kanjeng Raden` $\to$ `K.R.`, `Raden` $\to$ `R.`.
 
+### 2.8.2 Priority Student Name Column & Minimum-Resize Floor Invariant (Zero Name Clipping SSOT)
+- **Kolom Nama Siswa adalah Kolom Prioritas Utama**: Dalam setiap tabel yang memiliki kolom nama siswa (`STUDENT NAME` / `NAME` / `.col-name` / sel berisi `.smart-student-name`), kolom tersebut wajib mendapat perlindungan prioritas tertinggi saat penentuan lebar kolom maupun auto-resizing (`window.autoSizeTableColumns`). Kolom lain wajib mengalah/menyusut terlebih dahulu sebelum kolom nama siswa dipersempit, dan jika dilakukan auto-resize, kolom nama siswa **dipilih untuk seminimal mungkin di-resize**.
+- **Batas Maksimal Penyempitan (Hard Minimum Floor)**: Lebar kolom nama siswa **MUTLAK DILARANG** lebih sempit daripada lebar piksel yang dibutuhkan untuk menampilkan **nama terpanjang di tabel tersebut setelah disingkat sesuai aturan baku `formatMatrixStudentName`** (di mana gelar adat/agama, nama tengah, nama depan, dan nama belakang disingkat sesuai prioritas, sementara **nama panggilan/nickname dan minimal 1 kata penuh non-inisial wajib tetap utuh tanpa terpotong atau tersingkatkan**).
+- **Zero Ellipsis on Protected Student Names**: Kolom nama siswa dilarang menyusut hingga memotong nama menjadi elipsis (`Amin...`, `D. Mu...`). Apabila ruang benar-benar sempit, penyingkatan hanya boleh terjadi melalui `formatMatrixStudentName` + `autoFitStudentNames` sampai batas minimum floor tersebut (`getMinStudentNameColWidth`).
+
 ---
 
 ## Bab 3: Desain Sistem & Warna Terpusat
@@ -419,8 +424,9 @@ Sistem TopsCore LMS secara resmi hanya mendukung **2 Tema Baku** (`Light` dan `D
 ### 4.3 Universal Master Edit Mode White Excel Gridlines & Sub Panel Edit Mode Button Invariant (AGENTS.md §2.22)
 - **Mandatory Sub Panel Trigger (SSOT)**: Di setiap halaman/view pada workspace yang memiliki tabel di dalamnya, bagian Sub Panel (Lower Panel 40px) **WAJIB memiliki tombol "Edit Mode"** (yang berganti status/label menjadi `Done Editing` saat aktif). Tidak boleh ada tabel di workspace yang berdiri tanpa tombol Edit Mode di Sub Panelnya.
 - **Peniadaan Tombol Edit di Baris Tabel**: Dilarang keras membuat kolom `ACTIONS` atau tombol `Edit` di dalam baris tabel hanya untuk membuka modal edit, karena pengeditan dilakukan secara terpusat melalui tombol Edit Mode di Sub Panel untuk mode inline gridline Excel.
-- When Master Edit Mode is active (`body.global-edit-mode-on`), all tables render crisp white Excel gridlines (`rgba(255, 255, 255, 0.45)`).
+- When Master Edit Mode is active (`body.global-edit-mode-on` / `body.class-manual-edit-on`), all tables render crisp white Excel gridlines (`rgba(255, 255, 255, 0.45)`).
 - Global Master Edit Mode Across All Admin Pages: inputs and selects are borderless, transparent, flush, with crisp matte focus borders (zero neon glow). Absolute Hiding when OFF: edit-mode-only controls completely collapse (`display: none !important;`).
+- **Read-Mode Reference & Edit-Mode Geometry Parity Invariant (Strict SSOT)**: **Mode Baca (Read Mode) adalah satu-satunya acuan tata letak tabel.** Masuk ke **Edit Mode** wajib mengikuti 100% aturan tabel Mode Baca — lebar kolom, perataan teks (`left`/`center`/`right`), tinggi baris, dan struktur split (`Persentase | Poin`) **tidak boleh berubah atau bergeser sedikit pun**. Seluruh `<input>` dan `<select>` inline di dalam sel tabel wajib memiliki `min-width: 0 !important; box-sizing: border-box !important;` serta menyembunyikan spinner bawaan `<input type="number">` (`appearance: textfield`) agar kontrol input tidak pernah memaksa kolom melebar atau menjepit `STUDENT NAME`.
 
 ### 4.4 Registered Flex-Primary Table Columns (§TABLE-FLEX-PRIMARY)
 - **Student Roster**: Student Name column (`col-name`).

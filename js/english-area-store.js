@@ -1,6 +1,6 @@
 /**
  * TopsCore LMS — English Area Supabase Storage Store
- * Stores per-batch, per-step weekly/daily (Week 1–4, SUN–SAT) English Area word counts & payments
+ * Stores per-batch, per-step weekly/daily (Week 1–12, SUN–SAT) English Area word counts & payments
  * in Supabase `site_settings` (`english_area_batch_<batch_id>_step_<step>`), using compact sparse JSON
  * and explicit `select('key, value')` queries for minimal egress & sub-200ms latency.
  */
@@ -8,6 +8,7 @@
 import { getSupabase } from './supabase.js';
 
 export const FINE_RATE_PER_WORD = 2000;
+export const MAX_ENGLISH_AREA_WEEKS = 12;
 
 const SETTING_KEY_PREFIX = 'english_area_batch_';
 const CACHE_TTL_MS = 15000;
@@ -66,7 +67,7 @@ export function invalidateEnglishAreaCache() {
 
 export function computeRowTotals(row = {}) {
   let totalViolation = 0;
-  for (let w = 1; w <= 4; w++) {
+  for (let w = 1; w <= MAX_ENGLISH_AREA_WEEKS; w++) {
     for (let d = 0; d < 7; d++) {
       totalViolation += Math.max(0, Number(row[`w${w}_d${d}`]) || 0);
     }
@@ -90,7 +91,7 @@ function normalizeEntry(studentId, batchId, step, raw = {}) {
     updated_at: raw.updated_at || ''
   };
   const daysSrc = (raw.days && typeof raw.days === 'object') ? raw.days : raw;
-  for (let w = 1; w <= 4; w++) {
+  for (let w = 1; w <= MAX_ENGLISH_AREA_WEEKS; w++) {
     for (let d = 0; d < 7; d++) {
       const k = `w${w}_d${d}`;
       row[k] = Math.max(0, Number(daysSrc[k]) || 0);
@@ -110,7 +111,7 @@ function normalizeEntry(studentId, batchId, step, raw = {}) {
 function compactEntry(normalized) {
   const days = {};
   let totalViolation = 0;
-  for (let w = 1; w <= 4; w++) {
+  for (let w = 1; w <= MAX_ENGLISH_AREA_WEEKS; w++) {
     for (let d = 0; d < 7; d++) {
       const k = `w${w}_d${d}`;
       const val = Math.max(0, Number(normalized[k]) || 0);
@@ -148,7 +149,7 @@ function parseBatchSettingValue(rawVal) {
 function mergeIntoAggregateRow(existingAgg, nextRow) {
   if (!existingAgg) return { ...nextRow };
   const merged = { ...existingAgg };
-  for (let w = 1; w <= 4; w++) {
+  for (let w = 1; w <= MAX_ENGLISH_AREA_WEEKS; w++) {
     for (let d = 0; d < 7; d++) {
       const k = `w${w}_d${d}`;
       merged[k] = (Number(merged[k]) || 0) + (Number(nextRow[k]) || 0);
@@ -336,7 +337,7 @@ export async function upsertEnglishAreaRow(rowObj) {
       next.paid = Math.max(0, (Number(current.paid) || 0) + (Number(rowObj.paidDelta) || 0));
     }
   } else {
-    for (let w = 1; w <= 4; w++) {
+    for (let w = 1; w <= MAX_ENGLISH_AREA_WEEKS; w++) {
       for (let d = 0; d < 7; d++) {
         const k = `w${w}_d${d}`;
         if (rowObj[k] !== undefined) {

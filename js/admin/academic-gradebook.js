@@ -332,8 +332,20 @@ export async function renderAcademicGradebook({ container, currentClass, student
   const examMap = {};
   let examTestIds = [];
   if (_cachedCbtTests.length > 0 && studentIds.length > 0) {
-    _cachedCbtTests.forEach(t => {
-      const slot = resolveExamSlotFromTest(t, subjectCode, stepLevel);
+    _cachedCbtTests.forEach((t, idx) => {
+      let slot = resolveExamSlotFromTest(t, subjectCode, stepLevel);
+      if (subjectCode === 'BASIC') {
+        const code = String(t.shell_code || '').toUpperCase();
+        const title = String(t.title || '').toLowerCase();
+        const themeCode = String(t.payload?.theme_code || '').toUpperCase();
+        if (title.includes('tell me') || code.includes('1BSC-A') || code.includes('1BAS-A') || themeCode === 'A') {
+          slot = 'EX1';
+        } else if (title.includes('100 question') || title.includes('selection') || code.includes('1BSC-B') || code.includes('1BSC-C') || code.includes('1BAS-B') || code.includes('1BAS-C') || themeCode === 'B' || themeCode === 'C') {
+          slot = 'EX2';
+        } else if (!slot) {
+          slot = idx === 0 ? 'EX1' : (idx === 1 ? 'EX2' : null);
+        }
+      }
       if (!slot) return;
       const colMeta = colMetaMap[slot];
       if (!colMeta || (isManualClass && colMeta.type === 'WEEKLY_DEPOSIT')) return;
@@ -380,7 +392,7 @@ export async function renderAcademicGradebook({ container, currentClass, student
           .select('student_id, test_id, score, total_questions, percentage, status, is_manual_override')
           .in('student_id', studentIds)
           .in('test_id', examTestIds)
-          .in('status', ['submitted', 'auto_submitted', 'evaluated', 'graded', 'SUBMITTED', 'AUTO_SUBMITTED', 'EVALUATED', 'GRADED'])
+          .in('status', ['submitted', 'auto_submitted', 'evaluated', 'graded', 'completed', 'SUBMITTED', 'AUTO_SUBMITTED', 'EVALUATED', 'GRADED', 'COMPLETED'])
       : Promise.resolve({ data: null });
 
     const [sheetsRes, cbtRes] = await Promise.all([sheetsPromise, cbtPromise]);

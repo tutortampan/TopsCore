@@ -449,6 +449,53 @@ export function autoFitStudentNames(root = typeof document !== 'undefined' ? doc
   });
 }
 
+let _smartNameMeasureCanvas = null;
+function measureSmartNameTextPx(text, font = '600 12px Inter, sans-serif') {
+  const s = String(text || '');
+  if (!s) return 0;
+  if (typeof document !== 'undefined' && typeof document.createElement === 'function') {
+    if (!_smartNameMeasureCanvas) _smartNameMeasureCanvas = document.createElement('canvas');
+    const ctx = _smartNameMeasureCanvas.getContext && _smartNameMeasureCanvas.getContext('2d');
+    if (ctx) {
+      ctx.font = font;
+      return Math.ceil(ctx.measureText(s).width);
+    }
+  }
+  return Math.ceil(s.length * 7.4);
+}
+
+/**
+ * Computes the minimum safe column width (in px) for a student name column:
+ * never narrower than the longest student name after applying `formatMatrixStudentName`
+ * (abbreviating titles/middle/first/last in priority order while keeping protected nickname & >=1 full word).
+ * @param {Array<{name: string, nickname?: string}>|HTMLElement[]} entries
+ * @param {{ paddingPx?: number, font?: string, headerMinPx?: number }} [opts]
+ * @returns {number}
+ */
+export function getMinStudentNameColWidth(entries = [], opts = {}) {
+  const { paddingPx = 22, font = '600 12px Inter, sans-serif', headerMinPx = 110 } = opts;
+  let maxShortestWidth = headerMinPx;
+  const list = Array.isArray(entries) ? entries : Array.from(entries || []);
+  for (const item of list) {
+    let full = '';
+    let nick = '';
+    if (item && typeof item.getAttribute === 'function') {
+      full = item.getAttribute('data-full-name') || '';
+      nick = item.getAttribute('data-nickname') || '';
+    } else if (item && typeof item === 'object') {
+      full = cleanStudentName(item.name || '');
+      nick = (item.nickname || '').trim();
+    } else if (typeof item === 'string') {
+      full = cleanStudentName(item);
+    }
+    if (!full) continue;
+    const shortestLegal = formatMatrixStudentName(full, 1, nick);
+    const w = measureSmartNameTextPx(shortestLegal, font) + paddingPx;
+    if (w > maxShortestWidth) maxShortestWidth = w;
+  }
+  return Math.ceil(maxShortestWidth);
+}
+
 function installSmartStudentNameAutoFit() {
   if (typeof window === 'undefined' || typeof document === 'undefined' || typeof document.getElementById !== 'function' || typeof document.createElement !== 'function' || _smartNameObserverInstalled) return;
   _smartNameObserverInstalled = true;
@@ -466,6 +513,7 @@ function installSmartStudentNameAutoFit() {
   window.formatMatrixStudentName = formatMatrixStudentName;
   window.renderSmartStudentName = renderSmartStudentName;
   window.autoFitStudentNames = autoFitStudentNames;
+  window.getMinStudentNameColWidth = getMinStudentNameColWidth;
 
   if (typeof window.addEventListener === 'function') {
     window.addEventListener('resize', scheduleFit, { passive: true });

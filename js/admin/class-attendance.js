@@ -11,7 +11,7 @@
 import { getSupabase } from '../supabase.js';
 import { isVocabularyClass, getGradeColorByScore } from '../grading.js?v=20261202_v703';
 import { showToast, escapeHtml } from '../app.js?v=20261106_v160';
-import { renderSmartStudentName, fetchBatchScheduleMap, getBatchScheduleConfig } from '../api.js?v=20261125_v688';
+import { renderSmartStudentName, cleanStudentName, getMinStudentNameColWidth, autoFitStudentNames, fetchBatchScheduleMap, getBatchScheduleConfig } from '../api.js?v=20261125_v688';
 
 export function getMeetingsConfigForClass(classObjOrName, batchObjOrId = null) {
   const isVocab = isVocabularyClass(classObjOrName);
@@ -631,67 +631,151 @@ export async function renderBatchAttendance(container, context = {}) {
     const maxWeeks = batchSchedCfg.isCustom
       ? batchSchedCfg.durationWeeks
       : Math.max(1, ...Array.from(classConfigs.values()).map(cfg => cfg.weekCount || 4));
+    const colsPerWeek = classesForBatch.length + 1;
+    const activeStepNum = isCampProgram ? (Number(levelNumber) >= 1 && Number(levelNumber) <= 3 ? Number(levelNumber) : 1) : 1;
+    const stepColor = isCampProgram
+      ? (activeStepNum === 1 ? '#22c55e' : activeStepNum === 2 ? '#ff8c00' : '#a855f7')
+      : '#38bdf8';
+    const weekOffset = isCampProgram ? (activeStepNum - 1) * 4 : 0;
+    const stepOrd = activeStepNum === 1 ? '1ST' : activeStepNum === 2 ? '2ND' : '3RD';
 
-    // 4. Build Two-Tier Sticky Header
-    let superHeadersHtml = `
-      <tr class="datagrid-super-header-row">
-        <th colspan="3" class="super-hdr super-hdr-identity super-hdr-students-data col-sticky-group-hdr">
-          STUDENTS DATA
-        </th>
-    `;
+    // Sort students first so we can compute Priority Student Name Column width
+    const sortedStudents = (students || []).slice().sort((a, b) =>
+      (a.displayName || a.name || '').localeCompare(b.displayName || b.name || '', undefined, { numeric: true })
+    );
 
-    for (let w = 1; w <= maxWeeks; w++) {
-      const isCurWeek = batchSchedCfg.currentWeek === w;
-      const curDayTag = (isCurWeek && batchSchedCfg.currentMeeting)
-        ? ` <span style="color:#95ff00;font-weight:800;">· D${batchSchedCfg.currentMeeting}</span>`
-        : '';
-      superHeadersHtml += `
-        <th colspan="${classesForBatch.length + 1}" class="super-hdr super-hdr-divider col-week-end" style="background:var(--admin-header-bg, #0f172a); color:#38bdf8;">
-          WEEK ${w}${curDayTag}
-        </th>
-      `;
+    const availW = Math.max(920, (container.clientWidth || 1200) - 4);
+    const lvlW = 44;
+    const btcW = 44;
+    let classColW = 42;
+    let weekTotW = 40;
+    let recapTotW = 44;
+    let recapAbsW = 44;
+    let recapRateW = 52;
+    const minNameFloor = getMinStudentNameColWidth(
+      sortedStudents.map(s => ({ name: s.displayName || s.name || '', nickname: s.nickname || '' })),
+      { paddingPx: 24, headerMinPx: 140 }
+    );
+    const longestFullChars = sortedStudents.reduce((mx, s) => {
+      const len = cleanStudentName(s.displayName || s.name || '').length + (s.nickname ? s.nickname.length + 3 : 0);
+      return len > mx ? len : mx;
+    }, 16);
+    const desiredFullNameW = Math.max(minNameFloor, Math.min(280, Math.ceil(longestFullChars * 7.5) + 28));
+
+    const totalClassCols = maxWeeks * classesForBatch.length;
+    const totalWeekTotCols = maxWeeks;
+    const baseOtherW = lvlW + btcW + (totalClassCols * classColW) + (totalWeekTotCols * weekTotW) + recapTotW + recapAbsW + recapRateW;
+
+    let nameW = Math.max(minNameFloor, availW - baseOtherW);
+    if (nameW > desiredFullNameW) {
+      const surplus = nameW - desiredFullNameW;
+      nameW = desiredFullNameW;
+      const totalFlexCols = totalClassCols + totalWeekTotCols + 3;
+      const perColExtra = Math.floor(surplus / totalFlexCols);
+      const rem = surplus - (perColExtra * totalFlexCols);
+      classColW += perColExtra;
+      weekTotW += perColExtra;
+      recapTotW += perColExtra;
+      recapAbsW += perColExtra;
+      recapRateW += perColExtra + rem;
+    } else if (baseOtherW + minNameFloor > availW) {
+      // Slightly tighten class cols if needed to fit 1 screen without horizontal scroll
+      const deficit = (baseOtherW + minNameFloor) - availW;
+      const maxShrinkPerCol = Math.min(6, Math.ceil(deficit / (totalClassCols + totalWeekTotCols)));
+      if (maxShrinkPerCol > 0) {
+        classColW = Math.max(36, classColW - maxShrinkPerCol);
+        weekTotW = Math.max(34, weekTotW - maxShrinkPerCol);
+      }
+      const shrunkOtherW = lvlW + btcW + (totalClassCols * classColW) + (totalWeekTotCols * weekTotW) + recapTotW + recapAbsW + recapRateW;
+      nameW = Math.max(minNameFloor, availW - shrunkOtherW);
     }
 
-    superHeadersHtml += `
-        <th colspan="3" class="super-hdr super-hdr-overall" style="color:#ffffff !important; height:30px; text-align:center;">
+    const totalTableW = Math.max(availW, lvlW + btcW + nameW + (totalClassCols * classColW) + (totalWeekTotCols * weekTotW) + recapTotW + recapAbsW + recapRateW);
+
+    const colgroupHtml = `
+      <colgroup>
+        <col style="width:${lvlW}px;">
+        <col style="width:${btcW}px;">
+        <col style="width:${nameW}px;">
+        ${Array.from({ length: maxWeeks }, () =>
+          classesForBatch.map(() => `<col style="width:${classColW}px;">`).join('') + `<col style="width:${weekTotW}px;">`
+        ).join('')}
+        <col style="width:${recapTotW}px;">
+        <col style="width:${recapAbsW}px;">
+        <col style="width:${recapRateW}px;">
+      </colgroup>
+    `;
+
+    // 4. Build Three-Tier Sticky Header (Step Super-Header -> Week Header -> Class/TOT Header)
+    const stepSuperLabel = isCampProgram
+      ? `${stepOrd} STEP (WEEK ${weekOffset + 1}–${weekOffset + maxWeeks})`
+      : `PROGRAM WEEKS (WEEK 1–${maxWeeks})`;
+
+    let superHeadersHtml = `
+      <tr class="datagrid-super-header-row" style="height:30px;">
+        <th colspan="3" class="super-hdr super-hdr-identity super-hdr-students-data super-hdr-divider col-sticky-group-hdr" style="height:30px; left:0; background:var(--admin-header-bg, #0b1120) !important; color:#ff2d87 !important; border-right:2px solid rgba(255,255,255,0.22) !important; border-bottom:1px solid rgba(255,255,255,0.14) !important;">
+          STUDENTS DATA
+        </th>
+        <th colspan="${maxWeeks * colsPerWeek}" class="super-hdr super-hdr-divider" style="height:30px; background:var(--admin-header-bg, #0b1120) !important; color:${stepColor} !important; text-align:center; border-right:2px solid rgba(255,255,255,0.32) !important; border-bottom:1px solid rgba(255,255,255,0.14) !important;">
+          ${stepSuperLabel}
+        </th>
+        <th colspan="3" class="super-hdr super-hdr-overall" style="background:var(--admin-header-bg, #0b1120) !important; color:#ffffff !important; height:30px; text-align:center; border-bottom:1px solid rgba(255,255,255,0.14) !important;">
           ATTENDANCE RECAP
         </th>
       </tr>
     `;
 
-    let subHeadersHtml = `<tr>
-      <th class="att-col-lvl col-sticky" title="${isCampProgram ? 'Academic Step' : 'Academic Level'}">${isCampProgram ? 'STEP' : 'LVL'}</th>
-      <th class="att-col-btc col-sticky" title="Cohort Batch" style="color:#38bdf8;">BTC</th>
-      <th class="att-col-name col-sticky super-hdr-divider" title="Student Full Name" style="text-align:center; color:#ffffff;">STUDENT NAME</th>
+    let weekHeadersHtml = `<tr class="datagrid-sub-header-row" style="height:30px;">
+      <th rowspan="2" class="att-col-lvl col-sticky" style="left:0; background:var(--admin-header-bg, #0f172a) !important; color:#ff2d87 !important; border-bottom:1.5px solid rgba(255,255,255,0.18) !important;" title="${isCampProgram ? 'Academic Step' : 'Academic Level'}">${isCampProgram ? 'STEP' : 'LVL'}</th>
+      <th rowspan="2" class="att-col-btc col-sticky" style="left:${lvlW}px; background:var(--admin-header-bg, #0f172a) !important; color:#ff2d87 !important; border-bottom:1.5px solid rgba(255,255,255,0.18) !important;" title="Cohort Batch">BTC</th>
+      <th rowspan="2" class="att-col-name col-sticky super-hdr-divider col-name" style="left:${lvlW + btcW}px; background:var(--admin-header-bg, #0f172a) !important; text-align:left; color:#ff2d87 !important; border-right:2px solid rgba(255,255,255,0.22) !important; border-bottom:1.5px solid rgba(255,255,255,0.18) !important;" title="Student Full Name">STUDENT NAME</th>
     `;
 
     for (let w = 1; w <= maxWeeks; w++) {
+      const dispWeek = weekOffset + w;
+      const isCurWeek = batchSchedCfg.currentWeek === w || batchSchedCfg.currentWeek === dispWeek;
+      const curDayTag = (isCurWeek && batchSchedCfg.currentMeeting)
+        ? ` <span style="color:#95ff00;font-weight:800;">· D${batchSchedCfg.currentMeeting}</span>`
+        : '';
+      const isBlockEnd = (w === maxWeeks);
+      weekHeadersHtml += `
+        <th colspan="${colsPerWeek}" class="super-hdr-divider col-week-end" style="height:30px; background:var(--admin-header-bg, #0f172a) !important; color:${stepColor} !important; text-align:center; border-right:2px solid ${isBlockEnd ? 'rgba(255,255,255,0.32)' : 'rgba(255,255,255,0.18)'} !important; border-bottom:1px solid rgba(255,255,255,0.14) !important;">
+          WEEK ${dispWeek}${curDayTag}
+        </th>
+      `;
+    }
+
+    weekHeadersHtml += `
+      <th rowspan="2" style="padding:0 4px; text-align:center; color:var(--grade-a, #00c000) !important; background:var(--admin-header-bg, #0f172a) !important; border-bottom:1.5px solid rgba(255,255,255,0.18) !important;" title="Total Attended Across All Classes">TOT</th>
+      <th rowspan="2" style="padding:0 4px; text-align:center; color:var(--grade-e, #ff0000) !important; background:var(--admin-header-bg, #0f172a) !important; border-bottom:1.5px solid rgba(255,255,255,0.18) !important;" title="Total Absent Across All Classes">ABS</th>
+      <th rowspan="2" style="padding:0 4px; text-align:center; color:#ffffff !important; background:var(--admin-header-bg, #0f172a) !important; border-bottom:1.5px solid rgba(255,255,255,0.18) !important;" title="Cumulative Attendance Rate %">RATE</th>
+    </tr>`;
+
+    let subHeadersHtml = `<tr class="datagrid-sub-sub-header-row" style="height:30px;">`;
+    for (let w = 1; w <= maxWeeks; w++) {
+      const dispWeek = weekOffset + w;
+      const isBlockEnd = (w === maxWeeks);
       classesForBatch.forEach(c => {
         const shortName = formatClassShortHeader(c, levelNumber);
         subHeadersHtml += `
-          <th style="padding:0 4px; text-align:center;" title="${escapeHtml(c.name)} (Week ${w})">
+          <th style="padding:0 2px; text-align:center; background:var(--admin-header-bg, #0f172a) !important; color:${stepColor} !important; border-bottom:1.5px solid rgba(255,255,255,0.18) !important;" title="${escapeHtml(c.name)} (Week ${dispWeek})">
             ${escapeHtml(shortName)}
           </th>
         `;
       });
       subHeadersHtml += `
-        <th class="col-week-end col-subhdr-total super-hdr-divider" style="padding:0 4px; text-align:center;" title="Week ${w} Total Accumulation">
+        <th class="col-week-end col-subhdr-total super-hdr-divider" style="padding:0 2px; text-align:center; background:var(--admin-header-bg, #0f172a) !important; color:${stepColor} !important; border-right:2px solid ${isBlockEnd ? 'rgba(255,255,255,0.32)' : 'rgba(255,255,255,0.18)'} !important; border-bottom:1.5px solid rgba(255,255,255,0.18) !important;" title="Week ${dispWeek} Total Accumulation">
           TOT
         </th>
       `;
     }
-
-    subHeadersHtml += `
-      <th style="width:40px; padding:0 4px; text-align:center; color:var(--grade-a, #00c000); background:var(--admin-header-bg, #1e293b);" title="Total Attended Across All Classes">TOT</th>
-      <th style="width:40px; padding:0 4px; text-align:center; color:var(--grade-e, #ff0000); background:var(--admin-header-bg, #1e293b);" title="Total Absent Across All Classes">ABS</th>
-      <th style="width:50px; padding:0 4px; text-align:center; color:#ffffff; background:var(--admin-header-bg, #1e293b);" title="Cumulative Attendance Rate %">RATE</th>
-    </tr>`;
+    subHeadersHtml += `</tr>`;
 
     // 5. Build Table Rows
     let rowsHtml = '';
-    const sortedStudents = (students || []).slice().sort((a, b) =>
-      (a.displayName || a.name || '').localeCompare(b.displayName || b.name || '', undefined, { numeric: true })
-    );
+    let grandPresent = 0;
+    let grandAbsent = 0;
+    let grandRecorded = 0;
 
     sortedStudents.forEach(st => {
       const rawBatch = st.batchName || (batchMap && batchMap[st.batch_id]?.name) || batchName || '';
@@ -773,22 +857,27 @@ export async function renderBatchAttendance(container, context = {}) {
         if (weekSumRecorded > 0) {
           weekAccDisplay = `${weekSumPresent}`;
         }
+        const isStepEnd = (w % 4 === 0);
         weeklyCellsHtml += `
-          <td class="col-week-end col-cell-total super-hdr-divider" style="padding:2px;" title="Week ${w} Total Accumulation: ${weekSumRecorded > 0 ? `${weekSumPresent}/${weekSumExpected} Meetings` : 'Unrecorded'}">
+          <td class="col-week-end col-cell-total super-hdr-divider" style="padding:2px; text-align:center; ${isStepEnd ? 'border-right:2px solid rgba(255,255,255,0.32) !important;' : ''}" title="Week ${w} Total Accumulation: ${weekSumRecorded > 0 ? `${weekSumPresent}/${weekSumExpected} Meetings` : 'Unrecorded'}">
             <span>${weekAccDisplay}</span>
           </td>
         `;
       }
+
+      grandPresent += allWeeksTotalPresent;
+      grandAbsent += allWeeksTotalAbsent;
+      grandRecorded += allWeeksTotalRecorded;
 
       // Overall Recap Calculation
       const ratePct = allWeeksTotalRecorded > 0 ? Math.round((allWeeksTotalPresent / allWeeksTotalRecorded) * 100) : 0;
       const rateColor = allWeeksTotalRecorded === 0 ? '#64748b' : getGradeColorByScore(ratePct);
 
       rowsHtml += `
-        <tr data-student-id="${st.id}">
-          <td class="att-col-lvl col-sticky" style="text-align:center; font-weight:700; color:var(--admin-text-main, #f8fafc); font-size:12px;">${escapeHtml(lvlDisplay)}</td>
-          <td class="att-col-btc col-sticky" style="text-align:center; color:#38bdf8; font-variant-numeric:tabular-nums; font-size:12px;" title="Batch ${escapeHtml(rawBatch)}">${escapeHtml(batchNumStr)}</td>
-          <td class="att-col-name col-sticky super-hdr-divider" style="font-weight:600; color:var(--admin-text-main, #f1f5f9); padding-left:10px; font-size:12px;" title="${escapeHtml(st.displayName || st.name)}">
+        <tr data-student-id="${st.id}" style="height:30px;">
+          <td class="att-col-lvl col-sticky" style="left:0; text-align:center; font-weight:700; color:var(--admin-text-main, #f8fafc); font-size:12px;">${escapeHtml(lvlDisplay)}</td>
+          <td class="att-col-btc col-sticky" style="left:${lvlW}px; text-align:center; color:#38bdf8; font-variant-numeric:tabular-nums; font-size:12px;" title="Batch ${escapeHtml(rawBatch)}">${escapeHtml(batchNumStr)}</td>
+          <td class="att-col-name col-sticky super-hdr-divider col-name" style="left:${lvlW + btcW}px; text-align:left; font-weight:600; color:var(--admin-text-main, #f1f5f9); padding:0 10px; font-size:12px; border-right:2px solid rgba(255,255,255,0.22) !important;" title="${escapeHtml(st.displayName || st.name)}">
             ${renderSmartStudentName(st.displayName || st.name, { nickname: st.nickname || '', studentId: st.id })}
           </td>
           ${weeklyCellsHtml}
@@ -810,23 +899,41 @@ export async function renderBatchAttendance(container, context = {}) {
       `;
     }
 
+    const grandRatePct = grandRecorded > 0 ? Math.round((grandPresent / grandRecorded) * 100) : 0;
+    const grandRateColor = grandRecorded === 0 ? '#64748b' : getGradeColorByScore(grandRatePct);
+    const tfootHtml = `
+      <tfoot>
+        <tr class="datagrid-summary-row" style="height:30px;">
+          <td colspan="3" class="col-sticky super-hdr-divider" style="left:0; text-align:left; padding:0 10px; font-weight:800; color:#ffffff; border-right:2px solid rgba(255,255,255,0.22) !important;">TOTAL (${sortedStudents.length} Students)</td>
+          <td colspan="${maxWeeks * colsPerWeek}" class="super-hdr-divider" style="text-align:center; color:var(--admin-text-muted, #94a3b8); font-size:12px; border-right:2px solid rgba(255,255,255,0.22) !important;">${maxWeeks}-Week Attendance Matrix</td>
+          <td style="text-align:center; font-weight:800; color:var(--grade-a, #00c000);">${grandRecorded > 0 ? grandPresent : '—'}</td>
+          <td style="text-align:center; font-weight:800; color:var(--grade-e, #ff0000);">${grandRecorded > 0 ? grandAbsent : '—'}</td>
+          <td style="text-align:center; font-weight:800; color:${grandRateColor};">${grandRecorded > 0 ? grandRatePct + '%' : '—'}</td>
+        </tr>
+      </tfoot>
+    `;
+
     // Direct ceiling docking: The table wrap is the first element, no floating header bar or legend strips
     container.innerHTML = `
       <div class="attendance-grid-container" style="display:flex; flex-direction:column; flex:1 1 0; min-height:0; height:100%; overflow:hidden;">
         <!-- Table Viewport (Ceiling Docked with 10px perimeter gap) -->
-        <div class="table-wrap attendance-grid-table-wrap" style="flex:1 1 0; min-height:0; height:100%; overflow:auto;">
-          <table class="attendance-grid-table no-pic" id="batch-weekly-attendance-table" style="width:100%; min-width:0;">
+        <div class="table-wrap attendance-grid-table-wrap" style="flex:1 1 0; min-height:0; height:100%; overflow-y:auto; overflow-x:${totalTableW > availW ? 'auto' : 'hidden'};">
+          <table class="attendance-grid-table no-pic" id="batch-weekly-attendance-table" data-autofit-skip="1" style="width:${totalTableW > availW ? totalTableW + 'px' : '100%'} !important; max-width:none !important; min-width:0;">
+            ${colgroupHtml}
             <thead class="datagrid-thead has-super-headers">
               ${superHeadersHtml}
+              ${weekHeadersHtml}
               ${subHeadersHtml}
             </thead>
             <tbody>
               ${rowsHtml}
             </tbody>
+            ${tfootHtml}
           </table>
         </div>
       </div>
     `;
+    autoFitStudentNames(container);
 
     // Dock Batch Info & Legend into Lower Sub Panel (Sole SSOT Domain for Legends & Triage)
     if (!skipInfobar && typeof window.setBottomInfobar === 'function') {
@@ -841,13 +948,13 @@ export async function renderBatchAttendance(container, context = {}) {
         </div>
       ` : '';
       const leftHtml = `
-        <div style="display:inline-flex; align-items:center; gap:8px; font-size:12px; color:var(--admin-text-muted, #94a3b8); font-weight:600;">
+        <div style="display:inline-flex; align-items:center; gap:10px; font-size:12px; color:var(--admin-text-muted, #94a3b8); font-weight:600;">
           ${attendanceSwitcherHtml}
           <span style="font-size:12px; font-weight:800; color:#38bdf8; text-transform:uppercase; letter-spacing:0.04em;">
             ${escapeHtml(batchName)} — ${levelTitle}Weekly Attendance Recap
           </span>
           <span style="font-size: 12px; background:rgba(56,189,248,0.15); color:var(--primary-tactical, #38bdf8); padding:2px 8px; border-radius:12px; font-weight:700;">
-            ${classesForBatch.length} Classes • 4 Weeks Matrix
+            ${classesForBatch.length} Classes • ${maxWeeks} Weeks Matrix
           </span>
         </div>
       `;

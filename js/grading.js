@@ -2405,8 +2405,9 @@ export function resolveExamSlotFromTest(testObj, targetDiscipline, targetStepLev
   const combined = `${themeCode} ${shell} ${title}`;
   if (/\b(EX4|EXAM\s*4|T4|TH4|THEME\s*4|W4|WEEK\s*4)\b/.test(combined) || /-(?:EX4|D-EXAM)\b|EX4|T4|W4/.test(shell) || themeCode === 'D') return 'EX4';
   if (/\b(EX3|EXAM\s*3|T3|TH3|THEME\s*3|W3|WEEK\s*3)\b/.test(combined) || /-(?:EX3|C-EXAM)\b|EX3|T3|W3/.test(shell) || themeCode === 'C') return 'EX3';
+  if (/\b(TELL\s*ME\s*WHAT\s*YOU\s*SEE)\b/.test(combined) || /BSC-A-EXAM|BAS-A-EXAM|1BSC-A|1BAS-A/.test(shell)) return 'EX1';
   if (/\b(EX2|EXAM\s*2|FINAL|100\s*QUESTIONS?|SELECTION|T2|TH2|THEME\s*2|U2|W2|WEEK\s*2)\b/.test(combined) || /-(?:EX2|B-EXAM)\b|EX2|T2|U2|W2|FINAL|BSC-B-EXAM|BAS-B-EXAM/.test(shell) || themeCode === 'B') return 'EX2';
-  if (/\b(EX1|EXAM\s*1|MID|TELL\s*ME\s*WHAT\s*YOU\s*SEE|T1|TH1|THEME\s*1|U1|W1|WEEK\s*1)\b/.test(combined) || /-(?:EX1|A-EXAM)\b|EX1|T1|U1|W1|MID|BSC-A-EXAM|BAS-A-EXAM/.test(shell) || themeCode === 'A') return 'EX1';
+  if (/\b(EX1|EXAM\s*1|MID|T1|TH1|THEME\s*1|U1|W1|WEEK\s*1)\b/.test(combined) || /-(?:EX1|A-EXAM)\b|EX1|T1|U1|W1|MID/.test(shell) || themeCode === 'A') return 'EX1';
 
   const ord = Number(testObj.display_order);
   if (ord >= 1 && ord <= 4) return `EX${ord}`;

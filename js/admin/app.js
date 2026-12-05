@@ -4644,7 +4644,7 @@ if (typeof window !== 'undefined') {
                 const themeHasExamPhrases = isVocab && !isLevel2Vocab && (checkThemeHasPhrases(taskAsms) || examAsms.some(e => e.payload?.is_unified || e.payload?.category === 'phrases' || /PHRASE/i.test(e.shell_code || e.title || '')));
                 dynamicSuperHeaders.push({
                   label: `THEME ${tc}${tName}`,
-                  colSpan: themeHasExamPhrases ? 6 : 4,
+                  colSpan: themeHasExamPhrases ? 5 : 4,
                   className: themeColorClasses[tc] || `super-hdr super-hdr-theme super-hdr-theme-${tc.toLowerCase()}`,
                   style: themeStyles[tc] || ''
                 });
@@ -5265,18 +5265,21 @@ if (typeof window !== 'undefined') {
                   }
                 });
 
-                // 2. WRD PTS (Words Points)
+                // 2. WRD PTS (Words Points -> Percentage | Point in Vocab 3rd Step)
+                const isVocab3rdStep = isVocab && !isLevel2Vocab;
                 dynamicAsmCols.push({
                   key: `theme_${tc}_words_pts`,
                   className: `col-asm col-exam col-exam-wrd-pts col-test-theme-total col-test-theme-total-${tc.toLowerCase()}`,
-                  width: '48px',
-                  minWidth: '42px',
-                  headerTitle: `Theme ${tc} Words Points`,
-                  title: `Words Points`,
+                  width: isVocab3rdStep ? '78px' : '48px',
+                  minWidth: isVocab3rdStep ? '74px' : '42px',
+                  headerTitle: isVocab3rdStep ? `Theme ${tc} Words (% | Points)` : `Theme ${tc} Words Points`,
+                  title: isVocab3rdStep ? `Words (% | Points)` : `Words Points`,
                   label: 'WRD PTS',
                   shortLabel: 'W-PTS',
                   microLabel: 'W-PTS',
-                  subSubLabel: fmtMinMaxSubSub(Math.round(themeWordsTotalQ * passPct), themeWordsTotalQ),
+                  subSubLabel: isVocab3rdStep
+                    ? fmtMinMaxSubSub(`${Math.round(passPct * 100)}%`, themeWordsTotalQ)
+                    : fmtMinMaxSubSub(Math.round(themeWordsTotalQ * passPct), themeWordsTotalQ),
                   sortable: true,
                   align: 'center',
                   render: (val, row) => {
@@ -5289,6 +5292,33 @@ if (typeof window !== 'undefined') {
                       const currentDraft = window._manualInputState?.drafts?.[row.id]?.[draftKey];
                       const cleanPts = wPts != null && wPts >= 0 ? Math.round(Number(wPts)) : '';
                       const displayPts = currentDraft?.pts != null ? Math.round(Number(currentDraft.pts)) : cleanPts;
+                      const livePct = displayPts !== '' && themeWordsTotalQ > 0 ? Math.min(100, Math.round((Number(displayPts) / themeWordsTotalQ) * 100)) : Math.round(Number(wRate) || 0);
+                      const livePctColor = displayPts !== '' && typeof getGradeColorByScore === 'function' ? getGradeColorByScore(livePct) : '#64748b';
+                      if (isVocab && !isLevel2Vocab) {
+                        return `
+                          <div style="display:grid;grid-template-columns:1fr 1fr;align-items:stretch;width:100%;height:100%;font-variant-numeric:tabular-nums;">
+                            <input type="number" min="0" max="100" step="1" class="edit-pct-words-${row.id}-${tc.toLowerCase()}"
+                                   value="${displayPts !== '' ? livePct : ''}"
+                                   placeholder="%"
+                                   oninput="const ptsEl=this.nextElementSibling;if(ptsEl){const p=Math.max(0,Math.min(100,Number(this.value)||0));const calcPts=this.value!==''?Math.round((p/100)*${themeWordsTotalQ}):'';ptsEl.value=calcPts;window.onMatrixSectionExamChange('${row.id}', '${wordsExam.id}', 'words', ${themeWordsTotalQ}, String(calcPts), true, ${themePhrasesTotalQ}, '${tc}');}"
+                                   onkeydown="if(event.key==='Enter'){this.blur();}"
+                                   onclick="event.stopPropagation();"
+                                   style="width:100%; height:100%; background:transparent; border:none; border-right:1px solid rgba(255,255,255,0.14); outline:none; color:${livePctColor}; font-weight:700; font-size:12px; text-align:center; border-radius:0; padding:0 2px;">
+                            <input type="number" min="0" max="${themeWordsTotalQ}" class="input-matrix-words-pts input-matrix-words-pts-${row.id}-${tc.toLowerCase()}"
+                                   data-student-id="${row.id}"
+                                   data-test-id="${wordsExam.id}"
+                                   data-section="words"
+                                   data-total-q="${themeWordsTotalQ}"
+                                   data-original-pts="${cleanPts}"
+                                   value="${displayPts}"
+                                   placeholder="${themeWordsTotalQ}"
+                                   oninput="const pEl=this.previousElementSibling;if(pEl){const v=Number(this.value);pEl.value=this.value!==''&&!isNaN(v)?Math.min(100,Math.round((v/${themeWordsTotalQ})*100)):'';}window.onMatrixSectionExamChange('${row.id}', '${wordsExam.id}', 'words', ${themeWordsTotalQ}, this.value, true, ${themePhrasesTotalQ}, '${tc}')"
+                                   onkeydown="if(event.key==='Enter'){this.blur();}"
+                                   onclick="event.stopPropagation();"
+                                   style="width:100%; height:100%; background:transparent; border:none; outline:none; color:#ffffff; font-weight:700; font-size:12px; text-align:center; border-radius:0; padding:0 2px;">
+                          </div>
+                        `;
+                      }
                       return `
                         <div style="display:flex; align-items:center; justify-content:center; padding:1px 0; width:100%; height:100%;">
                           <input type="number" min="0" max="${themeWordsTotalQ}" class="input-matrix-words-pts input-matrix-words-pts-${row.id}-${tc.toLowerCase()}"
@@ -5309,6 +5339,17 @@ if (typeof window !== 'undefined') {
 
                     if (wPts != null && wPts >= 0) {
                       const color = typeof getGradeColorByScore === 'function' ? getGradeColorByScore(wRate) : '#ffffff';
+                      if (isVocab && !isLevel2Vocab) {
+                        const cleanWRate = Math.round(Number(wRate) || 0);
+                        return `
+                          <div class="asm-score asm-score-test test-score-theme-wrd-pts"
+                               style="display:grid;grid-template-columns:1fr 1fr;align-items:stretch;width:100%;height:100%;font-variant-numeric:tabular-nums;"
+                               title="Theme ${tc} Words: ${cleanWRate}% (${wPts} / ${themeWordsTotalQ} pts)">
+                            <span style="display:flex;align-items:center;justify-content:center;border-right:1px solid rgba(255,255,255,0.14);padding:0 3px;color:${color};font-weight:700;font-size:12px;">${cleanWRate}%</span>
+                            <span style="display:flex;align-items:center;justify-content:center;padding:0 3px;color:${color};font-weight:700;font-size:12px;">${wPts}</span>
+                          </div>
+                        `;
+                      }
                       return `
                         <span class="asm-score asm-score-test test-score-theme-wrd-pts"
                               style="color:${color}; font-weight:700; font-size:12px; font-variant-numeric:tabular-nums;"
@@ -5407,18 +5448,20 @@ if (typeof window !== 'undefined') {
                   }
                 });
 
-                // 4. PHR PTS (Phrase Points)
+                // 4. PHR PTS (Phrase Points -> Percentage | Point in Vocab 3rd Step)
                 dynamicAsmCols.push({
                   key: `theme_${tc}_phrases_pts`,
                   className: `col-asm col-exam col-exam-phr-pts col-test-theme-total col-test-theme-total-${tc.toLowerCase()}`,
-                  width: '48px',
-                  minWidth: '42px',
-                  headerTitle: `Theme ${tc} Phrase Points`,
-                  title: `Phrase Points`,
+                  width: (isVocab && !isLevel2Vocab) ? '78px' : '48px',
+                  minWidth: (isVocab && !isLevel2Vocab) ? '74px' : '42px',
+                  headerTitle: (isVocab && !isLevel2Vocab) ? `Theme ${tc} Phrases (% | Points)` : `Theme ${tc} Phrase Points`,
+                  title: (isVocab && !isLevel2Vocab) ? `Phrases (% | Points)` : `Phrase Points`,
                   label: 'PHR PTS',
                   shortLabel: 'P-PTS',
                   microLabel: 'P-PTS',
-                  subSubLabel: fmtMinMaxSubSub(Math.round(themePhrasesTotalQ * passPct), themePhrasesTotalQ),
+                  subSubLabel: (isVocab && !isLevel2Vocab)
+                    ? fmtMinMaxSubSub(`${Math.round(passPct * 100)}%`, themePhrasesTotalQ)
+                    : fmtMinMaxSubSub(Math.round(themePhrasesTotalQ * passPct), themePhrasesTotalQ),
                   sortable: true,
                   align: 'center',
                   render: (val, row) => {
@@ -5431,6 +5474,33 @@ if (typeof window !== 'undefined') {
                       const currentDraft = window._manualInputState?.drafts?.[row.id]?.[draftKey];
                       const cleanPts = pPts != null && pPts >= 0 ? Math.round(Number(pPts)) : '';
                       const displayPts = currentDraft?.pts != null ? Math.round(Number(currentDraft.pts)) : cleanPts;
+                      const livePct = displayPts !== '' && themePhrasesTotalQ > 0 ? Math.min(100, Math.round((Number(displayPts) / themePhrasesTotalQ) * 100)) : Math.round(Number(pRate) || 0);
+                      const livePctColor = displayPts !== '' && typeof getGradeColorByScore === 'function' ? getGradeColorByScore(livePct) : '#64748b';
+                      if (isVocab && !isLevel2Vocab) {
+                        return `
+                          <div style="display:grid;grid-template-columns:1fr 1fr;align-items:stretch;width:100%;height:100%;font-variant-numeric:tabular-nums;">
+                            <input type="number" min="0" max="100" step="1" class="edit-pct-phrases-${row.id}-${tc.toLowerCase()}"
+                                   value="${displayPts !== '' ? livePct : ''}"
+                                   placeholder="%"
+                                   oninput="const ptsEl=this.nextElementSibling;if(ptsEl){const p=Math.max(0,Math.min(100,Number(this.value)||0));const calcPts=this.value!==''?Math.round((p/100)*${themePhrasesTotalQ}):'';ptsEl.value=calcPts;window.onMatrixSectionExamChange('${row.id}', '${phrasesExam.id}', 'phrases', ${themePhrasesTotalQ}, String(calcPts), true, ${themeWordsTotalQ}, '${tc}');}"
+                                   onkeydown="if(event.key==='Enter'){this.blur();}"
+                                   onclick="event.stopPropagation();"
+                                   style="width:100%; height:100%; background:transparent; border:none; border-right:1px solid rgba(255,255,255,0.14); outline:none; color:${livePctColor}; font-weight:700; font-size:12px; text-align:center; border-radius:0; padding:0 2px;">
+                            <input type="number" min="0" max="${themePhrasesTotalQ}" class="input-matrix-phrases-pts input-matrix-phrases-pts-${row.id}-${tc.toLowerCase()}"
+                                   data-student-id="${row.id}"
+                                   data-test-id="${phrasesExam.id}"
+                                   data-section="phrases"
+                                   data-total-q="${themePhrasesTotalQ}"
+                                   data-original-pts="${cleanPts}"
+                                   value="${displayPts}"
+                                   placeholder="${themePhrasesTotalQ}"
+                                   oninput="const pEl=this.previousElementSibling;if(pEl){const v=Number(this.value);pEl.value=this.value!==''&&!isNaN(v)?Math.min(100,Math.round((v/${themePhrasesTotalQ})*100)):'';}window.onMatrixSectionExamChange('${row.id}', '${phrasesExam.id}', 'phrases', ${themePhrasesTotalQ}, this.value, true, ${themeWordsTotalQ}, '${tc}')"
+                                   onkeydown="if(event.key==='Enter'){this.blur();}"
+                                   onclick="event.stopPropagation();"
+                                   style="width:100%; height:100%; background:transparent; border:none; outline:none; color:#ffffff; font-weight:700; font-size:12px; text-align:center; border-radius:0; padding:0 2px;">
+                          </div>
+                        `;
+                      }
                       return `
                         <div style="display:flex; align-items:center; justify-content:center; padding:1px 0; width:100%; height:100%;">
                           <input type="number" min="0" max="${themePhrasesTotalQ}" class="input-matrix-phrases-pts input-matrix-phrases-pts-${row.id}-${tc.toLowerCase()}"
@@ -5451,6 +5521,17 @@ if (typeof window !== 'undefined') {
 
                     if (pPts != null && pPts >= 0) {
                       const color = typeof getGradeColorByScore === 'function' ? getGradeColorByScore(pRate) : '#ffffff';
+                      if (isVocab && !isLevel2Vocab) {
+                        const cleanPRate = Math.round(Number(pRate) || 0);
+                        return `
+                          <div class="asm-score asm-score-test test-score-theme-phr-pts"
+                               style="display:grid;grid-template-columns:1fr 1fr;align-items:stretch;width:100%;height:100%;font-variant-numeric:tabular-nums;"
+                               title="Theme ${tc} Phrases: ${cleanPRate}% (${pPts} / ${themePhrasesTotalQ} pts)">
+                            <span style="display:flex;align-items:center;justify-content:center;border-right:1px solid rgba(255,255,255,0.14);padding:0 3px;color:${color};font-weight:700;font-size:12px;">${cleanPRate}%</span>
+                            <span style="display:flex;align-items:center;justify-content:center;padding:0 3px;color:${color};font-weight:700;font-size:12px;">${pPts}</span>
+                          </div>
+                        `;
+                      }
                       return `
                         <span class="asm-score asm-score-test test-score-theme-phr-pts"
                               style="color:${color}; font-weight:700; font-size:12px; font-variant-numeric:tabular-nums;"
@@ -5485,20 +5566,22 @@ if (typeof window !== 'undefined') {
                   }
                 });
 
-                // 5. EXP-1..EXP-4 (Exam Points — Authoritative Point-Based Exam Score)
+                // 5. EXP-1..EXP-4 (Exam Points -> Percentage | Point in Vocab 3rd Step)
                 const expNum = tc === 'A' ? 1 : (tc === 'B' ? 2 : (tc === 'C' ? 3 : (tc === 'D' ? 4 : (sortedActiveThemes.indexOf(tc) + 1 || 1))));
                 const classShortPrefix = String(currentClass?.code || '').toUpperCase().replace(/^(?:CAMP|CMP)-/, '') || 'EXAM';
                 dynamicAsmCols.push({
                   key: `theme_${tc}_total_pts`,
                   className: `col-asm col-exam col-exam-pts col-test-theme-total col-test-theme-total-${tc.toLowerCase()}`,
-                  width: '54px',
-                  minWidth: '48px',
-                  headerTitle: `${classShortPrefix} EXP-${expNum} (Exam Points)`,
-                  title: `${classShortPrefix} EXP-${expNum} (Exam Points)`,
+                  width: (isVocab && !isLevel2Vocab) ? '82px' : '54px',
+                  minWidth: (isVocab && !isLevel2Vocab) ? '78px' : '48px',
+                  headerTitle: (isVocab && !isLevel2Vocab) ? `${classShortPrefix} EXP-${expNum} (% | Exam Points)` : `${classShortPrefix} EXP-${expNum} (Exam Points)`,
+                  title: (isVocab && !isLevel2Vocab) ? `${classShortPrefix} EXP-${expNum} (% | Points)` : `${classShortPrefix} EXP-${expNum} (Exam Points)`,
                   label: `EXP-${expNum}`,
                   shortLabel: `EXP-${expNum}`,
                   microLabel: `EXP-${expNum}`,
-                  subSubLabel: fmtMinMaxSubSub(Math.round(themeTotalMaxQ * passPct), themeTotalMaxQ),
+                  subSubLabel: (isVocab && !isLevel2Vocab)
+                    ? fmtMinMaxSubSub(`${Math.round(passPct * 100)}%`, themeTotalMaxQ)
+                    : fmtMinMaxSubSub(Math.round(themeTotalMaxQ * passPct), themeTotalMaxQ),
                   sortable: true,
                   align: 'center',
                   render: (val, row) => {
@@ -5508,6 +5591,17 @@ if (typeof window !== 'undefined') {
                       const cleanTotal = Math.round(Number(ptsVal || 0));
                       const themePct = row[`theme_${tc}_score`] != null && row[`theme_${tc}_score`] >= 0 ? row[`theme_${tc}_score`] : 0;
                       const color = typeof getGradeColorByScore === 'function' ? getGradeColorByScore(themePct) : '#ffffff';
+                      if (isVocab && !isLevel2Vocab) {
+                        const cleanThemePct = Math.round(Number(themePct) || 0);
+                        return `
+                          <div class="asm-score asm-score-test test-score-theme-total test-score-theme-total-${row.id}-${tc.toLowerCase()}"
+                               style="display:grid;grid-template-columns:1fr 1fr;align-items:stretch;width:100%;height:100%;font-variant-numeric:tabular-nums;"
+                               title="${classShortPrefix} EXP-${expNum}: ${cleanThemePct}% (${cleanTotal} / ${themeTotalMaxQ} pts)">
+                            <span style="display:flex;align-items:center;justify-content:center;border-right:1px solid rgba(255,255,255,0.14);padding:0 3px;color:${color};font-weight:700;font-size:12px;">${cleanThemePct}%</span>
+                            <span style="display:flex;align-items:center;justify-content:center;padding:0 3px;color:${color};font-weight:800;font-size:12px;">${cleanTotal}</span>
+                          </div>
+                        `;
+                      }
                       return `
                         <span class="asm-score asm-score-test test-score-theme-total test-score-theme-total-${row.id}-${tc.toLowerCase()}"
                               style="color:${color}; font-weight:800; font-size:12px; font-variant-numeric:tabular-nums;"
@@ -5520,7 +5614,8 @@ if (typeof window !== 'undefined') {
                   }
                 });
 
-                // 5b. RATE (Theme Combined Exam Percentage %)
+                // 5b. RATE (Theme Combined Exam Percentage % - omitted in Vocab 3rd Step where RATE is merged into EXP)
+                if (!(isVocab && !isLevel2Vocab)) {
                 dynamicAsmCols.push({
                   key: `theme_${tc}_score`,
                   className: `col-asm col-exam col-exam-score col-test-theme-score col-test-theme-score-${tc.toLowerCase()}`,
@@ -5550,6 +5645,7 @@ if (typeof window !== 'undefined') {
                     return `<span class="asm-score asm-score-test" style="font-size:12px; font-weight:600; color:#64748b;">—</span>`;
                   }
                 });
+                }
 
                 // 6. GRADE (Theme Grade Column)
                 dynamicAsmCols.push({
@@ -6448,11 +6544,16 @@ if (typeof window !== 'undefined') {
                       const avgWrdQ = Math.max(1, Math.round(totalQSum / count));
                       const avgWrdPct = Math.min(100, Math.round((avgWrdPts / avgWrdQ) * 100));
                       const avgColor = typeof getGradeColorByScore === 'function' ? getGradeColorByScore(avgWrdPct) : '#ffffff';
-                      cellsHtml += `
-                        <td class="text-center ${col.className || ''}">
-                          <span style="color:${avgColor}; font-weight:600; font-size:12px; font-variant-numeric:tabular-nums;" title="Class Avg Theme ${tc} Words Points: ${avgWrdPts} pts">${avgWrdPts}</span>
-                        </td>
-                      `;
+                      cellsHtml += (isVocab && !isLevel2Vocab)
+                        ? `<td class="text-center ${col.className || ''}" style="padding:0 !important;">
+                            <div style="display:grid;grid-template-columns:1fr 1fr;align-items:stretch;width:100%;height:100%;font-variant-numeric:tabular-nums;" title="Class Avg Theme ${tc} Words: ${avgWrdPct}% (${avgWrdPts} pts)">
+                              <span style="display:flex;align-items:center;justify-content:center;border-right:1px solid rgba(255,255,255,0.14);padding:0 3px;color:${avgColor};font-weight:600;font-size:12px;">${avgWrdPct}%</span>
+                              <span style="display:flex;align-items:center;justify-content:center;padding:0 3px;color:${avgColor};font-weight:600;font-size:12px;">${avgWrdPts}</span>
+                            </div>
+                           </td>`
+                        : `<td class="text-center ${col.className || ''}">
+                            <span style="color:${avgColor}; font-weight:600; font-size:12px; font-variant-numeric:tabular-nums;" title="Class Avg Theme ${tc} Words Points: ${avgWrdPts} pts">${avgWrdPts}</span>
+                           </td>`;
                     } else {
                       cellsHtml += `
                         <td class="text-center ${col.className || ''}">
@@ -6525,11 +6626,16 @@ if (typeof window !== 'undefined') {
                       const avgPhrQ = Math.max(1, Math.round(totalQSum / count));
                       const avgPhrPct = Math.min(100, Math.round((avgPhrPts / avgPhrQ) * 100));
                       const avgColor = typeof getGradeColorByScore === 'function' ? getGradeColorByScore(avgPhrPct) : '#ffffff';
-                      cellsHtml += `
-                        <td class="text-center ${col.className || ''}">
-                          <span style="color:${avgColor}; font-weight:600; font-size:12px; font-variant-numeric:tabular-nums;" title="Class Avg Theme ${tc} Phrase Points: ${avgPhrPts} pts">${avgPhrPts}</span>
-                        </td>
-                      `;
+                      cellsHtml += (isVocab && !isLevel2Vocab)
+                        ? `<td class="text-center ${col.className || ''}" style="padding:0 !important;">
+                            <div style="display:grid;grid-template-columns:1fr 1fr;align-items:stretch;width:100%;height:100%;font-variant-numeric:tabular-nums;" title="Class Avg Theme ${tc} Phrases: ${avgPhrPct}% (${avgPhrPts} pts)">
+                              <span style="display:flex;align-items:center;justify-content:center;border-right:1px solid rgba(255,255,255,0.14);padding:0 3px;color:${avgColor};font-weight:600;font-size:12px;">${avgPhrPct}%</span>
+                              <span style="display:flex;align-items:center;justify-content:center;padding:0 3px;color:${avgColor};font-weight:600;font-size:12px;">${avgPhrPts}</span>
+                            </div>
+                           </td>`
+                        : `<td class="text-center ${col.className || ''}">
+                            <span style="color:${avgColor}; font-weight:600; font-size:12px; font-variant-numeric:tabular-nums;" title="Class Avg Theme ${tc} Phrase Points: ${avgPhrPts} pts">${avgPhrPts}</span>
+                           </td>`;
                     } else {
                       cellsHtml += `
                         <td class="text-center ${col.className || ''}">
@@ -6581,11 +6687,16 @@ if (typeof window !== 'undefined') {
                       const avgThemePts = Math.round(totalPtsSum / count);
                       const avgThemePct = totalMaxQSum > 0 ? Math.round((totalPtsSum / totalMaxQSum) * 100) : 0;
                       const avgThemeColor = typeof getGradeColorByScore === 'function' ? getGradeColorByScore(avgThemePct) : '#ffffff';
-                      cellsHtml += `
-                        <td class="text-center ${col.className || ''}">
-                          <span style="color:${avgThemeColor}; font-weight:600; font-size:12px; font-variant-numeric:tabular-nums;" title="Class Avg Theme ${tc} Points: ${avgThemePts} pts (${avgThemePct}%)">${avgThemePts}</span>
-                        </td>
-                      `;
+                      cellsHtml += (isVocab && !isLevel2Vocab)
+                        ? `<td class="text-center ${col.className || ''}" style="padding:0 !important;">
+                            <div style="display:grid;grid-template-columns:1fr 1fr;align-items:stretch;width:100%;height:100%;font-variant-numeric:tabular-nums;" title="Class Avg Theme ${tc} Exam: ${avgThemePct}% (${avgThemePts} pts)">
+                              <span style="display:flex;align-items:center;justify-content:center;border-right:1px solid rgba(255,255,255,0.14);padding:0 3px;color:${avgThemeColor};font-weight:600;font-size:12px;">${avgThemePct}%</span>
+                              <span style="display:flex;align-items:center;justify-content:center;padding:0 3px;color:${avgThemeColor};font-weight:600;font-size:12px;">${avgThemePts}</span>
+                            </div>
+                           </td>`
+                        : `<td class="text-center ${col.className || ''}">
+                            <span style="color:${avgThemeColor}; font-weight:600; font-size:12px; font-variant-numeric:tabular-nums;" title="Class Avg Theme ${tc} Points: ${avgThemePts} pts (${avgThemePct}%)">${avgThemePts}</span>
+                           </td>`;
                     } else {
                       cellsHtml += `
                         <td class="text-center ${col.className || ''}">
@@ -6795,15 +6906,15 @@ if (typeof window !== 'undefined') {
                       const rawOPass = Number(primaryExam?.minimum_required_score ?? primaryExam?.payload?.minimum_required_score ?? 60);
                       const oPass = (!isNaN(rawOPass) && rawOPass > 0) ? (rawOPass / 100) : 0.60;
                       return oMax > 0
-                        ? `<div class="datagrid-sub-sub-split" style="display:grid;grid-template-columns:1fr 1fr;align-items:stretch;height:100%;width:100%;font-variant-numeric:tabular-nums;"><span style="display:flex;align-items:center;justify-content:center;white-space:nowrap;border-right:1px solid rgba(255,255,255,0.18);padding:0 4px;">${Math.round(oMax * oPass)}</span><span style="display:flex;align-items:center;justify-content:center;white-space:nowrap;padding:0 4px;">${oMax}</span></div>`
+                        ? `<div class="datagrid-sub-sub-split" style="display:grid;grid-template-columns:1fr 1fr;align-items:stretch;height:100%;width:100%;font-variant-numeric:tabular-nums;"><span style="display:flex;align-items:center;justify-content:center;white-space:nowrap;border-right:1px solid rgba(255,255,255,0.18);padding:0 4px;">${(isVocab && !isLevel2Vocab) ? `${Math.round(oPass * 100)}%` : Math.round(oMax * oPass)}</span><span style="display:flex;align-items:center;justify-content:center;white-space:nowrap;padding:0 4px;">${oMax}</span></div>`
                         : '—';
                     })(),
                     className: 'col-overall col-overall-pts col-subhdr-theme-overall',
                     headerStyle: 'color: #ffffff !important;',
                     sortable: true,
                     align: 'center',
-                    width: '88px',
-                    minWidth: '84px',
+                    width: '94px',
+                    minWidth: '88px',
                     render: (val, row) => {
                       const isExamTaken = (row.completedExamCount || row.completedWeeklyCount || 0) > 0;
                       if (!isExamTaken && !row._hasClassReachedBaseline && (!val || val === 0)) {
@@ -6920,26 +7031,31 @@ if (typeof window !== 'undefined') {
             // Dynamic horizontal column width allocation across available table width
             const wrap = grid.querySelector('.table-wrap');
             const tbl = wrap?.querySelector('table.datagrid-table');
+            const applyClassGridColumnLayout = () => {
             if (wrap && tbl) {
               const availWidth = wrap.clientWidth;
               const colgroup = tbl.querySelector('.datagrid-colgroup');
               const cols = colgroup ? Array.from(colgroup.querySelectorAll('col')) : [];
-              const ths = Array.from(tbl.querySelectorAll('thead tr:not(.datagrid-super-header-row) th, thead tr.datagrid-super-header-row th[rowspan="2"]'));
+              const ths = Array.from(tbl.querySelectorAll('thead tr.datagrid-sub-header-row th, thead tr.datagrid-super-header-row th[rowspan="2"]'));
 
               if (availWidth > 0 && cols.length > 0) {
                 // Determine weight and minWidth for each column
+                const hasSplitWordsCol = Boolean(tbl.querySelector('td.col-exam-wrd-pts .test-score-theme-wrd-pts, th.col-exam-wrd-pts'));
                 const colWeights = cols.map((c, idx) => {
                   const th = ths[idx];
                   const cls = ((c.className || '') + ' ' + (th?.className || '') + ' ' + (th?.getAttribute('data-key') || '')).toLowerCase();
-                  if (cls.includes('col-sticky-2')) return { weight: 4.2, min: 140, isName: true };
-                  if (cls.includes('col-sticky-1')) return { weight: 1.1, min: 36, isBatch: true };
-                  if (cls.includes('col-theme-topic-task') || cls.includes('col-task')) return { weight: 0.65, min: 22 };
+                  if (cls.includes('col-sticky-2')) return { weight: 3.4, min: 170, isName: true };
+                  if (cls.includes('col-sticky-1')) return { weight: 1.0, min: 40, isBatch: true };
+                  if (cls.includes('col-exam-wrd-pts')) return hasSplitWordsCol ? { weight: 2.0, min: 80 } : { weight: 1.2, min: 48 };
+                  if (cls.includes('col-exam-phr-pts')) return hasSplitWordsCol ? { weight: 1.9, min: 76 } : { weight: 1.45, min: 62 };
+                  if (cls.includes('col-overall-pts')) return { weight: 1.85, min: 82 };
+                  if (cls.includes('col-theme-topic-task') || cls.includes('col-task')) return { weight: 0.65, min: 24 };
                   if (cls.includes('col-theme-task')) return { weight: 1.2, min: 40 };
-                  if (cls.includes('col-exam-score') || cls.includes('col-test-theme-score') || cls.includes('col-overall-prog')) return { weight: 1.15, min: 36 };
-                  if (cls.includes('col-exam-pts') || cls.includes('col-test-theme-total') || cls.includes('col-overall-pts')) return { weight: 1.05, min: 34 };
-                  if (cls.includes('col-exam-grade') || cls.includes('col-test-theme-grade') || cls.includes('col-overall-grade')) return { weight: 0.82, min: 26 };
-                  if (cls.includes('col-exam-status') || cls.includes('col-test-theme-status')) return { weight: 0.88, min: 28 };
-                  return { weight: 1.0, min: 30 };
+                  if (cls.includes('col-exam-score') || cls.includes('col-test-theme-score') || cls.includes('col-overall-prog')) return { weight: 1.15, min: 42 };
+                  if (cls.includes('col-exam-pts') || cls.includes('col-test-theme-total')) return hasSplitWordsCol ? { weight: 2.0, min: 80 } : { weight: 1.5, min: 64 };
+                  if (cls.includes('col-exam-grade') || cls.includes('col-test-theme-grade') || cls.includes('col-overall-grade')) return { weight: 0.82, min: 32 };
+                  if (cls.includes('col-exam-status') || cls.includes('col-test-theme-status')) return { weight: 0.88, min: 34 };
+                  return { weight: 1.0, min: 36 };
                 });
 
                 const totalWeight = colWeights.reduce((sum, w) => sum + w.weight, 0);
@@ -6973,6 +7089,11 @@ if (typeof window !== 'undefined') {
                 }
 
                 // Apply widths to <col> and <th>
+                const finalTableWidth = allocatedWidths.reduce((s, v) => s + v, 0);
+                if (finalTableWidth > availWidth) {
+                  tbl.style.setProperty('width', `${finalTableWidth}px`, 'important');
+                  tbl.style.setProperty('max-width', 'none', 'important');
+                }
                 let currentBatchWidth = 45;
                 cols.forEach((col, idx) => {
                   const w = allocatedWidths[idx];
@@ -6993,6 +7114,14 @@ if (typeof window !== 'undefined') {
                   el.style.setProperty('left', `${currentBatchWidth}px`, 'important');
                 });
               }
+              }
+            };
+            applyClassGridColumnLayout();
+            if (tbl && !tbl.dataset.sortLayoutBound) {
+              tbl.dataset.sortLayoutBound = '1';
+              tbl.addEventListener('datagrid:sorted', () => requestAnimationFrame(applyClassGridColumnLayout));
+            }
+            if (wrap && tbl) {
 
               // Clean standard scrollable layout (no forced zoom shrinking)
               wrap.style.overflowX = (wrap.scrollWidth > wrap.clientWidth + 2) ? 'auto' : 'hidden';
@@ -8278,7 +8407,6 @@ window.autoSizeTableColumns = function autoSizeTableColumns(tableEl) {
     tableEl.classList.contains('no-autofit') ||
     tableEl.id === 'class-attendance-grid' ||
     tableEl.id === 'class-tests-table' ||
-    tableEl.querySelector('thead [rowspan]') ||
     tableEl.closest('.super-wide-matrix, .print-only, #a4-dossier')
   ) {
     return;
@@ -8292,14 +8420,17 @@ window.autoSizeTableColumns = function autoSizeTableColumns(tableEl) {
 
   const headerRow = tableEl.querySelector('thead tr:last-child');
   if (!headerRow) return;
-  const headerCells = Array.from(headerRow.children);
-  const colCount = headerCells.length;
-  if (colCount === 0 || colCount >= 16) return;
+  const bodyRows = Array.from(tableEl.querySelectorAll('tbody tr'));
+  const sampleDataRow = bodyRows.find(tr => !tr.classList.contains('datagrid-summary-row') && tr.children.length > 0);
+  const rawHeaderCells = Array.from(headerRow.children);
+  const hasRowspanHeader = Boolean(tableEl.querySelector('thead [rowspan]'));
+  const colCount = (hasRowspanHeader && sampleDataRow) ? sampleDataRow.children.length : rawHeaderCells.length;
+  if (colCount === 0 || colCount >= 45) return;
 
   // Skip tables whose first row is a colspan message or whose column count mismatches
-  const bodyRows = Array.from(tableEl.querySelectorAll('tbody tr'));
   const hasRealDataRow = bodyRows.some(tr => tr.children.length === colCount);
   if (bodyRows.length > 0 && !hasRealDataRow) return;
+  const headerCells = rawHeaderCells.length === colCount ? rawHeaderCells : Array.from(sampleDataRow.children);
 
   // Avoid redundant re-runs if dimensions and row count haven't changed
   const sig = `${availWidth}:${colCount}:${bodyRows.length}:${tableEl.tBodies[0]?.rows[0]?.textContent?.length || 0}`;
@@ -8316,11 +8447,34 @@ window.autoSizeTableColumns = function autoSizeTableColumns(tableEl) {
     tableEl.style.width = '';
     tableEl.classList.add('measuring-autofit');
 
-    const naturalWidths = headerCells.map(th => Math.ceil(th.getBoundingClientRect().width) + 2);
+    const measureRow = (hasRowspanHeader && sampleDataRow) ? Array.from(sampleDataRow.children) : headerCells;
+    const naturalWidths = measureRow.map(cell => Math.ceil(cell.getBoundingClientRect().width) + 2);
     tableEl.classList.remove('measuring-autofit');
 
     const totalNatural = naturalWidths.reduce((a, b) => a + b, 0);
     const assigned = new Array(colCount).fill(0);
+
+    // Priority Student Name Column detection & hard minimum floor (longest legally-abbreviated name)
+    let nameColIdx = headerCells.findIndex(th =>
+      th.classList.contains('col-name') ||
+      th.classList.contains('ea-name-col') ||
+      /^(STUDENT\s*NAME|NAME)$/i.test((th.textContent || '').trim())
+    );
+    if (nameColIdx === -1 && bodyRows.length > 0) {
+      const sampleRow = bodyRows.find(tr => tr.children.length === colCount);
+      if (sampleRow) {
+        nameColIdx = Array.from(sampleRow.children).findIndex(td => td.querySelector('.smart-student-name[data-full-name]'));
+      }
+    }
+    let minNameFloor = 0;
+    if (nameColIdx >= 0 && typeof window.getMinStudentNameColWidth === 'function') {
+      const nameEls = bodyRows
+        .map(tr => tr.children[nameColIdx]?.querySelector('.smart-student-name[data-full-name]'))
+        .filter(Boolean);
+      if (nameEls.length > 0) {
+        minNameFloor = Math.min(naturalWidths[nameColIdx], window.getMinStudentNameColWidth(nameEls, { paddingPx: 22, headerMinPx: 110 }));
+      }
+    }
 
     if (totalNatural <= availWidth) {
       // Fits on 1 line: start each column at its exact content width, then divide remaining surplus EVENLY across ALL columns
@@ -8332,7 +8486,7 @@ window.autoSizeTableColumns = function autoSizeTableColumns(tableEl) {
       }
     } else {
       // Overflow viewport: Priority 1 = lock compact columns to exact content width; Priority 2 = water-fill remaining space to wide columns
-      const isCompact = headerCells.map((th, i) => th.classList.contains('col-fit') || naturalWidths[i] <= 125);
+      const isCompact = headerCells.map((th, i) => i !== nameColIdx && (th.classList.contains('col-fit') || naturalWidths[i] <= 125));
       let compactSum = 0;
       const wideIdx = [];
       for (let i = 0; i < colCount; i++) {
@@ -8347,14 +8501,28 @@ window.autoSizeTableColumns = function autoSizeTableColumns(tableEl) {
       if (wideIdx.length === 0 || compactSum >= availWidth * 0.85) {
         let used = 0;
         for (let i = 0; i < colCount; i++) {
+          const floor = i === nameColIdx && minNameFloor > 0 ? minNameFloor : 36;
           assigned[i] = i === colCount - 1
-            ? Math.max(36, availWidth - used)
-            : Math.max(36, Math.floor((naturalWidths[i] / totalNatural) * availWidth));
+            ? Math.max(floor, availWidth - used)
+            : Math.max(floor, Math.floor((naturalWidths[i] / totalNatural) * availWidth));
           used += assigned[i];
         }
       } else {
         let remAvail = availWidth - compactSum;
-        let unresolved = [...wideIdx];
+        // Protect Student Name column: reserve at least minNameFloor and resize it minimally
+        if (nameColIdx >= 0 && minNameFloor > 0 && wideIdx.includes(nameColIdx)) {
+          const otherWide = wideIdx.filter(i => i !== nameColIdx);
+          const otherMinSum = otherWide.length * 60;
+          const maxPossibleForName = Math.max(minNameFloor, remAvail - otherMinSum);
+          const targetNameWidth = Math.min(naturalWidths[nameColIdx], maxPossibleForName);
+          if (otherWide.length === 0 || targetNameWidth <= Math.floor(remAvail * 0.45)) {
+            assigned[nameColIdx] = Math.max(minNameFloor, targetNameWidth);
+          } else {
+            assigned[nameColIdx] = Math.max(minNameFloor, Math.min(naturalWidths[nameColIdx], Math.floor(remAvail * 0.45)));
+          }
+          remAvail -= assigned[nameColIdx];
+        }
+        let unresolved = wideIdx.filter(i => assigned[i] === 0);
         while (unresolved.length > 0) {
           const sumNat = unresolved.reduce((s, i) => s + naturalWidths[i], 0) || 1;
           let cappedAny = false;
@@ -8372,10 +8540,11 @@ window.autoSizeTableColumns = function autoSizeTableColumns(tableEl) {
           if (!cappedAny) {
             let used = 0;
             nextUnresolved.forEach((i, pos) => {
+              const floor = i === nameColIdx && minNameFloor > 0 ? minNameFloor : 60;
               if (pos === nextUnresolved.length - 1) {
-                assigned[i] = Math.max(60, remAvail - used);
+                assigned[i] = Math.max(floor, remAvail - used);
               } else {
-                assigned[i] = Math.max(60, Math.floor((naturalWidths[i] / sumNat) * remAvail));
+                assigned[i] = Math.max(floor, Math.floor((naturalWidths[i] / sumNat) * remAvail));
                 used += assigned[i];
               }
             });
@@ -8397,12 +8566,15 @@ window.autoSizeTableColumns = function autoSizeTableColumns(tableEl) {
     tableEl.style.tableLayout = 'fixed';
     tableEl.style.width = '100%';
 
-    // 3. Priority 2: Apply .col-wrap ONLY on columns where assigned width < natural content width
+    // 3. Priority 2: Apply .col-wrap ONLY on columns where assigned width < natural content width (skip Student Name which uses smart abbreviation)
     bodyRows.forEach(tr => {
       const cells = Array.from(tr.children);
       if (cells.length !== colCount) return;
       cells.forEach((td, i) => {
-        if (td.querySelector('input, select, button')) return;
+        if (i === nameColIdx || td.querySelector('input, select, button')) {
+          td.classList.remove('col-wrap');
+          return;
+        }
         if (assigned[i] < naturalWidths[i] - 2) {
           td.classList.add('col-wrap');
         } else {
@@ -8410,6 +8582,10 @@ window.autoSizeTableColumns = function autoSizeTableColumns(tableEl) {
         }
       });
     });
+
+    if (nameColIdx >= 0 && typeof window.autoFitStudentNames === 'function') {
+      window.autoFitStudentNames(tableEl);
+    }
 
     if (!tableEl.dataset.autofitResizeBound) {
       tableEl.dataset.autofitResizeBound = '1';

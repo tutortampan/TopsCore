@@ -1,4 +1,4 @@
-// scripts/test_universal_table_standardization.mjs
+nti// scripts/test_universal_table_standardization.mjs
 // Authoritative automated test suite verifying universal table standardization across TopsCore LMS.
 
 import fs from 'fs';
@@ -59,11 +59,11 @@ assert(appJs.includes("wrap.style.overflowY = totalTableHeight <= (availHeight -
 assert(adminCss.includes('#class-attendance-grid table.datagrid-table') && adminCss.includes('height: auto !important;'), 'admin.css must set height: auto !important; on matrix datagrid table to prevent row stretching');
 console.log('  ✅ Pillar 5 Passed: Small tables cleanly bound (max 32px) and scrollbars eliminated.');
 
-// 6. Pillar 6: Sort Icon Modernization (No idle ⇅, active ▲/▼ only)
+nu// 6. Pillar 6: Sort Indicator Modernization (No idle ⇅, Cyan box highlight on active sorted column)
 console.log('▶ Checking Pillar 6: Sort Icon Modernization...');
 const datagridJs = fs.readFileSync(path.join(rootDir, 'js', 'admin', 'datagrid.js'), 'utf-8');
 assert(!datagridJs.includes("'⇅'"), 'datagrid.js must not render idle ⇅ sort icon');
-assert(datagridJs.includes("this.sortAsc ? '▲' : '▼'"), 'datagrid.js must render ▲ / ▼ for active sorted column');
+assert(datagridJs.includes('datagrid-sorted-active'), 'datagrid.js must highlight active sorted column via datagrid-sorted-active');
 
 const testsAccessJs = fs.readFileSync(path.join(rootDir, 'js', 'admin', 'tests-access.js'), 'utf-8');
 assert(!testsAccessJs.includes('>⇅<'), 'tests-access.js must not render idle ⇅ in table headers');

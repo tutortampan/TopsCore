@@ -5039,8 +5039,8 @@ export async function renderStudents(area, options = {}) {
         ...(idx === 3 ? { className: 'super-hdr-divider' } : {}),
         sortable: true,
         align: 'center',
-        width: '46px',
-        minWidth: '44px',
+        width: '54px',
+        minWidth: '52px',
         render: (row) => {
           const itm = row.academicMap?.get(`${sNum}:STORYTELLING:${exKey}`) || row.academicMap?.get(`${sNum}:STORYTELLING:${wKey}`);
           const raw = itm?.raw_score != null ? itm.raw_score : '';
@@ -5127,8 +5127,8 @@ export async function renderStudents(area, options = {}) {
         ...(idx === 1 ? { className: 'super-hdr-divider' } : {}),
         sortable: true,
         align: 'center',
-        width: '48px',
-        minWidth: '46px',
+        width: '54px',
+        minWidth: '52px',
         render: (row) => {
           const itm = row.academicMap?.get(`${sNum}:GRAMMAR:${exKey}`) || row.academicMap?.get(`${sNum}:GRAMMAR:${uKey}`);
           const raw = itm?.raw_score != null ? itm.raw_score : '';
@@ -5218,8 +5218,8 @@ export async function renderStudents(area, options = {}) {
         ...(idx === spkKeys.length - 1 ? { className: 'super-hdr-divider' } : {}),
         sortable: true,
         align: 'center',
-        width: '48px',
-        minWidth: '46px',
+        width: '54px',
+        minWidth: '52px',
         render: (row) => {
           const itm = row.academicMap?.get(`${sNum}:SPEAKING:${exLookupKey}`) || row.academicMap?.get(`${sNum}:SPEAKING:${key}`);
           const raw = itm?.raw_score != null ? itm.raw_score : '';
@@ -5264,8 +5264,8 @@ export async function renderStudents(area, options = {}) {
         ...(idx === 1 ? { className: 'super-hdr-divider' } : {}),
         sortable: true,
         align: 'center',
-        width: fourthTarget >= 100 ? '56px' : '48px',
-        minWidth: fourthTarget >= 100 ? '54px' : '46px',
+        width: fourthCode === 'PRONUNCIATION' ? '64px' : (fourthTarget >= 100 ? '56px' : '54px'),
+        minWidth: fourthCode === 'PRONUNCIATION' ? '62px' : (fourthTarget >= 100 ? '54px' : '52px'),
         render: (row) => {
           const itm = row.academicMap?.get(`${sNum}:${fourthCode}:${exKey}`) || row.academicMap?.get(`${sNum}:${fourthCode}:${uKey}`);
           const raw = itm?.raw_score != null ? itm.raw_score : '';
@@ -6389,8 +6389,8 @@ export async function renderStudents(area, options = {}) {
         className: 'col-narrow-header',
         sortable: true,
         align: 'center',
-        width: '46px',
-        minWidth: '44px',
+        width: '54px',
+        minWidth: '52px',
         render: (row) => {
           const isLvlX = row.isAlumni || isAlumniPanel || row.studentLevelNum === 99 || (row.levelName && (row.levelName.toLowerCase() === 'alumni' || row.levelName.toUpperCase() === 'X'));
           const isNonLvl = !isLvlX && (row.studentLevelNum === 0 || (row.levelName && (row.levelName.toLowerCase() === 'non-level' || row.levelName === '0' || row.levelName === '—' || row.levelName === '-')));
@@ -6453,7 +6453,8 @@ export async function renderStudents(area, options = {}) {
           className: 'col-fit',
           sortable: true,
           align: 'center',
-          minWidth: '58px',
+          width: '54px',
+          minWidth: '50px',
           render: (row) => {
             const cleanBatch = (row.batchName || '').replace(/^batch\s*/i, '').trim();
             const displayBatch = (cleanBatch && cleanBatch !== '—' && cleanBatch !== '— No Batch —') ? cleanBatch : '—';
@@ -6528,8 +6529,7 @@ export async function renderStudents(area, options = {}) {
         className: 'super-hdr-divider',
         sortable: true,
         align: 'left',
-        ...(isRaportView && isCampProgram ? { width: '230px' } : {}),
-        minWidth: '200px',
+        minWidth: '220px',
         render: (row) => {
           const cleanBatch = (row.batchName || '').replace(/^batch\s*/i, '').trim();
           const cleanOrigBatch = (row.originalBatchName || '').replace(/^batch\s*/i, '').trim();
@@ -7013,7 +7013,7 @@ export async function renderStudents(area, options = {}) {
 
   // Mount Column Resizing Memory (Phase 450)
   const stuTable = gridContainer.querySelector('table');
-  if (stuTable && typeof window.autoSizeTableColumns === 'function' && !isRaportView && !isFinalExamView && !isCertificateView) {
+  if (stuTable && typeof window.autoSizeTableColumns === 'function') {
     requestAnimationFrame(() => window.autoSizeTableColumns(stuTable));
   } else if (stuTable && typeof window.initColumnResize === 'function') {
     window.initColumnResize(stuTable, 'topscore_col_widths_student_roster_grid');
