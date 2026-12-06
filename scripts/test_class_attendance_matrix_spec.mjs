@@ -96,7 +96,7 @@ assert(appJs.includes("class-meetings-attendance-container"), 'app.js defines cl
 
 const studentMgmtJs = fs.readFileSync(path.resolve('js/admin/student-management.js'), 'utf8');
 assert(studentMgmtJs.includes("renderBatchAttendance"), 'student-management.js imports renderBatchAttendance');
-assert(studentMgmtJs.includes("id: 'attendance', label: 'Attendance'"), 'student-management.js registers Attendance tab in Batch Roster');
+assert(/id:\s*'attendance'[^}]*label:\s*'Attendance'/.test(studentMgmtJs), 'student-management.js registers Attendance tab in Batch Roster');
 
 const adminViewsCss = fs.readFileSync(path.resolve('css/admin/admin-views.css'), 'utf8');
 assert(adminViewsCss.includes(".col-week-end"), 'admin-views.css defines .col-week-end divider border');

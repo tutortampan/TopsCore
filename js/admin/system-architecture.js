@@ -80,18 +80,18 @@ const ARCH_CATALOG = {
         tokens: [
           { key: 'star', label: 'Star (100% Perfect)', token: '--grade-star', hex: 'var(--grade-star, #a855f7)' },
           { key: 'gradeA', label: 'Grade A (87-99% Excellent)', token: '--grade-a', hex: '#00c000' },
-          { key: 'gradeB', label: 'Grade B (74-86% Very Good)', token: '--grade-b', hex: '#95ff00' },
+          { key: 'gradeB', label: 'Grade B (74-86% Very Good)', token: '--grade-b', hex: '#70e000' },
           { key: 'gradeC', label: 'Grade C (60-73% Good)', token: '--grade-c', hex: '#FFFF00' },
-          { key: 'gradeD', label: 'Grade D (30-59% Enough)', token: '--grade-d', hex: '#FF8C00' },
+          { key: 'gradeD', label: 'Grade D (30-59% Enough)', token: '--grade-d', hex: '#FF8000' },
           { key: 'gradeE', label: 'Grade E (0-29% Less)', token: '--grade-e', hex: '#FF0000' }
         ],
         renderPreview: (specs, tokens) => `
           <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
             <span style="background:${tokens.star || 'var(--grade-star, #a855f7)'}; color:#0f172a; font-weight:${specs.fontWeight}; font-size:${specs.fontSize}px; padding:${specs.badgePadding}; border-radius:${specs.borderRadius}px; box-shadow:0 0 10px rgba(192,132,252,0.4);">★ 100% PERFECT</span>
             <span style="background:${tokens.gradeA || '#00c000'}; color:#ffffff; font-weight:${specs.fontWeight}; font-size:${specs.fontSize}px; padding:${specs.badgePadding}; border-radius:${specs.borderRadius}px;">A 95% EXCELLENT</span>
-            <span style="background:${tokens.gradeB || '#95ff00'}; color:#0f172a; font-weight:${specs.fontWeight}; font-size:${specs.fontSize}px; padding:${specs.badgePadding}; border-radius:${specs.borderRadius}px;">B 80% VERY GOOD</span>
+            <span style="background:${tokens.gradeB || '#70e000'}; color:#0f172a; font-weight:${specs.fontWeight}; font-size:${specs.fontSize}px; padding:${specs.badgePadding}; border-radius:${specs.borderRadius}px;">B 80% VERY GOOD</span>
             <span style="background:${tokens.gradeC || '#FFFF00'}; color:#0f172a; font-weight:${specs.fontWeight}; font-size:${specs.fontSize}px; padding:${specs.badgePadding}; border-radius:${specs.borderRadius}px;">C 65% GOOD</span>
-            <span style="background:${tokens.gradeD || '#FF8C00'}; color:#0f172a; font-weight:${specs.fontWeight}; font-size:${specs.fontSize}px; padding:${specs.badgePadding}; border-radius:${specs.borderRadius}px;">D 45% ENOUGH</span>
+            <span style="background:${tokens.gradeD || '#FF8000'}; color:#0f172a; font-weight:${specs.fontWeight}; font-size:${specs.fontSize}px; padding:${specs.badgePadding}; border-radius:${specs.borderRadius}px;">D 45% ENOUGH</span>
             <span style="background:${tokens.gradeE || '#FF0000'}; color:#ffffff; font-weight:${specs.fontWeight}; font-size:${specs.fontSize}px; padding:${specs.badgePadding}; border-radius:${specs.borderRadius}px;">E 20% LESS</span>
           </div>
         `

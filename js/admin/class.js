@@ -1,10 +1,9 @@
 // TOPS CORE Centralized Test System Admin Results UI
 import {
   adminFetchAll,
-  renderSmartStudentName,
-  labelAttemptRemedial
+  renderSmartStudentName
 } from '../api.js?v=20261125_v688';
-import { showToast, showLoading, hideLoading, getGrade } from '../app.js?v=20261106_v160';
+import { showToast, getGrade } from '../app.js?v=20261106_v160';
 import { openStudentProfile } from './student-management.js?v=20261106_v160';
 import { DataGrid } from './datagrid.js?v=20261106_v160';
 import { getSvgIcon } from '../svg-icons.js?v=20261114_v487';
@@ -220,8 +219,8 @@ export async function renderResults(area) {
             const rawPct = parseFloat(r.percentage || 0);
             const isRemedial = Boolean(r.is_remedial_unlocked || r.is_remedial);
             const isForgiven = Boolean(r.is_forgiven);
-            const effectivePct = isRemedial ? Math.min(rawPct, 60.0) : (r.effective_score != null ? parseFloat(r.effective_score) : rawPct);
-            const effectiveGrade = isForgiven ? 'F' : (isRemedial ? 'R' : (r.grade || (typeof getGrade === 'function' ? getGrade(effectivePct) : (effectivePct >= 90 ? 'A' : (effectivePct >= 80 ? 'B' : (effectivePct >= 60 ? 'C' : (effectivePct >= 30 ? 'D' : 'E')))))));
+            const effectivePct = isRemedial ? Math.max(0, Math.round((rawPct - 20) * 100) / 100) : (r.effective_score != null ? parseFloat(r.effective_score) : rawPct);
+            const effectiveGrade = isForgiven ? 'F' : (typeof getGrade === 'function' ? getGrade(effectivePct) : (effectivePct >= 90 ? 'A' : (effectivePct >= 80 ? 'B' : (effectivePct >= 60 ? 'C' : (effectivePct >= 30 ? 'D' : 'E')))));
             return `
               <div class="text-center fw-700" style="display:flex;align-items:center;justify-content:center;gap:4px;font-size:12px;">
                 <div style="display:flex;align-items:center;gap:4px;" class="text-grade-${effectiveGrade}">
@@ -235,15 +234,8 @@ export async function renderResults(area) {
             const rawPct = parseFloat(r.percentage || 0);
             const isRemedial = Boolean(r.is_remedial_unlocked || r.is_remedial);
             const isForgiven = Boolean(r.is_forgiven);
-            const effectivePct = isRemedial ? Math.min(rawPct, 60.0) : (r.effective_score != null ? parseFloat(r.effective_score) : rawPct);
-            let displayGrade = r.grade;
-            if (isForgiven) {
-              displayGrade = 'F';
-            } else if (isRemedial) {
-              displayGrade = 'R';
-            } else if (!displayGrade) {
-              displayGrade = typeof getGrade === 'function' ? getGrade(effectivePct) : 'E';
-            }
+            const effectivePct = isRemedial ? Math.max(0, Math.round((rawPct - 20) * 100) / 100) : (r.effective_score != null ? parseFloat(r.effective_score) : rawPct);
+            let displayGrade = isForgiven ? 'F' : (typeof getGrade === 'function' ? getGrade(effectivePct) : (r.grade || 'E'));
             const gradeSymbol = (displayGrade === 'S' || displayGrade === '★' || effectivePct >= 100) ? '★' : displayGrade;
             return `<div class="text-center"><span class="grade-badge grade-${displayGrade}" style="width:30px;height:30px;font-size: 12px;display:inline-flex;align-items:center;justify-content:center;line-height:1;">${gradeSymbol}</span></div>`;
           }
@@ -316,8 +308,8 @@ export async function renderResults(area) {
       const rawPct = Number(r.percentage || r.effective_score || 0);
       const isRemedial = Boolean(r.is_remedial_unlocked || r.is_remedial);
       const isForgiven = Boolean(r.is_forgiven);
-      const exportPct = isRemedial ? Math.min(rawPct, 60.0) : (r.effective_score != null ? Number(r.effective_score) : rawPct);
-      const exportGrade = isForgiven ? 'F' : (isRemedial ? 'R' : (r.grade || getGrade(exportPct)));
+      const exportPct = isRemedial ? Math.max(0, Math.round((rawPct - 20) * 100) / 100) : (r.effective_score != null ? Number(r.effective_score) : rawPct);
+      const exportGrade = isForgiven ? 'F' : getGrade(exportPct);
       return {
         'Student Name': r.students?.name || '—',
         'Gender': r.students?.gender ? (r.students.gender === 'female' ? 'Female' : 'Male') : '—',

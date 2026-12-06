@@ -855,10 +855,6 @@ function setupEventListeners() {
     switchArea('english');
     switchEnglishSubView('fines');
   });
-  document.getElementById('btn-dock-payment')?.addEventListener('click', () => {
-    switchArea('english');
-    switchEnglishSubView('payment');
-  });
   document.getElementById('btn-dock-study')?.addEventListener('click', () => switchArea('study'));
   document.getElementById('btn-dock-english')?.addEventListener('click', () => switchArea('english'));
 
@@ -944,7 +940,6 @@ function setupEventListeners() {
   });
 
   // Rubric Guide Modal Actions
-  document.getElementById('btn-close-rubric-modal')?.addEventListener('click', closeRubricGuideModal);
   document.getElementById('btn-dismiss-rubric-modal')?.addEventListener('click', closeRubricGuideModal);
 
   // Close Session Master Action
@@ -955,11 +950,6 @@ function setupEventListeners() {
     document.getElementById('modal-close-session')?.classList.add('hidden');
   });
   document.getElementById('btn-confirm-close-session')?.addEventListener('click', confirmCloseSession);
-
-  // Violation Search Input
-  document.getElementById('input-search-violation')?.addEventListener('input', (e) => {
-    renderViolationList(e.target.value.toLowerCase());
-  });
 
   // Payment Modal Controls
   document.getElementById('btn-cancel-pay-modal')?.addEventListener('click', () => {
@@ -1019,8 +1009,6 @@ function setUniversalLevel(lvlNum) {
  * 3. Start Real-time Live Clock Ticker & Schedule Formatter (TIME - DAY - DD/MM/YYYY)
  */
 function startRealtimeClock() {
-  const clockEl = document.getElementById('live-clock-text');
-
   const dayNames = ['SUNDAY', 'MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY'];
 
   const updateClock = () => {
@@ -1032,7 +1020,6 @@ function startRealtimeClock() {
     const yyyy = now.getFullYear();
     const dateStr = `${dd}/${mm}/${yyyy}`;
 
-    if (clockEl) clockEl.textContent = `${dateStr} • ${timeStr}`;
     document.querySelectorAll('.info-live-time, #info-live-time').forEach(el => el.textContent = timeStr);
     document.querySelectorAll('.info-live-day, #info-live-day').forEach(el => el.textContent = dayStr);
     document.querySelectorAll('.info-live-date, #info-live-date').forEach(el => el.textContent = dateStr);
@@ -1150,33 +1137,24 @@ function updateTutorCard(tutorOrCode = 'VOCABULARY') {
 async function applyTenantView() {
   const isCEC = _currentTenant === 'CEC';
   const headerTitle = document.getElementById('tutor-header-title');
-  const headerSub = document.getElementById('tutor-header-sub');
   const headerEmblem = document.getElementById('tutor-header-emblem');
   const launcherMeta = document.getElementById('launcher-institution-badge');
-  const navTabs = document.getElementById('tutor-nav-tabs');
   const cecBox = document.getElementById('box-level-selector');
   const topBox = document.getElementById('box-top-program-selector');
-  const bottomLevelBar = document.getElementById('tutor-bottom-level-bar');
 
   if (isCEC) {
     if (headerTitle) headerTitle.textContent = 'CEC';
-    if (headerSub) headerSub.textContent = 'TUTOR DESK';
     if (headerEmblem) headerEmblem.innerHTML = getSvgIcon('book-open', 18);
     if (launcherMeta) launcherMeta.textContent = 'CEC CAMP';
-    navTabs?.classList.remove('hidden');
     cecBox?.classList.remove('hidden');
     topBox?.classList.add('hidden');
-    bottomLevelBar?.classList.remove('hidden');
     await onLevelChanged();
   } else {
     if (headerTitle) headerTitle.textContent = 'TOP';
-    if (headerSub) headerSub.textContent = 'TUTOR DESK';
     if (headerEmblem) headerEmblem.innerHTML = getSvgIcon('building', 18);
     if (launcherMeta) launcherMeta.textContent = 'TOP CORPORATE';
-    navTabs?.classList.add('hidden'); // Single page strictly for TOP
     cecBox?.classList.add('hidden');
     topBox?.classList.remove('hidden');
-    bottomLevelBar?.classList.add('hidden');
     switchBladeTab('attendance'); // Force attendance tab
     await onTopProgramChanged();
   }
@@ -1226,7 +1204,6 @@ function switchStudySubView(view) {
   const bladeAttend = document.getElementById('blade-attendance');
   const bladeGrade = document.getElementById('blade-grade');
   const bladeDisc = document.getElementById('blade-discipline');
-  const bladePay = document.getElementById('blade-payment');
 
   btnAtt?.classList.toggle('active', view === 'attendance');
   btnScr?.classList.toggle('active', view === 'scores');
@@ -1234,7 +1211,6 @@ function switchStudySubView(view) {
   dotScr?.classList.toggle('active', view === 'scores');
 
   bladeDisc?.classList.add('hidden');
-  bladePay?.classList.add('hidden');
   document.body.classList.toggle('blade-discipline-active', false);
 
   if (view === 'attendance') {
@@ -3093,9 +3069,9 @@ const STORYTELLING_RUBRIC_DATA = {
     focus: 'Sentence Formation & Basic Grammar',
     indicators: [
       { score: 1, predicate: 'LESS', grade: 'E', color: '#ff0000', text: 'Belum bisa menyusun kalimat dengan benar dan masih banyak kesalahan.' },
-      { score: 2, predicate: 'ENOUGH', grade: 'D', color: '#FF8C00', text: 'Bisa membuat kalimat sederhana, tetapi masih ada beberapa kesalahan.' },
+      { score: 2, predicate: 'ENOUGH', grade: 'D', color: '#FF8000', text: 'Bisa membuat kalimat sederhana, tetapi masih ada beberapa kesalahan.' },
       { score: 3, predicate: 'GOOD', grade: 'C', color: '#FFFF00', text: 'Bisa membuat beberapa kalimat dengan cukup benar, hanya sedikit kesalahan.' },
-      { score: 4, predicate: 'VERY GOOD', grade: 'B', color: '#95ff00', text: 'Bisa menyusun kalimat dengan benar dan runtut.' },
+      { score: 4, predicate: 'VERY GOOD', grade: 'B', color: '#70e000', text: 'Bisa menyusun kalimat dengan benar dan runtut.' },
       { score: 5, predicate: 'EXCELLENT', grade: '★', color: '#00c000', text: 'Bisa menyusun kalimat dengan sangat baik, rapi, dan hampir tidak ada kesalahan.' }
     ]
   },
@@ -3103,9 +3079,9 @@ const STORYTELLING_RUBRIC_DATA = {
     focus: 'Daily Routine Narrative & Coherence',
     indicators: [
       { score: 1, predicate: 'LESS', grade: 'E', color: '#ff0000', text: 'Belum bisa menceritakan kegiatan sehari-hari dengan jelas.' },
-      { score: 2, predicate: 'ENOUGH', grade: 'D', color: '#FF8C00', text: 'Bisa menceritakan kegiatan sehari-hari secara sederhana, tetapi masih kurang runtut.' },
+      { score: 2, predicate: 'ENOUGH', grade: 'D', color: '#FF8000', text: 'Bisa menceritakan kegiatan sehari-hari secara sederhana, tetapi masih kurang runtut.' },
       { score: 3, predicate: 'GOOD', grade: 'C', color: '#FFFF00', text: 'Cerita sudah cukup jelas dan urut, masih ada sedikit kesalahan.' },
-      { score: 4, predicate: 'VERY GOOD', grade: 'B', color: '#95ff00', text: 'Bisa menceritakan kegiatan sehari-hari dengan runtut dan jelas.' },
+      { score: 4, predicate: 'VERY GOOD', grade: 'B', color: '#70e000', text: 'Bisa menceritakan kegiatan sehari-hari dengan runtut dan jelas.' },
       { score: 5, predicate: 'EXCELLENT', grade: '★', color: '#00c000', text: 'Cerita sangat jelas, runtut, dan menggunakan kosakata yang baik.' }
     ]
   },
@@ -3113,9 +3089,9 @@ const STORYTELLING_RUBRIC_DATA = {
     focus: 'Narrative Volume & Target Sentences',
     indicators: [
       { score: 1, predicate: 'LESS', grade: 'E', color: '#ff0000', text: 'Cerita kurang dari 5 kalimat.' },
-      { score: 2, predicate: 'ENOUGH', grade: 'D', color: '#FF8C00', text: 'Cerita 5 kalimat, belum sampai target.' },
+      { score: 2, predicate: 'ENOUGH', grade: 'D', color: '#FF8000', text: 'Cerita 5 kalimat, belum sampai target.' },
       { score: 3, predicate: 'GOOD', grade: 'C', color: '#FFFF00', text: 'Cerita 10 kalimat, sudah sampai batas minimal.' },
-      { score: 4, predicate: 'VERY GOOD', grade: 'B', color: '#95ff00', text: 'Cerita 15 kalimat, sesuai target.' },
+      { score: 4, predicate: 'VERY GOOD', grade: 'B', color: '#70e000', text: 'Cerita 15 kalimat, sesuai target.' },
       { score: 5, predicate: 'EXCELLENT', grade: '★', color: '#00c000', text: 'Cerita 20 kalimat lebih, sesuai target dan sangat baik.' }
     ]
   },
@@ -3123,9 +3099,9 @@ const STORYTELLING_RUBRIC_DATA = {
     focus: 'Spontaneous Delivery & Question Response',
     indicators: [
       { score: 1, predicate: 'LESS', grade: 'E', color: '#ff0000', text: 'Belum bisa bercerita dan belum bisa menjawab pertanyaan.' },
-      { score: 2, predicate: 'ENOUGH', grade: 'D', color: '#FF8C00', text: 'Bisa bercerita sedikit dan menjawab pertanyaan dengan sangat singkat.' },
+      { score: 2, predicate: 'ENOUGH', grade: 'D', color: '#FF8000', text: 'Bisa bercerita sedikit dan menjawab pertanyaan dengan sangat singkat.' },
       { score: 3, predicate: 'GOOD', grade: 'C', color: '#FFFF00', text: 'Bisa bercerita dengan cukup jelas dan menjawab pertanyaan sederhana.' },
-      { score: 4, predicate: 'VERY GOOD', grade: 'B', color: '#95ff00', text: 'Bisa bercerita dengan jelas dan menjawab pertanyaan dengan benar.' },
+      { score: 4, predicate: 'VERY GOOD', grade: 'B', color: '#70e000', text: 'Bisa bercerita dengan jelas dan menjawab pertanyaan dengan benar.' },
       { score: 5, predicate: 'EXCELLENT', grade: '★', color: '#00c000', text: 'Bisa bercerita dengan lancar dan menjawab pertanyaan dengan jelas dan percaya diri.' }
     ]
   }
@@ -3136,9 +3112,9 @@ const SPEAKING_RUBRIC_DATA = {
     name: 'Fluency (Kelancaran Berbicara)',
     indicators: [
       { score: 1, predicate: 'LESS', grade: 'E', color: '#ff0000', text: 'Belum bisa menyampaikan maksud, jeda sangat panjang.' },
-      { score: 2, predicate: 'ENOUGH', grade: 'D', color: '#FF8C00', text: 'Sangat lambat dengan jeda panjang, ide masih dapat disampaikan.' },
+      { score: 2, predicate: 'ENOUGH', grade: 'D', color: '#FF8000', text: 'Sangat lambat dengan jeda panjang, ide masih dapat disampaikan.' },
       { score: 3, predicate: 'GOOD', grade: 'C', color: '#FFFF00', text: 'Kelancaran sedang, beberapa kali ragu-ragu.' },
-      { score: 4, predicate: 'VERY GOOD', grade: 'B', color: '#95ff00', text: 'Lancar dengan sedikit keraguan alami.' },
+      { score: 4, predicate: 'VERY GOOD', grade: 'B', color: '#70e000', text: 'Lancar dengan sedikit keraguan alami.' },
       { score: 5, predicate: 'EXCELLENT', grade: '★', color: '#00c000', text: 'Sangat lancar dan alami tanpa keraguan yang berarti.' }
     ]
   },
@@ -3146,9 +3122,9 @@ const SPEAKING_RUBRIC_DATA = {
     name: 'Pronunciation (Pelafalan)',
     indicators: [
       { score: 1, predicate: 'LESS', grade: 'E', color: '#ff0000', text: 'Pengucapan sangat sulit dipahami pendengar.' },
-      { score: 2, predicate: 'ENOUGH', grade: 'D', color: '#FF8C00', text: 'Pengucapan sering keliru, butuh konsentrasi ekstra.' },
+      { score: 2, predicate: 'ENOUGH', grade: 'D', color: '#FF8000', text: 'Pengucapan sering keliru, butuh konsentrasi ekstra.' },
       { score: 3, predicate: 'GOOD', grade: 'C', color: '#FFFF00', text: 'Pengucapan cukup jelas dengan aksen/kesalahan minor.' },
-      { score: 4, predicate: 'VERY GOOD', grade: 'B', color: '#95ff00', text: 'Pengucapan jelas dan aksen mudah dipahami.' },
+      { score: 4, predicate: 'VERY GOOD', grade: 'B', color: '#70e000', text: 'Pengucapan jelas dan aksen mudah dipahami.' },
       { score: 5, predicate: 'EXCELLENT', grade: '★', color: '#00c000', text: 'Pengucapan sangat jelas, intonasi tepat dan presisi.' }
     ]
   },
@@ -3156,9 +3132,9 @@ const SPEAKING_RUBRIC_DATA = {
     name: 'Grammar (Tata Bahasa)',
     indicators: [
       { score: 1, predicate: 'LESS', grade: 'E', color: '#ff0000', text: 'Kesalahan tata bahasa sangat sering, sulit dipahami.' },
-      { score: 2, predicate: 'ENOUGH', grade: 'D', color: '#FF8C00', text: 'Kesalahan terlihat, namun makna masih bisa ditangkap.' },
+      { score: 2, predicate: 'ENOUGH', grade: 'D', color: '#FF8000', text: 'Kesalahan terlihat, namun makna masih bisa ditangkap.' },
       { score: 3, predicate: 'GOOD', grade: 'C', color: '#FFFF00', text: 'Kesalahan minor, kalimat dan ide dasar jelas.' },
-      { score: 4, predicate: 'VERY GOOD', grade: 'B', color: '#95ff00', text: 'Hampir tanpa kesalahan, variasi kalimat tepat.' },
+      { score: 4, predicate: 'VERY GOOD', grade: 'B', color: '#70e000', text: 'Hampir tanpa kesalahan, variasi kalimat tepat.' },
       { score: 5, predicate: 'EXCELLENT', grade: '★', color: '#00c000', text: 'Sempurna tanpa kesalahan gramatikal.' }
     ]
   },
@@ -3166,9 +3142,9 @@ const SPEAKING_RUBRIC_DATA = {
     name: 'Comprehension (Daya Tangkap Tanya-Jawab)',
     indicators: [
       { score: 1, predicate: 'LESS', grade: 'E', color: '#ff0000', text: 'Kesulitan memahami atau merespons pertanyaan.' },
-      { score: 2, predicate: 'ENOUGH', grade: 'D', color: '#FF8C00', text: 'Pemahaman dasar, perlu pengulangan berkali-kali.' },
+      { score: 2, predicate: 'ENOUGH', grade: 'D', color: '#FF8000', text: 'Pemahaman dasar, perlu pengulangan berkali-kali.' },
       { score: 3, predicate: 'GOOD', grade: 'C', color: '#FFFF00', text: 'Memahami ide umum, sedikit detail terlewat.' },
-      { score: 4, predicate: 'VERY GOOD', grade: 'B', color: '#95ff00', text: 'Memahami sebagian besar detail dan merespons tepat.' },
+      { score: 4, predicate: 'VERY GOOD', grade: 'B', color: '#70e000', text: 'Memahami sebagian besar detail dan merespons tepat.' },
       { score: 5, predicate: 'EXCELLENT', grade: '★', color: '#00c000', text: 'Pemahaman penuh dan respons cepat serta akurat.' }
     ]
   }
@@ -3208,9 +3184,9 @@ function openRubricGuideModal(exam, targetInput = null, studentName = '') {
     <div style="background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.08); border-radius:8px; padding:8px 10px; margin-bottom:4px; font-size: 12px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
       <span style="color:#94a3b8; font-weight:700;">RUBRIC PREDICATE SCALE:</span>
       <span style="color:#ff0000; font-weight:800;">1: LESS</span>
-      <span style="color:#FF8C00; font-weight:800;">2: ENOUGH</span>
+      <span style="color:#FF8000; font-weight:800;">2: ENOUGH</span>
       <span style="color:#FFFF00; font-weight:800;">3: GOOD (PASS)</span>
-      <span style="color:#95ff00; font-weight:800;">4: VERY GOOD</span>
+      <span style="color:#70e000; font-weight:800;">4: VERY GOOD</span>
       <span style="color:#00c000; font-weight:800;">5: EXCELLENT (★)</span>
     </div>
   `;
@@ -4205,14 +4181,6 @@ function stepFinesViolation(studentId, delta) {
     syncTutorViolationToSheets(studentId, { wordDelta: appliedDelta, step: activeStep });
   }
 
-  renderFinesTable();
-  renderPaymentTable();
-}
-
-/**
- * Backward compatibility alias for renderViolationList
- */
-function renderViolationList() {
   renderFinesTable();
   renderPaymentTable();
 }

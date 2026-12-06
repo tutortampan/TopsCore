@@ -9,11 +9,11 @@ console.log('🧪 Starting Verification Suite: Live Monitor Retake & Egress Shie
 console.log('▶ Pillar 1: Verifying Expel-Only Column & Zero Peek Column in Live Monitor Table...');
 const testsAccessContent = fs.readFileSync('js/admin/tests-access.js', 'utf8');
 
-// Check column headers: Must have EXPEL and must NOT have PEEK
+// Check column headers: Must have ACTION (Expel/Reopen/±Time) and must NOT have PEEK
 assert(!testsAccessContent.includes('>PEEK</th>'),
   'Live monitor table must not have PEEK header');
-assert(testsAccessContent.includes('>EXPEL</th>'),
-  'Live monitor table must have EXPEL header');
+assert(testsAccessContent.includes('>ACTION</th>') || testsAccessContent.includes('>EXPEL</th>'),
+  'Live monitor table must have ACTION or EXPEL header');
 
 // Check row buttons: Must have btn-kick-student and must NOT have btn-inspect-student-answers
 assert(!testsAccessContent.includes('btn-inspect-student-answers'),
@@ -24,8 +24,12 @@ assert(testsAccessContent.includes('btn-kick-student'),
 // Check colgroup count: Exactly 7 columns
 const colMatches = testsAccessContent.match(/<col style="[^"]+">/g) || [];
 // The modal has 7 columns now
-assert(testsAccessContent.includes('<col style="width:55px;">') || testsAccessContent.includes('<col style="width:65px;">'),
-  'Expel column should have calibrated width');
+assert(
+  testsAccessContent.includes('<col style="width:130px;">') ||
+  testsAccessContent.includes('<col style="width:55px;">') ||
+  testsAccessContent.includes('<col style="width:65px;">'),
+  'Action/Expel column should have calibrated width'
+);
 console.log('  ✅ [PASS] Expel-only action verified. PEEK column and modal completely purged.');
 
 // Pillar 2: Retake (Pengulangan) Real-Time Priority Engine

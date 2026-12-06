@@ -46,10 +46,6 @@
       justify-content: center;
     }
 
-    .brand-badge-wrap {
-      display: none !important;
-    }
-
     .login-brand h1,
     .brand-title {
       font-family: 'Inter', sans-serif;

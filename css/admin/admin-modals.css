@@ -217,11 +217,11 @@ table td .grade-circle.grade-circle-s,
 }
 
 .title-area-board, .title-area.accent-orange, .modal-header.accent-orange, #modal-theme-open-session .modal-header, #modal-theme-live-monitor .modal-header {
-  --theme-hex: #ff8c00 !important;
-  --theme-rgb: 255, 140, 0 !important;
+  --theme-hex: #ff8000 !important;
+  --theme-rgb: 255, 128, 0 !important;
   --theme-text: #0f172a !important;
-  border-left-color: #ff8c00 !important;
-  background: linear-gradient(90deg, rgba(255, 140, 0, 0.38) 0%, rgba(255, 140, 0, 0.12) 55%, rgba(15, 23, 42, 0.95) 100%) !important;
+  border-left-color: #ff8000 !important;
+  background: linear-gradient(90deg, rgba(255, 128, 0, 0.38) 0%, rgba(255, 128, 0, 0.12) 55%, rgba(15, 23, 42, 0.95) 100%) !important;
 }
 
 .title-area-admin, .title-area.accent-pink, .modal-header.accent-pink {
@@ -233,11 +233,11 @@ table td .grade-circle.grade-circle-s,
 }
 
 .title-area-class, .title-area.accent-lime, .modal-header.accent-lime {
-  --theme-hex: #95ff00 !important;
-  --theme-rgb: 149, 255, 0 !important;
+  --theme-hex: #70e000 !important;
+  --theme-rgb: 112, 224, 0 !important;
   --theme-text: #0f172a !important;
-  border-left-color: #95ff00 !important;
-  background: linear-gradient(90deg, rgba(149, 255, 0, 0.38) 0%, rgba(149, 255, 0, 0.12) 55%, rgba(15, 23, 42, 0.95) 100%) !important;
+  border-left-color: #70e000 !important;
+  background: linear-gradient(90deg, rgba(112, 224, 0, 0.38) 0%, rgba(112, 224, 0, 0.12) 55%, rgba(15, 23, 42, 0.95) 100%) !important;
 }
 
 /* Title + Right-Anchored Icon Container in Title Area (SSOT §1.5.1) */

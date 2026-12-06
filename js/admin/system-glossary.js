@@ -419,16 +419,16 @@ export async function renderSystemGlossary(container) {
     });
   }
 
-  // Sort helper generator
+  // Sort helper generator (Cyan Box Highlight via .datagrid-sorted-active — zero triangle icon reflow)
   const getSortTh = (colKey, label, widthEdit, widthView, align = 'left', borderRight = true) => {
     const w = _isEditMode ? widthEdit : widthView;
     const isSorted = _sortCol === colKey;
-    const arrow = isSorted ? (_sortDir === 'asc' ? ' ▲' : ' ▼') : ' <span style="opacity:0.35; font-size: 12px;">⇅</span>';
+    const sortCls = isSorted ? ' datagrid-sorted-active' : '';
     const brStyle = borderRight ? 'border-right:1px solid rgba(255,255,255,0.08);' : '';
     const textAl = align === 'center' ? 'text-align:center;' : '';
     return `
-      <th class="sortable-th" data-sort-col="${colKey}" title="Klik untuk mengurutkan berdasarkan ${label}" style="width:${w}; padding:5px 8px; font-weight:800; color:${isSorted ? '#38bdf8' : '#94a3b8'}; text-transform:uppercase; font-size:12px; cursor:pointer; user-select:none; ${textAl} ${brStyle} box-sizing:border-box;">
-        <span>${label}</span>${arrow}
+      <th class="sortable-th${sortCls}" data-sort-col="${colKey}" title="Click to sort by ${label}" style="width:${w}; padding:5px 8px; font-weight:800; color:${isSorted ? '#38bdf8' : '#94a3b8'}; text-transform:uppercase; font-size:12px; cursor:pointer; user-select:none; ${textAl} ${brStyle} box-sizing:border-box;">
+        <span>${label}</span>
       </th>
     `;
   };

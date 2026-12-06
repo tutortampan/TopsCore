@@ -39,10 +39,14 @@ import {
       getGradeColorByScore,
       getAchievementStatus,
       isExam,
+      isDrill,
+      isTask,
+      resolveTestForm,
       isPretest,
       isVocabQuiz,
       isNoRepetitionTest,
       calculateGrade,
+      applyRemedialPenalty,
       computeMilestoneExamMastery,
       getClassSvgIcon,
       formatTestDisplay,
@@ -1548,22 +1552,23 @@ import {
       const isManualClass = validClass ? isManualEvaluationClass(validClass) : false;
 
       if (isManualClass) {
+        container.classList.remove('is-banner-card', 'is-exam-list-card', 'is-story', 'is-basic', 'is-locked', 'is-unlocked', 'is-remedial');
+        container.classList.add('is-manual');
         container.innerHTML = `
           <div class="next-test-header-bar">
             <div class="next-test-title-wrap">
-              <span class="next-test-primary-name" style="color:var(--primary-tactical); font-weight:800; text-transform:uppercase; font-size: 12px; letter-spacing:0.5px;">TUTOR EVALUATED CLASS</span>
-              <span class="next-test-title-sep">•</span>
-              <span class="next-test-topic-name" style="font-size: 12px; font-weight:700; color:#fff;">${escapeHtml(validClass.name)}</span>
+              <span class="next-test-primary-name">${escapeHtml(validClass.name)}</span>
+              <span class="next-test-type-tag is-manual">TUTOR EVALUATED</span>
             </div>
           </div>
           <div class="next-test-body-row">
             <div class="next-test-col-left" style="flex:1;">
               <div class="next-test-sub" style="font-size:12px; font-weight:500; color:var(--clr-text-2);">
-                Direct classroom evaluations, weekly exams & periodical examinations.
+                Direct classroom evaluations, weekly exams &amp; periodical examinations.
               </div>
             </div>
             <div class="next-test-col-right" title="Review Academic Record">
-              <button type="button" class="btn btn-secondary btn-sm" onclick="document.getElementById('completed-Tests-container')?.scrollIntoView({ behavior:'smooth' })" style="height:30px; font-size: 12px; font-weight:700; padding:0 10px; border-radius:6px; background:rgba(56,189,248,0.15); border:1px solid rgba(56,189,248,0.4); color:#38bdf8;">
+              <button type="button" class="btn btn-secondary btn-sm" onclick="document.getElementById('completed-Tests-container')?.scrollIntoView({ behavior:'smooth' })" style="height:30px; font-size: 12px; font-weight:700; padding:0 10px; border-radius:6px; background:transparent; border:1px solid rgba(56,189,248,0.45); color:#38bdf8;">
                 Review Scores
               </button>
             </div>
@@ -1573,13 +1578,14 @@ import {
       }
 
       // Target repetitions & minimum score threshold
-      let targetReps = 7;
-      let minScore = 50;
+      const isStoryClass = Boolean(validClass && (/storytelling|story/i.test(validClass.name || '') || /-2?(?:STT|STORY)\b/i.test(validClass.code || '')));
+      let targetReps = isStoryClass ? 1 : 7;
+      let minScore = isStoryClass ? 60 : 50;
       try {
         if (typeof fetchClassTestSettings === 'function' && activeClassId) {
           const settings = await fetchClassTestSettings(activeClassId).catch(() => null);
-          if (settings?.taskRepetitions) targetReps = Math.max(1, Number(settings.taskRepetitions) || 7);
-          if (settings?.taskMinScore) minScore = Number(settings.taskMinScore) || 50;
+          if (settings?.taskRepetitions) targetReps = isStoryClass ? 1 : Math.max(1, Number(settings.taskRepetitions) || 7);
+          if (settings?.taskMinScore) minScore = Number(settings.taskMinScore) || (isStoryClass ? 60 : 50);
         }
       } catch (_) {}
 
@@ -1961,7 +1967,7 @@ import {
         return;
       }
 
-      container.classList.remove('is-banner-card', 'is-exam-list-card');
+      container.classList.remove('is-banner-card', 'is-exam-list-card', 'is-story', 'is-basic', 'is-manual', 'is-locked', 'is-unlocked', 'is-remedial');
       container.style.cursor = '';
 
       const activeTestItem = nextAssignment.primaryTest;
@@ -1970,7 +1976,7 @@ import {
       // Option 2 Solid Gradient Icons: Red Padlock (Locked), Green Play (Normal Exam), Yellow Bolt (Strict Remedial), White Arrow (Task)
       const ICON_RED_STOP     = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none"><rect x="5" y="11" width="14" height="10" rx="2.5" fill="#ffffff"/><path d="M8 11V7a4 4 0 0 1 8 0v4" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round"/><circle cx="12" cy="16" r="1.4" fill="#b91c1c"/></svg>';
       const ICON_2B_RED_RETAKE  = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>';
-      const ICON_3C_GREEN_PLAY  = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none"><polygon points="7 4 20 12 7 20 7 4" fill="#ffffff" stroke="#ffffff" stroke-width="1.5" stroke-linejoin="round"/></svg>';
+      const ICON_3C_GREEN_PLAY  = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none"><polygon points="7 4 20 12 7 20 7 4" fill="#0f172a" stroke="#0f172a" stroke-width="1.5" stroke-linejoin="round"/></svg>';
       const ICON_YELLOW_REMEDIAL = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none"><polygon points="13 2 4 14 11 14 10 22 20 10 13 10 13 2" fill="#0f172a" stroke="#0f172a" stroke-width="1.2" stroke-linejoin="round"/></svg>';
       const ICON_4D_WHITE_ARROW_RIGHT = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>';
 
@@ -1979,12 +1985,13 @@ import {
       const rawTestTitle = (displayItem?.title || displayItem?.name || '').replace(/\s+(?:Words|Phrases)\s+/i, ' ').trim();
       const displayTitle = rawTestTitle || formatTestDisplay(displayItem).fullTitle;
 
-      function formatNextTestTitleHtml(target) {
+      function formatNextTestTitleHtml(target, tagLabel = '', tagClass = '') {
         const item = (target && typeof target === 'object') ? target : displayItem;
         const fullTitle = (item?.title || item?.name || (typeof target === 'string' ? target : '') || displayTitle || '').replace(/\s+(?:Words|Phrases)\s+/i, ' ').trim();
         return `
           <div class="next-test-title-wrap">
             <span class="next-test-primary-name" title="${escapeHtml(fullTitle)}">${escapeHtml(fullTitle)}</span>
+            ${tagLabel ? `<span class="next-test-type-tag ${tagClass}">${escapeHtml(tagLabel)}</span>` : ''}
           </div>
         `;
       }
@@ -2082,15 +2089,15 @@ import {
 
           if (hasPhrasesComp) {
             subIndicatorHtml = `
-              <div class="rainbow-pass-double-deck" style="display:flex; flex-direction:column; gap:4px; margin:0;">
-                <div class="rainbow-pass-row" style="display:flex; align-items:center; gap:6px;">
-                  <span class="rainbow-pass-label" style="display:inline-block; width:26px; min-width:26px; max-width:26px; font-size: 12px; font-weight:800; color:#94a3b8; letter-spacing:0.04em; text-transform:uppercase;">WRD</span>
+              <div class="rainbow-pass-double-deck" style="display:flex; flex-direction:column; gap:10px; margin:0;">
+                <div class="rainbow-pass-row" style="display:flex; align-items:center; gap:10px;">
+                  <span class="rainbow-pass-label" style="display:inline-block; width:32px; min-width:32px; max-width:32px; font-size: 12px; font-weight:800; color:#94a3b8; letter-spacing:0.04em; text-transform:uppercase;">WRD</span>
                   <div class="task-grades-subrow" style="display:flex; align-items:center; gap:2px; margin:0;">
                     ${wordsBoxesHtml}
                   </div>
                 </div>
-                <div class="rainbow-pass-row" style="display:flex; align-items:center; gap:6px;">
-                  <span class="rainbow-pass-label" style="display:inline-block; width:26px; min-width:26px; max-width:26px; font-size: 12px; font-weight:800; color:#94a3b8; letter-spacing:0.04em; text-transform:uppercase;">PHR</span>
+                <div class="rainbow-pass-row" style="display:flex; align-items:center; gap:10px;">
+                  <span class="rainbow-pass-label" style="display:inline-block; width:32px; min-width:32px; max-width:32px; font-size: 12px; font-weight:800; color:#94a3b8; letter-spacing:0.04em; text-transform:uppercase;">PHR</span>
                   <div class="task-grades-subrow" style="display:flex; align-items:center; gap:2px; margin:0;">
                     ${phrasesBoxesHtml}
                   </div>
@@ -2099,9 +2106,9 @@ import {
             `;
           } else {
             subIndicatorHtml = `
-              <div class="rainbow-pass-single-deck" style="display:flex; flex-direction:column; gap:4px; margin:0;">
-                <div class="rainbow-pass-row" style="display:flex; align-items:center; gap:6px;">
-                  <span class="rainbow-pass-label" style="display:inline-block; width:26px; min-width:26px; max-width:26px; font-size: 12px; font-weight:800; color:#94a3b8; letter-spacing:0.04em; text-transform:uppercase;">WRD</span>
+              <div class="rainbow-pass-single-deck" style="display:flex; flex-direction:column; gap:10px; margin:0;">
+                <div class="rainbow-pass-row" style="display:flex; align-items:center; gap:10px;">
+                  <span class="rainbow-pass-label" style="display:inline-block; width:32px; min-width:32px; max-width:32px; font-size: 12px; font-weight:800; color:#94a3b8; letter-spacing:0.04em; text-transform:uppercase;">WRD</span>
                   <div class="task-grades-subrow" style="display:flex; align-items:center; gap:2px; margin:0;">
                     ${wordsBoxesHtml}
                   </div>
@@ -2109,14 +2116,31 @@ import {
               </div>
             `;
           }
+        } else if (isStoryClass) {
+          container.classList.add('is-story');
+          const reqMin = Number(activeTestItem.minimum_required_score) || Number(activeTestItem.payload?.min_score) || 60;
+          subIndicatorHtml = `
+            <div class="next-test-sub" style="display:flex; flex-direction:column; gap:4px; font-size:12px; font-weight:700; color:#94a3b8; margin:0;">
+              <span style="color:#38bdf8; font-weight:800;">Passing: ${reqMin}%</span>
+              <span>1x Pass Required &bull; Monologue &amp; Dialogue</span>
+            </div>
+          `;
         } else {
+          container.classList.add('is-basic');
           const reqMin = Number(activeTestItem.minimum_required_score) || Number(activeTestItem.payload?.min_score) || 50;
-          subIndicatorHtml = `<div class="next-test-sub" style="font-size:12px; font-weight:700; color:#38bdf8; letter-spacing:0.04em; margin:0;">Passing: ${reqMin}%</div>`;
+          subIndicatorHtml = `
+            <div class="next-test-sub" style="display:flex; flex-direction:column; gap:4px; font-size:12px; font-weight:700; color:#94a3b8; margin:0;">
+              <span style="color:#38bdf8; font-weight:800;">Passing: ${reqMin}%</span>
+              <span>Module M1 &bull; ${targetReps}x Repetitions Required</span>
+            </div>
+          `;
         }
 
+        const taskTagLabel = isStoryClass ? 'STORY' : 'TASK';
+        const taskTagClass = isStoryClass ? 'is-story' : 'is-task';
         container.innerHTML = `
           <div class="next-test-header-bar">
-            ${formatNextTestTitleHtml(displayTitle)}
+            ${formatNextTestTitleHtml(displayItem, taskTagLabel, taskTagClass)}
           </div>
           <div class="next-test-body-row">
             <div class="next-test-col-left">
@@ -2212,7 +2236,7 @@ import {
 
           if (hasExamPhrasesComp) {
             subIndicatorHtml = `
-              <div class="exam-status-double-deck" style="display:flex; flex-direction:column; gap:6px; margin:0;">
+              <div class="exam-status-double-deck" style="display:flex; flex-direction:column; gap:10px; margin:0;">
                 <div class="exam-status-row" style="display:flex; align-items:center; gap:10px;">
                   <span class="rainbow-pass-label" style="display:inline-block; width:68px; min-width:68px; max-width:68px; font-size: 12px; font-weight:800; color:#e2e8f0; letter-spacing:0.04em; text-transform:uppercase;">WORDS</span>
                   ${renderExamCompStatus(wBestPct)}
@@ -2225,7 +2249,7 @@ import {
             `;
           } else {
             subIndicatorHtml = `
-              <div class="exam-status-single-deck" style="display:flex; flex-direction:column; gap:6px; margin:0;">
+              <div class="exam-status-single-deck" style="display:flex; flex-direction:column; gap:10px; margin:0;">
                 <div class="exam-status-row" style="display:flex; align-items:center; gap:10px;">
                   <span class="rainbow-pass-label" style="display:inline-block; width:68px; min-width:68px; max-width:68px; font-size: 12px; font-weight:800; color:#e2e8f0; letter-spacing:0.04em; text-transform:uppercase;">WORDS</span>
                   ${renderExamCompStatus(wBestPct)}
@@ -2241,7 +2265,15 @@ import {
             const clr = typeof getGradeColorByScore === 'function' ? getGradeColorByScore(bestScore, { passThreshold: reqMin }) : (bestScore >= reqMin ? 'var(--grade-c)' : 'var(--grade-d)');
             examStatusText = `Best: <span style="color:${clr};font-weight:800;">${Math.round(bestScore)}% ${bestScore >= reqMin ? '✓' : ''}</span> &bull; Passing: ${reqMin}%`;
           }
-          subIndicatorHtml = `<div class="next-test-sub" style="font-size:16px !important; font-weight:700; color:#94a3b8; letter-spacing:0.02em; margin:0;">${examStatusText}</div>`;
+          const sessionHint = (isUnlocked && isWhitelisted)
+            ? 'Live session active'
+            : 'Waiting for Tutor to open exam session';
+          subIndicatorHtml = `
+            <div class="next-test-sub" style="display:flex; flex-direction:column; gap:4px; font-size:12px; font-weight:700; color:#94a3b8; margin:0;">
+              <span>${examStatusText}</span>
+              <span>${sessionHint}</span>
+            </div>
+          `;
         }
 
         if (isUnlocked && isWhitelisted) {
@@ -2250,6 +2282,7 @@ import {
             || activeSession?.allocated_minutes
             || Number(activeTestItem?.working_duration_minutes || activeTestItem?.payload?.working_duration_minutes || 40);
           const isRemedialSess = activeSession?.status === 'REMEDIAL' || activeSession?.is_remedial === true;
+          container.classList.add(isRemedialSess ? 'is-remedial' : 'is-unlocked');
           const playTitle = isAlumni
             ? 'Start Exam (Alumni Universal Access)'
             : (isRemedialSess
@@ -2260,7 +2293,7 @@ import {
           const btnLabel = isRemedialSess ? 'REMED' : 'START';
           container.innerHTML = `
             <div class="next-test-header-bar">
-              ${formatNextTestTitleHtml(displayTitle)}
+              ${formatNextTestTitleHtml(displayItem, 'EXAM', 'is-exam')}
             </div>
             <div class="next-test-body-row">
               <div class="next-test-col-left">
@@ -2302,9 +2335,10 @@ import {
             container.onclick = () => { window.location.href = getTestLaunchUrl(activeTestItem, activeSession); };
           }
         } else {
+          container.classList.add('is-locked');
           container.innerHTML = `
             <div class="next-test-header-bar">
-              ${formatNextTestTitleHtml(displayTitle)}
+              ${formatNextTestTitleHtml(displayItem, 'EXAM', 'is-exam')}
             </div>
             <div class="next-test-body-row">
               <div class="next-test-col-left">
@@ -3749,10 +3783,24 @@ import {
       // Order strictly from latest completed test down to earliest
       const sortedAccessible = [...completedOnlyTests].reverse();
 
-      const getExamSessionBlockReason = (tObj) => {
+      const getExamSessionBlockReason = (tObj, compKey = null) => {
         if (!tObj) return 'Exam session is locked.';
         const isStandaloneExempt = isPretest(tObj) || isVocabQuiz(tObj) || tObj.payload?.is_standalone_tryout === true;
         if (isStandaloneExempt) return null;
+
+        // Passed Exam Self-Retake Invariant: Once a student passes an Exam (>= min_score),
+        // it remains permanently unlocked for voluntary self-retake from the Dashboard.
+        const reqMin = Number(tObj.minimum_required_score) || Number(tObj.payload?.min_score) || 60;
+        const isUni = resolveTestCapabilities(tObj, activeClass).isUnified;
+        const hasActualPass = isUni
+          ? (compKey === 'words'
+              ? (wordsBestByTest[tObj.id] != null && wordsBestByTest[tObj.id] >= reqMin)
+              : (compKey === 'phrases'
+                  ? (phrasesBestByTest[tObj.id] != null && phrasesBestByTest[tObj.id] >= reqMin)
+                  : ((wordsBestByTest[tObj.id] != null && wordsBestByTest[tObj.id] >= reqMin) && (phrasesBestByTest[tObj.id] != null && phrasesBestByTest[tObj.id] >= reqMin))))
+          : (bestMap[tObj.id] != null && bestMap[tObj.id] >= reqMin);
+        if (hasActualPass) return null;
+
         const liveSess = resolveActiveTestSession(tObj, session?.student_id || session?.id);
         const isSessOpen = Boolean(liveSess && (liveSess.status === 'UNLOCKED' || liveSess.status === 'REMEDIAL') && (!liveSess.auto_close_at || new Date(liveSess.auto_close_at) > new Date()));
         const allowedIds = Array.isArray(liveSess?.allowed_student_ids) ? liveSess.allowed_student_ids : [];
@@ -3774,7 +3822,7 @@ import {
 
       window.handleCompletedExamComponentClick = function(tId, compKey) {
         const tObj = (completedOnlyTests || []).find(item => item.id === tId);
-        const blockMsg = tObj && isExamItem(tObj) ? getExamSessionBlockReason(tObj) : null;
+        const blockMsg = tObj && isExamItem(tObj) ? getExamSessionBlockReason(tObj, compKey) : null;
         if (blockMsg) {
           if (typeof showToast === 'function') {
             showToast(blockMsg, 'warning');
@@ -3805,7 +3853,7 @@ import {
             const isEx = (tObj.test_type || '').toLowerCase() === 'exam' ||
                          (tObj.category || '').toUpperCase() === 'EXAM' ||
                          (tObj.title || '').toLowerCase().includes('exam');
-            const badgeLabel = isEx ? 'OFFICIAL EXAM' : 'TASK DRILL';
+            const badgeLabel = isEx ? 'OFFICIAL EXAM' : (isDrill(tObj) ? 'VOCAB DRILL' : 'TASK');
             const encoded = encodeURIComponent(JSON.stringify({
               badge: badgeLabel,
               title: formatted.fullTitle || tObj.title,
@@ -5119,11 +5167,10 @@ import {
                 effPct = parsedEff;
               }
             }
-            if (isRemedial) effPct = Math.min(effPct, 60.0);
+            if (isRemedial) effPct = applyRemedialPenalty(rawPct, true).finalPct;
 
             const rawScore = parseFloat(att.score != null ? att.score : (rawPct * totalQ / 100));
-            const maxRemedialPts = totalQ * 0.6;
-            const effPoints = isRemedial ? Math.min(rawScore, maxRemedialPts) : rawScore;
+            const effPoints = isRemedial ? Math.max(0, rawScore - totalQ * 0.2) : rawScore;
             const attTime = new Date(att.submitted_at || att.created_at || 0).getTime();
 
             if (!bestMap[key] || effPoints > (bestMap[key].points ?? 0)) {

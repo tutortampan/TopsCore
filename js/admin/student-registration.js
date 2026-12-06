@@ -21,6 +21,40 @@ function renderLoadingState(msg = 'Loading...') {
   return `<div class="topscore-loading-center"><div class="spinner"></div><p class="loading-text">${escapeHtml(msg)}</p></div>`;
 }
 
+async function resolveNextTopNis(sb, instId, batchId, allInsts, allBatches, seqCache = null, batchNameFallback = '') {
+  if (!instId || !batchId) return null;
+  const inst = (allInsts || []).find(i => i.id === instId);
+  if (!inst || String(inst.name || '').trim().toUpperCase() !== 'TOP') return null;
+
+  const batch = (allBatches || []).find(b => b.id === batchId);
+  const rawBatchName = batch?.name || batchNameFallback || '';
+  const prefix = String(rawBatchName).replace(/[^A-Za-z0-9]/g, '').toUpperCase();
+  if (!prefix) return null;
+
+  const cacheKey = `${instId}:${batchId}`;
+  if (seqCache && seqCache.has(cacheKey)) {
+    const next = seqCache.get(cacheKey) + 1;
+    seqCache.set(cacheKey, next);
+    return `${prefix}${String(next).padStart(3, '0')}`;
+  }
+
+  const { data: existing } = await sb
+    .from('students')
+    .select('nis')
+    .eq('institution_id', instId)
+    .eq('batch_id', batchId);
+
+  const re = new RegExp(`^${prefix}(\\d+)$`);
+  let maxSeq = 0;
+  for (const row of (existing || [])) {
+    const m = String(row.nis || '').trim().match(re);
+    if (m) maxSeq = Math.max(maxSeq, parseInt(m[1], 10));
+  }
+  const next = maxSeq + 1;
+  if (seqCache) seqCache.set(cacheKey, next);
+  return `${prefix}${String(next).padStart(3, '0')}`;
+}
+
 export async function renderStudentsRegistration(area) {
   if (window.setTopbarTabs) {
     window.setTopbarTabs([], '', '');
@@ -664,6 +698,7 @@ async function renderUnifiedRegistrationView(container, rootArea) {
 
       const totalOps = readyList.length;
       let currentOps = 0;
+      const bulkNisCache = new Map();
 
       for (const s of readyList) {
         currentOps++;
@@ -741,6 +776,7 @@ async function renderUnifiedRegistrationView(container, rootArea) {
           }
           updatedCount++;
         } else {
+          const autoTopNis = await resolveNextTopNis(sb, s.instId || null, resolvedBatchId, allInsts, allBatches, bulkNisCache, s.batchName || '');
           const insData = {
             name: s.name,
             institution_id: s.instId || null,
@@ -754,6 +790,7 @@ async function renderUnifiedRegistrationView(container, rootArea) {
             is_active: true,
             program_status: 'ACTIVE'
           };
+          if (autoTopNis) insData.nis = autoTopNis;
           if (s.province) insData.province = s.province;
           if (s.city) insData.city = s.city;
           let created = null;
@@ -1023,6 +1060,7 @@ async function renderUnifiedRegistrationView(container, rootArea) {
       }
 
       const pinHash = await sha256(pin);
+      const autoTopNis = await resolveNextTopNis(sb, instId || null, batchId, allInsts, allBatches);
 
       const insPayload = {
         name: formattedName,
@@ -1038,6 +1076,7 @@ async function renderUnifiedRegistrationView(container, rootArea) {
         is_active: isActive,
         program_status: isActive ? 'ACTIVE' : 'INACTIVE'
       };
+      if (autoTopNis) insPayload.nis = autoTopNis;
 
       let createdStudent = null;
       try {

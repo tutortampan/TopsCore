@@ -271,7 +271,7 @@ export async function renderEnglishArea(container, opts = {}) {
       let weekHdr = `
         <tr class="datagrid-sub-header-row" style="height:30px;">
           <th rowspan="2" class="sticky-left-col ea-btc-col" style="left:0; background:var(--admin-header-bg, #0f172a) !important; text-align:center; color:#ff2d87 !important; border-bottom:1.5px solid rgba(255,255,255,0.18) !important;">BTC</th>
-          <th rowspan="2" class="sticky-left-col super-hdr-divider ea-name-col col-name" style="left:${btcW}px; background:var(--admin-header-bg, #0f172a) !important; text-align:left; color:#ff2d87 !important; border-right:2px solid rgba(255,255,255,0.22) !important; border-bottom:1.5px solid rgba(255,255,255,0.18) !important;">STUDENT NAME</th>
+          <th rowspan="2" class="sticky-left-col super-hdr-divider ea-name-col col-name" style="left:${btcW}px; background:var(--admin-header-bg, #0f172a) !important; text-align:center; color:#ff2d87 !important; border-right:2px solid rgba(255,255,255,0.22) !important; border-bottom:1.5px solid rgba(255,255,255,0.18) !important;">STUDENT NAME</th>
       `;
       for (let w = 1; w <= TOTAL_WEEKS; w++) {
         const isStepEnd = (w % 4 === 0);
@@ -283,7 +283,7 @@ export async function renderEnglishArea(container, opts = {}) {
           <th rowspan="2" class="ea-num-col" style="background:var(--admin-header-bg, #0f172a) !important; text-align:center; color:#ffffff !important; border-bottom:1.5px solid rgba(255,255,255,0.18) !important;" title="Total Fines">FINES</th>
           <th rowspan="2" class="ea-num-col" style="background:var(--admin-header-bg, #0f172a) !important; text-align:center; color:#ffffff !important; border-bottom:1.5px solid rgba(255,255,255,0.18) !important;" title="Total Paid">PAID</th>
           <th rowspan="2" class="ea-num-col super-hdr-divider" style="background:var(--admin-header-bg, #0f172a) !important; text-align:center; color:#ffffff !important; border-right:2px solid rgba(255,255,255,0.22) !important; border-bottom:1.5px solid rgba(255,255,255,0.18) !important;" title="Remaining Debt">DEBT</th>
-          <th rowspan="2" class="ea-audit-col" style="background:var(--admin-header-bg, #0f172a) !important; text-align:left; color:#94a3b8 !important; border-bottom:1.5px solid rgba(255,255,255,0.18) !important;">RECORDED BY</th>
+          <th rowspan="2" class="ea-audit-col" style="background:var(--admin-header-bg, #0f172a) !important; text-align:center; color:#94a3b8 !important; border-bottom:1.5px solid rgba(255,255,255,0.18) !important;">RECORDED BY</th>
         </tr>
       `;
 

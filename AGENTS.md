@@ -158,7 +158,7 @@ TopsCore mengelola 2 institusi pendidikan resmi:
 
 ## 2.1 Admin primary navigation & ABCD System
 The admin navigation uses the **ABCD System** hierarchy with dedicated 4-pillar quadrant colors:
-1. `A — ADMIN` (Attendance, Curriculum, Board, Tutor Desk) — **Electric Pink (`#ff2d87` / `var(--quad-a)`)**
+1. `A — ADMIN` (Allocation, Board, Curriculum, Desk, English Area) — **Electric Pink (`#ff2d87` / `var(--quad-a)`)**
 2. `B — BATCH` (Batches, Rosters, Progress, Student Attendance, Alumni) — **Dark Orange (`#FF8C00` / `var(--grade-d)` / `var(--quad-b)`)**
 3. `C — CLASS` (Active Classes, Learning Sessions, Rosters, Class Tests) — **Electric Lime (`#95ff00` / `var(--grade-b)` / `var(--quad-c)`)**
 4. `D — DATA` (Vocabulary Vault, Item Banks, Modules, System Settings, Audit Logs) — **Tactical Cyan (`#38bdf8` / `var(--primary-tactical)` / `var(--quad-d)`)**

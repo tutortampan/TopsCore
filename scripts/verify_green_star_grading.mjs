@@ -37,9 +37,9 @@ assert(resolveDynamicTier(280, 200, 300).color === TOPSCORE_COLORS.A, "280/300 r
 const validStarHex = TOPSCORE_COLORS.STAR.toLowerCase().startsWith('#c084fc') || TOPSCORE_COLORS.STAR.toLowerCase().startsWith('#ff2d87') || TOPSCORE_COLORS.STAR.toLowerCase().startsWith('#00c000');
 assert(validStarHex, `TOPSCORE_COLORS.STAR has valid color token: ${TOPSCORE_COLORS.STAR}`);
 assert(TOPSCORE_COLORS.A.toLowerCase().startsWith('#00c000'), "TOPSCORE_COLORS.A is #00c000ff");
-assert(TOPSCORE_COLORS.B.toLowerCase().startsWith('#95ff00'), "TOPSCORE_COLORS.B is #95ff00ff (Electric Lime)");
+assert(TOPSCORE_COLORS.B.toLowerCase().startsWith('#70e000'), "TOPSCORE_COLORS.B is #70e000ff (Exact Midpoint Lime)");
 assert(TOPSCORE_COLORS.C === '#FFFF00', "TOPSCORE_COLORS.C is #FFFF00 (Pure Yellow)");
-assert(TOPSCORE_COLORS.D === '#FF8C00', "TOPSCORE_COLORS.D is #FF8C00 (Dark Orange)");
+assert(TOPSCORE_COLORS.D === '#FF8000', "TOPSCORE_COLORS.D is #FF8000 (Exact Midpoint Orange)");
 assert(TOPSCORE_COLORS.E === '#FF0000', "TOPSCORE_COLORS.E is #FF0000 (Pure Red)");
 
 assert(TOPSCORE_COLORS.CORRECT.toLowerCase().startsWith('#00c000'), "TOPSCORE_COLORS.CORRECT is #00c000ff");
@@ -51,16 +51,16 @@ assert(TOPSCORE_COLORS.TEXT_DARK === '#0F172A', "TOPSCORE_COLORS.TEXT_DARK is #0
 
 assert(GRADE_PALETTE['★']?.color === TOPSCORE_COLORS.STAR, "GRADE_PALETTE['★'].color matches TOPSCORE_COLORS.STAR");
 assert(GRADE_PALETTE.A?.color?.toLowerCase().startsWith('#00c000'), "GRADE_PALETTE.A.color is #00c000ff");
-assert(GRADE_PALETTE.B?.color?.toLowerCase().startsWith('#95ff00'), "GRADE_PALETTE.B.color is #95ff00ff");
+assert(GRADE_PALETTE.B?.color?.toLowerCase().startsWith('#70e000'), "GRADE_PALETTE.B.color is #70e000ff");
 assert(GRADE_PALETTE.C?.color === '#FFFF00', "GRADE_PALETTE.C.color is #FFFF00");
-assert(GRADE_PALETTE.D?.color === '#FF8C00', "GRADE_PALETTE.D.color is #FF8C00");
+assert(GRADE_PALETTE.D?.color === '#FF8000', "GRADE_PALETTE.D.color is #FF8000");
 assert(GRADE_PALETTE.E?.color === '#FF0000', "GRADE_PALETTE.E.color is #FF0000");
 
 assert(getGradeColor('★') === TOPSCORE_COLORS.STAR, "getGradeColor('★') returns TOPSCORE_COLORS.STAR");
 assert(getGradeColor('A').toLowerCase().startsWith('#00c000'), "getGradeColor('A') returns #00c000ff");
-assert(getGradeColor('B').toLowerCase().startsWith('#95ff00'), "getGradeColor('B') returns #95ff00ff");
+assert(getGradeColor('B').toLowerCase().startsWith('#70e000'), "getGradeColor('B') returns #70e000ff");
 assert(getGradeColor('C') === '#FFFF00', "getGradeColor('C') returns #FFFF00");
-assert(getGradeColor('D') === '#FF8C00', "getGradeColor('D') returns #FF8C00");
+assert(getGradeColor('D') === '#FF8000', "getGradeColor('D') returns #FF8000");
 assert(getGradeColor('E') === '#FF0000', "getGradeColor('E') returns #FF0000");
 
 assert(getEvaluationColor('correct').toLowerCase().startsWith('#00c000'), "getEvaluationColor('correct') returns #00c000ff");

@@ -14,7 +14,7 @@ import { getSupabase } from '../supabase.js';
 import { getSvgIcon } from '../svg-icons.js';
 import { escapeHtml } from '../app.js?v=20261106_v160';
 import { detectClassDiscipline, calculateGrade, formatGradeBadgeHtml, getDynamicScoreColor, resolveExamSlotFromTest, isManualEvaluationClass } from '../grading.js?v=20261202_v703';
-import { renderSmartStudentName, cleanStudentName } from '../api.js?v=20261125_v688';
+import { renderSmartStudentName, cleanStudentName, autoFitStudentNames } from '../api.js?v=20261125_v688';
 
 let _activeGradebookEditMode = false;
 let _cachedGrades = [];
@@ -540,7 +540,7 @@ export async function renderAcademicGradebook({ container, currentClass, student
         <thead class="datagrid-thead has-super-headers">
           <!-- TIER 1: GROUP SUPER-HEADERS (top:0, height:30px) -->
           <tr class="datagrid-super-header-row" style="position:sticky; top:0; z-index:11; background:var(--admin-header-bg, #0b1120);">
-            <th colspan="2" class="super-hdr super-hdr-divider" style="height:30px; padding:0 8px; font-size:12px; font-weight:800; text-transform:uppercase; letter-spacing:0.4px; color:var(--admin-text-main, #f8fafc); text-align:center; background:var(--admin-header-bg, #0b1120);">
+            <th colspan="3" class="super-hdr super-hdr-divider" style="height:30px; padding:0 8px; font-size:12px; font-weight:800; text-transform:uppercase; letter-spacing:0.4px; color:var(--admin-text-main, #f8fafc); text-align:center; background:var(--admin-header-bg, #0b1120);">
               STUDENTS DATA
             </th>
             ${schema.groups.map(g => {
@@ -559,7 +559,8 @@ export async function renderAcademicGradebook({ container, currentClass, student
           <!-- TIER 2: EXAM SUB-HEADERS (top:30px, height:30px) -->
           <tr class="datagrid-sub-header-row" style="position:sticky; top:30px; z-index:10; background:var(--admin-header-bg, #0f172a);">
             <th rowspan="2" class="datagrid-rowspan-2-header" style="width:56px; min-width:56px; text-align:center; padding:0 4px; font-size:12px; font-weight:700; color:var(--admin-text-main, #f8fafc); background:var(--admin-header-bg, #0f172a); white-space:nowrap;">BATCH</th>
-            <th rowspan="2" class="datagrid-rowspan-2-header super-hdr-divider" style="min-width:240px; text-align:left !important; padding:0 10px; font-size:12px; font-weight:700; color:var(--admin-text-main, #f8fafc); background:var(--admin-header-bg, #0f172a); white-space:nowrap;">STUDENT NAME</th>
+            <th rowspan="2" class="datagrid-rowspan-2-header" style="width:72px; min-width:72px; text-align:center; padding:0 4px; font-size:12px; font-weight:700; color:var(--admin-text-main, #f8fafc); background:var(--admin-header-bg, #0f172a); white-space:nowrap;">NIS</th>
+            <th rowspan="2" class="datagrid-rowspan-2-header super-hdr-divider" style="min-width:240px; text-align:center !important; padding:0 10px; font-size:12px; font-weight:700; color:var(--admin-text-main, #f8fafc); background:var(--admin-header-bg, #0f172a); white-space:nowrap;">STUDENT NAME</th>
 
             ${allCols.map(col => {
               const cSpan = col.min != null ? 3 : 2;
@@ -599,6 +600,9 @@ export async function renderAcademicGradebook({ container, currentClass, student
               <tr data-student-id="${s.id}" style="height:30px; transition:background 0.15s ease;">
                 <td style="text-align:center; padding:0 4px; font-variant-numeric:tabular-nums;">
                   <span style="color:#64748b; font-size:12px; font-weight:500;">${escapeHtml(bName)}</span>
+                </td>
+                <td style="text-align:center; padding:0 4px; font-variant-numeric:tabular-nums;">
+                  <span style="color:${s.nis ? 'var(--clr-text-1)' : 'var(--clr-text-3)'}; font-size:12px; font-weight:${s.nis ? '600' : '400'};">${escapeHtml(s.nis || '—')}</span>
                 </td>
                 <td class="super-hdr-divider" style="text-align:left !important; padding:0 10px !important; font-weight:600; color:var(--admin-text-main, #f8fafc); white-space:nowrap;">
                   ${renderSmartStudentName(s.name, { nickname: s.nickname || '', studentId: s.id })}
@@ -683,6 +687,7 @@ export async function renderAcademicGradebook({ container, currentClass, student
   `;
 
   container.innerHTML = html;
+  autoFitStudentNames(container);
 
   // Bind Inline Auto-Save and Edit Handlers
   setupGradebookInteractions(container, currentClass, batchMap, levelMap, schema);

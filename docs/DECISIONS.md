@@ -2860,3 +2860,19 @@ During a Basic English remedial session, a `Selection` exam (`1BSC-B` / `BASIC_E
   3. **Canonical Resolver**: `resolveMcQuestionSystem(testObj)` returns `'selection'`, `'recognition'`, or `null`.
   4. **Backtrack Lock + Phased Selection (`per_question_seconds > 0`)**:
      - When `Backtrack = Locked` (`exam_no_backtrack = true`), `Previous` and the Question Matrix (`#question-counter`) stay locked, and for phased Selection (`per_question_seconds > 0`), `Next` also remains locked until the current question is answered (Opsi A: unlocks / auto-advances on selection, or advances automatically on timer expiry).
+
+---
+
+## DECISION-097: Table Geometry Parity, Priority Student Name Floor, Cyan Box Sort Highlight & 12-Week Matrices (Supersedes Legacy `▲`/`▼` Sort Icons)
+- **Date**: 2026-12-06
+- **Status**: Approved & Enforced
+- **Supersedes / Overrules**:
+  - Legacy `▲`/`▼`/`⇅` triangle sort-icon indicators inside datagrid headers (previously noted in `DECISION-056`/`DECISION-064` & `ui-invariants.md §4.5`), which altered header text widths and triggered column re-sizing on sort.
+  - Legacy 4-week Step-tabbed English Area layout and 12-week empty-column Batch Attendance layout.
+- **Decisions**:
+  1. **Priority Student Name Column & Minimum-Resize Floor (`AGENTS.md §0.2.8`, `ui-invariants.md §2.8.2`)**: `STUDENT NAME` / `.col-name` columns never shrink below `getMinStudentNameColWidth` (longest legally-abbreviated name via `formatMatrixStudentName`, keeping protected nicknames and >= 1 full non-initial word intact with zero ellipsis).
+  2. **Read-Mode Reference & Edit-Mode Geometry Parity (`ui-invariants.md §4.3`)**: Read Mode is the sole layout reference; Edit Mode preserves identical column widths, alignment, and split layouts (`min-width: 0; appearance: textfield` on inline numeric inputs).
+  3. **Cyan Box Sort Highlight & Zero Sort-Resize (`ui-invariants.md §4.5`)**: Active sorted headers use `.datagrid-sorted-active` (Cyan inset border `#38bdf8` / `#0284c7` on Light) with zero triangle icons; `autoSizeTableColumns` excludes `rows[0]` text length from its cache signature and skips `#class-attendance-grid` tables.
+  4. **English Area (`js/admin/english-area.js` & `js/english-area-store.js`)**: Active CEC Batch tabs in Top Panel + 12-week Monday–Saturday (`79` columns) 3-tier Step-grouped matrix (`1ST STEP`, `2ND STEP`, `3RD STEP`).
+  5. **Batch Student Attendance (`js/admin/class-attendance.js`)**: Opsi 1 — 4-week per-step fit-screen matrix synced to the Sub Panel Step switcher (`1ST STEP` W1–4, `2ND STEP` W5–8, `3RD STEP` W9–12).
+  6. **Vocab 3rd Step Overview (`js/admin/app.js`)**: `W-PTS`, `P-PTS`, and `EXP-1`–`EXP-4` display `Percentage | Point` (bidirectionally editable in Edit Mode for Words & Phrases), with Tier 3 headers displaying `Min% | MaxPts` (`60% | 160`, `60% | 40`, `60% | 200`, `60% | 2000`).

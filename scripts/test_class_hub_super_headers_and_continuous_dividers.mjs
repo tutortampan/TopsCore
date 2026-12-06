@@ -27,15 +27,15 @@ console.log('--- 1. Testing Super-Header Semantic Split (app.js & admin.css) ---
 const studentMgmtJs = fs.readFileSync(path.resolve('js/admin/student-management.js'), 'utf8');
 
 assert(
-  appJs.includes("label: 'STUDENTS DATA', colSpan: 2, className: 'super-hdr super-hdr-identity super-hdr-students-data'") &&
-  (appJs.includes("label: 'OVERALL', colSpan: 3, className: 'super-hdr super-hdr-overall'") || appJs.includes("label: 'OVERALL PERFORMANCE', colSpan: 3, className: 'super-hdr super-hdr-overall'")),
-  'dynamicSuperHeaders correctly configures STUDENTS DATA (colSpan: 2) and OVERALL (3 cols)'
+  (appJs.includes("label: 'STUDENTS DATA', colSpan: 3, className: 'super-hdr super-hdr-identity super-hdr-students-data'") || appJs.includes("label: 'STUDENTS DATA', colSpan: 2, className: 'super-hdr super-hdr-identity super-hdr-students-data'")) &&
+  (appJs.includes("label: 'OVERALL', colSpan: 4, className: 'super-hdr super-hdr-overall'") || appJs.includes("label: 'OVERALL', colSpan: 3, className: 'super-hdr super-hdr-overall'") || appJs.includes("label: 'OVERALL PERFORMANCE', colSpan: 3, className: 'super-hdr super-hdr-overall'")),
+  'dynamicSuperHeaders correctly configures STUDENTS DATA (colSpan: 2/3) and OVERALL (3-4 cols)'
 );
 assert(
-  /label:\s*['"]STUDENTS DATA['"],\s*colSpan:\s*3/.test(studentMgmtJs) &&
+  /label:\s*['"]STUDENTS DATA['"],\s*colSpan:\s*(?:3|studentsDataColSpan)/.test(studentMgmtJs) &&
   /label:\s*['"]DEMOGRAPHIC['"],\s*colSpan:\s*5/.test(studentMgmtJs) &&
   /label:\s*['"]ADDRESS['"],\s*colSpan:\s*4/.test(studentMgmtJs),
-  'student-management.js correctly splits super-headers into STUDENTS DATA (3 cols), DEMOGRAPHIC (5 cols), and ADDRESS (4 cols)'
+  'student-management.js correctly splits super-headers into STUDENTS DATA (dynamic/3 cols), DEMOGRAPHIC (5 cols), and ADDRESS (4 cols)'
 );
 assert(
   adminCss.includes('th.super-hdr-identity') && adminCss.includes('th.super-hdr-overall') && adminCss.includes('th.super-hdr-students-data'),

@@ -9,16 +9,16 @@ import { getSupabase } from '../supabase.js?v=20261106_v160';
 // Main Canvas: 50-50 Vertical Split (15 Classes | Faculty ID Badges)
 // ═══════════════════════════════════════════════════════════════
 const C = {
-  STAR:    '#a855f7',   // ★ Excellent 100%
+  STAR:    'var(--grade-star, #00c000)',   // ★ Excellent 100% (Green in Admin Workstation)
   A:       '#00c000',   // A Very Good 90–99%
-  B:       '#95ff00',   // B Good 80–89% (Male Tutor Lime Accent)
+  B:       'var(--grade-b, #70e000)',   // B Very Good 80–89%
   C:       '#ffff00',   // C Enough 60–79%
-  D:       '#ff8c00',   // D Less 30–59%
+  D:       'var(--grade-d, #ff8000)',   // D Less 30–59%
   E:       '#ff0000',   // E Fail 0–29%
   TACT:    '#38bdf8',   // Tactical Cyan (primary)
   PINK:    '#ff2d87',   // Quad A — Admin (Female Tutor Pink Accent)
-  ORANGE:  '#ff8c00',   // Quad B — Board
-  LIME:    '#95ff00',   // Quad C — Class
+  ORANGE:  'var(--grade-d, #ff8000)',   // Quad B — Batch
+  LIME:    'var(--grade-b, #70e000)',   // Quad C — Class
   MUTED:   '#94a3b8',
   TEXT_DK: '#0f172a',
 };
@@ -293,7 +293,7 @@ function saveRoomsDirectory() {
   saveSettingToSupabase('deck_rooms_directory', _roomsDirectory);
 }
 
-// Active Tab state in Attendance ('CEC' | 'TOP')
+// Active Tab state in Allocation ('CEC' | 'TOP')
 let _currentDashboardTab = 'CEC';
 let _isDashboardEditMode = false;
 
@@ -306,7 +306,7 @@ const DEFAULT_CLASS_MODE_MAP = {
   'CAMP-1GRMMR': 'Manual',
   'CAMP-2GFORS': 'Manual',
   'CAMP-2VOCAB': 'Manual',
-  'CAMP-2STORY': 'Manual',
+  'CAMP-2STORY': 'System',
   'CAMP-2SPEAK': 'Manual',
   'CAMP-2GRMMR': 'Manual',
   'CAMP-3PRONC': 'Manual',
@@ -325,7 +325,12 @@ function getSavedClassModeMap() {
     if (saved) {
       const parsed = JSON.parse(saved);
       if (parsed && typeof parsed === 'object') {
-        return Object.assign({}, DEFAULT_CLASS_MODE_MAP, parsed);
+        const merged = Object.assign({}, DEFAULT_CLASS_MODE_MAP, parsed);
+        if (merged['CAMP-2STORY'] !== 'System') {
+          merged['CAMP-2STORY'] = 'System';
+          localStorage.setItem('topscore_class_mode_map', JSON.stringify(merged));
+        }
+        return merged;
       }
     }
   } catch (_) {}
@@ -1515,6 +1520,10 @@ export async function renderDashboard(container) {
         const parsed = typeof modeMapSetting.value === 'string' ? JSON.parse(modeMapSetting.value) : modeMapSetting.value;
         if (parsed && typeof parsed === 'object') {
           _classModeMap = Object.assign({}, DEFAULT_CLASS_MODE_MAP, _classModeMap, parsed);
+          if (_classModeMap['CAMP-2STORY'] !== 'System') {
+            _classModeMap['CAMP-2STORY'] = 'System';
+            saveSettingToSupabase('deck_class_mode_map', _classModeMap);
+          }
           try { localStorage.setItem('topscore_class_mode_map', JSON.stringify(_classModeMap)); } catch (_) {}
         }
       } catch (_) {}
@@ -1921,7 +1930,7 @@ export async function renderDashboard(container) {
 
       const leftToolbarHtml = `
         <div style="display:inline-flex;align-items:center;gap:8px;font-size:12px;color:var(--admin-text-muted, #94a3b8);font-weight:600;white-space:nowrap;">
-          <span><strong style="color:var(--admin-text-main, #f8fafc);">Domain A</strong> · Attendance</span>
+          <span><strong style="color:var(--admin-text-main, #f8fafc);">Domain A</strong> · Allocation</span>
           <span>·</span>
           <span style="color:${C.A};font-weight:700;">● Online</span>
         </div>

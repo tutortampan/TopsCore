@@ -156,7 +156,7 @@ export async function renderClassesHub(area) {
         name: 'Speaking',
         badge: 'Oral Performance & Speech',
         icon: 'mic',
-        color: '#95ff00',
+        color: 'var(--grade-b, #70e000)',
         description: 'Speech fluency, audio dialogue turn-taking, and pronunciation evaluation.',
         levels: ['2nd Level', 'Intermediate Speech'],
         skus: ['CAMP-2SPEAK', 'EVNK-SPEAK', 'SHRT-SPEAK', 'TPTC-SPEAK'],
@@ -168,11 +168,11 @@ export async function renderClassesHub(area) {
         name: 'Storytelling',
         badge: 'Narrative & Comprehension',
         icon: 'film',
-        color: '#FF8C00',
+        color: 'var(--grade-d, #ff8000)',
         description: 'Story comprehension, audio narrative retelling, and contextual expression.',
-        levels: ['1st Level', 'Narrative Performance'],
-        skus: ['CAMP-1STORY', 'EVNK-STORY', 'SHRT-STORY', 'TPTC-STORY'],
-        exclusiveModules: ['Monologue'],
+        levels: ['1st Level', '2nd Level', '3rd Level', 'Narrative Performance'],
+        skus: ['CAMP-1STORY', 'CAMP-2STORY', 'CAMP-3STORY', 'EVNK-STORY', 'SHRT-STORY', 'TPTC-STORY'],
+        exclusiveModules: ['Monologue', 'Dialogue'],
         dataSourceLabel: 'Item Bank (Story Audio & Scripts)'
       },
       {
@@ -341,10 +341,9 @@ export async function renderClassesHub(area) {
 
       const searchedClasses = filterClassesList(tenantClasses, searchQuery);
 
-      const getSortIcon = (key) => {
+      const getSortClass = (key) => {
         const cur = window._classesHubSort || { key: 'level', asc: true };
-        if (cur.key !== key) return '';
-        return cur.asc ? '<span style="color:var(--primary-tactical, #38bdf8);margin-left:4px;font-size:12px;">▲</span>' : '<span style="color:var(--primary-tactical, #38bdf8);margin-left:4px;font-size:12px;">▼</span>';
+        return cur.key === key ? ' datagrid-sorted-active' : '';
       };
 
       const sortClassList = (list) => {
@@ -859,20 +858,20 @@ export async function renderClassesHub(area) {
                   <th colspan="1" class="super-hdr" style="background:var(--admin-header-bg, #0b1120) !important; color:#95ff00 !important; font-size:12px; font-weight:800; text-align:center; padding:0 6px; height:30px; line-height:30px;">STS</th>
                 </tr>
                 <tr class="datagrid-sub-header-row" style="height:30px;">
-                  ${showProgramCol ? `<th class="col-fit" style="text-align:left; padding:0 8px; cursor:pointer; background:var(--admin-header-bg, #0b1120) !important; color:#ffffff !important; font-weight:700; font-size:12px; height:30px; line-height:30px; white-space:nowrap;" onclick="window.sortClassesHub('program')" title="Sort by Program">PROGRAM ${getSortIcon('program')}</th>` : ''}
-                  ${showLevelCol ? `<th class="col-fit" style="text-align:center; padding:0 6px; cursor:pointer; background:var(--admin-header-bg, #0b1120) !important; color:#ffffff !important; font-weight:700; font-size:12px; height:30px; line-height:30px; white-space:nowrap;" onclick="window.sortClassesHub('level')" title="Sort by Level">LVL ${getSortIcon('level')}</th>` : ''}
-                  <th class="col-fit" style="text-align:left !important; padding:0 8px; cursor:pointer; background:var(--admin-header-bg, #0b1120) !important; color:#ffffff !important; font-weight:700; font-size:12px; height:30px; line-height:30px; white-space:nowrap;" onclick="window.sortClassesHub('code')" title="Sort by Code">CODE ${getSortIcon('code')}</th>
-                  <th class="super-hdr-divider" style="text-align:left; padding:0 8px; cursor:pointer; background:var(--admin-header-bg, #0b1120) !important; color:#ffffff !important; font-weight:700; font-size:12px; height:30px; line-height:30px; white-space:nowrap;" onclick="window.sortClassesHub('name')" title="Sort by Class Name">CLASS NAME ${getSortIcon('name')}</th>
-                  <th class="col-fit" style="text-align:center; padding:0 6px; cursor:pointer; background:var(--admin-header-bg, #0b1120) !important; color:#e2e8f0 !important; font-weight:700; font-size:12px; height:30px; line-height:30px; white-space:nowrap;" onclick="window.sortClassesHub('students')" title="Sort by Active Students">ACTIVE ${getSortIcon('students')}</th>
+                  ${showProgramCol ? `<th class="col-fit${getSortClass('program')}" style="text-align:center; padding:0 8px; cursor:pointer; background:var(--admin-header-bg, #0b1120) !important; color:#ffffff !important; font-weight:700; font-size:12px; height:30px; line-height:30px; white-space:nowrap;" onclick="window.sortClassesHub('program')" title="Sort by Program">PROGRAM</th>` : ''}
+                  ${showLevelCol ? `<th class="col-fit${getSortClass('level')}" style="text-align:center; padding:0 6px; cursor:pointer; background:var(--admin-header-bg, #0b1120) !important; color:#ffffff !important; font-weight:700; font-size:12px; height:30px; line-height:30px; white-space:nowrap;" onclick="window.sortClassesHub('level')" title="Sort by Level">LVL</th>` : ''}
+                  <th class="col-fit${getSortClass('code')}" style="text-align:center !important; padding:0 8px; cursor:pointer; background:var(--admin-header-bg, #0b1120) !important; color:#ffffff !important; font-weight:700; font-size:12px; height:30px; line-height:30px; white-space:nowrap;" onclick="window.sortClassesHub('code')" title="Sort by Code">CODE</th>
+                  <th class="super-hdr-divider${getSortClass('name')}" style="text-align:center; padding:0 8px; cursor:pointer; background:var(--admin-header-bg, #0b1120) !important; color:#ffffff !important; font-weight:700; font-size:12px; height:30px; line-height:30px; white-space:nowrap;" onclick="window.sortClassesHub('name')" title="Sort by Class Name">CLASS NAME</th>
+                  <th class="col-fit${getSortClass('students')}" style="text-align:center; padding:0 6px; cursor:pointer; background:var(--admin-header-bg, #0b1120) !important; color:#e2e8f0 !important; font-weight:700; font-size:12px; height:30px; line-height:30px; white-space:nowrap;" onclick="window.sortClassesHub('students')" title="Sort by Active Students">ACTIVE</th>
                   <th class="col-fit" style="text-align:center; padding:0 6px; background:var(--admin-header-bg, #0b1120) !important; color:#e2e8f0 !important; font-weight:700; font-size:12px; height:30px; line-height:30px; white-space:nowrap;" title="Inactive Students in Active Batches">INACT</th>
                   <th class="super-hdr-divider col-fit" style="text-align:center; padding:0 6px; background:var(--admin-header-bg, #0b1120) !important; color:#e2e8f0 !important; font-weight:700; font-size:12px; height:30px; line-height:30px; white-space:nowrap;" title="Total Students in Active Batches">TOT</th>
                   <th class="col-fit" style="text-align:center; padding:0 8px; background:var(--admin-header-bg, #0b1120) !important; color:#38bdf8 !important; font-weight:700; font-size:12px; height:30px; line-height:30px; white-space:nowrap;">MODE</th>
                   <th class="col-fit" style="text-align:center; padding:0 8px; background:var(--admin-header-bg, #0b1120) !important; color:#38bdf8 !important; font-weight:700; font-size:12px; height:30px; line-height:30px; white-space:nowrap;">ENGINE / SOURCE</th>
                   <th class="col-fit" style="text-align:center; padding:0 8px; background:var(--admin-header-bg, #0b1120) !important; color:#38bdf8 !important; font-weight:700; font-size:12px; height:30px; line-height:30px; white-space:nowrap;">SCHEDULE</th>
-                  <th class="super-hdr-divider" style="text-align:left !important; padding:0 8px; background:var(--admin-header-bg, #0b1120) !important; color:#38bdf8 !important; font-weight:700; font-size:12px; height:30px; line-height:30px; white-space:nowrap;">TARGET BENCHMARK</th>
-                  <th class="col-fit" style="text-align:center; padding:0 6px; cursor:pointer; background:var(--admin-header-bg, #0b1120) !important; color:#ff8c00 !important; font-weight:700; font-size:12px; height:30px; line-height:30px; white-space:nowrap;" onclick="window.sortClassesHub('task')" title="Sort by Task Passing Rate">TASK ${getSortIcon('task')}</th>
-                  <th class="super-hdr-divider col-fit" style="text-align:center; padding:0 6px; cursor:pointer; background:var(--admin-header-bg, #0b1120) !important; color:#ff8c00 !important; font-weight:700; font-size:12px; height:30px; line-height:30px; white-space:nowrap;" onclick="window.sortClassesHub('exam')" title="Sort by Exam Passing Rate">EXAM ${getSortIcon('exam')}</th>
-                  <th class="col-fit" style="text-align:center; padding:0 6px; cursor:pointer; background:var(--admin-header-bg, #0b1120) !important; color:#95ff00 !important; font-weight:700; font-size:12px; height:30px; line-height:30px; white-space:nowrap;" onclick="window.sortClassesHub('status')" title="Sort by Status">STS ${getSortIcon('status')}</th>
+                  <th class="super-hdr-divider" style="text-align:center !important; padding:0 8px; background:var(--admin-header-bg, #0b1120) !important; color:#38bdf8 !important; font-weight:700; font-size:12px; height:30px; line-height:30px; white-space:nowrap;">TARGET BENCHMARK</th>
+                  <th class="col-fit${getSortClass('task')}" style="text-align:center; padding:0 6px; cursor:pointer; background:var(--admin-header-bg, #0b1120) !important; color:#ff8c00 !important; font-weight:700; font-size:12px; height:30px; line-height:30px; white-space:nowrap;" onclick="window.sortClassesHub('task')" title="Sort by Task Passing Rate">TASK</th>
+                  <th class="super-hdr-divider col-fit${getSortClass('exam')}" style="text-align:center; padding:0 6px; cursor:pointer; background:var(--admin-header-bg, #0b1120) !important; color:#ff8c00 !important; font-weight:700; font-size:12px; height:30px; line-height:30px; white-space:nowrap;" onclick="window.sortClassesHub('exam')" title="Sort by Exam Passing Rate">EXAM</th>
+                  <th class="col-fit${getSortClass('status')}" style="text-align:center; padding:0 6px; cursor:pointer; background:var(--admin-header-bg, #0b1120) !important; color:#95ff00 !important; font-weight:700; font-size:12px; height:30px; line-height:30px; white-space:nowrap;" onclick="window.sortClassesHub('status')" title="Sort by Status">STS</th>
                 </tr>
               </thead>
               <tbody id="classes-hub-tbody">

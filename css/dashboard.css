@@ -3211,8 +3211,8 @@ body.dashboard-page .class-deck-box.active .class-deck-progress {
   justify-content: flex-start !important;
   text-align: left !important;
   border-bottom: 1.5px solid rgba(255, 255, 255, 0.16) !important;
-  border-left: 4px solid #95ff00 !important;
-  background: linear-gradient(90deg, rgba(149, 255, 0, 0.38) 0%, rgba(149, 255, 0, 0.12) 55%, rgba(15, 23, 42, 0.95) 100%) !important;
+  border-left: 4px solid var(--quad-c, #70e000) !important;
+  background: linear-gradient(90deg, rgba(var(--grade-b-rgb, 112, 224, 0), 0.38) 0%, rgba(var(--grade-b-rgb, 112, 224, 0), 0.12) 55%, rgba(15, 23, 42, 0.95) 100%) !important;
   width: 100% !important;
 }
 
@@ -4507,8 +4507,8 @@ body.dashboard-page .completed-summary-val {
 
 .gender-card-icon.symbol-male,
 .gender-btn-icon.symbol-male {
-  color: #95ff00;
-  filter: drop-shadow(0 0 10px rgba(149, 255, 0, 0.5));
+  color: var(--grade-b, #70e000);
+  filter: drop-shadow(0 0 10px rgba(var(--grade-b-rgb, 112, 224, 0), 0.5));
 }
 
 .gender-card-icon.symbol-female,
@@ -4539,13 +4539,13 @@ body.dashboard-page .completed-summary-val {
   right: 8px;
   font-size: 14px;
   font-weight: var(--fw-title);
-  color: #95ff00;
+  color: var(--grade-b, #70e000);
   display: none;
 }
 
 #opt-gender-male .gender-card-checkmark,
 #opt-gender-male .gender-btn-checkmark {
-  color: #95ff00;
+  color: var(--grade-b, #70e000);
 }
 
 #opt-gender-female .gender-card-checkmark,
@@ -6314,13 +6314,32 @@ body.dashboard-page .next-test-card {
   overflow: hidden !important;
 }
 
+body.dashboard-page .next-test-card.is-story {
+  border-color: rgba(149, 255, 0, 0.35) !important;
+}
+body.dashboard-page .next-test-card.is-basic {
+  border-color: rgba(255, 140, 0, 0.35) !important;
+}
+body.dashboard-page .next-test-card.is-manual {
+  border-color: rgba(148, 163, 184, 0.35) !important;
+}
+body.dashboard-page .next-test-card.is-locked {
+  border-color: rgba(255, 0, 0, 0.4) !important;
+}
+body.dashboard-page .next-test-card.is-unlocked {
+  border-color: rgba(0, 192, 0, 0.45) !important;
+}
+body.dashboard-page .next-test-card.is-remedial {
+  border-color: rgba(255, 255, 0, 0.45) !important;
+}
+
 /* Next Test Card Horizontal Split Architecture (SSOT) */
 body.dashboard-page .next-test-header-bar {
   width: 100% !important;
   display: flex !important;
   flex-direction: column !important;
   justify-content: center !important;
-  padding: 8px 10px !important; /* Strict 10px side padding */
+  padding: 10px !important; /* Strict 10px Card Internal Padding */
   border-bottom: 1px solid rgba(255, 255, 255, 0.1) !important; /* Neutral crisp horizontal divider */
   background: rgba(255, 255, 255, 0.02) !important;
   box-sizing: border-box !important;
@@ -6331,22 +6350,35 @@ body.dashboard-page .next-test-header-bar .next-test-title-wrap {
   width: 100% !important;
   min-width: 0 !important;
   display: flex !important;
-  flex-direction: column !important; /* 2 baris seperti semula: Baris 1 Kode Tugas, Baris 2 Topik */
-  align-items: flex-start !important;
-  justify-content: center !important;
-  gap: 2px !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 10px !important;
   overflow: hidden !important;
 }
+
+body.dashboard-page .next-test-type-tag {
+  font-family: var(--font-sans, 'Inter', sans-serif) !important;
+  font-size: 12px !important;
+  font-weight: var(--fw-title) !important;
+  letter-spacing: 0.04em !important;
+  text-transform: uppercase !important;
+  flex-shrink: 0 !important;
+  line-height: 1 !important;
+}
+body.dashboard-page .next-test-type-tag.is-task { color: var(--primary-tactical, #38bdf8) !important; }
+body.dashboard-page .next-test-type-tag.is-exam { color: var(--quad-a, #ff2d87) !important; }
+body.dashboard-page .next-test-type-tag.is-story { color: var(--grade-b, #95ff00) !important; }
+body.dashboard-page .next-test-type-tag.is-manual { color: #94a3b8 !important; }
 
 body.dashboard-page .next-test-header-bar .next-test-primary-name {
   font-family: var(--font-sans, 'Inter', sans-serif) !important;
   font-size: 14px !important;
-  font-weight: var(--fw-strong) !important;
+  font-weight: var(--fw-title) !important;
   color: #ffffff !important;
   line-height: 1.25 !important;
-  white-space: nowrap !important;
-  overflow: hidden !important;
-  text-overflow: ellipsis !important;
+  white-space: normal !important;
+  word-break: break-word !important;
   width: 100% !important;
   text-align: left !important;
 }
@@ -6354,12 +6386,11 @@ body.dashboard-page .next-test-header-bar .next-test-primary-name {
 body.dashboard-page .next-test-header-bar .next-test-topic-name {
   font-family: var(--font-sans, 'Inter', sans-serif) !important;
   font-size: 12px !important;
-  font-weight: var(--fw-body) !important;
-  color: #cbd5e1 !important; /* High contrast bright slate */
+  font-weight: var(--fw-strong) !important;
+  color: var(--primary-tactical, #38bdf8) !important; /* Tactical Blue SSOT (§5.4) */
   line-height: 1.25 !important;
-  white-space: nowrap !important;
-  overflow: hidden !important;
-  text-overflow: ellipsis !important;
+  white-space: normal !important;
+  word-break: break-word !important;
   width: 100% !important;
   text-align: left !important;
 }
@@ -6384,7 +6415,7 @@ body.dashboard-page .next-test-col-left {
   justify-content: center !important;
   align-items: flex-start !important;
   text-align: left !important;
-  padding: 8px 10px !important; /* Strict 10px Card Internal Padding */
+  padding: 10px !important; /* Strict 10px Card Internal Padding */
   gap: 0 !important;
   box-sizing: border-box !important;
 }
@@ -6510,12 +6541,11 @@ body.dashboard-page .next-test-title-wrap .next-asm-title,
 body.dashboard-page .next-test-primary-name {
   font-family: var(--font-sans, 'Inter', sans-serif) !important;
   font-size: 14px !important;
-  font-weight: var(--fw-strong) !important;
+  font-weight: var(--fw-title) !important;
   color: #ffffff !important;
   line-height: 1.25 !important;
-  white-space: nowrap !important;
-  overflow: hidden !important;
-  text-overflow: ellipsis !important;
+  white-space: normal !important;
+  word-break: break-word !important;
   text-align: left !important;
   align-self: flex-start !important;
   width: 100% !important;
@@ -6524,12 +6554,11 @@ body.dashboard-page .next-test-primary-name {
 body.dashboard-page .next-test-topic-name {
   font-family: var(--font-sans, 'Inter', sans-serif) !important;
   font-size: 12px !important;
-  font-weight: var(--fw-body) !important;
-  color: #cbd5e1 !important; /* High contrast bright slate */
+  font-weight: var(--fw-strong) !important;
+  color: var(--primary-tactical, #38bdf8) !important; /* Tactical Blue SSOT (§5.4) */
   line-height: 1.25 !important;
-  white-space: nowrap !important;
-  overflow: hidden !important;
-  text-overflow: ellipsis !important;
+  white-space: normal !important;
+  word-break: break-word !important;
   text-align: left !important;
   align-self: flex-start !important;
   width: 100% !important;
@@ -6584,7 +6613,7 @@ body.dashboard-page .next-test-col-right .is-exam-remedial {
   border: 1.5px solid #38bdf8 !important;
   background: var(--primary-tactical, #38bdf8) !important;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35) !important;
-  color: #ffffff !important;
+  color: #0f172a !important;
 }
 
 body.dashboard-page .next-test-col-right .hero-btn-label {
@@ -6610,7 +6639,7 @@ body.dashboard-page .next-test-col-right .is-exam-play {
   background: var(--grade-a, #00c000) !important;
   border: 1.5px solid var(--grade-a, #00c000) !important;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35) !important;
-  color: #ffffff !important;
+  color: #0f172a !important;
   cursor: pointer !important;
 }
 
@@ -6848,13 +6877,13 @@ body.dashboard-page .task-grades-subrow {
   flex-wrap: nowrap !important; /* zero wrap agar satu baris */
   overflow: hidden !important;
 }
-/* comp-label WRD/PHR — 3-huruf, lebar tetap 26px agar kotak-kotak nilai sejajar presisi */
+/* comp-label WRD/PHR — 3-huruf, lebar tetap 32px agar tidak menabrak kotak pertama */
 body.dashboard-page .comp-label,
 body.dashboard-page .rainbow-pass-label {
   display: inline-block !important;
-  width: 26px !important;
-  min-width: 26px !important;
-  max-width: 26px !important;
+  width: 32px !important;
+  min-width: 32px !important;
+  max-width: 32px !important;
   font-size: 12px !important;
   flex-shrink: 0 !important;
   line-height: 1 !important;

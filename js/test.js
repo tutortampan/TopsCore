@@ -4,7 +4,7 @@ import { generateAvatarDataUri } from './utils/avatar-engine.js?v=20261106_v160'
  * Extracted from test.html
  */
 
-import { startTest, submitTest, getServerTimeWita, checkAndTriggerLevelUp, getSecuritySettings, renderSmartStudentName, fetchClassTestSettings, isCecVocabularyTest, isVocabularyTest, isSelectionExam, isRecognitionVocabTest, resolveMcQuestionSystem, resolveActiveTestSession, hydrateMissingMcOptions } from './api.js?v=20261127_v689';
+import { startTest, submitTest, getServerTimeWita, checkAndTriggerLevelUp, getSecuritySettings, renderSmartStudentName, fetchClassTestSettings, isVocabularyTest, isSelectionExam, isRecognitionVocabTest, resolveActiveTestSession, hydrateMissingMcOptions } from './api.js?v=20261127_v689';
     import { requireStudentSession, setStudentSession } from './session.js?v=20261106_v160';
     import { showToast, showLoading, hideLoading, formatTime, escapeHtml, escHtml } from './app.js?v=20261106_v160';
     import { startCountdown, isExpired } from './timer.js?v=20261106_v160';
@@ -2951,6 +2951,8 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
       }
       if (testData?.answer_type === 'description' || testData?.module === 'description' || testData?.module_type === 'POINT_AND_SPEAK' || snap?.module === 'description' || snap?.answer_type === 'description' || (testData?.title && testData.title.includes('Tell Me What You See'))) {
         answerType = 'description';
+      } else if (testData?.answer_type === 'monologue' || testData?.module === 'monologue' || testData?.module_type === 'STORYTELLING' || snap?.module === 'monologue' || snap?.answer_type === 'monologue') {
+        answerType = 'monologue';
       } else if (isSelectionExam(testData)) {
         answerType = 'selection';
       } else if (isStrictRemedialMode() && isRecognitionVocabTest(testData) && effectiveSessMode) {
@@ -3053,6 +3055,11 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
         displayCategory = answerType === 'description' ? 'Description' : 'Selection';
         displayTopic = snap?.topic || row?.topic_snapshot || 'General';
         displayType = snap?.word_type || row?.word_type_snapshot || (answerType === 'description' ? 'Point & Speak' : 'MCQ');
+      } else if (answerType === 'monologue') {
+        displayTheme = snap?.theme || testData?.payload?.theme || 'Storytelling';
+        displayCategory = 'Monologue';
+        displayTopic = snap?.topic || row?.topic_snapshot || testData?.payload?.topic || 'Guided Practice';
+        displayType = snap?.stage_label || snap?.word_type || row?.word_type_snapshot || `Step ${idx + 1} of ${allAnswerRows.length}`;
       }
 
       const savedAnswer = answeredMap[row.id] || '';
@@ -3208,7 +3215,7 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
         `;
         main.appendChild(questionBox);
 
-        if (answerType === 'speech_to_text' || answerType === 'spoken') {
+        if (answerType === 'speech_to_text' || answerType === 'spoken' || answerType === 'monologue') {
           // 3. Speaking Answer Transcript Box (Flex 3: Matches questionBox 1:1)
           answerArea = document.createElement('div');
           answerArea.id = 'speech-answer-container';
@@ -3233,7 +3240,11 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
           controlArea.style.cssText = 'width:100% !important; max-width:440px !important; flex:3 1 0 !important; min-height:70px !important; margin:0 auto !important; padding:6px 20px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; background:linear-gradient(180deg, rgba(15, 23, 42, 0.65) 0%, rgba(10, 16, 30, 0.85) 100%); border:1px solid rgba(255, 255, 255, 0.08); border-radius:14px; box-shadow:0 8px 24px rgba(0, 0, 0, 0.35); backdrop-filter:blur(14px); box-sizing:border-box; position:relative;';
           main.appendChild(controlArea);
 
-          renderSpeech(answerArea, controlArea, row, savedAnswer, snap);
+          if (answerType === 'monologue') {
+            renderMonologue(answerArea, controlArea, row, savedAnswer, snap, idx);
+          } else {
+            renderSpeech(answerArea, controlArea, row, savedAnswer, snap);
+          }
         } else {
           // Place Prev / Answered / Next bar below the question box and above the options/chips
           if (parkedBottomBar) {
@@ -4602,6 +4613,163 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
 
             statusEl.innerHTML = `● ${escapeHtml(msg || 'Retry')}`;
             if (speechWordCounter) statusEl.appendChild(speechWordCounter);
+            statusEl.style.color = 'var(--grade-e)';
+            micHelp.textContent = 'Tap to Retry';
+            showToast(msg, 'warning');
+          }
+        });
+        currentActiveSpeechSession.start();
+      });
+    }
+
+    function renderMonologue(area, controlArea, row, savedAnswer, snap = {}, questionIdx = 0) {
+      const minWords = Number(snap?.min_words || 6);
+      const topRow = document.createElement('div');
+      topRow.style.cssText = 'display:flex; justify-content:space-between; align-items:center; width:100%; flex-shrink:0;';
+      const langSelect = createSpeechFlagToggle();
+      const statusEl = document.createElement('div');
+      statusEl.style.cssText = 'font-weight:700; font-size:12px; color:#94a3b8; display:flex; align-items:center; gap:8px;';
+      statusEl.textContent = savedAnswer ? '● Recorded' : '● Ready';
+      if (savedAnswer) statusEl.style.color = 'var(--clr-success)';
+      topRow.appendChild(langSelect);
+      topRow.appendChild(statusEl);
+      controlArea.appendChild(topRow);
+
+      const transcriptBox = document.createElement('div');
+      transcriptBox.id = `speech-transcript-${row.id}`;
+      transcriptBox.style.cssText = 'flex:1; display:flex; align-items:center; justify-content:center; font-size:16px; font-weight:700; color:#000000 !important; text-align:center; width:100%; word-break:break-word; overflow-y:auto; line-height:1.35; text-shadow:none !important; font-family:\'Inter\',sans-serif; margin:auto; padding:4px;';
+      if (savedAnswer) transcriptBox.textContent = savedAnswer;
+      else transcriptBox.innerHTML = '<span style="color:#94a3b8; font-style:italic; font-size:14px;">Tap Record below and tell this part of your story...</span>';
+      area.appendChild(transcriptBox);
+
+      const areaFooter = document.createElement('div');
+      areaFooter.style.cssText = 'display:flex; align-items:center; justify-content:space-between; width:100%; gap:8px; margin-top:4px; flex-shrink:0;';
+
+      const wordCounter = document.createElement('div');
+      wordCounter.className = 'phrase-word-counter';
+      wordCounter.style.cssText = 'font-size:12px; font-weight:700; color:#475569; display:inline-flex; align-items:center; gap:5px; padding:2px 8px; border-radius:6px; background:#f1f5f9; border:1px solid #cbd5e1;';
+      const updateWordCounter = (val) => {
+        const words = (val || '').trim().split(/\s+/).filter(Boolean).length;
+        const isDone = words >= minWords;
+        wordCounter.innerHTML = `<span style="color:${isDone ? 'var(--clr-success)' : 'var(--primary-tactical, #38bdf8)'}; font-weight:800;">${words}</span> / ${minWords}+ words`;
+      };
+      updateWordCounter(savedAnswer || '');
+
+      const clearBtn = document.createElement('button');
+      clearBtn.type = 'button';
+      clearBtn.textContent = 'Clear';
+      clearBtn.style.cssText = 'font-size:12px; font-weight:700; color:#ef4444; background:#fee2e2; border:1px solid #fca5a5; border-radius:6px; padding:2px 10px; cursor:pointer;';
+      clearBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        abortActiveSpeechSession();
+        answeredMap[row.id] = '';
+        transcriptBox.innerHTML = '<span style="color:#94a3b8; font-style:italic; font-size:14px;">Tap Record below and tell this part of your story...</span>';
+        updateWordCounter('');
+        updateActiveChipOnly(row.id, '');
+        statusEl.textContent = '● Ready';
+        statusEl.style.color = '#94a3b8';
+        persistLocalBuffer();
+        scheduleDebouncedAutoSave(row.id, '', 400);
+      });
+
+      areaFooter.appendChild(wordCounter);
+      areaFooter.appendChild(clearBtn);
+      area.appendChild(areaFooter);
+
+      if (!isSpeechSupported()) {
+        const fallbackInput = document.createElement('textarea');
+        fallbackInput.placeholder = 'Speech unavailable. Type your story answer here...';
+        fallbackInput.value = savedAnswer || '';
+        fallbackInput.style.cssText = 'width:100%; height:100%; border:none; outline:none; resize:none; font-size:16px; font-weight:600; color:#000; background:transparent;';
+        fallbackInput.addEventListener('input', () => {
+          const val = fallbackInput.value.trim();
+          answeredMap[row.id] = val;
+          updateWordCounter(val);
+          updateActiveChipOnly(row.id, val);
+          scheduleDebouncedAutoSave(row.id, val, 600);
+        });
+        transcriptBox.innerHTML = '';
+        transcriptBox.appendChild(fallbackInput);
+        return;
+      }
+
+      const { micBtn, setListening: setSpeechMicListening } = createUnifiedMicControl('Tap to Record');
+      const micHelp = document.createElement('div');
+      micHelp.style.cssText = 'margin-top:4px; font-size:12px; color:#94a3b8; font-weight:700; letter-spacing:0.04em;';
+      micHelp.textContent = `Step ${questionIdx + 1}: Tap to Record`;
+
+      controlArea.appendChild(micBtn);
+      controlArea.appendChild(micHelp);
+
+      let basePrefix = '';
+
+      micBtn.addEventListener('click', () => {
+        if (currentActiveSpeechSession?.isListening()) {
+          micHelp.textContent = 'Stopping...';
+          statusEl.textContent = '● Saving...';
+          currentActiveSpeechSession.stop();
+          return;
+        }
+
+        abortActiveSpeechSession();
+        basePrefix = (answeredMap[row.id] || '').trim();
+        micHelp.textContent = 'Connecting...';
+        statusEl.textContent = '● Connecting mic...';
+        prepareAudioRouteForSpeech();
+
+        currentActiveSpeechSession = createSpeechSession({
+          lang: langSelect.value,
+          continuous: true,
+          onStart() {
+            window._isSpeechRecognitionEngaged = true;
+            setSpeechMicListening(true);
+            statusEl.innerHTML = '● Recording <span class="speech-wave-bars"><span class="speech-wave-bar"></span><span class="speech-wave-bar"></span><span class="speech-wave-bar"></span><span class="speech-wave-bar"></span></span>';
+            statusEl.style.color = '#FF8C00';
+            micHelp.textContent = 'Speak your story... (Tap to stop)';
+            if (!basePrefix) {
+              transcriptBox.innerHTML = '<span style="color:#94a3b8; font-style:italic; font-size:14px;">Listening to your story...</span>';
+            }
+          },
+          onResult(interim) {
+            const combined = [basePrefix, interim].filter(Boolean).join(' ').trim();
+            transcriptBox.textContent = combined;
+            updateWordCounter(combined);
+            if (combined) {
+              answeredMap[row.id] = combined;
+              updateActiveChipOnly(row.id, combined);
+            }
+          },
+          onFinal(transcript) {
+            const combined = [basePrefix, transcript].filter(Boolean).join(' ').trim();
+            transcriptBox.textContent = combined;
+            updateWordCounter(combined);
+            answeredMap[row.id] = combined;
+            updateActiveChipOnly(row.id, combined);
+            persistLocalBuffer();
+            scheduleDebouncedAutoSave(row.id, combined, 600);
+          },
+          onEnd() {
+            window._isSpeechRecognitionEngaged = false;
+            currentActiveSpeechSession = null;
+            setSpeechMicListening(false);
+            const hasAns = !!(answeredMap[row.id] || '').trim();
+            statusEl.innerHTML = hasAns ? '● Recorded' : '● Ready';
+            statusEl.style.color = hasAns ? 'var(--clr-success)' : '#94a3b8';
+            micHelp.textContent = hasAns ? 'Tap to Add More' : `Step ${questionIdx + 1}: Tap to Record`;
+          },
+          onError(msg) {
+            window._isSpeechRecognitionEngaged = false;
+            currentActiveSpeechSession = null;
+            setSpeechMicListening(false);
+            const isNormalStop = !msg || msg.includes('stopped') || msg.includes('aborted');
+            if (isNormalStop) {
+              const hasAns = !!(answeredMap[row.id] || '').trim();
+              statusEl.innerHTML = hasAns ? '● Recorded' : '● Ready';
+              statusEl.style.color = hasAns ? 'var(--clr-success)' : '#94a3b8';
+              micHelp.textContent = `Step ${questionIdx + 1}: Tap to Record`;
+              return;
+            }
+            statusEl.innerHTML = `● ${escapeHtml(msg || 'Retry')}`;
             statusEl.style.color = 'var(--grade-e)';
             micHelp.textContent = 'Tap to Retry';
             showToast(msg, 'warning');

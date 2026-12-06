@@ -1,7 +1,7 @@
 // TOPS CORE — API Module (Stabilized & Synchronized)
 // Centralized server & database interface for TOPS CORE LMS.
 import { getSupabase, SUPABASE_URL, callEdgeFunction, isEdgeFunctionOffline, markEdgeFunctionOffline } from './supabase.js?v=20261106_v160';
-import { evaluateAnswer, calculatePercentage, isPassing, resolveDynamicTier, getDynamicScoreColor, calculateGrade, calculateOverallStudentScore, parseCorrectAnswers, stripHyphens, TOPSCORE_COLORS, getEvaluationColor, GRADE_PALETTE, INSTITUTION_GRADING_SCALES, getGradeColor, getGradeColorByScore, getInvertedGradeColor, getScoreColor, getGradeSymbol, getGradeTheme, formatGradeBadgeHtml, isExam, isWeeklyExam, isPretest, isVocabQuiz, isNoRepetitionTest, computeMilestoneExamMastery, validateDescriptionSentence, classifyAdjective, ADJECTIVE_CATEGORIES, detectClassDiscipline, isVocabularyClass, resolveTaskRepTargets, resolveTestCapabilities, resolveVocabExamThemeCapacities } from './grading.js?v=20261202_v703';
+import { evaluateAnswer, evaluateMonologueAttempt, calculatePercentage, isPassing, resolveDynamicTier, getDynamicScoreColor, calculateGrade, applyRemedialPenalty, calculateOverallStudentScore, parseCorrectAnswers, stripHyphens, TOPSCORE_COLORS, getEvaluationColor, GRADE_PALETTE, INSTITUTION_GRADING_SCALES, getGradeColor, getGradeColorByScore, getInvertedGradeColor, getScoreColor, getGradeSymbol, getGradeTheme, formatGradeBadgeHtml, isExam, isWeeklyExam, isPretest, isVocabQuiz, isNoRepetitionTest, computeMilestoneExamMastery, validateDescriptionSentence, classifyAdjective, ADJECTIVE_CATEGORIES, detectClassDiscipline, isVocabularyClass, resolveTaskRepTargets, resolveTestCapabilities, resolveVocabExamThemeCapacities } from './grading.js?v=20261202_v703';
 import { stripHonorific, getStudentInitial } from './utils/avatar-engine.js?v=20261106_v160';
 import { escapeHtml, escHtml, showToast } from './app.js?v=20261106_v160';
 import { syncToSheets } from './sheets-sync.js?v=20261205_v299';
@@ -356,7 +356,7 @@ function ensureSmartStudentNameStyle() {
   style.id = 'smart-student-name-style';
   style.textContent = `.smart-student-name{display:inline-block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom;}`
     + `.student-nickname-hl{color:var(--primary-tactical,#38bdf8);font-weight:800;}`
-    + `body.theme-light .student-nickname-hl,body.admin-body[data-theme="light"] .student-nickname-hl{color:#1e3a8a;font-weight:800;}`
+    + `body.theme-light .student-nickname-hl,body.admin-body[data-theme="light"] .student-nickname-hl{color:#0369a1;font-weight:800;}`
     + `.smart-student-name.is-nick-editable{cursor:pointer;}`
     + `.smart-student-name.is-nick-editable:hover{text-decoration:underline dotted rgba(56,189,248,0.65);text-underline-offset:3px;}`
     + `@media (max-width:768px){td.td-student-name .smart-student-name{max-width:148px;}}`;
@@ -426,7 +426,7 @@ export function autoFitStudentNames(root = typeof document !== 'undefined' ? doc
     }
 
     if (el.clientWidth < 40) return;
-    const parentCell = el.closest ? el.closest('td, th') : null;
+    const parentCell = el.closest ? el.closest('.student-cell-view, td, th') : null;
     const isOverflowing = () => el.scrollWidth > el.clientWidth || (parentCell && parentCell.scrollWidth > parentCell.clientWidth);
     const mobileCapNeeded = isMobileViewport && Boolean(parentCell) && fullWithNick.length > 17;
     if (!mobileCapNeeded && !isOverflowing()) return;
@@ -709,9 +709,61 @@ const MOCK_STUDENTS = [
   { id: '55555555-5555-5555-5555-555555555555', institution_id: '11111111-1111-1111-1111-111111111111', program_id: '22222222-2222-2222-2222-222222222222', batch_id: 'bbbbbbbb-1111-1111-1111-111111111111', name: 'John Doe', gender: 'male', is_active: true, pin_hash: '03ac674216f3e15c761ee1a5e255f067953623c8b388b4459e13f978d7c846f4' }
 ];
 
+function _sha256Fallback(ascii) {
+  const utf8 = unescape(encodeURIComponent(String(ascii)));
+  const K = [
+    0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
+    0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
+    0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
+    0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
+    0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
+    0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+    0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
+    0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2
+  ];
+  let H = [0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19];
+  const bytes = [];
+  for (let i = 0; i < utf8.length; i++) bytes.push(utf8.charCodeAt(i));
+  const bitLen = bytes.length * 8;
+  bytes.push(0x80);
+  while ((bytes.length % 64) !== 56) bytes.push(0);
+  const hi = Math.floor(bitLen / 0x100000000);
+  const lo = bitLen >>> 0;
+  bytes.push((hi >>> 24) & 0xff, (hi >>> 16) & 0xff, (hi >>> 8) & 0xff, hi & 0xff);
+  bytes.push((lo >>> 24) & 0xff, (lo >>> 16) & 0xff, (lo >>> 8) & 0xff, lo & 0xff);
+  const rotr = (n, x) => (x >>> n) | (x << (32 - n));
+  for (let i = 0; i < bytes.length; i += 64) {
+    const W = new Array(64);
+    for (let t = 0; t < 16; t++) {
+      W[t] = (bytes[i + t * 4] << 24) | (bytes[i + t * 4 + 1] << 16) | (bytes[i + t * 4 + 2] << 8) | bytes[i + t * 4 + 3];
+    }
+    for (let t = 16; t < 64; t++) {
+      const s0 = rotr(7, W[t - 15]) ^ rotr(18, W[t - 15]) ^ (W[t - 15] >>> 3);
+      const s1 = rotr(17, W[t - 2]) ^ rotr(19, W[t - 2]) ^ (W[t - 2] >>> 10);
+      W[t] = (W[t - 16] + s0 + W[t - 7] + s1) | 0;
+    }
+    let [a, b, c, d, e, f, g, h] = H;
+    for (let t = 0; t < 64; t++) {
+      const S1 = rotr(6, e) ^ rotr(11, e) ^ rotr(25, e);
+      const ch = (e & f) ^ ((~e) & g);
+      const temp1 = (h + S1 + ch + K[t] + W[t]) | 0;
+      const S0 = rotr(2, a) ^ rotr(13, a) ^ rotr(22, a);
+      const maj = (a & b) ^ (a & c) ^ (b & c);
+      const temp2 = (S0 + maj) | 0;
+      h = g; g = f; f = e; e = (d + temp1) | 0;
+      d = c; c = b; b = a; a = (temp1 + temp2) | 0;
+    }
+    H = [(H[0] + a) | 0, (H[1] + b) | 0, (H[2] + c) | 0, (H[3] + d) | 0, (H[4] + e) | 0, (H[5] + f) | 0, (H[6] + g) | 0, (H[7] + h) | 0];
+  }
+  return H.map(x => (x >>> 0).toString(16).padStart(8, '0')).join('');
+}
+
 export async function sha256(str) {
-  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
-  return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+  if (typeof globalThis !== 'undefined' && globalThis.crypto?.subtle?.digest) {
+    const buf = await globalThis.crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+    return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+  }
+  return _sha256Fallback(str);
 }
 
 function isPlaceholderUrl() {
@@ -2513,12 +2565,16 @@ export async function startTest(studentId, testId, section = '') {
   // Formal Exam determination & schedule mode (Must be evaluated at root of startTest so both new & resumed attempts can access)
   const isExamSubtype = (asmData.test_subtype || '').toUpperCase().includes('TEST') || (asmData.test_subtype || '').toUpperCase().includes('EXAM');
   const isExamShell = (asmData.shell_code || '').toUpperCase().endsWith('-TEST') || (asmData.shell_code || '').toUpperCase().endsWith('-EXAM');
-  const isExamTitle = ((asmData.title || '').toLowerCase().includes('test') || (asmData.title || '').toLowerCase().includes('exam')) && !(asmData.title || '').toLowerCase().includes('task');
+  const isExamTitle = ((asmData.title || '').toLowerCase().includes('test') || (asmData.title || '').toLowerCase().includes('exam')) && !(asmData.title || '').toLowerCase().includes('task') && !(asmData.title || '').toLowerCase().includes('drill');
   const isFormalExam = ((asmData.test_type || '').toLowerCase() === 'exam' || isExamSubtype || isExamShell || isExamTitle) &&
                        !(asmData.shell_code || '').toUpperCase().includes('-TASK') &&
+                       !(asmData.shell_code || '').toUpperCase().includes('-DRILL') &&
                        !(asmData.test_subtype || '').toUpperCase().includes('TASK') &&
+                       !(asmData.test_subtype || '').toUpperCase().includes('DRILL') &&
                        !(asmData.title || '').toLowerCase().includes('task') &&
+                       !(asmData.title || '').toLowerCase().includes('drill') &&
                        !(asmData.test_type || '').toLowerCase().includes('task') &&
+                       !(asmData.test_type || '').toLowerCase().includes('drill') &&
     !(asmData.test_type || '').toLowerCase().includes('quiz');
   const isFlexible = (asmData.schedule_mode || asmData.payload?.schedule_mode) === 'flexible';
 
@@ -2918,21 +2974,16 @@ export async function startTest(studentId, testId, section = '') {
   }
   } // End if (!attempt && !isAlumniStudent)
 
-  // Enforce strict session lock on ALL formal exams (both new & resumed attempts, and even for Alumni or missing test_session)
+  // Enforce strict session lock on ALL formal exams, EXCEPT voluntary self-retake for students who already passed (>= minPass)
+  let isSelfRetakeBypass = false;
   const isStandaloneExamExemptOuter = isPretest(asmData) || isVocabQuiz(asmData) || asmData.payload?.is_standalone_tryout === true;
   if (isFormalExam && !isStandaloneExamExemptOuter) {
     const liveSess = resolveActiveTestSession(asmData, studentId);
     const isSessOpen = liveSess && (liveSess.status === 'UNLOCKED' || liveSess.status === 'REMEDIAL') && (!liveSess.auto_close_at || new Date(liveSess.auto_close_at) > new Date());
     const allowedIds = Array.isArray(liveSess?.allowed_student_ids) ? liveSess.allowed_student_ids : [];
     const isWhitelisted = isSessOpen && (allowedIds.length === 0 || allowedIds.includes(studentId));
-    if (!isWhitelisted) {
-      const lockErr = new Error('This exam session has not been opened by the Tutor or has already closed. Access is locked.');
-      lockErr.code = 'SESSION_LOCKED';
-      lockErr.status = 403;
-      throw lockErr;
-    }
 
-    if (liveSess?.status === 'REMEDIAL' && !attempt) {
+    if (!isWhitelisted || liveSess?.status === 'REMEDIAL') {
       const { data: remHistory } = await sb.from('attempts')
         .select('id, status, is_passed, effective_score, percentage, is_remedial, is_remedial_unlocked, total_questions, correct_count, score, forgiven_reason, submitted_at, created_at')
         .eq('student_id', studentId)
@@ -2942,24 +2993,31 @@ export async function startTest(studentId, testId, section = '') {
         .limit(20);
       const minPass = Number(asmData.minimum_required_score) || Number(asmData.payload?.min_score) || 60;
       const alreadyPassed = hasStudentAlreadyPassedForRemedial(remHistory || [], asmData, section, minPass);
+
       if (alreadyPassed) {
-        const passErr = new Error('You have already passed this exam. Remedial mode is only for students who have not passed yet.');
-        passErr.code = 'ALREADY_PASSED';
-        passErr.status = 403;
-        throw passErr;
-      }
-      const cooldown = getRemedialCooldownStatus(remHistory || [], testId, minPass);
-      if (cooldown.inCooldown) {
-        const cdErr = new Error(`Remedial cooldown active after 3 failed attempts. Please wait ${cooldown.remainingMinutes} minute(s) before trying again.`);
-        cdErr.code = 'REMEDIAL_COOLDOWN';
-        cdErr.status = 429;
-        throw cdErr;
+        isSelfRetakeBypass = true;
+      } else {
+        if (!isWhitelisted) {
+          const lockErr = new Error('This exam session has not been opened by the Tutor or has already closed. Access is locked.');
+          lockErr.code = 'SESSION_LOCKED';
+          lockErr.status = 403;
+          throw lockErr;
+        }
+        if (liveSess?.status === 'REMEDIAL' && !attempt) {
+          const cooldown = getRemedialCooldownStatus(remHistory || [], testId, minPass);
+          if (cooldown.inCooldown) {
+            const cdErr = new Error(`Remedial cooldown active after 3 failed attempts. Please wait ${cooldown.remainingMinutes} minute(s) before trying again.`);
+            cdErr.code = 'REMEDIAL_COOLDOWN';
+            cdErr.status = 429;
+            throw cdErr;
+          }
+        }
       }
     }
   }
 
   const resolvedSessForMode = resolveActiveTestSession(asmData, studentId);
-  const isRemedialSessionMode = resolvedSessForMode?.status === 'REMEDIAL' || resolvedSessForMode?.is_remedial === true;
+  const isRemedialSessionMode = !isSelfRetakeBypass && (resolvedSessForMode?.status === 'REMEDIAL' || resolvedSessForMode?.is_remedial === true);
   const isStrictCecVocabRemedial = Boolean(
     isRemedialSessionMode &&
     isCecVocabularyTest(asmData)
@@ -3046,7 +3104,7 @@ export async function startTest(studentId, testId, section = '') {
       .or('is_remedial_unlocked.eq.true,is_remedial.eq.true')
       .limit(1);
 
-    const isRemedialSession = Boolean(
+    const isRemedialSession = !isSelfRetakeBypass && Boolean(
       activeSession?.status === 'REMEDIAL' ||
       activeSession?.is_remedial ||
       (Array.isArray(activeSession?.remedial_student_ids) && activeSession.remedial_student_ids.includes(studentId)) ||
@@ -3101,6 +3159,9 @@ export async function startTest(studentId, testId, section = '') {
       section_id: sq.test_section || 'default',
       target_demonstrative: sq.target_demonstrative || null,
       module: sq.module || test.payload?.module || (test.module_type === 'POINT_AND_SPEAK' ? 'description' : null),
+      stage_label: sq.stage_label || null,
+      min_words: sq.min_words || null,
+      expected_keywords: sq.expected_keywords || null,
       dynamic_type: sq.dynamic_type || null,
       is_bonus_round: Boolean(sq.is_bonus_round),
       fixed_option_order: Boolean(sq.fixed_option_order)
@@ -3352,12 +3413,16 @@ export async function submitTest(attemptId, answersMap, options = {}) {
     if (tMeta) {
       const isExSub = (tMeta.test_subtype || '').toUpperCase().includes('TEST') || (tMeta.test_subtype || '').toUpperCase().includes('EXAM');
       const isExSh = (tMeta.shell_code || '').toUpperCase().endsWith('-TEST') || (tMeta.shell_code || '').toUpperCase().endsWith('-EXAM');
-      const isExTtl = ((tMeta.title || '').toLowerCase().includes('test') || (tMeta.title || '').toLowerCase().includes('exam')) && !(tMeta.title || '').toLowerCase().includes('task');
+      const isExTtl = ((tMeta.title || '').toLowerCase().includes('test') || (tMeta.title || '').toLowerCase().includes('exam')) && !(tMeta.title || '').toLowerCase().includes('task') && !(tMeta.title || '').toLowerCase().includes('drill');
       const isFormal = ((tMeta.test_type || '').toLowerCase() === 'exam' || isExSub || isExSh || isExTtl) &&
         !(tMeta.shell_code || '').toUpperCase().includes('-TASK') &&
+        !(tMeta.shell_code || '').toUpperCase().includes('-DRILL') &&
         !(tMeta.test_subtype || '').toUpperCase().includes('TASK') &&
+        !(tMeta.test_subtype || '').toUpperCase().includes('DRILL') &&
         !(tMeta.title || '').toLowerCase().includes('task') &&
+        !(tMeta.title || '').toLowerCase().includes('drill') &&
         !(tMeta.test_type || '').toLowerCase().includes('task') &&
+        !(tMeta.test_type || '').toLowerCase().includes('drill') &&
         !(tMeta.test_type || '').toLowerCase().includes('quiz') &&
         !isPretest(tMeta) && !isVocabQuiz(tMeta) && tMeta.payload?.is_standalone_tryout !== true;
       const liveSess = resolveActiveTestSession(tMeta, attMeta?.student_id || null);
@@ -3401,16 +3466,22 @@ export async function submitTest(attemptId, answersMap, options = {}) {
     // Server-authoritative fallback via PostgreSQL RPC (strictly server-side scoring & RLS compliance)
     const sb = await getSupabase();
 
-    // Pre-check: If this attempt contains Description module questions, PostgreSQL RPC does not contain
-    // the Royal Order NLP grammar engine. Route directly to authoritative client NLP engine.
+    // Pre-check: If this attempt contains Description or Storytelling Monologue questions,
+    // PostgreSQL RPC does not contain the NLP grammar/narrative engines. Route directly to authoritative client engine.
     let isDescriptionAttempt = Boolean(options?.isDescription);
+    let isMonologueAttempt = Boolean(options?.isMonologue);
+    const checkSnapType = (rowObj, typeName) => {
+      const snap = typeof rowObj?.question_snapshot === 'string'
+        ? (() => { try { return JSON.parse(rowObj.question_snapshot || '{}'); } catch { return {}; } })()
+        : (rowObj?.question_snapshot || {});
+      return snap?.answer_type === typeName ||
+        String(rowObj?.question_type_snapshot || '').toLowerCase() === typeName ||
+        snap?.module === typeName;
+    };
+
     if (options?.isDescription === undefined && providedRows) {
-      isDescriptionAttempt = providedRows.some(r => {
-        const snap = typeof r?.question_snapshot === 'string'
-          ? (() => { try { return JSON.parse(r.question_snapshot || '{}'); } catch { return {}; } })()
-          : (r?.question_snapshot || {});
-        return snap?.answer_type === 'description' || r?.question_type_snapshot === 'Description' || snap?.module === 'description';
-      });
+      isDescriptionAttempt = providedRows.some(r => checkSnapType(r, 'description'));
+      isMonologueAttempt = providedRows.some(r => checkSnapType(r, 'monologue'));
     } else if (options?.isDescription === undefined) {
       try {
         const { data: sampleRow } = await sb.from('attempt_answers')
@@ -3418,17 +3489,13 @@ export async function submitTest(attemptId, answersMap, options = {}) {
           .eq('attempt_id', attemptId)
           .limit(1);
         if (sampleRow && sampleRow[0]) {
-          const snap = typeof sampleRow[0].question_snapshot === 'string'
-            ? JSON.parse(sampleRow[0].question_snapshot || '{}')
-            : (sampleRow[0].question_snapshot || {});
-          if (snap?.answer_type === 'description' || sampleRow[0].question_type_snapshot === 'Description' || snap?.module === 'description') {
-            isDescriptionAttempt = true;
-          }
+          if (checkSnapType(sampleRow[0], 'description')) isDescriptionAttempt = true;
+          if (checkSnapType(sampleRow[0], 'monologue')) isMonologueAttempt = true;
         }
       } catch (_) {}
     }
 
-    if (!isDescriptionAttempt && !options?.forceFailZero) {
+    if (!isDescriptionAttempt && !isMonologueAttempt && !options?.forceFailZero) {
       try {
         const { data: rpcData, error: rpcErr } = await sb.rpc('emergency_submit_attempt', {
           p_attempt_id: attemptId,
@@ -3467,6 +3534,7 @@ export async function submitTest(attemptId, answersMap, options = {}) {
       let correctCount = 0;
       const totalQuestions = scoredRows.length || 0;
       const clientUpdatePromises = [];
+      const monologueEntries = [];
       const nowIso = new Date().toISOString();
 
       for (const row of attemptAnswers) {
@@ -3479,25 +3547,61 @@ export async function submitTest(attemptId, answersMap, options = {}) {
           : (row.question_snapshot || {});
         const qType = snap?.answer_type || row.question_type_snapshot || 'written';
         const targetDemo = snap?.target_demonstrative || row.accepted_answers_snapshot || row.correct_answer_snapshot;
-        const evalRes = evaluateAnswer(studentAns, targetDemo, qType);
+        const evalRes = evaluateAnswer(studentAns, targetDemo, qType, snap);
         const score = evalRes.score || (evalRes.is_correct ? 1 : 0);
         totalPoints += score;
-        if (score >= 1) correctCount++;
+        if (qType === 'monologue' ? Boolean(evalRes.is_correct) : (score >= 1)) correctCount++;
+
+        if (qType === 'monologue') {
+          isMonologueAttempt = true;
+          monologueEntries.push({
+            rowId: row.id,
+            question_text: snap?.question_text || snap?.questionText || '',
+            student_answer: studentAns,
+            snap,
+            evalRes
+          });
+        }
 
         clientUpdatePromises.push(sb.from('attempt_answers').update({
           student_answer: studentAns,
           score: score,
-          is_correct: score >= 1,
-          evaluation_result: score >= 1 ? 'correct' : (score > 0 ? 'minor' : 'incorrect'),
+          is_correct: qType === 'monologue' ? Boolean(evalRes.is_correct) : (score >= 1),
+          evaluation_result: evalRes.result === 'correct' ? 'correct' : (score > 0 ? 'minor' : 'incorrect'),
+          ...(qType === 'monologue' ? {
+            similarity_score: evalRes.score,
+            accepted_answers_snapshot: JSON.stringify({
+              monologue_question_eval: evalRes
+            })
+          } : {}),
           updated_at: nowIso
         }).eq('id', row.id));
       }
+
+      let holisticMonologue = null;
+      if (isMonologueAttempt && monologueEntries.length > 0 && !options?.forceFailZero) {
+        holisticMonologue = evaluateMonologueAttempt(monologueEntries);
+      }
+
       if (clientUpdatePromises.length > 0) {
         await Promise.all(clientUpdatePromises);
       }
 
+      if (holisticMonologue && monologueEntries.length > 0) {
+        const firstEntry = monologueEntries[0];
+        await sb.from('attempt_answers').update({
+          accepted_answers_snapshot: JSON.stringify({
+            monologue_question_eval: firstEntry.evalRes,
+            monologue_holistic: holisticMonologue
+          }),
+          updated_at: nowIso
+        }).eq('id', firstEntry.rowId);
+      }
+
       const forceZero = Boolean(options?.forceFailZero);
-      const pct = forceZero ? 0 : (totalQuestions > 0 ? Math.round((totalPoints / totalQuestions) * 10000) / 100 : 0);
+      const pct = forceZero
+        ? 0
+        : (holisticMonologue ? holisticMonologue.final_score : (totalQuestions > 0 ? Math.round((totalPoints / totalQuestions) * 10000) / 100 : 0));
       let passThresholdSnapshot = 60;
       if (attempt?.test_id) {
         try {
@@ -3506,12 +3610,11 @@ export async function submitTest(attemptId, answersMap, options = {}) {
           passThresholdSnapshot = Number(tMeta?.minimum_required_score) || Number(tMeta?.payload?.min_score) || (isExMeta ? 60 : 50);
         } catch (_) {}
       }
-      let effectiveScore = pct;
-      if (attempt?.is_remedial_unlocked && !forceZero) {
-        effectiveScore = Math.min(pct, passThresholdSnapshot);
-      }
-      const isPassedSnapshot = forceZero ? false : (effectiveScore >= passThresholdSnapshot);
-      const grade = (attempt?.is_remedial_unlocked && !forceZero && isPassedSnapshot) ? 'R' : getGrade(effectiveScore);
+      const isRemAttempt = Boolean(attempt?.is_remedial_unlocked && !forceZero);
+      const remRes = applyRemedialPenalty(pct, isRemAttempt, { passThreshold: passThresholdSnapshot });
+      const effectiveScore = forceZero ? 0 : remRes.finalPct;
+      const isPassedSnapshot = forceZero ? false : remRes.isPassed;
+      const grade = calculateGrade(effectiveScore, { passThreshold: passThresholdSnapshot });
 
       const attUpdateFields = {
         status: targetStatus,
@@ -3654,8 +3757,9 @@ export async function submitTest(attemptId, answersMap, options = {}) {
       if (needsRescore && totalQ > 0) {
         const pct = Math.round((newScore / totalQ) * 10000) / 100;
         const remCap = Number(currentAtt?.pass_threshold_snapshot) || Number(result?.pass_threshold_snapshot) || 60;
-        const effScore = currentAtt?.is_remedial_unlocked ? Math.min(pct, remCap) : pct;
-        const grade = (currentAtt?.is_remedial_unlocked && effScore >= remCap) ? 'R' : getGrade(effScore);
+        const remRes = applyRemedialPenalty(pct, Boolean(currentAtt?.is_remedial_unlocked), { passThreshold: remCap });
+        const effScore = remRes.finalPct;
+        const grade = remRes.grade;
         const { data: fixedAtt } = await sb.from('attempts').update({
           score: newScore,
           correct_count: newCorrect,
@@ -3672,7 +3776,7 @@ export async function submitTest(attemptId, answersMap, options = {}) {
     }
   }
 
-  // Authoritative Remedial Sync (Caps score at class passing threshold & sets Grade R on pass)
+  // Authoritative Remedial Sync (-20% penalty on remedial attempts, dynamic grade)
   try {
     const sb = await getSupabase();
     const att = (result && result.percentage != null && result.is_remedial_unlocked !== undefined && result.pass_threshold_snapshot != null)
@@ -3681,8 +3785,9 @@ export async function submitTest(attemptId, answersMap, options = {}) {
     if (att && att.is_remedial_unlocked) {
       const remCap = Number(att.pass_threshold_snapshot) || 60;
       const rawPct = parseFloat(att.percentage || 0);
-      const effPct = Math.min(rawPct, remCap);
-      const remGrade = effPct >= remCap ? 'R' : calculateGrade(effPct);
+      const remRes = applyRemedialPenalty(rawPct, true, { passThreshold: remCap });
+      const effPct = remRes.finalPct;
+      const remGrade = remRes.grade;
       if (parseFloat(att.effective_score ?? -1) !== effPct || att.grade !== remGrade) {
         await sb.from('attempts')
           .update({
@@ -6395,10 +6500,10 @@ export async function upsertDynamicTestShell(config) {
     : (levelNum === 0 ? `${themeCode}` : `${themeCode}`);
 
   const code = (isUnified || levelNum === 2 || levelNum === 0)
-    ? (isTest ? `${progCode}-${classShort}-${codeThemeExam}-EXAM` : `${progCode}-${classShort}-${codeThemeTopic}-TASK`)
+    ? (isTest ? `${progCode}-${classShort}-${codeThemeExam}-EXAM` : `${progCode}-${classShort}-${codeThemeTopic}-DRILL`)
     : (isPhrase
-        ? (isTest ? `${progCode}-${classShort}-${codeThemeExam}-PHRASES-EXAM` : `${progCode}-${classShort}-${codeThemeTopic}-PHRASES-TASK`)
-        : (isTest ? `${progCode}-${classShort}-${codeThemeExam}-WORDS-EXAM` : `${progCode}-${classShort}-${codeThemeTopic}-WORDS-TASK`));
+        ? (isTest ? `${progCode}-${classShort}-${codeThemeExam}-PHRASES-EXAM` : `${progCode}-${classShort}-${codeThemeTopic}-PHRASES-DRILL`)
+        : (isTest ? `${progCode}-${classShort}-${codeThemeExam}-WORDS-EXAM` : `${progCode}-${classShort}-${codeThemeTopic}-WORDS-DRILL`));
 
   // Standardized Test Name (SSOT AGENTS.md § 2.6 / DECISION-077):
   // Formula: [LEVEL_ORDINAL] [CLASS_NAME] [TASK/EXAM] [CODE] - [TOPIC/THEME_NAME]
@@ -7741,12 +7846,6 @@ export function isRecognitionVocabTest(testObj) {
   return answerType === 'selection' || answerType === 'recognition' || answerType === 'multiple_choice';
 }
 
-export function resolveMcQuestionSystem(testObj) {
-  if (isSelectionExam(testObj)) return 'selection';
-  if (isRecognitionVocabTest(testObj) || isVocabularyTest(testObj)) return 'recognition';
-  return null;
-}
-
 /**
  * Check if a test belongs to CEC Vocabulary (initial scope for strict take-home remedial).
  */
@@ -8465,12 +8564,16 @@ export async function checkStudentTestAccess(studentId, testId, section = '') {
 
   const isExamSubtype = (asm.test_subtype || '').toUpperCase().includes('TEST') || (asm.test_subtype || '').toUpperCase().includes('EXAM');
   const isExamShell = (asm.shell_code || '').toUpperCase().endsWith('-TEST') || (asm.shell_code || '').toUpperCase().endsWith('-EXAM');
-  const isExamTitle = ((asm.title || '').toLowerCase().includes('test') || (asm.title || '').toLowerCase().includes('exam')) && !(asm.title || '').toLowerCase().includes('task');
+  const isExamTitle = ((asm.title || '').toLowerCase().includes('test') || (asm.title || '').toLowerCase().includes('exam')) && !(asm.title || '').toLowerCase().includes('task') && !(asm.title || '').toLowerCase().includes('drill');
   const isFormalExam = ((asm.test_type || '').toLowerCase() === 'exam' || isExamSubtype || isExamShell || isExamTitle) &&
                        !(asm.shell_code || '').toUpperCase().includes('-TASK') &&
+                       !(asm.shell_code || '').toUpperCase().includes('-DRILL') &&
                        !(asm.test_subtype || '').toUpperCase().includes('TASK') &&
+                       !(asm.test_subtype || '').toUpperCase().includes('DRILL') &&
                        !(asm.title || '').toLowerCase().includes('task') &&
+                       !(asm.title || '').toLowerCase().includes('drill') &&
                        !(asm.test_type || '').toLowerCase().includes('task') &&
+                       !(asm.test_type || '').toLowerCase().includes('drill') &&
     !(asm.test_type || '').toLowerCase().includes('quiz');
 
   if (!isFormalExam || isPretest(asm) || isVocabQuiz(asm) || asm.payload?.is_standalone_tryout === true) {
@@ -8478,6 +8581,23 @@ export async function checkStudentTestAccess(studentId, testId, section = '') {
   }
 
   const session = resolveActiveTestSession(asm, studentId);
+
+  // Passed Exam Self-Retake Invariant: Once a student passes an Exam (>= minPass),
+  // it remains permanently unlocked for voluntary self-retake regardless of session lock/remedial state.
+  if (!session || session.status !== 'UNLOCKED' || (session.auto_close_at && new Date(session.auto_close_at) <= new Date())) {
+    const { data: passHistory } = await sb.from('attempts')
+      .select('id, status, is_passed, effective_score, percentage, is_remedial, is_remedial_unlocked, total_questions, correct_count, score, forgiven_reason, submitted_at, created_at')
+      .eq('student_id', studentId)
+      .eq('test_id', testId)
+      .neq('status', 'in_progress')
+      .order('submitted_at', { ascending: false })
+      .limit(20);
+    const minPass = Number(asm.minimum_required_score) || Number(asm.payload?.min_score) || 60;
+    if (hasStudentAlreadyPassedForRemedial(passHistory || [], asm, section, minPass)) {
+      return { allowed: true, is_test: true, is_self_retake: true, session };
+    }
+  }
+
   if (!session || (session.status !== 'UNLOCKED' && session.status !== 'REMEDIAL')) {
     return {
       allowed: false,
@@ -8627,8 +8747,9 @@ export async function removeStudentFromTestSession({ testId, studentId, action =
         const rawScore = totalQ > 0 ? (correctCount / totalQ) * 100 : 0;
         const isRem = Boolean(currentSession.is_remedial);
         const remCap = Number(att.pass_threshold_snapshot || currentSession.min_score) || 60;
-        const effectiveScore = isRem ? Math.min(rawScore, remCap) : rawScore;
-        const grade = (isRem && effectiveScore >= remCap) ? 'R' : getGrade(effectiveScore);
+        const remRes = applyRemedialPenalty(rawScore, isRem, { passThreshold: remCap });
+        const effectiveScore = remRes.finalPct;
+        const grade = remRes.grade;
 
         await sb.from('attempts')
           .update({

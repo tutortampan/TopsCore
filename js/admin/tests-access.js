@@ -432,13 +432,18 @@ export function buildClassThemesData(classTests = [], context = {}, selectedBatc
         activeAllocatedMinutes = Number(activeSess.allocated_minutes || 0) || null;
       }
 
-      const tasks = classTests.filter(other => {
+      const allClassTasks = classTests.filter(other => {
         if (other.id === t.id) return false;
         const type = (other.test_type || '').toLowerCase();
         const subtype = (other.test_subtype || '').toUpperCase();
         const shellCode = (other.shell_code || '').toUpperCase();
         return type === 'quiz' || type === 'task' || other.category === 'QUIZ' || other.category === 'TASK' || subtype.includes('QUIZ') || subtype.includes('TASK') || shellCode.includes('-QUIZ') || shellCode.includes('-TASK');
       });
+      const themeMatchedTasks = allClassTasks.filter(other => {
+        const tc = String(other.payload?.theme_code || getTestThemeCode(other) || '').toUpperCase();
+        return tc && tc === String(code).toUpperCase();
+      });
+      const tasks = themeMatchedTasks.length > 0 ? themeMatchedTasks : allClassTasks;
 
       const themeObj = {
         code,
@@ -512,190 +517,6 @@ export function buildClassThemesData(classTests = [], context = {}, selectedBatc
   }
 
   return themesData;
-}
-
-/**
- * Renders Card 1: Regular Class Attendance Session (Golden Standard Harmonious Frame)
- */
-function renderRegularAttendanceCard({
-  className,
-  meetingNum,
-  totalMeetings,
-  isLive,
-  liveCode,
-  activeBatchStudents,
-  presentCount,
-  uncheckedCount,
-  totalDebt
-}) {
-  const borderRgba = 'rgba(255, 255, 255, 0.1)';
-
-  const topBlock = `
-    <div style="display: flex; flex-direction: column; gap: 6px;">
-      <!-- Line 1: Header + Live/Standby Badge -->
-      <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--admin-border-subtle, rgba(255,255,255,0.08)); padding-bottom: 8px; margin-bottom: 2px; line-height: 1.4;">
-        <span style="font-size: 12px; font-weight: 800; color: var(--admin-text-main, #f8fafc); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; letter-spacing: 0.02em;">
-          REGULAR CLASS &bull; ATTENDANCE
-        </span>
-        <div style="display: flex; align-items: center; gap: 6px; flex-shrink: 0;">
-          ${isLive ? `
-            <span style="font-size: 12px; font-weight: 800; padding: 2px 7px; border-radius: 4px; background: rgba(34, 197, 94, 0.12); border: 1px solid rgba(var(--grade-a-rgb, 0, 192, 0), 0.55); color: var(--grade-a, #00c000);">
-              LIVE (ACTIVE)
-            </span>
-          ` : `
-            <span style="font-size: 12px; font-weight: 800; padding: 2px 7px; border-radius: 4px; background: var(--admin-surface-subtle, rgba(255, 255, 255, 0.06)); color: var(--admin-text-muted, #94a3b8); border: 1px solid var(--admin-border-subtle, rgba(255, 255, 255, 0.12));">
-              STANDBY
-            </span>
-          `}
-        </div>
-      </div>
-
-      <!-- Line 2: Class Meeting Title -->
-      <div style="font-size: 12px; font-weight: 600; color: var(--admin-text-muted, #94a3b8); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.3;">
-        ${escapeHtml(className || 'General Class')} &bull; Meeting ${meetingNum} / ${totalMeetings}
-      </div>
-
-      <!-- Line 3: Standard 12px Metadata Box -->
-      <div style="background: var(--admin-surface-subtle, rgba(0, 0, 0, 0.35)); border: 1px solid var(--admin-border-subtle, rgba(255, 255, 255, 0.06)); border-radius: 6px; padding: 8px 10px; display: flex; flex-direction: column; gap: 6px; line-height: 1.5;">
-        <div style="display: flex; justify-content: space-between; align-items: center; font-size: 12px;">
-          <span style="color: var(--admin-text-muted, #94a3b8); font-weight: 500;">Dynamic Code:</span>
-          <span style="color: ${isLive ? 'var(--cyan-adaptive, #38bdf8)' : 'var(--admin-text-muted, #cbd5e1)'}; font-weight: 800; font-family: var(--fm-font-sans, 'Inter', sans-serif); letter-spacing: 0.08em;">${isLive ? liveCode : 'AUTO GENERATE'}</span>
-        </div>
-        <div style="display: flex; justify-content: space-between; align-items: center; font-size: 12px;">
-          <span style="color: var(--admin-text-muted, #94a3b8); font-weight: 500;">Discipline &amp; QRIS:</span>
-          <span style="color: var(--admin-text-main, #ffffff); font-weight: 700;">GPS Active (10m) &bull; Rp ${totalDebt.toLocaleString('id-ID')} Unpaid</span>
-        </div>
-      </div>
-    </div>
-  `;
-
-  let row2Content = '';
-  let row3Content = '';
-
-  if (isLive) {
-    row2Content = `
-      <div style="height:40px;">
-        <button type="button" class="btn btn-wireframe-live-view btn-regular-live-view" title="Regular Class Attendance Session is Live">
-          LIVE ATTENDANCE &bull; ${presentCount} PRESENT (${uncheckedCount} PENDING)
-        </button>
-      </div>
-    `;
-    row3Content = `
-      <div class="card-block-row-buttons" style="display:flex; gap:6px;">
-        <button type="button" class="btn btn-wireframe-beacon btn-toggle-beacon" style="padding:4px 6px;">
-          BEACON: 10m
-        </button>
-        <button type="button" class="btn btn-wireframe-code btn-copy-code" data-code="${liveCode}" style="flex:1; border:1px solid var(--admin-border-subtle, rgba(255,255,255,0.14)); color:var(--admin-text-main, #cbd5e1); background:var(--admin-surface-subtle, rgba(255,255,255,0.04)); font-weight:700; font-size:12px; padding:4px 6px; border-radius:6px; cursor:pointer;" title="Copy 6-character check-in code">
-          CODE: ${liveCode}
-        </button>
-        <button type="button" class="btn btn-wireframe-close btn-close-regular-session" style="padding:4px 6px;" title="Close Active Attendance Session (Auto-Alpha Unchecked)">
-          CLOSE
-        </button>
-      </div>
-    `;
-  } else {
-    row2Content = `
-      <div class="card-block-row-buttons" style="display:flex; gap:10px;">
-        <button type="button" class="btn btn-wireframe-normal btn-start-regular-session" style="height:40px;" title="Start Regular Class Session with Live Attendance">
-          START CLASS (${activeBatchStudents.length} Students)
-        </button>
-      </div>
-    `;
-    row3Content = `
-      <div class="box-wireframe-standby">
-        STANDBY &bull; AWAITING CLASS START
-      </div>
-    `;
-  }
-
-  return `
-    <div class="theme-test-card-frame" style="height:350px !important; min-height:350px !important; max-height:350px !important; flex-shrink:0 !important; padding:0 !important; box-sizing:border-box !important; border:1px solid var(--admin-border-subtle, rgba(255,255,255,0.1)) !important; background:var(--admin-bg-card, #0f172a) !important; border-radius:10px !important; display:flex !important; flex-direction:column !important; justify-content:space-between !important; overflow:visible !important;">
-      <div class="theme-test-card-inner" style="height:100% !important; display:flex !important; flex-direction:column !important; justify-content:space-between !important; background:transparent !important; border:none !important; padding:0 !important; gap:0 !important; overflow:visible !important;">
-        ${topBlock}
-        <div style="padding:0 10px 10px 10px; display:flex; flex-direction:column; gap:10px;">
-          ${row2Content}
-          ${row3Content}
-        </div>
-      </div>
-    </div>
-  `;
-}
-
-/**
- * Renders Lower Table: Real-time Class Roster & Attendance Monitor Table
- */
-function renderClassRosterAttendanceTable(activeBatchStudents, sessionAttendanceMap, activeTheme, context, totalViolationsDebt = 0) {
-  const { allAttempts = [] } = context;
-  const examId = activeTheme?.examTest?.id || activeTheme?.wordsTest?.id;
-
-  const rowsHtml = activeBatchStudents.length === 0
-    ? `<tr><td colspan="5" style="padding:20px; text-align:center; color:#64748b; font-size:12px;">No students enrolled in this batch</td></tr>`
-    : activeBatchStudents.map((student, idx) => {
-        const attStatus = sessionAttendanceMap.get(student.id) || 'UNCHECKED';
-        const isPresent = String(attStatus).startsWith('PRESENT');
-        const isExcused = attStatus === 'EXCUSED';
-        const isSick = attStatus === 'SICK';
-        const isAbsent = attStatus === 'ABSENT';
-
-        const studAttempts = allAttempts.filter(a => a.student_id === student.id && (a.test_id === examId || (activeTheme?.tasks || []).some(t => t.id === a.test_id)));
-        let examScoreStr = 'Not Started';
-        let examScoreColor = '#64748b';
-        if (studAttempts.length > 0) {
-          const bestScore = Math.max(...studAttempts.map(a => Number(a.effective_score ?? a.percentage ?? 0)));
-          examScoreStr = `${bestScore.toFixed(0)}%`;
-          examScoreColor = getGradeColorByScore(bestScore);
-        }
-
-        return `
-          <tr style="border-bottom:1px solid rgba(255,255,255,0.06); transition:background 0.15s ease;" onmouseover="this.style.background='rgba(255,255,255,0.03)'" onmouseout="this.style.background='transparent'">
-            <td style="padding:6px 8px; color:#ffffff; font-weight:700; font-size:12px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" title="${escapeHtml(student.name)}">
-              ${typeof window.renderSmartStudentName === 'function' ? window.renderSmartStudentName(student.name, { nickname: student.nickname || '', studentId: student.id }) : escapeHtml(student.name)}
-            </td>
-            <td style="padding:6px 8px; text-align:center;">
-              <div style="display:inline-flex; gap:4px; align-items:center;">
-                <button type="button" class="btn-roster-att-pill ${isPresent ? 'active-present' : ''}" data-student-id="${student.id}" data-status="PRESENT" style="padding:3px 7px; border-radius:4px; font-size: 12px; font-weight:800; cursor:pointer; border:1px solid ${isPresent ? 'var(--grade-a, #00c000)' : 'rgba(255,255,255,0.15)'}; background:${isPresent ? 'var(--grade-a, #00c000)' : 'transparent'}; color:${isPresent ? '#ffffff' : '#94a3b8'};" title="Mark Present">P</button>
-                <button type="button" class="btn-roster-att-pill ${isExcused ? 'active-excused' : ''}" data-student-id="${student.id}" data-status="EXCUSED" style="padding:3px 7px; border-radius:4px; font-size: 12px; font-weight:800; cursor:pointer; border:1px solid ${isExcused ? '#38bdf8' : 'rgba(255,255,255,0.15)'}; background:${isExcused ? '#38bdf8' : 'transparent'}; color:${isExcused ? '#090d16' : '#94a3b8'};" title="Mark Excused">E</button>
-                <button type="button" class="btn-roster-att-pill ${isSick ? 'active-sick' : ''}" data-student-id="${student.id}" data-status="SICK" style="padding:3px 7px; border-radius:4px; font-size: 12px; font-weight:800; cursor:pointer; border:1px solid ${isSick ? 'var(--grade-d, #ff8c00)' : 'rgba(255,255,255,0.15)'}; background:${isSick ? 'var(--grade-d, #ff8c00)' : 'transparent'}; color:${isSick ? '#ffffff' : '#94a3b8'};" title="Mark Sick">S</button>
-                <button type="button" class="btn-roster-att-pill ${isAbsent ? 'active-absent' : ''}" data-student-id="${student.id}" data-status="ABSENT" style="padding:3px 7px; border-radius:4px; font-size: 12px; font-weight:800; cursor:pointer; border:1px solid ${isAbsent ? 'var(--grade-e, #ff0000)' : 'rgba(255,255,255,0.15)'}; background:${isAbsent ? 'var(--grade-e, #ff0000)' : 'transparent'}; color:${isAbsent ? '#ffffff' : '#94a3b8'};" title="Mark Absent">A</button>
-              </div>
-            </td>
-            <td style="padding:6px 8px; text-align:center; font-weight:800; font-size:12px; color:${examScoreColor}; width:150px;">
-              ${examScoreStr}
-            </td>
-            <td style="padding:6px 8px; text-align:right; font-weight:700; font-size:12px; color:var(--admin-text-main, #cbd5e1); width:140px;">
-              Rp 0
-            </td>
-          </tr>
-        `;
-      }).join('');
-
-  return `
-    <div class="card" style="background: var(--admin-bg-card, #0f172a); border: 1px solid rgba(255,255,255,0.08); border-radius: 8px; padding: 10px; box-sizing: border-box; display: flex; flex-direction: column; flex: 1 1 0; min-height: 0; height: 100%; overflow: hidden;">
-      <div style="font-size: 12px; font-weight: 800; color: #ffffff; margin-bottom: 8px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid rgba(255,255,255,0.06); padding-bottom: 6px; flex-shrink: 0;">
-        <span style="font-size: 12px; font-weight: 800; color: #38bdf8; text-transform: uppercase; letter-spacing: 0.04em;">
-          CLASS ROSTER &bull; LIVE ATTENDANCE MONITOR
-        </span>
-        <span style="font-size: 12px; color: var(--admin-text-muted, #94a3b8); font-weight: 600;">
-          ${activeBatchStudents.length} Students Enrolled
-        </span>
-      </div>
-      <div class="table-wrap analytics-table-wrap" style="flex: 1 1 0 !important; min-height: 0 !important; height: 100% !important; overflow-y: auto !important; position: relative !important; border-radius: 6px;">
-        <table class="table admin-standard-table" style="width: 100%; border-collapse: collapse; font-size: 12px; table-layout: fixed;">
-          <thead>
-            <tr>
-              <th style="width: 220px; padding: 6px 8px; text-align: left; color: var(--admin-text-muted, #94a3b8); position: sticky; top: 0; background: var(--admin-header-bg, #1e293b); z-index: 5;">STUDENT NAME</th>
-              <th style="padding: 6px 8px; text-align: center; color: var(--admin-text-muted, #94a3b8); position: sticky; top: 0; background: var(--admin-header-bg, #1e293b); z-index: 5;">ATTENDANCE STATUS</th>
-              <th style="width: 150px; padding: 6px 8px; text-align: center; color: var(--admin-text-muted, #94a3b8); position: sticky; top: 0; background: var(--admin-header-bg, #1e293b); z-index: 5;">EXAM PROGRESS</th>
-              <th style="width: 140px; padding: 6px 8px; text-align: right; color: var(--admin-text-muted, #94a3b8); position: sticky; top: 0; background: var(--admin-header-bg, #1e293b); z-index: 5;">DISCIPLINE FINE</th>
-            </tr>
-          </thead>
-          <tbody>
-            ${rowsHtml}
-          </tbody>
-        </table>
-      </div>
-    </div>
-  `;
 }
 
 /**
@@ -4576,16 +4397,15 @@ async function openThemeLiveMonitorModal(container, theme, context) {
       return _liveSortDirection === 'asc' ? cmp : -cmp;
     });
 
-    // Update Header Sort Icons
+    // Update Header Sort Highlight (Cyan Box Highlight via .datagrid-sorted-active)
     modal.querySelectorAll('.sortable-th').forEach(th => {
       const key = th.getAttribute('data-sort-key');
       const icon = th.querySelector('.sort-icon');
+      if (icon) icon.textContent = '';
       if (key === _liveSortKey) {
-        th.classList.add('active-sort');
-        if (icon) icon.textContent = _liveSortDirection === 'asc' ? '▲' : '▼';
+        th.classList.add('active-sort', 'datagrid-sorted-active');
       } else {
-        th.classList.remove('active-sort');
-        if (icon) icon.textContent = '';
+        th.classList.remove('active-sort', 'datagrid-sorted-active');
       }
     });
 

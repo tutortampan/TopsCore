@@ -45,6 +45,17 @@ class ConversationRoomApp {
     this.testTitle = null;
     this.className = null;
     this.lastAttemptId = null;
+    this.topicOptions = [];
+    this.selectedTopicIndex = 0;
+    this.currentQuestionIndex = 0;
+    this.topicLocked = false;
+    this.activeTurnId = null;
+    this.questionTurnCount = 0;
+    this.participants = [];
+    this.poolChannel = null;
+    this.poolMembers = [];
+    this.poolCountdownTimer = null;
+    this.poolAssigned = false;
   }
 
   async init() {
@@ -162,16 +173,54 @@ class ConversationRoomApp {
     if (params.get('role')) this.student.role = params.get('role');
     this.classId = params.get('class_id') || null;
     this.testTitle = params.get('title') ? decodeURIComponent(params.get('title')) : null;
+    this._testMeta = null;
+    this._initMobileTabs();
+  }
+
+  _initMobileTabs() {
+    const tabsWrap = document.getElementById('conv-mobile-tabs');
+    if (!tabsWrap) return;
+    tabsWrap.querySelectorAll('.conv-mobile-tab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const target = btn.getAttribute('data-tab');
+        tabsWrap.querySelectorAll('.conv-mobile-tab').forEach(b => {
+          const isAct = b === btn;
+          b.classList.toggle('active', isAct);
+          b.setAttribute('aria-selected', isAct ? 'true' : 'false');
+        });
+        document.body.classList.toggle('mobile-tab-stream', target === 'stream');
+      });
+    });
   }
 
   async _loadTestDetails() {
     if (!this.testId || !this.sb) return;
     try {
-      const { data: testData } = await this.sb.from('tests')
-        .select('id, title, payload, description, working_duration_minutes, classes(name)')
-        .eq('id', this.testId)
-        .single();
+      let testData = null;
+      const cacheKey = `conv_test_cache_${this.testId}`;
+      try {
+        const raw = sessionStorage.getItem(cacheKey);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && (Date.now() - parsed.ts) < 10 * 60 * 1000 && parsed.data) {
+            testData = parsed.data;
+          }
+        }
+      } catch (_) {}
+
+      if (!testData) {
+        const { data } = await this.sb.from('tests')
+          .select('id, class_id, level_id, shell_code, title, test_type, test_subtype, category, minimum_required_score, payload, description, working_duration_minutes, classes(name)')
+          .eq('id', this.testId)
+          .single();
+        testData = data || null;
+        if (testData) {
+          try { sessionStorage.setItem(cacheKey, JSON.stringify({ ts: Date.now(), data: testData })); } catch (_) {}
+        }
+      }
+
       if (testData) {
+        this._testMeta = testData;
         if (testData.title) this.testTitle = testData.title;
         if (testData.classes?.name) this.className = testData.classes.name;
         if (testData.payload?.topic) this.topicData.title = testData.payload.topic;
@@ -182,10 +231,75 @@ class ConversationRoomApp {
         if (Array.isArray(testData.payload?.target_vocab) && testData.payload.target_vocab.length > 0) {
           this.topicData.targetVocab = testData.payload.target_vocab;
         }
+        if (Array.isArray(testData.payload?.guided_questions) && testData.payload.guided_questions.length > 0) {
+          this.topicData.guidedQuestions = testData.payload.guided_questions;
+        }
+        if (Array.isArray(testData.payload?.topic_options) && testData.payload.topic_options.length > 0) {
+          this.topicOptions = testData.payload.topic_options;
+          this._populateTopicSelectors();
+          this.applySelectedTopic(0, false);
+        }
+        if (testData.payload?.role_a && this.isInitiator) this.student.role = testData.payload.role_a;
+        if (testData.payload?.role_b && !this.isInitiator) this.student.role = testData.payload.role_b;
         this._renderTopicData();
       }
     } catch (e) {
       console.warn('[Room] Could not load test metadata:', e);
+    }
+  }
+
+  _populateTopicSelectors() {
+    const lobbyGroup = document.getElementById('lobby-topic-group');
+    const lobbySel = document.getElementById('input-selected-topic');
+    const roomSel = document.getElementById('room-topic-switcher');
+    const optsHtml = this.topicOptions.map((t, i) => `<option value="${i}">${i + 1}. ${String(t.topic || t.title || 'Topic').replace(/</g, '&lt;')}</option>`).join('');
+    if (lobbyGroup && lobbySel) {
+      lobbyGroup.style.display = 'flex';
+      lobbySel.innerHTML = optsHtml;
+      lobbySel.value = String(this.selectedTopicIndex);
+      lobbySel.onchange = () => {
+        this.applySelectedTopic(Number(lobbySel.value) || 0, false);
+      };
+    }
+    if (roomSel) {
+      roomSel.style.display = 'block';
+      roomSel.innerHTML = optsHtml;
+      roomSel.value = String(this.selectedTopicIndex);
+      roomSel.onchange = () => {
+        this.applySelectedTopic(Number(roomSel.value) || 0, true);
+      };
+    }
+    const titleEl = document.getElementById('conv-topic-title');
+    if (titleEl && roomSel) titleEl.style.display = 'none';
+    const roleSel = document.getElementById('input-assigned-role');
+    if (roleSel) {
+      roleSel.innerHTML = `
+        <option value="Storyteller A (Questioner)">Role A — Storyteller A (Starts Asking)</option>
+        <option value="Storyteller B (Responder)">Role B — Storyteller B (Starts Answering)</option>
+      `;
+    }
+  }
+
+  applySelectedTopic(index, broadcast = false) {
+    if (!Array.isArray(this.topicOptions) || !this.topicOptions.length) return;
+    const safeIdx = Math.max(0, Math.min(this.topicOptions.length - 1, Number(index) || 0));
+    this.selectedTopicIndex = safeIdx;
+    this.currentQuestionIndex = 0;
+    const chosen = this.topicOptions[safeIdx];
+    if (chosen) {
+      this.topicData.title = chosen.topic || chosen.title || this.topicData.title;
+      if (chosen.description) this.topicData.description = chosen.description;
+      if (Array.isArray(chosen.target_vocab)) this.topicData.targetVocab = chosen.target_vocab;
+      if (Array.isArray(chosen.guided_questions)) this.topicData.guidedQuestions = chosen.guided_questions;
+      if (this.pacing) this.pacing.targetVocab = this.topicData.targetVocab;
+    }
+    const lobbySel = document.getElementById('input-selected-topic');
+    const roomSel = document.getElementById('room-topic-switcher');
+    if (lobbySel) lobbySel.value = String(safeIdx);
+    if (roomSel) roomSel.value = String(safeIdx);
+    this._renderTopicData();
+    if (broadcast) {
+      this._broadcast({ type: 'topic_select', topicIndex: safeIdx });
     }
   }
 
@@ -196,17 +310,447 @@ class ConversationRoomApp {
     const chipsEl = document.getElementById('conv-vocab-chips');
     const brandBadge = document.querySelector('.conv-brand-badge');
 
-    if (titleEl && this.topicData.title) titleEl.textContent = this.topicData.title;
-    if (catEl && this.topicData.category) catEl.textContent = this.topicData.category;
+    const assignedLabel = document.getElementById('conv-assigned-topic-label');
+    const cleanTopic = String(this.topicData.title || '').replace(/^\d+\.\s*/, '').trim();
+    if (titleEl && this.topicData.title) titleEl.textContent = cleanTopic;
+    if (assignedLabel && this.topicData.title) assignedLabel.textContent = cleanTopic;
+    if (catEl) {
+      const rawTheme = String(this._testMeta?.payload?.theme || this.topicData.category || 'General').replace(/\s+theme$/i, '').trim();
+      catEl.textContent = rawTheme;
+    }
     if (descEl && this.topicData.description) descEl.textContent = this.topicData.description;
     if (brandBadge && this.testTitle) brandBadge.textContent = `${this.testTitle} • Dialogue`;
 
     if (chipsEl && Array.isArray(this.topicData.targetVocab)) {
-      chipsEl.innerHTML = this.topicData.targetVocab.map(v => `<span class="conv-vocab-chip">${String(v).replace(/</g, '&lt;').replace(/>/g, '&gt;')}</span>`).join('');
+      const fullVocab = this.topicData.targetVocab;
+      const totalQs = Math.max(1, (this.topicData.guidedQuestions || []).length || 10);
+      const qIdx = Math.max(0, Math.min(totalQs - 1, this.currentQuestionIndex || 0));
+      const perQ = Math.max(4, Math.ceil(fullVocab.length / totalQs));
+      const start = (qIdx * perQ) % Math.max(1, fullVocab.length);
+      let slice = [];
+      for (let i = 0; i < Math.min(perQ, fullVocab.length); i++) {
+        slice.push(fullVocab[(start + i) % fullVocab.length]);
+      }
+      if (slice.length === 0) slice = fullVocab;
+      chipsEl.innerHTML = slice.map(v => `<span class="conv-vocab-chip">${String(v).replace(/</g, '&lt;').replace(/>/g, '&gt;')}</span>`).join('');
+    }
+    const guidelinesEl = document.getElementById('current-stage-guidelines');
+    if (guidelinesEl && Array.isArray(this.topicData.guidedQuestions) && this.topicData.guidedQuestions.length > 0) {
+      const qs = this.topicData.guidedQuestions;
+      const total = qs.length;
+      const safeQIdx = Math.max(0, Math.min(total - 1, this.currentQuestionIndex || 0));
+      this.currentQuestionIndex = safeQIdx;
+
+      const stageBadge = document.getElementById('current-stage-badge');
+      const stageTitle = document.getElementById('current-stage-title');
+      if (stageBadge) stageBadge.style.display = 'none';
+      if (stageTitle) stageTitle.style.display = 'none';
+
+      const endBtn = document.getElementById('btn-end-session');
+      if (endBtn) endBtn.style.display = (this.topicLocked && safeQIdx >= total - 1) ? 'inline-flex' : 'none';
+
+      const qText = String(qs[safeQIdx] || '').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      guidelinesEl.innerHTML = `
+        <li class="conv-single-prompt-item">
+          <div class="conv-single-prompt-text"><strong>${safeQIdx + 1}.</strong> ${qText}</div>
+          <div class="conv-prompt-stepper">
+            <button type="button" id="btn-prev-prompt" class="conv-btn conv-btn-secondary conv-step-btn" ${safeQIdx === 0 ? 'disabled' : ''}>← Prev</button>
+            <span class="conv-prompt-step-count">${safeQIdx + 1} / ${total}</span>
+            <button type="button" id="btn-next-prompt" class="conv-btn conv-btn-secondary conv-step-btn" ${safeQIdx >= total - 1 ? 'disabled' : ''}>Next →</button>
+          </div>
+        </li>
+      `;
+      const prevBtn = document.getElementById('btn-prev-prompt');
+      const nextBtn = document.getElementById('btn-next-prompt');
+      if (prevBtn) prevBtn.onclick = () => this.setQuestionIndex(safeQIdx - 1, true);
+      if (nextBtn) nextBtn.onclick = () => this.setQuestionIndex(safeQIdx + 1, true);
+    }
+    const roleSelfEl = document.getElementById('role-self');
+    if (roleSelfEl && this.student?.role) {
+      roleSelfEl.textContent = this.student.role;
+    }
+  }
+
+  lockTopicAndStart(broadcast = true, starterId = null) {
+    if (this.topicLocked) return;
+    this.topicLocked = true;
+    const roomSel = document.getElementById('room-topic-switcher');
+    const lockBtn = document.getElementById('btn-lock-topic');
+    const waitBanner = document.getElementById('conv-waiting-banner');
+    const promptsArea = document.getElementById('conv-locked-prompts-area');
+    if (roomSel) roomSel.disabled = true;
+    if (lockBtn) {
+      lockBtn.disabled = true;
+      lockBtn.textContent = 'OK';
+      lockBtn.classList.add('is-locked');
+    }
+    if (waitBanner) waitBanner.style.display = 'none';
+    if (promptsArea) promptsArea.style.display = 'flex';
+
+    // Initiator / locker starts Turn 1 by default
+    const firstSpeaker = starterId || this.student.id;
+    this._applyTurnState(firstSpeaker);
+    this._renderTopicData();
+    if (broadcast) {
+      this._broadcast({ type: 'topic_lock', topicIndex: this.selectedTopicIndex, activeTurnId: firstSpeaker });
+    }
+  }
+
+  _applyTurnState(speakerId) {
+    this.activeTurnId = speakerId;
+    const isMyTurn = speakerId === this.student.id;
+    const selfCard = document.getElementById('speaker-card-self');
+    const peerCard = document.getElementById('speaker-card-peer');
+    if (selfCard) selfCard.classList.toggle('speaking', isMyTurn);
+    if (peerCard) peerCard.classList.toggle('speaking', !isMyTurn);
+
+    // Turn-taking mic gating: only active speaker's mic & STT are live
+    if (this.webrtc && typeof this.webrtc.toggleMute === 'function') {
+      try {
+        if (this.webrtc.localStream) {
+          this.webrtc.localStream.getAudioTracks().forEach(t => { t.enabled = isMyTurn; });
+        }
+      } catch (_) {}
+    }
+    if (this.pacing && typeof this.pacing.toggleSTT === 'function') {
+      this.pacing.toggleSTT(isMyTurn);
+    }
+
+    this._renderSpeakerButtons();
+    this._updateDeadlineOrRoundBadge();
+  }
+
+  _updateDeadlineOrRoundBadge() {
+    const pill = document.getElementById('conv-deadline-pill');
+    if (!pill) return;
+    const list = (this.participants && this.participants.length >= 2)
+      ? this.participants
+      : [this.student, this.peer].filter(Boolean);
+    const speakerCount = Math.max(2, list.length);
+    const turns = Number(this.questionTurnCount || 0);
+    const currentRound = Math.min(3, Math.floor(turns / speakerCount) + 1);
+    const isRoundDone = turns >= speakerCount * 3;
+    const closesAt = this._testMeta?.payload?.test_session?.closes_at;
+    let duePrefix = '';
+    pill.classList.remove('is-warning', 'is-urgent', 'is-round-complete');
+    if (closesAt) {
+      const closeDate = new Date(closesAt);
+      const minsLeft = (closeDate.getTime() - Date.now()) / 60000;
+      const hh = String(closeDate.getHours()).padStart(2, '0');
+      const mm = String(closeDate.getMinutes()).padStart(2, '0');
+      duePrefix = `Due ${hh}:${mm} · `;
+      if (minsLeft <= 10) pill.classList.add('is-urgent');
+      else if (minsLeft <= 30) pill.classList.add('is-warning');
+    }
+    if (isRoundDone) pill.classList.add('is-round-complete');
+    pill.textContent = isRoundDone
+      ? `${duePrefix}3/3 Done ✓`
+      : `${duePrefix}Round ${currentRound}/3`;
+  }
+
+  _renderSpeakerButtons() {
+    const wrap = document.getElementById('conv-speaker-buttons');
+    if (!wrap) return;
+    const list = (this.participants && this.participants.length >= 2)
+      ? this.participants
+      : [this.student, this.peer].filter(Boolean);
+    const micSvg = getSvgIcon ? getSvgIcon('mic', 14) : '';
+    wrap.innerHTML = list.map(person => {
+      const isSelf = person.id === this.student?.id;
+      const isActive = this.topicLocked && person.id === this.activeTurnId;
+      const isMyActiveTurn = isSelf && isActive;
+      const label = isSelf ? 'You' : this._formatCallName(person, 'Partner');
+      const cls = `conv-speaker-btn${isActive ? ' is-active-speaker' : ''}${isMyActiveTurn ? ' is-my-active-turn' : ''}`;
+      return `
+        <button type="button" class="${cls}" data-speaker-id="${person.id}" ${isMyActiveTurn ? '' : 'disabled'}>
+          <span class="conv-speaker-dot"></span>
+          ${micSvg}
+          <span>${isMyActiveTurn ? `${label} (Done →)` : label}</span>
+        </button>
+      `;
+    }).join('');
+    const myBtn = wrap.querySelector('.is-my-active-turn');
+    if (myBtn) myBtn.onclick = () => this.passTurnToPeer();
+  }
+
+  _initWaitingPool() {
+    const poolPanel = document.getElementById('conv-pool-panel');
+    if (!poolPanel || !this.sb || !this.testId) return;
+
+    poolPanel.style.display = 'flex';
+
+    const allowedIds = this._testMeta?.payload?.test_session?.allowed_student_ids || [];
+    const expectedCount = Array.isArray(allowedIds) && allowedIds.length >= 2 ? allowedIds.length : 0;
+    let remainingSec = 120;
+
+    const updateCountdownLabel = () => {
+      const el = document.getElementById('pool-countdown');
+      if (!el) return;
+      const m = String(Math.floor(remainingSec / 60)).padStart(2, '0');
+      const s = String(remainingSec % 60).padStart(2, '0');
+      el.textContent = `${m}:${s}`;
+    };
+
+    const renderPoolGrid = () => {
+      const statusEl = document.getElementById('pool-status-text');
+      const listEl = document.getElementById('pool-members-list');
+      if (statusEl) {
+        const expTxt = expectedCount >= 2 ? ` / ${expectedCount}` : '';
+        statusEl.textContent = `Waiting Room · ${this.poolMembers.length}${expTxt}`;
+      }
+      if (listEl) {
+        listEl.innerHTML = this.poolMembers.map(m => {
+          const isSelf = m.id === this.student.id;
+          const label = isSelf ? `${this._formatCallName(m)} (You)` : this._formatCallName(m);
+          const initial = (m.name || 'S').trim().charAt(0).toUpperCase();
+          const avatarHtml = m.photo_url
+            ? `<img src="${m.photo_url}" alt="${label}" class="conv-avatar-img">`
+            : initial;
+          return `
+            <div class="conv-pool-person${isSelf ? ' is-self' : ''}">
+              <div class="conv-pool-avatar">${avatarHtml}</div>
+              <div class="conv-pool-name">${label}</div>
+            </div>
+          `;
+        }).join('');
+      }
+    };
+
+    const buildAndBroadcastPairs = (requireLeader = true) => {
+      if (this.poolAssigned || this.poolMembers.length < 2) return;
+      const sorted = [...this.poolMembers].sort((a, b) => String(a.id).localeCompare(String(b.id)));
+      if (requireLeader && sorted[0]?.id !== this.student.id) return;
+
+      const shuffled = [...sorted];
+      for (let i = shuffled.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+      }
+
+      const topicCount = Math.max(1, (this.topicOptions || []).length);
+      const topicDeck = Array.from({ length: topicCount }, (_, idx) => idx);
+      for (let i = topicDeck.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [topicDeck[i], topicDeck[j]] = [topicDeck[j], topicDeck[i]];
+      }
+      const rooms = [];
+      for (let i = 0; i < shuffled.length; i += 2) {
+        const assignedTopicIdx = topicDeck[rooms.length % topicCount];
+        const rawTopic = this.topicOptions?.[assignedTopicIdx]?.title || `Topic ${assignedTopicIdx + 1}`;
+        const assignedTopicTitle = String(rawTopic).replace(/^\d+\.\s*/, '').trim();
+        if (i + 3 === shuffled.length) {
+          rooms.push({
+            roomCode: `DIAL-${Math.floor(1000 + Math.random() * 9000)}`,
+            topicIndex: assignedTopicIdx,
+            topicTitle: assignedTopicTitle,
+            members: [shuffled[i], shuffled[i + 1], shuffled[i + 2]]
+          });
+          break;
+        }
+        rooms.push({
+          roomCode: `DIAL-${Math.floor(1000 + Math.random() * 9000)}`,
+          topicIndex: assignedTopicIdx,
+          topicTitle: assignedTopicTitle,
+          members: [shuffled[i], shuffled[i + 1]].filter(Boolean)
+        });
+      }
+
+      this.poolChannel?.send({
+        type: 'broadcast',
+        event: 'pool_msg',
+        payload: { type: 'pool_assigned', rooms }
+      });
+      this._handlePoolAssigned(rooms);
+    };
+
+    const poolChanName = `exam_pool_${this.testId}`;
+    this.poolChannel = this.sb.channel(poolChanName, {
+      config: { broadcast: { self: false }, presence: { key: this.student.id } }
+    });
+
+    this.poolChannel
+      .on('broadcast', { event: 'pool_msg' }, ({ payload }) => {
+        if (payload?.type === 'pool_assigned' && Array.isArray(payload.rooms)) {
+          this._handlePoolAssigned(payload.rooms);
+        }
+      })
+      .on('presence', { event: 'sync' }, () => {
+        const state = this.poolChannel.presenceState();
+        const unique = new Map();
+        Object.values(state).forEach(arr => {
+          (arr || []).forEach(p => { if (p?.id) unique.set(p.id, p); });
+        });
+        this.poolMembers = Array.from(unique.values());
+        renderPoolGrid();
+        if (expectedCount >= 2 && this.poolMembers.length >= expectedCount) {
+          buildAndBroadcastPairs(true);
+        }
+      })
+      .subscribe(async (status) => {
+        if (status === 'SUBSCRIBED') {
+          await this.poolChannel.track({
+            id: this.student.id,
+            name: this.student.name,
+            gender: this.student.gender || 'male',
+            photo_url: this.student.photo_url || null,
+            joinedAt: Date.now()
+          });
+          updateCountdownLabel();
+          this.poolCountdownTimer = setInterval(() => {
+            if (this.poolAssigned) {
+              clearInterval(this.poolCountdownTimer);
+              return;
+            }
+            remainingSec = Math.max(0, remainingSec - 1);
+            updateCountdownLabel();
+            if (remainingSec === 0) {
+              clearInterval(this.poolCountdownTimer);
+              buildAndBroadcastPairs(true);
+            }
+          }, 1000);
+        }
+      });
+  }
+
+  _handlePoolAssigned(rooms) {
+    if (this.poolAssigned) return;
+    const myRoom = (rooms || []).find(r => (r.members || []).some(m => m.id === this.student.id));
+    if (!myRoom) return;
+    this.poolAssigned = true;
+    if (this.poolCountdownTimer) clearInterval(this.poolCountdownTimer);
+    try { this.poolChannel?.unsubscribe(); } catch (_) {}
+
+    this.participants = myRoom.members || [];
+    const others = this.participants.filter(m => m.id !== this.student.id);
+    this._renderParticipantsStrip(others);
+
+    this.isInitiator = this.participants[0]?.id === this.student.id;
+    this.roomCode = myRoom.roomCode;
+    const assignedTopicIdx = typeof myRoom.topicIndex === 'number' ? myRoom.topicIndex : 0;
+
+    this._renderPairingAnimation(rooms, async () => {
+      await this.joinRoom(this.roomCode);
+      if (others[0]) this._onPeerJoined(others[0]);
+      this.applySelectedTopic(assignedTopicIdx, false);
+      this.lockTopicAndStart(false, this.participants[0]?.id);
+    });
+  }
+
+  _renderPairingAnimation(rooms, onDone) {
+    const grid = document.getElementById('pool-members-list');
+    const stage = document.getElementById('pool-pairing-stage');
+    const statusEl = document.getElementById('pool-status-text');
+    const timerEl = document.getElementById('pool-countdown');
+    if (statusEl) statusEl.textContent = 'Dialogue Start';
+    if (timerEl) timerEl.textContent = 'READY';
+    if (grid) grid.style.display = 'none';
+    if (stage) {
+      stage.style.display = 'flex';
+      stage.innerHTML = (rooms || []).map((room, idx) => {
+        const isMyPair = (room.members || []).some(m => m.id === this.student.id);
+        const isTrioRoom = (room.members || []).length >= 3;
+        const rawTopic = room.topicTitle || this.topicOptions?.[room.topicIndex || 0]?.title || 'Assigned Topic';
+        const topicName = String(rawTopic).replace(/^\d+\.\s*/, '').trim();
+        const topicMidHtml = `<div class="conv-pairing-topic-mid">${topicName}</div>`;
+        const membersHtml = (room.members || []).map((m, mIdx) => {
+          const isSelf = m.id === this.student.id;
+          const label = isSelf ? `${this._formatCallName(m)} (You)` : this._formatCallName(m);
+          const initial = (m.name || 'S').trim().charAt(0).toUpperCase();
+          const avatarHtml = m.photo_url
+            ? `<img src="${m.photo_url}" alt="${label}" class="conv-avatar-img">`
+            : initial;
+          const sep = (!isTrioRoom && mIdx === 0) ? topicMidHtml : '';
+          return `
+            <div class="conv-pool-person${isSelf ? ' is-self' : ''}">
+              <div class="conv-pool-avatar">${avatarHtml}</div>
+              <div class="conv-pool-name">${label}</div>
+            </div>${sep}
+          `;
+        }).join('');
+        return `<div class="conv-pairing-group${isMyPair ? ' is-my-pair' : ''}${isTrioRoom ? ' is-trio-pair' : ''}" style="animation-delay:${idx * 120}ms;">${isTrioRoom ? topicMidHtml : ''}${membersHtml}</div>`;
+      }).join('');
+    }
+    setTimeout(() => {
+      if (typeof onDone === 'function') onDone();
+    }, 1800);
+  }
+
+  _renderParticipantsStrip(others = []) {
+    const row = document.getElementById('conv-call-row');
+    const balCard = document.getElementById('conv-balance-card');
+    const peer2Card = document.getElementById('speaker-card-peer2');
+    const shareBarC = document.getElementById('share-bar-c');
+    const shareLblC = document.getElementById('share-label-c');
+    const isTrio = others.length >= 2;
+    if (row) row.classList.toggle('is-trio', isTrio);
+    if (balCard) balCard.classList.toggle('is-trio-bar', isTrio);
+    if (peer2Card) peer2Card.style.display = isTrio ? 'flex' : 'none';
+    if (shareBarC) shareBarC.style.display = isTrio ? 'block' : 'none';
+    if (shareLblC) shareLblC.style.display = isTrio ? 'inline' : 'none';
+    if (isTrio) {
+      const lblA = document.getElementById('share-label-a');
+      const lblB = document.getElementById('share-label-b');
+      const barA = document.getElementById('share-bar-a');
+      const barB = document.getElementById('share-bar-b');
+      if (lblA) lblA.textContent = '34%';
+      if (shareLblC) shareLblC.textContent = '33%';
+      if (lblB) lblB.textContent = '33%';
+      if (barA) barA.style.width = '34%';
+      if (shareBarC) shareBarC.style.width = '33%';
+      if (barB) barB.style.width = '33%';
+    }
+    if (isTrio && others[1]) {
+      const namePeer2 = document.getElementById('name-peer2');
+      const avatarPeer2 = document.getElementById('avatar-peer2');
+      if (namePeer2) namePeer2.textContent = this._formatCallName(others[1], 'Friend 2');
+      if (avatarPeer2) {
+        if (others[1].photo_url) {
+          avatarPeer2.innerHTML = `<img src="${others[1].photo_url}" alt="Friend 2" class="conv-avatar-img">`;
+        } else {
+          avatarPeer2.textContent = (others[1].name || 'F').trim().charAt(0).toUpperCase();
+        }
+      }
+    }
+  }
+
+  passTurnToPeer() {
+    if (this.activeTurnId && this.activeTurnId !== this.student.id) return;
+    const list = (this.participants && this.participants.length >= 2)
+      ? this.participants
+      : [this.student, this.peer].filter(Boolean);
+    if (list.length < 2) return;
+    const curIdx = list.findIndex(p => p.id === this.student.id);
+    const nextPerson = list[(curIdx + 1) % list.length];
+    if (!nextPerson?.id) return;
+    this.questionTurnCount = (this.questionTurnCount || 0) + 1;
+    this._applyTurnState(nextPerson.id);
+    this._broadcast({
+      type: 'turn_pass',
+      nextSpeakerId: nextPerson.id,
+      questionTurnCount: this.questionTurnCount
+    });
+  }
+
+  setQuestionIndex(index, broadcast = false) {
+    const qs = this.topicData?.guidedQuestions || [];
+    if (!qs.length) return;
+    const safeIdx = Math.max(0, Math.min(qs.length - 1, Number(index) || 0));
+    this.currentQuestionIndex = safeIdx;
+    if (this.pacing) this.pacing.currentQuestionIndex = safeIdx;
+    this.questionTurnCount = 0;
+    this._renderTopicData();
+    this._updateDeadlineOrRoundBadge();
+    if (broadcast) {
+      this._broadcast({ type: 'prompt_step', questionIndex: safeIdx });
     }
   }
 
   _bindDomEvents() {
+    const lockBtn = document.getElementById('btn-lock-topic');
+    if (lockBtn) {
+      lockBtn.onclick = () => this.lockTopicAndStart(true);
+    }
+
     // Room code copy
     const roomCodeBadge = document.getElementById('room-code-badge');
     if (roomCodeBadge) {
@@ -221,19 +765,10 @@ class ConversationRoomApp {
       };
     }
 
-    // Mic toggle
-    const btnMic = document.getElementById('btn-toggle-mic');
-    if (btnMic) {
-      btnMic.onclick = () => {
-        if (this.webrtc) {
-          const isMuted = this.webrtc.toggleMute();
-          const micIcon = document.getElementById('mic-icon');
-          const micLabel = document.getElementById('mic-label');
-          if (micIcon) micIcon.innerHTML = isMuted ? getSvgIcon('lock', 14) : getSvgIcon('mic', 14);
-          if (micLabel) micLabel.textContent = isMuted ? 'Unmute' : 'Mute Mic';
-          btnMic.classList.toggle('conv-btn-danger', isMuted);
-        }
-      };
+    // Turn-taking action button (Done Speaking -> Pass Turn)
+    const btnTurnAction = document.getElementById('btn-turn-action');
+    if (btnTurnAction) {
+      btnTurnAction.onclick = () => this.passTurnToPeer();
     }
 
     // STT toggle
@@ -318,17 +853,12 @@ class ConversationRoomApp {
     const modal = document.getElementById('lobby-modal');
     if (modal) {
       modal.style.display = 'flex';
-      const ctxCard = document.getElementById('lobby-test-context-card');
-      const ctxTitle = document.getElementById('lobby-test-title');
-      const ctxClass = document.getElementById('lobby-test-class');
-      if (this.testTitle && ctxCard) {
-        ctxCard.style.display = 'block';
-        if (ctxTitle) ctxTitle.textContent = this.testTitle;
-        if (ctxClass) ctxClass.textContent = this.className || 'Live Dialogue Room (Module M7)';
+      const titleEl = document.getElementById('lobby-modal-title');
+      if (titleEl) {
+        titleEl.textContent = (this.testTitle || 'DIALOGUE TABLE').toUpperCase();
       }
-      const roomInput = document.getElementById('input-room-code');
-      if (roomInput && this.roomCode) {
-        roomInput.value = this.roomCode;
+      if (this.testId && this.sb && !this.poolChannel && !this.poolAssigned) {
+        this._initWaitingPool();
       }
     }
   }
@@ -361,6 +891,7 @@ class ConversationRoomApp {
       onTick: (tick) => this._renderTimerTick(tick),
       onStageChange: (stage, def) => this._renderStageChange(stage, def),
       onNewTurn: (turn) => this._appendTranscriptBubble(turn),
+      onInterimTranscript: (text) => this._renderInterimTranscript(text),
       onVocabUsed: (vocab) => this._markVocabUsed(vocab),
       onSpeakingBalance: (balance) => this._renderSpeakingBalance(balance),
       onSessionComplete: (payload) => this.finishAndEvaluate(payload),
@@ -417,9 +948,18 @@ class ConversationRoomApp {
 
     // 4. Update UI labels
     const nameSelf = document.getElementById('name-self');
-    if (nameSelf) nameSelf.textContent = this.student.name;
-    const roleSelf = document.getElementById('role-self');
-    if (roleSelf) roleSelf.textContent = this.student.role;
+    const selfLabel = this._formatCallName(this.student, 'You');
+    if (nameSelf) nameSelf.textContent = selfLabel;
+    const pairNameSelf = document.getElementById('pair-name-self');
+    if (pairNameSelf) pairNameSelf.textContent = selfLabel;
+    const avatarSelf = document.getElementById('avatar-self');
+    if (avatarSelf) {
+      if (this.student?.photo_url) {
+        avatarSelf.innerHTML = `<img src="${this.student.photo_url}" alt="You" class="conv-avatar-img">`;
+      } else {
+        avatarSelf.textContent = (this.student?.name || 'Y').trim().charAt(0).toUpperCase();
+      }
+    }
 
     // Start timer & STT
     this.pacing.start();
@@ -459,16 +999,19 @@ class ConversationRoomApp {
   }
 
   _broadcast(msg) {
-    if (this.channel) {
-      this.channel.send({
-        type: 'broadcast',
-        event: 'room_msg',
-        payload: {
-          senderId: this.student.id,
-          ...msg
-        }
-      });
+    if (!this.channel) return;
+    // Minimize Supabase Realtime usage: skip turn/stage/transcript broadcasts while waiting solo
+    if (!this.peer && ['turn_cue', 'stage_advance', 'transcript_turn', 'topic_select'].includes(msg?.type)) {
+      return;
     }
+    this.channel.send({
+      type: 'broadcast',
+      event: 'room_msg',
+      payload: {
+        senderId: this.student.id,
+        ...msg
+      }
+    });
   }
 
   async _handleBroadcastMessage(payload) {
@@ -477,14 +1020,41 @@ class ConversationRoomApp {
     switch (payload.type) {
       case 'peer_joined':
         this._onPeerJoined(payload.student);
-        // If initiator, send offer
+        // If initiator, send offer and sync currently selected topic
         if (this.isInitiator) {
+          if (this.topicOptions.length > 0) {
+            this._broadcast({ type: 'topic_select', topicIndex: this.selectedTopicIndex });
+          }
           try {
             await this.webrtc.createOffer();
           } catch (e) {
             console.error('[Room] Failed to send offer:', e);
           }
         }
+        break;
+
+      case 'topic_select':
+        this.applySelectedTopic(payload.topicIndex, false);
+        this._showTurnSignal(`Shared topic synced: ${this.topicData.title}`);
+        break;
+
+      case 'topic_lock':
+        this.applySelectedTopic(payload.topicIndex, false);
+        this.lockTopicAndStart(false, payload.activeTurnId);
+        this._showTurnSignal(`Topic locked: ${this.topicData.title}. Questions unlocked!`);
+        break;
+
+      case 'turn_pass':
+        if (typeof payload.questionTurnCount === 'number') {
+          this.questionTurnCount = payload.questionTurnCount;
+        }
+        if (payload.nextSpeakerId) {
+          this._applyTurnState(payload.nextSpeakerId);
+        }
+        break;
+
+      case 'prompt_step':
+        this.setQuestionIndex(payload.questionIndex, false);
         break;
 
       case 'webrtc_signal':
@@ -513,36 +1083,87 @@ class ConversationRoomApp {
     }
   }
 
-  _onPeerJoined(peerInfo) {
-    this.peer = peerInfo;
-    const namePeer = document.getElementById('name-peer');
-    if (namePeer) namePeer.textContent = peerInfo.name;
-    const rolePeer = document.getElementById('role-peer');
-    if (rolePeer) rolePeer.textContent = peerInfo.role || 'Peer Discussion Partner';
+  _formatCallName(person, fallback = 'Friend') {
+    const raw = String(person?.name || '').trim();
+    if (!raw) return fallback;
+    const stripped = raw.replace(/^(mr|ms|mrs|miss)\.?\s+/i, '').trim();
+    const first = stripped.split(/\s+/)[0] || fallback;
+    const isFemale = String(person?.gender || '').toLowerCase() === 'female';
+    return `${isFemale ? 'Ms.' : 'Mr.'} ${first}`;
+  }
 
-    this._appendTranscriptBubble({
-      isSelf: false,
-      speakerName: 'System',
-      text: `${peerInfo.name} joined the discussion room. Audio call initializing...`,
-      timestamp: new Date().toISOString()
-    });
+  _onPeerJoined(peerInfo) {
+    if (!peerInfo?.id) return;
+    if (!this._joinedPeerIds) this._joinedPeerIds = new Set();
+    const isNewJoin = !this._joinedPeerIds.has(peerInfo.id);
+    this._joinedPeerIds.add(peerInfo.id);
+
+    if (!this.participants || this.participants.length < 2) {
+      this.participants = [this.student, peerInfo].filter(Boolean);
+    } else if (!this.participants.some(p => p.id === peerInfo.id)) {
+      this.participants.push(peerInfo);
+    }
+
+    const others = this.participants.filter(p => p.id !== this.student?.id);
+    const firstPeer = others[0] || peerInfo;
+    this.peer = firstPeer;
+
+    const topicBar = document.getElementById('conv-topic-lock-bar');
+    if (topicBar) topicBar.style.display = 'flex';
+    const waitBanner = document.getElementById('conv-waiting-banner');
+    if (waitBanner && !this.topicLocked) {
+      waitBanner.textContent = `${this._formatCallName(firstPeer)} joined!`;
+    }
+
+    const namePeer = document.getElementById('name-peer');
+    const peerLabel = this._formatCallName(firstPeer, 'Your Friend');
+    if (namePeer) namePeer.textContent = peerLabel;
+    const pairNamePeer = document.getElementById('pair-name-peer');
+    if (pairNamePeer) pairNamePeer.textContent = peerLabel;
+    const avatarPeer = document.getElementById('avatar-peer');
+    if (avatarPeer && firstPeer) {
+      if (firstPeer.photo_url) {
+        avatarPeer.innerHTML = `<img src="${firstPeer.photo_url}" alt="Friend" class="conv-avatar-img">`;
+      } else {
+        avatarPeer.textContent = (firstPeer.name || 'F').trim().charAt(0).toUpperCase();
+      }
+    }
+
+    if (others.length >= 2) {
+      this._renderParticipantsStrip(others);
+    }
+
+    if (isNewJoin) {
+      this._appendTranscriptBubble({
+        isSelf: false,
+        speakerName: 'System',
+        text: `${this._formatCallName(peerInfo)} joined the dialogue table.`,
+        timestamp: new Date().toISOString()
+      });
+    }
   }
 
   async _handleWebRTCSignal(signal) {
-    if (!signal) return;
-    if (signal.type === 'offer') {
-      await this.webrtc.handleOffer(signal.sdp);
-    } else if (signal.type === 'answer') {
-      await this.webrtc.handleAnswer(signal.sdp);
-    } else if (signal.type === 'candidate') {
-      await this.webrtc.handleCandidate(signal.candidate);
-    }
+    if (!signal || !this.webrtc) return;
+    const pc = this.webrtc.pc;
+    try {
+      if (signal.type === 'offer') {
+        if (pc && pc.signalingState !== 'stable') return;
+        await this.webrtc.handleOffer(signal.sdp);
+      } else if (signal.type === 'answer') {
+        if (pc && pc.signalingState !== 'have-local-offer') return;
+        await this.webrtc.handleAnswer(signal.sdp);
+      } else if (signal.type === 'candidate') {
+        if (pc && !pc.remoteDescription) return;
+        await this.webrtc.handleCandidate(signal.candidate);
+      }
+    } catch (_) {}
   }
 
   _handlePresenceSync(state) {
     const userIds = Object.keys(state);
     if (userIds.length >= 2) {
-      this._updateNetworkPill('connected', 'Peer Connected (2/2)');
+      this._updateNetworkPill('connected', 'Live (2/2)');
     }
   }
 
@@ -600,7 +1221,36 @@ class ConversationRoomApp {
     });
   }
 
+  _renderInterimTranscript(text) {
+    const feed = document.getElementById('transcript-feed');
+    if (!feed) return;
+    let liveEl = document.getElementById('conv-live-interim-bubble');
+    const clean = String(text || '').trim();
+    if (!clean) {
+      if (liveEl) liveEl.remove();
+      return;
+    }
+    if (!liveEl) {
+      liveEl = document.createElement('div');
+      liveEl.id = 'conv-live-interim-bubble';
+      liveEl.className = 'conv-turn-bubble mine';
+      liveEl.style.opacity = '0.78';
+      liveEl.style.borderStyle = 'dashed';
+      feed.appendChild(liveEl);
+    }
+    liveEl.innerHTML = `
+      <div class="conv-turn-meta">
+        <strong>You (Speaking...)</strong>
+        <span>Live</span>
+      </div>
+      <div>${clean.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</div>
+    `;
+    feed.scrollTop = feed.scrollHeight;
+  }
+
   _appendTranscriptBubble(turn) {
+    const liveEl = document.getElementById('conv-live-interim-bubble');
+    if (liveEl && turn?.isSelf) liveEl.remove();
     const feed = document.getElementById('transcript-feed');
     if (!feed) return;
 
@@ -633,13 +1283,33 @@ class ConversationRoomApp {
   _renderSpeakingBalance(balance) {
     const barA = document.getElementById('share-bar-a');
     const barB = document.getElementById('share-bar-b');
+    const barC = document.getElementById('share-bar-c');
     const labelA = document.getElementById('share-label-a');
     const labelB = document.getElementById('share-label-b');
+    const labelC = document.getElementById('share-label-c');
+
+    const others = (this.participants || []).filter(p => p.id !== this.student?.id);
+    if (others.length >= 2 && balance.speakerWordCounts) {
+      const wA = balance.speakerWordCounts[this.student?.id] || 0;
+      const wB = balance.speakerWordCounts[others[0]?.id] || 0;
+      const wC = balance.speakerWordCounts[others[1]?.id] || 0;
+      const tot = wA + wB + wC;
+      const pA = tot > 0 ? Math.round((wA / tot) * 100) : 34;
+      const pB = tot > 0 ? Math.round((wB / tot) * 100) : 33;
+      const pC = Math.max(0, 100 - pA - pB);
+      if (barA) barA.style.width = `${pA}%`;
+      if (barC) barC.style.width = `${pC}%`;
+      if (barB) barB.style.width = `${pB}%`;
+      if (labelA) labelA.textContent = `${pA}%`;
+      if (labelC) labelC.textContent = `${pC}%`;
+      if (labelB) labelB.textContent = `${pB}%`;
+      return;
+    }
 
     if (barA) barA.style.width = `${balance.selfShare}%`;
     if (barB) barB.style.width = `${balance.peerShare}%`;
-    if (labelA) labelA.textContent = `Speaker A: ${balance.selfShare}%`;
-    if (labelB) labelB.textContent = `Speaker B: ${balance.peerShare}%`;
+    if (labelA) labelA.textContent = `${balance.selfShare}%`;
+    if (labelB) labelB.textContent = `${balance.peerShare}%`;
   }
 
   _showTurnSignal(text) {
@@ -652,8 +1322,11 @@ class ConversationRoomApp {
   }
 
   async finishAndEvaluate(payload = null, broadcast = true) {
+    if (this._hasFinished) return;
+    this._hasFinished = true;
     if (this.webrtc) this.webrtc.close();
-    const finalPayload = payload || (this.pacing ? this.pacing.finishSession() : { chatLog: [] });
+    const localSession = this.pacing ? this.pacing.finishSession() : { chatLog: [] };
+    const finalPayload = payload || localSession;
 
     if (broadcast) {
       this._broadcast({
@@ -666,6 +1339,7 @@ class ConversationRoomApp {
     const evalData = await evaluateAndSaveConversation({
       studentId: this.student.id,
       testId: this.testId,
+      testMeta: this._testMeta,
       topic: this.topicData.title,
       targetVocab: this.topicData.targetVocab,
       chatLog: finalPayload.chatLog,
@@ -693,19 +1367,19 @@ class ConversationRoomApp {
     if (predElem) predElem.textContent = `${evalData.predicate} Speaking Performance`;
 
     const sFluency = document.getElementById('score-fluency');
-    if (sFluency) sFluency.textContent = `${evalData.pillars?.fluency?.score || 85}%`;
+    if (sFluency) sFluency.textContent = `${evalData.pillars?.fluency?.score ?? 0}%`;
+
+    const sPronunc = document.getElementById('score-pronunciation');
+    if (sPronunc) sPronunc.textContent = evalData.pillars?.pronunciation?.score != null ? `${evalData.pillars.pronunciation.score}%` : 'N/A';
 
     const sVocab = document.getElementById('score-vocab');
-    if (sVocab) sVocab.textContent = `${evalData.pillars?.vocabulary?.score || 85}%`;
+    if (sVocab) sVocab.textContent = `${evalData.pillars?.vocabulary?.score ?? 0}%`;
 
     const sGrammar = document.getElementById('score-grammar');
-    if (sGrammar) sGrammar.textContent = `${evalData.pillars?.grammar?.score || 85}%`;
+    if (sGrammar) sGrammar.textContent = `${evalData.pillars?.grammar?.score ?? 0}%`;
 
-    const sRelevance = document.getElementById('score-relevance');
-    if (sRelevance) sRelevance.textContent = `${evalData.pillars?.relevance?.score || 85}%`;
-
-    const sTurn = document.getElementById('score-turn');
-    if (sTurn) sTurn.textContent = `${evalData.pillars?.turn_taking?.score || 85}%`;
+    const sComp = document.getElementById('score-comprehension');
+    if (sComp) sComp.textContent = `${evalData.pillars?.comprehension?.score ?? evalData.pillars?.relevance?.score ?? 0}%`;
 
     const feedbackElem = document.getElementById('modal-eval-feedback');
     if (feedbackElem) feedbackElem.textContent = evalData.feedback || '';

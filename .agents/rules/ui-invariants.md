@@ -435,8 +435,10 @@ Sistem TopsCore LMS secara resmi hanya mendukung **2 Tema Baku** (`Light` dan `D
 - **Vocabulary Vault formally ratified under §TABLE-FLEX-PRIMARY**: Vocabulary Vault in `js/admin/vocab-vault.js`, Phrase/Sentence column (`col-phrase`).
 - **Classes**: Class Name column (`col-class-name`).
 
-### 4.5 Sorting Icon Spatial Clearance & In-Cell Spacing Invariant
-- Sort icons (`▲`/`▼`) 10px, protected with `overflow: hidden;` and tight padding (`0 2px`) in narrow columns ($\le 55$px).
+### 4.5 Cyan Box Sort Highlight & Zero Sort-Resize Invariant (Overrules Legacy `▲`/`▼` Icons)
+- **Larangan Ikon Segitiga Sortir (`▲` / `▼` / `⇅`)**: Kolom yang disortir **DILARANG** menyisipkan ikon/teks panah (`▲`, `▼`, `⇅`) ke dalam header karena penambahan karakter memicu *reflow* dan menggeser lebar kolom.
+- **Cyan Box Sort Highlight (`.datagrid-sorted-active`)**: Indikator kolom aktif yang sedang disortir wajib menggunakan sorotan border kotak Cyan (`box-shadow: inset 0 0 0 1.5px var(--primary-tactical, #38bdf8)` di mode Dark/Navy dan `#0284c7` di mode Light) + latar tipis Cyan dengan **0px perubahan lebar/tata letak**.
+- **Zero Sort-Trigger Column Resize**: Fungsi `autoSizeTableColumns` mengunci cache berdasarkan dimensi kontainer & jumlah kolom/baris (`${availWidth}:${colCount}:${bodyRows.length}`) tanpa menyertakan panjang teks baris ke-0, sehingga mengklik sortir tidak pernah mengubah ukuran kolom.
 
 ### 4.6 Universal Super-Header Continuous Neutral Divider Invariant ("Semua Garis yang Bersambung dari Header Sampai Footer Harus Tebal")
 - **Universal Centered Header & Sub-Header Invariant (SSOT)**: Seluruh teks pada baris **Super-Header** (Row 1), **Sub-Header** (Row 2), dan **Sub-Sub-Header** (Row 3) di seluruh tabel sistem (`thead th`) **WAJIB rata tengah (`text-align: center !important;`)**. Dilarang merata-kiri atau merata-kanan teks `th` di header tabel (alignment kiri/kanan hanya berlaku pada isi sel `tbody td`).

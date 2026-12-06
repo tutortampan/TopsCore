@@ -85,7 +85,7 @@ async function main() {
 
   // ── Test 1: Initial Load ──────────────────────────────────────────────────────
   console.log('\n📋 TEST 1: Initial Load (fresh, no saved widths)');
-  await page.goto('http://127.0.0.1:5500/admin.html?status=active#students', { waitUntil: 'networkidle' });
+  await page.goto('http://127.0.0.1:5500/room.html?status=active#students', { waitUntil: 'networkidle' });
   await page.waitForTimeout(3000);
 
   const t1 = await measureTable(page);

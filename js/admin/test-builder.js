@@ -399,13 +399,6 @@ export async function openTestBuilder(testId = null, initialClassId = null, init
       });
     }
 
-    const typeSel = document.getElementById('wiz-type');
-    if (typeSel) {
-      typeSel.addEventListener('change', () => {
-        updateClassPassingThreshold();
-      });
-    }
-
     // Inherit class passing threshold from SSOT
     const updateClassPassingThreshold = async () => {
       const passInp = document.getElementById('wiz-pass-threshold');
@@ -613,12 +606,12 @@ export async function openTestBuilder(testId = null, initialClassId = null, init
     }
 
     if (editTest) {
-      const isTest = (editTest.test_type || '').toUpperCase() === 'Test';
-      const typeRadio = builderDiv.querySelector(`input[name="wiz-type"][value="${isTest ? 'Test' : 'EVALUATION'}"]`);
+      const isExam = String(editTest.category || editTest.test_type || '').toUpperCase() === 'EXAM' || String(editTest.test_type || '').toLowerCase() === 'test';
+      const typeRadio = builderDiv.querySelector(`input[name="wiz-type"][value="${isExam ? 'EXAM' : 'TASK'}"]`);
       if (typeRadio) typeRadio.checked = true;
 
       const titleInput = document.getElementById('wiz-title');
-      if (titleInput) titleInput.value = editTest.title || editTest.title || '';
+      if (titleInput) titleInput.value = editTest.title || '';
 
       if (editTest.class_id && subSel) {
         subSel.value = editTest.class_id;
@@ -672,13 +665,10 @@ export async function openTestBuilder(testId = null, initialClassId = null, init
         document.getElementById('btn-wiz-add-topic').disabled = true;
       }
 
-      if (editTest.availability_start) {
-        const d = new Date(editTest.availability_start);
-        if (!isNaN(d.getTime())) document.getElementById('wiz-start').value = d.toISOString().slice(0, 16);
-      }
       if (editTest.availability_end) {
         const d = new Date(editTest.availability_end);
-        if (!isNaN(d.getTime())) document.getElementById('wiz-end').value = d.toISOString().slice(0, 16);
+        const wizEndEl = document.getElementById('wiz-end');
+        if (wizEndEl && !isNaN(d.getTime())) wizEndEl.value = d.toISOString().slice(0, 16);
       }
 
       // Pre-select topics linked to this test/Test

@@ -49,9 +49,9 @@ if (fs.existsSync(migrationPath)) {
 // PILLAR 2: Mobile Tutor App Corridor & Design System
 // ----------------------------------------------------
 console.log('\n[PILLAR 2: Mobile Tutor App Corridor & Design System]');
-const tutorHtmlPath = path.join(ROOT_DIR, 'tutor.html');
+const tutorHtmlPath = fs.existsSync(path.join(ROOT_DIR, 'desk.html')) ? path.join(ROOT_DIR, 'desk.html') : path.join(ROOT_DIR, 'tutor.html');
 const tutorCssPath = path.join(ROOT_DIR, 'css', 'tutor.css');
-assert(fs.existsSync(tutorHtmlPath), 'tutor.html exists');
+assert(fs.existsSync(tutorHtmlPath), 'desk.html (or tutor.html) exists');
 assert(fs.existsSync(tutorCssPath), 'css/tutor.css exists');
 
 if (fs.existsSync(tutorHtmlPath)) {

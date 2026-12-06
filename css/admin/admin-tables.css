@@ -1444,8 +1444,41 @@ th.super-hdr-exam {
 }
 
 /* Individual Column Widths (BATCH, STUDENT NAME, and OVERALL PERFORMANCE) - Streamlined for 100% Zero-Scroll Viewport Fit */
+.datagrid-table th.col-nis-cell,
+.datagrid-table td.col-nis-cell {
+  width: 66px !important;
+  min-width: 64px !important;
+  white-space: nowrap !important;
+}
 #class-attendance-grid .col-sticky-1 { width: var(--batch-col-width, 45px) !important; min-width: 36px !important; text-align: center !important; }
+#class-attendance-grid .col-sticky-nis { width: var(--nis-col-width, 72px) !important; min-width: 70px !important; text-align: center !important; left: var(--batch-col-width, 45px) !important; position: sticky !important; z-index: 36 !important; }
 #class-attendance-grid .col-sticky-2 { width: 220px !important; min-width: 180px !important; max-width: 260px !important; border-right: 2px solid rgba(255, 255, 255, 0.22) !important; }
+#class-attendance-grid:has(.col-sticky-nis) .col-sticky-2 {
+  width: 182px !important;
+  min-width: 155px !important;
+}
+#class-attendance-grid:has(.col-sticky-nis) thead th.col-sticky-2,
+#class-attendance-grid:has(.col-sticky-nis) thead tr:nth-child(2) th.col-sticky-2,
+#class-attendance-grid:has(.col-sticky-nis) tbody td.col-sticky-2,
+#class-attendance-grid:has(.col-sticky-nis) tfoot td.col-sticky-2 {
+  left: calc(var(--batch-col-width, 45px) + var(--nis-col-width, 72px)) !important;
+}
+#class-attendance-grid thead th.col-sticky-nis,
+#class-attendance-grid thead tr:nth-child(2) th.col-sticky-nis {
+  position: sticky !important;
+  top: 30px !important;
+  height: 30px !important;
+  line-height: 30px !important;
+  background: #0b1120 !important;
+  z-index: 36 !important;
+}
+#class-attendance-grid tbody td.col-sticky-nis,
+#class-attendance-grid tfoot td.col-sticky-nis {
+  position: sticky !important;
+  left: var(--batch-col-width, 45px) !important;
+  background: var(--admin-bg-card, #0f172a) !important;
+  z-index: 25 !important;
+}
 
 /* Overall Performance Columns (Located on the Far Right of Class Attendance Grid) */
 #class-attendance-grid .col-overall-prog,
@@ -1564,9 +1597,9 @@ th.super-hdr-exam {
 #class-attendance-grid td.col-exam-status,
 #class-attendance-grid th.col-test-theme-status,
 #class-attendance-grid td.col-test-theme-status {
-  min-width: 26px !important;
+  min-width: 84px !important;
   text-align: center !important;
-  padding: 1px 2px !important;
+  padding: 0 !important;
   box-sizing: border-box !important;
 }
 
@@ -2987,6 +3020,16 @@ body:not(.global-edit-mode-on):not(.class-manual-edit-on) #admin-console .datagr
 #class-attendance-grid tr.datagrid-summary-row td,
 #class-attendance-grid tfoot tr:last-child td {
   border-bottom: 2px solid var(--admin-border-perimeter, rgba(255, 255, 255, 0.28)) !important;
+}
+/* Prevent double horizontal border between last tbody row and non-empty tfoot */
+body:not(.global-edit-mode-on):not(.class-manual-edit-on) #admin-console .table-wrap table:has(tfoot:not(:empty)) tbody tr:last-child td,
+body:not(.global-edit-mode-on):not(.class-manual-edit-on) #admin-console .datagrid-table:has(tfoot:not(:empty)) tbody tr:last-child td,
+#admin-console .table-wrap table:has(tfoot:not(:empty)) tbody tr:last-child td,
+#admin-console .datagrid-table:has(tfoot:not(:empty)) tbody tr:last-child td,
+.table-wrap table:has(tfoot:not(:empty)) tbody tr:last-child td,
+.datagrid-table:has(tfoot:not(:empty)) tbody tr:last-child td,
+#class-attendance-grid:has(tfoot:not(:empty)) tbody tr:last-child td {
+  border-bottom: none !important;
 }
 
 /* Universal Spanning Header & Sticky Column Left Border Guarantee */

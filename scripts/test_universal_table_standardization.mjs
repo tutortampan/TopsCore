@@ -1,4 +1,4 @@
-nti// scripts/test_universal_table_standardization.mjs
+// scripts/test_universal_table_standardization.mjs
 // Authoritative automated test suite verifying universal table standardization across TopsCore LMS.
 
 import fs from 'fs';
@@ -59,7 +59,7 @@ assert(appJs.includes("wrap.style.overflowY = totalTableHeight <= (availHeight -
 assert(adminCss.includes('#class-attendance-grid table.datagrid-table') && adminCss.includes('height: auto !important;'), 'admin.css must set height: auto !important; on matrix datagrid table to prevent row stretching');
 console.log('  ✅ Pillar 5 Passed: Small tables cleanly bound (max 32px) and scrollbars eliminated.');
 
-nu// 6. Pillar 6: Sort Indicator Modernization (No idle ⇅, Cyan box highlight on active sorted column)
+// 6. Pillar 6: Sort Indicator Modernization (No idle ⇅, Cyan box highlight on active sorted column)
 console.log('▶ Checking Pillar 6: Sort Icon Modernization...');
 const datagridJs = fs.readFileSync(path.join(rootDir, 'js', 'admin', 'datagrid.js'), 'utf-8');
 assert(!datagridJs.includes("'⇅'"), 'datagrid.js must not render idle ⇅ sort icon');
@@ -67,9 +67,9 @@ assert(datagridJs.includes('datagrid-sorted-active'), 'datagrid.js must highligh
 
 const testsAccessJs = fs.readFileSync(path.join(rootDir, 'js', 'admin', 'tests-access.js'), 'utf-8');
 assert(!testsAccessJs.includes('>⇅<'), 'tests-access.js must not render idle ⇅ in table headers');
-assert(testsAccessJs.includes("icon.textContent = _liveSortDirection === 'asc' ? '▲' : '▼'"), 'tests-access.js must render ▲ / ▼ for active sort');
-assert(testsAccessJs.includes("icon.textContent = '';"), 'tests-access.js must clear sort icon for inactive columns');
-console.log('  ✅ Pillar 6 Passed: Idle ⇅ purged; active ▲/▼ indicators verified.');
+assert(testsAccessJs.includes('datagrid-sorted-active'), 'tests-access.js must highlight active sorted column via datagrid-sorted-active');
+assert(testsAccessJs.includes("if (icon) icon.textContent = '';"), 'tests-access.js must clear legacy sort icon text');
+console.log('  ✅ Pillar 6 Passed: Idle ⇅ and triangle sort icons purged; Cyan box highlight verified.');
 
 // 7. Pillar 7: Live Monitor UI Harmonization & Pure English
 console.log('▶ Checking Pillar 7: Live Monitor UI Harmonization & Pure English...');
@@ -169,8 +169,8 @@ assert(freshStudentMgmtJs.includes("const isPending = grd === '—' || !row.over
 assert(freshStudentMgmtJs.includes("const color = isPending ? '#64748b' : row.overallColor;"), 'student-management.js must enforce slate #64748b on pending grades');
 
 const freshClassesHubJs = fs.readFileSync(path.join(rootDir, 'js', 'admin', 'classes-hub.js'), 'utf-8');
-const codeIdx = freshClassesHubJs.indexOf("CODE ${getSortIcon('code')}");
-const nameIdx = freshClassesHubJs.indexOf("CLASS NAME ${getSortIcon('name')}");
+const codeIdx = freshClassesHubJs.includes("CODE ${getSortIcon('code')}") ? freshClassesHubJs.indexOf("CODE ${getSortIcon('code')}") : freshClassesHubJs.indexOf('>CODE</th>');
+const nameIdx = freshClassesHubJs.includes("CLASS NAME ${getSortIcon('name')}") ? freshClassesHubJs.indexOf("CLASS NAME ${getSortIcon('name')}") : freshClassesHubJs.indexOf('>CLASS NAME</th>');
 assert(codeIdx !== -1 && nameIdx !== -1 && codeIdx < nameIdx, 'classes-hub.js must place CODE before CLASS NAME in datagrid header');
 
 const freshClassAttendanceJs = fs.readFileSync(path.join(rootDir, 'js', 'admin', 'class-attendance.js'), 'utf-8');

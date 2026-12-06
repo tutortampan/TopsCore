@@ -1290,9 +1290,35 @@ export async function renderStudents(area, options = {}) {
         else if (sFinalExam?.vocab_score != null && stepNum === 1) naVocab = Number(sFinalExam.vocab_score);
       }
 
-      // 2. Storytelling NA
-      const storyKeys = ['EX1', 'EX2', 'EX3', 'EX4'].map(k => sAcademicMap.get(`${stepNum}:STORYTELLING:${k}`)).filter(x => x?.percentage != null);
-      const naStory = storyKeys.length > 0 ? Math.round((storyKeys.reduce((acc, x) => acc + Number(x.percentage), 0) / storyKeys.length) * 100) / 100 : null;
+      // 2. Storytelling NA (System attempts for Camp 2nd Storytelling, manual rubric fallback otherwise)
+      let naStory = null;
+      const storyCode = `CAMP-${stepNum}STORY`;
+      let storyClass = null;
+      for (const c of classesMap.values()) {
+        if ((c.code || '').toUpperCase().replace(/^CMP-/, 'CAMP-') === storyCode) {
+          storyClass = c;
+          break;
+        }
+      }
+      const csStory = (storyClass && perClassFinal.has(storyClass.id)) ? perClassFinal.get(storyClass.id) : null;
+      const isSystemStoryStep = stepNum === 2;
+      const storyWeekScores = ['A', 'B', 'C', 'D'].map((tc, idx) => {
+        if (csStory?.themeScores && typeof csStory.themeScores[tc] === 'number') {
+          return csStory.themeScores[tc];
+        }
+        if (!isSystemStoryStep) {
+          const itm = sAcademicMap.get(`${stepNum}:STORYTELLING:EX${idx + 1}`);
+          return itm?.percentage != null ? Number(itm.percentage) : null;
+        }
+        return null;
+      }).filter(v => typeof v === 'number');
+      if (storyWeekScores.length > 0) {
+        naStory = Math.round((storyWeekScores.reduce((a, b) => a + b, 0) / storyWeekScores.length) * 100) / 100;
+      }
+      if (naStory == null && !isSystemStoryStep) {
+        const storyKeys = ['EX1', 'EX2', 'EX3', 'EX4'].map(k => sAcademicMap.get(`${stepNum}:STORYTELLING:${k}`)).filter(x => x?.percentage != null);
+        naStory = storyKeys.length > 0 ? Math.round((storyKeys.reduce((acc, x) => acc + Number(x.percentage), 0) / storyKeys.length) * 100) / 100 : null;
+      }
 
       // 3. Grammar NA
       const gramKeys = ['EX1', 'EX2'].map(k => sAcademicMap.get(`${stepNum}:GRAMMAR:${k}`)).filter(x => x?.percentage != null);
@@ -5025,17 +5051,29 @@ export async function renderStudents(area, options = {}) {
       });
     });
 
-    // 3. Storytelling (4 cols: EX-1, EX-2, EX-3, EX-4) - Rubric 1-5
+    // 3. Storytelling (4 cols: EXP-1..EXP-4) - System 0-10 for Step 2, Manual Rubric 1-5 for Step 1/3
+    const storyClassCode = `CAMP-${sNum}STORY`;
+    let storyClass = null;
+    for (const c of classesMap.values()) {
+      if ((c.code || '').toUpperCase().replace(/^CMP-/, 'CAMP-') === storyClassCode) {
+        storyClass = c;
+        break;
+      }
+    }
+    const isStorySystem = sNum === 2;
+    const storyMaxPts = isStorySystem ? 10 : 5;
+    const storyMinPts = isStorySystem ? 6 : 3;
     ['EXP-1', 'EXP-2', 'EXP-3', 'EXP-4'].forEach((exLabel, idx) => {
       const wKey = `W${idx + 1}`;
       const exKey = `EX${idx + 1}`;
+      const tc = themeMap[wKey];
       cols.push({
         key: `_camp_stt_${sNum}_${wKey.toLowerCase()}`,
         label: exLabel,
         shortLabel: exLabel,
         microLabel: exLabel,
-        subSubLabel: fmtPassLabel(3, 5),
-        headerTitle: `Storytelling ${exLabel} (Min 3 / Max 5 · 60%)`,
+        subSubLabel: fmtPassLabel(storyMinPts, storyMaxPts),
+        headerTitle: `Storytelling ${exLabel} (${isStorySystem ? 'System · ' : ''}Min ${storyMinPts} / Max ${storyMaxPts} · 60%)`,
         ...(idx === 3 ? { className: 'super-hdr-divider' } : {}),
         sortable: true,
         align: 'center',
@@ -5043,29 +5081,42 @@ export async function renderStudents(area, options = {}) {
         minWidth: '52px',
         render: (row) => {
           const itm = row.academicMap?.get(`${sNum}:STORYTELLING:${exKey}`) || row.academicMap?.get(`${sNum}:STORYTELLING:${wKey}`);
-          const raw = itm?.raw_score != null ? itm.raw_score : '';
-          const pct = itm?.percentage != null ? itm.percentage : (raw !== '' ? (raw / 5) * 100 : null);
+          let pct = null;
+          if (storyClass && row.perClassFinal?.has(storyClass.id)) {
+            const cs = row.perClassFinal.get(storyClass.id);
+            if (cs?.themeScores && cs.themeScores[tc] != null) pct = cs.themeScores[tc];
+          }
+          if (!isStorySystem && pct == null && itm?.percentage != null) pct = itm.percentage;
+
+          const raw = isStorySystem
+            ? (pct != null ? Math.round((Number(pct) / 100) * storyMaxPts) : '')
+            : (itm?.raw_score != null ? itm.raw_score : '');
+          if (pct == null && raw !== '') pct = (Number(raw) / storyMaxPts) * 100;
           const displayVal = raw !== '' ? raw : '—';
-          const color = getPassAwareScoreColor(raw, 3, 5);
+          const color = getPassAwareScoreColor(raw, storyMinPts, storyMaxPts);
           return `
             <div class="student-cell-view" style="display:flex;align-items:center;justify-content:center;">
-              <span style="font-size:12px;font-weight:600;color:${color} !important;font-variant-numeric:tabular-nums;" title="Storytelling ${exLabel}: ${displayVal} / 5 (${pct != null ? Math.round(pct) + '%' : '—'})">${displayVal}</span>
+              <span style="font-size:12px;font-weight:600;color:${color} !important;font-variant-numeric:tabular-nums;" title="Storytelling ${exLabel}${isStorySystem ? ' (System)' : ''}: ${displayVal} / ${storyMaxPts} (${pct != null ? Math.round(pct) + '%' : '—'})">${displayVal}</span>
             </div>
-            <input type="number"
-              class="student-inline-input student-inline-academic-input text-center"
-              data-student-id="${row.id}"
-              data-batch-id="${row.batch_id || ''}"
-              data-step="${sNum}"
-              data-subject="STORYTELLING"
-              data-type="WEEKLY_DEPOSIT"
-              data-key="${wKey}"
-              data-target="5"
-              min="0"
-              max="5"
-              step="0.5"
-              value="${raw}"
-              placeholder="—"
-              onclick="event.stopPropagation();">
+            ${!isStorySystem ? `
+              <input type="number"
+                class="student-inline-input student-inline-academic-input text-center"
+                data-student-id="${row.id}"
+                data-batch-id="${row.batch_id || ''}"
+                data-step="${sNum}"
+                data-subject="STORYTELLING"
+                data-type="WEEKLY_DEPOSIT"
+                data-key="${wKey}"
+                data-target="5"
+                min="0"
+                max="5"
+                step="0.5"
+                value="${raw}"
+                placeholder="—"
+                onclick="event.stopPropagation();">
+            ` : `
+              <div class="student-inline-input text-center text-muted" style="display:none;font-size: 12px;line-height:30px;">${displayVal}</div>
+            `}
           `;
         }
       });
@@ -5864,7 +5915,7 @@ export async function renderStudents(area, options = {}) {
   const isFinalExamView = (window._studentRosterTab === 'final-exam');
   const isCertificateView = (window._studentRosterTab === 'certificate');
   const showBatchCol = true;
-  const showNisCol = isAlumniPanel && !isRaportView && !isFinalExamView && !isCertificateView;
+  const showNisCol = true;
   const showLevelCol = true;
   const studentsDataColSpan = (showLevelCol ? 1 : 0) + (showBatchCol ? 1 : 0) + (showNisCol ? 1 : 0) + 2;
 
@@ -6047,7 +6098,7 @@ export async function renderStudents(area, options = {}) {
         style: shStyle
       });
     } else {
-      // Group 1: STUDENTS DATA (Colspan 3: Level, Photo, Name; +2 when Batch & NIS shown in Alumni)
+      // Group 1: STUDENTS DATA (Colspan 5: Level, Batch, NIS, Photo, Name)
       sh.push({
         label: 'STUDENTS DATA',
         colSpan: studentsDataColSpan,
@@ -6087,13 +6138,13 @@ export async function renderStudents(area, options = {}) {
 
   studentGrid = new DataGrid({
     container: gridContainer,
-    tableId: isCertificateView ? 'student_roster_certificate_grid_v1' : (isFinalExamView ? 'student_roster_final_exam_grid_v2' : (isRaportView ? 'student_roster_raport_grid_v2' : (showNisCol ? 'alumni_roster_data_grid_v1' : 'student_roster_data_grid_v3'))),
+    tableId: isCertificateView ? 'student_roster_certificate_grid_v1' : (isFinalExamView ? 'student_roster_final_exam_grid_v2' : (isRaportView ? 'student_roster_raport_grid_v2' : (isAlumniPanel ? 'alumni_roster_data_grid_v1' : 'student_roster_data_grid_v4'))),
     autoFitOnMount: false,
     data: filteredGridData,
     pageSize: 50,
     hideToolbar: true,
     tableLayout: 'auto',
-    searchKeys: (isRaportView || isFinalExamView || isCertificateView) ? ['levelName', 'displayName', 'name', 'pinDisplay', 'globalGrade'] : ['levelName', 'displayName', 'name', 'batchName', 'nis', 'pinDisplay', 'province', 'city', 'district', 'village'],
+    searchKeys: (isRaportView || isFinalExamView || isCertificateView) ? ['levelName', 'displayName', 'name', 'nis', 'pinDisplay', 'globalGrade'] : ['levelName', 'displayName', 'name', 'batchName', 'nis', 'pinDisplay', 'province', 'city', 'district', 'village'],
     initialSortKey: 'displayName',
     initialSortAsc: true,
     stickyActionCol: (!isRaportView && !isFinalExamView && !isCertificateView),
@@ -6445,7 +6496,7 @@ export async function renderStudents(area, options = {}) {
           `;
         }
       }] : []),
-      // Batch & NIS (Batch always shown in STUDENTS DATA; NIS shown in Alumni Data View)
+      // Batch & NIS (always shown in STUDENTS DATA view)
       ...(showBatchCol ? [
         {
           key: 'batchName',
@@ -6481,10 +6532,11 @@ export async function renderStudents(area, options = {}) {
         {
           key: 'nis',
           label: 'NIS',
-          className: 'col-fit',
+          className: 'col-nis-cell',
           sortable: true,
           align: 'center',
-          minWidth: '90px',
+          width: '66px',
+          minWidth: '64px',
           render: (row) => {
             const rawNis = (row.nis || '').trim();
             const displayNis = rawNis || '—';
@@ -6525,7 +6577,6 @@ export async function renderStudents(area, options = {}) {
       {
         key: 'sortName',
         label: 'NAME',
-        ...(isRaportView && isCampProgram ? { subSubLabel: `<div class="datagrid-sub-sub-split" style="display:grid;grid-template-columns:1fr 1fr;align-items:stretch;height:100%;width:100%;"><span style="display:flex;align-items:center;justify-content:center;border-right:1px solid rgba(255,255,255,0.18);padding:0 4px;">MIN</span><span style="display:flex;align-items:center;justify-content:center;padding:0 4px;">MAX</span></div>` } : {}),
         className: 'super-hdr-divider',
         sortable: true,
         align: 'left',
@@ -6637,7 +6688,7 @@ export async function renderStudents(area, options = {}) {
       {
         key: 'education',
         label: 'EDUCATION',
-        className: 'super-hdr-divider',
+        className: 'col-wrap super-hdr-divider',
         sortable: true,
         align: 'center',
         width: '140px',
@@ -6652,7 +6703,7 @@ export async function renderStudents(area, options = {}) {
 
           return `
             <div class="student-cell-view" title="${escapeHtml(eduStr)}">
-              <span style="font-size: 12px;font-weight:400;color:${eduStr === '—' ? 'var(--clr-text-3)' : 'var(--clr-text-2)'};white-space:nowrap;">${escapeHtml(eduStr)}</span>
+              <span style="font-size: 12px;font-weight:400;color:${eduStr === '—' ? 'var(--clr-text-3)' : 'var(--clr-text-2)'};">${escapeHtml(eduStr)}</span>
             </div>
             <select class="student-inline-select text-center student-education-select" data-id="${row.id}" data-field="education" onclick="event.stopPropagation();">
               <option value="" ${eduStr === '—' ? 'selected' : ''} disabled>Select Education</option>
@@ -6774,7 +6825,7 @@ export async function renderStudents(area, options = {}) {
       {
         key: 'province',
         label: 'PROVINCE',
-        className: 'super-hdr-divider',
+        className: 'col-wrap super-hdr-divider',
         sortable: true,
         align: 'center',
         width: '160px',
@@ -6796,7 +6847,7 @@ export async function renderStudents(area, options = {}) {
 
           return `
             <div class="student-cell-view" title="${escapeHtml(displayVal)}">
-              <span style="font-size: 12px;font-weight:400;color:${displayVal === '—' ? 'var(--clr-text-3)' : 'var(--clr-text-2)'};white-space:nowrap;">${escapeHtml(displayVal)}</span>
+              <span style="font-size: 12px;font-weight:400;color:${displayVal === '—' ? 'var(--clr-text-3)' : 'var(--clr-text-2)'};">${escapeHtml(displayVal)}</span>
             </div>
             <select class="student-inline-select text-center student-province-select" data-id="${row.id}" data-field="province" onclick="event.stopPropagation();">
               <option value="" ${!rawProv ? 'selected' : ''} disabled>Select Province</option>

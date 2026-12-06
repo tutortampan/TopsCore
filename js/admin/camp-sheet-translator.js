@@ -106,6 +106,12 @@ function canonicalSlotKey(subjName, rawSub) {
   return null;
 }
 
+const TEMPLATE_DUMMY_NAMES = new Set(['reni', 'reny', 'elysa', 'yayak', 'yayayk', 'lehun']);
+function isTemplateDummyName(name) {
+  const clean = String(name || '').trim().toLowerCase().replace(/[^a-z]/g, '');
+  return TEMPLATE_DUMMY_NAMES.has(clean);
+}
+
 function findSheetByPatterns(wb, patterns) {
   const names = wb?.SheetNames || [];
   for (const pat of patterns) {
@@ -137,7 +143,7 @@ function parseDatabaseSheet(rows) {
     const r = rows[i];
     const nis = normalizeNis(r[nisCol]);
     const name = String(r[nameCol] ?? '').trim();
-    if (!name || /^#N\/A$/i.test(name)) continue;
+    if (!name || /^#N\/A$/i.test(name) || isTemplateDummyName(name)) continue;
     out.push({
       nis,
       name,
@@ -234,7 +240,7 @@ function parseNilaiTutorMateriSheet(rows) {
       }
       const nis = normalizeNis(dr[nisCol]);
       const name = String(dr[nameCol] ?? '').trim();
-      if (!name || /^#N\/A$/i.test(name)) {
+      if (!name || /^#N\/A$/i.test(name) || isTemplateDummyName(name)) {
         // Stop if we hit 3 consecutive empty rows
         if (rIdx + 2 < rows.length && !rows[rIdx + 1]?.[nameCol] && !rows[rIdx + 2]?.[nameCol]) {
           i = rIdx;
@@ -305,7 +311,7 @@ function parseFinalExamSheet(rows) {
     const r = rows[i];
     const nis = normalizeNis(r[nisCol]);
     const name = String(r[nameCol] ?? '').trim();
-    if (!name || /^#N\/A$/i.test(name)) continue;
+    if (!name || /^#N\/A$/i.test(name) || isTemplateDummyName(name)) continue;
 
     const examinerName = examinerCol >= 0 ? String(r[examinerCol] ?? '').trim() : '';
     const repeatNote = repeatCol >= 0 ? String(r[repeatCol] ?? '').trim() : '';
@@ -1051,30 +1057,33 @@ export function openCampSheetTranslatorModal({ students, batchId, batchName, ins
     (students || []).forEach(s => { if (s?.id) mergedMap.set(s.id, s); });
     if (sb) {
       try {
-        const selectCols = 'id, name, nis, batch_id, original_batch_id, is_repeat, program_id, is_active, program_status, batches!batch_id(name)';
+        const selectCols = 'id, name, nis, batch_id, original_batch_id, is_repeat, program_id, is_active, program_status, deleted_at, batches!batch_id(name)';
         const queries = [];
-        if (batchId) {
-          queries.push(sb.from('students').select(selectCols).eq('batch_id', batchId).is('deleted_at', null));
-          queries.push(sb.from('students').select(selectCols).eq('original_batch_id', batchId).is('deleted_at', null));
+        // Load ALL students in the same program/institution (including Alumni, Inactive, and Repeat across all batches)
+        // so existing students are NEVER re-registered as duplicates on import.
+        if (programId) {
+          queries.push(sb.from('students').select(selectCols).eq('program_id', programId));
+        } else if (institutionId) {
+          queries.push(sb.from('students').select(selectCols).eq('institution_id', institutionId));
+        } else if (batchId) {
+          queries.push(sb.from('students').select(selectCols).eq('batch_id', batchId));
+          queries.push(sb.from('students').select(selectCols).eq('original_batch_id', batchId));
         } else if (parsed?.meta?.batchGuess) {
           const { data: bRows } = await sb.from('batches').select('id, name').ilike('name', `%${parsed.meta.batchGuess}%`).limit(5);
           const bIds = (bRows || []).map(b => b.id).filter(Boolean);
           if (bIds.length > 0) {
-            queries.push(sb.from('students').select(selectCols).in('batch_id', bIds).is('deleted_at', null));
-            queries.push(sb.from('students').select(selectCols).in('original_batch_id', bIds).is('deleted_at', null));
+            queries.push(sb.from('students').select(selectCols).in('batch_id', bIds));
+            queries.push(sb.from('students').select(selectCols).in('original_batch_id', bIds));
           }
         }
-        // Also pull cross-batch NIS & repeat students in the same program so Repeat/Alumni students (e.g. Camp 132/135) resolve cleanly
+        // Also pull cross-program NIS matches just in case a student transferred programs
         const sheetNisList = [...new Set([
           ...(parsed?.databaseRows || []).map(r => r.nis),
           ...(parsed?.stepGrades || []).map(r => r.nis),
           ...(parsed?.finalExams || []).map(r => r.nis)
         ].filter(Boolean))];
         if (sheetNisList.length > 0) {
-          queries.push(sb.from('students').select(selectCols).in('nis', sheetNisList).is('deleted_at', null));
-        }
-        if (programId) {
-          queries.push(sb.from('students').select(selectCols).eq('program_id', programId).eq('is_repeat', true).is('deleted_at', null));
+          queries.push(sb.from('students').select(selectCols).in('nis', sheetNisList));
         }
 
         const results = await Promise.all(queries);
@@ -1250,7 +1259,9 @@ export function openCampSheetTranslatorModal({ students, batchId, batchName, ins
         const allKnown = await getAllBatchStudentsIncludingInactive(currentParsed);
         const byNis = new Map();
         const byName = new Map();
-        allKnown.forEach(s => {
+        // Sort so non-deleted active/alumni students take priority over soft-deleted rows during deduplication
+        const sortedKnown = [...allKnown].sort((a, b) => (a.deleted_at ? 1 : 0) - (b.deleted_at ? 1 : 0));
+        sortedKnown.forEach(s => {
           const nis = normalizeNis(s.nis);
           if (nis && !byNis.has(nis)) byNis.set(nis, s);
           const nm = normalizeStudentName(s.name);
@@ -1318,18 +1329,20 @@ export function openCampSheetTranslatorModal({ students, batchId, batchName, ins
         for (const cand of candidates.values()) {
           const existingStu = (cand.nis && byNis.get(cand.nis)) || byName.get(cand.normName);
           if (existingStu) {
-            const patch = {};
-            if (cand.nis && !existingStu.nis && !occupiedNisSet.has(cand.nis)) {
-              patch.nis = cand.nis;
-              occupiedNisSet.add(cand.nis);
+            if (!existingStu.deleted_at) {
+              const patch = {};
+              if (cand.nis && !existingStu.nis && !occupiedNisSet.has(cand.nis)) {
+                patch.nis = cand.nis;
+                occupiedNisSet.add(cand.nis);
+              }
+              if (cand.phone && (!existingStu.phone || existingStu.phone === '—')) patch.phone = cand.phone;
+              if (Object.keys(patch).length > 0) {
+                patch.updated_at = new Date().toISOString();
+                const { error: uErr } = await sb.from('students').update(patch).eq('id', existingStu.id);
+                if (!uErr) updatedStudentsCount++;
+              }
             }
-            if (cand.phone && (!existingStu.phone || existingStu.phone === '—')) patch.phone = cand.phone;
-            if (Object.keys(patch).length > 0) {
-              patch.updated_at = new Date().toISOString();
-              const { error: uErr } = await sb.from('students').update(patch).eq('id', existingStu.id);
-              if (!uErr) updatedStudentsCount++;
-            }
-          } else if (targetBatchId && !seenInsertNames.has(cand.normName)) {
+          } else if (targetBatchId && cand.nis && !seenInsertNames.has(cand.normName)) {
             seenInsertNames.add(cand.normName);
             const safeNis = (cand.nis && !occupiedNisSet.has(cand.nis)) ? cand.nis : null;
             if (safeNis) occupiedNisSet.add(safeNis);
@@ -1424,7 +1437,6 @@ export function openCampSheetTranslatorModal({ students, batchId, batchName, ins
             tutor_grammar: r.tutor_grammar ?? prev.tutor_grammar ?? null,
             tutor_comprehension: r.tutor_comprehension ?? prev.tutor_comprehension ?? null,
             practice_score: r.practice_score ?? prev.practice_score ?? null,
-            final_practice_score: r.final_practice_score ?? prev.final_practice_score ?? null,
             updated_at: new Date().toISOString()
           };
         });

@@ -1,5 +1,7 @@
 // TOPS CORE — Authoritative Centralized Grading & Vocabulary Engine
 // Phases 9, 10, 11, 15, 16
+import { evaluateMonologueAnswer, evaluateMonologueAttempt } from './storytelling-eval.js';
+export { evaluateMonologueAnswer, evaluateMonologueAttempt };
 
 /**
  * Standard Damerau-Levenshtein Edit Distance
@@ -631,7 +633,31 @@ export function isAcousticHomophoneMatch(studentText, targetText) {
  * @param {string} answerType ('written' | 'speech_to_text' | 'spoken' | 'dropdown' | 'multiple_choice')
  * @returns {{ result: 'correct'|'minor_spelling_error'|'minor_word_form_error'|'incorrect', score: number, matchedAnswer: string }}
  */
-export function evaluateAnswer(studentAnswer, rawCorrectAnswer, answerType = 'written') {
+export function evaluateAnswer(studentAnswer, rawCorrectAnswer, answerType = 'written', questionMeta = {}) {
+  // Storytelling Monologue Module (m6): Evaluates relevance, grammar, and vocabulary
+  if (answerType === 'monologue') {
+    const mRes = evaluateMonologueAnswer(studentAnswer, {
+      ...questionMeta,
+      expected_keywords: Array.isArray(rawCorrectAnswer)
+        ? rawCorrectAnswer
+        : (questionMeta?.expected_keywords || [])
+    });
+    return {
+      result: mRes.result,
+      score: mRes.score,
+      is_correct: mRes.is_correct,
+      matchedAnswer: mRes.feedback,
+      similarity_score: mRes.score,
+      feedback: mRes.feedback,
+      pillars: {
+        relevance: mRes.relevanceScore,
+        grammar: mRes.grammarScore,
+        vocabulary: mRes.vocabScore
+      },
+      wordCount: mRes.wordCount
+    };
+  }
+
   // Description Module (m1 / Point & Speak): Evaluates Demonstrative + To-Be + 3 Adjectives in Royal Order + Noun
   if (answerType === 'description') {
     const rawStr = Array.isArray(rawCorrectAnswer) ? (rawCorrectAnswer[0] || '') : String(rawCorrectAnswer || '');
@@ -902,6 +928,20 @@ export function calculateGrade(percentage, options = {}) {
 }
 
 /**
+ * Authoritative Remedial Score & Grade Resolver (SSOT)
+ * Applies a flat -20% deduction to all remedial exam attempts, floored at 0%.
+ * Grade and color strictly follow the dynamic 5-tier scale without 'R' override.
+ */
+export function applyRemedialPenalty(rawPercentage, isRemedial = false, options = {}) {
+  const raw = Math.min(100, Math.max(0, Number(rawPercentage) || 0));
+  const passThreshold = options?.passThreshold !== undefined ? options.passThreshold : 60;
+  const finalPct = isRemedial ? Math.max(0, Math.round((raw - 20) * 100) / 100) : raw;
+  const grade = calculateGrade(finalPct, { passThreshold });
+  const isPassed = finalPct >= (Number(passThreshold) || 60);
+  return { rawPct: raw, finalPct, grade, isPassed };
+}
+
+/**
  * Authoritative Student Overall Score & Grade (AGENTS.md §2.8 & §2.10)
  * Evaluates strictly across taken/unlocked tests.
  * Unopened/locked tests do NOT penalize or drag down student score.
@@ -923,19 +963,28 @@ export function calculateOverallStudentScore(takenPercentages = []) {
   return { averageScore, grade, count: validPcts.length };
 }
 
+export const TEST_FORM_PRIORITY = Object.freeze({
+  PRETEST: 1,
+  DRILL: 2,
+  TASK: 3,
+  QUIZ: 4,
+  EXAM: 5
+});
+
 /**
- * Authoritative Helper to identify Vocabulary Pre-Tests (no repetition, no prerequisites, 1 attempt max, excluded from SCORE).
+ * Authoritative Helper to identify Vocabulary Pre-Tests (Priority 1: no repetition, no prerequisites, 1 attempt max, excluded from SCORE).
  */
 export function isPretest(test) {
   if (!test) return false;
+  const t = String(test.test_type || test.type || '').toLowerCase();
   const sub = String(test.test_subtype || '').toUpperCase();
   const cat = String(test.category || test.payload?.tier || '').toUpperCase();
   const shell = String(test.shell_code || test.payload?.shell_code || '').toUpperCase();
-  return cat === 'PRETEST' || sub === 'VOCAB_PRETEST' || sub === 'PHRASE_PRETEST' || shell.startsWith('PRETEST-');
+  return t === 'pretest' || cat === 'PRETEST' || sub === 'VOCAB_PRETEST' || sub === 'PHRASE_PRETEST' || shell.startsWith('PRETEST-');
 }
 
 /**
- * Authoritative Helper to identify Vocabulary Standalone Quizzes (no repetition, no prerequisites, retakes allowed, included in SCORE).
+ * Authoritative Helper to identify Vocabulary Standalone Quizzes (Priority 4: no repetition, no prerequisites, retakes allowed, included in SCORE).
  */
 export function isVocabQuiz(test) {
   if (!test || isPretest(test)) return false;
@@ -946,8 +995,54 @@ export function isVocabQuiz(test) {
 }
 
 /**
+ * Authoritative Helper to identify Repetitive Drills (Priority 2: e.g. Vocabulary Drills, regardless of 1x1..7x7 target).
+ */
+export function isDrill(test) {
+  if (!test || isPretest(test) || isVocabQuiz(test)) return false;
+  const t = String(test.test_type || test.type || '').toLowerCase();
+  const c = String(test.category || test.payload?.tier || test.payload?.category || '').toUpperCase();
+  if (t === 'exam' || c === 'EXAM') return false;
+  if (t === 'drill' || c === 'DRILL') return true;
+  if (t === 'task') return false;
+  const sub = String(test.test_subtype || '').toUpperCase();
+  const shell = String(test.shell_code || test.payload?.shell_code || '').toUpperCase();
+  const title = String(test.title || test.name || '').toLowerCase();
+  return (
+    sub === 'VOCAB_TASK' ||
+    sub === 'UNIFIED_TASK' ||
+    sub === 'PHRASE_TASK' ||
+    shell.includes('-VCB-') ||
+    shell.includes('-VOCAB-') ||
+    title.includes('vocab') ||
+    isVocabularyClass(test.classes || test)
+  );
+}
+
+/**
+ * Authoritative Helper to identify Non-Repetition Tasks (Priority 3: e.g. Storytelling 10-question task).
+ */
+export function isTask(test) {
+  if (!test || isPretest(test) || isVocabQuiz(test) || isDrill(test)) return false;
+  const t = String(test.test_type || test.type || '').toLowerCase();
+  const c = String(test.category || test.payload?.tier || test.payload?.category || '').toUpperCase();
+  if (t === 'exam' || c === 'EXAM') return false;
+  return true;
+}
+
+/**
+ * Resolve the official 5-form test classification and priority (PRETEST -> DRILL -> TASK -> QUIZ -> EXAM).
+ */
+export function resolveTestForm(test) {
+  if (isPretest(test)) return { form: 'PRETEST', label: 'Pretest', priority: TEST_FORM_PRIORITY.PRETEST };
+  if (isVocabQuiz(test)) return { form: 'QUIZ', label: 'Quiz', priority: TEST_FORM_PRIORITY.QUIZ };
+  if (isExam(test)) return { form: 'EXAM', label: 'Exam', priority: TEST_FORM_PRIORITY.EXAM };
+  if (isDrill(test)) return { form: 'DRILL', label: 'Drill', priority: TEST_FORM_PRIORITY.DRILL };
+  return { form: 'TASK', label: 'Task', priority: TEST_FORM_PRIORITY.TASK };
+}
+
+/**
  * Authoritative Helper to identify tests that operate WITHOUT repetition mastery or prerequisite gating
- * (Vocabulary Quiz, Vocabulary Pre-Test, and Placement/Try-Out).
+ * (Vocabulary Quiz, Vocabulary Pre-Test, Non-Repetition Tasks like Storytelling, and Placement/Try-Out).
  */
 export function isNoRepetitionTest(test) {
   if (!test) return false;
@@ -957,13 +1052,14 @@ export function isNoRepetitionTest(test) {
     test.payload?.is_standalone_tryout === true ||
     isPretest(test) ||
     isVocabQuiz(test) ||
+    isTask(test) ||
     String(test.category || test.payload?.tier || '').toUpperCase() === 'TRYOUT' ||
     String(test.shell_code || test.payload?.shell_code || '').toUpperCase().startsWith('TRYOUT-')
   );
 }
 
 /**
- * Authoritative Helper to accurately identify milestone exams vs tasks.
+ * Authoritative Helper to accurately identify milestone exams vs drills/tasks.
  * Canonical nomenclature: isExam (replaces legacy isWeeklyExam).
  * Used for exam-only points, academic score, and grade isolation across Admin Class Hub and Student Dashboard.
  */
@@ -973,17 +1069,17 @@ export function isExam(test) {
   if (isVocabQuiz(test)) return true;
   const t = String(test.test_type || test.type || '').toLowerCase();
   if (t === 'exam') return true;
-  if (t === 'quiz') return false;
+  if (t === 'quiz' || t === 'drill' || t === 'task') return false;
   const c = String(
     test.category || test.payload?.tier || test.payload?.category || ''
   ).toUpperCase();
   if (c === 'EXAM') return true;
-  if (c === 'QUIZ' || c === 'TASK' || c === 'PRETEST') return false;
+  if (c === 'QUIZ' || c === 'TASK' || c === 'DRILL' || c === 'PRETEST') return false;
   const shell = String(test.shell_code || test.payload?.shell_code || '').toUpperCase();
   if (shell.endsWith('-EXAM') || shell.includes('-EXAM-')) return true;
   if (shell.endsWith('-QUIZ') || shell.includes('-QUIZ-')) return false;
   if (shell.endsWith('-TEST') || shell.includes('-TEST-')) return true;
-  if (shell.endsWith('-TASK') || shell.includes('-TASK-')) return false;
+  if (shell.endsWith('-TASK') || shell.includes('-TASK-') || shell.endsWith('-DRILL') || shell.includes('-DRILL-')) return false;
   return false;
 }
 
@@ -1002,9 +1098,9 @@ export const TOPSCORE_COLORS = {
   LEGEND_GIMMICK_RGB: '168, 85, 247',
   A: '#00c000ff', // Top 1/3 above pass (Default 87–99% | Pure Green - Excellent)
   A_8HEX: '#00c000ff', // 8-digit hex alias with alpha
-  B: '#95ff00ff', // Middle 1/3 above pass (Default 74–86% | Electric Lime - Very Good)
+  B: '#70e000ff', // Middle 1/3 above pass (Default 74–86% | Exact Midpoint Lime - Very Good)
   C: '#FFFF00', // First 1/3 above pass (Default 60–73% | Pure Yellow - Good / Passing Standard)
-  D: '#FF8C00', // Upper 1/2 below pass (Default 30–59% | Dark Orange - Enough)
+  D: '#FF8000', // Upper 1/2 below pass (Default 30–59% | Exact Midpoint Orange - Enough)
   E: '#FF0000', // Lower 1/2 below pass (Default 0–29% | Pure Red - Less)
   REMEDIAL: '#FFFF00', // Remedial Exam Grade R (Pure Yellow - identical to Grade C)
   FORGIVEN: '#FF0000', // Admin-Forgiven Prerequisite Override Grade F (Pure Red #FF0000 - identical to Grade E)
@@ -1016,9 +1112,9 @@ export const TOPSCORE_COLORS = {
   // 2. RGB Equivalents for Opacities, Shadows, & Glows
   STAR_RGB: '0, 192, 0',
   A_RGB: '0, 192, 0',
-  B_RGB: '149, 255, 0',
+  B_RGB: '112, 224, 0',
   C_RGB: '255, 255, 0',
-  D_RGB: '255, 140, 0',
+  D_RGB: '255, 128, 0',
   E_RGB: '255, 0, 0',
   REMEDIAL_RGB: '255, 255, 0',
   FORGIVEN_RGB: '255, 0, 0',
@@ -1222,14 +1318,14 @@ export const INSTITUTION_GRADING_SCALES = (() => {
 export const DEFAULT_COLOR_SYSTEM = Object.freeze({
   // 1. 4-Pillar Architecture (ABCD System & Themes)
   quadA: '#ff2d87', // Pilar A (ADMIN & Theme A)
-  quadB: '#FF8C00', // Pilar B (BOARD & Theme B)
-  quadC: '#95ff00', // Pilar C (CLASS & Theme C)
+  quadB: '#FF8000', // Pilar B (BOARD & Theme B)
+  quadC: '#70e000', // Pilar C (CLASS & Theme C)
   quadD: '#38bdf8', // Pilar D (DATA & Theme D)
 
   // 2. Dual Pairs (Components & Test Types)
-  words: '#95ff00', // Words (WRD) -> Lime
+  words: '#70e000', // Words (WRD) -> Lime
   phrases: '#ff2d87', // Phrases (PHR) -> Pink
-  task: '#95ff00', // Task (Formatif) -> Lime
+  task: '#70e000', // Task (Formatif) -> Lime
   exam: '#ff2d87', // Exam (Milestone) -> Pink
 
   // 3. 3-Pillar Evaluations & Semantic Alerts
@@ -1244,7 +1340,7 @@ export const DEFAULT_COLOR_SYSTEM = Object.freeze({
 
   // 5. 7-Step Repetition Rainbow Spectrum (Pips 1-7)
   rainbow1: '#FF0000', // Pip 1: Merah
-  rainbow2: '#FF8C00', // Pip 2: Jingga
+  rainbow2: '#FF8000', // Pip 2: Jingga
   rainbow3: '#FFFF00', // Pip 3: Kuning
   rainbow4: '#00c000', // Pip 4: Hijau
   rainbow5: '#38bdf8', // Pip 5: Biru
@@ -1254,9 +1350,9 @@ export const DEFAULT_COLOR_SYSTEM = Object.freeze({
   // 5. Academic Grade Scale (Rapor Siswa)
   gradeStar: '#a855f7', // Grade Star ★ (100%)
   gradeA: '#00c000', // Grade A (90-99%)
-  gradeB: '#95ff00', // Grade B (80-89%)
+  gradeB: '#70e000', // Grade B (80-89%)
   gradeC: '#FFFF00', // Grade C (60-79%)
-  gradeD: '#FF8C00', // Grade D (30-59%)
+  gradeD: '#FF8000', // Grade D (30-59%)
   gradeE: '#FF0000'  // Grade E (0-29%)
 });
 
@@ -2146,12 +2242,9 @@ export function formatTestDisplay(test) {
 
   const rawTitle = String(test.title || test.name || '').trim();
   const shell = String(test.shell_code || '').toUpperCase();
-  const isEx = (test.test_type || '').toLowerCase() === 'exam' ||
-               (test.category || '').toUpperCase() === 'EXAM' ||
-               shell.endsWith('-EXAM') ||
-               /\bExam\b/i.test(rawTitle);
-
-  const typePart = isEx ? 'Exam' : 'Task';
+  const formInfo = resolveTestForm(test);
+  const isEx = formInfo.form === 'EXAM';
+  const typePart = formInfo.label;
 
   // 1. Extract Topic / Theme (after dash)
   let topicOrTheme = '';
@@ -2269,12 +2362,16 @@ export function formatTestDisplay(test) {
   }
 
   // 4. Construct SSOT Format:
-  // Task: "2nd Vocabulary Task A1 - Topic Name"
-  // Exam: "2nd Vocabulary Exam A - Theme Name"
+  // Drill: "2nd Vocabulary Drill A1 - Topic Name"
+  // Task:  "2nd Storytelling Task A1 - Topic Name"
+  // Exam:  "2nd Vocabulary Exam A - Theme Name"
   const classPrefix = `${levelOrdinal} ${className}`.trim();
   const typeLabel = `${classPrefix} ${typePart} ${codePart}`.trim();
-  let fullTitle = rawTitle || (topicOrTheme ? `${typeLabel} - ${topicOrTheme}` : typeLabel);
-  let line1 = (dashIdx !== -1 ? rawTitle.substring(0, dashIdx).trim() : rawTitle) || typeLabel;
+  const normalizedRaw = (typePart === 'Drill')
+    ? rawTitle.replace(/\bTask\b/gi, 'Drill')
+    : rawTitle;
+  let fullTitle = normalizedRaw || (topicOrTheme ? `${typeLabel} - ${topicOrTheme}` : typeLabel);
+  let line1 = (dashIdx !== -1 ? normalizedRaw.substring(0, dashIdx).trim() : normalizedRaw) || typeLabel;
   const line2 = topicOrTheme;
 
   return {
@@ -2440,6 +2537,10 @@ export function isManualEvaluationClass(classObjOrName) {
   const name = typeof classObjOrName === 'string' ? classObjOrName : (classObjOrName.name || '');
   const code = typeof classObjOrName === 'object' ? (classObjOrName.code || '') : '';
 
+  if (discipline === 'STORYTELLING' && (/\b2nd\b|level\s*2|-2(?:STT|STORY)/i.test(name) || /-2(?:STT|STORY)/i.test(code))) {
+    return false; // Camp 2nd Storytelling uses System Monologue & Dialogue
+  }
+
   if (discipline === 'VOCABULARY') {
     // Vocab 1st & 2nd Step are Manual; 3rd Step & Non-level TOP Vocab are System/CBT
     return /\b(1st|2nd)\b|level\s*[12]|-[12](?:VCB|VOCAB)/i.test(name) || /-[12](?:VCB|VOCAB)/i.test(code);
@@ -2458,11 +2559,19 @@ export function resolveTaskRepTargets(testObj = null, classSettings = null) {
     testObj?.category === 'unified' ||
     (testObj?.test_subtype && String(testObj.test_subtype).startsWith('UNIFIED'))
   );
+  const isStoryOrDialogue = Boolean(
+    testObj?.answer_type === 'monologue' ||
+    testObj?.answer_type === 'dialogue' ||
+    testObj?.payload?.answer_type === 'monologue' ||
+    testObj?.payload?.answer_type === 'dialogue' ||
+    testObj?.payload?.module === 'monologue' ||
+    testObj?.payload?.module === 'dialogue'
+  );
   const rawBase = Number(
     testObj?.payload?.task_repetitions ??
-    classSettings?.taskRepetitions ??
-    7
-  ) || 7;
+    (isStoryOrDialogue ? 1 : classSettings?.taskRepetitions) ??
+    (isStoryOrDialogue ? 1 : 7)
+  ) || (isStoryOrDialogue ? 1 : 7);
   const normalizedBase = (isUni && rawBase >= 14) ? Math.round(rawBase / 2) : Math.max(1, rawBase);
 
   const rawWords = testObj?.payload?.words_reps ?? classSettings?.wordsRepetitions ?? classSettings?.words_reps;
@@ -2709,9 +2818,9 @@ export function getCertificateComponentPredicate(value, componentType = 'GENERAL
 export function getCertificatePredicateColor(predicate) {
   const p = String(predicate || '').toUpperCase().trim();
   if (p === 'EXCELLENT') return 'var(--grade-a, #22c55e)';
-  if (p === 'VERY GOOD') return 'var(--grade-b, #95ff00)';
+  if (p === 'VERY GOOD') return 'var(--grade-b, #70e000)';
   if (p === 'GOOD') return 'var(--grade-c, #facc15)';
-  if (p === 'ENOUGH') return 'var(--grade-d, #ff8c00)';
+  if (p === 'ENOUGH') return 'var(--grade-d, #ff8000)';
   if (p === 'LESS') return 'var(--grade-e, #ef4444)';
   return '#94a3b8';
 }

@@ -11,12 +11,12 @@ import { calculateGrade, getGradeColorByScore } from '../grading.js?v=20261116_v
 
 // Theme Colors (SSOT Vault)
 const C = {
-  STAR: '#a855f7',
-  A: '#00c000',
-  B: '#95ff00',
-  C: '#ffff00',
-  D: '#ff8c00',
-  E: '#ff0000',
+  STAR: 'var(--grade-star, #00c000)',
+  A: 'var(--grade-a, #00c000)',
+  B: 'var(--grade-b, #70e000)',
+  C: 'var(--grade-c, #ffff00)',
+  D: 'var(--grade-d, #ff8000)',
+  E: 'var(--grade-e, #ff0000)',
   TACT: '#38bdf8',
   MUTED: '#94a3b8',
   BG_CARD: '#0f172a',
@@ -733,13 +733,8 @@ export async function renderCurriculum(area) {
         window.setBottomInfobar(leftHtml, rightHtml, centerHtml);
       }
 
-      // Helper for Sort Icons
-      const getSIcon = (curSort, targetKey) => {
-        if (curSort.key !== targetKey) return '';
-        return curSort.asc
-          ? '<span style="color:#38bdf8;margin-left:3px;font-size: 12px;">▲</span>'
-          : '<span style="color:#38bdf8;margin-left:3px;font-size: 12px;">▼</span>';
-      };
+      // Helper for Cyan Box Sort Highlight (.datagrid-sorted-active — zero triangle icon reflow)
+      const getSortCls = (curSort, targetKey) => (curSort?.key === targetKey ? ' class="datagrid-sorted-active"' : '');
 
       // ────────────────────────────────────────────────────────────
       // 4. BUILD BATCH ROWS HTML (OPTION B: IDENTITY -> LEVELS -> OVERALL -> CHAMPIONS)
@@ -845,34 +840,34 @@ export async function renderCurriculum(area) {
                   <!-- Row 2: Sub Headers (top: 30px) -->
                   <tr style="height:30px;line-height:30px;border-bottom:1px solid rgba(255,255,255,0.12);background:var(--admin-header-bg, #0f172a);color:#ffffff;">
                     <!-- Batch Identity Columns: [PROGRAM] | BATCH | STATUS | STD | START | END | [DURATION] -->
-                    ${showProgramCol ? `<th style="min-width:75px;text-align:left;padding:0 8px;border-right:1px solid rgba(255,255,255,0.06);cursor:pointer;white-space:nowrap;" onclick="window._sortBoardBatches('program')" title="Sort by Program">PROGRAM ${getSIcon(window._boardBatchSort, 'program')}</th>` : ''}
-                    <th style="min-width:60px;text-align:center;padding:0 8px;border-right:1px solid rgba(255,255,255,0.06);cursor:pointer;white-space:nowrap;" onclick="window._sortBoardBatches('batch')" title="Sort by Cohort Batch">BATCH ${getSIcon(window._boardBatchSort, 'batch')}</th>
-                    <th style="min-width:88px;text-align:center;padding:0 8px;border-right:1px solid rgba(255,255,255,0.06);cursor:pointer;white-space:nowrap;" onclick="window._sortBoardBatches('status')" title="Batch Operational Status">STATUS ${getSIcon(window._boardBatchSort, 'status')}</th>
-                    <th style="min-width:48px;text-align:center;padding:0 6px;border-right:1px solid rgba(255,255,255,0.06);cursor:pointer;white-space:nowrap;" onclick="window._sortBoardBatches('std')" title="Sort by Total Enrolled Students">STD ${getSIcon(window._boardBatchSort, 'std')}</th>
-                    <th style="min-width:96px;text-align:center;padding:0 8px;border-right:1px solid rgba(255,255,255,0.06);cursor:pointer;white-space:nowrap;" onclick="window._sortBoardBatches('start')" title="Batch Start Date">START ${getSIcon(window._boardBatchSort, 'start')}</th>
-                    <th style="min-width:96px;text-align:center;padding:0 8px;border-right:${isEditMode ? '1px solid rgba(255,255,255,0.06)' : '2px solid rgba(255,255,255,0.22)'};cursor:pointer;white-space:nowrap;" onclick="window._sortBoardBatches('end')" title="Batch End Date">END ${getSIcon(window._boardBatchSort, 'end')}</th>
+                    ${showProgramCol ? `<th${getSortCls(window._boardBatchSort, 'program')} style="min-width:75px;text-align:left;padding:0 8px;border-right:1px solid rgba(255,255,255,0.06);cursor:pointer;white-space:nowrap;" onclick="window._sortBoardBatches('program')" title="Sort by Program">PROGRAM</th>` : ''}
+                    <th${getSortCls(window._boardBatchSort, 'batch')} style="min-width:60px;text-align:center;padding:0 8px;border-right:1px solid rgba(255,255,255,0.06);cursor:pointer;white-space:nowrap;" onclick="window._sortBoardBatches('batch')" title="Sort by Cohort Batch">BATCH</th>
+                    <th${getSortCls(window._boardBatchSort, 'status')} style="min-width:88px;text-align:center;padding:0 8px;border-right:1px solid rgba(255,255,255,0.06);cursor:pointer;white-space:nowrap;" onclick="window._sortBoardBatches('status')" title="Batch Operational Status">STATUS</th>
+                    <th${getSortCls(window._boardBatchSort, 'std')} style="min-width:48px;text-align:center;padding:0 6px;border-right:1px solid rgba(255,255,255,0.06);cursor:pointer;white-space:nowrap;" onclick="window._sortBoardBatches('std')" title="Sort by Total Enrolled Students">STD</th>
+                    <th${getSortCls(window._boardBatchSort, 'start')} style="min-width:96px;text-align:center;padding:0 8px;border-right:1px solid rgba(255,255,255,0.06);cursor:pointer;white-space:nowrap;" onclick="window._sortBoardBatches('start')" title="Batch Start Date">START</th>
+                    <th${getSortCls(window._boardBatchSort, 'end')} style="min-width:96px;text-align:center;padding:0 8px;border-right:${isEditMode ? '1px solid rgba(255,255,255,0.06)' : '2px solid rgba(255,255,255,0.22)'};cursor:pointer;white-space:nowrap;" onclick="window._sortBoardBatches('end')" title="Batch End Date">END</th>
                     ${isEditMode ? `<th style="min-width:96px;text-align:center;padding:0 8px;border-right:2px solid rgba(255,255,255,0.22);white-space:nowrap;" title="Program Duration & Meetings">DURATION</th>` : ''}
 
                     <!-- 1st Level Columns -->
-                    <th style="min-width:48px;text-align:center;padding:0 8px;border-right:1px solid rgba(255,255,255,0.06);cursor:pointer;white-space:nowrap;" onclick="window._sortBoardBatches('l1_std')" title="1st Level Students">STD ${getSIcon(window._boardBatchSort, 'l1_std')}</th>
-                    <th style="min-width:60px;text-align:right;padding:0 10px;border-right:2px solid rgba(255,255,255,0.22);cursor:pointer;white-space:nowrap;" onclick="window._sortBoardBatches('l1_att')" title="1st Level Attendance Rate">ATT % ${getSIcon(window._boardBatchSort, 'l1_att')}</th>
+                    <th${getSortCls(window._boardBatchSort, 'l1_std')} style="min-width:48px;text-align:center;padding:0 8px;border-right:1px solid rgba(255,255,255,0.06);cursor:pointer;white-space:nowrap;" onclick="window._sortBoardBatches('l1_std')" title="1st Level Students">STD</th>
+                    <th${getSortCls(window._boardBatchSort, 'l1_att')} style="min-width:60px;text-align:right;padding:0 10px;border-right:2px solid rgba(255,255,255,0.22);cursor:pointer;white-space:nowrap;" onclick="window._sortBoardBatches('l1_att')" title="1st Level Attendance Rate">ATT %</th>
 
                     <!-- 2nd Level Columns -->
-                    <th style="min-width:48px;text-align:center;padding:0 8px;border-right:1px solid rgba(255,255,255,0.06);cursor:pointer;white-space:nowrap;" onclick="window._sortBoardBatches('l2_std')" title="2nd Level Students">STD ${getSIcon(window._boardBatchSort, 'l2_std')}</th>
-                    <th style="min-width:60px;text-align:right;padding:0 10px;border-right:2px solid rgba(255,255,255,0.22);cursor:pointer;white-space:nowrap;" onclick="window._sortBoardBatches('l2_att')" title="2nd Level Attendance Rate">ATT % ${getSIcon(window._boardBatchSort, 'l2_att')}</th>
+                    <th${getSortCls(window._boardBatchSort, 'l2_std')} style="min-width:48px;text-align:center;padding:0 8px;border-right:1px solid rgba(255,255,255,0.06);cursor:pointer;white-space:nowrap;" onclick="window._sortBoardBatches('l2_std')" title="2nd Level Students">STD</th>
+                    <th${getSortCls(window._boardBatchSort, 'l2_att')} style="min-width:60px;text-align:right;padding:0 10px;border-right:2px solid rgba(255,255,255,0.22);cursor:pointer;white-space:nowrap;" onclick="window._sortBoardBatches('l2_att')" title="2nd Level Attendance Rate">ATT %</th>
 
                     <!-- 3rd Level Columns -->
-                    <th style="min-width:48px;text-align:center;padding:0 8px;border-right:1px solid rgba(255,255,255,0.06);cursor:pointer;white-space:nowrap;" onclick="window._sortBoardBatches('l3_std')" title="3rd Level Students">STD ${getSIcon(window._boardBatchSort, 'l3_std')}</th>
-                    <th style="min-width:60px;text-align:right;padding:0 10px;border-right:2px solid rgba(255,255,255,0.22);cursor:pointer;white-space:nowrap;" onclick="window._sortBoardBatches('l3_att')" title="3rd Level Attendance Rate">ATT % ${getSIcon(window._boardBatchSort, 'l3_att')}</th>
+                    <th${getSortCls(window._boardBatchSort, 'l3_std')} style="min-width:48px;text-align:center;padding:0 8px;border-right:1px solid rgba(255,255,255,0.06);cursor:pointer;white-space:nowrap;" onclick="window._sortBoardBatches('l3_std')" title="3rd Level Students">STD</th>
+                    <th${getSortCls(window._boardBatchSort, 'l3_att')} style="min-width:60px;text-align:center;padding:0 10px;border-right:2px solid rgba(255,255,255,0.22);cursor:pointer;white-space:nowrap;" onclick="window._sortBoardBatches('l3_att')" title="3rd Level Attendance Rate">ATT %</th>
 
                     <!-- Overall Performance Columns -->
-                    <th style="min-width:85px;text-align:right;padding:0 8px;border-right:1px solid rgba(255,255,255,0.06);cursor:pointer;white-space:nowrap;" onclick="window._sortBoardBatches('score')" title="Sort by Average Score">AVG SCORE ${getSIcon(window._boardBatchSort, 'score')}</th>
-                    <th style="min-width:48px;text-align:center;padding:0 6px;border-right:1px solid rgba(255,255,255,0.06);cursor:pointer;white-space:nowrap;" onclick="window._sortBoardBatches('score')" title="Sort by Average Grade">GRD ${getSIcon(window._boardBatchSort, 'score')}</th>
-                    <th style="min-width:65px;text-align:right;padding:0 8px;border-right:2px solid rgba(255,255,255,0.22);cursor:pointer;white-space:nowrap;" onclick="window._sortBoardBatches('pass')" title="Sort by Passing Rate %">PASS % ${getSIcon(window._boardBatchSort, 'pass')}</th>
+                    <th${getSortCls(window._boardBatchSort, 'score')} style="min-width:85px;text-align:center;padding:0 8px;border-right:1px solid rgba(255,255,255,0.06);cursor:pointer;white-space:nowrap;" onclick="window._sortBoardBatches('score')" title="Sort by Average Score">AVG SCORE</th>
+                    <th${getSortCls(window._boardBatchSort, 'score')} style="min-width:48px;text-align:center;padding:0 6px;border-right:1px solid rgba(255,255,255,0.06);cursor:pointer;white-space:nowrap;" onclick="window._sortBoardBatches('score')" title="Sort by Average Grade">GRD</th>
+                    <th${getSortCls(window._boardBatchSort, 'pass')} style="min-width:65px;text-align:center;padding:0 8px;border-right:2px solid rgba(255,255,255,0.22);cursor:pointer;white-space:nowrap;" onclick="window._sortBoardBatches('pass')" title="Sort by Passing Rate %">PASS %</th>
 
                     <!-- Cumulative King & Queen Columns -->
-                    <th style="min-width:130px;text-align:left;padding:0 10px;border-right:1px solid rgba(255,255,255,0.06);cursor:pointer;white-space:nowrap;" onclick="window._sortBoardBatches('king')" title="Batch King (Top Cumulative Male Achiever)">KING ${getSIcon(window._boardBatchSort, 'king')}</th>
-                    <th style="min-width:130px;text-align:left;padding:0 10px;cursor:pointer;white-space:nowrap;" onclick="window._sortBoardBatches('queen')" title="Batch Queen (Top Cumulative Female Achiever)">QUEEN ${getSIcon(window._boardBatchSort, 'queen')}</th>
+                    <th${getSortCls(window._boardBatchSort, 'king')} style="min-width:130px;text-align:center;padding:0 10px;border-right:1px solid rgba(255,255,255,0.06);cursor:pointer;white-space:nowrap;" onclick="window._sortBoardBatches('king')" title="Batch King (Top Cumulative Male Achiever)">KING</th>
+                    <th${getSortCls(window._boardBatchSort, 'queen')} style="min-width:130px;text-align:center;padding:0 10px;cursor:pointer;white-space:nowrap;" onclick="window._sortBoardBatches('queen')" title="Batch Queen (Top Cumulative Female Achiever)">QUEEN</th>
                   </tr>
                 </thead>
                 <tbody>

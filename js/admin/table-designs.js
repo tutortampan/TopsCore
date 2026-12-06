@@ -1019,7 +1019,7 @@ export async function renderTableDesigns(area) {
                   • <strong>Universal 10px 4-Way Panel Perimeter</strong>: Strict 10px gap is enforced NOT ONLY between elements, but also as <u>perimeter clearance to all 4 surrounding panels</u>: Top Panel (header), Bottom Panel (Sub Panel 40px), and Side Panels (Sidebar &amp; right edge). Container enforces <code>padding: 10px !important; gap: 10px !important;</code>.<br>
                   • <strong>Sticky Footer Lock</strong>: Summary row locked at <code>position: sticky; bottom: 0; z-index: 15;</code> set to <span id="rule-disp-footer-h">${cfg.footerMaxHeight}px</span> with <code>border-top: 2px solid rgba(255,255,255,0.2)</code> and backdrop blur.<br>
                   • <strong>100vh Workstation Lock (Pillar 3)</strong>: Table container enforces strict zero outer page scroll (single-screen 100vh lock).<br>
-                  • <strong>Modern Sort Indicators (Pillar 6)</strong>: Directional <code>▲</code> / <code>▼</code> for active sorted columns only; idle <code>⇅</code> clutter strictly purged.
+                  • <strong>Cyan Box Sort Highlight (Pillar 6)</strong>: Active sorted column headers use a crisp Cyan inset border (<code>.datagrid-sorted-active</code>); triangle icons (<code>▲</code>/<code>▼</code>/<code>⇅</code>) are purged to prevent column reflow on sort.
                 </div>
               </div>
 

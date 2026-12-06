@@ -30,13 +30,6 @@ function _buildGradesCacheKey(payload = {}) {
 }
 
 /**
- * Clears the in-memory `getGrades` cache (called automatically on grade writes/deletes).
- */
-export function clearSheetsGradesCache() {
-  _gradesMemCache.clear();
-}
-
-/**
  * Fires a non-blocking sync action to the `sync-sheets` Supabase Edge Function.
  * Never throws so offline / unconfigured environments cannot break Tutor Desk or Web Admin.
  * @param {string} action - GAS action name (upsertAttendance, upsertStudents, upsertSchedule, archiveAlumni, syncThemeColors)
@@ -46,6 +39,7 @@ export function clearSheetsGradesCache() {
 export async function syncToSheets(action, payload = {}, options = {}) {
   if (!action) return null;
   const isReadAction = action === 'getGrades';
+  const isAttendancePull = action === 'getAttendance';
   if (action === 'upsertGrades' || action === 'deleteGrade' || action === 'archiveAlumni') {
     _gradesMemCache.clear();
   }

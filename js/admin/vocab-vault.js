@@ -193,13 +193,13 @@ function _renderVaultGrid(area, words, topics, mode = 'single_words') {
               <th colspan="1" class="super-hdr edit-mode-only" style="text-align: center; color: var(--grade-e);">ACTION</th>
             </tr>
             <tr class="datagrid-sub-header-row">
-              <th data-sort="lex_code" style="padding: 6px 8px; font-weight: 800; color: #38bdf8; text-transform: uppercase; font-size: 12px; min-width: 85px; text-align: center; cursor: pointer; user-select: none;" title="Sort by Lexicon Coordinate Code">LEX-CD <span class="sort-indicator" id="sort-ind-lex_code">▲</span></th>
-              <th data-sort="theme" style="padding: 6px 10px; font-weight: 800; color: #ffffff; text-transform: uppercase; font-size: 12px; min-width: 180px; cursor: pointer; user-select: none;" title="Sort by Theme">THEME <span class="sort-indicator" id="sort-ind-theme"></span></th>
-              <th data-sort="topic" style="padding: 6px 10px; font-weight: 800; color: #ffffff; text-transform: uppercase; font-size: 12px; min-width: 180px; cursor: pointer; user-select: none;" title="Sort by Topic">TOPIC <span class="sort-indicator" id="sort-ind-topic"></span></th>
-              <th class="super-hdr-divider" data-sort="word_type" style="padding: 6px 8px; font-weight: 800; color: #ffffff; text-transform: uppercase; font-size: 12px; min-width: 90px; cursor: pointer; user-select: none;" title="Sort by Word Type">TYPE <span class="sort-indicator" id="sort-ind-word_type"></span></th>
+              <th class="datagrid-sorted-active" data-sort="lex_code" style="padding: 6px 8px; font-weight: 800; color: #38bdf8; text-transform: uppercase; font-size: 12px; min-width: 85px; text-align: center; cursor: pointer; user-select: none;" title="Sort by Lexicon Coordinate Code">LEX-CD</th>
+              <th data-sort="theme" style="padding: 6px 10px; font-weight: 800; color: #ffffff; text-transform: uppercase; font-size: 12px; min-width: 180px; cursor: pointer; user-select: none;" title="Sort by Theme">THEME</th>
+              <th data-sort="topic" style="padding: 6px 10px; font-weight: 800; color: #ffffff; text-transform: uppercase; font-size: 12px; min-width: 180px; cursor: pointer; user-select: none;" title="Sort by Topic">TOPIC</th>
+              <th class="super-hdr-divider" data-sort="word_type" style="padding: 6px 8px; font-weight: 800; color: #ffffff; text-transform: uppercase; font-size: 12px; min-width: 90px; cursor: pointer; user-select: none;" title="Sort by Word Type">TYPE</th>
               <!-- Flex Primary Column — absorbs all remaining viewport space (§TABLE-FLEX-PRIMARY) -->
-              <th data-sort="indonesian" style="padding: 6px 10px; font-weight: 800; color: #ffffff; text-transform: uppercase; font-size: 12px; min-width: 220px; cursor: pointer; user-select: none;" title="Sort by Indonesian">INDONESIAN <span class="sort-indicator" id="sort-ind-indonesian"></span></th>
-              <th class="super-hdr-divider" data-sort="english" style="padding: 6px 10px; font-weight: 800; color: #ffffff; text-transform: uppercase; font-size: 12px; min-width: 240px; cursor: pointer; user-select: none;" title="Sort by English">ENGLISH <span class="sort-indicator" id="sort-ind-english"></span></th>
+              <th data-sort="indonesian" style="padding: 6px 10px; font-weight: 800; color: #ffffff; text-transform: uppercase; font-size: 12px; min-width: 220px; cursor: pointer; user-select: none;" title="Sort by Indonesian">INDONESIAN</th>
+              <th class="super-hdr-divider" data-sort="english" style="padding: 6px 10px; font-weight: 800; color: #ffffff; text-transform: uppercase; font-size: 12px; min-width: 240px; cursor: pointer; user-select: none;" title="Sort by English">ENGLISH</th>
               <th class="edit-mode-only" style="padding: 6px 8px; font-weight: 800; color: var(--grade-e); text-transform: uppercase; font-size: 12px; text-align: center; width: 55px; position: sticky; right: 0; background: var(--admin-header-bg, #1e293b); z-index: 25;" title="Actions">ACT</th>
             </tr>
           </thead>
@@ -789,10 +789,10 @@ function _renderVaultGrid(area, words, topics, mode = 'single_words') {
       return sDir === 'asc' ? cmp : -cmp;
     });
 
-    // Update sort indicator UI
-    document.querySelectorAll('#vault-table thead th[data-sort] .sort-indicator').forEach(el => el.textContent = '');
-    const activeInd = document.getElementById(`sort-ind-${sCol}`);
-    if (activeInd) activeInd.textContent = sDir === 'asc' ? '▲' : '▼';
+    // Update sort indicator UI (Cyan Box Highlight via .datagrid-sorted-active)
+    document.querySelectorAll('#vault-table thead th[data-sort]').forEach(el => el.classList.remove('datagrid-sorted-active'));
+    const activeTh = document.querySelector(`#vault-table thead th[data-sort="${sCol}"]`);
+    if (activeTh) activeTh.classList.add('datagrid-sorted-active');
 
     renderRows(filtered);
   }

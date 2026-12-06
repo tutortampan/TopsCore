@@ -170,6 +170,7 @@ export async function testMicrophoneCapability() {
  */
 export function createSpeechSession({
   lang = 'en-US',
+  continuous = false,
   onResult,
   onFinal,
   onError,
@@ -247,7 +248,7 @@ export function createSpeechSession({
       }
     }
     rec.lang = lang;
-    rec.continuous = false;
+    rec.continuous = Boolean(continuous);
     rec.interimResults = true;
     rec.maxAlternatives = 1;
 
@@ -277,21 +278,36 @@ export function createSpeechSession({
       if (rec !== recognition) return;
       let interim = '';
       let final = '';
-      for (let i = event.resultIndex; i < event.results.length; i++) {
+      const startIdx = continuous ? 0 : event.resultIndex;
+      for (let i = startIdx; i < event.results.length; i++) {
         const t = event.results[i][0].transcript;
         if (event.results[i].isFinal) {
-          final += t;
+          final += (final ? ' ' : '') + t.trim();
         } else {
-          interim += t;
+          interim += (interim ? ' ' : '') + t.trim();
         }
       }
-      if (interim) {
-        _latestInterim = interim;
-        onResult?.(interim);
-      }
-      if (final) {
-        _latestInterim = final;
-        onFinal?.(normalizeTranscript(final));
+      if (continuous) {
+        const combined = [final, interim].filter(Boolean).join(' ').trim();
+        if (interim) {
+          _latestInterim = combined;
+          onResult?.(combined);
+        }
+        if (final && !interim) {
+          _latestInterim = final;
+          onFinal?.(normalizeTranscript(final));
+        } else if (final && interim) {
+          onFinal?.(normalizeTranscript(final));
+        }
+      } else {
+        if (interim) {
+          _latestInterim = interim;
+          onResult?.(interim);
+        }
+        if (final) {
+          _latestInterim = final;
+          onFinal?.(normalizeTranscript(final));
+        }
       }
     };
 

@@ -62,6 +62,11 @@ body.admin-body[data-theme="navy"] {
   --admin-bg-main: var(--admin-surface-bg);
   --admin-bg-input: var(--admin-input-bg);
   --admin-border-medium: var(--admin-border-active);
+
+  /* Admin Workstation: 100% & Star (★) use Green (Purple is reserved for Student Result Page) */
+  --grade-star: #00c000;
+  --grade-star-rgb: 0, 192, 0;
+  --grade-star-glow: rgba(0, 192, 0, 0.4);
 }
 
 /* ── 2. BLACK / CHARCOAL MODERN MODE (Antigravity IDE & VS Code Dark Modern SSOT) ── */
@@ -108,6 +113,11 @@ body.admin-body[data-theme="dark"] {
   --admin-bg-main: var(--admin-surface-bg);
   --admin-bg-input: var(--admin-input-bg);
   --admin-border-medium: var(--admin-border-active);
+
+  /* Admin Workstation: 100% & Star (★) use Green (Purple is reserved for Student Result Page) */
+  --grade-star: #00c000;
+  --grade-star-rgb: 0, 192, 0;
+  --grade-star-glow: rgba(0, 192, 0, 0.4);
 }
 
 /* ── 3. LIGHT MODE (Tiered Grey Canvas & Clean Excel Paper Table) ── */
@@ -116,9 +126,9 @@ body.admin-body[data-theme="light"] {
   --fw-body: 500;
   --fw-strong: 700;
   --fw-title: 900;
-  --repeat-tag-color: #131c31;
+  --repeat-tag-color: #0369a1;
   --alumni-tag-color: #7e22ce;
-  --cyan-adaptive: #131c31;
+  --cyan-adaptive: #0369a1;
 
   /* Level 0: Outer Viewport Canvas (#cbd5e1 Slate-300 High-Contrast SSOT) */
   --admin-canvas-bg: #cbd5e1;
@@ -162,31 +172,32 @@ body.admin-body[data-theme="light"] {
   --admin-bg-input: var(--admin-input-bg);
   --admin-border-medium: var(--admin-border-active);
 
-  /* Grade & Score Contrast Calibration for Light Mode (Clean White Cells + High-Contrast Text) */
-  --grade-star: #00c000;
-  --grade-star-rgb: 0, 192, 0;
-  --grade-star-glow: rgba(0, 192, 0, 0.35);
+  /* Grade & Score Contrast Calibration for Light Mode (Matte High-Contrast >= 5:1 on White) */
+  --grade-star: #15803d;
+  --grade-star-rgb: 21, 128, 61;
+  --grade-star-glow: rgba(21, 128, 61, 0.25);
 
   --grade-a: #15803d;
   --grade-a-rgb: 21, 128, 61;
 
-  --grade-b: #4d7c0f;
-  --grade-b-rgb: 77, 124, 15;
+  --grade-b: #55a30e;
+  --grade-b-rgb: 85, 163, 14;
 
-  --grade-c: #b45309;
-  --grade-c-rgb: 180, 83, 9;
+  --grade-c: #ca8a04;
+  --grade-c-rgb: 202, 138, 4;
 
-  --grade-d: #ff8c00;
-  --grade-d-rgb: 194, 65, 12;
+  --grade-d: #d65412;
+  --grade-d-rgb: 214, 84, 18;
 
-  --grade-e: #ff0000;
-  --grade-e-rgb: 185, 28, 28;
+  --grade-e: #dc2626;
+  --grade-e-rgb: 220, 38, 38;
 
-  --primary-tactical: #38bdf8;
-  --primary-tactical-rgb: 2, 132, 199;
+  --primary-tactical: #0369a1;
+  --primary-tactical-rgb: 3, 105, 161;
   --fm-accent-tactical: var(--primary-tactical);
   --brand-sky: var(--primary-tactical);
 
+  --quad-a: #be185d;
   --quad-b: var(--grade-d);
   --quad-c: var(--grade-a);
   --quad-d: var(--primary-tactical);
@@ -664,14 +675,14 @@ body.admin-body[data-theme="light"] .table-wrap tfoot {
   --admin-surface-card: #131c31;
   --cyan-adaptive: #38bdf8;
   --grade-a: #00c000;
-  --grade-b: #95ff00;
+  --grade-b: #70e000;
   --grade-c: #ffff00;
-  --grade-d: #ff8c00;
+  --grade-d: #ff8000;
   --grade-e: #ff0000;
-  --grade-star: #a855f7;
+  --grade-star: #00c000;
   --quad-a: #ff2d87;
-  --quad-b: #ff8c00;
-  --quad-c: #95ff00;
+  --quad-b: #ff8000;
+  --quad-c: #70e000;
   --quad-d: #38bdf8;
 }
 
@@ -746,11 +757,17 @@ body.admin-body[data-theme="light"] .datagrid-table td.col-sticky-2 {
   border-right: 2px solid rgba(0, 0, 0, 0.12) !important;
 }
 
-body.admin-body[data-theme="light"] #class-attendance-grid td.col-sticky-2 *,
-body.admin-body[data-theme="light"] #class-attendance-grid td.col-sticky-1 *,
-body.admin-body[data-theme="light"] .datagrid-table td.col-sticky-2 *,
-body.admin-body[data-theme="light"] .datagrid-table td.col-sticky-1 * {
+body.admin-body[data-theme="light"] #class-attendance-grid td.col-sticky-2 *:not(.student-nickname-hl):not([style*="var(--repeat-tag-color"]):not([style*="var(--alumni-tag-color"]):not([style*="var(--cyan-adaptive"]),
+body.admin-body[data-theme="light"] #class-attendance-grid td.col-sticky-nis *:not(.student-nickname-hl):not([style*="var(--repeat-tag-color"]):not([style*="var(--alumni-tag-color"]):not([style*="var(--cyan-adaptive"]),
+body.admin-body[data-theme="light"] #class-attendance-grid td.col-sticky-1 *:not(.student-nickname-hl):not([style*="var(--repeat-tag-color"]):not([style*="var(--alumni-tag-color"]):not([style*="var(--cyan-adaptive"]),
+body.admin-body[data-theme="light"] .datagrid-table td.col-sticky-2 *:not(.student-nickname-hl):not([style*="var(--repeat-tag-color"]):not([style*="var(--alumni-tag-color"]):not([style*="var(--cyan-adaptive"]),
+body.admin-body[data-theme="light"] .datagrid-table td.col-sticky-1 *:not(.student-nickname-hl):not([style*="var(--repeat-tag-color"]):not([style*="var(--alumni-tag-color"]):not([style*="var(--cyan-adaptive"]) {
   color: #0f172a !important;
+}
+
+body.admin-body[data-theme="light"] .student-nickname-hl {
+  color: var(--cyan-adaptive, #0369a1) !important;
+  font-weight: var(--fw-title) !important;
 }
 
 /* 8. Zebra Rows & Hover in Light Mode */
@@ -903,7 +920,7 @@ body.admin-body[data-theme="light"] .form-pill.grade-r {
 
 body.admin-body[data-theme="light"] .grade-circle.grade-circle-b,
 body.admin-body[data-theme="light"] .form-pill.grade-b {
-  background: var(--grade-a, #00c000) !important;
+  background: var(--grade-b, #55a30e) !important;
   color: #ffffff !important;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15) !important;
 }
@@ -956,20 +973,26 @@ body.admin-body[data-theme="light"] .modal-box .modal-body [style*="#FFFF00" i],
 body.admin-body[data-theme="light"] .modal-box .modal-body [style*="#ffff00" i],
 body.admin-body[data-theme="light"] .bp-setting-badge[style*="#FFFF00" i],
 body.admin-body[data-theme="light"] .bp-setting-badge[style*="#ffff00" i] {
-  color: #b45309 !important;
+  color: var(--grade-c, #ca8a04) !important;
 }
 
 body.admin-body[data-theme="light"] td [style*="#95ff00" i],
 body.admin-body[data-theme="light"] td[style*="#95ff00" i],
 body.admin-body[data-theme="light"] td [style*="#95FF00" i],
 body.admin-body[data-theme="light"] td[style*="#95FF00" i],
+body.admin-body[data-theme="light"] td [style*="#70e000" i],
+body.admin-body[data-theme="light"] td[style*="#70e000" i],
 body.admin-body[data-theme="light"] td [style*="rgb(149, 255, 0)" i],
 body.admin-body[data-theme="light"] td[style*="rgb(149, 255, 0)" i],
+body.admin-body[data-theme="light"] td [style*="rgb(112, 224, 0)" i],
+body.admin-body[data-theme="light"] td[style*="rgb(112, 224, 0)" i],
 body.admin-body[data-theme="light"] .card [style*="#95ff00" i]:not(thead *):not(tfoot *),
 body.admin-body[data-theme="light"] .card [style*="#95FF00" i]:not(thead *):not(tfoot *),
+body.admin-body[data-theme="light"] .card [style*="#70e000" i]:not(thead *):not(tfoot *),
 body.admin-body[data-theme="light"] .modal-box .modal-body [style*="#95ff00" i],
-body.admin-body[data-theme="light"] .modal-box .modal-body [style*="#95FF00" i] {
-  color: var(--grade-b, #4d7c0f) !important;
+body.admin-body[data-theme="light"] .modal-box .modal-body [style*="#95FF00" i],
+body.admin-body[data-theme="light"] .modal-box .modal-body [style*="#70e000" i] {
+  color: var(--grade-b, #55a30e) !important;
 }
 
 body.admin-body[data-theme="light"] td [style*="var(--grade-star, #a855f7)" i],
@@ -995,11 +1018,16 @@ body.admin-body[data-theme="light"] td [style*="#ff8c00" i],
 body.admin-body[data-theme="light"] td[style*="#ff8c00" i],
 body.admin-body[data-theme="light"] td [style*="#FF8C00" i],
 body.admin-body[data-theme="light"] td[style*="#FF8C00" i],
+body.admin-body[data-theme="light"] td [style*="#ff8000" i],
+body.admin-body[data-theme="light"] td[style*="#ff8000" i],
 body.admin-body[data-theme="light"] td [style*="rgb(255, 140, 0)" i],
 body.admin-body[data-theme="light"] td[style*="rgb(255, 140, 0)" i],
+body.admin-body[data-theme="light"] td [style*="rgb(255, 128, 0)" i],
+body.admin-body[data-theme="light"] td[style*="rgb(255, 128, 0)" i],
 body.admin-body[data-theme="light"] .card [style*="#ff8c00" i]:not(thead *):not(tfoot *),
-body.admin-body[data-theme="light"] .card [style*="#FF8C00" i]:not(thead *):not(tfoot *) {
-  color: var(--grade-d, #ff8c00) !important;
+body.admin-body[data-theme="light"] .card [style*="#FF8C00" i]:not(thead *):not(tfoot *),
+body.admin-body[data-theme="light"] .card [style*="#ff8000" i]:not(thead *):not(tfoot *) {
+  color: var(--grade-d, #d65412) !important;
 }
 
 body.admin-body[data-theme="light"] td [style*="#ff0000" i],
@@ -1025,7 +1053,75 @@ body.admin-body[data-theme="light"] .antigravity-card [style*="#38bdf8" i]:not(t
 body.admin-body[data-theme="light"] .glass-card [style*="#38bdf8" i]:not(thead *):not(tfoot *):not(.btn):not(.badge):not(.pill),
 body.admin-body[data-theme="light"] .deck-card [style*="#38bdf8" i]:not(thead *):not(tfoot *):not(.btn):not(.badge):not(.pill),
 body.admin-body[data-theme="light"] .modal-box .modal-body [style*="#38bdf8" i]:not(.btn):not(.badge):not(.pill) {
-  color: var(--cyan-adaptive, #131c31) !important;
+  color: var(--cyan-adaptive, #0369a1) !important;
+}
+
+/* Excel-Style Soft Cell Tinting for Grade & Score Columns Across ALL Tables in Light Mode (Option 1) */
+body.admin-body[data-theme="light"] table tbody td[style*="var(--grade-e" i]:not(:has(input)):not(:has(select)),
+body.admin-body[data-theme="light"] table tbody td[style*="var(--clr-danger" i]:not(:has(input)):not(:has(select)),
+body.admin-body[data-theme="light"] table tbody td[style*="#ff0000" i]:not(:has(input)):not(:has(select)),
+body.admin-body[data-theme="light"] table tbody td[style*="rgb(255, 0, 0)" i]:not(:has(input)):not(:has(select)),
+body.admin-body[data-theme="light"] table tbody td.text-fail:not(:has(input)):not(:has(select)),
+body.admin-body[data-theme="light"] table tbody td:has([style*="var(--grade-e" i]):not(:has(input)):not(:has(select)),
+body.admin-body[data-theme="light"] table tbody td:has([style*="var(--clr-danger" i]):not(:has(input)):not(:has(select)),
+body.admin-body[data-theme="light"] table tbody td:has([style*="#ff0000" i]):not(:has(input)):not(:has(select)),
+body.admin-body[data-theme="light"] table tbody td:has([style*="rgb(255, 0, 0)" i]):not(:has(input)):not(:has(select)),
+body.admin-body[data-theme="light"] table tbody td:has(.text-fail):not(:has(input)):not(:has(select)) {
+  background-color: rgba(var(--grade-e-rgb, 220, 38, 38), 0.08) !important;
+}
+
+body.admin-body[data-theme="light"] table tbody td[style*="var(--grade-d" i]:not(:has(input)):not(:has(select)),
+body.admin-body[data-theme="light"] table tbody td[style*="#ff8c00" i]:not(:has(input)):not(:has(select)),
+body.admin-body[data-theme="light"] table tbody td[style*="#ff8000" i]:not(:has(input)):not(:has(select)),
+body.admin-body[data-theme="light"] table tbody td[style*="rgb(255, 140, 0)" i]:not(:has(input)):not(:has(select)),
+body.admin-body[data-theme="light"] table tbody td[style*="rgb(255, 128, 0)" i]:not(:has(input)):not(:has(select)),
+body.admin-body[data-theme="light"] table tbody td:has([style*="var(--grade-d" i]):not(:has(input)):not(:has(select)),
+body.admin-body[data-theme="light"] table tbody td:has([style*="#ff8c00" i]):not(:has(input)):not(:has(select)),
+body.admin-body[data-theme="light"] table tbody td:has([style*="#ff8000" i]):not(:has(input)):not(:has(select)),
+body.admin-body[data-theme="light"] table tbody td:has([style*="rgb(255, 140, 0)" i]):not(:has(input)):not(:has(select)),
+body.admin-body[data-theme="light"] table tbody td:has([style*="rgb(255, 128, 0)" i]):not(:has(input)):not(:has(select)) {
+  background-color: rgba(var(--grade-d-rgb, 214, 84, 18), 0.10) !important;
+}
+
+body.admin-body[data-theme="light"] table tbody td[style*="var(--grade-c" i]:not(:has(input)):not(:has(select)),
+body.admin-body[data-theme="light"] table tbody td[style*="var(--clr-warning" i]:not(:has(input)):not(:has(select)),
+body.admin-body[data-theme="light"] table tbody td[style*="#ffff00" i]:not(:has(input)):not(:has(select)),
+body.admin-body[data-theme="light"] table tbody td[style*="rgb(255, 255, 0)" i]:not(:has(input)):not(:has(select)),
+body.admin-body[data-theme="light"] table tbody td.text-warning:not(:has(input)):not(:has(select)),
+body.admin-body[data-theme="light"] table tbody td:has([style*="var(--grade-c" i]):not(:has(input)):not(:has(select)),
+body.admin-body[data-theme="light"] table tbody td:has([style*="var(--clr-warning" i]):not(:has(input)):not(:has(select)),
+body.admin-body[data-theme="light"] table tbody td:has([style*="#ffff00" i]):not(:has(input)):not(:has(select)),
+body.admin-body[data-theme="light"] table tbody td:has([style*="rgb(255, 255, 0)" i]):not(:has(input)):not(:has(select)),
+body.admin-body[data-theme="light"] table tbody td:has(.text-warning):not(:has(input)):not(:has(select)) {
+  background-color: rgba(var(--grade-c-rgb, 202, 138, 4), 0.12) !important;
+}
+
+body.admin-body[data-theme="light"] table tbody td[style*="var(--grade-b" i]:not(:has(input)):not(:has(select)),
+body.admin-body[data-theme="light"] table tbody td[style*="#95ff00" i]:not(:has(input)):not(:has(select)),
+body.admin-body[data-theme="light"] table tbody td[style*="#70e000" i]:not(:has(input)):not(:has(select)),
+body.admin-body[data-theme="light"] table tbody td[style*="rgb(149, 255, 0)" i]:not(:has(input)):not(:has(select)),
+body.admin-body[data-theme="light"] table tbody td[style*="rgb(112, 224, 0)" i]:not(:has(input)):not(:has(select)),
+body.admin-body[data-theme="light"] table tbody td:has([style*="var(--grade-b" i]):not(:has(input)):not(:has(select)),
+body.admin-body[data-theme="light"] table tbody td:has([style*="#95ff00" i]):not(:has(input)):not(:has(select)),
+body.admin-body[data-theme="light"] table tbody td:has([style*="#70e000" i]):not(:has(input)):not(:has(select)),
+body.admin-body[data-theme="light"] table tbody td:has([style*="rgb(149, 255, 0)" i]):not(:has(input)):not(:has(select)),
+body.admin-body[data-theme="light"] table tbody td:has([style*="rgb(112, 224, 0)" i]):not(:has(input)):not(:has(select)) {
+  background-color: rgba(var(--grade-b-rgb, 85, 163, 14), 0.10) !important;
+}
+
+body.admin-body[data-theme="light"] table tbody td[style*="var(--grade-a" i]:not(:has(input)):not(:has(select)),
+body.admin-body[data-theme="light"] table tbody td[style*="var(--grade-star" i]:not(:has(input)):not(:has(select)),
+body.admin-body[data-theme="light"] table tbody td[style*="var(--clr-success" i]:not(:has(input)):not(:has(select)),
+body.admin-body[data-theme="light"] table tbody td[style*="#00c000" i]:not(:has(input)):not(:has(select)),
+body.admin-body[data-theme="light"] table tbody td[style*="rgb(0, 192, 0)" i]:not(:has(input)):not(:has(select)),
+body.admin-body[data-theme="light"] table tbody td.text-success:not(:has(input)):not(:has(select)),
+body.admin-body[data-theme="light"] table tbody td:has([style*="var(--grade-a" i]):not(:has(input)):not(:has(select)),
+body.admin-body[data-theme="light"] table tbody td:has([style*="var(--grade-star" i]):not(:has(input)):not(:has(select)),
+body.admin-body[data-theme="light"] table tbody td:has([style*="var(--clr-success" i]):not(:has(input)):not(:has(select)),
+body.admin-body[data-theme="light"] table tbody td:has([style*="#00c000" i]):not(:has(input)):not(:has(select)),
+body.admin-body[data-theme="light"] table tbody td:has([style*="rgb(0, 192, 0)" i]):not(:has(input)):not(:has(select)),
+body.admin-body[data-theme="light"] table tbody td:has(.text-success):not(:has(input)):not(:has(select)) {
+  background-color: rgba(var(--grade-a-rgb, 21, 128, 61), 0.09) !important;
 }
 
 /* C. Vocabulary Vault (#vocab_vault) Blueprint Matrix in Light Mode */
@@ -1073,7 +1169,7 @@ body.admin-body[data-theme="light"] .blueprint-table-row td:nth-child(8) .bp-set
 body.admin-body[data-theme="light"] .blueprint-table-row td:nth-child(9) .bp-setting-badge,
 body.admin-body[data-theme="light"] .blueprint-table-row .bp-setting-badge[style*="#FFFF00" i],
 body.admin-body[data-theme="light"] .blueprint-table-row .bp-setting-badge[style*="#ffff00" i] {
-  color: #b45309 !important;
+  color: var(--grade-c, #ca8a04) !important;
 }
 body.admin-body[data-theme="light"] .blueprint-table-row td:nth-child(10) span {
   color: var(--primary-tactical, #38bdf8) !important;

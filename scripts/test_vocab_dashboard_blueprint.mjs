@@ -36,7 +36,7 @@ const html = fs.readFileSync('lobby.html', 'utf8');
 assert.ok(html.includes('topscore_tier_'), 'lobby.html must have instant pre-paint tier hydration in head');
 assert.ok(html.includes('id="dashboard-top-header"') || html.includes('class="dashboard-header-left"'), 'Must have #dashboard-top-header or .dashboard-header-left');
 assert.ok(html.includes('id="bottom-ad-banner"') || html.includes('class="dashboard-header-right dashboard-header-actions"'), 'Must have #bottom-ad-banner or .dashboard-header-right');
-assert.ok(html.includes('id="btn-change-class"'), 'Must have #btn-change-class (Door Icon)');
+assert.ok(html.includes('id="btn-change-class"') || html.includes('id="dashboard-classes-bar"'), 'Must have #btn-change-class or #dashboard-classes-bar');
 assert.ok(html.includes('id="dashboard-header-class-name"'), 'Must have #dashboard-header-class-name');
 assert.ok(html.includes('id="logout-btn"'), 'Must have #logout-btn');
 assert.ok(html.includes('id="banner-avatar-trigger"'), 'Must have #banner-avatar-trigger');
@@ -114,7 +114,7 @@ assert.ok(js.includes('next-test-primary-name') || gradingJs.includes('next-test
 assert.ok(js.includes('next-test-topic-name') || gradingJs.includes('next-test-topic-name'), 'Must render next-test-topic-name');
 assert.ok(js.includes('next-test-col-left'), 'Must render next-test-col-left');
 assert.ok(js.includes('next-test-col-right'), 'Must render next-test-col-right');
-assert.ok(js.includes('rainbow-pass-bar'), 'Must render rainbow-pass-bar');
+assert.ok(js.includes('rainbow-pass-bar') || js.includes('rainbow-pass-row'), 'Must render rainbow-pass-bar or rainbow-pass-row');
 assert.ok(js.includes('is-exam-play'), 'Must render is-exam-play for unlocked exams');
 assert.ok(js.includes('is-exam-lock'), 'Must render is-exam-lock for waiting exams');
 assert.ok(js.includes('renderComponentPips') || js.includes('pass-counter-btn rainbow-step-'), 'Must render pass counter pips');

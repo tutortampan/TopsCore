@@ -472,7 +472,7 @@ export class DataGrid {
       this.thead.classList.remove('has-super-headers');
     }
 
-    let html = '<tr>';
+    let html = hasSuperHdr ? '<tr class="datagrid-sub-header-row">' : '<tr>';
     if (this.bulkActions && !hasSuperHdr) {
       html += `<th style="width:40px; text-align:center; position:sticky; top:0; left:0; z-index:15; background:var(--fm-bg-panel,#0f172a);"><input type="checkbox" class="datagrid-select-all" /></th>`;
     }
@@ -517,7 +517,7 @@ export class DataGrid {
     html += '</tr>';
 
     const hasSubSubHdr = hasSuperHdr && visibleCols.some(c => !spannedKeys.has(c.key) && c.subSubLabel);
-    // Tier 3: Sub-Sub Header Row (Min / Max) when columns define subSubLabel
+    // Tier 3: Sub-Sub Header Row (MIN / MAX & sub-column labels) when columns define subSubLabel
     let subSubHtml = '';
     if (hasSubSubHdr) {
       subSubHtml = '<tr class="datagrid-sub-sub-header-row">';
@@ -530,11 +530,13 @@ export class DataGrid {
         const stickyStyle = isStickyRight
           ? 'position:sticky; top:60px !important; right:0; z-index:20;'
           : 'position:sticky; top:60px !important; z-index:18;';
-        const lbl = col.subSubLabel || '—';
+        const isNameCol = col.key === 'displayName' || col.key === 'sortName' || col.key === 'name';
+        const lbl = isNameCol ? 'MIN / MAX' : (col.subSubLabel || '');
         const isSplit = typeof lbl === 'string' && lbl.includes('datagrid-sub-sub-split');
         const padStyle = isSplit ? 'padding:0 !important;' : 'padding:0 4px !important;';
+        const colorStyle = isNameCol ? 'color:var(--primary-tactical, #38bdf8) !important; text-transform:uppercase; letter-spacing:0.02em;' : 'color:var(--admin-text-muted, #94a3b8) !important;';
         subSubHtml += `
-          <th class="text-center datagrid-sub-sub-header${customClass}" style="${stickyStyle} height:30px !important; line-height:30px !important; ${padStyle} font-size: 12px !important; font-weight:700 !important; color:var(--admin-text-muted, #94a3b8) !important; background:var(--admin-header-bg, #0b1120) !important; border-bottom:2px solid rgba(255,255,255,0.28) !important; white-space:nowrap;">
+          <th class="text-center datagrid-sub-sub-header${customClass}" style="${stickyStyle} height:30px !important; line-height:30px !important; ${padStyle} font-size: 12px !important; font-weight:700 !important; ${colorStyle} background:var(--admin-header-bg, #0b1120) !important; border-bottom:2px solid rgba(255,255,255,0.28) !important; white-space:nowrap;">
             ${lbl}
           </th>
         `;
@@ -559,7 +561,14 @@ export class DataGrid {
         this.sortData();
         this.renderHeaders();
         this.render();
-        this.table?.dispatchEvent(new CustomEvent('datagrid:sorted', { bubbles: true }));
+        const tblEl = this.container?.querySelector('.datagrid-table');
+        if (tblEl) {
+          delete tblEl.dataset.autofitSig;
+          if (typeof window.autoSizeTableColumns === 'function') {
+            window.autoSizeTableColumns(tblEl);
+          }
+        }
+        tblEl?.dispatchEvent(new CustomEvent('datagrid:sorted', { bubbles: true }));
       });
     });
 
@@ -641,9 +650,15 @@ export class DataGrid {
       const colEl = cols[colIdx];
       if (!colEl) return;
 
+      const colDef = visibleCols[thIdx];
       const cells = Array.from(tableEl.querySelectorAll('tbody tr')).map(r => r.cells[colIdx]).filter(Boolean);
       const footerCells = Array.from(tableEl.querySelectorAll('tfoot tr, .datagrid-summary-row')).map(r => r.cells[colIdx]).filter(Boolean);
-      const autoWidth = calculateColumnAutoWidth(th, cells, footerCells);
+      let autoWidth = calculateColumnAutoWidth(th, cells, footerCells);
+      const minW = parseInt(colDef?.minWidth || '0', 10) || 0;
+      if (minW > 0 && autoWidth < minW) autoWidth = minW;
+      if (typeof colDef?.subSubLabel === 'string' && colDef.subSubLabel.includes('datagrid-sub-sub-split')) {
+        autoWidth = Math.max(autoWidth, 92);
+      }
       colEl.style.width = autoWidth + 'px';
       th.style.width = autoWidth + 'px';
       currentWidths[colIdx] = autoWidth;

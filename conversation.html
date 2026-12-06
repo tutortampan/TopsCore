@@ -7,7 +7,7 @@
   <meta name="googlebot" content="notranslate">
   <meta name="robots" content="notranslate">
   <meta http-equiv="Content-Language" content="en">
-  <title>TopsCore — Peer-to-Peer 1-Hour Conversation Room</title>
+  <title>TopsCore — Dialogue Table</title>
   <link rel="icon" type="image/x-icon" href="favicon.ico">
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -18,250 +18,130 @@
 </head>
 <body class="conv-room-layout notranslate" translate="no">
 
-  <!-- 1. TOPBAR (50px) -->
-  <header class="conv-topbar">
-    <div class="conv-topbar-left">
-      <div class="conv-brand-logo">
-        <span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="tc-icon"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>TopsCore</span>
-        <span class="conv-brand-badge">Live Dialogue Room</span>
-      </div>
-      <div id="room-code-badge" class="conv-room-code-pill" title="Click to copy room code">ROOM: ------</div>
-    </div>
-
-    <div class="conv-topbar-center">
-      <div class="conv-stage-pills" id="stage-pills">
-        <span class="conv-stage-pill active" data-stage="1">1. Warm-up (10m)</span>
-        <span class="conv-stage-pill" data-stage="2">2. Deep Dive (25m)</span>
-        <span class="conv-stage-pill" data-stage="3">3. Consensus (15m)</span>
-        <span class="conv-stage-pill" data-stage="4">4. Debrief (10m)</span>
-      </div>
-    </div>
-
-    <div class="conv-topbar-right">
-      <div id="conv-timer" class="conv-timer-display">60:00</div>
-      <div id="network-pill" class="conv-network-pill connecting">
-        <span class="status-dot"></span>
-        <span id="network-text">Connecting...</span>
-      </div>
-    </div>
-  </header>
-
-  <!-- 2. MAIN WORKING STAGE -->
+  <!-- 1. MAIN WORKING STAGE (Unified Single Screen) -->
   <main class="conv-main-grid">
-    <!-- Left Column: Discussion Topic & Guiding Prompts -->
-    <section class="conv-card">
-      <div class="conv-card-header">
-        <div class="conv-card-title">
-          <span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="tc-icon"><circle cx="12" cy="12" r="10"></circle><circle cx="12" cy="12" r="6"></circle><circle cx="12" cy="12" r="2"></circle></svg>Discussion Scenario &amp; Guidelines</span>
-        </div>
-        <div id="stage-timer-badge" class="conv-brand-badge" style="background: rgba(255,255,255,0.06); color: #cbd5e1; border-color: rgba(255,255,255,0.12);">
-          Stage 1 Time: 10:00
-        </div>
+    <!-- 0. TOPMOST TITLE BAR: Theme - Topic + Round Indicator -->
+    <div class="conv-topic-bar" id="conv-topic-lock-bar" style="display:none;">
+      <div class="conv-topic-summary">
+        <span class="conv-theme-inline" id="conv-topic-category">General</span>
+        <span class="conv-topic-sep">-</span>
+        <span class="conv-assigned-topic" id="conv-assigned-topic-label">Internet</span>
       </div>
-      <div class="conv-card-body">
-        <div class="conv-topic-banner">
-          <div class="conv-topic-label" id="conv-topic-category">Business & Workplace Negotiation</div>
-          <h2 class="conv-topic-title" id="conv-topic-title">Cross-Cultural Project Deadline Settlement</h2>
-          <p class="conv-topic-desc" id="conv-topic-desc">
-            Two international division leads must reach an equitable agreement regarding client feature deliveries, timeline delays, and resource allocation.
-          </p>
+      <div id="conv-deadline-pill" class="conv-deadline-pill">Round 1/3</div>
+    </div>
+
+    <!-- 1. HORIZONTAL 80x80 CALL STRIP + FULL-WIDTH SPEAKING BAR (ZERO BOX-IN-BOX) -->
+    <section class="conv-card conv-call-strip-card" id="conv-card-stream">
+      <div class="conv-card-body" style="gap: 10px;">
+        <div class="conv-call-row" id="conv-call-row">
+          <!-- Speaker 1 (Self) -->
+          <div id="speaker-card-self" class="conv-call-person">
+            <div class="conv-call-avatar-box peer-a" id="avatar-self">Y</div>
+            <div class="conv-call-name conv-trio-only-name" id="name-self">You</div>
+          </div>
+
+          <!-- Middle (Pair Only): Stacked Speaker Names -->
+          <div class="conv-pair-names-mid" id="conv-pair-names-mid">
+            <div class="conv-pair-name-top" id="pair-name-self">You</div>
+            <div class="conv-pair-name-divider">vs</div>
+            <div class="conv-pair-name-bottom" id="pair-name-peer">Waiting...</div>
+          </div>
+
+          <!-- Speaker 2 (Peer 1) -->
+          <div id="speaker-card-peer" class="conv-call-person">
+            <div class="conv-call-avatar-box peer-b" id="avatar-peer">F</div>
+            <div class="conv-call-name conv-trio-only-name" id="name-peer">Waiting...</div>
+          </div>
+
+          <!-- Speaker 3 (Peer 2 — Shown only in Trio 3-Person Room) -->
+          <div id="speaker-card-peer2" class="conv-call-person" style="display:none;">
+            <div class="conv-call-avatar-box peer-c" id="avatar-peer2">F</div>
+            <div class="conv-call-name conv-trio-only-name" id="name-peer2">Friend 2</div>
+          </div>
         </div>
 
-        <div class="conv-stage-instructions">
-          <span class="conv-stage-badge" id="current-stage-badge">Current Stage: Warm-up & Context Setting</span>
-          <h3 class="conv-stage-headline" id="current-stage-title">Ice-breaker & Initial Background</h3>
-          <ul class="conv-stage-guidelines" id="current-stage-guidelines">
-            <li>Introduce your role and departmental focus for this negotiation.</li>
-            <li>Acknowledge past collaboration milestones and set a constructive, professional tone.</li>
-            <li>Outline your top priorities for today's meeting before exploring concessions.</li>
-          </ul>
-        </div>
-
-        <div class="conv-vocab-cloud">
-          <div class="conv-vocab-title">Target Vocabulary & Key Collocations</div>
-          <div class="conv-vocab-chips" id="conv-vocab-chips">
-            <span class="conv-vocab-chip">mutual concession</span>
-            <span class="conv-vocab-chip">milestone deliverable</span>
-            <span class="conv-vocab-chip">resource constraint</span>
-            <span class="conv-vocab-chip">contingency buffer</span>
-            <span class="conv-vocab-chip">equitable compromise</span>
-            <span class="conv-vocab-chip">stakeholder alignment</span>
+        <!-- Full-Width Speaking Share Bar + Percentages (Direct inside card, no inner box) -->
+        <div class="conv-share-strip" id="conv-balance-card">
+          <div class="conv-share-labels">
+            <span id="share-label-a" class="conv-share-pct-a">50%</span>
+            <span id="share-label-c" class="conv-share-pct-c" style="display:none;">33%</span>
+            <span id="share-label-b" class="conv-share-pct-b">50%</span>
+          </div>
+          <div class="conv-share-bar-wrap">
+            <div id="share-bar-a" class="conv-share-segment-a"></div>
+            <div id="share-bar-c" class="conv-share-segment-c" style="display:none;"></div>
+            <div id="share-bar-b" class="conv-share-segment-b"></div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Right Column: Speakers, Visualizer & Live Transcript -->
-    <section class="conv-card">
-      <div class="conv-card-header">
-        <div class="conv-card-title">
-          <span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="tc-icon"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" y1="19" x2="12" y2="23"></line><line x1="8" y1="23" x2="16" y2="23"></line></svg>Live Discussion Stream</span>
-        </div>
-        <div id="speaking-indicator" style="font-size: 12px; font-weight: 600; color: #94a3b8;">
-          Audio: Active
-        </div>
-      </div>
+    <!-- 2. QUESTION + TARGET VOCAB + LIVE TRANSCRIPT -->
+    <section class="conv-card" id="conv-card-prompts">
       <div class="conv-card-body" style="gap: 10px;">
-        <!-- Speakers & VU Meters -->
-        <div class="conv-peers-panel">
-          <div class="conv-speakers-row">
-            <!-- Student A (Self) -->
-            <div id="speaker-card-self" class="conv-speaker-card">
-              <div class="conv-speaker-header">
-                <div class="conv-avatar-circle peer-a" id="avatar-self">A</div>
-                <div class="conv-speaker-meta">
-                  <div class="conv-speaker-name" id="name-self">You (Speaker A)</div>
-                  <div class="conv-speaker-role" id="role-self">Lead Engineer</div>
-                </div>
-              </div>
-              <div class="conv-vu-meter">
-                <div id="vu-bar-self" class="conv-vu-bar"></div>
-              </div>
-            </div>
+        <div id="conv-waiting-banner" class="conv-waiting-banner">
+          Waiting for your partner to join...
+        </div>
 
-            <!-- Student B (Peer) -->
-            <div id="speaker-card-peer" class="conv-speaker-card">
-              <div class="conv-speaker-header">
-                <div class="conv-avatar-circle peer-b" id="avatar-peer">B</div>
-                <div class="conv-speaker-meta">
-                  <div class="conv-speaker-name" id="name-peer">Waiting for peer...</div>
-                  <div class="conv-speaker-role" id="role-peer">Product Manager</div>
-                </div>
-              </div>
-              <div class="conv-vu-meter">
-                <div id="vu-bar-peer" class="conv-vu-bar"></div>
-              </div>
-            </div>
+        <div id="conv-locked-prompts-area" style="display:none; flex-direction:column; gap:10px;">
+          <h2 class="conv-topic-title" id="conv-topic-title" style="display:none;">Topic</h2>
+          <p class="conv-topic-desc" id="conv-topic-desc" style="display:none;"></p>
+          <div class="conv-stage-instructions">
+            <span class="conv-stage-badge" id="current-stage-badge" style="display:none;"></span>
+            <h3 class="conv-stage-headline" id="current-stage-title" style="display:none;"></h3>
+            <ul class="conv-stage-guidelines" id="current-stage-guidelines"></ul>
           </div>
 
-          <!-- LIVING AVATAR STATE ENGINE (IDLE | LISTENING | THINKING | SPEAKING) -->
-          <div class="conv-living-avatar-stage" id="living-avatar-stage" data-state="idle">
-            <div class="avatar-ripple-container">
-              <div class="avatar-ripple-ring ring-1"></div>
-              <div class="avatar-ripple-ring ring-2"></div>
-              <div class="avatar-ripple-ring ring-3"></div>
-              <div class="living-avatar-core" id="living-avatar-core">
-                <div class="avatar-face-visual">
-                  <span class="avatar-emoji-icon" id="avatar-emoji-icon"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="tc-icon"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 9h.01M15 9h.01M9 15h6"/></svg></span>
-                  <div class="avatar-mouth-equalizer" id="avatar-mouth-equalizer">
-                    <span></span><span></span><span></span><span></span><span></span>
-                  </div>
-                </div>
-              </div>
-            </div>
-            <div class="avatar-state-hud">
-              <div class="avatar-state-pill state-idle" id="avatar-state-badge">
-                <span class="state-dot"></span>
-                <span class="state-label" id="avatar-state-text">IDLE &bull; READY</span>
-              </div>
-              <!-- Real-time Oscilloscope Waveform Canvas -->
-              <canvas id="conv-waveform-canvas" class="conv-waveform-canvas" width="220" height="28"></canvas>
-            </div>
-          </div>
-
-          <!-- Speaking Balance Gauge -->
-          <div class="conv-share-container">
-            <div class="conv-share-labels">
-              <span id="share-label-a">Speaker A: 50%</span>
-              <span style="font-weight: 700; color: #cbd5e1;">Speaking Share Balance</span>
-              <span id="share-label-b">Speaker B: 50%</span>
-            </div>
-            <div class="conv-share-bar-wrap">
-              <div id="share-bar-a" class="conv-share-segment-a"></div>
-              <div id="share-bar-b" class="conv-share-segment-b"></div>
-            </div>
+          <div class="conv-vocab-cloud">
+            <div class="conv-vocab-title" id="conv-vocab-title">Target Vocabulary (Use in this prompt)</div>
+            <div class="conv-vocab-chips" id="conv-vocab-chips"></div>
           </div>
         </div>
 
-        <!-- Live Synchronized Transcript Feed -->
+        <!-- 3. LIVE DIALOGUE TRANSCRIPT (Voice-Only, No Typing) -->
         <div class="conv-transcript-wrap" id="transcript-feed">
           <div class="conv-turn-bubble system">
-            <span>Room initialized. Connect your peer using the room code above to begin.</span>
+            <span>Room initialized. Connect your partner using the room code above to begin.</span>
           </div>
         </div>
       </div>
     </section>
   </main>
 
-  <!-- 3. LOWER CONTROL PANEL (50px) -->
+  <!-- 2. LOWER CONTROL PANEL — Multi-Speaker Turn Buttons + Finish -->
   <footer class="conv-bottom-panel">
-    <div class="conv-panel-left">
-      <button id="btn-toggle-mic" class="conv-btn conv-btn-secondary" title="Toggle Microphone">
-        <span id="mic-icon"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="tc-icon" style="vertical-align:-0.15em;margin-right:6px;"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg></span>
-        <span id="mic-label">Mute Mic</span>
-      </button>
-      <button id="btn-toggle-stt" class="conv-btn conv-btn-active" title="Toggle Speech-to-Text">
-        <span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="tc-icon" style="vertical-align:-0.15em;margin-right:6px;"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg></span>
-        <span>STT: ON</span>
-      </button>
-      <span id="audio-latency-stat" style="font-size: 12px; color: #64748b; font-family: 'Inter', sans-serif;">P2P Opus &bull; Direct</span>
-    </div>
-
-    <div class="conv-panel-center">
-      <button id="btn-turn-cue" class="conv-btn conv-btn-secondary" title="Signal ready for next turn">
-        <span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="tc-icon" style="vertical-align:-0.15em;margin-right:6px;"><path d="M18 11V6a2 2 0 0 0-4 0v4"/><path d="M14 10V4a2 2 0 0 0-4 0v7"/><path d="M10 10.5V6a2 2 0 0 0-4 0v8.5"/><path d="M6 14.5V11a2 2 0 0 0-4 0v7a8 8 0 0 0 16 0v-4a2 2 0 0 0-4 0"/></svg></span>
-        <span>Signal Turn</span>
+    <div id="conv-speaker-buttons" class="conv-speaker-buttons">
+      <button id="btn-turn-action" class="conv-btn conv-btn-mic-on" disabled>
+        <span id="turn-action-label">You</span>
       </button>
     </div>
 
     <div class="conv-panel-right">
-      <button id="btn-next-stage" class="conv-btn conv-btn-secondary">
-        <span>Advance Stage</span>
-        <span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="tc-icon" style="vertical-align:-0.15em;margin-left:6px;"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></span>
-      </button>
-      <button id="btn-end-session" class="conv-btn conv-btn-danger">
+      <button id="btn-end-session" class="conv-btn conv-btn-danger" style="display:none;">
         <span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="tc-icon" style="vertical-align:-0.15em;margin-right:6px;"><rect width="18" height="18" x="3" y="3" rx="2"/></svg></span>
         <span>Finish &amp; Evaluate</span>
       </button>
     </div>
   </footer>
 
-  <!-- 4. LOBBY / JOIN ROOM MODAL — Standardized Floating Window (Phase 588) -->
+  <!-- 4. WAITING ROOM MODAL — Photo & Name Grid + Random Pairing Animation -->
   <div id="lobby-modal" class="conv-modal-overlay" style="display: none;">
     <div class="conv-modal-box">
-      <!-- 1. Header (Title Area 60px Solid Navy Banner per Invariant 1.5.1) -->
+      <!-- 1. Header (Title Area 40px Solid Navy Banner per Invariant 1.5.1) -->
       <div class="conv-modal-header title-area">
-        <h2 class="conv-modal-title">CONVERSATION ROOM SETUP</h2>
+        <h2 class="conv-modal-title" id="lobby-modal-title">DIALOGUE TABLE</h2>
       </div>
 
-      <!-- 2. Body Area -->
-      <div class="conv-modal-body">
-        <!-- Dynamic Test Context Header (When test_id is passed) -->
-        <div id="lobby-test-context-card" style="display: none; padding: 10px 10px; background: rgba(56, 189, 248, 0.08); border: 1px solid rgba(56, 189, 248, 0.25); border-radius: 8px; margin-bottom: 10px; box-sizing: border-box;">
-          <div style="font-size: 12px; font-weight: 700; color: var(--primary-tactical); text-transform: uppercase;" id="lobby-test-title">DIAL-M7 • LIVE DIALOGUE</div>
-          <div style="font-size: 12px; color: #94a3b8; margin-top: 2px;" id="lobby-test-class">Speaking &amp; Conversation Exam</div>
-        </div>
-
-        <div class="conv-input-group">
-          <label class="conv-input-label" for="input-room-code">Room Code</label>
-          <input id="input-room-code" class="conv-input-text" type="text" placeholder="e.g. CONV-8821" maxlength="12" style="text-transform: uppercase;">
-        </div>
-
-        <div class="conv-input-group">
-          <label class="conv-input-label" for="input-assigned-role">Discussion Role</label>
-          <select id="input-assigned-role" class="conv-input-text" style="background: #121c35;">
-            <option value="Lead Engineer">Role A — Lead Engineer / Proponent</option>
-            <option value="Product Manager">Role B — Product Manager / Opponent</option>
-          </select>
-        </div>
-
-        <!-- Pill Keterangan Waktu Sesi -->
-        <div class="conv-time-pill-wrap">
-          <div class="conv-time-pill">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="tc-icon"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
-            <span>SESSION DURATION: <strong>60 MINUTES</strong></span>
+      <!-- 2. Body Area: Clean Photo + Name Grid & Pairing Animation -->
+      <div class="conv-modal-body" style="gap: 10px;">
+        <div id="conv-pool-panel" class="conv-pool-panel">
+          <div class="conv-pool-header-row">
+            <span id="pool-status-text" class="conv-pool-status">Waiting Room</span>
+            <span id="pool-countdown" class="conv-pool-timer">02:00</span>
           </div>
+          <div id="pool-members-list" class="conv-pool-grid"></div>
+          <div id="pool-pairing-stage" class="conv-pairing-stage" style="display: none;"></div>
         </div>
-      </div>
-
-      <!-- 3. CTA Area / Modal Footer (60px Panel per Invariant 1.5.2 & 1.5.4) -->
-      <div class="conv-modal-footer modal-footer">
-        <button id="btn-create-room" class="btn conv-btn-ghost-sec" type="button">
-          CREATE NEW ROOM
-        </button>
-        <button id="btn-join-room" class="btn conv-btn-solid-glow" type="button">
-          JOIN ROOM
-        </button>
       </div>
     </div>
   </div>
@@ -271,7 +151,7 @@
     <div class="conv-modal-box conv-eval-modal-box">
       <!-- 1. Header (Title Area 60px Solid Navy Banner per Invariant 1.5.1) -->
       <div class="conv-modal-header title-area">
-        <h2 class="conv-modal-title">CONVERSATION REPORT</h2>
+        <h2 class="conv-modal-title">DIALOGUE REPORT</h2>
       </div>
 
       <!-- 2. Body Area -->
@@ -285,27 +165,27 @@
           <span id="modal-final-grade" class="grade-circle" style="width: 36px; height: 40px; font-size: 20px; font-weight: 800; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: var(--grade-star); color: #0F172A; flex-shrink: 0;">★</span>
         </div>
 
-        <!-- 5 Pillars Breakdown (Harmonized 5-column grid) -->
+        <!-- 5 Curriculum Rubric Breakdown -->
         <div class="conv-score-card-grid">
           <div class="conv-pillar-card">
             <div class="conv-pillar-name">Fluency</div>
-            <div class="conv-pillar-score" id="score-fluency">92%</div>
+            <div class="conv-pillar-score" id="score-fluency">0%</div>
+          </div>
+          <div class="conv-pillar-card">
+            <div class="conv-pillar-name">Pronunc.</div>
+            <div class="conv-pillar-score" id="score-pronunciation">N/A</div>
           </div>
           <div class="conv-pillar-card">
             <div class="conv-pillar-name">Vocab</div>
-            <div class="conv-pillar-score" id="score-vocab">95%</div>
+            <div class="conv-pillar-score" id="score-vocab">0%</div>
           </div>
           <div class="conv-pillar-card">
             <div class="conv-pillar-name">Grammar</div>
-            <div class="conv-pillar-score" id="score-grammar">90%</div>
+            <div class="conv-pillar-score" id="score-grammar">0%</div>
           </div>
           <div class="conv-pillar-card">
-            <div class="conv-pillar-name">Relevant</div>
-            <div class="conv-pillar-score" id="score-relevance">96%</div>
-          </div>
-          <div class="conv-pillar-card">
-            <div class="conv-pillar-name">Turn</div>
-            <div class="conv-pillar-score" id="score-turn">95%</div>
+            <div class="conv-pillar-name">Compreh.</div>
+            <div class="conv-pillar-score" id="score-comprehension">0%</div>
           </div>
         </div>
 
@@ -319,12 +199,12 @@
       </div>
 
       <!-- 3. CTA Area / Modal Footer (60px Panel per Invariant 1.5.2 & 1.5.4) -->
-      <div class="conv-modal-footer modal-footer" style="display:flex; justify-content:space-between; align-items:center; width:100%; padding:0 20px; box-sizing:border-box;">
-        <button id="btn-return-dashboard" class="btn conv-btn-ghost-sec" type="button" style="height:40px; min-height:40px; line-height:40px; padding:0 20px; font-size:12px; font-weight:700; border-radius:4px; box-sizing:border-box; color:#ffffff; background:rgba(255,0,0,0.15); border:1.5px solid var(--grade-e); cursor:pointer;">
-          RETURN TO DASHBOARD
+      <div class="conv-modal-footer modal-footer" style="display:flex; justify-content:space-between; align-items:center; width:100%; padding:0 10px; gap:10px; box-sizing:border-box;">
+        <button id="btn-return-dashboard" class="btn conv-btn-ghost-sec" type="button" style="height:40px; min-height:40px; line-height:40px; padding:0 10px; font-size:12px; font-weight:700; border-radius:4px; box-sizing:border-box; color:#ffffff; background:rgba(255,0,0,0.15); border:1.5px solid var(--grade-e); cursor:pointer;">
+          DASHBOARD
         </button>
-        <button id="btn-view-report" class="btn" type="button" style="display:none; height:40px; min-height:40px; line-height:40px; padding:0 20px; font-size:12px; font-weight:800; border-radius:4px; box-sizing:border-box; color:#090D16; background:var(--grade-a); border:1.5px solid var(--grade-a); box-shadow:0 2px 8px rgba(0,0,0,0.35); cursor:pointer;">
-          VIEW FULL REPORT &rarr;
+        <button id="btn-view-report" class="btn" type="button" style="display:none; height:40px; min-height:40px; line-height:40px; padding:0 10px; font-size:12px; font-weight:800; border-radius:4px; box-sizing:border-box; color:#090D16; background:var(--grade-a); border:1.5px solid var(--grade-a); box-shadow:0 2px 8px rgba(0,0,0,0.35); cursor:pointer;">
+          FULL REPORT &rarr;
         </button>
       </div>
     </div>

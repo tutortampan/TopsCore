@@ -23,7 +23,7 @@ import {
   formatAcademicTier,
   isCampContext
 } from './api.js?v=20261127_v689';
-import { isExam, getGradeColorByScore, calculateGrade, getAchievementStatus as getCoreAchievementStatus, formatTestDisplay, validateDescriptionSentence, resolveTestCapabilities } from './grading.js?v=20261202_v703';
+import { isExam, getGradeColorByScore, calculateGrade, applyRemedialPenalty, getAchievementStatus as getCoreAchievementStatus, formatTestDisplay, validateDescriptionSentence, resolveTestCapabilities, evaluateMonologueAttempt } from './grading.js?v=20261202_v703';
 import { getStudentSession, getAdminSession } from './session.js?v=20261106_v160';
 import { showToast, getGrade, showLoading, hideLoading, escapeHtml, escHtml } from './app.js?v=20261106_v160';
 import { getSupabase } from './supabase.js?v=20261106_v160';
@@ -100,11 +100,16 @@ setTimeout(purgeExternalBadges, 2000);
         WRITING: 'Writing',
         TEST: 'Exam',
         EXAM: 'Exam',
-        QUIZ: 'Task',
-        WORD_TASK: 'Word Task',
-        PHRASE_TASK: 'Phrase Task',
-        VOCAB_QUIZ: 'Word Task',
-        PHRASE_QUIZ: 'Phrase Task',
+        PRETEST: 'Pretest',
+        DRILL: 'Drill',
+        TASK: 'Task',
+        QUIZ: 'Quiz',
+        WORD_DRILL: 'Word Drill',
+        PHRASE_DRILL: 'Phrase Drill',
+        WORD_TASK: 'Word Drill',
+        PHRASE_TASK: 'Phrase Drill',
+        VOCAB_QUIZ: 'Word Drill',
+        PHRASE_QUIZ: 'Phrase Drill',
         VOCAB_TEST: 'Vocab Exam',
         VOCAB_EXAM: 'Vocab Exam',
         WORDS_TEST: 'Word Exam',
@@ -184,34 +189,6 @@ setTimeout(purgeExternalBadges, 2000);
       draw();
       // Clean up on navigate
       window.addEventListener('beforeunload', () => { running = false; });
-    }
-
-    // ═══════════════════════════════════════════════════════════
-    // FEATURE 2: SVG Score Ring Animation
-    // ═══════════════════════════════════════════════════════════
-    function animateScoreRing(pct, grade, isRemedial = false) {
-      const circle = document.getElementById('ring-progress-circle');
-      if (!circle) return;
-      const r = 50;
-      const circumference = 2 * Math.PI * r;
-      circle.style.strokeDasharray = circumference;
-      circle.style.strokeDashoffset = circumference; // start empty
-
-      circle.style.stroke = (pct >= 100 || grade === '★' || grade === 'S' || grade === 'STAR')
-        ? TOPSCORE_COLORS.A
-        : (typeof getGradeColor === 'function' ? getGradeColor(grade, false) : TOPSCORE_COLORS.B);
-
-      const duration = 1400;
-      const start = performance.now();
-      function step(now) {
-        const elapsed = now - start;
-        const progress = Math.min(elapsed / duration, 1);
-        const ease = 1 - Math.pow(1 - progress, 3);
-        const offset = circumference * (1 - (ease * pct / 100));
-        circle.style.strokeDashoffset = offset;
-        if (progress < 1) requestAnimationFrame(step);
-      }
-      requestAnimationFrame(step);
     }
 
     // ═══════════════════════════════════════════════════════════
@@ -356,11 +333,11 @@ setTimeout(purgeExternalBadges, 2000);
 
         const pillars = evalData?.pillars || {};
         const pillarCards = [
-          { name: 'Fluency', score: pillars.fluency?.score || 85 },
-          { name: 'Vocab', score: pillars.vocabulary?.score || 85 },
-          { name: 'Grammar', score: pillars.grammar?.score || 85 },
-          { name: 'Relevance', score: pillars.relevance?.score || 85 },
-          { name: 'Turn', score: pillars.turn_taking?.score || 85 }
+          { name: 'Fluency', score: pillars.fluency?.score ?? 0, level: pillars.fluency?.level },
+          { name: 'Pronunc.', score: pillars.pronunciation?.score ?? null, level: pillars.pronunciation?.level },
+          { name: 'Vocab', score: pillars.vocabulary?.score ?? 0, level: pillars.vocabulary?.level },
+          { name: 'Grammar', score: pillars.grammar?.score ?? 0, level: pillars.grammar?.level },
+          { name: 'Compreh.', score: (pillars.comprehension?.score ?? pillars.relevance?.score) ?? 0, level: pillars.comprehension?.level }
         ];
 
         container.innerHTML = `
@@ -369,7 +346,8 @@ setTimeout(purgeExternalBadges, 2000);
               ${pillarCards.map(p => `
                 <div style="background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.08); border-radius:8px; padding:8px 4px; text-align:center;">
                   <div style="font-size:12px; color:#94a3b8; font-weight:700; text-transform:uppercase;">${p.name}</div>
-                  <div style="font-size:16px; font-weight:800; color:var(--primary-tactical); margin-top:2px;">${p.score}%</div>
+                  <div style="font-size:16px; font-weight:800; color:var(--primary-tactical); margin-top:2px;">${p.score === null ? 'N/A' : `${p.score}%`}</div>
+                  ${typeof p.level === 'number' ? `<div style="font-size:12px; color:#64748b; margin-top:2px;">${p.level}/5</div>` : ''}
                 </div>
               `).join('')}
             </div>
@@ -388,6 +366,110 @@ setTimeout(purgeExternalBadges, 2000);
                 `).join('')}
               </div>
             ` : ''}
+          </div>
+        `;
+        return;
+      }
+
+      // Check if this is a Storytelling Monologue attempt
+      const isMonologueTest = answers.some(a => {
+        const snap = typeof a.question_snapshot === 'string'
+          ? (() => { try { return JSON.parse(a.question_snapshot); } catch { return {}; } })()
+          : (a.question_snapshot || {});
+        return snap.answer_type === 'monologue' || String(a.question_type_snapshot || '').toLowerCase() === 'monologue' || snap.module === 'monologue';
+      });
+      if (isMonologueTest) {
+        let holistic = null;
+        for (const a of answers) {
+          try {
+            let parsed = a.accepted_answers_snapshot;
+            if (typeof parsed === 'string') parsed = JSON.parse(parsed);
+            if (typeof parsed === 'string') parsed = JSON.parse(parsed);
+            if (parsed && parsed.monologue_holistic) {
+              holistic = parsed.monologue_holistic;
+              break;
+            }
+          } catch (_) {}
+        }
+        if (!holistic && typeof evaluateMonologueAttempt === 'function') {
+          const monoEntries = answers.map(a => {
+            const snap = typeof a.question_snapshot === 'string'
+              ? (() => { try { return JSON.parse(a.question_snapshot); } catch { return {}; } })()
+              : (a.question_snapshot || {});
+            return {
+              question_text: snap.question_text || snap.questionText || '',
+              student_answer: a.student_answer || '',
+              snap
+            };
+          });
+          holistic = evaluateMonologueAttempt(monoEntries);
+        }
+
+        const pillars = holistic?.pillars || {};
+        const pillarCards = [
+          { name: 'Relevance', score: pillars.relevance?.score ?? Math.round(Number(effectiveAsmData?.percentage || 0)) },
+          { name: 'Narrative', score: pillars.narrative?.score ?? Math.round(Number(effectiveAsmData?.percentage || 0)) },
+          { name: 'Grammar', score: pillars.grammar?.score ?? Math.round(Number(effectiveAsmData?.percentage || 0)) },
+          { name: 'Vocabulary', score: pillars.vocabulary?.score ?? Math.round(Number(effectiveAsmData?.percentage || 0)) }
+        ];
+
+        const sortedMonoAnswers = [...answers].sort((a, b) => {
+          const sa = typeof a.question_snapshot === 'string' ? (() => { try { return JSON.parse(a.question_snapshot); } catch { return {}; } })() : (a.question_snapshot || {});
+          const sb = typeof b.question_snapshot === 'string' ? (() => { try { return JSON.parse(b.question_snapshot); } catch { return {}; } })() : (b.question_snapshot || {});
+          return (Number(sa.display_order) || 999) - (Number(sb.display_order) || 999);
+        });
+
+        container.innerHTML = `
+          <div style="display:flex; flex-direction:column; gap:10px; padding:10px 0;">
+            <div style="display:grid; grid-template-columns:repeat(2, 1fr); gap:10px;">
+              ${pillarCards.map(p => `
+                <div style="background:rgba(255,255,255,0.04); border:1px solid rgba(255,140,0,0.28); border-radius:8px; padding:10px; text-align:center;">
+                  <div style="font-size:12px; color:#94a3b8; font-weight:700; text-transform:uppercase;">${p.name}</div>
+                  <div style="font-size:16px; font-weight:800; color:var(--grade-d, #FF8000); margin-top:2px;">${p.score}%</div>
+                </div>
+              `).join('')}
+            </div>
+            ${holistic?.feedback ? `
+              <div style="padding:10px; background:rgba(255,140,0,0.08); border:1px solid rgba(255,140,0,0.28); border-radius:8px; font-size:12px; color:#e2e8f0; line-height:1.5;">
+                <strong style="color:var(--grade-d, #FF8000);">Storytelling Analysis:</strong> ${escapeHtml(holistic.feedback)}
+                <div style="margin-top:6px; display:flex; flex-direction:column; gap:4px; color:#cbd5e1;">
+                  ${pillars.relevance?.feedback ? `<div>• <strong>Relevance:</strong> ${escapeHtml(pillars.relevance.feedback)}</div>` : ''}
+                  ${pillars.narrative?.feedback ? `<div>• <strong>Narrative:</strong> ${escapeHtml(pillars.narrative.feedback)}</div>` : ''}
+                  ${pillars.grammar?.feedback ? `<div>• <strong>Grammar:</strong> ${escapeHtml(pillars.grammar.feedback)}</div>` : ''}
+                  ${pillars.vocabulary?.feedback ? `<div>• <strong>Vocabulary:</strong> ${escapeHtml(pillars.vocabulary.feedback)}</div>` : ''}
+                </div>
+              </div>
+            ` : ''}
+            <div style="display:flex; flex-direction:column; gap:8px; max-height:360px; overflow-y:auto;">
+              ${sortedMonoAnswers.map((a, idx) => {
+                const snap = typeof a.question_snapshot === 'string'
+                  ? (() => { try { return JSON.parse(a.question_snapshot); } catch { return {}; } })()
+                  : (a.question_snapshot || {});
+                let qEval = null;
+                try {
+                  const parsed = typeof a.accepted_answers_snapshot === 'string'
+                    ? JSON.parse(a.accepted_answers_snapshot)
+                    : a.accepted_answers_snapshot;
+                  qEval = parsed?.monologue_question_eval || null;
+                } catch (_) {}
+                const qText = snap.question_text || snap.questionText || `Step ${idx + 1}`;
+                const sAns = (a.student_answer || '').trim();
+                const qPct = qEval?.percentage ?? Math.round(Number(a.score || 0) * 100);
+                const badgeColor = qPct >= 75 ? 'var(--grade-a)' : (qPct >= 50 ? 'var(--grade-c)' : 'var(--grade-e)');
+                return `
+                  <div style="padding:10px; background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.08); border-left:3px solid ${badgeColor}; border-radius:8px; display:flex; flex-direction:column; gap:4px;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                      <span style="font-size:12px; font-weight:800; color:#f8fafc;">${idx + 1}. ${escapeHtml(qText)}</span>
+                      <span style="font-size:12px; font-weight:800; color:${badgeColor}; white-space:nowrap;">${qPct}%</span>
+                    </div>
+                    <div style="font-size:12px; color:#cbd5e1;">
+                      ${sAns ? `"${escapeHtml(sAns)}"` : '<span style="color:#94a3b8; font-style:italic;">No response recorded</span>'}
+                    </div>
+                    ${qEval?.feedback ? `<div style="font-size:12px; color:#94a3b8;">${escapeHtml(qEval.feedback)}</div>` : ''}
+                  </div>
+                `;
+              }).join('')}
+            </div>
           </div>
         `;
         return;
@@ -702,7 +784,11 @@ setTimeout(purgeExternalBadges, 2000);
           (allAssms || []).some(t => t.class_id === currentClassId && (/WORDS|PHRASE/i.test(t.shell_code || '') || /words|phrases/i.test(t.payload?.category || '')))
         );
         const testSettings = currentClassId ? await fetchClassTestSettings(currentClassId).catch(() => null) : null;
-        const targetReps = testSettings?.taskRepetitions != null ? Math.max(1, Number(testSettings.taskRepetitions)) : (isVocabClass ? 7 : 1);
+        const isStoryOrDialogue = curAsm?.answer_type === 'monologue' || curAsm?.answer_type === 'dialogue' || curAsm?.payload?.answer_type === 'monologue' || curAsm?.payload?.answer_type === 'dialogue';
+        const explicitTaskReps = curAsm?.payload?.task_repetitions != null ? Math.max(1, Number(curAsm.payload.task_repetitions)) : null;
+        const targetReps = explicitTaskReps != null
+          ? explicitTaskReps
+          : (isStoryOrDialogue ? 1 : (testSettings?.taskRepetitions != null ? Math.max(1, Number(testSettings.taskRepetitions)) : (isVocabClass ? 7 : 1)));
         const minScore = Number(curAsm?.minimum_required_score) || Number(curAsm?.payload?.min_score) || Number(testSettings?.taskMinScore) || 50;
 
         // Determine current attempt component (words vs phrases)
@@ -1280,12 +1366,12 @@ setTimeout(purgeExternalBadges, 2000);
           }
         }
         const testPassMin = resolveResultPassThreshold(attempt, asmData);
-        const pct = isRemedial ? Math.min(effPct, testPassMin) : Math.min(effPct, 100.0);
-        // Official canonical grade: Remedial pass displays Grade 'R' instead of 'C'
-        const grade = (isRemedial && pct >= testPassMin)
-          ? 'R'
-          : (typeof calculateGrade === 'function' ? calculateGrade(pct, { passThreshold: testPassMin }) : getGrade(pct, { passThreshold: testPassMin }));
+        const remResolved = applyRemedialPenalty(rawPct, isRemedial, { passThreshold: testPassMin });
+        const pct = isRemedial ? remResolved.finalPct : Math.min(effPct, 100.0);
+        const grade = calculateGrade(pct, { passThreshold: testPassMin });
         let gradeColor = getGradeColorByScore(pct, { passThreshold: testPassMin });
+        const rawGrade = calculateGrade(rawPct, { passThreshold: testPassMin });
+        const rawGradeColor = getGradeColorByScore(rawPct, { passThreshold: testPassMin });
         const theme = (typeof getGradeTheme === 'function' ? getGradeTheme(grade, false) : null) || GRADE_PALETTE[grade] || GRADE_PALETTE['★'] || GRADE_PALETTE.E;
         const isGradeS = (grade === '★' || grade === 'S' || grade === 'STAR' || pct >= 100);
 
@@ -1705,17 +1791,13 @@ setTimeout(purgeExternalBadges, 2000);
         const wrong   = answers.length > 0 ? answers.filter(a => getEvalCategory(a) === 'incorrect').length : Math.max(0, attemptTotalQ - correct - partial);
 
         const rawTotalPoints = answers.length > 0 ? answers.reduce((sum, a) => sum + Number(a.score ?? 0), 0) : dbScore;
-        const maxRemedialPts = attemptTotalQ * 0.6;
-        const totalPoints = isRemedial ? Math.min(rawTotalPoints, maxRemedialPts) : rawTotalPoints;
+        const totalPoints = isRemedial ? Math.max(0, rawTotalPoints - attemptTotalQ * 0.2) : rawTotalPoints;
         // Rule 2.10: Points Half-Up Whole Integer Invariant (Math.round)
         const formattedPoints = Math.round(Number(totalPoints || 0));
 
         const resPointsEl = document.getElementById('res-points');
         if (resPointsEl) {
           resPointsEl.textContent = '0';
-          if (isRemedial) {
-            resPointsEl.title = `Remedial capped at max 60% (${formattedPoints}/${attemptTotalQ} pts). Raw: ${rawTotalPoints} pts.`;
-          }
           resPointsEl.style.color = '#F8FAFC';
           resPointsEl.style.fontWeight = '800';
         }
@@ -1757,6 +1839,130 @@ setTimeout(purgeExternalBadges, 2000);
           const levelName = document.getElementById('meta-lvl')?.textContent || asmData?.levels?.name || '3RD STEP';
           const asmCategory = (asmData?.category || asmData?.test_type || 'TASK').toUpperCase();
           crumbEl.textContent = `${className.toUpperCase()} • ${levelName.toUpperCase()} • ${humanizeType(asmCategory).toUpperCase()}`;
+        }
+
+        // ─── Adaptive Metrics Table across ALL 5 Assessment Variants ───
+        const isDialogueVariant = answers.some(a => a.question_type_snapshot === 'P2P_CONVERSATION')
+          || String(asmData?.answer_type || asmData?.payload?.answer_type || '').toLowerCase() === 'dialogue';
+        const isMonologueVariant = !isDialogueVariant && (
+          String(asmData?.answer_type || asmData?.payload?.answer_type || '').toLowerCase() === 'monologue'
+          || answers.some(a => String(a.question_type_snapshot || '').toLowerCase() === 'monologue')
+        );
+        const isTellMeVariant = !isDialogueVariant && !isMonologueVariant && (
+          String(asmData?.answer_type || asmData?.payload?.answer_type || '').toLowerCase() === 'description'
+          || String(asmData?.answer_type || asmData?.payload?.answer_type || '').toLowerCase() === 'image_description'
+          || /tell\s*me\s*what\s*you\s*see/i.test(asmRawTitle)
+        );
+        const is100QVariant = !isDialogueVariant && !isMonologueVariant && !isTellMeVariant && (
+          attemptTotalQ >= 100
+          || /100\s*questions|200q|unified/i.test(asmRawTitle)
+        );
+
+        const metricsBarEl = document.getElementById('result-metrics-bar');
+        if (metricsBarEl && (isDialogueVariant || isMonologueVariant)) {
+          let evalObj = null;
+          if (isDialogueVariant) {
+            const firstAns = answers.find(a => a.question_type_snapshot === 'P2P_CONVERSATION') || answers[0];
+            try {
+              evalObj = typeof firstAns?.accepted_answers_snapshot === 'string'
+                ? JSON.parse(firstAns.accepted_answers_snapshot)
+                : firstAns?.accepted_answers_snapshot;
+            } catch (_) {}
+          } else if (isMonologueVariant) {
+            for (const a of answers) {
+              try {
+                let parsed = a.accepted_answers_snapshot;
+                if (typeof parsed === 'string') parsed = JSON.parse(parsed);
+                if (typeof parsed === 'string') parsed = JSON.parse(parsed);
+                if (parsed && parsed.monologue_holistic) {
+                  evalObj = parsed.monologue_holistic;
+                  break;
+                }
+              } catch (_) {}
+            }
+            if (!evalObj && typeof evaluateMonologueAttempt === 'function' && answers.length > 0) {
+              const monoEntries = answers.map(a => {
+                const snap = typeof a.question_snapshot === 'string'
+                  ? (() => { try { return JSON.parse(a.question_snapshot); } catch { return {}; } })()
+                  : (a.question_snapshot || {});
+                return { question_text: snap.question_text || snap.questionText || '', student_answer: a.student_answer || '', snap };
+              });
+              evalObj = evaluateMonologueAttempt(monoEntries);
+            }
+          }
+          const p = evalObj?.pillars || {};
+          const toLvl = (obj, fallbackPct = pct) => {
+            if (typeof obj?.level === 'number') return obj.level;
+            if (typeof obj?.score === 'number') return Math.max(0, Math.min(5, Math.round(obj.score / 20)));
+            return Math.max(0, Math.min(5, Math.round((Number(fallbackPct) || 0) / 20)));
+          };
+          const fLvl = toLvl(p.fluency || p.narrative);
+          const prLvl = toLvl(p.pronunciation);
+          const vLvl = toLvl(p.vocabulary);
+          const gLvl = toLvl(p.grammar);
+          const cLvl = toLvl(p.comprehension || p.relevance);
+          const rTotal = Number(evalObj?.rubric_total ?? (fLvl + prLvl + vLvl + gLvl + cLvl));
+          const rAvg = Number(evalObj?.rubric_average ?? (rTotal / 5)).toFixed(1);
+
+          const rubricLevelColor = (lvl) => {
+            if (lvl >= 5) return 'var(--grade-a)';
+            if (lvl === 4) return 'var(--grade-b)';
+            if (lvl === 3) return 'var(--grade-c)';
+            if (lvl === 2) return 'var(--grade-d)';
+            return 'var(--grade-e)';
+          };
+          const totalPct = Math.round((rTotal / 25) * 100);
+          const totalColor = totalPct >= 90 ? 'var(--grade-a)'
+            : totalPct >= 75 ? 'var(--grade-b)'
+            : totalPct >= 60 ? 'var(--grade-c)'
+            : totalPct >= 40 ? 'var(--grade-d)'
+            : 'var(--grade-e)';
+
+          const rubricRows = [
+            { lbl: 'FLUENCY', val: `${fLvl} / 5`, color: rubricLevelColor(fLvl) },
+            { lbl: 'PRONUNCIATION', val: `${prLvl} / 5`, color: rubricLevelColor(prLvl) },
+            { lbl: 'VOCABULARY', val: `${vLvl} / 5`, color: rubricLevelColor(vLvl) },
+            { lbl: 'GRAMMAR', val: `${gLvl} / 5`, color: rubricLevelColor(gLvl) },
+            { lbl: 'COMPREHENSION', val: `${cLvl} / 5`, color: rubricLevelColor(cLvl) },
+            { lbl: 'RUBRIC TOTAL', val: `${rTotal} / 25 (${rAvg}/5)`, color: totalColor }
+          ];
+
+          metricsBarEl.innerHTML = rubricRows.map(r => `
+            <div class="metric-stacked-row summary-clickable cascade-metric-row" title="Click to view full rubric &amp; transcript">
+              <span class="metric-stacked-lbl">${r.lbl}</span>
+              <span class="metric-stacked-val" style="color:${r.color};">${r.val}</span>
+            </div>
+          `).join('');
+          metricsBarEl.querySelectorAll('.metric-stacked-row').forEach(el => {
+            el.addEventListener('click', () => openBreakdownWithFilter('all'));
+          });
+        } else if (isTellMeVariant) {
+          const exactLbl = document.querySelector('#card-filter-correct .metric-stacked-lbl');
+          if (exactLbl) exactLbl.textContent = 'EXACT';
+        } else if (is100QVariant) {
+          const partialRow = document.getElementById('card-filter-partial');
+          if (partialRow) {
+            const lbl = partialRow.querySelector('.metric-stacked-lbl');
+            const val = document.getElementById('res-partial');
+            if (lbl) lbl.textContent = 'TOTAL QUESTIONS';
+            if (val) {
+              val.removeAttribute('id');
+              val.textContent = String(attemptTotalQ);
+              val.style.color = 'var(--primary-tactical)';
+            }
+            partialRow.style.opacity = '1';
+          }
+        } else {
+          // Vocabulary Recognition (MCQ / Recognition): No partial score exists
+          const ansType = String(asmData?.answer_type || asmData?.payload?.answer_type || '').toLowerCase();
+          const isTypingVocab = /typing|recall|write|spell|fill/i.test(ansType);
+          const isRecognitionVocab = /mcq|recognition|multiple_choice|choice/.test(ansType)
+            || answers.some(a => /mcq|recognition|multiple_choice/.test(String(a.question_type_snapshot || '').toLowerCase()))
+            || (!isTypingVocab && partial === 0);
+          if (isRecognitionVocab) {
+            const partialRow = document.getElementById('card-filter-partial');
+            if (partialRow) partialRow.style.display = 'none';
+          }
         }
 
         // Batch Champion Crown Check (King / Queen per batch, scoped strictly to active batch students)
@@ -1837,27 +2043,6 @@ setTimeout(purgeExternalBadges, 2000);
           }
         } catch(_) {}
 
-        // Accuracy Bar Computation
-        const accuracyTotal = answers.length || attemptTotalQ || 1;
-        const pctCorrect = ((correct / accuracyTotal) * 100).toFixed(1);
-        const pctPartial = ((partial / accuracyTotal) * 100).toFixed(1);
-        const pctWrong   = ((wrong / accuracyTotal) * 100).toFixed(1);
-
-        const barCorrect = document.getElementById('acc-bar-correct');
-        const barPartial = document.getElementById('acc-bar-partial');
-        const barWrong   = document.getElementById('acc-bar-wrong');
-        if (barCorrect) barCorrect.style.width = `${pctCorrect}%`;
-        if (barPartial) barPartial.style.width = `${pctPartial}%`;
-        if (barWrong)   barWrong.style.width = `${pctWrong}%`;
-
-        const lblCorrect = document.getElementById('acc-lbl-correct');
-        const lblWrong   = document.getElementById('acc-lbl-wrong');
-        if (lblCorrect) lblCorrect.textContent = `${Math.round(pctCorrect)}% Correct`;
-        if (lblWrong) {
-          const missedPct = Math.round(Number(pctPartial) + Number(pctWrong));
-          lblWrong.textContent = `${missedPct}% Missed`;
-        }
-
         // Smart Next Milestone Action
         await renderSmartNextAction(attempt, answers, pct);
 
@@ -1927,6 +2112,11 @@ setTimeout(purgeExternalBadges, 2000);
         // Launch unified top-to-bottom sequential cascade animation
         await runResultEntranceSequence({
           targetPct: pct,
+          rawPct,
+          rawGrade,
+          rawGradeColor,
+          rawStatusText: getAchievementStatus(rawGrade, rawPct, testPassMin),
+          finalStatusText: getAchievementStatus(grade, pct, testPassMin),
           grade,
           isRemedial,
           correctCount: correct,
@@ -2019,16 +2209,14 @@ setTimeout(purgeExternalBadges, 2000);
       `;
     }
 
-    function animateCount(el, target, isRemedial = false, onComplete) {
-      let start = 0;
-      const duration = 1100;
+    function animateCount(el, target, isRemedial = false, onComplete, fromVal = 0, duration = 1100) {
       const startTime = performance.now();
       function step(now) {
         const elapsed = now - startTime;
         const progress = Math.min(elapsed / duration, 1);
         const ease = 1 - Math.pow(1 - progress, 3);
-        start = ease * target;
-        el.textContent = (target % 1 === 0 ? Math.round(start) : start.toFixed(1)) + '%';
+        const current = fromVal + ease * (target - fromVal);
+        el.textContent = (target % 1 === 0 && fromVal % 1 === 0 ? Math.round(current) : current.toFixed(1)) + '%';
         if (progress < 1) {
           requestAnimationFrame(step);
         } else {
@@ -2042,6 +2230,11 @@ setTimeout(purgeExternalBadges, 2000);
 
     async function runResultEntranceSequence({
       targetPct,
+      rawPct = targetPct,
+      rawGrade = null,
+      rawGradeColor = null,
+      rawStatusText = '',
+      finalStatusText = '',
       grade,
       isRemedial,
       correctCount,
@@ -2136,6 +2329,7 @@ setTimeout(purgeExternalBadges, 2000);
       // Step 3: Metrics Table container cascades in
       const compositeCard = document.getElementById('result-metrics-composite-card') || document.getElementById('result-metrics-bar');
       if (compositeCard) compositeCard.classList.add('cascade-revealed');
+      document.querySelectorAll('#result-metrics-bar .cascade-metric-row').forEach(r => r.classList.add('cascade-revealed'));
       await sleep(100);
 
       // Metric Row 1: CORRECT
@@ -2176,46 +2370,103 @@ setTimeout(purgeExternalBadges, 2000);
       if (scoreGradeCard) scoreGradeCard.classList.add('cascade-revealed');
       await sleep(100);
 
-      // Score starts at 0% and counts up to targetPct% over ~1100ms
+      // Score starts at 0% and counts up
       const pctEl = document.getElementById('result-percentage');
       const gradeValEl = document.getElementById('result-grade-val');
       const gradeBox = document.getElementById('result-grade-box');
       const gradeStamp = document.getElementById('result-grade-stamp');
-
-      // Sync SVG score ring if present
-      animateScoreRing(targetPct, grade, isRemedial);
-
-      await new Promise(resolve => {
-        animateCount(pctEl, targetPct, isRemedial, () => resolve());
-      });
-
-      // Step 5: The EXACT moment score count-up finishes -> Grade Stamp Impact & SURPRISE TIER IGNITION!
-      if (gradeValEl) {
-        gradeValEl.classList.remove('grade-delayed');
-        gradeValEl.classList.add('grade-revealed');
-      }
-      if (gradeBox) {
-        gradeBox.classList.add('box-stamped');
-      }
-      if (gradeStamp) {
-        gradeStamp.classList.add('stamped');
-      }
-
-      // SURPRISE EFFECT: Ignite Tier Glow & Launch Particles at this exact moment!
-      launchBgParticles(grade);
-      activateTierGlow(gradeColor, resolvedRgb, resolvedTier, isGradeSOr100);
-
-      if (isGradeSOr100 || targetPct >= 100) {
-        launchConfetti();
-      }
-
-      // Step 6: 280ms after Grade Stamp -> Evaluation Word Card reveals
-      await sleep(280);
+      const scoreBoxEl = document.getElementById('result-score-box') || document.querySelector('.score-grade-box.score-box');
       const evalCard = document.getElementById('result-motivation-msg');
-      if (evalCard) {
-        evalCard.style.display = 'flex';
-        evalCard.classList.remove('hidden');
-        evalCard.classList.add('cascade-revealed');
+      const predEl = document.getElementById('result-predicate-text');
+
+      const showRemedialTransition = Boolean(isRemedial && rawPct > targetPct && rawGrade);
+
+      if (showRemedialTransition) {
+        const finalGradeHtml = gradeValEl ? gradeValEl.innerHTML : grade;
+        const finalGradeStyle = gradeValEl ? gradeValEl.style.cssText : '';
+        const isRawStar = rawPct >= 100 || rawGrade === '★' || rawGrade === 'S';
+
+        // Stage 1: Count up to Raw Score & show Raw Grade/Predicate
+        if (gradeValEl) {
+          gradeValEl.textContent = isRawStar ? '★' : rawGrade;
+          gradeValEl.style.cssText = `font-family:'Inter', sans-serif !important;font-weight:900 !important;font-size:40px !important;line-height:1 !important;color:${rawGradeColor || gradeColor} !important;-webkit-text-fill-color:${rawGradeColor || gradeColor} !important;text-shadow:none !important;`;
+        }
+        await new Promise(resolve => animateCount(pctEl, rawPct, false, () => resolve(), 0, 950));
+
+        if (gradeValEl) {
+          gradeValEl.classList.remove('grade-delayed');
+          gradeValEl.classList.add('grade-revealed');
+        }
+        if (gradeBox) gradeBox.classList.add('box-stamped');
+        if (predEl && rawStatusText) predEl.textContent = rawStatusText;
+        if (evalCard) {
+          evalCard.style.display = 'flex';
+          evalCard.classList.remove('hidden');
+          evalCard.classList.add('cascade-revealed');
+        }
+
+        // Stage 2: Temporary -20% Remedial Penalty Indicator (removed after transition)
+        let tempPill = null;
+        if (scoreBoxEl) {
+          tempPill = document.createElement('span');
+          tempPill.id = 'temp-remedial-deduct';
+          tempPill.textContent = 'REMEDIAL -20%';
+          tempPill.style.cssText = 'display:block;font-size:12px;font-weight:800;color:var(--grade-d, #FF8000);margin-top:4px;letter-spacing:0.04em;opacity:0;transition:opacity 0.25s ease;';
+          scoreBoxEl.appendChild(tempPill);
+          requestAnimationFrame(() => { if (tempPill) tempPill.style.opacity = '1'; });
+        }
+        await sleep(850);
+
+        // Stage 3: Count down to Final Score & shift Grade/Color/Predicate
+        await new Promise(resolve => animateCount(pctEl, targetPct, false, () => resolve(), rawPct, 700));
+
+        if (gradeValEl) {
+          gradeValEl.innerHTML = finalGradeHtml;
+          gradeValEl.style.cssText = finalGradeStyle;
+        }
+        if (gradeStamp) {
+          gradeStamp.classList.add('stamped');
+        }
+        if (predEl && finalStatusText) predEl.textContent = finalStatusText;
+        if (tempPill) {
+          tempPill.style.opacity = '0';
+          setTimeout(() => tempPill.remove(), 260);
+        }
+
+        launchBgParticles(grade);
+        activateTierGlow(gradeColor, resolvedRgb, resolvedTier, isGradeSOr100);
+      } else {
+        await new Promise(resolve => {
+          animateCount(pctEl, targetPct, isRemedial, () => resolve());
+        });
+
+        // Step 5: The EXACT moment score count-up finishes -> Grade Stamp Impact & SURPRISE TIER IGNITION!
+        if (gradeValEl) {
+          gradeValEl.classList.remove('grade-delayed');
+          gradeValEl.classList.add('grade-revealed');
+        }
+        if (gradeBox) {
+          gradeBox.classList.add('box-stamped');
+        }
+        if (gradeStamp) {
+          gradeStamp.classList.add('stamped');
+        }
+
+        // SURPRISE EFFECT: Ignite Tier Glow & Launch Particles at this exact moment!
+        launchBgParticles(grade);
+        activateTierGlow(gradeColor, resolvedRgb, resolvedTier, isGradeSOr100);
+
+        if (isGradeSOr100 || targetPct >= 100) {
+          launchConfetti();
+        }
+
+        // Step 6: 280ms after Grade Stamp -> Evaluation Word Card reveals
+        await sleep(280);
+        if (evalCard) {
+          evalCard.style.display = 'flex';
+          evalCard.classList.remove('hidden');
+          evalCard.classList.add('cascade-revealed');
+        }
       }
 
       // Step 7: 220ms after Evaluation Word Card -> Action Buttons reveal in sequence
@@ -2234,12 +2485,7 @@ setTimeout(purgeExternalBadges, 2000);
       clearTimeout(safetyTimeout);
     }
 
-    // Wire up Modal Open & Close Triggers
-    document.getElementById('toggle-answers-btn')?.addEventListener('click', () => {
-      openAnswersModal('all');
-    });
-
-    document.getElementById('close-answers-modal-btn')?.addEventListener('click', closeAnswersModal);
+    // Wire up Modal Close Trigger
     document.getElementById('done-answers-modal-btn')?.addEventListener('click', closeAnswersModal);
 
     // Close on backdrop click (outside card)

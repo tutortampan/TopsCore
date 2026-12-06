@@ -59,7 +59,7 @@ console.log('\n▶ Pillar 3: Auditing consumer screens (Result, Test, Conversati
 const resultContent = fs.readFileSync('js/result.js', 'utf8');
 assert(resultContent.includes('renderSmartStudentName') || resultContent.includes('formatStudentDashboardName'),
   'js/result.js MUST import and apply renderSmartStudentName or formatStudentDashboardName for Mr./Miss & King/Queen titles');
-assert(resultContent.includes('renderSmartStudentName(studentBaseName, { prefix })') || resultContent.includes('nameLabel.textContent = formatStudentDashboardName'),
+assert(resultContent.includes('renderSmartStudentName(studentBaseName,') || resultContent.includes('nameLabel.textContent = formatStudentDashboardName'),
   'js/result.js must format result-student-name-label using renderSmartStudentName or formatStudentDashboardName');
 console.log('  ✅ [PASS] js/result.js displays Mr./Miss (and King/Queen) matching Student Dashboard');
 

@@ -2076,29 +2076,37 @@ body.role-tutor .col-manual-input {
   left: 42px !important;
 }
 
+.attendance-grid-table .att-col-nis {
+  width: 72px !important;
+  min-width: 72px !important;
+  max-width: 72px !important;
+  left: 90px !important;
+  padding: 0 4px !important;
+}
+
 /* When Photo (PIC) is present (Student Roster) */
 .attendance-grid-table.with-pic .att-col-pic {
   width: 42px !important;
   min-width: 42px !important;
   max-width: 42px !important;
-  left: 90px !important;
+  left: 162px !important;
 }
 
 .attendance-grid-table.with-pic .att-col-name {
-  min-width: 200px !important;
+  min-width: 150px !important;
   max-width: none !important;
   width: auto !important;
-  left: 132px !important;
+  left: 204px !important;
   border-right: 2px solid rgba(255, 255, 255, 0.35) !important;
   white-space: nowrap !important;
 }
 
 /* When Photo is omitted (Class Hub Table) */
 .attendance-grid-table.no-pic .att-col-name {
-  min-width: 200px !important;
+  min-width: 150px !important;
   max-width: none !important;
   width: auto !important;
-  left: 90px !important;
+  left: 162px !important;
   border-right: 2px solid rgba(255, 255, 255, 0.35) !important;
   white-space: nowrap !important;
 }

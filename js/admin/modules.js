@@ -7,8 +7,8 @@ export const OFFICIAL_MODULES = [
   { id: 'm3', key: 'spoken',      name: 'Spoken Vocabulary',       icon: 'mic', desc: 'Phonetic analysis & pronunciation accuracy evaluation.' },
   { id: 'm4', key: 'written',     name: 'Written Vocabulary',      icon: 'edit', desc: 'Rigorous target lexicon typing, spelling, and meaning verification.' },
   { id: 'm5', key: 'speech',      name: 'Public Speech',           icon: 'award', desc: 'Formal 5-pillar speaking performance evaluation.' },
-  { id: 'm6', key: 'monologue',   name: 'Storytelling Monologue',  icon: 'book-open', desc: 'Independent 3–5 minute narrative continuity speech.' },
-  { id: 'm7', key: 'dialogue',    name: 'Interactive Dialogue',    icon: 'users', desc: 'Live pair conversation room evaluated via WebRTC interaction.' },
+  { id: 'monologue', key: 'monologue', name: 'Storytelling Monologue',  icon: 'book-open', desc: 'Independent sequential 10-question narrative speech.' },
+  { id: 'dialogue',  key: 'dialogue',  name: 'Interactive Dialogue',    icon: 'users', desc: 'Live pair conversation room evaluated via WebRTC interaction.' },
   { id: 'm8', key: 'interview',   name: 'Conversational Interview', icon: 'activity', desc: 'Guided sequential conversational Q&A responsiveness.' }
 ];
 
@@ -26,8 +26,8 @@ export const DEFAULT_MODULE_CLASS_MAP = {
   m3: ['vocabulary'],                  // Vocabulary Mastery - Spoken      (Strictly Vocabulary)
   m4: ['vocabulary'],                  // Vocabulary Mastery - Written     (Strictly Vocabulary)
   m5: ['speaking'],                    // Speech      -> Speaking
-  m6: ['storytelling'],                // Monologue   -> Storytelling
-  m7: ['storytelling', 'speaking'],    // Dialogue    -> Storytelling, Speaking
+  monologue: ['storytelling'],         // Monologue   -> Storytelling
+  dialogue: ['storytelling', 'speaking'], // Dialogue -> Storytelling, Speaking
   m8: ['storytelling', 'speaking']     // Interview   -> Storytelling, Speaking
 };
 
@@ -37,7 +37,12 @@ export function getModuleClassAssignments() {
     if (raw) {
       const parsed = JSON.parse(raw);
       if (typeof parsed === 'object' && parsed !== null) {
-        return { ...DEFAULT_MODULE_CLASS_MAP, ...parsed };
+        const merged = { ...DEFAULT_MODULE_CLASS_MAP, ...parsed };
+        if (merged.m6 && !parsed.monologue) merged.monologue = merged.m6;
+        if (merged.m7 && !parsed.dialogue) merged.dialogue = merged.m7;
+        delete merged.m6;
+        delete merged.m7;
+        return merged;
       }
     }
   } catch (e) {
@@ -133,8 +138,8 @@ export async function renderModules(area) {
     { id: 'm3', name: 'Spoken', type: 'Phonetic Analysis', desc: 'Speech analysis comparing spoken words and pronunciation against standard targets.', status: 'Active', icon: 'mic', directive: 'Direct English Only.\nArchitecture: Stateless & Low-Egress.\nMedia (audio) must be processed transiently in the browser, sent directly to the AI API for evaluation, and discarded.' },
     { id: 'm4', name: 'Written', type: 'Text & Spelling', desc: 'Rigorous testing of target lexicon spelling, meaning, and written precision.', status: 'Active', icon: 'clipboard', directive: 'Direct English Only.\nFor vocabulary-style written evaluation, normalize at minimum: leading/trailing whitespace, repeated spaces, case, unnecessary punctuation.\nRequired result labels: Correct, Minor Spelling Error, Incorrect.\nDefault tolerance: 0 errors -> 1pt, 1-2 errors -> 0.5pt, 3+ errors -> 0pt.' },
     { id: 'm5', name: 'Speech', type: '5 Pillars Performance', desc: 'Comprehensive grading on Fluency, Pronunciation, Vocabulary, Grammar, and Comprehension.', status: 'Active', icon: 'award', directive: 'Direct English Only.\nArchitecture: Stateless & Low-Egress.\nEvaluate based on 5 Pillars: Fluency, Pronunciation, Vocabulary, Grammar, Comprehension.' },
-    { id: 'm6', name: 'Monologue', type: 'Narrative Speech', desc: 'Evaluates independent 3-5 minute narrative continuity (past, present, and future tense).', status: 'Active', icon: 'book-open', directive: 'Direct English Only.\nArchitecture: Stateless & Low-Egress.\nEvaluate narrative tense (past/present/future continuity).' },
-    { id: 'm7', name: 'Dialogue', type: 'Pair Live Conversation', desc: 'Live two-way peer conversation room evaluating real-time interaction.', status: 'Active', icon: 'users', directive: 'Direct English Only.\nArchitecture: Stateless & Low-Egress.\nReal-world dialogue simulation via WebSockets/WebRTC.' },
+    { id: 'monologue', name: 'Monologue', type: 'Narrative Speech', desc: 'Evaluates independent 10-question narrative continuity (Relevance, Narrative, Grammar, Vocabulary).', status: 'Active', icon: 'book-open', directive: 'Direct English Only.\nArchitecture: Stateless & Low-Egress.\nEvaluate 4 Pillars: Relevance, Narrative Flow, Grammar, Vocabulary.' },
+    { id: 'dialogue', name: 'Dialogue', type: 'Pair Live Conversation', desc: 'Live two-way peer conversation room evaluating real-time interaction.', status: 'Active', icon: 'users', directive: 'Direct English Only.\nArchitecture: Stateless & Low-Egress.\nReal-world dialogue simulation via WebSockets/WebRTC.' },
     { id: 'm8', name: 'Interview', type: 'Guided Q&A', desc: 'Contextual sequential Q&A with the system to test responsive agility.', status: 'Active', icon: 'activity', directive: 'Direct English Only.\nArchitecture: Stateless & Low-Egress.\nGuided sequential Q&A.' }
   ].sort((a, b) => a.id.localeCompare(b.id));
 

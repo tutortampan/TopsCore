@@ -234,9 +234,9 @@ export const DEFAULT_SYSTEM_GLOSSARY = [
     id: 'grd_b',
     group: 'Header Grading & Predikat',
     term: 'B VERY GOOD (Middle 1/3 Above Pass)',
-    function_desc: 'Sepertiga tengah di atas garis batas lulus (default 74%–86% pada batas 60%). Menggunakan warna Electric Lime (#95ff00).',
-    color_code: '#95ff00',
-    color_token: 'var(--grade-b, #95ff00)',
+    function_desc: 'Sepertiga tengah di atas garis batas lulus (default 74%–86% pada batas 60%). Menggunakan warna Exact Midpoint Lime (#70e000).',
+    color_code: '#70e000',
+    color_token: 'var(--grade-b, #70e000)',
     sample_val: 'B 80% VERY GOOD',
     ssot_ref: 'AGENTS.md §2.10'
   },
@@ -254,9 +254,9 @@ export const DEFAULT_SYSTEM_GLOSSARY = [
     id: 'grd_d',
     group: 'Header Grading & Predikat',
     term: 'D ENOUGH (Upper 1/2 Below Pass)',
-    function_desc: 'Setengah atas zona di bawah batas lulus (passMin/2 hingga < passMin; default 30%–59%). Menggunakan warna Dark Orange (#FF8C00).',
-    color_code: '#ff8c00',
-    color_token: 'var(--grade-d, #ff8c00)',
+    function_desc: 'Setengah atas zona di bawah batas lulus (passMin/2 hingga < passMin; default 30%–59%). Menggunakan warna Exact Midpoint Orange (#FF8000).',
+    color_code: '#ff8000',
+    color_token: 'var(--grade-d, #ff8000)',
     sample_val: 'D 45% ENOUGH',
     ssot_ref: 'AGENTS.md §2.10'
   },
@@ -406,7 +406,7 @@ export const DEFAULT_SYSTEM_GLOSSARY = [
     id: 'nav_quad_a',
     group: 'Header Navigasi & Quadrant',
     term: 'A — ADMIN (Header Sidebar)',
-    function_desc: 'Header domain navigasi A (Warna Electric Pink #ff2d87). Memuat menu Curriculum & Level Master, Dashboard Eksekutif, dan Organisasi.',
+    function_desc: 'Header domain navigasi A (Warna Electric Pink #ff2d87). Memuat menu Allocation, Board, Curriculum, Desk, dan English Area.',
     color_code: '#ff2d87',
     color_token: 'var(--quad-a, #ff2d87)',
     sample_val: 'A — ADMIN (Executive)',
@@ -415,11 +415,11 @@ export const DEFAULT_SYSTEM_GLOSSARY = [
   {
     id: 'nav_quad_b',
     group: 'Header Navigasi & Quadrant',
-    term: 'B — BOARD (Header Sidebar)',
+    term: 'B — BATCH (Header Sidebar)',
     function_desc: 'Header domain navigasi B (Warna Dark Orange #ff8c00). Memuat menu Batches, Student Rosters, Progress View, dan Alumni.',
     color_code: '#ff8c00',
     color_token: 'var(--quad-b, #ff8c00)',
-    sample_val: 'B — BOARD (Batches)',
+    sample_val: 'B — BATCH (Batches)',
     ssot_ref: 'AGENTS.md §2.1'
   },
   {

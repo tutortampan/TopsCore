@@ -1,141 +1,124 @@
-import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+// TopsCore LMS — Supabase Edge Function: evaluate-conversation
+// Evaluates P2P Dialogue transcripts using Google Gemini API against the 5-Category Curriculum Rubric (1-5 each, Total / 25).
+
+import { serve } from "https://deno.land/std@0.177.0/http/server.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
 
-interface ConversationTurn {
-  speakerId: string;
-  speakerName: string;
-  stage: number;
-  text: string;
-  wordCount?: number;
-  timestamp: string;
-}
-
-interface EvaluationPayload {
-  studentId: string;
-  testId?: string;
-  topic: string;
-  targetVocab?: string[];
-  totalDurationSeconds?: number;
-  chatLog: ConversationTurn[];
-}
-
-// 5-Pillar Evaluation Algorithm
-function compute5Pillars(payload: EvaluationPayload) {
-  const { studentId, chatLog, targetVocab = [] } = payload;
-
-  const studentTurns = chatLog.filter(t => t.speakerId === studentId);
-  const peerTurns = chatLog.filter(t => t.speakerId !== studentId);
-
-  const studentWords = studentTurns.reduce((sum, t) => sum + (t.wordCount || t.text.split(/\s+/).filter(Boolean).length), 0);
-  const peerWords = peerTurns.reduce((sum, t) => sum + (t.wordCount || t.text.split(/\s+/).filter(Boolean).length), 0);
-  const totalWords = studentWords + peerWords;
-
-  // 1. Fluency & Cadence (Target: > 40 words/min or regular cadence)
-  let fluencyScore = 85;
-  if (studentWords > 150) fluencyScore = 92;
-  else if (studentWords > 80) fluencyScore = 88;
-  else if (studentWords < 30) fluencyScore = 65;
-
-  // 2. Vocabulary Mastery (Target Vocab Hits)
-  const fullText = studentTurns.map(t => t.text.toLowerCase()).join(' ');
-  let vocabHits = 0;
-  targetVocab.forEach(vocab => {
-    if (fullText.includes(vocab.toLowerCase())) vocabHits++;
-  });
-  const vocabRatio = targetVocab.length > 0 ? (vocabHits / targetVocab.length) : 0.8;
-  const vocabScore = Math.min(100, Math.round(75 + (vocabRatio * 25)));
-
-  // 3. Grammatical Accuracy (Heuristic evaluation)
-  let grammarScore = 86;
-  const grammaticalMarkers = ['because', 'therefore', 'however', 'although', 'in order to', 'moreover', 'consequently'];
-  let complexMarkers = 0;
-  grammaticalMarkers.forEach(m => {
-    if (fullText.includes(m)) complexMarkers++;
-  });
-  if (complexMarkers >= 3) grammarScore = 94;
-  else if (complexMarkers >= 1) grammarScore = 89;
-
-  // 4. Topic Relevance & Argumentative Depth (Stage progression check)
-  const coveredStages = new Set(studentTurns.map(t => t.stage)).size;
-  let relevanceScore = Math.min(100, 70 + (coveredStages * 7));
-
-  // 5. Turn-Taking & Active Listening Balance
-  let turnScore = 80;
-  if (totalWords > 0) {
-    const studentShare = (studentWords / totalWords) * 100;
-    // Ideal balance is between 40% and 60%
-    const deviation = Math.abs(studentShare - 50);
-    turnScore = Math.max(50, Math.round(100 - (deviation * 1.5)));
-  }
-
-  // Composite Score
-  // Fluency 20%, Vocab 25%, Grammar 20%, Relevance 20%, Turn-Taking 15%
-  const compositeScore = Math.round(
-    (fluencyScore * 0.20) +
-    (vocabScore * 0.25) +
-    (grammarScore * 0.20) +
-    (relevanceScore * 0.20) +
-    (turnScore * 0.15)
-  );
-
-  let grade = 'B';
-  let predicate = 'Good';
-  if (compositeScore >= 100) { grade = '★'; predicate = 'Excellent'; }
-  else if (compositeScore >= 90) { grade = 'A'; predicate = 'Very Good'; }
-  else if (compositeScore >= 80) { grade = 'B'; predicate = 'Good'; }
-  else if (compositeScore >= 60) { grade = 'C'; predicate = 'Enough'; }
-  else if (compositeScore >= 30) { grade = 'D'; predicate = 'Less'; }
-  else { grade = 'E'; predicate = 'Fail'; }
-
-  return {
-    final_score: compositeScore,
-    grade,
-    predicate,
-    pillars: {
-      fluency: { score: fluencyScore, feedback: "Consistent conversational rhythm with natural communicative pacing." },
-      vocabulary: { score: vocabScore, feedback: `Successfully utilized ${vocabHits} of ${targetVocab.length} key curriculum terms.` },
-      grammar: { score: grammarScore, feedback: "Sound syntactic structure with effective use of compound conjunctions." },
-      relevance: { score: relevanceScore, feedback: `Actively contributed across ${coveredStages} structured discussion stages.` },
-      turn_taking: { score: turnScore, feedback: `Balanced participation with appropriate turn-yielding cues.` }
-    },
-    feedback: `Overall ${predicate} performance. Demonstrates collaborative fluency, topic engagement, and respectful conversational turn-taking.`
-  };
-}
-
-serve(async (req: Request) => {
+serve(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response("ok", { headers: corsHeaders });
   }
 
   try {
-    const payload: EvaluationPayload = await req.json();
-    if (!payload.studentId || !Array.isArray(payload.chatLog)) {
-      return new Response(JSON.stringify({ error: "Missing studentId or chatLog array" }), {
-        status: 400,
+    const geminiKey = Deno.env.get("GEMINI_API_KEY");
+    if (!geminiKey) {
+      return new Response(JSON.stringify({ success: false, error: "GEMINI_API_KEY not configured" }), {
+        status: 503,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
 
-    const evaluation = compute5Pillars(payload);
+    const body = await req.json();
+    const { studentId, topic, targetVocab = [], chatLog = [] } = body;
+    const studentTurns = (chatLog || []).filter((t: any) => t.speakerId === studentId && String(t.text || "").trim());
 
-    return new Response(
-      JSON.stringify({
+    if (studentTurns.length === 0) {
+      return new Response(JSON.stringify({
         success: true,
-        data: evaluation,
-        finalScore: evaluation.final_score,
-        grade: evaluation.grade
+        data: {
+          final_score: 0,
+          rubric_total: 0,
+          rubric_average: 0,
+          grade: "E",
+          predicate: "FAIL",
+          pillars: {
+            fluency: { level: 0, score: 0, feedback: "No spoken responses recorded." },
+            pronunciation: { level: 0, score: 0, feedback: "No spoken audio recorded." },
+            vocabulary: { level: 0, score: 0, feedback: "No vocabulary recorded." },
+            grammar: { level: 0, score: 0, feedback: "No sentences recorded." },
+            comprehension: { level: 0, score: 0, feedback: "No prompt responses recorded." },
+          },
+          feedback: "No spoken dialogue was recorded.",
+        },
+      }), { headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    }
+
+    const transcriptText = (chatLog || [])
+      .map((t: any) => `[${t.speakerId === studentId ? "TARGET_STUDENT" : "PARTNER"} | wpm:${t.wpm || "?"} | conf:${t.confidence || "?"}]: ${t.text}`)
+      .join("\n");
+
+    const prompt = `Evaluate TARGET_STUDENT in this English Storytelling Dialogue on topic "${topic}".
+Target Vocabulary: ${targetVocab.join(", ")}.
+Score each of the 5 TopsCore Curriculum Rubric categories strictly from 1 to 5 (integer):
+1. fluency (1=cannot convey, 2=very slow/long pauses, 3=fairly fluent, 4=nearly fluent/natural speed, 5=very fluent/natural)
+2. pronunciation (based on STT confidence scores if provided, 1=unclear, 3=understandable, 5=clear & natural)
+3. vocabulary (1=very limited, 3=sufficient for daily use, 5=wide & accurate, using target vocab)
+4. grammar (1=frequent errors, 3=minor errors/clear ideas, 5=error-free complex sentences)
+5. comprehension (1=struggles to respond, 3=general meaning understood, 5=full understanding & detailed response)
+
+Transcript:
+${transcriptText}
+
+Respond ONLY in valid JSON:
+{
+  "fluency": { "level": 1..5, "feedback": "short English feedback" },
+  "pronunciation": { "level": 1..5, "feedback": "short English feedback" },
+  "vocabulary": { "level": 1..5, "feedback": "short English feedback" },
+  "grammar": { "level": 1..5, "feedback": "short English feedback" },
+  "comprehension": { "level": 1..5, "feedback": "short English feedback" },
+  "overall_feedback": "2 concise sentences of constructive feedback"
+}`;
+
+    const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${geminiKey}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        contents: [{ parts: [{ text: prompt }] }],
+        generationConfig: { responseMimeType: "application/json", temperature: 0.2 },
       }),
-      {
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      }
-    );
+    });
+
+    const aiJson = await resp.json();
+    const rawText = aiJson?.candidates?.[0]?.content?.parts?.[0]?.text || "{}";
+    const parsed = JSON.parse(rawText);
+
+    const clamp = (n: any) => Math.max(1, Math.min(5, Math.round(Number(n) || 3)));
+    const f = clamp(parsed?.fluency?.level);
+    const p = clamp(parsed?.pronunciation?.level);
+    const v = clamp(parsed?.vocabulary?.level);
+    const g = clamp(parsed?.grammar?.level);
+    const c = clamp(parsed?.comprehension?.level);
+
+    const rubricTotal = f + p + v + g + c;
+    const rubricAverage = Number((rubricTotal / 5).toFixed(1));
+    const finalScore = Math.round((rubricTotal / 25) * 100);
+    const grade = finalScore >= 90 ? "A" : finalScore >= 75 ? "B" : finalScore >= 60 ? "C" : finalScore >= 40 ? "D" : "E";
+    const predicate = grade === "A" ? "EXCELLENT" : grade === "B" ? "VERY GOOD" : grade === "C" ? "GOOD" : grade === "D" ? "NEEDS IMPROVEMENT" : "FAIL";
+
+    return new Response(JSON.stringify({
+      success: true,
+      data: {
+        final_score: finalScore,
+        rubric_total: rubricTotal,
+        rubric_average: rubricAverage,
+        grade,
+        predicate,
+        pillars: {
+          fluency: { level: f, score: f * 20, feedback: parsed?.fluency?.feedback || "" },
+          pronunciation: { level: p, score: p * 20, feedback: parsed?.pronunciation?.feedback || "" },
+          vocabulary: { level: v, score: v * 20, feedback: parsed?.vocabulary?.feedback || "" },
+          grammar: { level: g, score: g * 20, feedback: parsed?.grammar?.feedback || "" },
+          comprehension: { level: c, score: c * 20, feedback: parsed?.comprehension?.feedback || "" },
+        },
+        feedback: parsed?.overall_feedback || `Score ${rubricTotal}/25 (Avg ${rubricAverage}/5).`,
+      },
+    }), { headers: { ...corsHeaders, "Content-Type": "application/json" } });
   } catch (err: any) {
-    return new Response(JSON.stringify({ error: err.message || "Internal server error" }), {
+    return new Response(JSON.stringify({ success: false, error: err?.message || "Evaluation failed" }), {
       status: 500,
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });

@@ -25,8 +25,8 @@ STUDENT + CLASS
 ## 3. Key Non-Negotiable Requirements
 - **Standing Operational Discipline (Rule 0.2)**: Every instruction must be executed with 4 operational pillars: Fast & Direct (Cepat), Meticulous & Comprehensive (Cermat), Precise & Aligned (Tepat), and Accurate & Verified (Akurat).
 - **Admin Primary Navigation (ABCD System)**:
-  1. `A — ADMIN` (Executive Dashboard, Profiles, Curriculum & Level Master, Organization)
-  2. `B — BOARD` (Batches, Rosters, Progress, Student Attendance)
+  1. `A — ADMIN` (Allocation, Board, Curriculum, Desk, English Area)
+  2. `B — BATCH` (Batches, Rosters, Progress, Student Attendance, Alumni)
   3. `C — CLASS` (Active Classes, Learning Sessions, Rosters, Class Tests)
   4. `D — DATA` (Vocabulary Vault, Item Banks, Modules, System Settings, Audit Logs)
 - **Student Business ID**: No business-facing Student ID anywhere. UUID internal PK only (maps to auth.users).

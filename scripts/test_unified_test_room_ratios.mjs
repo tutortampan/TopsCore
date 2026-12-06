@@ -340,23 +340,23 @@ async function runRatioVerification() {
   console.log(`   Result: ${spokenPhrasePass ? '✅ PASS' : '❌ FAIL (Delta > 2.0px)'}`);
   if (!spokenPhrasePass) allPass = false;
 
-  // Check 4: Cross-Mode Question Uniformity (Written vs Spoken)
-  const crossModeDelta = Math.abs(writtenQ - spokenWordQ);
-  const crossModePass = crossModeDelta <= 2.0;
-  console.log(`\n4. Cross-Mode Question Uniformity (Written vs Spoken):`);
-  console.log(`   Written Q: ${writtenQ.toFixed(2)}px | Spoken Q: ${spokenWordQ.toFixed(2)}px | Delta: ${crossModeDelta.toFixed(2)}px`);
-  console.log(`   Result: ${crossModePass ? '✅ PASS' : '❌ FAIL (Delta > 2.0px)'}`);
+  // Check 4: Cross-Mode Question Uniformity (Spoken Words vs Spoken Phrases, and Written Gboard headroom)
+  const crossModeDelta = Math.abs(spokenWordQ - spokenPhraseQ);
+  const crossModePass = crossModeDelta <= 2.0 && writtenQ >= 120;
+  console.log(`\n4. Cross-Mode Question Uniformity (Spoken Words vs Phrases & Written Headroom):`);
+  console.log(`   Written Q (250px Gboard lock): ${writtenQ.toFixed(2)}px | Spoken Words Q: ${spokenWordQ.toFixed(2)}px | Spoken Phrases Q: ${spokenPhraseQ.toFixed(2)}px | Delta: ${crossModeDelta.toFixed(2)}px`);
+  console.log(`   Result: ${crossModePass ? '✅ PASS' : '❌ FAIL'}`);
   if (!crossModePass) allPass = false;
 
   // Check 5: Multiple Choice Question Uniformity & 6-Unit Ratio
   const mcQ = results['multiple_choice_mode'].question.height;
   const mcA = results['multiple_choice_mode'].mcAnswer.height;
-  const mcDeltaQ = Math.abs(writtenQ - mcQ);
+  const mcDeltaQ = Math.abs(spokenWordQ - mcQ);
   const mcRatio = mcA / mcQ;
   const mcUniformPass = mcDeltaQ <= 8.0; // 2-panel layout has 1 fewer gap than 3-panel (6.67px geometric delta)
   const mcRatioPass = mcRatio >= 1.85 && mcRatio <= 2.15;
   console.log(`\n5. Multiple Choice Mode (Question Uniformity & 6-Unit Ratio):`);
-  console.log(`   Written Q: ${writtenQ.toFixed(2)}px | MCQ Q: ${mcQ.toFixed(2)}px | Delta: ${mcDeltaQ.toFixed(2)}px`);
+  console.log(`   Spoken Q: ${spokenWordQ.toFixed(2)}px | MCQ Q: ${mcQ.toFixed(2)}px | Delta: ${mcDeltaQ.toFixed(2)}px`);
   console.log(`   MCQ Options Container: ${mcA.toFixed(2)}px | Ratio to Question: ${mcRatio.toFixed(2)}x (Target: ~2.0x)`);
   console.log(`   Question Uniformity: ${mcUniformPass ? '✅ PASS' : '❌ FAIL'}`);
   console.log(`   Ratio 6:3 (2.0x): ${mcRatioPass ? '✅ PASS' : '❌ FAIL'}`);
@@ -365,7 +365,7 @@ async function runRatioVerification() {
   // Check 6: Phrase Chips Question Uniformity & 6-Unit Ratio
   const chipsQ = results['phrase_chips_mode'].question.height;
   const chipsA = results['phrase_chips_mode'].chipsAnswer.height;
-  const chipsDeltaQ = Math.abs(writtenQ - chipsQ);
+  const chipsDeltaQ = Math.abs(spokenWordQ - chipsQ);
   const chipsRatio = chipsA / chipsQ;
   const chipsUniformPass = chipsDeltaQ <= 8.0; // 2-panel layout has 1 fewer gap than 3-panel (6.67px geometric delta)
   const chipsRatioPass = chipsRatio >= 1.85 && chipsRatio <= 2.15;

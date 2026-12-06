@@ -58,6 +58,7 @@ export class ConversationPacingEngine {
     this.onNewTurn = options.onNewTurn || (() => {});
     this.onVocabUsed = options.onVocabUsed || (() => {});
     this.onSpeakingBalance = options.onSpeakingBalance || (() => {});
+    this.onInterimTranscript = options.onInterimTranscript || (() => {});
     this.onSessionComplete = options.onSessionComplete || (() => {});
     this.broadcastSync = options.broadcastSync || (() => {});
 
@@ -190,19 +191,28 @@ export class ConversationPacingEngine {
     try {
       const recog = new SpeechRecognition();
       recog.continuous = true;
-      recog.interimResults = false;
+      recog.interimResults = true;
       recog.lang = 'en-US';
 
       recog.onresult = (event) => {
         if (!this.isRunning || !this.isSttEnabled) return;
 
+        let interimText = '';
         for (let i = event.resultIndex; i < event.results.length; i++) {
+          const alt = event.results[i][0];
+          const transcript = alt.transcript.trim();
           if (event.results[i].isFinal) {
-            const transcript = event.results[i][0].transcript.trim();
+            const confidence = typeof alt.confidence === 'number' && alt.confidence > 0 ? Number(alt.confidence.toFixed(3)) : null;
             if (transcript.length > 0) {
-              this._recordLocalUtterance(transcript);
+              if (typeof this.onInterimTranscript === 'function') this.onInterimTranscript('');
+              this._recordLocalUtterance(transcript, confidence);
             }
+          } else if (transcript.length > 0) {
+            interimText += (interimText ? ' ' : '') + transcript;
           }
+        }
+        if (interimText && typeof this.onInterimTranscript === 'function') {
+          this.onInterimTranscript(interimText);
         }
       };
 
@@ -228,20 +238,30 @@ export class ConversationPacingEngine {
     }
   }
 
-  _recordLocalUtterance(text) {
+  _recordLocalUtterance(text, confidence = null) {
     const wordCount = text.split(/\s+/).filter(Boolean).length;
+    const nowMs = Date.now();
+    const startMs = this._lastUtteranceMs || this._sttStartMs || (nowMs - 4000);
+    const durationSec = Math.max(1, (nowMs - startMs) / 1000);
+    this._lastUtteranceMs = nowMs;
+    const wpm = Math.min(220, Math.round((wordCount / durationSec) * 60));
+
     this.stats.selfWords += wordCount;
     this.stats.selfTurns += 1;
 
     const turn = {
-      id: `turn_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`,
+      id: `turn_${nowMs}_${Math.random().toString(36).substring(2, 6)}`,
       speakerId: this.studentInfo.id,
       speakerName: this.studentInfo.name || 'You',
       role: this.studentInfo.role || 'Speaker A',
       isSelf: true,
       stage: this.currentStage,
+      questionIndex: Number(this.currentQuestionIndex || 0),
       text: text,
       wordCount: wordCount,
+      confidence: confidence,
+      wpm: wpm,
+      durationSec: Math.round(durationSec),
       timestamp: new Date().toISOString()
     };
 
@@ -260,8 +280,11 @@ export class ConversationPacingEngine {
         role: this.studentInfo.role,
         isSelf: false,
         stage: turn.stage,
+        questionIndex: turn.questionIndex,
         text: turn.text,
         wordCount: turn.wordCount,
+        confidence: turn.confidence,
+        wpm: turn.wpm,
         timestamp: turn.timestamp
       }
     });
@@ -308,13 +331,21 @@ export class ConversationPacingEngine {
       peerShare = 100 - selfShare;
     }
 
+    const speakerWordCounts = {};
+    (this.chatLog || []).forEach(t => {
+      if (!t?.speakerId || t.speakerName === 'System') return;
+      const wc = Number(t.wordCount || String(t.text || '').trim().split(/\s+/).filter(Boolean).length);
+      speakerWordCounts[t.speakerId] = (speakerWordCounts[t.speakerId] || 0) + wc;
+    });
+
     this.onSpeakingBalance({
       selfShare,
       peerShare,
       selfWords: this.stats.selfWords,
       peerWords: this.stats.peerWords,
       selfTurns: this.stats.selfTurns,
-      peerTurns: this.stats.peerTurns
+      peerTurns: this.stats.peerTurns,
+      speakerWordCounts
     });
   }
 
@@ -322,8 +353,11 @@ export class ConversationPacingEngine {
     this.isSttEnabled = enabled !== null ? enabled : !this.isSttEnabled;
     if (this.recognition) {
       if (this.isSttEnabled) {
+        this._sttStartMs = Date.now();
+        this._lastUtteranceMs = null;
         try { this.recognition.start(); } catch (_) {}
       } else {
+        if (typeof this.onInterimTranscript === 'function') this.onInterimTranscript('');
         try { this.recognition.stop(); } catch (_) {}
       }
     }
