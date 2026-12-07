@@ -13,6 +13,27 @@ import { isVocabularyClass, getGradeColorByScore } from '../grading.js?v=2026120
 import { showToast, escapeHtml } from '../app.js?v=20261106_v160';
 import { renderSmartStudentName, cleanStudentName, getMinStudentNameColWidth, autoFitStudentNames, fetchBatchScheduleMap, getBatchScheduleConfig } from '../api.js?v=20261125_v688';
 
+export function normalizeAttendanceUiStatus(rawStatus) {
+  const s = String(rawStatus || '').trim().toUpperCase();
+  if (!s || s === 'UNCHECKED') return '';
+  if (s === 'PRESENT' || s.startsWith('PRESENT') || s === 'LATE' || s === 'P') return 'PRESENT';
+  if (s === 'EXCUSED' || s === 'E') return 'EXCUSED';
+  if (s === 'SICK' || s === 'S') return 'SICK';
+  if (s === 'ABSENT' || s === 'ALPHA' || s === 'A') return 'ABSENT';
+  return '';
+}
+
+export function toDbAttendanceStatus(uiStatus) {
+  const s = String(uiStatus || '').trim().toUpperCase();
+  if (s === 'PRESENT' || s === 'PRESENT_PROXIMITY' || s === 'P') return 'PRESENT_PROXIMITY';
+  if (s === 'PRESENT_QR') return 'PRESENT_QR';
+  if (s === 'LATE') return 'LATE';
+  if (s === 'EXCUSED' || s === 'E') return 'EXCUSED';
+  if (s === 'SICK' || s === 'S') return 'SICK';
+  if (s === 'ABSENT' || s === 'ALPHA' || s === 'A') return 'ALPHA';
+  return null;
+}
+
 export function getMeetingsConfigForClass(classObjOrName, batchObjOrId = null) {
   const isVocab = isVocabularyClass(classObjOrName);
   const bCfg = getBatchScheduleConfig(batchObjOrId, classObjOrName);
@@ -246,7 +267,7 @@ export async function renderClassMeetingsAttendance(container, context = {}) {
       for (let m = 1; m <= cfg.totalMeetings; m++) {
         const isWeekEnd = (m % cfg.weekDays === 0) || (m === cfg.totalMeetings);
         const att = attMap.get(`${st.id}::${m}`);
-        const status = att ? att.status : '';
+        const status = normalizeAttendanceUiStatus(att ? att.status : '');
         weekDaysInCurrent++;
 
         let badgeClass = 'badge-empty';
@@ -390,7 +411,11 @@ export async function renderClassMeetingsAttendance(container, context = {}) {
         const studentName = badge.dataset.studentName || 'Student';
         const batchId = badge.dataset.batchId;
         const sessionNum = parseInt(badge.dataset.sessionNum, 10);
-        const currentStatus = badge.dataset.status || '';
+        const currentStatus = normalizeAttendanceUiStatus(badge.dataset.status || '');
+        const prevStatus = currentStatus;
+        const prevClass = badge.className;
+        const prevText = badge.textContent;
+        const prevTitle = badge.title;
 
         // Cycle: '' -> 'PRESENT' -> 'EXCUSED' -> 'SICK' -> 'ABSENT' -> ''
         let nextStatus = 'PRESENT';
@@ -399,24 +424,13 @@ export async function renderClassMeetingsAttendance(container, context = {}) {
         else if (currentStatus === 'SICK') nextStatus = 'ABSENT';
         else if (currentStatus === 'ABSENT') nextStatus = '';
 
-        // Optimistic UI Update
-        badge.dataset.status = nextStatus;
-        badge.className = 'att-cell-badge ' + (
-          nextStatus === 'PRESENT' ? 'badge-p' :
-          nextStatus === 'EXCUSED' ? 'badge-e' :
-          nextStatus === 'SICK' ? 'badge-s' :
-          nextStatus === 'ABSENT' ? 'badge-a' : 'badge-empty'
-        );
-        badge.textContent = nextStatus ? nextStatus.charAt(0) : '—';
-        badge.title = `Click to change: M${sessionNum} - ${nextStatus || 'Unrecorded'}`;
-
-        // Recalculate row summary
-        const row = badge.closest('tr');
-        if (row) {
+        const recalcRowSummary = () => {
+          const row = badge.closest('tr');
+          if (!row) return;
           const allBadges = row.querySelectorAll('.att-cell-badge');
           let rp = 0, re = 0, rs = 0, ra = 0;
           allBadges.forEach(b => {
-            const st = b.dataset.status;
+            const st = normalizeAttendanceUiStatus(b.dataset.status);
             if (st === 'PRESENT') rp++;
             else if (st === 'EXCUSED') re++;
             else if (st === 'SICK') rs++;
@@ -437,7 +451,6 @@ export async function renderClassMeetingsAttendance(container, context = {}) {
             sumRate.textContent = rTot > 0 ? rPct + '%' : '—';
             sumRate.style.color = rTot === 0 ? '#64748b' : getGradeColorByScore(rPct);
           }
-          // Recalculate weekly TOT cell for this meeting's week
           const wkNum = Math.ceil(sessionNum / cfg.weekDays);
           const wkEl = row.querySelector(`.sum-week-${wkNum}`);
           if (wkEl) {
@@ -447,9 +460,9 @@ export async function renderClassMeetingsAttendance(container, context = {}) {
             allBadges.forEach(b => {
               const sn = parseInt(b.dataset.sessionNum, 10);
               if (sn >= wkStart && sn <= wkEnd) {
-                const st = b.dataset.status;
+                const st = normalizeAttendanceUiStatus(b.dataset.status);
                 if (st) wrec++;
-                if (st === 'PRESENT' || (st && st.startsWith('PRESENT'))) wp++;
+                if (st === 'PRESENT') wp++;
               }
             });
             const wkDays = Number(wkEl.dataset.weekDays || (wkEnd - wkStart + 1));
@@ -457,29 +470,66 @@ export async function renderClassMeetingsAttendance(container, context = {}) {
             wkEl.textContent = wrec > 0 ? `${wp}/${wkDays}` : '—';
             wkEl.style.color = wrec === 0 ? '#64748b' : getGradeColorByScore(wkPct);
           }
-        }
+        };
+
+        // Optimistic UI Update
+        badge.dataset.status = nextStatus;
+        badge.className = 'att-cell-badge ' + (
+          nextStatus === 'PRESENT' ? 'badge-p' :
+          nextStatus === 'EXCUSED' ? 'badge-e' :
+          nextStatus === 'SICK' ? 'badge-s' :
+          nextStatus === 'ABSENT' ? 'badge-a' : 'badge-empty'
+        );
+        badge.textContent = nextStatus ? nextStatus.charAt(0) : '—';
+        badge.title = `Click to change: M${sessionNum} - ${nextStatus || 'Unrecorded'}`;
+        recalcRowSummary();
 
         // Persist to Supabase Database
         try {
+          const resolvedBatchId = batchId
+            || activeBatchStudents.find(s => s.id === studentId)?.batch_id
+            || currentClass?.batch_id
+            || activeBatchStudents[0]?.batch_id
+            || null;
+
           // Check or create session in class_sessions
           let targetSession = sessionByNum.get(sessionNum);
           if (!targetSession) {
-            const { data: newSess, error: newSessErr } = await sb
+            if (!resolvedBatchId) {
+              throw new Error('Cannot create session without a valid batch_id');
+            }
+            const { data: existingSess } = await sb
               .from('class_sessions')
-              .insert({
-                class_id: classId,
-                batch_id: batchId || null,
-                session_number: sessionNum,
-                session_type: 'REGULAR',
-                is_active: false
-              })
-              .select()
-              .single();
+              .select('id, class_id, batch_id, session_number, session_type, status, created_at, closed_at')
+              .eq('class_id', classId)
+              .eq('batch_id', resolvedBatchId)
+              .eq('session_number', sessionNum)
+              .order('created_at', { ascending: false })
+              .limit(1)
+              .maybeSingle();
 
-            if (!newSessErr && newSess) {
+            if (existingSess) {
+              targetSession = existingSess;
+              sessionByNum.set(sessionNum, existingSess);
+            } else {
+              const { data: newSess, error: newSessErr } = await sb
+                .from('class_sessions')
+                .insert({
+                  class_id: classId,
+                  batch_id: resolvedBatchId,
+                  session_number: sessionNum,
+                  session_type: 'REGULAR',
+                  status: 'CLOSED',
+                  closed_at: new Date().toISOString()
+                })
+                .select()
+                .single();
+
+              if (newSessErr || !newSess) {
+                throw newSessErr || new Error('Failed to create class_sessions row');
+              }
               targetSession = newSess;
               sessionByNum.set(sessionNum, newSess);
-              // Update header timestamp
               const hdrTimeEl = container.querySelector(`#hdr-time-m-${sessionNum}`);
               if (hdrTimeEl) {
                 const now = new Date();
@@ -491,46 +541,53 @@ export async function renderClassMeetingsAttendance(container, context = {}) {
             }
           }
 
-          if (targetSession) {
-            if (nextStatus) {
-              await sb.from('session_attendance').upsert({
-                session_id: targetSession.id,
-                student_id: studentId,
-                status: nextStatus,
-                method: 'MANUAL'
-              }, { onConflict: 'session_id,student_id' });
-            } else {
-              await sb.from('session_attendance').delete().match({
-                session_id: targetSession.id,
-                student_id: studentId
-              });
-            }
-            import('../sheets-sync.js').then(({ syncToSheets }) => {
-              const cName = currentClass?.name || className || '';
-              const instCode = String(currentClass?.institutions?.code || currentClass?.institution_code || (/^(Sheraton|Evnikom|Tamata)/i.test(cName) ? 'TOP' : 'CEC')).toUpperCase().includes('TOP') ? 'TOP' : 'CEC';
-              const bObj = (batchId && batchMap?.[batchId]) || (allBatches || []).find(b => b.id === batchId);
-              const lvlNum = currentClass?.levels?.level_number ?? currentClass?.level_number ?? 0;
-              const savedLink = localStorage.getItem(`topscore_attendance_sheet_url_${batchId || 'default'}_${lvlNum}`) || localStorage.getItem('topscore_attendance_sheet_url') || '';
-              const ssId = extractSpreadsheetIdFromUrl(savedLink);
-              syncToSheets('upsertAttendance', {
-                ...(ssId ? { spreadsheetId: ssId } : {}),
-                institution: instCode,
-                program: currentClass?.programs?.name || (instCode === 'CEC' ? 'Camp' : ''),
-                batch: bObj?.name || currentClass?.batches?.name || '',
-                className: cName,
-                meetingNumber: sessionNum,
-                rows: [{
-                  student_id: studentId,
-                  name: studentName || '',
-                  status: nextStatus || 'ABSENT'
-                }]
-              });
-            }).catch(() => {});
+          if (nextStatus) {
+            const dbStatus = toDbAttendanceStatus(nextStatus);
+            const { error: upErr } = await sb.from('session_attendance').upsert({
+              session_id: targetSession.id,
+              student_id: studentId,
+              status: dbStatus,
+              checked_in_at: dbStatus === 'PRESENT_PROXIMITY' ? new Date().toISOString() : null
+            }, { onConflict: 'session_id,student_id' });
+            if (upErr) throw upErr;
+          } else {
+            const { error: delErr } = await sb.from('session_attendance').delete().match({
+              session_id: targetSession.id,
+              student_id: studentId
+            });
+            if (delErr) throw delErr;
           }
+
+          import('../sheets-sync.js').then(({ syncToSheets }) => {
+            const cName = currentClass?.name || className || '';
+            const instCode = String(currentClass?.institutions?.code || currentClass?.institution_code || (/^(Sheraton|Evnikom|Tamata)/i.test(cName) ? 'TOP' : 'CEC')).toUpperCase().includes('TOP') ? 'TOP' : 'CEC';
+            const bObj = (resolvedBatchId && batchMap?.[resolvedBatchId]) || (allBatches || []).find(b => b.id === resolvedBatchId);
+            const lvlNum = currentClass?.levels?.level_number ?? currentClass?.level_number ?? 0;
+            const savedLink = localStorage.getItem(`topscore_attendance_sheet_url_${resolvedBatchId || 'default'}_${lvlNum}`) || localStorage.getItem('topscore_attendance_sheet_url') || '';
+            const ssId = extractSpreadsheetIdFromUrl(savedLink);
+            syncToSheets('upsertAttendance', {
+              ...(ssId ? { spreadsheetId: ssId } : {}),
+              institution: instCode,
+              program: currentClass?.programs?.name || (instCode === 'CEC' ? 'Camp' : ''),
+              batch: bObj?.name || currentClass?.batches?.name || '',
+              className: cName,
+              meetingNumber: sessionNum,
+              rows: [{
+                student_id: studentId,
+                name: studentName || '',
+                status: nextStatus
+              }]
+            });
+          }).catch(() => {});
           showToast(`M${sessionNum}: ${studentName} -> ${nextStatus || 'CLEAR'}`, 'success');
         } catch(err) {
           console.error('[renderClassMeetingsAttendance] save error:', err);
-          showToast('Failed to save attendance change', 'error');
+          badge.dataset.status = prevStatus;
+          badge.className = prevClass;
+          badge.textContent = prevText;
+          badge.title = prevTitle;
+          recalcRowSummary();
+          showToast(`Failed to save attendance: ${err?.message || 'Database error'}`, 'error');
         }
       });
     }
@@ -1069,7 +1126,7 @@ function normalizeAttKey(str) {
     .replace(/[^a-z0-9]/g, '');
 }
 
-async function openAttendanceSheetsSyncModal(container, context, classesForBatch, students) {
+export async function openAttendanceSheetsSyncModal(container, context, classesForBatch, students) {
   const STORAGE_KEY = `topscore_attendance_sheet_url_${context?.batchId || 'default'}_${context?.levelNumber ?? 0}`;
   const savedUrl = localStorage.getItem(STORAGE_KEY) || '';
   const existing = document.getElementById('att-sheets-sync-modal');
@@ -1158,9 +1215,17 @@ async function openAttendanceSheetsSyncModal(container, context, classesForBatch
         }
         const key = `${cls.id}::${mNum}`;
         if (!grouped.has(key)) grouped.set(key, { classId: cls.id, meetingNumber: mNum, items: [] });
+        const rawSt = String(r.status || 'PRESENT').trim().toUpperCase();
+        const dbSt = (rawSt === 'ABSENT' || rawSt === 'ALPHA' || rawSt === 'A')
+          ? 'ALPHA'
+          : (rawSt === 'EXCUSED' || rawSt === 'E')
+            ? 'EXCUSED'
+            : (rawSt === 'SICK' || rawSt === 'S')
+              ? 'SICK'
+              : 'PRESENT_PROXIMITY';
         grouped.get(key).items.push({
           student_id: stu.id,
-          status: String(r.status || 'PRESENT').toUpperCase() === 'ABSENT' ? 'ABSENT' : 'PRESENT'
+          status: dbSt
         });
       }
 
@@ -1187,7 +1252,7 @@ async function openAttendanceSheetsSyncModal(container, context, classesForBatch
             class_id: g.classId,
             batch_id: context.batchId,
             session_number: g.meetingNumber,
-            session_type: 'MEETING',
+            session_type: 'REGULAR',
             status: 'CLOSED',
             closed_at: new Date().toISOString()
           });
@@ -1212,7 +1277,7 @@ async function openAttendanceSheetsSyncModal(container, context, classesForBatch
             session_id: sid,
             student_id: it.student_id,
             status: it.status,
-            method: 'SHEETS_SYNC'
+            checked_in_at: it.status === 'PRESENT_PROXIMITY' ? new Date().toISOString() : null
           });
         }
       }
@@ -1227,7 +1292,11 @@ async function openAttendanceSheetsSyncModal(container, context, classesForBatch
 
       showToast(`Synced ${upsertRows.length} attendance records from Google Sheets${skippedCount ? ` (${skippedCount} skipped)` : ''}.`, 'success');
       closeModal();
-      await renderBatchAttendance(container, context);
+      if (typeof window._rerenderBatchAttendanceFast === 'function') {
+        await window._rerenderBatchAttendanceFast();
+      } else {
+        await renderBatchAttendance(container, context);
+      }
     } catch (err) {
       console.error('[openAttendanceSheetsSyncModal] error:', err);
       statusEl.innerHTML = `<span style="color:#ff0000;">${escapeHtml(err?.message || String(err))}</span>`;

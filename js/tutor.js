@@ -18,7 +18,7 @@ import { upsertEnglishAreaRow, fetchEnglishAreaLedger, computeRowTotals, subscri
 import { renderSmartStudentName, autoFitStudentNames, getNicknameCandidateWords, updateStudentNickname, cleanStudentName, setTestSessionStatus } from './api.js';
 import { getSvgIcon } from './svg-icons.js?v=20261124_01';
 import { initPWA } from './pwa.js?v=20261129_v262';
-import { syncToSheets } from './sheets-sync.js';
+import { syncToSheets, normalizeAcademicSubjectCode, upsertAcademicAssessmentToSupabase, deleteAcademicAssessmentFromSupabase } from './sheets-sync.js';
 
 // Configuration & Constants
 const FINE_RATE_PER_WORD = 2000;
@@ -1447,9 +1447,9 @@ function mirrorAttendanceToSheets(rows, meta = {}) {
     institution: inst,
     program: progName,
     batch: batchName,
-    className: _activeSession?.subject_name || _activeSession?.class_name || meta.className || '',
-    tutorName: _activeSession?.tutor_name || meta.tutorName || '',
-    meetingNumber: _activeSession?.meeting_number || meta.meetingNumber || 1,
+    className: _selectedClass?.name || _activeSession?.subject_name || _activeSession?.class_name || meta.className || '',
+    tutorName: _currentTutor?.full_name || _activeSession?.tutor_name || meta.tutorName || '',
+    meetingNumber: _activeSession?.session_number || _activeSession?.meeting_number || meta.meetingNumber || 1,
     rows: rows.map(r => {
       const st = stuMap.get(String(r.student_id));
       return {
@@ -1512,6 +1512,12 @@ async function processSingleSyncItem(sb, item) {
   }
 
   if (type === 'GRADE_DELETE') {
+    await deleteAcademicAssessmentFromSupabase(sb, {
+      studentId: payload.studentId,
+      stepLevel: payload.stepLevel,
+      subjectCode: payload.subjectCode,
+      assessmentKey: payload.examKey
+    });
     const meta = resolveStudentGradeSheetMeta(payload.studentId, payload.stepLevel);
     if (!meta.batch) return;
     const subj = String(payload.subjectCode || '').toUpperCase();
@@ -1527,12 +1533,23 @@ async function processSingleSyncItem(sb, item) {
       exam_key: key,
       field: colLabel
     });
-    if (delRes?.ok === false) throw new Error(delRes.error || 'Sheets delete failed');
+    if (!delRes || delRes.ok === false) throw new Error(delRes?.error || 'Sheets delete failed');
     return;
   }
 
   if (type === 'GRADE_UPSERT') {
-    // Manual grades are stored directly in Google Sheets (0 Supabase quota)
+    await upsertAcademicAssessmentToSupabase(sb, {
+      studentId: payload.student_id,
+      batchId: payload.batch_id,
+      classId: payload.class_id,
+      stepLevel: payload.step_level,
+      subjectCode: payload.subject_code,
+      assessmentKey: payload.exam_key,
+      rawScore: payload.raw_score,
+      targetScore: payload.target_score,
+      percentage: payload.percentage,
+      grade: payload.grade
+    });
     const meta = resolveStudentGradeSheetMeta(payload.student_id, payload.step_level);
     if (!meta.batch) return;
     const subj = String(payload.subject_code || '').toUpperCase();
@@ -1540,7 +1557,7 @@ async function processSingleSyncItem(sb, item) {
     const colLabel = `${subj.includes('STORY') ? 'Story' : (subj.includes('GRAMMAR') ? 'Grammar' : (subj.includes('SPEAK') ? 'Speaking' : (subj.includes('GFS') ? 'GFS' : (subj.includes('PRON') ? 'Pronunciation' : (subj.includes('VOCAB') ? 'Vocab' : (subj.includes('BASIC') ? 'Basic' : subj))))))} ${key}`;
     const scoreVal = payload.raw_score !== undefined && payload.raw_score !== null ? payload.raw_score : payload.percentage;
     if (scoreVal !== undefined && scoreVal !== null) {
-      await syncToSheets('upsertGrades', {
+      const saveRes = await syncToSheets('upsertGrades', {
         institution: meta.institution,
         stepLevel: Number(payload.step_level || 1),
         subjectCode: subj,
@@ -1553,6 +1570,7 @@ async function processSingleSyncItem(sb, item) {
           fields: { [colLabel]: scoreVal }
         }]
       });
+      if (!saveRes || saveRes.ok === false) throw new Error(saveRes?.error || 'Sheets sync failed');
     }
     return;
   }
@@ -2557,16 +2575,50 @@ async function startSession(sessionType, targetTestId = null) {
       });
     } else {
       try {
-        const { data, error } = await _sb.from('class_sessions').insert(dbSessionPayload).select().single();
-        if (!error && data) {
-          _activeSession = data;
+        // Reuse existing session for (class_id, batch_id, session_number) if already created to prevent duplicates
+        const { data: existingSess } = await _sb
+          .from('class_sessions')
+          .select('*')
+          .eq('class_id', dbSessionPayload.class_id)
+          .eq('batch_id', dbSessionPayload.batch_id)
+          .eq('session_number', dbSessionPayload.session_number)
+          .order('created_at', { ascending: false })
+          .limit(1)
+          .maybeSingle();
+
+        if (existingSess && existingSess.id) {
+          const { data: reusedSess, error: reuseErr } = await _sb
+            .from('class_sessions')
+            .update({
+              tutor_id: dbSessionPayload.tutor_id,
+              session_type: dbSessionPayload.session_type,
+              target_test_id: dbSessionPayload.target_test_id,
+              status: 'ACTIVE',
+              beacon_lat: dbSessionPayload.beacon_lat,
+              beacon_lng: dbSessionPayload.beacon_lng,
+              started_at: dbSessionPayload.started_at,
+              closed_at: null
+            })
+            .eq('id', existingSess.id)
+            .select()
+            .single();
+          if (!reuseErr && reusedSess) {
+            _activeSession = reusedSess;
+          } else {
+            _activeSession = { ...existingSess, status: 'ACTIVE' };
+          }
         } else {
-          console.warn('[TUTOR APP] class_sessions insert fallback:', error?.message);
-          _activeSession = { id: localSessionId, ...dbSessionPayload };
-          enqueueTutorSync({
-            type: 'SESSION_START',
-            payload: { localSessionId, dbSessionPayload }
-          });
+          const { data, error } = await _sb.from('class_sessions').insert(dbSessionPayload).select().single();
+          if (!error && data) {
+            _activeSession = data;
+          } else {
+            console.warn('[TUTOR APP] class_sessions insert fallback:', error?.message);
+            _activeSession = { id: localSessionId, ...dbSessionPayload };
+            enqueueTutorSync({
+              type: 'SESSION_START',
+              payload: { localSessionId, dbSessionPayload }
+            });
+          }
         }
       } catch (_) {
         _activeSession = { id: localSessionId, ...dbSessionPayload };
@@ -2587,8 +2639,28 @@ async function startSession(sessionType, targetTestId = null) {
     preloadViolationsFromCloud();
   }
 
-  // Reset student attendance to ABSENT/UNCHECKED initially
+  // Reset student attendance to ABSENT/UNCHECKED initially, then hydrate existing DB rows if session was reused
   _students.forEach(s => _attendanceMap.set(s.id, 'ABSENT'));
+  if (_sb && isUuid(_activeSession?.id) && (typeof navigator === 'undefined' || navigator.onLine)) {
+    try {
+      const { data: existingAttRows } = await _sb
+        .from('session_attendance')
+        .select('student_id, status')
+        .eq('session_id', _activeSession.id);
+      (existingAttRows || []).forEach(r => {
+        if (!r.student_id || !r.status || r.status === 'UNCHECKED') return;
+        const uiSt = String(r.status).startsWith('PRESENT') || r.status === 'LATE' ? 'PRESENT'
+          : r.status === 'ALPHA' ? 'ABSENT' : r.status;
+        _attendanceMap.set(r.student_id, uiSt);
+      });
+    } catch (_) {}
+  }
+  try {
+    localStorage.setItem('topscore_active_tutor_attendance', JSON.stringify({
+      sessionId: _activeSession?.id,
+      entries: Array.from(_attendanceMap.entries())
+    }));
+  } catch (_) {}
 
   // Transition to Phase 2 Live Active Arena
   transitionToLiveActiveArena();
@@ -2622,12 +2694,21 @@ function transitionToLiveActiveArena() {
   const meetingInput = document.getElementById('arena-meeting-input');
   if (meetingInput) {
     meetingInput.value = _activeSession.session_number;
-    meetingInput.onchange = (e) => {
+    meetingInput.onchange = async (e) => {
       const newNum = parseInt(e.target.value, 10);
-      if (!isNaN(newNum) && newNum > 0) {
+      if (!isNaN(newNum) && newNum >= 1 && newNum <= 30) {
         _activeSession.session_number = newNum;
         if (meetingBadge) meetingBadge.textContent = `Meeting ${newNum}`;
         localStorage.setItem('topscore_active_tutor_session', JSON.stringify(_activeSession));
+        if (_sb && isUuid(_activeSession.id) && (typeof navigator === 'undefined' || navigator.onLine)) {
+          try {
+            const { error: updErr } = await _sb
+              .from('class_sessions')
+              .update({ session_number: newNum })
+              .eq('id', _activeSession.id);
+            if (updErr) console.warn('[TUTOR APP] Meeting number sync warning:', updErr.message);
+          } catch (_) {}
+        }
         showTutorToast(`Meeting updated to #${newNum}`, 'file-text', 'info', 2000);
       }
     };
@@ -2701,6 +2782,25 @@ function render4ColAttendanceTable() {
         const newStatus = e.target.value;
         _attendanceMap.set(s.id, newStatus);
         updateArenaPresentCounter();
+        try {
+          localStorage.setItem('topscore_active_tutor_attendance', JSON.stringify({
+            sessionId: _activeSession?.id,
+            entries: Array.from(_attendanceMap.entries())
+          }));
+        } catch (_) {}
+        if (_sb && isUuid(_activeSession?.id) && isUuid(s.id) && (typeof navigator === 'undefined' || navigator.onLine)) {
+          const dbSt = newStatus === 'PRESENT' ? 'PRESENT_PROXIMITY'
+            : (newStatus === 'EXCUSED' || newStatus === 'SICK' || newStatus === 'LATE') ? newStatus
+            : 'ALPHA';
+          _sb.from('session_attendance').upsert({
+            session_id: _activeSession.id,
+            student_id: s.id,
+            status: dbSt,
+            checked_in_at: dbSt === 'PRESENT_PROXIMITY' ? new Date().toISOString() : null
+          }, { onConflict: 'session_id,student_id' }).then(({ error }) => {
+            if (error) console.warn('[TUTOR APP] Incremental attendance save warning:', error.message);
+          }).catch(() => {});
+        }
       });
     });
 
@@ -3019,6 +3119,7 @@ async function confirmCloseSession() {
 
   // Cleanup
   localStorage.removeItem('topscore_active_tutor_session');
+  localStorage.removeItem('topscore_active_tutor_attendance');
   stopDynamicCodeRotation();
   stopActiveSessionTimer();
   _activeSession = null;
@@ -3397,12 +3498,18 @@ async function syncGradeToCloud({ studentId, batchId, classId, stepLevel, subjec
       return;
     }
     try {
+      await deleteAcademicAssessmentFromSupabase(_sb, {
+        studentId,
+        stepLevel,
+        subjectCode,
+        assessmentKey: examKey
+      });
       const meta = resolveStudentGradeSheetMeta(studentId, stepLevel);
       if (!meta.batch) return;
       const subj = String(subjectCode || '').toUpperCase();
       const key = String(examKey || '').toUpperCase();
       const colLabel = `${subj.includes('STORY') ? 'Story' : (subj.includes('GRAMMAR') ? 'Grammar' : (subj.includes('SPEAK') ? 'Speaking' : (subj.includes('GFS') ? 'GFS' : (subj.includes('PRON') ? 'Pronunciation' : (subj.includes('VOCAB') ? 'Vocab' : (subj.includes('BASIC') ? 'Basic' : subj))))))} ${key}`;
-      await syncToSheets('deleteGrade', {
+      const delRes = await syncToSheets('deleteGrade', {
         institution: meta.institution,
         program: meta.program,
         batch: meta.batch,
@@ -3412,6 +3519,13 @@ async function syncGradeToCloud({ studentId, batchId, classId, stepLevel, subjec
         exam_key: key,
         field: colLabel
       });
+      if (!delRes || delRes.ok === false) {
+        enqueueTutorSync({
+          type: 'GRADE_DELETE',
+          dedupeKey,
+          payload: { studentId, stepLevel, subjectCode, examKey }
+        });
+      }
     } catch (err) {
       if (isNetworkError(err)) {
         enqueueTutorSync({
@@ -3453,6 +3567,19 @@ async function syncGradeToCloud({ studentId, batchId, classId, stepLevel, subjec
   }
 
   try {
+    const sb = _sb || await getSupabase();
+    await upsertAcademicAssessmentToSupabase(sb, {
+      studentId,
+      batchId,
+      classId,
+      stepLevel,
+      subjectCode,
+      assessmentKey: examKey,
+      rawScore,
+      targetScore,
+      percentage: pct,
+      grade
+    });
     const meta = resolveStudentGradeSheetMeta(studentId, stepLevel);
     if (!meta.batch) return;
     const subj = String(subjectCode || '').toUpperCase();
@@ -3471,7 +3598,13 @@ async function syncGradeToCloud({ studentId, batchId, classId, stepLevel, subjec
         fields: { [colLabel]: rawScore }
       }]
     });
-    if (res?.ok === false) throw new Error(res.error || 'Sheets sync failed');
+    if (!res || res.ok === false) {
+      enqueueTutorSync({
+        type: 'GRADE_UPSERT',
+        dedupeKey,
+        payload: upsertPayload
+      });
+    }
   } catch (err) {
     if (isNetworkError(err)) {
       enqueueTutorSync({
@@ -3501,7 +3634,7 @@ function normalizeLegacyExamKey(rawKey) {
   const k = String(rawKey || '').trim().toUpperCase();
   if (k === 'W1' || k === 'U1') return 'EX1';
   if (k === 'W2' || k === 'U2') return 'EX2';
-  if (k === 'W3') return 'EX3';
+  if (k === 'W3' || k === 'U3') return 'EX3';
   if (k === 'W4') return 'EX4';
   return k;
 }
@@ -3589,14 +3722,36 @@ async function loadGradesForActiveMatrix(lvlNum, subjectCode) {
       ? buildAttemptsQuery(attemptsSelectFull)
       : Promise.resolve({ data: null, error: null });
 
-    const [sheetsRes, initialAttRes] = await Promise.all([sheetsPromise, attemptsPromise]);
+    const sbSubjectCode = normalizeAcademicSubjectCode(subjectCode);
+    const sbSaaPromise = (!isCbtVocabSubject && studentIds.length > 0 && [1, 2, 3].includes(Number(lvlNum)) && sbSubjectCode)
+      ? sb
+          .from('student_academic_assessments')
+          .select('student_id, step_level, subject_code, assessment_key, raw_score, target_score, percentage')
+          .in('student_id', studentIds)
+          .eq('step_level', Number(lvlNum))
+          .eq('subject_code', sbSubjectCode)
+      : Promise.resolve({ data: [], error: null });
+
+    const [sheetsRes, initialAttRes, sbSaaRes] = await Promise.all([sheetsPromise, attemptsPromise, sbSaaPromise]);
 
     const sheetsOk = !!(sheetsRes && Array.isArray(sheetsRes.rows) && !sheetsRes.error && sheetsRes.ok !== false);
+    const sbSaaOk = !sbSaaRes?.error && Array.isArray(sbSaaRes?.data);
     const sheetRows = Array.isArray(sheetsRes?.rows) ? sheetsRes.rows : [];
     sheetRows.forEach(row => {
       const normalizedKey = normalizeLegacyExamKey(row.exam_key);
       if (!normalizedKey) return;
       const gradeKey = `${row.step_level ?? lvlNum}_${row.subject_code ?? subjectCode}_${row.student_id}_${normalizedKey}`;
+      manualKeys.add(gradeKey);
+      const val = row.raw_score != null ? row.raw_score : row.percentage;
+      if (val != null && _manualGrades.get(gradeKey) !== val) {
+        _manualGrades.set(gradeKey, val);
+        changed = true;
+      }
+    });
+    (sbSaaRes?.data || []).forEach(row => {
+      const normalizedKey = normalizeLegacyExamKey(row.assessment_key);
+      if (!normalizedKey) return;
+      const gradeKey = `${row.step_level ?? lvlNum}_${subjectCode}_${row.student_id}_${normalizedKey}`;
       manualKeys.add(gradeKey);
       const val = row.raw_score != null ? row.raw_score : row.percentage;
       if (val != null && _manualGrades.get(gradeKey) !== val) {
@@ -3778,7 +3933,8 @@ async function loadGradesForActiveMatrix(lvlNum, subjectCode) {
     }
 
     // Reconcile stale localStorage entries for the active level & subject when cloud sync succeeded
-    if ((sheetsOk || !isManualClass) && (!attErr || studentIds.length === 0)) {
+    const cloudManualOk = sheetsOk || sbSaaOk;
+    if ((cloudManualOk || !isManualClass) && (!attErr || studentIds.length === 0)) {
       const prefix = `${lvlNum}_${subjectCode}_`;
       for (const k of Array.from(_manualGrades.keys())) {
         if (k.startsWith(prefix) && !manualKeys.has(k) && !bestOnlineMap.has(k) && !_gradeSaveTimers.has(k)) {
@@ -4340,6 +4496,32 @@ async function checkRestorableSession() {
           } else {
             await loadStudentsForTopProgram(_selectedTopProgram);
           }
+        }
+        // Restore attendance map from localStorage + Supabase for active session
+        try {
+          const savedAttRaw = localStorage.getItem('topscore_active_tutor_attendance');
+          if (savedAttRaw) {
+            const parsedAtt = JSON.parse(savedAttRaw);
+            if (parsedAtt && parsedAtt.sessionId === _activeSession.id && Array.isArray(parsedAtt.entries)) {
+              parsedAtt.entries.forEach(([sid, st]) => {
+                if (sid && st) _attendanceMap.set(sid, st);
+              });
+            }
+          }
+        } catch (_) {}
+        if (_sb && isUuid(_activeSession.id) && (typeof navigator === 'undefined' || navigator.onLine)) {
+          try {
+            const { data: dbAttRows } = await _sb
+              .from('session_attendance')
+              .select('student_id, status')
+              .eq('session_id', _activeSession.id);
+            (dbAttRows || []).forEach(r => {
+              if (!r.student_id || !r.status || r.status === 'UNCHECKED') return;
+              const uiSt = String(r.status).startsWith('PRESENT') || r.status === 'LATE' ? 'PRESENT'
+                : r.status === 'ALPHA' ? 'ABSENT' : r.status;
+              _attendanceMap.set(r.student_id, uiSt);
+            });
+          } catch (_) {}
         }
         transitionToLiveActiveArena();
 

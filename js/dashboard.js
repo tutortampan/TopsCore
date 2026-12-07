@@ -117,7 +117,7 @@ import {
         const classId = test.class_id || '';
         const title = encodeURIComponent(test.title || 'Live Dialogue');
         const roomCode = activeSession?.dialogue_room_code ? `&room=${encodeURIComponent(activeSession.dialogue_room_code)}` : '';
-        return `conversation.html?test_id=${testId}&class_id=${classId}&title=${title}${roomCode}`;
+        return `dialogue-chamber.html?test_id=${testId}&class_id=${classId}&title=${title}${roomCode}`;
       }
       return `test.html?id=${testId}`;
     }

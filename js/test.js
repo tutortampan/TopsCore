@@ -991,7 +991,7 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
 
         // Module Redirect: If this is a Dialogue test, redirect to live dialogue room
         if (testData?.answer_type === 'dialogue' || testData?.module === 'dialogue' || testData?.module_type === 'CONVERSATIONAL' || testData?.test_type === 'conversation' || testData?.payload?.is_conversation) {
-          window.location.replace(`conversation.html?test_id=${encodeURIComponent(testId)}&attempt_id=${encodeURIComponent(attemptData?.id || '')}`);
+          window.location.replace(`dialogue-chamber.html?test_id=${encodeURIComponent(testId)}&attempt_id=${encodeURIComponent(attemptData?.id || '')}`);
           return;
         }
 

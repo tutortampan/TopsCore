@@ -36,8 +36,8 @@ import {
   getVillagesForDistrict
 } from '../indonesia-regions.js?v=20261117_v547';
 import { getCertificatePredicate } from './exam-rules-engine.js';
-import { renderBatchAttendance, renderClassMeetingsAttendance } from './class-attendance.js?v=20261123_v677';
-import { syncToSheets } from '../sheets-sync.js?v=20261201_v2';
+import { renderBatchAttendance, renderClassMeetingsAttendance, openAttendanceSheetsSyncModal } from './class-attendance.js?v=20261123_v677';
+import { syncToSheets, normalizeAcademicSlotKey, upsertAcademicAssessmentToSupabase, deleteAcademicAssessmentFromSupabase } from '../sheets-sync.js?v=20261201_v2';
 import { openCampSheetTranslatorModal } from './camp-sheet-translator.js?v=20261204_v1';
 
 if (typeof window !== 'undefined') {
@@ -736,12 +736,10 @@ export async function renderStudents(area, options = {}) {
     const sMap = academicByStudent.get(item.student_id);
     const normKey = normalizeSlotKey(item.assessment_key, item.subject_code);
     const itemKey = `${item.step_level}:${item.subject_code}:${normKey}`;
-    if (!sMap.has(itemKey)) {
-      sMap.set(itemKey, normalizeSheetsGradeRow({
-        ...item,
-        exam_key: item.assessment_key
-      }));
-    }
+    sMap.set(itemKey, normalizeSheetsGradeRow({
+      ...item,
+      exam_key: normKey || item.assessment_key
+    }));
   });
 
   const finalExamsByStudent = new Map();
@@ -2971,29 +2969,42 @@ export async function renderStudents(area, options = {}) {
     let studentFinalExam = null;
     try {
       const sb = await getSupabase();
-      const [attsRes, saaRes, sfeRes] = await Promise.all([
+      const [attsRes, saaRes, sbSaaRes, sfeRes] = await Promise.all([
         sb.from('attempts')
           .select('id, test_id, score, total_questions, percentage, grade, submitted_at, status, is_remedial, is_remedial_unlocked, tests(id, title, test_type, shell_code, class_id, level_id, classes(id, name, code), levels(id, name, level_number))')
           .eq('student_id', studentId)
           .in('status', ['submitted', 'auto_submitted', 'evaluated', 'graded'])
           .order('submitted_at', { ascending: true }),
-        import('../sheets-sync.js').then(({ syncToSheets }) =>
-          syncToSheets('getGrades', {
-            institution: String(rec?.instName || 'CEC').toUpperCase().includes('TOP') ? 'TOP' : 'CEC',
-            program: rec?.progName || 'Camp',
-            batch: rec?.batchName || '',
-            studentIds: [studentId]
-          })
-        ).then(r => ({
+        syncToSheets('getGrades', {
+          institution: String(rec?.instName || 'CEC').toUpperCase().includes('TOP') ? 'TOP' : 'CEC',
+          program: rec?.progName || 'Camp',
+          batch: rec?.batchName || '',
+          studentIds: [studentId]
+        }).then(r => ({
           data: Array.isArray(r?.rows) ? r.rows.map(normalizeSheetsGradeRow) : []
         })).catch(() => ({ data: [] })),
+        sb.from('student_academic_assessments')
+          .select('student_id, step_level, subject_code, assessment_key, raw_score, target_score, percentage, grade')
+          .eq('student_id', studentId),
         sb.from('student_final_examinations')
           .select('*')
           .eq('student_id', studentId)
           .maybeSingle()
       ]);
       studentAttempts = attsRes?.data || [];
-      studentAcademicGrades = saaRes?.data || [];
+      const mergedGradeMap = new Map();
+      (saaRes?.data || []).forEach(g => {
+        const normKey = normalizeAcademicSlotKey(g.exam_key) || String(g.exam_key || '').toUpperCase();
+        const gk = `${g.step_level}:${g.subject_code}:${normKey}`;
+        mergedGradeMap.set(gk, { ...g, exam_key: normKey });
+      });
+      (sbSaaRes?.data || []).forEach(r => {
+        const norm = normalizeSheetsGradeRow({ ...r, exam_key: r.assessment_key });
+        const normKey = normalizeAcademicSlotKey(norm.exam_key) || String(norm.exam_key || '').toUpperCase();
+        const gk = `${norm.step_level}:${norm.subject_code}:${normKey}`;
+        mergedGradeMap.set(gk, { ...norm, exam_key: normKey });
+      });
+      studentAcademicGrades = Array.from(mergedGradeMap.values());
       studentFinalExam = sfeRes?.data || null;
     } catch(err) {
       console.warn('Error fetching data for dossier:', err);
@@ -4196,25 +4207,40 @@ export async function renderStudents(area, options = {}) {
         target.value = clampedRaw;
 
         try {
-          if (typeof showLoading === 'function') showLoading('Saving grade to Google Sheets...');
-          const { syncToSheets } = await import('../sheets-sync.js');
+          if (typeof showLoading === 'function') showLoading('Saving grade...');
           const instCode = String(rec?.instName || 'CEC').toUpperCase().includes('TOP') ? 'TOP' : 'CEC';
           const subjPrefix = subjectCode.includes('STORY') ? 'Story' : (subjectCode.includes('GRAMMAR') ? 'Grammar' : (subjectCode.includes('SPEAK') ? 'Speaking' : (subjectCode.includes('GFS') ? 'GFS' : (subjectCode.includes('PRON') ? 'Pronunciation' : (subjectCode.includes('VOCAB') ? 'Vocab' : (subjectCode.includes('BASIC') ? 'Basic' : subjectCode))))));
           const colLabel = `${subjPrefix} ${examKey}`;
-          const saveRes = await syncToSheets('upsertGrades', {
-            institution: instCode,
-            stepLevel: Number(stepLevel || 1),
-            subjectCode,
-            rows: [{
-              student_id: sId,
-              batch: rec.batchName || '',
-              level: stepLevel,
-              name: rec.name || '',
-              program: rec.progName || '',
-              fields: { [colLabel]: clampedRaw }
-            }]
-          });
-          if (saveRes?.ok === false) throw new Error(saveRes.error || 'Google Sheets sync failed');
+          const sb = await getSupabase();
+          const [sbSaveRes, saveRes] = await Promise.all([
+            upsertAcademicAssessmentToSupabase(sb, {
+              studentId: sId,
+              batchId: rec?.batch_id,
+              stepLevel,
+              subjectCode,
+              assessmentKey: examKey,
+              rawScore: clampedRaw,
+              targetScore,
+              percentage,
+              grade
+            }),
+            syncToSheets('upsertGrades', {
+              institution: instCode,
+              stepLevel: Number(stepLevel || 1),
+              subjectCode,
+              rows: [{
+                student_id: sId,
+                batch: rec.batchName || '',
+                level: stepLevel,
+                name: rec.name || '',
+                program: rec.progName || '',
+                fields: { [colLabel]: clampedRaw }
+              }]
+            })
+          ]);
+          if ((!saveRes || saveRes.ok === false) && !sbSaveRes?.ok) {
+            throw new Error(saveRes?.error || sbSaveRes?.error || 'Grade sync failed');
+          }
 
           hasDossierEdits = true;
 
@@ -4839,21 +4865,43 @@ export async function renderStudents(area, options = {}) {
           </div>
         `;
 
+        const syncBtnHtml = `
+          <button type="button" id="batch-att-sheets-sync-btn" class="btn btn-sm" style="height:30px;padding:0 10px;font-size:12px;font-weight:700;border-radius:6px;background:rgba(56,189,248,0.14);border:1px solid rgba(56,189,248,0.45);color:#38bdf8;cursor:pointer;display:inline-flex;align-items:center;gap:6px;" title="Pull & Sync Attendance from Google Sheets">
+            Sync Sheets
+          </button>
+        `;
+
         const rightHtml = mode === 'daily' ? `
           <div style="display:inline-flex;align-items:center;gap:10px;font-size:12px;color:var(--admin-text-muted, #94a3b8);">
             <span style="display:inline-flex;align-items:center;gap:4px;"><span class="att-cell-badge badge-p" style="width:18px;height:20px;font-size:12px;">P</span> Present</span>
             <span style="display:inline-flex;align-items:center;gap:4px;"><span class="att-cell-badge badge-e" style="width:18px;height:20px;font-size:12px;">E</span> Excused</span>
             <span style="display:inline-flex;align-items:center;gap:4px;"><span class="att-cell-badge badge-s" style="width:18px;height:20px;font-size:12px;">S</span> Sick</span>
             <span style="display:inline-flex;align-items:center;gap:4px;"><span class="att-cell-badge badge-a" style="width:18px;height:20px;font-size:12px;">A</span> Absent</span>
+            ${syncBtnHtml}
           </div>
         ` : `
           <div style="display:inline-flex;align-items:center;gap:10px;font-size:12px;color:var(--admin-text-muted, #94a3b8);">
             <span style="display:inline-flex;align-items:center;gap:4px;"><span style="color:var(--grade-a, #00c000);font-weight:700;">●</span> Full</span>
             <span style="display:inline-flex;align-items:center;gap:4px;"><span style="color:var(--grade-c, #ffff00);font-weight:700;">●</span> Partial</span>
             <span style="display:inline-flex;align-items:center;gap:4px;"><span style="color:var(--grade-e, #ff0000);font-weight:700;">●</span> Missed</span>
+            ${syncBtnHtml}
           </div>
         `;
         window.setBottomInfobar(leftHtml, rightHtml, '');
+        setTimeout(() => {
+          const syncBtn = document.getElementById('batch-att-sheets-sync-btn');
+          if (syncBtn) {
+            syncBtn.onclick = (ev) => {
+              ev.stopPropagation();
+              openAttendanceSheetsSyncModal(gridContainer, {
+                batchId: window._filterBatchId,
+                batchName: batchLabel,
+                programId: currentProgramId,
+                levelNumber: attLvl
+              }, attendanceClasses, filteredGridData);
+            };
+          }
+        }, 0);
       }
     };
 
@@ -7203,7 +7251,6 @@ export async function renderStudents(area, options = {}) {
       }
 
       try {
-        const { syncToSheets } = await import('../sheets-sync.js');
         const stuObj = filteredGridData.find(x => x.id === studentId);
         const instCode = String(stuObj?.instName || 'CEC').toUpperCase().includes('TOP') ? 'TOP' : 'CEC';
         const subjPrefix = subjectCode.includes('STORY') ? 'Story' : (subjectCode.includes('GRAMMAR') ? 'Grammar' : (subjectCode.includes('SPEAK') ? 'Speaking' : (subjectCode.includes('GFS') ? 'GFS' : (subjectCode.includes('PRON') ? 'Pronunciation' : (subjectCode.includes('VOCAB') ? 'Vocab' : (subjectCode.includes('BASIC') ? 'Basic' : subjectCode))))));
@@ -7228,33 +7275,54 @@ export async function renderStudents(area, options = {}) {
           updated_at: new Date().toISOString()
         };
 
-        const saveRes = rawScore == null
-          ? await syncToSheets('deleteGrade', {
-              institution: instCode,
-              program: stuObj?.progName || (instCode === 'CEC' ? 'Camp' : 'General'),
-              batch: stuObj?.batchName || '',
-              stepLevel: Number(stepLevel || 1),
-              student_id: studentId,
-              subject_code: subjectCode,
-              exam_key: examKey,
-              field: colLabel
-            })
-          : await syncToSheets('upsertGrades', {
-              institution: instCode,
-              stepLevel: Number(stepLevel || 1),
-              subjectCode,
-              rows: [{
-                student_id: studentId,
+        const sb = await getSupabase();
+        const [sbSaveRes, saveRes] = await Promise.all([
+          rawScore == null
+            ? deleteAcademicAssessmentFromSupabase(sb, {
+                studentId,
+                stepLevel,
+                subjectCode,
+                assessmentKey: examKey
+              })
+            : upsertAcademicAssessmentToSupabase(sb, {
+                studentId,
+                batchId: batchId || window._filterBatchId || stuObj?.batch_id,
+                stepLevel,
+                subjectCode,
+                assessmentKey: examKey,
+                rawScore,
+                targetScore,
+                percentage,
+                grade
+              }),
+          rawScore == null
+            ? syncToSheets('deleteGrade', {
+                institution: instCode,
+                program: stuObj?.progName || (instCode === 'CEC' ? 'Camp' : 'General'),
                 batch: stuObj?.batchName || '',
-                level: stepLevel,
-                name: stuObj?.name || '',
-                program: stuObj?.progName || '',
-                fields: { [colLabel]: rawScore }
-              }]
-            });
+                stepLevel: Number(stepLevel || 1),
+                student_id: studentId,
+                subject_code: subjectCode,
+                exam_key: examKey,
+                field: colLabel
+              })
+            : syncToSheets('upsertGrades', {
+                institution: instCode,
+                stepLevel: Number(stepLevel || 1),
+                subjectCode,
+                rows: [{
+                  student_id: studentId,
+                  batch: stuObj?.batchName || '',
+                  level: stepLevel,
+                  name: stuObj?.name || '',
+                  program: stuObj?.progName || '',
+                  fields: { [colLabel]: rawScore }
+                }]
+              })
+        ]);
 
-        if (saveRes?.ok === false) {
-          showToast('Failed to save score to Sheets: ' + (saveRes.error || 'Unknown error'), 'error');
+        if ((!saveRes || saveRes.ok === false) && !sbSaveRes?.ok) {
+          showToast('Failed to save score: ' + (saveRes?.error || sbSaveRes?.error || 'Unknown error'), 'error');
           return;
         }
 
@@ -8329,7 +8397,7 @@ window.openTransferBatchModal = async function(studentId) {
     const sb = await getSupabase();
     if (!s) {
       const { data: st, error: stErr } = await sb.from('students')
-        .select('id, name, nickname, batch_id, level_id, program_id, batches!batch_id(name, current_level_id), levels(name, level_number)')
+        .select('id, name, nickname, batch_id, original_batch_id, is_repeat, program_status, level_id, program_id, batches!batch_id(name, current_level_id), levels(name, level_number)')
         .eq('id', studentId)
         .single();
       if (stErr || !st) { showToast('Student not found.', 'error'); return; }
@@ -8338,10 +8406,15 @@ window.openTransferBatchModal = async function(studentId) {
         nickname: st.nickname || '',
         displayName: cleanStudentName(st.name),
         batch_id: st.batch_id,
+        original_batch_id: st.original_batch_id || null,
+        isRepeat: Boolean(st.is_repeat),
+        program_status: st.program_status || 'ACTIVE',
         level_id: st.level_id,
         program_id: st.program_id,
         batchName: st.batches?.name || '—',
-        levelName: st.levels?.name || '—'
+        levelName: st.levels?.name || '—',
+        studentLevelNum: st.levels?.level_number,
+        isAlumni: (st.program_status || '').toUpperCase() === 'ALUMNI' || st.levels?.level_number === 99
       };
     }
 
@@ -8373,6 +8446,13 @@ window.openTransferBatchModal = async function(studentId) {
 
   const curLvlObj = s.level_id ? levelsMap.get(s.level_id) : null;
   const curStepText = curLvlObj ? formatStepName(curLvlObj) : (typeof toShortLevel === 'function' ? `${toShortLevel(s.levelName)} Step` : (s.levelName || '—'));
+  const isAlumniStudent = Boolean(
+    s.isAlumni
+    || (s.program_status || '').toUpperCase() === 'ALUMNI'
+    || (s.studentLevelNum != null && parseInt(s.studentLevelNum, 10) === 99)
+    || (curLvlObj && (curLvlObj.level_number === 99 || (curLvlObj.name || '').toLowerCase() === 'alumni'))
+    || (s.levelName && (s.levelName.toUpperCase() === 'X' || s.levelName.toLowerCase() === 'alumni'))
+  );
 
   // User directive: Only ACTIVE batches are shown as transfer target (excluding current batch)
   let availableBatches = (batches || []).filter(b => b.is_active === true && !b.deleted_at && b.id !== s.batch_id && (!s.program_id || b.program_id === s.program_id));
@@ -8442,6 +8522,14 @@ window.openTransferBatchModal = async function(studentId) {
           </label>
         </div>
 
+        <!-- Mark as Repeat Student Card (Auto-checked for Alumni) -->
+        <div style="background:rgba(56,189,248,0.06);border:1px solid rgba(56,189,248,0.22);border-radius:8px;padding:10px;box-sizing:border-box;">
+          <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:12px;color:var(--primary-tactical, #38bdf8);font-weight:700;user-select:none;margin:0;">
+            <input type="checkbox" id="tb-mark-repeat" ${isAlumniStudent || s.isRepeat || s.is_repeat ? 'checked' : ''} style="width:16px;height:20px;margin:0;accent-color:var(--primary-tactical, #38bdf8);cursor:pointer;">
+            <span>Mark as Repeat Student${s.batchName && s.batchName !== '—' ? ` (From Batch ${escapeHtml(s.batchName.replace(/^batch\s*/i, ''))})` : ''}</span>
+          </label>
+        </div>
+
         <!-- Academic Status Group -->
         <div style="display:flex;flex-direction:column;gap:6px;">
           <label class="form-label" style="display:block;margin:0;font-size:12px;font-weight:700;color:var(--admin-text-muted, #94a3b8);text-transform:uppercase;letter-spacing:0.04em;">
@@ -8483,6 +8571,7 @@ window.openTransferBatchModal = async function(studentId) {
     const selectedOpt = batchSelect.options[batchSelect.selectedIndex];
     const targetLevelId = selectedOpt?.dataset?.levelId || null;
     const inheritLevel = overlay.querySelector('#tb-inherit-level').checked;
+    const markRepeat = overlay.querySelector('#tb-mark-repeat')?.checked ?? false;
     const rawStatus = overlay.querySelector('#tb-status').value;
     const isActive = rawStatus !== 'inactive';
     const programStatus = rawStatus === 'inactive' ? 'INACTIVE' : 'ACTIVE';
@@ -8504,6 +8593,12 @@ window.openTransferBatchModal = async function(studentId) {
       };
       if (!s.original_batch_id && s.batch_id && s.batch_id !== targetBatchId) {
         updates.original_batch_id = s.batch_id;
+      }
+      if (markRepeat) {
+        updates.is_repeat = true;
+        if (!s.original_batch_id && !updates.original_batch_id && s.batch_id) {
+          updates.original_batch_id = s.batch_id;
+        }
       }
       if (inheritLevel && targetLevelId) {
         updates.level_id = targetLevelId;

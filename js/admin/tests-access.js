@@ -2890,6 +2890,12 @@ function bindTestSessionsEvents(container, themesData, context) {
       const studentId = e.currentTarget.getAttribute('data-student-id');
       const status = e.currentTarget.getAttribute('data-status');
       const parent = e.currentTarget.parentElement;
+      const prevStyles = Array.from(parent.querySelectorAll('.btn-roster-att-pill')).map(b => ({
+        el: b,
+        bg: b.style.background,
+        color: b.style.color,
+        borderColor: b.style.borderColor
+      }));
       parent.querySelectorAll('.btn-roster-att-pill').forEach(b => {
         b.style.background = 'transparent';
         b.style.color = '#94a3b8';
@@ -2901,26 +2907,43 @@ function bindTestSessionsEvents(container, themesData, context) {
       e.currentTarget.style.color = '#ffffff';
       e.currentTarget.style.borderColor = selColor;
 
+      const dbStatus = status === 'PRESENT' ? 'PRESENT_PROXIMITY'
+        : status === 'ABSENT' ? 'ALPHA'
+        : (status === 'EXCUSED' || status === 'SICK' || status === 'LATE') ? status
+        : 'ALPHA';
+
       try {
         const sb = await getSupabase();
-        if (sb) {
-          const { data: sess } = await sb.from('class_sessions')
-            .select('id')
-            .eq('class_id', context.classId)
-            .eq('batch_id', _selectedBatchId)
-            .eq('status', 'ACTIVE')
-            .maybeSingle();
-          if (sess) {
-            await sb.from('session_attendance').upsert({
-              session_id: sess.id,
-              student_id: studentId,
-              status: status,
-              checked_in_at: new Date().toISOString()
-            }, { onConflict: 'session_id, student_id' });
-          }
+        if (!sb) throw new Error('Supabase not available');
+        const { data: sess, error: sessErr } = await sb.from('class_sessions')
+          .select('id')
+          .eq('class_id', context.classId)
+          .eq('batch_id', _selectedBatchId)
+          .eq('status', 'ACTIVE')
+          .order('created_at', { ascending: false })
+          .limit(1)
+          .maybeSingle();
+        if (sessErr) throw sessErr;
+        if (!sess) {
+          throw new Error('No active session open for this class & batch');
         }
+        const { error: upErr } = await sb.from('session_attendance').upsert({
+          session_id: sess.id,
+          student_id: studentId,
+          status: dbStatus,
+          checked_in_at: dbStatus === 'PRESENT_PROXIMITY' ? new Date().toISOString() : null
+        }, { onConflict: 'session_id,student_id' });
+        if (upErr) throw upErr;
       } catch (err) {
         console.warn('[Attendance] Error saving status:', err);
+        prevStyles.forEach(p => {
+          p.el.style.background = p.bg;
+          p.el.style.color = p.color;
+          p.el.style.borderColor = p.borderColor;
+        });
+        if (typeof showToast === 'function') {
+          showToast(`Failed to save attendance: ${err?.message || 'Database error'}`, 'error');
+        }
       }
     });
   });

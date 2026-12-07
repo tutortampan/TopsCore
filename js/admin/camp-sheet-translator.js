@@ -10,7 +10,8 @@ const SUBJECT_CODE_MAP = {
     VOCABULARY: 'CAMP-1VOCAB',
     GRAMMAR: 'CAMP-1GRAMMAR',
     'BASIC ENGLISH': 'CAMP-1BASIC',
-    SPEAKING: 'CAMP-1SPEAK'
+    SPEAKING: 'CAMP-1SPEAK',
+    STORYTELLING: 'CAMP-1STORY'
   },
   2: {
     VOCABULARY: 'CAMP-2VOCAB',
@@ -32,7 +33,8 @@ const SUBJECT_PREFIX_MAP = {
   'BASIC ENGLISH': 'Basic',
   GFS: 'GFS',
   PRONUNCIATION: 'Pronunciation',
-  SPEAKING: 'Speaking'
+  SPEAKING: 'Speaking',
+  STORYTELLING: 'Story'
 };
 
 export function normalizeHeaderText(val) {
@@ -91,6 +93,7 @@ function canonicalSubjectName(raw) {
   if (norm === 'GFS' || norm.includes('GRAMMAR FOR SPEAKING')) return 'GFS';
   if (norm.includes('PRONUNCIATION')) return 'PRONUNCIATION';
   if (norm.includes('SPEAKING')) return 'SPEAKING';
+  if (norm.includes('STORY')) return 'STORYTELLING';
   return null;
 }
 

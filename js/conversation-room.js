@@ -855,7 +855,7 @@ class ConversationRoomApp {
       modal.style.display = 'flex';
       const titleEl = document.getElementById('lobby-modal-title');
       if (titleEl) {
-        titleEl.textContent = (this.testTitle || 'DIALOGUE TABLE').toUpperCase();
+        titleEl.textContent = (this.testTitle || 'DIALOGUE CHAMBER').toUpperCase();
       }
       if (this.testId && this.sb && !this.poolChannel && !this.poolAssigned) {
         this._initWaitingPool();
@@ -1137,7 +1137,7 @@ class ConversationRoomApp {
       this._appendTranscriptBubble({
         isSelf: false,
         speakerName: 'System',
-        text: `${this._formatCallName(peerInfo)} joined the dialogue table.`,
+        text: `${this._formatCallName(peerInfo)} joined the dialogue chamber.`,
         timestamp: new Date().toISOString()
       });
     }

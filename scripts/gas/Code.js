@@ -123,7 +123,7 @@ function getMasterTabDefinitions() {
 function getBatchTabDefinitions(isCec) {
   const days = [];
   const dayKeys = [];
-  for (let d = 1; d <= 20; d++) {
+  for (let d = 1; d <= 24; d++) {
     const lbl = 'Day ' + (d < 10 ? '0' + d : String(d));
     const k = 'D' + (d < 10 ? '0' + d : String(d));
     days.push(lbl);
@@ -780,6 +780,8 @@ function doPost(e) {
         return jsonResponse_(handleRenameHierarchyFolders_());
       case 'upsertAttendance':
         return jsonResponse_(handleUpsertAttendance_(body));
+      case 'getAttendance':
+        return jsonResponse_(handleGetAttendance_(body));
       case 'upsertGrades':
         return jsonResponse_(handleUpsertGrades_(body));
       case 'getGrades':
@@ -1084,7 +1086,7 @@ function handleUpsertAttendance_(body) {
   const sheet = apply2TierTabFormat_(ss, def);
 
   const data = sheet.getDataRange().getValues();
-  const meetingNum = Math.max(1, Math.min(20, Number(body.meetingNumber || 1)));
+  const meetingNum = Math.max(1, Math.min(24, Number(body.meetingNumber || 1)));
   const dayKey = 'D' + (meetingNum < 10 ? '0' + meetingNum : String(meetingNum));
   const dayColIdx = def.keys.indexOf(dayKey);
   const rowMap = {};
@@ -1095,7 +1097,7 @@ function handleUpsertAttendance_(body) {
 
   const statusCode = st => {
     const s = String(st || '').toUpperCase();
-    if (s === 'PRESENT' || s === 'P') return 'P';
+    if (s === 'PRESENT' || s.indexOf('PRESENT') === 0 || s === 'LATE' || s === 'P') return 'P';
     if (s === 'EXCUSED' || s === 'E') return 'E';
     if (s === 'SICK' || s === 'S') return 'S';
     if (s === 'ABSENT' || s === 'ALPHA' || s === 'A') return 'A';
@@ -1108,7 +1110,7 @@ function handleUpsertAttendance_(body) {
   const tutorName = String(body.tutorName || '').trim();
   const tutorColIdx = def.keys.indexOf('Tutor') + 1;
   const d01Col = colLetterOf_(def.keys, 'D01');
-  const d20Col = colLetterOf_(def.keys, 'D20');
+  const d24Col = colLetterOf_(def.keys, 'D24');
   const pCol = colLetterOf_(def.keys, 'P');
   const eCol = colLetterOf_(def.keys, 'E');
   const sCol = colLetterOf_(def.keys, 'S');
@@ -1135,10 +1137,10 @@ function handleUpsertAttendance_(body) {
         if (k === 'Class Name') return className;
         if (k === 'Tutor') return tutorName;
         if (k === dayKey) return code;
-        if (k === 'P') return `=COUNTIF(${d01Col}${nextRow}:${d20Col}${nextRow},"P")`;
-        if (k === 'E') return `=COUNTIF(${d01Col}${nextRow}:${d20Col}${nextRow},"E")`;
-        if (k === 'S') return `=COUNTIF(${d01Col}${nextRow}:${d20Col}${nextRow},"S")`;
-        if (k === 'A') return `=COUNTIF(${d01Col}${nextRow}:${d20Col}${nextRow},"A")`;
+        if (k === 'P') return `=COUNTIF(${d01Col}${nextRow}:${d24Col}${nextRow},"P")`;
+        if (k === 'E') return `=COUNTIF(${d01Col}${nextRow}:${d24Col}${nextRow},"E")`;
+        if (k === 'S') return `=COUNTIF(${d01Col}${nextRow}:${d24Col}${nextRow},"S")`;
+        if (k === 'A') return `=COUNTIF(${d01Col}${nextRow}:${d24Col}${nextRow},"A")`;
         if (k === 'Rate') return `=IF((${pCol}${nextRow}+${eCol}${nextRow}+${sCol}${nextRow}+${aCol}${nextRow})=0,0,ROUND(${pCol}${nextRow}/(${pCol}${nextRow}+${eCol}${nextRow}+${sCol}${nextRow}+${aCol}${nextRow})*100,1))`;
         return '';
       });
@@ -1148,6 +1150,114 @@ function handleUpsertAttendance_(body) {
     }
   });
   return { ok: true, institution: inst, day: dayKey, inserted, updated };
+}
+
+function handleGetAttendance_(body) {
+  let ss = null;
+  if (body.spreadsheetId) {
+    ss = SpreadsheetApp.openById(String(body.spreadsheetId).trim());
+  } else {
+    const inst = String(body.institution || 'CEC').toUpperCase() === 'TOP' ? 'TOP' : 'CEC';
+    const batchName = body.batch || 'General';
+    const progName = body.program || (inst === 'CEC' ? 'Camp' : 'General');
+    ss = getOrCreateBatchSpreadsheet_(inst, progName, batchName).ss;
+  }
+  if (!ss) return { ok: false, error: 'Spreadsheet not found', rows: [] };
+
+  const rows = [];
+  const dailySheet = ss.getSheetByName('Daily Attendance');
+  if (dailySheet) {
+    const vals = dailySheet.getDataRange().getValues();
+    if (vals.length > 2) {
+      const hdrs = vals[1].map(h => String(h || '').trim());
+      const nameIdx = hdrs.indexOf('Student Name');
+      const clsIdx = hdrs.indexOf('Class Name');
+      const sidIdx = hdrs.indexOf('student_id');
+      for (let r = 2; r < vals.length; r++) {
+        const row = vals[r];
+        const sName = nameIdx >= 0 ? String(row[nameIdx] || '').trim() : '';
+        const cName = clsIdx >= 0 ? String(row[clsIdx] || '').trim() : '';
+        const sid = sidIdx >= 0 ? String(row[sidIdx] || '').trim() : '';
+        if (!sName && !sid) continue;
+        hdrs.forEach((h, colIdx) => {
+          const m = h.match(/^Day\s*0?(\d+)$/i) || h.match(/^D0?(\d+)$/i);
+          if (!m) return;
+          const mNum = parseInt(m[1], 10);
+          const rawCode = String(row[colIdx] || '').trim().toUpperCase();
+          if (!rawCode) return;
+          const status = rawCode === 'P' ? 'PRESENT'
+            : rawCode === 'E' ? 'EXCUSED'
+            : rawCode === 'S' ? 'SICK'
+            : rawCode === 'A' ? 'ABSENT'
+            : '';
+          if (status) {
+            rows.push({ student_id: sid, name: sName, className: cName, meetingNumber: mNum, status });
+          }
+        });
+      }
+    }
+  }
+
+  if (rows.length === 0) {
+    const candidateSheets = ss.getSheets().filter(sh => /jurnal|absen|kehadiran|attendance/i.test(sh.getName()));
+    const targetSheets = candidateSheets.length > 0 ? candidateSheets : ss.getSheets();
+    targetSheets.forEach(sh => {
+      const vals = sh.getDataRange().getValues();
+      if (vals.length < 2) return;
+      let hdrRowIdx = -1;
+      let nameCol = -1;
+      let nisCol = -1;
+      let classCol = -1;
+      let meetingCols = [];
+      for (let r = 0; r < Math.min(10, vals.length); r++) {
+        const rowNorm = vals[r].map(c => String(c || '').trim().toUpperCase());
+        const nIdx = rowNorm.findIndex(c => c === 'NAMA' || c === 'STUDENT NAME' || c === 'FULL NAME' || c === 'NAME');
+        const mCols = [];
+        rowNorm.forEach((c, idx) => {
+          const mm = c.match(/^(?:M|D|DAY|PERTEMUAN|MEETING)\s*0?(\d{1,2})$/i) || (/^\d{1,2}$/.test(c) ? [c, c] : null);
+          if (mm) {
+            const num = parseInt(mm[1], 10);
+            if (num >= 1 && num <= 24) mCols.push({ col: idx, meetingNumber: num });
+          }
+        });
+        if (nIdx >= 0 && mCols.length > 0) {
+          hdrRowIdx = r;
+          nameCol = nIdx;
+          nisCol = rowNorm.findIndex(c => c === 'NIS' || c === 'STUDENT ID');
+          classCol = rowNorm.findIndex(c => c === 'MATERI' || c === 'CLASS NAME' || c === 'CLASS' || c === 'SUBJECT' || c === 'MATA PELAJARAN' || c === 'KELAS');
+          meetingCols = mCols;
+          break;
+        }
+      }
+      if (hdrRowIdx < 0) return;
+      for (let r = hdrRowIdx + 1; r < vals.length; r++) {
+        const row = vals[r];
+        const sName = String(row[nameCol] || '').trim();
+        if (!sName) continue;
+        const nis = nisCol >= 0 ? String(row[nisCol] || '').trim() : '';
+        const cName = classCol >= 0 ? String(row[classCol] || '').trim() : (body.className || sh.getName());
+        meetingCols.forEach(mc => {
+          const cellVal = row[mc.col];
+          let status = '';
+          if (typeof cellVal === 'boolean') {
+            status = cellVal ? 'ABSENT' : 'PRESENT';
+          } else {
+            const sv = String(cellVal ?? '').trim().toUpperCase();
+            if (!sv) return;
+            if (sv === 'TRUE' || sv === '❌' || sv === 'X' || sv === 'A' || sv === 'ALPHA' || sv === 'ABSENT') status = 'ABSENT';
+            else if (sv === 'FALSE' || sv === '✓' || sv === '✔' || sv === 'P' || sv === 'PRESENT') status = 'PRESENT';
+            else if (sv === 'E' || sv === 'EXCUSED' || sv === 'I' || sv === 'IZIN') status = 'EXCUSED';
+            else if (sv === 'S' || sv === 'SICK' || sv === 'SAKIT') status = 'SICK';
+          }
+          if (status) {
+            rows.push({ nis, name: sName, className: cName, materi: cName, meetingNumber: mc.meetingNumber, status });
+          }
+        });
+      }
+    });
+  }
+
+  return { ok: true, rows };
 }
 
 function handleUpsertGrades_(body) {

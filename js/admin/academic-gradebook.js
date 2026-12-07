@@ -15,6 +15,7 @@ import { getSvgIcon } from '../svg-icons.js';
 import { escapeHtml } from '../app.js?v=20261106_v160';
 import { detectClassDiscipline, calculateGrade, formatGradeBadgeHtml, getDynamicScoreColor, resolveExamSlotFromTest, isManualEvaluationClass } from '../grading.js?v=20261202_v703';
 import { renderSmartStudentName, cleanStudentName, autoFitStudentNames } from '../api.js?v=20261125_v688';
+import { syncToSheets, normalizeAcademicSubjectCode, normalizeAcademicSlotKey, upsertAcademicAssessmentToSupabase, deleteAcademicAssessmentFromSupabase } from '../sheets-sync.js?v=20261201_v2';
 
 let _activeGradebookEditMode = false;
 let _cachedGrades = [];
@@ -358,7 +359,6 @@ export async function renderAcademicGradebook({ container, currentClass, student
     const sheetsPromise = (!isCbtVocab)
       ? (async () => {
           try {
-            const { syncToSheets } = await import('../sheets-sync.js');
             const instCode = String(currentClass?.institution_code || students[0]?.institution_code || 'CEC').toUpperCase().includes('TOP') ? 'TOP' : 'CEC';
             const grpMap = new Map();
             students.forEach(st => {
@@ -395,9 +395,41 @@ export async function renderAcademicGradebook({ container, currentClass, student
           .in('status', ['submitted', 'auto_submitted', 'evaluated', 'graded', 'completed', 'SUBMITTED', 'AUTO_SUBMITTED', 'EVALUATED', 'GRADED', 'COMPLETED'])
       : Promise.resolve({ data: null });
 
-    const [sheetsRes, cbtRes] = await Promise.all([sheetsPromise, cbtPromise]);
-    if (!isCbtVocab && Array.isArray(sheetsRes?.rows)) {
-      exams = sheetsRes.rows;
+    const sbSubjectCode = normalizeAcademicSubjectCode(subjectCode);
+    const sbSaaPromise = (!isCbtVocab && [1, 2, 3].includes(Number(stepLevel)) && sbSubjectCode)
+      ? supabase
+          .from('student_academic_assessments')
+          .select('student_id, step_level, subject_code, assessment_key, raw_score, target_score, percentage, grade')
+          .in('student_id', studentIds)
+          .eq('step_level', Number(stepLevel))
+          .eq('subject_code', sbSubjectCode)
+      : Promise.resolve({ data: null });
+
+    const [sheetsRes, sbSaaRes, cbtRes] = await Promise.all([sheetsPromise, sbSaaPromise, cbtPromise]);
+    if (!isCbtVocab) {
+      const sheetRows = Array.isArray(sheetsRes?.rows) ? sheetsRes.rows : [];
+      const sbRows = Array.isArray(sbSaaRes?.data)
+        ? sbSaaRes.data.map(r => ({
+            student_id: r.student_id,
+            step_level: r.step_level,
+            subject_code: r.subject_code,
+            exam_key: r.assessment_key,
+            raw_score: r.raw_score,
+            target_score: r.target_score,
+            percentage: r.percentage,
+            grade: r.grade
+          }))
+        : [];
+      const mergedMap = new Map();
+      sheetRows.forEach(r => {
+        const ek = normalizeGradeSlotKey(r.exam_key);
+        if (r.student_id && ek) mergedMap.set(`${r.student_id}::${ek}`, { ...r, exam_key: ek });
+      });
+      sbRows.forEach(r => {
+        const ek = normalizeGradeSlotKey(r.exam_key);
+        if (r.student_id && ek) mergedMap.set(`${r.student_id}::${ek}`, { ...r, exam_key: ek });
+      });
+      exams = Array.from(mergedMap.values());
     }
 
     // Load CBT Periodic Exams & Admin Overrides (Words+Phrases bucketed for CBT Vocab; Admin Override wins)
@@ -765,24 +797,31 @@ function setupGradebookInteractions(container, currentClass, batchMap, levelMap,
       if (rawVal === '') {
         // Clear manual grade (and Admin Override in attempts for CBT/System classes)
         try {
+          const sb = await getSupabase();
           if (!isManualEvaluationClass(currentClass)) {
             const matchingTest = (_cachedCbtTests || []).find(t => resolveExamSlotFromTest(t, subjectCode, stepLevel) === key);
             if (matchingTest) {
-              const sb = await getSupabase();
               await sb.from('attempts').delete().eq('student_id', studentId).eq('test_id', matchingTest.id).eq('is_manual_override', true);
             }
           }
-          const { syncToSheets } = await import('../sheets-sync.js');
-          await syncToSheets('deleteGrade', {
-            institution: instCode,
-            program: stuProgramName,
-            batch: stuBatchName,
-            stepLevel: Number(stepLevel || 1),
-            student_id: studentId,
-            subject_code: subjectCode,
-            exam_key: key,
-            field: colLabel
-          });
+          await Promise.all([
+            deleteAcademicAssessmentFromSupabase(sb, {
+              studentId,
+              stepLevel,
+              subjectCode,
+              assessmentKey: key
+            }),
+            syncToSheets('deleteGrade', {
+              institution: instCode,
+              program: stuProgramName,
+              batch: stuBatchName,
+              stepLevel: Number(stepLevel || 1),
+              student_id: studentId,
+              subject_code: subjectCode,
+              exam_key: key,
+              field: colLabel
+            })
+          ]);
         } catch (_) {}
         _cachedGrades = _cachedGrades.filter(a => !(a.student_id === studentId && normalizeGradeSlotKey(a.exam_key) === key));
         recalcStudentRow(studentId, schema);
@@ -852,22 +891,42 @@ function setupGradebookInteractions(container, currentClass, batchMap, levelMap,
           }
         }
 
-        const { syncToSheets } = await import('../sheets-sync.js');
+        const sb = await getSupabase();
         const action = stepLevel === 99 ? 'upsertFinalEvaluation' : 'upsertGrades';
-        const sheetsSave = await syncToSheets(action, {
-          institution: instCode,
-          stepLevel: Number(stepLevel || 1),
-          subjectCode,
-          rows: [{
-            student_id: studentId,
-            batch: stuBatchName,
-            level: stepLevel,
-            name: stuObj?.name || '',
-            program: stuProgramName,
-            fields: { [colLabel]: numVal }
-          }]
-        });
-        if (!saveRes) saveRes = sheetsSave;
+        const [sbSaveRes, sheetsSave] = await Promise.all([
+          stepLevel !== 99
+            ? upsertAcademicAssessmentToSupabase(sb, {
+                studentId,
+                batchId: stuObj?.batch_id,
+                classId: _activeClassId,
+                stepLevel,
+                subjectCode,
+                assessmentKey: key,
+                rawScore: numVal,
+                targetScore: target,
+                percentage: pct,
+                grade
+              })
+            : Promise.resolve({ ok: false, skipped: true }),
+          syncToSheets(action, {
+            institution: instCode,
+            stepLevel: Number(stepLevel || 1),
+            subjectCode,
+            rows: [{
+              student_id: studentId,
+              batch: stuBatchName,
+              level: stepLevel,
+              name: stuObj?.name || '',
+              program: stuProgramName,
+              fields: { [colLabel]: numVal }
+            }]
+          })
+        ]);
+        if (!saveRes) {
+          saveRes = (sheetsSave && sheetsSave.ok !== false)
+            ? sheetsSave
+            : (sbSaveRes && sbSaveRes.ok ? sbSaveRes : sheetsSave);
+        }
       } catch (_) {}
 
       setTimeout(() => {
