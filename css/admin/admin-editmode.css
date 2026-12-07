@@ -64,12 +64,31 @@ body.class-manual-edit-on .input-matrix-task-progress {
   font-family: var(--fm-font-sans) !important;
   font-size: 12px !important;
   font-weight: var(--fw-body) !important;
-  padding: 2px 6px !important;
+  padding: 0 !important;
+  margin: 0 !important;
   width: 100% !important;
-  height: 100% !important;
-  min-height: 30px !important;
-  line-height: 1.2 !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  height: 20px !important;
+  min-height: 20px !important;
+  line-height: 20px !important;
   box-sizing: border-box !important;
+}
+
+body.global-edit-mode-on table td input[type="number"],
+body.global-edit-mode-on .table-wrap td input[type="number"],
+body.global-edit-mode-on .datagrid-table td input[type="number"] {
+  -moz-appearance: textfield !important;
+  appearance: textfield !important;
+}
+body.global-edit-mode-on table td input[type="number"]::-webkit-outer-spin-button,
+body.global-edit-mode-on table td input[type="number"]::-webkit-inner-spin-button,
+body.global-edit-mode-on .table-wrap td input[type="number"]::-webkit-outer-spin-button,
+body.global-edit-mode-on .table-wrap td input[type="number"]::-webkit-inner-spin-button,
+body.global-edit-mode-on .datagrid-table td input[type="number"]::-webkit-outer-spin-button,
+body.global-edit-mode-on .datagrid-table td input[type="number"]::-webkit-inner-spin-button {
+  -webkit-appearance: none !important;
+  margin: 0 !important;
 }
 
 body.global-edit-mode-on .student-inline-input,
@@ -79,7 +98,7 @@ body.global-edit-mode-on .student-inline-select {
 body.global-edit-mode-on .student-inline-pin-input {
   font-family: var(--fm-font-sans, 'Inter', sans-serif) !important;
   letter-spacing: 0.08em !important;
-  color: #38bdf8 !important;
+  color: #ffffff !important;
   text-align: center !important;
 }
 body:not(.global-edit-mode-on) .student-inline-input,
@@ -230,9 +249,13 @@ body.global-edit-mode-on .admin-standard-table td select {
   border-radius: 0 !important;
   border: none !important;
   background: transparent !important;
-  height: 30px !important;
+  height: auto !important;
+  min-height: 0 !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
   font-size: 12px !important;
-  padding: 2px 6px !important;
+  padding: 0 !important;
+  margin: 0 !important;
   box-shadow: none !important;
 }
 
@@ -308,6 +331,21 @@ body.global-edit-mode-on .table-wrap table td:last-child,
 body.global-edit-mode-on .datagrid-table th:last-child,
 body.global-edit-mode-on .datagrid-table td:last-child {
   border-right: 1px solid rgba(255, 255, 255, 0.45) !important;
+}
+
+body.global-edit-mode-on table th.super-hdr-divider,
+body.global-edit-mode-on table td.super-hdr-divider,
+body.global-edit-mode-on .table-wrap table th.super-hdr-divider,
+body.global-edit-mode-on .table-wrap table td.super-hdr-divider,
+body.global-edit-mode-on .datagrid-table th.super-hdr-divider,
+body.global-edit-mode-on .datagrid-table td.super-hdr-divider {
+  border-right: 2px solid rgba(255, 255, 255, 0.55) !important;
+}
+
+body.global-edit-mode-on table:has(tfoot:not(:empty)) tbody tr:last-child td,
+body.global-edit-mode-on .table-wrap table:has(tfoot:not(:empty)) tbody tr:last-child td,
+body.global-edit-mode-on .datagrid-table:has(tfoot:not(:empty)) tbody tr:last-child td {
+  border-bottom: none !important;
 }
 
 body.global-edit-mode-on table td:focus-within,

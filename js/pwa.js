@@ -5,7 +5,7 @@ let deferredInstallPrompt = null;
 
 // ─── DEPLOY VERSION: Keep in sync with BUILD_DATE in sw.js ───────────────────
 // Update this string every deploy so browsers re-fetch the latest sw.js.
-const SW_VERSION = '20261207_v302';
+const SW_VERSION = '20261208_v303';
 
 export function initPWA() {
   // 1. Register Service Worker with safe update detection
@@ -336,41 +336,58 @@ export function bindSelfHealingSync() {
 }
 
 /**
- * Inline Neutral Refresh Button for Student PWA Pages (lobby, test, result)
- * Docked in the right corner of #bottom-ad-banner and reloads in-place without logout.
+ * Seamless Bottom-Banner Refresh Button for ALL Pages with #bottom-ad-banner
+ * Turns the centered "TopsCore by Mr. Top" label into an inline refresh trigger.
  */
 function mountInlinePwaRefreshButton() {
   if (typeof document === 'undefined' || typeof window === 'undefined') return;
   const path = (window.location.pathname || '').toLowerCase();
-  const isLobby = path.includes('lobby.html');
-  const isTest = path.includes('test.html');
-  const isResult = path.includes('result.html');
-  if (!isLobby && !isTest && !isResult) return;
+  const isGate = path.includes('gate.html') || path === '/' || path.endsWith('/index.html');
 
   const attach = () => {
     if (document.getElementById('pwa-inline-refresh-btn')) return;
     const bottomBanner = document.getElementById('bottom-ad-banner');
     if (!bottomBanner) return;
 
+    const centerTarget = bottomBanner.querySelector('.bottom-bar-center, .banner-brand-wrap, .banner-brand-content');
+    const host = centerTarget || bottomBanner;
+    const brandHtml = host.innerHTML.trim() || '<span class="banner-brand">TopsCore</span>&nbsp;<span class="banner-author">by Mr. Top</span>';
+
     const btn = document.createElement('button');
     btn.id = 'pwa-inline-refresh-btn';
     btn.type = 'button';
     btn.title = 'Refresh / Sync';
     btn.setAttribute('aria-label', 'Refresh / Sync');
-    btn.innerHTML = `
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/>
-      </svg>
-    `;
+    btn.innerHTML = brandHtml;
+    btn.style.cssText = [
+      'pointer-events:auto',
+      'background:transparent',
+      'border:none',
+      'height:40px',
+      'min-height:40px',
+      'padding:0 10px',
+      'margin:0',
+      'display:inline-flex',
+      'align-items:center',
+      'justify-content:center',
+      'gap:4px',
+      'color:inherit',
+      'font:inherit',
+      'letter-spacing:inherit',
+      'cursor:pointer',
+      'transition:opacity 0.15s ease'
+    ].join(';');
 
     btn.addEventListener('click', async (e) => {
       e.preventDefault();
       e.stopPropagation();
       btn.disabled = true;
       btn.style.opacity = '0.5';
-      const svg = btn.querySelector('svg');
-      if (svg) svg.style.transform = 'rotate(180deg)';
       window.__isIntentionalPwaRefresh = true;
+      if (isGate) {
+        await forceHardResetApp();
+        return;
+      }
       try {
         if ('serviceWorker' in navigator) {
           const reg = await navigator.serviceWorker.getRegistration();
@@ -380,33 +397,19 @@ function mountInlinePwaRefreshButton() {
       window.location.reload();
     });
 
-    if (isLobby) {
-      btn.className = 'bottom-bar-btn app-sync-btn';
+    if (centerTarget) {
+      bottomBanner.style.position = bottomBanner.style.position || 'relative';
+      centerTarget.style.position = 'absolute';
+      centerTarget.style.left = '50%';
+      centerTarget.style.top = '50%';
+      centerTarget.style.transform = 'translate(-50%, -50%)';
+      centerTarget.style.width = 'auto';
+      centerTarget.innerHTML = '';
+      centerTarget.appendChild(btn);
+    } else {
+      bottomBanner.innerHTML = '';
       bottomBanner.appendChild(btn);
-      return;
     }
-
-    // Test & Result: match .bottom-bar-btn 40x40 square neutral style at right corner of #bottom-ad-banner
-    btn.style.cssText = [
-      'position:absolute',
-      'right:10px',
-      'top:50%',
-      'transform:translateY(-50%)',
-      'pointer-events:auto',
-      'width:40px',
-      'height:40px',
-      'border-radius:8px',
-      'background:rgba(255,255,255,0.05)',
-      'border:1px solid rgba(255,255,255,0.15)',
-      'color:#94a3b8',
-      'display:flex',
-      'align-items:center',
-      'justify-content:center',
-      'cursor:pointer',
-      'padding:0',
-      'transition:all 0.2s ease'
-    ].join(';');
-    bottomBanner.appendChild(btn);
   };
 
   if (document.readyState === 'loading') {

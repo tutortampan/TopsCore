@@ -35,7 +35,7 @@ const MODULE_FILES = [
 ];
 
 export function buildCoreCssMin() {
-  const coreFiles = ['style.css', 'dashboard.css', 'result.css', 'test.css', 'auth.css'];
+  const coreFiles = ['style.css', 'dashboard.css', 'result.css', 'test.css', 'auth.css', 'tutor.css', 'conversation.css', 'components/avatars.css'];
   for (const file of coreFiles) {
     const srcPath = path.join(ROOT_DIR, 'css', file);
     const minPath = path.join(ROOT_DIR, 'css', file.replace('.css', '.min.css'));

@@ -1,7 +1,8 @@
 // TOPS CORE Centralized Test System Admin Results UI
 import {
   adminFetchAll,
-  renderSmartStudentName
+  renderSmartStudentName,
+  ensureXlsxLoaded
 } from '../api.js?v=20261125_v688';
 import { showToast, getGrade } from '../app.js?v=20261106_v160';
 import { openStudentProfile } from './student-management.js?v=20261106_v160';
@@ -293,9 +294,12 @@ export async function renderResults(area) {
   renderTable();
 
   // Export Gradebook (.xlsx) handler
-  document.getElementById('export-gradebook-btn')?.addEventListener('click', () => {
-    if (typeof XLSX === 'undefined') {
-      showToast('SheetJS library (XLSX) is not loaded.', 'error');
+  document.getElementById('export-gradebook-btn')?.addEventListener('click', async () => {
+    let XLSX;
+    try {
+      XLSX = await ensureXlsxLoaded();
+    } catch (err) {
+      showToast(err?.message || 'SheetJS library (XLSX) failed to load.', 'error');
       return;
     }
     const rowsToExport = currentDeduplicatedResults && currentDeduplicatedResults.length > 0 ? currentDeduplicatedResults : allData;

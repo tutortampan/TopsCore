@@ -738,6 +738,17 @@ export class DataGrid {
       this.autoFitColumns(false);
     }
 
+    // Batch style reads before writes to avoid per-<th> forced synchronous reflow on large tables
+    const staticGridThs = [];
+    ths.forEach((th) => {
+      if (th.closest('.datagrid-super-header-row') && !th.classList.contains('datagrid-rowspan-2-header')) return;
+      if (th.querySelector('.col-resize-handle')) return;
+      if (getComputedStyle(th).position === 'static') {
+        staticGridThs.push(th);
+      }
+    });
+    staticGridThs.forEach((th) => { th.style.position = 'relative'; });
+
     // Attach resize handles to each header th
     ths.forEach((th, thIdx) => {
       // Skip super-headers that span multiple columns (allow rowspan=2 standalone headers)
@@ -745,11 +756,6 @@ export class DataGrid {
 
       // Skip existing handles
       if (th.querySelector('.col-resize-handle')) return;
-
-      // Keep th positioning for the handle
-      if (getComputedStyle(th).position === 'static') {
-        th.style.position = 'relative';
-      }
 
       const handle = document.createElement('div');
       handle.className = 'col-resize-handle';
@@ -1202,6 +1208,15 @@ export function initColumnResize(tableElement, storageKey) {
   const key = storageKey || `topscore_col_widths_${tableElement.id || 'custom_table'}`;
   let savedWidths = {};
   try { savedWidths = JSON.parse(localStorage.getItem(key) || '{}'); } catch(e) {}
+  // Batch style reads before writes to avoid per-<th> forced synchronous reflow
+  const staticThs = [];
+  ths.forEach((th) => {
+    if (!th.querySelector('.col-resize-handle') && getComputedStyle(th).position === 'static') {
+      staticThs.push(th);
+    }
+  });
+  staticThs.forEach((th) => { th.style.position = 'relative'; });
+
   ths.forEach((th, idx) => {
     if (savedWidths[idx]) {
       th.style.width = savedWidths[idx] + 'px';
@@ -1212,7 +1227,6 @@ export function initColumnResize(tableElement, storageKey) {
       }
     }
     if (th.querySelector('.col-resize-handle')) return;
-    if (getComputedStyle(th).position === 'static') th.style.position = 'relative';
     const handle = document.createElement('div');
     handle.className = 'col-resize-handle';
     handle.title = 'Drag to resize column. Double-click to auto-size.';

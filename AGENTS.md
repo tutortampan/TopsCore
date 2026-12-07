@@ -34,7 +34,7 @@ When sources conflict:
 - **Mandatory Build Date / SW Version Bump on Commit (STRICT)**: Setiap kali ada pembaruan/perubahan kode frontend (`*.html`, `css/*`, `js/*`, `manifest.json`) dan pengguna memerintahkan `git commit` atau deploy, agen WAJIB menaikkan (`bump`) `BUILD_DATE` di `sw.js` dan `SW_VERSION` di `js/pwa.js` secara sinkron (format `YYYYMMDD_vNNN`) sebelum commit dijalankan agar seluruh perangkat siswa otomatis memperbarui cache.
 - **Strict UTF-8 & No PowerShell File Manipulation**: All file operations MUST use native tools (`edit_file`, `write_file`) or Node.js (`fs.*FileSync`). PowerShell cmdlets (`Set-Content`, `Get-Content`, `-replace`) are forbidden.
 - **Windows CLI Standard**: Always invoke `npm.cmd run <script>` or direct `node scripts/<script>` with `WaitMsBeforeAsync: 8000–10000`.
-- **Minimal Supabase Footprint & Quota Minimization Priority (STRICT)**: Setiap perancangan fitur, perubahan alur kerja, kueri database, dan sinkronisasi data WAJIB mengutamakan peminimalisiran penggunaan kuota Supabase (Egress Bandwidth, Database Requests/Operations, dan Storage) semaksimal dan seekstrem mungkin pada ambang batas teknis yang memungkinkan. Dilarang polling kolom blob/payload besar dalam interval; utamakan client-side caching & in-memory buffering.
+- **Minimal Supabase Footprint & Performance Priority (STRICT)**: Wajib meminimalkan kuota Supabase dan menjaga performa frontend tetap instan sesuai protokol `§0.1.1` dan `§0.1.2`.
 
 ### 0.1.1 Strict Zero-Egress & Supabase Quota Protection Protocol (CRITICAL)
 Setiap agen WAJIB mematuhi dan memverifikasi 6 larangan mutlak berikut sebelum menyelesaikan perubahan kode apa pun:
@@ -45,12 +45,17 @@ Setiap agen WAJIB mematuhi dan memverifikasi 6 larangan mutlak berikut sebelum m
 5. **No `select('*')` on `site_settings` & Heavy Tables**: Kueri ke `site_settings` wajib memilih `key, value` secara eksplisit (dan mengecualikan key blob/legacy jika ada). Kolom `photo_url` dilarang ditarik dalam kueri list massal jika tidak dirender (seperti `tutor_profiles` di Tutor Desk).
 6. **Mandatory Egress Self-Audit Before Commit**: Sebelum melaporkan selesai atau menjalankan commit pada fitur yang menyentuh kueri Supabase, agen WAJIB memeriksa bahwa tidak ada `setInterval`, `focus`/`visibilitychange` refetch, `.channel().subscribe()`, atau `select('*')` baru yang melanggar protokol ini.
 
-## 0.2 Aturan Penerapan di Setiap Perintah (Standing Operational Discipline: Cepat, Cermat, Tepat, dan Akurat)
-Setiap instruksi dan perintah dari pengguna WAJIB dieksekusi dengan 4 pilar kedisiplinan mutlak:
-1. **Cepat (Fast & Direct)**: Eksekusi langsung ke sasaran tanpa penundaan bertele-tele (zero ceremonial overhead). Gunakan tes cepat (`npm.cmd run test:fast`, `npm.cmd run test:table`) dan hindari proses lambat/unbounded grep.
-2. **Cermat (Meticulous & Comprehensive)**: Periksa seluruh dampak sistemik dan keterkaitan file (CSS, JS, template HTML, database/API) sebelum dan sesudah perubahan. Pastikan tidak ada detail atau edge case yang terlewat.
-3. **Tepat (Precise & Aligned)**: Penuhi kehendak pengguna secara persis sesuai konteks, tanpa asumsi liar, tanpa salah sasaran, dan taat 100% pada SSOT serta hierarki aturan.
-4. **Akurat (Accurate & Verified)**: Seluruh sintaks, formula perhitungan, pembulatan, token warna, dan layout wajib 100% valid dan lolos verifikasi pengujian otomatis (Zero Regressions, 100% Green).
+### 0.1.2 Strict Frontend Performance & Anti-Bloat Invariants (CRITICAL — per DECISION-098)
+Setiap pengembangan fitur baru maupun pembaruan kode WAJIB mematuhi 6 invarian kecepatan & efisiensi berikut:
+1. **Zero Forced Synchronous Layout Reflows**: DILARANG membaca metrik layout (`scrollWidth`, `clientWidth`, `getBoundingClientRect`, `getComputedStyle`) di dalam loop penulisan DOM (`innerHTML`, `style.*`, `appendChild`). Gunakan batched read-first -> write-after (`datagrid.js`), atau pengukuran teks via offscreen `<canvas>` (`autoFitStudentNames` di `js/api.js`).
+2. **Supabase-First Non-Blocking Rendering**: Halaman operasional harian (terutama Gradebook, Daftar Siswa, & Kehadiran) DILARANG `await` ke `/functions/v1/sync-sheets` sebelum render pertama. Selalu render seketika dari Supabase (`student_academic_assessments`, `attempts`, `session_attendance`), lalu jalankan sinkronisasi Google Sheets di background.
+3. **Tab-Switch Snapshot & Scoped Query Caching**: Perpindahan sub-tab di dalam tampilan yang sama (`renderClassHub` / `_switchClassHubTab`) WAJIB menggunakan snapshot in-memory (`window._classHubCache`) dan hanya me-invalidate via `clearAdminCache()` saat ada perubahan data. Query `renderClassHub` wajib di-scope per `class_id` (`tests`), dilewati untuk kelas non-Vocabulary (`vocabulary_vault`) serta di-filter `target_level` saat Vocabulary, menyamakan string `select` tabel master (`programs`, `batches`, `students`) dengan sidebar, dan menggunakan cache in-memory `fetchClassTestSettings(classId)`.
+4. **Mandatory `.min.css`, Preload & Lazy Heavy Vendors**: Seluruh halaman HTML WAJIB memuat stylesheet `.min.css` hasil `npm.cmd run build:css`, mem-preload `./js/vendor/supabase.js`, serta dilarang memuat library ekspor besar (>500 KB seperti `html2pdf.bundle.min.js`) secara eager di `<head>`/`room.html` — muat hanya saat tombol ekspor diklik.
+5. **Service Worker `Stale-While-Revalidate` & Precache Sync**: `sw.js` WAJIB melayani `.js`/`.css` via `Stale-While-Revalidate` (bukan `no-cache` blocking) dan daftar `ASSETS_TO_CACHE` hanya boleh mencantumkan `.min.css` yang benar-benar dipakai halaman.
+6. **Filtered `MutationObserver` & Throttled Canvas Loops**: `MutationObserver` pada `document.body` wajib memfilter mutasi relevan (`TABLE`/`TBODY`/`TR`/`.smart-student-name`) agar tidak memicu reflow global pada perubahan teks/tooltip; animasi `<canvas>` latar wajib menghormati `prefers-reduced-motion` dan berhenti saat `document.hidden`.
+
+## 0.2 Standing Operational Discipline (Default Wajib Setiap Pengerjaan)
+- **Cepat, Cermat, Tepat, Akurat, Hati-Hati, Presisi, Teliti & Zero Unsolicited Action**: Setiap instruksi WAJIB dieksekusi langsung ke sasaran dengan memeriksa dampak lintas file/dependensi secara teliti, presisi sesuai konteks & SSOT, terverifikasi 100% lolos tes otomatis, serta **dilarang keras membuat, menyentuh, mengubah, atau menghapus file, kode, fungsi, UI, konfigurasi, maupun data apa pun di luar batas perintah eksplisit pengguna**.
 
 ### 0.2.1 Protokol Audit Tangkapan Layar (Visual Screenshot Invariant Audit Protocol & `/check-ui`)
 Setiap kali pengguna mengunggah tangkapan layar (screenshot) atau memanggil perintah shortcut `/check-ui` / `/audit-ui` / `cek pelanggaran`, agen WAJIB secara proaktif melakukan audit visual menyeluruh berdasarkan 7 pilar SSOT di [`.agents/rules/ui-invariants.md` §1.7](file:///.agents/rules/ui-invariants.md#17-protokol-audit-tangkapan-layar--visual-invariant-audit-7-pillars-ssot) (Strict 10px Gap & 4-Way Panel Perimeter, 10px Card Padding, Dual-Scale Typography, Punctuation & Zero-Truncation, Color SSOT, 100% English, dan Zero Clutter) dan mengeksekusi skill `ui-spatial-checker`. **Auto-Fix UI Violations (Standing Mandate)**: Apabila ditemukan pelanggaran UI pada tangkapan layar atau halaman yang diperiksa, agen **WAJIB langsung memperbaiki pelanggaran UI tersebut saat itu juga** dan memverifikasinya dengan `npm.cmd run check:ui` (kecuali jika pengguna secara eksplisit hanya meminta daftar audit tanpa perubahan).
@@ -98,13 +103,6 @@ Seluruh tabel di dalam sistem TopsCore (Admin, Tutor Desk, Student Portal, dan G
 
 ### 0.2.8 Priority Student Name Column & Smart Abbreviation Floor Invariant
 Setiap tabel yang memuat kolom nama siswa (`STUDENT NAME` / `.col-name`) **WAJIB memprioritaskan lebar kolom nama siswa** saat rendering maupun auto-resizing (`autoSizeTableColumns`). Kolom nama siswa hanya boleh dipersempit seminimal mungkin jika ruang benar-benar tidak mencukupi, dengan **batas penyempitan maksimal (`min-width` floor)** sebesar lebar **nama terpanjang setelah disingkat sesuai aturan baku** (`formatMatrixStudentName`: gelar awal, nama tengah, nama depan, nama belakang disingkat sesuai urutan prioritas, sedangkan **nama panggilan / minimal 1 kata penuh tidak boleh terpotong atau tersingkatkan**). Spesifikasi lengkap: [`.agents/rules/ui-invariants.md` §2.8.2](file:///.agents/rules/ui-invariants.md#282-priority-student-name-column--minimum-resize-floor-invariant-zero-name-clipping-ssot).
-
-## 0.3 Larangan Mutlak Tindakan Liar / Tanpa Permintaan (Strict Zero Unsolicited Action Invariant)
-Sistem dan AI coding agent MUTLAK DILARANG berinisiatif di luar batas perintah (detail operasional di [`.agents/rules/agent-workflow.md` §2.2](file:///.agents/rules/agent-workflow.md#22-strict-zero-unsolicited-action-invariant-no-unrequested-generation-modification-or-deletion)):
-1. **Dilarang Men-generate / Membuat (No Unsolicited Generation/Creation)**: Tidak boleh membuat file baru, folder baru, modul baru, aset, atau fitur tambahan apa pun yang TIDAK secara eksplisit diminta oleh pengguna.
-2. **Dilarang Merubah (No Unsolicited Modification)**: Tidak boleh menyentuh, mengutak-atik, merombak layout/styling, atau mengubah logika/fungsi di luar cakupan file dan instruksi spesifik yang diberikan.
-3. **Dilarang Membuang / Menghapus (No Unsolicited Deletion)**: Tidak boleh menghapus file, fungsi, komponen antarmuka, konfigurasi, atau data yang ada tanpa instruksi eksplisit atau izin tertulis dari pengguna.
-4. **Fokus Bedah Sasaran (Surgical Scope Only)**: Setiap tugas harus diselesaikan secara presisi pada akar masalah yang diminta tanpa efek samping liar (*zero unintended side effects*).
 
 ---
 
@@ -611,11 +609,11 @@ All table columns, labels, titles, and metrics must display 100% in full without
 ## 2.25 In-Browser Photo & Avatar Processing (Zero Supabase Storage Egress)
 - All photos and avatars are processed strictly **client-side (browser)** via Canvas compression or SVG data URIs, never stored as raw uncompressed image files in Supabase Storage.
 
-## 2.26 Minimal Supabase Footprint & Extreme Egress Minimization Priority (SSOT)
-- **Extreme Minimization Priority**: Setiap perancangan fitur, arsitektur, dan perubahan alur kerja WAJIB mengutamakan peminimalisiran kuota Supabase (Egress Bandwidth, Database Requests/Operations, dan Storage) semaksimal dan seekstrem mungkin pada ambang batas teknis yang memungkinkan.
-- **Strict Polling & Wire Transfer Guard**: Dilarang melakukan polling interval terhadap kolom besar (seperti `payload`, `snapshots`, atau array besar). Polling real-time/live WAJIB hanya men-select kolom skalar minimal (`id`, `status`, `expires_at`, `score`). Batas transfer maksimal 2–5 KB per siklus polling.
-- **Client-Side Compute & Buffer First**: Jawaban ujian dan interaksi siswa wajib dibuffer di browser (`localStorage`/`sessionStorage`) dengan zero database spam. Sinkronisasi dilakukan secara batch atau final submit.
-- **Lean Live Monitor**: Hilangkan fitur live monitoring yang membebani database (seperti polling berkala tabel jawaban/snapshots detail). Jika fitur live view siswa dirasa memberatkan kuota atau performa, fiturnya disederhanakan murni ke status attempt skalar (Online / In Progress / Finished / Expel).
+## 2.26 Client-Side Buffering & Lean Live Monitor (Supplement to §0.1.1 & §0.1.2)
+- Aturan kuota Supabase dan performa frontend terpusat di **`§0.1.1` (Zero-Egress)** dan **`§0.1.2` (Frontend Performance & Anti-Bloat)**. Aturan tambahan khusus alur ujian & monitor:
+- **Strict Polling & Wire Transfer Guard**: Polling status live (bila ada) hanya boleh men-select kolom skalar minimal (`id`, `status`, `expires_at`, `score`), batas 2–5 KB/siklus, tanpa kolom `payload`/`snapshots`.
+- **Client-Side Compute & Buffer First**: Jawaban ujian dan interaksi siswa wajib dibuffer di browser (`localStorage`/`sessionStorage`) dengan zero database spam; sinkronisasi dilakukan saat submit.
+- **Lean Live Monitor**: Disederhanakan ke status attempt skalar (Online / In Progress / Finished / Expel).
 
 ## 2.27 Authoritative Entity Status & Type Standards (SSOT)
 - **Student Status (`students.program_status` / `is_active`)**: Strictly **`ACTIVE`**, **`HOLD`**, **`ALUMNI`**, and **`INACTIVE`**. Legacy `graduated` and `completed` terms are eradicated and consolidated into `ALUMNI`. `HOLD` represents students paused or not advancing with their batch, serving as a dedicated roster target for batch transfers.
@@ -729,7 +727,7 @@ Every change must be executed atomically:
 4. Update `docs/CURRENT_STATE.md` and `docs/CHANGELOG.md`.
 
 ## 5.2 Do Not Do These Things
-- DO NOT generate, create, modify, or delete any files, code, UI components, configs, or features that were NOT explicitly requested by the user (Strict Zero Unsolicited Action Invariant per §0.3).
+- DO NOT generate, create, modify, or delete any files, code, UI components, configs, or features that were NOT explicitly requested by the user (Strict Zero Unsolicited Action Invariant per §0.2).
 - DO NOT bypass RLS or write plaintext PINs/passwords.
 - DO NOT invent business Student IDs.
 - DO NOT create Test Version entities.

@@ -2279,7 +2279,7 @@ div#class-tests-grid,
 .tac-pacing-table th,
 .modal-box table th,
 .modal-body table th {
-  padding: 4px 8px !important;
+  padding: 0 10px !important;
   font-size: 12px !important;
   font-weight: var(--fw-strong) !important;
   letter-spacing: 0.04em !important;
@@ -2287,7 +2287,7 @@ div#class-tests-grid,
   color: #ffffff !important;
   background: #0f172a !important;
   border-bottom: 2px solid rgba(255, 255, 255, 0.28) !important;
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.08) !important;
+  box-shadow: none !important;
   border-right: 1px solid rgba(255, 255, 255, 0.12) !important;
   border-top: none !important;
   border-left: none !important;
@@ -2459,8 +2459,11 @@ th.sub-hdr:not(:last-child):not(.super-hdr-divider):not(.col-test-theme-grade):n
 .table-sm.w-100 td,
 #vault-table td,
 .dossier-table td {
-  padding: 8px 8px !important;
+  padding: 0 10px !important;
+  height: 40px !important;
+  min-height: 40px !important;
   font-size: 12px !important;
+  line-height: 20px !important;
   font-weight: var(--fw-body);
   color: #ffffff;
   border-bottom: 1px solid rgba(255, 255, 255, 0.05) !important;
@@ -2481,10 +2484,10 @@ th.sub-hdr:not(:last-child):not(.super-hdr-divider):not(.col-test-theme-grade):n
   white-space: normal !important;
   overflow: visible !important;
   text-overflow: clip !important;
-  line-height: 1.35 !important;
-  padding: 6px 8px !important;
+  line-height: 20px !important;
+  padding: 10px 10px !important;
   height: auto !important;
-  min-height: 30px !important;
+  min-height: 40px !important;
   word-break: break-word;
 }
 
@@ -3628,7 +3631,7 @@ th.super-hdr-exam {
   top: 30px !important;
   z-index: 18 !important;
   background: #1e293b !important;
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.1) !important;
+  box-shadow: none !important;
 }
 
 /* Student Details Columns on the Left - Proportional Dynamic Column Allocation */
@@ -3637,7 +3640,7 @@ th.super-hdr-exam {
   position: sticky !important;
   top: 30px !important;
   z-index: 32 !important;
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.1) !important;
+  box-shadow: none !important;
 }
 
 #class-attendance-grid tbody td.col-sticky {
@@ -5244,13 +5247,9 @@ body:not(.global-edit-mode-on):not(.class-manual-edit-on) #admin-console .datagr
   border-bottom: none !important;
 }
 
-/* Universal Spanning Header & Sticky Column Left Border Guarantee */
-.datagrid-thead tr.datagrid-super-header-row th.datagrid-rowspan-2-header:last-child,
-.datagrid-thead tr.datagrid-super-header-row th[rowspan="2"]:last-child,
+/* Universal Spanning Header & Sticky Column Left Border Guarantee (avoid double vertical border when preceding col has border-right) */
 .datagrid-table th.col-sticky-right,
-.datagrid-table td.col-sticky-right,
-#student-grid-container table th.datagrid-rowspan-2-header,
-#student-grid-container table th[rowspan="2"] {
+.datagrid-table td.col-sticky-right {
   border-left: 2px solid var(--admin-border-divider, rgba(255, 255, 255, 0.22)) !important;
 }
 
@@ -5588,7 +5587,7 @@ body.global-edit-mode-on .input-matrix-task-progress,
 body.global-edit-mode-on .student-inline-score-input {
   font-family: var(--fm-font-sans) !important;
   font-size: 12px !important;
-  font-weight: var(--fw-strong) !important;
+  font-weight: var(--fw-body) !important;
   text-transform: none !important;
   text-align: center !important;
 }
@@ -5606,11 +5605,15 @@ body.global-edit-mode-on .student-inline-score-input {
 body.global-edit-mode-on .student-inline-pin-input {
   font-family: var(--fm-font-sans, 'Inter', sans-serif) !important;
   letter-spacing: 0.08em !important;
-  color: #38bdf8 !important;
+  color: #ffffff !important;
   text-align: center !important;
 }
 
 /* Edit Mode Alignment Parity: preserve Left/Right column alignment on inline inputs/selects */
+body.global-edit-mode-on #admin-console table td.text-left input,
+body.global-edit-mode-on #admin-console table td.text-left select,
+body.global-edit-mode-on #admin-console table td.col-wrap input,
+body.global-edit-mode-on #admin-console table td.col-wrap select,
 body.global-edit-mode-on td.text-left input,
 body.global-edit-mode-on td.text-left select,
 body.global-edit-mode-on td.col-wrap input,
@@ -5619,15 +5622,21 @@ body.global-edit-mode-on td[style*="text-align:left"] input,
 body.global-edit-mode-on td[style*="text-align: left"] input,
 body.global-edit-mode-on td[style*="text-align:left"] select,
 body.global-edit-mode-on td[style*="text-align: left"] select,
+body.global-edit-mode-on #admin-console .student-inline-input[data-field="name"],
+body.global-edit-mode-on #admin-console .student-inline-input[data-field="birthplace"],
 body.global-edit-mode-on .student-inline-input[data-field="name"],
 body.global-edit-mode-on .student-inline-input[data-field="birthplace"] {
   text-align: left !important;
+  text-align-last: left !important;
 }
+body.global-edit-mode-on #admin-console table td.text-right input,
+body.global-edit-mode-on #admin-console table td.text-right select,
 body.global-edit-mode-on td.text-right input,
 body.global-edit-mode-on td.text-right select,
 body.global-edit-mode-on td[style*="text-align:right"] input,
 body.global-edit-mode-on td[style*="text-align: right"] input {
   text-align: right !important;
+  text-align-last: right !important;
 }
 
 /* ============================================================
@@ -6853,7 +6862,6 @@ body.global-edit-mode-on .vault-edit-wrapper {
   display: flex !important;
 }
 body.global-edit-mode-on td.editable-cell {
-  padding: 2px 3px !important;
   background: rgba(255, 255, 255, 0.02) !important;
 }
 
@@ -6865,21 +6873,25 @@ body.global-edit-mode-on col.edit-mode-only {
   display: table-column !important;
 }
 
-/* Explicit Override of Capsule Styling for Vocab Vault: Pure Flat White Grid */
+/* Explicit Override of Capsule Styling for Vocab Vault: Pure Flat Borderless Inline Input */
 body.global-edit-mode-on #vault-table td input,
 body.global-edit-mode-on #vault-table td select,
 body.global-edit-mode-on #theme-manager-flat-table td input,
 body.global-edit-mode-on #theme-manager-flat-table td select,
 body.global-edit-mode-on .vault-edit-input {
   border-radius: 0px !important; /* NO CAPSULE */
-  border: 1px solid rgba(255, 255, 255, 0.5) !important; /* WHITE GRID BORDER */
-  background: #0f172a !important;
+  border: none !important; /* Border owned by td to prevent double lines */
+  background: transparent !important;
   color: #ffffff !important;
   font-size: 12px !important;
-  line-height: 1.4 !important;
-  height: 30px !important;
-  padding: 2px 6px !important;
+  line-height: 20px !important;
+  height: 20px !important;
+  min-height: 20px !important;
+  padding: 0 !important;
+  margin: 0 !important;
   width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
   box-sizing: border-box !important;
   outline: none !important;
   font-family: inherit !important;
@@ -9990,12 +10002,31 @@ body.class-manual-edit-on .input-matrix-task-progress {
   font-family: var(--fm-font-sans) !important;
   font-size: 12px !important;
   font-weight: var(--fw-body) !important;
-  padding: 2px 6px !important;
+  padding: 0 !important;
+  margin: 0 !important;
   width: 100% !important;
-  height: 100% !important;
-  min-height: 30px !important;
-  line-height: 1.2 !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  height: 20px !important;
+  min-height: 20px !important;
+  line-height: 20px !important;
   box-sizing: border-box !important;
+}
+
+body.global-edit-mode-on table td input[type="number"],
+body.global-edit-mode-on .table-wrap td input[type="number"],
+body.global-edit-mode-on .datagrid-table td input[type="number"] {
+  -moz-appearance: textfield !important;
+  appearance: textfield !important;
+}
+body.global-edit-mode-on table td input[type="number"]::-webkit-outer-spin-button,
+body.global-edit-mode-on table td input[type="number"]::-webkit-inner-spin-button,
+body.global-edit-mode-on .table-wrap td input[type="number"]::-webkit-outer-spin-button,
+body.global-edit-mode-on .table-wrap td input[type="number"]::-webkit-inner-spin-button,
+body.global-edit-mode-on .datagrid-table td input[type="number"]::-webkit-outer-spin-button,
+body.global-edit-mode-on .datagrid-table td input[type="number"]::-webkit-inner-spin-button {
+  -webkit-appearance: none !important;
+  margin: 0 !important;
 }
 
 body.global-edit-mode-on .student-inline-input,
@@ -10005,7 +10036,7 @@ body.global-edit-mode-on .student-inline-select {
 body.global-edit-mode-on .student-inline-pin-input {
   font-family: var(--fm-font-sans, 'Inter', sans-serif) !important;
   letter-spacing: 0.08em !important;
-  color: #38bdf8 !important;
+  color: #ffffff !important;
   text-align: center !important;
 }
 body:not(.global-edit-mode-on) .student-inline-input,
@@ -10156,9 +10187,13 @@ body.global-edit-mode-on .admin-standard-table td select {
   border-radius: 0 !important;
   border: none !important;
   background: transparent !important;
-  height: 30px !important;
+  height: auto !important;
+  min-height: 0 !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
   font-size: 12px !important;
-  padding: 2px 6px !important;
+  padding: 0 !important;
+  margin: 0 !important;
   box-shadow: none !important;
 }
 
@@ -10234,6 +10269,21 @@ body.global-edit-mode-on .table-wrap table td:last-child,
 body.global-edit-mode-on .datagrid-table th:last-child,
 body.global-edit-mode-on .datagrid-table td:last-child {
   border-right: 1px solid rgba(255, 255, 255, 0.45) !important;
+}
+
+body.global-edit-mode-on table th.super-hdr-divider,
+body.global-edit-mode-on table td.super-hdr-divider,
+body.global-edit-mode-on .table-wrap table th.super-hdr-divider,
+body.global-edit-mode-on .table-wrap table td.super-hdr-divider,
+body.global-edit-mode-on .datagrid-table th.super-hdr-divider,
+body.global-edit-mode-on .datagrid-table td.super-hdr-divider {
+  border-right: 2px solid rgba(255, 255, 255, 0.55) !important;
+}
+
+body.global-edit-mode-on table:has(tfoot:not(:empty)) tbody tr:last-child td,
+body.global-edit-mode-on .table-wrap table:has(tfoot:not(:empty)) tbody tr:last-child td,
+body.global-edit-mode-on .datagrid-table:has(tfoot:not(:empty)) tbody tr:last-child td {
+  border-bottom: none !important;
 }
 
 body.global-edit-mode-on table td:focus-within,
@@ -11950,24 +12000,38 @@ body.admin-body .table-wrap td input {
   outline: none !important;
   box-shadow: none !important;
   border-radius: 0 !important;
-  padding: 0 4px !important;
-  height: 100% !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  height: 20px !important;
+  min-height: 20px !important;
+  line-height: 20px !important;
   width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
   font-size: 12px !important;
   font-family: 'Inter', sans-serif !important;
-  color: inherit !important;
+  color: #ffffff !important;
   box-sizing: border-box !important;
 }
 
-/* Edit Mode Excel Gridlines (0.50 Opacity SSOT) */
+body.admin-body[data-theme="light"] .dashboard-academic-table td select,
+body.admin-body[data-theme="light"] .dashboard-academic-table td input,
+body.admin-body[data-theme="light"] .datagrid-table td select,
+body.admin-body[data-theme="light"] .datagrid-table td input,
+body.admin-body[data-theme="light"] .table-wrap td select,
+body.admin-body[data-theme="light"] .table-wrap td input {
+  color: #0f172a !important;
+}
+
+/* Edit Mode Excel Gridlines (Exact 1px internal / 2px perimeter & divider width parity with Read Mode) */
 body.admin-body.global-edit-mode-on .dashboard-academic-table th,
 body.admin-body.global-edit-mode-on .dashboard-academic-table td,
 body.admin-body.global-edit-mode-on .datagrid-table th,
 body.admin-body.global-edit-mode-on .datagrid-table td,
 body.admin-body.global-edit-mode-on .table-wrap th,
 body.admin-body.global-edit-mode-on .table-wrap td {
-  border-right: 1px solid var(--admin-border-active) !important;
-  border-bottom: 1px solid var(--admin-border-active) !important;
+  border-right: 1px solid rgba(255, 255, 255, 0.45) !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.45) !important;
 }
 
 body.admin-body.global-edit-mode-on .dashboard-academic-table th:first-child,
@@ -11976,13 +12040,84 @@ body.admin-body.global-edit-mode-on .datagrid-table th:first-child,
 body.admin-body.global-edit-mode-on .datagrid-table td:first-child,
 body.admin-body.global-edit-mode-on .table-wrap th:first-child,
 body.admin-body.global-edit-mode-on .table-wrap td:first-child {
-  border-left: 1px solid var(--admin-border-active) !important;
+  border-left: 2px solid rgba(255, 255, 255, 0.55) !important;
+}
+
+body.admin-body.global-edit-mode-on #admin-console table th:last-child,
+body.admin-body.global-edit-mode-on #admin-console table td:last-child,
+body.admin-body.global-edit-mode-on #admin-console table th.super-hdr,
+body.admin-body.global-edit-mode-on #admin-console table th.super-hdr-divider,
+body.admin-body.global-edit-mode-on #admin-console table td.super-hdr-divider,
+body.admin-body.global-edit-mode-on .dashboard-academic-table th:last-child,
+body.admin-body.global-edit-mode-on .dashboard-academic-table td:last-child,
+body.admin-body.global-edit-mode-on .datagrid-table th:last-child,
+body.admin-body.global-edit-mode-on .datagrid-table td:last-child,
+body.admin-body.global-edit-mode-on .table-wrap th:last-child,
+body.admin-body.global-edit-mode-on .table-wrap td:last-child,
+body.admin-body.global-edit-mode-on .datagrid-table th.super-hdr,
+body.admin-body.global-edit-mode-on .datagrid-table th.super-hdr-divider,
+body.admin-body.global-edit-mode-on .datagrid-table td.super-hdr-divider,
+body.admin-body.global-edit-mode-on .table-wrap th.super-hdr,
+body.admin-body.global-edit-mode-on .table-wrap th.super-hdr-divider,
+body.admin-body.global-edit-mode-on .table-wrap td.super-hdr-divider {
+  border-right: 2px solid rgba(255, 255, 255, 0.55) !important;
 }
 
 body.admin-body.global-edit-mode-on .dashboard-academic-table thead tr:first-child th,
 body.admin-body.global-edit-mode-on .datagrid-table thead tr:first-child th,
 body.admin-body.global-edit-mode-on .table-wrap thead tr:first-child th {
-  border-top: 1px solid var(--admin-border-active) !important;
+  border-top: 2px solid rgba(255, 255, 255, 0.55) !important;
+}
+
+body.admin-body.global-edit-mode-on .datagrid-thead:not(.has-super-headers) tr:last-child th,
+body.admin-body.global-edit-mode-on .datagrid-thead.has-super-headers tr:not(.datagrid-super-header-row) th,
+body.admin-body.global-edit-mode-on .datagrid-thead tr.datagrid-super-header-row th[rowspan="2"],
+body.admin-body.global-edit-mode-on .table-wrap table thead:not(.has-super-headers) tr:last-child th,
+body.admin-body.global-edit-mode-on .table-wrap table thead tr:nth-child(2) th,
+body.admin-body.global-edit-mode-on .table-wrap table thead tr:nth-child(1) th[rowspan="2"] {
+  border-bottom: 2px solid rgba(255, 255, 255, 0.55) !important;
+}
+
+body.admin-body.global-edit-mode-on .datagrid-table tfoot td,
+body.admin-body.global-edit-mode-on .datagrid-table tfoot th,
+body.admin-body.global-edit-mode-on .table-wrap table tfoot td,
+body.admin-body.global-edit-mode-on .table-wrap table tfoot th,
+body.admin-body.global-edit-mode-on .datagrid-summary-row td {
+  border-top: 2px solid rgba(255, 255, 255, 0.55) !important;
+}
+
+body.admin-body.global-edit-mode-on .datagrid-table tbody tr:last-child td,
+body.admin-body.global-edit-mode-on .datagrid-table tfoot tr:last-child td,
+body.admin-body.global-edit-mode-on .table-wrap table tbody tr:last-child td,
+body.admin-body.global-edit-mode-on .table-wrap table tfoot tr:last-child td {
+  border-bottom: 2px solid rgba(255, 255, 255, 0.55) !important;
+}
+
+body.admin-body.global-edit-mode-on .datagrid-table:has(tfoot:not(:empty)) tbody tr:last-child td,
+body.admin-body.global-edit-mode-on .table-wrap table:has(tfoot:not(:empty)) tbody tr:last-child td {
+  border-bottom: none !important;
+}
+
+body.admin-body[data-theme="light"].global-edit-mode-on .dashboard-academic-table th,
+body.admin-body[data-theme="light"].global-edit-mode-on .dashboard-academic-table td,
+body.admin-body[data-theme="light"].global-edit-mode-on .datagrid-table th,
+body.admin-body[data-theme="light"].global-edit-mode-on .datagrid-table td,
+body.admin-body[data-theme="light"].global-edit-mode-on .table-wrap th,
+body.admin-body[data-theme="light"].global-edit-mode-on .table-wrap td {
+  border-right-color: rgba(15, 23, 42, 0.35) !important;
+  border-bottom-color: rgba(15, 23, 42, 0.35) !important;
+}
+
+body.admin-body[data-theme="light"].global-edit-mode-on .datagrid-table th:first-child,
+body.admin-body[data-theme="light"].global-edit-mode-on .datagrid-table td:first-child,
+body.admin-body[data-theme="light"].global-edit-mode-on .table-wrap th:first-child,
+body.admin-body[data-theme="light"].global-edit-mode-on .table-wrap td:first-child {
+  border-left-color: rgba(15, 23, 42, 0.55) !important;
+}
+
+body.admin-body[data-theme="light"].global-edit-mode-on .datagrid-table thead tr:first-child th,
+body.admin-body[data-theme="light"].global-edit-mode-on .table-wrap thead tr:first-child th {
+  border-top-color: rgba(15, 23, 42, 0.55) !important;
 }
 
 body.admin-body.global-edit-mode-on td:focus-within {

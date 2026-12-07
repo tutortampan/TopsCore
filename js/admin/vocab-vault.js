@@ -23,6 +23,7 @@ import {
   toOrdinalLevel,
   toShortLevel,
   autoSyncClassTestsForLevel,
+  ensureXlsxLoaded,
   syncAllCurriculumTests,
   fetchThemeProgramAssignments,
   toggleThemeProgramAssignment,
@@ -925,6 +926,7 @@ function openImportModal(existingWords, topics, onSuccess, mode = 'single_words'
     showLoading('Parsing Excel...');
     try {
       const buffer = await file.arrayBuffer();
+      const XLSX = await ensureXlsxLoaded();
       const wb = XLSX.read(buffer, { type: 'array' });
       const ws = wb.Sheets[wb.SheetNames[0]];
       const raw = XLSX.utils.sheet_to_json(ws, { defval: '' });

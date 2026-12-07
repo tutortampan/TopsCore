@@ -301,7 +301,7 @@ function getSubjectSchema(subjectCode, stepLevel, passPct = 0.60) {
 /**
  * Main Renderer for Manual Academic Gradebook
  */
-export async function renderAcademicGradebook({ container, currentClass, students = [], batchMap = {}, levelMap = {}, skipInfobar = false, cbtTests = null }) {
+export async function renderAcademicGradebook({ container, currentClass, students = [], batchMap = {}, levelMap = {}, skipInfobar = false, cbtTests = null, _preloadedSheetsRows = null }) {
   if (!container || !currentClass) return;
   _activeClassId = currentClass.id;
   _cachedStudents = students;
@@ -405,9 +405,11 @@ export async function renderAcademicGradebook({ container, currentClass, student
           .eq('subject_code', sbSubjectCode)
       : Promise.resolve({ data: null });
 
-    const [sheetsRes, sbSaaRes, cbtRes] = await Promise.all([sheetsPromise, sbSaaPromise, cbtPromise]);
+    // Supabase-First Non-Blocking Render: render immediately from Supabase (~200ms);
+    // hydrate from Google Sheets in the background only if not already preloaded.
+    const [sbSaaRes, cbtRes] = await Promise.all([sbSaaPromise, cbtPromise]);
     if (!isCbtVocab) {
-      const sheetRows = Array.isArray(sheetsRes?.rows) ? sheetsRes.rows : [];
+      const sheetRows = Array.isArray(_preloadedSheetsRows) ? _preloadedSheetsRows : [];
       const sbRows = Array.isArray(sbSaaRes?.data)
         ? sbSaaRes.data.map(r => ({
             student_id: r.student_id,
@@ -425,11 +427,29 @@ export async function renderAcademicGradebook({ container, currentClass, student
         const ek = normalizeGradeSlotKey(r.exam_key);
         if (r.student_id && ek) mergedMap.set(`${r.student_id}::${ek}`, { ...r, exam_key: ek });
       });
+      const sbKeys = new Set();
       sbRows.forEach(r => {
         const ek = normalizeGradeSlotKey(r.exam_key);
-        if (r.student_id && ek) mergedMap.set(`${r.student_id}::${ek}`, { ...r, exam_key: ek });
+        if (r.student_id && ek) {
+          sbKeys.add(`${r.student_id}::${ek}`);
+          mergedMap.set(`${r.student_id}::${ek}`, { ...r, exam_key: ek });
+        }
       });
       exams = Array.from(mergedMap.values());
+
+      if (_preloadedSheetsRows === null) {
+        sheetsPromise.then(sheetsRes => {
+          const bgRows = Array.isArray(sheetsRes?.rows) ? sheetsRes.rows : [];
+          if (!bgRows.length) return;
+          const hasNewFromSheets = bgRows.some(r => {
+            const ek = normalizeGradeSlotKey(r.exam_key);
+            return r.student_id && ek && !sbKeys.has(`${r.student_id}::${ek}`);
+          });
+          if (hasNewFromSheets && document.body.contains(container) && _activeClassId === currentClass.id) {
+            renderAcademicGradebook({ container, currentClass, students, batchMap, levelMap, skipInfobar, cbtTests, _preloadedSheetsRows: bgRows });
+          }
+        }).catch(() => {});
+      }
     }
 
     // Load CBT Periodic Exams & Admin Overrides (Words+Phrases bucketed for CBT Vocab; Admin Override wins)

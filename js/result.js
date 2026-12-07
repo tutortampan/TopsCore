@@ -130,6 +130,7 @@ setTimeout(purgeExternalBadges, 2000);
     // FEATURE 1: Grade-specific background particle field
     // ═══════════════════════════════════════════════════════════
     function launchBgParticles(grade) {
+      if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
       const canvas = document.getElementById('bg-particle-canvas');
       if (!canvas) return;
       const ctx = canvas.getContext('2d');
@@ -156,34 +157,38 @@ setTimeout(purgeExternalBadges, 2000);
       };
       const colors = palettes[grade] || palettes.B;
 
-      const particles = Array.from({ length: 28 }, () => ({
+      const particles = Array.from({ length: 18 }, () => ({
         x: Math.random() * canvas.width,
         y: Math.random() * canvas.height,
         r: Math.random() * 2.5 + 0.5,
-        vx: (Math.random() - 0.5) * 0.25,
-        vy: (Math.random() - 0.5) * 0.25,
+        vx: (Math.random() - 0.5) * 0.35,
+        vy: (Math.random() - 0.5) * 0.35,
         color: colors[Math.floor(Math.random() * colors.length)],
         opacity: Math.random() * 0.5 + 0.2,
       }));
 
       let running = true;
+      let frameSkip = false;
       function draw() {
         if (!running) return;
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-        particles.forEach(p => {
-          p.x += p.vx;
-          p.y += p.vy;
-          if (p.x < 0) p.x = canvas.width;
-          if (p.x > canvas.width) p.x = 0;
-          if (p.y < 0) p.y = canvas.height;
-          if (p.y > canvas.height) p.y = 0;
-          ctx.beginPath();
-          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-          ctx.fillStyle = p.color;
-          ctx.globalAlpha = p.opacity;
-          ctx.fill();
+        frameSkip = !frameSkip;
+        if (!document.hidden && !frameSkip) {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          particles.forEach(p => {
+            p.x += p.vx;
+            p.y += p.vy;
+            if (p.x < 0) p.x = canvas.width;
+            if (p.x > canvas.width) p.x = 0;
+            if (p.y < 0) p.y = canvas.height;
+            if (p.y > canvas.height) p.y = 0;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+            ctx.fillStyle = p.color;
+            ctx.globalAlpha = p.opacity;
+            ctx.fill();
+          });
           ctx.globalAlpha = 1;
-        });
+        }
         requestAnimationFrame(draw);
       }
       draw();
@@ -1896,12 +1901,15 @@ setTimeout(purgeExternalBadges, 2000);
             if (typeof obj?.score === 'number') return Math.max(0, Math.min(5, Math.round(obj.score / 20)));
             return Math.max(0, Math.min(5, Math.round((Number(fallbackPct) || 0) / 20)));
           };
+          const hasBrownTaskSchema = Boolean(p.fluency_pronunciation || p.task);
           const fLvl = toLvl(p.fluency || p.narrative);
           const prLvl = toLvl(p.pronunciation);
+          const fpLvl = toLvl(p.fluency_pronunciation || p.fluency || p.narrative);
           const vLvl = toLvl(p.vocabulary);
           const gLvl = toLvl(p.grammar);
           const cLvl = toLvl(p.comprehension || p.relevance);
-          const rTotal = Number(evalObj?.rubric_total ?? (fLvl + prLvl + vLvl + gLvl + cLvl));
+          const tLvl = toLvl(p.task);
+          const rTotal = Number(evalObj?.rubric_total ?? (hasBrownTaskSchema ? (fpLvl + cLvl + gLvl + vLvl + tLvl) : (fLvl + prLvl + vLvl + gLvl + cLvl)));
           const rAvg = Number(evalObj?.rubric_average ?? (rTotal / 5)).toFixed(1);
 
           const rubricLevelColor = (lvl) => {
@@ -1918,14 +1926,23 @@ setTimeout(purgeExternalBadges, 2000);
             : totalPct >= 40 ? 'var(--grade-d)'
             : 'var(--grade-e)';
 
-          const rubricRows = [
-            { lbl: 'FLUENCY', val: `${fLvl} / 5`, color: rubricLevelColor(fLvl) },
-            { lbl: 'PRONUNCIATION', val: `${prLvl} / 5`, color: rubricLevelColor(prLvl) },
-            { lbl: 'VOCABULARY', val: `${vLvl} / 5`, color: rubricLevelColor(vLvl) },
-            { lbl: 'GRAMMAR', val: `${gLvl} / 5`, color: rubricLevelColor(gLvl) },
-            { lbl: 'COMPREHENSION', val: `${cLvl} / 5`, color: rubricLevelColor(cLvl) },
-            { lbl: 'RUBRIC TOTAL', val: `${rTotal} / 25 (${rAvg}/5)`, color: totalColor }
-          ];
+          const rubricRows = hasBrownTaskSchema
+            ? [
+                { lbl: 'FLUENCY & FLOW', val: `${fpLvl} / 5`, color: rubricLevelColor(fpLvl) },
+                { lbl: 'COMPREHENSION', val: `${cLvl} / 5`, color: rubricLevelColor(cLvl) },
+                { lbl: 'GRAMMAR & STRUCT.', val: `${gLvl} / 5`, color: rubricLevelColor(gLvl) },
+                { lbl: 'VOCABULARY & EXP.', val: `${vLvl} / 5`, color: rubricLevelColor(vLvl) },
+                { lbl: 'DETAIL & COMP.', val: `${tLvl} / 5`, color: rubricLevelColor(tLvl) },
+                { lbl: 'RUBRIC TOTAL', val: `${rTotal} / 25 (${rAvg}/5)`, color: totalColor }
+              ]
+            : [
+                { lbl: 'FLUENCY', val: `${fLvl} / 5`, color: rubricLevelColor(fLvl) },
+                { lbl: 'PRONUNCIATION', val: `${prLvl} / 5`, color: rubricLevelColor(prLvl) },
+                { lbl: 'VOCABULARY', val: `${vLvl} / 5`, color: rubricLevelColor(vLvl) },
+                { lbl: 'GRAMMAR', val: `${gLvl} / 5`, color: rubricLevelColor(gLvl) },
+                { lbl: 'COMPREHENSION', val: `${cLvl} / 5`, color: rubricLevelColor(cLvl) },
+                { lbl: 'RUBRIC TOTAL', val: `${rTotal} / 25 (${rAvg}/5)`, color: totalColor }
+              ];
 
           metricsBarEl.innerHTML = rubricRows.map(r => `
             <div class="metric-stacked-row summary-clickable cascade-metric-row" title="Click to view full rubric &amp; transcript">

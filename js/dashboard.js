@@ -499,10 +499,11 @@ import {
       return { recommended: 'bachelor', allowed: ['senior_high', 'diploma', 'bachelor', 'master', 'doctorate'] };
     }
 
-    // ── Onboarding Pop-up: ABOUT YOU (All-in-One: Gender + Birthday + Address + Education) ──
+    // ── Onboarding Pop-up: ABOUT YOU (All-in-One: Gender + Birthplace & DOB + Religion + Education + Address) ──
     async function checkAndPromptWelcome() {
       let currentGender = session.gender || null;
       let currentBirthDate = session.birth_date || session.dob || null;
+      let currentReligion = session.religion || null;
       let currentEducation = session.education || session.education_level || null;
       let currentProvince = session.province || null;
       let currentCity = session.city || null;
@@ -510,30 +511,31 @@ import {
       let currentVillage = session.village || null;
       let currentBirthplace = session.birthplace || null;
 
-      if (!currentGender || !currentBirthDate || !currentEducation || !currentProvince || !currentCity || !session.nickname) {
+      if (!currentGender || !currentBirthplace || !currentBirthDate || !currentReligion || !currentEducation || !currentProvince || !currentCity || !session.nickname) {
         try {
           const sb = await getSupabase();
           const { data: st } = await withTimeout(
-            sb.from('students').select('gender, nickname, birth_date, education, province, city, district, village, birthplace').eq('id', session.student_id).maybeSingle(),
+            sb.from('students').select('gender, nickname, birth_date, birthplace, religion, education, province, city, district, village').eq('id', session.student_id).maybeSingle(),
             4000
           );
           if (st) {
             if (st.gender) { currentGender = st.gender; session.gender = st.gender; }
             if (st.nickname !== undefined) { session.nickname = st.nickname; }
             if (st.birth_date) { currentBirthDate = st.birth_date; session.birth_date = st.birth_date; session.dob = st.birth_date; }
+            if (st.birthplace) { currentBirthplace = st.birthplace; session.birthplace = st.birthplace; }
+            if (st.religion) { currentReligion = st.religion; session.religion = st.religion; }
             if (st.education) { currentEducation = st.education; session.education = st.education; session.education_level = st.education; }
             if (st.province) { currentProvince = st.province; session.province = st.province; }
             if (st.city) { currentCity = st.city; session.city = st.city; }
             if (st.district) { currentDistrict = st.district; session.district = st.district; }
             if (st.village) { currentVillage = st.village; session.village = st.village; }
-            if (st.birthplace) { currentBirthplace = st.birthplace; session.birthplace = st.birthplace; }
             sessionStorage.setItem('topscore_session', JSON.stringify(session));
             renderHeroProfileDetails(session);
           }
         } catch (_) {}
       }
 
-      if (currentGender && currentBirthDate && currentEducation && currentProvince && currentCity) {
+      if (currentGender && currentBirthplace && currentBirthDate && currentReligion && currentEducation && currentProvince && currentCity) {
         applyStudentGenderUI(currentGender);
         maybePromptStudentNickname();
         return;
@@ -620,6 +622,7 @@ import {
       const monthSel = document.getElementById('intro-birth-month');
       const yearInp = document.getElementById('intro-birth-year');
       const birthPlaceInp = document.getElementById('intro-birth-place');
+      const religionSel = document.getElementById('intro-religion');
       const addrSearchInp = document.getElementById('intro-address-search');
       const addrSuggestionsEl = document.getElementById('intro-address-suggestions');
       const provSel = document.getElementById('intro-province');
@@ -627,9 +630,14 @@ import {
       const distSel = document.getElementById('intro-district');
       const villSel = document.getElementById('intro-village');
       const eduSel = document.getElementById('intro-education-level');
+      const missingBannerEl = document.getElementById('intro-missing-banner');
       const confirmBtn = document.getElementById('btn-confirm-introduce');
 
       if (birthPlaceInp && currentBirthplace) birthPlaceInp.value = currentBirthplace;
+      if (religionSel && currentReligion) {
+        const matchedOpt = Array.from(religionSel.options).find(o => o.value.toLowerCase() === String(currentReligion).trim().toLowerCase());
+        if (matchedOpt) religionSel.value = matchedOpt.value;
+      }
 
       let selectedGender = currentGender || null;
 
@@ -807,9 +815,11 @@ import {
       updateEducationDropdown();
 
       function validateIntroForm() {
+        const bp = birthPlaceInp?.value?.trim() || '';
         const d = parseInt(dayInp?.value, 10);
         const m = parseInt(monthSel?.value, 10);
         const y = parseInt(yearInp?.value, 10);
+        const rel = religionSel?.value || '';
         const edu = eduSel?.value;
         const prov = provSel?.value;
         const city = citySel?.value;
@@ -817,16 +827,34 @@ import {
         const vill = villSel?.value;
 
         const isGenderValid = !!selectedGender;
+        const isBirthPlaceValid = bp.length >= 2;
         const isDayValid = !isNaN(d) && d >= 1 && d <= 31;
         const isMonthValid = !isNaN(m) && m >= 1 && m <= 12;
         const isYearValid = !isNaN(y) && y >= 1940 && y <= new Date().getFullYear();
+        const isReligionValid = !!rel && rel.length > 0;
         const isEduValid = !!edu && edu.length > 0;
         const isProvValid = !!prov && prov.length > 0;
         const isCityValid = !!city && city.length > 0;
         const isDistValid = !!dist && dist.length > 0;
         const isVillValid = !!vill && vill.length > 0;
 
-        const allValid = isGenderValid && isDayValid && isMonthValid && isYearValid && isEduValid && isProvValid && isCityValid && isDistValid && isVillValid;
+        const allValid = isGenderValid && isBirthPlaceValid && isDayValid && isMonthValid && isYearValid && isReligionValid && isEduValid && isProvValid && isCityValid && isDistValid && isVillValid;
+        if (missingBannerEl) {
+          const missingLabels = [];
+          if (!isGenderValid) missingLabels.push('Gender');
+          if (!isBirthPlaceValid) missingLabels.push('Birthplace');
+          if (!isDayValid || !isMonthValid || !isYearValid) missingLabels.push('Date of Birth');
+          if (!isReligionValid) missingLabels.push('Religion');
+          if (!isEduValid) missingLabels.push('Education');
+          if (!isProvValid || !isCityValid || !isDistValid || !isVillValid) missingLabels.push('Address');
+          if (missingLabels.length > 0) {
+            missingBannerEl.innerHTML = `<strong style="color:var(--primary-tactical,#38bdf8);">Required to continue:</strong> Please fill ${escapeHtml(missingLabels.join(', '))}.`;
+            missingBannerEl.classList.remove('hidden');
+          } else {
+            missingBannerEl.classList.add('hidden');
+            missingBannerEl.innerHTML = '';
+          }
+        }
         if (confirmBtn) {
           confirmBtn.disabled = !allValid;
         }
@@ -885,6 +913,12 @@ import {
       if (eduSel) {
         eduSel.onchange = validateIntroForm;
       }
+      if (birthPlaceInp) {
+        birthPlaceInp.oninput = validateIntroForm;
+      }
+      if (religionSel) {
+        religionSel.onchange = validateIntroForm;
+      }
 
       validateIntroForm();
       modal.classList.remove('hidden');
@@ -899,6 +933,7 @@ import {
               const currentClass = window._dashboardActiveClasses?.[0];
               headerBrandEl.textContent = currentClass ? String(currentClass.name || '').toUpperCase() : 'TopsCore';
             }
+            maybePromptStudentNickname();
             resolve();
           }
         };
@@ -913,6 +948,7 @@ import {
           const y = parseInt(yearInp.value, 10);
           const birthDate = `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
           const selectedBirthPlace = birthPlaceInp?.value?.trim() || null;
+          const selectedReligion = religionSel?.value?.trim() || null;
           const highestEdu = eduSel.value;
           const timeline = calculateEducationTimeline(y, highestEdu);
           const selectedProv = provSel?.value || null;
@@ -928,6 +964,7 @@ import {
               education: highestEdu
             };
             if (selectedBirthPlace) updatePayload.birthplace = selectedBirthPlace;
+            if (selectedReligion) updatePayload.religion = selectedReligion;
             if (selectedProv) updatePayload.province = selectedProv;
             if (selectedCity) updatePayload.city = selectedCity;
             if (selectedDist) updatePayload.district = selectedDist;
@@ -942,6 +979,7 @@ import {
             session.education_level = highestEdu;
             session.academic_history = timeline;
             if (selectedBirthPlace) session.birthplace = selectedBirthPlace;
+            if (selectedReligion) session.religion = selectedReligion;
             if (selectedProv) session.province = selectedProv;
             if (selectedCity) session.city = selectedCity;
             if (selectedDist) session.district = selectedDist;
@@ -4696,7 +4734,7 @@ import {
         // Query active class session for this batch
         const { data: dbSession } = await sb
           .from('class_sessions')
-          .select('*')
+          .select('id, batch_id, class_id, session_type, session_number, status, started_at, closed_at, beacon_lat, beacon_lng, target_test_id, created_at')
           .eq('batch_id', session.batch_id)
           .eq('status', 'ACTIVE')
           .limit(1)

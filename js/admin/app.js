@@ -1205,8 +1205,8 @@ if (typeof window !== 'undefined') {
       try {
         const [programs, batches, students] = await Promise.all([
           adminFetchAll('programs', 'id, name, is_active, institution_id'),
-          adminFetchAll('batches', 'id, name, is_active, program_id, deleted_at').catch(() => []),
-          adminFetchAll('students', 'id, batch_id, is_active, program_status, deleted_at').catch(() => [])
+          adminFetchAll('batches', 'id, name, is_active, program_id, current_level_id, deleted_at').catch(() => []),
+          adminFetchAll('students', 'id, nis, name, nickname, gender, birth_date, is_active, program_status, deleted_at, level_id, batch_id, program_id, institution_id').catch(() => [])
         ]);
 
         const validBatches = (batches || []).filter(b => !b.deleted_at);
@@ -1379,9 +1379,9 @@ if (typeof window !== 'undefined') {
         } catch(e) {}
       }
 
-      // 2. Fetch fresh classes from server (stale-while-revalidate with forceRefresh)
+      // 2. Fetch fresh classes from server (cached via MASTER_TABLES_TTL; cleared via clearAdminCache)
       try {
-        const classes = await adminFetchAll('classes', 'id, name, code, level_id, program_id, is_active', { is_active: true }, true);
+        const classes = await adminFetchAll('classes', 'id, name, code, level_id, program_id, is_active', { is_active: true });
         if (classes && classes.length > 0) {
           const activeClasses = classes.filter(c => c.is_active !== false);
           activeClasses.sort((a, b) => (a.name || '').localeCompare(b.name || '', undefined, { numeric: true, sensitivity: 'base' }));
@@ -1418,25 +1418,32 @@ if (typeof window !== 'undefined') {
         if (!classes || !students || !batches) return;
 
         const activeStudents = students.filter(s => s.is_active && !s.deleted_at && (s.program_status || '').toUpperCase() !== 'INACTIVE' && s.program_status !== 'ALUMNI');
-        const batchMap = new Map(batches.map(b => [b.id, b]));
+        const activeBatchIds = new Set(activeStudents.map(s => s.batch_id).filter(Boolean));
 
-        // 1. Check batches: If 0 active non-alumni students and currently is_active = true, deactivate
+        // 1. Check batches: If 0 active non-alumni students and currently is_active = true, deactivate in 1 batch query
+        const batchIdsToDeactivate = [];
         for (const b of batches) {
           if (b.deleted_at) continue;
-          const activeCount = activeStudents.filter(s => s.batch_id === b.id).length;
-          if (activeCount === 0 && b.is_active) {
-            await sb.from('batches').update({ is_active: false }).eq('id', b.id);
+          if (!activeBatchIds.has(b.id) && b.is_active) {
+            batchIdsToDeactivate.push(b.id);
             b.is_active = false;
           }
         }
+        if (batchIdsToDeactivate.length > 0) {
+          await sb.from('batches').update({ is_active: false }).in('id', batchIdsToDeactivate);
+        }
 
         // 2. Classes SSOT: Curriculum classes are permanent academic entities and must remain active.
-        // Auto-heal: Ensure all non-deleted curriculum classes remain is_active: true.
+        // Auto-heal: Ensure all non-deleted curriculum classes remain is_active: true in 1 batch query.
+        const classIdsToReactivate = [];
         for (const cls of classes) {
           if (!cls.is_active && !cls.deleted_at) {
-            await sb.from('classes').update({ is_active: true }).eq('id', cls.id);
+            classIdsToReactivate.push(cls.id);
             cls.is_active = true;
           }
+        }
+        if (classIdsToReactivate.length > 0) {
+          await sb.from('classes').update({ is_active: true }).in('id', classIdsToReactivate);
         }
       } catch (e) {
         console.warn('[syncActiveCohortsAndClasses] background check error:', e);
@@ -1469,27 +1476,35 @@ if (typeof window !== 'undefined') {
           breadcrumb.innerHTML = `<span style="color:var(--clr-primary); font-weight:700;">CLASS</span> <span style="color:var(--clr-border); margin:0 0.5rem;">/</span> <span style="color:#fff; font-weight:600;">${escapeHtml(className)}</span>`;
         }
 
-        // Fast in-memory check: if already showing or recently loaded, avoid full wipe spinner
+        // Fast in-memory snapshot: reuse already-loaded Class Hub data when switching tabs (0ms, zero re-fetch/clone)
         const cached = classId ? window._classHubCache[classId] : null;
-        const isFresh = cached && (Date.now() - cached.timestamp < 120000);
+        const isFresh = Boolean(cached && cached.snapshot && !window._forceClassHubRefresh && (Date.now() - cached.timestamp < 120000));
         if (!isFresh && (!area.querySelector('#class-attendance-grid') || area.dataset.currentClassId !== classId)) {
           area.innerHTML = getLoadingStateHtml(`Loading Class Hub for ${className}...`);
         }
         area.dataset.currentClassId = classId || '';
 
-        // Fetch master tables relevant to this class and curriculum structure
-        // OPTIMIZATION: attempts query is deferred and strictly scoped to this class's tests (pruning 95%+ egress & avoiding 9x pagination loops)
-        let [allClasses, allTests, allStudents, allPrograms, allBatches, allLevels, allVault, allInstitutions, allClassLevels] = await Promise.all([
-          adminFetchAll('classes', 'id, name, program_id, level_id').catch(() => []),
-          adminFetchAll('tests', 'id, title, category, test_type, test_subtype, shell_code, class_id, level_id, display_order, status, minimum_required_score, prerequisite_test_id, question_order, answer_type, payload, deleted_at, created_at').catch(() => []),
-          adminFetchAll('students', 'id, nis, name, nickname, gender, birth_date, is_active, deleted_at, level_id, batch_id, program_id, institution_id').catch(() => []),
-          adminFetchAll('programs', 'id, name, institution_id').catch(() => []),
-          adminFetchAll('batches', 'id, name, is_active, program_id, current_level_id').catch(() => []),
-          adminFetchAll('levels').catch(() => []),
-          adminFetchAll('vocabulary_vault', 'id, target_level, theme, theme_code, topic, topic_code, word_type, deleted_at').catch(() => []),
-          adminFetchAll('institutions', 'id, name').catch(() => []),
-          adminFetchAll('class_levels', 'class_id, level_id').catch(() => [])
-        ]);
+        let allClasses, allTests, allStudents, allPrograms, allBatches, allLevels, allVault = [], allInstitutions, allClassLevels;
+        const initialClassId = classId || null;
+        if (isFresh) {
+          ({ allClasses, allTests, allStudents, allPrograms, allBatches, allLevels, allVault, allInstitutions, allClassLevels } = cached.snapshot);
+        } else {
+          window._forceClassHubRefresh = false;
+          const testFilters = initialClassId ? { class_id: initialClassId } : {};
+          // Fetch master tables + scoped class tests in parallel (deferring vocabulary_vault strictly to vocab classes)
+          [allClasses, allTests, allStudents, allPrograms, allBatches, allLevels, allInstitutions, allClassLevels] = await Promise.all([
+            adminFetchAll('classes', 'id, name, code, program_id, level_id, is_active').catch(() => []),
+            adminFetchAll('tests', 'id, title, category, test_type, test_subtype, shell_code, class_id, level_id, display_order, status, minimum_required_score, prerequisite_test_id, question_order, answer_type, payload, deleted_at, created_at', testFilters).catch(() => []),
+            adminFetchAll('students', 'id, nis, name, nickname, gender, birth_date, is_active, program_status, deleted_at, level_id, batch_id, program_id, institution_id').catch(() => []),
+            adminFetchAll('programs', 'id, name, is_active, institution_id').catch(() => []),
+            adminFetchAll('batches', 'id, name, is_active, program_id, current_level_id, deleted_at').catch(() => []),
+            adminFetchAll('levels').catch(() => []),
+            adminFetchAll('institutions', 'id, name').catch(() => []),
+            adminFetchAll('class_levels', 'class_id, level_id').catch(() => []),
+            fetchBatchScheduleMap().catch(() => ({})),
+            ...(initialClassId ? [fetchClassTestSettings(initialClassId).catch(() => null)] : [])
+          ]);
+        }
 
         const currentTenant = getActiveTenant();
         if (currentTenant !== 'ALL') {
@@ -1535,26 +1550,6 @@ if (typeof window !== 'undefined') {
         const boardClassMap = {};
         (allClasses || []).forEach(c => { boardClassMap[c.id] = c; });
 
-        // Scoped attempts fetch strictly for tests of current class (ultra-lean single query instead of 8,827 rows)
-        const relevantTestIds = (allTests || []).filter(t => t.class_id === classId && !t.deleted_at).map(t => t.id);
-        let allAttempts = [];
-        if (relevantTestIds.length > 0) {
-          const CHUNK_SIZE = 80;
-          if (relevantTestIds.length <= CHUNK_SIZE) {
-            allAttempts = await adminFetchAll('attempts', 'id, student_id, test_id, attempt_number, status, score, correct_count, total_questions, percentage, effective_score, grade, is_best_score, is_forgiven, forgiven_reason, is_manual_override, forgiven_by, forgiven_at, is_remedial_unlocked, created_at, submitted_at', { test_id: relevantTestIds }).catch(() => []);
-          } else {
-            const chunks = [];
-            for (let i = 0; i < relevantTestIds.length; i += CHUNK_SIZE) {
-              chunks.push(relevantTestIds.slice(i, i + CHUNK_SIZE));
-            }
-            const chunkPromises = chunks.map(chunk =>
-              adminFetchAll('attempts', 'id, student_id, test_id, attempt_number, status, score, correct_count, total_questions, percentage, effective_score, grade, is_best_score, is_forgiven, forgiven_reason, is_manual_override, forgiven_by, forgiven_at, is_remedial_unlocked, created_at, submitted_at', { test_id: chunk }).catch(() => [])
-            );
-            const chunkResults = await Promise.all(chunkPromises);
-            allAttempts = chunkResults.flat();
-          }
-        }
-
         const classMap = {};
         (allPrograms || []).forEach(c => { classMap[c.id] = c; });
         const instMap = {};
@@ -1574,10 +1569,44 @@ if (typeof window !== 'undefined') {
         const isWordsOnlyVocab = isVocab && (classLevelNum === 2 || classLevelNum === 0);
         const isLevel2Vocab = isWordsOnlyVocab;
 
-        // Lightweight one-time cross-class weekly attendance fetch for Storytelling OVERVIEW (e.g. Camp: ~26 meetings/week across all classes in step)
-        const storyWeeklyAttMap = new Map();
-        let storyWeeklyAttMax = 26;
-        if (discipline === 'STORYTELLING' && currentClass) {
+        // If selected class changed from initialClassId, fetch its scoped tests before fetching attempts
+        if (!isFresh && initialClassId && classId && classId !== initialClassId) {
+          const switchedTests = await adminFetchAll('tests', 'id, title, category, test_type, test_subtype, shell_code, class_id, level_id, display_order, status, minimum_required_score, prerequisite_test_id, question_order, answer_type, payload, deleted_at, created_at', { class_id: classId }).catch(() => []);
+          allTests = [...(allTests || []).filter(a => a.class_id !== classId), ...(switchedTests || [])];
+        }
+
+        // Scoped attempts + conditional vocabulary_vault (vocab classes only) + Storytelling weekly attendance (overview only) in parallel
+        const relevantTestIds = (allTests || []).filter(t => t.class_id === classId && !t.deleted_at).map(t => t.id);
+        let allAttempts = [];
+        const storyWeeklyAttMap = (isFresh && cached.snapshot.storyWeeklyAttMap instanceof Map) ? cached.snapshot.storyWeeklyAttMap : new Map();
+        let storyWeeklyAttMax = (isFresh && cached.snapshot.storyWeeklyAttMax) ? cached.snapshot.storyWeeklyAttMax : 26;
+
+        const attemptsPromise = (async () => {
+          if (isFresh && Array.isArray(cached.snapshot.allAttempts)) return cached.snapshot.allAttempts;
+          if (relevantTestIds.length === 0) return [];
+          const CHUNK_SIZE = 80;
+          if (relevantTestIds.length <= CHUNK_SIZE) {
+            return adminFetchAll('attempts', 'id, student_id, test_id, attempt_number, status, score, correct_count, total_questions, percentage, effective_score, grade, is_best_score, is_forgiven, forgiven_reason, is_manual_override, forgiven_by, forgiven_at, is_remedial_unlocked, created_at, submitted_at', { test_id: relevantTestIds }).catch(() => []);
+          }
+          const chunks = [];
+          for (let i = 0; i < relevantTestIds.length; i += CHUNK_SIZE) {
+            chunks.push(relevantTestIds.slice(i, i + CHUNK_SIZE));
+          }
+          const chunkResults = await Promise.all(chunks.map(chunk =>
+            adminFetchAll('attempts', 'id, student_id, test_id, attempt_number, status, score, correct_count, total_questions, percentage, effective_score, grade, is_best_score, is_forgiven, forgiven_reason, is_manual_override, forgiven_by, forgiven_at, is_remedial_unlocked, created_at, submitted_at', { test_id: chunk }).catch(() => [])
+          ));
+          return chunkResults.flat();
+        })();
+
+        const vaultPromise = (async () => {
+          if (isFresh && Array.isArray(cached.snapshot.allVault)) return cached.snapshot.allVault;
+          if (!isVocab) return [];
+          const vaultFilters = (classLevelNum != null && !Number.isNaN(classLevelNum)) ? { target_level: classLevelNum } : {};
+          return adminFetchAll('vocabulary_vault', 'id, target_level, theme, theme_code, topic, topic_code, word_type, deleted_at', vaultFilters).catch(() => []);
+        })();
+
+        const storyAttPromise = (async () => {
+          if (isFresh || discipline !== 'STORYTELLING' || !currentClass) return;
           try {
             const stepClasses = (allClasses || []).filter(c =>
               !c.deleted_at &&
@@ -1623,7 +1652,9 @@ if (typeof window !== 'undefined') {
               });
             }
           } catch (_) {}
-        }
+        })();
+
+        [allAttempts, allVault] = await Promise.all([attemptsPromise, vaultPromise, storyAttPromise]);
 
         // Authoritative helpers to determine if a topic or theme contains Phrases (Level 2 is strictly Words-only SSOT)
         const checkTopicHasPhrases = (matchingTasks) => {
@@ -2502,7 +2533,9 @@ if (typeof window !== 'undefined') {
         const taskTests = classTests.filter(a => a.test_type === 'quiz' || a.category === 'QUIZ' || a.category === 'TASK' || a.test_type === 'VOCAB_TASK' || a.test_type === 'PHRASE_TASK' || (a.test_subtype && a.test_subtype.includes('QUIZ')) || (a.test_subtype && a.test_subtype.includes('TASK')) || /\b(QUIZ|TASK)\b/i.test(a.title || ''));
         const testTests = classTests.filter(a => a.test_type === 'exam' || a.category === 'EXAM' || a.category === 'TEST' || a.test_type === 'VOCAB_TEST' || a.test_type === 'PHRASE_TEST' || (a.test_subtype && a.test_subtype.includes('EXAM')) || (a.test_subtype && a.test_subtype.includes('TEST')) || /\b(EXAM|TEST)\b/i.test(a.title || ''));
 
-        await fetchBatchScheduleMap().catch(() => ({}));
+        if (!isFresh) {
+          await fetchBatchScheduleMap().catch(() => ({}));
+        }
         const resolvedClassBatchId = window._selectedBatchId
           || (activeBatchStudents.find(s => s.batch_id)?.batch_id)
           || (allBatches.find(b => b.is_active && currentClass?.program_id && b.program_id === currentClass.program_id)?.id)
@@ -4819,6 +4852,7 @@ if (typeof window !== 'undefined') {
                 row.totalEarnedScore = isStorytellingClass
                   ? sortedActiveThemes.reduce((sum, tc) => {
                       const rawPts = Number(row[`theme_${tc}_total_pts`] || 0);
+                      if (rawPts < 0) return sum;
                       const maxQ = Number(row[`theme_${tc}_max_q`] || 5);
                       return sum + (maxQ > 5 ? Math.round((rawPts / maxQ) * 5) : Math.round(rawPts));
                     }, 0)
@@ -4949,7 +4983,7 @@ if (typeof window !== 'undefined') {
                     : `TOPIC ${topCode}`;
                   dynamicSuperHeaders.push({
                     label: superHdrText,
-                    colSpan: 8,
+                    colSpan: 7,
                     className: themeColorClasses[activeThemeCode] || `super-hdr super-hdr-theme super-hdr-theme-${activeThemeCode.toLowerCase()}`,
                     style: themeStyles[activeThemeCode] || ''
                   });
@@ -4993,7 +5027,7 @@ if (typeof window !== 'undefined') {
               const activeExamHasPhrases = isVocab && !isLevel2Vocab && (examAsmsInTheme.some(e => e.payload?.is_unified || e.payload?.category === 'phrases' || /PHRASE/i.test(e.shell_code || e.title || '')) || checkThemeHasPhrases(taskAsmsInTheme));
               dynamicSuperHeaders.push({
                 label: isStorytellingClass ? `THEME ${activeThemeCode} EXAM` : `THEME ${activeThemeCode}${tName} EXAM`,
-                colSpan: isStorytellingClass ? 3 : (activeExamHasPhrases ? 9 : 4),
+                colSpan: isStorytellingClass ? 2 : (activeExamHasPhrases ? 9 : 4),
                 className: `${themeColorClasses[activeThemeCode] || 'super-hdr super-hdr-theme'} super-hdr-exam super-hdr-exam-${activeThemeCode.toLowerCase()}`,
                 style: themeStyles[activeThemeCode] || 'background: var(--admin-header-bg, #0f172a) !important;'
               });
@@ -5155,31 +5189,11 @@ if (typeof window !== 'undefined') {
                         `;
                       }
                       if (att && att.score != null) {
-                        const pct = att.percentage != null ? Math.round(Number(att.percentage)) : Math.round((cleanPts / 5) * 100);
-                        const color = typeof getGradeColorByScore === 'function' ? getGradeColorByScore(pct) : '#ffffff';
+                        const scalePct = Math.round((cleanPts / 5) * 100);
+                        const color = typeof getGradeColorByScore === 'function' ? getGradeColorByScore(scalePct) : '#ffffff';
                         return `<span style="color:${color}; font-weight:800; font-size:12px; font-variant-numeric:tabular-nums;">${cleanPts}</span>`;
                       }
                       return `<span style="color:#64748b; font-size:12px;">—</span>`;
-                    }
-                  });
-                  dynamicAsmCols.push({
-                    key: `story_topic_${task.id}_rate`,
-                    className: `col-asm col-task col-story-topic-rate col-theme-topic-${tc.toLowerCase()}`,
-                    width: isCompact ? '42px' : '48px',
-                    minWidth: isCompact ? '38px' : '42px',
-                    headerTitle: `${topCode} Rate % (${topName})`,
-                    title: `${topCode} Rate %`,
-                    label: 'RATE',
-                    shortLabel: 'RATE',
-                    microLabel: 'RATE',
-                    sortable: true,
-                    align: 'center',
-                    render: (val, row) => {
-                      const att = row.asmScores?.[task.id];
-                      if (!att || att.score == null) return `<span style="color:#64748b; font-size:12px;">—</span>`;
-                      const pct = att.percentage != null ? Math.round(Number(att.percentage)) : 0;
-                      const color = typeof getGradeColorByScore === 'function' ? getGradeColorByScore(pct) : '#ffffff';
-                      return `<span style="color:${color}; font-weight:700; font-size:12px; font-variant-numeric:tabular-nums;">${pct}%</span>`;
                     }
                   });
                   dynamicAsmCols.push({
@@ -5197,9 +5211,11 @@ if (typeof window !== 'undefined') {
                     render: (val, row) => {
                       const att = row.asmScores?.[task.id];
                       if (!att || att.score == null) return `<span style="color:#64748b; font-size:12px;">—</span>`;
-                      const pct = att.percentage != null ? Math.round(Number(att.percentage)) : 0;
-                      const grd = typeof calculateGrade === 'function' ? calculateGrade(pct) : 'C';
-                      const color = typeof getGradeColorByScore === 'function' ? getGradeColorByScore(pct) : '#ffffff';
+                      const attTq = Number(att.total_questions || rawTaskQ || 5);
+                      const cleanPts = attTq > 5 ? Math.round((Number(att.score) / attTq) * 5) : Math.round(Number(att.score));
+                      const scalePct = Math.round((cleanPts / 5) * 100);
+                      const grd = typeof calculateGrade === 'function' ? calculateGrade(scalePct) : 'C';
+                      const color = typeof getGradeColorByScore === 'function' ? getGradeColorByScore(scalePct) : '#ffffff';
                       return `<span style="color:${color}; font-weight:700; font-size:12px;">${grd}</span>`;
                     }
                   });
@@ -6084,8 +6100,8 @@ if (typeof window !== 'undefined') {
                   }
                 });
 
-                // 5b. RATE (Theme Combined Exam Percentage % - omitted in Vocab 3rd Step and Storytelling Overview)
-                if (!(isVocab && !isLevel2Vocab) && !(isStorytellingClass && isOverviewMode)) {
+                // 5b. RATE (Theme Combined Exam Percentage % - omitted in Vocab 3rd Step and Storytelling)
+                if (!(isVocab && !isLevel2Vocab) && !isStorytellingClass) {
                 dynamicAsmCols.push({
                   key: `theme_${tc}_score`,
                   className: `col-asm col-exam col-exam-score col-test-theme-score col-test-theme-score-${tc.toLowerCase()}`,
@@ -6176,8 +6192,8 @@ if (typeof window !== 'undefined') {
                   }
                 });
               } else {
-              // 2. Theme Exam RATE Column (omitted in Vocab and Storytelling Overview)
-              if (!isVocab && !(isStorytellingClass && isOverviewMode)) {
+              // 2. Theme Exam RATE Column (omitted in Vocab and Storytelling)
+              if (!isVocab && !isStorytellingClass) {
               dynamicAsmCols.push({
                 key: `theme_${tc}_score`,
                 className: `col-asm col-exam col-exam-score col-test-theme-score col-test-theme-score-${tc.toLowerCase()}`,
@@ -6311,8 +6327,9 @@ if (typeof window !== 'undefined') {
                   // 3-State Gated Display:
                   if (hasExamAttempt && ptsVal !== undefined && ptsVal !== null && ptsVal >= 0) {
                     // Rule 2.10: Points Half-Up Whole Integer Invariant (Math.round)
-                    const cleanTotal = (isStorytellingClass && totalQ > 5)
-                      ? Math.round((Number(ptsVal || 0) / totalQ) * 5)
+                    const examMaxQ = Number(row[`theme_${tc}_max_q`] || totalQ || 5);
+                    const cleanTotal = (isStorytellingClass && examMaxQ > 5)
+                      ? Math.round((Number(ptsVal || 0) / examMaxQ) * 5)
                       : Math.round(Number(ptsVal || 0));
                     const displayVal = cleanTotal.toString();
                     const themePct = row[`theme_${tc}_score`] != null && row[`theme_${tc}_score`] >= 0
@@ -6721,12 +6738,10 @@ if (typeof window !== 'undefined') {
                     });
                     if (count > 0) {
                       const avgPts = Math.round(sumPts / count);
-                      const avgPct = Math.round(sumPct / count);
-                      const avgCol = typeof getGradeColorByScore === 'function' ? getGradeColorByScore(avgPct) : '#ffffff';
-                      if (suffix === 'rate') {
-                        cellsHtml += `<td class="text-center ${col.className || ''}"><span style="color:${avgCol}; font-weight:600; font-size:12px; font-variant-numeric:tabular-nums;">${avgPct}%</span></td>`;
-                      } else if (suffix === 'grd') {
-                        const grd = typeof calculateGrade === 'function' ? calculateGrade(avgPct) : 'C';
+                      const avgScalePct = Math.round((avgPts / 5) * 100);
+                      const avgCol = typeof getGradeColorByScore === 'function' ? getGradeColorByScore(avgScalePct) : '#ffffff';
+                      if (suffix === 'grd') {
+                        const grd = typeof calculateGrade === 'function' ? calculateGrade(avgScalePct) : 'C';
                         cellsHtml += `<td class="text-center ${col.className || ''}"><span style="color:${avgCol}; font-weight:700; font-size:12px;">${grd}</span></td>`;
                       } else {
                         cellsHtml += `<td class="text-center ${col.className || ''}"><span style="color:${avgCol}; font-weight:600; font-size:12px; font-variant-numeric:tabular-nums;">${avgPts}</span></td>`;
@@ -8181,7 +8196,25 @@ if (typeof window !== 'undefined') {
           }
         });
 
-        window._classHubCache[classId] = { timestamp: Date.now() };
+        if (classId) {
+          window._classHubCache[classId] = {
+            timestamp: isFresh ? cached.timestamp : Date.now(),
+            snapshot: {
+              allClasses,
+              allTests,
+              allStudents,
+              allPrograms,
+              allBatches,
+              allLevels,
+              allVault,
+              allInstitutions,
+              allClassLevels,
+              allAttempts,
+              storyWeeklyAttMap,
+              storyWeeklyAttMax
+            }
+          };
+        }
 
       } catch (e) {
         console.error('[renderClassHub error]:', e);
@@ -9137,8 +9170,14 @@ if (typeof document !== 'undefined' && !window._universalTableAutofitObserverBou
       window.autoSizeTableColumns(tbl);
     });
   };
-  const _tblObserver = new MutationObserver(() => {
+  const _tblObserver = new MutationObserver((mutations) => {
     if (_isAutoSizingTables) return;
+    const hasTableMutation = mutations.some(m =>
+      Array.from(m.addedNodes).some(n =>
+        n.nodeType === 1 && (n.tagName === 'TABLE' || n.tagName === 'TBODY' || n.tagName === 'TR' || n.querySelector?.('table'))
+      )
+    );
+    if (!hasTableMutation) return;
     if (_autofitRaf) cancelAnimationFrame(_autofitRaf);
     _autofitRaf = requestAnimationFrame(runUniversalTableAutofit);
   });

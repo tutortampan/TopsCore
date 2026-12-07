@@ -1000,7 +1000,6 @@ body.global-edit-mode-on .vault-edit-wrapper {
   display: flex !important;
 }
 body.global-edit-mode-on td.editable-cell {
-  padding: 2px 3px !important;
   background: rgba(255, 255, 255, 0.02) !important;
 }
 
@@ -1012,21 +1011,25 @@ body.global-edit-mode-on col.edit-mode-only {
   display: table-column !important;
 }
 
-/* Explicit Override of Capsule Styling for Vocab Vault: Pure Flat White Grid */
+/* Explicit Override of Capsule Styling for Vocab Vault: Pure Flat Borderless Inline Input */
 body.global-edit-mode-on #vault-table td input,
 body.global-edit-mode-on #vault-table td select,
 body.global-edit-mode-on #theme-manager-flat-table td input,
 body.global-edit-mode-on #theme-manager-flat-table td select,
 body.global-edit-mode-on .vault-edit-input {
   border-radius: 0px !important; /* NO CAPSULE */
-  border: 1px solid rgba(255, 255, 255, 0.5) !important; /* WHITE GRID BORDER */
-  background: #0f172a !important;
+  border: none !important; /* Border owned by td to prevent double lines */
+  background: transparent !important;
   color: #ffffff !important;
   font-size: 12px !important;
-  line-height: 1.4 !important;
-  height: 30px !important;
-  padding: 2px 6px !important;
+  line-height: 20px !important;
+  height: 20px !important;
+  min-height: 20px !important;
+  padding: 0 !important;
+  margin: 0 !important;
   width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
   box-sizing: border-box !important;
   outline: none !important;
   font-family: inherit !important;

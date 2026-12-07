@@ -2470,13 +2470,29 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
       const row = answerRows[currentIndex];
       const isCurrentAnswered = row ? hasAnswer(activeMap[row.id]) : false;
 
+      const isMonologueQ = row && (
+        String(row?.question_snapshot?.module || '').toLowerCase() === 'monologue' ||
+        String(row?.question_snapshot?.answer_type || '').toLowerCase() === 'monologue' ||
+        String(testData?.answer_type || '').toLowerCase() === 'monologue'
+      );
+      const monoMinWords = isMonologueQ ? Math.max(30, Number(row?.question_snapshot?.min_words || 30)) : 0;
+      const monoWordCount = isMonologueQ ? String(activeMap[row.id] || '').trim().split(/\s+/).filter(Boolean).length : 0;
+      const meetsMonoFloor = !isMonologueQ || monoWordCount >= monoMinWords;
+
+      if (isMonologueQ && perQSec <= 0) {
+        const bottomNext = document.getElementById('bottom-next-btn');
+        if (bottomNext && currentIndex < answerRows.length - 1) {
+          bottomNext.disabled = !meetsMonoFloor;
+        }
+      }
+
       if (isBacktrackLocked && row) {
         const bottomPrev = document.getElementById('bottom-prev-btn');
         const bottomNext = document.getElementById('bottom-next-btn');
         const counterEl = document.getElementById('question-counter');
         if (bottomPrev) bottomPrev.disabled = true;
         if (bottomNext && perQSec > 0 && !isStrictRemedialMode()) {
-          bottomNext.disabled = !isCurrentAnswered;
+          bottomNext.disabled = !isCurrentAnswered || !meetsMonoFloor;
         }
         if (counterEl) {
           counterEl.style.pointerEvents = 'none';
@@ -2495,7 +2511,7 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
         bottomPrev.disabled = (currentIndex <= firstInPhase) || !isCurrentAnswered;
       }
       if (bottomNext) {
-        bottomNext.disabled = !isCurrentAnswered;
+        bottomNext.disabled = !isCurrentAnswered || !meetsMonoFloor;
       }
       if (counterEl) {
         counterEl.style.pointerEvents = isCurrentAnswered ? 'auto' : 'none';
@@ -3366,6 +3382,14 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
             if (['live_time', 'live_day', 'live_date'].includes(curDyn) && !String(answeredMap[row.id] || '').trim()) {
               showToast('Please answer this Live Question first.', 'warning');
               return;
+            }
+            if (answerType === 'monologue') {
+              const reqWords = Math.max(30, Number(snap?.min_words || 30));
+              const curWords = String(answeredMap[row.id] || '').trim().split(/\s+/).filter(Boolean).length;
+              if (curWords < reqWords) {
+                showToast(`Speak at least ${reqWords} words (${curWords}/${reqWords}) before moving to Next.`, 'warning');
+                return;
+              }
             }
             await syncLiveSessionModality();
             if (idx < answerRows.length - 1) {
@@ -4623,7 +4647,7 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
     }
 
     function renderMonologue(area, controlArea, row, savedAnswer, snap = {}, questionIdx = 0) {
-      const minWords = Number(snap?.min_words || 6);
+      const minWords = Math.max(30, Number(snap?.min_words || 30));
       const topRow = document.createElement('div');
       topRow.style.cssText = 'display:flex; justify-content:space-between; align-items:center; width:100%; flex-shrink:0;';
       const langSelect = createSpeechFlagToggle();
@@ -4942,7 +4966,12 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
       const transcriptEl = document.getElementById(`speech-transcript-${row.id}`) || document.getElementById(`speech-text-${row.id}`);
       if (transcriptEl) {
         const text = (transcriptEl.textContent || transcriptEl.value || '').trim();
-        if (text && !text.includes('Listening...') && !text.includes('Tap to Speak')) {
+        const isPlaceholder = !text ||
+          text.includes('Listening...') ||
+          text.includes('Tap to Speak') ||
+          text.includes('Tap Record below') ||
+          text.includes('Listening to your story');
+        if (!isPlaceholder) {
           answeredMap[row.id] = text;
         }
       }

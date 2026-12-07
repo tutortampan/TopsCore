@@ -67,7 +67,7 @@
 .tac-pacing-table th,
 .modal-box table th,
 .modal-body table th {
-  padding: 4px 8px !important;
+  padding: 0 10px !important;
   font-size: 12px !important;
   font-weight: var(--fw-strong) !important;
   letter-spacing: 0.04em !important;
@@ -75,7 +75,7 @@
   color: #ffffff !important;
   background: #0f172a !important;
   border-bottom: 2px solid rgba(255, 255, 255, 0.28) !important;
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.08) !important;
+  box-shadow: none !important;
   border-right: 1px solid rgba(255, 255, 255, 0.12) !important;
   border-top: none !important;
   border-left: none !important;
@@ -247,8 +247,11 @@ th.sub-hdr:not(:last-child):not(.super-hdr-divider):not(.col-test-theme-grade):n
 .table-sm.w-100 td,
 #vault-table td,
 .dossier-table td {
-  padding: 8px 8px !important;
+  padding: 0 10px !important;
+  height: 40px !important;
+  min-height: 40px !important;
   font-size: 12px !important;
+  line-height: 20px !important;
   font-weight: var(--fw-body);
   color: #ffffff;
   border-bottom: 1px solid rgba(255, 255, 255, 0.05) !important;
@@ -269,10 +272,10 @@ th.sub-hdr:not(:last-child):not(.super-hdr-divider):not(.col-test-theme-grade):n
   white-space: normal !important;
   overflow: visible !important;
   text-overflow: clip !important;
-  line-height: 1.35 !important;
-  padding: 6px 8px !important;
+  line-height: 20px !important;
+  padding: 10px 10px !important;
   height: auto !important;
-  min-height: 30px !important;
+  min-height: 40px !important;
   word-break: break-word;
 }
 
@@ -1416,7 +1419,7 @@ th.super-hdr-exam {
   top: 30px !important;
   z-index: 18 !important;
   background: #1e293b !important;
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.1) !important;
+  box-shadow: none !important;
 }
 
 /* Student Details Columns on the Left - Proportional Dynamic Column Allocation */
@@ -1425,7 +1428,7 @@ th.super-hdr-exam {
   position: sticky !important;
   top: 30px !important;
   z-index: 32 !important;
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.1) !important;
+  box-shadow: none !important;
 }
 
 #class-attendance-grid tbody td.col-sticky {
@@ -3032,13 +3035,9 @@ body:not(.global-edit-mode-on):not(.class-manual-edit-on) #admin-console .datagr
   border-bottom: none !important;
 }
 
-/* Universal Spanning Header & Sticky Column Left Border Guarantee */
-.datagrid-thead tr.datagrid-super-header-row th.datagrid-rowspan-2-header:last-child,
-.datagrid-thead tr.datagrid-super-header-row th[rowspan="2"]:last-child,
+/* Universal Spanning Header & Sticky Column Left Border Guarantee (avoid double vertical border when preceding col has border-right) */
 .datagrid-table th.col-sticky-right,
-.datagrid-table td.col-sticky-right,
-#student-grid-container table th.datagrid-rowspan-2-header,
-#student-grid-container table th[rowspan="2"] {
+.datagrid-table td.col-sticky-right {
   border-left: 2px solid var(--admin-border-divider, rgba(255, 255, 255, 0.22)) !important;
 }
 
@@ -3376,7 +3375,7 @@ body.global-edit-mode-on .input-matrix-task-progress,
 body.global-edit-mode-on .student-inline-score-input {
   font-family: var(--fm-font-sans) !important;
   font-size: 12px !important;
-  font-weight: var(--fw-strong) !important;
+  font-weight: var(--fw-body) !important;
   text-transform: none !important;
   text-align: center !important;
 }
@@ -3394,11 +3393,15 @@ body.global-edit-mode-on .student-inline-score-input {
 body.global-edit-mode-on .student-inline-pin-input {
   font-family: var(--fm-font-sans, 'Inter', sans-serif) !important;
   letter-spacing: 0.08em !important;
-  color: #38bdf8 !important;
+  color: #ffffff !important;
   text-align: center !important;
 }
 
 /* Edit Mode Alignment Parity: preserve Left/Right column alignment on inline inputs/selects */
+body.global-edit-mode-on #admin-console table td.text-left input,
+body.global-edit-mode-on #admin-console table td.text-left select,
+body.global-edit-mode-on #admin-console table td.col-wrap input,
+body.global-edit-mode-on #admin-console table td.col-wrap select,
 body.global-edit-mode-on td.text-left input,
 body.global-edit-mode-on td.text-left select,
 body.global-edit-mode-on td.col-wrap input,
@@ -3407,15 +3410,21 @@ body.global-edit-mode-on td[style*="text-align:left"] input,
 body.global-edit-mode-on td[style*="text-align: left"] input,
 body.global-edit-mode-on td[style*="text-align:left"] select,
 body.global-edit-mode-on td[style*="text-align: left"] select,
+body.global-edit-mode-on #admin-console .student-inline-input[data-field="name"],
+body.global-edit-mode-on #admin-console .student-inline-input[data-field="birthplace"],
 body.global-edit-mode-on .student-inline-input[data-field="name"],
 body.global-edit-mode-on .student-inline-input[data-field="birthplace"] {
   text-align: left !important;
+  text-align-last: left !important;
 }
+body.global-edit-mode-on #admin-console table td.text-right input,
+body.global-edit-mode-on #admin-console table td.text-right select,
 body.global-edit-mode-on td.text-right input,
 body.global-edit-mode-on td.text-right select,
 body.global-edit-mode-on td[style*="text-align:right"] input,
 body.global-edit-mode-on td[style*="text-align: right"] input {
   text-align: right !important;
+  text-align-last: right !important;
 }
 
 /* ============================================================

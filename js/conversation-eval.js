@@ -21,11 +21,11 @@ export function evaluate5PillarsLocally(payload) {
       color: tier.color,
       textColor: GRADE_PALETTE[tier.grade]?.textColor || TOPSCORE_COLORS.TEXT_DARK,
       pillars: {
-        fluency: { level: 0, score: 0, feedback: 'No spoken responses recorded.' },
-        pronunciation: { level: 0, score: 0, feedback: 'No spoken audio recorded.' },
-        vocabulary: { level: 0, score: 0, feedback: `Integrated 0 of ${targetVocab.length} target vocabulary items.` },
+        fluency_pronunciation: { level: 0, score: 0, feedback: 'No spoken responses recorded.' },
+        comprehension: { level: 0, score: 0, feedback: 'No prompt responses recorded.' },
         grammar: { level: 0, score: 0, feedback: 'No sentences recorded to evaluate grammar.' },
-        comprehension: { level: 0, score: 0, feedback: 'No prompt responses recorded.' }
+        vocabulary: { level: 0, score: 0, feedback: `Integrated 0 of ${targetVocab.length} target vocabulary items.` },
+        task: { level: 0, score: 0, feedback: 'No dialogue stages completed.' }
       },
       feedback: 'No spoken dialogue was recorded. Please speak during your turns to receive a rubric evaluation.'
     };
@@ -96,8 +96,17 @@ export function evaluate5PillarsLocally(payload) {
   else if (substantiveStages >= 2) compLevel = 2;
   const compScore = compLevel * 20;
 
-  // Total 25-Point Curriculum Rubric (5 pillars × 1–5) -> Average 1.0–5.0 -> Percentage (total / 25 * 100)
-  const rubricTotal = fluencyLevel + pronLevel + vocabLevel + grammarLevel + compLevel;
+  // Total 25-Point Storytelling Rubric (5 pillars × 1–5) -> Average 1.0–5.0 -> Percentage (total / 25 * 100)
+  const fpLevel = Math.max(1, Math.min(5, Math.round((fluencyLevel + pronLevel) / 2)));
+  const fpScore = fpLevel * 20;
+  let taskLevel = 1;
+  if (substantiveStages >= 8 && studentWords >= 120) taskLevel = 5;
+  else if (substantiveStages >= 6 && studentWords >= 80) taskLevel = 4;
+  else if (substantiveStages >= 4 && studentWords >= 45) taskLevel = 3;
+  else if (substantiveStages >= 2 || studentWords >= 20) taskLevel = 2;
+  const taskScore = taskLevel * 20;
+
+  const rubricTotal = fpLevel + compLevel + grammarLevel + vocabLevel + taskLevel;
   const rubricAverage = Number((rubricTotal / 5).toFixed(1));
   const compositeScore = Math.round((rubricTotal / 25) * 100);
 
@@ -114,35 +123,33 @@ export function evaluate5PillarsLocally(payload) {
     color: tier.color,
     textColor: GRADE_PALETTE[grade]?.textColor || TOPSCORE_COLORS.TEXT_DARK,
     pillars: {
-      fluency: {
-        level: fluencyLevel,
-        score: fluencyScore,
-        feedback: `Level ${fluencyLevel}/5 (${studentWords} words${avgWpm ? `, ~${avgWpm} WPM` : ''}).`
-      },
-      pronunciation: {
-        level: pronLevel,
-        score: pronScore,
-        feedback: avgConf !== null
-          ? `Level ${pronLevel}/5 (STT clarity ${Math.round(avgConf * 100)}%).`
-          : `Level ${pronLevel}/5 (baseline clarity).`
-      },
-      vocabulary: {
-        level: vocabLevel,
-        score: vocabScore,
-        feedback: `Level ${vocabLevel}/5 — Integrated ${vocabHits} of ${targetVocab.length} target words (${uniqueWords} unique words).`
-      },
-      grammar: {
-        level: grammarLevel,
-        score: grammarScore,
-        feedback: `Level ${grammarLevel}/5 — ${Math.round(avgWordsPerTurn)} avg words/turn with ${markerHits} complex connectors.`
+      fluency_pronunciation: {
+        level: fpLevel,
+        score: fpScore,
+        feedback: `Fluency & Narrative Flow ${fpLevel}/5 (${studentWords} words${avgWpm ? `, ~${avgWpm} WPM` : ''}${avgConf !== null ? `, clarity ${Math.round(avgConf * 100)}%` : ''}).`
       },
       comprehension: {
         level: compLevel,
         score: compScore,
-        feedback: `Level ${compLevel}/5 — Substantively responded across ${substantiveStages} prompt(s).`
+        feedback: `Comprehension & Relevance ${compLevel}/5 — Substantively responded across ${substantiveStages} prompt(s).`
+      },
+      grammar: {
+        level: grammarLevel,
+        score: grammarScore,
+        feedback: `Grammar & Structure ${grammarLevel}/5 — ${Math.round(avgWordsPerTurn)} avg words/turn with ${markerHits} complex connectors.`
+      },
+      vocabulary: {
+        level: vocabLevel,
+        score: vocabScore,
+        feedback: `Vocabulary & Expression ${vocabLevel}/5 — Integrated ${vocabHits} of ${targetVocab.length} target words (${uniqueWords} unique words).`
+      },
+      task: {
+        level: taskLevel,
+        score: taskScore,
+        feedback: `Detail & Completeness ${taskLevel}/5 — Completed ${substantiveStages} dialogue stages (${studentWords} total words).`
       }
     },
-    feedback: `Score ${rubricTotal}/25 (Avg ${rubricAverage}/5 · ${compositeScore}%). Fluency ${fluencyLevel}/5, Pronunciation ${pronLevel}/5, Vocabulary ${vocabLevel}/5, Grammar ${grammarLevel}/5, Comprehension ${compLevel}/5.`
+    feedback: `Score ${rubricTotal}/25 (Avg ${rubricAverage}/5 · ${compositeScore}%). Fluency & Flow ${fpLevel}/5, Comprehension ${compLevel}/5, Grammar ${grammarLevel}/5, Vocabulary ${vocabLevel}/5, Detail ${taskLevel}/5.`
   };
 }
 
@@ -178,8 +185,9 @@ export async function evaluateAndSaveConversation(payload) {
     const testId = payload.testId;
 
     if (studentId && testId) {
-      const totalQuestions = Number(payload.totalQuestions || 10);
-      const earnedPoints = Math.round((evalResult.final_score / 100) * totalQuestions);
+      const totalQuestions = 5;
+      const rubricTotalPts = Number(evalResult.rubric_total ?? Math.round((evalResult.final_score / 100) * 25));
+      const earnedPoints = rubricTotalPts > 0 ? Math.max(1, Math.min(5, Math.round(rubricTotalPts / 5))) : 0;
       const nowIso = new Date().toISOString();
 
       // Use pre-loaded testMeta from conversation-room.js to eliminate redundant Supabase SELECT

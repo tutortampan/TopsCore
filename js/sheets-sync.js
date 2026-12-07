@@ -3,7 +3,7 @@
 
 import { SUPABASE_CLOUD_URL, SUPABASE_CLOUD_ANON_KEY, getSupabase } from './supabase.js?v=20261106_v160';
 
-const GRADES_CACHE_TTL_MS = 15 * 1000; // 15 seconds in-memory cache for getGrades
+const GRADES_CACHE_TTL_MS = 120 * 1000; // 2-minute in-memory cache for getGrades (auto-cleared on any write via clearGradesCache)
 const _gradesMemCache = new Map();
 const _gradesInFlight = new Map();
 const _gradesSyncChannel = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('topscore_grades_sync') : null;

@@ -12,11 +12,16 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/style.css?v=20261115_v518" />
-  <link rel="stylesheet" href="css/auth.css?v=20261125_v680" />
+  <link rel="stylesheet" href="css/style.min.css?v=20261115_v518" />
+  <link rel="stylesheet" href="css/auth.min.css?v=20261125_v680" />
+  <link rel="preload" href="./js/vendor/supabase.js" as="script" />
+  <link rel="modulepreload" href="./js/auth.js?v=20261125_v680" />
+  <link rel="modulepreload" href="./js/api.js?v=20261127_v689" />
+  <link rel="modulepreload" href="./js/app.js?v=20261106_v160" />
+  <link rel="modulepreload" href="./js/session.js?v=20261106_v160" />
   <!-- Instant Transition Prefetch Pipeline (Prefetch next screens while user enters credentials) -->
   <link rel="prefetch" href="lobby.html" />
-  <link rel="prefetch" href="css/dashboard.css" />
+  <link rel="prefetch" href="css/dashboard.min.css" />
   <link rel="prefetch" href="js/dashboard.js" />
   <!-- Web App Manifest & PWA Metadata -->
   <link rel="manifest" href="manifest.json" />
@@ -175,9 +180,6 @@
   <script type="module" src="./js/pwa.js?v=20261125_v681"></script>
 
   <div id="bottom-ad-banner" class="topscore-locked-banner">
-    <button type="button" id="app-sync-btn" class="bottom-bar-btn app-sync-btn" title="Refresh App" aria-label="Refresh App">
-      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
-    </button>
     <div class="bottom-bar-center">
       <span class="banner-brand">TopsCore</span>&nbsp;<span class="banner-author">by Mr. Top</span>
     </div>

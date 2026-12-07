@@ -75,6 +75,55 @@ const checks = [
       { pattern: /student-avatars/, reason: 'Supabase Storage bucket student-avatars is forbidden; use Google Drive Bridge' },
       { pattern: /\.storage\.from\s*\(/, reason: 'Supabase Storage uploads are forbidden in avatar-engine.js' }
     ]
+  },
+  {
+    name: 'Performance SSOT (DECISION-098): Zero forced-reflow scrollWidth loop in autoFitStudentNames',
+    file: 'js/api.js',
+    forbid: [
+      { pattern: /el\.scrollWidth\s*>\s*el\.clientWidth/, reason: 'autoFitStudentNames must use Canvas measureSmartNameTextPx, never DOM scrollWidth reflow loops' }
+    ]
+  },
+  {
+    name: 'Performance SSOT (DECISION-098): No eager html2pdf or unminified style.css in room.html',
+    file: 'room.html',
+    forbid: [
+      { pattern: /html2pdf\.bundle\.min\.js/, reason: 'html2pdf (885 KB) must be lazy-loaded on export, never eagerly in room.html' },
+      { pattern: /href=["']css\/style\.css/, reason: 'room.html must load css/style.min.css' }
+    ]
+  },
+  {
+    name: 'Performance SSOT (DECISION-098): No unminified core CSS in desk.html',
+    file: 'desk.html',
+    forbid: [
+      { pattern: /href=["']css\/(?:style|tutor)\.css/, reason: 'desk.html must load css/style.min.css and css/tutor.min.css' }
+    ]
+  },
+  {
+    name: 'Performance SSOT (DECISION-098): No unminified core CSS in lobby.html',
+    file: 'lobby.html',
+    forbid: [
+      { pattern: /href=["']css\/(?:style|dashboard)\.css/, reason: 'lobby.html must load css/style.min.css and css/dashboard.min.css' }
+    ]
+  },
+  {
+    name: 'Performance SSOT (DECISION-098): Scoped Class Hub queries (tests, vocab_vault, sidebar classes)',
+    file: 'js/admin/app.js',
+    forbid: [
+      { pattern: /adminFetchAll\('classes'[^)]*\{\s*is_active:\s*true\s*\},\s*true\)/, reason: 'loadSidebarClasses must not bypass cache with forceRefresh=true on every boot' }
+    ],
+    require: [
+      { pattern: /const testFilters = initialClassId \? \{ class_id: initialClassId \} : \{\};/, reason: 'renderClassHub must scope tests query to initialClassId when known' },
+      { pattern: /if \(!isVocab\) return \[\];/, reason: 'renderClassHub must skip vocabulary_vault for non-vocabulary classes' },
+      { pattern: /vaultFilters = \(classLevelNum != null/, reason: 'renderClassHub must scope vocabulary_vault by target_level when known' }
+    ]
+  },
+  {
+    name: 'Performance SSOT (DECISION-098): Cached fetchClassTestSettings in api.js',
+    file: 'js/api.js',
+    forbid: [],
+    require: [
+      { pattern: /const _classTestSettingsCache = new Map\(\);/, reason: 'fetchClassTestSettings must use in-memory TTL + in-flight cache' }
+    ]
   }
 ];
 
@@ -84,8 +133,13 @@ console.log('🛡️  Running Zero-Egress & Supabase Quota Protection Guard...')
 for (const check of checks) {
   const src = read(check.file);
   const violations = [];
-  for (const rule of check.forbid) {
+  for (const rule of (check.forbid || [])) {
     if (rule.pattern.test(src)) {
+      violations.push(rule.reason);
+    }
+  }
+  for (const rule of (check.require || [])) {
+    if (!rule.pattern.test(src)) {
       violations.push(rule.reason);
     }
   }

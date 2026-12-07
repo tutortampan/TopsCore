@@ -1101,7 +1101,7 @@ export async function renderClassTestSessions(container, context = {}) {
       // Check for active regular session
       const { data: sessData } = await sb
         .from('class_sessions')
-        .select('*')
+        .select('id, class_id, batch_id, session_number, session_type, status, started_at, created_at')
         .eq('class_id', classId)
         .eq('batch_id', _selectedBatchId)
         .eq('session_type', 'REGULAR')

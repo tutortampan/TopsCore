@@ -395,58 +395,106 @@ export function renderSmartStudentName(name, opts = {}) {
 
 let _smartNameObserverInstalled = false;
 let _smartNameRaf = 0;
+let _isFittingSmartNames = false;
 
 /**
  * Measures all `.smart-student-name[data-full-name]` elements in `root`.
  * Restores full name when space permits; abbreviates progressively only when overflowing.
+ * Uses batched layout reads + offscreen Canvas text measurement (zero forced reflow loop).
  */
 export function autoFitStudentNames(root = typeof document !== 'undefined' ? document : null) {
-  if (!root || typeof window === 'undefined') return;
+  if (!root || typeof window === 'undefined' || _isFittingSmartNames) return;
   ensureSmartStudentNameStyle();
   const els = root.querySelectorAll ? root.querySelectorAll('.smart-student-name[data-full-name]') : [];
   if (!els.length) return;
   const isMobileViewport = window.innerWidth <= 768;
 
-  els.forEach((el) => {
+  // Phase 1: Batch ALL DOM/layout reads before any writes (prevents layout thrashing)
+  const items = [];
+  for (let i = 0; i < els.length; i++) {
+    const el = els[i];
     const full = el.getAttribute('data-full-name') || '';
-    const nickname = el.getAttribute('data-nickname') || '';
-    const prefix = el.getAttribute('data-name-prefix') || '';
-    if (!full) return;
-
-    const isExternalNick = Boolean(nickname && !full.toLowerCase().split(/\s+/).includes(nickname.toLowerCase()));
-    const fullWithNick = isExternalNick ? `${full} (${nickname})` : full;
-    const fullWithPrefix = `${prefix}${fullWithNick}`;
-
-    // Reset to full name first to test if container has enough room
-    const targetFullHtml = `${escapeHtml(prefix)}${buildHighlightedStudentNameHtml(fullWithNick, nickname)}`;
-    if (el.innerHTML !== targetFullHtml) el.innerHTML = targetFullHtml;
-    if (el.dataset.autoTitle === '1') {
-      el.removeAttribute('title');
-      delete el.dataset.autoTitle;
+    if (!full) continue;
+    const parentTd = el.closest ? el.closest('td, th') : null;
+    const parentCell = parentTd || (el.closest ? el.closest('.student-cell-view') : null);
+    const elW = el.clientWidth;
+    if (elW < 40 && !(parentCell && parentCell.clientWidth >= 40)) continue;
+    let availPx = elW;
+    if (parentCell) {
+      const pcs = window.getComputedStyle(parentCell);
+      const padX = (parseFloat(pcs.paddingLeft) || 0) + (parseFloat(pcs.paddingRight) || 0);
+      let cellInnerW = Math.max(0, parentCell.clientWidth - padX);
+      const viewWrap = el.closest ? el.closest('.student-cell-view') : null;
+      if (viewWrap) {
+        for (let k = 0; k < viewWrap.children.length; k++) {
+          const ch = viewWrap.children[k];
+          if (ch !== el && ch.offsetWidth > 0) {
+            cellInnerW = Math.max(0, cellInnerW - ch.offsetWidth - 8);
+          }
+        }
+      }
+      if (cellInnerW > 0) availPx = cellInnerW;
     }
+    const ecs = window.getComputedStyle(el);
+    const font = `${ecs.fontWeight || '600'} ${ecs.fontSize || '12px'} ${ecs.fontFamily || 'Inter, sans-serif'}`;
+    items.push({
+      el,
+      full,
+      nickname: el.getAttribute('data-nickname') || '',
+      prefix: el.getAttribute('data-name-prefix') || '',
+      availPx,
+      font
+    });
+  }
 
-    if (el.clientWidth < 40) return;
-    const parentCell = el.closest ? el.closest('.student-cell-view, td, th') : null;
-    const isOverflowing = () => el.scrollWidth > el.clientWidth || (parentCell && parentCell.scrollWidth > parentCell.clientWidth);
-    const mobileCapNeeded = isMobileViewport && Boolean(parentCell) && fullWithNick.length > 17;
-    if (!mobileCapNeeded && !isOverflowing()) return;
+  if (!items.length) return;
 
-    const minFloor = Math.max(12, nickname ? nickname.length + 4 : 12);
-    const startTarget = mobileCapNeeded ? Math.min(fullWithNick.length - 1, 17) : fullWithNick.length - 1;
-    let best = fullWithNick;
-    for (let target = startTarget; target >= minFloor; target--) {
-      const candidate = formatMatrixStudentName(full, target, nickname);
-      if (candidate === best) continue;
-      best = candidate;
-      el.innerHTML = `${escapeHtml(prefix)}${buildHighlightedStudentNameHtml(best, nickname)}`;
-      if (!isOverflowing() && (!mobileCapNeeded || best.length <= 18)) break;
+  // Phase 2: Pure in-memory Canvas measurement + single-pass DOM writes only when changed
+  _isFittingSmartNames = true;
+  try {
+    for (let i = 0; i < items.length; i++) {
+      const { el, full, nickname, prefix, availPx, font } = items[i];
+      const isExternalNick = Boolean(nickname && !full.toLowerCase().split(/\s+/).includes(nickname.toLowerCase()));
+      const fullWithNick = isExternalNick ? `${full} (${nickname})` : full;
+      const fullWithPrefix = `${prefix}${fullWithNick}`;
+
+      const mobileCapNeeded = isMobileViewport && fullWithNick.length > 17;
+      const fullPx = measureSmartNameTextPx(fullWithPrefix, font);
+      let chosen = fullWithNick;
+
+      if (mobileCapNeeded || fullPx > availPx) {
+        const minFloor = Math.max(12, nickname ? nickname.length + 4 : 12);
+        const startTarget = mobileCapNeeded ? Math.min(fullWithNick.length - 1, 17) : fullWithNick.length - 1;
+        let best = fullWithNick;
+        for (let target = startTarget; target >= minFloor; target--) {
+          const candidate = formatMatrixStudentName(full, target, nickname);
+          if (candidate === best) continue;
+          best = candidate;
+          if (measureSmartNameTextPx(`${prefix}${best}`, font) <= availPx && (!mobileCapNeeded || best.length <= 18)) {
+            break;
+          }
+        }
+        chosen = best;
+      }
+
+      const targetHtml = `${escapeHtml(prefix)}${buildHighlightedStudentNameHtml(chosen, nickname)}`;
+      if (el.innerHTML !== targetHtml) {
+        el.innerHTML = targetHtml;
+      }
+
+      if (chosen !== fullWithNick) {
+        if (!el.getAttribute('title')) {
+          el.setAttribute('title', fullWithPrefix);
+          el.dataset.autoTitle = '1';
+        }
+      } else if (el.dataset.autoTitle === '1') {
+        el.removeAttribute('title');
+        delete el.dataset.autoTitle;
+      }
     }
-
-    if (el.textContent !== fullWithPrefix && !el.getAttribute('title')) {
-      el.setAttribute('title', fullWithPrefix);
-      el.dataset.autoTitle = '1';
-    }
-  });
+  } finally {
+    _isFittingSmartNames = false;
+  }
 }
 
 let _smartNameMeasureCanvas = null;
@@ -523,10 +571,22 @@ function installSmartStudentNameAutoFit() {
   }
   if (typeof MutationObserver !== 'undefined' && document.body) {
     const mo = new MutationObserver((mutations) => {
+      if (_isFittingSmartNames) return;
       for (const m of mutations) {
+        if (m.target && m.target.closest && m.target.closest('.smart-student-name')) continue;
         if (m.type === 'childList' && m.addedNodes && m.addedNodes.length > 0) {
-          scheduleFit();
-          break;
+          let hasSmartName = false;
+          for (let i = 0; i < m.addedNodes.length; i++) {
+            const n = m.addedNodes[i];
+            if (n.nodeType === 1 && (n.classList?.contains('smart-student-name') || n.querySelector?.('.smart-student-name[data-full-name]'))) {
+              hasSmartName = true;
+              break;
+            }
+          }
+          if (hasSmartName) {
+            scheduleFit();
+            break;
+          }
         }
         if (m.type === 'attributes' && m.target && m.target.querySelector && m.target.querySelector('.smart-student-name[data-full-name]')) {
           scheduleFit();
@@ -1515,7 +1575,31 @@ export async function fetchStudentAttemptsForTest(studentId, testId) {
 // TEST SYSTEM SETTINGS & REPETITIVE MASTERY CONFIGURATION
 // ============================================================
 
+const _classTestSettingsCache = new Map();
+const _classTestSettingsInFlight = new Map();
+const CLASS_TEST_SETTINGS_TTL_MS = 2 * 60 * 1000;
+
 export async function fetchClassTestSettings(classId = null) {
+  const cacheKey = String(classId || '__global__');
+  const cached = _classTestSettingsCache.get(cacheKey);
+  if (cached && (Date.now() - cached.ts < CLASS_TEST_SETTINGS_TTL_MS)) {
+    return { ...cached.data };
+  }
+  if (_classTestSettingsInFlight.has(cacheKey)) {
+    return { ...(await _classTestSettingsInFlight.get(cacheKey)) };
+  }
+  const promise = (async () => {
+    const res = await _fetchClassTestSettingsUncached(classId);
+    _classTestSettingsCache.set(cacheKey, { data: res, ts: Date.now() });
+    return res;
+  })().finally(() => {
+    _classTestSettingsInFlight.delete(cacheKey);
+  });
+  _classTestSettingsInFlight.set(cacheKey, promise);
+  return { ...(await promise) };
+}
+
+async function _fetchClassTestSettingsUncached(classId = null) {
   const sb = await getSupabase();
   const defaultSettings = {
     taskRepetitions: 7,
@@ -1660,6 +1744,7 @@ export async function fetchClassTestSettings(classId = null) {
 }
 
 export async function saveClassTestSettings(classId, settings = {}, applyToExisting = false) {
+  _classTestSettingsCache.delete(String(classId || '__global__'));
   const sb = await getSupabase();
   let existingSettings = null;
   try {
@@ -3058,11 +3143,22 @@ export async function startTest(studentId, testId, section = '') {
     } catch (_) {}
   }
 
+  const isStorytellingTest = Boolean(
+    String(asmData.shell_code || asmData.payload?.shell_code || '').toUpperCase().includes('STT') ||
+    ['monologue', 'dialogue'].includes(String(asmData.payload?.module || '').toLowerCase()) ||
+    ['monologue', 'dialogue'].includes(String(asmData.answer_type || asmData.payload?.answer_type || '').toLowerCase())
+  );
+  const storytellingMode = (String(asmData.payload?.module || asmData.answer_type || asmData.payload?.answer_type || '').toLowerCase() === 'dialogue')
+    ? 'dialogue'
+    : 'monologue';
+
   const test = {
     ...asmData,
-    answer_type: isStrictCecVocabRemedial
-      ? (resolvedSessForMode?.answering_mode || remedialConfig?.wordsRemedialAnswer || asmData.answer_type || 'spoken')
-      : (asmData.answer_type || asmData.payload?.test_session?.answering_mode || asmData.payload?.answer_type),
+    answer_type: isStorytellingTest
+      ? storytellingMode
+      : (isStrictCecVocabRemedial
+        ? (resolvedSessForMode?.answering_mode || remedialConfig?.wordsRemedialAnswer || asmData.answer_type || 'spoken')
+        : (asmData.answer_type || asmData.payload?.test_session?.answering_mode || asmData.payload?.answer_type)),
     name: asmData.title || asmData.name,
     question_order: isRemedialSessionMode
       ? (remedialConfig?.remedialQuestionOrder || 'random')
@@ -3152,7 +3248,9 @@ export async function startTest(studentId, testId, section = '') {
       theme_code: sq.theme_code || test.payload?.theme_code,
       category: sq.category_snapshot || sq.category || test.payload?.category || 'vocab',
       display_order: startOrderOffset > 0 ? (startOrderOffset + idx + 1) : (sq.display_order ?? (idx + 1)),
-      answer_type: sq.answer_type || test.answer_type || test.payload?.answer_type || 'spoken',
+      answer_type: isStorytellingTest
+        ? storytellingMode
+        : (sq.answer_type || test.answer_type || test.payload?.answer_type || 'spoken'),
       options_snapshot: sq.options_snapshot || [],
       test_section: sq.test_section || null,
       section_label: sq.section_label || null,
@@ -3545,7 +3643,9 @@ export async function submitTest(attemptId, answersMap, options = {}) {
         const snap = typeof row.question_snapshot === 'string'
           ? (() => { try { return JSON.parse(row.question_snapshot); } catch { return {}; } })()
           : (row.question_snapshot || {});
-        const qType = snap?.answer_type || row.question_type_snapshot || 'written';
+        const qType = checkSnapType(row, 'monologue')
+          ? 'monologue'
+          : (checkSnapType(row, 'description') ? 'description' : (snap?.answer_type || row.question_type_snapshot || 'written'));
         const targetDemo = snap?.target_demonstrative || row.accepted_answers_snapshot || row.correct_answer_snapshot;
         const evalRes = evaluateAnswer(studentAns, targetDemo, qType, snap);
         const score = evalRes.score || (evalRes.is_correct ? 1 : 0);
@@ -3567,7 +3667,7 @@ export async function submitTest(attemptId, answersMap, options = {}) {
           student_answer: studentAns,
           score: score,
           is_correct: qType === 'monologue' ? Boolean(evalRes.is_correct) : (score >= 1),
-          evaluation_result: evalRes.result === 'correct' ? 'correct' : (score > 0 ? 'minor' : 'incorrect'),
+          evaluation_result: evalRes.result === 'correct' ? 'correct' : (score > 0 ? 'minor_spelling_error' : 'incorrect'),
           ...(qType === 'monologue' ? {
             similarity_score: evalRes.score,
             accepted_answers_snapshot: JSON.stringify({
@@ -3580,7 +3680,32 @@ export async function submitTest(attemptId, answersMap, options = {}) {
 
       let holisticMonologue = null;
       if (isMonologueAttempt && monologueEntries.length > 0 && !options?.forceFailZero) {
-        holisticMonologue = evaluateMonologueAttempt(monologueEntries);
+        if (!isEdgeFunctionOffline('evaluate-conversation')) {
+          try {
+            const firstSnap = monologueEntries[0]?.snap || {};
+            const topicLabel = firstSnap.topic || attempt?.test_title || 'Storytelling';
+            const { data: aiData, error: aiErr } = await sb.functions.invoke('evaluate-conversation', {
+              body: {
+                mode: 'monologue',
+                studentId: attempt?.student_id,
+                topic: topicLabel,
+                targetVocab: Array.isArray(firstSnap.target_vocab) ? firstSnap.target_vocab : [],
+                entries: monologueEntries.map(e => ({
+                  question: e.question_text,
+                  answer: e.student_answer
+                }))
+              }
+            });
+            if (!aiErr && aiData?.success && aiData?.data) {
+              holisticMonologue = aiData.data;
+            }
+          } catch (_) {
+            markEdgeFunctionOffline('evaluate-conversation');
+          }
+        }
+        if (!holisticMonologue) {
+          holisticMonologue = evaluateMonologueAttempt(monologueEntries);
+        }
       }
 
       if (clientUpdatePromises.length > 0) {
@@ -3616,12 +3741,19 @@ export async function submitTest(attemptId, answersMap, options = {}) {
       const isPassedSnapshot = forceZero ? false : remRes.isPassed;
       const grade = calculateGrade(effectiveScore, { passThreshold: passThresholdSnapshot });
 
+      const monoRubricTotal = isMonologueAttempt && holisticMonologue
+        ? (holisticMonologue.rubric_total != null
+          ? Number(holisticMonologue.rubric_total)
+          : (pct > 0 ? Math.max(5, Math.min(25, Math.round((pct / 100) * 25))) : 0))
+        : 0;
+      const monoRubricPoint = monoRubricTotal > 0 ? Math.max(1, Math.min(5, Math.round(monoRubricTotal / 5))) : 0;
+
       const attUpdateFields = {
         status: targetStatus,
         submitted_at: nowIso,
-        score: forceZero ? 0 : totalPoints,
+        score: forceZero ? 0 : (isMonologueAttempt ? monoRubricPoint : totalPoints),
         correct_count: forceZero ? 0 : correctCount,
-        total_questions: totalQuestions,
+        total_questions: isMonologueAttempt ? 5 : totalQuestions,
         percentage: pct,
         effective_score: effectiveScore,
         grade: grade,
@@ -3880,7 +4012,7 @@ export async function fetchAttemptResult(attemptId) {
 export async function fetchAttemptAnswers(attemptId) {
   const sb = await getSupabase();
   const { data, error } = await sb.from('attempt_answers')
-    .select('id, attempt_id, question_id, student_answer, score, evaluation_result, is_correct, question_snapshot, correct_answer_snapshot')
+    .select('id, attempt_id, question_id, student_answer, score, evaluation_result, is_correct, question_snapshot, accepted_answers_snapshot, correct_answer_snapshot')
     .eq('attempt_id', attemptId);
   if (error) throw error;
   return data || [];
@@ -3897,6 +4029,10 @@ export function clearAdminCache(table = null) {
   if (_isClearingAdminCache) return;
   _isClearingAdminCache = true;
   try {
+    _classTestSettingsCache.clear();
+    if (typeof window !== 'undefined' && window._classHubCache) {
+      window._classHubCache = {};
+    }
     if (table) {
       const normTable = (table || '').toLowerCase().replace('-', '_');
       for (const key of _adminCache.keys()) {
@@ -4118,9 +4254,60 @@ async function enforceTestSystemGuard(sb, payload, existingTest = null) {
   }
 }
 
+async function normalizeStudentPayload(sb, payload, existing = null) {
+  if (!payload || typeof payload !== 'object') return;
+
+  // 1. Title Case normalization when name is ALL CAPS or all lowercase
+  if (typeof payload.name === 'string') {
+    const trimmed = payload.name.trim().replace(/\s+/g, ' ');
+    if (trimmed && (trimmed === trimmed.toUpperCase() || trimmed === trimmed.toLowerCase())) {
+      payload.name = trimmed
+        .toLowerCase()
+        .replace(/(^|[\s-])([a-z])/g, (_, sep, ch) => sep + ch.toUpperCase());
+    } else {
+      payload.name = trimmed;
+    }
+  }
+
+  // 2. Camp NIS Repeat Auto-Detection (3-digit NIS prefix != current batch number)
+  const effectiveNis = String(payload.nis !== undefined ? payload.nis : (existing?.nis || '')).trim();
+  const effectiveBatchId = payload.batch_id || existing?.batch_id || null;
+  const nisMatch = effectiveNis.match(/^(\d{2,3})\d{3}(?:-.*)?$/);
+  if (nisMatch && effectiveBatchId) {
+    const nisBatchPrefix = nisMatch[1];
+    try {
+      const { data: curBatch } = await sb
+        .from('batches')
+        .select('id, name, program_id, programs(institutions(code))')
+        .eq('id', effectiveBatchId)
+        .maybeSingle();
+      const instCode = String(curBatch?.programs?.institutions?.code || '').toUpperCase();
+      const curBatchNum = String(curBatch?.name || '').replace(/\D/g, '');
+      if (curBatch && (!instCode || instCode === 'CEC') && curBatchNum && curBatchNum !== nisBatchPrefix) {
+        // Always mark as repeat when Camp NIS batch prefix differs from current batch (even if older batch isn't in DB)
+        payload.is_repeat = true;
+        const progId = payload.program_id || existing?.program_id || curBatch.program_id;
+        let origQuery = sb.from('batches').select('id, name').ilike('name', `%${nisBatchPrefix}%`);
+        if (progId) origQuery = origQuery.eq('program_id', progId);
+        const { data: origBatches } = await origQuery;
+        const origBatch = (origBatches || []).find(b => String(b.name || '').replace(/\D/g, '') === nisBatchPrefix);
+        if (origBatch && origBatch.id !== effectiveBatchId && !payload.original_batch_id && !existing?.original_batch_id) {
+          payload.original_batch_id = origBatch.id;
+        }
+      }
+    } catch (err) {
+      console.warn('Camp NIS repeat auto-detection skipped:', err?.message || err);
+    }
+  }
+}
+
 export async function adminInsert(table, payload) {
   const normTable = (table || '').toLowerCase().replace('-', '_');
   const sb = await getSupabase();
+
+  if (normTable === 'students') {
+    await normalizeStudentPayload(sb, payload);
+  }
 
   if (normTable === 'tests') {
     if (payload && typeof payload === 'object') {
@@ -4154,6 +4341,15 @@ export async function adminInsert(table, payload) {
 export async function adminUpdate(table, id, payload) {
   const normTable = (table || '').toLowerCase().replace('-', '_');
   const sb = await getSupabase();
+
+  if (normTable === 'students') {
+    const { data: existingStudent } = await sb
+      .from('students')
+      .select('id, nis, batch_id, program_id, original_batch_id')
+      .eq('id', id)
+      .maybeSingle();
+    await normalizeStudentPayload(sb, payload, existingStudent);
+  }
 
   if (normTable === 'tests') {
     if (payload && typeof payload === 'object') {
@@ -4307,22 +4503,101 @@ export async function adminRestore(table, id) {
 }
 
 // --- Duplicate student detection & merge ---
+function _extractCampBaseNis(nis) {
+  const m = String(nis || '').trim().toUpperCase().match(/^(\d{5,})(?:-R\d*|-.*)?$/);
+  return m ? m[1] : '';
+}
+
+function _levenshtein(a, b) {
+  if (a === b) return 0;
+  if (!a.length) return b.length;
+  if (!b.length) return a.length;
+  const dp = Array.from({ length: a.length + 1 }, (_, i) => [i]);
+  for (let j = 1; j <= b.length; j++) dp[0][j] = j;
+  for (let i = 1; i <= a.length; i++) {
+    for (let j = 1; j <= b.length; j++) {
+      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+      dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + cost);
+    }
+  }
+  return dp[a.length][b.length];
+}
+
 export async function detectDuplicateStudents(scope = 'all') {
   const sb = await getSupabase();
   const { data, error } = await sb.from('students')
-    .select('id, name, program_id, batch_id, level_id, is_active, program_status, created_at, deleted_at, batches!batch_id(id, name), programs(id, name, institution_id, institutions(id, name, code)), levels(id, name, level_number)')
+    .select('id, name, nis, nickname, is_repeat, original_batch_id, institution_id, program_id, batch_id, level_id, is_active, program_status, created_at, deleted_at, batches!batch_id(id, name), programs(id, name, institution_id, institutions(id, name, code)), levels(id, name, level_number)')
     .is('deleted_at', null);
   if (error) throw error;
   const students = data || [];
-  const groups = {};
-  for (const s of students) {
-    const key = (s.name || '').trim().toLowerCase();
-    if (!key) continue;
-    if (!groups[key]) groups[key] = [];
-    groups[key].push(s);
+  if (students.length === 0) return [];
+
+  // Union-Find grouping by: (1) Exact normalized name, (2) Same Camp Base NIS, (3) Similar first-word/token name with missing NIS or repeat flag
+  const parent = students.map((_, idx) => idx);
+  const reasons = new Map();
+  const find = (x) => {
+    while (parent[x] !== x) {
+      parent[x] = parent[parent[x]];
+      x = parent[x];
+    }
+    return x;
+  };
+  const union = (a, b, reason) => {
+    const ra = find(a);
+    const rb = find(b);
+    if (ra !== rb) parent[rb] = ra;
+    const key = ra < rb ? `${ra}:${rb}` : `${rb}:${ra}`;
+    if (!reasons.has(key)) reasons.set(key, reason);
+  };
+
+  const normNames = students.map(s => (s.name || '').trim().toLowerCase().replace(/\s+/g, ' '));
+  const baseNisList = students.map(s => _extractCampBaseNis(s.nis));
+
+  const byExactName = new Map();
+  const byBaseNis = new Map();
+  for (let i = 0; i < students.length; i++) {
+    const nKey = normNames[i];
+    if (nKey) {
+      if (byExactName.has(nKey)) union(byExactName.get(nKey), i, 'Exact Name');
+      else byExactName.set(nKey, i);
+    }
+    const baseNis = baseNisList[i];
+    if (baseNis) {
+      const instKey = `${students[i].institution_id || ''}::${baseNis}`;
+      if (byBaseNis.has(instKey)) union(byBaseNis.get(instKey), i, 'Same NIS');
+      else byBaseNis.set(instKey, i);
+    }
   }
 
-  let dupGroups = Object.values(groups).filter(g => g.length > 1);
+  // Cross-check similar names (e.g. "SONI" vs "Sony Irama") within same institution when one has missing NIS or is_repeat
+  for (let i = 0; i < students.length; i++) {
+    const nameA = normNames[i];
+    if (!nameA) continue;
+    const tokensA = nameA.split(' ').filter(Boolean);
+    for (let j = i + 1; j < students.length; j++) {
+      if (find(i) === find(j)) continue;
+      if (students[i].institution_id && students[j].institution_id && students[i].institution_id !== students[j].institution_id) continue;
+      const nameB = normNames[j];
+      if (!nameB) continue;
+      const tokensB = nameB.split(' ').filter(Boolean);
+      const minLen = Math.min(tokensA.length, tokensB.length);
+      const hasMissingNisOrRepeat = !baseNisList[i] || !baseNisList[j] || students[i].is_repeat || students[j].is_repeat;
+      if (minLen === 1 && tokensA[0].length >= 4 && tokensB[0].length >= 4 && hasMissingNisOrRepeat) {
+        if (_levenshtein(tokensA[0], tokensB[0]) <= 1) {
+          union(i, j, 'Similar Name');
+        }
+      }
+    }
+  }
+
+  const groupMap = new Map();
+  for (let i = 0; i < students.length; i++) {
+    const root = find(i);
+    if (!groupMap.has(root)) groupMap.set(root, []);
+    groupMap.get(root).push(students[i]);
+  }
+
+  let dupGroups = Array.from(groupMap.values()).filter(g => g.length > 1);
   if (dupGroups.length === 0) return [];
 
   // Batch query attempt counts for all candidate IDs
@@ -4411,13 +4686,19 @@ export async function mergeStudentPair(keepId, removeId) {
 
   // Inspect profile fields to preserve any missing demographics on keepId
   const { data: pairData } = await sb.from('students')
-    .select('id, batch_id, level_id, program_id, institution_id, birth_date, birthplace, gender, education, phone, pin_hash, pin, is_repeat, original_batch_id, program_status, created_at, batches!batch_id(name)')
+    .select('id, nis, nickname, batch_id, level_id, program_id, institution_id, birth_date, birthplace, gender, education, phone, pin_hash, pin, is_repeat, original_batch_id, program_status, created_at, batches!batch_id(name)')
     .in('id', [keepId, removeId]);
 
   const keepStudent = pairData?.find(s => s.id === keepId);
   const removeStudent = pairData?.find(s => s.id === removeId);
   const updates = {};
+  let transferredNis = false;
   if (keepStudent && removeStudent) {
+    if (!keepStudent.nis && removeStudent.nis) {
+      updates.nis = removeStudent.nis;
+      transferredNis = true;
+    }
+    if (!keepStudent.nickname && removeStudent.nickname) updates.nickname = removeStudent.nickname;
     if (!keepStudent.batch_id && removeStudent.batch_id) updates.batch_id = removeStudent.batch_id;
     if (!keepStudent.level_id && removeStudent.level_id) updates.level_id = removeStudent.level_id;
     if (!keepStudent.program_id && removeStudent.program_id) updates.program_id = removeStudent.program_id;
@@ -4457,11 +4738,14 @@ export async function mergeStudentPair(keepId, removeId) {
     }
   }
 
-  // Reassign all attempts and progress records from removeId to keepId
+  // Reassign all attempts, progress, and attendance records from removeId to keepId
+  const removeUpdate = { deleted_at: new Date().toISOString(), is_active: false, program_status: 'INACTIVE' };
+  if (transferredNis) removeUpdate.nis = null;
   const ops = [
     sb.from('attempts').update({ student_id: keepId }).eq('student_id', removeId),
     sb.from('progress').update({ student_id: keepId }).eq('student_id', removeId),
-    sb.from('students').update({ deleted_at: new Date().toISOString(), is_active: false, program_status: 'INACTIVE' }).eq('id', removeId)
+    sb.from('session_attendance').update({ student_id: keepId }).eq('student_id', removeId),
+    sb.from('students').update(removeUpdate).eq('id', removeId)
   ];
   if (Object.keys(updates).length > 0) {
     ops.push(sb.from('students').update(updates).eq('id', keepId));
@@ -5799,6 +6083,36 @@ export async function fetchStudentLevel(studentId) {
   return { level_id: lvlId, level_number: lvlNum, level_name: lvlName };
 }
 
+let _xlsxLoadPromise = null;
+
+/**
+ * Lazy-load SheetJS (xlsx.full.min.js) on demand with local-first + CDN fallback.
+ */
+export async function ensureXlsxLoaded() {
+  if (typeof window !== 'undefined' && window.XLSX) return window.XLSX;
+  if (_xlsxLoadPromise) return _xlsxLoadPromise;
+  _xlsxLoadPromise = new Promise((resolve, reject) => {
+    const loadScript = (src, onFail) => {
+      const s = document.createElement('script');
+      s.src = src;
+      s.async = true;
+      s.onload = () => {
+        if (window.XLSX) resolve(window.XLSX);
+        else reject(new Error('XLSX library loaded but global XLSX missing.'));
+      };
+      s.onerror = onFail;
+      document.head.appendChild(s);
+    };
+    loadScript('./js/vendor/xlsx.full.min.js?v=20261107_v161', () => {
+      loadScript('https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js?v=20261107_v161', () => {
+        _xlsxLoadPromise = null;
+        reject(new Error('Failed to load Excel (XLSX) library.'));
+      });
+    });
+  });
+  return _xlsxLoadPromise;
+}
+
 export async function exportVaultWords(mode = 'all') {
   const sb = await getSupabase();
   let query = sb.from('vocabulary_vault')
@@ -5845,6 +6159,7 @@ export async function exportVaultWords(mode = 'all') {
   });
 
   // Create workbook and worksheet
+  const XLSX = await ensureXlsxLoaded();
   const ws = XLSX.utils.json_to_sheet(exportData);
   const wb = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb, ws, "VaultWords");
@@ -8649,7 +8964,8 @@ export async function checkStudentTestAccess(studentId, testId, section = '') {
   }
 
   const allowedList = session.allowed_student_ids || [];
-  if (session.batch_id && student.batch_id && session.batch_id !== student.batch_id) {
+  const isCrossBatchRemedialOpen = session.status === 'REMEDIAL' && !session.strict_remedial && allowedList.length === 0;
+  if (!isCrossBatchRemedialOpen && session.batch_id && student.batch_id && session.batch_id !== student.batch_id) {
     // If student is explicitly whitelisted in session, allow them even if batch_id differs
     if (!allowedList.includes(studentId)) {
       return {

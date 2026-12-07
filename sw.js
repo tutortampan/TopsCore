@@ -2,7 +2,7 @@
 // Format: YYYYMMDD_vNNN  — This single change forces ALL student devices to
 // automatically download the new Service Worker and clear the old cache.
 // Students NEVER need to manually clear their browser cache.
-const BUILD_DATE = '20261207_v302';
+const BUILD_DATE = '20261208_v303';
 const CACHE_NAME = `topscore-cache-${BUILD_DATE}`;
 const ASSETS_TO_CACHE = [
   './',
@@ -23,29 +23,35 @@ const ASSETS_TO_CACHE = [
   './icons/tutor-icon-512.png',
   './icons/tutor-apple-touch-icon.png',
   './icons/tutor-icon.svg',
-  './css/style.css?v=20261119_v631',
-  './css/dashboard.css?v=20261119_v631',
-  './css/auth.css?v=20261125_v680',
-  './css/test.css?v=20261121_v555',
-  './css/result.css?v=20261125_v685',
-  './css/tutor.css?v=20261129_v74',
-  './css/components/avatars.css?v=20261028',
-  './js/app.js?v=20261029',
+  './css/style.min.css?v=20261124_v670',
+  './css/style.min.css?v=20261115_v518',
+  './css/style.min.css?v=20261123_v42',
+  './css/dashboard.min.css?v=20261125_v685',
+  './css/auth.min.css?v=20261125_v680',
+  './css/test.min.css?v=20261121_v482',
+  './css/result.min.css?v=20261127_v693',
+  './css/tutor.min.css?v=20261129_v74',
+  './css/components/avatars.min.css?v=20261107_v161',
+  './js/app.js?v=20261106_v160',
   './js/api.js?v=20261127_v689',
+  './js/api.js',
   './js/auth.js?v=20261125_v680',
-  './js/dashboard.js?v=20261127_v692',
-  './js/tutor.js?v=20261129_v65',
+  './js/dashboard.js?v=20261202_v697',
+  './js/tutor.js?v=20261204_v71',
   './js/test.js?v=20261203_v694',
-  './js/result.js?v=20261127_v692',
-  './js/session.js?v=20261108_v162',
-  './js/sheets-sync.js?v=20261205_v299',
-  './js/supabase.js?v=20261121_v161',
+  './js/result.js?v=20261203_v704',
+  './js/session.js?v=20261106_v160',
+  './js/sheets-sync.js',
+  './js/supabase.js?v=20261106_v160',
+  './js/supabase.js',
+  './js/svg-icons.js?v=20261114_v485',
+  './js/svg-icons.js?v=20261114_v487',
   './js/indonesia-regions.js?v=20261117_v547',
-  './js/grading.js?v=20261127_v692',
+  './js/grading.js?v=20261202_v703',
+  './js/grading.js?v=20261106_v160',
+  './js/grading.js',
   './js/vendor/supabase.js',
-  './js/vendor/xlsx.full.min.js?v=20261027d',
-  './js/vendor/html2pdf.bundle.min.js?v=20261119_v1',
-  './js/wake-lock.js?v=20261027d',
+  './js/wake-lock.js?v=20261106_v160',
   './js/pwa.js?v=20261125_v681'
 ];
 
@@ -115,10 +121,25 @@ self.addEventListener('fetch', event => {
   const isStyle = event.request.destination === 'style' || url.pathname.endsWith('.css');
   const isCodeOrDoc = isDoc || isScript || isStyle;
 
-  if (isCodeOrDoc) {
-    // Network-First with Fast Timeout (2500ms) for HTML documents, scripts, and stylesheets
-    // Guarantees zero-stale code updates propagate immediately when online,
-    // while gracefully falling back to cache if offline or slow network.
+  if (isScript || isStyle) {
+    // Stale-While-Revalidate for versioned JS & CSS assets: instant 0ms cache hit + background update
+    event.respondWith(
+      caches.match(event.request).then(cached => {
+        const networkFetch = fetch(event.request).then(response => {
+          if (response && response.status === 200 && response.type === 'basic' && event.request.url.startsWith('http')) {
+            const responseToCache = response.clone();
+            caches.open(CACHE_NAME).then(cache => cache.put(event.request, responseToCache));
+          }
+          return response;
+        }).catch(() => cached);
+        return cached || networkFetch;
+      })
+    );
+    return;
+  }
+
+  if (isDoc) {
+    // Network-First with Fast Timeout (1500ms) for HTML documents
     event.respondWith(
       new Promise(resolve => {
         let timedOut = false;
@@ -126,15 +147,11 @@ self.addEventListener('fetch', event => {
           timedOut = true;
           const cached = await caches.match(event.request);
           if (cached) return resolve(cached);
-          if (isDoc) {
-            const offlineResp = await caches.match('./offline.html');
-            if (offlineResp) return resolve(offlineResp);
-          }
+          const offlineResp = await caches.match('./offline.html');
+          if (offlineResp) return resolve(offlineResp);
           resolve(new Response('', { status: 408, statusText: 'Network Timeout' }));
-        }, 2500);
+        }, 1500);
 
-        // Force no-cache for all code assets (HTML, JS, CSS) so HTTP cache
-        // never serves stale files even if the Service Worker update is pending.
         fetch(event.request, { cache: 'no-cache' })
           .then(response => {
             if (!timedOut) {
@@ -151,10 +168,8 @@ self.addEventListener('fetch', event => {
               clearTimeout(timer);
               const cached = await caches.match(event.request);
               if (cached) return resolve(cached);
-              if (isDoc) {
-                const offlineResp = await caches.match('./offline.html');
-                if (offlineResp) return resolve(offlineResp);
-              }
+              const offlineResp = await caches.match('./offline.html');
+              if (offlineResp) return resolve(offlineResp);
               resolve(new Response('', { status: 408, statusText: 'Network Failed or Offline' }));
             }
           });

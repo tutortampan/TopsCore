@@ -2427,7 +2427,9 @@ function openExamSelectionModal() {
     renderCard();
     if (!isUuid(activeTest.id)) return;
     try {
-      const batchId = _students.find(s => isUuid(s.batch_id))?.batch_id || null;
+      const batchId = nextStatus === 'REMEDIAL'
+        ? null
+        : (_students.find(s => isUuid(s.batch_id))?.batch_id || null);
       const res = await setTestSessionStatus({
         testId: activeTest.id,
         status: nextStatus,
@@ -2578,7 +2580,7 @@ async function startSession(sessionType, targetTestId = null) {
         // Reuse existing session for (class_id, batch_id, session_number) if already created to prevent duplicates
         const { data: existingSess } = await _sb
           .from('class_sessions')
-          .select('*')
+          .select('id')
           .eq('class_id', dbSessionPayload.class_id)
           .eq('batch_id', dbSessionPayload.batch_id)
           .eq('session_number', dbSessionPayload.session_number)

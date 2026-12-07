@@ -15,8 +15,15 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/style.css?v=20261123_v42" />
-  <link rel="stylesheet" href="css/tutor.css?v=20261129_v74" />
+  <link rel="stylesheet" href="css/style.min.css?v=20261123_v42" />
+  <link rel="stylesheet" href="css/tutor.min.css?v=20261129_v74" />
+  <link rel="preload" href="./js/vendor/supabase.js" as="script" />
+  <link rel="modulepreload" href="./js/tutor.js?v=20261204_v71" />
+  <link rel="modulepreload" href="./js/api.js" />
+  <link rel="modulepreload" href="./js/app.js?v=20261106_v160" />
+  <link rel="modulepreload" href="./js/grading.js" />
+  <link rel="modulepreload" href="./js/supabase.js" />
+  <link rel="modulepreload" href="./js/sheets-sync.js" />
   <link rel="icon" type="image/svg+xml" href="icons/tutor-icon.svg" />
   <link rel="icon" type="image/png" sizes="192x192" href="icons/tutor-icon-192.png" />
 </head>
@@ -538,9 +545,9 @@
         <svg id="tutor-theme-icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="tc-icon"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
         <svg id="tutor-theme-icon-moon" class="hidden" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
       </button>
-      <div class="banner-brand-wrap">
+      <button type="button" class="banner-brand-wrap" id="pwa-inline-refresh-btn" title="Refresh / Sync" aria-label="Refresh / Sync" onclick="window.location.reload();" style="pointer-events:auto;background:transparent;border:none;height:40px;min-height:40px;padding:0 10px;margin:0;cursor:pointer;color:inherit;font:inherit;letter-spacing:inherit;">
         <span class="banner-brand">TopsCore</span>&nbsp;<span class="banner-author">by Mr. Top</span>
-      </div>
+      </button>
     </div>
 
   </div>

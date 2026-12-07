@@ -654,10 +654,14 @@ export async function saveCampBatchSheetLink(sb, batchKey, batchName, url) {
   return next[batchKey];
 }
 
-export function openCampSheetTranslatorModal({ students, batchId, batchName, institutionId, programId, programName, levelId, sb, syncToSheets, clearAdminCache, showToast, onSaved, autoFetchFromLink = false }) {
-  const XLSXLib = window.XLSX;
-  if (!XLSXLib) {
-    showToast?.('Excel library (XLSX) is not loaded yet.', 'error');
+import { ensureXlsxLoaded } from '../api.js?v=20261125_v688';
+
+export async function openCampSheetTranslatorModal({ students, batchId, batchName, institutionId, programId, programName, levelId, sb, syncToSheets, clearAdminCache, showToast, onSaved, autoFetchFromLink = false }) {
+  let XLSXLib;
+  try {
+    XLSXLib = await ensureXlsxLoaded();
+  } catch (err) {
+    showToast?.(err?.message || 'Excel library (XLSX) failed to load.', 'error');
     return;
   }
 

@@ -386,7 +386,6 @@ import { fetchInstitutions, fetchPrograms, fetchBatches, fetchStudentsByProgram,
           studentId: state.studentId,
           pin,
         });
-        console.log('[AUTH] verifyStudentLogin succeeded:', result);
 
         setStudentSession({
           student_id: state.studentId,
@@ -408,7 +407,6 @@ import { fetchInstitutions, fetchPrograms, fetchBatches, fetchStudentsByProgram,
 
         saveLogin();
         hideLoading();
-        console.log('[AUTH] Session saved to sessionStorage. Navigating to lobby.html...');
         window.location.href = 'lobby.html';
       } catch (e) {
         console.error('[AUTH] Login FAILED with error:', e);

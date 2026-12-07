@@ -2876,3 +2876,20 @@ During a Basic English remedial session, a `Selection` exam (`1BSC-B` / `BASIC_E
   4. **English Area (`js/admin/english-area.js` & `js/english-area-store.js`)**: Active CEC Batch tabs in Top Panel + 12-week Monday–Saturday (`79` columns) 3-tier Step-grouped matrix (`1ST STEP`, `2ND STEP`, `3RD STEP`).
   5. **Batch Student Attendance (`js/admin/class-attendance.js`)**: Opsi 1 — 4-week per-step fit-screen matrix synced to the Sub Panel Step switcher (`1ST STEP` W1–4, `2ND STEP` W5–8, `3RD STEP` W9–12).
   6. **Vocab 3rd Step Overview (`js/admin/app.js`)**: `W-PTS`, `P-PTS`, and `EXP-1`–`EXP-4` display `Percentage | Point` (bidirectionally editable in Edit Mode for Words & Phrases), with Tier 3 headers displaying `Min% | MaxPts` (`60% | 160`, `60% | 40`, `60% | 200`, `60% | 2000`).
+
+---
+
+## DECISION-098: Frontend Performance, Zero-Reflow Rendering & Supabase-First Non-Blocking Hydration
+- **Date**: 2026-12-07
+- **Status**: Approved & Enforced
+- **Context**: Full-system Chrome Playwright profiling (`room.html`, `desk.html`, `gate.html`, `lobby.html`, `test.html`, `result.html`) revealed three primary latency bottlenecks causing 4–20s page/tab stalls:
+  1. **Forced Synchronous Layout Thrashing**: `autoFitStudentNames()` (`js/api.js`) interleaved `el.innerHTML` writes with `el.scrollWidth` reads in a ~30-step loop per student (burning ~90% of CPU on `#classes`/`#class-hub`), and `DataGrid` (`js/admin/datagrid.js`) called `getComputedStyle(th)` per `<th>` inside DOM-write loops (burning 8,792 CPU samples on `#results`).
+  2. **Blocking Google Sheets Round-Trips**: `academic-gradebook.js` and `student-management.js` awaited `/functions/v1/sync-sheets` (`3.6–5.1s`) before rendering tables even when Supabase already held the grades, and `GRADES_CACHE_TTL_MS` was only 15s.
+  3. **Unminified Assets, Eager Heavy Vendors & Blocking Service Worker**: Non-admin HTML pages loaded unminified CSS, `room.html` eagerly loaded `html2pdf.bundle.min.js` (`884.7 KB`) despite on-demand lazy loading in `student-management.js`, `sw.js` used `Network-First` + `cache: 'no-cache'` (`2500ms` timeout) for JS/CSS, and `_switchClassHubTab` re-ran all 9 `adminFetchAll()` calls + uncached Storytelling queries on every tab click.
+- **Decisions**:
+  1. **Zero-Reflow Canvas & Batched Reads (`AGENTS.md §0.1.2`)**: `autoFitStudentNames()` uses batched layout reads + offscreen `<canvas>` `measureSmartNameTextPx()`, and `DataGrid` batches all `getComputedStyle(th)` reads before DOM writes.
+  2. **Supabase-First Non-Blocking Hydration**: `academic-gradebook.js` and `student-management.js` render immediately from Supabase and hydrate Google Sheets (`syncToSheets`) in the background (`GRADES_CACHE_TTL_MS = 120s`, auto-cleared on writes).
+  3. **Class Hub Tab-Switch Snapshot Cache**: `renderClassHub()` caches the loaded class data bundle in `window._classHubCache[classId]` (TTL 120s, invalidated automatically by `clearAdminCache()`).
+  4. **Minified Assets, Preload & Lazy Vendors**: `scripts/build_admin_css.mjs` minifies all 6 core CSS files (including `tutor.css` -> `tutor.min.css`); all 9 HTML pages load `.min.css` and preload `js/vendor/supabase.js`; `room.html` omits eager `html2pdf.bundle.min.js`.
+  5. **Service Worker `Stale-While-Revalidate`**: `sw.js` serves `.js`/`.css` via `Stale-While-Revalidate` and caches `.min.css` in `ASSETS_TO_CACHE` with `1500ms` HTML fallback timeout.
+  6. **Permanent Regression Guard**: Automated checks enforced in `scripts/check_zero_egress.mjs` on every `npm run test:fast` and `npm run check:ui`.

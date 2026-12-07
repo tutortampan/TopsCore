@@ -9,6 +9,7 @@ import { showToast, escHtml, downloadBlob } from '../app.js?v=20261106_v160';
 import { getSvgIcon } from '../svg-icons.js?v=20261114_v487';
 import { adminFetchAll, fetchAllStudentAttempts } from '../api.js?v=20261125_v688';
 import { getSupabase } from '../supabase.js?v=20261106_v160';
+import { resolveDynamicTier } from '../grading.js?v=20261202_v703';
 import {
   EXAM_RULES_SCHEMA
 } from './exam-rules-engine.js';
@@ -622,16 +623,16 @@ const INTERACTIVE_SUBJECT_TABLES = [
   }
 ];
 
-function getPredicateStyle(pct) {
+function getPredicateStyle(pct, passThreshold = 60) {
   if (pct == null || isNaN(pct)) return { grade: '—', predicate: '—', color: 'var(--admin-text-muted)', status: '—' };
-  const band = EXAM_RULES_SCHEMA.CERTIFICATE_PREDICATES.find(b => pct >= b.min) || EXAM_RULES_SCHEMA.CERTIFICATE_PREDICATES[4];
-  const pass = pct >= 60;
+  const tier = resolveDynamicTier(Number(pct), passThreshold, 100);
+  const grd = tier.grade === '★' ? 'A' : tier.grade;
   return {
-    grade: band.grade,
-    predicate: band.predicate,
-    color: band.color,
-    status: pass ? 'PASS' : 'FAIL',
-    statusColor: pass ? 'var(--grade-a)' : 'var(--grade-e)'
+    grade: grd,
+    predicate: tier.predicate,
+    color: tier.color,
+    status: tier.isPassing ? 'PASS' : 'FAIL',
+    statusColor: tier.isPassing ? 'var(--grade-a)' : 'var(--grade-e)'
   };
 }
 
@@ -643,15 +644,20 @@ window.recalcFormulaTable = (tableId) => {
   if (!schema) return;
 
   const stepScores = [];
+  const stepMinPcts = [];
   const traceParts = [];
 
   schema.rows.forEach(row => {
     const pcts = [];
+    const minPcts = [];
     const exprParts = [];
 
     schema.cols.forEach(col => {
       const cfg = row.cells[col.key];
       if (!cfg) return;
+      if (!col.isDiagnostic && cfg.min != null && cfg.max > 0) {
+        minPcts.push((cfg.min / cfg.max) * 100);
+      }
       const inp = document.getElementById(`fsim-${tableId}-${row.rowId}-${col.key}`);
       const rawVal = inp ? inp.value.trim() : '';
       if (rawVal !== '' && !isNaN(Number(rawVal))) {
@@ -669,15 +675,20 @@ window.recalcFormulaTable = (tableId) => {
       }
     });
 
+    const rowPassThreshold = minPcts.length > 0
+      ? Math.round(minPcts.reduce((a, b) => a + b, 0) / minPcts.length)
+      : 60;
+
     const avgEl = document.getElementById(`fsim-res-${tableId}-${row.rowId}-avg`);
     const grdEl = document.getElementById(`fsim-res-${tableId}-${row.rowId}-grd`);
     const stsEl = document.getElementById(`fsim-res-${tableId}-${row.rowId}-sts`);
 
     if (pcts.length > 0) {
       const avg = pcts.reduce((a, b) => a + b, 0) / pcts.length;
-      const st = getPredicateStyle(avg);
+      const st = getPredicateStyle(avg, rowPassThreshold);
       stepScores.push(avg);
-      traceParts.push(`${row.stepLabel}: (${exprParts.join(' + ')}) / ${pcts.length} = ${avg.toFixed(2)}%`);
+      stepMinPcts.push(rowPassThreshold);
+      traceParts.push(`${row.stepLabel}: (${exprParts.join(' + ')}) / ${pcts.length} = ${avg.toFixed(2)}% [Min ${rowPassThreshold}%]`);
 
       if (avgEl) { avgEl.textContent = `${avg.toFixed(1)}%`; avgEl.style.color = st.color; }
       if (grdEl) { grdEl.textContent = st.grade; grdEl.style.color = st.color; }
@@ -695,9 +706,10 @@ window.recalcFormulaTable = (tableId) => {
       traceEl.innerHTML = `<span style="color:var(--admin-text-muted);">Formula:</span> <span style="color:var(--primary-tactical, #38bdf8);">${escHtml(schema.formulaDesc)}</span>`;
     } else {
       const compAvg = stepScores.reduce((a, b) => a + b, 0) / stepScores.length;
-      const st = getPredicateStyle(compAvg);
+      const compPass = stepMinPcts.length > 0 ? Math.round(stepMinPcts.reduce((a, b) => a + b, 0) / stepMinPcts.length) : 60;
+      const st = getPredicateStyle(compAvg, compPass);
       const compSuffix = schema.rows.length > 1 && stepScores.length > 1
-        ? ` &nbsp;|&nbsp; <strong style="color:${st.color};">Composite (${stepScores.length} Steps): ${compAvg.toFixed(2)}% (${st.grade} · ${st.predicate})</strong>`
+        ? ` &nbsp;|&nbsp; <strong style="color:${st.color};">Composite (${stepScores.length} Steps): ${compAvg.toFixed(2)}% [Min ${compPass}%] (${st.grade} · ${st.predicate})</strong>`
         : ` &nbsp;→&nbsp; <strong style="color:${st.color};">${st.grade} · ${st.predicate} (${st.status})</strong>`;
       traceEl.innerHTML = `<span style="color:var(--admin-text-main);">${traceParts.join(' &nbsp;·&nbsp; ')}</span>${compSuffix}`;
     }
@@ -916,7 +928,32 @@ function renderEvaluationsRubricsViewHtml() {
         }).join('')}
       </div>
 
-      <!-- 3. 5-Axis Analytical Speaking Matrix (5 Columns Single Row) -->
+      <!-- 3. Storytelling 5-Axis Rubric (Monologue & Dialogue — Brown 2004 Adapted) -->
+      <div class="card" style="background:var(--admin-surface-card); border:1px solid var(--admin-border-active); border-radius:6px; padding:10px; flex-shrink:0;">
+        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:6px; border-bottom:1px solid var(--admin-border-subtle); padding-bottom:4px; gap:10px;">
+          <span style="font-weight:800; color:var(--grade-d, #ff8c00); font-size:12px; text-transform:uppercase;">Storytelling 5-Rubric Standard (Monologue &amp; Dialogue · Brown 2004)</span>
+          <span style="font-size:12px; color:var(--primary-tactical, #38bdf8); font-weight:700;">5 Criteria (1–5 Each) = 25 Pts ÷ 5 = 1–5 Pts · Min 30 Words/Prompt · 30 Min</span>
+        </div>
+        <div style="display:grid; grid-template-columns:repeat(5, 1fr); gap:10px;">
+          ${[
+            { title: '1. Fluency & Narrative Flow', desc: 'Smooth storytelling pace, connected ideas & transitions (first, then, because, finally).' },
+            { title: '2. Comprehension & Relevance', desc: 'Logical coherence, story sense, and direct relevance to each guided prompt.' },
+            { title: '3. Grammar & Structure', desc: 'Accurate narrative tenses (simple past) and well-formed complex clauses.' },
+            { title: '4. Vocabulary & Expression', desc: 'Descriptive lexical variety and topic-appropriate expression without repetition.' },
+            { title: '5. Detail & Completeness', desc: 'Story depth & full completion (target ≥ 3 sentences / ≥ 30 words per prompt).' }
+          ].map(item => `
+            <div style="background:var(--admin-surface-subtle); border:1px solid var(--admin-border-subtle); border-radius:4px; padding:6px 8px; display:flex; flex-direction:column; gap:3px;">
+              <div style="font-weight:800; color:var(--grade-d, #ff8c00); font-size:12px; text-transform:uppercase;">${item.title}</div>
+              <div style="font-size:12px; color:var(--admin-text-main); line-height:1.25;">${item.desc}</div>
+            </div>
+          `).join('')}
+        </div>
+        <div style="margin-top:6px; font-size:12px; color:var(--admin-text-muted); line-height:1.25;">
+          <strong>Storytelling vs Speaking:</strong> Speaking evaluates live acoustic <em>Pronunciation</em> separately (below); Storytelling transcripts replace standalone acoustic Pronunciation with <em>Detail &amp; Completeness</em> for objective text-based evaluation.
+        </div>
+      </div>
+
+      <!-- 4. 5-Axis Analytical Speaking Matrix (5 Columns Single Row) -->
       <div style="display:grid; grid-template-columns:repeat(5, 1fr); gap:10px; flex:1 1 0; min-height:0;">
         ${['fluency', 'pronunciation', 'vocabulary', 'grammar', 'comprehension'].map(axisKey => `
           <div class="card" style="background:var(--admin-surface-card); border:1px solid var(--admin-border-active); border-radius:6px; padding:10px; display:flex; flex-direction:column; min-height:0;">
@@ -1181,12 +1218,12 @@ window.applySimPreset = (mode) => {
       'sim-p2-f': 22, 'sim-p2-p': 21, 'sim-p2-g': 20, 'sim-p2-c': 22
     },
     pass: {
-      'sim-v1-w1': 60, 'sim-v1-w2': 160, 'sim-v1-w3': 260, 'sim-v1-w4': 350,
-      'sim-v2-w1': 75, 'sim-v2-w2': 170, 'sim-v2-w3': 265, 'sim-v2-w4': 360,
-      'sim-v3-w1': 90, 'sim-v3-w2': 240, 'sim-v3-w3': 390, 'sim-v3-w4': 480,
-      'sim-g1-u1': 9, 'sim-g1-u2': 12, 'sim-g2-u1': 18, 'sim-g2-u2': 18, 'sim-g3-u1': 9, 'sim-g3-u2': 9,
-      'sim-s1-u1': 15, 'sim-s1-u2': 15, 'sim-s1-u3': 15, 'sim-s2-u1': 15, 'sim-s2-u2': 15, 'sim-s3-u1': 15, 'sim-s3-u2': 15, 'sim-s3-u3': 15,
-      'sim-bas-u1': 60, 'sim-bas-u2': 60, 'sim-gfs-u1': 12, 'sim-gfs-u2': 12, 'sim-prn-u1': 15, 'sim-prn-u2': 15,
+      'sim-v1-w1': 60, 'sim-v1-w2': 120, 'sim-v1-w3': 180, 'sim-v1-w4': 240,
+      'sim-v2-w1': 75, 'sim-v2-w2': 155, 'sim-v2-w3': 235, 'sim-v2-w4': 315,
+      'sim-v3-w1': 90, 'sim-v3-w2': 215, 'sim-v3-w3': 340, 'sim-v3-w4': 415,
+      'sim-g1-u1': 8, 'sim-g1-u2': 12, 'sim-g2-u1': 17, 'sim-g2-u2': 17, 'sim-g3-u1': 8, 'sim-g3-u2': 8,
+      'sim-s1-u1': 10, 'sim-s1-u2': 10, 'sim-s1-u3': 5, 'sim-s2-u1': 12, 'sim-s2-u2': 12, 'sim-s3-u1': 15, 'sim-s3-u2': 15, 'sim-s3-u3': 15,
+      'sim-bas-u1': 60, 'sim-bas-u2': 60, 'sim-gfs-u1': 12, 'sim-gfs-u2': 12, 'sim-prn-u1': 10, 'sim-prn-u2': 10,
       'sim-sto-w1': 3, 'sim-sto-w2': 3, 'sim-sto-w3': 3, 'sim-sto-w4': 3,
       'sim-p1-f': 15, 'sim-p1-p': 15, 'sim-p1-i': 15, 'sim-p1-g': 15,
       'sim-p2-f': 15, 'sim-p2-p': 15, 'sim-p2-g': 15, 'sim-p2-c': 15
@@ -1287,7 +1324,7 @@ async function initGradeCalculatorStudentPicker() {
         const sb = await getSupabase();
         const fetchFinalSafe = async () => {
           try {
-            return await sb.from('final_exam_scores').select('*').eq('student_id', stuId).maybeSingle();
+            return await sb.from('final_exam_scores').select('main_fluency, main_pronunciation, main_idea, main_grammar, tutor_fluency, tutor_pronunciation, tutor_grammar, tutor_comprehension').eq('student_id', stuId).maybeSingle();
           } catch (_) {
             return { data: null };
           }

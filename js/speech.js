@@ -274,29 +274,60 @@ export function createSpeechSession({
       }
     };
 
+    const dedupeSpeechLoops = (rawText) => {
+      const words = String(rawText || '').trim().split(/\s+/).filter(Boolean);
+      if (words.length <= 6) return words.join(' ');
+      const out = [];
+      let i = 0;
+      while (i < words.length) {
+        let skip = 0;
+        for (let len = Math.min(20, words.length - i); len >= 3; len--) {
+          const phrase = words.slice(i, i + len).join(' ').toLowerCase();
+          const prevWin = out.slice(-40).join(' ').toLowerCase();
+          if (prevWin.endsWith(phrase) || (len >= 4 && prevWin.includes(phrase))) {
+            skip = len;
+            break;
+          }
+        }
+        if (skip > 0) i += skip;
+        else { out.push(words[i]); i++; }
+      }
+      return out.join(' ').trim();
+    };
+
     rec.onresult = (event) => {
       if (rec !== recognition) return;
       let interim = '';
-      let final = '';
+      const finalChunks = [];
       const startIdx = continuous ? 0 : event.resultIndex;
       for (let i = startIdx; i < event.results.length; i++) {
-        const t = event.results[i][0].transcript;
+        const t = (event.results[i][0]?.transcript || '').trim();
+        if (!t) continue;
         if (event.results[i].isFinal) {
-          final += (final ? ' ' : '') + t.trim();
+          const prev = finalChunks[finalChunks.length - 1] || '';
+          const tLow = t.toLowerCase();
+          const pLow = prev.toLowerCase();
+          if (pLow && tLow.startsWith(pLow)) {
+            finalChunks[finalChunks.length - 1] = t;
+          } else if (pLow && (pLow === tLow || pLow.endsWith(tLow))) {
+            continue;
+          } else {
+            finalChunks.push(t);
+          }
         } else {
-          interim += (interim ? ' ' : '') + t.trim();
+          interim = t; // Use latest interim instead of concatenating overlapping Android interim frames
         }
       }
+      const final = dedupeSpeechLoops(finalChunks.join(' '));
       if (continuous) {
-        const combined = [final, interim].filter(Boolean).join(' ').trim();
-        if (interim) {
+        const cleanInterim = dedupeSpeechLoops(interim);
+        const combined = dedupeSpeechLoops([final, cleanInterim].filter(Boolean).join(' ').trim());
+        if (cleanInterim) {
           _latestInterim = combined;
           onResult?.(combined);
         }
-        if (final && !interim) {
+        if (final) {
           _latestInterim = final;
-          onFinal?.(normalizeTranscript(final));
-        } else if (final && interim) {
           onFinal?.(normalizeTranscript(final));
         }
       } else {

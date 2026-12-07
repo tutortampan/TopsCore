@@ -62,6 +62,7 @@ class ConversationRoomApp {
     this.sb = await getSupabase();
     this._loadStudentSession();
     this._parseUrlParams();
+    await this._hydrateStudentProfile();
     await this._loadTestDetails();
 
     this._bindDomEvents();
@@ -153,6 +154,10 @@ class ConversationRoomApp {
       this.student = {
         id: session.student_id,
         name: session.student_name || 'Student A',
+        gender: session.gender || null,
+        birth_date: session.birth_date || null,
+        city: session.city || null,
+        photo_url: session.photo_url || null,
         role: session.assigned_role || 'Lead Engineer'
       };
     } else {
@@ -465,7 +470,7 @@ class ConversationRoomApp {
         <button type="button" class="${cls}" data-speaker-id="${person.id}" ${isMyActiveTurn ? '' : 'disabled'}>
           <span class="conv-speaker-dot"></span>
           ${micSvg}
-          <span>${isMyActiveTurn ? `${label} (Done →)` : label}</span>
+          <span>${label}</span>
         </button>
       `;
     }).join('');
@@ -592,6 +597,8 @@ class ConversationRoomApp {
             id: this.student.id,
             name: this.student.name,
             gender: this.student.gender || 'male',
+            birth_date: this.student.birth_date || null,
+            city: this.student.city || null,
             photo_url: this.student.photo_url || null,
             joinedAt: Date.now()
           });
@@ -683,9 +690,12 @@ class ConversationRoomApp {
     const shareLblC = document.getElementById('share-label-c');
     const isTrio = others.length >= 2;
     if (row) row.classList.toggle('is-trio', isTrio);
-    if (balCard) balCard.classList.toggle('is-trio-bar', isTrio);
+    if (balCard) {
+      balCard.style.display = 'flex';
+      balCard.classList.toggle('is-trio-bar', isTrio);
+    }
     if (peer2Card) peer2Card.style.display = isTrio ? 'flex' : 'none';
-    if (shareBarC) shareBarC.style.display = isTrio ? 'block' : 'none';
+    if (shareBarC) shareBarC.style.display = isTrio ? 'flex' : 'none';
     if (shareLblC) shareLblC.style.display = isTrio ? 'inline' : 'none';
     if (isTrio) {
       const lblA = document.getElementById('share-label-a');
@@ -695,21 +705,14 @@ class ConversationRoomApp {
       if (lblA) lblA.textContent = '34%';
       if (shareLblC) shareLblC.textContent = '33%';
       if (lblB) lblB.textContent = '33%';
-      if (barA) barA.style.width = '34%';
-      if (shareBarC) shareBarC.style.width = '33%';
-      if (barB) barB.style.width = '33%';
+      if (barA) barA.style.flex = '34 1 0';
+      if (shareBarC) shareBarC.style.flex = '33 1 0';
+      if (barB) barB.style.flex = '33 1 0';
     }
+    this._renderStudentSlot('self', this.student, 'You');
+    if (others[0]) this._renderStudentSlot('peer', others[0], 'Your Friend');
     if (isTrio && others[1]) {
-      const namePeer2 = document.getElementById('name-peer2');
-      const avatarPeer2 = document.getElementById('avatar-peer2');
-      if (namePeer2) namePeer2.textContent = this._formatCallName(others[1], 'Friend 2');
-      if (avatarPeer2) {
-        if (others[1].photo_url) {
-          avatarPeer2.innerHTML = `<img src="${others[1].photo_url}" alt="Friend 2" class="conv-avatar-img">`;
-        } else {
-          avatarPeer2.textContent = (others[1].name || 'F').trim().charAt(0).toUpperCase();
-        }
-      }
+      this._renderStudentSlot('peer2', others[1], 'Friend 2');
     }
   }
 
@@ -947,19 +950,7 @@ class ConversationRoomApp {
     this._connectRealtimeChannel();
 
     // 4. Update UI labels
-    const nameSelf = document.getElementById('name-self');
-    const selfLabel = this._formatCallName(this.student, 'You');
-    if (nameSelf) nameSelf.textContent = selfLabel;
-    const pairNameSelf = document.getElementById('pair-name-self');
-    if (pairNameSelf) pairNameSelf.textContent = selfLabel;
-    const avatarSelf = document.getElementById('avatar-self');
-    if (avatarSelf) {
-      if (this.student?.photo_url) {
-        avatarSelf.innerHTML = `<img src="${this.student.photo_url}" alt="You" class="conv-avatar-img">`;
-      } else {
-        avatarSelf.textContent = (this.student?.name || 'Y').trim().charAt(0).toUpperCase();
-      }
-    }
+    this._renderStudentSlot('self', this.student, 'You');
 
     // Start timer & STT
     this.pacing.start();
@@ -1083,11 +1074,81 @@ class ConversationRoomApp {
     }
   }
 
+  async _hydrateStudentProfile() {
+    if (!this.sb || !this.student?.id || String(this.student.id).startsWith('std_')) return;
+    if (this.student.gender && this.student.birth_date && this.student.city && this.student.photo_url) return;
+    try {
+      const { data } = await this.sb
+        .from('students')
+        .select('name, gender, birth_date, city, photo_url')
+        .eq('id', this.student.id)
+        .single();
+      if (data) {
+        if (data.name) this.student.name = data.name;
+        if (data.gender) this.student.gender = data.gender;
+        if (data.birth_date) this.student.birth_date = data.birth_date;
+        if (data.city) this.student.city = data.city;
+        if (data.photo_url) this.student.photo_url = data.photo_url;
+      }
+    } catch (_) {}
+  }
+
+  _formatStudentMeta(person) {
+    const parts = [];
+    if (person?.birth_date) {
+      const dob = new Date(person.birth_date);
+      if (!Number.isNaN(dob.getTime())) {
+        const now = new Date();
+        let age = now.getFullYear() - dob.getFullYear();
+        const m = now.getMonth() - dob.getMonth();
+        if (m < 0 || (m === 0 && now.getDate() < dob.getDate())) age -= 1;
+        if (age > 0 && age < 100) parts.push(`${age} yrs`);
+      }
+    }
+    if (person?.city) {
+      const cleanCity = String(person.city).replace(/^(kab\.|kota)\s+/i, '').trim();
+      if (cleanCity) parts.push(this._toCapitalCase(cleanCity));
+    }
+    return parts.length > 0 ? parts.join(' · ') : '—';
+  }
+
+  _renderStudentSlot(slot, person, fallback = 'Friend') {
+    const label = this._formatCallName(person, fallback);
+    const meta = this._formatStudentMeta(person);
+    const initial = (person?.name || fallback || 'S').trim().charAt(0).toUpperCase();
+
+    const btnName = document.getElementById(`name-${slot}`);
+    if (btnName) btnName.textContent = label;
+
+    const pairName = document.getElementById(`pair-name-${slot}`);
+    if (pairName) pairName.textContent = label;
+    const pairMeta = document.getElementById(`pair-meta-${slot}`);
+    if (pairMeta) pairMeta.textContent = meta;
+
+    const trioName = document.getElementById(`trio-name-${slot}`);
+    if (trioName) trioName.textContent = label;
+    const trioMeta = document.getElementById(`trio-meta-${slot}`);
+    if (trioMeta) trioMeta.textContent = meta;
+
+    const avatarEl = document.getElementById(`avatar-${slot}`);
+    if (avatarEl) {
+      if (person?.photo_url) {
+        avatarEl.innerHTML = `<img src="${person.photo_url}" alt="${label}" class="conv-avatar-img">`;
+      } else {
+        avatarEl.textContent = initial;
+      }
+    }
+  }
+
+  _toCapitalCase(str) {
+    return String(str || '').trim().toLowerCase().replace(/\b\w/g, c => c.toUpperCase());
+  }
+
   _formatCallName(person, fallback = 'Friend') {
     const raw = String(person?.name || '').trim();
     if (!raw) return fallback;
     const stripped = raw.replace(/^(mr|ms|mrs|miss)\.?\s+/i, '').trim();
-    const first = stripped.split(/\s+/)[0] || fallback;
+    const first = this._toCapitalCase(stripped.split(/\s+/)[0] || fallback);
     const isFemale = String(person?.gender || '').toLowerCase() === 'female';
     return `${isFemale ? 'Ms.' : 'Mr.'} ${first}`;
   }
@@ -1115,20 +1176,7 @@ class ConversationRoomApp {
       waitBanner.textContent = `${this._formatCallName(firstPeer)} joined!`;
     }
 
-    const namePeer = document.getElementById('name-peer');
-    const peerLabel = this._formatCallName(firstPeer, 'Your Friend');
-    if (namePeer) namePeer.textContent = peerLabel;
-    const pairNamePeer = document.getElementById('pair-name-peer');
-    if (pairNamePeer) pairNamePeer.textContent = peerLabel;
-    const avatarPeer = document.getElementById('avatar-peer');
-    if (avatarPeer && firstPeer) {
-      if (firstPeer.photo_url) {
-        avatarPeer.innerHTML = `<img src="${firstPeer.photo_url}" alt="Friend" class="conv-avatar-img">`;
-      } else {
-        avatarPeer.textContent = (firstPeer.name || 'F').trim().charAt(0).toUpperCase();
-      }
-    }
-
+    this._renderStudentSlot('peer', firstPeer, 'Your Friend');
     if (others.length >= 2) {
       this._renderParticipantsStrip(others);
     }
@@ -1261,7 +1309,7 @@ class ConversationRoomApp {
     const timeStr = new Date(turn.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
     bubble.innerHTML = `
       <div class="conv-turn-meta">
-        <strong>${turn.speakerName}</strong>
+        <strong>${this._toCapitalCase(turn.speakerName)}</strong>
         <span>${timeStr}</span>
       </div>
       <div>${turn.text}</div>
@@ -1297,19 +1345,19 @@ class ConversationRoomApp {
       const pA = tot > 0 ? Math.round((wA / tot) * 100) : 34;
       const pB = tot > 0 ? Math.round((wB / tot) * 100) : 33;
       const pC = Math.max(0, 100 - pA - pB);
-      if (barA) barA.style.width = `${pA}%`;
-      if (barC) barC.style.width = `${pC}%`;
-      if (barB) barB.style.width = `${pB}%`;
-      if (labelA) labelA.textContent = `${pA}%`;
-      if (labelC) labelC.textContent = `${pC}%`;
-      if (labelB) labelB.textContent = `${pB}%`;
+      if (barA) barA.style.flex = `${pA} 1 0`;
+      if (barC) barC.style.flex = `${pC} 1 0`;
+      if (barB) barB.style.flex = `${pB} 1 0`;
+      if (labelA) labelA.textContent = pA > 0 ? `${pA}%` : '';
+      if (labelC) labelC.textContent = pC > 0 ? `${pC}%` : '';
+      if (labelB) labelB.textContent = pB > 0 ? `${pB}%` : '';
       return;
     }
 
-    if (barA) barA.style.width = `${balance.selfShare}%`;
-    if (barB) barB.style.width = `${balance.peerShare}%`;
-    if (labelA) labelA.textContent = `${balance.selfShare}%`;
-    if (labelB) labelB.textContent = `${balance.peerShare}%`;
+    if (barA) barA.style.flex = `${balance.selfShare} 1 0`;
+    if (barB) barB.style.flex = `${balance.peerShare} 1 0`;
+    if (labelA) labelA.textContent = balance.selfShare > 0 ? `${balance.selfShare}%` : '';
+    if (labelB) labelB.textContent = balance.peerShare > 0 ? `${balance.peerShare}%` : '';
   }
 
   _showTurnSignal(text) {

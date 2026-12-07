@@ -8,7 +8,8 @@ import {
   renderSmartStudentName,
   normalizeStudentNameForMatch,
   clearAdminCache,
-  sha256
+  sha256,
+  ensureXlsxLoaded
 } from '../api.js?v=20261125_v688';
 import { showToast, showLoading, hideLoading, updateLoadingProgress, escapeHtml } from '../app.js?v=20261106_v160';
 import { getSupabase } from '../supabase.js?v=20261106_v160';
@@ -441,6 +442,7 @@ async function renderUnifiedRegistrationView(container, rootArea) {
     reader.onload = async (evt) => {
       try {
         const data = new Uint8Array(evt.target.result);
+        const XLSX = await ensureXlsxLoaded();
         const workbook = XLSX.read(data, { type: 'array', codepage: 65001 });
         const sheetName = workbook.SheetNames[0];
         const rows = XLSX.utils.sheet_to_json(workbook.Sheets[sheetName], { defval: '' });
@@ -1160,9 +1162,12 @@ async function renderUnifiedRegistrationView(container, rootArea) {
       </div>
     `;
     window.setBottomInfobar(leftHtml, rightHtml);
-    document.getElementById('btn-dl-student-template')?.addEventListener('click', () => {
-      if (typeof XLSX === 'undefined') {
-        showToast('SheetJS is not loaded yet.', 'error');
+    document.getElementById('btn-dl-student-template')?.addEventListener('click', async () => {
+      let XLSX;
+      try {
+        XLSX = await ensureXlsxLoaded();
+      } catch (err) {
+        showToast(err?.message || 'SheetJS failed to load.', 'error');
         return;
       }
       const sampleData = [
@@ -1192,6 +1197,7 @@ async function renderUnifiedRegistrationView(container, rootArea) {
             'Status': s.is_active ? 'Active' : 'Inactive',
             'Enrolled': s.created_at ? s.created_at.split('T')[0] : ''
           }));
+          const XLSX = await ensureXlsxLoaded();
           const ws = XLSX.utils.json_to_sheet(exportRows);
           const wb = XLSX.utils.book_new();
           XLSX.utils.book_append_sheet(wb, ws, 'Active Students');

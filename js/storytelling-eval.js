@@ -200,8 +200,39 @@ export function evaluateMonologueAnswer(studentAnswer, questionMeta = {}) {
  * @param {Array} answerEntries - [{ question_text, student_answer, snap, perQuestionEval }]
  * @param {object} testMeta - { title, topic, target_vocab, passThreshold }
  */
+const MONOLOGUE_PLACEHOLDER_RE = /(?:tap record below and tell this part of your story\.{0,3}|listening to your story\.{0,3}|tap to speak\.{0,3}|listening\.{0,3})/gi;
+
+function cleanMonologueTranscript(raw) {
+  let s = String(raw || '').replace(MONOLOGUE_PLACEHOLDER_RE, ' ').replace(/\s+/g, ' ').trim();
+  if (!s) return '';
+  const words = s.split(/\s+/);
+  if (words.length > 40) {
+    const out = [];
+    let i = 0;
+    while (i < words.length) {
+      let skip = 0;
+      for (let len = Math.min(20, words.length - i); len >= 3; len--) {
+        const phrase = words.slice(i, i + len).join(' ').toLowerCase();
+        const prevWin = out.slice(-50).join(' ').toLowerCase();
+        if (prevWin.endsWith(phrase) || (len >= 4 && prevWin.includes(phrase))) {
+          skip = len;
+          break;
+        }
+      }
+      if (skip > 0) i += skip;
+      else { out.push(words[i]); i++; }
+    }
+    s = out.join(' ').trim();
+  }
+  return s;
+}
+
 export function evaluateMonologueAttempt(answerEntries = [], testMeta = {}) {
-  const entries = Array.isArray(answerEntries) ? answerEntries : [];
+  const rawEntries = Array.isArray(answerEntries) ? answerEntries : [];
+  const entries = rawEntries.map(e => ({
+    ...e,
+    student_answer: cleanMonologueTranscript(e?.student_answer || '')
+  }));
   const totalQuestions = entries.length || 10;
   const answeredEntries = entries.filter(e => tokenize(e.student_answer).length > 0);
   const answeredCount = answeredEntries.length;
@@ -209,18 +240,17 @@ export function evaluateMonologueAttempt(answerEntries = [], testMeta = {}) {
   if (answeredCount === 0) {
     return {
       final_score: 0,
-      relevance_score: 0,
-      narrative_score: 0,
-      grammar_score: 0,
-      vocabulary_score: 0,
+      rubric_total: 0,
+      rubric_average: 0,
       total_words: 0,
       answered_count: 0,
       total_questions: totalQuestions,
       pillars: {
-        relevance: { score: 0, feedback: 'No answers recorded.' },
-        narrative: { score: 0, feedback: 'No story progression recorded.' },
-        grammar: { score: 0, feedback: 'No sentences available to analyze grammar.' },
-        vocabulary: { score: 0, feedback: 'No vocabulary usage recorded.' }
+        fluency_pronunciation: { level: 0, score: 0, feedback: 'No spoken responses recorded.' },
+        comprehension: { level: 0, score: 0, feedback: 'No prompt responses recorded.' },
+        grammar: { level: 0, score: 0, feedback: 'No sentences recorded.' },
+        vocabulary: { level: 0, score: 0, feedback: 'No vocabulary recorded.' },
+        task: { level: 0, score: 0, feedback: 'No task responses completed.' }
       },
       feedback: 'No spoken answers were recorded. Tap the microphone on each question to build your story.'
     };
@@ -230,15 +260,12 @@ export function evaluateMonologueAttempt(answerEntries = [], testMeta = {}) {
     const meta = {
       question_text: e.question_text || e.snap?.question_text || '',
       expected_keywords: e.snap?.expected_keywords || [],
-      min_words: e.snap?.min_words || 6
+      min_words: Math.max(30, Number(e.snap?.min_words || 30))
     };
-    return e.perQuestionEval || evaluateMonologueAnswer(e.student_answer, meta);
+    return evaluateMonologueAnswer(e.student_answer, meta);
   });
 
-  // Pillar 1: Question Relevance (average across all questions so unanswered questions count as 0)
   const relevanceAvg = Math.round(perQ.reduce((sum, q) => sum + (q.relevanceScore || 0), 0) / totalQuestions);
-
-  // Pillar 2: Narrative Flow & Storytelling Continuity
   const fullText = answeredEntries.map(e => String(e.student_answer || '')).join(' ').toLowerCase();
   const fullTokens = tokenize(fullText);
   const totalWords = fullTokens.length;
@@ -246,6 +273,7 @@ export function evaluateMonologueAttempt(answerEntries = [], testMeta = {}) {
   const completionRatio = answeredCount / totalQuestions;
   const totalPastVerbs = perQ.reduce((sum, q) => sum + (q.pastVerbs || 0), 0);
   const tenseConsistencyRatio = answeredCount > 0 ? Math.min(1, totalPastVerbs / answeredCount) : 0;
+  const avgWordsPerAnswered = answeredCount > 0 ? totalWords / answeredCount : 0;
 
   let narrativeScore = Math.round(
     (completionRatio * 50) +
@@ -254,12 +282,10 @@ export function evaluateMonologueAttempt(answerEntries = [], testMeta = {}) {
   );
   narrativeScore = Math.max(0, Math.min(100, narrativeScore));
 
-  // Pillar 3: Grammar & Sentence Structure
   const grammarAvg = Math.round(perQ.reduce((sum, q) => sum + (q.grammarScore || 0), 0) / totalQuestions);
   const complexClauseHits = GRAMMAR_COMPLEXITY_MARKERS.filter(m => fullText.includes(m)).length;
   const grammarScore = Math.max(0, Math.min(100, Math.round(grammarAvg * 0.85 + Math.min(15, complexClauseHits * 4))));
 
-  // Pillar 4: Vocabulary & Expression
   const vocabAvg = Math.round(perQ.reduce((sum, q) => sum + (q.vocabScore || 0), 0) / totalQuestions);
   const uniqueContentAll = new Set(fullTokens.filter(w => !STOP_WORDS.has(w) && w.length >= 3)).size;
   const targetVocab = Array.isArray(testMeta.target_vocab) ? testMeta.target_vocab : [];
@@ -269,49 +295,64 @@ export function evaluateMonologueAttempt(answerEntries = [], testMeta = {}) {
     : Math.min(15, Math.floor(uniqueContentAll / 4));
   const vocabularyScore = Math.max(0, Math.min(100, Math.round(vocabAvg * 0.85 + vocabBonus)));
 
-  const finalScore = Math.round(
-    (relevanceAvg * 0.25) +
-    (narrativeScore * 0.25) +
-    (grammarScore * 0.25) +
-    (vocabularyScore * 0.25)
-  );
+  // Task Achievement: completion ratio (60%) + meeting 30-word/3-sentence depth (40%)
+  const depthRatio = Math.min(1, avgWordsPerAnswered / 30);
+  const taskScore = Math.max(0, Math.min(100, Math.round((completionRatio * 60) + (depthRatio * 40))));
+
+  const toLevel = (pctVal) => Math.max(1, Math.min(5, Math.round((Number(pctVal) || 0) / 20)));
+  let fpLvl = toLevel(narrativeScore);
+  let cLvl = toLevel(relevanceAvg);
+  const gLvl = toLevel(grammarScore);
+  const vLvl = toLevel(vocabularyScore);
+  let tLvl = toLevel(taskScore);
+
+  if (completionRatio < 0.5) {
+    fpLvl = Math.min(fpLvl, 2);
+    cLvl = Math.min(cLvl, 2);
+    tLvl = Math.min(tLvl, 2);
+  }
+
+  const rubricTotal = fpLvl + cLvl + gLvl + vLvl + tLvl;
+  const rubricAverage = Number((rubricTotal / 5).toFixed(1));
+  const finalScore = Math.round((rubricTotal / 25) * 100);
 
   const pillars = {
-    relevance: {
-      score: relevanceAvg,
-      feedback: relevanceAvg >= 80
-        ? `Strong alignment across ${answeredCount}/${totalQuestions} guided prompts.`
-        : `Answered ${answeredCount}/${totalQuestions} prompts; elaborate more directly on each question.`
+    fluency_pronunciation: {
+      level: fpLvl,
+      score: fpLvl * 20,
+      feedback: `Fluency & Narrative Flow: ${answeredCount}/${totalQuestions} prompts (${connectorHits} transitions, ${totalWords} clean words).`
     },
-    narrative: {
-      score: narrativeScore,
-      feedback: connectorHits >= 2
-        ? `Cohesive story flow with ${connectorHits} narrative transitions and ${totalWords} total words.`
-        : `Completed ${answeredCount}/${totalQuestions} story stages (${totalWords} words). Use transitions like "after that", "suddenly", and "finally".`
+    comprehension: {
+      level: cLvl,
+      score: cLvl * 20,
+      feedback: `Comprehension & Relevance: logical alignment across ${answeredCount}/${totalQuestions} guided questions.`
     },
     grammar: {
-      score: grammarScore,
-      feedback: totalPastVerbs >= Math.max(3, Math.floor(answeredCount / 2))
-        ? `Consistent narrative past-tense usage (${totalPastVerbs} past verbs, ${complexClauseHits} complex clauses).`
-        : `Include clearer past-tense verbs and connectors (because, when, although) to strengthen sentence structure.`
+      level: gLvl,
+      score: gLvl * 20,
+      feedback: `Grammar & Structure: ${totalPastVerbs} past-tense verbs and ${complexClauseHits} complex clause markers.`
     },
     vocabulary: {
-      score: vocabularyScore,
-      feedback: `Used ${uniqueContentAll} unique content words across your story${targetVocab.length ? ` (${targetHits}/${targetVocab.length} target terms)` : ''}.`
+      level: vLvl,
+      score: vLvl * 20,
+      feedback: `Vocabulary & Expression: ${uniqueContentAll} unique content words${targetVocab.length ? ` (${targetHits}/${targetVocab.length} target terms)` : ''}.`
+    },
+    task: {
+      level: tLvl,
+      score: tLvl * 20,
+      feedback: `Detail & Completeness: ${answeredCount}/${totalQuestions} prompts (avg ${Math.round(avgWordsPerAnswered)} words/prompt vs 30-word target).`
     }
   };
 
   return {
     final_score: finalScore,
-    relevance_score: relevanceAvg,
-    narrative_score: narrativeScore,
-    grammar_score: grammarScore,
-    vocabulary_score: vocabularyScore,
+    rubric_total: rubricTotal,
+    rubric_average: rubricAverage,
     total_words: totalWords,
     unique_words: uniqueContentAll,
     answered_count: answeredCount,
     total_questions: totalQuestions,
     pillars,
-    feedback: `Storytelling Monologue evaluated across 4 pillars (Relevance ${relevanceAvg}%, Narrative ${narrativeScore}%, Grammar ${grammarScore}%, Vocabulary ${vocabularyScore}%).`
+    feedback: `Score ${rubricTotal}/25 (Avg ${rubricAverage}/5 · ${finalScore}%).`
   };
 }

@@ -1,11 +1,6 @@
 # TOPSCORE LMS — AGENT WORKFLOW & EXECUTION PROTOCOLS (LEAN & AGILE)
 
-## 0. Standing Operational Discipline: Cepat, Cermat, Tepat, dan Akurat
-Setiap instruksi dan perintah dari pengguna WAJIB diterapkan berlandaskan 4 pilar operasional:
-1. **Cepat (Fast & Direct)**: Langsung eksekusi ke inti perubahan tanpa overhead/seremonial dokumen yang tidak perlu.
-2. **Cermat (Meticulous & Comprehensive)**: Teliti membaca file target, dependencies, dan dampak menyeluruh ke seluruh sistem sebelum/sesudah mengubah kode.
-3. **Tepat (Precise & Aligned)**: Eksekusi presisi sesuai kemauan pengguna dan standar baku tanpa menyimpang dari SSOT dan hierarki aturan.
-4. **Akurat (Accurate & Verified)**: Lakukan verifikasi otomatis setiap selesai mengedit untuk memastikan 0 syntax error, 0 regresi, dan 100% tests green.
+## 0. Visual Audit & Fast Command Shortcuts
 - **Audit Tangkapan Layar Proaktif**: Setiap kali pengguna mengunggah tangkapan layar (screenshot), lakukan audit visual menyeluruh berdasarkan 7 pilar SSOT di [`.agents/rules/ui-invariants.md` §1.7](file:///.agents/rules/ui-invariants.md#17-protokol-audit-tangkapan-layar--visual-invariant-audit-7-pillars-ssot).
 - **Fast Command Shortcuts Recognition**: Agen mengenali dan langsung mengeksekusi shortcut perintah cepat:
   1. `/check-ui` (atau `/audit-ui`, `/check-all`): **Master Audit UI Menyeluruh** (memeriksa SEMUA aturan UI: Warna, Tabel, Card, Font, Padding, Ukuran, Spacing, 100vh lock, Tombol CTA, dan Bahasa 100% English) via skill `ui-spatial-checker` (`npm run check:ui`).
@@ -32,12 +27,6 @@ Setiap instruksi dan perintah dari pengguna WAJIB diterapkan berlandaskan 4 pila
 - **Zero-Grep Spree Standard**: When the user requests a cosmetic tweak, acronym, label change (e.g. `Date of Birth` $\to$ `DOB`), or minor component adjustment, the agent MUST NOT run repeated global `git grep` sprees or read 8+ files across unrelated directories.
 - **Direct Authoritative Component**: Directly open and edit the specific component that renders the element (e.g., `student-management.js` and `datagrid.js` for student tables). Limit initial lookups to $\le 1$ targeted grep if the exact file is uncertain.
 - **Zero-Documentation Overhead on Micro-Tweaks**: Cosmetic label and wording adjustments do not require altering governance documentation (`ui-invariants.md`, `AGENTS.md`) or performing changelog rotations. Edit the code, run targeted tests, and report results immediately.
-
-### 2.2 Strict Zero Unsolicited Action Invariant (No Unrequested Generation, Modification, or Deletion)
-- **No Unsolicited Generation / Creation**: The agent MUST NEVER create new files, directories, modules, UI widgets, or helper scripts that were NOT explicitly requested by the user.
-- **No Unsolicited Modification**: The agent MUST NEVER modify, reformat, or alter components, styles, or logic outside the specific scope instructed by the user.
-- **No Unsolicited Deletion**: The agent MUST NEVER delete or discard existing files, code blocks, UI elements, configurations, or historical records without explicit user command or permission.
-- **Laser-Focused Surgical Scope**: Confine all reasoning, file reads, edits, and verification strictly to the exact task requested. Zero unsolicited "bonus improvements" or speculative refactorings.
 
 ## 3. Plan Lifecycle & Auto-Purge Protocol
 - **Naming Standard**: Major architectural or complex feature plans use `docs/plans/YYYYMMDD - <Plan Name>.md`.
