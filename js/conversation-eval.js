@@ -161,15 +161,15 @@ export async function evaluateAndSaveConversation(payload) {
   let evalResult = null;
 
   // Try Edge Function if online
-  if (!isEdgeFunctionOffline('evaluate-conversation')) {
+  if (!isEdgeFunctionOffline('speech-evaluation')) {
     try {
-      const resp = await sb.functions.invoke('evaluate-conversation', { body: payload });
+      const resp = await sb.functions.invoke('speech-evaluation', { body: payload });
       if (resp.data && resp.data.success && resp.data.data) {
         evalResult = resp.data.data;
       }
     } catch (err) {
       console.warn('[ConversationEval] Edge function unavailable, executing client fallback:', err);
-      markEdgeFunctionOffline('evaluate-conversation');
+      markEdgeFunctionOffline('speech-evaluation');
     }
   }
 

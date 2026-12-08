@@ -3685,11 +3685,11 @@ export async function submitTest(attemptId, answersMap, options = {}) {
 
       let holisticMonologue = null;
       if (isMonologueAttempt && monologueEntries.length > 0 && !options?.forceFailZero) {
-        if (!isEdgeFunctionOffline('evaluate-conversation')) {
+        if (!isEdgeFunctionOffline('speech-evaluation')) {
           try {
             const firstSnap = monologueEntries[0]?.snap || {};
             const topicLabel = firstSnap.topic || attempt?.test_title || 'Storytelling';
-            const { data: aiData, error: aiErr } = await sb.functions.invoke('evaluate-conversation', {
+            const { data: aiData, error: aiErr } = await sb.functions.invoke('speech-evaluation', {
               body: {
                 mode: 'monologue',
                 studentId: attempt?.student_id,
@@ -3705,7 +3705,7 @@ export async function submitTest(attemptId, answersMap, options = {}) {
               holisticMonologue = aiData.data;
             }
           } catch (_) {
-            markEdgeFunctionOffline('evaluate-conversation');
+            markEdgeFunctionOffline('speech-evaluation');
           }
         }
         if (!holisticMonologue) {

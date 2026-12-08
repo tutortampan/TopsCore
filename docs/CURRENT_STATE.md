@@ -60,4 +60,4 @@
 - **Frontend App**: `admin.html`, `dashboard.html`, `test.html`, `result.html`, `index.html`
 - **Core Engine JS**: `js/api.js`, `js/grading.js`, `js/test.js`, `js/dashboard.js`, `js/admin/app.js`, `js/admin/datagrid.js`
 - **Master Stylesheets**: `css/style.css`, `css/admin.css`, `css/dashboard.css`, `css/test.css`, `css/result.css`
-- **Edge Functions**: `supabase/functions/start-test`, `submit-test`, `evaluate-conversation`, `evaluate-test`
+- **Edge Functions**: `supabase/functions/start-test`, `submit-test`, `speech-evaluation`, `evaluate-test`

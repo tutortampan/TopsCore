@@ -141,7 +141,7 @@ export function evaluateMonologueAnswer(studentAnswer, questionMeta = {}) {
     (expectedKeywords.length > 0 ? Math.min(25, (keywordHits / expectedKeywords.length) * 25) : Math.min(20, qOverlap * 8 + 5))
   );
   if (wordCount < 3) relevanceScore = Math.min(relevanceScore, 30);
-  relevanceScore = Math.max(0, Math.min(90, relevanceScore));
+  relevanceScore = Math.max(0, Math.min(75, relevanceScore));
 
   // 2. Grammar & Sentence Structure (0..100) — conservative ceiling for offline heuristic
   const pastVerbs = countPastVerbs(tokens);
@@ -156,7 +156,7 @@ export function evaluateMonologueAnswer(studentAnswer, questionMeta = {}) {
   if (complexHits >= 1) grammarScore += 8;
   if (complexHits >= 2) grammarScore += 5;
   if (wordCount < 6) grammarScore = Math.min(grammarScore, 30);
-  grammarScore = Math.max(0, Math.min(80, grammarScore));
+  grammarScore = Math.max(0, Math.min(65, grammarScore));
 
   // 3. Vocabulary & Expression (0..100)
   const contentTokens = tokens.filter(w => !STOP_WORDS.has(w) && w.length >= 3);
@@ -165,7 +165,7 @@ export function evaluateMonologueAnswer(studentAnswer, questionMeta = {}) {
   const descriptiveHits = tokens.filter(w => DESCRIPTIVE_MODIFIERS.has(w)).length;
   let vocabScore = Math.round(20 + Math.min(28, uniqueContent * 1.5) + Math.min(22, ttr * 25) + Math.min(15, descriptiveHits * 4));
   if (wordCount < 6) vocabScore = Math.min(vocabScore, 30);
-  vocabScore = Math.max(0, Math.min(85, vocabScore));
+  vocabScore = Math.max(0, Math.min(70, vocabScore));
 
   // Composite per-question normalized score (0.00 to 1.00)
   const pct = Math.round((relevanceScore * 0.40) + (grammarScore * 0.30) + (vocabScore * 0.30));
@@ -344,10 +344,11 @@ export function evaluateMonologueAttempt(answerEntries = [], testMeta = {}) {
     return 1;
   };
   const taskCompleted = totalQuestions > 0 && answeredCount >= totalQuestions && perQ.every(q => (q.wordCount || 0) >= 30);
-  let fpLvl = toLevel(narrativeScore);
-  let cLvl = toLevel(relevanceAvg);
-  const gLvl = toLevel(grammarScore);
-  const vLvl = toLevel(vocabularyScore);
+  // Offline heuristic cannot reliably judge semantic coherence or grammar accuracy; cap qualitative pillars at Level 3
+  let fpLvl = Math.min(3, toLevel(narrativeScore));
+  let cLvl = Math.min(3, toLevel(relevanceAvg));
+  const gLvl = Math.min(3, toLevel(grammarScore));
+  const vLvl = Math.min(3, toLevel(vocabularyScore));
   let tLvl = toLevel(taskScore);
 
   if (completionRatio < 0.5 || recycledCount >= 2) {

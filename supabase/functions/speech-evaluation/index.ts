@@ -1,4 +1,4 @@
-// TopsCore LMS — Supabase Edge Function: evaluate-conversation
+// TopsCore LMS — Supabase Edge Function: speech-evaluation
 // Evaluates P2P Dialogue & Storytelling Monologue transcripts using Google Gemini API
 // against the 5-Category Curriculum Rubric (1-5 each, Total / 25, Avg 1-5).
 
