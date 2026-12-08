@@ -2272,7 +2272,7 @@ export async function renderDashboard(container) {
                     const rowBg = idx % 2 === 1 ? 'var(--admin-row-zebra, rgba(255,255,255,0.015))' : 'transparent';
 
                     return `
-                      <tr class="dashboard-tutor-row" data-tutor-id="${escHtml(t.id)}" data-tutor-code="${escHtml(t.code || '')}" data-assigned-classes="${escHtml(assignedList.join(','))}" data-orig-bg="${rowBg}" style="display:table;width:100%;table-layout:fixed;height:30px;min-height:30px;border-bottom:1px solid var(--admin-border-subtle, rgba(255,255,255,0.04));background:${rowBg};transition:background .15s;align-items:center;">
+                      <tr class="dashboard-tutor-row" data-tutor-id="${escHtml(t.id)}" data-tutor-code="${escHtml(t.code || '')}" data-assigned-classes="${escHtml(assignedList.join(','))}" data-orig-bg="${rowBg}" style="display:table;width:100%;table-layout:fixed;height:40px;min-height:40px;border-bottom:1px solid var(--admin-border-subtle, rgba(255,255,255,0.04));background:${rowBg};transition:background .15s;align-items:center;">
 
                         <!-- 1. CODE (Monospace 12px, matching CAMP ROOMS & VENUES CODE column) -->
                         <td class="col-tutor-code" style="padding:1px 4px;text-align:left;font-family: 'Inter', sans-serif;font-size:12px;color:var(--admin-text-main, #f8fafc);font-weight:700;white-space:nowrap;width:52px;vertical-align:middle;">
@@ -2360,7 +2360,7 @@ export async function renderDashboard(container) {
                   ${activeRooms.map((r, idx) => {
                     const rowBg = idx % 2 === 1 ? 'var(--admin-row-zebra, rgba(255,255,255,0.015))' : 'transparent';
                     return `
-                      <tr class="dashboard-room-row" data-room-code="${escHtml(r.code)}" data-room-name="${escHtml(r.name)}" data-orig-bg="${rowBg}" style="display:table;width:100%;table-layout:fixed;height:30px;min-height:30px;border-bottom:1px solid var(--admin-border-subtle, rgba(255,255,255,0.04));background:${rowBg};transition:background .15s;align-items:center;">
+                      <tr class="dashboard-room-row" data-room-code="${escHtml(r.code)}" data-room-name="${escHtml(r.name)}" data-orig-bg="${rowBg}" style="display:table;width:100%;table-layout:fixed;height:40px;min-height:40px;border-bottom:1px solid var(--admin-border-subtle, rgba(255,255,255,0.04));background:${rowBg};transition:background .15s;align-items:center;">
                         <!-- CODE (12px) -->
                         <td class="col-room-code" style="padding:1px 4px;text-align:left;font-family: 'Inter', sans-serif;font-size:12px;color:var(--admin-text-main, #f8fafc);font-weight:700;white-space:nowrap;width:55px;vertical-align:middle;">
                           ${escHtml(r.code)}
@@ -2439,7 +2439,7 @@ export async function renderDashboard(container) {
                     };
 
                     return `
-                      <tr class="dashboard-batch-row" data-batch-id="${escHtml(r.batch.id)}" data-orig-bg="${rowBg}" style="display:table;width:100%;table-layout:fixed;height:30px;min-height:30px;border-bottom:1px solid var(--admin-border-subtle, rgba(255,255,255,0.04));background:${rowBg};transition:background .15s;align-items:center;">
+                      <tr class="dashboard-batch-row" data-batch-id="${escHtml(r.batch.id)}" data-orig-bg="${rowBg}" style="display:table;width:100%;table-layout:fixed;height:40px;min-height:40px;border-bottom:1px solid var(--admin-border-subtle, rgba(255,255,255,0.04));background:${rowBg};transition:background .15s;align-items:center;">
                         <!-- BATCH (Clean Name/Number Only without redundant 'Batch' header prefix) -->
                         <td style="padding:1px 6px;text-align:left;width:60px;vertical-align:middle;color:var(--admin-text-main, #f8fafc);font-weight:700;font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap;">
                           ${escHtml(cleanBatch)}

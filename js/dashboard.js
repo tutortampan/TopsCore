@@ -58,7 +58,8 @@ import {
       isWordsOnlyTestOrClass,
       resolveTestCapabilities,
       resolveUnifiedExamAttemptBreakdown,
-      resolveVocabExamThemeCapacities
+      resolveVocabExamThemeCapacities,
+      resolveProgramVocabDefaults
     } from './grading.js?v=20261127_v692';
     import { INDONESIA_REGIONS, formatProvinceName, formatCityDistrict, formatDistrictName, formatVillageName } from './indonesia-regions.js?v=20261117_v547';
     import { getSvgIcon } from './svg-icons.js?v=20261114_v487';
@@ -1676,13 +1677,14 @@ import {
 
       // Target repetitions & minimum score threshold
       const isStoryClass = Boolean(validClass && (/storytelling|story/i.test(validClass.name || '') || /-2?(?:STT|STORY)\b/i.test(validClass.code || '')));
-      let targetReps = isStoryClass ? 1 : 7;
-      let minScore = isStoryClass ? 60 : 50;
+      const progVocabDef = resolveProgramVocabDefaults(validClass?.code || '');
+      let targetReps = isStoryClass ? 1 : progVocabDef.taskRepetitions;
+      let minScore = 60;
       try {
         if (typeof fetchClassTestSettings === 'function' && activeClassId) {
           const settings = await fetchClassTestSettings(activeClassId).catch(() => null);
-          if (settings?.taskRepetitions) targetReps = isStoryClass ? 1 : Math.max(1, Number(settings.taskRepetitions) || 7);
-          if (settings?.taskMinScore) minScore = Number(settings.taskMinScore) || (isStoryClass ? 60 : 50);
+          if (settings?.taskRepetitions) targetReps = isStoryClass ? 1 : Math.max(1, Number(settings.taskRepetitions) || progVocabDef.taskRepetitions);
+          if (settings?.taskMinScore) minScore = Number(settings.taskMinScore) || 60;
         }
       } catch (_) {}
 
@@ -2116,9 +2118,9 @@ import {
           const baseMin = Number(activeTestItem.minimum_required_score) || Number(activeTestItem.payload?.min_score) || 70;
 
           const mapHeroAtt = (a, tObj) => {
-            const rawPct = parseFloat(a.effective_score != null ? a.effective_score : (a.percentage || 0));
+            const rawPct = parseFloat(a.percentage || 0);
             const isRem = Boolean(a.is_remedial_unlocked || a.is_remedial || isRemedialByTest[a.test_id || a.Test_id]);
-            const effPct = a.is_forgiven ? 100 : (isRem ? Math.min(rawPct, 60.0) : rawPct);
+            const effPct = a.is_forgiven ? 100 : (a.effective_score != null ? Number(a.effective_score) : (isRem ? Math.max(0, rawPct - 20) : rawPct));
             const attThresh = Number(tObj?.minimum_required_score) || Number(tObj?.payload?.min_score) || baseMin;
             const gr = typeof calculateGrade === 'function'
               ? calculateGrade(effPct, { passThreshold: attThresh })
@@ -2185,22 +2187,41 @@ import {
           const phrasesBoxesHtml = hasPhrasesComp ? buildHeroGradeChips(mappedPhrases.slice(0, pBoxTarget), pBoxTarget, 'Phrases') : '';
 
           if (hasPhrasesComp) {
-            subIndicatorHtml = `
-              <div class="rainbow-pass-double-deck" style="display:flex; flex-direction:column; gap:10px; margin:0;">
-                <div class="rainbow-pass-row" style="display:flex; align-items:center; gap:10px;">
-                  <span class="rainbow-pass-label" style="display:inline-block; width:32px; min-width:32px; max-width:32px; font-size: 12px; font-weight:800; color:#94a3b8; letter-spacing:0.04em; text-transform:uppercase;">WRD</span>
-                  <div class="task-grades-subrow" style="display:flex; align-items:center; gap:2px; margin:0;">
-                    ${wordsBoxesHtml}
+            if (wBoxTarget <= 3 && pBoxTarget <= 3) {
+              subIndicatorHtml = `
+                <div class="rainbow-pass-single-row" style="display:flex; flex-direction:row; align-items:center; justify-content:space-between; gap:10px; margin:0; flex-wrap:nowrap;">
+                  <div class="rainbow-pass-row" style="display:flex; align-items:center; gap:6px;">
+                    <span class="rainbow-pass-label" style="font-size:12px; font-weight:800; color:#94a3b8; letter-spacing:0.04em; text-transform:uppercase;">WRD</span>
+                    <div class="task-grades-subrow" style="display:flex; align-items:center; gap:2px; margin:0;">
+                      ${wordsBoxesHtml}
+                    </div>
+                  </div>
+                  <div class="rainbow-pass-row" style="display:flex; align-items:center; gap:6px;">
+                    <span class="rainbow-pass-label" style="font-size:12px; font-weight:800; color:#94a3b8; letter-spacing:0.04em; text-transform:uppercase;">PHR</span>
+                    <div class="task-grades-subrow" style="display:flex; align-items:center; gap:2px; margin:0;">
+                      ${phrasesBoxesHtml}
+                    </div>
                   </div>
                 </div>
-                <div class="rainbow-pass-row" style="display:flex; align-items:center; gap:10px;">
-                  <span class="rainbow-pass-label" style="display:inline-block; width:32px; min-width:32px; max-width:32px; font-size: 12px; font-weight:800; color:#94a3b8; letter-spacing:0.04em; text-transform:uppercase;">PHR</span>
-                  <div class="task-grades-subrow" style="display:flex; align-items:center; gap:2px; margin:0;">
-                    ${phrasesBoxesHtml}
+              `;
+            } else {
+              subIndicatorHtml = `
+                <div class="rainbow-pass-double-deck" style="display:flex; flex-direction:column; gap:10px; margin:0;">
+                  <div class="rainbow-pass-row" style="display:flex; align-items:center; gap:10px;">
+                    <span class="rainbow-pass-label" style="display:inline-block; width:32px; min-width:32px; max-width:32px; font-size: 12px; font-weight:800; color:#94a3b8; letter-spacing:0.04em; text-transform:uppercase;">WRD</span>
+                    <div class="task-grades-subrow" style="display:flex; align-items:center; gap:2px; margin:0;">
+                      ${wordsBoxesHtml}
+                    </div>
+                  </div>
+                  <div class="rainbow-pass-row" style="display:flex; align-items:center; gap:10px;">
+                    <span class="rainbow-pass-label" style="display:inline-block; width:32px; min-width:32px; max-width:32px; font-size: 12px; font-weight:800; color:#94a3b8; letter-spacing:0.04em; text-transform:uppercase;">PHR</span>
+                    <div class="task-grades-subrow" style="display:flex; align-items:center; gap:2px; margin:0;">
+                      ${phrasesBoxesHtml}
+                    </div>
                   </div>
                 </div>
-              </div>
-            `;
+              `;
+            }
           } else {
             subIndicatorHtml = `
               <div class="rainbow-pass-single-deck" style="display:flex; flex-direction:column; gap:10px; margin:0;">
@@ -2916,7 +2937,7 @@ import {
           container.innerHTML = html;
         }
 
-        const compTargetReps = (Number(data.targetReps) >= 14) ? Math.round(Number(data.targetReps) / 2) : (Number(data.targetReps) || 7);
+        const compTargetReps = (Number(data.targetReps) >= 14) ? Math.round(Number(data.targetReps) / 2) : (Number(data.targetReps) || 3);
         const wordsTargetReps = (data.wordsTarget != null && !isNaN(Number(data.wordsTarget))) ? Math.max(0, Number(data.wordsTarget)) : compTargetReps;
         const phrasesTargetReps = (data.phrasesTarget != null && !isNaN(Number(data.phrasesTarget))) ? Math.max(0, Number(data.phrasesTarget)) : compTargetReps;
 
@@ -3120,9 +3141,9 @@ import {
         const asm = activeAsmMap.get(uniqueKey) || att.tests;
         if (asm?.deleted_at) return;
 
-        const rawPct = parseFloat(att.effective_score != null ? att.effective_score : (att.percentage || 0));
+        const rawPct = parseFloat(att.percentage || 0);
         const isRem = Boolean(att.is_remedial_unlocked || att.is_remedial);
-        const effPct = isRem ? Math.min(rawPct, 60.0) : rawPct;
+        const effPct = att.effective_score != null ? parseFloat(att.effective_score) : (isRem ? Math.max(0, rawPct - 20) : rawPct);
         const attTime = new Date(att.submitted_at || att.created_at || 0).getTime();
 
         if (allBestMap[uniqueKey] == null || effPct > allBestMap[uniqueKey]) {
@@ -3750,9 +3771,9 @@ import {
       validAttempts.forEach(att => {
         const tid = att.test_id || att.tests?.id;
         if (!tid) return;
-        const rawPct = parseFloat(att.effective_score != null ? att.effective_score : (att.percentage || 0));
+        const rawPct = parseFloat(att.percentage || 0);
         const isRem = Boolean(att.is_remedial_unlocked || att.is_remedial);
-        const effPct = isRem ? Math.min(rawPct, 60.0) : rawPct;
+        const effPct = att.effective_score != null ? parseFloat(att.effective_score) : (isRem ? Math.max(0, rawPct - 20) : rawPct);
         const grade = typeof calculateGrade === 'function' ? calculateGrade(effPct) : (typeof getGrade === 'function' ? getGrade(effPct) : 'E');
         const prev = bestByTest[tid];
         if (!prev || effPct > prev.effPct) {
@@ -3845,7 +3866,7 @@ import {
         }
       });
 
-      const targetReps = Number(window._classTestSettings?.taskRepetitions) || 7;
+      const targetReps = Number(window._classTestSettings?.taskRepetitions) || resolveProgramVocabDefaults(activeClass?.code || '').taskRepetitions;
       const isExamItem = (t) => (t.test_type || '').toLowerCase() === 'exam' || /exam/i.test(t.title || '') || /exam/i.test(t.shell_code || '');
 
       // Display ALL completed tests OR tests currently in progress / attempted for this active class (keeps display 100% in sync)
@@ -3963,7 +3984,7 @@ import {
               phrasesTestId: tObj.id,
               wordsPasses: wordsPassCountByTest[tObj.id] || 0,
               phrasesPasses: phrasesPassCountByTest[tObj.id] || 0,
-              targetReps: Number(window._classTestSettings?.taskRepetitions) || 7,
+              targetReps: Number(window._classTestSettings?.taskRepetitions) || resolveProgramVocabDefaults(activeClass?.code || '').taskRepetitions,
               wordsBest: wordsBestByTest[tObj.id] != null ? { percentage: wordsBestByTest[tObj.id].effPct } : (bObj != null ? { percentage: bObj.effPct } : null),
               phrasesBest: phrasesBestByTest[tObj.id] != null ? { percentage: phrasesBestByTest[tObj.id].effPct } : null
             }));
@@ -4099,9 +4120,9 @@ import {
           const isUniTask = resolveTestCapabilities(t, activeClass).isUnified;
 
           const mapAtt = (a) => {
-            const rawPct = parseFloat(a.effective_score != null ? a.effective_score : (a.percentage || 0));
+            const rawPct = parseFloat(a.percentage || 0);
             const isRem = Boolean(a.is_remedial_unlocked || a.is_remedial);
-            const effPct = isRem ? Math.min(rawPct, 60.0) : rawPct;
+            const effPct = a.effective_score != null ? parseFloat(a.effective_score) : (isRem ? Math.max(0, rawPct - 20) : rawPct);
             const attThresh = (a.pass_threshold_snapshot != null && !isNaN(Number(a.pass_threshold_snapshot))) ? Number(a.pass_threshold_snapshot) : tPassMin;
             const gr = typeof calculateGrade === 'function' ? calculateGrade(effPct, { passThreshold: attThresh }) : (typeof getGrade === 'function' ? getGrade(effPct, { passThreshold: attThresh }) : 'E');
             return { effPct, grade: gr, isRem, passThreshold: attThresh };
@@ -4142,7 +4163,10 @@ import {
             mappedWords.sort((a, b) => b.effPct - a.effPct);
             mappedPhrases.sort((a, b) => b.effPct - a.effPct);
 
-            const targetRepsCount = Math.max(1, Number(t.payload?.task_repetitions || window._classTestSettings?.taskRepetitions || 7));
+            const repTargetsUni = typeof resolveTaskRepTargets === 'function'
+              ? resolveTaskRepTargets(t, window._classTestSettings)
+              : null;
+            const targetRepsCount = Math.max(1, Number(repTargetsUni?.maxTarget || window._classTestSettings?.taskRepetitions || resolveProgramVocabDefaults(activeClass?.code || '').taskRepetitions));
             const top7Words = mappedWords.slice(0, targetRepsCount);
             const top7Phrases = mappedPhrases.slice(0, targetRepsCount);
 
@@ -4165,16 +4189,31 @@ import {
             const wordsChipsHtml = buildChips(top7Words, 'Words');
             const phrasesChipsHtml = buildChips(top7Phrases, 'Phrases');
 
-            taskSubRowHtml = `
-              <div class="task-grades-subrow task-grades-words-subrow" style="display:flex; align-items:center; gap:3px; margin-top:2px;">
-                <span class="comp-label comp-label-words" style="display:inline-block; width:26px; min-width:26px; max-width:26px; font-size: 12px; font-weight:800; color:var(--quad-c); letter-spacing:0.04em; text-transform:uppercase;">WRD</span>
-                <div style="display:flex; align-items:center; gap:2px;">${wordsChipsHtml}</div>
-              </div>
-              <div class="task-grades-subrow task-grades-phrases-subrow" style="display:flex; align-items:center; gap:3px; margin-top:2px;">
-                <span class="comp-label comp-label-phrases" style="display:inline-block; width:26px; min-width:26px; max-width:26px; font-size: 12px; font-weight:800; color:var(--quad-b); letter-spacing:0.04em; text-transform:uppercase;">PHR</span>
-                <div style="display:flex; align-items:center; gap:2px;">${phrasesChipsHtml}</div>
-              </div>
-            `;
+            if (targetRepsCount <= 3) {
+              taskSubRowHtml = `
+                <div class="task-grades-single-row" style="display:flex; flex-direction:row; align-items:center; gap:10px; margin-top:2px; flex-wrap:nowrap;">
+                  <div class="task-grades-subrow task-grades-words-subrow" style="display:flex; align-items:center; gap:3px;">
+                    <span class="comp-label comp-label-words" style="font-size:12px; font-weight:800; color:var(--quad-c); letter-spacing:0.04em; text-transform:uppercase;">WRD</span>
+                    <div style="display:flex; align-items:center; gap:2px;">${wordsChipsHtml}</div>
+                  </div>
+                  <div class="task-grades-subrow task-grades-phrases-subrow" style="display:flex; align-items:center; gap:3px;">
+                    <span class="comp-label comp-label-phrases" style="font-size:12px; font-weight:800; color:var(--quad-b); letter-spacing:0.04em; text-transform:uppercase;">PHR</span>
+                    <div style="display:flex; align-items:center; gap:2px;">${phrasesChipsHtml}</div>
+                  </div>
+                </div>
+              `;
+            } else {
+              taskSubRowHtml = `
+                <div class="task-grades-subrow task-grades-words-subrow" style="display:flex; align-items:center; gap:3px; margin-top:2px;">
+                  <span class="comp-label comp-label-words" style="display:inline-block; width:26px; min-width:26px; max-width:26px; font-size: 12px; font-weight:800; color:var(--quad-c); letter-spacing:0.04em; text-transform:uppercase;">WRD</span>
+                  <div style="display:flex; align-items:center; gap:2px;">${wordsChipsHtml}</div>
+                </div>
+                <div class="task-grades-subrow task-grades-phrases-subrow" style="display:flex; align-items:center; gap:3px; margin-top:2px;">
+                  <span class="comp-label comp-label-phrases" style="display:inline-block; width:26px; min-width:26px; max-width:26px; font-size: 12px; font-weight:800; color:var(--quad-b); letter-spacing:0.04em; text-transform:uppercase;">PHR</span>
+                  <div style="display:flex; align-items:center; gap:2px;">${phrasesChipsHtml}</div>
+                </div>
+              `;
+            }
 
             const avgW = top7Words.length > 0 ? (top7Words.reduce((s, c) => s + c.effPct, 0) / top7Words.length) : null;
             const avgP = top7Phrases.length > 0 ? (top7Phrases.reduce((s, c) => s + c.effPct, 0) / top7Phrases.length) : null;
@@ -4203,7 +4242,7 @@ import {
               : null;
             const targetRepsCount = (typeof isNoRepetitionTest === 'function' && isNoRepetitionTest(t))
               ? 1
-              : Math.max(1, Number(t.payload?.task_repetitions || repTargets?.maxTarget || window._classTestSettings?.taskRepetitions || 7));
+              : Math.max(1, Number(t.payload?.task_repetitions || repTargets?.maxTarget || window._classTestSettings?.taskRepetitions || resolveProgramVocabDefaults(activeClass?.code || '').taskRepetitions));
             mappedAttempts.sort((a, b) => b.effPct - a.effPct);
             const topN = mappedAttempts.slice(0, targetRepsCount);
 
@@ -5333,7 +5372,7 @@ import {
                 const tQ = Number(a.total_questions || expW);
                 const rawPct = Number(a.percentage != null ? a.percentage : (a.score / tQ) * 100);
                 const isRem = Boolean(a.is_remedial_unlocked);
-                const effPct = isRem ? Math.min(rawPct, 60.0) : rawPct;
+                const effPct = a.effective_score != null ? Number(a.effective_score) : (isRem ? Math.max(0, rawPct - 20) : rawPct);
                 const pts = tQ === expW ? Math.round(Number(a.score || 0)) : Math.round(expW * (effPct / 100));
                 const attTime = new Date(a.submitted_at || a.created_at || 0).getTime();
                 if (!bestWords || pts > bestWords.points || (pts === bestWords.points && effPct > bestWords.effPct)) {
@@ -5355,7 +5394,7 @@ import {
                 const tQ = Number(a.total_questions || expP);
                 const rawPct = Number(a.percentage != null ? a.percentage : (a.score / tQ) * 100);
                 const isRem = Boolean(a.is_remedial_unlocked);
-                const effPct = isRem ? Math.min(rawPct, 60.0) : rawPct;
+                const effPct = a.effective_score != null ? Number(a.effective_score) : (isRem ? Math.max(0, rawPct - 20) : rawPct);
                 const pts = tQ === expP ? Math.round(Number(a.score || 0)) : Math.round(expP * (effPct / 100));
                 const attTime = new Date(a.submitted_at || a.created_at || 0).getTime();
                 if (!bestPhrases || pts > bestPhrases.points || (pts === bestPhrases.points && effPct > bestPhrases.effPct)) {
@@ -5387,11 +5426,11 @@ import {
                 if (a.effective_score != null) {
                   const parsedEff = parseFloat(a.effective_score);
                   if (parsedEff <= 100.0 && parsedEff >= 0.0) effPct = parsedEff;
+                } else if (isRem) {
+                  effPct = Math.max(0, rawPct - 20);
                 }
-                if (isRem) effPct = Math.min(effPct, 60.0);
                 const rawScore = parseFloat(a.score != null ? a.score : (rawPct * tQ / 100));
-                const maxRem = tQ * 0.6;
-                const effPoints = isRem ? Math.min(rawScore, maxRem) : rawScore;
+                const effPoints = isRem ? Math.round(tQ * (effPct / 100)) : rawScore;
                 const attTime = new Date(a.submitted_at || a.created_at || 0).getTime();
                 if (!bestSingle || effPoints > bestSingle.points || (effPoints === bestSingle.points && effPct > bestSingle.effPct)) {
                   bestSingle = { test: testMeta, isExam: true, effPct, points: effPoints, totalQ: tQ, attTime, isForgiven: Boolean(a.is_forgiven) };

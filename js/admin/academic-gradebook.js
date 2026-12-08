@@ -649,7 +649,7 @@ export async function renderAcademicGradebook({ container, currentClass, student
             const statusColor = fin.pct == null ? 'var(--clr-text-3)' : (isPassed ? 'var(--grade-a)' : 'var(--grade-e)');
 
             return `
-              <tr data-student-id="${s.id}" style="height:30px; transition:background 0.15s ease;">
+              <tr data-student-id="${s.id}" style="height:40px; transition:background 0.15s ease;">
                 <td style="text-align:center; padding:0 4px; font-variant-numeric:tabular-nums;">
                   <span style="color:#64748b; font-size:12px; font-weight:500;">${escapeHtml(bName)}</span>
                 </td>

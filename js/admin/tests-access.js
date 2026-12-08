@@ -767,7 +767,7 @@ function renderExamColumnStudentTable(theme, activeBatchStudents, context = {}, 
           actionCellHtml = `<div style="display:inline-flex; align-items:center; justify-content:center; gap:5px;">${timeBtnHtml}${reopenBtnHtml}${expelBtnHtml}</div>`;
         }
         return `
-          <tr style="height:30px; border-bottom:1px solid rgba(255,255,255,0.06);" title="${escapeHtml(item.student.name)} — ${escapeHtml(item.tooltipText)}">
+          <tr style="height:40px; border-bottom:1px solid rgba(255,255,255,0.06);" title="${escapeHtml(item.student.name)} — ${escapeHtml(item.tooltipText)}">
             <td style="padding:0 10px; color:#ffffff; font-weight:700; font-size:12px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${displayName}</td>
             <td data-sort-val="${item.sortNumeric}" style="padding:0 8px; text-align:right; color:${item.statusColor}; font-weight:800; font-size:12px; white-space:nowrap; font-variant-numeric:tabular-nums;">${escapeHtml(item.statusText)}</td>
             <td style="padding:0 6px; text-align:center; white-space:nowrap;">${actionCellHtml}</td>
@@ -779,7 +779,7 @@ function renderExamColumnStudentTable(theme, activeBatchStudents, context = {}, 
     <div class="table-wrap analytics-table-wrap" style="flex: 1 1 0 !important; min-height: 0 !important; height: 100% !important; overflow-y: auto !important; position: relative !important; background: var(--admin-bg-card, #0f172a); border: 1px solid rgba(255,255,255,0.08); border-radius: 8px; box-sizing: border-box;">
       <table class="table admin-standard-table" style="width: 100%; border-collapse: collapse; font-size: 12px; table-layout: fixed; margin: 0;">
         <thead>
-          <tr style="height: 40px;">
+          <tr style="height: 30px;">
             <th style="padding: 0 10px; text-align: left; color: var(--admin-text-muted, #94a3b8); position: sticky; top: 0; background: var(--admin-header-bg, #1e293b); z-index: 5; font-size: 12px; font-weight: 800;">STUDENT NAME</th>
             <th style="width: 125px; padding: 0 8px; text-align: right; color: var(--admin-text-muted, #94a3b8); position: sticky; top: 0; background: var(--admin-header-bg, #1e293b); z-index: 5; font-size: 12px; font-weight: 800;">STATUS</th>
             <th style="width: 125px; padding: 0 6px; text-align: center; color: var(--admin-text-muted, #94a3b8); position: sticky; top: 0; background: var(--admin-header-bg, #1e293b); z-index: 5; font-size: 12px; font-weight: 800;">ACTION</th>

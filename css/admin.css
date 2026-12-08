@@ -5731,9 +5731,16 @@ table.super-wide-matrix {
   text-overflow: clip !important;
   box-sizing: border-box !important;
   font-size: 12px !important;
+  padding: 0 4px !important;
+}
+.super-wide-matrix th {
   height: 30px !important;
   line-height: 30px !important;
-  padding: 0 4px !important;
+}
+.super-wide-matrix td {
+  height: 40px !important;
+  min-height: 40px !important;
+  line-height: 20px !important;
 }
 .super-wide-matrix th.ea-day-hdr,
 .super-wide-matrix td.ea-day-cell {
@@ -5793,8 +5800,8 @@ body.admin-body[data-theme="light"] .super-wide-matrix tbody tr:hover td.sticky-
 }
 #class-tests-table tbody tr,
 #class-tests-table tbody td {
-  height: 30px !important;
-  min-height: 30px !important;
+  height: 40px !important;
+  min-height: 40px !important;
   vertical-align: middle !important;
   box-sizing: border-box !important;
 }
@@ -5810,10 +5817,10 @@ body.admin-body[data-theme="light"] .super-wide-matrix tbody tr:hover td.sticky-
   white-space: normal !important;
   overflow: visible !important;
   text-overflow: clip !important;
-  line-height: 1.35 !important;
-  padding: 6px 8px !important;
+  line-height: 20px !important;
+  padding: 10px 10px !important;
   height: auto !important;
-  min-height: 30px !important;
+  min-height: 40px !important;
   max-height: 60px !important;
   word-break: break-word !important;
 }
@@ -5829,7 +5836,7 @@ body.admin-body[data-theme="light"] .super-wide-matrix tbody tr:hover td.sticky-
 #admin-console table tbody tr:has(td.col-wrap),
 .datagrid-table tbody tr:has(td.col-wrap) {
   height: auto !important;
-  min-height: 30px !important;
+  min-height: 40px !important;
 }
 #admin-console table th.col-fit,
 .datagrid-table th.col-fit,
