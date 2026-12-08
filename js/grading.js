@@ -2658,11 +2658,14 @@ export function resolveTaskRepTargets(testObj = null, classSettings = null) {
     testObj?.payload?.module === 'monologue' ||
     testObj?.payload?.module === 'dialogue'
   );
+  const defaultRepFallback = isStoryOrDialogue
+    ? 1
+    : resolveProgramVocabDefaults(testObj?.shell_code || classSettings?.classCode || '').taskRepetitions;
   const rawBase = Number(
     testObj?.payload?.task_repetitions ??
     (isStoryOrDialogue ? 1 : classSettings?.taskRepetitions) ??
-    (isStoryOrDialogue ? 1 : 7)
-  ) || (isStoryOrDialogue ? 1 : 7);
+    defaultRepFallback
+  ) || defaultRepFallback;
   const normalizedBase = (isUni && rawBase >= 14) ? Math.round(rawBase / 2) : Math.max(1, rawBase);
 
   const rawWords = testObj?.payload?.words_reps ?? classSettings?.wordsRepetitions ?? classSettings?.words_reps;

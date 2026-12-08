@@ -12,7 +12,7 @@ async function runTest() {
   const { data: wordsTasks, error: wtErr } = await sb
     .from('tests')
     .select('shell_code, working_duration_minutes, payload')
-    .or('shell_code.ilike.%WORDS-QUIZ%,shell_code.ilike.%WORDS-TASK%');
+    .or('shell_code.ilike.%WORDS-QUIZ%,shell_code.ilike.%WORDS-TASK%,shell_code.ilike.%VCB%DRILL%');
 
   if (wtErr) throw wtErr;
   console.log(`[1] Checking Words Quizzes Durations (${wordsTasks.length} quizzes found):`);
@@ -35,7 +35,7 @@ async function runTest() {
     const fallbackRes = await sb
       .from('tests')
       .select('id, shell_code, title')
-      .or('shell_code.ilike.%WORDS-QUIZ%,shell_code.ilike.%WORDS-TASK%')
+      .or('shell_code.ilike.%WORDS-QUIZ%,shell_code.ilike.%WORDS-TASK%,shell_code.ilike.%VCB%DRILL%')
       .limit(1)
       .maybeSingle();
     test = fallbackRes.data;

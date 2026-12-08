@@ -630,12 +630,12 @@ export async function renderAcademicGradebook({ container, currentClass, student
             <th rowspan="2" class="datagrid-rowspan-2-header" style="width:76px; min-width:72px; text-align:center; padding:0 4px; font-size:12px; font-weight:700; color:#ffffff; background:var(--admin-header-bg, #0f172a); white-space:nowrap;">STATUS</th>
           </tr>
 
-          <!-- TIER 3: PTS | MIN | MAX SUB-SUB HEADERS (top:60px, height:20px) -->
+          <!-- TIER 3: PTS | MIN | MAX SUB-SUB HEADERS (top:60px, height:30px) -->
           <tr class="datagrid-sub-sub-header-row" style="position:sticky; top:60px; z-index:9; background:var(--admin-header-bg, #111827);">
             ${allCols.map(col => `
-              <th class="datagrid-sub-sub-header" style="width:46px; min-width:44px; text-align:center; height:20px; padding:0 3px; font-size: 12px; font-weight:700; color:var(--admin-text-main, #f8fafc); background:var(--admin-header-bg, #111827); white-space:nowrap;">EXP</th>
-              ${col.min != null ? `<th class="datagrid-sub-sub-header" style="width:38px; min-width:36px; text-align:center; height:20px; padding:0 3px; font-size: 12px; font-weight:600; color:#64748b; background:var(--admin-header-bg, #0b1120); white-space:nowrap;">MIN</th>` : ''}
-              <th class="datagrid-sub-sub-header ${col.isGroupEnd ? 'super-hdr-divider' : ''}" style="width:38px; min-width:36px; text-align:center; height:20px; padding:0 3px; font-size: 12px; font-weight:600; color:#64748b; background:var(--admin-header-bg, #0b1120); white-space:nowrap;">MAX</th>
+              <th class="datagrid-sub-sub-header" style="width:46px; min-width:44px; text-align:center; height:30px; padding:0 3px; font-size: 12px; font-weight:700; color:var(--admin-text-main, #f8fafc); background:var(--admin-header-bg, #111827); white-space:nowrap;">EXP</th>
+              ${col.min != null ? `<th class="datagrid-sub-sub-header" style="width:38px; min-width:36px; text-align:center; height:30px; padding:0 3px; font-size: 12px; font-weight:600; color:#64748b; background:var(--admin-header-bg, #0b1120); white-space:nowrap;">MIN</th>` : ''}
+              <th class="datagrid-sub-sub-header ${col.isGroupEnd ? 'super-hdr-divider' : ''}" style="width:38px; min-width:36px; text-align:center; height:30px; padding:0 3px; font-size: 12px; font-weight:600; color:#64748b; background:var(--admin-header-bg, #0b1120); white-space:nowrap;">MAX</th>
             `).join('')}
           </tr>
         </thead>
@@ -762,7 +762,7 @@ export async function renderAcademicGradebook({ container, currentClass, student
         <span>·</span>
         <span>Class Avg: <strong style="color:var(--grade-a);">${classAvgPct}%</strong></span>
         <span>·</span>
-        <span>Passing Rate: <strong style="color:${getDynamicScoreColor(passRate)};">${passRate}%</strong></span>
+        <span>Passing Rate: <strong style="color:var(--grade-c, #ffff00);">${passRate}%</strong></span>
       </div>
     `;
 

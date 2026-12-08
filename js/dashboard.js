@@ -3270,7 +3270,7 @@ import {
       const validCardPts = validExamEntriesForCard.reduce((sum, e) => sum + Number(e.effPoints ?? e.points ?? 0), 0);
       const validCardQ = validExamEntriesForCard.reduce((sum, e) => sum + Number(e.totalQ || 0), 0);
       const isRubric5Card = validExamEntriesForCard.length > 0 && validExamEntriesForCard.every(e => Number(e.totalQ || 0) === 5);
-      const cardPassThreshold = (activeClassObj && detectClassDiscipline(activeClassObj) === 'STORYTELLING') ? 40 : 60;
+      const cardPassThreshold = (classObj && detectClassDiscipline(classObj) === 'STORYTELLING') ? 40 : 60;
       const avgPct = (validCardQ > 0 && !isRubric5Card)
         ? Math.min(100, Math.max(0, Math.round((validCardPts / validCardQ) * 100)))
         : (validExamEntriesForCard.length > 0
@@ -5192,7 +5192,14 @@ import {
               .is('deleted_at', null);
 
             const rawList = Array.isArray(students) ? students : (students && typeof students === 'object' && students.id ? [students] : []);
-            studentList = rawList.filter(s => s && s.id && s.is_active === true && (s.program_status || '').toUpperCase() !== 'INACTIVE');
+            const isAlumniViewer = session.level_number === 99 || (session.program_status || '').toUpperCase() === 'ALUMNI' || (session.level_name || '').toLowerCase() === 'alumni' || (session.level_name || '').toUpperCase() === 'X';
+            studentList = rawList.filter(s => {
+              if (!s || !s.id || s.is_active !== true) return false;
+              const pStat = (s.program_status || '').toUpperCase();
+              if (pStat === 'INACTIVE') return false;
+              if (!isAlumniViewer && ['ALUMNI', 'GRADUATED', 'COMPLETED', 'PROGRAM_COMPLETED'].includes(pStat)) return false;
+              return true;
+            });
 
             if (stuErr || studentList.length === 0) {
               container.innerHTML = `

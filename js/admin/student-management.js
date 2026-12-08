@@ -8574,13 +8574,13 @@ export function showPromotionRequirementsModal(students = []) {
         </div>
 
         <div style="border:1px solid rgba(255,255,255,0.08); border-radius:8px; overflow:hidden;">
-          <table style="width:100%; border-collapse:collapse; text-align:left;">
+          <table class="admin-standard-table" style="width:100%; border-collapse:collapse; text-align:left;">
             <thead>
-              <tr style="background:var(--admin-bg-card, #0f172a); font-size:12px; color:#ffffff; border-bottom:1px solid rgba(255,255,255,0.1);">
-                <th style="padding:8px 10px;">STUDENT</th>
-                <th style="padding:8px 10px; text-align:center;">${tierLabel.toUpperCase()}</th>
-                <th style="padding:8px 10px; text-align:center;">RATE</th>
-                <th style="padding:8px 10px; text-align:center;">STATUS</th>
+              <tr style="height:30px; background:var(--admin-bg-card, #0f172a); font-size:12px; color:#ffffff; border-bottom:1px solid rgba(255,255,255,0.1);">
+                <th style="padding:0 10px; text-align:center;">STUDENT</th>
+                <th style="padding:0 10px; text-align:center;">${tierLabel.toUpperCase()}</th>
+                <th style="padding:0 10px; text-align:center;">RATE</th>
+                <th style="padding:0 10px; text-align:center;">STATUS</th>
               </tr>
             </thead>
             <tbody>

@@ -11,6 +11,7 @@ import {
   updateClassTestsConfig,
   fetchClassTestSettings,
   saveClassTestSettings,
+  resolveProgramVocabDefaults,
   clearAdminCache,
   adminFetchAll,
   escapeHtml,
@@ -61,26 +62,17 @@ async function loadAllVocabClassesData() {
     }) || vocabClasses.find(c => String(c.name || '').toLowerCase() === kc.name.toLowerCase());
 
     const classId = matched ? matched.id : null;
+    const progDef = resolveProgramVocabDefaults(kc.code);
     let settings = {
-      taskRepetitions: 7,
-      taskMinScore: 70,
-      examMinScore: 60,
+      ...progDef,
       taskQuestionOrder: 'random',
       examQuestionOrder: 'random',
       wordsTaskQuestions: 'ALL',
       phrasesTaskQuestions: 'ALL',
-      wordsTaskAnswer: 'spoken',
-      phrasesTaskAnswer: 'spoken',
-      wordsTaskPace: 10,
-      phrasesTaskPace: 20,
       wordsTaskDur: 7,
       phrasesTaskDur: 4,
       wordsExamQuestions: 'ALL',
       phrasesExamQuestions: 'ALL',
-      wordsExamAnswer: 'spoken',
-      phrasesExamAnswer: 'selection',
-      wordsExamPace: 10,
-      phrasesExamPace: 10,
       wordsExamDur: 27,
       phrasesExamDur: 7
     };
@@ -469,8 +461,8 @@ function readMatrixInputs(rootEl, classId) {
   });
 
   return {
-    taskRepetitions: Math.max(1, parseInt(values.taskRepetitions, 10) || 7),
-    taskMinScore: Math.min(100, Math.max(1, parseInt(values.taskMinScore, 10) || 70)),
+    taskRepetitions: Math.max(1, parseInt(values.taskRepetitions, 10) || 3),
+    taskMinScore: Math.min(100, Math.max(1, parseInt(values.taskMinScore, 10) || 60)),
     examMinScore: Math.min(100, Math.max(1, parseInt(values.examMinScore, 10) || 60)),
     taskQuestionOrder: values.taskQuestionOrder === 'sequential' ? 'sequential' : 'random',
     examQuestionOrder: values.examQuestionOrder === 'sequential' ? 'sequential' : 'random',
@@ -1623,7 +1615,7 @@ export async function openVocabularySystemModal(options = {}) {
         wordsExamQuestionsCustom: wordsExamCustom,
         phrasesExamQuestions: phrasesExamQ,
         phrasesExamQuestionsCustom: phrasesExamCustom,
-        wordsExamAnswer: getVal('#wiz-words-exam-answer', 'spoken'),
+        wordsExamAnswer: getVal('#wiz-words-exam-answer', 'selection'),
         phrasesExamAnswer: getVal('#wiz-phrases-exam-answer', 'selection'),
         wordsExamPace,
         phrasesExamPace,
@@ -1639,10 +1631,10 @@ export async function openVocabularySystemModal(options = {}) {
         remedialCooldownMinutes: Math.max(1, getInt('#wiz-rem-cooldown-mins', 60)),
         remedialTabSwitchLimit: Math.max(1, getInt('#wiz-rem-tab-limit', 3)),
         remedialNoBacktrack: true,
-        wordsRemedialAnswer: getVal('#wiz-words-rem-answer', 'spoken'),
-        phrasesRemedialAnswer: getVal('#wiz-phrases-rem-answer', 'spoken'),
-        wordsRemedialPace: Math.max(1, getInt('#wiz-words-rem-pace', 5)),
-        phrasesRemedialPace: Math.max(1, getInt('#wiz-phrases-rem-pace', 10))
+        wordsRemedialAnswer: getVal('#wiz-words-rem-answer', 'written'),
+        phrasesRemedialAnswer: getVal('#wiz-phrases-rem-answer', 'written'),
+        wordsRemedialPace: Math.max(1, getInt('#wiz-words-rem-pace', 20)),
+        phrasesRemedialPace: Math.max(1, getInt('#wiz-phrases-rem-pace', 30))
       };
     };
 

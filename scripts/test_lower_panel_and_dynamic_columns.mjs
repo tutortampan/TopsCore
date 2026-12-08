@@ -69,11 +69,15 @@ assert.ok(
 );
 console.log('  ✔ Student Roster table footer explicitly removed per user directive');
 
-// 2.2 Verify Student Grade (app.js class matrix) preserves summary row
+// 2.2 Verify Student Grade / Attendance matrix preserves summary row (via datagrid.js & class-attendance.js)
 const appCode = fs.readFileSync('js/admin/app.js', 'utf8');
+const datagridCode = fs.readFileSync('js/admin/datagrid.js', 'utf8');
+const classAttCode = fs.readFileSync('js/admin/class-attendance.js', 'utf8');
 assert.ok(
-  appCode.includes('class="datagrid-summary-row"'),
-  'app.js must preserve summaryRow for Student Grade / attendance matrix'
+  datagridCode.includes('.datagrid-summary-row') &&
+  classAttCode.includes('class="datagrid-summary-row"') &&
+  appCode.includes('datagrid-summary-row'),
+  'datagrid.js, class-attendance.js, and app.js must preserve datagrid-summary-row'
 );
 console.log('  ✔ Student Grade table footer preserved exclusively');
 

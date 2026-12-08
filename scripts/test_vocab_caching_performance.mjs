@@ -20,7 +20,7 @@ async function run() {
   console.log(`   [OK] Retrieved ${wordsCold.length} words in ${tCold}ms.`);
 
   // Verify persistent storage was populated
-  const persistedRaw = globalThis.localStorage.getItem('topscore_vault_cache_v4');
+  const persistedRaw = globalThis.localStorage.getItem('topscore_vault_cache_v7');
   if (!persistedRaw) {
     throw new Error('FAIL: Persistent storage was not populated on cold fetch!');
   }
@@ -66,13 +66,14 @@ async function run() {
   // Test 6: Cache Invalidation (wipes memory + persistent storage)
   console.log('\n6. Testing complete cache invalidation...');
   clearApiCache('vault');
-  const storageAfterClear = globalThis.localStorage.getItem('topscore_vault_cache_v1');
+  const storageAfterClear = globalThis.localStorage.getItem('topscore_vault_cache_v7');
   if (storageAfterClear) {
     throw new Error('FAIL: Persistent storage was not cleared after clearApiCache("vault")!');
   }
   console.log('   [OK] In-memory & persistent cache invalidated cleanly.');
 
   console.log('\n=== VOCAB VAULT CACHING VERIFIED 100% SUCCESSFUL! ===');
+  process.exit(0);
 }
 
 run().catch(err => {

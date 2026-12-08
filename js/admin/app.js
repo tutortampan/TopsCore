@@ -1862,6 +1862,7 @@ if (typeof window !== 'undefined') {
         };
 
         const statusColors = { published: 'badge-success', draft: 'badge-neutral' };
+        const isStorytellingClass = Boolean(currentClass && (/storytelling|story/i.test(currentClass.name || '') || /STORY|STT/i.test(currentClass.code || '')));
 
         // Calculate DataGrid format for Tests (Rich/Detailed)
         window._classHubRecords = {};
@@ -2001,17 +2002,17 @@ if (typeof window !== 'undefined') {
             wordsAnswerType: (isVocab && wordsCount > 0) ? formatAnswerType(rawWordsAns, isVocab && _isDyn) : '—',
             phrasesAnswerType: (isVocab && phrasesCount > 0) ? formatAnswerType(rawPhrasesAns, isVocab && _isDyn) : '—',
             questionOrder: (String(r?.question_order || r?.payload?.question_order || 'random').toLowerCase() === 'sequential') ? 'Seq' : 'Random',
-            remMode: isExamTest ? (() => {
+            remMode: (isExamTest && !isStorytellingClass && (isVocab || parsedClassSettings?.wordsRemedialAnswer)) ? (() => {
               const wM = formatAnswerType(parsedClassSettings?.wordsRemedialAnswer || 'written', isVocab && _isDyn);
               const pM = formatAnswerType(parsedClassSettings?.phrasesRemedialAnswer || 'written', isVocab && _isDyn);
               return (phrasesCount > 0 && wM !== pM) ? `${wM} / ${pM}` : wM;
             })() : '—',
-            remPace: isExamTest ? (() => {
+            remPace: (isExamTest && !isStorytellingClass && (isVocab || parsedClassSettings?.wordsRemedialPace)) ? (() => {
               const wP = Number(parsedClassSettings?.wordsRemedialPace || 20);
               const pP = Number(parsedClassSettings?.phrasesRemedialPace || 30);
               return phrasesCount > 0 ? `${wP}s / ${pP}s` : `${wP} s`;
             })() : '—',
-            remPass: isExamTest ? `${parsedClassSettings?.remedialMinScore || 60}%` : '—',
+            remPass: (isExamTest && !isStorytellingClass && (isVocab || parsedClassSettings?.remedialMinScore)) ? `${parsedClassSettings?.remedialMinScore || 60}%` : '—',
             TestCategory,
             repetitions,
             isVocab,
@@ -2560,7 +2561,6 @@ if (typeof window !== 'undefined') {
         const totalMeetingsCount = classSchedCfg.totalMeetings;
 
         const isBasicEnglishClass = Boolean(currentClass && (/basic\s*english/i.test(currentClass.name || '') || /1BASIC/i.test(currentClass.code || '')));
-        const isStorytellingClass = Boolean(currentClass && (/storytelling|story/i.test(currentClass.name || '') || /STORY|STT/i.test(currentClass.code || '')));
         const storytellingTotalQs = isStorytellingClass
           ? classTests.reduce((sum, t) => sum + (Array.isArray(t.payload?.questions) ? t.payload.questions.length : 0), 0)
           : 0;
@@ -3292,7 +3292,7 @@ if (typeof window !== 'undefined') {
                 { label: 'TEST IDENTITY', colSpan: 3, className: 'super-hdr super-hdr-divider' },
                 { label: 'RULES & QUESTIONS', colSpan: 4, className: 'super-hdr super-hdr-divider' },
                 { key: 'timeLimit', rowSpan: 2, className: 'super-hdr super-hdr-divider', style: 'border-left:none !important;' },
-                { label: 'REMEDIAL', colSpan: 3, className: 'super-hdr super-hdr-divider', style: 'color:var(--grade-c, #ffff00) !important;' },
+                ...(!isStorytellingClass ? [{ label: 'REMEDIAL', colSpan: 3, className: 'super-hdr super-hdr-divider', style: 'color:var(--grade-c, #ffff00) !important;' }] : []),
                 { label: 'CHAIN & STATUS', colSpan: 3, className: 'super-hdr' }
               ];
 
@@ -3418,7 +3418,7 @@ if (typeof window !== 'undefined') {
                 align: 'center',
                 render: (val, row) => {
                   const currentMin = row.minScore || 60;
-                  const passColor = typeof getGradeColorByScore === 'function' ? getGradeColorByScore(currentMin) : 'var(--grade-c)';
+                  const passColor = 'var(--grade-c, #ffff00)';
                   const isEditOn = document.body.classList.contains('global-edit-mode-on') || (typeof window.isGlobalEditModeActive === 'function' && window.isGlobalEditModeActive());
                   if (isEditOn) {
                     return `<div style="display:inline-flex; align-items:center; gap:3px;">
@@ -3602,6 +3602,7 @@ if (typeof window !== 'undefined') {
                   return `<span style="font-size:12px; color:var(--clr-text-1, #f8fafc); white-space:nowrap; font-variant-numeric:tabular-nums;" title="${tip}">${durText}</span>`;
                 }
               },
+              ...(!isStorytellingClass ? [
               {
                 key: 'remMode',
                 label: 'MODE',
@@ -3637,7 +3638,8 @@ if (typeof window !== 'undefined') {
                   if (p === '—') return `<span style="font-size:12px; color:var(--clr-text-3, #64748b);">—</span>`;
                   return `<span style="font-size:12px; font-weight:600; color:var(--grade-c, #ffff00); white-space:nowrap; font-variant-numeric:tabular-nums;" title="Remedial Min Pass (-20% penalty)">${escapeHtml(p)}</span>`;
                 }
-              },
+              }
+              ] : []),
               {
                 key: 'shellCode',
                 label: 'CODE',

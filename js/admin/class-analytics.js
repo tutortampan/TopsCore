@@ -592,26 +592,26 @@ function openVocabErrorDetailModal(item) {
           <div style="text-align:center; padding:20px; color:var(--clr-text-muted); font-size:12px;">No students missed this vocabulary item!</div>
         ` : `
           <div style="border:1px solid rgba(255,255,255,0.12); border-radius:6px; overflow:hidden;">
-            <table style="width:100%; border-collapse:collapse; font-size:12px; text-align:left;">
+            <table class="admin-standard-table" style="width:100%; border-collapse:collapse; font-size:12px; text-align:left;">
               <thead>
-                <tr style="background:var(--admin-bg-card, #0f172a); color:#ffffff; border-bottom:1px solid rgba(255,255,255,0.12); text-transform:uppercase;">
-                  <th style="padding:6px 10px; font-weight:700;">STUDENT NAME</th>
-                  <th style="padding:6px 10px; font-weight:700;">STUDENT ANSWER</th>
-                  <th style="padding:6px 10px; font-weight:700; text-align:center;">PTS</th>
-                  <th style="padding:6px 10px; font-weight:700;">EXAM</th>
+                <tr style="height:30px; background:var(--admin-bg-card, #0f172a); color:#ffffff; border-bottom:1px solid rgba(255,255,255,0.12); text-transform:uppercase;">
+                  <th style="padding:0 10px; font-weight:700; text-align:center;">STUDENT NAME</th>
+                  <th style="padding:0 10px; font-weight:700; text-align:center;">STUDENT ANSWER</th>
+                  <th style="padding:0 10px; font-weight:700; text-align:center;">PTS</th>
+                  <th style="padding:0 10px; font-weight:700; text-align:center;">EXAM</th>
                 </tr>
               </thead>
               <tbody>
                 ${mistakes.map(m => `
-                  <tr style="border-bottom:1px solid rgba(255,255,255,0.06); background:rgba(255,255,255,0.01);">
-                    <td style="padding:8px 10px; font-weight:700; color:#ffffff;">${escapeHtml(m.studentName)}</td>
-                    <td style="padding:8px 10px; font-family: 'Inter', sans-serif; color:var(--grade-e); font-weight:700;">"${escapeHtml(m.studentAnswer)}"</td>
-                    <td style="padding:8px 10px; text-align:center;">
+                  <tr style="height:40px; border-bottom:1px solid rgba(255,255,255,0.06); background:rgba(255,255,255,0.01);">
+                    <td style="padding:0 10px; font-weight:700; color:#ffffff;">${escapeHtml(m.studentName)}</td>
+                    <td style="padding:0 10px; font-family: 'Inter', sans-serif; color:var(--grade-e); font-weight:700;">"${escapeHtml(m.studentAnswer)}"</td>
+                    <td style="padding:0 10px; text-align:center;">
                       <span style="color:${m.score > 0 ? 'var(--grade-c)' : 'var(--grade-e)'}; font-size:12px; font-weight:700; font-variant-numeric:tabular-nums;">
                         ${m.score} pt
                       </span>
                     </td>
-                    <td style="padding:8px 10px; font-size:12px; color:var(--admin-text-muted, #94a3b8);">${escapeHtml(m.testTitle)}</td>
+                    <td style="padding:0 10px; font-size:12px; color:var(--admin-text-muted, #94a3b8);">${escapeHtml(m.testTitle)}</td>
                   </tr>
                 `).join('')}
               </tbody>

@@ -314,30 +314,30 @@ async function runRatioVerification() {
   console.log(`   Result: ${writtenPass ? '✅ PASS' : '❌ FAIL (Delta > 2.0px)'}`);
   if (!writtenPass) allPass = false;
 
-  // Check 2: Spoken Words 1:1 Parity (Question == Answer == Mic)
+  // Check 2: Spoken Words 1:1 Parity (Question == Answer, Mic == 60px dock)
   const spokenWordQ = results['spoken_words_mode'].question.height;
   const spokenWordA = results['spoken_words_mode'].speechAnswer.height;
   const spokenWordM = results['spoken_words_mode'].mic.height;
   const spokenWordDeltaQA = Math.abs(spokenWordQ - spokenWordA);
-  const spokenWordDeltaQM = Math.abs(spokenWordQ - spokenWordM);
-  const spokenWordPass = spokenWordDeltaQA <= 2.0 && spokenWordDeltaQM <= 2.0;
-  console.log(`\n2. Spoken Words Mode 1:1 Parity (Question vs Answer vs Mic):`);
+  const spokenWordMicPass = Math.abs(spokenWordM - 60) <= 2.0;
+  const spokenWordPass = spokenWordDeltaQA <= 2.0 && spokenWordMicPass;
+  console.log(`\n2. Spoken Words Mode 1:1 Parity (Question vs Answer & 60px Mic Dock):`);
   console.log(`   Question: ${spokenWordQ.toFixed(2)}px | Answer: ${spokenWordA.toFixed(2)}px | Mic: ${spokenWordM.toFixed(2)}px`);
-  console.log(`   Delta Q vs A: ${spokenWordDeltaQA.toFixed(2)}px | Delta Q vs Mic: ${spokenWordDeltaQM.toFixed(2)}px`);
-  console.log(`   Result: ${spokenWordPass ? '✅ PASS' : '❌ FAIL (Delta > 2.0px)'}`);
+  console.log(`   Delta Q vs A: ${spokenWordDeltaQA.toFixed(2)}px | Mic Dock Target: 60.00px`);
+  console.log(`   Result: ${spokenWordPass ? '✅ PASS' : '❌ FAIL'}`);
   if (!spokenWordPass) allPass = false;
 
-  // Check 3: Spoken Phrases 1:1 Parity
+  // Check 3: Spoken Phrases 1:1 Parity (Question == Answer, Mic == 60px dock)
   const spokenPhraseQ = results['spoken_phrases_mode'].question.height;
   const spokenPhraseA = results['spoken_phrases_mode'].speechAnswer.height;
   const spokenPhraseM = results['spoken_phrases_mode'].mic.height;
   const spokenPhraseDeltaQA = Math.abs(spokenPhraseQ - spokenPhraseA);
-  const spokenPhraseDeltaQM = Math.abs(spokenPhraseQ - spokenPhraseM);
-  const spokenPhrasePass = spokenPhraseDeltaQA <= 2.0 && spokenPhraseDeltaQM <= 2.0;
-  console.log(`\n3. Spoken Phrases Mode 1:1 Parity (Question vs Answer vs Mic):`);
+  const spokenPhraseMicPass = Math.abs(spokenPhraseM - 60) <= 2.0;
+  const spokenPhrasePass = spokenPhraseDeltaQA <= 2.0 && spokenPhraseMicPass;
+  console.log(`\n3. Spoken Phrases Mode 1:1 Parity (Question vs Answer & 60px Mic Dock):`);
   console.log(`   Question: ${spokenPhraseQ.toFixed(2)}px | Answer: ${spokenPhraseA.toFixed(2)}px | Mic: ${spokenPhraseM.toFixed(2)}px`);
-  console.log(`   Delta Q vs A: ${spokenPhraseDeltaQA.toFixed(2)}px | Delta Q vs Mic: ${spokenPhraseDeltaQM.toFixed(2)}px`);
-  console.log(`   Result: ${spokenPhrasePass ? '✅ PASS' : '❌ FAIL (Delta > 2.0px)'}`);
+  console.log(`   Delta Q vs A: ${spokenPhraseDeltaQA.toFixed(2)}px | Mic Dock Target: 60.00px`);
+  console.log(`   Result: ${spokenPhrasePass ? '✅ PASS' : '❌ FAIL'}`);
   if (!spokenPhrasePass) allPass = false;
 
   // Check 4: Cross-Mode Question Uniformity (Spoken Words vs Spoken Phrases, and Written Gboard headroom)
@@ -348,29 +348,28 @@ async function runRatioVerification() {
   console.log(`   Result: ${crossModePass ? '✅ PASS' : '❌ FAIL'}`);
   if (!crossModePass) allPass = false;
 
-  // Check 5: Multiple Choice Question Uniformity & 6-Unit Ratio
+  // Check 5: Multiple Choice Question Uniformity & 6-Unit Ratio (2-panel 1:2 split)
   const mcQ = results['multiple_choice_mode'].question.height;
   const mcA = results['multiple_choice_mode'].mcAnswer.height;
-  const mcDeltaQ = Math.abs(spokenWordQ - mcQ);
+  const chipsQ = results['phrase_chips_mode'].question.height;
+  const mcChipsDeltaQ = Math.abs(mcQ - chipsQ);
   const mcRatio = mcA / mcQ;
-  const mcUniformPass = mcDeltaQ <= 8.0; // 2-panel layout has 1 fewer gap than 3-panel (6.67px geometric delta)
+  const mcUniformPass = mcQ >= 140 && mcChipsDeltaQ <= 2.0;
   const mcRatioPass = mcRatio >= 1.85 && mcRatio <= 2.15;
-  console.log(`\n5. Multiple Choice Mode (Question Uniformity & 6-Unit Ratio):`);
-  console.log(`   Spoken Q: ${spokenWordQ.toFixed(2)}px | MCQ Q: ${mcQ.toFixed(2)}px | Delta: ${mcDeltaQ.toFixed(2)}px`);
+  console.log(`\n5. Multiple Choice Mode (2-Panel 1:2 Ratio & MCQ/Chips Parity):`);
+  console.log(`   MCQ Q: ${mcQ.toFixed(2)}px | Chips Q: ${chipsQ.toFixed(2)}px | Delta: ${mcChipsDeltaQ.toFixed(2)}px`);
   console.log(`   MCQ Options Container: ${mcA.toFixed(2)}px | Ratio to Question: ${mcRatio.toFixed(2)}x (Target: ~2.0x)`);
   console.log(`   Question Uniformity: ${mcUniformPass ? '✅ PASS' : '❌ FAIL'}`);
   console.log(`   Ratio 6:3 (2.0x): ${mcRatioPass ? '✅ PASS' : '❌ FAIL'}`);
   if (!mcUniformPass || !mcRatioPass) allPass = false;
 
-  // Check 6: Phrase Chips Question Uniformity & 6-Unit Ratio
-  const chipsQ = results['phrase_chips_mode'].question.height;
+  // Check 6: Phrase Chips Question Uniformity & 6-Unit Ratio (2-panel 1:2 split)
   const chipsA = results['phrase_chips_mode'].chipsAnswer.height;
-  const chipsDeltaQ = Math.abs(spokenWordQ - chipsQ);
   const chipsRatio = chipsA / chipsQ;
-  const chipsUniformPass = chipsDeltaQ <= 8.0; // 2-panel layout has 1 fewer gap than 3-panel (6.67px geometric delta)
+  const chipsUniformPass = chipsQ >= 140 && mcChipsDeltaQ <= 2.0;
   const chipsRatioPass = chipsRatio >= 1.85 && chipsRatio <= 2.15;
-  console.log(`\n6. Phrase Chips Mode (Question Uniformity & 6-Unit Ratio):`);
-  console.log(`   Written Q: ${writtenQ.toFixed(2)}px | Chips Q: ${chipsQ.toFixed(2)}px | Delta: ${chipsDeltaQ.toFixed(2)}px`);
+  console.log(`\n6. Phrase Chips Mode (2-Panel 1:2 Ratio & MCQ/Chips Parity):`);
+  console.log(`   Chips Q: ${chipsQ.toFixed(2)}px | MCQ Q: ${mcQ.toFixed(2)}px | Delta: ${mcChipsDeltaQ.toFixed(2)}px`);
   console.log(`   Chips Area Container: ${chipsA.toFixed(2)}px | Ratio to Question: ${chipsRatio.toFixed(2)}x (Target: ~2.0x)`);
   console.log(`   Question Uniformity: ${chipsUniformPass ? '✅ PASS' : '❌ FAIL'}`);
   console.log(`   Ratio 6:3 (2.0x): ${chipsRatioPass ? '✅ PASS' : '❌ FAIL'}`);

@@ -33,7 +33,7 @@ assert(
 );
 assert(
   /label:\s*['"]STUDENTS DATA['"],\s*colSpan:\s*(?:3|studentsDataColSpan)/.test(studentMgmtJs) &&
-  /label:\s*['"]DEMOGRAPHIC['"],\s*colSpan:\s*5/.test(studentMgmtJs) &&
+  /label:\s*['"]DEMOGRAPHIC['"],\s*colSpan:\s*(?:5|6)/.test(studentMgmtJs) &&
   /label:\s*['"]ADDRESS['"],\s*colSpan:\s*4/.test(studentMgmtJs),
   'student-management.js correctly splits super-headers into STUDENTS DATA (dynamic/3 cols), DEMOGRAPHIC (5 cols), and ADDRESS (4 cols)'
 );

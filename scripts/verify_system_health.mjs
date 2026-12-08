@@ -33,7 +33,8 @@ let errors = 0;
 
 for (const tbl of tablesToCheck) {
   try {
-    const { count, error } = await sb.from(tbl).select('*', { count: 'exact', head: true });
+    const countMode = tbl === 'attempt_answers' ? 'estimated' : 'exact';
+    const { count, error } = await sb.from(tbl).select('*', { count: countMode, head: true });
     if (error) {
       console.error(`  ❌ Table [${tbl}]: Query Error -> ${error.message} (${error.code})`);
       errors++;

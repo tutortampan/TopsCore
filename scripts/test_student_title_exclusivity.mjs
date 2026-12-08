@@ -138,3 +138,4 @@ console.log('  ✅ [PASS] .antigravityrules master index synchronized');
 console.log('\n======================================================');
 console.log('🎉 ALL CHECKS PASSED: STANDARD STUDENT NAME & DASHBOARD-ONLY TITLE (100%)');
 console.log('======================================================\n');
+process.exit(0);

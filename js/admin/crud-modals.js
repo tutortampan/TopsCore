@@ -1378,17 +1378,17 @@ async function loadDuplicateStudents(scope = 'all') {
               </div>
             </div>
             <div style="width: 100%;">
-              <table style="width: 100%; border-collapse: collapse; font-family: var(--fm-font-sans, 'Inter', sans-serif); font-size: 12px; table-layout: auto;">
+              <table class="admin-standard-table" style="width: 100%; border-collapse: collapse; font-family: var(--fm-font-sans, 'Inter', sans-serif); font-size: 12px; table-layout: auto;">
                 <thead>
                   <tr style="height: 30px; border-bottom: 1.5px solid rgba(255, 255, 255, 0.12); background: var(--admin-bg-card, #0f172a);">
-                    <th style="padding: 0 10px; font-size: 12px; font-weight: 700; color: var(--admin-text-muted, #94a3b8); text-transform: uppercase; letter-spacing: 0.04em; text-align: left; width: 90px; white-space: nowrap !important;">RECORD UUID</th>
-                    <th style="padding: 0 10px; font-size: 12px; font-weight: 700; color: var(--admin-text-muted, #94a3b8); text-transform: uppercase; letter-spacing: 0.04em; text-align: left; width: 140px; white-space: nowrap !important;">PROGRAM / LEVEL</th>
-                    <th style="padding: 0 10px; font-size: 12px; font-weight: 700; color: var(--admin-text-muted, #94a3b8); text-transform: uppercase; letter-spacing: 0.04em; text-align: left; width: 90px; white-space: nowrap !important;">BATCH</th>
-                    <th style="padding: 0 10px; font-size: 12px; font-weight: 700; color: var(--admin-text-muted, #94a3b8); text-transform: uppercase; letter-spacing: 0.04em; text-align: left; width: 75px; white-space: nowrap !important;">INSTITUTION</th>
-                    <th style="padding: 0 10px; font-size: 12px; font-weight: 700; color: var(--admin-text-muted, #94a3b8); text-transform: uppercase; letter-spacing: 0.04em; text-align: left; width: 100px; white-space: nowrap !important;">ATTEMPTS</th>
-                    <th style="padding: 0 10px; font-size: 12px; font-weight: 700; color: var(--admin-text-muted, #94a3b8); text-transform: uppercase; letter-spacing: 0.04em; text-align: left; width: 95px; white-space: nowrap !important;">CREATED AT</th>
-                    <th style="padding: 0 10px; font-size: 12px; font-weight: 700; color: var(--admin-text-muted, #94a3b8); text-transform: uppercase; letter-spacing: 0.04em; text-align: right; width: 220px; white-space: nowrap !important;">ACTION</th>
-                    <th style="padding: 0 10px; font-size: 12px; font-weight: 700; color: var(--admin-text-muted, #94a3b8); text-transform: uppercase; letter-spacing: 0.04em; text-align: left; width: 250px; white-space: nowrap !important;">RESULT PREVIEW</th>
+                    <th style="padding: 0 10px; font-size: 12px; font-weight: 700; color: var(--admin-text-muted, #94a3b8); text-transform: uppercase; letter-spacing: 0.04em; text-align: center; width: 90px; white-space: nowrap !important;">RECORD UUID</th>
+                    <th style="padding: 0 10px; font-size: 12px; font-weight: 700; color: var(--admin-text-muted, #94a3b8); text-transform: uppercase; letter-spacing: 0.04em; text-align: center; width: 140px; white-space: nowrap !important;">PROGRAM / LEVEL</th>
+                    <th style="padding: 0 10px; font-size: 12px; font-weight: 700; color: var(--admin-text-muted, #94a3b8); text-transform: uppercase; letter-spacing: 0.04em; text-align: center; width: 90px; white-space: nowrap !important;">BATCH</th>
+                    <th style="padding: 0 10px; font-size: 12px; font-weight: 700; color: var(--admin-text-muted, #94a3b8); text-transform: uppercase; letter-spacing: 0.04em; text-align: center; width: 75px; white-space: nowrap !important;">INSTITUTION</th>
+                    <th style="padding: 0 10px; font-size: 12px; font-weight: 700; color: var(--admin-text-muted, #94a3b8); text-transform: uppercase; letter-spacing: 0.04em; text-align: center; width: 100px; white-space: nowrap !important;">ATTEMPTS</th>
+                    <th style="padding: 0 10px; font-size: 12px; font-weight: 700; color: var(--admin-text-muted, #94a3b8); text-transform: uppercase; letter-spacing: 0.04em; text-align: center; width: 95px; white-space: nowrap !important;">CREATED AT</th>
+                    <th style="padding: 0 10px; font-size: 12px; font-weight: 700; color: var(--admin-text-muted, #94a3b8); text-transform: uppercase; letter-spacing: 0.04em; text-align: center; width: 220px; white-space: nowrap !important;">ACTION</th>
+                    <th style="padding: 0 10px; font-size: 12px; font-weight: 700; color: var(--admin-text-muted, #94a3b8); text-transform: uppercase; letter-spacing: 0.04em; text-align: center; width: 250px; white-space: nowrap !important;">RESULT PREVIEW</th>
                   </tr>
                 </thead>
                 <tbody>
