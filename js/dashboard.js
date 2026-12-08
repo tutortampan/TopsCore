@@ -1006,6 +1006,48 @@ import {
     let webcamStream = null;
     let onboardPhotoData = null;
     let isPhotoRetakeMode = false;
+    let currentPhotoRetakeTokens = 0;
+    let currentDbUpdatedAt = null;
+
+    function getPhotoRetakeState() {
+      const tokens = Math.max(0, Number(currentPhotoRetakeTokens || 0));
+      const hasToken = tokens > 0;
+      const isExamEligible = localStorage.getItem(`stu_photo_retake_eligible_${session.student_id}`) === 'true' || Boolean(session.photo_retake_eligible);
+      const lastUpdatedStr = localStorage.getItem(`stu_last_photo_updated_${session.student_id}`) || currentDbUpdatedAt;
+      let isOnCooldown = false;
+      let daysRemaining = 0;
+      if (lastUpdatedStr) {
+        const elapsedMs = Date.now() - new Date(lastUpdatedStr).getTime();
+        const sevenDaysMs = 7 * 24 * 60 * 60 * 1000;
+        if (elapsedMs < sevenDaysMs) {
+          isOnCooldown = true;
+          daysRemaining = Math.ceil((sevenDaysMs - elapsedMs) / (24 * 60 * 60 * 1000));
+        }
+      }
+      const canRetake = hasToken || (isExamEligible && !isOnCooldown);
+      return { canRetake, hasToken, tokens, isExamEligible, isOnCooldown, daysRemaining };
+    }
+
+    function refreshPhotoRetakeUI() {
+      const cameraBadge = document.getElementById('prof-camera-badge');
+      if (!cameraBadge) return;
+      const { canRetake, hasToken, tokens, isExamEligible, daysRemaining } = getPhotoRetakeState();
+      if (canRetake) {
+        cameraBadge.classList.remove('locked');
+        cameraBadge.classList.add('eligible');
+        cameraBadge.title = hasToken
+          ? `Change profile photo (${tokens} photo token${tokens > 1 ? 's' : ''} available)`
+          : 'Take new photo with camera (Exam Passed)';
+      } else {
+        cameraBadge.classList.add('locked');
+        cameraBadge.classList.remove('eligible');
+        if (!isExamEligible) {
+          cameraBadge.title = 'Locked: Pass an Exam or obtain a photo token to change your photo';
+        } else {
+          cameraBadge.title = `Locked: Weekly cooldown (${daysRemaining}d remaining)`;
+        }
+      }
+    }
 
     async function startOnboardWebcam() {
       const video = document.getElementById('webcam-stream');
@@ -1224,9 +1266,26 @@ import {
         }
 
         applyPhotoEverywhere(savedPhotoUrl);
-        localStorage.removeItem(`stu_photo_retake_eligible_${session.student_id}`);
-        session.photo_retake_eligible = false;
+        if (currentPhotoRetakeTokens > 0) {
+          const nextTokens = Math.max(0, currentPhotoRetakeTokens - 1);
+          try {
+            const sb = await getSupabase();
+            const { error: tokErr } = await sb.from('students')
+              .update({ photo_retake_tokens: nextTokens })
+              .eq('id', session.student_id);
+            if (!tokErr) {
+              currentPhotoRetakeTokens = nextTokens;
+              session.photo_retake_tokens = nextTokens;
+            }
+          } catch (tokUpdateErr) {
+            console.warn('Failed to decrement photo_retake_tokens:', tokUpdateErr);
+          }
+        } else {
+          localStorage.removeItem(`stu_photo_retake_eligible_${session.student_id}`);
+          session.photo_retake_eligible = false;
+        }
         localStorage.setItem(`stu_last_photo_updated_${session.student_id}`, new Date().toISOString());
+        refreshPhotoRetakeUI();
         try {
           const { setStudentSession } = await import('./session.js?v=20261106_v154');
           setStudentSession(session);
@@ -5994,7 +6053,9 @@ import {
       (async () => {
         try {
           const sb = await getSupabase();
-          const { data: st } = await sb.from('students').select('photo_url, birth_date, education, gender, province, city, district, village, updated_at').eq('id', session.student_id).maybeSingle();
+          const { data: st } = await sb.from('students').select('photo_url, birth_date, education, gender, province, city, district, village, updated_at, photo_retake_tokens').eq('id', session.student_id).maybeSingle();
+          currentPhotoRetakeTokens = Math.max(0, Number(st?.photo_retake_tokens || 0));
+          currentDbUpdatedAt = st?.updated_at || null;
           if (st?.photo_url) {
             applyPhotoEverywhere(st.photo_url);
           } else {
@@ -6062,64 +6123,24 @@ import {
             `;
           }
 
-          // Photo Retake Gating: Exam Completion + 7-Day Cooldown
-          const cameraBadge = document.getElementById('prof-camera-badge');
-          const isEligible = localStorage.getItem(`stu_photo_retake_eligible_${session.student_id}`) === 'true' || Boolean(session.photo_retake_eligible);
-          const lastUpdatedStr = localStorage.getItem(`stu_last_photo_updated_${session.student_id}`) || st?.updated_at;
-          let isOnCooldown = false;
-          let daysRemaining = 0;
-          if (lastUpdatedStr) {
-            const elapsedMs = Date.now() - new Date(lastUpdatedStr).getTime();
-            const sevenDaysMs = 7 * 24 * 60 * 60 * 1000;
-            if (elapsedMs < sevenDaysMs) {
-              isOnCooldown = true;
-              daysRemaining = Math.ceil((sevenDaysMs - elapsedMs) / (24 * 60 * 60 * 1000));
-            }
-          }
-
-          if (cameraBadge) {
-            if (isEligible && !isOnCooldown) {
-              cameraBadge.classList.remove('locked');
-              cameraBadge.classList.add('eligible');
-              cameraBadge.title = 'Take new photo with camera (Exam Passed)';
-            } else {
-              cameraBadge.classList.add('locked');
-              cameraBadge.classList.remove('eligible');
-              if (!isEligible) {
-                cameraBadge.title = 'Locked: Pass an Exam to earn 1 photo retake credit';
-              } else {
-                cameraBadge.title = `Locked: Weekly cooldown (${daysRemaining}d remaining)`;
-              }
-            }
-          }
+          // Photo Retake Gating: Photo Token (bypasses cooldown) OR Exam Completion + 7-Day Cooldown
+          refreshPhotoRetakeUI();
         } catch (err) {
           console.warn('Error loading profile drawer metadata:', err);
         }
       })();
 
-      // Photo retake click handler (Camera Only, Gated by Exam Pass & Cooldown)
+      // Photo retake click handler (Camera Only, Gated by Photo Token or Exam Pass & Cooldown)
       const avatarContainer = document.getElementById('avatar-container');
       if (avatarContainer) {
         avatarContainer.onclick = async () => {
-          const isEligible = localStorage.getItem(`stu_photo_retake_eligible_${session.student_id}`) === 'true' || Boolean(session.photo_retake_eligible);
-          const lastUpdatedStr = localStorage.getItem(`stu_last_photo_updated_${session.student_id}`);
-          let isOnCooldown = false;
-          let daysRemaining = 0;
-          if (lastUpdatedStr) {
-            const elapsedMs = Date.now() - new Date(lastUpdatedStr).getTime();
-            const sevenDaysMs = 7 * 24 * 60 * 60 * 1000;
-            if (elapsedMs < sevenDaysMs) {
-              isOnCooldown = true;
-              daysRemaining = Math.ceil((sevenDaysMs - elapsedMs) / (24 * 60 * 60 * 1000));
+          const { canRetake, isExamEligible, isOnCooldown, daysRemaining } = getPhotoRetakeState();
+          if (!canRetake) {
+            if (isExamEligible && isOnCooldown) {
+              showToast(`Photo retake cooldown active: Available in ${daysRemaining} day(s).`, 'warning');
+            } else {
+              showToast('Photo retake locked: Pass an Exam or obtain a photo token to change your photo.', 'warning');
             }
-          }
-
-          if (!isEligible) {
-            showToast('Photo retake locked: Pass an Exam to earn 1 photo retake credit.', 'warning');
-            return;
-          }
-          if (isOnCooldown) {
-            showToast(`Photo retake cooldown active: Available in ${daysRemaining} day(s).`, 'warning');
             return;
           }
 

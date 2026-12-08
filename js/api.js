@@ -3545,9 +3545,46 @@ export async function submitTest(attemptId, answersMap, options = {}) {
     if (gateErr?.code === 'SESSION_CLOSED_BY_TUTOR') throw gateErr;
   }
 
+  const providedRows = Array.isArray(options?.answerRows) ? options.answerRows : null;
+  const providedRowMap = providedRows ? new Map(providedRows.map(r => [r.id, r])) : null;
+  const checkSnapType = (rowObj, typeName) => {
+    const snap = typeof rowObj?.question_snapshot === 'string'
+      ? (() => { try { return JSON.parse(rowObj.question_snapshot || '{}'); } catch { return {}; } })()
+      : (rowObj?.question_snapshot || {});
+    return snap?.answer_type === typeName ||
+      String(rowObj?.question_type_snapshot || '').toLowerCase() === typeName ||
+      snap?.module === typeName;
+  };
+
+  // Pre-check: If this attempt contains Description or Storytelling Monologue questions,
+  // submit-test Edge Function & PostgreSQL RPC do not contain the NLP/AI rubric engines.
+  // Route directly to the authoritative Description / Monologue evaluation engine.
+  let isDescriptionAttempt = Boolean(options?.isDescription);
+  let isMonologueAttempt = Boolean(options?.isMonologue);
+  if (providedRows) {
+    if (options?.isDescription === undefined) {
+      isDescriptionAttempt = providedRows.some(r => checkSnapType(r, 'description'));
+    }
+    if (options?.isMonologue === undefined) {
+      isMonologueAttempt = providedRows.some(r => checkSnapType(r, 'monologue'));
+    }
+  } else if (options?.isDescription === undefined || options?.isMonologue === undefined) {
+    try {
+      const sbSample = await getSupabase();
+      const { data: sampleRow } = await sbSample.from('attempt_answers')
+        .select('question_snapshot, question_type_snapshot')
+        .eq('attempt_id', attemptId)
+        .limit(1);
+      if (sampleRow && sampleRow[0]) {
+        if (options?.isDescription === undefined && checkSnapType(sampleRow[0], 'description')) isDescriptionAttempt = true;
+        if (options?.isMonologue === undefined && checkSnapType(sampleRow[0], 'monologue')) isMonologueAttempt = true;
+      }
+    } catch (_) {}
+  }
+
   let result = null;
   let usedClientFallback = false;
-  if (!options?.forceFailZero) {
+  if (!options?.forceFailZero && !isDescriptionAttempt && !isMonologueAttempt) {
     try {
       result = await callEdgeFunction('submit-test', { attempt_id: attemptId, answers: answersMap, status: targetStatus });
     } catch (edgeErr) {
@@ -3557,41 +3594,9 @@ export async function submitTest(attemptId, answersMap, options = {}) {
     }
   }
 
-  const providedRows = Array.isArray(options?.answerRows) ? options.answerRows : null;
-  const providedRowMap = providedRows ? new Map(providedRows.map(r => [r.id, r])) : null;
-
   if (!result) {
     // Server-authoritative fallback via PostgreSQL RPC (strictly server-side scoring & RLS compliance)
     const sb = await getSupabase();
-
-    // Pre-check: If this attempt contains Description or Storytelling Monologue questions,
-    // PostgreSQL RPC does not contain the NLP grammar/narrative engines. Route directly to authoritative client engine.
-    let isDescriptionAttempt = Boolean(options?.isDescription);
-    let isMonologueAttempt = Boolean(options?.isMonologue);
-    const checkSnapType = (rowObj, typeName) => {
-      const snap = typeof rowObj?.question_snapshot === 'string'
-        ? (() => { try { return JSON.parse(rowObj.question_snapshot || '{}'); } catch { return {}; } })()
-        : (rowObj?.question_snapshot || {});
-      return snap?.answer_type === typeName ||
-        String(rowObj?.question_type_snapshot || '').toLowerCase() === typeName ||
-        snap?.module === typeName;
-    };
-
-    if (options?.isDescription === undefined && providedRows) {
-      isDescriptionAttempt = providedRows.some(r => checkSnapType(r, 'description'));
-      isMonologueAttempt = providedRows.some(r => checkSnapType(r, 'monologue'));
-    } else if (options?.isDescription === undefined) {
-      try {
-        const { data: sampleRow } = await sb.from('attempt_answers')
-          .select('question_snapshot, question_type_snapshot')
-          .eq('attempt_id', attemptId)
-          .limit(1);
-        if (sampleRow && sampleRow[0]) {
-          if (checkSnapType(sampleRow[0], 'description')) isDescriptionAttempt = true;
-          if (checkSnapType(sampleRow[0], 'monologue')) isMonologueAttempt = true;
-        }
-      } catch (_) {}
-    }
 
     if (!isDescriptionAttempt && !isMonologueAttempt && !options?.forceFailZero) {
       try {

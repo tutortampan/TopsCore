@@ -2888,6 +2888,24 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
       return -1;
     }
 
+    function fitQuestionPromptText(questionBox) {
+      if (!questionBox) return;
+      const textEl = questionBox.querySelector('.speech-question-text');
+      if (!textEl) return;
+      const len = (textEl.textContent || '').trim().length;
+      const startSize = len > 140 ? 15 : (len > 90 ? 17 : (len > 55 ? 19 : 20));
+      textEl.style.fontSize = `${startSize}px`;
+      requestAnimationFrame(() => {
+        if (!questionBox.isConnected) return;
+        let size = startSize;
+        const minSize = 13;
+        while (size > minSize && questionBox.clientHeight > 0 && questionBox.scrollHeight > questionBox.clientHeight + 2) {
+          size -= 1;
+          textEl.style.fontSize = `${size}px`;
+        }
+      });
+    }
+
     // —— Render Question ——
     function renderQuestion(idx) {
       const blockedLive = getLiveGateBlockIdx(idx);
@@ -3161,13 +3179,14 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
         questionBox.id = 'question-box-prompt';
         questionBox.className = 'w-full flex flex-col question-box-prompt notranslate';
         questionBox.setAttribute('translate', 'no');
-        questionBox.style.cssText = 'width:100% !important; max-width:440px !important; flex:3 1 0 !important; min-height:60px !important; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; overflow:hidden; box-sizing:border-box; padding:6px 10px; background:#ffffff !important; border:1.5px solid #e2e8f0 !important; border-radius:14px; box-shadow:0 4px 20px rgba(0, 0, 0, 0.12) !important; margin:0 auto !important;';
+        questionBox.style.cssText = 'width:100% !important; max-width:440px !important; flex:3 1 0 !important; min-height:60px !important; display:flex; flex-direction:column; align-items:center; justify-content:flex-start; text-align:center; overflow-y:auto; overflow-x:hidden; -webkit-overflow-scrolling:touch; box-sizing:border-box; padding:6px 10px; background:#ffffff !important; border:1.5px solid #e2e8f0 !important; border-radius:14px; box-shadow:0 4px 20px rgba(0, 0, 0, 0.12) !important; margin:0 auto !important;';
         questionBox.innerHTML = `
-          <div class="speech-question-text notranslate" translate="no" style="font-size:20px; font-weight:800; color:#000000 !important; text-align:center; line-height:1.25; font-family:'Inter',sans-serif; width:100%; word-break:break-word; margin:auto; display:flex; align-items:center; justify-content:center; text-shadow:none !important;">
+          <div class="speech-question-text notranslate" translate="no" style="font-size:20px; font-weight:800; color:#000000 !important; text-align:center; line-height:1.25; font-family:'Inter',sans-serif; width:100%; word-break:break-word; margin:auto 0; display:flex; align-items:center; justify-content:center; text-shadow:none !important;">
             ${escapeHtml(questionText)}
           </div>
         `;
         main.appendChild(questionBox);
+        fitQuestionPromptText(questionBox);
 
         // 3. Answer Box (Flex 3: Matches questionBox 1:1)
         answerArea = document.createElement('div');
@@ -3223,13 +3242,14 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
         questionBox.id = 'question-box-prompt';
         questionBox.className = 'w-full flex flex-col question-box-prompt notranslate';
         questionBox.setAttribute('translate', 'no');
-        questionBox.style.cssText = 'width:100% !important; max-width:440px !important; flex:3 1 0 !important; min-height:60px !important; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; overflow:hidden; box-sizing:border-box; padding:6px 10px; background:#ffffff !important; border:1.5px solid #e2e8f0 !important; border-radius:14px; box-shadow:0 4px 20px rgba(0, 0, 0, 0.12) !important; margin:0 auto !important;';
+        questionBox.style.cssText = 'width:100% !important; max-width:440px !important; flex:3 1 0 !important; min-height:60px !important; display:flex; flex-direction:column; align-items:center; justify-content:flex-start; text-align:center; overflow-y:auto; overflow-x:hidden; -webkit-overflow-scrolling:touch; box-sizing:border-box; padding:6px 10px; background:#ffffff !important; border:1.5px solid #e2e8f0 !important; border-radius:14px; box-shadow:0 4px 20px rgba(0, 0, 0, 0.12) !important; margin:0 auto !important;';
         questionBox.innerHTML = `
-          <div class="speech-question-text notranslate" translate="no" style="font-size:20px; font-weight:800; color:#000000 !important; text-align:center; line-height:1.25; font-family:'Inter',sans-serif; width:100%; word-break:break-word; margin:auto; display:flex; align-items:center; justify-content:center; text-shadow:none !important;">
+          <div class="speech-question-text notranslate" translate="no" style="font-size:20px; font-weight:800; color:#000000 !important; text-align:center; line-height:1.25; font-family:'Inter',sans-serif; width:100%; word-break:break-word; margin:auto 0; display:flex; align-items:center; justify-content:center; text-shadow:none !important;">
             ${escapeHtml(questionText)}
           </div>
         `;
         main.appendChild(questionBox);
+        fitQuestionPromptText(questionBox);
 
         if (answerType === 'speech_to_text' || answerType === 'spoken' || answerType === 'monologue') {
           // 3. Speaking Answer Transcript Box (Flex 3: Matches questionBox 1:1)
@@ -5215,10 +5235,21 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
             : (r?.question_snapshot || {});
           return s?.answer_type === 'description' || r?.question_type_snapshot === 'Description' || s?.module === 'description';
         });
+        const isMonologueTest =
+          String(testData?.answer_type || '').toLowerCase() === 'monologue' ||
+          String(testData?.module || '').toLowerCase() === 'monologue' ||
+          String(testData?.module_type || '').toUpperCase() === 'STORYTELLING' ||
+          allAnswerRows.some(r => {
+            const s = typeof r?.question_snapshot === 'string'
+              ? (() => { try { return JSON.parse(r.question_snapshot); } catch(_) { return {}; } })()
+              : (r?.question_snapshot || {});
+            return s?.answer_type === 'monologue' || String(r?.question_type_snapshot || '').toLowerCase() === 'monologue' || s?.module === 'monologue';
+          });
         const result = await submitTest(attemptData.id, payload, {
           status: targetStatus,
           section: activeSec,
           isDescription: isDescriptionTest,
+          isMonologue: isMonologueTest,
           answerRows: allAnswerRows,
           strictRemedial: isStrictRemedialMode(),
           forceFailZero: Boolean(window._strictRemedialForceFailZero)

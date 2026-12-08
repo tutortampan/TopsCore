@@ -147,12 +147,15 @@ export function evaluateMonologueAnswer(studentAnswer, questionMeta = {}) {
   const pastVerbs = countPastVerbs(tokens);
   const hasPronounOrSubject = PERSON_HINTS.test(lower) || /\b(it|that|this|the|there)\b/.test(lower);
   const complexHits = GRAMMAR_COMPLEXITY_MARKERS.filter(m => lower.includes(m)).length;
-  let grammarScore = 45;
+  let grammarScore = 25;
   if (hasPronounOrSubject) grammarScore += 15;
-  if (wordCount >= 6) grammarScore += 15;
+  if (wordCount >= 12) grammarScore += 15;
+  if (wordCount >= 24) grammarScore += 10;
   if (pastVerbs >= 1) grammarScore += 15;
+  if (pastVerbs >= 2) grammarScore += 5;
   if (complexHits >= 1) grammarScore += 10;
-  if (wordCount < 4) grammarScore = Math.min(grammarScore, 45);
+  if (complexHits >= 2) grammarScore += 5;
+  if (wordCount < 6) grammarScore = Math.min(grammarScore, 35);
   grammarScore = Math.max(0, Math.min(100, grammarScore));
 
   // 3. Vocabulary & Expression (0..100)
@@ -160,8 +163,8 @@ export function evaluateMonologueAnswer(studentAnswer, questionMeta = {}) {
   const uniqueContent = new Set(contentTokens).size;
   const ttr = contentTokens.length > 0 ? uniqueContent / contentTokens.length : 0;
   const descriptiveHits = tokens.filter(w => DESCRIPTIVE_MODIFIERS.has(w)).length;
-  let vocabScore = Math.round(45 + Math.min(25, uniqueContent * 3) + Math.min(15, ttr * 18) + Math.min(15, descriptiveHits * 7));
-  if (wordCount < 4) vocabScore = Math.min(vocabScore, 45);
+  let vocabScore = Math.round(25 + Math.min(30, uniqueContent * 2) + Math.min(25, ttr * 30) + Math.min(20, descriptiveHits * 5));
+  if (wordCount < 6) vocabScore = Math.min(vocabScore, 35);
   vocabScore = Math.max(0, Math.min(100, vocabScore));
 
   // Composite per-question normalized score (0.00 to 1.00)
@@ -205,15 +208,24 @@ const MONOLOGUE_PLACEHOLDER_RE = /(?:tap record below and tell this part of your
 function cleanMonologueTranscript(raw) {
   let s = String(raw || '').replace(MONOLOGUE_PLACEHOLDER_RE, ' ').replace(/\s+/g, ' ').trim();
   if (!s) return '';
-  const words = s.split(/\s+/);
-  if (words.length > 40) {
+  // Collapse immediate 1-word / 2-word STT stutters (e.g. "I I do not I do not")
+  let words = s.split(/\s+/);
+  const noStutter = [];
+  for (let i = 0; i < words.length; i++) {
+    const w = words[i].toLowerCase();
+    const prev = noStutter.length > 0 ? noStutter[noStutter.length - 1].toLowerCase() : '';
+    if (w === prev) continue;
+    noStutter.push(words[i]);
+  }
+  words = noStutter;
+  if (words.length > 16) {
     const out = [];
     let i = 0;
     while (i < words.length) {
       let skip = 0;
-      for (let len = Math.min(20, words.length - i); len >= 3; len--) {
+      for (let len = Math.min(40, words.length - i); len >= 3; len--) {
         const phrase = words.slice(i, i + len).join(' ').toLowerCase();
-        const prevWin = out.slice(-50).join(' ').toLowerCase();
+        const prevWin = out.slice(-80).join(' ').toLowerCase();
         if (prevWin.endsWith(phrase) || (len >= 4 && prevWin.includes(phrase))) {
           skip = len;
           break;
@@ -223,6 +235,8 @@ function cleanMonologueTranscript(raw) {
       else { out.push(words[i]); i++; }
     }
     s = out.join(' ').trim();
+  } else {
+    s = words.join(' ').trim();
   }
   return s;
 }
@@ -265,7 +279,29 @@ export function evaluateMonologueAttempt(answerEntries = [], testMeta = {}) {
     return evaluateMonologueAnswer(e.student_answer, meta);
   });
 
-  const relevanceAvg = Math.round(perQ.reduce((sum, q) => sum + (q.relevanceScore || 0), 0) / totalQuestions);
+  // Cross-question duplicate / recycled answer detection (penalizes identical responses repeated across prompts)
+  const tokenSets = answeredEntries.map(e => new Set(tokenize(e.student_answer).filter(w => w.length >= 3)));
+  let recycledCount = 0;
+  for (let i = 1; i < tokenSets.length; i++) {
+    const cur = tokenSets[i];
+    if (cur.size < 5) continue;
+    for (let j = 0; j < i; j++) {
+      const prev = tokenSets[j];
+      if (prev.size < 5) continue;
+      let inter = 0;
+      for (const w of cur) if (prev.has(w)) inter++;
+      const union = cur.size + prev.size - inter;
+      if (union > 0 && (inter / union) >= 0.72) {
+        recycledCount++;
+        break;
+      }
+    }
+  }
+  const recyclePenalty = recycledCount * 12;
+  const effectiveCompletionRatio = Math.max(0, (answeredCount - recycledCount) / totalQuestions);
+
+  const rawRelevanceAvg = Math.round(perQ.reduce((sum, q) => sum + (q.relevanceScore || 0), 0) / totalQuestions);
+  const relevanceAvg = Math.max(0, rawRelevanceAvg - recyclePenalty);
   const fullText = answeredEntries.map(e => String(e.student_answer || '')).join(' ').toLowerCase();
   const fullTokens = tokenize(fullText);
   const totalWords = fullTokens.length;
@@ -276,15 +312,15 @@ export function evaluateMonologueAttempt(answerEntries = [], testMeta = {}) {
   const avgWordsPerAnswered = answeredCount > 0 ? totalWords / answeredCount : 0;
 
   let narrativeScore = Math.round(
-    (completionRatio * 50) +
-    Math.min(25, connectorHits * 6 + (answeredCount >= 5 ? 7 : 0)) +
-    (tenseConsistencyRatio * 25)
+    (effectiveCompletionRatio * 40) +
+    Math.min(30, connectorHits * 4) +
+    (tenseConsistencyRatio * 30)
   );
   narrativeScore = Math.max(0, Math.min(100, narrativeScore));
 
   const grammarAvg = Math.round(perQ.reduce((sum, q) => sum + (q.grammarScore || 0), 0) / totalQuestions);
   const complexClauseHits = GRAMMAR_COMPLEXITY_MARKERS.filter(m => fullText.includes(m)).length;
-  const grammarScore = Math.max(0, Math.min(100, Math.round(grammarAvg * 0.85 + Math.min(15, complexClauseHits * 4))));
+  const grammarScore = Math.max(0, Math.min(100, Math.round(grammarAvg * 0.85 + Math.min(15, complexClauseHits * 2.5))));
 
   const vocabAvg = Math.round(perQ.reduce((sum, q) => sum + (q.vocabScore || 0), 0) / totalQuestions);
   const uniqueContentAll = new Set(fullTokens.filter(w => !STOP_WORDS.has(w) && w.length >= 3)).size;
@@ -292,21 +328,28 @@ export function evaluateMonologueAttempt(answerEntries = [], testMeta = {}) {
   const targetHits = targetVocab.filter(v => fullText.includes(String(v).toLowerCase())).length;
   const vocabBonus = targetVocab.length > 0
     ? Math.round((targetHits / targetVocab.length) * 15)
-    : Math.min(15, Math.floor(uniqueContentAll / 4));
+    : Math.min(15, Math.floor(uniqueContentAll / 8));
   const vocabularyScore = Math.max(0, Math.min(100, Math.round(vocabAvg * 0.85 + vocabBonus)));
 
-  // Task Achievement: completion ratio (60%) + meeting 30-word/3-sentence depth (40%)
-  const depthRatio = Math.min(1, avgWordsPerAnswered / 30);
-  const taskScore = Math.max(0, Math.min(100, Math.round((completionRatio * 60) + (depthRatio * 40))));
+  // Task Achievement: effective completion ratio (55%) + meeting 40-word developed depth (45%)
+  const depthRatio = Math.min(1, avgWordsPerAnswered / 40);
+  const taskScore = Math.max(0, Math.min(100, Math.round((effectiveCompletionRatio * 55) + (depthRatio * 45))));
 
-  const toLevel = (pctVal) => Math.max(1, Math.min(5, Math.round((Number(pctVal) || 0) / 20)));
+  const toLevel = (pctVal) => {
+    const p = Number(pctVal) || 0;
+    if (p >= 90) return 5;
+    if (p >= 75) return 4;
+    if (p >= 60) return 3;
+    if (p >= 40) return 2;
+    return 1;
+  };
   let fpLvl = toLevel(narrativeScore);
   let cLvl = toLevel(relevanceAvg);
   const gLvl = toLevel(grammarScore);
   const vLvl = toLevel(vocabularyScore);
   let tLvl = toLevel(taskScore);
 
-  if (completionRatio < 0.5) {
+  if (completionRatio < 0.5 || recycledCount >= 2) {
     fpLvl = Math.min(fpLvl, 2);
     cLvl = Math.min(cLvl, 2);
     tLvl = Math.min(tLvl, 2);

@@ -155,7 +155,7 @@ Respond ONLY in valid JSON:
 }`;
     }
 
-    const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${geminiKey}`, {
+    const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${geminiKey}`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -165,7 +165,22 @@ Respond ONLY in valid JSON:
     });
 
     const aiJson = await resp.json();
-    const rawText = aiJson?.candidates?.[0]?.content?.parts?.[0]?.text || "{}";
+    if (!resp.ok || aiJson?.error) {
+      return new Response(JSON.stringify({
+        success: false,
+        error: aiJson?.error?.message || `Gemini API error (${resp.status})`,
+      }), {
+        status: 502,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+    const rawText = aiJson?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+    if (!rawText) {
+      return new Response(JSON.stringify({ success: false, error: "Empty response from Gemini API" }), {
+        status: 502,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
     const parsed = JSON.parse(rawText);
 
     const clamp = (n: any) => Math.max(1, Math.min(5, Math.round(Number(n) || 2)));
