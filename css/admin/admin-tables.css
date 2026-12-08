@@ -1018,7 +1018,7 @@ table td .pill-empty,
   display: flex !important;
   flex-direction: column !important;
   overflow: hidden !important;
-  --matrix-row-height: 30px;
+  --matrix-row-height: 40px;
   --matrix-font-size: 12px;
   --matrix-badge-font: 12px;
   --matrix-cell-padding: 3px 4px;

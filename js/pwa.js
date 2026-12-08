@@ -1,12 +1,12 @@
 // js/pwa.js
 // Production PWA Registration & Install Handler for TopsCore LMS
-import { detectBrowserCompatibility } from './speech.js?v=20261208_v307';
+import { detectBrowserCompatibility } from './speech.js?v=20261209_v308';
 
 let deferredInstallPrompt = null;
 
 // ─── DEPLOY VERSION: Keep in sync with BUILD_DATE in sw.js ───────────────────
 // Update this string every deploy so browsers re-fetch the latest sw.js.
-const SW_VERSION = '20261208_v307';
+const SW_VERSION = '20261209_v308';
 
 export function initPWA() {
   // 1. Register Service Worker with safe update detection

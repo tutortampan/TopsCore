@@ -355,19 +355,22 @@ class ConversationRoomApp {
       if (endBtn) endBtn.style.display = (this.topicLocked && safeQIdx >= total - 1) ? 'inline-flex' : 'none';
 
       const qText = String(qs[safeQIdx] || '').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      const leftCount = Math.max(0, total - (safeQIdx + 1));
       guidelinesEl.innerHTML = `
         <li class="conv-single-prompt-item">
           <div class="conv-single-prompt-text"><strong>${safeQIdx + 1}.</strong> ${qText}</div>
           <div class="conv-prompt-stepper">
-            <button type="button" id="btn-prev-prompt" class="conv-btn conv-btn-secondary conv-step-btn" ${safeQIdx === 0 ? 'disabled' : ''}>← Prev</button>
-            <span class="conv-prompt-step-count">${safeQIdx + 1} / ${total}</span>
-            <button type="button" id="btn-next-prompt" class="conv-btn conv-btn-secondary conv-step-btn" ${safeQIdx >= total - 1 ? 'disabled' : ''}>Next →</button>
+            <button type="button" id="btn-conv-giveup" class="conv-nav-icon-btn conv-nav-flag-disabled" disabled aria-label="Give up disabled during exam" title="Give Up disabled during exam">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"></path><line x1="4" y1="22" x2="4" y2="15"></line></svg>
+            </button>
+            <div class="conv-prompt-step-count">${safeQIdx + 1}/${total} • ${leftCount} Left</div>
+            <button type="button" id="btn-next-prompt" class="conv-nav-icon-btn conv-nav-next-btn" ${safeQIdx >= total - 1 ? 'disabled' : ''} aria-label="Next prompt" title="Next">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+            </button>
           </div>
         </li>
       `;
-      const prevBtn = document.getElementById('btn-prev-prompt');
       const nextBtn = document.getElementById('btn-next-prompt');
-      if (prevBtn) prevBtn.onclick = () => this.setQuestionIndex(safeQIdx - 1, true);
       if (nextBtn) nextBtn.onclick = () => this.setQuestionIndex(safeQIdx + 1, true);
     }
     const roleSelfEl = document.getElementById('role-self');

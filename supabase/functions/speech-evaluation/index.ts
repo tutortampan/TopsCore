@@ -58,7 +58,62 @@ serve(async (req) => {
     }
 
     const body = await req.json();
-    const { mode = "dialogue", studentId, topic, targetVocab = [], chatLog = [], entries = [] } = body;
+    const { mode = "dialogue", studentId, topic, targetVocab = [], chatLog = [], entries = [], question = "", answer = "" } = body;
+
+    if (mode === "quick_check") {
+      const cleanedAnswer = cleanSttTranscript(String(answer || ""));
+      if (!cleanedAnswer || cleanedAnswer.split(/\s+/).filter(Boolean).length < 5) {
+        return new Response(JSON.stringify({
+          success: true,
+          data: { errors: [], tip: "" },
+        }), { headers: { ...corsHeaders, "Content-Type": "application/json" } });
+      }
+      const qcPrompt = `You are an encouraging English Storytelling coach for Second Step learners.
+Topic: "${topic || "Storytelling"}"
+Question: ${String(question || "").trim()}
+Student Answer (STT transcript): ${cleanedAnswer}
+
+Find up to 3 most noticeable grammar mistakes or awkward/off-topic phrases in the Student Answer. Ignore missing punctuation or capitalization caused by speech-to-text.
+For each mistake, provide the EXACT substring as it appears in Student Answer so it can be highlighted in red, plus a short correction.
+If the answer is already clear and grammatically fine, return an empty errors array and a short encouraging tip.
+
+Respond ONLY in valid JSON:
+{
+  "errors": [{ "phrase": "exact substring from Student Answer", "correction": "short fix" }],
+  "tip": "1 concise sentence (max 18 words) explaining the main grammar/word fix."
+}`;
+      const qcResp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${geminiKey}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: qcPrompt }] }],
+          generationConfig: { responseMimeType: "application/json", temperature: 0.1 },
+        }),
+      });
+      const qcJson = await qcResp.json();
+      if (!qcResp.ok || qcJson?.error) {
+        return new Response(JSON.stringify({ success: false, error: qcJson?.error?.message || "Quick check failed" }), {
+          status: 502,
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+      const qcRaw = qcJson?.candidates?.[0]?.content?.parts?.[0]?.text || "{}";
+      const qcParsed = JSON.parse(qcRaw);
+      const errors = Array.isArray(qcParsed?.errors)
+        ? qcParsed.errors
+            .filter((e: any) => e && typeof e.phrase === "string" && e.phrase.trim().length >= 2)
+            .slice(0, 3)
+            .map((e: any) => ({ phrase: e.phrase.trim(), correction: String(e.correction || "").trim() }))
+        : [];
+      return new Response(JSON.stringify({
+        success: true,
+        data: {
+          cleaned_answer: cleanedAnswer,
+          errors,
+          tip: String(qcParsed?.tip || "").trim(),
+        },
+      }), { headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    }
 
     const zeroResponse = (msg: string) =>
       new Response(JSON.stringify({
@@ -82,6 +137,7 @@ serve(async (req) => {
 
     let prompt = "";
     let answeredRatio = 1;
+    let taskCompleted = false;
 
     const resolveGrade40 = (score: number) => {
       if (score >= 100) return { grade: "★", predicate: "EXCELLENT" };
@@ -103,7 +159,7 @@ serve(async (req) => {
         return zeroResponse("No spoken monologue responses were recorded.");
       }
       answeredRatio = cleanedEntries.length > 0 ? answered.length / cleanedEntries.length : 1;
-      const taskCompleted = cleanedEntries.length > 0 && cleanedEntries.every((e: any) => e.answer.split(/\s+/).filter(Boolean).length >= 30);
+      taskCompleted = cleanedEntries.length > 0 && cleanedEntries.every((e: any) => e.answer.split(/\s+/).filter(Boolean).length >= 30);
 
       const qaBlock = cleanedEntries
         .map((e: any) => `Q${e.no}: ${e.question}\nA${e.no}: ${e.answer || "(NO ANSWER)"}`)

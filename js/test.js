@@ -9,10 +9,10 @@ import { startTest, submitTest, getServerTimeWita, checkAndTriggerLevelUp, getSe
     import { showToast, showLoading, hideLoading, formatTime, escapeHtml, escHtml } from './app.js?v=20261106_v160';
     import { startCountdown, isExpired } from './timer.js?v=20261106_v160';
     import { createSpeechSession, isSpeechSupported } from './speech.js?v=20261126_v691';
-    import { SUPABASE_URL, SUPABASE_ANON_KEY, getSupabase } from './supabase.js?v=20261106_v160';
+    import { SUPABASE_URL, SUPABASE_ANON_KEY, getSupabase, isEdgeFunctionOffline } from './supabase.js?v=20261106_v160';
     import { requestScreenWakeLock, releaseScreenWakeLock, bindWakeLockGestures, getWakeLockStatus } from './wake-lock.js?v=20261106_v160';
 import { getSvgIcon } from './svg-icons.js?v=20261114_v487';
-import { formatTestDisplay, isExam, validateDescriptionSentence } from './grading.js?v=20261106_v160';
+import { formatTestDisplay, isExam, validateDescriptionSentence, getVocabDefaultPaceSeconds } from './grading.js?v=20261106_v160';
 
     // Arm wake lock gestures on first interaction
     bindWakeLockGestures();
@@ -2396,10 +2396,14 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
       if (progressTextEl) progressTextEl.textContent = Math.round(pct) + '%';
       const counterEl = document.getElementById('question-counter');
       const counterTextEl = document.getElementById('question-counter-text');
+      const leftCount = Math.max(0, total - answered);
+      const qSecRem = (typeof window._vocabQSecRemaining === 'number' && window._vocabQSecRemaining >= 0)
+        ? ` • ${window._vocabQSecRemaining}s`
+        : '';
       if (counterTextEl) {
-        counterTextEl.textContent = `${answered}/${total} Answered`;
+        counterTextEl.textContent = `${answered}/${total} • ${leftCount} Left${qSecRem}`;
       } else if (counterEl) {
-        counterEl.textContent = `${answered}/${total} answered`;
+        counterEl.textContent = `${answered}/${total} • ${leftCount} Left${qSecRem}`;
       }
       if (counterEl) {
         counterEl.classList.toggle('is-complete', total > 0 && answered >= total);
@@ -2464,10 +2468,45 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
       }, 100);
     }
 
+    function clearQuestionAutoNextTimer() {
+      if (window._vocabAutoNextInterval) {
+        clearInterval(window._vocabAutoNextInterval);
+        window._vocabAutoNextInterval = null;
+      }
+      window._vocabQSecRemaining = null;
+    }
+
+    function startQuestionAutoNextTimer(secondsLimit, idx) {
+      clearQuestionAutoNextTimer();
+      const sec = Math.max(1, Number(secondsLimit) || 15);
+      window._vocabQSecRemaining = sec;
+      const endAt = Date.now() + sec * 1000;
+      updateProgressMetrics();
+      window._vocabAutoNextInterval = setInterval(() => {
+        if (!isTestActive || currentIndex !== idx) {
+          clearQuestionAutoNextTimer();
+          return;
+        }
+        const rem = Math.max(0, Math.ceil((endAt - Date.now()) / 1000));
+        if (rem !== window._vocabQSecRemaining) {
+          window._vocabQSecRemaining = rem;
+          updateProgressMetrics();
+        }
+        if (Date.now() >= endAt) {
+          clearQuestionAutoNextTimer();
+          cancelMcAutoAdvance();
+          abortActiveSpeechSession();
+          saveCurrentAnswer();
+          if (idx < answerRows.length - 1) {
+            renderQuestion(idx + 1);
+          } else {
+            handleTimeUp(false);
+          }
+        }
+      }, 250);
+    }
+
     function syncPhasedNavButtons() {
-      const remedialNoBacktrack = testData?.remedial_config?.remedialNoBacktrack !== false;
-      const examNoBacktrack = testData?.exam_no_backtrack === true;
-      const isBacktrackLocked = isStrictRemedialMode() ? remedialNoBacktrack : examNoBacktrack;
       const perQSec = Number(testData?.payload?.per_question_seconds || 0);
       const activeMap = window.answeredMap || answeredMap;
       const row = answerRows[currentIndex];
@@ -2482,44 +2521,15 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
       const monoWordCount = isMonologueQ ? String(activeMap[row.id] || '').trim().split(/\s+/).filter(Boolean).length : 0;
       const meetsMonoFloor = !isMonologueQ || monoWordCount >= monoMinWords;
 
-      if (isMonologueQ && perQSec <= 0) {
-        const bottomNext = document.getElementById('bottom-next-btn');
-        if (bottomNext && currentIndex < answerRows.length - 1) {
-          bottomNext.disabled = !meetsMonoFloor;
-        }
-      }
-
-      if (isBacktrackLocked && row) {
-        const bottomPrev = document.getElementById('bottom-prev-btn');
-        const bottomNext = document.getElementById('bottom-next-btn');
-        const counterEl = document.getElementById('question-counter');
-        if (bottomPrev) bottomPrev.disabled = true;
-        if (bottomNext && perQSec > 0 && !isStrictRemedialMode()) {
-          bottomNext.disabled = !isCurrentAnswered || !meetsMonoFloor;
-        }
-        if (counterEl) {
-          counterEl.style.pointerEvents = 'none';
-          counterEl.style.opacity = '0.45';
-          counterEl.setAttribute('aria-disabled', 'true');
-        }
-        return;
-      }
-      if (perQSec <= 0 || !row) return;
-      const activePhase = getRowPhaseKey(row);
-      const firstInPhase = answerRows.findIndex(r => getRowPhaseKey(r) === activePhase);
-      const bottomPrev = document.getElementById('bottom-prev-btn');
       const bottomNext = document.getElementById('bottom-next-btn');
-      const counterEl = document.getElementById('question-counter');
-      if (bottomPrev) {
-        bottomPrev.disabled = (currentIndex <= firstInPhase) || !isCurrentAnswered;
-      }
-      if (bottomNext) {
+      if (bottomNext && row) {
         bottomNext.disabled = !isCurrentAnswered || !meetsMonoFloor;
       }
+
+      const counterEl = document.getElementById('question-counter');
       if (counterEl) {
-        counterEl.style.pointerEvents = isCurrentAnswered ? 'auto' : 'none';
-        counterEl.style.opacity = isCurrentAnswered ? '1' : '0.45';
-        counterEl.setAttribute('aria-disabled', isCurrentAnswered ? 'false' : 'true');
+        counterEl.style.pointerEvents = 'none';
+        counterEl.setAttribute('aria-disabled', 'true');
       }
     }
 
@@ -2895,16 +2905,29 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
       if (!questionBox) return;
       const textEl = questionBox.querySelector('.speech-question-text');
       if (!textEl) return;
+      const scale = [20, 16, 14, 12];
       const len = (textEl.textContent || '').trim().length;
-      const startSize = len > 140 ? 15 : (len > 90 ? 17 : (len > 55 ? 19 : 20));
-      textEl.style.fontSize = `${startSize}px`;
+      let idx = len > 140 ? 2 : (len > 70 ? 1 : 0);
+      textEl.style.fontSize = `${scale[idx]}px`;
       requestAnimationFrame(() => {
         if (!questionBox.isConnected) return;
-        let size = startSize;
-        const minSize = 13;
-        while (size > minSize && questionBox.clientHeight > 0 && questionBox.scrollHeight > questionBox.clientHeight + 2) {
-          size -= 1;
-          textEl.style.fontSize = `${size}px`;
+        while (idx < scale.length - 1 && questionBox.clientHeight > 0 && questionBox.scrollHeight > questionBox.clientHeight + 2) {
+          idx += 1;
+          textEl.style.fontSize = `${scale[idx]}px`;
+        }
+      });
+    }
+
+    function fitAnswerBoxText(textEl, containerEl, scale = [20, 16, 14, 12]) {
+      if (!textEl || !containerEl) return;
+      const len = (textEl.value !== undefined ? textEl.value : textEl.textContent || '').trim().length;
+      let idx = len > 160 ? Math.min(2, scale.length - 1) : (len > 80 ? Math.min(1, scale.length - 1) : 0);
+      textEl.style.fontSize = `${scale[idx]}px`;
+      requestAnimationFrame(() => {
+        if (!textEl.isConnected || !containerEl.isConnected) return;
+        while (idx < scale.length - 1 && containerEl.clientHeight > 0 && (containerEl.scrollHeight > containerEl.clientHeight + 2 || (textEl.scrollHeight > textEl.clientHeight + 2 && textEl.clientHeight > 0))) {
+          idx += 1;
+          textEl.style.fontSize = `${scale[idx]}px`;
         }
       });
     }
@@ -3191,6 +3214,16 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
         main.appendChild(questionBox);
         fitQuestionPromptText(questionBox);
 
+        // Place Flag / Progress / Arrow bar directly below the question box
+        if (parkedBottomBar) {
+          parkedBottomBar.style.display = 'flex';
+          parkedBottomBar.style.setProperty('margin', '0 auto', 'important');
+          main.appendChild(parkedBottomBar);
+        }
+        if (fixedBottomArea) {
+          fixedBottomArea.style.setProperty('display', 'none', 'important');
+        }
+
         // 3. Answer Box (Flex 3: Matches questionBox 1:1)
         answerArea = document.createElement('div');
         answerArea.id = 'answer-container-written';
@@ -3198,16 +3231,6 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
         answerArea.setAttribute('translate', 'no');
         answerArea.style.cssText = 'width:100% !important; max-width:440px !important; flex:3 1 0 !important; min-height:60px !important; display:flex; flex-direction:column; justify-content:center; align-items:center; overflow-y:auto; box-sizing:border-box; padding:6px 10px; background:#ffffff !important; border:1.5px solid #e2e8f0 !important; border-radius:12px; box-shadow:0 4px 20px rgba(0, 0, 0, 0.12) !important; position:relative; margin:0 auto !important;';
         main.appendChild(answerArea);
-
-        // Place Prev / Answered / Next bar above the Virtual Keyboard
-        if (parkedBottomBar) {
-          parkedBottomBar.style.display = 'flex';
-          parkedBottomBar.style.setProperty('margin', '5px auto', 'important');
-          main.appendChild(parkedBottomBar);
-        }
-        if (fixedBottomArea) {
-          fixedBottomArea.style.setProperty('display', 'none', 'important');
-        }
 
         // 4. Virtual Keyboard Container (Intrinsic height driven by key height + 10px row gap in test.css)
         if (vk) {
@@ -3242,10 +3265,14 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
 
         // 2. Question Box (Unified Adaptive Specification: Flex 3)
         const questionBox = document.createElement('div');
+        if (answerType === 'monologue') {
+          main.classList.add('monologue-mode');
+        }
         questionBox.id = 'question-box-prompt';
         questionBox.className = 'w-full flex flex-col question-box-prompt notranslate';
         questionBox.setAttribute('translate', 'no');
-        questionBox.style.cssText = 'width:100% !important; max-width:440px !important; flex:3 1 0 !important; min-height:60px !important; display:flex; flex-direction:column; align-items:center; justify-content:flex-start; text-align:center; overflow-y:auto; overflow-x:hidden; -webkit-overflow-scrolling:touch; box-sizing:border-box; padding:6px 10px; background:#ffffff !important; border:1.5px solid #e2e8f0 !important; border-radius:14px; box-shadow:0 4px 20px rgba(0, 0, 0, 0.12) !important; margin:0 auto !important;';
+        const qFlexRule = answerType === 'monologue' ? 'flex:0 0 auto !important; min-height:90px !important;' : 'flex:3 1 0 !important; min-height:60px !important;';
+        questionBox.style.cssText = `width:100% !important; max-width:440px !important; ${qFlexRule} display:flex; flex-direction:column; align-items:center; justify-content:flex-start; text-align:center; overflow-y:auto; overflow-x:hidden; -webkit-overflow-scrolling:touch; box-sizing:border-box; padding:10px; background:#ffffff !important; border:1.5px solid #e2e8f0 !important; border-radius:14px; box-shadow:0 4px 20px rgba(0, 0, 0, 0.12) !important; margin:0 auto !important;`;
         questionBox.innerHTML = `
           <div class="speech-question-text notranslate" translate="no" style="font-size:20px; font-weight:800; color:#000000 !important; text-align:center; line-height:1.25; font-family:'Inter',sans-serif; width:100%; word-break:break-word; margin:auto 0; display:flex; align-items:center; justify-content:center; text-shadow:none !important;">
             ${escapeHtml(questionText)}
@@ -3255,28 +3282,29 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
         fitQuestionPromptText(questionBox);
 
         if (answerType === 'speech_to_text' || answerType === 'spoken' || answerType === 'monologue') {
-          // 3. Speaking Answer Transcript Box (Flex 3: Matches questionBox 1:1)
-          answerArea = document.createElement('div');
-          answerArea.id = 'speech-answer-container';
-          answerArea.className = 'w-full flex flex-col justify-between';
-          answerArea.style.cssText = 'width:100% !important; max-width:440px !important; flex:3 1 0 !important; min-height:60px !important; overflow-y:auto; margin:0 auto !important; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:6px 10px; background:#ffffff !important; border:1.5px solid #e2e8f0 !important; border-radius:14px; box-shadow:0 4px 20px rgba(0, 0, 0, 0.12) !important; box-sizing:border-box; position:relative;';
-          main.appendChild(answerArea);
-
-          // Place Prev / Answered / Next bar above the Mic Control Panel
+          // Place Flag / Progress / Arrow bar directly below the question box
           if (parkedBottomBar) {
             parkedBottomBar.style.display = 'flex';
-            parkedBottomBar.style.setProperty('margin', '5px auto', 'important');
+            parkedBottomBar.style.setProperty('margin', '0 auto', 'important');
             main.appendChild(parkedBottomBar);
           }
           if (fixedBottomArea) {
             fixedBottomArea.style.setProperty('display', 'none', 'important');
           }
 
-          // 4. Speaking Mic Control Panel (Flex 3: Matches questionBox & answerArea 1:1)
+          // 3. Speaking Answer Transcript Box
+          answerArea = document.createElement('div');
+          answerArea.id = 'speech-answer-container';
+          answerArea.className = 'w-full flex flex-col justify-between';
+          const ansFlexRule = answerType === 'monologue' ? 'flex:1 1 0 !important; min-height:140px !important; padding:10px;' : 'flex:3 1 0 !important; min-height:60px !important; padding:10px;';
+          answerArea.style.cssText = `width:100% !important; max-width:440px !important; ${ansFlexRule} overflow-y:auto; margin:0 auto !important; display:flex; flex-direction:column; align-items:center; justify-content:center; background:#ffffff !important; border:1.5px solid #e2e8f0 !important; border-radius:14px; box-shadow:0 4px 20px rgba(0, 0, 0, 0.12) !important; box-sizing:border-box; position:relative;`;
+          main.appendChild(answerArea);
+
+          // 4. Speaking Mic Control Panel (Pure 60px Start/Stop bar, zero wasted wrapper padding)
           controlArea = document.createElement('div');
           controlArea.id = 'speech-control-container';
           controlArea.className = 'w-full flex flex-col items-center justify-center speech-mic-panel';
-          controlArea.style.cssText = 'width:100% !important; max-width:440px !important; flex:3 1 0 !important; min-height:70px !important; margin:0 auto !important; padding:6px 20px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; background:linear-gradient(180deg, rgba(15, 23, 42, 0.65) 0%, rgba(10, 16, 30, 0.85) 100%); border:1px solid rgba(255, 255, 255, 0.08); border-radius:14px; box-shadow:0 8px 24px rgba(0, 0, 0, 0.35); backdrop-filter:blur(14px); box-sizing:border-box; position:relative;';
+          controlArea.style.cssText = 'width:100% !important; max-width:440px !important; flex:0 0 auto !important; height:60px !important; min-height:60px !important; max-height:60px !important; margin:0 auto !important; padding:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:0; background:transparent; border:none; box-shadow:none; box-sizing:border-box; position:relative;';
           main.appendChild(controlArea);
 
           if (answerType === 'monologue') {
@@ -3288,7 +3316,7 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
           // Place Prev / Answered / Next bar below the question box and above the options/chips
           if (parkedBottomBar) {
             parkedBottomBar.style.display = 'flex';
-            parkedBottomBar.style.setProperty('margin', '5px auto', 'important');
+            parkedBottomBar.style.setProperty('margin', '0 auto', 'important');
             main.appendChild(parkedBottomBar);
           }
           if (fixedBottomArea) {
@@ -3325,24 +3353,7 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
       const bottomBar = document.querySelector('.bottom-nav-bar');
       if (bottomBar) bottomBar.style.display = 'flex';
 
-      const bottomPrev = document.getElementById('bottom-prev-btn');
       const bottomNext = document.getElementById('bottom-next-btn');
-      if (bottomPrev) {
-        const canGoPrev = (idx > 0) || (currentSectionIndex > 0);
-        bottomPrev.disabled = !canGoPrev;
-        bottomPrev.onclick = async () => {
-          cancelMcAutoAdvance();
-          abortActiveSpeechSession();
-          saveCurrentAnswer();
-          await syncLiveSessionModality();
-          if (idx > 0) {
-            renderQuestion(idx - 1);
-          } else if (currentSectionIndex > 0) {
-            // Smoothly jump back to the last question of previous section
-            startSection(currentSectionIndex - 1, -1);
-          }
-        };
-      }
       if (bottomNext) {
         const isLast = (idx === answerRows.length - 1);
         const isLastSection = (currentSectionIndex === testsections.length - 1);
@@ -3392,7 +3403,9 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
             };
           }
         } else {
-          bottomNext.innerHTML = `Next ${getSvgIcon('arrow-right', 14)}`;
+          bottomNext.innerHTML = getSvgIcon('arrow-right', 18);
+          bottomNext.setAttribute('aria-label', 'Next Question');
+          bottomNext.title = 'Next';
           bottomNext.className = 'btn-nav-next';
           bottomNext.style.background = '';
           bottomNext.style.color = '';
@@ -3425,11 +3438,13 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
       syncPhasedNavButtons();
       bindQuestionSwipeNavigation(main);
 
-      // Strict Take-Home Remedial Mode: 5s Words / 10s Phrases hard per-question timer
+      // Strict Take-Home Remedial Mode or Vocabulary Auto-Next Per-Question Timer
       clearStrictRemedialTimers();
+      clearQuestionAutoNextTimer();
       if (isStrictRemedialMode() && isTestActive) {
-        const dynWordsPace = Math.max(1, Number(testData?.remedial_config?.wordsRemedialPace) || 5);
-        const dynPhrasesPace = Math.max(1, Number(testData?.remedial_config?.phrasesRemedialPace) || 10);
+        const defaultRemPace = getVocabDefaultPaceSeconds(answerType, isPhraseRow ? 'phrases' : 'words');
+        const dynWordsPace = Math.max(1, Number(testData?.remedial_config?.wordsRemedialPace) || defaultRemPace);
+        const dynPhrasesPace = Math.max(1, Number(testData?.remedial_config?.phrasesRemedialPace) || defaultRemPace);
         const strictSec = isPhraseRow ? dynPhrasesPace : dynWordsPace;
         window._strictRemedialQuestionSeconds = strictSec;
         const timerEl = document.getElementById('timer-display');
@@ -3448,6 +3463,14 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
             armStrictRemedialQuestionTimer(strictSec);
           }
         }, 3000);
+      } else if (isVocabularyTest(testData) && isTestActive && Number(testData?.payload?.per_question_seconds || 0) <= 0) {
+        const customVocabPace = isPhraseRow
+          ? Number(testData?.payload?.phrases_pace_seconds || 0)
+          : Number(testData?.payload?.words_pace_seconds || 0);
+        const autoPaceSec = customVocabPace > 0
+          ? customVocabPace
+          : getVocabDefaultPaceSeconds(answerType, isPhraseRow ? 'phrases' : 'words');
+        startQuestionAutoNextTimer(autoPaceSec, idx);
       }
 
       // 3-Phase Cumulative Session Timer & Splash Screens (Warm-Up 3m -> Core 50m -> Bonus 2m)
@@ -3606,14 +3629,9 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
             nextBtn.click();
           }
         } else {
-          // Swipe right -> Previous question
-          const prevBtn = document.getElementById('bottom-prev-btn');
-          if (!prevBtn || prevBtn.disabled) {
-            triggerSwipeEdgeBump(mainEl, 'right');
-            return;
-          }
-          window._pendingSwipeDir = 'prev';
-          prevBtn.click();
+          // One-way flow: Swipe right (Previous) is strictly blocked across all tests
+          triggerSwipeEdgeBump(mainEl, 'right');
+          return;
         }
       }, { passive: true });
     }
@@ -3955,9 +3973,11 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
       });
 
       window.activeKeyboardInput = ta;
+      fitAnswerBoxText(ta, area, [20, 16, 14, 12]);
 
       ta.addEventListener('input', () => {
         answeredMap[row.id] = ta.value;
+        fitAnswerBoxText(ta, area, [20, 16, 14, 12]);
         if (wordCounter && typeof updateWordCount === 'function') {
           updateWordCount(ta.value);
         }
@@ -4007,10 +4027,10 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
     }
 
     // —— Unified Microphone Button SSOT (Shared across ALL Speech & Description Tests) ——
-    const UNIFIED_MIC_IDLE_SVG = '<svg style="width:clamp(22px, 5.5vw, 30px); height:clamp(20px, 5.5vw, 30px);" viewBox="0 0 24 24" fill="currentColor"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3z"/><path d="M19 11a1 1 0 1 0-2 0 5 5 0 0 1-10 0 1 1 0 1 0-2 0 7 7 0 0 0 6 6.92V21H8a1 1 0 1 0 0 2h8a1 1 0 1 0 0-2h-3v-3.08A7 7 0 0 0 19 11z"/></svg>';
-    const UNIFIED_MIC_ACTIVE_SVG = '<svg style="width:clamp(22px, 5.5vw, 30px); height:clamp(20px, 5.5vw, 30px);" viewBox="0 0 24 24" fill="currentColor"><rect x="4" y="9" width="3" height="6" rx="1.5"/><rect x="9.5" y="4" width="3" height="16" rx="1.5"/><rect x="15" y="7" width="3" height="10" rx="1.5"/><rect x="20" y="10" width="2.5" height="4" rx="1.25"/></svg>';
+    const UNIFIED_MIC_IDLE_SVG = '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"></polygon></svg>';
+    const UNIFIED_MIC_ACTIVE_SVG = '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"></rect></svg>';
 
-    function createUnifiedMicControl(title = 'Tap to Speak') {
+    function createUnifiedMicControl(title = 'Start') {
       const micBtn = document.createElement('button');
       micBtn.type = 'button';
       micBtn.className = 'speech-mic-btn-lg';
@@ -4018,12 +4038,10 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
       const setListening = (isListening) => {
         if (isListening) {
           micBtn.classList.add('listening');
-          micBtn.style.cssText = 'width:clamp(56px, 14vw, 72px); height:clamp(60px, 14vw, 70px); border-radius:50%; border:3px solid #7dd3fc; background:linear-gradient(135deg, #38bdf8 0%, #0284c7 100%); color:#ffffff; display:flex; align-items:center; justify-content:center; cursor:pointer; transition:all 0.2s cubic-bezier(0.4, 0, 0.2, 1); outline:none; box-shadow:0 4px 16px rgba(56,189,248,0.4); flex-shrink:0; touch-action:manipulation;';
-          micBtn.innerHTML = UNIFIED_MIC_ACTIVE_SVG;
+          micBtn.innerHTML = `${UNIFIED_MIC_ACTIVE_SVG}<span>Stop</span>`;
         } else {
           micBtn.classList.remove('listening');
-          micBtn.style.cssText = 'width:clamp(56px, 14vw, 72px); height:clamp(60px, 14vw, 70px); border-radius:50%; border:3px solid rgba(148, 163, 184, 0.35); background:linear-gradient(135deg, #334155 0%, #1e293b 100%); color:#e2e8f0; display:flex; align-items:center; justify-content:center; cursor:pointer; transition:all 0.2s cubic-bezier(0.4, 0, 0.2, 1); outline:none; box-shadow:0 4px 12px rgba(0,0,0,0.35); flex-shrink:0; touch-action:manipulation;';
-          micBtn.innerHTML = UNIFIED_MIC_IDLE_SVG;
+          micBtn.innerHTML = `${UNIFIED_MIC_IDLE_SVG}<span>Start</span>`;
         }
       };
       setListening(false);
@@ -4486,14 +4504,6 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
         return;
       }
 
-      const topRow = document.createElement('div');
-      topRow.style.cssText = 'display:flex; justify-content:space-between; align-items:center; width:100%; flex-shrink:0;';
-      const langSelect = createSpeechFlagToggle();
-      const statusEl = document.createElement('div');
-      statusEl.style.cssText = 'font-weight:700; font-size:12px; color:#94a3b8; display:flex; align-items:center; gap:8px;';
-      statusEl.textContent = savedAnswer ? '● Recorded' : '● Ready';
-      if (savedAnswer) statusEl.style.color = 'var(--clr-success)';
-
       // Spoken Phrase Word-Counter (Unified inside white answer area, matching Written mode)
       const speechTargetPhraseWords = getTargetPhraseWordCount(snap, row);
       let speechWordCounter = null;
@@ -4510,15 +4520,13 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
         updateSpeechWordCount(savedAnswer || '');
       }
 
-      topRow.appendChild(langSelect); topRow.appendChild(statusEl);
-      controlArea.appendChild(topRow);
-
       const transcriptBox = document.createElement('div');
       transcriptBox.id = `speech-transcript-${row.id}`;
       transcriptBox.style.cssText = 'flex:1; display:flex; align-items:center; justify-content:center; font-size:20px; font-weight:800; color:#000000 !important; text-align:center; width:100%; word-break:break-word; min-height:50px; text-shadow:none !important; font-family:\'Inter\',sans-serif; margin:auto;';
       if (savedAnswer) transcriptBox.textContent = savedAnswer;
       else transcriptBox.innerHTML = '<span style="color:#94a3b8; font-style:italic;">Listening...</span>';
       area.appendChild(transcriptBox);
+      if (savedAnswer) fitAnswerBoxText(transcriptBox, area, [20, 16, 14, 12]);
 
       // Task Practice Scaffolding: First-Letter Clue (Tasks only, strictly disabled for Exams)
       const isTaskPractice = !(String(testData?.test_type).toLowerCase() === 'exam' || ['EXAM', 'TEST'].includes(testData?.category));
@@ -4562,19 +4570,12 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
         area.appendChild(areaFooter);
       }
 
-      const { micBtn, setListening: setSpeechMicListening } = createUnifiedMicControl('Tap to Speak');
-
-      const micHelp = document.createElement('div');
-      micHelp.style.cssText = 'margin-top:4px; font-size:12px; color:#94a3b8; font-weight:700; letter-spacing:0.04em;';
-      micHelp.textContent = 'Tap to Speak';
-
+      const { micBtn, setListening: setSpeechMicListening } = createUnifiedMicControl('Start');
+      controlArea.style.width = '100%';
       controlArea.appendChild(micBtn);
-      controlArea.appendChild(micHelp);
 
       micBtn.addEventListener('click', () => {
         if (currentActiveSpeechSession?.isListening()) {
-          micHelp.textContent = 'Processing...';
-          statusEl.textContent = '● Processing...';
           currentActiveSpeechSession.stop();
           return;
         }
@@ -4582,27 +4583,22 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
         // Clean any stale session synchronously before starting
         abortActiveSpeechSession();
 
-        micHelp.textContent = 'Connecting...';
-        statusEl.textContent = '● Connecting mic...';
-
         // iOS Audio Route & Focus Guard: Engage mic flag & suspend audioCtx synchronously BEFORE recognition.start()
         prepareAudioRouteForSpeech();
 
         currentActiveSpeechSession = createSpeechSession({
-          lang: langSelect.value,
+          lang: 'en-US',
           onStart() {
             window._isSpeechRecognitionEngaged = true;
             if (isStrictRemedialMode() && window._strictRemedialQuestionSeconds) {
               armStrictRemedialQuestionTimer(window._strictRemedialQuestionSeconds);
             }
             setSpeechMicListening(true);
-            statusEl.innerHTML = '● Listening <span class="speech-wave-bars"><span class="speech-wave-bar"></span><span class="speech-wave-bar"></span><span class="speech-wave-bar"></span><span class="speech-wave-bar"></span></span>';
-            statusEl.style.color = 'var(--primary-tactical, #38bdf8)';
-            micHelp.textContent = 'Listening... (Tap to stop)';
             transcriptBox.innerHTML = '<span style="color:#94a3b8; font-style:italic;">Listening...</span>';
           },
           onResult(interim) {
             transcriptBox.textContent = interim;
+            fitAnswerBoxText(transcriptBox, area, [20, 16, 14, 12]);
             if (speechWordCounter && typeof updateSpeechWordCount === 'function') {
               updateSpeechWordCount(interim);
             }
@@ -4614,6 +4610,7 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
           },
           onFinal(transcript) {
             transcriptBox.textContent = transcript;
+            fitAnswerBoxText(transcriptBox, area, [20, 16, 14, 12]);
             if (speechWordCounter && typeof updateSpeechWordCount === 'function') {
               updateSpeechWordCount(transcript);
             }
@@ -4637,11 +4634,6 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
                 scheduleDebouncedAutoSave(row.id, boxText, 600);
               }
             }
-
-            const hasAns = !!answeredMap[row.id];
-            statusEl.innerHTML = hasAns ? '● Recorded' : '● Ready';
-            statusEl.style.color = hasAns ? 'var(--clr-success)' : '#94a3b8';
-            micHelp.textContent = 'Tap to Speak';
           },
           onError(msg) {
             window._isSpeechRecognitionEngaged = false;
@@ -4651,17 +4643,8 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
             // Suppress disruptive toasts for normal stops or intentional aborts
             const isNormalStop = !msg || msg.includes('stopped') || msg.includes('aborted');
             if (isNormalStop) {
-              const hasAns = !!answeredMap[row.id];
-              statusEl.innerHTML = hasAns ? '● Recorded' : '● Ready';
-              statusEl.style.color = hasAns ? 'var(--clr-success)' : '#94a3b8';
-              micHelp.textContent = 'Tap to Speak';
               return;
             }
-
-            statusEl.innerHTML = `● ${escapeHtml(msg || 'Retry')}`;
-            if (speechWordCounter) statusEl.appendChild(speechWordCounter);
-            statusEl.style.color = 'var(--grade-e)';
-            micHelp.textContent = 'Tap to Retry';
             showToast(msg, 'warning');
           }
         });
@@ -4669,28 +4652,86 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
       });
     }
 
+    const _monologueQuickCheckCache = {};
+
     function renderMonologue(area, controlArea, row, savedAnswer, snap = {}, questionIdx = 0) {
       const minWords = Math.max(30, Number(snap?.min_words || 30));
-      const topRow = document.createElement('div');
-      topRow.style.cssText = 'display:flex; justify-content:space-between; align-items:center; width:100%; flex-shrink:0;';
-      const langSelect = createSpeechFlagToggle();
-      const statusEl = document.createElement('div');
-      statusEl.style.cssText = 'font-weight:700; font-size:12px; color:#94a3b8; display:flex; align-items:center; gap:8px;';
-      statusEl.textContent = savedAnswer ? '● Recorded' : '● Ready';
-      if (savedAnswer) statusEl.style.color = 'var(--clr-success)';
-      topRow.appendChild(langSelect);
-      topRow.appendChild(statusEl);
-      controlArea.appendChild(topRow);
+      const isDailyTask = !(String(testData?.test_type).toLowerCase() === 'exam' || ['EXAM', 'TEST'].includes(testData?.category));
 
       const transcriptBox = document.createElement('div');
       transcriptBox.id = `speech-transcript-${row.id}`;
-      transcriptBox.style.cssText = 'flex:1; display:flex; align-items:center; justify-content:center; font-size:16px; font-weight:700; color:#000000 !important; text-align:center; width:100%; word-break:break-word; overflow-y:auto; line-height:1.35; text-shadow:none !important; font-family:\'Inter\',sans-serif; margin:auto; padding:4px;';
-      if (savedAnswer) transcriptBox.textContent = savedAnswer;
-      else transcriptBox.innerHTML = '<span style="color:#94a3b8; font-style:italic; font-size:14px;">Tap Record below and tell this part of your story...</span>';
+      transcriptBox.style.cssText = 'flex:1; display:flex; align-items:flex-start; justify-content:flex-start; font-size:16px; font-weight:700; color:#000000 !important; text-align:left; width:100%; word-break:break-word; overflow-y:auto; line-height:1.45; text-shadow:none !important; font-family:\'Inter\',sans-serif; margin:0; padding:4px;';
+
+      const tipBox = document.createElement('div');
+      tipBox.className = 'monologue-grammar-tip';
+      tipBox.style.display = 'none';
+
+      const renderTranscriptWithHighlights = (rawText, qcResult) => {
+        const clean = String(rawText || '').trim();
+        if (!clean) {
+          transcriptBox.style.alignItems = 'center';
+          transcriptBox.style.justifyContent = 'center';
+          transcriptBox.style.textAlign = 'center';
+          transcriptBox.innerHTML = '<span style="color:#94a3b8; font-style:italic; font-size:14px;">Tap Start below and tell this part of your story...</span>';
+          tipBox.style.display = 'none';
+          tipBox.innerHTML = '';
+          return;
+        }
+        transcriptBox.style.alignItems = 'flex-start';
+        transcriptBox.style.justifyContent = 'flex-start';
+        transcriptBox.style.textAlign = 'left';
+
+        const errors = Array.isArray(qcResult?.errors) ? qcResult.errors : [];
+        let html = escapeHtml(clean);
+        if (errors.length > 0) {
+          for (const err of errors) {
+            const phrase = String(err?.phrase || '').trim();
+            if (!phrase) continue;
+            const escPhrase = escapeHtml(phrase).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+            try {
+              const re = new RegExp(escPhrase, 'i');
+              html = html.replace(re, (m) => `<mark class="monologue-err-mark">${m}</mark>`);
+            } catch (_) {}
+          }
+        }
+        transcriptBox.innerHTML = `<div>${html}</div>`;
+        fitAnswerBoxText(transcriptBox, area, [16, 14, 12]);
+
+        if (qcResult?.tip) {
+          tipBox.innerHTML = `<span style="flex-shrink:0;">⚠️</span><span><strong>Grammar tip:</strong> ${escapeHtml(qcResult.tip)}</span>`;
+          tipBox.style.display = 'flex';
+        } else {
+          tipBox.style.display = 'none';
+          tipBox.innerHTML = '';
+        }
+      };
+
+      const renderRecordingWave = (wordCountVal) => {
+        transcriptBox.style.alignItems = 'center';
+        transcriptBox.style.justifyContent = 'center';
+        transcriptBox.style.textAlign = 'center';
+        tipBox.style.display = 'none';
+        transcriptBox.innerHTML = `
+          <div class="monologue-recording-wave">
+            <div class="monologue-wave-pill">
+              <span></span><span></span><span></span><span></span><span></span>
+              <span></span><span></span><span></span><span></span><span></span>
+              <span></span><span></span><span></span>
+            </div>
+            <div style="font-size:14px; font-weight:800; color:#0f172a;">● Recording your story...</div>
+            <div id="mono-live-words-${row.id}" style="font-size:14px; font-weight:800; color:#0284c7; background:#e0f2fe; border:1px solid #bae6fd; height:30px; display:inline-flex; align-items:center; padding:0 10px; border-radius:999px;">${wordCountVal} / ${minWords}+ words</div>
+          </div>
+        `;
+      };
+
+      const cachedInitQc = _monologueQuickCheckCache[row.id];
+      const initialQc = (cachedInitQc && cachedInitQc.text === (savedAnswer || '').trim()) ? cachedInitQc.result : null;
+      renderTranscriptWithHighlights(savedAnswer, initialQc);
       area.appendChild(transcriptBox);
+      area.appendChild(tipBox);
 
       const areaFooter = document.createElement('div');
-      areaFooter.style.cssText = 'display:flex; align-items:center; justify-content:space-between; width:100%; gap:8px; margin-top:4px; flex-shrink:0;';
+      areaFooter.style.cssText = 'display:flex; align-items:center; justify-content:space-between; width:100%; gap:8px; margin-top:2px; flex-shrink:0;';
 
       const wordCounter = document.createElement('div');
       wordCounter.className = 'phrase-word-counter';
@@ -4699,6 +4740,11 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
         const words = (val || '').trim().split(/\s+/).filter(Boolean).length;
         const isDone = words >= minWords;
         wordCounter.innerHTML = `<span style="color:${isDone ? 'var(--clr-success)' : 'var(--primary-tactical, #38bdf8)'}; font-weight:800;">${words}</span> / ${minWords}+ words`;
+        const livePill = document.getElementById(`mono-live-words-${row.id}`);
+        if (livePill) {
+          livePill.textContent = `${words} / ${minWords}+ words`;
+        }
+        return words;
       };
       updateWordCounter(savedAnswer || '');
 
@@ -4710,11 +4756,10 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
         e.stopPropagation();
         abortActiveSpeechSession();
         answeredMap[row.id] = '';
-        transcriptBox.innerHTML = '<span style="color:#94a3b8; font-style:italic; font-size:14px;">Tap Record below and tell this part of your story...</span>';
+        delete _monologueQuickCheckCache[row.id];
+        renderTranscriptWithHighlights('', null);
         updateWordCounter('');
         updateActiveChipOnly(row.id, '');
-        statusEl.textContent = '● Ready';
-        statusEl.style.color = '#94a3b8';
         persistLocalBuffer();
         scheduleDebouncedAutoSave(row.id, '', 400);
       });
@@ -4740,46 +4785,71 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
         return;
       }
 
-      const { micBtn, setListening: setSpeechMicListening } = createUnifiedMicControl('Tap to Record');
-      const micHelp = document.createElement('div');
-      micHelp.style.cssText = 'margin-top:4px; font-size:12px; color:#94a3b8; font-weight:700; letter-spacing:0.04em;';
-      micHelp.textContent = `Step ${questionIdx + 1}: Tap to Record`;
-
-      controlArea.appendChild(micBtn);
-      controlArea.appendChild(micHelp);
+      const { micBtn: speakBtn, setListening: setSpeakButtonState } = createUnifiedMicControl('Start');
+      controlArea.style.width = '100%';
+      controlArea.appendChild(speakBtn);
 
       let basePrefix = '';
 
-      micBtn.addEventListener('click', () => {
+      const runQuickCheckAfterStop = async (finalText) => {
+        const clean = String(finalText || '').trim();
+        const words = clean.split(/\s+/).filter(Boolean).length;
+        if (!isDailyTask || words < 8 || isEdgeFunctionOffline('speech-evaluation')) {
+          renderTranscriptWithHighlights(clean, null);
+          return;
+        }
+        const cached = _monologueQuickCheckCache[row.id];
+        if (cached && cached.text === clean) {
+          renderTranscriptWithHighlights(clean, cached.result);
+          return;
+        }
+        renderTranscriptWithHighlights(clean, null);
+        tipBox.innerHTML = '<span style="color:#0284c7;">Checking grammar...</span>';
+        tipBox.style.display = 'flex';
+        try {
+          const sb = await getSupabase();
+          const { data: qcResp, error: qcErr } = await sb.functions.invoke('speech-evaluation', {
+            body: {
+              mode: 'quick_check',
+              topic: snap?.topic || testData?.title || 'Storytelling',
+              question: snap?.question_text || snap?.questionText || '',
+              answer: clean
+            }
+          });
+          if (!qcErr && qcResp?.success && qcResp?.data) {
+            _monologueQuickCheckCache[row.id] = { text: clean, result: qcResp.data };
+            if ((answeredMap[row.id] || '').trim() === clean && !currentActiveSpeechSession?.isListening()) {
+              renderTranscriptWithHighlights(clean, qcResp.data);
+            }
+          } else {
+            tipBox.style.display = 'none';
+          }
+        } catch (_) {
+          tipBox.style.display = 'none';
+        }
+      };
+
+      speakBtn.addEventListener('click', () => {
         if (currentActiveSpeechSession?.isListening()) {
-          micHelp.textContent = 'Stopping...';
-          statusEl.textContent = '● Saving...';
           currentActiveSpeechSession.stop();
           return;
         }
 
         abortActiveSpeechSession();
         basePrefix = (answeredMap[row.id] || '').trim();
-        micHelp.textContent = 'Connecting...';
-        statusEl.textContent = '● Connecting mic...';
         prepareAudioRouteForSpeech();
 
         currentActiveSpeechSession = createSpeechSession({
-          lang: langSelect.value,
+          lang: 'en-US',
           continuous: true,
           onStart() {
             window._isSpeechRecognitionEngaged = true;
-            setSpeechMicListening(true);
-            statusEl.innerHTML = '● Recording <span class="speech-wave-bars"><span class="speech-wave-bar"></span><span class="speech-wave-bar"></span><span class="speech-wave-bar"></span><span class="speech-wave-bar"></span></span>';
-            statusEl.style.color = '#FF8C00';
-            micHelp.textContent = 'Speak your story... (Tap to stop)';
-            if (!basePrefix) {
-              transcriptBox.innerHTML = '<span style="color:#94a3b8; font-style:italic; font-size:14px;">Listening to your story...</span>';
-            }
+            setSpeakButtonState(true);
+            const initWords = (basePrefix || '').split(/\s+/).filter(Boolean).length;
+            renderRecordingWave(initWords);
           },
           onResult(interim) {
             const combined = [basePrefix, interim].filter(Boolean).join(' ').trim();
-            transcriptBox.textContent = combined;
             updateWordCounter(combined);
             if (combined) {
               answeredMap[row.id] = combined;
@@ -4788,7 +4858,6 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
           },
           onFinal(transcript) {
             const combined = [basePrefix, transcript].filter(Boolean).join(' ').trim();
-            transcriptBox.textContent = combined;
             updateWordCounter(combined);
             answeredMap[row.id] = combined;
             updateActiveChipOnly(row.id, combined);
@@ -4798,27 +4867,21 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
           onEnd() {
             window._isSpeechRecognitionEngaged = false;
             currentActiveSpeechSession = null;
-            setSpeechMicListening(false);
-            const hasAns = !!(answeredMap[row.id] || '').trim();
-            statusEl.innerHTML = hasAns ? '● Recorded' : '● Ready';
-            statusEl.style.color = hasAns ? 'var(--clr-success)' : '#94a3b8';
-            micHelp.textContent = hasAns ? 'Tap to Add More' : `Step ${questionIdx + 1}: Tap to Record`;
+            setSpeakButtonState(false);
+            const finalAns = (answeredMap[row.id] || '').trim();
+            runQuickCheckAfterStop(finalAns);
           },
           onError(msg) {
             window._isSpeechRecognitionEngaged = false;
             currentActiveSpeechSession = null;
-            setSpeechMicListening(false);
+            setSpeakButtonState(false);
+            const finalAns = (answeredMap[row.id] || '').trim();
             const isNormalStop = !msg || msg.includes('stopped') || msg.includes('aborted');
             if (isNormalStop) {
-              const hasAns = !!(answeredMap[row.id] || '').trim();
-              statusEl.innerHTML = hasAns ? '● Recorded' : '● Ready';
-              statusEl.style.color = hasAns ? 'var(--clr-success)' : '#94a3b8';
-              micHelp.textContent = `Step ${questionIdx + 1}: Tap to Record`;
+              runQuickCheckAfterStop(finalAns);
               return;
             }
-            statusEl.innerHTML = `● ${escapeHtml(msg || 'Retry')}`;
-            statusEl.style.color = 'var(--grade-e)';
-            micHelp.textContent = 'Tap to Retry';
+            renderTranscriptWithHighlights(finalAns, null);
             showToast(msg, 'warning');
           }
         });
@@ -4904,75 +4967,7 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
       resyncExamTimerAfterInterruption();
     });
 
-    window.toggleMatrixPopup = function(show) {
-      const perQSec = Number(testData?.payload?.per_question_seconds || 0);
-      if (perQSec > 0 && show !== false && answerRows[currentIndex]) {
-        const activeMap = window.answeredMap || answeredMap;
-        if (!hasAnswer(activeMap[answerRows[currentIndex].id])) {
-          return;
-        }
-      }
-      const popup = document.getElementById('matrix-popup');
-      if (!popup) return;
-      const isCurrentlyShown = popup.style.display === 'flex' || (!popup.classList.contains('hidden') && popup.style.display !== 'none');
-      const shouldShow = typeof show !== 'undefined' ? show : !isCurrentlyShown;
-
-      popup.style.display = shouldShow ? 'flex' : 'none';
-      popup.classList.toggle('hidden', !shouldShow);
-      if (shouldShow && typeof updateNavGrid === 'function') {
-        updateNavGrid();
-      }
-
-      const mainContent = document.getElementById('test-main');
-      if (mainContent) {
-        if (shouldShow) {
-          mainContent.style.pointerEvents = 'none';
-        } else {
-          mainContent.style.pointerEvents = 'auto';
-        }
-      }
-
-      const vk = getVirtualKeyboard();
-      if (vk) {
-        if (shouldShow) {
-           vk.style.display = 'none';
-        } else {
-           const row = answerRows[currentIndex];
-           if (row) {
-             let snap = row.question_snapshot;
-             if (typeof snap === 'string') {
-               try { snap = JSON.parse(snap); } catch { snap = {}; }
-             }
-             const activeSess4525 = resolveActiveTestSession(testData, session?.student_id || session?.id);
-             const sessAnsweringMode = activeSess4525?.answering_mode;
-             const sessModes = activeSess4525?.answering_modes;
-             const isPhraseRow = (row?.category || snap?.category || '').toLowerCase() === 'phrases' ||
-                                 /phrase/i.test(row?.topics?.name || snap?.topic || '') ||
-                                 /phrase/i.test(snap?.section_label || '') ||
-                                 snap?.test_section === 'phrases' ||
-                                 snap?.section_id === 'phrases' ||
-                                 (typeof requestedSection !== 'undefined' && requestedSection === 'phrases') ||
-                                 (testsections && testsections[currentSectionIndex]?.id === 'phrases') ||
-                                 ['expression', 'idiom', 'proverb', 'phrase'].includes((snap?.word_type || row?.question_type_snapshot || '').toLowerCase()) ||
-                                 ((testData?.test_subtype || testData?.shell_code || '').toUpperCase().includes('PHRASE'));
-             const sessTargetMode = isPhraseRow ? (sessModes?.phrases || sessAnsweringMode) : (sessModes?.words || sessAnsweringMode);
-             const remCfgMode = isStrictRemedialMode()
-               ? (isPhraseRow ? testData?.remedial_config?.phrasesRemedialAnswer : testData?.remedial_config?.wordsRemedialAnswer)
-               : null;
-             const effectiveSessMode = (sessTargetMode && sessTargetMode !== 'mixed')
-               ? sessTargetMode
-               : ((remCfgMode && remCfgMode !== 'mixed') ? remCfgMode : null);
-             let answerType = effectiveSessMode || snap?.answer_type || row?.answer_type || testData?.answer_type || 'written';
-             if (testData?.answer_type === 'written' || (testData?.shell_code && testData.shell_code.endsWith('-WORDS-EXAM')) || (testData?.title && testData.title.toUpperCase().includes('WORDS EXAM'))) {
-               answerType = effectiveSessMode || ((sessTargetMode === 'mixed' || remCfgMode === 'mixed') ? (snap?.answer_type || row?.answer_type || 'written') : 'written');
-             }
-             if ((answerType === 'written' || answerType.includes('written')) && vk) {
-               vk.style.display = 'flex';
-             }
-           }
-        }
-      }
-    };
+    window.toggleMatrixPopup = function() {};
 
     function saveCurrentAnswer() {
       if (window._questionPacingTimer) clearTimeout(window._questionPacingTimer);
@@ -5146,6 +5141,11 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
 
     document.getElementById('btn-sidebar-jump-unanswered')?.addEventListener('click', () => {
       jumpToNextUnanswered();
+    });
+
+    document.getElementById('btn-giveup-flag')?.addEventListener('click', () => {
+      saveCurrentAnswer();
+      openSubmitModal();
     });
 
     document.getElementById('btn-matrix-giveup-submit')?.addEventListener('click', () => {

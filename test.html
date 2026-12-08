@@ -130,63 +130,36 @@
     </div>
   </div>
 
-  <!-- Fixed Bottom Area (Single Unified Row: PREV | COUNTER | NEXT/SUBMIT) -->
+  <!-- Fixed Bottom Area (One-Way Row: FLAG | PROGRESS BAR | ARROW/SUBMIT) -->
   <div id="fixed-bottom-area" class="test-fixed-bottom">
     <div class="test-bottom-container">
       <div class="bottom-nav-bar">
-        <button id="bottom-prev-btn" class="btn-nav-prev" disabled>&larr; Prev</button>
-        <div id="question-counter" class="question-counter" onclick="window.toggleMatrixPopup()" title="Tap to view question grid" role="button" tabindex="0">
-          <span id="question-counter-text">0/40 Answered</span>
+        <button type="button" id="btn-giveup-flag" class="btn-giveup-flag" aria-label="Give Up / Submit Test" title="Give Up">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"></path>
+            <line x1="4" y1="22" x2="4" y2="15"></line>
+          </svg>
+        </button>
+        <div id="question-counter" class="question-counter is-readonly" aria-live="polite">
+          <div class="question-counter-fill" id="test-progress-fill" style="width: 0%;"></div>
+          <span id="question-counter-text">0/40 • 40 Left</span>
         </div>
-        <button id="bottom-next-btn" class="btn-nav-next">Next &rarr;</button>
+        <button id="bottom-next-btn" class="btn-nav-next" aria-label="Next Question" title="Next">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+            <polyline points="12 5 19 12 12 19"></polyline>
+          </svg>
+        </button>
       </div>
     </div>
   </div>
 
   <!-- Permanent Bottom Banner: Exactly 50px Height Locked Base Footer per Invariant SSOT §1.8 -->
   <footer id="bottom-ad-banner" class="topscore-locked-banner">
-    <span class="banner-brand">TopsCore</span>&nbsp;<span class="banner-author">by Mr. Top</span>
-  </footer>
-
-  <!-- Centered Modal Question Matrix (Pop-up 09 Standard) -->
-  <div id="matrix-popup" class="matrix-popup-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="matrix-title-group" onclick="if(event.target===this) window.toggleMatrixPopup(false)">
-    <div class="matrix-box">
-      <!-- 1. Header (40px Title Area + 1.5px Perimeter Divider per Invariant 1.5.1) -->
-      <div class="matrix-header title-area">
-        <div class="matrix-title-group" id="matrix-title-group">
-          <span class="matrix-stat-answered">ANSWERED = <span id="matrix-title-answered">0</span></span>
-          <span class="matrix-stat-divider">•</span>
-          <span class="matrix-stat-unanswered">UNANSWERED = <span id="matrix-title-unanswered">0</span></span>
-        </div>
-      </div>
-
-      <!-- 2. Body Area -->
-      <div class="matrix-body">
-        <!-- Dual Progress Bar (Hijau = Answered, Merah = Unanswered) -->
-        <div class="matrix-progress-track" role="progressbar" aria-label="Question Completion Progress">
-          <div class="matrix-progress-fill-answered" id="matrix-bar-answered" style="width: 0%;"></div>
-          <div class="matrix-progress-fill-unanswered" id="matrix-bar-unanswered" style="width: 100%;"></div>
-        </div>
-
-        <!-- GRID CONTAINER -->
-        <div class="matrix-scroll-area">
-          <div class="q-nav-grid" id="q-nav-grid" role="navigation" aria-label="Jump to question">
-            <!-- Filled dynamically -->
-          </div>
-        </div>
-      </div>
-
-      <!-- 3. CTA Area / Modal Footer (60px CTA Panel + 1.5px Perimeter Divider per Invariant 1.5.2 & 1.5.4) -->
-      <div class="matrix-footer modal-footer">
-        <button type="button" class="btn btn-secondary btn-matrix-close" onclick="window.toggleMatrixPopup(false)">CLOSE</button>
-        <button type="button" class="btn matrix-jump-btn" id="btn-sidebar-jump-unanswered" onclick="window.toggleMatrixPopup(false)">
-          <span>NEXT BLANK</span>
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" class="tc-icon"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
-        </button>
-        <button type="button" class="btn matrix-giveup-submit-btn" id="btn-matrix-giveup-submit">GIVE UP</button>
-      </div>
+    <div class="banner-brand-wrap">
+      <span class="banner-brand">TopsCore</span>&nbsp;<span class="banner-author">by Mr. Top</span>
     </div>
-  </div>
+  </footer>
 
   <!-- Component Selector Modal (Pop-up 04 Golden Standard: Words vs Phrases Selection) -->
   <div class="modal-backdrop hidden" id="component-selector-modal" role="dialog" aria-modal="true" aria-labelledby="component-modal-title">

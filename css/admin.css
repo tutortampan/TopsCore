@@ -3230,7 +3230,7 @@ table td .pill-empty,
   display: flex !important;
   flex-direction: column !important;
   overflow: hidden !important;
-  --matrix-row-height: 30px;
+  --matrix-row-height: 40px;
   --matrix-font-size: 12px;
   --matrix-badge-font: 12px;
   --matrix-cell-padding: 3px 4px;
@@ -7903,15 +7903,37 @@ body.role-tutor .col-manual-input {
 
 .attendance-grid-table thead tr:nth-child(2) th {
   top: 30px !important;
-  height: 40px !important;
+  height: 30px !important;
+  line-height: 30px !important;
   background: var(--admin-header-bg, #0f172a) !important;
-  border-bottom: 2px solid rgba(255, 255, 255, 0.25) !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14) !important;
   border-right: 1px solid rgba(255, 255, 255, 0.08) !important;
   color: #94a3b8 !important;
   font-weight: var(--fw-strong) !important;
   font-size: 12px !important;
   text-align: center !important;
-  padding: 2px 4px !important;
+  padding: 0 4px !important;
+}
+
+.attendance-grid-table thead tr:nth-child(2) th[rowspan="2"] {
+  height: 60px !important;
+  line-height: 60px !important;
+  vertical-align: middle !important;
+  border-bottom: 2px solid rgba(255, 255, 255, 0.25) !important;
+}
+
+.attendance-grid-table thead tr:nth-child(3) th {
+  top: 60px !important;
+  height: 30px !important;
+  line-height: 30px !important;
+  background: var(--admin-header-bg, #0f172a) !important;
+  border-bottom: 2px solid rgba(255, 255, 255, 0.25) !important;
+  border-right: 1px solid rgba(255, 255, 255, 0.08) !important;
+  color: #38bdf8 !important;
+  font-weight: var(--fw-strong) !important;
+  font-size: 12px !important;
+  text-align: center !important;
+  padding: 0 4px !important;
 }
 
 /* Frozen Identity Columns (Excel-style Left Pane Lock) */
@@ -8011,7 +8033,8 @@ body.role-tutor .col-manual-input {
 }
 
 .attendance-grid-table tbody td {
-  height: 30px !important;
+  height: 40px !important;
+  min-height: 40px !important;
   padding: 2px 6px !important;
   border-bottom: 1px solid rgba(255, 255, 255, 0.05) !important;
   border-right: 1px solid rgba(255, 255, 255, 0.05) !important;
@@ -8031,7 +8054,8 @@ body.role-tutor .col-manual-input {
 }
 
 .attendance-grid-table thead tr:nth-child(1) th.col-week-end,
-.attendance-grid-table thead tr:nth-child(2) th.col-week-end {
+.attendance-grid-table thead tr:nth-child(2) th.col-week-end,
+.attendance-grid-table thead tr:nth-child(3) th.col-week-end {
   border-right: 2px solid rgba(255, 255, 255, 0.45) !important;
 }
 

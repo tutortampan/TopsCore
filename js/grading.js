@@ -624,6 +624,92 @@ export function isAcousticHomophoneMatch(studentText, targetText) {
   return hasHomophone;
 }
 
+const UK_TO_US_EXACT_MAP = {
+  aeroplane: 'airplane', ageing: 'aging', acknowledgement: 'acknowledgment',
+  aluminium: 'aluminum', analogue: 'analog', analyse: 'analyze', analysed: 'analyzed', analyses: 'analyzes', analysing: 'analyzing',
+  apologise: 'apologize', apologised: 'apologized', apologises: 'apologizes', apologising: 'apologizing',
+  behaviour: 'behavior', behaviours: 'behaviors', behavioural: 'behavioral',
+  calibre: 'caliber', cancelled: 'canceled', cancelling: 'canceling',
+  catalogue: 'catalog', catalogues: 'catalogs',
+  centre: 'center', centres: 'centers', centred: 'centered', centring: 'centering',
+  cheque: 'check', cheques: 'checks', colour: 'color', colours: 'colors', coloured: 'colored', colouring: 'coloring', colourful: 'colorful',
+  cosy: 'cozy', counsellor: 'counselor', counsellors: 'counselors',
+  defence: 'defense', defences: 'defenses', dialogue: 'dialog', dialogues: 'dialogs',
+  doughnut: 'donut', doughnuts: 'donuts', draught: 'draft', draughts: 'drafts',
+  encyclopaedia: 'encyclopedia', enrol: 'enroll', enrolled: 'enrolled', enrolling: 'enrolling',
+  favour: 'favor', favours: 'favors', favoured: 'favored', favouring: 'favoring', favourite: 'favorite', favourites: 'favorites',
+  fibre: 'fiber', fibres: 'fibers', flavour: 'flavor', flavours: 'flavors', flavoured: 'flavored', flavouring: 'flavoring',
+  fulfil: 'fulfill', fulfilled: 'fulfilled', fulfilling: 'fulfilling',
+  grey: 'gray', harbour: 'harbor', harbours: 'harbors',
+  honour: 'honor', honours: 'honors', honoured: 'honored', honouring: 'honoring', honourable: 'honorable',
+  humour: 'humor', humours: 'humors', humorous: 'humorous',
+  instalment: 'installment', instalments: 'installments',
+  jewellery: 'jewelry', judgement: 'judgment', judgements: 'judgments',
+  kerb: 'curb', labelled: 'labeled', labelling: 'labeling',
+  labour: 'labor', labours: 'labors', laboured: 'labored', labouring: 'laboring',
+  licence: 'license', licences: 'licenses',
+  litre: 'liter', litres: 'liters', lustre: 'luster',
+  manoeuvre: 'maneuver', manoeuvres: 'maneuvers',
+  marvelled: 'marveled', marvelling: 'marveling', marvellous: 'marvelous',
+  meagre: 'meager', metre: 'meter', metres: 'meters',
+  modelled: 'modeled', modelling: 'modeling', monologue: 'monolog', monologues: 'monologs',
+  moustache: 'mustache', moustaches: 'mustaches',
+  neighbour: 'neighbor', neighbours: 'neighbors', neighbourhood: 'neighborhood', neighbouring: 'neighboring',
+  odour: 'odor', odours: 'odors', offence: 'offense', offences: 'offenses',
+  organise: 'organize', organised: 'organized', organises: 'organizes', organising: 'organizing',
+  parlour: 'parlor', parlours: 'parlors',
+  plough: 'plow', ploughed: 'plowed', ploughing: 'plowing',
+  practise: 'practice', practised: 'practiced', practises: 'practices', practising: 'practicing',
+  pretence: 'pretense', programme: 'program', programmes: 'programs',
+  prologue: 'prolog', prologues: 'prologs', pyjamas: 'pajamas',
+  realise: 'realize', realised: 'realized', realises: 'realizes', realising: 'realizing',
+  recognise: 'recognize', recognised: 'recognized', recognises: 'recognizes', recognising: 'recognizing',
+  rumour: 'rumor', rumours: 'rumors', rumoured: 'rumored',
+  savour: 'savor', savoured: 'savored', savouring: 'savoring', savoury: 'savory',
+  skilful: 'skillful', sombre: 'somber', spectre: 'specter',
+  splendour: 'splendor', storey: 'story', storeys: 'stories',
+  theatre: 'theater', theatres: 'theaters',
+  travelled: 'traveled', traveller: 'traveler', travellers: 'travelers', travelling: 'traveling',
+  tyre: 'tire', tyres: 'tires',
+  vapour: 'vapor', vapours: 'vapors', vigour: 'vigor', vigorous: 'vigorous',
+  wilful: 'willful'
+};
+
+const NON_UK_IZE_WORDS = new Set([
+  'advise', 'advised', 'advises', 'arise', 'arises', 'chastise', 'chastised',
+  'comprise', 'comprised', 'comprises', 'compromise', 'compromised', 'compromises',
+  'cruise', 'cruised', 'cruises', 'despise', 'despised', 'despises',
+  'devise', 'devised', 'devises', 'disguise', 'disguised', 'disguises',
+  'enterprise', 'enterprises', 'exercise', 'exercised', 'exercises',
+  'expertise', 'franchise', 'franchises', 'improvise', 'improvised', 'improvises',
+  'incise', 'merchandise', 'paradise', 'premise', 'premises',
+  'promise', 'promised', 'promises', 'revise', 'revised', 'revises',
+  'rise', 'rises', 'supervise', 'supervised', 'supervises',
+  'surprise', 'surprised', 'surprises', 'televise', 'televised', 'televises', 'wise'
+]);
+
+const NON_UK_OUR_WORDS = new Set([
+  'hour', 'hours', 'four', 'fours', 'pour', 'pours', 'poured', 'pouring',
+  'sour', 'sours', 'tour', 'tours', 'toured', 'touring', 'tourist',
+  'your', 'yours', 'flour', 'flours', 'devour', 'devours', 'scour', 'scours', 'velour'
+]);
+
+export function normalizeUsUkSpelling(text = '') {
+  return String(text || '').toLowerCase().split(/\s+/).filter(Boolean).map((w) => {
+    if (UK_TO_US_EXACT_MAP[w]) return UK_TO_US_EXACT_MAP[w];
+    if (!NON_UK_OUR_WORDS.has(w) && /^[a-z]{3,}our(s|ed|ing|ite|ful|less)?$/.test(w)) {
+      return w.replace(/our(s|ed|ing|ite|ful|less)?$/, 'or$1');
+    }
+    if (!NON_UK_IZE_WORDS.has(w) && /^[a-z]{4,}ise(s|d)?$/.test(w)) {
+      return w.replace(/ise(s|d)?$/, 'ize$1');
+    }
+    if (/^[a-z]{4,}yse(s|d)?$/.test(w)) {
+      return w.replace(/yse(s|d)?$/, 'yze$1');
+    }
+    return w;
+  }).join(' ');
+}
+
 /**
  * Single Authoritative Answer Evaluation (Written, Speech, Dropdown, Multiple Choice)
  * Evaluates student answer against raw correct answer snapshot.
@@ -719,6 +805,11 @@ export function evaluateAnswer(studentAnswer, rawCorrectAnswer, answerType = 'wr
     // 1. Direct Match with Punctuation & Spacing Normalization
     if (normStudent === normOpt || compactStudent === compactOpt) {
       return { result: 'correct', score: 1.0, matchedAnswer: opt };
+    }
+
+    // 1a. US <-> UK Spelling Auto-Equivalence (e.g., color <-> colour, center <-> centre)
+    if (normalizeUsUkSpelling(normStudent) === normalizeUsUkSpelling(normOpt)) {
+      return { result: 'correct', score: 1.0, matchedAnswer: opt, is_us_uk_variant: true };
     }
 
     // 1b. Acoustic Homophone Engine (Spoken / Speech-to-Text Mode Only)
@@ -2824,5 +2915,55 @@ export function getCertificatePredicateColor(predicate) {
   if (p === 'LESS') return 'var(--grade-e, #ef4444)';
   return '#94a3b8';
 }
+
+/**
+ * Preferred per-question pacing (seconds) for Vocabulary modes (SSOT).
+ * Spoken: 15s Words / 20s Phrases
+ * Recognition (selection/multiple_choice): 10s Words / 15s Phrases
+ * Written: 20s Words / 30s Phrases
+ */
+export function getVocabDefaultPaceSeconds(answerType = 'spoken', category = 'words') {
+  const ans = String(answerType || 'spoken').toLowerCase().trim();
+  const isPhrase = String(category || 'words').toLowerCase().includes('phrase');
+  if (ans === 'written') {
+    return isPhrase ? 30 : 20;
+  }
+  if (ans === 'selection' || ans === 'recognition' || ans === 'multiple_choice' || ans === 'mc') {
+    return isPhrase ? 15 : 10;
+  }
+  return isPhrase ? 20 : 15;
+}
+
+/**
+ * Preferred Vocabulary defaults per program (overridable dynamically via class_test_settings).
+ * - CEC & Evnikom: Drill 3x60 (spoken), Exam 60% (recognition), Remedial 60% (-20% penalty, written)
+ * - Tamata & Sheraton: Drill 1x60 (spoken), Exam 60% (recognition), Remedial 60% (-20% penalty, written)
+ */
+export function resolveProgramVocabDefaults(programOrClassCode = '') {
+  const code = String(programOrClassCode || '').toUpperCase().trim();
+  const isSingleRepProgram = /^(SHRT|TPTC)\b|SHERATON|TAMATA/.test(code);
+  const taskRepetitions = isSingleRepProgram ? 1 : 3;
+  return {
+    taskRepetitions,
+    taskMinScore: 60,
+    examMinScore: 60,
+    remedialMinScore: 60,
+    wordsTaskAnswer: 'spoken',
+    phrasesTaskAnswer: 'spoken',
+    wordsTaskPace: 15,
+    phrasesTaskPace: 20,
+    wordsExamAnswer: 'selection',
+    phrasesExamAnswer: 'selection',
+    wordsExamPace: 10,
+    phrasesExamPace: 15,
+    wordsRemedialAnswer: 'written',
+    phrasesRemedialAnswer: 'written',
+    wordsRemedialPace: 20,
+    phrasesRemedialPace: 30,
+    examNoBacktrack: true,
+    remedialNoBacktrack: true
+  };
+}
+
 
 

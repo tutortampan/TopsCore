@@ -1,7 +1,7 @@
 // TOPS CORE — API Module (Stabilized & Synchronized)
 // Centralized server & database interface for TOPS CORE LMS.
 import { getSupabase, SUPABASE_URL, callEdgeFunction, isEdgeFunctionOffline, markEdgeFunctionOffline } from './supabase.js?v=20261106_v160';
-import { evaluateAnswer, evaluateMonologueAttempt, calculatePercentage, isPassing, resolveDynamicTier, getDynamicScoreColor, calculateGrade, applyRemedialPenalty, calculateOverallStudentScore, parseCorrectAnswers, stripHyphens, TOPSCORE_COLORS, getEvaluationColor, GRADE_PALETTE, INSTITUTION_GRADING_SCALES, getGradeColor, getGradeColorByScore, getInvertedGradeColor, getScoreColor, getGradeSymbol, getGradeTheme, formatGradeBadgeHtml, isExam, isWeeklyExam, isPretest, isVocabQuiz, isNoRepetitionTest, computeMilestoneExamMastery, validateDescriptionSentence, classifyAdjective, ADJECTIVE_CATEGORIES, detectClassDiscipline, isVocabularyClass, resolveTaskRepTargets, resolveTestCapabilities, resolveVocabExamThemeCapacities } from './grading.js?v=20261202_v703';
+import { evaluateAnswer, evaluateMonologueAttempt, calculatePercentage, isPassing, resolveDynamicTier, getDynamicScoreColor, calculateGrade, applyRemedialPenalty, calculateOverallStudentScore, parseCorrectAnswers, stripHyphens, TOPSCORE_COLORS, getEvaluationColor, GRADE_PALETTE, INSTITUTION_GRADING_SCALES, getGradeColor, getGradeColorByScore, getInvertedGradeColor, getScoreColor, getGradeSymbol, getGradeTheme, formatGradeBadgeHtml, isExam, isWeeklyExam, isPretest, isVocabQuiz, isNoRepetitionTest, computeMilestoneExamMastery, validateDescriptionSentence, classifyAdjective, ADJECTIVE_CATEGORIES, detectClassDiscipline, isVocabularyClass, resolveTaskRepTargets, resolveTestCapabilities, resolveVocabExamThemeCapacities, getVocabDefaultPaceSeconds, resolveProgramVocabDefaults } from './grading.js?v=20261202_v703';
 import { stripHonorific, getStudentInitial } from './utils/avatar-engine.js?v=20261106_v160';
 import { escapeHtml, escHtml, showToast } from './app.js?v=20261106_v160';
 import { syncToSheets } from './sheets-sync.js?v=20261205_v299';
@@ -10,7 +10,7 @@ export function getGrade(pct, options) {
   return calculateGrade(pct, options);
 }
 
-export { evaluateAnswer, calculatePercentage, isPassing, resolveDynamicTier, getDynamicScoreColor, calculateGrade, calculateOverallStudentScore, parseCorrectAnswers, stripHyphens, TOPSCORE_COLORS, getEvaluationColor, GRADE_PALETTE, INSTITUTION_GRADING_SCALES, getGradeColor, getGradeColorByScore, getInvertedGradeColor, getScoreColor, getGradeSymbol, getGradeTheme, formatGradeBadgeHtml, isExam, isWeeklyExam, isPretest, isVocabQuiz, isNoRepetitionTest, computeMilestoneExamMastery, validateDescriptionSentence, classifyAdjective, ADJECTIVE_CATEGORIES, detectClassDiscipline, isVocabularyClass, resolveTaskRepTargets, callEdgeFunction, stripHonorific, getStudentInitial, escapeHtml, escHtml, showToast };
+export { evaluateAnswer, calculatePercentage, isPassing, resolveDynamicTier, getDynamicScoreColor, calculateGrade, calculateOverallStudentScore, parseCorrectAnswers, stripHyphens, TOPSCORE_COLORS, getEvaluationColor, GRADE_PALETTE, INSTITUTION_GRADING_SCALES, getGradeColor, getGradeColorByScore, getInvertedGradeColor, getScoreColor, getGradeSymbol, getGradeTheme, formatGradeBadgeHtml, isExam, isWeeklyExam, isPretest, isVocabQuiz, isNoRepetitionTest, computeMilestoneExamMastery, validateDescriptionSentence, classifyAdjective, ADJECTIVE_CATEGORIES, detectClassDiscipline, isVocabularyClass, resolveTaskRepTargets, getVocabDefaultPaceSeconds, resolveProgramVocabDefaults, callEdgeFunction, stripHonorific, getStudentInitial, escapeHtml, escHtml, showToast };
 
 // ============================================================
 // AUTH / LOGIN & UTILITIES
@@ -1602,12 +1602,26 @@ export async function fetchClassTestSettings(classId = null) {
 async function _fetchClassTestSettingsUncached(classId = null) {
   const sb = await getSupabase();
   const defaultSettings = {
-    taskRepetitions: 7,
+    taskRepetitions: 3,
     taskMinScore: 60,
     examMinScore: 60,
+    remedialMinScore: 60,
     taskQuestionOrder: 'random',
     examQuestionOrder: 'random',
-    examNoBacktrack: false
+    examNoBacktrack: true,
+    remedialNoBacktrack: true,
+    wordsTaskAnswer: 'spoken',
+    phrasesTaskAnswer: 'spoken',
+    wordsTaskPace: 15,
+    phrasesTaskPace: 20,
+    wordsExamAnswer: 'selection',
+    phrasesExamAnswer: 'selection',
+    wordsExamPace: 10,
+    phrasesExamPace: 15,
+    wordsRemedialAnswer: 'written',
+    phrasesRemedialAnswer: 'written',
+    wordsRemedialPace: 20,
+    phrasesRemedialPace: 30
   };
 
   const getLocal = (k) => {
@@ -1636,7 +1650,7 @@ async function _fetchClassTestSettingsUncached(classId = null) {
       if (!error && data && data.value) {
         const parsed = typeof data.value === 'string' ? JSON.parse(data.value) : data.value;
         const res = {
-          taskRepetitions: Math.max(1, parseInt(parsed.taskRepetitions, 10) || 7),
+          taskRepetitions: Math.max(1, parseInt(parsed.taskRepetitions, 10) || 3),
           taskMinScore: Math.min(100, Math.max(1, parseInt(parsed.taskMinScore, 10) || 60)),
           examMinScore: Math.min(100, Math.max(1, parseInt(parsed.examMinScore, 10) || 60)),
           taskQuestionOrder: parsed.taskQuestionOrder === 'sequential' ? 'sequential' : 'random',
@@ -1651,10 +1665,10 @@ async function _fetchClassTestSettingsUncached(classId = null) {
           phrasesTaskDur: parseInt(parsed.phrasesTaskDur, 10) || 4,
           wordsExamQuestions: parsed.wordsExamQuestions || '30',
           phrasesExamQuestions: parsed.phrasesExamQuestions || '10',
-          wordsExamAnswer: parsed.wordsExamAnswer || 'spoken',
+          wordsExamAnswer: parsed.wordsExamAnswer || 'selection',
           phrasesExamAnswer: parsed.phrasesExamAnswer || 'selection',
-          wordsExamPace: parseInt(parsed.wordsExamPace, 10) || 15,
-          phrasesExamPace: parseInt(parsed.phrasesExamPace, 10) || 20,
+          wordsExamPace: parseInt(parsed.wordsExamPace, 10) || 10,
+          phrasesExamPace: parseInt(parsed.phrasesExamPace, 10) || 15,
           wordsExamDur: parseInt(parsed.wordsExamDur, 10) || 30,
           phrasesExamDur: parseInt(parsed.phrasesExamDur, 10) || 10,
           remedialWindowMinutes: parseInt(parsed.remedialWindowMinutes, 10) || 1440,
@@ -1664,15 +1678,15 @@ async function _fetchClassTestSettingsUncached(classId = null) {
           remedialCooldownMinutes: Math.max(1, parseInt(parsed.remedialCooldownMinutes, 10) || 60),
           taskTabSwitchLimit: Math.max(0, parseInt(parsed.taskTabSwitchLimit, 10) || 0),
           examTabSwitchLimit: Math.max(0, parseInt(parsed.examTabSwitchLimit, 10) || 0),
-          examNoBacktrack: parsed.examNoBacktrack === true,
+          examNoBacktrack: parsed.examNoBacktrack !== false,
           remedialTabSwitchLimit: Math.max(0, parseInt(parsed.remedialTabSwitchLimit, 10) || 3),
           remedialNoBacktrack: parsed.remedialNoBacktrack !== false,
           wordsRemedialQuestions: parsed.wordsRemedialQuestions || 'ALL',
           phrasesRemedialQuestions: parsed.phrasesRemedialQuestions || 'ALL',
-          wordsRemedialAnswer: parsed.wordsRemedialAnswer || 'spoken',
-          phrasesRemedialAnswer: parsed.phrasesRemedialAnswer || 'spoken',
-          wordsRemedialPace: Math.max(1, parseInt(parsed.wordsRemedialPace, 10) || 5),
-          phrasesRemedialPace: Math.max(1, parseInt(parsed.phrasesRemedialPace, 10) || 10)
+          wordsRemedialAnswer: parsed.wordsRemedialAnswer || 'written',
+          phrasesRemedialAnswer: parsed.phrasesRemedialAnswer || 'written',
+          wordsRemedialPace: Math.max(1, parseInt(parsed.wordsRemedialPace, 10) || 20),
+          phrasesRemedialPace: Math.max(1, parseInt(parsed.phrasesRemedialPace, 10) || 30)
         };
         setLocal(`topscore_test_settings_${classId}`, JSON.stringify(res));
         return res;
@@ -1701,10 +1715,13 @@ async function _fetchClassTestSettingsUncached(classId = null) {
         const taskScore = sampleTask ? (sampleTask.minimum_required_score ?? sampleTask.payload?.minimum_required_score ?? sampleTask.payload?.min_score) : null;
         const examScore = sampleExam ? (sampleExam.minimum_required_score ?? sampleExam.payload?.minimum_required_score ?? sampleExam.payload?.min_score) : null;
 
+        const progDefaults = resolveProgramVocabDefaults(sampleTests[0]?.shell_code || '');
         const derived = {
-          taskRepetitions: Math.max(1, parseInt(sampleTask?.payload?.task_repetitions, 10) || 7),
-          taskMinScore: taskScore !== null && !isNaN(parseInt(taskScore, 10)) ? Math.min(100, Math.max(1, parseInt(taskScore, 10))) : 60,
-          examMinScore: examScore !== null && !isNaN(parseInt(examScore, 10)) ? Math.min(100, Math.max(1, parseInt(examScore, 10))) : 60,
+          ...defaultSettings,
+          ...progDefaults,
+          taskRepetitions: Math.max(1, parseInt(sampleTask?.payload?.task_repetitions, 10) || progDefaults.taskRepetitions),
+          taskMinScore: taskScore !== null && !isNaN(parseInt(taskScore, 10)) ? Math.min(100, Math.max(1, parseInt(taskScore, 10))) : progDefaults.taskMinScore,
+          examMinScore: examScore !== null && !isNaN(parseInt(examScore, 10)) ? Math.min(100, Math.max(1, parseInt(examScore, 10))) : progDefaults.examMinScore,
           taskQuestionOrder: (sampleTask?.question_order || sampleTask?.payload?.question_order) === 'sequential' ? 'sequential' : 'random',
           examQuestionOrder: (sampleExam?.question_order || sampleExam?.payload?.question_order) === 'sequential' ? 'sequential' : 'random'
         };
@@ -1778,10 +1795,10 @@ export async function saveClassTestSettings(classId, settings = {}, applyToExist
     phrasesTaskDur: parseInt(settings.phrasesTaskDur, 10) || existingSettings?.phrasesTaskDur || 4,
     wordsExamQuestions: settings.wordsExamQuestions || existingSettings?.wordsExamQuestions || '30',
     phrasesExamQuestions: settings.phrasesExamQuestions || existingSettings?.phrasesExamQuestions || '10',
-    wordsExamAnswer: settings.wordsExamAnswer || existingSettings?.wordsExamAnswer || 'spoken',
+    wordsExamAnswer: settings.wordsExamAnswer || existingSettings?.wordsExamAnswer || 'selection',
     phrasesExamAnswer: settings.phrasesExamAnswer || existingSettings?.phrasesExamAnswer || 'selection',
-    wordsExamPace: parseInt(settings.wordsExamPace, 10) || existingSettings?.wordsExamPace || 15,
-    phrasesExamPace: parseInt(settings.phrasesExamPace, 10) || existingSettings?.phrasesExamPace || 20,
+    wordsExamPace: parseInt(settings.wordsExamPace, 10) || existingSettings?.wordsExamPace || 10,
+    phrasesExamPace: parseInt(settings.phrasesExamPace, 10) || existingSettings?.phrasesExamPace || 15,
     wordsExamDur: parseInt(settings.wordsExamDur, 10) || existingSettings?.wordsExamDur || 30,
     phrasesExamDur: parseInt(settings.phrasesExamDur, 10) || existingSettings?.phrasesExamDur || 10,
     remedialWindowMinutes: parseInt(settings.remedialWindowMinutes, 10) || existingSettings?.remedialWindowMinutes || 1440,
@@ -1799,7 +1816,7 @@ export async function saveClassTestSettings(classId, settings = {}, applyToExist
       : (existingSettings?.examTabSwitchLimit != null ? Math.max(0, parseInt(existingSettings.examTabSwitchLimit, 10) || 0) : 0),
     examNoBacktrack: settings.examNoBacktrack !== undefined
       ? Boolean(settings.examNoBacktrack)
-      : (existingSettings?.examNoBacktrack !== undefined ? Boolean(existingSettings.examNoBacktrack) : false),
+      : (existingSettings?.examNoBacktrack !== undefined ? Boolean(existingSettings.examNoBacktrack) : true),
     remedialTabSwitchLimit: settings.remedialTabSwitchLimit != null
       ? Math.max(0, parseInt(settings.remedialTabSwitchLimit, 10) || 0)
       : (existingSettings?.remedialTabSwitchLimit != null ? Math.max(0, parseInt(existingSettings.remedialTabSwitchLimit, 10) || 0) : 3),
@@ -1808,10 +1825,10 @@ export async function saveClassTestSettings(classId, settings = {}, applyToExist
       : (existingSettings?.remedialNoBacktrack !== undefined ? Boolean(existingSettings.remedialNoBacktrack) : true),
     wordsRemedialQuestions: settings.wordsRemedialQuestions || existingSettings?.wordsRemedialQuestions || 'ALL',
     phrasesRemedialQuestions: settings.phrasesRemedialQuestions || existingSettings?.phrasesRemedialQuestions || 'ALL',
-    wordsRemedialAnswer: settings.wordsRemedialAnswer || existingSettings?.wordsRemedialAnswer || 'spoken',
-    phrasesRemedialAnswer: settings.phrasesRemedialAnswer || existingSettings?.phrasesRemedialAnswer || 'spoken',
-    wordsRemedialPace: Math.max(1, parseInt(settings.wordsRemedialPace, 10) || existingSettings?.wordsRemedialPace || 5),
-    phrasesRemedialPace: Math.max(1, parseInt(settings.phrasesRemedialPace, 10) || existingSettings?.phrasesRemedialPace || 10)
+    wordsRemedialAnswer: settings.wordsRemedialAnswer || existingSettings?.wordsRemedialAnswer || 'written',
+    phrasesRemedialAnswer: settings.phrasesRemedialAnswer || existingSettings?.phrasesRemedialAnswer || 'written',
+    wordsRemedialPace: Math.max(1, parseInt(settings.wordsRemedialPace, 10) || existingSettings?.wordsRemedialPace || 20),
+    phrasesRemedialPace: Math.max(1, parseInt(settings.phrasesRemedialPace, 10) || existingSettings?.phrasesRemedialPace || 30)
   };
   const payloadStr = JSON.stringify(cleanSettings);
 
@@ -3124,10 +3141,10 @@ export async function startTest(studentId, testId, section = '') {
             remedialCooldownMinutes: clsCfg.remedialCooldownMinutes || 60,
             remedialTabSwitchLimit: classTabSwitchLimit,
             remedialNoBacktrack: clsCfg.remedialNoBacktrack !== false,
-            wordsRemedialAnswer: clsCfg.wordsRemedialAnswer || 'spoken',
-            phrasesRemedialAnswer: clsCfg.phrasesRemedialAnswer || 'spoken',
-            wordsRemedialPace: clsCfg.wordsRemedialPace || 5,
-            phrasesRemedialPace: clsCfg.phrasesRemedialPace || 10
+            wordsRemedialAnswer: clsCfg.wordsRemedialAnswer || 'written',
+            phrasesRemedialAnswer: clsCfg.phrasesRemedialAnswer || 'written',
+            wordsRemedialPace: clsCfg.wordsRemedialPace || 20,
+            phrasesRemedialPace: clsCfg.phrasesRemedialPace || 30
           };
         } else {
           classTabSwitchLimit = isFormalExam
@@ -6766,8 +6783,7 @@ export function calculateAutoDurationMinutes(questionCount, answerType = 'spoken
   const isPhrase = String(category).toLowerCase() === 'phrases' || String(answerType).toLowerCase().includes('phrase');
   const ansType = String(answerType || '').toLowerCase();
 
-  // Uniform pacing for both Words and Phrases (15s written, 10s spoken/selection)
-  let rate = (ansType === 'written') ? 15 : 10;
+  let rate = getVocabDefaultPaceSeconds(ansType, isPhrase ? 'phrases' : 'words');
 
   if (customPace && Number(customPace) > 0) {
     rate = Number(customPace);

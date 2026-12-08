@@ -165,12 +165,13 @@ export async function renderClassMeetingsAttendance(container, context = {}) {
       </tr>
     `;
 
-    let subHeadersHtml = `<tr>
-      <th class="att-col-lvl col-sticky" title="${isCampClass ? 'Academic Step' : 'Academic Level'}">${isCampClass ? 'STEP' : 'LVL'}</th>
-      <th class="att-col-btc col-sticky" title="Cohort Batch" style="color:#38bdf8;">BTC</th>
-      <th class="att-col-nis col-sticky" title="Student Registration Number (NIS)">NIS</th>
-      <th class="att-col-name col-sticky super-hdr-divider" title="Student Full Name" style="text-align:center; color:#ffffff;">STUDENT NAME</th>
+    let subHeadersHtml = `<tr class="datagrid-sub-header-row">
+      <th rowspan="2" class="att-col-lvl col-sticky" title="${isCampClass ? 'Academic Step' : 'Academic Level'}">${isCampClass ? 'STEP' : 'LVL'}</th>
+      <th rowspan="2" class="att-col-btc col-sticky" title="Cohort Batch" style="color:#38bdf8;">BTC</th>
+      <th rowspan="2" class="att-col-nis col-sticky" title="Student Registration Number (NIS)">NIS</th>
+      <th rowspan="2" class="att-col-name col-sticky super-hdr-divider" title="Student Full Name" style="text-align:center; color:#ffffff;">STUDENT NAME</th>
     `;
+    let subSubHeadersHtml = `<tr class="datagrid-sub-sub-header-row">`;
     const scheduleDayLabels = ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'].slice(0, Math.max(1, cfg.weekDays));
     for (let m = 1; m <= cfg.totalMeetings; m++) {
       const isWeekEnd = (m % cfg.weekDays === 0) || (m === cfg.totalMeetings);
@@ -184,33 +185,38 @@ export async function renderClassMeetingsAttendance(container, context = {}) {
         const tmStr = d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', hour12: false });
         sessionTooltip = `Meeting ${m} (${dayLabel}) · ${sess.session_type || 'REGULAR'} Session · ${dtStr} ${tmStr}`;
       }
-      const dayHtml = isCurMeeting
-        ? `<span class="hdr-timestamp" id="hdr-time-m-${m}" style="color:#95ff00;font-weight:800;">${dayLabel}</span>`
-        : `<span class="hdr-timestamp" id="hdr-time-m-${m}" style="${sess ? 'color:var(--primary-tactical,#38bdf8);font-weight:700;' : 'opacity:0.75;'}">${dayLabel}</span>`;
+      const dayColorStyle = isCurMeeting
+        ? 'color:#95ff00;font-weight:800;'
+        : (sess ? 'color:var(--primary-tactical,#38bdf8);font-weight:700;' : 'color:#38bdf8;opacity:0.8;');
       const colW = cfg.totalMeetings >= 24 ? '30px' : '32px';
       const colMinW = cfg.totalMeetings >= 24 ? '28px' : '30px';
       const totW = cfg.totalMeetings >= 24 ? '32px' : '34px';
       subHeadersHtml += `
-        <th class="col-meeting-th" style="width:${colW}; min-width:${colMinW}; padding:1px 2px;${isCurMeeting ? ' background:rgba(56,189,248,0.16); box-shadow:inset 0 -2px 0 #95ff00;' : ''}" data-session-num="${m}" title="${escapeHtml(sessionTooltip)}">
+        <th class="col-meeting-th" style="width:${colW}; min-width:${colMinW}; padding:0 4px;${isCurMeeting ? ' background:rgba(56,189,248,0.16);' : ''}" data-session-num="${m}" title="${escapeHtml(sessionTooltip)}">
           <span class="hdr-meeting-num"${isCurMeeting ? ' style="color:#95ff00;"' : ''}>M${m}</span>
-          ${dayHtml}
+        </th>
+      `;
+      subSubHeadersHtml += `
+        <th class="col-meeting-day-th" style="width:${colW}; min-width:${colMinW}; padding:0 4px;${isCurMeeting ? ' background:rgba(56,189,248,0.16); box-shadow:inset 0 -2px 0 #95ff00;' : ''}" data-session-num="${m}" title="${escapeHtml(sessionTooltip)}">
+          <span class="hdr-timestamp" id="hdr-time-m-${m}" style="${dayColorStyle}">${dayLabel}</span>
         </th>
       `;
       if (isWeekEnd) {
         const weekNum = Math.ceil(m / cfg.weekDays);
         subHeadersHtml += `
-          <th class="col-meeting-th col-week-end col-subhdr-total super-hdr-divider" style="width:${totW}; min-width:${totW}; padding:1px 2px; color:#38bdf8;" title="Week ${weekNum} Total Attendance">TOT</th>
+          <th rowspan="2" class="col-meeting-th col-week-end col-subhdr-total super-hdr-divider" style="width:${totW}; min-width:${totW}; padding:0 4px; color:#38bdf8;" title="Week ${weekNum} Total Attendance">TOT</th>
         `;
       }
     }
 
     subHeadersHtml += `
-      <th style="width:30px; min-width:28px; text-align:center; color:var(--grade-a, #00c000); background:var(--admin-header-bg, #1e293b);" title="Present">P</th>
-      <th style="width:30px; min-width:28px; text-align:center; color:var(--primary-tactical, #38bdf8); background:var(--admin-header-bg, #1e293b);" title="Excused">E</th>
-      <th style="width:30px; min-width:28px; text-align:center; color:var(--grade-c, #ffff00); background:var(--admin-header-bg, #1e293b);" title="Sick">S</th>
-      <th style="width:30px; min-width:28px; text-align:center; color:var(--grade-e, #ff0000); background:var(--admin-header-bg, #1e293b);" title="Absent">A</th>
-      <th style="width:46px; min-width:44px; text-align:center; color:#ffffff; background:var(--admin-header-bg, #1e293b);" title="Attendance Rate">RATE</th>
+      <th rowspan="2" style="width:30px; min-width:28px; text-align:center; color:var(--grade-a, #00c000); background:var(--admin-header-bg, #1e293b);" title="Present">P</th>
+      <th rowspan="2" style="width:30px; min-width:28px; text-align:center; color:var(--primary-tactical, #38bdf8); background:var(--admin-header-bg, #1e293b);" title="Excused">E</th>
+      <th rowspan="2" style="width:30px; min-width:28px; text-align:center; color:var(--grade-c, #ffff00); background:var(--admin-header-bg, #1e293b);" title="Sick">S</th>
+      <th rowspan="2" style="width:30px; min-width:28px; text-align:center; color:var(--grade-e, #ff0000); background:var(--admin-header-bg, #1e293b);" title="Absent">A</th>
+      <th rowspan="2" style="width:46px; min-width:44px; text-align:center; color:#ffffff; background:var(--admin-header-bg, #1e293b);" title="Attendance Rate">RATE</th>
     </tr>`;
+    subSubHeadersHtml += `</tr>`;
 
     // 4. Build Table Rows
     let rowsHtml = '';
@@ -365,6 +371,7 @@ export async function renderClassMeetingsAttendance(container, context = {}) {
             <thead class="datagrid-thead has-super-headers">
               ${superHeadersHtml}
               ${subHeadersHtml}
+              ${subSubHeadersHtml}
             </thead>
             <tbody>
               ${rowsHtml}

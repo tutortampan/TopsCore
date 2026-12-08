@@ -265,11 +265,6 @@ function buildMatrixHtml(vocabClasses, activeClassId, isAllUnlocked = false, fil
       { value: 'sequential', label: 'Sequential' }
     ];
 
-    const backtrackOptions = [
-      { value: 'false', label: 'Allowed' },
-      { value: 'true', label: 'Locked' }
-    ];
-
     const rowBg = isThisActive ? 'background:rgba(56,189,248,0.04);' : 'opacity:0.85;';
     const tdBase = 'padding:0 8px; height:30px; vertical-align:middle; white-space:nowrap; overflow:visible !important; text-overflow:clip !important;';
 
@@ -285,7 +280,6 @@ function buildMatrixHtml(vocabClasses, activeClassId, isAllUnlocked = false, fil
         <td class="super-hdr-divider" style="${tdBase} text-align:center;">${makeInput('taskRepetitions', taskReps, 'number', '55px', '', 'min="1" max="7"')}</td>
         <td style="${tdBase}">${makeSelect('wordsTaskAnswer', s.wordsTaskAnswer || 'spoken', answerModeOptions, '190px')}</td>
         <td style="${tdBase} text-align:center;">${makeSelect('taskQuestionOrder', s.taskQuestionOrder || 'random', orderOptions, '95px')}</td>
-        <td style="${tdBase} text-align:center;"><span style="color:#64748b; font-size:12px; font-weight:700;">Allowed</span></td>
         <td style="${tdBase} text-align:center;">${makeInput('wordsTaskPace', s.wordsTaskPace || 10, 'number', '50px', 's', 'min="5" max="60"')}</td>
         <td style="${tdBase} text-align:center;"><span style="color:#95ff00; font-size:12px; font-weight:700; white-space:nowrap;">${formatDurationPreview(c.taskWordsCounts, s.wordsTaskPace || 10, Boolean(s.wordsTaskQuestionsCustom), s.wordsTaskQuestions)}</span></td>
         <td class="super-hdr-divider" style="${tdBase} text-align:center;">${makeInput('taskMinScore', s.taskMinScore || 70, 'number', '50px', '%', 'min="1" max="100"')}</td>
@@ -307,7 +301,6 @@ function buildMatrixHtml(vocabClasses, activeClassId, isAllUnlocked = false, fil
           <td class="super-hdr-divider" style="${tdBase} text-align:center;">${makeInput('taskRepetitions', taskReps, 'number', '55px', '', 'min="1" max="7"')}</td>
           <td style="${tdBase}">${makeSelect('phrasesTaskAnswer', s.phrasesTaskAnswer || 'spoken', answerModeOptions, '190px')}</td>
           <td style="${tdBase} text-align:center;">${makeSelect('taskQuestionOrder', s.taskQuestionOrder || 'random', orderOptions, '95px')}</td>
-          <td style="${tdBase} text-align:center;"><span style="color:#64748b; font-size:12px; font-weight:700;">Allowed</span></td>
           <td style="${tdBase} text-align:center;">${makeInput('phrasesTaskPace', s.phrasesTaskPace || 20, 'number', '50px', 's', 'min="5" max="60"')}</td>
           <td style="${tdBase} text-align:center;"><span style="color:#FF8C00; font-size:12px; font-weight:700; white-space:nowrap;">${formatDurationPreview(c.taskPhrasesCounts, s.phrasesTaskPace || 20, Boolean(s.phrasesTaskQuestionsCustom), s.phrasesTaskQuestions)}</span></td>
           <td class="super-hdr-divider" style="${tdBase} text-align:center;">${makeInput('taskMinScore', s.taskMinScore || 70, 'number', '50px', '%', 'min="1" max="100"')}</td>
@@ -329,7 +322,6 @@ function buildMatrixHtml(vocabClasses, activeClassId, isAllUnlocked = false, fil
         <td class="super-hdr-divider" style="${tdBase} text-align:center;"><span style="color:#64748b; font-size:12px; font-weight:700;">1x (Final)</span></td>
         <td style="${tdBase}">${makeSelect('wordsExamAnswer', s.wordsExamAnswer || 'spoken', answerModeOptions, '190px')}</td>
         <td style="${tdBase} text-align:center;">${makeSelect('examQuestionOrder', s.examQuestionOrder || 'random', orderOptions, '95px')}</td>
-        <td style="${tdBase} text-align:center;">${makeSelect('examNoBacktrack', s.examNoBacktrack === true ? 'true' : 'false', backtrackOptions, '90px')}</td>
         <td style="${tdBase} text-align:center;">${makeInput('wordsExamPace', s.wordsExamPace || 10, 'number', '50px', 's', 'min="5" max="60"')}</td>
         <td style="${tdBase} text-align:center;"><span style="color:#ff2d87; font-size:12px; font-weight:700; white-space:nowrap;">${formatDurationPreview(c.examWordsCounts, s.wordsExamPace || 10, Boolean(s.wordsExamQuestionsCustom), s.wordsExamQuestions)}</span></td>
         <td class="super-hdr-divider" style="${tdBase} text-align:center;">${makeInput('examMinScore', s.examMinScore || 60, 'number', '50px', '%', 'min="1" max="100"')}</td>
@@ -351,7 +343,6 @@ function buildMatrixHtml(vocabClasses, activeClassId, isAllUnlocked = false, fil
           <td class="super-hdr-divider" style="${tdBase} text-align:center;"><span style="color:#64748b; font-size:12px; font-weight:700;">1x (Final)</span></td>
           <td style="${tdBase}">${makeSelect('phrasesExamAnswer', s.phrasesExamAnswer || 'selection', answerModeOptions, '190px')}</td>
           <td style="${tdBase} text-align:center;">${makeSelect('examQuestionOrder', s.examQuestionOrder || 'random', orderOptions, '95px')}</td>
-          <td style="${tdBase} text-align:center;">${makeSelect('examNoBacktrack', s.examNoBacktrack === true ? 'true' : 'false', backtrackOptions, '90px')}</td>
           <td style="${tdBase} text-align:center;">${makeInput('phrasesExamPace', s.phrasesExamPace || 10, 'number', '50px', 's', 'min="5" max="60"')}</td>
           <td style="${tdBase} text-align:center;"><span style="color:#FF8C00; font-size:12px; font-weight:700; white-space:nowrap;">${formatDurationPreview(c.examPhrasesCounts, s.phrasesExamPace || 10, Boolean(s.phrasesExamQuestionsCustom), s.phrasesExamQuestions)}</span></td>
           <td class="super-hdr-divider" style="${tdBase} text-align:center;">${makeInput('examMinScore', s.examMinScore || 60, 'number', '50px', '%', 'min="1" max="100"')}</td>
@@ -374,7 +365,6 @@ function buildMatrixHtml(vocabClasses, activeClassId, isAllUnlocked = false, fil
         <td class="super-hdr-divider" style="${tdBase} text-align:center;"><span style="color:#facc15; font-size:12px; font-weight:700;">${s.remedialMaxFails || 3}x / ${s.remedialCooldownMinutes || 60}m</span></td>
         <td style="${tdBase}">${makeSelect('wordsRemedialAnswer', s.wordsRemedialAnswer || 'spoken', answerModeOptions, '190px')}</td>
         <td style="${tdBase} text-align:center;">${makeSelect('examQuestionOrder', s.examQuestionOrder || 'random', orderOptions, '95px')}</td>
-        <td style="${tdBase} text-align:center;">${makeSelect('remedialNoBacktrack', s.remedialNoBacktrack !== false ? 'true' : 'false', backtrackOptions, '90px')}</td>
         <td style="${tdBase} text-align:center;">${makeInput('wordsRemedialPace', s.wordsRemedialPace || 5, 'number', '50px', 's', 'min="1" max="60"')}</td>
         <td style="${tdBase} text-align:center;"><span style="color:#facc15; font-size:12px; font-weight:700;">${remWinHrs}h win</span></td>
         <td class="super-hdr-divider" style="${tdBase} text-align:center;">${makeInput('examMinScore', s.examMinScore || 60, 'number', '50px', '%', 'min="1" max="100"')}</td>
@@ -396,7 +386,6 @@ function buildMatrixHtml(vocabClasses, activeClassId, isAllUnlocked = false, fil
           <td class="super-hdr-divider" style="${tdBase} text-align:center;"><span style="color:#facc15; font-size:12px; font-weight:700;">${s.remedialMaxFails || 3}x / ${s.remedialCooldownMinutes || 60}m</span></td>
           <td style="${tdBase}">${makeSelect('phrasesRemedialAnswer', s.phrasesRemedialAnswer || 'spoken', answerModeOptions, '190px')}</td>
           <td style="${tdBase} text-align:center;">${makeSelect('examQuestionOrder', s.examQuestionOrder || 'random', orderOptions, '95px')}</td>
-          <td style="${tdBase} text-align:center;">${makeSelect('remedialNoBacktrack', s.remedialNoBacktrack !== false ? 'true' : 'false', backtrackOptions, '90px')}</td>
           <td style="${tdBase} text-align:center;">${makeInput('phrasesRemedialPace', s.phrasesRemedialPace || 10, 'number', '50px', 's', 'min="1" max="60"')}</td>
           <td style="${tdBase} text-align:center;"><span style="color:#facc15; font-size:12px; font-weight:700;">${remWinHrs}h win</span></td>
           <td class="super-hdr-divider" style="${tdBase} text-align:center;">${makeInput('examMinScore', s.examMinScore || 60, 'number', '50px', '%', 'min="1" max="100"')}</td>
@@ -432,12 +421,12 @@ function buildMatrixHtml(vocabClasses, activeClassId, isAllUnlocked = false, fil
           box-sizing: border-box !important;
         }
       </style>
-      <table class="table vocab-matrix-table datagrid-table" style="min-width:100%; width:max-content; border-collapse:collapse; font-size:12px; white-space:nowrap;">
+      <table class="table vocab-matrix-table datagrid-table" style="min-width:100%; width:max-content; table-layout:auto !important; border-collapse:collapse; font-size:12px; white-space:nowrap;">
         <thead class="datagrid-thead has-super-headers" style="position:sticky; top:0; z-index:10; background:var(--admin-header-bg, #1e293b);">
           <tr class="datagrid-super-header-row" style="height:30px;">
             <th colspan="4" class="super-hdr super-hdr-divider" style="text-align:center; font-weight:800; color:#38bdf8; font-size:12px; text-transform:uppercase;">CURRICULUM IDENTITY</th>
             <th colspan="3" class="super-hdr super-hdr-divider" style="text-align:center; font-weight:800; color:#95ff00; font-size:12px; text-transform:uppercase;">TEST STRUCTURE</th>
-            <th colspan="6" class="super-hdr super-hdr-divider" style="text-align:center; font-weight:800; color:var(--grade-star, #a855f7); font-size:12px; text-transform:uppercase;">RULES &amp; TIMING</th>
+            <th colspan="5" class="super-hdr super-hdr-divider" style="text-align:center; font-weight:800; color:var(--grade-star, #a855f7); font-size:12px; text-transform:uppercase;">RULES &amp; TIMING</th>
             <th colspan="1" class="super-hdr super-hdr-divider" style="text-align:center; font-weight:800; color:#a5b4fc; font-size:12px; text-transform:uppercase;">CONTENT</th>
             <th colspan="1" class="super-hdr" style="text-align:center; font-weight:800; color:#38bdf8; font-size:12px; text-transform:uppercase;">GOVERNANCE</th>
           </tr>
@@ -451,7 +440,6 @@ function buildMatrixHtml(vocabClasses, activeClassId, isAllUnlocked = false, fil
             <th class="super-hdr-divider" style="width:100px; min-width:100px; padding:0 8px; text-align:center; color:#95ff00; font-size:12px; text-transform:uppercase; letter-spacing:0.04em;">REPETITIONS</th>
             <th style="width:225px; min-width:225px; padding:0 10px; text-align:left; color:var(--grade-star, #a855f7); font-size:12px; text-transform:uppercase; letter-spacing:0.04em;">MODULE</th>
             <th style="width:110px; min-width:110px; padding:0 8px; text-align:center; color:var(--grade-star, #a855f7); font-size:12px; text-transform:uppercase; letter-spacing:0.04em;">ORDER</th>
-            <th style="width:95px; min-width:95px; padding:0 8px; text-align:center; color:var(--grade-star, #a855f7); font-size:12px; text-transform:uppercase; letter-spacing:0.04em;">BACKTRACK</th>
             <th style="width:110px; min-width:110px; padding:0 8px; text-align:center; color:var(--grade-star, #a855f7); font-size:12px; text-transform:uppercase; letter-spacing:0.04em;">DUR / QUESTION</th>
             <th style="width:215px; min-width:215px; padding:0 10px; text-align:center; color:var(--grade-star, #a855f7); font-size:12px; text-transform:uppercase; letter-spacing:0.04em;">DURATION</th>
             <th class="super-hdr-divider" style="width:85px; min-width:85px; padding:0 6px; text-align:center; color:var(--grade-star, #a855f7); font-size:12px; text-transform:uppercase; letter-spacing:0.04em;">PASS RATE</th>
@@ -486,8 +474,8 @@ function readMatrixInputs(rootEl, classId) {
     examMinScore: Math.min(100, Math.max(1, parseInt(values.examMinScore, 10) || 60)),
     taskQuestionOrder: values.taskQuestionOrder === 'sequential' ? 'sequential' : 'random',
     examQuestionOrder: values.examQuestionOrder === 'sequential' ? 'sequential' : 'random',
-    examNoBacktrack: values.examNoBacktrack === 'true',
-    remedialNoBacktrack: values.remedialNoBacktrack !== 'false',
+    examNoBacktrack: true,
+    remedialNoBacktrack: true,
     wordsTaskQuestions: String(values.wordsTaskQuestions || 'ALL').toUpperCase() === 'ALL' ? 'ALL' : (values.wordsTaskQuestions || 'ALL'),
     wordsTaskQuestionsCustom: Boolean(values.wordsTaskQuestions && String(values.wordsTaskQuestions).toUpperCase() !== 'ALL'),
     phrasesTaskQuestions: String(values.phrasesTaskQuestions || 'ALL').toUpperCase() === 'ALL' ? 'ALL' : (values.phrasesTaskQuestions || 'ALL'),
@@ -940,8 +928,8 @@ export async function openVocabularySystemModal(options = {}) {
             </div>
             <div class="wiz-card-body" style="padding:10px; display:flex; flex-direction:column; gap:10px; flex:1;">
 
-            <!-- Top Controls Grid: Reps, Pass Score, Order, Tab Limit, Backtrack (Single Row) -->
-            <div class="wiz-subpanel" style="display:grid; grid-template-columns:repeat(5, minmax(0, 1fr)); gap:6px; background:rgba(0,0,0,0.25); border-radius:6px; padding:8px; box-sizing:border-box;">
+            <!-- Top Controls Grid: Reps, Pass Score, Order, Tab Limit (Single Row) -->
+            <div class="wiz-subpanel" style="display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:6px; background:rgba(0,0,0,0.25); border-radius:6px; padding:8px; box-sizing:border-box;">
               <!-- Repetitions Target (Editable Dropdown) -->
               <div>
                 <label style="display:block; font-size:12px; font-weight:700; color:var(--admin-text-main, #cbd5e1); margin-bottom:4px; text-transform:uppercase; white-space:nowrap;">Reps</label>
@@ -1063,8 +1051,8 @@ export async function openVocabularySystemModal(options = {}) {
             </div>
             <div class="wiz-card-body" style="padding:10px; display:flex; flex-direction:column; gap:10px; flex:1;">
 
-            <!-- Top Controls Grid: Reps, Pass Score, Order, Tab Limit, Backtrack (Single Row) -->
-            <div class="wiz-subpanel" style="display:grid; grid-template-columns:repeat(5, minmax(0, 1fr)); gap:6px; background:rgba(0,0,0,0.25); border-radius:6px; padding:8px; box-sizing:border-box;">
+            <!-- Top Controls Grid: Reps, Pass Score, Order, Tab Limit (Single Row) -->
+            <div class="wiz-subpanel" style="display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:6px; background:rgba(0,0,0,0.25); border-radius:6px; padding:8px; box-sizing:border-box;">
               <!-- Repetitions (Fixed 1x) -->
               <div>
                 <label style="display:block; font-size:12px; font-weight:700; color:var(--admin-text-main, #cbd5e1); margin-bottom:4px; text-transform:uppercase; white-space:nowrap;">Reps</label>
@@ -1099,15 +1087,6 @@ export async function openVocabularySystemModal(options = {}) {
                   <input type="number" id="wiz-exam-tab-limit" value="${s.examTabSwitchLimit ?? 0}" min="0" max="10" style="width:100%; border:none; background:transparent; color:#ffffff; font-size:12px; font-weight:800; text-align:center; padding:0;" title="Tab-switch limit (0 = Off)" />
                   <span style="font-size:12px; font-weight:700; color:#ff2d87;">x</span>
                 </div>
-              </div>
-
-              <!-- Backtrack -->
-              <div>
-                <label style="display:block; font-size:12px; font-weight:700; color:var(--admin-text-main, #cbd5e1); margin-bottom:4px; text-transform:uppercase; white-space:nowrap;">Backtrack</label>
-                <select id="wiz-exam-no-backtrack" style="height:30px; width:100%; font-size:12px; font-weight:700; background:var(--admin-surface-subtle, #0d1424); border:1px solid rgba(255,45,135,0.4); border-radius:4px; color:#ffffff; padding:0 6px;">
-                  <option value="false" ${s.examNoBacktrack !== true ? 'selected' : ''}>Allowed</option>
-                  <option value="true" ${s.examNoBacktrack === true ? 'selected' : ''}>Locked</option>
-                </select>
               </div>
             </div>
 
@@ -1203,8 +1182,8 @@ export async function openVocabularySystemModal(options = {}) {
             </div>
             <div class="wiz-card-body" style="padding:10px; display:flex; flex-direction:column; gap:10px; flex:1;">
 
-            <!-- Top Controls Grid: Open Window, Max Fails, Cooldown, Tab Limit, Backtrack (Single Compact Row) -->
-            <div class="wiz-subpanel" style="display:grid; grid-template-columns:repeat(5, minmax(0, 1fr)); gap:6px; background:rgba(0,0,0,0.25); border-radius:6px; padding:8px; box-sizing:border-box;">
+            <!-- Top Controls Grid: Open Window, Max Fails, Cooldown, Tab Limit (Single Compact Row) -->
+            <div class="wiz-subpanel" style="display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:6px; background:rgba(0,0,0,0.25); border-radius:6px; padding:8px; box-sizing:border-box;">
               <div>
                 <label style="display:block; font-size:12px; font-weight:700; color:var(--admin-text-muted, #94a3b8); text-transform:uppercase; margin-bottom:4px; white-space:nowrap;">Window</label>
                 <div style="display:inline-flex; align-items:center; background:var(--admin-surface-subtle, #0d1424); border:1px solid rgba(250,204,21,0.45); border-radius:4px; padding:0 6px; height:30px; width:100%; box-sizing:border-box;">
@@ -1232,13 +1211,6 @@ export async function openVocabularySystemModal(options = {}) {
                     <input type="number" id="wiz-rem-tab-limit" value="${remTabLimit}" min="1" max="10" style="width:100%; border:none; background:transparent; color:#ffffff; font-size:12px; font-weight:800; text-align:center; padding:0;" />
                     <span style="font-size:12px; font-weight:700; color:#facc15;">x</span>
                   </div>
-                </div>
-                <div>
-                  <label style="display:block; font-size:12px; font-weight:700; color:var(--admin-text-muted, #94a3b8); text-transform:uppercase; margin-bottom:4px; white-space:nowrap;">Backtrack</label>
-                  <select id="wiz-rem-no-backtrack" style="height:30px; width:100%; font-size:12px; font-weight:700; background:var(--admin-surface-subtle, #0d1424); border:1px solid rgba(250,204,21,0.35); border-radius:4px; color:#ffffff; padding:0 6px;">
-                    <option value="true" ${remNoBacktrack ? 'selected' : ''}>Locked</option>
-                    <option value="false" ${!remNoBacktrack ? 'selected' : ''}>Allowed</option>
-                  </select>
                 </div>
             </div>
 
@@ -1659,14 +1631,14 @@ export async function openVocabularySystemModal(options = {}) {
         phrasesExamDur,
         taskTabSwitchLimit: Math.max(0, getInt('#wiz-task-tab-limit', 0)),
         examTabSwitchLimit: Math.max(0, getInt('#wiz-exam-tab-limit', 0)),
-        examNoBacktrack: getVal('#wiz-exam-no-backtrack', 'false') === 'true',
+        examNoBacktrack: true,
         remedialWindowMinutes: Math.max(1, getInt('#wiz-rem-window-hours', 24)) * 60,
         remedialMinScore: Math.min(100, Math.max(1, getInt('#wiz-exam-min-score', 60))),
         remedialQuestionOrder: getVal('#wiz-exam-order', 'random') === 'sequential' ? 'sequential' : 'random',
         remedialMaxFails: Math.max(1, getInt('#wiz-rem-max-fails', 3)),
         remedialCooldownMinutes: Math.max(1, getInt('#wiz-rem-cooldown-mins', 60)),
         remedialTabSwitchLimit: Math.max(1, getInt('#wiz-rem-tab-limit', 3)),
-        remedialNoBacktrack: getVal('#wiz-rem-no-backtrack', 'true') !== 'false',
+        remedialNoBacktrack: true,
         wordsRemedialAnswer: getVal('#wiz-words-rem-answer', 'spoken'),
         phrasesRemedialAnswer: getVal('#wiz-phrases-rem-answer', 'spoken'),
         wordsRemedialPace: Math.max(1, getInt('#wiz-words-rem-pace', 5)),
@@ -1901,7 +1873,7 @@ export async function openVocabularySystemModal(options = {}) {
       });
 
       // 6. Live Input & Select Listeners
-      overlay.querySelectorAll('#wiz-task-reps, #wiz-task-min-score, #wiz-task-tab-limit, #wiz-words-task-questions, #wiz-words-task-answer, #wiz-words-task-pace, #wiz-phrases-task-questions, #wiz-phrases-task-answer, #wiz-phrases-task-pace, #wiz-exam-min-score, #wiz-exam-tab-limit, #wiz-exam-no-backtrack, #wiz-words-exam-questions, #wiz-words-exam-answer, #wiz-words-exam-pace, #wiz-phrases-exam-questions, #wiz-phrases-exam-answer, #wiz-phrases-exam-pace, #wiz-rem-window-hours, #wiz-rem-max-fails, #wiz-rem-cooldown-mins, #wiz-rem-tab-limit, #wiz-rem-no-backtrack, #wiz-words-rem-answer, #wiz-words-rem-pace, #wiz-phrases-rem-answer, #wiz-phrases-rem-pace').forEach(el => {
+      overlay.querySelectorAll('#wiz-task-reps, #wiz-task-min-score, #wiz-task-tab-limit, #wiz-words-task-questions, #wiz-words-task-answer, #wiz-words-task-pace, #wiz-phrases-task-questions, #wiz-phrases-task-answer, #wiz-phrases-task-pace, #wiz-exam-min-score, #wiz-exam-tab-limit, #wiz-words-exam-questions, #wiz-words-exam-answer, #wiz-words-exam-pace, #wiz-phrases-exam-questions, #wiz-phrases-exam-answer, #wiz-phrases-exam-pace, #wiz-rem-window-hours, #wiz-rem-max-fails, #wiz-rem-cooldown-mins, #wiz-rem-tab-limit, #wiz-words-rem-answer, #wiz-words-rem-pace, #wiz-phrases-rem-answer, #wiz-phrases-rem-pace').forEach(el => {
         el.addEventListener('input', syncWizardValuesToSettings);
         el.addEventListener('change', syncWizardValuesToSettings);
       });

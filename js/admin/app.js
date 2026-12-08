@@ -1787,7 +1787,8 @@ if (typeof window !== 'undefined') {
 
         const classStudents = (allStudents || []).filter(s => {
           if (s.deleted_at) return false;
-          if (s.is_active === false || (s.program_status || '').toUpperCase() === 'INACTIVE') return false;
+          const stuStatus = (s.program_status || '').toUpperCase();
+          if (s.is_active === false || stuStatus === 'INACTIVE' || stuStatus === 'ALUMNI' || stuStatus === 'COMPLETED' || stuStatus === 'GRADUATED') return false;
 
           const batchObj = (allBatches || []).find(b => b.id === s.batch_id);
           const batchProgId = batchObj?.program_id;
@@ -2000,7 +2001,17 @@ if (typeof window !== 'undefined') {
             wordsAnswerType: (isVocab && wordsCount > 0) ? formatAnswerType(rawWordsAns, isVocab && _isDyn) : '—',
             phrasesAnswerType: (isVocab && phrasesCount > 0) ? formatAnswerType(rawPhrasesAns, isVocab && _isDyn) : '—',
             questionOrder: (String(r?.question_order || r?.payload?.question_order || 'random').toLowerCase() === 'sequential') ? 'Seq' : 'Random',
-            backtrackLocked: isExamTest ? Boolean(r?.payload?.no_backtrack ?? parsedClassSettings?.examNoBacktrack) : false,
+            remMode: isExamTest ? (() => {
+              const wM = formatAnswerType(parsedClassSettings?.wordsRemedialAnswer || 'written', isVocab && _isDyn);
+              const pM = formatAnswerType(parsedClassSettings?.phrasesRemedialAnswer || 'written', isVocab && _isDyn);
+              return (phrasesCount > 0 && wM !== pM) ? `${wM} / ${pM}` : wM;
+            })() : '—',
+            remPace: isExamTest ? (() => {
+              const wP = Number(parsedClassSettings?.wordsRemedialPace || 20);
+              const pP = Number(parsedClassSettings?.phrasesRemedialPace || 30);
+              return phrasesCount > 0 ? `${wP}s / ${pP}s` : `${wP} s`;
+            })() : '—',
+            remPass: isExamTest ? `${parsedClassSettings?.remedialMinScore || 60}%` : '—',
             TestCategory,
             repetitions,
             isVocab,
@@ -2065,6 +2076,7 @@ if (typeof window !== 'undefined') {
         const targetReps = Math.max(1, Number(classTestSettings?.taskRepetitions) || 7);
         // Per-component repetition target (Words or Phrases individually — dynamic from class settings)
         const compTargetReps = (targetReps >= 14) ? Math.round(targetReps / 2) : targetReps;
+        window._classHubCompTargetReps = compTargetReps;
         const taskMinScore = Number(classTestSettings?.taskMinScore) || 60;
         const examMinScore = Number(classTestSettings?.examMinScore) || 60;
 
@@ -2527,7 +2539,8 @@ if (typeof window !== 'undefined') {
 
         const activeBatchStudents = classStudents.filter(s => {
           const b = batchMap[s.batch_id];
-          return (b ? b.is_active !== false : true) && s.is_active !== false && (s.program_status || '').toUpperCase() !== 'INACTIVE';
+          const stuStatus = (s.program_status || '').toUpperCase();
+          return (b ? b.is_active !== false : true) && s.is_active !== false && stuStatus !== 'INACTIVE' && stuStatus !== 'ALUMNI' && stuStatus !== 'COMPLETED' && stuStatus !== 'GRADUATED';
         });
 
         const taskTests = classTests.filter(a => a.test_type === 'quiz' || a.category === 'QUIZ' || a.category === 'TASK' || a.test_type === 'VOCAB_TASK' || a.test_type === 'PHRASE_TASK' || (a.test_subtype && a.test_subtype.includes('QUIZ')) || (a.test_subtype && a.test_subtype.includes('TASK')) || /\b(QUIZ|TASK)\b/i.test(a.title || ''));
@@ -2676,7 +2689,7 @@ if (typeof window !== 'undefined') {
             const navBtnBase = 'height: 30px !important; min-height: 30px !important; max-height: 30px !important; line-height: 30px !important; box-sizing: border-box !important; padding: 0 6px !important; font-size: 12px !important; font-weight: 700 !important; font-family: var(--fm-font-sans, Inter, sans-serif) !important; border-radius: 4px !important; cursor: pointer !important; display: inline-flex !important; align-items: center !important; justify-content: center !important; text-transform: uppercase !important; letter-spacing: 0.03em !important; white-space: nowrap !important; transition: all 0.15s ease !important; width: 95px !important; min-width: 95px !important; max-width: 95px !important;';
 
             let navButtonsHtml = '';
-            if (isThemeOverview || isStorytellingClass) {
+            if (isThemeOverview || isStorytellingClass || (Number(window._classHubCompTargetReps) || 3) <= 3) {
               // Master Overview (or Storytelling where all topics fit in each Theme Overview): 5 Equal-Width Buttons (OVERVIEW + THEME A..D)
               const ovBtnStyle = isThemeOverview
                 ? `${navBtnBase} background: #38bdf8 !important; border: 1px solid #38bdf8 !important; color: #090d16 !important; box-shadow: 0 0 10px rgba(56,189,248,0.45) !important;`
@@ -2717,33 +2730,43 @@ if (typeof window !== 'undefined') {
               const backBtnStyle = `${navBtnBase} background: transparent !important; border: 1px solid #38bdf8 !important; color: #38bdf8 !important;`;
               const backBtnHtml = `<button type="button" class="btn btn-sm btn-subpanel-nav" onclick="window.switchClassAttendanceTheme('ALL')" style="${backBtnStyle}" title="Return to Master Overview (All Themes)">← ALL</button>`;
 
-              // 2. Theme Topics Overview
-              const themeOvStyle = isTopicAllActive
-                ? `${navBtnBase} background: ${colCfg.bg} !important; border: 1px solid ${colCfg.border} !important; color: ${colCfg.text} !important; box-shadow: 0 0 10px ${colCfg.glow} !important;`
-                : `${navBtnBase} background: transparent !important; border: 1px solid ${colCfg.border} !important; color: ${colCfg.border} !important;`;
-              const themeOvBtnHtml = `<button type="button" class="btn btn-sm btn-subpanel-nav btn-subpanel-topic ${isTopicAllActive ? 'active' : ''}" onclick="window.switchClassAttendanceTopic('ALL')" style="${themeOvStyle}" title="Theme ${currentTheme} Topics Overview">OVERVIEW</button>`;
+              const isUnifiedThemeTable = (Number(window._classHubCompTargetReps) || 3) <= 3;
 
-              // 3. Individual Topic Buttons (e.g. A1, A2, A3, A4)
-              const topicBtnsHtml = tCodes.map(topCode => {
-                const isTopActive = !isTopicAllActive && currentTopic.toUpperCase() === topCode.toUpperCase();
-                const topName = topicNames[topCode.toUpperCase()] || topicNames[topCode] || '';
-                const displayCode = topCode.toUpperCase().startsWith(currentTheme) ? topCode.toUpperCase() : `${currentTheme}${topCode.toUpperCase()}`;
-                const label = `TOPIC ${displayCode}`;
-
-                const topBtnStyle = isTopActive
+              if (isUnifiedThemeTable) {
+                navButtonsHtml = `
+                  <div class="attendance-topic-subpanel-group" style="display:inline-flex; align-items:center; gap:8px;">
+                    ${backBtnHtml}
+                  </div>
+                `;
+              } else {
+                // 2. Theme Topics Overview (Legacy 7x7 mode)
+                const themeOvStyle = isTopicAllActive
                   ? `${navBtnBase} background: ${colCfg.bg} !important; border: 1px solid ${colCfg.border} !important; color: ${colCfg.text} !important; box-shadow: 0 0 10px ${colCfg.glow} !important;`
                   : `${navBtnBase} background: transparent !important; border: 1px solid ${colCfg.border} !important; color: ${colCfg.border} !important;`;
+                const themeOvBtnHtml = `<button type="button" class="btn btn-sm btn-subpanel-nav btn-subpanel-topic ${isTopicAllActive ? 'active' : ''}" onclick="window.switchClassAttendanceTopic('ALL')" style="${themeOvStyle}" title="Theme ${currentTheme} Topics Overview">OVERVIEW</button>`;
 
-                return `<button type="button" class="btn btn-sm btn-subpanel-nav btn-subpanel-topic ${isTopActive ? 'active' : ''}" onclick="window.switchClassAttendanceTopic('${topCode}')" style="${topBtnStyle}" title="${label}: ${topName} (Inspect 7x7 Words &amp; Phrases)">${label}</button>`;
-              }).join('');
+                // 3. Individual Topic Buttons (e.g. A1, A2, A3, A4)
+                const topicBtnsHtml = tCodes.map(topCode => {
+                  const isTopActive = !isTopicAllActive && currentTopic.toUpperCase() === topCode.toUpperCase();
+                  const topName = topicNames[topCode.toUpperCase()] || topicNames[topCode] || '';
+                  const displayCode = topCode.toUpperCase().startsWith(currentTheme) ? topCode.toUpperCase() : `${currentTheme}${topCode.toUpperCase()}`;
+                  const label = `TOPIC ${displayCode}`;
 
-              navButtonsHtml = `
-                <div class="attendance-topic-subpanel-group" style="display:inline-flex; align-items:center; gap:8px;">
-                  ${backBtnHtml}
-                  ${themeOvBtnHtml}
-                  ${topicBtnsHtml}
-                </div>
-              `;
+                  const topBtnStyle = isTopActive
+                    ? `${navBtnBase} background: ${colCfg.bg} !important; border: 1px solid ${colCfg.border} !important; color: ${colCfg.text} !important; box-shadow: 0 0 10px ${colCfg.glow} !important;`
+                    : `${navBtnBase} background: transparent !important; border: 1px solid ${colCfg.border} !important; color: ${colCfg.border} !important;`;
+
+                  return `<button type="button" class="btn btn-sm btn-subpanel-nav btn-subpanel-topic ${isTopActive ? 'active' : ''}" onclick="window.switchClassAttendanceTopic('${topCode}')" style="${topBtnStyle}" title="${label}: ${topName} (Inspect Words &amp; Phrases)">${label}</button>`;
+                }).join('');
+
+                navButtonsHtml = `
+                  <div class="attendance-topic-subpanel-group" style="display:inline-flex; align-items:center; gap:8px;">
+                    ${backBtnHtml}
+                    ${themeOvBtnHtml}
+                    ${topicBtnsHtml}
+                  </div>
+                `;
+              }
             }
 
             const leftHtml = `
@@ -2977,14 +3000,14 @@ if (typeof window !== 'undefined') {
                       const stage = q.stage_label || q.word_type_snapshot || `Step ${idx + 1}`;
                       const text = q.question_text || q.question_text_snapshot || '';
                       return `
-                        <td class="col-wrap" style="width:190px; min-width:190px; text-align:left; vertical-align:top; padding:6px 8px; white-space:normal; word-break:break-word; line-height:1.35; font-size:12px; color:var(--admin-text-main, #e2e8f0);">
-                          <div style="font-weight:700; color:${accent}; margin-bottom:2px;">[${escapeHtml(stage)}]</div>
+                        <td class="col-wrap" style="width:200px; min-width:200px; max-width:200px; text-align:left; vertical-align:top; padding:10px; white-space:normal; word-break:normal; overflow-wrap:break-word; line-height:1.4; font-size:12px; color:var(--admin-text-main, #e2e8f0);">
+                          <div style="font-weight:700; color:${accent}; margin-bottom:4px;">[${escapeHtml(stage)}]</div>
                           <div>${escapeHtml(text)}</div>
                         </td>
                       `;
                     }).join('')
                   : `
-                    <td colspan="10" class="col-wrap" style="text-align:left; vertical-align:middle; padding:8px 10px; white-space:normal; line-height:1.4; font-size:12px; color:var(--admin-text-main, #cbd5e1);">
+                    <td colspan="10" class="col-wrap" style="text-align:left; vertical-align:middle; padding:10px; white-space:normal; word-break:normal; line-height:1.45; font-size:12px; color:var(--admin-text-main, #cbd5e1);">
                       <strong style="color:var(--quad-a, #ff2d87);">Weekly Pair Dialogue (${topicOpts.length} Topics):</strong>
                       ${topicOpts.map(o => escapeHtml(o.topic)).join(' • ')}
                       <span style="color:var(--admin-text-muted, #94a3b8); margin-left:6px;">(Two paired devices pick 1 topic and discuss the same 10 structured questions over WebRTC P2P audio.)</span>
@@ -2993,13 +3016,13 @@ if (typeof window !== 'undefined') {
 
                 return `
                   <tr>
-                    <td class="col-sticky col-sticky-1" style="position:sticky; left:0; z-index:4; width:64px; min-width:64px; background:var(--admin-bg-card, #0f172a); text-align:center; vertical-align:top; padding:6px 8px; font-weight:800; color:${accent}; white-space:nowrap;">
+                    <td class="col-sticky col-sticky-1" style="position:sticky; left:0; z-index:4; width:70px; min-width:70px; max-width:70px; background:var(--admin-bg-card, #0f172a); text-align:center; vertical-align:top; padding:10px; font-weight:800; color:${accent}; white-space:nowrap;">
                       ${escapeHtml(tc)}${isExam ? ' · EX' : ''}
                     </td>
-                    <td class="col-wrap col-sticky col-sticky-2 super-hdr-divider" style="position:sticky; left:64px; z-index:4; width:180px; min-width:180px; background:var(--admin-bg-card, #0f172a); text-align:left; vertical-align:top; padding:6px 8px; white-space:normal; border-right:2px solid var(--admin-border-divider, rgba(255,255,255,0.22));">
-                      <div style="font-weight:700; color:var(--admin-text-main, #f8fafc); line-height:1.3;">${escapeHtml(cleanTopic)}</div>
+                    <td class="col-wrap col-sticky col-sticky-2 super-hdr-divider" style="position:sticky; left:70px; z-index:4; width:220px; min-width:220px; max-width:220px; background:var(--admin-bg-card, #0f172a); text-align:left; vertical-align:top; padding:10px; white-space:normal; word-break:normal; overflow-wrap:break-word; border-right:2px solid var(--admin-border-divider, rgba(255,255,255,0.22));">
+                      <div style="font-weight:700; color:var(--admin-text-main, #f8fafc); line-height:1.35;">${escapeHtml(cleanTopic)}</div>
                       <div style="font-size:12px; color:var(--admin-text-muted, #94a3b8); margin-top:2px;">${escapeHtml(pay.theme || 'Storytelling')}</div>
-                      ${vocab.length > 0 ? `<div style="font-size:12px; color:var(--cyan-adaptive, #38bdf8); margin-top:4px; line-height:1.3;">${vocab.map(v => escapeHtml(v)).join(' · ')}</div>` : ''}
+                      ${vocab.length > 0 ? `<div style="font-size:12px; color:var(--cyan-adaptive, #38bdf8); margin-top:6px; line-height:1.4; word-break:normal;">${vocab.map(v => escapeHtml(v)).join(' · ')}</div>` : ''}
                     </td>
                     ${qCellsHtml}
                   </tr>
@@ -3008,12 +3031,17 @@ if (typeof window !== 'undefined') {
 
               qbContainer.innerHTML = `
                 <div class="table-wrap" style="flex:1 1 0; min-height:0; height:100%; overflow:auto; border-radius:6px;">
-                  <table id="storytelling-qb-table" class="datagrid-table" style="width:max-content; min-width:100%; border-collapse:collapse; table-layout:fixed;">
+                  <table id="storytelling-qb-table" class="datagrid-table" style="width:2290px; min-width:2290px; border-collapse:collapse; table-layout:fixed;">
+                    <colgroup>
+                      <col style="width:70px;">
+                      <col style="width:220px;">
+                      ${Array.from({ length: 10 }, () => `<col style="width:200px;">`).join('')}
+                    </colgroup>
                     <thead class="datagrid-thead">
                       <tr>
-                        <th class="col-sticky col-sticky-1" style="position:sticky; left:0; top:0; z-index:12; width:64px; min-width:64px; background:var(--admin-header-bg, #0f172a); text-align:center;">THEME</th>
-                        <th class="col-sticky col-sticky-2 super-hdr-divider" style="position:sticky; left:64px; top:0; z-index:12; width:180px; min-width:180px; background:var(--admin-header-bg, #0f172a); text-align:center; padding:0 8px; border-right:2px solid var(--admin-border-divider, rgba(255,255,255,0.22));">TOPIC</th>
-                        ${Array.from({ length: 10 }, (_, i) => `<th style="position:sticky; top:0; z-index:8; width:190px; min-width:190px; background:var(--admin-header-bg, #0f172a); text-align:center;">Q${i + 1}</th>`).join('')}
+                        <th class="col-sticky col-sticky-1" style="position:sticky; left:0; top:0; z-index:12; width:70px; min-width:70px; background:var(--admin-header-bg, #0f172a); text-align:center;">THEME</th>
+                        <th class="col-sticky col-sticky-2 super-hdr-divider" style="position:sticky; left:70px; top:0; z-index:12; width:220px; min-width:220px; background:var(--admin-header-bg, #0f172a); text-align:center; padding:0 10px; border-right:2px solid var(--admin-border-divider, rgba(255,255,255,0.22));">TOPIC</th>
+                        ${Array.from({ length: 10 }, (_, i) => `<th style="position:sticky; top:0; z-index:8; width:200px; min-width:200px; background:var(--admin-header-bg, #0f172a); text-align:center;">Q${i + 1}</th>`).join('')}
                       </tr>
                     </thead>
                     <tbody>
@@ -3034,8 +3062,21 @@ if (typeof window !== 'undefined') {
                     `).join('')}
                   </div>
                 `;
+                window._refreshStoryQb = () => {
+                  try { clearAdminCache(); } catch (_) {}
+                  window._classHubCache = {};
+                  window.renderClassHub(document.getElementById('admin-content-area'));
+                };
                 const totalQs = filtered.reduce((acc, t) => acc + (Array.isArray(t.payload?.questions) ? t.payload.questions.length : 0), 0);
-                const rightHtml = `<span style="font-size:12px; font-weight:700; color:var(--admin-text-muted, #94a3b8);">${filtered.length} Topics &bull; ${totalQs} Questions</span>`;
+                const rightHtml = `
+                  <div style="display:flex; align-items:center; gap:10px;">
+                    <span style="font-size:12px; font-weight:700; color:var(--admin-text-muted, #94a3b8);">${filtered.length} Topics &bull; ${totalQs} Questions</span>
+                    <button type="button" onclick="window._refreshStoryQb && window._refreshStoryQb()"
+                      style="height:30px; padding:0 10px; border-radius:4px; font-size:12px; font-weight:700; cursor:pointer; white-space:nowrap; border:1px solid rgba(56,189,248,0.4); background:rgba(56,189,248,0.14); color:var(--primary-tactical, #38bdf8);">
+                      Sync Questions
+                    </button>
+                  </div>
+                `;
                 window.setBottomInfobar(leftHtml, rightHtml);
               }
             } else {
@@ -3233,22 +3274,25 @@ if (typeof window !== 'undefined') {
             ? (hasPhrasesInClass
                 ? [
                     { label: 'TEST IDENTITY', colSpan: 3, className: 'super-hdr super-hdr-divider' },
-                    { label: 'RULES & QUESTIONS', colSpan: 5, className: 'super-hdr super-hdr-divider' },
+                    { label: 'RULES & QUESTIONS', colSpan: 4, className: 'super-hdr super-hdr-divider' },
                     { label: 'WORDS', colSpan: 4, className: 'super-hdr super-hdr-divider', style: 'color:#38bdf8 !important;' },
                     { label: 'PHRASES', colSpan: 4, className: 'super-hdr super-hdr-divider', style: 'color:#c084fc !important;' },
                     { key: 'timeLimit', rowSpan: 2, className: 'super-hdr super-hdr-divider', style: 'border-left:none !important;' },
+                    { label: 'REMEDIAL', colSpan: 3, className: 'super-hdr super-hdr-divider', style: 'color:var(--grade-c, #ffff00) !important;' },
                     { label: 'CHAIN & STATUS', colSpan: 3, className: 'super-hdr' }
                   ]
                 : [
                     { label: 'TEST IDENTITY', colSpan: 3, className: 'super-hdr super-hdr-divider' },
-                    { label: 'RULES & QUESTIONS', colSpan: 5, className: 'super-hdr super-hdr-divider' },
+                    { label: 'RULES & QUESTIONS', colSpan: 4, className: 'super-hdr super-hdr-divider' },
                     { label: 'WORDS', colSpan: 4, className: 'super-hdr super-hdr-divider', style: 'color:#38bdf8 !important;' },
+                    { label: 'REMEDIAL', colSpan: 3, className: 'super-hdr super-hdr-divider', style: 'color:var(--grade-c, #ffff00) !important;' },
                     { label: 'CHAIN & STATUS', colSpan: 3, className: 'super-hdr' }
                   ])
             : [
                 { label: 'TEST IDENTITY', colSpan: 3, className: 'super-hdr super-hdr-divider' },
-                { label: 'RULES & QUESTIONS', colSpan: 5, className: 'super-hdr super-hdr-divider' },
+                { label: 'RULES & QUESTIONS', colSpan: 4, className: 'super-hdr super-hdr-divider' },
                 { key: 'timeLimit', rowSpan: 2, className: 'super-hdr super-hdr-divider', style: 'border-left:none !important;' },
+                { label: 'REMEDIAL', colSpan: 3, className: 'super-hdr super-hdr-divider', style: 'color:var(--grade-c, #ffff00) !important;' },
                 { label: 'CHAIN & STATUS', colSpan: 3, className: 'super-hdr' }
               ];
 
@@ -3405,28 +3449,6 @@ if (typeof window !== 'undefined') {
                 }
               },
               {
-                key: 'backtrackLocked',
-                label: 'BACKTRACK',
-                sortable: true,
-                width: '90px',
-                align: 'center',
-                render: (val, row) => {
-                  const isExam = String(row.TestCategory || row._raw?.test_type || '').toLowerCase().includes('exam') || String(row.title || '').toLowerCase().includes('exam');
-                  if (!isExam) {
-                    return `<span style="font-size:12px; color:#64748b; font-weight:600; white-space:nowrap;">Allowed</span>`;
-                  }
-                  const isLocked = row.backtrackLocked === true;
-                  const isEditOn = document.body.classList.contains('global-edit-mode-on') || (typeof window.isGlobalEditModeActive === 'function' && window.isGlobalEditModeActive());
-                  if (isEditOn) {
-                    return `<select class="form-control form-control-sm select-test-backtrack" data-test-id="${row.id}" style="height:20px !important; font-size:12px; font-weight:600; width:100%; background:var(--admin-surface-subtle, #0d1424); border:1px solid rgba(56,189,248,0.4); border-radius:4px; color:${isLocked ? '#facc15' : '#94a3b8'}; padding:0 4px; box-sizing:border-box;">
-                      <option value="false" ${!isLocked ? 'selected' : ''}>Allowed</option>
-                      <option value="true" ${isLocked ? 'selected' : ''}>Locked</option>
-                    </select>`;
-                  }
-                  return `<span style="font-size:12px; font-weight:700; white-space:nowrap; color:${isLocked ? '#facc15' : '#94a3b8'};">${isLocked ? 'Locked' : 'Allowed'}</span>`;
-                }
-              },
-              {
                 key: 'qCount',
                 label: 'QUESTIONS',
                 sortable: true,
@@ -3578,6 +3600,42 @@ if (typeof window !== 'undefined') {
                         ? `Cumulative Total Duration: ${formatDur(wMins)} Words + ${formatDur(pMins)} Phrases`
                         : `Cumulative Duration (${mins} min)`);
                   return `<span style="font-size:12px; color:var(--clr-text-1, #f8fafc); white-space:nowrap; font-variant-numeric:tabular-nums;" title="${tip}">${durText}</span>`;
+                }
+              },
+              {
+                key: 'remMode',
+                label: 'MODE',
+                sortable: true,
+                width: '85px',
+                align: 'center',
+                render: (val, row) => {
+                  const m = String(row.remMode || '—');
+                  if (m === '—') return `<span style="font-size:12px; color:var(--clr-text-3, #64748b);">—</span>`;
+                  return `<span style="font-size:12px; color:var(--clr-text-1); white-space:nowrap;">${escapeHtml(m)}</span>`;
+                }
+              },
+              {
+                key: 'remPace',
+                label: 'PACE',
+                sortable: true,
+                width: '90px',
+                align: 'center',
+                render: (val, row) => {
+                  const p = String(row.remPace || '—');
+                  if (p === '—') return `<span style="font-size:12px; color:var(--clr-text-3, #64748b);">—</span>`;
+                  return `<span style="font-size:12px; color:var(--clr-text-2); white-space:nowrap; font-variant-numeric:tabular-nums;">${escapeHtml(p)}</span>`;
+                }
+              },
+              {
+                key: 'remPass',
+                label: 'PASS',
+                sortable: true,
+                width: '75px',
+                align: 'center',
+                render: (val, row) => {
+                  const p = String(row.remPass || '—');
+                  if (p === '—') return `<span style="font-size:12px; color:var(--clr-text-3, #64748b);">—</span>`;
+                  return `<span style="font-size:12px; font-weight:600; color:var(--grade-c, #ffff00); white-space:nowrap; font-variant-numeric:tabular-nums;" title="Remedial Min Pass (-20% penalty)">${escapeHtml(p)}</span>`;
                 }
               },
               {
@@ -4935,7 +4993,8 @@ if (typeof window !== 'undefined') {
             };
 
             const selectedTopic = window._classAttendanceTopicFilter || 'ALL';
-            const isTopicOverview = selectedTopic === 'ALL' || selectedTopic === 'OVERVIEW';
+            const isUnifiedThemeTable = compTargetReps <= 3;
+            const isTopicOverview = !isUnifiedThemeTable && (selectedTopic === 'ALL' || selectedTopic === 'OVERVIEW');
 
             if (isOverviewMode) {
               // Master Overview Super-Headers (5 cols for Vocab with Phrases: W-PTS, P-PTS, ACC, GRD, STS; or 4 cols per active theme + 3 cols OVERALL)
@@ -5004,30 +5063,34 @@ if (typeof window !== 'undefined') {
                   style: themeStyles[activeThemeCode] || ''
                 });
               } else {
-                // Mode 3: Detailed Progress for Single Selected Topic
-                const targetTopCode = selectedTopic.toUpperCase();
-                const matchingTasks = taskAsmsInTheme.filter(a =>
-                  String(a.payload?.topic_code || '').toUpperCase() === targetTopCode ||
-                  (a.shell_code && a.shell_code.includes(targetTopCode))
-                );
-                const hasPhrasesInTopic = checkTopicHasPhrases(matchingTasks);
-                const topName = topicNames[targetTopCode] || topicNames[selectedTopic] || '';
-                const superHdrText = topName
-                  ? `TOPIC ${targetTopCode}: ${topName.toUpperCase()}`
-                  : `TOPIC ${targetTopCode}`;
+                // Unified Theme Table (compTargetReps <= 3) OR Single Selected Topic
+                const tCodesToShow = isUnifiedThemeTable
+                  ? tCodes
+                  : [selectedTopic.toUpperCase()];
+                tCodesToShow.forEach((targetTopCode) => {
+                  const matchingTasks = taskAsmsInTheme.filter(a =>
+                    String(a.payload?.topic_code || '').toUpperCase() === targetTopCode ||
+                    (a.shell_code && a.shell_code.includes(targetTopCode))
+                  );
+                  const hasPhrasesInTopic = checkTopicHasPhrases(matchingTasks);
+                  const topName = topicNames[targetTopCode] || topicNames[selectedTopic] || '';
+                  const superHdrText = topName
+                    ? `${targetTopCode}: ${topName.toUpperCase()}`
+                    : `TOPIC ${targetTopCode}`;
 
-                dynamicSuperHeaders.push({
-                  label: superHdrText,
-                  colSpan: hasPhrasesInTopic ? 14 : 7,
-                  className: themeColorClasses[activeThemeCode] || `super-hdr super-hdr-theme super-hdr-theme-${activeThemeCode.toLowerCase()}`,
-                  style: themeStyles[activeThemeCode] || ''
+                  dynamicSuperHeaders.push({
+                    label: superHdrText,
+                    colSpan: hasPhrasesInTopic ? (compTargetReps * 2) : compTargetReps,
+                    className: themeColorClasses[activeThemeCode] || `super-hdr super-hdr-theme super-hdr-theme-${activeThemeCode.toLowerCase()}`,
+                    style: themeStyles[activeThemeCode] || ''
+                  });
                 });
               }
 
               const activeExamHasPhrases = isVocab && !isLevel2Vocab && (examAsmsInTheme.some(e => e.payload?.is_unified || e.payload?.category === 'phrases' || /PHRASE/i.test(e.shell_code || e.title || '')) || checkThemeHasPhrases(taskAsmsInTheme));
               dynamicSuperHeaders.push({
                 label: isStorytellingClass ? `THEME ${activeThemeCode} EXAM` : `THEME ${activeThemeCode}${tName} EXAM`,
-                colSpan: isStorytellingClass ? 2 : (activeExamHasPhrases ? 9 : 4),
+                colSpan: isStorytellingClass ? 2 : (activeExamHasPhrases ? 7 : 4),
                 className: `${themeColorClasses[activeThemeCode] || 'super-hdr super-hdr-theme'} super-hdr-exam super-hdr-exam-${activeThemeCode.toLowerCase()}`,
                 style: themeStyles[activeThemeCode] || 'background: var(--admin-header-bg, #0f172a) !important;'
               });
@@ -5384,9 +5447,11 @@ if (typeof window !== 'undefined') {
                   }
                 });
               } else if (topicCodes.length > 0) {
-                // Mode 3: Detailed Progress for Single Selected Topic
+                // Unified Theme Table (all topics when compTargetReps <= 3) OR Detailed Progress for Single Selected Topic
                 const targetTopCode = selectedTopic.toUpperCase();
-                const topicCodesToRender = topicCodes.includes(targetTopCode) ? [targetTopCode] : [topicCodes[0]];
+                const topicCodesToRender = isUnifiedThemeTable
+                  ? topicCodes
+                  : (topicCodes.includes(targetTopCode) ? [targetTopCode] : [topicCodes[0]]);
 
                 // Topic Repetitions Helper to partition Words vs Phrases accurately (passed >= 70% first so 7/7 never shows 0% failed tries)
                 const getTopicAttemptsForComp = (studentAttsList, mTasks, compType) => {
@@ -5848,28 +5913,6 @@ if (typeof window !== 'undefined') {
                   }
                 });
 
-                // 2b. WRD Q (Word Questions Count - Detail Mode only)
-                if (!isOverviewMode) dynamicAsmCols.push({
-                  key: `theme_${tc}_words_q`,
-                  className: `col-asm col-exam col-exam-wrd-q col-test-theme-total col-test-theme-total-${tc.toLowerCase()}`,
-                  width: '40px',
-                  minWidth: '34px',
-                  headerTitle: `Theme ${tc} Word Questions`,
-                  title: `Word Questions`,
-                  label: 'WRD Q',
-                  shortLabel: 'W-Q',
-                  microLabel: 'W-Q',
-                  sortable: true,
-                  align: 'center',
-                  render: (val, row) => {
-                    const fixedWQ = (isVocab && !isLevel2Vocab && ['A', 'B', 'C', 'D'].includes(tc))
-                      ? (tc === 'B' ? 320 : tc === 'C' ? 480 : tc === 'D' ? 640 : 160)
-                      : wordsTotalQ;
-                    const wQ = row[`theme_${tc}_words_q`] || fixedWQ;
-                    return `<span class="asm-score asm-score-test test-score-theme-wrd-q" style="color:var(--admin-text-muted, #94a3b8); font-weight:600; font-size:12px; font-variant-numeric:tabular-nums;" title="Theme ${tc} Word Questions: ${wQ}">${wQ}</span>`;
-                  }
-                });
-
                 // 3. PHR RATE (Phrase Exam Rate % - Detail Mode only)
                 if (!isOverviewMode) dynamicAsmCols.push({
                   key: `theme_${tc}_phrases_rate`,
@@ -6027,28 +6070,6 @@ if (typeof window !== 'undefined') {
                       `;
                     }
                     return `<span style="font-size:12px; font-weight:600; color:#64748b;">—</span>`;
-                  }
-                });
-
-                // 4b. PHR Q (Phrase Questions Count - Detail Mode only)
-                if (!isOverviewMode) dynamicAsmCols.push({
-                  key: `theme_${tc}_phrases_q`,
-                  className: `col-asm col-exam col-exam-phr-q col-test-theme-total col-test-theme-total-${tc.toLowerCase()}`,
-                  width: '40px',
-                  minWidth: '34px',
-                  headerTitle: `Theme ${tc} Phrase Questions`,
-                  title: `Phrase Questions`,
-                  label: 'PHR Q',
-                  shortLabel: 'P-Q',
-                  microLabel: 'P-Q',
-                  sortable: true,
-                  align: 'center',
-                  render: (val, row) => {
-                    const fixedPQ = (isVocab && !isLevel2Vocab && ['A', 'B', 'C', 'D'].includes(tc))
-                      ? (tc === 'B' ? 80 : tc === 'C' ? 120 : tc === 'D' ? 160 : 40)
-                      : phrasesTotalQ;
-                    const pQ = row[`theme_${tc}_phrases_q`] || fixedPQ;
-                    return `<span class="asm-score asm-score-test test-score-theme-phr-q" style="color:var(--admin-text-muted, #94a3b8); font-weight:600; font-size:12px; font-variant-numeric:tabular-nums;" title="Theme ${tc} Phrase Questions: ${pQ}">${pQ}</span>`;
                   }
                 });
 
@@ -6610,650 +6631,6 @@ if (typeof window !== 'undefined') {
                 return null;
               },
               superHeaders: dynamicSuperHeaders,
-              summaryRow: (visibleCols, filteredData) => {
-                const totalStudents = filteredData.length;
-                if (totalStudents === 0) return '';
-
-                // Calculate class averages aligned with weekly-only metrics
-                const avgProg = Math.round(filteredData.reduce((acc, s) => acc + (s.progressPct || 0), 0) / totalStudents);
-                const examCompletedStudents = filteredData.filter(s => (s.completedExamCount || s.completedWeeklyCount || 0) > 0);
-                const weeklyCompletedStudents = examCompletedStudents;
-                const avgScore = totalStudents > 0
-                  ? Math.round(filteredData.reduce((acc, s) => acc + (s.averageScorePct || 0), 0) / totalStudents)
-                  : 0;
-                const avgPts = Math.round(filteredData.reduce((acc, s) => acc + (s.totalEarnedScore || 0), 0) / totalStudents);
-                const avgGrade = typeof calculateGrade === 'function' ? calculateGrade(avgScore) : (typeof getGrade === 'function' ? getGrade(avgScore) : '—');
-                const avgGradeColor = typeof getGradeColorByScore === 'function'
-                  ? getGradeColorByScore(avgScore)
-                  : '#94a3b8';
-                const isAvgGradeS = avgGrade === '★' || avgGrade === 'S';
-                const avgBadgeStyle = isAvgGradeS
-                  ? `background:rgba(${TOPSCORE_COLORS.STAR_RGB},0.18); color:${TOPSCORE_COLORS.STAR}; font-weight:900; font-size: 12px; padding:0 5px; line-height:1.2; box-shadow:0 0 10px rgba(${TOPSCORE_COLORS.STAR_RGB},0.45); border:1px solid ${TOPSCORE_COLORS.STAR};`
-                  : `background:${avgGradeColor}; color:${TOPSCORE_COLORS.TEXT_DARK}; font-weight:800; font-size: 12px; padding:0 4px; line-height:1.2;`;
-
-                let cellsHtml = '';
-                visibleCols.forEach(col => {
-                  if (col.key === 'batch') {
-                    cellsHtml += `<td class="col-sticky col-sticky-1 text-center" style="font-weight:700; color:var(--grade-c); font-size:12px;"></td>`;
-                  } else if (col.key === 'nis') {
-                    cellsHtml += `<td class="col-sticky col-sticky-nis text-center" style="font-weight:700; color:var(--grade-c); font-size:12px;"></td>`;
-                  } else if (col.key === 'displayName') {
-                    cellsHtml += `<td class="col-sticky col-sticky-2" style="font-weight:700; color:var(--grade-c); font-size:12px; white-space:nowrap; text-transform:uppercase; letter-spacing:0.02em;">CLASS AVERAGE</td>`;
-                  } else if (col.key === 'progressPct') {
-                    const avgProgColor = typeof getGradeColorByScore === 'function' ? getGradeColorByScore(avgProg) : '#ffffff';
-                    cellsHtml += `
-                      <td class="col-overall col-overall-prog text-center">
-                        <div style="color:${avgProgColor}; font-weight:600; font-size:12px; font-variant-numeric:tabular-nums; line-height:1;">${avgProg}%</div>
-                      </td>
-                    `;
-                  } else if (col.key === 'totalEarnedScore') {
-                    const hasAnyExam = examCompletedStudents.length > 0 || filteredData.some(s => s._hasClassReachedBaseline);
-                    if (!hasAnyExam && avgPts === 0) {
-                      cellsHtml += `<td class="col-overall col-overall-pts text-center"><span class="text-muted" style="font-size:12px;">—</span></td>`;
-                    } else {
-                      const avgPtsColor = typeof getGradeColorByScore === 'function' ? getGradeColorByScore(avgScore) : '#ffffff';
-                      cellsHtml += `
-                        <td class="col-overall col-overall-pts text-center">
-                          <div style="font-weight:700; font-size:12px; font-variant-numeric:tabular-nums; line-height:1; color:${avgPtsColor};" title="Class Avg Exam Points: ${avgPts}">
-                            ${avgPts}
-                          </div>
-                        </td>
-                      `;
-                    }
-                  } else if (col.key === 'averageScorePct') {
-                    const hasAnyExam = examCompletedStudents.length > 0 || filteredData.some(s => s._hasClassReachedBaseline);
-                    if (!hasAnyExam && avgScore === 0) {
-                      cellsHtml += `<td class="col-overall col-overall-rate text-center"><span class="text-muted" style="font-size:12px;">—</span></td>`;
-                    } else {
-                      const avgRateColor = typeof getGradeColorByScore === 'function' ? getGradeColorByScore(avgScore) : '#ffffff';
-                      cellsHtml += `
-                        <td class="col-overall col-overall-rate text-center">
-                          <div style="font-weight:700; font-size:12px; font-variant-numeric:tabular-nums; line-height:1; color:${avgRateColor};" title="Class Avg Rate: ${avgScore}%">
-                            ${avgScore}%
-                          </div>
-                        </td>
-                      `;
-                    }
-                  } else if (col.key === 'grade') {
-                    const hasAnyExam = examCompletedStudents.length > 0 || filteredData.some(s => s._hasClassReachedBaseline);
-                    if (!hasAnyExam || totalStudents === 0 || avgGrade === '—' || avgGrade === '-') {
-                      cellsHtml += `
-                        <td class="col-overall col-overall-grade text-center">
-                          <span class="text-muted" style="font-size:12px;">—</span>
-                        </td>
-                      `;
-                    } else {
-                      const cleanAvgGrade = String(avgGrade || '').trim().toUpperCase();
-                      cellsHtml += `
-                        <td class="col-overall col-overall-grade text-center">
-                          ${isAvgGradeS
-                            ? '<span class="grid-grade-val grid-grade-star" style="color:var(--grade-star); font-size:12px; font-weight:700; text-shadow:0 0 6px var(--grade-star-glow, rgba(255,45,135,0.4)); line-height:1;" title="Average Grade ★ (100%)">★</span>'
-                            : `<span class="grid-grade-val" style="color:${avgGradeColor}; font-weight:700; font-size:12px; line-height:1;" title="Average Grade ${cleanAvgGrade}">${cleanAvgGrade}</span>`}
-                        </td>
-                      `;
-                    }
-                  } else if (col.key === 'action_button') {
-                    cellsHtml += `<td class="text-center"></td>`;
-                  } else if (col.key && col.key.startsWith('theme_') && col.key.endsWith('_att')) {
-                    const tc = col.key.replace('theme_', '').replace('_att', '');
-                    const weekNum = tc === 'A' ? 1 : (tc === 'B' ? 2 : (tc === 'C' ? 3 : 4));
-                    let count = 0;
-                    let sumAtt = 0;
-                    let sumRec = 0;
-                    filteredData.forEach(s => {
-                      const wkAtt = storyWeeklyAttMap.get(s.id)?.[weekNum];
-                      if (wkAtt && wkAtt.recorded > 0) {
-                        count++;
-                        sumAtt += wkAtt.present;
-                        sumRec += wkAtt.recorded;
-                      }
-                    });
-                    if (count > 0) {
-                      const avgAtt = Math.round(sumAtt / count);
-                      const avgAttPct = sumRec > 0 ? Math.round((sumAtt / sumRec) * 100) : 0;
-                      const avgCol = typeof getGradeColorByScore === 'function' ? getGradeColorByScore(avgAttPct) : '#ffffff';
-                      cellsHtml += `<td class="text-center ${col.className || ''}"><span style="color:${avgCol}; font-weight:600; font-size:12px; font-variant-numeric:tabular-nums;" title="Class Avg Week ${weekNum} Attendance: ${avgAtt}/${storyWeeklyAttMax} (${avgAttPct}%)">${avgAtt}</span></td>`;
-                    } else {
-                      cellsHtml += `<td class="text-center ${col.className || ''}"><span class="asm-dot" style="color:rgba(255,255,255,0.22); font-weight:700; font-size:12px;">&middot;</span></td>`;
-                    }
-                  } else if (col.key && col.key.startsWith('story_topic_')) {
-                    const m = col.key.match(/^story_topic_([^_]+)_(.+)$/);
-                    const taskId = m ? m[1] : '';
-                    const suffix = m ? m[2] : 'pts';
-                    let count = 0;
-                    let sumPts = 0;
-                    let sumPct = 0;
-                    filteredData.forEach(s => {
-                      const att = s.asmScores?.[taskId];
-                      if (att && att.score != null) {
-                        count++;
-                        const attTq = Number(att.total_questions || 5);
-                        const critMatch = suffix.match(/^crit_(.+)$/);
-                        const rawVal = critMatch && att.payload?.rubric?.[critMatch[1]] != null
-                          ? Number(att.payload.rubric[critMatch[1]])
-                          : (attTq > 5 ? Math.round((Number(att.score) / attTq) * 5) : Math.round(Number(att.score)));
-                        sumPts += rawVal;
-                        sumPct += att.percentage != null ? Number(att.percentage) : Math.round((rawVal / 5) * 100);
-                      }
-                    });
-                    if (count > 0) {
-                      const avgPts = Math.round(sumPts / count);
-                      const avgScalePct = Math.round((avgPts / 5) * 100);
-                      const avgCol = typeof getGradeColorByScore === 'function' ? getGradeColorByScore(avgScalePct) : '#ffffff';
-                      if (suffix === 'grd') {
-                        const grd = typeof calculateGrade === 'function' ? calculateGrade(avgScalePct) : 'C';
-                        cellsHtml += `<td class="text-center ${col.className || ''}"><span style="color:${avgCol}; font-weight:700; font-size:12px;">${grd}</span></td>`;
-                      } else {
-                        cellsHtml += `<td class="text-center ${col.className || ''}"><span style="color:${avgCol}; font-weight:600; font-size:12px; font-variant-numeric:tabular-nums;">${avgPts}</span></td>`;
-                      }
-                    } else {
-                      cellsHtml += `<td class="text-center ${col.className || ''}"><span class="asm-dot" style="color:rgba(255,255,255,0.22); font-weight:700; font-size:12px;">&middot;</span></td>`;
-                    }
-                  } else if (col.key && (col.key.startsWith('test_') || col.key.startsWith('asm_'))) {
-                    const isPtsCol = col.key.endsWith('_pts');
-                    const isPctCol = col.key.endsWith('_pct');
-                    const asmId = col.key.replace(/^test_/, '').replace(/^asm_/, '').replace('_pts', '').replace('_pct', '');
-                    let count = 0;
-                    let scoreSum = 0;
-                    let pctSum = 0;
-                    filteredData.forEach(s => {
-                      const att = s.asmScores?.[asmId];
-                      if (att && ['submitted', 'auto_submitted', 'evaluated', 'graded'].includes(String(att.status || '').toLowerCase())) {
-                        const targetAsmForAvg = classTests.find(a => a.id === asmId);
-                        const maxQ = getAsmExpectedMax(targetAsmForAvg);
-                        const tq = Number(att.total_questions || maxQ || 50);
-                        const sc = att.score != null ? Math.min(Number(att.score), tq) : 0;
-                        const rawPct = att.percentage != null ? Number(att.percentage) : (tq > 0 ? (sc / tq) * 100 : 0);
-                        count++;
-                        const isRem = Boolean(att.is_remedial_unlocked || att.is_remedial);
-                        const maxRemPts = tq * 0.6;
-                        const effSc = isRem ? Math.min(sc, maxRemPts) : sc;
-                        const effPct = isRem ? Math.min(rawPct, 60.0) : rawPct;
-                        scoreSum += effSc;
-                        pctSum += effPct;
-                      }
-                    });
-                    const isTest = col.className && col.className.includes('col-exam');
-                    const targetAsm = classTests.find(a => a.id === asmId);
-                    const totalQ = Number(targetAsm?.total_questions || getAsmExpectedMax(targetAsm) || (isTest ? 150 : 50));
-                    if (count > 0) {
-                      const avgSc = (scoreSum / count).toFixed(1).replace(/\.0$/, '');
-                      const avgPct = Math.round(pctSum / count);
-                      const avgCol = typeof getGradeColorByScore === 'function'
-                        ? getGradeColorByScore(avgPct)
-                        : (avgPct >= 60 ? 'var(--grade-c)' : 'var(--grade-e)');
-                      if (isTest && isPctCol) {
-                        cellsHtml += `
-                          <td class="text-center ${col.className || ''}">
-                            <span style="color:${avgCol}; font-weight:600; font-size:12px; font-variant-numeric:tabular-nums;" title="Class Avg Rate: ${avgPct}%">${avgPct}%</span>
-                          </td>
-                        `;
-                      } else if (isTest && isPtsCol) {
-                        cellsHtml += `
-                          <td class="text-center ${col.className || ''}">
-                            <span style="color:${avgCol}; font-weight:600; font-size:12px; font-variant-numeric:tabular-nums;" title="Class Avg Points: ${avgSc}/${totalQ} pts (${avgPct}%)">${avgSc}</span>
-                          </td>
-                        `;
-                      } else {
-                        cellsHtml += `
-                          <td class="text-center ${col.className || ''}">
-                            <span style="color:${avgCol}; font-weight:600; font-size:12px; font-variant-numeric:tabular-nums;" title="Class Avg Task Rate: ${avgPct}% (${count} students)">${avgPct}%</span>
-                          </td>
-                        `;
-                      }
-                    } else {
-                      cellsHtml += `
-                        <td class="text-center ${col.className || ''}">
-                          <span class="asm-dot" style="color:rgba(255,255,255,0.22); font-weight:700; font-size:12px; line-height:1;" title="Unattempted">&middot;</span>
-                        </td>
-                      `;
-                    }
-                  } else if (col.key && col.key.startsWith('theme_') && col.key.includes('_summary')) {
-                    const parts = col.key.split('_');
-                    const tc = parts[1];
-                    const topCode = parts[3];
-                    const isWordsOnly = col.key.includes('_words_summary');
-                    const isPhrasesOnly = col.key.includes('_phrases_summary');
-                    let repsSum = 0;
-                    filteredData.forEach(s => {
-                      if (isWordsOnly) {
-                        repsSum += (s[`theme_${tc}_topic_${topCode}_words_reps`] || 0);
-                      } else if (isPhrasesOnly) {
-                        repsSum += (s[`theme_${tc}_topic_${topCode}_phrases_reps`] || 0);
-                      } else {
-                        const wR = s[`theme_${tc}_topic_${topCode}_words_reps`] || 0;
-                        const pR = s[`theme_${tc}_topic_${topCode}_phrases_reps`] || 0;
-                        if (wR > 0 || pR > 0) {
-                          repsSum += (wR + pR);
-                        } else {
-                          repsSum += (s[`theme_${tc}_topic_${topCode}_reps`] || 0);
-                        }
-                      }
-                    });
-                    if (totalStudents > 0 && repsSum > 0) {
-                      const avgNum = repsSum / totalStudents;
-                      const avgReps = avgNum.toFixed(1).replace(/\.0$/, '');
-                      const asmsInTheme = themeGroups[tc] || [];
-                      const matchingTasks = asmsInTheme.filter(a => !isWeeklyExam(a) && (
-                        String(a.payload?.topic_code || '').toUpperCase() === topCode.toUpperCase() ||
-                        (a.shell_code && a.shell_code.includes(topCode))
-                      ));
-                      const maxTopicReps = (isWordsOnly || isPhrasesOnly)
-                        ? compTargetReps
-                        : (checkTopicHasPhrases(matchingTasks) ? (compTargetReps * 2) : compTargetReps);
-                      const avgPct = maxTopicReps > 0 ? Math.round((avgNum / maxTopicReps) * 100) : 0;
-                      const avgColor = typeof getGradeColorByScore === 'function'
-                        ? getGradeColorByScore(avgPct)
-                        : (avgPct >= 90 ? 'var(--grade-a)' : (avgPct >= 60 ? 'var(--grade-c)' : 'var(--grade-e)'));
-                      const compText = isWordsOnly ? ' Words' : (isPhrasesOnly ? ' Phrases' : '');
-                      cellsHtml += `
-                        <td class="text-center ${col.className || ''}">
-                          <span style="color:${avgColor}; font-weight:700; font-size:12px; font-variant-numeric:tabular-nums;" title="Class Avg Topic ${topCode}${compText} Reps: ${avgReps}/${maxTopicReps} (${avgPct}%)">${avgReps}</span>
-                        </td>
-                      `;
-                    } else {
-                      cellsHtml += `
-                        <td class="text-center ${col.className || ''}">
-                          <span class="asm-dot" style="color:rgba(255,255,255,0.22); font-weight:700; font-size:12px; line-height:1;" title="0 Reps">&middot;</span>
-                        </td>
-                      `;
-                    }
-                  } else if (col.key && col.key.startsWith('theme_') && col.key.includes('_att_')) {
-                    const keyParts = col.key.split('_');
-                    const tc = keyParts[1];
-                    const topCode = keyParts[3];
-                    const compType = keyParts[4]; // 'words' or 'phrases'
-                    const repIdx = parseInt(keyParts[6], 10);
-
-                    const asmsInTheme = themeGroups[tc] || [];
-                    const taskAsmsInTheme = asmsInTheme.filter(a => !isWeeklyExam(a));
-                    const matchingTasks = taskAsmsInTheme.filter(a =>
-                      String(a.payload?.topic_code || '').toUpperCase() === topCode.toUpperCase() ||
-                      (a.shell_code && a.shell_code.includes(topCode))
-                    );
-                    const comp = compType === 'phrases' ? 'phrases' : 'words';
-                    const explicitPhrasesTask = matchingTasks.find(a => a.payload?.category === 'phrases' || /PHRASE/i.test(a.shell_code || a.title || ''));
-                    const explicitWordsTask = matchingTasks.find(a => !(a.payload?.category === 'phrases' || /PHRASE/i.test(a.shell_code || a.title || '')));
-
-                    let targetTaskId = '';
-                    let count = 0;
-                    let sumPct = 0;
-
-                    filteredData.forEach(s => {
-                      let studentAtts = [];
-                      if (comp === 'phrases' && explicitPhrasesTask && explicitWordsTask && explicitPhrasesTask.id !== explicitWordsTask.id) {
-                        targetTaskId = explicitPhrasesTask.id;
-                        studentAtts = (s.allAttempts || []).filter(a =>
-                          (a.test_id || a.Test_id) === targetTaskId &&
-                          ['submitted', 'auto_submitted', 'evaluated', 'graded'].includes(String(a.status || '').toLowerCase())
-                        );
-                      } else if (comp === 'words' && explicitPhrasesTask && explicitWordsTask && explicitPhrasesTask.id !== explicitWordsTask.id) {
-                        targetTaskId = explicitWordsTask.id;
-                        studentAtts = (s.allAttempts || []).filter(a =>
-                          (a.test_id || a.Test_id) === targetTaskId &&
-                          ['submitted', 'auto_submitted', 'evaluated', 'graded'].includes(String(a.status || '').toLowerCase())
-                        );
-                      } else {
-                        targetTaskId = (explicitWordsTask || matchingTasks[0])?.id || '';
-                        studentAtts = (s.allAttempts || []).filter(a => {
-                          if ((a.test_id || a.Test_id) !== targetTaskId) return false;
-                          const st = String(a.status || '').toLowerCase();
-                          if (!['submitted', 'auto_submitted', 'evaluated', 'graded'].includes(st)) return false;
-                          const sec = typeof getAttemptSection === 'function' ? getAttemptSection(a) : 'words';
-                          return comp === 'phrases' ? sec === 'phrases' : sec !== 'phrases';
-                        });
-                      }
-
-                      const getPctOf = (a) => {
-                        const tQ = Number(a.total_questions || 10);
-                        const sc = Number(a.score ?? 0);
-                        return Number(a.percentage ?? (tQ > 0 ? (sc / tQ) * 100 : 0));
-                      };
-                      const byDate = (a, b) => new Date(a.created_at || a.submitted_at || 0) - new Date(b.created_at || b.submitted_at || 0);
-                      const passedAtts = studentAtts.filter(a => getPctOf(a) >= 70 || Boolean(a.is_forgiven)).sort(byDate);
-                      const failedAtts = studentAtts.filter(a => getPctOf(a) < 70 && !a.is_forgiven).sort(byDate);
-                      const repsPassed = s[`theme_${tc}_topic_${topCode}_${comp}_reps`] || 0;
-                      const passedOrWaivedCount = Math.max(passedAtts.length, repsPassed);
-                      const att = passedAtts[repIdx] || (repIdx >= passedOrWaivedCount ? failedAtts[repIdx - passedOrWaivedCount] : null);
-                      if (att) {
-                        const totalQ = Number(att.total_questions || 10);
-                        const rawScore = Number(att.score ?? 0);
-                        const pct = Math.round(Number(att.percentage ?? (totalQ > 0 ? (rawScore / totalQ) * 100 : 0)));
-                        count++;
-                        sumPct += pct;
-                      } else {
-                        const repsPassed = s[`theme_${tc}_topic_${topCode}_${comp}_reps`] || 0;
-                        if (repIdx < repsPassed) {
-                          count++;
-                          sumPct += 70;
-                        }
-                      }
-                    });
-
-                    if (count > 0) {
-                      const avgPct = Math.round(sumPct / count);
-                      const avgColor = typeof getGradeColorByScore === 'function' ? getGradeColorByScore(avgPct) : '#ffffff';
-                      cellsHtml += `
-                        <td class="text-center ${col.className || ''}">
-                          <span style="color:${avgColor}; font-weight:700; font-size:12px; font-variant-numeric:tabular-nums;" title="Class Avg Attempt Rate: ${avgPct}% (${count} students)">${avgPct}%</span>
-                        </td>
-                      `;
-                    } else {
-                      cellsHtml += `
-                        <td class="text-center ${col.className || ''}">
-                          <span style="color:#64748b; font-size:12px;">—</span>
-                        </td>
-                      `;
-                    }
-                  } else if (col.key && col.key.startsWith('theme_') && col.key.includes('_topic_') && (col.key.endsWith('_task') || col.key.endsWith('_words_task') || col.key.endsWith('_phrases_task'))) {
-                    let repsKey = '';
-                    let label = col.label || 'Topic';
-                    if (col.key.endsWith('_words_task')) {
-                      repsKey = col.key.replace('_words_task', '_words_reps');
-                    } else if (col.key.endsWith('_phrases_task')) {
-                      repsKey = col.key.replace('_phrases_task', '_phrases_reps');
-                    } else {
-                      repsKey = col.key.replace('_task', '_reps');
-                    }
-                    let repsSum = 0;
-                    filteredData.forEach(s => {
-                      repsSum += (s[repsKey] || 0);
-                    });
-                    if (totalStudents > 0 && repsSum > 0) {
-                      const avgReps = (repsSum / totalStudents).toFixed(1).replace(/\.0$/, '');
-                      const avgRepsNum = repsSum / totalStudents;
-                      const avgColor = avgRepsNum >= compTargetReps ? 'var(--grade-a)' : (avgRepsNum >= Math.ceil(compTargetReps / 2) ? '#38bdf8' : 'var(--grade-c)');
-                      cellsHtml += `
-                        <td class="text-center ${col.className || ''}">
-                          <span style="color:${avgColor}; font-weight:700; font-size:12px; font-variant-numeric:tabular-nums;" title="Class Avg ${label} Repetitions: ${avgReps}/${compTargetReps}">${avgReps}</span>
-                        </td>
-                      `;
-                    } else {
-                      cellsHtml += `
-                        <td class="text-center ${col.className || ''}">
-                          <span class="asm-dot" style="color:rgba(255,255,255,0.22); font-weight:700; font-size:12px; line-height:1;" title="0 Repetitions">&middot;</span>
-                        </td>
-                      `;
-                    }
-                  } else if (col.key && col.key.startsWith('theme_') && col.key.endsWith('_task')) {
-                    const tc = col.key.replace('theme_', '').replace('_task', '');
-                    let sumTasks = 0;
-                    let sumMax = 0;
-                    filteredData.forEach(s => {
-                      sumTasks += (s[`theme_${tc}_task_progress`] || 0);
-                      sumMax += (s[`theme_${tc}_task_max`] || 0);
-                    });
-                    if (sumMax > 0) {
-                      const avgTaskPct = Math.round((sumTasks / sumMax) * 100);
-                      const avgTaskCol = typeof getGradeColorByScore === 'function' ? getGradeColorByScore(avgTaskPct) : (TOPSCORE_COLORS?.C || 'var(--grade-c)');
-                      cellsHtml += `
-                        <td class="text-center ${col.className || ''}">
-                          <span style="color:${avgTaskCol}; font-weight:600; font-size:12px; font-variant-numeric:tabular-nums;" title="Class Avg Theme ${tc} Tasks Progress: ${avgTaskPct}% (${sumTasks}/${sumMax})">${avgTaskPct}%</span>
-                        </td>
-                      `;
-                    } else {
-                      cellsHtml += `
-                        <td class="text-center ${col.className || ''}">
-                          <span class="asm-dot" style="color:rgba(255,255,255,0.22); font-weight:700; font-size:12px; line-height:1;" title="Unattempted">&middot;</span>
-                        </td>
-                      `;
-                    }
-                  } else if (col.key && col.key.startsWith('theme_') && col.key.endsWith('_words_rate')) {
-                    const tc = col.key.replace('theme_', '').replace('_words_rate', '');
-                    let count = 0;
-                    let totalScoreSum = 0;
-                    filteredData.forEach(s => {
-                      const val = s[col.key];
-                      if (val !== undefined && val !== null && val >= 0) {
-                        count++;
-                        totalScoreSum += Number(val);
-                      }
-                    });
-                    if (count > 0) {
-                      const avgWrdRate = Math.round(totalScoreSum / count);
-                      const avgScoreCol = typeof getGradeColorByScore === 'function' ? getGradeColorByScore(avgWrdRate) : (TOPSCORE_COLORS?.C || 'var(--grade-c)');
-                      cellsHtml += `
-                        <td class="text-center ${col.className || ''}">
-                          <span style="color:${avgScoreCol}; font-weight:600; font-size:12px; font-variant-numeric:tabular-nums;" title="Class Avg Theme ${tc} Words Rate: ${avgWrdRate}%">${avgWrdRate}%</span>
-                        </td>
-                      `;
-                    } else {
-                      cellsHtml += `
-                        <td class="text-center ${col.className || ''}">
-                          <span class="asm-dot" style="color:rgba(255,255,255,0.22); font-weight:700; font-size:12px; line-height:1;" title="Unattempted">&middot;</span>
-                        </td>
-                      `;
-                    }
-                  } else if (col.key && col.key.startsWith('theme_') && col.key.endsWith('_words_pts')) {
-                    const tc = col.key.replace('theme_', '').replace('_words_pts', '');
-                    let count = 0;
-                    let totalPtsSum = 0;
-                    let totalQSum = 0;
-                    filteredData.forEach(s => {
-                      const val = s[col.key];
-                      if (val !== undefined && val !== null && val >= 0) {
-                        count++;
-                        totalPtsSum += Number(val);
-                        totalQSum += Number(s[`theme_${tc}_words_q`] || (tc === 'B' ? 320 : tc === 'C' ? 480 : tc === 'D' ? 640 : 160));
-                      }
-                    });
-                    if (count > 0) {
-                      const avgWrdPts = Math.round(totalPtsSum / count);
-                      const avgWrdQ = Math.max(1, Math.round(totalQSum / count));
-                      const avgWrdPct = Math.min(100, Math.round((avgWrdPts / avgWrdQ) * 100));
-                      const avgColor = typeof getGradeColorByScore === 'function' ? getGradeColorByScore(avgWrdPct) : '#ffffff';
-                      cellsHtml += (isVocab && !isLevel2Vocab)
-                        ? `<td class="text-center ${col.className || ''}" style="padding:0 !important;">
-                            <div style="display:grid;grid-template-columns:1fr 1fr;align-items:stretch;width:100%;height:100%;font-variant-numeric:tabular-nums;" title="Class Avg Theme ${tc} Words: ${avgWrdPct}% (${avgWrdPts} pts)">
-                              <span style="display:flex;align-items:center;justify-content:center;border-right:1px solid rgba(255,255,255,0.14);padding:0 3px;color:${avgColor};font-weight:600;font-size:12px;">${avgWrdPct}%</span>
-                              <span style="display:flex;align-items:center;justify-content:center;padding:0 3px;color:${avgColor};font-weight:600;font-size:12px;">${avgWrdPts}</span>
-                            </div>
-                           </td>`
-                        : `<td class="text-center ${col.className || ''}">
-                            <span style="color:${avgColor}; font-weight:600; font-size:12px; font-variant-numeric:tabular-nums;" title="Class Avg Theme ${tc} Words Points: ${avgWrdPts} pts">${avgWrdPts}</span>
-                           </td>`;
-                    } else {
-                      cellsHtml += `
-                        <td class="text-center ${col.className || ''}">
-                          <span class="asm-dot" style="color:rgba(255,255,255,0.22); font-weight:700; font-size:12px; line-height:1;" title="Unattempted">&middot;</span>
-                        </td>
-                      `;
-                    }
-                  } else if (col.key && col.key.startsWith('theme_') && (col.key.endsWith('_words_q') || col.key.endsWith('_phrases_q'))) {
-                    const isPhrQ = col.key.endsWith('_phrases_q');
-                    const tc = col.key.replace('theme_', '').replace(isPhrQ ? '_phrases_q' : '_words_q', '');
-                    const fallbackFixedQ = isPhrQ
-                      ? (tc === 'B' ? 80 : tc === 'C' ? 120 : tc === 'D' ? 160 : 40)
-                      : (tc === 'B' ? 320 : tc === 'C' ? 480 : tc === 'D' ? 640 : 160);
-                    let count = 0;
-                    let totalQSum = 0;
-                    filteredData.forEach(s => {
-                      const val = s[col.key];
-                      if (val !== undefined && val !== null && Number(val) > 0) {
-                        count++;
-                        totalQSum += Number(val);
-                      }
-                    });
-                    const displayQ = count > 0 ? Math.round(totalQSum / count) : fallbackFixedQ;
-                    cellsHtml += `
-                      <td class="text-center ${col.className || ''}">
-                        <span style="color:var(--admin-text-muted, #94a3b8); font-weight:600; font-size:12px; font-variant-numeric:tabular-nums;" title="Theme ${tc} ${isPhrQ ? 'Phrase' : 'Word'} Questions: ${displayQ}">${displayQ}</span>
-                      </td>
-                    `;
-                  } else if (col.key && col.key.startsWith('theme_') && col.key.endsWith('_phrases_rate')) {
-                    const tc = col.key.replace('theme_', '').replace('_phrases_rate', '');
-                    let count = 0;
-                    let totalScoreSum = 0;
-                    filteredData.forEach(s => {
-                      const val = s[col.key];
-                      if (val !== undefined && val !== null && val >= 0) {
-                        count++;
-                        totalScoreSum += Number(val);
-                      }
-                    });
-                    if (count > 0) {
-                      const avgPhrRate = Math.round(totalScoreSum / count);
-                      const avgScoreCol = typeof getGradeColorByScore === 'function' ? getGradeColorByScore(avgPhrRate) : (TOPSCORE_COLORS?.C || 'var(--grade-c)');
-                      cellsHtml += `
-                        <td class="text-center ${col.className || ''}">
-                          <span style="color:${avgScoreCol}; font-weight:600; font-size:12px; font-variant-numeric:tabular-nums;" title="Class Avg Theme ${tc} Phrase Rate: ${avgPhrRate}%">${avgPhrRate}%</span>
-                        </td>
-                      `;
-                    } else {
-                      cellsHtml += `
-                        <td class="text-center ${col.className || ''}">
-                          <span class="asm-dot" style="color:rgba(255,255,255,0.22); font-weight:700; font-size:12px; line-height:1;" title="Unattempted">&middot;</span>
-                        </td>
-                      `;
-                    }
-                  } else if (col.key && col.key.startsWith('theme_') && col.key.endsWith('_phrases_pts')) {
-                    const tc = col.key.replace('theme_', '').replace('_phrases_pts', '');
-                    let count = 0;
-                    let totalPtsSum = 0;
-                    let totalQSum = 0;
-                    filteredData.forEach(s => {
-                      const val = s[col.key];
-                      if (val !== undefined && val !== null && val >= 0) {
-                        count++;
-                        totalPtsSum += Number(val);
-                        totalQSum += Number(s[`theme_${tc}_phrases_q`] || (tc === 'B' ? 80 : tc === 'C' ? 120 : tc === 'D' ? 160 : 40));
-                      }
-                    });
-                    if (count > 0) {
-                      const avgPhrPts = Math.round(totalPtsSum / count);
-                      const avgPhrQ = Math.max(1, Math.round(totalQSum / count));
-                      const avgPhrPct = Math.min(100, Math.round((avgPhrPts / avgPhrQ) * 100));
-                      const avgColor = typeof getGradeColorByScore === 'function' ? getGradeColorByScore(avgPhrPct) : '#ffffff';
-                      cellsHtml += (isVocab && !isLevel2Vocab)
-                        ? `<td class="text-center ${col.className || ''}" style="padding:0 !important;">
-                            <div style="display:grid;grid-template-columns:1fr 1fr;align-items:stretch;width:100%;height:100%;font-variant-numeric:tabular-nums;" title="Class Avg Theme ${tc} Phrases: ${avgPhrPct}% (${avgPhrPts} pts)">
-                              <span style="display:flex;align-items:center;justify-content:center;border-right:1px solid rgba(255,255,255,0.14);padding:0 3px;color:${avgColor};font-weight:600;font-size:12px;">${avgPhrPct}%</span>
-                              <span style="display:flex;align-items:center;justify-content:center;padding:0 3px;color:${avgColor};font-weight:600;font-size:12px;">${avgPhrPts}</span>
-                            </div>
-                           </td>`
-                        : `<td class="text-center ${col.className || ''}">
-                            <span style="color:${avgColor}; font-weight:600; font-size:12px; font-variant-numeric:tabular-nums;" title="Class Avg Theme ${tc} Phrase Points: ${avgPhrPts} pts">${avgPhrPts}</span>
-                           </td>`;
-                    } else {
-                      cellsHtml += `
-                        <td class="text-center ${col.className || ''}">
-                          <span class="asm-dot" style="color:rgba(255,255,255,0.22); font-weight:700; font-size:12px; line-height:1;" title="Unattempted">&middot;</span>
-                        </td>
-                      `;
-                    }
-                  } else if (col.key && col.key.startsWith('theme_') && col.key.endsWith('_score')) {
-                    const tc = col.key.replace('theme_', '').replace('_score', '');
-                    let count = 0;
-                    let totalScoreSum = 0;
-                    filteredData.forEach(s => {
-                      const val = s[col.key];
-                      if (val !== undefined && val !== null && val >= 0) {
-                        count++;
-                        totalScoreSum += Number(val);
-                      }
-                    });
-                    if (count > 0) {
-                      const avgThemeScore = Math.round(totalScoreSum / count);
-                      const avgScoreCol = typeof getGradeColorByScore === 'function' ? getGradeColorByScore(avgThemeScore) : (TOPSCORE_COLORS?.C || 'var(--grade-c)');
-                      cellsHtml += `
-                        <td class="text-center ${col.className || ''}">
-                          <span style="color:${avgScoreCol}; font-weight:600; font-size:12px; font-variant-numeric:tabular-nums;" title="Class Avg Theme ${tc} Rate: ${avgThemeScore}%">${avgThemeScore}%</span>
-                        </td>
-                      `;
-                    } else {
-                      cellsHtml += `
-                        <td class="text-center ${col.className || ''}">
-                          <span class="asm-dot" style="color:rgba(255,255,255,0.22); font-weight:700; font-size:12px; line-height:1;" title="Unattempted">&middot;</span>
-                        </td>
-                      `;
-                    }
-                  } else if (col.key && col.key.startsWith('theme_') && col.key.endsWith('_total_pts')) {
-                    const tc = col.key.replace('theme_', '').replace('_total_pts', '');
-                    let count = 0;
-                    let totalPtsSum = 0;
-                    let totalMaxQSum = 0;
-                    filteredData.forEach(s => {
-                      const val = s[col.key];
-                      if (val !== undefined && val !== null && val >= 0) {
-                        count++;
-                        totalPtsSum += Number(val);
-                        totalMaxQSum += Number(s[`theme_${tc}_max_q`] || (tc === 'A' ? 200 : tc === 'B' ? 400 : tc === 'C' ? 600 : 800));
-                      }
-                    });
-                    if (count > 0) {
-                      // Rule 2.10: Points Half-Up Whole Integer Invariant (Math.round)
-                      const avgMaxQ = count > 0 ? Math.round(totalMaxQSum / count) : 5;
-                      const rawAvgPts = Math.round(totalPtsSum / count);
-                      const avgThemePts = (isStorytellingClass && avgMaxQ > 5)
-                        ? Math.round((rawAvgPts / avgMaxQ) * 5)
-                        : rawAvgPts;
-                      const avgThemePct = totalMaxQSum > 0 ? Math.round((totalPtsSum / totalMaxQSum) * 100) : 0;
-                      const avgThemeColor = typeof getGradeColorByScore === 'function' ? getGradeColorByScore(avgThemePct) : '#ffffff';
-                      cellsHtml += isVocab
-                        ? `<td class="text-center ${col.className || ''}" style="padding:0 !important;">
-                            <div style="display:grid;grid-template-columns:1fr 1fr;align-items:stretch;width:100%;height:100%;font-variant-numeric:tabular-nums;" title="Class Avg Theme ${tc} Exam: ${avgThemePct}% (${avgThemePts} pts)">
-                              <span style="display:flex;align-items:center;justify-content:center;border-right:1px solid rgba(255,255,255,0.14);padding:0 3px;color:${avgThemeColor};font-weight:600;font-size:12px;">${avgThemePct}%</span>
-                              <span style="display:flex;align-items:center;justify-content:center;padding:0 3px;color:${avgThemeColor};font-weight:600;font-size:12px;">${avgThemePts}</span>
-                            </div>
-                           </td>`
-                        : `<td class="text-center ${col.className || ''}">
-                            <span style="color:${avgThemeColor}; font-weight:600; font-size:12px; font-variant-numeric:tabular-nums;" title="Class Avg Theme ${tc} Points: ${avgThemePts} pts (${avgThemePct}%)">${avgThemePts}</span>
-                           </td>`;
-                    } else {
-                      cellsHtml += `
-                        <td class="text-center ${col.className || ''}">
-                          <span class="asm-dot" style="color:rgba(255,255,255,0.22); font-weight:700; font-size:12px; line-height:1;" title="Unattempted">&middot;</span>
-                        </td>
-                      `;
-                    }
-                  } else if (col.key && col.key.startsWith('theme_') && col.key.endsWith('_grade')) {
-                    const tc = col.key.replace('theme_', '').replace('_grade', '');
-                    let count = 0;
-                    let totalScoreSum = 0;
-                    filteredData.forEach(s => {
-                      const val = s[`theme_${tc}_score`];
-                      if (val !== undefined && val !== null && val >= 0) {
-                        count++;
-                        totalScoreSum += Number(val);
-                      }
-                    });
-                    if (count > 0) {
-                      const avgThemeScore = Math.round(totalScoreSum / count);
-                      const avgThemeGrade = typeof calculateGrade === 'function' ? calculateGrade(avgThemeScore) : (typeof getGrade === 'function' ? getGrade(avgThemeScore) : '—');
-                      const isAvgThemeGradeS = avgThemeGrade === '★' || avgThemeGrade === 'S';
-                      const cleanAvgThemeGrade = String(avgThemeGrade || '').trim().toUpperCase();
-                      const avgThemeGradeColor = typeof getGradeColorByScore === 'function' ? getGradeColorByScore(avgThemeScore) : '#94a3b8';
-                      const avgPassHtml = avgThemeScore >= 60
-                        ? `<span style="color:var(--grade-a); display:inline-flex; align-items:center;" title="Class Avg Passed (${avgThemeScore}%)">${getSvgIcon('check-circle', 14)}</span>`
-                        : `<span style="color:var(--grade-e); font-weight:700; font-size:12px;" title="Class Avg Below Passing (${avgThemeScore}%)">—</span>`;
-                      cellsHtml += `
-                        <td class="text-center ${col.className || ''}" style="padding:0 !important;">
-                          <div style="display:grid;grid-template-columns:1fr 1fr;align-items:stretch;width:100%;height:100%;">
-                            <span style="display:flex;align-items:center;justify-content:center;border-right:1px solid rgba(255,255,255,0.14);padding:0 3px;">
-                              ${isAvgThemeGradeS
-                                ? `<span class="grid-grade-val grid-grade-star" style="color:var(--grade-star); font-size:12px; font-weight:700; line-height:1;" title="Class Avg Theme ${tc} Grade ★">★</span>`
-                                : `<span class="grid-grade-val" style="color:${avgThemeGradeColor}; font-weight:700; font-size:12px; line-height:1;" title="Class Avg Theme ${tc} Grade ${cleanAvgThemeGrade}">${cleanAvgThemeGrade}</span>`}
-                            </span>
-                            <span style="display:flex;align-items:center;justify-content:center;padding:0 3px;">${avgPassHtml}</span>
-                          </div>
-                        </td>
-                      `;
-                    } else {
-                      cellsHtml += `
-                        <td class="text-center ${col.className || ''}">
-                          <span class="asm-dot" style="color:rgba(255,255,255,0.22); font-weight:700; font-size:12px; line-height:1;" title="Unattempted">&middot;</span>
-                        </td>
-                      `;
-                    }
-                  } else if (col.key === 'manual_input_action' || col.key === 'action_button') {
-                    cellsHtml += `<td class="text-center ${col.className || ''}"><span style="color:#64748b; font-size:12px;">—</span></td>`;
-                  } else {
-                    cellsHtml += `<td></td>`;
-                  }
-                });
-
-                return `<tr class="datagrid-summary-row">${cellsHtml}</tr>`;
-              },
               sortComparator: (sortKey, direction, a, b) => {
                 const aActive = a.isActive ? 1 : 0;
                 const bActive = b.isActive ? 1 : 0;
