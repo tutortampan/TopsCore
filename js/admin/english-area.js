@@ -337,7 +337,7 @@ export async function renderEnglishArea(container, opts = {}) {
           const paidColor = r.totalPaid > 0 ? 'var(--grade-c, #00e5ff); font-weight:600;' : 'var(--admin-text-muted, #64748b);';
 
           tbodyHtml += `
-            <tr data-student-id="${r.id}" style="height:30px;">
+            <tr data-student-id="${r.id}" style="height:40px;">
               <td class="sticky-left-col ea-btc-col" style="left:0; text-align:center; font-weight:700; color:#38bdf8;">${escapeHtml(r.batchName)}</td>
               <td class="sticky-left-col super-hdr-divider ea-name-col col-name" style="left:${btcW}px; text-align:left; border-right:2px solid rgba(255,255,255,0.18) !important;">${renderSmartStudentName(r.name, { nickname: r.nickname || '', studentId: r.id })}</td>
               ${weekCells}

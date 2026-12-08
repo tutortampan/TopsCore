@@ -736,7 +736,7 @@ export async function renderClassesHub(area) {
         const rowBg = idx % 2 === 1 ? 'var(--admin-row-zebra, rgba(255,255,255,0.015))' : 'transparent';
 
         return `
-          <tr style="min-height:30px;height:auto;border-bottom:1px solid var(--admin-border-subtle, rgba(255,255,255,0.05));background:${rowBg};transition:background 0.15s ease;">
+          <tr style="min-height:40px;height:auto;border-bottom:1px solid var(--admin-border-subtle, rgba(255,255,255,0.05));background:${rowBg};transition:background 0.15s ease;">
             ${showProgramCol ? `<td style="font-size:12px;white-space:nowrap;padding:0 8px;border-right:1px solid var(--admin-border-subtle,rgba(255,255,255,0.04));"><span style="font-weight:600;color:var(--admin-text-main, #f8fafc);">${progName}</span></td>` : ''}
             ${showLevelCol ? `<td style="text-align:center;font-size:12px;white-space:nowrap;padding:0 6px;border-right:1px solid var(--admin-border-subtle,rgba(255,255,255,0.04));">${levelHtml}</td>` : ''}
             <td style="text-align:left !important;font-size:12px;white-space:nowrap;padding:0 8px;border-right:1px solid var(--admin-border-subtle,rgba(255,255,255,0.04));">${codeHtml}</td>
@@ -785,7 +785,7 @@ export async function renderClassesHub(area) {
       const renderMilestoneRow = (m, idx) => {
         const rowBg = idx % 2 === 1 ? 'var(--admin-row-zebra, rgba(255,255,255,0.015))' : 'transparent';
         return `
-          <tr style="min-height:30px;height:auto;border-bottom:1px solid var(--admin-border-subtle, rgba(255,255,255,0.05));background:${rowBg};">
+          <tr style="min-height:40px;height:auto;border-bottom:1px solid var(--admin-border-subtle, rgba(255,255,255,0.05));background:${rowBg};">
             ${showLevelCol ? `<td style="text-align:center;font-size:12px;white-space:nowrap;padding:0 6px;border-right:1px solid var(--admin-border-subtle,rgba(255,255,255,0.04));"><span style="color:${m.color};font-weight:800;">${escapeHtml(m.level)}</span></td>` : ''}
             <td style="text-align:left !important;font-size:12px;white-space:nowrap;padding:0 8px;border-right:1px solid var(--admin-border-subtle,rgba(255,255,255,0.04));"><span style="font-weight:700;color:${m.color};">${escapeHtml(m.code)}</span></td>
             <td class="col-wrap" style="text-align:left !important;font-size:12px;border-right:2px solid var(--admin-border-divider,rgba(255,255,255,0.22)) !important;"><span style="font-weight:700;color:var(--admin-text-main,#f8fafc);">${escapeHtml(m.name)}</span></td>

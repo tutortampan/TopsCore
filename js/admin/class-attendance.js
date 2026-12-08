@@ -1003,7 +1003,7 @@ export async function renderBatchAttendance(container, context = {}) {
       const rateColor = allWeeksTotalRecorded === 0 ? '#64748b' : getGradeColorByScore(ratePct);
 
       rowsHtml += `
-        <tr data-student-id="${st.id}" style="height:30px;">
+        <tr data-student-id="${st.id}" style="height:40px;">
           <td class="att-col-lvl col-sticky" style="left:0; text-align:center; font-weight:700; color:var(--admin-text-main, #f8fafc); font-size:12px;">${escapeHtml(lvlDisplay)}</td>
           <td class="att-col-btc col-sticky" style="left:${lvlW}px; text-align:center; color:#38bdf8; font-variant-numeric:tabular-nums; font-size:12px;" title="Batch ${escapeHtml(rawBatch)}">${escapeHtml(batchNumStr)}</td>
           <td class="att-col-nis col-sticky" style="left:${lvlW + btcW}px; text-align:center; color:${st.nis ? 'var(--clr-text-1)' : 'var(--clr-text-3)'}; font-weight:${st.nis ? '600' : '400'}; font-variant-numeric:tabular-nums; font-size:12px; white-space:nowrap;" title="NIS: ${escapeHtml(st.nis || '—')}">${escapeHtml(st.nis || '—')}</td>

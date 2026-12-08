@@ -767,7 +767,7 @@ export async function renderCurriculum(area) {
             : `<span style="color:var(--admin-text-dim,#64748b);">—</span>`;
 
           return `
-            <tr style="height:30px;line-height:30px;border-bottom:1px solid var(--admin-border-subtle,rgba(255,255,255,0.05));background:${rowBg};cursor:pointer;" ondblclick="window._editBoardBatch('${b.id}')" title="Double click to edit batch">
+            <tr style="height:40px;min-height:40px;border-bottom:1px solid var(--admin-border-subtle,rgba(255,255,255,0.05));background:${rowBg};cursor:pointer;" ondblclick="window._editBoardBatch('${b.id}')" title="Double click to edit batch">
               <!-- Batch Identity: [PROGRAM] | BATCH | STATUS | STD | START | END | [DURATION] -->
               ${showProgramCol ? `<td style="text-align:left;padding:0 8px;color:var(--admin-text-main, #f8fafc);font-weight:500;border-right:1px solid var(--admin-border-subtle,rgba(255,255,255,0.04));white-space:nowrap;">${escHtml(b.progName)}</td>` : ''}
               <td style="text-align:center;padding:0 8px;font-weight:700;color:var(--cyan-adaptive, #38bdf8);font-variant-numeric:tabular-nums;border-right:1px solid var(--admin-border-subtle,rgba(255,255,255,0.04));white-space:nowrap;">${escHtml(b.cleanBatch)}</td>

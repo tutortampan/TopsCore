@@ -3179,7 +3179,7 @@ if (typeof window !== 'undefined') {
                         const qTotal = pay.total_questions || 20;
                         const durLabel = formatDur(row.timeLimit || 60);
                         return `
-                          <tr style="height:30px;">
+                          <tr style="height:40px;">
                             <td style="text-align:center; font-size:12px;">${escapeHtml(row.level || '1st')}</td>
                             <td style="text-align:center; font-size:12px; color:var(--exam-color, #ff2d87); font-weight:600;">Exam</td>
                             <td style="text-align:left; font-size:12px; border-right:2px solid rgba(255,255,255,0.22) !important;">${renderTitleCell(row)}</td>
@@ -3233,7 +3233,7 @@ if (typeof window !== 'undefined') {
                         const qTotal = pay.topic_questions_count || row.qCount || 100;
                         const durLabel = `${formatDur(row.timeLimit || 55)} (${coreSec}s/Q)`;
                         return `
-                          <tr style="height:30px;">
+                          <tr style="height:40px;">
                             <td style="text-align:center; font-size:12px;">${escapeHtml(row.level || '1st')}</td>
                             <td style="text-align:center; font-size:12px; color:var(--exam-color, #ff2d87); font-weight:600;">Exam</td>
                             <td style="text-align:left; font-size:12px; border-right:2px solid rgba(255,255,255,0.22) !important;">${renderTitleCell(row)}</td>
