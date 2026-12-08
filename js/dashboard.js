@@ -2233,8 +2233,8 @@ import {
           `;
         }
 
-        const taskTagLabel = isStoryClass ? 'STORY' : 'TASK';
-        const taskTagClass = isStoryClass ? 'is-story' : 'is-task';
+        const taskTagLabel = isStoryClass ? '' : 'TASK';
+        const taskTagClass = isStoryClass ? '' : 'is-task';
         container.innerHTML = `
           <div class="next-test-header-bar">
             ${formatNextTestTitleHtml(displayItem, taskTagLabel, taskTagClass)}
@@ -2245,7 +2245,7 @@ import {
             </div>
             <div class="next-test-col-right" title="Start Task - Click to practice">
               <button type="button" class="next-test-go-btn next-asm-go-btn is-start" aria-label="Start Task">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><polygon points="8 5 19 12 8 19 8 5"></polygon></svg>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><polygon points="8 5 19 12 8 19 8 5"></polygon></svg>
               </button>
             </div>
           </div>
@@ -4196,7 +4196,12 @@ import {
             }
 
             // Sort descending to get Top N highest
-            const targetRepsCount = Math.max(1, Number(t.payload?.task_repetitions || window._classTestSettings?.taskRepetitions || 7));
+            const repTargets = typeof resolveTaskRepTargets === 'function'
+              ? resolveTaskRepTargets(t, window._classTestSettings)
+              : null;
+            const targetRepsCount = (typeof isNoRepetitionTest === 'function' && isNoRepetitionTest(t))
+              ? 1
+              : Math.max(1, Number(t.payload?.task_repetitions || repTargets?.maxTarget || window._classTestSettings?.taskRepetitions || 7));
             mappedAttempts.sort((a, b) => b.effPct - a.effPct);
             const topN = mappedAttempts.slice(0, targetRepsCount);
 
@@ -4208,19 +4213,21 @@ import {
               dispGrade = typeof calculateGrade === 'function' ? calculateGrade(displayScore, { passThreshold: rowThresh }) : 'C';
             }
 
-            let chipsHtml = '';
-            for (let i = 0; i < targetRepsCount; i++) {
-              const item = topN[i];
-              if (item) {
-                const c = typeof getGradeColorByScore === 'function' ? getGradeColorByScore(item.effPct, { passThreshold: item.passThreshold ?? tPassMin }) : '#94a3b8';
-                const isSt = item.grade === '★' || item.grade === 'S';
-                const txt = isSt ? TOPSCORE_COLORS.TEXT_STAR : TOPSCORE_COLORS.TEXT_DARK;
-                chipsHtml += `<span class="task-mini-grade" style="background:${c}; color:${txt};" title="Attempt: ${Math.round(item.effPct)}% (${item.grade})">${item.grade}</span>`;
-              } else {
-                chipsHtml += `<span class="task-mini-grade is-empty" title="Unattempted slot">—</span>`;
+            if (targetRepsCount > 1) {
+              let chipsHtml = '';
+              for (let i = 0; i < targetRepsCount; i++) {
+                const item = topN[i];
+                if (item) {
+                  const c = typeof getGradeColorByScore === 'function' ? getGradeColorByScore(item.effPct, { passThreshold: item.passThreshold ?? tPassMin }) : '#94a3b8';
+                  const isSt = item.grade === '★' || item.grade === 'S';
+                  const txt = isSt ? TOPSCORE_COLORS.TEXT_STAR : TOPSCORE_COLORS.TEXT_DARK;
+                  chipsHtml += `<span class="task-mini-grade" style="background:${c}; color:${txt};" title="Attempt: ${Math.round(item.effPct)}% (${item.grade})">${item.grade}</span>`;
+                } else {
+                  chipsHtml += `<span class="task-mini-grade is-empty" title="Unattempted slot">—</span>`;
+                }
               }
+              taskSubRowHtml = `<div class="task-grades-subrow" style="display:flex; align-items:center; gap:2px; margin-top:2px;">${chipsHtml}</div>`;
             }
-            taskSubRowHtml = `<div class="task-grades-subrow" style="display:flex; align-items:center; gap:2px; margin-top:2px;">${chipsHtml}</div>`;
           }
         }
 
