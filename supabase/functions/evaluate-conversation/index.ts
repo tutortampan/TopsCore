@@ -83,6 +83,15 @@ serve(async (req) => {
     let prompt = "";
     let answeredRatio = 1;
 
+    const resolveGrade40 = (score: number) => {
+      if (score >= 100) return { grade: "★", predicate: "EXCELLENT" };
+      if (score >= 80) return { grade: "A", predicate: "EXCELLENT" };
+      if (score >= 60) return { grade: "B", predicate: "VERY GOOD" };
+      if (score >= 40) return { grade: "C", predicate: "GOOD" };
+      if (score >= 20) return { grade: "D", predicate: "ENOUGH" };
+      return { grade: "E", predicate: "LESS" };
+    };
+
     if (mode === "monologue") {
       const cleanedEntries = (entries || []).map((e: any, idx: number) => ({
         no: idx + 1,
@@ -94,21 +103,26 @@ serve(async (req) => {
         return zeroResponse("No spoken monologue responses were recorded.");
       }
       answeredRatio = cleanedEntries.length > 0 ? answered.length / cleanedEntries.length : 1;
+      const taskCompleted = cleanedEntries.length > 0 && cleanedEntries.every((e: any) => e.answer.split(/\s+/).filter(Boolean).length >= 30);
 
       const qaBlock = cleanedEntries
         .map((e: any) => `Q${e.no}: ${e.question}\nA${e.no}: ${e.answer || "(NO ANSWER)"}`)
         .join("\n\n");
 
-      prompt = `You are a strict English Storytelling examiner using H. Douglas Brown's (2004) 5-Criterion Storytelling Rubric on topic "${topic || "Storytelling"}".
+      prompt = `You are a strict English Storytelling examiner for Second Step learners using H. Douglas Brown's (2004) 5-Criterion Storytelling Rubric (20% per criterion, 100% total) on topic "${topic || "Storytelling"}".
 Target Vocabulary: ${(targetVocab || []).join(", ") || "N/A"}.
-Completion: ${answered.length} of ${cleanedEntries.length} questions answered. (Target: ~3 coherent sentences / 30+ words per question.)
+Completion: ${answered.length} of ${cleanedEntries.length} questions answered. (Target: ~30+ clean words per question.)
 
-Score STRICTLY from 1 to 5 (integer) on each of the 5 Storytelling Rubric categories:
-1. fluency_pronunciation (Fluency & Narrative Flow: smooth storytelling flow, connected transitions like first/then/because/finally, & STT clarity; choppy/garbled -> 1-2; minor slips -> 3-4; smooth & natural -> 5)
-2. comprehension (Comprehension & Relevance: STRICT coherence & relevance check—do answers logically make sense and directly answer each prompt? Off-topic/incoherent/nonsensical responses MUST get 1-2; partial -> 3; coherent & relevant -> 4-5)
-3. grammar (Grammar & Structure: narrative tenses, sentence structure, complex connectors; frequent broken clauses -> 1-2; minor slips -> 3-4; accurate & complex -> 5)
-4. vocabulary (Vocabulary & Expression: lexical range, descriptive variety, and topic-appropriate expression; repetitive/basic -> 2-3; rich & accurate -> 4-5)
-5. task (Detail & Completeness: completing all 10 prompts with >= 3 sentences / ~30+ words of clear, developed story detail -> 4-5; short/incomplete -> 1-3)
+STRICT GRADING POLICY:
+- Task completion only determines daily task progression—NEVER inflate Fluency, Comprehension, Grammar, or Vocabulary just because all 10 prompts were answered.
+- Focus strongly on whether the narrative makes logical sense (Comprehension) and uses the given Target Vocabulary, while grading Grammar and Fluency/Clarity strictly on actual sentence quality.
+
+Score from 1 to 5 (integer) on each of the 5 Storytelling Rubric categories:
+1. fluency_pronunciation (Fluency & Narrative Flow: storytelling flow, connected transitions like first/then/because/finally, & STT clarity; choppy/garbled -> 1-2; understandable with minor slips -> 3-4; smooth & natural -> 5)
+2. comprehension (Comprehension & Relevance [KEY]: do answers logically make sense and directly answer each prompt? Off-topic/incoherent/nonsensical/recycled responses -> 1-2; partial -> 3; coherent & relevant -> 4-5)
+3. grammar (Grammar & Structure: basic narrative sentence structure and connectors; frequent broken clauses -> 1-2; minor learner slips with clear meaning -> 3-4; accurate & complex -> 5)
+4. vocabulary (Vocabulary & Expression [KEY]: usage of Target Vocabulary and topic-appropriate words; repetitive/basic -> 2-3; good target vocab usage -> 4-5)
+5. task (Detail & Completeness: completing all 10 prompts with >= 30 clean words of story detail -> 4-5; short/incomplete -> 1-3)
 
 Transcript:
 ${qaBlock}
@@ -200,8 +214,7 @@ Respond ONLY in valid JSON:
       const rubricTotal = fp + c + g + v + t;
       const rubricAverage = Number((rubricTotal / 5).toFixed(1));
       const finalScore = Math.round((rubricTotal / 25) * 100);
-      const grade = finalScore >= 90 ? "A" : finalScore >= 75 ? "B" : finalScore >= 60 ? "C" : finalScore >= 40 ? "D" : "E";
-      const predicate = grade === "A" ? "EXCELLENT" : grade === "B" ? "VERY GOOD" : grade === "C" ? "GOOD" : grade === "D" ? "NEEDS IMPROVEMENT" : "FAIL";
+      const { grade, predicate } = resolveGrade40(finalScore);
 
       return new Response(JSON.stringify({
         success: true,
@@ -211,6 +224,7 @@ Respond ONLY in valid JSON:
           rubric_average: rubricAverage,
           grade,
           predicate,
+          task_completed: taskCompleted,
           pillars: {
             fluency_pronunciation: { level: fp, score: fp * 20, feedback: parsed?.fluency_pronunciation?.feedback || "" },
             comprehension: { level: c, score: c * 20, feedback: parsed?.comprehension?.feedback || "" },
@@ -232,8 +246,7 @@ Respond ONLY in valid JSON:
     const rubricTotal = fp + c + g + v + t;
     const rubricAverage = Number((rubricTotal / 5).toFixed(1));
     const finalScore = Math.round((rubricTotal / 25) * 100);
-    const grade = finalScore >= 90 ? "A" : finalScore >= 75 ? "B" : finalScore >= 60 ? "C" : finalScore >= 40 ? "D" : "E";
-    const predicate = grade === "A" ? "EXCELLENT" : grade === "B" ? "VERY GOOD" : grade === "C" ? "GOOD" : grade === "D" ? "NEEDS IMPROVEMENT" : "FAIL";
+    const { grade, predicate } = resolveGrade40(finalScore);
 
     return new Response(JSON.stringify({
       success: true,

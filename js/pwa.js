@@ -1,11 +1,12 @@
 // js/pwa.js
 // Production PWA Registration & Install Handler for TopsCore LMS
+import { detectBrowserCompatibility } from './speech.js?v=20261208_v306';
 
 let deferredInstallPrompt = null;
 
 // ─── DEPLOY VERSION: Keep in sync with BUILD_DATE in sw.js ───────────────────
 // Update this string every deploy so browsers re-fetch the latest sw.js.
-const SW_VERSION = '20261208_v305';
+const SW_VERSION = '20261208_v306';
 
 export function initPWA() {
   // 1. Register Service Worker with safe update detection
@@ -56,6 +57,9 @@ export function initPWA() {
 
   // 2. Network Resilience & Offline Detection
   initNetworkStatusListener();
+
+  // 2b. In-App Browser (WhatsApp, IG, FB, WebView) & iOS Non-Safari Guard
+  mountBrowserCompatibilityGuard();
 
   // 3. Self-healing UI Sync Control Binding
   bindSelfHealingSync();
@@ -421,6 +425,85 @@ function mountInlinePwaRefreshButton() {
 
 if (typeof window !== 'undefined') {
   window.forceHardResetApp = forceHardResetApp;
+}
+
+/**
+ * Warn students who open TopsCore inside WhatsApp, Instagram, Telegram, Facebook,
+ * or non-Safari iOS browsers where Web Speech API voice recording fails.
+ */
+function mountBrowserCompatibilityGuard() {
+  if (typeof window === 'undefined' || typeof document === 'undefined') return;
+  const compat = detectBrowserCompatibility();
+  if (compat.supported) return;
+
+  const isTestPage = window.location.pathname.includes('test.html');
+  const dismissKey = 'topscore_browser_compat_dismissed';
+  if (!isTestPage && sessionStorage.getItem(dismissKey) === '1') return;
+
+  const attach = () => {
+    if (document.getElementById('topscore-browser-compat-modal')) return;
+
+    const overlay = document.createElement('div');
+    overlay.id = 'topscore-browser-compat-modal';
+    overlay.style.cssText = 'position:fixed; inset:0; z-index:99999; background:rgba(9,13,22,0.88); backdrop-filter:blur(8px); display:flex; align-items:center; justify-content:center; padding:10px; box-sizing:border-box; font-family:var(--font-sans,"Inter",sans-serif);';
+
+    const titleText = compat.isIOS ? 'OPEN IN SAFARI' : 'OPEN IN CHROME';
+    const bodyDesc = compat.isIOS
+      ? `Voice recording does not work in ${compat.appName || 'this browser'} on iPhone. Copy this link and open it in Apple Safari, then enable Dictation (Settings > General > Keyboard > Enable Dictation).`
+      : `Voice recording does not work inside ${compat.appName || 'in-app browsers'}. Open this page in Google Chrome to continue.`;
+
+    const androidIntentUrl = `intent://${window.location.host}${window.location.pathname}${window.location.search}#Intent;scheme=https;package=com.android.chrome;end`;
+
+    const card = document.createElement('div');
+    card.style.cssText = 'width:100%; max-width:400px; background:#131c31; border:1.5px solid rgba(56,189,248,0.45); border-radius:12px; overflow:hidden; box-shadow:0 16px 40px rgba(0,0,0,0.6); display:flex; flex-direction:column;';
+
+    card.innerHTML = `
+      <div style="height:40px; min-height:40px; padding:0 10px; background:#0f172a; border-bottom:1px solid rgba(255,255,255,0.1); display:flex; align-items:center; gap:10px; box-sizing:border-box;">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#ffff00" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        <span style="font-size:16px; font-weight:800; color:#ffffff; letter-spacing:0.02em; text-transform:uppercase; line-height:1;">${titleText}</span>
+      </div>
+      <div style="padding:10px; display:flex; flex-direction:column; gap:10px; box-sizing:border-box;">
+        <div style="font-size:14px; font-weight:500; color:#f8fafc; line-height:1.45;">${bodyDesc}</div>
+        <div style="padding:10px; background:#0f172a; border:1px solid rgba(255,255,255,0.12); border-radius:8px; font-size:12px; font-weight:600; color:#94a3b8; line-height:1.45;">
+          ${compat.isIOS
+            ? '1. Tap COPY LINK below.<br>2. Open Safari and paste the link.<br>3. Tap "aA" in address bar > Website Settings > Microphone > Allow.'
+            : 'Tip: You can also tap the menu (⋮) at the top right and choose "Open in Chrome".'}
+        </div>
+      </div>
+      <div style="height:60px; min-height:60px; padding:10px; background:#0f172a; border-top:1px solid rgba(255,255,255,0.1); display:flex; align-items:center; justify-content:space-between; gap:10px; box-sizing:border-box;">
+        <button type="button" id="topscore-compat-close" style="height:40px; min-height:40px; padding:0 20px; border-radius:8px; background:transparent; border:1px solid rgba(255,255,255,0.22); color:#cbd5e1; font-size:14px; font-weight:700; cursor:pointer;">CLOSE</button>
+        <div style="display:flex; align-items:center; gap:10px;">
+          ${compat.isAndroid ? `<a href="${androidIntentUrl}" style="height:40px; min-height:40px; padding:0 20px; border-radius:8px; background:#38bdf8; border:1px solid #38bdf8; color:#0f172a; font-size:14px; font-weight:800; text-decoration:none; display:inline-flex; align-items:center; justify-content:center; box-sizing:border-box;">OPEN IN CHROME</a>` : ''}
+          <button type="button" id="topscore-compat-copy" style="height:40px; min-height:40px; padding:0 20px; border-radius:8px; background:${compat.isAndroid ? 'transparent' : '#38bdf8'}; border:1px solid #38bdf8; color:${compat.isAndroid ? '#38bdf8' : '#0f172a'}; font-size:14px; font-weight:800; cursor:pointer;">COPY LINK</button>
+        </div>
+      </div>
+    `;
+
+    overlay.appendChild(card);
+    document.body.appendChild(overlay);
+
+    const closeBtn = document.getElementById('topscore-compat-close');
+    const copyBtn = document.getElementById('topscore-compat-copy');
+    closeBtn?.addEventListener('click', () => {
+      sessionStorage.setItem(dismissKey, '1');
+      overlay.remove();
+    });
+    copyBtn?.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(window.location.href);
+        copyBtn.textContent = 'COPIED!';
+        setTimeout(() => { copyBtn.textContent = 'COPY LINK'; }, 2000);
+      } catch (_) {
+        window.prompt('Copy this link and open it in your browser:', window.location.href);
+      }
+    });
+  };
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', attach, { once: true });
+  } else {
+    attach();
+  }
 }
 
 // Auto-run if imported directly

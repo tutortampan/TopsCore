@@ -136,36 +136,36 @@ export function evaluateMonologueAnswer(studentAnswer, questionMeta = {}) {
   const lengthRatio = Math.min(1, wordCount / Math.max(4, minWords));
 
   let relevanceScore = Math.round(
-    (lengthRatio * 55) +
+    (lengthRatio * 45) +
     (whAligned ? 25 : 5) +
-    (expectedKeywords.length > 0 ? Math.min(20, (keywordHits / expectedKeywords.length) * 20) : Math.min(20, qOverlap * 10 + 10))
+    (expectedKeywords.length > 0 ? Math.min(25, (keywordHits / expectedKeywords.length) * 25) : Math.min(20, qOverlap * 8 + 5))
   );
   if (wordCount < 3) relevanceScore = Math.min(relevanceScore, 30);
-  relevanceScore = Math.max(0, Math.min(100, relevanceScore));
+  relevanceScore = Math.max(0, Math.min(90, relevanceScore));
 
-  // 2. Grammar & Sentence Structure (0..100)
+  // 2. Grammar & Sentence Structure (0..100) — conservative ceiling for offline heuristic
   const pastVerbs = countPastVerbs(tokens);
   const hasPronounOrSubject = PERSON_HINTS.test(lower) || /\b(it|that|this|the|there)\b/.test(lower);
   const complexHits = GRAMMAR_COMPLEXITY_MARKERS.filter(m => lower.includes(m)).length;
-  let grammarScore = 25;
-  if (hasPronounOrSubject) grammarScore += 15;
-  if (wordCount >= 12) grammarScore += 15;
-  if (wordCount >= 24) grammarScore += 10;
-  if (pastVerbs >= 1) grammarScore += 15;
+  let grammarScore = 20;
+  if (hasPronounOrSubject) grammarScore += 12;
+  if (wordCount >= 12) grammarScore += 10;
+  if (wordCount >= 24) grammarScore += 8;
+  if (pastVerbs >= 1) grammarScore += 10;
   if (pastVerbs >= 2) grammarScore += 5;
-  if (complexHits >= 1) grammarScore += 10;
+  if (complexHits >= 1) grammarScore += 8;
   if (complexHits >= 2) grammarScore += 5;
-  if (wordCount < 6) grammarScore = Math.min(grammarScore, 35);
-  grammarScore = Math.max(0, Math.min(100, grammarScore));
+  if (wordCount < 6) grammarScore = Math.min(grammarScore, 30);
+  grammarScore = Math.max(0, Math.min(80, grammarScore));
 
   // 3. Vocabulary & Expression (0..100)
   const contentTokens = tokens.filter(w => !STOP_WORDS.has(w) && w.length >= 3);
   const uniqueContent = new Set(contentTokens).size;
   const ttr = contentTokens.length > 0 ? uniqueContent / contentTokens.length : 0;
   const descriptiveHits = tokens.filter(w => DESCRIPTIVE_MODIFIERS.has(w)).length;
-  let vocabScore = Math.round(25 + Math.min(30, uniqueContent * 2) + Math.min(25, ttr * 30) + Math.min(20, descriptiveHits * 5));
-  if (wordCount < 6) vocabScore = Math.min(vocabScore, 35);
-  vocabScore = Math.max(0, Math.min(100, vocabScore));
+  let vocabScore = Math.round(20 + Math.min(28, uniqueContent * 1.5) + Math.min(22, ttr * 25) + Math.min(15, descriptiveHits * 4));
+  if (wordCount < 6) vocabScore = Math.min(vocabScore, 30);
+  vocabScore = Math.max(0, Math.min(85, vocabScore));
 
   // Composite per-question normalized score (0.00 to 1.00)
   const pct = Math.round((relevanceScore * 0.40) + (grammarScore * 0.30) + (vocabScore * 0.30));
@@ -337,12 +337,13 @@ export function evaluateMonologueAttempt(answerEntries = [], testMeta = {}) {
 
   const toLevel = (pctVal) => {
     const p = Number(pctVal) || 0;
-    if (p >= 90) return 5;
-    if (p >= 75) return 4;
-    if (p >= 60) return 3;
-    if (p >= 40) return 2;
+    if (p >= 80) return 5;
+    if (p >= 60) return 4;
+    if (p >= 40) return 3;
+    if (p >= 20) return 2;
     return 1;
   };
+  const taskCompleted = totalQuestions > 0 && answeredCount >= totalQuestions && perQ.every(q => (q.wordCount || 0) >= 30);
   let fpLvl = toLevel(narrativeScore);
   let cLvl = toLevel(relevanceAvg);
   const gLvl = toLevel(grammarScore);
@@ -387,10 +388,25 @@ export function evaluateMonologueAttempt(answerEntries = [], testMeta = {}) {
     }
   };
 
+  const grade40 = finalScore >= 100 ? '★'
+    : finalScore >= 80 ? 'A'
+      : finalScore >= 60 ? 'B'
+        : finalScore >= 40 ? 'C'
+          : finalScore >= 20 ? 'D'
+            : 'E';
+  const predicate40 = grade40 === '★' || grade40 === 'A' ? 'EXCELLENT'
+    : grade40 === 'B' ? 'VERY GOOD'
+      : grade40 === 'C' ? 'GOOD'
+        : grade40 === 'D' ? 'ENOUGH'
+          : 'LESS';
+
   return {
     final_score: finalScore,
     rubric_total: rubricTotal,
     rubric_average: rubricAverage,
+    grade: grade40,
+    predicate: predicate40,
+    task_completed: taskCompleted,
     total_words: totalWords,
     unique_words: uniqueContentAll,
     answered_count: answeredCount,

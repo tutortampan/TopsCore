@@ -2893,3 +2893,16 @@ During a Basic English remedial session, a `Selection` exam (`1BSC-B` / `BASIC_E
   4. **Minified Assets, Preload & Lazy Vendors**: `scripts/build_admin_css.mjs` minifies all 6 core CSS files (including `tutor.css` -> `tutor.min.css`); all 9 HTML pages load `.min.css` and preload `js/vendor/supabase.js`; `room.html` omits eager `html2pdf.bundle.min.js`.
   5. **Service Worker `Stale-While-Revalidate`**: `sw.js` serves `.js`/`.css` via `Stale-While-Revalidate` and caches `.min.css` in `ASSETS_TO_CACHE` with `1500ms` HTML fallback timeout.
   6. **Permanent Regression Guard**: Automated checks enforced in `scripts/check_zero_egress.mjs` on every `npm run test:fast` and `npm run check:ui`.
+
+---
+
+## DECISION-099: Camp 2nd Step Storytelling Grading, 40% Pass Threshold & Daily Task Completion SSOT
+- **Date**: 2026-12-08
+- **Status**: Approved & Enforced
+- **Context**: In `Camp 2nd Storytelling` (Monologue Daily Tasks & Dialogue Weekly Exams), the offline heuristic evaluator (`js/storytelling-eval.js`) previously inflated scores to 92–96% solely from word count and STT cumulative repeat loops, while the 60% passing threshold blocked students who completed all daily storytelling prompts from progressing to the next day.
+- **Decisions**:
+  1. **40% Pass Threshold & 1–5 / A–E Scale**: All `Camp 2nd Storytelling` tests (`minimum_required_score = 40`) use the 40%-anchored 5-tier scale (`0–19%` = Level 1 / `E`, `20–39%` = Level 2 / `D`, `40–59%` = Level 3 / `C` [Passing], `60–79%` = Level 4 / `B`, `80–99%` = Level 5 / `A`, `100%` = `★`).
+  2. **Daily Task (`test_type !== 'exam'`) Completion Rule**: Students still receive an honest A–E grade and 1–5 rubric score (`/25`), **AND** `is_passed = true` is granted for progression to the next day whenever **Task Completion** is met (`10/10` prompts answered with `>= 30` clean deduplicated words per prompt), even if the quality grade is `D` or `E`.
+  3. **Weekly Exam (`test_type === 'exam'`) Rule**: Weekly Storytelling Exams require **>= 40% (Grade C or above)** to pass (`is_passed = true`); task-completion bypass does not apply to exams.
+  4. **Primary Rubric Focus (`evaluate-conversation/index.ts`)**: AI evaluation prioritizes **narrative coherence & logical relevance** (`comprehension`) and **target vocabulary usage** (`vocabulary`), with encouraging tolerance for minor Second Step grammar slips when meaning is clear.
+  5. **Conservative Heuristic Fallback (`js/storytelling-eval.js`)**: Offline fallback scoring caps heuristic grammar/vocab/relevance ceilings so weak or garbled transcripts are never inflated to 92–96% when the AI Edge Function is unavailable.

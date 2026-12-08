@@ -3732,18 +3732,22 @@ export async function submitTest(attemptId, answersMap, options = {}) {
       const pct = forceZero
         ? 0
         : (holisticMonologue ? holisticMonologue.final_score : (totalQuestions > 0 ? Math.round((totalPoints / totalQuestions) * 10000) / 100 : 0));
-      let passThresholdSnapshot = 60;
+      let passThresholdSnapshot = isMonologueAttempt ? 40 : 60;
+      let isExMeta = false;
       if (attempt?.test_id) {
         try {
           const { data: tMeta } = await sb.from('tests').select('minimum_required_score, payload, test_type, test_subtype').eq('id', attempt.test_id).maybeSingle();
-          const isExMeta = (tMeta?.test_type || '').toLowerCase() === 'exam' || (tMeta?.test_subtype || '').toUpperCase().includes('EXAM');
-          passThresholdSnapshot = Number(tMeta?.minimum_required_score) || Number(tMeta?.payload?.min_score) || (isExMeta ? 60 : 50);
+          isExMeta = (tMeta?.test_type || '').toLowerCase() === 'exam' || (tMeta?.test_subtype || '').toUpperCase().includes('EXAM');
+          passThresholdSnapshot = Number(tMeta?.minimum_required_score) || Number(tMeta?.payload?.min_score) || (isMonologueAttempt ? 40 : (isExMeta ? 60 : 50));
         } catch (_) {}
       }
       const isRemAttempt = Boolean(attempt?.is_remedial_unlocked && !forceZero);
       const remRes = applyRemedialPenalty(pct, isRemAttempt, { passThreshold: passThresholdSnapshot });
       const effectiveScore = forceZero ? 0 : remRes.finalPct;
-      const isPassedSnapshot = forceZero ? false : remRes.isPassed;
+      const monologueTaskCompleted = isMonologueAttempt && !forceZero && Boolean(holisticMonologue?.task_completed);
+      const isPassedSnapshot = forceZero
+        ? false
+        : (isMonologueAttempt && !isExMeta && monologueTaskCompleted ? true : remRes.isPassed);
       const grade = calculateGrade(effectiveScore, { passThreshold: passThresholdSnapshot });
 
       const monoRubricTotal = isMonologueAttempt && holisticMonologue

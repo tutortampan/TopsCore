@@ -24,6 +24,41 @@ export function isIOS() {
 }
 
 /**
+ * Detect In-App Browsers (WhatsApp, Instagram, Facebook, TikTok, Telegram, Line, Android WebView)
+ * and iOS non-Safari browsers (CriOS, FxiOS, EdgiOS, etc.) where Web Speech API is blocked/broken.
+ */
+export function detectBrowserCompatibility() {
+  if (typeof navigator === 'undefined') return { supported: true, kind: null, appName: null, isIOS: false, isAndroid: false };
+  const ua = navigator.userAgent || '';
+  const isStandalone = (typeof window !== 'undefined') && (
+    window.matchMedia?.('(display-mode: standalone)')?.matches ||
+    window.navigator?.standalone === true
+  );
+  const iosDevice = isIOS();
+  const isAndroid = /Android/i.test(ua);
+  if (isStandalone) {
+    return { supported: true, kind: null, appName: null, isIOS: iosDevice, isAndroid, isStandalone: true };
+  }
+
+  const inAppMatch = ua.match(/(WhatsApp|Instagram|FBAN|FBAV|FBIOS|Line\/|Telegram|BytedanceWebview|TikTok|Musical_ly|MicroMessenger|Snapchat)/i);
+  const isAndroidWebView = isAndroid && (/\bwv\b/i.test(ua) || (/Version\/\d+/i.test(ua) && /Chrome\/\d+/i.test(ua) && !/EdgA|OPR|SamsungBrowser/i.test(ua)));
+  const iosNonSafari = iosDevice && (/CriOS|FxiOS|EdgiOS|OPiOS|GSA\/|DuckDuckGo|Brave/i.test(ua) || !/Safari/i.test(ua));
+
+  if (inAppMatch || isAndroidWebView) {
+    const rawName = inAppMatch ? inAppMatch[1].replace(/\/$/, '') : 'In-App Browser';
+    const appName = /^FB/i.test(rawName) ? 'Facebook' : (rawName === 'BytedanceWebview' || rawName === 'Musical_ly' ? 'TikTok' : rawName);
+    return { supported: false, kind: 'in_app', appName, isIOS: iosDevice, isAndroid };
+  }
+
+  if (iosNonSafari) {
+    const appName = /CriOS/i.test(ua) ? 'Chrome on iPhone' : (/FxiOS/i.test(ua) ? 'Firefox on iPhone' : (/EdgiOS/i.test(ua) ? 'Edge on iPhone' : 'this browser'));
+    return { supported: false, kind: 'ios_non_safari', appName, isIOS: true, isAndroid: false };
+  }
+
+  return { supported: true, kind: null, appName: null, isIOS: iosDevice, isAndroid };
+}
+
+/**
  * Check browser speech recognition support.
  */
 export function isSpeechSupported() {
@@ -205,6 +240,7 @@ export function createSpeechSession({
   let _didStartupRetry = false;
   let _isRetrying = false;
   let _latestInterim = '';
+  let _finalEmitted = false;
 
   function _clearWatchdog() {
     if (_watchdogTimer) {
@@ -328,6 +364,7 @@ export function createSpeechSession({
         }
         if (final) {
           _latestInterim = final;
+          _finalEmitted = true;
           onFinal?.(normalizeTranscript(final));
         }
       } else {
@@ -337,6 +374,7 @@ export function createSpeechSession({
         }
         if (final) {
           _latestInterim = final;
+          _finalEmitted = true;
           onFinal?.(normalizeTranscript(final));
         }
       }
@@ -360,13 +398,13 @@ export function createSpeechSession({
 
       // iOS WebKit Safari / Chrome Silence or Transient Abort Handling
       if (event.error === 'aborted') {
-        // If aborted BEFORE onstart ever fired (e.g., iOS Q1->Q2 AVAudioSession release race), retry once with a fresh instance
-        if (!_hasStarted && !_didStartupRetry) {
+        // On non-iOS, retry once with a fresh instance; on iOS, avoid setTimeout retry which loses user-gesture token
+        if (!isIOS() && !_hasStarted && !_didStartupRetry) {
           _didStartupRetry = true;
           _isRetrying = true;
           _state = 'starting';
           _detachRecognition(rec);
-          const watchdogMs = isIOS() ? 8000 : 4000;
+          const watchdogMs = 4000;
           _watchdogTimer = setTimeout(() => {
             if (_state === 'starting') {
               _state = 'idle';
@@ -379,35 +417,44 @@ export function createSpeechSession({
             _cooldownTimer = null;
             recognition = _createRecognition(true);
             _invokeStart();
-          }, isIOS() ? 250 : 120);
+          }, 120);
           return;
         }
         _state = 'idle';
         _isRetrying = false;
         // Auto-Commit Salvage: If student spoke words and WebKit aborted on pause, commit the text!
-        if (_latestInterim && _latestInterim.trim()) {
+        if (!_finalEmitted && _latestInterim && _latestInterim.trim()) {
+          _finalEmitted = true;
           try {
             onFinal?.(normalizeTranscript(_latestInterim.trim()));
           } catch (_) {}
           return;
         }
         if (!_hasStarted) {
-          onError?.('Microphone was interrupted on start. Please tap to retry.');
+          onError?.('Microphone was interrupted on start. Please tap mic once more.');
         }
         return;
       }
 
       _state = 'idle';
       _isRetrying = false;
+      // Salvage any interim transcript before surfacing no-speech
+      if (event.error === 'no-speech' && !_finalEmitted && _latestInterim && _latestInterim.trim()) {
+        _finalEmitted = true;
+        try {
+          onFinal?.(normalizeTranscript(_latestInterim.trim()));
+        } catch (_) {}
+        return;
+      }
       const isApple = isIOS();
       let notAllowedMsg = 'Microphone permission was denied. Please allow access in browser settings.';
       let serviceNotAllowedMsg = 'Speech service not allowed. Please check browser settings.';
       let audioCaptureMsg = 'Microphone not found or busy. Please check your device settings.';
 
       if (isApple) {
-        notAllowedMsg = 'Microphone blocked on iPhone. Tap "aA" in Safari address bar > Website Settings > Microphone > Allow, or tap "Type Instead".';
-        serviceNotAllowedMsg = 'Dictation disabled on iPhone. Check Settings > General > Keyboard > Enable Dictation, or tap "Type Instead".';
-        audioCaptureMsg = 'Microphone busy on iPhone. Please close other voice apps and tap to retry, or tap "Type Instead".';
+        notAllowedMsg = 'Microphone blocked on iPhone. Tap "aA" in Safari address bar > Website Settings > Microphone > Allow.';
+        serviceNotAllowedMsg = 'Dictation disabled on iPhone. Enable Settings > General > Keyboard > Enable Dictation, and use Safari.';
+        audioCaptureMsg = 'Microphone busy on iPhone. Close other voice/call apps and tap mic to retry.';
       }
 
       const messages = {
@@ -435,6 +482,13 @@ export function createSpeechSession({
       if (_isAborted) {
         return;
       }
+      // iOS Safari often fires onend with interim-only text and never sets isFinal=true
+      if (!_finalEmitted && _latestInterim && _latestInterim.trim()) {
+        _finalEmitted = true;
+        try {
+          onFinal?.(normalizeTranscript(_latestInterim.trim()));
+        } catch (_) {}
+      }
       onEnd?.();
     };
 
@@ -448,24 +502,20 @@ export function createSpeechSession({
       recognition.start();
     } catch (e) {
       if (e.name === 'InvalidStateError' || e.message?.includes('invalid state')) {
-        // iOS Safari WebKit transient state: retry once with a fresh instance
+        // Synchronous fresh-instance retry preserves iOS Safari user-gesture token
         _clearCooldown();
         _detachRecognition(recognition);
-        _cooldownTimer = setTimeout(() => {
-          _cooldownTimer = null;
-          if (_state === 'starting' && !_isAborted && !_isStopping) {
-            try {
-              recognition = _createRecognition(true);
-              recognition.start();
-            } catch (retryErr) {
-              _clearWatchdog();
-              _state = 'idle';
-              _isRetrying = false;
-              onError?.(`Could not start recognition: ${retryErr.message}`);
-            }
-          }
-        }, isIOS() ? 250 : 100);
-        return;
+        try {
+          recognition = _createRecognition(true);
+          recognition.start();
+          return;
+        } catch (syncRetryErr) {
+          _clearWatchdog();
+          _state = 'idle';
+          _isRetrying = false;
+          onError?.(`Could not start recognition: ${syncRetryErr.message}`);
+          return;
+        }
       }
       _clearWatchdog();
       _state = 'idle';
@@ -486,6 +536,8 @@ export function createSpeechSession({
       _hasStarted = false;
       _didStartupRetry = false;
       _isRetrying = false;
+      _latestInterim = '';
+      _finalEmitted = false;
 
       // Watchdog in case browser speech service hangs on start (longer on iOS for permission prompt / Siri init)
       _clearWatchdog();

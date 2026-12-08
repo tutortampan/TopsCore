@@ -115,6 +115,9 @@ import { formatTestDisplay, isExam, validateDescriptionSentence } from './gradin
      */
     function prepareAudioRouteForSpeech() {
       window._isSpeechRecognitionEngaged = true;
+      if (typeof window !== 'undefined' && window.speechSynthesis) {
+        try { window.speechSynthesis.cancel(); } catch (_) {}
+      }
       if (audioCtx && audioCtx.state === 'running') {
         try { audioCtx.suspend().catch(() => {}); } catch (_) {}
       }

@@ -3248,13 +3248,15 @@ import {
       });
       const validCardPts = validExamEntriesForCard.reduce((sum, e) => sum + Number(e.effPoints ?? e.points ?? 0), 0);
       const validCardQ = validExamEntriesForCard.reduce((sum, e) => sum + Number(e.totalQ || 0), 0);
-      const avgPct = validCardQ > 0
+      const isRubric5Card = validExamEntriesForCard.length > 0 && validExamEntriesForCard.every(e => Number(e.totalQ || 0) === 5);
+      const cardPassThreshold = (activeClassObj && detectClassDiscipline(activeClassObj) === 'STORYTELLING') ? 40 : 60;
+      const avgPct = (validCardQ > 0 && !isRubric5Card)
         ? Math.min(100, Math.max(0, Math.round((validCardPts / validCardQ) * 100)))
         : (validExamEntriesForCard.length > 0
             ? Math.round(validExamEntriesForCard.reduce((sum, e) => sum + Number(e.effPct ?? e.pct ?? 0), 0) / validExamEntriesForCard.length)
             : (hasExam ? mastery.overallScore : 0));
-      const overallGrade = validCardQ > 0
-        ? (typeof calculateGrade === 'function' ? calculateGrade(avgPct) : mastery.grade)
+      const overallGrade = (validCardQ > 0 || validExamEntriesForCard.length > 0)
+        ? (typeof calculateGrade === 'function' ? calculateGrade(avgPct, { passThreshold: cardPassThreshold }) : mastery.grade)
         : (hasExam ? mastery.grade : '-');
       const isGradeS = overallGrade === '★' || overallGrade === 'S' || avgPct >= 100;
       let targetColor = '#94a3b8';
@@ -5439,11 +5441,13 @@ import {
           });
           const validExamPts = validExamItems.reduce((sum, e) => sum + Number(e.points ?? e.effPoints ?? 0), 0);
           const validExamQ = validExamItems.reduce((sum, e) => sum + Number(e.totalQ || 0), 0);
-          const overallScore = validExamQ > 0
+          const isRubric5Board = validExamItems.length > 0 && validExamItems.every(e => Number(e.totalQ || 0) === 5);
+          const boardPassThreshold = (window._activeClassObj && detectClassDiscipline(window._activeClassObj) === 'STORYTELLING') ? 40 : 60;
+          const overallScore = (validExamQ > 0 && !isRubric5Board)
             ? Math.min(100, Math.max(0, Math.round((validExamPts / validExamQ) * 100)))
             : (validExamItems.length > 0 ? Math.round(validExamItems.reduce((sum, e) => sum + Number(e.effPct ?? 0), 0) / validExamItems.length) : 0);
-          const grade = validExamQ > 0
-            ? (typeof calculateGrade === 'function' ? calculateGrade(overallScore) : mastery.grade)
+          const grade = (validExamQ > 0 || validExamItems.length > 0)
+            ? (typeof calculateGrade === 'function' ? calculateGrade(overallScore, { passThreshold: boardPassThreshold }) : mastery.grade)
             : '—';
 
           const cleanName = cleanStudentName(st.name || '');

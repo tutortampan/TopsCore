@@ -281,7 +281,7 @@ Tests (Tasks & Exams) are created within a Class. Because that Class belongs to 
   - **Lapis 1 — SSOT Contract** (Rules): Modul evaluasi terikat eksklusif ke disiplin kelasnya sesuai `DEFAULT_MODULE_CLASS_MAP` dan `CLASS_DISCIPLINES` di `js/admin/modules.js`. Tidak ada modul yang boleh beroperasi di luar domain kelasnya.
     - Vocabulary (semua level): M2 Recognition, M3 Spoken, M4 Written — eksklusif
     - Speaking: M5 Speech, M7 Dialogue — eksklusif
-    - Storytelling: M6 Monologue — eksklusif
+    - Storytelling: M6 Monologue — eksklusif (**Aturan Khusus 2nd Step per DECISION-099**: `minimum_required_score = 40%` dengan skala `0–19%=1/E, 20–39%=2/D, 40–59%=3/C [Lulus], 60–79%=4/B, 80–100%=5/A`; **Daily Task** wajib dinilai jujur A–E tetapi tetap `is_passed = true` jika **Task Completion** tuntas `10/10 soal × >= 30 kata bersih**; **Weekly Exam** wajib minimal **40% / Grade C**; fokus rubrik utama pada **koherensi narasi** dan **penggunaan target kosakata**, serta fallback heuristik `js/storytelling-eval.js` dilarang menggelembungkan nilai).
     - Basic English: M1 Description — eksklusif
     - Grammar: M1 Description (shared with Basic, with Grammar-specific rubric)
   - **Lapis 2 — UI Gating** (Frontend): `auto-gen-modal.js` membaca modality kelas aktif via `inferClassModality()` dan menampilkan **modality badge** di header wizard serta **Non-Vocabulary Notice** untuk kelas non-Vocabulary yang mengarahkan admin ke pembuatan tes manual. Modul dari disiplin lain tidak ditampilkan.
