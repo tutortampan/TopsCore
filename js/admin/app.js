@@ -2788,9 +2788,13 @@ if (typeof window !== 'undefined') {
               ? `${getSvgIcon('check-circle', 14)} Done Editing`
               : `${getSvgIcon('edit', 14)} Edit Mode`;
             const manualBtnHtml = `<button type="button" class="btn btn-sm" id="btn-subpanel-manual" style="${manualBtnStyle}" title="Toggle Inline Edit Mode (Excel Gridlines)">${manualBtnLabel}</button>`;
+            const speechReevalBtnHtml = isStorytellingClass
+              ? `<button type="button" class="btn btn-sm" id="btn-subpanel-speech-reeval" onclick="window.openStorytellingReevalModal('${escapeHtml(classId || cid || '')}', '${escapeHtml(className || currentClass?.name || 'Storytelling').replace(/'/g, "\\'")}')" style="height: 30px !important; min-height: 30px !important; max-height: 30px !important; line-height: 30px !important; padding: 0 10px !important; font-size: 12px !important; font-weight: 700; border-radius: 4px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; background: rgba(56,189,248,0.12); border: 1px solid rgba(56,189,248,0.45); color: #38bdf8; transition: all 0.15s ease;" title="Evaluate or re-evaluate Storytelling transcripts using speech-evaluation">${getSvgIcon('mic', 13)} Speech re-Evaluation</button>`
+              : '';
 
             const rightHtml = `
               <div class="attendance-actions-cluster" style="display:inline-flex; align-items:center; gap:8px;">
+                ${speechReevalBtnHtml}
                 ${manualBtnHtml}
               </div>
             `;
@@ -7102,6 +7106,180 @@ if (typeof window !== 'undefined') {
         };
         window.syncClassHubLowerPanel = syncClassHubLowerPanel;
         window.renderAttendanceGridMatrix = renderAttendanceGridMatrix;
+
+        window.openStorytellingReevalModal = async function(classId, className = 'Storytelling') {
+          const existing = document.getElementById('storytelling-reeval-modal-backdrop');
+          if (existing) existing.remove();
+
+          const backdrop = document.createElement('div');
+          backdrop.id = 'storytelling-reeval-modal-backdrop';
+          backdrop.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(5,8,15,0.78);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:20px;box-sizing:border-box;';
+          backdrop.innerHTML = `
+            <div style="max-width:860px;width:94vw;max-height:80vh;background:var(--admin-bg-card,#0f172a);border:1.5px solid rgba(255,255,255,0.16);border-radius:12px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 25px 60px -15px rgba(0,0,0,0.85);">
+              <div style="height:40px;border-bottom:1.5px solid rgba(255,255,255,0.16);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;letter-spacing:0.05em;text-transform:uppercase;color:#38bdf8;">
+                SPEECH RE-EVALUATION — ${escapeHtml(className)}
+              </div>
+              <div id="storytelling-reeval-body" style="padding:16px 20px;overflow-y:auto;flex:1;">
+                <div style="padding:30px;text-align:center;color:#94a3b8;font-size:13px;">Loading CBT Storytelling attempts...</div>
+              </div>
+              <div style="height:60px;border-top:1.5px solid rgba(255,255,255,0.16);display:flex;align-items:center;justify-content:center;gap:12px;padding:0 20px;">
+                <button type="button" id="btn-close-speech-reeval-modal" style="height:40px;padding:0 40px;border-radius:6px;font-size:13px;font-weight:700;text-transform:uppercase;background:rgba(255,255,255,0.06);border:1.5px solid rgba(255,255,255,0.22);color:#f8fafc;cursor:pointer;">CLOSE</button>
+              </div>
+            </div>
+          `;
+          document.body.appendChild(backdrop);
+          document.getElementById('btn-close-speech-reeval-modal')?.addEventListener('click', () => backdrop.remove());
+          backdrop.addEventListener('click', (e) => { if (e.target === backdrop) backdrop.remove(); });
+
+          const bodyEl = document.getElementById('storytelling-reeval-body');
+          try {
+            const sb = await getSupabase();
+            let q = sb.from('attempts')
+              .select('id, student_id, test_id, test_title, test_type, percentage, grade, is_passed, submitted_at, is_manual_override')
+              .eq('status', 'submitted')
+              .eq('is_manual_override', false)
+              .order('submitted_at', { ascending: false })
+              .limit(80);
+            if (classId) q = q.eq('class_id', classId);
+            const { data: atts, error } = await q;
+            if (error) throw error;
+
+            const rows = atts || [];
+            if (rows.length === 0) {
+              bodyEl.innerHTML = `<div style="padding:30px;text-align:center;color:#94a3b8;font-size:13px;">No CBT Storytelling attempts found for this class.</div>`;
+              return;
+            }
+
+            const stIds = [...new Set(rows.map(r => r.student_id).filter(Boolean))];
+            const { data: stList } = stIds.length > 0
+              ? await sb.from('students').select('id, name').in('id', stIds)
+              : { data: [] };
+            const stMap = Object.fromEntries((stList || []).map(s => [s.id, s.name]));
+
+            bodyEl.innerHTML = `
+              <table style="width:100%;border-collapse:collapse;border:1px solid rgba(255,255,255,0.08);border-radius:8px;overflow:hidden;">
+                <thead>
+                  <tr style="background:rgba(255,255,255,0.04);">
+                    <th style="padding:10px;text-align:left;font-size:11px;color:#94a3b8;text-transform:uppercase;">STUDENT NAME</th>
+                    <th style="padding:10px;text-align:left;font-size:11px;color:#94a3b8;text-transform:uppercase;">TEST</th>
+                    <th style="padding:10px;text-align:center;font-size:11px;color:#94a3b8;text-transform:uppercase;">SCORE</th>
+                    <th style="padding:10px;text-align:center;font-size:11px;color:#94a3b8;text-transform:uppercase;">GRD</th>
+                    <th style="padding:10px;text-align:center;font-size:11px;color:#94a3b8;text-transform:uppercase;">ACTION</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${rows.map(r => {
+                    const sName = stMap[r.student_id] || 'Student';
+                    const pct = Number(r.percentage ?? 0);
+                    const g = String(r.grade || 'E');
+                    const gBg = typeof getGradeColor === 'function' ? getGradeColor(g) : '#94a3b8';
+                    return `
+                      <tr style="border-top:1px solid rgba(255,255,255,0.06);" data-reeval-row="${r.id}">
+                        <td style="padding:8px 10px;font-size:12px;font-weight:700;color:#f8fafc;">${escapeHtml(sName)}</td>
+                        <td style="padding:8px 10px;font-size:12px;color:#cbd5e1;">${escapeHtml(r.test_title || '')}</td>
+                        <td style="padding:8px 10px;text-align:center;font-size:12px;font-weight:700;color:#f8fafc;" data-reeval-pct>${pct}%</td>
+                        <td style="padding:8px 10px;text-align:center;" data-reeval-grd>
+                          <span style="display:inline-flex;width:24px;height:20px;border-radius:50%;align-items:center;justify-content:center;font-weight:900;font-size:12px;color:#0f172a;background:${gBg};">${escapeHtml(g)}</span>
+                        </td>
+                        <td style="padding:8px 10px;text-align:center;">
+                          <button type="button" onclick="window.runSingleSpeechReeval('${r.id}', '${r.student_id}', this)" style="height:30px;padding:0 10px;border-radius:6px;font-size:11px;font-weight:700;background:rgba(56,189,248,0.12);border:1px solid rgba(56,189,248,0.45);color:#38bdf8;cursor:pointer;white-space:nowrap;">
+                            Speech re-Evaluation
+                          </button>
+                        </td>
+                      </tr>
+                    `;
+                  }).join('')}
+                </tbody>
+              </table>
+            `;
+          } catch (err) {
+            bodyEl.innerHTML = `<div style="padding:20px;color:#ff4d4f;font-size:13px;">Failed to load attempts: ${escapeHtml(err?.message || String(err))}</div>`;
+          }
+        };
+
+        window.runSingleSpeechReeval = async function(attemptId, studentId, btnEl) {
+          if (!attemptId) return;
+          const orig = btnEl ? btnEl.textContent : '';
+          if (btnEl) { btnEl.disabled = true; btnEl.textContent = 'Scoring...'; }
+          try {
+            const sb = await getSupabase();
+            const [{ data: attRow }, { data: ansRows }] = await Promise.all([
+              sb.from('attempts').select('id, test_id, test_title, test_type').eq('id', attemptId).maybeSingle(),
+              sb.from('attempt_answers').select('id, student_answer, question_snapshot, accepted_answers_snapshot').eq('attempt_id', attemptId).order('id', { ascending: true })
+            ]);
+            const rows = ansRows || [];
+            if (rows.length === 0) {
+              alert('No transcript rows found for this attempt.');
+              if (btnEl) { btnEl.disabled = false; btnEl.textContent = orig; }
+              return;
+            }
+            const firstSnap = typeof rows[0]?.question_snapshot === 'string'
+              ? (() => { try { return JSON.parse(rows[0].question_snapshot); } catch { return {}; } })()
+              : (rows[0]?.question_snapshot || {});
+            const entries = rows.map(r => {
+              const s = typeof r.question_snapshot === 'string'
+                ? (() => { try { return JSON.parse(r.question_snapshot); } catch { return {}; } })()
+                : (r.question_snapshot || {});
+              return { question: s.question_text || s.questionText || '', answer: r.student_answer || '' };
+            });
+            const { data: aiRes, error: aiErr } = await sb.functions.invoke('speech-evaluation', {
+              body: {
+                mode: 'monologue',
+                studentId,
+                topic: firstSnap.topic || attRow?.test_title || 'Storytelling',
+                targetVocab: Array.isArray(firstSnap.target_vocab) ? firstSnap.target_vocab : [],
+                entries
+              }
+            });
+            if (aiErr || !aiRes?.success || !aiRes?.data) {
+              throw new Error(aiErr?.message || aiRes?.error || 'speech-evaluation failed');
+            }
+            const holistic = aiRes.data;
+            const pct = Number(holistic.final_score ?? 0);
+            const rubricTotal = Number(holistic.rubric_total ?? Math.round((pct / 100) * 25));
+            const scorePt = rubricTotal > 0 ? Math.max(1, Math.min(5, Math.round(rubricTotal / 5))) : 0;
+            const isExamAtt = String(attRow?.test_type || '').toLowerCase() === 'exam';
+            const passThreshold = 40;
+            const isPassed = isExamAtt ? (pct >= passThreshold) : (pct >= passThreshold || Boolean(holistic.task_completed));
+            const gradeSym = typeof calculateGrade === 'function' ? calculateGrade(pct, { passThreshold }) : (holistic.grade || 'C');
+            const nowIso = new Date().toISOString();
+
+            const firstAns = rows[0];
+            let snapObj = {};
+            try { snapObj = JSON.parse(firstAns.accepted_answers_snapshot || '{}'); } catch (_) {}
+            snapObj.monologue_holistic = holistic;
+
+            await Promise.all([
+              sb.from('attempt_answers').update({ accepted_answers_snapshot: JSON.stringify(snapObj), updated_at: nowIso }).eq('id', firstAns.id),
+              sb.from('attempts').update({
+                score: scorePt,
+                total_questions: 5,
+                percentage: pct,
+                effective_score: pct,
+                grade: gradeSym,
+                is_passed: isPassed,
+                pass_threshold_snapshot: passThreshold,
+                updated_at: nowIso
+              }).eq('id', attemptId)
+            ]);
+
+            if (typeof clearAdminCache === 'function') clearAdminCache();
+            const tr = btnEl?.closest('tr');
+            if (tr) {
+              const pctEl = tr.querySelector('[data-reeval-pct]');
+              const grdEl = tr.querySelector('[data-reeval-grd]');
+              if (pctEl) pctEl.textContent = `${pct}%`;
+              if (grdEl) {
+                const gBg = typeof getGradeColor === 'function' ? getGradeColor(gradeSym) : '#94a3b8';
+                grdEl.innerHTML = `<span style="display:inline-flex;width:24px;height:20px;border-radius:50%;align-items:center;justify-content:center;font-weight:900;font-size:12px;color:#0f172a;background:${gBg};">${escapeHtml(gradeSym)}</span>`;
+              }
+            }
+            if (btnEl) { btnEl.disabled = false; btnEl.textContent = '✓ Updated'; }
+          } catch (err) {
+            alert('Speech re-Evaluation failed: ' + (err?.message || err));
+            if (btnEl) { btnEl.disabled = false; btnEl.textContent = orig; }
+          }
+        };
 
         window.reEvaluateStorytellingAttempt = async function(attemptId, studentId, studentName, themeCode, topicCode, component, taskId, btnEl) {
           if (!attemptId) return;

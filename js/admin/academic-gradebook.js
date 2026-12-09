@@ -766,8 +766,13 @@ export async function renderAcademicGradebook({ container, currentClass, student
       </div>
     `;
 
+    const speechReevalBtn = discipline === 'STORYTELLING'
+      ? `<button type="button" class="btn btn-sm" id="btn-gb-speech-reeval" style="height:30px !important;min-height:30px !important;max-height:30px !important;line-height:30px !important;padding:0 10px !important;font-size:12px !important;font-weight:700;border-radius:4px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;background:rgba(56,189,248,0.12);border:1px solid rgba(56,189,248,0.45);color:#38bdf8;transition:all 0.15s ease;">${getSvgIcon('mic', 12)} Speech re-Evaluation</button>`
+      : '';
+
     const rightHtml = `
       <div style="display:flex; align-items:center; gap:8px;">
+        ${speechReevalBtn}
         <button type="button" class="btn btn-sm" id="btn-export-gb-csv" style="${neutralGhostStyle}">
           ${getSvgIcon('download', 12)} Export CSV
         </button>
@@ -780,6 +785,11 @@ export async function renderAcademicGradebook({ container, currentClass, student
     window.setBottomInfobar(leftHtml, rightHtml, centerHtml);
 
     // Bind bottom infobar buttons
+    document.getElementById('btn-gb-speech-reeval')?.addEventListener('click', () => {
+      if (typeof window.openStorytellingReevalModal === 'function') {
+        window.openStorytellingReevalModal(currentClass?.id || '', currentClass?.name || 'Storytelling');
+      }
+    });
     document.getElementById('btn-toggle-gb-edit')?.addEventListener('click', () => {
       _activeGradebookEditMode = !_activeGradebookEditMode;
       renderAcademicGradebook({ container, currentClass, students, batchMap, levelMap });
