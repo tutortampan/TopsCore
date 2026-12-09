@@ -441,5 +441,59 @@ export const DEFAULT_SYSTEM_GLOSSARY = [
     color_token: 'var(--quad-d, #38bdf8)',
     sample_val: 'D — DATA (Vault & Settings)',
     ssot_ref: 'AGENTS.md §2.1'
+  },
+
+  // =========================================================================
+  // 8. GLOSARIUM ISTILAH KURSUS, AREA & NORMALISASI STT DOMAIN
+  // =========================================================================
+  {
+    id: 'dom_cec',
+    group: 'Glosarium Kursus & STT',
+    term: 'CEC (Cake English Course)',
+    function_desc: 'Singkatan resmi institusi Camp English. Pada transkrip suara Android STT sering terbaca sebagai CC, GHE, GHEI, THEI, TAJ, CSC, CAC, @g, atau Kat dan dinormalisasi otomatis menjadi CEC oleh speech-evaluation.',
+    color_code: '#38bdf8',
+    color_token: 'var(--primary-tactical, #38bdf8)',
+    sample_val: 'at CEC (STT: cc/ghe/taj)',
+    ssot_ref: 'AGENTS.md §1.5'
+  },
+  {
+    id: 'dom_top',
+    group: 'Glosarium Kursus & STT',
+    term: 'TOP (Top Occupational Program)',
+    function_desc: 'Singkatan resmi institusi program vokasi/hospitality (Evnikom, Sheraton, Tamata). Diakui sebagai istilah domain resmi pada evaluasi speaking/storytelling.',
+    color_code: '#38bdf8',
+    color_token: 'var(--primary-tactical, #38bdf8)',
+    sample_val: 'TOP Program',
+    ssot_ref: 'AGENTS.md §1.5'
+  },
+  {
+    id: 'dom_stt',
+    group: 'Glosarium Kursus & STT',
+    term: 'STT (Storytelling / Speech-to-Text)',
+    function_desc: 'Kode resmi kelas Storytelling (CMP-2STT) sekaligus singkatan teknologi pengubah suara ke teks (Speech-to-Text) yang menjadi sumber transkrip evaluasi speech-evaluation.',
+    color_code: '#FF8C00',
+    color_token: 'var(--grade-d, #FF8C00)',
+    sample_val: 'CMP-2STT / STT',
+    ssot_ref: 'AGENTS.md §2.5.1'
+  },
+  {
+    id: 'dom_gfs',
+    group: 'Glosarium Kursus & STT',
+    term: 'GFS (Grammar for Speaking)',
+    function_desc: 'Kode resmi kelas Grammar for Speaking di jenjang 2nd Step. Diakui sebagai istilah domain kursus pada analitik transkrip siswa.',
+    color_code: '#c084fc',
+    color_token: 'var(--grade-star, #c084fc)',
+    sample_val: 'GFS Class',
+    ssot_ref: 'AGENTS.md §2.5.1'
+  },
+  {
+    id: 'dom_camp_step',
+    group: 'Glosarium Kursus & STT',
+    term: 'Camp / 1st–3rd Step & Area Lokal',
+    function_desc: 'Istilah jenjang asrama Camp (1st Step, 2nd Step, 3rd Step) serta nama wilayah sekitar kursus (Lombok, Mataram, Senggigi). Dilindungi dari penalti kosakata asing pada prompt AI speech-evaluation.',
+    color_code: '#95ff00',
+    color_token: 'var(--grade-b, #95ff00)',
+    sample_val: 'Camp 2nd Step · Lombok',
+    ssot_ref: 'AGENTS.md §2.4.3'
   }
 ];

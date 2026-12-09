@@ -396,19 +396,7 @@ setTimeout(purgeExternalBadges, 2000);
             }
           } catch (_) {}
         }
-        if (!holistic && typeof evaluateMonologueAttempt === 'function') {
-          const monoEntries = answers.map(a => {
-            const snap = typeof a.question_snapshot === 'string'
-              ? (() => { try { return JSON.parse(a.question_snapshot); } catch { return {}; } })()
-              : (a.question_snapshot || {});
-            return {
-              question_text: snap.question_text || snap.questionText || '',
-              student_answer: a.student_answer || '',
-              snap
-            };
-          });
-          holistic = evaluateMonologueAttempt(monoEntries);
-        }
+        // Single-source AI evaluation: do not synthesize local heuristic scores on the Result page.
 
         const pillars = holistic?.pillars || {};
         const pillarCards = [
@@ -1885,15 +1873,7 @@ setTimeout(purgeExternalBadges, 2000);
                 }
               } catch (_) {}
             }
-            if (!evalObj && typeof evaluateMonologueAttempt === 'function' && answers.length > 0) {
-              const monoEntries = answers.map(a => {
-                const snap = typeof a.question_snapshot === 'string'
-                  ? (() => { try { return JSON.parse(a.question_snapshot); } catch { return {}; } })()
-                  : (a.question_snapshot || {});
-                return { question_text: snap.question_text || snap.questionText || '', student_answer: a.student_answer || '', snap };
-              });
-              evalObj = evaluateMonologueAttempt(monoEntries);
-            }
+            // Single-source AI evaluation: do not synthesize local heuristic scores in Result modal.
           }
           const p = evalObj?.pillars || {};
           const toLvl = (obj, fallbackPct = pct) => {

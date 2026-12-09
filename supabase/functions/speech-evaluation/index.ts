@@ -11,8 +11,25 @@ const corsHeaders = {
 
 const PLACEHOLDER_RE = /(?:tap record below and tell this part of your story\.{0,3}|listening to your story\.{0,3}|tap to speak\.{0,3}|listening\.{0,3})/gi;
 
+const COURSE_STT_GLOSSARY_RULES: Array<[RegExp, string]> = [
+  [/\b(?:g\s*h\s*e\s*i?|t\s*h\s*e\s*i?|t\s*a\s*j|c\s*s\s*c|c\s*a\s*c|t\s*h\s*g)\b/gi, "CEC"],
+  [/@g\b/gi, "CEC"],
+  [/\b(at|in|to|from|into)\s+(?:cc|ec|tc|kat)\b/gi, "$1 CEC"],
+  [/\b(?:c\s+e\s+c)\b/gi, "CEC"],
+  [/\b(?:g\s+f\s+s)\b/gi, "GFS"],
+  [/\b(?:s\s+t\s+t)\b/gi, "STT"],
+];
+
+function normalizeCourseGlossaryTerms(text: string): string {
+  let out = text;
+  for (const [re, rep] of COURSE_STT_GLOSSARY_RULES) {
+    out = out.replace(re, rep);
+  }
+  return out;
+}
+
 function cleanSttTranscript(raw: string): string {
-  let s = String(raw || "").replace(PLACEHOLDER_RE, " ").replace(/\s+/g, " ").trim();
+  let s = normalizeCourseGlossaryTerms(String(raw || "").replace(PLACEHOLDER_RE, " ").replace(/\s+/g, " ").trim());
   if (!s) return "";
   // Collapse Android SpeechRecognition cumulative repeat loops (keeps the final clean pass if a phrase repeats 3+ times)
   const words = s.split(/\s+/);
@@ -172,6 +189,7 @@ Completion: ${answered.length} of ${cleanedEntries.length} questions answered. (
 STRICT GRADING POLICY:
 - Task completion only determines daily task progression—NEVER inflate Fluency, Comprehension, Grammar, or Vocabulary just because all 10 prompts were answered.
 - Focus strongly on whether the narrative makes logical sense (Comprehension) and uses the given Target Vocabulary, while grading Grammar and Fluency/Clarity strictly on actual sentence quality.
+- COURSE & AREA GLOSSARY CONTEXT: "CEC" (Cake English Course), "TOP" (Top Occupational Program), "Camp", "1st/2nd/3rd Step", "GFS" (Grammar for Speaking), "STT" (Storytelling/Speech-to-Text), and local Lombok/Mataram/Senggigi place names are valid domain terms—never penalize them as non-words.
 
 Score from 1 to 5 (integer) on each of the 5 Storytelling Rubric categories:
 1. fluency_pronunciation (Fluency & Narrative Flow: storytelling flow, connected transitions like first/then/because/finally, & STT clarity; choppy/garbled -> 1-2; understandable with minor slips -> 3-4; smooth & natural -> 5)

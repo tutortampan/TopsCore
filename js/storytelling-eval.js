@@ -205,8 +205,25 @@ export function evaluateMonologueAnswer(studentAnswer, questionMeta = {}) {
  */
 const MONOLOGUE_PLACEHOLDER_RE = /(?:tap record below and tell this part of your story\.{0,3}|listening to your story\.{0,3}|tap to speak\.{0,3}|listening\.{0,3})/gi;
 
+export const COURSE_STT_GLOSSARY = [
+  { term: 'CEC', meaning: 'Cake English Course', sttVariants: ['cc', 'ec', 'tc', 'ghe', 'ghei', 'thei', 'taj', 'csc', 'cac', 'thg', '@g', 'kat'] },
+  { term: 'TOP', meaning: 'Top Occupational Program', sttVariants: ['t o p'] },
+  { term: 'GFS', meaning: 'Grammar for Speaking', sttVariants: ['g f s'] },
+  { term: 'STT', meaning: 'Storytelling / Speech-to-Text', sttVariants: ['s t t'] },
+  { term: 'Camp / Step', meaning: 'Program Camp CEC (1st Step, 2nd Step, 3rd Step)', sttVariants: ['kim', 'first step', 'second step', 'third step'] }
+];
+
+const COURSE_STT_REPLACEMENTS = [
+  [/\b(?:g\s*h\s*e\s*i?|t\s*h\s*e\s*i?|t\s*a\s*j|c\s*s\s*c|c\s*a\s*c|t\s*h\s*g)\b/gi, 'CEC'],
+  [/@g\b/gi, 'CEC'],
+  [/\b(at|in|to|from|into)\s+(?:cc|ec|tc|kat)\b/gi, '$1 CEC']
+];
+
 function cleanMonologueTranscript(raw) {
   let s = String(raw || '').replace(MONOLOGUE_PLACEHOLDER_RE, ' ').replace(/\s+/g, ' ').trim();
+  for (const [re, rep] of COURSE_STT_REPLACEMENTS) {
+    s = s.replace(re, rep);
+  }
   if (!s) return '';
   // Collapse immediate 1-word / 2-word STT stutters (e.g. "I I do not I do not")
   let words = s.split(/\s+/);

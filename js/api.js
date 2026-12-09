@@ -3702,31 +3702,42 @@ export async function submitTest(attemptId, answersMap, options = {}) {
 
       let holisticMonologue = null;
       if (isMonologueAttempt && monologueEntries.length > 0 && !options?.forceFailZero) {
-        if (!isEdgeFunctionOffline('speech-evaluation')) {
+        const firstSnap = monologueEntries[0]?.snap || {};
+        const topicLabel = firstSnap.topic || attempt?.test_title || 'Storytelling';
+        const invokeBody = {
+          mode: 'monologue',
+          studentId: attempt?.student_id,
+          topic: topicLabel,
+          targetVocab: Array.isArray(firstSnap.target_vocab) ? firstSnap.target_vocab : [],
+          entries: monologueEntries.map(e => ({
+            question: e.question_text,
+            answer: e.student_answer
+          }))
+        };
+        for (let attemptTry = 0; attemptTry < 2 && !holisticMonologue; attemptTry++) {
           try {
-            const firstSnap = monologueEntries[0]?.snap || {};
-            const topicLabel = firstSnap.topic || attempt?.test_title || 'Storytelling';
-            const { data: aiData, error: aiErr } = await sb.functions.invoke('speech-evaluation', {
-              body: {
-                mode: 'monologue',
-                studentId: attempt?.student_id,
-                topic: topicLabel,
-                targetVocab: Array.isArray(firstSnap.target_vocab) ? firstSnap.target_vocab : [],
-                entries: monologueEntries.map(e => ({
-                  question: e.question_text,
-                  answer: e.student_answer
-                }))
-              }
-            });
+            const { data: aiData, error: aiErr } = await sb.functions.invoke('speech-evaluation', { body: invokeBody });
             if (!aiErr && aiData?.success && aiData?.data) {
               holisticMonologue = aiData.data;
             }
-          } catch (_) {
-            markEdgeFunctionOffline('speech-evaluation');
-          }
+          } catch (_) {}
         }
         if (!holisticMonologue) {
-          holisticMonologue = evaluateMonologueAttempt(monologueEntries);
+          const cleanCheck = evaluateMonologueAttempt(monologueEntries);
+          holisticMonologue = {
+            final_score: 0,
+            rubric_total: 0,
+            rubric_average: 0,
+            grade: 'E',
+            predicate: 'PENDING AI',
+            pending_ai: true,
+            task_completed: Boolean(cleanCheck?.task_completed),
+            total_words: cleanCheck?.total_words || 0,
+            answered_count: cleanCheck?.answered_count || 0,
+            total_questions: cleanCheck?.total_questions || monologueEntries.length,
+            pillars: {},
+            feedback: 'Pending AI evaluation from speech-evaluation.'
+          };
         }
       }
 

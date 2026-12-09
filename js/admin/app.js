@@ -7103,6 +7103,86 @@ if (typeof window !== 'undefined') {
         window.syncClassHubLowerPanel = syncClassHubLowerPanel;
         window.renderAttendanceGridMatrix = renderAttendanceGridMatrix;
 
+        window.reEvaluateStorytellingAttempt = async function(attemptId, studentId, studentName, themeCode, topicCode, component, taskId, btnEl) {
+          if (!attemptId) return;
+          const origHtml = btnEl ? btnEl.innerHTML : '';
+          if (btnEl) {
+            btnEl.disabled = true;
+            btnEl.textContent = 'Scoring...';
+          }
+          try {
+            const sb = await getSupabase();
+            const [{ data: attRow }, { data: ansRows }] = await Promise.all([
+              sb.from('attempts').select('id, test_id, test_title, test_type').eq('id', attemptId).maybeSingle(),
+              sb.from('attempt_answers').select('id, student_answer, question_snapshot, accepted_answers_snapshot').eq('attempt_id', attemptId).order('id', { ascending: true })
+            ]);
+            const rows = ansRows || [];
+            if (rows.length === 0) {
+              alert('No transcript rows found for this attempt.');
+              return;
+            }
+            const firstSnap = typeof rows[0]?.question_snapshot === 'string'
+              ? (() => { try { return JSON.parse(rows[0].question_snapshot); } catch { return {}; } })()
+              : (rows[0]?.question_snapshot || {});
+            const entries = rows.map(r => {
+              const s = typeof r.question_snapshot === 'string'
+                ? (() => { try { return JSON.parse(r.question_snapshot); } catch { return {}; } })()
+                : (r.question_snapshot || {});
+              return { question: s.question_text || s.questionText || '', answer: r.student_answer || '' };
+            });
+            const { data: aiRes, error: aiErr } = await sb.functions.invoke('speech-evaluation', {
+              body: {
+                mode: 'monologue',
+                studentId,
+                topic: firstSnap.topic || attRow?.test_title || 'Storytelling',
+                targetVocab: Array.isArray(firstSnap.target_vocab) ? firstSnap.target_vocab : [],
+                entries
+              }
+            });
+            if (aiErr || !aiRes?.success || !aiRes?.data) {
+              throw new Error(aiErr?.message || aiRes?.error || 'speech-evaluation failed');
+            }
+            const holistic = aiRes.data;
+            const pct = Number(holistic.final_score ?? 0);
+            const rubricTotal = Number(holistic.rubric_total ?? Math.round((pct / 100) * 25));
+            const scorePt = rubricTotal > 0 ? Math.max(1, Math.min(5, Math.round(rubricTotal / 5))) : 0;
+            const isExamAtt = String(attRow?.test_type || '').toLowerCase() === 'exam';
+            const passThreshold = 40;
+            const isPassed = isExamAtt ? (pct >= passThreshold) : (pct >= passThreshold || Boolean(holistic.task_completed));
+            const gradeSym = typeof calculateGrade === 'function' ? calculateGrade(pct, { passThreshold }) : (holistic.grade || 'C');
+            const nowIso = new Date().toISOString();
+
+            const firstAns = rows[0];
+            let snapObj = {};
+            try { snapObj = JSON.parse(firstAns.accepted_answers_snapshot || '{}'); } catch (_) {}
+            snapObj.monologue_holistic = holistic;
+
+            await Promise.all([
+              sb.from('attempt_answers').update({ accepted_answers_snapshot: JSON.stringify(snapObj), updated_at: nowIso }).eq('id', firstAns.id),
+              sb.from('attempts').update({
+                score: scorePt,
+                total_questions: 5,
+                percentage: pct,
+                effective_score: pct,
+                grade: gradeSym,
+                is_passed: isPassed,
+                pass_threshold_snapshot: passThreshold,
+                updated_at: nowIso
+              }).eq('id', attemptId)
+            ]);
+
+            if (typeof clearAdminCache === 'function') clearAdminCache();
+            await window.showStudentTopicAttemptsModal(studentId, studentName, themeCode, topicCode, component, taskId);
+          } catch (err) {
+            console.error('[Re-evaluate AI] Error:', err);
+            alert('Re-evaluation failed: ' + (err?.message || err));
+            if (btnEl) {
+              btnEl.disabled = false;
+              btnEl.innerHTML = origHtml;
+            }
+          }
+        };
+
         window.showStudentTopicAttemptsModal = async function(studentId, studentName, themeCode, topicCode, component, targetTaskId) {
           const tc = String(themeCode || '').trim().toUpperCase();
           const comp = String(component || 'words').toLowerCase();
@@ -7302,6 +7382,8 @@ if (typeof window !== 'undefined') {
                         const rateColor = typeof getGradeColorByScore === 'function' ? getGradeColorByScore(pctVal) : '#ffffff';
                         const isBest = bestAttempt && att.id === bestAttempt.id;
                         const dateFormatted = formatAttemptDate(att.submitted_at || att.created_at);
+                        const isStorytellingModal = /STT/i.test(taskCode) || String(currentTask?.payload?.module || currentTask?.answer_type || '').toLowerCase() === 'monologue' || totalQ === 5;
+                        const safeStuName = String(studentName || '').replace(/'/g, "\\'");
 
                         return `
                           <tr class="${isBest ? 'is-best-attempt' : ''}">
@@ -7327,9 +7409,16 @@ if (typeof window !== 'undefined') {
                               </span>
                             </td>
                             <td>
-                              <span style="display:inline-flex; align-items:center; gap:4px; font-weight:700; font-size:12px; color:var(--grade-a);">
-                                ${getSvgIcon('check-circle', 13)} COMPLETED
-                              </span>
+                              <div style="display:inline-flex; align-items:center; gap:6px;">
+                                <span style="display:inline-flex; align-items:center; gap:4px; font-weight:700; font-size:12px; color:${pctVal === 0 ? 'var(--grade-c)' : 'var(--grade-a)'};">
+                                  ${getSvgIcon('check-circle', 13)} ${pctVal === 0 ? 'PENDING AI' : 'COMPLETED'}
+                                </span>
+                                ${isStorytellingModal ? `
+                                  <button type="button" onclick="window.reEvaluateStorytellingAttempt('${att.id}', '${studentId}', '${safeStuName}', '${tc}', '${topicCode}', '${comp}', '${taskId}', this)" style="height:30px; padding:0 10px; border-radius:6px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); border:1px solid rgba(56,189,248,0.45); color:#38bdf8; cursor:pointer; white-space:nowrap;">
+                                    Re-evaluate AI
+                                  </button>
+                                ` : ''}
+                              </div>
                             </td>
                           </tr>
                         `;
