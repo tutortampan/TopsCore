@@ -134,11 +134,11 @@ export const DEFAULT_SYSTEM_GLOSSARY = [
   {
     id: 'el_reeval_ai',
     group: 'Elemen & Fitur Sistem',
-    term: 'Re-evaluate AI (Nilai Ulang Otomatis)',
+    term: 'Speech re-Evaluation (Nilai Ulang Lisan)',
     function_desc: 'Tombol pada rincian nilai Storytelling di Admin untuk menilai ulang transkrip siswa secara konsisten menggunakan standar 5 pilar (kelancaran, pemahaman, tata bahasa, kosakata, kelengkapan).',
     color_code: '#38bdf8',
     color_token: 'Tombol Aksi Admin',
-    sample_val: 'Re-evaluate AI',
+    sample_val: 'Speech re-Evaluation',
     ssot_ref: 'Evaluasi Lisan'
   },
 

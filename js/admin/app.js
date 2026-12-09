@@ -7415,7 +7415,7 @@ if (typeof window !== 'undefined') {
                                 </span>
                                 ${isStorytellingModal ? `
                                   <button type="button" onclick="window.reEvaluateStorytellingAttempt('${att.id}', '${studentId}', '${safeStuName}', '${tc}', '${topicCode}', '${comp}', '${taskId}', this)" style="height:30px; padding:0 10px; border-radius:6px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); border:1px solid rgba(56,189,248,0.45); color:#38bdf8; cursor:pointer; white-space:nowrap;">
-                                    Re-evaluate AI
+                                    Speech re-Evaluation
                                   </button>
                                 ` : ''}
                               </div>
