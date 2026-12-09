@@ -9,18 +9,19 @@
 import { getSupabase } from '../supabase.js?v=20261106_v160';
 import { showToast, escHtml, downloadBlob } from '../app.js?v=20261106_v160';
 import { getSvgIcon } from '../svg-icons.js?v=20261114_v487';
-import { DEFAULT_SYSTEM_GLOSSARY } from './system-glossary-data.js?v=20261121_v104';
+import { DEFAULT_SYSTEM_GLOSSARY } from './system-glossary-data.js?v=20261209_v313';
 
 // Canonical UI Header Categories SSOT
 const CANONICAL_CATEGORIES = [
   'ALL',
+  'Istilah CEC & Kursus',
+  'Elemen & Fitur Sistem',
   'Super-Header (Tingkat 1)',
   'Sub-Header (Matriks Tema)',
   'Header Kolom Roster',
   'Header Grading & Predikat',
   'Header Dashboard Siswa',
-  'Header Live Monitor',
-  'Header Navigasi & Quadrant'
+  'Header Live Monitor'
 ];
 
 // In-memory cache & state

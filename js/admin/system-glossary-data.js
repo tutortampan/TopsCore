@@ -1,499 +1,478 @@
 /**
- * TOPSCORE LMS — SYSTEM GLOSSARY (HEADER & UI TERMINOLOGY SSOT)
- * Authoritative Master Guide for Table Headers, Sub-Headers, Columns & Screen Labels
- * Exclusively covers user-facing header abbreviations, matrix terms, visual tokens, and sample values.
+ * TOPSCORE LMS — SYSTEM GLOSSARY (ISTILAH RESMI KURSUS & ELEMEN SISTEM)
+ * Panduan lengkap istilah CEC/TOP, label tabel, predikat nilai, serta elemen halaman sistem.
  */
 
 export const DEFAULT_SYSTEM_GLOSSARY = [
   // =========================================================================
-  // 1. SUPER-HEADER (Header Tabel Tingkat 1 - Kategori Induk)
+  // 1. ISTILAH CEC, PROGRAM & AREA KURSUS
+  // =========================================================================
+  {
+    id: 'cec_institusi',
+    group: 'Istilah CEC & Kursus',
+    term: 'CEC (Cake English Course)',
+    function_desc: 'Nama institusi kursus bahasa Inggris berjenjang (Camp 1st Step, 2nd Step, 3rd Step). Pada transkrip suara siswa, variasi pengucapan seperti CC, GHE, atau TAJ otomatis dikenali sebagai CEC.',
+    color_code: '#38bdf8',
+    color_token: 'Institusi Utama',
+    sample_val: 'CEC — Camp',
+    ssot_ref: 'Identitas CEC'
+  },
+  {
+    id: 'top_institusi',
+    group: 'Istilah CEC & Kursus',
+    term: 'TOP (Top Occupational Program)',
+    function_desc: 'Nama institusi program pelatihan vokasi dan perhotelan tanpa jenjang (Evnikom, Sheraton, Tamata). Siswa langsung lulus berstatus Alumni setelah menuntaskan program.',
+    color_code: '#38bdf8',
+    color_token: 'Institusi Vokasi',
+    sample_val: 'TOP — Evnikom / Sheraton',
+    ssot_ref: 'Identitas TOP'
+  },
+  {
+    id: 'cec_step',
+    group: 'Istilah CEC & Kursus',
+    term: 'STEP (1st, 2nd, 3rd Step & X)',
+    function_desc: 'Tingkatan jenjang belajar resmi di CEC: 1st Step (dasar), 2nd Step (menengah), 3rd Step (lanjutan), serta X bagi Alumni lulusan 3rd Step. Program tanpa jenjang memakai angka 0.',
+    color_code: '#95ff00',
+    color_token: 'Jenjang Belajar',
+    sample_val: '1st / 2nd / 3rd / X',
+    ssot_ref: 'Kurikulum CEC'
+  },
+  {
+    id: 'cec_classes',
+    group: 'Istilah CEC & Kursus',
+    term: 'CLASSES (Daftar Kelas Resmi)',
+    function_desc: 'Nama kelas mata pelajaran di sistem: Vocabulary (VCB), Basic English (BSC), Storytelling (STT), Speaking (SPK), Grammar (GRM), Grammar for Speaking (GFS), dan Pronunciation (PRN).',
+    color_code: '#ff8c00',
+    color_token: 'Mata Pelajaran',
+    sample_val: 'Storytelling / Vocabulary',
+    ssot_ref: 'Kurikulum CEC'
+  },
+  {
+    id: 'cec_exam_codes',
+    group: 'Istilah CEC & Kursus',
+    term: 'PT & EX-1 s/d EX-4 (Ujian Periodik)',
+    function_desc: 'Singkatan resmi urutan evaluasi di kelas: PT untuk Pre-Test awal, serta EX-1, EX-2, EX-3, dan EX-4 untuk ujian akhir Tema A hingga Tema D.',
+    color_code: '#ff2d87',
+    color_token: 'Kode Ujian',
+    sample_val: 'PT | EX-1 | EX-2',
+    ssot_ref: 'Aturan Evaluasi'
+  },
+  {
+    id: 'cec_area_terms',
+    group: 'Istilah CEC & Kursus',
+    term: 'Istilah Area & Kehidupan Camp',
+    function_desc: 'Kata-kata yang sering muncul dalam cerita siswa seperti Camp, Lombok, Mataram, Senggigi, CEC Hall, New Room, dan Grass Room. Diakui sebagai kosakata resmi dalam penilaian lisan.',
+    color_code: '#95ff00',
+    color_token: 'Konteks Lokal',
+    sample_val: 'Camp CEC · Lombok',
+    ssot_ref: 'Konteks Kursus'
+  },
+
+  // =========================================================================
+  // 2. ELEMEN & FITUR SISTEM
+  // =========================================================================
+  {
+    id: 'el_student_gate',
+    group: 'Elemen & Fitur Sistem',
+    term: 'Student Gate (Gerbang Login)',
+    function_desc: 'Halaman masuk siswa dengan urutan langkah: pilih Institusi, Program, Batch, Nama Siswa, lalu masukkan PIN pribadi.',
+    color_code: '#38bdf8',
+    color_token: 'Halaman Login',
+    sample_val: 'CEC → Camp → Batch 135',
+    ssot_ref: 'Akses Siswa'
+  },
+  {
+    id: 'el_class_lobby',
+    group: 'Elemen & Fitur Sistem',
+    term: 'Class Lobby (Ruang Pilih Kelas)',
+    function_desc: 'Halaman daftar kelas yang dapat dibuka siswa sesuai jenjangnya. Alumni dapat membuka kembali kelas yang sudah selesai dalam mode baca saja.',
+    color_code: '#95ff00',
+    color_token: 'Menu Kelas',
+    sample_val: '2nd Storytelling',
+    ssot_ref: 'Akses Siswa'
+  },
+  {
+    id: 'el_student_dashboard',
+    group: 'Elemen & Fitur Sistem',
+    term: 'Student Dashboard (Beranda Siswa)',
+    function_desc: 'Layar utama siswa berisi Hero Card (rata-rata nilai & grade kelas aktif), Standings (peringkat angkatan), Next Assignment (tugas berikutnya), dan Completed Tests.',
+    color_code: '#c084fc',
+    color_token: 'Beranda Siswa',
+    sample_val: 'Hero Card · Standings',
+    ssot_ref: 'Tampilan Siswa'
+  },
+  {
+    id: 'el_storytelling_mode',
+    group: 'Elemen & Fitur Sistem',
+    term: 'Storytelling (Monologue & Dialogue)',
+    function_desc: 'Tugas harian Monologue (10 pertanyaan, minimal 30 kata per soal, tetap lanjut ke hari berikutnya jika semua soal tuntas) dan Ujian Dialogue (batas lulus minimal 40% / Grade C).',
+    color_code: '#ff8c00',
+    color_token: 'Aturan 2nd Step',
+    sample_val: '10 Soal × 30 Kata | Min 40%',
+    ssot_ref: 'Aturan Storytelling'
+  },
+  {
+    id: 'el_tutor_desk',
+    group: 'Elemen & Fitur Sistem',
+    term: 'Tutor Desk (Meja Tutor)',
+    function_desc: 'Halaman kerja khusus tutor untuk mencatat kehadiran harian siswa, menginput nilai praktik/lisan, dan memantau progres kelas yang diampu.',
+    color_code: '#38bdf8',
+    color_token: 'Panel Tutor',
+    sample_val: 'Attendance & Grading',
+    ssot_ref: 'Operasional Tutor'
+  },
+  {
+    id: 'el_admin_abcd',
+    group: 'Elemen & Fitur Sistem',
+    term: 'Admin Workstation (Sistem ABCD)',
+    function_desc: 'Menu utama pengelola yang terbagi menjadi 4 pilar: A — Admin (pengaturan & meja kerja), B — Batch (angkatan & absensi), C — Class (kelas & ujian), dan D — Data (bank soal & glosarium).',
+    color_code: '#ff2d87',
+    color_token: 'Menu Admin',
+    sample_val: 'A | B | C | D',
+    ssot_ref: 'Navigasi Admin'
+  },
+  {
+    id: 'el_reeval_ai',
+    group: 'Elemen & Fitur Sistem',
+    term: 'Re-evaluate AI (Nilai Ulang Otomatis)',
+    function_desc: 'Tombol pada rincian nilai Storytelling di Admin untuk menilai ulang transkrip siswa secara konsisten menggunakan standar 5 pilar (kelancaran, pemahaman, tata bahasa, kosakata, kelengkapan).',
+    color_code: '#38bdf8',
+    color_token: 'Tombol Aksi Admin',
+    sample_val: 'Re-evaluate AI',
+    ssot_ref: 'Evaluasi Lisan'
+  },
+
+  // =========================================================================
+  // 3. SUPER-HEADER (Header Tabel Tingkat 1 - Kategori Induk)
   // =========================================================================
   {
     id: 'sh_roster_data',
     group: 'Super-Header (Tingkat 1)',
     term: 'ROSTER DATA',
-    function_desc: 'Header tingkat 1 di sisi kiri tabel workstation kelas. Memayungi kolom identitas siswa (Nomor, Nama Lengkap Siswa, Batch, dan Level).',
+    function_desc: 'Bagian kiri tabel kelas yang menaungi informasi identitas siswa: Nama Lengkap Siswa, Batch, dan Jenjang/Step.',
     color_code: '#0f172a',
-    color_token: 'var(--fm-bg-header)',
-    sample_val: '1 | Ahmad Fauzi | Camp 123 | 3rd',
-    ssot_ref: 'AGENTS.md §2.9 & ui-invariants.md §4.3'
+    color_token: 'Header Identitas',
+    sample_val: 'Ahmad Fauzi | Camp 135 | 2nd',
+    ssot_ref: 'Tabel Kelas'
   },
   {
     id: 'sh_theme_a',
     group: 'Super-Header (Tingkat 1)',
-    term: 'THEME A · WORLD OF WORK',
-    function_desc: 'Header tingkat 1 blok tema pertama kurikulum. Memayungi seluruh matriks tugas harian (TASK) dan ujian tema A (RATE, PTS, GRD, STS).',
+    term: 'THEME A',
+    function_desc: 'Blok tema pertama kurikulum yang menaungi seluruh tugas harian (TASK) dan ujian tema A (RATE, PTS, GRD, STS).',
     color_code: '#38bdf8',
-    color_token: 'var(--quad-d, #38bdf8)',
+    color_token: 'Tema Pertama',
     sample_val: '14/14 | 95% | 285 | A | PASS',
-    ssot_ref: 'AGENTS.md §2.6 & §2.9'
+    ssot_ref: 'Tabel Kelas'
   },
   {
     id: 'sh_theme_b',
     group: 'Super-Header (Tingkat 1)',
-    term: 'THEME B · [THEME NAME]',
-    function_desc: 'Header tingkat 1 blok tema kedua kurikulum. Memayungi tugas harian dan ujian tema B beraksen Electric Lime.',
+    term: 'THEME B',
+    function_desc: 'Blok tema kedua kurikulum yang menaungi seluruh tugas harian dan ujian tema B.',
     color_code: '#95ff00',
-    color_token: 'var(--quad-c, #95ff00)',
+    color_token: 'Tema Kedua',
     sample_val: '14/14 | 88% | 264 | B | PASS',
-    ssot_ref: 'AGENTS.md §2.6 & §2.9'
+    ssot_ref: 'Tabel Kelas'
   },
   {
     id: 'sh_theme_c',
     group: 'Super-Header (Tingkat 1)',
-    term: 'THEME C · [THEME NAME]',
-    function_desc: 'Header tingkat 1 blok tema ketiga kurikulum. Memayungi tugas harian dan ujian tema C beraksen Dark Orange.',
+    term: 'THEME C',
+    function_desc: 'Blok tema ketiga kurikulum yang menaungi seluruh tugas harian dan ujian tema C.',
     color_code: '#ff8c00',
-    color_token: 'var(--quad-b, #ff8c00)',
+    color_token: 'Tema Ketiga',
     sample_val: '14/14 | 75% | 225 | C | PASS',
-    ssot_ref: 'AGENTS.md §2.6 & §2.9'
+    ssot_ref: 'Tabel Kelas'
   },
   {
     id: 'sh_theme_d',
     group: 'Super-Header (Tingkat 1)',
-    term: 'THEME D · [THEME NAME]',
-    function_desc: 'Header tingkat 1 blok tema keempat (final). Memayungi tugas harian dan ujian tema D beraksen Electric Pink.',
+    term: 'THEME D',
+    function_desc: 'Blok tema keempat (terakhir) yang menaungi seluruh tugas harian dan ujian tema D.',
     color_code: '#ff2d87',
-    color_token: 'var(--quad-a, #ff2d87)',
+    color_token: 'Tema Keempat',
     sample_val: '14/14 | 100% | 300 | ★ | PASS',
-    ssot_ref: 'AGENTS.md §2.6 & §2.9'
+    ssot_ref: 'Tabel Kelas'
   },
   {
     id: 'sh_overall',
     group: 'Super-Header (Tingkat 1)',
     term: 'OVERALL / PERFORMANCE',
-    function_desc: 'Header tingkat 1 di sisi kanan tabel. Memayungi metrik akumulasi akhir kelas (Rata-rata Skor %, Total Poin Bulat, Predikat Akhir, dan Status Kelulusan Level).',
+    function_desc: 'Bagian kanan tabel yang merangkum hasil akhir kelas: rata-rata nilai (%), total poin, predikat akhir, dan status kelayakan naik jenjang.',
     color_code: '#1e3a5f',
-    color_token: 'Navy Solid Super-Header',
+    color_token: 'Ringkasan Akhir',
     sample_val: '89.5% | 1074 | B | ELIGIBLE',
-    ssot_ref: 'AGENTS.md §2.8 & §2.9'
+    ssot_ref: 'Tabel Kelas'
   },
 
   // =========================================================================
-  // 2. SUB-HEADER (Header Kolom Matriks Tema & Nilai)
+  // 4. SUB-HEADER (Header Kolom Matriks Tema & Nilai)
   // =========================================================================
   {
     id: 'sub_task',
     group: 'Sub-Header (Matriks Tema)',
-    term: 'TASK (Formative Reps)',
-    function_desc: 'Header kolom progres tugas formatif per tema. Menampilkan rasio repetisi yang telah diselesaikan terhadap target (contoh: Level 3 = 14/14 per topik atau 56/56 per tema; Level 2 = 7/7).',
+    term: 'TASK (Tugas Harian)',
+    function_desc: 'Menampilkan jumlah tugas harian yang sudah diselesaikan siswa dibandingkan targetnya per topik atau per tema.',
     color_code: '#95ff00',
-    color_token: 'var(--task-color, #95ff00)',
+    color_token: 'Progres Tugas',
     sample_val: '14/14 atau 56/56',
-    ssot_ref: 'AGENTS.md §2.7.1 & §2.9'
+    ssot_ref: 'Kolom Matriks'
   },
   {
     id: 'sub_rate',
     group: 'Sub-Header (Matriks Tema)',
-    term: 'RATE (Exam Score %)',
-    function_desc: 'Header 4-huruf resmi untuk persentase nilai ujian tema (0%–100%). Menggunakan format angka tabular tanpa elipsis.',
+    term: 'RATE (Persentase Nilai %)',
+    function_desc: 'Persentase nilai ujian atau capaian topik siswa dari skala 0% hingga 100%.',
     color_code: '#38bdf8',
-    color_token: 'var(--primary-tactical, #38bdf8)',
+    color_token: 'Skor Persentase',
     sample_val: '95%',
-    ssot_ref: 'AGENTS.md §2.9'
+    ssot_ref: 'Kolom Matriks'
   },
   {
     id: 'sub_pts',
     group: 'Sub-Header (Matriks Tema)',
-    term: 'PTS (Points Whole Integer)',
-    function_desc: 'Header 3-huruf resmi untuk poin nilai ujian. Sesuai Half-Up Whole Integer Invariant, nilai desimal ≥ .5 wajib dibulatkan ke bilangan bulat penuh (dilarang ada koma/desimal).',
+    term: 'PTS (Poin Nilai)',
+    function_desc: 'Poin bilangan bulat hasil ujian atau latihan (dibulatkan ke angka penuh tanpa koma).',
     color_code: '#ffffff',
-    color_token: 'Math.round(points)',
-    sample_val: '285 (bukan 284.6)',
-    ssot_ref: 'AGENTS.md §2.9'
+    color_token: 'Poin Bulat',
+    sample_val: '285',
+    ssot_ref: 'Kolom Matriks'
   },
   {
     id: 'sub_grd',
     group: 'Sub-Header (Matriks Tema)',
-    term: 'GRD (Grade Predicate)',
-    function_desc: 'Header 3-huruf resmi untuk kolom huruf predikat hasil ujian (★, A, B, C, D, E, F, R, X). Mencegah teks terpotong pada tabel padat.',
+    term: 'GRD (Grade / Predikat)',
+    function_desc: 'Simbol huruf predikat hasil belajar siswa (★, A, B, C, D, E, R, X).',
     color_code: '#94a3b8',
-    color_token: 'var(--clr-text-2)',
+    color_token: 'Simbol Predikat',
     sample_val: 'A atau ★',
-    ssot_ref: 'AGENTS.md §2.9'
+    ssot_ref: 'Kolom Matriks'
   },
   {
     id: 'sub_sts',
     group: 'Sub-Header (Matriks Tema)',
-    term: 'STS (Exam Status)',
-    function_desc: 'Header 3-huruf resmi untuk status administratif ujian (PASS, FAIL, LOCKED, ACTIVE).',
+    term: 'STS (Status Ujian)',
+    function_desc: 'Status kelulusan atau keterbukaan ujian (PASS, FAIL, LOCKED, ACTIVE).',
     color_code: '#64748b',
-    color_token: 'var(--clr-text-3)',
+    color_token: 'Status Ujian',
     sample_val: 'PASS',
-    ssot_ref: 'AGENTS.md §2.9'
-  },
-  {
-    id: 'sub_done',
-    group: 'Sub-Header (Matriks Tema)',
-    term: 'DONE / COMPLETED',
-    function_desc: 'Header kolom status penuntasan kumulatif kelas. Ditandai ikon bintang atau persentase jika seluruh syarat telah tuntas.',
-    color_code: '#95ff00',
-    color_token: 'var(--grade-b)',
-    sample_val: '100% ★',
-    ssot_ref: 'AGENTS.md §2.5.2'
+    ssot_ref: 'Kolom Matriks'
   },
   {
     id: 'sub_w1_w7',
     group: 'Sub-Header (Matriks Tema)',
     term: 'W1 – W7 (Words Repetitions)',
-    function_desc: 'Header kolom detail repetisi kosa kata (Words 1 s/d 7). Masing-masing bernilai 50 soal pilihan ganda dengan passing minimal Grade C (70%).',
+    function_desc: 'Rincian pengulangan kosakata kata tunggal (Words 1 s/d 7) pada kelas Vocabulary. Masing-masing berisi 50 soal.',
     color_code: '#95ff00',
-    color_token: 'var(--words-color)',
+    color_token: 'Latihan Words',
     sample_val: 'W1: 96% | W2: 92%',
-    ssot_ref: 'AGENTS.md §2.7.1'
+    ssot_ref: 'Kelas Vocabulary'
   },
   {
     id: 'sub_p1_p7',
     group: 'Sub-Header (Matriks Tema)',
     term: 'P1 – P7 (Phrases Repetitions)',
-    function_desc: 'Header kolom detail repetisi frase (Phrases 1 s/d 7). Masing-masing bernilai 10 soal dengan passing minimal Grade C (70%). Ditiadakan di Level 2.',
+    function_desc: 'Rincian pengulangan frasa (Phrases 1 s/d 7) pada kelas Vocabulary yang mengaktifkan latihan frasa. Masing-masing berisi 10 soal.',
     color_code: '#ff2d87',
-    color_token: 'var(--phrases-color)',
+    color_token: 'Latihan Phrases',
     sample_val: 'P1: 100% | P2: 90%',
-    ssot_ref: 'AGENTS.md §2.7.1'
+    ssot_ref: 'Kelas Vocabulary'
   },
 
   // =========================================================================
-  // 3. HEADER KOLOM ROSTER & SISWA
+  // 5. HEADER KOLOM ROSTER & SISWA
   // =========================================================================
   {
     id: 'col_student',
     group: 'Header Kolom Roster',
-    term: 'STUDENT (Nama Siswa)',
-    function_desc: 'Header kolom identitas nama lengkap siswa. Teks wajib dicetak tebal (Inter 700/800) warna putih bersih (#ffffff) tanpa pemotongan nama (zero truncation).',
+    term: 'STUDENT NAME (Nama Siswa)',
+    function_desc: 'Kolom nama lengkap siswa yang ditampilkan jelas sebagai identitas utama tanpa kode nomor induk.',
     color_code: '#ffffff',
-    color_token: 'var(--clr-text-1)',
-    sample_val: 'Ahmad Fauzi Pratama',
-    ssot_ref: 'AGENTS.md §2.2 & ui-invariants.md §1.5'
+    color_token: 'Identitas Siswa',
+    sample_val: 'Deswita Mandalika',
+    ssot_ref: 'Daftar Siswa'
   },
   {
     id: 'col_batch',
     group: 'Header Kolom Roster',
-    term: 'BATCH (Rombongan Belajar)',
-    function_desc: 'Header kolom nama kelompok belajar siswa (misal Camp 123, Camp 134, Evnikom EV-07).',
+    term: 'BATCH (Angkatan Belajar)',
+    function_desc: 'Kelompok angkatan belajar siswa (contoh: Camp 134, Camp 135, Evnikom EV-07).',
     color_code: '#ff8c00',
-    color_token: 'var(--quad-b)',
-    sample_val: 'Camp 123',
-    ssot_ref: 'AGENTS.md §1.3'
-  },
-  {
-    id: 'col_lvl',
-    group: 'Header Kolom Roster',
-    term: 'LVL (Level Belajar)',
-    function_desc: 'Header 3-huruf resmi kolom tingkatan level siswa (1st, 2nd, 3rd). Untuk program non-level ditampilkan angka 0 murni, dan alumni lulusan level 3 bertuliskan X.',
-    color_code: '#38bdf8',
-    color_token: 'DECISION-066 (Angka 0) & DECISION-061',
-    sample_val: '0 / 1st / 2nd / 3rd / X',
-    ssot_ref: 'AGENTS.md §2.4.2'
+    color_token: 'Angkatan',
+    sample_val: 'Camp 135',
+    ssot_ref: 'Daftar Siswa'
   },
   {
     id: 'col_status',
     group: 'Header Kolom Roster',
-    term: 'STATUS (Keaktifan Siswa)',
-    function_desc: 'Header kolom status operasional siswa: ACTIVE (hijau pudar), INACTIVE (abu-abu), atau ALUMNI (badge ungu/cyan).',
+    term: 'STATUS (Status Siswa)',
+    function_desc: 'Menunjukkan status keaktifan siswa: ACTIVE (sedang belajar), INACTIVE (nonaktif), atau ALUMNI (telah lulus program).',
     color_code: '#94a3b8',
-    color_token: 'var(--clr-text-2)',
-    sample_val: 'ACTIVE',
-    ssot_ref: 'AGENTS.md §1.4'
+    color_token: 'Keaktifan',
+    sample_val: 'ACTIVE / ALUMNI',
+    ssot_ref: 'Daftar Siswa'
   },
   {
     id: 'col_actions',
     group: 'Header Kolom Roster',
-    term: 'ACTIONS (Tombol Aksi)',
-    function_desc: 'Header kolom tombol operasional (Edit Profil Siswa, Reset PIN, Raport PDF, atau Hapus).',
+    term: 'ACTIONS (Aksi Pengelola)',
+    function_desc: 'Kumpulan tombol cepat untuk mengedit profil siswa, mengatur ulang PIN, mencetak rapor PDF, atau memproses kenaikan jenjang.',
     color_code: '#64748b',
-    color_token: 'var(--clr-text-3)',
-    sample_val: '[Profile] [PIN] [PDF]',
-    ssot_ref: 'ui-invariants.md §4.1'
+    color_token: 'Tombol Aksi',
+    sample_val: 'Profile | PIN | PDF',
+    ssot_ref: 'Daftar Siswa'
   },
 
   // =========================================================================
-  // 4. HEADER GRADING & PREDIKAT RESMI
+  // 6. HEADER GRADING & PREDIKAT RESMI
   // =========================================================================
   {
     id: 'grd_star',
     group: 'Header Grading & Predikat',
-    term: '★ 100% PERFECT (Grade Star)',
-    function_desc: 'Predikat nilai sempurna 100% (EXCELLENT di transkrip, PERFECT di tampilan siswa). Warna hijau murni (#00c000) secara sistemik dan ungu (#a855f7) eksklusif pada Result ★ & Alumni.',
-    color_code: 'var(--grade-star, #a855f7)',
-    color_token: 'var(--grade-star, #a855f7)',
+    term: '★ 100% PERFECT (Nilai Sempurna)',
+    function_desc: 'Predikat tertinggi khusus untuk capaian sempurna 100%.',
+    color_code: '#a855f7',
+    color_token: 'Predikat Sempurna',
     sample_val: '★ 100% PERFECT',
-    ssot_ref: 'AGENTS.md §2.10'
+    ssot_ref: 'Standar Nilai'
   },
   {
     id: 'grd_a',
     group: 'Header Grading & Predikat',
-    term: 'A EXCELLENT (Top 1/3 Above Pass)',
-    function_desc: 'Sepertiga teratas rentang lulus hingga nilai maksimal (default 87%–99% pada batas 60%). Menggunakan warna Pure Green (#00c000).',
+    term: 'A EXCELLENT (Sangat Baik)',
+    function_desc: 'Sepertiga teratas di atas batas lulus (misal 87%–99% pada batas 60%, atau 80%–99% pada batas 40%).',
     color_code: '#00c000',
-    color_token: 'var(--grade-a, #00c000)',
+    color_token: 'Lulus Terbaik',
     sample_val: 'A 92% EXCELLENT',
-    ssot_ref: 'AGENTS.md §2.10'
+    ssot_ref: 'Standar Nilai'
   },
   {
     id: 'grd_b',
     group: 'Header Grading & Predikat',
-    term: 'B VERY GOOD (Middle 1/3 Above Pass)',
-    function_desc: 'Sepertiga tengah di atas garis batas lulus (default 74%–86% pada batas 60%). Menggunakan warna Exact Midpoint Lime (#70e000).',
+    term: 'B VERY GOOD (Baik Sekali)',
+    function_desc: 'Sepertiga tengah di atas batas lulus (misal 74%–86% pada batas 60%, atau 60%–79% pada batas 40%).',
     color_code: '#70e000',
-    color_token: 'var(--grade-b, #70e000)',
+    color_token: 'Lulus Menengah',
     sample_val: 'B 80% VERY GOOD',
-    ssot_ref: 'AGENTS.md §2.10'
+    ssot_ref: 'Standar Nilai'
   },
   {
     id: 'grd_c',
     group: 'Header Grading & Predikat',
-    term: 'C GOOD (Passing Standard)',
-    function_desc: 'Sepertiga pertama mulai dari titik batas lulus (default 60%–73% pada batas 60%, atau tepat di nilai min tes). Menggunakan warna Pure Yellow (#FFFF00).',
+    term: 'C GOOD (Batas Lulus)',
+    function_desc: 'Sepertiga awal mulai dari garis batas lulus minimal (misal 60%–73% pada batas 60%, atau 40%–59% pada batas 40%).',
     color_code: '#ffff00',
-    color_token: 'var(--grade-c, #ffff00)',
+    color_token: 'Lulus Minimal',
     sample_val: 'C 65% GOOD',
-    ssot_ref: 'AGENTS.md §2.10 & §2.4.1'
+    ssot_ref: 'Standar Nilai'
   },
   {
     id: 'grd_d',
     group: 'Header Grading & Predikat',
-    term: 'D ENOUGH (Upper 1/2 Below Pass)',
-    function_desc: 'Setengah atas zona di bawah batas lulus (passMin/2 hingga < passMin; default 30%–59%). Menggunakan warna Exact Midpoint Orange (#FF8000).',
+    term: 'D ENOUGH (Belum Lulus)',
+    function_desc: 'Nilai di bawah batas lulus hingga setengah batas lulus (belum memenuhi syarat kelulusan ujian).',
     color_code: '#ff8000',
-    color_token: 'var(--grade-d, #ff8000)',
+    color_token: 'Di Bawah Batas',
     sample_val: 'D 45% ENOUGH',
-    ssot_ref: 'AGENTS.md §2.10'
+    ssot_ref: 'Standar Nilai'
   },
   {
     id: 'grd_e',
     group: 'Header Grading & Predikat',
-    term: 'E LESS (Lower 1/2 Below Pass)',
-    function_desc: 'Setengah bawah zona di bawah batas lulus (0 hingga < passMin/2; default 0%–29%). Menggunakan warna Pure Red (#FF0000).',
+    term: 'E LESS (Perlu Bimbingan)',
+    function_desc: 'Nilai terendah di bawah setengah batas lulus atau tugas belum dikerjakan.',
     color_code: '#ff0000',
-    color_token: 'var(--grade-e, #ff0000)',
-    sample_val: 'E 20% LESS',
-    ssot_ref: 'AGENTS.md §2.10'
-  },
-  {
-    id: 'grd_f',
-    group: 'Header Grading & Predikat',
-    term: 'F FORGIVEN (Dispensasi)',
-    function_desc: 'Predikat dispensasi administratif resmi (is_forgiven = true). Diberikan oleh pimpinan agar siswa dapat naik level bersama rombongan batch.',
-    color_code: 'var(--grade-c, #ffff00)',
-    color_token: 'var(--grade-f, #ffff00)',
-    sample_val: 'F FORGIVEN (Approved)',
-    ssot_ref: 'AGENTS.md §2.4.1'
+    color_token: 'Nilai Terendah',
+    sample_val: 'E 15% LESS',
+    ssot_ref: 'Standar Nilai'
   },
   {
     id: 'grd_r',
     group: 'Header Grading & Predikat',
-    term: 'R REMEDIAL (Remedial Selesai)',
-    function_desc: 'Predikat penyelesaian remedial. Diberikan saat siswa berhasil menuntaskan tes remedial untuk melengkapi syarat kenaikan level.',
-    color_code: 'var(--primary-tactical, #38bdf8)',
-    color_token: 'var(--grade-r, #38bdf8)',
-    sample_val: 'R 60% REMEDIAL',
-    ssot_ref: 'AGENTS.md §2.4.1'
+    term: 'R REMEDIAL (Perbaikan Nilai)',
+    function_desc: 'Penanda riwayat ujian remedial atau perbaikan nilai bagi siswa yang sempat gagal pada percobaan awal.',
+    color_code: '#ff8000',
+    color_token: 'Status Remedial',
+    sample_val: 'R (60%)',
+    ssot_ref: 'Standar Nilai'
   },
   {
     id: 'grd_x',
     group: 'Header Grading & Predikat',
-    term: 'X ALUMNI (Lulusan Level 3)',
-    function_desc: 'Simbol predikat dan jenjang bagi alumni yang telah lulus dari Level 3. Warna badge mengikuti nilai kelulusan akhir.',
-    color_code: '#38bdf8',
-    color_token: 'var(--grade-x, #38bdf8)',
-    sample_val: 'X ALUMNI (Score: 92%)',
-    ssot_ref: 'AGENTS.md §2.4.2'
+    term: 'X ALUMNI (Lulusan Program)',
+    function_desc: 'Penanda resmi bagi siswa yang telah menuntaskan seluruh program belajarnya dan berstatus Alumni.',
+    color_code: '#a855f7',
+    color_token: 'Status Alumni',
+    sample_val: 'X ALUMNI',
+    ssot_ref: 'Status Lulusan'
   },
 
   // =========================================================================
-  // 5. HEADER DASHBOARD SISWA & RUANG UJIAN
+  // 7. HEADER DASHBOARD SISWA
   // =========================================================================
   {
-    id: 'dash_hero_card',
+    id: 'dash_grade',
     group: 'Header Dashboard Siswa',
-    term: 'NEXT ASSIGNMENT (Hero Card)',
-    function_desc: 'Header kartu ujian utama di dashboard siswa. Menampilkan tugas formatif atau ujian berikutnya dalam 2 baris terpisah (Baris 1: Kode Tes, Baris 2: Nama Topik).',
-    color_code: '#38bdf8',
-    color_token: 'Dashboard Hero Landmark',
-    sample_val: 'Task A1 / Greetings & Basics',
-    ssot_ref: 'AGENTS.md §2.6.2'
-  },
-  {
-    id: 'dash_grade_card',
-    group: 'Header Dashboard Siswa',
-    term: 'GRADE / GRADE DESCRIPTION',
-    function_desc: 'Header kartu predikat di dashboard siswa. Menampilkan huruf predikat aktif dan uraian kualitatif (EXCELLENT, VERY GOOD, GOOD, ENOUGH, LESS, FAIL).',
-    color_code: '#95ff00',
-    color_token: 'Dashboard Grade Card',
-    sample_val: 'B / GOOD (Rate: 85%)',
-    ssot_ref: 'AGENTS.md §2.5.2'
+    term: 'GRADE (Predikat Kelas)',
+    function_desc: 'Menampilkan huruf predikat pencapaian siswa pada kelas yang sedang dipilih di Dashboard.',
+    color_code: '#00c000',
+    color_token: 'Kartu Nilai',
+    sample_val: 'A / B / C',
+    ssot_ref: 'Dashboard Siswa'
   },
   {
     id: 'dash_standings',
     group: 'Header Dashboard Siswa',
-    term: 'MY RANK / STANDINGS',
-    function_desc: 'Header kartu klasemen peringkat siswa dalam batch dan kelas yang dipilih. Menampilkan posisi ranking dan total poin terkumpul.',
-    color_code: '#ff8c00',
-    color_token: 'Dashboard Leaderboard Card',
-    sample_val: '#1 dari 24 Siswa (1074 PTS)',
-    ssot_ref: 'AGENTS.md §2.5.2'
+    term: 'STANDINGS (Peringkat Angkatan)',
+    function_desc: 'Daftar peringkat siswa dalam satu angkatan berdasarkan poin dan rata-rata ujian pada kelas yang dipilih.',
+    color_code: '#38bdf8',
+    color_token: 'Peringkat Kelas',
+    sample_val: '#1 · 89% · A',
+    ssot_ref: 'Dashboard Siswa'
   },
   {
-    id: 'dash_completed_tests',
+    id: 'dash_next_task',
     group: 'Header Dashboard Siswa',
-    term: 'COMPLETED TESTS (Tabel Riwayat)',
-    function_desc: 'Header tabel riwayat ujian yang telah diselesaikan pada kelas terpilih. Kolom mencakup Nama Tes, Tipe (Task/Exam), Tanggal, Skor %, Poin, dan Grade.',
-    color_code: '#0f172a',
-    color_token: 'Completed Tests Table Header',
-    sample_val: 'Task A1 | 100% | 50 PTS | ★',
-    ssot_ref: 'AGENTS.md §2.5.2'
-  },
-  {
-    id: 'dash_class_lobby',
-    group: 'Header Dashboard Siswa',
-    term: 'CLASS LOBBY (Pilihan Kelas)',
-    function_desc: 'Header area pemilihan kelas di dashboard siswa. Menampilkan kartu seluruh kelas dari level yang telah dibuka secara kumulatif.',
-    color_code: 'var(--primary-tactical, #38bdf8)',
-    color_token: 'Class Lobby Container',
-    sample_val: 'Camp 3rd Vocab (Active)',
-    ssot_ref: 'AGENTS.md §2.5.2'
+    term: 'NEXT ASSIGNMENT (Tugas Berikutnya)',
+    function_desc: 'Kartu penunjuk tugas atau ujian berikutnya yang harus segera dikerjakan oleh siswa.',
+    color_code: '#95ff00',
+    color_token: 'Arah Belajar',
+    sample_val: 'Start B1 Task',
+    ssot_ref: 'Dashboard Siswa'
   },
 
   // =========================================================================
-  // 6. HEADER LIVE SESSION MONITOR (Pengawas Ujian)
+  // 8. HEADER LIVE MONITOR (PENGAWASAN UJIAN)
   // =========================================================================
   {
-    id: 'mon_session_hdr',
+    id: 'mon_progress',
     group: 'Header Live Monitor',
-    term: 'LIVE MONITOR (Supervisi Real-Time)',
-    function_desc: 'Header utama workstation pantauan ujian langsung. Menampilkan jumlah siswa aktif di ruang ujian, koneksi socket, dan durasi.',
-    color_code: '#059669',
-    color_token: 'Live Monitor Table Header',
-    sample_val: '18 Active / 2 Finished',
-    ssot_ref: 'AGENTS.md §2.12'
-  },
-  {
-    id: 'mon_duration',
-    group: 'Header Live Monitor',
-    term: 'DURATION / TIME REMAINING',
-    function_desc: 'Header kolom sisa waktu pengerjaan soal siswa secara langsung (countdown). Berwarna merah menyala saat sisa waktu < 5 menit.',
-    color_code: 'var(--grade-e, #ff0000)',
-    color_token: 'Countdown Timer State',
-    sample_val: '24:30 tersisa',
-    ssot_ref: 'AGENTS.md §2.12'
+    term: 'PROGRESS (Progres Soal)',
+    function_desc: 'Memantau jumlah soal yang sudah dijawab siswa secara langsung selama sesi ujian berlangsung.',
+    color_code: '#38bdf8',
+    color_token: 'Pantauan Live',
+    sample_val: '12 / 50 Soal',
+    ssot_ref: 'Live Monitor'
   },
   {
     id: 'mon_integrity',
     group: 'Header Live Monitor',
-    term: 'ALARM / INTEGRITY STATUS',
-    function_desc: 'Header kolom status kecurangan ujian. Memunculkan badge alarm merah jika siswa berpindah tab atau meminimalkan jendela ujian.',
-    color_code: 'var(--grade-e, #ff0000)',
-    color_token: 'Anti-Cheat Violation Badge',
-    sample_val: 'ALARM (2x Defocus)',
-    ssot_ref: 'AGENTS.md §2.12.5'
+    term: 'ALARM / INTEGRITY (Status Kejujuran)',
+    function_desc: 'Menampilkan peringatan apabila siswa berpindah tab atau keluar dari layar ujian saat mengerjakan.',
+    color_code: '#ff0000',
+    color_token: 'Peringatan Ujian',
+    sample_val: 'ALARM (2x)',
+    ssot_ref: 'Live Monitor'
   },
   {
     id: 'mon_actions',
     group: 'Header Live Monitor',
-    term: 'PROCTOR ACTIONS (Aksi Pengawas)',
-    function_desc: 'Header kolom tombol tindakan pengawas langsung: Late Entry (beri izin terlambat), Retake (izin ulang), atau Kick / Dismiss (keluarkan pelanggar).',
-    color_code: 'var(--grade-c, #ffff00)',
-    color_token: 'Live Monitor Action Buttons',
-    sample_val: '[Late] [Kick] [Extend]',
-    ssot_ref: 'AGENTS.md §2.12.3 & §2.12.4'
-  },
-
-  // =========================================================================
-  // 7. HEADER NAVIGASI & KUADRAN SISTEM
-  // =========================================================================
-  {
-    id: 'nav_quad_a',
-    group: 'Header Navigasi & Quadrant',
-    term: 'A — ADMIN (Header Sidebar)',
-    function_desc: 'Header domain navigasi A (Warna Electric Pink #ff2d87). Memuat menu Allocation, Board, Curriculum, Desk, dan English Area.',
-    color_code: '#ff2d87',
-    color_token: 'var(--quad-a, #ff2d87)',
-    sample_val: 'A — ADMIN (Executive)',
-    ssot_ref: 'AGENTS.md §2.1'
-  },
-  {
-    id: 'nav_quad_b',
-    group: 'Header Navigasi & Quadrant',
-    term: 'B — BATCH (Header Sidebar)',
-    function_desc: 'Header domain navigasi B (Warna Dark Orange #ff8c00). Memuat menu Batches, Student Rosters, Progress View, dan Alumni.',
-    color_code: '#ff8c00',
-    color_token: 'var(--quad-b, #ff8c00)',
-    sample_val: 'B — BATCH (Batches)',
-    ssot_ref: 'AGENTS.md §2.1'
-  },
-  {
-    id: 'nav_quad_c',
-    group: 'Header Navigasi & Quadrant',
-    term: 'C — CLASS (Header Sidebar)',
-    function_desc: 'Header domain navigasi C (Warna Electric Lime #95ff00). Memuat menu Kelas Aktif, Jadwal Sesi Belajar, dan Ujian Kelas.',
-    color_code: '#95ff00',
-    color_token: 'var(--quad-c, #95ff00)',
-    sample_val: 'C — CLASS (Active Sessions)',
-    ssot_ref: 'AGENTS.md §2.1'
-  },
-  {
-    id: 'nav_quad_d',
-    group: 'Header Navigasi & Quadrant',
-    term: 'D — DATA (Header Sidebar)',
-    function_desc: 'Header domain navigasi D (Warna Tactical Cyan #38bdf8). Memuat menu Vocabulary Vault, Core Engines, System Designs, System Glossary, dan Settings.',
-    color_code: '#38bdf8',
-    color_token: 'var(--quad-d, #38bdf8)',
-    sample_val: 'D — DATA (Vault & Settings)',
-    ssot_ref: 'AGENTS.md §2.1'
-  },
-
-  // =========================================================================
-  // 8. GLOSARIUM ISTILAH KURSUS, AREA & NORMALISASI STT DOMAIN
-  // =========================================================================
-  {
-    id: 'dom_cec',
-    group: 'Glosarium Kursus & STT',
-    term: 'CEC (Cake English Course)',
-    function_desc: 'Singkatan resmi institusi Camp English. Pada transkrip suara Android STT sering terbaca sebagai CC, GHE, GHEI, THEI, TAJ, CSC, CAC, @g, atau Kat dan dinormalisasi otomatis menjadi CEC oleh speech-evaluation.',
-    color_code: '#38bdf8',
-    color_token: 'var(--primary-tactical, #38bdf8)',
-    sample_val: 'at CEC (STT: cc/ghe/taj)',
-    ssot_ref: 'AGENTS.md §1.5'
-  },
-  {
-    id: 'dom_top',
-    group: 'Glosarium Kursus & STT',
-    term: 'TOP (Top Occupational Program)',
-    function_desc: 'Singkatan resmi institusi program vokasi/hospitality (Evnikom, Sheraton, Tamata). Diakui sebagai istilah domain resmi pada evaluasi speaking/storytelling.',
-    color_code: '#38bdf8',
-    color_token: 'var(--primary-tactical, #38bdf8)',
-    sample_val: 'TOP Program',
-    ssot_ref: 'AGENTS.md §1.5'
-  },
-  {
-    id: 'dom_stt',
-    group: 'Glosarium Kursus & STT',
-    term: 'STT (Storytelling / Speech-to-Text)',
-    function_desc: 'Kode resmi kelas Storytelling (CMP-2STT) sekaligus singkatan teknologi pengubah suara ke teks (Speech-to-Text) yang menjadi sumber transkrip evaluasi speech-evaluation.',
-    color_code: '#FF8C00',
-    color_token: 'var(--grade-d, #FF8C00)',
-    sample_val: 'CMP-2STT / STT',
-    ssot_ref: 'AGENTS.md §2.5.1'
-  },
-  {
-    id: 'dom_gfs',
-    group: 'Glosarium Kursus & STT',
-    term: 'GFS (Grammar for Speaking)',
-    function_desc: 'Kode resmi kelas Grammar for Speaking di jenjang 2nd Step. Diakui sebagai istilah domain kursus pada analitik transkrip siswa.',
-    color_code: '#c084fc',
-    color_token: 'var(--grade-star, #c084fc)',
-    sample_val: 'GFS Class',
-    ssot_ref: 'AGENTS.md §2.5.1'
-  },
-  {
-    id: 'dom_camp_step',
-    group: 'Glosarium Kursus & STT',
-    term: 'Camp / 1st–3rd Step & Area Lokal',
-    function_desc: 'Istilah jenjang asrama Camp (1st Step, 2nd Step, 3rd Step) serta nama wilayah sekitar kursus (Lombok, Mataram, Senggigi). Dilindungi dari penalti kosakata asing pada prompt AI speech-evaluation.',
-    color_code: '#95ff00',
-    color_token: 'var(--grade-b, #95ff00)',
-    sample_val: 'Camp 2nd Step · Lombok',
-    ssot_ref: 'AGENTS.md §2.4.3'
+    term: 'PROCTOR ACTIONS (Tindakan Pengawas)',
+    function_desc: 'Tombol tindakan pengawas ujian: beri izin masuk terlambat (Late), izinkan ulang (Retake), atau hentikan sesi (Kick).',
+    color_code: '#ffff00',
+    color_token: 'Kontrol Pengawas',
+    sample_val: 'Late | Retake | Kick',
+    ssot_ref: 'Live Monitor'
   }
 ];
