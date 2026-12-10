@@ -1893,20 +1893,17 @@ setTimeout(purgeExternalBadges, 2000);
             if (typeof obj?.level === 'number') return Math.max(0, Math.min(100, Math.round(obj.level * 20)));
             return Math.max(0, Math.min(100, Math.round(Number(fallbackPct) || 0)));
           };
-          const hasBrownTaskSchema = Boolean(p.fluency_pronunciation || p.task);
-          const fPct = toPctVal(p.fluency || p.narrative);
-          const prPct = toPctVal(p.pronunciation);
-          const fpPct = toPctVal(p.fluency_pronunciation || p.fluency || p.narrative);
-          const vPct = toPctVal(p.vocabulary);
+          const isFourPillar = Boolean(p.fluency_coherence || evalObj?.rubric_standard === 'international_4pillar_25x4');
+          const fcPct = isFourPillar
+            ? toPctVal(p.fluency_coherence)
+            : Math.round((toPctVal(p.comprehension || p.relevance) + toPctVal(p.fluency_pronunciation || p.fluency || p.narrative)) / 2);
           const gPct = toPctVal(p.grammar);
-          const cPct = toPctVal(p.comprehension || p.relevance);
-          const tPct = toPctVal(p.task);
+          const vPct = toPctVal(p.vocabulary);
+          const prPct = toPctVal(p.pronunciation || p.fluency_pronunciation || p.fluency);
           const totalPct = Math.round(
             typeof evalObj?.final_score === 'number'
               ? evalObj.final_score
-              : (hasBrownTaskSchema
-                  ? (cPct * 0.40 + gPct * 0.20 + vPct * 0.20 + fpPct * 0.10 + tPct * 0.10)
-                  : (cPct * 0.40 + gPct * 0.20 + vPct * 0.20 + fPct * 0.10 + prPct * 0.10))
+              : ((fcPct + gPct + vPct + prPct) / 4)
           );
 
           const pctBadgeColor = (val) => {
@@ -1918,23 +1915,13 @@ setTimeout(purgeExternalBadges, 2000);
           };
           const totalColor = pctBadgeColor(totalPct);
 
-          const rubricRows = hasBrownTaskSchema
-            ? [
-                { lbl: 'COMPREHENSION (40%)', val: `${cPct}%`, color: pctBadgeColor(cPct) },
-                { lbl: 'GRAMMAR (20%)', val: `${gPct}%`, color: pctBadgeColor(gPct) },
-                { lbl: 'VOCABULARY (20%)', val: `${vPct}%`, color: pctBadgeColor(vPct) },
-                { lbl: 'FLUENCY (10%)', val: `${fpPct}%`, color: pctBadgeColor(fpPct) },
-                { lbl: 'COMPLETENESS (10%)', val: `${tPct}%`, color: pctBadgeColor(tPct) },
-                { lbl: 'OVERALL SCORE', val: `${totalPct}%`, color: totalColor }
-              ]
-            : [
-                { lbl: 'COMPREHENSION (40%)', val: `${cPct}%`, color: pctBadgeColor(cPct) },
-                { lbl: 'GRAMMAR (20%)', val: `${gPct}%`, color: pctBadgeColor(gPct) },
-                { lbl: 'VOCABULARY (20%)', val: `${vPct}%`, color: pctBadgeColor(vPct) },
-                { lbl: 'FLUENCY (10%)', val: `${fPct}%`, color: pctBadgeColor(fPct) },
-                { lbl: 'PRONUNCIATION (10%)', val: `${prPct}%`, color: pctBadgeColor(prPct) },
-                { lbl: 'OVERALL SCORE', val: `${totalPct}%`, color: totalColor }
-              ];
+          const rubricRows = [
+            { lbl: 'FLUENCY & COHERENCE (25%)', val: `${fcPct}%`, color: pctBadgeColor(fcPct) },
+            { lbl: 'GRAMMAR (25%)', val: `${gPct}%`, color: pctBadgeColor(gPct) },
+            { lbl: 'VOCABULARY (25%)', val: `${vPct}%`, color: pctBadgeColor(vPct) },
+            { lbl: 'PRONUNCIATION (25%)', val: `${prPct}%`, color: pctBadgeColor(prPct) },
+            { lbl: 'OVERALL SCORE', val: `${totalPct}%`, color: totalColor }
+          ];
 
           metricsBarEl.innerHTML = rubricRows.map(r => `
             <div class="metric-stacked-row summary-clickable cascade-metric-row" title="Click to view full rubric &amp; transcript">

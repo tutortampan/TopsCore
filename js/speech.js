@@ -620,3 +620,106 @@ function normalizeTranscript(text) {
     .replace(/\bhaven't\b/gi, 'have not')
     .replace(/\bhadn't\b/gi, 'had not');
 }
+
+/**
+ * Lightweight compressed audio recorder for Gemini Multimodal speech evaluation & Drive archival.
+ * Records at ~20 kbps (Opus/WebM or MP4 fallback) so 30s of speech is ~75 KB (0 Supabase Storage).
+ */
+export function createCompressedAudioRecorder({ audioBitsPerSecond = 20000 } = {}) {
+  let stream = null;
+  let recorder = null;
+  let chunks = [];
+  let startedAt = 0;
+  let mimeType = '';
+  let aborted = false;
+
+  const cleanup = () => {
+    try {
+      if (stream) {
+        stream.getTracks().forEach(t => { try { t.stop(); } catch (_) {} });
+      }
+    } catch (_) {}
+    stream = null;
+    recorder = null;
+  };
+
+  return {
+    async start() {
+      if (typeof MediaRecorder === 'undefined' || !navigator?.mediaDevices?.getUserMedia) {
+        return false;
+      }
+      aborted = false;
+      chunks = [];
+      try {
+        try {
+          stream = await navigator.mediaDevices.getUserMedia({
+            audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }
+          });
+        } catch (_) {
+          stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        }
+        mimeType = getSupportedAudioMimeType() || '';
+        const opts = { audioBitsPerSecond };
+        if (mimeType) opts.mimeType = mimeType;
+        try {
+          recorder = new MediaRecorder(stream, opts);
+        } catch (_) {
+          recorder = new MediaRecorder(stream);
+        }
+        mimeType = recorder.mimeType || mimeType || 'audio/webm';
+        recorder.ondataavailable = (e) => {
+          if (e.data && e.data.size > 0) chunks.push(e.data);
+        };
+        startedAt = Date.now();
+        recorder.start(500);
+        return true;
+      } catch (_) {
+        cleanup();
+        return false;
+      }
+    },
+    stop() {
+      return new Promise((resolve) => {
+        if (!recorder || recorder.state === 'inactive') {
+          cleanup();
+          resolve(null);
+          return;
+        }
+        recorder.onstop = () => {
+          const durationMs = Math.max(0, Date.now() - startedAt);
+          if (aborted || chunks.length === 0) {
+            cleanup();
+            resolve(null);
+            return;
+          }
+          const blob = new Blob(chunks, { type: mimeType || 'audio/webm' });
+          cleanup();
+          if (blob.size < 500 || blob.size > 4 * 1024 * 1024) {
+            resolve(null);
+            return;
+          }
+          const reader = new FileReader();
+          reader.onloadend = () => {
+            const dataUrl = String(reader.result || '');
+            const commaIdx = dataUrl.indexOf(',');
+            const base64 = commaIdx >= 0 ? dataUrl.slice(commaIdx + 1) : '';
+            resolve(base64 ? { base64, mimeType: blob.type || mimeType || 'audio/webm', sizeBytes: blob.size, durationMs } : null);
+          };
+          reader.onerror = () => resolve(null);
+          reader.readAsDataURL(blob);
+        };
+        try {
+          recorder.stop();
+        } catch (_) {
+          cleanup();
+          resolve(null);
+        }
+      });
+    },
+    abort() {
+      aborted = true;
+      try { if (recorder && recorder.state !== 'inactive') recorder.stop(); } catch (_) {}
+      cleanup();
+    }
+  };
+}

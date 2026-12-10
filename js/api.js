@@ -3708,19 +3708,25 @@ export async function submitTest(attemptId, answersMap, options = {}) {
           mode: 'monologue',
           studentId: attempt?.student_id,
           topic: topicLabel,
+          test_title: attempt?.test_title || topicLabel,
           targetVocab: Array.isArray(firstSnap.target_vocab) ? firstSnap.target_vocab : [],
           entries: monologueEntries.map(e => ({
             question: e.question_text,
-            answer: e.student_answer
+            answer: e.student_answer,
+            audio_scores: (typeof window !== 'undefined' ? window._monologueAudioScoresByQ?.[e.id] : null) || null
           }))
         };
-        for (let attemptTry = 0; attemptTry < 2 && !holisticMonologue; attemptTry++) {
+        for (let attemptTry = 0; attemptTry < 3 && !holisticMonologue; attemptTry++) {
           try {
             const { data: aiData, error: aiErr } = await sb.functions.invoke('speech-evaluation', { body: invokeBody });
             if (!aiErr && aiData?.success && aiData?.data) {
               holisticMonologue = aiData.data;
+              break;
             }
           } catch (_) {}
+          if (attemptTry < 2) {
+            await new Promise(r => setTimeout(r, (attemptTry + 1) * 2500 + Math.floor(Math.random() * 1000)));
+          }
         }
         if (!holisticMonologue) {
           const cleanCheck = evaluateMonologueAttempt(monologueEntries);

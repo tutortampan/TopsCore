@@ -8,7 +8,8 @@ import { startTest, submitTest, getServerTimeWita, checkAndTriggerLevelUp, getSe
     import { requireStudentSession, setStudentSession } from './session.js?v=20261106_v160';
     import { showToast, showLoading, hideLoading, formatTime, escapeHtml, escHtml } from './app.js?v=20261106_v160';
     import { startCountdown, isExpired } from './timer.js?v=20261106_v160';
-    import { createSpeechSession, isSpeechSupported } from './speech.js?v=20261126_v691';
+    import { createSpeechSession, isSpeechSupported, createCompressedAudioRecorder } from './speech.js?v=20261126_v691';
+    import { syncToSheets } from './sheets-sync.js?v=20261106_v160';
     import { SUPABASE_URL, SUPABASE_ANON_KEY, getSupabase, isEdgeFunctionOffline } from './supabase.js?v=20261106_v160';
     import { requestScreenWakeLock, releaseScreenWakeLock, bindWakeLockGestures, getWakeLockStatus } from './wake-lock.js?v=20261106_v160';
 import { getSvgIcon } from './svg-icons.js?v=20261114_v487';
@@ -4653,6 +4654,7 @@ import { formatTestDisplay, isExam, validateDescriptionSentence, getVocabDefault
     }
 
     const _monologueQuickCheckCache = {};
+    window._monologueAudioScoresByQ = window._monologueAudioScoresByQ || {};
 
     function renderMonologue(area, controlArea, row, savedAnswer, snap = {}, questionIdx = 0) {
       const minWords = Math.max(30, Number(snap?.min_words || 30));
@@ -4790,36 +4792,82 @@ import { formatTestDisplay, isExam, validateDescriptionSentence, getVocabDefault
       controlArea.appendChild(speakBtn);
 
       let basePrefix = '';
+      let activeAudioRec = null;
 
-      const runQuickCheckAfterStop = async (finalText) => {
+      const archiveAudioToDrive = (audioPayload) => {
+        if (!audioPayload?.base64) return;
+        try {
+          const stName = student?.name || window.__studentName || 'Student';
+          syncToSheets('uploadAudio', {
+            institution: student?.institution_code || 'CEC',
+            program: student?.program_name || 'Camp',
+            batch: student?.batch_name || '',
+            studentName: stName,
+            testCode: testData?.shell_code || testData?.title || 'Storytelling',
+            questionNumber: idx + 1,
+            base64: audioPayload.base64,
+            mimeType: audioPayload.mimeType || 'audio/webm'
+          }).catch(() => {});
+        } catch (_) {}
+      };
+
+      const runQuickCheckAfterStop = async (finalText, audioPayload = null) => {
         const clean = String(finalText || '').trim();
         const words = clean.split(/\s+/).filter(Boolean).length;
-        if (!isDailyTask || words < 8 || isEdgeFunctionOffline('speech-evaluation')) {
+        if (audioPayload?.base64) {
+          archiveAudioToDrive(audioPayload);
+        }
+        if ((!audioPayload?.base64 && words < 8) || isEdgeFunctionOffline('speech-evaluation')) {
           renderTranscriptWithHighlights(clean, null);
           return;
         }
         const cached = _monologueQuickCheckCache[row.id];
-        if (cached && cached.text === clean) {
+        if (!audioPayload?.base64 && cached && cached.text === clean) {
           renderTranscriptWithHighlights(clean, cached.result);
           return;
         }
         renderTranscriptWithHighlights(clean, null);
-        tipBox.innerHTML = '<span style="color:#0284c7;">Checking grammar...</span>';
+        tipBox.innerHTML = `<span style="color:#0284c7;">${audioPayload?.base64 ? 'Analyzing voice...' : 'Checking grammar...'}</span>`;
         tipBox.style.display = 'flex';
         try {
           const sb = await getSupabase();
-          const { data: qcResp, error: qcErr } = await sb.functions.invoke('speech-evaluation', {
-            body: {
-              mode: 'quick_check',
-              topic: snap?.topic || testData?.title || 'Storytelling',
-              question: snap?.question_text || snap?.questionText || '',
-              answer: clean
+          const qcBody = {
+            mode: 'quick_check',
+            topic: snap?.topic || testData?.title || 'Storytelling',
+            question: snap?.question_text || snap?.questionText || '',
+            answer: clean
+          };
+          if (audioPayload?.base64) {
+            qcBody.audio_base64 = audioPayload.base64;
+            qcBody.audio_mime_type = audioPayload.mimeType || 'audio/webm';
+          }
+          let qcResp = null;
+          let qcErr = null;
+          for (let tryIdx = 0; tryIdx < 2; tryIdx++) {
+            const res = await sb.functions.invoke('speech-evaluation', { body: qcBody });
+            qcResp = res?.data;
+            qcErr = res?.error;
+            if (!qcErr && qcResp?.success && qcResp?.data) break;
+            if (tryIdx === 0) {
+              await new Promise(r => setTimeout(r, 2500 + Math.floor(Math.random() * 1000)));
             }
-          });
+          }
           if (!qcErr && qcResp?.success && qcResp?.data) {
-            _monologueQuickCheckCache[row.id] = { text: clean, result: qcResp.data };
-            if ((answeredMap[row.id] || '').trim() === clean && !currentActiveSpeechSession?.isListening()) {
-              renderTranscriptWithHighlights(clean, qcResp.data);
+            const aiTranscript = String(qcResp.data.transcript || '').trim();
+            const bestText = (audioPayload?.base64 && aiTranscript.length >= clean.length * 0.7) ? aiTranscript : clean;
+            if (bestText && bestText !== clean) {
+              answeredMap[row.id] = bestText;
+              updateWordCounter(bestText);
+              updateActiveChipOnly(row.id, bestText);
+              persistLocalBuffer();
+              scheduleDebouncedAutoSave(row.id, bestText, 400);
+            }
+            if (qcResp.data.scores) {
+              window._monologueAudioScoresByQ[row.id] = qcResp.data.scores;
+            }
+            _monologueQuickCheckCache[row.id] = { text: bestText, result: qcResp.data };
+            if ((answeredMap[row.id] || '').trim() === bestText && !currentActiveSpeechSession?.isListening()) {
+              renderTranscriptWithHighlights(bestText, qcResp.data);
             }
           } else {
             tipBox.style.display = 'none';
@@ -4829,15 +4877,19 @@ import { formatTestDisplay, isExam, validateDescriptionSentence, getVocabDefault
         }
       };
 
-      speakBtn.addEventListener('click', () => {
+      speakBtn.addEventListener('click', async () => {
         if (currentActiveSpeechSession?.isListening()) {
           currentActiveSpeechSession.stop();
           return;
         }
 
         abortActiveSpeechSession();
+        if (activeAudioRec) { activeAudioRec.abort(); activeAudioRec = null; }
         basePrefix = (answeredMap[row.id] || '').trim();
         prepareAudioRouteForSpeech();
+
+        activeAudioRec = createCompressedAudioRecorder({ audioBitsPerSecond: 20000 });
+        activeAudioRec.start().catch(() => {});
 
         currentActiveSpeechSession = createSpeechSession({
           lang: 'en-US',
@@ -4864,21 +4916,27 @@ import { formatTestDisplay, isExam, validateDescriptionSentence, getVocabDefault
             persistLocalBuffer();
             scheduleDebouncedAutoSave(row.id, combined, 600);
           },
-          onEnd() {
+          async onEnd() {
             window._isSpeechRecognitionEngaged = false;
             currentActiveSpeechSession = null;
             setSpeakButtonState(false);
+            const rec = activeAudioRec;
+            activeAudioRec = null;
+            const audioPayload = rec ? await rec.stop() : null;
             const finalAns = (answeredMap[row.id] || '').trim();
-            runQuickCheckAfterStop(finalAns);
+            runQuickCheckAfterStop(finalAns, audioPayload);
           },
-          onError(msg) {
+          async onError(msg) {
             window._isSpeechRecognitionEngaged = false;
             currentActiveSpeechSession = null;
             setSpeakButtonState(false);
+            const rec = activeAudioRec;
+            activeAudioRec = null;
+            const audioPayload = rec ? await rec.stop() : null;
             const finalAns = (answeredMap[row.id] || '').trim();
             const isNormalStop = !msg || msg.includes('stopped') || msg.includes('aborted');
             if (isNormalStop) {
-              runQuickCheckAfterStop(finalAns);
+              runQuickCheckAfterStop(finalAns, audioPayload);
               return;
             }
             renderTranscriptWithHighlights(finalAns, null);

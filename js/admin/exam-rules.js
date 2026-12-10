@@ -928,19 +928,18 @@ function renderEvaluationsRubricsViewHtml() {
         }).join('')}
       </div>
 
-      <!-- 3. Storytelling 5-Axis Rubric (Monologue & Dialogue — Brown 2004 Adapted) -->
+      <!-- 3. Storytelling 4-Pillar International Rubric (Monologue & Dialogue — IELTS / Cambridge) -->
       <div class="card" style="background:var(--admin-surface-card); border:1px solid var(--admin-border-active); border-radius:6px; padding:10px; flex-shrink:0;">
         <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:6px; border-bottom:1px solid var(--admin-border-subtle); padding-bottom:4px; gap:10px;">
-          <span style="font-weight:800; color:var(--grade-d, #ff8c00); font-size:12px; text-transform:uppercase;">Storytelling 5-Rubric Standard (Monologue &amp; Dialogue · Brown 2004)</span>
-          <span style="font-size:12px; color:var(--primary-tactical, #38bdf8); font-weight:700;">5 Criteria (1–5 Each) = 25 Pts ÷ 5 = 1–5 Pts · Min 30 Words/Prompt · 30 Min</span>
+          <span style="font-weight:800; color:var(--grade-d, #ff8c00); font-size:12px; text-transform:uppercase;">Storytelling 4-Pillar International Standard (Monologue &amp; Dialogue · IELTS / Cambridge)</span>
+          <span style="font-size:12px; color:var(--primary-tactical, #38bdf8); font-weight:700;">4 Pillars (25% Each = 100%) · Pass ≥ 40% · Min 30 Words/Prompt Gate · 45 Min</span>
         </div>
-        <div style="display:grid; grid-template-columns:repeat(5, 1fr); gap:10px;">
+        <div style="display:grid; grid-template-columns:repeat(4, 1fr); gap:10px;">
           ${[
-            { title: '1. Fluency & Narrative Flow', desc: 'Smooth storytelling pace, connected ideas & transitions (first, then, because, finally).' },
-            { title: '2. Comprehension & Relevance', desc: 'Logical coherence, story sense, and direct relevance to each guided prompt.' },
-            { title: '3. Grammar & Structure', desc: 'Accurate narrative tenses (simple past) and well-formed complex clauses.' },
-            { title: '4. Vocabulary & Expression', desc: 'Descriptive lexical variety and topic-appropriate expression without repetition.' },
-            { title: '5. Detail & Completeness', desc: 'Story depth & full completion (target ≥ 3 sentences / ≥ 30 words per prompt).' }
+            { title: '1. Fluency & Coherence (25%)', desc: 'Smooth speaking flow, natural pauses, logical story progression, and direct prompt relevance.' },
+            { title: '2. Grammar (25%)', desc: 'Accurate narrative tenses (simple past / continuous) and varied sentence structures.' },
+            { title: '3. Vocabulary (25%)', desc: 'Lexical resource, descriptive precision, and Target Vocabulary integration.' },
+            { title: '4. Pronunciation (25%)', desc: 'Intelligibility, word/sentence stress, and natural intonation evaluated directly from audio.' }
           ].map(item => `
             <div style="background:var(--admin-surface-subtle); border:1px solid var(--admin-border-subtle); border-radius:4px; padding:6px 8px; display:flex; flex-direction:column; gap:3px;">
               <div style="font-weight:800; color:var(--grade-d, #ff8c00); font-size:12px; text-transform:uppercase;">${item.title}</div>
@@ -949,7 +948,7 @@ function renderEvaluationsRubricsViewHtml() {
           `).join('')}
         </div>
         <div style="margin-top:6px; font-size:12px; color:var(--admin-text-muted); line-height:1.25;">
-          <strong>Storytelling vs Speaking:</strong> Speaking evaluates live acoustic <em>Pronunciation</em> separately (below); Storytelling transcripts replace standalone acoustic Pronunciation with <em>Detail &amp; Completeness</em> for objective text-based evaluation.
+          <strong>Audio-First Evaluation:</strong> Monologue &amp; Dialogue capture compressed Opus audio (~20 kbps) sent directly to Gemini for objective acoustic <em>Pronunciation</em> &amp; <em>Fluency</em> scoring (0 Supabase Storage/Egress; archived to Google Drive). Completion of ≥ 30 words per prompt acts as the valid task gate.
         </div>
       </div>
 

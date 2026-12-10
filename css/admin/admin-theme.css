@@ -365,6 +365,31 @@ body.admin-body[data-theme="black"] #class-attendance-grid th.super-hdr-identity
   border-color: #383838 !important;
 }
 
+body.admin-body[data-theme="dark"] thead th.super-hdr-theme-a,
+body.admin-body[data-theme="black"] thead th.super-hdr-theme-a,
+body.admin-body[data-theme="dark"] #class-attendance-grid th.super-hdr-theme-a,
+body.admin-body[data-theme="black"] #class-attendance-grid th.super-hdr-theme-a {
+  background: linear-gradient(rgba(255, 45, 135, 0.20), rgba(255, 45, 135, 0.20)), #1f1f1f !important;
+}
+body.admin-body[data-theme="dark"] thead th.super-hdr-theme-b,
+body.admin-body[data-theme="black"] thead th.super-hdr-theme-b,
+body.admin-body[data-theme="dark"] #class-attendance-grid th.super-hdr-theme-b,
+body.admin-body[data-theme="black"] #class-attendance-grid th.super-hdr-theme-b {
+  background: linear-gradient(rgba(255, 140, 0, 0.20), rgba(255, 140, 0, 0.20)), #1f1f1f !important;
+}
+body.admin-body[data-theme="dark"] thead th.super-hdr-theme-c,
+body.admin-body[data-theme="black"] thead th.super-hdr-theme-c,
+body.admin-body[data-theme="dark"] #class-attendance-grid th.super-hdr-theme-c,
+body.admin-body[data-theme="black"] #class-attendance-grid th.super-hdr-theme-c {
+  background: linear-gradient(rgba(149, 255, 0, 0.20), rgba(149, 255, 0, 0.20)), #1f1f1f !important;
+}
+body.admin-body[data-theme="dark"] thead th.super-hdr-theme-d,
+body.admin-body[data-theme="black"] thead th.super-hdr-theme-d,
+body.admin-body[data-theme="dark"] #class-attendance-grid th.super-hdr-theme-d,
+body.admin-body[data-theme="black"] #class-attendance-grid th.super-hdr-theme-d {
+  background: linear-gradient(rgba(56, 189, 248, 0.20), rgba(56, 189, 248, 0.20)), #1f1f1f !important;
+}
+
 body.admin-body[data-theme="dark"] thead th[class*="col-subhdr-"],
 body.admin-body[data-theme="black"] thead th[class*="col-subhdr-"],
 body.admin-body[data-theme="dark"] .datagrid-table thead th[class*="col-subhdr-"],
@@ -611,6 +636,22 @@ body.admin-body[data-theme="light"] #class-attendance-grid th.super-hdr-identity
 body.admin-body[data-theme="light"] thead th[class*="super-hdr-theme-"],
 body.admin-body[data-theme="light"] #class-attendance-grid th[class*="super-hdr-theme-"] {
   background: #131c31 !important;
+}
+body.admin-body[data-theme="light"] thead th.super-hdr-theme-a,
+body.admin-body[data-theme="light"] #class-attendance-grid th.super-hdr-theme-a {
+  background: linear-gradient(rgba(255, 45, 135, 0.20), rgba(255, 45, 135, 0.20)), #131c31 !important;
+}
+body.admin-body[data-theme="light"] thead th.super-hdr-theme-b,
+body.admin-body[data-theme="light"] #class-attendance-grid th.super-hdr-theme-b {
+  background: linear-gradient(rgba(255, 140, 0, 0.20), rgba(255, 140, 0, 0.20)), #131c31 !important;
+}
+body.admin-body[data-theme="light"] thead th.super-hdr-theme-c,
+body.admin-body[data-theme="light"] #class-attendance-grid th.super-hdr-theme-c {
+  background: linear-gradient(rgba(149, 255, 0, 0.20), rgba(149, 255, 0, 0.20)), #131c31 !important;
+}
+body.admin-body[data-theme="light"] thead th.super-hdr-theme-d,
+body.admin-body[data-theme="light"] #class-attendance-grid th.super-hdr-theme-d {
+  background: linear-gradient(rgba(56, 189, 248, 0.20), rgba(56, 189, 248, 0.20)), #131c31 !important;
 }
 
 body.admin-body[data-theme="light"] thead th:last-child {

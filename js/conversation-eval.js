@@ -160,16 +160,24 @@ export async function evaluateAndSaveConversation(payload) {
   const sb = await getSupabase();
   let evalResult = null;
 
-  // Try Edge Function if online
+  // Try Edge Function if online (with Free Tier 429 auto-retry backoff)
   if (!isEdgeFunctionOffline('speech-evaluation')) {
-    try {
-      const resp = await sb.functions.invoke('speech-evaluation', { body: payload });
-      if (resp.data && resp.data.success && resp.data.data) {
-        evalResult = resp.data.data;
+    for (let tryIdx = 0; tryIdx < 3 && !evalResult; tryIdx++) {
+      try {
+        const resp = await sb.functions.invoke('speech-evaluation', { body: payload });
+        if (resp.data && resp.data.success && resp.data.data) {
+          evalResult = resp.data.data;
+          break;
+        }
+      } catch (err) {
+        if (tryIdx === 2) {
+          console.warn('[ConversationEval] Edge function unavailable, executing client fallback:', err);
+          markEdgeFunctionOffline('speech-evaluation');
+        }
       }
-    } catch (err) {
-      console.warn('[ConversationEval] Edge function unavailable, executing client fallback:', err);
-      markEdgeFunctionOffline('speech-evaluation');
+      if (!evalResult && tryIdx < 2) {
+        await new Promise(r => setTimeout(r, (tryIdx + 1) * 2500 + Math.floor(Math.random() * 1000)));
+      }
     }
   }
 

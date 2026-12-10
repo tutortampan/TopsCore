@@ -1,353 +1,541 @@
-// TopsCore LMS — Supabase Edge Function: speech-evaluation
-// Evaluates P2P Dialogue & Storytelling Monologue transcripts using Google Gemini API
-// against the Weighted 5-Category Storytelling Rubric (Comprehension 40%, Grammar 20%, Vocabulary 20%, Fluency 10%, Completeness 10%).
-
-import { serve } from "https://deno.land/std@0.177.0/http/server.ts";
+// @ts-nocheck
+// TopsCore LMS — Edge Function: speech-evaluation
+// Stateless Gemini AI evaluator for Storytelling (Monologue, Dialogue, Quick Check).
+// Supports compressed audio (inlineData) AND transcript fallback under the
+// 4-Pillar International Speaking Rubric (25% x 4 = 100%):
+//   1. Fluency & Coherence (25%)
+//   2. Grammar (25%)
+//   3. Vocabulary (25%)
+//   4. Pronunciation (25%)
+// Audio is processed strictly in-memory and discarded immediately (0 Supabase Storage/Egress).
 
 const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+  'Access-Control-Allow-Methods': 'POST, OPTIONS',
 };
 
-const PLACEHOLDER_RE = /(?:tap (?:record|start) below and tell this part of your story\.{0,3}|listening to your story\.{0,3}|tap to speak\.{0,3}|listening\.{0,3})/gi;
+const GEMINI_MODEL = 'gemini-3.5-flash-lite';
 
-const COURSE_STT_GLOSSARY_RULES: Array<[RegExp, string]> = [
-  [/\b(?:g\s*h\s*e\s*i?|t\s*h\s*e\s*i?|t\s*a\s*j|c\s*s\s*c|c\s*a\s*c|t\s*h\s*g)\b/gi, "CEC"],
-  [/@g\b/gi, "CEC"],
-  [/\b(at|in|to|from|into)\s+(?:cc|ec|tc|kat)\b/gi, "$1 CEC"],
-  [/\b(?:c\s+e\s+c)\b/gi, "CEC"],
-  [/\b(?:g\s+f\s+s)\b/gi, "GFS"],
-  [/\b(?:s\s+t\s+t)\b/gi, "STT"],
-];
+const PLACEHOLDER_RE = /^(?:\(no spoken response recorded\)|\[no response\]|none|n\/a|nil|tap start below.*)$/i;
 
-function normalizeCourseGlossaryTerms(text: string): string {
-  let out = text;
-  for (const [re, rep] of COURSE_STT_GLOSSARY_RULES) {
-    out = out.replace(re, rep);
-  }
-  return out;
+function isPlaceholderText(text: string): boolean {
+  const clean = String(text || '').trim();
+  return !clean || PLACEHOLDER_RE.test(clean);
 }
 
-function cleanSttTranscript(raw: string): string {
-  let s = normalizeCourseGlossaryTerms(String(raw || "").replace(PLACEHOLDER_RE, " ").replace(/\s+/g, " ").trim());
-  if (!s) return "";
-  // Collapse consecutive 1-3 word Android SpeechRecognition stutters (e.g. "I I I do not I do not")
-  s = s.replace(/\b(\w+(?:\s+\w+){0,2})(?:\s+\1\b){1,}/gi, "$1");
-  // Collapse Android SpeechRecognition cumulative repeat loops (keeps the final clean pass if a phrase repeats 3+ times)
-  const words = s.split(/\s+/);
-  if (words.length > 40) {
-    // Deduplicate repeated 3-word+ phrases greedily by keeping unique progressive chunks
-    const deduped: string[] = [];
-    let i = 0;
-    while (i < words.length) {
-      let matchedLen = 0;
-      for (let len = Math.min(25, words.length - i); len >= 3; len--) {
-        const phrase = words.slice(i, i + len).join(" ").toLowerCase();
-        const prevWindow = deduped.slice(-80).join(" ").toLowerCase();
-        if (prevWindow.includes(phrase)) {
-          matchedLen = len;
-          break;
+// Collapse consecutive 1-3 word Android SpeechRecognition stutters (e.g. "I I I went" -> "I went")
+// and cumulative repeat loops while preserving genuine discourse.
+function cleanSttTranscript(text: string): string {
+  const raw = String(text || '').trim();
+  if (!raw || isPlaceholderText(raw)) return '';
+  let cleaned = raw.replace(/\b(\w+(?:\s+\w+){0,2})(?:\s+\1\b){2,}/gi, '$1');
+  cleaned = cleaned.replace(/\b(\w+)\s+\1\b/gi, '$1');
+  return cleaned.replace(/\s+/g, ' ').trim();
+}
+
+function stripMarkdownJson(raw: string): string {
+  return String(raw || '')
+    .replace(/^```(?:json)?\s*/i, '')
+    .replace(/```\s*$/i, '')
+    .trim();
+}
+
+function clampScore(val: any): number {
+  const n = Number(val);
+  if (!Number.isFinite(n)) return 0;
+  return Math.max(0, Math.min(100, Math.round(n)));
+}
+
+function scoreToGrade(score: number): { grade: string; predicate: string } {
+  const s = clampScore(score);
+  if (s >= 100) return { grade: '★', predicate: 'EXCELLENT' };
+  if (s >= 80) return { grade: 'A', predicate: 'VERY GOOD' };
+  if (s >= 60) return { grade: 'B', predicate: 'GOOD' };
+  if (s >= 40) return { grade: 'C', predicate: 'PASS' };
+  if (s >= 20) return { grade: 'D', predicate: 'NEEDS WORK' };
+  return { grade: 'E', predicate: 'FAIL' };
+}
+
+async function callGemini(
+  apiKey: string,
+  prompt: string,
+  audioBase64?: string,
+  audioMimeType?: string,
+  temperature = 0.2,
+  requiredKeys: string[] = [],
+  responseSchema?: Record<string, any>
+): Promise<any> {
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${encodeURIComponent(apiKey)}`;
+  const parts: any[] = [];
+  if (audioBase64 && audioMimeType) {
+    parts.push({
+      inlineData: {
+        mimeType: audioMimeType,
+        data: audioBase64,
+      },
+    });
+  }
+  parts.push({ text: prompt });
+
+  const generationConfig: Record<string, any> = {
+    temperature,
+    responseMimeType: 'application/json',
+  };
+  if (responseSchema) {
+    generationConfig.responseSchema = responseSchema;
+  }
+
+  const payloadStr = JSON.stringify({
+    contents: [{ role: 'user', parts }],
+    generationConfig,
+  });
+
+  let lastErr: Error | null = null;
+  const maxAttempts = 3;
+  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: payloadStr,
+    });
+
+    if (res.ok) {
+      const json = await res.json();
+      const text = json?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+      if (!text) throw new Error('Gemini returned empty candidate content.');
+      const parsed = JSON.parse(stripMarkdownJson(text));
+      if (requiredKeys.length > 0) {
+        const missing = requiredKeys.filter((k) => parsed[k] === undefined || parsed[k] === null || !Number.isFinite(Number(parsed[k])));
+        if (missing.length > 0) {
+          lastErr = new Error(`Gemini omitted required numeric keys: ${missing.join(', ')}`);
+          if (attempt < maxAttempts) {
+            await new Promise((r) => setTimeout(r, 1500));
+            continue;
+          }
+          throw lastErr;
         }
       }
-      if (matchedLen > 0) {
-        i += matchedLen;
-      } else {
-        deduped.push(words[i]);
-        i++;
-      }
+      return parsed;
     }
-    s = deduped.join(" ").trim();
+
+    const errText = await res.text();
+    lastErr = new Error(`Gemini API ${res.status}: ${errText.slice(0, 300)}`);
+    if ((res.status === 429 || res.status === 503) && attempt < maxAttempts) {
+      const backoffMs = attempt * 2500 + Math.floor(Math.random() * 1000);
+      await new Promise((r) => setTimeout(r, backoffMs));
+      continue;
+    }
+    throw lastErr;
   }
-  return s;
+  throw lastErr || new Error('Gemini API call failed.');
 }
 
-serve(async (req) => {
-  if (req.method === "OPTIONS") {
-    return new Response("ok", { headers: corsHeaders });
+const FOUR_PILLAR_SCHEMA = {
+  type: 'OBJECT',
+  properties: {
+    fluency_coherence: { type: 'INTEGER' },
+    grammar: { type: 'INTEGER' },
+    vocabulary: { type: 'INTEGER' },
+    pronunciation: { type: 'INTEGER' },
+    feedback_fluency_coherence: { type: 'STRING' },
+    feedback_grammar: { type: 'STRING' },
+    feedback_vocabulary: { type: 'STRING' },
+    feedback_pronunciation: { type: 'STRING' },
+    summary: { type: 'STRING' },
+  },
+  required: [
+    'fluency_coherence',
+    'grammar',
+    'vocabulary',
+    'pronunciation',
+    'feedback_fluency_coherence',
+    'feedback_grammar',
+    'feedback_vocabulary',
+    'feedback_pronunciation',
+    'summary',
+  ],
+};
+
+function buildFourPillarResponse(
+  fc: number,
+  gr: number,
+  vc: number,
+  pr: number,
+  feedbackObj: {
+    fluency_coherence?: string;
+    grammar?: string;
+    vocabulary?: string;
+    pronunciation?: string;
+    summary?: string;
+  },
+  extra: Record<string, any> = {}
+) {
+  const fcScore = clampScore(fc);
+  const grScore = clampScore(gr);
+  const vcScore = clampScore(vc);
+  const prScore = clampScore(pr);
+  const finalScore = Math.round((fcScore + grScore + vcScore + prScore) / 4);
+  const { grade, predicate } = scoreToGrade(finalScore);
+
+  return {
+    final_score: finalScore,
+    grade,
+    predicate,
+    rubric_standard: 'international_4pillar_25x4',
+    rubric: {
+      fluency_coherence: fcScore,
+      grammar: grScore,
+      vocabulary: vcScore,
+      pronunciation: prScore,
+      weighted_pct: finalScore,
+    },
+    pillars: {
+      fluency_coherence: {
+        weight: 25,
+        score: fcScore,
+        feedback: feedbackObj.fluency_coherence || '',
+      },
+      grammar: {
+        weight: 25,
+        score: grScore,
+        feedback: feedbackObj.grammar || '',
+      },
+      vocabulary: {
+        weight: 25,
+        score: vcScore,
+        feedback: feedbackObj.vocabulary || '',
+      },
+      pronunciation: {
+        weight: 25,
+        score: prScore,
+        feedback: feedbackObj.pronunciation || '',
+      },
+    },
+    feedback: feedbackObj.summary || '',
+    ...extra,
+  };
+}
+
+Deno.serve(async (req) => {
+  if (req.method === 'OPTIONS') {
+    return new Response('ok', { headers: corsHeaders });
   }
 
   try {
-    const geminiKey = Deno.env.get("GEMINI_API_KEY");
-    if (!geminiKey) {
-      return new Response(JSON.stringify({ success: false, error: "GEMINI_API_KEY not configured" }), {
-        status: 503,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
+    const apiKey = Deno.env.get('GEMINI_API_KEY') || '';
+    if (!apiKey) {
+      return new Response(
+        JSON.stringify({ success: false, error: 'GEMINI_API_KEY is not configured in Edge Function Secrets.' }),
+        { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
     }
 
     const body = await req.json();
-    const { mode = "dialogue", studentId, topic, targetVocab = [], chatLog = [], entries = [], question = "", answer = "" } = body;
+    const mode = String(body?.mode || 'monologue').toLowerCase();
 
-    if (mode === "quick_check") {
-      const cleanedAnswer = cleanSttTranscript(String(answer || ""));
-      if (!cleanedAnswer || cleanedAnswer.split(/\s+/).filter(Boolean).length < 5) {
-        return new Response(JSON.stringify({
-          success: true,
-          data: { errors: [], tip: "" },
-        }), { headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    // ─── MODE 1: QUICK CHECK (Per-Question Audio or Transcript) ───────────────
+    if (mode === 'quick_check') {
+      const topic = String(body?.topic || 'Storytelling');
+      const question = String(body?.question || '');
+      const answerRaw = cleanSttTranscript(String(body?.answer || ''));
+      const audioBase64 = typeof body?.audio_base64 === 'string' && body.audio_base64.length > 0 ? body.audio_base64 : undefined;
+      const audioMime = String(body?.audio_mime_type || 'audio/webm');
+
+      if (!audioBase64 && (!answerRaw || answerRaw.split(/\s+/).filter(Boolean).length < 5)) {
+        return new Response(
+          JSON.stringify({
+            success: true,
+            data: {
+              transcript: answerRaw,
+              weak_spans: [],
+              tip: '',
+              scores: null,
+            },
+          }),
+          { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        );
       }
-      const qcPrompt = `You are an encouraging English Storytelling coach for Second Step learners.
-Topic: "${topic || "Storytelling"}"
-Question: ${String(question || "").trim()}
-Student Answer (STT transcript): ${cleanedAnswer}
 
-Find up to 3 most noticeable grammar mistakes or awkward/off-topic phrases in the Student Answer. Ignore missing punctuation or capitalization caused by speech-to-text.
-For each mistake, provide the EXACT substring as it appears in Student Answer so it can be highlighted in red, plus a short correction.
-If the answer is already clear and grammatically fine, return an empty errors array and a short encouraging tip.
+      const prompt = `You are an international English Speaking & Storytelling examiner (CEFR / IELTS / Cambridge standards).
+Topic: ${topic}
+Question: ${question}
+${answerRaw ? `Browser STT Hint (may contain homophone errors): """${answerRaw}"""` : ''}
 
-Respond ONLY in valid JSON:
+${audioBase64
+  ? 'Listen directly to the attached student audio recording. First transcribe accurately what the student actually said (fixing any browser STT homophone errors). Then evaluate their spoken response.'
+  : 'Evaluate the student transcript above (being tolerant of minor browser STT homophone glitches).'}
+
+Return JSON with:
 {
-  "errors": [{ "phrase": "exact substring from Student Answer", "correction": "short fix" }],
-  "tip": "1 concise sentence (max 18 words) explaining the main grammar/word fix."
-}`;
-      const qcResp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${geminiKey}`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          contents: [{ parts: [{ text: qcPrompt }] }],
-          generationConfig: { responseMimeType: "application/json", temperature: 0.1 },
+  "transcript": "<accurate verbatim English transcript of what the student said>",
+  "weak_spans": [
+    { "phrase": "<exact short problematic phrase from transcript>", "reason": "<brief 3-6 word fix, e.g. 'use past tense: went'>" }
+  ],
+  "tip": "<one encouraging, actionable 1-sentence tip>",
+  "scores": {
+    "fluency_coherence": <0-100>,
+    "grammar": <0-100>,
+    "vocabulary": <0-100>,
+    "pronunciation": <0-100>
+  }
+}
+Keep weak_spans to at most 4 items. Score fairly on 0-100 calibrated to CEFR A1 (20-39), A2 (40-59), B1 (60-79), B2+ (80-100).`;
+
+      const aiData = await callGemini(apiKey, prompt, audioBase64, audioMime, 0.15);
+      return new Response(
+        JSON.stringify({
+          success: true,
+          data: {
+            transcript: String(aiData?.transcript || answerRaw).trim(),
+            weak_spans: Array.isArray(aiData?.weak_spans) ? aiData.weak_spans.slice(0, 4) : [],
+            tip: String(aiData?.tip || '').trim(),
+            scores: aiData?.scores
+              ? {
+                  fluency_coherence: clampScore(aiData.scores.fluency_coherence),
+                  grammar: clampScore(aiData.scores.grammar),
+                  vocabulary: clampScore(aiData.scores.vocabulary),
+                  pronunciation: clampScore(aiData.scores.pronunciation),
+                }
+              : null,
+          },
         }),
+        { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+
+    // ─── MODE 2: MONOLOGUE (10-Question Storytelling Evaluation) ──────────────
+    if (mode === 'monologue') {
+      const testTitle = String(body?.test_title || body?.topic || 'Storytelling Task');
+      const targetVocab = Array.isArray(body?.target_vocab)
+        ? body.target_vocab
+        : (Array.isArray(body?.targetVocab) ? body.targetVocab : []);
+      const minWords = Math.max(10, Number(body?.min_words || 30));
+      const answers = Array.isArray(body?.answers)
+        ? body.answers
+        : (Array.isArray(body?.entries) ? body.entries : []);
+
+      const cleanedEntries = answers.map((a: any, idx: number) => {
+        const cleanText = cleanSttTranscript(String(a?.student_answer || a?.answer || ''));
+        const wc = cleanText ? cleanText.split(/\s+/).filter(Boolean).length : 0;
+        const audioScores = a?.audio_scores || null;
+        return {
+          index: idx + 1,
+          question: String(a?.question || a?.question_text || `Question ${idx + 1}`),
+          answer: cleanText,
+          word_count: wc,
+          meets_min_words: wc >= minWords,
+          audio_scores: audioScores,
+        };
       });
-      const qcJson = await qcResp.json();
-      if (!qcResp.ok || qcJson?.error) {
-        return new Response(JSON.stringify({ success: false, error: qcJson?.error?.message || "Quick check failed" }), {
-          status: 502,
-          headers: { ...corsHeaders, "Content-Type": "application/json" },
+
+      const answeredCount = cleanedEntries.filter((e: any) => e.word_count > 0).length;
+      const completedCount = cleanedEntries.filter((e: any) => e.meets_min_words).length;
+      const taskCompleted = cleanedEntries.length > 0 && completedCount === cleanedEntries.length;
+
+      if (answeredCount === 0) {
+        const emptyRes = buildFourPillarResponse(
+          0,
+          0,
+          0,
+          0,
+          {
+            fluency_coherence: 'No spoken responses recorded.',
+            grammar: 'No sentences recorded.',
+            vocabulary: 'No vocabulary usage recorded.',
+            pronunciation: 'No audio or speech recorded.',
+            summary: 'No spoken answers were recorded for this storytelling task.',
+          },
+          {
+            task_completed: false,
+            completed_questions: 0,
+            total_questions: cleanedEntries.length || 10,
+            audio_evaluated: false,
+          }
+        );
+        return new Response(JSON.stringify({ success: true, data: emptyRes }), {
+          status: 200,
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
         });
       }
-      const qcRaw = qcJson?.candidates?.[0]?.content?.parts?.[0]?.text || "{}";
-      const qcParsed = JSON.parse(qcRaw);
-      const errors = Array.isArray(qcParsed?.errors)
-        ? qcParsed.errors
-            .filter((e: any) => e && typeof e.phrase === "string" && e.phrase.trim().length >= 2)
-            .slice(0, 3)
-            .map((e: any) => ({ phrase: e.phrase.trim(), correction: String(e.correction || "").trim() }))
-        : [];
-      return new Response(JSON.stringify({
-        success: true,
-        data: {
-          cleaned_answer: cleanedAnswer,
-          errors,
-          tip: String(qcParsed?.tip || "").trim(),
-        },
-      }), { headers: { ...corsHeaders, "Content-Type": "application/json" } });
-    }
 
-    const zeroResponse = (msg: string) =>
-      new Response(JSON.stringify({
-        success: true,
-        data: {
-          final_score: 0,
-          rubric_total: 0,
-          rubric_average: 0,
-          grade: "E",
-          predicate: "FAIL",
-          pillars: {
-            comprehension: { score: 0, points: 0, max_points: 40, weight: 40, feedback: "No prompt responses recorded." },
-            grammar: { score: 0, points: 0, max_points: 20, weight: 20, feedback: "No sentences recorded." },
-            vocabulary: { score: 0, points: 0, max_points: 20, weight: 20, feedback: "No vocabulary recorded." },
-            fluency_pronunciation: { score: 0, points: 0, max_points: 10, weight: 10, feedback: "No spoken responses recorded." },
-            task: { score: 0, points: 0, max_points: 10, weight: 10, feedback: "No task responses recorded." },
-          },
-          feedback: msg,
-        },
-      }), { headers: { ...corsHeaders, "Content-Type": "application/json" } });
+      // Check if per-question audio scores exist from Gemini quick_check
+      const audioEntries = cleanedEntries.filter((e: any) => e.audio_scores && typeof e.audio_scores.pronunciation === 'number');
+      const hasAudioScores = audioEntries.length > 0;
 
-    let prompt = "";
-    let answeredRatio = 1;
-    let taskCompleted = false;
-    let qualifiedWordCount = 0;
-    let totalPromptCount = 0;
+      const avgAudio = hasAudioScores
+        ? {
+            fluency_coherence: Math.round(audioEntries.reduce((s: number, e: any) => s + clampScore(e.audio_scores.fluency_coherence), 0) / audioEntries.length),
+            grammar: Math.round(audioEntries.reduce((s: number, e: any) => s + clampScore(e.audio_scores.grammar), 0) / audioEntries.length),
+            vocabulary: Math.round(audioEntries.reduce((s: number, e: any) => s + clampScore(e.audio_scores.vocabulary), 0) / audioEntries.length),
+            pronunciation: Math.round(audioEntries.reduce((s: number, e: any) => s + clampScore(e.audio_scores.pronunciation), 0) / audioEntries.length),
+          }
+        : null;
 
-    const resolveGrade40 = (score: number) => {
-      if (score >= 100) return { grade: "★", predicate: "EXCELLENT" };
-      if (score >= 80) return { grade: "A", predicate: "EXCELLENT" };
-      if (score >= 60) return { grade: "B", predicate: "VERY GOOD" };
-      if (score >= 40) return { grade: "C", predicate: "GOOD" };
-      if (score >= 20) return { grade: "D", predicate: "ENOUGH" };
-      return { grade: "E", predicate: "LESS" };
-    };
+      const transcriptBlock = cleanedEntries
+        .map((e: any) => `Q${e.index}: ${e.question}\nA${e.index} (${e.word_count} words): ${e.answer || '(no response)'}`)
+        .join('\n\n');
 
-    if (mode === "monologue") {
-      const cleanedEntries = (entries || []).map((e: any, idx: number) => ({
-        no: idx + 1,
-        question: String(e?.question || e?.question_text || "").trim(),
-        answer: cleanSttTranscript(String(e?.answer || e?.student_answer || "")),
-      }));
-      const answered = cleanedEntries.filter((e: any) => e.answer.length > 0);
-      if (answered.length === 0) {
-        return zeroResponse("No spoken monologue responses were recorded.");
-      }
-      totalPromptCount = cleanedEntries.length;
-      qualifiedWordCount = cleanedEntries.filter((e: any) => e.answer.split(/\s+/).filter(Boolean).length >= 30).length;
-      answeredRatio = totalPromptCount > 0 ? answered.length / totalPromptCount : 1;
-      taskCompleted = totalPromptCount > 0 && qualifiedWordCount === totalPromptCount;
+      const prompt = `You are an international English Speaking & Storytelling examiner following IELTS / Cambridge / CEFR standards.
+Task: ${testTitle}
+Target Vocabulary: ${targetVocab.length ? targetVocab.join(', ') : 'General narrative vocabulary'}
+Questions Completed (${minWords}+ words): ${completedCount} / ${cleanedEntries.length}
+${avgAudio ? `Verified Per-Question Audio Sub-Scores Average (${audioEntries.length} clips heard by Gemini): FC=${avgAudio.fluency_coherence}, GR=${avgAudio.grammar}, VC=${avgAudio.vocabulary}, PR=${avgAudio.pronunciation}` : 'Evaluation Mode: Transcript-based (no raw audio clips attached; tolerate minor STT homophones/mic glitches).'}
 
-      const qaBlock = cleanedEntries
-        .map((e: any) => `Q${e.no}: ${e.question}\nA${e.no}: ${e.answer || "(NO ANSWER)"}`)
-        .join("\n\n");
+Evaluate holistically on a 0–100 scale using the 4 EQUAL-WEIGHT (25% each) international criteria:
+1. fluency_coherence (25%): Fluency, natural flow, logical narrative sequencing (beginning-climax-resolution), discourse markers, and relevance to the questions.
+2. grammar (25%): Grammatical range & accuracy, narrative tense consistency (past simple/continuous), and sentence structure.
+3. vocabulary (25%): Lexical resource, descriptive precision, and Target Vocabulary usage.
+4. pronunciation (25%): ${avgAudio ? 'Use the verified audio pronunciation score as primary anchor (~' + avgAudio.pronunciation + ') for intelligibility, word stress, and intonation.' : 'Estimate intelligibility & phonological clarity from transcript readability and phrasing (note that raw audio was absent).'}
 
-      prompt = `You are a strict English Storytelling examiner for Second Step learners using the Weighted 5-Criterion Storytelling Rubric (Total = 100%) on topic "${topic || "Storytelling"}".
-Target Vocabulary: ${(targetVocab || []).join(", ") || "N/A"}.
-Completion: ${answered.length} of ${cleanedEntries.length} questions answered (${qualifiedWordCount}/${cleanedEntries.length} meet >=30 clean words).
+CEFR Calibration Guide:
+- 80–100 (A / ★): CEFR B2+ (fluent, coherent narrative, varied grammar & lexis, clear pronunciation)
+- 60–79 (B): CEFR B1 (effective storytelling with minor errors, good intelligibility)
+- 40–59 (C - Pass): CEFR A2 (understandable basic narrative, frequent simple errors)
+- 20–39 (D): CEFR A1 (fragmented, heavy errors or very short responses)
+- 0–19 (E): Pre-A1 / off-topic / empty
 
-STRICT GRADING POLICY:
-- Comprehension & Coherence is the PRIMARY criterion (40% of total score): focus strongly on whether the story makes logical sense, stays on-topic, and directly answers each prompt. Off-topic, nonsensical, or recycled answers must be scored very low in comprehension.
-- Grammar (20%) and Vocabulary (20%) carry strong weight: grade sentence accuracy, tense consistency, and Target Vocabulary usage strictly from the transcript.
-- NEVER inflate Comprehension, Grammar, Vocabulary, or Fluency just because all 10 prompts were answered.
-- STT HOMOPHONE & MIC-ERROR TOLERANCE: Transcripts come from browser Speech-to-Text (STT). Do NOT penalize Grammar or Vocabulary for obvious STT mishearings/homophones when the intended word is clear from context (e.g., "misers" = "misunderstanding", "pet" = "patient", "reason" = "lesson", "Evan" = "event", "SEC" = "CEC"), or for minor missing punctuation/capitalization.
-- COURSE & AREA GLOSSARY CONTEXT: "CEC" (Cake English Course), "TOP" (Top Occupational Program), "Camp", "1st/2nd/3rd Step", "GFS" (Grammar for Speaking), "STT" (Storytelling/Speech-to-Text), and local Lombok/Mataram/Senggigi place names are valid domain terms—never penalize them as non-words.
+Student Transcripts:
+${transcriptBlock}
 
-Score each criterion as an integer within its exact point range:
-1. comprehension (0 to 40 — PRIMARY [40%]: logical coherence, relevance to each prompt, and clear storytelling meaning; off-topic/incoherent -> 0-15; partial -> 16-27; coherent & relevant -> 28-40)
-2. grammar (0 to 20 — [20%]: narrative sentence structure, tense consistency, and connectors; frequent broken clauses -> 0-8; minor learner slips with clear meaning -> 9-14; accurate & clear -> 15-20)
-3. vocabulary (0 to 20 — [20%]: usage of Target Vocabulary and topic-appropriate words; repetitive/basic -> 0-8; adequate -> 9-14; rich & target-aligned -> 15-20)
-4. fluency_pronunciation (0 to 10 — [10%]: storytelling flow, connected transitions like first/then/because/finally, & STT readability; choppy/garbled -> 0-4; understandable -> 5-7; smooth & natural -> 8-10)
-5. task (0 to 10 — Completeness [10%]: completing all 10 prompts with >=30 clean words -> 8-10; partial/short -> 0-7)
-
-Transcript:
-${qaBlock}
-
-Respond ONLY in valid JSON:
+Return strict JSON:
 {
-  "comprehension": { "score": 0..40, "feedback": "short specific English feedback" },
-  "grammar": { "score": 0..20, "feedback": "short specific English feedback" },
-  "vocabulary": { "score": 0..20, "feedback": "short specific English feedback" },
-  "fluency_pronunciation": { "score": 0..10, "feedback": "short specific English feedback" },
-  "task": { "score": 0..10, "feedback": "short specific English feedback" },
-  "overall_feedback": "2 concise sentences summarizing coherence, strengths, and key corrections."
+  "fluency_coherence": <0-100>,
+  "grammar": <0-100>,
+  "vocabulary": <0-100>,
+  "pronunciation": <0-100>,
+  "feedback_fluency_coherence": "<1-2 concise sentences>",
+  "feedback_grammar": "<1-2 concise sentences>",
+  "feedback_vocabulary": "<1-2 concise sentences>",
+  "feedback_pronunciation": "<1-2 concise sentences>",
+  "summary": "<2-3 concise sentences overall feedback>"
 }`;
-    } else {
-      const studentTurns = (chatLog || []).filter((t: any) => t.speakerId === studentId && cleanSttTranscript(t.text || "").length > 0);
-      if (studentTurns.length === 0) {
-        return zeroResponse("No spoken dialogue was recorded.");
-      }
 
-      const transcriptText = (chatLog || [])
-        .map((t: any) => `[${t.speakerId === studentId ? "TARGET_STUDENT" : "PARTNER"} | wpm:${t.wpm || "?"} | conf:${t.confidence || "?"}]: ${cleanSttTranscript(t.text || "")}`)
-        .join("\n");
-
-      prompt = `Evaluate TARGET_STUDENT in this English Storytelling Dialogue on topic "${topic}".
-Target Vocabulary: ${(targetVocab || []).join(", ")}.
-Score STRICTLY using the Weighted 5-Criterion Storytelling Rubric (Total = 100%):
-1. comprehension (0 to 40 — PRIMARY [40%]: STRICT coherence & relevance—understands partner, stays on-topic, and responds logically; incoherent/off-topic -> 0-15; general meaning -> 16-27; detailed & coherent -> 28-40)
-2. grammar (0 to 20 — [20%]: sentence structure, tenses, connectors; frequent errors -> 0-8; minor slips -> 9-14; accurate sentences -> 15-20)
-3. vocabulary (0 to 20 — [20%]: lexical range, descriptive variety, and target vocab usage; repetitive/limited -> 0-8; adequate -> 9-14; wide & accurate -> 15-20)
-4. fluency_pronunciation (0 to 10 — [10%]: conversational pacing, natural transitions, WPM & STT clarity; choppy/garbled -> 0-4; understandable -> 5-7; smooth & natural -> 8-10)
-5. task (0 to 10 — Completeness [10%]: substantive, well-developed dialogue turns across stages -> 7-10; minimal/incomplete -> 0-6)
-
-Transcript:
-${transcriptText}
-
-Respond ONLY in valid JSON:
-{
-  "comprehension": { "score": 0..40, "feedback": "short English feedback" },
-  "grammar": { "score": 0..20, "feedback": "short English feedback" },
-  "vocabulary": { "score": 0..20, "feedback": "short English feedback" },
-  "fluency_pronunciation": { "score": 0..10, "feedback": "short English feedback" },
-  "task": { "score": 0..10, "feedback": "short English feedback" },
-  "overall_feedback": "2 concise sentences of constructive feedback"
-}`;
-    }
-
-    const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${geminiKey}`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        contents: [{ parts: [{ text: prompt }] }],
-        generationConfig: { responseMimeType: "application/json", temperature: 0.15 },
-      }),
-    });
-
-    const aiJson = await resp.json();
-    if (!resp.ok || aiJson?.error) {
-      return new Response(JSON.stringify({
-        success: false,
-        error: aiJson?.error?.message || `Gemini API error (${resp.status})`,
-      }), {
-        status: 502,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
-    }
-    const rawText = aiJson?.candidates?.[0]?.content?.parts?.[0]?.text || "";
-    if (!rawText) {
-      return new Response(JSON.stringify({ success: false, error: "Empty response from Gemini API" }), {
-        status: 502,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
-    }
-    const parsed = JSON.parse(rawText);
-
-    const clampMax = (obj: any, maxPts: number) => {
-      if (obj && typeof obj.score === "number") return Math.max(0, Math.min(maxPts, Math.round(obj.score)));
-      if (obj && typeof obj.level === "number") return Math.max(0, Math.min(maxPts, Math.round((obj.level / 5) * maxPts)));
-      return Math.round(maxPts * 0.4);
-    };
-    if (mode === "monologue") {
-      let c = clampMax(parsed?.comprehension, 40);
-      const g = clampMax(parsed?.grammar, 20);
-      const v = clampMax(parsed?.vocabulary, 20);
-      let fp = clampMax(parsed?.fluency_pronunciation ?? parsed?.fluency, 10);
-      // Deterministic Completeness (10%): 1 point per >=30-word question out of 10
-      let t = totalPromptCount > 0 ? Math.round((qualifiedWordCount / totalPromptCount) * 10) : clampMax(parsed?.task, 10);
-
-      if (answeredRatio < 0.5) {
-        c = Math.min(c, 16);
-        fp = Math.min(fp, 4);
-        t = Math.min(t, 4);
-      }
-
-      const finalScore = Math.max(0, Math.min(100, c + g + v + fp + t));
-      const { grade, predicate } = resolveGrade40(finalScore);
-
-      return new Response(JSON.stringify({
-        success: true,
-        data: {
-          final_score: finalScore,
-          grade,
-          predicate,
+      const ai = await callGemini(apiKey, prompt, undefined, undefined, 0.2, [
+        'fluency_coherence',
+        'grammar',
+        'vocabulary',
+        'pronunciation',
+      ], FOUR_PILLAR_SCHEMA);
+      const result = buildFourPillarResponse(
+        ai.fluency_coherence,
+        ai.grammar,
+        ai.vocabulary,
+        avgAudio ? Math.round((clampScore(ai.pronunciation) + avgAudio.pronunciation) / 2) : ai.pronunciation,
+        {
+          fluency_coherence: ai.feedback_fluency_coherence,
+          grammar: ai.feedback_grammar,
+          vocabulary: ai.feedback_vocabulary,
+          pronunciation: ai.feedback_pronunciation,
+          summary: ai.summary,
+        },
+        {
           task_completed: taskCompleted,
-          pillars: {
-            comprehension: { score: Math.round((c / 40) * 100), points: c, max_points: 40, weight: 40, feedback: parsed?.comprehension?.feedback || "" },
-            grammar: { score: Math.round((g / 20) * 100), points: g, max_points: 20, weight: 20, feedback: parsed?.grammar?.feedback || "" },
-            vocabulary: { score: Math.round((v / 20) * 100), points: v, max_points: 20, weight: 20, feedback: parsed?.vocabulary?.feedback || "" },
-            fluency_pronunciation: { score: Math.round((fp / 10) * 100), points: fp, max_points: 10, weight: 10, feedback: parsed?.fluency_pronunciation?.feedback || "" },
-            task: { score: Math.round((t / 10) * 100), points: t, max_points: 10, weight: 10, feedback: parsed?.task?.feedback || `${qualifiedWordCount}/${totalPromptCount} prompts >= 30 words.` },
-          },
-          feedback: parsed?.overall_feedback || `Score ${finalScore}%.`,
-        },
-      }), { headers: { ...corsHeaders, "Content-Type": "application/json" } });
+          completed_questions: completedCount,
+          total_questions: cleanedEntries.length,
+          audio_evaluated: hasAudioScores,
+        }
+      );
+
+      return new Response(JSON.stringify({ success: true, data: result }), {
+        status: 200,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
     }
 
-    const c = clampMax(parsed?.comprehension, 40);
-    const g = clampMax(parsed?.grammar, 20);
-    const v = clampMax(parsed?.vocabulary, 20);
-    const fp = clampMax(parsed?.fluency_pronunciation ?? parsed?.fluency, 10);
-    const t = clampMax(parsed?.task ?? parsed?.pronunciation, 10);
+    // ─── MODE 3: DIALOGUE (Live Conversation Exam) ───────────────────────────
+    if (mode === 'dialogue') {
+      const studentName = String(body?.studentName || 'Student');
+      const studentId = String(body?.studentId || '');
+      const topic = String(body?.topic || 'Dialogue Exam');
+      const targetVocab = Array.isArray(body?.targetVocab) ? body.targetVocab : [];
+      const chatLog = Array.isArray(body?.chatLog) ? body.chatLog : [];
+      const audioBase64 = typeof body?.audio_base64 === 'string' && body.audio_base64.length > 0 ? body.audio_base64 : undefined;
+      const audioMime = String(body?.audio_mime_type || 'audio/webm');
 
-    const finalScore = Math.max(0, Math.min(100, c + g + v + fp + t));
-    const { grade, predicate } = resolveGrade40(finalScore);
+      const studentTurns = chatLog.filter((t: any) => !studentId || String(t.speakerId) === studentId || String(t.speakerName || '').toLowerCase() === studentName.toLowerCase());
+      const dialogueText = chatLog
+        .map((t: any, i: number) => `[Turn ${i + 1} | ${t.speakerName || t.speakerId || 'Speaker'}]: ${cleanSttTranscript(t.text || '')}`)
+        .join('\n');
 
-    return new Response(JSON.stringify({
-      success: true,
-      data: {
-        final_score: finalScore,
-        grade,
-        predicate,
-        pillars: {
-          comprehension: { score: Math.round((c / 40) * 100), points: c, max_points: 40, weight: 40, feedback: parsed?.comprehension?.feedback || "" },
-          grammar: { score: Math.round((g / 20) * 100), points: g, max_points: 20, weight: 20, feedback: parsed?.grammar?.feedback || "" },
-          vocabulary: { score: Math.round((v / 20) * 100), points: v, max_points: 20, weight: 20, feedback: parsed?.vocabulary?.feedback || "" },
-          fluency_pronunciation: { score: Math.round((fp / 10) * 100), points: fp, max_points: 10, weight: 10, feedback: parsed?.fluency_pronunciation?.feedback || "" },
-          task: { score: Math.round((t / 10) * 100), points: t, max_points: 10, weight: 10, feedback: parsed?.task?.feedback || "" },
+      if (!audioBase64 && studentTurns.length === 0) {
+        const emptyRes = buildFourPillarResponse(0, 0, 0, 0, {
+          fluency_coherence: 'No spoken turns recorded.',
+          grammar: 'No grammar sample recorded.',
+          vocabulary: 'No vocabulary recorded.',
+          pronunciation: 'No audio recorded.',
+          summary: 'No spoken dialogue was recorded for this student.',
+        });
+        return new Response(JSON.stringify({ success: true, data: emptyRes }), {
+          status: 200,
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        });
+      }
+
+      const prompt = `You are an international English Speaking examiner (IELTS / Cambridge / CEFR) evaluating ONE specific participant in a live group dialogue exam.
+Target Student: ${studentName}
+Topic: ${topic}
+Target Vocabulary: ${targetVocab.length ? targetVocab.join(', ') : 'General conversational vocabulary'}
+
+${audioBase64 ? 'Listen to the attached audio recording of the target student alongside the conversation log below.' : 'Evaluate based on the conversation log below (be tolerant of minor browser STT homophones).'}
+
+Conversation Log:
+${dialogueText || '(Audio-only session)'}
+
+Score ONLY ${studentName} on a 0–100 scale across the 4 EQUAL-WEIGHT (25% each) international pillars:
+1. fluency_coherence (25%): Turn-taking flow, responsiveness to partner(s), logical coherence, and topic relevance. (If completely off-topic, cap <= 40).
+2. grammar (25%): Grammatical range & accuracy in spontaneous conversation.
+3. vocabulary (25%): Lexical resource & Target Vocabulary integration.
+4. pronunciation (25%): Intelligibility, word/sentence stress, and natural conversational intonation.
+
+Return strict JSON:
+{
+  "fluency_coherence": <0-100>,
+  "grammar": <0-100>,
+  "vocabulary": <0-100>,
+  "pronunciation": <0-100>,
+  "feedback_fluency_coherence": "<1-2 concise sentences>",
+  "feedback_grammar": "<1-2 concise sentences>",
+  "feedback_vocabulary": "<1-2 concise sentences>",
+  "feedback_pronunciation": "<1-2 concise sentences>",
+  "summary": "<2-3 concise sentences overall feedback>"
+}`;
+
+      const ai = await callGemini(apiKey, prompt, audioBase64, audioMime, 0.2, [
+        'fluency_coherence',
+        'grammar',
+        'vocabulary',
+        'pronunciation',
+      ], FOUR_PILLAR_SCHEMA);
+      const result = buildFourPillarResponse(
+        ai.fluency_coherence,
+        ai.grammar,
+        ai.vocabulary,
+        ai.pronunciation,
+        {
+          fluency_coherence: ai.feedback_fluency_coherence,
+          grammar: ai.feedback_grammar,
+          vocabulary: ai.feedback_vocabulary,
+          pronunciation: ai.feedback_pronunciation,
+          summary: ai.summary,
         },
-        feedback: parsed?.overall_feedback || `Score ${finalScore}%.`,
-      },
-    }), { headers: { ...corsHeaders, "Content-Type": "application/json" } });
-  } catch (err: any) {
-    return new Response(JSON.stringify({ success: false, error: err?.message || "Evaluation failed" }), {
-      status: 500,
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
+        { audio_evaluated: Boolean(audioBase64) }
+      );
+
+      return new Response(JSON.stringify({ success: true, data: result }), {
+        status: 200,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
+
+    return new Response(JSON.stringify({ success: false, error: `Unsupported mode: ${mode}` }), {
+      status: 400,
+      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     });
+  } catch (err: any) {
+    return new Response(
+      JSON.stringify({ success: false, error: err?.message || 'speech-evaluation internal error' }),
+      { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+    );
   }
 });

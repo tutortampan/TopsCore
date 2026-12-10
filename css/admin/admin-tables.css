@@ -1236,7 +1236,7 @@ th.super-hdr-overall {
 #class-attendance-grid th.super-hdr-theme-a,
 .datagrid-table th.super-hdr-theme-a,
 th.super-hdr-theme-a {
-  background: #0b1120 !important;
+  background: linear-gradient(rgba(255, 45, 135, 0.20), rgba(255, 45, 135, 0.20)), #0b1120 !important;
   color: var(--quad-a, #ff2d87) !important;
   border-right: 2px solid rgba(255, 255, 255, 0.22) !important;
   border-top: 1px solid rgba(255, 255, 255, 0.12) !important;
@@ -1249,7 +1249,7 @@ th.super-hdr-theme-a {
 #class-attendance-grid th.super-hdr-theme-b,
 .datagrid-table th.super-hdr-theme-b,
 th.super-hdr-theme-b {
-  background: #0b1120 !important;
+  background: linear-gradient(rgba(255, 140, 0, 0.20), rgba(255, 140, 0, 0.20)), #0b1120 !important;
   color: var(--quad-b, #ff8c00) !important;
   border-right: 2px solid rgba(255, 255, 255, 0.22) !important;
   border-top: 1px solid rgba(255, 255, 255, 0.12) !important;
@@ -1262,7 +1262,7 @@ th.super-hdr-theme-b {
 #class-attendance-grid th.super-hdr-theme-c,
 .datagrid-table th.super-hdr-theme-c,
 th.super-hdr-theme-c {
-  background: #0b1120 !important;
+  background: linear-gradient(rgba(149, 255, 0, 0.20), rgba(149, 255, 0, 0.20)), #0b1120 !important;
   color: var(--quad-c, #95ff00) !important;
   border-right: 2px solid rgba(255, 255, 255, 0.22) !important;
   border-top: 1px solid rgba(255, 255, 255, 0.12) !important;
@@ -1275,7 +1275,7 @@ th.super-hdr-theme-c {
 #class-attendance-grid th.super-hdr-theme-d,
 .datagrid-table th.super-hdr-theme-d,
 th.super-hdr-theme-d {
-  background: #0b1120 !important;
+  background: linear-gradient(rgba(56, 189, 248, 0.20), rgba(56, 189, 248, 0.20)), #0b1120 !important;
   color: var(--quad-d, #38bdf8) !important;
   border-right: 2px solid rgba(255, 255, 255, 0.22) !important;
   border-top: 1px solid rgba(255, 255, 255, 0.12) !important;
