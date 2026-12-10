@@ -4813,68 +4813,13 @@ import { formatTestDisplay, isExam, validateDescriptionSentence, getVocabDefault
 
       const runQuickCheckAfterStop = async (finalText, audioPayload = null) => {
         const clean = String(finalText || '').trim();
-        const words = clean.split(/\s+/).filter(Boolean).length;
         if (audioPayload?.base64) {
           archiveAudioToDrive(audioPayload);
         }
-        if ((!audioPayload?.base64 && words < 8) || isEdgeFunctionOffline('speech-evaluation')) {
-          renderTranscriptWithHighlights(clean, null);
-          return;
-        }
-        const cached = _monologueQuickCheckCache[row.id];
-        if (!audioPayload?.base64 && cached && cached.text === clean) {
-          renderTranscriptWithHighlights(clean, cached.result);
-          return;
-        }
+        // Free Tier Quota Guard: skip per-question AI quick_check calls (saves ~10 Gemini requests/student);
+        // holistic 4-pillar evaluation runs once on final Submit.
         renderTranscriptWithHighlights(clean, null);
-        tipBox.innerHTML = `<span style="color:#0284c7;">${audioPayload?.base64 ? 'Analyzing voice...' : 'Checking grammar...'}</span>`;
-        tipBox.style.display = 'flex';
-        try {
-          const sb = await getSupabase();
-          const qcBody = {
-            mode: 'quick_check',
-            topic: snap?.topic || testData?.title || 'Storytelling',
-            question: snap?.question_text || snap?.questionText || '',
-            answer: clean
-          };
-          if (audioPayload?.base64) {
-            qcBody.audio_base64 = audioPayload.base64;
-            qcBody.audio_mime_type = audioPayload.mimeType || 'audio/webm';
-          }
-          let qcResp = null;
-          let qcErr = null;
-          for (let tryIdx = 0; tryIdx < 2; tryIdx++) {
-            const res = await sb.functions.invoke('speech-evaluation', { body: qcBody });
-            qcResp = res?.data;
-            qcErr = res?.error;
-            if (!qcErr && qcResp?.success && qcResp?.data) break;
-            if (tryIdx === 0) {
-              await new Promise(r => setTimeout(r, 2500 + Math.floor(Math.random() * 1000)));
-            }
-          }
-          if (!qcErr && qcResp?.success && qcResp?.data) {
-            const aiTranscript = String(qcResp.data.transcript || '').trim();
-            const bestText = (audioPayload?.base64 && aiTranscript.length >= clean.length * 0.7) ? aiTranscript : clean;
-            if (bestText && bestText !== clean) {
-              answeredMap[row.id] = bestText;
-              updateWordCounter(bestText);
-              updateActiveChipOnly(row.id, bestText);
-              persistLocalBuffer();
-              scheduleDebouncedAutoSave(row.id, bestText, 400);
-            }
-            if (qcResp.data.scores) {
-              window._monologueAudioScoresByQ[row.id] = qcResp.data.scores;
-            }
-            _monologueQuickCheckCache[row.id] = { text: bestText, result: qcResp.data };
-            if ((answeredMap[row.id] || '').trim() === bestText && !currentActiveSpeechSession?.isListening()) {
-              renderTranscriptWithHighlights(bestText, qcResp.data);
-            }
-          } else {
-            tipBox.style.display = 'none';
-          }
-        } catch (_) {
-          tipBox.style.display = 'none';
-        }
+        tipBox.style.display = 'none';
       };
 
       speakBtn.addEventListener('click', async () => {

@@ -7179,7 +7179,7 @@ if (typeof window !== 'undefined') {
           backdrop.className = 'modal-backdrop';
           backdrop.style.cssText = 'position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:10px;box-sizing:border-box;';
           backdrop.innerHTML = `
-            <div class="modal-box" style="max-width:980px;width:94vw;max-height:80vh;padding:0 !important;display:flex;flex-direction:column;overflow:hidden;">
+            <div class="modal-box" style="max-width:980px;width:94vw;height:80vh;max-height:80vh;padding:0 !important;display:flex;flex-direction:column;overflow:hidden;">
               <div class="modal-header accent-cyan">
                 <h3 class="modal-title" style="display:flex;align-items:center;gap:10px;font-size:16px;font-weight:var(--fw-title,800);text-transform:uppercase;margin:0;">
                   ${typeof getSvgIcon === 'function' ? getSvgIcon('mic', 16) : ''}
