@@ -185,9 +185,8 @@ export async function evaluateAndSaveConversation(payload) {
     const testId = payload.testId;
 
     if (studentId && testId) {
-      const totalQuestions = 5;
-      const rubricTotalPts = Number(evalResult.rubric_total ?? Math.round((evalResult.final_score / 100) * 25));
-      const earnedPoints = rubricTotalPts > 0 ? Math.max(1, Math.min(5, Math.round(rubricTotalPts / 5))) : 0;
+      const totalQuestions = 100;
+      const earnedPoints = Math.max(0, Math.min(100, Math.round(Number(evalResult.final_score || 0))));
       const nowIso = new Date().toISOString();
 
       // Use pre-loaded testMeta from conversation-room.js to eliminate redundant Supabase SELECT

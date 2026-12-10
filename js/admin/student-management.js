@@ -3512,16 +3512,25 @@ export async function renderStudents(area, options = {}) {
           if (validPcts.length > 0) subNa = Math.round((validPcts.reduce((a, b) => a + b, 0) / validPcts.length) * 100) / 100;
         }
 
-        const grade = subNa != null ? calculateGrade(subNa) : '—';
+        const isStorySub = sub.code === 'STORYTELLING';
+        const subPassMin = isStorySub ? 40 : 60;
+        const grade = subNa != null ? calculateGrade(subNa, { passThreshold: subPassMin }) : '—';
         const displayGrade = (grade === 'S' || grade === '★') ? '★' : grade;
+        const storyScaleMap = { '★': 5, A: 5, B: 4, C: 3, D: 2, E: 1 };
+        const storyScaleVal = isStorySub && displayGrade !== '—' ? (storyScaleMap[displayGrade] || null) : null;
         const gradeColor = subNa != null ? getExamGradeColor(displayGrade) : '#64748b';
-        const rateColor = subNa != null ? (typeof getGradeColorByScore === 'function' ? getGradeColorByScore(subNa) : gradeColor) : '#64748b';
+        const rateColor = subNa != null ? (typeof getGradeColorByScore === 'function' ? getGradeColorByScore(subNa, { passThreshold: subPassMin }) : gradeColor) : '#64748b';
         const predicateDesc = subNa != null ? getExamGradeDescription(displayGrade, subNa) : 'Not Attempted';
 
         const normalPillsHtml = sub.items.map(it => {
-          const pillColor = it.pct != null ? getGradeColorByScore(it.pct) : '#64748b';
+          const pillColor = it.pct != null ? getGradeColorByScore(it.pct, { passThreshold: subPassMin }) : '#64748b';
           if (it.isPct) {
             return `<span style="display:inline-flex;align-items:center;padding:2px 6px;background:#f1f5f9;border:1px solid #cbd5e1;border-radius:4px;font-size:12px;font-weight:700;color:#0f172a;margin:2px;">${it.label}: <strong style="margin-left:3px;color:${pillColor};">${it.pct != null ? `${Math.round(it.pct)}%` : '—'}</strong></span>`;
+          }
+          if (isStorySub && it.raw != null) {
+            const itGrd = calculateGrade(it.pct ?? ((it.raw / (it.max || 5)) * 100), { passThreshold: 40 });
+            const itScale = storyScaleMap[itGrd === '★' ? '★' : itGrd] ?? it.raw;
+            return `<span style="display:inline-flex;align-items:center;padding:2px 6px;background:#f1f5f9;border:1px solid #cbd5e1;border-radius:4px;font-size:12px;font-weight:700;color:#0f172a;margin:2px;">${it.label}: <strong style="margin-left:3px;color:${pillColor};">${itScale}/5 (${Math.round(it.pct ?? 0)}%)</strong></span>`;
           }
           return `<span style="display:inline-flex;align-items:center;padding:2px 6px;background:#f1f5f9;border:1px solid #cbd5e1;border-radius:4px;font-size:12px;font-weight:700;color:#0f172a;margin:2px;">${it.label}: <strong style="margin-left:3px;color:${pillColor};">${it.raw != null ? `${it.raw}/${it.max}` : '—'}</strong></span>`;
         }).join('');
@@ -3581,7 +3590,7 @@ export async function renderStudents(area, options = {}) {
               </div>
             </td>
             <td class="cell-dossier-na" style="padding: 10px 10px; text-align: center; font-size: 16px; font-weight: 800; color: ${rateColor}; font-variant-numeric: tabular-nums;">
-              <span class="dossier-na-val">${subNa != null ? `${Math.round(subNa)}%` : '—'}</span>
+              <span class="dossier-na-val">${subNa != null ? (storyScaleVal != null ? `${Math.round(subNa)}% <span style="font-size:12px;color:#64748b;font-weight:700;">(${storyScaleVal}/5)</span>` : `${Math.round(subNa)}%`) : '—'}</span>
             </td>
             <td class="cell-dossier-grade" style="padding: 10px 8px; text-align: center;">
               <span class="grade-circle dossier-grade-badge" style="display: inline-flex; width: 30px; height: 30px; border-radius: 50%; align-items: center; justify-content: center; font-family: var(--fm-font-display, 'Inter', sans-serif); font-weight: 900; font-size: 16px; color: #0f172a; background: ${gradeColor}; box-shadow: 0 1px 4px rgba(0,0,0,0.14);">
@@ -3669,15 +3678,21 @@ export async function renderStudents(area, options = {}) {
         }
       });
 
+      const isStoryClass = /story/i.test(c.name || '');
+      const classPassMin = isStoryClass ? 40 : 60;
       const hasAnyAttempt = attemptedCount > 0;
       const avgPct = hasAnyAttempt ? Math.round(totalPctSum / attemptedCount) : 0;
-      const grade = hasAnyAttempt ? ((typeof getGrade === 'function') ? getGrade(avgPct) : '—') : '—';
+      const grade = hasAnyAttempt ? calculateGrade(avgPct, { passThreshold: classPassMin }) : '—';
       const displayGrade = (grade === 'S' || grade === '★') ? '★' : grade;
+      const storyScaleMap = { '★': 5, A: 5, B: 4, C: 3, D: 2, E: 1 };
+      const storyScale = isStoryClass && hasAnyAttempt ? (storyScaleMap[displayGrade] || null) : null;
       const color = hasAnyAttempt ? getExamGradeColor(displayGrade) : '#64748b';
       const desc = hasAnyAttempt ? getExamGradeDescription(displayGrade, avgPct) : 'Not Attempted';
-      const rateColor = hasAnyAttempt ? (typeof getGradeColorByScore === 'function' ? getGradeColorByScore(avgPct) : color) : '#64748b';
+      const rateColor = hasAnyAttempt ? (typeof getGradeColorByScore === 'function' ? getGradeColorByScore(avgPct, { passThreshold: classPassMin }) : color) : '#64748b';
       const ptsDisplay = hasAnyAttempt
-        ? (totalMaxQ > 0 ? `${totalPts} <span style="font-size: 14px; color: #64748b; font-weight: 400;">/ ${totalMaxQ}</span>` : `${totalPts}`)
+        ? (storyScale != null
+            ? `${storyScale}/5 <span style="font-size: 12px; color: #64748b; font-weight: 500;">(${totalPts} PTS)</span>`
+            : (totalMaxQ > 0 ? `${totalPts} <span style="font-size: 14px; color: #64748b; font-weight: 400;">/ ${totalMaxQ}</span>` : `${totalPts}`))
         : `<span style="color:var(--admin-text-muted, #94a3b8);">—</span>`;
 
       return `

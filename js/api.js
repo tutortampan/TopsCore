@@ -3778,19 +3778,14 @@ export async function submitTest(attemptId, answersMap, options = {}) {
         : (isMonologueAttempt && !isExMeta && monologueTaskCompleted ? true : remRes.isPassed);
       const grade = calculateGrade(effectiveScore, { passThreshold: passThresholdSnapshot });
 
-      const monoRubricTotal = isMonologueAttempt && holisticMonologue
-        ? (holisticMonologue.rubric_total != null
-          ? Number(holisticMonologue.rubric_total)
-          : (pct > 0 ? Math.max(5, Math.min(25, Math.round((pct / 100) * 25))) : 0))
-        : 0;
-      const monoRubricPoint = monoRubricTotal > 0 ? Math.max(1, Math.min(5, Math.round(monoRubricTotal / 5))) : 0;
+      const monoScore100 = isMonologueAttempt ? Math.round(Number(effectiveScore || pct || 0)) : 0;
 
       const attUpdateFields = {
         status: targetStatus,
         submitted_at: nowIso,
-        score: forceZero ? 0 : (isMonologueAttempt ? monoRubricPoint : totalPoints),
+        score: forceZero ? 0 : (isMonologueAttempt ? monoScore100 : totalPoints),
         correct_count: forceZero ? 0 : correctCount,
-        total_questions: isMonologueAttempt ? 5 : totalQuestions,
+        total_questions: isMonologueAttempt ? 100 : totalQuestions,
         percentage: pct,
         effective_score: effectiveScore,
         grade: grade,

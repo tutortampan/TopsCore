@@ -374,35 +374,51 @@ export function evaluateMonologueAttempt(answerEntries = [], testMeta = {}) {
     tLvl = Math.min(tLvl, 2);
   }
 
-  const rubricTotal = fpLvl + cLvl + gLvl + vLvl + tLvl;
-  const rubricAverage = Number((rubricTotal / 5).toFixed(1));
-  const finalScore = Math.round((rubricTotal / 25) * 100);
+  const cPts = Math.round((Math.min(60, relevanceAvg) / 100) * 40);
+  const gPts = Math.round((Math.min(60, grammarScore) / 100) * 20);
+  const vPts = Math.round((Math.min(60, vocabularyScore) / 100) * 20);
+  const fPts = Math.round((Math.min(60, narrativeScore) / 100) * 10);
+  const qualifiedCount = perQ.filter(q => (q.wordCount || 0) >= 30).length;
+  const tPts = totalQuestions > 0 ? Math.round((qualifiedCount / totalQuestions) * 10) : 0;
+  const finalScore = Math.max(0, Math.min(100, cPts + gPts + vPts + fPts + tPts));
+  const rubricTotal = finalScore;
+  const rubricAverage = Number((finalScore / 20).toFixed(1));
 
   const pillars = {
-    fluency_pronunciation: {
-      level: fpLvl,
-      score: fpLvl * 20,
-      feedback: `Fluency & Narrative Flow: ${answeredCount}/${totalQuestions} prompts (${connectorHits} transitions, ${totalWords} clean words).`
-    },
     comprehension: {
-      level: cLvl,
-      score: cLvl * 20,
+      score: Math.round((cPts / 40) * 100),
+      points: cPts,
+      max_points: 40,
+      weight: 40,
       feedback: `Comprehension & Relevance: logical alignment across ${answeredCount}/${totalQuestions} guided questions.`
     },
     grammar: {
-      level: gLvl,
-      score: gLvl * 20,
+      score: Math.round((gPts / 20) * 100),
+      points: gPts,
+      max_points: 20,
+      weight: 20,
       feedback: `Grammar & Structure: ${totalPastVerbs} past-tense verbs and ${complexClauseHits} complex clause markers.`
     },
     vocabulary: {
-      level: vLvl,
-      score: vLvl * 20,
+      score: Math.round((vPts / 20) * 100),
+      points: vPts,
+      max_points: 20,
+      weight: 20,
       feedback: `Vocabulary & Expression: ${uniqueContentAll} unique content words${targetVocab.length ? ` (${targetHits}/${targetVocab.length} target terms)` : ''}.`
     },
+    fluency_pronunciation: {
+      score: Math.round((fPts / 10) * 100),
+      points: fPts,
+      max_points: 10,
+      weight: 10,
+      feedback: `Fluency & Narrative Flow: ${answeredCount}/${totalQuestions} prompts (${connectorHits} transitions, ${totalWords} clean words).`
+    },
     task: {
-      level: tLvl,
-      score: tLvl * 20,
-      feedback: `Detail & Completeness: ${answeredCount}/${totalQuestions} prompts (avg ${Math.round(avgWordsPerAnswered)} words/prompt vs 30-word target).`
+      score: Math.round((tPts / 10) * 100),
+      points: tPts,
+      max_points: 10,
+      weight: 10,
+      feedback: `Completeness: ${qualifiedCount}/${totalQuestions} prompts >= 30 words.`
     }
   };
 
@@ -430,6 +446,6 @@ export function evaluateMonologueAttempt(answerEntries = [], testMeta = {}) {
     answered_count: answeredCount,
     total_questions: totalQuestions,
     pillars,
-    feedback: `Score ${rubricTotal}/25 (Avg ${rubricAverage}/5 · ${finalScore}%).`
+    feedback: `Score ${finalScore}%.`
   };
 }

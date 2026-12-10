@@ -1608,6 +1608,7 @@ if (typeof window !== 'undefined') {
         const storyAttPromise = (async () => {
           if (isFresh || discipline !== 'STORYTELLING' || !currentClass) return;
           try {
+            const sb = await getSupabase();
             const stepClasses = (allClasses || []).filter(c =>
               !c.deleted_at &&
               c.program_id === currentClass.program_id &&
@@ -1631,15 +1632,15 @@ if (typeof window !== 'undefined') {
             const sessIds = (sessRows || []).map(s => s.id).filter(Boolean);
             if (sessIds.length > 0) {
               const sessWeekById = new Map();
+              const perClassFallbackIdx = new Map();
               (sessRows || []).forEach(s => {
-                const sNum = Number(s.session_number || 0);
+                const idx = (perClassFallbackIdx.get(s.class_id) || 0) + 1;
+                perClassFallbackIdx.set(s.class_id, idx);
+                const sNum = Number(s.session_number || 0) || idx;
                 const wkDays = clsWeekDaysById.get(s.class_id) || 5;
                 if (sNum > 0) sessWeekById.set(s.id, Math.ceil(sNum / wkDays));
               });
-              const { data: attRows } = await sb
-                .from('session_attendance')
-                .select('session_id, student_id, status')
-                .in('session_id', sessIds);
+              const attRows = await adminFetchAll('session_attendance', 'session_id, student_id, status', { session_id: sessIds }).catch(() => []);
               (attRows || []).forEach(a => {
                 const wk = sessWeekById.get(a.session_id);
                 if (!wk || !a.student_id) return;
@@ -1648,7 +1649,7 @@ if (typeof window !== 'undefined') {
                 if (!stuWeeks[wk]) stuWeeks[wk] = { present: 0, recorded: 0 };
                 stuWeeks[wk].recorded++;
                 const stUpper = String(a.status || '').toUpperCase();
-                if (stUpper === 'PRESENT' || stUpper.startsWith('PRESENT')) stuWeeks[wk].present++;
+                if (stUpper === 'PRESENT' || stUpper.startsWith('PRESENT') || stUpper === 'P' || stUpper === 'LATE') stuWeeks[wk].present++;
               });
             }
           } catch (_) {}
@@ -2337,8 +2338,9 @@ if (typeof window !== 'undefined') {
           const averageScorePct = validExamEntries.length > 0
             ? Math.round(validExamEntries.reduce((sum, e) => sum + Number(e.effPct ?? 0), 0) / validExamEntries.length)
             : 0;
+          const hubPassMin = isStorytellingClass ? 40 : 60;
           const grade = validExamEntries.length > 0
-            ? (typeof calculateGrade === 'function' ? calculateGrade(averageScorePct) : '—')
+            ? (typeof calculateGrade === 'function' ? calculateGrade(averageScorePct, { passThreshold: hubPassMin }) : '—')
             : '—';
           const totalEarnedScore = validExamEntries.reduce((sum, e) => sum + Number(e.effPoints ?? 0), 0);
           const overallPct = averageScorePct;
@@ -2347,7 +2349,7 @@ if (typeof window !== 'undefined') {
 
           let gradeColor = 'rgba(255,255,255,0.4)';
           if (grade && grade !== '—' && grade !== '-') {
-            gradeColor = typeof getGradeColorByScore === 'function' ? getGradeColorByScore(averageScorePct) : (typeof getGradeColor === 'function' ? getGradeColor(grade) : (TOPSCORE_COLORS?.E || 'var(--grade-e)'));
+            gradeColor = typeof getGradeColorByScore === 'function' ? getGradeColorByScore(averageScorePct, { passThreshold: hubPassMin }) : (typeof getGradeColor === 'function' ? getGradeColor(grade) : (TOPSCORE_COLORS?.E || 'var(--grade-e)'));
           }
 
           // Find latest submitted test
@@ -2479,8 +2481,9 @@ if (typeof window !== 'undefined') {
           r.averageScorePct = Math.round(sumPct / bMap.size);
           r.overallPct = r.averageScorePct;
           r.curriculumGradePct = r.averageScorePct;
-          r.grade = typeof calculateGrade === 'function' ? calculateGrade(r.averageScorePct) : r.grade;
-          r.gradeColor = typeof getGradeColorByScore === 'function' ? getGradeColorByScore(r.averageScorePct) : r.gradeColor;
+          const hubPassMin = isStorytellingClass ? 40 : 60;
+          r.grade = typeof calculateGrade === 'function' ? calculateGrade(r.averageScorePct, { passThreshold: hubPassMin }) : r.grade;
+          r.gradeColor = typeof getGradeColorByScore === 'function' ? getGradeColorByScore(r.averageScorePct, { passThreshold: hubPassMin }) : r.gradeColor;
           r._hasClassReachedBaseline = true;
         });
 
@@ -2576,7 +2579,7 @@ if (typeof window !== 'undefined') {
           }
         } else {
           classHubTabs = [
-            { id: 'attendance', icon: getSvgIcon('user', 14), val: activeBatchStudents.length, label: 'Students Grade and Rate' },
+            { id: 'attendance', icon: getSvgIcon('user', 14), val: activeBatchStudents.length, label: 'Students Grade and Score' },
             { id: 'class-attendance', icon: getSvgIcon('clock', 14), val: `${totalMeetingsCount} Meetings`, label: 'Class Attendance' },
             { id: 'test-sessions', icon: getSvgIcon('clock', 14), val: 2, label: 'Class Sessions' },
             { id: 'tests', icon: getSvgIcon('clipboard', 14), val: classTests.length, label: 'Class Tests' },
@@ -4787,10 +4790,19 @@ if (typeof window !== 'undefined') {
                       const st = String(att.status || '').toLowerCase();
                       if (['submitted', 'auto_submitted', 'evaluated', 'graded'].includes(st)) {
                         hasAtt = true;
-                        const totalQ = Number(att.total_questions || fallbackMax);
-                        studentThemeMaxQ += totalQ;
-                        const sc = att.score != null ? Math.min(Number(att.score), totalQ) : 0;
-                        themeEarned += sc;
+                        if (isStorytellingClass) {
+                          const totalQ = Number(att.total_questions || fallbackMax || 100);
+                          const pctVal = att.percentage != null
+                            ? Math.round(Number(att.percentage))
+                            : (totalQ > 0 ? Math.round((Math.min(Number(att.score || 0), totalQ) / totalQ) * 100) : 0);
+                          studentThemeMaxQ += 100;
+                          themeEarned += pctVal;
+                        } else {
+                          const totalQ = Number(att.total_questions || fallbackMax);
+                          studentThemeMaxQ += totalQ;
+                          const sc = att.score != null ? Math.min(Number(att.score), totalQ) : 0;
+                          themeEarned += sc;
+                        }
                       }
                     }
                   });
@@ -4912,22 +4924,46 @@ if (typeof window !== 'undefined') {
                   row[`theme_${tc}_baseline_zero`] = true;
                 }
               });
+              // Compute totalAllPoints & overallTestPct across ALL completed tests in the row (Tasks/Drills + Exams)
+              let allTestsPtsSum = 0;
+              let allTestsPctSum = 0;
+              let allTestsCompletedCount = 0;
+              Object.values(row.asmScores || {}).forEach(att => {
+                if (!att) return;
+                const st = String(att.status || '').toLowerCase();
+                if (!['submitted', 'auto_submitted', 'evaluated', 'graded'].includes(st)) return;
+                const tq = Number(att.total_questions || 100) || 100;
+                const pct = att.percentage != null
+                  ? Math.round(Number(att.percentage))
+                  : Math.round((Number(att.score || 0) / Math.max(1, tq)) * 100);
+                const pts = isStorytellingClass ? pct : Math.round(Number(att.score != null ? att.score : pct));
+                allTestsPtsSum += pts;
+                allTestsPctSum += pct;
+                allTestsCompletedCount++;
+              });
+              row.totalAllPoints = allTestsPtsSum;
+              row.overallTestPct = allTestsCompletedCount > 0 ? Math.round(allTestsPctSum / allTestsCompletedCount) : null;
+              row.allTestsCompletedCount = allTestsCompletedCount;
+
               if (hasAnyThemeExam || batchReachedThemes.size > 0) {
                 row.totalEarnedScore = isStorytellingClass
                   ? sortedActiveThemes.reduce((sum, tc) => {
+                      const rawPct = row[`theme_${tc}_score`];
+                      if (rawPct != null && Number(rawPct) >= 0) return sum + Math.round(Number(rawPct));
                       const rawPts = Number(row[`theme_${tc}_total_pts`] || 0);
                       if (rawPts < 0) return sum;
-                      const maxQ = Number(row[`theme_${tc}_max_q`] || 5);
-                      return sum + (maxQ > 5 ? Math.round((rawPts / maxQ) * 5) : Math.round(rawPts));
+                      const maxQ = Number(row[`theme_${tc}_max_q`] || 100);
+                      return sum + (maxQ > 0 && maxQ !== 100 ? Math.round((rawPts / maxQ) * 100) : Math.round(rawPts));
                     }, 0)
                   : Math.round(totalThemePts);
                 if (totalThemePossible > 0) {
                   const themeAvgPct = Math.round((totalThemePts / totalThemePossible) * 100);
+                  const hubPassMin = isStorytellingClass ? 40 : 60;
                   row.averageScorePct = themeAvgPct;
                   row.overallPct = themeAvgPct;
                   row.curriculumGradePct = themeAvgPct;
-                  row.grade = typeof calculateGrade === 'function' ? calculateGrade(themeAvgPct) : row.grade;
-                  row.gradeColor = typeof getGradeColorByScore === 'function' ? getGradeColorByScore(themeAvgPct) : row.gradeColor;
+                  row.grade = typeof calculateGrade === 'function' ? calculateGrade(themeAvgPct, { passThreshold: hubPassMin }) : row.grade;
+                  row.gradeColor = typeof getGradeColorByScore === 'function' ? getGradeColorByScore(themeAvgPct, { passThreshold: hubPassMin }) : row.gradeColor;
                   row._hasClassReachedBaseline = true;
                 }
               }
@@ -5025,7 +5061,7 @@ if (typeof window !== 'undefined') {
                   style: themeStyles[tc] || ''
                 });
               });
-              dynamicSuperHeaders.push({ label: 'OVERALL', colSpan: 4, className: 'super-hdr super-hdr-overall', style: 'color: #ffffff !important;' });
+              dynamicSuperHeaders.push({ label: 'OVERALL', colSpan: 5, className: 'super-hdr super-hdr-overall', style: 'color: #ffffff !important;' });
             } else {
               const activeThemeCode = sortedActiveThemes.includes(selectedTheme) ? selectedTheme : (sortedActiveThemes[0] || 'A');
               const asmsInTheme = themeGroups[activeThemeCode] || [];
@@ -5145,15 +5181,15 @@ if (typeof window !== 'undefined') {
                   ) || taskAsmsInTheme[idx];
                   if (!task) return;
                   const topName = topicNames[topCode.toUpperCase()] || topicNames[topCode] || '';
-                  const rawTaskQ = Number(task.total_questions || getAsmExpectedMax(task) || 5) || 5;
-                  const taskMaxQ = 5;
-                  const taskMinPts = 3;
+                  const rawTaskQ = Number(task.total_questions || getAsmExpectedMax(task) || 100) || 100;
+                  const taskMaxQ = 100;
+                  const taskMinPts = '—';
                   dynamicAsmCols.push({
                     key: `story_topic_${task.id}_pts`,
                     className: `col-asm col-task col-story-topic col-theme-topic-${tc.toLowerCase()}`,
-                    width: '42px',
-                    minWidth: '36px',
-                    headerTitle: `${topCode}: ${topName || task.title} (Min 3 / Max 5)`,
+                    width: '48px',
+                    minWidth: '42px',
+                    headerTitle: `${topCode}: ${topName || task.title} (Completion Task / Max 100 PTS)`,
                     title: `${topCode}: ${topName || task.title}`,
                     label: topCode,
                     shortLabel: topCode,
@@ -5164,27 +5200,28 @@ if (typeof window !== 'undefined') {
                     render: (val, row) => {
                       const att = row.asmScores?.[task.id];
                       const isManualMode = Boolean(window._classManualScoreEditMode);
-                      const attTq = Number(att?.total_questions || rawTaskQ || 5);
-                      const scaledPts = (att && att.score != null)
-                        ? (attTq > 5 ? Math.round((Number(att.score) / attTq) * 5) : Math.round(Number(att.score)))
+                      const attTq = Number(att?.total_questions || rawTaskQ || 100);
+                      const scaledPct = (att && (att.percentage != null || att.score != null))
+                        ? (att.percentage != null ? Math.round(Number(att.percentage)) : Math.round((Number(att.score) / Math.max(1, attTq)) * 100))
                         : '';
                       if (isManualMode) {
                         return `
                           <div style="display:flex; align-items:center; justify-content:center; width:100%; height:100%;">
-                            <input type="number" min="0" max="5" step="1"
-                                   value="${scaledPts}"
+                            <input type="number" min="0" max="100" step="1"
+                                   value="${scaledPct}"
                                    placeholder="—"
-                                   oninput="window.onMatrixExamPtsChange('${row.id}', '${task.id}', 5, this.value)"
+                                   oninput="window.onMatrixExamPtsChange('${row.id}', '${task.id}', 100, this.value)"
                                    onkeydown="if(event.key==='Enter'){this.blur();}"
                                    onclick="event.stopPropagation();"
                                    style="width:100%; height:100%; background:transparent; border:none; outline:none; color:#38bdf8; font-weight:700; font-size:12px; text-align:center; border-radius:0; padding:0 2px;">
                           </div>
                         `;
                       }
-                      if (att && att.score != null) {
-                        const pct = att.percentage != null ? Math.round(Number(att.percentage)) : Math.round((scaledPts / 5) * 100);
-                        const color = typeof getGradeColorByScore === 'function' ? getGradeColorByScore(pct) : '#ffffff';
-                        return `<span style="color:${color}; font-weight:700; font-size:12px; font-variant-numeric:tabular-nums; cursor:pointer;" onclick="event.stopPropagation(); window.switchClassAttendanceTheme('${tc}');" ondblclick="event.stopPropagation(); if(typeof window.toggleAttendanceManualEditMode==='function') window.toggleAttendanceManualEditMode(true);" title="${escapeHtml(topCode)} (${escapeHtml(topName)}): ${scaledPts}/5 (${pct}%) · Click to open Theme ${tc}, double-click to edit">${scaledPts}</span>`;
+                      if (att && (att.percentage != null || att.score != null)) {
+                        const pct = Number(scaledPct || 0);
+                        const pts = (att.score != null && Number(attTq) > 5) ? Math.round(Number(att.score)) : pct;
+                        const color = typeof getGradeColorByScore === 'function' ? getGradeColorByScore(pct, { passThreshold: 40 }) : '#ffffff';
+                        return `<span style="color:${color}; font-weight:700; font-size:12px; font-variant-numeric:tabular-nums; cursor:pointer;" onclick="event.stopPropagation(); window.switchClassAttendanceTheme('${tc}');" ondblclick="event.stopPropagation(); if(typeof window.toggleAttendanceManualEditMode==='function') window.toggleAttendanceManualEditMode(true);" title="${escapeHtml(topCode)} (${escapeHtml(topName)}): ${pts} PTS (${pct}%) · Click to open Theme ${tc}, double-click to edit">${pts}</span>`;
                       }
                       return `<span style="color:#64748b; font-size:12px; cursor:pointer;" onclick="event.stopPropagation(); window.switchClassAttendanceTheme('${tc}');" ondblclick="event.stopPropagation(); if(typeof window.toggleAttendanceManualEditMode==='function') window.toggleAttendanceManualEditMode(true);" title="Click to open Theme ${tc}, double-click to edit">—</span>`;
                     }
@@ -5193,74 +5230,78 @@ if (typeof window !== 'undefined') {
               } else if (isStorytellingClass && !isOverviewMode) {
                 const pushStoryTopicRubricCols = (task, topCode, topName, isCompact) => {
                   if (!task) return;
-                  const rawTaskQ = Number(task.total_questions || getAsmExpectedMax(task) || 5) || 5;
+                  const rawTaskQ = Number(task.total_questions || getAsmExpectedMax(task) || 100) || 100;
                   const criteriaList = [
-                    { key: 'fluency', short: 'FL', full: 'Fluency' },
-                    { key: 'pronunciation', short: 'PR', full: 'Pronunciation' },
-                    { key: 'vocabulary', short: 'VC', full: 'Vocabulary' },
-                    { key: 'grammar', short: 'GR', full: 'Grammar' },
-                    { key: 'comprehension', short: 'CP', full: 'Comprehension' }
+                    { key: 'comprehension', short: 'CP', full: 'Comprehension (40%)' },
+                    { key: 'grammar', short: 'GR', full: 'Grammar (20%)' },
+                    { key: 'vocabulary', short: 'VC', full: 'Vocabulary (20%)' },
+                    { key: 'fluency_pronunciation', short: 'FL', full: 'Fluency (10%)' },
+                    { key: 'task', short: 'CM', full: 'Completeness (10%)' }
                   ];
                   criteriaList.forEach(cr => {
                     dynamicAsmCols.push({
                       key: `story_topic_${task.id}_crit_${cr.key}`,
                       className: `col-asm col-task col-story-crit col-theme-topic-${tc.toLowerCase()}`,
-                      width: isCompact ? '36px' : '54px',
-                      minWidth: isCompact ? '32px' : '48px',
-                      headerTitle: `${topCode} · ${cr.full} (Min 3 / Max 5)`,
-                      title: `${cr.full} (1–5)`,
+                      width: isCompact ? '40px' : '56px',
+                      minWidth: isCompact ? '36px' : '50px',
+                      headerTitle: `${topCode} · ${cr.full} (0–100%)`,
+                      title: `${cr.full} (0–100%)`,
                       label: cr.short,
                       shortLabel: cr.short,
                       microLabel: cr.short,
-                      subSubLabel: fmtMinMaxSubSub(3, 5),
+                      subSubLabel: fmtMinMaxSubSub(40, 100),
                       sortable: true,
                       align: 'center',
                       render: (val, row) => {
                         const att = row.asmScores?.[task.id];
-                        if (!att || att.score == null) return `<span style="color:#64748b; font-size:12px;">—</span>`;
-                        const rubricVal = att.payload?.rubric?.[cr.key];
-                        const attTq = Number(att.total_questions || rawTaskQ || 5);
-                        const fallbackVal = attTq > 5 ? Math.round((Number(att.score) / attTq) * 5) : Math.round(Number(att.score));
-                        const score15 = rubricVal != null ? Number(rubricVal) : fallbackVal;
-                        const pct = Math.round((score15 / 5) * 100);
-                        const color = typeof getGradeColorByScore === 'function' ? getGradeColorByScore(pct) : '#ffffff';
-                        return `<span style="color:${color}; font-weight:700; font-size:12px; font-variant-numeric:tabular-nums; cursor:pointer;" onclick="event.stopPropagation(); if(typeof window.showStudentTopicAttemptsModal==='function') window.showStudentTopicAttemptsModal('${row.id}', '${escapeHtml(row.displayName)}', '${tc}', '${topCode}', 'words', '${task.id}');" ondblclick="event.stopPropagation(); if(typeof window.toggleAttendanceManualEditMode==='function') window.toggleAttendanceManualEditMode(true);" title="${topCode} ${cr.full}: ${score15}/5 · Click to inspect, double-click to edit">${score15}</span>`;
+                        if (!att || (att.score == null && att.percentage == null)) return `<span style="color:#64748b; font-size:12px;">—</span>`;
+                        const pillarsObj = att.payload?.pillars || att.monologue_holistic?.pillars || {};
+                        const rubricObj = att.payload?.rubric || {};
+                        const pEntry = pillarsObj[cr.key] || (cr.key === 'fluency_pronunciation' ? pillarsObj.fluency : null);
+                        const rubricVal = pEntry?.score ?? rubricObj[cr.key] ?? (cr.key === 'fluency_pronunciation' ? rubricObj.fluency : null);
+                        const attTq = Number(att.total_questions || rawTaskQ || 100);
+                        const basePct = att.percentage != null ? Math.round(Number(att.percentage)) : Math.round((Number(att.score) / Math.max(1, attTq)) * 100);
+                        const pct = rubricVal != null
+                          ? (Number(rubricVal) <= 5 ? Math.round((Number(rubricVal) / 5) * 100) : Math.round(Number(rubricVal)))
+                          : basePct;
+                        const color = typeof getGradeColorByScore === 'function' ? getGradeColorByScore(pct, { passThreshold: 40 }) : '#ffffff';
+                        return `<span style="color:${color}; font-weight:700; font-size:12px; font-variant-numeric:tabular-nums; cursor:pointer;" onclick="event.stopPropagation(); if(typeof window.showStudentTopicAttemptsModal==='function') window.showStudentTopicAttemptsModal('${row.id}', '${escapeHtml(row.displayName)}', '${tc}', '${topCode}', 'words', '${task.id}');" ondblclick="event.stopPropagation(); if(typeof window.toggleAttendanceManualEditMode==='function') window.toggleAttendanceManualEditMode(true);" title="${topCode} ${cr.full}: ${pct}% · Click to inspect, double-click to edit">${pct}%</span>`;
                       }
                     });
                   });
                   dynamicAsmCols.push({
                     key: `story_topic_${task.id}_pts`,
                     className: `col-asm col-task col-story-topic-pts col-theme-topic-${tc.toLowerCase()}`,
-                    width: isCompact ? '40px' : '54px',
-                    minWidth: isCompact ? '36px' : '48px',
-                    headerTitle: `${topCode} Average Score (${topName}) (Min 3 / Max 5)`,
+                    width: isCompact ? '44px' : '56px',
+                    minWidth: isCompact ? '40px' : '50px',
+                    headerTitle: `${topCode} Score (${topName}) (Min 40% / Max 100%)`,
                     title: `${topCode} Score`,
-                    label: 'PTS',
-                    shortLabel: 'PTS',
-                    microLabel: 'PTS',
-                    subSubLabel: fmtMinMaxSubSub(3, 5),
+                    label: 'SCORE',
+                    shortLabel: 'SCR',
+                    microLabel: 'SCR',
+                    subSubLabel: fmtMinMaxSubSub(40, 100),
                     sortable: true,
                     align: 'center',
                     render: (val, row) => {
                       const att = row.asmScores?.[task.id];
-                      const attTq = Number(att?.total_questions || rawTaskQ || 5);
-                      const cleanPts = (att && att.score != null)
-                        ? (attTq > 5 ? Math.round((Number(att.score) / attTq) * 5) : Math.round(Number(att.score)))
+                      const attTq = Number(att?.total_questions || rawTaskQ || 100);
+                      const cleanPct = (att && (att.percentage != null || att.score != null))
+                        ? (att.percentage != null ? Math.round(Number(att.percentage)) : Math.round((Number(att.score) / Math.max(1, attTq)) * 100))
                         : '';
                       if (Boolean(window._classManualScoreEditMode)) {
                         return `
                           <div style="display:flex; align-items:center; justify-content:center; width:100%; height:100%;">
-                            <input type="number" min="0" max="5" step="1" value="${cleanPts}" placeholder="—"
-                                   oninput="window.onMatrixExamPtsChange('${row.id}', '${task.id}', 5, this.value)"
+                            <input type="number" min="0" max="100" step="1" value="${cleanPct}" placeholder="—"
+                                   oninput="window.onMatrixExamPtsChange('${row.id}', '${task.id}', 100, this.value)"
                                    onkeydown="if(event.key==='Enter'){this.blur();}" onclick="event.stopPropagation();"
                                    style="width:100%; height:100%; background:transparent; border:none; outline:none; color:#38bdf8; font-weight:700; font-size:12px; text-align:center; padding:0 2px;">
                           </div>
                         `;
                       }
-                      if (att && att.score != null) {
-                        const scalePct = Math.round((cleanPts / 5) * 100);
-                        const color = typeof getGradeColorByScore === 'function' ? getGradeColorByScore(scalePct) : '#ffffff';
-                        return `<span style="color:${color}; font-weight:800; font-size:12px; font-variant-numeric:tabular-nums;">${cleanPts}</span>`;
+                      if (att && (att.percentage != null || att.score != null)) {
+                        const scalePct = Number(cleanPct || 0);
+                        const color = typeof getGradeColorByScore === 'function' ? getGradeColorByScore(scalePct, { passThreshold: 40 }) : '#ffffff';
+                        return `<span style="color:${color}; font-weight:800; font-size:12px; font-variant-numeric:tabular-nums;">${scalePct}%</span>`;
                       }
                       return `<span style="color:#64748b; font-size:12px;">—</span>`;
                     }
@@ -5279,12 +5320,11 @@ if (typeof window !== 'undefined') {
                     align: 'center',
                     render: (val, row) => {
                       const att = row.asmScores?.[task.id];
-                      if (!att || att.score == null) return `<span style="color:#64748b; font-size:12px;">—</span>`;
-                      const attTq = Number(att.total_questions || rawTaskQ || 5);
-                      const cleanPts = attTq > 5 ? Math.round((Number(att.score) / attTq) * 5) : Math.round(Number(att.score));
-                      const scalePct = Math.round((cleanPts / 5) * 100);
-                      const grd = typeof calculateGrade === 'function' ? calculateGrade(scalePct) : 'C';
-                      const color = typeof getGradeColorByScore === 'function' ? getGradeColorByScore(scalePct) : '#ffffff';
+                      if (!att || (att.score == null && att.percentage == null)) return `<span style="color:#64748b; font-size:12px;">—</span>`;
+                      const attTq = Number(att.total_questions || rawTaskQ || 100);
+                      const scalePct = att.percentage != null ? Math.round(Number(att.percentage)) : Math.round((Number(att.score) / Math.max(1, attTq)) * 100);
+                      const grd = typeof calculateGrade === 'function' ? calculateGrade(scalePct, { passThreshold: 40 }) : 'C';
+                      const color = typeof getGradeColorByScore === 'function' ? getGradeColorByScore(scalePct, { passThreshold: 40 }) : '#ffffff';
                       return `<span style="color:${color}; font-weight:700; font-size:12px;">${grd}</span>`;
                     }
                   });
@@ -6317,7 +6357,7 @@ if (typeof window !== 'undefined') {
                 microLabel: `EXP-${expNumNonSplit}`,
                 subSubLabel: isVocab
                   ? fmtMinMaxSubSub(`${Math.round(passPct * 100)}%`, totalQ)
-                  : (isStorytellingClass ? fmtMinMaxSubSub(3, 5) : fmtMinMaxSubSub(Math.round(totalQ * passPct), totalQ)),
+                  : (isStorytellingClass ? fmtMinMaxSubSub(40, 100) : fmtMinMaxSubSub(Math.round(totalQ * passPct), totalQ)),
                 sortable: true,
                 align: 'center',
                 render: (val, row) => {
@@ -6354,9 +6394,9 @@ if (typeof window !== 'undefined') {
                   // 3-State Gated Display:
                   if (hasExamAttempt && ptsVal !== undefined && ptsVal !== null && ptsVal >= 0) {
                     // Rule 2.10: Points Half-Up Whole Integer Invariant (Math.round)
-                    const examMaxQ = Number(row[`theme_${tc}_max_q`] || totalQ || 5);
-                    const cleanTotal = (isStorytellingClass && examMaxQ > 5)
-                      ? Math.round((Number(ptsVal || 0) / examMaxQ) * 5)
+                    const examMaxQ = Number(row[`theme_${tc}_max_q`] || totalQ || 100);
+                    const cleanTotal = isStorytellingClass
+                      ? (row[`theme_${tc}_score`] != null ? Math.round(Number(row[`theme_${tc}_score`])) : (examMaxQ > 0 ? Math.round((Number(ptsVal || 0) / examMaxQ) * 100) : Math.round(Number(ptsVal || 0))))
                       : Math.round(Number(ptsVal || 0));
                     const displayVal = cleanTotal.toString();
                     const themePct = row[`theme_${tc}_score`] != null && row[`theme_${tc}_score`] >= 0
@@ -6364,8 +6404,8 @@ if (typeof window !== 'undefined') {
                       : 0;
 
                     let color = typeof getGradeColorByScore === 'function'
-                      ? getGradeColorByScore(themePct)
-                      : (themePct >= 60 ? 'var(--grade-c)' : 'var(--grade-e)');
+                      ? getGradeColorByScore(themePct, isStorytellingClass ? { passThreshold: 40 } : undefined)
+                      : (themePct >= (isStorytellingClass ? 40 : 60) ? 'var(--grade-c)' : 'var(--grade-e)');
 
                     if (isVocab) {
                       const cleanThemePct = Math.round(Number(themePct) || 0);
@@ -6455,9 +6495,10 @@ if (typeof window !== 'undefined') {
 
                   let gradeHtml = `<span style="font-size:12px; font-weight:600; color:var(--admin-text-muted, #94a3b8);" title="Tasks Incomplete (${earnedTasks}/${maxTasks}). Complete all tasks to unlock exam.">—</span>`;
                   if (hasExamAttempt && scoreVal !== undefined && scoreVal !== null && scoreVal >= 0) {
-                    const themeGrade = typeof calculateGrade === 'function' ? calculateGrade(scoreVal) : (typeof getGrade === 'function' ? getGrade(scoreVal) : '—');
+                    const storyPassOpts = isStorytellingClass ? { passThreshold: 40 } : undefined;
+                    const themeGrade = typeof calculateGrade === 'function' ? calculateGrade(scoreVal, storyPassOpts) : (typeof getGrade === 'function' ? getGrade(scoreVal) : '—');
                     const cleanGrade = String(themeGrade || '').trim().toUpperCase();
-                    const gradeColor = typeof getGradeColorByScore === 'function' ? getGradeColorByScore(scoreVal) : '#94a3b8';
+                    const gradeColor = typeof getGradeColorByScore === 'function' ? getGradeColorByScore(scoreVal, storyPassOpts) : '#94a3b8';
                     const isGradeS = cleanGrade === '★' || cleanGrade === 'S';
                     gradeHtml = isGradeS
                       ? `<span class="grid-grade-val grid-grade-star" style="color:var(--grade-star); font-size:12px; font-weight:700; text-shadow:0 0 6px var(--grade-star-glow, rgba(255,45,135,0.4)); line-height:1;" title="Theme ${tc} Grade ★ (100% Excellent)">★</span>`
@@ -6472,7 +6513,8 @@ if (typeof window !== 'undefined') {
                   const themeAtts = studentAtts.length > 0 ? studentAtts : bestAtts;
                   const isForgiven = themeAtts.length > 0 && themeAtts.some(att => Boolean(att?.is_forgiven || att?.grade === 'F'));
                   const isRem = themeAtts.length > 0 && themeAtts.some(att => Boolean(att?.is_remedial_unlocked || att?.is_remedial || att?.grade === 'R'));
-                  const isPassed = (scoreVal !== undefined && scoreVal !== null && scoreVal >= 60) || isForgiven;
+                  const storyPassMin = isStorytellingClass ? 40 : 60;
+                  const isPassed = (scoreVal !== undefined && scoreVal !== null && scoreVal >= storyPassMin) || isForgiven;
 
                   let passHtml = `<span style="color:#64748b; font-size:12px;" title="Exam Not Attempted">—</span>`;
                   if (isForgiven) {
@@ -6778,9 +6820,9 @@ if (typeof window !== 'undefined') {
                 ...(isOverviewMode ? [
                   {
                     key: 'progressPct',
-                    label: 'DONE',
-                    shortLabel: 'DONE',
-                    microLabel: 'DONE',
+                    label: 'RATE',
+                    shortLabel: 'RATE',
+                    microLabel: 'RATE',
                     headerTitle: 'Overall Completion Rate % (Exams & Activities Completed)',
                     title: 'Overall Completion Rate %',
                     className: 'col-overall col-overall-prog col-subhdr-theme-overall',
@@ -6792,7 +6834,7 @@ if (typeof window !== 'undefined') {
                     render: (val, row) => {
                       const progVal = Number(row.progressPct ?? 0);
                       const progColor = ((row.completedExamCount > 0 || row.completedCount > 0) && typeof getGradeColorByScore === 'function')
-                        ? getGradeColorByScore(progVal)
+                        ? getGradeColorByScore(progVal, { passThreshold: isStorytellingClass ? 40 : 60 })
                         : 'var(--clr-text-3)';
                       const tip = row.progressTooltip || `${row.completedCount}/${row.totalClassTests} Activities Done (${row.progressPct}%)`;
                       return `
@@ -6801,52 +6843,70 @@ if (typeof window !== 'undefined') {
                     }
                   },
                   {
-                    key: 'totalEarnedScore',
+                    key: 'totalAllPoints',
                     label: 'PTS',
                     shortLabel: 'PTS',
                     microLabel: 'PTS',
-                    subSubLabel: (() => {
-                      const oMax = isStorytellingClass
-                        ? (sortedActiveThemes.length * 5)
-                        : ((typeof themeMaxQMap !== 'undefined' && typeof sortedActiveThemes !== 'undefined' && sortedActiveThemes.length > 0)
-                            ? sortedActiveThemes.reduce((acc, tc) => acc + Number(themeMaxQMap[tc] || 0), 0)
-                            : Number((typeof totalPossibleScore !== 'undefined' ? totalPossibleScore : 0) || 0));
-                      const primaryExam = (typeof allClassTests !== 'undefined' ? allClassTests : []).find(a => isWeeklyExam(a));
-                      const rawOPass = Number(primaryExam?.minimum_required_score ?? primaryExam?.payload?.minimum_required_score ?? 60);
-                      const oPass = (!isNaN(rawOPass) && rawOPass > 0) ? (rawOPass / 100) : 0.60;
-                      const oMin = isStorytellingClass ? (sortedActiveThemes.length * 3) : Math.round(oMax * oPass);
-                      return oMax > 0
-                        ? `<div class="datagrid-sub-sub-split" style="display:grid;grid-template-columns:1fr 1fr;align-items:stretch;height:100%;width:100%;font-variant-numeric:tabular-nums;"><span style="display:flex;align-items:center;justify-content:center;white-space:nowrap;border-right:1px solid rgba(255,255,255,0.18);padding:0 4px;">${isVocab ? `${Math.round(oPass * 100)}%` : oMin}</span><span style="display:flex;align-items:center;justify-content:center;white-space:nowrap;padding:0 4px;">${oMax}</span></div>`
-                        : '—';
-                    })(),
+                    subSubLabel: '',
+                    headerTitle: 'Total Points Earned Across All Tests (Tasks/Drills + Exams)',
+                    title: 'Total Points (All Tests)',
                     className: 'col-overall col-overall-pts col-subhdr-theme-overall',
                     headerStyle: 'color: #ffffff !important;',
                     sortable: true,
                     align: 'center',
-                    width: '74px',
-                    minWidth: '70px',
+                    width: '54px',
+                    minWidth: '46px',
                     render: (val, row) => {
-                      const isExamTaken = (row.completedExamCount || row.completedWeeklyCount || 0) > 0;
-                      if (!isExamTaken && !row._hasClassReachedBaseline && (!val || val === 0)) {
+                      const hasAny = (row.allTestsCompletedCount || 0) > 0;
+                      if (!hasAny && (!val || val === 0)) {
                         return '<span class="text-muted" style="font-size:12px;">—</span>';
                       }
-                      const scoreColor = (typeof getGradeColorByScore === 'function')
-                        ? getGradeColorByScore(row.averageScorePct)
+                      const scoreColor = (typeof getGradeColorByScore === 'function' && row.overallTestPct != null)
+                        ? getGradeColorByScore(row.overallTestPct, { passThreshold: isStorytellingClass ? 40 : 60 })
                         : '#ffffff';
-                      // Rule 2.10: Points Half-Up Whole Integer Invariant (Math.round)
                       const displayScore = Math.round(Number(val || 0)).toString();
                       return `
-                        <div style="font-weight:400; font-size:12px; font-variant-numeric:tabular-nums; line-height:1; color:${scoreColor};" title="Total Exam Points (All Completed Exams): ${displayScore} pts">
+                        <div style="font-weight:700; font-size:12px; font-variant-numeric:tabular-nums; line-height:1; color:${scoreColor};" title="Total Points (Tasks/Drills + Exams): ${displayScore} pts">
                           ${displayScore}
                         </div>
                       `;
                     }
                   },
                   {
+                    key: 'overallTestPct',
+                    label: 'TEST',
+                    shortLabel: 'TEST',
+                    microLabel: 'TEST',
+                    headerTitle: 'Overall Test Average % (Tasks/Drills + Exams)',
+                    title: 'Overall Test Score %',
+                    className: 'col-overall col-overall-rate col-subhdr-theme-overall',
+                    headerStyle: 'color: #ffffff !important;',
+                    sortable: true,
+                    align: 'center',
+                    width: '48px',
+                    minWidth: '42px',
+                    render: (val, row) => {
+                      if (val == null) {
+                        return '<span class="text-muted" style="font-size:12px;">—</span>';
+                      }
+                      const pct = Math.round(Number(val || 0));
+                      const rateColor = (typeof getGradeColorByScore === 'function')
+                        ? getGradeColorByScore(pct, { passThreshold: isStorytellingClass ? 40 : 60 })
+                        : '#ffffff';
+                      return `
+                        <div style="font-weight:700; font-size:12px; font-variant-numeric:tabular-nums; line-height:1; color:${rateColor};" title="Overall Test Average (Tasks/Drills + Exams): ${pct}%">
+                          ${pct}%
+                        </div>
+                      `;
+                    }
+                  },
+                  {
                     key: 'averageScorePct',
-                    label: 'RATE',
-                    shortLabel: 'RATE',
-                    microLabel: 'RATE',
+                    label: 'EXAM',
+                    shortLabel: 'EXAM',
+                    microLabel: 'EXAM',
+                    headerTitle: 'Overall Exam Score % (Exams Only)',
+                    title: 'Overall Exam Score %',
                     className: 'col-overall col-overall-rate col-subhdr-theme-overall',
                     headerStyle: 'color: #ffffff !important;',
                     sortable: true,
@@ -6860,10 +6920,10 @@ if (typeof window !== 'undefined') {
                       }
                       const pct = Math.round(Number(val || 0));
                       const rateColor = (typeof getGradeColorByScore === 'function')
-                        ? getGradeColorByScore(pct)
+                        ? getGradeColorByScore(pct, { passThreshold: isStorytellingClass ? 40 : 60 })
                         : '#ffffff';
                       return `
-                        <div style="font-weight:400; font-size:12px; font-variant-numeric:tabular-nums; line-height:1; color:${rateColor};" title="Overall Exam Rate: ${pct}%">
+                        <div style="font-weight:700; font-size:12px; font-variant-numeric:tabular-nums; line-height:1; color:${rateColor};" title="Overall Exam Score: ${pct}%">
                           ${pct}%
                         </div>
                       `;
@@ -6890,7 +6950,7 @@ if (typeof window !== 'undefined') {
                       }
                       const cleanGrade = String(row.grade || '').trim().toUpperCase();
                       const gradeColor = (typeof getGradeColorByScore === 'function')
-                        ? getGradeColorByScore(row.averageScorePct)
+                        ? getGradeColorByScore(row.averageScorePct, { passThreshold: isStorytellingClass ? 40 : 60 })
                         : (row.gradeColor || '#94a3b8');
                       return `
                         <span class="grid-grade-val" style="color:${gradeColor}; font-weight:700; font-size:12px; line-height:1;" title="Exam Grade ${cleanGrade}">${cleanGrade}</span>
@@ -7116,14 +7176,14 @@ if (typeof window !== 'undefined') {
           backdrop.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(5,8,15,0.78);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:20px;box-sizing:border-box;';
           backdrop.innerHTML = `
             <div style="max-width:860px;width:94vw;max-height:80vh;background:var(--admin-bg-card,#0f172a);border:1.5px solid rgba(255,255,255,0.16);border-radius:12px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 25px 60px -15px rgba(0,0,0,0.85);">
-              <div style="height:40px;border-bottom:1.5px solid rgba(255,255,255,0.16);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;letter-spacing:0.05em;text-transform:uppercase;color:#38bdf8;">
+              <div style="height:40px;border-bottom:1.5px solid rgba(255,255,255,0.16);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;letter-spacing:0.05em;text-transform:uppercase;color:#38bdf8;">
                 SPEECH RE-EVALUATION — ${escapeHtml(className)}
               </div>
-              <div id="storytelling-reeval-body" style="padding:16px 20px;overflow-y:auto;flex:1;">
-                <div style="padding:30px;text-align:center;color:#94a3b8;font-size:13px;">Loading CBT Storytelling attempts...</div>
+              <div id="storytelling-reeval-body" style="padding:10px 20px;overflow-y:auto;flex:1;">
+                <div style="padding:30px;text-align:center;color:#94a3b8;font-size:14px;">Loading CBT Storytelling attempts...</div>
               </div>
-              <div style="height:60px;border-top:1.5px solid rgba(255,255,255,0.16);display:flex;align-items:center;justify-content:center;gap:12px;padding:0 20px;">
-                <button type="button" id="btn-close-speech-reeval-modal" style="height:40px;padding:0 40px;border-radius:6px;font-size:13px;font-weight:700;text-transform:uppercase;background:rgba(255,255,255,0.06);border:1.5px solid rgba(255,255,255,0.22);color:#f8fafc;cursor:pointer;">CLOSE</button>
+              <div style="height:60px;border-top:1.5px solid rgba(255,255,255,0.16);display:flex;align-items:center;justify-content:center;gap:10px;padding:0 20px;">
+                <button type="button" id="btn-close-speech-reeval-modal" style="height:40px;padding:0 40px;border-radius:6px;font-size:14px;font-weight:700;text-transform:uppercase;background:rgba(255,255,255,0.06);border:1.5px solid rgba(255,255,255,0.22);color:#f8fafc;cursor:pointer;">CLOSE</button>
               </div>
             </div>
           `;
@@ -7134,19 +7194,29 @@ if (typeof window !== 'undefined') {
           const bodyEl = document.getElementById('storytelling-reeval-body');
           try {
             const sb = await getSupabase();
+            let classTestIds = [];
+            if (classId) {
+              const { data: cTests } = await sb.from('tests').select('id').eq('class_id', classId).is('deleted_at', null);
+              classTestIds = (cTests || []).map(t => t.id).filter(Boolean);
+            }
             let q = sb.from('attempts')
               .select('id, student_id, test_id, test_title, test_type, percentage, grade, is_passed, submitted_at, is_manual_override')
-              .eq('status', 'submitted')
-              .eq('is_manual_override', false)
+              .in('status', ['submitted', 'auto_submitted', 'evaluated', 'graded'])
               .order('submitted_at', { ascending: false })
-              .limit(80);
-            if (classId) q = q.eq('class_id', classId);
+              .limit(500);
+            if (classTestIds.length > 0) q = q.in('test_id', classTestIds);
+            else if (classId) q = q.eq('class_id', classId);
             const { data: atts, error } = await q;
             if (error) throw error;
 
-            const rows = atts || [];
+            const rows = (atts || []).sort((a, b) => {
+              const aExam = String(a.test_type || '').toLowerCase() === 'exam' || /\bexam\b/i.test(a.test_title || '') ? 1 : 0;
+              const bExam = String(b.test_type || '').toLowerCase() === 'exam' || /\bexam\b/i.test(b.test_title || '') ? 1 : 0;
+              if (aExam !== bExam) return bExam - aExam;
+              return new Date(b.submitted_at || 0) - new Date(a.submitted_at || 0);
+            });
             if (rows.length === 0) {
-              bodyEl.innerHTML = `<div style="padding:30px;text-align:center;color:#94a3b8;font-size:13px;">No CBT Storytelling attempts found for this class.</div>`;
+              bodyEl.innerHTML = `<div style="padding:30px;text-align:center;color:#94a3b8;font-size:14px;">No CBT Storytelling attempts found for this class.</div>`;
               return;
             }
 
@@ -7160,11 +7230,11 @@ if (typeof window !== 'undefined') {
               <table style="width:100%;border-collapse:collapse;border:1px solid rgba(255,255,255,0.08);border-radius:8px;overflow:hidden;">
                 <thead>
                   <tr style="background:rgba(255,255,255,0.04);">
-                    <th style="padding:10px;text-align:left;font-size:11px;color:#94a3b8;text-transform:uppercase;">STUDENT NAME</th>
-                    <th style="padding:10px;text-align:left;font-size:11px;color:#94a3b8;text-transform:uppercase;">TEST</th>
-                    <th style="padding:10px;text-align:center;font-size:11px;color:#94a3b8;text-transform:uppercase;">SCORE</th>
-                    <th style="padding:10px;text-align:center;font-size:11px;color:#94a3b8;text-transform:uppercase;">GRD</th>
-                    <th style="padding:10px;text-align:center;font-size:11px;color:#94a3b8;text-transform:uppercase;">ACTION</th>
+                    <th style="padding:10px;text-align:left;font-size:12px;color:#94a3b8;text-transform:uppercase;">STUDENT NAME</th>
+                    <th style="padding:10px;text-align:left;font-size:12px;color:#94a3b8;text-transform:uppercase;">TEST</th>
+                    <th style="padding:10px;text-align:center;font-size:12px;color:#94a3b8;text-transform:uppercase;">SCR</th>
+                    <th style="padding:10px;text-align:center;font-size:12px;color:#94a3b8;text-transform:uppercase;">GRD</th>
+                    <th style="padding:10px;text-align:center;font-size:12px;color:#94a3b8;text-transform:uppercase;">ACTION</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -7182,7 +7252,7 @@ if (typeof window !== 'undefined') {
                           <span style="display:inline-flex;width:24px;height:20px;border-radius:50%;align-items:center;justify-content:center;font-weight:900;font-size:12px;color:#0f172a;background:${gBg};">${escapeHtml(g)}</span>
                         </td>
                         <td style="padding:8px 10px;text-align:center;">
-                          <button type="button" onclick="window.runSingleSpeechReeval('${r.id}', '${r.student_id}', this)" style="height:30px;padding:0 10px;border-radius:6px;font-size:11px;font-weight:700;background:rgba(56,189,248,0.12);border:1px solid rgba(56,189,248,0.45);color:#38bdf8;cursor:pointer;white-space:nowrap;">
+                          <button type="button" onclick="window.runSingleSpeechReeval('${r.id}', '${r.student_id}', this)" style="height:30px;padding:0 10px;border-radius:6px;font-size:12px;font-weight:700;background:rgba(56,189,248,0.12);border:1px solid rgba(56,189,248,0.45);color:#38bdf8;cursor:pointer;white-space:nowrap;">
                             Speech re-Evaluation
                           </button>
                         </td>
@@ -7193,7 +7263,7 @@ if (typeof window !== 'undefined') {
               </table>
             `;
           } catch (err) {
-            bodyEl.innerHTML = `<div style="padding:20px;color:#ff4d4f;font-size:13px;">Failed to load attempts: ${escapeHtml(err?.message || String(err))}</div>`;
+            bodyEl.innerHTML = `<div style="padding:20px;color:#ff4d4f;font-size:14px;">Failed to load attempts: ${escapeHtml(err?.message || String(err))}</div>`;
           }
         };
 
@@ -7222,38 +7292,48 @@ if (typeof window !== 'undefined') {
                 : (r.question_snapshot || {});
               return { question: s.question_text || s.questionText || '', answer: r.student_answer || '' };
             });
+            const firstAns = rows[0];
+            let snapObj = {};
+            try { snapObj = JSON.parse(firstAns.accepted_answers_snapshot || '{}'); } catch (_) {}
+            const isDialogueAtt = Array.isArray(snapObj?.chat_log) && snapObj.chat_log.length > 0
+              || String(firstSnap?.answer_type || firstSnap?.mode || '').toLowerCase() === 'dialogue';
+            const invokeBody = isDialogueAtt && Array.isArray(snapObj?.chat_log)
+              ? {
+                  mode: 'dialogue',
+                  studentId,
+                  topic: firstSnap.topic || attRow?.test_title || 'Storytelling',
+                  targetVocab: Array.isArray(firstSnap.target_vocab) ? firstSnap.target_vocab : [],
+                  chatLog: snapObj.chat_log
+                }
+              : {
+                  mode: 'monologue',
+                  studentId,
+                  topic: firstSnap.topic || attRow?.test_title || 'Storytelling',
+                  targetVocab: Array.isArray(firstSnap.target_vocab) ? firstSnap.target_vocab : [],
+                  entries
+                };
             const { data: aiRes, error: aiErr } = await sb.functions.invoke('speech-evaluation', {
-              body: {
-                mode: 'monologue',
-                studentId,
-                topic: firstSnap.topic || attRow?.test_title || 'Storytelling',
-                targetVocab: Array.isArray(firstSnap.target_vocab) ? firstSnap.target_vocab : [],
-                entries
-              }
+              body: invokeBody
             });
             if (aiErr || !aiRes?.success || !aiRes?.data) {
               throw new Error(aiErr?.message || aiRes?.error || 'speech-evaluation failed');
             }
             const holistic = aiRes.data;
-            const pct = Number(holistic.final_score ?? 0);
-            const rubricTotal = Number(holistic.rubric_total ?? Math.round((pct / 100) * 25));
-            const scorePt = rubricTotal > 0 ? Math.max(1, Math.min(5, Math.round(rubricTotal / 5))) : 0;
+            const pct = Math.max(0, Math.min(100, Math.round(Number(holistic.final_score ?? 0))));
+            const scorePt = pct;
             const isExamAtt = String(attRow?.test_type || '').toLowerCase() === 'exam';
             const passThreshold = 40;
             const isPassed = isExamAtt ? (pct >= passThreshold) : (pct >= passThreshold || Boolean(holistic.task_completed));
             const gradeSym = typeof calculateGrade === 'function' ? calculateGrade(pct, { passThreshold }) : (holistic.grade || 'C');
             const nowIso = new Date().toISOString();
 
-            const firstAns = rows[0];
-            let snapObj = {};
-            try { snapObj = JSON.parse(firstAns.accepted_answers_snapshot || '{}'); } catch (_) {}
             snapObj.monologue_holistic = holistic;
 
             await Promise.all([
               sb.from('attempt_answers').update({ accepted_answers_snapshot: JSON.stringify(snapObj), updated_at: nowIso }).eq('id', firstAns.id),
               sb.from('attempts').update({
                 score: scorePt,
-                total_questions: 5,
+                total_questions: 100,
                 percentage: pct,
                 effective_score: pct,
                 grade: gradeSym,
@@ -7308,38 +7388,48 @@ if (typeof window !== 'undefined') {
                 : (r.question_snapshot || {});
               return { question: s.question_text || s.questionText || '', answer: r.student_answer || '' };
             });
+            const firstAns = rows[0];
+            let snapObj = {};
+            try { snapObj = JSON.parse(firstAns.accepted_answers_snapshot || '{}'); } catch (_) {}
+            const isDialogueAtt = Array.isArray(snapObj?.chat_log) && snapObj.chat_log.length > 0
+              || String(firstSnap?.answer_type || firstSnap?.mode || '').toLowerCase() === 'dialogue';
+            const invokeBody = isDialogueAtt && Array.isArray(snapObj?.chat_log)
+              ? {
+                  mode: 'dialogue',
+                  studentId,
+                  topic: firstSnap.topic || attRow?.test_title || 'Storytelling',
+                  targetVocab: Array.isArray(firstSnap.target_vocab) ? firstSnap.target_vocab : [],
+                  chatLog: snapObj.chat_log
+                }
+              : {
+                  mode: 'monologue',
+                  studentId,
+                  topic: firstSnap.topic || attRow?.test_title || 'Storytelling',
+                  targetVocab: Array.isArray(firstSnap.target_vocab) ? firstSnap.target_vocab : [],
+                  entries
+                };
             const { data: aiRes, error: aiErr } = await sb.functions.invoke('speech-evaluation', {
-              body: {
-                mode: 'monologue',
-                studentId,
-                topic: firstSnap.topic || attRow?.test_title || 'Storytelling',
-                targetVocab: Array.isArray(firstSnap.target_vocab) ? firstSnap.target_vocab : [],
-                entries
-              }
+              body: invokeBody
             });
             if (aiErr || !aiRes?.success || !aiRes?.data) {
               throw new Error(aiErr?.message || aiRes?.error || 'speech-evaluation failed');
             }
             const holistic = aiRes.data;
-            const pct = Number(holistic.final_score ?? 0);
-            const rubricTotal = Number(holistic.rubric_total ?? Math.round((pct / 100) * 25));
-            const scorePt = rubricTotal > 0 ? Math.max(1, Math.min(5, Math.round(rubricTotal / 5))) : 0;
+            const pct = Math.max(0, Math.min(100, Math.round(Number(holistic.final_score ?? 0))));
+            const scorePt = pct;
             const isExamAtt = String(attRow?.test_type || '').toLowerCase() === 'exam';
             const passThreshold = 40;
             const isPassed = isExamAtt ? (pct >= passThreshold) : (pct >= passThreshold || Boolean(holistic.task_completed));
             const gradeSym = typeof calculateGrade === 'function' ? calculateGrade(pct, { passThreshold }) : (holistic.grade || 'C');
             const nowIso = new Date().toISOString();
 
-            const firstAns = rows[0];
-            let snapObj = {};
-            try { snapObj = JSON.parse(firstAns.accepted_answers_snapshot || '{}'); } catch (_) {}
             snapObj.monologue_holistic = holistic;
 
             await Promise.all([
               sb.from('attempt_answers').update({ accepted_answers_snapshot: JSON.stringify(snapObj), updated_at: nowIso }).eq('id', firstAns.id),
               sb.from('attempts').update({
                 score: scorePt,
-                total_questions: 5,
+                total_questions: 100,
                 percentage: pct,
                 effective_score: pct,
                 grade: gradeSym,
@@ -7543,7 +7633,7 @@ if (typeof window !== 'undefined') {
                         <th style="width:60px; text-align:center;">ATTEMPT</th>
                         <th style="text-align:center; padding:0 10px;">SUBMISSION TIME</th>
                         <th style="width:90px; text-align:center;">ITEMS</th>
-                        <th style="width:80px; text-align:center;">RATE</th>
+                        <th style="width:80px; text-align:center;">SCR</th>
                         <th style="width:80px; text-align:center;">PTS</th>
                         <th style="width:70px; text-align:center;">GRD</th>
                         <th style="width:120px; text-align:center;">STATUS</th>
@@ -7592,7 +7682,7 @@ if (typeof window !== 'undefined') {
                                   ${getSvgIcon('check-circle', 13)} ${pctVal === 0 ? 'PENDING AI' : 'COMPLETED'}
                                 </span>
                                 ${isStorytellingModal ? `
-                                  <button type="button" onclick="window.reEvaluateStorytellingAttempt('${att.id}', '${studentId}', '${safeStuName}', '${tc}', '${topicCode}', '${comp}', '${taskId}', this)" style="height:30px; padding:0 10px; border-radius:6px; font-size:11px; font-weight:700; background:rgba(56,189,248,0.12); border:1px solid rgba(56,189,248,0.45); color:#38bdf8; cursor:pointer; white-space:nowrap;">
+                                  <button type="button" onclick="window.reEvaluateStorytellingAttempt('${att.id}', '${studentId}', '${safeStuName}', '${tc}', '${topicCode}', '${comp}', '${taskId}', this)" style="height:30px; padding:0 10px; border-radius:6px; font-size:12px; font-weight:700; background:rgba(56,189,248,0.12); border:1px solid rgba(56,189,248,0.45); color:#38bdf8; cursor:pointer; white-space:nowrap;">
                                     Speech re-Evaluation
                                   </button>
                                 ` : ''}

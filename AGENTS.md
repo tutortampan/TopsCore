@@ -79,11 +79,10 @@ Setiap kali merancang, memodifikasi, atau merender tampilan di dalam workspace a
 Setiap kali merancang, mengusulkan, atau menetapkan aturan penamaan baru (header kolom tabel, metrik performa, status, atau singkatan UI):
 1. **Pemeriksaan Lintas Sistem (Cross-System Audit Requirement)**: Agen WAJIB secara aktif melakukan audit ke seluruh codebase dan tabel yang ada untuk memastikan nama tersebut belum pernah digunakan untuk konteks lain, serta tidak menimbulkan kerancuan semantik ganda (*zero name collision*).
 2. **Pembedaan Ranah Makna yang Tegas**: Istilah metrik wajib memiliki fungsi tunggal yang jelas dan tidak saling tumpang tindih:
-   - **`SCORE`**: Nilai akhir persentase per mata pelajaran (Subject Final Score %, menggantikan singkatan NA/TOTAL di tabel rapor).
+   - **`SCR`** *(Score)*: Nilai akhir persentase (`0%–100%`) pada seluruh tabel siswa (`TESTS`, `result.html`), rapor, dan sertifikat (menggantikan singkatan `RATE` / `NA` / `TOTAL`).
    - **`AVG`**: Rata-rata komposit lintas mata pelajaran pada rangkuman akhir (Step Summary Average).
-   - **`PTS`**: Poin mentah bilangan bulat (*Whole Integer Raw Points*).
-   - **`RATE`**: Persentase capaian ujian/topik di workstation kelas.
-   - **`GRD`**: Simbol huruf grade kelulusan (★, A, B, C, D, E).
+   - **`PTS`** *(Points)*: Poin mentah atau akumulasi poin terbaik (`Exam + Task`) pada tab `RANK` siswa dan Gradebook Admin.
+   - **`GRD`** *(Grade)*: Simbol huruf grade kelulusan (★, A, B, C, D, E) hasil konversi `SCR` sesuai `passThreshold` kelas.
    - **`EX-1`, `EX-2`, `EX-3`, `EX-4`**: Nomor urut resmi Ujian Periodik di seluruh kelas.
 3. **Larangan Mutlak Istilah yang Sudah Dibuang atau Diganti (Zero Revival of Deprecated Terms)**:
    - Setiap istilah yang telah resmi dibuang atau diganti di dalam sistem **MUTLAK DILARANG** dimunculkan kembali sebagai nama fitur, label UI, nama tabel/kolom baru, atau saran arsitektur di masa depan agar tidak menimbulkan kerancuan.

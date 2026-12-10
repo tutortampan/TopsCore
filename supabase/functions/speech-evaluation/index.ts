@@ -1,6 +1,6 @@
 // TopsCore LMS — Supabase Edge Function: speech-evaluation
 // Evaluates P2P Dialogue & Storytelling Monologue transcripts using Google Gemini API
-// against the 5-Category Curriculum Rubric (1-5 each, Total / 25, Avg 1-5).
+// against the Weighted 5-Category Storytelling Rubric (Comprehension 40%, Grammar 20%, Vocabulary 20%, Fluency 10%, Completeness 10%).
 
 import { serve } from "https://deno.land/std@0.177.0/http/server.ts";
 
@@ -9,7 +9,7 @@ const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
 
-const PLACEHOLDER_RE = /(?:tap record below and tell this part of your story\.{0,3}|listening to your story\.{0,3}|tap to speak\.{0,3}|listening\.{0,3})/gi;
+const PLACEHOLDER_RE = /(?:tap (?:record|start) below and tell this part of your story\.{0,3}|listening to your story\.{0,3}|tap to speak\.{0,3}|listening\.{0,3})/gi;
 
 const COURSE_STT_GLOSSARY_RULES: Array<[RegExp, string]> = [
   [/\b(?:g\s*h\s*e\s*i?|t\s*h\s*e\s*i?|t\s*a\s*j|c\s*s\s*c|c\s*a\s*c|t\s*h\s*g)\b/gi, "CEC"],
@@ -31,16 +31,17 @@ function normalizeCourseGlossaryTerms(text: string): string {
 function cleanSttTranscript(raw: string): string {
   let s = normalizeCourseGlossaryTerms(String(raw || "").replace(PLACEHOLDER_RE, " ").replace(/\s+/g, " ").trim());
   if (!s) return "";
+  // Collapse consecutive 1-3 word Android SpeechRecognition stutters (e.g. "I I I do not I do not")
+  s = s.replace(/\b(\w+(?:\s+\w+){0,2})(?:\s+\1\b){1,}/gi, "$1");
   // Collapse Android SpeechRecognition cumulative repeat loops (keeps the final clean pass if a phrase repeats 3+ times)
   const words = s.split(/\s+/);
-  if (words.length > 60) {
-    // Check if tail of transcript already contains the core sentences (cumulative Android bug)
-    // Deduplicate repeated 4-word+ phrases greedily by keeping unique progressive chunks
+  if (words.length > 40) {
+    // Deduplicate repeated 3-word+ phrases greedily by keeping unique progressive chunks
     const deduped: string[] = [];
     let i = 0;
     while (i < words.length) {
       let matchedLen = 0;
-      for (let len = Math.min(25, words.length - i); len >= 4; len--) {
+      for (let len = Math.min(25, words.length - i); len >= 3; len--) {
         const phrase = words.slice(i, i + len).join(" ").toLowerCase();
         const prevWindow = deduped.slice(-80).join(" ").toLowerCase();
         if (prevWindow.includes(phrase)) {
@@ -142,11 +143,11 @@ Respond ONLY in valid JSON:
           grade: "E",
           predicate: "FAIL",
           pillars: {
-            fluency: { level: 0, score: 0, feedback: "No spoken responses recorded." },
-            pronunciation: { level: 0, score: 0, feedback: "No spoken audio recorded." },
-            vocabulary: { level: 0, score: 0, feedback: "No vocabulary recorded." },
-            grammar: { level: 0, score: 0, feedback: "No sentences recorded." },
-            comprehension: { level: 0, score: 0, feedback: "No prompt responses recorded." },
+            comprehension: { score: 0, points: 0, max_points: 40, weight: 40, feedback: "No prompt responses recorded." },
+            grammar: { score: 0, points: 0, max_points: 20, weight: 20, feedback: "No sentences recorded." },
+            vocabulary: { score: 0, points: 0, max_points: 20, weight: 20, feedback: "No vocabulary recorded." },
+            fluency_pronunciation: { score: 0, points: 0, max_points: 10, weight: 10, feedback: "No spoken responses recorded." },
+            task: { score: 0, points: 0, max_points: 10, weight: 10, feedback: "No task responses recorded." },
           },
           feedback: msg,
         },
@@ -155,6 +156,8 @@ Respond ONLY in valid JSON:
     let prompt = "";
     let answeredRatio = 1;
     let taskCompleted = false;
+    let qualifiedWordCount = 0;
+    let totalPromptCount = 0;
 
     const resolveGrade40 = (score: number) => {
       if (score >= 100) return { grade: "★", predicate: "EXCELLENT" };
@@ -175,39 +178,43 @@ Respond ONLY in valid JSON:
       if (answered.length === 0) {
         return zeroResponse("No spoken monologue responses were recorded.");
       }
-      answeredRatio = cleanedEntries.length > 0 ? answered.length / cleanedEntries.length : 1;
-      taskCompleted = cleanedEntries.length > 0 && cleanedEntries.every((e: any) => e.answer.split(/\s+/).filter(Boolean).length >= 30);
+      totalPromptCount = cleanedEntries.length;
+      qualifiedWordCount = cleanedEntries.filter((e: any) => e.answer.split(/\s+/).filter(Boolean).length >= 30).length;
+      answeredRatio = totalPromptCount > 0 ? answered.length / totalPromptCount : 1;
+      taskCompleted = totalPromptCount > 0 && qualifiedWordCount === totalPromptCount;
 
       const qaBlock = cleanedEntries
         .map((e: any) => `Q${e.no}: ${e.question}\nA${e.no}: ${e.answer || "(NO ANSWER)"}`)
         .join("\n\n");
 
-      prompt = `You are a strict English Storytelling examiner for Second Step learners using H. Douglas Brown's (2004) 5-Criterion Storytelling Rubric (20% per criterion, 100% total) on topic "${topic || "Storytelling"}".
+      prompt = `You are a strict English Storytelling examiner for Second Step learners using the Weighted 5-Criterion Storytelling Rubric (Total = 100%) on topic "${topic || "Storytelling"}".
 Target Vocabulary: ${(targetVocab || []).join(", ") || "N/A"}.
-Completion: ${answered.length} of ${cleanedEntries.length} questions answered. (Target: ~30+ clean words per question.)
+Completion: ${answered.length} of ${cleanedEntries.length} questions answered (${qualifiedWordCount}/${cleanedEntries.length} meet >=30 clean words).
 
 STRICT GRADING POLICY:
-- Task completion only determines daily task progression—NEVER inflate Fluency, Comprehension, Grammar, or Vocabulary just because all 10 prompts were answered.
-- Focus strongly on whether the narrative makes logical sense (Comprehension) and uses the given Target Vocabulary, while grading Grammar and Fluency/Clarity strictly on actual sentence quality.
+- Comprehension & Coherence is the PRIMARY criterion (40% of total score): focus strongly on whether the story makes logical sense, stays on-topic, and directly answers each prompt. Off-topic, nonsensical, or recycled answers must be scored very low in comprehension.
+- Grammar (20%) and Vocabulary (20%) carry strong weight: grade sentence accuracy, tense consistency, and Target Vocabulary usage strictly from the transcript.
+- NEVER inflate Comprehension, Grammar, Vocabulary, or Fluency just because all 10 prompts were answered.
+- STT HOMOPHONE & MIC-ERROR TOLERANCE: Transcripts come from browser Speech-to-Text (STT). Do NOT penalize Grammar or Vocabulary for obvious STT mishearings/homophones when the intended word is clear from context (e.g., "misers" = "misunderstanding", "pet" = "patient", "reason" = "lesson", "Evan" = "event", "SEC" = "CEC"), or for minor missing punctuation/capitalization.
 - COURSE & AREA GLOSSARY CONTEXT: "CEC" (Cake English Course), "TOP" (Top Occupational Program), "Camp", "1st/2nd/3rd Step", "GFS" (Grammar for Speaking), "STT" (Storytelling/Speech-to-Text), and local Lombok/Mataram/Senggigi place names are valid domain terms—never penalize them as non-words.
 
-Score from 1 to 5 (integer) on each of the 5 Storytelling Rubric categories:
-1. fluency_pronunciation (Fluency & Narrative Flow: storytelling flow, connected transitions like first/then/because/finally, & STT clarity; choppy/garbled -> 1-2; understandable with minor slips -> 3-4; smooth & natural -> 5)
-2. comprehension (Comprehension & Relevance [KEY]: do answers logically make sense and directly answer each prompt? Off-topic/incoherent/nonsensical/recycled responses -> 1-2; partial -> 3; coherent & relevant -> 4-5)
-3. grammar (Grammar & Structure: basic narrative sentence structure and connectors; frequent broken clauses -> 1-2; minor learner slips with clear meaning -> 3-4; accurate & complex -> 5)
-4. vocabulary (Vocabulary & Expression [KEY]: usage of Target Vocabulary and topic-appropriate words; repetitive/basic -> 2-3; good target vocab usage -> 4-5)
-5. task (Detail & Completeness: completing all 10 prompts with >= 30 clean words of story detail -> 4-5; short/incomplete -> 1-3)
+Score each criterion as an integer within its exact point range:
+1. comprehension (0 to 40 — PRIMARY [40%]: logical coherence, relevance to each prompt, and clear storytelling meaning; off-topic/incoherent -> 0-15; partial -> 16-27; coherent & relevant -> 28-40)
+2. grammar (0 to 20 — [20%]: narrative sentence structure, tense consistency, and connectors; frequent broken clauses -> 0-8; minor learner slips with clear meaning -> 9-14; accurate & clear -> 15-20)
+3. vocabulary (0 to 20 — [20%]: usage of Target Vocabulary and topic-appropriate words; repetitive/basic -> 0-8; adequate -> 9-14; rich & target-aligned -> 15-20)
+4. fluency_pronunciation (0 to 10 — [10%]: storytelling flow, connected transitions like first/then/because/finally, & STT readability; choppy/garbled -> 0-4; understandable -> 5-7; smooth & natural -> 8-10)
+5. task (0 to 10 — Completeness [10%]: completing all 10 prompts with >=30 clean words -> 8-10; partial/short -> 0-7)
 
 Transcript:
 ${qaBlock}
 
 Respond ONLY in valid JSON:
 {
-  "fluency_pronunciation": { "level": 1..5, "feedback": "short specific English feedback" },
-  "comprehension": { "level": 1..5, "feedback": "short specific English feedback" },
-  "grammar": { "level": 1..5, "feedback": "short specific English feedback" },
-  "vocabulary": { "level": 1..5, "feedback": "short specific English feedback" },
-  "task": { "level": 1..5, "feedback": "short specific English feedback" },
+  "comprehension": { "score": 0..40, "feedback": "short specific English feedback" },
+  "grammar": { "score": 0..20, "feedback": "short specific English feedback" },
+  "vocabulary": { "score": 0..20, "feedback": "short specific English feedback" },
+  "fluency_pronunciation": { "score": 0..10, "feedback": "short specific English feedback" },
+  "task": { "score": 0..10, "feedback": "short specific English feedback" },
   "overall_feedback": "2 concise sentences summarizing coherence, strengths, and key corrections."
 }`;
     } else {
@@ -222,23 +229,23 @@ Respond ONLY in valid JSON:
 
       prompt = `Evaluate TARGET_STUDENT in this English Storytelling Dialogue on topic "${topic}".
 Target Vocabulary: ${(targetVocab || []).join(", ")}.
-Score STRICTLY from 1 to 5 (integer) on each of the 5 Storytelling Rubric categories:
-1. fluency_pronunciation (Fluency & Narrative Flow: smooth conversational pacing, natural transitions, & STT clarity; choppy/garbled -> 1-2; minor slips -> 3-4; smooth & natural -> 5)
-2. comprehension (Comprehension & Relevance: STRICT coherence & relevance—understands partner and responds logically on-topic; incoherent/off-topic -> 1-2; general meaning -> 3; detailed & coherent -> 4-5)
-3. grammar (Grammar & Structure: sentence structure, tenses, connectors; frequent errors -> 1-2; minor errors -> 3-4; accurate complex sentences -> 5)
-4. vocabulary (Vocabulary & Expression: lexical range, descriptive variety, and target vocab usage; repetitive/limited -> 1-2; adequate -> 3; wide & accurate -> 4-5)
-5. task (Detail & Completeness: substantive, well-developed dialogue turns across stages -> 4-5; minimal/incomplete -> 1-3)
+Score STRICTLY using the Weighted 5-Criterion Storytelling Rubric (Total = 100%):
+1. comprehension (0 to 40 — PRIMARY [40%]: STRICT coherence & relevance—understands partner, stays on-topic, and responds logically; incoherent/off-topic -> 0-15; general meaning -> 16-27; detailed & coherent -> 28-40)
+2. grammar (0 to 20 — [20%]: sentence structure, tenses, connectors; frequent errors -> 0-8; minor slips -> 9-14; accurate sentences -> 15-20)
+3. vocabulary (0 to 20 — [20%]: lexical range, descriptive variety, and target vocab usage; repetitive/limited -> 0-8; adequate -> 9-14; wide & accurate -> 15-20)
+4. fluency_pronunciation (0 to 10 — [10%]: conversational pacing, natural transitions, WPM & STT clarity; choppy/garbled -> 0-4; understandable -> 5-7; smooth & natural -> 8-10)
+5. task (0 to 10 — Completeness [10%]: substantive, well-developed dialogue turns across stages -> 7-10; minimal/incomplete -> 0-6)
 
 Transcript:
 ${transcriptText}
 
 Respond ONLY in valid JSON:
 {
-  "fluency_pronunciation": { "level": 1..5, "feedback": "short English feedback" },
-  "comprehension": { "level": 1..5, "feedback": "short English feedback" },
-  "grammar": { "level": 1..5, "feedback": "short English feedback" },
-  "vocabulary": { "level": 1..5, "feedback": "short English feedback" },
-  "task": { "level": 1..5, "feedback": "short English feedback" },
+  "comprehension": { "score": 0..40, "feedback": "short English feedback" },
+  "grammar": { "score": 0..20, "feedback": "short English feedback" },
+  "vocabulary": { "score": 0..20, "feedback": "short English feedback" },
+  "fluency_pronunciation": { "score": 0..10, "feedback": "short English feedback" },
+  "task": { "score": 0..10, "feedback": "short English feedback" },
   "overall_feedback": "2 concise sentences of constructive feedback"
 }`;
     }
@@ -271,73 +278,70 @@ Respond ONLY in valid JSON:
     }
     const parsed = JSON.parse(rawText);
 
-    const clamp = (n: any) => Math.max(1, Math.min(5, Math.round(Number(n) || 2)));
+    const clampMax = (obj: any, maxPts: number) => {
+      if (obj && typeof obj.score === "number") return Math.max(0, Math.min(maxPts, Math.round(obj.score)));
+      if (obj && typeof obj.level === "number") return Math.max(0, Math.min(maxPts, Math.round((obj.level / 5) * maxPts)));
+      return Math.round(maxPts * 0.4);
+    };
     if (mode === "monologue") {
-      let fp = clamp(parsed?.fluency_pronunciation?.level ?? parsed?.fluency?.level);
-      let c = clamp(parsed?.comprehension?.level);
-      const g = clamp(parsed?.grammar?.level);
-      const v = clamp(parsed?.vocabulary?.level);
-      let t = clamp(parsed?.task?.level);
+      let c = clampMax(parsed?.comprehension, 40);
+      const g = clampMax(parsed?.grammar, 20);
+      const v = clampMax(parsed?.vocabulary, 20);
+      let fp = clampMax(parsed?.fluency_pronunciation ?? parsed?.fluency, 10);
+      // Deterministic Completeness (10%): 1 point per >=30-word question out of 10
+      let t = totalPromptCount > 0 ? Math.round((qualifiedWordCount / totalPromptCount) * 10) : clampMax(parsed?.task, 10);
 
       if (answeredRatio < 0.5) {
-        fp = Math.min(fp, 2);
-        c = Math.min(c, 2);
-        t = Math.min(t, 2);
+        c = Math.min(c, 16);
+        fp = Math.min(fp, 4);
+        t = Math.min(t, 4);
       }
 
-      const rubricTotal = fp + c + g + v + t;
-      const rubricAverage = Number((rubricTotal / 5).toFixed(1));
-      const finalScore = Math.round((rubricTotal / 25) * 100);
+      const finalScore = Math.max(0, Math.min(100, c + g + v + fp + t));
       const { grade, predicate } = resolveGrade40(finalScore);
 
       return new Response(JSON.stringify({
         success: true,
         data: {
           final_score: finalScore,
-          rubric_total: rubricTotal,
-          rubric_average: rubricAverage,
           grade,
           predicate,
           task_completed: taskCompleted,
           pillars: {
-            fluency_pronunciation: { level: fp, score: fp * 20, feedback: parsed?.fluency_pronunciation?.feedback || "" },
-            comprehension: { level: c, score: c * 20, feedback: parsed?.comprehension?.feedback || "" },
-            grammar: { level: g, score: g * 20, feedback: parsed?.grammar?.feedback || "" },
-            vocabulary: { level: v, score: v * 20, feedback: parsed?.vocabulary?.feedback || "" },
-            task: { level: t, score: t * 20, feedback: parsed?.task?.feedback || "" },
+            comprehension: { score: Math.round((c / 40) * 100), points: c, max_points: 40, weight: 40, feedback: parsed?.comprehension?.feedback || "" },
+            grammar: { score: Math.round((g / 20) * 100), points: g, max_points: 20, weight: 20, feedback: parsed?.grammar?.feedback || "" },
+            vocabulary: { score: Math.round((v / 20) * 100), points: v, max_points: 20, weight: 20, feedback: parsed?.vocabulary?.feedback || "" },
+            fluency_pronunciation: { score: Math.round((fp / 10) * 100), points: fp, max_points: 10, weight: 10, feedback: parsed?.fluency_pronunciation?.feedback || "" },
+            task: { score: Math.round((t / 10) * 100), points: t, max_points: 10, weight: 10, feedback: parsed?.task?.feedback || `${qualifiedWordCount}/${totalPromptCount} prompts >= 30 words.` },
           },
-          feedback: parsed?.overall_feedback || `Score ${rubricTotal}/25 (Avg ${rubricAverage}/5).`,
+          feedback: parsed?.overall_feedback || `Score ${finalScore}%.`,
         },
       }), { headers: { ...corsHeaders, "Content-Type": "application/json" } });
     }
 
-    const fp = clamp(parsed?.fluency_pronunciation?.level ?? parsed?.fluency?.level);
-    const c = clamp(parsed?.comprehension?.level);
-    const g = clamp(parsed?.grammar?.level);
-    const v = clamp(parsed?.vocabulary?.level);
-    const t = clamp(parsed?.task?.level ?? parsed?.pronunciation?.level);
+    const c = clampMax(parsed?.comprehension, 40);
+    const g = clampMax(parsed?.grammar, 20);
+    const v = clampMax(parsed?.vocabulary, 20);
+    const fp = clampMax(parsed?.fluency_pronunciation ?? parsed?.fluency, 10);
+    const t = clampMax(parsed?.task ?? parsed?.pronunciation, 10);
 
-    const rubricTotal = fp + c + g + v + t;
-    const rubricAverage = Number((rubricTotal / 5).toFixed(1));
-    const finalScore = Math.round((rubricTotal / 25) * 100);
+    const finalScore = Math.max(0, Math.min(100, c + g + v + fp + t));
     const { grade, predicate } = resolveGrade40(finalScore);
 
     return new Response(JSON.stringify({
       success: true,
       data: {
         final_score: finalScore,
-        rubric_total: rubricTotal,
-        rubric_average: rubricAverage,
         grade,
         predicate,
         pillars: {
-          fluency_pronunciation: { level: fp, score: fp * 20, feedback: parsed?.fluency_pronunciation?.feedback || "" },
-          comprehension: { level: c, score: c * 20, feedback: parsed?.comprehension?.feedback || "" },
-          grammar: { level: g, score: g * 20, feedback: parsed?.grammar?.feedback || "" },
-          vocabulary: { level: v, score: v * 20, feedback: parsed?.vocabulary?.feedback || "" },
-          task: { level: t, score: t * 20, feedback: parsed?.task?.feedback || "" },
+          comprehension: { score: Math.round((c / 40) * 100), points: c, max_points: 40, weight: 40, feedback: parsed?.comprehension?.feedback || "" },
+          grammar: { score: Math.round((g / 20) * 100), points: g, max_points: 20, weight: 20, feedback: parsed?.grammar?.feedback || "" },
+          vocabulary: { score: Math.round((v / 20) * 100), points: v, max_points: 20, weight: 20, feedback: parsed?.vocabulary?.feedback || "" },
+          fluency_pronunciation: { score: Math.round((fp / 10) * 100), points: fp, max_points: 10, weight: 10, feedback: parsed?.fluency_pronunciation?.feedback || "" },
+          task: { score: Math.round((t / 10) * 100), points: t, max_points: 10, weight: 10, feedback: parsed?.task?.feedback || "" },
         },
-        feedback: parsed?.overall_feedback || `Score ${rubricTotal}/25 (Avg ${rubricAverage}/5).`,
+        feedback: parsed?.overall_feedback || `Score ${finalScore}%.`,
       },
     }), { headers: { ...corsHeaders, "Content-Type": "application/json" } });
   } catch (err: any) {

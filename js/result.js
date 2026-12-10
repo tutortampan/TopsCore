@@ -399,11 +399,19 @@ setTimeout(purgeExternalBadges, 2000);
         // Single-source AI evaluation: do not synthesize local heuristic scores on the Result page.
 
         const pillars = holistic?.pillars || {};
+        const fallbackPct = Math.round(Number(effectiveAsmData?.percentage || 0));
+        const resolvePillarPts = (pObj, fallbackObj, maxPts) => {
+          const obj = pObj || fallbackObj;
+          if (obj && obj.points != null) return Number(obj.points);
+          const pct = obj?.score != null ? Number(obj.score) : fallbackPct;
+          return Math.round((Math.max(0, Math.min(100, pct)) / 100) * maxPts);
+        };
         const pillarCards = [
-          { name: 'Relevance', score: pillars.relevance?.score ?? Math.round(Number(effectiveAsmData?.percentage || 0)) },
-          { name: 'Narrative', score: pillars.narrative?.score ?? Math.round(Number(effectiveAsmData?.percentage || 0)) },
-          { name: 'Grammar', score: pillars.grammar?.score ?? Math.round(Number(effectiveAsmData?.percentage || 0)) },
-          { name: 'Vocabulary', score: pillars.vocabulary?.score ?? Math.round(Number(effectiveAsmData?.percentage || 0)) }
+          { name: 'Comprehension', points: resolvePillarPts(pillars.comprehension, pillars.relevance, 40), maxPoints: pillars.comprehension?.max_points ?? 40 },
+          { name: 'Grammar', points: resolvePillarPts(pillars.grammar, null, 20), maxPoints: pillars.grammar?.max_points ?? 20 },
+          { name: 'Vocabulary', points: resolvePillarPts(pillars.vocabulary, null, 20), maxPoints: pillars.vocabulary?.max_points ?? 20 },
+          { name: 'Fluency', points: resolvePillarPts(pillars.fluency_pronunciation, pillars.fluency || pillars.narrative, 10), maxPoints: pillars.fluency_pronunciation?.max_points ?? 10 },
+          { name: 'Completeness', points: resolvePillarPts(pillars.task, null, 10), maxPoints: pillars.task?.max_points ?? 10 }
         ];
 
         const sortedMonoAnswers = [...answers].sort((a, b) => {
@@ -412,24 +420,28 @@ setTimeout(purgeExternalBadges, 2000);
           return (Number(sa.display_order) || 999) - (Number(sb.display_order) || 999);
         });
 
+        const totalEarnedPts = pillarCards.reduce((sum, p) => sum + p.points, 0);
+        const totalMaxPts = pillarCards.reduce((sum, p) => sum + p.maxPoints, 0);
+
         container.innerHTML = `
           <div style="display:flex; flex-direction:column; gap:10px; padding:10px 0;">
-            <div style="display:grid; grid-template-columns:repeat(2, 1fr); gap:10px;">
+            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(110px, 1fr)); gap:10px;">
               ${pillarCards.map(p => `
                 <div style="background:rgba(255,255,255,0.04); border:1px solid rgba(255,140,0,0.28); border-radius:8px; padding:10px; text-align:center;">
                   <div style="font-size:12px; color:#94a3b8; font-weight:700; text-transform:uppercase;">${p.name}</div>
-                  <div style="font-size:16px; font-weight:800; color:var(--grade-d, #FF8000); margin-top:2px;">${p.score}%</div>
+                  <div style="font-size:16px; font-weight:800; color:var(--grade-d, #FF8000); margin-top:2px; font-variant-numeric:tabular-nums;">${p.points} <span style="font-size:12px; font-weight:600; color:#94a3b8;">/ ${p.maxPoints} PTS</span></div>
                 </div>
               `).join('')}
             </div>
             ${holistic?.feedback ? `
               <div style="padding:10px; background:rgba(255,140,0,0.08); border:1px solid rgba(255,140,0,0.28); border-radius:8px; font-size:12px; color:#e2e8f0; line-height:1.5;">
-                <strong style="color:var(--grade-d, #FF8000);">Storytelling Analysis:</strong> ${escapeHtml(holistic.feedback)}
+                <strong style="color:var(--grade-d, #FF8000);">Storytelling Analysis (${totalEarnedPts}/${totalMaxPts} PTS):</strong> ${escapeHtml(holistic.feedback)}
                 <div style="margin-top:6px; display:flex; flex-direction:column; gap:4px; color:#cbd5e1;">
-                  ${pillars.relevance?.feedback ? `<div>• <strong>Relevance:</strong> ${escapeHtml(pillars.relevance.feedback)}</div>` : ''}
-                  ${pillars.narrative?.feedback ? `<div>• <strong>Narrative:</strong> ${escapeHtml(pillars.narrative.feedback)}</div>` : ''}
+                  ${(pillars.comprehension?.feedback || pillars.relevance?.feedback) ? `<div>• <strong>Comprehension:</strong> ${escapeHtml(pillars.comprehension?.feedback || pillars.relevance?.feedback)}</div>` : ''}
                   ${pillars.grammar?.feedback ? `<div>• <strong>Grammar:</strong> ${escapeHtml(pillars.grammar.feedback)}</div>` : ''}
                   ${pillars.vocabulary?.feedback ? `<div>• <strong>Vocabulary:</strong> ${escapeHtml(pillars.vocabulary.feedback)}</div>` : ''}
+                  ${(pillars.fluency_pronunciation?.feedback || pillars.fluency?.feedback || pillars.narrative?.feedback) ? `<div>• <strong>Fluency:</strong> ${escapeHtml(pillars.fluency_pronunciation?.feedback || pillars.fluency?.feedback || pillars.narrative?.feedback)}</div>` : ''}
+                  ${pillars.task?.feedback ? `<div>• <strong>Completeness:</strong> ${escapeHtml(pillars.task.feedback)}</div>` : ''}
                 </div>
               </div>
             ` : ''}
@@ -1876,52 +1888,52 @@ setTimeout(purgeExternalBadges, 2000);
             // Single-source AI evaluation: do not synthesize local heuristic scores in Result modal.
           }
           const p = evalObj?.pillars || {};
-          const toLvl = (obj, fallbackPct = pct) => {
-            if (typeof obj?.level === 'number') return obj.level;
-            if (typeof obj?.score === 'number') return Math.max(0, Math.min(5, Math.round(obj.score / 20)));
-            return Math.max(0, Math.min(5, Math.round((Number(fallbackPct) || 0) / 20)));
+          const toPctVal = (obj, fallbackPct = pct) => {
+            if (typeof obj?.score === 'number') return Math.max(0, Math.min(100, Math.round(obj.score)));
+            if (typeof obj?.level === 'number') return Math.max(0, Math.min(100, Math.round(obj.level * 20)));
+            return Math.max(0, Math.min(100, Math.round(Number(fallbackPct) || 0)));
           };
           const hasBrownTaskSchema = Boolean(p.fluency_pronunciation || p.task);
-          const fLvl = toLvl(p.fluency || p.narrative);
-          const prLvl = toLvl(p.pronunciation);
-          const fpLvl = toLvl(p.fluency_pronunciation || p.fluency || p.narrative);
-          const vLvl = toLvl(p.vocabulary);
-          const gLvl = toLvl(p.grammar);
-          const cLvl = toLvl(p.comprehension || p.relevance);
-          const tLvl = toLvl(p.task);
-          const rTotal = Number(evalObj?.rubric_total ?? (hasBrownTaskSchema ? (fpLvl + cLvl + gLvl + vLvl + tLvl) : (fLvl + prLvl + vLvl + gLvl + cLvl)));
-          const rAvg = Number(evalObj?.rubric_average ?? (rTotal / 5)).toFixed(1);
+          const fPct = toPctVal(p.fluency || p.narrative);
+          const prPct = toPctVal(p.pronunciation);
+          const fpPct = toPctVal(p.fluency_pronunciation || p.fluency || p.narrative);
+          const vPct = toPctVal(p.vocabulary);
+          const gPct = toPctVal(p.grammar);
+          const cPct = toPctVal(p.comprehension || p.relevance);
+          const tPct = toPctVal(p.task);
+          const totalPct = Math.round(
+            typeof evalObj?.final_score === 'number'
+              ? evalObj.final_score
+              : (hasBrownTaskSchema
+                  ? (cPct * 0.40 + gPct * 0.20 + vPct * 0.20 + fpPct * 0.10 + tPct * 0.10)
+                  : (cPct * 0.40 + gPct * 0.20 + vPct * 0.20 + fPct * 0.10 + prPct * 0.10))
+          );
 
-          const rubricLevelColor = (lvl) => {
-            if (lvl >= 5) return 'var(--grade-a)';
-            if (lvl === 4) return 'var(--grade-b)';
-            if (lvl === 3) return 'var(--grade-c)';
-            if (lvl === 2) return 'var(--grade-d)';
+          const pctBadgeColor = (val) => {
+            if (val >= 80) return 'var(--grade-a)';
+            if (val >= 60) return 'var(--grade-b)';
+            if (val >= 40) return 'var(--grade-c)';
+            if (val >= 20) return 'var(--grade-d)';
             return 'var(--grade-e)';
           };
-          const totalPct = Math.round((rTotal / 25) * 100);
-          const totalColor = totalPct >= 90 ? 'var(--grade-a)'
-            : totalPct >= 75 ? 'var(--grade-b)'
-            : totalPct >= 60 ? 'var(--grade-c)'
-            : totalPct >= 40 ? 'var(--grade-d)'
-            : 'var(--grade-e)';
+          const totalColor = pctBadgeColor(totalPct);
 
           const rubricRows = hasBrownTaskSchema
             ? [
-                { lbl: 'FLUENCY & FLOW', val: `${fpLvl} / 5`, color: rubricLevelColor(fpLvl) },
-                { lbl: 'COMPREHENSION', val: `${cLvl} / 5`, color: rubricLevelColor(cLvl) },
-                { lbl: 'GRAMMAR & STRUCT.', val: `${gLvl} / 5`, color: rubricLevelColor(gLvl) },
-                { lbl: 'VOCABULARY & EXP.', val: `${vLvl} / 5`, color: rubricLevelColor(vLvl) },
-                { lbl: 'DETAIL & COMP.', val: `${tLvl} / 5`, color: rubricLevelColor(tLvl) },
-                { lbl: 'RUBRIC TOTAL', val: `${rTotal} / 25 (${rAvg}/5)`, color: totalColor }
+                { lbl: 'COMPREHENSION (40%)', val: `${cPct}%`, color: pctBadgeColor(cPct) },
+                { lbl: 'GRAMMAR (20%)', val: `${gPct}%`, color: pctBadgeColor(gPct) },
+                { lbl: 'VOCABULARY (20%)', val: `${vPct}%`, color: pctBadgeColor(vPct) },
+                { lbl: 'FLUENCY (10%)', val: `${fpPct}%`, color: pctBadgeColor(fpPct) },
+                { lbl: 'COMPLETENESS (10%)', val: `${tPct}%`, color: pctBadgeColor(tPct) },
+                { lbl: 'OVERALL SCORE', val: `${totalPct}%`, color: totalColor }
               ]
             : [
-                { lbl: 'FLUENCY', val: `${fLvl} / 5`, color: rubricLevelColor(fLvl) },
-                { lbl: 'PRONUNCIATION', val: `${prLvl} / 5`, color: rubricLevelColor(prLvl) },
-                { lbl: 'VOCABULARY', val: `${vLvl} / 5`, color: rubricLevelColor(vLvl) },
-                { lbl: 'GRAMMAR', val: `${gLvl} / 5`, color: rubricLevelColor(gLvl) },
-                { lbl: 'COMPREHENSION', val: `${cLvl} / 5`, color: rubricLevelColor(cLvl) },
-                { lbl: 'RUBRIC TOTAL', val: `${rTotal} / 25 (${rAvg}/5)`, color: totalColor }
+                { lbl: 'COMPREHENSION (40%)', val: `${cPct}%`, color: pctBadgeColor(cPct) },
+                { lbl: 'GRAMMAR (20%)', val: `${gPct}%`, color: pctBadgeColor(gPct) },
+                { lbl: 'VOCABULARY (20%)', val: `${vPct}%`, color: pctBadgeColor(vPct) },
+                { lbl: 'FLUENCY (10%)', val: `${fPct}%`, color: pctBadgeColor(fPct) },
+                { lbl: 'PRONUNCIATION (10%)', val: `${prPct}%`, color: pctBadgeColor(prPct) },
+                { lbl: 'OVERALL SCORE', val: `${totalPct}%`, color: totalColor }
               ];
 
           metricsBarEl.innerHTML = rubricRows.map(r => `

@@ -1599,16 +1599,24 @@ import {
           }, 1000);
         }
 
-        const [Classes, progress, attempts, assignmentsRaw] = await withTimeout(
+        const [Classes, progress, attempts, assignmentsRaw, academicAssessmentsRaw] = await withTimeout(
           Promise.all([
             fetchStudentClasses(session.program_id, session.institution_id, session.level_id),
             fetchStudentProgress(session.student_id),
             fetchAllStudentAttempts(session.student_id),
-            Promise.resolve([])
+            Promise.resolve([]),
+            Promise.resolve(
+              getSupabase().then(sb =>
+                sb.from('student_academic_assessments')
+                  .select('step_level, subject_code, assessment_key, raw_score, target_score, percentage, grade')
+                  .eq('student_id', session.student_id)
+              )
+            ).then(r => r?.data || []).catch(() => [])
           ]),
           20000,
           'Fetching dashboard data'
         );
+        window._studentAcademicAssessments = Array.isArray(academicAssessmentsRaw) ? academicAssessmentsRaw : [];
 
         const classIds = (Classes || []).map(c => c.id).filter(Boolean);
         const testsRaw = classIds.length > 0
@@ -2760,15 +2768,20 @@ import {
       sortedClasses.forEach(c => {
         const isSelected = c.id === (window._candidateClassId || window._selectedClassId);
         const iconSvg = getClassSvgIcon(c.name, 20, isSelected ? '#38bdf8' : '#94a3b8');
-        const pct = c._pct != null ? c._pct : 0;
-        const isCompletedClass = Boolean(c._isCompleted || pct === 100);
-        const scoreColor = isCompletedClass ? '#94a3b8' : (typeof getGradeColorByScore === 'function' ? getGradeColorByScore(pct) : '#38bdf8');
-        const scoreText = isCompletedClass ? CHECKMARK_ICON : `${pct}%`;
         const examStats = (c._examPredicate && c._examColor)
-          ? { predicateText: c._examPredicate, targetColor: c._examColor }
+          ? { predicateText: c._examPredicate, targetColor: c._examColor, hasExam: false, avgPct: null }
           : computeClassExamMasteryStats(c, window._allTests || [], window._allAttempts || []);
         const predicateText = examStats.predicateText;
         const predicateColor = examStats.targetColor;
+        const hasAcademicOrExamPct = Boolean(examStats.hasExam && examStats.avgPct != null);
+        const pct = hasAcademicOrExamPct && (c._isRetroactive || c._pct == null || c._pct === 0)
+          ? examStats.avgPct
+          : (c._pct != null ? c._pct : 0);
+        const isCompletedClass = !hasAcademicOrExamPct && Boolean(c._isCompleted || pct === 100);
+        const scoreColor = isCompletedClass
+          ? '#94a3b8'
+          : (hasAcademicOrExamPct ? examStats.targetColor : (typeof getGradeColorByScore === 'function' ? getGradeColorByScore(pct) : '#38bdf8'));
+        const scoreText = isCompletedClass ? CHECKMARK_ICON : `${pct}%`;
 
         html += `
           <div class="classes-selector-item ${isSelected ? 'selected' : ''}" data-cid="${c.id}" role="button" tabindex="0">
@@ -3153,8 +3166,11 @@ import {
         if (isExam(asm)) {
           const isUnified = resolveTestCapabilities(asm, classObj).isUnified;
           const fr = String(att.forgiven_reason || '');
-          const tQ = Number(att.total_questions || asm?.total_questions || asm?.payload?.total_questions || 50);
-          const rawScore = Number(att.score ?? 0);
+          const isStorytellingCls = Boolean(classObj && detectClassDiscipline(classObj) === 'STORYTELLING');
+          const rawTQ = Number(att.total_questions || asm?.total_questions || asm?.payload?.total_questions || (isStorytellingCls ? 100 : 50));
+          const isLegacyStory5 = isStorytellingCls && rawTQ <= 5;
+          const tQ = isLegacyStory5 ? 100 : rawTQ;
+          const rawScore = isLegacyStory5 ? Math.round(effPct) : Number(att.score ?? 0);
           const maxRemPts = tQ * 0.6;
           const effPoints = isRem ? Math.min(rawScore, maxRemPts) : rawScore;
 
@@ -3262,7 +3278,7 @@ import {
             completedWeeklyCount: examEntries.length
           };
 
-      const hasExam = (mastery.completedExamCount ?? mastery.completedWeeklyCount ?? 0) > 0;
+      let hasExam = (mastery.completedExamCount ?? mastery.completedWeeklyCount ?? 0) > 0;
       const validExamEntriesForCard = examEntries.filter(e => {
         const isPureForgivenZero = Boolean(e.isForgiven) && Number(e.effPoints ?? e.points ?? 0) === 0;
         return !isPureForgivenZero;
@@ -3271,14 +3287,46 @@ import {
       const validCardQ = validExamEntriesForCard.reduce((sum, e) => sum + Number(e.totalQ || 0), 0);
       const isRubric5Card = validExamEntriesForCard.length > 0 && validExamEntriesForCard.every(e => Number(e.totalQ || 0) === 5);
       const cardPassThreshold = (classObj && detectClassDiscipline(classObj) === 'STORYTELLING') ? 40 : 60;
-      const avgPct = (validCardQ > 0 && !isRubric5Card)
+      let avgPct = (validCardQ > 0 && !isRubric5Card)
         ? Math.min(100, Math.max(0, Math.round((validCardPts / validCardQ) * 100)))
         : (validExamEntriesForCard.length > 0
             ? Math.round(validExamEntriesForCard.reduce((sum, e) => sum + Number(e.effPct ?? e.pct ?? 0), 0) / validExamEntriesForCard.length)
             : (hasExam ? mastery.overallScore : 0));
-      const overallGrade = (validCardQ > 0 || validExamEntriesForCard.length > 0)
+
+      // Fallback to student_academic_assessments (non-CBT / previous step grades) when no CBT exam attempts exist
+      if (!hasExam && classObj && Array.isArray(window._studentAcademicAssessments) && window._studentAcademicAssessments.length > 0) {
+        const cLvlRaw = classObj.levels?.level_number ?? classObj.level_number ?? (/3rd|level\s*3|-3/i.test(classObj.name || classObj.code || '') ? 3 : (/2nd|level\s*2|-2/i.test(classObj.name || classObj.code || '') ? 2 : (/1st|level\s*1|-1/i.test(classObj.name || classObj.code || '') ? 1 : null)));
+        const disc = detectClassDiscipline(classObj);
+        const codeAliases = {
+          VOCABULARY: ['VOCABULARY', 'VOCAB'],
+          STORYTELLING: ['STORYTELLING', 'STORY'],
+          GRAMMAR: ['GRAMMAR'],
+          GFS: ['GFS', 'GRAMMAR_FOR_SPEAKING', 'GRAMMAR FOR SPEAKING'],
+          SPEAKING: ['SPEAKING', 'PUBLIC_SPEAKING', 'PUBLIC SPEAKING'],
+          BASIC_ENGLISH: ['BASIC', 'BASIC_ENGLISH', 'BASIC ENGLISH', 'PRONUNCIATION'],
+          PRONUNCIATION: ['PRONUNCIATION', 'BASIC']
+        }[disc] || [disc];
+        const matchingRows = window._studentAcademicAssessments.filter(r => {
+          if (cLvlRaw != null && r.step_level != null && Number(r.step_level) !== Number(cLvlRaw)) return false;
+          const sc = String(r.subject_code || '').trim().toUpperCase();
+          return codeAliases.includes(sc) && (r.percentage != null || r.raw_score != null);
+        });
+        if (matchingRows.length > 0) {
+          const examOnlyRows = matchingRows.filter(r => /^(EX|W|U)\d+$/i.test(String(r.assessment_key || '').trim()));
+          const targetRows = examOnlyRows.length > 0 ? examOnlyRows : matchingRows;
+          const pctVals = targetRows
+            .map(r => r.percentage != null ? Number(r.percentage) : (Number(r.target_score) > 0 ? Math.min(100, Math.round((Number(r.raw_score) / Number(r.target_score)) * 100)) : null))
+            .filter(v => v != null && Number.isFinite(v));
+          if (pctVals.length > 0) {
+            hasExam = true;
+            avgPct = Math.min(100, Math.max(0, Math.round(pctVals.reduce((a, b) => a + b, 0) / pctVals.length)));
+          }
+        }
+      }
+
+      const overallGrade = hasExam
         ? (typeof calculateGrade === 'function' ? calculateGrade(avgPct, { passThreshold: cardPassThreshold }) : mastery.grade)
-        : (hasExam ? mastery.grade : '-');
+        : '-';
       const isGradeS = overallGrade === '★' || overallGrade === 'S' || avgPct >= 100;
       let targetColor = '#94a3b8';
       let rgbColor = '148, 163, 184';
@@ -3660,8 +3708,8 @@ import {
                   <th style="padding:6px 10px; color:var(--clr-text-1);">EXAM INSTRUMENT</th>
                   <th style="padding:6px 10px; color:var(--clr-text-2); text-align:center; width:90px;">TYPE</th>
                   <th style="padding:6px 10px; color:var(--clr-text-2); text-align:center; width:90px;">PTS</th>
-                  <th style="padding:6px 10px; color:var(--clr-text-2); text-align:center; width:80px;">RATE</th>
-                  <th style="padding:6px 10px; color:var(--clr-text-2); text-align:center; width:70px;">GRADE</th>
+                  <th style="padding:6px 10px; color:var(--clr-text-2); text-align:center; width:80px;">SCR</th>
+                  <th style="padding:6px 10px; color:var(--clr-text-2); text-align:center; width:70px;">GRD</th>
                   <th style="padding:6px 10px; color:var(--clr-text-3); text-align:right;">NOTES</th>
                 </tr>
               </thead>
@@ -5158,6 +5206,7 @@ import {
       try {
         // Active Selected Class scope (My Rank & Standings represent selected class only)
         const activeClassId = window._selectedClassId || (window._loadedClasses && window._loadedClasses[0]?.id);
+        window._activeClassObj = (window._activeClasses || window._loadedClasses || []).find(c => c.id === activeClassId) || null;
         const allTests = (Array.isArray(window._allTests) && window._allTests.length > 0)
           ? window._allTests
           : [];
@@ -5305,10 +5354,16 @@ import {
           });
 
           // A. Formative Tasks
+          const isStorytellingBoardForTasks = Boolean(
+            (window._activeClassObj && detectClassDiscipline(window._activeClassObj) === 'STORYTELLING')
+            || selectedClassTests.some(t => detectClassDiscipline(t?.title || t?.shell_code || '') === 'STORYTELLING')
+          );
           taskAtts.forEach(att => {
             const key = att.test_id || att.tests?.id;
             if (!key) return;
-            const totalQ = Number(att.total_questions || 50);
+            const rawTQ = Number(att.total_questions || 50);
+            const isLegacyStory5Task = isStorytellingBoardForTasks && rawTQ <= 5;
+            const totalQ = isLegacyStory5Task ? 100 : rawTQ;
             const rawPct = Math.min(100.0, Math.max(0.0, parseFloat(att.percentage || 0)));
             const isRemedial = Boolean(att.is_remedial_unlocked);
 
@@ -5321,8 +5376,12 @@ import {
             }
             if (isRemedial) effPct = applyRemedialPenalty(rawPct, true).finalPct;
 
-            const rawScore = parseFloat(att.score != null ? att.score : (rawPct * totalQ / 100));
-            const effPoints = isRemedial ? Math.max(0, rawScore - totalQ * 0.2) : rawScore;
+            const rawScore = isLegacyStory5Task
+              ? Math.round(effPct)
+              : parseFloat(att.score != null ? att.score : (rawPct * totalQ / 100));
+            const effPoints = isLegacyStory5Task
+              ? Math.round(effPct)
+              : (isRemedial ? Math.max(0, rawScore - totalQ * 0.2) : rawScore);
             const attTime = new Date(att.submitted_at || att.created_at || 0).getTime();
 
             if (!bestMap[key] || effPoints > (bestMap[key].points ?? 0)) {
@@ -5424,9 +5483,12 @@ import {
               if (bestPhrases) bestMap[`${testId}_phrases`] = bestPhrases;
             } else {
               // Standard single exam
+              const isStorytellingBoard = Boolean(window._activeClassObj && detectClassDiscipline(window._activeClassObj) === 'STORYTELLING');
               let bestSingle = null;
               atts.forEach(a => {
-                const tQ = Number(a.total_questions || testMeta?.total_questions || 100);
+                const rawTQ = Number(a.total_questions || testMeta?.total_questions || 100);
+                const isLegacyStory5 = isStorytellingBoard && rawTQ <= 5;
+                const tQ = isLegacyStory5 ? 100 : rawTQ;
                 const rawPct = Math.min(100.0, Math.max(0.0, parseFloat(a.percentage || 0)));
                 const isRem = Boolean(a.is_remedial_unlocked);
                 let effPct = rawPct;
@@ -5436,7 +5498,9 @@ import {
                 } else if (isRem) {
                   effPct = Math.max(0, rawPct - 20);
                 }
-                const rawScore = parseFloat(a.score != null ? a.score : (rawPct * tQ / 100));
+                const rawScore = isLegacyStory5
+                  ? Math.round(effPct)
+                  : parseFloat(a.score != null ? a.score : (rawPct * tQ / 100));
                 const effPoints = isRem ? Math.round(tQ * (effPct / 100)) : rawScore;
                 const attTime = new Date(a.submitted_at || a.created_at || 0).getTime();
                 if (!bestSingle || effPoints > bestSingle.points || (effPoints === bestSingle.points && effPct > bestSingle.effPct)) {
@@ -5470,10 +5534,15 @@ import {
                 completedWeeklyCount: examItems.length
               };
 
-          const totalPoints = Math.round(mastery.totalPoints || examItems.reduce((sum, v) => sum + (v.points || 0), 0));
+          // Total PTS = Accumulated best points across ALL Exams + Tasks (excludes pure 0-pt forgiven)
+          const validAllItems = bestItems.filter(item => {
+            const isPureForgivenZero = Boolean(item.isForgiven) && Number(item.points ?? item.effPoints ?? 0) === 0;
+            return !isPureForgivenZero;
+          });
+          const totalPoints = Math.round(validAllItems.reduce((sum, v) => sum + Number(v.points ?? v.effPoints ?? 0), 0));
           const completedExamCount = mastery.completedExamCount ?? mastery.completedWeeklyCount ?? examItems.length;
 
-          // Rule 2.8: overallScore = weighted percentage of COMPLETED valid exams (not curriculum denominator)
+          // Rule 2.8: overallScore & GRD = weighted percentage of COMPLETED valid exams only
           const validExamItems = examItems.filter(e => {
             const isPureForgivenZero = Boolean(e.isForgiven) && Number(e.points ?? e.effPoints ?? 0) === 0;
             return !isPureForgivenZero;
@@ -5488,7 +5557,9 @@ import {
           const validExamPts = validExamItems.reduce((sum, e) => sum + Number(e.points ?? e.effPoints ?? 0), 0);
           const validExamQ = validExamItems.reduce((sum, e) => sum + Number(e.totalQ || 0), 0);
           const isRubric5Board = validExamItems.length > 0 && validExamItems.every(e => Number(e.totalQ || 0) === 5);
-          const boardPassThreshold = (window._activeClassObj && detectClassDiscipline(window._activeClassObj) === 'STORYTELLING') ? 40 : 60;
+          const isStoryBoard = (window._activeClassObj && detectClassDiscipline(window._activeClassObj) === 'STORYTELLING')
+            || selectedClassTests.some(t => detectClassDiscipline(t?.title || t?.shell_code || '') === 'STORYTELLING');
+          const boardPassThreshold = isStoryBoard ? 40 : 60;
           const overallScore = (validExamQ > 0 && !isRubric5Board)
             ? Math.min(100, Math.max(0, Math.round((validExamPts / validExamQ) * 100)))
             : (validExamItems.length > 0 ? Math.round(validExamItems.reduce((sum, e) => sum + Number(e.effPct ?? 0), 0) / validExamItems.length) : 0);
@@ -5513,6 +5584,7 @@ import {
             progressPct,
             lastSubmittedAt,
             grade,
+            _boardPassThreshold: boardPassThreshold,
             _validExamMap: validExamMap,
             _validExamPts: validExamPts
           };
@@ -5529,33 +5601,42 @@ import {
         });
         if (classReachedExamKeys.size > 0) {
           studentStats.forEach(st => {
-            let denomQ = 0;
-            classReachedExamKeys.forEach((defaultQ, k) => {
+            const threshold = st._boardPassThreshold || 60;
+            const hasScaleMismatch = Array.from(classReachedExamKeys.entries()).some(([k, defQ]) => {
               const own = st._validExamMap?.[k];
-              denomQ += own ? Number(own.totalQ || defaultQ) : defaultQ;
+              return own && Number(own.totalQ || 0) > 0 && Number(own.totalQ || 0) !== defQ;
             });
-            if (denomQ > 0) {
-              st.overallScore = Math.min(100, Math.max(0, Math.round((st._validExamPts / denomQ) * 100)));
-              st.grade = typeof calculateGrade === 'function' ? calculateGrade(st.overallScore) : st.grade;
+            if (hasScaleMismatch || threshold === 40) {
+              let pctSum = 0;
+              classReachedExamKeys.forEach((_, k) => {
+                const own = st._validExamMap?.[k];
+                pctSum += own ? Number(own.effPct ?? 0) : 0;
+              });
+              st.overallScore = Math.min(100, Math.max(0, Math.round(pctSum / classReachedExamKeys.size)));
+              st.grade = typeof calculateGrade === 'function' ? calculateGrade(st.overallScore, { passThreshold: threshold }) : st.grade;
+            } else {
+              let denomQ = 0;
+              classReachedExamKeys.forEach((defaultQ, k) => {
+                const own = st._validExamMap?.[k];
+                denomQ += own ? Number(own.totalQ || defaultQ) : defaultQ;
+              });
+              if (denomQ > 0) {
+                st.overallScore = Math.min(100, Math.max(0, Math.round((st._validExamPts / denomQ) * 100)));
+                st.grade = typeof calculateGrade === 'function' ? calculateGrade(st.overallScore, { passThreshold: threshold }) : st.grade;
+              }
             }
           });
         }
 
-        // 4. Deterministic Multi-Tier Ranking (Points-First Standings Hierarchy):
-        // Standings columns are NO | STUDENTS NAME | POINT | GRADE.
-        // Higher points must always rank higher!
-        // 1. Global PTS DESC (total points earned)
-        // 2. Global SCORE % DESC (exam mastery percentage; unattempted exams sort after completed)
-        // 3. PROG % DESC (overall curriculum progress)
-        // 4. Earliest last submission timestamp
-        // 5. Alphabetical clean name
+        // 4. Deterministic Multi-Tier Ranking (Accumulated PTS Primary Standings Hierarchy):
+        // Standings columns are NO | STUDENT NAME | PTS | GRD.
         studentStats.sort((a, b) => {
-          // 1. Primary: Global PTS DESC
+          // 1. Primary: Accumulated PTS DESC (Exam + Task best points)
           const ptsA = Number(a.totalPoints ?? 0);
           const ptsB = Number(b.totalPoints ?? 0);
           if (ptsA !== ptsB) return ptsB - ptsA;
 
-          // 2. Secondary: Global SCORE % DESC (unattempted exams sort after completed)
+          // 2. Secondary: Exam SCR % DESC (unattempted exams sort after completed)
           const examCountA = a.completedExamCount ?? a.completedWeeklyCount ?? 0;
           const examCountB = b.completedExamCount ?? b.completedWeeklyCount ?? 0;
           const scoreA = (examCountA > 0) ? Number(a.overallScore ?? 0) : -1;
@@ -5680,18 +5761,18 @@ import {
                 ${avatarHtml}
                 <div style="min-width:0; overflow:hidden;">
                   <div class="leaderboard-name-wrap">
-                    <span class="leaderboard-student-name ${isMe ? 'is-current-user' : ''}" style="${isMe ? `color:${hasExam && typeof getGradeColorByScore === 'function' ? getGradeColorByScore(st.overallScore) : (hasExam ? theme.color : '#38bdf8')} !important; text-shadow: none !important;` : ''}">${(isKing || isQueen) ? `<span class="leaderboard-avatar-crown" title="${isKing ? 'Batch King' : 'Batch Queen'}">${getSvgIcon('crown', 12)}</span>` : ''}${renderSmartStudentName(rawClean, { prefix: titlePrefix, nickname: st.nickname || '' })}</span>
+                    <span class="leaderboard-student-name ${isMe ? 'is-current-user' : ''}" style="${isMe ? `color:${hasExam ? theme.color : '#38bdf8'} !important; text-shadow: none !important;` : ''}">${(isKing || isQueen) ? `<span class="leaderboard-avatar-crown" title="${isKing ? 'Batch King' : 'Batch Queen'}">${getSvgIcon('crown', 12)}</span>` : ''}${renderSmartStudentName(rawClean, { prefix: titlePrefix, nickname: st.nickname || '' })}</span>
                   </div>
 
                 </div>
               </div>
               <div class="th-col th-point" style="display:flex; align-items:center; justify-content:center;">
-                <span class="leaderboard-score-val" style="color:${hasExam ? theme.color : '#94a3b8'}; font-weight:400; font-size:14px; font-variant-numeric:tabular-nums; font-family:'Inter', sans-serif;">
+                <span class="leaderboard-score-val" style="color:${hasExam ? theme.color : (st.totalPoints > 0 ? '#38bdf8' : '#94a3b8')}; font-weight:400; font-size:14px; font-variant-numeric:tabular-nums; font-family:'Inter', sans-serif;" title="${hasExam ? `Points: ${st.totalPoints} PTS • Exam SCR: ${st.overallScore}%` : `Points: ${st.totalPoints} PTS (No exams completed yet)`}">
                   ${st.totalPoints}
                 </span>
               </div>
               <div class="th-col th-grade" style="display:flex; align-items:center; justify-content:center;">
-                <div class="leaderboard-grade-chip" style="background:${hasExam ? theme.color : 'rgba(255,255,255,0.12)'}; width:22px; height:20px; border-radius:6px; font-size:12px; font-weight:600; display:flex; align-items:center; justify-content:center; color:${hasExam && (gradeSymbol === '★' || gradeSymbol === 'Star') ? TOPSCORE_COLORS.TEXT_STAR : (hasExam ? TOPSCORE_COLORS.TEXT_DARK : '#ffffff')} !important; font-family:'Inter', sans-serif;" title="${hasExam ? `Average: ${st.overallScore}%` : 'No exams completed yet'}">${gradeSymbol}</div>
+                <div class="leaderboard-grade-chip" style="background:${hasExam ? theme.color : 'rgba(255,255,255,0.12)'}; width:22px; height:20px; border-radius:6px; font-size:12px; font-weight:600; display:flex; align-items:center; justify-content:center; color:${hasExam && (gradeSymbol === '★' || gradeSymbol === 'Star') ? TOPSCORE_COLORS.TEXT_STAR : (hasExam ? TOPSCORE_COLORS.TEXT_DARK : '#ffffff')} !important; font-family:'Inter', sans-serif;" title="${hasExam ? `Exam SCR: ${st.overallScore}%` : 'No exams completed yet'}">${gradeSymbol}</div>
               </div>
             </div>
           `;

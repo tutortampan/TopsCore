@@ -119,6 +119,7 @@ function getSubjectSchema(subjectCode, stepLevel, passPct = 0.60) {
 
     case 'STORYTELLING':
       return {
+        hideCompositeGrade: true,
         groups: [
           {
             title: 'WEEKLY PERFORMANCE EXAMS',
@@ -137,7 +138,7 @@ function getSubjectSchema(subjectCode, stepLevel, passPct = 0.60) {
           if (!valid.length) return { score: null, pct: null, grade: '—' };
           const avg = valid.reduce((a, b) => a + Number(b), 0) / valid.length;
           const pct = Math.round((avg / 5) * 100);
-          return { score: avg.toFixed(2), pct, grade: calculateGrade(pct) };
+          return { score: avg.toFixed(2), pct, grade: calculateGrade(pct, { passThreshold: 40 }) };
         }
       };
 
@@ -603,7 +604,7 @@ export async function renderAcademicGradebook({ container, currentClass, student
                 </th>
               `;
             }).join('')}
-            <th colspan="${schema.hideCompositeScoreGrade ? 1 : 3}" class="super-hdr" style="height:30px; padding:0 8px; font-size:12px; font-weight:800; text-transform:uppercase; letter-spacing:0.4px; color:#ffffff; text-align:center; background:var(--admin-header-bg, #0b1120);">
+            <th colspan="${schema.hideCompositeScoreGrade ? 1 : 2}" class="super-hdr" style="height:30px; padding:0 8px; font-size:12px; font-weight:800; text-transform:uppercase; letter-spacing:0.4px; color:#ffffff; text-align:center; background:var(--admin-header-bg, #0b1120);">
               CLASS COMPOSITE
             </th>
           </tr>
@@ -624,8 +625,7 @@ export async function renderAcademicGradebook({ container, currentClass, student
             }).join('')}
 
             ${schema.hideCompositeScoreGrade ? '' : `
-            <th rowspan="2" class="datagrid-rowspan-2-header" style="width:78px; min-width:74px; text-align:center; padding:0 6px; font-size:12px; font-weight:700; color:#ffffff; background:var(--admin-header-bg, #0f172a); white-space:nowrap;">SCORE</th>
-            <th rowspan="2" class="datagrid-rowspan-2-header" style="width:56px; min-width:54px; text-align:center; padding:0 4px; font-size:12px; font-weight:700; color:#ffffff; background:var(--admin-header-bg, #0f172a); white-space:nowrap;">GRADE</th>
+            <th rowspan="2" class="datagrid-rowspan-2-header" style="width:78px; min-width:74px; text-align:center; padding:0 6px; font-size:12px; font-weight:700; color:#ffffff; background:var(--admin-header-bg, #0f172a); white-space:nowrap;">SCR</th>
             `}
             <th rowspan="2" class="datagrid-rowspan-2-header" style="width:76px; min-width:72px; text-align:center; padding:0 4px; font-size:12px; font-weight:700; color:#ffffff; background:var(--admin-header-bg, #0f172a); white-space:nowrap;">STATUS</th>
           </tr>
@@ -715,14 +715,9 @@ export async function renderAcademicGradebook({ container, currentClass, student
                 }).join('')}
 
                 ${schema.hideCompositeScoreGrade ? '' : `
-                <!-- COMPOSITE SCORE -->
+                <!-- COMPOSITE SCR -->
                 <td id="final-score-${s.id}" style="text-align:center; padding:6px; font-weight:700; color:var(--clr-text-1);">
                   ${fin.score != null ? (String(fin.score).includes('%') ? fin.score : `${fin.score} <span style="font-size: 12px; font-weight:400; color:var(--clr-text-3);">(${fin.pct}%)</span>`) : '—'}
-                </td>
-
-                <!-- COMPOSITE GRADE -->
-                <td id="final-grade-${s.id}" style="text-align:center; padding:6px;">
-                  ${fin.grade !== '—' ? formatGradeBadgeHtml(fin.grade, fin.pct) : '<span style="color:var(--clr-text-muted);">—</span>'}
                 </td>
                 `}
 
