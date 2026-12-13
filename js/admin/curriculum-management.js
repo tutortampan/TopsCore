@@ -821,19 +821,19 @@ export async function renderCurriculum(area) {
                     <th colspan="${identityColspan}" class="super-hdr super-hdr-identity" style="background:var(--admin-header-bg, #0e1b2f) !important;color:#38bdf8 !important;font-weight:800;letter-spacing:0.04em;text-align:center;border-right:2px solid rgba(255,255,255,0.22);">
                       BATCH IDENTITY
                     </th>
-                    <th colspan="2" class="super-hdr super-hdr-theme-c" style="background:#0d1e18 !important;color:#95ff00 !important;font-weight:800;letter-spacing:0.04em;text-align:center;border-right:2px solid rgba(255,255,255,0.22);">
+                    <th colspan="2" class="super-hdr super-hdr-theme-c" style="color:#95ff00 !important;font-weight:800;letter-spacing:0.04em;text-align:center;border-right:2px solid rgba(255,255,255,0.22);">
                       1ST LEVEL
                     </th>
-                    <th colspan="2" class="super-hdr super-hdr-theme-b" style="background:#22160d !important;color:#ff8c00 !important;font-weight:800;letter-spacing:0.04em;text-align:center;border-right:2px solid rgba(255,255,255,0.22);">
+                    <th colspan="2" class="super-hdr super-hdr-theme-b" style="color:#ff8c00 !important;font-weight:800;letter-spacing:0.04em;text-align:center;border-right:2px solid rgba(255,255,255,0.22);">
                       2ND LEVEL
                     </th>
-                    <th colspan="2" class="super-hdr super-hdr-theme-a" style="background:#220e1d !important;color:#ff2d87 !important;font-weight:800;letter-spacing:0.04em;text-align:center;border-right:2px solid rgba(255,255,255,0.22);">
+                    <th colspan="2" class="super-hdr super-hdr-theme-a" style="color:#ff2d87 !important;font-weight:800;letter-spacing:0.04em;text-align:center;border-right:2px solid rgba(255,255,255,0.22);">
                       3RD LEVEL
                     </th>
                     <th colspan="3" class="super-hdr super-hdr-overall" style="background:var(--admin-header-bg, #0e1b2f) !important;color:#ffffff !important;font-weight:800;letter-spacing:0.04em;text-align:center;border-right:2px solid rgba(255,255,255,0.22);">
                       OVERALL PERFORMANCE
                     </th>
-                    <th colspan="2" class="super-hdr" style="background:#1c122e !important;color:#c084fc !important;font-weight:800;letter-spacing:0.04em;text-align:center;">
+                    <th colspan="2" class="super-hdr" style="color:#c084fc !important;font-weight:800;letter-spacing:0.04em;text-align:center;">
                       KING &amp; QUEEN
                     </th>
                   </tr>

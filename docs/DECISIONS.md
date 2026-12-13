@@ -2906,3 +2906,29 @@ During a Basic English remedial session, a `Selection` exam (`1BSC-B` / `BASIC_E
   3. **Weekly Exam (`test_type === 'exam'`) Rule**: Weekly Storytelling Exams require **>= 40% (Grade C or above)** to pass (`is_passed = true`); task-completion bypass does not apply to exams.
   4. **Primary Rubric Focus (`speech-evaluation/index.ts`)**: AI evaluation prioritizes **narrative coherence & logical relevance** (`comprehension`) and **target vocabulary usage** (`vocabulary`), with encouraging tolerance for minor Second Step grammar slips when meaning is clear.
   5. **Conservative Heuristic Fallback (`js/storytelling-eval.js`)**: Offline fallback scoring caps heuristic grammar/vocab/relevance ceilings so weak or garbled transcripts are never inflated to 92–96% when the AI Edge Function is unavailable.
+
+---
+
+## DECISION-100: Manual-Only Promotion/Alumni, Dynamic 60% Default Passing Rate, Dynamic Task Repetitions (CEC 3x), Step 3 Debt Block Transparency & Sorting SSOT
+- **Date**: 2026-12-13
+- **Status**: Approved & Enforced
+- **Decisions**:
+  1. **Manual-Only Step Up & Alumni Graduation**: Automatic level-up and automatic transition to `ALUMNI` (`level_number = 99`) upon exam submission are strictly disabled while a batch is active (`checkAndTriggerLevelUp` in `js/api.js` and `js/test.js`). Promotions and Alumni transitions occur solely via Admin action (`STEP UP` / `LEVEL UP` or explicit status edit). Restoring `Alumni` → `Active` in Edit Mode automatically restores `level_id` to the batch's `current_level_id` (fallback Step 3).
+  2. **Dynamic Default Passing Rate (`60%`)**: Default passing threshold across all system classes and tests (including Vocabulary tasks & exams) is **`60%`**, while remaining dynamically overridable per class/test (e.g., `Camp 2nd Storytelling` at `40%`).
+  3. **Dynamic Default Task Repetitions (`CEC = 3x`, range `1–7`)**: Default task repetitions in **CEC** (and Evnikom) is **`3`** (configurable `1–7` dynamically per class/test), while other programs keep their existing defaults (e.g., `Tamata` / `Sheraton` = `1x`).
+  4. **Step 3 Alumni Graduation Gate (Final Exam + English Area Fine)**: Step 3 students may only `STEP UP` to `ALUMNI` when **ALL** required items are complete — including **Final Exam (`MAIN EXAMINER` & `SPEAKING TUTOR` scores, all 4 criteria each)** and zero unpaid English Area fines (`finesDebt > 0`). Blocked cells display the exact missing item(s) or fine amount via tooltip (orange `var(--grade-d)` when blocked solely by unpaid debt).
+  5. **Sorting Policy (`C — Class` vs `B — Batch`)**: Views under **`C — Class`** (`Class Hub`) sort by **Score** descending by default; views under **`B — Batch`** (`Student Roster`, `Grade`, `Attendance`) sort by **Student Name** (`A–Z`) by default.
+
+---
+
+## DECISION-101: Universal 4-Pillar International Speaking Rubric & Minimum 3-Letter Header Abbreviation Standard
+- **Date**: 2026-12-13
+- **Status**: Approved & Enforced
+- **Decisions**:
+  1. **Universal 4-Pillar Speaking Rubric (IELTS / Cambridge Aligned, 25% Each)**: All speaking evaluations across TopsCore (**Storytelling** in `C — Class` and **Final Exam** `MAIN EXAMINER` / `SPEAKING TUTOR` in `B — Batch`) strictly use the exact same 4 criteria in fixed order:
+     1. **`F&C`** — **Fluency & Coherence** (`25%`)
+     2. **`GRM`** — **Grammar** / Grammatical Range & Accuracy (`25%`)
+     3. **`VCB`** — **Vocabulary** / Lexical Resource (`25%`)
+     4. **`PRN`** — **Pronunciation** (`25%`)
+  2. **Dynamic 3-Tier Header Label Standard (Full → 5-Letter → 3-Letter)**: Table column headers rendered via `DataGrid`'s `resolveHeaderLabel(label, width, shortLabel, microLabel)` MUST show the **full name** whenever column width permits (`FLUENCY & COHERENCE`, `GRAMMAR`, `VOCABULARY`, `PRONUNCIATION`, `TOTAL`, `PRACTICE`, `PREDICATE`), shorten to **5 letters** when moderately tight (`FL&CO`, `GRAMM`, `VOCAB`, `PRONN`, `PRACT`, `PRDCT`), and shorten to **3 letters** only when narrow (`F&C`, `GRM`, **`VCB`** [matching class code SSOT], `PRN`, `TOT`, `PRC`, `PRD`). Two-letter cryptic abbreviations (`FC`, `GR`, `VC`, `PR`) are prohibited.
+  3. **Backward-Compatible Final Exam DB Mapping**: Until a dedicated schema migration renames columns in `final_exams`, UI column `VOC` maps cleanly to `examiner_idea` / `tutor_comprehension` without breaking existing records.

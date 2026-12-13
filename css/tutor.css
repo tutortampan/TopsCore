@@ -342,10 +342,10 @@ body.blade-discipline-active #tutor-top-header {
 /* 4.1 Bottom Master Switcher Dock (ATTEND | SCORES | FINES) - Full-Bleed 60px Tab Bar SSOT */
 .tutor-master-dock {
   width: 100% !important;
-  height: 60px !important;
-  min-height: 60px !important;
-  max-height: 60px !important;
-  line-height: 60px !important;
+  height: 50px !important;
+  min-height: 50px !important;
+  max-height: 50px !important;
+  line-height: 50px !important;
   flex-shrink: 0 !important;
   display: grid !important;
   grid-template-columns: repeat(3, 1fr) !important;
@@ -2014,7 +2014,8 @@ body.theme-light .arena-mini-card {
 .attendance-4col-table {
   width: 100% !important;
   table-layout: fixed !important; /* Strict fixed column proportion */
-  border-collapse: collapse !important;
+  border-collapse: separate !important;
+  border-spacing: 0 !important;
   font-size: 12px !important;
   text-align: center !important;
   box-sizing: border-box !important;
@@ -2022,9 +2023,7 @@ body.theme-light .arena-mini-card {
 }
 
 .attendance-4col-table th {
-  position: sticky !important;
-  top: 0 !important;
-  z-index: 5 !important;
+  position: static !important;
   height: 30px !important;
   min-height: 30px !important;
   line-height: 30px !important;
@@ -2042,16 +2041,21 @@ body.theme-light .arena-mini-card {
   box-sizing: border-box !important;
 }
 
-.attendance-4col-table tr.tutor-super-hdr-row th {
+.attendance-4col-table thead {
+  position: sticky !important;
   top: 0 !important;
-  z-index: 6 !important;
+  z-index: 25 !important;
+  background: #0f172a !important;
+}
+
+.attendance-4col-table tr.tutor-super-hdr-row th {
+  background: #0f172a !important;
   color: #f8fafc !important;
   border-bottom: 1px solid rgba(255, 255, 255, 0.14) !important;
 }
 
 .attendance-4col-table tr.tutor-sub-hdr-row th {
-  top: 30px !important;
-  z-index: 5 !important;
+  position: static !important;
 }
 
 .attendance-4col-table .super-hdr-divider {
@@ -2085,12 +2089,12 @@ body.theme-light .attendance-4col-table .super-hdr-divider {
   text-overflow: ellipsis !important;
 }
 
-/* Inverted Accent: From font to AREA (50% Opacity in Dark Mode) */
+/* Inverted Accent: Solid Opaque Equivalents (Zero Scroll Bleed-Through in Dark Mode) */
 .attendance-4col-table th.th-present {
   width: 15% !important;
   min-width: 0 !important;
   max-width: none !important;
-  background: rgba(22, 163, 74, 0.5) !important;
+  background: #135d3a !important;
   color: #ffffff !important;
   border-bottom: 2px solid rgba(255, 255, 255, 0.28) !important;
   border-right: 1px solid rgba(255, 255, 255, 0.15) !important;
@@ -2101,7 +2105,7 @@ body.theme-light .attendance-4col-table .super-hdr-divider {
   width: 15% !important;
   min-width: 0 !important;
   max-width: none !important;
-  background: rgba(2, 132, 199, 0.5) !important;
+  background: #094e78 !important;
   color: #ffffff !important;
   border-bottom: 2px solid rgba(255, 255, 255, 0.28) !important;
   border-right: 1px solid rgba(255, 255, 255, 0.15) !important;
@@ -2112,7 +2116,7 @@ body.theme-light .attendance-4col-table .super-hdr-divider {
   width: 15% !important;
   min-width: 0 !important;
   max-width: none !important;
-  background: rgba(234, 88, 12, 0.5) !important;
+  background: #7d371b !important;
   color: #ffffff !important;
   border-bottom: 2px solid rgba(255, 255, 255, 0.28) !important;
   border-right: 1px solid rgba(255, 255, 255, 0.15) !important;
@@ -2123,7 +2127,7 @@ body.theme-light .attendance-4col-table .super-hdr-divider {
   width: 15% !important;
   min-width: 0 !important;
   max-width: none !important;
-  background: rgba(220, 38, 38, 0.5) !important;
+  background: #761f29 !important;
   color: #ffffff !important;
   border-bottom: 2px solid rgba(255, 255, 255, 0.28) !important;
   text-shadow: none !important;
@@ -2188,7 +2192,7 @@ body.theme-light .attendance-4col-table .super-hdr-divider {
   justify-content: center !important;
   cursor: pointer !important;
   position: relative !important;
-  width: 18px !important;
+  width: 20px !important;
   height: 20px !important;
   margin: 0 auto !important;
 }
@@ -2196,10 +2200,11 @@ body.theme-light .attendance-4col-table .super-hdr-divider {
 .status-radio-label input[type="radio"] {
   appearance: none !important;
   -webkit-appearance: none !important;
-  width: 15px !important;
+  width: 20px !important;
   height: 20px !important;
-  min-width: 15px !important;
+  min-width: 20px !important;
   min-height: 20px !important;
+  aspect-ratio: 1 / 1 !important;
   border: 1.5px solid rgba(255, 255, 255, 0.28) !important;
   border-radius: 50% !important;
   outline: none !important;
@@ -4020,7 +4025,7 @@ body.theme-light .payment-datagrid-table thead th {
 .grade-datagrid-table {
   width: 100% !important;
   min-width: 100% !important;
-  table-layout: fixed !important;
+  table-layout: auto !important;
   border-collapse: collapse !important;
 }
 
@@ -4028,13 +4033,13 @@ body.theme-light .payment-datagrid-table thead th {
 .grade-datagrid-table td.td-batch-col,
 .attendance-4col-table th.th-batch-col,
 .attendance-4col-table td.td-batch-col {
-  width: 10% !important;
-  min-width: 0 !important;
-  max-width: 10% !important;
+  width: 38px !important;
+  min-width: 38px !important;
+  max-width: 44px !important;
   text-align: center !important;
   padding: 0 2px !important;
   font-size: 12px !important;
-  font-weight: var(--fw-strong) !important;
+  font-weight: 600 !important;
   letter-spacing: 0 !important;
   color: #38bdf8 !important;
   white-space: nowrap !important;
@@ -4057,9 +4062,9 @@ body.theme-light .attendance-4col-table td.td-batch-col {
 
 .grade-datagrid-table th.th-student-name,
 .grade-datagrid-table td.td-student-name {
-  width: 30% !important;
-  min-width: 0 !important;
-  max-width: 30% !important;
+  width: auto !important;
+  min-width: 116px !important;
+  max-width: 150px !important;
   position: static !important;
   background: transparent !important;
   z-index: 6 !important;
@@ -4071,8 +4076,13 @@ body.theme-light .attendance-4col-table td.td-batch-col {
   text-align: left !important;
   padding: 0 6px !important;
   font-size: 12px !important;
-  font-weight: var(--fw-strong) !important;
+  font-weight: 500 !important;
   color: #f1f5f9 !important;
+}
+.grade-datagrid-table td.td-student-name .student-nickname-hl,
+.attendance-4col-table td.td-student-name .student-nickname-hl {
+  color: var(--primary-tactical, #38bdf8) !important;
+  font-weight: 700 !important;
 }
 
 .grade-datagrid-table thead th.th-student-name {
@@ -4093,13 +4103,21 @@ body.theme-light .grade-datagrid-table thead th.th-student-name {
 
 .grade-datagrid-table th.th-exam-score {
   text-align: center !important;
-  padding: 0 2px !important;
+  padding: 0 4px !important;
   font-size: 12px !important;
-  font-weight: var(--fw-title) !important;
+  font-weight: 600 !important;
   letter-spacing: 0 !important;
   white-space: nowrap !important;
   width: auto !important;
-  min-width: 0 !important;
+  min-width: 44px !important;
+}
+.grade-datagrid-table th.th-exam-minmax {
+  padding: 0 !important;
+  font-size: 11px !important;
+  font-weight: 500 !important;
+  overflow: hidden !important;
+  white-space: nowrap !important;
+  box-sizing: border-box !important;
 }
 
 .grade-datagrid-table td.td-grade-cell {
@@ -4132,7 +4150,7 @@ body.theme-light .grade-datagrid-table thead th.th-student-name {
   color: #f8fafc !important;
   font-family: 'Inter', sans-serif !important;
   font-size: 12px !important;
-  font-weight: var(--fw-title) !important;
+  font-weight: 600 !important;
   text-align: center !important;
   box-sizing: border-box !important;
   padding: 0 2px !important;
@@ -4169,11 +4187,11 @@ body.theme-light .grade-datagrid-table thead th.th-student-name {
   box-shadow: inset 0 0 0 1.5px var(--primary-tactical, #38bdf8) !important;
 }
 
-.grade-manual-input.score-a { color: var(--grade-a, #00c000) !important; font-weight: var(--fw-title) !important; border: none !important; }
-.grade-manual-input.score-b { color: var(--grade-b, #95ff00) !important; font-weight: var(--fw-title) !important; border: none !important; }
-.grade-manual-input.score-c { color: var(--grade-c, #ffff00) !important; font-weight: var(--fw-title) !important; border: none !important; }
-.grade-manual-input.score-d { color: var(--grade-d, #FF8C00) !important; font-weight: var(--fw-title) !important; border: none !important; }
-.grade-manual-input.score-e { color: var(--grade-e, #ff0000) !important; font-weight: var(--fw-title) !important; border: none !important; }
+.grade-manual-input.score-a { color: var(--grade-a, #00c000) !important; font-weight: 700 !important; border: none !important; }
+.grade-manual-input.score-b { color: var(--grade-b, #95ff00) !important; font-weight: 700 !important; border: none !important; }
+.grade-manual-input.score-c { color: var(--grade-c, #ffff00) !important; font-weight: 700 !important; border: none !important; }
+.grade-manual-input.score-d { color: var(--grade-d, #FF8C00) !important; font-weight: 700 !important; border: none !important; }
+.grade-manual-input.score-e { color: var(--grade-e, #ff0000) !important; font-weight: 700 !important; border: none !important; }
 
 /* Rubric Modal & Cards */
 .rubric-score-card {
@@ -4842,3 +4860,494 @@ body.theme-light .badge-status-pill.badge-clear {
   color: #475569 !important;
 }
 
+
+
+/* ============================================================================
+   EXAM SESSION & 3RD SPEAKING FINAL EXAM (MOBILE-FIRST 10PX GRID)
+   ============================================================================ */
+.btn-exam-session-launcher {
+  margin-top: 10px;
+  background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%) !important;
+  border: 1px solid rgba(56, 189, 248, 0.45) !important;
+  color: #38bdf8 !important;
+}
+.btn-exam-session-launcher:hover {
+  border-color: #38bdf8 !important;
+  background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%) !important;
+}
+.exam-session-view {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex: 1 1 0;
+  min-height: 0;
+  overflow-y: auto;
+  width: 100%;
+  box-sizing: border-box;
+}
+.exam-session-view.hidden {
+  display: none !important;
+}
+  width: 100%;
+}
+.exam-session-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 40px;
+}
+.btn-exam-back {
+  height: 40px;
+  padding: 0 12px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.06);
+  color: #e2e8f0;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.exam-session-title-wrap {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+}
+.exam-session-title {
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: #f8fafc;
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.exam-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+.exam-cbt-card {
+  background: rgba(15, 23, 42, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 10px;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.exam-cbt-card.is-open {
+  border-color: rgba(34, 197, 94, 0.55);
+}
+.exam-cbt-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.exam-cbt-code {
+  font-size: 13px;
+  font-weight: 800;
+  color: #f8fafc;
+}
+.exam-cbt-badge {
+  font-size: 10px;
+  font-weight: 800;
+  padding: 2px 6px;
+  border-radius: 999px;
+  text-transform: uppercase;
+}
+.exam-cbt-badge.open {
+  background: rgba(34, 197, 94, 0.18);
+  color: #4ade80;
+}
+.exam-cbt-badge.locked {
+  background: rgba(148, 163, 184, 0.16);
+  color: #94a3b8;
+}
+.exam-cbt-name {
+  font-size: 12px;
+  color: #cbd5e1;
+  line-height: 1.3;
+}
+.btn-exam-toggle {
+  height: 36px;
+  border-radius: 8px;
+  border: 1px solid rgba(56, 189, 248, 0.4);
+  background: rgba(56, 189, 248, 0.12);
+  color: #38bdf8;
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.exam-cbt-card.is-open .btn-exam-toggle {
+  border-color: rgba(248, 113, 113, 0.45);
+  background: rgba(248, 113, 113, 0.12);
+  color: #f87171;
+}
+
+/* Final Exam Student List & Detail Page */
+.fe-student-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.fe-student-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px;
+  border-radius: 10px;
+  background: rgba(15, 23, 42, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  cursor: pointer;
+}
+.fe-student-row:hover {
+  border-color: rgba(56, 189, 248, 0.5);
+}
+.fe-student-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+  background: #1e293b;
+}
+.fe-student-info {
+  flex: 1;
+  min-width: 0;
+}
+.fe-student-name {
+  font-size: 13px;
+  font-weight: 700;
+  color: #f8fafc;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.fe-student-meta {
+  font-size: 11px;
+  color: #94a3b8;
+}
+.fe-student-score-pill {
+  font-size: 12px;
+  font-weight: 800;
+  padding: 4px 10px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.06);
+  color: #e2e8f0;
+}
+
+.fe-detail-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  background: rgba(15, 23, 42, 0.9);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 10px;
+  padding: 10px;
+}
+.fe-detail-hero {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.fe-detail-photo {
+  width: 60px;
+  height: 60px;
+  border-radius: 10px;
+  object-fit: cover;
+  border: 1px solid rgba(56, 189, 248, 0.4);
+  background: #1e293b;
+}
+.fe-rec-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px;
+  border-radius: 10px;
+  background: rgba(2, 6, 23, 0.7);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+.btn-fe-rec {
+  height: 40px;
+  padding: 0 14px;
+  border-radius: 8px;
+  border: none;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  color: #fff;
+  background: #ef4444;
+}
+.btn-fe-rec.recording {
+  background: #f59e0b;
+}
+.fe-rec-timer {
+  font-family: monospace;
+  font-size: 15px;
+  font-weight: 800;
+  color: #f8fafc;
+  flex: 1;
+  text-align: center;
+}
+.fe-pillars-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+.fe-pillar-box {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 8px;
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.fe-pillar-lbl {
+  font-size: 10px;
+  font-weight: 700;
+  color: #94a3b8;
+  text-transform: uppercase;
+}
+.fe-pillar-input {
+  width: 100%;
+  height: 30px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(15, 23, 42, 0.9);
+  color: #f8fafc;
+  font-size: 14px;
+  font-weight: 800;
+  text-align: center;
+}
+.fe-analysis-box {
+  background: rgba(2, 6, 23, 0.65);
+  border: 1px solid rgba(56, 189, 248, 0.25);
+  border-radius: 8px;
+  padding: 10px;
+  font-size: 12px;
+  color: #cbd5e1;
+  line-height: 1.45;
+}
+.fe-actions-row {
+  display: flex;
+  gap: 10px;
+}
+.fe-actions-row button {
+  flex: 1;
+  height: 40px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+
+/* ============================================================================
+   LAUNCHER REORDER (TUTOR CARD ABOVE SCHEDULE) & SEPARATED 10PX CLASS PANELS
+   ============================================================================ */
+#launcher-setup-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+#tutor-profile-card {
+  order: -1;
+}
+.class-panel-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  border: none !important;
+  background: transparent !important;
+}
+.class-panel-card {
+  min-height: 50px !important;
+  border-radius: 10px !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  background: rgba(15, 23, 42, 0.78) !important;
+  padding: 0 12px !important;
+}
+.class-panel-card.active {
+  border-color: rgba(56, 189, 248, 0.65) !important;
+  background: rgba(15, 23, 42, 0.96) !important;
+}
+
+/* Enforce hidden dock tabs & hide redundant class filter bar in Grades */
+.dock-switch-btn.hidden {
+  display: none !important;
+}
+#grade-top-panel {
+  display: none !important;
+}
+
+/* Fix Bottom Dock 50/50 split when 2 tabs are visible, 33/33/33 when 3 tabs */
+.tutor-master-dock {
+  display: flex !important;
+  width: 100% !important;
+}
+.tutor-master-dock .dock-switch-btn {
+  flex: 1 1 0 !important;
+  width: auto !important;
+}
+/* Fill vertical space in Launcher without dead gap */
+#launcher-setup-card {
+  flex: 1 1 auto;
+}
+#btn-start-class-master {
+  margin-top: auto !important;
+}
+
+/* Guarantee 10px gap between class rows */
+#class-schedule-matrix .class-panel-grid,
+.class-panel-grid {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 10px !important;
+}
+
+/* Dynamic 5-way equal height split with 10px gap for class panels */
+#class-schedule-matrix {
+  flex: 1 1 auto !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 10px !important;
+  border: none !important;
+  background: transparent !important;
+  padding: 0 !important;
+}
+#class-schedule-list,
+#class-schedule-matrix > div:not(.class-matrix-header) {
+  flex: 1 1 auto !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 10px !important;
+}
+.class-panel-card {
+  flex: 1 1 0 !important;
+  min-height: 44px !important;
+}
+
+/* Stretch #blade-attendance to full height so ENTER CLASSROOM docks 10px above bottom dock */
+#blade-attendance {
+  display: flex !important;
+  flex-direction: column !important;
+  flex: 1 1 auto !important;
+  min-height: 100% !important;
+}
+#blade-attendance.hidden,
+body.blade-grade-active #blade-attendance {
+  display: none !important;
+}
+#blade-grade:not(.hidden) {
+  display: flex !important;
+  flex-direction: column !important;
+  flex: 1 1 auto !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  overflow: hidden !important;
+}
+#desk-classroom-header {
+  --dch-accent: #38bdf8;
+  --dch-bg: rgba(56, 189, 248, 0.14);
+  width: 100%;
+  height: 60px;
+  min-height: 60px;
+  max-height: 60px;
+  padding: 0 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  background: var(--dch-bg);
+  border: none;
+  border-bottom: 2px solid var(--dch-accent);
+  border-radius: 0;
+  margin: 0;
+  box-sizing: border-box;
+  flex-shrink: 0;
+}
+#desk-classroom-header.dch-step-1 {
+  --dch-accent: var(--grade-e, #ff2e4c);
+  --dch-bg: rgba(255, 46, 76, 0.16);
+}
+#desk-classroom-header.dch-step-2 {
+  --dch-accent: var(--grade-c, #facc15);
+  --dch-bg: rgba(250, 204, 21, 0.14);
+}
+#desk-classroom-header.dch-step-3 {
+  --dch-accent: var(--primary-tactical, #38bdf8);
+  --dch-bg: rgba(56, 189, 248, 0.14);
+}
+#desk-classroom-header.hidden {
+  display: none !important;
+}
+.dch-class-name {
+  font-size: 18px;
+  font-weight: 900;
+  color: var(--dch-accent);
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.dch-tutor-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+.dch-tutor-name {
+  font-size: 14px;
+  font-weight: 700;
+  color: #f8fafc;
+  white-space: nowrap;
+}
+.dch-tutor-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  object-fit: cover;
+  border: 2px solid var(--dch-accent);
+  background: #0f172a;
+}
+
+/* Fix overflow clipping on ENTER CLASSROOM & force 10px gap between class cards */
+#blade-attendance {
+  height: 100% !important;
+  min-height: 0 !important;
+  overflow: hidden !important;
+}
+#launcher-setup-card {
+  flex: 1 1 0 !important;
+  min-height: 0 !important;
+  overflow: hidden !important;
+}
+#class-schedule-matrix {
+  flex: 1 1 0 !important;
+  min-height: 0 !important;
+  overflow: hidden !important;
+}
+.class-panel-card {
+  flex: 1 1 0 !important;
+  min-height: 0 !important;
+}
+.class-panel-card:not(:last-child) {
+  margin-bottom: 10px !important;
+}
+#btn-start-class-master {
+  flex-shrink: 0 !important;
+}
+
+/* 10px gap between schedule header and first class card */
+#class-schedule-matrix > *:first-child {
+  margin-bottom: 10px !important;
+}
+
+.class-panel-card:first-child {
+  margin-top: 10px !important;
+}

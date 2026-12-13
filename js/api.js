@@ -1741,7 +1741,7 @@ async function _fetchClassTestSettingsUncached(classId = null) {
     if (!error && data && data.value) {
       const parsed = typeof data.value === 'string' ? JSON.parse(data.value) : data.value;
       return {
-        taskRepetitions: Math.max(1, parseInt(parsed.taskRepetitions, 10) || 7),
+        taskRepetitions: Math.max(1, parseInt(parsed.taskRepetitions, 10) || 3),
         taskMinScore: Math.min(100, Math.max(1, parseInt(parsed.taskMinScore, 10) || 60)),
         examMinScore: Math.min(100, Math.max(1, parseInt(parsed.examMinScore, 10) || 60)),
         taskQuestionOrder: parsed.taskQuestionOrder === 'sequential' ? 'sequential' : 'random',
@@ -1772,14 +1772,14 @@ export async function saveClassTestSettings(classId, settings = {}, applyToExist
   } catch (_) {}
 
   const resolvedReps = settings.taskRepetitions != null
-    ? Math.max(1, parseInt(settings.taskRepetitions, 10) || 7)
-    : (existingSettings?.taskRepetitions ? Math.max(1, parseInt(existingSettings.taskRepetitions, 10) || 7) : 7);
+    ? Math.max(1, parseInt(settings.taskRepetitions, 10) || 3)
+    : (existingSettings?.taskRepetitions ? Math.max(1, parseInt(existingSettings.taskRepetitions, 10) || 3) : 3);
 
   const cleanSettings = {
     taskRepetitions: resolvedReps,
     taskMinScore: settings.taskMinScore != null
-      ? Math.min(100, Math.max(1, parseInt(settings.taskMinScore, 10) || 50))
-      : (existingSettings?.taskMinScore ? Number(existingSettings.taskMinScore) : 50),
+      ? Math.min(100, Math.max(1, parseInt(settings.taskMinScore, 10) || 60))
+      : (existingSettings?.taskMinScore ? Number(existingSettings.taskMinScore) : 60),
     examMinScore: settings.examMinScore != null
       ? Math.min(100, Math.max(1, parseInt(settings.examMinScore, 10) || 60))
       : (existingSettings?.examMinScore ? Number(existingSettings.examMinScore) : 60),
@@ -2732,7 +2732,7 @@ export async function startTest(studentId, testId, section = '') {
     const prereqTest = prereqTestRes.data;
     const testSettings = await fetchClassTestSettings(asmData.class_id);
     const { wordsTarget, phrasesTarget, maxTarget: targetReps, label: repLabel } = resolveTaskRepTargets(prereqTest, testSettings);
-    const defaultTaskMin = Number(testSettings?.taskMinScore) || 50;
+    const defaultTaskMin = Number(testSettings?.taskMinScore) || 60;
     const defaultExamMin = Number(testSettings?.examMinScore) || 60;
 
     const isPrereqExam = prereqTest ? isWeeklyExam(prereqTest) : false;
@@ -2837,7 +2837,7 @@ export async function startTest(studentId, testId, section = '') {
 
       if (themeTasks.length > 0) {
         const testSettings = await fetchClassTestSettings(asmData.class_id);
-        const taskMinScore = Number(testSettings?.taskMinScore) || 50;
+        const taskMinScore = Number(testSettings?.taskMinScore) || 60;
         const taskMap = Object.fromEntries(themeTasks.map(t => [t.id, t]));
 
         const taskIds = themeTasks.map(t => t.id);
@@ -2979,7 +2979,7 @@ export async function startTest(studentId, testId, section = '') {
 
     if (filteredPriorTasks.length > 0) {
       const testSettings = await fetchClassTestSettings(asmData.class_id);
-      const rawTargetReps = Number(testSettings?.taskRepetitions) || 7;
+      const rawTargetReps = Number(testSettings?.taskRepetitions) || 3;
       const targetReps = (rawTargetReps >= 14) ? Math.round(rawTargetReps / 2) : rawTargetReps;
       const priorTaskIds = filteredPriorTasks.map(t => t.id);
       const { data: priorTaskAttempts } = await sb.from('attempts')
@@ -5992,6 +5992,12 @@ export async function createVocabMasteryTest(config) {
 // LEVEL-UP ENGINE (AUDITS ALL EXAMS IN CURRENT LEVEL)
 // ============================================================
 export async function checkAndTriggerLevelUp(studentId, currentLevelId) {
+  // Auto level-up & auto-alumni strictly disabled:
+  // Students must remain in their active batch/step until manually promoted by Admin (STEP UP / LEVEL UP).
+  return { levelUp: false, newLevel: null, status: 'MANUAL_PROMOTION_ONLY' };
+}
+
+export async function _legacyDisabledCheckAndTriggerLevelUp(studentId, currentLevelId) {
   const sb = await getSupabase();
   const [
     { data: levelData, error: lvlErr },

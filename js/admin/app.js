@@ -428,7 +428,7 @@ import {
 } from '../api.js?v=20261125_v688';
 import { setAdminSession, getAdminSession, clearAdminSession, isTutorRole } from '../session.js?v=20261106_v160';
 import { getSupabase } from '../supabase.js?v=20261106_v160';
-import { renderStudents as _renderStudentsModule } from './student-management.js?v=20261202_v702';
+import { renderStudents as _renderStudentsModule } from './student-management.js?v=20261213_v714';
 import { openTestBuilder } from './test-builder.js?v=20261106_v160';
 import { renderResults } from './class.js?v=20261116_v572';
 import { renderClassTestSessions } from './tests-access.js?v=20261203_v713';
@@ -446,7 +446,7 @@ import { openCrudModal, openBulkEditTestsModal } from './crud-modals.js?v=202611
 import { renderCurriculum } from './curriculum-management.js?v=20261201_v161';
 import { renderClassesHub } from './classes-hub.js?v=20261127_v693';
 import { renderDashboard } from './admin-deck.js?v=20261201_v657';
-import { openStudentFullEdit } from './student-management.js?v=20261202_v702';
+import { openStudentFullEdit } from './student-management.js?v=20261213_v714';
 import { renderStudentsRegistration } from './student-registration.js?v=20261127_v701';
 import { renderAcademicGradebook } from './academic-gradebook.js?v=20261201_v679';
 
@@ -1586,14 +1586,14 @@ if (typeof window !== 'undefined') {
           if (relevantTestIds.length === 0) return [];
           const CHUNK_SIZE = 80;
           if (relevantTestIds.length <= CHUNK_SIZE) {
-            return adminFetchAll('attempts', 'id, student_id, test_id, attempt_number, status, score, correct_count, total_questions, percentage, effective_score, grade, is_best_score, is_forgiven, forgiven_reason, is_manual_override, forgiven_by, forgiven_at, is_remedial_unlocked, created_at, submitted_at', { test_id: relevantTestIds }).catch(() => []);
+            return adminFetchAll('attempts', 'id, student_id, test_id, attempt_number, status, score, correct_count, total_questions, percentage, effective_score, grade, is_best_score, is_forgiven, forgiven_reason, is_manual_override, forgiven_by, forgiven_at, is_remedial_unlocked, created_at, submitted_at, pillars', { test_id: relevantTestIds }).catch(() => []);
           }
           const chunks = [];
           for (let i = 0; i < relevantTestIds.length; i += CHUNK_SIZE) {
             chunks.push(relevantTestIds.slice(i, i + CHUNK_SIZE));
           }
           const chunkResults = await Promise.all(chunks.map(chunk =>
-            adminFetchAll('attempts', 'id, student_id, test_id, attempt_number, status, score, correct_count, total_questions, percentage, effective_score, grade, is_best_score, is_forgiven, forgiven_reason, is_manual_override, forgiven_by, forgiven_at, is_remedial_unlocked, created_at, submitted_at', { test_id: chunk }).catch(() => [])
+            adminFetchAll('attempts', 'id, student_id, test_id, attempt_number, status, score, correct_count, total_questions, percentage, effective_score, grade, is_best_score, is_forgiven, forgiven_reason, is_manual_override, forgiven_by, forgiven_at, is_remedial_unlocked, created_at, submitted_at, pillars', { test_id: chunk }).catch(() => [])
           ));
           return chunkResults.flat();
         })();
@@ -1918,7 +1918,7 @@ if (typeof window !== 'undefined') {
           } catch (_) {}
           const classTaskReps = parsedClassSettings?.taskRepetitions ? Number(parsedClassSettings.taskRepetitions) : null;
           const isExamTest = String(r?.category || r?.test_type || '').toLowerCase().includes('exam') || String(r?.title || '').toLowerCase().includes('exam');
-          const repetitions = isExamTest ? 1 : Math.max(1, parseInt(r?.payload?.task_repetitions || r?.required_repetitions || classTaskReps, 10) || 7);
+          const repetitions = isExamTest ? 1 : Math.max(1, parseInt(r?.payload?.task_repetitions || r?.required_repetitions || classTaskReps, 10) || 3);
 
           const rawWordsAns = r?.payload?.words_answer_type || r?.payload?.wordsAnswerType
             || (isExamTest ? parsedClassSettings?.wordsExamAnswer : parsedClassSettings?.wordsTaskAnswer)
@@ -2073,9 +2073,9 @@ if (typeof window !== 'undefined') {
 
         // Fetch dynamic test system settings for this class (target repetitions & pass threshold)
         const classTestSettings = (typeof fetchClassTestSettings === 'function')
-          ? await fetchClassTestSettings(classId || cid).catch(() => ({ taskRepetitions: 7, taskMinScore: 60, examMinScore: 60 }))
-          : { taskRepetitions: 7, taskMinScore: 60, examMinScore: 60 };
-        const targetReps = Math.max(1, Number(classTestSettings?.taskRepetitions) || 7);
+          ? await fetchClassTestSettings(classId || cid).catch(() => ({ taskRepetitions: 3, taskMinScore: 60, examMinScore: 60 }))
+          : { taskRepetitions: 3, taskMinScore: 60, examMinScore: 60 };
+        const targetReps = Math.max(1, Number(classTestSettings?.taskRepetitions) || 3);
         // Per-component repetition target (Words or Phrases individually — dynamic from class settings)
         const compTargetReps = (targetReps >= 14) ? Math.round(targetReps / 2) : targetReps;
         window._classHubCompTargetReps = compTargetReps;
@@ -3413,7 +3413,7 @@ if (typeof window !== 'undefined') {
                   if (isExam) {
                     return `<span style="font-size:12px; font-weight:700; color:var(--clr-text-3, #94a3b8); font-variant-numeric:tabular-nums;" title="Milestone Exam (1x Final)">1x</span>`;
                   }
-                  const rCount = row.repetitions || 7;
+                  const rCount = row.repetitions || 3;
                   return `<span style="font-size:12px; font-weight:700; color:var(--clr-text-1, #f8fafc); font-variant-numeric:tabular-nums;" title="${rCount}x Repetitions Target">${rCount}x</span>`;
                 }
               }] : []),
@@ -4301,7 +4301,7 @@ if (typeof window !== 'undefined') {
                   const tc = d?.themeCode || parts[0];
                   const topCode = d?.topicCode || (parts.length > 1 ? parts.slice(1).join('_') : null);
                   const reps = Number(d?.reps != null ? d.reps : (d?.earned != null ? d.earned : 0));
-                  const maxReps = Number(d?.targetReps || d?.maxTasks || 7);
+                  const maxReps = Number(d?.targetReps || d?.maxTasks || 3);
 
                   const taskAsmsInTheme = window._themeTaskAsmsMap?.[tc] || [];
                   let targetTasks = [];
@@ -4867,18 +4867,25 @@ if (typeof window !== 'undefined') {
               });
             });
 
-            // Class-Peer Baseline (scoped strictly per Batch): When any classmate in the same batch reaches/unlocks or completes a theme, unattempted classmates in that batch start at 0
+            // Class-Peer Baseline (scoped strictly per Batch): When any classmate in the same batch reaches/unlocks or completes a theme or CBT test, unattempted classmates in that batch start at 0
             const batchReachedThemesMap = new Map();
+            const batchReachedTaskIdsMap = new Map();
             const themeMaxQMap = {};
+            const isValidDoneStatus = (st) => ['submitted', 'auto_submitted', 'evaluated', 'graded'].includes(String(st || '').toLowerCase());
             sortedActiveThemes.forEach(tc => {
               studentsGridData.forEach(r => {
                 const bKey = String(r._raw?.batch_id || r.batchName || 'ALL');
+                r._batchKey = bKey;
                 if (!batchReachedThemesMap.has(bKey)) batchReachedThemesMap.set(bKey, new Set());
+                if (!batchReachedTaskIdsMap.has(bKey)) batchReachedTaskIdsMap.set(bKey, new Set());
                 const isRowReached = Boolean(
                   r[`theme_${tc}_has_exam_att`] ||
                   (Number(r[`theme_${tc}_task_max`] || 0) > 0 && r[`theme_${tc}_task_completed`])
                 );
                 if (isRowReached) batchReachedThemesMap.get(bKey).add(tc);
+                Object.entries(r.asmScores || {}).forEach(([asmId, att]) => {
+                  if (att && isValidDoneStatus(att.status)) batchReachedTaskIdsMap.get(bKey).add(asmId);
+                });
               });
               const sampleRow = studentsGridData.find(r => r[`theme_${tc}_max_q`] != null && Number(r[`theme_${tc}_max_q`]) > 0);
               if (sampleRow) {
@@ -4924,11 +4931,14 @@ if (typeof window !== 'undefined') {
                   row[`theme_${tc}_baseline_zero`] = true;
                 }
               });
-              // Compute totalAllPoints & overallTestPct across ALL completed tests in the row (Tasks/Drills + Exams)
+              // Compute totalAllPoints & overallTestPct across ALL batch-reached tests in the row (Tasks/Drills + Exams; unattempted = 0%)
               let allTestsPtsSum = 0;
               let allTestsPctSum = 0;
               let allTestsCompletedCount = 0;
-              Object.values(row.asmScores || {}).forEach(att => {
+              let allTestsReachedCount = 0;
+              const batchReachedTasks = batchReachedTaskIdsMap.get(bKey) || new Set();
+              const scoredAsmIds = new Set();
+              Object.entries(row.asmScores || {}).forEach(([asmId, att]) => {
                 if (!att) return;
                 const st = String(att.status || '').toLowerCase();
                 if (!['submitted', 'auto_submitted', 'evaluated', 'graded'].includes(st)) return;
@@ -4940,9 +4950,14 @@ if (typeof window !== 'undefined') {
                 allTestsPtsSum += pts;
                 allTestsPctSum += pct;
                 allTestsCompletedCount++;
+                scoredAsmIds.add(asmId);
               });
+              batchReachedTasks.forEach(asmId => {
+                if (!scoredAsmIds.has(asmId)) allTestsReachedCount++;
+              });
+              const denomTests = allTestsCompletedCount + allTestsReachedCount;
               row.totalAllPoints = allTestsPtsSum;
-              row.overallTestPct = allTestsCompletedCount > 0 ? Math.round(allTestsPctSum / allTestsCompletedCount) : null;
+              row.overallTestPct = denomTests > 0 ? Math.round(allTestsPctSum / denomTests) : null;
               row.allTestsCompletedCount = allTestsCompletedCount;
 
               if (hasAnyThemeExam || batchReachedThemes.size > 0) {
@@ -5010,10 +5025,10 @@ if (typeof window !== 'undefined') {
 
             // Dynamic super-headers: STUDENTS DATA (3 cols: BTC, NIS & STUDENT NAME), active themes, and OVERALL (4 cols) at the far right
             const themeStyles = {
-              'A': 'background: var(--admin-header-bg, #0f172a) !important; color: #ff2d87 !important;',
-              'B': 'background: var(--admin-header-bg, #0f172a) !important; color: #ff8c00 !important;',
-              'C': 'background: var(--admin-header-bg, #0f172a) !important; color: #95ff00 !important;',
-              'D': 'background: var(--admin-header-bg, #0f172a) !important; color: #38bdf8 !important;'
+              'A': 'color: #ff2d87 !important;',
+              'B': 'color: #ff8c00 !important;',
+              'C': 'color: #95ff00 !important;',
+              'D': 'color: #38bdf8 !important;'
             };
 
             const themeSubHeaderStyles = {
@@ -5061,7 +5076,7 @@ if (typeof window !== 'undefined') {
                   style: themeStyles[tc] || ''
                 });
               });
-              dynamicSuperHeaders.push({ label: 'OVERALL', colSpan: 5, className: 'super-hdr super-hdr-overall', style: 'color: #ffffff !important;' });
+              dynamicSuperHeaders.push({ label: 'OVERALL', colSpan: 2, className: 'super-hdr super-hdr-overall', style: 'color: #ffffff !important;' });
             } else {
               const activeThemeCode = sortedActiveThemes.includes(selectedTheme) ? selectedTheme : (sortedActiveThemes[0] || 'A');
               const asmsInTheme = themeGroups[activeThemeCode] || [];
@@ -5132,9 +5147,9 @@ if (typeof window !== 'undefined') {
               const activeExamHasPhrases = isVocab && !isLevel2Vocab && (examAsmsInTheme.some(e => e.payload?.is_unified || e.payload?.category === 'phrases' || /PHRASE/i.test(e.shell_code || e.title || '')) || checkThemeHasPhrases(taskAsmsInTheme));
               dynamicSuperHeaders.push({
                 label: isStorytellingClass ? `THEME ${activeThemeCode} EXAM` : `THEME ${activeThemeCode}${tName} EXAM`,
-                colSpan: isStorytellingClass ? 2 : (activeExamHasPhrases ? 7 : 4),
+                colSpan: isStorytellingClass ? (examAsmsInTheme.length > 0 ? 6 : 2) : (activeExamHasPhrases ? 7 : 4),
                 className: `${themeColorClasses[activeThemeCode] || 'super-hdr super-hdr-theme'} super-hdr-exam super-hdr-exam-${activeThemeCode.toLowerCase()}`,
-                style: themeStyles[activeThemeCode] || 'background: var(--admin-header-bg, #0f172a) !important;'
+                style: themeStyles[activeThemeCode] || ''
               });
             }
 
@@ -5223,6 +5238,10 @@ if (typeof window !== 'undefined') {
                         const color = typeof getGradeColorByScore === 'function' ? getGradeColorByScore(pct, { passThreshold: 40 }) : '#ffffff';
                         return `<span style="color:${color}; font-weight:700; font-size:12px; font-variant-numeric:tabular-nums; cursor:pointer;" onclick="event.stopPropagation(); window.switchClassAttendanceTheme('${tc}');" ondblclick="event.stopPropagation(); if(typeof window.toggleAttendanceManualEditMode==='function') window.toggleAttendanceManualEditMode(true);" title="${escapeHtml(topCode)} (${escapeHtml(topName)}): ${pts} PTS (${pct}%) · Click to open Theme ${tc}, double-click to edit">${pts}</span>`;
                       }
+                      const isPeerTaskReached = batchReachedTaskIdsMap.get(row._batchKey)?.has(task.id);
+                      if (isPeerTaskReached) {
+                        return `<span style="color:var(--grade-e, #ff0000); font-weight:700; font-size:12px; font-variant-numeric:tabular-nums; cursor:pointer;" onclick="event.stopPropagation(); window.switchClassAttendanceTheme('${tc}');" ondblclick="event.stopPropagation(); if(typeof window.toggleAttendanceManualEditMode==='function') window.toggleAttendanceManualEditMode(true);" title="${escapeHtml(topCode)} (${escapeHtml(topName)}): Not submitted yet (Class-Peer Baseline 0) · Click to open Theme ${tc}, double-click to edit">0</span>`;
+                      }
                       return `<span style="color:#64748b; font-size:12px; cursor:pointer;" onclick="event.stopPropagation(); window.switchClassAttendanceTheme('${tc}');" ondblclick="event.stopPropagation(); if(typeof window.toggleAttendanceManualEditMode==='function') window.toggleAttendanceManualEditMode(true);" title="Click to open Theme ${tc}, double-click to edit">—</span>`;
                     }
                   });
@@ -5232,29 +5251,34 @@ if (typeof window !== 'undefined') {
                   if (!task) return;
                   const rawTaskQ = Number(task.total_questions || getAsmExpectedMax(task) || 100) || 100;
                   const criteriaList = [
-                    { key: 'fluency_coherence', short: 'FC', full: 'Fluency & Coherence (25%)' },
-                    { key: 'grammar', short: 'GR', full: 'Grammar (25%)' },
-                    { key: 'vocabulary', short: 'VC', full: 'Vocabulary (25%)' },
-                    { key: 'pronunciation', short: 'PR', full: 'Pronunciation (25%)' }
+                    { key: 'fluency_coherence', short: 'F&C', full: 'Fluency & Coherence (25%)' },
+                    { key: 'grammar', short: 'GRM', full: 'Grammar (25%)' },
+                    { key: 'vocabulary', short: 'VCB', full: 'Vocabulary (25%)' },
+                    { key: 'pronunciation', short: 'PRN', full: 'Pronunciation (25%)' }
                   ];
                   criteriaList.forEach(cr => {
                     dynamicAsmCols.push({
                       key: `story_topic_${task.id}_crit_${cr.key}`,
                       className: `col-asm col-task col-story-crit col-theme-topic-${tc.toLowerCase()}`,
-                      width: isCompact ? '40px' : '56px',
-                      minWidth: isCompact ? '36px' : '50px',
-                      headerTitle: `${topCode} · ${cr.full} (0–100%)`,
-                      title: `${cr.full} (0–100%)`,
+                      width: isCompact ? '44px' : '56px',
+                      minWidth: isCompact ? '42px' : '50px',
+                      headerTitle: `${topCode} · ${cr.full} (10–25 pts)`,
+                      title: `${cr.full} (0–25 pts)`,
                       label: cr.short,
                       shortLabel: cr.short,
                       microLabel: cr.short,
-                      subSubLabel: fmtMinMaxSubSub(40, 100),
+                      subSubLabel: fmtMinMaxSubSub(10, 25),
                       sortable: true,
                       align: 'center',
                       render: (val, row) => {
                         const att = row.asmScores?.[task.id];
-                        if (!att || (att.score == null && att.percentage == null)) return `<span style="color:#64748b; font-size:12px;">—</span>`;
-                        const pillarsObj = att.payload?.pillars || att.monologue_holistic?.pillars || {};
+                        if (!att || (att.score == null && att.percentage == null)) {
+                          if (batchReachedTaskIdsMap.get(row._batchKey)?.has(task.id)) {
+                            return `<span style="color:var(--grade-e, #ff0000); font-weight:700; font-size:12px; font-variant-numeric:tabular-nums;" title="${topCode} ${cr.full}: Not submitted yet (Class-Peer Baseline 0)">0</span>`;
+                          }
+                          return `<span style="color:#64748b; font-size:12px;">—</span>`;
+                        }
+                        const pillarsObj = att.pillars || att.payload?.pillars || att.monologue_holistic?.pillars || {};
                         const rubricObj = att.payload?.rubric || {};
                         const pEntry = pillarsObj[cr.key]
                           || (cr.key === 'fluency_coherence' ? (pillarsObj.comprehension || pillarsObj.fluency) : null)
@@ -5262,13 +5286,16 @@ if (typeof window !== 'undefined') {
                         const rubricVal = pEntry?.score ?? rubricObj[cr.key]
                           ?? (cr.key === 'fluency_coherence' ? (rubricObj.comprehension ?? rubricObj.fluency) : null)
                           ?? (cr.key === 'pronunciation' ? (rubricObj.fluency_pronunciation ?? rubricObj.fluency) : null);
-                        const attTq = Number(att.total_questions || rawTaskQ || 100);
-                        const basePct = att.percentage != null ? Math.round(Number(att.percentage)) : Math.round((Number(att.score) / Math.max(1, attTq)) * 100);
-                        const pct = rubricVal != null
-                          ? (Number(rubricVal) <= 5 ? Math.round((Number(rubricVal) / 5) * 100) : Math.round(Number(rubricVal)))
-                          : basePct;
+                        if (rubricVal == null) {
+                          if (batchReachedTaskIdsMap.get(row._batchKey)?.has(task.id)) {
+                            return `<span style="color:var(--grade-e, #ff0000); font-weight:700; font-size:12px; font-variant-numeric:tabular-nums;" title="${topCode} ${cr.full}: Not evaluated yet (Class-Peer Baseline 0)">0</span>`;
+                          }
+                          return `<span style="color:#64748b; font-size:12px;">—</span>`;
+                        }
+                        const pct = Number(rubricVal) <= 5 ? Math.round((Number(rubricVal) / 5) * 100) : Math.round(Number(rubricVal));
+                        const pts = Math.round(pct / 4);
                         const color = typeof getGradeColorByScore === 'function' ? getGradeColorByScore(pct, { passThreshold: 40 }) : '#ffffff';
-                        return `<span style="color:${color}; font-weight:700; font-size:12px; font-variant-numeric:tabular-nums; cursor:pointer;" onclick="event.stopPropagation(); if(typeof window.showStudentTopicAttemptsModal==='function') window.showStudentTopicAttemptsModal('${row.id}', '${escapeHtml(row.displayName)}', '${tc}', '${topCode}', 'words', '${task.id}');" ondblclick="event.stopPropagation(); if(typeof window.toggleAttendanceManualEditMode==='function') window.toggleAttendanceManualEditMode(true);" title="${topCode} ${cr.full}: ${pct}% · Click to inspect, double-click to edit">${pct}%</span>`;
+                        return `<span style="color:${color}; font-weight:700; font-size:12px; font-variant-numeric:tabular-nums; cursor:pointer;" onclick="event.stopPropagation(); if(typeof window.showStudentTopicAttemptsModal==='function') window.showStudentTopicAttemptsModal('${row.id}', '${escapeHtml(row.displayName)}', '${tc}', '${topCode}', 'words', '${task.id}');" ondblclick="event.stopPropagation(); if(typeof window.toggleAttendanceManualEditMode==='function') window.toggleAttendanceManualEditMode(true);" title="${topCode} ${cr.full}: ${pts}/25 (${pct}%) · Click to inspect, double-click to edit">${pts}</span>`;
                       }
                     });
                   });
@@ -5277,11 +5304,11 @@ if (typeof window !== 'undefined') {
                     className: `col-asm col-task col-story-topic-pts col-theme-topic-${tc.toLowerCase()}`,
                     width: isCompact ? '44px' : '56px',
                     minWidth: isCompact ? '40px' : '50px',
-                    headerTitle: `${topCode} Score (${topName}) (Min 40% / Max 100%)`,
-                    title: `${topCode} Score`,
-                    label: 'SCORE',
-                    shortLabel: 'SCR',
-                    microLabel: 'SCR',
+                    headerTitle: `${topCode} Points (${topName}) (Min 40 / Max 100)`,
+                    title: `${topCode} Points`,
+                    label: 'POINTS',
+                    shortLabel: 'PTS',
+                    microLabel: 'PTS',
                     subSubLabel: fmtMinMaxSubSub(40, 100),
                     sortable: true,
                     align: 'center',
@@ -5304,7 +5331,10 @@ if (typeof window !== 'undefined') {
                       if (att && (att.percentage != null || att.score != null)) {
                         const scalePct = Number(cleanPct || 0);
                         const color = typeof getGradeColorByScore === 'function' ? getGradeColorByScore(scalePct, { passThreshold: 40 }) : '#ffffff';
-                        return `<span style="color:${color}; font-weight:800; font-size:12px; font-variant-numeric:tabular-nums;">${scalePct}%</span>`;
+                        return `<span style="color:${color}; font-weight:800; font-size:12px; font-variant-numeric:tabular-nums;">${scalePct}</span>`;
+                      }
+                      if (batchReachedTaskIdsMap.get(row._batchKey)?.has(task.id)) {
+                        return `<span style="color:var(--grade-e, #ff0000); font-weight:800; font-size:12px; font-variant-numeric:tabular-nums;" title="${topCode} Points: Not submitted yet (Class-Peer Baseline 0)">0</span>`;
                       }
                       return `<span style="color:#64748b; font-size:12px;">—</span>`;
                     }
@@ -5323,7 +5353,12 @@ if (typeof window !== 'undefined') {
                     align: 'center',
                     render: (val, row) => {
                       const att = row.asmScores?.[task.id];
-                      if (!att || (att.score == null && att.percentage == null)) return `<span style="color:#64748b; font-size:12px;">—</span>`;
+                      if (!att || (att.score == null && att.percentage == null)) {
+                        if (batchReachedTaskIdsMap.get(row._batchKey)?.has(task.id)) {
+                          return `<span style="color:var(--grade-e, #ff0000); font-weight:700; font-size:12px;" title="${topCode} Grade: Not submitted yet (Class-Peer Baseline E)">E</span>`;
+                        }
+                        return `<span style="color:#64748b; font-size:12px;">—</span>`;
+                      }
                       const attTq = Number(att.total_questions || rawTaskQ || 100);
                       const scalePct = att.percentage != null ? Math.round(Number(att.percentage)) : Math.round((Number(att.score) / Math.max(1, attTq)) * 100);
                       const grd = typeof calculateGrade === 'function' ? calculateGrade(scalePct, { passThreshold: 40 }) : 'C';
@@ -5651,6 +5686,22 @@ if (typeof window !== 'undefined') {
                           `;
                         }
 
+                        const isPeerWordsReached = studentsGridData.some(r => {
+                          if (r._batchKey !== row._batchKey) return false;
+                          const info = getTopicAttemptsForComp(r.allAttempts, matchingTasks, 'words');
+                          return info.attempts.length > repIdx || (r[`theme_${tc}_topic_${topCode}_words_reps`] || 0) > repIdx;
+                        });
+                        if (isPeerWordsReached) {
+                          return `
+                            <div class="asm-cell-rep-rate" style="display:flex; align-items:center; justify-content:center; cursor:pointer;"
+                                 onclick="event.stopPropagation(); if(typeof window.showStudentTopicAttemptsModal==='function') window.showStudentTopicAttemptsModal('${row.id}', '${escapeHtml(row.displayName)}', '${tc}', '${topCode}', 'words', '${taskId}');"
+                                 ondblclick="event.stopPropagation(); if(typeof window.toggleAttendanceManualEditMode==='function') window.toggleAttendanceManualEditMode(true);"
+                                 title="Topic ${topCode} Words Attempt #${rep}: Not attempted yet (Class-Peer Baseline 0%) - Double-click to edit">
+                              <span style="font-size:12px; font-weight:700; color:var(--grade-e, #ff0000); font-variant-numeric:tabular-nums;">0%</span>
+                            </div>
+                          `;
+                        }
+
                         return `
                           <div class="asm-cell-rep-rate" style="display:flex; align-items:center; justify-content:center; cursor:pointer;"
                                onclick="event.stopPropagation(); if(typeof window.showStudentTopicAttemptsModal==='function') window.showStudentTopicAttemptsModal('${row.id}', '${escapeHtml(row.displayName)}', '${tc}', '${topCode}', 'words', '${taskId}');"
@@ -5752,6 +5803,22 @@ if (typeof window !== 'undefined') {
                             `;
                           }
 
+                          const isPeerPhrasesReached = studentsGridData.some(r => {
+                            if (r._batchKey !== row._batchKey) return false;
+                            const info = getTopicAttemptsForComp(r.allAttempts, matchingTasks, 'phrases');
+                            return info.attempts.length > repIdx || (r[`theme_${tc}_topic_${topCode}_phrases_reps`] || 0) > repIdx;
+                          });
+                          if (isPeerPhrasesReached) {
+                            return `
+                              <div class="asm-cell-rep-rate" style="display:flex; align-items:center; justify-content:center; cursor:pointer;"
+                                   onclick="event.stopPropagation(); if(typeof window.showStudentTopicAttemptsModal==='function') window.showStudentTopicAttemptsModal('${row.id}', '${escapeHtml(row.displayName)}', '${tc}', '${topCode}', 'phrases', '${taskId}');"
+                                   ondblclick="event.stopPropagation(); if(typeof window.toggleAttendanceManualEditMode==='function') window.toggleAttendanceManualEditMode(true);"
+                                   title="Topic ${topCode} Phrases Attempt #${rep}: Not attempted yet (Class-Peer Baseline 0%) - Double-click to edit">
+                                <span style="font-size:12px; font-weight:700; color:var(--grade-e, #ff0000); font-variant-numeric:tabular-nums;">0%</span>
+                              </div>
+                            `;
+                          }
+
                           return `
                             <div class="asm-cell-rep-rate" style="display:flex; align-items:center; justify-content:center; cursor:pointer;"
                                  onclick="event.stopPropagation(); if(typeof window.showStudentTopicAttemptsModal==='function') window.showStudentTopicAttemptsModal('${row.id}', '${escapeHtml(row.displayName)}', '${tc}', '${topCode}', 'phrases', '${taskId}');"
@@ -5839,8 +5906,8 @@ if (typeof window !== 'undefined') {
 
                     if (!isTaskCompleted && row[`theme_${tc}_baseline_zero`]) {
                       return `
-                        <div style="display:flex; align-items:center; justify-content:center;" title="Tasks Incomplete (${earnedTasks}/${maxTasks}). Baseline 0% until completed.">
-                          <span style="font-size:12px; font-weight:600; color:var(--admin-text-muted, #94a3b8);">—</span>
+                        <div style="display:flex; align-items:center; justify-content:center;" title="Tasks Incomplete (${earnedTasks}/${maxTasks}). Class-Peer Baseline 0% until completed.">
+                          <span style="font-size:12px; font-weight:700; color:var(--grade-e, #ff0000); font-variant-numeric:tabular-nums;">0%</span>
                         </div>
                       `;
                     }
@@ -6014,8 +6081,8 @@ if (typeof window !== 'undefined') {
                     }
                     if (!isTaskCompleted && row[`theme_${tc}_baseline_zero`]) {
                       return `
-                        <div style="display:flex; align-items:center; justify-content:center;" title="Tasks Incomplete (${earnedTasks}/${maxTasks}). Baseline 0% until completed.">
-                          <span style="font-size:12px; font-weight:600; color:var(--admin-text-muted, #94a3b8);">—</span>
+                        <div style="display:flex; align-items:center; justify-content:center;" title="Tasks Incomplete (${earnedTasks}/${maxTasks}). Class-Peer Baseline 0% until completed.">
+                          <span style="font-size:12px; font-weight:700; color:var(--grade-e, #ff0000); font-variant-numeric:tabular-nums;">0%</span>
                         </div>
                       `;
                     }
@@ -6250,7 +6317,7 @@ if (typeof window !== 'undefined') {
                     } else if (hasExamAttempt && isPassed) {
                       passHtml = `<span style="color:var(--grade-a); display:inline-flex; align-items:center;" title="Passed (${scoreVal}%)">${getSvgIcon('check-circle', 14)}</span>`;
                     } else if (hasExamAttempt && !isPassed) {
-                      passHtml = `<span style="color:var(--grade-e); font-weight:700; font-size:12px;" title="Failed (${scoreVal}%)">—</span>`;
+                      passHtml = `<span style="color:var(--grade-e); font-weight:700; font-size:12px;" title="Failed (${scoreVal}%) — Remedial Required">R</span>`;
                     }
 
                     return `
@@ -6279,7 +6346,7 @@ if (typeof window !== 'undefined') {
                 render: (val, row) => {
                   const isManualMode = Boolean(window._classManualScoreEditMode);
                   const scoreVal = row[`theme_${tc}_score`];
-                  const hasExamAttempt = Boolean(row[`theme_${tc}_has_exam_att`]);
+                  const hasExamAttempt = Boolean(row[`theme_${tc}_has_exam_att`] || row[`theme_${tc}_baseline_zero`]);
                   const isTaskCompleted = Boolean(row[`theme_${tc}_task_completed`]);
                   const earnedTasks = row[`theme_${tc}_task_progress`] || 0;
                   const maxTasks = row[`theme_${tc}_task_max`] || 0;
@@ -6345,6 +6412,57 @@ if (typeof window !== 'undefined') {
               });
               }
 
+              // 2b. Storytelling Exam 4 Rubric Criteria Columns (FLU, GRM, VOC, PRN) in Theme Detail Mode
+              if (isStorytellingClass && !isOverviewMode && examAsms.length > 0) {
+                const examObj = examAsms[0];
+                const examCritList = [
+                  { key: 'fluency_coherence', short: 'F&C', full: 'Fluency & Coherence (25%)' },
+                  { key: 'grammar', short: 'GRM', full: 'Grammar (25%)' },
+                  { key: 'vocabulary', short: 'VCB', full: 'Vocabulary (25%)' },
+                  { key: 'pronunciation', short: 'PRN', full: 'Pronunciation (25%)' }
+                ];
+                examCritList.forEach(cr => {
+                  dynamicAsmCols.push({
+                    key: `theme_${tc}_exam_crit_${cr.key}`,
+                    className: `col-asm col-exam col-story-crit col-test-theme-total-${tc.toLowerCase()}`,
+                    width: '44px',
+                    minWidth: '42px',
+                    headerTitle: `EXAM ${tc} · ${cr.full} (0–100%)`,
+                    title: `${cr.full} (0–100%)`,
+                    label: cr.short,
+                    shortLabel: cr.short,
+                    microLabel: cr.short,
+                    subSubLabel: fmtMinMaxSubSub(40, 100),
+                    sortable: true,
+                    align: 'center',
+                    render: (val, row) => {
+                      const att = row.asmScores?.[examObj.id];
+                      if (!att || (att.score == null && att.percentage == null)) {
+                        if (row[`theme_${tc}_baseline_zero`] || batchReachedTaskIdsMap.get(row._batchKey)?.has(examObj.id)) {
+                          return `<span style="color:var(--grade-e, #ff0000); font-weight:700; font-size:12px; font-variant-numeric:tabular-nums;" title="EXAM ${tc} ${cr.full}: Not submitted yet (Class-Peer Baseline 0)">0</span>`;
+                        }
+                        return `<span style="color:#64748b; font-size:12px;">—</span>`;
+                      }
+                      const pillarsObj = att.pillars || att.payload?.pillars || att.monologue_holistic?.pillars || {};
+                      const rubricObj = att.payload?.rubric || {};
+                      const pEntry = pillarsObj[cr.key]
+                        || (cr.key === 'fluency_coherence' ? (pillarsObj.comprehension || pillarsObj.fluency) : null)
+                        || (cr.key === 'pronunciation' ? (pillarsObj.fluency_pronunciation || pillarsObj.fluency) : null);
+                      const rubricVal = pEntry?.score ?? rubricObj[cr.key]
+                        ?? (cr.key === 'fluency_coherence' ? (rubricObj.comprehension ?? rubricObj.fluency) : null)
+                        ?? (cr.key === 'pronunciation' ? (rubricObj.fluency_pronunciation ?? rubricObj.fluency) : null);
+                      const basePct = att.percentage != null ? Math.round(Number(att.percentage)) : Math.round(Number(att.score || 0));
+                      const pct = rubricVal != null
+                        ? (Number(rubricVal) <= 5 ? Math.round((Number(rubricVal) / 5) * 100) : Math.round(Number(rubricVal)))
+                        : basePct;
+                      const pts = Math.round(pct / 4);
+                      const color = typeof getGradeColorByScore === 'function' ? getGradeColorByScore(pct, { passThreshold: 40 }) : '#ffffff';
+                      return `<span style="color:${color}; font-weight:700; font-size:12px; font-variant-numeric:tabular-nums;" title="EXAM ${tc} ${cr.full}: ${pts}/25 (${pct}%)">${pts}</span>`;
+                    }
+                  });
+                });
+              }
+
               // 3. Theme Exam POINTS Column (EXP-1..EXP-4 -> Percentage | Point in Vocab)
               const expNumNonSplit = tc === 'A' ? 1 : (tc === 'B' ? 2 : (tc === 'C' ? 3 : (tc === 'D' ? 4 : (sortedActiveThemes.indexOf(tc) + 1 || 1))));
               const classShortPrefixNonSplit = String(currentClass?.code || '').toUpperCase().replace(/^(?:CAMP|CMP)-/, '') || 'EXAM';
@@ -6366,7 +6484,7 @@ if (typeof window !== 'undefined') {
                 render: (val, row) => {
                   const isManualMode = Boolean(window._classManualScoreEditMode);
                   const ptsVal = row[`theme_${tc}_total_pts`];
-                  const hasExamAttempt = Boolean(row[`theme_${tc}_has_exam_att`]);
+                  const hasExamAttempt = Boolean(row[`theme_${tc}_has_exam_att`] || row[`theme_${tc}_baseline_zero`]);
                   const isTaskCompleted = Boolean(row[`theme_${tc}_task_completed`]);
                   const earnedTasks = row[`theme_${tc}_task_progress`] || 0;
                   const maxTasks = row[`theme_${tc}_task_max`] || 0;
@@ -6449,30 +6567,6 @@ if (typeof window !== 'undefined') {
               // 3b. Weekly Attendance Count (ATT) between EXP and STATUS in Storytelling OVERVIEW
               if (isStorytellingClass && isOverviewMode) {
                 const weekNum = tc === 'A' ? 1 : (tc === 'B' ? 2 : (tc === 'C' ? 3 : (tc === 'D' ? 4 : expNumNonSplit)));
-                dynamicAsmCols.push({
-                  key: `theme_${tc}_att`,
-                  className: `col-asm col-story-att col-theme-topic-${tc.toLowerCase()}`,
-                  width: '36px',
-                  minWidth: '32px',
-                  headerTitle: `Week ${weekNum} Total Attendance Across All Classes (Max ${storyWeeklyAttMax} Meetings)`,
-                  title: `Week ${weekNum} Weekly Attendance`,
-                  label: 'ATT',
-                  shortLabel: 'ATT',
-                  microLabel: 'ATT',
-                  subSubLabel: String(storyWeeklyAttMax),
-                  sortable: true,
-                  align: 'center',
-                  render: (val, row) => {
-                    const wkAtt = storyWeeklyAttMap.get(row.id)?.[weekNum];
-                    if (!wkAtt || wkAtt.recorded === 0) {
-                      return `<span style="color:#64748b; font-size:12px;">—</span>`;
-                    }
-                    const pCount = wkAtt.present;
-                    const attPct = Math.round((pCount / Math.max(1, wkAtt.recorded)) * 100);
-                    const color = typeof getGradeColorByScore === 'function' ? getGradeColorByScore(attPct) : '#ffffff';
-                    return `<span style="color:${color}; font-weight:700; font-size:12px; font-variant-numeric:tabular-nums;" title="Week ${weekNum}: ${pCount}/${wkAtt.recorded} Recorded (Max ${storyWeeklyAttMax} · ${attPct}%)">${pCount}</span>`;
-                  }
-                });
               }
 
               // 4. Theme Exam STATUS (Merged GRADE | PASS Column)
@@ -6491,7 +6585,7 @@ if (typeof window !== 'undefined') {
                 align: 'center',
                 render: (val, row) => {
                   const scoreVal = row[`theme_${tc}_score`];
-                  const hasExamAttempt = Boolean(row[`theme_${tc}_has_exam_att`]);
+                  const hasExamAttempt = Boolean(row[`theme_${tc}_has_exam_att`] || row[`theme_${tc}_baseline_zero`]);
                   const isTaskCompleted = Boolean(row[`theme_${tc}_task_completed`]);
                   const earnedTasks = row[`theme_${tc}_task_progress`] || 0;
                   const maxTasks = row[`theme_${tc}_task_max`] || 0;
@@ -6872,91 +6966,6 @@ if (typeof window !== 'undefined') {
                         <div style="font-weight:700; font-size:12px; font-variant-numeric:tabular-nums; line-height:1; color:${scoreColor};" title="Total Points (Tasks/Drills + Exams): ${displayScore} pts">
                           ${displayScore}
                         </div>
-                      `;
-                    }
-                  },
-                  {
-                    key: 'overallTestPct',
-                    label: 'TEST',
-                    shortLabel: 'TEST',
-                    microLabel: 'TEST',
-                    headerTitle: 'Overall Test Average % (Tasks/Drills + Exams)',
-                    title: 'Overall Test Score %',
-                    className: 'col-overall col-overall-rate col-subhdr-theme-overall',
-                    headerStyle: 'color: #ffffff !important;',
-                    sortable: true,
-                    align: 'center',
-                    width: '48px',
-                    minWidth: '42px',
-                    render: (val, row) => {
-                      if (val == null) {
-                        return '<span class="text-muted" style="font-size:12px;">—</span>';
-                      }
-                      const pct = Math.round(Number(val || 0));
-                      const rateColor = (typeof getGradeColorByScore === 'function')
-                        ? getGradeColorByScore(pct, { passThreshold: isStorytellingClass ? 40 : 60 })
-                        : '#ffffff';
-                      return `
-                        <div style="font-weight:700; font-size:12px; font-variant-numeric:tabular-nums; line-height:1; color:${rateColor};" title="Overall Test Average (Tasks/Drills + Exams): ${pct}%">
-                          ${pct}%
-                        </div>
-                      `;
-                    }
-                  },
-                  {
-                    key: 'averageScorePct',
-                    label: 'EXAM',
-                    shortLabel: 'EXAM',
-                    microLabel: 'EXAM',
-                    headerTitle: 'Overall Exam Score % (Exams Only)',
-                    title: 'Overall Exam Score %',
-                    className: 'col-overall col-overall-rate col-subhdr-theme-overall',
-                    headerStyle: 'color: #ffffff !important;',
-                    sortable: true,
-                    align: 'center',
-                    width: '48px',
-                    minWidth: '42px',
-                    render: (val, row) => {
-                      const isExamTaken = (row.completedExamCount || row.completedWeeklyCount || 0) > 0;
-                      if (!isExamTaken && !row._hasClassReachedBaseline && (!val || val === 0)) {
-                        return '<span class="text-muted" style="font-size:12px;">—</span>';
-                      }
-                      const pct = Math.round(Number(val || 0));
-                      const rateColor = (typeof getGradeColorByScore === 'function')
-                        ? getGradeColorByScore(pct, { passThreshold: isStorytellingClass ? 40 : 60 })
-                        : '#ffffff';
-                      return `
-                        <div style="font-weight:700; font-size:12px; font-variant-numeric:tabular-nums; line-height:1; color:${rateColor};" title="Overall Exam Score: ${pct}%">
-                          ${pct}%
-                        </div>
-                      `;
-                    }
-                  },
-                  {
-                    key: 'grade',
-                    label: 'GRD',
-                    shortLabel: 'GRD',
-                    microLabel: 'GRD',
-                    className: 'col-overall col-overall-grade col-subhdr-theme-overall',
-                    headerStyle: 'color: #ffffff !important;',
-                    sortable: true,
-                    align: 'center',
-                    width: '40px',
-                    minWidth: '34px',
-                    render: (val, row) => {
-                      if (!row.grade || row.grade === '—' || row.grade === '-') {
-                        return '<span class="text-muted" style="font-size:12px;" title="No exams completed">&mdash;</span>';
-                      }
-                      const isGradeS = row.grade === 'S' || row.grade === '★';
-                      if (isGradeS) {
-                        return `<span class="grid-grade-val grid-grade-star" style="color:var(--grade-star); font-size:12px; font-weight:700; text-shadow:0 0 6px var(--grade-star-glow, rgba(255,45,135,0.4)); line-height:1;" title="Exam Grade ★ (100% Excellent)">★</span>`;
-                      }
-                      const cleanGrade = String(row.grade || '').trim().toUpperCase();
-                      const gradeColor = (typeof getGradeColorByScore === 'function')
-                        ? getGradeColorByScore(row.averageScorePct, { passThreshold: isStorytellingClass ? 40 : 60 })
-                        : (row.gradeColor || '#94a3b8');
-                      return `
-                        <span class="grid-grade-val" style="color:${gradeColor}; font-weight:700; font-size:12px; line-height:1;" title="Exam Grade ${cleanGrade}">${cleanGrade}</span>
                       `;
                     }
                   }
@@ -7531,7 +7540,7 @@ if (typeof window !== 'undefined') {
           // Dynamic target: read from task payload, then class context settings, fallback 7
           const _modalTaskReps = Number(currentTask?.payload?.task_repetitions || 0);
           const _modalCtxReps = Number(window._currentClassHubContext?.classTestSettings?.taskRepetitions || 0);
-          const targetReps = _modalTaskReps || _modalCtxReps || 7;
+          const targetReps = _modalTaskReps || _modalCtxReps || 3;
 
           // Collect attempts from memory context
           const memoryAttempts = (window._currentClassHubContext?.allAttempts || []).filter(a => {
@@ -8356,7 +8365,7 @@ if (typeof window !== 'undefined') {
       if (typeof window.showStudentDossierModal === 'function') {
         return window.showStudentDossierModal(studentId);
       }
-      const sm = await import('./student-management.js?v=20261202_v702');
+      const sm = await import('./student-management.js?v=20261213_v714');
       if (typeof sm.showStudentDossierModal === 'function') {
         return sm.showStudentDossierModal(studentId);
       }
@@ -8554,422 +8563,3 @@ window._deleteRecord = async (section, id, name) => {
   msgEl.textContent = `Are you sure you want to delete this record? This action will remove the record from active view. Historical data is preserved.`;
   modal.classList.remove('hidden');
 };
-
-document.getElementById('delete-confirm-btn')?.addEventListener('click', async () => {
-  if (!_deleteSection || !_deleteId) return;
-  const btn = document.getElementById('delete-confirm-btn');
-  btn.disabled = true;
-  btn.textContent = 'Deleting...';
-
-  try {
-    // 1. Cascade soft-delete students
-    if (_cascadeStudentIds && _cascadeStudentIds.length > 0) {
-      for (const sid of _cascadeStudentIds) {
-        await adminSoftDelete('students', sid);
-      }
-    }
-
-    // 2. Cascade soft-delete batches
-    if (_cascadeBatchIds && _cascadeBatchIds.length > 0) {
-      for (const bid of _cascadeBatchIds) {
-        await adminSoftDelete('batches', bid);
-      }
-    }
-
-    // 3. Cascade soft-delete programs
-    if (_cascadeProgramIds && _cascadeProgramIds.length > 0) {
-      for (const pid of _cascadeProgramIds) {
-        await adminSoftDelete('programs', pid);
-      }
-    }
-
-    // 4. Soft-delete primary record
-    await adminSoftDelete(_deleteSection, _deleteId);
-
-    // Clear caches
-    clearAdminCache('students');
-    clearAdminCache('batches');
-    clearAdminCache('programs');
-    clearAdminCache('institutions');
-    clearAdminCache('tests');
-
-    showToast('Record and connected data safely deleted.', 'success');
-    document.getElementById('delete-modal').classList.add('hidden');
-    if (window._currentSection) loadSection(window._currentSection);
-  } catch(e) {
-    showToast(e.message, 'error');
-  } finally {
-    _deleteSection = null;
-    _deleteId = null;
-    _cascadeStudentIds = [];
-    _cascadeBatchIds = [];
-    _cascadeProgramIds = [];
-    btn.disabled = false;
-  }
-});
-
-const _origOpenCrudModal = openCrudModal;
-window.openCrudModal = async function(...args) {
-  if (isTutorRole()) {
-    showToast('Permission denied: Tutor accounts cannot edit records.', 'warning');
-    return;
-  }
-  return _origOpenCrudModal(...args);
-};
-window.loadSection = loadSection;
-window.openStudentProfile = openStudentProfile;
-
-// =========================================================
-// GLOBAL ADMIN CLICK-TO-EDIT NICKNAME POPOVER / MODAL
-// =========================================================
-function openQuickNicknameModal(studentId, fullName, currentNickname = '') {
-  if (!studentId) return;
-  let modal = document.getElementById('quick-nickname-modal');
-  if (!modal) {
-    modal = document.createElement('div');
-    modal.id = 'quick-nickname-modal';
-    modal.className = 'modal-overlay';
-    modal.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(2,6,23,0.72);display:flex;align-items:center;justify-content:center;padding:10px;';
-    document.body.appendChild(modal);
-  }
-  const candidates = typeof getNicknameCandidateWords === 'function' ? (getNicknameCandidateWords(fullName)?.candidates || []).map(c => c.word) : [];
-  const chipsHtml = candidates.map(word => {
-    const isSel = currentNickname && currentNickname.toLowerCase() === word.toLowerCase();
-    return `<button type="button" class="btn btn-sm quick-nick-chip" data-word="${escapeHtml(word)}" style="height:40px;padding:0 20px;font-size:14px;font-weight:700;border-radius:6px;cursor:pointer;border:1.5px solid ${isSel ? 'var(--primary-tactical)' : 'var(--clr-border)'};background:${isSel ? 'rgba(56,189,248,0.16)' : 'transparent'};color:${isSel ? 'var(--primary-tactical)' : 'var(--clr-text-1)'};">${escapeHtml(word)}</button>`;
-  }).join('');
-
-  modal.innerHTML = `
-    <div style="width:100%;max-width:420px;background:var(--admin-surface-card);border:1px solid var(--clr-border);border-radius:8px;padding:10px;box-shadow:0 20px 50px rgba(0,0,0,0.6);">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;height:40px;">
-        <h3 style="margin:0;font-size:14px;font-weight:800;color:var(--clr-text-1);">Select Student Nickname</h3>
-        <button type="button" id="quick-nick-close" style="background:transparent;border:none;color:var(--clr-text-3);font-size:18px;cursor:pointer;line-height:1;height:30px;width:30px;">&times;</button>
-      </div>
-      <div style="font-size:12px;color:var(--clr-text-3);margin-bottom:10px;">Student: <strong style="color:var(--clr-text-1);">${escapeHtml(fullName)}</strong></div>
-      ${chipsHtml
-        ? `<div style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:10px;">${chipsHtml}</div>`
-        : `<div style="font-size:12px;color:var(--clr-text-3);margin-bottom:10px;">No selectable name words found.</div>`}
-      <div style="display:flex;justify-content:flex-end;gap:10px;">
-        <button type="button" id="quick-nick-clear" class="btn btn-secondary btn-sm" style="height:40px;padding:0 20px;font-size:12px;">Clear Nickname</button>
-      </div>
-    </div>
-  `;
-  modal.classList.remove('hidden');
-
-  const closeModal = () => modal.classList.add('hidden');
-  modal.querySelector('#quick-nick-close')?.addEventListener('click', closeModal);
-  modal.addEventListener('click', (ev) => { if (ev.target === modal) closeModal(); });
-
-  const commitNickname = async (val) => {
-    const clean = (val || '').trim().replace(/\s+/g, ' ');
-    modal.querySelectorAll('button').forEach(b => { b.disabled = true; });
-    try {
-      await updateStudentNickname(studentId, clean);
-      clearAdminCache('students');
-      if (Array.isArray(window._currentClassStudents)) {
-        window._currentClassStudents.forEach(s => {
-          if (String(s.id) === String(studentId)) s.nickname = clean || null;
-        });
-      }
-      // Live-update all rendered instances of this student's name
-      document.querySelectorAll(`.smart-student-name[data-student-id="${studentId}"]`).forEach(el => {
-        const fName = el.getAttribute('data-full-name') || fullName;
-        const pfx = el.getAttribute('data-name-prefix') || '';
-        const tmp = document.createElement('div');
-        tmp.innerHTML = renderSmartStudentName(fName, {
-          nickname: clean,
-          studentId,
-          prefix: pfx,
-          className: el.className.replace('smart-student-name', '').replace('is-nick-editable', '').trim(),
-          style: el.getAttribute('style') || ''
-        });
-        const nextEl = tmp.firstElementChild;
-        if (nextEl) {
-          el.setAttribute('data-nickname', clean);
-          if (clean) el.setAttribute('title', `${fName} (Nickname: ${clean})`);
-          else el.removeAttribute('title');
-          el.innerHTML = nextEl.innerHTML;
-        }
-      });
-      showToast(clean ? `Nickname updated to "${clean}"` : 'Nickname cleared', 'success');
-      closeModal();
-    } catch (err) {
-      showToast('Failed to update nickname: ' + (err?.message || err), 'error');
-    } finally {
-      modal.querySelectorAll('button').forEach(b => { b.disabled = false; });
-    }
-  };
-
-  modal.querySelectorAll('.quick-nick-chip').forEach(btn => {
-    btn.addEventListener('click', () => commitNickname(btn.getAttribute('data-word') || ''));
-  });
-  modal.querySelector('#quick-nick-clear')?.addEventListener('click', () => commitNickname(''));
-}
-
-if (typeof document !== 'undefined' && !window._quickNicknameListenerBound) {
-  window._quickNicknameListenerBound = true;
-  document.addEventListener('click', (e) => {
-    const picEl = e.target?.closest?.('[data-stu-pic-id]');
-    if (picEl && !(isTutorRole && isTutorRole())) {
-      const picSid = picEl.getAttribute('data-stu-pic-id');
-      if (picSid && typeof window.showStudentDossierModal === 'function') {
-        e.preventDefault();
-        e.stopPropagation();
-        window.showStudentDossierModal(picSid);
-        return;
-      }
-    }
-    const nameEl = e.target?.closest?.('.smart-student-name[data-student-id]');
-    if (!nameEl) return;
-    if (isTutorRole && isTutorRole()) return;
-    if (document.body.classList.contains('global-edit-mode-on')) return;
-    const sid = nameEl.getAttribute('data-student-id');
-    const fullName = nameEl.getAttribute('data-full-name') || nameEl.textContent || '';
-    const nick = nameEl.getAttribute('data-nickname') || '';
-    if (!sid) return;
-    e.preventDefault();
-    e.stopPropagation();
-    openQuickNicknameModal(sid, fullName, nick);
-  });
-}
-
-// ============================================================================
-// UNIVERSAL TABLE COLUMN ENGINE: AUTO-SIZE FIRST, EQUAL SURPLUS, DYNAMIC WRAP SECOND
-// ============================================================================
-let _isAutoSizingTables = false;
-window.autoSizeTableColumns = function autoSizeTableColumns(tableEl) {
-  if (_isAutoSizingTables || !tableEl || !document.body.contains(tableEl)) return;
-  if (
-    tableEl.dataset.autofitSkip === '1' ||
-    tableEl.classList.contains('super-wide-matrix') ||
-    tableEl.classList.contains('gradebook-table') ||
-    tableEl.classList.contains('dossier-table') ||
-    tableEl.classList.contains('no-autofit') ||
-    tableEl.id === 'class-attendance-grid' ||
-    tableEl.id === 'class-tests-table' ||
-    tableEl.closest('#class-attendance-grid, .super-wide-matrix, .print-only, #a4-dossier')
-  ) {
-    return;
-  }
-  const cs = window.getComputedStyle(tableEl);
-  if (cs.display !== 'table' || tableEl.offsetParent === null) return;
-
-  const wrap = tableEl.closest('.table-wrap') || tableEl.parentElement;
-  const availWidth = Math.floor((wrap?.clientWidth || 0) - 4);
-  if (availWidth <= 100) return;
-
-  const headerRow = tableEl.querySelector('thead tr:last-child');
-  if (!headerRow) return;
-  const bodyRows = Array.from(tableEl.querySelectorAll('tbody tr'));
-  const sampleDataRow = bodyRows.find(tr => !tr.classList.contains('datagrid-summary-row') && tr.children.length > 0);
-  const rawHeaderCells = Array.from(headerRow.children);
-  const hasRowspanHeader = Boolean(tableEl.querySelector('thead [rowspan]'));
-  const colCount = (hasRowspanHeader && sampleDataRow) ? sampleDataRow.children.length : rawHeaderCells.length;
-  if (colCount === 0 || colCount >= 45) return;
-
-  // Skip tables whose first row is a colspan message or whose column count mismatches
-  const hasRealDataRow = bodyRows.some(tr => tr.children.length === colCount);
-  if (bodyRows.length > 0 && !hasRealDataRow) return;
-  const headerCells = rawHeaderCells.length === colCount ? rawHeaderCells : Array.from(sampleDataRow.children);
-
-  // Avoid redundant re-runs if dimensions and row count haven't changed (never re-resize on sort)
-  const sig = `${availWidth}:${colCount}:${bodyRows.length}`;
-  if (tableEl.dataset.autofitSig === sig) return;
-
-  _isAutoSizingTables = true;
-  try {
-    tableEl.dataset.autofitSig = sig;
-    // 1. Measure natural single-line width of every column (Content-First)
-    const existingCg = tableEl.querySelector('colgroup.datagrid-colgroup, colgroup.auto-fit-colgroup');
-    if (existingCg) existingCg.innerHTML = '';
-
-    tableEl.style.tableLayout = '';
-    tableEl.style.width = '';
-    tableEl.classList.add('measuring-autofit');
-
-    const measureRow = (hasRowspanHeader && sampleDataRow) ? Array.from(sampleDataRow.children) : headerCells;
-    const naturalWidths = measureRow.map(cell => Math.ceil(cell.getBoundingClientRect().width) + 2);
-    tableEl.classList.remove('measuring-autofit');
-
-    const totalNatural = naturalWidths.reduce((a, b) => a + b, 0);
-    const assigned = new Array(colCount).fill(0);
-
-    // Priority Student Name Column detection & hard minimum floor (longest legally-abbreviated name)
-    let nameColIdx = headerCells.findIndex(th =>
-      th.classList.contains('col-name') ||
-      th.classList.contains('ea-name-col') ||
-      /^(STUDENT\s*NAME|NAME)$/i.test((th.textContent || '').trim())
-    );
-    if (nameColIdx === -1 && bodyRows.length > 0) {
-      const sampleRow = bodyRows.find(tr => tr.children.length === colCount);
-      if (sampleRow) {
-        nameColIdx = Array.from(sampleRow.children).findIndex(td => td.querySelector('.smart-student-name[data-full-name]'));
-      }
-    }
-    let minNameFloor = 0;
-    if (nameColIdx >= 0 && typeof window.getMinStudentNameColWidth === 'function') {
-      const nameEls = bodyRows
-        .map(tr => tr.children[nameColIdx]?.querySelector('.smart-student-name[data-full-name]'))
-        .filter(Boolean);
-      if (nameEls.length > 0) {
-        minNameFloor = Math.min(naturalWidths[nameColIdx], window.getMinStudentNameColWidth(nameEls, { paddingPx: 22, headerMinPx: 110 }));
-      }
-    }
-
-    if (totalNatural <= availWidth) {
-      // Fits on 1 line: start each column at its exact content width, then divide remaining surplus EVENLY across ALL columns
-      const surplus = availWidth - totalNatural;
-      const perCol = Math.floor(surplus / colCount);
-      const remainder = surplus - (perCol * colCount);
-      for (let i = 0; i < colCount; i++) {
-        assigned[i] = naturalWidths[i] + perCol + (i < remainder ? 1 : 0);
-      }
-    } else {
-      // Overflow viewport: Priority 1 = lock compact columns to exact content width; Priority 2 = water-fill remaining space to wide columns
-      const isCompact = headerCells.map((th, i) => i !== nameColIdx && (th.classList.contains('col-fit') || naturalWidths[i] <= 125));
-      let compactSum = 0;
-      const wideIdx = [];
-      for (let i = 0; i < colCount; i++) {
-        if (isCompact[i]) {
-          assigned[i] = naturalWidths[i];
-          compactSum += assigned[i];
-        } else {
-          wideIdx.push(i);
-        }
-      }
-
-      if (wideIdx.length === 0 || compactSum >= availWidth * 0.85) {
-        let used = 0;
-        for (let i = 0; i < colCount; i++) {
-          const floor = i === nameColIdx && minNameFloor > 0 ? minNameFloor : 36;
-          assigned[i] = i === colCount - 1
-            ? Math.max(floor, availWidth - used)
-            : Math.max(floor, Math.floor((naturalWidths[i] / totalNatural) * availWidth));
-          used += assigned[i];
-        }
-      } else {
-        let remAvail = availWidth - compactSum;
-        // Protect Student Name column: reserve at least minNameFloor and resize it minimally
-        if (nameColIdx >= 0 && minNameFloor > 0 && wideIdx.includes(nameColIdx)) {
-          const otherWide = wideIdx.filter(i => i !== nameColIdx);
-          const otherMinSum = otherWide.length * 60;
-          const maxPossibleForName = Math.max(minNameFloor, remAvail - otherMinSum);
-          const targetNameWidth = Math.min(naturalWidths[nameColIdx], maxPossibleForName);
-          if (otherWide.length === 0 || targetNameWidth <= Math.floor(remAvail * 0.45)) {
-            assigned[nameColIdx] = Math.max(minNameFloor, targetNameWidth);
-          } else {
-            assigned[nameColIdx] = Math.max(minNameFloor, Math.min(naturalWidths[nameColIdx], Math.floor(remAvail * 0.45)));
-          }
-          remAvail -= assigned[nameColIdx];
-        }
-        let unresolved = wideIdx.filter(i => assigned[i] === 0);
-        while (unresolved.length > 0) {
-          const sumNat = unresolved.reduce((s, i) => s + naturalWidths[i], 0) || 1;
-          let cappedAny = false;
-          const nextUnresolved = [];
-          for (const i of unresolved) {
-            const share = Math.floor((naturalWidths[i] / sumNat) * remAvail);
-            if (share >= naturalWidths[i]) {
-              assigned[i] = naturalWidths[i];
-              remAvail -= assigned[i];
-              cappedAny = true;
-            } else {
-              nextUnresolved.push(i);
-            }
-          }
-          if (!cappedAny) {
-            let used = 0;
-            nextUnresolved.forEach((i, pos) => {
-              const floor = i === nameColIdx && minNameFloor > 0 ? minNameFloor : 60;
-              if (pos === nextUnresolved.length - 1) {
-                assigned[i] = Math.max(floor, remAvail - used);
-              } else {
-                assigned[i] = Math.max(floor, Math.floor((naturalWidths[i] / sumNat) * remAvail));
-                used += assigned[i];
-              }
-            });
-            break;
-          }
-          unresolved = nextUnresolved;
-        }
-      }
-    }
-
-    // 2. Apply <colgroup> exact pixel widths
-    let cg = existingCg;
-    if (!cg) {
-      cg = document.createElement('colgroup');
-      cg.className = 'auto-fit-colgroup';
-      tableEl.prepend(cg);
-    }
-    cg.innerHTML = assigned.map(w => `<col style="width:${w}px;">`).join('');
-    tableEl.style.tableLayout = 'fixed';
-    tableEl.style.width = '100%';
-
-    // 3. Priority 2: Apply .col-wrap ONLY on columns where assigned width < natural content width (skip Student Name which uses smart abbreviation)
-    bodyRows.forEach(tr => {
-      const cells = Array.from(tr.children);
-      if (cells.length !== colCount) return;
-      cells.forEach((td, i) => {
-        if (i === nameColIdx || td.querySelector('button') || (document.body.classList.contains('global-edit-mode-on') && td.querySelector('input, select'))) {
-          td.classList.remove('col-wrap');
-          return;
-        }
-        if (assigned[i] < naturalWidths[i] - 2) {
-          td.classList.add('col-wrap');
-        } else {
-          td.classList.remove('col-wrap');
-        }
-      });
-    });
-
-    if (nameColIdx >= 0 && typeof window.autoFitStudentNames === 'function') {
-      window.autoFitStudentNames(tableEl);
-    }
-
-    if (!tableEl.dataset.autofitResizeBound) {
-      tableEl.dataset.autofitResizeBound = '1';
-      let resizeTimer = null;
-      window.addEventListener('resize', () => {
-        clearTimeout(resizeTimer);
-        resizeTimer = setTimeout(() => {
-          if (document.body.contains(tableEl)) {
-            delete tableEl.dataset.autofitSig;
-            window.autoSizeTableColumns(tableEl);
-          }
-        }, 120);
-      });
-    }
-  } finally {
-    _isAutoSizingTables = false;
-  }
-};
-
-// Universal Auto-Size Observer across ALL pages, modals, popups, wizards & panels
-if (typeof document !== 'undefined' && !window._universalTableAutofitObserverBound) {
-  window._universalTableAutofitObserverBound = true;
-  let _autofitRaf = null;
-  const runUniversalTableAutofit = () => {
-    if (_isAutoSizingTables) return;
-    document.querySelectorAll('#admin-console table, .modal-overlay table, .modal-backdrop table, .modal-box table').forEach(tbl => {
-      window.autoSizeTableColumns(tbl);
-    });
-  };
-  const _tblObserver = new MutationObserver((mutations) => {
-    if (_isAutoSizingTables) return;
-    const hasTableMutation = mutations.some(m =>
-      Array.from(m.addedNodes).some(n =>
-        n.nodeType === 1 && (n.tagName === 'TABLE' || n.tagName === 'TBODY' || n.tagName === 'TR' || n.querySelector?.('table'))
-      )
-    );
-    if (!hasTableMutation) return;
-    if (_autofitRaf) cancelAnimationFrame(_autofitRaf);
-    _autofitRaf = requestAnimationFrame(runUniversalTableAutofit);
-  });
-  if (document.body) {
-    _tblObserver.observe(document.body, { childList: true, subtree: true });
-  } else {
-    document.addEventListener('DOMContentLoaded', () => {
-      _tblObserver.observe(document.body, { childList: true, subtree: true });
-    });
-  }
-}

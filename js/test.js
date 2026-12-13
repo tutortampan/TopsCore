@@ -5347,14 +5347,8 @@ import { formatTestDisplay, isExam, validateDescriptionSentence, getVocabDefault
         } catch (_) {}
 
         if (String(testData?.test_type).toLowerCase() === 'exam' || ['EXAM', 'TEST'].includes(testData?.category)) {
-          const finalPct = parseFloat(result?.percentage ?? attemptData?.percentage ?? 0);
-          if (finalPct >= 60.0) {
-            try {
-              await checkAndTriggerLevelUp(session.student_id, testData.level_id);
-            } catch (e) {
-              console.error('Level up check failed:', e);
-            }
-          }
+          // Auto level-up & auto-alumni disabled by Admin policy:
+          // Promotions and Alumni graduation are strictly manual via Admin Workstation (STEP UP / LEVEL UP).
 
           // Photo retake gating: Must pass according to this CBT Exam's dynamic passing threshold
           let examPassMin = Number(

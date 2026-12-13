@@ -3285,8 +3285,9 @@ import {
       });
       const validCardPts = validExamEntriesForCard.reduce((sum, e) => sum + Number(e.effPoints ?? e.points ?? 0), 0);
       const validCardQ = validExamEntriesForCard.reduce((sum, e) => sum + Number(e.totalQ || 0), 0);
-      const isRubric5Card = validExamEntriesForCard.length > 0 && validExamEntriesForCard.every(e => Number(e.totalQ || 0) === 5);
-      const cardPassThreshold = (classObj && detectClassDiscipline(classObj) === 'STORYTELLING') ? 40 : 60;
+      const isStorytellingCard = classObj && detectClassDiscipline(classObj) === 'STORYTELLING';
+      const isRubric5Card = isStorytellingCard || (validExamEntriesForCard.length > 0 && validExamEntriesForCard.every(e => Number(e.totalQ || 0) === 5));
+      const cardPassThreshold = isStorytellingCard ? 40 : 60;
       let avgPct = (validCardQ > 0 && !isRubric5Card)
         ? Math.min(100, Math.max(0, Math.round((validCardPts / validCardQ) * 100)))
         : (validExamEntriesForCard.length > 0

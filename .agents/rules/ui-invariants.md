@@ -440,7 +440,8 @@ Sistem TopsCore LMS secara resmi hanya mendukung **2 Tema Baku** (`Light` dan `D
 - **Cyan Box Sort Highlight (`.datagrid-sorted-active`)**: Indikator kolom aktif yang sedang disortir wajib menggunakan sorotan border kotak Cyan (`box-shadow: inset 0 0 0 1.5px var(--primary-tactical, #38bdf8)` di mode Dark/Navy dan `#0284c7` di mode Light) + latar tipis Cyan dengan **0px perubahan lebar/tata letak**.
 - **Zero Sort-Trigger Column Resize**: Fungsi `autoSizeTableColumns` mengunci cache berdasarkan dimensi kontainer & jumlah kolom/baris (`${availWidth}:${colCount}:${bodyRows.length}`) tanpa menyertakan panjang teks baris ke-0, sehingga mengklik sortir tidak pernah mengubah ukuran kolom.
 
-### 4.6 Universal Super-Header Continuous Neutral Divider Invariant ("Semua Garis yang Bersambung dari Header Sampai Footer Harus Tebal")
+### 4.6 Universal Super-Header Continuous Neutral Divider & 20% Group Tint Invariant ("Semua Garis yang Bersambung dari Header Sampai Footer Harus Tebal")
+- **Universal 20% Super-Header Group Tint (SSOT)**: Seluruh sel **Super-Header (Row 1)** berwarna pada seluruh tabel sistem (`Class Hub`, `Student Grade`, `Blueprint`, `Vocab Vault`, `Attendance`, `Board Batches`, dll.) **WAJIB memakai latar tint `20%`** dari warna grupnya sendiri di atas dasar solid header sesuai tema (`#0b1120` Navy, `#1f1f1f` Dark/Black, `#131c31` Light) menggunakan `color-mix(in srgb, currentColor 20%, <base>)` dan fallback `linear-gradient(rgba(..., 0.20), ...), <base>`. Header netral (`STUDENTS DATA`, `OVERALL`, `SECURITY`), Sub-Header (Row 2), dan Sub-Sub-Header (Row 3) tetap memakai latar gelap netral.
 - **Universal Centered Header & Sub-Header Invariant (SSOT)**: Seluruh teks pada baris **Super-Header** (Row 1), **Sub-Header** (Row 2), dan **Sub-Sub-Header** (Row 3) di seluruh tabel sistem (`thead th`) **WAJIB rata tengah (`text-align: center !important;`)**. Dilarang merata-kiri atau merata-kanan teks `th` di header tabel (alignment kiri/kanan hanya berlaku pada isi sel `tbody td`).
 - Every vertical line originating from a super-header boundary in Row 1 down to the footer is strictly thick (**2px solid neutral: `border-right: 2px solid rgba(255, 255, 255, 0.22) !important;`**).
 - Continuous across 4 tiers: Row 1 super-headers, Row 2 sub-headers (`.super-hdr-divider`), body data cells (`td.super-hdr-divider`), and summary footer cells (`tfoot td.super-hdr-divider`).
@@ -761,6 +762,23 @@ Sistem TopsCore LMS secara resmi hanya mendukung **2 Tema Baku** (`Light` dan `D
   - Input mengisi 100% tinggi dan lebar sel `<td>` (`width: 100% !important; height: 100% !important;`), dengan garis grid pembatas tabel standar (`border-bottom: 1px solid rgba(255, 255, 255, 0.08)`, `border-right: 1px solid rgba(255, 255, 255, 0.08)`).
   - State fokus (`:focus`) memberikan highlight outline Excel (`outline: none !important; background: rgba(56, 189, 248, 0.12) !important; box-shadow: inset 0 0 0 1.5px var(--primary-tactical, #38bdf8) !important;`).
   - Browser number spinners disembunyikan sepenuhnya (`-webkit-appearance: none; -moz-appearance: textfield;`).
+
+### 6.10 Dynamic 3-Tier Header Label Standard & 4-Pillar Speaking Rubric SSOT (per DECISION-101)
+- **1. Dynamic 3-Tier Header Label Resolution (`Full → 5-Letter → 3-Letter`)**:
+  - Seluruh header kolom datagrid yang menggunakan `resolveHeaderLabel(label, width, shortLabel, microLabel)` di `DataGrid` **WAJIB menampilkan nama penuh** ketika ruang kolom mencukupi, menyingkat menjadi **5 huruf** saat agak sempit, dan menyingkat menjadi **3 huruf** hanya saat sempit. Singkatan kriptik 2 huruf (`FC`, `GR`, `VC`, `PR`) **DILARANG**.
+  - **Kamus Singkatan Resmi (SSOT)**:
+    - `FLUENCY & COHERENCE` → `FL&CO` → `F&C` (Fluency & Coherence, 25%)
+    - `GRAMMAR` → `GRAMM` → `GRM` (Grammar, 25%)
+    - `VOCABULARY` → `VOCAB` → `VCB` (Vocabulary, 25% — selaras kode kelas SSOT)
+    - `PRONUNCIATION` → `PRONN` → `PRN` (Pronunciation, 25%)
+    - `TOTAL` → `TOTAL` → `TOT`
+    - `PRACTICE` → `PRACT` → `PRC`
+    - `PREDICATE` → `PRDCT` → `PRD`
+- **2. Universal 4-Pillar International Speaking Rubric**:
+  - Seluruh penilaian speaking di sistem (**Storytelling** di `C — Class` dan **Final Exam** `MAIN EXAMINER` / `SPEAKING TUTOR` di `B — Batch`) WAJIB menggunakan urutan & bobot yang identik: **`FLUENCY` (25%) → `GRAMMAR` (25%) → `VOCABULARY` (25%) → `PRONUNCIATION` (25%)**.
+- **3. Step 3 Alumni Graduation Gate**:
+  - Siswa **3rd Step** hanya berhak `STEP UP` menjadi `ALUMNI` apabila seluruh kriteria **Final Exam (`MAIN EXAMINER` 4/4 & `SPEAKING TUTOR` 4/4)** sudah lengkap dan tidak memiliki tunggakan denda English Area (`finesDebt > 0`).
+
 
 
 

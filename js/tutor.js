@@ -370,6 +370,7 @@ let _finesLevelNumber = 1; // 1 | 2 | 3
 let _gradeSelectedClass = null;
 let _manualGrades = new Map(); // key: `${levelNumber}_${classCode}_${studentId}_${examKey}` -> score
 let _studentsCacheByLevel = { 1: [], 2: [], 3: [] };
+let _allStudentsNickMap = new Map();
 
 // Initialize persisted manual grades
 try {
@@ -1430,7 +1431,10 @@ function loadTutorStudentsCache(cacheKey) {
   try {
     const raw = localStorage.getItem(TUTOR_STUDENTS_CACHE_KEY);
     const map = raw ? JSON.parse(raw) : {};
-    return Array.isArray(map[cacheKey]) ? map[cacheKey] : null;
+    const list = Array.isArray(map[cacheKey]) ? map[cacheKey] : null;
+    // Reject legacy pre-nickname cache entries so nicknames are never lost
+    if (list && list.length > 0 && !('nickname' in list[0])) return null;
+    return list;
   } catch (_) {
     return null;
   }
@@ -1868,6 +1872,9 @@ async function preloadStudentsAllLevels(preloadedRows = null) {
         .order('name');
       data = res?.data;
     }
+    if (Array.isArray(data)) {
+      data.forEach(st => { if (st?.id && st.nickname) _allStudentsNickMap.set(st.id, st.nickname); });
+    }
     _levels.forEach(lvl => {
       if (lvl.level_number >= 1 && lvl.level_number <= 3) {
         const seenIds = new Set();
@@ -1905,6 +1912,9 @@ async function preloadStudentsAllLevels(preloadedRows = null) {
  */
 function selectClass(cls, mod, idx = 0) {
   _selectedClass = cls;
+  if (typeof window.syncExamSessionLauncherVisibility === 'function') {
+    window.syncExamSessionLauncherVisibility();
+  }
   const classCode = cls?.code || mod?.code;
   const assignedTutor = getAssignedTutorForClass(classCode);
   const schedItem = getClassScheduleItem(classCode);
@@ -3137,6 +3147,7 @@ async function confirmCloseSession() {
   document.body.classList.remove('in-arena-session');
   document.getElementById('live-active-arena-card')?.classList.add('hidden');
   document.getElementById('launcher-setup-card')?.classList.remove('hidden');
+  if (typeof window.__setDeskDockMode === 'function') window.__setDeskDockMode(false);
 
   // Reset Mode selection and unselect class in setup launcher
   _selectedSessionType = null;
@@ -3158,10 +3169,16 @@ function getStudentsForLevel(lvlNum) {
   const rawList = (_studentsCacheByLevel[lvlNum] && Array.isArray(_studentsCacheByLevel[lvlNum]))
     ? _studentsCacheByLevel[lvlNum]
     : (COHORT_STUDENTS_BY_LEVEL[lvlNum] || []);
-  return rawList.filter(s => {
-    const st = (s.program_status || '').toUpperCase();
-    return s.is_active !== false && st !== 'INACTIVE' && st !== 'ALUMNI';
-  });
+  const nickLookup = new Map(_allStudentsNickMap);
+  if (Array.isArray(_students)) {
+    _students.forEach(st => { if (st?.id && st.nickname) nickLookup.set(st.id, st.nickname); });
+  }
+  return rawList
+    .filter(s => {
+      const st = (s.program_status || '').toUpperCase();
+      return s.is_active !== false && st !== 'INACTIVE' && st !== 'ALUMNI';
+    })
+    .map(s => (s.nickname || !nickLookup.has(s.id)) ? s : { ...s, nickname: nickLookup.get(s.id) });
 }
 
 /**
@@ -3376,16 +3393,16 @@ function getExamsForClass(cls, levelNum = _gradeLevelNumber) {
       return [
         { key: 'EX1', label: 'EXP-1', title: 'Exam 1 Deposit (Min 75 / Max 120)', min: 75, target: 120, type: 'WEEKLY_DEPOSIT' },
         { key: 'EX2', label: 'EXP-2', title: 'Exam 2 Deposit (Min 155 / Max 280)', min: 155, target: 280, type: 'WEEKLY_DEPOSIT' },
-        { key: 'EX3', label: 'EXP-3', title: 'Exam 3 Deposit (Min 336 / Max 480)', min: 336, target: 480, type: 'WEEKLY_DEPOSIT' },
-        { key: 'EX4', label: 'EXP-4', title: 'Exam 4 Deposit (Min 448 / Max 640)', min: 448, target: 640, type: 'WEEKLY_DEPOSIT' }
+        { key: 'EX3', label: 'EXP-3', title: 'Exam 3 Deposit (Min 235 / Max 440)', min: 235, target: 440, type: 'WEEKLY_DEPOSIT' },
+        { key: 'EX4', label: 'EXP-4', title: 'Exam 4 Deposit (Min 315 / Max 600)', min: 315, target: 600, type: 'WEEKLY_DEPOSIT' }
       ];
     }
     if (levelNum === 3) {
       return [
-        { key: 'EX1', label: 'EXP-1', title: 'Exam 1 (Min 140 / Max 200)', min: 140, target: 200, type: 'PERIODIC_EXAM' },
-        { key: 'EX2', label: 'EXP-2', title: 'Exam 2 (Min 280 / Max 400)', min: 280, target: 400, type: 'PERIODIC_EXAM' },
-        { key: 'EX3', label: 'EXP-3', title: 'Exam 3 (Min 420 / Max 600)', min: 420, target: 600, type: 'PERIODIC_EXAM' },
-        { key: 'EX4', label: 'EXP-4', title: 'Exam 4 (Min 560 / Max 800)', min: 560, target: 800, type: 'PERIODIC_EXAM' }
+        { key: 'EX1', label: 'EXP-1', title: 'Exam 1 (Min 120 / Max 200)', min: 120, target: 200, type: 'PERIODIC_EXAM' },
+        { key: 'EX2', label: 'EXP-2', title: 'Exam 2 (Min 240 / Max 400)', min: 240, target: 400, type: 'PERIODIC_EXAM' },
+        { key: 'EX3', label: 'EXP-3', title: 'Exam 3 (Min 360 / Max 600)', min: 360, target: 600, type: 'PERIODIC_EXAM' },
+        { key: 'EX4', label: 'EXP-4', title: 'Exam 4 (Min 480 / Max 800)', min: 480, target: 800, type: 'PERIODIC_EXAM' }
       ];
     }
     return [
@@ -3441,7 +3458,14 @@ function getExamsForClass(cls, levelNum = _gradeLevelNumber) {
     ];
   }
   if (d === 'SPEAKING') {
-    const spkMin = levelNum === 1 ? 10 : (levelNum === 2 ? 12 : 15);
+    if (levelNum === 3) {
+      return [
+        { key: 'EX1', label: 'EXP-1', title: 'Exam 1 Rubric (Min 3 / Max 5)', min: 3, target: 5, type: 'PERIODIC_EXAM', rubric: 'SPEAKING_5_AXIS' },
+        { key: 'EX2', label: 'EXP-2', title: 'Exam 2 Rubric (Min 3 / Max 5)', min: 3, target: 5, type: 'PERIODIC_EXAM', rubric: 'SPEAKING_5_AXIS' },
+        { key: 'EX3', label: 'EXP-3', title: 'Exam 3 Rubric (Min 3 / Max 5)', min: 3, target: 5, type: 'PERIODIC_EXAM', rubric: 'SPEAKING_5_AXIS' }
+      ];
+    }
+    const spkMin = levelNum === 1 ? 10 : 12;
     if (levelNum === 1) {
       return [
         { key: 'PT', label: 'PT', title: 'Placement Test (Max 25)', min: null, target: 25, type: 'DIAGNOSTIC' },
@@ -3655,12 +3679,15 @@ async function loadGradesForActiveMatrix(lvlNum, subjectCode) {
       code: `${String(_currentTenant || 'CEC').toUpperCase() === 'TOP' ? 'TOP' : 'CAMP'}-${lvlNum}${subjectCode}`,
       name: subjectCode
     });
+    const isStorySystem = Number(lvlNum) === 2 && detectClassDiscipline(subjectCode) === 'STORYTELLING';
+    const storyScaleMap = { '★': 5, A: 5, B: 4, C: 3, D: 2, E: 1 };
     const isCbtVocabSubject = detectClassDiscipline(subjectCode) === 'VOCABULARY' && !isManualClass;
+    const isSystemAuthoritative = isCbtVocabSubject || isStorySystem;
 
-    // 1. Load manual / Admin-override grades from Google Sheets (for Manual classes & Basic English; skip for CBT Vocab L3/TOP)
+    // 1. Load manual / Admin-override grades from Google Sheets (for Manual classes & Basic English; skip for CBT Vocab L3/TOP & L2 Storytelling)
     const inst = String(_currentTenant || 'CEC').toUpperCase() === 'TOP' ? 'TOP' : 'CEC';
     const grpMap = new Map();
-    if (!isCbtVocabSubject) {
+    if (!isSystemAuthoritative) {
       studentsInLevel.forEach(st => {
         const meta = resolveStudentGradeSheetMeta(st.id, lvlNum);
         if (!meta.batch) return;
@@ -3670,7 +3697,7 @@ async function loadGradesForActiveMatrix(lvlNum, subjectCode) {
       });
     }
     const batchGroups = Array.from(grpMap.values());
-    const sheetsPromise = !isCbtVocabSubject && batchGroups.length > 0
+    const sheetsPromise = !isSystemAuthoritative && batchGroups.length > 0
       ? syncToSheets('getGrades', {
           institution: batchGroups[0].institution,
           program: batchGroups[0].program,
@@ -3700,7 +3727,7 @@ async function loadGradesForActiveMatrix(lvlNum, subjectCode) {
           lvlNum,
           { levelNumber: lvlNum }
         );
-        return Boolean(ek && activeExamsForQuery.some(e => e.key === ek && e.type !== 'WEEKLY_DEPOSIT'));
+        return Boolean(ek && activeExamsForQuery.some(e => e.key === ek && (isStorySystem || e.type !== 'WEEKLY_DEPOSIT')));
       })
       .map(t => t.id)
       .filter(Boolean);
@@ -3725,7 +3752,7 @@ async function loadGradesForActiveMatrix(lvlNum, subjectCode) {
       : Promise.resolve({ data: null, error: null });
 
     const sbSubjectCode = normalizeAcademicSubjectCode(subjectCode);
-    const sbSaaPromise = (!isCbtVocabSubject && studentIds.length > 0 && [1, 2, 3].includes(Number(lvlNum)) && sbSubjectCode)
+    const sbSaaPromise = (!isSystemAuthoritative && studentIds.length > 0 && [1, 2, 3].includes(Number(lvlNum)) && sbSubjectCode)
       ? sb
           .from('student_academic_assessments')
           .select('student_id, step_level, subject_code, assessment_key, raw_score, target_score, percentage')
@@ -3736,6 +3763,24 @@ async function loadGradesForActiveMatrix(lvlNum, subjectCode) {
 
     const [sheetsRes, initialAttRes, sbSaaRes] = await Promise.all([sheetsPromise, attemptsPromise, sbSaaPromise]);
 
+    const normalizeScoreToExamTarget = (val, srcTarget, examKey) => {
+      if (val == null || isNaN(Number(val))) return null;
+      const numVal = Number(val);
+      const meta = activeExamsForQuery.find(e => e.key === examKey);
+      const examTarget = Number(meta?.target || 0);
+      if (!examTarget || examTarget <= 0) return numVal;
+      const sTarget = Number(srcTarget || 0);
+      if (sTarget > 0 && sTarget !== examTarget) {
+        const scaled = (numVal / sTarget) * examTarget;
+        return examTarget <= 5 ? Math.round(scaled * 10) / 10 : Math.round(scaled);
+      }
+      // Guard against legacy 0-100 percentages saved into 1-5 rubric slots (e.g., Story attempts: score=72, tq=5)
+      if (examTarget <= 5 && numVal > examTarget && numVal <= 100) {
+        return Math.round(((numVal / 100) * examTarget) * 10) / 10;
+      }
+      return numVal;
+    };
+
     const sheetsOk = !!(sheetsRes && Array.isArray(sheetsRes.rows) && !sheetsRes.error && sheetsRes.ok !== false);
     const sbSaaOk = !sbSaaRes?.error && Array.isArray(sbSaaRes?.data);
     const sheetRows = Array.isArray(sheetsRes?.rows) ? sheetsRes.rows : [];
@@ -3744,7 +3789,9 @@ async function loadGradesForActiveMatrix(lvlNum, subjectCode) {
       if (!normalizedKey) return;
       const gradeKey = `${row.step_level ?? lvlNum}_${row.subject_code ?? subjectCode}_${row.student_id}_${normalizedKey}`;
       manualKeys.add(gradeKey);
-      const val = row.raw_score != null ? row.raw_score : row.percentage;
+      const rawCandidate = row.raw_score != null ? row.raw_score : row.percentage;
+      const srcT = row.raw_score != null ? (row.target_score ?? null) : 100;
+      const val = normalizeScoreToExamTarget(rawCandidate, srcT, normalizedKey);
       if (val != null && _manualGrades.get(gradeKey) !== val) {
         _manualGrades.set(gradeKey, val);
         changed = true;
@@ -3755,7 +3802,9 @@ async function loadGradesForActiveMatrix(lvlNum, subjectCode) {
       if (!normalizedKey) return;
       const gradeKey = `${row.step_level ?? lvlNum}_${subjectCode}_${row.student_id}_${normalizedKey}`;
       manualKeys.add(gradeKey);
-      const val = row.raw_score != null ? row.raw_score : row.percentage;
+      const rawCandidate = row.raw_score != null ? row.raw_score : row.percentage;
+      const srcT = row.raw_score != null ? (row.target_score ?? null) : 100;
+      const val = normalizeScoreToExamTarget(rawCandidate, srcT, normalizedKey);
       if (val != null && _manualGrades.get(gradeKey) !== val) {
         _manualGrades.set(gradeKey, val);
         changed = true;
@@ -3821,7 +3870,7 @@ async function loadGradesForActiveMatrix(lvlNum, subjectCode) {
           if (!examKey) return;
 
           const examMeta = activeExams.find(e => e.key === examKey);
-          if (!examMeta || examMeta.type === 'WEEKLY_DEPOSIT') return;
+          if (!examMeta || (!isStorySystem && examMeta.type === 'WEEKLY_DEPOSIT')) return;
 
           const targetScore = Number(examMeta.target || 100);
           const gradeKey = `${lvlNum}_${subjectCode}_${att.student_id}_${examKey}`;
@@ -3829,6 +3878,23 @@ async function loadGradesForActiveMatrix(lvlNum, subjectCode) {
 
           const isForgiven = Boolean(att.is_forgiven);
           const fr = String(att.forgiven_reason || '');
+
+          if (isStorySystem) {
+            // Exact SSOT match with room.html (student-management.js): map attempt % via calculateGrade(pct, { passThreshold: 40 }) -> 1..5
+            const rawPct = att.effective_score != null ? Number(att.effective_score) : (att.percentage != null ? Number(att.percentage) : (att.score != null ? Number(att.score) : null));
+            if (rawPct === null || isNaN(rawPct)) return;
+            const effPct = isForgiven ? Math.max(40, rawPct) : rawPct;
+            const clampedPct = Math.max(0, Math.min(100, effPct));
+            const grd = calculateGrade(clampedPct, { passThreshold: 40 });
+            const storyVal = storyScaleMap[grd === '★' ? '★' : grd] ?? 1;
+            const prev = bestOnlineMap.get(gradeKey);
+            const prevIsOverride = bestOnlineMap.get(`${gradeKey}__ovr`);
+            if (isAdminOverride || (!prevIsOverride && (prev === undefined || storyVal > prev))) {
+              bestOnlineMap.set(gradeKey, storyVal);
+              if (isAdminOverride) bestOnlineMap.set(`${gradeKey}__ovr`, true);
+            }
+            return;
+          }
 
           if (isCbtVocab) {
             const rawSc = att.score != null ? Number(att.score) : null;
@@ -3886,9 +3952,13 @@ async function loadGradesForActiveMatrix(lvlNum, subjectCode) {
             ? Math.round(effPctNonVocab)
             : (att.score != null ? Number(att.score) : (effPctNonVocab != null ? Math.round((effPctNonVocab / 100) * targetScore) : null));
           if (isForgiven && effPctNonVocab != null) {
-            const forgivenVal = Math.round((effPctNonVocab / 100) * targetScore);
+            const forgivenVal = targetScore <= 5
+              ? Math.round(((effPctNonVocab / 100) * targetScore) * 10) / 10
+              : Math.round((effPctNonVocab / 100) * targetScore);
             if (rawVal === null || isNaN(rawVal) || forgivenVal > rawVal) rawVal = forgivenVal;
           }
+          if (rawVal === null || isNaN(rawVal)) return;
+          rawVal = normalizeScoreToExamTarget(rawVal, null, examKey);
           if (rawVal === null || isNaN(rawVal)) return;
 
           const prev = bestOnlineMap.get(gradeKey);
@@ -4088,7 +4158,9 @@ function renderGradeMatrix() {
     exams.forEach(e => {
       const minStr = e.min != null ? String(e.min) : '—';
       const maxStr = e.target != null ? String(e.target) : '—';
-      thHtml += `<th class="th-exam-minmax" style="padding:0 !important; text-align:center; font-size:12px; font-variant-numeric:tabular-nums;" title="Min ${minStr} / Max ${maxStr}"><div style="display:grid;grid-template-columns:1fr 1fr;align-items:center;height:100%;width:100%;"><span style="color:#94a3b8;border-right:1px solid rgba(255,255,255,0.16);padding:0 2px;">${minStr}</span><span style="color:#cbd5e1;padding:0 2px;">${maxStr}</span></div></th>`;
+      const hasThreeDigits = (minStr.length >= 3 || maxStr.length >= 3);
+      const colMinW = hasThreeDigits ? 58 : 44;
+      thHtml += `<th class="th-exam-minmax" style="min-width:${colMinW}px; width:${colMinW}px; padding:0 !important; text-align:center; font-size:11px; font-weight:500; font-variant-numeric:tabular-nums; overflow:hidden;" title="Min ${minStr} / Max ${maxStr}"><div style="display:grid;grid-template-columns:1fr 1fr;align-items:center;height:100%;width:100%;overflow:hidden;"><span style="color:#94a3b8;border-right:1px solid rgba(255,255,255,0.16);padding:0 2px;white-space:nowrap;overflow:hidden;">${minStr}</span><span style="color:#cbd5e1;padding:0 2px;white-space:nowrap;overflow:hidden;">${maxStr}</span></div></th>`;
     });
     thHtml += '</tr>';
     thead.innerHTML = thHtml;
@@ -4205,6 +4277,9 @@ function renderGradeMatrix() {
 
     tbody.appendChild(tr);
   });
+  if (typeof autoFitStudentNames === 'function') {
+    requestAnimationFrame(() => autoFitStudentNames(tbody));
+  }
 }
 
 function formatCompactAmount(num) {
@@ -4476,8 +4551,9 @@ async function checkRestorableSession() {
     try {
       _activeSession = JSON.parse(saved);
       if (_activeSession && _activeSession.status === 'ACTIVE') {
-        if (_activeSession.class_id && !_selectedClass) {
-          _selectedClass = _classes.find(c => c.id === _activeSession.class_id);
+        if (_activeSession.class_id) {
+          const restoredCls = _classes.find(c => c.id === _activeSession.class_id);
+          if (restoredCls) _selectedClass = restoredCls;
         }
         if (_selectedClass) {
           if (_selectedClass.level_id) {
@@ -4490,14 +4566,21 @@ async function checkRestorableSession() {
               _currentTenant = 'TOP';
             }
           }
+          // Sync GRADES blade state to the restored classroom immediately so refresh NEVER reverts to 1st Vocab
+          _gradeLevelNumber = _selectedLevelNumber;
+          const restoredDisc = detectClassDiscipline(_selectedClass.code || _selectedClass.name || '');
+          const restoredMod = restoredDisc === 'BASIC_ENGLISH' ? 'BASIC' : restoredDisc;
+          _gradeSelectedClass = {
+            ..._selectedClass,
+            modality: restoredMod,
+            code: _selectedClass.code || ''
+          };
         }
-        if (_students.length === 0) {
-          if (_currentTenant === 'CEC') {
-            const targetLevel = _levels.find(l => l.level_number === _selectedLevelNumber);
-            await loadStudentsForCecLevel(targetLevel?.id);
-          } else {
-            await loadStudentsForTopProgram(_selectedTopProgram);
-          }
+        if (_currentTenant === 'CEC') {
+          const targetLevel = _levels.find(l => l.level_number === _selectedLevelNumber);
+          await loadStudentsForCecLevel(targetLevel?.id);
+        } else {
+          await loadStudentsForTopProgram(_selectedTopProgram);
         }
         // Restore attendance map from localStorage + Supabase for active session
         try {
@@ -4656,3 +4739,600 @@ if (typeof document !== 'undefined') {
     if (studentId) openTutorNicknamePicker(studentId);
   });
 }
+
+
+// ============================================================================
+// EXAM SESSION LAUNCHER & 3RD SPEAKING FINAL EXAM (MOBILE-FIRST)
+// ============================================================================
+(function initTutorExamSessionModule() {
+  const getExamBtn = () => document.getElementById('btn-open-exam-session');
+  const getPanel = () => document.getElementById('exam-session-panel');
+  const getLauncher = () => document.getElementById('launcher-setup-card');
+  const getTitleEl = () => document.getElementById('exam-session-title');
+  const getBodyEl = () => document.getElementById('exam-session-body');
+
+  let _feMediaRecorder = null;
+  let _feChunks = [];
+  let _feBlob = null;
+  let _feTimerId = null;
+  let _feSeconds = 0;
+  let _feWakeLock = null;
+
+  function isFinalExamClass(cls) {
+    const code = String(cls?.code || '').toUpperCase();
+    const name = String(cls?.name || '').toLowerCase();
+    const lvl = Number(
+      cls?.level_number ||
+      (typeof _selectedLevelNumber !== 'undefined' ? _selectedLevelNumber : 0) ||
+      (typeof _gradeLevelNumber !== 'undefined' ? _gradeLevelNumber : 0) ||
+      0
+    );
+    return code.includes('3SPEAK') || (name.includes('speaking') && (code.includes('3') || String(cls?.level || '').includes('3') || lvl === 3));
+  }
+
+  function syncExamSessionLauncherVisibility() {
+    const btn = getExamBtn();
+    if (!btn) return;
+    if (typeof _selectedClass !== 'undefined' && _selectedClass) {
+      btn.classList.remove('hidden');
+      btn.textContent = isFinalExamClass(_selectedClass) ? 'FINAL EXAM SESSION' : 'EXAM SESSION';
+    } else {
+      btn.classList.add('hidden');
+    }
+  }
+
+  window.syncExamSessionLauncherVisibility = syncExamSessionLauncherVisibility;
+
+  // Hook into class selection changes without polling
+  document.addEventListener('click', (e) => {
+    if (e.target.closest('.class-panel-card, .level-card, .btn-segment, .schedule-row')) {
+      setTimeout(syncExamSessionLauncherVisibility, 50);
+    }
+  });
+  setTimeout(syncExamSessionLauncherVisibility, 500);
+
+  async function acquireWakeLock() {
+    try {
+      if ('wakeLock' in navigator) {
+        _feWakeLock = await navigator.wakeLock.request('screen');
+      }
+    } catch (_) {}
+  }
+
+  function releaseWakeLock() {
+    try {
+      if (_feWakeLock) {
+        _feWakeLock.release();
+        _feWakeLock = null;
+      }
+    } catch (_) {}
+  }
+
+  function fmtDuration(sec) {
+    const m = String(Math.floor(sec / 60)).padStart(2, '0');
+    const s = String(sec % 60).padStart(2, '0');
+    return `${m}:${s}`;
+  }
+
+  function closeExamSessionPanel() {
+    releaseWakeLock();
+    if (_feTimerId) { clearInterval(_feTimerId); _feTimerId = null; }
+    if (_feMediaRecorder && _feMediaRecorder.state !== 'inactive') {
+      try { _feMediaRecorder.stop(); } catch (_) {}
+    }
+    getPanel()?.classList.add('hidden');
+    getLauncher()?.classList.remove('hidden');
+  }
+
+  async function renderCbtExamCards(cls) {
+    const body = getBodyEl();
+    if (!body) return;
+    const code = String(cls?.code || '').toUpperCase();
+    const isTwoExams = code.includes('BASIC') || code.includes('GRAM') || String(cls?.name || '').toLowerCase().includes('basic') || String(cls?.name || '').toLowerCase().includes('grammar');
+    const slots = isTwoExams ? ['EX-1', 'EX-2'] : ['EX-1', 'EX-2', 'EX-3', 'EX-4'];
+
+    let tests = [];
+    try {
+      const sb = await getSupabase();
+      if (sb && cls?.id) {
+        const { data } = await sb.from('tests').select('id, title, shell_code, status').eq('class_id', cls.id);
+        tests = data || [];
+      }
+    } catch (_) {}
+
+    body.innerHTML = `<div class="exam-cards-grid">${slots.map((slot, idx) => {
+      const match = tests.find(t => String(t.shell_code || t.title || '').toUpperCase().includes(slot) || String(t.title || '').toUpperCase().includes(`EXAM ${idx + 1}`));
+      const isOpen = String(match?.status || '').toUpperCase() === 'PUBLISHED';
+      return `
+        <div class="exam-cbt-card ${isOpen ? 'is-open' : ''}" data-test-id="${match?.id || ''}">
+          <div class="exam-cbt-top">
+            <span class="exam-cbt-code">${slot}</span>
+            <span class="exam-cbt-badge ${isOpen ? 'open' : 'locked'}">${isOpen ? 'OPEN' : 'LOCKED'}</span>
+          </div>
+          <div class="exam-cbt-name">${match?.title || `${cls?.name || 'Class'} ${slot}`}</div>
+          <button type="button" class="btn-exam-toggle" data-test-id="${match?.id || ''}" data-open="${isOpen ? '1' : '0'}">
+            ${isOpen ? 'LOCK EXAM' : 'UNLOCK EXAM'}
+          </button>
+        </div>`;
+    }).join('')}</div>`;
+
+    body.querySelectorAll('.btn-exam-toggle').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const testId = btn.dataset.testId;
+        if (!testId) {
+          showTutorToast('Exam test not yet created in Admin.', 'alert-triangle', 'warning', 2500);
+          return;
+        }
+        const nextOpen = btn.dataset.open !== '1';
+        try {
+          const sb = await getSupabase();
+          const { error } = await sb.from('tests').update({ status: nextOpen ? 'PUBLISHED' : 'DRAFT' }).eq('id', testId);
+          if (error) throw error;
+          showTutorToast(`${nextOpen ? 'Exam unlocked' : 'Exam locked'}.`, 'check-circle', 'success', 2000);
+          renderCbtExamCards(cls);
+        } catch (err) {
+          showTutorToast('Failed: ' + err.message, 'alert-triangle', 'error', 3000);
+        }
+      });
+    });
+  }
+
+  async function renderFinalExamStudentList(cls) {
+    const body = getBodyEl();
+    if (!body) return;
+    body.innerHTML = '<div style="padding:20px;text-align:center;color:#94a3b8;font-size:12px;">Loading students...</div>';
+
+    const DEFAULT_AVATAR_SVG = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'><rect width='40' height='40' rx='20' fill='%231e293b'/><circle cx='20' cy='15' r='7' fill='%2364748b'/><path d='M8 34c2-6 7-9 12-9s10 3 12 9' fill='%2364748b'/></svg>";
+    let students = [];
+    let feMap = {};
+    try {
+      const sb = await getSupabase();
+      if (sb) {
+        let q = sb.from('students').select('id, name, nickname, photo_url, batch_id, level_id, is_active, program_status').eq('is_active', true);
+        if (cls?.level_id) q = q.eq('level_id', cls.level_id);
+        const { data: stRows } = await q;
+        students = (stRows || []).filter(s => (s.program_status || '').toUpperCase() !== 'INACTIVE').sort((a, b) => a.name.localeCompare(b.name));
+        const { data: feRows } = await sb.from('student_final_examinations').select('student_id, tutor_fluency, tutor_pronunciation, tutor_grammar, tutor_comprehension, tutor_total');
+        (feRows || []).forEach(r => { feMap[r.student_id] = r; });
+      }
+    } catch (_) {}
+
+    if (!students.length) {
+      body.innerHTML = '<div style="padding:20px;text-align:center;color:#94a3b8;font-size:12px;">No active students found.</div>';
+      return;
+    }
+
+    body.innerHTML = `<div class="fe-student-list">${students.map(st => {
+      const fe = feMap[st.id];
+      const hasScore = fe && [fe.tutor_fluency, fe.tutor_pronunciation, fe.tutor_grammar, fe.tutor_comprehension].some(v => v != null);
+      const scoreTxt = hasScore && fe.tutor_total != null ? Math.round(fe.tutor_total) : '—';
+      const avatar = st.photo_url || DEFAULT_AVATAR_SVG;
+      return `
+        <div class="fe-student-row" data-student-id="${st.id}">
+          <img class="fe-student-avatar" src="${avatar}" alt="${st.name}" onerror="this.onerror=null;this.src=&quot;${DEFAULT_AVATAR_SVG}&quot;">
+          <div class="fe-student-info">
+            <div class="fe-student-name">${renderSmartStudentName(cleanStudentName(st.name), { nickname: st.nickname || '' })}</div>
+            <div class="fe-student-meta">3rd Speaking • Final Exam</div>
+          </div>
+          <div class="fe-student-score-pill">${scoreTxt}</div>
+        </div>`;
+    }).join('')}</div>`;
+
+    body.querySelectorAll('.fe-student-row').forEach(row => {
+      row.addEventListener('click', () => {
+        const st = students.find(x => x.id === row.dataset.studentId);
+        if (st) renderFinalExamStudentDetail(cls, st, feMap[st.id] || null);
+      });
+    });
+  }
+
+  function renderFinalExamStudentDetail(cls, st, fe) {
+    const body = getBodyEl();
+    if (!body) return;
+    _feBlob = null;
+    _feSeconds = 0;
+    const DEFAULT_AVATAR_SVG = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'><rect width='40' height='40' rx='20' fill='%231e293b'/><circle cx='20' cy='15' r='7' fill='%2364748b'/><path d='M8 34c2-6 7-9 12-9s10 3 12 9' fill='%2364748b'/></svg>";
+    const avatar = st.photo_url || DEFAULT_AVATAR_SVG;
+
+    body.innerHTML = `
+      <div class="fe-detail-card">
+        <div class="fe-detail-hero">
+          <img class="fe-detail-photo" src="${avatar}" alt="${st.name}" onerror="this.onerror=null;this.src=&quot;${DEFAULT_AVATAR_SVG}&quot;">
+          <div class="fe-student-info">
+            <div class="fe-student-name" style="font-size:15px;">${st.name}</div>
+            <div class="fe-student-meta">3rd Speaking • Final Exam Interview (Max 60m)</div>
+          </div>
+        </div>
+
+        <div class="fe-rec-bar">
+          <button type="button" class="btn-fe-rec" id="btn-fe-record">● START RECORD</button>
+          <div class="fe-rec-timer" id="fe-rec-timer">00:00</div>
+          <button type="button" class="btn-exam-back hidden" id="btn-fe-retry">↻ RETRY</button>
+          <button type="button" class="btn-exam-back hidden" id="btn-fe-download">⬇ AUDIO</button>
+        </div>
+
+        <div class="fe-pillars-grid">
+          <div class="fe-pillar-box">
+            <span class="fe-pillar-lbl">Fluency &amp; Coherence</span>
+            <input type="number" class="fe-pillar-input" id="fe-inp-fl" min="0" max="25" value="${fe?.tutor_fluency ?? ''}" placeholder="15-25">
+          </div>
+          <div class="fe-pillar-box">
+            <span class="fe-pillar-lbl">Grammatical Accuracy</span>
+            <input type="number" class="fe-pillar-input" id="fe-inp-gr" min="0" max="25" value="${fe?.tutor_grammar ?? ''}" placeholder="15-25">
+          </div>
+          <div class="fe-pillar-box">
+            <span class="fe-pillar-lbl">Lexical Resource</span>
+            <input type="number" class="fe-pillar-input" id="fe-inp-lx" min="0" max="25" value="${fe?.tutor_comprehension ?? ''}" placeholder="15-25">
+          </div>
+          <div class="fe-pillar-box">
+            <span class="fe-pillar-lbl">Pronunciation</span>
+            <input type="number" class="fe-pillar-input" id="fe-inp-pr" min="0" max="25" value="${fe?.tutor_pronunciation ?? ''}" placeholder="15-25">
+          </div>
+        </div>
+
+        <div class="fe-analysis-box" id="fe-analysis-box">
+          Rekam sesi interview (Main Examiner + Siswa). Setelah selesai, klik Stop untuk menyimpan rekaman &amp; mengisi nilai 4 pilar.
+        </div>
+
+        <div class="fe-actions-row">
+          <button type="button" class="btn-exam-back" id="btn-fe-back-list">← LIST</button>
+          <button type="button" class="btn-exam-toggle" id="btn-fe-save" style="background:rgba(34,197,94,0.18);border-color:#22c55e;color:#4ade80;">SAVE SCORE</button>
+        </div>
+      </div>`;
+
+    document.getElementById('btn-fe-back-list')?.addEventListener('click', () => {
+      releaseWakeLock();
+      if (_feTimerId) { clearInterval(_feTimerId); _feTimerId = null; }
+      renderFinalExamStudentList(cls);
+    });
+
+    const recBtn = document.getElementById('btn-fe-record');
+    const timerEl = document.getElementById('fe-rec-timer');
+    const retryBtn = document.getElementById('btn-fe-retry');
+    const dlBtn = document.getElementById('btn-fe-download');
+    const analysisBox = document.getElementById('fe-analysis-box');
+
+    async function analyzeFinalExamBlob() {
+      if (!_feBlob) return;
+      if (analysisBox) analysisBox.textContent = '⏳ Analyzing student speech (4-pillar IELTS rubric)...';
+      retryBtn?.classList.add('hidden');
+      try {
+        const base64 = await new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onloadend = () => resolve(String(reader.result || '').split(',')[1] || '');
+          reader.onerror = reject;
+          reader.readAsDataURL(_feBlob);
+        });
+        const sb = await getSupabase();
+        const { data, error } = await sb.functions.invoke('speech-evaluation', {
+          body: {
+            audioBase64: base64,
+            mimeType: _feBlob.type || 'audio/webm',
+            mode: 'final_exam_4pillar',
+            speakerAware: true,
+            studentName: st.name
+          }
+        });
+        if (error) throw error;
+        const fl = data?.fluency ?? data?.scores?.fluency ?? null;
+        const gr = data?.grammar ?? data?.scores?.grammar ?? null;
+        const lx = data?.lexical ?? data?.comprehension ?? data?.scores?.lexical ?? null;
+        const pr = data?.pronunciation ?? data?.scores?.pronunciation ?? null;
+        if (fl != null) document.getElementById('fe-inp-fl').value = fl;
+        if (gr != null) document.getElementById('fe-inp-gr').value = gr;
+        if (lx != null) document.getElementById('fe-inp-lx').value = lx;
+        if (pr != null) document.getElementById('fe-inp-pr').value = pr;
+        if (analysisBox) {
+          analysisBox.textContent = data?.feedback || data?.explanation || data?.summary || 'AI analysis complete. Review the 4-pillar scores above and click SAVE SCORE.';
+        }
+      } catch (err) {
+        retryBtn?.classList.remove('hidden');
+        if (analysisBox) {
+          analysisBox.textContent = `AI analysis failed (${err.message || 'network error'}). Click ↻ RETRY or fill scores manually, or ⬇ AUDIO to save backup.`;
+        }
+      }
+    }
+
+    retryBtn?.addEventListener('click', analyzeFinalExamBlob);
+
+    recBtn?.addEventListener('click', async () => {
+      if (_feMediaRecorder && _feMediaRecorder.state === 'recording') {
+        _feMediaRecorder.stop();
+        if (_feTimerId) { clearInterval(_feTimerId); _feTimerId = null; }
+        releaseWakeLock();
+        recBtn.classList.remove('recording');
+        recBtn.textContent = '● START RECORD';
+        return;
+      }
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        _feChunks = [];
+        _feSeconds = 0;
+        const mime = MediaRecorder.isTypeSupported('audio/webm;codecs=opus') ? 'audio/webm;codecs=opus' : 'audio/webm';
+        _feMediaRecorder = new MediaRecorder(stream, { mimeType: mime, audioBitsPerSecond: 24000 });
+        _feMediaRecorder.ondataavailable = (ev) => { if (ev.data && ev.data.size > 0) _feChunks.push(ev.data); };
+        _feMediaRecorder.onstop = () => {
+          stream.getTracks().forEach(t => t.stop());
+          _feBlob = new Blob(_feChunks, { type: mime });
+          dlBtn?.classList.remove('hidden');
+          analyzeFinalExamBlob();
+        };
+        await acquireWakeLock();
+        _feMediaRecorder.start(10000); // 10s chunks, supports up to 60+ min safely
+        recBtn.classList.add('recording');
+        recBtn.textContent = '⏹ STOP RECORD';
+        _feTimerId = setInterval(() => {
+          _feSeconds++;
+          if (timerEl) timerEl.textContent = fmtDuration(_feSeconds);
+          if (_feSeconds >= 3600 && _feMediaRecorder?.state === 'recording') {
+            _feMediaRecorder.stop();
+          }
+        }, 1000);
+      } catch (err) {
+        showTutorToast('Microphone access denied: ' + err.message, 'alert-triangle', 'error', 3000);
+      }
+    });
+
+    dlBtn?.addEventListener('click', () => {
+      if (!_feBlob) return;
+      const url = URL.createObjectURL(_feBlob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `FinalExam_${st.name.replace(/\s+/g, '_')}.webm`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 5000);
+    });
+
+    document.getElementById('btn-fe-save')?.addEventListener('click', async () => {
+      const fl = Number(document.getElementById('fe-inp-fl')?.value || 0);
+      const gr = Number(document.getElementById('fe-inp-gr')?.value || 0);
+      const lx = Number(document.getElementById('fe-inp-lx')?.value || 0);
+      const pr = Number(document.getElementById('fe-inp-pr')?.value || 0);
+      try {
+        const sb = await getSupabase();
+        const { error } = await sb.from('student_final_examinations').upsert({
+          student_id: st.id,
+          batch_id: st.batch_id,
+          tutor_fluency: fl,
+          tutor_grammar: gr,
+          tutor_comprehension: lx,
+          tutor_pronunciation: pr,
+          updated_at: new Date().toISOString()
+        }, { onConflict: 'student_id' });
+        if (error) throw error;
+        showTutorToast(`Final Exam score saved for ${st.name}.`, 'check-circle', 'success', 2500);
+        renderFinalExamStudentList(cls);
+      } catch (err) {
+        showTutorToast('Save failed: ' + err.message, 'alert-triangle', 'error', 3000);
+      }
+    });
+  }
+
+  const openExamPanelForSelectedClass = () => {
+    if (typeof _selectedClass === 'undefined' || !_selectedClass) {
+      showTutorToast('Please select a class first.', 'alert-triangle', 'warning', 2500);
+      return;
+    }
+    getLauncher()?.classList.add('hidden');
+    document.getElementById('live-active-arena-card')?.classList.add('hidden');
+    getPanel()?.classList.remove('hidden');
+    const titleEl = getTitleEl();
+    if (titleEl) {
+      titleEl.textContent = `${_selectedClass.name} — ${isFinalExamClass(_selectedClass) ? 'FINAL EXAM' : 'EXAM SESSION'}`;
+    }
+    if (isFinalExamClass(_selectedClass)) {
+      renderFinalExamStudentList(_selectedClass);
+    } else {
+      renderCbtExamCards(_selectedClass);
+    }
+  };
+  window.__openDeskExamPanel = openExamPanelForSelectedClass;
+  document.getElementById('btn-open-exam-session')?.addEventListener('click', openExamPanelForSelectedClass);
+
+  document.getElementById('btn-exam-session-back')?.addEventListener('click', closeExamSessionPanel);
+})();
+
+
+// ============================================================================
+// CLASSROOM DOCK SWITCHER (LAUNCHER: CLASSROOM | ENGLISH AREA -> IN-CLASS: ATTEND | GRADES | EXAMS)
+// ============================================================================
+(function initClassroomDockSwitcher() {
+  const dockAttend = document.getElementById('btn-dock-attend');
+  const dockScores = document.getElementById('btn-dock-scores');
+  const dockFines = document.getElementById('btn-dock-fines');
+  const dockExams = document.getElementById('btn-dock-exams');
+
+  function syncClassroomHeader(inClassroom) {
+    const hdr = document.getElementById('desk-classroom-header');
+    if (!hdr) return;
+    if (!inClassroom || typeof _selectedClass === 'undefined' || !_selectedClass) {
+      hdr.classList.add('hidden');
+      return;
+    }
+    const clsNameEl = document.getElementById('dch-class-name');
+    const tutNameEl = document.getElementById('dch-tutor-name');
+    const tutImgEl = document.getElementById('dch-tutor-avatar');
+    const lvlNum = Number(
+      _selectedClass.level_number ||
+      (typeof _selectedLevelNumber !== 'undefined' ? _selectedLevelNumber : 0) ||
+      (typeof _gradeLevelNumber !== 'undefined' ? _gradeLevelNumber : 0) ||
+      0
+    );
+    hdr.classList.remove('dch-step-1', 'dch-step-2', 'dch-step-3');
+    if (lvlNum === 1) hdr.classList.add('dch-step-1');
+    else if (lvlNum === 2) hdr.classList.add('dch-step-2');
+    else hdr.classList.add('dch-step-3');
+
+    const disc = detectClassDiscipline(_selectedClass.code || _selectedClass.name || '');
+    const shortDiscMap = {
+      VOCABULARY: 'Vocab',
+      STORYTELLING: 'Story',
+      GRAMMAR: 'Grammar',
+      SPEAKING: 'Speaking',
+      GFS: 'GFS',
+      BASIC: 'Basic',
+      BASIC_ENGLISH: 'Basic',
+      PRONUNCIATION: 'Pronunc'
+    };
+    const rawFallback = String(_selectedClass.name || _selectedClass.modality || 'Class')
+      .replace(/^(?:Camp|CEC|TOP)\s+/i, '')
+      .replace(/^(?:1st|2nd|3rd)\s+(?:Step\s+)?/i, '')
+      .replace(/\bLevel\s*\d+\s*/i, '')
+      .replace(/\bBasic\s+English\b/i, 'Basic')
+      .replace(/\bVocabulary\b/i, 'Vocab')
+      .replace(/\bStorytelling\b/i, 'Story')
+      .replace(/\bPronunciation\b/i, 'Pronunc')
+      .trim();
+    const shortSubject = shortDiscMap[disc] || rawFallback || 'Class';
+    const stepPrefix = (_currentTenant === 'TOP' || lvlNum === 0)
+      ? ''
+      : (lvlNum === 1 ? '1st ' : (lvlNum === 2 ? '2nd ' : (lvlNum === 3 ? '3rd ' : '')));
+    if (clsNameEl) {
+      clsNameEl.textContent = (_currentTenant === 'TOP' || lvlNum === 0)
+        ? rawFallback
+        : `${stepPrefix}${shortSubject}`;
+    }
+
+    const activeTutor = (typeof _selectedTutor !== 'undefined' && _selectedTutor)
+      ? _selectedTutor
+      : (typeof _tutorProfile !== 'undefined' ? _tutorProfile : null);
+    const nickEl = document.getElementById('tutor-card-name');
+    const avatarEl = document.getElementById('tutor-avatar-img');
+    const tutLabel = activeTutor?.nickname || activeTutor?.full_name || nickEl?.textContent || 'Tutor';
+    if (tutNameEl) tutNameEl.textContent = tutLabel;
+    const photoSrc = avatarEl && !avatarEl.classList.contains('hidden') && avatarEl.getAttribute('src')
+      ? avatarEl.getAttribute('src')
+      : (activeTutor?.photo_url || '');
+    if (tutImgEl) {
+      if (photoSrc) {
+        tutImgEl.src = photoSrc;
+        tutImgEl.style.display = 'block';
+      } else {
+        tutImgEl.style.display = 'none';
+      }
+    }
+    hdr.classList.remove('hidden');
+  }
+
+  function setDockMode(inClassroom) {
+    if (inClassroom) {
+      if (dockAttend) dockAttend.querySelector('.dock-btn-label').textContent = 'ATTEND';
+      dockScores?.classList.remove('hidden');
+      dockFines?.classList.add('hidden');
+      const lvlForMode = Number(
+        _selectedClass?.level_number ||
+        (typeof _selectedLevelNumber !== 'undefined' ? _selectedLevelNumber : 0) ||
+        (typeof _gradeLevelNumber !== 'undefined' ? _gradeLevelNumber : 0) ||
+        0
+      );
+      const isL2Story = lvlForMode === 2 && detectClassDiscipline(_selectedClass?.code || _selectedClass?.name || '') === 'STORYTELLING';
+      const _selCode = String(_selectedClass?.code || '').toUpperCase();
+      const _selName = String(_selectedClass?.name || '').toLowerCase();
+      const is3rdSpeakFinal = _selCode.includes('3SPEAK') || (_selName.includes('speaking') && lvlForMode === 3);
+      const isManual = typeof _selectedClass !== 'undefined' && _selectedClass
+        ? (!isL2Story && !is3rdSpeakFinal && isManualEvaluationClass({ code: _selectedClass.code || '', name: _selectedClass.name || '' }))
+        : false;
+      if (isManual) dockExams?.classList.add('hidden');
+      else {
+        dockExams?.classList.remove('hidden');
+        const examLbl = dockExams?.querySelector('.dock-btn-label');
+        if (examLbl) examLbl.textContent = is3rdSpeakFinal ? 'FINAL' : 'EXAMS';
+      }
+      syncClassroomHeader(true);
+    } else {
+      if (dockAttend) dockAttend.querySelector('.dock-btn-label').textContent = 'CLASSROOM';
+      dockScores?.classList.add('hidden');
+      dockFines?.classList.remove('hidden');
+      dockExams?.classList.add('hidden');
+      syncClassroomHeader(false);
+    }
+  }
+
+  window.__setDeskDockMode = setDockMode;
+
+  // Auto-sync immediately if a classroom session was already restored on load or toggled anywhere
+  const syncFromArenaVisibility = () => {
+    const arena = document.getElementById('live-active-arena-card');
+    const examsPanel = document.getElementById('exam-session-panel');
+    const inClassroom = Boolean(
+      document.body.classList.contains('in-arena-session') ||
+      (arena && !arena.classList.contains('hidden')) ||
+      (examsPanel && !examsPanel.classList.contains('hidden'))
+    );
+    setDockMode(inClassroom);
+  };
+  syncFromArenaVisibility();
+  const arenaEl = document.getElementById('live-active-arena-card');
+  if (typeof MutationObserver !== 'undefined') {
+    const obs = new MutationObserver(syncFromArenaVisibility);
+    if (arenaEl) obs.observe(arenaEl, { attributes: true, attributeFilter: ['class'] });
+    obs.observe(document.body, { attributes: true, attributeFilter: ['class'] });
+  }
+
+  document.getElementById('btn-start-class-master')?.addEventListener('click', () => {
+    if (typeof _selectedClass !== 'undefined' && _selectedClass) {
+      setDockMode(true);
+    }
+  });
+
+  dockExams?.addEventListener('click', () => {
+    if (typeof _selectedClass === 'undefined' || !_selectedClass) return;
+    document.querySelectorAll('.dock-switch-btn').forEach(b => b.classList.remove('active'));
+    dockExams.classList.add('active');
+    document.getElementById('blade-attendance')?.classList.remove('hidden');
+    document.getElementById('blade-grade')?.classList.add('hidden');
+    document.getElementById('blade-discipline')?.classList.add('hidden');
+    document.getElementById('launcher-setup-card')?.classList.add('hidden');
+    document.getElementById('live-active-arena-card')?.classList.add('hidden');
+    const panel = document.getElementById('exam-session-panel');
+    panel?.classList.remove('hidden');
+    // Directly invoke exam panel renderer (do not depend on hidden/removed #btn-open-exam-session button)
+    if (typeof window.__openDeskExamPanel === 'function') {
+      window.__openDeskExamPanel();
+    }
+  });
+
+  dockScores?.addEventListener('click', () => {
+    // Sync GRADES blade to the active classroom's level and subject (never show stale 3rd Vocab inside 3rd Speaking!)
+    if (typeof _selectedClass !== 'undefined' && _selectedClass) {
+      const activeLvl = Number(
+        _selectedClass.level_number ||
+        (typeof _selectedLevelNumber !== 'undefined' ? _selectedLevelNumber : 0) ||
+        (typeof _gradeLevelNumber !== 'undefined' ? _gradeLevelNumber : 0) ||
+        0
+      );
+      if (activeLvl > 0) _gradeLevelNumber = activeLvl;
+      const activeDisc = detectClassDiscipline(_selectedClass.code || _selectedClass.name || '');
+      const gradeMod = activeDisc === 'BASIC_ENGLISH' ? 'BASIC' : activeDisc;
+      _gradeSelectedClass = {
+        ..._selectedClass,
+        modality: gradeMod,
+        code: _selectedClass.code || ''
+      };
+    }
+    document.getElementById('blade-attendance')?.classList.add('hidden');
+    document.getElementById('blade-discipline')?.classList.add('hidden');
+    document.getElementById('blade-grade')?.classList.remove('hidden');
+    document.body.classList.add('blade-grade-active');
+    if (typeof renderGradeMatrix === 'function') renderGradeMatrix();
+    if (typeof loadGradesForActiveMatrix === 'function' && _gradeSelectedClass) {
+      loadGradesForActiveMatrix(_gradeLevelNumber, _gradeSelectedClass.modality || _gradeSelectedClass.code);
+    }
+  });
+
+  [dockAttend, dockScores].forEach(btn => {
+    btn?.addEventListener('click', () => {
+      document.getElementById('exam-session-panel')?.classList.add('hidden');
+    });
+  });
+
+  // Restore live attendance arena whenever switching back to ATTEND while inside a classroom session
+  dockAttend?.addEventListener('click', () => {
+    if (document.body.classList.contains('in-arena-session')) {
+      document.getElementById('blade-attendance')?.classList.remove('hidden');
+      document.getElementById('launcher-setup-card')?.classList.add('hidden');
+      document.getElementById('exam-session-panel')?.classList.add('hidden');
+      document.getElementById('live-active-arena-card')?.classList.remove('hidden');
+    }
+  });
+})();

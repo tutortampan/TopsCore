@@ -16,9 +16,9 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/style.min.css?v=20261123_v42" />
-  <link rel="stylesheet" href="css/tutor.min.css?v=20261129_v74" />
+  <link rel="stylesheet" href="css/tutor.min.css?v=20261214_v75" />
   <link rel="preload" href="./js/vendor/supabase.js" as="script" />
-  <link rel="modulepreload" href="./js/tutor.js?v=20261204_v71" />
+  <link rel="modulepreload" href="./js/tutor.js?v=20261214_v72" />
   <link rel="modulepreload" href="./js/api.js" />
   <link rel="modulepreload" href="./js/app.js?v=20261106_v160" />
   <link rel="modulepreload" href="./js/grading.js" />
@@ -42,6 +42,15 @@
       <span class="sync-dot"></span>
       <span id="tutor-sync-pill-text">Offline Mode</span>
     </button>
+
+    <!-- Active Classroom Header (60px, Full End-to-End): Class Name (Left) + Tutor Name & Squircle Photo (Right) -->
+    <div id="desk-classroom-header" class="hidden" role="banner">
+      <span class="dch-class-name" id="dch-class-name">Class</span>
+      <div class="dch-tutor-chip">
+        <span class="dch-tutor-name" id="dch-tutor-name">Tutor</span>
+        <img class="dch-tutor-avatar" id="dch-tutor-avatar" alt="Tutor" src="" />
+      </div>
+    </div>
 
     <!-- Universal Top Level Filter Bar (1st | 2nd | 3rd) - 60px (+20px) -->
     <div class="tutor-field level-box universal-level-bar" id="box-level-selector" style="margin-bottom:0;">
@@ -187,9 +196,22 @@
 
           <!-- Section F: Master Start Button (height: 50px - Single Master Action) -->
           <button type="button" class="btn-launch-arena mode-regular" id="btn-start-class-master">
-            START CLASS
+            ENTER CLASSROOM
           </button>
 
+        </div>
+
+        <!-- ============================================================ -->
+        <!-- PHASE 3: EXAM SESSION & FINAL EXAM ARENA                     -->
+        <!-- ============================================================ -->
+        <div class="exam-session-view hidden" id="exam-session-panel">
+          <div class="exam-session-header">
+            <button type="button" class="btn-exam-back" id="btn-exam-session-back">← BACK</button>
+            <div class="exam-session-title-wrap">
+              <span class="exam-session-title" id="exam-session-title">EXAM SESSION</span>
+            </div>
+          </div>
+          <div class="exam-session-body" id="exam-session-body"></div>
         </div>
 
 
@@ -516,18 +538,22 @@
 
     <!-- Bottom Unified 3-Tab Navigation Dock (ATTEND | SCORES | FINES) -->
     <nav class="tutor-master-dock" id="tutor-master-dock" role="navigation" aria-label="Main Navigation">
-      <button type="button" class="dock-switch-btn active" id="btn-dock-attend" data-tab="attend" title="Class Attendance">
+      <button type="button" class="dock-switch-btn active" id="btn-dock-attend" data-tab="attend" title="Classroom">
         <span class="dock-btn-icon"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="tc-icon"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><polyline points="16 11 18 13 22 9"></polyline></svg></span>
-        <span class="dock-btn-label">ATTEND</span>
+        <span class="dock-btn-label">CLASSROOM</span>
       </button>
-      <button type="button" class="dock-switch-btn" id="btn-dock-scores" data-tab="scores" title="Scores Matrix">
+      <button type="button" class="dock-switch-btn hidden" id="btn-dock-scores" data-tab="scores" title="Grades Matrix">
         <span class="dock-btn-icon"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="tc-icon"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg></span>
-        <span class="dock-btn-label">SCORES</span>
+        <span class="dock-btn-label">GRADES</span>
       </button>
       <button type="button" class="dock-switch-btn" id="btn-dock-fines" data-tab="fines" title="English Area &amp; Payment">
         <span class="dock-btn-icon"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="tc-icon"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg></span>
-        <span class="dock-btn-label">FINES</span>
+        <span class="dock-btn-label">ENGLISH AREA</span>
         <span class="tab-badge" id="badge-debt-count" style="display:none;">0</span>
+      </button>
+      <button type="button" class="dock-switch-btn hidden" id="btn-dock-exams" data-tab="exams" title="Class Exams">
+        <span class="dock-btn-icon"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="tc-icon"><rect x="3" y="4" width="18" height="16" rx="2"></rect><line x1="7" y1="9" x2="17" y2="9"></line><line x1="7" y1="13" x2="13" y2="13"></line></svg></span>
+        <span class="dock-btn-label">EXAMS</span>
       </button>
 
       <!-- Legacy Compatibility Hooks for Test Harness -->
@@ -552,6 +578,6 @@
 
   </div>
 
-  <script type="module" src="js/tutor.js?v=20261204_v71"></script>
+  <script type="module" src="js/tutor.js?v=20261214_v72"></script>
 </body>
 </html>

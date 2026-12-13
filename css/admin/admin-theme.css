@@ -2123,3 +2123,25 @@ input.cs-hex-input.form-control {
   font-family: var(--fm-font-sans, 'Inter', sans-serif) !important;
 }
 
+/* ============================================================
+   UNIVERSAL 20% SUPER-HEADER TINT SSOT (All Tables & Themes)
+   Matches each Super-Header's own group color over solid opaque base
+   so sticky headers never bleed through while clearly grouping columns.
+   ============================================================ */
+body.admin-body[data-theme="navy"] thead tr.datagrid-super-header-row th.super-hdr:not(.super-hdr-identity):not(.super-hdr-students-data):not(.super-hdr-overall),
+body.admin-body:not([data-theme]) thead tr.datagrid-super-header-row th.super-hdr:not(.super-hdr-identity):not(.super-hdr-students-data):not(.super-hdr-overall),
+body.admin-body[data-theme="navy"] thead tr.bp-super-header-row th[class*="bp-sh-"],
+body.admin-body:not([data-theme]) thead tr.bp-super-header-row th[class*="bp-sh-"] {
+  background: color-mix(in srgb, currentColor 20%, #0b1120) !important;
+}
+body.admin-body[data-theme="dark"] thead tr.datagrid-super-header-row th.super-hdr:not(.super-hdr-identity):not(.super-hdr-students-data):not(.super-hdr-overall),
+body.admin-body[data-theme="black"] thead tr.datagrid-super-header-row th.super-hdr:not(.super-hdr-identity):not(.super-hdr-students-data):not(.super-hdr-overall),
+body.admin-body[data-theme="dark"] thead tr.bp-super-header-row th[class*="bp-sh-"],
+body.admin-body[data-theme="black"] thead tr.bp-super-header-row th[class*="bp-sh-"] {
+  background: color-mix(in srgb, currentColor 20%, #1f1f1f) !important;
+}
+body.admin-body[data-theme="light"] thead tr.datagrid-super-header-row th.super-hdr:not(.super-hdr-identity):not(.super-hdr-students-data):not(.super-hdr-overall),
+body.admin-body[data-theme="light"] thead tr.bp-super-header-row th[class*="bp-sh-"] {
+  background: color-mix(in srgb, currentColor 20%, #131c31) !important;
+}
+

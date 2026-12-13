@@ -217,7 +217,7 @@ function buildMatrixHtml(vocabClasses, activeClassId, isAllUnlocked = false, fil
       : `<button type="button" class="btn btn-ghost btn-sm btn-unlock-row" data-class-id="${c.id}" style="font-size:12px; padding:2px 8px; color:var(--admin-text-muted, #94a3b8); border:1px solid rgba(255,255,255,0.12); border-radius:4px; cursor:pointer; white-space:nowrap;" title="Unlock this class for editing">${getSvgIcon('lock', 12)} LOCKED</button>`;
 
     const s = c.settings || {};
-    const taskReps = s.taskRepetitions === 14 ? 7 : (s.taskRepetitions || 7);
+    const taskReps = s.taskRepetitions === 14 ? 3 : (s.taskRepetitions || 3);
 
     // Helper for input generator
     const makeInput = (field, val, type = 'number', width = '55px', suffix = '', extra = '') => {
@@ -274,7 +274,7 @@ function buildMatrixHtml(vocabClasses, activeClassId, isAllUnlocked = false, fil
         <td style="${tdBase} text-align:center;">${makeSelect('taskQuestionOrder', s.taskQuestionOrder || 'random', orderOptions, '95px')}</td>
         <td style="${tdBase} text-align:center;">${makeInput('wordsTaskPace', s.wordsTaskPace || 10, 'number', '50px', 's', 'min="5" max="60"')}</td>
         <td style="${tdBase} text-align:center;"><span style="color:#95ff00; font-size:12px; font-weight:700; white-space:nowrap;">${formatDurationPreview(c.taskWordsCounts, s.wordsTaskPace || 10, Boolean(s.wordsTaskQuestionsCustom), s.wordsTaskQuestions)}</span></td>
-        <td class="super-hdr-divider" style="${tdBase} text-align:center;">${makeInput('taskMinScore', s.taskMinScore || 70, 'number', '50px', '%', 'min="1" max="100"')}</td>
+        <td class="super-hdr-divider" style="${tdBase} text-align:center;">${makeInput('taskMinScore', s.taskMinScore || 60, 'number', '50px', '%', 'min="1" max="100"')}</td>
         <td class="super-hdr-divider" style="${tdBase} text-align:center;">${makeInput('wordsTaskQuestions', s.wordsTaskQuestions || 'ALL', 'text', '60px')}</td>
         <td style="${tdBase} text-align:center;">${statusBadge}</td>
       </tr>
@@ -295,7 +295,7 @@ function buildMatrixHtml(vocabClasses, activeClassId, isAllUnlocked = false, fil
           <td style="${tdBase} text-align:center;">${makeSelect('taskQuestionOrder', s.taskQuestionOrder || 'random', orderOptions, '95px')}</td>
           <td style="${tdBase} text-align:center;">${makeInput('phrasesTaskPace', s.phrasesTaskPace || 20, 'number', '50px', 's', 'min="5" max="60"')}</td>
           <td style="${tdBase} text-align:center;"><span style="color:#FF8C00; font-size:12px; font-weight:700; white-space:nowrap;">${formatDurationPreview(c.taskPhrasesCounts, s.phrasesTaskPace || 20, Boolean(s.phrasesTaskQuestionsCustom), s.phrasesTaskQuestions)}</span></td>
-          <td class="super-hdr-divider" style="${tdBase} text-align:center;">${makeInput('taskMinScore', s.taskMinScore || 70, 'number', '50px', '%', 'min="1" max="100"')}</td>
+          <td class="super-hdr-divider" style="${tdBase} text-align:center;">${makeInput('taskMinScore', s.taskMinScore || 60, 'number', '50px', '%', 'min="1" max="100"')}</td>
           <td class="super-hdr-divider" style="${tdBase} text-align:center;">${makeInput('phrasesTaskQuestions', s.phrasesTaskQuestions || 'ALL', 'text', '60px')}</td>
           <td style="${tdBase} text-align:center;">${statusBadge}</td>
         </tr>
@@ -853,7 +853,7 @@ export async function openVocabularySystemModal(options = {}) {
 
     const buildWizardPanelsHtml = (activeClass) => {
       const s = activeClass.settings || {};
-      const taskReps = s.taskRepetitions === 14 ? 7 : (s.taskRepetitions || 7);
+      const taskReps = s.taskRepetitions === 14 ? 3 : (s.taskRepetitions || 3);
 
       const isWordsTaskCustom = Boolean(s.wordsTaskQuestionsCustom) && s.wordsTaskQuestions && String(s.wordsTaskQuestions).toUpperCase() !== 'ALL';
       const wordsTaskNum = (s.wordsTaskQuestions && String(s.wordsTaskQuestions).toUpperCase() !== 'ALL') ? String(s.wordsTaskQuestions) : '10';
@@ -935,7 +935,7 @@ export async function openVocabularySystemModal(options = {}) {
               <div>
                 <label style="display:block; font-size:12px; font-weight:700; color:var(--admin-text-main, #cbd5e1); margin-bottom:4px; text-transform:uppercase; white-space:nowrap;">Pass</label>
                 <div style="display:inline-flex; align-items:center; background:var(--admin-surface-subtle, #0d1424); border:1px solid rgba(149,255,0,0.4); border-radius:4px; padding:0 6px; height:30px; width:100%; box-sizing:border-box;">
-                  <input type="number" id="wiz-task-min-score" list="wiz-dl-pass" value="${s.taskMinScore || 70}" min="1" max="100" style="width:100%; border:none; background:transparent; color:#ffffff; font-size:12px; font-weight:800; text-align:center; padding:0;" />
+                  <input type="number" id="wiz-task-min-score" list="wiz-dl-pass" value="${s.taskMinScore || 60}" min="1" max="100" style="width:100%; border:none; background:transparent; color:#ffffff; font-size:12px; font-weight:800; text-align:center; padding:0;" />
                   <span style="font-size:12px; font-weight:700; color:#95ff00;">%</span>
                 </div>
               </div>
@@ -1596,8 +1596,8 @@ export async function openVocabularySystemModal(options = {}) {
       const phrasesExamDur = Math.max(1, Math.ceil(phrasesExamCount * phrasesExamPace / 60));
 
       return {
-        taskRepetitions: getInt('#wiz-task-reps', 7),
-        taskMinScore: Math.min(100, Math.max(1, getInt('#wiz-task-min-score', 70))),
+        taskRepetitions: getInt('#wiz-task-reps', 3),
+        taskMinScore: Math.min(100, Math.max(1, getInt('#wiz-task-min-score', 60))),
         examMinScore: Math.min(100, Math.max(1, getInt('#wiz-exam-min-score', 60))),
         taskQuestionOrder: getVal('#wiz-task-order', 'random') === 'sequential' ? 'sequential' : 'random',
         examQuestionOrder: getVal('#wiz-exam-order', 'random') === 'sequential' ? 'sequential' : 'random',

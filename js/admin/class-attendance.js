@@ -844,7 +844,7 @@ export async function renderBatchAttendance(container, context = {}) {
         <th colspan="4" class="super-hdr super-hdr-identity super-hdr-students-data super-hdr-divider col-sticky-group-hdr" style="height:30px; left:0; background:var(--admin-header-bg, #0b1120) !important; color:#ff2d87 !important; border-right:2px solid rgba(255,255,255,0.22) !important; border-bottom:1px solid rgba(255,255,255,0.14) !important;">
           STUDENTS DATA
         </th>
-        <th colspan="${maxWeeks * colsPerWeek}" class="super-hdr super-hdr-divider" style="height:30px; background:var(--admin-header-bg, #0b1120) !important; color:${stepColor} !important; text-align:center; border-right:2px solid rgba(255,255,255,0.32) !important; border-bottom:1px solid rgba(255,255,255,0.14) !important;">
+        <th colspan="${maxWeeks * colsPerWeek}" class="super-hdr super-hdr-divider" style="height:30px; color:${stepColor} !important; text-align:center; border-right:2px solid rgba(255,255,255,0.32) !important; border-bottom:1px solid rgba(255,255,255,0.14) !important;">
           ${stepSuperLabel}
         </th>
         <th colspan="3" class="super-hdr super-hdr-overall" style="background:var(--admin-header-bg, #0b1120) !important; color:#ffffff !important; height:30px; text-align:center; border-bottom:1px solid rgba(255,255,255,0.14) !important;">

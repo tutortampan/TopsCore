@@ -7,23 +7,23 @@
 
 const SUBJECT_CODE_MAP = {
   1: {
-    VOCABULARY: 'CAMP-1VOCAB',
-    GRAMMAR: 'CAMP-1GRAMMAR',
-    'BASIC ENGLISH': 'CAMP-1BASIC',
-    SPEAKING: 'CAMP-1SPEAK',
-    STORYTELLING: 'CAMP-1STORY'
+    VOCABULARY: 'VOCABULARY',
+    GRAMMAR: 'GRAMMAR',
+    'BASIC ENGLISH': 'BASIC',
+    SPEAKING: 'SPEAKING',
+    STORYTELLING: 'STORYTELLING'
   },
   2: {
-    VOCABULARY: 'CAMP-2VOCAB',
-    GRAMMAR: 'CAMP-2GRAMMAR',
-    GFS: 'CAMP-2GFS',
-    SPEAKING: 'CAMP-2SPEAK'
+    VOCABULARY: 'VOCABULARY',
+    GRAMMAR: 'GRAMMAR',
+    GFS: 'GFS',
+    SPEAKING: 'SPEAKING'
   },
   3: {
-    VOCABULARY: 'CAMP-3VOCAB',
-    GRAMMAR: 'CAMP-3GRAMMAR',
-    PRONUNCIATION: 'CAMP-3PRON',
-    SPEAKING: 'CAMP-3SPEAK'
+    VOCABULARY: 'VOCABULARY',
+    GRAMMAR: 'GRAMMAR',
+    PRONUNCIATION: 'PRONUNCIATION',
+    SPEAKING: 'SPEAKING'
   }
 };
 
@@ -924,19 +924,18 @@ export async function openCampSheetTranslatorModal({ students, batchId, batchNam
         </div>
 
         <div class="cst-card cst-card-neutral">
-          <div style="font-size:14px;font-weight:var(--fw-strong,700);color:var(--admin-text-main,#f8fafc);">Import from LEMBAR_PENILAIAN_CAMP (.xlsx / .csv)</div>
+          <div style="font-size:14px;font-weight:var(--fw-strong,700);color:var(--admin-text-main,#f8fafc);">Import from Camp Sheet (.xlsx / .csv)</div>
           <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
             <input type="file" id="cst-file-input" accept=".xlsx,.xls,.csv" style="display:none;" />
             <label for="cst-file-input" class="cst-panel-btn cst-panel-btn-neutral">Choose File</label>
             <span id="cst-file-name" style="font-size:12px;color:var(--admin-text-muted,#94a3b8);">No file chosen</span>
           </div>
-          <div style="display:flex;flex-wrap:wrap;gap:10px;font-size:12px;color:var(--admin-text-main,#f8fafc);">
-            <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;color:var(--cyan-adaptive,#38bdf8);font-weight:var(--fw-strong,700);"><input type="checkbox" id="cst-chk-students" checked style="accent-color:var(--primary-tactical,#38bdf8);margin:0;" /> Student Data (NIS, WhatsApp &amp; Register Missing)</label>
-            <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="cst-chk-grammar" checked style="accent-color:var(--primary-tactical,#38bdf8);margin:0;" /> Grammar</label>
-            <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="cst-chk-fourth" checked style="accent-color:var(--primary-tactical,#38bdf8);margin:0;" /> Basic English / GFS / Pronunciation</label>
-            <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="cst-chk-speaking" checked style="accent-color:var(--primary-tactical,#38bdf8);margin:0;" /> Speaking</label>
-            <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="cst-chk-exam" checked style="accent-color:var(--primary-tactical,#38bdf8);margin:0;" /> Final Exam</label>
-            <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;color:var(--grade-c,#fbbf24);font-weight:var(--fw-strong,700);"><input type="checkbox" id="cst-chk-vocab" style="accent-color:var(--grade-c,#fbbf24);margin:0;" /> Vocabulary (Override Web CBT)</label>
+          <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;font-size:12px;color:var(--admin-text-main,#f8fafc);align-items:center;">
+            <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;color:var(--cyan-adaptive,#38bdf8);font-weight:var(--fw-strong,700);white-space:nowrap;"><input type="checkbox" id="cst-chk-students" checked style="accent-color:var(--primary-tactical,#38bdf8);margin:0;" /> Student Data (NIS / WA)</label>
+            <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;white-space:nowrap;"><input type="checkbox" id="cst-chk-grammar" checked style="accent-color:var(--primary-tactical,#38bdf8);margin:0;" /> Grammar</label>
+            <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;white-space:nowrap;"><input type="checkbox" id="cst-chk-speaking" checked style="accent-color:var(--primary-tactical,#38bdf8);margin:0;" /> Speaking</label>
+            <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;white-space:nowrap;"><input type="checkbox" id="cst-chk-fourth" checked style="accent-color:var(--primary-tactical,#38bdf8);margin:0;" /> Basic / GFS / Pronunciation</label>
+            <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;white-space:nowrap;"><input type="checkbox" id="cst-chk-exam" checked style="accent-color:var(--primary-tactical,#38bdf8);margin:0;" /> Final Exam</label>
           </div>
           <div id="cst-preview-box" class="cst-preview-box">
             Select a Camp Excel file (.xlsx) or click "Fetch &amp; Parse Link" above to preview matched students and scores.
@@ -1109,38 +1108,207 @@ export async function openCampSheetTranslatorModal({ students, batchId, batchNam
       }
     }
     _mergedStudentsCache = [...mergedMap.values()];
+    // Hydrate academicMap from student_academic_assessments in chunks so PostgREST 1000-row cap never truncates
+    if (sb && _mergedStudentsCache.length > 0) {
+      try {
+        const sIds = _mergedStudentsCache.map(x => x.id).filter(Boolean);
+        const byStu = new Map();
+        const chunkSize = 20;
+        for (let ci = 0; ci < sIds.length; ci += chunkSize) {
+          const chunk = sIds.slice(ci, ci + chunkSize);
+          const { data: acadRows } = await sb
+            .from('student_academic_assessments')
+            .select('student_id, step_level, subject_code, assessment_key, raw_score, percentage')
+            .in('student_id', chunk);
+          (acadRows || []).forEach(ar => {
+            if (!byStu.has(ar.student_id)) byStu.set(ar.student_id, new Map());
+            byStu.get(ar.student_id).set(`${ar.step_level}:${ar.subject_code}:${ar.assessment_key}`, ar);
+          });
+        }
+        _mergedStudentsCache.forEach(s => {
+          const dbMap = byStu.get(s.id);
+          if (!s.academicMap || typeof s.academicMap.get !== 'function') s.academicMap = new Map();
+          if (dbMap) dbMap.forEach((val, key) => s.academicMap.set(key, val));
+        });
+      } catch (err) {
+        console.warn('Could not hydrate academicMap for diff preview:', err);
+      }
+    }
     return _mergedStudentsCache;
   };
+
+  const renderImportDiffPreview = () => {
+    if (!currentParsed || !currentMatched) return;
+    const includeStudents = Boolean(modal.querySelector('#cst-chk-students')?.checked);
+    const includeGrammar = Boolean(modal.querySelector('#cst-chk-grammar')?.checked);
+    const includeFourth = Boolean(modal.querySelector('#cst-chk-fourth')?.checked);
+    const includeSpeaking = Boolean(modal.querySelector('#cst-chk-speaking')?.checked);
+    const includeExam = Boolean(modal.querySelector('#cst-chk-exam')?.checked);
+
+    const allowedSubj = new Set();
+    if (includeGrammar) allowedSubj.add('GRAMMAR');
+    if (includeFourth) { allowedSubj.add('BASIC ENGLISH'); allowedSubj.add('GFS'); allowedSubj.add('PRONUNCIATION'); }
+    if (includeSpeaking) allowedSubj.add('SPEAKING');
+
+    const lines = [];
+    let totalChanges = 0;
+
+    // 1. Student Data diff (new students & missing NIS/phone enrichments)
+    if (includeStudents) {
+      const newStudents = currentMatched.unmatchedList || [];
+      if (newStudents.length > 0) {
+        totalChanges += newStudents.length;
+        lines.push(`<div style="color:var(--grade-c,#fbbf24);"><b>+ ${newStudents.length} New Student(s):</b> ${newStudents.join(', ')}</div>`);
+      }
+      const enriched = [];
+      const seenEnr = new Set();
+      (currentMatched.matchedDbRows || []).forEach(r => {
+        const s = r.student;
+        if (!s || s.deleted_at || seenEnr.has(s.id)) return;
+        const fills = [];
+        if (r.nis && !s.nis) fills.push('NIS');
+        if (r.phone && (!s.phone || s.phone === '—')) fills.push('WA');
+        if (fills.length > 0) {
+          seenEnr.add(s.id);
+          enriched.push(`${s.name} (${fills.join('/')})`);
+        }
+      });
+      if (enriched.length > 0) {
+        totalChanges += enriched.length;
+        lines.push(`<div style="color:var(--cyan-adaptive,#38bdf8);"><b>~ ${enriched.length} Student Info Update(s):</b> ${enriched.join(', ')}</div>`);
+      }
+    }
+
+    // 2. Final Exam diff
+    if (includeExam) {
+      const examFields = [
+        'examiner_fluency', 'examiner_pronunciation', 'examiner_idea', 'examiner_grammar',
+        'tutor_fluency', 'tutor_pronunciation', 'tutor_grammar', 'tutor_comprehension', 'practice_score'
+      ];
+      const changedExams = [];
+      (currentMatched.matchedExamRows || []).forEach(r => {
+        const prev = r.student?.finalExam || {};
+        const diffs = examFields.filter(f => r[f] != null && r[f] !== '' && String(r[f]) !== String(prev[f] ?? ''));
+        if (diffs.length > 0) changedExams.push(`${r.student?.name || r.name} (${diffs.length})`);
+      });
+      if (changedExams.length > 0) {
+        totalChanges += changedExams.length;
+        lines.push(`<div style="color:var(--grade-b,#95ff00);"><b>~ ${changedExams.length} Final Exam Update(s):</b> ${changedExams.join(', ')}</div>`);
+      }
+    }
+
+    // 3. Step Grade diff (for checked subjects)
+    if (allowedSubj.size > 0) {
+      const toDbSubjectCode = (e) => {
+        const s = String(e?.subjName || '').toUpperCase().trim();
+        if (s === 'BASIC ENGLISH') return 'BASIC';
+        if (['GRAMMAR', 'SPEAKING', 'STORYTELLING', 'VOCABULARY', 'GFS', 'PRONUNCIATION'].includes(s)) return s;
+        const c = String(e?.subjectCode || '').toUpperCase();
+        if (c.includes('BASIC')) return 'BASIC';
+        if (c.includes('GRAM')) return 'GRAMMAR';
+        if (c.includes('SPEAK')) return 'SPEAKING';
+        if (c.includes('STORY')) return 'STORYTELLING';
+        if (c.includes('VOCAB')) return 'VOCABULARY';
+        if (c.includes('GFS')) return 'GFS';
+        if (c.includes('PRON')) return 'PRONUNCIATION';
+        return s || c;
+      };
+      const slotFromEntry = (e) => {
+        const sk = String(e.slotKey || '').toUpperCase().trim();
+        if (sk === 'PT' || sk.includes('PRE')) return 'PT';
+        if (sk === 'PRAC' || sk === 'PRACTICE') return 'PRACTICE';
+        if (/^EX[1-4]$/.test(sk)) return sk.replace(/^EX/, 'U');
+        const lbl = String(e.colLabel || '').toUpperCase();
+        if (lbl.includes('PRACTICE')) return 'PRACTICE';
+        if (/\bPT\b|PRE/.test(lbl)) return 'PT';
+        const m = lbl.match(/(?:EX|EXP|W|U)\s*-?\s*([1-4])/);
+        return m ? `U${m[1]}` : sk || lbl;
+      };
+      const changedByStep = { 1: 0, 2: 0, 3: 0 };
+      const byStuTable = new Map();
+      (currentMatched.matchedStepRows || []).forEach(r => {
+        const entries = (r.entries || []).filter(e => allowedSubj.has(e.subjName));
+        if (entries.length === 0) return;
+        const acadMap = r.student?.academicMap;
+        const diffs = [];
+        for (const e of entries) {
+          const subjCode = toDbSubjectCode(e);
+          const slot = slotFromEntry(e);
+          const altSlot = slot.replace(/^U([1-4])$/, 'EX$1');
+          const wSlot = slot.replace(/^U([1-4])$/, 'W$1');
+          const existing = acadMap?.get?.(`${r.stepLevel}:${subjCode}:${slot}`)
+            || acadMap?.get?.(`${r.stepLevel}:${subjCode}:${altSlot}`)
+            || acadMap?.get?.(`${r.stepLevel}:${subjCode}:${wSlot}`);
+          const prevVal = existing && typeof existing === 'object' ? existing.raw_score : existing;
+          const prevNum = prevVal != null && prevVal !== '' ? Math.round(Number(prevVal)) : null;
+          const nextNum = Math.round(Number(e.rawScore));
+          if (prevNum == null || prevNum !== nextNum) {
+            diffs.push(`${e.colLabel}: ${prevNum ?? '—'} → ${nextNum}`);
+          }
+        }
+        if (diffs.length > 0) {
+          changedByStep[r.stepLevel] = (changedByStep[r.stepLevel] || 0) + 1;
+          const stuKey = r.student?.id || r.student?.name || r.name;
+          if (!byStuTable.has(stuKey)) {
+            byStuTable.set(stuKey, { name: r.student?.name || r.name, 1: 0, 2: 0, 3: 0, titles: { 1: [], 2: [], 3: [] } });
+          }
+          const rec = byStuTable.get(stuKey);
+          rec[r.stepLevel] += diffs.length;
+          rec.titles[r.stepLevel].push(...diffs);
+        }
+      });
+      const stepSum = changedByStep[1] + changedByStep[2] + changedByStep[3];
+      if (stepSum > 0) {
+        totalChanges += stepSum;
+        const rowsHtml = [...byStuTable.values()]
+          .sort((a, b) => a.name.localeCompare(b.name))
+          .map(rec => {
+            const cell = (lvl) => rec[lvl] > 0
+              ? `<td style="text-align:center;padding:4px 8px;color:var(--grade-a,#00c000);font-weight:700;font-variant-numeric:tabular-nums;border-bottom:1px solid rgba(255,255,255,0.08);" title="${escapeHtml(rec.titles[lvl].join(' | '))}">${rec[lvl]}</td>`
+              : `<td style="text-align:center;padding:4px 8px;color:#64748b;border-bottom:1px solid rgba(255,255,255,0.08);">—</td>`;
+            return `<tr><td style="text-align:left;padding:4px 8px;color:var(--admin-text-main,#f8fafc);white-space:nowrap;border-bottom:1px solid rgba(255,255,255,0.08);">${escapeHtml(rec.name)}</td>${cell(1)}${cell(2)}${cell(3)}</tr>`;
+          }).join('');
+        lines.push(`
+          <div style="color:var(--grade-a,#00c000);font-weight:700;margin-bottom:4px;">~ ${stepSum} Step Grade Update(s) (1st: ${changedByStep[1]} | 2nd: ${changedByStep[2]} | 3rd: ${changedByStep[3]})</div>
+          <div style="max-height:140px;overflow-y:auto;border:1px solid rgba(255,255,255,0.12);border-radius:6px;">
+            <table style="width:100%;border-collapse:collapse;font-size:12px;">
+              <thead style="position:sticky;top:0;background:var(--admin-header-bg,#0f172a);">
+                <tr>
+                  <th style="text-align:left;padding:5px 8px;color:var(--admin-text-muted,#94a3b8);font-weight:700;border-bottom:1px solid rgba(255,255,255,0.16);">NAME</th>
+                  <th style="text-align:center;padding:5px 8px;color:var(--admin-text-muted,#94a3b8);font-weight:700;width:54px;border-bottom:1px solid rgba(255,255,255,0.16);">1st</th>
+                  <th style="text-align:center;padding:5px 8px;color:var(--admin-text-muted,#94a3b8);font-weight:700;width:54px;border-bottom:1px solid rgba(255,255,255,0.16);">2nd</th>
+                  <th style="text-align:center;padding:5px 8px;color:var(--admin-text-muted,#94a3b8);font-weight:700;width:54px;border-bottom:1px solid rgba(255,255,255,0.16);">3rd</th>
+                </tr>
+              </thead>
+              <tbody>${rowsHtml}</tbody>
+            </table>
+          </div>
+        `);
+      }
+    }
+
+    if (totalChanges === 0) {
+      previewBox.innerHTML = `<div style="color:var(--grade-a,#00c000);font-weight:var(--fw-strong,700);display:flex;align-items:center;gap:6px;">No changes detected — data is already up to date.</div>`;
+      applyBtn.disabled = true;
+    } else {
+      previewBox.innerHTML = `
+        <div style="color:var(--admin-text-main,#f8fafc);font-weight:var(--fw-strong,700);margin-bottom:6px;">Changes ready to import (${totalChanges}):</div>
+        <div style="display:flex;flex-direction:column;gap:4px;">${lines.join('')}</div>
+      `;
+      applyBtn.disabled = false;
+    }
+  };
+
+  ['#cst-chk-students', '#cst-chk-grammar', '#cst-chk-fourth', '#cst-chk-speaking', '#cst-chk-exam'].forEach(sel => {
+    modal.querySelector(sel)?.addEventListener('change', renderImportDiffPreview);
+  });
 
   const renderParsedPreview = async (sourceLabel, buf) => {
     const wb = XLSXLib.read(buf, { type: 'array' });
     currentParsed = parseCampWorkbook(wb, XLSXLib);
     const allStudents = await getAllBatchStudentsIncludingInactive(currentParsed);
     currentMatched = matchStudents(currentParsed, allStudents, batchId);
-
-    const stepCounts = { 1: 0, 2: 0, 3: 0 };
-    currentMatched.matchedStepRows.forEach(r => { stepCounts[r.stepLevel] = (stepCounts[r.stepLevel] || 0) + 1; });
-    const dbRowCount = currentParsed.databaseRows?.length || 0;
-
-    previewBox.innerHTML = `
-      <div style="color:var(--admin-text-main,#f8fafc);font-weight:var(--fw-strong,700);margin-bottom:6px;">Parsed: ${sourceLabel}</div>
-      <div>Sheets detected: <span style="color:var(--cyan-adaptive,#38bdf8);font-weight:var(--fw-strong,600);">${currentParsed.meta.sheetNames.join(', ')}</span></div>
-      <div>Student Rows in DATABASE tab: <b>${dbRowCount}</b></div>
-      <div>Matched Step Grade Rows: <b>1st Step:</b> ${stepCounts[1]} | <b>2nd Step:</b> ${stepCounts[2]} | <b>3rd Step:</b> ${stepCounts[3]}</div>
-      <div>Matched Final Exam Rows: <b>${currentMatched.matchedExamRows.length}</b></div>
-      ${currentMatched.matchedInactiveList.length > 0
-        ? `<div style="color:var(--cyan-adaptive,#38bdf8);margin-top:6px;">Matched Inactive Students (${currentMatched.matchedInactiveList.length} — still imported to DB): ${currentMatched.matchedInactiveList.slice(0, 8).join(', ')}${currentMatched.matchedInactiveList.length > 8 ? '...' : ''}</div>`
-        : ''}
-      ${currentMatched.matchedRepeatList.length > 0
-        ? `<div style="color:var(--alumni-tag-color,#c084fc);margin-top:6px;">Matched Repeat / Cross-Batch Students (${currentMatched.matchedRepeatList.length}): ${currentMatched.matchedRepeatList.slice(0, 8).join(', ')}${currentMatched.matchedRepeatList.length > 8 ? '...' : ''}</div>`
-        : ''}
-      ${currentMatched.unmatchedList.length > 0
-        ? `<div style="color:var(--grade-c,#fbbf24);font-weight:var(--fw-strong,600);margin-top:6px;">Not yet in DB (${currentMatched.unmatchedList.length} — will auto-register if Student Data checked): ${currentMatched.unmatchedList.slice(0, 8).join(', ')}${currentMatched.unmatchedList.length > 8 ? '...' : ''}</div>`
-        : '<div style="color:var(--grade-a,#00c000);font-weight:var(--fw-strong,600);margin-top:6px;">All rows matched students in database!</div>'}
-    `;
-
-    const hasWork = dbRowCount > 0 || currentMatched.matchedStepRows.length > 0 || currentMatched.matchedExamRows.length > 0 || currentMatched.unmatchedList.length > 0;
-    applyBtn.disabled = !hasWork;
+    renderImportDiffPreview();
   };
 
   const fetchFromGoogleSheetUrl = async () => {
@@ -1243,8 +1411,7 @@ export async function openCampSheetTranslatorModal({ students, batchId, batchNam
     const includeGrammar = modal.querySelector('#cst-chk-grammar').checked;
     const includeFourth = modal.querySelector('#cst-chk-fourth').checked;
     const includeSpeaking = modal.querySelector('#cst-chk-speaking').checked;
-    const includeExam = modal.querySelector('#cst-chk-exam').checked;
-    const includeVocab = modal.querySelector('#cst-chk-vocab').checked;
+    const includeExam = Boolean(modal.querySelector('#cst-chk-exam')?.checked);
 
     const allowedSubj = new Set();
     if (includeGrammar) allowedSubj.add('GRAMMAR');
@@ -1254,7 +1421,6 @@ export async function openCampSheetTranslatorModal({ students, batchId, batchNam
       allowedSubj.add('PRONUNCIATION');
     }
     if (includeSpeaking) allowedSubj.add('SPEAKING');
-    if (includeVocab) allowedSubj.add('VOCABULARY');
 
     applyBtn.disabled = true;
     applyBtn.textContent = 'IMPORTING...';
@@ -1383,14 +1549,64 @@ export async function openCampSheetTranslatorModal({ students, batchId, batchNam
           currentMatched = matchStudents(currentParsed, allKnown, batchId);
         }
       }
-      // Group step grades by stepLevel (1 call per step instead of 1 per subject) for fast GAS upsertGrades
+      // Group step grades by stepLevel for both Supabase direct upsert AND GAS sync
       const stepGroups = new Map();
+      const sbAcadPayloads = new Map();
+      const toDbSubjectCode = (e) => {
+        const s = String(e?.subjName || '').toUpperCase().trim();
+        if (s === 'BASIC ENGLISH') return 'BASIC';
+        if (['GRAMMAR', 'SPEAKING', 'STORYTELLING', 'VOCABULARY', 'GFS', 'PRONUNCIATION'].includes(s)) return s;
+        const c = String(e?.subjectCode || '').toUpperCase();
+        if (c.includes('BASIC')) return 'BASIC';
+        if (c.includes('GRAM')) return 'GRAMMAR';
+        if (c.includes('SPEAK')) return 'SPEAKING';
+        if (c.includes('STORY')) return 'STORYTELLING';
+        if (c.includes('VOCAB')) return 'VOCABULARY';
+        if (c.includes('GFS')) return 'GFS';
+        if (c.includes('PRON')) return 'PRONUNCIATION';
+        return s || c;
+      };
+      const toCanonicalSlot = (e) => {
+        const sk = String(e.slotKey || '').toUpperCase().trim();
+        if (sk === 'PT' || sk.includes('PRE')) return 'PT';
+        if (sk === 'PRAC' || sk === 'PRACTICE') return 'PRACTICE';
+        if (/^EX[1-4]$/.test(sk)) return sk.replace(/^EX/, 'U');
+        const lbl = String(e.colLabel || '').toUpperCase();
+        if (lbl.includes('PRACTICE')) return 'PRACTICE';
+        if (/\bPT\b|PRE/.test(lbl)) return 'PT';
+        const m = lbl.match(/(?:EX|EXP|W|U)\s*-?\s*([1-4])/);
+        return m ? `U${m[1]}` : sk || lbl;
+      };
       for (const row of currentMatched.matchedStepRows) {
         const stu = row.student;
         const fields = {};
         for (const entry of row.entries) {
           if (!allowedSubj.has(entry.subjName)) continue;
           fields[entry.colLabel] = entry.rawScore;
+          const subjCode = toDbSubjectCode(entry);
+          const slot = toCanonicalSlot(entry);
+          const rawNum = Number(entry.rawScore);
+          const targetNum = Number(entry.targetMax) || 100;
+          if (!Number.isNaN(rawNum)) {
+            const pk = `${stu.id}|${row.stepLevel}|${subjCode}|${slot}`;
+            const assessmentType = slot === 'PT'
+              ? 'DIAGNOSTIC'
+              : (slot === 'PRACTICE'
+                ? 'PRACTICE'
+                : (/^W[1-4]$/.test(slot) ? 'WEEKLY_DEPOSIT' : 'PERIODIC_EXAM'));
+            sbAcadPayloads.set(pk, {
+              student_id: stu.id,
+              batch_id: stu.batch_id || batchId || null,
+              step_level: row.stepLevel,
+              subject_code: subjCode,
+              assessment_type: assessmentType,
+              assessment_key: slot,
+              raw_score: rawNum,
+              target_score: targetNum,
+              percentage: targetNum > 0 ? Math.round((rawNum / targetNum) * 10000) / 100 : rawNum,
+              updated_at: new Date().toISOString()
+            });
+          }
         }
         if (Object.keys(fields).length === 0) continue;
         if (!stepGroups.has(row.stepLevel)) stepGroups.set(row.stepLevel, { stepLevel: row.stepLevel, rowsByStu: new Map() });
@@ -1410,8 +1626,23 @@ export async function openCampSheetTranslatorModal({ students, batchId, batchNam
         }
       }
 
-      let updatedBatches = 0;
       const batchErrors = [];
+      // Direct Supabase upsert so student_academic_assessments ALWAYS matches Google Sheet immediately
+      if (sb && sbAcadPayloads.size > 0) {
+        const allSbRows = [...sbAcadPayloads.values()];
+        for (let ci = 0; ci < allSbRows.length; ci += 200) {
+          const chunk = allSbRows.slice(ci, ci + 200);
+          const { error: sbUpErr } = await sb
+            .from('student_academic_assessments')
+            .upsert(chunk, { onConflict: 'student_id,step_level,subject_code,assessment_key' });
+          if (sbUpErr) {
+            console.warn('Supabase academic upsert warning:', sbUpErr);
+            batchErrors.push(`DB upsert: ${sbUpErr.message}`);
+          }
+        }
+      }
+
+      let updatedBatches = 0;
       for (const sg of stepGroups.values()) {
         const rows = [...sg.rowsByStu.values()];
         if (rows.length === 0) continue;

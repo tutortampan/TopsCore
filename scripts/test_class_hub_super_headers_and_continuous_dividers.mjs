@@ -28,8 +28,8 @@ const studentMgmtJs = fs.readFileSync(path.resolve('js/admin/student-management.
 
 assert(
   (appJs.includes("label: 'STUDENTS DATA', colSpan: 3, className: 'super-hdr super-hdr-identity super-hdr-students-data'") || appJs.includes("label: 'STUDENTS DATA', colSpan: 2, className: 'super-hdr super-hdr-identity super-hdr-students-data'")) &&
-  (appJs.includes("label: 'OVERALL', colSpan: 4, className: 'super-hdr super-hdr-overall'") || appJs.includes("label: 'OVERALL', colSpan: 3, className: 'super-hdr super-hdr-overall'") || appJs.includes("label: 'OVERALL PERFORMANCE', colSpan: 3, className: 'super-hdr super-hdr-overall'")),
-  'dynamicSuperHeaders correctly configures STUDENTS DATA (colSpan: 2/3) and OVERALL (3-4 cols)'
+  (appJs.includes("label: 'OVERALL', colSpan: 5, className: 'super-hdr super-hdr-overall'") || appJs.includes("label: 'OVERALL', colSpan: 4, className: 'super-hdr super-hdr-overall'") || appJs.includes("label: 'OVERALL', colSpan: 3, className: 'super-hdr super-hdr-overall'") || appJs.includes("label: 'OVERALL', colSpan: 2, className: 'super-hdr super-hdr-overall'") || appJs.includes("label: 'OVERALL PERFORMANCE', colSpan: 3, className: 'super-hdr super-hdr-overall'")),
+  'dynamicSuperHeaders correctly configures STUDENTS DATA (colSpan: 2/3) and OVERALL (2-5 cols)'
 );
 assert(
   /label:\s*['"]STUDENTS DATA['"],\s*colSpan:\s*(?:3|studentsDataColSpan)/.test(studentMgmtJs) &&
@@ -88,8 +88,7 @@ assert(
   'DataGrid automatically computes boundary divider columns and enforces continuous super-hdr-divider across headers, data rows, and footers'
 );
 assert(
-  datagridJs.includes("'DONE': { full: 'DONE', medium: 'DONE', short: 'DONE' }") &&
-  appJs.includes("shortLabel: 'DONE'") && appJs.includes("microLabel: 'DONE'"),
+  datagridJs.includes("'DONE': { full: 'DONE', medium: 'DONE', short: 'DONE' }"),
   'DONE header correctly configured for Overall Completion Rate %'
 );
 

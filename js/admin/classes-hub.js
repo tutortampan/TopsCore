@@ -556,7 +556,7 @@ export async function renderClassesHub(area) {
         const taskCountLabel = tasks.length > 0 ? `${tasks.length} Formative Tasks` : (disc === 'VOCABULARY' ? (lvlNum === 2 ? '7 Tasks (7×7 Reps)' : '14 Tasks (7×7 Reps)') : 'Formative Coursework');
 
         const examMinScore = exams.length > 0 ? Math.round(getTestMinScore(exams[0])) : 60;
-        const taskMinScore = tasks.length > 0 ? Math.round(getTestMinScore(tasks[0])) : (disc === 'VOCABULARY' ? 70 : 60);
+        const taskMinScore = tasks.length > 0 ? Math.round(getTestMinScore(tasks[0])) : 60;
 
         return `
           <div style="background:var(--admin-surface-card); border:1px solid var(--admin-border-subtle); border-radius:6px; padding:10px; display:flex; flex-direction:column; justify-content:space-between; gap:10px; box-sizing:border-box; transition:border-color 0.15s ease;" onmouseenter="this.style.borderColor='rgba(56,189,248,0.4)'" onmouseleave="this.style.borderColor='var(--admin-border-subtle)'">
@@ -851,11 +851,11 @@ export async function renderClassesHub(area) {
             <table class="datagrid-table has-super-headers" style="width:100%; table-layout:auto; border-collapse:separate; border-spacing:0; font-size:12px;">
               <thead class="datagrid-thead has-super-headers" style="position:sticky; top:0; z-index:20; background:var(--admin-header-bg, #0b1120);">
                 <tr class="datagrid-super-header-row" style="height:30px;">
-                  <th colspan="${identityColspan}" class="super-hdr super-hdr-divider" style="background:var(--admin-header-bg, #0b1120) !important; color:#ffffff !important; font-size:12px; font-weight:800; text-align:center; padding:0 8px; height:30px; line-height:30px;">CURRICULUM IDENTITY</th>
-                  <th colspan="3" class="super-hdr super-hdr-divider" style="background:var(--admin-header-bg, #0b1120) !important; color:#e2e8f0 !important; font-size:12px; font-weight:800; text-align:center; padding:0 6px; height:30px; line-height:30px;">STUDENTS</th>
-                  <th colspan="4" class="super-hdr super-hdr-divider" style="background:var(--admin-header-bg, #0b1120) !important; color:#38bdf8 !important; font-size:12px; font-weight:800; text-align:center; padding:0 8px; height:30px; line-height:30px;">EXECUTION &amp; QUOTA</th>
-                  <th colspan="2" class="super-hdr super-hdr-divider" style="background:var(--admin-header-bg, #0b1120) !important; color:#ff8c00 !important; font-size:12px; font-weight:800; text-align:center; padding:0 6px; height:30px; line-height:30px;">PASSING</th>
-                  <th colspan="1" class="super-hdr" style="background:var(--admin-header-bg, #0b1120) !important; color:#95ff00 !important; font-size:12px; font-weight:800; text-align:center; padding:0 6px; height:30px; line-height:30px;">STS</th>
+                  <th colspan="${identityColspan}" class="super-hdr super-hdr-identity super-hdr-divider" style="background:var(--admin-header-bg, #0b1120) !important; color:#ffffff !important; font-size:12px; font-weight:800; text-align:center; padding:0 8px; height:30px; line-height:30px;">CURRICULUM IDENTITY</th>
+                  <th colspan="3" class="super-hdr super-hdr-identity super-hdr-divider" style="background:var(--admin-header-bg, #0b1120) !important; color:#e2e8f0 !important; font-size:12px; font-weight:800; text-align:center; padding:0 6px; height:30px; line-height:30px;">STUDENTS</th>
+                  <th colspan="4" class="super-hdr super-hdr-divider" style="color:#38bdf8 !important; font-size:12px; font-weight:800; text-align:center; padding:0 8px; height:30px; line-height:30px;">EXECUTION &amp; QUOTA</th>
+                  <th colspan="2" class="super-hdr super-hdr-divider" style="color:#ff8c00 !important; font-size:12px; font-weight:800; text-align:center; padding:0 6px; height:30px; line-height:30px;">PASSING</th>
+                  <th colspan="1" class="super-hdr" style="color:#95ff00 !important; font-size:12px; font-weight:800; text-align:center; padding:0 6px; height:30px; line-height:30px;">STS</th>
                 </tr>
                 <tr class="datagrid-sub-header-row" style="height:30px;">
                   ${showProgramCol ? `<th class="col-fit${getSortClass('program')}" style="text-align:center; padding:0 8px; cursor:pointer; background:var(--admin-header-bg, #0b1120) !important; color:#ffffff !important; font-weight:700; font-size:12px; height:30px; line-height:30px; white-space:nowrap;" onclick="window.sortClassesHub('program')" title="Sort by Program">PROGRAM</th>` : ''}
