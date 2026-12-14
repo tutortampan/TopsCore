@@ -1456,6 +1456,142 @@ if (typeof window !== 'undefined') {
     window._classHubCache = window._classHubCache || {};
 
     // ── CLASS HUB (MAIN CONTENT AREA) ──
+    async function renderClassFinalExamPanel(container, students) {
+      if (!container) return;
+      container.innerHTML = '<div class="empty-state"><p style="color:#94a3b8;">Loading Final Exam panel...</p></div>';
+      try {
+        const sb = await getSupabase();
+        const ids = (students || []).map(s => s.id);
+        let feMap = {};
+        if (sb && ids.length) {
+          const { data: feRows } = await sb
+            .from('student_final_examinations')
+            .select('student_id, batch_id, examiner_fluency, examiner_pronunciation, examiner_idea, examiner_grammar, examiner_total, tutor_fluency, tutor_grammar, tutor_comprehension, tutor_pronunciation, tutor_total, practice_score, practice_predicate, status')
+            .in('student_id', ids);
+          (feRows || []).forEach(r => { feMap[r.student_id] = r; });
+        }
+        const sorted = (students || []).slice().sort((a, b) => String(a.name || '').localeCompare(String(b.name || '')));
+        const pClr = (v) => {
+          const s = Number(v || 0);
+          if (s < 7.5) return 'var(--grade-e, #ff0000)';
+          if (s < 15) return 'var(--grade-d, #ff8c00)';
+          if (s < 18.333) return 'var(--grade-c, #ffff00)';
+          if (s < 21.666) return 'var(--grade-b, #95ff00)';
+          return 'var(--grade-a, #00c000)';
+        };
+        const tClr = (v) => (typeof getGradeColorByScore === 'function' ? getGradeColorByScore(v) : '#38bdf8');
+        const predClr = (p) => (typeof getCertificatePredicateColor === 'function' ? getCertificatePredicateColor(p) : '#94a3b8');
+
+        container.innerHTML = `
+          <div class="table-wrap" style="flex:1 1 0;min-height:0;overflow:auto;">
+            <table class="data-table" style="width:100%;border-collapse:collapse;">
+              <thead>
+                <tr>
+                  <th rowspan="2" style="text-align:left;min-width:180px;">STUDENT NAME</th>
+                  <th colspan="5" style="text-align:center;color:#38bdf8;border-bottom:1px solid rgba(56,189,248,0.25);">MAIN EXAMINER (MANUAL)</th>
+                  <th colspan="5" style="text-align:center;color:#95ff00;border-bottom:1px solid rgba(149,255,0,0.25);">SPEAKING TUTOR (AI / DESK)</th>
+                  <th colspan="2" style="text-align:center;color:#facc15;border-bottom:1px solid rgba(250,204,21,0.25);">FINAL</th>
+                </tr>
+                <tr>
+                  <th style="text-align:center;width:54px;">F&amp;C</th>
+                  <th style="text-align:center;width:54px;">PRN</th>
+                  <th style="text-align:center;width:54px;">VCB</th>
+                  <th style="text-align:center;width:54px;">GRM</th>
+                  <th style="text-align:center;width:58px;">TOT</th>
+                  <th style="text-align:center;width:48px;">F&amp;C</th>
+                  <th style="text-align:center;width:48px;">GRM</th>
+                  <th style="text-align:center;width:48px;">VCB</th>
+                  <th style="text-align:center;width:48px;">PRN</th>
+                  <th style="text-align:center;width:54px;">TOT</th>
+                  <th style="text-align:center;width:58px;">AVG</th>
+                  <th style="text-align:center;width:100px;">PREDICATE</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${sorted.map(st => {
+                  const fe = feMap[st.id] || {};
+                  const exTot = fe.examiner_total != null && Number(fe.examiner_total) > 0 ? Math.round(fe.examiner_total) : null;
+                  const tuTot = fe.tutor_total != null && Number(fe.tutor_total) > 0 ? Math.round(fe.tutor_total) : null;
+                  const avg = fe.practice_score != null ? Math.round(Number(fe.practice_score) * 10) / 10 : null;
+                  const prd = fe.practice_predicate || (avg != null && typeof getCertificatePredicate === 'function' ? getCertificatePredicate(avg) : null);
+                  const inpStyle = 'width:44px;height:28px;text-align:center;background:rgba(15,23,42,0.75);border:1px solid rgba(148,163,184,0.25);border-radius:6px;font-weight:700;font-size:12px;';
+                  return `
+                    <tr data-student-id="${st.id}" style="height:40px;">
+                      <td style="text-align:left;font-weight:600;">${escapeHtml(st.name)}</td>
+                      <td style="text-align:center;"><input type="number" min="0" max="25" class="ch-fe-inp" data-field="examiner_fluency" value="${fe.examiner_fluency ?? ''}" style="${inpStyle}color:${fe.examiner_fluency != null ? pClr(fe.examiner_fluency) : '#e2e8f0'};"></td>
+                      <td style="text-align:center;"><input type="number" min="0" max="25" class="ch-fe-inp" data-field="examiner_pronunciation" value="${fe.examiner_pronunciation ?? ''}" style="${inpStyle}color:${fe.examiner_pronunciation != null ? pClr(fe.examiner_pronunciation) : '#e2e8f0'};"></td>
+                      <td style="text-align:center;"><input type="number" min="0" max="25" class="ch-fe-inp" data-field="examiner_idea" value="${fe.examiner_idea ?? ''}" style="${inpStyle}color:${fe.examiner_idea != null ? pClr(fe.examiner_idea) : '#e2e8f0'};"></td>
+                      <td style="text-align:center;"><input type="number" min="0" max="25" class="ch-fe-inp" data-field="examiner_grammar" value="${fe.examiner_grammar ?? ''}" style="${inpStyle}color:${fe.examiner_grammar != null ? pClr(fe.examiner_grammar) : '#e2e8f0'};"></td>
+                      <td class="ch-fe-ex-tot" style="text-align:center;font-weight:800;color:${exTot != null ? tClr(exTot) : '#64748b'};">${exTot ?? '—'}</td>
+                      <td style="text-align:center;font-weight:700;color:${fe.tutor_fluency != null ? pClr(fe.tutor_fluency) : '#64748b'};">${fe.tutor_fluency ?? '—'}</td>
+                      <td style="text-align:center;font-weight:700;color:${fe.tutor_grammar != null ? pClr(fe.tutor_grammar) : '#64748b'};">${fe.tutor_grammar ?? '—'}</td>
+                      <td style="text-align:center;font-weight:700;color:${fe.tutor_comprehension != null ? pClr(fe.tutor_comprehension) : '#64748b'};">${fe.tutor_comprehension ?? '—'}</td>
+                      <td style="text-align:center;font-weight:700;color:${fe.tutor_pronunciation != null ? pClr(fe.tutor_pronunciation) : '#64748b'};">${fe.tutor_pronunciation ?? '—'}</td>
+                      <td style="text-align:center;font-weight:800;color:${tuTot != null ? tClr(tuTot) : '#64748b'};">${tuTot ?? '—'}</td>
+                      <td class="ch-fe-avg" style="text-align:center;font-weight:800;color:${avg != null ? tClr(avg) : '#64748b'};">${avg ?? '—'}</td>
+                      <td class="ch-fe-prd" style="text-align:center;font-weight:800;font-size:11px;color:${prd ? predClr(prd) : '#64748b'};">${prd ?? '—'}</td>
+                    </tr>`;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>`;
+
+        container.querySelectorAll('.ch-fe-inp').forEach(inp => {
+          inp.addEventListener('change', async () => {
+            const tr = inp.closest('tr');
+            const studentId = tr?.dataset?.studentId;
+            const st = sorted.find(s => s.id === studentId);
+            if (!tr || !studentId || !sb) return;
+            const cur = feMap[studentId] || { student_id: studentId, batch_id: st?.batch_id };
+            const field = inp.dataset.field;
+            const val = inp.value === '' ? 0 : Math.max(0, Math.min(25, Number(inp.value)));
+            cur[field] = val;
+            inp.style.color = pClr(val);
+
+            const exTot = Number(cur.examiner_fluency || 0) + Number(cur.examiner_pronunciation || 0) + Number(cur.examiner_idea || 0) + Number(cur.examiner_grammar || 0);
+            const tuTot = Number(cur.tutor_fluency || 0) + Number(cur.tutor_grammar || 0) + Number(cur.tutor_comprehension || 0) + Number(cur.tutor_pronunciation || 0);
+            const hasTu = [cur.tutor_fluency, cur.tutor_grammar, cur.tutor_comprehension, cur.tutor_pronunciation].some(v => v != null);
+            const avg = hasTu ? Math.round(((exTot + tuTot) / 2) * 10) / 10 : null;
+            const prd = avg != null && typeof getCertificatePredicate === 'function' ? getCertificatePredicate(avg) : null;
+
+            const payload = {
+              student_id: studentId,
+              batch_id: cur.batch_id || st?.batch_id,
+              examiner_fluency: Number(cur.examiner_fluency || 0),
+              examiner_pronunciation: Number(cur.examiner_pronunciation || 0),
+              examiner_idea: Number(cur.examiner_idea || 0),
+              examiner_grammar: Number(cur.examiner_grammar || 0),
+              practice_score: avg,
+              practice_predicate: prd,
+              updated_at: new Date().toISOString()
+            };
+            const { error } = await sb.from('student_final_examinations').upsert(payload, { onConflict: 'student_id' });
+            if (error) {
+              showToast('Failed to save: ' + error.message, 'error');
+              return;
+            }
+            feMap[studentId] = { ...cur, examiner_total: exTot, practice_score: avg, practice_predicate: prd };
+            const exEl = tr.querySelector('.ch-fe-ex-tot');
+            if (exEl) { exEl.textContent = String(exTot); exEl.style.color = tClr(exTot); }
+            const avgEl = tr.querySelector('.ch-fe-avg');
+            if (avgEl) { avgEl.textContent = avg != null ? String(avg) : '—'; avgEl.style.color = avg != null ? tClr(avg) : '#64748b'; }
+            const prdEl = tr.querySelector('.ch-fe-prd');
+            if (prdEl) { prdEl.textContent = prd || '—'; prdEl.style.color = prd ? predClr(prd) : '#64748b'; }
+            showToast('Main Examiner score saved.', 'success', 1500);
+          });
+        });
+
+        if (window.setBottomInfobar) {
+          window.setBottomInfobar(
+            `<span style="font-size:11px;color:#94a3b8;">Main Examiner (Manual) vs Speaking Tutor (AI/Desk) • Pass ≥ 15/25 per pillar</span>`,
+            `<button type="button" class="btn btn-secondary btn-sm" onclick="window.renderClassHub(document.getElementById('admin-content-area'))">Refresh</button>`
+          );
+        }
+      } catch (err) {
+        container.innerHTML = `<div class="empty-state"><p style="color:var(--grade-e);">Error loading Final Exam panel: ${escapeHtml(err?.message || 'Unknown')}</p></div>`;
+      }
+    }
+
     async function renderClassHub(area) {
       window.renderClassHub = renderClassHub;
       window._classHubCache = window._classHubCache || {};
@@ -2564,6 +2700,7 @@ if (typeof window !== 'undefined') {
         const totalMeetingsCount = classSchedCfg.totalMeetings;
 
         const isBasicEnglishClass = Boolean(currentClass && (/basic\s*english/i.test(currentClass.name || '') || /1BASIC/i.test(currentClass.code || '')));
+        const is3rdSpeakingClass = Boolean(currentClass && (/3rd\s*speaking/i.test(currentClass.name || '') || /3SPEAK/i.test(currentClass.code || '')));
         const storytellingTotalQs = isStorytellingClass
           ? classTests.reduce((sum, t) => sum + (Array.isArray(t.payload?.questions) ? t.payload.questions.length : 0), 0)
           : 0;
@@ -2572,9 +2709,10 @@ if (typeof window !== 'undefined') {
           classHubTabs = [
             { id: 'attendance', icon: getSvgIcon('clipboard', 14), val: activeBatchStudents.length, label: 'Student Grade' },
             { id: 'class-attendance', icon: getSvgIcon('clock', 14), val: `${totalMeetingsCount} Meetings`, label: 'Student Attendance' },
-            { id: 'test-sessions', icon: getSvgIcon('calendar', 14), val: totalMeetingsCount, label: 'Class Sessions' }
+            { id: 'test-sessions', icon: getSvgIcon('calendar', 14), val: totalMeetingsCount, label: 'Class Sessions' },
+            ...(is3rdSpeakingClass ? [{ id: 'final-exam', icon: getSvgIcon('award', 14), val: '2 Panels', label: 'Final Exam' }] : [])
           ];
-          if (window._classHubActiveTab === 'tests' || window._classHubActiveTab === 'analytics') {
+          if (window._classHubActiveTab === 'tests' || window._classHubActiveTab === 'analytics' || (!is3rdSpeakingClass && window._classHubActiveTab === 'final-exam')) {
             window._classHubActiveTab = 'attendance';
           }
         } else {
@@ -2608,6 +2746,8 @@ if (typeof window !== 'undefined') {
             <div id="class-hub-tab-content" style="display:flex; flex-direction:column; flex:1 1 0; min-height:0; height:100%; overflow:hidden;">
               ${window._classHubActiveTab === 'class-attendance' ? `
                 <div id="class-meetings-attendance-container" style="display:flex; flex-direction:column; flex:1 1 0; min-height:0; overflow:hidden;"></div>
+              ` : (window._classHubActiveTab === 'final-exam' ? `
+                <div id="class-final-exam-container" style="display:flex; flex-direction:column; flex:1 1 0; min-height:0; overflow:hidden;"></div>
               ` : (window._classHubActiveTab === 'test-sessions' ? `
                 <div id="class-test-sessions-container" style="display:flex; flex-direction:column; flex:1 1 0; min-height:0; overflow:hidden;"></div>
               ` : (window._classHubActiveTab === 'question-bank' ? `
@@ -2622,7 +2762,7 @@ if (typeof window !== 'undefined') {
                 <div id="class-attendance-container" style="display:flex; flex-direction:column; flex:1 1 0; min-height:0; overflow:hidden;">
                   <div id="class-attendance-grid" style="flex:1 1 0; min-height:0; display:flex; flex-direction:column; overflow:hidden;"></div>
                 </div>
-              `))))}
+              `))))) }
             </div>
           </div>
         `;
@@ -2946,6 +3086,11 @@ if (typeof window !== 'undefined') {
               showPic: false,
               skipInfobar: false
             });
+          }
+        } else if (window._classHubActiveTab === 'final-exam') {
+          const feContainer = document.getElementById('class-final-exam-container');
+          if (feContainer) {
+            await renderClassFinalExamPanel(feContainer, activeBatchStudents);
           }
         } else if (window._classHubActiveTab === 'test-sessions') {
           const testSessionContainer = document.getElementById('class-test-sessions-container');
