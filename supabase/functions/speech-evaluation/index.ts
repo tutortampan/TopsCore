@@ -1,4 +1,4 @@
-// @ts-nocheck
+a nune // @ts-nocheck
 // TopsCore LMS — Edge Function: speech-evaluation
 // Stateless Gemini AI evaluator for Storytelling (Monologue, Dialogue, Quick Check).
 // Supports compressed audio (inlineData) AND transcript fallback under the
@@ -69,9 +69,10 @@ async function callGemini(
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${encodeURIComponent(apiKey)}`;
   const parts: any[] = [];
   if (audioBase64 && audioMimeType) {
+    const cleanMime = String(audioMimeType).split(';')[0].trim() || 'audio/webm';
     parts.push({
       inlineData: {
-        mimeType: audioMimeType,
+        mimeType: cleanMime,
         data: audioBase64,
       },
     });
@@ -523,6 +524,102 @@ Return strict JSON:
       );
 
       return new Response(JSON.stringify({ success: true, data: result }), {
+        status: 200,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
+
+    // ─── MODE 4: FINAL EXAM 4-PILLAR (Tutor Desk 3rd Speaking Interview) ─────
+    if (mode === 'final_exam_4pillar') {
+      const studentName = String(body?.studentName || 'Student');
+      const rawAudio = body?.audio_base64 ?? body?.audioBase64;
+      const audioBase64 = typeof rawAudio === 'string' && rawAudio.length > 0 ? rawAudio : undefined;
+      const rawMime = String(body?.audio_mime_type || body?.mimeType || 'audio/webm');
+      const audioMime = rawMime.split(';')[0].trim() || 'audio/webm';
+
+      if (!audioBase64) {
+        return new Response(JSON.stringify({ success: false, error: 'No audio recording provided for final exam analysis.' }), {
+          status: 400,
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        });
+      }
+
+      const prompt = `You are a supportive, encouraging English Speaking examiner grading a **Beginner / Pre-Intermediate (CEFR A2–B1) Indonesian EFL Camp 3rd-Step** Final Exam interview recording.
+Target Student: ${studentName}
+
+CRITICAL SPEAKER SEPARATION RULE:
+The audio contains a live interview between an Examiner/Tutor (asking questions) and the Student (${studentName}, answering).
+Ignore the Examiner/Tutor's speech completely — evaluate ONLY the Student's (${studentName}) spoken English performance.
+
+CALIBRATION FOR BEGINNER EFL LEARNERS (VERY IMPORTANT):
+- Do NOT grade like a strict IELTS C1/C2 native-speaker test. These are beginner learners finishing a 3-month English camp.
+- Reward communicative effort, willingness to speak, intelligibility, and basic sentence control. Minor L1 Indonesian accent, occasional tense slips, or brief thinking pauses are normal at this level and should NOT be heavily penalized if the message is clear.
+- Calibration guide (0–100 per pillar, which maps to 0–25):
+  • 84–100 (21–25/25): Confident beginner/pre-intermediate communication, answers clearly with good effort and understandable flow even with minor grammar/accent slips.
+  • 68–83 (17–20/25): Solid beginner effort, communicates main ideas understandably despite pauses or basic grammar errors.
+  • 52–67 (13–16/25): Hesitant or very short responses, frequent communication breakdowns.
+  • 0–51 (0–12/25): Minimal or unintelligible response.
+
+Score ONLY the student on a 0–100 scale across the 4 EQUAL-WEIGHT (25% each) pillars:
+1. fluency_coherence (25%): Willingness to speak, conversational flow, and ability to answer questions logically.
+2. grammar (25%): Basic sentence control, tense awareness, and comprehensibility of structure.
+3. vocabulary (25%): Everyday vocabulary range and ability to express personal ideas/experiences.
+4. pronunciation (25%): Overall intelligibility to a listener (do not penalize natural Indonesian accent if words are understandable).
+
+Write constructive, encouraging feedback suitable to show directly to the student.
+
+Return strict JSON:
+{
+  "fluency_coherence": <0-100>,
+  "grammar": <0-100>,
+  "vocabulary": <0-100>,
+  "pronunciation": <0-100>,
+  "feedback_fluency_coherence": "<1-2 encouraging sentences>",
+  "feedback_grammar": "<1-2 encouraging sentences>",
+  "feedback_vocabulary": "<1-2 encouraging sentences>",
+  "feedback_pronunciation": "<1-2 encouraging sentences>",
+  "summary": "<2-3 encouraging sentences overall feedback for the student>"
+}`;
+
+      const ai = await callGemini(apiKey, prompt, audioBase64, audioMime, 0.2, [
+        'fluency_coherence',
+        'grammar',
+        'vocabulary',
+        'pronunciation',
+      ], FOUR_PILLAR_SCHEMA);
+      const result = buildFourPillarResponse(
+        ai.fluency_coherence,
+        ai.grammar,
+        ai.vocabulary,
+        ai.pronunciation,
+        {
+          fluency_coherence: ai.feedback_fluency_coherence,
+          grammar: ai.feedback_grammar,
+          vocabulary: ai.feedback_vocabulary,
+          pronunciation: ai.feedback_pronunciation,
+          summary: ai.summary,
+        },
+        { audio_evaluated: true }
+      );
+
+      // Final Exam rubric stores 0–25 per pillar (total 0–100)
+      const to25 = (v: number) => Math.max(0, Math.min(25, Math.round(Number(v || 0) / 4)));
+      const fluency = to25(result.rubric.fluency_coherence);
+      const grammar = to25(result.rubric.grammar);
+      const lexical = to25(result.rubric.vocabulary);
+      const pronunciation = to25(result.rubric.pronunciation);
+
+      return new Response(JSON.stringify({
+        success: true,
+        fluency,
+        grammar,
+        lexical,
+        pronunciation,
+        total: fluency + grammar + lexical + pronunciation,
+        feedback: result.feedback,
+        scores: { fluency, grammar, lexical, pronunciation },
+        data: result,
+      }), {
         status: 200,
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       });

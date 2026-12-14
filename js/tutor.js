@@ -4906,7 +4906,7 @@ if (typeof document !== 'undefined') {
         if (markedPresentIds.size > 0) {
           students = students.filter(s => markedPresentIds.has(s.id));
         }
-        const { data: feRows } = await sb.from('student_final_examinations').select('student_id, tutor_fluency, tutor_pronunciation, tutor_grammar, tutor_comprehension, tutor_total');
+        const { data: feRows } = await sb.from('student_final_examinations').select('student_id, tutor_fluency, tutor_pronunciation, tutor_grammar, tutor_comprehension, tutor_total, notes');
         (feRows || []).forEach(r => { feMap[r.student_id] = r; });
       }
     } catch (_) {}
@@ -4981,8 +4981,10 @@ if (typeof document !== 'undefined') {
     if (!body) return;
     _feBlob = null;
     _feSeconds = 0;
+    let _feLatestReport = fe?.notes || '';
     const DEFAULT_AVATAR_SVG = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'><rect width='40' height='40' rx='20' fill='%231e293b'/><circle cx='20' cy='15' r='7' fill='%2364748b'/><path d='M8 34c2-6 7-9 12-9s10 3 12 9' fill='%2364748b'/></svg>";
     const avatar = st.photo_url || DEFAULT_AVATAR_SVG;
+    const defaultHint = 'Rekam sesi interview (Main Examiner + Siswa). Setelah selesai, klik Stop untuk menganalisis &amp; mengisi nilai 4 pilar.';
 
     body.innerHTML = `
       <div class="fe-detail-card">
@@ -5020,12 +5022,13 @@ if (typeof document !== 'undefined') {
           </div>
         </div>
 
-        <div class="fe-analysis-box" id="fe-analysis-box">
-          Rekam sesi interview (Main Examiner + Siswa). Setelah selesai, klik Stop untuk menyimpan rekaman &amp; mengisi nilai 4 pilar.
+        <div class="fe-analysis-box" id="fe-analysis-box" style="white-space:pre-line;">
+          ${_feLatestReport ? escapeHtml(_feLatestReport) : defaultHint}
         </div>
 
         <div class="fe-actions-row">
           <button type="button" class="btn-exam-back" id="btn-fe-back-list">← LIST</button>
+          <button type="button" class="btn-exam-back" id="btn-fe-copy-report" title="Copy report for student">📋 REPORT</button>
           <button type="button" class="btn-exam-toggle" id="btn-fe-save" style="background:rgba(34,197,94,0.18);border-color:#22c55e;color:#4ade80;">SAVE SCORE</button>
         </div>
       </div>`;
@@ -5042,8 +5045,31 @@ if (typeof document !== 'undefined') {
     const dlBtn = document.getElementById('btn-fe-download');
     const analysisBox = document.getElementById('fe-analysis-box');
 
+    async function saveFinalExamRecord(fl, gr, lx, pr, reportText) {
+      const sb = await getSupabase();
+      const upsertPayload = {
+        student_id: st.id,
+        batch_id: st.batch_id,
+        tutor_fluency: Number(fl || 0),
+        tutor_grammar: Number(gr || 0),
+        tutor_comprehension: Number(lx || 0),
+        tutor_pronunciation: Number(pr || 0),
+        updated_at: new Date().toISOString()
+      };
+      if (reportText) upsertPayload.notes = reportText;
+      const { error } = await sb.from('student_final_examinations').upsert(upsertPayload, { onConflict: 'student_id' });
+      if (error) throw error;
+    }
+
     async function analyzeFinalExamBlob() {
       if (!_feBlob) return;
+      if (_feBlob.size > 15 * 1024 * 1024) {
+        retryBtn?.classList.remove('hidden');
+        if (analysisBox) {
+          analysisBox.textContent = 'Recording is too large for inline AI upload (>15 MB). Click ⬇ AUDIO to save backup and enter 4-pillar scores manually.';
+        }
+        return;
+      }
       if (analysisBox) analysisBox.textContent = '⏳ Analyzing student speech (4-pillar IELTS rubric)...';
       retryBtn?.classList.add('hidden');
       try {
@@ -5054,16 +5080,21 @@ if (typeof document !== 'undefined') {
           reader.readAsDataURL(_feBlob);
         });
         const sb = await getSupabase();
+        const rawMime = _feBlob.type || 'audio/webm';
+        const cleanMime = rawMime.split(';')[0].trim() || 'audio/webm';
         const { data, error } = await sb.functions.invoke('speech-evaluation', {
           body: {
+            audio_base64: base64,
+            audio_mime_type: cleanMime,
             audioBase64: base64,
-            mimeType: _feBlob.type || 'audio/webm',
+            mimeType: cleanMime,
             mode: 'final_exam_4pillar',
             speakerAware: true,
             studentName: st.name
           }
         });
         if (error) throw error;
+        if (data?.success === false) throw new Error(data.error || 'AI evaluation failed');
         const fl = data?.fluency ?? data?.scores?.fluency ?? null;
         const gr = data?.grammar ?? data?.scores?.grammar ?? null;
         const lx = data?.lexical ?? data?.comprehension ?? data?.scores?.lexical ?? null;
@@ -5072,9 +5103,26 @@ if (typeof document !== 'undefined') {
         if (gr != null) document.getElementById('fe-inp-gr').value = gr;
         if (lx != null) document.getElementById('fe-inp-lx').value = lx;
         if (pr != null) document.getElementById('fe-inp-pr').value = pr;
+        const pillars = data?.data?.pillars || {};
+        const lines = [
+          `FINAL EXAM REPORT — ${st.name}`,
+          `Total Score: ${(Number(fl || 0) + Number(gr || 0) + Number(lx || 0) + Number(pr || 0))}/100`,
+          '',
+          `• Fluency (${fl ?? 0}/25): ${pillars.fluency_coherence?.feedback || ''}`,
+          `• Grammar (${gr ?? 0}/25): ${pillars.grammar?.feedback || ''}`,
+          `• Vocabulary (${lx ?? 0}/25): ${pillars.vocabulary?.feedback || ''}`,
+          `• Pronunciation (${pr ?? 0}/25): ${pillars.pronunciation?.feedback || ''}`,
+          '',
+          `Summary: ${data?.feedback || data?.data?.feedback || ''}`
+        ].filter(Boolean);
+        _feLatestReport = lines.join('\n').trim();
         if (analysisBox) {
-          analysisBox.textContent = data?.feedback || data?.explanation || data?.summary || 'AI analysis complete. Review the 4-pillar scores above and click SAVE SCORE.';
+          analysisBox.textContent = _feLatestReport;
         }
+        try {
+          await saveFinalExamRecord(fl, gr, lx, pr, _feLatestReport);
+          showTutorToast(`AI scores auto-saved for ${st.name}.`, 'check-circle', 'success', 2000);
+        } catch (_) {}
       } catch (err) {
         retryBtn?.classList.remove('hidden');
         if (analysisBox) {
@@ -5098,12 +5146,25 @@ if (typeof document !== 'undefined') {
         const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
         _feChunks = [];
         _feSeconds = 0;
-        const mime = MediaRecorder.isTypeSupported('audio/webm;codecs=opus') ? 'audio/webm;codecs=opus' : 'audio/webm';
-        _feMediaRecorder = new MediaRecorder(stream, { mimeType: mime, audioBitsPerSecond: 24000 });
+        const candidates = [
+          'audio/webm;codecs=opus',
+          'audio/webm',
+          'audio/mp4',
+          'audio/aac',
+          'audio/ogg;codecs=opus'
+        ];
+        const mime = candidates.find(t => typeof MediaRecorder !== 'undefined' && MediaRecorder.isTypeSupported(t)) || '';
+        const recOpts = mime ? { mimeType: mime, audioBitsPerSecond: 24000 } : { audioBitsPerSecond: 24000 };
+        try {
+          _feMediaRecorder = new MediaRecorder(stream, recOpts);
+        } catch (_) {
+          _feMediaRecorder = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream);
+        }
+        const recordedMime = _feMediaRecorder.mimeType || mime || 'audio/webm';
         _feMediaRecorder.ondataavailable = (ev) => { if (ev.data && ev.data.size > 0) _feChunks.push(ev.data); };
         _feMediaRecorder.onstop = () => {
           stream.getTracks().forEach(t => t.stop());
-          _feBlob = new Blob(_feChunks, { type: mime });
+          _feBlob = new Blob(_feChunks, { type: recordedMime });
           dlBtn?.classList.remove('hidden');
           analyzeFinalExamBlob();
         };
@@ -5133,23 +5194,24 @@ if (typeof document !== 'undefined') {
       setTimeout(() => URL.revokeObjectURL(url), 5000);
     });
 
+    document.getElementById('btn-fe-copy-report')?.addEventListener('click', async () => {
+      const text = _feLatestReport || analysisBox?.textContent?.trim() || '';
+      if (!text) { showTutorToast('No report available yet.', 'alert-triangle', 'warning', 2000); return; }
+      try {
+        await navigator.clipboard.writeText(text);
+        showTutorToast('Student report copied to clipboard.', 'check-circle', 'success', 2000);
+      } catch (_) {
+        showTutorToast('Report ready on screen to show student.', 'check-circle', 'info', 2000);
+      }
+    });
+
     document.getElementById('btn-fe-save')?.addEventListener('click', async () => {
       const fl = Number(document.getElementById('fe-inp-fl')?.value || 0);
       const gr = Number(document.getElementById('fe-inp-gr')?.value || 0);
       const lx = Number(document.getElementById('fe-inp-lx')?.value || 0);
       const pr = Number(document.getElementById('fe-inp-pr')?.value || 0);
       try {
-        const sb = await getSupabase();
-        const { error } = await sb.from('student_final_examinations').upsert({
-          student_id: st.id,
-          batch_id: st.batch_id,
-          tutor_fluency: fl,
-          tutor_grammar: gr,
-          tutor_comprehension: lx,
-          tutor_pronunciation: pr,
-          updated_at: new Date().toISOString()
-        }, { onConflict: 'student_id' });
-        if (error) throw error;
+        await saveFinalExamRecord(fl, gr, lx, pr, _feLatestReport);
         showTutorToast(`Final Exam score saved for ${st.name}.`, 'check-circle', 'success', 2500);
         renderFinalExamStudentList(cls);
       } catch (err) {
@@ -5176,23 +5238,7 @@ if (typeof document !== 'undefined') {
       titleEl.textContent = `${_selectedClass.name} — ${isFinalExamClass(_selectedClass) ? 'FINAL EXAM' : 'EXAM SESSION'}`;
     }
     if (isFinalExamClass(_selectedClass)) {
-      const body = getBodyEl();
-      if (body) {
-        body.innerHTML = `
-          <div class="exam-cards-grid" style="grid-template-columns:1fr;">
-            <div class="exam-cbt-card is-open" id="btn-enter-final-exam-list" style="cursor:pointer;">
-              <div class="exam-cbt-top">
-                <span class="exam-cbt-code">FINAL EXAM</span>
-                <span class="exam-cbt-badge open">SPEAKING</span>
-              </div>
-              <div class="exam-cbt-name">4-Pillar Speaking Interview (Fluency, Grammar, Lexical, Pronunciation)</div>
-              <button type="button" class="btn-exam-toggle" style="background:rgba(56,189,248,0.16);border-color:#38bdf8;color:#38bdf8;">OPEN STUDENT LIST →</button>
-            </div>
-          </div>`;
-        document.getElementById('btn-enter-final-exam-list')?.addEventListener('click', () => {
-          renderFinalExamStudentList(_selectedClass);
-        });
-      }
+      renderFinalExamStudentList(_selectedClass);
     } else {
       renderCbtExamCards(_selectedClass);
     }
