@@ -37,6 +37,7 @@ import {
       GRADE_PALETTE,
       getGradeSymbol,
       getGradeColorByScore,
+      resolveDynamicTier,
       getAchievementStatus,
       isExam,
       isDrill,
@@ -1669,7 +1670,7 @@ import {
           </div>
           <div class="next-test-body-row">
             <div class="next-test-col-left" style="flex:1;">
-              <div class="next-test-sub" style="font-size:12px; font-weight:500; color:var(--clr-text-2);">
+              <div class="next-test-sub" style="font-size:12px; line-height:1.25; font-weight:500; color:var(--clr-text-2);">
                 Direct classroom evaluations, weekly exams &amp; periodical examinations.
               </div>
             </div>
@@ -2048,7 +2049,7 @@ import {
       if (!published || published.length === 0) {
         container.onclick = null;
         container.style.cursor = 'default';
-        container.classList.remove('is-exam-list-card');
+        container.classList.remove('is-exam-list-card', 'is-manual', 'is-story', 'is-basic', 'is-locked', 'is-unlocked', 'is-remedial');
         container.classList.add('is-banner-card');
         container.innerHTML = `
           <div class="next-test-left next-asm-left">
@@ -2062,7 +2063,7 @@ import {
       if (!nextAssignment) {
         container.onclick = null;
         container.style.cursor = 'default';
-        container.classList.remove('is-exam-list-card');
+        container.classList.remove('is-exam-list-card', 'is-manual', 'is-story', 'is-basic', 'is-locked', 'is-unlocked', 'is-remedial');
         container.classList.add('is-banner-card');
         container.innerHTML = `
           <div class="next-test-left next-asm-left">
@@ -4907,23 +4908,8 @@ import {
         btn.classList.remove('hidden');
         btn.style.removeProperty('display');
         const total = Math.round(Number(fe.tutor_total || 0));
-        const getColor = (v, pass, max) => {
-          if (v < pass / 2 - 1e-6) return '#ff0000';
-          if (v < pass - 1e-6) return '#ff8c00';
-          const span = max - pass;
-          if (v < pass + span / 3 - 1e-6) return '#ffff00';
-          if (v < pass + (span * 2) / 3 - 1e-6) return '#95ff00';
-          return '#00c000';
-        };
-        const getBadge = (t) => {
-          if (t >= 100) return { g: '★', p: 'PERFECT', c: '#00c000' };
-          if (t < 30 - 1e-6) return { g: 'E', p: 'LESS', c: '#ff0000' };
-          if (t < 60 - 1e-6) return { g: 'D', p: 'ENOUGH', c: '#ff8c00' };
-          if (t < 73.333 - 1e-6) return { g: 'C', p: 'GOOD', c: '#ffff00' };
-          if (t < 86.666 - 1e-6) return { g: 'B', p: 'VERY GOOD', c: '#95ff00' };
-          return { g: 'A', p: 'EXCELLENT', c: '#00c000' };
-        };
-        const tb = getBadge(total);
+        const tier = resolveDynamicTier(total, 60, 100);
+        const tb = { g: tier.grade, p: tier.predicate, c: tier.color };
         if (badge) {
           badge.textContent = String(total);
           badge.style.display = 'inline-flex';
@@ -4949,25 +4935,21 @@ import {
         ];
         const esc = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
         body.innerHTML = `
-          <div style="overflow-x:auto;border:1px solid rgba(148,163,184,0.18);border-radius:8px;margin-bottom:8px;">
-            <table style="width:100%;border-collapse:collapse;font-size:12px;">
-              <tbody>
-                ${rows.map(r => {
-                  const clr = getColor(r.val, 15, 25);
-                  return `
-                    <tr style="border-bottom:1px solid rgba(148,163,184,0.12);">
-                      <td style="padding:8px;width:96px;text-align:center;vertical-align:middle;">
-                        <div style="font-size:10px;font-weight:800;color:#94a3b8;">${r.label.toUpperCase()}</div>
-                        <div style="font-size:14px;font-weight:800;color:${clr};">${r.val}<span style="font-size:10px;color:#64748b;">/25</span></div>
-                      </td>
-                      <td style="padding:8px;text-align:left;color:#cbd5e1;font-size:11px;line-height:1.45;">${r.fb ? esc(r.fb) : '—'}</td>
-                    </tr>`;
-                }).join('')}
-              </tbody>
-            </table>
+          <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:8px;">
+            ${rows.map(r => {
+              const clr = resolveDynamicTier(r.val, 15, 25).color;
+              return `
+                <div style="padding:10px;border:1px solid rgba(148,163,184,0.18);border-radius:8px;background:rgba(15,23,42,0.45);">
+                  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px;">
+                    <span style="font-size:12px;font-weight:800;color:#94a3b8;letter-spacing:0.04em;">${r.label.toUpperCase()}</span>
+                    <span style="font-size:14px;font-weight:800;color:${clr};">${r.val}<span style="font-size:12px;color:#64748b;font-weight:600;">/25</span></span>
+                  </div>
+                  <div style="text-align:left;color:#cbd5e1;font-size:12px;line-height:1.45;">${r.fb ? esc(r.fb) : '—'}</div>
+                </div>`;
+            }).join('')}
           </div>
-          ${sumM?.[1] ? `<div style="padding:8px;border-radius:8px;background:rgba(30,41,59,0.55);margin-bottom:8px;font-size:11px;color:#e2e8f0;"><strong style="color:#38bdf8;">Summary:</strong> ${esc(sumM[1].trim())}</div>` : ''}
-          ${trM?.[1] ? `<div style="padding:8px;border-radius:8px;background:rgba(15,23,42,0.7);border:1px solid rgba(148,163,184,0.14);font-size:11px;color:#94a3b8;"><strong style="color:#e2e8f0;display:block;margin-bottom:4px;">Your Interview Transcript:</strong>${esc(trM[1].trim())}</div>` : ''}
+          ${sumM?.[1] ? `<div style="padding:10px;border-radius:8px;background:rgba(30,41,59,0.55);margin-bottom:8px;font-size:12px;color:#e2e8f0;line-height:1.45;"><strong style="color:#38bdf8;">Summary:</strong> ${esc(sumM[1].trim())}</div>` : ''}
+          ${trM?.[1] ? `<div style="padding:10px;border-radius:8px;background:rgba(15,23,42,0.7);border:1px solid rgba(148,163,184,0.14);font-size:12px;color:#94a3b8;line-height:1.45;"><strong style="color:#e2e8f0;display:block;margin-bottom:4px;">Your Interview Transcript:</strong>${esc(trM[1].trim())}</div>` : ''}
         `;
       } catch (_) {}
     }

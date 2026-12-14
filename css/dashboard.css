@@ -2479,7 +2479,7 @@ body.dashboard-page .standings-card-header {
 }
 
 body.dashboard-page .dock-tab-btn {
-  flex: 1 1 0% !important;
+  flex: 1 1 auto !important;
   min-width: 0 !important;
   width: auto !important;
   background: transparent !important;
@@ -2566,15 +2566,17 @@ body.dashboard-page .dock-tab-pane.hidden,
 body.dashboard-page #dock-pane-attendance.hidden,
 body.dashboard-page #dock-pane-fines.hidden,
 body.dashboard-page #dock-pane-standings.hidden,
-body.dashboard-page #dock-pane-completed.hidden {
+body.dashboard-page #dock-pane-completed.hidden,
+body.dashboard-page #dock-pane-final-exam.hidden {
   display: none !important;
 }
 
 /* ============================================================
-   Dock Blade 3 & 4: Attend & Fine Styling
+   Dock Blade 3, 4 & 5: Attend, Fine & Final Exam Styling
    ============================================================ */
 body.dashboard-page #dock-pane-attendance:not(.hidden),
-body.dashboard-page #dock-pane-fines:not(.hidden) {
+body.dashboard-page #dock-pane-fines:not(.hidden),
+body.dashboard-page #dock-pane-final-exam:not(.hidden) {
   padding: 10px !important;
   display: flex !important;
   flex-direction: column !important;
@@ -6336,6 +6338,7 @@ body.dashboard-page .next-test-card.is-remedial {
 /* Next Test Card Horizontal Split Architecture (SSOT) */
 body.dashboard-page .next-test-header-bar {
   width: 100% !important;
+  min-height: 40px !important;
   display: flex !important;
   flex-direction: column !important;
   justify-content: center !important;
@@ -6402,7 +6405,7 @@ body.dashboard-page .next-test-body-row {
   align-items: stretch !important;
   justify-content: space-between !important;
   box-sizing: border-box !important;
-  min-height: 60px !important;
+  min-height: 50px !important;
 }
 
 body.dashboard-page .next-test-body-row .next-test-col-left,
@@ -6415,7 +6418,7 @@ body.dashboard-page .next-test-col-left {
   justify-content: center !important;
   align-items: flex-start !important;
   text-align: left !important;
-  padding: 10px !important; /* Strict 10px Card Internal Padding */
+  padding: 10px !important;
   gap: 0 !important;
   box-sizing: border-box !important;
 }
@@ -6433,7 +6436,7 @@ body.dashboard-page .next-test-col-right {
   background: transparent !important; /* Murni slot tombol tanpa filler latar */
   box-sizing: border-box !important;
   flex-shrink: 0 !important;
-  padding: 6px 10px !important; /* Strict 10px Card Internal Padding */
+  padding: 10px !important;
 }
 
 /* Banner Card State (Completed / Empty) - Strict 40px Height, 10px Card Padding & 10px Gap Lock */
@@ -6442,6 +6445,9 @@ body.dashboard-page .next-test-card:has(.next-test-left) {
   height: 40px !important;
   min-height: 40px !important;
   max-height: 40px !important;
+  flex-direction: row !important;
+  justify-content: space-between !important;
+  gap: 10px !important;
   padding: 0 10px !important;
   align-items: center !important;
   cursor: default !important;
@@ -6668,6 +6674,33 @@ body.dashboard-page .next-test-col-right {
   border-left: none !important;
 }
 
+/* Manual / Tutor-Evaluated Class Card: Exact 80px Total (40px Header + 40px Body Equal Split) */
+body.dashboard-page .next-test-card.is-manual {
+  height: 80px !important;
+  min-height: 80px !important;
+  max-height: 80px !important;
+}
+
+body.dashboard-page .next-test-card.is-manual .next-test-header-bar {
+  flex: 1 1 0% !important;
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  padding: 0 10px !important;
+}
+
+body.dashboard-page .next-test-card.is-manual .next-test-body-row {
+  flex: 1 1 0% !important;
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+}
+
+body.dashboard-page .next-test-card.is-manual .next-test-col-left,
+body.dashboard-page .next-test-card.is-manual .next-test-col-right {
+  padding: 0 10px !important;
+}
+
 body.dashboard-page .exam-status-row .rainbow-pass-label {
   width: 68px !important;
   min-width: 68px !important;
@@ -6708,9 +6741,18 @@ body.dashboard-page .dock-tab-pane {
 }
 
 body.dashboard-page #dock-pane-attendance,
-body.dashboard-page #dock-pane-fines {
+body.dashboard-page #dock-pane-fines,
+body.dashboard-page #dock-pane-final-exam {
   overflow-y: auto !important;
   -webkit-overflow-scrolling: touch !important;
+  touch-action: pan-y !important;
+  overscroll-behavior: contain !important;
+  scrollbar-width: thin !important;
+  scrollbar-color: rgba(var(--tier-rgb), 0.6) transparent !important;
+}
+
+body.dashboard-page #dock-pane-final-exam > .student-attend-card {
+  flex-shrink: 0 !important;
 }
 
 body.dashboard-page .dock-tab-btn.hidden,
@@ -6722,7 +6764,8 @@ body.dashboard-page .dock-tab-pane.hidden,
 body.dashboard-page #dock-pane-attendance.hidden,
 body.dashboard-page #dock-pane-fines.hidden,
 body.dashboard-page #dock-pane-standings.hidden,
-body.dashboard-page #dock-pane-completed.hidden {
+body.dashboard-page #dock-pane-completed.hidden,
+body.dashboard-page #dock-pane-final-exam.hidden {
   display: none !important;
 }
 

@@ -178,10 +178,10 @@ export const EXAM_RULES_SCHEMA = {
         leadExaminers: ['Mr. Sigit', 'Ms. Yesy'],
         maxTotal: 100,
         parameters: [
-          { id: 'fluency', label: 'Fluency (Kelancaran Berbicara)', minPts: 1, maxPts: 25 },
-          { id: 'pronunciation', label: 'Pronunciation (Pelafalan Kata)', minPts: 1, maxPts: 25 },
-          { id: 'idea', label: 'Idea / Content (Pengembangan Ide & Logika)', minPts: 1, maxPts: 25 },
-          { id: 'grammar', label: 'Grammar (Ketepatan Tata Bahasa)', minPts: 1, maxPts: 25 }
+          { id: 'fluency', label: 'Fluency & Coherence (Kelancaran & Koherensi)', minPts: 1, maxPts: 25 },
+          { id: 'grammar', label: 'Grammatical Accuracy (Ketepatan Tata Bahasa)', minPts: 1, maxPts: 25 },
+          { id: 'idea', label: 'Lexical Resource / Vocabulary (Kosakata)', minPts: 1, maxPts: 25 },
+          { id: 'pronunciation', label: 'Pronunciation (Pelafalan Kata)', minPts: 1, maxPts: 25 }
         ]
       },
       speakingTutor: {
@@ -189,10 +189,10 @@ export const EXAM_RULES_SCHEMA = {
         leadExaminers: ['Mr. Adam', 'Speaking Tutors'],
         maxTotal: 100,
         parameters: [
-          { id: 'fluency', label: 'Fluency (Kelancaran)', minPts: 1, maxPts: 25 },
-          { id: 'pronunciation', label: 'Pronunciation (Pelafalan)', minPts: 1, maxPts: 25 },
-          { id: 'grammar', label: 'Grammar (Tata Bahasa)', minPts: 1, maxPts: 25 },
-          { id: 'comprehension', label: 'Comprehension (Daya Tangkap Tanya-Jawab)', minPts: 1, maxPts: 25 }
+          { id: 'fluency', label: 'Fluency & Coherence (Kelancaran & Koherensi)', minPts: 1, maxPts: 25 },
+          { id: 'grammar', label: 'Grammatical Accuracy (Ketepatan Tata Bahasa)', minPts: 1, maxPts: 25 },
+          { id: 'comprehension', label: 'Lexical Resource / Vocabulary (Kosakata)', minPts: 1, maxPts: 25 },
+          { id: 'pronunciation', label: 'Pronunciation (Pelafalan Kata)', minPts: 1, maxPts: 25 }
         ]
       }
     }
