@@ -4888,7 +4888,7 @@ if (typeof document !== 'undefined') {
     try {
       const sb = await getSupabase();
       if (sb) {
-        let q = sb.from('students').select('id, name, nickname, photo_url, batch_id, level_id, is_active, program_status').eq('is_active', true);
+        let q = sb.from('students').select('id, name, nickname, phone, photo_url, batch_id, level_id, is_active, program_status').eq('is_active', true);
         if (cls?.level_id) q = q.eq('level_id', cls.level_id);
         const { data: stRows } = await q;
         const excludedStatuses = new Set(['INACTIVE', 'ALUMNI', 'COMPLETED', 'GRADUATED', 'HOLD']);
@@ -4948,6 +4948,14 @@ if (typeof document !== 'undefined') {
               const pr = fe?.tutor_pronunciation != null ? Math.round(fe.tutor_pronunciation) : '—';
               const hasScore = [fe?.tutor_fluency, fe?.tutor_pronunciation, fe?.tutor_grammar, fe?.tutor_comprehension].some(v => v != null);
               const tot = hasScore && fe?.tutor_total != null ? Math.round(fe.tutor_total) : '—';
+              const flClr = fl !== '—' ? getFePillarColor(fl) : '#64748b';
+              const grClr = gr !== '—' ? getFePillarColor(gr) : '#64748b';
+              const lxClr = lx !== '—' ? getFePillarColor(lx) : '#64748b';
+              const prClr = pr !== '—' ? getFePillarColor(pr) : '#64748b';
+              const totClr = tot !== '—' ? getFeTotalBadge(tot).color : '#64748b';
+              const statusDot = hasScore
+                ? (fe?.notes ? '<span title="Score & Notes complete" style="display:inline-block;width:6px;height:6px;border-radius:50%;background:#00c000;margin-right:5px;vertical-align:middle;"></span>' : '<span title="Score saved (no notes)" style="display:inline-block;width:6px;height:6px;border-radius:50%;background:#ff8c00;margin-right:5px;vertical-align:middle;"></span>')
+                : '';
               const avatar = st.photo_url || DEFAULT_AVATAR_SVG;
               return `
                 <tr class="fe-table-row" data-student-id="${st.id}" style="cursor:pointer;height:40px;">
@@ -4955,13 +4963,13 @@ if (typeof document !== 'undefined') {
                     <img class="fe-student-avatar" style="width:26px;height:26px;margin:0 auto;display:block;" src="${avatar}" alt="${st.name}" onerror="this.onerror=null;this.src=&quot;${DEFAULT_AVATAR_SVG}&quot;">
                   </td>
                   <td style="padding:2px 8px;text-align:left !important;">
-                    <span class="fe-student-name" style="font-size:12px;font-weight:500;display:block;text-align:left !important;">${renderSmartStudentName(cleanStudentName(st.name), { nickname: st.nickname || '' })}</span>
+                    <span class="fe-student-name" style="font-size:12px;font-weight:500;display:block;text-align:left !important;">${statusDot}${renderSmartStudentName(cleanStudentName(st.name), { nickname: st.nickname || '' })}</span>
                   </td>
-                  <td style="text-align:center;font-size:12px;font-weight:700;color:#cbd5e1;">${fl}</td>
-                  <td style="text-align:center;font-size:12px;font-weight:700;color:#cbd5e1;">${gr}</td>
-                  <td style="text-align:center;font-size:12px;font-weight:700;color:#cbd5e1;">${lx}</td>
-                  <td style="text-align:center;font-size:12px;font-weight:700;color:#cbd5e1;">${pr}</td>
-                  <td style="text-align:center;font-size:12px;font-weight:800;color:#38bdf8;">${tot}</td>
+                  <td style="text-align:center;font-size:12px;font-weight:700;color:${flClr};">${fl}</td>
+                  <td style="text-align:center;font-size:12px;font-weight:700;color:${grClr};">${gr}</td>
+                  <td style="text-align:center;font-size:12px;font-weight:700;color:${lxClr};">${lx}</td>
+                  <td style="text-align:center;font-size:12px;font-weight:700;color:${prClr};">${pr}</td>
+                  <td style="text-align:center;font-size:12px;font-weight:800;color:${totClr};">${tot}</td>
                 </tr>`;
             }).join('')}
           </tbody>
@@ -4976,8 +4984,28 @@ if (typeof document !== 'undefined') {
     });
   }
 
+  function getFePillarColor(val) {
+    const s = Math.max(0, Number(val) || 0);
+    // Pass threshold = 15/25, max = 25 (divided into 3 passing tiers: 15-18 Yellow, 19-21 Lime, 22-25 Green)
+    if (s < 7.5 - 1e-6) return '#ff0000';
+    if (s < 15 - 1e-6) return '#ff8c00';
+    if (s < 18.333 - 1e-6) return '#ffff00';
+    if (s < 21.666 - 1e-6) return '#95ff00';
+    return '#00c000';
+  }
+
+  function getFeTotalBadge(total) {
+    const s = Math.max(0, Number(total) || 0);
+    if (s >= 100) return { grade: '★', predicate: 'PERFECT', color: '#00c000' };
+    if (s < 30 - 1e-6) return { grade: 'E', predicate: 'LESS', color: '#ff0000' };
+    if (s < 60 - 1e-6) return { grade: 'D', predicate: 'ENOUGH', color: '#ff8c00' };
+    if (s < 73.333 - 1e-6) return { grade: 'C', predicate: 'GOOD', color: '#ffff00' };
+    if (s < 86.666 - 1e-6) return { grade: 'B', predicate: 'VERY GOOD', color: '#95ff00' };
+    return { grade: 'A', predicate: 'EXCELLENT', color: '#00c000' };
+  }
+
   function parseFinalExamReportNotes(raw) {
-    const out = { fl: '', gr: '', lx: '', pr: '', summary: '' };
+    const out = { fl: '', gr: '', lx: '', pr: '', summary: '', transcript: '' };
     const text = String(raw || '').trim();
     if (!text) return out;
     const matchLine = (label) => {
@@ -4988,8 +5016,10 @@ if (typeof document !== 'undefined') {
     out.gr = matchLine('Grammar');
     out.lx = matchLine('(?:Vocabulary|Lexical)');
     out.pr = matchLine('Pronunciation');
-    const sumM = text.match(/Summary\s*:\s*([\s\S]+)$/i);
+    const sumM = text.match(/Summary\s*:\s*([\s\S]*?)(?:\n\nTranscript:|$)/i);
     out.summary = sumM ? sumM[1].trim() : '';
+    const trM = text.match(/Transcript\s*:\s*([\s\S]+)$/i);
+    out.transcript = trM ? trM[1].trim() : '';
     return out;
   }
 
@@ -5004,13 +5034,15 @@ if (typeof document !== 'undefined') {
     const avatar = st.photo_url || DEFAULT_AVATAR_SVG;
     const defaultHint = 'Rekam sesi interview (Main Examiner + Siswa), lalu klik Stop untuk mengisi nilai &amp; keterangan 4 pilar.';
     const initTotal = (Number(fe?.tutor_fluency || 0) + Number(fe?.tutor_grammar || 0) + Number(fe?.tutor_comprehension || 0) + Number(fe?.tutor_pronunciation || 0));
+    const initBadge = getFeTotalBadge(initTotal);
 
     body.innerHTML = `
       <div class="fe-detail-card">
         <div class="fe-rec-bar" style="display:flex;align-items:center;gap:10px;padding:10px;min-height:60px;height:60px;">
           <img class="fe-detail-photo" src="${avatar}" alt="${st.name}" style="width:40px;height:40px;border-radius:8px;flex-shrink:0;object-fit:cover;" onerror="this.onerror=null;this.src=&quot;${DEFAULT_AVATAR_SVG}&quot;">
           <div class="fe-student-name" style="flex:1;min-width:0;font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left;">${st.name}</div>
-          <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
+          <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+            <span id="fe-drive-badge" class="hidden" style="font-size:10px;font-weight:700;padding:2px 6px;border-radius:6px;"></span>
             <button type="button" class="btn-exam-back hidden" id="btn-fe-retry" style="height:40px;padding:0 10px;font-size:11px;">↻</button>
             <button type="button" class="btn-exam-back hidden" id="btn-fe-download" style="height:40px;padding:0 10px;font-size:11px;" title="Fallback local audio download">⬇</button>
             <div class="fe-rec-timer" id="fe-rec-timer" style="flex:0 0 auto;font-size:12px;line-height:1;text-align:right;color:#94a3b8;">00:00</div>
@@ -5021,6 +5053,7 @@ if (typeof document !== 'undefined') {
         <div class="fe-actions-row">
           <button type="button" class="btn-exam-back" id="btn-fe-back-list">← LIST</button>
           <button type="button" class="btn-exam-back" id="btn-fe-copy-report" title="Copy report for student">📋 REPORT</button>
+          <button type="button" class="btn-exam-back" id="btn-fe-wa" title="Send report via WhatsApp">💬 WA</button>
           <button type="button" class="btn-exam-toggle" id="btn-fe-save" style="background:rgba(34,197,94,0.18);border-color:#22c55e;color:#4ade80;">SAVE SCORE</button>
         </div>
 
@@ -5037,7 +5070,7 @@ if (typeof document !== 'undefined') {
                 <td style="padding:8px 6px;text-align:center;vertical-align:middle;">
                   <div style="font-size:10px;font-weight:800;color:#94a3b8;letter-spacing:0.04em;margin-bottom:4px;">FLUENCY</div>
                   <div style="white-space:nowrap;">
-                    <input type="number" class="fe-pillar-input" id="fe-inp-fl" min="0" max="25" value="${fe?.tutor_fluency ?? ''}" placeholder="0" style="width:38px;padding:2px;font-size:13px;text-align:center;display:inline-block;">
+                    <input type="number" class="fe-pillar-input" id="fe-inp-fl" min="0" max="25" value="${fe?.tutor_fluency ?? ''}" placeholder="0" style="width:38px;padding:2px;font-size:13px;font-weight:800;text-align:center;display:inline-block;color:${fe?.tutor_fluency != null ? getFePillarColor(fe.tutor_fluency) : '#e2e8f0'};">
                     <span style="font-size:11px;color:#64748b;font-weight:700;">/25</span>
                   </div>
                 </td>
@@ -5047,7 +5080,7 @@ if (typeof document !== 'undefined') {
                 <td style="padding:8px 6px;text-align:center;vertical-align:middle;">
                   <div style="font-size:10px;font-weight:800;color:#94a3b8;letter-spacing:0.04em;margin-bottom:4px;">GRAMMAR</div>
                   <div style="white-space:nowrap;">
-                    <input type="number" class="fe-pillar-input" id="fe-inp-gr" min="0" max="25" value="${fe?.tutor_grammar ?? ''}" placeholder="0" style="width:38px;padding:2px;font-size:13px;text-align:center;display:inline-block;">
+                    <input type="number" class="fe-pillar-input" id="fe-inp-gr" min="0" max="25" value="${fe?.tutor_grammar ?? ''}" placeholder="0" style="width:38px;padding:2px;font-size:13px;font-weight:800;text-align:center;display:inline-block;color:${fe?.tutor_grammar != null ? getFePillarColor(fe.tutor_grammar) : '#e2e8f0'};">
                     <span style="font-size:11px;color:#64748b;font-weight:700;">/25</span>
                   </div>
                 </td>
@@ -5057,7 +5090,7 @@ if (typeof document !== 'undefined') {
                 <td style="padding:8px 6px;text-align:center;vertical-align:middle;">
                   <div style="font-size:10px;font-weight:800;color:#94a3b8;letter-spacing:0.04em;margin-bottom:4px;">VOCABULARY</div>
                   <div style="white-space:nowrap;">
-                    <input type="number" class="fe-pillar-input" id="fe-inp-lx" min="0" max="25" value="${fe?.tutor_comprehension ?? ''}" placeholder="0" style="width:38px;padding:2px;font-size:13px;text-align:center;display:inline-block;">
+                    <input type="number" class="fe-pillar-input" id="fe-inp-lx" min="0" max="25" value="${fe?.tutor_comprehension ?? ''}" placeholder="0" style="width:38px;padding:2px;font-size:13px;font-weight:800;text-align:center;display:inline-block;color:${fe?.tutor_comprehension != null ? getFePillarColor(fe.tutor_comprehension) : '#e2e8f0'};">
                     <span style="font-size:11px;color:#64748b;font-weight:700;">/25</span>
                   </div>
                 </td>
@@ -5067,7 +5100,7 @@ if (typeof document !== 'undefined') {
                 <td style="padding:8px 6px;text-align:center;vertical-align:middle;">
                   <div style="font-size:10px;font-weight:800;color:#94a3b8;letter-spacing:0.04em;margin-bottom:4px;">PRONUNCIATION</div>
                   <div style="white-space:nowrap;">
-                    <input type="number" class="fe-pillar-input" id="fe-inp-pr" min="0" max="25" value="${fe?.tutor_pronunciation ?? ''}" placeholder="0" style="width:38px;padding:2px;font-size:13px;text-align:center;display:inline-block;">
+                    <input type="number" class="fe-pillar-input" id="fe-inp-pr" min="0" max="25" value="${fe?.tutor_pronunciation ?? ''}" placeholder="0" style="width:38px;padding:2px;font-size:13px;font-weight:800;text-align:center;display:inline-block;color:${fe?.tutor_pronunciation != null ? getFePillarColor(fe.tutor_pronunciation) : '#e2e8f0'};">
                     <span style="font-size:11px;color:#64748b;font-weight:700;">/25</span>
                   </div>
                 </td>
@@ -5077,10 +5110,11 @@ if (typeof document !== 'undefined') {
             <tfoot>
               <tr style="border-top:1px solid rgba(56,189,248,0.28);background:rgba(30,41,59,0.6);">
                 <td style="padding:8px 6px;text-align:center;vertical-align:middle;">
-                  <div style="font-size:10px;font-weight:800;color:#38bdf8;letter-spacing:0.04em;margin-bottom:2px;">TOTAL</div>
-                  <div style="font-weight:800;color:#38bdf8;white-space:nowrap;font-size:14px;">
+                  <div style="font-size:10px;font-weight:800;color:#94a3b8;letter-spacing:0.04em;margin-bottom:2px;">TOTAL</div>
+                  <div id="fe-total-wrap" style="font-weight:800;color:${initBadge.color};white-space:nowrap;font-size:14px;">
                     <span id="fe-total-score">${initTotal}</span><span style="font-size:10px;color:#94a3b8;">/100</span>
                   </div>
+                  <div id="fe-total-badge" style="font-size:9px;font-weight:800;color:${initBadge.color};margin-top:2px;letter-spacing:0.03em;">${initTotal > 0 ? `${initBadge.grade} • ${initBadge.predicate}` : ''}</div>
                 </td>
                 <td id="fe-analysis-box" style="padding:8px 10px;text-align:left !important;color:#e2e8f0;line-height:1.45;font-size:11px;vertical-align:middle;">${parsedNotes.summary ? escapeHtml(parsedNotes.summary) : (_feLatestReport ? escapeHtml(_feLatestReport) : defaultHint)}</td>
               </tr>
@@ -5101,11 +5135,25 @@ if (typeof document !== 'undefined') {
     const dlBtn = document.getElementById('btn-fe-download');
     const analysisBox = document.getElementById('fe-analysis-box');
     const totalEl = document.getElementById('fe-total-score');
+    const totalWrap = document.getElementById('fe-total-wrap');
+    const totalBadge = document.getElementById('fe-total-badge');
+    const driveBadge = document.getElementById('fe-drive-badge');
     const updateFeTotal = () => {
-      if (!totalEl) return;
-      const sum = ['fe-inp-fl', 'fe-inp-gr', 'fe-inp-lx', 'fe-inp-pr']
-        .reduce((acc, id) => acc + Number(document.getElementById(id)?.value || 0), 0);
-      totalEl.textContent = String(sum);
+      let sum = 0;
+      ['fe-inp-fl', 'fe-inp-gr', 'fe-inp-lx', 'fe-inp-pr'].forEach(id => {
+        const inp = document.getElementById(id);
+        if (!inp) return;
+        const v = Number(inp.value || 0);
+        sum += v;
+        inp.style.color = inp.value !== '' ? getFePillarColor(v) : '#e2e8f0';
+      });
+      if (totalEl) totalEl.textContent = String(sum);
+      const b = getFeTotalBadge(sum);
+      if (totalWrap) totalWrap.style.color = sum > 0 ? b.color : '#38bdf8';
+      if (totalBadge) {
+        totalBadge.style.color = b.color;
+        totalBadge.textContent = sum > 0 ? `${b.grade} • ${b.predicate}` : '';
+      }
     };
     ['fe-inp-fl', 'fe-inp-gr', 'fe-inp-lx', 'fe-inp-pr'].forEach(id => {
       document.getElementById(id)?.addEventListener('input', updateFeTotal);
@@ -5148,12 +5196,20 @@ if (typeof document !== 'undefined') {
         const sb = await getSupabase();
         const rawMime = _feBlob.type || 'audio/webm';
         const cleanMime = rawMime.split(';')[0].trim() || 'audio/webm';
-        // Fire-and-forget automatic Google Drive backup via sync-sheets -> GAS uploadAudio
-        // Only reveal fallback local download button if Drive backup fails or file > 10 MB
+        const setDriveStatus = (ok, label) => {
+          if (!driveBadge) return;
+          driveBadge.classList.remove('hidden');
+          driveBadge.textContent = label;
+          driveBadge.style.background = ok ? 'rgba(0,192,0,0.16)' : 'rgba(255,0,0,0.16)';
+          driveBadge.style.color = ok ? '#00c000' : '#ff6b6b';
+          driveBadge.style.border = ok ? '1px solid rgba(0,192,0,0.4)' : '1px solid rgba(255,0,0,0.4)';
+        };
         try {
           if (_feBlob.size > 10 * 1024 * 1024) {
             dlBtn?.classList.remove('hidden');
+            setDriveStatus(false, 'Drive ✕');
           } else {
+            setDriveStatus(true, 'Drive …');
             syncToSheets('uploadAudio', {
               institution: 'CEC',
               program: 'Camp',
@@ -5163,10 +5219,21 @@ if (typeof document !== 'undefined') {
               base64,
               mimeType: cleanMime
             }).then(res => {
-              if (!res || res.ok === false) dlBtn?.classList.remove('hidden');
-            }).catch(() => { dlBtn?.classList.remove('hidden'); });
+              if (res && res.ok !== false) {
+                setDriveStatus(true, 'Drive ✓');
+              } else {
+                dlBtn?.classList.remove('hidden');
+                setDriveStatus(false, 'Drive ✕');
+              }
+            }).catch(() => {
+              dlBtn?.classList.remove('hidden');
+              setDriveStatus(false, 'Drive ✕');
+            });
           }
-        } catch (_) { dlBtn?.classList.remove('hidden'); }
+        } catch (_) {
+          dlBtn?.classList.remove('hidden');
+          setDriveStatus(false, 'Drive ✕');
+        }
         const { data, error } = await sb.functions.invoke('speech-evaluation', {
           body: {
             audio_base64: base64,
@@ -5199,6 +5266,7 @@ if (typeof document !== 'undefined') {
         if (document.getElementById('fe-fb-lx')) document.getElementById('fe-fb-lx').textContent = fbLx || '—';
         if (document.getElementById('fe-fb-pr')) document.getElementById('fe-fb-pr').textContent = fbPr || '—';
         updateFeTotal();
+        const transcriptTxt = String(data?.data?.student_only_transcript || '').trim();
         const lines = [
           `FINAL EXAM REPORT — ${st.name}`,
           `Total Score: ${(Number(fl || 0) + Number(gr || 0) + Number(lx || 0) + Number(pr || 0))}/100`,
@@ -5208,7 +5276,8 @@ if (typeof document !== 'undefined') {
           `• Vocabulary (${lx ?? 0}/25): ${fbLx}`,
           `• Pronunciation (${pr ?? 0}/25): ${fbPr}`,
           '',
-          `Summary: ${summaryTxt}`
+          `Summary: ${summaryTxt}`,
+          transcriptTxt ? `\nTranscript:\n${transcriptTxt}` : ''
         ].filter(Boolean);
         _feLatestReport = lines.join('\n').trim();
         if (analysisBox) {
@@ -5326,6 +5395,17 @@ if (typeof document !== 'undefined') {
       } catch (_) {
         showTutorToast('Report ready on screen to show student.', 'check-circle', 'info', 2000);
       }
+    });
+
+    document.getElementById('btn-fe-wa')?.addEventListener('click', () => {
+      const rawPhone = String(st.phone || '').replace(/[^0-9]/g, '');
+      const waPhone = rawPhone.startsWith('0') ? '62' + rawPhone.slice(1) : (rawPhone.startsWith('8') ? '62' + rawPhone : rawPhone);
+      const reportClean = (_feLatestReport || analysisBox?.textContent?.trim() || '').replace(/\n\nTranscript:[\s\S]*$/i, '').trim();
+      if (!reportClean) { showTutorToast('No report available yet.', 'alert-triangle', 'warning', 2000); return; }
+      const url = waPhone
+        ? `https://wa.me/${waPhone}?text=${encodeURIComponent(reportClean)}`
+        : `https://wa.me/?text=${encodeURIComponent(reportClean)}`;
+      window.open(url, '_blank', 'noopener');
     });
 
     document.getElementById('btn-fe-save')?.addEventListener('click', async () => {

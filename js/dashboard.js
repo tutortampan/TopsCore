@@ -4468,10 +4468,12 @@ import {
       const btnCompleted = document.getElementById('btn-dock-completed');
       const btnAttendance = document.getElementById('btn-dock-attendance');
       const btnFines = document.getElementById('btn-dock-fines');
+      const btnFinalExam = document.getElementById('btn-dock-final-exam');
       const paneStandings = document.getElementById('dock-pane-standings');
       const paneCompleted = document.getElementById('dock-pane-completed');
       const paneAttendance = document.getElementById('dock-pane-attendance');
       const paneFines = document.getElementById('dock-pane-fines');
+      const paneFinalExam = document.getElementById('dock-pane-final-exam');
 
       if (!btnStandings || !btnCompleted || !paneStandings || !paneCompleted) return;
 
@@ -4497,6 +4499,10 @@ import {
           btnFines.classList.remove('active');
           btnFines.setAttribute('aria-selected', 'false');
         }
+        if (btnFinalExam) {
+          btnFinalExam.classList.remove('active');
+          btnFinalExam.setAttribute('aria-selected', 'false');
+        }
 
         paneStandings.classList.add('hidden');
         paneStandings.classList.remove('active');
@@ -4509,6 +4515,11 @@ import {
         if (paneFines) {
           paneFines.classList.add('hidden');
           paneFines.classList.remove('active');
+        }
+        if (paneFinalExam) {
+          paneFinalExam.classList.add('hidden');
+          paneFinalExam.classList.remove('active');
+          paneFinalExam.style.setProperty('display', 'none', 'important');
         }
 
         if (tab === 'completed') {
@@ -4532,6 +4543,14 @@ import {
           paneFines.classList.add('active');
           try { sessionStorage.setItem('topscore_dock_tab', 'fines'); } catch (_) {}
           loadStudentAttendanceAndFines({ force: true });
+        } else if (tab === 'final_exam' && paneFinalExam && btnFinalExam) {
+          btnFinalExam.classList.add('active');
+          btnFinalExam.setAttribute('aria-selected', 'true');
+          paneFinalExam.classList.remove('hidden');
+          paneFinalExam.classList.add('active');
+          paneFinalExam.style.removeProperty('display');
+          try { sessionStorage.setItem('topscore_dock_tab', 'final_exam'); } catch (_) {}
+          loadStudentFinalExamReport();
         } else {
           btnStandings.classList.add('active');
           btnStandings.setAttribute('aria-selected', 'true');
@@ -4551,6 +4570,10 @@ import {
           if (isCEC()) setTab('fines');
         });
       }
+      if (btnFinalExam) {
+        btnFinalExam.addEventListener('click', () => setTab('final_exam'));
+      }
+      loadStudentFinalExamReport();
 
       // Touch Swipe Gesture for Seamless Mobile Tab Navigation
       const dockSection = document.getElementById('bottom-dock-section');
@@ -4864,6 +4887,90 @@ import {
     window.renderStudentAttendanceMatrix = renderStudentAttendanceMatrix;
 
     let _currentActiveSessionForStudent = null;
+
+    async function loadStudentFinalExamReport() {
+      const btn = document.getElementById('btn-dock-final-exam');
+      const badge = document.getElementById('dock-final-exam-badge');
+      const tag = document.getElementById('student-fe-grade-tag');
+      const body = document.getElementById('student-fe-report-body');
+      if (!session?.student_id || !btn || !body) return;
+      try {
+        const sb = await getSupabase();
+        if (!sb) return;
+        const { data: fe } = await sb
+          .from('student_final_examinations')
+          .select('tutor_fluency, tutor_grammar, tutor_comprehension, tutor_pronunciation, tutor_total, notes, status')
+          .eq('student_id', session.student_id)
+          .maybeSingle();
+        if (!fe || (Number(fe.tutor_total || 0) <= 0 && !fe.notes)) return;
+
+        btn.classList.remove('hidden');
+        btn.style.removeProperty('display');
+        const total = Math.round(Number(fe.tutor_total || 0));
+        const getColor = (v, pass, max) => {
+          if (v < pass / 2 - 1e-6) return '#ff0000';
+          if (v < pass - 1e-6) return '#ff8c00';
+          const span = max - pass;
+          if (v < pass + span / 3 - 1e-6) return '#ffff00';
+          if (v < pass + (span * 2) / 3 - 1e-6) return '#95ff00';
+          return '#00c000';
+        };
+        const getBadge = (t) => {
+          if (t >= 100) return { g: '★', p: 'PERFECT', c: '#00c000' };
+          if (t < 30 - 1e-6) return { g: 'E', p: 'LESS', c: '#ff0000' };
+          if (t < 60 - 1e-6) return { g: 'D', p: 'ENOUGH', c: '#ff8c00' };
+          if (t < 73.333 - 1e-6) return { g: 'C', p: 'GOOD', c: '#ffff00' };
+          if (t < 86.666 - 1e-6) return { g: 'B', p: 'VERY GOOD', c: '#95ff00' };
+          return { g: 'A', p: 'EXCELLENT', c: '#00c000' };
+        };
+        const tb = getBadge(total);
+        if (badge) {
+          badge.textContent = String(total);
+          badge.style.display = 'inline-flex';
+          badge.style.color = tb.c;
+        }
+        if (tag) {
+          tag.textContent = `${total}/100 • ${tb.g} ${tb.p}`;
+          tag.style.color = tb.c;
+          tag.style.borderColor = tb.c;
+        }
+        const rawNotes = String(fe.notes || '');
+        const matchLine = (lbl) => {
+          const m = rawNotes.match(new RegExp(`[•\\-*]?\\s*${lbl}[^:\\n]*:\\s*(.+)`, 'i'));
+          return m ? m[1].trim() : '';
+        };
+        const sumM = rawNotes.match(/Summary\s*:\s*([\s\S]*?)(?:\n\nTranscript:|$)/i);
+        const trM = rawNotes.match(/Transcript\s*:\s*([\s\S]+)$/i);
+        const rows = [
+          { label: 'Fluency', val: Number(fe.tutor_fluency || 0), fb: matchLine('Fluency') },
+          { label: 'Grammar', val: Number(fe.tutor_grammar || 0), fb: matchLine('Grammar') },
+          { label: 'Vocabulary', val: Number(fe.tutor_comprehension || 0), fb: matchLine('(?:Vocabulary|Lexical)') },
+          { label: 'Pronunciation', val: Number(fe.tutor_pronunciation || 0), fb: matchLine('Pronunciation') }
+        ];
+        const esc = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        body.innerHTML = `
+          <div style="overflow-x:auto;border:1px solid rgba(148,163,184,0.18);border-radius:8px;margin-bottom:8px;">
+            <table style="width:100%;border-collapse:collapse;font-size:12px;">
+              <tbody>
+                ${rows.map(r => {
+                  const clr = getColor(r.val, 15, 25);
+                  return `
+                    <tr style="border-bottom:1px solid rgba(148,163,184,0.12);">
+                      <td style="padding:8px;width:96px;text-align:center;vertical-align:middle;">
+                        <div style="font-size:10px;font-weight:800;color:#94a3b8;">${r.label.toUpperCase()}</div>
+                        <div style="font-size:14px;font-weight:800;color:${clr};">${r.val}<span style="font-size:10px;color:#64748b;">/25</span></div>
+                      </td>
+                      <td style="padding:8px;text-align:left;color:#cbd5e1;font-size:11px;line-height:1.45;">${r.fb ? esc(r.fb) : '—'}</td>
+                    </tr>`;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+          ${sumM?.[1] ? `<div style="padding:8px;border-radius:8px;background:rgba(30,41,59,0.55);margin-bottom:8px;font-size:11px;color:#e2e8f0;"><strong style="color:#38bdf8;">Summary:</strong> ${esc(sumM[1].trim())}</div>` : ''}
+          ${trM?.[1] ? `<div style="padding:8px;border-radius:8px;background:rgba(15,23,42,0.7);border:1px solid rgba(148,163,184,0.14);font-size:11px;color:#94a3b8;"><strong style="color:#e2e8f0;display:block;margin-bottom:4px;">Your Interview Transcript:</strong>${esc(trM[1].trim())}</div>` : ''}
+        `;
+      } catch (_) {}
+    }
 
     let _isSubscribedEnglishAreaSync = false;
     async function loadStudentAttendanceAndFines(opts = {}) {
