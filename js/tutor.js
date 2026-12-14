@@ -4931,7 +4931,7 @@ if (typeof document !== 'undefined') {
           <thead>
             <tr>
               <th style="text-align:center;padding:6px 2px;">PIC</th>
-              <th style="text-align:left;padding:6px 8px;">STUDENT</th>
+              <th style="text-align:left !important;padding:6px 8px;">STUDENT</th>
               <th style="text-align:center;padding:6px 2px;">F&amp;C</th>
               <th style="text-align:center;padding:6px 2px;">GRM</th>
               <th style="text-align:center;padding:6px 2px;">VCB</th>
@@ -4954,8 +4954,8 @@ if (typeof document !== 'undefined') {
                   <td style="padding:2px 4px;text-align:center;">
                     <img class="fe-student-avatar" style="width:26px;height:26px;margin:0 auto;display:block;" src="${avatar}" alt="${st.name}" onerror="this.onerror=null;this.src=&quot;${DEFAULT_AVATAR_SVG}&quot;">
                   </td>
-                  <td style="padding:2px 8px;text-align:left;">
-                    <span class="fe-student-name" style="font-size:12px;font-weight:500;">${renderSmartStudentName(cleanStudentName(st.name), { nickname: st.nickname || '' })}</span>
+                  <td style="padding:2px 8px;text-align:left !important;">
+                    <span class="fe-student-name" style="font-size:12px;font-weight:500;display:block;text-align:left !important;">${renderSmartStudentName(cleanStudentName(st.name), { nickname: st.nickname || '' })}</span>
                   </td>
                   <td style="text-align:center;font-size:12px;font-weight:700;color:#cbd5e1;">${fl}</td>
                   <td style="text-align:center;font-size:12px;font-weight:700;color:#cbd5e1;">${gr}</td>
