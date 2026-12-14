@@ -562,25 +562,27 @@ Return strict JSON:
 Target Student: ${studentName}
 
 STRICT 3-STEP SPEAKER DIARIZATION & ISOLATION (MANDATORY):
-The audio contains a live interview between TWO speakers:
-- **Examiner / Tutor**: asks interview questions, gives prompts, says "okay / good / next", or clarifies questions.
-- **Student (${studentName})**: answers the questions about themselves, their background, hobbies, studies, or opinions.
+The audio contains a live interview with **2 Examiners/Tutors + 1 Student (${studentName})** (up to 3 speakers in the room):
+- **Examiners / Tutors (1 or 2 people)**: ask interview questions, repeat/rephrase questions, give hints, translate, or say "okay / good / next".
+- **Student (${studentName})**: the single candidate being tested, answering the questions.
 
 You MUST perform these 3 steps in order:
-1. **Step 1 (Diarize)**: Separate the Examiner/Tutor's voice from ${studentName}'s voice acoustically and contextually. Count how many Examiner/Tutor turns you excluded (\`examiner_turns_ignored\`).
-2. **Step 2 (Isolate Student Speech)**: In \`student_only_transcript\`, write a verbatim summary/transcript of **ONLY ${studentName}'s spoken answers** (DO NOT include the Examiner's questions, prompts, or fluent English).
-3. **Step 3 (Score ONLY Student)**: Grade **strictly and exclusively** on ${studentName}'s own voice segments and \`student_only_transcript\`. NEVER let the Examiner's fluency, pronunciation, grammar, or vocabulary inflate or influence ${studentName}'s score.
+1. **Step 1 (Diarize Multi-Examiner)**: Separate ALL Examiners/Tutors from ${studentName}'s voice acoustically and contextually. Count how many total Examiner/Tutor turns you excluded (\`examiner_turns_ignored\`).
+2. **Step 2 (Isolate Student Speech)**: In \`student_only_transcript\`, transcribe **ONLY ${studentName}'s spoken responses** (including any Indonesian words or repeated phrases the student actually said — DO NOT clean them up or hide them, and DO NOT include Examiner speech).
+3. **Step 3 (Score ONLY Student Quality — NOT Duration)**: Grade **strictly and exclusively** on ${studentName}'s own original English output.
 
-CALIBRATION FOR TOPSCORE CAMP 3RD-STEP LEARNERS (MATCHING INSTITUTION STANDARD):
-- These are beginner/elementary Indonesian EFL learners completing a 3-month English camp.
-- TopsCore's institutional Final Exam benchmark averages **80–86/100** (20–22/25 per pillar), with solid graduates at **75–79/100** (18–20/25) and strong speakers at **88–95/100** (22–24/25).
-- Reward communicative effort, willingness to answer, intelligibility, and basic sentence control. Natural L1 Indonesian accent, occasional tense slips, or brief thinking pauses are expected at this stage and should NOT pull scores below 75 when the student communicates clearly.
-- Calibration guide (0–100 per pillar, which maps to 0–25):
-  • 88–96 (22–24/25): Confident, clear communication, answers all questions smoothly with good detail even with minor grammar/accent slips.
-  • 80–87 (20–22/25): Good Camp 3rd-Step performance — communicates ideas clearly and understandably with steady effort (standard graduate benchmark).
-  • 74–79 (18–20/25): Developing beginner — answers most questions understandably despite noticeable pauses or basic grammar errors.
-  • 60–73 (15–18/25): Very hesitant, fragmented, or minimal responses with frequent breakdowns.
-  • 0–59 (0–14/25): No meaningful response.
+CRITICAL PENALTY & QUALITY RULES (DO NOT SCORE BY DURATION):
+- **Indonesian / Code-Switching Penalty**: If ${studentName} answers in Bahasa Indonesia or inserts Indonesian words because they cannot express it in English, penalize **Vocabulary** and **Fluency** noticeably (Indonesian does NOT count as English fluency).
+- **Examiner Prompting / Repeated Questions**: If the Examiners have to repeat, simplify, or rephrase the same question multiple times for ${studentName} to understand, or feed hints/translations, cap **Fluency** and **Vocabulary** (this shows comprehension/production difficulty).
+- **Repetition / Echoing Penalty**: Repeating the exact same sentences/ideas over and over, or simply echoing the Examiner's words, MUST NOT be rewarded — judge strictly on **unique, original English sentences**.
+- **Duration ≠ Score**: A shorter interview with clear, independent English scores HIGHER than a long recording full of pauses, repetitions, Indonesian words, and heavy Examiner prompting.
+
+CALIBRATION FOR TOPSCORE CAMP 3RD-STEP LEARNERS:
+- Be fair and encouraging for Indonesian EFL learners (do not penalize a natural Indonesian accent if words are intelligible), **but do NOT artificially inflate weak or heavily prompted performances**:
+  • 82–92 (21–23/25): Genuinely independent and clear communication; answers questions with minimal repetition/prompting, almost zero Indonesian, and varied original sentences.
+  • 74–81 (18–20/25): Solid Camp 3rd-Step beginner — communicates main ideas in English with occasional grammar slips or brief pauses, without heavy prompting or Indonesian fallback.
+  • 64–73 (16–18/25): Developing / reliant — requires repeated questions or hints from Examiners, frequently repeats the same phrases/ideas, or mixes in Bahasa Indonesia.
+  • 0–63 (0–15/25): Minimal original English, heavy Indonesian usage, or frequent communication breakdowns.
 
 Score ONLY ${studentName} on a 0–100 scale across the 4 EQUAL-WEIGHT (25% each) pillars:
 1. fluency_coherence (25%): Willingness to speak, conversational flow, and ability to answer questions logically.
