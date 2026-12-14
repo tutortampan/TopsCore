@@ -5240,18 +5240,35 @@ if (typeof document !== 'undefined') {
           'audio/ogg;codecs=opus'
         ];
         const mime = candidates.find(t => typeof MediaRecorder !== 'undefined' && MediaRecorder.isTypeSupported(t)) || '';
-        const recOpts = mime ? { mimeType: mime, audioBitsPerSecond: 24000 } : { audioBitsPerSecond: 24000 };
+        const recOpts = mime ? { mimeType: mime, audioBitsPerSecond: 16000 } : { audioBitsPerSecond: 16000 };
         try {
           _feMediaRecorder = new MediaRecorder(stream, recOpts);
         } catch (_) {
           _feMediaRecorder = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream);
         }
         const recordedMime = _feMediaRecorder.mimeType || mime || 'audio/webm';
+        const startedAtMs = Date.now();
+        let _feUnexpectedStop = false;
+        stream.getAudioTracks().forEach(t => {
+          t.onended = () => {
+            if (_feMediaRecorder && _feMediaRecorder.state === 'recording') {
+              _feUnexpectedStop = true;
+              try { _feMediaRecorder.stop(); } catch (_) {}
+            }
+          };
+        });
         _feMediaRecorder.ondataavailable = (ev) => { if (ev.data && ev.data.size > 0) _feChunks.push(ev.data); };
         _feMediaRecorder.onstop = () => {
+          if (_feTimerId) { clearInterval(_feTimerId); _feTimerId = null; }
+          releaseWakeLock();
+          recBtn.classList.remove('recording');
+          recBtn.textContent = '● REC';
           stream.getTracks().forEach(t => t.stop());
           _feBlob = new Blob(_feChunks, { type: recordedMime });
           dlBtn?.classList.remove('hidden');
+          if (_feUnexpectedStop) {
+            showTutorToast('Recording stopped by OS/window switch — analyzing captured audio.', 'alert-triangle', 'warning', 4000);
+          }
           analyzeFinalExamBlob();
         };
         await acquireWakeLock();
@@ -5259,7 +5276,13 @@ if (typeof document !== 'undefined') {
         recBtn.classList.add('recording');
         recBtn.textContent = '⏹ STOP';
         _feTimerId = setInterval(() => {
-          _feSeconds++;
+          if (document.visibilityState === 'visible') {
+            if (!_wakeLock) acquireWakeLock();
+            if (_feMediaRecorder?.state === 'paused') {
+              try { _feMediaRecorder.resume(); } catch (_) {}
+            }
+          }
+          _feSeconds = Math.floor((Date.now() - startedAtMs) / 1000);
           if (timerEl) timerEl.textContent = fmtDuration(_feSeconds);
           if (_feSeconds >= 3600 && _feMediaRecorder?.state === 'recording') {
             _feMediaRecorder.stop();
