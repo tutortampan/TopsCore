@@ -5010,14 +5010,18 @@ if (typeof document !== 'undefined') {
         <div class="fe-rec-bar" style="display:flex;align-items:center;gap:10px;padding:10px;min-height:60px;height:60px;">
           <img class="fe-detail-photo" src="${avatar}" alt="${st.name}" style="width:40px;height:40px;border-radius:8px;flex-shrink:0;object-fit:cover;" onerror="this.onerror=null;this.src=&quot;${DEFAULT_AVATAR_SVG}&quot;">
           <div class="fe-student-name" style="flex:1;min-width:0;font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left;">${st.name}</div>
-          <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
-            <button type="button" class="btn-exam-back hidden" id="btn-fe-retry" style="height:30px;padding:0 10px;font-size:11px;">↻ RETRY</button>
-            <button type="button" class="btn-exam-back hidden" id="btn-fe-download" style="height:30px;padding:0 10px;font-size:11px;" title="Fallback local audio download">⬇</button>
-            <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;flex-shrink:0;">
-              <button type="button" class="btn-fe-rec" id="btn-fe-record" style="width:80px;height:30px;padding:0;font-size:11px;display:inline-flex;align-items:center;justify-content:center;">● REC</button>
-              <div class="fe-rec-timer" id="fe-rec-timer" style="flex:0 0 auto;font-size:11px;line-height:1;text-align:center;color:#94a3b8;">00:00</div>
-            </div>
+          <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
+            <button type="button" class="btn-exam-back hidden" id="btn-fe-retry" style="height:40px;padding:0 10px;font-size:11px;">↻</button>
+            <button type="button" class="btn-exam-back hidden" id="btn-fe-download" style="height:40px;padding:0 10px;font-size:11px;" title="Fallback local audio download">⬇</button>
+            <div class="fe-rec-timer" id="fe-rec-timer" style="flex:0 0 auto;font-size:12px;line-height:1;text-align:right;color:#94a3b8;">00:00</div>
+            <button type="button" class="btn-fe-rec" id="btn-fe-record" style="width:40px;height:40px;padding:0;font-size:10px;line-height:1.1;border-radius:8px;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;flex-shrink:0;">●<br>REC</button>
           </div>
+        </div>
+
+        <div class="fe-actions-row">
+          <button type="button" class="btn-exam-back" id="btn-fe-back-list">← LIST</button>
+          <button type="button" class="btn-exam-back" id="btn-fe-copy-report" title="Copy report for student">📋 REPORT</button>
+          <button type="button" class="btn-exam-toggle" id="btn-fe-save" style="background:rgba(34,197,94,0.18);border-color:#22c55e;color:#4ade80;">SAVE SCORE</button>
         </div>
 
         <div style="overflow-x:auto;border:1px solid rgba(148,163,184,0.18);border-radius:10px;background:rgba(15,23,42,0.55);">
@@ -5082,12 +5086,6 @@ if (typeof document !== 'undefined') {
               </tr>
             </tfoot>
           </table>
-        </div>
-
-        <div class="fe-actions-row">
-          <button type="button" class="btn-exam-back" id="btn-fe-back-list">← LIST</button>
-          <button type="button" class="btn-exam-back" id="btn-fe-copy-report" title="Copy report for student">📋 REPORT</button>
-          <button type="button" class="btn-exam-toggle" id="btn-fe-save" style="background:rgba(34,197,94,0.18);border-color:#22c55e;color:#4ade80;">SAVE SCORE</button>
         </div>
       </div>`;
 
@@ -5236,7 +5234,7 @@ if (typeof document !== 'undefined') {
         if (_feTimerId) { clearInterval(_feTimerId); _feTimerId = null; }
         releaseWakeLock();
         recBtn.classList.remove('recording');
-        recBtn.textContent = '● REC';
+        recBtn.innerHTML = '●<br>REC';
         return;
       }
       try {
@@ -5273,7 +5271,7 @@ if (typeof document !== 'undefined') {
           if (_feTimerId) { clearInterval(_feTimerId); _feTimerId = null; }
           releaseWakeLock();
           recBtn.classList.remove('recording');
-          recBtn.textContent = '● REC';
+          recBtn.innerHTML = '●<br>REC';
           stream.getTracks().forEach(t => t.stop());
           _feBlob = new Blob(_feChunks, { type: recordedMime });
           if (_feUnexpectedStop) {
@@ -5284,7 +5282,7 @@ if (typeof document !== 'undefined') {
         await acquireWakeLock();
         _feMediaRecorder.start(10000); // 10s chunks, supports up to 60+ min safely
         recBtn.classList.add('recording');
-        recBtn.textContent = '⏹ STOP';
+        recBtn.innerHTML = '⏹<br>STOP';
         _feTimerId = setInterval(() => {
           if (document.visibilityState === 'visible') {
             if (!_wakeLock) acquireWakeLock();
