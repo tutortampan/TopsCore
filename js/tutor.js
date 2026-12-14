@@ -5238,7 +5238,13 @@ if (typeof document !== 'undefined') {
         return;
       }
       try {
-        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        const stream = await navigator.mediaDevices.getUserMedia({
+          audio: {
+            echoCancellation: true,
+            noiseSuppression: true,
+            autoGainControl: true
+          }
+        });
         _feChunks = [];
         _feSeconds = 0;
         const candidates = [
@@ -5249,7 +5255,7 @@ if (typeof document !== 'undefined') {
           'audio/ogg;codecs=opus'
         ];
         const mime = candidates.find(t => typeof MediaRecorder !== 'undefined' && MediaRecorder.isTypeSupported(t)) || '';
-        const recOpts = mime ? { mimeType: mime, audioBitsPerSecond: 16000 } : { audioBitsPerSecond: 16000 };
+        const recOpts = mime ? { mimeType: mime, audioBitsPerSecond: 32000 } : { audioBitsPerSecond: 32000 };
         try {
           _feMediaRecorder = new MediaRecorder(stream, recOpts);
         } catch (_) {
