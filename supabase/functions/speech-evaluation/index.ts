@@ -47,14 +47,20 @@ function clampScore(val: any): number {
   return Math.max(0, Math.min(100, Math.round(n)));
 }
 
-function scoreToGrade(score: number): { grade: string; predicate: string } {
+function scoreToGrade(score: number, passThreshold = 60, maxScore = 100): { grade: string; predicate: string } {
   const s = clampScore(score);
-  if (s >= 100) return { grade: '★', predicate: 'EXCELLENT' };
-  if (s >= 80) return { grade: 'A', predicate: 'VERY GOOD' };
-  if (s >= 60) return { grade: 'B', predicate: 'GOOD' };
-  if (s >= 40) return { grade: 'C', predicate: 'PASS' };
-  if (s >= 20) return { grade: 'D', predicate: 'NEEDS WORK' };
-  return { grade: 'E', predicate: 'FAIL' };
+  const max = maxScore > 0 ? maxScore : 100;
+  const pass = Math.max(0, passThreshold);
+  if (s >= max) return { grade: '★', predicate: 'EXCELLENT' };
+  if (s < pass) {
+    return s < (pass / 2) - 1e-6
+      ? { grade: 'E', predicate: 'LESS' }
+      : { grade: 'D', predicate: 'ENOUGH' };
+  }
+  const span = Math.max(1e-9, max - pass);
+  if (s < pass + span / 3 - 1e-6) return { grade: 'C', predicate: 'GOOD' };
+  if (s < pass + (span * 2) / 3 - 1e-6) return { grade: 'B', predicate: 'VERY GOOD' };
+  return { grade: 'A', predicate: 'EXCELLENT' };
 }
 
 async function callGemini(
