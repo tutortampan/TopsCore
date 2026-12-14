@@ -5007,19 +5007,13 @@ if (typeof document !== 'undefined') {
 
     body.innerHTML = `
       <div class="fe-detail-card">
-        <div class="fe-detail-hero">
-          <img class="fe-detail-photo" src="${avatar}" alt="${st.name}" onerror="this.onerror=null;this.src=&quot;${DEFAULT_AVATAR_SVG}&quot;">
-          <div class="fe-student-info">
-            <div class="fe-student-name" style="font-size:15px;">${st.name}</div>
-            <div class="fe-student-meta">3rd Speaking • Final Exam Interview (Max 60m)</div>
-          </div>
-        </div>
-
-        <div class="fe-rec-bar">
-          <button type="button" class="btn-fe-rec" id="btn-fe-record">● START RECORD</button>
-          <div class="fe-rec-timer" id="fe-rec-timer">00:00</div>
-          <button type="button" class="btn-exam-back hidden" id="btn-fe-retry">↻ RETRY</button>
-          <button type="button" class="btn-exam-back hidden" id="btn-fe-download">⬇ AUDIO</button>
+        <div class="fe-rec-bar" style="display:flex;align-items:center;gap:8px;padding:8px;flex-wrap:wrap;">
+          <img class="fe-detail-photo" src="${avatar}" alt="${st.name}" style="width:36px;height:36px;border-radius:8px;flex-shrink:0;object-fit:cover;" onerror="this.onerror=null;this.src=&quot;${DEFAULT_AVATAR_SVG}&quot;">
+          <div class="fe-student-name" style="flex:1;min-width:0;font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${st.name}</div>
+          <button type="button" class="btn-fe-rec" id="btn-fe-record" style="padding:7px 10px;font-size:11px;flex-shrink:0;">● REC</button>
+          <div class="fe-rec-timer" id="fe-rec-timer" style="font-size:12px;min-width:40px;text-align:right;flex-shrink:0;">00:00</div>
+          <button type="button" class="btn-exam-back hidden" id="btn-fe-retry" style="padding:6px 8px;font-size:11px;flex-shrink:0;">↻</button>
+          <button type="button" class="btn-exam-back hidden" id="btn-fe-download" style="padding:6px 8px;font-size:11px;flex-shrink:0;">⬇</button>
         </div>
 
         <div style="overflow-x:auto;border:1px solid rgba(148,163,184,0.18);border-radius:10px;background:rgba(15,23,42,0.55);">
@@ -5219,7 +5213,7 @@ if (typeof document !== 'undefined') {
         if (_feTimerId) { clearInterval(_feTimerId); _feTimerId = null; }
         releaseWakeLock();
         recBtn.classList.remove('recording');
-        recBtn.textContent = '● START RECORD';
+        recBtn.textContent = '● REC';
         return;
       }
       try {
@@ -5251,7 +5245,7 @@ if (typeof document !== 'undefined') {
         await acquireWakeLock();
         _feMediaRecorder.start(10000); // 10s chunks, supports up to 60+ min safely
         recBtn.classList.add('recording');
-        recBtn.textContent = '⏹ STOP RECORD';
+        recBtn.textContent = '⏹ STOP';
         _feTimerId = setInterval(() => {
           _feSeconds++;
           if (timerEl) timerEl.textContent = fmtDuration(_feSeconds);
