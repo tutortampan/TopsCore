@@ -571,14 +571,16 @@ You MUST perform these 3 steps in order:
 2. **Step 2 (Isolate Student Speech)**: In \`student_only_transcript\`, write a verbatim summary/transcript of **ONLY ${studentName}'s spoken answers** (DO NOT include the Examiner's questions, prompts, or fluent English).
 3. **Step 3 (Score ONLY Student)**: Grade **strictly and exclusively** on ${studentName}'s own voice segments and \`student_only_transcript\`. NEVER let the Examiner's fluency, pronunciation, grammar, or vocabulary inflate or influence ${studentName}'s score.
 
-CALIBRATION FOR BEGINNER EFL LEARNERS:
-- Do NOT grade like a strict IELTS C1/C2 native-speaker test. These are beginner learners finishing a 3-month English camp.
-- Reward communicative effort, willingness to speak, intelligibility, and basic sentence control. Minor L1 Indonesian accent, occasional tense slips, or brief thinking pauses are normal at this level.
+CALIBRATION FOR TOPSCORE CAMP 3RD-STEP LEARNERS (MATCHING INSTITUTION STANDARD):
+- These are beginner/elementary Indonesian EFL learners completing a 3-month English camp.
+- TopsCore's institutional Final Exam benchmark averages **80–86/100** (20–22/25 per pillar), with solid graduates at **75–79/100** (18–20/25) and strong speakers at **88–95/100** (22–24/25).
+- Reward communicative effort, willingness to answer, intelligibility, and basic sentence control. Natural L1 Indonesian accent, occasional tense slips, or brief thinking pauses are expected at this stage and should NOT pull scores below 75 when the student communicates clearly.
 - Calibration guide (0–100 per pillar, which maps to 0–25):
-  • 84–100 (21–25/25): Confident beginner/pre-intermediate communication, answers clearly with good effort and understandable flow even with minor grammar/accent slips.
-  • 68–83 (17–20/25): Solid beginner effort, communicates main ideas understandably despite pauses or basic grammar errors.
-  • 52–67 (13–16/25): Hesitant or very short responses, frequent communication breakdowns.
-  • 0–51 (0–12/25): Minimal or unintelligible response.
+  • 88–96 (22–24/25): Confident, clear communication, answers all questions smoothly with good detail even with minor grammar/accent slips.
+  • 80–87 (20–22/25): Good Camp 3rd-Step performance — communicates ideas clearly and understandably with steady effort (standard graduate benchmark).
+  • 74–79 (18–20/25): Developing beginner — answers most questions understandably despite noticeable pauses or basic grammar errors.
+  • 60–73 (15–18/25): Very hesitant, fragmented, or minimal responses with frequent breakdowns.
+  • 0–59 (0–14/25): No meaningful response.
 
 Score ONLY ${studentName} on a 0–100 scale across the 4 EQUAL-WEIGHT (25% each) pillars:
 1. fluency_coherence (25%): Willingness to speak, conversational flow, and ability to answer questions logically.
