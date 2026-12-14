@@ -772,6 +772,8 @@ function doPost(e) {
         return jsonResponse_(handleUpsertSchedule_(body.institution, body.rows || []));
       case 'uploadPhoto':
         return jsonResponse_(handleUploadPhoto_(body));
+      case 'uploadAudio':
+        return jsonResponse_(handleUploadAudio_(body));
       case 'reorganizePhotos':
         return jsonResponse_(handleReorganizePhotos_(body.moves || []));
       case 'cleanupLegacy':
@@ -1032,6 +1034,24 @@ function handleUploadPhoto_(body) {
   const file = photosFolder.createFile(blob);
   file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
   return { ok: true, fileId: file.getId(), fileName, photoUrl: 'https://lh3.googleusercontent.com/d/' + file.getId() };
+}
+
+function handleUploadAudio_(body) {
+  const inst = String(body.institution || 'CEC').toUpperCase() === 'TOP' ? 'TOP' : 'CEC';
+  const { batchFolder } = ensureBatchFolderAndPhotos_(inst, body.program || 'Camp', body.batch || '');
+  const audioIt = batchFolder.getFoldersByName('Audio');
+  const audioFolder = audioIt.hasNext() ? audioIt.next() : batchFolder.createFolder('Audio');
+  const clean = s => String(s || '').replace(/[\\/:*?"<>|]/g, '').trim();
+  const mime = String(body.mimeType || 'audio/webm').split(';')[0].trim();
+  const ext = mime.includes('mp4') ? 'm4a' : (mime.includes('ogg') ? 'ogg' : (mime.includes('aac') ? 'aac' : 'webm'));
+  const ts = Utilities.formatDate(new Date(), 'Asia/Makassar', 'yyyyMMdd_HHmmss');
+  const qPart = body.questionNumber ? `_Q${body.questionNumber}` : '';
+  const fileName = `${clean(body.studentName) || 'Student'} - ${clean(body.testCode) || 'Audio'}${qPart} - ${ts}.${ext}`;
+  const rawB64 = String(body.base64 || '').replace(/^data:audio\/[^;]+;base64,/, '');
+  const blob = Utilities.newBlob(Utilities.base64Decode(rawB64), mime, fileName);
+  const file = audioFolder.createFile(blob);
+  file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+  return { ok: true, fileId: file.getId(), fileName, fileUrl: file.getUrl() };
 }
 
 /**

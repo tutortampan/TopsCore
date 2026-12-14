@@ -5146,6 +5146,18 @@ if (typeof document !== 'undefined') {
         const sb = await getSupabase();
         const rawMime = _feBlob.type || 'audio/webm';
         const cleanMime = rawMime.split(';')[0].trim() || 'audio/webm';
+        // Fire-and-forget automatic Google Drive backup via sync-sheets -> GAS uploadAudio
+        try {
+          syncToSheets('uploadAudio', {
+            institution: 'CEC',
+            program: 'Camp',
+            batch: '',
+            studentName: st.name,
+            testCode: 'Final_Exam_3rd_Speaking',
+            base64,
+            mimeType: cleanMime
+          }).catch(() => {});
+        } catch (_) {}
         const { data, error } = await sb.functions.invoke('speech-evaluation', {
           body: {
             audio_base64: base64,
