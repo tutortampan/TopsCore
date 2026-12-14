@@ -5007,20 +5007,24 @@ if (typeof document !== 'undefined') {
 
     body.innerHTML = `
       <div class="fe-detail-card">
-        <div class="fe-rec-bar" style="display:flex;align-items:center;gap:8px;padding:8px;flex-wrap:wrap;">
-          <img class="fe-detail-photo" src="${avatar}" alt="${st.name}" style="width:36px;height:36px;border-radius:8px;flex-shrink:0;object-fit:cover;" onerror="this.onerror=null;this.src=&quot;${DEFAULT_AVATAR_SVG}&quot;">
-          <div class="fe-student-name" style="flex:1;min-width:0;font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${st.name}</div>
-          <button type="button" class="btn-exam-back hidden" id="btn-fe-retry" style="padding:6px 8px;font-size:11px;flex-shrink:0;">↻</button>
-          <button type="button" class="btn-exam-back hidden" id="btn-fe-download" style="padding:6px 8px;font-size:11px;flex-shrink:0;">⬇</button>
-          <div class="fe-rec-timer" id="fe-rec-timer" style="flex:0 0 auto;font-size:12px;min-width:40px;text-align:right;flex-shrink:0;">00:00</div>
-          <button type="button" class="btn-fe-rec" id="btn-fe-record" style="padding:7px 10px;font-size:11px;flex-shrink:0;">● REC</button>
+        <div class="fe-rec-bar" style="display:flex;align-items:center;gap:10px;padding:10px;min-height:60px;height:60px;">
+          <img class="fe-detail-photo" src="${avatar}" alt="${st.name}" style="width:40px;height:40px;border-radius:8px;flex-shrink:0;object-fit:cover;" onerror="this.onerror=null;this.src=&quot;${DEFAULT_AVATAR_SVG}&quot;">
+          <div class="fe-student-name" style="flex:1;min-width:0;font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left;">${st.name}</div>
+          <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+            <button type="button" class="btn-exam-back hidden" id="btn-fe-retry" style="height:30px;padding:0 10px;font-size:11px;">↻ RETRY</button>
+            <button type="button" class="btn-exam-back hidden" id="btn-fe-download" style="height:30px;padding:0 10px;font-size:11px;" title="Fallback local audio download">⬇</button>
+            <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;flex-shrink:0;">
+              <button type="button" class="btn-fe-rec" id="btn-fe-record" style="width:80px;height:30px;padding:0;font-size:11px;display:inline-flex;align-items:center;justify-content:center;">● REC</button>
+              <div class="fe-rec-timer" id="fe-rec-timer" style="flex:0 0 auto;font-size:11px;line-height:1;text-align:center;color:#94a3b8;">00:00</div>
+            </div>
+          </div>
         </div>
 
         <div style="overflow-x:auto;border:1px solid rgba(148,163,184,0.18);border-radius:10px;background:rgba(15,23,42,0.55);">
           <table class="attendance-4col-table" style="width:100%;border-collapse:collapse;font-size:12px;">
             <thead>
               <tr style="background:rgba(30,41,59,0.85);">
-                <th style="text-align:center;padding:8px 6px;width:104px;font-size:10px;color:#94a3b8;letter-spacing:0.04em;">PILLAR / SCORE</th>
+                <th style="text-align:center;padding:8px 6px;width:110px;font-size:10px;color:#94a3b8;letter-spacing:0.04em;">PILLAR</th>
                 <th style="text-align:left !important;padding:8px 10px;font-size:10px;color:#94a3b8;letter-spacing:0.04em;">NOTES</th>
               </tr>
             </thead>
@@ -5147,17 +5151,24 @@ if (typeof document !== 'undefined') {
         const rawMime = _feBlob.type || 'audio/webm';
         const cleanMime = rawMime.split(';')[0].trim() || 'audio/webm';
         // Fire-and-forget automatic Google Drive backup via sync-sheets -> GAS uploadAudio
+        // Only reveal fallback local download button if Drive backup fails or file > 10 MB
         try {
-          syncToSheets('uploadAudio', {
-            institution: 'CEC',
-            program: 'Camp',
-            batch: '',
-            studentName: st.name,
-            testCode: 'Final_Exam_3rd_Speaking',
-            base64,
-            mimeType: cleanMime
-          }).catch(() => {});
-        } catch (_) {}
+          if (_feBlob.size > 10 * 1024 * 1024) {
+            dlBtn?.classList.remove('hidden');
+          } else {
+            syncToSheets('uploadAudio', {
+              institution: 'CEC',
+              program: 'Camp',
+              batch: '',
+              studentName: st.name,
+              testCode: 'Final_Exam_3rd_Speaking',
+              base64,
+              mimeType: cleanMime
+            }).then(res => {
+              if (!res || res.ok === false) dlBtn?.classList.remove('hidden');
+            }).catch(() => { dlBtn?.classList.remove('hidden'); });
+          }
+        } catch (_) { dlBtn?.classList.remove('hidden'); }
         const { data, error } = await sb.functions.invoke('speech-evaluation', {
           body: {
             audio_base64: base64,
@@ -5265,7 +5276,6 @@ if (typeof document !== 'undefined') {
           recBtn.textContent = '● REC';
           stream.getTracks().forEach(t => t.stop());
           _feBlob = new Blob(_feChunks, { type: recordedMime });
-          dlBtn?.classList.remove('hidden');
           if (_feUnexpectedStop) {
             showTutorToast('Recording stopped by OS/window switch — analyzing captured audio.', 'alert-triangle', 'warning', 4000);
           }
@@ -5287,7 +5297,7 @@ if (typeof document !== 'undefined') {
           if (_feSeconds >= 3600 && _feMediaRecorder?.state === 'recording') {
             _feMediaRecorder.stop();
           }
-        }, 1000);
+        }, 500);
       } catch (err) {
         showTutorToast('Microphone access denied: ' + err.message, 'alert-triangle', 'error', 3000);
       }
