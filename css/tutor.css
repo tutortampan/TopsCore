@@ -5351,3 +5351,66 @@ body.blade-grade-active #blade-attendance {
 .class-panel-card:first-child {
   margin-top: 10px !important;
 }
+
+/* Ensure #exam-session-panel fills #blade-attendance and scrolls cleanly */
+#exam-session-panel {
+  flex: 1 1 0 !important;
+  min-height: 0 !important;
+  overflow-y: auto !important;
+  display: flex !important;
+  flex-direction: column !important;
+}
+#exam-session-panel.hidden {
+  display: none !important;
+}
+
+/* Uniform 40px row height across Attendance, Grades, and Final Exam tables */
+#table-attendance-matrix tbody tr,
+#table-grade-matrix tbody tr,
+.fe-table-row {
+  height: 40px !important;
+}
+.fe-table-row td {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  padding: 2px 4px;
+}
+
+/* Move MEETING | ELAPSED strip below Attendance table, above CLOSE | QRIS | RADAR */
+#live-active-arena-card {
+  display: flex !important;
+  flex-direction: column !important;
+}
+#live-active-arena-card.hidden {
+  display: none !important;
+}
+#arena-meeting-strip {
+  order: 2 !important;
+}
+#live-active-arena-card .arena-bottom-controls,
+#live-active-arena-card > div:last-child {
+  order: 3 !important;
+}
+
+/* Enforce exact 10px gap between TIME|DAY|DATE bar and GRADES table */
+#blade-grade {
+  gap: 10px !important;
+  padding-top: 0 !important;
+}
+#grade-datagrid-card {
+  margin-top: 0 !important;
+}
+
+#blade-grade {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 10px !important;
+  padding-top: 0 !important;
+  margin-top: 0 !important;
+}
+#blade-grade.hidden {
+  display: none !important;
+}
+#blade-grade > .grade-table-card {
+  margin-top: 0 !important;
+  padding-top: 0 !important;
+}

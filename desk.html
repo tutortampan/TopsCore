@@ -205,12 +205,6 @@
         <!-- PHASE 3: EXAM SESSION & FINAL EXAM ARENA                     -->
         <!-- ============================================================ -->
         <div class="exam-session-view hidden" id="exam-session-panel">
-          <div class="exam-session-header">
-            <button type="button" class="btn-exam-back" id="btn-exam-session-back">← BACK</button>
-            <div class="exam-session-title-wrap">
-              <span class="exam-session-title" id="exam-session-title">EXAM SESSION</span>
-            </div>
-          </div>
           <div class="exam-session-body" id="exam-session-body"></div>
         </div>
 
@@ -252,7 +246,7 @@
           <!-- 2. Middle: 4-Column Student Attendance Datagrid Table (Full Space & High Visibility) -->
           <div class="arena-table-section">
             <!-- 4-Box P E S A Summary Bar -->
-            <div class="attendance-summary-4bar" id="attendance-summary-4bar">
+            <div class="attendance-summary-4bar hidden" id="attendance-summary-4bar" style="display:none !important;">
               <div class="stat-pill stat-p" title="Present (Hadir)">
                 <span class="stat-letter">P</span>
                 <span class="stat-count" id="stat-count-p">0</span>
@@ -296,6 +290,14 @@
                     <th class="th-status th-excused" title="Excused">EXC</th>
                     <th class="th-status th-sick" title="Sick">SCK</th>
                     <th class="th-status th-absent" title="Absent">ABS</th>
+                  </tr>
+                  <tr class="tutor-sub-sub-hdr-row" style="height:24px;font-size:11px;font-weight:800;background:rgba(15,23,42,0.9);">
+                    <th style="color:#64748b;text-align:center;">—</th>
+                    <th class="super-hdr-divider" style="color:#94a3b8;text-align:center;">TOTAL</th>
+                    <th id="subhdr-count-p" style="color:#4ade80;text-align:center;">0</th>
+                    <th id="subhdr-count-e" style="color:#38bdf8;text-align:center;">0</th>
+                    <th id="subhdr-count-s" style="color:#fb923c;text-align:center;">0</th>
+                    <th id="subhdr-count-a" style="color:#f87171;text-align:center;">0</th>
                   </tr>
                 </thead>
                 <tbody id="tbody-attendance-matrix">

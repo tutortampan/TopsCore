@@ -4891,7 +4891,21 @@ if (typeof document !== 'undefined') {
         let q = sb.from('students').select('id, name, nickname, photo_url, batch_id, level_id, is_active, program_status').eq('is_active', true);
         if (cls?.level_id) q = q.eq('level_id', cls.level_id);
         const { data: stRows } = await q;
-        students = (stRows || []).filter(s => (s.program_status || '').toUpperCase() !== 'INACTIVE').sort((a, b) => a.name.localeCompare(b.name));
+        const excludedStatuses = new Set(['INACTIVE', 'ALUMNI', 'COMPLETED', 'GRADUATED', 'HOLD']);
+        students = (stRows || []).filter(s => !excludedStatuses.has((s.program_status || '').toUpperCase())).sort((a, b) => a.name.localeCompare(b.name));
+        // If attendance is marked in the active session, show only present/late students
+        const presentRows = Array.from(document.querySelectorAll('#tbody-attendance-matrix tr[data-student-id]'));
+        const markedPresentIds = new Set(
+          presentRows
+            .filter(tr => {
+              const st = (tr.dataset.status || tr.querySelector('.att-status-btn.active')?.dataset?.status || '').toUpperCase();
+              return st === 'PRESENT' || st === 'LATE';
+            })
+            .map(tr => tr.dataset.studentId)
+        );
+        if (markedPresentIds.size > 0) {
+          students = students.filter(s => markedPresentIds.has(s.id));
+        }
         const { data: feRows } = await sb.from('student_final_examinations').select('student_id, tutor_fluency, tutor_pronunciation, tutor_grammar, tutor_comprehension, tutor_total');
         (feRows || []).forEach(r => { feMap[r.student_id] = r; });
       }
@@ -4902,23 +4916,59 @@ if (typeof document !== 'undefined') {
       return;
     }
 
-    body.innerHTML = `<div class="fe-student-list">${students.map(st => {
-      const fe = feMap[st.id];
-      const hasScore = fe && [fe.tutor_fluency, fe.tutor_pronunciation, fe.tutor_grammar, fe.tutor_comprehension].some(v => v != null);
-      const scoreTxt = hasScore && fe.tutor_total != null ? Math.round(fe.tutor_total) : '—';
-      const avatar = st.photo_url || DEFAULT_AVATAR_SVG;
-      return `
-        <div class="fe-student-row" data-student-id="${st.id}">
-          <img class="fe-student-avatar" src="${avatar}" alt="${st.name}" onerror="this.onerror=null;this.src=&quot;${DEFAULT_AVATAR_SVG}&quot;">
-          <div class="fe-student-info">
-            <div class="fe-student-name">${renderSmartStudentName(cleanStudentName(st.name), { nickname: st.nickname || '' })}</div>
-            <div class="fe-student-meta">3rd Speaking • Final Exam</div>
-          </div>
-          <div class="fe-student-score-pill">${scoreTxt}</div>
-        </div>`;
-    }).join('')}</div>`;
+    body.innerHTML = `
+      <div class="attendance-table-wrap" style="overflow-x:auto;">
+        <table class="attendance-4col-table" style="width:100%;border-collapse:collapse;table-layout:fixed;">
+          <colgroup>
+            <col style="width:36px;">
+            <col style="width:auto;">
+            <col style="width:38px;">
+            <col style="width:34px;">
+            <col style="width:34px;">
+            <col style="width:34px;">
+            <col style="width:38px;">
+          </colgroup>
+          <thead>
+            <tr>
+              <th style="text-align:center;padding:6px 2px;">PIC</th>
+              <th style="text-align:left;padding:6px 8px;">STUDENT</th>
+              <th style="text-align:center;padding:6px 2px;">F&amp;C</th>
+              <th style="text-align:center;padding:6px 2px;">GRM</th>
+              <th style="text-align:center;padding:6px 2px;">VCB</th>
+              <th style="text-align:center;padding:6px 2px;">PRN</th>
+              <th style="text-align:center;padding:6px 4px;">TOT</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${students.map(st => {
+              const fe = feMap[st.id];
+              const fl = fe?.tutor_fluency != null ? Math.round(fe.tutor_fluency) : '—';
+              const gr = fe?.tutor_grammar != null ? Math.round(fe.tutor_grammar) : '—';
+              const lx = fe?.tutor_comprehension != null ? Math.round(fe.tutor_comprehension) : '—';
+              const pr = fe?.tutor_pronunciation != null ? Math.round(fe.tutor_pronunciation) : '—';
+              const hasScore = [fe?.tutor_fluency, fe?.tutor_pronunciation, fe?.tutor_grammar, fe?.tutor_comprehension].some(v => v != null);
+              const tot = hasScore && fe?.tutor_total != null ? Math.round(fe.tutor_total) : '—';
+              const avatar = st.photo_url || DEFAULT_AVATAR_SVG;
+              return `
+                <tr class="fe-table-row" data-student-id="${st.id}" style="cursor:pointer;height:40px;">
+                  <td style="padding:2px 4px;text-align:center;">
+                    <img class="fe-student-avatar" style="width:26px;height:26px;margin:0 auto;display:block;" src="${avatar}" alt="${st.name}" onerror="this.onerror=null;this.src=&quot;${DEFAULT_AVATAR_SVG}&quot;">
+                  </td>
+                  <td style="padding:2px 8px;text-align:left;">
+                    <span class="fe-student-name" style="font-size:12px;font-weight:500;">${renderSmartStudentName(cleanStudentName(st.name), { nickname: st.nickname || '' })}</span>
+                  </td>
+                  <td style="text-align:center;font-size:12px;font-weight:700;color:#cbd5e1;">${fl}</td>
+                  <td style="text-align:center;font-size:12px;font-weight:700;color:#cbd5e1;">${gr}</td>
+                  <td style="text-align:center;font-size:12px;font-weight:700;color:#cbd5e1;">${lx}</td>
+                  <td style="text-align:center;font-size:12px;font-weight:700;color:#cbd5e1;">${pr}</td>
+                  <td style="text-align:center;font-size:12px;font-weight:800;color:#38bdf8;">${tot}</td>
+                </tr>`;
+            }).join('')}
+          </tbody>
+        </table>
+      </div>`;
 
-    body.querySelectorAll('.fe-student-row').forEach(row => {
+    body.querySelectorAll('.fe-table-row').forEach(row => {
       row.addEventListener('click', () => {
         const st = students.find(x => x.id === row.dataset.studentId);
         if (st) renderFinalExamStudentDetail(cls, st, feMap[st.id] || null);
@@ -5115,13 +5165,34 @@ if (typeof document !== 'undefined') {
     }
     getLauncher()?.classList.add('hidden');
     document.getElementById('live-active-arena-card')?.classList.add('hidden');
-    getPanel()?.classList.remove('hidden');
+    const panel = getPanel();
+    if (panel) {
+      panel.classList.remove('hidden');
+      panel.style.display = 'flex';
+      panel.scrollTop = 0;
+    }
     const titleEl = getTitleEl();
     if (titleEl) {
       titleEl.textContent = `${_selectedClass.name} — ${isFinalExamClass(_selectedClass) ? 'FINAL EXAM' : 'EXAM SESSION'}`;
     }
     if (isFinalExamClass(_selectedClass)) {
-      renderFinalExamStudentList(_selectedClass);
+      const body = getBodyEl();
+      if (body) {
+        body.innerHTML = `
+          <div class="exam-cards-grid" style="grid-template-columns:1fr;">
+            <div class="exam-cbt-card is-open" id="btn-enter-final-exam-list" style="cursor:pointer;">
+              <div class="exam-cbt-top">
+                <span class="exam-cbt-code">FINAL EXAM</span>
+                <span class="exam-cbt-badge open">SPEAKING</span>
+              </div>
+              <div class="exam-cbt-name">4-Pillar Speaking Interview (Fluency, Grammar, Lexical, Pronunciation)</div>
+              <button type="button" class="btn-exam-toggle" style="background:rgba(56,189,248,0.16);border-color:#38bdf8;color:#38bdf8;">OPEN STUDENT LIST →</button>
+            </div>
+          </div>`;
+        document.getElementById('btn-enter-final-exam-list')?.addEventListener('click', () => {
+          renderFinalExamStudentList(_selectedClass);
+        });
+      }
     } else {
       renderCbtExamCards(_selectedClass);
     }
@@ -5193,16 +5264,15 @@ if (typeof document !== 'undefined') {
         : `${stepPrefix}${shortSubject}`;
     }
 
-    const activeTutor = (typeof _selectedTutor !== 'undefined' && _selectedTutor)
+    const assignedTutor = (typeof getAssignedTutorForClass === 'function')
+      ? getAssignedTutorForClass(_selectedClass.code || _selectedClass.name)
+      : null;
+    const activeTutor = assignedTutor || ((typeof _selectedTutor !== 'undefined' && _selectedTutor)
       ? _selectedTutor
-      : (typeof _tutorProfile !== 'undefined' ? _tutorProfile : null);
-    const nickEl = document.getElementById('tutor-card-name');
-    const avatarEl = document.getElementById('tutor-avatar-img');
-    const tutLabel = activeTutor?.nickname || activeTutor?.full_name || nickEl?.textContent || 'Tutor';
+      : (typeof _tutorProfile !== 'undefined' ? _tutorProfile : null));
+    const tutLabel = activeTutor?.nickname || activeTutor?.full_name || 'Tutor';
     if (tutNameEl) tutNameEl.textContent = tutLabel;
-    const photoSrc = avatarEl && !avatarEl.classList.contains('hidden') && avatarEl.getAttribute('src')
-      ? avatarEl.getAttribute('src')
-      : (activeTutor?.photo_url || '');
+    const photoSrc = activeTutor?.photo_url || '';
     if (tutImgEl) {
       if (photoSrc) {
         tutImgEl.src = photoSrc;
@@ -5236,7 +5306,7 @@ if (typeof document !== 'undefined') {
       else {
         dockExams?.classList.remove('hidden');
         const examLbl = dockExams?.querySelector('.dock-btn-label');
-        if (examLbl) examLbl.textContent = is3rdSpeakFinal ? 'FINAL' : 'EXAMS';
+        if (examLbl) examLbl.textContent = 'EXAMS';
       }
       syncClassroomHeader(true);
     } else {
@@ -5286,6 +5356,7 @@ if (typeof document !== 'undefined') {
     document.getElementById('live-active-arena-card')?.classList.add('hidden');
     const panel = document.getElementById('exam-session-panel');
     panel?.classList.remove('hidden');
+    if (panel) panel.scrollTop = 0;
     // Directly invoke exam panel renderer (do not depend on hidden/removed #btn-open-exam-session button)
     if (typeof window.__openDeskExamPanel === 'function') {
       window.__openDeskExamPanel();
@@ -5335,4 +5406,26 @@ if (typeof document !== 'undefined') {
       document.getElementById('live-active-arena-card')?.classList.remove('hidden');
     }
   });
+})();
+
+// Sync P/E/S/A counts into #table-attendance-matrix subheader
+(function initAttendanceSubheaderSync() {
+  const pairs = [
+    ['stat-count-p', 'subhdr-count-p'],
+    ['stat-count-e', 'subhdr-count-e'],
+    ['stat-count-s', 'subhdr-count-s'],
+    ['stat-count-a', 'subhdr-count-a']
+  ];
+  const sync = () => {
+    pairs.forEach(([srcId, dstId]) => {
+      const s = document.getElementById(srcId);
+      const d = document.getElementById(dstId);
+      if (s && d && d.textContent !== s.textContent) d.textContent = s.textContent;
+    });
+  };
+  const bar = document.getElementById('attendance-summary-4bar');
+  if (bar && typeof MutationObserver !== 'undefined') {
+    new MutationObserver(sync).observe(bar, { childList: true, subtree: true, characterData: true });
+  }
+  sync();
 })();
