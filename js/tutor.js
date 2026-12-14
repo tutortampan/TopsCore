@@ -3229,43 +3229,43 @@ const STORYTELLING_RUBRIC_DATA = {
 
 const SPEAKING_RUBRIC_DATA = {
   fluency: {
-    name: 'Fluency (Kelancaran Berbicara)',
+    name: 'Fluency & Coherence (25% — Kelancaran & Alur)',
     indicators: [
-      { score: 1, predicate: 'LESS', grade: 'E', color: '#ff0000', text: 'Belum bisa menyampaikan maksud, jeda sangat panjang.' },
-      { score: 2, predicate: 'ENOUGH', grade: 'D', color: '#FF8000', text: 'Sangat lambat dengan jeda panjang, ide masih dapat disampaikan.' },
-      { score: 3, predicate: 'GOOD', grade: 'C', color: '#FFFF00', text: 'Kelancaran sedang, beberapa kali ragu-ragu.' },
-      { score: 4, predicate: 'VERY GOOD', grade: 'B', color: '#70e000', text: 'Lancar dengan sedikit keraguan alami.' },
-      { score: 5, predicate: 'EXCELLENT', grade: '★', color: '#00c000', text: 'Sangat lancar dan alami tanpa keraguan yang berarti.' }
-    ]
-  },
-  pronunciation: {
-    name: 'Pronunciation (Pelafalan)',
-    indicators: [
-      { score: 1, predicate: 'LESS', grade: 'E', color: '#ff0000', text: 'Pengucapan sangat sulit dipahami pendengar.' },
-      { score: 2, predicate: 'ENOUGH', grade: 'D', color: '#FF8000', text: 'Pengucapan sering keliru, butuh konsentrasi ekstra.' },
-      { score: 3, predicate: 'GOOD', grade: 'C', color: '#FFFF00', text: 'Pengucapan cukup jelas dengan aksen/kesalahan minor.' },
-      { score: 4, predicate: 'VERY GOOD', grade: 'B', color: '#70e000', text: 'Pengucapan jelas dan aksen mudah dipahami.' },
-      { score: 5, predicate: 'EXCELLENT', grade: '★', color: '#00c000', text: 'Pengucapan sangat jelas, intonasi tepat dan presisi.' }
+      { score: 1, predicate: 'LESS', grade: 'E', color: '#ff0000', text: 'Belum bisa menyampaikan maksud, jeda sangat panjang, atau butuh banyak pancingan.' },
+      { score: 2, predicate: 'ENOUGH', grade: 'D', color: '#FF8000', text: 'Lambat dengan jeda panjang atau pengulangan, namun ide dasar masih tersampaikan.' },
+      { score: 3, predicate: 'GOOD', grade: 'C', color: '#FFFF00', text: 'Kelancaran cukup baik, sesekali ragu namun mampu merespons pertanyaan secara logis.' },
+      { score: 4, predicate: 'VERY GOOD', grade: 'B', color: '#70e000', text: 'Lancar dan responsif dengan sedikit keraguan alami.' },
+      { score: 5, predicate: 'EXCELLENT', grade: '★', color: '#00c000', text: 'Sangat lancar, alami, runtut, dan responsif tanpa keraguan berarti.' }
     ]
   },
   grammar: {
-    name: 'Grammar (Tata Bahasa)',
+    name: 'Grammar (25% — Tata Bahasa)',
     indicators: [
-      { score: 1, predicate: 'LESS', grade: 'E', color: '#ff0000', text: 'Kesalahan tata bahasa sangat sering, sulit dipahami.' },
-      { score: 2, predicate: 'ENOUGH', grade: 'D', color: '#FF8000', text: 'Kesalahan terlihat, namun makna masih bisa ditangkap.' },
-      { score: 3, predicate: 'GOOD', grade: 'C', color: '#FFFF00', text: 'Kesalahan minor, kalimat dan ide dasar jelas.' },
-      { score: 4, predicate: 'VERY GOOD', grade: 'B', color: '#70e000', text: 'Hampir tanpa kesalahan, variasi kalimat tepat.' },
-      { score: 5, predicate: 'EXCELLENT', grade: '★', color: '#00c000', text: 'Sempurna tanpa kesalahan gramatikal.' }
+      { score: 1, predicate: 'LESS', grade: 'E', color: '#ff0000', text: 'Kesalahan tata bahasa sangat sering sehingga sulit dipahami.' },
+      { score: 2, predicate: 'ENOUGH', grade: 'D', color: '#FF8000', text: 'Kesalahan terlihat jelas, namun makna kalimat masih bisa ditangkap.' },
+      { score: 3, predicate: 'GOOD', grade: 'C', color: '#FFFF00', text: 'Kesalahan minor pada tense/struktur, ide dasar tetap jelas.' },
+      { score: 4, predicate: 'VERY GOOD', grade: 'B', color: '#70e000', text: 'Struktur kalimat baik, variasi tepat, hampir tanpa kesalahan berarti.' },
+      { score: 5, predicate: 'EXCELLENT', grade: '★', color: '#00c000', text: 'Sangat akurat dengan variasi struktur kalimat yang rapi.' }
     ]
   },
-  comprehension: {
-    name: 'Comprehension (Daya Tangkap Tanya-Jawab)',
+  vocabulary: {
+    name: 'Vocabulary (25% — Kosakata)',
     indicators: [
-      { score: 1, predicate: 'LESS', grade: 'E', color: '#ff0000', text: 'Kesulitan memahami atau merespons pertanyaan.' },
-      { score: 2, predicate: 'ENOUGH', grade: 'D', color: '#FF8000', text: 'Pemahaman dasar, perlu pengulangan berkali-kali.' },
-      { score: 3, predicate: 'GOOD', grade: 'C', color: '#FFFF00', text: 'Memahami ide umum, sedikit detail terlewat.' },
-      { score: 4, predicate: 'VERY GOOD', grade: 'B', color: '#70e000', text: 'Memahami sebagian besar detail dan merespons tepat.' },
-      { score: 5, predicate: 'EXCELLENT', grade: '★', color: '#00c000', text: 'Pemahaman penuh dan respons cepat serta akurat.' }
+      { score: 1, predicate: 'LESS', grade: 'E', color: '#ff0000', text: 'Kosakata sangat terbatas atau sering beralih ke Bahasa Indonesia.' },
+      { score: 2, predicate: 'ENOUGH', grade: 'D', color: '#FF8000', text: 'Kosakata dasar berulang-ulang dan sesekali terselip Bahasa Indonesia.' },
+      { score: 3, predicate: 'GOOD', grade: 'C', color: '#FFFF00', text: 'Kosakata sehari-hari memadai untuk menyampaikan topik dengan jelas.' },
+      { score: 4, predicate: 'VERY GOOD', grade: 'B', color: '#70e000', text: 'Pilihan kata tepat, variatif, dan sesuai konteks percakapan.' },
+      { score: 5, predicate: 'EXCELLENT', grade: '★', color: '#00c000', text: 'Kosakata kaya, presisi, dan alami dalam berbagai topik.' }
+    ]
+  },
+  pronunciation: {
+    name: 'Pronunciation (25% — Pelafalan & Intonasi)',
+    indicators: [
+      { score: 1, predicate: 'LESS', grade: 'E', color: '#ff0000', text: 'Pengucapan sangat sulit dipahami pendengar.' },
+      { score: 2, predicate: 'ENOUGH', grade: 'D', color: '#FF8000', text: 'Pengucapan sering keliru, butuh konsentrasi ekstra untuk memahami.' },
+      { score: 3, predicate: 'GOOD', grade: 'C', color: '#FFFF00', text: 'Pengucapan cukup jelas dan dapat dipahami meski ada aksen lokal.' },
+      { score: 4, predicate: 'VERY GOOD', grade: 'B', color: '#70e000', text: 'Pengucapan jelas, artikulasi baik, dan mudah dipahami.' },
+      { score: 5, predicate: 'EXCELLENT', grade: '★', color: '#00c000', text: 'Pengucapan sangat jelas, intonasi tepat dan presisi.' }
     ]
   }
 };
