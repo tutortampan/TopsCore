@@ -4976,15 +4976,34 @@ if (typeof document !== 'undefined') {
     });
   }
 
+  function parseFinalExamReportNotes(raw) {
+    const out = { fl: '', gr: '', lx: '', pr: '', summary: '' };
+    const text = String(raw || '').trim();
+    if (!text) return out;
+    const matchLine = (label) => {
+      const m = text.match(new RegExp(`[•\\-*]?\\s*${label}[^:\\n]*:\\s*(.+)`, 'i'));
+      return m ? m[1].trim() : '';
+    };
+    out.fl = matchLine('Fluency');
+    out.gr = matchLine('Grammar');
+    out.lx = matchLine('(?:Vocabulary|Lexical)');
+    out.pr = matchLine('Pronunciation');
+    const sumM = text.match(/Summary\s*:\s*([\s\S]+)$/i);
+    out.summary = sumM ? sumM[1].trim() : '';
+    return out;
+  }
+
   function renderFinalExamStudentDetail(cls, st, fe) {
     const body = getBodyEl();
     if (!body) return;
     _feBlob = null;
     _feSeconds = 0;
     let _feLatestReport = fe?.notes || '';
+    const parsedNotes = parseFinalExamReportNotes(_feLatestReport);
     const DEFAULT_AVATAR_SVG = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'><rect width='40' height='40' rx='20' fill='%231e293b'/><circle cx='20' cy='15' r='7' fill='%2364748b'/><path d='M8 34c2-6 7-9 12-9s10 3 12 9' fill='%2364748b'/></svg>";
     const avatar = st.photo_url || DEFAULT_AVATAR_SVG;
-    const defaultHint = 'Rekam sesi interview (Main Examiner + Siswa). Setelah selesai, klik Stop untuk menganalisis &amp; mengisi nilai 4 pilar.';
+    const defaultHint = 'Rekam sesi interview (Main Examiner + Siswa), lalu klik Stop untuk mengisi nilai &amp; keterangan 4 pilar.';
+    const initTotal = (Number(fe?.tutor_fluency || 0) + Number(fe?.tutor_grammar || 0) + Number(fe?.tutor_comprehension || 0) + Number(fe?.tutor_pronunciation || 0));
 
     body.innerHTML = `
       <div class="fe-detail-card">
@@ -5003,27 +5022,59 @@ if (typeof document !== 'undefined') {
           <button type="button" class="btn-exam-back hidden" id="btn-fe-download">⬇ AUDIO</button>
         </div>
 
-        <div class="fe-pillars-grid">
-          <div class="fe-pillar-box">
-            <span class="fe-pillar-lbl">Fluency &amp; Coherence</span>
-            <input type="number" class="fe-pillar-input" id="fe-inp-fl" min="0" max="25" value="${fe?.tutor_fluency ?? ''}" placeholder="15-25">
-          </div>
-          <div class="fe-pillar-box">
-            <span class="fe-pillar-lbl">Grammatical Accuracy</span>
-            <input type="number" class="fe-pillar-input" id="fe-inp-gr" min="0" max="25" value="${fe?.tutor_grammar ?? ''}" placeholder="15-25">
-          </div>
-          <div class="fe-pillar-box">
-            <span class="fe-pillar-lbl">Lexical Resource</span>
-            <input type="number" class="fe-pillar-input" id="fe-inp-lx" min="0" max="25" value="${fe?.tutor_comprehension ?? ''}" placeholder="15-25">
-          </div>
-          <div class="fe-pillar-box">
-            <span class="fe-pillar-lbl">Pronunciation</span>
-            <input type="number" class="fe-pillar-input" id="fe-inp-pr" min="0" max="25" value="${fe?.tutor_pronunciation ?? ''}" placeholder="15-25">
-          </div>
-        </div>
-
-        <div class="fe-analysis-box" id="fe-analysis-box" style="white-space:pre-line;">
-          ${_feLatestReport ? escapeHtml(_feLatestReport) : defaultHint}
+        <div style="overflow-x:auto;border:1px solid rgba(148,163,184,0.18);border-radius:10px;background:rgba(15,23,42,0.55);">
+          <table class="attendance-4col-table" style="width:100%;border-collapse:collapse;font-size:12px;">
+            <thead>
+              <tr style="background:rgba(30,41,59,0.85);">
+                <th style="text-align:left;padding:8px 8px;width:88px;font-size:10px;color:#94a3b8;letter-spacing:0.04em;">PILLAR</th>
+                <th style="text-align:center;padding:8px 4px;width:72px;font-size:10px;color:#94a3b8;letter-spacing:0.04em;">SCORE</th>
+                <th style="text-align:left;padding:8px 8px;font-size:10px;color:#94a3b8;letter-spacing:0.04em;">NOTES</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr style="border-top:1px solid rgba(148,163,184,0.12);">
+                <td style="padding:8px;font-weight:700;color:#e2e8f0;vertical-align:top;">Fluency</td>
+                <td style="padding:6px 4px;text-align:center;vertical-align:top;white-space:nowrap;">
+                  <input type="number" class="fe-pillar-input" id="fe-inp-fl" min="0" max="25" value="${fe?.tutor_fluency ?? ''}" placeholder="0" style="width:40px;padding:3px 2px;font-size:13px;text-align:center;display:inline-block;">
+                  <span style="font-size:10px;color:#64748b;">/25</span>
+                </td>
+                <td id="fe-fb-fl" style="padding:8px;color:#cbd5e1;line-height:1.4;font-size:11px;vertical-align:top;">${parsedNotes.fl ? escapeHtml(parsedNotes.fl) : '—'}</td>
+              </tr>
+              <tr style="border-top:1px solid rgba(148,163,184,0.12);">
+                <td style="padding:8px;font-weight:700;color:#e2e8f0;vertical-align:top;">Grammar</td>
+                <td style="padding:6px 4px;text-align:center;vertical-align:top;white-space:nowrap;">
+                  <input type="number" class="fe-pillar-input" id="fe-inp-gr" min="0" max="25" value="${fe?.tutor_grammar ?? ''}" placeholder="0" style="width:40px;padding:3px 2px;font-size:13px;text-align:center;display:inline-block;">
+                  <span style="font-size:10px;color:#64748b;">/25</span>
+                </td>
+                <td id="fe-fb-gr" style="padding:8px;color:#cbd5e1;line-height:1.4;font-size:11px;vertical-align:top;">${parsedNotes.gr ? escapeHtml(parsedNotes.gr) : '—'}</td>
+              </tr>
+              <tr style="border-top:1px solid rgba(148,163,184,0.12);">
+                <td style="padding:8px;font-weight:700;color:#e2e8f0;vertical-align:top;">Vocabulary</td>
+                <td style="padding:6px 4px;text-align:center;vertical-align:top;white-space:nowrap;">
+                  <input type="number" class="fe-pillar-input" id="fe-inp-lx" min="0" max="25" value="${fe?.tutor_comprehension ?? ''}" placeholder="0" style="width:40px;padding:3px 2px;font-size:13px;text-align:center;display:inline-block;">
+                  <span style="font-size:10px;color:#64748b;">/25</span>
+                </td>
+                <td id="fe-fb-lx" style="padding:8px;color:#cbd5e1;line-height:1.4;font-size:11px;vertical-align:top;">${parsedNotes.lx ? escapeHtml(parsedNotes.lx) : '—'}</td>
+              </tr>
+              <tr style="border-top:1px solid rgba(148,163,184,0.12);">
+                <td style="padding:8px;font-weight:700;color:#e2e8f0;vertical-align:top;">Pronunciation</td>
+                <td style="padding:6px 4px;text-align:center;vertical-align:top;white-space:nowrap;">
+                  <input type="number" class="fe-pillar-input" id="fe-inp-pr" min="0" max="25" value="${fe?.tutor_pronunciation ?? ''}" placeholder="0" style="width:40px;padding:3px 2px;font-size:13px;text-align:center;display:inline-block;">
+                  <span style="font-size:10px;color:#64748b;">/25</span>
+                </td>
+                <td id="fe-fb-pr" style="padding:8px;color:#cbd5e1;line-height:1.4;font-size:11px;vertical-align:top;">${parsedNotes.pr ? escapeHtml(parsedNotes.pr) : '—'}</td>
+              </tr>
+            </tbody>
+            <tfoot>
+              <tr style="border-top:1px solid rgba(56,189,248,0.28);background:rgba(30,41,59,0.6);">
+                <td style="padding:8px;font-weight:800;color:#38bdf8;vertical-align:top;">TOTAL</td>
+                <td style="padding:8px 4px;text-align:center;font-weight:800;color:#38bdf8;vertical-align:top;white-space:nowrap;">
+                  <span id="fe-total-score">${initTotal}</span><span style="font-size:10px;color:#94a3b8;">/100</span>
+                </td>
+                <td id="fe-analysis-box" style="padding:8px;color:#e2e8f0;line-height:1.4;font-size:11px;vertical-align:top;">${parsedNotes.summary ? escapeHtml(parsedNotes.summary) : (_feLatestReport ? escapeHtml(_feLatestReport) : defaultHint)}</td>
+              </tr>
+            </tfoot>
+          </table>
         </div>
 
         <div class="fe-actions-row">
@@ -5044,6 +5095,16 @@ if (typeof document !== 'undefined') {
     const retryBtn = document.getElementById('btn-fe-retry');
     const dlBtn = document.getElementById('btn-fe-download');
     const analysisBox = document.getElementById('fe-analysis-box');
+    const totalEl = document.getElementById('fe-total-score');
+    const updateFeTotal = () => {
+      if (!totalEl) return;
+      const sum = ['fe-inp-fl', 'fe-inp-gr', 'fe-inp-lx', 'fe-inp-pr']
+        .reduce((acc, id) => acc + Number(document.getElementById(id)?.value || 0), 0);
+      totalEl.textContent = String(sum);
+    };
+    ['fe-inp-fl', 'fe-inp-gr', 'fe-inp-lx', 'fe-inp-pr'].forEach(id => {
+      document.getElementById(id)?.addEventListener('input', updateFeTotal);
+    });
 
     async function saveFinalExamRecord(fl, gr, lx, pr, reportText) {
       const sb = await getSupabase();
@@ -5104,20 +5165,30 @@ if (typeof document !== 'undefined') {
         if (lx != null) document.getElementById('fe-inp-lx').value = lx;
         if (pr != null) document.getElementById('fe-inp-pr').value = pr;
         const pillars = data?.data?.pillars || {};
+        const fbFl = pillars.fluency_coherence?.feedback || '';
+        const fbGr = pillars.grammar?.feedback || '';
+        const fbLx = pillars.vocabulary?.feedback || '';
+        const fbPr = pillars.pronunciation?.feedback || '';
+        const summaryTxt = data?.feedback || data?.data?.feedback || '';
+        if (document.getElementById('fe-fb-fl')) document.getElementById('fe-fb-fl').textContent = fbFl || '—';
+        if (document.getElementById('fe-fb-gr')) document.getElementById('fe-fb-gr').textContent = fbGr || '—';
+        if (document.getElementById('fe-fb-lx')) document.getElementById('fe-fb-lx').textContent = fbLx || '—';
+        if (document.getElementById('fe-fb-pr')) document.getElementById('fe-fb-pr').textContent = fbPr || '—';
+        updateFeTotal();
         const lines = [
           `FINAL EXAM REPORT — ${st.name}`,
           `Total Score: ${(Number(fl || 0) + Number(gr || 0) + Number(lx || 0) + Number(pr || 0))}/100`,
           '',
-          `• Fluency (${fl ?? 0}/25): ${pillars.fluency_coherence?.feedback || ''}`,
-          `• Grammar (${gr ?? 0}/25): ${pillars.grammar?.feedback || ''}`,
-          `• Vocabulary (${lx ?? 0}/25): ${pillars.vocabulary?.feedback || ''}`,
-          `• Pronunciation (${pr ?? 0}/25): ${pillars.pronunciation?.feedback || ''}`,
+          `• Fluency (${fl ?? 0}/25): ${fbFl}`,
+          `• Grammar (${gr ?? 0}/25): ${fbGr}`,
+          `• Vocabulary (${lx ?? 0}/25): ${fbLx}`,
+          `• Pronunciation (${pr ?? 0}/25): ${fbPr}`,
           '',
-          `Summary: ${data?.feedback || data?.data?.feedback || ''}`
+          `Summary: ${summaryTxt}`
         ].filter(Boolean);
         _feLatestReport = lines.join('\n').trim();
         if (analysisBox) {
-          analysisBox.textContent = _feLatestReport;
+          analysisBox.textContent = summaryTxt || _feLatestReport;
         }
         try {
           await saveFinalExamRecord(fl, gr, lx, pr, _feLatestReport);
