@@ -544,23 +544,43 @@ Return strict JSON:
         });
       }
 
+      const FINAL_EXAM_SCHEMA = {
+        type: 'OBJECT',
+        properties: {
+          examiner_turns_ignored: { type: 'INTEGER' },
+          student_only_transcript: { type: 'STRING' },
+          ...FOUR_PILLAR_SCHEMA.properties,
+        },
+        required: [
+          'examiner_turns_ignored',
+          'student_only_transcript',
+          ...FOUR_PILLAR_SCHEMA.required,
+        ],
+      };
+
       const prompt = `You are a supportive, encouraging English Speaking examiner grading a **Beginner / Pre-Intermediate (CEFR A2–B1) Indonesian EFL Camp 3rd-Step** Final Exam interview recording.
 Target Student: ${studentName}
 
-CRITICAL SPEAKER SEPARATION RULE:
-The audio contains a live interview between an Examiner/Tutor (asking questions) and the Student (${studentName}, answering).
-Ignore the Examiner/Tutor's speech completely — evaluate ONLY the Student's (${studentName}) spoken English performance.
+STRICT 3-STEP SPEAKER DIARIZATION & ISOLATION (MANDATORY):
+The audio contains a live interview between TWO speakers:
+- **Examiner / Tutor**: asks interview questions, gives prompts, says "okay / good / next", or clarifies questions.
+- **Student (${studentName})**: answers the questions about themselves, their background, hobbies, studies, or opinions.
 
-CALIBRATION FOR BEGINNER EFL LEARNERS (VERY IMPORTANT):
+You MUST perform these 3 steps in order:
+1. **Step 1 (Diarize)**: Separate the Examiner/Tutor's voice from ${studentName}'s voice acoustically and contextually. Count how many Examiner/Tutor turns you excluded (\`examiner_turns_ignored\`).
+2. **Step 2 (Isolate Student Speech)**: In \`student_only_transcript\`, write a verbatim summary/transcript of **ONLY ${studentName}'s spoken answers** (DO NOT include the Examiner's questions, prompts, or fluent English).
+3. **Step 3 (Score ONLY Student)**: Grade **strictly and exclusively** on ${studentName}'s own voice segments and \`student_only_transcript\`. NEVER let the Examiner's fluency, pronunciation, grammar, or vocabulary inflate or influence ${studentName}'s score.
+
+CALIBRATION FOR BEGINNER EFL LEARNERS:
 - Do NOT grade like a strict IELTS C1/C2 native-speaker test. These are beginner learners finishing a 3-month English camp.
-- Reward communicative effort, willingness to speak, intelligibility, and basic sentence control. Minor L1 Indonesian accent, occasional tense slips, or brief thinking pauses are normal at this level and should NOT be heavily penalized if the message is clear.
+- Reward communicative effort, willingness to speak, intelligibility, and basic sentence control. Minor L1 Indonesian accent, occasional tense slips, or brief thinking pauses are normal at this level.
 - Calibration guide (0–100 per pillar, which maps to 0–25):
   • 84–100 (21–25/25): Confident beginner/pre-intermediate communication, answers clearly with good effort and understandable flow even with minor grammar/accent slips.
   • 68–83 (17–20/25): Solid beginner effort, communicates main ideas understandably despite pauses or basic grammar errors.
   • 52–67 (13–16/25): Hesitant or very short responses, frequent communication breakdowns.
   • 0–51 (0–12/25): Minimal or unintelligible response.
 
-Score ONLY the student on a 0–100 scale across the 4 EQUAL-WEIGHT (25% each) pillars:
+Score ONLY ${studentName} on a 0–100 scale across the 4 EQUAL-WEIGHT (25% each) pillars:
 1. fluency_coherence (25%): Willingness to speak, conversational flow, and ability to answer questions logically.
 2. grammar (25%): Basic sentence control, tense awareness, and comprehensibility of structure.
 3. vocabulary (25%): Everyday vocabulary range and ability to express personal ideas/experiences.
@@ -568,25 +588,14 @@ Score ONLY the student on a 0–100 scale across the 4 EQUAL-WEIGHT (25% each) p
 
 Write constructive, encouraging feedback suitable to show directly to the student.
 
-Return strict JSON:
-{
-  "fluency_coherence": <0-100>,
-  "grammar": <0-100>,
-  "vocabulary": <0-100>,
-  "pronunciation": <0-100>,
-  "feedback_fluency_coherence": "<1-2 encouraging sentences>",
-  "feedback_grammar": "<1-2 encouraging sentences>",
-  "feedback_vocabulary": "<1-2 encouraging sentences>",
-  "feedback_pronunciation": "<1-2 encouraging sentences>",
-  "summary": "<2-3 encouraging sentences overall feedback for the student>"
-}`;
+Return strict JSON matching the schema.`;
 
       const ai = await callGemini(apiKey, prompt, audioBase64, audioMime, 0.2, [
         'fluency_coherence',
         'grammar',
         'vocabulary',
         'pronunciation',
-      ], FOUR_PILLAR_SCHEMA);
+      ], FINAL_EXAM_SCHEMA);
       const result = buildFourPillarResponse(
         ai.fluency_coherence,
         ai.grammar,
@@ -599,7 +608,11 @@ Return strict JSON:
           pronunciation: ai.feedback_pronunciation,
           summary: ai.summary,
         },
-        { audio_evaluated: true }
+        {
+          audio_evaluated: true,
+          examiner_turns_ignored: Number(ai.examiner_turns_ignored || 0),
+          student_only_transcript: String(ai.student_only_transcript || '').trim(),
+        }
       );
 
       // Final Exam rubric stores 0–25 per pillar (total 0–100)
