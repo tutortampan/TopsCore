@@ -780,6 +780,12 @@ function doPost(e) {
         return jsonResponse_(handleCleanupLegacy_());
       case 'renameHierarchyFolders':
         return jsonResponse_(handleRenameHierarchyFolders_());
+      case 'renameLegacyPhotos':
+        return jsonResponse_(handleRenameLegacyPhotos_());
+      case 'auditPhotoNames':
+        return jsonResponse_(handleAuditPhotoNames_());
+      case 'normalizeAllPhotos':
+        return jsonResponse_(handleNormalizeAllPhotos_(body || {}));
       case 'upsertAttendance':
         return jsonResponse_(handleUpsertAttendance_(body));
       case 'getAttendance':
@@ -996,22 +1002,39 @@ function handleUploadPhoto_(body) {
   const batchClean = clean(body.batch);
   const nisClean = clean(body.nis);
   const nameClean = clean(body.studentName);
-  const nameParts = [inst, progClean, batchClean];
-  if (nisClean) nameParts.push(nisClean);
-  nameParts.push(nameClean);
-  const baseName = nameParts.filter(Boolean).join('_');
-  const legacyBaseName = `${inst} ${progClean} ${batchClean} - ${nameClean}`;
+  const prefix = [inst, progClean, batchClean].filter(Boolean).join(' ');
+  const baseParts = [prefix];
+  if (nisClean) baseParts.push(nisClean);
+  if (nameClean) baseParts.push(nameClean);
+  const baseName = baseParts.filter(Boolean).join(' - ');
   const ext = 'jpg';
   const fileName = `${baseName}.${ext}`;
-  const legacyFileName = `${legacyBaseName}.${ext}`;
+
+  // Match legacy underscore, no-NIS, and em-dash / en-dash filenames so overwrite archives them cleanly
+  const legacyCandidates = [
+    [inst, progClean, batchClean, nisClean, nameClean].filter(Boolean).join('_'),
+    `${prefix} - ${nameClean}`,
+    `${prefix} \u2014 ${nameClean}`,
+    `${prefix} \u2013 ${nameClean}`
+  ];
+  if (nisClean) {
+    legacyCandidates.push(
+      `${prefix} \u2014 ${nisClean} \u2014 ${nameClean}`,
+      `${prefix} \u2013 ${nisClean} \u2013 ${nameClean}`
+    );
+  }
+  const legacyFileNames = Array.from(new Set(
+    legacyCandidates.filter(Boolean).map(n => `${n}.${ext}`).filter(n => n !== fileName)
+  ));
 
   const existingFiles = photosFolder.getFilesByName(fileName);
-  const legacyFiles = legacyFileName !== fileName ? photosFolder.getFilesByName(legacyFileName) : null;
-  const hasAnyExisting = existingFiles.hasNext() || (legacyFiles && legacyFiles.hasNext());
+  const legacyIterators = legacyFileNames.map(n => photosFolder.getFilesByName(n));
+  const hasAnyExisting = existingFiles.hasNext() || legacyIterators.some(it => it.hasNext());
 
   if (hasAnyExisting) {
     if (!body.overwrite) {
-      const existing = existingFiles.hasNext() ? existingFiles.next() : legacyFiles.next();
+      const firstIt = existingFiles.hasNext() ? existingFiles : legacyIterators.find(it => it.hasNext());
+      const existing = firstIt.next();
       return {
         ok: true,
         fileId: existing.getId(),
@@ -1073,7 +1096,7 @@ function handleUploadPhoto_(body) {
       }
     };
     archiveFileList(existingFiles);
-    archiveFileList(legacyFiles);
+    legacyIterators.forEach(archiveFileList);
   }
 
   const rawB64 = String(body.base64 || '').replace(/^data:image\/\w+;base64,/, '');
@@ -1119,6 +1142,457 @@ function handleReorganizePhotos_(moves) {
     }
   });
   return { ok: true, moved, errors };
+}
+
+/**
+ * Normalizes existing Drive photo filenames that still use underscores (_) or em/en-dashes (— / –)
+ * into "<Inst> <Program> <Batch> - <NIS> - <Student Name>.<ext>" (or without NIS if absent),
+ * preserving Google Drive file IDs so photo_url in Supabase remains valid.
+ */
+function handleRenameLegacyPhotos_() {
+  const root = getRootFolder_();
+  const renamed = [];
+  const normalizeFileName = (rawName, batchPrefix) => {
+    const dotIdx = rawName.lastIndexOf('.');
+    const stem = dotIdx > 0 ? rawName.slice(0, dotIdx) : rawName;
+    const ext = dotIdx > 0 ? rawName.slice(dotIdx) : '.jpg';
+
+    // Preserve trailing archive index " - 1" if present
+    const archMatch = stem.match(/^(.*?)\s*[-\u2013\u2014]\s*(\d+)$/);
+    const core = archMatch ? archMatch[1].trim() : stem.trim();
+    const suffix = archMatch ? ` - ${archMatch[2]}` : '';
+
+    // Normalize em-dash / en-dash to ASCII hyphen
+    let nextCore = core.replace(/\s*[\u2013\u2014]\s*/g, ' - ');
+
+    // Convert underscore-delimited names: Inst_Program_Batch_[NIS_]StudentName
+    if (nextCore.indexOf('_') !== -1) {
+      const parts = nextCore.split('_').map(p => p.trim()).filter(Boolean);
+      if (parts.length >= 4) {
+        const prefix = parts.slice(0, 3).join(' ');
+        const rest = parts.slice(3);
+        nextCore = [prefix].concat(rest).join(' - ');
+      } else if (parts.length >= 2 && batchPrefix) {
+        nextCore = [batchPrefix].concat(parts).join(' - ');
+      } else {
+        nextCore = parts.join(' - ');
+      }
+    }
+
+    const candidate = `${nextCore}${suffix}${ext}`;
+    return candidate !== rawName ? candidate : null;
+  };
+
+  ['CEC', 'TOP'].forEach(instCode => {
+    const instFolder = findSubfolder_(root, instCode);
+    if (!instFolder) return;
+    const progIt = instFolder.getFolders();
+    while (progIt.hasNext()) {
+      const pf = progIt.next();
+      const batchIt = pf.getFolders();
+      while (batchIt.hasNext()) {
+        const bf = batchIt.next();
+        const batchPrefix = bf.getName();
+        const photosFolder = findSubfolder_(bf, `${batchPrefix} Photos`) || findSubfolder_(bf, 'Photos');
+        if (!photosFolder) continue;
+
+        const renamedActiveById = {};
+        const processFolder = (folder, isArchive) => {
+          const filesIt = folder.getFiles();
+          while (filesIt.hasNext()) {
+            const f = filesIt.next();
+            const oldName = f.getName();
+            const newName = normalizeFileName(oldName, batchPrefix);
+            if (newName) {
+              f.setName(newName);
+              if (!isArchive) renamedActiveById[f.getId()] = newName;
+              renamed.push({ fileId: f.getId(), from: oldName, to: newName });
+            }
+          }
+        };
+
+        processFolder(photosFolder, false);
+        const oldFolder = findSubfolder_(photosFolder, `${photosFolder.getName()} old`)
+          || findSubfolder_(photosFolder, `${photosFolder.getName()}-old`);
+        if (oldFolder) processFolder(oldFolder, true);
+
+        // Sync updated photo_filename into the batch's Students sheet (matching by Drive fileId or normalizing legacy filename)
+        try {
+          const def = getBatchTabDefinitions(instCode === 'CEC').find(d => d.name === 'Students');
+          const urlIdx = def ? def.keys.indexOf('photo_url') : -1;
+          const fnameIdx = def ? def.keys.indexOf('photo_filename') : -1;
+          if (urlIdx >= 0 && fnameIdx >= 0) {
+            const ssFiles = bf.getFilesByType(MimeType.GOOGLE_SHEETS);
+            while (ssFiles.hasNext()) {
+              const ss = SpreadsheetApp.openById(ssFiles.next().getId());
+              const stuSheet = ss.getSheetByName('Students');
+              if (!stuSheet || stuSheet.getLastRow() < 3) continue;
+              const data = stuSheet.getDataRange().getValues();
+              for (let r = 2; r < data.length; r++) {
+                const urlVal = String(data[r][urlIdx] || '');
+                const idMatch = urlVal.match(/\/d\/([a-zA-Z0-9_-]+)/);
+                const fid = idMatch ? idMatch[1] : '';
+                const curFname = String(data[r][fnameIdx] || '').trim();
+                const targetFname = (fid && renamedActiveById[fid])
+                  || (curFname ? normalizeFileName(curFname, batchPrefix) : null);
+                if (targetFname && targetFname !== curFname) {
+                  stuSheet.getRange(r + 1, fnameIdx + 1).setValue(targetFname);
+                }
+              }
+            }
+          }
+        } catch (sheetErr) {
+          // Non-fatal: Drive files were already renamed cleanly
+        }
+      }
+    }
+  });
+
+  return { ok: true, count: renamed.length, renamed };
+}
+
+function renameLegacyPhotos() {
+  return handleRenameLegacyPhotos_();
+}
+
+function handleAuditPhotoNames_() {
+  const root = getRootFolder_();
+  const report = {
+    ok: true,
+    totalActivePhotos: 0,
+    totalArchivedPhotos: 0,
+    withNisCount: 0,
+    withoutNisCount: 0,
+    strayImagesOutsidePhotosFolder: [],
+    strayArchiveInActive: [],
+    duplicateNamesInPhotos: [],
+    doubleSpacesOrTrailingSpace: [],
+    nonJpgExtensions: [],
+    archiveAnomalies: [],
+    activeAnomalies: [],
+    sheetMismatches: [],
+    sheetEmptyFilenameWithUrl: []
+  };
+
+  const scanStrayImages = (folder, pathLabel) => {
+    const it = folder.getFiles();
+    while (it.hasNext()) {
+      const f = it.next();
+      const n = f.getName();
+      if (/\.(jpg|jpeg|png|webp|gif)$/i.test(n)) {
+        report.strayImagesOutsidePhotosFolder.push(`${pathLabel}/${n}`);
+      }
+    }
+  };
+
+  scanStrayImages(root, 'ROOT');
+
+  ['CEC', 'TOP'].forEach(instCode => {
+    const instFolder = findSubfolder_(root, instCode);
+    if (!instFolder) return;
+    scanStrayImages(instFolder, instCode);
+
+    const def = getBatchTabDefinitions(instCode === 'CEC').find(d => d.name === 'Students');
+    const nisIdx = def ? def.keys.indexOf('nis') : -1;
+    const nameIdx = def ? def.keys.indexOf('name') : -1;
+    const urlIdx = def ? def.keys.indexOf('photo_url') : -1;
+    const fnameIdx = def ? def.keys.indexOf('photo_filename') : -1;
+
+    const progIt = instFolder.getFolders();
+    while (progIt.hasNext()) {
+      const pf = progIt.next();
+      scanStrayImages(pf, `${instCode}/${pf.getName()}`);
+      const batchIt = pf.getFolders();
+      while (batchIt.hasNext()) {
+        const bf = batchIt.next();
+        const batchPrefix = bf.getName();
+        scanStrayImages(bf, batchPrefix);
+
+        const photosFolder = findSubfolder_(bf, `${batchPrefix} Photos`) || findSubfolder_(bf, 'Photos');
+        if (!photosFolder) continue;
+
+        const driveActiveById = {};
+        const seenNames = {};
+        const fIt = photosFolder.getFiles();
+        while (fIt.hasNext()) {
+          const f = fIt.next();
+          const n = f.getName();
+          report.totalActivePhotos++;
+          driveActiveById[f.getId()] = n;
+
+          const normKey = n.toLowerCase();
+          if (seenNames[normKey]) {
+            report.duplicateNamesInPhotos.push(`${batchPrefix}/${n}`);
+          }
+          seenNames[normKey] = true;
+
+          if (/\s{2,}|\s+\./.test(n)) {
+            report.doubleSpacesOrTrailingSpace.push(`${batchPrefix}/${n}`);
+          }
+          if (!/\.jpg$/i.test(n)) {
+            report.nonJpgExtensions.push(`${batchPrefix}/${n}`);
+          }
+          if (/[_\u2013\u2014]/.test(n) || !n.startsWith(batchPrefix + ' - ')) {
+            report.activeAnomalies.push(`${batchPrefix}/${n}`);
+          }
+          if (/^.+ - \d+\.(?:jpg|jpeg|png|webp)$/i.test(n)) {
+            report.strayArchiveInActive.push(`${batchPrefix}/${n}`);
+          }
+          const afterPrefix = n.startsWith(batchPrefix + ' - ') ? n.slice(batchPrefix.length + 3) : n;
+          if (afterPrefix.indexOf(' - ') !== -1) {
+            report.withNisCount++;
+          } else {
+            report.withoutNisCount++;
+          }
+        }
+
+        const oldFolder = findSubfolder_(photosFolder, `${photosFolder.getName()} old`)
+          || findSubfolder_(photosFolder, `${photosFolder.getName()}-old`);
+        if (oldFolder) {
+          const oIt = oldFolder.getFiles();
+          while (oIt.hasNext()) {
+            const f = oIt.next();
+            const n = f.getName();
+            report.totalArchivedPhotos++;
+            if (/[_\u2013\u2014]/.test(n) || !n.startsWith(batchPrefix + ' - ')) {
+              report.archiveAnomalies.push(`${batchPrefix}/old/${n}`);
+            }
+          }
+        }
+
+        try {
+          const ssFiles = bf.getFilesByType(MimeType.GOOGLE_SHEETS);
+          while (ssFiles.hasNext()) {
+            const ss = SpreadsheetApp.openById(ssFiles.next().getId());
+            const stuSheet = ss.getSheetByName('Students');
+            if (!stuSheet || stuSheet.getLastRow() < 3) continue;
+            const data = stuSheet.getDataRange().getValues();
+            for (let r = 2; r < data.length; r++) {
+              const nisVal = nisIdx >= 0 ? String(data[r][nisIdx] || '').trim() : '';
+              const stuName = nameIdx >= 0 ? String(data[r][nameIdx] || '').trim() : '';
+              const urlVal = urlIdx >= 0 ? String(data[r][urlIdx] || '') : '';
+              const curFname = fnameIdx >= 0 ? String(data[r][fnameIdx] || '').trim() : '';
+              const idMatch = urlVal.match(/\/d\/([a-zA-Z0-9_-]+)/);
+              const fid = idMatch ? idMatch[1] : '';
+              const driveName = fid ? (driveActiveById[fid] || '') : '';
+              if (fid && !curFname) {
+                report.sheetEmptyFilenameWithUrl.push({ batch: batchPrefix, name: stuName, nis: nisVal, driveFname: driveName });
+              }
+              if (curFname && (/[_\u2013\u2014]/.test(curFname) || (driveName && curFname !== driveName))) {
+                report.sheetMismatches.push({ batch: batchPrefix, name: stuName, nis: nisVal, sheetFname: curFname, driveFname: driveName });
+              }
+            }
+          }
+        } catch (e) {}
+      }
+    }
+  });
+  return report;
+}
+
+/**
+ * Full normalization across ALL TOP & CEC batches:
+ * 1. Ensures every active student photo_url file in Photos is named "<Inst> <Program> <Batch> - [<NIS> - ]<Student Name>.<ext>"
+ *    (stripping any stray " - 1" suffix if that fileId is the student's active photo_url).
+ * 2. Moves any non-active archive files (" - 1", " - 2", ...) out of active Photos into "<PhotosFolder> old".
+ * 3. Syncs Students sheet photo_filename to match Drive exactly.
+ */
+function handleNormalizeAllPhotos_(body) {
+  const root = getRootFolder_();
+  const clean = s => String(s || '').replace(/[\\/:*?"<>|]/g, '').trim();
+  const summary = {
+    ok: true,
+    renamedActive: 0,
+    movedToOld: 0,
+    dedupedToOld: 0,
+    sheetUpdated: 0,
+    details: []
+  };
+
+  // Optional authoritative Supabase map: { fileId, nis, name, batchPrefix }
+  const sbByFileId = {};
+  const sbByBatchAndName = {};
+  if (body && Array.isArray(body.students)) {
+    body.students.forEach(s => {
+      const fid = clean(s.fileId);
+      const nis = clean(s.nis);
+      const name = clean(s.name);
+      const bp = clean(s.batchPrefix);
+      if (fid) sbByFileId[fid] = { nis, name, batchPrefix: bp };
+      if (bp && name) sbByBatchAndName[`${bp.toLowerCase()}::${name.toLowerCase()}`] = { fid, nis, name };
+    });
+  }
+
+  ['CEC', 'TOP'].forEach(instCode => {
+    const instFolder = findSubfolder_(root, instCode);
+    if (!instFolder) return;
+    const def = getBatchTabDefinitions(instCode === 'CEC').find(d => d.name === 'Students');
+    const nisIdx = def ? def.keys.indexOf('nis') : -1;
+    const nameIdx = def ? def.keys.indexOf('name') : -1;
+    const urlIdx = def ? def.keys.indexOf('photo_url') : -1;
+    const fnameIdx = def ? def.keys.indexOf('photo_filename') : -1;
+
+    const progIt = instFolder.getFolders();
+    while (progIt.hasNext()) {
+      const pf = progIt.next();
+      const batchIt = pf.getFolders();
+      while (batchIt.hasNext()) {
+        const bf = batchIt.next();
+        const batchPrefix = bf.getName();
+        const photosFolder = findSubfolder_(bf, `${batchPrefix} Photos`) || findSubfolder_(bf, 'Photos');
+        if (!photosFolder) continue;
+
+        const studentByFileId = {};
+        const studentByName = {};
+        let stuSheet = null;
+        let sheetData = null;
+        try {
+          const ssFiles = bf.getFilesByType(MimeType.GOOGLE_SHEETS);
+          while (ssFiles.hasNext()) {
+            const ss = SpreadsheetApp.openById(ssFiles.next().getId());
+            const candidate = ss.getSheetByName('Students');
+            if (candidate && candidate.getLastRow() >= 3) {
+              stuSheet = candidate;
+              sheetData = candidate.getDataRange().getValues();
+              break;
+            }
+          }
+        } catch (e) {}
+
+        if (sheetData && nameIdx >= 0) {
+          for (let r = 2; r < sheetData.length; r++) {
+            const stuName = clean(sheetData[r][nameIdx]);
+            let stuNis = nisIdx >= 0 ? clean(sheetData[r][nisIdx]) : '';
+            const urlVal = urlIdx >= 0 ? String(sheetData[r][urlIdx] || '') : '';
+            const curFname = fnameIdx >= 0 ? String(sheetData[r][fnameIdx] || '').trim() : '';
+            const idMatch = urlVal.match(/\/d\/([a-zA-Z0-9_-]+)/);
+            const fid = idMatch ? idMatch[1] : '';
+            const sbMatch = (fid && sbByFileId[fid]) || sbByBatchAndName[`${batchPrefix.toLowerCase()}::${stuName.toLowerCase()}`];
+            if (!stuNis && sbMatch && sbMatch.nis) {
+              stuNis = sbMatch.nis;
+              if (stuSheet && nisIdx >= 0) {
+                stuSheet.getRange(r + 1, nisIdx + 1).setValue(stuNis);
+                summary.sheetUpdated++;
+              }
+            }
+            const rec = { row: r + 1, name: stuName, nis: stuNis, fid, curFname };
+            if (fid) studentByFileId[fid] = rec;
+            if (stuName) studentByName[stuName.toLowerCase()] = rec;
+          }
+        }
+
+        const getOrCreateOldFolder = () => {
+          const oldName = `${photosFolder.getName()} old`;
+          const legName = `${photosFolder.getName()}-old`;
+          let of = findSubfolder_(photosFolder, oldName) || findSubfolder_(photosFolder, legName);
+          if (of) {
+            if (of.getName() !== oldName) of.setName(oldName);
+          } else {
+            of = photosFolder.createFolder(oldName);
+          }
+          return of;
+        };
+
+        const archiveToOld = (f, baseNoExt, ext, startIdx) => {
+          const oldFolder = getOrCreateOldFolder();
+          let idx = Math.max(1, Number(startIdx) || 1);
+          while (oldFolder.getFilesByName(`${baseNoExt} - ${idx}${ext}`).hasNext()) idx++;
+          const targetName = `${baseNoExt} - ${idx}${ext}`;
+          if (f.getName() !== targetName) f.setName(targetName);
+          f.moveTo(oldFolder);
+          return targetName;
+        };
+
+        const activeFiles = [];
+        const fIt = photosFolder.getFiles();
+        while (fIt.hasNext()) activeFiles.push(fIt.next());
+
+        // Group by canonical target name to detect & resolve duplicates
+        const byCanonical = {};
+
+        activeFiles.forEach(f => {
+          const fid = f.getId();
+          const oldName = f.getName();
+          const dotIdx = oldName.lastIndexOf('.');
+          const stem = dotIdx > 0 ? oldName.slice(0, dotIdx) : oldName;
+          const ext = dotIdx > 0 ? oldName.slice(dotIdx) : '.jpg';
+          const archMatch = stem.match(/^(.*?)\s*[-\u2013\u2014]\s*(\d+)$/);
+
+          const activeStu = studentByFileId[fid];
+          const sbStu = sbByFileId[fid];
+          if (activeStu || sbStu) {
+            const stuNis = (sbStu && sbStu.nis) || (activeStu && activeStu.nis) || '';
+            const stuName = (sbStu && sbStu.name) || (activeStu && activeStu.name) || clean(stem.replace(batchPrefix + ' - ', '').replace(/\s*-\s*\d+$/, ''));
+            const canonical = stuNis
+              ? `${batchPrefix} - ${stuNis} - ${stuName}${ext}`
+              : `${batchPrefix} - ${stuName}${ext}`;
+            if (oldName !== canonical) {
+              f.setName(canonical);
+              summary.renamedActive++;
+            }
+            if (activeStu && stuSheet && fnameIdx >= 0 && activeStu.curFname !== canonical) {
+              stuSheet.getRange(activeStu.row, fnameIdx + 1).setValue(canonical);
+              activeStu.curFname = canonical;
+              summary.sheetUpdated++;
+            }
+            const key = canonical.toLowerCase();
+            if (!byCanonical[key]) byCanonical[key] = [];
+            byCanonical[key].push({ f, isLinked: true, canonical, ext, updated: f.getLastUpdated().getTime() });
+            return;
+          }
+
+          if (archMatch) {
+            const coreWithoutPrefix = archMatch[1].startsWith(batchPrefix + ' - ')
+              ? archMatch[1].slice(batchPrefix.length + 3).trim()
+              : archMatch[1].trim();
+            const matchedStu = studentByName[coreWithoutPrefix.toLowerCase()]
+              || sbByBatchAndName[`${batchPrefix.toLowerCase()}::${coreWithoutPrefix.toLowerCase()}`];
+            const targetBase = matchedStu && matchedStu.nis
+              ? `${batchPrefix} - ${matchedStu.nis} - ${matchedStu.name}`
+              : archMatch[1].trim();
+            archiveToOld(f, targetBase, ext, archMatch[2]);
+            summary.movedToOld++;
+            return;
+          }
+
+          const afterPrefix = stem.startsWith(batchPrefix + ' - ') ? stem.slice(batchPrefix.length + 3).trim() : stem.trim();
+          const matchedStu = studentByName[afterPrefix.toLowerCase()]
+            || sbByBatchAndName[`${batchPrefix.toLowerCase()}::${afterPrefix.toLowerCase()}`];
+          let canonical = oldName;
+          if (matchedStu && matchedStu.nis) {
+            canonical = `${batchPrefix} - ${matchedStu.nis} - ${matchedStu.name}${ext}`;
+            if (oldName !== canonical) {
+              f.setName(canonical);
+              summary.renamedActive++;
+            }
+          }
+          const key = canonical.toLowerCase();
+          if (!byCanonical[key]) byCanonical[key] = [];
+          byCanonical[key].push({ f, isLinked: false, canonical, ext, updated: f.getLastUpdated().getTime() });
+        });
+
+        // Deduplicate any group with > 1 file sharing the same canonical name
+        Object.keys(byCanonical).forEach(k => {
+          const group = byCanonical[k];
+          if (group.length <= 1) return;
+          group.sort((a, b) => {
+            if (a.isLinked !== b.isLinked) return a.isLinked ? -1 : 1;
+            return b.updated - a.updated;
+          });
+          for (let i = 1; i < group.length; i++) {
+            const dup = group[i];
+            const dotIdx = dup.canonical.lastIndexOf('.');
+            const baseNoExt = dotIdx > 0 ? dup.canonical.slice(0, dotIdx) : dup.canonical;
+            const archivedName = archiveToOld(dup.f, baseNoExt, dup.ext, 1);
+            summary.dedupedToOld++;
+            if (summary.details.length < 30) summary.details.push(`DEDUPE: ${dup.canonical} -> old/${archivedName}`);
+          }
+        });
+      }
+    }
+  });
+
+  return summary;
 }
 
 /**

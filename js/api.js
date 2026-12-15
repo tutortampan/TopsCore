@@ -2,7 +2,7 @@
 // Centralized server & database interface for TOPS CORE LMS.
 import { getSupabase, SUPABASE_URL, callEdgeFunction, isEdgeFunctionOffline, markEdgeFunctionOffline } from './supabase.js?v=20261106_v160';
 import { evaluateAnswer, evaluateMonologueAttempt, calculatePercentage, isPassing, resolveDynamicTier, getDynamicScoreColor, calculateGrade, applyRemedialPenalty, calculateOverallStudentScore, parseCorrectAnswers, stripHyphens, TOPSCORE_COLORS, getEvaluationColor, GRADE_PALETTE, INSTITUTION_GRADING_SCALES, getGradeColor, getGradeColorByScore, getInvertedGradeColor, getScoreColor, getGradeSymbol, getGradeTheme, formatGradeBadgeHtml, isExam, isWeeklyExam, isPretest, isVocabQuiz, isNoRepetitionTest, computeMilestoneExamMastery, validateDescriptionSentence, classifyAdjective, ADJECTIVE_CATEGORIES, detectClassDiscipline, isVocabularyClass, resolveTaskRepTargets, resolveTestCapabilities, resolveVocabExamThemeCapacities, getVocabDefaultPaceSeconds, resolveProgramVocabDefaults } from './grading.js?v=20261202_v703';
-import { stripHonorific, getStudentInitial } from './utils/avatar-engine.js?v=20261106_v160';
+import { stripHonorific, getStudentInitial, detectFaceFocalPoint, appendAvatarFocus } from './utils/avatar-engine.js?v=20261215_v1';
 import { escapeHtml, escHtml, showToast } from './app.js?v=20261106_v160';
 import { syncToSheets } from './sheets-sync.js?v=20261205_v299';
 
@@ -1290,6 +1290,7 @@ export async function uploadStudentPhoto(studentId, photoBase64OrUrl) {
       throw new Error('Student record not found for Google Drive photo upload.');
     }
 
+    const focus = await detectFaceFocalPoint(photoBase64OrUrl).catch(() => null);
     const instCode = String(st.institutions?.code || st.institutions?.name || 'CEC').toUpperCase().includes('TOP') ? 'TOP' : 'CEC';
     const progName = st.programs?.name || '';
     const batchName = st.batches?.name || '';
@@ -1308,7 +1309,7 @@ export async function uploadStudentPhoto(studentId, photoBase64OrUrl) {
       throw new Error(upRes?.error || 'Failed to upload photo to Google Drive. Please try again.');
     }
 
-    finalPhotoUrl = upRes.photoUrl;
+    finalPhotoUrl = focus ? appendAvatarFocus(upRes.photoUrl, focus) : upRes.photoUrl;
     // Mirror updated Drive URL + filename to Google Sheets Students tab
     syncToSheets('upsertStudents', {
       institution: instCode,
@@ -1318,7 +1319,7 @@ export async function uploadStudentPhoto(studentId, photoBase64OrUrl) {
         program: progName,
         batch: batchName,
         name: st.name || '',
-        photo_url: upRes.photoUrl,
+        photo_url: finalPhotoUrl,
         photo_filename: upRes.fileName || '',
         photo_status: 'set'
       }]

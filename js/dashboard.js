@@ -31,7 +31,7 @@ import {
     import { requireStudentSession, clearStudentSession, setStudentSession } from './session.js?v=20261106_v160';
     import { showToast, showLoading, hideLoading, getGrade, withTimeout, escapeHtml, escHtml } from './app.js?v=20261106_v160';
     import { testMicrophoneCapability } from './speech.js?v=20261126_v691';
-    import { processAndCompressAvatar, mountPhotoCropper, validateStudentFace } from './utils/avatar-engine.js?v=20261215_v1';
+    import { processAndCompressAvatar, mountPhotoCropper, validateStudentFace, hydrateAvatarFaceFocus } from './utils/avatar-engine.js?v=20261215_v1';
     import {
       TOPSCORE_COLORS,
       GRADE_PALETTE,
@@ -333,6 +333,7 @@ import {
         const initEl = document.getElementById(init);
         if (imgEl) {
           imgEl.src = url;
+          hydrateAvatarFaceFocus(imgEl);
           imgEl.classList.remove('hidden');
         }
         if (initEl) {

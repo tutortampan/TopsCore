@@ -511,7 +511,7 @@
       width: 100% !important;
       height: 100% !important;
       object-fit: cover !important;
-      object-position: center top !important;
+      object-position: center top;
       display: block !important;
       border-radius: 50% !important;
     }
@@ -1706,6 +1706,7 @@
   height: 100%;
   border-radius: 50%;
   object-fit: cover;
+  object-position: center top;
 }
 
 .result-action-buttons-wrap {

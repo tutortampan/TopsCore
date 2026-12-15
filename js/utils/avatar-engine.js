@@ -164,6 +164,7 @@ export async function processAndCompressAvatar(file, type = "student") {
 export async function uploadStudentAvatar(file, studentId = null, meta = {}) {
   if (!file) throw new Error("No file provided.");
   const compressedDataUrl = await processAndCompressAvatar(file, 'student');
+  const focus = await detectFaceFocalPoint(compressedDataUrl).catch(() => null);
 
   const { syncToSheets } = await import('../sheets-sync.js');
   const upRes = await syncToSheets('uploadPhoto', {
@@ -178,14 +179,90 @@ export async function uploadStudentAvatar(file, studentId = null, meta = {}) {
   });
 
   if (upRes && upRes.ok && upRes.photoUrl && /^https?:\/\//i.test(upRes.photoUrl)) {
-    return upRes.photoUrl;
+    return focus ? appendAvatarFocus(upRes.photoUrl, focus) : upRes.photoUrl;
   }
 
   throw new Error(upRes?.error || 'Google Drive photo upload failed. Please try again.');
 }
 
+const _FOCUS_CACHE_KEY = 'topscore_face_focus_v1';
+let _focusCacheObj = null;
+
+function _loadFocusCache() {
+  if (_focusCacheObj) return _focusCacheObj;
+  try {
+    _focusCacheObj = JSON.parse(localStorage.getItem(_FOCUS_CACHE_KEY) || '{}') || {};
+  } catch {
+    _focusCacheObj = {};
+  }
+  return _focusCacheObj;
+}
+
+function _saveFocusCache(cleanKey, focus) {
+  if (!cleanKey || !focus) return;
+  const cache = _loadFocusCache();
+  cache[cleanKey] = `${focus.x},${focus.y}`;
+  const keys = Object.keys(cache);
+  if (keys.length > 500) {
+    keys.slice(0, keys.length - 500).forEach(k => delete cache[k]);
+  }
+  try {
+    localStorage.setItem(_FOCUS_CACHE_KEY, JSON.stringify(cache));
+  } catch {}
+}
+
+function _stripUrlQueryAndHash(url) {
+  return String(url || '').split('#')[0].split('?')[0].trim();
+}
+
 /**
- * Cache-busting URL helper with graceful fallback to zero-egress SVG avatar.
+ * Parses #focus=X,Y (0..100 percentages) from an avatar URL.
+ */
+export function parseAvatarFocus(url) {
+  if (!url || typeof url !== 'string') return null;
+  const match = url.match(/#focus=(\d{1,3}),(\d{1,3})/i);
+  if (!match) return null;
+  const x = Math.max(0, Math.min(100, Number(match[1])));
+  const y = Math.max(0, Math.min(100, Number(match[2])));
+  return { x, y };
+}
+
+/**
+ * Attaches #focus=X,Y fragment to an HTTP(S) photo URL without altering server requests.
+ */
+export function appendAvatarFocus(url, focus) {
+  if (!url || typeof url !== 'string' || !focus) return url;
+  const clean = url.trim();
+  if (!clean || clean.startsWith('data:')) return clean;
+  const base = clean.replace(/#focus=\d{1,3},\d{1,3}/gi, '').replace(/#$/, '');
+  const x = Math.max(0, Math.min(100, Math.round(focus.x)));
+  const y = Math.max(0, Math.min(100, Math.round(focus.y)));
+  return `${base}#focus=${x},${y}`;
+}
+
+/**
+ * Returns CSS object-position value ('X% Y%') from #focus=X,Y or cached face scan,
+ * defaulting to '50% 0%' (center top) so 3:4 portraits never clip heads in 1:1 boxes.
+ */
+export function getAvatarObjectPosition(url, fallback = '50% 0%') {
+  if (!url || typeof url !== 'string' || url.startsWith('data:image/svg+xml')) {
+    return fallback;
+  }
+  const parsed = parseAvatarFocus(url);
+  if (parsed) return `${parsed.x}% ${parsed.y}%`;
+  const key = _stripUrlQueryAndHash(url);
+  const cached = _loadFocusCache()[key];
+  if (cached) {
+    const [cx, cy] = cached.split(',').map(Number);
+    if (Number.isFinite(cx) && Number.isFinite(cy)) {
+      return `${cx}% ${cy}%`;
+    }
+  }
+  return fallback;
+}
+
+/**
+ * Cache-busting URL helper preserving #focus=X,Y hash and falling back to zero-egress SVG avatar.
  */
 export function getBustedAvatarUrl(url, name = '', gender = '') {
   if (!url || typeof url !== 'string' || !url.trim()) {
@@ -193,8 +270,11 @@ export function getBustedAvatarUrl(url, name = '', gender = '') {
   }
   const clean = url.trim();
   if (clean.startsWith('data:')) return clean;
-  const separator = clean.includes('?') ? '&' : '?';
-  return `${clean}${separator}t=${Date.now()}`;
+  const hashIdx = clean.indexOf('#');
+  const basePart = hashIdx >= 0 ? clean.slice(0, hashIdx) : clean;
+  const hashPart = hashIdx >= 0 ? clean.slice(hashIdx) : '';
+  const separator = basePart.includes('?') ? '&' : '?';
+  return `${basePart}${separator}t=${Date.now()}${hashPart}`;
 }
 
 /**
@@ -655,4 +735,99 @@ export async function validateStudentFace(imageSource) {
   }
 
   return { ok: true };
+}
+
+/**
+ * Computes CSS object-position focal percentages { x, y } centered on the detected face,
+ * mapping 3:4 head position onto 1:1 square/circle containers without clipping the head.
+ *
+ * @param {File|Blob|string|HTMLImageElement} imageSource
+ * @returns {Promise<{ x: number, y: number } | null>}
+ */
+export async function detectFaceFocalPoint(imageSource) {
+  try {
+    const img = (typeof HTMLImageElement !== 'undefined' && imageSource instanceof HTMLImageElement)
+      ? imageSource
+      : await loadImageSource(imageSource);
+    const { face, imgW, imgH } = await detectPrimaryFace(img, 480);
+    if (!face || !imgW || !imgH) return null;
+
+    const faceCenterXFrac = (face.x + face.width / 2) / imgW;
+    // BlazeFace box starts near eyebrows; 0.32 down the box approximates true head+face center
+    const headCenterYFrac = (face.y + face.height * 0.32) / imgH;
+
+    // For a 3:4 portrait inside a 1:1 container, object-position Y% maps visible center to 0.375 + 0.25*(Y/100)
+    const ratio = imgW / imgH;
+    let focusY;
+    if (ratio < 0.95) {
+      const span = Math.max(0.05, 1 - ratio);
+      const minCenter = (1 - span) / 2;
+      focusY = ((headCenterYFrac - minCenter) / span) * 100;
+    } else {
+      focusY = headCenterYFrac * 100;
+    }
+
+    let focusX = faceCenterXFrac * 100;
+    if (ratio > 1.05) {
+      const spanX = Math.max(0.05, 1 - 1 / ratio);
+      const minCenterX = (1 - spanX) / 2;
+      focusX = ((faceCenterXFrac - minCenterX) / spanX) * 100;
+    }
+
+    return {
+      x: Math.max(0, Math.min(100, Math.round(focusX))),
+      y: Math.max(0, Math.min(100, Math.round(focusY)))
+    };
+  } catch {
+    return null;
+  }
+}
+
+const _focusScanQueue = [];
+let _focusScanRunning = false;
+
+async function _drainFocusScanQueue() {
+  if (_focusScanRunning) return;
+  _focusScanRunning = true;
+  try {
+    while (_focusScanQueue.length > 0) {
+      const { imgEl, cleanKey } = _focusScanQueue.shift();
+      if (!imgEl || !imgEl.isConnected) continue;
+      if (parseAvatarFocus(imgEl.src)) continue;
+      const cache = _loadFocusCache();
+      if (cache[cleanKey]) {
+        const [cx, cy] = cache[cleanKey].split(',').map(Number);
+        if (Number.isFinite(cx) && Number.isFinite(cy)) {
+          imgEl.style.objectPosition = `${cx}% ${cy}%`;
+          continue;
+        }
+      }
+      const focus = await detectFaceFocalPoint(imgEl.src);
+      if (focus) {
+        _saveFocusCache(cleanKey, focus);
+        if (imgEl.isConnected) {
+          imgEl.style.objectPosition = `${focus.x}% ${focus.y}%`;
+        }
+      }
+    }
+  } finally {
+    _focusScanRunning = false;
+  }
+}
+
+/**
+ * Applies cached/parsed face focal point immediately to an <img>, and queues a 1-time
+ * background BlazeFace scan if the photo URL has not been scanned yet.
+ */
+export function hydrateAvatarFaceFocus(imgEl) {
+  if (!imgEl || !imgEl.src || imgEl.src.startsWith('data:image/svg+xml')) return;
+  const pos = getAvatarObjectPosition(imgEl.src, '50% 0%');
+  imgEl.style.objectPosition = pos;
+  if (parseAvatarFocus(imgEl.src)) return;
+  const cleanKey = _stripUrlQueryAndHash(imgEl.src);
+  if (!cleanKey || _loadFocusCache()[cleanKey]) return;
+  if (_focusScanQueue.length < 40 && !_focusScanQueue.some(item => item.imgEl === imgEl)) {
+    _focusScanQueue.push({ imgEl, cleanKey });
+    _drainFocusScanQueue();
+  }
 }

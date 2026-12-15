@@ -20,7 +20,8 @@ import {
 import { getSupabase } from '../supabase.js?v=20261106_v160';
 import { getGrade, showToast, getGradeColor, getGradeColorByScore, getDynamicScoreColor, TOPSCORE_COLORS, isWeeklyExam, isExam, computeMilestoneExamMastery, calculateGrade } from '../app.js?v=20261202_v703';
 import { resolveDynamicTier, getCertificateComponentPredicate, getCertificatePredicateColor } from '../grading.js?v=20261202_v703';
-import { uploadStudentAvatar, generateAvatarDataUri, getBustedAvatarUrl, stripHonorific, mountPhotoCropper } from '../utils/avatar-engine.js?v=20261215_v1';
+import { uploadStudentAvatar, generateAvatarDataUri, getBustedAvatarUrl, stripHonorific, mountPhotoCropper, getAvatarObjectPosition, hydrateAvatarFaceFocus } from '../utils/avatar-engine.js?v=20261215_v1';
+window._hydrateAvatarFocus = hydrateAvatarFaceFocus;
 import { DataGrid } from './datagrid.js?v=20261114_v500';
 import { exportStudentDossier } from './dossier_export.js?v=20261106_v160';
 import { isTutorRole } from '../session.js?v=20261106_v160';
@@ -171,7 +172,13 @@ function renderStudentAvatarImg(photoUrl, name, gender, style, extraAttrs = '') 
   const srcUri = photoUrl || fallbackUri;
   const attrs = extraAttrs ? ` ${extraAttrs}` : '';
   const photoAttr = photoUrl ? ` data-photo-src="${escapeHtml(photoUrl)}"` : '';
-  return `<img${attrs}${photoAttr} data-fallback-uri="${escapeHtml(fallbackUri)}" data-retry-count="0" src="${escapeHtml(srcUri)}" referrerpolicy="no-referrer" onerror="window._onStudentAvatarImgError && window._onStudentAvatarImgError(this)" style="${style}" />`;
+  let finalStyle = style || '';
+  if (photoUrl && /object-fit:\s*cover/i.test(finalStyle) && !/object-position:/i.test(finalStyle)) {
+    const objPos = getAvatarObjectPosition(photoUrl, '50% 0%');
+    finalStyle = `${finalStyle.replace(/;\s*$/, '')};object-position:${objPos};`;
+  }
+  const onloadAttr = photoUrl ? ' onload="window._hydrateAvatarFocus && window._hydrateAvatarFocus(this)"' : '';
+  return `<img${attrs}${photoAttr} data-fallback-uri="${escapeHtml(fallbackUri)}" data-retry-count="0" src="${escapeHtml(srcUri)}" referrerpolicy="no-referrer"${onloadAttr} onerror="window._onStudentAvatarImgError && window._onStudentAvatarImgError(this)" style="${finalStyle}" />`;
 }
 
 async function prefetchStudentPhotos(studentRows = []) {
@@ -9353,7 +9360,7 @@ export async function openStudentFullEdit(student, onSaved) {
       <div style="flex:0 0 150px;text-align:center;">
         <label class="form-label" style="display:block;margin-bottom:0.5rem;font-size: 12px;text-transform:uppercase;color:var(--clr-text-3);">3:4 Avatar</label>
         <div style="width:120px;height:160px;margin:0 auto;border-radius:8px;overflow:hidden;border:2px solid var(--clr-border);background:rgba(0,0,0,0.25);position:relative;">
-          <img id="bfe-avatar-preview" src="${getBustedAvatarUrl(currentPhotoUrl, student?.name || '', student?.gender || '')}" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='${generateAvatarDataUri(student?.name || '', student?.gender || '')}';" alt="Avatar" style="width:100%;height:100%;object-fit:cover;" />
+          <img id="bfe-avatar-preview" src="${getBustedAvatarUrl(currentPhotoUrl, student?.name || '', student?.gender || '')}" referrerpolicy="no-referrer" onload="window._hydrateAvatarFocus && window._hydrateAvatarFocus(this)" onerror="this.onerror=null;this.src='${generateAvatarDataUri(student?.name || '', student?.gender || '')}';" alt="Avatar" style="width:100%;height:100%;object-fit:cover;object-position:${getAvatarObjectPosition(currentPhotoUrl, '50% 0%')};" />
           <div id="bfe-avatar-loading" class="hidden" style="position:absolute;inset:0;background:var(--admin-bg-card, #0f172a);backdrop-filter:blur(5px);display:flex;align-items:center;justify-content:center;">
             <div class="spinner" style="width:20px;height:20px;"></div>
           </div>

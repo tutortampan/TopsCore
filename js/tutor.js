@@ -5247,7 +5247,7 @@ if (typeof document !== 'undefined') {
     body.innerHTML = `
       <div style="display:flex;flex-direction:column;gap:10px;height:calc(100dvh - 180px);">
         <div style="display:flex;align-items:stretch;gap:10px;flex-shrink:0;">
-          <img class="fe-detail-photo" src="${avatar}" alt="${st.name}" style="width:90px;height:90px;border-radius:10px;flex-shrink:0;object-fit:cover;border:1px solid rgba(148,163,184,0.18);" onerror="this.onerror=null;this.src=&quot;${DEFAULT_AVATAR_SVG}&quot;">
+          <img class="fe-detail-photo" src="${avatar}" alt="${st.name}" style="width:90px;height:90px;border-radius:10px;flex-shrink:0;object-fit:cover;object-position:50% 0%;border:1px solid rgba(148,163,184,0.18);" onerror="this.onerror=null;this.src=&quot;${DEFAULT_AVATAR_SVG}&quot;">
           <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:10px;">
             <div style="height:40px;padding:0 10px;border:1px solid rgba(148,163,184,0.18);border-radius:10px;background:rgba(15,23,42,0.55);display:flex;align-items:center;gap:6px;">
               <div class="fe-student-name" style="flex:1;min-width:0;font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left;">${st.name}</div>

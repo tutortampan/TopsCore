@@ -871,6 +871,7 @@ body.in-arena-session .universal-level-bar {
   width: 100% !important;
   height: 100% !important;
   object-fit: cover !important;
+  object-position: center top;
 }
 
 .tutor-photo-box #tutor-avatar-initial {

@@ -5,6 +5,7 @@
  *           Time Taken, Tutor Note Card, Staggered Entrance Animations
  */
 
+import { hydrateAvatarFaceFocus } from './utils/avatar-engine.js?v=20261215_v1';
 import {
   fetchAttemptResult,
   fetchAttemptAnswers,
@@ -1571,6 +1572,7 @@ setTimeout(purgeExternalBadges, 2000);
               const avatarImg = document.getElementById('result-avatar-img');
               const avatarInitial = document.getElementById('result-avatar-initial');
               avatarImg.src = st.photo_url;
+              hydrateAvatarFaceFocus(avatarImg);
               avatarImg.onerror = () => {
                 avatarImg.classList.add('hidden');
                 avatarInitial?.classList.remove('hidden');
@@ -1583,6 +1585,7 @@ setTimeout(purgeExternalBadges, 2000);
               const headerAvatarInitEl = document.getElementById('header-avatar-initial');
               if (headerAvatarImg) {
                 headerAvatarImg.src = st.photo_url;
+                hydrateAvatarFaceFocus(headerAvatarImg);
                 headerAvatarImg.onerror = () => {
                   headerAvatarImg.classList.add('hidden');
                   headerAvatarInitEl?.classList.remove('hidden');
