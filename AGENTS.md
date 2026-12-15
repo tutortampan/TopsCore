@@ -90,6 +90,9 @@ Setiap kali merancang, mengusulkan, atau menetapkan aturan penamaan baru (header
      - Gunakan **`Classes`** (bukan *"Subjects"*).
      - Gunakan **`Tests` (`Tasks` & `Exams`)** dan **`Grades` / `Scores`** (bukan istilah lama *"Assessments"* untuk penamaan UI, modul, atau saran struktur baru).
      - Gunakan **`PT`** (Pre-Test) dan **`EX-1`–`EX-4`** / **`EX1`–`EX4`** (bukan slot lama `W1`–`W4` atau `U1`–`U2`).
+4. **Larangan Membuat Singkatan Baru Tanpa Audit & Persetujuan (Zero Unverified Abbreviations SSOT)**:
+   - Setiap kali akan menggunakan singkatan pada header, label, kolom, atau UI, agen **WAJIB memeriksa singkatan resmi yang sudah ada di dalam codebase** terlebih dahulu (misal: `FLNCY`, `GRMMR`, `VOCAB`, `PRONC`, `F&C`, `GRM`, `VCB`, `PRN`, `SCR`, `AVG`, `PTS`, `GRD`).
+   - **DILARANG KERAS** mengarang atau membuat singkatan baru secara sepihak tanpa bertanya dan mendapat persetujuan eksplisit dari pengguna.
 
 ### 0.2.5 Mandatory Round-Ten Element Height & Spacing Invariant (10px Multiples SSOT)
 Seluruh tinggi elemen antarmuka (`height`, `min-height`, `max-height`) — meliputi panel, header, footer, dock, banner, toolbar, baris tabel, input, dan tombol — serta jarak spasial (`padding`, `gap`, `margin`) **WAJIB menggunakan angka bulat puluhan kelipatan 10** mulai dari `10px` dan seterusnya (`10px`, `20px`, `30px`, `40px`, `50px`, `60px`, ...). Dilarang menggunakan tinggi elemen tanggung/non-puluhan (seperti `32px`, `36px`, `44px`, `54px`). Spesifikasi lengkap: [`.agents/rules/ui-invariants.md` §1.2.1](file:///.agents/rules/ui-invariants.md#121-mandatory-round-ten-element-height--spacing-invariant-10px-multiples-ssot).

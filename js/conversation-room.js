@@ -312,6 +312,11 @@ class ConversationRoomApp {
     const titleEl = document.getElementById('conv-topic-title');
     const catEl = document.getElementById('conv-topic-category');
     const descEl = document.getElementById('conv-topic-desc');
+    const titleTextEl = document.getElementById('conv-theme-title-text');
+    if (titleTextEl) {
+      const tTitle = this.topicData?.title || this.testTitle || 'DIALOGUE CHAMBER';
+      titleTextEl.textContent = tTitle;
+    }
     const chipsEl = document.getElementById('conv-vocab-chips');
     const brandBadge = document.querySelector('.conv-brand-badge');
 
@@ -352,7 +357,10 @@ class ConversationRoomApp {
       if (stageTitle) stageTitle.style.display = 'none';
 
       const endBtn = document.getElementById('btn-end-session');
-      if (endBtn) endBtn.style.display = (this.topicLocked && safeQIdx >= total - 1) ? 'inline-flex' : 'none';
+      const spkWrap = document.getElementById('conv-speaker-buttons');
+      const showSubmitOnly = this.isSessionCompleted === true;
+      if (endBtn) endBtn.style.display = showSubmitOnly ? 'inline-flex' : 'none';
+      if (spkWrap) spkWrap.style.display = showSubmitOnly ? 'none' : 'flex';
 
       const qText = String(qs[safeQIdx] || '').replace(/</g, '&lt;').replace(/>/g, '&gt;');
       const leftCount = Math.max(0, total - (safeQIdx + 1));
@@ -372,7 +380,77 @@ class ConversationRoomApp {
       `;
       const nextBtn = document.getElementById('btn-next-prompt');
       if (nextBtn) nextBtn.onclick = () => this.setQuestionIndex(safeQIdx + 1, true);
+      this._renderDialogueQuestionsTable(qs, safeQIdx);
     }
+  }
+
+  _renderDialogueQuestionsTable(qs = [], activeIdx = 0) {
+    const feed = document.getElementById('transcript-feed');
+    if (!feed || !Array.isArray(qs) || qs.length === 0) return;
+    const esc = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    const isFinished = this.isSessionCompleted === true;
+
+    const rowsHtml = qs.slice(0, 10).map((qText, qIdx) => {
+      const hasDone = isFinished || qIdx < activeIdx;
+      const isSelected = !isFinished && qIdx === activeIdx;
+      const isLocked = !hasDone && !isSelected;
+
+      let rowBg = '#ffffff';
+      let rowText = '#94a3b8';
+      let noColor = '#94a3b8';
+      let statusHtml = `<span style="display:inline-flex; align-items:center; justify-content:center;" title="Locked"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#eab308" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg></span>`;
+
+      if (hasDone) {
+        rowBg = 'rgba(56, 189, 248, 0.22)';
+        rowText = '#0f172a';
+        noColor = '#0f172a';
+        statusHtml = `<span style="color:#16a34a; font-size:16px; font-weight:900;" title="Completed">✔</span>`;
+      } else if (isSelected) {
+        rowBg = '#ffffff';
+        rowText = '#0f172a';
+        noColor = '#0284c7';
+        statusHtml = `<span class="conv-rec-dot" title="Active"></span>`;
+      }
+
+      return `
+        <tr data-conv-qidx="${qIdx}" style="background:${rowBg}; border-bottom:${isSelected ? '2px solid #06b6d4' : '1px solid #cbd5e1'}; ${isSelected ? 'outline:2px solid #06b6d4; outline-offset:-2px;' : ''} cursor:${isLocked ? 'not-allowed' : 'pointer'};">
+          <td style="text-align:center; font-size:12px; font-weight:800; color:${noColor}; padding:5px 2px; vertical-align:middle; border-right:1px solid #cbd5e1;">${qIdx + 1}</td>
+          <td style="text-align:left; font-size:12px; font-weight:${isSelected ? '700' : (hasDone ? '600' : '500')}; color:${rowText}; line-height:1.25; padding:5px 8px; vertical-align:middle; white-space:normal; word-break:break-word; border-right:1px solid #cbd5e1;">${esc(qText)}</td>
+          <td style="text-align:center; padding:4px; vertical-align:middle;">${statusHtml}</td>
+        </tr>
+      `;
+    }).join('');
+
+    feed.innerHTML = `
+      <style>
+        @keyframes convRecPulse {
+          0%, 100% { transform: scale(0.9); opacity: 0.75; box-shadow: 0 0 0 0 rgba(239,68,68,0.55); }
+          50% { transform: scale(1.18); opacity: 1; box-shadow: 0 0 0 5px rgba(239,68,68,0); }
+        }
+        .conv-rec-dot {
+          display: inline-block; width: 10px; height: 10px; border-radius: 50%;
+          background: #ef4444; animation: convRecPulse 1.1s ease-in-out infinite;
+        }
+      </style>
+      <table id="conv-questions-table" style="width:100%; height:100%; border-collapse:collapse; table-layout:fixed; background:#ffffff;">
+        <thead>
+          <tr style="background:#0f172a !important; border-bottom:1px solid #334155; height:30px; min-height:30px; max-height:30px;">
+            <th style="width:34px; text-align:center; font-size:12px; font-weight:800; color:#ffffff !important; letter-spacing:0.5px; padding:4px 2px; border-right:1px solid #334155;">NO</th>
+            <th style="text-align:left; font-size:12px; font-weight:800; color:#ffffff !important; letter-spacing:0.5px; padding:4px 8px; border-right:1px solid #334155;">QUESTIONS</th>
+            <th style="width:54px; text-align:center; font-size:12px; font-weight:800; color:#ffffff !important; letter-spacing:0.5px; padding:4px 4px;">STATUS</th>
+          </tr>
+        </thead>
+        <tbody>${rowsHtml}</tbody>
+      </table>
+    `;
+    feed.querySelectorAll('tr[data-conv-qidx]').forEach(tr => {
+      tr.addEventListener('click', () => {
+        const qIdx = Number(tr.dataset.convQidx);
+        if (qIdx <= activeIdx && qIdx !== activeIdx) {
+          this.setQuestionIndex(qIdx, true);
+        }
+      });
+    });
     const roleSelfEl = document.getElementById('role-self');
     if (roleSelfEl && this.student?.role) {
       roleSelfEl.textContent = this.student.role;
@@ -685,7 +763,10 @@ class ConversationRoomApp {
     }, 1800);
   }
 
-  _renderParticipantsStrip(others = []) {
+  _renderParticipantsStrip(others = null) {
+    if (!Array.isArray(others) || others.length === 0) {
+      others = (this.participants || []).filter(p => p && p.id !== this.student?.id);
+    }
     const row = document.getElementById('conv-call-row');
     const balCard = document.getElementById('conv-balance-card');
     const peer2Card = document.getElementById('speaker-card-peer2');
@@ -1126,12 +1207,12 @@ class ConversationRoomApp {
     const pairName = document.getElementById(`pair-name-${slot}`);
     if (pairName) pairName.textContent = label;
     const pairMeta = document.getElementById(`pair-meta-${slot}`);
-    if (pairMeta) pairMeta.textContent = meta;
+    if (pairMeta) { pairMeta.textContent = ''; pairMeta.style.display = 'none'; }
 
     const trioName = document.getElementById(`trio-name-${slot}`);
     if (trioName) trioName.textContent = label;
     const trioMeta = document.getElementById(`trio-meta-${slot}`);
-    if (trioMeta) trioMeta.textContent = meta;
+    if (trioMeta) { trioMeta.textContent = ''; trioMeta.style.display = 'none'; }
 
     const avatarEl = document.getElementById(`avatar-${slot}`);
     if (avatarEl) {
@@ -1273,6 +1354,7 @@ class ConversationRoomApp {
   }
 
   _renderInterimTranscript(text) {
+    if (document.getElementById('conv-questions-table')) return;
     const feed = document.getElementById('transcript-feed');
     if (!feed) return;
     let liveEl = document.getElementById('conv-live-interim-bubble');
@@ -1300,6 +1382,7 @@ class ConversationRoomApp {
   }
 
   _appendTranscriptBubble(turn) {
+    if (document.getElementById('conv-questions-table')) return;
     const liveEl = document.getElementById('conv-live-interim-bubble');
     if (liveEl && turn?.isSelf) liveEl.remove();
     const feed = document.getElementById('transcript-feed');

@@ -8,7 +8,7 @@ import { startTest, submitTest, getServerTimeWita, checkAndTriggerLevelUp, getSe
     import { requireStudentSession, setStudentSession } from './session.js?v=20261106_v160';
     import { showToast, showLoading, hideLoading, formatTime, escapeHtml, escHtml } from './app.js?v=20261106_v160';
     import { startCountdown, isExpired } from './timer.js?v=20261106_v160';
-    import { createSpeechSession, isSpeechSupported, createCompressedAudioRecorder } from './speech.js?v=20261126_v691';
+    import { createSpeechSession, isSpeechSupported, createCompressedAudioRecorder } from './speech.js?v=20261215_v334';
     import { syncToSheets } from './sheets-sync.js?v=20261106_v160';
     import { SUPABASE_URL, SUPABASE_ANON_KEY, getSupabase, isEdgeFunctionOffline } from './supabase.js?v=20261106_v160';
     import { requestScreenWakeLock, releaseScreenWakeLock, bindWakeLockGestures, getWakeLockStatus } from './wake-lock.js?v=20261106_v160';
@@ -1947,8 +1947,8 @@ import { formatTestDisplay, isExam, validateDescriptionSentence, getVocabDefault
 
       if (remainingSeconds <= 60 && remainingSeconds > 0) {
         banner.classList.remove('hidden', 'grace-emergency', 'grace-submitting');
-        if (titleEl) titleEl.textContent = 'FINAL 60 SECONDS • FINISH CURRENT QUESTION';
-        if (subEl) subEl.textContent = 'All answers are auto-saved. Finishing window active.';
+        if (titleEl) titleEl.textContent = 'FINAL 60 SECONDS';
+        if (subEl) { subEl.textContent = ''; subEl.style.display = 'none'; }
         if (timerEl) {
           const mins = Math.floor(remainingSeconds / 60);
           const secs = remainingSeconds % 60;
@@ -3262,18 +3262,137 @@ import { formatTestDisplay, isExam, validateDescriptionSentence, getVocabDefault
             <span style="color:#cbd5e1; font-size:12px; font-weight:700; overflow:hidden; white-space:nowrap; width:100%; text-align:center;" title="${escapeHtml(displayType)}">${escapeHtml(displayType)}</span>
           </div>
         `;
+        if (answerType === 'monologue') {
+          main.classList.add('monologue-mode');
+          if (parkedBottomBar) parkedBottomBar.style.setProperty('display', 'none', 'important');
+          if (fixedBottomArea) fixedBottomArea.style.setProperty('display', 'none', 'important');
+
+          const monoTableWrap = document.createElement('div');
+          monoTableWrap.id = 'monologue-questions-list';
+          monoTableWrap.className = 'w-full notranslate';
+          monoTableWrap.setAttribute('translate', 'no');
+          monoTableWrap.style.cssText = 'width:100% !important; max-width:440px !important; flex:1 1 0 !important; min-height:0 !important; overflow-y:auto; overflow-x:hidden; -webkit-overflow-scrolling:touch; margin:0 auto !important; border:1px solid #cbd5e1; border-radius:12px; background:#ffffff; box-sizing:border-box; display:flex; flex-direction:column;';
+
+          // Find highest unlocked index: first unanswered question index (or last if all answered)
+          const firstUnansweredIdx = answerRows.findIndex(q => !((answeredMap[q.id] || '').trim()));
+          const maxUnlockedIdx = firstUnansweredIdx === -1 ? answerRows.length - 1 : firstUnansweredIdx;
+          const activeMonoIdx = (answeredMap[answerRows[idx]?.id] || '').trim() && firstUnansweredIdx !== -1 ? firstUnansweredIdx : idx;
+
+          const tbl = document.createElement('table');
+          tbl.style.cssText = 'width:100%; height:100%; border-collapse:collapse; table-layout:fixed; background:#ffffff;';
+          tbl.innerHTML = `
+            <style>
+              @keyframes monoRecPulse {
+                0%, 100% { transform: scale(0.9); opacity: 0.75; box-shadow: 0 0 0 0 rgba(239,68,68,0.55); }
+                50% { transform: scale(1.18); opacity: 1; box-shadow: 0 0 0 5px rgba(239,68,68,0); }
+              }
+              .mono-rec-dot {
+                display: inline-block;
+                width: 10px;
+                height: 10px;
+                border-radius: 50%;
+                background: #ef4444;
+                animation: monoRecPulse 1.1s ease-in-out infinite;
+              }
+            </style>
+            <thead>
+              <tr style="background:#0f172a !important; border-bottom:1px solid #334155; height:30px; min-height:30px; max-height:30px;">
+                <th style="width:34px; text-align:center; font-size:12px; font-weight:800; color:#ffffff !important; letter-spacing:0.5px; padding:4px 2px; border-right:1px solid #334155;">NO</th>
+                <th style="text-align:left; font-size:12px; font-weight:800; color:#ffffff !important; letter-spacing:0.5px; padding:4px 8px; border-right:1px solid #334155;">QUESTIONS</th>
+                <th style="width:54px; text-align:center; font-size:12px; font-weight:800; color:#ffffff !important; letter-spacing:0.5px; padding:4px 4px;">STATUS</th>
+              </tr>
+            </thead>
+          `;
+          const tbody = document.createElement('tbody');
+
+          answerRows.forEach((qItem, qIdx) => {
+            const qSnap = qItem.question_snapshot || {};
+            const qPrompt = qSnap.question_text || qSnap.questionText || qSnap.question || qSnap.text || qSnap.prompt || qSnap.title || `Question ${qIdx + 1}`;
+            const hasAns = Boolean((answeredMap[qItem.id] || '').trim());
+            const isAllDoneReady = firstUnansweredIdx === -1 && !window._monoReRecordMode;
+            const isSelected = !isAllDoneReady && qIdx === activeMonoIdx;
+            const isLocked = !hasAns && qIdx > maxUnlockedIdx;
+
+            const tr = document.createElement('tr');
+            tr.dataset.monoIdx = String(qIdx);
+            tr.dataset.monoId = qItem.id;
+
+            let rowBg = '#ffffff';
+            let rowText = '#94a3b8';
+            let noColor = '#94a3b8';
+            let statusHtml = `<span style="display:inline-flex; align-items:center; justify-content:center;" title="Locked"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#eab308" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg></span>`;
+
+            if (hasAns && !isSelected) {
+              rowBg = 'rgba(56, 189, 248, 0.22)';
+              rowText = '#0f172a';
+              noColor = '#0f172a';
+              statusHtml = `<span style="color:#16a34a; font-size:16px; font-weight:900;" title="Answered">✔</span>`;
+            } else if (isSelected) {
+              rowBg = '#ffffff';
+              rowText = '#0f172a';
+              noColor = '#0284c7';
+              statusHtml = `<span class="mono-rec-dot" title="Active / Recording"></span>`;
+            }
+
+            tr.style.cssText = `background:${rowBg}; border-bottom:${isSelected ? '2px solid #06b6d4' : '1px solid #cbd5e1'}; ${isSelected ? 'outline:2px solid #06b6d4; outline-offset:-2px;' : ''} cursor:${isLocked ? 'not-allowed' : 'pointer'}; transition:background 0.15s ease;`;
+            tr.innerHTML = `
+              <td style="text-align:center; font-size:12px; font-weight:800; color:${noColor}; padding:5px 2px; vertical-align:middle; border-right:1px solid #cbd5e1;">${qIdx + 1}</td>
+              <td style="text-align:left; font-size:12px; font-weight:${isSelected ? '700' : (hasAns ? '600' : '500')}; color:${rowText}; line-height:1.25; padding:5px 8px; vertical-align:middle; white-space:normal; word-break:break-word; border-right:1px solid #cbd5e1;">${escapeHtml(qPrompt)}</td>
+              <td id="mono-row-status-${qItem.id}" style="text-align:center; padding:4px; vertical-align:middle;">${statusHtml}</td>
+            `;
+            tr.addEventListener('click', () => {
+              if (window._isSpeechRecognitionEngaged || isLocked) return;
+              window._monoReRecordMode = true;
+              renderQuestion(qIdx);
+            });
+            tbody.appendChild(tr);
+          });
+          tbl.appendChild(tbody);
+          monoTableWrap.appendChild(tbl);
+          main.appendChild(monoTableWrap);
+
+          // Keep answerArea detached in memory so renderMonologue's internal DOM updates don't render the big white box
+          answerArea = document.createElement('div');
+          answerArea.id = 'speech-answer-container';
+
+          controlArea = document.createElement('div');
+          controlArea.id = 'speech-control-container';
+          controlArea.className = 'w-full flex flex-row items-center justify-center speech-mic-panel';
+          controlArea.style.cssText = 'width:100% !important; max-width:440px !important; flex:0 0 auto !important; height:60px !important; min-height:60px !important; max-height:60px !important; margin:0 auto !important; padding:0; display:flex; flex-direction:row; align-items:center; justify-content:center; gap:10px; background:transparent; border:none; box-shadow:none; box-sizing:border-box; position:relative;';
+          main.appendChild(controlArea);
+
+          const activeMonoRow = answerRows[activeMonoIdx] || row;
+          const activeMonoSaved = answeredMap[activeMonoRow.id] || '';
+          const activeMonoSnap = activeMonoRow.question_snapshot || snap;
+
+          if (firstUnansweredIdx === -1 && !window._monoReRecordMode) {
+            const monoSubmitBtn = document.createElement('button');
+            monoSubmitBtn.type = 'button';
+            monoSubmitBtn.id = 'mono-submit-btn';
+            monoSubmitBtn.textContent = '✔ Submit Test';
+            monoSubmitBtn.style.cssText = 'width:100%; height:50px; min-height:50px; max-height:50px; border:none; border-radius:12px; background:linear-gradient(135deg, #0284c7, #0ea5e9); color:#ffffff; font-size:16px; font-weight:800; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; box-shadow:0 4px 14px rgba(2,132,199,0.35);';
+            monoSubmitBtn.addEventListener('click', () => {
+              if (window._isSpeechRecognitionEngaged) return;
+              monoSubmitBtn.disabled = true;
+              monoSubmitBtn.textContent = 'Submitting...';
+              saveCurrentAnswer();
+              const confirmBtn = document.getElementById('confirm-submit-btn');
+              if (confirmBtn) confirmBtn.click();
+              else openSubmitModal();
+            });
+            controlArea.appendChild(monoSubmitBtn);
+          } else {
+            renderMonologue(answerArea, controlArea, activeMonoRow, activeMonoSaved, activeMonoSnap, activeMonoIdx);
+          }
+        } else {
         main.appendChild(metadataTable);
 
         // 2. Question Box (Unified Adaptive Specification: Flex 3)
         const questionBox = document.createElement('div');
-        if (answerType === 'monologue') {
-          main.classList.add('monologue-mode');
-        }
         questionBox.id = 'question-box-prompt';
         questionBox.className = 'w-full flex flex-col question-box-prompt notranslate';
         questionBox.setAttribute('translate', 'no');
-        const qFlexRule = answerType === 'monologue' ? 'flex:0 0 auto !important; min-height:90px !important;' : 'flex:3 1 0 !important; min-height:60px !important;';
-        questionBox.style.cssText = `width:100% !important; max-width:440px !important; ${qFlexRule} display:flex; flex-direction:column; align-items:center; justify-content:flex-start; text-align:center; overflow-y:auto; overflow-x:hidden; -webkit-overflow-scrolling:touch; box-sizing:border-box; padding:10px; background:#ffffff !important; border:1.5px solid #e2e8f0 !important; border-radius:14px; box-shadow:0 4px 20px rgba(0, 0, 0, 0.12) !important; margin:0 auto !important;`;
+        questionBox.style.cssText = 'width:100% !important; max-width:440px !important; flex:3 1 0 !important; min-height:60px !important; display:flex; flex-direction:column; align-items:center; justify-content:flex-start; text-align:center; overflow-y:auto; overflow-x:hidden; -webkit-overflow-scrolling:touch; box-sizing:border-box; padding:10px; background:#ffffff !important; border:1.5px solid #e2e8f0 !important; border-radius:14px; box-shadow:0 4px 20px rgba(0, 0, 0, 0.12) !important; margin:0 auto !important;';
         questionBox.innerHTML = `
           <div class="speech-question-text notranslate" translate="no" style="font-size:20px; font-weight:800; color:#000000 !important; text-align:center; line-height:1.25; font-family:'Inter',sans-serif; width:100%; word-break:break-word; margin:auto 0; display:flex; align-items:center; justify-content:center; text-shadow:none !important;">
             ${escapeHtml(questionText)}
@@ -3282,7 +3401,7 @@ import { formatTestDisplay, isExam, validateDescriptionSentence, getVocabDefault
         main.appendChild(questionBox);
         fitQuestionPromptText(questionBox);
 
-        if (answerType === 'speech_to_text' || answerType === 'spoken' || answerType === 'monologue') {
+        if (answerType === 'speech_to_text' || answerType === 'spoken') {
           // Place Flag / Progress / Arrow bar directly below the question box
           if (parkedBottomBar) {
             parkedBottomBar.style.display = 'flex';
@@ -3297,8 +3416,7 @@ import { formatTestDisplay, isExam, validateDescriptionSentence, getVocabDefault
           answerArea = document.createElement('div');
           answerArea.id = 'speech-answer-container';
           answerArea.className = 'w-full flex flex-col justify-between';
-          const ansFlexRule = answerType === 'monologue' ? 'flex:1 1 0 !important; min-height:140px !important; padding:10px;' : 'flex:3 1 0 !important; min-height:60px !important; padding:10px;';
-          answerArea.style.cssText = `width:100% !important; max-width:440px !important; ${ansFlexRule} overflow-y:auto; margin:0 auto !important; display:flex; flex-direction:column; align-items:center; justify-content:center; background:#ffffff !important; border:1.5px solid #e2e8f0 !important; border-radius:14px; box-shadow:0 4px 20px rgba(0, 0, 0, 0.12) !important; box-sizing:border-box; position:relative;`;
+          answerArea.style.cssText = 'width:100% !important; max-width:440px !important; flex:3 1 0 !important; min-height:60px !important; padding:10px; overflow-y:auto; margin:0 auto !important; display:flex; flex-direction:column; align-items:center; justify-content:center; background:#ffffff !important; border:1.5px solid #e2e8f0 !important; border-radius:14px; box-shadow:0 4px 20px rgba(0, 0, 0, 0.12) !important; box-sizing:border-box; position:relative;';
           main.appendChild(answerArea);
 
           // 4. Speaking Mic Control Panel (Pure 60px Start/Stop bar, zero wasted wrapper padding)
@@ -3308,11 +3426,7 @@ import { formatTestDisplay, isExam, validateDescriptionSentence, getVocabDefault
           controlArea.style.cssText = 'width:100% !important; max-width:440px !important; flex:0 0 auto !important; height:60px !important; min-height:60px !important; max-height:60px !important; margin:0 auto !important; padding:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:0; background:transparent; border:none; box-shadow:none; box-sizing:border-box; position:relative;';
           main.appendChild(controlArea);
 
-          if (answerType === 'monologue') {
-            renderMonologue(answerArea, controlArea, row, savedAnswer, snap, idx);
-          } else {
-            renderSpeech(answerArea, controlArea, row, savedAnswer, snap);
-          }
+          renderSpeech(answerArea, controlArea, row, savedAnswer, snap);
         } else {
           // Place Prev / Answered / Next bar below the question box and above the options/chips
           if (parkedBottomBar) {
@@ -3344,15 +3458,16 @@ import { formatTestDisplay, isExam, validateDescriptionSentence, getVocabDefault
             renderPhraseChips(answerArea, row, savedAnswer, snap);
           }
         }
+        }
       }
 
       // Place Prev / Counter / Next bar directly ABOVE the answer choices
-      if (fixedBottomArea && answerArea && answerArea.parentElement === main) {
+      if (fixedBottomArea && answerArea && answerArea.parentElement === main && answerType !== 'monologue') {
         main.insertBefore(fixedBottomArea, answerArea);
       }
 
       const bottomBar = document.querySelector('.bottom-nav-bar');
-      if (bottomBar) bottomBar.style.display = 'flex';
+      if (bottomBar) bottomBar.style.display = answerType === 'monologue' ? 'none' : 'flex';
 
       const bottomNext = document.getElementById('bottom-next-btn');
       if (bottomNext) {
@@ -4822,7 +4937,55 @@ import { formatTestDisplay, isExam, validateDescriptionSentence, getVocabDefault
         tipBox.style.display = 'none';
       };
 
+      let androidAudioTimer = null;
+      let androidAudioStartMs = 0;
+      const MONO_MIN_SEC = 30;
+      const MONO_MAX_SEC = 180;
+
+      const resetRowToActiveDot = (rowBadge) => {
+        if (rowBadge) rowBadge.innerHTML = `<span class="mono-rec-dot" title="Active / Ready"></span>`;
+      };
+
       speakBtn.addEventListener('click', async () => {
+        if (androidAudioTimer) {
+          clearInterval(androidAudioTimer);
+          androidAudioTimer = null;
+          setSpeakButtonState(false);
+          const rec = activeAudioRec;
+          activeAudioRec = null;
+          const durSec = Math.max(1, Math.round((Date.now() - androidAudioStartMs) / 1000));
+          const rowBadge = document.getElementById(`mono-row-status-${row.id}`);
+          if (durSec < MONO_MIN_SEC) {
+            if (rec) rec.abort();
+            resetRowToActiveDot(rowBadge);
+            renderTranscriptWithHighlights((answeredMap[row.id] || '').trim(), null);
+            showToast(`Minimum recording is ${MONO_MIN_SEC} seconds (${durSec}s recorded). Please record again.`, 'warning');
+            return;
+          }
+          const audioPayload = rec ? await rec.stop() : null;
+          if (audioPayload) {
+            const ansText = (answeredMap[row.id] || '').trim() || `[Audio Recorded • ${durSec}s]`;
+            answeredMap[row.id] = ansText;
+            updateActiveChipOnly(row.id, ansText);
+            if (rowBadge) {
+              rowBadge.innerHTML = `<span style="color:#16a34a; font-size:16px; font-weight:900;">✔</span>`;
+            }
+            persistLocalBuffer();
+            scheduleDebouncedAutoSave(row.id, ansText, 400);
+            runQuickCheckAfterStop(ansText, audioPayload);
+            window._monoReRecordMode = false;
+            if (idx + 1 < answerRows.length) {
+              setTimeout(() => renderQuestion(idx + 1), 350);
+            } else {
+              setTimeout(() => renderQuestion(idx), 350);
+            }
+          } else {
+            resetRowToActiveDot(rowBadge);
+            renderTranscriptWithHighlights((answeredMap[row.id] || '').trim(), null);
+            showToast('Recording too short or empty. Please try again.', 'warning');
+          }
+          return;
+        }
         if (currentActiveSpeechSession?.isListening()) {
           currentActiveSpeechSession.stop();
           return;
@@ -4832,6 +4995,50 @@ import { formatTestDisplay, isExam, validateDescriptionSentence, getVocabDefault
         if (activeAudioRec) { activeAudioRec.abort(); activeAudioRec = null; }
         basePrefix = (answeredMap[row.id] || '').trim();
         prepareAudioRouteForSpeech();
+
+        const isAndroid = /Android/i.test(navigator.userAgent || '');
+        if (isAndroid) {
+          activeAudioRec = createCompressedAudioRecorder({
+            audioBitsPerSecond: 20000,
+            maxSilenceMs: 6000,
+            onSilence() {
+              if (androidAudioTimer) { clearInterval(androidAudioTimer); androidAudioTimer = null; }
+              if (activeAudioRec) { activeAudioRec.abort(); activeAudioRec = null; }
+              setSpeakButtonState(false);
+              resetRowToActiveDot(document.getElementById(`mono-row-status-${row.id}`));
+              renderTranscriptWithHighlights((answeredMap[row.id] || '').trim(), null);
+              showToast('No voice detected for 6 seconds! Please speak clearly and record again.', 'warning');
+            }
+          });
+          const started = await activeAudioRec.start();
+          if (!started) {
+            activeAudioRec = null;
+            showToast('Microphone permission denied or unavailable.', 'warning');
+            return;
+          }
+          setSpeakButtonState(true);
+          androidAudioStartMs = Date.now();
+          renderRecordingWave(0);
+          const rowBadge = document.getElementById(`mono-row-status-${row.id}`);
+          if (rowBadge) {
+            rowBadge.innerHTML = `<span style="display:inline-block; font-size:12px; font-weight:800; padding:2px 5px; border-radius:999px; background:#fee2e2; color:#dc2626; border:1px solid #fca5a5;">00:00</span>`;
+          }
+          const livePill = document.getElementById(`mono-live-words-${row.id}`);
+          if (livePill) livePill.textContent = '00:00 / 03:00';
+          androidAudioTimer = setInterval(() => {
+            const sec = Math.floor((Date.now() - androidAudioStartMs) / 1000);
+            const mm = String(Math.floor(sec / 60)).padStart(2, '0');
+            const ss = String(sec % 60).padStart(2, '0');
+            const rb = document.getElementById(`mono-row-status-${row.id}`);
+            if (rb) rb.innerHTML = `<span style="display:inline-block; font-size:12px; font-weight:800; padding:2px 5px; border-radius:999px; background:#fee2e2; color:#dc2626; border:1px solid #fca5a5;">${mm}:${ss}</span>`;
+            const p = document.getElementById(`mono-live-words-${row.id}`);
+            if (p) p.textContent = `${mm}:${ss} / 03:00`;
+            if (sec >= MONO_MAX_SEC) {
+              speakBtn.click();
+            }
+          }, 500);
+          return;
+        }
 
         activeAudioRec = createCompressedAudioRecorder({ audioBitsPerSecond: 20000 });
         activeAudioRec.start().catch(() => {});
@@ -4868,8 +5075,19 @@ import { formatTestDisplay, isExam, validateDescriptionSentence, getVocabDefault
             const rec = activeAudioRec;
             activeAudioRec = null;
             const audioPayload = rec ? await rec.stop() : null;
-            const finalAns = (answeredMap[row.id] || '').trim();
+            const finalAns = (answeredMap[row.id] || '').trim() || (audioPayload ? '[Audio Recorded]' : '');
+            if (finalAns) {
+              answeredMap[row.id] = finalAns;
+              updateActiveChipOnly(row.id, finalAns);
+              persistLocalBuffer();
+              scheduleDebouncedAutoSave(row.id, finalAns, 400);
+            }
             runQuickCheckAfterStop(finalAns, audioPayload);
+            if (finalAns) {
+              window._monoReRecordMode = false;
+              const nextIdx = questionIdx + 1 < answerRows.length ? questionIdx + 1 : questionIdx;
+              setTimeout(() => renderQuestion(nextIdx), 350);
+            }
           },
           async onError(msg) {
             window._isSpeechRecognitionEngaged = false;

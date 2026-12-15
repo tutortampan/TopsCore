@@ -115,7 +115,7 @@ export async function processAndCompressAvatar(file, type = "student") {
       sWidth = img.width;
       sHeight = img.width / targetRatio;
       sx = 0;
-      sy = (img.height - sHeight) * 0.35;
+      sy = (img.height - sHeight) * 0.15;
     }
 
     ctx.drawImage(img, sx, sy, sWidth, sHeight, 0, 0, w, h);
@@ -194,4 +194,464 @@ export function getBustedAvatarUrl(url, name = '', gender = '') {
   if (clean.startsWith('data:')) return clean;
   const separator = clean.includes('?') ? '&' : '?';
   return `${clean}${separator}t=${Date.now()}`;
+}
+
+/**
+ * Interactive 3:4 Pan & Zoom Photo Cropper (Zero-Dependency).
+ * Supports mouse/touch drag, wheel zoom, range slider, and exact canvas export.
+ *
+ * @param {HTMLElement} stageEl - Viewport element where the photo is framed
+ * @param {File|Blob|string} imageSource - Source image File/Blob/DataURL/URL
+ * @param {object} [opts] - Optional controls { sliderEl, zoomLabelEl, resetBtnEl, minZoom, maxZoom }
+ * @returns {Promise<{ exportCroppedDataUrl: (w?: number, h?: number) => string, reset: () => void, destroy: () => void }>}
+ */
+export async function mountPhotoCropper(stageEl, imageSource, opts = {}) {
+  if (!stageEl) throw new Error('Cropper stage element is required.');
+  const minZoom = Number(opts.minZoom) || 1;
+  const maxZoom = Number(opts.maxZoom) || 3;
+
+  let objectUrl = null;
+  let imgSrc = imageSource;
+  if (imageSource instanceof File || imageSource instanceof Blob) {
+    objectUrl = URL.createObjectURL(imageSource);
+    imgSrc = objectUrl;
+  }
+
+  const img = await new Promise((resolve, reject) => {
+    const el = new Image();
+    if (typeof imgSrc === 'string' && /^https?:\/\//i.test(imgSrc)) {
+      el.crossOrigin = 'anonymous';
+    }
+    el.onload = () => resolve(el);
+    el.onerror = () => reject(new Error('Failed to load image for cropping.'));
+    el.src = imgSrc;
+  });
+
+  const natW = img.naturalWidth || img.width || 900;
+  const natH = img.naturalHeight || img.height || 1200;
+
+  stageEl.innerHTML = '';
+  stageEl.style.position = 'relative';
+  stageEl.style.overflow = 'hidden';
+  stageEl.style.touchAction = 'none';
+  stageEl.style.userSelect = 'none';
+  stageEl.style.cursor = 'grab';
+
+  const viewImg = document.createElement('img');
+  viewImg.src = img.src;
+  viewImg.alt = 'Crop Preview';
+  viewImg.draggable = false;
+  viewImg.style.cssText = 'position:absolute;top:0;left:0;transform-origin:0 0;pointer-events:none;max-width:none;max-height:none;will-change:transform;';
+
+  const gridOverlay = document.createElement('div');
+  gridOverlay.style.cssText = 'position:absolute;inset:0;pointer-events:none;border-radius:inherit;box-shadow:inset 0 0 0 1px rgba(56,189,248,0.35);background-image:linear-gradient(to right, rgba(255,255,255,0.12) 1px, transparent 1px),linear-gradient(to bottom, rgba(255,255,255,0.12) 1px, transparent 1px);background-size:33.333% 33.333%;background-position:0 0;display:flex;align-items:center;justify-content:center;';
+
+  const centerGuide = document.createElement('div');
+  centerGuide.style.cssText = 'width:54%;height:50%;border-radius:50%;border:1.5px dashed rgba(56,189,248,0.6);pointer-events:none;';
+  gridOverlay.appendChild(centerGuide);
+
+  stageEl.appendChild(viewImg);
+  stageEl.appendChild(gridOverlay);
+
+  let zoom = 1;
+  let offsetX = 0;
+  let offsetY = 0;
+  let initialized = false;
+  let destroyed = false;
+  let userInteracted = false;
+  let cachedFace = null;
+  let adjustTimer = null;
+
+  const notifyAdjust = (immediate = false) => {
+    if (typeof opts.onAdjustEnd !== 'function' || destroyed) return;
+    if (adjustTimer) clearTimeout(adjustTimer);
+    if (immediate) {
+      opts.onAdjustEnd();
+    } else {
+      adjustTimer = setTimeout(() => {
+        if (!destroyed) opts.onAdjustEnd();
+      }, 260);
+    }
+  };
+
+  const getStageSize = () => ({
+    w: stageEl.clientWidth || 240,
+    h: stageEl.clientHeight || 320
+  });
+
+  const getBaseScale = (w, h) => Math.max(w / natW, h / natH);
+
+  const clampOffsets = (w, h, scale) => {
+    const dispW = natW * scale;
+    const dispH = natH * scale;
+    const minX = Math.min(0, w - dispW);
+    const minY = Math.min(0, h - dispH);
+    offsetX = Math.max(minX, Math.min(0, offsetX));
+    offsetY = Math.max(minY, Math.min(0, offsetY));
+  };
+
+  const syncUi = () => {
+    const { w, h } = getStageSize();
+    const baseScale = getBaseScale(w, h);
+    const scale = baseScale * zoom;
+    clampOffsets(w, h, scale);
+    viewImg.style.width = `${natW}px`;
+    viewImg.style.height = `${natH}px`;
+    viewImg.style.transform = `translate3d(${offsetX}px, ${offsetY}px, 0) scale(${scale})`;
+    if (opts.sliderEl && Number(opts.sliderEl.value) !== zoom) {
+      opts.sliderEl.value = String(zoom.toFixed(2));
+    }
+    if (opts.zoomLabelEl) {
+      opts.zoomLabelEl.textContent = `${zoom.toFixed(1)}×`;
+    }
+  };
+
+  const applyFaceCenter = (face) => {
+    if (!face || destroyed) return;
+    const { w, h } = getStageSize();
+    const baseScale = getBaseScale(w, h);
+    const desiredFacePx = h * 0.35; // Face box (brows-to-chin) ~35% -> full head ~50% of 3:4 height
+    const currentFacePx = face.height * baseScale;
+    zoom = currentFacePx < desiredFacePx * 0.88
+      ? Math.max(minZoom, Math.min(2.0, desiredFacePx / Math.max(1, currentFacePx)))
+      : 1;
+    const scale = baseScale * zoom;
+    const fx = face.x + face.width / 2;
+    const crownY = face.y - face.height * 0.40; // Estimated top of crown/hair above BlazeFace box
+    offsetX = w * 0.5 - fx * scale;
+    offsetY = h * 0.25 - crownY * scale; // Enforce ~25% empty headroom above top of head
+    syncUi();
+    notifyAdjust(true);
+  };
+
+  const reset = () => {
+    const { w, h } = getStageSize();
+    userInteracted = false;
+    if (cachedFace) {
+      applyFaceCenter(cachedFace);
+      initialized = true;
+      return;
+    }
+    zoom = 1;
+    const scale = getBaseScale(w, h);
+    offsetX = (w - natW * scale) / 2;
+    offsetY = (h - natH * scale) * 0.35;
+    initialized = true;
+    syncUi();
+    notifyAdjust(true);
+  };
+
+  const setZoomAtCenter = (nextZoom) => {
+    const { w, h } = getStageSize();
+    const baseScale = getBaseScale(w, h);
+    const oldScale = baseScale * zoom;
+    const clampedZoom = Math.max(minZoom, Math.min(maxZoom, Number(nextZoom) || 1));
+    const cx = (w / 2 - offsetX) / oldScale;
+    const cy = (h / 2 - offsetY) / oldScale;
+    zoom = clampedZoom;
+    const newScale = baseScale * zoom;
+    offsetX = w / 2 - cx * newScale;
+    offsetY = h / 2 - cy * newScale;
+    syncUi();
+  };
+
+  let dragging = false;
+  let dragStartX = 0;
+  let dragStartY = 0;
+  let startOffsetX = 0;
+  let startOffsetY = 0;
+
+  const onPointerDown = (e) => {
+    if (e.button !== undefined && e.button !== 0) return;
+    userInteracted = true;
+    dragging = true;
+    dragStartX = e.clientX;
+    dragStartY = e.clientY;
+    startOffsetX = offsetX;
+    startOffsetY = offsetY;
+    stageEl.style.cursor = 'grabbing';
+    try { stageEl.setPointerCapture(e.pointerId); } catch {}
+  };
+
+  const onPointerMove = (e) => {
+    if (!dragging) return;
+    offsetX = startOffsetX + (e.clientX - dragStartX);
+    offsetY = startOffsetY + (e.clientY - dragStartY);
+    syncUi();
+  };
+
+  const onPointerUp = (e) => {
+    if (!dragging) return;
+    dragging = false;
+    stageEl.style.cursor = 'grab';
+    try { stageEl.releasePointerCapture(e.pointerId); } catch {}
+    notifyAdjust(true);
+  };
+
+  const onWheel = (e) => {
+    e.preventDefault();
+    userInteracted = true;
+    const delta = e.deltaY < 0 ? 0.12 : -0.12;
+    setZoomAtCenter(zoom + delta);
+    notifyAdjust(false);
+  };
+
+  const onSliderInput = (e) => {
+    userInteracted = true;
+    setZoomAtCenter(parseFloat(e.target.value));
+    notifyAdjust(false);
+  };
+
+  const onResetClick = (e) => {
+    e.preventDefault();
+    reset();
+  };
+
+  stageEl.addEventListener('pointerdown', onPointerDown);
+  stageEl.addEventListener('pointermove', onPointerMove);
+  stageEl.addEventListener('pointerup', onPointerUp);
+  stageEl.addEventListener('pointercancel', onPointerUp);
+  stageEl.addEventListener('wheel', onWheel, { passive: false });
+  opts.sliderEl?.addEventListener('input', onSliderInput);
+  opts.resetBtnEl?.addEventListener('click', onResetClick);
+
+  let ro = null;
+  if (typeof ResizeObserver !== 'undefined') {
+    ro = new ResizeObserver(() => {
+      if (!initialized && stageEl.clientWidth > 0) reset();
+      else syncUi();
+    });
+    ro.observe(stageEl);
+  }
+
+  reset();
+  requestAnimationFrame(() => {
+    if (stageEl.clientWidth > 0) reset();
+  });
+
+  if (opts.autoCenterFace !== false) {
+    detectPrimaryFace(img, 480)
+      .then(({ face }) => {
+        if (!face || destroyed) return;
+        cachedFace = face;
+        if (!userInteracted) {
+          applyFaceCenter(face);
+        }
+      })
+      .catch(() => {});
+  }
+
+  const exportCroppedDataUrl = (targetW = 900, targetH = 1200) => {
+    const { w, h } = getStageSize();
+    const scale = getBaseScale(w, h) * zoom;
+    const visX = -offsetX / scale;
+    const visY = -offsetY / scale;
+    const visW = w / scale;
+    const visH = h / scale;
+    const targetRatio = targetW / targetH;
+    const visRatio = visW / visH;
+
+    let sw = visW;
+    let sh = visH;
+    if (visRatio > targetRatio) {
+      sw = visH * targetRatio;
+    } else if (visRatio < targetRatio) {
+      sh = visW / targetRatio;
+    }
+    const centerX = visX + visW / 2;
+    const centerY = visY + visH / 2;
+    const sx = Math.max(0, Math.min(natW - sw, centerX - sw / 2));
+    const sy = Math.max(0, Math.min(natH - sh, centerY - sh / 2));
+
+    const canvas = document.createElement('canvas');
+    canvas.width = targetW;
+    canvas.height = targetH;
+    const ctx = canvas.getContext('2d');
+    ctx.drawImage(img, sx, sy, sw, sh, 0, 0, targetW, targetH);
+
+    let dataUrl = canvas.toDataURL('image/webp', 0.88);
+    if (!dataUrl.startsWith('data:image/webp')) {
+      dataUrl = canvas.toDataURL('image/jpeg', 0.88);
+    }
+    return dataUrl;
+  };
+
+  const destroy = () => {
+    destroyed = true;
+    if (adjustTimer) clearTimeout(adjustTimer);
+    stageEl.removeEventListener('pointerdown', onPointerDown);
+    stageEl.removeEventListener('pointermove', onPointerMove);
+    stageEl.removeEventListener('pointerup', onPointerUp);
+    stageEl.removeEventListener('pointercancel', onPointerUp);
+    stageEl.removeEventListener('wheel', onWheel);
+    opts.sliderEl?.removeEventListener('input', onSliderInput);
+    opts.resetBtnEl?.removeEventListener('click', onResetClick);
+    if (ro) ro.disconnect();
+    if (objectUrl) URL.revokeObjectURL(objectUrl);
+  };
+
+  return { exportCroppedDataUrl, reset, destroy };
+}
+
+let _mediapipeFaceDetectorPromise = null;
+
+async function getMediaPipeFaceDetector() {
+  if (_mediapipeFaceDetectorPromise) return _mediapipeFaceDetectorPromise;
+  _mediapipeFaceDetectorPromise = (async () => {
+    const vision = await import('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/+esm');
+    const fileset = await vision.FilesetResolver.forVisionTasks(
+      'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm'
+    );
+    return await vision.FaceDetector.createFromOptions(fileset, {
+      baseOptions: {
+        modelAssetPath: 'https://storage.googleapis.com/mediapipe-models/face_detector/blaze_face_short_range/float16/1/blaze_face_short_range.tflite',
+        delegate: 'CPU'
+      },
+      runningMode: 'IMAGE',
+      minDetectionConfidence: 0.55
+    });
+  })();
+  try {
+    return await _mediapipeFaceDetectorPromise;
+  } catch (err) {
+    _mediapipeFaceDetectorPromise = null;
+    throw err;
+  }
+}
+
+/**
+ * Shared face detector helper (MediaPipe BlazeFace with native FaceDetector fallback).
+ * Scales detection canvas down to `maxDim` for speed and maps coordinates back to natural image size.
+ */
+async function detectPrimaryFace(img, maxDim = 0) {
+  const natW = img.naturalWidth || img.width || 900;
+  const natH = img.naturalHeight || img.height || 1200;
+  let scale = 1;
+  if (maxDim > 0 && Math.max(natW, natH) > maxDim) {
+    scale = maxDim / Math.max(natW, natH);
+  }
+  const detW = Math.max(1, Math.round(natW * scale));
+  const detH = Math.max(1, Math.round(natH * scale));
+
+  const canvas = document.createElement('canvas');
+  canvas.width = detW;
+  canvas.height = detH;
+  const ctx = canvas.getContext('2d');
+  ctx.drawImage(img, 0, 0, detW, detH);
+
+  let bestFace = null;
+
+  try {
+    const detector = await getMediaPipeFaceDetector();
+    const res = detector.detect(canvas);
+    const detections = Array.isArray(res?.detections) ? res.detections : [];
+    if (detections.length > 0) {
+      const sorted = detections
+        .filter(d => d?.boundingBox && (!d.categories?.[0] || d.categories[0].score >= 0.55))
+        .sort((a, b) => (b.boundingBox.width * b.boundingBox.height) - (a.boundingBox.width * a.boundingBox.height));
+      if (sorted[0]) {
+        const b = sorted[0].boundingBox;
+        bestFace = {
+          x: b.originX / scale,
+          y: b.originY / scale,
+          width: b.width / scale,
+          height: b.height / scale,
+          keypoints: sorted[0].keypoints || null
+        };
+      }
+    }
+    return { face: bestFace, available: true, imgW: natW, imgH: natH };
+  } catch (mpErr) {
+    if (typeof window !== 'undefined' && 'FaceDetector' in window) {
+      try {
+        const nativeDetector = new window.FaceDetector({ fastMode: false, maxDetectedFaces: 3 });
+        const faces = await nativeDetector.detect(canvas);
+        if (Array.isArray(faces) && faces.length > 0) {
+          const sorted = faces.sort((a, b) => (b.boundingBox.width * b.boundingBox.height) - (a.boundingBox.width * a.boundingBox.height));
+          const b = sorted[0].boundingBox;
+          bestFace = {
+            x: b.x / scale,
+            y: b.y / scale,
+            width: b.width / scale,
+            height: b.height / scale,
+            keypoints: null
+          };
+        }
+        return { face: bestFace, available: true, imgW: natW, imgH: natH };
+      } catch (nativeErr) {
+        console.warn('Native FaceDetector fallback failed:', nativeErr);
+        return { face: null, available: false, imgW: natW, imgH: natH };
+      }
+    }
+    console.warn('Face detection unavailable:', mpErr);
+    return { face: null, available: false, imgW: natW, imgH: natH };
+  }
+}
+
+/**
+ * Validates that an image contains a clear, full, uncropped human face.
+ * Uses MediaPipe BlazeFace (lazy-loaded on demand) with native FaceDetector fallback.
+ *
+ * @param {File|Blob|string} imageSource - Cropped or raw photo to validate
+ * @returns {Promise<{ ok: boolean, message?: string }>}
+ */
+export async function validateStudentFace(imageSource) {
+  const img = await loadImageSource(imageSource);
+  const { face: bestFace, available, imgW, imgH } = await detectPrimaryFace(img, 0);
+
+  if (!available) {
+    return { ok: false, message: 'Face verification could not run. Please check your internet connection and try again.' };
+  }
+
+  if (!bestFace) {
+    return {
+      ok: false,
+      message: 'No face detected. Please make sure your full face is clearly visible in the photo.'
+    };
+  }
+
+  if (bestFace.width < imgW * 0.16 || bestFace.height < imgH * 0.12) {
+    return {
+      ok: false,
+      message: 'Your face is too small or too far. Please zoom in or move closer.'
+    };
+  }
+
+  const marginX = imgW * 0.03;
+  const marginY = imgH * 0.03;
+  if (
+    bestFace.x < marginX ||
+    bestFace.y < marginY ||
+    (bestFace.x + bestFace.width) > (imgW - marginX) ||
+    (bestFace.y + bestFace.height) > (imgH - marginY)
+  ) {
+    return {
+      ok: false,
+      message: 'Your face is partially cut off. Please adjust zoom and position so your entire face fits inside the frame.'
+    };
+  }
+
+  // Verify core facial landmarks (right eye, left eye, nose, mouth = indices 0..3) are inside frame
+  if (Array.isArray(bestFace.keypoints) && bestFace.keypoints.length >= 4) {
+    const corePoints = bestFace.keypoints.slice(0, 4);
+    const clipped = corePoints.some(kp => kp.x < 0.05 || kp.x > 0.95 || kp.y < 0.05 || kp.y > 0.95);
+    if (clipped) {
+      return {
+        ok: false,
+        message: 'Half-face detected. Please frame both eyes, nose, and mouth clearly inside the frame.'
+      };
+    }
+  }
+
+  // Enforce centered face alignment inside the 3:4 portrait frame
+  const faceCenterX = (bestFace.x + bestFace.width / 2) / imgW;
+  const faceCenterY = (bestFace.y + bestFace.height / 2) / imgH;
+  if (Math.abs(faceCenterX - 0.5) > 0.16 || faceCenterY < 0.20 || faceCenterY > 0.62) {
+    return {
+      ok: false,
+      message: 'Please center your face inside the middle of the frame.'
+    };
+  }
+
+  return { ok: true };
 }

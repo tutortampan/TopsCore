@@ -4888,8 +4888,6 @@ body.theme-light .badge-status-pill.badge-clear {
 .exam-session-view.hidden {
   display: none !important;
 }
-  width: 100%;
-}
 .exam-session-header {
   display: flex;
   align-items: center;
@@ -4926,8 +4924,101 @@ body.theme-light .badge-status-pill.badge-clear {
 }
 .exam-cards-grid {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: 1fr;
   gap: 10px;
+}
+.theme-test-card-frame .title-area {
+  height: 40px;
+  min-height: 40px;
+  max-height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-left: 4px solid #ff8000;
+  background: linear-gradient(90deg, rgba(255, 128, 0, 0.38) 0%, rgba(255, 128, 0, 0.12) 55%, rgba(15, 23, 42, 0.95) 100%);
+}
+.theme-test-card-frame .title-left-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex: 1;
+}
+.theme-test-card-frame .title-icon-box {
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+  background: rgba(255, 128, 0, 0.2);
+  color: #ff8000;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.theme-test-card-frame .title-text {
+  font-size: 14px;
+  font-weight: var(--fw-title);
+  color: #ffffff;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.card-block-row-buttons {
+  display: flex;
+  gap: 10px;
+  height: 40px;
+  align-items: stretch;
+}
+.btn-wireframe-normal,
+.btn-wireframe-remidi,
+.btn-wireframe-edit-time,
+.btn-wireframe-close {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #cbd5e1;
+  font-weight: var(--fw-title);
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  flex: 1;
+  height: 100%;
+  border-radius: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+.btn-wireframe-normal:hover,
+.btn-wireframe-normal:active {
+  background: rgba(0, 192, 0, 0.18);
+  border-color: #00c000;
+  color: #00c000;
+}
+.btn-wireframe-remidi:hover:not(:disabled),
+.btn-wireframe-remidi:active:not(:disabled) {
+  background: rgba(255, 255, 0, 0.16);
+  border-color: #ffff00;
+  color: #ffff00;
+}
+.btn-wireframe-remidi.btn-dimmed {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px dashed rgba(255, 255, 255, 0.15);
+  color: #64748b;
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+.btn-wireframe-edit-time:hover,
+.btn-wireframe-edit-time:active {
+  background: rgba(56, 189, 248, 0.16);
+  border-color: #38bdf8;
+  color: #38bdf8;
+}
+.btn-wireframe-close:hover,
+.btn-wireframe-close:active {
+  background: rgba(255, 0, 0, 0.18);
+  border-color: #ff0000;
+  color: #ff0000;
 }
 .exam-cbt-card {
   background: rgba(15, 23, 42, 0.85);

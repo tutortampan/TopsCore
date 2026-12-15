@@ -725,6 +725,52 @@ export function isValidIndonesianBirthplace(place) {
   return { valid: false, normalized: toProperPlaceCase(raw) };
 }
 
+/**
+ * Clean & standardize a raw birthplace string into a clean Proper Title Case place name.
+ * Strips accidental dates, "kecamatan/kabupaten" suffixes, comma-chained address parts,
+ * program names, and rejects strings that accidentally duplicate the student's own name.
+ */
+export function normalizeBirthplace(place, studentName = '') {
+  let s = String(place || '').trim();
+  if (!s || s === '—' || s === '-') return '';
+
+  // Reject if it duplicates the student's own name
+  if (studentName) {
+    const cleanP = s.toLowerCase().replace(/[^a-z0-9]/g, '');
+    const cleanN = String(studentName).toLowerCase().replace(/[^a-z0-9]/g, '');
+    if (cleanP && cleanN && (cleanP === cleanN || (cleanP.length >= 8 && cleanN.includes(cleanP)))) {
+      return '';
+    }
+  }
+
+  // Strip embedded dates (e.g., "5 January 2009, Mataram", "Apitaik, 19 Maret 2003", "02 09 2000", "7 agust 2007.")
+  const monthPat = '(?:jan(?:uari|uary)?|feb(?:ruari|ruary)?|mar(?:et|ch)?|apr(?:il)?|mei|may|jun(?:i|e)?|jul(?:i|y)?|agu(?:st|stus)?|aug(?:ust)?|sep(?:tember)?|okt(?:ober)?|oct(?:ober)?|nov(?:ember)?|des(?:ember)?|dec(?:ember)?)';
+  s = s
+    .replace(new RegExp(`^\\s*\\d{1,2}[\\s\\-\\/]+(?:${monthPat}|\\d{1,2})[\\s\\-\\/]+\\d{2,4}[\\s.,;\\-\\/]*`, 'i'), '')
+    .replace(new RegExp(`[\\s,;\\-]+\\d{1,2}[\\s\\-\\/]+(?:${monthPat}|\\d{1,2})[\\s\\-\\/]+\\d{2,4}[\\s.,;\\-]*$`, 'i'), '')
+    .replace(/^\s*\d{1,2}[\s\-\/]+\d{2,4}[\s.,;\-\/]*/i, '')
+    .replace(/^\s*\d{1,2}\s+\d{1,2}\s+\d{2,4}\s*$/i, '')
+    .trim();
+
+  if (!s || /^\d+$/.test(s) || /\btamata\s*persada\b/i.test(s)) return '';
+
+  // If comma-separated (e.g. "ekas buana,jerowaru,kab lotim"), keep the first specific place segment
+  if (s.includes(',')) {
+    const parts = s.split(',').map(p => p.trim()).filter(Boolean);
+    s = parts[0] || '';
+  }
+
+  // Strip trailing administrative suffixes (e.g. "Dasan baru kecamatan keruak" -> "Dasan baru")
+  s = s.replace(/\s+(?:kecamatan|kec\.?|kabupaten|kab\.?)\s+.*$/i, '').trim();
+
+  // Common Lombok shorthand expansions
+  s = s.replace(/^mt\.?\s+/i, 'Montong ').trim();
+
+  if (!s) return '';
+  const check = isValidIndonesianBirthplace(s);
+  return check.normalized || toProperPlaceCase(s);
+}
+
 if (typeof window !== 'undefined') {
   window.INDONESIA_REGIONS = INDONESIA_REGIONS;
   window.NTB_DISTRICTS_AND_VILLAGES = NTB_DISTRICTS_AND_VILLAGES;
@@ -741,4 +787,5 @@ if (typeof window !== 'undefined') {
   window.toProperPlaceCase = toProperPlaceCase;
   window.sanitizeOfficialAddress = sanitizeOfficialAddress;
   window.isValidIndonesianBirthplace = isValidIndonesianBirthplace;
+  window.normalizeBirthplace = normalizeBirthplace;
 }

@@ -46,6 +46,7 @@ const PARALLEL_SUITES = [
   'scripts/verify_theme_manager_datagrid.mjs',
   'scripts/verify_live_sessions_analytics_and_eligibility.cjs',
   'scripts/test_student_title_exclusivity.mjs',
+  'scripts/test_birthplace_normalizer.mjs',
   '.agents/skills/ui-spatial-checker/scripts/check_spatial_invariants.mjs'
 ];
 

@@ -20,7 +20,7 @@ import {
 import { getSupabase } from '../supabase.js?v=20261106_v160';
 import { getGrade, showToast, getGradeColor, getGradeColorByScore, getDynamicScoreColor, TOPSCORE_COLORS, isWeeklyExam, isExam, computeMilestoneExamMastery, calculateGrade } from '../app.js?v=20261202_v703';
 import { resolveDynamicTier, getCertificateComponentPredicate, getCertificatePredicateColor } from '../grading.js?v=20261202_v703';
-import { uploadStudentAvatar, generateAvatarDataUri, getBustedAvatarUrl, stripHonorific } from '../utils/avatar-engine.js?v=20261201_v694';
+import { uploadStudentAvatar, generateAvatarDataUri, getBustedAvatarUrl, stripHonorific, mountPhotoCropper } from '../utils/avatar-engine.js?v=20261215_v1';
 import { DataGrid } from './datagrid.js?v=20261114_v500';
 import { exportStudentDossier } from './dossier_export.js?v=20261106_v160';
 import { isTutorRole } from '../session.js?v=20261106_v160';
@@ -1845,6 +1845,8 @@ export async function renderStudents(area, options = {}) {
     const rawStatus = window._filterBatchStatus;
     if (rawStatus === 'inactive' || rawStatus === 'hold_inactive' || rawStatus === 'hold') {
       currentBatchStatus = 'inactive';
+    } else if (rawStatus === 'missing_demo') {
+      currentBatchStatus = 'missing_demo';
     } else if (rawStatus === 'all') {
       currentBatchStatus = 'all';
     } else {
@@ -1891,6 +1893,12 @@ export async function renderStudents(area, options = {}) {
     }
     if (currentBatchStatus === 'active') {
       return isStudentActive(s);
+    }
+    if (currentBatchStatus === 'missing_demo') {
+      if (!isStudentActive(s)) return false;
+      const noBp = !(s.birthplace && String(s.birthplace).trim());
+      const noAddr = !(s.village && String(s.village).trim()) && !(s.district && String(s.district).trim()) && !(s.city && String(s.city).trim());
+      return noBp || noAddr;
     }
     if (currentBatchStatus === 'inactive' || currentBatchStatus === 'hold_inactive') {
       return isStudentInactive(s);
@@ -2046,6 +2054,9 @@ export async function renderStudents(area, options = {}) {
     } else if (tabId === 'inactive' || tabId === 'hold_inactive') {
       window._studentRosterTab = 'data';
       if (!isAlumniPanel) window._filterBatchStatus = 'inactive';
+    } else if (tabId === 'missing_demo') {
+      window._studentRosterTab = 'data';
+      if (!isAlumniPanel) window._filterBatchStatus = 'missing_demo';
     } else if (tabId === 'all') {
       window._studentRosterTab = 'data';
       if (!isAlumniPanel) window._filterBatchStatus = 'all';
@@ -2164,11 +2175,17 @@ export async function renderStudents(area, options = {}) {
   } else {
     const activeCount = rosterScopeStudents.filter(isStudentActive).length;
     const inactiveCount = rosterScopeStudents.filter(isStudentInactive).length;
+    const missingDemoCount = rosterScopeStudents.filter(s => {
+      if (!isStudentActive(s)) return false;
+      const noBp = !(s.birthplace && String(s.birthplace).trim());
+      const noAddr = !(s.village && String(s.village).trim()) && !(s.district && String(s.district).trim()) && !(s.city && String(s.city).trim());
+      return noBp || noAddr;
+    }).length;
     const totalCount = rosterScopeStudents.filter(s => !isStudentAlumni(s)).length;
-    window._rosterCounts = { active: activeCount, inactive: inactiveCount, total: totalCount };
+    window._rosterCounts = { active: activeCount, inactive: inactiveCount, missingDemo: missingDemoCount, total: totalCount };
 
     if (window.setTopbarTabs) {
-      const activeTopTab = (window._filterBatchStatus === 'inactive' || window._filterBatchStatus === 'all')
+      const activeTopTab = (window._filterBatchStatus === 'inactive' || window._filterBatchStatus === 'all' || window._filterBatchStatus === 'missing_demo')
         ? 'data'
         : (window._studentRosterTab || 'data');
       const topTabs = [
@@ -2403,16 +2420,19 @@ export async function renderStudents(area, options = {}) {
     if (isAlumniPanel) return '';
     const statusVal = window._filterBatchStatus === 'inactive'
       ? 'inactive'
-      : (window._filterBatchStatus === 'all' ? 'all' : 'data');
-    const activeView = (statusVal === 'inactive' || statusVal === 'all')
+      : (window._filterBatchStatus === 'missing_demo'
+        ? 'missing_demo'
+        : (window._filterBatchStatus === 'all' ? 'all' : 'data'));
+    const activeView = (statusVal === 'inactive' || statusVal === 'all' || statusVal === 'missing_demo')
       ? 'data'
       : (window._studentRosterTab || 'data');
 
     if (activeView === 'data') {
-      const rc = window._rosterCounts || { active: 0, inactive: 0, total: 0 };
+      const rc = window._rosterCounts || { active: 0, inactive: 0, missingDemo: 0, total: 0 };
       return `
         <select id="select-roster-status-filter" onchange="if(typeof window._switchStudentRosterTab==='function')window._switchStudentRosterTab(this.value);" style="height:30px;min-height:30px;max-height:30px;background:#0b1324;color:#f8fafc;border:1px solid #334155;border-radius:4px;padding:0 10px;font-size:12px;font-weight:700;cursor:pointer;margin-right:8px;" title="Filter student status">
           <option value="data" style="background:#0f172a;color:#f8fafc;" ${statusVal === 'data' ? 'selected' : ''}>Active (${rc.active})</option>
+          <option value="missing_demo" style="background:#0f172a;color:#fbbf24;" ${statusVal === 'missing_demo' ? 'selected' : ''}>Missing Demographic (${rc.missingDemo || 0})</option>
           <option value="inactive" style="background:#0f172a;color:#f8fafc;" ${statusVal === 'inactive' ? 'selected' : ''}>Inactive (${rc.inactive})</option>
           <option value="all" style="background:#0f172a;color:#f8fafc;" ${statusVal === 'all' ? 'selected' : ''}>All Students (${rc.total})</option>
         </select>
@@ -5188,45 +5208,47 @@ export async function renderStudents(area, options = {}) {
 
     const cols = [];
 
-    // 1. Vocabulary (6 cols: PT, EX-1, EX-2, EX-3, EX-4, SCORE)
-    cols.push({
-      key: `_camp_vcb_${sNum}_pt`,
-      label: 'PT',
-      shortLabel: 'PT',
-      microLabel: 'PT',
-      subSubLabel: fmtPassLabel(null, vocabPtMax),
-      headerTitle: `Vocabulary Placement Test (Max ${vocabPtMax} wds)`,
-      sortable: true,
-      align: 'center',
-      width: '44px',
-      minWidth: '42px',
-      render: (row) => {
-        const itm = row.academicMap?.get(`${sNum}:VOCABULARY:PT`);
-        const raw = itm?.raw_score != null ? itm.raw_score : '';
-        const displayVal = raw !== '' ? raw : '—';
-        const color = getPassAwareScoreColor(raw, null, vocabPtMax);
-        return `
-          <div class="student-cell-view" style="display:flex;align-items:center;justify-content:center;">
-            <span style="font-size:12px;font-weight:600;color:${color} !important;font-variant-numeric:tabular-nums;" title="Vocabulary PT: ${displayVal} / ${vocabPtMax} wds">${displayVal}</span>
-          </div>
-          <input type="number"
-            class="student-inline-input student-inline-academic-input text-center"
-            data-student-id="${row.id}"
-            data-batch-id="${row.batch_id || ''}"
-            data-step="${sNum}"
-            data-subject="VOCABULARY"
-            data-type="DIAGNOSTIC"
-            data-key="PT"
-            data-target="${vocabPtMax}"
-            min="0"
-            max="100"
-            step="1"
-            value="${raw}"
-            placeholder="—"
-            onclick="event.stopPropagation();">
-        `;
-      }
-    });
+    // 1. Vocabulary (Step 1 & 2: PT + EX-1..4; Step 3: EX-1..4 only)
+    if (sNum !== 3) {
+      cols.push({
+        key: `_camp_vcb_${sNum}_pt`,
+        label: 'PT',
+        shortLabel: 'PT',
+        microLabel: 'PT',
+        subSubLabel: fmtPassLabel(null, vocabPtMax),
+        headerTitle: `Vocabulary Placement Test (Max ${vocabPtMax} wds)`,
+        sortable: true,
+        align: 'center',
+        width: '44px',
+        minWidth: '42px',
+        render: (row) => {
+          const itm = row.academicMap?.get(`${sNum}:VOCABULARY:PT`);
+          const raw = itm?.raw_score != null ? itm.raw_score : '';
+          const displayVal = raw !== '' ? raw : '—';
+          const color = getPassAwareScoreColor(raw, null, vocabPtMax);
+          return `
+            <div class="student-cell-view" style="display:flex;align-items:center;justify-content:center;">
+              <span style="font-size:12px;font-weight:600;color:${color} !important;font-variant-numeric:tabular-nums;" title="Vocabulary PT: ${displayVal} / ${vocabPtMax} wds">${displayVal}</span>
+            </div>
+            <input type="number"
+              class="student-inline-input student-inline-academic-input text-center"
+              data-student-id="${row.id}"
+              data-batch-id="${row.batch_id || ''}"
+              data-step="${sNum}"
+              data-subject="VOCABULARY"
+              data-type="DIAGNOSTIC"
+              data-key="PT"
+              data-target="${vocabPtMax}"
+              min="0"
+              max="100"
+              step="1"
+              value="${raw}"
+              placeholder="—"
+              onclick="event.stopPropagation();">
+          `;
+        }
+      });
+    }
 
     const vocabClassCode = `CAMP-${sNum}VOCAB`;
     let vocabClass = null;
@@ -5393,46 +5415,48 @@ export async function renderStudents(area, options = {}) {
       });
     });
 
-    // 4. Grammar (3 cols: PT, EX-1, EX-2)
-    cols.push({
-      key: `_camp_grm_${sNum}_pt`,
-      label: 'PT',
-      shortLabel: 'PT',
-      microLabel: 'PT',
-      subSubLabel: fmtPassLabel(gramPtMin, gramPtMax),
-      headerTitle: `Grammar Placement Test (${gramPtMin != null ? `Min ${gramPtMin} / ` : ''}Max ${gramPtMax} pts)`,
-      sortable: true,
-      align: 'center',
-      width: '44px',
-      minWidth: '42px',
-      render: (row) => {
-        const itm = row.academicMap?.get(`${sNum}:GRAMMAR:PT`);
-        const raw = itm?.raw_score != null ? itm.raw_score : '';
-        const pct = itm?.percentage != null ? itm.percentage : (raw !== '' ? (raw / gramPtMax) * 100 : null);
-        const displayVal = raw !== '' ? raw : '—';
-        const color = getPassAwareScoreColor(raw, gramPtMin, gramPtMax);
-        return `
-          <div class="student-cell-view" style="display:flex;align-items:center;justify-content:center;">
-            <span style="font-size:12px;font-weight:600;color:${color} !important;font-variant-numeric:tabular-nums;" title="Grammar PT: ${displayVal} / ${gramPtMax} pts">${displayVal}</span>
-          </div>
-          <input type="number"
-            class="student-inline-input student-inline-academic-input text-center"
-            data-student-id="${row.id}"
-            data-batch-id="${row.batch_id || ''}"
-            data-step="${sNum}"
-            data-subject="GRAMMAR"
-            data-type="DIAGNOSTIC"
-            data-key="PT"
-            data-target="${gramPtMax}"
-            min="0"
-            max="${gramPtMax}"
-            step="1"
-            value="${raw}"
-            placeholder="—"
-            onclick="event.stopPropagation();">
-        `;
-      }
-    });
+    // 4. Grammar (Step 1 & 2: PT, EX-1, EX-2; Step 3: EX-1, EX-2 only)
+    if (sNum !== 3) {
+      cols.push({
+        key: `_camp_grm_${sNum}_pt`,
+        label: 'PT',
+        shortLabel: 'PT',
+        microLabel: 'PT',
+        subSubLabel: fmtPassLabel(gramPtMin, gramPtMax),
+        headerTitle: `Grammar Placement Test (${gramPtMin != null ? `Min ${gramPtMin} / ` : ''}Max ${gramPtMax} pts)`,
+        sortable: true,
+        align: 'center',
+        width: '44px',
+        minWidth: '42px',
+        render: (row) => {
+          const itm = row.academicMap?.get(`${sNum}:GRAMMAR:PT`);
+          const raw = itm?.raw_score != null ? itm.raw_score : '';
+          const pct = itm?.percentage != null ? itm.percentage : (raw !== '' ? (raw / gramPtMax) * 100 : null);
+          const displayVal = raw !== '' ? raw : '—';
+          const color = getPassAwareScoreColor(raw, gramPtMin, gramPtMax);
+          return `
+            <div class="student-cell-view" style="display:flex;align-items:center;justify-content:center;">
+              <span style="font-size:12px;font-weight:600;color:${color} !important;font-variant-numeric:tabular-nums;" title="Grammar PT: ${displayVal} / ${gramPtMax} pts">${displayVal}</span>
+            </div>
+            <input type="number"
+              class="student-inline-input student-inline-academic-input text-center"
+              data-student-id="${row.id}"
+              data-batch-id="${row.batch_id || ''}"
+              data-step="${sNum}"
+              data-subject="GRAMMAR"
+              data-type="DIAGNOSTIC"
+              data-key="PT"
+              data-target="${gramPtMax}"
+              min="0"
+              max="${gramPtMax}"
+              step="1"
+              value="${raw}"
+              placeholder="—"
+              onclick="event.stopPropagation();">
+          `;
+        }
+      });
+    }
 
     ['EXP-1', 'EXP-2'].forEach((exLabel, idx) => {
       const uKey = `U${idx + 1}`;
@@ -5481,50 +5505,49 @@ export async function renderStudents(area, options = {}) {
       });
     });
 
-    // 5. Speaking (Step 1: 4 cols, Step 2: 3 cols, Step 3: 4 cols)
-    cols.push({
-      key: `_camp_spk_${sNum}_pt`,
-      label: 'PT',
-      shortLabel: 'PT',
-      microLabel: 'PT',
-      subSubLabel: fmtPassLabel(5, 25),
-      headerTitle: 'Speaking Placement Test (Min 5 / Max 25 pts · 20%)',
-      sortable: true,
-      align: 'center',
-      width: '44px',
-      minWidth: '42px',
-      render: (row) => {
-        const directItm = row.academicMap?.get(`${sNum}:SPEAKING:PT`);
-        const carryOverItm = !directItm && sNum === 3
-          ? (row.academicMap?.get('2:SPEAKING:EX2') || row.academicMap?.get('2:SPEAKING:U2') || row.academicMap?.get('2:SPEAKING:EX1') || row.academicMap?.get('2:SPEAKING:U1') || row.academicMap?.get('2:SPEAKING:PT'))
-          : null;
-        const itm = directItm || carryOverItm;
-        const raw = itm?.raw_score != null ? itm.raw_score : '';
-        const pct = itm?.percentage != null ? itm.percentage : (raw !== '' ? (raw / 25) * 100 : null);
-        const displayVal = raw !== '' ? raw : '—';
-        const color = getPassAwareScoreColor(raw, 5, 25);
-        return `
-          <div class="student-cell-view" style="display:flex;align-items:center;justify-content:center;">
-            <span style="font-size:12px;font-weight:600;color:${color} !important;font-variant-numeric:tabular-nums;" title="Speaking PT${carryOverItm ? ' (from Step 2)' : ''}: ${displayVal} / 25 pts">${displayVal}</span>
-          </div>
-          <input type="number"
-            class="student-inline-input student-inline-academic-input text-center"
-            data-student-id="${row.id}"
-            data-batch-id="${row.batch_id || ''}"
-            data-step="${sNum}"
-            data-subject="SPEAKING"
-            data-type="DIAGNOSTIC"
-            data-key="PT"
-            data-target="25"
-            min="0"
-            max="25"
-            step="1"
-            value="${raw}"
-            placeholder="—"
-            onclick="event.stopPropagation();">
-        `;
-      }
-    });
+    // 5. Speaking (Step 1: 4 cols [PT, EX-1, EX-2, PR], Step 2: 3 cols [PT, EX-1, EX-2], Step 3: 3 cols [EX-1, EX-2, EX-3])
+    if (sNum !== 3) {
+      cols.push({
+        key: `_camp_spk_${sNum}_pt`,
+        label: 'PT',
+        shortLabel: 'PT',
+        microLabel: 'PT',
+        subSubLabel: fmtPassLabel(5, 25),
+        headerTitle: 'Speaking Placement Test (Min 5 / Max 25 pts · 20%)',
+        sortable: true,
+        align: 'center',
+        width: '44px',
+        minWidth: '42px',
+        render: (row) => {
+          const directItm = row.academicMap?.get(`${sNum}:SPEAKING:PT`);
+          const itm = directItm;
+          const raw = itm?.raw_score != null ? itm.raw_score : '';
+          const pct = itm?.percentage != null ? itm.percentage : (raw !== '' ? (raw / 25) * 100 : null);
+          const displayVal = raw !== '' ? raw : '—';
+          const color = getPassAwareScoreColor(raw, 5, 25);
+          return `
+            <div class="student-cell-view" style="display:flex;align-items:center;justify-content:center;">
+              <span style="font-size:12px;font-weight:600;color:${color} !important;font-variant-numeric:tabular-nums;" title="Speaking PT: ${displayVal} / 25 pts">${displayVal}</span>
+            </div>
+            <input type="number"
+              class="student-inline-input student-inline-academic-input text-center"
+              data-student-id="${row.id}"
+              data-batch-id="${row.batch_id || ''}"
+              data-step="${sNum}"
+              data-subject="SPEAKING"
+              data-type="DIAGNOSTIC"
+              data-key="PT"
+              data-target="25"
+              min="0"
+              max="25"
+              step="1"
+              value="${raw}"
+              placeholder="—"
+              onclick="event.stopPropagation();">
+          `;
+        }
+      });
+    }
 
     spkKeys.forEach((key, idx) => {
       const exLabel = `EXP-${idx + 1}`;
@@ -6288,10 +6311,10 @@ export async function renderStudents(area, options = {}) {
         style: shStyle
       });
 
-      // Group 2: VOCABULARY (Colspan 5: PT, EX-1, EX-2, EX-3, EX-4)
+      // Group 2: VOCABULARY (Step 1 & 2: 5 cols; Step 3: 4 cols without PT)
       sh.push({
         label: 'VOCABULARY',
-        colSpan: 5,
+        colSpan: pageNum === 3 ? 4 : 5,
         className: 'super-hdr super-hdr-class super-hdr-divider',
         style: shStyle
       });
@@ -6304,16 +6327,16 @@ export async function renderStudents(area, options = {}) {
         style: shStyle
       });
 
-      // Group 4: GRAMMAR (Colspan 3: PT, EX-1, EX-2)
+      // Group 4: GRAMMAR (Step 1 & 2: 3 cols; Step 3: 2 cols without PT)
       sh.push({
         label: 'GRAMMAR',
-        colSpan: 3,
+        colSpan: pageNum === 3 ? 2 : 3,
         className: 'super-hdr super-hdr-class super-hdr-divider',
         style: shStyle
       });
 
-      // Group 5: SPEAKING (Colspan: Step 1 = 4, Step 2 = 3, Step 3 = 4)
-      const spkColSpan = (pageNum === 2 ? 3 : 4);
+      // Group 5: SPEAKING (Colspan: Step 1 = 4, Step 2 = 3, Step 3 = 3)
+      const spkColSpan = (pageNum === 1 ? 4 : 3);
       sh.push({
         label: 'SPEAKING',
         colSpan: spkColSpan,
@@ -6944,8 +6967,8 @@ export async function renderStudents(area, options = {}) {
           className: 'col-fit',
           sortable: true,
           align: 'center',
-          width: '54px',
-          minWidth: '50px',
+          width: '74px',
+          minWidth: '72px',
           render: (row) => {
             const cleanBatch = (row.batchName || '').replace(/^batch\s*/i, '').trim();
             const displayBatch = (cleanBatch && cleanBatch !== '—' && cleanBatch !== '— No Batch —') ? cleanBatch : '—';
@@ -6975,8 +6998,8 @@ export async function renderStudents(area, options = {}) {
           className: 'col-nis-cell',
           sortable: true,
           align: 'center',
-          width: '68px',
-          minWidth: '66px',
+          width: '84px',
+          minWidth: '80px',
           render: (row) => {
             const rawNis = (row.nis || '').trim();
             const displayNis = rawNis || '—';
@@ -7080,9 +7103,16 @@ export async function renderStudents(area, options = {}) {
           className: 'col-wrap',
           sortable: true,
           align: 'left',
-          minWidth: '100px',
+          minWidth: '110px',
           render: (row) => {
-            const bp = row.birthplace || '';
+            const rawBp = row.birthplace || '';
+            const normBp = (typeof window.normalizeBirthplace === 'function')
+              ? window.normalizeBirthplace(rawBp, row.displayName || row.name)
+              : rawBp;
+            const fallbackVillage = (!normBp && row.village)
+              ? ((typeof window.normalizeBirthplace === 'function') ? window.normalizeBirthplace(row.village, row.displayName || row.name) : row.village)
+              : '';
+            const bp = normBp || fallbackVillage;
             const display = bp || '—';
             return `
               <div class="student-cell-view">
@@ -8142,7 +8172,11 @@ export async function renderStudents(area, options = {}) {
         }
         updates.pin = trimmedPin;
       } else if (field === 'birthplace') {
-        updates.birthplace = value ? value.trim() : null;
+        const cleanedBp = (typeof window.normalizeBirthplace === 'function')
+          ? window.normalizeBirthplace(value, s?.name || '')
+          : (value ? value.trim() : '');
+        updates.birthplace = cleanedBp || null;
+        if (target && target.value !== cleanedBp) target.value = cleanedBp;
       } else if (field === 'birth_date') {
         updates.birth_date = value || null;
       } else if (field === 'province') {
@@ -9643,7 +9677,7 @@ export async function openStudentFullEdit(student, onSaved) {
     const payload = {
       name,
       gender:         document.getElementById('bfe-gender').value || null,
-      birthplace:     document.getElementById('bfe-birthplace')?.value.trim() || null,
+      birthplace:     ((typeof window.normalizeBirthplace === 'function') ? window.normalizeBirthplace(document.getElementById('bfe-birthplace')?.value, name) : document.getElementById('bfe-birthplace')?.value.trim()) || null,
       birth_date:     document.getElementById('bfe-birth').value  || null,
       religion:       document.getElementById('bfe-religion')?.value.trim() || null,
       province:       document.getElementById('bfe-province')?.value.trim() || null,
@@ -9739,7 +9773,7 @@ export async function showStudentDossierModal(studentId) {
 }
 
 /**
- * Open zoomed student photo viewer with Prev/Next navigation and Before/After photo replacement.
+ * Open zoomed student photo viewer with Prev/Next navigation, Camera/Upload, and interactive 3:4 Crop & Zoom.
  */
 export function openStudentPhotoZoomModal(studentId) {
   const roster = (typeof studentGrid !== 'undefined' && Array.isArray(studentGrid?.filteredData) && studentGrid.filteredData.length > 0)
@@ -9758,17 +9792,22 @@ export function openStudentPhotoZoomModal(studentId) {
     document.body.appendChild(modal);
   }
 
-  let pendingFile = null;
-  let pendingPreviewUrl = null;
+  let pendingSource = null;
   let isReplaceMode = false;
+  let activeCropper = null;
   let isSaving = false;
+  let isAiProcessing = false;
+
+  const destroyCropper = () => {
+    if (activeCropper) {
+      try { activeCropper.destroy(); } catch {}
+      activeCropper = null;
+    }
+  };
 
   const revokePreview = () => {
-    if (pendingPreviewUrl) {
-      URL.revokeObjectURL(pendingPreviewUrl);
-      pendingPreviewUrl = null;
-    }
-    pendingFile = null;
+    destroyCropper();
+    pendingSource = null;
   };
 
   const closeModal = () => {
@@ -9790,22 +9829,47 @@ export function openStudentPhotoZoomModal(studentId) {
     }
   };
 
-  const renderModal = () => {
+  const renderModal = async () => {
     const stu = roster[currentIndex];
     if (!stu) {
       closeModal();
       return;
     }
+    destroyCropper();
     const stuName = stu.displayName || stu.name || 'Student';
     const domImgSrc = document.querySelector(`img[data-stu-pic-id="${stu.id}"]`)?.getAttribute('src') || '';
     const rawPhoto = getCachedStudentPhoto(stu.id) || stu.photo_url || domImgSrc || '';
-    const beforeSrc = rawPhoto ? getBustedAvatarUrl(rawPhoto, stuName, stu.gender) : getBustedAvatarUrl('', stuName, stu.gender);
     const nisText = stu.nis ? `NIS ${stu.nis}` : 'No NIS';
     const batchText = stu.batches?.name || stu.batch_name || '';
     const metaText = [batchText, nisText].filter(Boolean).join(' · ');
 
+    const hasRealPhoto = Boolean(rawPhoto && !rawPhoto.startsWith('data:image/svg+xml'));
+    const canAiReframe = Boolean((pendingSource || hasRealPhoto) && !isSaving && !isAiProcessing);
+
+    const afterContentHtml = isAiProcessing
+      ? `<div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:var(--primary-tactical, #38bdf8);font-size:12px;text-align:center;padding:10px;width:100%;">
+          <span style="font-size:20px;font-weight:700;">AI</span>
+          <span style="font-weight:600;">Reframing 3:4 &amp; applying f/1.8 bokeh...</span>
+          <span style="color:var(--clr-text-3, #94a3b8);">Preserving identity &amp; expression</span>
+        </div>`
+      : pendingSource
+      ? `<div style="display:flex;flex-direction:column;align-items:center;gap:10px;width:100%;">
+          <div id="spzm-crop-stage" style="width:100%;max-width:240px;aspect-ratio:3/4;border-radius:8px;background:#020617;cursor:grab;" title="Drag to pan · Scroll or slide to zoom"></div>
+          <div style="display:flex;align-items:center;gap:10px;width:100%;max-width:260px;height:30px;">
+            <span style="font-size:12px;font-weight:700;color:var(--clr-text-3, #94a3b8);white-space:nowrap;">ZOOM</span>
+            <input type="range" id="spzm-zoom-slider" min="1" max="3" step="0.02" value="1" style="flex:1;accent-color:#38bdf8;cursor:pointer;">
+            <span id="spzm-zoom-val" style="font-size:12px;font-weight:700;color:var(--primary-tactical, #38bdf8);min-width:34px;text-align:right;font-variant-numeric:tabular-nums;">1.0×</span>
+            <button type="button" id="spzm-crop-reset" class="btn btn-secondary" style="height:30px;padding:0 10px;font-size:12px;">Reset</button>
+          </div>
+        </div>`
+      : `<div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:var(--clr-text-3, #94a3b8);font-size:12px;text-align:center;padding:10px;width:100%;">
+          <span style="font-size:24px;color:var(--primary-tactical, #38bdf8);">+</span>
+          <span>Click here to upload new photo</span>
+          <span style="font-size:12px;color:var(--clr-text-3, #94a3b8);">Supports crop &amp; zoom (3:4 portrait)</span>
+        </div>`;
+
     modal.innerHTML = `
-      <div class="modal-card" style="width:min(760px, 96vw);max-height:80vh;display:flex;flex-direction:column;background:var(--admin-card-bg, #0f172a);border:1px solid var(--clr-border, rgba(148,163,184,0.22));border-radius:12px;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,0.6);" onclick="event.stopPropagation();">
+      <div class="modal-card" style="width:min(780px, 96vw);max-height:85vh;display:flex;flex-direction:column;background:var(--admin-card-bg, #0f172a);border:1px solid var(--clr-border, rgba(148,163,184,0.22));border-radius:12px;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,0.6);" onclick="event.stopPropagation();">
         <div style="height:60px;min-height:60px;padding:0 10px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--clr-border, rgba(148,163,184,0.18));gap:10px;">
           <div style="min-width:0;">
             <div style="font-size:16px;font-weight:700;color:var(--clr-text-1, #f8fafc);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-transform:uppercase;">${escapeHtml(stuName)}</div>
@@ -9816,31 +9880,31 @@ export function openStudentPhotoZoomModal(studentId) {
 
         <div style="padding:10px;flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:10px;align-items:center;justify-content:center;">
           <div style="display:flex;align-items:center;justify-content:center;gap:10px;width:100%;">
-            <button type="button" id="spzm-prev" class="btn btn-secondary" style="height:40px;min-width:40px;padding:0 10px;font-size:16px;font-weight:700;${roster.length <= 1 ? 'opacity:0.4;pointer-events:none;' : ''}" title="Previous Student (←)">‹</button>
+            <button type="button" id="spzm-prev" class="btn btn-secondary" style="height:40px;min-width:40px;padding:0 10px;font-size:16px;font-weight:700;${(roster.length <= 1 || isReplaceMode) ? 'opacity:0.4;pointer-events:none;' : ''}" title="Previous Student (←)">‹</button>
             <div style="flex:1;display:grid;grid-template-columns:1fr 1fr;gap:10px;">
-              <div style="display:flex;flex-direction:column;gap:10px;background:rgba(2,6,23,0.45);border:1px solid var(--clr-border, rgba(148,163,184,0.18));border-radius:10px;padding:10px;align-items:center;justify-content:center;min-height:280px;">
+              <div style="display:flex;flex-direction:column;gap:10px;background:rgba(2,6,23,0.45);border:1px solid var(--clr-border, rgba(148,163,184,0.18));border-radius:10px;padding:10px;align-items:center;justify-content:center;min-height:300px;">
                 <span style="font-size:12px;font-weight:700;color:var(--clr-text-2, #cbd5e1);text-transform:uppercase;">BEFORE</span>
-                ${renderStudentAvatarImg(rawPhoto, stuName, stu.gender, 'width:100%;max-height:42vh;border-radius:8px;object-fit:contain;')}
+                ${renderStudentAvatarImg(rawPhoto, stuName, stu.gender, 'width:100%;max-width:240px;aspect-ratio:3/4;border-radius:8px;object-fit:cover;')}
               </div>
-              <div id="spzm-after-drop" style="display:flex;flex-direction:column;gap:10px;background:rgba(2,6,23,0.45);border:1px dashed var(--primary-tactical, #38bdf8);border-radius:10px;padding:10px;align-items:center;justify-content:center;min-height:280px;cursor:pointer;" title="Click to choose new photo">
+              <div id="spzm-after-drop" style="display:flex;flex-direction:column;gap:10px;background:rgba(2,6,23,0.45);border:1px dashed var(--primary-tactical, #38bdf8);border-radius:10px;padding:10px;align-items:center;justify-content:center;min-height:300px;${!pendingSource ? 'cursor:pointer;' : ''}">
                 <span style="font-size:12px;font-weight:700;color:var(--primary-tactical, #38bdf8);text-transform:uppercase;">AFTER</span>
-                ${pendingPreviewUrl
-                  ? `<img src="${escapeHtml(pendingPreviewUrl)}" alt="After" style="width:100%;max-height:42vh;border-radius:8px;object-fit:contain;">`
-                  : `<div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:var(--clr-text-3, #94a3b8);font-size:12px;text-align:center;padding:10px;">
-                      <span style="font-size:24px;color:var(--primary-tactical, #38bdf8);">+</span>
-                      <span>Click here to upload new photo</span>
-                    </div>`
-                }
+                ${afterContentHtml}
               </div>
             </div>
-            <button type="button" id="spzm-next" class="btn btn-secondary" style="height:40px;min-width:40px;padding:0 10px;font-size:16px;font-weight:700;${roster.length <= 1 ? 'opacity:0.4;pointer-events:none;' : ''}" title="Next Student (→)">›</button>
+            <button type="button" id="spzm-next" class="btn btn-secondary" style="height:40px;min-width:40px;padding:0 10px;font-size:16px;font-weight:700;${(roster.length <= 1 || isReplaceMode) ? 'opacity:0.4;pointer-events:none;' : ''}" title="Next Student (→)">›</button>
           </div>
           <input type="file" id="spzm-file-input" accept="image/*" class="hidden">
         </div>
 
-        <div style="height:60px;min-height:60px;padding:0 10px;display:flex;align-items:center;justify-content:flex-end;gap:10px;border-top:1px solid var(--clr-border, rgba(148,163,184,0.18));">
-          ${pendingFile ? `<button type="button" id="spzm-cancel-replace" class="btn btn-secondary" style="height:40px;padding:0 10px;font-weight:600;" ${isSaving ? 'disabled' : ''}>Clear</button>` : ''}
-          <button type="button" id="spzm-confirm-replace" class="btn btn-primary" style="height:40px;padding:0 20px;font-weight:700;" ${(!pendingFile || isSaving) ? 'disabled' : ''}>${isSaving ? 'Uploading...' : 'Confirm Replace'}</button>
+        <div style="height:60px;min-height:60px;padding:0 10px;display:flex;align-items:center;justify-content:space-between;gap:10px;border-top:1px solid var(--clr-border, rgba(148,163,184,0.18));">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <button type="button" id="spzm-ai-reframe" class="btn btn-secondary" style="height:40px;padding:0 10px;font-weight:600;border-color:rgba(56,189,248,0.45);color:var(--primary-tactical, #38bdf8);" ${!canAiReframe ? 'disabled' : ''}>${isAiProcessing ? 'Processing...' : (pendingSource ? 'Regenerate AI' : 'AI Reframe (f/1.8)')}</button>
+            ${pendingSource ? `<button type="button" id="spzm-switch-upload" class="btn btn-secondary" style="height:40px;padding:0 10px;" ${(isSaving || isAiProcessing) ? 'disabled' : ''}>Upload Other</button>` : ''}
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;">
+            ${pendingSource ? `<button type="button" id="spzm-cancel-replace" class="btn btn-secondary" style="height:40px;padding:0 10px;font-weight:600;" ${(isSaving || isAiProcessing) ? 'disabled' : ''}>Clear</button>` : ''}
+            <button type="button" id="spzm-confirm-replace" class="btn btn-primary" style="height:40px;padding:0 20px;font-weight:700;" ${(!pendingSource || isSaving || isAiProcessing) ? 'disabled' : ''}>${isSaving ? 'Uploading...' : 'Confirm Replace'}</button>
+          </div>
         </div>
       </div>
     `;
@@ -9848,12 +9912,12 @@ export function openStudentPhotoZoomModal(studentId) {
     modal.onclick = (e) => { if (e.target === modal && !isSaving) closeModal(); };
     document.getElementById('spzm-close')?.addEventListener('click', () => { if (!isSaving) closeModal(); });
     document.getElementById('spzm-prev')?.addEventListener('click', () => {
-      if (roster.length <= 1) return;
+      if (roster.length <= 1 || isReplaceMode) return;
       currentIndex = (currentIndex - 1 + roster.length) % roster.length;
       renderModal();
     });
     document.getElementById('spzm-next')?.addEventListener('click', () => {
-      if (roster.length <= 1) return;
+      if (roster.length <= 1 || isReplaceMode) return;
       currentIndex = (currentIndex + 1) % roster.length;
       renderModal();
     });
@@ -9861,31 +9925,93 @@ export function openStudentPhotoZoomModal(studentId) {
     const fileInput = document.getElementById('spzm-file-input');
     const openPicker = () => { if (!isSaving) fileInput?.click(); };
 
-    document.getElementById('spzm-after-drop')?.addEventListener('click', openPicker);
+    if (!pendingSource) {
+      document.getElementById('spzm-after-drop')?.addEventListener('click', openPicker);
+    }
+    document.getElementById('spzm-switch-upload')?.addEventListener('click', openPicker);
 
     fileInput?.addEventListener('change', (e) => {
       const file = e.target.files?.[0];
       if (!file) return;
       revokePreview();
-      pendingFile = file;
-      pendingPreviewUrl = URL.createObjectURL(file);
+      pendingSource = file;
       isReplaceMode = true;
       renderModal();
     });
 
     document.getElementById('spzm-cancel-replace')?.addEventListener('click', () => {
+      if (isSaving || isAiProcessing) return;
       revokePreview();
       isReplaceMode = false;
       renderModal();
     });
 
+    document.getElementById('spzm-ai-reframe')?.addEventListener('click', async () => {
+      if (isSaving || isAiProcessing) return;
+      const sourceToProcess = pendingSource || (hasRealPhoto ? rawPhoto : null);
+      if (!sourceToProcess) return;
+
+      isAiProcessing = true;
+      isReplaceMode = true;
+      renderModal();
+      try {
+        const reqBody = {};
+        if (typeof sourceToProcess === 'string') {
+          if (sourceToProcess.startsWith('data:')) {
+            reqBody.imageBase64 = sourceToProcess;
+          } else {
+            reqBody.imageUrl = sourceToProcess;
+          }
+        } else if (sourceToProcess instanceof Blob) {
+          reqBody.imageBase64 = await new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => resolve(reader.result);
+            reader.onerror = () => reject(new Error('Failed to read image file.'));
+            reader.readAsDataURL(sourceToProcess);
+          });
+        }
+
+        const sb = await getSupabase();
+        const { data, error } = await sb.functions.invoke('enhance-student-photo', { body: reqBody });
+        if (error) throw error;
+        if (!data?.ok || !data?.dataUrl) {
+          throw new Error(data?.error || 'AI photo reframe failed.');
+        }
+
+        revokePreview();
+        pendingSource = data.dataUrl;
+        showToast(`AI Reframe ready (key ${data.keyIndexUsed || 1}/${data.totalKeys || 1}). Review & Confirm Replace.`, 'success');
+      } catch (aiErr) {
+        showToast('AI Reframe failed: ' + (aiErr?.message || aiErr), 'error');
+      } finally {
+        isAiProcessing = false;
+        renderModal();
+      }
+    });
+
+    if (pendingSource) {
+      const stageEl = document.getElementById('spzm-crop-stage');
+      if (stageEl) {
+        try {
+          activeCropper = await mountPhotoCropper(stageEl, pendingSource, {
+            sliderEl: document.getElementById('spzm-zoom-slider'),
+            zoomLabelEl: document.getElementById('spzm-zoom-val'),
+            resetBtnEl: document.getElementById('spzm-crop-reset')
+          });
+        } catch (cropErr) {
+          showToast('Failed to load image for cropping: ' + (cropErr?.message || ''), 'error');
+        }
+      }
+    }
+
     document.getElementById('spzm-confirm-replace')?.addEventListener('click', async () => {
-      if (!pendingFile || isSaving) return;
+      if (!pendingSource || isSaving) return;
       isSaving = true;
+      const uploadTarget = activeCropper ? activeCropper.exportCroppedDataUrl(900, 1200) : pendingSource;
       renderModal();
       try {
         const instCode = String(stu.institutions?.name || 'CEC').toUpperCase().includes('TOP') ? 'TOP' : 'CEC';
-        const newUrl = await uploadStudentAvatar(pendingFile, stu.id, {
+        const newUrl = await uploadStudentAvatar(uploadTarget, stu.id, {
           institution: instCode,
           program: stu.programs?.name || '',
           batch: stu.batches?.name || stu.batch_name || '',

@@ -169,7 +169,7 @@
   display: grid;
   grid-template-columns: 1.15fr 1fr;
   gap: 10px;
-  padding: 10px;
+  padding: 10px 10px 0 10px;
   box-sizing: border-box;
   overflow: hidden;
 }
@@ -839,14 +839,15 @@
 
 /* 3. LOWER CONTROL PANEL (Strictly 50px height) */
 .conv-bottom-panel {
-  height: 50px;
-  flex: 0 0 50px;
+  height: auto;
+  flex: 0 0 auto;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 20px;
-  background: var(--clr-bg-1, #0d1424);
-  border-top: 1px solid var(--clr-border, rgba(255, 255, 255, 0.08));
+  padding: 10px;
+  margin: 0;
+  background: transparent !important;
+  border-top: none !important;
   box-sizing: border-box;
   z-index: 10;
 }
@@ -1296,18 +1297,30 @@
 }
 
 .conv-call-strip-card {
-  flex: 0 0 130px !important;
-  height: 130px !important;
-  min-height: 130px !important;
-  max-height: 130px !important;
+  flex: 0 0 auto !important;
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  overflow: visible !important;
 }
 
 .conv-call-strip-card .conv-card-body {
-  flex: 1 1 auto !important;
-  height: 100% !important;
-  padding: 10px !important;
-  justify-content: space-between !important;
+  flex: 0 0 auto !important;
+  height: auto !important;
+  padding: 0 !important;
+  justify-content: flex-start !important;
   gap: 10px !important;
+  overflow: visible !important;
+}
+
+.conv-call-row,
+.conv-call-row.is-trio {
+  flex: 0 0 60px !important;
+  height: 60px !important;
+  min-height: 60px !important;
 }
 
 /* Trio (3-Person) 3-Column Strip + 20px Bar (Cyan / Yellow / White) */
@@ -1526,13 +1539,14 @@
 
 /* Pair (60x60) & Trio (40x40) Square Portrait Header Row */
 .conv-call-row {
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  justify-items: center;
   align-items: center;
-  justify-content: space-between;
   gap: 10px;
   width: 100%;
-  flex: 1 1 0;
-  min-height: 0;
+  flex: 0 0 60px;
+  min-height: 60px;
 }
 
 .conv-call-person {
@@ -1563,9 +1577,18 @@
 }
 
 .conv-call-row.is-trio .conv-call-avatar-box {
-  width: 40px;
-  height: 40px;
-  font-size: 16px;
+  width: 60px;
+  height: 60px;
+  font-size: 22px;
+}
+
+.conv-trio-info,
+.conv-pair-info-mid {
+  display: none !important;
+}
+
+.conv-waiting-banner {
+  display: none !important;
 }
 
 .conv-call-avatar-box.peer-a {
@@ -1833,7 +1856,7 @@
   .conv-main-grid {
     display: flex;
     flex-direction: column;
-    padding: 10px;
+    padding: 10px 10px 0 10px;
     gap: 10px;
     overflow: hidden;
     flex: 1 1 0;
@@ -1917,7 +1940,7 @@
 
   .conv-bottom-panel {
     height: auto;
-    min-height: 60px;
+    min-height: 0;
     flex: 0 0 auto;
     padding: 10px;
     gap: 10px;

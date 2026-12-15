@@ -182,6 +182,11 @@ export class ConversationPacingEngine {
    */
   initSpeechRecognition() {
     if (typeof window === 'undefined') return;
+    if (/Android/i.test(navigator.userAgent || '')) {
+      // Android Chrome locks mic to WebRTC getUserMedia; skip SpeechRecognition to avoid OS mic conflict loop
+      this.isSttEnabled = false;
+      return;
+    }
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SpeechRecognition) {
       console.warn('[Pacing] SpeechRecognition not supported in this browser.');

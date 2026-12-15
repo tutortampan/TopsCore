@@ -799,13 +799,24 @@
           <!-- Camera Stream / Photo Preview Area -->
           <div class="webcam-viewport">
             <video id="webcam-stream" class="webcam-video" autoplay muted></video>
+            <div id="webcam-face-guide" class="webcam-face-guide" aria-hidden="true"></div>
             <img id="webcam-snapshot" class="hidden webcam-snapshot-img" alt="Student Photo Snapshot" />
+            <div id="webcam-crop-stage" class="hidden" style="position:absolute;inset:0;width:100%;height:100%;border-radius:inherit;" title="Drag to pan · Scroll or slide to zoom"></div>
             <canvas id="webcam-canvas" class="hidden" width="320" height="320"></canvas>
             <div id="camera-loading-overlay" class="d-flex flex-column align-center justify-center camera-loading-overlay">
               <div class="spinner mb-2"></div>
               <span>Connecting webcam...</span>
             </div>
           </div>
+
+          <!-- Crop & Zoom Controls (shown after snap or upload) -->
+          <div id="photo-crop-controls" class="hidden" style="display:flex;align-items:center;gap:10px;width:100%;max-width:260px;margin:0 auto;height:30px;">
+            <span style="font-size:12px;font-weight:700;color:#94a3b8;white-space:nowrap;">ZOOM</span>
+            <input type="range" id="photo-crop-slider" min="1" max="3" step="0.02" value="1" style="flex:1;accent-color:#38bdf8;cursor:pointer;" aria-label="Zoom Photo">
+            <span id="photo-crop-val" style="font-size:12px;font-weight:700;color:#38bdf8;min-width:34px;text-align:right;font-variant-numeric:tabular-nums;">1.0×</span>
+            <button type="button" id="photo-crop-reset" class="btn btn-secondary" style="height:30px;padding:0 10px;font-size:12px;">Reset</button>
+          </div>
+          <div id="photo-face-status" class="hidden" style="display:flex;align-items:center;justify-content:center;gap:10px;font-size:12px;font-weight:700;height:20px;margin:0 auto;"></div>
 
           <!-- Camera & Retake Device Upload Controls -->
           <div class="d-flex justify-center setup-controls-row" style="gap: 10px;">

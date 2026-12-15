@@ -4954,10 +4954,10 @@ select option.select-divider {
 }
 
 .webcam-viewport {
-  width: 200px !important;
-  height: 200px !important;
+  width: 180px !important;
+  height: 240px !important;
   margin: 0 auto !important;
-  border-radius: 50%;
+  border-radius: 20px;
   overflow: hidden;
   border: 3px solid #38bdf8;
   position: relative;
@@ -4966,6 +4966,25 @@ select option.select-divider {
   align-items: center;
   justify-content: center;
   box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+}
+
+.webcam-face-guide {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.webcam-face-guide::before {
+  content: '';
+  width: 62%;
+  height: 58%;
+  margin-top: -12%;
+  border-radius: 50%;
+  border: 1.5px dashed rgba(56, 189, 248, 0.55);
+  box-shadow: 0 0 0 999px rgba(2, 6, 23, 0.22);
 }
 
 .webcam-video {

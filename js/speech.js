@@ -625,15 +625,19 @@ function normalizeTranscript(text) {
  * Lightweight compressed audio recorder for Gemini Multimodal speech evaluation & Drive archival.
  * Records at ~20 kbps (Opus/WebM or MP4 fallback) so 30s of speech is ~75 KB (0 Supabase Storage).
  */
-export function createCompressedAudioRecorder({ audioBitsPerSecond = 20000 } = {}) {
+export function createCompressedAudioRecorder({ audioBitsPerSecond = 20000, maxSilenceMs = 0, onSilence = null } = {}) {
   let stream = null;
   let recorder = null;
   let chunks = [];
   let startedAt = 0;
   let mimeType = '';
   let aborted = false;
+  let silenceTimer = null;
+  let audioCtx = null;
 
   const cleanup = () => {
+    if (silenceTimer) { clearInterval(silenceTimer); silenceTimer = null; }
+    if (audioCtx) { try { audioCtx.close(); } catch (_) {} audioCtx = null; }
     try {
       if (stream) {
         stream.getTracks().forEach(t => { try { t.stop(); } catch (_) {} });
@@ -672,6 +676,34 @@ export function createCompressedAudioRecorder({ audioBitsPerSecond = 20000 } = {
         };
         startedAt = Date.now();
         recorder.start(500);
+        if (maxSilenceMs > 0 && typeof onSilence === 'function') {
+          try {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) {
+              audioCtx = new AudioCtx();
+              const src = audioCtx.createMediaStreamSource(stream);
+              const analyser = audioCtx.createAnalyser();
+              analyser.fftSize = 512;
+              src.connect(analyser);
+              const data = new Uint8Array(analyser.fftSize);
+              let lastVoiceAt = Date.now();
+              silenceTimer = setInterval(() => {
+                if (aborted || !recorder || recorder.state !== 'recording') return;
+                analyser.getByteTimeDomainData(data);
+                let peak = 0;
+                for (let i = 0; i < data.length; i++) {
+                  const dev = Math.abs(data[i] - 128);
+                  if (dev > peak) peak = dev;
+                }
+                if (peak >= 4) lastVoiceAt = Date.now();
+                if (Date.now() - lastVoiceAt >= maxSilenceMs) {
+                  if (silenceTimer) { clearInterval(silenceTimer); silenceTimer = null; }
+                  onSilence();
+                }
+              }, 250);
+            }
+          } catch (_) {}
+        }
         return true;
       } catch (_) {
         cleanup();

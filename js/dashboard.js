@@ -31,7 +31,7 @@ import {
     import { requireStudentSession, clearStudentSession, setStudentSession } from './session.js?v=20261106_v160';
     import { showToast, showLoading, hideLoading, getGrade, withTimeout, escapeHtml, escHtml } from './app.js?v=20261106_v160';
     import { testMicrophoneCapability } from './speech.js?v=20261126_v691';
-    import { processAndCompressAvatar } from './utils/avatar-engine.js?v=20261201_v693';
+    import { processAndCompressAvatar, mountPhotoCropper, validateStudentFace } from './utils/avatar-engine.js?v=20261215_v1';
     import {
       TOPSCORE_COLORS,
       GRADE_PALETTE,
@@ -1007,9 +1007,75 @@ import {
     // ── First-Entry Photo & Microphone Onboarding (Phase 12) ──
     let webcamStream = null;
     let onboardPhotoData = null;
+    let activeStudentCropper = null;
     let isPhotoRetakeMode = false;
     let currentPhotoRetakeTokens = 0;
     let currentDbUpdatedAt = null;
+
+    let liveFaceCheckSeq = 0;
+
+    function clearStudentCropper() {
+      liveFaceCheckSeq++;
+      if (activeStudentCropper) {
+        try { activeStudentCropper.destroy(); } catch {}
+        activeStudentCropper = null;
+      }
+      const stage = document.getElementById('webcam-crop-stage');
+      if (stage) {
+        stage.innerHTML = '';
+        stage.classList.add('hidden');
+      }
+      document.getElementById('photo-crop-controls')?.classList.add('hidden');
+      const faceStatus = document.getElementById('photo-face-status');
+      if (faceStatus) {
+        faceStatus.textContent = '';
+        faceStatus.classList.add('hidden');
+      }
+      document.getElementById('webcam-face-guide')?.classList.remove('hidden');
+    }
+
+    async function runLiveFaceStatusCheck() {
+      const faceStatus = document.getElementById('photo-face-status');
+      if (!faceStatus || !activeStudentCropper) return;
+      const seq = ++liveFaceCheckSeq;
+      faceStatus.classList.remove('hidden');
+      faceStatus.style.color = '#94a3b8';
+      faceStatus.textContent = 'Checking face…';
+      try {
+        const previewData = activeStudentCropper.exportCroppedDataUrl(600, 800);
+        const res = await validateStudentFace(previewData);
+        if (seq !== liveFaceCheckSeq || !activeStudentCropper) return;
+        if (res?.ok) {
+          faceStatus.style.color = '#22c55e';
+          faceStatus.textContent = 'Face Centered ✓';
+        } else {
+          faceStatus.style.color = '#fbbf24';
+          faceStatus.textContent = res?.message || 'Center face in frame';
+        }
+      } catch {
+        if (seq !== liveFaceCheckSeq) return;
+        faceStatus.classList.add('hidden');
+      }
+    }
+
+    async function activateStudentCropper(source) {
+      clearStudentCropper();
+      const stage = document.getElementById('webcam-crop-stage');
+      const controls = document.getElementById('photo-crop-controls');
+      const sliderEl = document.getElementById('photo-crop-slider');
+      const zoomLabelEl = document.getElementById('photo-crop-val');
+      const resetBtnEl = document.getElementById('photo-crop-reset');
+      if (!stage) return;
+      document.getElementById('webcam-face-guide')?.classList.add('hidden');
+      stage.classList.remove('hidden');
+      controls?.classList.remove('hidden');
+      activeStudentCropper = await mountPhotoCropper(stage, source, {
+        sliderEl,
+        zoomLabelEl,
+        resetBtnEl,
+        onAdjustEnd: () => { runLiveFaceStatusCheck(); }
+      });
+    }
 
     function getPhotoRetakeState() {
       const tokens = Math.max(0, Number(currentPhotoRetakeTokens || 0));
@@ -1168,17 +1234,16 @@ import {
       const img = document.getElementById('webcam-snapshot');
       const overlay = document.getElementById('camera-loading-overlay');
       try {
-        const compressed = await processAndCompressAvatar(file, 'student');
-        onboardPhotoData = compressed;
-        if (img) {
-          img.src = onboardPhotoData;
-          img.classList.remove('hidden');
-        }
+        stopOnboardWebcam();
         if (video) video.classList.add('hidden');
         if (overlay) overlay.classList.add('hidden');
-        stopOnboardWebcam();
+        if (img) img.classList.add('hidden');
+        onboardPhotoData = file;
+        await activateStudentCropper(file);
         updatePhotoGateState();
       } catch (err) {
+        clearStudentCropper();
+        onboardPhotoData = null;
         showToast('Failed to process selected image: ' + (err?.message || 'Invalid file'), 'error');
       } finally {
         e.target.value = '';
@@ -1195,37 +1260,27 @@ import {
         // --- SNAP PHOTO ACTION ---
         if (!video || !canvas || !img) return;
 
-        canvas.width = 900;
-        canvas.height = 1200;
-        const ctx = canvas.getContext('2d');
-        ctx.translate(900, 0);
-        ctx.scale(-1, 1);
-
         const vw = video.videoWidth || 720;
         const vh = video.videoHeight || 960;
-        const vRatio = vw / vh;
-        const tRatio = 900 / 1200;
-        let sx = 0, sy = 0, sw = vw, sh = vh;
-        if (vRatio > tRatio) {
-          sw = vh * tRatio;
-          sx = (vw - sw) / 2;
-        } else {
-          sh = vw / tRatio;
-          sy = (vh - sh) * 0.35;
-        }
-        ctx.drawImage(video, sx, sy, sw, sh, 0, 0, 900, 1200);
+        canvas.width = vw;
+        canvas.height = vh;
+        const ctx = canvas.getContext('2d');
+        ctx.translate(vw, 0);
+        ctx.scale(-1, 1);
+        ctx.drawImage(video, 0, 0, vw, vh);
 
-        let dataUrl = canvas.toDataURL('image/webp', 0.85);
+        let dataUrl = canvas.toDataURL('image/webp', 0.9);
         if (!dataUrl.startsWith('data:image/webp')) {
-          dataUrl = canvas.toDataURL('image/jpeg', 0.85);
+          dataUrl = canvas.toDataURL('image/jpeg', 0.9);
         }
         onboardPhotoData = dataUrl;
-        img.src = onboardPhotoData;
-        img.classList.remove('hidden');
+        img.classList.add('hidden');
         video.classList.add('hidden');
         stopOnboardWebcam();
+        await activateStudentCropper(dataUrl);
       } else {
         // --- RETAKE PHOTO ACTION ---
+        clearStudentCropper();
         onboardPhotoData = null;
         if (img) {
           img.src = '';
@@ -1249,16 +1304,27 @@ import {
 
       const btn = document.getElementById('btn-confirm-photo-setup');
       btn.disabled = true;
-      btn.textContent = 'Uploading to Drive…';
+      btn.textContent = 'Verifying face…';
 
       let uploadSucceeded = false;
       try {
-        let finalPhotoUrl = onboardPhotoData;
+        const rawSource = activeStudentCropper
+          ? activeStudentCropper.exportCroppedDataUrl(900, 1200)
+          : onboardPhotoData;
+
+        const faceCheck = await validateStudentFace(rawSource);
+        if (!faceCheck?.ok) {
+          showToast(faceCheck?.message || 'Please make sure your full face is clearly visible in the photo.', 'warning');
+          return;
+        }
+
+        btn.textContent = 'Uploading to Drive…';
+        let finalPhotoUrl = rawSource;
         try {
-          finalPhotoUrl = await processAndCompressAvatar(onboardPhotoData, 'student');
+          finalPhotoUrl = await processAndCompressAvatar(rawSource, 'student');
         } catch (compErr) {
           console.warn('Avatar compression notice:', compErr);
-          finalPhotoUrl = onboardPhotoData;
+          finalPhotoUrl = rawSource;
         }
 
         const upRes = await uploadStudentPhoto(session.student_id, finalPhotoUrl);
@@ -1303,6 +1369,7 @@ import {
 
       if (uploadSucceeded) {
         stopOnboardWebcam();
+        clearStudentCropper();
         onboardPhotoData = null;
         isPhotoRetakeMode = false;
         const fileInp = document.getElementById('onboard-photo-file');
@@ -1322,6 +1389,7 @@ import {
       if (!isPhotoRetakeMode) return;
       if (e.target && e.target.id === 'photo-setup-modal') {
         stopOnboardWebcam();
+        clearStudentCropper();
         onboardPhotoData = null;
         isPhotoRetakeMode = false;
         const fileInp = document.getElementById('onboard-photo-file');
@@ -1353,6 +1421,7 @@ import {
 
       // No photo registered! Clean state and show Photo & Mic Setup Modal (Camera Only)
       hideLoading();
+      clearStudentCropper();
       isPhotoRetakeMode = false;
       onboardPhotoData = null;
       micReady = false;

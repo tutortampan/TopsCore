@@ -189,7 +189,7 @@ async function renderUnifiedRegistrationView(container, rootArea) {
             </div>
             <div class="text-xs text-muted d-flex flex-column gap-1" style="line-height: 1.35; font-size: 12px;">
               <div>&bull; <b>Req:</b> <code>INSTITUTION</code>, <code>PROGRAM</code>, <code>BATCH</code>, <code>NAME</code></div>
-              <div>&bull; <b>Opt:</b> <code>GENDER</code>, <code>BIRTH_DATE</code>, <code>PIN</code></div>
+              <div>&bull; <b>Opt:</b> <code>GENDER</code>, <code>BIRTHPLACE</code>, <code>BIRTH_DATE</code>, <code>PIN</code></div>
               <div>&bull; <b>Pacing:</b> Auto-unlocks <b>Level 1</b>.</div>
             </div>
           </div>
@@ -220,7 +220,12 @@ async function renderUnifiedRegistrationView(container, rootArea) {
             </select>
           </div>
 
-          <!-- Row 2: DOB + Institution + Program -->
+          <!-- Row 2: Birthplace + DOB + Institution + Program -->
+          <div class="form-group mb-0">
+            <label class="form-label" style="font-size: 12px;">Birthplace</label>
+            <input type="text" class="form-control" id="indiv-birthplace" placeholder="e.g. Mataram" autocomplete="off" />
+          </div>
+
           <div class="form-group mb-0">
             <label class="form-label" style="font-size: 12px;">Date of Birth</label>
             <input type="date" class="form-control" id="indiv-birth" />
@@ -504,9 +509,11 @@ async function renderUnifiedRegistrationView(container, rootArea) {
           const rawProg = getVal(['program', 'programname', 'kelas', 'class']);
           const rawBatch = getVal(['batch', 'angkatan', 'batchname']);
           const rawGender = getVal(['gender', 'jeniskelamin', 'sex']);
+          const rawBirthplace = getVal(['birthplace', 'placeofbirth', 'tempatlahir', 'birth_place']);
           const rawBirth = getVal(['birthdate', 'dob', 'tanggallahir', 'birth_date']);
           const rawProvince = getVal(['province', 'provinsi', 'prov']);
           const rawCity = getVal(['city', 'kota', 'kabupaten', 'kabkot', 'district']);
+          const rawVillage = getVal(['village', 'desa', 'kelurahan']);
           const rawPin = getVal(['pin', 'password', 'pass']) || '1234';
 
           // Resolve Institution
@@ -591,13 +598,20 @@ async function renderUnifiedRegistrationView(container, rootArea) {
             existingId = existingDb.id;
           }
 
+          const cleanedName = cleanStudentName(rawName);
+          const cleanBp = (typeof window.normalizeBirthplace === 'function')
+            ? (window.normalizeBirthplace(rawBirthplace, cleanedName) || window.normalizeBirthplace(rawVillage, cleanedName))
+            : (rawBirthplace || rawVillage || '').trim();
+
           const item = {
             no: idx + 1,
-            name: cleanStudentName(rawName),
+            name: cleanedName,
             gender: rawGender || null,
+            birthplace: cleanBp || null,
             birthDate: rawBirth || null,
             province: rawProvince || null,
             city: rawCity || null,
+            village: rawVillage || null,
             pin: rawPin,
             instId: finalInstId,
             instName: finalInstName || (rawInst ? `${rawInst} (Unmatched)` : '—'),
@@ -762,9 +776,11 @@ async function renderUnifiedRegistrationView(container, rootArea) {
           if (resolvedBatchId) updData.batch_id = resolvedBatchId;
           if (resolvedProgLevelId) updData.level_id = resolvedProgLevelId;
           if (s.gender) updData.gender = s.gender;
+          if (s.birthplace) updData.birthplace = s.birthplace;
           if (s.birthDate) updData.birth_date = s.birthDate;
           if (s.province) updData.province = s.province;
           if (s.city) updData.city = s.city;
+          if (s.village) updData.village = s.village;
 
           let { error: updErr } = await sb.from('students').update(updData).eq('id', s.existingId);
           if (updErr && (updData.province || updData.city)) {
@@ -786,6 +802,7 @@ async function renderUnifiedRegistrationView(container, rootArea) {
             batch_id: resolvedBatchId,
             level_id: resolvedProgLevelId,
             gender: s.gender || null,
+            birthplace: s.birthplace || null,
             birth_date: s.birthDate || null,
             pin: pinVal,
             pin_hash: pinHash,
@@ -984,6 +1001,7 @@ async function renderUnifiedRegistrationView(container, rootArea) {
   document.getElementById('btn-reset-indiv-form')?.addEventListener('click', () => {
     document.getElementById('indiv-name').value = '';
     document.getElementById('indiv-gender').value = '';
+    if (document.getElementById('indiv-birthplace')) document.getElementById('indiv-birthplace').value = '';
     document.getElementById('indiv-birth').value = '';
     document.getElementById('indiv-pin').value = '1234';
   });
@@ -1029,12 +1047,16 @@ async function renderUnifiedRegistrationView(container, rootArea) {
     }
 
     const gender = document.getElementById('indiv-gender').value || null;
+    const rawIndivBp = document.getElementById('indiv-birthplace')?.value || '';
     const birthDate = document.getElementById('indiv-birth').value || null;
     const pin = document.getElementById('indiv-pin').value.trim() || '1234';
     const isActive = document.getElementById('indiv-active').value === 'true';
 
     // Rule 2.23: Clean student name stored in database without honorific prefix
     const formattedName = cleanStudentName(rawName);
+    const formattedBirthplace = (typeof window.normalizeBirthplace === 'function')
+      ? (window.normalizeBirthplace(rawIndivBp, formattedName) || null)
+      : (rawIndivBp.trim() || null);
 
     saveBtn.disabled = true;
     saveBtn.textContent = 'Registering…';
@@ -1070,6 +1092,7 @@ async function renderUnifiedRegistrationView(container, rootArea) {
         program_id: progId,
         batch_id: batchId,
         gender,
+        birthplace: formattedBirthplace,
         birth_date: birthDate,
         province: 'Nusa Tenggara Barat',
         city: 'Kota Mataram',
@@ -1120,6 +1143,7 @@ async function renderUnifiedRegistrationView(container, rootArea) {
       // Clear input fields for next entry
       document.getElementById('indiv-name').value = '';
       document.getElementById('indiv-gender').value = '';
+      if (document.getElementById('indiv-birthplace')) document.getElementById('indiv-birthplace').value = '';
       document.getElementById('indiv-birth').value = '';
       document.getElementById('indiv-pin').value = '1234';
       document.getElementById('indiv-name').focus();

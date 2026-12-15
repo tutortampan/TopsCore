@@ -40,6 +40,7 @@
     "test:class-analytics": "node scripts/test_class_analytics_flush_layout_and_zero_gap.mjs",
     "test:class-hub-theme": "node scripts/test_class_hub_theme_subpanel_and_attempts_modal.mjs",
     "test:safeguards": "node scripts/test_repetitive_mastery_safeguards.mjs",
+    "test:birthplace": "node scripts/test_birthplace_normalizer.mjs",
     "test:table": "node scripts/test_universal_table_standardization.mjs",
     "test:universal-table": "node scripts/test_universal_table_standardization.mjs",
     "test:tutor-room-typography": "node scripts/test_unified_tutor_room_typography_and_loading.mjs",

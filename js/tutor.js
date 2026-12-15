@@ -2266,7 +2266,7 @@ function resetAttendanceState() {
   _attendanceMap.clear();
   const activeStep = Math.min(3, Math.max(1, Number(_selectedLevelNumber || _finesLevelNumber) || 1));
   _students.forEach(s => {
-    _attendanceMap.set(s.id, 'ABSENT'); // Default initial state
+    _attendanceMap.set(s.id, 'PRESENT'); // Default initial state
     const vKey = getViolationKey(s.id, activeStep);
     if (!_violationsMap.has(vKey)) {
       _violationsMap.set(vKey, { word_count: 0, fine_amount: 0, paid_amount: 0, debt_amount: 0 });
@@ -2651,8 +2651,8 @@ async function startSession(sessionType, targetTestId = null) {
     preloadViolationsFromCloud();
   }
 
-  // Reset student attendance to ABSENT/UNCHECKED initially, then hydrate existing DB rows if session was reused
-  _students.forEach(s => _attendanceMap.set(s.id, 'ABSENT'));
+  // Reset student attendance to PRESENT initially, then hydrate existing DB rows if session was reused
+  _students.forEach(s => _attendanceMap.set(s.id, 'PRESENT'));
   if (_sb && isUuid(_activeSession?.id) && (typeof navigator === 'undefined' || navigator.onLine)) {
     try {
       const { data: existingAttRows } = await _sb
@@ -2758,7 +2758,7 @@ function render4ColAttendanceTable() {
   tbody.innerHTML = '';
 
   _students.forEach(s => {
-    const status = _attendanceMap.get(s.id) || 'ABSENT';
+    const status = _attendanceMap.get(s.id) || 'PRESENT';
     const tr = document.createElement('tr');
     const studentDisplayName = cleanStudentName(s.name);
     const batchLabel = getStudentBatchLabel(s);
@@ -3391,6 +3391,7 @@ function getExamsForClass(cls, levelNum = _gradeLevelNumber) {
     }
     if (levelNum === 2) {
       return [
+        { key: 'PT', label: 'PT', title: 'Placement Test (Max 50)', min: null, target: 50, type: 'DIAGNOSTIC' },
         { key: 'EX1', label: 'EXP-1', title: 'Exam 1 Deposit (Min 75 / Max 120)', min: 75, target: 120, type: 'WEEKLY_DEPOSIT' },
         { key: 'EX2', label: 'EXP-2', title: 'Exam 2 Deposit (Min 155 / Max 280)', min: 155, target: 280, type: 'WEEKLY_DEPOSIT' },
         { key: 'EX3', label: 'EXP-3', title: 'Exam 3 Deposit (Min 235 / Max 440)', min: 235, target: 440, type: 'WEEKLY_DEPOSIT' },
@@ -3412,7 +3413,7 @@ function getExamsForClass(cls, levelNum = _gradeLevelNumber) {
       { key: 'EX4', label: 'EXP-4', title: 'Exam 4 Deposit', min: 60, target: 100, type: 'WEEKLY_DEPOSIT' }
     ];
   }
-  if (d === 'BASIC') {
+  if (d === 'BASIC' || d === 'BASIC_ENGLISH') {
     return [
       { key: 'EX1', label: 'EXP-1', title: 'Exam 1 Mid-Exam (Min 60 / Max 100)', min: 60, target: 100, type: 'PERIODIC_EXAM' },
       { key: 'EX2', label: 'EXP-2', title: 'Exam 2 Final-Exam (Min 60 / Max 100)', min: 60, target: 100, type: 'PERIODIC_EXAM' }
@@ -3436,6 +3437,7 @@ function getExamsForClass(cls, levelNum = _gradeLevelNumber) {
     }
     if (levelNum === 2) {
       return [
+        { key: 'PT', label: 'PT', title: 'Placement Test (Min 10 / Max 30)', min: 10, target: 30, type: 'DIAGNOSTIC' },
         { key: 'EX1', label: 'EXP-1', title: 'Exam 1 (Min 17 / Max 30)', min: 17, target: 30, type: 'PERIODIC_EXAM' },
         { key: 'EX2', label: 'EXP-2', title: 'Exam 2 (Min 17 / Max 30)', min: 17, target: 30, type: 'PERIODIC_EXAM' }
       ];
@@ -3458,21 +3460,20 @@ function getExamsForClass(cls, levelNum = _gradeLevelNumber) {
     ];
   }
   if (d === 'SPEAKING') {
-    if (levelNum === 3) {
-      return [
-        { key: 'EX1', label: 'EXP-1', title: 'Exam 1 Rubric (Min 3 / Max 5)', min: 3, target: 5, type: 'PERIODIC_EXAM', rubric: 'SPEAKING_5_AXIS' },
-        { key: 'EX2', label: 'EXP-2', title: 'Exam 2 Rubric (Min 3 / Max 5)', min: 3, target: 5, type: 'PERIODIC_EXAM', rubric: 'SPEAKING_5_AXIS' },
-        { key: 'EX3', label: 'EXP-3', title: 'Exam 3 Rubric (Min 3 / Max 5)', min: 3, target: 5, type: 'PERIODIC_EXAM', rubric: 'SPEAKING_5_AXIS' }
-      ];
-    }
-    const spkMin = levelNum === 1 ? 10 : 12;
+    const spkMin = levelNum === 1 ? 10 : (levelNum === 2 ? 12 : 15);
     if (levelNum === 1) {
       return [
-        { key: 'PT', label: 'PT', title: 'Placement Test (Max 25)', min: null, target: 25, type: 'DIAGNOSTIC' },
+        { key: 'PT', label: 'PT', title: 'Placement Test (Min 5 / Max 25)', min: 5, target: 25, type: 'DIAGNOSTIC' },
         { key: 'EX1', label: 'EXP-1', title: `Exam 1 (Min ${spkMin} / Max 25)`, min: spkMin, target: 25, type: 'PERIODIC_EXAM', rubric: 'SPEAKING_5_AXIS' },
         { key: 'EX2', label: 'EXP-2', title: `Exam 2 (Min ${spkMin} / Max 25)`, min: spkMin, target: 25, type: 'PERIODIC_EXAM', rubric: 'SPEAKING_5_AXIS' },
-        { key: 'EX3', label: 'EXP-3', title: `Exam 3 (Min ${spkMin} / Max 25)`, min: spkMin, target: 25, type: 'PERIODIC_EXAM', rubric: 'SPEAKING_5_AXIS' },
-        { key: 'EX4', label: 'PRAC', title: `Exam 4 Practice (Min ${spkMin} / Max 25)`, min: spkMin, target: 25, type: 'PRACTICE', rubric: 'SPEAKING_5_AXIS' }
+        { key: 'PRACTICE', label: 'EXP-3', title: 'Exam 3 Practice (Min 5 / Max 25)', min: 5, target: 25, type: 'PRACTICE', rubric: 'SPEAKING_5_AXIS' }
+      ];
+    }
+    if (levelNum === 2) {
+      return [
+        { key: 'PT', label: 'PT', title: 'Placement Test (Min 5 / Max 25)', min: 5, target: 25, type: 'DIAGNOSTIC' },
+        { key: 'EX1', label: 'EXP-1', title: `Exam 1 (Min ${spkMin} / Max 25)`, min: spkMin, target: 25, type: 'PERIODIC_EXAM', rubric: 'SPEAKING_5_AXIS' },
+        { key: 'EX2', label: 'EXP-2', title: `Exam 2 (Min ${spkMin} / Max 25)`, min: spkMin, target: 25, type: 'PERIODIC_EXAM', rubric: 'SPEAKING_5_AXIS' }
       ];
     }
     return [
@@ -3493,6 +3494,15 @@ function getExamsForClass(cls, levelNum = _gradeLevelNumber) {
   ];
 }
 
+function resolveExamPassThreshold(examMeta) {
+  if (!examMeta) return 60;
+  if (examMeta.passThreshold != null) return Number(examMeta.passThreshold);
+  if (examMeta.min != null && examMeta.target > 0) {
+    return Math.round((Number(examMeta.min) / Number(examMeta.target)) * 100);
+  }
+  return 60;
+}
+
 /**
  * Score Color Class Resolver (Dynamic 5-Color Pass-Anchored SSOT)
  */
@@ -3510,7 +3520,7 @@ function getScoreColorClass(score, target = 100, passThreshold = 60) {
 
 const _gradeSaveTimers = new Map();
 
-async function syncGradeToCloud({ studentId, batchId, classId, stepLevel, subjectCode, examKey, rawScore, targetScore, examType }) {
+async function syncGradeToCloud({ studentId, batchId, classId, stepLevel, subjectCode, examKey, rawScore, targetScore, examType, passThreshold = 60 }) {
   if (!isUuid(studentId) || !isUuid(batchId)) return;
   const dedupeKey = `grade_${stepLevel}_${subjectCode}_${studentId}_${examKey}`;
 
@@ -3567,7 +3577,7 @@ async function syncGradeToCloud({ studentId, batchId, classId, stepLevel, subjec
   }
 
   const pct = targetScore > 0 ? Math.min(100, Math.round(((rawScore / targetScore) * 100) * 100) / 100) : rawScore;
-  const grade = calculateGrade(pct);
+  const grade = calculateGrade(pct, { passThreshold });
   const upsertPayload = {
     student_id: studentId,
     batch_id: batchId,
@@ -3662,6 +3672,7 @@ function normalizeLegacyExamKey(rawKey) {
   if (k === 'W2' || k === 'U2') return 'EX2';
   if (k === 'W3' || k === 'U3') return 'EX3';
   if (k === 'W4') return 'EX4';
+  if (k === 'PRAC' || k === 'PR') return 'PRACTICE';
   return k;
 }
 
@@ -3710,23 +3721,40 @@ async function loadGradesForActiveMatrix(lvlNum, subjectCode) {
       : Promise.resolve({ ok: true, rows: [] });
 
     const activeExamsForQuery = getExamsForClass({ code: subjectCode, modality: subjectCode }, lvlNum);
+    const targetDiscipline = detectClassDiscipline(subjectCode);
+    const resolveSlotWithBasicFallback = (tObj, lvlOverride = null) => {
+      let ek = resolveExamSlotFromTest(
+        {
+          shell_code: tObj.shell_code || tObj.test_shell_code,
+          title: tObj.title || tObj.test_title,
+          test_type: tObj.test_type,
+          test_subtype: tObj.test_subtype,
+          category: tObj.category || tObj.test_category,
+          display_order: tObj.display_order,
+          classes: tObj.classes
+        },
+        targetDiscipline,
+        lvlNum,
+        { themeCode: tObj.theme_code, levelNumber: lvlOverride ?? lvlNum }
+      );
+      if (targetDiscipline === 'BASIC_ENGLISH') {
+        const code = String(tObj.shell_code || tObj.test_shell_code || '').toUpperCase();
+        const title = String(tObj.title || tObj.test_title || '').toLowerCase();
+        const themeCode = String(tObj.theme_code || tObj.payload?.theme_code || '').toUpperCase();
+        const clsCode = String(tObj.classes?.code || '').toUpperCase();
+        const isBasicTest = clsCode.includes('BSC') || clsCode.includes('BAS') || code.includes('1BSC') || code.includes('1BAS') || title.includes('tell me') || title.includes('100 question');
+        if (isBasicTest) {
+          if (title.includes('tell me') || code.includes('1BSC-A') || code.includes('1BAS-A') || themeCode === 'A') ek = 'EX1';
+          else if (title.includes('100 question') || title.includes('selection') || code.includes('1BSC-B') || code.includes('1BSC-C') || code.includes('1BAS-B') || code.includes('1BAS-C') || themeCode === 'B' || themeCode === 'C') ek = 'EX2';
+        }
+      }
+      return ek;
+    };
+
     const activeExamTestIds = _tests
       .filter(t => {
         const clsObj = t.class_id ? _classes.find(c => c.id === t.class_id) : null;
-        const ek = resolveExamSlotFromTest(
-          {
-            shell_code: t.shell_code,
-            title: t.title,
-            test_type: t.test_type,
-            test_subtype: t.test_subtype,
-            category: t.category,
-            display_order: t.display_order,
-            classes: clsObj
-          },
-          detectClassDiscipline(subjectCode),
-          lvlNum,
-          { levelNumber: lvlNum }
-        );
+        const ek = resolveSlotWithBasicFallback({ ...t, classes: clsObj }, lvlNum);
         return Boolean(ek && activeExamsForQuery.some(e => e.key === ek && (isStorySystem || e.type !== 'WEEKLY_DEPOSIT')));
       })
       .map(t => t.id)
@@ -3737,7 +3765,7 @@ async function loadGradesForActiveMatrix(lvlNum, subjectCode) {
         .from('attempts')
         .select(selectCols)
         .in('student_id', studentIds)
-        .in('status', ['submitted', 'auto_submitted', 'evaluated', 'graded', 'SUBMITTED', 'AUTO_SUBMITTED', 'EVALUATED', 'GRADED']);
+        .in('status', ['submitted', 'auto_submitted', 'evaluated', 'graded', 'completed', 'SUBMITTED', 'AUTO_SUBMITTED', 'EVALUATED', 'GRADED', 'COMPLETED']);
       if (activeExamTestIds.length > 0) {
         q = q.in('test_id', activeExamTestIds);
       }
@@ -3747,12 +3775,12 @@ async function loadGradesForActiveMatrix(lvlNum, subjectCode) {
     const attemptsSelectFull = 'student_id, test_id, score, total_questions, percentage, effective_score, is_manual_override, is_forgiven, forgiven_reason, is_remedial, is_remedial_unlocked, test_shell_code, test_title, test_type, test_subtype, test_category, theme_code, tests(id, class_id, shell_code, title, test_type, test_subtype, category, display_order, classes(name, code))';
     const attemptsSelectFallback = 'student_id, test_id, score, total_questions, percentage, effective_score, is_manual_override, is_forgiven, forgiven_reason, is_remedial, is_remedial_unlocked, test_shell_code, test_title, test_type, test_subtype, test_category, theme_code';
 
-    const attemptsPromise = studentIds.length > 0
+    const attemptsPromise = (studentIds.length > 0 && (!isManualClass || activeExamTestIds.length > 0))
       ? buildAttemptsQuery(attemptsSelectFull)
       : Promise.resolve({ data: null, error: null });
 
     const sbSubjectCode = normalizeAcademicSubjectCode(subjectCode);
-    const sbSaaPromise = (!isSystemAuthoritative && studentIds.length > 0 && [1, 2, 3].includes(Number(lvlNum)) && sbSubjectCode)
+    const sbSaaPromise = (!isCbtVocabSubject && studentIds.length > 0 && [1, 2, 3].includes(Number(lvlNum)) && sbSubjectCode)
       ? sb
           .from('student_academic_assessments')
           .select('student_id, step_level, subject_code, assessment_key, raw_score, target_score, percentage')
@@ -3787,7 +3815,7 @@ async function loadGradesForActiveMatrix(lvlNum, subjectCode) {
     sheetRows.forEach(row => {
       const normalizedKey = normalizeLegacyExamKey(row.exam_key);
       if (!normalizedKey) return;
-      const gradeKey = `${row.step_level ?? lvlNum}_${row.subject_code ?? subjectCode}_${row.student_id}_${normalizedKey}`;
+      const gradeKey = `${lvlNum}_${subjectCode}_${row.student_id}_${normalizedKey}`;
       manualKeys.add(gradeKey);
       const rawCandidate = row.raw_score != null ? row.raw_score : row.percentage;
       const srcT = row.raw_score != null ? (row.target_score ?? null) : 100;
@@ -3800,7 +3828,7 @@ async function loadGradesForActiveMatrix(lvlNum, subjectCode) {
     (sbSaaRes?.data || []).forEach(row => {
       const normalizedKey = normalizeLegacyExamKey(row.assessment_key);
       if (!normalizedKey) return;
-      const gradeKey = `${row.step_level ?? lvlNum}_${subjectCode}_${row.student_id}_${normalizedKey}`;
+      const gradeKey = `${lvlNum}_${subjectCode}_${row.student_id}_${normalizedKey}`;
       manualKeys.add(gradeKey);
       const rawCandidate = row.raw_score != null ? row.raw_score : row.percentage;
       const srcT = row.raw_score != null ? (row.target_score ?? null) : 100;
@@ -3853,7 +3881,7 @@ async function loadGradesForActiveMatrix(lvlNum, subjectCode) {
             }
           }
 
-          const examKey = resolveExamSlotFromTest(
+          const examKey = resolveSlotWithBasicFallback(
             {
               shell_code: tObj.shell_code || att.test_shell_code,
               title: tObj.title || att.test_title,
@@ -3861,11 +3889,10 @@ async function loadGradesForActiveMatrix(lvlNum, subjectCode) {
               test_subtype: tObj.test_subtype || att.test_subtype,
               category: tObj.category || att.test_category,
               display_order: tObj.display_order,
+              theme_code: att.theme_code,
               classes: tObj.classes || clsObj
             },
-            targetDisc,
-            lvlNum,
-            { themeCode: att.theme_code, levelNumber: attLevelNum }
+            attLevelNum
           );
           if (!examKey) return;
 
@@ -3875,14 +3902,16 @@ async function loadGradesForActiveMatrix(lvlNum, subjectCode) {
           const targetScore = Number(examMeta.target || 100);
           const gradeKey = `${lvlNum}_${subjectCode}_${att.student_id}_${examKey}`;
           const isAdminOverride = Boolean(att.is_manual_override);
-
+          const isRem = Boolean(att.is_remedial_unlocked || att.is_remedial);
           const isForgiven = Boolean(att.is_forgiven);
           const fr = String(att.forgiven_reason || '');
 
           if (isStorySystem) {
+            if (manualKeys.has(gradeKey) && !isAdminOverride && !isForgiven) return;
             // Exact SSOT match with room.html (student-management.js): map attempt % via calculateGrade(pct, { passThreshold: 40 }) -> 1..5
-            const rawPct = att.effective_score != null ? Number(att.effective_score) : (att.percentage != null ? Number(att.percentage) : (att.score != null ? Number(att.score) : null));
+            let rawPct = att.effective_score != null ? Number(att.effective_score) : (att.percentage != null ? Number(att.percentage) : (att.score != null ? Number(att.score) : null));
             if (rawPct === null || isNaN(rawPct)) return;
+            if (isRem && !isAdminOverride && !isForgiven) rawPct = Math.min(rawPct, 60);
             const effPct = isForgiven ? Math.max(40, rawPct) : rawPct;
             const clampedPct = Math.max(0, Math.min(100, effPct));
             const grd = calculateGrade(clampedPct, { passThreshold: 40 });
@@ -3906,13 +3935,17 @@ async function loadGradesForActiveMatrix(lvlNum, subjectCode) {
             const isPhrases = isExplicitPhrases || (!isExplicitWords && (shellUp.includes('PHRASES') || titleUp.includes('PHRASES') || (tq > 0 && tq <= 100 && tq < targetScore * 0.4)));
             const isUnified = !isExplicitWords && !isExplicitPhrases && tq > 0 && tq >= targetScore;
 
+            const sectionCap = isUnified ? targetScore : (tq > 0 ? tq : targetScore);
             let sc = rawSc;
+            if (isRem && !isAdminOverride && !isForgiven && sc !== null && !isNaN(sc)) {
+              sc = Math.min(sc, Math.round(sectionCap * 0.6));
+            }
             if (isForgiven || isAdminOverride || att.effective_score != null) {
-              const sectionCap = isUnified ? targetScore : (tq > 0 ? tq : targetScore);
-              const effPct = isForgiven
+              let effPct = isForgiven
                 ? Math.max(60, Number(att.effective_score ?? att.percentage ?? 60))
                 : (att.effective_score != null ? Number(att.effective_score) : null);
               if (effPct != null && !isNaN(effPct)) {
+                if (isRem && !isAdminOverride && !isForgiven) effPct = Math.min(effPct, 60);
                 const effPts = Math.round((effPct / 100) * sectionCap);
                 if (sc === null || isNaN(sc) || isAdminOverride || (isForgiven && effPts > sc)) {
                   sc = effPts;
@@ -3945,12 +3978,21 @@ async function loadGradesForActiveMatrix(lvlNum, subjectCode) {
           }
 
           if (manualKeys.has(gradeKey) && !isAdminOverride && !isForgiven) return; // Manual entry takes precedence over raw CBT; Admin Override / Forgiven wins over all
-          const effPctNonVocab = isForgiven
+          let effPctNonVocab = isForgiven
             ? Math.max(60, Number(att.effective_score ?? att.percentage ?? 60))
             : (att.effective_score != null ? Number(att.effective_score) : (att.percentage != null ? Number(att.percentage) : null));
+          if (isRem && !isAdminOverride && !isForgiven && effPctNonVocab != null) {
+            effPctNonVocab = Math.min(effPctNonVocab, 60);
+          }
           let rawVal = targetScore === 100 && effPctNonVocab != null
             ? Math.round(effPctNonVocab)
             : (att.score != null ? Number(att.score) : (effPctNonVocab != null ? Math.round((effPctNonVocab / 100) * targetScore) : null));
+          if (isRem && !isAdminOverride && !isForgiven && rawVal !== null && !isNaN(rawVal)) {
+            const capVal = targetScore <= 5
+              ? Math.round((0.6 * targetScore) * 10) / 10
+              : Math.round(0.6 * targetScore);
+            rawVal = Math.min(rawVal, capVal);
+          }
           if (isForgiven && effPctNonVocab != null) {
             const forgivenVal = targetScore <= 5
               ? Math.round(((effPctNonVocab / 100) * targetScore) * 10) / 10
@@ -4029,7 +4071,8 @@ async function loadGradesForActiveMatrix(lvlNum, subjectCode) {
           if (inp.value !== String(val)) {
             inp.value = val;
             const target = Number(inp.dataset.targetScore || 100);
-            inp.className = `grade-manual-input ${getScoreColorClass(val, target)}`;
+            const passThr = Number(inp.dataset.passThreshold || 60);
+            inp.className = `grade-manual-input ${getScoreColorClass(val, target, passThr)}`;
           }
         } else if (inp.value !== '') {
           inp.value = '';
@@ -4206,7 +4249,8 @@ function renderGradeMatrix() {
     exams.forEach(e => {
       const gradeKey = `${_gradeLevelNumber}_${_gradeSelectedClass.modality || _gradeSelectedClass.code}_${s.id}_${e.key}`;
       const score = _manualGrades.get(gradeKey) ?? '';
-      const colorCls = getScoreColorClass(score, e.target || 100);
+      const passThr = resolveExamPassThreshold(e);
+      const colorCls = getScoreColorClass(score, e.target || 100, passThr);
       const lockAttrs = isManualClass
         ? (e.rubric ? 'title="Double-click to open 1–5 Rubric Picker"' : '')
         : 'disabled readonly tabindex="-1" style="cursor:not-allowed; pointer-events:none; opacity:0.95;" title="System CBT Score — Read-Only in Tutor Desk (Manage in Admin)"';
@@ -4217,6 +4261,7 @@ function renderGradeMatrix() {
                  data-student-id="${s.id}"
                  data-exam-key="${e.key}"
                  data-target-score="${e.target || 100}"
+                 data-pass-threshold="${passThr}"
                  data-exam-type="${e.type || 'PERIODIC_EXAM'}"
                  data-batch-id="${s.batch_id || ''}"
                  value="${score !== '' ? score : ''}"
@@ -4255,7 +4300,8 @@ function renderGradeMatrix() {
         } else {
           _manualGrades.delete(k);
         }
-        inp.className = `grade-manual-input ${getScoreColorClass(num, targetScore)}`;
+        const passThr = Number(inp.dataset.passThreshold || 60);
+        inp.className = `grade-manual-input ${getScoreColorClass(num, targetScore, passThr)}`;
         try {
           localStorage.setItem('topscore_manual_grades', JSON.stringify(Array.from(_manualGrades.entries())));
         } catch (_) {}
@@ -4269,7 +4315,8 @@ function renderGradeMatrix() {
           examKey: examKey,
           rawScore: num,
           targetScore,
-          examType: examType
+          examType: examType,
+          passThreshold: passThr
         });
       });
       });
@@ -4582,7 +4629,8 @@ async function checkRestorableSession() {
         } else {
           await loadStudentsForTopProgram(_selectedTopProgram);
         }
-        // Restore attendance map from localStorage + Supabase for active session
+        // Restore attendance map from localStorage + Supabase for active session (default PRESENT)
+        _students.forEach(s => _attendanceMap.set(s.id, 'PRESENT'));
         try {
           const savedAttRaw = localStorage.getItem('topscore_active_tutor_attendance');
           if (savedAttRaw) {
@@ -4830,54 +4878,204 @@ if (typeof document !== 'undefined') {
     const code = String(cls?.code || '').toUpperCase();
     const isTwoExams = code.includes('BASIC') || code.includes('GRAM') || String(cls?.name || '').toLowerCase().includes('basic') || String(cls?.name || '').toLowerCase().includes('grammar');
     const slots = isTwoExams ? ['EX-1', 'EX-2'] : ['EX-1', 'EX-2', 'EX-3', 'EX-4'];
+    const slotLetters = ['A', 'B', 'C', 'D'];
+    const clsDisc = detectClassDiscipline(cls?.code || cls?.name || '');
 
-    let tests = [];
-    try {
-      const sb = await getSupabase();
-      if (sb && cls?.id) {
-        const { data } = await sb.from('tests').select('id, title, shell_code, status').eq('class_id', cls.id);
-        tests = data || [];
-      }
-    } catch (_) {}
+    let tests = (typeof _tests !== 'undefined' && Array.isArray(_tests) && cls?.id)
+      ? _tests.filter(t => t.class_id === cls.id)
+      : [];
+    if (!tests.length && cls?.id) {
+      body.innerHTML = '<div style="padding:20px;text-align:center;color:#94a3b8;font-size:12px;">Loading exam sessions...</div>';
+      try {
+        const sb = await getSupabase();
+        if (sb && cls?.id) {
+          const { data } = await sb.from('tests').select('id, title, shell_code, status, test_type, test_subtype, category, display_order, total_questions, duration_minutes, payload').eq('class_id', cls.id);
+          tests = data || [];
+        }
+      } catch (_) {}
+    }
+
+    const totalStudents = Array.isArray(_students) ? _students.length : 0;
+    const fmtHm = (iso) => {
+      if (!iso) return '—';
+      const d = new Date(iso);
+      if (isNaN(d.getTime())) return '—';
+      return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+    };
+    const fmtDur = (m) => {
+      const total = Math.max(0, Math.round(Number(m) || 0));
+      if (total < 60) return `${total} mins`;
+      const h = Math.floor(total / 60);
+      const rem = total % 60;
+      return rem > 0 ? `${h}h ${rem}m` : `${h}h`;
+    };
 
     body.innerHTML = `<div class="exam-cards-grid">${slots.map((slot, idx) => {
-      const match = tests.find(t => String(t.shell_code || t.title || '').toUpperCase().includes(slot) || String(t.title || '').toUpperCase().includes(`EXAM ${idx + 1}`));
-      const isOpen = String(match?.status || '').toUpperCase() === 'PUBLISHED';
+      const targetKey = `EX${idx + 1}`;
+      const letter = slotLetters[idx];
+      const match = tests.find(t => {
+        const resolved = resolveExamSlotFromTest(t, clsDisc, cls?.level_number || null);
+        if (resolved === targetKey) return true;
+        const sh = String(t.shell_code || '').toUpperCase();
+        const tt = String(t.title || '').toUpperCase();
+        return sh.includes(slot) || sh.includes(targetKey) || sh.includes(`-${letter}-EXAM`) || tt.includes(`EXAM ${idx + 1}`) || tt.includes(`THEME ${letter}`);
+      });
+
+      const payload = match?.payload && typeof match.payload === 'object' ? match.payload : {};
+      const normSess = payload.test_session || null;
+      const remSess = payload.remedial_session || null;
+      const nowMs = Date.now();
+      const isSessActive = (s) => s && (s.status === 'UNLOCKED' || s.status === 'REMEDIAL') && (!s.auto_close_at || new Date(s.auto_close_at).getTime() > nowMs);
+      const isNormalLive = isSessActive(normSess) && normSess.status === 'UNLOCKED';
+      const isRemedialLive = isSessActive(remSess) && remSess.status === 'REMEDIAL';
+      const isLive = isNormalLive || isRemedialLive || String(match?.status || '').toUpperCase() === 'PUBLISHED' && (normSess?.status === 'UNLOCKED' || remSess?.status === 'REMEDIAL');
+      const activeSess = isNormalLive ? normSess : (isRemedialLive ? remSess : null);
+      const remainingMinutes = activeSess?.auto_close_at
+        ? Math.max(0, Math.ceil((new Date(activeSess.auto_close_at).getTime() - nowMs) / 60000))
+        : (activeSess?.duration_minutes || match?.duration_minutes || 30);
+
+      const qCount = Number(match?.total_questions || payload.total_questions || 0);
+      const durMins = Number(activeSess?.duration_minutes || match?.duration_minutes || payload.duration_minutes || 30);
+      const paceSec = qCount > 0 ? Math.max(1, Math.round((durMins * 60) / qCount)) : null;
+      const rawTitle = match?.title || `${cls?.name || 'Class'} ${slot}`;
+      const cleanTitle = rawTitle.replace(/^.*?(?:Exam\s*\d+\s*[-–:]\s*)/i, '').trim() || rawTitle;
+      const statusRight = isNormalLive
+        ? `<span style="color:#00c000;">LIVE ${remainingMinutes}m</span>`
+        : (isRemedialLive
+            ? `<span style="color:#ffff00;">REM ${remainingMinutes}m</span>`
+            : `${totalStudents}/${totalStudents} Ready (100%)`);
+      const halfBtnStyle = 'flex:1 1 0 !important; width:auto !important; min-width:0 !important; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;';
+
+      const actionButtons = !isLive
+        ? `<div class="card-block-row-buttons">
+             <button type="button" class="btn-wireframe-normal btn-desk-open-session" data-test-id="${match?.id || ''}" data-mode="normal" style="${halfBtnStyle}">NORMAL (${totalStudents})</button>
+             <button type="button" class="btn-wireframe-remidi btn-desk-open-session" data-test-id="${match?.id || ''}" data-mode="remedial" style="${halfBtnStyle}">REMEDI (0)</button>
+           </div>`
+        : `<div class="card-block-row-buttons">
+             <button type="button" class="btn-wireframe-edit-time btn-desk-add-time" data-test-id="${match?.id || ''}" style="${halfBtnStyle}">+10M TIME</button>
+             <button type="button" class="btn-wireframe-close btn-desk-close-session" data-test-id="${match?.id || ''}" style="${halfBtnStyle}">CLOSE</button>
+           </div>`;
+
       return `
-        <div class="exam-cbt-card ${isOpen ? 'is-open' : ''}" data-test-id="${match?.id || ''}">
-          <div class="exam-cbt-top">
-            <span class="exam-cbt-code">${slot}</span>
-            <span class="exam-cbt-badge ${isOpen ? 'open' : 'locked'}">${isOpen ? 'OPEN' : 'LOCKED'}</span>
+        <div class="theme-test-card-frame" style="height:280px !important; min-height:280px !important; box-sizing:border-box; border:1px solid rgba(255,255,255,0.1); background:#0f172a; border-radius:10px; display:flex; flex-direction:column; justify-content:space-between; overflow:hidden;" data-test-id="${match?.id || ''}">
+          <div style="display:flex; flex-direction:column;">
+            <div class="title-area title-area-board" style="border-radius:9px 9px 0 0; padding:0 10px;">
+              <div class="title-left-group">
+                <div class="title-icon-box"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg></div>
+                <h3 class="title-text" style="margin:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" title="EXAM ${idx + 1} - ${cleanTitle}">EXAM ${idx + 1} - ${cleanTitle}</h3>
+              </div>
+            </div>
+            <div style="padding:10px 10px 0 10px; display:flex; flex-direction:column; gap:6px;">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; font-size:12px; font-weight:600; color:#94a3b8;">
+                <span style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0;">${rawTitle}</span>
+                <span style="flex-shrink:0; font-weight:800; font-variant-numeric:tabular-nums; color:#cbd5e1;">${statusRight}</span>
+              </div>
+              <div style="background:rgba(0,0,0,0.35); border:1px solid rgba(255,255,255,0.06); border-radius:6px; padding:6px 10px; display:flex; flex-direction:column; gap:4px; line-height:1.4;">
+                <div style="display:flex; justify-content:space-between; align-items:center; font-size:12px;">
+                  <span style="color:#94a3b8; font-weight:500;">Question Count:</span>
+                  <span style="color:#ffffff; font-weight:700; font-variant-numeric:tabular-nums;">${qCount > 0 ? qCount : '—'}</span>
+                </div>
+                <div style="display:flex; justify-content:space-between; align-items:center; font-size:12px;">
+                  <span style="color:#94a3b8; font-weight:500;">Time / Question:</span>
+                  <span style="color:#38bdf8; font-weight:700; font-variant-numeric:tabular-nums;">${paceSec ? `${paceSec}s/Q` : '—'}</span>
+                </div>
+                <div style="display:flex; justify-content:space-between; align-items:center; font-size:12px;">
+                  <span style="color:#94a3b8; font-weight:500;">Exam Duration:</span>
+                  <span style="color:#ffffff; font-weight:700; font-variant-numeric:tabular-nums;">${fmtDur(durMins)}</span>
+                </div>
+                <div style="display:flex; justify-content:space-between; align-items:center; font-size:12px;">
+                  <span style="color:#94a3b8; font-weight:500;">Schedule:</span>
+                  <span style="color:#ffffff; font-weight:700; font-variant-numeric:tabular-nums;">${isLive && activeSess ? `${fmtHm(activeSess.unlocked_at)} – ${fmtHm(activeSess.auto_close_at)}` : '—'}</span>
+                </div>
+                <div style="display:flex; justify-content:space-between; align-items:center; font-size:12px;">
+                  <span style="color:#94a3b8; font-weight:500;">Remaining Time:</span>
+                  <span style="color:${isLive ? (isRemedialLive && !isNormalLive ? '#ffff00' : '#00c000') : '#94a3b8'}; font-weight:700; font-variant-numeric:tabular-nums;">${isLive ? fmtDur(remainingMinutes) : '—'}</span>
+                </div>
+              </div>
+            </div>
           </div>
-          <div class="exam-cbt-name">${match?.title || `${cls?.name || 'Class'} ${slot}`}</div>
-          <button type="button" class="btn-exam-toggle" data-test-id="${match?.id || ''}" data-open="${isOpen ? '1' : '0'}">
-            ${isOpen ? 'LOCK EXAM' : 'UNLOCK EXAM'}
-          </button>
+          <div style="padding:0 10px 10px 10px;">${actionButtons}</div>
         </div>`;
     }).join('')}</div>`;
 
-    body.querySelectorAll('.btn-exam-toggle').forEach(btn => {
-      btn.addEventListener('click', async () => {
+    const updateSessionPayload = async (testId, mutator, toastMsg) => {
+      if (!testId) {
+        showTutorToast('Exam test not yet created in Admin.', 'alert-triangle', 'warning', 2500);
+        return;
+      }
+      const tObj = tests.find(t => t.id === testId) || {};
+      const nextPayload = { ...(tObj.payload || {}) };
+      const nextStatus = mutator(nextPayload, tObj);
+      try {
+        const sb = await getSupabase();
+        const { error } = await sb.from('tests').update({ status: nextStatus, payload: nextPayload }).eq('id', testId);
+        if (error) throw error;
+        tObj.payload = nextPayload;
+        tObj.status = nextStatus;
+        showTutorToast(toastMsg, 'check-circle', 'success', 2000);
+        renderCbtExamCards(cls);
+      } catch (err) {
+        showTutorToast('Failed: ' + err.message, 'alert-triangle', 'error', 3000);
+      }
+    };
+
+    body.querySelectorAll('.btn-desk-open-session').forEach(btn => {
+      btn.addEventListener('click', () => {
         const testId = btn.dataset.testId;
-        if (!testId) {
-          showTutorToast('Exam test not yet created in Admin.', 'alert-triangle', 'warning', 2500);
-          return;
-        }
-        const nextOpen = btn.dataset.open !== '1';
-        try {
-          const sb = await getSupabase();
-          const { error } = await sb.from('tests').update({ status: nextOpen ? 'PUBLISHED' : 'DRAFT' }).eq('id', testId);
-          if (error) throw error;
-          showTutorToast(`${nextOpen ? 'Exam unlocked' : 'Exam locked'}.`, 'check-circle', 'success', 2000);
-          renderCbtExamCards(cls);
-        } catch (err) {
-          showTutorToast('Failed: ' + err.message, 'alert-triangle', 'error', 3000);
-        }
+        const mode = btn.dataset.mode === 'remedial' ? 'remedial' : 'normal';
+        const now = new Date();
+        updateSessionPayload(testId, (p, tObj) => {
+          const dur = Number(tObj.duration_minutes || p.duration_minutes || 30);
+          const closeAt = new Date(now.getTime() + dur * 60000).toISOString();
+          const sessObj = {
+            status: mode === 'remedial' ? 'REMEDIAL' : 'UNLOCKED',
+            unlocked_at: now.toISOString(),
+            auto_close_at: closeAt,
+            duration_minutes: dur,
+            allowed_student_ids: Array.isArray(_students) ? _students.map(s => s.id) : []
+          };
+          if (mode === 'remedial') p.remedial_session = sessObj;
+          else p.test_session = sessObj;
+          return 'PUBLISHED';
+        }, `${mode === 'remedial' ? 'Remedial' : 'Normal'} session opened.`);
+      });
+    });
+
+    body.querySelectorAll('.btn-desk-add-time').forEach(btn => {
+      btn.addEventListener('click', () => {
+        updateSessionPayload(btn.dataset.testId, (p) => {
+          const s = p.test_session?.status === 'UNLOCKED' ? p.test_session : p.remedial_session;
+          if (s) {
+            const baseMs = s.auto_close_at ? Math.max(Date.now(), new Date(s.auto_close_at).getTime()) : Date.now();
+            s.auto_close_at = new Date(baseMs + 10 * 60000).toISOString();
+            s.duration_minutes = (Number(s.duration_minutes) || 30) + 10;
+          }
+          return 'PUBLISHED';
+        }, '+10 minutes added.');
+      });
+    });
+
+    body.querySelectorAll('.btn-desk-close-session').forEach(btn => {
+      btn.addEventListener('click', () => {
+        updateSessionPayload(btn.dataset.testId, (p) => {
+          if (p.test_session) p.test_session.status = 'LOCKED';
+          if (p.remedial_session) p.remedial_session.status = 'LOCKED';
+          return 'PUBLISHED';
+        }, 'Exam session closed.');
       });
     });
   }
 
+  function setClassroomDockHidden(hidden) {
+    const dock = document.getElementById('tutor-master-dock');
+    if (dock) {
+      if (hidden) dock.style.setProperty('display', 'none', 'important');
+      else dock.style.removeProperty('display');
+    }
+  }
+
   async function renderFinalExamStudentList(cls) {
+    setClassroomDockHidden(true);
     const body = getBodyEl();
     if (!body) return;
     body.innerHTML = '<div style="padding:20px;text-align:center;color:#94a3b8;font-size:12px;">Loading students...</div>';
@@ -4917,8 +5115,9 @@ if (typeof document !== 'undefined') {
     }
 
     body.innerHTML = `
-      <div class="attendance-table-wrap" style="overflow-x:auto;">
-        <table class="attendance-4col-table" style="width:100%;border-collapse:collapse;table-layout:fixed;">
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <div class="attendance-table-wrap" style="max-height:calc(100dvh - 280px);overflow-y:auto;overflow-x:auto;border:1px solid rgba(148,163,184,0.18);border-radius:10px;background:rgba(15,23,42,0.55);">
+          <table class="attendance-4col-table" style="width:100%;border-collapse:collapse;table-layout:fixed;">
           <colgroup>
             <col style="width:36px;">
             <col style="width:auto;">
@@ -4928,7 +5127,7 @@ if (typeof document !== 'undefined') {
             <col style="width:34px;">
             <col style="width:38px;">
           </colgroup>
-          <thead>
+          <thead style="position:sticky;top:0;z-index:2;background:#0f172a;">
             <tr>
               <th style="text-align:center;padding:6px 2px;">PIC</th>
               <th style="text-align:left !important;padding:6px 8px;">STUDENT</th>
@@ -4974,7 +5173,15 @@ if (typeof document !== 'undefined') {
             }).join('')}
           </tbody>
         </table>
-      </div>`;
+      </div>
+      <div style="flex-shrink:0;padding:8px 10px;border:1px solid rgba(148,163,184,0.18);border-radius:10px;background:rgba(15,23,42,0.55);font-size:12px;color:#cbd5e1;display:flex;flex-direction:column;gap:3px;">
+        <div style="display:grid;grid-template-columns:28px 1fr 90px;align-items:center;"><strong style="color:#00c000;">A</strong><span style="text-align:center;">87–99 (22–24)</span><strong style="color:#00c000;text-align:right;">EXCELLENT</strong></div>
+        <div style="display:grid;grid-template-columns:28px 1fr 90px;align-items:center;"><strong style="color:#95ff00;">B</strong><span style="text-align:center;">74–86 (19–21)</span><strong style="color:#95ff00;text-align:right;">VERY GOOD</strong></div>
+        <div style="display:grid;grid-template-columns:28px 1fr 90px;align-items:center;"><strong style="color:#ffff00;">C</strong><span style="text-align:center;">60–73 (15–18)</span><strong style="color:#ffff00;text-align:right;">GOOD</strong></div>
+        <div style="display:grid;grid-template-columns:28px 1fr 90px;align-items:center;"><strong style="color:#ff8c00;">D</strong><span style="text-align:center;">40–59 (10–14)</span><strong style="color:#ff8c00;text-align:right;">ENOUGH</strong></div>
+        <div style="display:grid;grid-template-columns:28px 1fr 90px;align-items:center;"><strong style="color:#ff0000;">E</strong><span style="text-align:center;">0–39 (0–9)</span><strong style="color:#ff0000;text-align:right;">LESS</strong></div>
+      </div>
+    </div>`;
 
     body.querySelectorAll('.fe-table-row').forEach(row => {
       row.addEventListener('click', () => {
@@ -5032,79 +5239,75 @@ if (typeof document !== 'undefined') {
     const parsedNotes = parseFinalExamReportNotes(_feLatestReport);
     const DEFAULT_AVATAR_SVG = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'><rect width='40' height='40' rx='20' fill='%231e293b'/><circle cx='20' cy='15' r='7' fill='%2364748b'/><path d='M8 34c2-6 7-9 12-9s10 3 12 9' fill='%2364748b'/></svg>";
     const avatar = st.photo_url || DEFAULT_AVATAR_SVG;
-    const defaultHint = 'Rekam sesi interview (Main Examiner + Siswa), lalu klik Stop untuk mengisi nilai &amp; keterangan 4 pilar.';
+    const defaultHint = 'Record the interview session, then click Stop to auto-fill 4-pillar scores &amp; notes.';
     const initTotal = (Number(fe?.tutor_fluency || 0) + Number(fe?.tutor_grammar || 0) + Number(fe?.tutor_comprehension || 0) + Number(fe?.tutor_pronunciation || 0));
     const initBadge = getFeTotalBadge(initTotal);
 
+    setClassroomDockHidden(true);
     body.innerHTML = `
-      <div class="fe-detail-card">
-        <div class="fe-rec-bar" style="display:flex;align-items:center;gap:10px;padding:10px;min-height:60px;height:60px;">
-          <img class="fe-detail-photo" src="${avatar}" alt="${st.name}" style="width:40px;height:40px;border-radius:8px;flex-shrink:0;object-fit:cover;" onerror="this.onerror=null;this.src=&quot;${DEFAULT_AVATAR_SVG}&quot;">
-          <div class="fe-student-name" style="flex:1;min-width:0;font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left;">${st.name}</div>
-          <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
-            <span id="fe-drive-badge" class="hidden" style="font-size:12px;font-weight:700;padding:2px 6px;border-radius:6px;"></span>
-            <button type="button" class="btn-exam-back hidden" id="btn-fe-retry" style="height:40px;padding:0 10px;font-size:12px;">↻</button>
-            <button type="button" class="btn-exam-back hidden" id="btn-fe-download" style="height:40px;padding:0 10px;font-size:12px;" title="Fallback local audio download">⬇</button>
-            <div class="fe-rec-timer" id="fe-rec-timer" style="flex:0 0 auto;font-size:12px;line-height:1;text-align:right;color:#94a3b8;">00:00</div>
-            <button type="button" class="btn-fe-rec" id="btn-fe-record" style="width:40px;height:40px;padding:0;font-size:12px;line-height:1.1;border-radius:8px;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;flex-shrink:0;">●<br>REC</button>
+      <div style="display:flex;flex-direction:column;gap:10px;height:calc(100dvh - 180px);">
+        <div style="display:flex;align-items:stretch;gap:10px;flex-shrink:0;">
+          <img class="fe-detail-photo" src="${avatar}" alt="${st.name}" style="width:90px;height:90px;border-radius:10px;flex-shrink:0;object-fit:cover;border:1px solid rgba(148,163,184,0.18);" onerror="this.onerror=null;this.src=&quot;${DEFAULT_AVATAR_SVG}&quot;">
+          <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:10px;">
+            <div style="height:40px;padding:0 10px;border:1px solid rgba(148,163,184,0.18);border-radius:10px;background:rgba(15,23,42,0.55);display:flex;align-items:center;gap:6px;">
+              <div class="fe-student-name" style="flex:1;min-width:0;font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left;">${st.name}</div>
+              <span id="fe-drive-badge" class="hidden" style="font-size:12px;font-weight:700;padding:2px 6px;border-radius:6px;flex-shrink:0;"></span>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+              <button type="button" class="btn-exam-back" id="btn-fe-back-list" style="height:40px;min-height:40px;padding:0 10px;font-size:12px;display:inline-flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap;">← LIST</button>
+              <button type="button" class="${initTotal > 0 ? 'btn-exam-toggle' : 'btn-exam-back'}" id="btn-fe-save" style="height:40px;min-height:40px;padding:0 10px;font-size:12px;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;${initTotal > 0 ? 'background:rgba(34,197,94,0.18);border-color:#22c55e;color:#4ade80;' : ''}">SAVE SCORE</button>
+            </div>
           </div>
         </div>
 
-        <div class="fe-actions-row">
-          <button type="button" class="btn-exam-back" id="btn-fe-back-list">← LIST</button>
-          <button type="button" class="btn-exam-back" id="btn-fe-copy-report" title="Copy report for student">📋 REPORT</button>
-          <button type="button" class="btn-exam-back" id="btn-fe-wa" title="Send report via WhatsApp">💬 WA</button>
-          <button type="button" class="btn-exam-toggle" id="btn-fe-save" style="background:rgba(34,197,94,0.18);border-color:#22c55e;color:#4ade80;">SAVE SCORE</button>
-        </div>
-
-        <div style="overflow-x:auto;border:1px solid rgba(148,163,184,0.18);border-radius:10px;background:rgba(15,23,42,0.55);">
+        <div style="flex:1;min-height:0;overflow-y:auto;overflow-x:auto;border:1px solid rgba(148,163,184,0.18);border-radius:10px;background:rgba(15,23,42,0.55);">
           <table class="attendance-4col-table" style="width:100%;border-collapse:collapse;font-size:12px;">
-            <thead>
-              <tr style="background:rgba(30,41,59,0.85);">
-                <th style="text-align:center;padding:8px 6px;width:110px;font-size:12px;color:#94a3b8;letter-spacing:0.04em;">PILLAR</th>
-                <th style="text-align:left !important;padding:8px 10px;font-size:12px;color:#94a3b8;letter-spacing:0.04em;">NOTES</th>
+            <thead style="position:sticky;top:0;z-index:2;background:#0f172a;">
+              <tr style="background:#0f172a;">
+                <th style="text-align:center !important;padding:6px 4px;width:66px;font-size:12px;color:#94a3b8;letter-spacing:0.04em;">PILLAR</th>
+                <th style="text-align:center !important;padding:6px 10px;font-size:12px;color:#94a3b8;letter-spacing:0.04em;">NOTES</th>
               </tr>
             </thead>
             <tbody>
               <tr style="border-top:1px solid rgba(148,163,184,0.12);">
-                <td style="padding:8px 6px;text-align:center;vertical-align:middle;">
-                  <div style="font-size:12px;font-weight:800;color:#94a3b8;letter-spacing:0.04em;margin-bottom:4px;">FLUENCY</div>
+                <td style="padding:4px;text-align:center;vertical-align:middle;">
+                  <div style="font-size:12px;font-weight:800;color:#94a3b8;letter-spacing:0.04em;margin-bottom:2px;">FLNCY</div>
                   <div style="white-space:nowrap;">
-                    <input type="number" class="fe-pillar-input" id="fe-inp-fl" min="0" max="25" value="${fe?.tutor_fluency ?? ''}" placeholder="0" style="width:38px;padding:2px;font-size:14px;font-weight:800;text-align:center;display:inline-block;color:${fe?.tutor_fluency != null ? getFePillarColor(fe.tutor_fluency) : '#e2e8f0'};">
+                    <input type="number" class="fe-pillar-input" id="fe-inp-fl" min="0" max="25" value="${fe?.tutor_fluency ?? ''}" placeholder="0" style="width:34px;padding:2px;font-size:14px;font-weight:800;text-align:center;display:inline-block;color:${fe?.tutor_fluency != null ? getFePillarColor(fe.tutor_fluency) : '#e2e8f0'};">
                     <span style="font-size:12px;color:#64748b;font-weight:700;">/25</span>
                   </div>
                 </td>
-                <td id="fe-fb-fl" style="padding:8px 10px;text-align:left !important;color:#cbd5e1;line-height:1.45;font-size:12px;vertical-align:middle;">${parsedNotes.fl ? escapeHtml(parsedNotes.fl) : '—'}</td>
+                <td id="fe-fb-fl" style="padding:4px 10px;text-align:left !important;color:#cbd5e1;line-height:1.35;font-size:12px;vertical-align:middle;">${parsedNotes.fl ? escapeHtml(parsedNotes.fl) : '—'}</td>
               </tr>
               <tr style="border-top:1px solid rgba(148,163,184,0.12);">
-                <td style="padding:8px 6px;text-align:center;vertical-align:middle;">
-                  <div style="font-size:12px;font-weight:800;color:#94a3b8;letter-spacing:0.04em;margin-bottom:4px;">GRAMMAR</div>
+                <td style="padding:4px;text-align:center;vertical-align:middle;">
+                  <div style="font-size:12px;font-weight:800;color:#94a3b8;letter-spacing:0.04em;margin-bottom:2px;">GRMMR</div>
                   <div style="white-space:nowrap;">
-                    <input type="number" class="fe-pillar-input" id="fe-inp-gr" min="0" max="25" value="${fe?.tutor_grammar ?? ''}" placeholder="0" style="width:38px;padding:2px;font-size:14px;font-weight:800;text-align:center;display:inline-block;color:${fe?.tutor_grammar != null ? getFePillarColor(fe.tutor_grammar) : '#e2e8f0'};">
+                    <input type="number" class="fe-pillar-input" id="fe-inp-gr" min="0" max="25" value="${fe?.tutor_grammar ?? ''}" placeholder="0" style="width:34px;padding:2px;font-size:14px;font-weight:800;text-align:center;display:inline-block;color:${fe?.tutor_grammar != null ? getFePillarColor(fe.tutor_grammar) : '#e2e8f0'};">
                     <span style="font-size:12px;color:#64748b;font-weight:700;">/25</span>
                   </div>
                 </td>
-                <td id="fe-fb-gr" style="padding:8px 10px;text-align:left !important;color:#cbd5e1;line-height:1.45;font-size:12px;vertical-align:middle;">${parsedNotes.gr ? escapeHtml(parsedNotes.gr) : '—'}</td>
+                <td id="fe-fb-gr" style="padding:4px 10px;text-align:left !important;color:#cbd5e1;line-height:1.35;font-size:12px;vertical-align:middle;">${parsedNotes.gr ? escapeHtml(parsedNotes.gr) : '—'}</td>
               </tr>
               <tr style="border-top:1px solid rgba(148,163,184,0.12);">
-                <td style="padding:8px 6px;text-align:center;vertical-align:middle;">
-                  <div style="font-size:12px;font-weight:800;color:#94a3b8;letter-spacing:0.04em;margin-bottom:4px;">VOCABULARY</div>
+                <td style="padding:4px;text-align:center;vertical-align:middle;">
+                  <div style="font-size:12px;font-weight:800;color:#94a3b8;letter-spacing:0.04em;margin-bottom:2px;">VOCAB</div>
                   <div style="white-space:nowrap;">
-                    <input type="number" class="fe-pillar-input" id="fe-inp-lx" min="0" max="25" value="${fe?.tutor_comprehension ?? ''}" placeholder="0" style="width:38px;padding:2px;font-size:14px;font-weight:800;text-align:center;display:inline-block;color:${fe?.tutor_comprehension != null ? getFePillarColor(fe.tutor_comprehension) : '#e2e8f0'};">
+                    <input type="number" class="fe-pillar-input" id="fe-inp-lx" min="0" max="25" value="${fe?.tutor_comprehension ?? ''}" placeholder="0" style="width:34px;padding:2px;font-size:14px;font-weight:800;text-align:center;display:inline-block;color:${fe?.tutor_comprehension != null ? getFePillarColor(fe.tutor_comprehension) : '#e2e8f0'};">
                     <span style="font-size:12px;color:#64748b;font-weight:700;">/25</span>
                   </div>
                 </td>
-                <td id="fe-fb-lx" style="padding:8px 10px;text-align:left !important;color:#cbd5e1;line-height:1.45;font-size:12px;vertical-align:middle;">${parsedNotes.lx ? escapeHtml(parsedNotes.lx) : '—'}</td>
+                <td id="fe-fb-lx" style="padding:4px 10px;text-align:left !important;color:#cbd5e1;line-height:1.35;font-size:12px;vertical-align:middle;">${parsedNotes.lx ? escapeHtml(parsedNotes.lx) : '—'}</td>
               </tr>
               <tr style="border-top:1px solid rgba(148,163,184,0.12);">
-                <td style="padding:8px 6px;text-align:center;vertical-align:middle;">
-                  <div style="font-size:12px;font-weight:800;color:#94a3b8;letter-spacing:0.04em;margin-bottom:4px;">PRONUNCIATION</div>
+                <td style="padding:4px;text-align:center;vertical-align:middle;">
+                  <div style="font-size:12px;font-weight:800;color:#94a3b8;letter-spacing:0.04em;margin-bottom:2px;">PRONC</div>
                   <div style="white-space:nowrap;">
-                    <input type="number" class="fe-pillar-input" id="fe-inp-pr" min="0" max="25" value="${fe?.tutor_pronunciation ?? ''}" placeholder="0" style="width:38px;padding:2px;font-size:14px;font-weight:800;text-align:center;display:inline-block;color:${fe?.tutor_pronunciation != null ? getFePillarColor(fe.tutor_pronunciation) : '#e2e8f0'};">
+                    <input type="number" class="fe-pillar-input" id="fe-inp-pr" min="0" max="25" value="${fe?.tutor_pronunciation ?? ''}" placeholder="0" style="width:34px;padding:2px;font-size:14px;font-weight:800;text-align:center;display:inline-block;color:${fe?.tutor_pronunciation != null ? getFePillarColor(fe.tutor_pronunciation) : '#e2e8f0'};">
                     <span style="font-size:12px;color:#64748b;font-weight:700;">/25</span>
                   </div>
                 </td>
-                <td id="fe-fb-pr" style="padding:8px 10px;text-align:left !important;color:#cbd5e1;line-height:1.45;font-size:12px;vertical-align:middle;">${parsedNotes.pr ? escapeHtml(parsedNotes.pr) : '—'}</td>
+                <td id="fe-fb-pr" style="padding:4px 10px;text-align:left !important;color:#cbd5e1;line-height:1.35;font-size:12px;vertical-align:middle;">${parsedNotes.pr ? escapeHtml(parsedNotes.pr) : '—'}</td>
               </tr>
             </tbody>
             <tfoot>
@@ -5120,6 +5323,21 @@ if (typeof document !== 'undefined') {
               </tr>
             </tfoot>
           </table>
+        </div>
+
+        <div class="fe-rec-bar" style="display:flex;align-items:center;gap:10px;padding:5px 10px;min-height:50px;height:50px;flex-shrink:0;border:1px solid rgba(148,163,184,0.18);border-radius:10px;background:rgba(15,23,42,0.55);">
+          <div style="flex:1;min-width:0;display:flex;align-items:center;gap:8px;">
+            <span style="font-size:12px;font-weight:700;color:#94a3b8;letter-spacing:0.04em;flex-shrink:0;">MIC</span>
+            <div style="flex:1;height:10px;background:rgba(30,41,59,0.9);border-radius:5px;overflow:hidden;border:1px solid rgba(148,163,184,0.2);">
+              <div id="fe-mic-meter" style="width:0%;height:100%;background:linear-gradient(90deg,#22c55e,#eab308,#ef4444);transition:width 0.08s linear;"></div>
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+            <button type="button" class="btn-exam-back hidden" id="btn-fe-retry" style="height:40px;padding:0 10px;font-size:12px;">↻</button>
+            <button type="button" class="btn-exam-back hidden" id="btn-fe-download" style="height:40px;padding:0 10px;font-size:12px;" title="Fallback local audio download">⬇</button>
+            <div class="fe-rec-timer" id="fe-rec-timer" style="flex:0 0 auto;font-size:12px;line-height:1;text-align:right;color:#94a3b8;">00:00</div>
+            <button type="button" class="btn-fe-rec" id="btn-fe-record" style="width:40px;height:40px;padding:0;font-size:12px;line-height:1.1;border-radius:8px;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;flex-shrink:0;">●<br>REC</button>
+          </div>
         </div>
       </div>`;
 
@@ -5314,6 +5532,33 @@ if (typeof document !== 'undefined') {
             autoGainControl: true
           }
         });
+        let _feMeterRaf = null;
+        let _feAudioCtx = null;
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) {
+            _feAudioCtx = new AudioCtx();
+            const src = _feAudioCtx.createMediaStreamSource(stream);
+            const analyser = _feAudioCtx.createAnalyser();
+            analyser.fftSize = 256;
+            src.connect(analyser);
+            const dataArr = new Uint8Array(analyser.frequencyBinCount);
+            const meterEl = document.getElementById('fe-mic-meter');
+            const tickMeter = () => {
+              if (!_feMediaRecorder || _feMediaRecorder.state !== 'recording') {
+                if (meterEl) meterEl.style.width = '0%';
+                return;
+              }
+              analyser.getByteFrequencyData(dataArr);
+              const avg = dataArr.reduce((a, b) => a + b, 0) / dataArr.length;
+              const pct = Math.min(100, Math.round((avg / 75) * 100));
+              if (meterEl) meterEl.style.width = `${pct}%`;
+              _feMeterRaf = requestAnimationFrame(tickMeter);
+            };
+            if (_feAudioCtx.state === 'suspended') _feAudioCtx.resume().catch(() => {});
+            setTimeout(() => { _feMeterRaf = requestAnimationFrame(tickMeter); }, 150);
+          }
+        } catch (_) {}
         _feChunks = [];
         _feSeconds = 0;
         const candidates = [
@@ -5441,8 +5686,25 @@ if (typeof document !== 'undefined') {
       titleEl.textContent = `${_selectedClass.name} — ${isFinalExamClass(_selectedClass) ? 'FINAL EXAM' : 'EXAM SESSION'}`;
     }
     if (isFinalExamClass(_selectedClass)) {
-      renderFinalExamStudentList(_selectedClass);
+      setClassroomDockHidden(false);
+      const body = getBodyEl();
+      if (body) {
+        body.innerHTML = `
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            <div id="btn-enter-final-exam" style="cursor:pointer;padding:10px;border:1px solid rgba(56,189,248,0.35);border-radius:10px;background:rgba(15,23,42,0.72);display:flex;align-items:center;justify-content:space-between;gap:10px;">
+              <div>
+                <div style="font-size:14px;font-weight:800;color:#38bdf8;letter-spacing:0.04em;">FINAL EXAM</div>
+                <div style="font-size:12px;color:#94a3b8;margin-top:2px;">3rd Speaking • 4-Pillar Interview Assessment</div>
+              </div>
+              <div style="font-size:18px;color:#38bdf8;font-weight:800;">→</div>
+            </div>
+          </div>`;
+        document.getElementById('btn-enter-final-exam')?.addEventListener('click', () => {
+          renderFinalExamStudentList(_selectedClass);
+        });
+      }
     } else {
+      setClassroomDockHidden(false);
       renderCbtExamCards(_selectedClass);
     }
   };
@@ -5598,6 +5860,7 @@ if (typeof document !== 'undefined') {
     if (typeof _selectedClass === 'undefined' || !_selectedClass) return;
     document.querySelectorAll('.dock-switch-btn').forEach(b => b.classList.remove('active'));
     dockExams.classList.add('active');
+    document.body.classList.remove('blade-grade-active');
     document.getElementById('blade-attendance')?.classList.remove('hidden');
     document.getElementById('blade-grade')?.classList.add('hidden');
     document.getElementById('blade-discipline')?.classList.add('hidden');

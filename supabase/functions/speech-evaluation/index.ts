@@ -1,4 +1,4 @@
-a nune // @ts-nocheck
+// @ts-nocheck
 // TopsCore LMS — Edge Function: speech-evaluation
 // Stateless Gemini AI evaluator for Storytelling (Monologue, Dialogue, Quick Check).
 // Supports compressed audio (inlineData) AND transcript fallback under the
@@ -564,7 +564,7 @@ Return strict JSON:
         ],
       };
 
-      const prompt = `You are a supportive, encouraging English Speaking examiner grading a **Beginner / Pre-Intermediate (CEFR A2–B1) Indonesian EFL Camp 3rd-Step** Final Exam interview recording.
+      const prompt = `You are a supportive, encouraging English Speaking examiner grading a **CEFR A1–A2 / B1–B2 Indonesian EFL Camp 3rd-Step** Final Exam interview recording.
 Target Student: ${studentName}
 
 STRICT 3-STEP SPEAKER DIARIZATION & ISOLATION (MANDATORY):
@@ -583,12 +583,14 @@ CRITICAL PENALTY & QUALITY RULES (DO NOT SCORE BY DURATION):
 - **Repetition / Echoing Penalty**: Repeating the exact same sentences/ideas over and over, or simply echoing the Examiner's words, MUST NOT be rewarded — judge strictly on **unique, original English sentences**.
 - **Duration ≠ Score**: A shorter interview with clear, independent English scores HIGHER than a long recording full of pauses, repetitions, Indonesian words, and heavy Examiner prompting.
 
-CALIBRATION FOR TOPSCORE CAMP 3RD-STEP LEARNERS:
+CALIBRATION FOR TOPSCORE LEARNERS (CEFR A1–A2 / B1–B2):
 - Be fair and encouraging for Indonesian EFL learners (do not penalize a natural Indonesian accent if words are intelligible), **but do NOT artificially inflate weak or heavily prompted performances**:
-  • 82–92 (21–23/25): Genuinely independent and clear communication; answers questions with minimal repetition/prompting, almost zero Indonesian, and varied original sentences.
-  • 74–81 (18–20/25): Solid Camp 3rd-Step beginner — communicates main ideas in English with occasional grammar slips or brief pauses, without heavy prompting or Indonesian fallback.
-  • 64–73 (16–18/25): Developing / reliant — requires repeated questions or hints from Examiners, frequently repeats the same phrases/ideas, or mixes in Bahasa Indonesia.
-  • 0–63 (0–15/25): Minimal original English, heavy Indonesian usage, or frequent communication breakdowns.
+  • 100 (25/25) [★ Perfect]: Exceptional mastery — native-like fluency, zero errors, rich vocabulary, effortless clarity.
+  • 87–99 (22–24/25) [B1–B2 / Grade A]: Genuinely independent, fluent, and clear communication; varied original sentences, minimal errors, almost zero Indonesian.
+  • 74–86 (19–21/25) [A2+–B1 / Grade B]: Solid communication — conveys main ideas clearly in English with natural pauses or minor grammar slips, without heavy prompting or Indonesian fallback.
+  • 60–73 (15–18/25) [A1+–A2 / Grade C]: Good developing elementary — understandable basic English with noticeable hesitation, repetition, or occasional prompting, but completes the interview.
+  • 40–59 (10–14/25) [Below A1 / Grade D]: Limited original English, frequent hesitation, or noticeable Indonesian usage.
+  • 0–39 (0–9/25) [Grade E]: Minimal English output, heavy Indonesian usage, or complete communication breakdown.
 
 Score ONLY ${studentName} on a 0–100 scale across the 4 EQUAL-WEIGHT (25% each) pillars:
 1. fluency_coherence (25%): Willingness to speak, conversational flow, and ability to answer questions logically.

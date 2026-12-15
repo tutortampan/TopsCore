@@ -69,25 +69,27 @@ function getSubjectSchema(subjectCode, stepLevel, passPct = 0.60) {
     case 'VOCABULARY': {
       const ptTarget = stepLevel === 1 ? 30 : 50;
       const vTargets = stepLevel === 2
-        ? { EX1: 120, EX2: 280, EX3: 480, EX4: 640 }
+        ? { EX1: 120, EX2: 280, EX3: 440, EX4: 600 }
         : (stepLevel === 3
             ? { EX1: 200, EX2: 400, EX3: 600, EX4: 800 }
             : { EX1: 90, EX2: 210, EX3: 300, EX4: 450 });
-      const vMins = {
-        EX1: Math.round(vTargets.EX1 * passPct),
-        EX2: Math.round(vTargets.EX2 * passPct),
-        EX3: Math.round(vTargets.EX3 * passPct),
-        EX4: Math.round(vTargets.EX4 * passPct)
-      };
+      const vMins = stepLevel === 2
+        ? { EX1: 75, EX2: 155, EX3: 235, EX4: 315 }
+        : {
+            EX1: Math.round(vTargets.EX1 * passPct),
+            EX2: Math.round(vTargets.EX2 * passPct),
+            EX3: Math.round(vTargets.EX3 * passPct),
+            EX4: Math.round(vTargets.EX4 * passPct)
+          };
       return {
         groups: [
-          {
+          ...(stepLevel !== 3 ? [{
             title: 'DIAGNOSTIC',
             colorVar: '--primary-tactical',
             cols: [
               { key: 'PT', type: 'DIAGNOSTIC', min: null, target: ptTarget, label: 'PT' }
             ]
-          },
+          }] : []),
           {
             title: 'WEEKLY WORD DEPOSITS',
             colorVar: '--grade-b',
@@ -193,13 +195,13 @@ function getSubjectSchema(subjectCode, stepLevel, passPct = 0.60) {
       const gEx2Min = stepLevel === 1 ? 12 : (stepLevel === 2 ? 17 : 8);
       return {
         groups: [
-          {
+          ...(stepLevel !== 3 ? [{
             title: 'DIAGNOSTIC',
             colorVar: '--primary-tactical',
             cols: [
               { key: 'PT', type: 'DIAGNOSTIC', min: ptMin, target: ptTarget, label: 'PT' }
             ]
-          },
+          }] : []),
           {
             title: 'PERIODICAL EXAMS',
             colorVar: '--grade-a',
@@ -266,13 +268,13 @@ function getSubjectSchema(subjectCode, stepLevel, passPct = 0.60) {
       const spkExamMin = stepLevel === 1 ? 10 : (stepLevel === 2 ? 12 : 15);
       return {
         groups: [
-          {
+          ...(stepLevel !== 3 ? [{
             title: 'DIAGNOSTIC',
             colorVar: '--primary-tactical',
             cols: [
               { key: 'PT', type: 'DIAGNOSTIC', min: 5, target: 25, label: 'PT' }
             ]
-          },
+          }] : []),
           {
             title: 'PERIODICAL EXAMS',
             colorVar: '--grade-a',
@@ -390,7 +392,7 @@ export async function renderAcademicGradebook({ container, currentClass, student
     const cbtPromise = examTestIds.length > 0
       ? supabase
           .from('attempts')
-          .select('student_id, test_id, score, total_questions, percentage, status, is_manual_override')
+          .select('student_id, test_id, score, total_questions, percentage, effective_score, status, is_manual_override, is_forgiven, forgiven_reason, is_remedial, is_remedial_unlocked')
           .in('student_id', studentIds)
           .in('test_id', examTestIds)
           .in('status', ['submitted', 'auto_submitted', 'evaluated', 'graded', 'completed', 'SUBMITTED', 'AUTO_SUBMITTED', 'EVALUATED', 'GRADED', 'COMPLETED'])
@@ -466,15 +468,37 @@ export async function renderAcademicGradebook({ container, currentClass, student
         const tObj = entry.test || {};
         const targetScore = Number(colMetaMap[exKey]?.target || 100);
         const isAdminOverride = Boolean(att.is_manual_override);
+        const isRem = Boolean(att.is_remedial_unlocked || att.is_remedial);
+        const isForgiven = Boolean(att.is_forgiven);
+        const fr = String(att.forgiven_reason || '');
 
         if (isCbtVocab) {
-          const sc = att.score != null ? Number(att.score) : null;
-          if (sc === null || isNaN(sc)) return;
+          const rawSc = att.score != null ? Number(att.score) : null;
           const tq = Number(att.total_questions || 0);
           const shellUp = String(tObj.shell_code || '').toUpperCase();
           const titleUp = String(tObj.title || '').toUpperCase();
-          const isPhrases = shellUp.includes('PHRASES') || titleUp.includes('PHRASES') || (tq > 0 && tq <= 100 && tq < targetScore * 0.4);
-          const isUnified = tq > 0 && tq >= targetScore;
+          const isExplicitWords = fr.includes('[SECTION: WORDS]');
+          const isExplicitPhrases = fr.includes('[SECTION: PHRASES]');
+          const isPhrases = isExplicitPhrases || (!isExplicitWords && (shellUp.includes('PHRASES') || titleUp.includes('PHRASES') || (tq > 0 && tq <= 100 && tq < targetScore * 0.4)));
+          const isUnified = !isExplicitWords && !isExplicitPhrases && tq > 0 && tq >= targetScore;
+          const sectionCap = isUnified ? targetScore : (tq > 0 ? tq : targetScore);
+          let sc = rawSc;
+          if (isRem && !isAdminOverride && !isForgiven && sc !== null && !isNaN(sc)) {
+            sc = Math.min(sc, Math.round(sectionCap * 0.6));
+          }
+          if (isForgiven || isAdminOverride || att.effective_score != null) {
+            let effPct = isForgiven
+              ? Math.max(60, Number(att.effective_score ?? att.percentage ?? 60))
+              : (att.effective_score != null ? Number(att.effective_score) : null);
+            if (effPct != null && !isNaN(effPct)) {
+              if (isRem && !isAdminOverride && !isForgiven) effPct = Math.min(effPct, 60);
+              const effPts = Math.round((effPct / 100) * sectionCap);
+              if (sc === null || isNaN(sc) || isAdminOverride || (isForgiven && effPts > sc)) {
+                sc = effPts;
+              }
+            }
+          }
+          if (sc === null || isNaN(sc)) return;
           const mapKey = `${att.student_id}:${exKey}`;
           if (!vocabBuckets.has(mapKey)) {
             vocabBuckets.set(mapKey, { student_id: att.student_id, exam_key: exKey, unified: null, unifiedOverride: false, words: null, wordsOverride: false, phrases: null, phrasesOverride: false, targetScore });
@@ -500,10 +524,18 @@ export async function renderAcademicGradebook({ container, currentClass, student
         }
 
         const tq = Number(att.total_questions || 100);
-        const pct = att.percentage != null ? Number(att.percentage) : (tq > 0 ? (Number(att.score || 0) / tq) * 100 : 0);
-        const rawScore = targetScore === 100 && att.percentage != null
+        let pct = att.effective_score != null
+          ? Number(att.effective_score)
+          : (att.percentage != null ? Number(att.percentage) : (tq > 0 ? (Number(att.score || 0) / tq) * 100 : 0));
+        if (isForgiven) pct = Math.max(60, pct);
+        if (isRem && !isAdminOverride && !isForgiven) pct = Math.min(pct, 60);
+        let rawScore = targetScore === 100 && (att.effective_score != null || att.percentage != null || isForgiven || isRem)
           ? Math.round(pct)
           : (att.score != null ? Number(att.score) : Math.round((pct / 100) * targetScore));
+        if (isRem && !isAdminOverride && !isForgiven) {
+          const capVal = targetScore <= 5 ? Math.round((0.6 * targetScore) * 10) / 10 : Math.round(0.6 * targetScore);
+          rawScore = Math.min(rawScore, capVal);
+        }
         const effectivePct = targetScore > 0 ? Math.min(100, Math.round((rawScore / targetScore) * 10000) / 100) : pct;
         const mapKey = `${att.student_id}:${exKey}`;
         const prev = bestByStudentKey[mapKey];
