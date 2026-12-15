@@ -20,8 +20,7 @@ import {
 import { getSupabase } from '../supabase.js?v=20261106_v160';
 import { getGrade, showToast, getGradeColor, getGradeColorByScore, getDynamicScoreColor, TOPSCORE_COLORS, isWeeklyExam, isExam, computeMilestoneExamMastery, calculateGrade } from '../app.js?v=20261202_v703';
 import { resolveDynamicTier, getCertificateComponentPredicate, getCertificatePredicateColor } from '../grading.js?v=20261202_v703';
-import { uploadStudentAvatar, generateAvatarDataUri, getBustedAvatarUrl, stripHonorific, mountPhotoCropper, getAvatarObjectPosition, hydrateAvatarFaceFocus } from '../utils/avatar-engine.js?v=20261215_v1';
-window._hydrateAvatarFocus = hydrateAvatarFaceFocus;
+import { uploadStudentAvatar, generateAvatarDataUri, getBustedAvatarUrl, stripHonorific, mountPhotoCropper } from '../utils/avatar-engine.js?v=20261215_v1';
 import { DataGrid } from './datagrid.js?v=20261114_v500';
 import { exportStudentDossier } from './dossier_export.js?v=20261106_v160';
 import { isTutorRole } from '../session.js?v=20261106_v160';
@@ -172,13 +171,7 @@ function renderStudentAvatarImg(photoUrl, name, gender, style, extraAttrs = '') 
   const srcUri = photoUrl || fallbackUri;
   const attrs = extraAttrs ? ` ${extraAttrs}` : '';
   const photoAttr = photoUrl ? ` data-photo-src="${escapeHtml(photoUrl)}"` : '';
-  let finalStyle = style || '';
-  if (photoUrl && /object-fit:\s*cover/i.test(finalStyle) && !/object-position:/i.test(finalStyle)) {
-    const objPos = getAvatarObjectPosition(photoUrl, '50% 0%');
-    finalStyle = `${finalStyle.replace(/;\s*$/, '')};object-position:${objPos};`;
-  }
-  const onloadAttr = photoUrl ? ' onload="window._hydrateAvatarFocus && window._hydrateAvatarFocus(this)"' : '';
-  return `<img${attrs}${photoAttr} data-fallback-uri="${escapeHtml(fallbackUri)}" data-retry-count="0" src="${escapeHtml(srcUri)}" referrerpolicy="no-referrer"${onloadAttr} onerror="window._onStudentAvatarImgError && window._onStudentAvatarImgError(this)" style="${finalStyle}" />`;
+  return `<img${attrs}${photoAttr} data-fallback-uri="${escapeHtml(fallbackUri)}" data-retry-count="0" src="${escapeHtml(srcUri)}" referrerpolicy="no-referrer" onerror="window._onStudentAvatarImgError && window._onStudentAvatarImgError(this)" style="${style}" />`;
 }
 
 async function prefetchStudentPhotos(studentRows = []) {
@@ -4029,7 +4022,7 @@ export async function renderStudents(area, options = {}) {
         <div id="student-certificate-sheet-wrap" style="display:flex; flex-direction:column; gap:30px;">
           <!-- PAGE 1: OFFICIAL CERTIFICATE OF ACHIEVEMENT (A4 Landscape Ratio) -->
           <div class="certificate-page-front" style="background:#fdfbf7; color:#0f172a; border-radius:8px; padding:40px 50px; box-shadow:0 8px 32px rgba(0,0,0,0.5); width:100%; max-width:820px; margin:0 auto; box-sizing:border-box; border:2.5px solid #b45309; outline:8px solid var(--grade-c, #ffff00); outline-offset:-14px; position:relative; font-family:'Inter', sans-serif; text-align:center;">
-            
+
             <!-- Legal Authority Header -->
             <div style="margin-bottom:10px;">
               <div style="font-family:'Inter', sans-serif; font-size: 12px; font-weight:800; color:#78350f; letter-spacing:0.12em; text-transform:uppercase;">LEMBAGA KURSUS DAN PELATIHAN</div>
@@ -4046,7 +4039,7 @@ export async function renderStudents(area, options = {}) {
             <!-- Certification Body -->
             <div style="font-family:'Inter', sans-serif; font-style:italic; font-size:14px; color:#475569; margin-bottom:6px;">This is to certify that</div>
             <h2 style="font-family:'Inter', sans-serif; font-size:26px; font-weight:900; color:#0f172a; text-transform:uppercase; letter-spacing:0.04em; margin:6px 0 4px;">${escapeHtml(rec.displayName || rec.name)}</h2>
-            
+
             <div style="font-family:'Inter', sans-serif; font-size:12px; font-weight:600; color:#334155; margin-bottom:10px;">
               Place, Date of Birth: <strong>${escapeHtml(rec.birthplace || 'Mataram')}, ${formatDobEnglish(rec.birth_date)}</strong> &nbsp;|&nbsp; Religion: <strong>${escapeHtml(rec.religion || 'Islam')}</strong>
             </div>
@@ -4092,7 +4085,7 @@ export async function renderStudents(area, options = {}) {
 
           <!-- PAGE 2: OFFICIAL ACADEMIC TRANSCRIPT (Back Side) -->
           <div class="certificate-page-back" style="background:#ffffff; color:#0f172a; border-radius:8px; padding:40px 40px; box-shadow:0 8px 32px rgba(0,0,0,0.5); width:100%; max-width:820px; margin:0 auto; box-sizing:border-box; border:1.5px solid #cbd5e1; font-family:var(--fm-font-sans, 'Inter', sans-serif);">
-            
+
             <div style="text-align:center; border-bottom:2px solid #0f172a; padding-bottom:10px; margin-bottom:20px;">
               <h2 style="font-family:var(--fm-font-display, 'Inter', sans-serif); font-size:22px; font-weight:900; color:#0f172a; margin:0 0 4px; text-transform:uppercase; letter-spacing:0.04em;">
                 OFFICIAL ACADEMIC TRANSCRIPT
@@ -9360,7 +9353,7 @@ export async function openStudentFullEdit(student, onSaved) {
       <div style="flex:0 0 150px;text-align:center;">
         <label class="form-label" style="display:block;margin-bottom:0.5rem;font-size: 12px;text-transform:uppercase;color:var(--clr-text-3);">3:4 Avatar</label>
         <div style="width:120px;height:160px;margin:0 auto;border-radius:8px;overflow:hidden;border:2px solid var(--clr-border);background:rgba(0,0,0,0.25);position:relative;">
-          <img id="bfe-avatar-preview" src="${getBustedAvatarUrl(currentPhotoUrl, student?.name || '', student?.gender || '')}" referrerpolicy="no-referrer" onload="window._hydrateAvatarFocus && window._hydrateAvatarFocus(this)" onerror="this.onerror=null;this.src='${generateAvatarDataUri(student?.name || '', student?.gender || '')}';" alt="Avatar" style="width:100%;height:100%;object-fit:cover;object-position:${getAvatarObjectPosition(currentPhotoUrl, '50% 0%')};" />
+          <img id="bfe-avatar-preview" src="${getBustedAvatarUrl(currentPhotoUrl, student?.name || '', student?.gender || '')}" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='${generateAvatarDataUri(student?.name || '', student?.gender || '')}';" alt="Avatar" style="width:100%;height:100%;object-fit:cover;" />
           <div id="bfe-avatar-loading" class="hidden" style="position:absolute;inset:0;background:var(--admin-bg-card, #0f172a);backdrop-filter:blur(5px);display:flex;align-items:center;justify-content:center;">
             <div class="spinner" style="width:20px;height:20px;"></div>
           </div>
@@ -10068,5 +10061,4 @@ export function openStudentPhotoZoomModal(studentId) {
 }
 
 window.openStudentPhotoZoomModal = openStudentPhotoZoomModal;
-
 
