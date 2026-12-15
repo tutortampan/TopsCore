@@ -300,7 +300,7 @@ Return JSON with:
     "pronunciation": <0-100>
   }
 }
-Keep weak_spans to at most 4 items. Score fairly on 0-100 calibrated to CEFR A1 (20-39), A2 (40-59), B1 (60-79), B2+ (80-100).`;
+Keep weak_spans to at most 4 items. Score fairly and encouragingly on 0-100 calibrated for Indonesian EFL Camp learners (do not penalize natural Indonesian accent if intelligible, and reward fluent, coherent responses even with minor tense slips): 80-95 (Grade A) for fluent, well-developed, clear responses; 60-79 (Grade B) for solid communication with minor grammar/vocab gaps; 40-59 (Grade C) for basic understandable responses.`;
 
       const aiData = await callGemini(apiKey, prompt, audioBase64, audioMime, 0.15);
       return new Response(
@@ -408,12 +408,12 @@ Evaluate holistically on a 0–100 scale using the 4 EQUAL-WEIGHT (25% each) int
 3. vocabulary (25%): Lexical resource, descriptive precision, and Target Vocabulary usage.
 4. pronunciation (25%): ${avgAudio ? 'Use the verified audio pronunciation score as primary anchor (~' + avgAudio.pronunciation + ') for intelligibility, word stress, and intonation.' : 'Estimate intelligibility & phonological clarity from transcript readability and phrasing (note that raw audio was absent).'}
 
-CEFR Calibration Guide:
-- 80–100 (A / ★): CEFR B2+ (fluent, coherent narrative, varied grammar & lexis, clear pronunciation)
-- 60–79 (B): CEFR B1 (effective storytelling with minor errors, good intelligibility)
-- 40–59 (C - Pass): CEFR A2 (understandable basic narrative, frequent simple errors)
-- 20–39 (D): CEFR A1 (fragmented, heavy errors or very short responses)
-- 0–19 (E): Pre-A1 / off-topic / empty
+TopsCore Indonesian EFL Camp Calibration Guide (be fair, encouraging, and reward fluent, coherent storytelling; do NOT penalize minor tense slips or natural Indonesian accent if speech is clear and expressive):
+- 80–100 (A / ★): Strong, fluent, coherent storytelling across prompts with varied sentences, expressive vocabulary, and clear intelligibility (minor grammatical slips are acceptable at 80–92).
+- 60–79 (B): Solid communication — conveys main ideas clearly with noticeable hesitation or recurring simple grammar/vocabulary gaps.
+- 40–59 (C - Pass): Developing elementary — understandable basic narrative with frequent errors or short responses.
+- 20–39 (D): Fragmented, very short, or heavy communication breakdown.
+- 0–19 (E): Minimal English output, off-topic, or empty.
 
 Student Transcripts:
 ${transcriptBlock}

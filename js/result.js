@@ -401,19 +401,27 @@ setTimeout(purgeExternalBadges, 2000);
 
         const pillars = holistic?.pillars || {};
         const fallbackPct = Math.round(Number(effectiveAsmData?.percentage || 0));
+        const isFourPillarHolistic = Boolean(pillars.fluency_coherence || pillars.pronunciation || holistic?.rubric_standard === 'international_4pillar_25x4');
         const resolvePillarPts = (pObj, fallbackObj, maxPts) => {
           const obj = pObj || fallbackObj;
           if (obj && obj.points != null) return Number(obj.points);
           const pct = obj?.score != null ? Number(obj.score) : fallbackPct;
           return Math.round((Math.max(0, Math.min(100, pct)) / 100) * maxPts);
         };
-        const pillarCards = [
-          { name: 'Comprehension', points: resolvePillarPts(pillars.comprehension, pillars.relevance, 40), maxPoints: pillars.comprehension?.max_points ?? 40 },
-          { name: 'Grammar', points: resolvePillarPts(pillars.grammar, null, 20), maxPoints: pillars.grammar?.max_points ?? 20 },
-          { name: 'Vocabulary', points: resolvePillarPts(pillars.vocabulary, null, 20), maxPoints: pillars.vocabulary?.max_points ?? 20 },
-          { name: 'Fluency', points: resolvePillarPts(pillars.fluency_pronunciation, pillars.fluency || pillars.narrative, 10), maxPoints: pillars.fluency_pronunciation?.max_points ?? 10 },
-          { name: 'Completeness', points: resolvePillarPts(pillars.task, null, 10), maxPoints: pillars.task?.max_points ?? 10 }
-        ];
+        const pillarCards = isFourPillarHolistic
+          ? [
+              { name: 'Fluency & Coherence', points: resolvePillarPts(pillars.fluency_coherence, pillars.fluency_pronunciation || pillars.comprehension, 25), maxPoints: 25 },
+              { name: 'Grammar', points: resolvePillarPts(pillars.grammar, null, 25), maxPoints: 25 },
+              { name: 'Vocabulary', points: resolvePillarPts(pillars.vocabulary, null, 25), maxPoints: 25 },
+              { name: 'Pronunciation', points: resolvePillarPts(pillars.pronunciation, pillars.fluency_pronunciation || pillars.fluency, 25), maxPoints: 25 }
+            ]
+          : [
+              { name: 'Comprehension', points: resolvePillarPts(pillars.comprehension, pillars.relevance, 40), maxPoints: pillars.comprehension?.max_points ?? 40 },
+              { name: 'Grammar', points: resolvePillarPts(pillars.grammar, null, 20), maxPoints: pillars.grammar?.max_points ?? 20 },
+              { name: 'Vocabulary', points: resolvePillarPts(pillars.vocabulary, null, 20), maxPoints: pillars.vocabulary?.max_points ?? 20 },
+              { name: 'Fluency', points: resolvePillarPts(pillars.fluency_pronunciation, pillars.fluency || pillars.narrative, 10), maxPoints: pillars.fluency_pronunciation?.max_points ?? 10 },
+              { name: 'Completeness', points: resolvePillarPts(pillars.task, null, 10), maxPoints: pillars.task?.max_points ?? 10 }
+            ];
 
         const sortedMonoAnswers = [...answers].sort((a, b) => {
           const sa = typeof a.question_snapshot === 'string' ? (() => { try { return JSON.parse(a.question_snapshot); } catch { return {}; } })() : (a.question_snapshot || {});
@@ -426,7 +434,7 @@ setTimeout(purgeExternalBadges, 2000);
 
         container.innerHTML = `
           <div style="display:flex; flex-direction:column; gap:10px; padding:10px 0;">
-            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(110px, 1fr)); gap:10px;">
+            <div style="display:grid; grid-template-columns:${isFourPillarHolistic ? 'repeat(2, 1fr)' : 'repeat(auto-fit, minmax(110px, 1fr))'}; gap:10px;">
               ${pillarCards.map(p => `
                 <div style="background:rgba(255,255,255,0.04); border:1px solid rgba(255,140,0,0.28); border-radius:8px; padding:10px; text-align:center;">
                   <div style="font-size:12px; color:#94a3b8; font-weight:700; text-transform:uppercase;">${p.name}</div>
@@ -438,11 +446,18 @@ setTimeout(purgeExternalBadges, 2000);
               <div style="padding:10px; background:rgba(255,140,0,0.08); border:1px solid rgba(255,140,0,0.28); border-radius:8px; font-size:12px; color:#e2e8f0; line-height:1.5;">
                 <strong style="color:var(--grade-d, #FF8000);">Storytelling Analysis (${totalEarnedPts}/${totalMaxPts} PTS):</strong> ${escapeHtml(holistic.feedback)}
                 <div style="margin-top:6px; display:flex; flex-direction:column; gap:4px; color:#cbd5e1;">
-                  ${(pillars.comprehension?.feedback || pillars.relevance?.feedback) ? `<div>• <strong>Comprehension:</strong> ${escapeHtml(pillars.comprehension?.feedback || pillars.relevance?.feedback)}</div>` : ''}
-                  ${pillars.grammar?.feedback ? `<div>• <strong>Grammar:</strong> ${escapeHtml(pillars.grammar.feedback)}</div>` : ''}
-                  ${pillars.vocabulary?.feedback ? `<div>• <strong>Vocabulary:</strong> ${escapeHtml(pillars.vocabulary.feedback)}</div>` : ''}
-                  ${(pillars.fluency_pronunciation?.feedback || pillars.fluency?.feedback || pillars.narrative?.feedback) ? `<div>• <strong>Fluency:</strong> ${escapeHtml(pillars.fluency_pronunciation?.feedback || pillars.fluency?.feedback || pillars.narrative?.feedback)}</div>` : ''}
-                  ${pillars.task?.feedback ? `<div>• <strong>Completeness:</strong> ${escapeHtml(pillars.task.feedback)}</div>` : ''}
+                  ${isFourPillarHolistic ? `
+                    ${pillars.fluency_coherence?.feedback ? `<div>• <strong>Fluency &amp; Coherence:</strong> ${escapeHtml(pillars.fluency_coherence.feedback)}</div>` : ''}
+                    ${pillars.grammar?.feedback ? `<div>• <strong>Grammar:</strong> ${escapeHtml(pillars.grammar.feedback)}</div>` : ''}
+                    ${pillars.vocabulary?.feedback ? `<div>• <strong>Vocabulary:</strong> ${escapeHtml(pillars.vocabulary.feedback)}</div>` : ''}
+                    ${pillars.pronunciation?.feedback ? `<div>• <strong>Pronunciation:</strong> ${escapeHtml(pillars.pronunciation.feedback)}</div>` : ''}
+                  ` : `
+                    ${(pillars.comprehension?.feedback || pillars.relevance?.feedback) ? `<div>• <strong>Comprehension:</strong> ${escapeHtml(pillars.comprehension?.feedback || pillars.relevance?.feedback)}</div>` : ''}
+                    ${pillars.grammar?.feedback ? `<div>• <strong>Grammar:</strong> ${escapeHtml(pillars.grammar.feedback)}</div>` : ''}
+                    ${pillars.vocabulary?.feedback ? `<div>• <strong>Vocabulary:</strong> ${escapeHtml(pillars.vocabulary.feedback)}</div>` : ''}
+                    ${(pillars.fluency_pronunciation?.feedback || pillars.fluency?.feedback || pillars.narrative?.feedback) ? `<div>• <strong>Fluency:</strong> ${escapeHtml(pillars.fluency_pronunciation?.feedback || pillars.fluency?.feedback || pillars.narrative?.feedback)}</div>` : ''}
+                    ${pillars.task?.feedback ? `<div>• <strong>Completeness:</strong> ${escapeHtml(pillars.task.feedback)}</div>` : ''}
+                  `}
                 </div>
               </div>
             ` : ''}
@@ -731,7 +746,8 @@ setTimeout(purgeExternalBadges, 2000);
         if (!st) return;
 
         const programId = st.program_id || session.program_id;
-        const levelId = st.level_id || session.level_id;
+        const asmMetaObj = attempt.tests || attempt.Tests;
+        const levelId = asmMetaObj?.level_id || st.level_id || session.level_id;
         const institutionId = st.institution_id || session.institution_id;
         const batchId = st.batch_id || session.batch_id;
 
@@ -1916,14 +1932,20 @@ setTimeout(purgeExternalBadges, 2000);
             if (val >= 20) return 'var(--grade-d)';
             return 'var(--grade-e)';
           };
+          const toPts25 = (pctVal) => Math.max(0, Math.min(25, Math.round((Number(pctVal) || 0) / 4)));
+          const fcPts = toPts25(fcPct);
+          const gPts = toPts25(gPct);
+          const vPts = toPts25(vPct);
+          const prPts = toPts25(prPct);
+          const sumPts = fcPts + gPts + vPts + prPts;
           const totalColor = pctBadgeColor(totalPct);
 
           const rubricRows = [
-            { lbl: 'FLUENCY & COHERENCE (25%)', val: `${fcPct}%`, color: pctBadgeColor(fcPct) },
-            { lbl: 'GRAMMAR (25%)', val: `${gPct}%`, color: pctBadgeColor(gPct) },
-            { lbl: 'VOCABULARY (25%)', val: `${vPct}%`, color: pctBadgeColor(vPct) },
-            { lbl: 'PRONUNCIATION (25%)', val: `${prPct}%`, color: pctBadgeColor(prPct) },
-            { lbl: 'OVERALL SCORE', val: `${totalPct}%`, color: totalColor }
+            { lbl: 'FLUENCY & COHERENCE', val: `${fcPts} / 25`, color: pctBadgeColor(fcPts * 4) },
+            { lbl: 'GRAMMAR', val: `${gPts} / 25`, color: pctBadgeColor(gPts * 4) },
+            { lbl: 'VOCABULARY', val: `${vPts} / 25`, color: pctBadgeColor(vPts * 4) },
+            { lbl: 'PRONUNCIATION', val: `${prPts} / 25`, color: pctBadgeColor(prPts * 4) },
+            { lbl: 'OVERALL SCORE', val: `${sumPts} / 100`, color: totalColor }
           ];
 
           metricsBarEl.innerHTML = rubricRows.map(r => `
