@@ -24,6 +24,7 @@ assert.match(testJs, /await\s+flushPendingMonologueTranscriptions\(\)/, 'doSubmi
 
 // 3. activeMonoIdx must respect _monoReRecordMode so clicking answered rows works
 assert.match(testJs, /!window\._monoReRecordMode/, 'activeMonoIdx must respect _monoReRecordMode');
+assert.doesNotMatch(testJs, /student\?\.(?:name|institution_code|program_name|batch_name)/, 'archiveAudioToDrive must use session?. instead of undefined student?.');
 
 // 4. Placeholder [Audio Recorded ...] must be stripped in both storytelling-eval.js and speech-evaluation/index.ts
 assert.match(evalJs, /\\\[Audio Recorded\[/, 'storytelling-eval.js must strip [Audio Recorded...] placeholders');

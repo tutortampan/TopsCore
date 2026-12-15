@@ -8,7 +8,7 @@ import { startTest, submitTest, getServerTimeWita, checkAndTriggerLevelUp, getSe
     import { requireStudentSession, setStudentSession } from './session.js?v=20261106_v160';
     import { showToast, showLoading, hideLoading, formatTime, escapeHtml, escHtml } from './app.js?v=20261106_v160';
     import { startCountdown, isExpired } from './timer.js?v=20261106_v160';
-    import { createSpeechSession, isSpeechSupported, createCompressedAudioRecorder } from './speech.js?v=20261216_v338';
+    import { createSpeechSession, isSpeechSupported, createCompressedAudioRecorder } from './speech.js?v=20261216_v340';
     import { syncToSheets } from './sheets-sync.js?v=20261106_v160';
     import { SUPABASE_URL, SUPABASE_ANON_KEY, getSupabase, isEdgeFunctionOffline } from './supabase.js?v=20261106_v160';
     import { requestScreenWakeLock, releaseScreenWakeLock, bindWakeLockGestures, getWakeLockStatus } from './wake-lock.js?v=20261106_v160';
@@ -4980,11 +4980,11 @@ import { formatTestDisplay, isExam, validateDescriptionSentence, getVocabDefault
       const archiveAudioToDrive = (audioPayload) => {
         if (!audioPayload?.base64) return;
         try {
-          const stName = student?.name || window.__studentName || 'Student';
+          const stName = session?.name || window.__studentName || 'Student';
           syncToSheets('uploadAudio', {
-            institution: student?.institution_code || 'CEC',
-            program: student?.program_name || 'Camp',
-            batch: student?.batch_name || '',
+            institution: session?.institution_code || 'CEC',
+            program: session?.program_name || 'Camp',
+            batch: session?.batch_name || '',
             studentName: stName,
             testCode: testData?.shell_code || testData?.title || 'Storytelling',
             questionNumber: questionIdx + 1,
