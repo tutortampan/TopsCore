@@ -50,6 +50,7 @@ let studentGrid = null;
 // ── Admin IndexedDB Student Photo Cache (0-Egress Repeat Visits) ──
 const _ADMIN_PHOTO_DB_NAME = 'topscore_admin_photo_cache';
 const _ADMIN_PHOTO_STORE = 'photos';
+const _ADMIN_PHOTO_CACHE_EPOCH = '20261215_v1';
 const _photoMemCache = new Map(); // id -> photo_url (string; '' means confirmed no photo)
 let _photoIdbLoaded = false;
 let _photoIdbLoadPromise = null;
@@ -76,18 +77,29 @@ async function ensurePhotoCacheLoaded() {
   _photoIdbLoadPromise = (async () => {
     try {
       const db = await _openPhotoIdb();
-      await new Promise((resolve) => {
-        const tx = db.transaction(_ADMIN_PHOTO_STORE, 'readonly');
-        const store = tx.objectStore(_ADMIN_PHOTO_STORE);
-        const req = store.getAll();
-        req.onsuccess = () => {
-          (req.result || []).forEach((item) => {
-            if (item && item.id) _photoMemCache.set(item.id, item.photo_url || '');
-          });
-          resolve();
-        };
-        req.onerror = () => resolve();
-      });
+      const storedEpoch = typeof localStorage !== 'undefined' ? localStorage.getItem('topscore_admin_photo_epoch') : '';
+      if (storedEpoch !== _ADMIN_PHOTO_CACHE_EPOCH) {
+        await new Promise((resolve) => {
+          const tx = db.transaction(_ADMIN_PHOTO_STORE, 'readwrite');
+          tx.objectStore(_ADMIN_PHOTO_STORE).clear();
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => resolve();
+        });
+        try { localStorage.setItem('topscore_admin_photo_epoch', _ADMIN_PHOTO_CACHE_EPOCH); } catch (_) {}
+      } else {
+        await new Promise((resolve) => {
+          const tx = db.transaction(_ADMIN_PHOTO_STORE, 'readonly');
+          const store = tx.objectStore(_ADMIN_PHOTO_STORE);
+          const req = store.getAll();
+          req.onsuccess = () => {
+            (req.result || []).forEach((item) => {
+              if (item && item.id) _photoMemCache.set(item.id, item.photo_url || '');
+            });
+            resolve();
+          };
+          req.onerror = () => resolve();
+        });
+      }
       db.close();
     } catch (_) {
       // Fallback gracefully to in-memory only
@@ -9620,6 +9632,7 @@ export async function openStudentFullEdit(student, onSaved) {
         institution: instCode,
         program: progName,
         batch: batchName,
+        nis: student?.nis || '',
         studentName: stuName
       });
       currentPhotoUrl = avatarUrl;
@@ -10015,6 +10028,7 @@ export function openStudentPhotoZoomModal(studentId) {
           institution: instCode,
           program: stu.programs?.name || '',
           batch: stu.batches?.name || stu.batch_name || '',
+          nis: stu.nis || '',
           studentName: stuName
         });
         const sb = await getSupabase();

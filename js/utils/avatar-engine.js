@@ -170,6 +170,7 @@ export async function uploadStudentAvatar(file, studentId = null, meta = {}) {
     institution: meta.institution || 'CEC',
     program: meta.program || '',
     batch: meta.batch || '',
+    nis: meta.nis || '',
     studentName: meta.studentName || String(studentId || 'student_' + Date.now()),
     base64: compressedDataUrl,
     mimeType: compressedDataUrl.startsWith('data:image/webp') ? 'image/webp' : 'image/jpeg',

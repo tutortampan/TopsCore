@@ -428,7 +428,7 @@ import {
 } from '../api.js?v=20261125_v688';
 import { setAdminSession, getAdminSession, clearAdminSession, isTutorRole } from '../session.js?v=20261106_v160';
 import { getSupabase } from '../supabase.js?v=20261106_v160';
-import { renderStudents as _renderStudentsModule } from './student-management.js?v=20261213_v714';
+import { renderStudents as _renderStudentsModule } from './student-management.js?v=20261215_v715';
 import { openTestBuilder } from './test-builder.js?v=20261106_v160';
 import { renderResults } from './class.js?v=20261116_v572';
 import { renderClassTestSessions } from './tests-access.js?v=20261203_v713';
@@ -446,7 +446,7 @@ import { openCrudModal, openBulkEditTestsModal } from './crud-modals.js?v=202611
 import { renderCurriculum } from './curriculum-management.js?v=20261201_v161';
 import { renderClassesHub } from './classes-hub.js?v=20261127_v693';
 import { renderDashboard } from './admin-deck.js?v=20261201_v657';
-import { openStudentFullEdit } from './student-management.js?v=20261213_v714';
+import { openStudentFullEdit } from './student-management.js?v=20261215_v715';
 import { renderStudentsRegistration } from './student-registration.js?v=20261127_v701';
 import { renderAcademicGradebook } from './academic-gradebook.js?v=20261201_v679';
 
@@ -8507,7 +8507,7 @@ if (typeof window !== 'undefined') {
       if (typeof window.showStudentDossierModal === 'function') {
         return window.showStudentDossierModal(studentId);
       }
-      const sm = await import('./student-management.js?v=20261213_v714');
+      const sm = await import('./student-management.js?v=20261215_v715');
       if (typeof sm.showStudentDossierModal === 'function') {
         return sm.showStudentDossierModal(studentId);
       }

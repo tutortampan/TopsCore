@@ -1283,7 +1283,7 @@ export async function uploadStudentPhoto(studentId, photoBase64OrUrl) {
   // Zero raster photo data is ever allowed to be stored in Supabase.
   if (typeof photoBase64OrUrl === 'string' && /^data:image\/(jpeg|jpg|png|webp|gif);base64,/i.test(photoBase64OrUrl)) {
     const { data: st, error: stErr } = await sb.from('students')
-      .select('name, institution_id, program_id, batch_id, institutions(code, name), programs(name), batches!batch_id(name)')
+      .select('name, nis, institution_id, program_id, batch_id, institutions(code, name), programs(name), batches!batch_id(name)')
       .eq('id', studentId)
       .maybeSingle();
     if (stErr || !st) {
@@ -1297,6 +1297,7 @@ export async function uploadStudentPhoto(studentId, photoBase64OrUrl) {
       institution: instCode,
       program: progName,
       batch: batchName,
+      nis: st.nis || '',
       studentName: st.name || '',
       base64: photoBase64OrUrl,
       mimeType: photoBase64OrUrl.startsWith('data:image/webp') ? 'image/webp' : 'image/jpeg',

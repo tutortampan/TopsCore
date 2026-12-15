@@ -992,14 +992,26 @@ function handleUploadPhoto_(body) {
   const inst = String(body.institution || 'CEC').toUpperCase() === 'TOP' ? 'TOP' : 'CEC';
   const { photosFolder } = ensureBatchFolderAndPhotos_(inst, body.program, body.batch);
   const clean = s => String(s || '').replace(/[\\/:*?"<>|]/g, '').trim();
-  const baseName = `${inst} ${clean(body.program)} ${clean(body.batch)} - ${clean(body.studentName)}`;
+  const progClean = clean(body.program);
+  const batchClean = clean(body.batch);
+  const nisClean = clean(body.nis);
+  const nameClean = clean(body.studentName);
+  const nameParts = [inst, progClean, batchClean];
+  if (nisClean) nameParts.push(nisClean);
+  nameParts.push(nameClean);
+  const baseName = nameParts.filter(Boolean).join('_');
+  const legacyBaseName = `${inst} ${progClean} ${batchClean} - ${nameClean}`;
   const ext = 'jpg';
   const fileName = `${baseName}.${ext}`;
+  const legacyFileName = `${legacyBaseName}.${ext}`;
 
   const existingFiles = photosFolder.getFilesByName(fileName);
-  if (existingFiles.hasNext()) {
+  const legacyFiles = legacyFileName !== fileName ? photosFolder.getFilesByName(legacyFileName) : null;
+  const hasAnyExisting = existingFiles.hasNext() || (legacyFiles && legacyFiles.hasNext());
+
+  if (hasAnyExisting) {
     if (!body.overwrite) {
-      const existing = existingFiles.next();
+      const existing = existingFiles.hasNext() ? existingFiles.next() : legacyFiles.next();
       return {
         ok: true,
         fileId: existing.getId(),
@@ -1009,13 +1021,24 @@ function handleUploadPhoto_(body) {
       };
     }
 
-    // Archive previous active photo(s) with sequential suffix: - 1, - 2, - 3
+    // Archive previous active photo(s) into "<photosFolderName> old" subfolder with sequential suffix: - 1, - 2, - 3
+    const oldFolderName = `${photosFolder.getName()} old`;
+    const legacyHyphenName = `${photosFolder.getName()}-old`;
+    let oldFolder = findSubfolder_(photosFolder, oldFolderName) || findSubfolder_(photosFolder, legacyHyphenName);
+    if (oldFolder) {
+      if (oldFolder.getName() !== oldFolderName) oldFolder.setName(oldFolderName);
+    } else {
+      oldFolder = photosFolder.createFolder(oldFolderName);
+    }
+
     let maxIdx = 0;
-    const allFiles = photosFolder.getFiles();
     const escBase = baseName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     const archiveRe = new RegExp('^' + escBase + '\\s*-\\s*(\\d+)\\.' + ext + '$', 'i');
-    while (allFiles.hasNext()) {
-      const f = allFiles.next();
+    const anyArchiveRe = /^.+\s-\s\d+\.(?:jpg|jpeg|png|webp)$/i;
+
+    const oldFilesIt = oldFolder.getFiles();
+    while (oldFilesIt.hasNext()) {
+      const f = oldFilesIt.next();
       const m = f.getName().match(archiveRe);
       if (m) {
         const n = parseInt(m[1], 10);
@@ -1023,10 +1046,34 @@ function handleUploadPhoto_(body) {
       }
     }
 
-    while (existingFiles.hasNext()) {
-      maxIdx += 1;
-      existingFiles.next().setName(`${baseName} - ${maxIdx}.${ext}`);
+    // Sweep any legacy archived files (- 1, - 2, ...) still sitting in photosFolder into oldFolder
+    const rootFilesIt = photosFolder.getFiles();
+    const toSweep = [];
+    while (rootFilesIt.hasNext()) {
+      const f = rootFilesIt.next();
+      const name = f.getName();
+      const m = name.match(archiveRe);
+      if (m) {
+        const n = parseInt(m[1], 10);
+        if (n > maxIdx) maxIdx = n;
+      }
+      if (anyArchiveRe.test(name)) {
+        toSweep.push(f);
+      }
     }
+    toSweep.forEach(f => f.moveTo(oldFolder));
+
+    const archiveFileList = (it) => {
+      if (!it) return;
+      while (it.hasNext()) {
+        maxIdx += 1;
+        const oldFile = it.next();
+        oldFile.setName(`${baseName} - ${maxIdx}.${ext}`);
+        oldFile.moveTo(oldFolder);
+      }
+    };
+    archiveFileList(existingFiles);
+    archiveFileList(legacyFiles);
   }
 
   const rawB64 = String(body.base64 || '').replace(/^data:image\/\w+;base64,/, '');
