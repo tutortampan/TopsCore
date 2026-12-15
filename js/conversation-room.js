@@ -998,6 +998,9 @@ class ConversationRoomApp {
         if (card) card.classList.toggle('speaking', vol > 15);
 
         this.currentVolume = vol;
+        if (this.webrtc?.localStream && !this._audioRec) {
+          this._ensureDialogueAudioRecorder();
+        }
         if (vol > 15) {
           this.setAvatarState('listening');
           clearTimeout(this._avatarIdleTimer);
@@ -1455,9 +1458,66 @@ class ConversationRoomApp {
     });
   }
 
+  _ensureDialogueAudioRecorder() {
+    if (this._audioRec || !this.webrtc?.localStream || typeof MediaRecorder === 'undefined') return;
+    try {
+      const candidates = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4'];
+      const mimeType = candidates.find(m => MediaRecorder.isTypeSupported?.(m)) || '';
+      const opts = { audioBitsPerSecond: 20000 };
+      if (mimeType) opts.mimeType = mimeType;
+      const rec = new MediaRecorder(this.webrtc.localStream, opts);
+      this._audioChunks = [];
+      this._audioChunkBytes = 0;
+      this._audioMime = rec.mimeType || mimeType || 'audio/webm';
+      rec.ondataavailable = (e) => {
+        if (e.data && e.data.size > 0 && this._audioChunkBytes < 3.5 * 1024 * 1024) {
+          this._audioChunks.push(e.data);
+          this._audioChunkBytes += e.data.size;
+        }
+      };
+      rec.start(1000);
+      this._audioRec = rec;
+    } catch (err) {
+      console.warn('[Room] Dialogue MediaRecorder init skipped:', err);
+    }
+  }
+
+  _stopDialogueAudioRecorder() {
+    return new Promise((resolve) => {
+      const rec = this._audioRec;
+      this._audioRec = null;
+      if (!rec || rec.state === 'inactive') {
+        resolve(null);
+        return;
+      }
+      rec.onstop = () => {
+        const chunks = this._audioChunks || [];
+        this._audioChunks = [];
+        if (chunks.length === 0) { resolve(null); return; }
+        const blob = new Blob(chunks, { type: this._audioMime || 'audio/webm' });
+        if (blob.size < 500 || blob.size > 4 * 1024 * 1024) { resolve(null); return; }
+        const reader = new FileReader();
+        reader.onloadend = () => {
+          const dataUrl = String(reader.result || '');
+          const commaIdx = dataUrl.indexOf(',');
+          const base64 = commaIdx >= 0 ? dataUrl.slice(commaIdx + 1) : '';
+          resolve(base64 ? { base64, mimeType: blob.type || this._audioMime || 'audio/webm' } : null);
+        };
+        reader.onerror = () => resolve(null);
+        reader.readAsDataURL(blob);
+      };
+      try {
+        rec.stop();
+      } catch (_) {
+        resolve(null);
+      }
+    });
+  }
+
   async finishAndEvaluate(payload = null, broadcast = true) {
     if (this._hasFinished) return;
     this._hasFinished = true;
+    const audioPayload = await this._stopDialogueAudioRecorder();
     if (this.webrtc) this.webrtc.close();
     const localSession = this.pacing ? this.pacing.finishSession() : { chatLog: [] };
     const finalPayload = payload || localSession;
@@ -1471,13 +1531,17 @@ class ConversationRoomApp {
 
     // Call 5-Pillar Evaluation
     const evalData = await evaluateAndSaveConversation({
+      mode: 'dialogue',
       studentId: this.student.id,
+      studentName: this.student.name,
       testId: this.testId,
       testMeta: this._testMeta,
       topic: this.topicData.title,
       targetVocab: this.topicData.targetVocab,
       chatLog: finalPayload.chatLog,
-      totalDurationSeconds: finalPayload.totalDurationSeconds
+      totalDurationSeconds: finalPayload.totalDurationSeconds,
+      audio_base64: audioPayload?.base64 || undefined,
+      audio_mime_type: audioPayload?.mimeType || undefined
     });
 
     this._showEvaluationModal(evalData);

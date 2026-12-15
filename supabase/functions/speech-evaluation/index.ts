@@ -17,7 +17,14 @@ const corsHeaders = {
 
 const GEMINI_MODEL = 'gemini-3.5-flash-lite';
 
-const PLACEHOLDER_RE = /^(?:\(no spoken response recorded\)|\[no response\]|none|n\/a|nil|tap start below.*)$/i;
+const PLACEHOLDER_RE = /^(?:\(no spoken response recorded\)|\[no response\]|\[Audio Recorded[^\]]*\]|none|n\/a|nil|tap start below.*)$/i;
+
+function getGeminiKeys(): string[] {
+  const multi = Deno.env.get('GEMINI_API_KEYS') || '';
+  const single = Deno.env.get('GEMINI_API_KEY') || '';
+  const all = [...multi.split(','), single].map((k) => k.trim()).filter(Boolean);
+  return Array.from(new Set(all));
+}
 
 function isPlaceholderText(text: string): boolean {
   const clean = String(text || '').trim();
@@ -64,7 +71,7 @@ function scoreToGrade(score: number, passThreshold = 60, maxScore = 100): { grad
 }
 
 async function callGemini(
-  apiKey: string,
+  apiKeyOrKeys: string | string[],
   prompt: string,
   audioBase64?: string,
   audioMimeType?: string,
@@ -72,7 +79,8 @@ async function callGemini(
   requiredKeys: string[] = [],
   responseSchema?: Record<string, any>
 ): Promise<any> {
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${encodeURIComponent(apiKey)}`;
+  const keys = (Array.isArray(apiKeyOrKeys) ? apiKeyOrKeys : [apiKeyOrKeys]).filter(Boolean);
+  if (keys.length === 0) throw new Error('No Gemini API key configured.');
   const parts: any[] = [];
   if (audioBase64 && audioMimeType) {
     const cleanMime = String(audioMimeType).split(';')[0].trim() || 'audio/webm';
@@ -99,8 +107,11 @@ async function callGemini(
   });
 
   let lastErr: Error | null = null;
-  const maxAttempts = 3;
+  const maxAttempts = Math.max(3, keys.length + 1);
+  let keyIdx = Math.floor(Math.random() * keys.length);
   for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+    const activeKey = keys[keyIdx % keys.length];
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${encodeURIComponent(activeKey)}`;
     const res = await fetch(url, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -129,7 +140,8 @@ async function callGemini(
     const errText = await res.text();
     lastErr = new Error(`Gemini API ${res.status}: ${errText.slice(0, 300)}`);
     if ((res.status === 429 || res.status === 503) && attempt < maxAttempts) {
-      const backoffMs = attempt * 2500 + Math.floor(Math.random() * 1000);
+      keyIdx = (keyIdx + 1) % keys.length;
+      const backoffMs = keys.length > 1 ? 600 : (attempt * 2500 + Math.floor(Math.random() * 1000));
       await new Promise((r) => setTimeout(r, backoffMs));
       continue;
     }
@@ -230,13 +242,14 @@ Deno.serve(async (req) => {
   }
 
   try {
-    const apiKey = Deno.env.get('GEMINI_API_KEY') || '';
-    if (!apiKey) {
+    const apiKeys = getGeminiKeys();
+    if (apiKeys.length === 0) {
       return new Response(
-        JSON.stringify({ success: false, error: 'GEMINI_API_KEY is not configured in Edge Function Secrets.' }),
+        JSON.stringify({ success: false, error: 'GEMINI_API_KEYS or GEMINI_API_KEY is not configured in Edge Function Secrets.' }),
         { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }
+    const apiKey = apiKeys;
 
     const body = await req.json();
     const mode = String(body?.mode || 'monologue').toLowerCase();
@@ -270,7 +283,7 @@ Question: ${question}
 ${answerRaw ? `Browser STT Hint (may contain homophone errors): """${answerRaw}"""` : ''}
 
 ${audioBase64
-  ? 'Listen directly to the attached student audio recording. First transcribe accurately what the student actually said (fixing any browser STT homophone errors). Then evaluate their spoken response.'
+  ? 'Listen directly to the attached student audio recording. First transcribe verbatim every English word the student actually said (tolerant of Indonesian-English accent/grammar and fixing any browser STT homophone errors; never return an empty transcript if speech is audible). Then evaluate their spoken response.'
   : 'Evaluate the student transcript above (being tolerant of minor browser STT homophone glitches).'}
 
 Return JSON with:

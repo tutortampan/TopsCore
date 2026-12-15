@@ -67,6 +67,7 @@
     "test:loading-hygiene": "node scripts/test_centered_loading_and_css_hygiene.mjs",
     "test:regency": "node scripts/test_regency_city_standardization.mjs",
     "test:live-monitor": "node scripts/test_live_monitor_retake_and_egress.mjs",
+    "test:monologue": "node scripts/test_storytelling_monologue_guards.mjs",
     "test:egress": "node scripts/check_zero_egress.mjs",
     "verify:audit-log": "node scripts/verify_audit_log_datagrid.mjs",
     "verify:live-sessions": "node scripts/verify_live_sessions_analytics_and_eligibility.cjs",
@@ -78,7 +79,7 @@
     "deploy:schema": "node scripts/deploy_schema_to_target.mjs",
     "build:css": "node scripts/build_admin_css.mjs",
     "test": "node scripts/test_smart.mjs",
-    "verify:all": "node scripts/run_all_tests_parallel.mjs && node scripts/check_versions.mjs",
+    "verify:all": "node scripts/run_all_tests_parallel.mjs && node scripts/check_versions.mjs && node scripts/test_storytelling_monologue_guards.mjs",
     "serve": "serve . -p 5500",
     "build": "node scripts/build_admin_css.mjs && echo 'Static deploy ready'"
   },

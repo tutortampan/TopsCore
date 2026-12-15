@@ -203,7 +203,7 @@ export function evaluateMonologueAnswer(studentAnswer, questionMeta = {}) {
  * @param {Array} answerEntries - [{ question_text, student_answer, snap, perQuestionEval }]
  * @param {object} testMeta - { title, topic, target_vocab, passThreshold }
  */
-const MONOLOGUE_PLACEHOLDER_RE = /(?:tap record below and tell this part of your story\.{0,3}|listening to your story\.{0,3}|tap to speak\.{0,3}|listening\.{0,3})/gi;
+const MONOLOGUE_PLACEHOLDER_RE = /(?:tap record below and tell this part of your story\.{0,3}|listening to your story\.{0,3}|tap to speak\.{0,3}|listening\.{0,3}|\[Audio Recorded[^\]]*\])/gi;
 
 export const COURSE_STT_GLOSSARY = [
   { term: 'CEC', meaning: 'Cake English Course', sttVariants: ['cc', 'ec', 'tc', 'ghe', 'ghei', 'thei', 'taj', 'csc', 'cac', 'thg', '@g', 'kat'] },

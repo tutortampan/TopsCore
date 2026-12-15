@@ -162,9 +162,10 @@ export async function evaluateAndSaveConversation(payload) {
 
   // Try Edge Function if online (with Free Tier 429 auto-retry backoff)
   if (!isEdgeFunctionOffline('speech-evaluation')) {
+    const edgeBody = { mode: 'dialogue', ...payload };
     for (let tryIdx = 0; tryIdx < 3 && !evalResult; tryIdx++) {
       try {
-        const resp = await sb.functions.invoke('speech-evaluation', { body: payload });
+        const resp = await sb.functions.invoke('speech-evaluation', { body: edgeBody });
         if (resp.data && resp.data.success && resp.data.data) {
           evalResult = resp.data.data;
           break;

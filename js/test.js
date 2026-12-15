@@ -8,7 +8,7 @@ import { startTest, submitTest, getServerTimeWita, checkAndTriggerLevelUp, getSe
     import { requireStudentSession, setStudentSession } from './session.js?v=20261106_v160';
     import { showToast, showLoading, hideLoading, formatTime, escapeHtml, escHtml } from './app.js?v=20261106_v160';
     import { startCountdown, isExpired } from './timer.js?v=20261106_v160';
-    import { createSpeechSession, isSpeechSupported, createCompressedAudioRecorder } from './speech.js?v=20261215_v334';
+    import { createSpeechSession, isSpeechSupported, createCompressedAudioRecorder } from './speech.js?v=20261216_v338';
     import { syncToSheets } from './sheets-sync.js?v=20261106_v160';
     import { SUPABASE_URL, SUPABASE_ANON_KEY, getSupabase, isEdgeFunctionOffline } from './supabase.js?v=20261106_v160';
     import { requestScreenWakeLock, releaseScreenWakeLock, bindWakeLockGestures, getWakeLockStatus } from './wake-lock.js?v=20261106_v160';
@@ -3276,7 +3276,7 @@ import { formatTestDisplay, isExam, validateDescriptionSentence, getVocabDefault
           // Find highest unlocked index: first unanswered question index (or last if all answered)
           const firstUnansweredIdx = answerRows.findIndex(q => !((answeredMap[q.id] || '').trim()));
           const maxUnlockedIdx = firstUnansweredIdx === -1 ? answerRows.length - 1 : firstUnansweredIdx;
-          const activeMonoIdx = (answeredMap[answerRows[idx]?.id] || '').trim() && firstUnansweredIdx !== -1 ? firstUnansweredIdx : idx;
+          const activeMonoIdx = (!window._monoReRecordMode && (answeredMap[answerRows[idx]?.id] || '').trim() && firstUnansweredIdx !== -1) ? firstUnansweredIdx : idx;
 
           const tbl = document.createElement('table');
           tbl.style.cssText = 'width:100%; height:100%; border-collapse:collapse; table-layout:fixed; background:#ffffff;';
@@ -3326,7 +3326,16 @@ import { formatTestDisplay, isExam, validateDescriptionSentence, getVocabDefault
               rowBg = 'rgba(56, 189, 248, 0.22)';
               rowText = '#0f172a';
               noColor = '#0f172a';
-              statusHtml = `<span style="color:#16a34a; font-size:16px; font-weight:900;" title="Answered">✔</span>`;
+              const rawAnsStr = (answeredMap[qItem.id] || '').trim();
+              const isPendingTx = Boolean(window._monologuePendingTranscriptions?.has(qItem.id));
+              const isRawPlaceholder = /^\[Audio Recorded[^\]]*\]$/i.test(rawAnsStr);
+              if (isPendingTx) {
+                statusHtml = `<span style="color:#0284c7; font-size:14px; font-weight:800;" title="Transcribing audio...">⏳</span>`;
+              } else if (isRawPlaceholder) {
+                statusHtml = `<span style="color:#d97706; font-size:16px; font-weight:900;" title="Audio pending transcription — tap to re-record">⚠</span>`;
+              } else {
+                statusHtml = `<span style="color:#16a34a; font-size:16px; font-weight:900;" title="Answered">✔</span>`;
+              }
             } else if (isSelected) {
               rowBg = '#ffffff';
               rowText = '#0f172a';
@@ -4770,6 +4779,65 @@ import { formatTestDisplay, isExam, validateDescriptionSentence, getVocabDefault
 
     const _monologueQuickCheckCache = {};
     window._monologueAudioScoresByQ = window._monologueAudioScoresByQ || {};
+    window._monologuePendingTranscriptions = window._monologuePendingTranscriptions || new Map();
+    window._monologueAudioPayloadsByQ = window._monologueAudioPayloadsByQ || new Map();
+
+    async function transcribeMonologueAudioBlob(targetRow, targetSnap, audioPayload) {
+      if (!targetRow?.id || !audioPayload?.base64) return null;
+      window._monologueAudioPayloadsByQ.set(targetRow.id, audioPayload);
+      const qPrompt = targetSnap?.question_text || targetSnap?.questionText || targetSnap?.question || targetSnap?.text || '';
+      const topicName = targetSnap?.topic || testData?.title || 'Storytelling';
+      const task = (async () => {
+        try {
+          const sb = await getSupabase();
+          const { data: qcRes, error: qcErr } = await sb.functions.invoke('speech-evaluation', {
+            body: {
+              mode: 'quick_check',
+              topic: topicName,
+              question: qPrompt,
+              answer: '',
+              audio_base64: audioPayload.base64,
+              audio_mime_type: audioPayload.mimeType || 'audio/webm'
+            }
+          });
+          if (!qcErr && qcRes?.success && qcRes?.data) {
+            const aiTranscript = String(qcRes.data.transcript || '').trim();
+            if (qcRes.data.scores) {
+              window._monologueAudioScoresByQ[targetRow.id] = qcRes.data.scores;
+            }
+            if (aiTranscript && !/^\[Audio Recorded[^\]]*\]$/i.test(aiTranscript)) {
+              answeredMap[targetRow.id] = aiTranscript;
+              if (window.answeredMap) window.answeredMap[targetRow.id] = aiTranscript;
+              updateActiveChipOnly(targetRow.id, aiTranscript);
+              persistLocalBuffer();
+              await autoSave(targetRow.id, aiTranscript);
+              try {
+                await sb.from('attempt_answers').update({
+                  student_answer: aiTranscript,
+                  updated_at: new Date().toISOString()
+                }).eq('id', targetRow.id);
+              } catch (_) {}
+              const rb = document.getElementById(`mono-row-status-${targetRow.id}`);
+              if (rb && !rb.querySelector('.mono-rec-dot')) {
+                rb.innerHTML = `<span style="color:#16a34a; font-size:16px; font-weight:900;" title="Answered">✔</span>`;
+              }
+              return aiTranscript;
+            }
+          }
+        } catch (err) {
+          console.warn('[Monologue] Background audio transcription failed:', err);
+        } finally {
+          window._monologuePendingTranscriptions.delete(targetRow.id);
+        }
+        const rb = document.getElementById(`mono-row-status-${targetRow.id}`);
+        if (rb && !rb.querySelector('.mono-rec-dot') && /^\[Audio Recorded[^\]]*\]$/i.test((answeredMap[targetRow.id] || '').trim())) {
+          rb.innerHTML = `<span style="color:#d97706; font-size:16px; font-weight:900;" title="Transcription retry queued">⚠</span>`;
+        }
+        return null;
+      })();
+      window._monologuePendingTranscriptions.set(targetRow.id, task);
+      return task;
+    }
 
     function renderMonologue(area, controlArea, row, savedAnswer, snap = {}, questionIdx = 0) {
       const minWords = Math.max(30, Number(snap?.min_words || 30));
@@ -4919,7 +4987,7 @@ import { formatTestDisplay, isExam, validateDescriptionSentence, getVocabDefault
             batch: student?.batch_name || '',
             studentName: stName,
             testCode: testData?.shell_code || testData?.title || 'Storytelling',
-            questionNumber: idx + 1,
+            questionNumber: questionIdx + 1,
             base64: audioPayload.base64,
             mimeType: audioPayload.mimeType || 'audio/webm'
           }).catch(() => {});
@@ -4931,8 +4999,14 @@ import { formatTestDisplay, isExam, validateDescriptionSentence, getVocabDefault
         if (audioPayload?.base64) {
           archiveAudioToDrive(audioPayload);
         }
-        // Free Tier Quota Guard: skip per-question AI quick_check calls (saves ~10 Gemini requests/student);
-        // holistic 4-pillar evaluation runs once on final Submit.
+        const isPlaceholder = !clean || /^\[Audio Recorded[^\]]*\]$/i.test(clean);
+        if (audioPayload?.base64 && isPlaceholder) {
+          const rb = document.getElementById(`mono-row-status-${row.id}`);
+          if (rb) {
+            rb.innerHTML = `<span style="color:#0284c7; font-size:14px; font-weight:800;" title="Transcribing audio...">⏳</span>`;
+          }
+          transcribeMonologueAudioBlob(row, snap, audioPayload);
+        }
         renderTranscriptWithHighlights(clean, null);
         tipBox.style.display = 'none';
       };
@@ -4957,27 +5031,33 @@ import { formatTestDisplay, isExam, validateDescriptionSentence, getVocabDefault
           const rowBadge = document.getElementById(`mono-row-status-${row.id}`);
           if (durSec < MONO_MIN_SEC) {
             if (rec) rec.abort();
+            window._isSpeechRecognitionEngaged = false;
             resetRowToActiveDot(rowBadge);
             renderTranscriptWithHighlights((answeredMap[row.id] || '').trim(), null);
             showToast(`Minimum recording is ${MONO_MIN_SEC} seconds (${durSec}s recorded). Please record again.`, 'warning');
             return;
           }
           const audioPayload = rec ? await rec.stop() : null;
+          window._isSpeechRecognitionEngaged = false;
           if (audioPayload) {
-            const ansText = (answeredMap[row.id] || '').trim() || `[Audio Recorded • ${durSec}s]`;
+            const existingText = (answeredMap[row.id] || '').trim();
+            const isExistingReal = existingText && !/^\[Audio Recorded[^\]]*\]$/i.test(existingText);
+            const ansText = (window._monoReRecordMode || !isExistingReal)
+              ? `[Audio Recorded • ${durSec}s]`
+              : existingText;
             answeredMap[row.id] = ansText;
             updateActiveChipOnly(row.id, ansText);
             if (rowBadge) {
-              rowBadge.innerHTML = `<span style="color:#16a34a; font-size:16px; font-weight:900;">✔</span>`;
+              rowBadge.innerHTML = `<span style="color:#0284c7; font-size:14px; font-weight:800;" title="Transcribing audio...">⏳</span>`;
             }
             persistLocalBuffer();
             scheduleDebouncedAutoSave(row.id, ansText, 400);
             runQuickCheckAfterStop(ansText, audioPayload);
             window._monoReRecordMode = false;
-            if (idx + 1 < answerRows.length) {
-              setTimeout(() => renderQuestion(idx + 1), 350);
+            if (questionIdx + 1 < answerRows.length) {
+              setTimeout(() => renderQuestion(questionIdx + 1), 350);
             } else {
-              setTimeout(() => renderQuestion(idx), 350);
+              setTimeout(() => renderQuestion(questionIdx), 350);
             }
           } else {
             resetRowToActiveDot(rowBadge);
@@ -5004,6 +5084,7 @@ import { formatTestDisplay, isExam, validateDescriptionSentence, getVocabDefault
             onSilence() {
               if (androidAudioTimer) { clearInterval(androidAudioTimer); androidAudioTimer = null; }
               if (activeAudioRec) { activeAudioRec.abort(); activeAudioRec = null; }
+              window._isSpeechRecognitionEngaged = false;
               setSpeakButtonState(false);
               resetRowToActiveDot(document.getElementById(`mono-row-status-${row.id}`));
               renderTranscriptWithHighlights((answeredMap[row.id] || '').trim(), null);
@@ -5013,9 +5094,11 @@ import { formatTestDisplay, isExam, validateDescriptionSentence, getVocabDefault
           const started = await activeAudioRec.start();
           if (!started) {
             activeAudioRec = null;
+            window._isSpeechRecognitionEngaged = false;
             showToast('Microphone permission denied or unavailable.', 'warning');
             return;
           }
+          window._isSpeechRecognitionEngaged = true;
           setSpeakButtonState(true);
           androidAudioStartMs = Date.now();
           renderRecordingWave(0);
@@ -5100,6 +5183,12 @@ import { formatTestDisplay, isExam, validateDescriptionSentence, getVocabDefault
             const isNormalStop = !msg || msg.includes('stopped') || msg.includes('aborted');
             if (isNormalStop) {
               runQuickCheckAfterStop(finalAns, audioPayload);
+              return;
+            }
+            if (!finalAns && audioPayload?.base64) {
+              answeredMap[row.id] = '[Audio Recorded]';
+              persistLocalBuffer();
+              runQuickCheckAfterStop('[Audio Recorded]', audioPayload);
               return;
             }
             renderTranscriptWithHighlights(finalAns, null);
@@ -5419,6 +5508,30 @@ import { formatTestDisplay, isExam, validateDescriptionSentence, getVocabDefault
       openSubmitModal();
     });
 
+    async function flushPendingMonologueTranscriptions() {
+      const pending = Array.from(window._monologuePendingTranscriptions?.values() || []);
+      if (pending.length > 0) {
+        await Promise.allSettled(pending);
+      }
+      const retries = [];
+      const activeAnswers = window.answeredMap || answeredMap;
+      for (const row of allAnswerRows || []) {
+        const val = String((activeAnswers && activeAnswers[row.id]) || answeredMap[row.id] || '').trim();
+        if (/^\[Audio Recorded[^\]]*\]$/i.test(val)) {
+          const audioPayload = window._monologueAudioPayloadsByQ?.get(row.id);
+          if (audioPayload?.base64) {
+            const snap = typeof row?.question_snapshot === 'string'
+              ? (() => { try { return JSON.parse(row.question_snapshot); } catch (_) { return {}; } })()
+              : (row?.question_snapshot || {});
+            retries.push(transcribeMonologueAudioBlob(row, snap, audioPayload));
+          }
+        }
+      }
+      if (retries.length > 0) {
+        await Promise.allSettled(retries);
+      }
+    }
+
     async function doSubmit(isAuto = false) {
       window.doSubmit = doSubmit;
       isTestActive = false; // Disable anti-cheat alerts on submission
@@ -5429,6 +5542,8 @@ import { formatTestDisplay, isExam, validateDescriptionSentence, getVocabDefault
       if (attemptData?.id) {
         sessionStorage.setItem('topscore_attempt_id', attemptData.id);
       }
+      showLoading(isAuto ? 'Time is up. Auto-submitting the TEST.' : 'Finalizing your spoken answers...');
+      await flushPendingMonologueTranscriptions();
       showLoading(isAuto ? 'Time is up. Auto-submitting the TEST.' : 'Submitting your TEST.');
 
       const activeAnswers = window.answeredMap || answeredMap;
