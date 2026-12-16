@@ -26,7 +26,7 @@ import {
 } from './api.js?v=20261127_v689';
 import { isExam, getGradeColorByScore, calculateGrade, applyRemedialPenalty, getAchievementStatus as getCoreAchievementStatus, formatTestDisplay, validateDescriptionSentence, resolveTestCapabilities, evaluateMonologueAttempt } from './grading.js?v=20261202_v703';
 import { getStudentSession, getAdminSession } from './session.js?v=20261106_v160';
-import { showToast, getGrade, showLoading, hideLoading, escapeHtml, escHtml } from './app.js?v=20261106_v160';
+import { showToast, getGrade, showLoading, hideLoading, escapeHtml, escHtml, applyInstitutionTheme } from './app.js?v=20261106_v160';
 import { getSupabase } from './supabase.js?v=20261106_v160';
 import { getSvgIcon } from './svg-icons.js?v=20261114_01';
 import { formatProvinceName, formatCityDistrict, formatDistrictName, formatVillageName } from './indonesia-regions.js?v=20261117_v547';
@@ -35,6 +35,9 @@ const urlParams = new URLSearchParams(window.location.search);
 const isAdminParam = urlParams.get('admin') === '1' || urlParams.get('is_admin') === 'true' || urlParams.get('from') === 'admin' || urlParams.get('mode') === 'tutor';
 
 let session = getStudentSession();
+if (session?.institution_name) {
+  applyInstitutionTheme(session.institution_name);
+}
 if (!session) {
   const admin = getAdminSession();
   if (admin || isAdminParam) {
@@ -1945,7 +1948,7 @@ setTimeout(purgeExternalBadges, 2000);
             { lbl: 'GRAMMAR', val: `${gPts} / 25`, color: pctBadgeColor(gPts * 4) },
             { lbl: 'VOCABULARY', val: `${vPts} / 25`, color: pctBadgeColor(vPts * 4) },
             { lbl: 'PRONUNCIATION', val: `${prPts} / 25`, color: pctBadgeColor(prPts * 4) },
-            { lbl: 'OVERALL SCORE', val: `${sumPts} / 100`, color: totalColor }
+            { lbl: 'TOTAL POINTS', val: `${sumPts} / 100`, color: totalColor }
           ];
 
           metricsBarEl.innerHTML = rubricRows.map(r => `

@@ -3348,7 +3348,7 @@ async function _renderThemeBlueprintTab(area, words, topics, meta = {}) {
                 <span style="color: var(--grade-star, #a855f7); font-weight: 600; font-size: 12px; font-variant-numeric: tabular-nums;">${tp.totalPhrases}</span>
               </td>
 
-              <!-- Generation Blueprint Split: Format | Module | Duration | Pass Rate -->
+              <!-- Generation Blueprint Split: Format | Module | Duration | Passing Score -->
               <td style="text-align: center; padding: 8px 6px; border-right: 1px solid rgba(255,255,255,0.06); white-space: nowrap; min-width: 72px;">
                 <span style="color: #38bdf8; font-weight: 600; font-size: 12px;">${formatLabel}</span>
               </td>
@@ -3465,7 +3465,7 @@ async function _renderThemeBlueprintTab(area, words, topics, meta = {}) {
               <th class="col-subhdr-blueprint" style="background:var(--admin-header-bg, #0b1120) !important; color:var(--quad-b, #ff8c00) !important; padding: 7px 6px; font-weight: 700; text-transform: uppercase; font-size: 12px; min-width: 72px; text-align: center; border-right: 1px solid rgba(255,255,255,0.08); height:30px; line-height:30px;">FORMAT</th>
               <th class="col-subhdr-blueprint" style="background:var(--admin-header-bg, #0b1120) !important; color:var(--quad-b, #ff8c00) !important; padding: 7px 10px; font-weight: 700; text-transform: uppercase; font-size: 12px; min-width: 132px; text-align: center; border-right: 1px solid rgba(255,255,255,0.08); height:30px; line-height:30px;">MODULE</th>
               <th class="col-subhdr-blueprint" style="background:var(--admin-header-bg, #0b1120) !important; color:var(--quad-b, #ff8c00) !important; padding: 7px 6px; font-weight: 700; text-transform: uppercase; font-size: 12px; min-width: 82px; text-align: center; border-right: 1px solid rgba(255,255,255,0.08); height:30px; line-height:30px;">DURATION</th>
-              <th class="col-subhdr-blueprint col-bp-sep" style="background:var(--admin-header-bg, #0b1120) !important; color:var(--quad-b, #ff8c00) !important; padding: 7px 6px; font-weight: 700; text-transform: uppercase; font-size: 12px; min-width: 88px; text-align: center; border-right: 2px solid rgba(255,255,255,0.22) !important; height:30px; line-height:30px;">PASS RATE</th>
+              <th class="col-subhdr-blueprint col-bp-sep" style="background:var(--admin-header-bg, #0b1120) !important; color:var(--quad-b, #ff8c00) !important; padding: 7px 6px; font-weight: 700; text-transform: uppercase; font-size: 12px; min-width: 96px; text-align: center; border-right: 2px solid rgba(255,255,255,0.22) !important; height:30px; line-height:30px;">PASSING SCORE</th>
 
               <th class="col-subhdr-status" style="background:var(--admin-header-bg, #0b1120) !important; color:var(--grade-b, #95ff00) !important; padding: 7px 10px; font-weight: 700; text-transform: uppercase; font-size: 12px; min-width: 105px; text-align: center; border-right: 1px solid rgba(255,255,255,0.08); height:30px; line-height:30px;">TASK STATUS</th>
               <th class="col-subhdr-status" style="background:var(--admin-header-bg, #0b1120) !important; color:var(--grade-b, #95ff00) !important; padding: 7px 10px; font-weight: 700; text-transform: uppercase; font-size: 12px; min-width: 105px; text-align: center; height:30px; line-height:30px;">EXAM STATUS</th>

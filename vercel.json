@@ -2,6 +2,22 @@
   "version": 2,
   "cleanUrls": true,
   "trailingSlash": false,
+  "rewrites": [
+    { "source": "/cec", "destination": "/cec.html" },
+    { "source": "/top", "destination": "/top.html" },
+    { "source": "/cec-gate", "destination": "/cec-gate.html" },
+    { "source": "/top-gate", "destination": "/top-gate.html" },
+    { "source": "/cec-desk", "destination": "/cec-desk.html" },
+    { "source": "/top-desk", "destination": "/top-desk.html" },
+    { "source": "/cec.gate", "destination": "/cec-gate.html" },
+    { "source": "/top.gate", "destination": "/top-gate.html" },
+    { "source": "/cec.desk", "destination": "/cec-desk.html" },
+    { "source": "/top.desk", "destination": "/top-desk.html" },
+    { "source": "/cec-room", "destination": "/room.html?inst=CEC" },
+    { "source": "/top-room", "destination": "/room.html?inst=TOP" },
+    { "source": "/cec.room", "destination": "/room.html?inst=CEC" },
+    { "source": "/top.room", "destination": "/room.html?inst=TOP" }
+  ],
   "redirects": [
     {
       "source": "/tutor.html",

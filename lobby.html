@@ -9,8 +9,18 @@
   <meta http-equiv="Content-Language" content="en" />
   <style>
     html, body {
-      background-color: #070b19 !important;
+      background-color: #070b19;
       color: #f8fafc;
+    }
+    html[data-institution="CEC"],
+    html[data-institution="CEC"] body {
+      background-color: #000000 !important;
+      color: #ffffff !important;
+    }
+    html[data-institution="TOP"],
+    html[data-institution="TOP"] body {
+      background-color: #f1f5f9 !important;
+      color: #0f172a !important;
     }
   </style>
   <script>
@@ -26,6 +36,15 @@
           console.warn('[DASHBOARD PRE-PAINT] No student_id, redirecting to gate.html');
           window.location.replace('gate.html');
           return;
+        }
+        var instPre = String(sess.institution_name || localStorage.getItem('topscore_locked_institution') || '').trim().toUpperCase();
+        if (instPre === 'CEC' || instPre === 'TOP') {
+          document.documentElement.setAttribute('data-institution', instPre);
+          if (instPre === 'TOP') {
+            document.documentElement.setAttribute('data-theme', 'light');
+          } else {
+            document.documentElement.setAttribute('data-theme', 'navy');
+          }
         }
         // Instant Pre-Paint Tier Hydration: Apply authentic saved dashboard color before CSS/DOM paints
         var cRaw = localStorage.getItem('topscore_tier_' + sess.student_id) || sessionStorage.getItem('topscore_tier_' + sess.student_id);
@@ -47,11 +66,11 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/style.min.css?v=20261124_v670" />
-  <link rel="stylesheet" href="css/dashboard.min.css?v=20261125_v685" />
+  <link rel="stylesheet" href="css/style.min.css?v=20261216_v342" />
+  <link rel="stylesheet" href="css/dashboard.min.css?v=20261216_v354" />
   <link rel="stylesheet" href="css/components/avatars.min.css?v=20261107_v161" />
   <link rel="preload" href="./js/vendor/supabase.js" as="script" />
-  <link rel="modulepreload" href="./js/dashboard.js?v=20261208_v698" />
+  <link rel="modulepreload" href="./js/dashboard.js?v=20261216_v354" />
   <link rel="modulepreload" href="./js/api.js?v=20261127_v689" />
   <link rel="modulepreload" href="./js/app.js?v=20261106_v160" />
   <link rel="modulepreload" href="./js/session.js?v=20261106_v160" />
@@ -123,22 +142,22 @@
           </div>
         </div>
 
-        <!-- Biodata Table Right: Sex -> DoB -> Age -> Adr -->
+        <!-- Biodata Table Right: DoB -> Age -> Rel -> Adr -->
         <div class="hero-bio-table">
-          <!-- Row 1: Sex (Above DoB per user requirement) -->
-          <div class="hero-bio-row">
-            <span class="hero-bio-lbl">Sex:</span>
-            <span class="hero-bio-val hero-bio-gender-val" id="hero-demographics-gender">—</span>
-          </div>
-          <!-- Row 2: DoB -->
+          <!-- Row 1: DoB -->
           <div class="hero-bio-row">
             <span class="hero-bio-lbl">DoB:</span>
             <span class="hero-bio-val" id="hero-demographics-dob">—</span>
           </div>
-          <!-- Row 3: Age -->
+          <!-- Row 2: Age -->
           <div class="hero-bio-row">
             <span class="hero-bio-lbl">Age:</span>
             <span class="hero-bio-val" id="hero-demographics-age">—</span>
+          </div>
+          <!-- Row 3: Rel -->
+          <div class="hero-bio-row">
+            <span class="hero-bio-lbl">Rel:</span>
+            <span class="hero-bio-val" id="hero-demographics-religion">—</span>
           </div>
           <!-- Row 4: Adr -->
           <div class="hero-bio-row hero-bio-adr-row">
@@ -860,9 +879,9 @@
 
 
   <script type="module" src="./js/svg-icons.js?v=20261114_v485"></script>
-  <script type="module" src="./js/dashboard.js?v=20261208_v698"></script>
+  <script type="module" src="./js/dashboard.js?v=20261216_v354"></script>
   <!-- PWA Service Worker & Install Handler -->
-  <script type="module" src="./js/pwa.js?v=20261125_v681"></script>
+  <script type="module" src="./js/pwa.js?v=20261216_v342"></script>
 
 
   <div id="bottom-ad-banner" class="topscore-locked-banner">

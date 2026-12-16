@@ -2,10 +2,16 @@
 // Format: YYYYMMDD_vNNN  — This single change forces ALL student devices to
 // automatically download the new Service Worker and clear the old cache.
 // Students NEVER need to manually clear their browser cache.
-const BUILD_DATE = '20261216_v340';
+const BUILD_DATE = '20261216_v358';
 const CACHE_NAME = `topscore-cache-${BUILD_DATE}`;
 const ASSETS_TO_CACHE = [
   './',
+  './cec.html',
+  './top.html',
+  './cec-gate.html',
+  './top-gate.html',
+  './cec-desk.html',
+  './top-desk.html',
   './gate.html',
   './index.html',
   './lobby.html',
@@ -15,6 +21,14 @@ const ASSETS_TO_CACHE = [
   './desk.html',
   './manifest.json',
   './manifest-tutor.json',
+  './manifest-room.json',
+  './manifest-cec-lobby.json',
+  './manifest-top-lobby.json',
+  './manifest-cec-desk.json',
+  './manifest-top-desk.json',
+  './icons/cec-logo.svg',
+  './icons/top-logo.jpg',
+  './icons/top-logo-white.png',
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/apple-touch-icon.png',

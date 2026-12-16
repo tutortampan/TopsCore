@@ -327,6 +327,12 @@ Keep weak_spans to at most 4 items. Score fairly and encouragingly on 0-100 cali
     // ─── MODE 2: MONOLOGUE (10-Question Storytelling Evaluation) ──────────────
     if (mode === 'monologue') {
       const testTitle = String(body?.test_title || body?.topic || 'Storytelling Task');
+      const levelHint = Number(body?.level || 0) || (/\b(1st|first)\b|1stt/i.test(testTitle) ? 1 : (/\b(3rd|third)\b|3stt/i.test(testTitle) ? 3 : 2));
+      const levelCalibration = levelHint === 1
+        ? 'LEVEL 1 (1st Step — Elementary A1–A2): Prioritize courage to speak, basic fluency, and on-topic answers. Simple sentences are completely fine; do NOT penalize basic grammar slips if the meaning is clear (80–94 Grade A for fluent, relevant responses).'
+        : (levelHint === 3
+          ? 'LEVEL 3 (3rd Step — Intermediate B1–B2): Expect well-developed ideas, varied complex sentences, richer vocabulary, and stronger grammatical accuracy for 85–95.'
+          : 'LEVEL 2 (2nd Step — Pre-Intermediate A2–B1): Reward fluent, expressive, well-developed answers with natural connectors (because, so, when, if). Minor grammar slips (e.g. occasional article, plural, or word-order slip) are completely acceptable in the 82–92 (Grade A / EXCELLENT) band.');
       const targetVocab = Array.isArray(body?.target_vocab)
         ? body.target_vocab
         : (Array.isArray(body?.targetVocab) ? body.targetVocab : []);
@@ -403,13 +409,13 @@ Questions Completed (${minWords}+ words): ${completedCount} / ${cleanedEntries.l
 ${avgAudio ? `Verified Per-Question Audio Sub-Scores Average (${audioEntries.length} clips heard by Gemini): FC=${avgAudio.fluency_coherence}, GR=${avgAudio.grammar}, VC=${avgAudio.vocabulary}, PR=${avgAudio.pronunciation}` : 'Evaluation Mode: Transcript-based (no raw audio clips attached; tolerate minor STT homophones/mic glitches).'}
 
 Evaluate holistically on a 0–100 scale using the 4 EQUAL-WEIGHT (25% each) international criteria:
-1. fluency_coherence (25%): Fluency, natural flow, logical narrative sequencing (beginning-climax-resolution), discourse markers, and relevance to the questions.
-2. grammar (25%): Grammatical range & accuracy, narrative tense consistency (past simple/continuous), and sentence structure.
+1. fluency_coherence (25%): Fluency, natural flow, logical idea sequencing, discourse markers, and relevance to each specific question.
+2. grammar (25%): Grammatical range & accuracy, and TENSE APPROPRIATENESS per question (expect Past Tense ONLY when the question asks about past events/experiences; accept Present Simple/Continuous for habits, descriptions, facts, and opinions; accept Future/Modal "would/will" for future plans or hypothetical questions — do NOT penalize Present/Future answers on non-past prompts).
 3. vocabulary (25%): Lexical resource, descriptive precision, and Target Vocabulary usage.
 4. pronunciation (25%): ${avgAudio ? 'Use the verified audio pronunciation score as primary anchor (~' + avgAudio.pronunciation + ') for intelligibility, word stress, and intonation.' : 'Estimate intelligibility & phonological clarity from transcript readability and phrasing (note that raw audio was absent).'}
 
-TopsCore Indonesian EFL Camp Calibration Guide (be fair, encouraging, and reward fluent, coherent storytelling; do NOT penalize minor tense slips or natural Indonesian accent if speech is clear and expressive):
-- 80–100 (A / ★): Strong, fluent, coherent storytelling across prompts with varied sentences, expressive vocabulary, and clear intelligibility (minor grammatical slips are acceptable at 80–92).
+TopsCore Indonesian EFL Camp Calibration Guide — ${levelCalibration}
+- 80–100 (A / ★): Strong, fluent, coherent, on-topic responses calibrated to the student's level (minor grammatical slips are acceptable at 80–92).
 - 60–79 (B): Solid communication — conveys main ideas clearly with noticeable hesitation or recurring simple grammar/vocabulary gaps.
 - 40–59 (C - Pass): Developing elementary — understandable basic narrative with frequent errors or short responses.
 - 20–39 (D): Fragmented, very short, or heavy communication breakdown.

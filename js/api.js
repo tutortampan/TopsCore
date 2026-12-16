@@ -4,6 +4,7 @@ import { getSupabase, SUPABASE_URL, callEdgeFunction, isEdgeFunctionOffline, mar
 import { evaluateAnswer, evaluateMonologueAttempt, calculatePercentage, isPassing, resolveDynamicTier, getDynamicScoreColor, calculateGrade, applyRemedialPenalty, calculateOverallStudentScore, parseCorrectAnswers, stripHyphens, TOPSCORE_COLORS, getEvaluationColor, GRADE_PALETTE, INSTITUTION_GRADING_SCALES, getGradeColor, getGradeColorByScore, getInvertedGradeColor, getScoreColor, getGradeSymbol, getGradeTheme, formatGradeBadgeHtml, isExam, isWeeklyExam, isPretest, isVocabQuiz, isNoRepetitionTest, computeMilestoneExamMastery, validateDescriptionSentence, classifyAdjective, ADJECTIVE_CATEGORIES, detectClassDiscipline, isVocabularyClass, resolveTaskRepTargets, resolveTestCapabilities, resolveVocabExamThemeCapacities, getVocabDefaultPaceSeconds, resolveProgramVocabDefaults } from './grading.js?v=20261202_v703';
 import { stripHonorific, getStudentInitial, detectFaceFocalPoint, appendAvatarFocus } from './utils/avatar-engine.js?v=20261215_v1';
 import { escapeHtml, escHtml, showToast } from './app.js?v=20261106_v160';
+import { getStudentSession, generateSessionToken, handleRevokedStudentSession } from './session.js?v=20261106_v160';
 import { syncToSheets } from './sheets-sync.js?v=20261205_v299';
 
 export function getGrade(pct, options) {
@@ -1145,6 +1146,38 @@ export async function fetchStudentsByProgram(programId, batchId = null, activeOn
   return Array.isArray(data) ? [...data] : data;
 }
 
+export async function issueStudentSessionToken(studentId) {
+  if (!studentId || isPlaceholderUrl()) return null;
+  try {
+    const token = generateSessionToken();
+    const sb = await getSupabase();
+    await sb.from('site_settings').upsert({ key: `stu_sess_${studentId}`, value: token }, { onConflict: 'key' });
+    return token;
+  } catch (err) {
+    console.warn('[SessionLock] Could not issue session token:', err?.message || err);
+    return null;
+  }
+}
+
+export async function verifyStudentSessionLock(studentId, localToken = null) {
+  if (!studentId || isPlaceholderUrl()) return true;
+  const localSess = getStudentSession();
+  const tok = localToken || localSess?.session_token || null;
+  if (!tok) return true; // Legacy session without token; upgraded on next login
+  try {
+    const sb = await getSupabase();
+    const { data, error } = await sb
+      .from('site_settings')
+      .select('key, value')
+      .eq('key', `stu_sess_${studentId}`)
+      .maybeSingle();
+    if (error || !data?.value) return true;
+    return data.value === tok;
+  } catch (_) {
+    return true;
+  }
+}
+
 export async function verifyStudentLogin({ institutionId, programId, batchId, studentId, pin }) {
   if (isPlaceholderUrl()) {
     const student = MOCK_STUDENTS.find(s => s.id === studentId);
@@ -1172,6 +1205,8 @@ export async function verifyStudentLogin({ institutionId, programId, batchId, st
         batch_id: edgeRes.batch_id || null
       };
       edgeRes.student = studentObj;
+      const sid = studentObj?.id || studentId;
+      edgeRes.session_token = await issueStudentSessionToken(sid);
       return edgeRes;
     }
   } catch (edgeFnError) {
@@ -1211,8 +1246,11 @@ export async function verifyStudentLogin({ institutionId, programId, batchId, st
     } catch (_) {}
   }
 
+  const sessionToken = await issueStudentSessionToken(student.id);
+
   return {
     success: true,
+    session_token: sessionToken,
     student: {
       id: student.id,
       nis: student.nis || null,
@@ -2626,6 +2664,15 @@ export async function startTest(studentId, testId, section = '') {
 
   const sb = await getSupabase();
 
+  // Single-Session Lock Guard: ensure this device still holds the active student session
+  const sessionOk = await verifyStudentSessionLock(studentId);
+  if (!sessionOk) {
+    const revErr = new Error('This account is now active on another device. You have been logged out.');
+    revErr.code = 'SESSION_REVOKED';
+    handleRevokedStudentSession(revErr.message);
+    throw revErr;
+  }
+
   // 1. Ambil detail test & existing in_progress attempt in parallel (Zero-Waterfall Fast Path)
   const [testRes, existingAttemptsRes] = await Promise.all([
     sb.from('tests')
@@ -3519,6 +3566,18 @@ export async function startTest(studentId, testId, section = '') {
 export async function submitTest(attemptId, answersMap, options = {}) {
   const targetStatus = options?.status || 'submitted';
 
+  // Single-Session Lock Guard before accepting submission
+  const localSess = getStudentSession();
+  if (localSess?.student_id && localSess?.session_token) {
+    const ok = await verifyStudentSessionLock(localSess.student_id, localSess.session_token);
+    if (!ok) {
+      const revErr = new Error('This account is now active on another device. You have been logged out.');
+      revErr.code = 'SESSION_REVOKED';
+      handleRevokedStudentSession(revErr.message);
+      throw revErr;
+    }
+  }
+
   // Opsi A (Zero-Egress Session Close Gate): Reject late submissions after Tutor closed the exam session (>30s grace)
   try {
     const sbCheck = await getSupabase();
@@ -4063,9 +4122,37 @@ export async function fetchAttemptAnswers(attemptId) {
 // ============================================================
 
 let _adminCache = new Map();
+const _adminSyncChannel = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('topscore_admin_sync') : null;
+let _lastAdminSyncTs = 0;
+
+export function getLastAdminSyncTs() {
+  return _lastAdminSyncTs;
+}
+
+export function setLastAdminSyncTs(ts) {
+  if (Number(ts) > _lastAdminSyncTs) _lastAdminSyncTs = Number(ts);
+}
+
+export function notifyAdminDataMutated(table = null) {
+  const ts = Date.now();
+  _lastAdminSyncTs = ts;
+  try {
+    if (_adminSyncChannel) {
+      _adminSyncChannel.postMessage({ type: 'ADMIN_MUTATED', table, ts });
+    }
+  } catch (_) {}
+  if (isPlaceholderUrl()) return;
+  getSupabase().then(sb => {
+    if (!sb) return;
+    sb.from('site_settings').upsert({
+      key: 'admin_data_sync_version',
+      value: JSON.stringify({ table: table || 'all', ts })
+    }, { onConflict: 'key' }).then(() => {}).catch(() => {});
+  }).catch(() => {});
+}
 
 let _isClearingAdminCache = false;
-export function clearAdminCache(table = null) {
+export function clearAdminCache(table = null, options = {}) {
   if (_isClearingAdminCache) return;
   _isClearingAdminCache = true;
   try {
@@ -4110,6 +4197,11 @@ export function clearAdminCache(table = null) {
     }
   } finally {
     _isClearingAdminCache = false;
+  }
+  if (!options?.skipBroadcast && typeof window !== 'undefined' && _adminSyncChannel) {
+    try {
+      _adminSyncChannel.postMessage({ type: 'ADMIN_CACHE_CLEARED', table, ts: Date.now() });
+    } catch (_) {}
   }
 }
 
@@ -4375,6 +4467,7 @@ export async function adminInsert(table, payload) {
     throw error;
   }
   clearAdminCache(normTable);
+  notifyAdminDataMutated(normTable);
   return data;
 }
 
@@ -4418,6 +4511,7 @@ export async function adminUpdate(table, id, payload) {
     throw error;
   }
   clearAdminCache(normTable);
+  notifyAdminDataMutated(normTable);
   return data;
 }
 

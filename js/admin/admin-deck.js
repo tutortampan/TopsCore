@@ -111,6 +111,7 @@ const DEFAULT_FACULTY_REGISTRY = {
       nickname: 'Mr. Top',
       gender: 'male',
       birth_date: '1987-11-07',
+      religion: 'Islam',
       address: 'Jl. Brawijaya No. 12, Pare, Kediri',
       specialty: 'Lead Academic Director & Speaking Specialist',
       institution_name: 'CAMP ENGLISH COURSE (CEC)',
@@ -123,6 +124,7 @@ const DEFAULT_FACULTY_REGISTRY = {
       nickname: 'Mr. Amrul',
       gender: 'male',
       birth_date: '1997-08-18',
+      religion: 'Islam',
       address: 'Jl. Dahlia No. 8, Pare, Kediri',
       specialty: 'Senior Grammar & Basic English Tutor',
       institution_name: 'CAMP ENGLISH COURSE (CEC)',
@@ -135,6 +137,7 @@ const DEFAULT_FACULTY_REGISTRY = {
       nickname: 'Miss Elysa',
       gender: 'female',
       birth_date: '1998-06-22',
+      religion: 'Islam',
       address: 'Mataram, Lombok Barat',
       specialty: 'Vocabulary & Monologue Specialist',
       institution_name: 'CAMP ENGLISH COURSE (CEC)',
@@ -147,6 +150,7 @@ const DEFAULT_FACULTY_REGISTRY = {
       nickname: 'Miss Nizan',
       gender: 'female',
       birth_date: '2001-06-05',
+      religion: 'Islam',
       address: 'Pare, Kediri, Jawa Timur',
       specialty: 'Pronunciation & Phonetics Instructor',
       institution_name: 'CAMP ENGLISH COURSE (CEC)',
@@ -159,6 +163,7 @@ const DEFAULT_FACULTY_REGISTRY = {
       nickname: 'Miss Cita',
       gender: 'female',
       birth_date: '2003-09-12',
+      religion: 'Islam',
       address: 'Mataram, Lombok Barat',
       specialty: 'Interactive Speaking & Dialogue Coach',
       institution_name: 'CAMP ENGLISH COURSE (CEC)',
@@ -171,6 +176,7 @@ const DEFAULT_FACULTY_REGISTRY = {
       nickname: 'Miss Amel',
       gender: 'female',
       birth_date: '2002-03-30',
+      religion: 'Islam',
       address: 'Senggigi, Lombok Barat',
       specialty: 'Storytelling & Speech Evaluation Specialist',
       institution_name: 'CAMP ENGLISH COURSE (CEC)',
@@ -185,6 +191,7 @@ const DEFAULT_FACULTY_REGISTRY = {
       nickname: 'Mr. Top',
       gender: 'male',
       birth_date: '1987-11-07',
+      religion: 'Islam',
       address: 'Jl. Brawijaya No. 12, Pare, Kediri',
       specialty: 'Corporate Training & Hospitality Director',
       institution_name: 'TOPS OCCUPATIONAL PROGRAM (TOP)',
@@ -197,6 +204,7 @@ const DEFAULT_FACULTY_REGISTRY = {
       nickname: 'Miss Siti',
       gender: 'female',
       birth_date: '2004-02-25',
+      religion: 'Islam',
       address: 'Mataram, Lombok Barat',
       specialty: 'Hospitality & Tourism English Lead',
       institution_name: 'TOPS OCCUPATIONAL PROGRAM (TOP)',
@@ -1091,6 +1099,12 @@ window._openEditTutorModal = (tutorId) => {
               <label style="display:block;font-size:12px;font-weight:700;color:var(--admin-text-muted);margin-bottom:4px;">DATE OF BIRTH (DoB)</label>
               <input type="date" id="tutor-edit-dob" value="${escHtml(tutor.birth_date || '')}" required style="width:100%;height:40px;background:var(--admin-input-bg);border:1px solid var(--admin-input-border);border-radius:4px;color:var(--admin-text-main);padding:0 8px;font-size:12px;box-sizing:border-box;outline:none;" />
             </div>
+            <div style="flex:0 0 110px;">
+              <label style="display:block;font-size:12px;font-weight:700;color:var(--admin-text-muted);margin-bottom:4px;">RELIGION</label>
+              <select id="tutor-edit-religion" style="width:100%;height:40px;background:var(--admin-input-bg);border:1px solid var(--admin-input-border);border-radius:4px;color:var(--admin-text-main);padding:0 8px;font-size:12px;box-sizing:border-box;outline:none;">
+                ${['Islam', 'Christian', 'Catholic', 'Hindu', 'Buddhist', 'Confucian'].map(r => `<option value="${r}" ${(tutor.religion || 'Islam') === r ? 'selected' : ''}>${r}</option>`).join('')}
+              </select>
+            </div>
           </div>
           <div style="margin-bottom:10px;">
             <label style="display:block;font-size:12px;font-weight:700;color:var(--admin-text-muted);margin-bottom:6px;">TUTOR PHOTO (WEB-COMPRESSED)</label>
@@ -1138,6 +1152,7 @@ window._saveTutorEdit = (tutorId) => {
   const full = document.getElementById('tutor-edit-fullname')?.value.trim();
   const gender = document.getElementById('tutor-edit-gender')?.value;
   const dob = document.getElementById('tutor-edit-dob')?.value.trim();
+  const religion = document.getElementById('tutor-edit-religion')?.value.trim();
   const photo = document.getElementById('tutor-edit-photo-val')?.value.trim();
 
   if (code) tutor.code = code;
@@ -1145,6 +1160,7 @@ window._saveTutorEdit = (tutorId) => {
   if (full) tutor.full_name = full;
   if (gender) tutor.gender = gender;
   if (dob) tutor.birth_date = dob;
+  if (religion) tutor.religion = religion;
   tutor.avatar_url = photo || '';
 
   saveFacultyRegistry();
@@ -1194,6 +1210,17 @@ window._openAddTutorModal = () => {
               <label style="display:block;font-size:12px;font-weight:700;color:var(--admin-text-muted);margin-bottom:4px;">DATE OF BIRTH (DoB)</label>
               <input type="date" id="tutor-add-dob" value="2000-01-01" required style="width:100%;height:40px;background:var(--admin-input-bg);border:1px solid var(--admin-input-border);border-radius:4px;color:var(--admin-text-main);padding:0 8px;font-size:12px;box-sizing:border-box;outline:none;" />
             </div>
+            <div style="flex:0 0 110px;">
+              <label style="display:block;font-size:12px;font-weight:700;color:var(--admin-text-muted);margin-bottom:4px;">RELIGION</label>
+              <select id="tutor-add-religion" style="width:100%;height:40px;background:var(--admin-input-bg);border:1px solid var(--admin-input-border);border-radius:4px;color:var(--admin-text-main);padding:0 8px;font-size:12px;box-sizing:border-box;outline:none;">
+                <option value="Islam" selected>Islam</option>
+                <option value="Christian">Christian</option>
+                <option value="Catholic">Catholic</option>
+                <option value="Hindu">Hindu</option>
+                <option value="Buddhist">Buddhist</option>
+                <option value="Confucian">Confucian</option>
+              </select>
+            </div>
           </div>
           <div style="margin-bottom:10px;">
             <label style="display:block;font-size:12px;font-weight:700;color:var(--admin-text-muted);margin-bottom:6px;">TUTOR PHOTO (WEB-COMPRESSED)</label>
@@ -1238,6 +1265,7 @@ window._saveNewTutor = () => {
   const full = document.getElementById('tutor-add-fullname')?.value.trim();
   const gender = document.getElementById('tutor-add-gender')?.value || 'female';
   const dob = document.getElementById('tutor-add-dob')?.value.trim();
+  const religion = document.getElementById('tutor-add-religion')?.value.trim() || 'Islam';
   const photo = document.getElementById('tutor-add-photo-val')?.value.trim();
 
   if (!nick || !full) return;
@@ -1249,6 +1277,7 @@ window._saveNewTutor = () => {
     full_name: full,
     gender,
     birth_date: dob || '2000-01-01',
+    religion,
     address: 'Pare, Kediri',
     specialty: 'Faculty Instructor',
     institution_name: tab === 'CEC' ? 'CAMP ENGLISH COURSE (CEC)' : 'TOPS OCCUPATIONAL PROGRAM (TOP)',
@@ -2256,9 +2285,9 @@ export async function renderDashboard(container) {
                     <th style="padding:0 4px;text-align:left;width:52px;white-space:nowrap;">CODE</th>
                     <th style="padding:0 4px;text-align:center;width:30px;white-space:nowrap;">PIC</th>
                     <th class="super-hdr-divider" style="padding:0 6px;text-align:left;white-space:nowrap;">NAME</th>
-                    <th style="padding:0 4px;text-align:center;width:48px;white-space:nowrap;">SEX</th>
                     <th style="padding:0 4px;text-align:center;width:66px;white-space:nowrap;">DOB</th>
-                    <th class="${isEditOn ? 'super-hdr-divider' : ''}" style="padding:0 4px;text-align:center;width:36px;white-space:nowrap;">AGE</th>
+                    <th style="padding:0 4px;text-align:center;width:36px;white-space:nowrap;">AGE</th>
+                    <th class="${isEditOn ? 'super-hdr-divider' : ''}" style="padding:0 4px;text-align:center;width:48px;white-space:nowrap;">REL</th>
                     ${isEditOn ? '<th style="padding:0 4px;text-align:center;width:44px;white-space:nowrap;">ACT</th>' : ''}
                   </tr>
                 </thead>
@@ -2267,8 +2296,7 @@ export async function renderDashboard(container) {
                     const assignedList = Array.isArray(t.assigned_classes) ? t.assigned_classes : [];
                     const age = calcAge(t.birth_date);
                     const ageStr = age !== null ? `${age}` : '—';
-                    const rawGender = String(t.gender || '').trim().toLowerCase();
-                    const sexStr = (rawGender === 'male' || rawGender === 'm') ? 'Male' : ((rawGender === 'female' || rawGender === 'f') ? 'Female' : '—');
+                    const relStr = escHtml(t.religion || 'Islam');
                     const rowBg = idx % 2 === 1 ? 'var(--admin-row-zebra, rgba(255,255,255,0.015))' : 'transparent';
 
                     return `
@@ -2298,19 +2326,19 @@ export async function renderDashboard(container) {
                           </div>
                         </td>
 
-                        <!-- 4. SEX (Gender) -->
-                        <td style="padding:1px 4px;text-align:center;width:48px;vertical-align:middle;color:${sexStr === '—' ? 'var(--admin-text-dim)' : 'var(--admin-text-main, #f8fafc)'};font-size:12px;white-space:nowrap;">
-                          ${sexStr}
-                        </td>
-
-                        <!-- 5. DoB (Compact DD/MM/YY 12px) -->
+                        <!-- 4. DoB (Compact DD/MM/YY 12px) -->
                         <td style="padding:1px 4px;text-align:center;width:66px;vertical-align:middle;color:var(--admin-text-main, #f8fafc);font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap;">
                           ${formatDobOnly(t.birth_date)}
                         </td>
 
-                        <!-- 6. AGE (12px) -->
+                        <!-- 5. AGE (12px) -->
                         <td style="padding:1px 4px;text-align:center;width:36px;vertical-align:middle;color:var(--admin-text-main, #f8fafc);font-weight:700;font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap;">
                           ${ageStr}
+                        </td>
+
+                        <!-- 6. REL (Religion) -->
+                        <td style="padding:1px 4px;text-align:center;width:48px;vertical-align:middle;color:var(--admin-text-main, #f8fafc);font-size:12px;white-space:nowrap;">
+                          ${relStr}
                         </td>
 
                         ${isEditOn ? `

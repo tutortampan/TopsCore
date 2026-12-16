@@ -77,7 +77,7 @@ export const HEADER_ABBREVIATIONS = {
   'TASK': { full: 'TASK', medium: 'TASK', short: 'TSK' },
   'DONE': { full: 'DONE', medium: 'DONE', short: 'DONE' },
   'PASSED': { full: 'PASSED', medium: 'PASSD', short: 'PAS' },
-  'PASS': { full: 'PASSED', medium: 'PASSD', short: 'PAS' },
+  'PASS': { full: 'PASS', medium: 'PASS', short: 'PASS' },
   'ACTION': { full: 'ACTION', medium: 'ACTON', short: 'ACT' },
   'ACTIONS': { full: 'ACTIONS', medium: 'ACTON', short: 'ACT' },
   'PROGRESS': { full: 'PROGRESS', medium: 'PRGRS', short: 'PGS' },

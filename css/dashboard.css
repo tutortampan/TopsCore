@@ -6938,6 +6938,10 @@ body.dashboard-page .leaderboard-student-name.is-current-user {
   text-shadow: none !important;
 }
 
+body.dashboard-page .standings-row .student-nickname-hl {
+  color: var(--row-grade-color, var(--primary-tactical, #38bdf8)) !important;
+}
+
 /* Task 7-Grade Sub-Row in Completed Tests (Gambar 2 Blueprint) */
 body.dashboard-page .completed-col-name-wrap {
   display: flex !important;
@@ -6987,5 +6991,314 @@ body.dashboard-page .task-mini-grade.is-empty {
   border: 1px dashed rgba(255, 255, 255, 0.18) !important;
   box-shadow: none !important;
 }
+
+/* ============================================================
+   LOBBY INSTITUTIONAL THEMES (CEC: Pure Black + Yellow | TOP: Light White + Navy)
+   High-specificity (html[data-institution] body.dashboard-page) to strictly override
+   all body.dashboard-page .* rules (0,2,1).
+   ============================================================ */
+html[data-institution="CEC"] body.dashboard-page,
+body.dashboard-page[data-institution="CEC"] {
+  background: #000000 !important;
+  background-color: #000000 !important;
+  color: #ffffff !important;
+}
+
+html[data-institution="CEC"] body.dashboard-page .dashboard-shell,
+html[data-institution="CEC"] body.dashboard-page .dashboard-content,
+html[data-institution="CEC"] body.dashboard-page .dashboard-main,
+html[data-institution="CEC"] body.dashboard-page .dashboard-grid {
+  background: #000000 !important;
+  background-color: #000000 !important;
+}
+
+html[data-institution="CEC"] body.dashboard-page .card,
+html[data-institution="CEC"] body.dashboard-page #welcome-banner-section,
+html[data-institution="CEC"] body.dashboard-page .welcome-banner,
+html[data-institution="CEC"] body.dashboard-page .dashboard-classes-deck,
+html[data-institution="CEC"] body.dashboard-page .dashboard-classes-bar,
+html[data-institution="CEC"] body.dashboard-page .dashboard-grade-legend,
+html[data-institution="CEC"] body.dashboard-page .perf-pillar,
+html[data-institution="CEC"] body.dashboard-page .dashboard-next-test-deck,
+html[data-institution="CEC"] body.dashboard-page .next-test-card,
+html[data-institution="CEC"] body.dashboard-page .next-test-header-bar,
+html[data-institution="CEC"] body.dashboard-page .dashboard-standings-card,
+html[data-institution="CEC"] body.dashboard-page .student-attend-card,
+html[data-institution="CEC"] body.dashboard-page .class-selector-card,
+html[data-institution="CEC"] body.dashboard-page .class-dropdown-btn,
+html[data-institution="CEC"] body.dashboard-page .grade-summary-bar,
+html[data-institution="CEC"] body.dashboard-page .dashboard-panel,
+html[data-institution="CEC"] body.dashboard-page .table-wrap,
+html[data-institution="CEC"] body.dashboard-page .standings-table-wrap,
+html[data-institution="CEC"] body.dashboard-page .completed-table-wrap,
+html[data-institution="CEC"] body.dashboard-page #batch-leaderboard-container,
+html[data-institution="CEC"] body.dashboard-page #completed-Tests-container,
+html[data-institution="CEC"] body.dashboard-page .vocab-vault-card,
+html[data-institution="CEC"] body.dashboard-page .modal-box {
+  background: #0b0b0b !important;
+  background-color: #0b0b0b !important;
+  border-color: rgba(var(--tier-rgb), 0.35) !important;
+  color: #ffffff !important;
+}
+
+html[data-institution="CEC"] body.dashboard-page .perf-pillar-divider {
+  background: rgba(var(--tier-rgb), 0.25) !important;
+}
+
+html[data-institution="CEC"] body.dashboard-page .data-table th,
+html[data-institution="CEC"] body.dashboard-page .data-table thead th,
+html[data-institution="CEC"] body.dashboard-page .standings-card-header,
+html[data-institution="CEC"] body.dashboard-page .dock-tab-header,
+html[data-institution="CEC"] body.dashboard-page .standings-table-header,
+html[data-institution="CEC"] body.dashboard-page .completed-table-header,
+html[data-institution="CEC"] body.dashboard-page .tab-nav,
+html[data-institution="CEC"] body.dashboard-page .tab-bar {
+  background: #121212 !important;
+  background-color: #121212 !important;
+  color: #ffffff !important;
+  border-color: rgba(var(--tier-rgb), 0.25) !important;
+}
+
+html[data-institution="CEC"] body.dashboard-page .data-table td,
+html[data-institution="CEC"] body.dashboard-page .data-table tbody tr,
+html[data-institution="CEC"] body.dashboard-page .standings-row,
+html[data-institution="CEC"] body.dashboard-page .standings-row.rank-1-row,
+html[data-institution="CEC"] body.dashboard-page .leaderboard-row,
+html[data-institution="CEC"] body.dashboard-page .completed-row,
+html[data-institution="CEC"] body.dashboard-page .completed-test-row {
+  background: #0b0b0b !important;
+  background-color: #0b0b0b !important;
+  color: #ffffff !important;
+  border-color: rgba(255, 255, 255, 0.1) !important;
+}
+
+html[data-institution="CEC"] body.dashboard-page .standings-row.my-row {
+  background: rgba(var(--tier-rgb), 0.12) !important;
+  border-left: 3px solid var(--tier-color) !important;
+}
+
+html[data-institution="CEC"] body.dashboard-page .tab-btn:not(.active),
+html[data-institution="CEC"] body.dashboard-page .dock-tab-btn:not(.active) {
+  background: #121212 !important;
+  color: #cbd5e1 !important;
+}
+
+html[data-institution="CEC"] body.dashboard-page .tab-btn.active,
+html[data-institution="CEC"] body.dashboard-page .dock-tab-btn.active,
+html[data-institution="CEC"] body.dashboard-page .dock-tab-btn.active .tab-label-text,
+html[data-institution="CEC"] body.dashboard-page .dock-tab-btn.active span {
+  background: var(--tier-color) !important;
+  color: #000000 !important;
+  border-color: var(--tier-color) !important;
+}
+
+html[data-institution="CEC"] body.dashboard-page[data-tier="E"] .dock-tab-btn.active,
+html[data-institution="CEC"] body.dashboard-page[data-tier="E"] .dock-tab-btn.active .tab-label-text,
+html[data-institution="CEC"] body.dashboard-page[data-tier="E"] .dock-tab-btn.active span,
+html[data-institution="CEC"] body.dashboard-page[data-tier="F"] .dock-tab-btn.active,
+html[data-institution="CEC"] body.dashboard-page[data-tier="F"] .dock-tab-btn.active .tab-label-text,
+html[data-institution="CEC"] body.dashboard-page[data-tier="F"] .dock-tab-btn.active span {
+  color: #ffffff !important;
+}
+
+html[data-institution="CEC"] body.dashboard-page .dock-tab-btn.active .rank-number-chip,
+html[data-institution="CEC"] body.dashboard-page .dock-tab-btn.active .count-badge {
+  background: rgba(0, 0, 0, 0.14) !important;
+  color: #000000 !important;
+  border-color: rgba(0, 0, 0, 0.25) !important;
+}
+
+html[data-institution="CEC"] body.dashboard-page #bottom-ad-banner,
+html[data-institution="CEC"] body.dashboard-page .topscore-locked-banner {
+  background: #000000 !important;
+  border-top-color: rgba(var(--tier-rgb), 0.4) !important;
+}
+
+/* TOP Light Mode: White Cards + Slate Canvas + Navy Chrome */
+html[data-institution="TOP"] body.dashboard-page,
+body.dashboard-page[data-institution="TOP"] {
+  background: #f1f5f9 !important;
+  background-color: #f1f5f9 !important;
+  color: #0f172a !important;
+}
+
+html[data-institution="TOP"] body.dashboard-page .dashboard-shell,
+html[data-institution="TOP"] body.dashboard-page .dashboard-content,
+html[data-institution="TOP"] body.dashboard-page .dashboard-main,
+html[data-institution="TOP"] body.dashboard-page .dashboard-grid {
+  background: #f1f5f9 !important;
+  background-color: #f1f5f9 !important;
+}
+
+html[data-institution="TOP"] body.dashboard-page .card,
+html[data-institution="TOP"] body.dashboard-page #welcome-banner-section,
+html[data-institution="TOP"] body.dashboard-page .welcome-banner,
+html[data-institution="TOP"] body.dashboard-page .dashboard-classes-deck,
+html[data-institution="TOP"] body.dashboard-page .dashboard-classes-bar,
+html[data-institution="TOP"] body.dashboard-page .dashboard-grade-legend,
+html[data-institution="TOP"] body.dashboard-page .perf-pillar,
+html[data-institution="TOP"] body.dashboard-page .dashboard-next-test-deck,
+html[data-institution="TOP"] body.dashboard-page .next-test-card,
+html[data-institution="TOP"] body.dashboard-page .next-test-header-bar,
+html[data-institution="TOP"] body.dashboard-page .dashboard-standings-card,
+html[data-institution="TOP"] body.dashboard-page .student-attend-card,
+html[data-institution="TOP"] body.dashboard-page .class-selector-card,
+html[data-institution="TOP"] body.dashboard-page .class-dropdown-btn,
+html[data-institution="TOP"] body.dashboard-page .grade-summary-bar,
+html[data-institution="TOP"] body.dashboard-page .dashboard-panel,
+html[data-institution="TOP"] body.dashboard-page .table-wrap,
+html[data-institution="TOP"] body.dashboard-page .standings-table-wrap,
+html[data-institution="TOP"] body.dashboard-page .completed-table-wrap,
+html[data-institution="TOP"] body.dashboard-page #batch-leaderboard-container,
+html[data-institution="TOP"] body.dashboard-page #completed-Tests-container,
+html[data-institution="TOP"] body.dashboard-page .vocab-vault-card,
+html[data-institution="TOP"] body.dashboard-page .modal-box {
+  background: #ffffff !important;
+  background-color: #ffffff !important;
+  border-color: #cbd5e1 !important;
+  color: #0f172a !important;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06) !important;
+}
+
+html[data-institution="TOP"] body.dashboard-page .perf-pillar-divider {
+  background: #cbd5e1 !important;
+}
+
+html[data-institution="TOP"] body.dashboard-page .hero-bio-lbl,
+html[data-institution="TOP"] body.dashboard-page .text-muted,
+html[data-institution="TOP"] body.dashboard-page .next-test-topic-name {
+  color: #475569 !important;
+}
+
+html[data-institution="TOP"] body.dashboard-page .hero-bio-val,
+html[data-institution="TOP"] body.dashboard-page .classes-bar-name,
+html[data-institution="TOP"] body.dashboard-page .classes-bar-caret,
+html[data-institution="TOP"] body.dashboard-page .class-dropdown-btn,
+html[data-institution="TOP"] body.dashboard-page .next-test-card,
+html[data-institution="TOP"] body.dashboard-page .next-test-title,
+html[data-institution="TOP"] body.dashboard-page .next-asm-title,
+html[data-institution="TOP"] body.dashboard-page .next-test-card.is-banner-card .next-test-title,
+html[data-institution="TOP"] body.dashboard-page .next-test-card:has(.next-test-left) .next-test-title,
+html[data-institution="TOP"] body.dashboard-page .next-test-card.is-banner-card .next-asm-title,
+html[data-institution="TOP"] body.dashboard-page .next-test-card:has(.next-test-left) .next-asm-title,
+html[data-institution="TOP"] body.dashboard-page .next-test-header-bar .next-test-primary-name,
+html[data-institution="TOP"] body.dashboard-page .next-test-title-wrap .next-asm-title,
+html[data-institution="TOP"] body.dashboard-page .next-test-primary-name,
+html[data-institution="TOP"] body.dashboard-page .completed-col-num,
+html[data-institution="TOP"] body.dashboard-page .completed-col-name,
+html[data-institution="TOP"] body.dashboard-page .comp-label,
+html[data-institution="TOP"] body.dashboard-page .rainbow-pass-label,
+html[data-institution="TOP"] body.dashboard-page .leaderboard-student-name,
+html[data-institution="TOP"] body.dashboard-page .data-table td {
+  color: #0f172a !important;
+}
+
+html[data-institution="TOP"] body.dashboard-page .standings-card-header,
+html[data-institution="TOP"] body.dashboard-page .dock-tab-header,
+html[data-institution="TOP"] body.dashboard-page .tab-nav,
+html[data-institution="TOP"] body.dashboard-page .tab-bar {
+  background: #f8fafc !important;
+  border-color: #cbd5e1 !important;
+}
+
+html[data-institution="TOP"] body.dashboard-page .tab-btn:not(.active),
+html[data-institution="TOP"] body.dashboard-page .dock-tab-btn:not(.active) {
+  color: #475569 !important;
+  background: #f8fafc !important;
+  border-color: #cbd5e1 !important;
+}
+
+html[data-institution="TOP"] body.dashboard-page .dock-tab-btn:not(.active) .count-badge {
+  background: #e2e8f0 !important;
+  color: #0f172a !important;
+  border-color: #cbd5e1 !important;
+}
+
+html[data-institution="TOP"] body.dashboard-page .data-table th,
+html[data-institution="TOP"] body.dashboard-page .data-table thead th,
+html[data-institution="TOP"] body.dashboard-page .standings-table-header,
+html[data-institution="TOP"] body.dashboard-page .completed-table-header,
+html[data-institution="TOP"] body.dashboard-page .tab-btn.active,
+html[data-institution="TOP"] body.dashboard-page .dock-tab-btn.active {
+  background: #131c31 !important;
+  background-color: #131c31 !important;
+  color: #ffffff !important;
+  border-color: #131c31 !important;
+}
+
+html[data-institution="TOP"] body.dashboard-page .standings-table-header span,
+html[data-institution="TOP"] body.dashboard-page .completed-table-header span,
+html[data-institution="TOP"] body.dashboard-page .standings-table-header .th-col,
+html[data-institution="TOP"] body.dashboard-page .completed-table-header .th-col {
+  color: #ffffff !important;
+}
+
+html[data-institution="TOP"] body.dashboard-page .data-table td,
+html[data-institution="TOP"] body.dashboard-page .data-table tbody tr,
+html[data-institution="TOP"] body.dashboard-page .standings-row,
+html[data-institution="TOP"] body.dashboard-page .standings-row.rank-1-row,
+html[data-institution="TOP"] body.dashboard-page .leaderboard-row,
+html[data-institution="TOP"] body.dashboard-page .completed-row,
+html[data-institution="TOP"] body.dashboard-page .completed-test-row {
+  background: #ffffff !important;
+  background-color: #ffffff !important;
+  color: #0f172a !important;
+  border-color: #e2e8f0 !important;
+}
+
+html[data-institution="TOP"] body.dashboard-page .standings-row > span,
+html[data-institution="TOP"] body.dashboard-page .standings-row > div,
+html[data-institution="TOP"] body.dashboard-page .completed-row > span,
+html[data-institution="TOP"] body.dashboard-page .completed-row > div {
+  border-right-color: #e2e8f0 !important;
+}
+
+html[data-institution="TOP"] body.dashboard-page .standings-row.my-row {
+  background: rgba(19, 28, 49, 0.06) !important;
+  border-left: 3px solid #131c31 !important;
+}
+
+html[data-institution="TOP"] body.dashboard-page .standings-row:hover,
+html[data-institution="TOP"] body.dashboard-page .completed-row:hover {
+  background: #f8fafc !important;
+}
+
+html[data-institution="TOP"] body.dashboard-page #bottom-ad-banner,
+html[data-institution="TOP"] body.dashboard-page .topscore-locked-banner {
+  background: #000000 !important;
+  border-top-color: #131c31 !important;
+}
+
+/* Full-bleed end-to-end & flush-top Student Hero Card + Grade-matched SEX accent */
+body.dashboard-page .dashboard-content {
+  padding: 0 0 10px 0 !important;
+}
+
+body.dashboard-page .dashboard-content > *:not(#welcome-banner-section):not(.unified-hero-card) {
+  width: calc(100% - 20px) !important;
+  max-width: calc(100% - 20px) !important;
+  margin-left: 10px !important;
+  margin-right: 10px !important;
+}
+
+body.dashboard-page #welcome-banner-section,
+body.dashboard-page .unified-hero-card {
+  width: 100% !important;
+  max-width: 100% !important;
+  margin: 0 !important;
+  border-radius: 0 !important;
+  border-top: none !important;
+  border-left: none !important;
+  border-right: none !important;
+}
+
+body.dashboard-page .hero-bio-gender-val {
+  color: var(--tier-color, var(--primary-tactical, #38bdf8)) !important;
+}
+
+html[data-institution="TOP"] body.dashboard-page #welcome-banner-section[data-tier="C"] .hero-bio-gender-val {
+  color: #b45309 !important;
+}
+
 
 

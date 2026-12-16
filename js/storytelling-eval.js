@@ -92,10 +92,30 @@ function getWhIntentMatch(questionText, answerText) {
   return checks.some(Boolean);
 }
 
+function detectQuestionTense(questionText) {
+  const q = String(questionText || '').toLowerCase();
+  if (/\b(would you|will you|if you|if your|dream of|future|in the future|going to|want to have|want for your)\b/.test(q)) {
+    return 'future';
+  }
+  if (/\b(did you|was |were |have you ever|first time|last |happened|childhood|used to|when was|regretted|could not)\b/.test(q)) {
+    return 'past';
+  }
+  return 'present';
+}
+
+function resolveStoryLevel(meta = {}) {
+  const explicit = Number(meta.level || meta.target_level || 0);
+  if (explicit >= 1 && explicit <= 3) return explicit;
+  const hint = `${meta.test_title || ''} ${meta.title || ''} ${meta.shell_code || ''} ${meta.topic || ''}`.toLowerCase();
+  if (/\b(1st|first)\b|1stt/.test(hint)) return 1;
+  if (/\b(3rd|third)\b|3stt/.test(hint)) return 3;
+  return 2;
+}
+
 /**
  * Evaluate a single Monologue question response.
  * @param {string} studentAnswer
- * @param {object} questionMeta - { question_text, expected_keywords, target_tense, min_words, stage_label }
+ * @param {object} questionMeta - { question_text, expected_keywords, target_tense, min_words, stage_label, level }
  */
 export function evaluateMonologueAnswer(studentAnswer, questionMeta = {}) {
   const raw = String(studentAnswer || '').trim();
@@ -115,8 +135,11 @@ export function evaluateMonologueAnswer(studentAnswer, questionMeta = {}) {
     };
   }
 
+  const level = resolveStoryLevel(questionMeta);
   const questionText = questionMeta.question_text || questionMeta.questionText || '';
-  const minWords = Number(questionMeta.min_words) || 6;
+  const expectedTense = questionMeta.target_tense || detectQuestionTense(questionText);
+  const defaultMinWords = level === 1 ? 18 : (level === 3 ? 35 : 25);
+  const minWords = Number(questionMeta.min_words) || defaultMinWords;
   const expectedKeywords = Array.isArray(questionMeta.expected_keywords)
     ? questionMeta.expected_keywords.map(k => String(k).toLowerCase())
     : [];
@@ -136,36 +159,44 @@ export function evaluateMonologueAnswer(studentAnswer, questionMeta = {}) {
   const lengthRatio = Math.min(1, wordCount / Math.max(4, minWords));
 
   let relevanceScore = Math.round(
-    (lengthRatio * 45) +
-    (whAligned ? 25 : 5) +
-    (expectedKeywords.length > 0 ? Math.min(25, (keywordHits / expectedKeywords.length) * 25) : Math.min(20, qOverlap * 8 + 5))
+    (lengthRatio * 48) +
+    (whAligned ? 27 : 8) +
+    (expectedKeywords.length > 0
+      ? Math.max(Math.min(25, (keywordHits / Math.max(1, Math.min(4, expectedKeywords.length))) * 25), Math.min(25, qOverlap * 9 + 6))
+      : Math.min(25, qOverlap * 9 + 8))
   );
   if (wordCount < 3) relevanceScore = Math.min(relevanceScore, 30);
-  relevanceScore = Math.max(0, Math.min(75, relevanceScore));
+  relevanceScore = Math.max(0, Math.min(95, relevanceScore));
 
-  // 2. Grammar & Sentence Structure (0..100) — conservative ceiling for offline heuristic
+  // 2. Grammar & Sentence Structure (0..100) — level-calibrated & tense-aware
   const pastVerbs = countPastVerbs(tokens);
+  const hasModalOrFuture = /\b(will|would|going to|want to|hope to|plan to|like to|could|should)\b/.test(lower);
+  const hasPresentMarkers = /\b(is|am|are|do|does|have|has|usually|often|always|prefer|like|love|think|believe)\b/.test(lower);
+  const tenseMatched = expectedTense === 'past'
+    ? pastVerbs >= 1
+    : (expectedTense === 'future' ? (hasModalOrFuture || hasPresentMarkers) : (hasPresentMarkers || pastVerbs >= 1));
+
   const hasPronounOrSubject = PERSON_HINTS.test(lower) || /\b(it|that|this|the|there)\b/.test(lower);
   const complexHits = GRAMMAR_COMPLEXITY_MARKERS.filter(m => lower.includes(m)).length;
-  let grammarScore = 20;
-  if (hasPronounOrSubject) grammarScore += 12;
-  if (wordCount >= 12) grammarScore += 10;
-  if (wordCount >= 24) grammarScore += 8;
-  if (pastVerbs >= 1) grammarScore += 10;
-  if (pastVerbs >= 2) grammarScore += 5;
-  if (complexHits >= 1) grammarScore += 8;
-  if (complexHits >= 2) grammarScore += 5;
-  if (wordCount < 6) grammarScore = Math.min(grammarScore, 30);
-  grammarScore = Math.max(0, Math.min(65, grammarScore));
+  let grammarScore = level === 1 ? 42 : (level === 2 ? 36 : 28);
+  if (hasPronounOrSubject) grammarScore += 14;
+  if (wordCount >= (level === 1 ? 10 : 14)) grammarScore += 12;
+  if (wordCount >= (level === 1 ? 20 : 28)) grammarScore += 10;
+  if (tenseMatched) grammarScore += 12;
+  if (complexHits >= 1) grammarScore += (level === 1 ? 8 : 10);
+  if (complexHits >= 2) grammarScore += 6;
+  if (wordCount < 6) grammarScore = Math.min(grammarScore, 35);
+  grammarScore = Math.max(0, Math.min(92, grammarScore));
 
   // 3. Vocabulary & Expression (0..100)
   const contentTokens = tokens.filter(w => !STOP_WORDS.has(w) && w.length >= 3);
   const uniqueContent = new Set(contentTokens).size;
   const ttr = contentTokens.length > 0 ? uniqueContent / contentTokens.length : 0;
   const descriptiveHits = tokens.filter(w => DESCRIPTIVE_MODIFIERS.has(w)).length;
-  let vocabScore = Math.round(20 + Math.min(28, uniqueContent * 1.5) + Math.min(22, ttr * 25) + Math.min(15, descriptiveHits * 4));
-  if (wordCount < 6) vocabScore = Math.min(vocabScore, 30);
-  vocabScore = Math.max(0, Math.min(70, vocabScore));
+  const vocabBase = level === 1 ? 35 : (level === 2 ? 30 : 24);
+  let vocabScore = Math.round(vocabBase + Math.min(30, uniqueContent * 1.8) + Math.min(20, ttr * 25) + Math.min(15, descriptiveHits * 5));
+  if (wordCount < 6) vocabScore = Math.min(vocabScore, 35);
+  vocabScore = Math.max(0, Math.min(92, vocabScore));
 
   // Composite per-question normalized score (0.00 to 1.00)
   const pct = Math.round((relevanceScore * 0.40) + (grammarScore * 0.30) + (vocabScore * 0.30));
@@ -179,8 +210,11 @@ export function evaluateMonologueAnswer(studentAnswer, questionMeta = {}) {
   if (wordCount < minWords) notes.push(`Brief answer (${wordCount} words; aim for ${minWords}+ words)`);
   else notes.push(`Good detail (${wordCount} words)`);
   if (!whAligned) notes.push('Answer could address the question focus more directly');
-  if (pastVerbs > 0) notes.push('Narrative past tense detected');
-  else if (wordCount >= 5) notes.push('Try using past tense verbs for storytelling');
+  if (tenseMatched) {
+    notes.push(expectedTense === 'past' ? 'Appropriate past-tense narration' : 'Appropriate tense usage');
+  } else if (wordCount >= 5 && expectedTense === 'past') {
+    notes.push('Try using past tense verbs for past experiences');
+  }
   if (descriptiveHits > 0) notes.push('Good descriptive vocabulary');
 
   return {
@@ -287,11 +321,14 @@ export function evaluateMonologueAttempt(answerEntries = [], testMeta = {}) {
     };
   }
 
+  const storyLevel = resolveStoryLevel(testMeta);
+  const levelMinWords = storyLevel === 1 ? 18 : (storyLevel === 3 ? 35 : 25);
   const perQ = entries.map(e => {
     const meta = {
+      level: storyLevel,
       question_text: e.question_text || e.snap?.question_text || '',
       expected_keywords: e.snap?.expected_keywords || [],
-      min_words: Math.max(30, Number(e.snap?.min_words || 30))
+      min_words: Math.max(levelMinWords, Number(e.snap?.min_words || levelMinWords))
     };
     return evaluateMonologueAnswer(e.student_answer, meta);
   });
@@ -374,10 +411,10 @@ export function evaluateMonologueAttempt(answerEntries = [], testMeta = {}) {
     tLvl = Math.min(tLvl, 2);
   }
 
-  const cPts = Math.round((Math.min(60, relevanceAvg) / 100) * 40);
-  const gPts = Math.round((Math.min(60, grammarScore) / 100) * 20);
-  const vPts = Math.round((Math.min(60, vocabularyScore) / 100) * 20);
-  const fPts = Math.round((Math.min(60, narrativeScore) / 100) * 10);
+  const cPts = Math.round((Math.min(95, relevanceAvg) / 100) * 40);
+  const gPts = Math.round((Math.min(92, grammarScore) / 100) * 20);
+  const vPts = Math.round((Math.min(92, vocabularyScore) / 100) * 20);
+  const fPts = Math.round((Math.min(95, narrativeScore) / 100) * 10);
   const qualifiedCount = perQ.filter(q => (q.wordCount || 0) >= 30).length;
   const tPts = totalQuestions > 0 ? Math.round((qualifiedCount / totalQuestions) * 10) : 0;
   const finalScore = Math.max(0, Math.min(100, cPts + gPts + vPts + fPts + tPts));

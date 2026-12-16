@@ -49,6 +49,7 @@
   // ─── FIVE SERVER (Live Preview for TopsCore HTML/CSS/JS) ────────────
   "fiveServer.port": 5500,
   "fiveServer.host": "0.0.0.0",
+  "fiveServer.open": "live-all.html",
   "fiveServer.openTerminal": false,
   "fiveServer.highlight": true,
   "fiveServer.watch": [
@@ -70,6 +71,7 @@
   "liveServer.settings.port": 5500,
   "liveServer.settings.host": "0.0.0.0",
   "liveServer.settings.useLocalIp": true,
+  "liveServer.settings.file": "live-all.html",
 
   // ─── EDITOR UX ──────────────────────────────────────────────────────
   "editor.tabSize": 2,

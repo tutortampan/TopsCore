@@ -297,6 +297,36 @@ export function downloadBlob(content, filename, mimeType) {
   URL.revokeObjectURL(url);
 }
 
+/** Canonical tri-color CEC wordmark (C=Red, E=Yellow, C=Cyan) */
+export function renderCecWordmarkHtml(extraClass = '') {
+  const cls = extraClass ? ` ${extraClass}` : '';
+  return `<span class="cec-wordmark${cls}" style="font-weight:900;letter-spacing:0.04em;"><span class="cec-tri-c1" style="color:#ff0000;">C</span><span class="cec-tri-e" style="color:#ffff00;">E</span><span class="cec-tri-c2" style="color:#38bdf8;">C</span></span>`;
+}
+
+/** Apply institutional theme (CEC = Black + Yellow Dark | TOP = White + Navy Light) */
+export function applyInstitutionTheme(institution) {
+  if (typeof document === 'undefined') return;
+  const inst = String(institution || '').trim().toUpperCase();
+  if (inst !== 'CEC' && inst !== 'TOP') return;
+  document.documentElement.setAttribute('data-institution', inst);
+  if (document.body) {
+    document.body.setAttribute('data-institution', inst);
+  }
+  if (inst === 'TOP') {
+    document.documentElement.setAttribute('data-theme', 'light');
+    if (document.body) {
+      document.body.classList.add('theme-light');
+      document.body.setAttribute('data-theme', 'light');
+    }
+  } else {
+    document.documentElement.setAttribute('data-theme', 'navy');
+    if (document.body) {
+      document.body.classList.remove('theme-light');
+      document.body.setAttribute('data-theme', 'navy');
+    }
+  }
+}
+
 
 if (typeof window !== 'undefined') {
   window.addEventListener('unhandledrejection', function(event) {

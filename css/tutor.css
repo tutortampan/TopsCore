@@ -5506,3 +5506,59 @@ body.blade-grade-active #blade-attendance {
   margin-top: 0 !important;
   padding-top: 0 !important;
 }
+
+/* Tutor Login Gate ATM Numeric Keypad */
+.tutor-pin-keypad {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  width: 100%;
+}
+
+.tutor-pin-key-btn {
+  height: 40px;
+  min-height: 40px;
+  border-radius: 10px;
+  font-family: 'Inter', sans-serif;
+  font-size: 16px;
+  font-weight: 800;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: background 0.12s ease, border-color 0.12s ease;
+}
+
+[data-institution="TOP"] .tutor-pin-key-btn {
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  color: #0f172a;
+}
+
+[data-institution="TOP"] .tutor-pin-key-btn:active {
+  background: #131c31;
+  color: #ffffff;
+  border-color: #131c31;
+}
+
+[data-institution="TOP"] .tutor-pin-key-btn.tutor-pin-key-action {
+  background: #e2e8f0;
+  color: #334155;
+}
+
+[data-institution="CEC"] .tutor-pin-key-btn {
+  background: #0b0b0b;
+  border: 1px solid rgba(255, 255, 0, 0.32);
+  color: #ffffff;
+}
+
+[data-institution="CEC"] .tutor-pin-key-btn:active {
+  background: #ffff00;
+  color: #000000;
+  border-color: #ffff00;
+}
+
+[data-institution="CEC"] .tutor-pin-key-btn.tutor-pin-key-action {
+  background: #18181b;
+  color: #ffff00;
+}
+

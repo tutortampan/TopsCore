@@ -571,3 +571,596 @@
       color: #38bdf8 !important;
       border-color: rgba(56, 189, 248, 0.4) !important;
     }
+
+    /* ============================================================
+       GATE FIXED LAYOUT (Pinned Top Logo, Side-by-Side Program/Batch, Scrollable Student Table)
+       ============================================================ */
+    .login-page.gate-fixed-layout {
+      height: calc(100vh - 50px) !important;
+      max-height: calc(100vh - 50px) !important;
+      min-height: 0 !important;
+      justify-content: flex-start !important;
+      padding: 0 !important;
+      overflow: hidden !important;
+    }
+
+    .login-page.gate-fixed-layout .login-wrapper {
+      height: 100%;
+      max-height: 100%;
+      max-width: 100%;
+      width: 100%;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+      overflow: hidden;
+    }
+
+    .login-page.gate-fixed-layout .login-brand,
+    .login-page.gate-fixed-layout .login-header-brand {
+      width: 100% !important;
+      height: clamp(80px, 16vh, 150px) !important;
+      min-height: 80px !important;
+      max-height: 150px !important;
+      border-radius: 0 !important;
+      padding: 10px !important;
+      margin: 0 !important;
+      display: flex !important;
+      flex-direction: column !important;
+      align-items: center !important;
+      justify-content: center !important;
+      gap: 6px !important;
+      flex-shrink: 1 !important;
+      box-sizing: border-box !important;
+    }
+
+    @media (max-height: 760px) {
+      .login-page.gate-fixed-layout .login-brand,
+      .login-page.gate-fixed-layout .login-header-brand {
+        height: 90px !important;
+      }
+      .login-page.gate-fixed-layout .login-header-brand img {
+        height: 44px !important;
+      }
+      .login-page.gate-fixed-layout .login-brand > div:first-child {
+        font-size: 38px !important;
+      }
+    }
+
+    .gate-content-body {
+      width: 100%;
+      max-width: 450px;
+      margin: 0 auto;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex: 1 1 0;
+      min-height: 0;
+      overflow: hidden;
+      box-sizing: border-box;
+    }
+
+    .gate-prog-batch-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      width: 100%;
+      flex-shrink: 0;
+    }
+
+    .gate-prog-batch-row .cascade-section {
+      min-width: 0;
+    }
+
+    /* When Program or Batch is unlocked (choosing), expand across both columns */
+    .gate-prog-batch-row .cascade-section.unlocked:not(.selected) {
+      grid-column: 1 / -1;
+    }
+
+    /* When Program or Batch is selected (collapsed), hide "Program :" / "Batch :" so it cleanly shows "Camp" | "135" centered */
+    .gate-prog-batch-row .cascade-section.selected .cascade-label,
+    .gate-prog-batch-row .cascade-section.selected .cascade-colon,
+    .gate-fixed-layout .cascade-change-btn,
+    .gate-fixed-layout #sec-student .cascade-label,
+    .gate-fixed-layout #sec-student .cascade-colon {
+      display: none !important;
+    }
+
+    .gate-fixed-layout #sec-student.unlocked:not(.selected) .cascade-header {
+      display: none !important;
+    }
+
+    .gate-prog-batch-row .cascade-section.selected .cascade-header,
+    .gate-fixed-layout #sec-student.selected .cascade-header {
+      cursor: pointer;
+      justify-content: center;
+    }
+
+    .gate-fixed-layout .cascade-title-wrap {
+      justify-content: center;
+      text-align: center;
+    }
+
+    .gate-prog-batch-row .cascade-section.selected .cascade-selection-label,
+    .gate-fixed-layout #sec-student.selected .cascade-selection-label {
+      font-size: 16px !important;
+      font-weight: 800 !important;
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Smooth dynamic transitions */
+    @keyframes gateReveal {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .gate-fixed-layout .cascade-section.unlocked,
+    .gate-fixed-layout .cascade-section.selected {
+      animation: gateReveal 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+      transition: all 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .gate-fixed-layout .opt-card {
+      transition: background 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .gate-prog-batch-row .cascade-section:not(.unlocked):not(.selected) {
+      display: block !important;
+      opacity: 0.45;
+      pointer-events: none;
+    }
+
+    .gate-prog-batch-row .cascade-section:not(.unlocked):not(.selected) .cascade-body {
+      display: none !important;
+    }
+
+    .gate-prog-batch-row .cascade-section:not(.unlocked):not(.selected) .cascade-label {
+      width: auto;
+      min-width: 0;
+      max-width: none;
+      flex: 0 1 auto;
+    }
+
+    .gate-prog-batch-row .cascade-section:not(.unlocked):not(.selected) .cascade-colon {
+      display: none !important;
+    }
+
+    .gate-prog-batch-row .cascade-section.unlocked:not(.selected) .cascade-label {
+      width: auto;
+      min-width: 0;
+      max-width: none;
+      flex: 0 1 auto;
+      margin-right: 6px;
+    }
+
+    /* Fixed scrollable Student list */
+    .login-page.gate-fixed-layout #sec-student.unlocked:not(.selected) {
+      flex: 1 1 0;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .login-page.gate-fixed-layout #sec-student.unlocked:not(.selected) .cascade-inner,
+    .login-page.gate-fixed-layout #sec-student.unlocked:not(.selected) #body-student {
+      flex: 1 1 0;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .login-page.gate-fixed-layout #sec-student.unlocked:not(.selected) #list-student {
+      flex: 1 1 0;
+      min-height: 0;
+      max-height: none !important;
+      overflow-y: auto;
+    }
+
+    .login-page.gate-fixed-layout #sec-student.selected {
+      margin-top: 0 !important;
+      flex-shrink: 0;
+    }
+
+    .login-page.gate-fixed-layout #sec-pin.unlocked {
+      flex: 1 1 0;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .login-page.gate-fixed-layout #sec-pin.unlocked .cascade-inner {
+      flex: 1 1 0;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .login-page.gate-fixed-layout #sec-pin.unlocked .pin-section {
+      flex: 1 1 0;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .login-page.gate-fixed-layout #sec-pin .cascade-label,
+    .login-page.gate-fixed-layout #sec-pin .cascade-colon {
+      display: none !important;
+    }
+
+    .login-page.gate-fixed-layout #sec-pin .cascade-title-wrap {
+      justify-content: center;
+      text-align: center;
+    }
+
+    .login-page.gate-fixed-layout #sec-pin .pin-keypad {
+      flex: 1 1 0;
+      min-height: 0;
+      width: 100%;
+      grid-template-rows: repeat(4, 1fr);
+    }
+
+    .login-page.gate-fixed-layout #sec-pin .pin-key-btn {
+      height: 100%;
+      min-height: 30px;
+    }
+
+    .gate-student-card {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      width: 100%;
+      text-align: left;
+    }
+
+    .gate-student-top {
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    [data-institution="TOP"] .gate-student-top {
+      border-bottom-color: #e2e8f0;
+    }
+
+    .gate-student-meta-name {
+      font-size: 16px;
+      font-weight: 800;
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .gate-student-meta-sub {
+      font-size: 12px;
+      font-weight: 700;
+      opacity: 0.85;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .gate-student-body {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+    }
+
+    .gate-student-avatar {
+      width: 60px;
+      height: 70px;
+      min-width: 60px;
+      border-radius: 10px;
+      object-fit: cover;
+      object-position: center 20%;
+      border: 2px solid var(--clr-accent, #38bdf8);
+      background: rgba(255, 255, 255, 0.06);
+      flex-shrink: 0;
+    }
+
+    [data-institution="CEC"] .gate-student-avatar {
+      border-color: #ffff00;
+      background: #000000;
+    }
+
+    [data-institution="TOP"] .gate-student-avatar {
+      border-color: #131c31;
+      background: #f1f5f9;
+    }
+
+    .gate-student-bio {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 12px;
+    }
+
+    .gate-bio-row {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .gate-bio-lbl {
+      width: 34px;
+      min-width: 34px;
+      font-weight: 700;
+      opacity: 0.65;
+      flex-shrink: 0;
+    }
+
+    .gate-bio-val {
+      flex: 1;
+      min-width: 0;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* ============================================================
+       CEC INSTITUTIONAL AUTH THEME (Pure Black + System Yellow #FFFF00)
+       ============================================================ */
+    [data-institution="CEC"] .login-page {
+      background: #000000 !important;
+      color: #ffffff !important;
+    }
+
+    [data-institution="CEC"] .cascade-inner {
+      background: #0b0b0b !important;
+      border: 1px solid rgba(255, 255, 0, 0.25) !important;
+    }
+
+    [data-institution="CEC"] .cascade-section.selected .cascade-inner {
+      border-color: rgba(255, 255, 0, 0.5) !important;
+    }
+
+    [data-institution="CEC"] .cascade-header {
+      border-bottom-color: rgba(255, 255, 0, 0.14) !important;
+    }
+
+    [data-institution="CEC"] .cascade-label {
+      color: #d4d4d8 !important;
+    }
+
+    [data-institution="CEC"] .cascade-selection-label {
+      color: #ffff00 !important;
+    }
+
+    [data-institution="CEC"] .cascade-change-btn {
+      color: #ffff00 !important;
+      border-color: rgba(255, 255, 0, 0.35) !important;
+      background: rgba(255, 255, 0, 0.08) !important;
+    }
+
+    [data-institution="CEC"] .cascade-search input {
+      background: #121212 !important;
+      border-color: rgba(255, 255, 0, 0.22) !important;
+      color: #ffffff !important;
+    }
+
+    [data-institution="CEC"] .cascade-search input::placeholder {
+      color: #71717a !important;
+    }
+
+    [data-institution="CEC"] .opt-card {
+      background: #121212 !important;
+      border-color: rgba(255, 255, 0, 0.16) !important;
+      color: #ffffff !important;
+    }
+
+    [data-institution="CEC"] .opt-card:hover,
+    [data-institution="CEC"] .opt-card.active {
+      background: rgba(255, 255, 0, 0.14) !important;
+      border-color: #ffff00 !important;
+      color: #ffffff !important;
+      box-shadow: none !important;
+    }
+
+    [data-institution="CEC"] .opt-card-icon,
+    [data-institution="CEC"] .opt-card-check {
+      color: #ffff00 !important;
+    }
+
+    [data-institution="CEC"] .pin-digit {
+      background: #000000 !important;
+      border: 1px solid rgba(255, 255, 0, 0.35) !important;
+      color: #ffffff !important;
+    }
+
+    [data-institution="CEC"] .pin-digit:focus {
+      border-color: #ffff00 !important;
+    }
+
+    [data-institution="CEC"] .btn-signin {
+      background: #ffff00 !important;
+      border-color: #ffff00 !important;
+      color: #000000 !important;
+    }
+
+    [data-institution="CEC"] .btn-signin:disabled {
+      background: rgba(255, 255, 0, 0.2) !important;
+      color: rgba(255, 255, 255, 0.5) !important;
+    }
+
+    /* ============================================================
+       TOP INSTITUTIONAL AUTH THEME (Light White + Navy #131C31)
+       ============================================================ */
+    [data-institution="TOP"] .login-page {
+      background: #f1f5f9 !important;
+      color: #0f172a !important;
+    }
+
+    [data-institution="TOP"] .cascade-inner {
+      background: #ffffff !important;
+      border: 1px solid #cbd5e1 !important;
+    }
+
+    [data-institution="TOP"] .cascade-section.selected .cascade-inner {
+      border-color: #131c31 !important;
+    }
+
+    [data-institution="TOP"] .cascade-header {
+      border-bottom-color: #e2e8f0 !important;
+    }
+
+    [data-institution="TOP"] .cascade-label,
+    [data-institution="TOP"] .cascade-colon {
+      color: #475569 !important;
+    }
+
+    [data-institution="TOP"] .cascade-selection-label {
+      color: #131c31 !important;
+    }
+
+    [data-institution="TOP"] .cascade-change-btn {
+      color: #131c31 !important;
+      border-color: #cbd5e1 !important;
+      background: #f8fafc !important;
+    }
+
+    [data-institution="TOP"] .cascade-search input {
+      background: #f8fafc !important;
+      border: 1px solid #cbd5e1 !important;
+      color: #0f172a !important;
+    }
+
+    [data-institution="TOP"] .cascade-search input::placeholder,
+    [data-institution="TOP"] .cascade-search .search-icon {
+      color: #64748b !important;
+    }
+
+    [data-institution="TOP"] .opt-card {
+      background: #f8fafc !important;
+      border: 1px solid #cbd5e1 !important;
+      color: #0f172a !important;
+    }
+
+    [data-institution="TOP"] .opt-card:hover,
+    [data-institution="TOP"] .opt-card.active {
+      background: #e2e8f0 !important;
+      border-color: #131c31 !important;
+      color: #0f172a !important;
+      box-shadow: none !important;
+    }
+
+    [data-institution="TOP"] .opt-card-name {
+      color: #0f172a !important;
+    }
+
+    [data-institution="TOP"] .opt-card-icon,
+    [data-institution="TOP"] .opt-card-check {
+      color: #131c31 !important;
+    }
+
+    [data-institution="TOP"] .opts-empty,
+    [data-institution="TOP"] .pin-inline-hint,
+    [data-institution="TOP"] .forgot-pin-text {
+      color: #475569 !important;
+    }
+
+    [data-institution="TOP"] .pin-digit {
+      background: #ffffff !important;
+      border: 1px solid #94a3b8 !important;
+      color: #0f172a !important;
+    }
+
+    [data-institution="TOP"] .pin-digit:focus {
+      border-color: #131c31 !important;
+    }
+
+    [data-institution="TOP"] .btn-signin {
+      background: #131c31 !important;
+      border-color: #131c31 !important;
+      color: #ffffff !important;
+    }
+
+    [data-institution="TOP"] .btn-signin:disabled {
+      background: #94a3b8 !important;
+      color: #ffffff !important;
+    }
+
+    /* ============================================================
+       ATM-STYLE ON-SCREEN NUMERIC KEYPAD (No OS Keyboard Popup)
+       ============================================================ */
+    .pin-keypad {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      max-width: 280px;
+      margin: 0 auto 10px;
+    }
+
+    .pin-key-btn {
+      height: 40px;
+      min-height: 40px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.06);
+      color: #ffffff;
+      font-family: 'Inter', sans-serif;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      transition: background 0.12s ease, border-color 0.12s ease;
+    }
+
+    .pin-key-btn:active {
+      background: rgba(56, 189, 248, 0.25);
+      border-color: #38bdf8;
+    }
+
+    .pin-key-btn.pin-key-action {
+      font-size: 14px;
+      font-weight: 700;
+      color: #94a3b8;
+    }
+
+    [data-institution="CEC"] .pin-key-btn {
+      background: #121212;
+      border-color: rgba(255, 255, 0, 0.25);
+      color: #ffffff;
+    }
+
+    [data-institution="CEC"] .pin-key-btn:active {
+      background: #ffff00;
+      border-color: #ffff00;
+      color: #000000;
+    }
+
+    [data-institution="CEC"] .pin-key-btn.pin-key-action {
+      color: #ffff00;
+    }
+
+    [data-institution="TOP"] .pin-key-btn {
+      background: #f8fafc;
+      border-color: #cbd5e1;
+      color: #0f172a;
+    }
+
+    [data-institution="TOP"] .pin-key-btn:active {
+      background: #131c31;
+      border-color: #131c31;
+      color: #ffffff;
+    }
+
+    [data-institution="TOP"] .pin-key-btn.pin-key-action {
+      color: #475569;
+    }

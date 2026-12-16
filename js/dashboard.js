@@ -28,8 +28,8 @@ import {
   fetchBatchScheduleMap,
   getBatchScheduleConfig
 } from './api.js?v=20261127_v689';
-    import { requireStudentSession, clearStudentSession, setStudentSession } from './session.js?v=20261106_v160';
-    import { showToast, showLoading, hideLoading, getGrade, withTimeout, escapeHtml, escHtml } from './app.js?v=20261106_v160';
+    import { requireStudentSession, clearStudentSession, setStudentSession, handleRevokedStudentSession } from './session.js?v=20261106_v160';
+    import { showToast, showLoading, hideLoading, getGrade, withTimeout, escapeHtml, escHtml, applyInstitutionTheme } from './app.js?v=20261106_v160';
     import { testMicrophoneCapability } from './speech.js?v=20261126_v691';
     import { processAndCompressAvatar, mountPhotoCropper, validateStudentFace, hydrateAvatarFaceFocus } from './utils/avatar-engine.js?v=20261215_v1';
     import {
@@ -129,6 +129,23 @@ import {
     const session = requireStudentSession();
     if (!session) throw new Error('Not authenticated');
 
+    // Lock institution gate on student's device so CEC students only see CEC Gate and TOP students only see TOP Gate
+    const _instNorm = (session.institution_name || '').trim().toUpperCase();
+    if (_instNorm === 'CEC' || _instNorm === 'TOP') {
+      try { localStorage.setItem('topscore_locked_institution', _instNorm); } catch (_) {}
+      applyInstitutionTheme(_instNorm);
+    }
+
+    // Single-Session Lock Check (non-blocking on initial paint, redirects if another device logged in)
+    import('./api.js?v=20261203_v713').then(async ({ verifyStudentSessionLock }) => {
+      if (session.session_token && typeof verifyStudentSessionLock === 'function') {
+        const ok = await verifyStudentSessionLock(session.student_id, session.session_token);
+        if (!ok) {
+          handleRevokedStudentSession('This account is now active on another device. You have been logged out.');
+        }
+      }
+    }).catch(() => {});
+
     // Populate header & Welcome Banner
     let initFormattedName = (session.student_name || 'Student').trim();
     const initGender = (session.gender || '').toLowerCase();
@@ -173,7 +190,9 @@ import {
     const genderEl = document.getElementById('hero-demographics-gender');
     const ageEl = document.getElementById('hero-demographics-age');
     const dobEl = document.getElementById('hero-demographics-dob');
+    const relEl = document.getElementById('hero-demographics-religion');
     const addrEl = document.getElementById('hero-address-text');
+    if (relEl) relEl.textContent = s.religion ? String(s.religion) : '—';
 
     const gRaw = (s.gender || '').toLowerCase();
     const gText = gRaw === 'female' ? 'Female' : (gRaw === 'male' ? 'Male' : '—');
@@ -220,14 +239,12 @@ import {
       const fDist = s.district ? (typeof formatDistrictName === 'function' ? formatDistrictName(s.district) : s.district) : '';
       const fCity = s.city ? (typeof formatCityDistrict === 'function' ? formatCityDistrict(s.city) : s.city) : '';
       let fProv = s.province || '';
-      if (fProv === 'Nusa Tenggara Barat' || fProv === 'West Nusa Tenggara') {
-        fProv = 'NTB';
-      } else if (typeof formatProvinceName === 'function') {
+      if (typeof formatProvinceName === 'function') {
         fProv = formatProvinceName(fProv);
       }
 
       const parts = [fVill, fDist, fCity, fProv].map(x => (x || '').trim()).filter(x => x && x !== '—');
-      addrEl.textContent = parts.length > 0 ? parts.join(', ') : 'Mataram City, NTB';
+      addrEl.textContent = parts.length > 0 ? parts.join(', ') : 'Mataram City, West Nusa Tenggara';
     }
 
     // Dynamic Hero Photo Height Sync: Photo follows biodata height (3:4 ratio)
@@ -265,15 +282,16 @@ import {
   renderHeroProfileDetails(session);
 
   // Auto-fetch missing demographic/address fields for instant sync
-  if ((!session.district || !session.village || !session.birth_date || !session.province) && session.student_id) {
+  if ((!session.district || !session.village || !session.birth_date || !session.province || !session.religion) && session.student_id) {
     (async () => {
       try {
         const sb = await getSupabase();
-        const { data: st } = await sb.from('students').select('gender, nickname, birth_date, education, province, city, district, village').eq('id', session.student_id).maybeSingle();
+        const { data: st } = await sb.from('students').select('gender, nickname, birth_date, religion, education, province, city, district, village').eq('id', session.student_id).maybeSingle();
         if (st) {
           if (st.gender) session.gender = st.gender;
           if (st.nickname !== undefined) session.nickname = st.nickname;
           if (st.birth_date) { session.birth_date = st.birth_date; session.dob = st.birth_date; }
+          if (st.religion) session.religion = st.religion;
           if (st.education) { session.education = st.education; session.education_level = st.education; }
           if (st.province) session.province = st.province;
           if (st.city) session.city = st.city;
@@ -1819,7 +1837,7 @@ import {
       (attempts || []).forEach(a => {
         const aid = a.test_id || a.Test_id || (a.test_shell_code ? shellToTestId[a.test_shell_code] : null);
         if (!aid) return;
-        const pct = parseFloat(a.effective_score ?? a.percentage ?? 0);
+        const pct = parseFloat(a.effective_score ?? a.percentage ?? a.score ?? 0);
         if (bestMap[aid] == null || pct > bestMap[aid]) {
           bestMap[aid] = pct;
         }
@@ -2197,7 +2215,7 @@ import {
           const baseMin = Number(activeTestItem.minimum_required_score) || Number(activeTestItem.payload?.min_score) || 70;
 
           const mapHeroAtt = (a, tObj) => {
-            const rawPct = parseFloat(a.percentage || 0);
+            const rawPct = parseFloat(a.percentage ?? a.score ?? 0);
             const isRem = Boolean(a.is_remedial_unlocked || a.is_remedial || isRemedialByTest[a.test_id || a.Test_id]);
             const effPct = a.is_forgiven ? 100 : (a.effective_score != null ? Number(a.effective_score) : (isRem ? Math.max(0, rawPct - 20) : rawPct));
             const attThresh = Number(tObj?.minimum_required_score) || Number(tObj?.payload?.min_score) || baseMin;
@@ -2986,7 +3004,7 @@ import {
           if (mParts.length > 1) {
             const mLine1 = mParts[0].trim();
             const mLine2 = mParts.slice(1).join(' - ').trim();
-            titleEl.innerHTML = `<span style="display:block;font-size:16px;font-weight:800;color:#fff;line-height:1.2;">${escHtml(mLine1)}</span><span style="display:block;font-size:12px;font-weight:700;color:#38bdf8;line-height:1.2;margin-top:2px;">${escHtml(mLine2)}</span>`;
+            titleEl.innerHTML = `<span style="display:block;font-size:16px;font-weight:800;color:inherit;line-height:1.2;">${escHtml(mLine1)}</span><span style="display:block;font-size:12px;font-weight:700;color:var(--cyan-adaptive, #38bdf8);line-height:1.2;margin-top:2px;">${escHtml(mLine2)}</span>`;
           } else {
             titleEl.textContent = rawMTitle;
           }
@@ -3225,7 +3243,7 @@ import {
         const asm = activeAsmMap.get(uniqueKey) || att.tests;
         if (asm?.deleted_at) return;
 
-        const rawPct = parseFloat(att.percentage || 0);
+        const rawPct = parseFloat(att.percentage ?? att.score ?? 0);
         const isRem = Boolean(att.is_remedial_unlocked || att.is_remedial);
         const effPct = att.effective_score != null ? parseFloat(att.effective_score) : (isRem ? Math.max(0, rawPct - 20) : rawPct);
         const attTime = new Date(att.submitted_at || att.created_at || 0).getTime();
@@ -3891,7 +3909,7 @@ import {
       validAttempts.forEach(att => {
         const tid = att.test_id || att.tests?.id;
         if (!tid) return;
-        const rawPct = parseFloat(att.percentage || 0);
+        const rawPct = parseFloat(att.percentage ?? att.score ?? 0);
         const isRem = Boolean(att.is_remedial_unlocked || att.is_remedial);
         const effPct = att.effective_score != null ? parseFloat(att.effective_score) : (isRem ? Math.max(0, rawPct - 20) : rawPct);
         const grade = typeof calculateGrade === 'function' ? calculateGrade(effPct) : (typeof getGrade === 'function' ? getGrade(effPct) : 'E');
@@ -4175,8 +4193,10 @@ import {
             const rgbVal = hasAttempt ? parseHexRgb(scoreClr) : '100, 116, 139';
 
             const remSup = bestComp?.isRem ? '<sup class="asm-rem-sup" style="color:var(--grade-c);font-size:12px;font-weight:600;margin-left:1px;">R</sup>' : '';
+            const isTopLightScore = document.documentElement.getAttribute('data-institution') === 'TOP';
+            const scoreTextClr = (isTopLightScore && String(scoreClr).toLowerCase() === '#ffff00') ? '#b45309' : scoreClr;
             const scoreH = hasAttempt
-              ? `<span style="color:${scoreClr} !important; font-weight:400; font-family:'Inter', sans-serif;">${scoreVal.toFixed(0)}%${remSup}</span>`
+              ? `<span style="color:${scoreTextClr} !important; font-weight:400; font-family:'Inter', sans-serif;">${scoreVal.toFixed(0)}%${remSup}</span>`
               : `<span style="color:#64748b !important; font-weight:400; font-family:'Inter', sans-serif;">—</span>`;
 
             const isSt = dispGrd === '★' || dispGrd === 'S';
@@ -4189,14 +4209,14 @@ import {
               ? `background: linear-gradient(90deg, rgba(${rgbVal}, 0.08) 0%, rgba(${rgbVal}, 0.02) 60%, transparent 100%) !important; border-bottom: 1px solid rgba(${rgbVal}, 0.35) !important; border-top: none !important; box-shadow: none !important;`
               : `background: transparent !important; border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important; border-top: none !important; box-shadow: none !important;`;
 
-            const numH = `<span style="color:#ffffff !important; font-weight:400; font-family:'Inter', sans-serif;">${currentNum}</span>`;
+            const numH = `<span style="font-weight:400; font-family:'Inter', sans-serif;">${currentNum}</span>`;
             const fullTitle = `${testTitle} - ${compLabel}`;
 
             return `
               <div class="completed-row is-exam-row" style="${rStyle}" onclick="window.handleCompletedExamComponentClick('${t.id}', '${compKey}')">
                 <span class="completed-col-num">${numH}</span>
                 <div class="completed-col-name-wrap">
-                  <span class="completed-col-name" style="color: #ffffff !important; font-weight: 400 !important;" title="${escapeHtml(fullTitle)}">
+                  <span class="completed-col-name" style="font-weight: 400 !important;" title="${escapeHtml(fullTitle)}">
                     ${escapeHtml(fullTitle)}
                   </span>
                 </div>
@@ -4240,7 +4260,7 @@ import {
           const isUniTask = resolveTestCapabilities(t, activeClass).isUnified;
 
           const mapAtt = (a) => {
-            const rawPct = parseFloat(a.percentage || 0);
+            const rawPct = parseFloat(a.percentage ?? a.score ?? 0);
             const isRem = Boolean(a.is_remedial_unlocked || a.is_remedial);
             const effPct = a.effective_score != null ? parseFloat(a.effective_score) : (isRem ? Math.max(0, rawPct - 20) : rawPct);
             const attThresh = (a.pass_threshold_snapshot != null && !isNaN(Number(a.pass_threshold_snapshot))) ? Number(a.pass_threshold_snapshot) : tPassMin;
@@ -4403,7 +4423,9 @@ import {
         const scoreRgb = parseHexRgb(scoreColor);
 
         const remSup = best.isRem ? '<sup class="asm-rem-sup" style="color:var(--grade-c);font-size:12px;font-weight:600;margin-left:1px;">R</sup>' : '';
-        const scoreHtml = `<span style="color:${scoreColor} !important; font-weight:400; font-family:'Inter', sans-serif;">${displayScore.toFixed(0)}%${remSup}</span>`;
+        const isTopLightRow = document.documentElement.getAttribute('data-institution') === 'TOP';
+        const scoreTextColor = (isTopLightRow && String(scoreColor).toLowerCase() === '#ffff00') ? '#b45309' : scoreColor;
+        const scoreHtml = `<span style="color:${scoreTextColor} !important; font-weight:400; font-family:'Inter', sans-serif;">${displayScore.toFixed(0)}%${remSup}</span>`;
 
         const isStar = dispGrade === '★' || dispGrade === 'S';
         const textColor = isStar ? TOPSCORE_COLORS.TEXT_STAR : TOPSCORE_COLORS.TEXT_DARK;
@@ -4415,13 +4437,13 @@ import {
         const rowStyle = isEx
           ? `background: linear-gradient(90deg, rgba(${scoreRgb}, 0.08) 0%, rgba(${scoreRgb}, 0.02) 60%, transparent 100%) !important; border-bottom: 1px solid rgba(${scoreRgb}, 0.35) !important; border-top: none !important; box-shadow: none !important;`
           : `background: transparent !important; border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important; border-top: none !important; box-shadow: none !important;`;
-        const numHtml = `<span style="color:#ffffff !important; font-weight:400; font-family:'Inter', sans-serif;">${num}</span>`;
+        const numHtml = `<span style="font-weight:400; font-family:'Inter', sans-serif;">${num}</span>`;
 
         html += `
           <div class="${rowClass}" style="${rowStyle}" onclick="window.handleCompletedExamClick('${t.id}')">
             <span class="completed-col-num">${numHtml}</span>
             <div class="completed-col-name-wrap">
-              <span class="completed-col-name" style="color: #ffffff !important; font-weight: 400 !important;" title="${escapeHtml(testTitle)}">
+              <span class="completed-col-name" style="font-weight: 400 !important;" title="${escapeHtml(testTitle)}">
                 ${escapeHtml(testTitle)}
               </span>
               ${taskSubRowHtml}
@@ -5906,6 +5928,8 @@ import {
           const initChar = st.cleanName ? st.cleanName.charAt(0).toUpperCase() : 'S';
           const memberPhoto = st.avatar_url || st.photo_url;
           const theme = hasExam ? (GRADE_PALETTE[st.grade] || GRADE_PALETTE.E) : { color: '#94a3b8', rgb: '148, 163, 184' };
+          const isTopLightLb = document.documentElement.getAttribute('data-institution') === 'TOP';
+          const nickGradeClr = (isTopLightLb && String(theme.color).toLowerCase() === '#ffff00') ? '#b45309' : theme.color;
           const gradeSymbol = hasExam ? getGradeSymbol(st.grade, st.overallScore) : '—';
 
           const avatarHtml = memberPhoto
@@ -5913,7 +5937,7 @@ import {
             : `<div class="leaderboard-avatar-init" style="background:${theme.color};">${initChar}</div>`;
 
           html += `
-            <div class="${rowClass}">
+            <div class="${rowClass}" style="--row-grade-color:${nickGradeClr};">
               <div class="th-col th-rank" style="display:flex; justify-content:center;">
                 <div class="${rankBadgeClass}">${rankContent}</div>
               </div>
@@ -5921,7 +5945,7 @@ import {
                 ${avatarHtml}
                 <div style="min-width:0; overflow:hidden;">
                   <div class="leaderboard-name-wrap">
-                    <span class="leaderboard-student-name ${isMe ? 'is-current-user' : ''}" style="${isMe ? `color:${hasExam ? theme.color : '#38bdf8'} !important; text-shadow: none !important;` : ''}">${(isKing || isQueen) ? `<span class="leaderboard-avatar-crown" title="${isKing ? 'Batch King' : 'Batch Queen'}">${getSvgIcon('crown', 12)}</span>` : ''}${renderSmartStudentName(rawClean, { prefix: titlePrefix, nickname: st.nickname || '' })}</span>
+                    <span class="leaderboard-student-name ${isMe ? 'is-current-user' : ''}" style="${isMe ? `color:${hasExam ? nickGradeClr : '#38bdf8'} !important; text-shadow: none !important;` : ''}">${(isKing || isQueen) ? `<span class="leaderboard-avatar-crown" title="${isKing ? 'Batch King' : 'Batch Queen'}">${getSvgIcon('crown', 12)}</span>` : ''}${renderSmartStudentName(rawClean, { prefix: titlePrefix, nickname: st.nickname || '' })}</span>
                   </div>
 
                 </div>

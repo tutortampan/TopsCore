@@ -88,6 +88,77 @@
   status = 404
   force = true
 
+# Separated CEC & TOP Portal Rewrites
+[[redirects]]
+  from = "/cec"
+  to = "/cec.html"
+  status = 200
+
+[[redirects]]
+  from = "/top"
+  to = "/top.html"
+  status = 200
+
+[[redirects]]
+  from = "/cec-gate"
+  to = "/cec-gate.html"
+  status = 200
+
+[[redirects]]
+  from = "/top-gate"
+  to = "/top-gate.html"
+  status = 200
+
+[[redirects]]
+  from = "/cec-desk"
+  to = "/cec-desk.html"
+  status = 200
+
+[[redirects]]
+  from = "/top-desk"
+  to = "/top-desk.html"
+  status = 200
+
+[[redirects]]
+  from = "/cec.gate"
+  to = "/cec-gate.html"
+  status = 200
+
+[[redirects]]
+  from = "/top.gate"
+  to = "/top-gate.html"
+  status = 200
+
+[[redirects]]
+  from = "/cec.desk"
+  to = "/cec-desk.html"
+  status = 200
+
+[[redirects]]
+  from = "/top.desk"
+  to = "/top-desk.html"
+  status = 200
+
+[[redirects]]
+  from = "/cec-room"
+  to = "/room.html?inst=CEC"
+  status = 200
+
+[[redirects]]
+  from = "/top-room"
+  to = "/room.html?inst=TOP"
+  status = 200
+
+[[redirects]]
+  from = "/cec.room"
+  to = "/room.html?inst=CEC"
+  status = 200
+
+[[redirects]]
+  from = "/top.room"
+  to = "/room.html?inst=TOP"
+  status = 200
+
 [[headers]]
   for = "/*"
   [headers.values]

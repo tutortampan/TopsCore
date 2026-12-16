@@ -2,11 +2,25 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta http-equiv="refresh" content="0;url=gate.html" />
   <meta name="robots" content="noindex, nofollow" />
-  <title>TopsCore — Redirecting to Gate</title>
+  <title>TopsCore — Routing</title>
   <script>
-    window.location.replace('gate.html' + window.location.search + window.location.hash);
+    (function () {
+      try {
+        if (sessionStorage.getItem('topscore_student_session') || localStorage.getItem('topscore_student_session')) {
+          window.location.replace('lobby.html');
+          return;
+        }
+        var locked = (localStorage.getItem('topscore_locked_institution') || '').toUpperCase();
+        if (locked === 'TOP') { window.location.replace('top-gate.html'); return; }
+        if (locked === 'CEC') { window.location.replace('cec-gate.html'); return; }
+        var saved = JSON.parse(localStorage.getItem('topscore_saved_login_v2') || 'null');
+        var savedInst = String(saved && saved.institutionName || '').toUpperCase();
+        if (savedInst === 'TOP') { window.location.replace('top-gate.html'); return; }
+        if (savedInst === 'CEC') { window.location.replace('cec-gate.html'); return; }
+      } catch (_) {}
+      window.location.replace('cec.html' + window.location.search + window.location.hash);
+    })();
   </script>
 </head>
 <body></body>

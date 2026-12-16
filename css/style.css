@@ -191,7 +191,7 @@
 .border-warning { border-color: var(--grade-c) !important; }
 .border-success { border-color: var(--grade-a) !important; }
 .bg-fail { background-color: var(--grade-e) !important; }
-.bg-warning { background-color: var(--grade-c) !important; }
+.bg-warning { background-color: var(--grade-c) !important; color: #000000 !important; }
 .bg-success { background-color: var(--grade-a) !important; }
 
 /* ============================================================
@@ -2382,6 +2382,94 @@ table td .pill-empty,
   font-weight: var(--fw-strong) !important;
   font-size: 12px !important;
 }
+
+/* ============================================================
+   INSTITUTIONAL THEMES (CEC: Black + Yellow | TOP: Light White + Navy)
+   ============================================================ */
+html[data-institution="CEC"],
+body[data-institution="CEC"] {
+  --bg-canvas: #000000;
+  --bg-surface: #0b0b0b;
+  --bg-inset: #121212;
+  --clr-bg: #000000;
+  --clr-surface: #0b0b0b;
+  --clr-surface-2: #121212;
+  --clr-accent: #ffff00;
+  --clr-primary: #ffff00;
+  --primary-tactical: #ffff00;
+  --cyan-adaptive: #ffff00;
+  --fm-bg-main: #000000;
+  --fm-bg-sidebar: #080808;
+  --fm-bg-topbar: #080808;
+  --fm-bg-panel: #0b0b0b;
+  --fm-bg-panel-elevated: #141414;
+  --fm-bg-input: #000000;
+  --fm-accent-tactical: #ffff00;
+  --admin-bg-card: #0b0b0b;
+  --admin-bg-input: #121212;
+  --admin-border-subtle: rgba(255, 255, 0, 0.22);
+  background-color: #000000 !important;
+  color: #ffffff;
+}
+
+[data-institution="CEC"] .btn-primary,
+[data-institution="CEC"] .auth-login-btn:not(:disabled),
+[data-institution="CEC"] .btn-tutor-signin:not(:disabled) {
+  background: #ffff00 !important;
+  border-color: #ffff00 !important;
+  color: #000000 !important;
+}
+
+[data-institution="CEC"] .opt-card.active,
+[data-institution="CEC"] .cascade-section.selected,
+[data-institution="CEC"] .pin-box:focus {
+  border-color: #ffff00 !important;
+}
+
+[data-institution="CEC"] .cascade-step-num.done,
+[data-institution="CEC"] .opt-card.active .opt-card-check {
+  color: #ffff00 !important;
+}
+
+/* TOP Light Mode: White body + Navy header & accents */
+html[data-institution="TOP"],
+body[data-institution="TOP"] {
+  --bg-canvas: #f1f5f9;
+  --bg-surface: #ffffff;
+  --bg-inset: #f8fafc;
+  --clr-bg: #f1f5f9;
+  --clr-surface: #ffffff;
+  --clr-surface-2: #f8fafc;
+  --clr-text-1: #0f172a;
+  --clr-text-2: #334155;
+  --clr-text-3: #64748b;
+  --clr-accent: #131c31;
+  --clr-primary: #131c31;
+  --primary-tactical: #131c31;
+  --cyan-adaptive: #131c31;
+  --clr-border: #cbd5e1;
+  background-color: #f1f5f9 !important;
+  color: #0f172a;
+}
+
+[data-institution="TOP"] .login-header-brand,
+[data-institution="TOP"] .top-navy-header {
+  background: #131c31 !important;
+  color: #ffffff !important;
+}
+
+[data-institution="TOP"] .btn-primary,
+[data-institution="TOP"] .auth-login-btn:not(:disabled),
+[data-institution="TOP"] .btn-tutor-signin:not(:disabled) {
+  background: #131c31 !important;
+  border-color: #131c31 !important;
+  color: #ffffff !important;
+}
+
+/* Tri-color CEC Wordmark utility */
+.cec-tri-c1 { color: #ff0000 !important; font-weight: 900; }
+.cec-tri-e  { color: #ffff00 !important; font-weight: 900; }
+.cec-tri-c2 { color: #38bdf8 !important; font-weight: 900; }
 
 
 

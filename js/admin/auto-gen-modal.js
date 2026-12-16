@@ -434,7 +434,7 @@ function buildMatrixHtml(vocabClasses, activeClassId, isAllUnlocked = false, fil
             <th style="width:110px; min-width:110px; padding:0 8px; text-align:center; color:var(--grade-star, #a855f7); font-size:12px; text-transform:uppercase; letter-spacing:0.04em;">ORDER</th>
             <th style="width:110px; min-width:110px; padding:0 8px; text-align:center; color:var(--grade-star, #a855f7); font-size:12px; text-transform:uppercase; letter-spacing:0.04em;">DUR / QUESTION</th>
             <th style="width:215px; min-width:215px; padding:0 10px; text-align:center; color:var(--grade-star, #a855f7); font-size:12px; text-transform:uppercase; letter-spacing:0.04em;">DURATION</th>
-            <th class="super-hdr-divider" style="width:85px; min-width:85px; padding:0 6px; text-align:center; color:var(--grade-star, #a855f7); font-size:12px; text-transform:uppercase; letter-spacing:0.04em;">PASS RATE</th>
+            <th class="super-hdr-divider" style="width:95px; min-width:95px; padding:0 6px; text-align:center; color:var(--grade-star, #a855f7); font-size:12px; text-transform:uppercase; letter-spacing:0.04em;">PASSING SCORE</th>
             <th class="super-hdr-divider" style="width:80px; min-width:80px; padding:0 6px; text-align:center; color:#a5b4fc; font-size:12px; text-transform:uppercase; letter-spacing:0.04em;">QUESTIONS</th>
             <th style="width:85px; min-width:85px; padding:0 6px; text-align:center; color:#38bdf8; font-size:12px; text-transform:uppercase; letter-spacing:0.04em;">STATUS</th>
           </tr>

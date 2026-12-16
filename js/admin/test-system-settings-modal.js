@@ -1,6 +1,6 @@
-// TOPS CORE — Test System Settings Modal (Phase 306 -> Unified Vocabulary System Proxy)
-// Seamlessly delegates to the unified Vocabulary System Studio (SSOT)
+// TOPS CORE — Test System Settings Modal (Phase 306 -> Unified Vocabulary & Storytelling System Proxy)
 import { openAutoGenerateModal } from './auto-gen-modal.js?v=20261125_v681';
+import { openStorytellingSystemModal } from './storytelling-system-modal.js?v=20261216_v1';
 
 export async function openTestSystemSettingsModal(options = {}) {
   const {
@@ -8,6 +8,10 @@ export async function openTestSystemSettingsModal(options = {}) {
     className = 'Vocabulary Class',
     onComplete = null
   } = options;
+
+  if (/story/i.test(String(className || ''))) {
+    return openStorytellingSystemModal({ classId, className, onComplete });
+  }
 
   return openAutoGenerateModal({
     explicitClassId: classId,

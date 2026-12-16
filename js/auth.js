@@ -4,6 +4,8 @@
  */
 
 import { fetchInstitutions, fetchPrograms, fetchBatches, fetchStudentsByProgram, verifyStudentLogin, renderSmartStudentName } from './api.js?v=20261127_v689';
+    import { getSupabase } from './supabase.js?v=20261106_v160';
+    import { formatProvinceName, formatCityDistrict, formatDistrictName, formatVillageName } from './indonesia-regions.js?v=20261117_v547';
     import { setStudentSession, getStudentSession } from './session.js?v=20261106_v160';
     import { showToast, showLoading, hideLoading, escHtml } from './app.js?v=20261106_v160';
 
@@ -20,8 +22,47 @@ import { fetchInstitutions, fetchPrograms, fetchBatches, fetchStudentsByProgram,
       studentId: null, studentName: null,
     };
 
-    // ── Remember Me (Default: Enabled) ──
+    // ── Remember Me & Institution Gate Lock (Default: Enabled) ──
     const REMEMBER_KEY = 'topscore_saved_login_v2';
+    const LOCKED_INST_KEY = 'topscore_locked_institution';
+
+    function resolveLockedInstitution() {
+      try {
+        if (typeof window !== 'undefined' && (window.__FORCED_INSTITUTION === 'CEC' || window.__FORCED_INSTITUTION === 'TOP')) {
+          localStorage.setItem(LOCKED_INST_KEY, window.__FORCED_INSTITUTION);
+          return window.__FORCED_INSTITUTION;
+        }
+        const params = new URLSearchParams(window.location.search);
+        const paramInst = (params.get('inst') || params.get('tenant') || '').trim().toUpperCase();
+        if (paramInst === 'CEC' || paramInst === 'TOP') {
+          localStorage.setItem(LOCKED_INST_KEY, paramInst);
+          return paramInst;
+        }
+        const stored = (localStorage.getItem(LOCKED_INST_KEY) || '').trim().toUpperCase();
+        if (stored === 'CEC' || stored === 'TOP') return stored;
+        const saved = getSavedLogin();
+        const savedInst = (saved?.institutionName || '').trim().toUpperCase();
+        if (savedInst === 'CEC' || savedInst === 'TOP') {
+          localStorage.setItem(LOCKED_INST_KEY, savedInst);
+          return savedInst;
+        }
+      } catch (_) {}
+      return null;
+    }
+
+    const LOCKED_INSTITUTION = resolveLockedInstitution();
+    if (LOCKED_INSTITUTION) {
+      document.title = LOCKED_INSTITUTION === 'CEC' ? 'CEC-Lobby — Cake English Course' : 'TOP-Lobby — TOP English Class';
+      document.documentElement.setAttribute('data-institution', LOCKED_INSTITUTION);
+      if (document.body) document.body.setAttribute('data-institution', LOCKED_INSTITUTION);
+      if (LOCKED_INSTITUTION === 'TOP') {
+        document.documentElement.setAttribute('data-theme', 'light');
+        if (document.body) {
+          document.body.classList.add('theme-light');
+          document.body.setAttribute('data-theme', 'light');
+        }
+      }
+    }
 
     function getSavedLogin() {
       try { return JSON.parse(localStorage.getItem(REMEMBER_KEY)) || null; }
@@ -35,6 +76,10 @@ import { fetchInstitutions, fetchPrograms, fetchBatches, fetchStudentsByProgram,
         batchId: state.batchId, batchName: state.batchName,
         studentId: state.studentId, studentName: state.studentName,
       }));
+      const instNorm = (state.institutionName || '').trim().toUpperCase();
+      if (instNorm === 'CEC' || instNorm === 'TOP') {
+        try { localStorage.setItem(LOCKED_INST_KEY, instNorm); } catch (_) {}
+      }
     }
 
     // ── Section helpers ──
@@ -43,8 +88,9 @@ import { fetchInstitutions, fetchPrograms, fetchBatches, fetchStudentsByProgram,
       if (el) {
         el.classList.add('unlocked');
         el.classList.remove('selected');
-        // Smooth scroll into view
-        setTimeout(() => el.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 100);
+        if (!document.querySelector('.login-page.gate-fixed-layout')) {
+          setTimeout(() => el.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 100);
+        }
       }
     }
 
@@ -53,7 +99,74 @@ import { fetchInstitutions, fetchPrograms, fetchBatches, fetchStudentsByProgram,
       if (el) {
         el.classList.add('selected');
         const selLabel = document.getElementById(`sel-${id.replace('sec-','')}-label`);
-        if (selLabel) { selLabel.textContent = label; }
+        if (selLabel) {
+          if (id === 'sec-student' && document.querySelector('.login-page.gate-fixed-layout')) {
+            const fallbackSvg = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'><rect width='40' height='40' rx='20' fill='%231e293b'/><circle cx='20' cy='15' r='7' fill='%2364748b'/><path d='M8 34c2-6 7-9 12-9s10 3 12 9' fill='%2364748b'/></svg>";
+            selLabel.innerHTML = `
+              <div class="gate-student-card">
+                <div class="gate-student-top">
+                  <div class="gate-student-meta-name">${escHtml(label)}</div>
+                </div>
+                <div class="gate-student-body">
+                  <img id="gate-selected-student-avatar" class="gate-student-avatar" src="${fallbackSvg}" alt="${escHtml(label)}" />
+                  <div class="gate-student-bio">
+                    <div class="gate-bio-row"><span class="gate-bio-lbl">DoB:</span><span class="gate-bio-val" id="gate-bio-dob">—</span></div>
+                    <div class="gate-bio-row"><span class="gate-bio-lbl">Age:</span><span class="gate-bio-val" id="gate-bio-age">—</span></div>
+                    <div class="gate-bio-row"><span class="gate-bio-lbl">Rel:</span><span class="gate-bio-val" id="gate-bio-rel">—</span></div>
+                    <div class="gate-bio-row"><span class="gate-bio-lbl">Adr:</span><span class="gate-bio-val" id="gate-bio-adr">—</span></div>
+                  </div>
+                </div>
+              </div>
+            `;
+            if (state.studentId) {
+              getSupabase().then(sb => {
+                if (!sb) return;
+                sb.from('students')
+                  .select('photo_url, birth_date, religion, province, city, district, village')
+                  .eq('id', state.studentId)
+                  .maybeSingle()
+                  .then(({ data }) => {
+                    if (!data) return;
+                    const img = document.getElementById('gate-selected-student-avatar');
+                    if (img && data.photo_url) {
+                      img.onerror = () => { img.src = fallbackSvg; };
+                      img.src = data.photo_url;
+                    }
+                    const relEl = document.getElementById('gate-bio-rel');
+                    if (relEl) relEl.textContent = data.religion ? String(data.religion) : '—';
+                    const dobEl = document.getElementById('gate-bio-dob');
+                    const ageEl = document.getElementById('gate-bio-age');
+                    if (data.birth_date) {
+                      const d = new Date(data.birth_date);
+                      if (!isNaN(d.getTime())) {
+                        if (dobEl) dobEl.textContent = d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+                        if (ageEl) {
+                          const now = new Date();
+                          let age = now.getFullYear() - d.getFullYear();
+                          const m = now.getMonth() - d.getMonth();
+                          if (m < 0 || (m === 0 && now.getDate() < d.getDate())) age--;
+                          ageEl.textContent = `${Math.max(0, age)} Years Old`;
+                        }
+                      } else if (dobEl) {
+                        dobEl.textContent = String(data.birth_date);
+                      }
+                    }
+                    const adrEl = document.getElementById('gate-bio-adr');
+                    if (adrEl) {
+                      const fVill = data.village ? formatVillageName(data.village) : '';
+                      const fDist = data.district ? formatDistrictName(data.district) : '';
+                      const fCity = data.city ? formatCityDistrict(data.city) : '';
+                      const fProv = data.province ? formatProvinceName(data.province) : '';
+                      const adr = [fVill, fDist, fCity, fProv].filter(Boolean).join(', ') || '—';
+                      adrEl.textContent = adr;
+                    }
+                  }).catch(() => {});
+              }).catch(() => {});
+            }
+          } else {
+            selLabel.textContent = label;
+          }
+        }
         const changeBtn = el.querySelector('.cascade-change-btn');
         if (changeBtn) changeBtn.classList.remove('hidden');
         const numEl = document.getElementById(stepNumId);
@@ -140,7 +253,15 @@ import { fetchInstitutions, fetchPrograms, fetchBatches, fetchStudentsByProgram,
       const container = document.getElementById('list-institution');
       container.innerHTML = `<div class="opts-spinner"><div class="spinner"></div></div>`;
       try {
-        const institutions = await fetchInstitutions();
+        let institutions = await fetchInstitutions();
+        if (LOCKED_INSTITUTION) {
+          const filteredInst = institutions.filter(i => (i.name || '').trim().toUpperCase() === LOCKED_INSTITUTION || (i.code || '').trim().toUpperCase() === LOCKED_INSTITUTION);
+          if (filteredInst.length > 0) {
+            institutions = filteredInst;
+            const instSec = document.getElementById('sec-institution');
+            if (instSec) instSec.style.setProperty('display', 'none', 'important');
+          }
+        }
         renderOptions('list-institution', 'search-institution', institutions, (p) => {
           state.institutionId = p.id; state.institutionName = p.name;
           collapseSection('sec-institution', p.name, 'step-num-1');
@@ -294,17 +415,38 @@ import { fetchInstitutions, fetchPrograms, fetchBatches, fetchStudentsByProgram,
       reopenSection('sec-institution');
       resetFrom('program');
     });
-    document.getElementById('change-program-btn')?.addEventListener('click', () => {
+    document.getElementById('change-program-btn')?.addEventListener('click', (e) => {
+      e.stopPropagation();
       reopenSection('sec-program');
       resetFrom('batch');
     });
-    document.getElementById('change-batch-btn')?.addEventListener('click', () => {
+    document.querySelector('#sec-program .cascade-header')?.addEventListener('click', () => {
+      if (document.getElementById('sec-program')?.classList.contains('selected')) {
+        reopenSection('sec-program');
+        resetFrom('batch');
+      }
+    });
+    document.getElementById('change-batch-btn')?.addEventListener('click', (e) => {
+      e.stopPropagation();
       reopenSection('sec-batch');
       resetFrom('student');
     });
-    document.getElementById('change-student-btn')?.addEventListener('click', () => {
+    document.querySelector('#sec-batch .cascade-header')?.addEventListener('click', () => {
+      if (document.getElementById('sec-batch')?.classList.contains('selected')) {
+        reopenSection('sec-batch');
+        resetFrom('student');
+      }
+    });
+    document.getElementById('change-student-btn')?.addEventListener('click', (e) => {
+      e.stopPropagation();
       reopenSection('sec-student');
       resetFrom('pin');
+    });
+    document.querySelector('#sec-student .cascade-header')?.addEventListener('click', () => {
+      if (document.getElementById('sec-student')?.classList.contains('selected')) {
+        reopenSection('sec-student');
+        resetFrom('pin');
+      }
     });
 
     // ── PIN Logic ──
@@ -370,6 +512,59 @@ import { fetchInstitutions, fetchPrograms, fetchBatches, fetchStudentsByProgram,
       loginBtn.disabled = !pinInputs.every(p => p.value.length === 1);
     }
 
+    function pushPinDigit(digit) {
+      const emptyIdx = pinInputs.findIndex(p => !p.value);
+      if (emptyIdx === -1) return;
+      pinInputs[emptyIdx].value = String(digit);
+      pinInputs[emptyIdx].classList.add('filled');
+      pinInputs[emptyIdx].classList.remove('pin-error');
+      checkPinComplete();
+    }
+
+    function popPinDigit() {
+      for (let i = pinInputs.length - 1; i >= 0; i--) {
+        if (pinInputs[i].value) {
+          pinInputs[i].value = '';
+          pinInputs[i].classList.remove('filled', 'pin-error');
+          break;
+        }
+      }
+      checkPinComplete();
+    }
+
+    function clearAllPinDigits() {
+      pinInputs.forEach(p => {
+        p.value = '';
+        p.classList.remove('filled', 'pin-error');
+      });
+      checkPinComplete();
+    }
+
+    document.getElementById('pin-keypad')?.addEventListener('click', (e) => {
+      const btn = e.target.closest('.pin-key-btn');
+      if (!btn) return;
+      const k = btn.dataset.key;
+      if (k === 'clear') clearAllPinDigits();
+      else if (k === 'back') popPinDigit();
+      else if (/^\d$/.test(k)) pushPinDigit(k);
+    });
+
+    // Support physical keyboard typing even when pin-digit inputs are readonly (prevents mobile OS keyboard popup)
+    document.addEventListener('keydown', (e) => {
+      const pinSec = document.getElementById('sec-pin');
+      if (!pinSec || !pinSec.classList.contains('unlocked')) return;
+      if (document.activeElement && document.activeElement.tagName === 'INPUT' && !document.activeElement.classList.contains('pin-digit')) return;
+      if (/^\d$/.test(e.key)) {
+        e.preventDefault();
+        pushPinDigit(e.key);
+      } else if (e.key === 'Backspace') {
+        e.preventDefault();
+        popPinDigit();
+      } else if (e.key === 'Enter' && !loginBtn.disabled) {
+        loginBtn.click();
+      }
+    });
+
     loginBtn.addEventListener('click', async () => {
       const pin = pinInputs.map(p => p.value).join('');
       if (pin.length !== 4) return;
@@ -402,7 +597,8 @@ import { fetchInstitutions, fetchPrograms, fetchBatches, fetchStudentsByProgram,
           level_number: result.student?.level_number || null,
           level_name: result.student?.level_name || null,
           login_pin: pin,
-          pin: pin
+          pin: pin,
+          session_token: result.session_token || null
         });
 
         saveLogin();

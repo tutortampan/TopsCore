@@ -6,6 +6,23 @@
   <meta name="google" content="notranslate" />
   <meta name="robots" content="noindex, nofollow" />
   <title>Tutor Desk — TOPS CORE</title>
+  <script>
+    (function () {
+      try {
+        var params = new URLSearchParams(window.location.search);
+        var t = (params.get('tenant') || params.get('inst') || '').toUpperCase();
+        if (t === 'TOP') { window.location.replace('top-desk.html'); return; }
+        if (t === 'CEC') { window.location.replace('cec-desk.html'); return; }
+        var raw = sessionStorage.getItem('topscore_tutor_session') || localStorage.getItem('topscore_tutor_session');
+        if (raw) {
+          var s = JSON.parse(raw);
+          if (s && String(s.institution || '').toUpperCase() === 'TOP') { window.location.replace('top-desk.html'); return; }
+          if (s && String(s.institution || '').toUpperCase() === 'CEC') { window.location.replace('cec-desk.html'); return; }
+        }
+      } catch (_) {}
+      window.location.replace('cec-desk.html');
+    })();
+  </script>
   <link rel="manifest" href="manifest-tutor.json" />
   <meta name="theme-color" content="#060911" />
   <meta name="apple-mobile-web-app-capable" content="yes" />

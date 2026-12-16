@@ -56,10 +56,41 @@ let _currentOpenModalTheme = null;
 let _currentOpenModalMode = 'normal'; // 'normal' | 'remedial'
 let _currentLateModalTheme = null;
 
+const _roomExamSyncChannel = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('topscore_exam_session_sync') : null;
+
+function broadcastRoomExamSync(payload = {}) {
+  try {
+    if (_roomExamSyncChannel) {
+      _roomExamSyncChannel.postMessage({ ...payload, source: 'room', ts: Date.now() });
+    }
+  } catch (_) {}
+}
+
+if (_roomExamSyncChannel) {
+  _roomExamSyncChannel.onmessage = (ev) => {
+    const msg = ev?.data;
+    if (!msg || msg.source === 'room') return;
+    if (window._classHubCache) {
+      if (msg.classId) delete window._classHubCache[msg.classId];
+      else window._classHubCache = {};
+    }
+    if (typeof clearAdminCache === 'function') {
+      try { clearAdminCache('tests'); } catch (_) {}
+    }
+    const testSessEl = document.getElementById('class-test-sessions-container');
+    const feEl = document.getElementById('class-final-exam-container');
+    if ((testSessEl || feEl) && typeof window.renderClassHub === 'function') {
+      window._forceClassHubRefresh = true;
+      window.renderClassHub(document.getElementById('admin-content-area'));
+    }
+  };
+}
+
 function invalidateClassHubCache(context) {
   if (window._classHubCache && context?.classId) {
     delete window._classHubCache[context.classId];
   }
+  broadcastRoomExamSync({ type: 'CBT_SESSION_UPDATED', classId: context?.classId || null });
 }
 
 function getExamItemKey(t, idx = 0) {
@@ -931,6 +962,10 @@ function renderExamEligibleStudentsTable(activeTheme, activeBatchStudents, theme
  */
 export async function renderClassTestSessions(container, context = {}) {
   _activeClassHubContext = context;
+  // Clean up any stale #modal-theme-open-session previously hoisted to document.body from another class
+  document.querySelectorAll('#modal-theme-open-session').forEach(el => {
+    if (!container || !container.contains(el)) el.remove();
+  });
   const {
     classId,
     className,
@@ -2958,9 +2993,13 @@ function openThemeSessionModal(container, theme, mode, context, themesData = [])
   _currentOpenModalTheme = activeModalTheme;
   _currentOpenModalMode = mode;
 
-  let modal = document.getElementById('modal-theme-open-session');
-  if (!modal && container) {
-    modal = container.querySelector('#modal-theme-open-session');
+  let modal = container ? container.querySelector('#modal-theme-open-session') : null;
+  if (modal) {
+    document.querySelectorAll('#modal-theme-open-session').forEach(el => {
+      if (el !== modal) el.remove();
+    });
+  } else {
+    modal = document.getElementById('modal-theme-open-session');
   }
   if (!modal) return;
   if (modal.parentElement !== document.body) {
@@ -3416,14 +3455,17 @@ function openThemeSessionModal(container, theme, mode, context, themesData = [])
     }
   };
 
-  // Checkbox listener on table body
-  modal.querySelector('#open-modal-students-table-body')?.addEventListener('change', (e) => {
-    if (e.target.classList.contains('open-student-checkbox')) {
-      if (e.target.checked) checkedStudentIds.add(e.target.value);
-      else checkedStudentIds.delete(e.target.value);
-      renderModalStudents();
-    }
-  });
+  // Checkbox listener on table body (use onchange to avoid stacking listeners on re-open)
+  const studentsTbody = modal.querySelector('#open-modal-students-table-body');
+  if (studentsTbody) {
+    studentsTbody.onchange = (e) => {
+      if (e.target.classList.contains('open-student-checkbox')) {
+        if (e.target.checked) checkedStudentIds.add(e.target.value);
+        else checkedStudentIds.delete(e.target.value);
+        renderModalStudents();
+      }
+    };
+  }
 
   // Override checkbox listener
   if (overrideCheckbox) {

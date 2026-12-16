@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="en" translate="no" class="notranslate" data-institution="CEC" data-theme="navy">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="google" content="notranslate" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>CEC-Desk — Cake English Course</title>
+  <link rel="manifest" href="manifest-cec-desk.json" />
+  <meta name="theme-color" content="#000000" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="CEC-Desk" />
+  <link rel="apple-touch-icon" href="icons/tutor-apple-touch-icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.min.css?v=20261123_v42" />
+  <link rel="stylesheet" href="css/tutor.min.css?v=20261216_v358" />
+  <link rel="preload" href="./js/vendor/supabase.js" as="script" />
+  <link rel="modulepreload" href="./js/tutor.js?v=20261216_v358" />
+  <link rel="modulepreload" href="./js/api.js" />
+  <link rel="modulepreload" href="./js/app.js?v=20261106_v160" />
+  <link rel="modulepreload" href="./js/grading.js" />
+  <link rel="modulepreload" href="./js/supabase.js" />
+  <link rel="modulepreload" href="./js/sheets-sync.js" />
+  <link rel="icon" type="image/svg+xml" href="icons/tutor-icon.svg" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/tutor-icon-192.png" />
+</head>
+<body class="notranslate" data-institution="CEC" data-theme="navy">
+  <script>window.__FORCED_TUTOR_INSTITUTION = "CEC";</script>
+
+  
+  <!-- Mandatory Tutor Login Gate (Hidden once authenticated for this institution) -->
+  <div id="tutor-login-gate" class="hidden" style="position:fixed;inset:0 0 50px 0;z-index:9500;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:0;background:#000000;overflow:hidden;">
+    <div style="width:100%;height:150px;min-height:150px;max-height:150px;flex-shrink:0;text-align:center;background:#000000;border-bottom:1px solid rgba(255,255,0,0.25);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:0 10px;box-sizing:border-box;"><div style="font-size:56px;font-weight:900;letter-spacing:0.08em;line-height:1;"><span style="color:#ff0000;">C</span><span style="color:#ffff00;">E</span><span style="color:#38bdf8;">C</span></div><div style="font-size:14px;font-weight:700;color:#d4d4d8;">Cake English Course</div></div>
+    <div style="width:100%;max-width:440px;padding:10px;box-sizing:border-box;flex:1 1 auto;display:flex;flex-direction:column;">
+    <div style="width:100%;background:#0b0b0b;border:1px solid rgba(255,255,0,0.32);border-radius:16px;overflow:hidden;display:flex;flex-direction:column;color:#ffffff;box-shadow:0 16px 40px rgba(0,0,0,0.35);">
+      <div style="padding:10px;display:flex;flex-direction:column;gap:10px;">
+        <div style="display:flex;flex-direction:column;gap:4px;">
+          <label for="tutor-login-select" style="font-size:12px;font-weight:800;text-transform:uppercase;color:#d4d4d8;">Tutor Name</label>
+          <select id="tutor-login-select" style="width:100%;height:40px;padding:0 10px;border-radius:8px;border:1px solid rgba(255,255,0,0.32);background:#121212;color:#ffffff;font-size:14px;font-weight:700;"></select>
+        </div>
+        <div id="tutor-login-preview" style="padding:10px;border-radius:12px;border:1px solid rgba(255,255,0,0.32);background:#121212;display:flex;flex-direction:column;gap:8px;">
+          <div id="tutor-login-fullname" style="font-size:14px;font-weight:800;color:#ffff00;text-align:center;padding-bottom:6px;border-bottom:1px solid rgba(255,255,0,0.22);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">—</div>
+          <div style="display:flex;align-items:flex-start;gap:10px;">
+            <img id="tutor-login-avatar" src="icons/tutor-icon-192.png" alt="Tutor" style="width:60px;height:76px;border-radius:8px;object-fit:cover;border:1.5px solid #ffff00;flex-shrink:0;background:#0b0b0b;" />
+            <div style="min-width:0;flex:1;display:grid;grid-template-columns:34px 1fr;gap:4px 8px;font-size:12px;line-height:1.35;align-items:start;">
+              <span style="font-weight:700;color:#ffff00;">DoB:</span>
+              <span id="tutor-login-dob" style="font-weight:500;color:#ffffff;">—</span>
+              <span style="font-weight:700;color:#ffff00;">Age:</span>
+              <span id="tutor-login-age" style="font-weight:500;color:#ffffff;">—</span>
+              <span style="font-weight:700;color:#ffff00;">Rel:</span>
+              <span id="tutor-login-rel" style="font-weight:500;color:#ffffff;">—</span>
+              <span style="font-weight:700;color:#ffff00;">Adr:</span>
+              <span id="tutor-login-adr" style="font-weight:500;color:#ffffff;word-break:break-word;">—</span>
+            </div>
+          </div>
+        </div>
+        <div style="padding:10px;border-radius:10px;border:1px solid rgba(255,255,0,0.32);background:#121212;text-align:center;display:flex;flex-direction:column;gap:10px;">
+          <div style="font-size:12px;font-weight:700;text-transform:uppercase;color:#d4d4d8;">Enter 4-Digit Tutor PIN</div>
+          <div style="display:flex;justify-content:center;gap:10px;">
+            <input class="tutor-pin-digit" id="tutor-pin-0" type="password" inputmode="none" readonly maxlength="1" autocomplete="off" style="width:40px;height:40px;text-align:center;border-radius:8px;border:1px solid rgba(255,255,0,0.32);background:#0b0b0b;color:#ffffff;font-size:16px;font-weight:800;" />
+            <input class="tutor-pin-digit" id="tutor-pin-1" type="password" inputmode="none" readonly maxlength="1" autocomplete="off" style="width:40px;height:40px;text-align:center;border-radius:8px;border:1px solid rgba(255,255,0,0.32);background:#0b0b0b;color:#ffffff;font-size:16px;font-weight:800;" />
+            <input class="tutor-pin-digit" id="tutor-pin-2" type="password" inputmode="none" readonly maxlength="1" autocomplete="off" style="width:40px;height:40px;text-align:center;border-radius:8px;border:1px solid rgba(255,255,0,0.32);background:#0b0b0b;color:#ffffff;font-size:16px;font-weight:800;" />
+            <input class="tutor-pin-digit" id="tutor-pin-3" type="password" inputmode="none" readonly maxlength="1" autocomplete="off" style="width:40px;height:40px;text-align:center;border-radius:8px;border:1px solid rgba(255,255,0,0.32);background:#0b0b0b;color:#ffffff;font-size:16px;font-weight:800;" />
+          </div>
+          <div class="tutor-pin-keypad" id="tutor-pin-keypad" role="group" aria-label="Numeric Keypad">
+            <button type="button" class="tutor-pin-key-btn" data-key="1">1</button>
+            <button type="button" class="tutor-pin-key-btn" data-key="2">2</button>
+            <button type="button" class="tutor-pin-key-btn" data-key="3">3</button>
+            <button type="button" class="tutor-pin-key-btn" data-key="4">4</button>
+            <button type="button" class="tutor-pin-key-btn" data-key="5">5</button>
+            <button type="button" class="tutor-pin-key-btn" data-key="6">6</button>
+            <button type="button" class="tutor-pin-key-btn" data-key="7">7</button>
+            <button type="button" class="tutor-pin-key-btn" data-key="8">8</button>
+            <button type="button" class="tutor-pin-key-btn" data-key="9">9</button>
+            <button type="button" class="tutor-pin-key-btn tutor-pin-key-action" data-key="clear">C</button>
+            <button type="button" class="tutor-pin-key-btn" data-key="0">0</button>
+            <button type="button" class="tutor-pin-key-btn tutor-pin-key-action" data-key="back">⌫</button>
+          </div>
+        </div>
+        <button type="button" id="btn-tutor-login-submit" class="btn-tutor-signin" style="width:100%;height:40px;border-radius:10px;border:none;font-size:14px;font-weight:800;text-transform:uppercase;letter-spacing:0.04em;cursor:pointer;">Sign In</button>
+      </div>
+    </div>
+    </div>
+  </div>
+  <div id="tutor-app-container">
+
+    <!-- Floating In-App Toast Pill (5-Min Reminder & Alarm Notifications) -->
+    <div id="tutor-floating-toast" class="tutor-toast-pill hidden">
+      <span class="toast-icon" id="tutor-toast-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="tc-icon"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg></span>
+      <span class="toast-msg" id="tutor-toast-msg">Notification message</span>
+    </div>
+
+    <!-- Offline & Pending Sync Status Pill (Visible only when offline or pending sync) -->
+    <button type="button" id="tutor-sync-pill" class="tutor-sync-pill hidden" title="Offline / Sync Status">
+      <span class="sync-dot"></span>
+      <span id="tutor-sync-pill-text">Offline Mode</span>
+    </button>
+
+    <!-- Active Classroom Header (60px, Full End-to-End): Class Name (Left) + Tutor Name & Squircle Photo (Right) -->
+    <div id="desk-classroom-header" class="hidden" role="banner">
+      <span class="dch-class-name" id="dch-class-name">Class</span>
+      <div class="dch-tutor-chip">
+        <span class="dch-tutor-name" id="dch-tutor-name">Tutor</span>
+        <img class="dch-tutor-avatar" id="dch-tutor-avatar" alt="Tutor" src="" />
+      </div>
+    </div>
+
+    <!-- Universal Top Level Filter Bar (1st | 2nd | 3rd) - 60px (+20px) -->
+    <div class="tutor-field level-box universal-level-bar" id="box-level-selector" style="margin-bottom:0;">
+      <div class="segmented-select-bar three-level-cards" id="level-segmented-bar">
+        <button type="button" class="btn-segment level-card lvl-1 active" data-level="1" id="btn-lvl-1" title="1st Level">
+          <span class="lvl-card-num">1st</span>
+          <span class="lvl-card-tag hidden" style="display:none !important;">Grade E</span>
+        </button>
+        <button type="button" class="btn-segment level-card lvl-2" data-level="2" id="btn-lvl-2" title="2nd Level">
+          <span class="lvl-card-num">2nd</span>
+          <span class="lvl-card-tag hidden" style="display:none !important;">Grade C</span>
+        </button>
+        <button type="button" class="btn-segment level-card lvl-3" data-level="3" id="btn-lvl-3" title="3rd Level">
+          <span class="lvl-card-num">3rd</span>
+          <span class="lvl-card-tag hidden" style="display:none !important;">Grade A</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Hidden Legacy Sub-View Bar (Superseded by 1-Tap 4-Tab Bottom Dock) -->
+    <div class="tutor-sub-header-bar hidden" id="tutor-sub-header-bar" style="display:none !important;">
+      <div class="sub-view-group" id="sub-group-study">
+        <button type="button" class="btn-sub-view active" id="sub-btn-attendance">ATTENDANCE</button>
+        <div class="swipe-dots-wrap"><span class="swipe-dot active" id="dot-study-att"></span><span class="swipe-dot" id="dot-study-scr"></span></div>
+        <button type="button" class="btn-sub-view" id="sub-btn-scores">SCORES</button>
+      </div>
+      <div class="sub-view-group hidden" id="sub-group-english" style="display:none;">
+        <button type="button" class="btn-sub-view active" id="sub-btn-fines">FINES</button>
+        <div class="swipe-dots-wrap"><span class="swipe-dot active" id="dot-eng-fin"></span><span class="swipe-dot" id="dot-eng-pay"></span></div>
+        <button type="button" class="btn-sub-view" id="sub-btn-payment">PAYMENT</button>
+      </div>
+    </div>
+
+    <!-- Scrollable Blade Viewport -->
+    <main class="tutor-blade-container" id="tutor-blade-container">
+
+      <!-- Top Info Card: Live Time | Day | Date (40px Segmented Card on ATTEND & SCORES, hidden on FINES) -->
+      <header class="tutor-header" id="tutor-top-header">
+        <div class="time-bento-grid" id="session-info-panel">
+          <div class="time-bento-card bento-time" title="Current Time">
+            <span class="info-lbl">TIME</span>
+            <span class="info-val info-live-time" id="info-live-time">--:--:--</span>
+          </div>
+          <div class="time-bento-card bento-day" title="Current Day">
+            <span class="info-lbl">DAY</span>
+            <span class="info-val info-live-day" id="info-live-day">---</span>
+          </div>
+          <div class="time-bento-card bento-date" title="Current Date">
+            <span class="info-lbl">DATE</span>
+            <span class="info-val info-live-date" id="info-live-date">--/--/----</span>
+          </div>
+        </div>
+        <!-- Hidden Compatibility Hooks for Logic Engines -->
+        <span class="hidden" id="tutor-header-title" style="display:none !important;">CEC</span>
+        <span class="hidden" id="tutor-header-class-name" style="display:none !important;">Level 1 Basic English</span>
+        <span class="hidden" id="tutor-header-emblem" style="display:none !important;"></span>
+        <span class="hidden" id="session-status-badge" style="display:none !important;"></span>
+        <span class="hidden" id="session-status-text" style="display:none !important;">STANDBY</span>
+      </header>
+
+      <!-- BLADE 1: ATTENDANCE (Phase 1 Launcher & Phase 2 Arena) -->
+      <section id="blade-attendance" class="tutor-blade-pane" role="tabpanel" aria-labelledby="tab-btn-attendance">
+
+        <!-- ============================================================ -->
+        <!-- LAUNCHER SETUP CARD (Active when Standby)                    -->
+        <!-- ============================================================ -->
+        <div class="tutor-card" id="launcher-setup-card">
+          <span class="hidden" id="launcher-title-text">Level &amp; Class Selection</span>
+          <span class="hidden" id="launcher-institution-badge"></span>
+
+          <!-- Section A2: TOP Program Selection Bar (Evnikom, Sheraton, Tamata) -->
+          <div class="tutor-field hidden" id="box-top-program-selector" style="margin-bottom:0;">
+            <div class="segmented-select-bar" id="top-program-bar">
+              <button type="button" class="btn-segment active" data-program="EVNIKOM" id="btn-prog-evn">EVNIKOM</button>
+              <button type="button" class="btn-segment" data-program="SHERATON" id="btn-prog-shr">SHERATON</button>
+              <button type="button" class="btn-segment" data-program="TAMATA" id="btn-prog-tmt">TAMATA</button>
+            </div>
+          </div>
+
+          <!-- Section B: Persistent 5 Class Panels Matrix (CLASS | TIME | ROOM | TUTOR) -->
+          <div class="tutor-field" id="box-class-matrix" style="margin-bottom:0;">
+            <div class="class-columns-header">
+              <span class="col-hdr-class">CLASS</span>
+              <span class="col-hdr-room">ROOM</span>
+              <span class="col-hdr-tutor">TUTOR</span>
+              <span class="col-hdr-time">TIME</span>
+            </div>
+            <div class="class-matrix-grid" id="class-matrix-grid">
+              <!-- Dynamically rendered 5 vertical class cards -->
+            </div>
+          </div>
+
+          <!-- Section C: TUTOR CARD (Uniform Person Card: Name Header, 3:4 Photo, DoB -> Age -> Rel -> Adr) -->
+          <div class="tutor-id-card-item" id="tutor-profile-card">
+            <!-- 1. Title Area Banner -->
+            <div class="tutor-card-banner gender-male" id="tutor-card-banner">
+              <span class="tutor-banner-nickname" id="tutor-card-name">Mr. Taufan Hadi Ahmad</span>
+            </div>
+
+            <!-- 2. Card Body Content (Photo + DoB, Age, Rel, Adr) -->
+            <div class="tutor-card-body">
+              <!-- Left: Photo Box -->
+              <div class="tutor-photo-box" id="tutor-avatar-container" title="Photo managed strictly via Admin Panel">
+                <span id="tutor-avatar-initial">foto</span>
+                <img id="tutor-avatar-img" class="hidden" alt="Tutor Photo" />
+              </div>
+
+              <!-- Right: Metadata Rows (DoB -> Age -> Rel -> Adr) -->
+              <div class="tutor-card-metadata">
+                <div class="meta-row">
+                  <span class="meta-lbl">DoB</span>
+                  <span class="meta-sep">:</span>
+                  <span class="meta-val" id="tutor-demographics-dob">07 Nov 1987</span>
+                </div>
+                <div class="meta-row">
+                  <span class="meta-lbl">Age</span>
+                  <span class="meta-sep">:</span>
+                  <span class="meta-val" id="tutor-demographics-age">39 Years Old</span>
+                </div>
+                <div class="meta-row">
+                  <span class="meta-lbl">Rel</span>
+                  <span class="meta-sep">:</span>
+                  <span class="meta-val" id="tutor-demographics-religion">Islam</span>
+                </div>
+                <div class="meta-row">
+                  <span class="meta-lbl">Adr</span>
+                  <span class="meta-sep">:</span>
+                  <span class="meta-val" id="tutor-demographics-address">Jl. Brawijaya No. 12, Pare, Kediri</span>
+                </div>
+                <span id="tutor-demographics-room" class="hidden"></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Dual Mode Selector kept hidden for backward compatibility -->
+          <div class="dual-action-row hidden" id="dual-action-row" style="display:none !important;">
+            <button type="button" class="btn-start-regular active" id="btn-trigger-start-regular" data-mode="REGULAR">
+              REGULAR
+            </button>
+            <button type="button" class="btn-start-exam" id="btn-trigger-start-exam" data-mode="EXAM">
+              EXAM
+            </button>
+          </div>
+
+          <!-- Section F: Master Start Button (height: 50px - Single Master Action) -->
+          <button type="button" class="btn-launch-arena mode-regular" id="btn-start-class-master">
+            ENTER CLASSROOM
+          </button>
+
+        </div>
+
+        <!-- ============================================================ -->
+        <!-- PHASE 3: EXAM SESSION & FINAL EXAM ARENA                     -->
+        <!-- ============================================================ -->
+        <div class="exam-session-view hidden" id="exam-session-panel">
+          <div class="exam-session-body" id="exam-session-body"></div>
+        </div>
+
+
+        <!-- ============================================================ -->
+        <!-- PHASE 2: LIVE ACTIVE ARENA (Active after Start Session)       -->
+        <!-- ============================================================ -->
+        <div class="arena-live-view hidden" id="live-active-arena-card">
+          <!-- Full-Width Class Name Banner kept hidden for backward compatibility (Class Name now in Top Header) -->
+          <div class="session-name-panel-full hidden" id="panel-session-name" title="Active Class" style="display:none !important;">
+            <span class="status-pulse-dot"></span>
+            <span id="arena-header-title" class="arena-header-title-text">Level 3 Vocabulary</span>
+          </div>
+
+          <!-- 1. Meeting Number & Time Card Strip (Editable Meeting #) -->
+          <div class="arena-meeting-strip" id="arena-meeting-strip">
+            <div class="arena-mini-card meeting-card">
+              <span class="mini-card-lbl">MEETING</span>
+              <div class="meeting-edit-wrap">
+                <input type="number" id="arena-meeting-input" class="arena-meeting-input" min="1" max="50" value="1" title="Click or edit meeting number (penundaan kelas / kelas ganda)" />
+              </div>
+              <span class="hidden" id="arena-meeting-badge">Meeting 1</span>
+            </div>
+            <div class="arena-mini-card time-card">
+              <span class="mini-card-lbl">ELAPSED</span>
+              <div class="time-display-wrap">
+                <span class="session-time-icon">⏱</span>
+                <span class="arena-session-timer" id="arena-session-timer">00:00</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Compatibility Hooks for Logic Engines (Kept Hidden) -->
+          <span class="hidden" id="arena-beacon-status"></span>
+          <span class="hidden" id="arena-dynamic-code"></span>
+          <span class="hidden" id="arena-qr-countdown"></span>
+          <span class="hidden" id="arena-mode-badge"></span>
+
+          <!-- 2. Middle: 4-Column Student Attendance Datagrid Table (Full Space & High Visibility) -->
+          <div class="arena-table-section">
+            <!-- 4-Box P E S A Summary Bar -->
+            <div class="attendance-summary-4bar hidden" id="attendance-summary-4bar" style="display:none !important;">
+              <div class="stat-pill stat-p" title="Present (Hadir)">
+                <span class="stat-letter">P</span>
+                <span class="stat-count" id="stat-count-p">0</span>
+              </div>
+              <div class="stat-pill stat-e" title="Excused (Izin)">
+                <span class="stat-letter">E</span>
+                <span class="stat-count" id="stat-count-e">0</span>
+              </div>
+              <div class="stat-pill stat-s" title="Sick (Sakit)">
+                <span class="stat-letter">S</span>
+                <span class="stat-count" id="stat-count-s">0</span>
+              </div>
+              <div class="stat-pill stat-a" title="Absent (Alpa / Belum Hadir)">
+                <span class="stat-letter">A</span>
+                <span class="stat-count" id="stat-count-a">0</span>
+              </div>
+              <span class="hidden" id="arena-level-number">1</span>
+              <span class="hidden" id="arena-student-count">0</span>
+              <span class="hidden" id="arena-present-counter">Present: 0</span>
+            </div>
+
+            <div class="attendance-table-wrap">
+              <table class="attendance-4col-table" id="table-attendance-matrix">
+                <colgroup>
+                  <col style="width: 10%;" />
+                  <col style="width: 30%;" />
+                  <col style="width: 15%;" />
+                  <col style="width: 15%;" />
+                  <col style="width: 15%;" />
+                  <col style="width: 15%;" />
+                </colgroup>
+                <thead>
+                  <tr class="tutor-super-hdr-row">
+                    <th colspan="2" class="super-hdr super-hdr-divider">STUDENTS DATA</th>
+                    <th colspan="4" class="super-hdr">ATTENDANCE</th>
+                  </tr>
+                  <tr class="tutor-sub-hdr-row">
+                    <th class="th-batch-col" title="Batch">BTC</th>
+                    <th class="th-student-name super-hdr-divider">STUDENT</th>
+                    <th class="th-status th-present" title="Present">PRS</th>
+                    <th class="th-status th-excused" title="Excused">EXC</th>
+                    <th class="th-status th-sick" title="Sick">SCK</th>
+                    <th class="th-status th-absent" title="Absent">ABS</th>
+                  </tr>
+                  <tr class="tutor-sub-sub-hdr-row" style="height:20px;font-size:12px;font-weight:800;background:rgba(15,23,42,0.9);">
+                    <th style="color:#64748b;text-align:center;">—</th>
+                    <th class="super-hdr-divider" style="color:#94a3b8;text-align:center;">TOTAL</th>
+                    <th id="subhdr-count-p" style="color:#4ade80;text-align:center;">0</th>
+                    <th id="subhdr-count-e" style="color:#38bdf8;text-align:center;">0</th>
+                    <th id="subhdr-count-s" style="color:#fb923c;text-align:center;">0</th>
+                    <th id="subhdr-count-a" style="color:#f87171;text-align:center;">0</th>
+                  </tr>
+                </thead>
+                <tbody id="tbody-attendance-matrix">
+                  <!-- Dynamically rendered student rows with radio checks -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- 3. Bottom Controls: Close | QRIS | Radar (Red | Neutral | Green - 3 Equal Boxes Side-by-Side) -->
+          <div class="arena-bottom-controls-bar" id="arena-bottom-controls-bar">
+            <!-- Box 1 (Left - Red): Close Session -->
+            <button type="button" class="btn-ctrl-box ctrl-close btn-close-session ghost-crimson" id="btn-arena-close-session" title="Close Active Session">
+              <span class="ctrl-title">CLOSE</span>
+            </button>
+
+            <!-- Box 2 (Center - Neutral): QRIS -->
+            <button type="button" class="btn-ctrl-box ctrl-qris btn-qris-trigger" id="btn-show-qris" title="Show Dynamic QRIS &amp; PIN for Students">
+              <span class="ctrl-title">QRIS</span>
+            </button>
+
+            <!-- Box 3 (Right - Green): GPS Radar -->
+            <button type="button" class="btn-ctrl-box ctrl-radar ctrl-beacon btn-beacon-trigger ghost-emerald" id="btn-toggle-beacon" title="Activate/Deactivate GPS Radar (10m)">
+              <span class="ctrl-title beacon-cta-title">RADAR</span>
+            </button>
+          </div>
+        </div>
+
+      </section>
+
+
+      <!-- BLADE 2: GRADE (Manual Score Entry Datagrid Matrix) -->
+      <section id="blade-grade" class="tutor-blade-pane hidden" role="tabpanel" aria-labelledby="tab-btn-grade">
+        <!-- Top Class Modality Selection Bar (Full-Bleed, Zero Outer Capsule) -->
+        <div class="grade-top-panel" id="grade-top-panel">
+          <!-- Class Modality Selection Bar -->
+          <div class="grade-class-filter-bar" id="grade-class-filter-bar" style="margin:0 !important;">
+            <!-- Dynamically populated with classes: VOCAB, STORY, GRAMMAR, SPEAKING, BASIC -->
+          </div>
+          <!-- Hidden compatibility anchor -->
+          <div class="hidden" id="grade-level-filter-bar" style="display:none !important;"></div>
+        </div>
+
+        <!-- Separate Scrollable Student Grade Datagrid Table Panel with Sticky Header -->
+        <div class="tutor-card grade-table-card" id="grade-datagrid-card" style="padding:0 !important;">
+          <div class="attendance-table-wrap grade-table-wrap">
+            <table class="attendance-4col-table grade-datagrid-table" id="table-grade-matrix">
+              <colgroup id="colgroup-grade-matrix"></colgroup>
+              <thead id="thead-grade-matrix">
+                <tr>
+                  <th class="th-student-name">STUDENT NAME</th>
+                  <!-- Dynamically rendered exam headers (PRE-TEST, EXAM 1, etc.) -->
+                </tr>
+              </thead>
+              <tbody id="tbody-grade-matrix">
+                <!-- Dynamically rendered student rows with score input cells -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+
+      <!-- BLADE 3: FINES / ENGLISH AREA (Discipline & Fine Ledger) -->
+      <section id="blade-discipline" class="tutor-blade-pane hidden" role="tabpanel" aria-labelledby="tab-btn-discipline">
+        <!-- Separate Top Control Panel: Fines KPI Summary (40px Full-Bleed Segmented Bar) -->
+        <div class="tutor-card fines-top-panel" id="fines-top-panel" style="padding:0 !important;">
+          <!-- Hidden fallback for level bar -->
+          <div class="hidden" id="fines-level-filter-bar" style="display:none !important;"></div>
+
+          <!-- Fines KPI Summary Bar: DEBT (Red) - UNPAID (Yellow) - PAID (Cyan) -->
+          <div class="fines-summary-bar" id="fines-summary-bar" style="margin:0 !important;">
+            <div class="fines-kpi-pill kpi-total">
+              <span class="kpi-lbl">DEBT</span>
+              <span class="kpi-val" id="kpi-total-fine">0</span>
+            </div>
+            <div class="fines-kpi-pill kpi-debt">
+              <span class="kpi-lbl">UNPAID</span>
+              <span class="kpi-val" id="kpi-total-debt">0</span>
+            </div>
+            <div class="fines-kpi-pill kpi-paid">
+              <span class="kpi-lbl">PAID</span>
+              <span class="kpi-val" id="kpi-total-paid">0</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Separate Scrollable Fines Datagrid Table Panel with Sticky Header -->
+        <div class="tutor-card fines-table-card" id="fines-datagrid-card" style="padding:0 !important;">
+          <div class="attendance-table-wrap fines-table-wrap">
+            <table class="attendance-4col-table fines-datagrid-table" id="table-fines-matrix">
+              <colgroup>
+                <col style="width: 10%;" />
+                <col style="width: 30%;" />
+                <col style="width: 26%;" />
+                <col style="width: 17%;" />
+                <col style="width: 17%;" />
+              </colgroup>
+              <thead>
+                <tr class="tutor-super-hdr-row">
+                  <th colspan="2" class="super-hdr super-hdr-divider">STUDENTS DATA</th>
+                  <th colspan="3" class="super-hdr">FINES &amp; PAYMENT</th>
+                </tr>
+                <tr class="tutor-sub-hdr-row">
+                  <th class="th-batch-col" style="text-align:center;" title="Batch">BTC</th>
+                  <th class="th-student-name super-hdr-divider" style="text-align:left;">STUDENT</th>
+                  <th class="th-fines-count" style="text-align:center;">WORDS</th>
+                  <th class="th-fines-amount" style="text-align:center;">DEBT</th>
+                  <th class="th-fines-paid" style="text-align:center;">PAY</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-fines-matrix">
+                <!-- Dynamically rendered unified student fines & payment rows -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Modals -->
+    <!-- 1. Close Session Confirmation Modal -->
+    <div class="tutor-modal-overlay hidden" id="modal-close-session" role="dialog" aria-modal="true">
+      <div class="tutor-modal-dialog">
+        <div class="tutor-modal-title">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--grade-e, #ff0000)" stroke-width="2.5">
+            <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+            <line x1="12" y1="9" x2="12" y2="13"></line>
+            <line x1="12" y1="17" x2="12.01" y2="17"></line>
+          </svg>
+          Close Class Session?
+        </div>
+        <div class="tutor-modal-body">
+          Closing this session will:
+          <ul style="margin:8px 0 0 20px;padding:0;">
+            <li>Auto-mark all unchecked students as <strong>ABSENT</strong>.</li>
+            <li>If Exam Session, auto-save student submissions (DECISION-065).</li>
+            <li>Lock dynamic attendance codes and record meeting logs.</li>
+          </ul>
+        </div>
+        <div class="tutor-modal-footer">
+          <button type="button" class="btn-modal-cancel" id="btn-cancel-close-modal">CLOSE</button>
+          <button type="button" class="btn-modal-confirm-close" id="btn-confirm-close-session">CLOSE SESSION</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. Target Exam Selection Modal (Pop-up 04 Golden Standard - Card Choice) -->
+    <div class="tutor-modal-overlay hidden" id="modal-select-exam" role="dialog" aria-modal="true" aria-labelledby="component-modal-title">
+      <div class="component-selector-modal-box">
+        <div class="component-selector-modal-header">
+          <h2 id="component-modal-title" class="component-selector-title">SELECT TARGET EXAM</h2>
+        </div>
+        <div class="component-selector-modal-body">
+          <div id="exam-modal-cards-container" class="component-selector-options-list">
+            <!-- Dynamically populated with .component-choice-card -->
+          </div>
+          <!-- Hidden fallback select for backward compatibility -->
+          <select class="hidden" id="select-modal-exam-target" style="display:none !important;"></select>
+        </div>
+        <div class="component-selector-modal-footer">
+          <button type="button" class="btn-modal-cancel" id="btn-cancel-select-exam">CLOSE</button>
+          <button type="button" class="btn-modal-confirm-pay" id="btn-confirm-start-exam" style="background:linear-gradient(135deg, var(--grade-d, #ff8c00) 0%, var(--grade-d, #ff8c00) 100%);">START EXAM &rarr;</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. Payment Modal -->
+    <div class="tutor-modal-overlay hidden" id="modal-payment" role="dialog" aria-modal="true">
+      <div class="tutor-modal-dialog">
+        <div class="tutor-modal-title">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--grade-a, #00c000)" stroke-width="2">
+            <rect x="2" y="4" width="20" height="16" rx="2"></rect>
+            <line x1="2" y1="10" x2="22" y2="10"></line>
+          </svg>
+          RECORD FINE PAYMENT
+        </div>
+        <div class="tutor-modal-body">
+          <div class="modal-pay-student-name" id="modal-pay-student-name">Student Name</div>
+          <div class="modal-pay-debt-row">Outstanding Debt: <span id="modal-pay-current-debt" style="font-weight:800;color:var(--grade-e, #ff0000);">0</span></div>
+
+          <div class="tutor-field">
+            <label class="tutor-label" for="modal-pay-amount">Payment Amount</label>
+            <input type="number" id="modal-pay-amount" class="tutor-input" placeholder="Enter amount" min="1000" step="1000" />
+          </div>
+
+          <div class="tutor-field">
+            <label class="tutor-label">Payment Method</label>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+              <button type="button" class="mode-option-btn selected-regular" id="btn-pay-method-cash">CASH</button>
+              <button type="button" class="mode-option-btn" id="btn-pay-method-transfer">TRANSFER</button>
+            </div>
+          </div>
+        </div>
+        <div class="tutor-modal-footer">
+          <button type="button" class="btn-modal-cancel" id="btn-cancel-pay-modal">CLOSE</button>
+          <button type="button" class="btn-modal-confirm-pay" id="btn-confirm-payment">RECORD PAYMENT</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4. Dynamic QRIS & Check-in PIN Modal (On-Demand) -->
+    <div class="tutor-modal-overlay hidden" id="modal-qris-display" role="dialog" aria-modal="true" aria-labelledby="qris-modal-title">
+      <div class="tutor-modal-dialog" style="max-width:340px; text-align:center;">
+        <div class="tutor-modal-title" id="qris-modal-title" style="justify-content:center; font-size: 16px; font-weight:800; color:#38bdf8; text-transform:uppercase; letter-spacing:0.04em;">
+          STUDENT CHECK-IN QRIS
+        </div>
+        <div class="tutor-modal-body" style="display:flex; flex-direction:column; align-items:center; gap:10px; padding:10px;">
+          <div class="dynamic-qr-box" style="width:200px; height:200px; background:#ffffff; border-radius:8px; padding:10px; display:flex; align-items:center; justify-content:center; box-sizing:border-box; box-shadow:0 4px 16px rgba(0,0,0,0.4);">
+            <canvas id="qr-canvas" width="180" height="180"></canvas>
+          </div>
+          <div style="background:rgba(0,0,0,0.4); border:1px solid rgba(255,255,255,0.12); border-radius:8px; padding:10px 20px; width:100%; box-sizing:border-box;">
+            <div style="font-size: 12px; color:#94a3b8; font-weight:700; text-transform:uppercase; letter-spacing:0.05em;">6-CHAR CHECK-IN PIN:</div>
+            <div id="modal-qris-pin-text" style="font-size:22px; font-weight:900; color:#38bdf8; font-family: 'Inter', sans-serif; letter-spacing:0.12em; margin:4px 0;">--</div>
+            <div id="modal-qris-countdown" style="font-size: 12px; color:#cbd5e1; font-weight:600;">Rotating in 30s</div>
+          </div>
+        </div>
+        <div class="tutor-modal-footer" style="justify-content:center; padding:10px 20px;">
+          <button type="button" class="btn-modal-cancel" id="btn-close-qris-modal" style="width:100%; height:40px; font-size: 12px; font-weight:800; border-radius:6px; text-transform:uppercase; letter-spacing:0.04em;">BACK TO ATTENDANCE</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 5. Rubric Guide & Score Picker Modal (Authentic CEC 1–5 Criteria) -->
+    <div class="tutor-modal-overlay hidden" id="modal-rubric-guide" role="dialog" aria-modal="true" aria-labelledby="rubric-modal-title">
+      <div class="tutor-modal-dialog" style="max-width:540px; text-align:left;">
+        <div class="tutor-modal-title" id="rubric-modal-title" style="display:flex; align-items:center; font-size:16px; font-weight:800; color:#f8fafc; text-transform:uppercase; letter-spacing:0.04em;">
+          <span id="rubric-modal-title-text">RUBRIC EVALUATION GUIDE</span>
+        </div>
+        <div class="tutor-modal-body" id="rubric-modal-body" style="padding:10px; display:flex; flex-direction:column; gap:8px; max-height:65vh; overflow-y:auto; box-sizing:border-box;">
+          <!-- Dynamically populated by openRubricGuideModal in tutor.js -->
+        </div>
+        <div class="tutor-modal-footer" style="display:flex; justify-content:space-between; align-items:center; padding:10px 20px;">
+          <button type="button" class="btn-modal-cancel" id="btn-dismiss-rubric-modal" style="height:40px; padding:0 20px; font-size:12px; font-weight:700;">CLOSE</button>
+          <span id="rubric-modal-footer-hint" style="font-size:12px; color:#94a3b8; font-weight:600;">Tap any criterion to select score</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Unified 3-Tab Navigation Dock (ATTEND | SCORES | FINES) -->
+    <nav class="tutor-master-dock" id="tutor-master-dock" role="navigation" aria-label="Main Navigation">
+      <button type="button" class="dock-switch-btn active" id="btn-dock-attend" data-tab="attend" title="Classroom">
+        <span class="dock-btn-icon"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="tc-icon"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><polyline points="16 11 18 13 22 9"></polyline></svg></span>
+        <span class="dock-btn-label">CLASSROOM</span>
+      </button>
+      <button type="button" class="dock-switch-btn hidden" id="btn-dock-scores" data-tab="scores" title="Grades Matrix">
+        <span class="dock-btn-icon"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="tc-icon"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg></span>
+        <span class="dock-btn-label">GRADES</span>
+      </button>
+      <button type="button" class="dock-switch-btn" id="btn-dock-fines" data-tab="fines" title="English Area &amp; Payment">
+        <span class="dock-btn-icon"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="tc-icon"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg></span>
+        <span class="dock-btn-label">ENGLISH AREA</span>
+        <span class="tab-badge" id="badge-debt-count" style="display:none;">0</span>
+      </button>
+      <button type="button" class="dock-switch-btn hidden" id="btn-dock-exams" data-tab="exams" title="Class Exams">
+        <span class="dock-btn-icon"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="tc-icon"><rect x="3" y="4" width="18" height="16" rx="2"></rect><line x1="7" y1="9" x2="17" y2="9"></line><line x1="7" y1="13" x2="13" y2="13"></line></svg></span>
+        <span class="dock-btn-label">EXAMS</span>
+      </button>
+
+      <!-- Legacy Compatibility Hooks for Test Harness -->
+      <span class="hidden" id="btn-dock-study" style="display:none !important;"></span>
+      <span class="hidden" id="btn-dock-english" style="display:none !important;"></span>
+      <span class="hidden" id="tab-btn-attendance" style="display:none !important;"></span>
+      <span class="hidden" id="tab-btn-grade" style="display:none !important;"></span>
+      <span class="hidden" id="tab-btn-discipline" style="display:none !important;"></span>
+      <span class="hidden" id="badge-present-count" style="display:none !important;">0</span>
+    </nav>
+
+    <!-- 50px Bottom Locked Banner with Left Theme Switcher -->
+    <div id="bottom-ad-banner" class="topscore-locked-banner">
+      <button type="button" class="tutor-banner-theme-btn" id="btn-tutor-theme-toggle" title="Switch Theme (Dark / Light)" aria-label="Switch Theme">
+        <svg id="tutor-theme-icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="tc-icon"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
+        <svg id="tutor-theme-icon-moon" class="hidden" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+      </button>
+      <button type="button" class="banner-brand-wrap" id="pwa-inline-refresh-btn" title="Refresh / Sync" aria-label="Refresh / Sync" onclick="window.location.reload();" style="pointer-events:auto;background:transparent;border:none;height:40px;min-height:40px;padding:0 10px;margin:0;cursor:pointer;color:inherit;font:inherit;letter-spacing:inherit;">
+        <span class="banner-brand">TopsCore</span>&nbsp;<span class="banner-author">by Mr. Top</span>
+      </button>
+    </div>
+
+  </div>
+
+  <script type="module" src="js/tutor.js?v=20261216_v358"></script>
+</body>
+</html>

@@ -360,6 +360,19 @@ Sistem TopsCore LMS secara resmi hanya mendukung **2 Tema Baku** (`Light` dan `D
 | **100% ★ (Admin vs Student Result)** | Admin: **Pure Green (`#00C000`)** · Student Result Gimmick: **Electric Pink (`#FF2D87`)** | Admin: **Pure Green (`#00C000`)** · Student Result Gimmick: **Electric Pink (`#FF2D87`)** |
 | **50px Base Banner (`.topscore-locked-banner`)** | **Black (`#000000`)**, teks `#FFFFFF` & `#38BDF8` | **Black (`#000000`)**, teks `#FFFFFF` & `#38BDF8` |
 
+### 3.4 CEC Tri-Color Wordmark & Black-Yellow Institutional Theme Invariant (SSOT)
+1. **CEC Tri-Color Wordmark (Wajib di Seluruh Singkatan `CEC`):**
+   - Setiap kali singkatan **`CEC`** ditampilkan sebagai merek/label institusi di seluruh UI (logo SVG, gerbang masuk `cec.html` / `gate-cec.html` / `desk-cec.html`, badge institusi, header, switcher Admin, maupun portal siswa/tutor), ketiga hurufnya **WAJIB** menggunakan penyusunan warna tri-warna resmi berikut:
+     - Huruf **`C`** pertama: **Merah (`#FF0000` / `var(--grade-e)`)**
+     - Huruf **`E`** tengah: **Kuning Sistem (`#FFFF00` / `var(--grade-c)`)**
+     - Huruf **`C`** terakhir: **Cyan (`#38BDF8` / `var(--primary-tactical)`)**
+   - Gunakan helper terpusat (misal `renderCecWordmarkHtml()`) agar konsisten di seluruh modul.
+2. **CEC Dark Theme (Black & System Yellow — `[data-institution="CEC"]`):**
+   - Halaman dan sesi milik **CEC** menggunakan **Dark Mode** dengan latar **Hitam (`#000000` / `#0B0B0B` / `#121212`)** menggantikan Navy, teks putih, serta mengganti aksen Cyan (`#38BDF8`) pada kontrol/tombol/border menjadi **Kuning Sistem (`#FFFF00` / `var(--grade-c)`)**.
+   - **Kontras Mutlak Kuning-Hitam (Black Text on Yellow Background)**: Di seluruh tema dan komponen (tombol aktif, tab aktif, pill, badge Grade C, maupun badge Rank #1), setiap elemen yang menggunakan latar belakang kuning (`#FFFF00` / `var(--grade-c)`) **WAJIB** menggunakan teks berwarna **Hitam (`#000000`)**.
+3. **TOP Light Theme (White & Navy — `[data-institution="TOP"]`):**
+   - Halaman dan sesi milik **TOP (`Top English Class`)** menggunakan **Light Mode** dengan latar **Putih (`#FFFFFF` / `#F1F5F9`)**, teks gelap (`#0F172A`), dan aksen/chrome **Navy (`#131C31`)**.
+
 ---
 
 ## Bab 4: Arsitektur Tabel, Grid & Master Edit Mode

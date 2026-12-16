@@ -81,6 +81,7 @@
     "test": "node scripts/test_smart.mjs",
     "verify:all": "node scripts/run_all_tests_parallel.mjs && node scripts/check_versions.mjs && node scripts/test_storytelling_monologue_guards.mjs",
     "serve": "serve . -p 5500",
+    "live:all": "node scripts/open_live_views.mjs",
     "build": "node scripts/build_admin_css.mjs && echo 'Static deploy ready'"
   },
   "devDependencies": {

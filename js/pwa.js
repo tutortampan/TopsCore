@@ -3,15 +3,32 @@
 import { detectBrowserCompatibility } from './speech.js?v=20261209_v308';
 
 let deferredInstallPrompt = null;
+let _pwaInitialized = false;
+
+// Capture beforeinstallprompt immediately at module load so late initPWA() calls (e.g. desk.html) never miss it
+if (typeof window !== 'undefined') {
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredInstallPrompt = e;
+    console.log('[PWA] beforeinstallprompt captured.');
+    if (_pwaInitialized) {
+      const dismissKey = getPwaDismissKey();
+      if (sessionStorage.getItem(dismissKey) !== '1') {
+        renderInstallBanner();
+      }
+    }
+  });
+}
 
 // ─── DEPLOY VERSION: Keep in sync with BUILD_DATE in sw.js ───────────────────
 // Update this string every deploy so browsers re-fetch the latest sw.js.
-const SW_VERSION = '20261216_v340';
+const SW_VERSION = '20261216_v358';
 
 export function initPWA() {
+  _pwaInitialized = true;
   // 1. Register Service Worker with safe update detection
   if ('serviceWorker' in navigator) {
-    window.addEventListener('load', () => {
+    const registerSw = () => {
       navigator.serviceWorker.register(`sw.js?v=${SW_VERSION}`)
         .then(reg => {
           reg.update();
@@ -37,7 +54,12 @@ export function initPWA() {
         .catch(err => {
           console.warn('[PWA] ServiceWorker registration failed:', err);
         });
-    });
+    };
+    if (document.readyState === 'complete') {
+      registerSw();
+    } else {
+      window.addEventListener('load', registerSw);
+    }
 
     // Seamless auto-reload on version controller change (with Exam Protection)
     let isRefreshing = false;
@@ -74,20 +96,13 @@ export function initPWA() {
     return;
   }
 
-  // 3. Handle beforeinstallprompt event (Chromium / Android)
-  window.addEventListener('beforeinstallprompt', (e) => {
-    e.preventDefault();
-    deferredInstallPrompt = e;
-    console.log('[PWA] beforeinstallprompt captured.');
-
-    // Only show if user hasn't dismissed it in current session
+  // 3. If beforeinstallprompt was already captured before initPWA(), show banner now
+  if (deferredInstallPrompt) {
     const dismissKey = getPwaDismissKey();
-    if (sessionStorage.getItem(dismissKey) === '1') {
-      return;
+    if (sessionStorage.getItem(dismissKey) !== '1') {
+      renderInstallBanner();
     }
-
-    renderInstallBanner();
-  });
+  }
 
   // 3. Handle appinstalled event
   window.addEventListener('appinstalled', () => {
@@ -98,15 +113,37 @@ export function initPWA() {
 }
 
 function isTutorDeskPage() {
-  return typeof window !== 'undefined' && window.location.pathname.includes('desk.html');
+  return typeof window !== 'undefined' && (window.location.pathname.includes('desk.html') || window.location.pathname.includes('cec-desk') || window.location.pathname.includes('top-desk'));
+}
+
+function isTutorRoomPage() {
+  return typeof window !== 'undefined' && window.location.pathname.includes('room.html');
 }
 
 function getPwaAppLabel() {
-  return isTutorDeskPage() ? 'Tutor Desk' : 'TopsCore App';
+  if (typeof window !== 'undefined') {
+    const p = window.location.pathname;
+    if (p.includes('cec-desk')) return 'CEC-Desk';
+    if (p.includes('top-desk')) return 'TOP-Desk';
+    if (p.includes('cec-gate')) return 'CEC-Lobby';
+    if (p.includes('top-gate')) return 'TOP-Lobby';
+  }
+  if (isTutorDeskPage()) return 'Tutor Desk';
+  if (isTutorRoomPage()) return "Tutor's Room";
+  return 'TopsCore App';
 }
 
 function getPwaDismissKey() {
-  return isTutorDeskPage() ? 'topscore_tutor_pwa_dismissed' : 'topscore_pwa_dismissed';
+  if (typeof window !== 'undefined') {
+    const p = window.location.pathname;
+    if (p.includes('cec-desk')) return 'topscore_cec_desk_pwa_dismissed';
+    if (p.includes('top-desk')) return 'topscore_top_desk_pwa_dismissed';
+    if (p.includes('cec-gate')) return 'topscore_cec_lobby_pwa_dismissed';
+    if (p.includes('top-gate')) return 'topscore_top_lobby_pwa_dismissed';
+  }
+  if (isTutorDeskPage()) return 'topscore_tutor_pwa_dismissed';
+  if (isTutorRoomPage()) return 'topscore_room_pwa_dismissed';
+  return 'topscore_pwa_dismissed';
 }
 
 function mountTopGateBanner(banner) {

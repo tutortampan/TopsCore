@@ -12,10 +12,11 @@
  */
 
 import { getSupabase } from './supabase.js';
-import { calcAge } from './app.js?v=20261106_v160';
+import { calcAge, applyInstitutionTheme } from './app.js?v=20261106_v160';
+import { getTutorSession, setTutorSession, clearTutorSession } from './session.js?v=20261106_v160';
 import { detectClassDiscipline, calculateGrade, resolveDynamicTier, resolveExamSlotFromTest, isManualEvaluationClass } from './grading.js';
 import { upsertEnglishAreaRow, fetchEnglishAreaLedger, computeRowTotals, subscribeEnglishAreaSync } from './english-area-store.js?v=20261202_v7';
-import { renderSmartStudentName, autoFitStudentNames, getNicknameCandidateWords, updateStudentNickname, cleanStudentName, setTestSessionStatus } from './api.js';
+import { renderSmartStudentName, autoFitStudentNames, getNicknameCandidateWords, updateStudentNickname, cleanStudentName, setTestSessionStatus, openTestSession, closeTestSession } from './api.js';
 import { getSvgIcon } from './svg-icons.js?v=20261124_01';
 import { initPWA } from './pwa.js?v=20261129_v262';
 import { syncToSheets, normalizeAcademicSubjectCode, upsertAcademicAssessmentToSupabase, deleteAcademicAssessmentFromSupabase } from './sheets-sync.js';
@@ -36,6 +37,7 @@ const FACULTY_REGISTRY = {
       nickname: 'Mr. Top',
       gender: 'male',
       birth_date: '1987-11-07',
+      religion: 'Islam',
       address: 'Jl. Brawijaya No. 12, Pare, Kediri',
       specialty: 'Lead Academic Director & Speaking Specialist'
     },
@@ -45,6 +47,7 @@ const FACULTY_REGISTRY = {
       nickname: 'Mr. Amrul',
       gender: 'male',
       birth_date: '1997-08-18',
+      religion: 'Islam',
       address: 'Jl. Dahlia No. 8, Pare, Kediri',
       specialty: 'Senior Grammar & Basic English Tutor'
     },
@@ -54,6 +57,7 @@ const FACULTY_REGISTRY = {
       nickname: 'Miss Elysa',
       gender: 'female',
       birth_date: '2002-01-22',
+      religion: 'Islam',
       address: 'Mataram, Lombok Barat',
       specialty: 'Vocabulary & Monologue Specialist'
     },
@@ -63,6 +67,7 @@ const FACULTY_REGISTRY = {
       nickname: 'Miss Nizan',
       gender: 'female',
       birth_date: '2001-06-05',
+      religion: 'Islam',
       address: 'Pare, Kediri, Jawa Timur',
       specialty: 'Pronunciation & Phonetics Instructor'
     },
@@ -72,6 +77,7 @@ const FACULTY_REGISTRY = {
       nickname: 'Miss Cita',
       gender: 'female',
       birth_date: '2003-09-12',
+      religion: 'Islam',
       address: 'Mataram, Lombok Barat',
       specialty: 'Interactive Speaking & Dialogue Coach'
     },
@@ -81,6 +87,7 @@ const FACULTY_REGISTRY = {
       nickname: 'Miss Amelia',
       gender: 'female',
       birth_date: '2002-03-30',
+      religion: 'Islam',
       address: 'Senggigi, Lombok Barat',
       specialty: 'Storytelling & Speech Evaluation Specialist'
     }
@@ -92,6 +99,7 @@ const FACULTY_REGISTRY = {
       nickname: 'Mr. Top',
       gender: 'male',
       birth_date: '1987-11-07',
+      religion: 'Islam',
       address: 'Jl. Brawijaya No. 12, Pare, Kediri',
       specialty: 'Corporate Training & Hospitality Director'
     },
@@ -101,6 +109,7 @@ const FACULTY_REGISTRY = {
       nickname: 'Miss Siti',
       gender: 'female',
       birth_date: '2004-02-25',
+      religion: 'Islam',
       address: 'Mataram, Lombok Barat',
       specialty: 'Hospitality & Tourism English Lead'
     }
@@ -761,6 +770,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     startRealtimeClock();
     initSwipeGestures();
     await loadMasterData();
+    initTutorLoginGate();
     await applyTenantView();
     await checkRestorableSession();
     initRealtimeSync();
@@ -774,6 +784,28 @@ document.addEventListener('DOMContentLoaded', async () => {
 
 // Instant Cross-Tab & Realtime Sync Engine (Zero Latency, Zero Delay)
 const _deckSyncChannel = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('topscore_deck_sync') : null;
+const _examSessionSyncChannel = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('topscore_exam_session_sync') : null;
+
+function broadcastExamSessionSync(payload = {}) {
+  try {
+    if (_examSessionSyncChannel) {
+      _examSessionSyncChannel.postMessage({ ...payload, source: 'desk', ts: Date.now() });
+    }
+  } catch (_) {}
+}
+
+if (_examSessionSyncChannel) {
+  _examSessionSyncChannel.onmessage = (ev) => {
+    const msg = ev?.data;
+    if (!msg || msg.source === 'desk') return;
+    const panel = document.getElementById('tutor-exam-session-panel');
+    if (panel && !panel.classList.contains('hidden') && typeof _selectedClass !== 'undefined' && _selectedClass) {
+      if (typeof window.__refreshOpenDeskExamPanel === 'function') {
+        window.__refreshOpenDeskExamPanel();
+      }
+    }
+  };
+}
 
 let _isSyncing = false;
 let _lastTutorSyncAt = 0;
@@ -827,14 +859,232 @@ function initRealtimeSync() {
  * 1. Initialize Tenant Context (from URL parameter or Local Storage)
  */
 function initTenantContext() {
-  const params = new URLSearchParams(window.location.search);
-  const tenantParam = params.get('tenant') || params.get('institution');
-  if (tenantParam && (tenantParam.toUpperCase() === 'CEC' || tenantParam.toUpperCase() === 'TOP')) {
-    _currentTenant = tenantParam.toUpperCase();
+  if (typeof window !== 'undefined' && (window.__FORCED_TUTOR_INSTITUTION === 'CEC' || window.__FORCED_TUTOR_INSTITUTION === 'TOP')) {
+    _currentTenant = window.__FORCED_TUTOR_INSTITUTION;
   } else {
-    _currentTenant = 'CEC';
+    const params = new URLSearchParams(window.location.search);
+    const tenantParam = params.get('tenant') || params.get('institution');
+    if (tenantParam && (tenantParam.toUpperCase() === 'CEC' || tenantParam.toUpperCase() === 'TOP')) {
+      _currentTenant = tenantParam.toUpperCase();
+    } else {
+      _currentTenant = 'CEC';
+    }
   }
+  applyInstitutionTheme(_currentTenant);
 }
+
+function initTutorLoginGate() {
+  const gateEl = document.getElementById('tutor-login-gate');
+  if (!gateEl) return;
+
+  const existing = getTutorSession(_currentTenant);
+  if (existing && existing.tutor_id) {
+    _activeTutorId = existing.tutor_id;
+    gateEl.classList.add('hidden');
+    gateEl.style.display = 'none';
+    return;
+  }
+
+  let storedPhotos = {};
+  try { storedPhotos = JSON.parse(localStorage.getItem('topscore_tutor_photos') || '{}'); } catch (_) {}
+  try {
+    const cachedRegRaw = localStorage.getItem('topscore_faculty_registry');
+    if (cachedRegRaw) {
+      const cachedReg = JSON.parse(cachedRegRaw);
+      ['CEC', 'TOP'].forEach(k => {
+        if (Array.isArray(cachedReg?.[k]) && Array.isArray(FACULTY_REGISTRY[k])) {
+          cachedReg[k].forEach(ct => {
+            const match = FACULTY_REGISTRY[k].find(ft => ft.id === ct.id || ft.full_name === ct.full_name);
+            if (match) {
+              if (ct.avatar_url) match.avatar_url = ct.avatar_url;
+              if (ct.photo_url) match.photo_url = ct.photo_url;
+              if (ct.religion) match.religion = ct.religion;
+            }
+          });
+        }
+      });
+    }
+  } catch (_) {}
+
+  const tutors = (FACULTY_REGISTRY[_currentTenant] && FACULTY_REGISTRY[_currentTenant].length > 0)
+    ? FACULTY_REGISTRY[_currentTenant]
+    : FACULTY_REGISTRY.CEC;
+  const sel = document.getElementById('tutor-login-select');
+  const avatarEl = document.getElementById('tutor-login-avatar');
+  const nameEl = document.getElementById('tutor-login-fullname');
+  const nickEl = document.getElementById('tutor-login-nickname');
+  const specEl = document.getElementById('tutor-login-specialty');
+  const sexEl = document.getElementById('tutor-login-sex');
+  const dobEl = document.getElementById('tutor-login-dob');
+  const ageEl = document.getElementById('tutor-login-age');
+  const relEl = document.getElementById('tutor-login-rel');
+  const adrEl = document.getElementById('tutor-login-adr');
+  const submitBtn = document.getElementById('btn-tutor-login-submit');
+  const pinInputs = [0, 1, 2, 3].map(i => document.getElementById(`tutor-pin-${i}`)).filter(Boolean);
+
+  if (sel) {
+    sel.innerHTML = tutors.map(t => `<option value="${t.id}">${t.full_name} (${t.nickname || t.full_name})</option>`).join('');
+  }
+
+  const formatTutorDob = (raw) => {
+    if (!raw) return '—';
+    const d = new Date(raw);
+    if (Number.isNaN(d.getTime())) return String(raw);
+    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    return `${String(d.getDate()).padStart(2, '0')} ${months[d.getMonth()]} ${d.getFullYear()}`;
+  };
+
+  const formatTutorAge = (raw) => {
+    if (!raw) return '—';
+    const d = new Date(raw);
+    if (Number.isNaN(d.getTime())) return '—';
+    const today = new Date();
+    let age = today.getFullYear() - d.getFullYear();
+    const m = today.getMonth() - d.getMonth();
+    if (m < 0 || (m === 0 && today.getDate() < d.getDate())) age--;
+    return (age >= 0 && age <= 120) ? `${age} Years Old` : '—';
+  };
+
+  const updatePreview = () => {
+    const chosen = tutors.find(t => t.id === sel?.value) || tutors[0];
+    if (!chosen) return;
+    if (avatarEl) {
+      const resolvedPhoto = chosen.avatar_url || chosen.photo_url || storedPhotos[chosen.id] || '';
+      avatarEl.src = resolvedPhoto || 'icons/tutor-icon-192.png';
+      avatarEl.onerror = () => { avatarEl.src = 'icons/tutor-icon-192.png'; };
+    }
+    if (nameEl) nameEl.textContent = chosen.full_name || 'Tutor';
+    if (nickEl) nickEl.textContent = chosen.nickname || '';
+    if (specEl) specEl.textContent = chosen.specialty || '';
+    if (sexEl) {
+      const g = String(chosen.gender || '').trim().toLowerCase();
+      sexEl.textContent = g === 'male' ? 'Male' : (g === 'female' ? 'Female' : '—');
+    }
+    if (dobEl) dobEl.textContent = formatTutorDob(chosen.birth_date);
+    if (ageEl) ageEl.textContent = formatTutorAge(chosen.birth_date);
+    if (relEl) relEl.textContent = chosen.religion ? String(chosen.religion) : '—';
+    if (adrEl) adrEl.textContent = chosen.address ? String(chosen.address) : '—';
+  };
+
+  sel?.addEventListener('change', updatePreview);
+  updatePreview();
+
+  // Background hydration from deck_faculty_registry if any tutor lacks a cached photo
+  if (tutors.some(t => !t.avatar_url && !t.photo_url && !storedPhotos[t.id])) {
+    getSupabase().then(sb => {
+      if (!sb) return;
+      sb.from('site_settings')
+        .select('key, value')
+        .eq('key', 'deck_faculty_registry')
+        .maybeSingle()
+        .then(({ data }) => {
+          if (!data?.value) return;
+          const parsed = typeof data.value === 'string' ? JSON.parse(data.value) : data.value;
+          ['CEC', 'TOP'].forEach(k => {
+            if (Array.isArray(parsed?.[k]) && Array.isArray(FACULTY_REGISTRY[k])) {
+              parsed[k].forEach(ct => {
+                const match = FACULTY_REGISTRY[k].find(ft => ft.id === ct.id || ft.full_name === ct.full_name);
+                if (match) {
+                  if (ct.avatar_url) match.avatar_url = ct.avatar_url;
+                  if (ct.photo_url) match.photo_url = ct.photo_url;
+                  if (ct.religion) match.religion = ct.religion;
+                }
+              });
+            }
+          });
+          try { localStorage.setItem('topscore_faculty_registry', JSON.stringify(FACULTY_REGISTRY)); } catch (_) {}
+          updatePreview();
+        }).catch(() => {});
+    }).catch(() => {});
+  }
+
+  const tryLogin = () => {
+    const chosen = tutors.find(t => t.id === sel?.value) || tutors[0];
+    if (!chosen) return;
+    const enteredPin = pinInputs.map(p => (p.value || '').trim()).join('');
+    const expectedPin = String(chosen.pin || '0000');
+    if (enteredPin.length < 4 || enteredPin !== expectedPin) {
+      showTutorToast('Invalid Tutor PIN. Please try again.', 'alert-triangle', 'error', 2500);
+      pinInputs.forEach(p => { p.value = ''; });
+      pinInputs[0]?.focus();
+      return;
+    }
+    setTutorSession({
+      tutor_id: chosen.id,
+      full_name: chosen.full_name,
+      nickname: chosen.nickname || chosen.full_name,
+      photo_url: chosen.photo_url || null,
+      specialty: chosen.specialty || '',
+      institution: _currentTenant
+    });
+    _activeTutorId = chosen.id;
+    gateEl.classList.add('hidden');
+    gateEl.style.display = 'none';
+    if (typeof updateTutorProfileCard === 'function') updateTutorProfileCard();
+    showTutorToast(`Welcome, ${chosen.nickname || chosen.full_name}!`, 'check-circle', 'success', 2000);
+  };
+
+  const pushTutorPinDigit = (digit) => {
+    const emptyIdx = pinInputs.findIndex(p => !p.value);
+    if (emptyIdx === -1) return;
+    pinInputs[emptyIdx].value = digit;
+    if (pinInputs.every(p => p.value.length === 1)) tryLogin();
+  };
+
+  const popTutorPinDigit = () => {
+    for (let i = pinInputs.length - 1; i >= 0; i--) {
+      if (pinInputs[i].value) {
+        pinInputs[i].value = '';
+        break;
+      }
+    }
+  };
+
+  const clearTutorPinDigits = () => {
+    pinInputs.forEach(p => { p.value = ''; });
+  };
+
+  const keypadEl = document.getElementById('tutor-pin-keypad');
+  if (keypadEl && !keypadEl.dataset.bound) {
+    keypadEl.dataset.bound = '1';
+    keypadEl.addEventListener('click', (e) => {
+      const btn = e.target.closest('.tutor-pin-key-btn');
+      if (!btn) return;
+      const key = btn.dataset.key;
+      if (key === 'clear') clearTutorPinDigits();
+      else if (key === 'back') popTutorPinDigit();
+      else if (/^\d$/.test(key)) pushTutorPinDigit(key);
+    });
+  }
+
+  pinInputs.forEach((inp, idx) => {
+    inp.addEventListener('input', () => {
+      inp.value = inp.value.replace(/\D/g, '').slice(0, 1);
+      if (inp.value && idx < pinInputs.length - 1) pinInputs[idx + 1].focus();
+      if (pinInputs.every(p => p.value.length === 1)) tryLogin();
+    });
+    inp.addEventListener('keydown', (e) => {
+      if (/^\d$/.test(e.key)) {
+        e.preventDefault();
+        pushTutorPinDigit(e.key);
+      } else if (e.key === 'Backspace') {
+        e.preventDefault();
+        popTutorPinDigit();
+      } else if (e.key === 'Enter') {
+        tryLogin();
+      }
+    });
+  });
+
+  submitBtn?.addEventListener('click', tryLogin);
+  gateEl.classList.remove('hidden');
+  gateEl.style.display = 'flex';
+}
+
+window.logoutTutorDesk = () => {
+  clearTutorSession();
+  window.location.reload();
+};
 
 /**
  * 2. Setup DOM Event Listeners
@@ -1087,6 +1337,9 @@ function updateTutorCard(tutorOrCode = 'VOCABULARY') {
   const imgEl = document.getElementById('tutor-avatar-img');
   const demoNameEl = document.getElementById('tutor-demographics-name');
   const dobAgeValEl = document.getElementById('tutor-demographics-dob-age');
+  const dobValEl = document.getElementById('tutor-demographics-dob');
+  const ageValEl = document.getElementById('tutor-demographics-age');
+  const relValEl = document.getElementById('tutor-demographics-religion');
   const addressValEl = document.getElementById('tutor-demographics-address');
 
   // 1. Gender-Themed Title Area Banner (Lime for Male, Pink for Female)
@@ -1094,17 +1347,47 @@ function updateTutorCard(tutorOrCode = 'VOCABULARY') {
   if (bannerEl) {
     bannerEl.className = `tutor-card-banner ${isMale ? 'gender-male' : 'gender-female'}`;
   }
-  // Nickname on Banner (e.g. "Mr. Top", "Miss Elysa")
+  // Full Name on Banner (Uniform Person Card SSOT)
   if (nameEl) {
-    nameEl.textContent = tutor.nickname || tutor.full_name;
+    nameEl.textContent = tutor.full_name || tutor.nickname;
   }
 
-  // 2. Metadata Rows with Colon Alignment: Name, DoB/AGE, Address
+  // 2. Metadata Rows: DoB -> Age -> Rel -> Adr
   if (demoNameEl) {
     demoNameEl.textContent = cleanHonorific(tutor.full_name);
   }
   if (dobAgeValEl) {
     dobAgeValEl.textContent = formatDobAge(tutor.birth_date);
+  }
+  if (dobValEl) {
+    if (tutor.birth_date) {
+      const d = new Date(tutor.birth_date);
+      const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+      dobValEl.textContent = !Number.isNaN(d.getTime())
+        ? `${String(d.getDate()).padStart(2, '0')} ${months[d.getMonth()]} ${d.getFullYear()}`
+        : String(tutor.birth_date);
+    } else {
+      dobValEl.textContent = '—';
+    }
+  }
+  if (ageValEl) {
+    if (tutor.birth_date) {
+      const d = new Date(tutor.birth_date);
+      if (!Number.isNaN(d.getTime())) {
+        const today = new Date();
+        let age = today.getFullYear() - d.getFullYear();
+        const m = today.getMonth() - d.getMonth();
+        if (m < 0 || (m === 0 && today.getDate() < d.getDate())) age--;
+        ageValEl.textContent = (age >= 0 && age <= 120) ? `${age} Years Old` : '—';
+      } else {
+        ageValEl.textContent = '—';
+      }
+    } else {
+      ageValEl.textContent = '—';
+    }
+  }
+  if (relValEl) {
+    relValEl.textContent = tutor.religion || 'Islam';
   }
   if (addressValEl) {
     addressValEl.textContent = tutor.address || 'Pare, Kediri';
@@ -4868,8 +5151,25 @@ if (typeof document !== 'undefined') {
     if (_feMediaRecorder && _feMediaRecorder.state !== 'inactive') {
       try { _feMediaRecorder.stop(); } catch (_) {}
     }
+    setFinalExamActivePresence(null, 'IDLE');
     getPanel()?.classList.add('hidden');
     getLauncher()?.classList.remove('hidden');
+  }
+
+  async function setFinalExamActivePresence(studentObj, status = 'IDLE', cls = null) {
+    try {
+      const sb = await getSupabase();
+      if (!sb) return;
+      const val = JSON.stringify({
+        student_id: status === 'RECORDING' ? (studentObj?.id || null) : null,
+        student_name: status === 'RECORDING' ? (studentObj?.name || '') : '',
+        class_id: cls?.id || _selectedClass?.id || null,
+        status: status === 'RECORDING' ? 'RECORDING' : 'IDLE',
+        updated_at: new Date().toISOString()
+      });
+      await sb.from('site_settings').upsert({ key: 'final_exam_active_session', value: val }, { onConflict: 'key' });
+      broadcastExamSessionSync({ type: 'FINAL_EXAM_UPDATED', studentId: studentObj?.id || null, status });
+    } catch (_) {}
   }
 
   async function renderCbtExamCards(cls) {
@@ -4884,13 +5184,21 @@ if (typeof document !== 'undefined') {
     let tests = (typeof _tests !== 'undefined' && Array.isArray(_tests) && cls?.id)
       ? _tests.filter(t => t.class_id === cls.id)
       : [];
-    if (!tests.length && cls?.id) {
-      body.innerHTML = '<div style="padding:20px;text-align:center;color:#94a3b8;font-size:12px;">Loading exam sessions...</div>';
+    if (cls?.id) {
+      if (!tests.length) {
+        body.innerHTML = '<div style="padding:20px;text-align:center;color:#94a3b8;font-size:12px;">Loading exam sessions...</div>';
+      }
       try {
         const sb = await getSupabase();
         if (sb && cls?.id) {
-          const { data } = await sb.from('tests').select('id, title, shell_code, status, test_type, test_subtype, category, display_order, total_questions, duration_minutes, payload').eq('class_id', cls.id);
-          tests = data || [];
+          const { data } = await sb.from('tests').select('id, class_id, title, shell_code, status, test_type, test_subtype, category, display_order, total_questions, duration_minutes, working_duration_minutes, answer_type, payload').eq('class_id', cls.id);
+          if (Array.isArray(data) && data.length > 0) {
+            tests = data;
+            if (typeof _tests !== 'undefined' && Array.isArray(_tests)) {
+              const byId = new Map(data.map(d => [d.id, d]));
+              _tests = _tests.filter(t => !byId.has(t.id)).concat(data);
+            }
+          }
         }
       } catch (_) {}
     }
@@ -4928,7 +5236,7 @@ if (typeof document !== 'undefined') {
       const isSessActive = (s) => s && (s.status === 'UNLOCKED' || s.status === 'REMEDIAL') && (!s.auto_close_at || new Date(s.auto_close_at).getTime() > nowMs);
       const isNormalLive = isSessActive(normSess) && normSess.status === 'UNLOCKED';
       const isRemedialLive = isSessActive(remSess) && remSess.status === 'REMEDIAL';
-      const isLive = isNormalLive || isRemedialLive || String(match?.status || '').toUpperCase() === 'PUBLISHED' && (normSess?.status === 'UNLOCKED' || remSess?.status === 'REMEDIAL');
+      const isLive = isNormalLive || isRemedialLive;
       const activeSess = isNormalLive ? normSess : (isRemedialLive ? remSess : null);
       const remainingMinutes = activeSess?.auto_close_at
         ? Math.max(0, Math.ceil((new Date(activeSess.auto_close_at).getTime() - nowMs) / 60000))
@@ -5020,48 +5328,79 @@ if (typeof document !== 'undefined') {
     };
 
     body.querySelectorAll('.btn-desk-open-session').forEach(btn => {
-      btn.addEventListener('click', () => {
+      btn.addEventListener('click', async () => {
         const testId = btn.dataset.testId;
+        if (!testId) {
+          showTutorToast('Exam test not yet created in Admin.', 'alert-triangle', 'warning', 2500);
+          return;
+        }
         const mode = btn.dataset.mode === 'remedial' ? 'remedial' : 'normal';
-        const now = new Date();
-        updateSessionPayload(testId, (p, tObj) => {
-          const dur = Number(tObj.duration_minutes || p.duration_minutes || 30);
-          const closeAt = new Date(now.getTime() + dur * 60000).toISOString();
-          const sessObj = {
-            status: mode === 'remedial' ? 'REMEDIAL' : 'UNLOCKED',
-            unlocked_at: now.toISOString(),
-            auto_close_at: closeAt,
-            duration_minutes: dur,
-            allowed_student_ids: Array.isArray(_students) ? _students.map(s => s.id) : []
-          };
-          if (mode === 'remedial') p.remedial_session = sessObj;
-          else p.test_session = sessObj;
-          return 'PUBLISHED';
-        }, `${mode === 'remedial' ? 'Remedial' : 'Normal'} session opened.`);
+        const tObj = tests.find(t => t.id === testId) || {};
+        const dur = Number(tObj.working_duration_minutes || tObj.duration_minutes || tObj.payload?.duration_minutes || 30);
+        const batchId = (typeof _selectedBatchId !== 'undefined' && _selectedBatchId)
+          ? _selectedBatchId
+          : (Array.isArray(_students) && _students[0]?.batch_id) || null;
+        const allowedIds = Array.isArray(_students) ? _students.map(s => s.id) : [];
+        try {
+          await openTestSession({
+            testId,
+            batchId,
+            allocatedMinutes: mode === 'remedial' ? 1440 : dur,
+            allowedStudentIds: allowedIds,
+            isRemedial: mode === 'remedial',
+            sessionStatus: mode === 'remedial' ? 'REMEDIAL' : 'UNLOCKED',
+            strictRemedial: mode === 'remedial',
+            remedialStudentIds: mode === 'remedial' ? allowedIds : []
+          });
+          broadcastExamSessionSync({ type: 'CBT_SESSION_UPDATED', classId: cls?.id, testId });
+          showTutorToast(`${mode === 'remedial' ? 'Remedial' : 'Normal'} session opened.`, 'check-circle', 'success', 2000);
+          renderCbtExamCards(cls);
+        } catch (err) {
+          showTutorToast('Failed: ' + (err?.message || err), 'alert-triangle', 'error', 3000);
+        }
       });
     });
 
     body.querySelectorAll('.btn-desk-add-time').forEach(btn => {
       btn.addEventListener('click', () => {
-        updateSessionPayload(btn.dataset.testId, (p) => {
+        const testId = btn.dataset.testId;
+        updateSessionPayload(testId, (p, tObj) => {
           const s = p.test_session?.status === 'UNLOCKED' ? p.test_session : p.remedial_session;
           if (s) {
             const baseMs = s.auto_close_at ? Math.max(Date.now(), new Date(s.auto_close_at).getTime()) : Date.now();
-            s.auto_close_at = new Date(baseMs + 10 * 60000).toISOString();
-            s.duration_minutes = (Number(s.duration_minutes) || 30) + 10;
+            const newCloseIso = new Date(baseMs + 10 * 60000).toISOString();
+            s.auto_close_at = newCloseIso;
+            s.allocated_minutes = (Number(s.allocated_minutes || s.duration_minutes) || 30) + 10;
+            s.duration_minutes = s.allocated_minutes;
+            tObj.availability_end = newCloseIso;
+            tObj.working_duration_minutes = s.allocated_minutes;
+            getSupabase().then(sb => {
+              if (!sb) return;
+              sb.from('attempts')
+                .update({ expires_at: newCloseIso, updated_at: new Date().toISOString() })
+                .eq('test_id', testId)
+                .eq('status', 'in_progress')
+                .then(() => {}).catch(() => {});
+            }).catch(() => {});
           }
-          return 'PUBLISHED';
+          broadcastExamSessionSync({ type: 'CBT_SESSION_UPDATED', classId: cls?.id, testId });
+          return tObj.status || 'published';
         }, '+10 minutes added.');
       });
     });
 
     body.querySelectorAll('.btn-desk-close-session').forEach(btn => {
-      btn.addEventListener('click', () => {
-        updateSessionPayload(btn.dataset.testId, (p) => {
-          if (p.test_session) p.test_session.status = 'LOCKED';
-          if (p.remedial_session) p.remedial_session.status = 'LOCKED';
-          return 'PUBLISHED';
-        }, 'Exam session closed.');
+      btn.addEventListener('click', async () => {
+        const testId = btn.dataset.testId;
+        if (!testId) return;
+        try {
+          await closeTestSession(testId);
+          broadcastExamSessionSync({ type: 'CBT_SESSION_UPDATED', classId: cls?.id, testId });
+          showTutorToast('Exam session closed.', 'check-circle', 'success', 2000);
+          renderCbtExamCards(cls);
+        } catch (err) {
+          showTutorToast('Failed: ' + (err?.message || err), 'alert-triangle', 'error', 3000);
+        }
       });
     });
   }
@@ -5104,8 +5443,24 @@ if (typeof document !== 'undefined') {
         if (markedPresentIds.size > 0) {
           students = students.filter(s => markedPresentIds.has(s.id));
         }
-        const { data: feRows } = await sb.from('student_final_examinations').select('student_id, tutor_fluency, tutor_pronunciation, tutor_grammar, tutor_comprehension, tutor_total, notes');
+        const [{ data: feRows }, { data: activeSetting }] = await Promise.all([
+          sb.from('student_final_examinations').select('student_id, tutor_fluency, tutor_pronunciation, tutor_grammar, tutor_comprehension, tutor_total, notes'),
+          sb.from('site_settings').select('key, value').eq('key', 'final_exam_active_session').maybeSingle()
+        ]);
         (feRows || []).forEach(r => { feMap[r.student_id] = r; });
+        try {
+          if (activeSetting?.value) {
+            const parsed = JSON.parse(activeSetting.value);
+            const ageMs = parsed?.updated_at ? (Date.now() - new Date(activeSetting.updated_at || parsed.updated_at).getTime()) : 0;
+            if (parsed?.status === 'RECORDING' && parsed?.student_id && ageMs < 60 * 60 * 1000) {
+              window.__feActiveRecording = parsed;
+            } else {
+              window.__feActiveRecording = null;
+            }
+          } else {
+            window.__feActiveRecording = null;
+          }
+        } catch (_) { window.__feActiveRecording = null; }
       }
     } catch (_) {}
 
@@ -5152,9 +5507,12 @@ if (typeof document !== 'undefined') {
               const lxClr = lx !== '—' ? getFePillarColor(lx) : '#64748b';
               const prClr = pr !== '—' ? getFePillarColor(pr) : '#64748b';
               const totClr = tot !== '—' ? getFeTotalBadge(tot).color : '#64748b';
-              const statusDot = hasScore
-                ? (fe?.notes ? '<span title="Score & Notes complete" style="display:inline-block;width:6px;height:6px;border-radius:50%;background:#00c000;margin-right:5px;vertical-align:middle;"></span>' : '<span title="Score saved (no notes)" style="display:inline-block;width:6px;height:6px;border-radius:50%;background:#ff8c00;margin-right:5px;vertical-align:middle;"></span>')
-                : '';
+              const isRecActive = window.__feActiveRecording?.status === 'RECORDING' && window.__feActiveRecording?.student_id === st.id;
+              const statusDot = isRecActive
+                ? '<span title="Recording in progress" style="display:inline-block;padding:1px 5px;border-radius:4px;background:rgba(239,68,68,0.22);border:1px solid #ef4444;color:#fca5a5;font-size:9px;font-weight:800;margin-right:5px;vertical-align:middle;">● REC</span>'
+                : (hasScore
+                  ? (fe?.notes ? '<span title="Score & Notes complete" style="display:inline-block;width:6px;height:6px;border-radius:50%;background:#00c000;margin-right:5px;vertical-align:middle;"></span>' : '<span title="Score saved (no notes)" style="display:inline-block;width:6px;height:6px;border-radius:50%;background:#ff8c00;margin-right:5px;vertical-align:middle;"></span>')
+                  : '');
               const avatar = st.photo_url || DEFAULT_AVATAR_SVG;
               return `
                 <tr class="fe-table-row" data-student-id="${st.id}" style="cursor:pointer;height:40px;">
@@ -5391,6 +5749,7 @@ if (typeof document !== 'undefined') {
       if (reportText) upsertPayload.notes = reportText;
       const { error } = await sb.from('student_final_examinations').upsert(upsertPayload, { onConflict: 'student_id' });
       if (error) throw error;
+      await setFinalExamActivePresence(st, 'IDLE', cls);
     }
 
     async function analyzeFinalExamBlob() {
@@ -5590,6 +5949,7 @@ if (typeof document !== 'undefined') {
         _feMediaRecorder.onstop = () => {
           if (_feTimerId) { clearInterval(_feTimerId); _feTimerId = null; }
           releaseWakeLock();
+          setFinalExamActivePresence(st, 'IDLE', cls);
           recBtn.classList.remove('recording');
           recBtn.innerHTML = '●<br>REC';
           stream.getTracks().forEach(t => t.stop());
@@ -5601,6 +5961,7 @@ if (typeof document !== 'undefined') {
         };
         await acquireWakeLock();
         _feMediaRecorder.start(10000); // 10s chunks, supports up to 60+ min safely
+        setFinalExamActivePresence(st, 'RECORDING', cls);
         recBtn.classList.add('recording');
         recBtn.innerHTML = '⏹<br>STOP';
         _feTimerId = setInterval(() => {
@@ -5709,6 +6070,11 @@ if (typeof document !== 'undefined') {
     }
   };
   window.__openDeskExamPanel = openExamPanelForSelectedClass;
+  window.__refreshOpenDeskExamPanel = () => {
+    if (typeof _selectedClass === 'undefined' || !_selectedClass) return;
+    if (isFinalExamClass(_selectedClass)) renderFinalExamStudentList(_selectedClass);
+    else renderCbtExamCards(_selectedClass);
+  };
   document.getElementById('btn-open-exam-session')?.addEventListener('click', openExamPanelForSelectedClass);
 
   document.getElementById('btn-exam-session-back')?.addEventListener('click', closeExamSessionPanel);

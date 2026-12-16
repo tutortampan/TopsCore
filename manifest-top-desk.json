@@ -1,0 +1,18 @@
+{
+  "id": "./top-desk.html",
+  "name": "TOP-Desk",
+  "short_name": "TOP-Desk",
+  "description": "TOP English Class — Tutor Desk",
+  "start_url": "./top-desk.html",
+  "scope": "./top-desk.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FFFFFF",
+  "theme_color": "#131C31",
+  "icons": [
+    { "src": "icons/tutor-icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/tutor-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/tutor-icon-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "icons/tutor-icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

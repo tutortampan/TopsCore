@@ -2,6 +2,27 @@
 <html lang="en" translate="no" class="notranslate">
 <head>
   <meta charset="UTF-8" />
+  <script>
+    (function () {
+      try {
+        if (sessionStorage.getItem('topscore_student_session') || localStorage.getItem('topscore_student_session')) {
+          window.location.replace('lobby.html');
+          return;
+        }
+        var params = new URLSearchParams(window.location.search);
+        var pInst = (params.get('inst') || params.get('tenant') || '').toUpperCase();
+        if (pInst === 'TOP') { window.location.replace('top-gate.html'); return; }
+        if (pInst === 'CEC') { window.location.replace('cec-gate.html'); return; }
+        var locked = (localStorage.getItem('topscore_locked_institution') || '').toUpperCase();
+        if (locked === 'TOP') { window.location.replace('top-gate.html'); return; }
+        if (locked === 'CEC') { window.location.replace('cec-gate.html'); return; }
+        var saved = JSON.parse(localStorage.getItem('topscore_saved_login_v2') || 'null');
+        var savedInst = String(saved && saved.institutionName || '').toUpperCase();
+        if (savedInst === 'TOP') { window.location.replace('top-gate.html'); return; }
+        if (savedInst === 'CEC') { window.location.replace('cec-gate.html'); return; }
+      } catch (_) {}
+    })();
+  </script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="google" content="notranslate" />
   <meta name="googlebot" content="notranslate" />
@@ -183,9 +204,6 @@
     <div class="bottom-bar-center">
       <span class="banner-brand">TopsCore</span>&nbsp;<span class="banner-author">by Mr. Top</span>
     </div>
-    <a href="room.html" id="admin-portal-link" class="bottom-bar-btn admin-gear-link" title="Tutor's Room" aria-label="Tutor's Room">
-      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
-    </a>
   </div>
 </body>
 </html>

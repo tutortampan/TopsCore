@@ -5,8 +5,8 @@ import { generateAvatarDataUri } from './utils/avatar-engine.js?v=20261106_v160'
  */
 
 import { startTest, submitTest, getServerTimeWita, checkAndTriggerLevelUp, getSecuritySettings, renderSmartStudentName, fetchClassTestSettings, isVocabularyTest, isSelectionExam, isRecognitionVocabTest, resolveActiveTestSession, hydrateMissingMcOptions } from './api.js?v=20261127_v689';
-    import { requireStudentSession, setStudentSession } from './session.js?v=20261106_v160';
-    import { showToast, showLoading, hideLoading, formatTime, escapeHtml, escHtml } from './app.js?v=20261106_v160';
+    import { requireStudentSession, setStudentSession, handleRevokedStudentSession } from './session.js?v=20261106_v160';
+    import { showToast, showLoading, hideLoading, formatTime, escapeHtml, escHtml, applyInstitutionTheme } from './app.js?v=20261106_v160';
     import { startCountdown, isExpired } from './timer.js?v=20261106_v160';
     import { createSpeechSession, isSpeechSupported, createCompressedAudioRecorder } from './speech.js?v=20261216_v340';
     import { syncToSheets } from './sheets-sync.js?v=20261106_v160';
@@ -28,6 +28,17 @@ import { formatTestDisplay, isExam, validateDescriptionSentence, getVocabDefault
 
     const session = requireStudentSession();
     if (!session) throw new Error('Not authenticated');
+    applyInstitutionTheme(session.institution_name);
+
+    // Single-Session Lock Check (auto-logout if student logged in on another device)
+    import('./api.js?v=20261203_v713').then(async ({ verifyStudentSessionLock }) => {
+      if (session.session_token && typeof verifyStudentSessionLock === 'function') {
+        const ok = await verifyStudentSessionLock(session.student_id, session.session_token);
+        if (!ok) {
+          handleRevokedStudentSession('This account is now active on another device. You have been logged out.');
+        }
+      }
+    }).catch(() => {});
 
     // Back-Forward Cache (bfcache) & Post-Submit Re-Entry Guard:
     // Prevents mobile Back button from restoring a submitted test from browser cache.

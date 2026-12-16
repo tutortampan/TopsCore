@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TopsCore — 5-Portal Live Launcher</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: #090d16;
+      color: #f8fafc;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .launcher-card {
+      width: 100%;
+      max-width: 480px;
+      background: #131c31;
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      border-radius: 16px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    h1 { font-size: 18px; font-weight: 800; color: #38bdf8; }
+    p { font-size: 13px; color: #cbd5e1; line-height: 1.45; }
+    .portal-list { display: flex; flex-direction: column; gap: 8px; }
+    .portal-link {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: #0f172a;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: #f8fafc;
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .portal-link:hover { border-color: #38bdf8; }
+    .portal-tag { font-size: 12px; color: #94a3b8; font-weight: 500; }
+    .btn-open-all {
+      height: 44px;
+      border: none;
+      border-radius: 10px;
+      background: #38bdf8;
+      color: #090d16;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="launcher-card">
+    <h1>TopsCore 5-Portal Live Launcher</h1>
+    <p id="launcher-status">Opening all 5 TopsCore portals...</p>
+    <button type="button" class="btn-open-all" id="btn-open-all">Open All 5 Portals</button>
+    <div class="portal-list">
+      <a class="portal-link" href="room.html" target="_blank"><span>Tutor's Room (Admin)</span><span class="portal-tag">room.html</span></a>
+      <a class="portal-link" href="top-desk.html" target="_blank"><span>TOP-Desk (Tutor)</span><span class="portal-tag">top-desk.html</span></a>
+      <a class="portal-link" href="cec-desk.html" target="_blank"><span>CEC-Desk (Tutor)</span><span class="portal-tag">cec-desk.html</span></a>
+      <a class="portal-link" href="top-gate.html" target="_blank"><span>TOP-Lobby (Student)</span><span class="portal-tag">top-gate.html</span></a>
+      <a class="portal-link" href="cec-gate.html" target="_blank"><span>CEC-Lobby (Student)</span><span class="portal-tag">cec-gate.html</span></a>
+    </div>
+  </div>
+  <script>
+    (function () {
+      const others = ['top-desk.html', 'cec-desk.html', 'top-gate.html', 'cec-gate.html'];
+      function launchAll(redirectSelf) {
+        let blocked = false;
+        others.forEach((url) => {
+          const w = window.open(url, '_blank');
+          if (!w) blocked = true;
+        });
+        if (!blocked && redirectSelf) {
+          window.location.replace('room.html');
+          return;
+        }
+        const statusEl = document.getElementById('launcher-status');
+        if (blocked && statusEl) {
+          statusEl.textContent = 'Browser blocked multiple tabs. Click "Open All 5 Portals" below (or allow pop-ups for this localhost address once).';
+        }
+      }
+      document.getElementById('btn-open-all')?.addEventListener('click', () => launchAll(true));
+      launchAll(true);
+    })();
+  </script>
+</body>
+</html>

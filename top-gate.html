@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en" translate="no" class="notranslate" data-institution="TOP" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="google" content="notranslate" />
+  <meta name="googlebot" content="notranslate" />
+  <meta name="robots" content="notranslate" />
+  <meta http-equiv="Content-Language" content="en" />
+  <title>TOP-Lobby — TOP English Class</title>
+  <meta name="description" content="TOP-Lobby — TOP English Class student portal." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.min.css?v=20261216_v341" />
+  <link rel="stylesheet" href="css/auth.min.css?v=20261216_v342" />
+  <link rel="preload" href="./js/vendor/supabase.js" as="script" />
+  <link rel="modulepreload" href="./js/auth.js?v=20261216_v341" />
+  <link rel="modulepreload" href="./js/api.js?v=20261127_v689" />
+  <link rel="modulepreload" href="./js/app.js?v=20261216_v341" />
+  <link rel="modulepreload" href="./js/session.js?v=20261216_v341" />
+  <link rel="prefetch" href="lobby.html" />
+  <link rel="prefetch" href="css/dashboard.min.css" />
+  <link rel="prefetch" href="js/dashboard.js" />
+  <link rel="manifest" href="manifest-top-lobby.json" />
+  <meta name="theme-color" content="#131c31" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="TOP-Lobby" />
+  <link rel="icon" type="image/jpeg" href="icons/top-logo.jpg" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png" />
+  <script>window.__FORCED_INSTITUTION = 'TOP';</script>
+</head>
+<body class="notranslate theme-light" translate="no" data-institution="TOP" data-theme="light">
+  <div class="login-page gate-fixed-layout" style="background:#f1f5f9;">
+    <div class="login-wrapper" role="main">
+      <div class="login-header-brand" style="background:#131c31;color:#ffffff;">
+        <img src="icons/top-logo-white.png" alt="TOP" style="height:70px;width:auto;object-fit:contain;" />
+        <div style="font-size:14px;font-weight:700;color:#ffffff;">TOP English Class</div>
+      </div>
+      <div class="gate-content-body">
+
+      <div class="cascade-section hidden" id="sec-institution" style="display:none !important;">
+        <div class="cascade-inner">
+          <div class="cascade-header">
+            <div class="cascade-title-wrap">
+              <span class="cascade-label">Institution</span><span class="cascade-colon">:</span>
+              <span class="cascade-selection-label" id="sel-institution-label"></span>
+            </div>
+            <button class="cascade-change-btn hidden" id="change-institution-btn" title="Change Institution" aria-label="Change Institution"></button>
+          </div>
+          <div class="cascade-body" id="body-institution">
+            <div class="cascade-search"><input type="text" id="search-institution" autocomplete="off" /></div>
+            <div class="options-grid" id="list-institution" role="list"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="gate-prog-batch-row">
+      <div class="cascade-section unlocked" id="sec-program">
+        <div class="cascade-inner">
+          <div class="cascade-header">
+            <div class="cascade-title-wrap">
+              <span class="cascade-label">Program</span><span class="cascade-colon">:</span>
+              <span class="cascade-selection-label" id="sel-program-label"></span>
+            </div>
+            <button class="cascade-change-btn hidden" id="change-program-btn" title="Change Program" aria-label="Change Program">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+            </button>
+          </div>
+          <div class="cascade-body" id="body-program">
+            <div class="cascade-search">
+              <span class="search-icon"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg></span>
+              <input type="text" id="search-program" placeholder="Search program..." autocomplete="off" />
+            </div>
+            <div class="options-grid" id="list-program" role="list" aria-label="Programs">
+              <div class="opts-spinner"><div class="spinner"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="cascade-section" id="sec-batch">
+        <div class="cascade-inner">
+          <div class="cascade-header">
+            <div class="cascade-title-wrap">
+              <span class="cascade-label">Batch</span><span class="cascade-colon">:</span>
+              <span class="cascade-selection-label" id="sel-batch-label"></span>
+            </div>
+            <button class="cascade-change-btn hidden" id="change-batch-btn" title="Change Batch" aria-label="Change Batch">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            </button>
+          </div>
+          <div class="cascade-body" id="body-batch">
+            <div class="cascade-search">
+              <span class="search-icon"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg></span>
+              <input type="text" id="search-batch" placeholder="Search batch..." autocomplete="off" />
+            </div>
+            <div class="options-grid" id="list-batch" role="list" aria-label="Batches">
+              <div class="opts-empty">Select a program first</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      </div>
+
+      <div class="cascade-section" id="sec-student">
+        <div class="cascade-inner">
+          <div class="cascade-header">
+            <div class="cascade-title-wrap">
+              <span class="cascade-label">Name</span><span class="cascade-colon">:</span>
+              <span class="cascade-selection-label" id="sel-student-label"></span>
+            </div>
+            <button class="cascade-change-btn hidden" id="change-student-btn" title="Change Name" aria-label="Change Name">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            </button>
+          </div>
+          <div class="cascade-body" id="body-student">
+            <div class="cascade-search">
+              <span class="search-icon"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg></span>
+              <input type="text" id="search-student" placeholder="Search your name..." autocomplete="off" />
+            </div>
+            <div class="options-grid" id="list-student" role="list" aria-label="Students">
+              <div class="opts-empty">Select a batch first</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="cascade-section" id="sec-pin">
+        <div class="cascade-inner">
+          <div class="cascade-header">
+            <div class="cascade-title-wrap">
+              <span class="cascade-label">PIN</span><span class="cascade-colon">:</span>
+              <span class="pin-inline-hint" id="pin-welcome-text">Enter your 4-digit PIN.</span>
+            </div>
+          </div>
+          <div class="pin-section">
+            <div class="pin-row" role="group" aria-label="4-digit PIN">
+              <input class="pin-digit" id="pin-0" type="password" inputmode="none" readonly maxlength="1" aria-label="PIN digit 1" autocomplete="off" />
+              <input class="pin-digit" id="pin-1" type="password" inputmode="none" readonly maxlength="1" aria-label="PIN digit 2" autocomplete="off" />
+              <input class="pin-digit" id="pin-2" type="password" inputmode="none" readonly maxlength="1" aria-label="PIN digit 3" autocomplete="off" />
+              <input class="pin-digit" id="pin-3" type="password" inputmode="none" readonly maxlength="1" aria-label="PIN digit 4" autocomplete="off" />
+            </div>
+            <div class="pin-keypad" id="pin-keypad" role="group" aria-label="Numeric Keypad">
+              <button type="button" class="pin-key-btn" data-key="1">1</button>
+              <button type="button" class="pin-key-btn" data-key="2">2</button>
+              <button type="button" class="pin-key-btn" data-key="3">3</button>
+              <button type="button" class="pin-key-btn" data-key="4">4</button>
+              <button type="button" class="pin-key-btn" data-key="5">5</button>
+              <button type="button" class="pin-key-btn" data-key="6">6</button>
+              <button type="button" class="pin-key-btn" data-key="7">7</button>
+              <button type="button" class="pin-key-btn" data-key="8">8</button>
+              <button type="button" class="pin-key-btn" data-key="9">9</button>
+              <button type="button" class="pin-key-btn pin-key-action" data-key="clear">C</button>
+              <button type="button" class="pin-key-btn" data-key="0">0</button>
+              <button type="button" class="pin-key-btn pin-key-action" data-key="back">⌫</button>
+            </div>
+            <div class="pin-actions">
+              <button class="btn-signin auth-login-btn" id="login-btn" disabled>
+                <span id="login-btn-text">Sign In</span>
+              </button>
+              <p class="forgot-pin-text">Forgot your PIN? Contact your teacher.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./js/auth.js?v=20261216_v342"></script>
+  <script type="module" src="./js/pwa.js?v=20261216_v340"></script>
+
+  <div id="bottom-ad-banner" class="topscore-locked-banner" style="background:#131c31;border-top:1px solid rgba(255,255,255,0.12);">
+    <div class="bottom-bar-center">
+      <span class="banner-brand">TopsCore</span>&nbsp;<span class="banner-author">by Mr. Top</span>
+    </div>
+  </div>
+</body>
+</html>
