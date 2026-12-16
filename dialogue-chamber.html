@@ -15,7 +15,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/style.min.css?v=20261115_v518">
   <link rel="stylesheet" href="css/components/avatars.min.css">
-  <link rel="stylesheet" href="css/conversation.min.css">
+  <link rel="stylesheet" href="css/dialogue.min.css">
 </head>
 <body class="conv-room-layout notranslate" translate="no">
 
@@ -164,41 +164,40 @@
         <!-- Hero Score & Grade Badge -->
         <div class="conv-eval-hero-strip">
           <div class="conv-eval-score-wrap">
-            <span style="font-size: 30px; font-weight: 900; color: #fff; line-height: 1;" id="modal-final-score">94%</span>
-            <span id="modal-final-predicate" style="font-size: 12px; color: #94a3b8; font-weight: 600;">Excellent Performance</span>
+            <div style="display:flex; align-items:baseline; gap:8px;">
+              <span style="font-size: 30px; font-weight: 900; color: #fff; line-height: 1;" id="modal-final-score">0%</span>
+              <span style="font-size: 14px; font-weight: 800; color: #38bdf8;" id="modal-final-points">0 / 100 PTS</span>
+            </div>
+            <span id="modal-final-predicate" style="font-size: 12px; color: #94a3b8; font-weight: 600;">Speaking Performance</span>
           </div>
-          <span id="modal-final-grade" class="grade-circle" style="width: 36px; height: 40px; font-size: 20px; font-weight: 800; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: var(--grade-star); color: #0F172A; flex-shrink: 0;">★</span>
+          <span id="modal-final-grade" class="grade-circle" style="width: 40px !important; height: 40px !important; min-width: 40px; font-size: 20px !important; font-weight: 800; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: var(--grade-star); color: #0F172A; flex-shrink: 0;">★</span>
         </div>
 
-        <!-- 5 Curriculum Rubric Breakdown -->
+        <!-- 4 Cambridge Speaking Pillars (25 pts each = 100 pts) -->
         <div class="conv-score-card-grid">
           <div class="conv-pillar-card">
-            <div class="conv-pillar-name">Fluency</div>
-            <div class="conv-pillar-score" id="score-fluency">0%</div>
-          </div>
-          <div class="conv-pillar-card">
-            <div class="conv-pillar-name">Pronunc.</div>
-            <div class="conv-pillar-score" id="score-pronunciation">N/A</div>
-          </div>
-          <div class="conv-pillar-card">
-            <div class="conv-pillar-name">Vocab</div>
-            <div class="conv-pillar-score" id="score-vocab">0%</div>
+            <div class="conv-pillar-name">Fluency &amp; Coherence</div>
+            <div class="conv-pillar-score" id="score-fluency-coherence">0 / 25</div>
           </div>
           <div class="conv-pillar-card">
             <div class="conv-pillar-name">Grammar</div>
-            <div class="conv-pillar-score" id="score-grammar">0%</div>
+            <div class="conv-pillar-score" id="score-grammar">0 / 25</div>
           </div>
           <div class="conv-pillar-card">
-            <div class="conv-pillar-name">Compreh.</div>
-            <div class="conv-pillar-score" id="score-comprehension">0%</div>
+            <div class="conv-pillar-name">Vocabulary</div>
+            <div class="conv-pillar-score" id="score-vocab">0 / 25</div>
+          </div>
+          <div class="conv-pillar-card">
+            <div class="conv-pillar-name">Pronunciation</div>
+            <div class="conv-pillar-score" id="score-pronunciation">0 / 25</div>
           </div>
         </div>
 
         <!-- AI Pedagogical Feedback Card -->
         <div class="conv-feedback-box">
-          <div class="conv-feedback-title">AI PEDAGOGICAL FEEDBACK</div>
+          <div class="conv-feedback-title">SPEECH EVALUATION FEEDBACK</div>
           <p id="modal-eval-feedback" class="conv-feedback-text">
-            Outstanding conversational fluency. Exemplary use of negotiation collocations and constructive rebuttals during Stage 2. Turn-taking was evenly balanced throughout all 4 stages.
+            Evaluation feedback will appear here once your dialogue is submitted.
           </p>
         </div>
       </div>
@@ -217,11 +216,11 @@
 
   <!-- Permanent Bottom Banner: Exactly 50px Height Locked Base Footer + PWA Refresh Button -->
   <footer id="bottom-ad-banner" class="topscore-locked-banner">
-    <span class="banner-brand">TopsCore</span>&nbsp;<span class="banner-author">by Mr. Top</span>
+    <img src="icons/topscore-logo-white.png" alt="TopsCore" class="banner-logo-img" style="height:20px;width:auto;object-fit:contain;display:block;" />
   </footer>
 
   <script type="module" src="./js/svg-icons.js?v=20261114_v487"></script>
-  <script type="module" src="js/conversation-room.js"></script>
+  <script type="module" src="js/dialogue-room.js"></script>
   <script type="module" src="./js/pwa.js?v=20261125_v681"></script>
 </body>
 </html>

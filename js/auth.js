@@ -7,7 +7,7 @@ import { fetchInstitutions, fetchPrograms, fetchBatches, fetchStudentsByProgram,
     import { getSupabase } from './supabase.js?v=20261106_v160';
     import { formatProvinceName, formatCityDistrict, formatDistrictName, formatVillageName } from './indonesia-regions.js?v=20261117_v547';
     import { setStudentSession, getStudentSession } from './session.js?v=20261106_v160';
-    import { showToast, showLoading, hideLoading, escHtml } from './app.js?v=20261106_v160';
+    import { showToast, showLoading, hideLoading, escHtml, applyInstitutionTheme, toggleInstitutionTheme } from './app.js?v=20261106_v160';
 
     // ── Redirect if already logged in (scoped by forced institution when present) ──
     const _forcedInst = (typeof window !== 'undefined' && (window.__FORCED_INSTITUTION === 'CEC' || window.__FORCED_INSTITUTION === 'TOP'))
@@ -55,16 +55,12 @@ import { fetchInstitutions, fetchPrograms, fetchBatches, fetchStudentsByProgram,
 
     const LOCKED_INSTITUTION = resolveLockedInstitution();
     if (LOCKED_INSTITUTION) {
-      const _lockedTheme = LOCKED_INSTITUTION === 'TOP' ? 'light' : 'navy';
       document.title = LOCKED_INSTITUTION === 'CEC' ? 'CEC-Lobby — Cake English Course' : 'TOP-Lobby — TOP English Class';
-      document.documentElement.setAttribute('data-institution', LOCKED_INSTITUTION);
-      document.documentElement.setAttribute('data-theme', _lockedTheme);
-      if (document.body) {
-        document.body.classList.toggle('theme-light', _lockedTheme === 'light');
-        document.body.setAttribute('data-institution', LOCKED_INSTITUTION);
-        document.body.setAttribute('data-theme', _lockedTheme);
-      }
+      applyInstitutionTheme(LOCKED_INSTITUTION, null, 'student');
     }
+    document.getElementById('btn-student-theme-toggle')?.addEventListener('click', () => {
+      toggleInstitutionTheme('student', LOCKED_INSTITUTION);
+    });
 
     function getSavedLogin() {
       try { return JSON.parse(localStorage.getItem(REMEMBER_KEY)) || null; }
@@ -191,9 +187,10 @@ import { fetchInstitutions, fetchPrograms, fetchBatches, fetchStudentsByProgram,
     }
 
     // ── Render options helper ──
-    function renderOptions(containerId, searchInputId, items, onSelect, selectedId = null) {
+    function renderOptions(containerId, searchInputId, items, onSelect, selectedId = null, options = {}) {
       const container = document.getElementById(containerId);
       const searchInput = document.getElementById(searchInputId);
+      const defaultFilter = typeof options?.defaultFilter === 'function' ? options.defaultFilter : null;
 
       if (!items.length) {
         container.innerHTML = `<div class="opts-empty">No options found</div>`;
@@ -201,6 +198,7 @@ import { fetchInstitutions, fetchPrograms, fetchBatches, fetchStudentsByProgram,
       }
 
       const sorted = [...items].sort((a, b) => (a.name || '').localeCompare(b.name || ''));
+      const initialList = defaultFilter ? sorted.filter(defaultFilter) : sorted;
 
       function buildCards(filtered) {
         container.innerHTML = '';
@@ -230,7 +228,7 @@ import { fetchInstitutions, fetchPrograms, fetchBatches, fetchStudentsByProgram,
         });
       }
 
-      buildCards(sorted);
+      buildCards(initialList);
 
       if (searchInput) {
         searchInput.value = '';
@@ -241,8 +239,12 @@ import { fetchInstitutions, fetchPrograms, fetchBatches, fetchStudentsByProgram,
         newInput.addEventListener('input', () => {
           clearTimeout(_inputDebounce);
           _inputDebounce = setTimeout(() => {
-            const q = newInput.value.toLowerCase();
-            buildCards(sorted.filter(i => (i.name || '').toLowerCase().includes(q)));
+            const q = newInput.value.trim().toLowerCase();
+            if (!q) {
+              buildCards(initialList);
+            } else {
+              buildCards(sorted.filter(i => (i.name || '').toLowerCase().includes(q)));
+            }
           }, 200);
         });
       }
@@ -322,24 +324,25 @@ import { fetchInstitutions, fetchPrograms, fetchBatches, fetchStudentsByProgram,
       const container = document.getElementById('list-batch');
       container.innerHTML = `<div class="opts-spinner"><div class="spinner"></div></div>`;
       try {
-        const batches = await fetchBatches(state.programId);
+        const batches = await fetchBatches(state.programId, false, false);
         if (!batches || batches.length === 0) {
           container.innerHTML = `<div class="opts-empty">No batches available for this program.</div>`;
           return;
         }
 
+        const activeBatches = batches.filter(b => b.is_active !== false);
         renderOptions('list-batch', 'search-batch', batches, (b) => {
           state.batchId = b.id;
           state.batchName = b.name;
           collapseSection('sec-batch', b.name, 'step-num-3');
           resetFrom('student');
           loadStudents();
-        }, autoSelectId);
+        }, autoSelectId, { defaultFilter: (b) => b.is_active !== false });
 
         if (autoSelectId) {
           const match = batches.find(b => b.id === autoSelectId);
           if (match) { state.batchId = match.id; state.batchName = match.name; }
-        } else if (batches.length === 1) {
+        } else if (activeBatches.length === 1) {
           setTimeout(() => {
             const card = document.querySelector('#list-batch .opt-card');
             if (card) card.click();

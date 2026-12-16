@@ -26,15 +26,16 @@ htmlPages.forEach(page => {
     console.log(`✅ PASS: ${page} does not contain old banner text.`);
   }
 
-  // Check that new string is present
+  // Check that new brand banner is present (either text span or white logo image)
   const hasBrand = /<span\s+class="banner-brand">TopsCore<\/span>/i.test(content);
   const hasAuthor = /<span\s+class="banner-author">by Mr\. Top<\/span>/i.test(content);
+  const hasLogoImg = /<img[^>]+class="banner-logo-img"[^>]+alt="TopsCore"/i.test(content) || /<img[^>]+alt="TopsCore"[^>]+class="banner-logo-img"/i.test(content);
   const hasContainer = /(id="bottom-ad-banner"|class="[^"]*topscore-locked-banner[^"]*")/i.test(content);
 
-  if (hasBrand && hasAuthor && hasContainer) {
-    console.log(`✅ PASS: ${page} contains new banner: "TopsCore by Mr. Top"`);
+  if (((hasBrand && hasAuthor) || hasLogoImg) && hasContainer) {
+    console.log(`✅ PASS: ${page} contains new banner ("TopsCore" logo/brand)`);
   } else {
-    console.error(`❌ FAIL: ${page} missing new banner elements (brand: ${hasBrand}, author: ${hasAuthor}, container: ${hasContainer})`);
+    console.error(`❌ FAIL: ${page} missing new banner elements (brand: ${hasBrand}, author: ${hasAuthor}, logoImg: ${hasLogoImg}, container: ${hasContainer})`);
     allPassed = false;
   }
 });

@@ -12,7 +12,7 @@
  */
 
 import { getSupabase } from './supabase.js';
-import { calcAge, applyInstitutionTheme } from './app.js?v=20261106_v160';
+import { calcAge, applyInstitutionTheme, toggleInstitutionTheme } from './app.js?v=20261106_v160';
 import { getTutorSession, setTutorSession, clearTutorSession } from './session.js?v=20261106_v160';
 import { detectClassDiscipline, calculateGrade, resolveDynamicTier, resolveExamSlotFromTest, isManualEvaluationClass } from './grading.js';
 import { upsertEnglishAreaRow, fetchEnglishAreaLedger, computeRowTotals, subscribeEnglishAreaSync } from './english-area-store.js?v=20261202_v7';
@@ -717,44 +717,19 @@ function setSessionMode(mode) {
 }
 
 /**
- * Theme Controller (2-Theme Toggle: Navy <-> Light Mode, Persisted in LocalStorage)
+ * Theme Controller (2x2 Institutional Theme: Light <-> Dark, Scoped per Institution)
  */
-const TUTOR_THEMES = ['navy', 'light'];
-
 function initTheme() {
-  let saved = 'navy';
-  try {
-    saved = localStorage.getItem('topscore_tutor_theme') || 'navy';
-  } catch (_) {}
-  applyTheme(TUTOR_THEMES.includes(saved) ? saved : 'navy');
+  applyInstitutionTheme(_currentTenant || 'CEC', null, 'tutor');
 }
 
-function applyTheme(theme = 'navy') {
-  const validTheme = TUTOR_THEMES.includes(theme) ? theme : 'navy';
-  const isLight = validTheme === 'light';
-
-  document.body.setAttribute('data-theme', validTheme);
-  document.body.classList.toggle('theme-light', isLight);
-  document.body.classList.remove('theme-dark');
-
-  const sunIcon = document.getElementById('tutor-theme-icon-sun');
-  const moonIcon = document.getElementById('tutor-theme-icon-moon');
-  if (sunIcon && moonIcon) {
-    sunIcon.classList.toggle('hidden', isLight);
-    moonIcon.classList.toggle('hidden', !isLight);
-  }
-
-  try {
-    localStorage.setItem('topscore_tutor_theme', validTheme);
-  } catch (_) {}
+function applyTheme(theme = null) {
+  return applyInstitutionTheme(_currentTenant || 'CEC', theme, 'tutor');
 }
 
 function toggleTutorTheme() {
-  const current = document.body.getAttribute('data-theme') || 'navy';
-  const idx = TUTOR_THEMES.indexOf(current);
-  const next = TUTOR_THEMES[(idx + 1) % TUTOR_THEMES.length];
-  applyTheme(next);
-  const labels = { navy: 'Dark Mode', light: 'Light Mode' };
+  const next = toggleInstitutionTheme('tutor', _currentTenant || 'CEC');
+  const labels = { dark: 'Dark Mode', light: 'Light Mode' };
   showTutorToast(`Theme: ${labels[next] || next}`, next === 'light' ? 'sun' : 'moon', 'info', 2000);
 }
 window.toggleTutorTheme = toggleTutorTheme;
@@ -763,10 +738,10 @@ window.toggleTutorTheme = toggleTutorTheme;
 document.addEventListener('DOMContentLoaded', async () => {
   try {
     initPWA();
+    initTenantContext();
     initTheme();
     initOfflineSyncEngine();
     _sb = await getSupabase();
-    initTenantContext();
     setupEventListeners();
     startRealtimeClock();
     initSwipeGestures();
@@ -871,7 +846,7 @@ function initTenantContext() {
       _currentTenant = 'CEC';
     }
   }
-  applyInstitutionTheme(_currentTenant);
+  applyInstitutionTheme(_currentTenant, null, 'tutor');
 }
 
 function initTutorLoginGate() {
@@ -879,12 +854,15 @@ function initTutorLoginGate() {
   if (!gateEl) return;
 
   const existing = getTutorSession(_currentTenant);
+  const logoutBtn = document.getElementById('btn-tutor-logout');
   if (existing && existing.tutor_id) {
     _activeTutorId = existing.tutor_id;
     gateEl.classList.add('hidden');
     gateEl.style.display = 'none';
+    logoutBtn?.classList.remove('hidden');
     return;
   }
+  logoutBtn?.classList.add('hidden');
 
   let storedPhotos = {};
   try { storedPhotos = JSON.parse(localStorage.getItem('topscore_tutor_photos') || '{}'); } catch (_) {}
@@ -952,6 +930,8 @@ function initTutorLoginGate() {
     if (avatarEl) {
       const resolvedPhoto = chosen.avatar_url || chosen.photo_url || storedPhotos[chosen.id] || '';
       avatarEl.src = resolvedPhoto || 'icons/tutor-icon-192.png';
+      avatarEl.style.objectPosition = resolvedPhoto ? getAvatarObjectPosition(resolvedPhoto, '50% 0%') : '50% 0%';
+      if (resolvedPhoto) hydrateAvatarFaceFocus(avatarEl);
       avatarEl.onerror = () => { avatarEl.src = 'icons/tutor-icon-192.png'; };
     }
     if (nameEl) nameEl.textContent = chosen.full_name || 'Tutor';
@@ -1014,14 +994,14 @@ function initTutorLoginGate() {
       tutor_id: chosen.id,
       full_name: chosen.full_name,
       nickname: chosen.nickname || chosen.full_name,
-      photo_url: chosen.photo_url || null,
+      photo_url: chosen.photo_url || chosen.avatar_url || null,
       specialty: chosen.specialty || '',
       institution: _currentTenant
     });
     _activeTutorId = chosen.id;
     gateEl.classList.add('hidden');
     gateEl.style.display = 'none';
-    if (typeof updateTutorProfileCard === 'function') updateTutorProfileCard();
+    if (typeof updateTutorCard === 'function') updateTutorCard(chosen);
     showTutorToast(`Welcome, ${chosen.nickname || chosen.full_name}!`, 'check-circle', 'success', 2000);
   };
 
@@ -1083,7 +1063,7 @@ function initTutorLoginGate() {
 }
 
 window.logoutTutorDesk = () => {
-  clearTutorSession();
+  clearTutorSession(_currentTenant);
   window.location.reload();
 };
 
@@ -1091,7 +1071,8 @@ window.logoutTutorDesk = () => {
  * 2. Setup DOM Event Listeners
  */
 function setupEventListeners() {
-  // Bottom-Left Banner Theme Switcher
+  // Bottom Banner Logout (Left) & Theme Switcher (Right)
+  document.getElementById('btn-tutor-logout')?.addEventListener('click', window.logoutTutorDesk);
   document.getElementById('btn-tutor-theme-toggle')?.addEventListener('click', toggleTutorTheme);
 
   // Unified 4-Tab Bottom Navigation Dock (ATTEND | SCORES | FINES | PAY)
@@ -1394,17 +1375,30 @@ function updateTutorCard(tutorOrCode = 'VOCABULARY') {
     addressValEl.textContent = tutor.address || 'Pare, Kediri';
   }
 
-  // 3. Photo Box (Sync from localStorage topscore_tutor_photos if configured by admin)
-  let photoUrl = tutor.avatar_url || null;
-  try {
-    const storedPhotos = JSON.parse(localStorage.getItem('topscore_tutor_photos') || '{}');
-    if (storedPhotos[tutor.id]) {
-      photoUrl = storedPhotos[tutor.id];
-    }
-  } catch (_) {}
+  // 3. Photo Box (Prefer live Supabase photo_url/avatar_url, fallback to localStorage topscore_tutor_photos)
+  let photoUrl = tutor.photo_url || tutor.avatar_url || null;
+  if (!photoUrl) {
+    try {
+      const storedPhotos = JSON.parse(localStorage.getItem('topscore_tutor_photos') || '{}');
+      if (storedPhotos[tutor.id]) {
+        photoUrl = storedPhotos[tutor.id];
+      }
+    } catch (_) {}
+  }
 
   if (photoUrl && imgEl) {
+    imgEl.setAttribute('referrerpolicy', 'no-referrer');
+    imgEl.style.objectFit = 'cover';
+    imgEl.style.objectPosition = getAvatarObjectPosition(photoUrl, '50% 0%');
+    imgEl.onerror = () => {
+      imgEl.classList.add('hidden');
+      if (initialEl) {
+        initialEl.textContent = 'foto';
+        initialEl.classList.remove('hidden');
+      }
+    };
     imgEl.src = photoUrl;
+    hydrateAvatarFaceFocus(imgEl);
     imgEl.classList.remove('hidden');
     initialEl?.classList.add('hidden');
   } else {
@@ -1972,7 +1966,7 @@ async function loadMasterData(force = false) {
       _sb.from('classes').select('id, name, code, level_id, program_id, class_levels(level_id, levels(id, name, level_number))').order('name'),
       _sb.from('batches').select('id, name, enrollment_date, program_id, current_level_id, is_active, programs(id, name, code)').order('name'),
       _sb.from('tests').select('id, title, shell_code, class_id, working_duration_minutes, test_type').order('title'),
-      _sb.from('tutor_profiles').select('id, full_name, gender, birth_date, address, specialty, is_active').eq('is_active', true),
+      _sb.from('tutor_profiles').select('id, full_name, gender, birth_date, address, specialty, photo_url, is_active').eq('is_active', true),
       _sb.from('site_settings').select('key, value').in('key', ['deck_faculty_registry', 'deck_class_schedule_map', 'deck_class_tutor_map', 'deck_rooms_directory']),
       _sb.from('students').select('id, name, nickname, level_id, batch_id, is_active, program_status').eq('is_active', true).is('deleted_at', null).order('name'),
       preloadViolationsFromCloud(force)
@@ -2072,9 +2066,36 @@ async function loadMasterData(force = false) {
           target.birth_date = dbTutor.birth_date || target.birth_date;
           target.address = dbTutor.address || target.address;
           target.specialty = dbTutor.specialty || target.specialty;
-          target.photo_url = dbTutor.photo_url || target.photo_url;
+          if (dbTutor.photo_url) {
+            target.photo_url = dbTutor.photo_url;
+            target.avatar_url = dbTutor.photo_url;
+          }
+          // Keep Mr. Topan synced across both CEC and TOP registries
+          if (fn.includes('taufan')) {
+            ['CEC', 'TOP'].forEach(k => {
+              const twin = (FACULTY_REGISTRY[k] || []).find(t => t.full_name?.toLowerCase().includes('taufan'));
+              if (twin && twin !== target) {
+                twin.db_id = dbTutor.id;
+                twin.full_name = target.full_name;
+                twin.gender = target.gender;
+                twin.birth_date = target.birth_date;
+                twin.address = target.address;
+                if (dbTutor.photo_url) {
+                  twin.photo_url = dbTutor.photo_url;
+                  twin.avatar_url = dbTutor.photo_url;
+                }
+              }
+            });
+          }
         }
       });
+      if (typeof updateTutorCard === 'function') {
+        const curId = _activeTutorId || _currentTutor?.id;
+        const activeObj = curId
+          ? ([...(FACULTY_REGISTRY.CEC || []), ...(FACULTY_REGISTRY.TOP || [])].find(t => t.id === curId) || null)
+          : null;
+        updateTutorCard(activeObj || 'VOCABULARY');
+      }
     }
 
     await preloadStudentsAllLevels(studentsData || null);
@@ -5510,7 +5531,7 @@ if (typeof document !== 'undefined') {
               const totClr = tot !== '—' ? getFeTotalBadge(tot).color : '#64748b';
               const isRecActive = window.__feActiveRecording?.status === 'RECORDING' && window.__feActiveRecording?.student_id === st.id;
               const statusDot = isRecActive
-                ? '<span title="Recording in progress" style="display:inline-block;padding:1px 5px;border-radius:4px;background:rgba(239,68,68,0.22);border:1px solid #ef4444;color:#fca5a5;font-size:9px;font-weight:800;margin-right:5px;vertical-align:middle;">● REC</span>'
+                ? '<span title="Recording in progress" style="display:inline-block;padding:1px 5px;border-radius:4px;background:rgba(239,68,68,0.22);border:1px solid #ef4444;color:#fca5a5;font-size:12px;font-weight:800;margin-right:5px;vertical-align:middle;">● REC</span>'
                 : (hasScore
                   ? (fe?.notes ? '<span title="Score & Notes complete" style="display:inline-block;width:6px;height:6px;border-radius:50%;background:#00c000;margin-right:5px;vertical-align:middle;"></span>' : '<span title="Score saved (no notes)" style="display:inline-block;width:6px;height:6px;border-radius:50%;background:#ff8c00;margin-right:5px;vertical-align:middle;"></span>')
                   : '');
@@ -5702,6 +5723,8 @@ if (typeof document !== 'undefined') {
         </div>
       </div>`;
 
+    const feDetailPhoto = body.querySelector('.fe-detail-photo');
+    if (feDetailPhoto && st.photo_url) hydrateAvatarFaceFocus(feDetailPhoto);
     document.getElementById('btn-fe-back-list')?.addEventListener('click', () => {
       releaseWakeLock();
       if (_feTimerId) { clearInterval(_feTimerId); _feTimerId = null; }
@@ -6157,6 +6180,8 @@ if (typeof document !== 'undefined') {
     if (tutImgEl) {
       if (photoSrc) {
         tutImgEl.src = photoSrc;
+        tutImgEl.style.objectPosition = getAvatarObjectPosition(photoSrc, '50% 0%');
+        hydrateAvatarFaceFocus(tutImgEl);
         tutImgEl.style.display = 'block';
       } else {
         tutImgEl.style.display = 'none';

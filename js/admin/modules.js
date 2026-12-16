@@ -8,8 +8,8 @@ export const OFFICIAL_MODULES = [
   { id: 'm4', key: 'written',     name: 'Written Vocabulary',      icon: 'edit', desc: 'Rigorous target lexicon typing, spelling, and meaning verification.' },
   { id: 'm5', key: 'speech',      name: 'Public Speech',           icon: 'award', desc: 'Formal 5-pillar speaking performance evaluation.' },
   { id: 'monologue', key: 'monologue', name: 'Storytelling Monologue',  icon: 'book-open', desc: 'Independent sequential 10-question narrative speech.' },
-  { id: 'dialogue',  key: 'dialogue',  name: 'Interactive Dialogue',    icon: 'users', desc: 'Live pair conversation room evaluated via WebRTC interaction.' },
-  { id: 'm8', key: 'interview',   name: 'Conversational Interview', icon: 'activity', desc: 'Guided sequential conversational Q&A responsiveness.' }
+  { id: 'dialogue',  key: 'dialogue',  name: 'Interactive Dialogue',    icon: 'users', desc: 'Live pair/trio dialogue evaluated via WebRTC & Speech Evaluation.' },
+  { id: 'm8', key: 'interview',   name: 'Oral Interview', icon: 'activity', desc: 'Guided sequential oral Q&A responsiveness.' }
 ];
 
 export const CLASS_DISCIPLINES = [
@@ -139,7 +139,7 @@ export async function renderModules(area) {
     { id: 'm4', name: 'Written', type: 'Text & Spelling', desc: 'Rigorous testing of target lexicon spelling, meaning, and written precision.', status: 'Active', icon: 'clipboard', directive: 'Direct English Only.\nFor vocabulary-style written evaluation, normalize at minimum: leading/trailing whitespace, repeated spaces, case, unnecessary punctuation.\nRequired result labels: Correct, Minor Spelling Error, Incorrect.\nDefault tolerance: 0 errors -> 1pt, 1-2 errors -> 0.5pt, 3+ errors -> 0pt.' },
     { id: 'm5', name: 'Speech', type: '5 Pillars Performance', desc: 'Comprehensive grading on Fluency, Pronunciation, Vocabulary, Grammar, and Comprehension.', status: 'Active', icon: 'award', directive: 'Direct English Only.\nArchitecture: Stateless & Low-Egress.\nEvaluate based on 5 Pillars: Fluency, Pronunciation, Vocabulary, Grammar, Comprehension.' },
     { id: 'monologue', name: 'Monologue', type: 'Narrative Speech', desc: 'Evaluates independent 10-question narrative continuity (Relevance, Narrative, Grammar, Vocabulary).', status: 'Active', icon: 'book-open', directive: 'Direct English Only.\nArchitecture: Stateless & Low-Egress.\nEvaluate 4 Pillars: Relevance, Narrative Flow, Grammar, Vocabulary.' },
-    { id: 'dialogue', name: 'Dialogue', type: 'Pair Live Conversation', desc: 'Live two-way peer conversation room evaluating real-time interaction.', status: 'Active', icon: 'users', directive: 'Direct English Only.\nArchitecture: Stateless & Low-Egress.\nReal-world dialogue simulation via WebSockets/WebRTC.' },
+    { id: 'dialogue', name: 'Dialogue', type: 'Live Dialogue', desc: 'Live pair/trio dialogue room evaluating real-time interaction via Speech Evaluation.', status: 'Active', icon: 'users', directive: 'Direct English Only.\nArchitecture: Stateless & Low-Egress.\nReal-world dialogue simulation via WebSockets/WebRTC.' },
     { id: 'm8', name: 'Interview', type: 'Guided Q&A', desc: 'Contextual sequential Q&A with the system to test responsive agility.', status: 'Active', icon: 'activity', directive: 'Direct English Only.\nArchitecture: Stateless & Low-Egress.\nGuided sequential Q&A.' }
   ].sort((a, b) => a.id.localeCompare(b.id));
 

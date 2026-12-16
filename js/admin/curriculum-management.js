@@ -8,6 +8,7 @@ import { openCrudModal } from './crud-modals.js?v=20261115_v528';
 import { showToast, escHtml } from '../app.js?v=20261106_v160';
 import { getSvgIcon } from '../svg-icons.js?v=20261114_v487';
 import { calculateGrade, getGradeColorByScore } from '../grading.js?v=20261116_v591';
+import { renderBoardTutorsView } from './board-tutors.js?v=20261217_v1';
 
 // Theme Colors (SSOT Vault)
 const C = {
@@ -278,7 +279,7 @@ export async function renderCurriculum(area) {
       studentAttMap[sa.student_id].push(sa);
     });
 
-    // ── Function to Switch Board Tab (CEC vs TOP vs ALL) ──
+    // ── Function to Switch Board Tab (CEC vs TOP vs CEC_TUTORS vs TOP_TUTORS) ──
     window._switchBoardTab = (tabId) => {
       window._boardActiveTab = tabId;
       renderBoardView();
@@ -351,8 +352,35 @@ export async function renderCurriculum(area) {
     // ══════════════════════════════════════════════════════════════
     function renderBoardView() {
       const activeTab = window._boardActiveTab || 'CEC';
+      const isTutorTab = activeTab === 'CEC_TUTORS' || activeTab === 'TOP_TUTORS';
       const isCEC = activeTab === 'CEC';
       const isALL = activeTab === 'ALL';
+
+      if (typeof window.setTopbarTabs === 'function') {
+        const cecCount = allValidBatches.filter(b => !b.program_id || b.program_id === cecProgramId || (b.name && String(b.name).match(/^\d+/))).length;
+        const topCount = allValidBatches.length - cecCount;
+        const topbarTabs = [
+          { id: 'CEC', label: 'CEC — Cake English Course', icon: '', val: `${cecCount} Batches`, valColor: C.TACT },
+          { id: 'TOP', label: 'TOP — Top Occupational Program', icon: '', val: `${topCount} Batches`, valColor: C.ORANGE },
+          { id: 'CEC_TUTORS', label: 'CEC — Tutors', icon: '', val: 'CEC', valColor: 'var(--grade-b, #95ff00)' },
+          { id: 'TOP_TUTORS', label: 'TOP — Tutors', icon: '', val: 'TOP', valColor: 'var(--quad-a, #ff2d87)' }
+        ];
+        const visibleTabs = activeTenant === 'ALL'
+          ? topbarTabs
+          : topbarTabs.filter(t => t.id === activeTenant || t.id === `${activeTenant}_TUTORS`);
+        window.setTopbarTabs(visibleTabs, activeTab, 'window._switchBoardTab');
+      }
+
+      if (isTutorTab) {
+        const isEditMode = document.body.classList.contains('global-edit-mode-on') || window._boardEditMode;
+        renderBoardTutorsView(area, {
+          activeTab: activeTab === 'TOP_TUTORS' ? 'TOP' : 'CEC',
+          activeTenant,
+          classes,
+          isEditMode
+        });
+        return;
+      }
 
       // ── Filter Entities for Active Institution ──
       const targetBatches = allValidBatches.filter(b => {
@@ -658,33 +686,7 @@ export async function renderCurriculum(area) {
       const l3AttBatches = filteredBatches.filter(b => b.l3.att !== null);
       const avgL3Att = l3AttBatches.length ? Math.round(l3AttBatches.reduce((sum, b) => sum + b.l3.att, 0) / l3AttBatches.length) : 0;
 
-      // ────────────────────────────────────────────────────────────
-      // 2. SET TOPBAR TABS (CEC vs TOP) - NO ICONS
-      // ────────────────────────────────────────────────────────────
-      if (typeof window.setTopbarTabs === 'function') {
-        const cecCount = allValidBatches.filter(b => !b.program_id || b.program_id === cecProgramId || (b.name && String(b.name).match(/^\d+/))).length;
-        const topCount = allValidBatches.length - cecCount;
-        const topbarTabs = [
-          {
-            id: 'CEC',
-            label: 'CEC — Cake English Course',
-            icon: '',
-            val: `${cecCount} Batches`,
-            valColor: C.TACT
-          },
-          {
-            id: 'TOP',
-            label: 'TOP — Top Occupational Program',
-            icon: '',
-            val: `${topCount} Batches`,
-            valColor: C.ORANGE
-          }
-        ];
-        const visibleTabs = activeTenant === 'ALL'
-          ? topbarTabs
-          : topbarTabs.filter(t => t.id === activeTenant);
-        window.setTopbarTabs(visibleTabs, window._boardActiveTab, 'window._switchBoardTab');
-      }
+      // Topbar tabs already rendered at top of renderBoardView()
 
       const isEditMode = document.body.classList.contains('global-edit-mode-on') || window._boardEditMode;
       const showProgramCol = window._boardActiveTab !== 'CEC';

@@ -185,6 +185,34 @@ export async function uploadStudentAvatar(file, studentId = null, meta = {}) {
   throw new Error(upRes?.error || 'Google Drive photo upload failed. Please try again.');
 }
 
+/**
+ * Processes (<= 100 KB 3:4) and uploads a tutor portrait strictly to Google Drive
+ * (TopsCore Database / Tutor Photos) via syncToSheets (zero photos stored in Supabase).
+ */
+export async function uploadTutorAvatar(file, meta = {}) {
+  if (!file) throw new Error('No file provided.');
+  const compressedDataUrl = await processAndCompressAvatar(file, 'tutor');
+  const focus = await detectFaceFocalPoint(compressedDataUrl).catch(() => null);
+
+  const { syncToSheets } = await import('../sheets-sync.js');
+  const upRes = await syncToSheets('uploadPhoto', {
+    isTutor: true,
+    institution: meta.institution || 'CEC',
+    program: 'Tutor',
+    batch: 'Photos',
+    studentName: meta.fullName || meta.tutorName || ('Tutor_' + Date.now()),
+    base64: compressedDataUrl,
+    mimeType: compressedDataUrl.startsWith('data:image/webp') ? 'image/webp' : 'image/jpeg',
+    overwrite: true
+  });
+
+  if (upRes && upRes.ok && upRes.photoUrl && /^https?:\/\//i.test(upRes.photoUrl)) {
+    return focus ? appendAvatarFocus(upRes.photoUrl, focus) : upRes.photoUrl;
+  }
+
+  throw new Error(upRes?.error || 'Google Drive tutor photo upload failed. Please try again.');
+}
+
 const _FOCUS_CACHE_KEY = 'topscore_face_focus_v1';
 let _focusCacheObj = null;
 

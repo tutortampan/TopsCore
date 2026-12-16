@@ -42,13 +42,13 @@ export const STAGE_DEFINITIONS = [
     headline: 'Session Reflection & Closing Summary',
     guidelines: [
       'Share feedback on communication clarity and persuasive points made during the call.',
-      'Highlight 2 key vocabulary collocations effectively used in the conversation.',
+      'Highlight 2 key vocabulary collocations effectively used in the dialogue.',
       'Deliver final professional sign-off and wrap up the session.'
     ]
   }
 ];
 
-export class ConversationPacingEngine {
+export class DialoguePacingEngine {
   constructor(options = {}) {
     this.totalDurationSeconds = options.durationMinutes ? options.durationMinutes * 60 : 3600; // 60 mins
     this.studentInfo = options.studentInfo || { id: 'self', name: 'Student A', role: 'Lead Engineer' };

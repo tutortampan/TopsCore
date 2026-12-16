@@ -469,7 +469,7 @@ Return strict JSON:
       });
     }
 
-    // ─── MODE 3: DIALOGUE (Live Conversation Exam) ───────────────────────────
+    // ─── MODE 3: DIALOGUE (Live Dialogue Exam) ───────────────────────────
     if (mode === 'dialogue') {
       const studentName = String(body?.studentName || 'Student');
       const studentId = String(body?.studentId || '');

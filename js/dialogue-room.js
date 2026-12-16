@@ -1,14 +1,14 @@
-// TopsCore LMS — Peer-to-Peer 1-Hour Conversation Room Controller
-// Wires WebRTC audio mesh, 4-stage pacing, Speech-to-Text, and 5-Pillar AI evaluation.
+// TopsCore LMS — Peer-to-Peer Dialogue Room Controller
+// Wires WebRTC audio mesh, pacing, and 4-Pillar Speech Evaluation.
 
 import { getSupabase } from './supabase.js';
 import { WebRTCCallEngine } from './webrtc-call.js';
-import { ConversationPacingEngine } from './conversation-pacing.js';
-import { evaluateAndSaveConversation } from './conversation-eval.js';
+import { DialoguePacingEngine } from './dialogue-pacing.js';
+import { evaluateAndSaveSpeech } from './speech-eval.js';
 import { TOPSCORE_COLORS } from './grading.js';
 import { getSvgIcon } from './svg-icons.js?v=20261114_v487';
 
-class ConversationRoomApp {
+class DialogueRoomApp {
   constructor() {
     this.sb = null;
     this.channel = null;
@@ -51,6 +51,7 @@ class ConversationRoomApp {
     this.topicLocked = false;
     this.activeTurnId = null;
     this.questionTurnCount = 0;
+    this.questionSpeakerTurns = {};
     this.participants = [];
     this.poolChannel = null;
     this.poolMembers = [];
@@ -389,6 +390,14 @@ class ConversationRoomApp {
     if (!feed || !Array.isArray(qs) || qs.length === 0) return;
     const esc = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
     const isFinished = this.isSessionCompleted === true;
+    const speakers = (this.participants && this.participants.length >= 2)
+      ? this.participants
+      : [this.student, this.peer].filter(Boolean);
+    const spCount = Math.max(2, speakers.length);
+    const qTurns = (this.questionSpeakerTurns && this.questionSpeakerTurns[activeIdx]) || {};
+    const spColors = spCount >= 3
+      ? ['#dc2626', '#ca8a04', '#16a34a']
+      : ['#65a30d', '#ea580c'];
 
     const rowsHtml = qs.slice(0, 10).map((qText, qIdx) => {
       const hasDone = isFinished || qIdx < activeIdx;
@@ -398,29 +407,53 @@ class ConversationRoomApp {
       let rowBg = '#ffffff';
       let rowText = '#94a3b8';
       let noColor = '#94a3b8';
-      let statusHtml = `<span style="display:inline-flex; align-items:center; justify-content:center;" title="Locked"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#eab308" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg></span>`;
+      let statusCellsHtml = `<td colspan="${spCount}" style="text-align:center; padding:4px; vertical-align:middle;"><span style="display:inline-flex; align-items:center; justify-content:center;" title="Locked"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#eab308" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg></span></td>`;
 
       if (hasDone) {
         rowBg = 'rgba(56, 189, 248, 0.22)';
         rowText = '#0f172a';
         noColor = '#0f172a';
-        statusHtml = `<span style="color:#16a34a; font-size:16px; font-weight:900;" title="Completed">✔</span>`;
+        statusCellsHtml = speakers.map((_, sIdx) => `
+          <td style="text-align:center; padding:2px; vertical-align:middle;${sIdx < spCount - 1 ? ' border-right:1px solid #cbd5e1;' : ''}">
+            <span style="color:#16a34a; font-size:16px; font-weight:900;" title="Completed (3/3)">✔</span>
+          </td>
+        `).join('');
       } else if (isSelected) {
         rowBg = '#ffffff';
         rowText = '#0f172a';
         noColor = '#0284c7';
-        statusHtml = `<span class="conv-rec-dot" title="Active"></span>`;
+        statusCellsHtml = speakers.map((sp, sIdx) => {
+          const cnt = Math.min(3, Number(qTurns[sp?.id] || 0));
+          const isTurnNow = sp?.id && sp.id === this.activeTurnId;
+          const clr = spColors[sIdx % spColors.length];
+          let cellInner = '';
+          if (cnt >= 3) {
+            cellInner = `<span style="color:#16a34a; font-size:16px; font-weight:900;" title="3/3 Done">✔</span>`;
+          } else if (isTurnNow) {
+            cellInner = cnt > 0
+              ? `<span style="display:inline-flex; align-items:center; gap:3px; font-size:12px; font-weight:800; color:${clr};"><span class="conv-rec-dot"></span>${cnt}</span>`
+              : `<span class="conv-rec-dot" title="Speaking now (0/3)"></span>`;
+          } else {
+            cellInner = `<span style="font-size:12px; font-weight:800; color:${cnt > 0 ? clr : '#94a3b8'};">${cnt}</span>`;
+          }
+          return `
+            <td style="text-align:center; padding:2px; vertical-align:middle;${sIdx < spCount - 1 ? ' border-right:1px solid #cbd5e1;' : ''}" title="${esc(this._formatCallName(sp, `Speaker ${sIdx + 1}`))}: ${cnt}/3">
+              ${cellInner}
+            </td>
+          `;
+        }).join('');
       }
 
       return `
         <tr data-conv-qidx="${qIdx}" style="background:${rowBg}; border-bottom:${isSelected ? '2px solid #06b6d4' : '1px solid #cbd5e1'}; ${isSelected ? 'outline:2px solid #06b6d4; outline-offset:-2px;' : ''} cursor:${isLocked ? 'not-allowed' : 'pointer'};">
           <td style="text-align:center; font-size:12px; font-weight:800; color:${noColor}; padding:5px 2px; vertical-align:middle; border-right:1px solid #cbd5e1;">${qIdx + 1}</td>
           <td style="text-align:left; font-size:12px; font-weight:${isSelected ? '700' : (hasDone ? '600' : '500')}; color:${rowText}; line-height:1.25; padding:5px 8px; vertical-align:middle; white-space:normal; word-break:break-word; border-right:1px solid #cbd5e1;">${esc(qText)}</td>
-          <td style="text-align:center; padding:4px; vertical-align:middle;">${statusHtml}</td>
+          ${statusCellsHtml}
         </tr>
       `;
     }).join('');
 
+    const statusColWidth = spCount * 30;
     feed.innerHTML = `
       <style>
         @keyframes convRecPulse {
@@ -428,16 +461,16 @@ class ConversationRoomApp {
           50% { transform: scale(1.18); opacity: 1; box-shadow: 0 0 0 5px rgba(239,68,68,0); }
         }
         .conv-rec-dot {
-          display: inline-block; width: 10px; height: 10px; border-radius: 50%;
+          display: inline-block; width: 9px; height: 9px; border-radius: 50%;
           background: #ef4444; animation: convRecPulse 1.1s ease-in-out infinite;
         }
       </style>
       <table id="conv-questions-table" style="width:100%; height:100%; border-collapse:collapse; table-layout:fixed; background:#ffffff;">
         <thead>
           <tr style="background:#0f172a !important; border-bottom:1px solid #334155; height:30px; min-height:30px; max-height:30px;">
-            <th style="width:34px; text-align:center; font-size:12px; font-weight:800; color:#ffffff !important; letter-spacing:0.5px; padding:4px 2px; border-right:1px solid #334155;">NO</th>
-            <th style="text-align:left; font-size:12px; font-weight:800; color:#ffffff !important; letter-spacing:0.5px; padding:4px 8px; border-right:1px solid #334155;">QUESTIONS</th>
-            <th style="width:54px; text-align:center; font-size:12px; font-weight:800; color:#ffffff !important; letter-spacing:0.5px; padding:4px 4px;">STATUS</th>
+            <th style="width:34px; text-align:center; font-size:12px; font-weight:800; color:#ffffff !important; letter-spacing:0.3px; padding:4px 2px; border-right:1px solid #334155;">NO</th>
+            <th style="text-align:left; font-size:12px; font-weight:800; color:#ffffff !important; letter-spacing:0.3px; padding:4px 8px; border-right:1px solid #334155;">QUESTIONS</th>
+            <th colspan="${spCount}" style="width:${statusColWidth}px; text-align:center; font-size:12px; font-weight:800; color:#ffffff !important; letter-spacing:0.3px; padding:4px 4px;">STATUS</th>
           </tr>
         </thead>
         <tbody>${rowsHtml}</tbody>
@@ -809,12 +842,52 @@ class ConversationRoomApp {
     const curIdx = list.findIndex(p => p.id === this.student.id);
     const nextPerson = list[(curIdx + 1) % list.length];
     if (!nextPerson?.id) return;
+
+    const qIdx = Number(this.currentQuestionIndex || 0);
+    if (!this.questionSpeakerTurns) this.questionSpeakerTurns = {};
+    if (!this.questionSpeakerTurns[qIdx]) this.questionSpeakerTurns[qIdx] = {};
+    this.questionSpeakerTurns[qIdx][this.student.id] = (this.questionSpeakerTurns[qIdx][this.student.id] || 0) + 1;
+
     this.questionTurnCount = (this.questionTurnCount || 0) + 1;
+    const allDoneForQuestion = list.every(p => (this.questionSpeakerTurns[qIdx][p.id] || 0) >= 3);
+    const totalQs = (this.topicData?.guidedQuestions || []).length || 10;
+
+    if (allDoneForQuestion) {
+      if (qIdx < totalQs - 1) {
+        const nextQ = qIdx + 1;
+        this._applyTurnState(nextPerson.id);
+        this.setQuestionIndex(nextQ, true);
+        this._broadcast({
+          type: 'turn_pass',
+          nextSpeakerId: nextPerson.id,
+          questionTurnCount: 0,
+          questionIndex: qIdx,
+          speakerTurns: this.questionSpeakerTurns[qIdx]
+        });
+        return;
+      }
+      this.isSessionCompleted = true;
+      this._applyTurnState(nextPerson.id);
+      this._renderTopicData();
+      this._broadcast({
+        type: 'turn_pass',
+        nextSpeakerId: nextPerson.id,
+        questionTurnCount: this.questionTurnCount,
+        questionIndex: qIdx,
+        speakerTurns: this.questionSpeakerTurns[qIdx],
+        completed: true
+      });
+      return;
+    }
+
     this._applyTurnState(nextPerson.id);
+    this._renderTopicData();
     this._broadcast({
       type: 'turn_pass',
       nextSpeakerId: nextPerson.id,
-      questionTurnCount: this.questionTurnCount
+      questionTurnCount: this.questionTurnCount,
+      questionIndex: qIdx,
+      speakerTurns: this.questionSpeakerTurns[qIdx]
     });
   }
 
@@ -898,7 +971,7 @@ class ConversationRoomApp {
     const btnEnd = document.getElementById('btn-end-session');
     if (btnEnd) {
       btnEnd.onclick = () => {
-        if (confirm('Are you sure you want to end this conversation session and generate AI evaluations?')) {
+        if (confirm('Are you sure you want to end this dialogue session and run Speech Evaluation?')) {
           this.finishAndEvaluate();
         }
       };
@@ -971,7 +1044,7 @@ class ConversationRoomApp {
     window.history.replaceState({}, '', url.toString());
 
     // 1. Initialize Pacing Engine
-    this.pacing = new ConversationPacingEngine({
+    this.pacing = new DialoguePacingEngine({
       durationMinutes: 60,
       studentInfo: this.student,
       targetVocab: this.topicData.targetVocab,
@@ -1126,9 +1199,17 @@ class ConversationRoomApp {
         if (typeof payload.questionTurnCount === 'number') {
           this.questionTurnCount = payload.questionTurnCount;
         }
+        if (typeof payload.questionIndex === 'number' && payload.speakerTurns) {
+          if (!this.questionSpeakerTurns) this.questionSpeakerTurns = {};
+          this.questionSpeakerTurns[payload.questionIndex] = payload.speakerTurns;
+        }
+        if (payload.completed === true) {
+          this.isSessionCompleted = true;
+        }
         if (payload.nextSpeakerId) {
           this._applyTurnState(payload.nextSpeakerId);
         }
+        this._renderTopicData();
         break;
 
       case 'prompt_step':
@@ -1156,7 +1237,10 @@ class ConversationRoomApp {
         break;
 
       case 'session_complete':
-        this.finishAndEvaluate(payload.payload, false);
+        this.finishAndEvaluate(
+          { ...(payload.payload || {}), sharedEval: payload.sharedEval || null },
+          false
+        );
         break;
     }
   }
@@ -1360,6 +1444,8 @@ class ConversationRoomApp {
     if (document.getElementById('conv-questions-table')) return;
     const feed = document.getElementById('transcript-feed');
     if (!feed) return;
+    // Skip live bubble injection when 10-question table is rendered
+    if (document.getElementById('conv-questions-table')) return;
     let liveEl = document.getElementById('conv-live-interim-bubble');
     const clean = String(text || '').trim();
     if (!clean) {
@@ -1391,6 +1477,7 @@ class ConversationRoomApp {
     const feed = document.getElementById('transcript-feed');
     if (!feed) return;
 
+    if (document.getElementById('conv-questions-table')) return;
     const bubble = document.createElement('div');
     const isSystem = turn.speakerName === 'System';
     bubble.className = `conv-turn-bubble ${isSystem ? 'system' : (turn.isSelf ? 'mine' : 'peer')}`;
@@ -1450,12 +1537,14 @@ class ConversationRoomApp {
   }
 
   _showTurnSignal(text) {
-    this._appendTranscriptBubble({
-      isSelf: false,
-      speakerName: 'System',
-      text: text,
-      timestamp: new Date().toISOString()
-    });
+    const banner = document.getElementById('bottom-ad-banner');
+    if (!banner || !text) return;
+    if (!this._defaultBannerHtml) this._defaultBannerHtml = banner.innerHTML;
+    banner.innerHTML = `<span style="font-size:12px; font-weight:700; color:#38bdf8; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; padding:0 10px;">${String(text).replace(/</g, '&lt;').replace(/>/g, '&gt;')}</span>`;
+    clearTimeout(this._bannerRestoreTimer);
+    this._bannerRestoreTimer = setTimeout(() => {
+      if (banner && this._defaultBannerHtml) banner.innerHTML = this._defaultBannerHtml;
+    }, 3500);
   }
 
   _ensureDialogueAudioRecorder() {
@@ -1522,15 +1611,8 @@ class ConversationRoomApp {
     const localSession = this.pacing ? this.pacing.finishSession() : { chatLog: [] };
     const finalPayload = payload || localSession;
 
-    if (broadcast) {
-      this._broadcast({
-        type: 'session_complete',
-        payload: finalPayload
-      });
-    }
-
-    // Call 5-Pillar Evaluation
-    const evalData = await evaluateAndSaveConversation({
+    // Shared pair/trio evaluation: submitter evaluates once and broadcasts the exact same score to partners
+    const evalData = await evaluateAndSaveSpeech({
       mode: 'dialogue',
       studentId: this.student.id,
       studentName: this.student.name,
@@ -1541,8 +1623,18 @@ class ConversationRoomApp {
       chatLog: finalPayload.chatLog,
       totalDurationSeconds: finalPayload.totalDurationSeconds,
       audio_base64: audioPayload?.base64 || undefined,
-      audio_mime_type: audioPayload?.mimeType || undefined
+      audio_mime_type: audioPayload?.mimeType || undefined,
+      precomputedEval: (!broadcast && finalPayload?.sharedEval) ? finalPayload.sharedEval : undefined
     });
+
+    if (broadcast) {
+      const { attemptId: _omitAttemptId, ...sharedEval } = evalData || {};
+      this._broadcast({
+        type: 'session_complete',
+        payload: finalPayload,
+        sharedEval
+      });
+    }
 
     this._showEvaluationModal(evalData);
   }
@@ -1551,8 +1643,18 @@ class ConversationRoomApp {
     const modal = document.getElementById('eval-modal');
     if (!modal) return;
 
+    const to25 = (raw) => Math.max(0, Math.min(25, Math.round(Number(raw || 0) / 4)));
+    const fcPts = to25(evalData.pillars?.fluency_coherence?.score ?? evalData.rubric?.fluency_coherence ?? evalData.pillars?.fluency?.score ?? 0);
+    const grPts = to25(evalData.pillars?.grammar?.score ?? evalData.rubric?.grammar ?? 0);
+    const vcPts = to25(evalData.pillars?.vocabulary?.score ?? evalData.rubric?.vocabulary ?? 0);
+    const prPts = to25(evalData.pillars?.pronunciation?.score ?? evalData.rubric?.pronunciation ?? 0);
+    const totalPts = Math.max(0, Math.min(100, fcPts + grPts + vcPts + prPts));
+
     const scoreElem = document.getElementById('modal-final-score');
-    if (scoreElem) scoreElem.textContent = `${evalData.final_score}%`;
+    if (scoreElem) scoreElem.textContent = `${evalData.final_score ?? totalPts}%`;
+
+    const ptsElem = document.getElementById('modal-final-points');
+    if (ptsElem) ptsElem.textContent = `${totalPts} / 100 PTS`;
 
     const gradeBadge = document.getElementById('modal-final-grade');
     if (gradeBadge) {
@@ -1564,23 +1666,20 @@ class ConversationRoomApp {
     const predElem = document.getElementById('modal-final-predicate');
     if (predElem) predElem.textContent = `${evalData.predicate} Speaking Performance`;
 
-    const sFluency = document.getElementById('score-fluency');
-    if (sFluency) sFluency.textContent = `${evalData.pillars?.fluency?.score ?? 0}%`;
-
-    const sPronunc = document.getElementById('score-pronunciation');
-    if (sPronunc) sPronunc.textContent = evalData.pillars?.pronunciation?.score != null ? `${evalData.pillars.pronunciation.score}%` : 'N/A';
-
-    const sVocab = document.getElementById('score-vocab');
-    if (sVocab) sVocab.textContent = `${evalData.pillars?.vocabulary?.score ?? 0}%`;
+    const sFC = document.getElementById('score-fluency-coherence');
+    if (sFC) sFC.textContent = `${fcPts} / 25`;
 
     const sGrammar = document.getElementById('score-grammar');
-    if (sGrammar) sGrammar.textContent = `${evalData.pillars?.grammar?.score ?? 0}%`;
+    if (sGrammar) sGrammar.textContent = `${grPts} / 25`;
 
-    const sComp = document.getElementById('score-comprehension');
-    if (sComp) sComp.textContent = `${evalData.pillars?.comprehension?.score ?? evalData.pillars?.relevance?.score ?? 0}%`;
+    const sVocab = document.getElementById('score-vocab');
+    if (sVocab) sVocab.textContent = `${vcPts} / 25`;
+
+    const sPronunc = document.getElementById('score-pronunciation');
+    if (sPronunc) sPronunc.textContent = `${prPts} / 25`;
 
     const feedbackElem = document.getElementById('modal-eval-feedback');
-    if (feedbackElem) feedbackElem.textContent = evalData.feedback || '';
+    if (feedbackElem) feedbackElem.textContent = evalData.summary || evalData.feedback || '';
 
     const btnReport = document.getElementById('btn-view-report');
     if (btnReport && evalData.attemptId) {
@@ -1597,7 +1696,8 @@ class ConversationRoomApp {
 // Auto-start on load
 if (typeof window !== 'undefined') {
   window.addEventListener('DOMContentLoaded', () => {
-    const app = new ConversationRoomApp();
+    const app = new DialogueRoomApp();
+    window.dialogueRoomApp = app;
     window.conversationRoomApp = app;
     window.convRoomApp = app;
     app.init().catch(err => console.error('[Room] Init failed:', err));

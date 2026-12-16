@@ -6892,35 +6892,40 @@ body.dashboard-page .bottom-bar-btn {
   height: 40px !important;
   min-width: 40px !important;
   max-width: 40px !important;
-  border-radius: 8px !important;
-  background: rgba(255, 255, 255, 0.05) !important;
-  border: 1px solid rgba(255, 255, 255, 0.15) !important;
-  color: #94a3b8 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  color: rgba(248, 250, 252, 0.78) !important;
   display: flex !important;
   align-items: center !important;
   justify-content: center !important;
   cursor: pointer !important;
-  transition: all 0.2s ease !important;
+  transition: color 0.15s ease, transform 0.15s ease !important;
   padding: 0 !important;
   flex-shrink: 0 !important;
 }
 
-body.dashboard-page .bottom-bar-btn:hover {
-  background: rgba(255, 255, 255, 0.1) !important;
+body.dashboard-page .bottom-bar-btn:hover,
+body.dashboard-page .bottom-bar-btn:focus,
+body.dashboard-page .bottom-bar-btn:focus-visible {
+  background: transparent !important;
+  border: none !important;
+  outline: none !important;
+  box-shadow: none !important;
   color: #ffffff !important;
-  border-color: rgba(255, 255, 255, 0.3) !important;
 }
 
 body.dashboard-page .bottom-bar-btn.btn-exit-square:hover {
-  background: rgba(var(--grade-e-rgb), 0.15) !important;
+  background: transparent !important;
+  border: none !important;
   color: var(--grade-e) !important;
-  border-color: rgba(var(--grade-e-rgb), 0.4) !important;
 }
 
 body.dashboard-page .bottom-bar-btn.btn-lobby-square:hover {
-  background: rgba(56, 189, 248, 0.15) !important;
+  background: transparent !important;
+  border: none !important;
   color: #38bdf8 !important;
-  border-color: rgba(56, 189, 248, 0.4) !important;
 }
 
 body.dashboard-page .bottom-bar-center {
@@ -6931,15 +6936,91 @@ body.dashboard-page .bottom-bar-center {
   justify-content: center !important;
 }
 
+/* Theme-reactive Grade Ink & Neutral No-Exam Tokens (Dark: Modern Editorial | Light: Editorial 1-Color) */
+html body.dashboard-page {
+  --grade-ink-star: #22c55e;
+  --grade-ink-a: #22c55e;
+  --grade-ink-b: #a3e635;
+  --grade-ink-c: #facc15;
+  --grade-ink-d: #fb923c;
+  --grade-ink-e: #ef4444;
+  --grade-ink-neutral: #94a3b8;
+  --grade-chip-neutral-bg: rgba(148, 163, 184, 0.2);
+  --grade-chip-neutral-txt: #cbd5e1;
+}
+
+html[data-theme="light"] body.dashboard-page {
+  --grade-ink-star: #15803d;
+  --grade-ink-a: #15803d;
+  --grade-ink-b: #55b00d;
+  --grade-ink-c: #e5a900;
+  --grade-ink-d: #e35e11;
+  --grade-ink-e: #dc2626;
+  --grade-ink-neutral: #64748b;
+  --grade-chip-neutral-bg: #e2e8f0;
+  --grade-chip-neutral-txt: #475569;
+}
+
+/* Light Mode Badge Chips (Unified Single-Hex + Cutout #FFFFFF text) */
+html[data-theme="light"] body.dashboard-page .leaderboard-grade-chip[data-grade="★"],
+html[data-theme="light"] body.dashboard-page .leaderboard-grade-chip[data-grade="S"],
+html[data-theme="light"] body.dashboard-page .leaderboard-grade-chip[data-grade="A"] { background: #15803d !important; color: #ffffff !important; }
+html[data-theme="light"] body.dashboard-page .leaderboard-grade-chip[data-grade="B"] { background: #55b00d !important; color: #ffffff !important; }
+html[data-theme="light"] body.dashboard-page .leaderboard-grade-chip[data-grade="C"],
+html[data-theme="light"] body.dashboard-page .leaderboard-grade-chip[data-grade="R"] { background: #e5a900 !important; color: #ffffff !important; }
+html[data-theme="light"] body.dashboard-page .leaderboard-grade-chip[data-grade="D"] { background: #e35e11 !important; color: #ffffff !important; }
+html[data-theme="light"] body.dashboard-page .leaderboard-grade-chip[data-grade="E"],
+html[data-theme="light"] body.dashboard-page .leaderboard-grade-chip[data-grade="F"] { background: #dc2626 !important; color: #ffffff !important; }
+
+/* Dark Mode Cutout Badge/Strip/CTA Text (#000000 for CEC Dark | #131C31 for TOP Dark) */
+html[data-institution="CEC"]:not([data-theme="light"]) body.dashboard-page .leaderboard-grade-chip:not([data-grade="NEW"]),
+html[data-institution="CEC"]:not([data-theme="light"]) body.dashboard-page .next-test-play-capsule .next-test-go-btn.is-single-capsule-play,
+html[data-institution="CEC"]:not([data-theme="light"]) body.dashboard-page #welcome-banner-section .hero-identity-top #welcome-name,
+html[data-institution="CEC"]:not([data-theme="light"]) body.dashboard-page #welcome-banner-section .hero-identity-top .hero-student-name,
+html[data-institution="CEC"]:not([data-theme="light"]) body.dashboard-page #welcome-banner-section .hero-identity-top #welcome-meta-wrapper,
+html[data-institution="CEC"]:not([data-theme="light"]) body.dashboard-page #welcome-banner-section .hero-identity-top .hero-academic-meta,
+html[data-institution="CEC"]:not([data-theme="light"]) body.dashboard-page #welcome-banner-section .hero-identity-top .meta-sep {
+  color: #000000 !important;
+  text-shadow: none !important;
+}
+
+html[data-institution="TOP"]:not([data-theme="light"]) body.dashboard-page .leaderboard-grade-chip:not([data-grade="NEW"]),
+html[data-institution="TOP"]:not([data-theme="light"]) body.dashboard-page .next-test-play-capsule .next-test-go-btn.is-single-capsule-play,
+html[data-institution="TOP"]:not([data-theme="light"]) body.dashboard-page .dock-tab-btn.active,
+html[data-institution="TOP"]:not([data-theme="light"]) body.dashboard-page .dock-tab-btn.active .tab-label-text,
+html[data-institution="TOP"]:not([data-theme="light"]) body.dashboard-page .dock-tab-btn.active span,
+html[data-institution="TOP"]:not([data-theme="light"]) body.dashboard-page #welcome-banner-section .hero-identity-top #welcome-name,
+html[data-institution="TOP"]:not([data-theme="light"]) body.dashboard-page #welcome-banner-section .hero-identity-top .hero-student-name,
+html[data-institution="TOP"]:not([data-theme="light"]) body.dashboard-page #welcome-banner-section .hero-identity-top #welcome-meta-wrapper,
+html[data-institution="TOP"]:not([data-theme="light"]) body.dashboard-page #welcome-banner-section .hero-identity-top .hero-academic-meta,
+html[data-institution="TOP"]:not([data-theme="light"]) body.dashboard-page #welcome-banner-section .hero-identity-top .meta-sep {
+  color: #131c31 !important;
+  text-shadow: none !important;
+}
+
+body.dashboard-page .leaderboard-grade-chip[data-grade="★"],
+body.dashboard-page .leaderboard-grade-chip[data-grade="S"],
+body.dashboard-page .leaderboard-grade-chip[data-grade="A"] { background: #22c55e !important; color: #0f172a !important; }
+body.dashboard-page .leaderboard-grade-chip[data-grade="B"] { background: #a3e635 !important; color: #0f172a !important; }
+body.dashboard-page .leaderboard-grade-chip[data-grade="C"],
+body.dashboard-page .leaderboard-grade-chip[data-grade="R"] { background: #facc15 !important; color: #0f172a !important; }
+body.dashboard-page .leaderboard-grade-chip[data-grade="D"] { background: #fb923c !important; color: #0f172a !important; }
+body.dashboard-page .leaderboard-grade-chip[data-grade="E"],
+body.dashboard-page .leaderboard-grade-chip[data-grade="F"] { background: #ef4444 !important; color: #0f172a !important; }
+body.dashboard-page .leaderboard-grade-chip[data-grade="NEW"] {
+  background: var(--grade-chip-neutral-bg, rgba(148, 163, 184, 0.2)) !important;
+  color: var(--grade-chip-neutral-txt, #cbd5e1) !important;
+}
+
 /* Leaderboard Current User Highlighting (Regular 400 Weight SSOT, No (You) text) */
 body.dashboard-page .leaderboard-student-name.is-current-user {
-  color: #38bdf8 !important;
+  color: var(--row-grade-color, var(--grade-ink-neutral, #94a3b8)) !important;
   font-weight: var(--fw-body) !important;
   text-shadow: none !important;
 }
 
 body.dashboard-page .standings-row .student-nickname-hl {
-  color: var(--row-grade-color, var(--primary-tactical, #38bdf8)) !important;
+  color: var(--row-grade-color, var(--grade-ink-neutral, #94a3b8)) !important;
 }
 
 /* Task 7-Grade Sub-Row in Completed Tests (Gambar 2 Blueprint) */
@@ -6997,135 +7078,967 @@ body.dashboard-page .task-mini-grade.is-empty {
    High-specificity (html[data-institution] body.dashboard-page) to strictly override
    all body.dashboard-page .* rules (0,2,1).
    ============================================================ */
-html[data-institution="CEC"] body.dashboard-page,
-body.dashboard-page[data-institution="CEC"] {
+html[data-institution="CEC"][data-theme="dark"] body.dashboard-page,
+body.dashboard-page[data-institution="CEC"][data-theme="dark"] {
   background: #000000 !important;
   background-color: #000000 !important;
   color: #ffffff !important;
 }
 
-html[data-institution="CEC"] body.dashboard-page .dashboard-shell,
-html[data-institution="CEC"] body.dashboard-page .dashboard-content,
-html[data-institution="CEC"] body.dashboard-page .dashboard-main,
-html[data-institution="CEC"] body.dashboard-page .dashboard-grid {
+html[data-institution="CEC"][data-theme="dark"] body.dashboard-page .dashboard-shell,
+html[data-institution="CEC"][data-theme="dark"] body.dashboard-page .dashboard-content,
+html[data-institution="CEC"][data-theme="dark"] body.dashboard-page .dashboard-main,
+html[data-institution="CEC"][data-theme="dark"] body.dashboard-page .dashboard-grid {
   background: #000000 !important;
   background-color: #000000 !important;
 }
 
-html[data-institution="CEC"] body.dashboard-page .card,
-html[data-institution="CEC"] body.dashboard-page #welcome-banner-section,
-html[data-institution="CEC"] body.dashboard-page .welcome-banner,
-html[data-institution="CEC"] body.dashboard-page .dashboard-classes-deck,
-html[data-institution="CEC"] body.dashboard-page .dashboard-classes-bar,
-html[data-institution="CEC"] body.dashboard-page .dashboard-grade-legend,
-html[data-institution="CEC"] body.dashboard-page .perf-pillar,
-html[data-institution="CEC"] body.dashboard-page .dashboard-next-test-deck,
-html[data-institution="CEC"] body.dashboard-page .next-test-card,
-html[data-institution="CEC"] body.dashboard-page .next-test-header-bar,
-html[data-institution="CEC"] body.dashboard-page .dashboard-standings-card,
-html[data-institution="CEC"] body.dashboard-page .student-attend-card,
-html[data-institution="CEC"] body.dashboard-page .class-selector-card,
-html[data-institution="CEC"] body.dashboard-page .class-dropdown-btn,
-html[data-institution="CEC"] body.dashboard-page .grade-summary-bar,
-html[data-institution="CEC"] body.dashboard-page .dashboard-panel,
-html[data-institution="CEC"] body.dashboard-page .table-wrap,
-html[data-institution="CEC"] body.dashboard-page .standings-table-wrap,
-html[data-institution="CEC"] body.dashboard-page .completed-table-wrap,
-html[data-institution="CEC"] body.dashboard-page #batch-leaderboard-container,
-html[data-institution="CEC"] body.dashboard-page #completed-Tests-container,
-html[data-institution="CEC"] body.dashboard-page .vocab-vault-card,
-html[data-institution="CEC"] body.dashboard-page .modal-box {
+html[data-institution="CEC"][data-theme="dark"] body.dashboard-page .card,
+html[data-institution="CEC"][data-theme="dark"] body.dashboard-page #welcome-banner-section,
+html[data-institution="CEC"][data-theme="dark"] body.dashboard-page .welcome-banner,
+html[data-institution="CEC"][data-theme="dark"] body.dashboard-page .dashboard-classes-deck,
+html[data-institution="CEC"][data-theme="dark"] body.dashboard-page .dashboard-classes-bar,
+html[data-institution="CEC"][data-theme="dark"] body.dashboard-page .dashboard-grade-legend,
+html[data-institution="CEC"][data-theme="dark"] body.dashboard-page .perf-pillar,
+html[data-institution="CEC"][data-theme="dark"] body.dashboard-page .dashboard-next-test-deck,
+html[data-institution="CEC"][data-theme="dark"] body.dashboard-page .next-test-card,
+html[data-institution="CEC"][data-theme="dark"] body.dashboard-page .next-test-header-bar,
+html[data-institution="CEC"][data-theme="dark"] body.dashboard-page .dashboard-standings-card,
+html[data-institution="CEC"][data-theme="dark"] body.dashboard-page .student-attend-card,
+html[data-institution="CEC"][data-theme="dark"] body.dashboard-page .class-selector-card,
+html[data-institution="CEC"][data-theme="dark"] body.dashboard-page .class-dropdown-btn,
+html[data-institution="CEC"][data-theme="dark"] body.dashboard-page .grade-summary-bar,
+html[data-institution="CEC"][data-theme="dark"] body.dashboard-page .dashboard-panel,
+html[data-institution="CEC"][data-theme="dark"] body.dashboard-page .table-wrap,
+html[data-institution="CEC"][data-theme="dark"] body.dashboard-page .standings-table-wrap,
+html[data-institution="CEC"][data-theme="dark"] body.dashboard-page .completed-table-wrap,
+html[data-institution="CEC"][data-theme="dark"] body.dashboard-page #batch-leaderboard-container,
+html[data-institution="CEC"][data-theme="dark"] body.dashboard-page #completed-Tests-container,
+html[data-institution="CEC"][data-theme="dark"] body.dashboard-page .vocab-vault-card,
+html[data-institution="CEC"][data-theme="dark"] body.dashboard-page .modal-box {
   background: #0b0b0b !important;
   background-color: #0b0b0b !important;
   border-color: rgba(var(--tier-rgb), 0.35) !important;
   color: #ffffff !important;
 }
 
-html[data-institution="CEC"] body.dashboard-page .perf-pillar-divider {
+html[data-institution="CEC"][data-theme="dark"] body.dashboard-page .perf-pillar-divider {
   background: rgba(var(--tier-rgb), 0.25) !important;
 }
 
-html[data-institution="CEC"] body.dashboard-page .data-table th,
-html[data-institution="CEC"] body.dashboard-page .data-table thead th,
-html[data-institution="CEC"] body.dashboard-page .standings-card-header,
-html[data-institution="CEC"] body.dashboard-page .dock-tab-header,
-html[data-institution="CEC"] body.dashboard-page .standings-table-header,
-html[data-institution="CEC"] body.dashboard-page .completed-table-header,
-html[data-institution="CEC"] body.dashboard-page .tab-nav,
-html[data-institution="CEC"] body.dashboard-page .tab-bar {
+html[data-institution="CEC"][data-theme="dark"] body.dashboard-page .data-table th,
+html[data-institution="CEC"][data-theme="dark"] body.dashboard-page .data-table thead th,
+html[data-institution="CEC"][data-theme="dark"] body.dashboard-page .standings-card-header,
+html[data-institution="CEC"][data-theme="dark"] body.dashboard-page .dock-tab-header,
+html[data-institution="CEC"][data-theme="dark"] body.dashboard-page .standings-table-header,
+html[data-institution="CEC"][data-theme="dark"] body.dashboard-page .completed-table-header,
+html[data-institution="CEC"][data-theme="dark"] body.dashboard-page .tab-nav,
+html[data-institution="CEC"][data-theme="dark"] body.dashboard-page .tab-bar {
   background: #121212 !important;
   background-color: #121212 !important;
   color: #ffffff !important;
   border-color: rgba(var(--tier-rgb), 0.25) !important;
 }
 
-html[data-institution="CEC"] body.dashboard-page .data-table td,
-html[data-institution="CEC"] body.dashboard-page .data-table tbody tr,
-html[data-institution="CEC"] body.dashboard-page .standings-row,
-html[data-institution="CEC"] body.dashboard-page .standings-row.rank-1-row,
-html[data-institution="CEC"] body.dashboard-page .leaderboard-row,
-html[data-institution="CEC"] body.dashboard-page .completed-row,
-html[data-institution="CEC"] body.dashboard-page .completed-test-row {
+html[data-institution="CEC"][data-theme="dark"] body.dashboard-page .data-table td,
+html[data-institution="CEC"][data-theme="dark"] body.dashboard-page .data-table tbody tr,
+html[data-institution="CEC"][data-theme="dark"] body.dashboard-page .standings-row,
+html[data-institution="CEC"][data-theme="dark"] body.dashboard-page .standings-row.rank-1-row,
+html[data-institution="CEC"][data-theme="dark"] body.dashboard-page .leaderboard-row,
+html[data-institution="CEC"][data-theme="dark"] body.dashboard-page .completed-row,
+html[data-institution="CEC"][data-theme="dark"] body.dashboard-page .completed-test-row {
   background: #0b0b0b !important;
   background-color: #0b0b0b !important;
   color: #ffffff !important;
   border-color: rgba(255, 255, 255, 0.1) !important;
 }
 
-html[data-institution="CEC"] body.dashboard-page .standings-row.my-row {
+html[data-institution="CEC"][data-theme="dark"] body.dashboard-page .standings-row.my-row {
   background: rgba(var(--tier-rgb), 0.12) !important;
   border-left: 3px solid var(--tier-color) !important;
 }
 
-html[data-institution="CEC"] body.dashboard-page .tab-btn:not(.active),
-html[data-institution="CEC"] body.dashboard-page .dock-tab-btn:not(.active) {
+html[data-institution="CEC"][data-theme="dark"] body.dashboard-page .tab-btn:not(.active),
+html[data-institution="CEC"][data-theme="dark"] body.dashboard-page .dock-tab-btn:not(.active) {
   background: #121212 !important;
   color: #cbd5e1 !important;
 }
 
-html[data-institution="CEC"] body.dashboard-page .tab-btn.active,
-html[data-institution="CEC"] body.dashboard-page .dock-tab-btn.active,
-html[data-institution="CEC"] body.dashboard-page .dock-tab-btn.active .tab-label-text,
-html[data-institution="CEC"] body.dashboard-page .dock-tab-btn.active span {
+html[data-institution="CEC"][data-theme="dark"] body.dashboard-page .tab-btn.active,
+html[data-institution="CEC"][data-theme="dark"] body.dashboard-page .dock-tab-btn.active,
+html[data-institution="CEC"][data-theme="dark"] body.dashboard-page .dock-tab-btn.active .tab-label-text,
+html[data-institution="CEC"][data-theme="dark"] body.dashboard-page .dock-tab-btn.active span {
   background: var(--tier-color) !important;
   color: #000000 !important;
   border-color: var(--tier-color) !important;
 }
 
-html[data-institution="CEC"] body.dashboard-page[data-tier="E"] .dock-tab-btn.active,
-html[data-institution="CEC"] body.dashboard-page[data-tier="E"] .dock-tab-btn.active .tab-label-text,
-html[data-institution="CEC"] body.dashboard-page[data-tier="E"] .dock-tab-btn.active span,
-html[data-institution="CEC"] body.dashboard-page[data-tier="F"] .dock-tab-btn.active,
-html[data-institution="CEC"] body.dashboard-page[data-tier="F"] .dock-tab-btn.active .tab-label-text,
-html[data-institution="CEC"] body.dashboard-page[data-tier="F"] .dock-tab-btn.active span {
+html[data-institution="CEC"][data-theme="dark"] body.dashboard-page[data-tier="E"] .dock-tab-btn.active,
+html[data-institution="CEC"][data-theme="dark"] body.dashboard-page[data-tier="E"] .dock-tab-btn.active .tab-label-text,
+html[data-institution="CEC"][data-theme="dark"] body.dashboard-page[data-tier="E"] .dock-tab-btn.active span,
+html[data-institution="CEC"][data-theme="dark"] body.dashboard-page[data-tier="F"] .dock-tab-btn.active,
+html[data-institution="CEC"][data-theme="dark"] body.dashboard-page[data-tier="F"] .dock-tab-btn.active .tab-label-text,
+html[data-institution="CEC"][data-theme="dark"] body.dashboard-page[data-tier="F"] .dock-tab-btn.active span {
   color: #ffffff !important;
 }
 
-html[data-institution="CEC"] body.dashboard-page .dock-tab-btn.active .rank-number-chip,
-html[data-institution="CEC"] body.dashboard-page .dock-tab-btn.active .count-badge {
+html[data-institution="CEC"][data-theme="dark"] body.dashboard-page .dock-tab-btn.active .rank-number-chip,
+html[data-institution="CEC"][data-theme="dark"] body.dashboard-page .dock-tab-btn.active .count-badge {
   background: rgba(0, 0, 0, 0.14) !important;
   color: #000000 !important;
   border-color: rgba(0, 0, 0, 0.25) !important;
 }
 
-html[data-institution="CEC"] body.dashboard-page #bottom-ad-banner,
-html[data-institution="CEC"] body.dashboard-page .topscore-locked-banner {
+html[data-institution="CEC"][data-theme="dark"] body.dashboard-page #bottom-ad-banner,
+html[data-institution="CEC"][data-theme="dark"] body.dashboard-page .topscore-locked-banner {
   background: #000000 !important;
   border-top-color: rgba(var(--tier-rgb), 0.4) !important;
 }
 
-/* TOP Navy Mode: Inherits default Navy theme (data-theme="navy") */
+
+/* TOP Dark Mode: Deep Navy (#0b1120) Canvas + Navy (#131c31) Cards + Cyan/White Accents */
+html[data-institution="TOP"][data-theme="dark"] body.dashboard-page,
+body.dashboard-page[data-institution="TOP"][data-theme="dark"] {
+  background: #0b1120 !important;
+  background-color: #0b1120 !important;
+  color: #f8fafc !important;
+}
+html[data-institution="TOP"][data-theme="dark"] body.dashboard-page .dashboard-shell,
+html[data-institution="TOP"][data-theme="dark"] body.dashboard-page .dashboard-content,
+html[data-institution="TOP"][data-theme="dark"] body.dashboard-page .dashboard-main,
+html[data-institution="TOP"][data-theme="dark"] body.dashboard-page .dashboard-grid {
+  background: #0b1120 !important;
+  background-color: #0b1120 !important;
+}
+html[data-institution="TOP"][data-theme="dark"] body.dashboard-page .card,
+html[data-institution="TOP"][data-theme="dark"] body.dashboard-page #welcome-banner-section,
+html[data-institution="TOP"][data-theme="dark"] body.dashboard-page .welcome-banner,
+html[data-institution="TOP"][data-theme="dark"] body.dashboard-page .dashboard-classes-deck,
+html[data-institution="TOP"][data-theme="dark"] body.dashboard-page .dashboard-classes-bar,
+html[data-institution="TOP"][data-theme="dark"] body.dashboard-page .dashboard-grade-legend,
+html[data-institution="TOP"][data-theme="dark"] body.dashboard-page .perf-pillar,
+html[data-institution="TOP"][data-theme="dark"] body.dashboard-page .dashboard-next-test-deck,
+html[data-institution="TOP"][data-theme="dark"] body.dashboard-page .next-test-card,
+html[data-institution="TOP"][data-theme="dark"] body.dashboard-page .next-test-header-bar,
+html[data-institution="TOP"][data-theme="dark"] body.dashboard-page .dashboard-standings-card,
+html[data-institution="TOP"][data-theme="dark"] body.dashboard-page .student-attend-card,
+html[data-institution="TOP"][data-theme="dark"] body.dashboard-page .class-selector-card,
+html[data-institution="TOP"][data-theme="dark"] body.dashboard-page .class-dropdown-btn,
+html[data-institution="TOP"][data-theme="dark"] body.dashboard-page .grade-summary-bar,
+html[data-institution="TOP"][data-theme="dark"] body.dashboard-page .dashboard-panel,
+html[data-institution="TOP"][data-theme="dark"] body.dashboard-page .table-wrap,
+html[data-institution="TOP"][data-theme="dark"] body.dashboard-page .standings-table-wrap,
+html[data-institution="TOP"][data-theme="dark"] body.dashboard-page .completed-table-wrap,
+html[data-institution="TOP"][data-theme="dark"] body.dashboard-page #batch-leaderboard-container,
+html[data-institution="TOP"][data-theme="dark"] body.dashboard-page #completed-Tests-container,
+html[data-institution="TOP"][data-theme="dark"] body.dashboard-page .vocab-vault-card,
+html[data-institution="TOP"][data-theme="dark"] body.dashboard-page .modal-box {
+  background: #131c31 !important;
+  background-color: #131c31 !important;
+  border-color: rgba(56, 189, 248, 0.25) !important;
+  color: #f8fafc !important;
+}
+html[data-institution="TOP"][data-theme="dark"] body.dashboard-page .data-table th,
+html[data-institution="TOP"][data-theme="dark"] body.dashboard-page .data-table thead th,
+html[data-institution="TOP"][data-theme="dark"] body.dashboard-page .standings-card-header,
+html[data-institution="TOP"][data-theme="dark"] body.dashboard-page .dock-tab-header,
+html[data-institution="TOP"][data-theme="dark"] body.dashboard-page .standings-table-header,
+html[data-institution="TOP"][data-theme="dark"] body.dashboard-page .completed-table-header,
+html[data-institution="TOP"][data-theme="dark"] body.dashboard-page .tab-nav,
+html[data-institution="TOP"][data-theme="dark"] body.dashboard-page .tab-bar {
+  background: #1a2540 !important;
+  background-color: #1a2540 !important;
+  color: #f8fafc !important;
+  border-color: rgba(56, 189, 248, 0.22) !important;
+}
+html[data-institution="TOP"][data-theme="dark"] body.dashboard-page .data-table td,
+html[data-institution="TOP"][data-theme="dark"] body.dashboard-page .data-table tbody tr,
+html[data-institution="TOP"][data-theme="dark"] body.dashboard-page .standings-row,
+html[data-institution="TOP"][data-theme="dark"] body.dashboard-page .standings-row.rank-1-row,
+html[data-institution="TOP"][data-theme="dark"] body.dashboard-page .leaderboard-row,
+html[data-institution="TOP"][data-theme="dark"] body.dashboard-page .completed-row,
+html[data-institution="TOP"][data-theme="dark"] body.dashboard-page .completed-test-row {
+  background: #131c31 !important;
+  background-color: #131c31 !important;
+  color: #f8fafc !important;
+  border-color: rgba(255, 255, 255, 0.08) !important;
+}
+html[data-institution="TOP"][data-theme="dark"] body.dashboard-page .tab-btn:not(.active),
+html[data-institution="TOP"][data-theme="dark"] body.dashboard-page .dock-tab-btn:not(.active) {
+  background: #1a2540 !important;
+  color: #cbd5e1 !important;
+}
+
+html[data-institution="TOP"][data-theme="dark"] body.dashboard-page .tab-btn.active,
+html[data-institution="TOP"][data-theme="dark"] body.dashboard-page .dock-tab-btn.active,
+html[data-institution="TOP"][data-theme="dark"] body.dashboard-page .dock-tab-btn.active .tab-label-text,
+html[data-institution="TOP"][data-theme="dark"] body.dashboard-page .dock-tab-btn.active span {
+  background: var(--tier-color) !important;
+  color: #000000 !important;
+  border-color: var(--tier-color) !important;
+}
+
+html[data-institution="TOP"][data-theme="dark"] body.dashboard-page[data-tier="E"] .dock-tab-btn.active,
+html[data-institution="TOP"][data-theme="dark"] body.dashboard-page[data-tier="E"] .dock-tab-btn.active .tab-label-text,
+html[data-institution="TOP"][data-theme="dark"] body.dashboard-page[data-tier="E"] .dock-tab-btn.active span,
+html[data-institution="TOP"][data-theme="dark"] body.dashboard-page[data-tier="F"] .dock-tab-btn.active,
+html[data-institution="TOP"][data-theme="dark"] body.dashboard-page[data-tier="F"] .dock-tab-btn.active .tab-label-text,
+html[data-institution="TOP"][data-theme="dark"] body.dashboard-page[data-tier="F"] .dock-tab-btn.active span {
+  color: #ffffff !important;
+}
+
+html[data-institution="TOP"][data-theme="dark"] body.dashboard-page .dock-tab-btn.active .rank-number-chip,
+html[data-institution="TOP"][data-theme="dark"] body.dashboard-page .dock-tab-btn.active .count-badge {
+  background: rgba(0, 0, 0, 0.14) !important;
+  color: #000000 !important;
+  border-color: rgba(0, 0, 0, 0.25) !important;
+}
+
+html[data-institution="TOP"][data-theme="dark"] body.dashboard-page #bottom-ad-banner,
+html[data-institution="TOP"][data-theme="dark"] body.dashboard-page .topscore-locked-banner {
+  background: #131c31 !important;
+  border-top-color: rgba(56, 189, 248, 0.32) !important;
+}
+/* TOP Light Mode: White Cards + #898e98 (50% White-Navy Midpoint) Canvas + Navy Chrome */
+html[data-theme="light"] body.dashboard-page,
+body.dashboard-page[data-theme="light"] {
+  background: #898e98 !important;
+  background-color: #898e98 !important;
+  color: #0f172a !important;
+}
+
+html[data-theme="light"] body.dashboard-page .dashboard-shell,
+html[data-theme="light"] body.dashboard-page .dashboard-content,
+html[data-theme="light"] body.dashboard-page .dashboard-main,
+html[data-theme="light"] body.dashboard-page .dashboard-grid {
+  background: #898e98 !important;
+  background-color: #898e98 !important;
+}
+
+html[data-theme="light"] body.dashboard-page .card,
+html[data-theme="light"] body.dashboard-page #welcome-banner-section,
+html[data-theme="light"] body.dashboard-page .welcome-banner,
+html[data-theme="light"] body.dashboard-page .dashboard-classes-deck,
+html[data-theme="light"] body.dashboard-page .dashboard-classes-bar,
+html[data-theme="light"] body.dashboard-page .dashboard-grade-legend,
+html[data-theme="light"] body.dashboard-page .perf-pillar,
+html[data-theme="light"] body.dashboard-page .dashboard-next-test-deck,
+html[data-theme="light"] body.dashboard-page .next-test-card,
+html[data-theme="light"] body.dashboard-page .next-test-header-bar,
+html[data-theme="light"] body.dashboard-page .dashboard-standings-card,
+html[data-theme="light"] body.dashboard-page .student-attend-card,
+html[data-theme="light"] body.dashboard-page .class-selector-card,
+html[data-theme="light"] body.dashboard-page .class-dropdown-btn,
+html[data-theme="light"] body.dashboard-page .grade-summary-bar,
+html[data-theme="light"] body.dashboard-page .dashboard-panel,
+html[data-theme="light"] body.dashboard-page .table-wrap,
+html[data-theme="light"] body.dashboard-page .standings-table-wrap,
+html[data-theme="light"] body.dashboard-page .completed-table-wrap,
+html[data-theme="light"] body.dashboard-page #batch-leaderboard-container,
+html[data-theme="light"] body.dashboard-page #completed-Tests-container,
+html[data-theme="light"] body.dashboard-page .vocab-vault-card,
+html[data-theme="light"] body.dashboard-page .modal-box {
+  background: #ffffff !important;
+  background-color: #ffffff !important;
+  border-color: #cbd5e1 !important;
+  color: #0f172a !important;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06) !important;
+}
+
+html[data-theme="light"] body.dashboard-page .perf-pillar-divider {
+  background: #cbd5e1 !important;
+}
+
+html[data-theme="light"] body.dashboard-page .hero-bio-lbl,
+html[data-theme="light"] body.dashboard-page .text-muted,
+html[data-theme="light"] body.dashboard-page .next-test-topic-name {
+  color: #475569 !important;
+}
+
+html[data-theme="light"] body.dashboard-page .hero-bio-val,
+html[data-theme="light"] body.dashboard-page .classes-bar-name,
+html[data-theme="light"] body.dashboard-page .classes-bar-caret,
+html[data-theme="light"] body.dashboard-page .class-dropdown-btn,
+html[data-theme="light"] body.dashboard-page .next-test-card,
+html[data-theme="light"] body.dashboard-page .next-test-title,
+html[data-theme="light"] body.dashboard-page .next-asm-title,
+html[data-theme="light"] body.dashboard-page .next-test-card.is-banner-card .next-test-title,
+html[data-theme="light"] body.dashboard-page .next-test-card:has(.next-test-left) .next-test-title,
+html[data-theme="light"] body.dashboard-page .next-test-card.is-banner-card .next-asm-title,
+html[data-theme="light"] body.dashboard-page .next-test-card:has(.next-test-left) .next-asm-title,
+html[data-theme="light"] body.dashboard-page .next-test-header-bar .next-test-primary-name,
+html[data-theme="light"] body.dashboard-page .next-test-title-wrap .next-asm-title,
+html[data-theme="light"] body.dashboard-page .next-test-primary-name,
+html[data-theme="light"] body.dashboard-page .completed-col-num,
+html[data-theme="light"] body.dashboard-page .completed-col-name,
+html[data-theme="light"] body.dashboard-page .comp-label,
+html[data-theme="light"] body.dashboard-page .rainbow-pass-label,
+html[data-theme="light"] body.dashboard-page .leaderboard-student-name,
+html[data-theme="light"] body.dashboard-page .data-table td {
+  color: #0f172a !important;
+}
+
+html[data-theme="light"] body.dashboard-page .standings-card-header,
+html[data-theme="light"] body.dashboard-page .dock-tab-header,
+html[data-theme="light"] body.dashboard-page .tab-nav,
+html[data-theme="light"] body.dashboard-page .tab-bar {
+  background: #f8fafc !important;
+  border-color: #cbd5e1 !important;
+}
+
+html[data-theme="light"] body.dashboard-page .tab-btn:not(.active),
+html[data-theme="light"] body.dashboard-page .dock-tab-btn:not(.active) {
+  color: #475569 !important;
+  background: #f8fafc !important;
+  border-color: #cbd5e1 !important;
+}
+
+html[data-theme="light"] body.dashboard-page .dock-tab-btn:not(.active) .count-badge {
+  background: #e2e8f0 !important;
+  color: #0f172a !important;
+  border-color: #cbd5e1 !important;
+}
+
+html[data-theme="light"] body.dashboard-page .data-table th,
+html[data-theme="light"] body.dashboard-page .data-table thead th,
+html[data-theme="light"] body.dashboard-page .standings-table-header,
+html[data-theme="light"] body.dashboard-page .completed-table-header {
+  background: #f1f5f9 !important;
+  background-color: #f1f5f9 !important;
+  color: #0f172a !important;
+  border-color: #cbd5e1 !important;
+}
+
+/* Dark/Navy Mode Subtle Tier Accent on Unified 60px Capsules */
+html:not([data-theme="light"]) body.dashboard-page #dashboard-classes-section.is-class-grade-capsule,
+html:not([data-theme="light"]) body.dashboard-page .next-test-card.is-split-capsule {
+  border-color: rgba(var(--tier-rgb, 56, 189, 248), 0.38) !important;
+}
+
+html:not([data-theme="light"]) body.dashboard-page .class-capsule-grade-box,
+html:not([data-theme="light"]) body.dashboard-page .next-test-rem-box {
+  background: rgba(var(--tier-rgb, 56, 189, 248), 0.08) !important;
+  border-left: 1px solid rgba(var(--tier-rgb, 56, 189, 248), 0.25) !important;
+  color: var(--tier-color, #38bdf8) !important;
+}
+
+html:not([data-theme="light"]) body.dashboard-page .next-test-play-capsule .next-test-go-btn.is-single-capsule-play {
+  background: var(--tier-color, #38bdf8) !important;
+  border: none !important;
+  color: #090d16 !important;
+}
+
+html:not([data-theme="light"]) body.dashboard-page[data-tier="E"] .next-test-play-capsule .next-test-go-btn.is-single-capsule-play,
+html:not([data-theme="light"]) body.dashboard-page[data-tier="F"] .next-test-play-capsule .next-test-go-btn.is-single-capsule-play {
+  color: #ffffff !important;
+}
+
+/* Light-Mode Subtle Tier Accent System (Matches Dark Mode Tab & Panel Accent without Tacky Clutter) */
+html[data-theme="light"] body.dashboard-page {
+  --top-accent: #131c31;
+  --top-accent-rgb: 19, 28, 49;
+}
+html[data-theme="light"] body.dashboard-page[data-tier="S"],
+html[data-theme="light"] body.dashboard-page[data-tier="★"] {
+  --top-accent: #0284c7;
+  --top-accent-rgb: 2, 132, 199;
+}
+html[data-theme="light"] body.dashboard-page[data-tier="A"] {
+  --top-accent: #15803d;
+  --top-accent-rgb: 21, 128, 61;
+}
+html[data-theme="light"] body.dashboard-page[data-tier="B"] {
+  --top-accent: #55b00d;
+  --top-accent-rgb: 85, 176, 13;
+}
+html[data-theme="light"] body.dashboard-page[data-tier="C"] {
+  --top-accent: #e5a900;
+  --top-accent-rgb: 229, 169, 0;
+}
+html[data-theme="light"] body.dashboard-page[data-tier="D"] {
+  --top-accent: #e35e11;
+  --top-accent-rgb: 227, 94, 17;
+}
+html[data-theme="light"] body.dashboard-page[data-tier="E"],
+html[data-theme="light"] body.dashboard-page[data-tier="F"] {
+  --top-accent: #dc2626;
+  --top-accent-rgb: 220, 38, 38;
+}
+
+html[data-theme="light"] body.dashboard-page .tab-btn.active,
+html[data-theme="light"] body.dashboard-page .dock-tab-btn.active {
+  background: rgba(var(--top-accent-rgb), 0.11) !important;
+  background-color: rgba(var(--top-accent-rgb), 0.11) !important;
+  color: var(--top-accent) !important;
+  border-color: rgba(var(--top-accent-rgb), 0.25) !important;
+  border-bottom: 3px solid var(--top-accent) !important;
+}
+
+html[data-theme="light"] body.dashboard-page .dock-tab-btn.active .tab-label-text {
+  color: var(--top-accent) !important;
+}
+
+html[data-theme="light"] body.dashboard-page .dock-tab-btn.active .rank-number-chip,
+html[data-theme="light"] body.dashboard-page .dock-tab-btn.active .count-badge {
+  background: rgba(var(--top-accent-rgb), 0.16) !important;
+  color: var(--top-accent) !important;
+  border-color: rgba(var(--top-accent-rgb), 0.35) !important;
+}
+
+html[data-theme="light"] body.dashboard-page #dashboard-classes-section.is-class-grade-capsule,
+html[data-theme="light"] body.dashboard-page .next-test-card.is-split-capsule,
+html[data-theme="light"] body.dashboard-page .dashboard-standings-card {
+  border-color: rgba(var(--top-accent-rgb), 0.38) !important;
+}
+
+html[data-theme="light"] body.dashboard-page .class-capsule-grade-box {
+  background: rgba(var(--top-accent-rgb), 0.08) !important;
+  border-left: 1px solid rgba(var(--top-accent-rgb), 0.28) !important;
+}
+
+html[data-theme="light"] body.dashboard-page .next-test-rem-box {
+  background: rgba(var(--top-accent-rgb), 0.06) !important;
+  border-left: 1px solid rgba(var(--top-accent-rgb), 0.25) !important;
+  color: var(--top-accent) !important;
+}
+
+html[data-theme="light"] body.dashboard-page .next-test-play-capsule .next-test-go-btn.is-single-capsule-play {
+  background: var(--top-accent) !important;
+  border: none !important;
+  color: #ffffff !important;
+}
+
+/* Light-Mode Class Lobby Modal (#classes-selector-modal) Contrast & Hierarchy Fix */
+html[data-theme="light"] body.dashboard-page .classes-selector-modal-header {
+  background: #131c31 !important;
+  border-bottom: 1px solid #cbd5e1 !important;
+  border-left: 4px solid var(--top-accent) !important;
+}
+
+html[data-theme="light"] body.dashboard-page .classes-selector-title {
+  color: #ffffff !important;
+}
+
+html[data-theme="light"] body.dashboard-page .classes-selector-level-tabs {
+  background: #f8fafc !important;
+  border-bottom: 1px solid #cbd5e1 !important;
+}
+
+html[data-theme="light"] body.dashboard-page .classes-selector-level-tab {
+  color: #475569 !important;
+  border-right-color: #e2e8f0 !important;
+}
+
+html[data-theme="light"] body.dashboard-page .classes-selector-level-tab:hover {
+  background: #f1f5f9 !important;
+  color: #0f172a !important;
+}
+
+html[data-theme="light"] body.dashboard-page .classes-selector-level-tab.active {
+  background: rgba(var(--top-accent-rgb), 0.12) !important;
+  border-bottom: 3px solid var(--top-accent) !important;
+  color: #0f172a !important;
+}
+
+html[data-theme="light"] body.dashboard-page .classes-selector-item {
+  border-bottom: 1px solid #e2e8f0 !important;
+}
+
+html[data-theme="light"] body.dashboard-page .classes-selector-item:hover {
+  background: #f8fafc !important;
+}
+
+html[data-theme="light"] body.dashboard-page .classes-selector-item.selected,
+html[data-theme="light"] body.dashboard-page .classes-selector-item.active {
+  background: rgba(var(--top-accent-rgb), 0.10) !important;
+  border-left: 3px solid var(--top-accent) !important;
+}
+
+html[data-theme="light"] body.dashboard-page .classes-selector-icon-wrap {
+  background: #f1f5f9 !important;
+}
+
+html[data-theme="light"] body.dashboard-page .classes-selector-item.selected .classes-selector-icon-wrap,
+html[data-theme="light"] body.dashboard-page .classes-selector-item.active .classes-selector-icon-wrap {
+  background: rgba(var(--top-accent-rgb), 0.18) !important;
+}
+
+html[data-theme="light"] body.dashboard-page .classes-selector-item-name,
+html[data-theme="light"] body.dashboard-page .classes-selector-item.selected .classes-selector-item-name,
+html[data-theme="light"] body.dashboard-page .classes-selector-item.active .classes-selector-item-name {
+  color: #0f172a !important;
+}
+
+html[data-theme="light"] body.dashboard-page .classes-selector-modal-footer {
+  background: #f8fafc !important;
+  border-top: 1px solid #cbd5e1 !important;
+}
+
+html[data-theme="light"] body.dashboard-page .classes-selector-modal-footer .btn-modal-close-left {
+  background: #ffffff !important;
+  border: 1px solid #cbd5e1 !important;
+  color: #475569 !important;
+}
+
+html[data-theme="light"] body.dashboard-page .classes-selector-modal-footer .classes-selector-btn-confirm {
+  background: #131c31 !important;
+  border-color: #131c31 !important;
+  color: #ffffff !important;
+}
+
+html[data-theme="light"] body.dashboard-page .standings-table-header span,
+html[data-theme="light"] body.dashboard-page .completed-table-header span,
+html[data-theme="light"] body.dashboard-page .standings-table-header .th-col,
+html[data-theme="light"] body.dashboard-page .completed-table-header .th-col {
+  color: #0f172a !important;
+}
+
+html[data-theme="light"] body.dashboard-page .data-table td,
+html[data-theme="light"] body.dashboard-page .data-table tbody tr,
+html[data-theme="light"] body.dashboard-page .standings-row,
+html[data-theme="light"] body.dashboard-page .standings-row.rank-1-row,
+html[data-theme="light"] body.dashboard-page .leaderboard-row,
+html[data-theme="light"] body.dashboard-page .completed-row,
+html[data-theme="light"] body.dashboard-page .completed-test-row {
+  background: #ffffff !important;
+  background-color: #ffffff !important;
+  color: #0f172a !important;
+  border-color: #e2e8f0 !important;
+}
+
+html[data-theme="light"] body.dashboard-page .standings-row > span,
+html[data-theme="light"] body.dashboard-page .standings-row > div,
+html[data-theme="light"] body.dashboard-page .completed-row > span,
+html[data-theme="light"] body.dashboard-page .completed-row > div {
+  border-right-color: #e2e8f0 !important;
+}
+
+html[data-theme="light"] body.dashboard-page .standings-row.my-row {
+  background: rgba(19, 28, 49, 0.06) !important;
+  border-left: 3px solid #131c31 !important;
+}
+
+html[data-theme="light"] body.dashboard-page .standings-row:hover,
+html[data-theme="light"] body.dashboard-page .completed-row:hover {
+  background: #f8fafc !important;
+}
+
+html[data-theme="light"] body.dashboard-page #bottom-ad-banner,
+html[data-theme="light"] body.dashboard-page .topscore-locked-banner {
+  background: #131c31 !important;
+  border-top-color: rgba(255, 255, 255, 0.14) !important;
+}
+
+/* TOP Light Mode (Option 1B): Next Test Play Button, ATTEND Tab, & Tier Pillar Contrast */
+html[data-theme="light"] body.dashboard-page .next-test-col-right .next-test-go-btn,
+html[data-theme="light"] body.dashboard-page .next-test-col-right .next-asm-go-btn {
+  background: #131c31 !important;
+  border-color: #131c31 !important;
+  color: #ffffff !important;
+  box-shadow: 0 2px 6px rgba(19, 28, 49, 0.25) !important;
+}
+
+html[data-theme="light"] body.dashboard-page #dock-pane-attendance,
+html[data-theme="light"] body.dashboard-page #dock-pane-fines,
+html[data-theme="light"] body.dashboard-page #dock-pane-final-exam {
+  background: #94a3b8 !important;
+  background-color: #94a3b8 !important;
+}
+
+/* Unified 60px Class + Predicate + Grade Capsule (Grade Box 60px aligned with Play Button) */
+body.dashboard-page #dashboard-classes-section.is-class-grade-capsule {
+  height: 60px !important;
+  min-height: 60px !important;
+  max-height: 60px !important;
+  padding: 0 !important;
+  border-radius: 10px !important;
+  overflow: hidden !important;
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: stretch !important;
+  justify-content: space-between !important;
+  gap: 0 !important;
+}
+
+body.dashboard-page #dashboard-classes-section.is-class-grade-capsule #dashboard-classes-bar {
+  flex: 1 1 0% !important;
+  min-width: 0 !important;
+  height: 100% !important;
+  min-height: 100% !important;
+  max-height: 100% !important;
+  padding: 0 !important;
+  border: none !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: stretch !important;
+  justify-content: space-between !important;
+  gap: 0 !important;
+}
+
+body.dashboard-page #dashboard-classes-section.is-class-grade-capsule .classes-bar-left {
+  flex: 1 1 0% !important;
+  min-width: 0 !important;
+  height: 100% !important;
+  padding: 0 10px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 6px !important;
+  border-right: 1px solid rgba(148, 163, 184, 0.22) !important;
+  overflow: hidden !important;
+  box-sizing: border-box !important;
+}
+
+html[data-theme="light"] body.dashboard-page #dashboard-classes-section.is-class-grade-capsule .classes-bar-left {
+  border-right-color: #cbd5e1 !important;
+}
+
+body.dashboard-page #dashboard-classes-section.is-class-grade-capsule .classes-bar-name {
+  white-space: normal !important;
+  word-break: break-word !important;
+  display: -webkit-box !important;
+  -webkit-line-clamp: 2 !important;
+  -webkit-box-orient: vertical !important;
+  overflow: hidden !important;
+  font-size: 14px !important;
+  font-weight: var(--fw-title) !important;
+  line-height: 1.15 !important;
+  text-align: left !important;
+}
+
+body.dashboard-page .class-capsule-predicate-wrap {
+  flex: 1 1 0% !important;
+  min-width: 0 !important;
+  height: 100% !important;
+  padding: 0 10px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  overflow: hidden !important;
+  box-sizing: border-box !important;
+}
+
+body.dashboard-page .class-capsule-predicate-wrap #dashboard-achievement-text {
+  font-family: 'Inter', sans-serif !important;
+  font-size: 20px !important;
+  font-weight: var(--fw-title) !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.01em !important;
+  white-space: nowrap !important;
+  line-height: 1 !important;
+}
+
+body.dashboard-page .class-capsule-grade-box {
+  flex: 0 0 60px !important;
+  width: 60px !important;
+  min-width: 60px !important;
+  max-width: 60px !important;
+  height: 100% !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  background: rgba(255, 255, 255, 0.04) !important;
+  border-left: 1px solid rgba(148, 163, 184, 0.22) !important;
+  box-sizing: border-box !important;
+}
+
+html[data-theme="light"] body.dashboard-page .class-capsule-grade-box {
+  background: #f8fafc !important;
+  border-left: 1px solid #cbd5e1 !important;
+}
+
+body.dashboard-page .class-capsule-grade-box #stat-overall-grade-value {
+  font-family: 'Inter', sans-serif !important;
+  font-size: 22px !important;
+  font-weight: var(--fw-title) !important;
+  line-height: 1 !important;
+}
+
+/* Unified 60px Horizontal Next Test Capsule (Flush Full-Height Right Play Block) */
+body.dashboard-page .next-test-card.is-split-capsule,
+html[data-theme="light"] body.dashboard-page .next-test-card.is-split-capsule,
+html[data-institution="CEC"] body.dashboard-page .next-test-card.is-split-capsule {
+  padding: 0 !important;
+  height: 60px !important;
+  min-height: 60px !important;
+  max-height: 60px !important;
+  border-radius: 10px !important;
+  overflow: hidden !important;
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: stretch !important;
+  justify-content: space-between !important;
+  gap: 0 !important;
+}
+
+html[data-theme="light"] body.dashboard-page .next-test-card.is-split-capsule {
+  background: #ffffff !important;
+  background-color: #ffffff !important;
+  border: 1px solid #cbd5e1 !important;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.14) !important;
+}
+
+body.dashboard-page .next-test-name-capsule {
+  flex: 1 1 0% !important;
+  min-width: 0 !important;
+  height: 100% !important;
+  padding: 0 10px !important;
+  background: transparent !important;
+  border: none !important;
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 10px !important;
+  box-sizing: border-box !important;
+}
+
+body.dashboard-page .next-test-capsule-info {
+  flex: 1 1 0% !important;
+  min-width: 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: center !important;
+  gap: 2px !important;
+  overflow: hidden !important;
+}
+
+body.dashboard-page .next-test-name-capsule.is-centered-only .next-test-capsule-info {
+  align-items: center !important;
+  text-align: center !important;
+}
+
+body.dashboard-page .next-test-name-capsule.is-centered-only .next-test-primary-name {
+  text-align: center !important;
+  align-self: center !important;
+}
+
+body.dashboard-page .next-test-card.is-split-capsule .next-test-primary-name {
+  display: block !important;
+  width: 100% !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  word-break: normal !important;
+  font-size: 14px !important;
+  font-weight: var(--fw-title) !important;
+  line-height: 1.25 !important;
+}
+
+body.dashboard-page .next-test-topic-sub {
+  display: block !important;
+  width: 100% !important;
+  font-size: 12px !important;
+  font-weight: var(--fw-strong) !important;
+  line-height: 1.25 !important;
+  color: #94a3b8 !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+
+html[data-theme="light"] body.dashboard-page .next-test-topic-sub {
+  color: #475569 !important;
+}
+
+body.dashboard-page .next-test-name-capsule .task-grades-subrow.next-test-capsule-slots {
+  width: auto !important;
+  flex: 0 0 auto !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 4px !important;
+  margin: 0 !important;
+}
+
+html[data-theme="light"] body.dashboard-page .task-mini-grade.is-empty {
+  background: #e2e8f0 !important;
+  border: 1px solid #cbd5e1 !important;
+  color: #64748b !important;
+  border-radius: 6px !important;
+}
+
+body.dashboard-page .next-test-rem-box {
+  flex: 0 0 60px !important;
+  width: 60px !important;
+  min-width: 60px !important;
+  max-width: 60px !important;
+  height: 100% !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  font-family: 'Inter', sans-serif !important;
+  font-size: 20px !important;
+  font-weight: var(--fw-title) !important;
+  font-variant-numeric: tabular-nums !important;
+  background: rgba(255, 255, 255, 0.04) !important;
+  border-left: 1px solid rgba(148, 163, 184, 0.22) !important;
+  color: #f8fafc !important;
+  box-sizing: border-box !important;
+}
+
+/* Next Test Capsule Action Button (▶) & Counter (1): Theme/Institution Accent */
+html[data-theme="light"] body.dashboard-page .next-test-rem-box {
+  background: rgba(19, 28, 49, 0.08) !important;
+  border-left: 1px solid rgba(19, 28, 49, 0.25) !important;
+  color: #131c31 !important;
+}
+
+html[data-institution="CEC"][data-theme="light"] body.dashboard-page .next-test-rem-box {
+  background: rgba(0, 0, 0, 0.06) !important;
+  border-left: 1px solid rgba(0, 0, 0, 0.22) !important;
+  color: #000000 !important;
+}
+
+html:not([data-theme="light"]) body.dashboard-page .next-test-rem-box {
+  background: rgba(56, 189, 248, 0.10) !important;
+  border-left: 1px solid rgba(56, 189, 248, 0.28) !important;
+  color: #38bdf8 !important;
+}
+
+html:not([data-theme="light"]) body.dashboard-page .next-test-play-capsule .next-test-go-btn.is-single-capsule-play {
+  background: #38bdf8 !important;
+  border-color: #38bdf8 !important;
+}
+html[data-institution="CEC"]:not([data-theme="light"]) body.dashboard-page .next-test-play-capsule .next-test-go-btn.is-single-capsule-play {
+  color: #000000 !important;
+}
+html[data-institution="TOP"]:not([data-theme="light"]) body.dashboard-page .next-test-play-capsule .next-test-go-btn.is-single-capsule-play {
+  color: #131c31 !important;
+}
+
+body.dashboard-page .next-test-play-capsule {
+  flex: 0 0 60px !important;
+  width: 60px !important;
+  height: 100% !important;
+  display: flex !important;
+  align-items: stretch !important;
+  justify-content: stretch !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+body.dashboard-page .next-test-play-capsule .next-test-go-btn.is-single-capsule-play,
+body.dashboard-page .next-test-play-capsule .next-test-status-icon.is-single-capsule-play {
+  width: 100% !important;
+  min-width: 60px !important;
+  max-width: 60px !important;
+  height: 100% !important;
+  min-height: 100% !important;
+  max-height: none !important;
+  border-radius: 0 !important;
+  border: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+html[data-theme="light"] body.dashboard-page .next-test-play-capsule .next-test-go-btn.is-single-capsule-play {
+  background: #131c31 !important;
+  border: none !important;
+  color: #ffffff !important;
+  box-shadow: none !important;
+}
+
+html[data-theme="light"] body.dashboard-page .attend-card-title {
+  color: #131c31 !important;
+}
+
+html[data-theme="light"] body.dashboard-page #student-session-desc {
+  color: #475569 !important;
+}
+
+html[data-theme="light"] body.dashboard-page .status-tag.unchecked {
+  background: #e2e8f0 !important;
+  color: #475569 !important;
+  border-color: #cbd5e1 !important;
+}
+
+html[data-theme="light"] body.dashboard-page .attendance-matrix-legend,
+html[data-theme="light"] body.dashboard-page .att-legend-item {
+  color: #475569 !important;
+}
+
+html[data-theme="light"] body.dashboard-page[data-tier="S"] .perf-pillar-val,
+html[data-theme="light"] body.dashboard-page[data-tier="★"] .perf-pillar-val,
+html[data-theme="light"] body.dashboard-page[data-tier="S"] .classes-bar-pct,
+html[data-theme="light"] body.dashboard-page[data-tier="★"] .classes-bar-pct {
+  color: #0284c7 !important;
+  border-color: rgba(2, 132, 199, 0.35) !important;
+}
+
+html[data-theme="light"] body.dashboard-page[data-tier="A"] .perf-pillar-val,
+html[data-theme="light"] body.dashboard-page[data-tier="A"] .classes-bar-pct {
+  color: #15803d !important;
+  border-color: rgba(21, 128, 61, 0.35) !important;
+}
+
+html[data-theme="light"] body.dashboard-page[data-tier="B"] .perf-pillar-val,
+html[data-theme="light"] body.dashboard-page[data-tier="B"] .classes-bar-pct {
+  color: #55b00d !important;
+  border-color: rgba(85, 176, 13, 0.35) !important;
+}
+
+html[data-theme="light"] body.dashboard-page[data-tier="C"] .perf-pillar-val,
+html[data-theme="light"] body.dashboard-page[data-tier="C"] .classes-bar-pct {
+  color: #e5a900 !important;
+  border-color: rgba(229, 169, 0, 0.35) !important;
+}
+
+html[data-theme="light"] body.dashboard-page[data-tier="D"] .perf-pillar-val,
+html[data-theme="light"] body.dashboard-page[data-tier="D"] .classes-bar-pct {
+  color: #e35e11 !important;
+  border-color: rgba(227, 94, 17, 0.35) !important;
+}
+
+html[data-theme="light"] body.dashboard-page[data-tier="E"] .perf-pillar-val,
+html[data-theme="light"] body.dashboard-page[data-tier="F"] .perf-pillar-val,
+html[data-theme="light"] body.dashboard-page[data-tier="E"] .classes-bar-pct,
+html[data-theme="light"] body.dashboard-page[data-tier="F"] .classes-bar-pct {
+  color: #dc2626 !important;
+  border-color: rgba(220, 38, 38, 0.35) !important;
+}
+
+/* Instant Theme-Reactive Grade & Achievement Colors (Dark: Pure Yellow/Orange/Red | Light: Calibrated Ink | NEW: Neutral Gray) */
+body.dashboard-page[data-tier="S"] #stat-overall-grade-value,
+body.dashboard-page[data-tier="S"] #dashboard-achievement-text,
+body.dashboard-page[data-tier="★"] #stat-overall-grade-value,
+body.dashboard-page[data-tier="★"] #dashboard-achievement-text { color: var(--grade-ink-star, #00c000) !important; }
+body.dashboard-page[data-tier="A"] #stat-overall-grade-value,
+body.dashboard-page[data-tier="A"] #dashboard-achievement-text { color: var(--grade-ink-a, #00c000) !important; }
+body.dashboard-page[data-tier="B"] #stat-overall-grade-value,
+body.dashboard-page[data-tier="B"] #dashboard-achievement-text { color: var(--grade-ink-b, #70e000) !important; }
+body.dashboard-page[data-tier="C"] #stat-overall-grade-value,
+body.dashboard-page[data-tier="C"] #dashboard-achievement-text { color: var(--grade-ink-c, #ffff00) !important; }
+body.dashboard-page[data-tier="D"] #stat-overall-grade-value,
+body.dashboard-page[data-tier="D"] #dashboard-achievement-text { color: var(--grade-ink-d, #ff8000) !important; }
+body.dashboard-page[data-tier="E"] #stat-overall-grade-value,
+body.dashboard-page[data-tier="E"] #dashboard-achievement-text { color: var(--grade-ink-e, #ff0000) !important; }
+body.dashboard-page[data-tier="NEW"] #stat-overall-grade-value,
+body.dashboard-page[data-tier="NEW"] #dashboard-achievement-text { color: var(--grade-ink-neutral, #94a3b8) !important; }
 
 /* Full-bleed end-to-end & flush-top Student Hero Card + Grade-matched SEX accent */
 body.dashboard-page .dashboard-content {
   padding: 0 0 10px 0 !important;
 }
 
-body.dashboard-page .dashboard-content > *:not(#welcome-banner-section):not(.unified-hero-card) {
+body.dashboard-page .dashboard-content > *:not(#welcome-banner-section):not(.unified-hero-card):not(.modal-backdrop) {
   width: calc(100% - 20px) !important;
   max-width: calc(100% - 20px) !important;
   margin-left: 10px !important;
   margin-right: 10px !important;
+}
+
+body.dashboard-page .modal-backdrop {
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100vw !important;
+  max-width: 100vw !important;
+  margin: 0 !important;
 }
 
 body.dashboard-page #welcome-banner-section,
@@ -7143,5 +8056,118 @@ body.dashboard-page .hero-bio-gender-val {
   color: var(--tier-color, var(--primary-tactical, #38bdf8)) !important;
 }
 
+html[data-theme="light"] body.dashboard-page #welcome-banner-section[data-tier="C"] .hero-bio-gender-val {
+  color: #ca8a04 !important;
+}
+html[data-theme="light"] body.dashboard-page #welcome-banner-section[data-tier="B"] .hero-bio-gender-val,
+html[data-theme="light"] body.dashboard-page #welcome-banner-section[data-tier="A"] .hero-bio-gender-val {
+  color: #16a34a !important;
+}
+html[data-theme="light"] body.dashboard-page #welcome-banner-section[data-tier="S"] .hero-bio-gender-val,
+html[data-theme="light"] body.dashboard-page #welcome-banner-section[data-tier="★"] .hero-bio-gender-val {
+  color: #0284c7 !important;
+}
 
 
+
+
+/* CEC Light Mode Brand Overrides: Black (#000000) Chrome, Active Tabs, CTA & Banner */
+html[data-institution="CEC"][data-theme="light"] body.dashboard-page,
+html[data-institution="CEC"][data-theme="light"] body.dashboard-page .dashboard-shell,
+html[data-institution="CEC"][data-theme="light"] body.dashboard-page .dashboard-content,
+html[data-institution="CEC"][data-theme="light"] body.dashboard-page .dashboard-main,
+html[data-institution="CEC"][data-theme="light"] body.dashboard-page .dashboard-grid,
+html[data-institution="CEC"][data-theme="light"] body.dashboard-page #dock-pane-attendance,
+html[data-institution="CEC"][data-theme="light"] body.dashboard-page #dock-pane-fines,
+html[data-institution="CEC"][data-theme="light"] body.dashboard-page #dock-pane-final-exam {
+  background: #808080 !important;
+  background-color: #808080 !important;
+}
+html[data-institution="CEC"][data-theme="light"] body.dashboard-page .next-test-col-right .next-test-go-btn,
+html[data-institution="CEC"][data-theme="light"] body.dashboard-page .next-test-col-right .next-asm-go-btn,
+html[data-institution="CEC"][data-theme="light"] body.dashboard-page .next-test-play-capsule .next-test-go-btn.is-single-capsule-play,
+html[data-institution="CEC"][data-theme="light"] body.dashboard-page #bottom-ad-banner,
+html[data-institution="CEC"][data-theme="light"] body.dashboard-page .topscore-locked-banner {
+  background: #000000 !important;
+  background-color: #000000 !important;
+  color: #ffffff !important;
+  border-color: #000000 !important;
+}
+
+/* Light Mode Hero Identity Top Strip (Unified Single-Hex Modern Editorial + Opsi 2 #D99B00) */
+html[data-theme="light"] body.dashboard-page #welcome-banner-section[data-tier="S"] .hero-identity-top,
+html[data-theme="light"] body.dashboard-page #welcome-banner-section[data-tier="★"] .hero-identity-top,
+html[data-theme="light"] body.dashboard-page #welcome-banner-section[data-tier="A"] .hero-identity-top {
+  background: #15803d !important;
+}
+/* Dark Mode Hero Strip & Active Tab (Modern Editorial Dark — Non-Neon) */
+html:not([data-theme="light"]) body.dashboard-page[data-tier="S"] #welcome-banner-section .hero-identity-top,
+html:not([data-theme="light"]) body.dashboard-page[data-tier="★"] #welcome-banner-section .hero-identity-top,
+html:not([data-theme="light"]) body.dashboard-page[data-tier="A"] #welcome-banner-section .hero-identity-top,
+html:not([data-theme="light"]) body.dashboard-page[data-tier="S"] .dock-tab-btn.active,
+html:not([data-theme="light"]) body.dashboard-page[data-tier="★"] .dock-tab-btn.active,
+html:not([data-theme="light"]) body.dashboard-page[data-tier="A"] .dock-tab-btn.active { background: #22c55e !important; border-color: #22c55e !important; }
+
+html:not([data-theme="light"]) body.dashboard-page[data-tier="B"] #welcome-banner-section .hero-identity-top,
+html:not([data-theme="light"]) body.dashboard-page[data-tier="B"] .dock-tab-btn.active { background: #a3e635 !important; border-color: #a3e635 !important; }
+
+html:not([data-theme="light"]) body.dashboard-page[data-tier="C"] #welcome-banner-section .hero-identity-top,
+html:not([data-theme="light"]) body.dashboard-page[data-tier="C"] .dock-tab-btn.active { background: #facc15 !important; border-color: #facc15 !important; }
+
+html:not([data-theme="light"]) body.dashboard-page[data-tier="D"] #welcome-banner-section .hero-identity-top,
+html:not([data-theme="light"]) body.dashboard-page[data-tier="D"] .dock-tab-btn.active { background: #fb923c !important; border-color: #fb923c !important; }
+
+html:not([data-theme="light"]) body.dashboard-page[data-tier="E"] #welcome-banner-section .hero-identity-top,
+html:not([data-theme="light"]) body.dashboard-page[data-tier="F"] #welcome-banner-section .hero-identity-top,
+html:not([data-theme="light"]) body.dashboard-page[data-tier="E"] .dock-tab-btn.active,
+html:not([data-theme="light"]) body.dashboard-page[data-tier="F"] .dock-tab-btn.active { background: #ef4444 !important; border-color: #ef4444 !important; }
+
+html[data-theme="light"] body.dashboard-page #welcome-banner-section[data-tier="B"] .hero-identity-top {
+  background: #55b00d !important;
+}
+html[data-theme="light"] body.dashboard-page #welcome-banner-section[data-tier="C"] .hero-identity-top {
+  background: #e5a900 !important;
+}
+html[data-theme="light"] body.dashboard-page #welcome-banner-section[data-tier="D"] .hero-identity-top {
+  background: #e35e11 !important;
+}
+html[data-theme="light"] body.dashboard-page #welcome-banner-section[data-tier="E"] .hero-identity-top,
+html[data-theme="light"] body.dashboard-page #welcome-banner-section[data-tier="F"] .hero-identity-top {
+  background: #dc2626 !important;
+}
+html[data-theme="light"] body.dashboard-page #welcome-banner-section[data-tier="NEW"] .hero-identity-top {
+  background: #64748b !important;
+}
+
+html[data-theme="light"] body.dashboard-page #welcome-banner-section .hero-identity-top #welcome-name,
+html[data-theme="light"] body.dashboard-page #welcome-banner-section .hero-identity-top .hero-student-name,
+html[data-theme="light"] body.dashboard-page #welcome-banner-section .hero-identity-top #welcome-meta-wrapper,
+html[data-theme="light"] body.dashboard-page #welcome-banner-section .hero-identity-top .hero-academic-meta,
+html[data-theme="light"] body.dashboard-page #welcome-banner-section .hero-identity-top .meta-sep {
+  color: #ffffff !important;
+  text-shadow: none !important;
+}
+html[data-institution="CEC"][data-theme="light"] body.dashboard-page .classes-selector-modal-header,
+html[data-institution="CEC"][data-theme="light"] body.dashboard-page .classes-selector-modal-footer .classes-selector-btn-confirm {
+  background: #000000 !important;
+  background-color: #000000 !important;
+  border-color: #000000 !important;
+  color: #ffffff !important;
+}
+
+html[data-institution="CEC"][data-theme="light"] body.dashboard-page .classes-selector-level-tab.active {
+  background: rgba(0, 0, 0, 0.08) !important;
+  border-bottom: 3px solid #000000 !important;
+  color: #000000 !important;
+}
+
+html[data-institution="CEC"][data-theme="light"] body.dashboard-page .classes-selector-item.selected,
+html[data-institution="CEC"][data-theme="light"] body.dashboard-page .classes-selector-item.active {
+  background: rgba(0, 0, 0, 0.06) !important;
+  border-left: 3px solid #000000 !important;
+}
+
+html[data-institution="CEC"][data-theme="light"] body.dashboard-page .standings-row.my-row {
+  background: rgba(0, 0, 0, 0.06) !important;
+  border-left: 3px solid #000000 !important;
+}

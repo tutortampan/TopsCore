@@ -774,6 +774,8 @@ function doPost(e) {
         return jsonResponse_(handleUploadPhoto_(body));
       case 'uploadAudio':
         return jsonResponse_(handleUploadAudio_(body));
+      case 'reorganizeAudio':
+        return jsonResponse_(handleReorganizeAudio_(body.moves || []));
       case 'reorganizePhotos':
         return jsonResponse_(handleReorganizePhotos_(body.moves || []));
       case 'cleanupLegacy':
@@ -995,37 +997,48 @@ function handleUpsertSchedule_(institution, rows) {
 }
 
 function handleUploadPhoto_(body) {
-  const inst = String(body.institution || 'CEC').toUpperCase() === 'TOP' ? 'TOP' : 'CEC';
-  const { photosFolder } = ensureBatchFolderAndPhotos_(inst, body.program, body.batch);
   const clean = s => String(s || '').replace(/[\\/:*?"<>|]/g, '').trim();
-  const progClean = clean(body.program);
-  const batchClean = clean(body.batch);
-  const nisClean = clean(body.nis);
-  const nameClean = clean(body.studentName);
-  const prefix = [inst, progClean, batchClean].filter(Boolean).join(' ');
-  const baseParts = [prefix];
-  if (nisClean) baseParts.push(nisClean);
-  if (nameClean) baseParts.push(nameClean);
-  const baseName = baseParts.filter(Boolean).join(' - ');
-  const ext = 'jpg';
-  const fileName = `${baseName}.${ext}`;
+  const isTutor = Boolean(body.isTutor || String(body.program || '').toLowerCase() === 'tutor');
+  let photosFolder;
+  let fileName;
+  let legacyFileNames = [];
 
-  // Match legacy underscore, no-NIS, and em-dash / en-dash filenames so overwrite archives them cleanly
-  const legacyCandidates = [
-    [inst, progClean, batchClean, nisClean, nameClean].filter(Boolean).join('_'),
-    `${prefix} - ${nameClean}`,
-    `${prefix} \u2014 ${nameClean}`,
-    `${prefix} \u2013 ${nameClean}`
-  ];
-  if (nisClean) {
-    legacyCandidates.push(
-      `${prefix} \u2014 ${nisClean} \u2014 ${nameClean}`,
-      `${prefix} \u2013 ${nisClean} \u2013 ${nameClean}`
-    );
+  if (isTutor) {
+    photosFolder = getOrCreateSubfolder_(getRootFolder_(), 'Tutor Photos');
+    const tutorClean = clean(body.studentName || body.tutorName || 'Tutor');
+    fileName = `Tutor - ${tutorClean}.jpg`;
+  } else {
+    const inst = String(body.institution || 'CEC').toUpperCase() === 'TOP' ? 'TOP' : 'CEC';
+    photosFolder = ensureBatchFolderAndPhotos_(inst, body.program, body.batch).photosFolder;
+    const progClean = clean(body.program);
+    const batchClean = clean(body.batch);
+    const nisClean = clean(body.nis);
+    const nameClean = clean(body.studentName);
+    const prefix = [inst, progClean, batchClean].filter(Boolean).join(' ');
+    const baseParts = [prefix];
+    if (nisClean) baseParts.push(nisClean);
+    if (nameClean) baseParts.push(nameClean);
+    const baseName = baseParts.filter(Boolean).join(' - ');
+    const ext = 'jpg';
+    fileName = `${baseName}.${ext}`;
+
+    // Match legacy underscore, no-NIS, and em-dash / en-dash filenames so overwrite archives them cleanly
+    const legacyCandidates = [
+      [inst, progClean, batchClean, nisClean, nameClean].filter(Boolean).join('_'),
+      `${prefix} - ${nameClean}`,
+      `${prefix} \u2014 ${nameClean}`,
+      `${prefix} \u2013 ${nameClean}`
+    ];
+    if (nisClean) {
+      legacyCandidates.push(
+        `${prefix} \u2014 ${nisClean} \u2014 ${nameClean}`,
+        `${prefix} \u2013 ${nisClean} \u2013 ${nameClean}`
+      );
+    }
+    legacyFileNames = Array.from(new Set(
+      legacyCandidates.filter(Boolean).map(n => `${n}.${ext}`).filter(n => n !== fileName)
+    ));
   }
-  const legacyFileNames = Array.from(new Set(
-    legacyCandidates.filter(Boolean).map(n => `${n}.${ext}`).filter(n => n !== fileName)
-  ));
 
   const existingFiles = photosFolder.getFilesByName(fileName);
   const legacyIterators = legacyFileNames.map(n => photosFolder.getFilesByName(n));
@@ -1106,7 +1119,7 @@ function handleUploadPhoto_(body) {
   return { ok: true, fileId: file.getId(), fileName, photoUrl: 'https://lh3.googleusercontent.com/d/' + file.getId() };
 }
 
-function handleUploadAudio_(body) {
+function resolveAudioTargetFolder_(body) {
   const inst = String(body.institution || 'CEC').toUpperCase() === 'TOP' ? 'TOP' : 'CEC';
   const prog = String(body.program || 'Camp').trim();
   const batch = String(body.batch || '').trim();
@@ -1136,7 +1149,11 @@ function handleUploadAudio_(body) {
   if (topicFolder) {
     targetFolder = getOrCreateFolder_(targetFolder, topicFolder);
   }
+  return { targetFolder, clean, nisPart, namePart, topicFolder, studentFolderName };
+}
 
+function handleUploadAudio_(body) {
+  const { targetFolder, clean, nisPart, namePart, topicFolder, studentFolderName } = resolveAudioTargetFolder_(body);
   const mime = String(body.mimeType || 'audio/webm').split(';')[0].trim();
   const ext = mime.includes('mp4') ? 'm4a' : (mime.includes('ogg') ? 'ogg' : (mime.includes('aac') ? 'aac' : 'webm'));
   const dateCompact = Utilities.formatDate(new Date(), 'Asia/Makassar', 'yyyyMMdd');
@@ -1154,6 +1171,23 @@ function handleUploadAudio_(body) {
   const file = targetFolder.createFile(blob);
   file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
   return { ok: true, fileId: file.getId(), fileName, folderPath: studentFolderName, fileUrl: file.getUrl() };
+}
+
+function handleReorganizeAudio_(moves) {
+  let moved = 0;
+  let errors = 0;
+  (moves || []).forEach(m => {
+    try {
+      const file = DriveApp.getFileById(m.fileId);
+      const { targetFolder } = resolveAudioTargetFolder_(m);
+      if (m.newName) file.setName(m.newName);
+      file.moveTo(targetFolder);
+      moved++;
+    } catch (_) {
+      errors++;
+    }
+  });
+  return { ok: true, moved, errors };
 }
 
 /**

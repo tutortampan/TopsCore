@@ -303,28 +303,88 @@ export function renderCecWordmarkHtml(extraClass = '') {
   return `<span class="cec-wordmark${cls}" style="font-weight:900;letter-spacing:0.04em;"><span class="cec-tri-c1" style="color:#ff0000;">C</span><span class="cec-tri-e" style="color:#ffff00;">E</span><span class="cec-tri-c2" style="color:#38bdf8;">C</span></span>`;
 }
 
-/** Apply institutional theme (CEC = Black + Yellow Dark | TOP = White + Navy Light) */
-export function applyInstitutionTheme(institution) {
-  if (typeof document === 'undefined') return;
+/** Default polarity per institution (CEC = Black Dark | TOP = White+Navy Light) */
+export function getDefaultInstitutionTheme(institution) {
   const inst = String(institution || '').trim().toUpperCase();
-  if (inst !== 'CEC' && inst !== 'TOP') return;
+  return inst === 'TOP' ? 'light' : 'dark';
+}
+
+/** Scoped localStorage key so CEC and TOP tabs never overwrite each other's theme */
+export function getScopedThemeStorageKey(scope = 'student', institution = 'CEC') {
+  const s = scope === 'tutor' ? 'tutor' : 'student';
+  const inst = String(institution || '').trim().toUpperCase() === 'TOP' ? 'TOP' : 'CEC';
+  return `topscore_${s}_theme_${inst}`;
+}
+
+/** Read saved theme polarity ('dark' | 'light') for an institution & portal scope */
+export function getSavedInstitutionTheme(scope = 'student', institution = 'CEC') {
+  const inst = String(institution || '').trim().toUpperCase() === 'TOP' ? 'TOP' : 'CEC';
+  try {
+    const raw = localStorage.getItem(getScopedThemeStorageKey(scope, inst));
+    if (raw === 'light' || raw === 'dark') return raw;
+    if (raw === 'navy') return 'dark';
+  } catch (_) {}
+  return getDefaultInstitutionTheme(inst);
+}
+
+/** Apply 2x2 institutional theme (CEC Black | TOP Navy) x (dark | light) */
+export function applyInstitutionTheme(institution, modeOverride = null, scope = 'student') {
+  if (typeof document === 'undefined') return 'dark';
+  const inst = String(institution || '').trim().toUpperCase();
+  if (inst !== 'CEC' && inst !== 'TOP') return 'dark';
+
+  const normalizedOverride = modeOverride === 'navy' ? 'dark' : modeOverride;
+  const mode = (normalizedOverride === 'light' || normalizedOverride === 'dark')
+    ? normalizedOverride
+    : getSavedInstitutionTheme(scope, inst);
+  const isLight = mode === 'light';
+
   document.documentElement.setAttribute('data-institution', inst);
+  document.documentElement.setAttribute('data-theme', mode);
   if (document.body) {
     document.body.setAttribute('data-institution', inst);
+    document.body.setAttribute('data-theme', mode);
+    document.body.classList.toggle('theme-light', isLight);
+    document.body.classList.toggle('theme-dark', !isLight);
   }
-  if (inst === 'TOP') {
-    document.documentElement.setAttribute('data-theme', 'light');
-    if (document.body) {
-      document.body.classList.add('theme-light');
-      document.body.setAttribute('data-theme', 'light');
-    }
-  } else {
-    document.documentElement.setAttribute('data-theme', 'navy');
-    if (document.body) {
-      document.body.classList.remove('theme-light');
-      document.body.setAttribute('data-theme', 'navy');
-    }
+
+  const metaTheme = document.querySelector('meta[name="theme-color"]');
+  if (metaTheme) {
+    metaTheme.setAttribute('content', inst === 'TOP' ? '#131c31' : '#000000');
   }
+
+  // Sync any Sun/Moon toggle icons on the page
+  const pairs = [
+    ['theme-icon-sun', 'theme-icon-moon'],
+    ['tutor-theme-icon-sun', 'tutor-theme-icon-moon'],
+  ];
+  pairs.forEach(([sunId, moonId]) => {
+    const sunEl = document.getElementById(sunId);
+    const moonEl = document.getElementById(moonId);
+    if (sunEl && moonEl) {
+      sunEl.classList.toggle('hidden', isLight);
+      moonEl.classList.toggle('hidden', !isLight);
+    }
+  });
+
+  return mode;
+}
+
+/** Toggle dark/light polarity for a given portal scope & institution, persisting in localStorage */
+export function toggleInstitutionTheme(scope = 'student', institution = null) {
+  const inst = String(
+    institution
+    || (typeof document !== 'undefined' && document.documentElement.getAttribute('data-institution'))
+    || 'CEC'
+  ).trim().toUpperCase() === 'TOP' ? 'TOP' : 'CEC';
+  const current = (typeof document !== 'undefined' && document.documentElement.getAttribute('data-theme'))
+    || getSavedInstitutionTheme(scope, inst);
+  const next = current === 'light' ? 'dark' : 'light';
+  try {
+    localStorage.setItem(getScopedThemeStorageKey(scope, inst), next);
+  } catch (_) {}
+  applyInstitutionTheme(inst, next, scope);
+  return next;
 }
 
 

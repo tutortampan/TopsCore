@@ -912,6 +912,71 @@ if (typeof window !== 'undefined') {
       });
     }
 
+    // Global Admin Delegated Click Handler: Click Student Name -> Choose Nickname
+    if (typeof document !== 'undefined' && !window._adminNickPickerBound) {
+      window._adminNickPickerBound = true;
+      document.addEventListener('click', (ev) => {
+        const nameEl = ev.target?.closest?.('.smart-student-name.is-nick-editable[data-student-id]');
+        if (!nameEl) return;
+        const studentId = nameEl.getAttribute('data-student-id');
+        const fullName = nameEl.getAttribute('data-full-name') || nameEl.textContent || '';
+        const currentNick = (nameEl.getAttribute('data-nickname') || '').trim();
+        if (!studentId || !fullName) return;
+        ev.stopPropagation();
+
+        const { candidates } = getNicknameCandidateWords(fullName);
+        const existing = document.getElementById('admin-nick-picker-modal');
+        if (existing) existing.remove();
+
+        const modal = document.createElement('div');
+        modal.id = 'admin-nick-picker-modal';
+        modal.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(2,6,23,0.78);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:10px;';
+        modal.innerHTML = `
+          <div style="width:100%;max-width:400px;background:var(--admin-bg-card,#0f172a);border:1.5px solid rgba(56,189,248,0.45);border-radius:12px;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,0.65);display:flex;flex-direction:column;">
+            <div style="height:50px;padding:0 10px;background:var(--admin-header-bg,#111827);border-bottom:1px solid rgba(148,163,184,0.18);display:flex;align-items:center;justify-content:space-between;gap:10px;">
+              <span style="font-size:14px;font-weight:800;color:#f8fafc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Choose Nickname — ${escapeHtml(fullName)}</span>
+              <button type="button" id="anp-close" style="width:30px;height:30px;border-radius:6px;border:1px solid rgba(148,163,184,0.28);background:transparent;color:#94a3b8;font-size:16px;font-weight:700;cursor:pointer;">&times;</button>
+            </div>
+            <div style="padding:10px;display:flex;flex-wrap:wrap;gap:10px;justify-content:center;">
+              ${candidates.map(c => {
+                const isActive = c.word.toLowerCase() === currentNick.toLowerCase();
+                return `<button type="button" class="anp-chip" data-word="${escapeHtml(c.word)}" style="height:40px;padding:0 10px;border-radius:8px;border:1.5px solid ${isActive ? '#38bdf8' : 'rgba(148,163,184,0.28)'};background:${isActive ? 'rgba(56,189,248,0.2)' : 'rgba(255,255,255,0.04)'};color:${isActive ? '#38bdf8' : '#f8fafc'};font-size:14px;font-weight:700;cursor:pointer;">${escapeHtml(c.word)}</button>`;
+              }).join('')}
+            </div>
+            <div style="height:50px;padding:0 10px;background:var(--admin-header-bg,#111827);border-top:1px solid rgba(148,163,184,0.18);display:flex;align-items:center;justify-content:space-between;gap:10px;">
+              <button type="button" id="anp-clear" style="height:30px;padding:0 10px;border-radius:6px;border:1px solid rgba(248,113,113,0.4);background:rgba(239,68,68,0.12);color:#f87171;font-size:12px;font-weight:700;cursor:pointer;">Clear Nickname</button>
+              <button type="button" id="anp-cancel" style="height:30px;padding:0 10px;border-radius:6px;border:1px solid rgba(148,163,184,0.3);background:transparent;color:#cbd5e1;font-size:12px;font-weight:700;cursor:pointer;">Cancel</button>
+            </div>
+          </div>
+        `;
+        document.body.appendChild(modal);
+        const close = () => modal.remove();
+        modal.querySelector('#anp-close')?.addEventListener('click', close);
+        modal.querySelector('#anp-cancel')?.addEventListener('click', close);
+        modal.addEventListener('click', (e) => { if (e.target === modal) close(); });
+
+        const applyNick = async (word) => {
+          try {
+            await updateStudentNickname(studentId, word || '');
+            document.querySelectorAll(`.smart-student-name[data-student-id="${studentId}"]`).forEach(el => {
+              el.setAttribute('data-nickname', word || '');
+            });
+            if (typeof window.autoFitStudentNames === 'function') window.autoFitStudentNames(document);
+            if (typeof clearAdminCache === 'function') clearAdminCache('students');
+            if (typeof showToast === 'function') showToast(word ? `Nickname set to "${word}"` : 'Nickname cleared', 'success');
+            close();
+          } catch (err) {
+            if (typeof showToast === 'function') showToast('Failed to update nickname: ' + (err?.message || err), 'error');
+          }
+        };
+
+        modal.querySelectorAll('.anp-chip').forEach(btn => {
+          btn.addEventListener('click', () => applyNick(btn.getAttribute('data-word') || ''));
+        });
+        modal.querySelector('#anp-clear')?.addEventListener('click', () => applyNick(''));
+      });
+    }
+
     function setupThemeSwitcher() {
       const buttons = document.querySelectorAll('.btn-theme-toggle');
       const dayNightBtn = document.getElementById('btn-theme-daynight');
@@ -1608,7 +1673,7 @@ if (typeof window !== 'undefined') {
                   const inpStyle = 'width:44px;height:20px;text-align:center;background:rgba(15,23,42,0.75);border:1px solid rgba(148,163,184,0.25);border-radius:4px;font-weight:700;font-size:12px;';
                   const isRecNow = feActiveRec?.student_id === st.id;
                   const recBadge = isRecNow
-                    ? '<span title="Currently recording on Tutor Desk" style="display:inline-block;padding:1px 6px;border-radius:4px;background:rgba(239,68,68,0.22);border:1px solid #ef4444;color:#fca5a5;font-size:10px;font-weight:800;margin-left:6px;vertical-align:middle;">● REC</span>'
+                    ? '<span title="Currently recording on Tutor Desk" style="display:inline-block;padding:1px 6px;border-radius:4px;background:rgba(239,68,68,0.22);border:1px solid #ef4444;color:#fca5a5;font-size:12px;font-weight:800;margin-left:6px;vertical-align:middle;">● REC</span>'
                     : '';
                   return `
                     <tr data-student-id="${st.id}" style="height:30px;">

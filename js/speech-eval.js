@@ -1,10 +1,10 @@
-// TopsCore LMS — 5-Pillar Conversation AI Evaluation Engine
-// Evaluates synchronized dialog transcript and persists to Supabase attempts.
+// TopsCore LMS — 4-Pillar Speech Evaluation Engine
+// Evaluates synchronized dialogue transcript/audio and persists to Supabase attempts.
 
 import { getSupabase, isEdgeFunctionOffline, markEdgeFunctionOffline } from './supabase.js';
 import { resolveDynamicTier, GRADE_PALETTE, TOPSCORE_COLORS } from './grading.js';
 
-export function evaluate5PillarsLocally(payload) {
+export function evaluateSpeechLocally(payload) {
   const { studentId, chatLog = [], targetVocab = [] } = payload;
 
   const studentTurns = chatLog.filter(t => t.speakerId === studentId && String(t.text || '').trim().length > 0);
@@ -14,20 +14,20 @@ export function evaluate5PillarsLocally(payload) {
     const tier = resolveDynamicTier(0);
     return {
       final_score: 0,
-      rubric_total: 0,
-      rubric_average: 0,
       grade: tier.grade,
       predicate: tier.predicate,
       color: tier.color,
       textColor: GRADE_PALETTE[tier.grade]?.textColor || TOPSCORE_COLORS.TEXT_DARK,
+      rubric_standard: 'international_4pillar_25x4',
+      rubric: { fluency_coherence: 0, grammar: 0, vocabulary: 0, pronunciation: 0, weighted_pct: 0 },
       pillars: {
-        fluency_pronunciation: { level: 0, score: 0, feedback: 'No spoken responses recorded.' },
-        comprehension: { level: 0, score: 0, feedback: 'No prompt responses recorded.' },
-        grammar: { level: 0, score: 0, feedback: 'No sentences recorded to evaluate grammar.' },
-        vocabulary: { level: 0, score: 0, feedback: `Integrated 0 of ${targetVocab.length} target vocabulary items.` },
-        task: { level: 0, score: 0, feedback: 'No dialogue stages completed.' }
+        fluency_coherence: { weight: 25, score: 0, feedback: 'No spoken responses recorded.' },
+        grammar: { weight: 25, score: 0, feedback: 'No sentences recorded to evaluate grammar.' },
+        vocabulary: { weight: 25, score: 0, feedback: `Integrated 0 of ${targetVocab.length} target vocabulary items.` },
+        pronunciation: { weight: 25, score: 0, feedback: 'No audio recorded.' }
       },
-      feedback: 'No spoken dialogue was recorded. Please speak during your turns to receive a rubric evaluation.'
+      summary: 'No spoken dialogue was recorded. Please speak during your turns to receive an evaluation.',
+      feedback: 'No spoken dialogue was recorded. Please speak during your turns to receive an evaluation.'
     };
   }
 
@@ -96,72 +96,64 @@ export function evaluate5PillarsLocally(payload) {
   else if (substantiveStages >= 2) compLevel = 2;
   const compScore = compLevel * 20;
 
-  // Total 25-Point Storytelling Rubric (5 pillars × 1–5) -> Average 1.0–5.0 -> Percentage (total / 25 * 100)
-  const fpLevel = Math.max(1, Math.min(5, Math.round((fluencyLevel + pronLevel) / 2)));
-  const fpScore = fpLevel * 20;
-  let taskLevel = 1;
-  if (substantiveStages >= 8 && studentWords >= 120) taskLevel = 5;
-  else if (substantiveStages >= 6 && studentWords >= 80) taskLevel = 4;
-  else if (substantiveStages >= 4 && studentWords >= 45) taskLevel = 3;
-  else if (substantiveStages >= 2 || studentWords >= 20) taskLevel = 2;
-  const taskScore = taskLevel * 20;
-
-  const rubricTotal = fpLevel + compLevel + grammarLevel + vocabLevel + taskLevel;
-  const rubricAverage = Number((rubricTotal / 5).toFixed(1));
-  const compositeScore = Math.round((rubricTotal / 25) * 100);
+  const fcScore = Math.max(0, Math.min(100, Math.round((fluencyScore + compScore) / 2)));
+  const compositeScore = Math.round((fcScore + grammarScore + vocabScore + pronScore) / 4);
 
   const tier = resolveDynamicTier(compositeScore);
   const grade = tier.grade;
   const predicate = tier.predicate;
+  const summaryText = `Overall ${compositeScore}/100 (${grade}). Fluency & Coherence ${Math.round(fcScore / 4)}/25, Grammar ${Math.round(grammarScore / 4)}/25, Vocabulary ${Math.round(vocabScore / 4)}/25, Pronunciation ${Math.round(pronScore / 4)}/25.`;
 
   return {
     final_score: compositeScore,
-    rubric_total: rubricTotal,
-    rubric_average: rubricAverage,
     grade,
     predicate,
     color: tier.color,
     textColor: GRADE_PALETTE[grade]?.textColor || TOPSCORE_COLORS.TEXT_DARK,
+    rubric_standard: 'international_4pillar_25x4',
+    rubric: {
+      fluency_coherence: fcScore,
+      grammar: grammarScore,
+      vocabulary: vocabScore,
+      pronunciation: pronScore,
+      weighted_pct: compositeScore
+    },
     pillars: {
-      fluency_pronunciation: {
-        level: fpLevel,
-        score: fpScore,
-        feedback: `Fluency & Narrative Flow ${fpLevel}/5 (${studentWords} words${avgWpm ? `, ~${avgWpm} WPM` : ''}${avgConf !== null ? `, clarity ${Math.round(avgConf * 100)}%` : ''}).`
-      },
-      comprehension: {
-        level: compLevel,
-        score: compScore,
-        feedback: `Comprehension & Relevance ${compLevel}/5 — Substantively responded across ${substantiveStages} prompt(s).`
+      fluency_coherence: {
+        weight: 25,
+        score: fcScore,
+        feedback: `Fluency & Coherence ${Math.round(fcScore / 4)}/25 (${studentWords} words${avgWpm ? `, ~${avgWpm} WPM` : ''}, ${substantiveStages} prompt(s)).`
       },
       grammar: {
-        level: grammarLevel,
+        weight: 25,
         score: grammarScore,
-        feedback: `Grammar & Structure ${grammarLevel}/5 — ${Math.round(avgWordsPerTurn)} avg words/turn with ${markerHits} complex connectors.`
+        feedback: `Grammar ${Math.round(grammarScore / 4)}/25 — ${Math.round(avgWordsPerTurn)} avg words/turn with ${markerHits} complex connectors.`
       },
       vocabulary: {
-        level: vocabLevel,
+        weight: 25,
         score: vocabScore,
-        feedback: `Vocabulary & Expression ${vocabLevel}/5 — Integrated ${vocabHits} of ${targetVocab.length} target words (${uniqueWords} unique words).`
+        feedback: `Vocabulary ${Math.round(vocabScore / 4)}/25 — Integrated ${vocabHits} of ${targetVocab.length} target words (${uniqueWords} unique words).`
       },
-      task: {
-        level: taskLevel,
-        score: taskScore,
-        feedback: `Detail & Completeness ${taskLevel}/5 — Completed ${substantiveStages} dialogue stages (${studentWords} total words).`
+      pronunciation: {
+        weight: 25,
+        score: pronScore,
+        feedback: `Pronunciation ${Math.round(pronScore / 4)}/25${avgConf !== null ? ` (clarity ${Math.round(avgConf * 100)}%)` : ''}.`
       }
     },
-    feedback: `Score ${rubricTotal}/25 (Avg ${rubricAverage}/5 · ${compositeScore}%). Fluency & Flow ${fpLevel}/5, Comprehension ${compLevel}/5, Grammar ${grammarLevel}/5, Vocabulary ${vocabLevel}/5, Detail ${taskLevel}/5.`
+    summary: summaryText,
+    feedback: summaryText
   };
 }
 
 /**
- * Perform 5-Pillar Evaluation and Persist to Supabase Database
+ * Perform 4-Pillar Speech Evaluation and Persist to Supabase Database
  */
-export async function evaluateAndSaveConversation(payload) {
+export async function evaluateAndSaveSpeech(payload) {
   const sb = await getSupabase();
-  let evalResult = null;
+  let evalResult = payload?.precomputedEval ? { ...payload.precomputedEval } : null;
 
   // Try Edge Function if online (with Free Tier 429 auto-retry backoff)
-  if (!isEdgeFunctionOffline('speech-evaluation')) {
+  if (!evalResult && !isEdgeFunctionOffline('speech-evaluation')) {
     const edgeBody = { mode: 'dialogue', ...payload };
     for (let tryIdx = 0; tryIdx < 3 && !evalResult; tryIdx++) {
       try {
@@ -172,7 +164,7 @@ export async function evaluateAndSaveConversation(payload) {
         }
       } catch (err) {
         if (tryIdx === 2) {
-          console.warn('[ConversationEval] Edge function unavailable, executing client fallback:', err);
+          console.warn('[SpeechEval] Edge function unavailable, executing client fallback:', err);
           markEdgeFunctionOffline('speech-evaluation');
         }
       }
@@ -184,7 +176,7 @@ export async function evaluateAndSaveConversation(payload) {
 
   // Fallback to authoritative local engine
   if (!evalResult) {
-    evalResult = evaluate5PillarsLocally(payload);
+    evalResult = evaluateSpeechLocally(payload);
   }
 
   // Persist to attempts table
@@ -198,7 +190,7 @@ export async function evaluateAndSaveConversation(payload) {
       const earnedPoints = Math.max(0, Math.min(100, Math.round(Number(evalResult.final_score || 0))));
       const nowIso = new Date().toISOString();
 
-      // Use pre-loaded testMeta from conversation-room.js to eliminate redundant Supabase SELECT
+      // Use pre-loaded testMeta from dialogue-room.js to eliminate redundant Supabase SELECT
       let testMeta = payload.testMeta || null;
       if (!testMeta) {
         try {
@@ -262,7 +254,7 @@ export async function evaluateAndSaveConversation(payload) {
       }).select('id').single();
 
       if (attemptErr) {
-        console.error('[ConversationEval] Attempt insert error:', attemptErr);
+        console.error('[SpeechEval] Attempt insert error:', attemptErr);
       }
 
       if (!attemptErr && attemptRow) {
@@ -274,11 +266,11 @@ export async function evaluateAndSaveConversation(payload) {
           question_id: null,
           question_snapshot: {
             question_text: `Peer Story Dialogue: ${payload.topic || 'General Discussion'}`,
-            topic: payload.topic || 'Oral Conversation',
+            topic: payload.topic || 'Oral Dialogue',
             answer_type: 'dialogue'
           },
-          topic_snapshot: payload.topic || 'Oral Conversation',
-          question_type_snapshot: 'P2P_CONVERSATION',
+          topic_snapshot: payload.topic || 'Oral Dialogue',
+          question_type_snapshot: 'DIALOGUE',
           student_answer: JSON.stringify((payload.chatLog || []).filter(t => t.speakerId === studentId).map(t => t.text)),
           is_correct: isPassed,
           similarity_score: Number(((evalResult.final_score || 0) / 100).toFixed(3)),
@@ -288,12 +280,12 @@ export async function evaluateAndSaveConversation(payload) {
           answered_at: nowIso
         });
         if (ansErr) {
-          console.error('[ConversationEval] Attempt answer insert error:', ansErr);
+          console.error('[SpeechEval] Attempt answer insert error:', ansErr);
         }
       }
     }
   } catch (saveErr) {
-    console.warn('[ConversationEval] Database save fallback notice:', saveErr);
+    console.warn('[SpeechEval] Database save fallback notice:', saveErr);
   }
 
   return {

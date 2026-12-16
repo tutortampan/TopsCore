@@ -38,11 +38,11 @@ assert.match(edgeTs, /\\\[Audio Recorded\[/, 'speech-evaluation/index.ts must st
 // 5. speech-evaluation/index.ts must support GEMINI_API_KEYS rotation
 assert.match(edgeTs, /GEMINI_API_KEYS/, 'speech-evaluation/index.ts must support GEMINI_API_KEYS rotation');
 
-// 6. Dialogue (conversation-room.js + conversation-eval.js) must record localStream audio and pass mode: 'dialogue'
-const convRoomJs = fs.readFileSync(path.join(ROOT, 'js/conversation-room.js'), 'utf8');
-const convEvalJs = fs.readFileSync(path.join(ROOT, 'js/conversation-eval.js'), 'utf8');
-assert.match(convRoomJs, /_ensureDialogueAudioRecorder/, 'conversation-room.js must record localStream audio via MediaRecorder');
-assert.match(convRoomJs, /audio_base64:\s*audioPayload\?\.base64/, 'conversation-room.js must forward audio_base64 to evaluateAndSaveConversation');
-assert.match(convEvalJs, /mode:\s*['"]dialogue['"]/, 'conversation-eval.js must pass mode: dialogue to speech-evaluation');
+// 6. Dialogue (dialogue-room.js + speech-eval.js) must record localStream audio and pass mode: 'dialogue'
+const dialogueRoomJs = fs.readFileSync(path.join(ROOT, 'js/dialogue-room.js'), 'utf8');
+const speechEvalJs = fs.readFileSync(path.join(ROOT, 'js/speech-eval.js'), 'utf8');
+assert.match(dialogueRoomJs, /_ensureDialogueAudioRecorder/, 'dialogue-room.js must record localStream audio via MediaRecorder');
+assert.match(dialogueRoomJs, /audio_base64:\s*audioPayload\?\.base64/, 'dialogue-room.js must forward audio_base64 to evaluateAndSaveSpeech');
+assert.match(speechEvalJs, /mode:\s*['"]dialogue['"]/, 'speech-eval.js must pass mode: dialogue to speech-evaluation');
 
 console.log('PASS: Storytelling Monologue & Dialogue regression guards verified.');

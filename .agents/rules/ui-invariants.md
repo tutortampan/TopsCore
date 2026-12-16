@@ -343,35 +343,34 @@ Aturan baku antarmuka untuk seluruh tombol aksi, mode toggle, dan kontrol sistem
    - Pergerakan fisik sekecil 1px (`translateY(-1px)`) terbukti membuat garis batas atas tombol (*top border*) terpotong/hilang karena membentur batas *overflow* kontainer atau terdistorsi *sub-pixel rendering*.
    - Efek hover MURNI HANYA elevasi bayangan matte bersih (`box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);`, nol *neon glow* & `text-shadow: none !important;`) dan peningkatan saturasi warna latar tipis (*subtle background tint*), posisi fisik tombol WAJIB tetap diam 100% (*strictly stationary* `transform: none !important;`).
 
-### 3.3 2-Theme Dual-System Color Architecture (Light & Dark SSOT)
-Sistem TopsCore LMS secara resmi hanya mendukung **2 Tema Baku** (`Light` dan `Dark` dengan palet Native Navy sebagai default):
+### 3.3 2×2 Orthogonal Institutional Theme Architecture (CEC Black | TOP Navy × Dark | Light SSOT)
+Sistem TopsCore LMS secara resmi menggunakan **Matriks Tema 2×2** yang memisahkan **Identitas Institusi (`data-institution`)** dari **Polaritas Tema (`data-theme="dark" | "light"`)**:
 
-| Lapisan / Elemen | Light Theme (`body.theme-light` / `data-theme="light"`) | Dark Theme — Native Navy Palette (Default / `data-theme="navy"`) |
-| :--- | :--- | :--- |
-| **Canvas Utama** (`--bg-canvas`) | `#CBD5E1` (Slate-300) | `#090D16` (Deep Navy) |
-| **Card Body / Tabel** (`--bg-surface`) | `#FFFFFF` (Pure White) | `#131C31` (Elevated Navy) |
-| **Row / Inset / Input** (`--bg-inset`) | `#F1F5F9` (Slate-100) | `#0F172A` (Inset Navy) |
-| **Sel Read-Only / Terkunci** | Latar `#F1F5F9` · Teks `#64748B` | Latar `#0B1120` · Teks `#64748B` |
-| **Teks Utama & Sekunder** | Utama `#0F172A` · Muted `#475569` | Utama `#F8FAFC` · Muted `#94A3B8` |
-| **Aksen Cyan Adaptif** (`--cyan-adaptive`) | **Navy (`#131C31`)** pada surface terang (`#FFFFFF` / `#F1F5F9` — body tabel, isi card, modal) · Tetap **Cyan (`#38BDF8`)** di atas chrome gelap (`thead`, `tfoot`, Sidebar, Topbar, Sub Panel) | **Cyan (`#38BDF8`)** di seluruh surface |
-| **Chrome (Sidebar, Topbar, Sub Panel, Dock)** | **Navy (`#131C31`)**, teks `#FFFFFF` | **Native Navy (`#0F172A`)**, teks `#FFFFFF` |
-| **Gaya Kartu Data Admin** | **Opsi B**: Header strip **Navy (`#131C31`)** teks `#FFFFFF` + Body **Putih (`#FFFFFF`)** | **Opsi A**: Body **Navy (`#131C31`)** + garis aksen atas `3px` |
-| **Sel Nilai & Grade di Tabel** | Sel **Putih (`#FFFFFF`)** + teks Grade kalibrasi kontras tinggi (`#15803D`, `#4D7C0F`, `#B45309`, `#C2410C`, `#DC2626`) | Latar sel mengikuti tabel + warna Grade Vault asli |
-| **100% ★ (Admin vs Student Result)** | Admin: **Pure Green (`#00C000`)** · Student Result Gimmick: **Electric Pink (`#FF2D87`)** | Admin: **Pure Green (`#00C000`)** · Student Result Gimmick: **Electric Pink (`#FF2D87`)** |
-| **50px Base Banner (`.topscore-locked-banner`)** | **Black (`#000000`)**, teks `#FFFFFF` & `#38BDF8` | **Black (`#000000`)**, teks `#FFFFFF` & `#38BDF8` |
+| Institusi | Dark Mode (`data-theme="dark"`) | Light Mode (`data-theme="light"`) | Header Logo Gate/Desk & Banner Bawah |
+| :--- | :--- | :--- | :--- |
+| **CEC** (`data-institution="CEC"`) *(Default: Dark)* | Canvas `#000000` (Black), Card `#0B0B0B`, Inset `#121212`, CTA/Aksen `#FFFF00` / `#38BDF8` | Canvas `#808080` *(50% Putih–Hitam)*, Card `#FFFFFF`, Header/CTA/Tombol Play `#000000` (teks `#FFFFFF`) | Header logo atas & Banner bawah **selalu Hitam (`#000000`)** di kedua mode |
+| **TOP** (`data-institution="TOP"`) *(Default: Light)* | Canvas `#0B1120` (Deep Navy), Card `#131C31` (Navy), Inset `#1A2540`, CTA/Aksen `#38BDF8` | Canvas `#898E98` *(50% Putih–Navy)*, Card `#FFFFFF`, Header/CTA/Tombol Play `#131C31` (teks `#FFFFFF`) | Header logo atas & Banner bawah **selalu Navy (`#131C31`)** di kedua mode |
 
-### 3.4 CEC Tri-Color Wordmark & Black-Yellow Institutional Theme Invariant (SSOT)
+**Invarian Wajib Tema 2×2:**
+1. **Isolasi Preferensi Per Institusi & Portal**: Penyimpanan `localStorage` wajib di-scope (`topscore_student_theme_CEC`, `topscore_student_theme_TOP`, `topscore_tutor_theme_CEC`, `topscore_tutor_theme_TOP`) sehingga tab CEC dan TOP tidak pernah saling menimpa.
+2. **Posisi Baku Tombol Banner Bawah (50px Locked Banner)**:
+   - Tombol **Logout / Exit** wajib berada di **pojok kiri bawah** (`left: 10px`).
+   - Logo `topscore-logo-white.png` berada di **tengah**.
+   - Tombol **Theme Toggle (Sun/Moon 40×40px)** wajib berada di **pojok kanan bawah** (`right: 10px`).
+3. **Header Logo Gate & Desk Tetap Permanen**: Di Light Mode, hanya area body, card, form, dan tabel yang berubah menjadi putih/terang; blok header logo atas Gate & Desk tetap mempertahankan warna dasar institusi (`#000000` untuk CEC, `#131C31` untuk TOP).
+4. **Kontras Grade Dark Mode vs Light Mode (SSOT)**:
+   - **Dark Mode (`CEC Dark` & `TOP Dark`)**: Menggunakan **Modern Editorial Dark** (non-neon) — **★/A `#22C55E`**, **B `#A3E635`**, **C `#FACC15`**, **D `#FB923C`**, **E `#EF4444`**, Belum Exam `#94A3B8` (teks cutout `#000000` di CEC Dark, `#131C31` di TOP Dark). Tombol aksi Next Test (`▶`) & angka hitungannya menggunakan **Cyan `#38BDF8`**.
+   - **Light Mode (`CEC Light` & `TOP Light`)**: Satu warna tunggal (Fill & Teks identik 100%) mengikuti **Modern Editorial + Warm Marigold `#E5A900` C** dengan B/D titik tengah presisi — **★/A `#15803D`**, **B `#55B00D`**, **C `#E5A900`**, **D `#E35E11`**, **E `#DC2626`**, Belum Exam `#64748B` (teks cutout `#FFFFFF`). Tombol aksi Next Test (`▶`) & angka hitungannya menggunakan **Navy `#131C31` (TOP Light)** dan **Hitam `#000000` (CEC Light)**.
+5. **100% ★ (Admin vs Student Result)**: Admin: **Pure Green (`#00C000`)** · Student Result Gimmick: **Electric Pink (`#FF2D87`)**.
+
+### 3.4 CEC Tri-Color Wordmark Invariant (SSOT)
 1. **CEC Tri-Color Wordmark (Wajib di Seluruh Singkatan `CEC`):**
-   - Setiap kali singkatan **`CEC`** ditampilkan sebagai merek/label institusi di seluruh UI (logo SVG, gerbang masuk `cec.html` / `gate-cec.html` / `desk-cec.html`, badge institusi, header, switcher Admin, maupun portal siswa/tutor), ketiga hurufnya **WAJIB** menggunakan penyusunan warna tri-warna resmi berikut:
+   - Setiap kali singkatan **`CEC`** ditampilkan sebagai merek/label institusi di seluruh UI teks, badge institusi, header, switcher Admin, maupun portal siswa/tutor, ketiga hurufnya **WAJIB** menggunakan penyusunan warna tri-warna resmi berikut:
      - Huruf **`C`** pertama: **Merah (`#FF0000` / `var(--grade-e)`)**
      - Huruf **`E`** tengah: **Kuning Sistem (`#FFFF00` / `var(--grade-c)`)**
      - Huruf **`C`** terakhir: **Cyan (`#38BDF8` / `var(--primary-tactical)`)**
-   - Gunakan helper terpusat (misal `renderCecWordmarkHtml()`) agar konsisten di seluruh modul.
-2. **CEC Dark Theme (Black & System Yellow — `[data-institution="CEC"]`):**
-   - Halaman dan sesi milik **CEC** menggunakan **Dark Mode** dengan latar **Hitam (`#000000` / `#0B0B0B` / `#121212`)** menggantikan Navy, teks putih, serta mengganti aksen Cyan (`#38BDF8`) pada kontrol/tombol/border menjadi **Kuning Sistem (`#FFFF00` / `var(--grade-c)`)**.
-   - **Kontras Mutlak Kuning-Hitam (Black Text on Yellow Background)**: Di seluruh tema dan komponen (tombol aktif, tab aktif, pill, badge Grade C, maupun badge Rank #1), setiap elemen yang menggunakan latar belakang kuning (`#FFFF00` / `var(--grade-c)`) **WAJIB** menggunakan teks berwarna **Hitam (`#000000`)**.
-3. **TOP Light Theme (White & Navy — `[data-institution="TOP"]`):**
-   - Halaman dan sesi milik **TOP (`Top English Class`)** menggunakan **Light Mode** dengan latar **Putih (`#FFFFFF` / `#F1F5F9`)**, teks gelap (`#0F172A`), dan aksen/chrome **Navy (`#131C31`)**.
+   - Gunakan helper terpusat (`renderCecWordmarkHtml()`) agar konsisten di seluruh modul.
+2. **Kontras Mutlak Kuning-Hitam (Black Text on Yellow Background)**: Di seluruh tema dan komponen (tombol aktif, tab aktif, pill, badge Grade C, maupun badge Rank #1), setiap elemen yang menggunakan latar belakang kuning (`#FFFF00` / `var(--grade-c)`) **WAJIB** menggunakan teks berwarna **Hitam (`#000000`)**.
 
 ---
 

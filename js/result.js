@@ -322,10 +322,10 @@ setTimeout(purgeExternalBadges, 2000);
       if (asmData) window._currentAsmData = asmData;
       const effectiveAsmData = asmData || window._currentAsmData;
 
-      // Check if this is a P2P Conversation / Dialogue attempt
-      const isDialogue = answers.some(a => a.question_type_snapshot === 'P2P_CONVERSATION');
+      // Check if this is a Dialogue attempt (keep P2P_CONVERSATION as legacy DB fallback)
+      const isDialogue = answers.some(a => a.question_type_snapshot === 'DIALOGUE' || a.question_type_snapshot === 'P2P_CONVERSATION');
       if (isDialogue) {
-        const firstAns = answers.find(a => a.question_type_snapshot === 'P2P_CONVERSATION') || answers[0];
+        const firstAns = answers.find(a => a.question_type_snapshot === 'DIALOGUE' || a.question_type_snapshot === 'P2P_CONVERSATION') || answers[0];
         let evalData = null;
         try {
           evalData = typeof firstAns.accepted_answers_snapshot === 'string'
@@ -1869,7 +1869,7 @@ setTimeout(purgeExternalBadges, 2000);
         }
 
         // ─── Adaptive Metrics Table across ALL 5 Assessment Variants ───
-        const isDialogueVariant = answers.some(a => a.question_type_snapshot === 'P2P_CONVERSATION')
+        const isDialogueVariant = answers.some(a => a.question_type_snapshot === 'DIALOGUE' || a.question_type_snapshot === 'P2P_CONVERSATION')
           || String(asmData?.answer_type || asmData?.payload?.answer_type || '').toLowerCase() === 'dialogue';
         const isMonologueVariant = !isDialogueVariant && (
           String(asmData?.answer_type || asmData?.payload?.answer_type || '').toLowerCase() === 'monologue'
@@ -1889,7 +1889,7 @@ setTimeout(purgeExternalBadges, 2000);
         if (metricsBarEl && (isDialogueVariant || isMonologueVariant)) {
           let evalObj = null;
           if (isDialogueVariant) {
-            const firstAns = answers.find(a => a.question_type_snapshot === 'P2P_CONVERSATION') || answers[0];
+            const firstAns = answers.find(a => a.question_type_snapshot === 'DIALOGUE' || a.question_type_snapshot === 'P2P_CONVERSATION') || answers[0];
             try {
               evalObj = typeof firstAns?.accepted_answers_snapshot === 'string'
                 ? JSON.parse(firstAns.accepted_answers_snapshot)

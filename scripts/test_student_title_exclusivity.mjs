@@ -71,11 +71,11 @@ assert(testContent.includes('${session.student_name'),
   'js/test.js must render session.student_name directly in meta');
 console.log('  ✅ [PASS] js/test.js directly displays standard session.student_name');
 
-// 3.3 Conversation room (js/conversation-room.js)
-const convContent = fs.readFileSync('js/conversation-room.js', 'utf8');
-assert(convContent.includes('name: session.student_name'),
-  'js/conversation-room.js must use session.student_name directly');
-console.log('  ✅ [PASS] js/conversation-room.js directly uses standard session.student_name');
+// 3.3 Dialogue room (js/dialogue-room.js)
+const dialogueContent = fs.readFileSync('js/dialogue-room.js', 'utf8');
+assert(dialogueContent.includes('name: session.student_name'),
+  'js/dialogue-room.js must use session.student_name directly');
+console.log('  ✅ [PASS] js/dialogue-room.js directly uses standard session.student_name');
 
 // 3.4 Floating windows & Modals audit
 const testsAccessContent = fs.readFileSync('js/admin/tests-access.js', 'utf8');

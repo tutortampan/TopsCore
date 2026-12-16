@@ -146,7 +146,10 @@ async function runLiveAudit() {
   try {
     // Desktop Viewport (1440x900)
     const desktopPage = await browser.newPage({ viewport: { width: 1440, height: 900 } });
-    await desktopPage.goto(targetUrl, { waitUntil: 'domcontentloaded' });
+    // Block sw.js & pwa.js auto-reload so fresh browser contexts don't reload mid-evaluate
+    await desktopPage.route('**/sw.js*', route => route.abort());
+    await desktopPage.route('**/js/pwa.js*', route => route.fulfill({ status: 200, contentType: 'application/javascript', body: '' }));
+    await desktopPage.goto(targetUrl, { waitUntil: 'load' });
     await desktopPage.waitForTimeout(500);
 
     const desktopChecks = await desktopPage.evaluate(() => {
@@ -181,7 +184,9 @@ async function runLiveAudit() {
 
     // Tablet/Mobile Viewport (768x900 < 900px)
     const mobilePage = await browser.newPage({ viewport: { width: 768, height: 900 } });
-    await mobilePage.goto(targetUrl, { waitUntil: 'domcontentloaded' });
+    await mobilePage.route('**/sw.js*', route => route.abort());
+    await mobilePage.route('**/js/pwa.js*', route => route.fulfill({ status: 200, contentType: 'application/javascript', body: '' }));
+    await mobilePage.goto(targetUrl, { waitUntil: 'load' });
     await mobilePage.waitForTimeout(500);
 
     const mobileChecks = await mobilePage.evaluate(() => {

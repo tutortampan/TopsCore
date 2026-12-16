@@ -5386,7 +5386,8 @@ export async function renderStudents(area, options = {}) {
         ...(idx === 3 ? { className: 'super-hdr-divider' } : {}),
         sortable: true,
         align: 'center',
-        width: '54px',
+        width: '68px',
+        minWidth: '64px',
         minWidth: '52px',
         render: (row) => {
           const itm = row.academicMap?.get(`${sNum}:STORYTELLING:${exKey}`) || row.academicMap?.get(`${sNum}:STORYTELLING:${wKey}`);
@@ -5497,7 +5498,8 @@ export async function renderStudents(area, options = {}) {
         ...(idx === 1 ? { className: 'super-hdr-divider' } : {}),
         sortable: true,
         align: 'center',
-        width: '54px',
+        width: '68px',
+        minWidth: '64px',
         minWidth: '52px',
         render: (row) => {
           const itm = row.academicMap?.get(`${sNum}:GRAMMAR:${exKey}`) || row.academicMap?.get(`${sNum}:GRAMMAR:${uKey}`);
@@ -5587,7 +5589,8 @@ export async function renderStudents(area, options = {}) {
         ...(idx === spkKeys.length - 1 ? { className: 'super-hdr-divider' } : {}),
         sortable: true,
         align: 'center',
-        width: '54px',
+        width: '68px',
+        minWidth: '64px',
         minWidth: '52px',
         render: (row) => {
           const itm = row.academicMap?.get(`${sNum}:SPEAKING:${exLookupKey}`) || row.academicMap?.get(`${sNum}:SPEAKING:${key}`);
@@ -6564,7 +6567,8 @@ export async function renderStudents(area, options = {}) {
         ...(it.className ? { className: it.className } : {}),
         sortable: true,
         align: 'center',
-        width: '54px',
+        width: '68px',
+        minWidth: '64px',
         minWidth: '50px',
         render: (row) => `<div style="display:flex;align-items:center;justify-content:center;">${fmtScoreCell(row[it.key], it.min, it.max, it.title)}</div>`
       }));
@@ -6927,7 +6931,8 @@ export async function renderStudents(area, options = {}) {
         className: 'col-narrow-header',
         sortable: true,
         align: 'center',
-        width: '54px',
+        width: '68px',
+        minWidth: '64px',
         minWidth: '52px',
         render: (row) => {
           const isLvlX = row.isAlumni || isAlumniPanel || row.studentLevelNum === 99 || (row.levelName && (row.levelName.toLowerCase() === 'alumni' || row.levelName.toUpperCase() === 'X'));
@@ -7100,8 +7105,8 @@ export async function renderStudents(area, options = {}) {
           headerTitle: 'M/F',
           sortable: true,
           align: 'center',
-          width: '48px',
-          minWidth: '44px',
+          width: '60px',
+          minWidth: '56px',
           render: (row) => {
             const g = (row.gender || '').trim().toLowerCase();
             const isM = g === 'male' || g === 'm';
@@ -7127,7 +7132,7 @@ export async function renderStudents(area, options = {}) {
           className: 'col-wrap',
           sortable: true,
           align: 'left',
-          minWidth: '110px',
+          minWidth: '125px',
           render: (row) => {
             const rawBp = row.birthplace || '';
             const normBp = (typeof window.normalizeBirthplace === 'function')
@@ -7212,8 +7217,8 @@ export async function renderStudents(area, options = {}) {
         className: 'col-wrap super-hdr-divider',
         sortable: true,
         align: 'center',
-        width: '140px',
-        minWidth: '140px',
+        width: '165px',
+        minWidth: '160px',
         render: (row) => {
           const eduStr = formatLastEducation(row.education);
           const eduOptionsHtml = EDUCATION_OPTIONS.map(opt => {
@@ -7240,7 +7245,7 @@ export async function renderStudents(area, options = {}) {
         title: 'Village',
         className: 'col-wrap',
         sortable: true,
-        align: 'center',
+        align: 'left',
         minWidth: '110px',
         render: (row) => {
           const rawCity = (row.city || '').trim();
@@ -7273,7 +7278,7 @@ export async function renderStudents(area, options = {}) {
         title: 'District',
         className: 'col-wrap',
         sortable: true,
-        align: 'center',
+        align: 'left',
         minWidth: '110px',
         render: (row) => {
           const rawCity = (row.city || '').trim();
@@ -7304,7 +7309,7 @@ export async function renderStudents(area, options = {}) {
         label: 'REGENCY',
         title: 'Regency',
         sortable: true,
-        align: 'center',
+        align: 'left',
         width: '150px',
         minWidth: '150px',
         render: (row) => {
@@ -7348,7 +7353,7 @@ export async function renderStudents(area, options = {}) {
         label: 'PROVINCE',
         className: 'col-wrap super-hdr-divider',
         sortable: true,
-        align: 'center',
+        align: 'left',
         width: '160px',
         minWidth: '150px',
         render: (row) => {
@@ -7479,7 +7484,8 @@ export async function renderStudents(area, options = {}) {
         microLabel: 'PIN',
         sortable: true,
         align: 'center',
-        width: '54px',
+        width: '68px',
+        minWidth: '64px',
         minWidth: '50px',
         render: (row) => {
           const rawPin = row.pin || row.pinDisplay || '';

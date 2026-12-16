@@ -2,7 +2,7 @@
 // Format: YYYYMMDD_vNNN  — This single change forces ALL student devices to
 // automatically download the new Service Worker and clear the old cache.
 // Students NEVER need to manually clear their browser cache.
-const BUILD_DATE = '20261216_v359';
+const BUILD_DATE = '20261217_v361';
 const CACHE_NAME = `topscore-cache-${BUILD_DATE}`;
 const ASSETS_TO_CACHE = [
   './',
@@ -125,6 +125,9 @@ self.addEventListener('fetch', event => {
   const url = new URL(event.request.url);
   // Bypass third-party origins (Google Fonts, CDNs) so browser loads them natively via <link> without Service Worker connect-src CSP restrictions
   if (url.origin !== self.location.origin) return;
+
+  // Bypass Service Worker cache on local dev servers (Five Server / Live Server) so edits reflect immediately
+  if (url.hostname === 'localhost' || url.hostname === '127.0.0.1') return;
 
   // Bypass Service Worker for Admin console to ensure zero-stale admin ops;
   // Tutor Desk uses Network-First below so it stays fresh online & works offline.

@@ -29,7 +29,7 @@ import {
   getBatchScheduleConfig
 } from './api.js?v=20261127_v689';
     import { requireStudentSession, clearStudentSession, setStudentSession, handleRevokedStudentSession } from './session.js?v=20261106_v160';
-    import { showToast, showLoading, hideLoading, getGrade, withTimeout, escapeHtml, escHtml, applyInstitutionTheme } from './app.js?v=20261106_v160';
+    import { showToast, showLoading, hideLoading, getGrade, withTimeout, escapeHtml, escHtml, applyInstitutionTheme, toggleInstitutionTheme } from './app.js?v=20261106_v160';
     import { testMicrophoneCapability } from './speech.js?v=20261126_v691';
     import { processAndCompressAvatar, mountPhotoCropper, validateStudentFace, hydrateAvatarFaceFocus, getAvatarObjectPosition } from './utils/avatar-engine.js?v=20261215_v1';
     import {
@@ -66,6 +66,40 @@ import {
     import { getSvgIcon } from './svg-icons.js?v=20261114_v487';
     import { getSupabase } from './supabase.js?v=20261121_v161';
     import { FINE_RATE_PER_WORD, fetchEnglishAreaLedger, computeRowTotals, subscribeEnglishAreaSync } from './english-area-store.js?v=20261202_v7';
+
+    /**
+     * Option 1B (TOP Light Mode): Maps dark-mode neon grade hexes to bright,
+     * WCAG-readable ink, soft-tint row RGB, and vivid pastel badges on white cards.
+     */
+    function resolveTopLightColorToken(hexColor, fallbackBadgeTxt = '#0f172a') {
+      const isTopLight = typeof document !== 'undefined' && document.documentElement.getAttribute('data-theme') === 'light';
+      let norm = String(hexColor || '').trim().toLowerCase();
+      if (/^#[0-9a-f]{8}$/.test(norm)) norm = norm.slice(0, 7);
+      if (!isTopLight) {
+        return {
+          isLight: false,
+          textClr: hexColor,
+          badgeBg: hexColor,
+          badgeTxt: fallbackBadgeTxt,
+          tintRgb: parseHexRgb(hexColor),
+          tintAlpha: 0.08,
+        };
+      }
+      const LIGHT_MAP = {
+        '#38bdf8': { textClr: '#0284c7', badgeBg: '#0284c7', badgeTxt: '#ffffff', tintRgb: '2, 132, 199', tintAlpha: 0.08 },
+        '#00d2ff': { textClr: '#0284c7', badgeBg: '#0284c7', badgeTxt: '#ffffff', tintRgb: '2, 132, 199', tintAlpha: 0.08 },
+        '#00c000': { textClr: '#15803d', badgeBg: '#15803d', badgeTxt: '#ffffff', tintRgb: '21, 128, 61', tintAlpha: 0.09 },
+        '#70e000': { textClr: '#55b00d', badgeBg: '#55b00d', badgeTxt: '#ffffff', tintRgb: '85, 176, 13', tintAlpha: 0.09 },
+        '#95ff00': { textClr: '#55b00d', badgeBg: '#55b00d', badgeTxt: '#ffffff', tintRgb: '85, 176, 13', tintAlpha: 0.09 },
+        '#00e676': { textClr: '#15803d', badgeBg: '#15803d', badgeTxt: '#ffffff', tintRgb: '21, 128, 61', tintAlpha: 0.09 },
+        '#22c55e': { textClr: '#15803d', badgeBg: '#15803d', badgeTxt: '#ffffff', tintRgb: '21, 128, 61', tintAlpha: 0.09 },
+        '#ffff00': { textClr: '#e5a900', badgeBg: '#e5a900', badgeTxt: '#ffffff', tintRgb: '229, 169, 0', tintAlpha: 0.10 },
+        '#ff8000': { textClr: '#e35e11', badgeBg: '#e35e11', badgeTxt: '#ffffff', tintRgb: '227, 94, 17', tintAlpha: 0.10 },
+        '#ff8c00': { textClr: '#e35e11', badgeBg: '#e35e11', badgeTxt: '#ffffff', tintRgb: '227, 94, 17', tintAlpha: 0.10 },
+        '#ff0000': { textClr: '#dc2626', badgeBg: '#dc2626', badgeTxt: '#ffffff', tintRgb: '220, 38, 38', tintAlpha: 0.09 },
+      };
+      return { isLight: true, ...(LIGHT_MAP[norm] || { textClr: hexColor, badgeBg: hexColor, badgeTxt: fallbackBadgeTxt, tintRgb: parseHexRgb(hexColor), tintAlpha: 0.08 }) };
+    }
 
     if (typeof window !== 'undefined') {
       window._isBatchChampion = false;
@@ -1757,29 +1791,40 @@ import {
       const discipline = validClass ? detectClassDiscipline(validClass) : 'GENERAL';
       const isManualClass = validClass ? isManualEvaluationClass(validClass) : false;
 
-      if (isManualClass) {
-        container.classList.remove('is-banner-card', 'is-exam-list-card', 'is-story', 'is-basic', 'is-locked', 'is-unlocked', 'is-remedial');
-        container.classList.add('is-manual');
+      const splitTitleAndTopic = (rawStr) => {
+        const clean = String(rawStr || '').replace(/\s+(?:Words|Phrases)\s+/i, ' ').trim();
+        const idx = clean.search(/\s+[-—]\s+/);
+        return {
+          full: clean,
+          main: idx > 0 ? clean.slice(0, idx).trim() : clean,
+          topic: idx > 0 ? clean.slice(idx).replace(/^\s*[-—]\s*/, '').trim() : '',
+        };
+      };
+
+      const renderUnifiedCapsuleCard = ({ title, subTitle = '', countBox = null, countTitle = '', rightHtml = '', centeredOnly = false }) => {
+        container.classList.remove('is-banner-card', 'is-exam-list-card');
+        container.classList.add('is-split-capsule');
         container.innerHTML = `
-          <div class="next-test-header-bar">
-            <div class="next-test-title-wrap">
-              <span class="next-test-primary-name">${escapeHtml(validClass.name)}</span>
-              <span class="next-test-type-tag is-manual">TUTOR EVALUATED</span>
+          <div class="next-test-name-capsule${centeredOnly ? ' is-centered-only' : ''}">
+            <div class="next-test-capsule-info">
+              <span class="next-test-primary-name" title="${escapeHtml(title)}">${escapeHtml(title)}</span>
+              ${subTitle ? `<span class="next-test-topic-sub" title="${escapeHtml(subTitle)}">${escapeHtml(subTitle)}</span>` : ''}
             </div>
           </div>
-          <div class="next-test-body-row">
-            <div class="next-test-col-left" style="flex:1;">
-              <div class="next-test-sub" style="font-size:12px; line-height:1.25; font-weight:500; color:var(--clr-text-2);">
-                Direct classroom evaluations, weekly exams &amp; periodical examinations.
-              </div>
-            </div>
-            <div class="next-test-col-right" title="Review Academic Record">
-              <button type="button" class="btn btn-secondary btn-sm" onclick="document.getElementById('completed-Tests-container')?.scrollIntoView({ behavior:'smooth' })" style="height:30px; font-size: 12px; font-weight:700; padding:0 10px; border-radius:6px; background:transparent; border:1px solid rgba(56,189,248,0.45); color:#38bdf8;">
-                Review Scores
-              </button>
-            </div>
-          </div>
+          ${countBox !== null ? `<div class="next-test-rem-box" title="${escapeHtml(countTitle)}">${countBox}</div>` : ''}
+          ${rightHtml ? `<div class="next-test-play-capsule next-test-col-right">${rightHtml}</div>` : ''}
         `;
+      };
+
+      if (isManualClass) {
+        container.classList.remove('is-story', 'is-basic', 'is-locked', 'is-unlocked', 'is-remedial');
+        container.classList.add('is-manual');
+        container.onclick = null;
+        container.style.cursor = 'default';
+        renderUnifiedCapsuleCard({
+          title: 'Tutor Evaluated',
+          centeredOnly: true,
+        });
         return;
       }
 
@@ -2148,29 +2193,22 @@ import {
       if (!published || published.length === 0) {
         container.onclick = null;
         container.style.cursor = 'default';
-        container.classList.remove('is-exam-list-card', 'is-manual', 'is-story', 'is-basic', 'is-locked', 'is-unlocked', 'is-remedial');
-        container.classList.add('is-banner-card');
-        container.innerHTML = `
-          <div class="next-test-left next-asm-left">
-            <span class="next-test-icon next-asm-icon">${getSvgIcon('alert-circle', 18)}</span>
-            <span class="next-test-title next-asm-title">No active tests scheduled in this class.</span>
-          </div>
-        `;
+        container.classList.remove('is-manual', 'is-story', 'is-basic', 'is-locked', 'is-unlocked', 'is-remedial');
+        renderUnifiedCapsuleCard({
+          title: validClass?.name || 'Class',
+          subTitle: 'No active tests scheduled',
+        });
         return;
       }
 
       if (!nextAssignment) {
         container.onclick = null;
         container.style.cursor = 'default';
-        container.classList.remove('is-exam-list-card', 'is-manual', 'is-story', 'is-basic', 'is-locked', 'is-unlocked', 'is-remedial');
-        container.classList.add('is-banner-card');
-        container.innerHTML = `
-          <div class="next-test-left next-asm-left">
-            <span class="next-test-icon next-asm-icon">${getSvgIcon('award', 18)}</span>
-            <span class="next-test-title next-asm-title">All tests in this class completed!</span>
-          </div>
-          <span class="next-test-completed-badge">✓ 100%</span>
-        `;
+        container.classList.remove('is-manual', 'is-story', 'is-basic', 'is-locked', 'is-unlocked', 'is-remedial');
+        renderUnifiedCapsuleCard({
+          title: validClass?.name || 'Class',
+          subTitle: 'All tests completed (100%)',
+        });
         return;
       }
 
@@ -2207,6 +2245,7 @@ import {
 
       if (!isTest) {
         let subIndicatorHtml = '';
+        let singleCapsuleRemainingReps = 1;
         let hasPhrasesComp = false;
         if (isVocabClass) {
           // Words-Only classes (SHRT, EVNK, TPTC) must NEVER show PHR row regardless of DB data
@@ -2292,6 +2331,8 @@ import {
           };
 
           const wordsBoxesHtml = buildHeroGradeChips(mappedWords.slice(0, wBoxTarget), wBoxTarget, 'Words');
+          const passedWordsCount = mappedWords.filter(m => m.effPct >= (m.passThreshold ?? baseMin)).length;
+          singleCapsuleRemainingReps = Math.max(0, wBoxTarget - passedWordsCount);
           const phrasesBoxesHtml = hasPhrasesComp ? buildHeroGradeChips(mappedPhrases.slice(0, pBoxTarget), pBoxTarget, 'Phrases') : '';
 
           if (hasPhrasesComp) {
@@ -2362,23 +2403,21 @@ import {
           `;
         }
 
-        const taskTagLabel = isStoryClass ? '' : 'TASK';
-        const taskTagClass = isStoryClass ? '' : 'is-task';
-        container.innerHTML = `
-          <div class="next-test-header-bar">
-            ${formatNextTestTitleHtml(displayItem, taskTagLabel, taskTagClass)}
-          </div>
-          <div class="next-test-body-row">
-            <div class="next-test-col-left">
-              ${subIndicatorHtml}
-            </div>
-            <div class="next-test-col-right" title="Start Task - Click to practice">
-              <button type="button" class="next-test-go-btn next-asm-go-btn is-start" aria-label="Start Task">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><polygon points="8 5 19 12 8 19 8 5"></polygon></svg>
-              </button>
-            </div>
-          </div>
-        `;
+        const { main: mainTestTitle, topic: topicSubTitle } = splitTitleAndTopic(displayItem?.title || displayItem?.name || displayTitle);
+        const fallbackSub = isStoryClass
+          ? 'Monologue & Dialogue'
+          : (!isVocabClass ? `${targetReps}x Repetitions Required` : '');
+        renderUnifiedCapsuleCard({
+          title: mainTestTitle,
+          subTitle: topicSubTitle || fallbackSub,
+          countBox: isVocabClass ? singleCapsuleRemainingReps : null,
+          countTitle: `Remaining repetitions needed: ${singleCapsuleRemainingReps}`,
+          rightHtml: `
+            <button type="button" class="next-test-go-btn next-asm-go-btn is-start is-single-capsule-play" aria-label="Start Task" title="Start Task - Click to practice">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><polygon points="7 4 20 12 7 20 7 4"></polygon></svg>
+            </button>
+          `,
+        });
 
         if (nextAssignment.isPair && (!isVocabClass || hasPhrasesComp)) {
           const wordsP = nextAssignment.isUnified
@@ -2411,6 +2450,7 @@ import {
           container.onclick = () => { window.location.href = getTestLaunchUrl(activeTestItem); };
         }
       } else {
+        container.classList.remove('is-split-capsule');
         const isAlumni = session.level_number === 99 || (session.program_status || '').toUpperCase() === 'ALUMNI';
         const testIdToCheck = nextAssignment.isPair ? nextAssignment.wordsTest.id : activeTestItem.id;
         let activeSession = await fetchActiveTestSession(testIdToCheck, session.batch_id, session.student_id).catch(() => null);
@@ -2514,25 +2554,18 @@ import {
             : (isRemedialSess
                 ? `Start Remedial (${remMin}m left)`
                 : (isFlexible ? 'Start Exam' : `Start Exam (${remMin}m left)`));
+          const { main: examMainTitle, topic: examTopicSub } = splitTitleAndTopic(displayItem?.title || displayItem?.name || displayTitle);
           const btnClass = isRemedialSess ? 'is-exam-remedial' : 'is-exam-play';
           const btnIcon = isRemedialSess ? ICON_YELLOW_REMEDIAL : ICON_3C_GREEN_PLAY;
-          const btnLabel = isRemedialSess ? 'REMED' : 'START';
-          container.innerHTML = `
-            <div class="next-test-header-bar">
-              ${formatNextTestTitleHtml(displayItem, 'EXAM', 'is-exam')}
-            </div>
-            <div class="next-test-body-row">
-              <div class="next-test-col-left">
-                ${subIndicatorHtml}
-              </div>
-              <div class="next-test-col-right" title="${playTitle}">
-                <button type="button" class="next-test-go-btn next-asm-go-btn ${btnClass}">
-                  ${btnIcon}
-                  <span class="hero-btn-label">${btnLabel}</span>
-                </button>
-              </div>
-            </div>
-          `;
+          renderUnifiedCapsuleCard({
+            title: examMainTitle,
+            subTitle: examTopicSub || (isRemedialSess ? `Remedial (${remMin}m left)` : (isFlexible ? 'Official Exam' : `Official Exam (${remMin}m left)`)),
+            rightHtml: `
+              <button type="button" class="next-test-go-btn next-asm-go-btn is-single-capsule-play ${btnClass}" title="${escapeHtml(playTitle)}" aria-label="${escapeHtml(playTitle)}">
+                ${btnIcon}
+              </button>
+            `,
+          });
 
           if (nextAssignment.isPair && (!isVocabClass || hasExamPhrasesComp)) {
             const wBest = nextAssignment.isUnified
@@ -2562,22 +2595,16 @@ import {
           }
         } else {
           container.classList.add('is-locked');
-          container.innerHTML = `
-            <div class="next-test-header-bar">
-              ${formatNextTestTitleHtml(displayItem, 'EXAM', 'is-exam')}
-            </div>
-            <div class="next-test-body-row">
-              <div class="next-test-col-left">
-                ${subIndicatorHtml}
-              </div>
-              <div class="next-test-col-right" title="Exam Locked — Not Accessible Yet">
-                <span class="next-test-status-icon next-asm-status-icon is-exam-lock">
-                  ${ICON_RED_STOP}
-                  <span class="hero-btn-label">LOCKED</span>
-                </span>
-              </div>
-            </div>
-          `;
+          const { main: lockedMainTitle, topic: lockedTopicSub } = splitTitleAndTopic(displayItem?.title || displayItem?.name || displayTitle);
+          renderUnifiedCapsuleCard({
+            title: lockedMainTitle,
+            subTitle: lockedTopicSub || 'Exam Locked',
+            rightHtml: `
+              <span class="next-test-status-icon next-asm-status-icon is-exam-lock is-single-capsule-play" title="Exam Locked — Not Accessible Yet">
+                ${ICON_RED_STOP}
+              </span>
+            `,
+          });
           container.onclick = null;
         }
       }
@@ -2773,7 +2800,13 @@ import {
       const pctEl = document.getElementById('classes-bar-progress-val');
       const headerClassNameEl = document.getElementById('dashboard-header-class-name');
       if (activeClass) {
-        if (nameEl) nameEl.textContent = activeClass.name;
+        if (nameEl) {
+          const rawClsName = String(activeClass.name || '').trim();
+          const lastSpaceIdx = rawClsName.lastIndexOf(' ');
+          nameEl.innerHTML = lastSpaceIdx > 0
+            ? `${escapeHtml(rawClsName.slice(0, lastSpaceIdx))}<br>${escapeHtml(rawClsName.slice(lastSpaceIdx + 1))}`
+            : escapeHtml(rawClsName);
+        }
         if (headerClassNameEl) headerClassNameEl.textContent = String(activeClass.name || '').toUpperCase();
         if (pctEl) pctEl.textContent = `${activeClass._pct != null ? activeClass._pct : 0}%`;
       } else {
@@ -2872,15 +2905,17 @@ import {
           ? { predicateText: c._examPredicate, targetColor: c._examColor, hasExam: false, avgPct: null }
           : computeClassExamMasteryStats(c, window._allTests || [], window._allAttempts || []);
         const predicateText = examStats.predicateText;
-        const predicateColor = examStats.targetColor;
         const hasAcademicOrExamPct = Boolean(examStats.hasExam && examStats.avgPct != null);
         const pct = hasAcademicOrExamPct && (c._isRetroactive || c._pct == null || c._pct === 0)
           ? examStats.avgPct
           : (c._pct != null ? c._pct : 0);
+        const isStartNeutral = predicateText === 'START' || (!examStats.hasExam && pct === 0);
+        const predicateColor = isStartNeutral ? 'var(--grade-ink-neutral, #94a3b8)' : resolveTopLightColorToken(examStats.targetColor).textClr;
         const isCompletedClass = !hasAcademicOrExamPct && Boolean(c._isCompleted || pct === 100);
-        const scoreColor = isCompletedClass
-          ? '#94a3b8'
-          : (hasAcademicOrExamPct ? examStats.targetColor : (typeof getGradeColorByScore === 'function' ? getGradeColorByScore(pct) : '#38bdf8'));
+        const rawScoreColor = isCompletedClass || isStartNeutral
+          ? 'var(--grade-ink-neutral, #94a3b8)'
+          : (hasAcademicOrExamPct ? examStats.targetColor : (typeof getGradeColorByScore === 'function' ? getGradeColorByScore(pct) : '#94a3b8'));
+        const scoreColor = (isCompletedClass || isStartNeutral) ? 'var(--grade-ink-neutral, #94a3b8)' : resolveTopLightColorToken(rawScoreColor).textClr;
         const scoreText = isCompletedClass ? CHECKMARK_ICON : `${pct}%`;
 
         html += `
@@ -3517,12 +3552,16 @@ import {
         const ovGradeEl = document.getElementById('overview-grade-badge');
         if (ovGradeEl) {
           ovGradeEl.textContent = hasExam ? overallGrade : '—';
-          ovGradeEl.style.setProperty('color', targetColor, 'important');
+          ovGradeEl.style.setProperty('color', targetColor);
         }
 
+        const manualTier = hasExam ? overallGrade : 'NEW';
+        document.body.dataset.tier = manualTier;
+        document.body.style.setProperty('--tier-color', targetColor);
+        document.body.style.setProperty('--tier-rgb', rgbColor);
         const gradeCardEl = document.getElementById('dashboard-grade-legend') || document.querySelector('.grade-card');
         if (gradeCardEl) {
-          gradeCardEl.dataset.tier = hasExam ? overallGrade : 'NEW';
+          gradeCardEl.dataset.tier = manualTier;
           gradeCardEl.style.setProperty('--tier-color', targetColor, 'important');
         }
         if (activeClass) {
@@ -3652,6 +3691,10 @@ import {
       } catch (_) {}
 
       // 1. Ambient Hero Banner Aura & Modular CSS Variables across all Lobby Cards (excluding Grade Card)
+      const resolvedTier = isAlumni ? 'X' : (!hasExam ? 'NEW' : (isGradeS ? 'S' : overallGrade));
+      document.body.dataset.tier = resolvedTier;
+      document.body.style.setProperty('--tier-color', targetColor);
+      document.body.style.setProperty('--tier-rgb', rgbColor);
       const tierElements = [
         document.getElementById('welcome-banner-section'),
         document.getElementById('bottom-dock-section'),
@@ -3719,14 +3762,14 @@ import {
       const gradeVal = document.getElementById('stat-overall-grade-value');
       if (gradeVal) {
         gradeVal.textContent = hasExam ? overallGrade : '-';
-        gradeVal.style.setProperty('color', targetColor, 'important');
+        gradeVal.style.setProperty('color', targetColor);
         gradeVal.style.setProperty('filter', 'none', 'important');
         gradeVal.classList.remove('text-grade-star');
       }
 
       // 4b. Achievement Description Display (Inside Grade Card)
       if (achievementTextEl) {
-        achievementTextEl.style.setProperty('color', targetColor, 'important');
+        achievementTextEl.style.setProperty('color', targetColor);
         achievementTextEl.style.setProperty('filter', 'none', 'important');
       }
 
@@ -4204,19 +4247,20 @@ import {
               : '#64748b';
             const rgbVal = hasAttempt ? parseHexRgb(scoreClr) : '100, 116, 139';
 
-            const remSup = bestComp?.isRem ? '<sup class="asm-rem-sup" style="color:var(--grade-c);font-size:12px;font-weight:600;margin-left:1px;">R</sup>' : '';
-            const scoreH = hasAttempt
-              ? `<span style="color:${scoreClr} !important; font-weight:400; font-family:'Inter', sans-serif;">${scoreVal.toFixed(0)}%${remSup}</span>`
-              : `<span style="color:#64748b !important; font-weight:400; font-family:'Inter', sans-serif;">—</span>`;
-
             const isSt = dispGrd === '★' || dispGrd === 'S';
             const txtClr = isSt ? TOPSCORE_COLORS.TEXT_STAR : (hasAttempt ? TOPSCORE_COLORS.TEXT_DARK : '#64748b');
+            const tok = hasAttempt ? resolveTopLightColorToken(scoreClr, txtClr) : { isLight: false, textClr: '#64748b', badgeBg: scoreClr, badgeTxt: txtClr, tintRgb: '100, 116, 139', tintAlpha: 0.08 };
+            const remSup = bestComp?.isRem ? '<sup class="asm-rem-sup" style="color:var(--grade-c);font-size:12px;font-weight:600;margin-left:1px;">R</sup>' : '';
+            const scoreH = hasAttempt
+              ? `<span style="color:${tok.textClr} !important; font-weight:${tok.isLight ? '700' : '400'}; font-family:'Inter', sans-serif;">${scoreVal.toFixed(0)}%${remSup}</span>`
+              : `<span style="color:#64748b !important; font-weight:400; font-family:'Inter', sans-serif;">—</span>`;
+
             const gradeH = hasAttempt
-              ? `<span class="grade-circle grade-circle-${String(dispGrd).toLowerCase()}" style="background:${scoreClr} !important; color:${txtClr} !important; width:24px; height:20px; font-size:12px; display:inline-flex; align-items:center; justify-content:center; border-radius:50%; font-weight:600; box-shadow: none !important; font-family:'Inter', sans-serif;">${dispGrd}</span>`
+              ? `<span class="grade-circle grade-circle-${String(dispGrd).toLowerCase()}" style="background:${tok.badgeBg} !important; color:${tok.badgeTxt} !important; width:24px; height:20px; font-size:12px; display:inline-flex; align-items:center; justify-content:center; border-radius:50%; font-weight:600; box-shadow: none !important; font-family:'Inter', sans-serif;">${dispGrd}</span>`
               : `<span class="grade-circle grade-circle-empty" style="background:rgba(255,255,255,0.08) !important; color:#64748b !important; width:24px; height:20px; font-size:12px; display:inline-flex; align-items:center; justify-content:center; border-radius:50%; font-weight:600; box-shadow: none !important; font-family:'Inter', sans-serif; border: 1px dashed rgba(255,255,255,0.18);">—</span>`;
 
             const rStyle = hasAttempt
-              ? `background: linear-gradient(90deg, rgba(${rgbVal}, 0.08) 0%, rgba(${rgbVal}, 0.02) 60%, transparent 100%) !important; border-bottom: 1px solid rgba(${rgbVal}, 0.35) !important; border-top: none !important; box-shadow: none !important;`
+              ? `background: linear-gradient(90deg, rgba(${tok.tintRgb}, ${tok.tintAlpha}) 0%, rgba(${tok.tintRgb}, 0.02) 60%, transparent 100%) !important; border-bottom: 1px solid rgba(${tok.tintRgb}, ${tok.isLight ? '0.28' : '0.35'}) !important; border-top: none !important; box-shadow: none !important;`
               : `background: transparent !important; border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important; border-top: none !important; box-shadow: none !important;`;
 
             const numH = `<span style="font-weight:400; font-family:'Inter', sans-serif;">${currentNum}</span>`;
@@ -4235,10 +4279,10 @@ import {
                 <span class="completed-col-action">
                   <button type="button"
                           class="completed-retry-btn"
-                          style="border: 1px solid rgba(${rgbVal}, 0.6) !important; background: rgba(${rgbVal}, 0.12) !important; box-shadow: none !important;"
+                          style="border: 1px solid rgba(${tok.tintRgb}, 0.6) !important; background: rgba(${tok.tintRgb}, 0.12) !important; box-shadow: none !important;"
                           title="Play / Retry ${escapeHtml(fullTitle)}"
                           onclick="event.stopPropagation(); window.handleCompletedExamComponentClick('${t.id}', '${compKey}')">
-                    <svg width="12" height="12" viewBox="0 0 24 24" fill="${scoreClr}" stroke="none">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="${tok.textClr}" stroke="none">
                       <polygon points="6 3 20 12 6 21 6 3"></polygon>
                     </svg>
                   </button>
@@ -4432,18 +4476,20 @@ import {
           : (typeof getGradeColorByScore === 'function' ? getGradeColorByScore(displayScore, { passThreshold: rowScorePassMin }) : '#94a3b8');
         const scoreRgb = parseHexRgb(scoreColor);
 
-        const remSup = best.isRem ? '<sup class="asm-rem-sup" style="color:var(--grade-c);font-size:12px;font-weight:600;margin-left:1px;">R</sup>' : '';
-        const scoreHtml = `<span style="color:${scoreColor} !important; font-weight:400; font-family:'Inter', sans-serif;">${displayScore.toFixed(0)}%${remSup}</span>`;
-
         const isStar = dispGrade === '★' || dispGrade === 'S';
         const textColor = isStar ? TOPSCORE_COLORS.TEXT_STAR : TOPSCORE_COLORS.TEXT_DARK;
+        const tok = resolveTopLightColorToken(scoreColor, textColor);
+
+        const remSup = best.isRem ? '<sup class="asm-rem-sup" style="color:var(--grade-c);font-size:12px;font-weight:600;margin-left:1px;">R</sup>' : '';
+        const scoreHtml = `<span style="color:${tok.textClr} !important; font-weight:${tok.isLight ? '700' : '400'}; font-family:'Inter', sans-serif;">${displayScore.toFixed(0)}%${remSup}</span>`;
+
         // Zero Table Glow: No box-shadow on grade-circle
-        const gradeHtml = `<span class="grade-circle grade-circle-${String(dispGrade).toLowerCase()}" style="background:${scoreColor} !important; color:${textColor} !important; width:24px; height:20px; font-size:12px; display:inline-flex; align-items:center; justify-content:center; border-radius:50%; font-weight:600; box-shadow: none !important; font-family:'Inter', sans-serif;">${dispGrade}</span>`;
+        const gradeHtml = `<span class="grade-circle grade-circle-${String(dispGrade).toLowerCase()}" style="background:${tok.badgeBg} !important; color:${tok.badgeTxt} !important; width:24px; height:20px; font-size:12px; display:inline-flex; align-items:center; justify-content:center; border-radius:50%; font-weight:600; box-shadow: none !important; font-family:'Inter', sans-serif;">${dispGrade}</span>`;
 
         // Row styling without neon glow (Zero Table Glow Invariant)
         const rowClass = isEx ? 'completed-row is-exam-row' : 'completed-row';
-        const rowStyle = isEx
-          ? `background: linear-gradient(90deg, rgba(${scoreRgb}, 0.08) 0%, rgba(${scoreRgb}, 0.02) 60%, transparent 100%) !important; border-bottom: 1px solid rgba(${scoreRgb}, 0.35) !important; border-top: none !important; box-shadow: none !important;`
+        const rowStyle = (isEx || tok.isLight)
+          ? `background: linear-gradient(90deg, rgba(${tok.tintRgb}, ${tok.tintAlpha}) 0%, rgba(${tok.tintRgb}, 0.02) 60%, transparent 100%) !important; border-bottom: 1px solid rgba(${tok.tintRgb}, ${tok.isLight ? '0.28' : '0.35'}) !important; border-top: none !important; box-shadow: none !important;`
           : `background: transparent !important; border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important; border-top: none !important; box-shadow: none !important;`;
         const numHtml = `<span style="font-weight:400; font-family:'Inter', sans-serif;">${num}</span>`;
 
@@ -4461,10 +4507,10 @@ import {
             <span class="completed-col-action">
               <button type="button"
                       class="completed-retry-btn"
-                      style="border: 1px solid rgba(${scoreRgb}, 0.6) !important; background: rgba(${scoreRgb}, 0.12) !important; box-shadow: none !important;"
+                      style="border: 1px solid rgba(${tok.tintRgb}, 0.6) !important; background: rgba(${tok.tintRgb}, 0.12) !important; box-shadow: none !important;"
                       title="Play / Retry ${escapeHtml(testTitle)}"
                       onclick="event.stopPropagation(); window.handleCompletedExamClick('${t.id}')">
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="${scoreColor}" stroke="none">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="${tok.textClr}" stroke="none">
                   <polygon points="6 3 20 12 6 21 6 3"></polygon>
                 </svg>
               </button>
@@ -4825,12 +4871,20 @@ import {
         if (legendEl) {
           legendEl.style.display = 'none';
         }
-        container.innerHTML = `
-          <div style="padding:20px 10px;background:rgba(255,255,255,0.03);border:1px dashed rgba(255,255,255,0.15);border-radius:8px;text-align:center;font-size:12px;color:#94a3b8;line-height:1.5;">
-            <span style="display:block;font-weight:700;color:#38bdf8;margin-bottom:4px;">CLASS SCHEDULE STANDBY</span>
-            Class meeting schedule will be officially announced by instructor. Attendance is tracked live during active classroom sessions.
-          </div>
-        `;
+        const isTopLightStandby = document.documentElement.getAttribute('data-institution') === 'TOP';
+        container.innerHTML = isTopLightStandby
+          ? `
+            <div style="padding:20px 10px;background:#f8fafc;border:1px dashed #cbd5e1;border-radius:8px;text-align:center;font-size:12px;color:#475569;line-height:1.5;">
+              <span style="display:block;font-weight:700;color:#0284c7;margin-bottom:4px;">CLASS SCHEDULE STANDBY</span>
+              Class meeting schedule will be officially announced by instructor. Attendance is tracked live during active classroom sessions.
+            </div>
+          `
+          : `
+            <div style="padding:20px 10px;background:rgba(255,255,255,0.03);border:1px dashed rgba(255,255,255,0.15);border-radius:8px;text-align:center;font-size:12px;color:#94a3b8;line-height:1.5;">
+              <span style="display:block;font-weight:700;color:#38bdf8;margin-bottom:4px;">CLASS SCHEDULE STANDBY</span>
+              Class meeting schedule will be officially announced by instructor. Attendance is tracked live during active classroom sessions.
+            </div>
+          `;
         return;
       }
 
@@ -5932,17 +5986,29 @@ import {
             else if (effectiveGender === 'female') titlePrefix = 'Miss ';
           }
 
-          const hasExam = (st.completedExamCount ?? st.completedWeeklyCount ?? 0) > 0;
+          const hasExam = (st.completedExamCount ?? st.completedWeeklyCount ?? 0) > 0 || classReachedExamKeys.size > 0;
           const initChar = st.cleanName ? st.cleanName.charAt(0).toUpperCase() : 'S';
           const memberPhoto = st.avatar_url || st.photo_url;
-          const theme = hasExam ? (GRADE_PALETTE[st.grade] || GRADE_PALETTE.E) : { color: '#94a3b8', rgb: '148, 163, 184' };
-          const nickGradeClr = theme.color;
-          const gradeSymbol = hasExam ? getGradeSymbol(st.grade, st.overallScore) : '—';
+          const gradeKey = String(st.grade || 'E').toUpperCase();
+          const gradeCssVarMap = {
+            '★': 'var(--grade-ink-star, #00c000)',
+            'S': 'var(--grade-ink-star, #00c000)',
+            'A': 'var(--grade-ink-a, #00c000)',
+            'B': 'var(--grade-ink-b, #70e000)',
+            'C': 'var(--grade-ink-c, #ffff00)',
+            'R': 'var(--grade-ink-c, #ffff00)',
+            'D': 'var(--grade-ink-d, #ff8000)',
+            'E': 'var(--grade-ink-e, #ff0000)',
+            'F': 'var(--grade-ink-e, #ff0000)',
+          };
+          const theme = hasExam ? (GRADE_PALETTE[gradeKey] || GRADE_PALETTE.E) : { color: 'var(--grade-ink-neutral, #94a3b8)', rgb: '148, 163, 184' };
+          const nickGradeClr = hasExam ? (gradeCssVarMap[gradeKey] || theme.color) : 'var(--grade-ink-neutral, #94a3b8)';
+          const gradeSymbol = hasExam ? getGradeSymbol(st.grade) : '—';
 
           const avatarPos = memberPhoto ? getAvatarObjectPosition(memberPhoto) : '50% 0%';
           const avatarHtml = memberPhoto
-            ? `<img src="${escHtml(memberPhoto)}" referrerpolicy="no-referrer" class="leaderboard-avatar-mini" alt="${escHtml(st.cleanName)}" data-photo-url="${escHtml(memberPhoto)}" data-photo-name="${escHtml(st.cleanName)}" title="Click to enlarge photo" style="cursor:pointer;object-position:${avatarPos};" onerror="this.outerHTML='<div class=\\'leaderboard-avatar-init\\' style=\\'background:${theme.color};\\'>${initChar}</div>'" />`
-            : `<div class="leaderboard-avatar-init" style="background:${theme.color};">${initChar}</div>`;
+            ? `<img src="${escHtml(memberPhoto)}" referrerpolicy="no-referrer" class="leaderboard-avatar-mini" alt="${escHtml(st.cleanName)}" data-photo-url="${escHtml(memberPhoto)}" data-photo-name="${escHtml(st.cleanName)}" title="Click to enlarge photo" style="cursor:pointer;object-position:${avatarPos};" onerror="this.outerHTML='<div class=\\'leaderboard-avatar-init\\' style=\\'background:${hasExam ? theme.color : 'var(--grade-ink-neutral, #94a3b8)'};\\'>${initChar}</div>'" />`
+            : `<div class="leaderboard-avatar-init" style="background:${hasExam ? theme.color : 'var(--grade-ink-neutral, #94a3b8)'};">${initChar}</div>`;
 
           html += `
             <div class="${rowClass}" style="--row-grade-color:${nickGradeClr};">
@@ -5953,18 +6019,18 @@ import {
                 ${avatarHtml}
                 <div style="min-width:0; overflow:hidden;">
                   <div class="leaderboard-name-wrap">
-                    <span class="leaderboard-student-name ${isMe ? 'is-current-user' : ''}" style="${isMe ? `color:${hasExam ? nickGradeClr : '#38bdf8'} !important; text-shadow: none !important;` : ''}">${(isKing || isQueen) ? `<span class="leaderboard-avatar-crown" title="${isKing ? 'Batch King' : 'Batch Queen'}">${getSvgIcon('crown', 12)}</span>` : ''}${renderSmartStudentName(rawClean, { prefix: titlePrefix, nickname: st.nickname || '' })}</span>
+                    <span class="leaderboard-student-name ${isMe ? 'is-current-user' : ''}" style="${isMe ? `color:${nickGradeClr} !important; text-shadow: none !important;` : ''}">${(isKing || isQueen) ? `<span class="leaderboard-avatar-crown" title="${isKing ? 'Batch King' : 'Batch Queen'}">${getSvgIcon('crown', 12)}</span>` : ''}${renderSmartStudentName(rawClean, { prefix: titlePrefix, nickname: st.nickname || '' })}</span>
                   </div>
 
                 </div>
               </div>
               <div class="th-col th-point" style="display:flex; align-items:center; justify-content:center;">
-                <span class="leaderboard-score-val" style="color:${hasExam ? theme.color : (st.totalPoints > 0 ? '#38bdf8' : '#94a3b8')}; font-weight:400; font-size:14px; font-variant-numeric:tabular-nums; font-family:'Inter', sans-serif;" title="${hasExam ? `Points: ${st.totalPoints} PTS • Exam SCR: ${st.overallScore}%` : `Points: ${st.totalPoints} PTS (No exams completed yet)`}">
+                <span class="leaderboard-score-val" style="color:${nickGradeClr}; font-weight:400; font-size:14px; font-variant-numeric:tabular-nums; font-family:'Inter', sans-serif;" title="${hasExam ? `Points: ${st.totalPoints} PTS • Exam SCR: ${st.overallScore}%` : `Points: ${st.totalPoints} PTS (No exams completed yet)`}">
                   ${st.totalPoints}
                 </span>
               </div>
               <div class="th-col th-grade" style="display:flex; align-items:center; justify-content:center;">
-                <div class="leaderboard-grade-chip" style="background:${hasExam ? theme.color : 'rgba(255,255,255,0.12)'}; width:22px; height:20px; border-radius:6px; font-size:12px; font-weight:600; display:flex; align-items:center; justify-content:center; color:${hasExam && (gradeSymbol === '★' || gradeSymbol === 'Star') ? TOPSCORE_COLORS.TEXT_STAR : (hasExam ? TOPSCORE_COLORS.TEXT_DARK : '#ffffff')} !important; font-family:'Inter', sans-serif;" title="${hasExam ? `Exam SCR: ${st.overallScore}%` : 'No exams completed yet'}">${gradeSymbol}</div>
+                <div class="leaderboard-grade-chip" data-grade="${hasExam ? gradeKey : 'NEW'}" style="background:${hasExam ? theme.color : 'var(--grade-chip-neutral-bg, rgba(148,163,184,0.2))'}; width:22px; height:20px; border-radius:6px; font-size:12px; font-weight:600; display:flex; align-items:center; justify-content:center; color:${hasExam ? '#000000' : 'var(--grade-chip-neutral-txt, #cbd5e1)'}; font-family:'Inter', sans-serif;" title="${hasExam ? `Exam SCR: ${st.overallScore}%` : 'No exams completed yet'}">${gradeSymbol}</div>
               </div>
             </div>
           `;
@@ -6856,6 +6922,12 @@ import {
       actionBtn?.addEventListener('click', onAction, { once: true });
       modal.addEventListener('click', onBackdrop, { once: true });
     };
+
+    // Theme Toggle (Bottom Right)
+    document.getElementById('btn-student-theme-toggle')?.addEventListener('click', () => {
+      const inst = String(session?.institution_name || '').trim().toUpperCase();
+      toggleInstitutionTheme('student', inst === 'TOP' || inst === 'CEC' ? inst : null);
+    });
 
     // Logout
     document.getElementById('logout-btn')?.addEventListener('click', () => {

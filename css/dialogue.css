@@ -1,4 +1,4 @@
-/* TopsCore LMS — Peer-to-Peer 1-Hour Conversation Room Styles */
+/* TopsCore LMS — Peer-to-Peer Dialogue Room Styles */
 /* Strict adherence to: 100vh lock, 10px container gap, 50px lower panel height */
 
 .conv-room-layout {
@@ -166,8 +166,11 @@
 .conv-main-grid {
   flex: 1;
   min-height: 0;
-  display: grid;
-  grid-template-columns: 1.15fr 1fr;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 760px;
+  margin: 0 auto;
   gap: 10px;
   padding: 10px 10px 0 10px;
   box-sizing: border-box;
@@ -727,7 +730,7 @@
 
 .conv-share-segment-a {
   height: 100%;
-  background: #38bdf8;
+  background: linear-gradient(90deg, var(--grade-b, #95ff00), #70e000);
   color: #0f172a;
   transition: flex 0.3s ease;
   flex: 50 1 0;
@@ -744,7 +747,7 @@
 
 .conv-share-segment-b {
   height: 100%;
-  background: #ffffff;
+  background: linear-gradient(90deg, var(--grade-d, #ff8c00), #ff6d00);
   color: #0f172a;
   transition: flex 0.3s ease;
   flex: 50 1 0;
@@ -1137,8 +1140,8 @@
 
 .conv-score-card-grid {
   display: grid !important;
-  grid-template-columns: repeat(5, 1fr) !important;
-  gap: 6px !important;
+  grid-template-columns: repeat(2, 1fr) !important;
+  gap: 10px !important;
   width: 100% !important;
 }
 
@@ -1146,11 +1149,13 @@
   background: rgba(15, 23, 42, 0.6) !important;
   border: 1px solid rgba(255, 255, 255, 0.1) !important;
   border-radius: 8px !important;
-  padding: 6px 2px !important;
+  padding: 10px 8px !important;
   text-align: center !important;
   display: flex !important;
   flex-direction: column !important;
-  gap: 2px !important;
+  justify-content: space-between !important;
+  min-height: 70px !important;
+  gap: 6px !important;
   box-sizing: border-box !important;
 }
 
@@ -1442,14 +1447,14 @@
   gap: 4px;
 }
 
-/* Trio 3-Color Bar: Cyan (#38bdf8) | Yellow (#fde047) | White (#ffffff) */
+/* Trio 3-Color Bar: Red (#ef4444) | Yellow (#facc15) | Green (#22c55e) */
 .is-trio-bar .conv-share-segment-a {
-  background: #38bdf8;
-  color: #0f172a;
+  background: var(--grade-e, #ef4444);
+  color: #ffffff;
 }
 
 .is-trio-bar .conv-share-segment-c {
-  background: #fde047;
+  background: var(--grade-c, #facc15);
   color: #0f172a;
   height: 100%;
   flex: 33 1 0;
@@ -1466,7 +1471,7 @@
 }
 
 .is-trio-bar .conv-share-segment-b {
-  background: #ffffff;
+  background: var(--grade-a, #22c55e);
   color: #0f172a;
 }
 
@@ -1593,27 +1598,27 @@
 }
 
 .conv-call-avatar-box.peer-a {
-  border-color: #38bdf8;
+  border-color: var(--grade-b, #95ff00);
 }
 
 .conv-call-avatar-box.peer-b {
-  border-color: #ffffff;
+  border-color: var(--grade-d, #ff8c00);
 }
 
 .conv-call-avatar-box.peer-c {
-  border-color: #fde047;
+  border-color: var(--grade-c, #facc15);
 }
 
 .conv-call-row.is-trio .conv-call-avatar-box.peer-a {
-  border-color: #38bdf8;
+  border-color: var(--grade-e, #ef4444);
 }
 
 .conv-call-row.is-trio .conv-call-avatar-box.peer-c {
-  border-color: #fde047;
+  border-color: var(--grade-c, #facc15);
 }
 
 .conv-call-row.is-trio .conv-call-avatar-box.peer-b {
-  border-color: #ffffff;
+  border-color: var(--grade-a, #22c55e);
 }
 
 .conv-call-person.speaking .conv-call-avatar-box {

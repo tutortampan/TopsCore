@@ -112,7 +112,7 @@ assert.ok(js.includes('banner-avatar-trigger'), 'Must wire banner-avatar-trigger
 assert.ok(js.includes('formatNextTestTitleHtml'), 'Must have formatNextTestTitleHtml helper for 2-line title');
 assert.ok(js.includes('next-test-primary-name') || gradingJs.includes('next-test-primary-name'), 'Must render next-test-primary-name');
 assert.ok(js.includes('next-test-topic-name') || gradingJs.includes('next-test-topic-name'), 'Must render next-test-topic-name');
-assert.ok(js.includes('next-test-col-left'), 'Must render next-test-col-left');
+assert.ok(js.includes('next-test-col-left') || js.includes('next-test-name-capsule'), 'Must render next-test-col-left or next-test-name-capsule');
 assert.ok(js.includes('next-test-col-right'), 'Must render next-test-col-right');
 assert.ok(js.includes('rainbow-pass-bar') || js.includes('rainbow-pass-row'), 'Must render rainbow-pass-bar or rainbow-pass-row');
 assert.ok(js.includes('is-exam-play'), 'Must render is-exam-play for unlocked exams');

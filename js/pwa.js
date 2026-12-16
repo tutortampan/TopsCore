@@ -22,7 +22,7 @@ if (typeof window !== 'undefined') {
 
 // ─── DEPLOY VERSION: Keep in sync with BUILD_DATE in sw.js ───────────────────
 // Update this string every deploy so browsers re-fetch the latest sw.js.
-const SW_VERSION = '20261216_v359';
+const SW_VERSION = '20261217_v361';
 
 export function initPWA() {
   _pwaInitialized = true;
@@ -392,7 +392,7 @@ function mountInlinePwaRefreshButton() {
 
     const centerTarget = bottomBanner.querySelector('.bottom-bar-center, .banner-brand-wrap, .banner-brand-content');
     const host = centerTarget || bottomBanner;
-    const brandHtml = host.innerHTML.trim() || '<span class="banner-brand">TopsCore</span>&nbsp;<span class="banner-author">by Mr. Top</span>';
+    const brandHtml = host.innerHTML.trim() || '<img src="icons/topscore-logo-white.png" alt="TopsCore" class="banner-logo-img" style="height:20px;width:auto;object-fit:contain;display:block;" />';
 
     const btn = document.createElement('button');
     btn.id = 'pwa-inline-refresh-btn';

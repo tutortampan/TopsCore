@@ -13,6 +13,7 @@ const ALLOWED_ACTIONS = new Set([
   "upsertTutors",
   "uploadPhoto",
   "uploadAudio",
+  "reorganizeAudio",
   "syncThemeColors",
   "upsertAttendance",
   "getAttendance",
