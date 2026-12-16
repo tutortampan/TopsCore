@@ -1,20 +1,19 @@
 {
   "recommendations": [
-    // ─── 📱 MOBILE VIEWPORT & LIVE EMULATION ────────────────────────────
-    "ms-edgedevtools.vscode-edge-devtools", // Microsoft Edge Tools — Live Mobile Device Emulation, Touch Simulation, & DevTools inside IDE
-    "yandeu.five-server",                  // Five Server — Instant Live Server with Remote QR Code for testing on real smartphones
-    "ms-playwright.playwright",            // Playwright Test — Mobile test runner & automated headed mobile viewport preview
+    // ─── 📱 LIVE PREVIEW & BROWSER TESTING ──────────────────────────────
+    "yandeu.five-server",                  // Five Server — Instant Live Server (5-portal auto-open via fiveserver.config.cjs)
+    "ms-playwright.playwright",            // Playwright Test — Automated E2E & mobile viewport verification
 
-    // ─── 🎨 CSS & VISUAL ACCURACY ──────────────────────────────────────
-    "pranaygp.vscode-css-peek",            // CSS Peek — Jump to & view CSS definitions directly from HTML classes/IDs
-    "naumovs.color-highlight",             // Color Highlight — Inline color previews for hex/rgb (essential for TopsCore grading tiers)
+    // ─── 🎨 HTML, CSS & VISUAL ACCURACY ────────────────────────────────
+    "HTMLHint.vscode-htmlhint",            // HTMLHint — Real-time HTML validation using workspace .htmlhintrc
+    "zignd.html-css-class-completion",     // IntelliSense for CSS class names in HTML
+    "pranaygp.vscode-css-peek",            // CSS Peek — Jump to CSS definitions directly from HTML classes/IDs
+    "naumovs.color-highlight",             // Color Highlight — Inline color previews for hex/rgb (TopsCore grade tokens)
 
-    // ─── ⚡ HTML, API & ASSET PRODUCTIVITY ──────────────────────────────
-    "formulahendry.auto-close-tag",        // Auto Close Tag — Automatically closes HTML tags in pages & template strings
-    "formulahendry.auto-rename-tag",       // Auto Rename Tag — Syncs paired opening/closing HTML tags automatically
+    // ─── ⚡ PRODUCTIVITY & CODE HYGIENE ─────────────────────────────────
     "christian-kohler.path-intellisense",  // Path Intellisense — Autocompletes filenames for assets, scripts, and styles
-    "rangav.vscode-thunder-client",        // Thunder Client — Lightweight REST API client for testing Supabase Edge Functions
     "mikestead.dotenv",                    // DotENV — Syntax highlighting & env variable support for .env files
+    "streetsidesoftware.code-spell-checker", // Code Spell Checker — Enforces typo-free 100% English UI & identifiers
 
     // ─── 🛡️ CODE QUALITY & RUNTIME SAFETY ──────────────────────────────
     "usernamehw.errorlens",                // Error Lens — Instant inline error & warning highlighting
@@ -23,10 +22,10 @@
     "denoland.vscode-deno",                // Deno — Language server for Supabase Edge Functions (isolated in supabase/functions)
 
     // ─── 🔍 VERSION CONTROL & TRACEABILITY ──────────────────────────────
-    "eamodio.gitlens",                     // GitLens — Supercharges Git with line blame, visual file history, and multi-phase commit tracing
+    "eamodio.gitlens",                     // GitLens — Visual file history & line blame (optional; disable if RAM-constrained)
 
-    // ─── 🤖 AI PAIR PROGRAMMING & ARCHITECTURE ────────────────────────
-    "kanezal.better-antigravity",           // Better Antigravity — Community-driven fixes and optimizations for Antigravity IDE
+    // ─── 🤖 AI PAIR PROGRAMMING & DOCS ─────────────────────────────────
+    "kanezal.better-antigravity",          // Better Antigravity — Community-driven fixes and optimizations for Antigravity IDE
     "bierner.markdown-mermaid"             // Markdown Mermaid — Renders Mermaid architecture diagrams in preview
   ]
 }

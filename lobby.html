@@ -19,32 +19,50 @@
     }
     html[data-institution="TOP"],
     html[data-institution="TOP"] body {
-      background-color: #f1f5f9 !important;
-      color: #0f172a !important;
+      background-color: #070b19 !important;
+      color: #f8fafc !important;
     }
   </style>
   <script>
     (function() {
       try {
-        var raw = sessionStorage.getItem('topscore_session') || localStorage.getItem('topscore_session');
-        if (raw && !sessionStorage.getItem('topscore_session')) {
-          try { sessionStorage.setItem('topscore_session', raw); } catch (_) {}
+        var params = new URLSearchParams(window.location.search || '');
+        var instParam = (params.get('inst') || params.get('tenant') || '').trim().toUpperCase();
+        var isScoped = instParam === 'CEC' || instParam === 'TOP';
+        var raw = null;
+        if (isScoped) {
+          var scopedKey = 'topscore_session_' + instParam;
+          raw = sessionStorage.getItem(scopedKey) || localStorage.getItem(scopedKey);
+          if (!raw) {
+            var gRaw = sessionStorage.getItem('topscore_session') || localStorage.getItem('topscore_session');
+            if (gRaw) {
+              var gParsed = JSON.parse(gRaw);
+              if (gParsed && String(gParsed.institution_name || '').trim().toUpperCase() === instParam) {
+                raw = gRaw;
+              }
+            }
+          }
+          if (raw && !sessionStorage.getItem(scopedKey)) {
+            try { sessionStorage.setItem(scopedKey, raw); } catch (_) {}
+          }
+        } else {
+          raw = sessionStorage.getItem('topscore_session') || localStorage.getItem('topscore_session');
+          if (raw && !sessionStorage.getItem('topscore_session')) {
+            try { sessionStorage.setItem('topscore_session', raw); } catch (_) {}
+          }
         }
         console.log('[DASHBOARD PRE-PAINT] raw session:', raw ? 'present (' + raw.length + ' chars)' : 'MISSING');
         var sess = raw ? JSON.parse(raw) : null;
         if (!sess || !sess.student_id) {
-          console.warn('[DASHBOARD PRE-PAINT] No student_id, redirecting to gate.html');
-          window.location.replace('gate.html');
+          var fallbackGate = instParam === 'TOP' ? 'top-gate.html' : (instParam === 'CEC' ? 'cec-gate.html' : 'gate.html');
+          console.warn('[DASHBOARD PRE-PAINT] No student_id, redirecting to ' + fallbackGate);
+          window.location.replace(fallbackGate);
           return;
         }
-        var instPre = String(sess.institution_name || localStorage.getItem('topscore_locked_institution') || '').trim().toUpperCase();
+        var instPre = String(sess.institution_name || instParam || localStorage.getItem('topscore_locked_institution') || '').trim().toUpperCase();
         if (instPre === 'CEC' || instPre === 'TOP') {
           document.documentElement.setAttribute('data-institution', instPre);
-          if (instPre === 'TOP') {
-            document.documentElement.setAttribute('data-theme', 'light');
-          } else {
-            document.documentElement.setAttribute('data-theme', 'navy');
-          }
+          document.documentElement.setAttribute('data-theme', instPre === 'TOP' ? 'light' : 'navy');
         }
         // Instant Pre-Paint Tier Hydration: Apply authentic saved dashboard color before CSS/DOM paints
         var cRaw = localStorage.getItem('topscore_tier_' + sess.student_id) || sessionStorage.getItem('topscore_tier_' + sess.student_id);

@@ -9,9 +9,12 @@ import { fetchInstitutions, fetchPrograms, fetchBatches, fetchStudentsByProgram,
     import { setStudentSession, getStudentSession } from './session.js?v=20261106_v160';
     import { showToast, showLoading, hideLoading, escHtml } from './app.js?v=20261106_v160';
 
-    // ── Redirect if already logged in ──
-    if (getStudentSession()) {
-      window.location.href = 'lobby.html';
+    // ── Redirect if already logged in (scoped by forced institution when present) ──
+    const _forcedInst = (typeof window !== 'undefined' && (window.__FORCED_INSTITUTION === 'CEC' || window.__FORCED_INSTITUTION === 'TOP'))
+      ? window.__FORCED_INSTITUTION
+      : null;
+    if (getStudentSession(_forcedInst)) {
+      window.location.href = _forcedInst ? `lobby.html?inst=${_forcedInst}` : 'lobby.html';
     }
 
     // ── State ──
@@ -52,15 +55,14 @@ import { fetchInstitutions, fetchPrograms, fetchBatches, fetchStudentsByProgram,
 
     const LOCKED_INSTITUTION = resolveLockedInstitution();
     if (LOCKED_INSTITUTION) {
+      const _lockedTheme = LOCKED_INSTITUTION === 'TOP' ? 'light' : 'navy';
       document.title = LOCKED_INSTITUTION === 'CEC' ? 'CEC-Lobby — Cake English Course' : 'TOP-Lobby — TOP English Class';
       document.documentElement.setAttribute('data-institution', LOCKED_INSTITUTION);
-      if (document.body) document.body.setAttribute('data-institution', LOCKED_INSTITUTION);
-      if (LOCKED_INSTITUTION === 'TOP') {
-        document.documentElement.setAttribute('data-theme', 'light');
-        if (document.body) {
-          document.body.classList.add('theme-light');
-          document.body.setAttribute('data-theme', 'light');
-        }
+      document.documentElement.setAttribute('data-theme', _lockedTheme);
+      if (document.body) {
+        document.body.classList.toggle('theme-light', _lockedTheme === 'light');
+        document.body.setAttribute('data-institution', LOCKED_INSTITUTION);
+        document.body.setAttribute('data-theme', _lockedTheme);
       }
     }
 
@@ -585,6 +587,7 @@ import { fetchInstitutions, fetchPrograms, fetchBatches, fetchStudentsByProgram,
         setStudentSession({
           student_id: state.studentId,
           student_name: result.student?.name || state.studentName,
+          nis: result.student?.nis || null,
           nickname: result.student?.nickname || null,
           gender: result.student?.gender || null,
           institution_id: state.institutionId,
@@ -603,7 +606,8 @@ import { fetchInstitutions, fetchPrograms, fetchBatches, fetchStudentsByProgram,
 
         saveLogin();
         hideLoading();
-        window.location.href = 'lobby.html';
+        const _targetInst = String(state.institutionName || LOCKED_INSTITUTION || '').trim().toUpperCase();
+        window.location.href = (_targetInst === 'CEC' || _targetInst === 'TOP') ? `lobby.html?inst=${_targetInst}` : 'lobby.html';
       } catch (e) {
         console.error('[AUTH] Login FAILED with error:', e);
         hideLoading();

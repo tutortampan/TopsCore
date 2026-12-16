@@ -1108,20 +1108,52 @@ function handleUploadPhoto_(body) {
 
 function handleUploadAudio_(body) {
   const inst = String(body.institution || 'CEC').toUpperCase() === 'TOP' ? 'TOP' : 'CEC';
-  const { batchFolder } = ensureBatchFolderAndPhotos_(inst, body.program || 'Camp', body.batch || '');
-  const audioIt = batchFolder.getFoldersByName('Audio');
-  const audioFolder = audioIt.hasNext() ? audioIt.next() : batchFolder.createFolder('Audio');
+  const prog = String(body.program || 'Camp').trim();
+  const batch = String(body.batch || '').trim();
+  const { batchFolder } = ensureBatchFolderAndPhotos_(inst, prog, batch);
+  const getOrCreateFolder_ = (parent, name) => {
+    const it = parent.getFoldersByName(name);
+    return it.hasNext() ? it.next() : parent.createFolder(name);
+  };
   const clean = s => String(s || '').replace(/[\\/:*?"<>|]/g, '').trim();
+
+  // Rolling hierarchy: batchFolder -> <Inst Prog Batch - ClassName> -> <Prog Batch - ClassName - NIS - StudentName> -> <Test NN>
+  let targetFolder = batchFolder;
+  const batchLabel = clean(batchFolder.getName()) || `${inst} ${prog}${batch ? ' ' + batch : ''}`;
+  const batchNoInst = batchLabel.replace(/^(CEC|TOP)\s+/i, '').trim() || `${prog}${batch ? ' ' + batch : ''}`;
+  const className = clean(body.className);
+  const nisPart = clean(body.studentNis);
+  const namePart = clean(body.studentName) || 'Student';
+  if (className) {
+    targetFolder = getOrCreateFolder_(targetFolder, `${batchLabel} - ${className}`);
+  }
+  const studentPrefix = className ? `${batchNoInst} - ${className}` : batchNoInst;
+  const studentFolderName = nisPart
+    ? `${studentPrefix} - ${nisPart} - ${namePart}`
+    : `${studentPrefix} - ${namePart}`;
+  targetFolder = getOrCreateFolder_(targetFolder, studentFolderName);
+  const topicFolder = clean(body.topicFolder);
+  if (topicFolder) {
+    targetFolder = getOrCreateFolder_(targetFolder, topicFolder);
+  }
+
   const mime = String(body.mimeType || 'audio/webm').split(';')[0].trim();
   const ext = mime.includes('mp4') ? 'm4a' : (mime.includes('ogg') ? 'ogg' : (mime.includes('aac') ? 'aac' : 'webm'));
-  const ts = Utilities.formatDate(new Date(), 'Asia/Makassar', 'yyyyMMdd_HHmmss');
-  const qPart = body.questionNumber ? `_Q${body.questionNumber}` : '';
-  const fileName = `${clean(body.studentName) || 'Student'} - ${clean(body.testCode) || 'Audio'}${qPart} - ${ts}.${ext}`;
+  const dateCompact = Utilities.formatDate(new Date(), 'Asia/Makassar', 'yyyyMMdd');
+  const timePart = Utilities.formatDate(new Date(), 'Asia/Makassar', 'HHmmss');
+  const qPart = body.questionNumber ? `Q${String(body.questionNumber).padStart(2, '0')}` : '';
+  const nameParts = [];
+  if (nisPart) nameParts.push(nisPart);
+  nameParts.push(namePart);
+  if (topicFolder) nameParts.push(topicFolder);
+  if (qPart) nameParts.push(qPart);
+  nameParts.push(`${dateCompact}_${timePart}`);
+  const fileName = `${nameParts.join(' - ')}.${ext}`;
   const rawB64 = String(body.base64 || '').replace(/^data:audio\/[^;]+;base64,/, '');
   const blob = Utilities.newBlob(Utilities.base64Decode(rawB64), mime, fileName);
-  const file = audioFolder.createFile(blob);
+  const file = targetFolder.createFile(blob);
   file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
-  return { ok: true, fileId: file.getId(), fileName, fileUrl: file.getUrl() };
+  return { ok: true, fileId: file.getId(), fileName, folderPath: studentFolderName, fileUrl: file.getUrl() };
 }
 
 /**

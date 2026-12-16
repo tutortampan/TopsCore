@@ -8,7 +8,7 @@ import { startTest, submitTest, getServerTimeWita, checkAndTriggerLevelUp, getSe
     import { requireStudentSession, setStudentSession, handleRevokedStudentSession } from './session.js?v=20261106_v160';
     import { showToast, showLoading, hideLoading, formatTime, escapeHtml, escHtml, applyInstitutionTheme } from './app.js?v=20261106_v160';
     import { startCountdown, isExpired } from './timer.js?v=20261106_v160';
-    import { createSpeechSession, isSpeechSupported, createCompressedAudioRecorder } from './speech.js?v=20261216_v340';
+    import { createSpeechSession, isSpeechSupported, createCompressedAudioRecorder } from './speech.js?v=20261216_v359';
     import { syncToSheets } from './sheets-sync.js?v=20261106_v160';
     import { SUPABASE_URL, SUPABASE_ANON_KEY, getSupabase, isEdgeFunctionOffline } from './supabase.js?v=20261106_v160';
     import { requestScreenWakeLock, releaseScreenWakeLock, bindWakeLockGestures, getWakeLockStatus } from './wake-lock.js?v=20261106_v160';
@@ -4988,16 +4988,44 @@ import { formatTestDisplay, isExam, validateDescriptionSentence, getVocabDefault
       let basePrefix = '';
       let activeAudioRec = null;
 
-      const archiveAudioToDrive = (audioPayload) => {
+      const archiveAudioToDrive = async (audioPayload) => {
         if (!audioPayload?.base64) return;
         try {
-          const stName = session?.name || window.__studentName || 'Student';
+          if (!window.__studentNis && session?.student_id) {
+            if (session.nis) {
+              window.__studentNis = String(session.nis).trim();
+            } else {
+              try {
+                const sb = await getSupabase();
+                const { data: stRow } = await sb.from('students').select('nis, name').eq('id', session.student_id).maybeSingle();
+                if (stRow?.nis) window.__studentNis = String(stRow.nis).trim();
+                if (stRow?.name) window.__studentName = String(stRow.name).trim();
+              } catch (_) {}
+            }
+          }
+          const stName = session?.student_name || session?.name || window.__studentName || 'Student';
+          const stNis = session?.nis || window.__studentNis || '';
+          const rawTitle = String(testData?.title || testData?.shell_code || 'Storytelling').trim();
+          const progLabel = String(session?.program_name || 'Camp').trim();
+          let derivedClassName = String(testData?.class_name || testData?.classes?.name || '').trim();
+          if (!derivedClassName) {
+            const mCls = rawTitle.match(/(?:^|\s)((?:1st|2nd|3rd|First|Second|Third)\s+(?:Storytelling|Speaking|Grammar|Vocabulary|Pronunciation))/i);
+            derivedClassName = mCls ? mCls[1].trim() : 'Storytelling';
+          }
+          derivedClassName = derivedClassName.replace(new RegExp(`^${progLabel}\\s+`, 'i'), '').trim();
+          const ord = Number(testData?.display_order || 0);
+          const topicFolder = ord > 0
+            ? `Test ${String(ord).padStart(2, '0')}`
+            : (String(testData?.shell_code || rawTitle).trim() || 'Test');
           syncToSheets('uploadAudio', {
-            institution: session?.institution_code || 'CEC',
-            program: session?.program_name || 'Camp',
+            institution: session?.institution_name || session?.institution_code || 'CEC',
+            program: progLabel,
             batch: session?.batch_name || '',
+            className: derivedClassName,
+            topicFolder,
+            studentNis: stNis,
             studentName: stName,
-            testCode: testData?.shell_code || testData?.title || 'Storytelling',
+            testCode: testData?.shell_code || rawTitle,
             questionNumber: questionIdx + 1,
             base64: audioPayload.base64,
             mimeType: audioPayload.mimeType || 'audio/webm'

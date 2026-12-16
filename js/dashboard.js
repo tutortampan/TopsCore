@@ -31,7 +31,7 @@ import {
     import { requireStudentSession, clearStudentSession, setStudentSession, handleRevokedStudentSession } from './session.js?v=20261106_v160';
     import { showToast, showLoading, hideLoading, getGrade, withTimeout, escapeHtml, escHtml, applyInstitutionTheme } from './app.js?v=20261106_v160';
     import { testMicrophoneCapability } from './speech.js?v=20261126_v691';
-    import { processAndCompressAvatar, mountPhotoCropper, validateStudentFace, hydrateAvatarFaceFocus } from './utils/avatar-engine.js?v=20261215_v1';
+    import { processAndCompressAvatar, mountPhotoCropper, validateStudentFace, hydrateAvatarFaceFocus, getAvatarObjectPosition } from './utils/avatar-engine.js?v=20261215_v1';
     import {
       TOPSCORE_COLORS,
       GRADE_PALETTE,
@@ -1064,7 +1064,10 @@ import {
         const previewData = activeStudentCropper.exportCroppedDataUrl(600, 800);
         const res = await validateStudentFace(previewData);
         if (seq !== liveFaceCheckSeq || !activeStudentCropper) return;
-        if (res?.ok) {
+        if (res?.bypassed) {
+          faceStatus.style.color = '#94a3b8';
+          faceStatus.textContent = 'Manual framing ready';
+        } else if (res?.ok) {
           faceStatus.style.color = '#22c55e';
           faceStatus.textContent = 'Face Centered ✓';
         } else {
@@ -1332,10 +1335,18 @@ import {
           : onboardPhotoData;
 
         const faceCheck = await validateStudentFace(rawSource);
+        const sourceSig = `${rawSource.length}:${rawSource.slice(0, 80)}:${rawSource.slice(-40)}`;
         if (!faceCheck?.ok) {
-          showToast(faceCheck?.message || 'Please make sure your full face is clearly visible in the photo.', 'warning');
-          return;
+          if (faceCheck?.softReject && window._lastSoftRejectedPhotoSig === sourceSig) {
+            window._lastSoftRejectedPhotoSig = null;
+          } else {
+            window._lastSoftRejectedPhotoSig = faceCheck?.softReject ? sourceSig : null;
+            const hint = faceCheck?.softReject ? ' Tap Save again to continue anyway.' : '';
+            showToast((faceCheck?.message || 'Please make sure your full face is clearly visible in the photo.') + hint, 'warning');
+            return;
+          }
         }
+        window._lastSoftRejectedPhotoSig = null;
 
         btn.textContent = 'Uploading to Drive…';
         let finalPhotoUrl = rawSource;
@@ -3037,6 +3048,7 @@ import {
             html += `<div class="pip-box ${isPassed ? 'active' : ''}" data-pip="${i}">${isPassed ? '✓' : i}</div>`;
           }
           container.innerHTML = html;
+        container.querySelectorAll('.leaderboard-avatar-mini').forEach(hydrateAvatarFaceFocus);
         }
 
         const compTargetReps = (Number(data.targetReps) >= 14) ? Math.round(Number(data.targetReps) / 2) : (Number(data.targetReps) || 3);
@@ -4193,10 +4205,8 @@ import {
             const rgbVal = hasAttempt ? parseHexRgb(scoreClr) : '100, 116, 139';
 
             const remSup = bestComp?.isRem ? '<sup class="asm-rem-sup" style="color:var(--grade-c);font-size:12px;font-weight:600;margin-left:1px;">R</sup>' : '';
-            const isTopLightScore = document.documentElement.getAttribute('data-institution') === 'TOP';
-            const scoreTextClr = (isTopLightScore && String(scoreClr).toLowerCase() === '#ffff00') ? '#b45309' : scoreClr;
             const scoreH = hasAttempt
-              ? `<span style="color:${scoreTextClr} !important; font-weight:400; font-family:'Inter', sans-serif;">${scoreVal.toFixed(0)}%${remSup}</span>`
+              ? `<span style="color:${scoreClr} !important; font-weight:400; font-family:'Inter', sans-serif;">${scoreVal.toFixed(0)}%${remSup}</span>`
               : `<span style="color:#64748b !important; font-weight:400; font-family:'Inter', sans-serif;">—</span>`;
 
             const isSt = dispGrd === '★' || dispGrd === 'S';
@@ -4423,9 +4433,7 @@ import {
         const scoreRgb = parseHexRgb(scoreColor);
 
         const remSup = best.isRem ? '<sup class="asm-rem-sup" style="color:var(--grade-c);font-size:12px;font-weight:600;margin-left:1px;">R</sup>' : '';
-        const isTopLightRow = document.documentElement.getAttribute('data-institution') === 'TOP';
-        const scoreTextColor = (isTopLightRow && String(scoreColor).toLowerCase() === '#ffff00') ? '#b45309' : scoreColor;
-        const scoreHtml = `<span style="color:${scoreTextColor} !important; font-weight:400; font-family:'Inter', sans-serif;">${displayScore.toFixed(0)}%${remSup}</span>`;
+        const scoreHtml = `<span style="color:${scoreColor} !important; font-weight:400; font-family:'Inter', sans-serif;">${displayScore.toFixed(0)}%${remSup}</span>`;
 
         const isStar = dispGrade === '★' || dispGrade === 'S';
         const textColor = isStar ? TOPSCORE_COLORS.TEXT_STAR : TOPSCORE_COLORS.TEXT_DARK;
@@ -5928,12 +5936,12 @@ import {
           const initChar = st.cleanName ? st.cleanName.charAt(0).toUpperCase() : 'S';
           const memberPhoto = st.avatar_url || st.photo_url;
           const theme = hasExam ? (GRADE_PALETTE[st.grade] || GRADE_PALETTE.E) : { color: '#94a3b8', rgb: '148, 163, 184' };
-          const isTopLightLb = document.documentElement.getAttribute('data-institution') === 'TOP';
-          const nickGradeClr = (isTopLightLb && String(theme.color).toLowerCase() === '#ffff00') ? '#b45309' : theme.color;
+          const nickGradeClr = theme.color;
           const gradeSymbol = hasExam ? getGradeSymbol(st.grade, st.overallScore) : '—';
 
+          const avatarPos = memberPhoto ? getAvatarObjectPosition(memberPhoto) : '50% 0%';
           const avatarHtml = memberPhoto
-            ? `<img src="${escHtml(memberPhoto)}" referrerpolicy="no-referrer" class="leaderboard-avatar-mini" alt="${escHtml(st.cleanName)}" data-photo-url="${escHtml(memberPhoto)}" data-photo-name="${escHtml(st.cleanName)}" title="Click to enlarge photo" style="cursor:pointer;" onerror="this.outerHTML='<div class=\\'leaderboard-avatar-init\\' style=\\'background:${theme.color};\\'>${initChar}</div>'" />`
+            ? `<img src="${escHtml(memberPhoto)}" referrerpolicy="no-referrer" class="leaderboard-avatar-mini" alt="${escHtml(st.cleanName)}" data-photo-url="${escHtml(memberPhoto)}" data-photo-name="${escHtml(st.cleanName)}" title="Click to enlarge photo" style="cursor:pointer;object-position:${avatarPos};" onerror="this.outerHTML='<div class=\\'leaderboard-avatar-init\\' style=\\'background:${theme.color};\\'>${initChar}</div>'" />`
             : `<div class="leaderboard-avatar-init" style="background:${theme.color};">${initChar}</div>`;
 
           html += `
@@ -5963,6 +5971,7 @@ import {
         });
 
         container.innerHTML = html;
+        container.querySelectorAll('.leaderboard-avatar-mini').forEach(hydrateAvatarFaceFocus);
 
         if (!container.dataset.lightboxBound) {
           container.dataset.lightboxBound = '1';
@@ -6858,8 +6867,9 @@ import {
         cancelText: 'STAY HERE',
         type: 'danger',
         onConfirm: () => {
-          clearStudentSession();
-          window.location.href = '/gate.html';
+          const _logoutInst = String(session?.institution_name || '').trim().toUpperCase();
+          clearStudentSession(_logoutInst || null);
+          window.location.href = _logoutInst === 'TOP' ? '/top-gate.html' : (_logoutInst === 'CEC' ? '/cec-gate.html' : '/gate.html');
         }
       });
     });

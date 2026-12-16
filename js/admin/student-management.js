@@ -20,7 +20,7 @@ import {
 import { getSupabase } from '../supabase.js?v=20261106_v160';
 import { getGrade, showToast, getGradeColor, getGradeColorByScore, getDynamicScoreColor, TOPSCORE_COLORS, isWeeklyExam, isExam, computeMilestoneExamMastery, calculateGrade } from '../app.js?v=20261202_v703';
 import { resolveDynamicTier, getCertificateComponentPredicate, getCertificatePredicateColor } from '../grading.js?v=20261202_v703';
-import { uploadStudentAvatar, generateAvatarDataUri, getBustedAvatarUrl, stripHonorific, mountPhotoCropper } from '../utils/avatar-engine.js?v=20261215_v1';
+import { uploadStudentAvatar, generateAvatarDataUri, getBustedAvatarUrl, stripHonorific, mountPhotoCropper, getAvatarObjectPosition, hydrateAvatarFaceFocus } from '../utils/avatar-engine.js?v=20261215_v1';
 import { DataGrid } from './datagrid.js?v=20261114_v500';
 import { exportStudentDossier } from './dossier_export.js?v=20261106_v160';
 import { isTutorRole } from '../session.js?v=20261106_v160';
@@ -166,12 +166,24 @@ if (typeof window !== 'undefined') {
  * Renders a student avatar <img> with no-referrer policy (prevents Google Drive 429)
  * and a safe SVG fallback URI with resilient retry on transient Drive throttling.
  */
+if (typeof window !== 'undefined') {
+  window._hydrateAdminAvatarFocus = (imgEl) => {
+    if (imgEl) hydrateAvatarFaceFocus(imgEl);
+  };
+}
+
 function renderStudentAvatarImg(photoUrl, name, gender, style, extraAttrs = '') {
   const fallbackUri = generateAvatarDataUri(name, gender);
   const srcUri = photoUrl || fallbackUri;
   const attrs = extraAttrs ? ` ${extraAttrs}` : '';
   const photoAttr = photoUrl ? ` data-photo-src="${escapeHtml(photoUrl)}"` : '';
-  return `<img${attrs}${photoAttr} data-fallback-uri="${escapeHtml(fallbackUri)}" data-retry-count="0" src="${escapeHtml(srcUri)}" referrerpolicy="no-referrer" onerror="window._onStudentAvatarImgError && window._onStudentAvatarImgError(this)" style="${style}" />`;
+  const hasObjPos = /object-position\s*:/i.test(String(style || ''));
+  const focusPos = photoUrl ? getAvatarObjectPosition(photoUrl) : '50% 0%';
+  const finalStyle = (!hasObjPos && photoUrl)
+    ? `${style ? style.replace(/;?\s*$/, ';') : ''}object-position:${focusPos};`
+    : (style || '');
+  const loadAttr = photoUrl ? ' onload="window._hydrateAdminAvatarFocus && window._hydrateAdminAvatarFocus(this)"' : '';
+  return `<img${attrs}${photoAttr} data-fallback-uri="${escapeHtml(fallbackUri)}" data-retry-count="0" src="${escapeHtml(srcUri)}" referrerpolicy="no-referrer"${loadAttr} onerror="window._onStudentAvatarImgError && window._onStudentAvatarImgError(this)" style="${finalStyle}" />`;
 }
 
 async function prefetchStudentPhotos(studentRows = []) {

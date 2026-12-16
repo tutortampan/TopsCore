@@ -5,6 +5,20 @@
 const SESSION_KEY = 'topscore_session';
 const ADMIN_SESSION_KEY = 'topscore_admin_session';
 
+function resolveActiveInstitutionContext() {
+  try {
+    if (typeof window !== 'undefined') {
+      if (window.__FORCED_INSTITUTION === 'CEC' || window.__FORCED_INSTITUTION === 'TOP') {
+        return window.__FORCED_INSTITUTION;
+      }
+      const params = new URLSearchParams(window.location.search || '');
+      const q = (params.get('inst') || params.get('tenant') || '').trim().toUpperCase();
+      if (q === 'CEC' || q === 'TOP') return q;
+    }
+  } catch (_) {}
+  return null;
+}
+
 // Legacy Purge: Clear any old "Top English" branding from storage
 (function purgeLegacyStorage() {
   try {
@@ -75,11 +89,42 @@ export function setStudentSession(data) {
   sessionStorage.setItem(SESSION_KEY, jsonStr);
   try {
     localStorage.setItem(SESSION_KEY, jsonStr);
+    const inst = String(session.institution_name || '').trim().toUpperCase();
+    if (inst === 'CEC' || inst === 'TOP') {
+      const scopedKey = `${SESSION_KEY}_${inst}`;
+      localStorage.setItem(scopedKey, jsonStr);
+      sessionStorage.setItem(scopedKey, jsonStr);
+    }
   } catch (_) {}
 }
 
-export function getStudentSession() {
+export function getStudentSession(forcedInst = null) {
   try {
+    const inst = (forcedInst === 'CEC' || forcedInst === 'TOP')
+      ? forcedInst
+      : resolveActiveInstitutionContext();
+
+    if (inst === 'CEC' || inst === 'TOP') {
+      const scopedKey = `${SESSION_KEY}_${inst}`;
+      let scopedRaw = sessionStorage.getItem(scopedKey) || localStorage.getItem(scopedKey);
+      if (!scopedRaw) {
+        const genericRaw = sessionStorage.getItem(SESSION_KEY) || localStorage.getItem(SESSION_KEY);
+        if (genericRaw) {
+          const genericParsed = JSON.parse(genericRaw);
+          if (genericParsed && String(genericParsed.institution_name || '').trim().toUpperCase() === inst) {
+            scopedRaw = genericRaw;
+            try { localStorage.setItem(scopedKey, genericRaw); } catch (_) {}
+          }
+        }
+      }
+      if (scopedRaw && !sessionStorage.getItem(scopedKey)) {
+        try { sessionStorage.setItem(scopedKey, scopedRaw); } catch (_) {}
+      }
+      const parsed = scopedRaw ? JSON.parse(scopedRaw) : null;
+      if (parsed && !parsed.student_id) return null;
+      return parsed;
+    }
+
     let raw = sessionStorage.getItem(SESSION_KEY);
     if (!raw) {
       raw = localStorage.getItem(SESSION_KEY);
@@ -95,10 +140,35 @@ export function getStudentSession() {
   }
 }
 
-export function clearStudentSession() {
+export function clearStudentSession(forcedInst = null) {
+  const inst = (forcedInst === 'CEC' || forcedInst === 'TOP')
+    ? forcedInst
+    : resolveActiveInstitutionContext();
+
+  if (inst === 'CEC' || inst === 'TOP') {
+    const scopedKey = `${SESSION_KEY}_${inst}`;
+    try { sessionStorage.removeItem(scopedKey); } catch (_) {}
+    try { localStorage.removeItem(scopedKey); } catch (_) {}
+    try {
+      const genericRaw = sessionStorage.getItem(SESSION_KEY) || localStorage.getItem(SESSION_KEY);
+      if (genericRaw) {
+        const parsed = JSON.parse(genericRaw);
+        if (parsed && String(parsed.institution_name || '').trim().toUpperCase() === inst) {
+          sessionStorage.removeItem(SESSION_KEY);
+          localStorage.removeItem(SESSION_KEY);
+        }
+      }
+    } catch (_) {}
+    return;
+  }
+
   sessionStorage.removeItem(SESSION_KEY);
   try {
     localStorage.removeItem(SESSION_KEY);
+    localStorage.removeItem(`${SESSION_KEY}_CEC`);
+    localStorage.removeItem(`${SESSION_KEY}_TOP`);
+    sessionStorage.removeItem(`${SESSION_KEY}_CEC`);
+    sessionStorage.removeItem(`${SESSION_KEY}_TOP`);
     for (let i = localStorage.length - 1; i >= 0; i--) {
       const k = localStorage.key(i);
       if (k && k.startsWith('stu_photo_')) {
@@ -111,7 +181,13 @@ export function clearStudentSession() {
 export function requireStudentSession(redirectTo = '/gate.html') {
   const session = getStudentSession();
   if (!session) {
-    window.location.href = redirectTo;
+    const inst = resolveActiveInstitutionContext();
+    let target = redirectTo;
+    if (redirectTo === '/gate.html') {
+      if (inst === 'TOP') target = '/top-gate.html';
+      else if (inst === 'CEC') target = '/cec-gate.html';
+    }
+    window.location.href = target;
     return null;
   }
   return session;

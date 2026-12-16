@@ -20,6 +20,7 @@ import { renderSmartStudentName, autoFitStudentNames, getNicknameCandidateWords,
 import { getSvgIcon } from './svg-icons.js?v=20261124_01';
 import { initPWA } from './pwa.js?v=20261129_v262';
 import { syncToSheets, normalizeAcademicSubjectCode, upsertAcademicAssessmentToSupabase, deleteAcademicAssessmentFromSupabase } from './sheets-sync.js';
+import { getAvatarObjectPosition, hydrateAvatarFaceFocus } from './utils/avatar-engine.js?v=20261215_v1';
 
 // Configuration & Constants
 const FINE_RATE_PER_WORD = 2000;
@@ -5514,10 +5515,11 @@ if (typeof document !== 'undefined') {
                   ? (fe?.notes ? '<span title="Score & Notes complete" style="display:inline-block;width:6px;height:6px;border-radius:50%;background:#00c000;margin-right:5px;vertical-align:middle;"></span>' : '<span title="Score saved (no notes)" style="display:inline-block;width:6px;height:6px;border-radius:50%;background:#ff8c00;margin-right:5px;vertical-align:middle;"></span>')
                   : '');
               const avatar = st.photo_url || DEFAULT_AVATAR_SVG;
+              const avatarPos = st.photo_url ? getAvatarObjectPosition(st.photo_url) : '50% 0%';
               return `
                 <tr class="fe-table-row" data-student-id="${st.id}" style="cursor:pointer;height:40px;">
                   <td style="padding:2px 4px;text-align:center;">
-                    <img class="fe-student-avatar" style="width:30px;height:30px;margin:0 auto;display:block;" src="${avatar}" alt="${st.name}" onerror="this.onerror=null;this.src=&quot;${DEFAULT_AVATAR_SVG}&quot;">
+                    <img class="fe-student-avatar" style="width:30px;height:30px;margin:0 auto;display:block;object-fit:cover;object-position:${avatarPos};" src="${avatar}" alt="${st.name}" onerror="this.onerror=null;this.src=&quot;${DEFAULT_AVATAR_SVG}&quot;">
                   </td>
                   <td style="padding:2px 8px;text-align:left !important;">
                     <span class="fe-student-name" style="font-size:12px;font-weight:500;display:block;text-align:left !important;">${statusDot}${renderSmartStudentName(cleanStudentName(st.name), { nickname: st.nickname || '' })}</span>
@@ -5541,6 +5543,7 @@ if (typeof document !== 'undefined') {
       </div>
     </div>`;
 
+    body.querySelectorAll('.fe-student-avatar').forEach(hydrateAvatarFaceFocus);
     body.querySelectorAll('.fe-table-row').forEach(row => {
       row.addEventListener('click', () => {
         const st = students.find(x => x.id === row.dataset.studentId);
@@ -5605,7 +5608,7 @@ if (typeof document !== 'undefined') {
     body.innerHTML = `
       <div style="display:flex;flex-direction:column;gap:10px;height:calc(100dvh - 180px);">
         <div style="display:flex;align-items:stretch;gap:10px;flex-shrink:0;">
-          <img class="fe-detail-photo" src="${avatar}" alt="${st.name}" style="width:90px;height:90px;border-radius:10px;flex-shrink:0;object-fit:cover;object-position:50% 0%;border:1px solid rgba(148,163,184,0.18);" onerror="this.onerror=null;this.src=&quot;${DEFAULT_AVATAR_SVG}&quot;">
+          <img class="fe-detail-photo" src="${avatar}" alt="${st.name}" style="width:90px;height:90px;border-radius:10px;flex-shrink:0;object-fit:cover;object-position:${st.photo_url ? getAvatarObjectPosition(st.photo_url) : '50% 0%'};border:1px solid rgba(148,163,184,0.18);" onerror="this.onerror=null;this.src=&quot;${DEFAULT_AVATAR_SVG}&quot;">
           <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:10px;">
             <div style="height:40px;padding:0 10px;border:1px solid rgba(148,163,184,0.18);border-radius:10px;background:rgba(15,23,42,0.55);display:flex;align-items:center;gap:6px;">
               <div class="fe-student-name" style="flex:1;min-width:0;font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left;">${st.name}</div>
@@ -5791,6 +5794,7 @@ if (typeof document !== 'undefined') {
               institution: 'CEC',
               program: 'Camp',
               batch: '',
+              studentNis: st.nis || '',
               studentName: st.name,
               testCode: 'Final_Exam_3rd_Speaking',
               base64,

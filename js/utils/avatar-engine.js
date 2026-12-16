@@ -578,20 +578,24 @@ let _mediapipeFaceDetectorPromise = null;
 
 async function getMediaPipeFaceDetector() {
   if (_mediapipeFaceDetectorPromise) return _mediapipeFaceDetectorPromise;
-  _mediapipeFaceDetectorPromise = (async () => {
-    const vision = await import('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/+esm');
-    const fileset = await vision.FilesetResolver.forVisionTasks(
-      'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm'
-    );
-    return await vision.FaceDetector.createFromOptions(fileset, {
-      baseOptions: {
-        modelAssetPath: 'https://storage.googleapis.com/mediapipe-models/face_detector/blaze_face_short_range/float16/1/blaze_face_short_range.tflite',
-        delegate: 'CPU'
-      },
-      runningMode: 'IMAGE',
-      minDetectionConfidence: 0.55
-    });
-  })();
+  const timeoutMs = 6000;
+  _mediapipeFaceDetectorPromise = Promise.race([
+    (async () => {
+      const vision = await import('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/+esm');
+      const fileset = await vision.FilesetResolver.forVisionTasks(
+        'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm'
+      );
+      return await vision.FaceDetector.createFromOptions(fileset, {
+        baseOptions: {
+          modelAssetPath: 'https://storage.googleapis.com/mediapipe-models/face_detector/blaze_face_short_range/float16/1/blaze_face_short_range.tflite',
+          delegate: 'CPU'
+        },
+        runningMode: 'IMAGE',
+        minDetectionConfidence: 0.55
+      });
+    })(),
+    new Promise((_, reject) => setTimeout(() => reject(new Error('Face detector load timeout')), timeoutMs))
+  ]);
   try {
     return await _mediapipeFaceDetectorPromise;
   } catch (err) {
@@ -681,12 +685,13 @@ export async function validateStudentFace(imageSource) {
   const { face: bestFace, available, imgW, imgH } = await detectPrimaryFace(img, 0);
 
   if (!available) {
-    return { ok: false, message: 'Face verification could not run. Please check your internet connection and try again.' };
+    return { ok: true, bypassed: true, reason: 'unavailable' };
   }
 
   if (!bestFace) {
     return {
       ok: false,
+      softReject: true,
       message: 'No face detected. Please make sure your full face is clearly visible in the photo.'
     };
   }
@@ -694,6 +699,7 @@ export async function validateStudentFace(imageSource) {
   if (bestFace.width < imgW * 0.16 || bestFace.height < imgH * 0.12) {
     return {
       ok: false,
+      softReject: true,
       message: 'Your face is too small or too far. Please zoom in or move closer.'
     };
   }
@@ -708,6 +714,7 @@ export async function validateStudentFace(imageSource) {
   ) {
     return {
       ok: false,
+      softReject: true,
       message: 'Your face is partially cut off. Please adjust zoom and position so your entire face fits inside the frame.'
     };
   }
@@ -719,6 +726,7 @@ export async function validateStudentFace(imageSource) {
     if (clipped) {
       return {
         ok: false,
+        softReject: true,
         message: 'Half-face detected. Please frame both eyes, nose, and mouth clearly inside the frame.'
       };
     }
@@ -730,6 +738,7 @@ export async function validateStudentFace(imageSource) {
   if (Math.abs(faceCenterX - 0.5) > 0.16 || faceCenterY < 0.20 || faceCenterY > 0.62) {
     return {
       ok: false,
+      softReject: true,
       message: 'Please center your face inside the middle of the frame.'
     };
   }
