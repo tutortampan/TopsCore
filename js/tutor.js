@@ -1001,7 +1001,7 @@ function initTutorLoginGate() {
     _activeTutorId = chosen.id;
     gateEl.classList.add('hidden');
     gateEl.style.display = 'none';
-    if (typeof updateTutorCard === 'function') updateTutorCard(chosen);
+    if (typeof updateTutorProfileCard === 'function') updateTutorProfileCard();
     showTutorToast(`Welcome, ${chosen.nickname || chosen.full_name}!`, 'check-circle', 'success', 2000);
   };
 
@@ -1966,7 +1966,7 @@ async function loadMasterData(force = false) {
       _sb.from('classes').select('id, name, code, level_id, program_id, class_levels(level_id, levels(id, name, level_number))').order('name'),
       _sb.from('batches').select('id, name, enrollment_date, program_id, current_level_id, is_active, programs(id, name, code)').order('name'),
       _sb.from('tests').select('id, title, shell_code, class_id, working_duration_minutes, test_type').order('title'),
-      _sb.from('tutor_profiles').select('id, full_name, gender, birth_date, address, specialty, photo_url, is_active').eq('is_active', true),
+      _sb.from('tutor_profiles').select('id, full_name, gender, birth_date, address, specialty, is_active').eq('is_active', true),
       _sb.from('site_settings').select('key, value').in('key', ['deck_faculty_registry', 'deck_class_schedule_map', 'deck_class_tutor_map', 'deck_rooms_directory']),
       _sb.from('students').select('id, name, nickname, level_id, batch_id, is_active, program_status').eq('is_active', true).is('deleted_at', null).order('name'),
       preloadViolationsFromCloud(force)
@@ -2089,13 +2089,7 @@ async function loadMasterData(force = false) {
           }
         }
       });
-      if (typeof updateTutorCard === 'function') {
-        const curId = _activeTutorId || _currentTutor?.id;
-        const activeObj = curId
-          ? ([...(FACULTY_REGISTRY.CEC || []), ...(FACULTY_REGISTRY.TOP || [])].find(t => t.id === curId) || null)
-          : null;
-        updateTutorCard(activeObj || 'VOCABULARY');
-      }
+      if (typeof updateTutorProfileCard === 'function') updateTutorProfileCard();
     }
 
     await preloadStudentsAllLevels(studentsData || null);
