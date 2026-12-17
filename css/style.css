@@ -208,6 +208,26 @@
 .bg-warning { background-color: var(--grade-c) !important; color: #000000 !important; }
 .bg-success { background-color: var(--grade-a) !important; }
 
+/* Light Mode Typography Weight Hierarchy: Colored Text (A-E) = Bold (700) | Grade & Predicate = Extra Bold (800) */
+html[data-theme="light"] .text-fail,
+html[data-theme="light"] .color-fail,
+html[data-theme="light"] .text-warning,
+html[data-theme="light"] .color-enough,
+html[data-theme="light"] .color-warning,
+html[data-theme="light"] .text-success,
+html[data-theme="light"] .color-good,
+html[data-theme="light"] .color-success {
+  font-weight: 700 !important;
+}
+
+html[data-theme="light"] .grade-badge,
+html[data-theme="light"] .result-grade-badge,
+html[data-theme="light"] .result-predicate,
+html[data-theme="light"] .grade-pill,
+html[data-theme="light"] [data-grade]:not([data-grade="NEW"]) {
+  font-weight: 800 !important;
+}
+
 /* ============================================================
    RESET & BASE
    ============================================================ */

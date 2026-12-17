@@ -2708,7 +2708,7 @@ body.dashboard-page .att-matrix-box.live .att-box-m-num {
   color: #ffffff !important;
 }
 body.dashboard-page .att-matrix-box.live .att-box-val {
-  color: #00c000ff !important;
+  color: var(--grade-a) !important;
   font-size: 12px !important;
   letter-spacing: 0.5px !important;
 }
@@ -4454,17 +4454,17 @@ body.dashboard-page .completed-summary-val {
 .gender-wide-btn.active,
 .gender-wide-btn[aria-pressed="true"],
 .gender-wide-btn.selected {
-  background: rgba(149, 255, 0, 0.14) !important;
-  border-color: #95ff00 !important;
-  box-shadow: 255, 0, 0.28) !important;
+  background: rgba(var(--grade-b-rgb), 0.14) !important;
+  border-color: var(--grade-b) !important;
+  box-shadow: 0 0 0 1px rgba(var(--grade-b-rgb), 0.28) !important;
 }
 
 #opt-gender-male.active,
 #opt-gender-male[aria-pressed="true"],
 #opt-gender-male.selected {
-  background: rgba(149, 255, 0, 0.14) !important;
-  border-color: #95ff00 !important;
-  box-shadow: 255, 0, 0.28) !important;
+  background: rgba(var(--grade-b-rgb), 0.14) !important;
+  border-color: var(--grade-b) !important;
+  box-shadow: 0 0 0 1px rgba(var(--grade-b-rgb), 0.28) !important;
 }
 
 #opt-gender-female.active,
@@ -6971,6 +6971,28 @@ html[data-theme="light"] body.dashboard-page .leaderboard-grade-chip[data-grade=
 html[data-theme="light"] body.dashboard-page .leaderboard-grade-chip[data-grade="D"] { background: #e35e11 !important; color: #ffffff !important; }
 html[data-theme="light"] body.dashboard-page .leaderboard-grade-chip[data-grade="E"],
 html[data-theme="light"] body.dashboard-page .leaderboard-grade-chip[data-grade="F"] { background: #dc2626 !important; color: #ffffff !important; }
+
+/* Light Mode Weight Hierarchy: Colored A-E Text = Bold (700) | Grade & Predicate = Extra Bold (800) */
+html[data-theme="light"] body.dashboard-page .standings-pts,
+html[data-theme="light"] body.dashboard-page .standings-row .student-nickname-hl,
+html[data-theme="light"] body.dashboard-page .leaderboard-student-name.is-current-user,
+html[data-theme="light"] body.dashboard-page .completed-score,
+html[data-theme="light"] body.dashboard-page .completed-status,
+html[data-theme="light"] body.dashboard-page [style*="var(--grade-ink-"],
+html[data-theme="light"] body.dashboard-page [style*="var(--grade-"] {
+  font-weight: 700 !important;
+}
+
+html[data-theme="light"] body.dashboard-page .leaderboard-grade-chip:not([data-grade="NEW"]),
+html[data-theme="light"] body.dashboard-page .class-grade-chip,
+html[data-theme="light"] body.dashboard-page .classes-bar-grade,
+html[data-theme="light"] body.dashboard-page .classes-bar-predicate,
+html[data-theme="light"] body.dashboard-page #dashboard-achievement-text,
+html[data-theme="light"] body.dashboard-page .grade-chip,
+html[data-theme="light"] body.dashboard-page .grade-badge,
+html[data-theme="light"] body.dashboard-page .task-mini-grade:not(.is-empty) {
+  font-weight: 800 !important;
+}
 
 /* Dark Mode Cutout Badge/Strip/CTA Text (#000000 for CEC Dark | #131C31 for TOP Dark) */
 html[data-institution="CEC"]:not([data-theme="light"]) body.dashboard-page .leaderboard-grade-chip:not([data-grade="NEW"]),

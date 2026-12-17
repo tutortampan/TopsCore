@@ -581,6 +581,19 @@ body.blade-discipline-active #tutor-top-header {
   border-bottom: 3px solid var(--primary-tactical, #38bdf8) !important;
 }
 
+.universal-level-bar .btn-segment.level-card.prog-evn.active,
+.universal-level-bar .btn-segment.level-card.prog-shr.active,
+.universal-level-bar .btn-segment.level-card.prog-tmt.active {
+  opacity: 1 !important;
+  color: var(--primary-tactical, #38bdf8) !important;
+  border-bottom: 3px solid var(--primary-tactical, #38bdf8) !important;
+}
+
+#top-program-bar .lvl-card-num {
+  font-size: 12px !important;
+  letter-spacing: 0.04em !important;
+}
+
 .universal-level-bar.hidden,
 body.in-arena-session .universal-level-bar {
   display: none !important;
@@ -4970,8 +4983,8 @@ body.theme-light .badge-status-pill.badge-clear {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  border-left: 4px solid #ff8000;
-  background: linear-gradient(90deg, rgba(255, 128, 0, 0.38) 0%, rgba(255, 128, 0, 0.12) 55%, rgba(15, 23, 42, 0.95) 100%);
+  border-left: 4px solid var(--grade-d);
+  background: linear-gradient(90deg, rgba(var(--grade-d-rgb), 0.32) 0%, rgba(var(--grade-d-rgb), 0.12) 55%, rgba(15, 23, 42, 0.95) 100%);
 }
 .theme-test-card-frame .title-left-group {
   display: flex;
@@ -4984,8 +4997,8 @@ body.theme-light .badge-status-pill.badge-clear {
   width: 20px;
   height: 20px;
   border-radius: 6px;
-  background: rgba(255, 128, 0, 0.2);
-  color: #ff8000;
+  background: rgba(var(--grade-d-rgb), 0.2);
+  color: var(--grade-d);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -5027,15 +5040,15 @@ body.theme-light .badge-status-pill.badge-clear {
 }
 .btn-wireframe-normal:hover,
 .btn-wireframe-normal:active {
-  background: rgba(0, 192, 0, 0.18);
-  border-color: #00c000;
-  color: #00c000;
+  background: rgba(var(--grade-a-rgb), 0.18);
+  border-color: var(--grade-a);
+  color: var(--grade-a);
 }
 .btn-wireframe-remidi:hover:not(:disabled),
 .btn-wireframe-remidi:active:not(:disabled) {
-  background: rgba(255, 255, 0, 0.16);
-  border-color: #ffff00;
-  color: #ffff00;
+  background: rgba(var(--grade-c-rgb), 0.16);
+  border-color: var(--grade-c);
+  color: var(--grade-c);
 }
 .btn-wireframe-remidi.btn-dimmed {
   background: rgba(255, 255, 255, 0.03);
@@ -5052,9 +5065,9 @@ body.theme-light .badge-status-pill.badge-clear {
 }
 .btn-wireframe-close:hover,
 .btn-wireframe-close:active {
-  background: rgba(255, 0, 0, 0.18);
-  border-color: #ff0000;
-  color: #ff0000;
+  background: rgba(var(--grade-e-rgb), 0.18);
+  border-color: var(--grade-e);
+  color: var(--grade-e);
 }
 .exam-cbt-card {
   background: rgba(15, 23, 42, 0.85);
@@ -5821,5 +5834,16 @@ body[data-institution="TOP"].theme-light .topscore-locked-banner {
 [data-institution="CEC"][data-theme="light"] .tutor-pin-key-btn.tutor-pin-key-action {
   background: #e2e8f0;
   color: #334155;
+}
+
+/* Light Mode Weight Hierarchy: Colored A-E Text = Bold (700) | Grade & Predicate = Extra Bold (800) */
+html[data-theme="light"] body.tutor-page [style*="var(--grade-"],
+html[data-theme="light"] body.tutor-page .tutor-score-val {
+  font-weight: 700 !important;
+}
+html[data-theme="light"] body.tutor-page .grade-badge,
+html[data-theme="light"] body.tutor-page .tutor-grade-badge,
+html[data-theme="light"] body.tutor-page [data-grade]:not([data-grade="NEW"]) {
+  font-weight: 800 !important;
 }
 

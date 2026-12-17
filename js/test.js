@@ -1006,7 +1006,7 @@ import { formatTestDisplay, isExam, validateDescriptionSentence, getVocabDefault
 
         // Module Redirect: If this is a Dialogue test, redirect to live dialogue room
         if (testData?.answer_type === 'dialogue' || testData?.module === 'dialogue' || testData?.module_type === 'CONVERSATIONAL' || testData?.test_type === 'conversation' || testData?.payload?.is_conversation) {
-          window.location.replace(`dialogue-chamber.html?test_id=${encodeURIComponent(testId)}&attempt_id=${encodeURIComponent(attemptData?.id || '')}`);
+          window.location.replace(`dialogue.html?test_id=${encodeURIComponent(testId)}&attempt_id=${encodeURIComponent(attemptData?.id || '')}`);
           return;
         }
 
@@ -3677,7 +3677,7 @@ import { formatTestDisplay, isExam, validateDescriptionSentence, getVocabDefault
             'HERE WE GO!',
             `<div style="display:flex; flex-direction:column; gap:4px;"><div>${phaseRows.length} Questions</div><div>${formatPhaseDuration(phaseTotalSec)}</div></div>`,
             'Start 100 Questions →',
-            '#FF8C00',
+            'var(--grade-d, #f47c2d)',
             armPhaseTimer
           );
         } else if (activePhase === 'bonus' && !window._seenPhaseSplashes.has('bonus')) {
@@ -3686,7 +3686,7 @@ import { formatTestDisplay, isExam, validateDescriptionSentence, getVocabDefault
             'BONUS ROUNDS!',
             `<div style="display:flex; flex-direction:column; gap:4px;"><div>${phaseRows.length} Bonus Questions (Excluded from Score)</div><div>${formatPhaseDuration(phaseTotalSec)}</div></div>`,
             'Start Bonus Round →',
-            '#95ff00',
+            'var(--grade-b, #6ce615)',
             armPhaseTimer
           );
         } else {
@@ -4428,7 +4428,7 @@ import { formatTestDisplay, isExam, validateDescriptionSentence, getVocabDefault
           validatorCard.style.background = 'rgba(0, 192, 0, 0.15)';
           validatorCard.style.border = '1px solid var(--grade-a)';
           validatorCard.style.color = '#f8fafc';
-          validatorCard.innerHTML = `<span style="font-weight:800; color:var(--grade-a);">${getSvgIcon('check-circle', 13)} Perfect:</span> ${valRes.adjectives.map(a => `<span style="color:#95ff00;font-weight:700;">${a.word}</span> <span style="color:#94a3b8;">(${a.category})</span>`).join(' → ')}`;
+          validatorCard.innerHTML = `<span style="font-weight:800; color:var(--grade-a);">${getSvgIcon('check-circle', 13)} Perfect:</span> ${valRes.adjectives.map(a => `<span style="color:var(--grade-b);font-weight:700;">${a.word}</span> <span style="color:#94a3b8;">(${a.category})</span>`).join(' → ')}`;
           if (!hasTriggeredSuccess && !isInitial) {
             hasTriggeredSuccess = true;
             playSuccessChime();
@@ -5141,6 +5141,19 @@ import { formatTestDisplay, isExam, validateDescriptionSentence, getVocabDefault
           setSpeakButtonState(true);
           androidAudioStartMs = Date.now();
           renderRecordingWave(0);
+          const formatMonoProgressLabel = (sec) => {
+            const mm = String(Math.floor(sec / 60)).padStart(2, '0');
+            const ss = String(sec % 60).padStart(2, '0');
+            if (sec >= MONO_MIN_SEC) return `Stop · ${mm}:${ss} ✓`;
+            const minMm = String(Math.floor(MONO_MIN_SEC / 60)).padStart(2, '0');
+            const minSs = String(MONO_MIN_SEC % 60).padStart(2, '0');
+            return `Stop · ${mm}:${ss} / ${minMm}:${minSs}`;
+          };
+          const updateSpeakBtnDuration = (sec) => {
+            const sp = speakBtn.querySelector('span');
+            if (sp) sp.textContent = formatMonoProgressLabel(sec);
+          };
+          updateSpeakBtnDuration(0);
           const rowBadge = document.getElementById(`mono-row-status-${row.id}`);
           if (rowBadge) {
             rowBadge.innerHTML = `<span style="display:inline-block; font-size:12px; font-weight:800; padding:2px 5px; border-radius:999px; background:#fee2e2; color:#dc2626; border:1px solid #fca5a5;">00:00</span>`;
@@ -5151,6 +5164,7 @@ import { formatTestDisplay, isExam, validateDescriptionSentence, getVocabDefault
             const sec = Math.floor((Date.now() - androidAudioStartMs) / 1000);
             const mm = String(Math.floor(sec / 60)).padStart(2, '0');
             const ss = String(sec % 60).padStart(2, '0');
+            updateSpeakBtnDuration(sec);
             const rb = document.getElementById(`mono-row-status-${row.id}`);
             if (rb) rb.innerHTML = `<span style="display:inline-block; font-size:12px; font-weight:800; padding:2px 5px; border-radius:999px; background:#fee2e2; color:#dc2626; border:1px solid #fca5a5;">${mm}:${ss}</span>`;
             const p = document.getElementById(`mono-live-words-${row.id}`);

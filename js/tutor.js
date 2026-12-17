@@ -847,6 +847,15 @@ function initTenantContext() {
     }
   }
   applyInstitutionTheme(_currentTenant, null, 'tutor');
+  const cecBox = document.getElementById('box-level-selector');
+  const topBox = document.getElementById('box-top-program-selector');
+  if (_currentTenant === 'TOP') {
+    cecBox?.classList.add('hidden');
+    topBox?.classList.remove('hidden');
+  } else {
+    cecBox?.classList.remove('hidden');
+    topBox?.classList.add('hidden');
+  }
 }
 
 function initTutorLoginGate() {
@@ -3027,7 +3036,7 @@ function transitionToLiveActiveArena() {
 
   if (modeBadge) {
     modeBadge.textContent = _activeSession.session_type;
-    modeBadge.style.color = isExam ? '#ff2d87' : '#95ff00';
+    modeBadge.style.color = isExam ? '#ff2d87' : 'var(--grade-b)';
   }
 
   if (badgePill) {
@@ -3487,11 +3496,11 @@ const STORYTELLING_RUBRIC_DATA = {
   W1: {
     focus: 'Sentence Formation & Basic Grammar',
     indicators: [
-      { score: 1, predicate: 'LESS', grade: 'E', color: '#ff0000', text: 'Belum bisa menyusun kalimat dengan benar dan masih banyak kesalahan.' },
-      { score: 2, predicate: 'ENOUGH', grade: 'D', color: '#FF8000', text: 'Bisa membuat kalimat sederhana, tetapi masih ada beberapa kesalahan.' },
-      { score: 3, predicate: 'GOOD', grade: 'C', color: '#FFFF00', text: 'Bisa membuat beberapa kalimat dengan cukup benar, hanya sedikit kesalahan.' },
-      { score: 4, predicate: 'VERY GOOD', grade: 'B', color: '#70e000', text: 'Bisa menyusun kalimat dengan benar dan runtut.' },
-      { score: 5, predicate: 'EXCELLENT', grade: '★', color: '#00c000', text: 'Bisa menyusun kalimat dengan sangat baik, rapi, dan hampir tidak ada kesalahan.' }
+      { score: 1, predicate: 'LESS', grade: 'E', color: 'var(--grade-e)', text: 'Belum bisa menyusun kalimat dengan benar dan masih banyak kesalahan.' },
+      { score: 2, predicate: 'ENOUGH', grade: 'D', color: 'var(--grade-d)', text: 'Bisa membuat kalimat sederhana, tetapi masih ada beberapa kesalahan.' },
+      { score: 3, predicate: 'GOOD', grade: 'C', color: 'var(--grade-c)', text: 'Bisa membuat beberapa kalimat dengan cukup benar, hanya sedikit kesalahan.' },
+      { score: 4, predicate: 'VERY GOOD', grade: 'B', color: 'var(--grade-b)', text: 'Bisa menyusun kalimat dengan benar dan runtut.' },
+      { score: 5, predicate: 'EXCELLENT', grade: '★', color: 'var(--grade-a)', text: 'Bisa menyusun kalimat dengan sangat baik, rapi, dan hampir tidak ada kesalahan.' }
     ]
   },
   W2: {

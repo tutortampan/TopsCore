@@ -632,7 +632,7 @@ setTimeout(purgeExternalBadges, 2000);
 
                   ${valRes.valid ? `
                     <div style="background:rgba(0, 192, 0, 0.12); border:1px solid var(--grade-a); border-radius:6px; padding:4px 6px; font-size:12px; color:#f8fafc; margin-top:2px; line-height:1.3;">
-                      <span style="font-weight:800; color:var(--grade-a); display:inline-flex; align-items:center; gap:4px;">${getSvgIcon('check-circle', 14)} Royal Order:</span> ${valRes.adjectives.map(adj => `<span style="color:#95ff00; font-weight:700;">${escapeHtml(adj.word)}</span> <span style="color:#94a3b8; font-size:12px;">(${escapeHtml(adj.category)})</span>`).join(' <span style="color:#64748b;">→</span> ')}
+                      <span style="font-weight:800; color:var(--grade-a); display:inline-flex; align-items:center; gap:4px;">${getSvgIcon('check-circle', 14)} Royal Order:</span> ${valRes.adjectives.map(adj => `<span style="color:var(--grade-b); font-weight:700;">${escapeHtml(adj.word)}</span> <span style="color:#94a3b8; font-size:12px;">(${escapeHtml(adj.category)})</span>`).join(' <span style="color:#64748b;">→</span> ')}
                     </div>
                   ` : studentAns ? `
                     <div style="background:rgba(255, 140, 0, 0.1); border:1px solid var(--grade-d, #ff8c00); border-radius:6px; padding:4px 6px; font-size:12px; color:#fed7aa; margin-top:2px; line-height:1.3;">

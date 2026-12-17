@@ -935,17 +935,17 @@ if (typeof window !== 'undefined') {
           <div style="width:100%;max-width:400px;background:var(--admin-bg-card,#0f172a);border:1.5px solid rgba(56,189,248,0.45);border-radius:12px;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,0.65);display:flex;flex-direction:column;">
             <div style="height:50px;padding:0 10px;background:var(--admin-header-bg,#111827);border-bottom:1px solid rgba(148,163,184,0.18);display:flex;align-items:center;justify-content:space-between;gap:10px;">
               <span style="font-size:14px;font-weight:800;color:#f8fafc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Choose Nickname — ${escapeHtml(fullName)}</span>
-              <button type="button" id="anp-close" style="width:30px;height:30px;border-radius:6px;border:1px solid rgba(148,163,184,0.28);background:transparent;color:#94a3b8;font-size:16px;font-weight:700;cursor:pointer;">&times;</button>
+              <button type="button" id="anp-close" style="width:30px;height:30px;border-radius:6px;border:1px solid rgba(148,163,184,0.28);background:transparent;color:#cbd5e1;font-size:16px;font-weight:700;cursor:pointer;">&times;</button>
             </div>
             <div style="padding:10px;display:flex;flex-wrap:wrap;gap:10px;justify-content:center;">
               ${candidates.map(c => {
                 const isActive = c.word.toLowerCase() === currentNick.toLowerCase();
-                return `<button type="button" class="anp-chip" data-word="${escapeHtml(c.word)}" style="height:40px;padding:0 10px;border-radius:8px;border:1.5px solid ${isActive ? '#38bdf8' : 'rgba(148,163,184,0.28)'};background:${isActive ? 'rgba(56,189,248,0.2)' : 'rgba(255,255,255,0.04)'};color:${isActive ? '#38bdf8' : '#f8fafc'};font-size:14px;font-weight:700;cursor:pointer;">${escapeHtml(c.word)}</button>`;
+                return `<button type="button" class="anp-chip" data-word="${escapeHtml(c.word)}" style="height:40px;padding:0 10px;border-radius:8px;border:1.5px solid ${isActive ? 'var(--cyan-adaptive, #38bdf8)' : 'var(--admin-border-subtle, rgba(148,163,184,0.35))'};background:${isActive ? 'rgba(56,189,248,0.18)' : 'var(--admin-surface-subtle, rgba(255,255,255,0.06))'};color:${isActive ? 'var(--cyan-adaptive, #38bdf8)' : 'var(--admin-text-main, #f8fafc)'};font-size:14px;font-weight:700;cursor:pointer;">${escapeHtml(c.word)}</button>`;
               }).join('')}
             </div>
             <div style="height:50px;padding:0 10px;background:var(--admin-header-bg,#111827);border-top:1px solid rgba(148,163,184,0.18);display:flex;align-items:center;justify-content:space-between;gap:10px;">
-              <button type="button" id="anp-clear" style="height:30px;padding:0 10px;border-radius:6px;border:1px solid rgba(248,113,113,0.4);background:rgba(239,68,68,0.12);color:#f87171;font-size:12px;font-weight:700;cursor:pointer;">Clear Nickname</button>
-              <button type="button" id="anp-cancel" style="height:30px;padding:0 10px;border-radius:6px;border:1px solid rgba(148,163,184,0.3);background:transparent;color:#cbd5e1;font-size:12px;font-weight:700;cursor:pointer;">Cancel</button>
+              <button type="button" id="anp-clear" style="height:30px;padding:0 10px;border-radius:6px;border:1px solid rgba(239,68,68,0.45);background:rgba(239,68,68,0.15);color:#ef4444;font-size:12px;font-weight:700;cursor:pointer;">Clear Nickname</button>
+              <button type="button" id="anp-cancel" style="height:30px;padding:0 10px;border-radius:6px;border:1px solid rgba(148,163,184,0.35);background:transparent;color:#f8fafc;font-size:12px;font-weight:700;cursor:pointer;">CLOSE</button>
             </div>
           </div>
         `;
@@ -5504,7 +5504,7 @@ if (typeof window !== 'undefined') {
                 const rawSuperTCodes = taskAsms.map(a => String(a.payload?.topic_code || a.shell_code?.split('-')[2] || ''));
                 const superTCodesCount = new Set(rawSuperTCodes.filter(Boolean)).size || taskAsms.length;
                 const themeColSpan = isStorytellingClass
-                  ? (superTCodesCount + 3)
+                  ? (superTCodesCount + 2)
                   : (themeHasExamPhrases ? 4 : (isVocab ? 2 : 3));
                 dynamicSuperHeaders.push({
                   label: `THEME ${tc}${tName}`,

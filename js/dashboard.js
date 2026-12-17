@@ -153,7 +153,7 @@ import {
         const classId = test.class_id || '';
         const title = encodeURIComponent(test.title || 'Live Dialogue');
         const roomCode = activeSession?.dialogue_room_code ? `&room=${encodeURIComponent(activeSession.dialogue_room_code)}` : '';
-        return `dialogue-chamber.html?test_id=${testId}&class_id=${classId}&title=${title}${roomCode}`;
+        return `dialogue.html?test_id=${testId}&class_id=${classId}&title=${title}${roomCode}`;
       }
       return `test.html?id=${testId}`;
     }
@@ -5311,7 +5311,7 @@ import {
                     <strong style="color:#ffffff;">${entry.words} Words</strong>
                     <span style="color:#64748b;margin-left:4px;">(${entry.label})</span>
                   </div>
-                  <div style="font-weight:700;color:${isPaidAll ? '#00c000ff' : '#ff0000'};">
+                  <div style="font-weight:700;color:${isPaidAll ? 'var(--grade-a)' : 'var(--grade-e)'};">
                     Rp ${Number(entry.fineAmount || 0).toLocaleString('id-ID')} ${isPaidAll ? '(Paid)' : '(Unpaid)'}
                   </div>
                 </div>
@@ -5321,7 +5321,7 @@ import {
             historyEl.innerHTML = histHtml;
           } else {
             historyEl.innerHTML = `
-              <div style="display:flex;align-items:center;gap:8px;padding:4px 0;color:#00c000ff;font-weight:600;">
+              <div style="display:flex;align-items:center;gap:8px;padding:4px 0;color:var(--grade-a);font-weight:600;">
                 <span>✓</span> Clean English Area Record
               </div>
               <div style="font-size: 12px;color:#64748b;">

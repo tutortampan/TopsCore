@@ -183,14 +183,14 @@ body.admin-body[data-theme="light"] {
   --grade-a: #15803d;
   --grade-a-rgb: 21, 128, 61;
 
-  --grade-b: #55a30e;
-  --grade-b-rgb: 85, 163, 14;
+  --grade-b: #55b00d;
+  --grade-b-rgb: 85, 176, 13;
 
-  --grade-c: #ca8a04;
-  --grade-c-rgb: 202, 138, 4;
+  --grade-c: #e5a900;
+  --grade-c-rgb: 229, 169, 0;
 
-  --grade-d: #d65412;
-  --grade-d-rgb: 214, 84, 18;
+  --grade-d: #e35e11;
+  --grade-d-rgb: 227, 94, 17;
 
   --grade-e: #dc2626;
   --grade-e-rgb: 220, 38, 38;
@@ -1004,20 +1004,24 @@ body.admin-body[data-theme="light"] .badge-level-3 {
   border-color: rgba(126, 34, 206, 0.3) !important;
 }
 
-/* B. Neon Text & Pale Color Contrast Recalibration in Light Mode */
+/* B. Grade & Score Font Color Alignment in Light Mode (100% Theme SSOT) */
 body.admin-body[data-theme="light"] td [style*="#FFFF00" i],
 body.admin-body[data-theme="light"] td[style*="#FFFF00" i],
 body.admin-body[data-theme="light"] td [style*="#ffff00" i],
 body.admin-body[data-theme="light"] td[style*="#ffff00" i],
+body.admin-body[data-theme="light"] td [style*="#facc15" i],
+body.admin-body[data-theme="light"] td[style*="#facc15" i],
 body.admin-body[data-theme="light"] td [style*="rgb(255, 255, 0)" i],
 body.admin-body[data-theme="light"] td[style*="rgb(255, 255, 0)" i],
 body.admin-body[data-theme="light"] .card [style*="#FFFF00" i]:not(thead *):not(tfoot *),
 body.admin-body[data-theme="light"] .card [style*="#ffff00" i]:not(thead *):not(tfoot *),
+body.admin-body[data-theme="light"] .card [style*="#facc15" i]:not(thead *):not(tfoot *),
 body.admin-body[data-theme="light"] .modal-box .modal-body [style*="#FFFF00" i],
 body.admin-body[data-theme="light"] .modal-box .modal-body [style*="#ffff00" i],
+body.admin-body[data-theme="light"] .modal-box .modal-body [style*="#facc15" i],
 body.admin-body[data-theme="light"] .bp-setting-badge[style*="#FFFF00" i],
 body.admin-body[data-theme="light"] .bp-setting-badge[style*="#ffff00" i] {
-  color: var(--grade-c, #ca8a04) !important;
+  color: var(--grade-c, #e5a900) !important;
 }
 
 body.admin-body[data-theme="light"] td [style*="#95ff00" i],
@@ -1026,6 +1030,8 @@ body.admin-body[data-theme="light"] td [style*="#95FF00" i],
 body.admin-body[data-theme="light"] td[style*="#95FF00" i],
 body.admin-body[data-theme="light"] td [style*="#70e000" i],
 body.admin-body[data-theme="light"] td[style*="#70e000" i],
+body.admin-body[data-theme="light"] td [style*="#6ce615" i],
+body.admin-body[data-theme="light"] td[style*="#6ce615" i],
 body.admin-body[data-theme="light"] td [style*="rgb(149, 255, 0)" i],
 body.admin-body[data-theme="light"] td[style*="rgb(149, 255, 0)" i],
 body.admin-body[data-theme="light"] td [style*="rgb(112, 224, 0)" i],
@@ -1033,10 +1039,12 @@ body.admin-body[data-theme="light"] td[style*="rgb(112, 224, 0)" i],
 body.admin-body[data-theme="light"] .card [style*="#95ff00" i]:not(thead *):not(tfoot *),
 body.admin-body[data-theme="light"] .card [style*="#95FF00" i]:not(thead *):not(tfoot *),
 body.admin-body[data-theme="light"] .card [style*="#70e000" i]:not(thead *):not(tfoot *),
+body.admin-body[data-theme="light"] .card [style*="#6ce615" i]:not(thead *):not(tfoot *),
 body.admin-body[data-theme="light"] .modal-box .modal-body [style*="#95ff00" i],
 body.admin-body[data-theme="light"] .modal-box .modal-body [style*="#95FF00" i],
-body.admin-body[data-theme="light"] .modal-box .modal-body [style*="#70e000" i] {
-  color: var(--grade-b, #55a30e) !important;
+body.admin-body[data-theme="light"] .modal-box .modal-body [style*="#70e000" i],
+body.admin-body[data-theme="light"] .modal-box .modal-body [style*="#6ce615" i] {
+  color: var(--grade-b, #55b00d) !important;
 }
 
 body.admin-body[data-theme="light"] td [style*="var(--grade-star, #a855f7)" i],
@@ -1051,11 +1059,14 @@ body.admin-body[data-theme="light"] td [style*="#00c000" i],
 body.admin-body[data-theme="light"] td[style*="#00c000" i],
 body.admin-body[data-theme="light"] td [style*="#00C000" i],
 body.admin-body[data-theme="light"] td[style*="#00C000" i],
+body.admin-body[data-theme="light"] td [style*="#22c55e" i],
+body.admin-body[data-theme="light"] td[style*="#22c55e" i],
 body.admin-body[data-theme="light"] td [style*="rgb(0, 192, 0)" i],
 body.admin-body[data-theme="light"] td[style*="rgb(0, 192, 0)" i],
 body.admin-body[data-theme="light"] .card [style*="#00c000" i]:not(thead *):not(tfoot *),
-body.admin-body[data-theme="light"] .card [style*="#00C000" i]:not(thead *):not(tfoot *) {
-  color: var(--grade-a, #00c000) !important;
+body.admin-body[data-theme="light"] .card [style*="#00C000" i]:not(thead *):not(tfoot *),
+body.admin-body[data-theme="light"] .card [style*="#22c55e" i]:not(thead *):not(tfoot *) {
+  color: var(--grade-a, #15803d) !important;
 }
 
 body.admin-body[data-theme="light"] td [style*="#ff8c00" i],
@@ -1064,25 +1075,31 @@ body.admin-body[data-theme="light"] td [style*="#FF8C00" i],
 body.admin-body[data-theme="light"] td[style*="#FF8C00" i],
 body.admin-body[data-theme="light"] td [style*="#ff8000" i],
 body.admin-body[data-theme="light"] td[style*="#ff8000" i],
+body.admin-body[data-theme="light"] td [style*="#f47c2d" i],
+body.admin-body[data-theme="light"] td[style*="#f47c2d" i],
 body.admin-body[data-theme="light"] td [style*="rgb(255, 140, 0)" i],
 body.admin-body[data-theme="light"] td[style*="rgb(255, 140, 0)" i],
 body.admin-body[data-theme="light"] td [style*="rgb(255, 128, 0)" i],
 body.admin-body[data-theme="light"] td[style*="rgb(255, 128, 0)" i],
 body.admin-body[data-theme="light"] .card [style*="#ff8c00" i]:not(thead *):not(tfoot *),
 body.admin-body[data-theme="light"] .card [style*="#FF8C00" i]:not(thead *):not(tfoot *),
-body.admin-body[data-theme="light"] .card [style*="#ff8000" i]:not(thead *):not(tfoot *) {
-  color: var(--grade-d, #d65412) !important;
+body.admin-body[data-theme="light"] .card [style*="#ff8000" i]:not(thead *):not(tfoot *),
+body.admin-body[data-theme="light"] .card [style*="#f47c2d" i]:not(thead *):not(tfoot *) {
+  color: var(--grade-d, #e35e11) !important;
 }
 
 body.admin-body[data-theme="light"] td [style*="#ff0000" i],
 body.admin-body[data-theme="light"] td[style*="#ff0000" i],
 body.admin-body[data-theme="light"] td [style*="#FF0000" i],
 body.admin-body[data-theme="light"] td[style*="#FF0000" i],
+body.admin-body[data-theme="light"] td [style*="#ef4444" i],
+body.admin-body[data-theme="light"] td[style*="#ef4444" i],
 body.admin-body[data-theme="light"] td [style*="rgb(255, 0, 0)" i],
 body.admin-body[data-theme="light"] td[style*="rgb(255, 0, 0)" i],
 body.admin-body[data-theme="light"] .card [style*="#ff0000" i]:not(thead *):not(tfoot *),
-body.admin-body[data-theme="light"] .card [style*="#FF0000" i]:not(thead *):not(tfoot *) {
-  color: var(--grade-e, #ff0000) !important;
+body.admin-body[data-theme="light"] .card [style*="#FF0000" i]:not(thead *):not(tfoot *),
+body.admin-body[data-theme="light"] .card [style*="#ef4444" i]:not(thead *):not(tfoot *) {
+  color: var(--grade-e, #dc2626) !important;
 }
 
 /* Adaptive Cyan-to-Navy in Light Mode (White/Slate surfaces -> #131C31; Dark Chrome/Headers stay #38BDF8) */
@@ -1100,72 +1117,39 @@ body.admin-body[data-theme="light"] .modal-box .modal-body [style*="#38bdf8" i]:
   color: var(--cyan-adaptive, #0369a1) !important;
 }
 
-/* Excel-Style Soft Cell Tinting for Grade & Score Columns Across ALL Tables in Light Mode (Option 1) */
-body.admin-body[data-theme="light"] table tbody td[style*="var(--grade-e" i]:not(:has(input)):not(:has(select)),
-body.admin-body[data-theme="light"] table tbody td[style*="var(--clr-danger" i]:not(:has(input)):not(:has(select)),
-body.admin-body[data-theme="light"] table tbody td[style*="#ff0000" i]:not(:has(input)):not(:has(select)),
-body.admin-body[data-theme="light"] table tbody td[style*="rgb(255, 0, 0)" i]:not(:has(input)):not(:has(select)),
-body.admin-body[data-theme="light"] table tbody td.text-fail:not(:has(input)):not(:has(select)),
-body.admin-body[data-theme="light"] table tbody td:has([style*="var(--grade-e" i]):not(:has(input)):not(:has(select)),
-body.admin-body[data-theme="light"] table tbody td:has([style*="var(--clr-danger" i]):not(:has(input)):not(:has(select)),
-body.admin-body[data-theme="light"] table tbody td:has([style*="#ff0000" i]):not(:has(input)):not(:has(select)),
-body.admin-body[data-theme="light"] table tbody td:has([style*="rgb(255, 0, 0)" i]):not(:has(input)):not(:has(select)),
-body.admin-body[data-theme="light"] table tbody td:has(.text-fail):not(:has(input)):not(:has(select)) {
-  background-color: rgba(var(--grade-e-rgb, 220, 38, 38), 0.08) !important;
+/* Extra Bold (800) for all Grade Letters & Predicates (A, B, C, D, E, F, R, ★) */
+body.admin-body table tbody td .grid-grade-val,
+body.admin-body table tbody td .grid-grade-star,
+body.admin-body[data-theme="light"] .grade-badge,
+body.admin-body[data-theme="light"] .badge-grade,
+body.admin-body[data-theme="light"] .predicate-badge,
+body.admin-body[data-theme="light"] .cert-predicate,
+body.admin-body[data-theme="light"] [data-grade]:not([data-grade="NEW"]) {
+  font-weight: 800 !important;
 }
 
-body.admin-body[data-theme="light"] table tbody td[style*="var(--grade-d" i]:not(:has(input)):not(:has(select)),
-body.admin-body[data-theme="light"] table tbody td[style*="#ff8c00" i]:not(:has(input)):not(:has(select)),
-body.admin-body[data-theme="light"] table tbody td[style*="#ff8000" i]:not(:has(input)):not(:has(select)),
-body.admin-body[data-theme="light"] table tbody td[style*="rgb(255, 140, 0)" i]:not(:has(input)):not(:has(select)),
-body.admin-body[data-theme="light"] table tbody td[style*="rgb(255, 128, 0)" i]:not(:has(input)):not(:has(select)),
-body.admin-body[data-theme="light"] table tbody td:has([style*="var(--grade-d" i]):not(:has(input)):not(:has(select)),
-body.admin-body[data-theme="light"] table tbody td:has([style*="#ff8c00" i]):not(:has(input)):not(:has(select)),
-body.admin-body[data-theme="light"] table tbody td:has([style*="#ff8000" i]):not(:has(input)):not(:has(select)),
-body.admin-body[data-theme="light"] table tbody td:has([style*="rgb(255, 140, 0)" i]):not(:has(input)):not(:has(select)),
-body.admin-body[data-theme="light"] table tbody td:has([style*="rgb(255, 128, 0)" i]):not(:has(input)):not(:has(select)) {
-  background-color: rgba(var(--grade-d-rgb, 214, 84, 18), 0.10) !important;
-}
-
-body.admin-body[data-theme="light"] table tbody td[style*="var(--grade-c" i]:not(:has(input)):not(:has(select)),
-body.admin-body[data-theme="light"] table tbody td[style*="var(--clr-warning" i]:not(:has(input)):not(:has(select)),
-body.admin-body[data-theme="light"] table tbody td[style*="#ffff00" i]:not(:has(input)):not(:has(select)),
-body.admin-body[data-theme="light"] table tbody td[style*="rgb(255, 255, 0)" i]:not(:has(input)):not(:has(select)),
-body.admin-body[data-theme="light"] table tbody td.text-warning:not(:has(input)):not(:has(select)),
-body.admin-body[data-theme="light"] table tbody td:has([style*="var(--grade-c" i]):not(:has(input)):not(:has(select)),
-body.admin-body[data-theme="light"] table tbody td:has([style*="var(--clr-warning" i]):not(:has(input)):not(:has(select)),
-body.admin-body[data-theme="light"] table tbody td:has([style*="#ffff00" i]):not(:has(input)):not(:has(select)),
-body.admin-body[data-theme="light"] table tbody td:has([style*="rgb(255, 255, 0)" i]):not(:has(input)):not(:has(select)),
-body.admin-body[data-theme="light"] table tbody td:has(.text-warning):not(:has(input)):not(:has(select)) {
-  background-color: rgba(var(--grade-c-rgb, 202, 138, 4), 0.12) !important;
-}
-
-body.admin-body[data-theme="light"] table tbody td[style*="var(--grade-b" i]:not(:has(input)):not(:has(select)),
-body.admin-body[data-theme="light"] table tbody td[style*="#95ff00" i]:not(:has(input)):not(:has(select)),
-body.admin-body[data-theme="light"] table tbody td[style*="#70e000" i]:not(:has(input)):not(:has(select)),
-body.admin-body[data-theme="light"] table tbody td[style*="rgb(149, 255, 0)" i]:not(:has(input)):not(:has(select)),
-body.admin-body[data-theme="light"] table tbody td[style*="rgb(112, 224, 0)" i]:not(:has(input)):not(:has(select)),
-body.admin-body[data-theme="light"] table tbody td:has([style*="var(--grade-b" i]):not(:has(input)):not(:has(select)),
-body.admin-body[data-theme="light"] table tbody td:has([style*="#95ff00" i]):not(:has(input)):not(:has(select)),
-body.admin-body[data-theme="light"] table tbody td:has([style*="#70e000" i]):not(:has(input)):not(:has(select)),
-body.admin-body[data-theme="light"] table tbody td:has([style*="rgb(149, 255, 0)" i]):not(:has(input)):not(:has(select)),
-body.admin-body[data-theme="light"] table tbody td:has([style*="rgb(112, 224, 0)" i]):not(:has(input)):not(:has(select)) {
-  background-color: rgba(var(--grade-b-rgb, 85, 163, 14), 0.10) !important;
-}
-
-body.admin-body[data-theme="light"] table tbody td[style*="var(--grade-a" i]:not(:has(input)):not(:has(select)),
-body.admin-body[data-theme="light"] table tbody td[style*="var(--grade-star" i]:not(:has(input)):not(:has(select)),
-body.admin-body[data-theme="light"] table tbody td[style*="var(--clr-success" i]:not(:has(input)):not(:has(select)),
-body.admin-body[data-theme="light"] table tbody td[style*="#00c000" i]:not(:has(input)):not(:has(select)),
-body.admin-body[data-theme="light"] table tbody td[style*="rgb(0, 192, 0)" i]:not(:has(input)):not(:has(select)),
-body.admin-body[data-theme="light"] table tbody td.text-success:not(:has(input)):not(:has(select)),
-body.admin-body[data-theme="light"] table tbody td:has([style*="var(--grade-a" i]):not(:has(input)):not(:has(select)),
-body.admin-body[data-theme="light"] table tbody td:has([style*="var(--grade-star" i]):not(:has(input)):not(:has(select)),
-body.admin-body[data-theme="light"] table tbody td:has([style*="var(--clr-success" i]):not(:has(input)):not(:has(select)),
-body.admin-body[data-theme="light"] table tbody td:has([style*="#00c000" i]):not(:has(input)):not(:has(select)),
-body.admin-body[data-theme="light"] table tbody td:has([style*="rgb(0, 192, 0)" i]):not(:has(input)):not(:has(select)),
-body.admin-body[data-theme="light"] table tbody td:has(.text-success):not(:has(input)):not(:has(select)) {
-  background-color: rgba(var(--grade-a-rgb, 21, 128, 61), 0.09) !important;
+/* Light Mode: All A-E Colored Text (Scores, Points, Rates, Statuses) = Bold (700) */
+body.admin-body[data-theme="light"] td[style*="var(--grade-"],
+body.admin-body[data-theme="light"] td [style*="var(--grade-"]:not(.grid-grade-val):not(.grid-grade-star),
+body.admin-body[data-theme="light"] td[style*="var(--clr-success"],
+body.admin-body[data-theme="light"] td [style*="var(--clr-success"],
+body.admin-body[data-theme="light"] td[style*="var(--clr-warning"],
+body.admin-body[data-theme="light"] td [style*="var(--clr-warning"],
+body.admin-body[data-theme="light"] td[style*="var(--clr-danger"],
+body.admin-body[data-theme="light"] td [style*="var(--clr-danger"],
+body.admin-body[data-theme="light"] td [style*="#FFFF00" i]:not(.grid-grade-val):not(.grid-grade-star),
+body.admin-body[data-theme="light"] td [style*="#facc15" i]:not(.grid-grade-val):not(.grid-grade-star),
+body.admin-body[data-theme="light"] td [style*="#95ff00" i]:not(.grid-grade-val):not(.grid-grade-star),
+body.admin-body[data-theme="light"] td [style*="#70e000" i]:not(.grid-grade-val):not(.grid-grade-star),
+body.admin-body[data-theme="light"] td [style*="#6ce615" i]:not(.grid-grade-val):not(.grid-grade-star),
+body.admin-body[data-theme="light"] td [style*="#00c000" i]:not(.grid-grade-val):not(.grid-grade-star),
+body.admin-body[data-theme="light"] td [style*="#22c55e" i]:not(.grid-grade-val):not(.grid-grade-star),
+body.admin-body[data-theme="light"] td [style*="#ff8c00" i]:not(.grid-grade-val):not(.grid-grade-star),
+body.admin-body[data-theme="light"] td [style*="#ff8000" i]:not(.grid-grade-val):not(.grid-grade-star),
+body.admin-body[data-theme="light"] td [style*="#f47c2d" i]:not(.grid-grade-val):not(.grid-grade-star),
+body.admin-body[data-theme="light"] td [style*="#ff0000" i]:not(.grid-grade-val):not(.grid-grade-star),
+body.admin-body[data-theme="light"] td [style*="#ef4444" i]:not(.grid-grade-val):not(.grid-grade-star) {
+  font-weight: 700 !important;
 }
 
 /* C. Vocabulary Vault (#vocab_vault) Blueprint Matrix in Light Mode */

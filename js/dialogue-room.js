@@ -8,6 +8,7 @@ import { evaluateAndSaveSpeech } from './speech-eval.js';
 import { TOPSCORE_COLORS } from './grading.js';
 import { applyInstitutionTheme } from './app.js?v=20261106_v160';
 import { getSvgIcon } from './svg-icons.js?v=20261114_v487';
+import { syncToSheets } from './sheets-sync.js?v=20261106_v160';
 
 class DialogueRoomApp {
   constructor() {
@@ -458,6 +459,14 @@ class DialogueRoomApp {
     }).join('');
 
     const statusColWidth = spCount * 30;
+    const hdrColors = spCount >= 3
+      ? ['#ef4444', '#facc15', '#22c55e']
+      : ['#95ff00', '#ff8c00'];
+    const speakerSubHdrCells = speakers.map((sp, sIdx) => {
+      const spName = sp?.id === this.student?.id ? 'You' : this._formatCallName(sp, `S${sIdx + 1}`);
+      const initial = (spName === 'You' ? 'Y' : spName.replace(/^(Mr\.|Ms\.)\s*/i, '').trim().charAt(0) || `S${sIdx + 1}`).toUpperCase();
+      return `<th style="text-align:center; font-size:12px; font-weight:800; color:${hdrColors[sIdx % hdrColors.length]} !important; padding:2px;${sIdx < spCount - 1 ? ' border-right:1px solid #334155;' : ''}" title="${esc(spName)}">${esc(initial)}</th>`;
+    }).join('');
     feed.innerHTML = `
       <style>
         @keyframes convRecPulse {
@@ -472,9 +481,12 @@ class DialogueRoomApp {
       <table id="conv-questions-table" style="width:100%; height:100%; border-collapse:collapse; table-layout:fixed; background:#ffffff;">
         <thead>
           <tr style="background:#0f172a !important; border-bottom:1px solid #334155; height:30px; min-height:30px; max-height:30px;">
-            <th style="width:34px; text-align:center; font-size:12px; font-weight:800; color:#ffffff !important; letter-spacing:0.3px; padding:4px 2px; border-right:1px solid #334155;">NO</th>
-            <th style="text-align:left; font-size:12px; font-weight:800; color:#ffffff !important; letter-spacing:0.3px; padding:4px 8px; border-right:1px solid #334155;">QUESTIONS</th>
-            <th colspan="${spCount}" style="width:${statusColWidth}px; text-align:center; font-size:12px; font-weight:800; color:#ffffff !important; letter-spacing:0.3px; padding:4px 4px;">STATUS</th>
+            <th rowspan="2" style="width:34px; text-align:center; font-size:12px; font-weight:800; color:#ffffff !important; letter-spacing:0.3px; padding:4px 2px; border-right:1px solid #334155; vertical-align:middle;">NO</th>
+            <th rowspan="2" style="text-align:left; font-size:12px; font-weight:800; color:#ffffff !important; letter-spacing:0.3px; padding:4px 8px; border-right:1px solid #334155; vertical-align:middle;">QUESTIONS</th>
+            <th colspan="${spCount}" style="width:${statusColWidth}px; text-align:center; font-size:12px; font-weight:800; color:#ffffff !important; letter-spacing:0.3px; padding:3px 4px; border-bottom:1px solid #334155;">STATUS</th>
+          </tr>
+          <tr style="background:#0f172a !important; border-bottom:1px solid #334155; height:20px; min-height:20px; max-height:20px;">
+            ${speakerSubHdrCells}
           </tr>
         </thead>
         <tbody>${rowsHtml}</tbody>
@@ -578,12 +590,16 @@ class DialogueRoomApp {
       ? this.participants
       : [this.student, this.peer].filter(Boolean);
     const micSvg = getSvgIcon ? getSvgIcon('mic', 14) : '';
-    wrap.innerHTML = list.map(person => {
+    const turnColorClasses = list.length >= 3
+      ? ['is-turn-red', 'is-turn-yellow', 'is-turn-green']
+      : ['is-turn-grade-b', 'is-turn-grade-d'];
+    wrap.innerHTML = list.map((person, idx) => {
       const isSelf = person.id === this.student?.id;
       const isActive = this.topicLocked && person.id === this.activeTurnId;
       const isMyActiveTurn = isSelf && isActive;
       const label = isSelf ? 'You' : this._formatCallName(person, 'Partner');
-      const cls = `conv-speaker-btn${isActive ? ' is-active-speaker' : ''}${isMyActiveTurn ? ' is-my-active-turn' : ''}`;
+      const colorCls = isActive ? ` ${turnColorClasses[idx % turnColorClasses.length]}` : '';
+      const cls = `conv-speaker-btn${isActive ? ' is-active-speaker' : ''}${colorCls}${isMyActiveTurn ? ' is-my-active-turn' : ''}`;
       return `
         <button type="button" class="${cls}" data-speaker-id="${person.id}" ${isMyActiveTurn ? '' : 'disabled'}>
           <span class="conv-speaker-dot"></span>
@@ -805,31 +821,10 @@ class DialogueRoomApp {
       others = (this.participants || []).filter(p => p && p.id !== this.student?.id);
     }
     const row = document.getElementById('conv-call-row');
-    const balCard = document.getElementById('conv-balance-card');
     const peer2Card = document.getElementById('speaker-card-peer2');
-    const shareBarC = document.getElementById('share-bar-c');
-    const shareLblC = document.getElementById('share-label-c');
     const isTrio = others.length >= 2;
     if (row) row.classList.toggle('is-trio', isTrio);
-    if (balCard) {
-      balCard.style.display = 'flex';
-      balCard.classList.toggle('is-trio-bar', isTrio);
-    }
     if (peer2Card) peer2Card.style.display = isTrio ? 'flex' : 'none';
-    if (shareBarC) shareBarC.style.display = isTrio ? 'flex' : 'none';
-    if (shareLblC) shareLblC.style.display = isTrio ? 'inline' : 'none';
-    if (isTrio) {
-      const lblA = document.getElementById('share-label-a');
-      const lblB = document.getElementById('share-label-b');
-      const barA = document.getElementById('share-bar-a');
-      const barB = document.getElementById('share-bar-b');
-      if (lblA) lblA.textContent = '34%';
-      if (shareLblC) shareLblC.textContent = '33%';
-      if (lblB) lblB.textContent = '33%';
-      if (barA) barA.style.flex = '34 1 0';
-      if (shareBarC) shareBarC.style.flex = '33 1 0';
-      if (barB) barB.style.flex = '33 1 0';
-    }
     this._renderStudentSlot('self', this.student, 'You');
     if (others[0]) this._renderStudentSlot('peer', others[0], 'Your Friend');
     if (isTrio && others[1]) {
@@ -1175,6 +1170,13 @@ class DialogueRoomApp {
     switch (payload.type) {
       case 'peer_joined':
         this._onPeerJoined(payload.student);
+        if (this._hasFinished && this._sharedEval) {
+          this._broadcast({
+            type: 'session_complete',
+            payload: this._finalPayload || { chatLog: [] },
+            sharedEval: this._sharedEval
+          });
+        }
         // If initiator, send offer and sync currently selected topic
         if (this.isInitiator) {
           if (this.topicOptions.length > 0) {
@@ -1508,36 +1510,8 @@ class DialogueRoomApp {
     });
   }
 
-  _renderSpeakingBalance(balance) {
-    const barA = document.getElementById('share-bar-a');
-    const barB = document.getElementById('share-bar-b');
-    const barC = document.getElementById('share-bar-c');
-    const labelA = document.getElementById('share-label-a');
-    const labelB = document.getElementById('share-label-b');
-    const labelC = document.getElementById('share-label-c');
-
-    const others = (this.participants || []).filter(p => p.id !== this.student?.id);
-    if (others.length >= 2 && balance.speakerWordCounts) {
-      const wA = balance.speakerWordCounts[this.student?.id] || 0;
-      const wB = balance.speakerWordCounts[others[0]?.id] || 0;
-      const wC = balance.speakerWordCounts[others[1]?.id] || 0;
-      const tot = wA + wB + wC;
-      const pA = tot > 0 ? Math.round((wA / tot) * 100) : 34;
-      const pB = tot > 0 ? Math.round((wB / tot) * 100) : 33;
-      const pC = Math.max(0, 100 - pA - pB);
-      if (barA) barA.style.flex = `${pA} 1 0`;
-      if (barC) barC.style.flex = `${pC} 1 0`;
-      if (barB) barB.style.flex = `${pB} 1 0`;
-      if (labelA) labelA.textContent = pA > 0 ? `${pA}%` : '';
-      if (labelC) labelC.textContent = pC > 0 ? `${pC}%` : '';
-      if (labelB) labelB.textContent = pB > 0 ? `${pB}%` : '';
-      return;
-    }
-
-    if (barA) barA.style.flex = `${balance.selfShare} 1 0`;
-    if (barB) barB.style.flex = `${balance.peerShare} 1 0`;
-    if (labelA) labelA.textContent = balance.selfShare > 0 ? `${balance.selfShare}%` : '';
-    if (labelB) labelB.textContent = balance.peerShare > 0 ? `${balance.peerShare}%` : '';
+  _renderSpeakingBalance() {
+    // Speaking share bar removed per user request (redundant during live turn-taking)
   }
 
   _showTurnSignal(text) {
@@ -1607,13 +1581,64 @@ class DialogueRoomApp {
     });
   }
 
+  async _archiveDialogueAudioToDrive(audioPayload) {
+    if (!audioPayload?.base64) return;
+    try {
+      let session = {};
+      try { session = JSON.parse(localStorage.getItem('topscore_student_session') || '{}'); } catch (_) {}
+      let stNis = session?.nis || '';
+      const stName = this.student?.name || session?.student_name || session?.name || 'Student';
+      if (!stNis && this.sb && this.student?.id && !String(this.student.id).startsWith('std_')) {
+        try {
+          const { data: stRow } = await this.sb.from('students').select('nis').eq('id', this.student.id).maybeSingle();
+          if (stRow?.nis) stNis = String(stRow.nis).trim();
+        } catch (_) {}
+      }
+      const rawTitle = String(this._testMeta?.title || this.testTitle || 'Dialogue').trim();
+      const progLabel = String(session?.program_name || 'Camp').trim();
+      const derivedClassName = String(this.className || this._testMeta?.classes?.name || 'Storytelling')
+        .replace(new RegExp(`^${progLabel}\\s+`, 'i'), '')
+        .trim();
+      const ord = Number(this._testMeta?.display_order || 0);
+      const topicFolder = ord > 0
+        ? `Test ${String(ord).padStart(2, '0')}`
+        : (String(this._testMeta?.shell_code || rawTitle).trim() || 'Test');
+      await syncToSheets('uploadAudio', {
+        institution: session?.institution_name || session?.institution_code || 'CEC',
+        program: progLabel,
+        batch: session?.batch_name || '',
+        className: derivedClassName,
+        topicFolder,
+        studentNis: stNis,
+        studentName: stName,
+        testCode: this._testMeta?.shell_code || rawTitle,
+        questionNumber: 'Dialogue',
+        base64: audioPayload.base64,
+        mimeType: audioPayload.mimeType || 'audio/webm'
+      });
+    } catch (_) {}
+  }
+
   async finishAndEvaluate(payload = null, broadcast = true) {
     if (this._hasFinished) return;
     this._hasFinished = true;
     const audioPayload = await this._stopDialogueAudioRecorder();
+    if (audioPayload?.base64) {
+      this._archiveDialogueAudioToDrive(audioPayload);
+    }
     if (this.webrtc) this.webrtc.close();
     const localSession = this.pacing ? this.pacing.finishSession() : { chatLog: [] };
     const finalPayload = payload || localSession;
+    this._finalPayload = finalPayload;
+
+    const sharedKey = this.roomCode && this.testId ? `dialogue_shared_eval_${this.roomCode}_${this.testId}` : '';
+    let precomputed = (!broadcast && finalPayload?.sharedEval) ? finalPayload.sharedEval : undefined;
+    if (!precomputed && !broadcast && sharedKey) {
+      try {
+        const cached = localStorage.getItem(sharedKey);
+        if (cached) precomputed = JSON.parse(cached);
+      } catch (_) {}
+    }
 
     // Shared pair/trio evaluation: submitter evaluates once and broadcasts the exact same score to partners
     const evalData = await evaluateAndSaveSpeech({
@@ -1628,11 +1653,16 @@ class DialogueRoomApp {
       totalDurationSeconds: finalPayload.totalDurationSeconds,
       audio_base64: audioPayload?.base64 || undefined,
       audio_mime_type: audioPayload?.mimeType || undefined,
-      precomputedEval: (!broadcast && finalPayload?.sharedEval) ? finalPayload.sharedEval : undefined
+      precomputedEval: precomputed
     });
 
+    const { attemptId: _omitAttemptId, ...sharedEval } = evalData || {};
+    this._sharedEval = sharedEval;
+    if (sharedKey && sharedEval && Object.keys(sharedEval).length > 0) {
+      try { localStorage.setItem(sharedKey, JSON.stringify(sharedEval)); } catch (_) {}
+    }
+
     if (broadcast) {
-      const { attemptId: _omitAttemptId, ...sharedEval } = evalData || {};
       this._broadcast({
         type: 'session_complete',
         payload: finalPayload,

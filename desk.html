@@ -87,6 +87,21 @@
       </div>
     </div>
 
+    <!-- TOP Program Filter Bar (Evnikom | Sheraton | Tamata — Alphabetical) - 60px Full-Bleed Bar -->
+    <div class="tutor-field universal-level-bar hidden" id="box-top-program-selector" style="margin-bottom:0;">
+      <div class="segmented-select-bar three-level-cards" id="top-program-bar">
+        <button type="button" class="btn-segment level-card prog-evn active" data-program="EVNIKOM" id="btn-prog-evn" title="Evnikom">
+          <span class="lvl-card-num">EVNIKOM</span>
+        </button>
+        <button type="button" class="btn-segment level-card prog-shr" data-program="SHERATON" id="btn-prog-shr" title="Sheraton">
+          <span class="lvl-card-num">SHERATON</span>
+        </button>
+        <button type="button" class="btn-segment level-card prog-tmt" data-program="TAMATA" id="btn-prog-tmt" title="Tamata">
+          <span class="lvl-card-num">TAMATA</span>
+        </button>
+      </div>
+    </div>
+
     <!-- Hidden Legacy Sub-View Bar (Superseded by 1-Tap 4-Tab Bottom Dock) -->
     <div class="tutor-sub-header-bar hidden" id="tutor-sub-header-bar" style="display:none !important;">
       <div class="sub-view-group" id="sub-group-study">
@@ -137,15 +152,6 @@
         <div class="tutor-card" id="launcher-setup-card">
           <span class="hidden" id="launcher-title-text">Level &amp; Class Selection</span>
           <span class="hidden" id="launcher-institution-badge"></span>
-
-          <!-- Section A2: TOP Program Selection Bar (Evnikom, Sheraton, Tamata) -->
-          <div class="tutor-field hidden" id="box-top-program-selector" style="margin-bottom:0;">
-            <div class="segmented-select-bar" id="top-program-bar">
-              <button type="button" class="btn-segment active" data-program="EVNIKOM" id="btn-prog-evn">EVNIKOM</button>
-              <button type="button" class="btn-segment" data-program="SHERATON" id="btn-prog-shr">SHERATON</button>
-              <button type="button" class="btn-segment" data-program="TAMATA" id="btn-prog-tmt">TAMATA</button>
-            </div>
-          </div>
 
           <!-- Section B: Persistent 5 Class Panels Matrix (CLASS | TIME | ROOM | TUTOR) -->
           <div class="tutor-field" id="box-class-matrix" style="margin-bottom:0;">
@@ -313,7 +319,7 @@
                     <th class="super-hdr-divider" style="color:#94a3b8;text-align:center;">TOTAL</th>
                     <th id="subhdr-count-p" style="color:#4ade80;text-align:center;">0</th>
                     <th id="subhdr-count-e" style="color:#38bdf8;text-align:center;">0</th>
-                    <th id="subhdr-count-s" style="color:#fb923c;text-align:center;">0</th>
+                    <th id="subhdr-count-s" style="color:var(--grade-d, #f47c2d);text-align:center;">0</th>
                     <th id="subhdr-count-a" style="color:#f87171;text-align:center;">0</th>
                   </tr>
                 </thead>

@@ -11,9 +11,9 @@ import {
 console.log('=== TEST: VOCAB & UNIVERSAL STUDENT DASHBOARD MASTER BLUEPRINT V2 (PHASE 331) ===\n');
 
 // 1. Verify grading.js exports & rules
-console.log('[1] Testing grading.js Green Star (#00c000ff), Alumni Grade X (#a855f7), and Neutral LET\'S GO:');
-assert.strictEqual(TOPSCORE_COLORS.STAR, '#00c000ff', 'TOPSCORE_COLORS.STAR must be #00c000ff (Pure Green)');
-assert.strictEqual(TOPSCORE_COLORS.STAR_RGB, '0, 192, 0', 'TOPSCORE_COLORS.STAR_RGB must be 0, 192, 0');
+console.log('[1] Testing grading.js Green Star (#22c55e), Alumni Grade X (#a855f7), and Neutral LET\'S GO:');
+assert.strictEqual(TOPSCORE_COLORS.STAR, '#22c55e', 'TOPSCORE_COLORS.STAR must be #22c55e (Modern Editorial Green)');
+assert.strictEqual(TOPSCORE_COLORS.STAR_RGB, '34, 197, 94', 'TOPSCORE_COLORS.STAR_RGB must be 34, 197, 94');
 assert.strictEqual(TOPSCORE_COLORS.X, '#a855f7', 'TOPSCORE_COLORS.X must be #a855f7 (Alumni Purple)');
 assert.strictEqual(TOPSCORE_COLORS.X_RGB, '168, 85, 247', 'TOPSCORE_COLORS.X_RGB must be 168, 85, 247');
 assert.ok(GRADE_PALETTE.X, 'GRADE_PALETTE.X must exist');
@@ -26,8 +26,8 @@ assert.strictEqual(getAchievementStatus("LET'S GO"), 'START', 'getAchievementSta
 assert.strictEqual(getAchievementStatus('—'), 'START', 'getAchievementStatus("—") must return "START"');
 assert.strictEqual(getGradeColor('X'), '#a855f7', 'getGradeColor("X") must be #a855f7 (Alumni Purple)');
 assert.strictEqual(getGradeColor("LET'S GO"), '#94a3b8', 'getGradeColor("LET\'S GO") must be #94a3b8 (Neutral Slate Gray)');
-assert.strictEqual(getGradeColor('★'), '#00c000ff', 'getGradeColor("★") must be #00c000ff (Pure Green)');
-console.log('  ✅ PASS: Green Star (#00c000ff), Alumni Purple (#a855f7), and Neutral LET\'S GO (#94a3b8) verified!\n');
+assert.strictEqual(getGradeColor('★'), '#22c55e', 'getGradeColor("★") must be #22c55e (Modern Editorial Green)');
+console.log('  ✅ PASS: Green Star (#22c55e), Alumni Purple (#a855f7), and Neutral LET\'S GO (#94a3b8) verified!\n');
 
 // 2. Verify lobby.html DOM Structure
 console.log('[2] Testing lobby.html Structure:');
