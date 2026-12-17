@@ -315,7 +315,7 @@ class DialogueRoomApp {
     const descEl = document.getElementById('conv-topic-desc');
     const titleTextEl = document.getElementById('conv-theme-title-text');
     if (titleTextEl) {
-      const tTitle = this.topicData?.title || this.testTitle || 'DIALOGUE CHAMBER';
+      const tTitle = this.topicData?.title || this.testTitle || 'DIALOGUE';
       titleTextEl.textContent = tTitle;
     }
     const chipsEl = document.getElementById('conv-vocab-chips');
@@ -1015,7 +1015,7 @@ class DialogueRoomApp {
       modal.style.display = 'flex';
       const titleEl = document.getElementById('lobby-modal-title');
       if (titleEl) {
-        titleEl.textContent = (this.testTitle || 'DIALOGUE CHAMBER').toUpperCase();
+        titleEl.textContent = (this.testTitle || 'DIALOGUE').toUpperCase();
       }
       if (this.testId && this.sb && !this.poolChannel && !this.poolAssigned) {
         this._initWaitingPool();
@@ -1356,7 +1356,7 @@ class DialogueRoomApp {
       this._appendTranscriptBubble({
         isSelf: false,
         speakerName: 'System',
-        text: `${this._formatCallName(peerInfo)} joined the dialogue chamber.`,
+        text: `${this._formatCallName(peerInfo)} joined the dialogue.`,
         timestamp: new Date().toISOString()
       });
     }

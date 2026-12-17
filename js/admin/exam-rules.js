@@ -313,7 +313,7 @@ export const EXAM_RULES_MASTER_DATA = [
     frequency: '1 Board Session (4 Params)',
     targetMetric: 'Max 100 Pts (4 × 25 Pts)',
     evaluator: 'Speaking Tutor (Mr. Adam)',
-    protocol: 'Applied conversational performance: 1. Fluency (25), 2. Pronunciation (25), 3. Grammar (25), 4. Comprehension (25).',
+    protocol: 'Applied speaking performance: 1. Fluency & Coherence (25), 2. Grammar (25), 3. Vocabulary (25), 4. Pronunciation (25).',
     dataPoints: 4,
     weightCategory: 'Summative Final Practice'
   }

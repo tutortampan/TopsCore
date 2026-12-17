@@ -146,7 +146,7 @@ const formFields = {
       { value: 'speech', label: 'Public Speech' },
       { value: 'monologue', label: 'Storytelling Monologue' },
       { value: 'dialogue', label: 'Interactive Dialogue' },
-      { value: 'interview', label: 'Conversational Interview' }
+      { value: 'interview', label: 'Oral Interview' }
     ], required: true },
     { id: 'minimum_required_score', label: 'Passing Rate %', type: 'number', defaultValue: 60 },
     { id: 'question_order', label: 'Question Order', type: 'select', options: [
@@ -169,7 +169,7 @@ const formFields = {
       { value: 'speech', label: 'Public Speech' },
       { value: 'monologue', label: 'Storytelling Monologue' },
       { value: 'dialogue', label: 'Interactive Dialogue' },
-      { value: 'interview', label: 'Conversational Interview' }
+      { value: 'interview', label: 'Oral Interview' }
     ], required: true },
     { id: 'correct_answer', label: 'Correct Answer', type: 'text', required: true, placeholder: 'e.g. run / jog / sprint  (use / ; or | to separate multiple accepted answers)' },
     { id: 'options_json', label: 'Options (separated by / ; or JSON array)', type: 'textarea', placeholder: 'e.g. Option A / Option B / Option C  (use / or ; to separate choices)' },

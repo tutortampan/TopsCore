@@ -341,28 +341,34 @@ setTimeout(purgeExternalBadges, 2000);
         } catch (_) {}
 
         const pillars = evalData?.pillars || {};
+        const rubric = evalData?.rubric || {};
+        const to25 = (pObj, legacyObj, fallbackVal) => {
+          if (typeof pObj?.points === 'number') return Math.max(0, Math.min(25, Math.round(pObj.points)));
+          const raw = pObj?.score ?? legacyObj?.score ?? fallbackVal;
+          if (raw == null) return 0;
+          const n = Number(raw);
+          return n <= 25 ? Math.max(0, Math.round(n)) : Math.max(0, Math.min(25, Math.round(n / 4)));
+        };
         const pillarCards = [
-          { name: 'Fluency', score: pillars.fluency?.score ?? 0, level: pillars.fluency?.level },
-          { name: 'Pronunc.', score: pillars.pronunciation?.score ?? null, level: pillars.pronunciation?.level },
-          { name: 'Vocab', score: pillars.vocabulary?.score ?? 0, level: pillars.vocabulary?.level },
-          { name: 'Grammar', score: pillars.grammar?.score ?? 0, level: pillars.grammar?.level },
-          { name: 'Compreh.', score: (pillars.comprehension?.score ?? pillars.relevance?.score) ?? 0, level: pillars.comprehension?.level }
+          { name: 'Fluency & Coherence', pts: to25(pillars.fluency_coherence, pillars.fluency, rubric.fluency_coherence) },
+          { name: 'Grammar', pts: to25(pillars.grammar, null, rubric.grammar) },
+          { name: 'Vocabulary', pts: to25(pillars.vocabulary, null, rubric.vocabulary) },
+          { name: 'Pronunciation', pts: to25(pillars.pronunciation, null, rubric.pronunciation) }
         ];
 
         container.innerHTML = `
           <div style="display:flex; flex-direction:column; gap:10px; padding:10px 0;">
-            <div style="display:grid; grid-template-columns:repeat(5, 1fr); gap:8px;">
+            <div style="display:grid; grid-template-columns:repeat(2, 1fr); gap:8px;">
               ${pillarCards.map(p => `
-                <div style="background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.08); border-radius:8px; padding:8px 4px; text-align:center;">
+                <div style="background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.08); border-radius:8px; padding:8px 6px; text-align:center;">
                   <div style="font-size:12px; color:#94a3b8; font-weight:700; text-transform:uppercase;">${p.name}</div>
-                  <div style="font-size:16px; font-weight:800; color:var(--primary-tactical); margin-top:2px;">${p.score === null ? 'N/A' : `${p.score}%`}</div>
-                  ${typeof p.level === 'number' ? `<div style="font-size:12px; color:#64748b; margin-top:2px;">${p.level}/5</div>` : ''}
+                  <div style="font-size:16px; font-weight:800; color:var(--primary-tactical); margin-top:2px;">${p.pts} / 25</div>
                 </div>
               `).join('')}
             </div>
-            ${evalData?.feedback ? `
+            ${(evalData?.summary || evalData?.feedback) ? `
               <div style="padding:10px 10px; background:rgba(56,189,248,0.06); border:1px solid rgba(56,189,248,0.2); border-radius:8px; font-size:12px; color:#cbd5e1; line-height:1.5;">
-                <strong style="color:var(--primary-tactical);">AI Feedback:</strong> ${escapeHtml(evalData.feedback)}
+                <strong style="color:var(--primary-tactical);">Speech Evaluation Feedback:</strong> ${escapeHtml(evalData.summary || evalData.feedback)}
               </div>
             ` : ''}
             ${Array.isArray(turns) && turns.length > 0 ? `

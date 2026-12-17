@@ -166,10 +166,10 @@ export async function renderClassesHub(area) {
       {
         key: 'STORYTELLING',
         name: 'Storytelling',
-        badge: 'Narrative & Comprehension',
+        badge: 'Monologue & Dialogue',
         icon: 'film',
         color: 'var(--grade-d, #ff8000)',
-        description: 'Story comprehension, audio narrative retelling, and contextual expression.',
+        description: 'Guided 10-question monologue and live pair/trio dialogue evaluated via 4-Pillar Speech Evaluation.',
         levels: ['1st Level', '2nd Level', '3rd Level', 'Narrative Performance'],
         skus: ['CAMP-1STORY', 'CAMP-2STORY', 'CAMP-3STORY', 'EVNK-STORY', 'SHRT-STORY', 'TPTC-STORY'],
         exclusiveModules: ['Monologue', 'Dialogue'],

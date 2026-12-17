@@ -311,11 +311,10 @@ export function evaluateMonologueAttempt(answerEntries = [], testMeta = {}) {
       answered_count: 0,
       total_questions: totalQuestions,
       pillars: {
-        fluency_pronunciation: { level: 0, score: 0, feedback: 'No spoken responses recorded.' },
-        comprehension: { level: 0, score: 0, feedback: 'No prompt responses recorded.' },
-        grammar: { level: 0, score: 0, feedback: 'No sentences recorded.' },
-        vocabulary: { level: 0, score: 0, feedback: 'No vocabulary recorded.' },
-        task: { level: 0, score: 0, feedback: 'No task responses completed.' }
+        fluency_coherence: { weight: 25, points: 0, max_points: 25, score: 0, feedback: 'No spoken responses recorded.' },
+        grammar: { weight: 25, points: 0, max_points: 25, score: 0, feedback: 'No sentences recorded.' },
+        vocabulary: { weight: 25, points: 0, max_points: 25, score: 0, feedback: 'No vocabulary recorded.' },
+        pronunciation: { weight: 25, points: 0, max_points: 25, score: 0, feedback: 'No audio recorded.' }
       },
       feedback: 'No spoken answers were recorded. Tap the microphone on each question to build your story.'
     };
@@ -411,51 +410,43 @@ export function evaluateMonologueAttempt(answerEntries = [], testMeta = {}) {
     tLvl = Math.min(tLvl, 2);
   }
 
-  const cPts = Math.round((Math.min(95, relevanceAvg) / 100) * 40);
-  const gPts = Math.round((Math.min(92, grammarScore) / 100) * 20);
-  const vPts = Math.round((Math.min(92, vocabularyScore) / 100) * 20);
-  const fPts = Math.round((Math.min(95, narrativeScore) / 100) * 10);
+  const fcPts = Math.max(0, Math.min(25, Math.round(((relevanceAvg * 0.5 + narrativeScore * 0.5) / 100) * 25)));
+  const gPts = Math.max(0, Math.min(25, Math.round((Math.min(92, grammarScore) / 100) * 25)));
+  const vPts = Math.max(0, Math.min(25, Math.round((Math.min(92, vocabularyScore) / 100) * 25)));
   const qualifiedCount = perQ.filter(q => (q.wordCount || 0) >= 30).length;
-  const tPts = totalQuestions > 0 ? Math.round((qualifiedCount / totalQuestions) * 10) : 0;
-  const finalScore = Math.max(0, Math.min(100, cPts + gPts + vPts + fPts + tPts));
+  const prPts = Math.max(0, Math.min(25, Math.round(((answeredCount / Math.max(1, totalQuestions)) * 15) + ((qualifiedCount / Math.max(1, totalQuestions)) * 10))));
+  const finalScore = Math.max(0, Math.min(100, fcPts + gPts + vPts + prPts));
   const rubricTotal = finalScore;
   const rubricAverage = Number((finalScore / 20).toFixed(1));
 
   const pillars = {
-    comprehension: {
-      score: Math.round((cPts / 40) * 100),
-      points: cPts,
-      max_points: 40,
-      weight: 40,
-      feedback: `Comprehension & Relevance: logical alignment across ${answeredCount}/${totalQuestions} guided questions.`
+    fluency_coherence: {
+      score: Math.round((fcPts / 25) * 100),
+      points: fcPts,
+      max_points: 25,
+      weight: 25,
+      feedback: `Fluency & Coherence: ${answeredCount}/${totalQuestions} prompts answered (${connectorHits} transitions, ${totalWords} clean words).`
     },
     grammar: {
-      score: Math.round((gPts / 20) * 100),
+      score: Math.round((gPts / 25) * 100),
       points: gPts,
-      max_points: 20,
-      weight: 20,
-      feedback: `Grammar & Structure: ${totalPastVerbs} past-tense verbs and ${complexClauseHits} complex clause markers.`
+      max_points: 25,
+      weight: 25,
+      feedback: `Grammar: ${totalPastVerbs} past-tense verbs and ${complexClauseHits} complex clause markers.`
     },
     vocabulary: {
-      score: Math.round((vPts / 20) * 100),
+      score: Math.round((vPts / 25) * 100),
       points: vPts,
-      max_points: 20,
-      weight: 20,
-      feedback: `Vocabulary & Expression: ${uniqueContentAll} unique content words${targetVocab.length ? ` (${targetHits}/${targetVocab.length} target terms)` : ''}.`
+      max_points: 25,
+      weight: 25,
+      feedback: `Vocabulary: ${uniqueContentAll} unique content words${targetVocab.length ? ` (${targetHits}/${targetVocab.length} target terms)` : ''}.`
     },
-    fluency_pronunciation: {
-      score: Math.round((fPts / 10) * 100),
-      points: fPts,
-      max_points: 10,
-      weight: 10,
-      feedback: `Fluency & Narrative Flow: ${answeredCount}/${totalQuestions} prompts (${connectorHits} transitions, ${totalWords} clean words).`
-    },
-    task: {
-      score: Math.round((tPts / 10) * 100),
-      points: tPts,
-      max_points: 10,
-      weight: 10,
-      feedback: `Completeness: ${qualifiedCount}/${totalQuestions} prompts >= 30 words.`
+    pronunciation: {
+      score: Math.round((prPts / 25) * 100),
+      points: prPts,
+      max_points: 25,
+      weight: 25,
+      feedback: `Pronunciation & Delivery: ${qualifiedCount}/${totalQuestions} prompts met length target.`
     }
   };
 
