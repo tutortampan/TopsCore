@@ -22,7 +22,7 @@ if (typeof window !== 'undefined') {
 
 // ─── DEPLOY VERSION: Keep in sync with BUILD_DATE in sw.js ───────────────────
 // Update this string every deploy so browsers re-fetch the latest sw.js.
-const SW_VERSION = '20261217_v362';
+const SW_VERSION = '20261217_v363';
 
 export function initPWA() {
   _pwaInitialized = true;

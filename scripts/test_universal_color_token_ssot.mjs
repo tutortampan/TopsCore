@@ -12,9 +12,12 @@ console.log('▶ Pillar 1: Checking Master Vault Wiring in css/style.css...');
 const styleCss = fs.readFileSync(path.resolve('css/style.css'), 'utf8');
 
 assert(styleCss.includes('--grade-star: #a855f7;'), 'css/style.css must declare --grade-star (#a855f7)');
-assert(styleCss.includes('--grade-a: #00c000ff;'), 'css/style.css must declare --grade-a (#00c000ff)');
-assert(styleCss.includes('--grade-c: #ffff00;'), 'css/style.css must declare --grade-c (#ffff00)');
-assert(styleCss.includes('--grade-e: #ff0000;'), 'css/style.css must declare --grade-e (#ff0000)');
+assert(styleCss.includes('--grade-a: #22c55e;'), 'css/style.css must declare --grade-a (#22c55e)');
+assert(styleCss.includes('--grade-b: #6ce615;'), 'css/style.css must declare --grade-b (#6ce615)');
+assert(styleCss.includes('--grade-c: #facc15;'), 'css/style.css must declare --grade-c (#facc15)');
+assert(styleCss.includes('--grade-d: #f47c2d;'), 'css/style.css must declare --grade-d (#f47c2d)');
+assert(styleCss.includes('--grade-e: #ef4444;'), 'css/style.css must declare --grade-e (#ef4444)');
+assert(styleCss.includes('--grade-a: #15803d;') && styleCss.includes('--grade-c: #e5a900;') && styleCss.includes('--grade-e: #dc2626;'), 'css/style.css must declare Light Mode single-color tokens');
 
 assert(styleCss.includes('--clr-success: var(--grade-a);'), '--clr-success must bind to var(--grade-a)');
 assert(styleCss.includes('--clr-warning: var(--grade-c);'), '--clr-warning must bind to var(--grade-c)');

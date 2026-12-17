@@ -4,7 +4,7 @@
 
 /* ===== MODERN SLEEK 705PX BLUEPRINT RESPONSIVE LAYOUT ===== */
     body.test-page {
-      background: #070b19 !important;
+      background: var(--bg-canvas, #070b19) !important;
       height: 100vh !important;
       height: 100dvh !important;
       min-height: 100dvh !important;
@@ -16,7 +16,7 @@
       margin: 0 !important;
       padding: 0 !important;
       padding-bottom: 0 !important;
-      color: #f8fafc !important;
+      color: var(--clr-text-1, #f8fafc) !important;
       box-sizing: border-box !important;
       -webkit-font-smoothing: antialiased;
     }
@@ -2892,6 +2892,83 @@ div:has(> a[href*="netlify.com"]) {
   flex-shrink: 0;
   box-sizing: border-box;
 }
+
+/* ============================================================
+   2x2 INSTITUTIONAL THEMES (CEC Black | TOP Navy x Dark | Light)
+   ============================================================ */
+html[data-institution="CEC"][data-theme="dark"] body.test-page {
+  background: #000000 !important;
+  color: #ffffff !important;
+}
+html[data-institution="CEC"][data-theme="dark"] body.test-page .test-panel-student,
+html[data-institution="CEC"][data-theme="dark"] body.test-page .test-panel-title,
+html[data-institution="CEC"][data-theme="dark"] body.test-page .test-panel-sync,
+html[data-institution="CEC"][data-theme="dark"] body.test-page .test-timer,
+html[data-institution="CEC"][data-theme="dark"] body.test-page .question-card,
+html[data-institution="CEC"][data-theme="dark"] body.test-page .modal-box {
+  background: #0b0b0b !important;
+  border-color: rgba(255, 255, 255, 0.14) !important;
+}
+
+html[data-institution="TOP"][data-theme="dark"] body.test-page {
+  background: #0b1120 !important;
+  color: #f8fafc !important;
+}
+html[data-institution="TOP"][data-theme="dark"] body.test-page .test-panel-student,
+html[data-institution="TOP"][data-theme="dark"] body.test-page .test-panel-title,
+html[data-institution="TOP"][data-theme="dark"] body.test-page .test-panel-sync,
+html[data-institution="TOP"][data-theme="dark"] body.test-page .test-timer,
+html[data-institution="TOP"][data-theme="dark"] body.test-page .question-card,
+html[data-institution="TOP"][data-theme="dark"] body.test-page .modal-box {
+  background: #131c31 !important;
+  border-color: rgba(255, 255, 255, 0.14) !important;
+}
+
+html[data-institution="CEC"][data-theme="light"] body.test-page {
+  background: #808080 !important;
+  color: #0f172a !important;
+}
+html[data-institution="TOP"][data-theme="light"] body.test-page {
+  background: #898e98 !important;
+  color: #0f172a !important;
+}
+html[data-theme="light"] body.test-page .test-panel-student,
+html[data-theme="light"] body.test-page .test-panel-title,
+html[data-theme="light"] body.test-page .test-panel-sync,
+html[data-theme="light"] body.test-page .test-timer,
+html[data-theme="light"] body.test-page .question-card,
+html[data-theme="light"] body.test-page .modal-box {
+  background: #ffffff !important;
+  color: #0f172a !important;
+  border-color: #cbd5e1 !important;
+}
+html[data-theme="light"] body.test-page .test-main-title,
+html[data-theme="light"] body.test-page .question-text,
+html[data-theme="light"] body.test-page .timer-display {
+  color: #0f172a !important;
+}
+html[data-theme="light"] body.test-page .test-title-sub {
+  color: #475569 !important;
+}
+html[data-theme="light"] body.test-page .option-btn {
+  background: #f8fafc !important;
+  color: #0f172a !important;
+  border-color: #cbd5e1 !important;
+}
+html[data-institution="CEC"][data-theme="light"] body.test-page .btn-primary,
+html[data-institution="CEC"][data-theme="light"] body.test-page .test-submit-btn {
+  background: #000000 !important;
+  border-color: #000000 !important;
+  color: #ffffff !important;
+}
+html[data-institution="TOP"][data-theme="light"] body.test-page .btn-primary,
+html[data-institution="TOP"][data-theme="light"] body.test-page .test-submit-btn {
+  background: #131c31 !important;
+  border-color: #131c31 !important;
+  color: #ffffff !important;
+}
+html[data-institution="CEC"] body.test-page #bottom-ad-banner { background: #000000 !important; }
+html[data-institution="TOP"] body.test-page #bottom-ad-banner { background: #131c31 !important; }
 
 
 

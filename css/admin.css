@@ -10463,9 +10463,9 @@ body.admin-body[data-theme="navy"] {
   --admin-border-medium: var(--admin-border-active);
 
   /* Admin Workstation: 100% & Star (★) use Green (Purple is reserved for Student Result Page) */
-  --grade-star: #00c000;
-  --grade-star-rgb: 0, 192, 0;
-  --grade-star-glow: rgba(0, 192, 0, 0.4);
+  --grade-star: #22c55e;
+  --grade-star-rgb: 34, 197, 94;
+  --grade-star-glow: rgba(34, 197, 94, 0.35);
 }
 
 /* ── 2. BLACK / CHARCOAL MODERN MODE (Antigravity IDE & VS Code Dark Modern SSOT) ── */
@@ -10514,9 +10514,9 @@ body.admin-body[data-theme="dark"] {
   --admin-border-medium: var(--admin-border-active);
 
   /* Admin Workstation: 100% & Star (★) use Green (Purple is reserved for Student Result Page) */
-  --grade-star: #00c000;
-  --grade-star-rgb: 0, 192, 0;
-  --grade-star-glow: rgba(0, 192, 0, 0.4);
+  --grade-star: #22c55e;
+  --grade-star-rgb: 34, 197, 94;
+  --grade-star-glow: rgba(34, 197, 94, 0.35);
 }
 
 /* ── 3. LIGHT MODE (Tiered Grey Canvas & Clean Excel Paper Table) ── */
@@ -10529,13 +10529,16 @@ body.admin-body[data-theme="light"] {
   --alumni-tag-color: #7e22ce;
   --cyan-adaptive: #0369a1;
 
-  /* Level 0: Outer Viewport Canvas (#cbd5e1 Slate-300 High-Contrast SSOT) */
-  --admin-canvas-bg: #cbd5e1;
+  /* Level 0: Outer Viewport Canvas (#898E98 — 50% Midpoint White <-> Navy) */
+  --admin-canvas-bg: #898e98;
   
-  /* Level 1: Workspace Canvas (#cbd5e1 Slate-300) */
-  --admin-surface-bg: #cbd5e1;
+  /* Level 1: Workspace Canvas (#898E98) */
+  --admin-surface-bg: #898e98;
   --admin-surface-card: #ffffff;     /* Level 2: Workstation Cards & Off-White Paper Table */
   --admin-surface-subtle: #f1f5f9;   /* Level 2b: Inset Sub-Panels & Row Zebra (#f1f5f9) */
+  --grade-star: #15803d;
+  --grade-star-rgb: 21, 128, 61;
+  --grade-star-glow: rgba(21, 128, 61, 0.35);
   
   --admin-text-main: #0f172a;
   --admin-text-muted: #475569;
@@ -12542,4 +12545,32 @@ body.admin-body[data-theme="black"] thead tr.bp-super-header-row th[class*="bp-s
 body.admin-body[data-theme="light"] thead tr.datagrid-super-header-row th.super-hdr:not(.super-hdr-identity):not(.super-hdr-students-data):not(.super-hdr-overall),
 body.admin-body[data-theme="light"] thead tr.bp-super-header-row th[class*="bp-sh-"] {
   background: color-mix(in srgb, currentColor 20%, #131c31) !important;
+}
+
+/* ============================================================
+   ADMIN 2x2 INSTITUTIONAL POLARITY OVERRIDES (CEC Black | TOP Navy)
+   ============================================================ */
+html[data-institution="CEC"] body.admin-body[data-theme="light"] {
+  --admin-canvas-bg: #808080;
+  --admin-surface-bg: #808080;
+  --admin-header-bg: #000000;
+}
+html[data-institution="CEC"] body.admin-body:not([data-theme="light"]) {
+  --admin-canvas-bg: #000000;
+  --admin-surface-bg: #000000;
+  --admin-surface-card: #0b0b0b;
+  --admin-surface-subtle: #121212;
+  --admin-header-bg: #0b0b0b;
+}
+html[data-institution="TOP"] body.admin-body[data-theme="light"] {
+  --admin-canvas-bg: #898e98;
+  --admin-surface-bg: #898e98;
+  --admin-header-bg: #131c31;
+}
+html[data-institution="TOP"] body.admin-body:not([data-theme="light"]) {
+  --admin-canvas-bg: #0b1120;
+  --admin-surface-bg: #0b1120;
+  --admin-surface-card: #131c31;
+  --admin-surface-subtle: #1a2540;
+  --admin-header-bg: #131c31;
 }

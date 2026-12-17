@@ -48,20 +48,20 @@
   --grade-star-rgb: 168, 85, 247;
   --grade-star-glow: rgba(168, 85, 247, 0.5);
 
-  --grade-a: #00c000ff;
-  --grade-a-rgb: 0, 192, 0;
+  --grade-a: #22c55e;
+  --grade-a-rgb: 34, 197, 94;
 
-  --grade-b: #70e000ff;
-  --grade-b-rgb: 112, 224, 0;
+  --grade-b: #6ce615;
+  --grade-b-rgb: 108, 230, 21;
 
-  --grade-c: #ffff00;
-  --grade-c-rgb: 255, 255, 0;
+  --grade-c: #facc15;
+  --grade-c-rgb: 250, 204, 21;
 
-  --grade-d: #ff8000;
-  --grade-d-rgb: 255, 128, 0;
+  --grade-d: #f47c2d;
+  --grade-d-rgb: 244, 124, 45;
 
-  --grade-e: #ff0000;
-  --grade-e-rgb: 255, 0, 0;
+  --grade-e: #ef4444;
+  --grade-e-rgb: 239, 68, 68;
 
   /* Question Answer Evaluations (Result Page & Answer Logs) - SSOT Bindings */
   --eval-correct: var(--grade-a);
@@ -179,6 +179,20 @@
   --fw-body: 500;
   --fw-strong: 700;
   --fw-title: 900;
+
+  /* Light Mode Single-Color Grade SSOT (Fill = Text 100%) */
+  --grade-a: #15803d;
+  --grade-a-rgb: 21, 128, 61;
+  --grade-b: #55b00d;
+  --grade-b-rgb: 85, 176, 13;
+  --grade-c: #e5a900;
+  --grade-c-rgb: 229, 169, 0;
+  --grade-d: #e35e11;
+  --grade-d-rgb: 227, 94, 17;
+  --grade-e: #dc2626;
+  --grade-e-rgb: 220, 38, 38;
+  --badge-text-star: #ffffff;
+  --badge-text-dark: #ffffff;
 }
 
 /* ============================================================
@@ -2413,7 +2427,12 @@ body[data-institution="CEC"][data-theme="dark"] {
   color: #ffffff;
 }
 
-[data-institution="CEC"][data-theme="dark"] .btn-primary,
+[data-institution="CEC"][data-theme="dark"] .btn-primary {
+  background: #38bdf8 !important;
+  border-color: #38bdf8 !important;
+  color: #000000 !important;
+}
+
 [data-institution="CEC"][data-theme="dark"] .auth-login-btn:not(:disabled),
 [data-institution="CEC"][data-theme="dark"] .btn-tutor-signin:not(:disabled) {
   background: #ffff00 !important;
@@ -2432,13 +2451,13 @@ body[data-institution="CEC"][data-theme="dark"] {
   color: #ffff00 !important;
 }
 
-/* CEC Light Mode: White body + Black header & accents */
+/* CEC Light Mode: 50% Midpoint Canvas (#808080) + White Cards + Black Header & Accents */
 html[data-institution="CEC"][data-theme="light"],
 body[data-institution="CEC"][data-theme="light"] {
-  --bg-canvas: #e2e8f0;
+  --bg-canvas: #808080;
   --bg-surface: #ffffff;
   --bg-inset: #f1f5f9;
-  --clr-bg: #e2e8f0;
+  --clr-bg: #808080;
   --clr-surface: #ffffff;
   --clr-surface-2: #f8fafc;
   --clr-text-1: #0f172a;
@@ -2450,7 +2469,7 @@ body[data-institution="CEC"][data-theme="light"] {
   --cyan-adaptive: #000000;
   --clr-border: #cbd5e1;
   --fm-bg-banner: #000000;
-  background-color: #e2e8f0 !important;
+  background-color: #808080 !important;
   color: #0f172a;
 }
 
@@ -2494,16 +2513,16 @@ body[data-institution="TOP"][data-theme="dark"] {
 [data-institution="TOP"][data-theme="dark"] .btn-tutor-signin:not(:disabled) {
   background: #38bdf8 !important;
   border-color: #38bdf8 !important;
-  color: #0f172a !important;
+  color: #131c31 !important;
 }
 
-/* TOP Light Mode: White body + Navy header & accents */
+/* TOP Light Mode: 50% Midpoint Canvas (#898E98) + White Cards + Navy Header & Accents */
 html[data-institution="TOP"][data-theme="light"],
 body[data-institution="TOP"][data-theme="light"] {
-  --bg-canvas: #f1f5f9;
+  --bg-canvas: #898e98;
   --bg-surface: #ffffff;
   --bg-inset: #f8fafc;
-  --clr-bg: #f1f5f9;
+  --clr-bg: #898e98;
   --clr-surface: #ffffff;
   --clr-surface-2: #f8fafc;
   --clr-text-1: #0f172a;
@@ -2515,7 +2534,7 @@ body[data-institution="TOP"][data-theme="light"] {
   --cyan-adaptive: #131c31;
   --clr-border: #cbd5e1;
   --fm-bg-banner: #131c31;
-  background-color: #f1f5f9 !important;
+  background-color: #898e98 !important;
   color: #0f172a;
 }
 

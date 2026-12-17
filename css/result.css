@@ -25,7 +25,8 @@
       flex-direction: column !important;
       justify-content: flex-start !important;
       align-items: stretch !important;
-      background: #090D16 !important;
+      background: var(--bg-canvas, #090D16) !important;
+      color: var(--clr-text-1, #f8fafc) !important;
     }
 
     .result-page .dashboard-header {
@@ -2209,3 +2210,64 @@ div:has(> a[href*="netlify.com"]) {
   bottom: -9999px !important;
   z-index: -9999 !important;
 }
+
+/* ============================================================
+   2x2 INSTITUTIONAL THEMES (CEC Black | TOP Navy x Dark | Light)
+   ============================================================ */
+html[data-institution="CEC"][data-theme="dark"] body.result-page {
+  background: #000000 !important;
+  color: #ffffff !important;
+}
+html[data-institution="CEC"][data-theme="dark"] body.result-page .card,
+html[data-institution="CEC"][data-theme="dark"] body.result-page .result-card,
+html[data-institution="CEC"][data-theme="dark"] body.result-page .breakdown-card,
+html[data-institution="CEC"][data-theme="dark"] body.result-page .modal-box {
+  background: #0b0b0b !important;
+  border-color: rgba(255, 255, 255, 0.14) !important;
+}
+
+html[data-institution="TOP"][data-theme="dark"] body.result-page {
+  background: #0b1120 !important;
+  color: #f8fafc !important;
+}
+html[data-institution="TOP"][data-theme="dark"] body.result-page .card,
+html[data-institution="TOP"][data-theme="dark"] body.result-page .result-card,
+html[data-institution="TOP"][data-theme="dark"] body.result-page .breakdown-card,
+html[data-institution="TOP"][data-theme="dark"] body.result-page .modal-box {
+  background: #131c31 !important;
+  border-color: rgba(255, 255, 255, 0.14) !important;
+}
+
+html[data-institution="CEC"][data-theme="light"] body.result-page {
+  background: #808080 !important;
+  color: #0f172a !important;
+}
+html[data-institution="TOP"][data-theme="light"] body.result-page {
+  background: #898e98 !important;
+  color: #0f172a !important;
+}
+html[data-theme="light"] body.result-page .card,
+html[data-theme="light"] body.result-page .result-card,
+html[data-theme="light"] body.result-page .breakdown-card,
+html[data-theme="light"] body.result-page .modal-box {
+  background: #ffffff !important;
+  color: #0f172a !important;
+  border-color: #cbd5e1 !important;
+}
+html[data-theme="light"] body.result-page .dashboard-header {
+  background: #ffffff !important;
+  color: #0f172a !important;
+  border-bottom-color: #cbd5e1 !important;
+}
+html[data-institution="CEC"][data-theme="light"] body.result-page .btn-primary {
+  background: #000000 !important;
+  border-color: #000000 !important;
+  color: #ffffff !important;
+}
+html[data-institution="TOP"][data-theme="light"] body.result-page .btn-primary {
+  background: #131c31 !important;
+  border-color: #131c31 !important;
+  color: #ffffff !important;
+}
+html[data-institution="CEC"] body.result-page #bottom-ad-banner { background: #000000 !important; }
+html[data-institution="TOP"] body.result-page #bottom-ad-banner { background: #131c31 !important; }

@@ -1183,39 +1183,39 @@ export const isWeeklyExam = isExam; // Backward compatibility alias
  */
 export const TOPSCORE_COLORS = {
   // 1. Grade & Score Tiers (Nilai Ujian & Persentase)
-  STAR: '#00c000ff', // 100% Star ★ uses Pure Green in system (Identical to Grade A Excellent)
-  STAR_8HEX: '#00c000ff', // 8-digit hex alias with alpha
+  STAR: '#22c55e', // 100% Star ★ uses Modern Editorial Green in Dark Mode (Light Mode: #15803d)
+  STAR_8HEX: '#22c55eff', // 8-digit hex alias with alpha
   LEGEND_GIMMICK: '#a855f7', // Vibrant Purple exclusively for 100% celebration gimmick on Result Page
   LEGEND_GIMMICK_RGB: '168, 85, 247',
-  A: '#00c000ff', // Top 1/3 above pass (Default 87–99% | Pure Green - Excellent)
-  A_8HEX: '#00c000ff', // 8-digit hex alias with alpha
-  B: '#70e000ff', // Middle 1/3 above pass (Default 74–86% | Exact Midpoint Lime - Very Good)
-  C: '#FFFF00', // First 1/3 above pass (Default 60–73% | Pure Yellow - Good / Passing Standard)
-  D: '#FF8000', // Upper 1/2 below pass (Default 30–59% | Exact Midpoint Orange - Enough)
-  E: '#FF0000', // Lower 1/2 below pass (Default 0–29% | Pure Red - Less)
-  REMEDIAL: '#FFFF00', // Remedial Exam Grade R (Pure Yellow - identical to Grade C)
-  FORGIVEN: '#FF0000', // Admin-Forgiven Prerequisite Override Grade F (Pure Red #FF0000 - identical to Grade E)
+  A: '#22c55e', // Top 1/3 above pass (Default 87–99% | Modern Editorial Green - Excellent)
+  A_8HEX: '#22c55eff', // 8-digit hex alias with alpha
+  B: '#6ce615', // Middle 1/3 above pass (Default 74–86% | Exact HSL Midpoint A<->C - Very Good)
+  C: '#facc15', // First 1/3 above pass (Default 60–73% | Modern Editorial Yellow - Good / Passing Standard)
+  D: '#f47c2d', // Upper 1/2 below pass (Default 30–59% | Exact HSL Midpoint C<->E - Enough)
+  E: '#ef4444', // Lower 1/2 below pass (Default 0–29% | Modern Editorial Red - Less)
+  REMEDIAL: '#facc15', // Remedial Exam Grade R (identical to Grade C)
+  FORGIVEN: '#ef4444', // Admin-Forgiven Prerequisite Override Grade F (identical to Grade E)
   X: '#a855f7', // Special Grade X for Alumni (Purple)
   PURPLE: '#a855f7',
   NEUTRAL: '#94a3b8', // Neutral Slate Gray for Cold Start / START / Placeholder
   NEUTRAL_RGB: '148, 163, 184',
 
   // 2. RGB Equivalents for Opacities, Shadows, & Glows
-  STAR_RGB: '0, 192, 0',
-  A_RGB: '0, 192, 0',
-  B_RGB: '112, 224, 0',
-  C_RGB: '255, 255, 0',
-  D_RGB: '255, 128, 0',
-  E_RGB: '255, 0, 0',
-  REMEDIAL_RGB: '255, 255, 0',
-  FORGIVEN_RGB: '255, 0, 0',
+  STAR_RGB: '34, 197, 94',
+  A_RGB: '34, 197, 94',
+  B_RGB: '108, 230, 21',
+  C_RGB: '250, 204, 21',
+  D_RGB: '244, 124, 45',
+  E_RGB: '239, 68, 68',
+  REMEDIAL_RGB: '250, 204, 21',
+  FORGIVEN_RGB: '239, 68, 68',
   X_RGB: '168, 85, 247',
   PURPLE_RGB: '168, 85, 247',
 
   // 3. Question Answer Evaluation Status (Result Page)
-  CORRECT: '#00c000ff', // Full point (1.0 pt)  -> Pure Green (Strictly referencing Grade A, never Star)
-  PARTIAL: '#FFFF00', // Half point (0.5 pt)  -> Pure Yellow (Grade C standard)
-  INCORRECT: '#FF0000', // Zero point (0.0 pt)  -> Pure Red (Grade E Less tier)
+  CORRECT: '#22c55e', // Full point (1.0 pt)  -> Grade A
+  PARTIAL: '#facc15', // Half point (0.5 pt)  -> Grade C
+  INCORRECT: '#ef4444', // Zero point (0.0 pt)  -> Grade E
 
   // 4. Grade Badge Text Contrast
   TEXT_STAR: '#0F172A', // Deep dark slate star symbol on ★ badge (Universal Dark Standard)
@@ -1409,42 +1409,42 @@ export const INSTITUTION_GRADING_SCALES = (() => {
 export const DEFAULT_COLOR_SYSTEM = Object.freeze({
   // 1. 4-Pillar Architecture (ABCD System & Themes)
   quadA: '#ff2d87', // Pilar A (ADMIN & Theme A)
-  quadB: '#FF8000', // Pilar B (BOARD & Theme B)
-  quadC: '#70e000', // Pilar C (CLASS & Theme C)
+  quadB: '#f47c2d', // Pilar B (BOARD & Theme B)
+  quadC: '#6ce615', // Pilar C (CLASS & Theme C)
   quadD: '#38bdf8', // Pilar D (DATA & Theme D)
 
   // 2. Dual Pairs (Components & Test Types)
-  words: '#70e000', // Words (WRD) -> Lime
+  words: '#6ce615', // Words (WRD) -> Lime
   phrases: '#ff2d87', // Phrases (PHR) -> Pink
-  task: '#70e000', // Task (Formatif) -> Lime
+  task: '#6ce615', // Task (Formatif) -> Lime
   exam: '#ff2d87', // Exam (Milestone) -> Pink
 
   // 3. 3-Pillar Evaluations & Semantic Alerts
-  correct: '#00c000', // Correct (1.0 pt) & Status Sukses/Aktif
-  partial: '#FFFF00', // Partial (0.5 pt) & Status Warning/Pending/Remedi
-  incorrect: '#FF0000', // Incorrect (0.0 pt) & Status Danger/Hapus/Forgive
+  correct: '#22c55e', // Correct (1.0 pt) & Status Sukses/Aktif
+  partial: '#facc15', // Partial (0.5 pt) & Status Warning/Pending/Remedi
+  incorrect: '#ef4444', // Incorrect (0.0 pt) & Status Danger/Hapus/Forgive
 
   // 4. Action Buttons (Primary CTA & Permanent Danger) - Single Accent SSOT (#38bdf8)
   btnPrimary: '#38bdf8', // Primary Action CTA (Save, Proceed, Submit)
   btnPrimaryText: '#090d16', // High-contrast dark text on #38bdf8 (WCAG AAA 9.8:1)
-  btnDanger: '#ff0000',  // Permanent Danger Action (Delete, Purge, Kick)
+  btnDanger: '#ef4444',  // Permanent Danger Action (Delete, Purge, Kick)
 
   // 5. 7-Step Repetition Rainbow Spectrum (Pips 1-7)
-  rainbow1: '#FF0000', // Pip 1: Merah
-  rainbow2: '#FF8000', // Pip 2: Jingga
-  rainbow3: '#FFFF00', // Pip 3: Kuning
-  rainbow4: '#00c000', // Pip 4: Hijau
+  rainbow1: '#ef4444', // Pip 1: Merah
+  rainbow2: '#f47c2d', // Pip 2: Jingga
+  rainbow3: '#facc15', // Pip 3: Kuning
+  rainbow4: '#22c55e', // Pip 4: Hijau
   rainbow5: '#38bdf8', // Pip 5: Biru
   rainbow6: '#4f46e5', // Pip 6: Nila (Indigo)
   rainbow7: '#a855f7', // Pip 7: Ungu Spektrum (Tetap Ungu)
 
   // 5. Academic Grade Scale (Rapor Siswa)
   gradeStar: '#a855f7', // Grade Star ★ (100%)
-  gradeA: '#00c000', // Grade A (90-99%)
-  gradeB: '#70e000', // Grade B (80-89%)
-  gradeC: '#FFFF00', // Grade C (60-79%)
-  gradeD: '#FF8000', // Grade D (30-59%)
-  gradeE: '#FF0000'  // Grade E (0-29%)
+  gradeA: '#22c55e', // Grade A (90-99%)
+  gradeB: '#6ce615', // Grade B (80-89%)
+  gradeC: '#facc15', // Grade C (60-79%)
+  gradeD: '#f47c2d', // Grade D (30-59%)
+  gradeE: '#ef4444'  // Grade E (0-29%)
 });
 
 /**

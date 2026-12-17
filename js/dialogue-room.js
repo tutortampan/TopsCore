@@ -6,6 +6,7 @@ import { WebRTCCallEngine } from './webrtc-call.js';
 import { DialoguePacingEngine } from './dialogue-pacing.js';
 import { evaluateAndSaveSpeech } from './speech-eval.js';
 import { TOPSCORE_COLORS } from './grading.js';
+import { applyInstitutionTheme } from './app.js?v=20261106_v160';
 import { getSvgIcon } from './svg-icons.js?v=20261114_v487';
 
 class DialogueRoomApp {
@@ -62,6 +63,9 @@ class DialogueRoomApp {
   async init() {
     this.sb = await getSupabase();
     this._loadStudentSession();
+    if (this.student && this.student.institution_name) {
+      applyInstitutionTheme(this.student.institution_name);
+    }
     this._parseUrlParams();
     await this._hydrateStudentProfile();
     await this._loadTestDetails();
