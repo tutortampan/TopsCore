@@ -39,14 +39,14 @@ export async function openTestBuilder(testId = null, initialClassId = null, init
       <div class="modal-body p-0" style="flex: 1; overflow: hidden; display: flex; flex-direction: column;">
         <!-- Step Navigation Tabs -->
         <div class="builder-tabs" style="display: flex; border-bottom: 1px solid var(--clr-border); background: var(--clr-bg-2);">
-          <button class="builder-tab active" data-tab="tab-details" style="flex: 1; padding: 10px; border: none; background: transparent; cursor: pointer; font-weight: 700; border-bottom: 3px solid var(--clr-primary);">
+          <button class="builder-tab active" data-tab="tab-details" style="flex: 1; padding: 10px; border: none; background: transparent; cursor: pointer; font-weight:var(--fw-strong); border-bottom: 3px solid var(--clr-primary);">
             1. Details &amp; Type
           </button>
-          <button class="builder-tab" data-tab="tab-topics" style="flex: 1; padding: 10px; border: none; background: transparent; cursor: pointer; font-weight: 700;">
+          <button class="builder-tab" data-tab="tab-topics" style="flex: 1; padding: 10px; border: none; background: transparent; cursor: pointer; font-weight:var(--fw-strong);">
             2. Topic Coverage
           </button>
 
-          <button class="builder-tab" data-tab="tab-publish" style="flex: 1; padding: 10px; border: none; background: transparent; cursor: pointer; font-weight: 700;">
+          <button class="builder-tab" data-tab="tab-publish" style="flex: 1; padding: 10px; border: none; background: transparent; cursor: pointer; font-weight:var(--fw-strong);">
             3. Review &amp; Freeze
           </button>
         </div>
@@ -72,7 +72,7 @@ export async function openTestBuilder(testId = null, initialClassId = null, init
                   <div class="mt-2 p-2 rounded" style="background:rgba(56,189,248,0.06);border:1px solid rgba(56,189,248,0.2);">
                     <label style="cursor:pointer;display:flex;align-items:center;gap:8px;margin-bottom:0;">
                       <input type="checkbox" id="wiz-standalone" style="accent-color:#38bdf8;" />
-                      <span style="font-size:12px;font-weight:700;color:#38bdf8;">Placement / Standalone Test</span>
+                      <span style="font-size:12px;font-weight:var(--fw-strong);color:#38bdf8;">Placement / Standalone Test</span>
                     </label>
                     <div class="text-muted text-xs mt-1" style="margin-left:20px;line-height:1.4;">
                       Bypasses all prerequisite gating, 7×7 repetitive mastery, and linear topic sequences. Any student can take this test standalone.
@@ -228,7 +228,7 @@ export async function openTestBuilder(testId = null, initialClassId = null, init
 
               <div class="p-4 rounded mb-4" style="background:rgba(0,0,0,0.25);border:1px solid var(--clr-border);">
                 <div class="d-flex justify-between align-center mb-3">
-                  <h4 class="m-0" id="rev-title" style="font-size: 16px;font-weight:700;">—</h4>
+                  <h4 class="m-0" id="rev-title" style="font-size: 16px;font-weight:var(--fw-strong);">—</h4>
                   <span id="rev-type" class="badge badge-info">EVALUATION</span>
                 </div>
                 <div class="d-flex gap-4 flex-wrap text-sm mb-3">
@@ -243,7 +243,7 @@ export async function openTestBuilder(testId = null, initialClassId = null, init
                 <div class="d-flex align-center gap-2 p-3 rounded" style="background:rgba(16,185,129,0.08);border:1px solid rgba(16,185,129,0.3);">
                   <div style="font-size: 20px; display:inline-flex; align-items:center;">${getSvgIcon('lock', 20)}</div>
                   <div>
-                    <div style="font-size: 12px;font-weight:700;">Question Snapshot Immutability</div>
+                    <div style="font-size: 12px;font-weight:var(--fw-strong);">Question Snapshot Immutability</div>
                     <div class="text-xs text-muted">
                       Publishing will freeze exactly <strong id="rev-questions" class="text-success">0</strong> active questions into <code>test_questions</code>.
                     </div>

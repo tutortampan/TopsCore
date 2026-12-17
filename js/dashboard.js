@@ -620,7 +620,7 @@ import {
           modalEl.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(10,16,30,0.78);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:20px;';
           modalEl.innerHTML = `
             <div style="width:100%;max-width:420px;background:var(--bg-card,#0f172a);border:1.5px solid var(--primary-tactical,#38bdf8);border-radius:12px;padding:20px;box-shadow:0 16px 40px rgba(0,0,0,0.45);color:var(--text-primary,#f8fafc);">
-              <div style="font-size:16px;font-weight:800;margin-bottom:10px;">Choose Your Nickname</div>
+              <div style="font-size:16px;font-weight:var(--fw-strong);margin-bottom:10px;">Choose Your Nickname</div>
               <div style="font-size:12px;color:var(--text-secondary,#94a3b8);margin-bottom:10px;line-height:1.4;">Select the call-name from your name that tutors should use for you in class:</div>
               <div style="display:flex;flex-direction:column;gap:10px;">
                 ${candidates.map(c => `
@@ -1675,10 +1675,10 @@ import {
               span.textContent = part;
               if (index === 0) {
                 span.className = "text-xs font-bold text-slate-200 tracking-wide";
-                span.style.cssText = "font-size: 12px; font-weight: 700; color: #e2e8f0; letter-spacing: 0.025em;";
+                span.style.cssText = "font-size: 12px; font-weight:var(--fw-strong); color: #e2e8f0; letter-spacing: 0.025em;";
               } else {
                 span.className = "text-xs font-semibold text-slate-400 tracking-wide";
-                span.style.cssText = "font-size: 12px; font-weight: 600; color: #94a3b8; letter-spacing: 0.025em;";
+                span.style.cssText = "font-size: 12px; font-weight:var(--fw-strong); color: #94a3b8; letter-spacing: 0.025em;";
               }
               welcomeMetaEl.appendChild(span);
               if (index < parts.length - 1) {
@@ -2340,13 +2340,13 @@ import {
               subIndicatorHtml = `
                 <div class="rainbow-pass-single-row" style="display:flex; flex-direction:row; align-items:center; justify-content:space-between; gap:10px; margin:0; flex-wrap:nowrap;">
                   <div class="rainbow-pass-row" style="display:flex; align-items:center; gap:6px;">
-                    <span class="rainbow-pass-label" style="font-size:12px; font-weight:800; color:#94a3b8; letter-spacing:0.04em; text-transform:uppercase;">WRD</span>
+                    <span class="rainbow-pass-label" style="font-size:12px; font-weight:var(--fw-strong); color:#94a3b8; letter-spacing:0.04em; text-transform:uppercase;">WRD</span>
                     <div class="task-grades-subrow" style="display:flex; align-items:center; gap:2px; margin:0;">
                       ${wordsBoxesHtml}
                     </div>
                   </div>
                   <div class="rainbow-pass-row" style="display:flex; align-items:center; gap:6px;">
-                    <span class="rainbow-pass-label" style="font-size:12px; font-weight:800; color:#94a3b8; letter-spacing:0.04em; text-transform:uppercase;">PHR</span>
+                    <span class="rainbow-pass-label" style="font-size:12px; font-weight:var(--fw-strong); color:#94a3b8; letter-spacing:0.04em; text-transform:uppercase;">PHR</span>
                     <div class="task-grades-subrow" style="display:flex; align-items:center; gap:2px; margin:0;">
                       ${phrasesBoxesHtml}
                     </div>
@@ -2357,13 +2357,13 @@ import {
               subIndicatorHtml = `
                 <div class="rainbow-pass-double-deck" style="display:flex; flex-direction:column; gap:10px; margin:0;">
                   <div class="rainbow-pass-row" style="display:flex; align-items:center; gap:10px;">
-                    <span class="rainbow-pass-label" style="display:inline-block; width:32px; min-width:32px; max-width:32px; font-size: 12px; font-weight:800; color:#94a3b8; letter-spacing:0.04em; text-transform:uppercase;">WRD</span>
+                    <span class="rainbow-pass-label" style="display:inline-block; width:32px; min-width:32px; max-width:32px; font-size: 12px; font-weight:var(--fw-strong); color:#94a3b8; letter-spacing:0.04em; text-transform:uppercase;">WRD</span>
                     <div class="task-grades-subrow" style="display:flex; align-items:center; gap:2px; margin:0;">
                       ${wordsBoxesHtml}
                     </div>
                   </div>
                   <div class="rainbow-pass-row" style="display:flex; align-items:center; gap:10px;">
-                    <span class="rainbow-pass-label" style="display:inline-block; width:32px; min-width:32px; max-width:32px; font-size: 12px; font-weight:800; color:#94a3b8; letter-spacing:0.04em; text-transform:uppercase;">PHR</span>
+                    <span class="rainbow-pass-label" style="display:inline-block; width:32px; min-width:32px; max-width:32px; font-size: 12px; font-weight:var(--fw-strong); color:#94a3b8; letter-spacing:0.04em; text-transform:uppercase;">PHR</span>
                     <div class="task-grades-subrow" style="display:flex; align-items:center; gap:2px; margin:0;">
                       ${phrasesBoxesHtml}
                     </div>
@@ -2375,7 +2375,7 @@ import {
             subIndicatorHtml = `
               <div class="rainbow-pass-single-deck" style="display:flex; flex-direction:column; gap:10px; margin:0;">
                 <div class="rainbow-pass-row" style="display:flex; align-items:center; gap:10px;">
-                  <span class="rainbow-pass-label" style="display:inline-block; width:32px; min-width:32px; max-width:32px; font-size: 12px; font-weight:800; color:#94a3b8; letter-spacing:0.04em; text-transform:uppercase;">WRD</span>
+                  <span class="rainbow-pass-label" style="display:inline-block; width:32px; min-width:32px; max-width:32px; font-size: 12px; font-weight:var(--fw-strong); color:#94a3b8; letter-spacing:0.04em; text-transform:uppercase;">WRD</span>
                   <div class="task-grades-subrow" style="display:flex; align-items:center; gap:2px; margin:0;">
                     ${wordsBoxesHtml}
                   </div>
@@ -2387,8 +2387,8 @@ import {
           container.classList.add('is-story');
           const reqMin = Number(activeTestItem.minimum_required_score) || Number(activeTestItem.payload?.min_score) || 60;
           subIndicatorHtml = `
-            <div class="next-test-sub" style="display:flex; flex-direction:column; gap:4px; font-size:12px; font-weight:700; color:#94a3b8; margin:0;">
-              <span style="color:#38bdf8; font-weight:800;">Passing: ${reqMin}%</span>
+            <div class="next-test-sub" style="display:flex; flex-direction:column; gap:4px; font-size:12px; font-weight:var(--fw-strong); color:#94a3b8; margin:0;">
+              <span style="color:#38bdf8; font-weight:var(--fw-strong);">Passing: ${reqMin}%</span>
               <span>1x Pass Required &bull; Monologue &amp; Dialogue</span>
             </div>
           `;
@@ -2396,8 +2396,8 @@ import {
           container.classList.add('is-basic');
           const reqMin = Number(activeTestItem.minimum_required_score) || Number(activeTestItem.payload?.min_score) || 50;
           subIndicatorHtml = `
-            <div class="next-test-sub" style="display:flex; flex-direction:column; gap:4px; font-size:12px; font-weight:700; color:#94a3b8; margin:0;">
-              <span style="color:#38bdf8; font-weight:800;">Passing: ${reqMin}%</span>
+            <div class="next-test-sub" style="display:flex; flex-direction:column; gap:4px; font-size:12px; font-weight:var(--fw-strong); color:#94a3b8; margin:0;">
+              <span style="color:#38bdf8; font-weight:var(--fw-strong);">Passing: ${reqMin}%</span>
               <span>Module M1 &bull; ${targetReps}x Repetitions Required</span>
             </div>
           `;
@@ -2495,8 +2495,8 @@ import {
               : (safePct >= reqMin ? 'var(--grade-c)' : 'var(--grade-d)');
             const isPassed = safePct >= reqMin;
             return `<span style="display:inline-flex; align-items:center; gap:10px; font-size:12px; white-space:nowrap;">
-              <span style="color:#94a3b8; font-weight:600; min-width:56px;">Min: ${reqMin}%</span>
-              <span style="color:${clr}; font-weight:800;">Best: ${safePct}% ${isPassed ? '✓' : ''}</span>
+              <span style="color:#94a3b8; font-weight:var(--fw-strong); min-width:56px;">Min: ${reqMin}%</span>
+              <span style="color:${clr}; font-weight:var(--fw-strong);">Best: ${safePct}% ${isPassed ? '✓' : ''}</span>
             </span>`;
           };
 
@@ -2504,11 +2504,11 @@ import {
             subIndicatorHtml = `
               <div class="exam-status-double-deck" style="display:flex; flex-direction:column; gap:10px; margin:0;">
                 <div class="exam-status-row" style="display:flex; align-items:center; gap:10px;">
-                  <span class="rainbow-pass-label" style="display:inline-block; width:68px; min-width:68px; max-width:68px; font-size: 12px; font-weight:800; color:#e2e8f0; letter-spacing:0.04em; text-transform:uppercase;">WORDS</span>
+                  <span class="rainbow-pass-label" style="display:inline-block; width:68px; min-width:68px; max-width:68px; font-size: 12px; font-weight:var(--fw-strong); color:#e2e8f0; letter-spacing:0.04em; text-transform:uppercase;">WORDS</span>
                   ${renderExamCompStatus(wBestPct)}
                 </div>
                 <div class="exam-status-row" style="display:flex; align-items:center; gap:10px;">
-                  <span class="rainbow-pass-label" style="display:inline-block; width:68px; min-width:68px; max-width:68px; font-size: 12px; font-weight:800; color:#e2e8f0; letter-spacing:0.04em; text-transform:uppercase;">PHRASES</span>
+                  <span class="rainbow-pass-label" style="display:inline-block; width:68px; min-width:68px; max-width:68px; font-size: 12px; font-weight:var(--fw-strong); color:#e2e8f0; letter-spacing:0.04em; text-transform:uppercase;">PHRASES</span>
                   ${renderExamCompStatus(pBestPct)}
                 </div>
               </div>
@@ -2517,7 +2517,7 @@ import {
             subIndicatorHtml = `
               <div class="exam-status-single-deck" style="display:flex; flex-direction:column; gap:10px; margin:0;">
                 <div class="exam-status-row" style="display:flex; align-items:center; gap:10px;">
-                  <span class="rainbow-pass-label" style="display:inline-block; width:68px; min-width:68px; max-width:68px; font-size: 12px; font-weight:800; color:#e2e8f0; letter-spacing:0.04em; text-transform:uppercase;">WORDS</span>
+                  <span class="rainbow-pass-label" style="display:inline-block; width:68px; min-width:68px; max-width:68px; font-size: 12px; font-weight:var(--fw-strong); color:#e2e8f0; letter-spacing:0.04em; text-transform:uppercase;">WORDS</span>
                   ${renderExamCompStatus(wBestPct)}
                 </div>
               </div>
@@ -2529,13 +2529,13 @@ import {
           let examStatusText = `Passing: ${reqMin}%`;
           if (bestScore > 0) {
             const clr = typeof getGradeColorByScore === 'function' ? getGradeColorByScore(bestScore, { passThreshold: reqMin }) : (bestScore >= reqMin ? 'var(--grade-c)' : 'var(--grade-d)');
-            examStatusText = `Best: <span style="color:${clr};font-weight:800;">${Math.round(bestScore)}% ${bestScore >= reqMin ? '✓' : ''}</span> &bull; Passing: ${reqMin}%`;
+            examStatusText = `Best: <span style="color:${clr};font-weight:var(--fw-strong);">${Math.round(bestScore)}% ${bestScore >= reqMin ? '✓' : ''}</span> &bull; Passing: ${reqMin}%`;
           }
           const sessionHint = (isUnlocked && isWhitelisted)
             ? 'Live session active'
             : 'Waiting for Tutor to open exam session';
           subIndicatorHtml = `
-            <div class="next-test-sub" style="display:flex; flex-direction:column; gap:4px; font-size:12px; font-weight:700; color:#94a3b8; margin:0;">
+            <div class="next-test-sub" style="display:flex; flex-direction:column; gap:4px; font-size:12px; font-weight:var(--fw-strong); color:#94a3b8; margin:0;">
               <span>${examStatusText}</span>
               <span>${sessionHint}</span>
             </div>
@@ -3050,7 +3050,7 @@ import {
           if (mParts.length > 1) {
             const mLine1 = mParts[0].trim();
             const mLine2 = mParts.slice(1).join(' - ').trim();
-            titleEl.innerHTML = `<span style="display:block;font-size:16px;font-weight:800;color:inherit;line-height:1.2;">${escHtml(mLine1)}</span><span style="display:block;font-size:12px;font-weight:700;color:var(--cyan-adaptive, #38bdf8);line-height:1.2;margin-top:2px;">${escHtml(mLine2)}</span>`;
+            titleEl.innerHTML = `<span style="display:block;font-size:16px;font-weight:var(--fw-strong);color:inherit;line-height:1.2;">${escHtml(mLine1)}</span><span style="display:block;font-size:12px;font-weight:var(--fw-strong);color:var(--cyan-adaptive, #38bdf8);line-height:1.2;margin-top:2px;">${escHtml(mLine2)}</span>`;
           } else {
             titleEl.textContent = rawMTitle;
           }
@@ -3170,7 +3170,7 @@ import {
               const reqMinModal = Number(data.passThreshold) || 70;
               const pct = data.wordsBest ? Math.round(Number(data.wordsBest.percentage ?? data.wordsBest.effective_score ?? 0)) : 0;
               const clr = typeof getGradeColorByScore === 'function' ? getGradeColorByScore(pct, { passThreshold: reqMinModal }) : (pct >= reqMinModal ? 'var(--grade-a)' : 'var(--grade-d)');
-              wordsExamView.innerHTML = `<span style="color:${clr};font-size:14px;font-weight:800;">Best: ${pct}% ${pct >= reqMinModal ? '✓' : ''}</span>`;
+              wordsExamView.innerHTML = `<span style="color:${clr};font-size:14px;font-weight:var(--fw-strong);">Best: ${pct}% ${pct >= reqMinModal ? '✓' : ''}</span>`;
             }
             if (wordsStatus) wordsStatus.textContent = '';
           } else {
@@ -3204,7 +3204,7 @@ import {
               const reqMinModal = Number(data.passThreshold) || 70;
               const pct = data.phrasesBest ? Math.round(Number(data.phrasesBest.percentage ?? data.phrasesBest.effective_score ?? 0)) : 0;
               const clr = typeof getGradeColorByScore === 'function' ? getGradeColorByScore(pct, { passThreshold: reqMinModal }) : (pct >= reqMinModal ? 'var(--grade-a)' : 'var(--grade-d)');
-              phrasesExamView.innerHTML = `<span style="color:${clr};font-size:14px;font-weight:800;">Best: ${pct}% ${pct >= reqMinModal ? '✓' : ''}</span>`;
+              phrasesExamView.innerHTML = `<span style="color:${clr};font-size:14px;font-weight:var(--fw-strong);">Best: ${pct}% ${pct >= reqMinModal ? '✓' : ''}</span>`;
             }
             if (phrasesStatus) phrasesStatus.textContent = '';
           } else {
@@ -3877,10 +3877,10 @@ import {
                   const gColor = typeof getGradeColorByScore === 'function' ? getGradeColorByScore(pct) : 'inherit';
                   return `
                     <tr style="border-bottom:1px solid var(--clr-border-muted);">
-                      <td style="padding:8px 10px; font-weight:600; color:var(--clr-text-1);">${escapeHtml(keyLabel)}</td>
-                      <td style="padding:8px 10px; text-align:center;"><span style="color:var(--clr-text-2); font-size:12px; font-weight:600;">${escapeHtml(a.exam_type)}</span></td>
-                      <td style="padding:8px 10px; text-align:center; font-weight:700; color:var(--clr-text-1);">${escapeHtml(scoreDisplay)}</td>
-                      <td style="padding:8px 10px; text-align:center; font-weight:700; color:${gColor};">${pct}%</td>
+                      <td style="padding:8px 10px; font-weight:var(--fw-strong); color:var(--clr-text-1);">${escapeHtml(keyLabel)}</td>
+                      <td style="padding:8px 10px; text-align:center;"><span style="color:var(--clr-text-2); font-size:12px; font-weight:var(--fw-strong);">${escapeHtml(a.exam_type)}</span></td>
+                      <td style="padding:8px 10px; text-align:center; font-weight:var(--fw-strong); color:var(--clr-text-1);">${escapeHtml(scoreDisplay)}</td>
+                      <td style="padding:8px 10px; text-align:center; font-weight:var(--fw-strong); color:${gColor};">${pct}%</td>
                       <td style="padding:8px 10px; text-align:center;">${typeof formatGradeBadgeHtml === 'function' ? formatGradeBadgeHtml(a.grade || 'C', pct) : (a.grade || '—')}</td>
                       <td style="padding:8px 10px; text-align:right; color:var(--clr-text-3); font-size: 12px;">${escapeHtml(a.notes || 'Tutor Evaluation')}</td>
                     </tr>
@@ -4250,27 +4250,27 @@ import {
             const isSt = dispGrd === '★' || dispGrd === 'S';
             const txtClr = isSt ? TOPSCORE_COLORS.TEXT_STAR : (hasAttempt ? TOPSCORE_COLORS.TEXT_DARK : '#64748b');
             const tok = hasAttempt ? resolveTopLightColorToken(scoreClr, txtClr) : { isLight: false, textClr: '#64748b', badgeBg: scoreClr, badgeTxt: txtClr, tintRgb: '100, 116, 139', tintAlpha: 0.08 };
-            const remSup = bestComp?.isRem ? '<sup class="asm-rem-sup" style="color:var(--grade-c);font-size:12px;font-weight:600;margin-left:1px;">R</sup>' : '';
+            const remSup = bestComp?.isRem ? '<sup class="asm-rem-sup" style="color:var(--grade-c);font-size:12px;font-weight:var(--fw-strong);margin-left:1px;">R</sup>' : '';
             const scoreH = hasAttempt
-              ? `<span style="color:${tok.textClr} !important; font-weight:${tok.isLight ? '700' : '400'}; font-family:'Inter', sans-serif;">${scoreVal.toFixed(0)}%${remSup}</span>`
-              : `<span style="color:#64748b !important; font-weight:400; font-family:'Inter', sans-serif;">—</span>`;
+              ? `<span style="color:${tok.textClr} !important; font-weight:var(--fw-body); font-family:'Inter', sans-serif;">${scoreVal.toFixed(0)}%${remSup}</span>`
+              : `<span style="color:#64748b !important; font-weight:var(--fw-body); font-family:'Inter', sans-serif;">—</span>`;
 
             const gradeH = hasAttempt
-              ? `<span class="grade-circle grade-circle-${String(dispGrd).toLowerCase()}" style="background:${tok.badgeBg} !important; color:${tok.badgeTxt} !important; width:24px; height:20px; font-size:12px; display:inline-flex; align-items:center; justify-content:center; border-radius:50%; font-weight:600; box-shadow: none !important; font-family:'Inter', sans-serif;">${dispGrd}</span>`
-              : `<span class="grade-circle grade-circle-empty" style="background:rgba(255,255,255,0.08) !important; color:#64748b !important; width:24px; height:20px; font-size:12px; display:inline-flex; align-items:center; justify-content:center; border-radius:50%; font-weight:600; box-shadow: none !important; font-family:'Inter', sans-serif; border: 1px dashed rgba(255,255,255,0.18);">—</span>`;
+              ? `<span class="grade-circle grade-circle-${String(dispGrd).toLowerCase()}" style="background:${tok.badgeBg} !important; color:${tok.badgeTxt} !important; width:24px; height:20px; font-size:12px; display:inline-flex; align-items:center; justify-content:center; border-radius:50%; font-weight:var(--fw-strong); box-shadow: none !important; font-family:'Inter', sans-serif;">${dispGrd}</span>`
+              : `<span class="grade-circle grade-circle-empty" style="background:rgba(255,255,255,0.08) !important; color:#64748b !important; width:24px; height:20px; font-size:12px; display:inline-flex; align-items:center; justify-content:center; border-radius:50%; font-weight:var(--fw-strong); box-shadow: none !important; font-family:'Inter', sans-serif; border: 1px dashed rgba(255,255,255,0.18);">—</span>`;
 
             const rStyle = hasAttempt
               ? `background: linear-gradient(90deg, rgba(${tok.tintRgb}, ${tok.tintAlpha}) 0%, rgba(${tok.tintRgb}, 0.02) 60%, transparent 100%) !important; border-bottom: 1px solid rgba(${tok.tintRgb}, ${tok.isLight ? '0.28' : '0.35'}) !important; border-top: none !important; box-shadow: none !important;`
               : `background: transparent !important; border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important; border-top: none !important; box-shadow: none !important;`;
 
-            const numH = `<span style="font-weight:400; font-family:'Inter', sans-serif;">${currentNum}</span>`;
+            const numH = `<span style="font-weight:var(--fw-body); font-family:'Inter', sans-serif;">${currentNum}</span>`;
             const fullTitle = `${testTitle} - ${compLabel}`;
 
             return `
               <div class="completed-row is-exam-row" style="${rStyle}" onclick="window.handleCompletedExamComponentClick('${t.id}', '${compKey}')">
                 <span class="completed-col-num">${numH}</span>
                 <div class="completed-col-name-wrap">
-                  <span class="completed-col-name" style="font-weight: 400 !important;" title="${escapeHtml(fullTitle)}">
+                  <span class="completed-col-name" style="font-weight:var(--fw-body) !important;" title="${escapeHtml(fullTitle)}">
                     ${escapeHtml(fullTitle)}
                   </span>
                 </div>
@@ -4387,11 +4387,11 @@ import {
               taskSubRowHtml = `
                 <div class="task-grades-single-row" style="display:flex; flex-direction:row; align-items:center; gap:10px; margin-top:2px; flex-wrap:nowrap;">
                   <div class="task-grades-subrow task-grades-words-subrow" style="display:flex; align-items:center; gap:3px;">
-                    <span class="comp-label comp-label-words" style="font-size:12px; font-weight:800; color:var(--quad-c); letter-spacing:0.04em; text-transform:uppercase;">WRD</span>
+                    <span class="comp-label comp-label-words" style="font-size:12px; font-weight:var(--fw-strong); color:var(--quad-c); letter-spacing:0.04em; text-transform:uppercase;">WRD</span>
                     <div style="display:flex; align-items:center; gap:2px;">${wordsChipsHtml}</div>
                   </div>
                   <div class="task-grades-subrow task-grades-phrases-subrow" style="display:flex; align-items:center; gap:3px;">
-                    <span class="comp-label comp-label-phrases" style="font-size:12px; font-weight:800; color:var(--quad-b); letter-spacing:0.04em; text-transform:uppercase;">PHR</span>
+                    <span class="comp-label comp-label-phrases" style="font-size:12px; font-weight:var(--fw-strong); color:var(--quad-b); letter-spacing:0.04em; text-transform:uppercase;">PHR</span>
                     <div style="display:flex; align-items:center; gap:2px;">${phrasesChipsHtml}</div>
                   </div>
                 </div>
@@ -4399,11 +4399,11 @@ import {
             } else {
               taskSubRowHtml = `
                 <div class="task-grades-subrow task-grades-words-subrow" style="display:flex; align-items:center; gap:3px; margin-top:2px;">
-                  <span class="comp-label comp-label-words" style="display:inline-block; width:26px; min-width:26px; max-width:26px; font-size: 12px; font-weight:800; color:var(--quad-c); letter-spacing:0.04em; text-transform:uppercase;">WRD</span>
+                  <span class="comp-label comp-label-words" style="display:inline-block; width:26px; min-width:26px; max-width:26px; font-size: 12px; font-weight:var(--fw-strong); color:var(--quad-c); letter-spacing:0.04em; text-transform:uppercase;">WRD</span>
                   <div style="display:flex; align-items:center; gap:2px;">${wordsChipsHtml}</div>
                 </div>
                 <div class="task-grades-subrow task-grades-phrases-subrow" style="display:flex; align-items:center; gap:3px; margin-top:2px;">
-                  <span class="comp-label comp-label-phrases" style="display:inline-block; width:26px; min-width:26px; max-width:26px; font-size: 12px; font-weight:800; color:var(--quad-b); letter-spacing:0.04em; text-transform:uppercase;">PHR</span>
+                  <span class="comp-label comp-label-phrases" style="display:inline-block; width:26px; min-width:26px; max-width:26px; font-size: 12px; font-weight:var(--fw-strong); color:var(--quad-b); letter-spacing:0.04em; text-transform:uppercase;">PHR</span>
                   <div style="display:flex; align-items:center; gap:2px;">${phrasesChipsHtml}</div>
                 </div>
               `;
@@ -4480,24 +4480,24 @@ import {
         const textColor = isStar ? TOPSCORE_COLORS.TEXT_STAR : TOPSCORE_COLORS.TEXT_DARK;
         const tok = resolveTopLightColorToken(scoreColor, textColor);
 
-        const remSup = best.isRem ? '<sup class="asm-rem-sup" style="color:var(--grade-c);font-size:12px;font-weight:600;margin-left:1px;">R</sup>' : '';
-        const scoreHtml = `<span style="color:${tok.textClr} !important; font-weight:${tok.isLight ? '700' : '400'}; font-family:'Inter', sans-serif;">${displayScore.toFixed(0)}%${remSup}</span>`;
+        const remSup = best.isRem ? '<sup class="asm-rem-sup" style="color:var(--grade-c);font-size:12px;font-weight:var(--fw-strong);margin-left:1px;">R</sup>' : '';
+        const scoreHtml = `<span style="color:${tok.textClr} !important; font-weight:var(--fw-body); font-family:'Inter', sans-serif;">${displayScore.toFixed(0)}%${remSup}</span>`;
 
         // Zero Table Glow: No box-shadow on grade-circle
-        const gradeHtml = `<span class="grade-circle grade-circle-${String(dispGrade).toLowerCase()}" style="background:${tok.badgeBg} !important; color:${tok.badgeTxt} !important; width:24px; height:20px; font-size:12px; display:inline-flex; align-items:center; justify-content:center; border-radius:50%; font-weight:600; box-shadow: none !important; font-family:'Inter', sans-serif;">${dispGrade}</span>`;
+        const gradeHtml = `<span class="grade-circle grade-circle-${String(dispGrade).toLowerCase()}" style="background:${tok.badgeBg} !important; color:${tok.badgeTxt} !important; width:24px; height:20px; font-size:12px; display:inline-flex; align-items:center; justify-content:center; border-radius:50%; font-weight:var(--fw-strong); box-shadow: none !important; font-family:'Inter', sans-serif;">${dispGrade}</span>`;
 
         // Row styling without neon glow (Zero Table Glow Invariant)
         const rowClass = isEx ? 'completed-row is-exam-row' : 'completed-row';
         const rowStyle = (isEx || tok.isLight)
           ? `background: linear-gradient(90deg, rgba(${tok.tintRgb}, ${tok.tintAlpha}) 0%, rgba(${tok.tintRgb}, 0.02) 60%, transparent 100%) !important; border-bottom: 1px solid rgba(${tok.tintRgb}, ${tok.isLight ? '0.28' : '0.35'}) !important; border-top: none !important; box-shadow: none !important;`
           : `background: transparent !important; border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important; border-top: none !important; box-shadow: none !important;`;
-        const numHtml = `<span style="font-weight:400; font-family:'Inter', sans-serif;">${num}</span>`;
+        const numHtml = `<span style="font-weight:var(--fw-body); font-family:'Inter', sans-serif;">${num}</span>`;
 
         html += `
           <div class="${rowClass}" style="${rowStyle}" onclick="window.handleCompletedExamClick('${t.id}')">
             <span class="completed-col-num">${numHtml}</span>
             <div class="completed-col-name-wrap">
-              <span class="completed-col-name" style="font-weight: 400 !important;" title="${escapeHtml(testTitle)}">
+              <span class="completed-col-name" style="font-weight:var(--fw-body) !important;" title="${escapeHtml(testTitle)}">
                 ${escapeHtml(testTitle)}
               </span>
               ${taskSubRowHtml}
@@ -4875,13 +4875,13 @@ import {
         container.innerHTML = isTopLightStandby
           ? `
             <div style="padding:20px 10px;background:#f8fafc;border:1px dashed #cbd5e1;border-radius:8px;text-align:center;font-size:12px;color:#475569;line-height:1.5;">
-              <span style="display:block;font-weight:700;color:#0284c7;margin-bottom:4px;">CLASS SCHEDULE STANDBY</span>
+              <span style="display:block;font-weight:var(--fw-strong);color:#0284c7;margin-bottom:4px;">CLASS SCHEDULE STANDBY</span>
               Class meeting schedule will be officially announced by instructor. Attendance is tracked live during active classroom sessions.
             </div>
           `
           : `
             <div style="padding:20px 10px;background:rgba(255,255,255,0.03);border:1px dashed rgba(255,255,255,0.15);border-radius:8px;text-align:center;font-size:12px;color:#94a3b8;line-height:1.5;">
-              <span style="display:block;font-weight:700;color:#38bdf8;margin-bottom:4px;">CLASS SCHEDULE STANDBY</span>
+              <span style="display:block;font-weight:var(--fw-strong);color:#38bdf8;margin-bottom:4px;">CLASS SCHEDULE STANDBY</span>
               Class meeting schedule will be officially announced by instructor. Attendance is tracked live during active classroom sessions.
             </div>
           `;
@@ -5095,8 +5095,8 @@ import {
               return `
                 <div style="padding:10px;border:1px solid rgba(148,163,184,0.18);border-radius:8px;background:rgba(15,23,42,0.45);">
                   <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px;">
-                    <span style="font-size:12px;font-weight:800;color:#94a3b8;letter-spacing:0.04em;">${r.label.toUpperCase()}</span>
-                    <span style="font-size:14px;font-weight:800;color:${clr};">${r.val}<span style="font-size:12px;color:#64748b;font-weight:600;">/25</span></span>
+                    <span style="font-size:12px;font-weight:var(--fw-strong);color:#94a3b8;letter-spacing:0.04em;">${r.label.toUpperCase()}</span>
+                    <span style="font-size:14px;font-weight:var(--fw-strong);color:${clr};">${r.val}<span style="font-size:12px;color:#64748b;font-weight:var(--fw-strong);">/25</span></span>
                   </div>
                   <div style="text-align:left;color:#cbd5e1;font-size:12px;line-height:1.45;">${r.fb ? esc(r.fb) : '—'}</div>
                 </div>`;
@@ -5193,7 +5193,7 @@ import {
           if (isPresent) {
             if (controlsEl) controlsEl.classList.add('hidden');
             if (descEl) {
-              descEl.innerHTML = `<span style="color:#00c000ff;font-weight:700;">✓ Checked In</span> (${attStatus.replace('PRESENT_PROXIMITY', 'GPS').replace('PRESENT_QR', 'Code')}). You are marked PRESENT for Meeting ${sessionData.session_number}.`;
+              descEl.innerHTML = `<span style="color:#00c000ff;font-weight:var(--fw-strong);">✓ Checked In</span> (${attStatus.replace('PRESENT_PROXIMITY', 'GPS').replace('PRESENT_QR', 'Code')}). You are marked PRESENT for Meeting ${sessionData.session_number}.`;
             }
             if (isExam && sessionData.target_test_id) {
               if (examCtaEl) examCtaEl.classList.remove('hidden');
@@ -5311,7 +5311,7 @@ import {
                     <strong style="color:#ffffff;">${entry.words} Words</strong>
                     <span style="color:#64748b;margin-left:4px;">(${entry.label})</span>
                   </div>
-                  <div style="font-weight:700;color:${isPaidAll ? 'var(--grade-a)' : 'var(--grade-e)'};">
+                  <div style="font-weight:var(--fw-strong);color:${isPaidAll ? 'var(--grade-a)' : 'var(--grade-e)'};">
                     Rp ${Number(entry.fineAmount || 0).toLocaleString('id-ID')} ${isPaidAll ? '(Paid)' : '(Unpaid)'}
                   </div>
                 </div>
@@ -5321,7 +5321,7 @@ import {
             historyEl.innerHTML = histHtml;
           } else {
             historyEl.innerHTML = `
-              <div style="display:flex;align-items:center;gap:8px;padding:4px 0;color:var(--grade-a);font-weight:600;">
+              <div style="display:flex;align-items:center;gap:8px;padding:4px 0;color:var(--grade-a);font-weight:var(--fw-strong);">
                 <span>✓</span> Clean English Area Record
               </div>
               <div style="font-size: 12px;color:#64748b;">
@@ -6025,12 +6025,12 @@ import {
                 </div>
               </div>
               <div class="th-col th-point" style="display:flex; align-items:center; justify-content:center;">
-                <span class="leaderboard-score-val" style="color:${nickGradeClr}; font-weight:400; font-size:14px; font-variant-numeric:tabular-nums; font-family:'Inter', sans-serif;" title="${hasExam ? `Points: ${st.totalPoints} PTS • Exam SCR: ${st.overallScore}%` : `Points: ${st.totalPoints} PTS (No exams completed yet)`}">
+                <span class="leaderboard-score-val" style="color:${nickGradeClr}; font-weight:var(--fw-body); font-size:14px; font-variant-numeric:tabular-nums; font-family:'Inter', sans-serif;" title="${hasExam ? `Points: ${st.totalPoints} PTS • Exam SCR: ${st.overallScore}%` : `Points: ${st.totalPoints} PTS (No exams completed yet)`}">
                   ${st.totalPoints}
                 </span>
               </div>
               <div class="th-col th-grade" style="display:flex; align-items:center; justify-content:center;">
-                <div class="leaderboard-grade-chip" data-grade="${hasExam ? gradeKey : 'NEW'}" style="background:${hasExam ? theme.color : 'var(--grade-chip-neutral-bg, rgba(148,163,184,0.2))'}; width:22px; height:20px; border-radius:6px; font-size:12px; font-weight:600; display:flex; align-items:center; justify-content:center; color:${hasExam ? '#000000' : 'var(--grade-chip-neutral-txt, #cbd5e1)'}; font-family:'Inter', sans-serif;" title="${hasExam ? `Exam SCR: ${st.overallScore}%` : 'No exams completed yet'}">${gradeSymbol}</div>
+                <div class="leaderboard-grade-chip" data-grade="${hasExam ? gradeKey : 'NEW'}" style="background:${hasExam ? theme.color : 'var(--grade-chip-neutral-bg, rgba(148,163,184,0.2))'}; width:22px; height:20px; border-radius:6px; font-size:12px; font-weight:var(--fw-strong); display:flex; align-items:center; justify-content:center; color:${hasExam ? '#000000' : 'var(--grade-chip-neutral-txt, #cbd5e1)'}; font-family:'Inter', sans-serif;" title="${hasExam ? `Exam SCR: ${st.overallScore}%` : 'No exams completed yet'}">${gradeSymbol}</div>
               </div>
             </div>
           `;
@@ -6069,7 +6069,7 @@ import {
           <div style="position:relative;width:min(84vw,320px);aspect-ratio:3/4;border-radius:16px;overflow:hidden;border:2px solid rgba(255,255,255,0.2);box-shadow:0 24px 60px rgba(0,0,0,0.7);background:#0f172a;">
             <img id="student-photo-lightbox-img" referrerpolicy="no-referrer" alt="Student Photo" style="width:100%;height:100%;object-fit:cover;display:block;" />
           </div>
-          <div id="student-photo-lightbox-name" style="font-family:'Inter',sans-serif;font-size:14px;font-weight:600;color:#f8fafc;text-align:center;"></div>
+          <div id="student-photo-lightbox-name" style="font-family:'Inter',sans-serif;font-size:14px;font-weight:var(--fw-strong);color:#f8fafc;text-align:center;"></div>
         `;
         lb.addEventListener('click', () => {
           lb.style.display = 'none';

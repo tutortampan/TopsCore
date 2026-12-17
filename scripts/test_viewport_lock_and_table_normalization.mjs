@@ -147,7 +147,8 @@ assert.ok(
   studentMgmtJs.includes('color:#f8fafc;font-weight:700;font-size:0.75rem;white-space:nowrap;font-variant-numeric:tabular-nums;') ||
   studentMgmtJs.includes('color:#f8fafc;font-weight:700;font-size: 12px;white-space:nowrap;font-variant-numeric:tabular-nums;') ||
   studentMgmtJs.includes('color:#f8fafc;font-weight:700;font-size:12px;white-space:nowrap;font-variant-numeric:tabular-nums;') ||
-  studentMgmtJs.includes('color:var(--admin-text-main, #f8fafc);font-weight:700;font-size: 12px;white-space:nowrap;font-variant-numeric:tabular-nums;'),
+  studentMgmtJs.includes('color:var(--admin-text-main, #f8fafc);font-weight:700;font-size: 12px;white-space:nowrap;font-variant-numeric:tabular-nums;') ||
+  studentMgmtJs.includes('color:var(--admin-text-main, #f8fafc);font-weight:var(--fw-strong);font-size: 12px;white-space:nowrap;font-variant-numeric:tabular-nums;'),
   'Student table level render must be clean flat text with tabular numbers'
 );
 console.log('  ✔ Student table level render normalized to clean flat text');
@@ -160,7 +161,8 @@ const vocabVaultJs = fs.readFileSync(path.join(ROOT_DIR, 'js', 'admin', 'vocab-v
 
 assert.ok(
   vocabVaultJs.includes('class="bp-count-total" style="color: #38bdf8; font-weight: 700; font-size: 11px; font-variant-numeric: tabular-nums;"') ||
-  vocabVaultJs.includes('class="bp-count-total" style="color: #38bdf8; font-weight: 700; font-size: 12px; font-variant-numeric: tabular-nums;"'),
+  vocabVaultJs.includes('class="bp-count-total" style="color: #38bdf8; font-weight: 700; font-size: 12px; font-variant-numeric: tabular-nums;"') ||
+  vocabVaultJs.includes('class="bp-count-total" style="color: #38bdf8; font-weight:var(--fw-strong); font-size: 12px; font-variant-numeric: tabular-nums;"'),
   'Blueprint matrix totalCount must not use capsule background or border'
 );
 console.log('  ✔ Blueprint matrix totalCount renders as clean unboxed tabular text');
@@ -168,7 +170,8 @@ console.log('  ✔ Blueprint matrix totalCount renders as clean unboxed tabular 
 assert.ok(
   vocabVaultJs.includes('style="color: #38bdf8; font-weight: 600; font-size: 11px;">7×7</span>') ||
   vocabVaultJs.includes('style="color: #38bdf8; font-weight: 600; font-size: 12px;">7×7</span>') ||
-  vocabVaultJs.includes('style="color: #38bdf8; font-weight: 600; font-size: 12px;">${formatLabel}</span>'),
+  vocabVaultJs.includes('style="color: #38bdf8; font-weight: 600; font-size: 12px;">${formatLabel}</span>') ||
+  vocabVaultJs.includes('style="color: #38bdf8; font-weight:var(--fw-strong); font-size: 12px;">${formatLabel}</span>'),
   'Blueprint matrix delivery format renders as flat text'
 );
 console.log('  ✔ Blueprint matrix delivery format renders as flat text');

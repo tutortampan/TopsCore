@@ -9,18 +9,18 @@
    CSS CUSTOM PROPERTIES
    ============================================================ */
 :root {
-  /* Adaptive 3-Tier Font Weight Tokens (Dark: 400/600/800 | Light: 500/700/900) */
-  --fw-body: 400;
-  --fw-strong: 600;
+  /* Adaptive 2-Tier Font Weight Tokens (Dark: 600/800 | Light: 700/900) */
+  --fw-body: 600;
+  --fw-strong: 800;
   --fw-title: 800;
 
-  /* Brand palette */
-  --clr-bg-0: #060b18;
-  --clr-bg-1: #0d1424;
-  --clr-bg-2: #121c35;
+  /* Unified Brand & Surface Palette (TOP Dark Canonical: #0B1120 / #131C31 / #1A2540) */
+  --clr-bg-0: #0b1120;
+  --clr-bg-1: #131c31;
+  --clr-bg-2: #1a2540;
   --clr-bg-3: #1a2540;
 
-  --clr-surface: #121c35;
+  --clr-surface: #131c31;
   --clr-surface-hover: #1a2540;
   --clr-border: rgba(255, 255, 255, 0.08);
   --clr-border-strong: rgba(255, 255, 255, 0.15);
@@ -176,8 +176,8 @@
 }
 
 [data-theme="light"] {
-  --fw-body: 500;
-  --fw-strong: 700;
+  --fw-body: 700;
+  --fw-strong: 900;
   --fw-title: 900;
 
   /* Light Mode Single-Color Grade SSOT (Fill = Text 100%) */
@@ -217,7 +217,7 @@ html[data-theme="light"] .color-warning,
 html[data-theme="light"] .text-success,
 html[data-theme="light"] .color-good,
 html[data-theme="light"] .color-success {
-  font-weight: 700 !important;
+  font-weight: var(--fw-strong) !important;
 }
 
 html[data-theme="light"] .grade-badge,
@@ -225,7 +225,7 @@ html[data-theme="light"] .result-grade-badge,
 html[data-theme="light"] .result-predicate,
 html[data-theme="light"] .grade-pill,
 html[data-theme="light"] [data-grade]:not([data-grade="NEW"]) {
-  font-weight: 800 !important;
+  font-weight: var(--fw-title) !important;
 }
 
 /* ============================================================
@@ -2523,7 +2523,7 @@ body[data-institution="TOP"][data-theme="dark"] {
   --primary-tactical: #38bdf8;
   --cyan-adaptive: #38bdf8;
   --clr-border: rgba(255, 255, 255, 0.12);
-  --fm-bg-banner: #131c31;
+  --fm-bg-banner: #000000;
   background-color: #0b1120 !important;
   color: #f8fafc;
 }
@@ -2541,7 +2541,7 @@ html[data-institution="TOP"][data-theme="light"],
 body[data-institution="TOP"][data-theme="light"] {
   --bg-canvas: #898e98;
   --bg-surface: #ffffff;
-  --bg-inset: #f8fafc;
+  --bg-inset: #f1f5f9;
   --clr-bg: #898e98;
   --clr-surface: #ffffff;
   --clr-surface-2: #f8fafc;
@@ -2553,7 +2553,7 @@ body[data-institution="TOP"][data-theme="light"] {
   --primary-tactical: #131c31;
   --cyan-adaptive: #131c31;
   --clr-border: #cbd5e1;
-  --fm-bg-banner: #131c31;
+  --fm-bg-banner: #000000;
   background-color: #898e98 !important;
   color: #0f172a;
 }
@@ -2572,9 +2572,38 @@ body[data-institution="TOP"][data-theme="light"] {
   color: #ffffff !important;
 }
 
-/* Tri-color CEC Wordmark utility */
-.cec-tri-c1 { color: #ff0000 !important; font-weight: var(--fw-title); }
-.cec-tri-e  { color: #ffff00 !important; font-weight: var(--fw-title); }
+/* Permanent Black Bottom Banner Across All Institutions & Themes */
+#bottom-ad-banner,
+.topscore-locked-banner {
+  background: #000000 !important;
+  background-color: #000000 !important;
+  color: #ffffff !important;
+}
+
+/* Permanent 50px Black Top Institution Banner */
+.topscore-top-banner {
+  width: 100%;
+  height: 50px;
+  min-height: 50px;
+  max-height: 50px;
+  flex-shrink: 0;
+  background: #000000 !important;
+  color: #ffffff !important;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-display, 'Inter', sans-serif);
+  font-size: 14px;
+  font-weight: var(--fw-title);
+  letter-spacing: 0.03em;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  z-index: 100;
+  box-sizing: border-box;
+}
+
+/* Tri-color CEC Wordmark utility (C=Red #EF4444, E=Grade C Yellow #FACC15, C=Cyan #38BDF8) */
+.cec-tri-c1 { color: #ef4444 !important; font-weight: var(--fw-title); }
+.cec-tri-e  { color: #facc15 !important; font-weight: var(--fw-title); }
 .cec-tri-c2 { color: #38bdf8 !important; font-weight: var(--fw-title); }
 
 

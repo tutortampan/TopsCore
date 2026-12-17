@@ -864,14 +864,17 @@ function initTutorLoginGate() {
 
   const existing = getTutorSession(_currentTenant);
   const logoutBtn = document.getElementById('btn-tutor-logout');
+  const gateExitBtn = document.getElementById('tutor-gate-exit-btn');
   if (existing && existing.tutor_id) {
     _activeTutorId = existing.tutor_id;
     gateEl.classList.add('hidden');
     gateEl.style.display = 'none';
     logoutBtn?.classList.remove('hidden');
+    gateExitBtn?.classList.add('hidden');
     return;
   }
   logoutBtn?.classList.add('hidden');
+  gateExitBtn?.classList.remove('hidden');
 
   let storedPhotos = {};
   try { storedPhotos = JSON.parse(localStorage.getItem('topscore_tutor_photos') || '{}'); } catch (_) {}
@@ -2785,22 +2788,22 @@ function openExamSelectionModal() {
     container.innerHTML = `
       <div class="theme-test-card-frame" style="border:1px solid rgba(255,45,135,0.4); background:#0f172a; border-radius:8px; padding:10px; display:flex; flex-direction:column; gap:10px; width:100%; box-sizing:border-box;">
         ${availableExams.length > 1 ? `
-          <select id="tutor-exam-picker" aria-label="Select Exam" style="width:100%; height:40px; padding:0 10px; border-radius:6px; border:1px solid rgba(255,255,255,0.16); background:#1e293b; color:#f8fafc; font-size:12px; font-weight:700; outline:none; box-sizing:border-box;">
+          <select id="tutor-exam-picker" aria-label="Select Exam" style="width:100%; height:40px; padding:0 10px; border-radius:6px; border:1px solid rgba(255,255,255,0.16); background:#1e293b; color:#f8fafc; font-size:12px; font-weight:var(--fw-strong); outline:none; box-sizing:border-box;">
             ${availableExams.map(ex => `<option value="${ex.id}" ${ex.id === activeTest.id ? 'selected' : ''}>${ex.title || `${_selectedClass.name} Exam`}</option>`).join('')}
           </select>
         ` : ''}
         <!-- Top Line: Theme Badge + Current Status -->
         <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid rgba(255,255,255,0.08); padding-bottom:8px;">
-          <span style="font-size: 12px; font-weight:800; color:#ff2d87; text-transform:uppercase; letter-spacing:0.04em;">
+          <span style="font-size: 12px; font-weight:var(--fw-strong); color:#ff2d87; text-transform:uppercase; letter-spacing:0.04em;">
             ${themeCode} - ${topicName}
           </span>
-          <span style="font-size:12px; font-weight:800; padding:2px 8px; border-radius:4px; background:${statusBadgeBg}; color:${statusBadgeColor}; border:1px solid ${statusBadgeColor};">
+          <span style="font-size:12px; font-weight:var(--fw-strong); padding:2px 8px; border-radius:4px; background:${statusBadgeBg}; color:${statusBadgeColor}; border:1px solid ${statusBadgeColor};">
             ${_tutorExamStatus} • ${normalCount}/${totalStudents}
           </span>
         </div>
 
         <!-- Title -->
-        <div style="font-size: 12px; font-weight:700; color:#38bdf8; line-height:1.4;">
+        <div style="font-size: 12px; font-weight:var(--fw-strong); color:#38bdf8; line-height:1.4;">
           ${activeTest.title}
         </div>
 
@@ -2808,23 +2811,23 @@ function openExamSelectionModal() {
         <div style="display:flex; flex-direction:column; gap:6px; padding:2px 0;">
           <div style="display:flex; justify-content:space-between; font-size:12px;">
             <span style="color:#94a3b8;">Default Duration:</span>
-            <span style="color:#ffffff; font-weight:700;">${duration} mins</span>
+            <span style="color:#ffffff; font-weight:var(--fw-strong);">${duration} mins</span>
           </div>
           <div style="display:flex; justify-content:space-between; font-size:12px;">
             <span style="color:#94a3b8;">Question Count:</span>
-            <span style="color:#ffffff; font-weight:700;">${qStr}</span>
+            <span style="color:#ffffff; font-weight:var(--fw-strong);">${qStr}</span>
           </div>
         </div>
 
         <!-- 3-State Exam Control (LOCKED | UNLOCKED | REMEDIAL) -->
         <div style="display:flex; gap:10px;">
-          <button type="button" id="btn-tutor-status-locked" style="flex:1; height:40px; font-size:12px; font-weight:800; border-radius:6px; cursor:pointer; border:1px solid ${_tutorExamStatus === 'LOCKED' ? '#ef4444' : 'rgba(255,255,255,0.15)'}; background:${_tutorExamStatus === 'LOCKED' ? 'rgba(239,68,68,0.18)' : 'transparent'}; color:${_tutorExamStatus === 'LOCKED' ? '#ef4444' : '#94a3b8'};">
+          <button type="button" id="btn-tutor-status-locked" style="flex:1; height:40px; font-size:12px; font-weight:var(--fw-strong); border-radius:6px; cursor:pointer; border:1px solid ${_tutorExamStatus === 'LOCKED' ? '#ef4444' : 'rgba(255,255,255,0.15)'}; background:${_tutorExamStatus === 'LOCKED' ? 'rgba(239,68,68,0.18)' : 'transparent'}; color:${_tutorExamStatus === 'LOCKED' ? '#ef4444' : '#94a3b8'};">
             LOCKED
           </button>
-          <button type="button" id="btn-tutor-status-unlocked" style="flex:1; height:40px; font-size:12px; font-weight:800; border-radius:6px; cursor:pointer; border:1px solid ${_tutorExamStatus === 'UNLOCKED' ? 'var(--grade-a, #00c000)' : 'rgba(255,255,255,0.15)'}; background:${_tutorExamStatus === 'UNLOCKED' ? 'rgba(22,163,74,0.18)' : 'transparent'}; color:${_tutorExamStatus === 'UNLOCKED' ? 'var(--grade-a, #00c000)' : '#94a3b8'};">
+          <button type="button" id="btn-tutor-status-unlocked" style="flex:1; height:40px; font-size:12px; font-weight:var(--fw-strong); border-radius:6px; cursor:pointer; border:1px solid ${_tutorExamStatus === 'UNLOCKED' ? 'var(--grade-a, #00c000)' : 'rgba(255,255,255,0.15)'}; background:${_tutorExamStatus === 'UNLOCKED' ? 'rgba(22,163,74,0.18)' : 'transparent'}; color:${_tutorExamStatus === 'UNLOCKED' ? 'var(--grade-a, #00c000)' : '#94a3b8'};">
             UNLOCKED
           </button>
-          <button type="button" id="btn-tutor-status-remedial" style="flex:1; height:40px; font-size:12px; font-weight:800; border-radius:6px; cursor:pointer; border:1px solid ${_tutorExamStatus === 'REMEDIAL' ? '#fbbf24' : 'rgba(255,255,255,0.15)'}; background:${_tutorExamStatus === 'REMEDIAL' ? 'rgba(245,158,11,0.18)' : 'transparent'}; color:${_tutorExamStatus === 'REMEDIAL' ? '#fbbf24' : '#94a3b8'};">
+          <button type="button" id="btn-tutor-status-remedial" style="flex:1; height:40px; font-size:12px; font-weight:var(--fw-strong); border-radius:6px; cursor:pointer; border:1px solid ${_tutorExamStatus === 'REMEDIAL' ? '#fbbf24' : 'rgba(255,255,255,0.15)'}; background:${_tutorExamStatus === 'REMEDIAL' ? 'rgba(245,158,11,0.18)' : 'transparent'}; color:${_tutorExamStatus === 'REMEDIAL' ? '#fbbf24' : '#94a3b8'};">
             REMEDIAL
           </button>
         </div>
@@ -3610,12 +3613,12 @@ function openRubricGuideModal(exam, targetInput = null, studentName = '') {
   // Equivalence Banner
   html += `
     <div style="background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.08); border-radius:8px; padding:8px 10px; margin-bottom:4px; font-size: 12px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
-      <span style="color:#94a3b8; font-weight:700;">RUBRIC PREDICATE SCALE:</span>
-      <span style="color:#ff0000; font-weight:800;">1: LESS</span>
-      <span style="color:#FF8000; font-weight:800;">2: ENOUGH</span>
-      <span style="color:#FFFF00; font-weight:800;">3: GOOD (PASS)</span>
-      <span style="color:#70e000; font-weight:800;">4: VERY GOOD</span>
-      <span style="color:#00c000; font-weight:800;">5: EXCELLENT (★)</span>
+      <span style="color:#94a3b8; font-weight:var(--fw-strong);">RUBRIC PREDICATE SCALE:</span>
+      <span style="color:#ff0000; font-weight:var(--fw-strong);">1: LESS</span>
+      <span style="color:#FF8000; font-weight:var(--fw-strong);">2: ENOUGH</span>
+      <span style="color:#FFFF00; font-weight:var(--fw-strong);">3: GOOD (PASS)</span>
+      <span style="color:#70e000; font-weight:var(--fw-strong);">4: VERY GOOD</span>
+      <span style="color:#00c000; font-weight:var(--fw-strong);">5: EXCELLENT (★)</span>
     </div>
   `;
 
@@ -3627,7 +3630,7 @@ function openRubricGuideModal(exam, targetInput = null, studentName = '') {
           <div class="rubric-score-info">
             <div style="display:flex; align-items:center; gap:8px;">
               <span class="rubric-predicate-badge" style="color:${ind.color};">${ind.predicate} (${ind.score * 20}%)</span>
-              <span style="font-size: 12px; color:#94a3b8; font-weight:600;">Grade ${ind.grade}</span>
+              <span style="font-size: 12px; color:#94a3b8; font-weight:var(--fw-strong);">Grade ${ind.grade}</span>
             </div>
             <div class="rubric-desc-text">${escHtml(ind.text)}</div>
           </div>
@@ -3638,7 +3641,7 @@ function openRubricGuideModal(exam, targetInput = null, studentName = '') {
     // 5-Axis Speaking or Generic Rubric
     Object.keys(SPEAKING_RUBRIC_DATA).forEach(paramKey => {
       const p = SPEAKING_RUBRIC_DATA[paramKey];
-      html += `<div style="font-size:12px; font-weight:800; color:#38bdf8; margin-top:8px; text-transform:uppercase;">${p.name}</div>`;
+      html += `<div style="font-size:12px; font-weight:var(--fw-strong); color:#38bdf8; margin-top:8px; text-transform:uppercase;">${p.name}</div>`;
       p.indicators.forEach(ind => {
         html += `
           <div class="rubric-score-card" data-score="${ind.score}" style="border-left: 4px solid ${ind.color} !important; padding:6px 10px !important;">
@@ -4500,7 +4503,7 @@ function renderGradeMatrix() {
     thHtml += '<tr class="tutor-sub-hdr-row"><th class="th-batch-col" title="Batch">BTC</th><th class="th-student-name super-hdr-divider">STUDENT</th>';
     exams.forEach(e => {
       const hasRub = !!e.rubric;
-      const rubIcon = hasRub ? ' <span style="font-size: 12px; color:#38bdf8; font-weight:700;" title="View Rubric Guide">(i)</span>' : '';
+      const rubIcon = hasRub ? ' <span style="font-size: 12px; color:#38bdf8; font-weight:var(--fw-strong);" title="View Rubric Guide">(i)</span>' : '';
       thHtml += `<th class="th-exam-score" style="text-align:center; cursor:${hasRub ? 'pointer' : 'default'};" title="${e.title}" data-exam-key="${e.key}">${e.label}${rubIcon}</th>`;
     });
     thHtml += '</tr>';
@@ -4511,7 +4514,7 @@ function renderGradeMatrix() {
       const maxStr = e.target != null ? String(e.target) : '—';
       const hasThreeDigits = (minStr.length >= 3 || maxStr.length >= 3);
       const colMinW = hasThreeDigits ? 58 : 44;
-      thHtml += `<th class="th-exam-minmax" style="min-width:${colMinW}px; width:${colMinW}px; padding:0 !important; text-align:center; font-size:12px; font-weight:500; font-variant-numeric:tabular-nums; overflow:hidden;" title="Min ${minStr} / Max ${maxStr}"><div style="display:grid;grid-template-columns:1fr 1fr;align-items:center;height:100%;width:100%;overflow:hidden;"><span style="color:#94a3b8;border-right:1px solid rgba(255,255,255,0.16);padding:0 2px;white-space:nowrap;overflow:hidden;">${minStr}</span><span style="color:#cbd5e1;padding:0 2px;white-space:nowrap;overflow:hidden;">${maxStr}</span></div></th>`;
+      thHtml += `<th class="th-exam-minmax" style="min-width:${colMinW}px; width:${colMinW}px; padding:0 !important; text-align:center; font-size:12px; font-weight:var(--fw-body); font-variant-numeric:tabular-nums; overflow:hidden;" title="Min ${minStr} / Max ${maxStr}"><div style="display:grid;grid-template-columns:1fr 1fr;align-items:center;height:100%;width:100%;overflow:hidden;"><span style="color:#94a3b8;border-right:1px solid rgba(255,255,255,0.16);padding:0 2px;white-space:nowrap;overflow:hidden;">${minStr}</span><span style="color:#cbd5e1;padding:0 2px;white-space:nowrap;overflow:hidden;">${maxStr}</span></div></th>`;
     });
     thHtml += '</tr>';
     thead.innerHTML = thHtml;
@@ -4535,7 +4538,7 @@ function renderGradeMatrix() {
     const colCount = 2 + (exams ? exams.length : 0);
     const tr = document.createElement('tr');
     tr.innerHTML = `
-      <td colspan="${colCount}" class="table-empty-row" style="text-align:center; padding: 40px 10px !important; color: #94a3b8; font-size: 12px; font-weight: 700;">
+      <td colspan="${colCount}" class="table-empty-row" style="text-align:center; padding: 40px 10px !important; color: #94a3b8; font-size: 12px; font-weight:var(--fw-strong);">
         No active students enrolled in Level ${_gradeLevelNumber}
       </td>
     `;
@@ -4685,7 +4688,7 @@ function renderFinesTable() {
   if (students.length === 0) {
     const tr = document.createElement('tr');
     tr.innerHTML = `
-      <td colspan="5" class="table-empty-row" style="text-align:center; padding: 40px 10px !important; color: #94a3b8; font-size: 12px; font-weight: 700;">
+      <td colspan="5" class="table-empty-row" style="text-align:center; padding: 40px 10px !important; color: #94a3b8; font-size: 12px; font-weight:var(--fw-strong);">
         No active students enrolled in Level ${_finesLevelNumber}
       </td>
     `;
@@ -5048,7 +5051,7 @@ function openTutorNicknamePicker(studentId) {
   modal.innerHTML = `
     <div class="tutor-modal-dialog" style="padding:0;gap:0;overflow:hidden;">
       <div class="title-area" style="height:40px;min-height:40px;max-height:40px;flex-shrink:0;padding:0 20px;background:#0369a1;border-bottom:1.5px solid rgba(255,255,255,0.16);display:flex;align-items:center;justify-content:space-between;gap:10px;box-sizing:border-box;">
-        <span style="font-size:16px;font-family:var(--fm-font-display,'Inter',sans-serif);font-weight:800;text-transform:uppercase;letter-spacing:0.04em;color:#ffffff;text-align:left;line-height:1;">SET STUDENT NICKNAME</span>
+        <span style="font-size:16px;font-family:var(--fm-font-display,'Inter',sans-serif);font-weight:var(--fw-strong);text-transform:uppercase;letter-spacing:0.04em;color:#ffffff;text-align:left;line-height:1;">SET STUDENT NICKNAME</span>
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
       </div>
       <div class="tutor-modal-body" style="padding:10px;gap:10px;">
@@ -5059,7 +5062,7 @@ function openTutorNicknamePicker(studentId) {
         }
       </div>
       <div class="tutor-modal-footer" style="height:60px;min-height:60px;max-height:60px;flex-shrink:0;padding:10px;border-top:1.5px solid rgba(255,255,255,0.16);display:flex;align-items:center;justify-content:center;box-sizing:border-box;">
-        <button type="button" id="tutor-nick-close" class="btn-modal-cancel" style="flex:0 0 auto;width:auto;margin:0 auto;height:40px;padding:0 20px;font-size:14px;font-weight:800;border-radius:6px;">CLOSE</button>
+        <button type="button" id="tutor-nick-close" class="btn-modal-cancel" style="flex:0 0 auto;width:auto;margin:0 auto;height:40px;padding:0 20px;font-size:14px;font-weight:var(--fw-strong);border-radius:6px;">CLOSE</button>
       </div>
     </div>
   `;
@@ -5299,30 +5302,30 @@ if (typeof document !== 'undefined') {
               </div>
             </div>
             <div style="padding:10px 10px 0 10px; display:flex; flex-direction:column; gap:6px;">
-              <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; font-size:12px; font-weight:600; color:#94a3b8;">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; font-size:12px; font-weight:var(--fw-strong); color:#94a3b8;">
                 <span style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0;">${rawTitle}</span>
-                <span style="flex-shrink:0; font-weight:800; font-variant-numeric:tabular-nums; color:#cbd5e1;">${statusRight}</span>
+                <span style="flex-shrink:0; font-weight:var(--fw-strong); font-variant-numeric:tabular-nums; color:#cbd5e1;">${statusRight}</span>
               </div>
               <div style="background:rgba(0,0,0,0.35); border:1px solid rgba(255,255,255,0.06); border-radius:6px; padding:6px 10px; display:flex; flex-direction:column; gap:4px; line-height:1.4;">
                 <div style="display:flex; justify-content:space-between; align-items:center; font-size:12px;">
-                  <span style="color:#94a3b8; font-weight:500;">Question Count:</span>
-                  <span style="color:#ffffff; font-weight:700; font-variant-numeric:tabular-nums;">${qCount > 0 ? qCount : '—'}</span>
+                  <span style="color:#94a3b8; font-weight:var(--fw-body);">Question Count:</span>
+                  <span style="color:#ffffff; font-weight:var(--fw-strong); font-variant-numeric:tabular-nums;">${qCount > 0 ? qCount : '—'}</span>
                 </div>
                 <div style="display:flex; justify-content:space-between; align-items:center; font-size:12px;">
-                  <span style="color:#94a3b8; font-weight:500;">Time / Question:</span>
-                  <span style="color:#38bdf8; font-weight:700; font-variant-numeric:tabular-nums;">${paceSec ? `${paceSec}s/Q` : '—'}</span>
+                  <span style="color:#94a3b8; font-weight:var(--fw-body);">Time / Question:</span>
+                  <span style="color:#38bdf8; font-weight:var(--fw-strong); font-variant-numeric:tabular-nums;">${paceSec ? `${paceSec}s/Q` : '—'}</span>
                 </div>
                 <div style="display:flex; justify-content:space-between; align-items:center; font-size:12px;">
-                  <span style="color:#94a3b8; font-weight:500;">Exam Duration:</span>
-                  <span style="color:#ffffff; font-weight:700; font-variant-numeric:tabular-nums;">${fmtDur(durMins)}</span>
+                  <span style="color:#94a3b8; font-weight:var(--fw-body);">Exam Duration:</span>
+                  <span style="color:#ffffff; font-weight:var(--fw-strong); font-variant-numeric:tabular-nums;">${fmtDur(durMins)}</span>
                 </div>
                 <div style="display:flex; justify-content:space-between; align-items:center; font-size:12px;">
-                  <span style="color:#94a3b8; font-weight:500;">Schedule:</span>
-                  <span style="color:#ffffff; font-weight:700; font-variant-numeric:tabular-nums;">${isLive && activeSess ? `${fmtHm(activeSess.unlocked_at)} – ${fmtHm(activeSess.auto_close_at)}` : '—'}</span>
+                  <span style="color:#94a3b8; font-weight:var(--fw-body);">Schedule:</span>
+                  <span style="color:#ffffff; font-weight:var(--fw-strong); font-variant-numeric:tabular-nums;">${isLive && activeSess ? `${fmtHm(activeSess.unlocked_at)} – ${fmtHm(activeSess.auto_close_at)}` : '—'}</span>
                 </div>
                 <div style="display:flex; justify-content:space-between; align-items:center; font-size:12px;">
-                  <span style="color:#94a3b8; font-weight:500;">Remaining Time:</span>
-                  <span style="color:${isLive ? (isRemedialLive && !isNormalLive ? '#ffff00' : '#00c000') : '#94a3b8'}; font-weight:700; font-variant-numeric:tabular-nums;">${isLive ? fmtDur(remainingMinutes) : '—'}</span>
+                  <span style="color:#94a3b8; font-weight:var(--fw-body);">Remaining Time:</span>
+                  <span style="color:${isLive ? (isRemedialLive && !isNormalLive ? '#ffff00' : '#00c000') : '#94a3b8'}; font-weight:var(--fw-strong); font-variant-numeric:tabular-nums;">${isLive ? fmtDur(remainingMinutes) : '—'}</span>
                 </div>
               </div>
             </div>
@@ -5534,7 +5537,7 @@ if (typeof document !== 'undefined') {
               const totClr = tot !== '—' ? getFeTotalBadge(tot).color : '#64748b';
               const isRecActive = window.__feActiveRecording?.status === 'RECORDING' && window.__feActiveRecording?.student_id === st.id;
               const statusDot = isRecActive
-                ? '<span title="Recording in progress" style="display:inline-block;padding:1px 5px;border-radius:4px;background:rgba(239,68,68,0.22);border:1px solid #ef4444;color:#fca5a5;font-size:12px;font-weight:800;margin-right:5px;vertical-align:middle;">● REC</span>'
+                ? '<span title="Recording in progress" style="display:inline-block;padding:1px 5px;border-radius:4px;background:rgba(239,68,68,0.22);border:1px solid #ef4444;color:#fca5a5;font-size:12px;font-weight:var(--fw-strong);margin-right:5px;vertical-align:middle;">● REC</span>'
                 : (hasScore
                   ? (fe?.notes ? '<span title="Score & Notes complete" style="display:inline-block;width:6px;height:6px;border-radius:50%;background:#00c000;margin-right:5px;vertical-align:middle;"></span>' : '<span title="Score saved (no notes)" style="display:inline-block;width:6px;height:6px;border-radius:50%;background:#ff8c00;margin-right:5px;vertical-align:middle;"></span>')
                   : '');
@@ -5546,13 +5549,13 @@ if (typeof document !== 'undefined') {
                     <img class="fe-student-avatar" style="width:30px;height:30px;margin:0 auto;display:block;object-fit:cover;object-position:${avatarPos};" src="${avatar}" alt="${st.name}" onerror="this.onerror=null;this.src=&quot;${DEFAULT_AVATAR_SVG}&quot;">
                   </td>
                   <td style="padding:2px 8px;text-align:left !important;">
-                    <span class="fe-student-name" style="font-size:12px;font-weight:500;display:block;text-align:left !important;">${statusDot}${renderSmartStudentName(cleanStudentName(st.name), { nickname: st.nickname || '' })}</span>
+                    <span class="fe-student-name" style="font-size:12px;font-weight:var(--fw-body);display:block;text-align:left !important;">${statusDot}${renderSmartStudentName(cleanStudentName(st.name), { nickname: st.nickname || '' })}</span>
                   </td>
-                  <td style="text-align:center;font-size:12px;font-weight:700;color:${flClr};">${fl}</td>
-                  <td style="text-align:center;font-size:12px;font-weight:700;color:${grClr};">${gr}</td>
-                  <td style="text-align:center;font-size:12px;font-weight:700;color:${lxClr};">${lx}</td>
-                  <td style="text-align:center;font-size:12px;font-weight:700;color:${prClr};">${pr}</td>
-                  <td style="text-align:center;font-size:12px;font-weight:800;color:${totClr};">${tot}</td>
+                  <td style="text-align:center;font-size:12px;font-weight:var(--fw-strong);color:${flClr};">${fl}</td>
+                  <td style="text-align:center;font-size:12px;font-weight:var(--fw-strong);color:${grClr};">${gr}</td>
+                  <td style="text-align:center;font-size:12px;font-weight:var(--fw-strong);color:${lxClr};">${lx}</td>
+                  <td style="text-align:center;font-size:12px;font-weight:var(--fw-strong);color:${prClr};">${pr}</td>
+                  <td style="text-align:center;font-size:12px;font-weight:var(--fw-strong);color:${totClr};">${tot}</td>
                 </tr>`;
             }).join('')}
           </tbody>
@@ -5635,8 +5638,8 @@ if (typeof document !== 'undefined') {
           <img class="fe-detail-photo" src="${avatar}" alt="${st.name}" style="width:90px;height:90px;border-radius:10px;flex-shrink:0;object-fit:cover;object-position:${st.photo_url ? getAvatarObjectPosition(st.photo_url) : '50% 0%'};border:1px solid rgba(148,163,184,0.18);" onerror="this.onerror=null;this.src=&quot;${DEFAULT_AVATAR_SVG}&quot;">
           <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:10px;">
             <div style="height:40px;padding:0 10px;border:1px solid rgba(148,163,184,0.18);border-radius:10px;background:rgba(15,23,42,0.55);display:flex;align-items:center;gap:6px;">
-              <div class="fe-student-name" style="flex:1;min-width:0;font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left;">${st.name}</div>
-              <span id="fe-drive-badge" class="hidden" style="font-size:12px;font-weight:700;padding:2px 6px;border-radius:6px;flex-shrink:0;"></span>
+              <div class="fe-student-name" style="flex:1;min-width:0;font-size:14px;font-weight:var(--fw-strong);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left;">${st.name}</div>
+              <span id="fe-drive-badge" class="hidden" style="font-size:12px;font-weight:var(--fw-strong);padding:2px 6px;border-radius:6px;flex-shrink:0;"></span>
             </div>
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
               <button type="button" class="btn-exam-back" id="btn-fe-back-list" style="height:40px;min-height:40px;padding:0 10px;font-size:12px;display:inline-flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap;">← LIST</button>
@@ -5656,40 +5659,40 @@ if (typeof document !== 'undefined') {
             <tbody>
               <tr style="border-top:1px solid rgba(148,163,184,0.12);">
                 <td style="padding:4px;text-align:center;vertical-align:middle;">
-                  <div style="font-size:12px;font-weight:800;color:#94a3b8;letter-spacing:0.04em;margin-bottom:2px;">FLNCY</div>
+                  <div style="font-size:12px;font-weight:var(--fw-strong);color:#94a3b8;letter-spacing:0.04em;margin-bottom:2px;">FLNCY</div>
                   <div style="white-space:nowrap;">
-                    <input type="number" class="fe-pillar-input" id="fe-inp-fl" min="0" max="25" value="${fe?.tutor_fluency ?? ''}" placeholder="0" style="width:34px;padding:2px;font-size:14px;font-weight:800;text-align:center;display:inline-block;color:${fe?.tutor_fluency != null ? getFePillarColor(fe.tutor_fluency) : '#e2e8f0'};">
-                    <span style="font-size:12px;color:#64748b;font-weight:700;">/25</span>
+                    <input type="number" class="fe-pillar-input" id="fe-inp-fl" min="0" max="25" value="${fe?.tutor_fluency ?? ''}" placeholder="0" style="width:34px;padding:2px;font-size:14px;font-weight:var(--fw-strong);text-align:center;display:inline-block;color:${fe?.tutor_fluency != null ? getFePillarColor(fe.tutor_fluency) : '#e2e8f0'};">
+                    <span style="font-size:12px;color:#64748b;font-weight:var(--fw-strong);">/25</span>
                   </div>
                 </td>
                 <td id="fe-fb-fl" style="padding:4px 10px;text-align:left !important;color:#cbd5e1;line-height:1.35;font-size:12px;vertical-align:middle;">${parsedNotes.fl ? escapeHtml(parsedNotes.fl) : '—'}</td>
               </tr>
               <tr style="border-top:1px solid rgba(148,163,184,0.12);">
                 <td style="padding:4px;text-align:center;vertical-align:middle;">
-                  <div style="font-size:12px;font-weight:800;color:#94a3b8;letter-spacing:0.04em;margin-bottom:2px;">GRMMR</div>
+                  <div style="font-size:12px;font-weight:var(--fw-strong);color:#94a3b8;letter-spacing:0.04em;margin-bottom:2px;">GRMMR</div>
                   <div style="white-space:nowrap;">
-                    <input type="number" class="fe-pillar-input" id="fe-inp-gr" min="0" max="25" value="${fe?.tutor_grammar ?? ''}" placeholder="0" style="width:34px;padding:2px;font-size:14px;font-weight:800;text-align:center;display:inline-block;color:${fe?.tutor_grammar != null ? getFePillarColor(fe.tutor_grammar) : '#e2e8f0'};">
-                    <span style="font-size:12px;color:#64748b;font-weight:700;">/25</span>
+                    <input type="number" class="fe-pillar-input" id="fe-inp-gr" min="0" max="25" value="${fe?.tutor_grammar ?? ''}" placeholder="0" style="width:34px;padding:2px;font-size:14px;font-weight:var(--fw-strong);text-align:center;display:inline-block;color:${fe?.tutor_grammar != null ? getFePillarColor(fe.tutor_grammar) : '#e2e8f0'};">
+                    <span style="font-size:12px;color:#64748b;font-weight:var(--fw-strong);">/25</span>
                   </div>
                 </td>
                 <td id="fe-fb-gr" style="padding:4px 10px;text-align:left !important;color:#cbd5e1;line-height:1.35;font-size:12px;vertical-align:middle;">${parsedNotes.gr ? escapeHtml(parsedNotes.gr) : '—'}</td>
               </tr>
               <tr style="border-top:1px solid rgba(148,163,184,0.12);">
                 <td style="padding:4px;text-align:center;vertical-align:middle;">
-                  <div style="font-size:12px;font-weight:800;color:#94a3b8;letter-spacing:0.04em;margin-bottom:2px;">VOCAB</div>
+                  <div style="font-size:12px;font-weight:var(--fw-strong);color:#94a3b8;letter-spacing:0.04em;margin-bottom:2px;">VOCAB</div>
                   <div style="white-space:nowrap;">
-                    <input type="number" class="fe-pillar-input" id="fe-inp-lx" min="0" max="25" value="${fe?.tutor_comprehension ?? ''}" placeholder="0" style="width:34px;padding:2px;font-size:14px;font-weight:800;text-align:center;display:inline-block;color:${fe?.tutor_comprehension != null ? getFePillarColor(fe.tutor_comprehension) : '#e2e8f0'};">
-                    <span style="font-size:12px;color:#64748b;font-weight:700;">/25</span>
+                    <input type="number" class="fe-pillar-input" id="fe-inp-lx" min="0" max="25" value="${fe?.tutor_comprehension ?? ''}" placeholder="0" style="width:34px;padding:2px;font-size:14px;font-weight:var(--fw-strong);text-align:center;display:inline-block;color:${fe?.tutor_comprehension != null ? getFePillarColor(fe.tutor_comprehension) : '#e2e8f0'};">
+                    <span style="font-size:12px;color:#64748b;font-weight:var(--fw-strong);">/25</span>
                   </div>
                 </td>
                 <td id="fe-fb-lx" style="padding:4px 10px;text-align:left !important;color:#cbd5e1;line-height:1.35;font-size:12px;vertical-align:middle;">${parsedNotes.lx ? escapeHtml(parsedNotes.lx) : '—'}</td>
               </tr>
               <tr style="border-top:1px solid rgba(148,163,184,0.12);">
                 <td style="padding:4px;text-align:center;vertical-align:middle;">
-                  <div style="font-size:12px;font-weight:800;color:#94a3b8;letter-spacing:0.04em;margin-bottom:2px;">PRONC</div>
+                  <div style="font-size:12px;font-weight:var(--fw-strong);color:#94a3b8;letter-spacing:0.04em;margin-bottom:2px;">PRONC</div>
                   <div style="white-space:nowrap;">
-                    <input type="number" class="fe-pillar-input" id="fe-inp-pr" min="0" max="25" value="${fe?.tutor_pronunciation ?? ''}" placeholder="0" style="width:34px;padding:2px;font-size:14px;font-weight:800;text-align:center;display:inline-block;color:${fe?.tutor_pronunciation != null ? getFePillarColor(fe.tutor_pronunciation) : '#e2e8f0'};">
-                    <span style="font-size:12px;color:#64748b;font-weight:700;">/25</span>
+                    <input type="number" class="fe-pillar-input" id="fe-inp-pr" min="0" max="25" value="${fe?.tutor_pronunciation ?? ''}" placeholder="0" style="width:34px;padding:2px;font-size:14px;font-weight:var(--fw-strong);text-align:center;display:inline-block;color:${fe?.tutor_pronunciation != null ? getFePillarColor(fe.tutor_pronunciation) : '#e2e8f0'};">
+                    <span style="font-size:12px;color:#64748b;font-weight:var(--fw-strong);">/25</span>
                   </div>
                 </td>
                 <td id="fe-fb-pr" style="padding:4px 10px;text-align:left !important;color:#cbd5e1;line-height:1.35;font-size:12px;vertical-align:middle;">${parsedNotes.pr ? escapeHtml(parsedNotes.pr) : '—'}</td>
@@ -5698,11 +5701,11 @@ if (typeof document !== 'undefined') {
             <tfoot>
               <tr style="border-top:1px solid rgba(56,189,248,0.28);background:rgba(30,41,59,0.6);">
                 <td style="padding:8px 6px;text-align:center;vertical-align:middle;">
-                  <div style="font-size:12px;font-weight:800;color:#94a3b8;letter-spacing:0.04em;margin-bottom:2px;">TOTAL</div>
-                  <div id="fe-total-wrap" style="font-weight:800;color:${initBadge.color};white-space:nowrap;font-size:14px;">
+                  <div style="font-size:12px;font-weight:var(--fw-strong);color:#94a3b8;letter-spacing:0.04em;margin-bottom:2px;">TOTAL</div>
+                  <div id="fe-total-wrap" style="font-weight:var(--fw-strong);color:${initBadge.color};white-space:nowrap;font-size:14px;">
                     <span id="fe-total-score">${initTotal}</span><span style="font-size:12px;color:#94a3b8;">/100</span>
                   </div>
-                  <div id="fe-total-badge" style="font-size:12px;font-weight:800;color:${initBadge.color};margin-top:2px;letter-spacing:0.03em;">${initTotal > 0 ? `${initBadge.grade} • ${initBadge.predicate}` : ''}</div>
+                  <div id="fe-total-badge" style="font-size:12px;font-weight:var(--fw-strong);color:${initBadge.color};margin-top:2px;letter-spacing:0.03em;">${initTotal > 0 ? `${initBadge.grade} • ${initBadge.predicate}` : ''}</div>
                 </td>
                 <td id="fe-analysis-box" style="padding:8px 10px;text-align:left !important;color:#e2e8f0;line-height:1.45;font-size:12px;vertical-align:middle;">${parsedNotes.summary ? escapeHtml(parsedNotes.summary) : (_feLatestReport ? escapeHtml(_feLatestReport) : defaultHint)}</td>
               </tr>
@@ -5712,7 +5715,7 @@ if (typeof document !== 'undefined') {
 
         <div class="fe-rec-bar" style="display:flex;align-items:center;gap:10px;padding:5px 10px;min-height:50px;height:50px;flex-shrink:0;border:1px solid rgba(148,163,184,0.18);border-radius:10px;background:rgba(15,23,42,0.55);">
           <div style="flex:1;min-width:0;display:flex;align-items:center;gap:8px;">
-            <span style="font-size:12px;font-weight:700;color:#94a3b8;letter-spacing:0.04em;flex-shrink:0;">MIC</span>
+            <span style="font-size:12px;font-weight:var(--fw-strong);color:#94a3b8;letter-spacing:0.04em;flex-shrink:0;">MIC</span>
             <div style="flex:1;height:10px;background:rgba(30,41,59,0.9);border-radius:5px;overflow:hidden;border:1px solid rgba(148,163,184,0.2);">
               <div id="fe-mic-meter" style="width:0%;height:100%;background:linear-gradient(90deg,#22c55e,#eab308,#ef4444);transition:width 0.08s linear;"></div>
             </div>
@@ -6084,10 +6087,10 @@ if (typeof document !== 'undefined') {
           <div style="display:flex;flex-direction:column;gap:10px;">
             <div id="btn-enter-final-exam" style="cursor:pointer;padding:10px;border:1px solid rgba(56,189,248,0.35);border-radius:10px;background:rgba(15,23,42,0.72);display:flex;align-items:center;justify-content:space-between;gap:10px;">
               <div>
-                <div style="font-size:14px;font-weight:800;color:#38bdf8;letter-spacing:0.04em;">FINAL EXAM</div>
+                <div style="font-size:14px;font-weight:var(--fw-strong);color:#38bdf8;letter-spacing:0.04em;">FINAL EXAM</div>
                 <div style="font-size:12px;color:#94a3b8;margin-top:2px;">3rd Speaking • 4-Pillar Interview Assessment</div>
               </div>
-              <div style="font-size:18px;color:#38bdf8;font-weight:800;">→</div>
+              <div style="font-size:18px;color:#38bdf8;font-weight:var(--fw-strong);">→</div>
             </div>
           </div>`;
         document.getElementById('btn-enter-final-exam')?.addEventListener('click', () => {

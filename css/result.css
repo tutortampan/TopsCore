@@ -2269,5 +2269,5 @@ html[data-institution="TOP"][data-theme="light"] body.result-page .btn-primary {
   border-color: #131c31 !important;
   color: #ffffff !important;
 }
-html[data-institution="CEC"] body.result-page #bottom-ad-banner { background: #000000 !important; }
-html[data-institution="TOP"] body.result-page #bottom-ad-banner { background: #131c31 !important; }
+html[data-institution="CEC"] body.result-page #bottom-ad-banner,
+html[data-institution="TOP"] body.result-page #bottom-ad-banner { background: #000000 !important; }

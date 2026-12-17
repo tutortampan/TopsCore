@@ -452,7 +452,7 @@ export class DataGrid {
                   data-key="${col.key || ''}"
                   data-idx="${this.columns.indexOf(col)}"${sortDirAttr}
                   draggable="true"${titleAttr}
-                  style="${col.sortable ? 'cursor:pointer; user-select:none;' : ''} ${widthStyle} ${stickyStyle} ${borderLeftStyle} height:${rH}px !important; line-height:${rH}px !important; vertical-align:middle !important; font-size:12px !important; font-weight:700 !important; text-align:center !important; border-bottom:2px solid rgba(255,255,255,0.28) !important; ${sh.style || ''}">
+                  style="${col.sortable ? 'cursor:pointer; user-select:none;' : ''} ${widthStyle} ${stickyStyle} ${borderLeftStyle} height:${rH}px !important; line-height:${rH}px !important; vertical-align:middle !important; font-size:12px !important; font-weight:var(--fw-strong, 700) !important; text-align:center !important; border-bottom:2px solid rgba(255,255,255,0.28) !important; ${sh.style || ''}">
                 <div class="datagrid-header-content" style="display:inline-flex; align-items:center; justify-content:center; gap:2px; width:100%; max-width:100%; white-space:nowrap; vertical-align:middle; overflow:hidden;">
                   <span class="datagrid-header-label" data-full="${String(col.label || '').replace(/"/g, '&quot;')}" style="display:inline-flex; align-items:center;">${displayLabel}</span>
                 </div>
@@ -498,7 +498,7 @@ export class DataGrid {
       const customClass = (col.className ? ` ${col.className}` : '') + dividerClass;
       const rawTitle = col.headerTitle || col.title || col.label;
       const titleAttr = rawTitle ? ` title="${String(rawTitle).replace(/"/g, '&quot;')}"` : '';
-      const subHdrWeight = hasSuperHdr ? 'font-weight:700 !important;' : '';
+      const subHdrWeight = hasSuperHdr ? 'font-weight:var(--fw-strong, 700) !important;' : '';
       const isSortedSub = Boolean(col.sortable && this.sortKey === col.key);
       const sortSubCls = isSortedSub ? ' datagrid-sorted-active' : '';
       const sortSubDirAttr = isSortedSub ? ` data-sort-dir="${this.sortAsc ? 'asc' : 'desc'}"` : '';
@@ -536,7 +536,7 @@ export class DataGrid {
         const padStyle = isSplit ? 'padding:0 !important;' : 'padding:0 4px !important;';
         const colorStyle = isNameCol ? 'color:var(--primary-tactical, #38bdf8) !important; text-transform:uppercase; letter-spacing:0.02em;' : 'color:var(--admin-text-muted, #94a3b8) !important;';
         subSubHtml += `
-          <th class="text-center datagrid-sub-sub-header${customClass}" style="${stickyStyle} height:30px !important; line-height:30px !important; ${padStyle} font-size: 12px !important; font-weight:700 !important; ${colorStyle} background:var(--admin-header-bg, #0b1120) !important; border-bottom:2px solid rgba(255,255,255,0.28) !important; white-space:nowrap;">
+          <th class="text-center datagrid-sub-sub-header${customClass}" style="${stickyStyle} height:30px !important; line-height:30px !important; ${padStyle} font-size: 12px !important; font-weight:var(--fw-strong, 700) !important; ${colorStyle} background:var(--admin-header-bg, #0b1120) !important; border-bottom:2px solid rgba(255,255,255,0.28) !important; white-space:nowrap;">
             ${lbl}
           </th>
         `;

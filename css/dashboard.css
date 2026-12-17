@@ -6980,7 +6980,7 @@ html[data-theme="light"] body.dashboard-page .completed-score,
 html[data-theme="light"] body.dashboard-page .completed-status,
 html[data-theme="light"] body.dashboard-page [style*="var(--grade-ink-"],
 html[data-theme="light"] body.dashboard-page [style*="var(--grade-"] {
-  font-weight: 700 !important;
+  font-weight: var(--fw-strong) !important;
 }
 
 html[data-theme="light"] body.dashboard-page .leaderboard-grade-chip:not([data-grade="NEW"]),
@@ -6991,7 +6991,7 @@ html[data-theme="light"] body.dashboard-page #dashboard-achievement-text,
 html[data-theme="light"] body.dashboard-page .grade-chip,
 html[data-theme="light"] body.dashboard-page .grade-badge,
 html[data-theme="light"] body.dashboard-page .task-mini-grade:not(.is-empty) {
-  font-weight: 800 !important;
+  font-weight: var(--fw-title) !important;
 }
 
 /* Dark Mode Cutout Badge/Strip/CTA Text (#000000 for CEC Dark | #131C31 for TOP Dark) */
@@ -7306,7 +7306,7 @@ html[data-institution="TOP"][data-theme="dark"] body.dashboard-page[data-tier="E
 html[data-institution="TOP"][data-theme="dark"] body.dashboard-page[data-tier="F"] .dock-tab-btn.active,
 html[data-institution="TOP"][data-theme="dark"] body.dashboard-page[data-tier="F"] .dock-tab-btn.active .tab-label-text,
 html[data-institution="TOP"][data-theme="dark"] body.dashboard-page[data-tier="F"] .dock-tab-btn.active span {
-  color: #ffffff !important;
+  color: #131c31 !important;
 }
 
 html[data-institution="TOP"][data-theme="dark"] body.dashboard-page .dock-tab-btn.active .rank-number-chip,
@@ -7318,8 +7318,8 @@ html[data-institution="TOP"][data-theme="dark"] body.dashboard-page .dock-tab-bt
 
 html[data-institution="TOP"][data-theme="dark"] body.dashboard-page #bottom-ad-banner,
 html[data-institution="TOP"][data-theme="dark"] body.dashboard-page .topscore-locked-banner {
-  background: #131c31 !important;
-  border-top-color: rgba(56, 189, 248, 0.32) !important;
+  background: #000000 !important;
+  border-top-color: rgba(255, 255, 255, 0.14) !important;
 }
 /* TOP Light Mode: White Cards + #898e98 (50% White-Navy Midpoint) Canvas + Navy Chrome */
 html[data-theme="light"] body.dashboard-page,

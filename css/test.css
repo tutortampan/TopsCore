@@ -2967,8 +2967,8 @@ html[data-institution="TOP"][data-theme="light"] body.test-page .test-submit-btn
   border-color: #131c31 !important;
   color: #ffffff !important;
 }
-html[data-institution="CEC"] body.test-page #bottom-ad-banner { background: #000000 !important; }
-html[data-institution="TOP"] body.test-page #bottom-ad-banner { background: #131c31 !important; }
+html[data-institution="CEC"] body.test-page #bottom-ad-banner,
+html[data-institution="TOP"] body.test-page #bottom-ad-banner { background: #000000 !important; }
 
 
 

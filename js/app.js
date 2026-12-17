@@ -297,10 +297,10 @@ export function downloadBlob(content, filename, mimeType) {
   URL.revokeObjectURL(url);
 }
 
-/** Canonical tri-color CEC wordmark (C=Red, E=Yellow, C=Cyan) */
+/** Canonical tri-color CEC wordmark (C=Red #EF4444, E=Grade C Yellow #FACC15, C=Cyan #38BDF8) */
 export function renderCecWordmarkHtml(extraClass = '') {
   const cls = extraClass ? ` ${extraClass}` : '';
-  return `<span class="cec-wordmark${cls}" style="font-weight:900;letter-spacing:0.04em;"><span class="cec-tri-c1" style="color:#ff0000;">C</span><span class="cec-tri-e" style="color:#ffff00;">E</span><span class="cec-tri-c2" style="color:#38bdf8;">C</span></span>`;
+  return `<span class="cec-wordmark${cls}" style="font-weight:var(--fw-strong);letter-spacing:0.04em;"><span class="cec-tri-c1" style="color:#ef4444;">C</span><span class="cec-tri-e" style="color:#facc15;">E</span><span class="cec-tri-c2" style="color:#38bdf8;">C</span></span>`;
 }
 
 /** Default polarity per institution (CEC = Black Dark | TOP = White+Navy Light) */
@@ -348,9 +348,16 @@ export function applyInstitutionTheme(institution, modeOverride = null, scope = 
     document.body.classList.toggle('theme-dark', !isLight);
   }
 
+  const topBannerEl = document.getElementById('top-institution-banner');
+  if (topBannerEl) {
+    topBannerEl.innerHTML = inst === 'CEC'
+      ? `${renderCecWordmarkHtml()} <span style="color:#ffffff;font-weight:var(--fw-strong);margin-left:4px;">- English Courses</span>`
+      : `<span style="color:#ffffff;font-weight:var(--fw-strong);letter-spacing:0.04em;">TOP</span> <span style="color:#ffffff;font-weight:var(--fw-strong);margin-left:4px;">- English Class with Mr. Top</span>`;
+  }
+
   const metaTheme = document.querySelector('meta[name="theme-color"]');
   if (metaTheme) {
-    metaTheme.setAttribute('content', inst === 'TOP' ? '#131c31' : '#000000');
+    metaTheme.setAttribute('content', '#000000');
   }
 
   // Sync any Sun/Moon toggle icons on the page

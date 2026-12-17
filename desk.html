@@ -314,7 +314,7 @@
                     <th class="th-status th-sick" title="Sick">SCK</th>
                     <th class="th-status th-absent" title="Absent">ABS</th>
                   </tr>
-                  <tr class="tutor-sub-sub-hdr-row" style="height:20px;font-size:12px;font-weight:800;background:rgba(15,23,42,0.9);">
+                  <tr class="tutor-sub-sub-hdr-row" style="height:20px;font-size:12px;font-weight:var(--fw-strong);background:rgba(15,23,42,0.9);">
                     <th style="color:#64748b;text-align:center;">—</th>
                     <th class="super-hdr-divider" style="color:#94a3b8;text-align:center;">TOTAL</th>
                     <th id="subhdr-count-p" style="color:#4ade80;text-align:center;">0</th>
@@ -501,7 +501,7 @@
         </div>
         <div class="tutor-modal-body">
           <div class="modal-pay-student-name" id="modal-pay-student-name">Student Name</div>
-          <div class="modal-pay-debt-row">Outstanding Debt: <span id="modal-pay-current-debt" style="font-weight:800;color:var(--grade-e, #ff0000);">0</span></div>
+          <div class="modal-pay-debt-row">Outstanding Debt: <span id="modal-pay-current-debt" style="font-weight:var(--fw-strong);color:var(--grade-e, #ff0000);">0</span></div>
 
           <div class="tutor-field">
             <label class="tutor-label" for="modal-pay-amount">Payment Amount</label>
@@ -526,7 +526,7 @@
     <!-- 4. Dynamic QRIS & Check-in PIN Modal (On-Demand) -->
     <div class="tutor-modal-overlay hidden" id="modal-qris-display" role="dialog" aria-modal="true" aria-labelledby="qris-modal-title">
       <div class="tutor-modal-dialog" style="max-width:340px; text-align:center;">
-        <div class="tutor-modal-title" id="qris-modal-title" style="justify-content:center; font-size: 16px; font-weight:800; color:#38bdf8; text-transform:uppercase; letter-spacing:0.04em;">
+        <div class="tutor-modal-title" id="qris-modal-title" style="justify-content:center; font-size: 16px; font-weight:var(--fw-strong); color:#38bdf8; text-transform:uppercase; letter-spacing:0.04em;">
           STUDENT CHECK-IN QRIS
         </div>
         <div class="tutor-modal-body" style="display:flex; flex-direction:column; align-items:center; gap:10px; padding:10px;">
@@ -534,13 +534,13 @@
             <canvas id="qr-canvas" width="180" height="180"></canvas>
           </div>
           <div style="background:rgba(0,0,0,0.4); border:1px solid rgba(255,255,255,0.12); border-radius:8px; padding:10px 20px; width:100%; box-sizing:border-box;">
-            <div style="font-size: 12px; color:#94a3b8; font-weight:700; text-transform:uppercase; letter-spacing:0.05em;">6-CHAR CHECK-IN PIN:</div>
-            <div id="modal-qris-pin-text" style="font-size:22px; font-weight:900; color:#38bdf8; font-family: 'Inter', sans-serif; letter-spacing:0.12em; margin:4px 0;">--</div>
-            <div id="modal-qris-countdown" style="font-size: 12px; color:#cbd5e1; font-weight:600;">Rotating in 30s</div>
+            <div style="font-size: 12px; color:#94a3b8; font-weight:var(--fw-strong); text-transform:uppercase; letter-spacing:0.05em;">6-CHAR CHECK-IN PIN:</div>
+            <div id="modal-qris-pin-text" style="font-size:22px; font-weight:var(--fw-strong); color:#38bdf8; font-family: 'Inter', sans-serif; letter-spacing:0.12em; margin:4px 0;">--</div>
+            <div id="modal-qris-countdown" style="font-size: 12px; color:#cbd5e1; font-weight:var(--fw-strong);">Rotating in 30s</div>
           </div>
         </div>
         <div class="tutor-modal-footer" style="justify-content:center; padding:10px 20px;">
-          <button type="button" class="btn-modal-cancel" id="btn-close-qris-modal" style="width:100%; height:40px; font-size: 12px; font-weight:800; border-radius:6px; text-transform:uppercase; letter-spacing:0.04em;">BACK TO ATTENDANCE</button>
+          <button type="button" class="btn-modal-cancel" id="btn-close-qris-modal" style="width:100%; height:40px; font-size: 12px; font-weight:var(--fw-strong); border-radius:6px; text-transform:uppercase; letter-spacing:0.04em;">BACK TO ATTENDANCE</button>
         </div>
       </div>
     </div>
@@ -548,15 +548,15 @@
     <!-- 5. Rubric Guide & Score Picker Modal (Authentic CEC 1–5 Criteria) -->
     <div class="tutor-modal-overlay hidden" id="modal-rubric-guide" role="dialog" aria-modal="true" aria-labelledby="rubric-modal-title">
       <div class="tutor-modal-dialog" style="max-width:540px; text-align:left;">
-        <div class="tutor-modal-title" id="rubric-modal-title" style="display:flex; align-items:center; font-size:16px; font-weight:800; color:#f8fafc; text-transform:uppercase; letter-spacing:0.04em;">
+        <div class="tutor-modal-title" id="rubric-modal-title" style="display:flex; align-items:center; font-size:16px; font-weight:var(--fw-strong); color:#f8fafc; text-transform:uppercase; letter-spacing:0.04em;">
           <span id="rubric-modal-title-text">RUBRIC EVALUATION GUIDE</span>
         </div>
         <div class="tutor-modal-body" id="rubric-modal-body" style="padding:10px; display:flex; flex-direction:column; gap:8px; max-height:65vh; overflow-y:auto; box-sizing:border-box;">
           <!-- Dynamically populated by openRubricGuideModal in tutor.js -->
         </div>
         <div class="tutor-modal-footer" style="display:flex; justify-content:space-between; align-items:center; padding:10px 20px;">
-          <button type="button" class="btn-modal-cancel" id="btn-dismiss-rubric-modal" style="height:40px; padding:0 20px; font-size:12px; font-weight:700;">CLOSE</button>
-          <span id="rubric-modal-footer-hint" style="font-size:12px; color:#94a3b8; font-weight:600;">Tap any criterion to select score</span>
+          <button type="button" class="btn-modal-cancel" id="btn-dismiss-rubric-modal" style="height:40px; padding:0 20px; font-size:12px; font-weight:var(--fw-strong);">CLOSE</button>
+          <span id="rubric-modal-footer-hint" style="font-size:12px; color:#94a3b8; font-weight:var(--fw-strong);">Tap any criterion to select score</span>
         </div>
       </div>
     </div>

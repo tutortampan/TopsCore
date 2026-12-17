@@ -10408,9 +10408,9 @@ body.global-edit-mode-off .banner-brand-content {
   --opacity-subtle: 0.05;
   --opacity-active: 0.50;
 
-  /* Adaptive 3-Tier Font Weight Tokens (Dark Default: 400/600/800) */
-  --fw-body: 400;
-  --fw-strong: 600;
+  /* Adaptive 2-Tier Font Weight Tokens (Dark Default: 600/800) */
+  --fw-body: 600;
+  --fw-strong: 800;
   --fw-title: 800;
   --repeat-tag-color: #38bdf8;
   --alumni-tag-color: #a855f7;
@@ -10420,8 +10420,8 @@ body.global-edit-mode-off .banner-brand-content {
 /* ── 1. NAVY MODE (Default Calm Navy — Signature TopsCore) ── */
 body.admin-body,
 body.admin-body[data-theme="navy"] {
-  --fw-body: 400;
-  --fw-strong: 600;
+  --fw-body: 600;
+  --fw-strong: 800;
   --fw-title: 800;
   --admin-canvas-bg: #090d16;
   --admin-surface-bg: #090d16;
@@ -10471,8 +10471,8 @@ body.admin-body[data-theme="navy"] {
 /* ── 2. BLACK / CHARCOAL MODERN MODE (Antigravity IDE & VS Code Dark Modern SSOT) ── */
 body.admin-body[data-theme="black"],
 body.admin-body[data-theme="dark"] {
-  --fw-body: 400;
-  --fw-strong: 600;
+  --fw-body: 600;
+  --fw-strong: 800;
   --fw-title: 800;
   --admin-canvas-bg: #141414;        /* Level 0: Outer Viewport Canvas (#141414 Deep Matte Charcoal) */
   --admin-surface-bg: #181818;       /* Level 1: Workspace Canvas (#181818 Neutral Charcoal) */
@@ -10521,9 +10521,9 @@ body.admin-body[data-theme="dark"] {
 
 /* ── 3. LIGHT MODE (Tiered Grey Canvas & Clean Excel Paper Table) ── */
 body.admin-body[data-theme="light"] {
-  /* Adaptive 3-Tier Font Weight Tokens (Light Mode +100 Optical Compensation: 500/700/900) */
-  --fw-body: 500;
-  --fw-strong: 700;
+  /* Adaptive 2-Tier Font Weight Tokens (Light Mode +100 Optical Compensation: 700/900) */
+  --fw-body: 700;
+  --fw-strong: 900;
   --fw-title: 900;
   --repeat-tag-color: #0369a1;
   --alumni-tag-color: #7e22ce;
@@ -11524,7 +11524,7 @@ body.admin-body[data-theme="light"] .badge-grade,
 body.admin-body[data-theme="light"] .predicate-badge,
 body.admin-body[data-theme="light"] .cert-predicate,
 body.admin-body[data-theme="light"] [data-grade]:not([data-grade="NEW"]) {
-  font-weight: 800 !important;
+  font-weight: var(--fw-title) !important;
 }
 
 /* Light Mode: All A-E Colored Text (Scores, Points, Rates, Statuses) = Bold (700) */
@@ -11548,7 +11548,7 @@ body.admin-body[data-theme="light"] td [style*="#ff8000" i]:not(.grid-grade-val)
 body.admin-body[data-theme="light"] td [style*="#f47c2d" i]:not(.grid-grade-val):not(.grid-grade-star),
 body.admin-body[data-theme="light"] td [style*="#ff0000" i]:not(.grid-grade-val):not(.grid-grade-star),
 body.admin-body[data-theme="light"] td [style*="#ef4444" i]:not(.grid-grade-val):not(.grid-grade-star) {
-  font-weight: 700 !important;
+  font-weight: var(--fw-strong) !important;
 }
 
 /* C. Vocabulary Vault (#vocab_vault) Blueprint Matrix in Light Mode */

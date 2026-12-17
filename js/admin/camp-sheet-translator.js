@@ -708,7 +708,7 @@ export async function openCampSheetTranslatorModal({ students, batchId, batchNam
       }
       #camp-sheet-translator-modal .cst-title-text {
         font-size: 16px;
-        font-weight: 800;
+        font-weight:var(--fw-strong);
         text-transform: uppercase;
         letter-spacing: 0.04em;
         color: #ffffff;
@@ -848,7 +848,7 @@ export async function openCampSheetTranslatorModal({ students, batchId, batchNam
         height: 40px;
         padding: 0 20px;
         font-size: 14px;
-        font-weight: 800;
+        font-weight:var(--fw-strong);
         text-transform: uppercase;
         border-radius: 6px;
         cursor: pointer;
@@ -1264,20 +1264,20 @@ export async function openCampSheetTranslatorModal({ students, batchId, batchNam
           .sort((a, b) => a.name.localeCompare(b.name))
           .map(rec => {
             const cell = (lvl) => rec[lvl] > 0
-              ? `<td style="text-align:center;padding:4px 8px;color:var(--grade-a,#00c000);font-weight:700;font-variant-numeric:tabular-nums;border-bottom:1px solid rgba(255,255,255,0.08);" title="${escapeHtml(rec.titles[lvl].join(' | '))}">${rec[lvl]}</td>`
+              ? `<td style="text-align:center;padding:4px 8px;color:var(--grade-a,#00c000);font-weight:var(--fw-strong);font-variant-numeric:tabular-nums;border-bottom:1px solid rgba(255,255,255,0.08);" title="${escapeHtml(rec.titles[lvl].join(' | '))}">${rec[lvl]}</td>`
               : `<td style="text-align:center;padding:4px 8px;color:#64748b;border-bottom:1px solid rgba(255,255,255,0.08);">—</td>`;
             return `<tr><td style="text-align:left;padding:4px 8px;color:var(--admin-text-main,#f8fafc);white-space:nowrap;border-bottom:1px solid rgba(255,255,255,0.08);">${escapeHtml(rec.name)}</td>${cell(1)}${cell(2)}${cell(3)}</tr>`;
           }).join('');
         lines.push(`
-          <div style="color:var(--grade-a,#00c000);font-weight:700;margin-bottom:4px;">~ ${stepSum} Step Grade Update(s) (1st: ${changedByStep[1]} | 2nd: ${changedByStep[2]} | 3rd: ${changedByStep[3]})</div>
+          <div style="color:var(--grade-a,#00c000);font-weight:var(--fw-strong);margin-bottom:4px;">~ ${stepSum} Step Grade Update(s) (1st: ${changedByStep[1]} | 2nd: ${changedByStep[2]} | 3rd: ${changedByStep[3]})</div>
           <div style="max-height:140px;overflow-y:auto;border:1px solid rgba(255,255,255,0.12);border-radius:6px;">
             <table style="width:100%;border-collapse:collapse;font-size:12px;">
               <thead style="position:sticky;top:0;background:var(--admin-header-bg,#0f172a);">
                 <tr>
-                  <th style="text-align:left;padding:5px 8px;color:var(--admin-text-muted,#94a3b8);font-weight:700;border-bottom:1px solid rgba(255,255,255,0.16);">NAME</th>
-                  <th style="text-align:center;padding:5px 8px;color:var(--admin-text-muted,#94a3b8);font-weight:700;width:54px;border-bottom:1px solid rgba(255,255,255,0.16);">1st</th>
-                  <th style="text-align:center;padding:5px 8px;color:var(--admin-text-muted,#94a3b8);font-weight:700;width:54px;border-bottom:1px solid rgba(255,255,255,0.16);">2nd</th>
-                  <th style="text-align:center;padding:5px 8px;color:var(--admin-text-muted,#94a3b8);font-weight:700;width:54px;border-bottom:1px solid rgba(255,255,255,0.16);">3rd</th>
+                  <th style="text-align:left;padding:5px 8px;color:var(--admin-text-muted,#94a3b8);font-weight:var(--fw-strong);border-bottom:1px solid rgba(255,255,255,0.16);">NAME</th>
+                  <th style="text-align:center;padding:5px 8px;color:var(--admin-text-muted,#94a3b8);font-weight:var(--fw-strong);width:54px;border-bottom:1px solid rgba(255,255,255,0.16);">1st</th>
+                  <th style="text-align:center;padding:5px 8px;color:var(--admin-text-muted,#94a3b8);font-weight:var(--fw-strong);width:54px;border-bottom:1px solid rgba(255,255,255,0.16);">2nd</th>
+                  <th style="text-align:center;padding:5px 8px;color:var(--admin-text-muted,#94a3b8);font-weight:var(--fw-strong);width:54px;border-bottom:1px solid rgba(255,255,255,0.16);">3rd</th>
                 </tr>
               </thead>
               <tbody>${rowsHtml}</tbody>

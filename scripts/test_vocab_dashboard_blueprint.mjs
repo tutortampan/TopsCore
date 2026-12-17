@@ -34,10 +34,10 @@ console.log('[2] Testing lobby.html Structure:');
 const html = fs.readFileSync('lobby.html', 'utf8');
 
 assert.ok(html.includes('topscore_tier_'), 'lobby.html must have instant pre-paint tier hydration in head');
-assert.ok(html.includes('id="dashboard-top-header"') || html.includes('class="dashboard-header-left"'), 'Must have #dashboard-top-header or .dashboard-header-left');
+assert.ok(html.includes('id="dashboard-top-header"') || html.includes('class="dashboard-header-left"') || html.includes('id="top-institution-banner"'), 'Must have #dashboard-top-header, .dashboard-header-left, or #top-institution-banner');
 assert.ok(html.includes('id="bottom-ad-banner"') || html.includes('class="dashboard-header-right dashboard-header-actions"'), 'Must have #bottom-ad-banner or .dashboard-header-right');
 assert.ok(html.includes('id="btn-change-class"') || html.includes('id="dashboard-classes-bar"'), 'Must have #btn-change-class or #dashboard-classes-bar');
-assert.ok(html.includes('id="dashboard-header-class-name"'), 'Must have #dashboard-header-class-name');
+assert.ok(html.includes('id="dashboard-header-class-name"') || html.includes('id="top-institution-banner"'), 'Must have #dashboard-header-class-name or #top-institution-banner');
 assert.ok(html.includes('id="logout-btn"'), 'Must have #logout-btn');
 assert.ok(html.includes('id="banner-avatar-trigger"'), 'Must have #banner-avatar-trigger');
 assert.ok(html.includes('id="welcome-meta-wrapper"'), 'Must have #welcome-meta-wrapper');

@@ -194,14 +194,14 @@ function _renderVaultGrid(area, words, topics, mode = 'single_words') {
               <th colspan="1" class="super-hdr edit-mode-only" style="text-align: center; color: var(--grade-e);">ACTION</th>
             </tr>
             <tr class="datagrid-sub-header-row">
-              <th class="datagrid-sorted-active" data-sort="lex_code" style="padding: 6px 8px; font-weight: 800; color: #38bdf8; text-transform: uppercase; font-size: 12px; min-width: 85px; text-align: center; cursor: pointer; user-select: none;" title="Sort by Lexicon Coordinate Code">LEX-CD</th>
-              <th data-sort="theme" style="padding: 6px 10px; font-weight: 800; color: #ffffff; text-transform: uppercase; font-size: 12px; min-width: 180px; cursor: pointer; user-select: none;" title="Sort by Theme">THEME</th>
-              <th data-sort="topic" style="padding: 6px 10px; font-weight: 800; color: #ffffff; text-transform: uppercase; font-size: 12px; min-width: 180px; cursor: pointer; user-select: none;" title="Sort by Topic">TOPIC</th>
-              <th class="super-hdr-divider" data-sort="word_type" style="padding: 6px 8px; font-weight: 800; color: #ffffff; text-transform: uppercase; font-size: 12px; min-width: 90px; cursor: pointer; user-select: none;" title="Sort by Word Type">TYPE</th>
+              <th class="datagrid-sorted-active" data-sort="lex_code" style="padding: 6px 8px; font-weight:var(--fw-strong); color: #38bdf8; text-transform: uppercase; font-size: 12px; min-width: 85px; text-align: center; cursor: pointer; user-select: none;" title="Sort by Lexicon Coordinate Code">LEX-CD</th>
+              <th data-sort="theme" style="padding: 6px 10px; font-weight:var(--fw-strong); color: #ffffff; text-transform: uppercase; font-size: 12px; min-width: 180px; cursor: pointer; user-select: none;" title="Sort by Theme">THEME</th>
+              <th data-sort="topic" style="padding: 6px 10px; font-weight:var(--fw-strong); color: #ffffff; text-transform: uppercase; font-size: 12px; min-width: 180px; cursor: pointer; user-select: none;" title="Sort by Topic">TOPIC</th>
+              <th class="super-hdr-divider" data-sort="word_type" style="padding: 6px 8px; font-weight:var(--fw-strong); color: #ffffff; text-transform: uppercase; font-size: 12px; min-width: 90px; cursor: pointer; user-select: none;" title="Sort by Word Type">TYPE</th>
               <!-- Flex Primary Column — absorbs all remaining viewport space (§TABLE-FLEX-PRIMARY) -->
-              <th data-sort="indonesian" style="padding: 6px 10px; font-weight: 800; color: #ffffff; text-transform: uppercase; font-size: 12px; min-width: 220px; cursor: pointer; user-select: none;" title="Sort by Indonesian">INDONESIAN</th>
-              <th class="super-hdr-divider" data-sort="english" style="padding: 6px 10px; font-weight: 800; color: #ffffff; text-transform: uppercase; font-size: 12px; min-width: 240px; cursor: pointer; user-select: none;" title="Sort by English">ENGLISH</th>
-              <th class="edit-mode-only" style="padding: 6px 8px; font-weight: 800; color: var(--grade-e); text-transform: uppercase; font-size: 12px; text-align: center; width: 55px; position: sticky; right: 0; background: var(--admin-header-bg, #1e293b); z-index: 25;" title="Actions">ACT</th>
+              <th data-sort="indonesian" style="padding: 6px 10px; font-weight:var(--fw-strong); color: #ffffff; text-transform: uppercase; font-size: 12px; min-width: 220px; cursor: pointer; user-select: none;" title="Sort by Indonesian">INDONESIAN</th>
+              <th class="super-hdr-divider" data-sort="english" style="padding: 6px 10px; font-weight:var(--fw-strong); color: #ffffff; text-transform: uppercase; font-size: 12px; min-width: 240px; cursor: pointer; user-select: none;" title="Sort by English">ENGLISH</th>
+              <th class="edit-mode-only" style="padding: 6px 8px; font-weight:var(--fw-strong); color: var(--grade-e); text-transform: uppercase; font-size: 12px; text-align: center; width: 55px; position: sticky; right: 0; background: var(--admin-header-bg, #1e293b); z-index: 25;" title="Actions">ACT</th>
             </tr>
           </thead>
           <tbody id="vault-tbody"></tbody>
@@ -328,9 +328,9 @@ function _renderVaultGrid(area, words, topics, mode = 'single_words') {
     `;
 
     const isEditOn = document.body.classList.contains('global-edit-mode-on') || Boolean(window._globalEditMode);
-    const neutralGhostBtn = 'height:30px !important;min-height:30px !important;max-height:30px !important;line-height:30px !important;padding:0 10px !important;font-size:12px !important;font-weight:700;border-radius:4px;cursor:pointer;display:inline-flex;align-items:center;gap:5px;background:transparent;border:1px solid rgba(255,255,255,0.2);color:#cbd5e1;transition:all 0.15s ease;';
+    const neutralGhostBtn = 'height:30px !important;min-height:30px !important;max-height:30px !important;line-height:30px !important;padding:0 10px !important;font-size:12px !important;font-weight:var(--fw-strong);border-radius:4px;cursor:pointer;display:inline-flex;align-items:center;gap:5px;background:transparent;border:1px solid rgba(255,255,255,0.2);color:#cbd5e1;transition:all 0.15s ease;';
     const editBtnStyle = isEditOn
-      ? 'height:30px !important;min-height:30px !important;max-height:30px !important;line-height:30px !important;padding:0 10px !important;font-size:12px !important;font-weight:700;border-radius:4px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;background:#38bdf8;border:1px solid #38bdf8;color:#090d16;'
+      ? 'height:30px !important;min-height:30px !important;max-height:30px !important;line-height:30px !important;padding:0 10px !important;font-size:12px !important;font-weight:var(--fw-strong);border-radius:4px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;background:#38bdf8;border:1px solid #38bdf8;color:#090d16;'
       : neutralGhostBtn;
     const editBtnLabel = isEditOn
       ? `${getSvgIcon('check-circle', 14)} Done Editing`
@@ -546,7 +546,7 @@ function _renderVaultGrid(area, words, topics, mode = 'single_words') {
       return `
         <tr data-word-id="${escapeHtml(w.id)}" style="border-bottom: 1px solid rgba(255, 255, 255, 0.05);">
           <td class="col-vault-lexicon-code" style="padding: 6px 8px; text-align: center; border-right: 1px solid rgba(255,255,255,0.08);">
-            <span class="vault-cell-view" style="color:#38bdf8;font-family: 'Inter', sans-serif;font-size: 12px;font-weight:800;">${escapeHtml(lexCode)}</span>
+            <span class="vault-cell-view" style="color:#38bdf8;font-family: 'Inter', sans-serif;font-size: 12px;font-weight:var(--fw-strong);">${escapeHtml(lexCode)}</span>
           </td>
           <td class="editable-cell" style="padding: 6px 10px; color: var(--admin-text-muted, #94a3b8); font-size: 12px; border-right: 1px solid rgba(255,255,255,0.08);">
             <span class="vault-cell-view" title="${escapeHtml(w.theme || '—')}">${escapeHtml(w.theme || '—')}</span>
@@ -557,14 +557,14 @@ function _renderVaultGrid(area, words, topics, mode = 'single_words') {
             <input type="text" class="vault-edit-input" data-id="${escapeHtml(w.id)}" data-field="topic" value="${escapeHtml(w.topic || '')}">
           </td>
           <td class="editable-cell super-hdr-divider" style="padding: 6px 8px;">
-            <span class="vault-cell-view" style="font-size:12px; color: ${typeColor}; font-weight: 700;">${escapeHtml(w.word_type || 'Vocab')}</span>
+            <span class="vault-cell-view" style="font-size:12px; color: ${typeColor}; font-weight:var(--fw-strong);">${escapeHtml(w.word_type || 'Vocab')}</span>
             <select class="vault-edit-input" data-id="${escapeHtml(w.id)}" data-field="word_type">${typeOptionsHtml}</select>
           </td>
-          <td class="editable-cell col-vault-indonesian ${mode === 'phrases' ? 'col-vault-phrase' : ''}" style="padding: 8px 10px; font-weight: 500; color: var(--admin-text-main, #cbd5e1); font-size: 12px;">
+          <td class="editable-cell col-vault-indonesian ${mode === 'phrases' ? 'col-vault-phrase' : ''}" style="padding: 8px 10px; font-weight:var(--fw-body); color: var(--admin-text-main, #cbd5e1); font-size: 12px;">
             <span class="vault-cell-view" title="${escapeHtml(w.indonesian)}">${escapeHtml(w.indonesian)}</span>
             <input type="text" class="vault-edit-input" data-id="${escapeHtml(w.id)}" data-field="indonesian" value="${escapeHtml(w.indonesian)}">
           </td>
-          <td class="editable-cell col-vault-english super-hdr-divider ${mode === 'phrases' ? 'col-vault-phrase' : ''}" style="padding: 8px 10px; color: #ffffff; font-weight: 600; font-size: 12px;">
+          <td class="editable-cell col-vault-english super-hdr-divider ${mode === 'phrases' ? 'col-vault-phrase' : ''}" style="padding: 8px 10px; color: #ffffff; font-weight:var(--fw-strong); font-size: 12px;">
             <span class="vault-cell-view" title="${escapeHtml(w.english)}">${escapeHtml(w.english)}</span>
             <input type="text" class="vault-edit-input" data-id="${escapeHtml(w.id)}" data-field="english" value="${escapeHtml(w.english)}">
           </td>
@@ -1067,10 +1067,10 @@ function openImportModal(existingWords, topics, onSuccess, mode = 'single_words'
 
       const distributionBadge = `
         <div class="d-flex gap-2 flex-wrap mt-2">
-          <span style="background:rgba(var(--grade-a-rgb),0.15);color:var(--grade-a);border:1px solid rgba(var(--grade-a-rgb),0.3);padding:3px 8px;border-radius:4px;font-size: 12px;font-weight:600;">${getSvgIcon('book-open', 14)} Single Words: ${vocabRows.length} (${vocabDupes} dupes)</span>
-          <span style="background:rgba(139,92,246,0.15);color:#a855f7;border:1px solid rgba(139,92,246,0.3);padding:3px 8px;border-radius:4px;font-size: 12px;font-weight:600;">${getSvgIcon('activity', 14)} Phrases: ${phraseRows.length} (${phraseDupes} dupes)</span>
-          <span style="background:rgba(99,102,241,0.1);color:#818cf8;border:1px solid rgba(99,102,241,0.25);padding:3px 8px;border-radius:4px;font-size: 12px;font-weight:600;">${getSvgIcon('search', 14)} Unique Questions: ${uniqueIndoCount}</span>
-          <span style="background:rgba(56,189,248,0.12);color:#38bdf8;border:1px solid rgba(56,189,248,0.3);padding:3px 8px;border-radius:4px;font-size: 12px;font-weight:600;">${getSvgIcon('layers', 14)} Themes: ${uniqueThemes} | Topics: ${uniqueTopics}</span>
+          <span style="background:rgba(var(--grade-a-rgb),0.15);color:var(--grade-a);border:1px solid rgba(var(--grade-a-rgb),0.3);padding:3px 8px;border-radius:4px;font-size: 12px;font-weight:var(--fw-strong);">${getSvgIcon('book-open', 14)} Single Words: ${vocabRows.length} (${vocabDupes} dupes)</span>
+          <span style="background:rgba(139,92,246,0.15);color:#a855f7;border:1px solid rgba(139,92,246,0.3);padding:3px 8px;border-radius:4px;font-size: 12px;font-weight:var(--fw-strong);">${getSvgIcon('activity', 14)} Phrases: ${phraseRows.length} (${phraseDupes} dupes)</span>
+          <span style="background:rgba(99,102,241,0.1);color:#818cf8;border:1px solid rgba(99,102,241,0.25);padding:3px 8px;border-radius:4px;font-size: 12px;font-weight:var(--fw-strong);">${getSvgIcon('search', 14)} Unique Questions: ${uniqueIndoCount}</span>
+          <span style="background:rgba(56,189,248,0.12);color:#38bdf8;border:1px solid rgba(56,189,248,0.3);padding:3px 8px;border-radius:4px;font-size: 12px;font-weight:var(--fw-strong);">${getSvgIcon('layers', 14)} Themes: ${uniqueThemes} | Topics: ${uniqueTopics}</span>
         </div>`;
 
       if (!duplicateConflicts.length) {
@@ -1116,7 +1116,7 @@ function openImportModal(existingWords, topics, onSuccess, mode = 'single_words'
                       <div class="text-xs" style="color:#a5b4fc;">${escapeHtml(c.existingRecord.topic)}</div>
                     </td>
                     <td class="text-center">
-                      <span style="font-size: 12px; font-weight:700; color:${c.conflictType === 'EXACT' ? 'var(--grade-e)' : 'var(--grade-c)'};">
+                      <span style="font-size: 12px; font-weight:var(--fw-strong); color:${c.conflictType === 'EXACT' ? 'var(--grade-e)' : 'var(--grade-c)'};">
                         ${escapeHtml(c.conflictType)}
                       </span>
                     </td>
@@ -1227,7 +1227,7 @@ export async function openTestBuilderModal(initialVaultTopics, overrides = {}) {
         ${['Scope & Tier', 'Source', 'Order & Quota', 'Schedule'].map((s, i) => `
           <div class="d-flex align-center gap-1 step-ind" data-step="${i + 1}" style="font-size: 12px;color:${i === 0 ? 'var(--clr-primary)' : 'var(--clr-text-3)'};">
             <span style="display:inline-flex;align-items:center;justify-content:center;width:22px;height:20px;border-radius:50%;
-              background:${i === 0 ? 'var(--clr-primary)' : 'rgba(255,255,255,0.1)'};color:${i === 0 ? '#fff' : 'var(--clr-text-3)'};font-size: 12px;font-weight:700;">${i + 1}</span>
+              background:${i === 0 ? 'var(--clr-primary)' : 'rgba(255,255,255,0.1)'};color:${i === 0 ? '#fff' : 'var(--clr-text-3)'};font-size: 12px;font-weight:var(--fw-strong);">${i + 1}</span>
             ${s}${i < 3 ? '<span style="color:var(--clr-border);margin-left:6px;">→</span>' : ''}
           </div>
         `).join('')}
@@ -1586,7 +1586,7 @@ export async function openTestBuilderModal(initialVaultTopics, overrides = {}) {
             : 'This test operates independently from curriculum gating. Students can take it anytime without needing to complete prerequisite tasks or 7×7 repetitive mastery.';
         sourceArea.innerHTML = `
           <div class="p-3 mb-3 rounded" style="background:rgba(56, 189, 248, 0.08);border:1px solid rgba(56, 189, 248, 0.25);">
-            <div class="d-flex align-center gap-2 mb-1" style="color:#38bdf8;font-weight:700;font-size:12px;">
+            <div class="d-flex align-center gap-2 mb-1" style="color:#38bdf8;font-weight:var(--fw-strong);font-size:12px;">
               ${getSvgIcon('compass', 16) || getSvgIcon('target', 16)} ${bannerTitle}
             </div>
             <div class="text-xs" style="color:var(--clr-text-2);line-height:1.5;">
@@ -2071,19 +2071,19 @@ function _renderThemeManagerTab(area, words, topics, meta = {}) {
         <input type="search" id="vault-topic-search" placeholder="Search Theme or Topic..." value="${escapeHtml(window._vaultTopicSearchQuery || '')}" style="width: 200px; height: 30px; font-size: 12px; background: var(--admin-bg-card, #0f172a); border: 1px solid rgba(255,255,255,0.15); color: #fff; border-radius: 6px; padding: 0 10px; outline: none;">
 
         <div style="display: flex; gap: 3px; align-items: center; background: rgba(255,255,255,0.04); padding: 2px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.08);">
-          <button type="button" class="btn btn-tactical btn-sm btn-theme-curriculum-tab ${activeLevel === 'ALL' ? 'active' : ''}" data-lvl="ALL" style="height: 30px; font-size: 12px; font-weight: 800; padding: 0 10px; border-radius: 4px;">${getSvgIcon('target', 14)} ALL (${totalTopicsAll})</button>
+          <button type="button" class="btn btn-tactical btn-sm btn-theme-curriculum-tab ${activeLevel === 'ALL' ? 'active' : ''}" data-lvl="ALL" style="height: 30px; font-size: 12px; font-weight:var(--fw-strong); padding: 0 10px; border-radius: 4px;">${getSvgIcon('target', 14)} ALL (${totalTopicsAll})</button>
           ${levels.map(lvl => {
             const isActive = (String(activeLevel) === String(lvl));
             const count = levelStats[lvl]?.topics || 0;
             const shortLbl = typeof toShortLevel === 'function' ? toShortLevel(lvl) : `${lvl}`;
             const displayLbl = lvl === 0 ? '— (NON-LVL)' : shortLbl;
-            return `<button type="button" class="btn btn-tactical btn-sm btn-theme-curriculum-tab ${isActive ? 'active' : ''}" data-lvl="${lvl}" style="height: 30px; font-size: 12px; font-weight: 800; padding: 0 10px; border-radius: 4px;">${displayLbl} (${count})</button>`;
+            return `<button type="button" class="btn btn-tactical btn-sm btn-theme-curriculum-tab ${isActive ? 'active' : ''}" data-lvl="${lvl}" style="height: 30px; font-size: 12px; font-weight:var(--fw-strong); padding: 0 10px; border-radius: 4px;">${displayLbl} (${count})</button>`;
           }).join('')}
         </div>
 
         <!-- Program Quick Filter Pills (Phase 432) -->
         <div style="display: flex; gap: 3px; align-items: center; background: rgba(255,255,255,0.04); padding: 2px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.08);">
-          <button type="button" class="btn btn-success btn-sm btn-theme-prog-tab ${(window._vaultActiveProgramFilter || 'ALL') === 'ALL' ? 'active' : ''}" data-prog="ALL" style="height: 30px; font-size: 12px; font-weight: 800; padding: 0 8px; border-radius: 4px;">PROG: ALL</button>
+          <button type="button" class="btn btn-success btn-sm btn-theme-prog-tab ${(window._vaultActiveProgramFilter || 'ALL') === 'ALL' ? 'active' : ''}" data-prog="ALL" style="height: 30px; font-size: 12px; font-weight:var(--fw-strong); padding: 0 8px; border-radius: 4px;">PROG: ALL</button>
           ${(() => {
             const seen = new Set();
             const progs = [];
@@ -2097,7 +2097,7 @@ function _renderThemeManagerTab(area, words, topics, meta = {}) {
             return progs.map(p => {
               const code = (p.code || p.name).toUpperCase().slice(0, 4);
               const isPActive = (curP === p.id || curP === p.name || curP === code);
-              return `<button type="button" class="btn-theme-prog-tab" data-prog="${escapeHtml(p.name)}" style="height: 30px; font-size: 12px; font-weight: 800; padding: 0 8px; border-radius: 4px; cursor: pointer; border: none; ${isPActive ? 'background: var(--grade-a); color: #ffffff;' : 'background: transparent; color: var(--admin-text-muted, #94a3b8);'}">${escapeHtml(code)}</button>`;
+              return `<button type="button" class="btn-theme-prog-tab" data-prog="${escapeHtml(p.name)}" style="height: 30px; font-size: 12px; font-weight:var(--fw-strong); padding: 0 8px; border-radius: 4px; cursor: pointer; border: none; ${isPActive ? 'background: var(--grade-a); color: #ffffff;' : 'background: transparent; color: var(--admin-text-muted, #94a3b8);'}">${escapeHtml(code)}</button>`;
             }).join('');
           })()}
         </div>
@@ -2113,9 +2113,9 @@ function _renderThemeManagerTab(area, words, topics, meta = {}) {
     `;
 
     const isEditOn = document.body.classList.contains('global-edit-mode-on') || Boolean(window._globalEditMode);
-    const neutralGhostBtn = 'height:30px !important;min-height:30px !important;max-height:30px !important;line-height:30px !important;padding:0 10px !important;font-size:12px !important;font-weight:700;border-radius:4px;cursor:pointer;display:inline-flex;align-items:center;gap:5px;background:transparent;border:1px solid rgba(255,255,255,0.2);color:#cbd5e1;transition:all 0.15s ease;';
+    const neutralGhostBtn = 'height:30px !important;min-height:30px !important;max-height:30px !important;line-height:30px !important;padding:0 10px !important;font-size:12px !important;font-weight:var(--fw-strong);border-radius:4px;cursor:pointer;display:inline-flex;align-items:center;gap:5px;background:transparent;border:1px solid rgba(255,255,255,0.2);color:#cbd5e1;transition:all 0.15s ease;';
     const editBtnStyle = isEditOn
-      ? 'height:30px !important;min-height:30px !important;max-height:30px !important;line-height:30px !important;padding:0 10px !important;font-size:12px !important;font-weight:700;border-radius:4px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;background:#38bdf8;border:1px solid #38bdf8;color:#090d16;'
+      ? 'height:30px !important;min-height:30px !important;max-height:30px !important;line-height:30px !important;padding:0 10px !important;font-size:12px !important;font-weight:var(--fw-strong);border-radius:4px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;background:#38bdf8;border:1px solid #38bdf8;color:#090d16;'
       : neutralGhostBtn;
     const editBtnLabel = isEditOn
       ? `${getSvgIcon('check-circle', 14)} Done Editing`
@@ -2278,7 +2278,7 @@ function _renderThemeManagerTab(area, words, topics, meta = {}) {
           ? `<span class="vault-programs-cell" title="${escapeHtml(progFullNames)}">${
               assignedProgs.map(p => {
                 const code = PROG_SHORT_CODE[p.name] || (p.code || p.name).toUpperCase().slice(0, 4);
-                return `<span class="prog-chip" style="display:inline-flex;align-items:center;gap:3px;color:var(--grade-a);font-size: 12px;font-weight:500;"><span class="status-dot online"></span> ${code}</span>`;
+                return `<span class="prog-chip" style="display:inline-flex;align-items:center;gap:3px;color:var(--grade-a);font-size: 12px;font-weight:var(--fw-body);"><span class="status-dot online"></span> ${code}</span>`;
               }).join('<span style="color:#334155;font-size: 12px;padding:0 1px;">·</span>')
             }</span>`
           : `<span style="color:#64748b;font-size: 12px;">—</span>`;
@@ -2295,79 +2295,79 @@ function _renderThemeManagerTab(area, words, topics, meta = {}) {
           rowsHtml += `
             <tr class="blueprint-table-row" data-level="${lvl}" data-theme-code="${thCode}" data-topic="${escapeHtml(tp.name)}" style="border-bottom: 1px solid rgba(255, 255, 255, 0.06);">
               <!-- 1. LVL -->
-              <td class="editable-cell" style="text-align: center; font-weight: 500; font-size: 12px; color: ${lvl === 0 ? '#94a3b8' : '#38bdf8'}; border-right: 1px solid rgba(255,255,255,0.08);">
+              <td class="editable-cell" style="text-align: center; font-weight:var(--fw-body); font-size: 12px; color: ${lvl === 0 ? '#94a3b8' : '#38bdf8'}; border-right: 1px solid rgba(255,255,255,0.08);">
                 <span class="vault-cell-view">${escapeHtml(lvlLabel)}</span>
                 <input type="number" min="0" max="6" class="vault-edit-input" data-action="edit-level" data-topic="${escapeHtml(tp.name)}" data-old-lvl="${lvl}" data-th-code="${thCode}" value="${lvl}" style="text-align:center;">
               </td>
               <!-- 2. TH-CD -->
-              <td class="editable-cell" style="text-align: center; color: ${(['A','B','C','D'].includes(thCode)) ? `var(--quad-${thCode.toLowerCase()})` : '#a5b4fc'}; font-family: 'Inter', sans-serif; font-weight: 700; font-size: 12px; border-right: 1px solid rgba(255,255,255,0.08);">
+              <td class="editable-cell" style="text-align: center; color: ${(['A','B','C','D'].includes(thCode)) ? `var(--quad-${thCode.toLowerCase()})` : '#a5b4fc'}; font-family: 'Inter', sans-serif; font-weight:var(--fw-strong); font-size: 12px; border-right: 1px solid rgba(255,255,255,0.08);">
                 <span class="vault-cell-view">${escapeHtml(thCode)}</span>
                 <input type="text" maxlength="12" class="vault-edit-input" data-action="edit-theme-code" data-old-th-code="${thCode}" data-lvl="${lvl}" value="${escapeHtml(thCode)}" style="text-align:center; text-transform:uppercase;">
               </td>
               <!-- 3. THEME -->
-              <td class="editable-cell" style="color: ${(['A','B','C','D'].includes(thCode)) ? `var(--quad-${thCode.toLowerCase()})` : '#ffffff'}; font-weight: 700; font-size: 12px; border-right: 1px solid rgba(255,255,255,0.08);">
+              <td class="editable-cell" style="color: ${(['A','B','C','D'].includes(thCode)) ? `var(--quad-${thCode.toLowerCase()})` : '#ffffff'}; font-weight:var(--fw-strong); font-size: 12px; border-right: 1px solid rgba(255,255,255,0.08);">
                 <span class="vault-cell-view">${escapeHtml(th.name || '—')}</span>
                 <input type="text" class="vault-edit-input" data-action="edit-theme-name" data-old-theme="${escapeHtml(th.name)}" data-lvl="${lvl}" data-th-code="${thCode}" value="${escapeHtml(th.name || '')}">
               </td>
               <!-- 4. TP-CD -->
-              <td class="editable-cell" style="text-align: center; color: #a5b4fc; font-family: 'Inter', sans-serif; font-weight: 700; font-size: 12px; border-right: 1px solid rgba(255,255,255,0.08);">
+              <td class="editable-cell" style="text-align: center; color: #a5b4fc; font-family: 'Inter', sans-serif; font-weight:var(--fw-strong); font-size: 12px; border-right: 1px solid rgba(255,255,255,0.08);">
                 <span class="vault-cell-view">${escapeHtml(cleanTopicCode)}</span>
                 <input type="text" maxlength="6" class="vault-edit-input" data-action="edit-topic-code" data-topic="${escapeHtml(tp.name)}" data-old-tp-code="${escapeHtml(cleanTopicCode)}" data-lvl="${lvl}" data-th-code="${thCode}" value="${escapeHtml(cleanTopicCode)}" style="text-align:center;">
               </td>
               <!-- 5. CODE -->
-              <td class="col-theme-composite-code" style="text-align: center; font-family: 'Inter', sans-serif; font-weight: 800; color: #38bdf8; font-size: 12px; border-right: 1px solid rgba(255,255,255,0.08);">
+              <td class="col-theme-composite-code" style="text-align: center; font-family: 'Inter', sans-serif; font-weight:var(--fw-strong); color: #38bdf8; font-size: 12px; border-right: 1px solid rgba(255,255,255,0.08);">
                 ${escapeHtml(compositeCode)}
               </td>
               <!-- 6. TOPIC NAME (Boundary Column 1) -->
-              <td class="editable-cell super-hdr-divider" style="color: #f1f5f9; font-weight: 600; font-size: 12px; border-right: 2px solid rgba(255,255,255,0.22) !important;">
+              <td class="editable-cell super-hdr-divider" style="color: #f1f5f9; font-weight:var(--fw-strong); font-size: 12px; border-right: 2px solid rgba(255,255,255,0.22) !important;">
                 <span class="vault-cell-view">${escapeHtml(tp.name)}</span>
                 <input type="text" class="vault-edit-input" data-action="edit-topic-name" data-old-topic="${escapeHtml(tp.name)}" data-lvl="${lvl}" data-th-code="${thCode}" value="${escapeHtml(tp.name)}">
               </td>
               <!-- 7. VERB -->
-              <td style="padding: 6px 2px; text-align: center; font-size: 12px; font-variant-numeric: tabular-nums; font-weight: 600; border-right: 1px solid rgba(255,255,255,0.08);">
-                <span style="color: ${tp.verbCount > 0 ? '#93c5fd' : '#334155'}; font-weight: ${tp.verbCount > 0 ? '600' : '400'};">${tp.verbCount}</span>
+              <td style="padding: 6px 2px; text-align: center; font-size: 12px; font-variant-numeric: tabular-nums; font-weight:var(--fw-strong); border-right: 1px solid rgba(255,255,255,0.08);">
+                <span style="color: ${tp.verbCount > 0 ? '#93c5fd' : '#334155'}; font-weight: ${tp.verbCount > 0 ? 'var(--fw-strong)' : 'var(--fw-body)'};">${tp.verbCount}</span>
               </td>
               <!-- 8. NOUN -->
-              <td style="padding: 6px 2px; text-align: center; font-size: 12px; font-variant-numeric: tabular-nums; font-weight: 600; border-right: 1px solid rgba(255,255,255,0.08);">
-                <span style="color: ${tp.nounCount > 0 ? '#93c5fd' : '#334155'}; font-weight: ${tp.nounCount > 0 ? '600' : '400'};">${tp.nounCount}</span>
+              <td style="padding: 6px 2px; text-align: center; font-size: 12px; font-variant-numeric: tabular-nums; font-weight:var(--fw-strong); border-right: 1px solid rgba(255,255,255,0.08);">
+                <span style="color: ${tp.nounCount > 0 ? '#93c5fd' : '#334155'}; font-weight: ${tp.nounCount > 0 ? 'var(--fw-strong)' : 'var(--fw-body)'};">${tp.nounCount}</span>
               </td>
               <!-- 9. ADJ -->
-              <td style="padding: 6px 2px; text-align: center; font-size: 12px; font-variant-numeric: tabular-nums; font-weight: 600; border-right: 1px solid rgba(255,255,255,0.08);">
-                <span style="color: ${tp.adjCount > 0 ? '#93c5fd' : '#334155'}; font-weight: ${tp.adjCount > 0 ? '600' : '400'};">${tp.adjCount}</span>
+              <td style="padding: 6px 2px; text-align: center; font-size: 12px; font-variant-numeric: tabular-nums; font-weight:var(--fw-strong); border-right: 1px solid rgba(255,255,255,0.08);">
+                <span style="color: ${tp.adjCount > 0 ? '#93c5fd' : '#334155'}; font-weight: ${tp.adjCount > 0 ? 'var(--fw-strong)' : 'var(--fw-body)'};">${tp.adjCount}</span>
               </td>
               <!-- 10. OTH (Words - Boundary Column 2) -->
-              <td class="super-hdr-divider" style="padding: 6px 2px; text-align: center; font-size: 12px; font-variant-numeric: tabular-nums; font-weight: 600; border-right: 2px solid rgba(255,255,255,0.22) !important;">
-                <span style="color: ${tp.wordsOtherCount > 0 ? '#93c5fd' : '#334155'}; font-weight: ${tp.wordsOtherCount > 0 ? '600' : '400'};">${tp.wordsOtherCount}</span>
+              <td class="super-hdr-divider" style="padding: 6px 2px; text-align: center; font-size: 12px; font-variant-numeric: tabular-nums; font-weight:var(--fw-strong); border-right: 2px solid rgba(255,255,255,0.22) !important;">
+                <span style="color: ${tp.wordsOtherCount > 0 ? '#93c5fd' : '#334155'}; font-weight: ${tp.wordsOtherCount > 0 ? 'var(--fw-strong)' : 'var(--fw-body)'};">${tp.wordsOtherCount}</span>
               </td>
               <!-- 11. EXP -->
-              <td style="padding: 6px 2px; text-align: center; font-size: 12px; font-variant-numeric: tabular-nums; font-weight: 600; border-right: 1px solid rgba(255,255,255,0.08);">
-                <span style="color: ${tp.expCount > 0 ? '#d8b4fe' : '#334155'}; font-weight: ${tp.expCount > 0 ? '600' : '400'};">${tp.expCount}</span>
+              <td style="padding: 6px 2px; text-align: center; font-size: 12px; font-variant-numeric: tabular-nums; font-weight:var(--fw-strong); border-right: 1px solid rgba(255,255,255,0.08);">
+                <span style="color: ${tp.expCount > 0 ? '#d8b4fe' : '#334155'}; font-weight: ${tp.expCount > 0 ? 'var(--fw-strong)' : 'var(--fw-body)'};">${tp.expCount}</span>
               </td>
               <!-- 12. PRV -->
-              <td style="padding: 6px 2px; text-align: center; font-size: 12px; font-variant-numeric: tabular-nums; font-weight: 600; border-right: 1px solid rgba(255,255,255,0.08);">
-                <span style="color: ${tp.prvCount > 0 ? '#d8b4fe' : '#334155'}; font-weight: ${tp.prvCount > 0 ? '600' : '400'};">${tp.prvCount}</span>
+              <td style="padding: 6px 2px; text-align: center; font-size: 12px; font-variant-numeric: tabular-nums; font-weight:var(--fw-strong); border-right: 1px solid rgba(255,255,255,0.08);">
+                <span style="color: ${tp.prvCount > 0 ? '#d8b4fe' : '#334155'}; font-weight: ${tp.prvCount > 0 ? 'var(--fw-strong)' : 'var(--fw-body)'};">${tp.prvCount}</span>
               </td>
               <!-- 13. IDM -->
-              <td style="padding: 6px 2px; text-align: center; font-size: 12px; font-variant-numeric: tabular-nums; font-weight: 600; border-right: 1px solid rgba(255,255,255,0.08);">
-                <span style="color: ${tp.idmCount > 0 ? '#d8b4fe' : '#334155'}; font-weight: ${tp.idmCount > 0 ? '600' : '400'};">${tp.idmCount}</span>
+              <td style="padding: 6px 2px; text-align: center; font-size: 12px; font-variant-numeric: tabular-nums; font-weight:var(--fw-strong); border-right: 1px solid rgba(255,255,255,0.08);">
+                <span style="color: ${tp.idmCount > 0 ? '#d8b4fe' : '#334155'}; font-weight: ${tp.idmCount > 0 ? 'var(--fw-strong)' : 'var(--fw-body)'};">${tp.idmCount}</span>
               </td>
               <!-- 14. OTH (Phrases - Boundary Column 3) -->
-              <td class="super-hdr-divider" style="padding: 6px 2px; text-align: center; font-size: 12px; font-variant-numeric: tabular-nums; font-weight: 600; border-right: 2px solid rgba(255,255,255,0.22) !important;">
-                <span style="color: ${tp.phrasesOtherCount > 0 ? '#d8b4fe' : '#334155'}; font-weight: ${tp.phrasesOtherCount > 0 ? '600' : '400'};">${tp.phrasesOtherCount}</span>
+              <td class="super-hdr-divider" style="padding: 6px 2px; text-align: center; font-size: 12px; font-variant-numeric: tabular-nums; font-weight:var(--fw-strong); border-right: 2px solid rgba(255,255,255,0.22) !important;">
+                <span style="color: ${tp.phrasesOtherCount > 0 ? '#d8b4fe' : '#334155'}; font-weight: ${tp.phrasesOtherCount > 0 ? 'var(--fw-strong)' : 'var(--fw-body)'};">${tp.phrasesOtherCount}</span>
               </td>
               <!-- 15. WORDS -->
-              <td style="text-align: center; font-size: 12px; font-variant-numeric: tabular-nums; font-weight: 800; color: #60a5fa; background: transparent; border-right: 1px solid rgba(255,255,255,0.08);">${tp.wordsCount}</td>
+              <td style="text-align: center; font-size: 12px; font-variant-numeric: tabular-nums; font-weight:var(--fw-strong); color: #60a5fa; background: transparent; border-right: 1px solid rgba(255,255,255,0.08);">${tp.wordsCount}</td>
               <!-- 16. PHRASES -->
-              <td style="text-align: center; font-size: 12px; font-variant-numeric: tabular-nums; font-weight: 800; color: var(--grade-star, #a855f7); background: transparent; border-right: 1px solid rgba(255,255,255,0.1);">${tp.phrasesCount}</td>
+              <td style="text-align: center; font-size: 12px; font-variant-numeric: tabular-nums; font-weight:var(--fw-strong); color: var(--grade-star, #a855f7); background: transparent; border-right: 1px solid rgba(255,255,255,0.1);">${tp.phrasesCount}</td>
               <!-- 17. TOTAL (Boundary Column 4) -->
-              <td class="super-hdr-divider" style="text-align: center; font-size: 12px; font-variant-numeric: tabular-nums; font-weight: 800; color: #38bdf8; background: transparent; border-right: 2px solid rgba(255,255,255,0.22) !important;">${tp.totalCount}</td>
+              <td class="super-hdr-divider" style="text-align: center; font-size: 12px; font-variant-numeric: tabular-nums; font-weight:var(--fw-strong); color: #38bdf8; background: transparent; border-right: 2px solid rgba(255,255,255,0.22) !important;">${tp.totalCount}</td>
               <!-- 18. PROGRAMS (Boundary Column 5) -->
               <td class="super-hdr-divider" style="padding: 6px 10px; font-size: 12px; border-right: 2px solid rgba(255,255,255,0.22) !important;">
                 <div style="display:flex; align-items:center; justify-content:space-between; gap:6px;">
                   <div style="display:flex; align-items:center; gap:4px; flex-wrap:wrap;">
                     ${assignedPillsHtml}
                   </div>
-                  <button type="button" class="btn btn-xs btn-assign-pill edit-mode-only" data-theme-code="${thCode}" data-level="${lvl}" data-theme-name="${escapeHtml(th.name)}" style="background:rgba(99,102,241,0.2);border:1px solid rgba(99,102,241,0.4);color:#a5b4fc;font-size: 12px;font-weight:700;padding:2px 8px;border-radius:4px;cursor:pointer;" title="Assign to Institutions &amp; Programs">
+                  <button type="button" class="btn btn-xs btn-assign-pill edit-mode-only" data-theme-code="${thCode}" data-level="${lvl}" data-theme-name="${escapeHtml(th.name)}" style="background:rgba(99,102,241,0.2);border:1px solid rgba(99,102,241,0.4);color:#a5b4fc;font-size: 12px;font-weight:var(--fw-strong);padding:2px 8px;border-radius:4px;cursor:pointer;" title="Assign to Institutions &amp; Programs">
                     ${getSvgIcon('settings', 12)} Assign
                   </button>
                 </div>
@@ -2375,10 +2375,10 @@ function _renderThemeManagerTab(area, words, topics, meta = {}) {
               <!-- 19. ACT (Delete Topic or Delete Theme when Edit ON) -->
               <td class="edit-mode-only" style="padding: 4px 4px; text-align: center; width: 65px; border-left: 1px solid rgba(255, 255, 255, 0.1); white-space: nowrap;">
                 <div style="display:inline-flex; align-items:center; justify-content:center; gap:3px;">
-                  <button type="button" class="btn-del-topic-mini" data-topic="${escapeHtml(tp.name)}" data-level="${lvl}" data-theme-code="${thCode}" data-theme="${escapeHtml(th.name)}" data-item-count="${tp.totalCount}" title="Delete Topic '${escapeHtml(tp.name)}' (${tp.totalCount} items)" style="height:20px; font-size:12px; font-weight:800; padding:0 4px; background:rgba(255,0,0,0.18); border:1px solid rgba(255,0,0,0.45); color:var(--grade-e); border-radius:3px; cursor:pointer; display:inline-flex; align-items:center; gap:2px; line-height:1;">
+                  <button type="button" class="btn-del-topic-mini" data-topic="${escapeHtml(tp.name)}" data-level="${lvl}" data-theme-code="${thCode}" data-theme="${escapeHtml(th.name)}" data-item-count="${tp.totalCount}" title="Delete Topic '${escapeHtml(tp.name)}' (${tp.totalCount} items)" style="height:20px; font-size:12px; font-weight:var(--fw-strong); padding:0 4px; background:rgba(255,0,0,0.18); border:1px solid rgba(255,0,0,0.45); color:var(--grade-e); border-radius:3px; cursor:pointer; display:inline-flex; align-items:center; gap:2px; line-height:1;">
                     ${getSvgIcon('trash', 11)} <span>TP</span>
                   </button>
-                  <button type="button" class="btn-del-theme-mini" data-theme="${escapeHtml(th.name)}" data-theme-code="${thCode}" data-level="${lvl}" data-topic-count="${thTopicCount}" data-word-count="${thTotalWords}" title="Delete entire Theme '${escapeHtml(th.name)}' (${thCode}) and all ${thTopicCount} topics" style="height:20px; font-size:12px; font-weight:800; padding:0 4px; background:rgba(255,140,0,0.18); border:1px solid rgba(255,140,0,0.45); color:var(--grade-d); border-radius:3px; cursor:pointer; display:inline-flex; align-items:center; gap:2px; line-height:1;">
+                  <button type="button" class="btn-del-theme-mini" data-theme="${escapeHtml(th.name)}" data-theme-code="${thCode}" data-level="${lvl}" data-topic-count="${thTopicCount}" data-word-count="${thTotalWords}" title="Delete entire Theme '${escapeHtml(th.name)}' (${thCode}) and all ${thTopicCount} topics" style="height:20px; font-size:12px; font-weight:var(--fw-strong); padding:0 4px; background:rgba(255,140,0,0.18); border:1px solid rgba(255,140,0,0.45); color:var(--grade-d); border-radius:3px; cursor:pointer; display:inline-flex; align-items:center; gap:2px; line-height:1;">
                     ${getSvgIcon('trash', 11)} <span>TH</span>
                   </button>
                 </div>
@@ -2434,56 +2434,56 @@ function _renderThemeManagerTab(area, words, topics, meta = {}) {
           <thead class="datagrid-thead has-super-headers" style="background: var(--admin-header-bg, #1e293b); position: sticky; top: 0; z-index: 20;">
             <!-- Super-Headers Grouping (Dark Surface with Themed Colored Fonts SSOT §2.34 & Rule 4.11) -->
             <tr class="datagrid-super-header-row">
-              <th colspan="6" class="super-th super-hdr super-hdr-identity" style="background:var(--admin-header-bg, #0b1120) !important; color:#ffffff !important; font-size: 12px; font-weight:800; text-align:center; padding:5px 8px; border-bottom:1px solid rgba(255,255,255,0.18); border-right:2px solid rgba(255,255,255,0.22) !important; height:30px; line-height:30px;">HIERARCHY &amp; IDENTITY</th>
-              <th colspan="4" class="super-th super-hdr" style="color:var(--primary-tactical, #38bdf8) !important; font-size: 12px; font-weight:800; text-align:center; padding:5px 8px; border-bottom:1px solid rgba(255,255,255,0.18); border-right:2px solid rgba(255,255,255,0.22) !important; height:30px; line-height:30px;">WORDS BREAKDOWN</th>
-              <th colspan="4" class="super-th super-hdr" style="color:var(--quad-a, #ff2d87) !important; font-size: 12px; font-weight:800; text-align:center; padding:5px 8px; border-bottom:1px solid rgba(255,255,255,0.18); border-right:2px solid rgba(255,255,255,0.22) !important; height:30px; line-height:30px;">PHRASES BREAKDOWN</th>
-              <th colspan="3" class="super-th super-hdr" style="color:var(--grade-b, #95ff00) !important; font-size: 12px; font-weight:800; text-align:center; padding:5px 8px; border-bottom:1px solid rgba(255,255,255,0.18); border-right:2px solid rgba(255,255,255,0.22) !important; height:30px; line-height:30px;">METRICS SUMMARY</th>
-              <th colspan="1" class="super-th super-hdr super-hdr-overall super-hdr-divider" style="background:var(--admin-header-bg, #0b1120) !important; color:#ffffff !important; font-size:12px; font-weight:800; text-align:center; padding:5px 8px; border-bottom:1px solid rgba(255,255,255,0.18); border-right:2px solid rgba(255,255,255,0.22) !important; height:30px; line-height:30px;" title="Program Assignment">ASSIGNMENT</th>
-              <th colspan="1" class="super-th super-hdr edit-mode-only" style="color:var(--grade-e, #ff0000) !important; font-size:12px; font-weight:800; text-align:center; padding:5px 6px; border-bottom:1px solid rgba(255,255,255,0.18); height:30px; line-height:30px;" title="Action">ACTION</th>
+              <th colspan="6" class="super-th super-hdr super-hdr-identity" style="background:var(--admin-header-bg, #0b1120) !important; color:#ffffff !important; font-size: 12px; font-weight:var(--fw-strong); text-align:center; padding:5px 8px; border-bottom:1px solid rgba(255,255,255,0.18); border-right:2px solid rgba(255,255,255,0.22) !important; height:30px; line-height:30px;">HIERARCHY &amp; IDENTITY</th>
+              <th colspan="4" class="super-th super-hdr" style="color:var(--primary-tactical, #38bdf8) !important; font-size: 12px; font-weight:var(--fw-strong); text-align:center; padding:5px 8px; border-bottom:1px solid rgba(255,255,255,0.18); border-right:2px solid rgba(255,255,255,0.22) !important; height:30px; line-height:30px;">WORDS BREAKDOWN</th>
+              <th colspan="4" class="super-th super-hdr" style="color:var(--quad-a, #ff2d87) !important; font-size: 12px; font-weight:var(--fw-strong); text-align:center; padding:5px 8px; border-bottom:1px solid rgba(255,255,255,0.18); border-right:2px solid rgba(255,255,255,0.22) !important; height:30px; line-height:30px;">PHRASES BREAKDOWN</th>
+              <th colspan="3" class="super-th super-hdr" style="color:var(--grade-b, #95ff00) !important; font-size: 12px; font-weight:var(--fw-strong); text-align:center; padding:5px 8px; border-bottom:1px solid rgba(255,255,255,0.18); border-right:2px solid rgba(255,255,255,0.22) !important; height:30px; line-height:30px;">METRICS SUMMARY</th>
+              <th colspan="1" class="super-th super-hdr super-hdr-overall super-hdr-divider" style="background:var(--admin-header-bg, #0b1120) !important; color:#ffffff !important; font-size:12px; font-weight:var(--fw-strong); text-align:center; padding:5px 8px; border-bottom:1px solid rgba(255,255,255,0.18); border-right:2px solid rgba(255,255,255,0.22) !important; height:30px; line-height:30px;" title="Program Assignment">ASSIGNMENT</th>
+              <th colspan="1" class="super-th super-hdr edit-mode-only" style="color:var(--grade-e, #ff0000) !important; font-size:12px; font-weight:var(--fw-strong); text-align:center; padding:5px 6px; border-bottom:1px solid rgba(255,255,255,0.18); height:30px; line-height:30px;" title="Action">ACTION</th>
             </tr>
             <!-- Sub-Headers (Matching Themed Parent Colors on Dark Surface SSOT) -->
             <tr>
               <!-- 1. LVL -->
-              <th style="padding: 6px 8px; font-weight: 700; color: #ffffff !important; text-transform: uppercase; font-size: 12px; min-width: 45px; text-align: center; border-right: 1px solid rgba(255,255,255,0.08); background: var(--admin-header-bg, #0b1120) !important; height:30px; line-height:30px;" title="Level">LVL</th>
+              <th style="padding: 6px 8px; font-weight:var(--fw-strong); color: #ffffff !important; text-transform: uppercase; font-size: 12px; min-width: 45px; text-align: center; border-right: 1px solid rgba(255,255,255,0.08); background: var(--admin-header-bg, #0b1120) !important; height:30px; line-height:30px;" title="Level">LVL</th>
               <!-- 2. TH-CD -->
-              <th style="padding: 6px 6px; font-weight: 700; color: #ffffff !important; text-transform: uppercase; font-size: 12px; min-width: 58px; text-align: center; border-right: 1px solid rgba(255,255,255,0.08); background: var(--admin-header-bg, #0b1120) !important; height:30px; line-height:30px;" title="Theme Letter Code (e.g. A, B, G)">TH-CD</th>
+              <th style="padding: 6px 6px; font-weight:var(--fw-strong); color: #ffffff !important; text-transform: uppercase; font-size: 12px; min-width: 58px; text-align: center; border-right: 1px solid rgba(255,255,255,0.08); background: var(--admin-header-bg, #0b1120) !important; height:30px; line-height:30px;" title="Theme Letter Code (e.g. A, B, G)">TH-CD</th>
               <!-- 3. THEME -->
-              <th style="padding: 6px 10px; font-weight: 700; color: #ffffff !important; text-transform: uppercase; font-size: 12px; min-width: 180px; border-right: 1px solid rgba(255,255,255,0.08); background: var(--admin-header-bg, #0b1120) !important; height:30px; line-height:30px;" title="Theme Name">THEME</th>
+              <th style="padding: 6px 10px; font-weight:var(--fw-strong); color: #ffffff !important; text-transform: uppercase; font-size: 12px; min-width: 180px; border-right: 1px solid rgba(255,255,255,0.08); background: var(--admin-header-bg, #0b1120) !important; height:30px; line-height:30px;" title="Theme Name">THEME</th>
               <!-- 4. TP-CD -->
-              <th style="padding: 6px 6px; font-weight: 700; color: #ffffff !important; text-transform: uppercase; font-size: 12px; min-width: 52px; text-align: center; border-right: 1px solid rgba(255,255,255,0.08); background: var(--admin-header-bg, #0b1120) !important; height:30px; line-height:30px;" title="Topic Number Code (e.g. 1, 2)">TP-CD</th>
+              <th style="padding: 6px 6px; font-weight:var(--fw-strong); color: #ffffff !important; text-transform: uppercase; font-size: 12px; min-width: 52px; text-align: center; border-right: 1px solid rgba(255,255,255,0.08); background: var(--admin-header-bg, #0b1120) !important; height:30px; line-height:30px;" title="Topic Number Code (e.g. 1, 2)">TP-CD</th>
               <!-- 5. CODE -->
-              <th style="padding: 6px 6px; font-weight: 700; color: #ffffff !important; text-transform: uppercase; font-size: 12px; min-width: 72px; text-align: center; border-right: 1px solid rgba(255,255,255,0.08); background: var(--admin-header-bg, #0b1120) !important; height:30px; line-height:30px;" title="Composite Code (e.g. 1G1)">CODE</th>
+              <th style="padding: 6px 6px; font-weight:var(--fw-strong); color: #ffffff !important; text-transform: uppercase; font-size: 12px; min-width: 72px; text-align: center; border-right: 1px solid rgba(255,255,255,0.08); background: var(--admin-header-bg, #0b1120) !important; height:30px; line-height:30px;" title="Composite Code (e.g. 1G1)">CODE</th>
               <!-- 6. TOPIC NAME (Flex Primary - Boundary Column 1) -->
-              <th class="super-hdr-divider" style="padding: 6px 10px; font-weight: 700; color: #ffffff !important; text-transform: uppercase; font-size: 12px; min-width: 220px; border-right: 2px solid rgba(255,255,255,0.22) !important; background: var(--admin-header-bg, #0b1120) !important; height:30px; line-height:30px;" title="Topic Name">TOPIC NAME</th>
+              <th class="super-hdr-divider" style="padding: 6px 10px; font-weight:var(--fw-strong); color: #ffffff !important; text-transform: uppercase; font-size: 12px; min-width: 220px; border-right: 2px solid rgba(255,255,255,0.22) !important; background: var(--admin-header-bg, #0b1120) !important; height:30px; line-height:30px;" title="Topic Name">TOPIC NAME</th>
 
               <!-- 7. VERB -->
-              <th style="padding: 6px 4px; font-weight: 700; color: var(--primary-tactical, #38bdf8) !important; text-transform: uppercase; font-size: 12px; min-width: 38px; text-align: center; border-right: 1px solid rgba(255,255,255,0.08); background: var(--admin-header-bg, #0b1120) !important; height:30px; line-height:30px;" title="Verb Count">VERB</th>
+              <th style="padding: 6px 4px; font-weight:var(--fw-strong); color: var(--primary-tactical, #38bdf8) !important; text-transform: uppercase; font-size: 12px; min-width: 38px; text-align: center; border-right: 1px solid rgba(255,255,255,0.08); background: var(--admin-header-bg, #0b1120) !important; height:30px; line-height:30px;" title="Verb Count">VERB</th>
               <!-- 8. NOUN -->
-              <th style="padding: 6px 4px; font-weight: 700; color: var(--primary-tactical, #38bdf8) !important; text-transform: uppercase; font-size: 12px; min-width: 38px; text-align: center; border-right: 1px solid rgba(255,255,255,0.08); background: var(--admin-header-bg, #0b1120) !important; height:30px; line-height:30px;" title="Noun Count">NOUN</th>
+              <th style="padding: 6px 4px; font-weight:var(--fw-strong); color: var(--primary-tactical, #38bdf8) !important; text-transform: uppercase; font-size: 12px; min-width: 38px; text-align: center; border-right: 1px solid rgba(255,255,255,0.08); background: var(--admin-header-bg, #0b1120) !important; height:30px; line-height:30px;" title="Noun Count">NOUN</th>
               <!-- 9. ADJ -->
-              <th style="padding: 6px 4px; font-weight: 700; color: var(--primary-tactical, #38bdf8) !important; text-transform: uppercase; font-size: 12px; min-width: 38px; text-align: center; border-right: 1px solid rgba(255,255,255,0.08); background: var(--admin-header-bg, #0b1120) !important; height:30px; line-height:30px;" title="Adjective Count">ADJ</th>
+              <th style="padding: 6px 4px; font-weight:var(--fw-strong); color: var(--primary-tactical, #38bdf8) !important; text-transform: uppercase; font-size: 12px; min-width: 38px; text-align: center; border-right: 1px solid rgba(255,255,255,0.08); background: var(--admin-header-bg, #0b1120) !important; height:30px; line-height:30px;" title="Adjective Count">ADJ</th>
               <!-- 10. OTH (Boundary Column 2) -->
-              <th class="super-hdr-divider" style="padding: 6px 4px; font-weight: 700; color: var(--primary-tactical, #38bdf8) !important; text-transform: uppercase; font-size: 12px; min-width: 38px; text-align: center; border-right: 2px solid rgba(255,255,255,0.22) !important; background: var(--admin-header-bg, #0b1120) !important; height:30px; line-height:30px;" title="Words Other (Adverbs, etc.)">OTH</th>
+              <th class="super-hdr-divider" style="padding: 6px 4px; font-weight:var(--fw-strong); color: var(--primary-tactical, #38bdf8) !important; text-transform: uppercase; font-size: 12px; min-width: 38px; text-align: center; border-right: 2px solid rgba(255,255,255,0.22) !important; background: var(--admin-header-bg, #0b1120) !important; height:30px; line-height:30px;" title="Words Other (Adverbs, etc.)">OTH</th>
 
               <!-- 11. EXP -->
-              <th style="padding: 6px 4px; font-weight: 700; color: var(--quad-a, #ff2d87) !important; text-transform: uppercase; font-size: 12px; min-width: 40px; text-align: center; border-right: 1px solid rgba(255,255,255,0.08); background: var(--admin-header-bg, #0b1120) !important; height:30px; line-height:30px;" title="Expression Count">EXP</th>
+              <th style="padding: 6px 4px; font-weight:var(--fw-strong); color: var(--quad-a, #ff2d87) !important; text-transform: uppercase; font-size: 12px; min-width: 40px; text-align: center; border-right: 1px solid rgba(255,255,255,0.08); background: var(--admin-header-bg, #0b1120) !important; height:30px; line-height:30px;" title="Expression Count">EXP</th>
               <!-- 12. PRV -->
-              <th style="padding: 6px 4px; font-weight: 700; color: var(--quad-a, #ff2d87) !important; text-transform: uppercase; font-size: 12px; min-width: 40px; text-align: center; border-right: 1px solid rgba(255,255,255,0.08); background: var(--admin-header-bg, #0b1120) !important; height:30px; line-height:30px;" title="Proverb Count">PRV</th>
+              <th style="padding: 6px 4px; font-weight:var(--fw-strong); color: var(--quad-a, #ff2d87) !important; text-transform: uppercase; font-size: 12px; min-width: 40px; text-align: center; border-right: 1px solid rgba(255,255,255,0.08); background: var(--admin-header-bg, #0b1120) !important; height:30px; line-height:30px;" title="Proverb Count">PRV</th>
               <!-- 13. IDM -->
-              <th style="padding: 6px 4px; font-weight: 700; color: var(--quad-a, #ff2d87) !important; text-transform: uppercase; font-size: 12px; min-width: 40px; text-align: center; border-right: 1px solid rgba(255,255,255,0.08); background: var(--admin-header-bg, #0b1120) !important; height:30px; line-height:30px;" title="Idiom Count">IDM</th>
+              <th style="padding: 6px 4px; font-weight:var(--fw-strong); color: var(--quad-a, #ff2d87) !important; text-transform: uppercase; font-size: 12px; min-width: 40px; text-align: center; border-right: 1px solid rgba(255,255,255,0.08); background: var(--admin-header-bg, #0b1120) !important; height:30px; line-height:30px;" title="Idiom Count">IDM</th>
               <!-- 14. OTH (Boundary Column 3) -->
-              <th class="super-hdr-divider" style="padding: 6px 4px; font-weight: 700; color: var(--quad-a, #ff2d87) !important; text-transform: uppercase; font-size: 12px; min-width: 40px; text-align: center; border-right: 2px solid rgba(255,255,255,0.22) !important; background: var(--admin-header-bg, #0b1120) !important; height:30px; line-height:30px;" title="Phrases Other (Phrasal verbs, etc.)">OTH</th>
+              <th class="super-hdr-divider" style="padding: 6px 4px; font-weight:var(--fw-strong); color: var(--quad-a, #ff2d87) !important; text-transform: uppercase; font-size: 12px; min-width: 40px; text-align: center; border-right: 2px solid rgba(255,255,255,0.22) !important; background: var(--admin-header-bg, #0b1120) !important; height:30px; line-height:30px;" title="Phrases Other (Phrasal verbs, etc.)">OTH</th>
 
               <!-- 15. WORDS -->
-              <th style="padding: 6px 6px; font-weight: 700; color: var(--grade-b, #95ff00) !important; text-transform: uppercase; font-size: 12px; min-width: 56px; text-align: center; border-right: 1px solid rgba(255,255,255,0.08); background: var(--admin-header-bg, #0b1120) !important; height:30px; line-height:30px;" title="Total Single Words">WORDS</th>
+              <th style="padding: 6px 6px; font-weight:var(--fw-strong); color: var(--grade-b, #95ff00) !important; text-transform: uppercase; font-size: 12px; min-width: 56px; text-align: center; border-right: 1px solid rgba(255,255,255,0.08); background: var(--admin-header-bg, #0b1120) !important; height:30px; line-height:30px;" title="Total Single Words">WORDS</th>
               <!-- 16. PHRASES -->
-              <th style="padding: 6px 6px; font-weight: 700; color: var(--grade-b, #95ff00) !important; text-transform: uppercase; font-size: 12px; min-width: 68px; text-align: center; border-right: 1px solid rgba(255,255,255,0.08); background: var(--admin-header-bg, #0b1120) !important; height:30px; line-height:30px;" title="Total Phrases &amp; Idioms">PHRASES</th>
+              <th style="padding: 6px 6px; font-weight:var(--fw-strong); color: var(--grade-b, #95ff00) !important; text-transform: uppercase; font-size: 12px; min-width: 68px; text-align: center; border-right: 1px solid rgba(255,255,255,0.08); background: var(--admin-header-bg, #0b1120) !important; height:30px; line-height:30px;" title="Total Phrases &amp; Idioms">PHRASES</th>
               <!-- 17. TOTAL (Boundary Column 4) -->
-              <th class="super-hdr-divider" style="padding: 6px 6px; font-weight: 700; color: var(--grade-b, #95ff00) !important; text-transform: uppercase; font-size: 12px; min-width: 56px; text-align: center; border-right: 2px solid rgba(255,255,255,0.22) !important; background: var(--admin-header-bg, #0b1120) !important; height:30px; line-height:30px;" title="Grand Total Vocabulary">TOTAL</th>
+              <th class="super-hdr-divider" style="padding: 6px 6px; font-weight:var(--fw-strong); color: var(--grade-b, #95ff00) !important; text-transform: uppercase; font-size: 12px; min-width: 56px; text-align: center; border-right: 2px solid rgba(255,255,255,0.22) !important; background: var(--admin-header-bg, #0b1120) !important; height:30px; line-height:30px;" title="Grand Total Vocabulary">TOTAL</th>
               <!-- 18. PROGRAMS -->
-              <th class="super-hdr-divider" style="padding: 6px 8px; font-weight: 700; color: #ffffff !important; text-transform: uppercase; font-size: 12px; min-width: 110px; text-align: center; border-right: 2px solid rgba(255,255,255,0.22) !important; background: var(--admin-header-bg, #0b1120) !important; height:30px; line-height:30px;" title="Assigned Programs">PROGRAMS</th>
+              <th class="super-hdr-divider" style="padding: 6px 8px; font-weight:var(--fw-strong); color: #ffffff !important; text-transform: uppercase; font-size: 12px; min-width: 110px; text-align: center; border-right: 2px solid rgba(255,255,255,0.22) !important; background: var(--admin-header-bg, #0b1120) !important; height:30px; line-height:30px;" title="Assigned Programs">PROGRAMS</th>
               <!-- 19. ACT -->
-              <th class="edit-mode-only" style="padding: 6px 6px; font-weight: 700; color: var(--grade-e, #ff0000) !important; text-transform: uppercase; font-size: 12px; width: 65px; text-align: center; background: var(--admin-header-bg, #0b1120) !important; height:30px; line-height:30px;" title="Action">ACT</th>
+              <th class="edit-mode-only" style="padding: 6px 6px; font-weight:var(--fw-strong); color: var(--grade-e, #ff0000) !important; text-transform: uppercase; font-size: 12px; width: 65px; text-align: center; background: var(--admin-header-bg, #0b1120) !important; height:30px; line-height:30px;" title="Action">ACT</th>
             </tr>
           </thead>
           <tbody id="theme-manager-tbody">
@@ -2892,7 +2892,7 @@ function openThemeProgramAssignModal(themeCode, themeName, targetLevel, instProg
     <div class="modal-box" style="max-width: 560px; background: var(--admin-bg-card, #0f172a); border: 1px solid rgba(255,255,255,0.15); border-radius: 10px; padding: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.8);">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; border-bottom:1px solid rgba(255,255,255,0.1); padding-bottom:10px;">
         <div>
-          <h3 style="margin:0; font-size: 16px; font-weight:800; color:var(--admin-text-main, #f8fafc);">${getSvgIcon('building', 16)} Assign Theme to Programs</h3>
+          <h3 style="margin:0; font-size: 16px; font-weight:var(--fw-strong); color:var(--admin-text-main, #f8fafc);">${getSvgIcon('building', 16)} Assign Theme to Programs</h3>
           <div style="font-size:12px; color:#38bdf8; margin-top:2px;">Theme: <strong>${escapeHtml(themeName)}</strong> (${escapeHtml(themeCode)}) &bull; Level ${targetLevel}</div>
         </div>
       </div>
@@ -2904,7 +2904,7 @@ function openThemeProgramAssignModal(themeCode, themeName, targetLevel, instProg
       <div style="display:flex; flex-direction:column; gap:10px; max-height:360px; overflow-y:auto; padding-right:4px;">
         ${instProgGroups.map(g => `
           <div style="background:rgba(30,41,59,0.7); border:1px solid rgba(255,255,255,0.08); border-radius:8px; padding:10px 10px;">
-            <div style="font-size: 12px; font-weight:800; text-transform:uppercase; color:#a5b4fc; margin-bottom:8px; letter-spacing:0.5px;">
+            <div style="font-size: 12px; font-weight:var(--fw-strong); text-transform:uppercase; color:#a5b4fc; margin-bottom:8px; letter-spacing:0.5px;">
               ${escapeHtml(g.inst.name || g.inst.code)}
             </div>
             <div style="display:grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap:8px;">
@@ -2912,7 +2912,7 @@ function openThemeProgramAssignModal(themeCode, themeName, targetLevel, instProg
                 const assignKey = `${themeCode}_${targetLevel}_${p.id}`;
                 const checked = assignSet.has(assignKey);
                 return `
-                  <label style="display:flex; align-items:center; gap:8px; background:var(--admin-bg-card, #0f172a); border:1px solid rgba(255,255,255,0.1); padding:8px 10px; border-radius:6px; cursor:pointer; font-size: 12px; color:#f1f5f9; font-weight:600;">
+                  <label style="display:flex; align-items:center; gap:8px; background:var(--admin-bg-card, #0f172a); border:1px solid rgba(255,255,255,0.1); padding:8px 10px; border-radius:6px; cursor:pointer; font-size: 12px; color:#f1f5f9; font-weight:var(--fw-strong);">
                     <input type="checkbox" class="cb-theme-assign-prog" data-prog-id="${p.id}" data-prog-name="${escapeHtml(p.name)}" ${checked ? 'checked' : ''} style="accent-color:var(--grade-a); width:15px; height:20px; cursor:pointer;">
                     <span>${escapeHtml(p.name)}</span>
                   </label>
@@ -2925,7 +2925,7 @@ function openThemeProgramAssignModal(themeCode, themeName, targetLevel, instProg
 
       <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:20px; border-top:1px solid rgba(255,255,255,0.1); padding-top:10px;">
         <button class="btn btn-secondary btn-sm btn-modal-close-left close-modal-btn">CLOSE</button>
-        <button class="btn btn-primary btn-sm" id="btn-save-theme-assignments" style="background:var(--grade-a); border:none; font-weight:800; padding:0 10px;">Save Assignments</button>
+        <button class="btn btn-primary btn-sm" id="btn-save-theme-assignments" style="background:var(--grade-a); border:none; font-weight:var(--fw-strong); padding:0 10px;">Save Assignments</button>
       </div>
     </div>
   `;
@@ -3218,18 +3218,18 @@ async function _renderThemeBlueprintTab(area, words, topics, meta = {}) {
     const leftHtml = `
       <div style="display: flex; align-items: center; gap: 8px;">
         <div style="display: flex; align-items: center; gap: 5px;">
-          <label style="font-size: 12px; font-weight: 700; color: var(--admin-text-muted, #94a3b8); text-transform: uppercase;">PROGRAM:</label>
-          <select id="bp-program-select" style="height: 30px; font-size: 12px; width: 140px; background: rgba(30,41,59,0.9); color: #fff; border: 1px solid rgba(255,255,255,0.18); border-radius: 5px; padding: 0 6px; cursor: pointer; outline: none; font-weight: 600;">
+          <label style="font-size: 12px; font-weight:var(--fw-strong); color: var(--admin-text-muted, #94a3b8); text-transform: uppercase;">PROGRAM:</label>
+          <select id="bp-program-select" style="height: 30px; font-size: 12px; width: 140px; background: rgba(30,41,59,0.9); color: #fff; border: 1px solid rgba(255,255,255,0.18); border-radius: 5px; padding: 0 6px; cursor: pointer; outline: none; font-weight:var(--fw-strong);">
             ${activeProgs.map(p => `<option value="${p.id}" ${p.id === selectedProgId ? 'selected' : ''}>${escapeHtml(p.name)}</option>`).join('')}
           </select>
         </div>
         <div style="display: flex; gap: 2px; align-items: center; background: var(--admin-bg-card, #0f172a); padding: 2px; border-radius: 5px; border: 1px solid rgba(255,255,255,0.1);">
-          <button type="button" class="btn btn-tactical btn-sm btn-bp-level-tab ${activeLevel === 'ALL' ? 'active' : ''}" data-lvl="ALL" style="height: 20px; font-size: 12px; font-weight: 800; padding: 0 8px; border-radius: 4px;">ALL LEVELS</button>
+          <button type="button" class="btn btn-tactical btn-sm btn-bp-level-tab ${activeLevel === 'ALL' ? 'active' : ''}" data-lvl="ALL" style="height: 20px; font-size: 12px; font-weight:var(--fw-strong); padding: 0 8px; border-radius: 4px;">ALL LEVELS</button>
           ${availableLevels.map(lvl => {
             const isActive = (String(activeLevel) === String(lvl));
             const shortLbl = typeof toShortLevel === 'function' ? toShortLevel(lvl) : `${lvl}`;
             const displayLbl = lvl === 0 ? '— (NON-LVL)' : shortLbl;
-            return `<button type="button" class="btn btn-tactical btn-sm btn-bp-level-tab ${isActive ? 'active' : ''}" data-lvl="${lvl}" style="height: 20px; font-size: 12px; font-weight: 800; padding: 0 8px; border-radius: 4px;">${displayLbl}</button>`;
+            return `<button type="button" class="btn btn-tactical btn-sm btn-bp-level-tab ${isActive ? 'active' : ''}" data-lvl="${lvl}" style="height: 20px; font-size: 12px; font-weight:var(--fw-strong); padding: 0 8px; border-radius: 4px;">${displayLbl}</button>`;
           }).join('')}
         </div>
         <input type="search" id="bp-search-input" placeholder="Search Topics..." style="width: 140px; height: 30px; font-size: 12px; background: var(--admin-bg-card, #0f172a); border: 1px solid rgba(255,255,255,0.15); color: #fff; border-radius: 5px; padding: 0 8px; outline: none;">
@@ -3238,9 +3238,9 @@ async function _renderThemeBlueprintTab(area, words, topics, meta = {}) {
     const centerHtml = `
       <div class="bottom-info-chip"><span class="chip-label">Tasks:</span><span class="chip-val" style="color: var(--grade-a);">${totalTasksReady}/${totalTasksExpected}</span></div>
       <div class="bottom-info-chip"><span class="chip-label">Exams:</span><span class="chip-val" style="color: var(--grade-star, #a855f7);">${totalExamsReady}/${totalExamsExpected}</span></div>
-      <div class="bottom-info-chip"><span class="chip-label">Readiness:</span><span class="chip-val" style="color: ${getGradeColorByScore(pctReady)}; font-weight: 800; font-variant-numeric: tabular-nums;">${pctReady}%</span></div>
+      <div class="bottom-info-chip"><span class="chip-label">Readiness:</span><span class="chip-val" style="color: ${getGradeColorByScore(pctReady)}; font-weight:var(--fw-strong); font-variant-numeric: tabular-nums;">${pctReady}%</span></div>
     `;
-    const neutralGhostBtn = 'height:30px; padding:0 10px; font-size:12px; font-weight:700; background:transparent; border:1px solid rgba(255,255,255,0.2); color:#cbd5e1; border-radius:4px; cursor:pointer; display:inline-flex; align-items:center; gap:5px;';
+    const neutralGhostBtn = 'height:30px; padding:0 10px; font-size:12px; font-weight:var(--fw-strong); background:transparent; border:1px solid rgba(255,255,255,0.2); color:#cbd5e1; border-radius:4px; cursor:pointer; display:inline-flex; align-items:center; gap:5px;';
     const rightHtml = `
       <button class="btn btn-sm" id="btn-bp-settings" style="${neutralGhostBtn}" title="Test System Settings">${getSvgIcon('settings', 14)} Test Settings</button>
       <button class="btn btn-sm" id="btn-bp-sync-tests" style="${neutralGhostBtn}" title="Synchronize test shells directly with latest Blueprint">${getSvgIcon('refresh', 14)} Sync Tests</button>
@@ -3324,37 +3324,37 @@ async function _renderThemeBlueprintTab(area, words, topics, meta = {}) {
 
           rowsHtml += `
             <tr class="blueprint-table-row" data-topic-code="${escapeHtml(compositeCode)}" data-raw-topic-code="${escapeHtml(tp.topicCode)}" data-level="${lvl}" style="border-bottom: 1px solid rgba(255, 255, 255, 0.06);">
-              <td style="text-align: center; font-weight: 800; font-size: 12px; color: ${lvl === 0 ? '#94a3b8' : '#38bdf8'}; padding: 8px 6px; border-right: 1px solid rgba(255,255,255,0.08); min-width: 58px;">
+              <td style="text-align: center; font-weight:var(--fw-strong); font-size: 12px; color: ${lvl === 0 ? '#94a3b8' : '#38bdf8'}; padding: 8px 6px; border-right: 1px solid rgba(255,255,255,0.08); min-width: 58px;">
                 ${escapeHtml(lvlDisplay)}
               </td>
-              <td style="text-align: center; color: #a5b4fc; font-family: 'Inter', sans-serif; font-weight: 700; padding: 8px 6px; border-right: 1px solid rgba(255,255,255,0.08); font-size: 12px; min-width: 58px;">
+              <td style="text-align: center; color: #a5b4fc; font-family: 'Inter', sans-serif; font-weight:var(--fw-strong); padding: 8px 6px; border-right: 1px solid rgba(255,255,255,0.08); font-size: 12px; min-width: 58px;">
                 ${escapeHtml(compositeCode)}
               </td>
-              <td style="color: ${(['A','B','C','D'].includes(thCode)) ? `var(--quad-${thCode.toLowerCase()})` : '#ffffff'}; font-weight: 700; padding: 8px 10px; border-right: 1px solid rgba(255,255,255,0.08); font-size: 12px; min-width: 220px;">
+              <td style="color: ${(['A','B','C','D'].includes(thCode)) ? `var(--quad-${thCode.toLowerCase()})` : '#ffffff'}; font-weight:var(--fw-strong); padding: 8px 10px; border-right: 1px solid rgba(255,255,255,0.08); font-size: 12px; min-width: 220px;">
                 ${escapeHtml(th.name || '—')}
               </td>
-              <td class="col-bp-sep" style="color: #f1f5f9; font-weight: 600; padding: 8px 10px; font-size: 12px; min-width: 240px; border-right: 2px solid rgba(255,255,255,0.22) !important;">
+              <td class="col-bp-sep" style="color: #f1f5f9; font-weight:var(--fw-strong); padding: 8px 10px; font-size: 12px; min-width: 240px; border-right: 2px solid rgba(255,255,255,0.22) !important;">
                 ${escapeHtml(tp.name)}
               </td>
 
               <!-- Vocab Pool Split (Single Responsibility) -->
               <td style="text-align: center; padding: 8px 6px; border-right: 1px solid rgba(255,255,255,0.06); white-space: nowrap; min-width: 58px;">
-                <span class="bp-count-total" style="color: #38bdf8; font-weight: 700; font-size: 12px; font-variant-numeric: tabular-nums;">${tp.totalCount}</span>
+                <span class="bp-count-total" style="color: #38bdf8; font-weight:var(--fw-strong); font-size: 12px; font-variant-numeric: tabular-nums;">${tp.totalCount}</span>
               </td>
               <td style="text-align: center; padding: 8px 6px; border-right: 1px solid rgba(255,255,255,0.06); white-space: nowrap; min-width: 62px;">
-                <span style="color: var(--admin-text-main, #cbd5e1); font-weight: 600; font-size: 12px; font-variant-numeric: tabular-nums;">${tp.totalWords}</span>
+                <span style="color: var(--admin-text-main, #cbd5e1); font-weight:var(--fw-strong); font-size: 12px; font-variant-numeric: tabular-nums;">${tp.totalWords}</span>
               </td>
               <td class="col-bp-sep" style="text-align: center; padding: 8px 6px; white-space: nowrap; min-width: 76px; border-right: 2px solid rgba(255,255,255,0.22) !important;">
-                <span style="color: var(--grade-star, #a855f7); font-weight: 600; font-size: 12px; font-variant-numeric: tabular-nums;">${tp.totalPhrases}</span>
+                <span style="color: var(--grade-star, #a855f7); font-weight:var(--fw-strong); font-size: 12px; font-variant-numeric: tabular-nums;">${tp.totalPhrases}</span>
               </td>
 
               <!-- Generation Blueprint Split: Format | Module | Duration | Passing Score -->
               <td style="text-align: center; padding: 8px 6px; border-right: 1px solid rgba(255,255,255,0.06); white-space: nowrap; min-width: 72px;">
-                <span style="color: #38bdf8; font-weight: 600; font-size: 12px;">${formatLabel}</span>
+                <span style="color: #38bdf8; font-weight:var(--fw-strong); font-size: 12px;">${formatLabel}</span>
               </td>
 
               <td style="text-align: center; padding: 8px 10px; border-right: 1px solid rgba(255,255,255,0.06); white-space: nowrap; min-width: 132px;">
-                <span class="badge-answer-type badge-answer-${ansType}" style="display:inline-flex; align-items:center; gap:4px; font-weight:700; font-size:12px; color:var(--grade-a);" title="Vocabulary Mastery Modules: Recognition, Spoken, Written">
+                <span class="badge-answer-type badge-answer-${ansType}" style="display:inline-flex; align-items:center; gap:4px; font-weight:var(--fw-strong); font-size:12px; color:var(--grade-a);" title="Vocabulary Mastery Modules: Recognition, Spoken, Written">
                   ${getSvgIcon('layers', 12)} Vocab Mastery
                 </span>
                 <span class="bp-setting-input edit-mode-only" style="align-items:center;">
@@ -3367,7 +3367,7 @@ async function _renderThemeBlueprintTab(area, words, topics, meta = {}) {
               </td>
 
               <td style="text-align: center; padding: 8px 6px; border-right: 1px solid rgba(255,255,255,0.06); white-space: nowrap; min-width: 82px;">
-                <span class="bp-setting-badge" style="font-size: 12px; font-weight: 700; color: var(--admin-text-main, #f8fafc); font-variant-numeric: tabular-nums;">${taskDuration} min</span>
+                <span class="bp-setting-badge" style="font-size: 12px; font-weight:var(--fw-strong); color: var(--admin-text-main, #f8fafc); font-variant-numeric: tabular-nums;">${taskDuration} min</span>
                 <span class="bp-setting-input edit-mode-only" style="align-items:center; gap:2px;">
                   <input type="number" class="bp-inline-duration" data-topic="${escapeHtml(tp.name)}" value="${taskDuration}" min="5" max="180" style="width:44px; height:20px; font-size: 12px; background:var(--admin-bg-card, #0f172a); color:#fff; border:1px solid var(--primary-tactical, #38bdf8); border-radius:4px; padding:0 3px; text-align:center;">
                   <span style="font-size: 12px; color:var(--admin-text-muted, #94a3b8);">m</span>
@@ -3375,25 +3375,25 @@ async function _renderThemeBlueprintTab(area, words, topics, meta = {}) {
               </td>
 
               <td class="col-bp-sep" style="text-align: center; padding: 8px 6px; white-space: nowrap; min-width: 88px; border-right: 2px solid rgba(255,255,255,0.22) !important;">
-                <span class="bp-setting-badge" style="font-size: 12px; font-weight: 700; color: var(--grade-c, ${getGradeColorByScore(taskScore)}); font-variant-numeric: tabular-nums;">${taskScore}%</span>
+                <span class="bp-setting-badge" style="font-size: 12px; font-weight:var(--fw-strong); color: var(--grade-c, ${getGradeColorByScore(taskScore)}); font-variant-numeric: tabular-nums;">${taskScore}%</span>
                 <span class="bp-setting-input edit-mode-only" style="align-items:center; gap:2px;">
                   <input type="number" class="bp-inline-score" data-topic="${escapeHtml(tp.name)}" value="${taskScore}" min="10" max="100" style="width:44px; height:20px; font-size: 12px; background:var(--admin-bg-card, #0f172a); color:#fff; border:1px solid var(--primary-tactical, #38bdf8); border-radius:4px; padding:0 3px; text-align:center;">
-                  <span style="font-size: 12px; color:var(--grade-c, ${getGradeColorByScore(taskScore)}); font-weight:600;">%</span>
+                  <span style="font-size: 12px; color:var(--grade-c, ${getGradeColorByScore(taskScore)}); font-weight:var(--fw-strong);">%</span>
                 </span>
               </td>
 
               <!-- Task Status (Single Responsibility: Status Only) -->
               <td style="text-align: center; padding: 8px 8px; border-right: 1px solid rgba(255,255,255,0.08); white-space: nowrap; width: 95px;">
                 ${taskReady
-                  ? `<span style="color: var(--grade-a); font-weight: 700; font-size: 12px; display: inline-flex; align-items: center; gap: 4px;">✓ Ready</span>`
-                  : `<span style="color: var(--grade-e); font-weight: 700; font-size: 12px; display: inline-flex; align-items: center; gap: 4px;">▲ Missing</span>`}
+                  ? `<span style="color: var(--grade-a); font-weight:var(--fw-strong); font-size: 12px; display: inline-flex; align-items: center; gap: 4px;">✓ Ready</span>`
+                  : `<span style="color: var(--grade-e); font-weight:var(--fw-strong); font-size: 12px; display: inline-flex; align-items: center; gap: 4px;">▲ Missing</span>`}
               </td>
 
               <!-- Exam Status (Single Responsibility: Status Only) -->
               <td style="text-align: center; padding: 8px 8px; white-space: nowrap; width: 95px;">
                 ${examReady
-                  ? `<span style="color: var(--grade-a); font-weight: 700; font-size: 12px; display: inline-flex; align-items: center; gap: 4px;">✓ Ready</span>`
-                  : `<span style="color: var(--grade-e); font-weight: 700; font-size: 12px; display: inline-flex; align-items: center; gap: 4px;">▲ Missing</span>`}
+                  ? `<span style="color: var(--grade-a); font-weight:var(--fw-strong); font-size: 12px; display: inline-flex; align-items: center; gap: 4px;">✓ Ready</span>`
+                  : `<span style="color: var(--grade-e); font-weight:var(--fw-strong); font-size: 12px; display: inline-flex; align-items: center; gap: 4px;">▲ Missing</span>`}
               </td>
             </tr>
           `;
@@ -3408,10 +3408,10 @@ async function _renderThemeBlueprintTab(area, words, topics, meta = {}) {
         <tr>
           <td colspan="13" style="text-align: center; padding: 50px 20px; color: var(--admin-text-muted, #94a3b8); font-size: 12px;">
             <div style="margin-bottom: 6px;">${getSvgIcon('layers', 28)}</div>
-            <div style="font-weight: 700; color: #f1f5f9; font-size: 12px;">No Curriculum Themes Found</div>
+            <div style="font-weight:var(--fw-strong); color: #f1f5f9; font-size: 12px;">No Curriculum Themes Found</div>
             <div style="font-size: 12px; margin-top: 4px; color: #64748b;">
               No themes are currently assigned to <strong style="color: #38bdf8;">${escapeHtml(progName)}</strong>${escapeHtml(lvlText)}.
-              Assign themes in the <a href="#vocab_vault?tab=theme_manager" style="color: #818cf8; text-decoration: underline; font-weight: 600;">Theme Manager</a>.
+              Assign themes in the <a href="#vocab_vault?tab=theme_manager" style="color: #818cf8; text-decoration: underline; font-weight:var(--fw-strong);">Theme Manager</a>.
             </div>
           </td>
         </tr>
@@ -3446,29 +3446,29 @@ async function _renderThemeBlueprintTab(area, words, topics, meta = {}) {
           <thead style="position: sticky; top: 0; z-index: 10;">
             <!-- Super-Header Row (Dark Surface with Themed Colored Fonts SSOT §2.34 & Rule 4.11) -->
             <tr class="bp-super-header-row">
-              <th colspan="4" class="bp-sh-topic" style="color:var(--primary-tactical, #38bdf8) !important; padding:5px 8px; font-size:12px; font-weight:800; text-align:center; border-bottom:1px solid rgba(255,255,255,0.18); border-right:2px solid rgba(255,255,255,0.22) !important; height:30px; line-height:30px;">CURRICULUM TOPIC</th>
-              <th colspan="3" class="bp-sh-vocab" style="color:var(--grade-star, #a855f7) !important; padding:5px 8px; font-size:12px; font-weight:800; text-align:center; border-bottom:1px solid rgba(255,255,255,0.18); border-right:2px solid rgba(255,255,255,0.22) !important; height:30px; line-height:30px;">VOCABULARY POOL</th>
-              <th colspan="4" class="bp-sh-blueprint" style="color:var(--quad-b, #ff8c00) !important; padding:5px 8px; font-size:12px; font-weight:800; text-align:center; border-bottom:1px solid rgba(255,255,255,0.18); border-right:2px solid rgba(255,255,255,0.22) !important; height:30px; line-height:30px;">GENERATION BLUEPRINT</th>
-              <th colspan="2" class="bp-sh-status" style="color:var(--grade-b, #95ff00) !important; padding:5px 8px; font-size:12px; font-weight:800; text-align:center; border-bottom:1px solid rgba(255,255,255,0.18); height:30px; line-height:30px;">READINESS STATUS</th>
+              <th colspan="4" class="bp-sh-topic" style="color:var(--primary-tactical, #38bdf8) !important; padding:5px 8px; font-size:12px; font-weight:var(--fw-strong); text-align:center; border-bottom:1px solid rgba(255,255,255,0.18); border-right:2px solid rgba(255,255,255,0.22) !important; height:30px; line-height:30px;">CURRICULUM TOPIC</th>
+              <th colspan="3" class="bp-sh-vocab" style="color:var(--grade-star, #a855f7) !important; padding:5px 8px; font-size:12px; font-weight:var(--fw-strong); text-align:center; border-bottom:1px solid rgba(255,255,255,0.18); border-right:2px solid rgba(255,255,255,0.22) !important; height:30px; line-height:30px;">VOCABULARY POOL</th>
+              <th colspan="4" class="bp-sh-blueprint" style="color:var(--quad-b, #ff8c00) !important; padding:5px 8px; font-size:12px; font-weight:var(--fw-strong); text-align:center; border-bottom:1px solid rgba(255,255,255,0.18); border-right:2px solid rgba(255,255,255,0.22) !important; height:30px; line-height:30px;">GENERATION BLUEPRINT</th>
+              <th colspan="2" class="bp-sh-status" style="color:var(--grade-b, #95ff00) !important; padding:5px 8px; font-size:12px; font-weight:var(--fw-strong); text-align:center; border-bottom:1px solid rgba(255,255,255,0.18); height:30px; line-height:30px;">READINESS STATUS</th>
             </tr>
             <!-- Sub-Header Row (Matching Themed Parent Colors on Dark Surface SSOT) -->
             <tr>
-              <th class="col-subhdr-topic" style="background:var(--admin-header-bg, #0b1120) !important; color:var(--primary-tactical, #38bdf8) !important; padding: 7px 6px; font-weight: 700; text-transform: uppercase; font-size: 12px; min-width: 58px; text-align: center; border-right: 1px solid rgba(255,255,255,0.08); height:30px; line-height:30px;">LEVEL</th>
-              <th class="col-subhdr-topic" style="background:var(--admin-header-bg, #0b1120) !important; color:var(--primary-tactical, #38bdf8) !important; padding: 7px 6px; font-weight: 700; text-transform: uppercase; font-size: 12px; min-width: 58px; text-align: center; border-right: 1px solid rgba(255,255,255,0.08); height:30px; line-height:30px;">CODE</th>
-              <th class="col-subhdr-topic" style="background:var(--admin-header-bg, #0b1120) !important; color:var(--primary-tactical, #38bdf8) !important; padding: 7px 10px; font-weight: 700; text-transform: uppercase; font-size: 12px; min-width: 220px; border-right: 1px solid rgba(255,255,255,0.08); height:30px; line-height:30px;">THEME NAME</th>
-              <th class="col-subhdr-topic col-bp-sep" style="background:var(--admin-header-bg, #0b1120) !important; color:var(--primary-tactical, #38bdf8) !important; padding: 7px 10px; font-weight: 700; text-transform: uppercase; font-size: 12px; min-width: 240px; border-right: 2px solid rgba(255,255,255,0.22) !important; height:30px; line-height:30px;">TOPIC NAME</th>
+              <th class="col-subhdr-topic" style="background:var(--admin-header-bg, #0b1120) !important; color:var(--primary-tactical, #38bdf8) !important; padding: 7px 6px; font-weight:var(--fw-strong); text-transform: uppercase; font-size: 12px; min-width: 58px; text-align: center; border-right: 1px solid rgba(255,255,255,0.08); height:30px; line-height:30px;">LEVEL</th>
+              <th class="col-subhdr-topic" style="background:var(--admin-header-bg, #0b1120) !important; color:var(--primary-tactical, #38bdf8) !important; padding: 7px 6px; font-weight:var(--fw-strong); text-transform: uppercase; font-size: 12px; min-width: 58px; text-align: center; border-right: 1px solid rgba(255,255,255,0.08); height:30px; line-height:30px;">CODE</th>
+              <th class="col-subhdr-topic" style="background:var(--admin-header-bg, #0b1120) !important; color:var(--primary-tactical, #38bdf8) !important; padding: 7px 10px; font-weight:var(--fw-strong); text-transform: uppercase; font-size: 12px; min-width: 220px; border-right: 1px solid rgba(255,255,255,0.08); height:30px; line-height:30px;">THEME NAME</th>
+              <th class="col-subhdr-topic col-bp-sep" style="background:var(--admin-header-bg, #0b1120) !important; color:var(--primary-tactical, #38bdf8) !important; padding: 7px 10px; font-weight:var(--fw-strong); text-transform: uppercase; font-size: 12px; min-width: 240px; border-right: 2px solid rgba(255,255,255,0.22) !important; height:30px; line-height:30px;">TOPIC NAME</th>
 
-              <th class="col-subhdr-vocab" style="background:var(--admin-header-bg, #0b1120) !important; color:var(--grade-star, #a855f7) !important; padding: 7px 6px; font-weight: 700; text-transform: uppercase; font-size: 12px; min-width: 58px; text-align: center; border-right: 1px solid rgba(255,255,255,0.08); height:30px; line-height:30px;">ITEMS</th>
-              <th class="col-subhdr-vocab" style="background:var(--admin-header-bg, #0b1120) !important; color:var(--grade-star, #a855f7) !important; padding: 7px 6px; font-weight: 700; text-transform: uppercase; font-size: 12px; min-width: 62px; text-align: center; border-right: 1px solid rgba(255,255,255,0.08); height:30px; line-height:30px;">WORDS</th>
-              <th class="col-subhdr-vocab col-bp-sep" style="background:var(--admin-header-bg, #0b1120) !important; color:var(--grade-star, #a855f7) !important; padding: 7px 6px; font-weight: 700; text-transform: uppercase; font-size: 12px; min-width: 76px; text-align: center; border-right: 2px solid rgba(255,255,255,0.22) !important; height:30px; line-height:30px;">PHRASES</th>
+              <th class="col-subhdr-vocab" style="background:var(--admin-header-bg, #0b1120) !important; color:var(--grade-star, #a855f7) !important; padding: 7px 6px; font-weight:var(--fw-strong); text-transform: uppercase; font-size: 12px; min-width: 58px; text-align: center; border-right: 1px solid rgba(255,255,255,0.08); height:30px; line-height:30px;">ITEMS</th>
+              <th class="col-subhdr-vocab" style="background:var(--admin-header-bg, #0b1120) !important; color:var(--grade-star, #a855f7) !important; padding: 7px 6px; font-weight:var(--fw-strong); text-transform: uppercase; font-size: 12px; min-width: 62px; text-align: center; border-right: 1px solid rgba(255,255,255,0.08); height:30px; line-height:30px;">WORDS</th>
+              <th class="col-subhdr-vocab col-bp-sep" style="background:var(--admin-header-bg, #0b1120) !important; color:var(--grade-star, #a855f7) !important; padding: 7px 6px; font-weight:var(--fw-strong); text-transform: uppercase; font-size: 12px; min-width: 76px; text-align: center; border-right: 2px solid rgba(255,255,255,0.22) !important; height:30px; line-height:30px;">PHRASES</th>
 
-              <th class="col-subhdr-blueprint" style="background:var(--admin-header-bg, #0b1120) !important; color:var(--quad-b, #ff8c00) !important; padding: 7px 6px; font-weight: 700; text-transform: uppercase; font-size: 12px; min-width: 72px; text-align: center; border-right: 1px solid rgba(255,255,255,0.08); height:30px; line-height:30px;">FORMAT</th>
-              <th class="col-subhdr-blueprint" style="background:var(--admin-header-bg, #0b1120) !important; color:var(--quad-b, #ff8c00) !important; padding: 7px 10px; font-weight: 700; text-transform: uppercase; font-size: 12px; min-width: 132px; text-align: center; border-right: 1px solid rgba(255,255,255,0.08); height:30px; line-height:30px;">MODULE</th>
-              <th class="col-subhdr-blueprint" style="background:var(--admin-header-bg, #0b1120) !important; color:var(--quad-b, #ff8c00) !important; padding: 7px 6px; font-weight: 700; text-transform: uppercase; font-size: 12px; min-width: 82px; text-align: center; border-right: 1px solid rgba(255,255,255,0.08); height:30px; line-height:30px;">DURATION</th>
-              <th class="col-subhdr-blueprint col-bp-sep" style="background:var(--admin-header-bg, #0b1120) !important; color:var(--quad-b, #ff8c00) !important; padding: 7px 6px; font-weight: 700; text-transform: uppercase; font-size: 12px; min-width: 96px; text-align: center; border-right: 2px solid rgba(255,255,255,0.22) !important; height:30px; line-height:30px;">PASSING SCORE</th>
+              <th class="col-subhdr-blueprint" style="background:var(--admin-header-bg, #0b1120) !important; color:var(--quad-b, #ff8c00) !important; padding: 7px 6px; font-weight:var(--fw-strong); text-transform: uppercase; font-size: 12px; min-width: 72px; text-align: center; border-right: 1px solid rgba(255,255,255,0.08); height:30px; line-height:30px;">FORMAT</th>
+              <th class="col-subhdr-blueprint" style="background:var(--admin-header-bg, #0b1120) !important; color:var(--quad-b, #ff8c00) !important; padding: 7px 10px; font-weight:var(--fw-strong); text-transform: uppercase; font-size: 12px; min-width: 132px; text-align: center; border-right: 1px solid rgba(255,255,255,0.08); height:30px; line-height:30px;">MODULE</th>
+              <th class="col-subhdr-blueprint" style="background:var(--admin-header-bg, #0b1120) !important; color:var(--quad-b, #ff8c00) !important; padding: 7px 6px; font-weight:var(--fw-strong); text-transform: uppercase; font-size: 12px; min-width: 82px; text-align: center; border-right: 1px solid rgba(255,255,255,0.08); height:30px; line-height:30px;">DURATION</th>
+              <th class="col-subhdr-blueprint col-bp-sep" style="background:var(--admin-header-bg, #0b1120) !important; color:var(--quad-b, #ff8c00) !important; padding: 7px 6px; font-weight:var(--fw-strong); text-transform: uppercase; font-size: 12px; min-width: 96px; text-align: center; border-right: 2px solid rgba(255,255,255,0.22) !important; height:30px; line-height:30px;">PASSING SCORE</th>
 
-              <th class="col-subhdr-status" style="background:var(--admin-header-bg, #0b1120) !important; color:var(--grade-b, #95ff00) !important; padding: 7px 10px; font-weight: 700; text-transform: uppercase; font-size: 12px; min-width: 105px; text-align: center; border-right: 1px solid rgba(255,255,255,0.08); height:30px; line-height:30px;">TASK STATUS</th>
-              <th class="col-subhdr-status" style="background:var(--admin-header-bg, #0b1120) !important; color:var(--grade-b, #95ff00) !important; padding: 7px 10px; font-weight: 700; text-transform: uppercase; font-size: 12px; min-width: 105px; text-align: center; height:30px; line-height:30px;">EXAM STATUS</th>
+              <th class="col-subhdr-status" style="background:var(--admin-header-bg, #0b1120) !important; color:var(--grade-b, #95ff00) !important; padding: 7px 10px; font-weight:var(--fw-strong); text-transform: uppercase; font-size: 12px; min-width: 105px; text-align: center; border-right: 1px solid rgba(255,255,255,0.08); height:30px; line-height:30px;">TASK STATUS</th>
+              <th class="col-subhdr-status" style="background:var(--admin-header-bg, #0b1120) !important; color:var(--grade-b, #95ff00) !important; padding: 7px 10px; font-weight:var(--fw-strong); text-transform: uppercase; font-size: 12px; min-width: 105px; text-align: center; height:30px; line-height:30px;">EXAM STATUS</th>
             </tr>
           </thead>
           <tbody id="bp-matrix-tbody">
@@ -3677,7 +3677,7 @@ function openDuplicateCheckerModal(allWords, onResolved) {
         <tr data-gi="${gi}" data-wi="${wi}" data-id="${escapeHtml(w.id)}">
           <td class="fw-600" style="padding:10px 8px;">${wi === 0 ? escapeHtml(w.indonesian) : ''}</td>
           <td style="padding:10px 8px; color:var(--clr-text-2);" class="cell-eng-${gi}-${wi}">${escapeHtml(w.english)}</td>
-          <td style="padding:10px 8px;"><span style="color:#a5b4fc;font-size: 12px;font-weight:600;">${escapeHtml(w.topic)}</span></td>
+          <td style="padding:10px 8px;"><span style="color:#a5b4fc;font-size: 12px;font-weight:var(--fw-strong);">${escapeHtml(w.topic)}</span></td>
           <td style="padding:10px 8px; text-align:right;">
             <button class="btn btn-xs btn-keep-this" data-gi="${gi}" data-id="${escapeHtml(w.id)}" style="background:transparent;color:var(--grade-a);border:1px solid var(--grade-a);margin-right:4px;display:inline-flex;align-items:center;gap:3px;" title="Keep this entry, delete others">${getSvgIcon('check', 12)} Keep</button>
             <button class="btn btn-danger btn-xs btn-del-this" data-gi="${gi}" data-id="${escapeHtml(w.id)}" title="Delete this entry" style="display:inline-flex;align-items:center;justify-content:center;">${getSvgIcon('trash', 12)}</button>
@@ -3991,7 +3991,7 @@ function openTopicDuplicateCheckerModal(topicEntries, allWords, onResolved) {
     return duplicateGroups.map((group, gi) => {
       const rows = group.map((t, ti) => `
         <tr data-gi="${gi}" data-ti="${ti}">
-          <td style="padding:10px 8px;"><span style="color:#a5b4fc;font-size: 12px;font-weight:600;">${escapeHtml(t)}</span></td>
+          <td style="padding:10px 8px;"><span style="color:#a5b4fc;font-size: 12px;font-weight:var(--fw-strong);">${escapeHtml(t)}</span></td>
         </tr>
       `).join('');
 
@@ -4065,7 +4065,7 @@ function openTopicDuplicateCheckerModal(topicEntries, allWords, onResolved) {
           </div>
           <div class="d-flex justify-between align-center mt-3 pt-2" style="border-top:1px solid rgba(255,255,255,0.06);">
             <div id="manual-merge-status" class="text-xs text-muted">All words in the source topic will be re-assigned to the target topic.</div>
-            <button class="btn btn-primary btn-sm" id="btn-execute-manual-merge" style="font-weight:700;display:inline-flex;align-items:center;gap:4px;">${getSvgIcon('zap', 14)} Execute Merge</button>
+            <button class="btn btn-primary btn-sm" id="btn-execute-manual-merge" style="font-weight:var(--fw-strong);display:inline-flex;align-items:center;gap:4px;">${getSvgIcon('zap', 14)} Execute Merge</button>
           </div>
         </div>
       </div>

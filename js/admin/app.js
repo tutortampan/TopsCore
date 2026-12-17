@@ -405,8 +405,8 @@ export function setBottomInfobar(leftHtml = '', rightHtml = '', centerHtml = '')
   const bar = document.getElementById('admin-bottom-infobar');
   if (!bar) return;
   bar.classList.remove('hidden');
-  const defaultLeft = `<span style="font-size:12px; color:var(--admin-text-muted, #94a3b8); font-weight:500;">TopsCore ABCD System</span>`;
-  const defaultRight = `<span style="font-size: 12px; color:#64748b; font-weight:600;">Status: Operational</span>`;
+  const defaultLeft = `<span style="font-size:12px; color:var(--admin-text-muted, #94a3b8); font-weight:var(--fw-body);">TopsCore ABCD System</span>`;
+  const defaultRight = `<span style="font-size: 12px; color:#64748b; font-weight:var(--fw-strong);">Status: Operational</span>`;
   const finalLeft = (leftHtml !== null && leftHtml !== undefined && leftHtml !== '') ? leftHtml : (!rightHtml && !centerHtml ? defaultLeft : '');
   const finalRight = (rightHtml !== null && rightHtml !== undefined && rightHtml !== '') ? rightHtml : (!leftHtml && !centerHtml ? defaultRight : '');
   bar.innerHTML = `
@@ -934,18 +934,18 @@ if (typeof window !== 'undefined') {
         modal.innerHTML = `
           <div style="width:100%;max-width:400px;background:var(--admin-bg-card,#0f172a);border:1.5px solid rgba(56,189,248,0.45);border-radius:12px;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,0.65);display:flex;flex-direction:column;">
             <div style="height:50px;padding:0 10px;background:var(--admin-header-bg,#111827);border-bottom:1px solid rgba(148,163,184,0.18);display:flex;align-items:center;justify-content:space-between;gap:10px;">
-              <span style="font-size:14px;font-weight:800;color:#f8fafc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Choose Nickname — ${escapeHtml(fullName)}</span>
-              <button type="button" id="anp-close" style="width:30px;height:30px;border-radius:6px;border:1px solid rgba(148,163,184,0.28);background:transparent;color:#cbd5e1;font-size:16px;font-weight:700;cursor:pointer;">&times;</button>
+              <span style="font-size:14px;font-weight:var(--fw-strong);color:#f8fafc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Choose Nickname — ${escapeHtml(fullName)}</span>
+              <button type="button" id="anp-close" style="width:30px;height:30px;border-radius:6px;border:1px solid rgba(148,163,184,0.28);background:transparent;color:#cbd5e1;font-size:16px;font-weight:var(--fw-strong);cursor:pointer;">&times;</button>
             </div>
             <div style="padding:10px;display:flex;flex-wrap:wrap;gap:10px;justify-content:center;">
               ${candidates.map(c => {
                 const isActive = c.word.toLowerCase() === currentNick.toLowerCase();
-                return `<button type="button" class="anp-chip" data-word="${escapeHtml(c.word)}" style="height:40px;padding:0 10px;border-radius:8px;border:1.5px solid ${isActive ? 'var(--cyan-adaptive, #38bdf8)' : 'var(--admin-border-subtle, rgba(148,163,184,0.35))'};background:${isActive ? 'rgba(56,189,248,0.18)' : 'var(--admin-surface-subtle, rgba(255,255,255,0.06))'};color:${isActive ? 'var(--cyan-adaptive, #38bdf8)' : 'var(--admin-text-main, #f8fafc)'};font-size:14px;font-weight:700;cursor:pointer;">${escapeHtml(c.word)}</button>`;
+                return `<button type="button" class="anp-chip" data-word="${escapeHtml(c.word)}" style="height:40px;padding:0 10px;border-radius:8px;border:1.5px solid ${isActive ? 'var(--cyan-adaptive, #38bdf8)' : 'var(--admin-border-subtle, rgba(148,163,184,0.35))'};background:${isActive ? 'rgba(56,189,248,0.18)' : 'var(--admin-surface-subtle, rgba(255,255,255,0.06))'};color:${isActive ? 'var(--cyan-adaptive, #38bdf8)' : 'var(--admin-text-main, #f8fafc)'};font-size:14px;font-weight:var(--fw-strong);cursor:pointer;">${escapeHtml(c.word)}</button>`;
               }).join('')}
             </div>
             <div style="height:50px;padding:0 10px;background:var(--admin-header-bg,#111827);border-top:1px solid rgba(148,163,184,0.18);display:flex;align-items:center;justify-content:space-between;gap:10px;">
-              <button type="button" id="anp-clear" style="height:30px;padding:0 10px;border-radius:6px;border:1px solid rgba(239,68,68,0.45);background:rgba(239,68,68,0.15);color:#ef4444;font-size:12px;font-weight:700;cursor:pointer;">Clear Nickname</button>
-              <button type="button" id="anp-cancel" style="height:30px;padding:0 10px;border-radius:6px;border:1px solid rgba(148,163,184,0.35);background:transparent;color:#f8fafc;font-size:12px;font-weight:700;cursor:pointer;">CLOSE</button>
+              <button type="button" id="anp-clear" style="height:30px;padding:0 10px;border-radius:6px;border:1px solid rgba(239,68,68,0.45);background:rgba(239,68,68,0.15);color:#ef4444;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;">Clear Nickname</button>
+              <button type="button" id="anp-cancel" style="height:30px;padding:0 10px;border-radius:6px;border:1px solid rgba(148,163,184,0.35);background:transparent;color:#f8fafc;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;">CLOSE</button>
             </div>
           </div>
         `;
@@ -1670,26 +1670,26 @@ if (typeof window !== 'undefined') {
                   const tuTot = fe.tutor_total != null && Number(fe.tutor_total) > 0 ? Math.round(fe.tutor_total) : null;
                   const avg = fe.practice_score != null ? Math.round(Number(fe.practice_score) * 10) / 10 : null;
                   const prd = fe.practice_predicate || (avg != null && typeof getCertificatePredicate === 'function' ? getCertificatePredicate(avg) : null);
-                  const inpStyle = 'width:44px;height:20px;text-align:center;background:rgba(15,23,42,0.75);border:1px solid rgba(148,163,184,0.25);border-radius:4px;font-weight:700;font-size:12px;';
+                  const inpStyle = 'width:44px;height:20px;text-align:center;background:rgba(15,23,42,0.75);border:1px solid rgba(148,163,184,0.25);border-radius:4px;font-weight:var(--fw-strong);font-size:12px;';
                   const isRecNow = feActiveRec?.student_id === st.id;
                   const recBadge = isRecNow
-                    ? '<span title="Currently recording on Tutor Desk" style="display:inline-block;padding:1px 6px;border-radius:4px;background:rgba(239,68,68,0.22);border:1px solid #ef4444;color:#fca5a5;font-size:12px;font-weight:800;margin-left:6px;vertical-align:middle;">● REC</span>'
+                    ? '<span title="Currently recording on Tutor Desk" style="display:inline-block;padding:1px 6px;border-radius:4px;background:rgba(239,68,68,0.22);border:1px solid #ef4444;color:#fca5a5;font-size:12px;font-weight:var(--fw-strong);margin-left:6px;vertical-align:middle;">● REC</span>'
                     : '';
                   return `
                     <tr data-student-id="${st.id}" style="height:30px;">
-                      <td class="super-hdr-divider" style="text-align:left;font-weight:600;">${escapeHtml(st.name)}${recBadge}</td>
+                      <td class="super-hdr-divider" style="text-align:left;font-weight:var(--fw-strong);">${escapeHtml(st.name)}${recBadge}</td>
                       <td style="text-align:center;"><input type="number" min="0" max="25" class="ch-fe-inp" data-field="examiner_fluency" value="${fe.examiner_fluency ?? ''}" style="${inpStyle}color:${fe.examiner_fluency != null ? pClr(fe.examiner_fluency) : '#e2e8f0'};"></td>
                       <td style="text-align:center;"><input type="number" min="0" max="25" class="ch-fe-inp" data-field="examiner_grammar" value="${fe.examiner_grammar ?? ''}" style="${inpStyle}color:${fe.examiner_grammar != null ? pClr(fe.examiner_grammar) : '#e2e8f0'};"></td>
                       <td style="text-align:center;"><input type="number" min="0" max="25" class="ch-fe-inp" data-field="examiner_idea" value="${fe.examiner_idea ?? ''}" style="${inpStyle}color:${fe.examiner_idea != null ? pClr(fe.examiner_idea) : '#e2e8f0'};"></td>
                       <td style="text-align:center;"><input type="number" min="0" max="25" class="ch-fe-inp" data-field="examiner_pronunciation" value="${fe.examiner_pronunciation ?? ''}" style="${inpStyle}color:${fe.examiner_pronunciation != null ? pClr(fe.examiner_pronunciation) : '#e2e8f0'};"></td>
-                      <td class="ch-fe-ex-tot super-hdr-divider" style="text-align:center;font-weight:800;color:${exTot != null ? tClr(exTot) : '#64748b'};">${exTot ?? '—'}</td>
-                      <td style="text-align:center;font-weight:700;color:${fe.tutor_fluency != null ? pClr(fe.tutor_fluency) : '#64748b'};">${fe.tutor_fluency ?? '—'}</td>
-                      <td style="text-align:center;font-weight:700;color:${fe.tutor_grammar != null ? pClr(fe.tutor_grammar) : '#64748b'};">${fe.tutor_grammar ?? '—'}</td>
-                      <td style="text-align:center;font-weight:700;color:${fe.tutor_comprehension != null ? pClr(fe.tutor_comprehension) : '#64748b'};">${fe.tutor_comprehension ?? '—'}</td>
-                      <td style="text-align:center;font-weight:700;color:${fe.tutor_pronunciation != null ? pClr(fe.tutor_pronunciation) : '#64748b'};">${fe.tutor_pronunciation ?? '—'}</td>
-                      <td class="super-hdr-divider" style="text-align:center;font-weight:800;color:${tuTot != null ? tClr(tuTot) : '#64748b'};">${tuTot ?? '—'}</td>
-                      <td class="ch-fe-avg" style="text-align:center;font-weight:800;color:${avg != null ? tClr(avg) : '#64748b'};">${avg ?? '—'}</td>
-                      <td class="ch-fe-prd" style="text-align:center;font-weight:800;font-size:12px;color:${prd ? predClr(prd) : '#64748b'};">${prd ?? '—'}</td>
+                      <td class="ch-fe-ex-tot super-hdr-divider" style="text-align:center;font-weight:var(--fw-strong);color:${exTot != null ? tClr(exTot) : '#64748b'};">${exTot ?? '—'}</td>
+                      <td style="text-align:center;font-weight:var(--fw-strong);color:${fe.tutor_fluency != null ? pClr(fe.tutor_fluency) : '#64748b'};">${fe.tutor_fluency ?? '—'}</td>
+                      <td style="text-align:center;font-weight:var(--fw-strong);color:${fe.tutor_grammar != null ? pClr(fe.tutor_grammar) : '#64748b'};">${fe.tutor_grammar ?? '—'}</td>
+                      <td style="text-align:center;font-weight:var(--fw-strong);color:${fe.tutor_comprehension != null ? pClr(fe.tutor_comprehension) : '#64748b'};">${fe.tutor_comprehension ?? '—'}</td>
+                      <td style="text-align:center;font-weight:var(--fw-strong);color:${fe.tutor_pronunciation != null ? pClr(fe.tutor_pronunciation) : '#64748b'};">${fe.tutor_pronunciation ?? '—'}</td>
+                      <td class="super-hdr-divider" style="text-align:center;font-weight:var(--fw-strong);color:${tuTot != null ? tClr(tuTot) : '#64748b'};">${tuTot ?? '—'}</td>
+                      <td class="ch-fe-avg" style="text-align:center;font-weight:var(--fw-strong);color:${avg != null ? tClr(avg) : '#64748b'};">${avg ?? '—'}</td>
+                      <td class="ch-fe-prd" style="text-align:center;font-weight:var(--fw-strong);font-size:12px;color:${prd ? predClr(prd) : '#64748b'};">${prd ?? '—'}</td>
                     </tr>`;
                 }).join('')}
               </tbody>
@@ -1776,7 +1776,7 @@ if (typeof window !== 'undefined') {
       try {
         const breadcrumb = document.getElementById('admin-breadcrumb');
         if (breadcrumb) {
-          breadcrumb.innerHTML = `<span style="color:var(--clr-primary); font-weight:700;">CLASS</span> <span style="color:var(--clr-border); margin:0 0.5rem;">/</span> <span style="color:#fff; font-weight:600;">${escapeHtml(className)}</span>`;
+          breadcrumb.innerHTML = `<span style="color:var(--clr-primary); font-weight:var(--fw-strong);">CLASS</span> <span style="color:var(--clr-border); margin:0 0.5rem;">/</span> <span style="color:#fff; font-weight:var(--fw-strong);">${escapeHtml(className)}</span>`;
         }
 
         // Fast in-memory snapshot: reuse already-loaded Class Hub data when switching tabs (0ms, zero re-fetch/clone)
@@ -3012,7 +3012,7 @@ if (typeof window !== 'undefined') {
             const isThemeOverview = currentTheme === 'ALL' || currentTheme === 'OVERVIEW';
 
             // Authoritative Sub Panel In-Panel Equal-Width Navigation Buttons (30px Height, 95px Equal-Width)
-            const navBtnBase = 'height: 30px !important; min-height: 30px !important; max-height: 30px !important; line-height: 30px !important; box-sizing: border-box !important; padding: 0 6px !important; font-size: 12px !important; font-weight: 700 !important; font-family: var(--fm-font-sans, Inter, sans-serif) !important; border-radius: 4px !important; cursor: pointer !important; display: inline-flex !important; align-items: center !important; justify-content: center !important; text-transform: uppercase !important; letter-spacing: 0.03em !important; white-space: nowrap !important; transition: all 0.15s ease !important; width: 95px !important; min-width: 95px !important; max-width: 95px !important;';
+            const navBtnBase = 'height: 30px !important; min-height: 30px !important; max-height: 30px !important; line-height: 30px !important; box-sizing: border-box !important; padding: 0 6px !important; font-size: 12px !important; font-weight:var(--fw-strong) !important; font-family: var(--fm-font-sans, Inter, sans-serif) !important; border-radius: 4px !important; cursor: pointer !important; display: inline-flex !important; align-items: center !important; justify-content: center !important; text-transform: uppercase !important; letter-spacing: 0.03em !important; white-space: nowrap !important; transition: all 0.15s ease !important; width: 95px !important; min-width: 95px !important; max-width: 95px !important;';
 
             let navButtonsHtml = '';
             if (isThemeOverview || isStorytellingClass || (Number(window._classHubCompTargetReps) || 3) <= 3) {
@@ -3101,21 +3101,21 @@ if (typeof window !== 'undefined') {
               </div>
             `;
             const centerHtml = `
-              <div class="attendance-summary-cluster" style="display:inline-flex; align-items:center; gap:8px; font-size:12px; color:var(--admin-text-muted, #94a3b8); font-weight:600; white-space:nowrap;">
+              <div class="attendance-summary-cluster" style="display:inline-flex; align-items:center; gap:8px; font-size:12px; color:var(--admin-text-muted, #94a3b8); font-weight:var(--fw-strong); white-space:nowrap;">
                 <span id="class-roster-count-badge">${activeBatchStudents.length} Enrolled</span>
               </div>
             `;
 
             // 1. Manual / Edit Mode Button (Uniform Neutral Ghost Standby -> Active Cyan)
             const manualBtnStyle = isManualOn
-              ? 'height: 30px !important; min-height: 30px !important; max-height: 30px !important; line-height: 30px !important; padding: 0 10px !important; font-size: 12px !important; font-weight: 700; border-radius: 4px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; background: #38bdf8; border: 1px solid #38bdf8; color: #090d16; transition: all 0.15s ease;'
-              : 'height: 30px !important; min-height: 30px !important; max-height: 30px !important; line-height: 30px !important; padding: 0 10px !important; font-size: 12px !important; font-weight: 700; border-radius: 4px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; background: transparent; border: 1px solid rgba(255,255,255,0.2); color: #cbd5e1; transition: all 0.15s ease;';
+              ? 'height: 30px !important; min-height: 30px !important; max-height: 30px !important; line-height: 30px !important; padding: 0 10px !important; font-size: 12px !important; font-weight:var(--fw-strong); border-radius: 4px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; background: #38bdf8; border: 1px solid #38bdf8; color: #090d16; transition: all 0.15s ease;'
+              : 'height: 30px !important; min-height: 30px !important; max-height: 30px !important; line-height: 30px !important; padding: 0 10px !important; font-size: 12px !important; font-weight:var(--fw-strong); border-radius: 4px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; background: transparent; border: 1px solid rgba(255,255,255,0.2); color: #cbd5e1; transition: all 0.15s ease;';
             const manualBtnLabel = isManualOn
               ? `${getSvgIcon('check-circle', 14)} Done Editing`
               : `${getSvgIcon('edit', 14)} Edit Mode`;
             const manualBtnHtml = `<button type="button" class="btn btn-sm" id="btn-subpanel-manual" style="${manualBtnStyle}" title="Toggle Inline Edit Mode (Excel Gridlines)">${manualBtnLabel}</button>`;
             const speechReevalBtnHtml = isStorytellingClass
-              ? `<button type="button" class="btn btn-sm" id="btn-subpanel-speech-reeval" onclick="window.openStorytellingReevalModal('${escapeHtml(classId || cid || '')}', '${escapeHtml(className || currentClass?.name || 'Storytelling').replace(/'/g, "\\'")}')" style="height: 30px !important; min-height: 30px !important; max-height: 30px !important; line-height: 30px !important; padding: 0 10px !important; font-size: 12px !important; font-weight: 700; border-radius: 4px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; background: rgba(56,189,248,0.12); border: 1px solid rgba(56,189,248,0.45); color: #38bdf8; transition: all 0.15s ease;" title="Evaluate or re-evaluate Storytelling transcripts using speech-evaluation">${getSvgIcon('mic', 13)} Speech re-Evaluation</button>`
+              ? `<button type="button" class="btn btn-sm" id="btn-subpanel-speech-reeval" onclick="window.openStorytellingReevalModal('${escapeHtml(classId || cid || '')}', '${escapeHtml(className || currentClass?.name || 'Storytelling').replace(/'/g, "\\'")}')" style="height: 30px !important; min-height: 30px !important; max-height: 30px !important; line-height: 30px !important; padding: 0 10px !important; font-size: 12px !important; font-weight:var(--fw-strong); border-radius: 4px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; background: rgba(56,189,248,0.12); border: 1px solid rgba(56,189,248,0.45); color: #38bdf8; transition: all 0.15s ease;" title="Evaluate or re-evaluate Storytelling transcripts using speech-evaluation">${getSvgIcon('mic', 13)} Speech re-Evaluation</button>`
               : '';
 
             const rightHtml = `
@@ -3127,9 +3127,9 @@ if (typeof window !== 'undefined') {
             setBottomInfobar(leftHtml, rightHtml, centerHtml);
           } else if (activeTab === 'tests') {
             const isEditOn = document.body.classList.contains('global-edit-mode-on') || (typeof window.isGlobalEditModeActive === 'function' && window.isGlobalEditModeActive());
-            const neutralGhostStyle = 'height:30px !important; min-height:30px !important; max-height:30px !important; line-height:30px !important; padding:0 10px !important; font-size:12px !important; font-weight:700; border-radius:4px; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:6px; background:transparent; border:1px solid rgba(255,255,255,0.2); color:#cbd5e1; transition:all 0.15s ease;';
+            const neutralGhostStyle = 'height:30px !important; min-height:30px !important; max-height:30px !important; line-height:30px !important; padding:0 10px !important; font-size:12px !important; font-weight:var(--fw-strong); border-radius:4px; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:6px; background:transparent; border:1px solid rgba(255,255,255,0.2); color:#cbd5e1; transition:all 0.15s ease;';
             const editBtnStyle = isEditOn
-              ? 'height:30px !important; min-height:30px !important; max-height:30px !important; line-height:30px !important; padding:0 10px !important; font-size:12px !important; font-weight:700; border-radius:4px; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:6px; background:#38bdf8; border:1px solid #38bdf8; color:#090d16; box-shadow:0 0 10px rgba(56,189,248,0.45); transition:all 0.15s ease; white-space:nowrap;'
+              ? 'height:30px !important; min-height:30px !important; max-height:30px !important; line-height:30px !important; padding:0 10px !important; font-size:12px !important; font-weight:var(--fw-strong); border-radius:4px; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:6px; background:#38bdf8; border:1px solid #38bdf8; color:#090d16; box-shadow:0 0 10px rgba(56,189,248,0.45); transition:all 0.15s ease; white-space:nowrap;'
               : `${neutralGhostStyle} white-space:nowrap;`;
             const editBtnLabel = isEditOn
               ? `${getSvgIcon('check-circle', 14)} Done Editing`
@@ -3137,13 +3137,13 @@ if (typeof window !== 'undefined') {
 
             const leftHtml = `
               <div style="display:inline-flex; align-items:center; position:relative;">
-                <input type="text" id="class-tests-search-input" placeholder="Search tests..." autocomplete="off" style="height:30px; width:240px; padding:0 10px; font-size:12px; font-weight:600; background:rgba(15,23,42,0.75); border:1px solid rgba(255,255,255,0.18); border-radius:4px; color:#f8fafc; outline:none; box-sizing:border-box;" oninput="(function(q){const rows=document.querySelectorAll('#admin-content-area table tbody tr');const v=q.trim().toLowerCase();rows.forEach(r=>{r.style.display=(!v||r.textContent.toLowerCase().includes(v))?'':'none';});})(this.value)" />
+                <input type="text" id="class-tests-search-input" placeholder="Search tests..." autocomplete="off" style="height:30px; width:240px; padding:0 10px; font-size:12px; font-weight:var(--fw-strong); background:rgba(15,23,42,0.75); border:1px solid rgba(255,255,255,0.18); border-radius:4px; color:#f8fafc; outline:none; box-sizing:border-box;" oninput="(function(q){const rows=document.querySelectorAll('#admin-content-area table tbody tr');const v=q.trim().toLowerCase();rows.forEach(r=>{r.style.display=(!v||r.textContent.toLowerCase().includes(v))?'':'none';});})(this.value)" />
               </div>
             `;
             const centerHtml = `
-              <div class="class-tests-summary-cluster" style="display:inline-flex; align-items:center; gap:10px; font-size:12px; color:var(--admin-text-muted, #94a3b8); font-weight:600;">
+              <div class="class-tests-summary-cluster" style="display:inline-flex; align-items:center; gap:10px; font-size:12px; color:var(--admin-text-muted, #94a3b8); font-weight:var(--fw-strong);">
                 <span>Total Tests: <strong style="color:var(--admin-text-main, #f8fafc);">${classTests.length}</strong></span>
-                ${isEditOn ? '<span class="badge" style="background:rgba(56,189,248,0.18); color:#38bdf8; border:1px solid rgba(56,189,248,0.4); font-size: 12px; font-weight:700;">EDIT MODE</span>' : ''}
+                ${isEditOn ? '<span class="badge" style="background:rgba(56,189,248,0.18); color:#38bdf8; border:1px solid rgba(56,189,248,0.4); font-size: 12px; font-weight:var(--fw-strong);">EDIT MODE</span>' : ''}
               </div>
             `;
             const safeClsId = escapeHtml(classId || cid || '');
@@ -3175,25 +3175,25 @@ if (typeof window !== 'undefined') {
             setBottomInfobar(leftHtml, rightHtml, centerHtml);
           } else if (activeTab === 'test-sessions') {
             const leftHtml = `
-              <div style="display:inline-flex; align-items:center; gap:8px; font-size:12px; color:var(--admin-text-muted, #94a3b8); font-weight:600;">
+              <div style="display:inline-flex; align-items:center; gap:8px; font-size:12px; color:var(--admin-text-muted, #94a3b8); font-weight:var(--fw-strong);">
                 <span>Class Sessions (Attendance &amp; Progressive Exam)</span>
               </div>
             `;
             const rightHtml = `
               <div style="display:inline-flex; align-items:center; gap:8px;">
-                <span class="badge" style="background:rgba(56,189,248,0.12); color:#38bdf8; border:1px solid rgba(56,189,248,0.25); font-size: 12px; font-weight:700;">● SESSIONS READY</span>
+                <span class="badge" style="background:rgba(56,189,248,0.12); color:#38bdf8; border:1px solid rgba(56,189,248,0.25); font-size: 12px; font-weight:var(--fw-strong);">● SESSIONS READY</span>
               </div>
             `;
             setBottomInfobar(leftHtml, rightHtml);
           } else if (activeTab === 'analytics') {
             const leftHtml = `
-              <div style="display:inline-flex; align-items:center; gap:8px; font-size:12px; color:var(--admin-text-muted, #94a3b8); font-weight:600;">
+              <div style="display:inline-flex; align-items:center; gap:8px; font-size:12px; color:var(--admin-text-muted, #94a3b8); font-weight:var(--fw-strong);">
                 <span>Class Vocabulary &amp; Error Analytics</span>
               </div>
             `;
             const rightHtml = `
               <div style="display:inline-flex; align-items:center; gap:8px;">
-                <span class="badge" style="background:rgba(var(--grade-a-rgb),0.15); color:var(--grade-a); border:1px solid rgba(var(--grade-a-rgb),0.3); font-size: 12px; font-weight:700;">● ANALYTICS ACTIVE</span>
+                <span class="badge" style="background:rgba(var(--grade-a-rgb),0.15); color:var(--grade-a); border:1px solid rgba(var(--grade-a-rgb),0.3); font-size: 12px; font-weight:var(--fw-strong);">● ANALYTICS ACTIVE</span>
               </div>
             `;
             setBottomInfobar(leftHtml, rightHtml);
@@ -3338,7 +3338,7 @@ if (typeof window !== 'undefined') {
                       const text = q.question_text || q.question_text_snapshot || '';
                       return `
                         <td class="col-wrap" style="width:200px; min-width:200px; max-width:200px; text-align:left; vertical-align:top; padding:10px; white-space:normal; word-break:normal; overflow-wrap:break-word; line-height:1.4; font-size:12px; color:var(--admin-text-main, #e2e8f0);">
-                          <div style="font-weight:700; color:${accent}; margin-bottom:4px;">[${escapeHtml(stage)}]</div>
+                          <div style="font-weight:var(--fw-strong); color:${accent}; margin-bottom:4px;">[${escapeHtml(stage)}]</div>
                           <div>${escapeHtml(text)}</div>
                         </td>
                       `;
@@ -3353,11 +3353,11 @@ if (typeof window !== 'undefined') {
 
                 return `
                   <tr>
-                    <td class="col-sticky col-sticky-1" style="position:sticky; left:0; z-index:4; width:70px; min-width:70px; max-width:70px; background:var(--admin-bg-card, #0f172a); text-align:center; vertical-align:top; padding:10px; font-weight:800; color:${accent}; white-space:nowrap;">
+                    <td class="col-sticky col-sticky-1" style="position:sticky; left:0; z-index:4; width:70px; min-width:70px; max-width:70px; background:var(--admin-bg-card, #0f172a); text-align:center; vertical-align:top; padding:10px; font-weight:var(--fw-strong); color:${accent}; white-space:nowrap;">
                       ${escapeHtml(tc)}${isExam ? ' · EX' : ''}
                     </td>
                     <td class="col-wrap col-sticky col-sticky-2 super-hdr-divider" style="position:sticky; left:70px; z-index:4; width:220px; min-width:220px; max-width:220px; background:var(--admin-bg-card, #0f172a); text-align:left; vertical-align:top; padding:10px; white-space:normal; word-break:normal; overflow-wrap:break-word; border-right:2px solid var(--admin-border-divider, rgba(255,255,255,0.22));">
-                      <div style="font-weight:700; color:var(--admin-text-main, #f8fafc); line-height:1.35;">${escapeHtml(cleanTopic)}</div>
+                      <div style="font-weight:var(--fw-strong); color:var(--admin-text-main, #f8fafc); line-height:1.35;">${escapeHtml(cleanTopic)}</div>
                       <div style="font-size:12px; color:var(--admin-text-muted, #94a3b8); margin-top:2px;">${escapeHtml(pay.theme || 'Storytelling')}</div>
                       ${vocab.length > 0 ? `<div style="font-size:12px; color:var(--cyan-adaptive, #38bdf8); margin-top:6px; line-height:1.4; word-break:normal;">${vocab.map(v => escapeHtml(v)).join(' · ')}</div>` : ''}
                     </td>
@@ -3393,7 +3393,7 @@ if (typeof window !== 'undefined') {
                   <div style="display:flex; align-items:center; gap:6px; flex-wrap:nowrap;">
                     ${weekButtons.map(w => `
                       <button type="button" onclick="window._storyQbWeekFilter='${w.code}'; window.renderClassHub(document.getElementById('admin-content-area'));"
-                        style="height:30px; padding:0 10px; border-radius:4px; font-size:12px; font-weight:700; cursor:pointer; white-space:nowrap; border:1px solid ${activeWeek === w.code ? 'var(--grade-d, #FF8C00)' : 'rgba(255,255,255,0.14)'}; background:${activeWeek === w.code ? 'rgba(255,140,0,0.18)' : 'transparent'}; color:${activeWeek === w.code ? 'var(--grade-d, #FF8C00)' : 'var(--admin-text-muted, #cbd5e1)'};">
+                        style="height:30px; padding:0 10px; border-radius:4px; font-size:12px; font-weight:var(--fw-strong); cursor:pointer; white-space:nowrap; border:1px solid ${activeWeek === w.code ? 'var(--grade-d, #FF8C00)' : 'rgba(255,255,255,0.14)'}; background:${activeWeek === w.code ? 'rgba(255,140,0,0.18)' : 'transparent'}; color:${activeWeek === w.code ? 'var(--grade-d, #FF8C00)' : 'var(--admin-text-muted, #cbd5e1)'};">
                         ${escapeHtml(w.label)}
                       </button>
                     `).join('')}
@@ -3407,9 +3407,9 @@ if (typeof window !== 'undefined') {
                 const totalQs = filtered.reduce((acc, t) => acc + (Array.isArray(t.payload?.questions) ? t.payload.questions.length : 0), 0);
                 const rightHtml = `
                   <div style="display:flex; align-items:center; gap:10px;">
-                    <span style="font-size:12px; font-weight:700; color:var(--admin-text-muted, #94a3b8);">${filtered.length} Topics &bull; ${totalQs} Questions</span>
+                    <span style="font-size:12px; font-weight:var(--fw-strong); color:var(--admin-text-muted, #94a3b8);">${filtered.length} Topics &bull; ${totalQs} Questions</span>
                     <button type="button" onclick="window._refreshStoryQb && window._refreshStoryQb()"
-                      style="height:30px; padding:0 10px; border-radius:4px; font-size:12px; font-weight:700; cursor:pointer; white-space:nowrap; border:1px solid rgba(56,189,248,0.4); background:rgba(56,189,248,0.14); color:var(--primary-tactical, #38bdf8);">
+                      style="height:30px; padding:0 10px; border-radius:4px; font-size:12px; font-weight:var(--fw-strong); cursor:pointer; white-space:nowrap; border:1px solid rgba(56,189,248,0.4); background:rgba(56,189,248,0.14); color:var(--primary-tactical, #38bdf8);">
                       Sync Questions
                     </button>
                   </div>
@@ -3472,15 +3472,15 @@ if (typeof window !== 'undefined') {
                 const st = String(row.status || 'draft').toLowerCase();
                 const isPub = st === 'published';
                 return isEditOn
-                  ? `<select class="form-control form-control-sm input-test-status-select" data-test-id="${row.id}" data-test-title="${escapeHtml(row.title || 'Test')}" data-original-status="${st}" style="height:20px !important; font-size:12px; font-weight:700; background:var(--admin-surface-subtle, #0d1424); border:1px solid rgba(56,189,248,0.4); border-radius:4px; color:${isPub ? 'var(--grade-a)' : '#94a3b8'}; padding:0 6px;">
+                  ? `<select class="form-control form-control-sm input-test-status-select" data-test-id="${row.id}" data-test-title="${escapeHtml(row.title || 'Test')}" data-original-status="${st}" style="height:20px !important; font-size:12px; font-weight:var(--fw-strong); background:var(--admin-surface-subtle, #0d1424); border:1px solid rgba(56,189,248,0.4); border-radius:4px; color:${isPub ? 'var(--grade-a)' : '#94a3b8'}; padding:0 6px;">
                       <option value="published" ${isPub ? 'selected' : ''}>Published</option>
                       <option value="draft" ${!isPub ? 'selected' : ''}>Draft</option>
                     </select>`
-                  : `<span style="font-size:12px; font-weight:700; color:${isPub ? 'var(--grade-a)' : '#94a3b8'};">${isPub ? 'Published' : 'Draft'}</span>`;
+                  : `<span style="font-size:12px; font-weight:var(--fw-strong); color:${isPub ? 'var(--grade-a)' : '#94a3b8'};">${isPub ? 'Published' : 'Draft'}</span>`;
               };
 
               const renderTitleCell = (row) => isEditOn
-                ? `<input type="text" class="form-control form-control-sm input-test-title" data-test-id="${row.id}" data-original-val="${escapeHtml(row.title || '')}" value="${escapeHtml(row.title || '')}" style="height:20px !important; font-size:12px; font-weight:600; width:100%; min-width:220px; background:var(--admin-surface-subtle, #0d1424); border:1px solid rgba(56,189,248,0.4); border-radius:4px; color:var(--admin-text-main, #f8fafc); padding:0 6px; box-sizing:border-box;" />`
+                ? `<input type="text" class="form-control form-control-sm input-test-title" data-test-id="${row.id}" data-original-val="${escapeHtml(row.title || '')}" value="${escapeHtml(row.title || '')}" style="height:20px !important; font-size:12px; font-weight:var(--fw-strong); width:100%; min-width:220px; background:var(--admin-surface-subtle, #0d1424); border:1px solid rgba(56,189,248,0.4); border-radius:4px; color:var(--admin-text-main, #f8fafc); padding:0 6px; box-sizing:border-box;" />`
                 : `<span class="fw-600" style="color:var(--clr-text-1); font-size:12px; white-space:nowrap;" title="${escapeHtml(row.title)}">${escapeHtml(row.title)}</span>`;
 
               const descRows = testsGridData.filter(r => String(r.answerType || '').toLowerCase() === 'description');
@@ -3519,14 +3519,14 @@ if (typeof window !== 'undefined') {
                         return `
                           <tr style="height:40px;">
                             <td style="text-align:center; font-size:12px;">${escapeHtml(row.level || '1st')}</td>
-                            <td style="text-align:center; font-size:12px; color:var(--exam-color, #ff2d87); font-weight:600;">Exam</td>
+                            <td style="text-align:center; font-size:12px; color:var(--exam-color, #ff2d87); font-weight:var(--fw-strong);">Exam</td>
                             <td style="text-align:left; font-size:12px; border-right:2px solid rgba(255,255,255,0.22) !important;">${renderTitleCell(row)}</td>
-                            <td style="text-align:center; font-size:12px; color:#38bdf8; font-weight:700;">Description (Point &amp; Speak + Camera)</td>
+                            <td style="text-align:center; font-size:12px; color:#38bdf8; font-weight:var(--fw-strong);">Description (Point &amp; Speak + Camera)</td>
                             <td style="text-align:center; font-size:12px;">${qTotal} Sentences (5× THIS, THAT, THESE, THOSE)</td>
                             <td style="text-align:center; font-size:12px;">Take Photo → Unlock Mic → Speech + OSASCOMP</td>
                             <td style="text-align:center; font-size:12px; border-right:2px solid rgba(255,255,255,0.22) !important;">${escapeHtml(durLabel)}</td>
-                            <td style="text-align:center; font-size:12px; color:var(--grade-c, #ffff00); font-weight:700;">${passRate}%</td>
-                            <td style="text-align:center; font-size:12px; color:#38bdf8; font-weight:700;">${Math.round((passRate / 100) * qTotal)} PTS</td>
+                            <td style="text-align:center; font-size:12px; color:var(--grade-c, #ffff00); font-weight:var(--fw-strong);">${passRate}%</td>
+                            <td style="text-align:center; font-size:12px; color:#38bdf8; font-weight:var(--fw-strong);">${Math.round((passRate / 100) * qTotal)} PTS</td>
                             <td style="text-align:center; font-size:12px;">${escapeHtml(row.questionOrder || 'Random')}</td>
                             <td style="text-align:center; font-size:12px;">${escapeHtml(row.shellCode || 'EXAM')}</td>
                             <td style="text-align:center; font-size:12px;">${renderStatusCell(row)}</td>
@@ -3575,15 +3575,15 @@ if (typeof window !== 'undefined') {
                         return `
                           <tr style="height:40px;">
                             <td style="text-align:center; font-size:12px;">${escapeHtml(row.level || '1st')}</td>
-                            <td style="text-align:center; font-size:12px; color:var(--exam-color, #ff2d87); font-weight:600;">Exam</td>
+                            <td style="text-align:center; font-size:12px; color:var(--exam-color, #ff2d87); font-weight:var(--fw-strong);">Exam</td>
                             <td style="text-align:left; font-size:12px; border-right:2px solid rgba(255,255,255,0.22) !important;">${renderTitleCell(row)}</td>
-                            <td style="text-align:center; font-size:12px; color:#95ff00; font-weight:700;">Selection (4-Option MCQ)</td>
+                            <td style="text-align:center; font-size:12px; color:#95ff00; font-weight:var(--fw-strong);">Selection (4-Option MCQ)</td>
                             <td style="text-align:center; font-size:12px; color:#38bdf8;">3 Live Qs • ${warmSec}s/Q</td>
                             <td style="text-align:center; font-size:12px; color:#95ff00;">${qTotal} Topic Qs • ${coreSec}s/Q (Auto-Next)</td>
                             <td style="text-align:center; font-size:12px; color:#a855f7; border-right:2px solid rgba(255,255,255,0.22) !important;">2 Bonus Qs • ${bonusSec}s/Q</td>
                             <td style="text-align:center; font-size:12px;">${escapeHtml(durLabel)}</td>
-                            <td style="text-align:center; font-size:12px; color:var(--grade-c, #ffff00); font-weight:700;">${passRate}%</td>
-                            <td style="text-align:center; font-size:12px; color:#38bdf8; font-weight:700;">${Math.round((passRate / 100) * qTotal)} PTS</td>
+                            <td style="text-align:center; font-size:12px; color:var(--grade-c, #ffff00); font-weight:var(--fw-strong);">${passRate}%</td>
+                            <td style="text-align:center; font-size:12px; color:#38bdf8; font-weight:var(--fw-strong);">${Math.round((passRate / 100) * qTotal)} PTS</td>
                             <td style="text-align:center; font-size:12px;">${escapeHtml(row.questionOrder || 'Random')}</td>
                             <td style="text-align:center; font-size:12px;">${escapeHtml(row.shellCode || 'EXAM')}</td>
                             <td style="text-align:center; font-size:12px;">${renderStatusCell(row)}</td>
@@ -3680,7 +3680,7 @@ if (typeof window !== 'undefined') {
                 sortable: true,
                 width: '60px',
                 align: 'center',
-                render: (val, row) => `<span style="font-size:12px; color:var(--clr-text-2); font-weight:500; white-space:nowrap;">${escapeHtml(row.level || '—')}</span>`
+                render: (val, row) => `<span style="font-size:12px; color:var(--clr-text-2); font-weight:var(--fw-body); white-space:nowrap;">${escapeHtml(row.level || '—')}</span>`
               },
               {
                 key: 'TestCategory',
@@ -3703,7 +3703,7 @@ if (typeof window !== 'undefined') {
                     PRETEST: '#a855f7'
                   };
                   const color = colorMap[formInfo.form] || 'var(--task-color, #95ff00)';
-                  return `<span style="font-size:12px; color:${color}; font-weight:600; white-space:nowrap;">${formInfo.label}</span>`;
+                  return `<span style="font-size:12px; color:${color}; font-weight:var(--fw-strong); white-space:nowrap;">${formInfo.label}</span>`;
                 }
               },
               {
@@ -3718,7 +3718,7 @@ if (typeof window !== 'undefined') {
                     : String(row.title || '');
                   const isEditOn = document.body.classList.contains('global-edit-mode-on') || (typeof window.isGlobalEditModeActive === 'function' && window.isGlobalEditModeActive());
                   if (isEditOn) {
-                    return `<input type="text" class="form-control form-control-sm input-test-title" data-test-id="${row.id}" data-original-val="${escapeHtml(row.title || '')}" value="${escapeHtml(row.title || '')}" style="height:20px !important; font-size:12px; font-weight:600; width:100%; min-width:240px; background:var(--admin-surface-subtle, #0d1424); border:1px solid rgba(56,189,248,0.4); border-radius:4px; color:var(--admin-text-main, #f8fafc); padding:0 6px; box-sizing:border-box;" />`;
+                    return `<input type="text" class="form-control form-control-sm input-test-title" data-test-id="${row.id}" data-original-val="${escapeHtml(row.title || '')}" value="${escapeHtml(row.title || '')}" style="height:20px !important; font-size:12px; font-weight:var(--fw-strong); width:100%; min-width:240px; background:var(--admin-surface-subtle, #0d1424); border:1px solid rgba(56,189,248,0.4); border-radius:4px; color:var(--admin-text-main, #f8fafc); padding:0 6px; box-sizing:border-box;" />`;
                   }
                   return `<div class="fw-600" style="color:var(--clr-text-1); font-size:12px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:240px;" title="${escapeHtml(dispTitle)}">${escapeHtml(dispTitle)}</div>`;
                 }
@@ -3731,7 +3731,7 @@ if (typeof window !== 'undefined') {
                 align: 'center',
                 render: (val, row) => {
                   const mod = String(row.answerType || 'Selection');
-                  return `<span style="font-size:12px; color:#38bdf8; font-weight:700; white-space:nowrap;">${escapeHtml(mod)}</span>`;
+                  return `<span style="font-size:12px; color:#38bdf8; font-weight:var(--fw-strong); white-space:nowrap;">${escapeHtml(mod)}</span>`;
                 }
               }] : []),
               ...(isVocabClassTable ? [{
@@ -3745,10 +3745,10 @@ if (typeof window !== 'undefined') {
                 render: (val, row) => {
                   const isExam = String(row.TestCategory || '').toLowerCase().includes('exam');
                   if (isExam) {
-                    return `<span style="font-size:12px; font-weight:700; color:var(--clr-text-3, #94a3b8); font-variant-numeric:tabular-nums;" title="Milestone Exam (1x Final)">1x</span>`;
+                    return `<span style="font-size:12px; font-weight:var(--fw-strong); color:var(--clr-text-3, #94a3b8); font-variant-numeric:tabular-nums;" title="Milestone Exam (1x Final)">1x</span>`;
                   }
                   const rCount = row.repetitions || 3;
-                  return `<span style="font-size:12px; font-weight:700; color:var(--clr-text-1, #f8fafc); font-variant-numeric:tabular-nums;" title="${rCount}x Repetitions Target">${rCount}x</span>`;
+                  return `<span style="font-size:12px; font-weight:var(--fw-strong); color:var(--clr-text-1, #f8fafc); font-variant-numeric:tabular-nums;" title="${rCount}x Repetitions Target">${rCount}x</span>`;
                 }
               }] : []),
               ...(!isVocabClassTable ? [
@@ -3764,11 +3764,11 @@ if (typeof window !== 'undefined') {
                   const isEditOn = document.body.classList.contains('global-edit-mode-on') || (typeof window.isGlobalEditModeActive === 'function' && window.isGlobalEditModeActive());
                   if (isEditOn) {
                     return `<div style="display:inline-flex; align-items:center; gap:3px;">
-                      <input type="number" min="1" max="100" class="form-control form-control-sm input-test-pass-score" data-test-id="${row.id}" data-original-val="${currentMin}" value="${currentMin}" style="width:46px; height:20px !important; text-align:center; font-weight:700; color:${passColor}; background:var(--admin-surface-subtle, #0d1424); border:1px solid rgba(56,189,248,0.4); border-radius:4px; font-size:12px; padding:0 4px;" />
-                      <span style="font-size:12px; color:var(--admin-text-muted, #94a3b8); font-weight:700;">%</span>
+                      <input type="number" min="1" max="100" class="form-control form-control-sm input-test-pass-score" data-test-id="${row.id}" data-original-val="${currentMin}" value="${currentMin}" style="width:46px; height:20px !important; text-align:center; font-weight:var(--fw-strong); color:${passColor}; background:var(--admin-surface-subtle, #0d1424); border:1px solid rgba(56,189,248,0.4); border-radius:4px; font-size:12px; padding:0 4px;" />
+                      <span style="font-size:12px; color:var(--admin-text-muted, #94a3b8); font-weight:var(--fw-strong);">%</span>
                     </div>`;
                   }
-                  return `<span style="font-size:12px; font-weight:600; font-variant-numeric:tabular-nums; color:${passColor};" title="Passing Score: ${currentMin}%">${currentMin}%</span>`;
+                  return `<span style="font-size:12px; font-weight:var(--fw-strong); font-variant-numeric:tabular-nums; color:${passColor};" title="Passing Score: ${currentMin}%">${currentMin}%</span>`;
                 }
               },
               {
@@ -3782,7 +3782,7 @@ if (typeof window !== 'undefined') {
                   const pay = row._raw?.payload || {};
                   const explicitPts = pay.min_points != null ? Number(pay.min_points) : null;
                   const minPts = explicitPts != null ? explicitPts : passPct;
-                  return `<span style="font-size:12px; font-weight:600; font-variant-numeric:tabular-nums; color:#38bdf8;" title="Minimum Points: ${minPts} / 100 PTS (${passPct}%)">${minPts} PTS</span>`;
+                  return `<span style="font-size:12px; font-weight:var(--fw-strong); font-variant-numeric:tabular-nums; color:#38bdf8;" title="Minimum Points: ${minPts} / 100 PTS (${passPct}%)">${minPts} PTS</span>`;
                 }
               }
               ] : []),
@@ -3796,13 +3796,13 @@ if (typeof window !== 'undefined') {
                   const isEditOn = document.body.classList.contains('global-edit-mode-on') || (typeof window.isGlobalEditModeActive === 'function' && window.isGlobalEditModeActive());
                   const isRand = String(row.questionOrder || '').toLowerCase().includes('rand');
                   if (isEditOn) {
-                    return `<select class="form-control form-control-sm select-test-order" data-test-id="${row.id}" style="height:20px !important; font-size:12px; font-weight:600; width:100%; background:var(--admin-surface-subtle, #0d1424); border:1px solid rgba(56,189,248,0.4); border-radius:4px; color:${isRand ? '#38bdf8' : '#94a3b8'}; padding:0 4px; box-sizing:border-box;">
+                    return `<select class="form-control form-control-sm select-test-order" data-test-id="${row.id}" style="height:20px !important; font-size:12px; font-weight:var(--fw-strong); width:100%; background:var(--admin-surface-subtle, #0d1424); border:1px solid rgba(56,189,248,0.4); border-radius:4px; color:${isRand ? '#38bdf8' : '#94a3b8'}; padding:0 4px; box-sizing:border-box;">
                       <option value="random" ${isRand ? 'selected' : ''}>Random</option>
                       <option value="sequential" ${!isRand ? 'selected' : ''}>Sequential</option>
                     </select>`;
                   }
                   const accessLabel = isRand ? 'Random' : 'Sequential';
-                  return `<span style="font-size:12px; color:var(--clr-text-2); white-space:nowrap; font-weight:500;">${accessLabel}</span>`;
+                  return `<span style="font-size:12px; color:var(--clr-text-2); white-space:nowrap; font-weight:var(--fw-body);">${accessLabel}</span>`;
                 }
               },
               {
@@ -3891,7 +3891,7 @@ if (typeof window !== 'undefined') {
                   align: 'center',
                   render: (val, row) => {
                     const currentMin = row.minScore || 60;
-                    return `<span style="font-size:12px; font-weight:600; font-variant-numeric:tabular-nums; color:var(--grade-c, #ffff00);" title="Words Passing Score: ${currentMin}%">${currentMin}%</span>`;
+                    return `<span style="font-size:12px; font-weight:var(--fw-strong); font-variant-numeric:tabular-nums; color:var(--grade-c, #ffff00);" title="Words Passing Score: ${currentMin}%">${currentMin}%</span>`;
                   }
                 },
                 {
@@ -3905,7 +3905,7 @@ if (typeof window !== 'undefined') {
                     const wCount = Number(row.wordsCount || 0);
                     if (wCount <= 0) return `<span style="font-size:12px; color:var(--clr-text-3, #64748b);">—</span>`;
                     const minPts = Math.round((passPct / 100) * wCount);
-                    return `<span style="font-size:12px; font-weight:600; font-variant-numeric:tabular-nums; color:#38bdf8;" title="Words Min Points: ${minPts} / ${wCount} PTS (${passPct}%)">${minPts}</span>`;
+                    return `<span style="font-size:12px; font-weight:var(--fw-strong); font-variant-numeric:tabular-nums; color:#38bdf8;" title="Words Min Points: ${minPts} / ${wCount} PTS (${passPct}%)">${minPts}</span>`;
                   }
                 },
                 ...(hasPhrasesInClass ? [
@@ -3972,7 +3972,7 @@ if (typeof window !== 'undefined') {
                   align: 'center',
                   render: (val, row) => {
                     const currentMin = row.minScore || 60;
-                    return `<span style="font-size:12px; font-weight:600; font-variant-numeric:tabular-nums; color:var(--grade-c, #ffff00);" title="Phrases Passing Score: ${currentMin}%">${currentMin}%</span>`;
+                    return `<span style="font-size:12px; font-weight:var(--fw-strong); font-variant-numeric:tabular-nums; color:var(--grade-c, #ffff00);" title="Phrases Passing Score: ${currentMin}%">${currentMin}%</span>`;
                   }
                 },
                 {
@@ -3986,7 +3986,7 @@ if (typeof window !== 'undefined') {
                     const pCount = Number(row.phrasesCount || 0);
                     if (pCount <= 0) return `<span style="font-size:12px; color:var(--clr-text-3, #64748b);">—</span>`;
                     const minPts = Math.round((passPct / 100) * pCount);
-                    return `<span style="font-size:12px; font-weight:600; font-variant-numeric:tabular-nums; color:#c084fc;" title="Phrases Min Points: ${minPts} / ${pCount} PTS (${passPct}%)">${minPts}</span>`;
+                    return `<span style="font-size:12px; font-weight:var(--fw-strong); font-variant-numeric:tabular-nums; color:#c084fc;" title="Phrases Min Points: ${minPts} / ${pCount} PTS (${passPct}%)">${minPts}</span>`;
                   }
                 }
                 ] : []),
@@ -4045,7 +4045,7 @@ if (typeof window !== 'undefined') {
                 render: (val, row) => {
                   const p = String(row.remPass || '—');
                   if (p === '—') return `<span style="font-size:12px; color:var(--clr-text-3, #64748b);">—</span>`;
-                  return `<span style="font-size:12px; font-weight:600; color:var(--grade-c, #ffff00); white-space:nowrap; font-variant-numeric:tabular-nums;" title="Remedial Passing Score (-20% penalty)">${escapeHtml(p)}</span>`;
+                  return `<span style="font-size:12px; font-weight:var(--fw-strong); color:var(--grade-c, #ffff00); white-space:nowrap; font-variant-numeric:tabular-nums;" title="Remedial Passing Score (-20% penalty)">${escapeHtml(p)}</span>`;
                 }
               },
               {
@@ -4062,7 +4062,7 @@ if (typeof window !== 'undefined') {
                   const qTotal = topicCount !== undefined && topicCount !== null ? Number(topicCount) : (Number(row.qCount) || 0);
                   if (qTotal <= 0) return `<span style="font-size:12px; color:var(--clr-text-3, #64748b);">—</span>`;
                   const minPts = Math.round((pct / 100) * qTotal);
-                  return `<span style="font-size:12px; font-weight:600; color:#38bdf8; white-space:nowrap; font-variant-numeric:tabular-nums;" title="Remedial Min Points: ${minPts} / ${qTotal} PTS (${pct}%)">${minPts}</span>`;
+                  return `<span style="font-size:12px; font-weight:var(--fw-strong); color:#38bdf8; white-space:nowrap; font-variant-numeric:tabular-nums;" title="Remedial Min Points: ${minPts} / ${qTotal} PTS (${pct}%)">${minPts}</span>`;
                 }
               }
               ] : []),
@@ -4077,9 +4077,9 @@ if (typeof window !== 'undefined') {
                     const dispCode = isDrill(row._raw || row)
                       ? String(row.shellCode).replace(/-TASK$/i, '-DRILL').replace(/-TASK-/gi, '-DRILL-')
                       : String(row.shellCode);
-                    return `<span style="font-size:12px; color:var(--clr-text-2, #cbd5e1); font-family: var(--font-body, 'Inter', sans-serif); font-weight:500; white-space:nowrap;" title="${escapeHtml(dispCode)}">${escapeHtml(dispCode)}</span>`;
+                    return `<span style="font-size:12px; color:var(--clr-text-2, #cbd5e1); font-family: var(--font-body, 'Inter', sans-serif); font-weight:var(--fw-body); white-space:nowrap;" title="${escapeHtml(dispCode)}">${escapeHtml(dispCode)}</span>`;
                   }
-                  return `<span style="font-size:12px; color:var(--clr-text-3, #94a3b8); font-weight:500; white-space:nowrap;">${row.order || '—'}</span>`;
+                  return `<span style="font-size:12px; color:var(--clr-text-3, #94a3b8); font-weight:var(--fw-body); white-space:nowrap;">${row.order || '—'}</span>`;
                 }
               },
               {
@@ -4090,11 +4090,11 @@ if (typeof window !== 'undefined') {
                 align: 'center',
                 render: (val, row) => {
                   const rawPrereq = row.prereq || '';
-                  if (!rawPrereq) return '<span class="text-muted" style="font-size:12px; font-weight:500;">—</span>';
+                  if (!rawPrereq) return '<span class="text-muted" style="font-size:12px; font-weight:var(--fw-body);">—</span>';
                   const prereqDisplay = isVocabClassTable
                     ? String(rawPrereq).replace(/-TASK$/i, '-DRILL').replace(/-TASK-/gi, '-DRILL-')
                     : String(rawPrereq);
-                  return `<span style="font-size:12px; color:var(--clr-text-2, #cbd5e1); font-family: var(--font-body, 'Inter', sans-serif); font-weight:500; white-space:nowrap;" title="${escapeHtml(prereqDisplay)}">${escapeHtml(prereqDisplay)}</span>`;
+                  return `<span style="font-size:12px; color:var(--clr-text-2, #cbd5e1); font-family: var(--font-body, 'Inter', sans-serif); font-weight:var(--fw-body); white-space:nowrap;" title="${escapeHtml(prereqDisplay)}">${escapeHtml(prereqDisplay)}</span>`;
                 }
               },
               {
@@ -4110,14 +4110,14 @@ if (typeof window !== 'undefined') {
                   const isPub = st === 'published';
                   const isEditOn = document.body.classList.contains('global-edit-mode-on') || (typeof window.isGlobalEditModeActive === 'function' && window.isGlobalEditModeActive());
                   if (isEditOn) {
-                    return `<select class="form-control form-control-sm input-test-status-select" data-test-id="${row.id}" data-test-title="${escapeHtml(row.title || 'Test')}" data-original-status="${st}" style="height:20px !important; font-size:12px; font-weight:700; background:var(--admin-surface-subtle, #0d1424); border:1px solid rgba(56,189,248,0.4); border-radius:4px; color:${isPub ? 'var(--grade-a)' : '#94a3b8'}; padding:0 4px; width:100%; box-sizing:border-box;">
+                    return `<select class="form-control form-control-sm input-test-status-select" data-test-id="${row.id}" data-test-title="${escapeHtml(row.title || 'Test')}" data-original-status="${st}" style="height:20px !important; font-size:12px; font-weight:var(--fw-strong); background:var(--admin-surface-subtle, #0d1424); border:1px solid rgba(56,189,248,0.4); border-radius:4px; color:${isPub ? 'var(--grade-a)' : '#94a3b8'}; padding:0 4px; width:100%; box-sizing:border-box;">
                       <option value="published" ${isPub ? 'selected' : ''} style="color:var(--grade-a); background:#0f172a;">Published</option>
                       <option value="draft" ${!isPub ? 'selected' : ''} style="color:#94a3b8; background:#0f172a;">Draft</option>
-                      <option value="delete" style="color:var(--grade-e, #ff0000); background:#0f172a; font-weight:800;">Delete</option>
+                      <option value="delete" style="color:var(--grade-e, #ff0000); background:#0f172a; font-weight:var(--fw-strong);">Delete</option>
                     </select>`;
                   }
                   const displayStatus = st.charAt(0).toUpperCase() + st.slice(1);
-                  return `<span style="font-size:12px; font-weight:500; color:${isPub ? 'var(--grade-a)' : '#94a3b8'};">${escapeHtml(displayStatus)}</span>`;
+                  return `<span style="font-size:12px; font-weight:var(--fw-body); color:${isPub ? 'var(--grade-a)' : '#94a3b8'};">${escapeHtml(displayStatus)}</span>`;
                 }
               }
             ]
@@ -4965,14 +4965,14 @@ if (typeof window !== 'undefined') {
                   border-bottom: 1.5px solid rgba(56, 189, 248, 0.4) !important; flex-shrink: 0 !important;
                 ">
                   <h3 style="
-                    margin: 0 !important; font-size: 16px !important; font-weight: 800 !important;
+                    margin: 0 !important; font-size: 16px !important; font-weight:var(--fw-strong) !important;
                     font-family: var(--fm-font-display, 'Inter', sans-serif) !important;
                     color: #FFFFFF !important; text-transform: uppercase !important; letter-spacing: 0.05em !important;
                   ">SAVE EDIT CHANGES</h3>
                 </div>
 
                 <!-- Body (10px–20px standard padding & Level 2.5 typography) -->
-                <div style="padding: 20px 20px; font-size: 14px; font-weight: 500; font-family: 'Inter', sans-serif; color: var(--admin-text-main, #cbd5e1); line-height: 1.5; text-align: center;">
+                <div style="padding: 20px 20px; font-size: 14px; font-weight:var(--fw-body); font-family: 'Inter', sans-serif; color: var(--admin-text-main, #cbd5e1); line-height: 1.5; text-align: center;">
                   Do you want to save all modified scores and task repetitions to the database, or discard the changes?
                 </div>
 
@@ -4987,7 +4987,7 @@ if (typeof window !== 'undefined') {
                   <!-- Universal Left-Anchored CLOSE Button Standard (Zero 'Cancel' Invariant § 1.5.4) -->
                   <button type="button" id="btn-manual-prompt-cancel" class="btn btn-secondary" style="
                     height: 40px !important; min-height: 40px !important; max-height: 40px !important;
-                    padding: 0 20px !important; font-size: 14px !important; font-weight: 800 !important;
+                    padding: 0 20px !important; font-size: 14px !important; font-weight:var(--fw-strong) !important;
                     font-family: var(--fm-font-display, 'Inter', sans-serif) !important;
                     border: 1px solid rgba(255, 255, 255, 0.2) !important; background: transparent !important;
                     color: var(--admin-text-muted, #94a3b8) !important; cursor: pointer !important; border-radius: 6px !important;
@@ -4999,7 +4999,7 @@ if (typeof window !== 'undefined') {
                   <!-- Primary Action: SAVE CHANGES (Tactical Blue, 40px, Glow) -->
                   <button type="button" id="btn-manual-prompt-save" class="btn btn-tactical" style="
                     height: 40px !important; min-height: 40px !important; max-height: 40px !important;
-                    padding: 0 20px !important; font-size: 14px !important; font-weight: 800 !important;
+                    padding: 0 20px !important; font-size: 14px !important; font-weight:var(--fw-strong) !important;
                     font-family: var(--fm-font-display, 'Inter', sans-serif) !important;
                     display: inline-flex !important; align-items: center !important; justify-content: center !important;
                     gap: 8px !important; border-radius: 6px !important; background: #38bdf8 !important;
@@ -5665,7 +5665,7 @@ if (typeof window !== 'undefined') {
                                    oninput="window.onMatrixExamPtsChange('${row.id}', '${task.id}', 100, this.value)"
                                    onkeydown="if(event.key==='Enter'){this.blur();}"
                                    onclick="event.stopPropagation();"
-                                   style="width:100%; height:100%; background:transparent; border:none; outline:none; color:#38bdf8; font-weight:700; font-size:12px; text-align:center; border-radius:0; padding:0 2px;">
+                                   style="width:100%; height:100%; background:transparent; border:none; outline:none; color:#38bdf8; font-weight:var(--fw-strong); font-size:12px; text-align:center; border-radius:0; padding:0 2px;">
                           </div>
                         `;
                       }
@@ -5673,11 +5673,11 @@ if (typeof window !== 'undefined') {
                         const pct = Number(scaledPct || 0);
                         const pts = (att.score != null && Number(attTq) > 5) ? Math.round(Number(att.score)) : pct;
                         const color = typeof getGradeColorByScore === 'function' ? getGradeColorByScore(pct, { passThreshold: 40 }) : '#ffffff';
-                        return `<span style="color:${color}; font-weight:700; font-size:12px; font-variant-numeric:tabular-nums; cursor:pointer;" onclick="event.stopPropagation(); window.switchClassAttendanceTheme('${tc}');" ondblclick="event.stopPropagation(); if(typeof window.toggleAttendanceManualEditMode==='function') window.toggleAttendanceManualEditMode(true);" title="${escapeHtml(topCode)} (${escapeHtml(topName)}): ${pts} PTS (${pct}%) · Click to open Theme ${tc}, double-click to edit">${pts}</span>`;
+                        return `<span style="color:${color}; font-weight:var(--fw-strong); font-size:12px; font-variant-numeric:tabular-nums; cursor:pointer;" onclick="event.stopPropagation(); window.switchClassAttendanceTheme('${tc}');" ondblclick="event.stopPropagation(); if(typeof window.toggleAttendanceManualEditMode==='function') window.toggleAttendanceManualEditMode(true);" title="${escapeHtml(topCode)} (${escapeHtml(topName)}): ${pts} PTS (${pct}%) · Click to open Theme ${tc}, double-click to edit">${pts}</span>`;
                       }
                       const isPeerTaskReached = batchReachedTaskIdsMap.get(row._batchKey)?.has(task.id);
                       if (isPeerTaskReached) {
-                        return `<span style="color:var(--grade-e, #ff0000); font-weight:700; font-size:12px; font-variant-numeric:tabular-nums; cursor:pointer;" onclick="event.stopPropagation(); window.switchClassAttendanceTheme('${tc}');" ondblclick="event.stopPropagation(); if(typeof window.toggleAttendanceManualEditMode==='function') window.toggleAttendanceManualEditMode(true);" title="${escapeHtml(topCode)} (${escapeHtml(topName)}): Not submitted yet (Class-Peer Baseline 0) · Click to open Theme ${tc}, double-click to edit">0</span>`;
+                        return `<span style="color:var(--grade-e, #ff0000); font-weight:var(--fw-strong); font-size:12px; font-variant-numeric:tabular-nums; cursor:pointer;" onclick="event.stopPropagation(); window.switchClassAttendanceTheme('${tc}');" ondblclick="event.stopPropagation(); if(typeof window.toggleAttendanceManualEditMode==='function') window.toggleAttendanceManualEditMode(true);" title="${escapeHtml(topCode)} (${escapeHtml(topName)}): Not submitted yet (Class-Peer Baseline 0) · Click to open Theme ${tc}, double-click to edit">0</span>`;
                       }
                       return `<span style="color:#64748b; font-size:12px; cursor:pointer;" onclick="event.stopPropagation(); window.switchClassAttendanceTheme('${tc}');" ondblclick="event.stopPropagation(); if(typeof window.toggleAttendanceManualEditMode==='function') window.toggleAttendanceManualEditMode(true);" title="Click to open Theme ${tc}, double-click to edit">—</span>`;
                     }
@@ -5711,7 +5711,7 @@ if (typeof window !== 'undefined') {
                         const att = row.asmScores?.[task.id];
                         if (!att || (att.score == null && att.percentage == null)) {
                           if (batchReachedTaskIdsMap.get(row._batchKey)?.has(task.id)) {
-                            return `<span style="color:var(--grade-e, #ff0000); font-weight:700; font-size:12px; font-variant-numeric:tabular-nums;" title="${topCode} ${cr.full}: Not submitted yet (Class-Peer Baseline 0)">0</span>`;
+                            return `<span style="color:var(--grade-e, #ff0000); font-weight:var(--fw-strong); font-size:12px; font-variant-numeric:tabular-nums;" title="${topCode} ${cr.full}: Not submitted yet (Class-Peer Baseline 0)">0</span>`;
                           }
                           return `<span style="color:#64748b; font-size:12px;">—</span>`;
                         }
@@ -5725,14 +5725,14 @@ if (typeof window !== 'undefined') {
                           ?? (cr.key === 'pronunciation' ? (rubricObj.fluency_pronunciation ?? rubricObj.fluency) : null);
                         if (rubricVal == null) {
                           if (batchReachedTaskIdsMap.get(row._batchKey)?.has(task.id)) {
-                            return `<span style="color:var(--grade-e, #ff0000); font-weight:700; font-size:12px; font-variant-numeric:tabular-nums;" title="${topCode} ${cr.full}: Not evaluated yet (Class-Peer Baseline 0)">0</span>`;
+                            return `<span style="color:var(--grade-e, #ff0000); font-weight:var(--fw-strong); font-size:12px; font-variant-numeric:tabular-nums;" title="${topCode} ${cr.full}: Not evaluated yet (Class-Peer Baseline 0)">0</span>`;
                           }
                           return `<span style="color:#64748b; font-size:12px;">—</span>`;
                         }
                         const pct = Number(rubricVal) <= 5 ? Math.round((Number(rubricVal) / 5) * 100) : Math.round(Number(rubricVal));
                         const pts = Math.round(pct / 4);
                         const color = typeof getGradeColorByScore === 'function' ? getGradeColorByScore(pct, { passThreshold: 40 }) : '#ffffff';
-                        return `<span style="color:${color}; font-weight:700; font-size:12px; font-variant-numeric:tabular-nums; cursor:pointer;" onclick="event.stopPropagation(); if(typeof window.showStudentTopicAttemptsModal==='function') window.showStudentTopicAttemptsModal('${row.id}', '${escapeHtml(row.displayName)}', '${tc}', '${topCode}', 'words', '${task.id}');" ondblclick="event.stopPropagation(); if(typeof window.toggleAttendanceManualEditMode==='function') window.toggleAttendanceManualEditMode(true);" title="${topCode} ${cr.full}: ${pts}/25 (${pct}%) · Click to inspect, double-click to edit">${pts}</span>`;
+                        return `<span style="color:${color}; font-weight:var(--fw-strong); font-size:12px; font-variant-numeric:tabular-nums; cursor:pointer;" onclick="event.stopPropagation(); if(typeof window.showStudentTopicAttemptsModal==='function') window.showStudentTopicAttemptsModal('${row.id}', '${escapeHtml(row.displayName)}', '${tc}', '${topCode}', 'words', '${task.id}');" ondblclick="event.stopPropagation(); if(typeof window.toggleAttendanceManualEditMode==='function') window.toggleAttendanceManualEditMode(true);" title="${topCode} ${cr.full}: ${pts}/25 (${pct}%) · Click to inspect, double-click to edit">${pts}</span>`;
                       }
                     });
                   });
@@ -5761,17 +5761,17 @@ if (typeof window !== 'undefined') {
                             <input type="number" min="0" max="100" step="1" value="${cleanPct}" placeholder="—"
                                    oninput="window.onMatrixExamPtsChange('${row.id}', '${task.id}', 100, this.value)"
                                    onkeydown="if(event.key==='Enter'){this.blur();}" onclick="event.stopPropagation();"
-                                   style="width:100%; height:100%; background:transparent; border:none; outline:none; color:#38bdf8; font-weight:700; font-size:12px; text-align:center; padding:0 2px;">
+                                   style="width:100%; height:100%; background:transparent; border:none; outline:none; color:#38bdf8; font-weight:var(--fw-strong); font-size:12px; text-align:center; padding:0 2px;">
                           </div>
                         `;
                       }
                       if (att && (att.percentage != null || att.score != null)) {
                         const scalePct = Number(cleanPct || 0);
                         const color = typeof getGradeColorByScore === 'function' ? getGradeColorByScore(scalePct, { passThreshold: 40 }) : '#ffffff';
-                        return `<span style="color:${color}; font-weight:800; font-size:12px; font-variant-numeric:tabular-nums;">${scalePct}</span>`;
+                        return `<span style="color:${color}; font-weight:var(--fw-strong); font-size:12px; font-variant-numeric:tabular-nums;">${scalePct}</span>`;
                       }
                       if (batchReachedTaskIdsMap.get(row._batchKey)?.has(task.id)) {
-                        return `<span style="color:var(--grade-e, #ff0000); font-weight:800; font-size:12px; font-variant-numeric:tabular-nums;" title="${topCode} Points: Not submitted yet (Class-Peer Baseline 0)">0</span>`;
+                        return `<span style="color:var(--grade-e, #ff0000); font-weight:var(--fw-strong); font-size:12px; font-variant-numeric:tabular-nums;" title="${topCode} Points: Not submitted yet (Class-Peer Baseline 0)">0</span>`;
                       }
                       return `<span style="color:#64748b; font-size:12px;">—</span>`;
                     }
@@ -5792,7 +5792,7 @@ if (typeof window !== 'undefined') {
                       const att = row.asmScores?.[task.id];
                       if (!att || (att.score == null && att.percentage == null)) {
                         if (batchReachedTaskIdsMap.get(row._batchKey)?.has(task.id)) {
-                          return `<span style="color:var(--grade-e, #ff0000); font-weight:700; font-size:12px;" title="${topCode} Grade: Not submitted yet (Class-Peer Baseline E)">E</span>`;
+                          return `<span style="color:var(--grade-e, #ff0000); font-weight:var(--fw-strong); font-size:12px;" title="${topCode} Grade: Not submitted yet (Class-Peer Baseline E)">E</span>`;
                         }
                         return `<span style="color:#64748b; font-size:12px;">—</span>`;
                       }
@@ -5800,7 +5800,7 @@ if (typeof window !== 'undefined') {
                       const scalePct = att.percentage != null ? Math.round(Number(att.percentage)) : Math.round((Number(att.score) / Math.max(1, attTq)) * 100);
                       const grd = typeof calculateGrade === 'function' ? calculateGrade(scalePct, { passThreshold: 40 }) : 'C';
                       const color = typeof getGradeColorByScore === 'function' ? getGradeColorByScore(scalePct, { passThreshold: 40 }) : '#ffffff';
-                      return `<span style="color:${color}; font-weight:700; font-size:12px;">${grd}</span>`;
+                      return `<span style="color:${color}; font-weight:var(--fw-strong); font-size:12px;">${grd}</span>`;
                     }
                   });
                 };
@@ -5852,7 +5852,7 @@ if (typeof window !== 'undefined') {
                                    oninput="window.onMatrixTopicTaskChange('${row.id}', '${tc}', '${topCode}', ${compTargetReps}, this.value, '${comp}')"
                                    onkeydown="if(event.key==='Enter'){this.blur();}"
                                    onclick="event.stopPropagation();"
-                                   style="width:100%; height:100%; background:transparent; border:none; outline:none; color:#38bdf8; font-weight:700; font-size:12px; text-align:center; border-radius:0; padding:0 2px;">
+                                   style="width:100%; height:100%; background:transparent; border:none; outline:none; color:#38bdf8; font-weight:var(--fw-strong); font-size:12px; text-align:center; border-radius:0; padding:0 2px;">
                           </div>
                         `;
                       }
@@ -5869,7 +5869,7 @@ if (typeof window !== 'undefined') {
                              onclick="event.stopPropagation(); window.switchClassAttendanceTopic('${topCode}');"
                              ondblclick="event.stopPropagation(); if(typeof window.toggleAttendanceManualEditMode==='function') window.toggleAttendanceManualEditMode(true);"
                              title="Topic ${topCode} (${topName}) ${compLabel}: ${earned}/${compTargetReps} reps completed - Click to inspect detailed attempts">
-                          <span class="asm-rep-badge ${isComplete ? 'rep-complete' : ''}" style="font-size:12px; font-weight:700; color:${color}; font-variant-numeric:tabular-nums;">
+                          <span class="asm-rep-badge ${isComplete ? 'rep-complete' : ''}" style="font-size:12px; font-weight:var(--fw-strong); color:${color}; font-variant-numeric:tabular-nums;">
                             ${earned}/${compTargetReps}
                           </span>
                         </div>
@@ -5941,7 +5941,7 @@ if (typeof window !== 'undefined') {
                                      oninput="window.onMatrixTopicTaskChange('${row.id}', '${tc}', '${topCode}', ${maxTopicReps}, this.value)"
                                      onkeydown="if(event.key==='Enter'){this.blur();}"
                                      onclick="event.stopPropagation();"
-                                     style="width:100%; height:100%; background:transparent; border:none; outline:none; color:#38bdf8; font-weight:700; font-size:12px; text-align:center; border-radius:0; padding:0 2px;">
+                                     style="width:100%; height:100%; background:transparent; border:none; outline:none; color:#38bdf8; font-weight:var(--fw-strong); font-size:12px; text-align:center; border-radius:0; padding:0 2px;">
                             </div>
                           `;
                         }
@@ -5958,7 +5958,7 @@ if (typeof window !== 'undefined') {
                                onclick="event.stopPropagation(); window.switchClassAttendanceTopic('${topCode}');"
                                ondblclick="event.stopPropagation(); if(typeof window.toggleAttendanceManualEditMode==='function') window.toggleAttendanceManualEditMode(true);"
                                title="Topic ${topCode} (${topName}): ${earned}/${maxTopicReps} reps completed - Click to inspect detailed attempts">
-                            <span class="asm-rep-badge ${isComplete ? 'rep-complete' : ''}" style="font-size:12px; font-weight:700; color:${color}; font-variant-numeric:tabular-nums;">
+                            <span class="asm-rep-badge ${isComplete ? 'rep-complete' : ''}" style="font-size:12px; font-weight:var(--fw-strong); color:${color}; font-variant-numeric:tabular-nums;">
                               ${earned}/${maxTopicReps}
                             </span>
                           </div>
@@ -6085,7 +6085,7 @@ if (typeof window !== 'undefined') {
                                      oninput="window.onMatrixRepRateChange('${row.id}', '${tc}', '${topCode}', 'words', ${repIdx}, '${taskId}', '${att?.id || ''}', ${totalQ}, this.value)"
                                      onkeydown="if(event.key==='Enter'){this.blur();}"
                                      onclick="event.stopPropagation();"
-                                     style="width:100%; height:100%; background:transparent; border:none; outline:none; color:#38bdf8; font-weight:700; font-size:12px; text-align:center; border-radius:0; padding:0 2px;">
+                                     style="width:100%; height:100%; background:transparent; border:none; outline:none; color:#38bdf8; font-weight:var(--fw-strong); font-size:12px; text-align:center; border-radius:0; padding:0 2px;">
                             </div>
                           `;
                         }
@@ -6101,7 +6101,7 @@ if (typeof window !== 'undefined') {
                                  onclick="event.stopPropagation(); if(typeof window.showStudentTopicAttemptsModal==='function') window.showStudentTopicAttemptsModal('${row.id}', '${escapeHtml(row.displayName)}', '${tc}', '${topCode}', 'words', '${taskId}');"
                                  ondblclick="event.stopPropagation(); if(typeof window.toggleAttendanceManualEditMode==='function') window.toggleAttendanceManualEditMode(true);"
                                  title="Topic ${topCode} Words Attempt #${rep}: ${rawScore}/${totalQ} (${pct}% Grade ${gradeSym}) - Click to inspect all attempts, double-click to edit">
-                              <span style="font-size:12px; font-weight:700; color:${rateColor}; font-variant-numeric:tabular-nums;">
+                              <span style="font-size:12px; font-weight:var(--fw-strong); color:${rateColor}; font-variant-numeric:tabular-nums;">
                                 ${pct}%
                               </span>
                             </div>
@@ -6116,7 +6116,7 @@ if (typeof window !== 'undefined') {
                                  onclick="event.stopPropagation(); if(typeof window.showStudentTopicAttemptsModal==='function') window.showStudentTopicAttemptsModal('${row.id}', '${escapeHtml(row.displayName)}', '${tc}', '${topCode}', 'words', '${taskId}');"
                                  ondblclick="event.stopPropagation(); if(typeof window.toggleAttendanceManualEditMode==='function') window.toggleAttendanceManualEditMode(true);"
                                  title="Topic ${topCode} Words Repetition #${rep}: Passed (Waived/Approved) - Double-click to edit">
-                              <span style="font-size:12px; font-weight:700; color:${rateColor}; font-variant-numeric:tabular-nums;">
+                              <span style="font-size:12px; font-weight:var(--fw-strong); color:${rateColor}; font-variant-numeric:tabular-nums;">
                                 70%
                               </span>
                             </div>
@@ -6134,7 +6134,7 @@ if (typeof window !== 'undefined') {
                                  onclick="event.stopPropagation(); if(typeof window.showStudentTopicAttemptsModal==='function') window.showStudentTopicAttemptsModal('${row.id}', '${escapeHtml(row.displayName)}', '${tc}', '${topCode}', 'words', '${taskId}');"
                                  ondblclick="event.stopPropagation(); if(typeof window.toggleAttendanceManualEditMode==='function') window.toggleAttendanceManualEditMode(true);"
                                  title="Topic ${topCode} Words Attempt #${rep}: Not attempted yet (Class-Peer Baseline 0%) - Double-click to edit">
-                              <span style="font-size:12px; font-weight:700; color:var(--grade-e, #ff0000); font-variant-numeric:tabular-nums;">0%</span>
+                              <span style="font-size:12px; font-weight:var(--fw-strong); color:var(--grade-e, #ff0000); font-variant-numeric:tabular-nums;">0%</span>
                             </div>
                           `;
                         }
@@ -6144,7 +6144,7 @@ if (typeof window !== 'undefined') {
                                onclick="event.stopPropagation(); if(typeof window.showStudentTopicAttemptsModal==='function') window.showStudentTopicAttemptsModal('${row.id}', '${escapeHtml(row.displayName)}', '${tc}', '${topCode}', 'words', '${taskId}');"
                                ondblclick="event.stopPropagation(); if(typeof window.toggleAttendanceManualEditMode==='function') window.toggleAttendanceManualEditMode(true);"
                                title="Topic ${topCode} Words Attempt #${rep}: Not attempted yet - Double-click to edit">
-                            <span style="font-size:12px; font-weight:600; color:#64748b;">—</span>
+                            <span style="font-size:12px; font-weight:var(--fw-strong); color:#64748b;">—</span>
                           </div>
                         `;
                       }
@@ -6202,7 +6202,7 @@ if (typeof window !== 'undefined') {
                                        oninput="window.onMatrixRepRateChange('${row.id}', '${tc}', '${topCode}', 'phrases', ${repIdx}, '${taskId}', '${att?.id || ''}', ${totalQ}, this.value)"
                                        onkeydown="if(event.key==='Enter'){this.blur();}"
                                        onclick="event.stopPropagation();"
-                                       style="width:100%; height:100%; background:transparent; border:none; outline:none; color:var(--quad-d, #38bdf8); font-weight:700; font-size:12px; text-align:center; border-radius:0; padding:0 2px;">
+                                       style="width:100%; height:100%; background:transparent; border:none; outline:none; color:var(--quad-d, #38bdf8); font-weight:var(--fw-strong); font-size:12px; text-align:center; border-radius:0; padding:0 2px;">
                               </div>
                             `;
                           }
@@ -6218,7 +6218,7 @@ if (typeof window !== 'undefined') {
                                    onclick="event.stopPropagation(); if(typeof window.showStudentTopicAttemptsModal==='function') window.showStudentTopicAttemptsModal('${row.id}', '${escapeHtml(row.displayName)}', '${tc}', '${topCode}', 'phrases', '${taskId}');"
                                    ondblclick="event.stopPropagation(); if(typeof window.toggleAttendanceManualEditMode==='function') window.toggleAttendanceManualEditMode(true);"
                                    title="Topic ${topCode} Phrases Attempt #${rep}: ${rawScore}/${totalQ} (${pct}% Grade ${gradeSym}) - Click to inspect all attempts, double-click to edit">
-                                <span style="font-size:12px; font-weight:700; color:${rateColor}; font-variant-numeric:tabular-nums;">
+                                <span style="font-size:12px; font-weight:var(--fw-strong); color:${rateColor}; font-variant-numeric:tabular-nums;">
                                   ${pct}%
                                 </span>
                               </div>
@@ -6233,7 +6233,7 @@ if (typeof window !== 'undefined') {
                                    onclick="event.stopPropagation(); if(typeof window.showStudentTopicAttemptsModal==='function') window.showStudentTopicAttemptsModal('${row.id}', '${escapeHtml(row.displayName)}', '${tc}', '${topCode}', 'phrases', '${taskId}');"
                                    ondblclick="event.stopPropagation(); if(typeof window.toggleAttendanceManualEditMode==='function') window.toggleAttendanceManualEditMode(true);"
                                    title="Topic ${topCode} Phrases Repetition #${rep}: Passed (Waived/Approved) - Double-click to edit">
-                                <span style="font-size:12px; font-weight:700; color:${rateColor}; font-variant-numeric:tabular-nums;">
+                                <span style="font-size:12px; font-weight:var(--fw-strong); color:${rateColor}; font-variant-numeric:tabular-nums;">
                                   70%
                                 </span>
                               </div>
@@ -6251,7 +6251,7 @@ if (typeof window !== 'undefined') {
                                    onclick="event.stopPropagation(); if(typeof window.showStudentTopicAttemptsModal==='function') window.showStudentTopicAttemptsModal('${row.id}', '${escapeHtml(row.displayName)}', '${tc}', '${topCode}', 'phrases', '${taskId}');"
                                    ondblclick="event.stopPropagation(); if(typeof window.toggleAttendanceManualEditMode==='function') window.toggleAttendanceManualEditMode(true);"
                                    title="Topic ${topCode} Phrases Attempt #${rep}: Not attempted yet (Class-Peer Baseline 0%) - Double-click to edit">
-                                <span style="font-size:12px; font-weight:700; color:var(--grade-e, #ff0000); font-variant-numeric:tabular-nums;">0%</span>
+                                <span style="font-size:12px; font-weight:var(--fw-strong); color:var(--grade-e, #ff0000); font-variant-numeric:tabular-nums;">0%</span>
                               </div>
                             `;
                           }
@@ -6261,7 +6261,7 @@ if (typeof window !== 'undefined') {
                                  onclick="event.stopPropagation(); if(typeof window.showStudentTopicAttemptsModal==='function') window.showStudentTopicAttemptsModal('${row.id}', '${escapeHtml(row.displayName)}', '${tc}', '${topCode}', 'phrases', '${taskId}');"
                                  ondblclick="event.stopPropagation(); if(typeof window.toggleAttendanceManualEditMode==='function') window.toggleAttendanceManualEditMode(true);"
                                  title="Topic ${topCode} Phrases Attempt #${rep}: Not attempted yet - Double-click to edit">
-                              <span style="font-size:12px; font-weight:600; color:#64748b;">—</span>
+                              <span style="font-size:12px; font-weight:var(--fw-strong); color:#64748b;">—</span>
                             </div>
                           `;
                         }
@@ -6336,7 +6336,7 @@ if (typeof window !== 'undefined') {
                                  oninput="window.onMatrixSectionExamChange('${row.id}', '${wordsExam.id}', 'words', ${themeWordsTotalQ}, this.value, false, ${themePhrasesTotalQ}, '${tc}')"
                                  onkeydown="if(event.key==='Enter'){this.blur();}"
                                  onclick="event.stopPropagation();"
-                                 style="width:100%; height:100%; background:transparent; border:none; outline:none; color:var(--grade-b, #95ff00); font-weight:700; font-size:12px; text-align:center; border-radius:0; padding:0 2px;">
+                                 style="width:100%; height:100%; background:transparent; border:none; outline:none; color:var(--grade-b, #95ff00); font-weight:var(--fw-strong); font-size:12px; text-align:center; border-radius:0; padding:0 2px;">
                         </div>
                       `;
                     }
@@ -6344,7 +6344,7 @@ if (typeof window !== 'undefined') {
                     if (!isTaskCompleted && row[`theme_${tc}_baseline_zero`]) {
                       return `
                         <div style="display:flex; align-items:center; justify-content:center;" title="Tasks Incomplete (${earnedTasks}/${maxTasks}). Class-Peer Baseline 0% until completed.">
-                          <span style="font-size:12px; font-weight:700; color:var(--grade-e, #ff0000); font-variant-numeric:tabular-nums;">0%</span>
+                          <span style="font-size:12px; font-weight:var(--fw-strong); color:var(--grade-e, #ff0000); font-variant-numeric:tabular-nums;">0%</span>
                         </div>
                       `;
                     }
@@ -6352,7 +6352,7 @@ if (typeof window !== 'undefined') {
                       const color = typeof getGradeColorByScore === 'function' ? getGradeColorByScore(wRate) : '#ffffff';
                       return `
                         <span class="asm-score asm-score-test test-score-theme-wrd-rate"
-                              style="color:${color}; font-weight:700; font-size:12px; font-variant-numeric:tabular-nums;"
+                              style="color:${color}; font-weight:var(--fw-strong); font-size:12px; font-variant-numeric:tabular-nums;"
                               title="Theme ${tc} Words Rate: ${wRate}%">
                           ${wRate}%
                         </span>
@@ -6361,11 +6361,11 @@ if (typeof window !== 'undefined') {
                     if (!isTaskCompleted) {
                       return `
                         <div style="display:flex; align-items:center; justify-content:center;" title="Tasks Incomplete (${earnedTasks}/${maxTasks}). Complete all tasks to unlock exam.">
-                          <span style="font-size:12px; font-weight:600; color:var(--admin-text-muted, #94a3b8);">—</span>
+                          <span style="font-size:12px; font-weight:var(--fw-strong); color:var(--admin-text-muted, #94a3b8);">—</span>
                         </div>
                       `;
                     }
-                    return `<span style="font-size:12px; font-weight:600; color:#64748b;">—</span>`;
+                    return `<span style="font-size:12px; font-weight:var(--fw-strong); color:#64748b;">—</span>`;
                   }
                 });
 
@@ -6407,7 +6407,7 @@ if (typeof window !== 'undefined') {
                                    oninput="const ptsEl=this.nextElementSibling;if(ptsEl){const p=Math.max(0,Math.min(100,Number(this.value)||0));const calcPts=this.value!==''?Math.round((p/100)*${themeWordsTotalQ}):'';ptsEl.value=calcPts;window.onMatrixSectionExamChange('${row.id}', '${wordsExam.id}', 'words', ${themeWordsTotalQ}, String(calcPts), true, ${themePhrasesTotalQ}, '${tc}');}"
                                    onkeydown="if(event.key==='Enter'){this.blur();}"
                                    onclick="event.stopPropagation();"
-                                   style="width:100%; height:100%; background:transparent; border:none; border-right:1px solid rgba(255,255,255,0.14); outline:none; color:${livePctColor}; font-weight:700; font-size:12px; text-align:center; border-radius:0; padding:0 2px;">
+                                   style="width:100%; height:100%; background:transparent; border:none; border-right:1px solid rgba(255,255,255,0.14); outline:none; color:${livePctColor}; font-weight:var(--fw-strong); font-size:12px; text-align:center; border-radius:0; padding:0 2px;">
                             <input type="number" min="0" max="${themeWordsTotalQ}" class="input-matrix-words-pts input-matrix-words-pts-${row.id}-${tc.toLowerCase()}"
                                    data-student-id="${row.id}"
                                    data-test-id="${wordsExam.id}"
@@ -6419,7 +6419,7 @@ if (typeof window !== 'undefined') {
                                    oninput="const pEl=this.previousElementSibling;if(pEl){const v=Number(this.value);pEl.value=this.value!==''&&!isNaN(v)?Math.min(100,Math.round((v/${themeWordsTotalQ})*100)):'';}window.onMatrixSectionExamChange('${row.id}', '${wordsExam.id}', 'words', ${themeWordsTotalQ}, this.value, true, ${themePhrasesTotalQ}, '${tc}')"
                                    onkeydown="if(event.key==='Enter'){this.blur();}"
                                    onclick="event.stopPropagation();"
-                                   style="width:100%; height:100%; background:transparent; border:none; outline:none; color:#ffffff; font-weight:700; font-size:12px; text-align:center; border-radius:0; padding:0 2px;">
+                                   style="width:100%; height:100%; background:transparent; border:none; outline:none; color:#ffffff; font-weight:var(--fw-strong); font-size:12px; text-align:center; border-radius:0; padding:0 2px;">
                           </div>
                         `;
                       }
@@ -6436,7 +6436,7 @@ if (typeof window !== 'undefined') {
                                  oninput="window.onMatrixSectionExamChange('${row.id}', '${wordsExam.id}', 'words', ${themeWordsTotalQ}, this.value, true, ${themePhrasesTotalQ}, '${tc}')"
                                  onkeydown="if(event.key==='Enter'){this.blur();}"
                                  onclick="event.stopPropagation();"
-                                 style="width:100%; height:100%; background:transparent; border:none; outline:none; color:#ffffff; font-weight:700; font-size:12px; text-align:center; border-radius:0; padding:0 2px;">
+                                 style="width:100%; height:100%; background:transparent; border:none; outline:none; color:#ffffff; font-weight:var(--fw-strong); font-size:12px; text-align:center; border-radius:0; padding:0 2px;">
                         </div>
                       `;
                     }
@@ -6449,20 +6449,20 @@ if (typeof window !== 'undefined') {
                           <div class="asm-score asm-score-test test-score-theme-wrd-pts"
                                style="display:grid;grid-template-columns:1fr 1fr;align-items:stretch;width:100%;height:100%;font-variant-numeric:tabular-nums;"
                                title="Theme ${tc} Words: ${cleanWRate}% (${wPts} / ${themeWordsTotalQ} pts)">
-                            <span style="display:flex;align-items:center;justify-content:center;border-right:1px solid rgba(255,255,255,0.14);padding:0 3px;color:${color};font-weight:700;font-size:12px;">${cleanWRate}%</span>
-                            <span style="display:flex;align-items:center;justify-content:center;padding:0 3px;color:${color};font-weight:700;font-size:12px;">${wPts}</span>
+                            <span style="display:flex;align-items:center;justify-content:center;border-right:1px solid rgba(255,255,255,0.14);padding:0 3px;color:${color};font-weight:var(--fw-strong);font-size:12px;">${cleanWRate}%</span>
+                            <span style="display:flex;align-items:center;justify-content:center;padding:0 3px;color:${color};font-weight:var(--fw-strong);font-size:12px;">${wPts}</span>
                           </div>
                         `;
                       }
                       return `
                         <span class="asm-score asm-score-test test-score-theme-wrd-pts"
-                              style="color:${color}; font-weight:700; font-size:12px; font-variant-numeric:tabular-nums;"
+                              style="color:${color}; font-weight:var(--fw-strong); font-size:12px; font-variant-numeric:tabular-nums;"
                               title="Theme ${tc} Words Points: ${wPts}">
                           ${wPts}
                         </span>
                       `;
                     }
-                    return `<span style="font-size:12px; font-weight:600; color:#64748b;">—</span>`;
+                    return `<span style="font-size:12px; font-weight:var(--fw-strong); color:#64748b;">—</span>`;
                   }
                 });
 
@@ -6501,7 +6501,7 @@ if (typeof window !== 'undefined') {
                                  oninput="window.onMatrixSectionExamChange('${row.id}', '${phrasesExam.id}', 'phrases', ${themePhrasesTotalQ}, this.value, false, ${themeWordsTotalQ}, '${tc}')"
                                  onkeydown="if(event.key==='Enter'){this.blur();}"
                                  onclick="event.stopPropagation();"
-                                 style="width:100%; height:100%; background:transparent; border:none; outline:none; color:var(--grade-d, #FF8C00); font-weight:700; font-size:12px; text-align:center; border-radius:0; padding:0 2px;">
+                                 style="width:100%; height:100%; background:transparent; border:none; outline:none; color:var(--grade-d, #FF8C00); font-weight:var(--fw-strong); font-size:12px; text-align:center; border-radius:0; padding:0 2px;">
                         </div>
                       `;
                     }
@@ -6510,7 +6510,7 @@ if (typeof window !== 'undefined') {
                       const color = typeof getGradeColorByScore === 'function' ? getGradeColorByScore(pRate) : '#ffffff';
                       return `
                         <span class="asm-score asm-score-test test-score-theme-phr-rate"
-                              style="color:${color}; font-weight:700; font-size:12px; font-variant-numeric:tabular-nums;"
+                              style="color:${color}; font-weight:var(--fw-strong); font-size:12px; font-variant-numeric:tabular-nums;"
                               title="Theme ${tc} Phrase Rate: ${pRate}%">
                           ${pRate}%
                         </span>
@@ -6519,14 +6519,14 @@ if (typeof window !== 'undefined') {
                     if (!isTaskCompleted && row[`theme_${tc}_baseline_zero`]) {
                       return `
                         <div style="display:flex; align-items:center; justify-content:center;" title="Tasks Incomplete (${earnedTasks}/${maxTasks}). Class-Peer Baseline 0% until completed.">
-                          <span style="font-size:12px; font-weight:700; color:var(--grade-e, #ff0000); font-variant-numeric:tabular-nums;">0%</span>
+                          <span style="font-size:12px; font-weight:var(--fw-strong); color:var(--grade-e, #ff0000); font-variant-numeric:tabular-nums;">0%</span>
                         </div>
                       `;
                     }
                     if (wRate != null && wRate >= 0) {
-                      return `<span class="badge-rem-tag" style="display:inline-block; font-size:12px; font-weight:800; color:var(--grade-e);" title="Phrases not completed or cut-off (Needs Remedial)">R</span>`;
+                      return `<span class="badge-rem-tag" style="display:inline-block; font-size:12px; font-weight:var(--fw-strong); color:var(--grade-e);" title="Phrases not completed or cut-off (Needs Remedial)">R</span>`;
                     }
-                    return `<span style="font-size:12px; font-weight:600; color:#64748b;">—</span>`;
+                    return `<span style="font-size:12px; font-weight:var(--fw-strong); color:#64748b;">—</span>`;
                   }
                 });
 
@@ -6567,7 +6567,7 @@ if (typeof window !== 'undefined') {
                                    oninput="const ptsEl=this.nextElementSibling;if(ptsEl){const p=Math.max(0,Math.min(100,Number(this.value)||0));const calcPts=this.value!==''?Math.round((p/100)*${themePhrasesTotalQ}):'';ptsEl.value=calcPts;window.onMatrixSectionExamChange('${row.id}', '${phrasesExam.id}', 'phrases', ${themePhrasesTotalQ}, String(calcPts), true, ${themeWordsTotalQ}, '${tc}');}"
                                    onkeydown="if(event.key==='Enter'){this.blur();}"
                                    onclick="event.stopPropagation();"
-                                   style="width:100%; height:100%; background:transparent; border:none; border-right:1px solid rgba(255,255,255,0.14); outline:none; color:${livePctColor}; font-weight:700; font-size:12px; text-align:center; border-radius:0; padding:0 2px;">
+                                   style="width:100%; height:100%; background:transparent; border:none; border-right:1px solid rgba(255,255,255,0.14); outline:none; color:${livePctColor}; font-weight:var(--fw-strong); font-size:12px; text-align:center; border-radius:0; padding:0 2px;">
                             <input type="number" min="0" max="${themePhrasesTotalQ}" class="input-matrix-phrases-pts input-matrix-phrases-pts-${row.id}-${tc.toLowerCase()}"
                                    data-student-id="${row.id}"
                                    data-test-id="${phrasesExam.id}"
@@ -6579,7 +6579,7 @@ if (typeof window !== 'undefined') {
                                    oninput="const pEl=this.previousElementSibling;if(pEl){const v=Number(this.value);pEl.value=this.value!==''&&!isNaN(v)?Math.min(100,Math.round((v/${themePhrasesTotalQ})*100)):'';}window.onMatrixSectionExamChange('${row.id}', '${phrasesExam.id}', 'phrases', ${themePhrasesTotalQ}, this.value, true, ${themeWordsTotalQ}, '${tc}')"
                                    onkeydown="if(event.key==='Enter'){this.blur();}"
                                    onclick="event.stopPropagation();"
-                                   style="width:100%; height:100%; background:transparent; border:none; outline:none; color:#ffffff; font-weight:700; font-size:12px; text-align:center; border-radius:0; padding:0 2px;">
+                                   style="width:100%; height:100%; background:transparent; border:none; outline:none; color:#ffffff; font-weight:var(--fw-strong); font-size:12px; text-align:center; border-radius:0; padding:0 2px;">
                           </div>
                         `;
                       }
@@ -6596,7 +6596,7 @@ if (typeof window !== 'undefined') {
                                  oninput="window.onMatrixSectionExamChange('${row.id}', '${phrasesExam.id}', 'phrases', ${themePhrasesTotalQ}, this.value, true, ${themeWordsTotalQ}, '${tc}')"
                                  onkeydown="if(event.key==='Enter'){this.blur();}"
                                  onclick="event.stopPropagation();"
-                                 style="width:100%; height:100%; background:transparent; border:none; outline:none; color:#ffffff; font-weight:700; font-size:12px; text-align:center; border-radius:0; padding:0 2px;">
+                                 style="width:100%; height:100%; background:transparent; border:none; outline:none; color:#ffffff; font-weight:var(--fw-strong); font-size:12px; text-align:center; border-radius:0; padding:0 2px;">
                         </div>
                       `;
                     }
@@ -6609,20 +6609,20 @@ if (typeof window !== 'undefined') {
                           <div class="asm-score asm-score-test test-score-theme-phr-pts"
                                style="display:grid;grid-template-columns:1fr 1fr;align-items:stretch;width:100%;height:100%;font-variant-numeric:tabular-nums;"
                                title="Theme ${tc} Phrases: ${cleanPRate}% (${pPts} / ${themePhrasesTotalQ} pts)">
-                            <span style="display:flex;align-items:center;justify-content:center;border-right:1px solid rgba(255,255,255,0.14);padding:0 3px;color:${color};font-weight:700;font-size:12px;">${cleanPRate}%</span>
-                            <span style="display:flex;align-items:center;justify-content:center;padding:0 3px;color:${color};font-weight:700;font-size:12px;">${pPts}</span>
+                            <span style="display:flex;align-items:center;justify-content:center;border-right:1px solid rgba(255,255,255,0.14);padding:0 3px;color:${color};font-weight:var(--fw-strong);font-size:12px;">${cleanPRate}%</span>
+                            <span style="display:flex;align-items:center;justify-content:center;padding:0 3px;color:${color};font-weight:var(--fw-strong);font-size:12px;">${pPts}</span>
                           </div>
                         `;
                       }
                       return `
                         <span class="asm-score asm-score-test test-score-theme-phr-pts"
-                              style="color:${color}; font-weight:700; font-size:12px; font-variant-numeric:tabular-nums;"
+                              style="color:${color}; font-weight:var(--fw-strong); font-size:12px; font-variant-numeric:tabular-nums;"
                               title="Theme ${tc} Phrase Points: ${pPts}">
                           ${pPts}
                         </span>
                       `;
                     }
-                    return `<span style="font-size:12px; font-weight:600; color:#64748b;">—</span>`;
+                    return `<span style="font-size:12px; font-weight:var(--fw-strong); color:#64748b;">—</span>`;
                   }
                 });
 
@@ -6657,20 +6657,20 @@ if (typeof window !== 'undefined') {
                           <div class="asm-score asm-score-test test-score-theme-total test-score-theme-total-${row.id}-${tc.toLowerCase()}"
                                style="display:grid;grid-template-columns:1fr 1fr;align-items:stretch;width:100%;height:100%;font-variant-numeric:tabular-nums;"
                                title="${classShortPrefix} EXP-${expNum}: ${cleanThemePct}% (${cleanTotal} / ${themeTotalMaxQ} pts)">
-                            <span class="exp-pct-cell-${row.id}-${tc.toLowerCase()}" style="display:flex;align-items:center;justify-content:center;border-right:1px solid rgba(255,255,255,0.14);padding:0 3px;color:${color};font-weight:700;font-size:12px;">${cleanThemePct}%</span>
-                            <span class="exp-pts-cell-${row.id}-${tc.toLowerCase()}" style="display:flex;align-items:center;justify-content:center;padding:0 3px;color:${color};font-weight:800;font-size:12px;">${cleanTotal}</span>
+                            <span class="exp-pct-cell-${row.id}-${tc.toLowerCase()}" style="display:flex;align-items:center;justify-content:center;border-right:1px solid rgba(255,255,255,0.14);padding:0 3px;color:${color};font-weight:var(--fw-strong);font-size:12px;">${cleanThemePct}%</span>
+                            <span class="exp-pts-cell-${row.id}-${tc.toLowerCase()}" style="display:flex;align-items:center;justify-content:center;padding:0 3px;color:${color};font-weight:var(--fw-strong);font-size:12px;">${cleanTotal}</span>
                           </div>
                         `;
                       }
                       return `
                         <span class="asm-score asm-score-test test-score-theme-total test-score-theme-total-${row.id}-${tc.toLowerCase()}"
-                              style="color:${color}; font-weight:800; font-size:12px; font-variant-numeric:tabular-nums;"
+                              style="color:${color}; font-weight:var(--fw-strong); font-size:12px; font-variant-numeric:tabular-nums;"
                               title="${classShortPrefix} EXP-${expNum}: ${cleanTotal} / ${themeTotalMaxQ} pts">
                           ${cleanTotal}
                         </span>
                       `;
                     }
-                    return `<span class="asm-score asm-score-test test-score-theme-total test-score-theme-total-${row.id}-${tc.toLowerCase()}" style="font-size:12px; font-weight:600; color:#64748b;">—</span>`;
+                    return `<span class="asm-score asm-score-test test-score-theme-total test-score-theme-total-${row.id}-${tc.toLowerCase()}" style="font-size:12px; font-weight:var(--fw-strong); color:#64748b;">—</span>`;
                   }
                 });
 
@@ -6696,13 +6696,13 @@ if (typeof window !== 'undefined') {
                       const color = typeof getGradeColorByScore === 'function' ? getGradeColorByScore(pctVal) : '#ffffff';
                       return `
                         <span class="asm-score asm-score-test test-score-theme-rate"
-                              style="color:${color}; font-weight:700; font-size:12px; font-variant-numeric:tabular-nums;"
+                              style="color:${color}; font-weight:var(--fw-strong); font-size:12px; font-variant-numeric:tabular-nums;"
                               title="Theme ${tc} Exam Rate: ${pctVal}%">
                           ${pctVal}%
                         </span>
                       `;
                     }
-                    return `<span class="asm-score asm-score-test" style="font-size:12px; font-weight:600; color:#64748b;">—</span>`;
+                    return `<span class="asm-score asm-score-test" style="font-size:12px; font-weight:var(--fw-strong); color:#64748b;">—</span>`;
                   }
                 });
                 }
@@ -6727,15 +6727,15 @@ if (typeof window !== 'undefined') {
                     const wRate = row[`theme_${tc}_words_rate`];
                     const hasExamAttempt = Boolean(row[`theme_${tc}_has_exam_att`] || row[`theme_${tc}_baseline_zero`]);
 
-                    let gradeHtml = `<span class="grid-grade-val grid-grade-val-${row.id}-${tc.toLowerCase()}" style="font-size:12px; font-weight:600; color:#64748b;">—</span>`;
+                    let gradeHtml = `<span class="grid-grade-val grid-grade-val-${row.id}-${tc.toLowerCase()}" style="font-size:12px; font-weight:var(--fw-strong); color:#64748b;">—</span>`;
                     if (hasExamAttempt && scoreVal != null && scoreVal >= 0) {
                       const themeGrade = typeof calculateGrade === 'function' ? calculateGrade(scoreVal) : 'C';
                       const cleanGrade = String(themeGrade || '').trim().toUpperCase();
                       const gradeColor = typeof getGradeColorByScore === 'function' ? getGradeColorByScore(scoreVal) : '#94a3b8';
                       const isGradeS = cleanGrade === '★' || cleanGrade === 'S';
                       gradeHtml = isGradeS
-                        ? `<span class="grid-grade-val grid-grade-val-${row.id}-${tc.toLowerCase()} grid-grade-star" style="color:var(--grade-star); font-size:12px; font-weight:700; text-shadow:0 0 6px var(--grade-star-glow, rgba(255,45,135,0.4)); line-height:1;" title="Theme ${tc} Grade ★ (100% Excellent)">★</span>`
-                        : `<span class="grid-grade-val grid-grade-val-${row.id}-${tc.toLowerCase()}" style="color:${gradeColor}; font-weight:700; font-size:12px; line-height:1;" title="Theme ${tc} Grade ${cleanGrade}">${cleanGrade}</span>`;
+                        ? `<span class="grid-grade-val grid-grade-val-${row.id}-${tc.toLowerCase()} grid-grade-star" style="color:var(--grade-star); font-size:12px; font-weight:var(--fw-strong); text-shadow:0 0 6px var(--grade-star-glow, rgba(255,45,135,0.4)); line-height:1;" title="Theme ${tc} Grade ★ (100% Excellent)">★</span>`
+                        : `<span class="grid-grade-val grid-grade-val-${row.id}-${tc.toLowerCase()}" style="color:${gradeColor}; font-weight:var(--fw-strong); font-size:12px; line-height:1;" title="Theme ${tc} Grade ${cleanGrade}">${cleanGrade}</span>`;
                     }
 
                     const examTestIds = new Set(examAsms.map(e => e.id));
@@ -6748,13 +6748,13 @@ if (typeof window !== 'undefined') {
 
                     let passHtml = `<span style="color:#64748b; font-size:12px;" title="Exam Not Attempted">—</span>`;
                     if (isRem && !isPassed) {
-                      passHtml = `<span class="status-badge-rem" style="color:var(--grade-e); font-weight:800; font-size:12px;" title="Needs Remedial (Words or Phrases incomplete / below 60%)">R</span>`;
+                      passHtml = `<span class="status-badge-rem" style="color:var(--grade-e); font-weight:var(--fw-strong); font-size:12px;" title="Needs Remedial (Words or Phrases incomplete / below 60%)">R</span>`;
                     } else if (isForgiven) {
-                      passHtml = `<span class="status-badge-forgive" style="color:var(--grade-e); font-weight:700; font-size:12px;" title="Forgiven Waiver Granted (Grade F - Passed)">F</span>`;
+                      passHtml = `<span class="status-badge-forgive" style="color:var(--grade-e); font-weight:var(--fw-strong); font-size:12px;" title="Forgiven Waiver Granted (Grade F - Passed)">F</span>`;
                     } else if (hasExamAttempt && isPassed) {
                       passHtml = `<span style="color:var(--grade-a); display:inline-flex; align-items:center;" title="Passed (${scoreVal}%)">${getSvgIcon('check-circle', 14)}</span>`;
                     } else if (hasExamAttempt && !isPassed) {
-                      passHtml = `<span style="color:var(--grade-e); font-weight:700; font-size:12px;" title="Failed (${scoreVal}%) — Remedial Required">R</span>`;
+                      passHtml = `<span style="color:var(--grade-e); font-weight:var(--fw-strong); font-size:12px;" title="Failed (${scoreVal}%) — Remedial Required">R</span>`;
                     }
 
                     return `
@@ -6804,7 +6804,7 @@ if (typeof window !== 'undefined') {
                                oninput="window.onMatrixExamScoreChange('${row.id}', '${examAsm.id}', ${totalQ}, this.value)"
                                onkeydown="if(event.key==='Enter'){this.blur();}"
                                onclick="event.stopPropagation();"
-                               style="width:100%; height:100%; background:transparent; border:none; outline:none; color:#ffffff; font-weight:700; font-size:12px; text-align:center; border-radius:0; padding:0 2px;">
+                               style="width:100%; height:100%; background:transparent; border:none; outline:none; color:#ffffff; font-weight:var(--fw-strong); font-size:12px; text-align:center; border-radius:0; padding:0 2px;">
                       </div>
                     `;
                   }
@@ -6825,7 +6825,7 @@ if (typeof window !== 'undefined') {
 
                     return `
                       <span class="asm-score asm-score-test test-score-theme-pct"
-                            style="color:${cellColor}; font-weight:500; font-size:12px; font-variant-numeric:tabular-nums;"
+                            style="color:${cellColor}; font-weight:var(--fw-body); font-size:12px; font-variant-numeric:tabular-nums;"
                             title="Theme ${tc} Exam Rate: ${scoreVal}%">
                         ${scoreVal}%
                       </span>
@@ -6835,7 +6835,7 @@ if (typeof window !== 'undefined') {
                   if (!isTaskCompleted) {
                     return `
                       <div style="display:flex; align-items:center; justify-content:center;" title="Tasks Incomplete (${earnedTasks}/${maxTasks}). Complete all tasks to unlock exam.">
-                        <span style="font-size:12px; font-weight:600; color:var(--admin-text-muted, #94a3b8);">—</span>
+                        <span style="font-size:12px; font-weight:var(--fw-strong); color:var(--admin-text-muted, #94a3b8);">—</span>
                       </div>
                     `;
                   }
@@ -6876,7 +6876,7 @@ if (typeof window !== 'undefined') {
                       const att = row.asmScores?.[examObj.id];
                       if (!att || (att.score == null && att.percentage == null)) {
                         if (row[`theme_${tc}_baseline_zero`] || batchReachedTaskIdsMap.get(row._batchKey)?.has(examObj.id)) {
-                          return `<span style="color:var(--grade-e, #ff0000); font-weight:700; font-size:12px; font-variant-numeric:tabular-nums;" title="EXAM ${tc} ${cr.full}: Not submitted yet (Class-Peer Baseline 0)">0</span>`;
+                          return `<span style="color:var(--grade-e, #ff0000); font-weight:var(--fw-strong); font-size:12px; font-variant-numeric:tabular-nums;" title="EXAM ${tc} ${cr.full}: Not submitted yet (Class-Peer Baseline 0)">0</span>`;
                         }
                         return `<span style="color:#64748b; font-size:12px;">—</span>`;
                       }
@@ -6894,7 +6894,7 @@ if (typeof window !== 'undefined') {
                         : basePct;
                       const pts = Math.round(pct / 4);
                       const color = typeof getGradeColorByScore === 'function' ? getGradeColorByScore(pct, { passThreshold: 40 }) : '#ffffff';
-                      return `<span style="color:${color}; font-weight:700; font-size:12px; font-variant-numeric:tabular-nums;" title="EXAM ${tc} ${cr.full}: ${pts}/25 (${pct}%)">${pts}</span>`;
+                      return `<span style="color:${color}; font-weight:var(--fw-strong); font-size:12px; font-variant-numeric:tabular-nums;" title="EXAM ${tc} ${cr.full}: ${pts}/25 (${pct}%)">${pts}</span>`;
                     }
                   });
                 });
@@ -6944,7 +6944,7 @@ if (typeof window !== 'undefined') {
                                oninput="window.onMatrixExamPtsChange('${row.id}', '${examAsm.id}', ${totalQ}, this.value)"
                                onkeydown="if(event.key==='Enter'){this.blur();}"
                                onclick="event.stopPropagation();"
-                               style="width:100%; height:100%; background:transparent; border:none; outline:none; color:#ffffff; font-weight:700; font-size:12px; text-align:center; border-radius:0; padding:0 2px;">
+                               style="width:100%; height:100%; background:transparent; border:none; outline:none; color:#ffffff; font-weight:var(--fw-strong); font-size:12px; text-align:center; border-radius:0; padding:0 2px;">
                       </div>
                     `;
                   }
@@ -6971,15 +6971,15 @@ if (typeof window !== 'undefined') {
                         <div class="asm-score asm-score-test test-score-theme-total"
                              style="display:grid;grid-template-columns:1fr 1fr;align-items:stretch;width:100%;height:100%;font-variant-numeric:tabular-nums;"
                              title="${classShortPrefixNonSplit} EXP-${expNumNonSplit}: ${cleanThemePct}% (${displayVal} / ${totalQ} pts)">
-                          <span style="display:flex;align-items:center;justify-content:center;border-right:1px solid rgba(255,255,255,0.14);padding:0 3px;color:${color};font-weight:700;font-size:12px;">${cleanThemePct}%</span>
-                          <span style="display:flex;align-items:center;justify-content:center;padding:0 3px;color:${color};font-weight:800;font-size:12px;">${displayVal}</span>
+                          <span style="display:flex;align-items:center;justify-content:center;border-right:1px solid rgba(255,255,255,0.14);padding:0 3px;color:${color};font-weight:var(--fw-strong);font-size:12px;">${cleanThemePct}%</span>
+                          <span style="display:flex;align-items:center;justify-content:center;padding:0 3px;color:${color};font-weight:var(--fw-strong);font-size:12px;">${displayVal}</span>
                         </div>
                       `;
                     }
 
                     return `
                       <span class="asm-score asm-score-test test-score-theme-total"
-                            style="color:${color}; font-weight:500; font-size:12px; font-variant-numeric:tabular-nums;"
+                            style="color:${color}; font-weight:var(--fw-body); font-size:12px; font-variant-numeric:tabular-nums;"
                             title="Theme ${tc} Total Exam Points: ${displayVal}">
                         ${displayVal}
                       </span>
@@ -6989,7 +6989,7 @@ if (typeof window !== 'undefined') {
                   if (!isTaskCompleted) {
                     return `
                       <div style="display:flex; align-items:center; justify-content:center;" title="Tasks Incomplete (${earnedTasks}/${maxTasks}). Complete all tasks to unlock exam.">
-                        <span style="font-size:12px; font-weight:600; color:var(--admin-text-muted, #94a3b8);">—</span>
+                        <span style="font-size:12px; font-weight:var(--fw-strong); color:var(--admin-text-muted, #94a3b8);">—</span>
                       </div>
                     `;
                   }
@@ -7027,7 +7027,7 @@ if (typeof window !== 'undefined') {
                   const earnedTasks = row[`theme_${tc}_task_progress`] || 0;
                   const maxTasks = row[`theme_${tc}_task_max`] || 0;
 
-                  let gradeHtml = `<span style="font-size:12px; font-weight:600; color:var(--admin-text-muted, #94a3b8);" title="Tasks Incomplete (${earnedTasks}/${maxTasks}). Complete all tasks to unlock exam.">—</span>`;
+                  let gradeHtml = `<span style="font-size:12px; font-weight:var(--fw-strong); color:var(--admin-text-muted, #94a3b8);" title="Tasks Incomplete (${earnedTasks}/${maxTasks}). Complete all tasks to unlock exam.">—</span>`;
                   if (hasExamAttempt && scoreVal !== undefined && scoreVal !== null && scoreVal >= 0) {
                     const storyPassOpts = isStorytellingClass ? { passThreshold: 40 } : undefined;
                     const themeGrade = typeof calculateGrade === 'function' ? calculateGrade(scoreVal, storyPassOpts) : (typeof getGrade === 'function' ? getGrade(scoreVal) : '—');
@@ -7035,8 +7035,8 @@ if (typeof window !== 'undefined') {
                     const gradeColor = typeof getGradeColorByScore === 'function' ? getGradeColorByScore(scoreVal, storyPassOpts) : '#94a3b8';
                     const isGradeS = cleanGrade === '★' || cleanGrade === 'S';
                     gradeHtml = isGradeS
-                      ? `<span class="grid-grade-val grid-grade-star" style="color:var(--grade-star); font-size:12px; font-weight:700; text-shadow:0 0 6px var(--grade-star-glow, rgba(255,45,135,0.4)); line-height:1;" title="Theme ${tc} Grade ★ (100% Excellent)">★</span>`
-                      : `<span class="grid-grade-val" style="color:${gradeColor}; font-weight:700; font-size:12px; line-height:1;" title="Theme ${tc} Grade ${cleanGrade}">${cleanGrade}</span>`;
+                      ? `<span class="grid-grade-val grid-grade-star" style="color:var(--grade-star); font-size:12px; font-weight:var(--fw-strong); text-shadow:0 0 6px var(--grade-star-glow, rgba(255,45,135,0.4)); line-height:1;" title="Theme ${tc} Grade ★ (100% Excellent)">★</span>`
+                      : `<span class="grid-grade-val" style="color:${gradeColor}; font-weight:var(--fw-strong); font-size:12px; line-height:1;" title="Theme ${tc} Grade ${cleanGrade}">${cleanGrade}</span>`;
                   } else if (isTaskCompleted) {
                     gradeHtml = `<span style="display:inline-flex;color:var(--primary-tactical, #38bdf8);" title="Exam Ready & Unlocked (${earnedTasks}/${maxTasks} Tasks Done). Waiting for student attempt.">${getSvgIcon('lock', 12)}</span>`;
                   }
@@ -7052,11 +7052,11 @@ if (typeof window !== 'undefined') {
 
                   let passHtml = `<span style="color:#64748b; font-size:12px;" title="Exam Not Attempted">—</span>`;
                   if (isForgiven) {
-                    passHtml = `<span class="status-badge-forgive" style="color:var(--grade-e); font-weight:700; font-size:12px;" title="Forgiven Waiver Granted (Grade F - Passed)">F</span>`;
+                    passHtml = `<span class="status-badge-forgive" style="color:var(--grade-e); font-weight:var(--fw-strong); font-size:12px;" title="Forgiven Waiver Granted (Grade F - Passed)">F</span>`;
                   } else if (hasExamAttempt && isPassed) {
                     passHtml = `<span style="color:var(--grade-a); display:inline-flex; align-items:center;" title="Passed (${scoreVal}%)">${getSvgIcon('check-circle', 14)}</span>`;
                   } else if (hasExamAttempt && !isPassed) {
-                    passHtml = `<span style="color:var(--grade-e); font-weight:700; font-size:12px;" title="Failed (${scoreVal}%)">—</span>`;
+                    passHtml = `<span style="color:var(--grade-e); font-weight:var(--fw-strong); font-size:12px;" title="Failed (${scoreVal}%)">—</span>`;
                   }
 
                   return `
@@ -7313,7 +7313,7 @@ if (typeof window !== 'undefined') {
                   align: 'center',
                   width: '45px',
                   minWidth: '36px',
-                  render: (val, row) => `<span style="color:#38bdf8; font-weight:400; font-size:12px; font-variant-numeric:tabular-nums; line-height:1;" title="Batch ${escapeHtml(row.batch)}">${escapeHtml(row.batch)}</span>`
+                  render: (val, row) => `<span style="color:#38bdf8; font-weight:var(--fw-body); font-size:12px; font-variant-numeric:tabular-nums; line-height:1;" title="Batch ${escapeHtml(row.batch)}">${escapeHtml(row.batch)}</span>`
                 },
                 {
                   key: 'nis',
@@ -7326,7 +7326,7 @@ if (typeof window !== 'undefined') {
                   minWidth: '70px',
                   render: (val, row) => {
                     const nisVal = (row.nis || '').trim();
-                    return `<span style="color:${nisVal ? 'var(--clr-text-1)' : 'var(--clr-text-3)'}; font-weight:${nisVal ? '600' : '400'}; font-size:12px; font-variant-numeric:tabular-nums; line-height:1; white-space:nowrap;" title="NIS: ${escapeHtml(nisVal || '—')}">${escapeHtml(nisVal || '—')}</span>`;
+                    return `<span style="color:${nisVal ? 'var(--clr-text-1)' : 'var(--clr-text-3)'}; font-weight:${nisVal ? 'var(--fw-strong)' : 'var(--fw-body)'}; font-size:12px; font-variant-numeric:tabular-nums; line-height:1; white-space:nowrap;" title="NIS: ${escapeHtml(nisVal || '—')}">${escapeHtml(nisVal || '—')}</span>`;
                   }
                 },
                 {
@@ -7340,8 +7340,8 @@ if (typeof window !== 'undefined') {
                   render: (val, row) => {
                     const origName = row.displayName || row.name || '';
                     const smartHtml = (typeof renderSmartStudentName === 'function')
-                      ? renderSmartStudentName(origName, { nickname: row.nickname || '', studentId: row.id, style: 'color:var(--clr-text-1); font-size:12px; font-weight:400; flex:1; min-width:0;' })
-                      : `<span style="color:var(--clr-text-1); font-size:12px; font-weight:400; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; flex:1;">${escapeHtml(origName)}</span>`;
+                      ? renderSmartStudentName(origName, { nickname: row.nickname || '', studentId: row.id, style: 'color:var(--clr-text-1); font-size:12px; font-weight:var(--fw-body); flex:1; min-width:0;' })
+                      : `<span style="color:var(--clr-text-1); font-size:12px; font-weight:var(--fw-body); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; flex:1;">${escapeHtml(origName)}</span>`;
                     return `
                       <div style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap; width:100%; display:flex; align-items:center; gap:2px;"
                            title="${escapeHtml(origName)}&#10;Click name to choose nickname">
@@ -7372,7 +7372,7 @@ if (typeof window !== 'undefined') {
                         : 'var(--clr-text-3)';
                       const tip = row.progressTooltip || `${row.completedCount}/${row.totalClassTests} Activities Done (${row.progressPct}%)`;
                       return `
-                        <div style="color:${progColor}; font-size:12px; font-weight:400; font-variant-numeric:tabular-nums; line-height:1;" title="${escapeHtml(tip)}">${row.progressPct}%</div>
+                        <div style="color:${progColor}; font-size:12px; font-weight:var(--fw-body); font-variant-numeric:tabular-nums; line-height:1;" title="${escapeHtml(tip)}">${row.progressPct}%</div>
                       `;
                     }
                   },
@@ -7400,7 +7400,7 @@ if (typeof window !== 'undefined') {
                         : '#ffffff';
                       const displayScore = Math.round(Number(val || 0)).toString();
                       return `
-                        <div style="font-weight:700; font-size:12px; font-variant-numeric:tabular-nums; line-height:1; color:${scoreColor};" title="Total Points (Tasks/Drills + Exams): ${displayScore} pts">
+                        <div style="font-weight:var(--fw-strong); font-size:12px; font-variant-numeric:tabular-nums; line-height:1; color:${scoreColor};" title="Total Points (Tasks/Drills + Exams): ${displayScore} pts">
                           ${displayScore}
                         </div>
                       `;
@@ -8068,7 +8068,7 @@ if (typeof window !== 'undefined') {
               <div class="modal-header title-area" style="height:40px !important; min-height:40px !important; max-height:40px !important; padding:0 20px !important; border-bottom:1.5px solid rgba(255,255,255,0.16) !important; display:flex !important; align-items:center !important; justify-content:center !important; text-align:center !important; background:#1e293b !important; box-sizing:border-box !important; flex-shrink:0 !important; margin:0 !important;">
                 <div style="display:inline-flex; align-items:center; gap:10px;">
                   <span style="display:inline-block; width:10px; height:10px; border-radius:50%; background:${themeColor}; box-shadow:0 0 10px ${themeColor}; flex-shrink:0;"></span>
-                  <h3 class="modal-title" style="margin:0 !important; font-family:var(--fm-font-display,'Inter',sans-serif) !important; font-size:16px !important; font-weight:800 !important; color:#ffffff !important; line-height:1 !important; letter-spacing:0.04em !important; text-transform:uppercase !important;">
+                  <h3 class="modal-title" style="margin:0 !important; font-family:var(--fm-font-display,'Inter',sans-serif) !important; font-size:16px !important; font-weight:var(--fw-strong) !important; color:#ffffff !important; line-height:1 !important; letter-spacing:0.04em !important; text-transform:uppercase !important;">
                     THEME ${escapeHtml(tc)} · TOPIC ${escapeHtml(topicCode)} ${escapeHtml(compLabel).toUpperCase()} — ATTEMPT DETAILS
                   </h3>
                 </div>
@@ -8079,11 +8079,11 @@ if (typeof window !== 'undefined') {
                 <!-- Header Summary Card -->
                 <div style="background:#131c2e; border:1px solid rgba(255,255,255,0.08); border-radius:8px; padding:20px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:20px;">
                   <div style="display:flex; flex-direction:column; gap:4px; min-width:200px;">
-                    <div style="font-size:12px; font-weight:700; color:#64748b; text-transform:uppercase; letter-spacing:0.05em;">Student</div>
-                    <div style="font-family:var(--fm-font-display,'Inter',sans-serif); font-size:16px; font-weight:800; color:#ffffff;">
+                    <div style="font-size:12px; font-weight:var(--fw-strong); color:#64748b; text-transform:uppercase; letter-spacing:0.05em;">Student</div>
+                    <div style="font-family:var(--fm-font-display,'Inter',sans-serif); font-size:16px; font-weight:var(--fw-strong); color:#ffffff;">
                       ${escapeHtml(studentName)}
                     </div>
-                    <div style="font-size:12px; color:var(--admin-text-muted, #94a3b8); font-weight:500;">
+                    <div style="font-size:12px; color:var(--admin-text-muted, #94a3b8); font-weight:var(--fw-body);">
                       ${escapeHtml(taskTitle)} <span style="color:#64748b;">(${escapeHtml(taskCode)})</span>
                     </div>
                   </div>
@@ -8092,28 +8092,28 @@ if (typeof window !== 'undefined') {
                   <div style="display:flex; align-items:center; flex-wrap:wrap;">
                     <!-- Repetitions Progress -->
                     <div style="display:flex; flex-direction:column; align-items:center; justify-content:center; padding:0 20px; border-right:1px solid rgba(255,255,255,0.08);">
-                      <span style="font-size:12px; font-weight:700; color:var(--admin-text-muted, #94a3b8); text-transform:uppercase;">Repetitions</span>
-                      <span style="font-family:var(--fm-font-display,'Inter',sans-serif); font-size:16px; font-weight:800; color:${isTargetReached ? 'var(--grade-a)' : (completedReps > 0 ? '#38bdf8' : '#94a3b8')}; font-variant-numeric:tabular-nums;">
+                      <span style="font-size:12px; font-weight:var(--fw-strong); color:var(--admin-text-muted, #94a3b8); text-transform:uppercase;">Repetitions</span>
+                      <span style="font-family:var(--fm-font-display,'Inter',sans-serif); font-size:16px; font-weight:var(--fw-strong); color:${isTargetReached ? 'var(--grade-a)' : (completedReps > 0 ? '#38bdf8' : '#94a3b8')}; font-variant-numeric:tabular-nums;">
                         ${completedReps} / ${targetReps}
                       </span>
                     </div>
 
                     <!-- Best Rate -->
                     <div style="display:flex; flex-direction:column; align-items:center; justify-content:center; padding:0 20px; border-right:1px solid rgba(255,255,255,0.08);">
-                      <span style="font-size:12px; font-weight:700; color:var(--admin-text-muted, #94a3b8); text-transform:uppercase;">Best Rate</span>
-                      <span style="font-family:var(--fm-font-display,'Inter',sans-serif); font-size:16px; font-weight:800; color:${bestAttempt ? (typeof getGradeColorByScore === 'function' ? getGradeColorByScore(bestAttempt.pct) : '#ffffff') : '#94a3b8'}; font-variant-numeric:tabular-nums;">
+                      <span style="font-size:12px; font-weight:var(--fw-strong); color:var(--admin-text-muted, #94a3b8); text-transform:uppercase;">Best Rate</span>
+                      <span style="font-family:var(--fm-font-display,'Inter',sans-serif); font-size:16px; font-weight:var(--fw-strong); color:${bestAttempt ? (typeof getGradeColorByScore === 'function' ? getGradeColorByScore(bestAttempt.pct) : '#ffffff') : '#94a3b8'}; font-variant-numeric:tabular-nums;">
                         ${bestAttempt ? `${Math.round(bestAttempt.pct)}%` : '—'}
                       </span>
                     </div>
 
                     <!-- Best Grade Badge -->
                     <div style="display:flex; flex-direction:column; align-items:center; justify-content:center; padding:0 0 0 20px;">
-                      <span style="font-size:12px; font-weight:700; color:var(--admin-text-muted, #94a3b8); text-transform:uppercase; margin-bottom:2px;">Grade</span>
+                      <span style="font-size:12px; font-weight:var(--fw-strong); color:var(--admin-text-muted, #94a3b8); text-transform:uppercase; margin-bottom:2px;">Grade</span>
                       ${(() => {
                         if (!bestAttempt) return '<span style="color:#64748b; font-size:16px;">—</span>';
                         const gSym = String(bestAttempt.grade || (typeof calculateGrade === 'function' ? calculateGrade(bestAttempt.pct) : 'C')).trim();
                         const gColor = typeof getGradeColor === 'function' ? getGradeColor(gSym) : (TOPSCORE_COLORS[gSym] || '#94a3b8');
-                        return `<span class="grade-circle" style="display:inline-flex; width:26px; height:30px; border-radius:50%; align-items:center; justify-content:center; font-family:var(--fm-font-display,'Inter',sans-serif); font-weight:900; font-size:12px; color:#0f172a; background:${gColor}; box-shadow:0 1px 4px rgba(0,0,0,0.3);">${escapeHtml(gSym)}</span>`;
+                        return `<span class="grade-circle" style="display:inline-flex; width:26px; height:30px; border-radius:50%; align-items:center; justify-content:center; font-family:var(--fm-font-display,'Inter',sans-serif); font-weight:var(--fw-strong); font-size:12px; color:#0f172a; background:${gColor}; box-shadow:0 1px 4px rgba(0,0,0,0.3);">${escapeHtml(gSym)}</span>`;
                       })()}
                     </div>
                   </div>
@@ -8149,34 +8149,34 @@ if (typeof window !== 'undefined') {
 
                         return `
                           <tr class="${isBest ? 'is-best-attempt' : ''}">
-                            <td style="font-weight:700; color:#ffffff;">
+                            <td style="font-weight:var(--fw-strong); color:#ffffff;">
                               #${idx + 1}
-                              ${isBest ? '<span style="font-size:12px; font-weight:800; color:var(--grade-a); margin-left:4px;">★ BEST</span>' : ''}
+                              ${isBest ? '<span style="font-size:12px; font-weight:var(--fw-strong); color:var(--grade-a); margin-left:4px;">★ BEST</span>' : ''}
                             </td>
                             <td style="text-align:left; padding-left:20px; color:var(--admin-text-main, #cbd5e1); font-size:12px;">
                               ${escapeHtml(dateFormatted)}
                             </td>
-                            <td style="font-weight:600; color:#ffffff;">
+                            <td style="font-weight:var(--fw-strong); color:#ffffff;">
                               ${rawScore} / ${totalQ}
                             </td>
-                            <td style="font-weight:700; color:${rateColor};">
+                            <td style="font-weight:var(--fw-strong); color:${rateColor};">
                               ${pctVal}%
                             </td>
-                            <td style="font-weight:700; color:${rateColor};">
+                            <td style="font-weight:var(--fw-strong); color:${rateColor};">
                               ${roundedPts}
                             </td>
                             <td>
-                              <span class="grade-circle" style="display:inline-flex; width:24px; height:20px; border-radius:50%; align-items:center; justify-content:center; font-family:var(--fm-font-display,'Inter',sans-serif); font-weight:900; font-size:12px; color:#0f172a; background:${gradeBg};">
+                              <span class="grade-circle" style="display:inline-flex; width:24px; height:20px; border-radius:50%; align-items:center; justify-content:center; font-family:var(--fm-font-display,'Inter',sans-serif); font-weight:var(--fw-strong); font-size:12px; color:#0f172a; background:${gradeBg};">
                                 ${escapeHtml(gradeSym)}
                               </span>
                             </td>
                             <td>
                               <div style="display:inline-flex; align-items:center; gap:6px;">
-                                <span style="display:inline-flex; align-items:center; gap:4px; font-weight:700; font-size:12px; color:${pctVal === 0 ? 'var(--grade-c)' : 'var(--grade-a)'};">
+                                <span style="display:inline-flex; align-items:center; gap:4px; font-weight:var(--fw-strong); font-size:12px; color:${pctVal === 0 ? 'var(--grade-c)' : 'var(--grade-a)'};">
                                   ${getSvgIcon('check-circle', 13)} ${pctVal === 0 ? 'PENDING AI' : 'COMPLETED'}
                                 </span>
                                 ${isStorytellingModal ? `
-                                  <button type="button" onclick="window.reEvaluateStorytellingAttempt('${att.id}', '${studentId}', '${safeStuName}', '${tc}', '${topicCode}', '${comp}', '${taskId}', this)" style="height:30px; padding:0 10px; border-radius:6px; font-size:12px; font-weight:700; background:rgba(56,189,248,0.12); border:1px solid rgba(56,189,248,0.45); color:#38bdf8; cursor:pointer; white-space:nowrap;">
+                                  <button type="button" onclick="window.reEvaluateStorytellingAttempt('${att.id}', '${studentId}', '${safeStuName}', '${tc}', '${topicCode}', '${comp}', '${taskId}', this)" style="height:30px; padding:0 10px; border-radius:6px; font-size:12px; font-weight:var(--fw-strong); background:rgba(56,189,248,0.12); border:1px solid rgba(56,189,248,0.45); color:#38bdf8; cursor:pointer; white-space:nowrap;">
                                     Speech re-Evaluation
                                   </button>
                                 ` : ''}
@@ -8198,7 +8198,7 @@ if (typeof window !== 'undefined') {
 
               <!-- Standardized 60px CTA Area (§1.5.2 & §1.5.4 Centered Single Button SSOT) -->
               <div class="modal-footer cta-area" style="height:60px !important; min-height:60px !important; max-height:60px !important; border-top:1.5px solid rgba(255,255,255,0.16) !important; display:flex !important; align-items:center !important; justify-content:center !important; background:var(--admin-bg-card, #0f172a) !important; flex-shrink:0 !important; margin:0 !important; padding:0 20px !important;">
-                <button type="button" id="btn-close-topic-attempts-modal" style="height:40px; padding:0 40px; border-radius:6px; font-family:var(--fm-font-sans,'Inter',sans-serif); font-size:14px; font-weight:700; text-transform:uppercase; letter-spacing:0.05em; background:rgba(255,255,255,0.06); border:1.5px solid rgba(255,255,255,0.22); color:var(--admin-text-main, #f8fafc); cursor:pointer; transition:all 0.15s ease;">
+                <button type="button" id="btn-close-topic-attempts-modal" style="height:40px; padding:0 40px; border-radius:6px; font-family:var(--fm-font-sans,'Inter',sans-serif); font-size:14px; font-weight:var(--fw-strong); text-transform:uppercase; letter-spacing:0.05em; background:rgba(255,255,255,0.06); border:1.5px solid rgba(255,255,255,0.22); color:var(--admin-text-main, #f8fafc); cursor:pointer; transition:all 0.15s ease;">
                   CLOSE
                 </button>
               </div>
@@ -8700,8 +8700,8 @@ if (typeof window !== 'undefined') {
               }
               if (window.setBottomInfobar) {
                 window.setBottomInfobar(
-                  `<div style="display:inline-flex; align-items:center; gap:8px; font-size:12px; color:var(--admin-text-muted, #94a3b8); font-weight:600;"><span>${getSvgIcon('lock', 14)} TopsCore System Settings &amp; Security Protocols</span></div>`,
-                  `<div style="display:inline-flex; align-items:center; gap:8px;"><span style="font-size: 12px; color:#64748b; font-weight:600;">Build 2026.11 • Operational</span></div>`
+                  `<div style="display:inline-flex; align-items:center; gap:8px; font-size:12px; color:var(--admin-text-muted, #94a3b8); font-weight:var(--fw-strong);"><span>${getSvgIcon('lock', 14)} TopsCore System Settings &amp; Security Protocols</span></div>`,
+                  `<div style="display:inline-flex; align-items:center; gap:8px;"><span style="font-size: 12px; color:#64748b; font-weight:var(--fw-strong);">Build 2026.11 • Operational</span></div>`
                 );
               }
               area.innerHTML = `<div id="unified-settings-content" style="padding-top: 0.75rem;"></div>`;
@@ -8785,7 +8785,7 @@ if (typeof window !== 'undefined') {
         area.innerHTML = `
           <div class="empty-state card mt-4" style="padding:3.5rem 1.5rem; text-align:center; max-width:600px; margin:2rem auto; border:1px solid rgba(239,68,68,0.3); background:rgba(239,68,68,0.04);">
             <div style="font-size: 30px; margin-bottom:1rem; color:var(--grade-e);">${getSvgIcon('alert-triangle', 30)}</div>
-            <h3 style="color:var(--clr-text-1); font-size: 16px; font-weight:700; margin-bottom:0.5rem;">Section Loading Interrupted</h3>
+            <h3 style="color:var(--clr-text-1); font-size: 16px; font-weight:var(--fw-strong); margin-bottom:0.5rem;">Section Loading Interrupted</h3>
             <p class="text-danger text-sm" style="margin-bottom:1.5rem; word-break:break-word;">${escapeHtml(e?.message || 'An unexpected error occurred.')}</p>
             <div class="d-flex gap-3 justify-center">
               <button class="btn btn-primary btn-sm" onclick="window.loadSection('${section}')">&#8635; Retry Section</button>
@@ -8877,7 +8877,7 @@ window._deleteRecord = async (section, id, name) => {
         titleEl.textContent = `Delete Batch "${escapeHtml(name)}"?`;
         msgEl.innerHTML = `
           <div style="text-align:left; background:rgba(var(--grade-e-rgb),0.12); border:1px solid rgba(var(--grade-e-rgb),0.35); border-radius:8px; padding:10px; margin-bottom:10px;">
-            <div style="font-weight:700; color:var(--grade-e); font-size: 16px; margin-bottom:6px;">${getSvgIcon('alert-triangle', 16)} Connected Data Alert</div>
+            <div style="font-weight:var(--fw-strong); color:var(--grade-e); font-size: 16px; margin-bottom:6px;">${getSvgIcon('alert-triangle', 16)} Connected Data Alert</div>
             <div style="font-size: 12px; color:var(--clr-text-1); margin-bottom:6px;">
               This Batch currently has <strong>${students.length} enrolled student(s)</strong>.
             </div>
@@ -8922,7 +8922,7 @@ window._deleteRecord = async (section, id, name) => {
         titleEl.textContent = `Delete Program "${escapeHtml(name)}"?`;
         msgEl.innerHTML = `
           <div style="text-align:left; background:rgba(var(--grade-e-rgb),0.12); border:1px solid rgba(var(--grade-e-rgb),0.35); border-radius:8px; padding:10px; margin-bottom:10px;">
-            <div style="font-weight:700; color:var(--grade-e); font-size: 16px; margin-bottom:6px;">${getSvgIcon('alert-triangle', 16)} Connected Data Alert</div>
+            <div style="font-weight:var(--fw-strong); color:var(--grade-e); font-size: 16px; margin-bottom:6px;">${getSvgIcon('alert-triangle', 16)} Connected Data Alert</div>
             <div style="font-size: 12px; color:var(--clr-text-1); margin-bottom:6px;">
               This Program contains <strong>${bIds.length} batch(es)</strong> and <strong>${studentCount} student(s)</strong>.
             </div>
@@ -8978,7 +8978,7 @@ window._deleteRecord = async (section, id, name) => {
         titleEl.textContent = `Delete Institution "${escapeHtml(name)}"?`;
         msgEl.innerHTML = `
           <div style="text-align:left; background:rgba(var(--grade-e-rgb),0.12); border:1px solid rgba(var(--grade-e-rgb),0.35); border-radius:8px; padding:10px; margin-bottom:10px;">
-            <div style="font-weight:700; color:var(--grade-e); font-size: 16px; margin-bottom:6px;">${getSvgIcon('alert-triangle', 16)} Connected Hierarchy Alert</div>
+            <div style="font-weight:var(--fw-strong); color:var(--grade-e); font-size: 16px; margin-bottom:6px;">${getSvgIcon('alert-triangle', 16)} Connected Hierarchy Alert</div>
             <div style="font-size: 12px; color:var(--clr-text-1); margin-bottom:6px;">
               This Institution contains <strong>${pIds.length} program(s)</strong>, <strong>${bIds.length} batch(es)</strong>, and <strong>${studentCount} student(s)</strong>.
             </div>

@@ -220,7 +220,7 @@ async function openCrudModal(section, record) {
         infoCard.className = 'test-settings-card';
         infoCard.style.cssText = 'background: var(--admin-bg-card, #0f172a); border: 1px solid rgba(56, 189, 248, 0.25); border-radius: 10px; padding: 10px 20px; margin-bottom: 20px; box-shadow: 0 4px 12px rgba(0,0,0,0.3);';
         infoCard.innerHTML = `
-          <div style="font-size: 16px; font-weight: 800; color: #38bdf8; line-height: 1.35;">
+          <div style="font-size: 16px; font-weight:var(--fw-strong); color: #38bdf8; line-height: 1.35;">
             ${escapeHtml(record.title || record.display_name || 'Test Settings')}
           </div>
           <div style="display: flex; flex-wrap: wrap; gap: 10px; font-size: 12px; color: var(--admin-text-muted, #94a3b8); margin-top: 6px;">
@@ -621,7 +621,7 @@ async function openCrudModal(section, record) {
             const val = enrollInput.value;
             if (!val) {
               if (durationHint) {
-                durationHint.innerHTML = `<span style="color: var(--grade-a); font-weight: 600;">${getSvgIcon('zap', 13)} ${w} Week${w > 1 ? 's' : ''} × ${mpw}/wk = ${tot} Meetings</span>${curSuffix}`;
+                durationHint.innerHTML = `<span style="color: var(--grade-a); font-weight:var(--fw-strong);">${getSvgIcon('zap', 13)} ${w} Week${w > 1 ? 's' : ''} × ${mpw}/wk = ${tot} Meetings</span>${curSuffix}`;
               }
               return;
             }
@@ -645,7 +645,7 @@ async function openCrudModal(section, record) {
             const fParts = (finalInput.value || '').split('-');
             const endTxt = fParts.length === 3 ? ` (${fParts[2]}/${fParts[1]}/${fParts[0]})` : '';
             if (durationHint) {
-              durationHint.innerHTML = `<span style="color: var(--grade-a); font-weight: 600;">${getSvgIcon('zap', 13)} ${w} Week${w > 1 ? 's' : ''} × ${mpw}/wk = ${tot} Meetings</span>${endTxt}${curSuffix}`;
+              durationHint.innerHTML = `<span style="color: var(--grade-a); font-weight:var(--fw-strong);">${getSvgIcon('zap', 13)} ${w} Week${w > 1 ? 's' : ''} × ${mpw}/wk = ${tot} Meetings</span>${endTxt}${curSuffix}`;
             }
           };
 
@@ -1356,39 +1356,39 @@ async function loadDuplicateStudents(scope = 'all') {
         // Same Class vs Cross-Class label (Strict Zero-Pill / Zero-Box Invariant: clean unboxed text)
         const isSameClass = group.isSameClass ?? (group.candidates || []).every(c => c.batch_id === group.candidates[0]?.batch_id);
         const typeTagHtml = isSameClass
-          ? `<span style="color: var(--primary-tactical, #38bdf8); font-size: 12px; font-weight: 700; margin-left: 6px;">(Same Class)</span>`
-          : `<span style="color: var(--quad-b, #FF8C00); font-size: 12px; font-weight: 700; margin-left: 6px;">(Cross-Class)</span>`;
+          ? `<span style="color: var(--primary-tactical, #38bdf8); font-size: 12px; font-weight:var(--fw-strong); margin-left: 6px;">(Same Class)</span>`
+          : `<span style="color: var(--quad-b, #FF8C00); font-size: 12px; font-weight:var(--fw-strong); margin-left: 6px;">(Cross-Class)</span>`;
 
         html += `
           <div class="card" style="padding: 10px; margin-bottom: 10px; background: var(--admin-bg-card, #0f172a); border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 8px; box-sizing: border-box; display: flex; flex-direction: column; gap: 8px; flex-shrink: 0 !important; min-height: auto !important; overflow: visible !important;">
-            <div style="font-size: 14px; font-weight: 800; color: var(--admin-text-main, #f8fafc); display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: nowrap;">
+            <div style="font-size: 14px; font-weight:var(--fw-strong); color: var(--admin-text-main, #f8fafc); display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: nowrap;">
               <div style="display: flex; align-items: center; gap: 6px; white-space: nowrap;">
                 <span>Duplicate Group ${gIdx + 1} &mdash; Name:</span>
-                <span style="color: #ffffff; font-weight: 800;">&ldquo;${escapeHtml(group.name)}&rdquo;</span>
+                <span style="color: #ffffff; font-weight:var(--fw-strong);">&ldquo;${escapeHtml(group.name)}&rdquo;</span>
                 ${typeTagHtml}
               </div>
               <div style="display: flex; align-items: center; gap: 6px; background: var(--admin-bg-card, #0f172a); border: 1px solid rgba(255, 255, 255, 0.18); border-radius: 6px; padding: 4px 10px; font-size: 12px; white-space: nowrap;">
-                <span style="color: var(--admin-text-muted, #94a3b8); font-weight: 700; text-transform: uppercase; font-size: 12px; letter-spacing: 0.04em;">RESULT:</span>
+                <span style="color: var(--admin-text-muted, #94a3b8); font-weight:var(--fw-strong); text-transform: uppercase; font-size: 12px; letter-spacing: 0.04em;">RESULT:</span>
                 <strong style="color: #ffffff; font-size: 12px;">${escapeHtml(group.name)}</strong>
                 ${resultSuffixHtml}
                 <span style="color: rgba(255,255,255,0.25);">&bull;</span>
-                <span style="color: var(--primary-tactical, #38bdf8); font-weight: 700;">${escapeHtml(activeBatchDisplay)}</span>
+                <span style="color: var(--primary-tactical, #38bdf8); font-weight:var(--fw-strong);">${escapeHtml(activeBatchDisplay)}</span>
                 <span style="color: rgba(255,255,255,0.25);">&bull;</span>
-                <span style="color: var(--grade-a, #00c000); font-weight: 700;">${totalAttempts} ATTEMPTS</span>
+                <span style="color: var(--grade-a, #00c000); font-weight:var(--fw-strong);">${totalAttempts} ATTEMPTS</span>
               </div>
             </div>
             <div style="width: 100%;">
               <table class="admin-standard-table" style="width: 100%; border-collapse: collapse; font-family: var(--fm-font-sans, 'Inter', sans-serif); font-size: 12px; table-layout: auto;">
                 <thead>
                   <tr style="height: 30px; border-bottom: 1.5px solid rgba(255, 255, 255, 0.12); background: var(--admin-bg-card, #0f172a);">
-                    <th style="padding: 0 10px; font-size: 12px; font-weight: 700; color: var(--admin-text-muted, #94a3b8); text-transform: uppercase; letter-spacing: 0.04em; text-align: center; width: 90px; white-space: nowrap !important;">RECORD UUID</th>
-                    <th style="padding: 0 10px; font-size: 12px; font-weight: 700; color: var(--admin-text-muted, #94a3b8); text-transform: uppercase; letter-spacing: 0.04em; text-align: center; width: 140px; white-space: nowrap !important;">PROGRAM / LEVEL</th>
-                    <th style="padding: 0 10px; font-size: 12px; font-weight: 700; color: var(--admin-text-muted, #94a3b8); text-transform: uppercase; letter-spacing: 0.04em; text-align: center; width: 90px; white-space: nowrap !important;">BATCH</th>
-                    <th style="padding: 0 10px; font-size: 12px; font-weight: 700; color: var(--admin-text-muted, #94a3b8); text-transform: uppercase; letter-spacing: 0.04em; text-align: center; width: 75px; white-space: nowrap !important;">INSTITUTION</th>
-                    <th style="padding: 0 10px; font-size: 12px; font-weight: 700; color: var(--admin-text-muted, #94a3b8); text-transform: uppercase; letter-spacing: 0.04em; text-align: center; width: 100px; white-space: nowrap !important;">ATTEMPTS</th>
-                    <th style="padding: 0 10px; font-size: 12px; font-weight: 700; color: var(--admin-text-muted, #94a3b8); text-transform: uppercase; letter-spacing: 0.04em; text-align: center; width: 95px; white-space: nowrap !important;">CREATED AT</th>
-                    <th style="padding: 0 10px; font-size: 12px; font-weight: 700; color: var(--admin-text-muted, #94a3b8); text-transform: uppercase; letter-spacing: 0.04em; text-align: center; width: 220px; white-space: nowrap !important;">ACTION</th>
-                    <th style="padding: 0 10px; font-size: 12px; font-weight: 700; color: var(--admin-text-muted, #94a3b8); text-transform: uppercase; letter-spacing: 0.04em; text-align: center; width: 250px; white-space: nowrap !important;">RESULT PREVIEW</th>
+                    <th style="padding: 0 10px; font-size: 12px; font-weight:var(--fw-strong); color: var(--admin-text-muted, #94a3b8); text-transform: uppercase; letter-spacing: 0.04em; text-align: center; width: 90px; white-space: nowrap !important;">RECORD UUID</th>
+                    <th style="padding: 0 10px; font-size: 12px; font-weight:var(--fw-strong); color: var(--admin-text-muted, #94a3b8); text-transform: uppercase; letter-spacing: 0.04em; text-align: center; width: 140px; white-space: nowrap !important;">PROGRAM / LEVEL</th>
+                    <th style="padding: 0 10px; font-size: 12px; font-weight:var(--fw-strong); color: var(--admin-text-muted, #94a3b8); text-transform: uppercase; letter-spacing: 0.04em; text-align: center; width: 90px; white-space: nowrap !important;">BATCH</th>
+                    <th style="padding: 0 10px; font-size: 12px; font-weight:var(--fw-strong); color: var(--admin-text-muted, #94a3b8); text-transform: uppercase; letter-spacing: 0.04em; text-align: center; width: 75px; white-space: nowrap !important;">INSTITUTION</th>
+                    <th style="padding: 0 10px; font-size: 12px; font-weight:var(--fw-strong); color: var(--admin-text-muted, #94a3b8); text-transform: uppercase; letter-spacing: 0.04em; text-align: center; width: 100px; white-space: nowrap !important;">ATTEMPTS</th>
+                    <th style="padding: 0 10px; font-size: 12px; font-weight:var(--fw-strong); color: var(--admin-text-muted, #94a3b8); text-transform: uppercase; letter-spacing: 0.04em; text-align: center; width: 95px; white-space: nowrap !important;">CREATED AT</th>
+                    <th style="padding: 0 10px; font-size: 12px; font-weight:var(--fw-strong); color: var(--admin-text-muted, #94a3b8); text-transform: uppercase; letter-spacing: 0.04em; text-align: center; width: 220px; white-space: nowrap !important;">ACTION</th>
+                    <th style="padding: 0 10px; font-size: 12px; font-weight:var(--fw-strong); color: var(--admin-text-muted, #94a3b8); text-transform: uppercase; letter-spacing: 0.04em; text-align: center; width: 250px; white-space: nowrap !important;">RESULT PREVIEW</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -1405,26 +1405,26 @@ async function loadDuplicateStudents(scope = 'all') {
 
             html += `
                   <tr style="height: 40px; min-height: 40px; border-bottom: 1px solid rgba(255, 255, 255, 0.06); ${isPrimary ? 'background: rgba(0, 192, 0, 0.12);' : ''}">
-                    <td style="padding: 0 10px; font-family: var(--fm-font-sans, 'Inter', sans-serif); font-size: 12px; color: var(--admin-text-muted, #94a3b8); font-weight: 600; white-space: nowrap !important;">${student.id.substring(0,8)}...</td>
+                    <td style="padding: 0 10px; font-family: var(--fm-font-sans, 'Inter', sans-serif); font-size: 12px; color: var(--admin-text-muted, #94a3b8); font-weight:var(--fw-strong); white-space: nowrap !important;">${student.id.substring(0,8)}...</td>
                     <td style="padding: 0 10px; font-size: 12px; white-space: nowrap !important; line-height: 40px;">
-                      <strong style="color: var(--admin-text-main, #f8fafc); font-weight: 700; font-size: 12px;">${escapeHtml(progDisplay)}</strong>
-                      ${levelDisplay ? ` <span style="color: var(--grade-star, #a855f7); font-weight: 600; font-size: 12px;">(${escapeHtml(levelDisplay)})</span>` : ''}
+                      <strong style="color: var(--admin-text-main, #f8fafc); font-weight:var(--fw-strong); font-size: 12px;">${escapeHtml(progDisplay)}</strong>
+                      ${levelDisplay ? ` <span style="color: var(--grade-star, #a855f7); font-weight:var(--fw-strong); font-size: 12px;">(${escapeHtml(levelDisplay)})</span>` : ''}
                     </td>
-                    <td style="padding: 0 10px; font-size: 12px; font-weight: 700; color: ${batchDisplay !== 'Unassigned' ? 'var(--primary-tactical, #38bdf8)' : '#94a3b8'}; line-height: 40px; white-space: nowrap !important;">${escapeHtml(batchDisplay)}</td>
+                    <td style="padding: 0 10px; font-size: 12px; font-weight:var(--fw-strong); color: ${batchDisplay !== 'Unassigned' ? 'var(--primary-tactical, #38bdf8)' : '#94a3b8'}; line-height: 40px; white-space: nowrap !important;">${escapeHtml(batchDisplay)}</td>
                     <td style="padding: 0 10px; font-size: 12px; line-height: 40px; white-space: nowrap !important;">
-                      <span style="font-size: 12px !important; font-weight: 700; color: ${instDisplay === 'TOP' ? 'var(--quad-b, #ff8c00)' : 'var(--quad-a, #ff2d87)'}; display: inline-block; white-space: nowrap !important;">${escapeHtml(instDisplay)}</span>
+                      <span style="font-size: 12px !important; font-weight:var(--fw-strong); color: ${instDisplay === 'TOP' ? 'var(--quad-b, #ff8c00)' : 'var(--quad-a, #ff2d87)'}; display: inline-block; white-space: nowrap !important;">${escapeHtml(instDisplay)}</span>
                     </td>
                     <td style="padding: 0 10px; font-size: 12px; line-height: 40px; white-space: nowrap !important;">
-                      <span style="display: inline-block; color: ${attCount > 0 ? '#38bdf8' : '#94a3b8'}; font-weight: 700; font-size: 12px; font-variant-numeric: tabular-nums; white-space: nowrap !important;">${attCount} ATTEMPTS</span>
+                      <span style="display: inline-block; color: ${attCount > 0 ? '#38bdf8' : '#94a3b8'}; font-weight:var(--fw-strong); font-size: 12px; font-variant-numeric: tabular-nums; white-space: nowrap !important;">${attCount} ATTEMPTS</span>
                     </td>
                     <td style="padding: 0 10px; font-size: 12px; color: var(--admin-text-muted, #94a3b8); font-variant-numeric: tabular-nums; line-height: 40px; white-space: nowrap !important;">${createdDateStr}</td>
                     <td style="padding: 0 10px; text-align: right; white-space: nowrap !important; line-height: 40px;">
                       ${isPrimary ? `
-                        <span style="display: inline-flex; align-items: center; justify-content: center; height: 30px; padding: 0 8px; color: var(--grade-a, #00c000) !important; font-weight: 900 !important; font-size: 12px !important; text-transform: uppercase; letter-spacing: 0.04em; white-space: nowrap !important;">PRIMARY TARGET</span>
+                        <span style="display: inline-flex; align-items: center; justify-content: center; height: 30px; padding: 0 8px; color: var(--grade-a, #00c000) !important; font-weight:var(--fw-strong) !important; font-size: 12px !important; text-transform: uppercase; letter-spacing: 0.04em; white-space: nowrap !important;">PRIMARY TARGET</span>
                       ` : `
                         <div style="display: inline-flex; gap: 6px; align-items: center; justify-content: flex-end; white-space: nowrap !important;">
-                          <button type="button" class="btn btn-secondary btn-sm btn-set-primary" data-gidx="${gIdx}" data-id="${student.id}" style="height: 30px !important; min-height: 30px !important; line-height: 20px !important; padding: 0 8px !important; font-size: 12px !important; font-weight: 700; border-radius: 4px; border: 1px solid rgba(255, 255, 255, 0.25); white-space: nowrap !important;" title="Set this student as the primary profile to keep">Set as Primary</button>
-                          <button type="button" class="btn btn-warning btn-sm btn-merge-student" data-primary="${group.recommendedPrimaryId}" data-secondary="${student.id}" style="height: 30px !important; min-height: 30px !important; line-height: 20px !important; padding: 0 10px !important; font-size: 12px !important; font-weight: 800; border-radius: 4px; text-transform: uppercase; letter-spacing: 0.04em; white-space: nowrap !important;">Merge to Primary</button>
+                          <button type="button" class="btn btn-secondary btn-sm btn-set-primary" data-gidx="${gIdx}" data-id="${student.id}" style="height: 30px !important; min-height: 30px !important; line-height: 20px !important; padding: 0 8px !important; font-size: 12px !important; font-weight:var(--fw-strong); border-radius: 4px; border: 1px solid rgba(255, 255, 255, 0.25); white-space: nowrap !important;" title="Set this student as the primary profile to keep">Set as Primary</button>
+                          <button type="button" class="btn btn-warning btn-sm btn-merge-student" data-primary="${group.recommendedPrimaryId}" data-secondary="${student.id}" style="height: 30px !important; min-height: 30px !important; line-height: 20px !important; padding: 0 10px !important; font-size: 12px !important; font-weight:var(--fw-strong); border-radius: 4px; text-transform: uppercase; letter-spacing: 0.04em; white-space: nowrap !important;">Merge to Primary</button>
                         </div>
                       `}
                     </td>
@@ -1432,18 +1432,18 @@ async function loadDuplicateStudents(scope = 'all') {
                       ${isPrimary ? `
                         <div>
                           <div style="display: flex; align-items: center; gap: 4px;">
-                            <span style="color: #ffffff; font-weight: 700; font-size: 12px;">${escapeHtml(group.name)}</span>
+                            <span style="color: #ffffff; font-weight:var(--fw-strong); font-size: 12px;">${escapeHtml(group.name)}</span>
                             ${resultSuffixHtml}
-                            <span style="color: var(--grade-a, #00c000); font-size: 12px; font-weight: 800; text-transform: uppercase; margin-left: 4px;">[KEPT ACTIVE]</span>
+                            <span style="color: var(--grade-a, #00c000); font-size: 12px; font-weight:var(--fw-strong); text-transform: uppercase; margin-left: 4px;">[KEPT ACTIVE]</span>
                           </div>
                           <div style="font-size: 12px; color: var(--admin-text-muted, #94a3b8); margin-top: 1px;">
-                            <span style="color: var(--grade-a, #00c000); font-weight: 700;">${totalAttempts} attempts</span> &bull; <span style="color: #38bdf8; font-weight: 600;">${escapeHtml(activeBatchDisplay)}</span>
+                            <span style="color: var(--grade-a, #00c000); font-weight:var(--fw-strong);">${totalAttempts} attempts</span> &bull; <span style="color: #38bdf8; font-weight:var(--fw-strong);">${escapeHtml(activeBatchDisplay)}</span>
                           </div>
                         </div>
                       ` : `
                         <div>
-                          <div style="color: var(--admin-text-muted, #94a3b8); font-size: 12px; font-weight: 600;">
-                            Merged &rarr; <span style="color: var(--grade-e, #ff2d87); font-weight: 700;">Soft-Deleted</span>
+                          <div style="color: var(--admin-text-muted, #94a3b8); font-size: 12px; font-weight:var(--fw-strong);">
+                            Merged &rarr; <span style="color: var(--grade-e, #ff2d87); font-weight:var(--fw-strong);">Soft-Deleted</span>
                           </div>
                           <div style="font-size: 12px; color: #64748b; margin-top: 1px;">
                             Data & ${attCount} attempts moved to Primary
@@ -1574,11 +1574,11 @@ async function loadDuplicateQuestions() {
           html += `
                 <tr style="${qIdx === 0 ? 'background:rgba(var(--grade-a-rgb, 0, 192, 0), 0.1);' : 'background:rgba(var(--grade-e-rgb, 255, 0, 0), 0.05);'} border-bottom:1px solid rgba(255,255,255,0.05);">
                   <td style="padding:6px 4px; font-family: 'Inter', sans-serif;">${q.id.substring(0,8)}...</td>
-                  <td style="padding:6px 4px; font-weight:700;">#${q.question_order}</td>
+                  <td style="padding:6px 4px; font-weight:var(--fw-strong);">#${q.question_order}</td>
                   <td style="padding:6px 4px;">${escapeHtml(q.answer_type)}</td>
                   <td style="padding:6px 4px;" class="fw-700 text-primary">${q.answersCount || 0}</td>
                   <td style="padding:6px 4px; color:var(--admin-text-muted, #94a3b8);">${new Date(q.created_at).toLocaleDateString()}</td>
-                  <td style="padding:6px 4px; text-align:right;">${qIdx === 0 ? '<span style="color:var(--grade-a); font-weight:700; font-size:12px;">Primary (Keep)</span>' : '<span style="color:var(--grade-e); font-weight:700; font-size:12px;">Duplicate (Remove)</span>'}</td>
+                  <td style="padding:6px 4px; text-align:right;">${qIdx === 0 ? '<span style="color:var(--grade-a); font-weight:var(--fw-strong); font-size:12px;">Primary (Keep)</span>' : '<span style="color:var(--grade-e); font-weight:var(--fw-strong); font-size:12px;">Duplicate (Remove)</span>'}</td>
                 </tr>
           `;
         });
@@ -1647,7 +1647,7 @@ async function loadDuplicateQuestions() {
               <tbody>
                 ${group.candidates.map(q => `
                   <tr style="border-bottom:1px solid rgba(255,255,255,0.05);">
-                    <td style="padding:6px 4px; font-weight:700; color:var(--grade-c);">#${q.question_order}</td>
+                    <td style="padding:6px 4px; font-weight:var(--fw-strong); color:var(--grade-c);">#${q.question_order}</td>
                     <td style="padding:6px 4px;">${escapeHtml(q.question_text || '')}</td>
                     <td style="padding:6px 4px;">${escapeHtml(q.answer_type || '')}</td>
                   </tr>

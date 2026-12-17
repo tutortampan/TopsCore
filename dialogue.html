@@ -32,7 +32,7 @@
   <link rel="icon" type="image/x-icon" href="favicon.ico">
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/style.min.css?v=20261217_v375">
   <link rel="stylesheet" href="css/components/avatars.min.css">
   <link rel="stylesheet" href="css/dialogue.min.css?v=20261217_v375">
@@ -53,7 +53,7 @@
   <main class="conv-main-grid">
     <!-- 0. TOP THEME TITLE BAR (40px, single clean capsule) -->
     <div id="conv-theme-title-bar" style="width:100%; height:40px; min-height:40px; max-height:40px; flex:0 0 40px; display:flex; align-items:center; justify-content:center; padding:0 10px; background:rgba(15, 23, 42, 0.9); border:1px solid rgba(56, 189, 248, 0.35); border-radius:10px; box-sizing:border-box;">
-      <span id="conv-theme-title-text" style="font-size:14px; font-weight:800; color:#f8fafc; letter-spacing:0.3px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; text-transform:uppercase;">DIALOGUE</span>
+      <span id="conv-theme-title-text" style="font-size:14px; font-weight:var(--fw-strong); color:#f8fafc; letter-spacing:0.3px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; text-transform:uppercase;">DIALOGUE</span>
     </div>
 
     <!-- 1. PAIR / TRIO PORTRAIT HEADER + 20PX SPEAKING SHARE BAR (Zero Outer Wrapper, Strict 10px Gap) -->
@@ -178,12 +178,12 @@
         <div class="conv-eval-hero-strip">
           <div class="conv-eval-score-wrap">
             <div style="display:flex; align-items:baseline; gap:8px;">
-              <span style="font-size: 30px; font-weight: 900; color: #fff; line-height: 1;" id="modal-final-score">0%</span>
-              <span style="font-size: 14px; font-weight: 800; color: #38bdf8;" id="modal-final-points">0 / 100 PTS</span>
+              <span style="font-size: 30px; font-weight:var(--fw-strong); color: #fff; line-height: 1;" id="modal-final-score">0%</span>
+              <span style="font-size: 14px; font-weight:var(--fw-strong); color: #38bdf8;" id="modal-final-points">0 / 100 PTS</span>
             </div>
-            <span id="modal-final-predicate" style="font-size: 12px; color: #94a3b8; font-weight: 600;">Speaking Performance</span>
+            <span id="modal-final-predicate" style="font-size: 12px; color: #94a3b8; font-weight:var(--fw-strong);">Speaking Performance</span>
           </div>
-          <span id="modal-final-grade" class="grade-circle" style="width: 40px !important; height: 40px !important; min-width: 40px; font-size: 20px !important; font-weight: 800; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: var(--grade-star); color: #0F172A; flex-shrink: 0;">★</span>
+          <span id="modal-final-grade" class="grade-circle" style="width: 40px !important; height: 40px !important; min-width: 40px; font-size: 20px !important; font-weight:var(--fw-strong); border-radius: 50%; display: flex; align-items: center; justify-content: center; background: var(--grade-star); color: #0F172A; flex-shrink: 0;">★</span>
         </div>
 
         <!-- 4 Cambridge Speaking Pillars (25 pts each = 100 pts) -->
@@ -217,10 +217,10 @@
 
       <!-- 3. CTA Area / Modal Footer (60px Panel per Invariant 1.5.2 & 1.5.4) -->
       <div class="conv-modal-footer modal-footer" style="display:flex; justify-content:space-between; align-items:center; width:100%; padding:0 10px; gap:10px; box-sizing:border-box;">
-        <button id="btn-return-dashboard" class="btn conv-btn-ghost-sec" type="button" style="height:40px; min-height:40px; line-height:40px; padding:0 10px; font-size:12px; font-weight:700; border-radius:4px; box-sizing:border-box; color:#ffffff; background:rgba(255,0,0,0.15); border:1.5px solid var(--grade-e); cursor:pointer;">
+        <button id="btn-return-dashboard" class="btn conv-btn-ghost-sec" type="button" style="height:40px; min-height:40px; line-height:40px; padding:0 10px; font-size:12px; font-weight:var(--fw-strong); border-radius:4px; box-sizing:border-box; color:#ffffff; background:rgba(255,0,0,0.15); border:1.5px solid var(--grade-e); cursor:pointer;">
           DASHBOARD
         </button>
-        <button id="btn-view-report" class="btn" type="button" style="display:none; height:40px; min-height:40px; line-height:40px; padding:0 10px; font-size:12px; font-weight:800; border-radius:4px; box-sizing:border-box; color:#090D16; background:var(--grade-a); border:1.5px solid var(--grade-a); box-shadow:0 2px 8px rgba(0,0,0,0.35); cursor:pointer;">
+        <button id="btn-view-report" class="btn" type="button" style="display:none; height:40px; min-height:40px; line-height:40px; padding:0 10px; font-size:12px; font-weight:var(--fw-strong); border-radius:4px; box-sizing:border-box; color:#090D16; background:var(--grade-a); border:1.5px solid var(--grade-a); box-shadow:0 2px 8px rgba(0,0,0,0.35); cursor:pointer;">
           FULL REPORT &rarr;
         </button>
       </div>

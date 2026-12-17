@@ -215,7 +215,7 @@ function renderSubPanel(container, data, filteredData) {
     const count = grp === 'ALL' ? data.length : data.filter(d => d.group === grp).length;
     if (count === 0 && !isAct && grp !== 'ALL') return '';
     return `
-      <button type="button" class="btn btn-sm ${isAct ? 'btn-primary' : 'btn-outline'}" data-group-filter="${escHtml(grp)}" style="height:30px; line-height:20px; padding:0 8px; font-size:12px; font-weight:700; white-space:nowrap; border-radius:4px; flex-shrink:0; ${isAct ? 'background:#38bdf8; border-color:#38bdf8; color:#090d16;' : 'border-color:#334155; color:var(--admin-text-muted, #94a3b8);'}">
+      <button type="button" class="btn btn-sm ${isAct ? 'btn-primary' : 'btn-outline'}" data-group-filter="${escHtml(grp)}" style="height:30px; line-height:20px; padding:0 8px; font-size:12px; font-weight:var(--fw-strong); white-space:nowrap; border-radius:4px; flex-shrink:0; ${isAct ? 'background:#38bdf8; border-color:#38bdf8; color:#090d16;' : 'border-color:#334155; color:var(--admin-text-muted, #94a3b8);'}">
         ${escHtml(grp)} <span style="font-size:12px; opacity:0.8; margin-left:2px;">(${count})</span>
       </button>
     `;
@@ -228,8 +228,8 @@ function renderSubPanel(container, data, filteredData) {
         <span style="position:absolute; left:7px; top:50%; transform:translateY(-50%); color:#64748b; display:flex; align-items:center;">
           ${getSvgIcon('search', 12)}
         </span>
-        <input type="text" id="glossary-search-input" value="${escHtml(_searchQuery)}" placeholder="Search header..." style="width:100%; height:30px; box-sizing:border-box; background:#070a13; border:1px solid #334155; border-radius:4px; color:var(--admin-text-main, #f8fafc); font-size:12px; font-weight:500; padding:0 20px 0 20px; outline:none;" />
-        ${_searchQuery ? `<button type="button" id="btn-clear-glossary-search" style="position:absolute; right:6px; top:50%; transform:translateY(-50%); background:none; border:none; color:var(--admin-text-muted, #94a3b8); cursor:pointer; font-size:12px; font-weight:700;">×</button>` : ''}
+        <input type="text" id="glossary-search-input" value="${escHtml(_searchQuery)}" placeholder="Search header..." style="width:100%; height:30px; box-sizing:border-box; background:#070a13; border:1px solid #334155; border-radius:4px; color:var(--admin-text-main, #f8fafc); font-size:12px; font-weight:var(--fw-body); padding:0 20px 0 20px; outline:none;" />
+        ${_searchQuery ? `<button type="button" id="btn-clear-glossary-search" style="position:absolute; right:6px; top:50%; transform:translateY(-50%); background:none; border:none; color:var(--admin-text-muted, #94a3b8); cursor:pointer; font-size:12px; font-weight:var(--fw-strong);">×</button>` : ''}
       </div>
       <div style="width:1px; height:20px; background:rgba(255,255,255,0.12); flex-shrink:0;"></div>
       <div style="display:flex; align-items:center; gap:4px; flex-shrink:0;">
@@ -239,11 +239,11 @@ function renderSubPanel(container, data, filteredData) {
   `;
 
   // Right Sub Panel: Export, Add Term, Save & Edit Mode Toggle (Rightmost)
-  const neutralGhostBtn = 'height:30px; line-height:30px; padding:0 10px; font-size:12px; font-weight:700; background:transparent; border:1px solid rgba(255,255,255,0.2); color:#cbd5e1; border-radius:4px; cursor:pointer; display:inline-flex; align-items:center; gap:5px;';
+  const neutralGhostBtn = 'height:30px; line-height:30px; padding:0 10px; font-size:12px; font-weight:var(--fw-strong); background:transparent; border:1px solid rgba(255,255,255,0.2); color:#cbd5e1; border-radius:4px; cursor:pointer; display:inline-flex; align-items:center; gap:5px;';
 
   // Center Sub Panel: Summary
   const centerHtml = `
-    <div style="display:flex; align-items:center; gap:8px; font-size:12px; color:var(--admin-text-muted, #94a3b8); font-weight:600;">
+    <div style="display:flex; align-items:center; gap:8px; font-size:12px; color:var(--admin-text-muted, #94a3b8); font-weight:var(--fw-strong);">
       <span>HEADERS: <strong style="color:var(--admin-text-main, #f8fafc);">${filteredData.length} / ${data.length}</strong></span>
     </div>
   `;
@@ -259,12 +259,12 @@ function renderSubPanel(container, data, filteredData) {
       <button type="button" class="btn btn-sm" id="btn-glossary-reset" title="Reset SSOT" style="${neutralGhostBtn}">
         ${getSvgIcon('rotate-ccw', 11)}
       </button>
-      <button type="button" class="btn btn-sm" id="btn-glossary-save" style="${_isDirty ? 'height:30px; line-height:30px; font-size:12px; font-weight:800; background:#38bdf8; border:1px solid #38bdf8; color:#090d16; padding:0 10px; border-radius:4px; cursor:pointer;' : `${neutralGhostBtn} opacity:0.6; cursor:default;`}" ${_isDirty ? '' : 'disabled'}>
+      <button type="button" class="btn btn-sm" id="btn-glossary-save" style="${_isDirty ? 'height:30px; line-height:30px; font-size:12px; font-weight:var(--fw-strong); background:#38bdf8; border:1px solid #38bdf8; color:#090d16; padding:0 10px; border-radius:4px; cursor:pointer;' : `${neutralGhostBtn} opacity:0.6; cursor:default;`}" ${_isDirty ? '' : 'disabled'}>
         ${getSvgIcon('save', 12)} Save
       </button>
       <button type="button" class="btn btn-sm" id="btn-toggle-glossary-edit" style="${
         _isEditMode
-          ? 'height:30px; line-height:30px; padding:0 10px; font-size:12px; font-weight:800; border-radius:4px; cursor:pointer; display:flex; align-items:center; gap:5px; background:#38bdf8; border:1px solid #38bdf8; color:#090d16;'
+          ? 'height:30px; line-height:30px; padding:0 10px; font-size:12px; font-weight:var(--fw-strong); border-radius:4px; cursor:pointer; display:flex; align-items:center; gap:5px; background:#38bdf8; border:1px solid #38bdf8; color:#090d16;'
           : neutralGhostBtn
       }">
         ${getSvgIcon('edit-3', 12)} ${_isEditMode ? 'Done Editing' : 'Edit Mode'}
@@ -428,7 +428,7 @@ export async function renderSystemGlossary(container) {
     const brStyle = borderRight ? 'border-right:1px solid rgba(255,255,255,0.08);' : '';
     const textAl = align === 'center' ? 'text-align:center;' : '';
     return `
-      <th class="sortable-th${sortCls}" data-sort-col="${colKey}" title="Click to sort by ${label}" style="width:${w}; padding:5px 8px; font-weight:800; color:${isSorted ? '#38bdf8' : '#94a3b8'}; text-transform:uppercase; font-size:12px; cursor:pointer; user-select:none; ${textAl} ${brStyle} box-sizing:border-box;">
+      <th class="sortable-th${sortCls}" data-sort-col="${colKey}" title="Click to sort by ${label}" style="width:${w}; padding:5px 8px; font-weight:var(--fw-strong); color:${isSorted ? '#38bdf8' : '#94a3b8'}; text-transform:uppercase; font-size:12px; cursor:pointer; user-select:none; ${textAl} ${brStyle} box-sizing:border-box;">
         <span>${label}</span>
       </th>
     `;
@@ -460,7 +460,7 @@ export async function renderSystemGlossary(container) {
                 <!-- 6. SSOT REFERENCE -->
                 ${getSortTh('ssot_ref', 'SSOT Reference', '10%', '10%', 'left', _isEditMode)}
                 <!-- 7. ACTION (Edit Mode Only) -->
-                ${_isEditMode ? `<th style="width:5%; text-align:center; padding:5px 4px; font-weight:800; color:var(--grade-e, #ff0000); text-transform:uppercase; font-size:12px; box-sizing:border-box;">Action</th>` : ''}
+                ${_isEditMode ? `<th style="width:5%; text-align:center; padding:5px 4px; font-weight:var(--fw-strong); color:var(--grade-e, #ff0000); text-transform:uppercase; font-size:12px; box-sizing:border-box;">Action</th>` : ''}
               </tr>
             </thead>
             <tbody>
@@ -486,7 +486,7 @@ function renderTableRows(items, isEdit) {
   if (!items || items.length === 0) {
     return `
       <tr>
-        <td colspan="${isEdit ? '7' : '6'}" style="text-align:center; padding:3rem 1rem; color:#64748b; font-size: 12px; font-weight:600;">
+        <td colspan="${isEdit ? '7' : '6'}" style="text-align:center; padding:3rem 1rem; color:#64748b; font-size: 12px; font-weight:var(--fw-strong);">
           No table headers match the current filter / search.
         </td>
       </tr>
@@ -510,7 +510,7 @@ function renderTableRows(items, isEdit) {
           
           <!-- 1. LOKASI HEADER -->
           <td style="padding:6px 8px; vertical-align:top; border-right:1px solid rgba(255,255,255,0.05); word-break:break-word; overflow-wrap:break-word; white-space:normal; box-sizing:border-box;">
-            <span style="color:var(--admin-text-muted, #94a3b8); font-size:12px; font-weight:700; display:inline-block; line-height:1.25;">
+            <span style="color:var(--admin-text-muted, #94a3b8); font-size:12px; font-weight:var(--fw-strong); display:inline-block; line-height:1.25;">
               ${escHtml(item.group || 'General')}
             </span>
           </td>
@@ -518,7 +518,7 @@ function renderTableRows(items, isEdit) {
           <!-- 2. NAMA HEADER / ISTILAH -->
           <td style="padding:6px 8px; vertical-align:top; border-right:1px solid rgba(255,255,255,0.05); word-break:break-word; overflow-wrap:break-word; white-space:normal; box-sizing:border-box;">
             <div style="display:flex; align-items:flex-start; justify-content:space-between; gap:4px;">
-              <span class="glossary-term-name" style="font-weight:800; color:var(--admin-text-main, #f8fafc); font-size:12px; letter-spacing:0.01em; line-height:1.3;">
+              <span class="glossary-term-name" style="font-weight:var(--fw-strong); color:var(--admin-text-main, #f8fafc); font-size:12px; letter-spacing:0.01em; line-height:1.3;">
                 ${escHtml(item.term || '')}
               </span>
               <button type="button" class="btn-copy-term" data-copy-val="${escHtml(item.term || '')}" title="Copy header name" style="background:none; border:none; padding:0 6px; height:30px; min-height:30px; color:#64748b; cursor:pointer; border-radius:3px; display:inline-flex; align-items:center; flex-shrink:0;">
@@ -526,8 +526,8 @@ function renderTableRows(items, isEdit) {
               </button>
             </div>
             ${item.sample_val ? `
-              <div style="margin-top:4px; display:inline-flex; align-items:center; gap:4px; font-size:12px; font-weight:600; color:var(--primary-tactical, #38bdf8); background:rgba(56,189,248,0.08); border:1px solid rgba(56,189,248,0.2); padding:1px 6px; border-radius:3px; max-width:100%; box-sizing:border-box;">
-                <span style="color:#64748b; font-weight:700; flex-shrink:0;">Sample:</span>
+              <div style="margin-top:4px; display:inline-flex; align-items:center; gap:4px; font-size:12px; font-weight:var(--fw-strong); color:var(--primary-tactical, #38bdf8); background:rgba(56,189,248,0.08); border:1px solid rgba(56,189,248,0.2); padding:1px 6px; border-radius:3px; max-width:100%; box-sizing:border-box;">
+                <span style="color:#64748b; font-weight:var(--fw-strong); flex-shrink:0;">Sample:</span>
                 <span style="word-break:break-all;">${escHtml(item.sample_val)}</span>
               </div>
             ` : ''}
@@ -543,7 +543,7 @@ function renderTableRows(items, isEdit) {
             ${hasColor ? `
               <div style="display:inline-flex; align-items:center; justify-content:center; gap:5px; background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.08); padding:0 6px; border-radius:4px;">
                 <span style="display:inline-block; width:12px; height:10px; border-radius:2px; background:${escHtml(hexColor)}; border:1px solid rgba(255,255,255,0.3); flex-shrink:0;"></span>
-                <span style="color:var(--admin-text-main, #f8fafc); font-size:12px; font-weight:700;">${escHtml(hexColor)}</span>
+                <span style="color:var(--admin-text-main, #f8fafc); font-size:12px; font-weight:var(--fw-strong);">${escHtml(hexColor)}</span>
                 <button type="button" class="btn-copy-term" data-copy-val="${escHtml(hexColor)}" title="Copy hex code" style="background:none; border:none; padding:0 6px; height:30px; min-height:30px; color:#64748b; cursor:pointer; display:inline-flex; align-items:center;">
                   ${getSvgIcon('copy', 12)}
                 </button>
@@ -571,7 +571,7 @@ function renderTableRows(items, isEdit) {
 
           <!-- 6. REFERENSI SSOT -->
           <td style="padding:6px 8px; vertical-align:top; word-break:break-word; overflow-wrap:break-word; white-space:normal; box-sizing:border-box;">
-            <span class="glossary-ssot-ref" style="font-family: 'Inter', sans-serif; font-size:12px; font-weight:600; color:var(--admin-text-main, #0f172a); background:rgba(255,255,255,0.04); padding:2px 6px; border-radius:3px; border:1px solid rgba(255,255,255,0.07); display:inline-block; line-height:1.3;">
+            <span class="glossary-ssot-ref" style="font-family: 'Inter', sans-serif; font-size:12px; font-weight:var(--fw-strong); color:var(--admin-text-main, #0f172a); background:rgba(255,255,255,0.04); padding:2px 6px; border-radius:3px; border:1px solid rgba(255,255,255,0.07); display:inline-block; line-height:1.3;">
               ${escHtml(ssotRef)}
             </span>
           </td>
@@ -591,7 +591,7 @@ function renderTableRows(items, isEdit) {
 
           <!-- 2. Nama Header Input -->
           <td style="padding:4px 6px; vertical-align:top; border-right:1px solid rgba(255,255,255,0.08); box-sizing:border-box;">
-            <input type="text" class="input-inline-edit" data-field="term" data-idx="${rawIdx}" value="${escHtml(item.term || '')}" placeholder="Header Name" style="width:100%; height:30px; box-sizing:border-box; background:#070a13; border:1px solid #334155; border-radius:3px; color:var(--admin-text-main, #f8fafc); font-size:12px; font-weight:700; padding:0 5px;" />
+            <input type="text" class="input-inline-edit" data-field="term" data-idx="${rawIdx}" value="${escHtml(item.term || '')}" placeholder="Header Name" style="width:100%; height:30px; box-sizing:border-box; background:#070a13; border:1px solid #334155; border-radius:3px; color:var(--admin-text-main, #f8fafc); font-size:12px; font-weight:var(--fw-strong); padding:0 5px;" />
             <input type="text" class="input-inline-edit" data-field="sample_val" data-idx="${rawIdx}" value="${escHtml(item.sample_val || '')}" placeholder="Sample real data" style="width:100%; height:20px; margin-top:4px; box-sizing:border-box; background:#070a13; border:1px solid #334155; border-radius:3px; color:#38bdf8; font-size:12px; font-family:'Inter', sans-serif; padding:0 5px;" />
           </td>
 

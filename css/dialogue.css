@@ -2342,5 +2342,5 @@ html[data-theme="light"] .conv-room-layout .modal-box {
   color: #0f172a !important;
   border-color: #cbd5e1 !important;
 }
-html[data-institution="CEC"] .conv-room-layout #bottom-ad-banner { background: #000000 !important; }
-html[data-institution="TOP"] .conv-room-layout #bottom-ad-banner { background: #131c31 !important; }
+html[data-institution="CEC"] .conv-room-layout #bottom-ad-banner,
+html[data-institution="TOP"] .conv-room-layout #bottom-ad-banner { background: #000000 !important; }

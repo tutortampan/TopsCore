@@ -20,7 +20,7 @@ export function exportStudentDossier(studentData, educationList = [], skillsList
     : '<div style="color:var(--admin-text-muted, #94a3b8); font-style:italic;">No formal education history recorded.</div>';
 
   const skillHtml = skillsList && skillsList.length > 0
-    ? skillsList.map(s => `<span style="display:inline-block; background:#f1f5f9; border:1px solid #cbd5e1; border-radius:4px; padding:3px 8px; font-size: 12px; font-weight:600; margin:2px 4px 2px 0; color:#334155;">${escapeHtml(s)}</span>`).join('')
+    ? skillsList.map(s => `<span style="display:inline-block; background:#f1f5f9; border:1px solid #cbd5e1; border-radius:4px; padding:3px 8px; font-size: 12px; font-weight:var(--fw-strong); margin:2px 4px 2px 0; color:#334155;">${escapeHtml(s)}</span>`).join('')
     : '<div style="color:var(--admin-text-muted, #94a3b8); font-style:italic;">No skill competencies recorded.</div>';
 
   const testRowsHtml = testList && testList.length > 0
@@ -28,12 +28,12 @@ export function exportStudentDossier(studentData, educationList = [], skillsList
         const scoreColor = typeof getGradeColorByScore === 'function' ? getGradeColorByScore(a.score ?? 0) : '#0f172a';
         return `
           <tr>
-            <td style="font-weight:700; color:#0f172a;">${escapeHtml(a.title || 'Test')}</td>
-            <td style="text-align:center;"><span style="font-size: 12px; font-weight:700; color:#475569;">${escapeHtml(a.type || 'Exam')}</span></td>
+            <td style="font-weight:var(--fw-strong); color:#0f172a;">${escapeHtml(a.title || 'Test')}</td>
+            <td style="text-align:center;"><span style="font-size: 12px; font-weight:var(--fw-strong); color:#475569;">${escapeHtml(a.type || 'Exam')}</span></td>
             <td style="text-align:center; color:#64748b; font-size: 12px;">${escapeHtml(a.date || '—')}</td>
-            <td style="text-align:center; font-weight:700; color:#0f172a;">${a.points != null ? `${Math.round(Number(a.points))} pts` : '—'}</td>
-            <td style="text-align:center; font-weight:800; color:${scoreColor};">${a.score != null ? `${a.score}%` : '—'}</td>
-            <td style="text-align:center; font-weight:900; color:${scoreColor};">${escapeHtml(a.grade || '—')}</td>
+            <td style="text-align:center; font-weight:var(--fw-strong); color:#0f172a;">${a.points != null ? `${Math.round(Number(a.points))} pts` : '—'}</td>
+            <td style="text-align:center; font-weight:var(--fw-strong); color:${scoreColor};">${a.score != null ? `${a.score}%` : '—'}</td>
+            <td style="text-align:center; font-weight:var(--fw-strong); color:${scoreColor};">${escapeHtml(a.grade || '—')}</td>
           </tr>
         `;
       }).join('')
@@ -73,14 +73,14 @@ export function exportStudentDossier(studentData, educationList = [], skillsList
     }
     .header-title {
       font-size: 16px;
-      font-weight: 900;
+      font-weight:var(--fw-strong);
       letter-spacing: 0.04em;
       color: #0f172a;
       text-transform: uppercase;
     }
     .header-sub {
       font-size: 12px;
-      font-weight: 700;
+      font-weight:var(--fw-strong);
       color: #334155;
       text-transform: uppercase;
       letter-spacing: 0.05em;
@@ -93,7 +93,7 @@ export function exportStudentDossier(studentData, educationList = [], skillsList
       margin-top: 6px;
       font-size: 12px;
       color: #64748b;
-      font-weight: 600;
+      font-weight:var(--fw-strong);
       border-top: 1px solid #e2e8f0;
       padding-top: 5px;
     }
@@ -117,7 +117,7 @@ export function exportStudentDossier(studentData, educationList = [], skillsList
     .id-table td.label {
       width: 130px;
       color: #64748b;
-      font-weight: 600;
+      font-weight:var(--fw-strong);
     }
     .photo-box {
       width: 115px;
@@ -149,19 +149,19 @@ export function exportStudentDossier(studentData, educationList = [], skillsList
     }
     .summary-item-label {
       font-size: 12px;
-      font-weight: 700;
+      font-weight:var(--fw-strong);
       color: #64748b;
       text-transform: uppercase;
     }
     .summary-item-val {
       font-size: 16px;
-      font-weight: 900;
+      font-weight:var(--fw-strong);
       color: #0f172a;
       line-height: 1.2;
     }
     .section-title {
       font-size: 12px;
-      font-weight: 800;
+      font-weight:var(--fw-strong);
       color: #0f172a;
       text-transform: uppercase;
       letter-spacing: 0.04em;
@@ -179,7 +179,7 @@ export function exportStudentDossier(studentData, educationList = [], skillsList
     .dossier-table th {
       background: #f1f5f9;
       color: #334155;
-      font-weight: 700;
+      font-weight:var(--fw-strong);
       text-transform: uppercase;
       font-size: 12px;
       letter-spacing: 0.04em;
@@ -254,27 +254,27 @@ export function exportStudentDossier(studentData, educationList = [], skillsList
         <table class="id-table">
           <tr>
             <td class="label">Student Full Name:</td>
-            <td style="font-weight:800; font-size: 16px; color:#0f172a;">${escapeHtml(studentData.name || '—')}</td>
+            <td style="font-weight:var(--fw-strong); font-size: 16px; color:#0f172a;">${escapeHtml(studentData.name || '—')}</td>
           </tr>
           <tr>
             <td class="label">Date of Birth / Age:</td>
-            <td style="font-weight:600;">${escapeHtml(studentData.birth_date || '—')} (${escapeHtml(studentData.ageDisplay || '—')}) &bull; ${escapeHtml(studentData.gender || '—')}</td>
+            <td style="font-weight:var(--fw-strong);">${escapeHtml(studentData.birth_date || '—')} (${escapeHtml(studentData.ageDisplay || '—')}) &bull; ${escapeHtml(studentData.gender || '—')}</td>
           </tr>
           <tr>
             <td class="label">Institution:</td>
-            <td style="font-weight:600;">${escapeHtml(studentData.institution_name || studentData.instName || '—')}</td>
+            <td style="font-weight:var(--fw-strong);">${escapeHtml(studentData.institution_name || studentData.instName || '—')}</td>
           </tr>
           <tr>
             <td class="label">Academic Program:</td>
-            <td style="font-weight:600;">${escapeHtml(studentData.program_name || studentData.progName || '—')}</td>
+            <td style="font-weight:var(--fw-strong);">${escapeHtml(studentData.program_name || studentData.progName || '—')}</td>
           </tr>
           <tr>
             <td class="label">Batch &amp; Level:</td>
-            <td style="font-weight:600;">Batch ${escapeHtml(studentData.batch_name || studentData.batchName || '—')} &bull; ${escapeHtml(studentData.level_name || studentData.levelName || '—')}</td>
+            <td style="font-weight:var(--fw-strong);">Batch ${escapeHtml(studentData.batch_name || studentData.batchName || '—')} &bull; ${escapeHtml(studentData.level_name || studentData.levelName || '—')}</td>
           </tr>
           <tr>
             <td class="label">Enrollment Status:</td>
-            <td style="font-weight:700; color:#059669;">${studentData.is_active ? 'ACTIVE ENROLLED' : 'COMPLETED / INACTIVE'}</td>
+            <td style="font-weight:var(--fw-strong); color:#059669;">${studentData.is_active ? 'ACTIVE ENROLLED' : 'COMPLETED / INACTIVE'}</td>
           </tr>
         </table>
       </div>
@@ -285,7 +285,7 @@ export function exportStudentDossier(studentData, educationList = [], skillsList
           ? `<img src="${studentData.photo_url}" referrerpolicy="no-referrer" alt="Student Photo">` 
           : `<div style="display:flex;align-items:center;justify-content:center;height:100%;color:var(--admin-text-muted, #94a3b8);">${getSvgIcon('user', 36)}</div>`
         }
-        <div style="position:absolute; bottom:0; inset-inline:0; background:var(--admin-bg-card, #0f172a); color:#fff; font-size: 12px; text-align:center; padding:2px 0; font-weight:700; letter-spacing:0.04em;">
+        <div style="position:absolute; bottom:0; inset-inline:0; background:var(--admin-bg-card, #0f172a); color:#fff; font-size: 12px; text-align:center; padding:2px 0; font-weight:var(--fw-strong); letter-spacing:0.04em;">
           CERTIFIED
         </div>
       </div>
@@ -303,7 +303,7 @@ export function exportStudentDossier(studentData, educationList = [], skillsList
       </div>
       <div>
         <div class="summary-item-label">Curriculum Pace</div>
-        <div class="summary-item-val" style="font-size: 16px;">${studentData.completedTests || 0} / ${studentData.totalAssigned || 40} <span style="font-size: 12px; color:#64748b; font-weight:600;">(${studentData.completionPct || 0}%)</span></div>
+        <div class="summary-item-val" style="font-size: 16px;">${studentData.completedTests || 0} / ${studentData.totalAssigned || 40} <span style="font-size: 12px; color:#64748b; font-weight:var(--fw-strong);">(${studentData.completionPct || 0}%)</span></div>
       </div>
       <div>
         <div class="summary-item-label">Total Points</div>
@@ -348,18 +348,18 @@ export function exportStudentDossier(studentData, educationList = [], skillsList
       <div style="text-align:center;">
         <div style="font-size: 12px; color:#64748b; margin-bottom:30px;">Lead Academic Instructor:</div>
         <div style="border-bottom:1px solid #0f172a; width:75%; margin:0 auto 3px;"></div>
-        <div style="font-size: 12px; font-weight:700;">Academic Operations Officer</div>
+        <div style="font-size: 12px; font-weight:var(--fw-strong);">Academic Operations Officer</div>
       </div>
 
       <div class="seal-circle">
         <span style="font-size: 16px;">${getSvgIcon('shield', 18)}</span>
-        <span style="font-size: 12px; font-weight:800; letter-spacing:0.04em; line-height:1.1;">TOP OFFICE<br>ACADEMIC<br>SEAL</span>
+        <span style="font-size: 12px; font-weight:var(--fw-strong); letter-spacing:0.04em; line-height:1.1;">TOP OFFICE<br>ACADEMIC<br>SEAL</span>
       </div>
 
       <div style="text-align:center;">
         <div style="font-size: 12px; color:#64748b; margin-bottom:30px;">Director of Academic Board:</div>
         <div style="border-bottom:1px solid #0f172a; width:75%; margin:0 auto 3px;"></div>
-        <div style="font-size: 12px; font-weight:700;">Head of Academic Board</div>
+        <div style="font-size: 12px; font-weight:var(--fw-strong);">Head of Academic Board</div>
       </div>
     </div>
 

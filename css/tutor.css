@@ -6,13 +6,13 @@
 
 /* 1. Global Reset & 100dvh Lock */
 :root {
-  --fw-body: 400;
-  --fw-strong: 600;
+  --fw-body: 600;
+  --fw-strong: 800;
   --fw-title: 800;
 }
 [data-theme="light"] {
-  --fw-body: 500;
-  --fw-strong: 700;
+  --fw-body: 700;
+  --fw-strong: 900;
   --fw-title: 900;
 }
 html, body {
@@ -5716,13 +5716,13 @@ body[data-institution="TOP"]:not(.theme-light) #tutor-app-container {
 }
 body[data-institution="TOP"]:not(.theme-light) #bottom-ad-banner,
 body[data-institution="TOP"]:not(.theme-light) .topscore-locked-banner {
-  background: #131c31 !important;
-  border-top-color: rgba(56, 189, 248, 0.32) !important;
+  background: #000000 !important;
+  border-top-color: rgba(255, 255, 255, 0.14) !important;
 }
 
-/* 4. TOP Light (White cards + Navy #131c31 accents & banner) */
+/* 4. TOP Light (White cards + #898e98 canvas + Navy #131c31 accents + Black banner) */
 [data-institution="TOP"][data-theme="light"] .tutor-gate-overlay {
-  background: #f1f5f9 !important;
+  background: #898e98 !important;
   color: #0f172a !important;
 }
 [data-institution="TOP"][data-theme="light"] .tutor-gate-card {
@@ -5760,12 +5760,16 @@ body[data-institution="TOP"]:not(.theme-light) .topscore-locked-banner {
   color: #0f172a !important;
 }
 body[data-institution="TOP"].theme-light .dock-switch-btn.active,
-body[data-institution="TOP"].theme-light .btn-sub-view.active,
-body[data-institution="TOP"].theme-light #bottom-ad-banner,
-body[data-institution="TOP"].theme-light .topscore-locked-banner {
+body[data-institution="TOP"].theme-light .btn-sub-view.active {
   background: #131c31 !important;
   color: #ffffff !important;
   border-color: #131c31 !important;
+}
+body[data-institution="TOP"].theme-light #bottom-ad-banner,
+body[data-institution="TOP"].theme-light .topscore-locked-banner {
+  background: #000000 !important;
+  color: #ffffff !important;
+  border-color: rgba(255, 255, 255, 0.14) !important;
 }
 
 [data-institution="TOP"][data-theme="light"] .tutor-pin-key-btn {
@@ -5839,11 +5843,11 @@ body[data-institution="TOP"].theme-light .topscore-locked-banner {
 /* Light Mode Weight Hierarchy: Colored A-E Text = Bold (700) | Grade & Predicate = Extra Bold (800) */
 html[data-theme="light"] body.tutor-page [style*="var(--grade-"],
 html[data-theme="light"] body.tutor-page .tutor-score-val {
-  font-weight: 700 !important;
+  font-weight: var(--fw-strong) !important;
 }
 html[data-theme="light"] body.tutor-page .grade-badge,
 html[data-theme="light"] body.tutor-page .tutor-grade-badge,
 html[data-theme="light"] body.tutor-page [data-grade]:not([data-grade="NEW"]) {
-  font-weight: 800 !important;
+  font-weight: var(--fw-title) !important;
 }
 

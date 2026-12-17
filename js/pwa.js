@@ -497,21 +497,21 @@ function mountBrowserCompatibilityGuard() {
     card.innerHTML = `
       <div style="height:40px; min-height:40px; padding:0 10px; background:#0f172a; border-bottom:1px solid rgba(255,255,255,0.1); display:flex; align-items:center; gap:10px; box-sizing:border-box;">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#ffff00" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
-        <span style="font-size:16px; font-weight:800; color:#ffffff; letter-spacing:0.02em; text-transform:uppercase; line-height:1;">${titleText}</span>
+        <span style="font-size:16px; font-weight:var(--fw-strong); color:#ffffff; letter-spacing:0.02em; text-transform:uppercase; line-height:1;">${titleText}</span>
       </div>
       <div style="padding:10px; display:flex; flex-direction:column; gap:10px; box-sizing:border-box;">
-        <div style="font-size:14px; font-weight:500; color:#f8fafc; line-height:1.45;">${bodyDesc}</div>
-        <div style="padding:10px; background:#0f172a; border:1px solid rgba(255,255,255,0.12); border-radius:8px; font-size:12px; font-weight:600; color:#94a3b8; line-height:1.45;">
+        <div style="font-size:14px; font-weight:var(--fw-body); color:#f8fafc; line-height:1.45;">${bodyDesc}</div>
+        <div style="padding:10px; background:#0f172a; border:1px solid rgba(255,255,255,0.12); border-radius:8px; font-size:12px; font-weight:var(--fw-strong); color:#94a3b8; line-height:1.45;">
           ${compat.isIOS
             ? '1. Tap COPY LINK below.<br>2. Open Safari and paste the link.<br>3. Tap "aA" in address bar > Website Settings > Microphone > Allow.'
             : 'Tip: You can also tap the menu (⋮) at the top right and choose "Open in Chrome".'}
         </div>
       </div>
       <div style="height:60px; min-height:60px; padding:10px; background:#0f172a; border-top:1px solid rgba(255,255,255,0.1); display:flex; align-items:center; justify-content:space-between; gap:10px; box-sizing:border-box;">
-        <button type="button" id="topscore-compat-close" style="height:40px; min-height:40px; padding:0 20px; border-radius:8px; background:transparent; border:1px solid rgba(255,255,255,0.22); color:#cbd5e1; font-size:14px; font-weight:700; cursor:pointer;">CLOSE</button>
+        <button type="button" id="topscore-compat-close" style="height:40px; min-height:40px; padding:0 20px; border-radius:8px; background:transparent; border:1px solid rgba(255,255,255,0.22); color:#cbd5e1; font-size:14px; font-weight:var(--fw-strong); cursor:pointer;">CLOSE</button>
         <div style="display:flex; align-items:center; gap:10px;">
-          ${compat.isAndroid ? `<a href="${androidIntentUrl}" style="height:40px; min-height:40px; padding:0 20px; border-radius:8px; background:#38bdf8; border:1px solid #38bdf8; color:#0f172a; font-size:14px; font-weight:800; text-decoration:none; display:inline-flex; align-items:center; justify-content:center; box-sizing:border-box;">OPEN IN CHROME</a>` : ''}
-          <button type="button" id="topscore-compat-copy" style="height:40px; min-height:40px; padding:0 20px; border-radius:8px; background:${compat.isAndroid ? 'transparent' : '#38bdf8'}; border:1px solid #38bdf8; color:${compat.isAndroid ? '#38bdf8' : '#0f172a'}; font-size:14px; font-weight:800; cursor:pointer;">COPY LINK</button>
+          ${compat.isAndroid ? `<a href="${androidIntentUrl}" style="height:40px; min-height:40px; padding:0 20px; border-radius:8px; background:#38bdf8; border:1px solid #38bdf8; color:#0f172a; font-size:14px; font-weight:var(--fw-strong); text-decoration:none; display:inline-flex; align-items:center; justify-content:center; box-sizing:border-box;">OPEN IN CHROME</a>` : ''}
+          <button type="button" id="topscore-compat-copy" style="height:40px; min-height:40px; padding:0 20px; border-radius:8px; background:${compat.isAndroid ? 'transparent' : '#38bdf8'}; border:1px solid #38bdf8; color:${compat.isAndroid ? '#38bdf8' : '#0f172a'}; font-size:14px; font-weight:var(--fw-strong); cursor:pointer;">COPY LINK</button>
         </div>
       </div>
     `;

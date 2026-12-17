@@ -52,7 +52,7 @@ export async function renderResults(area) {
             <p class="section-subtitle">Student test attempt submissions displaying highest rate records and prerequisite status</p>
           </div>
           <div>
-            <button class="btn btn-secondary btn-sm" id="export-gradebook-btn" style="display:inline-flex;align-items:center;gap:6px;font-weight:600;">
+            <button class="btn btn-secondary btn-sm" id="export-gradebook-btn" style="display:inline-flex;align-items:center;gap:6px;font-weight:var(--fw-strong);">
               ${getSvgIcon('download', 14)} Export Gradebook (.xlsx)
             </button>
           </div>
@@ -207,7 +207,7 @@ export async function renderResults(area) {
         },
         { key: 'students.programs.name', label: 'PROGRAM', sortable: true, render: (v, r) => `<span class="text-muted text-sm" style="font-size:12px;">${escapeHtml(r.students?.programs?.name || '&mdash;')}</span>` },
         { key: 'students.batches.name', label: 'BATCH', sortable: true, render: (v, r) => `<span class="text-sm fw-600" style="color:var(--clr-text-2); font-size:12px;">${escapeHtml(r.students?.batches?.name || 'Unassigned')}</span>` },
-        { key: 'students.name', label: 'STUDENT NAME', sortable: true, render: (v, r) => r.students?.name ? renderSmartStudentName(r.students.name, { nickname: r.students.nickname || '', studentId: r.students.id || r.student_id, style: 'color:var(--clr-text-1); font-size:12px; font-weight:600;' }) : `<span class="fw-600" style="color:var(--clr-text-1); font-size:12px;">&mdash;</span>` },
+        { key: 'students.name', label: 'STUDENT NAME', sortable: true, render: (v, r) => r.students?.name ? renderSmartStudentName(r.students.name, { nickname: r.students.nickname || '', studentId: r.students.id || r.student_id, style: 'color:var(--clr-text-1); font-size:12px; font-weight:var(--fw-strong);' }) : `<span class="fw-600" style="color:var(--clr-text-1); font-size:12px;">&mdash;</span>` },
         {
           key: 'tests.title', label: 'TEST', sortable: true, render: (v, r) => {
             const def = r.tests || {};
@@ -251,7 +251,7 @@ export async function renderResults(area) {
             if (studentPrereqBest != null && studentPrereqBest >= minScore) {
               return `<div class="text-center"><span class="badge badge-success text-xs" style="font-size: 12px;padding:2px 6px;" title="Prerequisite completed (${studentPrereqBest.toFixed(1)}% &ge; ${minScore}%)">Unlocked</span></div>`;
             }
-            return `<div class="text-center"><span class="badge badge-danger" style="font-size: 12px;padding:2px 7px;font-weight:600;display:inline-flex;align-items:center;gap:3px;" title="Prerequisite requirement not completed (Required &ge; ${minScore}%)">Locked</span></div>`;
+            return `<div class="text-center"><span class="badge badge-danger" style="font-size: 12px;padding:2px 7px;font-weight:var(--fw-strong);display:inline-flex;align-items:center;gap:3px;" title="Prerequisite requirement not completed (Required &ge; ${minScore}%)">Locked</span></div>`;
           }
         },
         {

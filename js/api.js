@@ -356,8 +356,8 @@ function ensureSmartStudentNameStyle() {
   const style = document.createElement('style');
   style.id = 'smart-student-name-style';
   style.textContent = `.smart-student-name{display:inline-block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom;}`
-    + `.student-nickname-hl{color:var(--primary-tactical,#38bdf8);font-weight:800;}`
-    + `body.theme-light .student-nickname-hl,body.admin-body[data-theme="light"] .student-nickname-hl{color:#0369a1;font-weight:800;}`
+    + `.student-nickname-hl{color:var(--primary-tactical,#38bdf8);font-weight:var(--fw-strong);}`
+    + `body.theme-light .student-nickname-hl,body.admin-body[data-theme="light"] .student-nickname-hl{color:#0369a1;font-weight:var(--fw-strong);}`
     + `.smart-student-name.is-nick-editable{cursor:pointer;}`
     + `.smart-student-name.is-nick-editable:hover{text-decoration:underline dotted rgba(56,189,248,0.65);text-underline-offset:3px;}`
     + `@media (max-width:768px){td.td-student-name .smart-student-name{max-width:148px;}}`;

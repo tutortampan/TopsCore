@@ -597,6 +597,7 @@
     }
 
     .login-page.gate-fixed-layout .login-brand,
+    .login-page.gate-fixed-layout .login-brand,
     .login-page.gate-fixed-layout .login-header-brand {
       width: 100% !important;
       height: auto !important;
@@ -733,9 +734,7 @@
     }
 
     .gate-prog-batch-row .cascade-section:not(.unlocked):not(.selected) {
-      display: block !important;
-      opacity: 0.45;
-      pointer-events: none;
+      display: none !important;
     }
 
     .gate-prog-batch-row .cascade-section:not(.unlocked):not(.selected) .cascade-body {

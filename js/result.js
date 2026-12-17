@@ -277,7 +277,7 @@ setTimeout(purgeExternalBadges, 2000);
         lightbox.innerHTML = `
           <div style="position:relative; max-width:92vw; max-height:86vh; display:flex; flex-direction:column; align-items:center;">
             <img id="photo-lightbox-img" src="" alt="Enlarged Photo Review" style="max-width:100%; max-height:76vh; border-radius:12px; border:1.5px solid rgba(255,255,255,0.25); box-shadow:0 10px 40px rgba(0,0,0,0.85); object-fit:contain;" />
-            <button type="button" id="photo-lightbox-close" style="margin-top:10px; background:rgba(255,255,255,0.12); border:1px solid rgba(255,255,255,0.3); border-radius:6px; color:#fff; font-size:14px; font-weight:800; padding:8px 20px; cursor:pointer;">CLOSE PREVIEW</button>
+            <button type="button" id="photo-lightbox-close" style="margin-top:10px; background:rgba(255,255,255,0.12); border:1px solid rgba(255,255,255,0.3); border-radius:6px; color:#fff; font-size:14px; font-weight:var(--fw-strong); padding:8px 20px; cursor:pointer;">CLOSE PREVIEW</button>
           </div>
         `;
         document.body.appendChild(lightbox);
@@ -361,8 +361,8 @@ setTimeout(purgeExternalBadges, 2000);
             <div style="display:grid; grid-template-columns:repeat(2, 1fr); gap:8px;">
               ${pillarCards.map(p => `
                 <div style="background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.08); border-radius:8px; padding:8px 6px; text-align:center;">
-                  <div style="font-size:12px; color:#94a3b8; font-weight:700; text-transform:uppercase;">${p.name}</div>
-                  <div style="font-size:16px; font-weight:800; color:var(--primary-tactical); margin-top:2px;">${p.pts} / 25</div>
+                  <div style="font-size:12px; color:#94a3b8; font-weight:var(--fw-strong); text-transform:uppercase;">${p.name}</div>
+                  <div style="font-size:16px; font-weight:var(--fw-strong); color:var(--primary-tactical); margin-top:2px;">${p.pts} / 25</div>
                 </div>
               `).join('')}
             </div>
@@ -372,11 +372,11 @@ setTimeout(purgeExternalBadges, 2000);
               </div>
             ` : ''}
             ${Array.isArray(turns) && turns.length > 0 ? `
-              <div style="font-size:12px; font-weight:700; color:#cbd5e1; margin-top:4px;">Recorded Speaking Turns (${turns.length}):</div>
+              <div style="font-size:12px; font-weight:var(--fw-strong); color:#cbd5e1; margin-top:4px;">Recorded Speaking Turns (${turns.length}):</div>
               <div style="display:flex; flex-direction:column; gap:6px; max-height:220px; overflow-y:auto;">
                 ${turns.map((t, idx) => `
                   <div style="padding:8px 10px; background:rgba(255,255,255,0.03); border-radius:6px; font-size:12px; color:#94a3b8; border-left:3px solid var(--primary-tactical);">
-                    <span style="font-weight:700; color:#fff;">Turn ${idx + 1}:</span> "${escapeHtml(t)}"
+                    <span style="font-weight:var(--fw-strong); color:#fff;">Turn ${idx + 1}:</span> "${escapeHtml(t)}"
                   </div>
                 `).join('')}
               </div>
@@ -446,8 +446,8 @@ setTimeout(purgeExternalBadges, 2000);
             <div style="display:grid; grid-template-columns:${isFourPillarHolistic ? 'repeat(2, 1fr)' : 'repeat(auto-fit, minmax(110px, 1fr))'}; gap:10px;">
               ${pillarCards.map(p => `
                 <div style="background:rgba(255,255,255,0.04); border:1px solid rgba(255,140,0,0.28); border-radius:8px; padding:10px; text-align:center;">
-                  <div style="font-size:12px; color:#94a3b8; font-weight:700; text-transform:uppercase;">${p.name}</div>
-                  <div style="font-size:16px; font-weight:800; color:var(--grade-d, #FF8000); margin-top:2px; font-variant-numeric:tabular-nums;">${p.points} <span style="font-size:12px; font-weight:600; color:#94a3b8;">/ ${p.maxPoints} PTS</span></div>
+                  <div style="font-size:12px; color:#94a3b8; font-weight:var(--fw-strong); text-transform:uppercase;">${p.name}</div>
+                  <div style="font-size:16px; font-weight:var(--fw-strong); color:var(--grade-d, #FF8000); margin-top:2px; font-variant-numeric:tabular-nums;">${p.points} <span style="font-size:12px; font-weight:var(--fw-strong); color:#94a3b8;">/ ${p.maxPoints} PTS</span></div>
                 </div>
               `).join('')}
             </div>
@@ -489,8 +489,8 @@ setTimeout(purgeExternalBadges, 2000);
                 return `
                   <div style="padding:10px; background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.08); border-left:3px solid ${badgeColor}; border-radius:8px; display:flex; flex-direction:column; gap:4px;">
                     <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-                      <span style="font-size:12px; font-weight:800; color:#f8fafc;">${idx + 1}. ${escapeHtml(qText)}</span>
-                      <span style="font-size:12px; font-weight:800; color:${badgeColor}; white-space:nowrap;">${qPct}%</span>
+                      <span style="font-size:12px; font-weight:var(--fw-strong); color:#f8fafc;">${idx + 1}. ${escapeHtml(qText)}</span>
+                      <span style="font-size:12px; font-weight:var(--fw-strong); color:${badgeColor}; white-space:nowrap;">${qPct}%</span>
                     </div>
                     <div style="font-size:12px; color:#cbd5e1;">
                       ${sAns ? `"${escapeHtml(sAns)}"` : '<span style="color:#94a3b8; font-style:italic;">No response recorded</span>'}
@@ -603,10 +603,10 @@ setTimeout(purgeExternalBadges, 2000);
             <div class="desc-review-card" style="border:1.5px solid ${statusBorder};">
               <div style="display:flex; justify-content:space-between; align-items:center;">
                 <div style="display:flex; align-items:center; gap:6px;">
-                  <span style="font-weight:800; font-size:12px; color:#F8FAFC;">Object #${qNum}</span>
-                  <span style="font-size:12px; font-weight:800; color:var(--grade-star); background:rgba(var(--grade-star-rgb), 0.15); border:1px solid var(--grade-star); border-radius:4px; padding:1px 6px; letter-spacing:0.5px;">${targetDemo.toUpperCase()}</span>
+                  <span style="font-weight:var(--fw-strong); font-size:12px; color:#F8FAFC;">Object #${qNum}</span>
+                  <span style="font-size:12px; font-weight:var(--fw-strong); color:var(--grade-star); background:rgba(var(--grade-star-rgb), 0.15); border:1px solid var(--grade-star); border-radius:4px; padding:1px 6px; letter-spacing:0.5px;">${targetDemo.toUpperCase()}</span>
                 </div>
-                <span style="font-size:12px; font-weight:800; color:${statusColor}; background:${statusBg}; border:1px solid ${statusBorder}; border-radius:6px; padding:2px 8px;">
+                <span style="font-size:12px; font-weight:var(--fw-strong); color:${statusColor}; background:${statusBg}; border:1px solid ${statusBorder}; border-radius:6px; padding:2px 8px;">
                   ${pointStr} PTS
                 </span>
               </div>
@@ -615,7 +615,7 @@ setTimeout(purgeExternalBadges, 2000);
                 ${photoUrl ? `
                   <div style="position:relative; width:72px; height:70px; flex-shrink:0;">
                     <img src="${escapeHtml(photoUrl)}" alt="Object #${qNum}" class="desc-photo-thumb" onclick="window.previewPhotoInModal('${escapeHtml(photoUrl)}')" title="Click to enlarge" />
-                    <div style="position:absolute; bottom:3px; right:3px; background:rgba(15,23,42,0.85); border-radius:3px; padding:1px 4px; font-size:12px; font-weight:800; color:#38bdf8; pointer-events:none;">ZOOM</div>
+                    <div style="position:absolute; bottom:3px; right:3px; background:rgba(15,23,42,0.85); border-radius:3px; padding:1px 4px; font-size:12px; font-weight:var(--fw-strong); color:#38bdf8; pointer-events:none;">ZOOM</div>
                   </div>
                 ` : `
                   <div class="desc-photo-placeholder" style="width:72px; height:70px; flex-shrink:0; border-radius:8px; background:rgba(255,255,255,0.03); border:1px dashed rgba(255,255,255,0.15); display:flex; flex-direction:column; align-items:center; justify-content:center; color:#64748b; font-size:12px; text-align:center; padding:2px;">
@@ -625,22 +625,22 @@ setTimeout(purgeExternalBadges, 2000);
                 `}
 
                 <div style="flex:1; min-width:0; display:flex; flex-direction:column; gap:3px;">
-                  <div style="font-size:12px; color:#94a3b8; font-weight:600;">Spoken Sentence:</div>
-                  <div style="font-size:14px; font-weight:700; color:${studentAns ? '#FFFFFF' : '#64748b'}; font-style:${studentAns ? 'normal' : 'italic'}; line-height:1.35; word-break:break-word;">
+                  <div style="font-size:12px; color:#94a3b8; font-weight:var(--fw-strong);">Spoken Sentence:</div>
+                  <div style="font-size:14px; font-weight:var(--fw-strong); color:${studentAns ? '#FFFFFF' : '#64748b'}; font-style:${studentAns ? 'normal' : 'italic'}; line-height:1.35; word-break:break-word;">
                     ${studentAns ? `"${escapeHtml(studentAns)}"` : 'No sentence recorded'}
                   </div>
 
                   ${valRes.valid ? `
                     <div style="background:rgba(0, 192, 0, 0.12); border:1px solid var(--grade-a); border-radius:6px; padding:4px 6px; font-size:12px; color:#f8fafc; margin-top:2px; line-height:1.3;">
-                      <span style="font-weight:800; color:var(--grade-a); display:inline-flex; align-items:center; gap:4px;">${getSvgIcon('check-circle', 14)} Royal Order:</span> ${valRes.adjectives.map(adj => `<span style="color:var(--grade-b); font-weight:700;">${escapeHtml(adj.word)}</span> <span style="color:#94a3b8; font-size:12px;">(${escapeHtml(adj.category)})</span>`).join(' <span style="color:#64748b;">→</span> ')}
+                      <span style="font-weight:var(--fw-strong); color:var(--grade-a); display:inline-flex; align-items:center; gap:4px;">${getSvgIcon('check-circle', 14)} Royal Order:</span> ${valRes.adjectives.map(adj => `<span style="color:var(--grade-b); font-weight:var(--fw-strong);">${escapeHtml(adj.word)}</span> <span style="color:#94a3b8; font-size:12px;">(${escapeHtml(adj.category)})</span>`).join(' <span style="color:#64748b;">→</span> ')}
                     </div>
                   ` : studentAns ? `
                     <div style="background:rgba(255, 140, 0, 0.1); border:1px solid var(--grade-d, #ff8c00); border-radius:6px; padding:4px 6px; font-size:12px; color:#fed7aa; margin-top:2px; line-height:1.3;">
-                      <span style="font-weight:800; color:var(--grade-d, #ff8c00);">Grammar:</span> ${escapeHtml(valRes.error)}
+                      <span style="font-weight:var(--fw-strong); color:var(--grade-d, #ff8c00);">Grammar:</span> ${escapeHtml(valRes.error)}
                     </div>
                   ` : `
                     <div style="background:rgba(56, 189, 248, 0.06); border:1px solid rgba(56, 189, 248, 0.2); border-radius:6px; padding:4px 6px; font-size:12px; color:#94a3b8; margin-top:2px;">
-                      Pattern: <span style="color:#38bdf8; font-weight:700;">${targetFormula}</span>
+                      Pattern: <span style="color:#38bdf8; font-weight:var(--fw-strong);">${targetFormula}</span>
                     </div>
                   `}
                 </div>
@@ -674,13 +674,13 @@ setTimeout(purgeExternalBadges, 2000);
 
           return `
             <tr class="answer-row" style="border-bottom: 1px solid rgba(255, 255, 255, 0.08);">
-              <td class="ans-col-q" style="padding: 10px 8px; font-size: 12px; color: #F8FAFC; font-weight: 600; text-align: left; vertical-align: middle;">
+              <td class="ans-col-q" style="padding: 10px 8px; font-size: 12px; color: #F8FAFC; font-weight:var(--fw-strong); text-align: left; vertical-align: middle;">
                 <span style="color: #94A3B8; margin-right: 4px;">${qNum}.</span> ${escapeHtml(qText)}
               </td>
-              <td class="ans-col-ans" style="padding: 10px 8px; font-size: 12px; font-weight: 700; color: ${fontColor}; text-align: left; vertical-align: middle; word-break: break-word;">
+              <td class="ans-col-ans" style="padding: 10px 8px; font-size: 12px; font-weight:var(--fw-strong); color: ${fontColor}; text-align: left; vertical-align: middle; word-break: break-word;">
                 ${escapeHtml(studentAns)}
               </td>
-              <td class="ans-col-pts" style="padding: 10px 8px; font-size: 12px; font-weight: 800; color: ${fontColor}; text-align: center; vertical-align: middle; white-space: nowrap;">
+              <td class="ans-col-pts" style="padding: 10px 8px; font-size: 12px; font-weight:var(--fw-strong); color: ${fontColor}; text-align: center; vertical-align: middle; white-space: nowrap;">
                 ${pointStr}
               </td>
             </tr>
@@ -692,9 +692,9 @@ setTimeout(purgeExternalBadges, 2000);
             <table class="answers-table" style="width: 100%; border-collapse: collapse; text-align: left;">
               <thead>
                 <tr style="border-bottom: 2px solid var(--clr-border, rgba(255, 255, 255, 0.28)); background: #0f172a;">
-                  <th style="padding: 8px 8px; font-size: 12px; font-weight: 800; color: #94A3B8; text-transform: uppercase; letter-spacing: 0.5px; text-align: left; width: 50%;">QUESTION</th>
-                  <th style="padding: 8px 8px; font-size: 12px; font-weight: 800; color: #94A3B8; text-transform: uppercase; letter-spacing: 0.5px; text-align: left; width: 35%;">YOUR ANSWER</th>
-                  <th style="padding: 8px 8px; font-size: 12px; font-weight: 800; color: #94A3B8; text-transform: uppercase; letter-spacing: 0.5px; text-align: center; width: 15%;">PTS</th>
+                  <th style="padding: 8px 8px; font-size: 12px; font-weight:var(--fw-strong); color: #94A3B8; text-transform: uppercase; letter-spacing: 0.5px; text-align: left; width: 50%;">QUESTION</th>
+                  <th style="padding: 8px 8px; font-size: 12px; font-weight:var(--fw-strong); color: #94A3B8; text-transform: uppercase; letter-spacing: 0.5px; text-align: left; width: 35%;">YOUR ANSWER</th>
+                  <th style="padding: 8px 8px; font-size: 12px; font-weight:var(--fw-strong); color: #94A3B8; text-transform: uppercase; letter-spacing: 0.5px; text-align: center; width: 15%;">PTS</th>
                 </tr>
               </thead>
               <tbody>
@@ -1065,8 +1065,8 @@ setTimeout(purgeExternalBadges, 2000);
           }
           container.innerHTML = `
             <div class="result-complete-banner" style="width:100% !important; max-width:100% !important; height:80px !important; min-height:80px !important; max-height:80px !important; box-sizing:border-box !important; background:rgba(var(--grade-a-rgb, 0, 192, 0),0.12) !important; border:1.5px solid rgba(var(--grade-a-rgb, 0, 192, 0),0.45) !important; border-radius:10px !important; padding:4px 10px !important; display:flex !important; flex-direction:column !important; align-items:center !important; justify-content:center !important; text-align:center !important; margin:0 !important; box-shadow:0 2px 8px rgba(0,0,0,0.35) !important;">
-              <div style="font-size:12px !important; text-transform:uppercase !important; letter-spacing:0.08em !important; color:var(--grade-a) !important; font-weight:800 !important; line-height:1.2 !important;">Level Curriculum Complete</div>
-              <div style="font-size:12px !important; font-weight:600 !important; color:#E2E8F0 !important; margin-top:2px !important; line-height:1.2 !important;">All tests completed!</div>
+              <div style="font-size:12px !important; text-transform:uppercase !important; letter-spacing:0.08em !important; color:var(--grade-a) !important; font-weight:var(--fw-strong) !important; line-height:1.2 !important;">Level Curriculum Complete</div>
+              <div style="font-size:12px !important; font-weight:var(--fw-strong) !important; color:#E2E8F0 !important; margin-top:2px !important; line-height:1.2 !important;">All tests completed!</div>
             </div>
           `;
           return;
@@ -1122,7 +1122,7 @@ setTimeout(purgeExternalBadges, 2000);
           } else {
             container.innerHTML = `
               <div class="result-waiting-banner" style="width:100% !important; max-width:100% !important; height:80px !important; min-height:80px !important; max-height:80px !important; box-sizing:border-box !important; background:rgba(var(--grade-c-rgb, 255, 255, 0),0.10) !important; border:1.5px solid rgba(var(--grade-c-rgb, 255, 255, 0),0.35) !important; border-radius:10px !important; padding:4px 10px !important; display:flex !important; flex-direction:column !important; align-items:center !important; justify-content:center !important; text-align:center !important; margin:0 !important;">
-                <div style="font-size:12px !important; text-transform:uppercase !important; letter-spacing:0.06em !important; color:var(--grade-c) !important; font-weight:800 !important; line-height:1.2 !important; white-space:nowrap !important; overflow:hidden !important; max-width:100% !important;">
+                <div style="font-size:12px !important; text-transform:uppercase !important; letter-spacing:0.06em !important; color:var(--grade-c) !important; font-weight:var(--fw-strong) !important; line-height:1.2 !important; white-space:nowrap !important; overflow:hidden !important; max-width:100% !important;">
                   Next Milestone: ${escapeHtml(cleanTitle(nextName))}
                 </div>
                 <div style="font-size:12px !important; color:#cbd5e1 !important; margin-top:2px !important; line-height:1.2 !important; white-space:nowrap !important; overflow:hidden !important; max-width:100% !important;">
@@ -1741,7 +1741,7 @@ setTimeout(purgeExternalBadges, 2000);
           scoreBox.style.boxShadow = '0 4px 14px rgba(0, 0, 0, 0.25)';
         }
 
-        pctEl.style.cssText = `font-family:'Inter', sans-serif !important;font-feature-settings:'tnum' on, 'lnum' on !important;letter-spacing:-0.01em !important;font-weight:900 !important;font-size:40px !important;line-height:1 !important;color:#F8FAFC !important;-webkit-text-fill-color:#F8FAFC !important;background:none !important;text-shadow:none !important;`;
+        pctEl.style.cssText = `font-family:'Inter', sans-serif !important;font-feature-settings:'tnum' on, 'lnum' on !important;letter-spacing:-0.01em !important;font-weight:var(--fw-strong) !important;font-size:40px !important;line-height:1 !important;color:#F8FAFC !important;-webkit-text-fill-color:#F8FAFC !important;background:none !important;text-shadow:none !important;`;
 
         // 5. Grade Box & Value Accent (Neutral border during count-up, grade hidden)
         const gradeBox = document.getElementById('result-grade-box') || document.querySelector('.score-grade-box.grade-box');
@@ -1759,7 +1759,7 @@ setTimeout(purgeExternalBadges, 2000);
           if (isGradeSOr100) {
             gradeValEl.style.cssText = `display:inline-flex !important;align-items:center !important;justify-content:center !important;line-height:1 !important;border:none !important;background:none !important;`;
           } else {
-            gradeValEl.style.cssText = `font-family:'Inter', sans-serif !important;font-weight:900 !important;font-size:40px !important;line-height:1 !important;color:${gradeColor} !important;-webkit-text-fill-color:${gradeColor} !important;text-shadow:none !important;`;
+            gradeValEl.style.cssText = `font-family:'Inter', sans-serif !important;font-weight:var(--fw-strong) !important;font-size:40px !important;line-height:1 !important;color:${gradeColor} !important;-webkit-text-fill-color:${gradeColor} !important;text-shadow:none !important;`;
           }
           // Initial state: Delayed/Hidden until score animation completes
           gradeValEl.classList.add('grade-delayed');
@@ -1832,7 +1832,7 @@ setTimeout(purgeExternalBadges, 2000);
         if (resPointsEl) {
           resPointsEl.textContent = '0';
           resPointsEl.style.color = '#F8FAFC';
-          resPointsEl.style.fontWeight = '800';
+          resPointsEl.style.fontWeight = 'var(--fw-strong)';
         }
 
         const correctEl = document.getElementById('res-correct');
@@ -2095,7 +2095,7 @@ setTimeout(purgeExternalBadges, 2000);
           if (heroSection && !document.getElementById('ai-narrative-card')) {
             const narrativeHtml = `
               <div id="ai-narrative-card" style="background:rgba(56,189,248,0.07); border:1px solid rgba(56,189,248,0.25); border-radius:12px; padding:10px; margin:0; max-width:100%; text-align:left; box-sizing:border-box;">
-                <div style="font-size:12px; font-weight:800; color:#38bdf8; text-transform:uppercase; letter-spacing:0.06em; margin-bottom:5px;">${getSvgIcon('edit', 12)} Tutor Note</div>
+                <div style="font-size:12px; font-weight:var(--fw-strong); color:#38bdf8; text-transform:uppercase; letter-spacing:0.06em; margin-bottom:5px;">${getSvgIcon('edit', 12)} Tutor Note</div>
                 <p style="font-size:12px; color:#cbd5e1; line-height:1.55; margin:0;">${escapeHtml(attempt.narrative_report).replace(/\n/g, '<br>')}</p>
               </div>
             `;
@@ -2207,12 +2207,12 @@ setTimeout(purgeExternalBadges, 2000);
         return `
           <tr style="${isThis ? 'background:rgba(56,189,248,0.07);' : ''}">
             <td style="padding:8px 10px;font-size:12px;color:var(--clr-text-3);">${escapeHtml(dateStr)}</td>
-            <td style="padding:8px 10px;font-weight:700;color:${pctColor};">${apct}%</td>
+            <td style="padding:8px 10px;font-weight:var(--fw-strong);color:${pctColor};">${apct}%</td>
             <td style="padding:8px 10px;text-align:center;">
-              <span style="font-weight:800;font-size:14px;color:${gradeColor};">${displayGrade}</span>
+              <span style="font-weight:var(--fw-strong);font-size:14px;color:${gradeColor};">${displayGrade}</span>
             </td>
             <td style="padding:8px 10px;">
-              ${isBestRow ? `<span style="font-size:12px;font-weight:700;color:${TOPSCORE_COLORS.A};">Best</span>` : ''}
+              ${isBestRow ? `<span style="font-size:12px;font-weight:var(--fw-strong);color:${TOPSCORE_COLORS.A};">Best</span>` : ''}
               ${isThis ? '<span style="font-size:12px;color:#38bdf8;">&larr; This attempt</span>' : `<a href="result.html?attempt_id=${escapeHtml(a.id)}" style="font-size:12px;color:var(--clr-text-3);text-decoration:underline;">View</a>`}
             </td>
           </tr>
@@ -2221,15 +2221,15 @@ setTimeout(purgeExternalBadges, 2000);
 
       histSection.innerHTML = `
         <div style="background:var(--clr-card,rgba(30,41,59,0.8));border:1px solid var(--clr-border,rgba(255,255,255,0.08));border-radius:14px;padding:10px;margin-bottom:10px;">
-          <h3 style="font-size:16px;font-weight:700;color:var(--clr-text-1);margin:0 0 1rem;text-transform:uppercase;letter-spacing:0.04em;">Attempt History</h3>
+          <h3 style="font-size:16px;font-weight:var(--fw-strong);color:var(--clr-text-1);margin:0 0 1rem;text-transform:uppercase;letter-spacing:0.04em;">Attempt History</h3>
           <div class="table-responsive" style="max-height:280px;overflow-y:auto;overflow-x:auto;">
             <table style="width:100%;border-collapse:collapse;">
               <thead>
                 <tr style="border-bottom:2px solid var(--clr-border, rgba(255, 255, 255, 0.28));">
-                  <th style="padding:8px 10px;font-size:12px;color:#ffffff;text-align:left;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;position:sticky;top:0;z-index:10;background:#0f172a;box-shadow:0 1px 0 rgba(255,255,255,0.1);">DATE</th>
-                  <th style="padding:8px 10px;font-size:12px;color:#ffffff;text-align:left;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;position:sticky;top:0;z-index:10;background:#0f172a;box-shadow:0 1px 0 rgba(255,255,255,0.1);">RATE</th>
-                  <th style="padding:8px 10px;font-size:12px;color:#ffffff;text-align:left;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;position:sticky;top:0;z-index:10;background:#0f172a;box-shadow:0 1px 0 rgba(255,255,255,0.1);">GRADE</th>
-                  <th style="padding:8px 10px;font-size:12px;color:#ffffff;text-align:left;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;position:sticky;top:0;z-index:10;background:#0f172a;box-shadow:0 1px 0 rgba(255,255,255,0.1);">ACTION</th>
+                  <th style="padding:8px 10px;font-size:12px;color:#ffffff;text-align:left;font-weight:var(--fw-strong);text-transform:uppercase;letter-spacing:0.05em;position:sticky;top:0;z-index:10;background:#0f172a;box-shadow:0 1px 0 rgba(255,255,255,0.1);">DATE</th>
+                  <th style="padding:8px 10px;font-size:12px;color:#ffffff;text-align:left;font-weight:var(--fw-strong);text-transform:uppercase;letter-spacing:0.05em;position:sticky;top:0;z-index:10;background:#0f172a;box-shadow:0 1px 0 rgba(255,255,255,0.1);">RATE</th>
+                  <th style="padding:8px 10px;font-size:12px;color:#ffffff;text-align:left;font-weight:var(--fw-strong);text-transform:uppercase;letter-spacing:0.05em;position:sticky;top:0;z-index:10;background:#0f172a;box-shadow:0 1px 0 rgba(255,255,255,0.1);">GRADE</th>
+                  <th style="padding:8px 10px;font-size:12px;color:#ffffff;text-align:left;font-weight:var(--fw-strong);text-transform:uppercase;letter-spacing:0.05em;position:sticky;top:0;z-index:10;background:#0f172a;box-shadow:0 1px 0 rgba(255,255,255,0.1);">ACTION</th>
                 </tr>
               </thead>
               <tbody>${rows}</tbody>
@@ -2419,7 +2419,7 @@ setTimeout(purgeExternalBadges, 2000);
         // Stage 1: Count up to Raw Score & show Raw Grade/Predicate
         if (gradeValEl) {
           gradeValEl.textContent = isRawStar ? '★' : rawGrade;
-          gradeValEl.style.cssText = `font-family:'Inter', sans-serif !important;font-weight:900 !important;font-size:40px !important;line-height:1 !important;color:${rawGradeColor || gradeColor} !important;-webkit-text-fill-color:${rawGradeColor || gradeColor} !important;text-shadow:none !important;`;
+          gradeValEl.style.cssText = `font-family:'Inter', sans-serif !important;font-weight:var(--fw-strong) !important;font-size:40px !important;line-height:1 !important;color:${rawGradeColor || gradeColor} !important;-webkit-text-fill-color:${rawGradeColor || gradeColor} !important;text-shadow:none !important;`;
         }
         await new Promise(resolve => animateCount(pctEl, rawPct, false, () => resolve(), 0, 950));
 
@@ -2441,7 +2441,7 @@ setTimeout(purgeExternalBadges, 2000);
           tempPill = document.createElement('span');
           tempPill.id = 'temp-remedial-deduct';
           tempPill.textContent = 'REMEDIAL -20%';
-          tempPill.style.cssText = 'display:block;font-size:12px;font-weight:800;color:var(--grade-d, #FF8000);margin-top:4px;letter-spacing:0.04em;opacity:0;transition:opacity 0.25s ease;';
+          tempPill.style.cssText = 'display:block;font-size:12px;font-weight:var(--fw-strong);color:var(--grade-d, #FF8000);margin-top:4px;letter-spacing:0.04em;opacity:0;transition:opacity 0.25s ease;';
           scoreBoxEl.appendChild(tempPill);
           requestAnimationFrame(() => { if (tempPill) tempPill.style.opacity = '1'; });
         }

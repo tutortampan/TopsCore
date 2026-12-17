@@ -57,9 +57,9 @@
       border-color: #ffff00;
       background: #1a1a1a;
     }
-    .role-choice-title { font-size: 16px; font-weight: 800; color: #ffffff; }
-    .role-choice-sub { font-size: 12px; font-weight: 500; color: #d4d4d8; }
-    .role-choice-arrow { font-size: 16px; font-weight: 800; color: #ffff00; }
+    .role-choice-title { font-size: 16px; font-weight:var(--fw-strong); color: #ffffff; }
+    .role-choice-sub { font-size: 12px; font-weight:var(--fw-body); color: #d4d4d8; }
+    .role-choice-arrow { font-size: 16px; font-weight:var(--fw-strong); color: #ffff00; }
   </style>
 </head>
 <body class="notranslate" translate="no" data-institution="CEC" data-theme="navy">
@@ -81,13 +81,16 @@
     })();
   </script>
 
-  <div class="login-page" style="height:calc(100vh - 50px);max-height:calc(100vh - 50px);display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:20px 10px 10px;background:#000000;">
+  <div style="width:100%;height:50px;min-height:50px;max-height:50px;background:#000000;border-bottom:1px solid rgba(255,255,0,0.2);display:flex;align-items:center;justify-content:center;padding:0 10px;box-sizing:border-box;">
+    <img src="icons/cec-logo.png" alt="CEC" style="height:30px;width:auto;object-fit:contain;" />
+  </div>
+  <div class="login-page" style="height:calc(100vh - 100px);max-height:calc(100vh - 100px);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:10px;background:#000000;">
     <div class="role-gateway-card" role="main">
       <div class="role-gateway-header">
-        <div style="font-size:56px;font-weight:900;letter-spacing:0.08em;line-height:1;">
+        <div style="font-size:56px;font-weight:var(--fw-strong);letter-spacing:0.08em;line-height:1;">
           <span style="color:#ff0000;">C</span><span style="color:#ffff00;">E</span><span style="color:#38bdf8;">C</span>
         </div>
-        <div style="font-size:14px;font-weight:700;color:#d4d4d8;letter-spacing:0.04em;">Cake English Course</div>
+        <div style="font-size:14px;font-weight:var(--fw-strong);color:#d4d4d8;letter-spacing:0.04em;">Cake English Course</div>
       </div>
 
       <div class="role-gateway-body">

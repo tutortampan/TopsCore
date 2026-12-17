@@ -111,7 +111,7 @@ export async function renderClassVocabularyAnalytics(container, context = {}) {
     container.innerHTML = `
       <div class="card p-5 text-center text-muted" style="margin:0;">
         <div style="margin-bottom:0.5rem; color:var(--admin-text-muted, #94a3b8);">${getSvgIcon('bar-chart', 35)}</div>
-        <h3 style="color:var(--clr-text-1); font-weight:700; margin-bottom:0.4rem;">No Tests in This Class Yet</h3>
+        <h3 style="color:var(--clr-text-1); font-weight:var(--fw-strong); margin-bottom:0.4rem;">No Tests in This Class Yet</h3>
         <p style="font-size: 12px; max-width:420px; margin:0 auto;">Publish tasks or exams first in the <strong>Class Tests</strong> tab to begin gathering item-level mistake analytics.</p>
       </div>
     `;
@@ -298,7 +298,7 @@ export async function renderClassVocabularyAnalytics(container, context = {}) {
     if (typeof window.setBottomInfobar === 'function') {
       const totalMissedAcrossThemes = themesData.reduce((acc, t) => acc + (themeAnalyticsData[t.code]?.length || 0), 0);
       const leftHtml = `
-        <div style="display:inline-flex; align-items:center; gap:8px; font-size:12px; color:var(--admin-text-muted, #94a3b8); font-weight:600;">
+        <div style="display:inline-flex; align-items:center; gap:8px; font-size:12px; color:var(--admin-text-muted, #94a3b8); font-weight:var(--fw-strong);">
           <span>Class: <strong style="color:#ffffff;">${escapeHtml(className || 'Class Hub')}</strong></span>
           <span>&bull;</span>
           <span>Themes: <strong style="color:var(--quad-c, #95ff00);">${themesData.length} Themes</strong></span>
@@ -306,13 +306,13 @@ export async function renderClassVocabularyAnalytics(container, context = {}) {
       `;
       const centerHtml = `
         <div style="display:inline-flex; align-items:center; gap:8px; font-size:12px;">
-          <span style="color:var(--admin-text-main, #cbd5e1); font-weight:700;">Empirical Missed Items:</span>
-          <span style="color:var(--grade-e, #ff0000); font-weight:800;">${totalMissedAcrossThemes} Questions Recorded</span>
+          <span style="color:var(--admin-text-main, #cbd5e1); font-weight:var(--fw-strong);">Empirical Missed Items:</span>
+          <span style="color:var(--grade-e, #ff0000); font-weight:var(--fw-strong);">${totalMissedAcrossThemes} Questions Recorded</span>
         </div>
       `;
       const rightHtml = `
         <div style="display:inline-flex; align-items:center; gap:8px;">
-          <span class="badge" style="background:rgba(56,189,248,0.15); color:#38bdf8; border:1px solid rgba(56,189,248,0.3); font-size:12px; font-weight:800;">
+          <span class="badge" style="background:rgba(56,189,248,0.15); color:#38bdf8; border:1px solid rgba(56,189,248,0.3); font-size:12px; font-weight:var(--fw-strong);">
             4-COLUMN MATRIX ACTIVE
           </span>
         </div>
@@ -340,8 +340,8 @@ export async function renderClassVocabularyAnalytics(container, context = {}) {
         render: (row) => `
           <div style="display:flex; flex-direction:column; gap:2px;">
             <div style="display:flex; align-items:center; gap:6px;">
-              <span style="font-weight:700; font-size:12px; color:var(--clr-text-1);">${escapeHtml(row.targetWord)}</span>
-              <span class="badge" style="font-size: 12px; padding:1px 5px; background:rgba(255,255,255,0.06); color:var(--admin-text-muted, #94a3b8); border:1px solid rgba(255,255,255,0.1); font-weight:600;">${escapeHtml(row.category)}</span>
+              <span style="font-weight:var(--fw-strong); font-size:12px; color:var(--clr-text-1);">${escapeHtml(row.targetWord)}</span>
+              <span class="badge" style="font-size: 12px; padding:1px 5px; background:rgba(255,255,255,0.06); color:var(--admin-text-muted, #94a3b8); border:1px solid rgba(255,255,255,0.1); font-weight:var(--fw-strong);">${escapeHtml(row.category)}</span>
             </div>
             <div style="font-size:12px; color:var(--clr-text-muted);">${escapeHtml(row.translation)}</div>
           </div>
@@ -356,7 +356,7 @@ export async function renderClassVocabularyAnalytics(container, context = {}) {
           const color = typeof getInvertedGradeColor === 'function' ? getInvertedGradeColor(row.errorRate) : (row.errorRate >= 50 ? 'var(--grade-e)' : (row.errorRate >= 25 ? 'var(--grade-c)' : 'var(--grade-a)'));
           return `
             <div style="display:flex; flex-direction:column; align-items:center; gap:3px;">
-              <span style="font-weight:900; font-size: 16px; color:${color}; font-variant-numeric:tabular-nums;">${row.errorRate}%</span>
+              <span style="font-weight:var(--fw-strong); font-size: 16px; color:${color}; font-variant-numeric:tabular-nums;">${row.errorRate}%</span>
               <div style="width:50px; height:4px; background:rgba(255,255,255,0.08); border-radius:2px; overflow:hidden;">
                 <div style="width:${row.errorRate}%; height:100%; background:${color};"></div>
               </div>
@@ -370,7 +370,7 @@ export async function renderClassVocabularyAnalytics(container, context = {}) {
         align: 'center',
         width: '85px',
         render: (row) => `
-          <span style="font-weight:700; font-size: 12px; color:${row.incorrectCount > 0 ? 'var(--grade-e)' : 'var(--grade-a)'}; font-variant-numeric:tabular-nums;">
+          <span style="font-weight:var(--fw-strong); font-size: 12px; color:${row.incorrectCount > 0 ? 'var(--grade-e)' : 'var(--grade-a)'}; font-variant-numeric:tabular-nums;">
             ${row.incorrectCount}
           </span>
         `
@@ -381,7 +381,7 @@ export async function renderClassVocabularyAnalytics(container, context = {}) {
         align: 'center',
         width: '100px',
         render: (row) => `
-          <span style="font-weight:700; font-size: 12px; color:var(--clr-text-2); font-variant-numeric:tabular-nums;">
+          <span style="font-weight:var(--fw-strong); font-size: 12px; color:var(--clr-text-2); font-variant-numeric:tabular-nums;">
             ${row.totalAttempts}
           </span>
         `
@@ -401,7 +401,7 @@ export async function renderClassVocabularyAnalytics(container, context = {}) {
         align: 'center',
         width: '260px',
         render: (row) => `
-          <span class="badge" style="background:${row.diag.bg}; color:${row.diag.color}; border:1px solid ${row.diag.border}; font-size: 12px; font-weight:700; padding:3px 8px; display:inline-flex; align-items:center; gap:4px; white-space:nowrap;">
+          <span class="badge" style="background:${row.diag.bg}; color:${row.diag.color}; border:1px solid ${row.diag.border}; font-size: 12px; font-weight:var(--fw-strong); padding:3px 8px; display:inline-flex; align-items:center; gap:4px; white-space:nowrap;">
             <span>${row.diag.icon}</span>
             <span>${row.diag.label}</span>
           </span>
@@ -413,7 +413,7 @@ export async function renderClassVocabularyAnalytics(container, context = {}) {
         align: 'center',
         width: '140px',
         render: (row) => `
-          <button type="button" class="btn btn-secondary btn-sm btn-inspect-vocab-mistakes" data-key="${escapeHtml(row.key)}" style="font-size: 12px; font-weight:700; padding:0 10px; height:30px; line-height:30px; white-space:nowrap; display:inline-flex; align-items:center; gap:4px;">
+          <button type="button" class="btn btn-secondary btn-sm btn-inspect-vocab-mistakes" data-key="${escapeHtml(row.key)}" style="font-size: 12px; font-weight:var(--fw-strong); padding:0 10px; height:30px; line-height:30px; white-space:nowrap; display:inline-flex; align-items:center; gap:4px;">
             ${getSvgIcon('search', 12)} Student Details
           </button>
         `
@@ -504,7 +504,7 @@ export async function renderClassVocabularyAnalytics(container, context = {}) {
     container.innerHTML = `
       <div class="card p-5 text-center" style="border-color:rgba(239,68,68,0.4); margin:0;">
         <div style="margin-bottom:0.5rem; color:var(--grade-e);">${getSvgIcon('alert-triangle', 30)}</div>
-        <h3 style="color:var(--grade-e); font-weight:700; margin-bottom:0.4rem;">Failed to Load Class Analytics</h3>
+        <h3 style="color:var(--grade-e); font-weight:var(--fw-strong); margin-bottom:0.4rem;">Failed to Load Class Analytics</h3>
         <p class="text-muted text-sm">${escapeHtml(err.message)}</p>
       </div>
     `;
@@ -541,7 +541,7 @@ function openVocabErrorDetailModal(item) {
       }
       #vocab-error-details-modal .title-area h2 {
         margin: 0; font-family: var(--fm-font-display, 'Inter', sans-serif);
-        font-size: 16px; font-weight: 800; text-transform: uppercase;
+        font-size: 16px; font-weight:var(--fw-strong); text-transform: uppercase;
         letter-spacing: 0.05em; color: #ffffff; text-align: left; width: 100%;
         display: flex; align-items: center; justify-content: space-between; gap: 8px;
       }
@@ -559,7 +559,7 @@ function openVocabErrorDetailModal(item) {
         height: 40px !important; min-height: 40px !important; max-height: 40px !important;
         line-height: 40px !important; padding: 0 20px !important; border-radius: 6px !important;
         font-family: var(--fm-font-display, 'Inter', sans-serif) !important; font-size: 14px !important;
-        font-weight: 800 !important; text-transform: uppercase; letter-spacing: 0.03em;
+        font-weight:var(--fw-strong) !important; text-transform: uppercase; letter-spacing: 0.03em;
         background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.15);
         color: var(--admin-text-muted, #94a3b8); cursor: pointer; transition: all 0.15s ease; box-sizing: border-box;
       }
@@ -579,12 +579,12 @@ function openVocabErrorDetailModal(item) {
       <div class="modal-body">
         <div style="background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.08); border-radius:8px; padding:10px; display:flex; justify-content:space-between; align-items:center; box-sizing:border-box;">
           <div>
-            <div style="font-size:12px; font-weight:700; color:var(--clr-text-muted); text-transform:uppercase;">Meaning &amp; Translation</div>
-            <div style="font-size:14px; font-weight:700; color:#38bdf8;">${escapeHtml(item.translation || '—')}</div>
+            <div style="font-size:12px; font-weight:var(--fw-strong); color:var(--clr-text-muted); text-transform:uppercase;">Meaning &amp; Translation</div>
+            <div style="font-size:14px; font-weight:var(--fw-strong); color:#38bdf8;">${escapeHtml(item.translation || '—')}</div>
           </div>
           <div style="text-align:right;">
-            <div style="font-size:12px; font-weight:700; color:var(--clr-text-muted); text-transform:uppercase;">Failure Ratio</div>
-            <div style="font-size:14px; font-weight:800; color:var(--grade-e);">${item.incorrectCount} of ${item.totalAttempts} Students (${item.errorRate}%)</div>
+            <div style="font-size:12px; font-weight:var(--fw-strong); color:var(--clr-text-muted); text-transform:uppercase;">Failure Ratio</div>
+            <div style="font-size:14px; font-weight:var(--fw-strong); color:var(--grade-e);">${item.incorrectCount} of ${item.totalAttempts} Students (${item.errorRate}%)</div>
           </div>
         </div>
 
@@ -595,19 +595,19 @@ function openVocabErrorDetailModal(item) {
             <table class="admin-standard-table" style="width:100%; border-collapse:collapse; font-size:12px; text-align:left;">
               <thead>
                 <tr style="height:30px; background:var(--admin-bg-card, #0f172a); color:#ffffff; border-bottom:1px solid rgba(255,255,255,0.12); text-transform:uppercase;">
-                  <th style="padding:0 10px; font-weight:700; text-align:center;">STUDENT NAME</th>
-                  <th style="padding:0 10px; font-weight:700; text-align:center;">STUDENT ANSWER</th>
-                  <th style="padding:0 10px; font-weight:700; text-align:center;">PTS</th>
-                  <th style="padding:0 10px; font-weight:700; text-align:center;">EXAM</th>
+                  <th style="padding:0 10px; font-weight:var(--fw-strong); text-align:center;">STUDENT NAME</th>
+                  <th style="padding:0 10px; font-weight:var(--fw-strong); text-align:center;">STUDENT ANSWER</th>
+                  <th style="padding:0 10px; font-weight:var(--fw-strong); text-align:center;">PTS</th>
+                  <th style="padding:0 10px; font-weight:var(--fw-strong); text-align:center;">EXAM</th>
                 </tr>
               </thead>
               <tbody>
                 ${mistakes.map(m => `
                   <tr style="height:40px; border-bottom:1px solid rgba(255,255,255,0.06); background:rgba(255,255,255,0.01);">
-                    <td style="padding:0 10px; font-weight:700; color:#ffffff;">${escapeHtml(m.studentName)}</td>
-                    <td style="padding:0 10px; font-family: 'Inter', sans-serif; color:var(--grade-e); font-weight:700;">"${escapeHtml(m.studentAnswer)}"</td>
+                    <td style="padding:0 10px; font-weight:var(--fw-strong); color:#ffffff;">${escapeHtml(m.studentName)}</td>
+                    <td style="padding:0 10px; font-family: 'Inter', sans-serif; color:var(--grade-e); font-weight:var(--fw-strong);">"${escapeHtml(m.studentAnswer)}"</td>
                     <td style="padding:0 10px; text-align:center;">
-                      <span style="color:${m.score > 0 ? 'var(--grade-c)' : 'var(--grade-e)'}; font-size:12px; font-weight:700; font-variant-numeric:tabular-nums;">
+                      <span style="color:${m.score > 0 ? 'var(--grade-c)' : 'var(--grade-e)'}; font-size:12px; font-weight:var(--fw-strong); font-variant-numeric:tabular-nums;">
                         ${m.score} pt
                       </span>
                     </td>

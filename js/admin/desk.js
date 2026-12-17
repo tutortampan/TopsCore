@@ -75,9 +75,9 @@ export async function renderRecycleBin(container) {
       const syncRecycleSubPanel = () => {
         if (typeof window.setBottomInfobar !== 'function') return;
         const isEditOn = (typeof document !== 'undefined' && document.body.classList.contains('global-edit-mode-on')) || Boolean(window._globalEditMode);
-        const neutralGhostBtn = 'height:30px !important;min-height:30px !important;max-height:30px !important;line-height:30px !important;padding:0 10px !important;font-size:12px !important;font-weight:700;border-radius:4px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;background:transparent;border:1px solid rgba(255,255,255,0.2);color:#cbd5e1;transition:all 0.15s ease;';
+        const neutralGhostBtn = 'height:30px !important;min-height:30px !important;max-height:30px !important;line-height:30px !important;padding:0 10px !important;font-size:12px !important;font-weight:var(--fw-strong);border-radius:4px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;background:transparent;border:1px solid rgba(255,255,255,0.2);color:#cbd5e1;transition:all 0.15s ease;';
         const editBtnStyle = isEditOn
-          ? 'height:30px !important;min-height:30px !important;max-height:30px !important;line-height:30px !important;padding:0 10px !important;font-size:12px !important;font-weight:700;border-radius:4px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;background:#38bdf8;border:1px solid #38bdf8;color:#090d16;transition:all 0.15s ease;'
+          ? 'height:30px !important;min-height:30px !important;max-height:30px !important;line-height:30px !important;padding:0 10px !important;font-size:12px !important;font-weight:var(--fw-strong);border-radius:4px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;background:#38bdf8;border:1px solid #38bdf8;color:#090d16;transition:all 0.15s ease;'
           : neutralGhostBtn;
         const editBtnLabel = isEditOn
           ? `${getSvgIcon('check-circle', 14)} Done Editing`
@@ -85,16 +85,16 @@ export async function renderRecycleBin(container) {
 
         const leftHtml = `
           <div class="d-flex gap-1 align-center" id="recycle-type-tabs" style="flex-wrap:nowrap;">
-            <button type="button" class="btn ${currentFilterType === 'all' ? 'btn-primary' : 'btn-secondary'} btn-sm recycle-tab-btn" data-type="all" style="height:30px !important;min-height:30px !important;max-height:30px !important;line-height:30px !important;padding:0 10px !important;font-size:12px !important;font-weight:600;border-radius:4px;cursor:pointer;">All Entities</button>
-            <button type="button" class="btn ${currentFilterType === 'students' ? 'btn-primary' : 'btn-secondary'} btn-sm recycle-tab-btn" data-type="students" style="height:30px !important;min-height:30px !important;max-height:30px !important;line-height:30px !important;padding:0 10px !important;font-size:12px !important;font-weight:600;border-radius:4px;cursor:pointer;">Students</button>
-            <button type="button" class="btn ${currentFilterType === 'programs' ? 'btn-primary' : 'btn-secondary'} btn-sm recycle-tab-btn" data-type="programs" style="height:30px !important;min-height:30px !important;max-height:30px !important;line-height:30px !important;padding:0 10px !important;font-size:12px !important;font-weight:600;border-radius:4px;cursor:pointer;">Classes</button>
-            <button type="button" class="btn ${currentFilterType === 'tests' ? 'btn-primary' : 'btn-secondary'} btn-sm recycle-tab-btn" data-type="tests" style="height:30px !important;min-height:30px !important;max-height:30px !important;line-height:30px !important;padding:0 10px !important;font-size:12px !important;font-weight:600;border-radius:4px;cursor:pointer;">Tests</button>
-            <button type="button" class="btn ${currentFilterType === 'vocabulary_vault' ? 'btn-primary' : 'btn-secondary'} btn-sm recycle-tab-btn" data-type="vocabulary_vault" style="height:30px !important;min-height:30px !important;max-height:30px !important;line-height:30px !important;padding:0 10px !important;font-size:12px !important;font-weight:600;border-radius:4px;cursor:pointer;">Vocabulary</button>
+            <button type="button" class="btn ${currentFilterType === 'all' ? 'btn-primary' : 'btn-secondary'} btn-sm recycle-tab-btn" data-type="all" style="height:30px !important;min-height:30px !important;max-height:30px !important;line-height:30px !important;padding:0 10px !important;font-size:12px !important;font-weight:var(--fw-strong);border-radius:4px;cursor:pointer;">All Entities</button>
+            <button type="button" class="btn ${currentFilterType === 'students' ? 'btn-primary' : 'btn-secondary'} btn-sm recycle-tab-btn" data-type="students" style="height:30px !important;min-height:30px !important;max-height:30px !important;line-height:30px !important;padding:0 10px !important;font-size:12px !important;font-weight:var(--fw-strong);border-radius:4px;cursor:pointer;">Students</button>
+            <button type="button" class="btn ${currentFilterType === 'programs' ? 'btn-primary' : 'btn-secondary'} btn-sm recycle-tab-btn" data-type="programs" style="height:30px !important;min-height:30px !important;max-height:30px !important;line-height:30px !important;padding:0 10px !important;font-size:12px !important;font-weight:var(--fw-strong);border-radius:4px;cursor:pointer;">Classes</button>
+            <button type="button" class="btn ${currentFilterType === 'tests' ? 'btn-primary' : 'btn-secondary'} btn-sm recycle-tab-btn" data-type="tests" style="height:30px !important;min-height:30px !important;max-height:30px !important;line-height:30px !important;padding:0 10px !important;font-size:12px !important;font-weight:var(--fw-strong);border-radius:4px;cursor:pointer;">Tests</button>
+            <button type="button" class="btn ${currentFilterType === 'vocabulary_vault' ? 'btn-primary' : 'btn-secondary'} btn-sm recycle-tab-btn" data-type="vocabulary_vault" style="height:30px !important;min-height:30px !important;max-height:30px !important;line-height:30px !important;padding:0 10px !important;font-size:12px !important;font-weight:var(--fw-strong);border-radius:4px;cursor:pointer;">Vocabulary</button>
           </div>
         `;
         const centerHtml = `
-          <div style="display:flex;align-items:center;gap:8px;font-size:12px;color:var(--admin-text-muted,#94a3b8);font-weight:600;">
-            <span id="recycle-total-chip" style="color:var(--admin-text-main,#f8fafc);font-weight:700;">${items.length} Soft-Deleted</span>
+          <div style="display:flex;align-items:center;gap:8px;font-size:12px;color:var(--admin-text-muted,#94a3b8);font-weight:var(--fw-strong);">
+            <span id="recycle-total-chip" style="color:var(--admin-text-main,#f8fafc);font-weight:var(--fw-strong);">${items.length} Soft-Deleted</span>
           </div>
         `;
         const rightHtml = `
@@ -170,7 +170,7 @@ export async function renderRecycleBin(container) {
 
       html += `
         <tr>
-          <td><span style="font-size: 12px; color:var(--clr-text-2); font-weight:500;">${item._entityType}</span></td>
+          <td><span style="font-size: 12px; color:var(--clr-text-2); font-weight:var(--fw-body);">${item._entityType}</span></td>
           <td>
             <div class="fw-600" style="color:var(--clr-text-1); font-size:12px;">${escapeHtml(item._name)}</div>
             ${item._entityType === 'Student' ? '' : `<div class="text-xs text-muted" style="font-family: 'Inter', sans-serif; font-size:12px;">${escapeHtml(item._table || '')}</div>`}
@@ -249,7 +249,7 @@ function openPurgeConfirmationModal(table, id, name, onComplete) {
         <div style="display:flex;align-items:center;gap:0.75rem;margin-bottom:1rem;">
           <div style="color:var(--grade-e);display:flex;align-items:center;">${getSvgIcon('alert-triangle', 28)}</div>
           <div>
-            <h3 style="margin:0;font-size: 16px;color:var(--grade-e);font-weight:700;">Permanent Purge Warning</h3>
+            <h3 style="margin:0;font-size: 16px;color:var(--grade-e);font-weight:var(--fw-strong);">Permanent Purge Warning</h3>
             <div class="text-xs text-muted">Irreversible Database Action</div>
           </div>
         </div>
@@ -260,7 +260,7 @@ function openPurgeConfirmationModal(table, id, name, onComplete) {
         </p>
 
         <div style="margin-bottom:1rem;">
-          <label style="font-size: 12px;font-weight:700;color:var(--grade-e);text-transform:uppercase;letter-spacing:0.05em;display:block;margin-bottom:4px;">
+          <label style="font-size: 12px;font-weight:var(--fw-strong);color:var(--grade-e);text-transform:uppercase;letter-spacing:0.05em;display:block;margin-bottom:4px;">
             Type "CONFIRM" to unlock permanent purge:
           </label>
           <input type="text" class="purge-confirm-input" id="purge-confirm-text" placeholder="CONFIRM" autocomplete="off" />
@@ -366,7 +366,7 @@ export async function renderAuditLog(area) {
       sortable: true,
       width: '130px',
       render: (val, row) => `
-        <span class="badge badge-info" style="font-size: 12px; font-weight:600;">${escapeHtml(val || 'ADMIN')}</span>
+        <span class="badge badge-info" style="font-size: 12px; font-weight:var(--fw-strong);">${escapeHtml(val || 'ADMIN')}</span>
         ${row?.actor_user_id ? `<div style="font-size: 12px; color:var(--clr-text-3, #94a3b8); font-family: var(--font-body, 'Inter', sans-serif); margin-top:2px;" title="${escapeHtml(row.actor_user_id)}">${escapeHtml(String(row.actor_user_id).substring(0, 8))}…</div>` : ''}
       `
     },
@@ -382,7 +382,7 @@ export async function renderAuditLog(area) {
         const isSuccess = act.includes('create') || act.includes('restore') || act.includes('insert');
         const isInfo = act.includes('login') || act.includes('auth');
         const badgeClass = isSecurity ? 'badge-danger' : (isSuccess ? 'badge-success' : (isInfo ? 'badge-info' : 'badge-neutral'));
-        return `<span class="badge ${badgeClass}" style="font-size: 12px; font-weight:700; white-space:nowrap;">${escapeHtml(String(rawAction || '—').toUpperCase())}</span>`;
+        return `<span class="badge ${badgeClass}" style="font-size: 12px; font-weight:var(--fw-strong); white-space:nowrap;">${escapeHtml(String(rawAction || '—').toUpperCase())}</span>`;
       }
     },
     {
@@ -392,7 +392,7 @@ export async function renderAuditLog(area) {
       width: '120px',
       render: (val, row) => {
         if (!val) return `<span style="color:var(--clr-text-3, #94a3b8); font-size:12px;">—</span>`;
-        return `<div style="font-size:12px; color:var(--clr-text-2, #cbd5e1); font-weight:500; white-space:nowrap;">${escapeHtml(val)}${row.entity_id ? ` <span style="font-family: var(--font-body, 'Inter', sans-serif); font-size: 12px; color:var(--clr-text-3, #94a3b8);" title="${escapeHtml(row.entity_id)}">(${escapeHtml(String(row.entity_id).substring(0, 8))}…)</span>` : ''}</div>`;
+        return `<div style="font-size:12px; color:var(--clr-text-2, #cbd5e1); font-weight:var(--fw-body); white-space:nowrap;">${escapeHtml(val)}${row.entity_id ? ` <span style="font-family: var(--font-body, 'Inter', sans-serif); font-size: 12px; color:var(--clr-text-3, #94a3b8);" title="${escapeHtml(row.entity_id)}">(${escapeHtml(String(row.entity_id).substring(0, 8))}…)</span>` : ''}</div>`;
       }
     },
     {
@@ -406,12 +406,12 @@ export async function renderAuditLog(area) {
         if (row.new_value) {
           try {
             const nv = typeof row.new_value === 'string' ? JSON.parse(row.new_value) : row.new_value;
-            detailsText = Object.entries(nv).map(([k, v]) => `<span style="color:var(--clr-text-3, #94a3b8);">${escapeHtml(k)}:</span> <strong style="font-weight:500; color:var(--clr-text-1, #f8fafc);">${escapeHtml(typeof v === 'object' ? JSON.stringify(v) : String(v))}</strong>`).join(' <span style="color:rgba(255,255,255,0.2);">|</span> ');
+            detailsText = Object.entries(nv).map(([k, v]) => `<span style="color:var(--clr-text-3, #94a3b8);">${escapeHtml(k)}:</span> <strong style="font-weight:var(--fw-body); color:var(--clr-text-1, #f8fafc);">${escapeHtml(typeof v === 'object' ? JSON.stringify(v) : String(v))}</strong>`).join(' <span style="color:rgba(255,255,255,0.2);">|</span> ');
           } catch {
             detailsText = escapeHtml(String(row.new_value));
           }
         } else if (row.entity_type) {
-          detailsText = `<span style="color:var(--clr-text-3, #94a3b8);">Entity:</span> <strong style="font-weight:500; color:var(--clr-text-1, #f8fafc);">${escapeHtml(row.entity_type)}</strong> (ID: <code style="font-size: 12px; color:var(--clr-primary, #38bdf8);">${escapeHtml(row.entity_id || '—')}</code>)`;
+          detailsText = `<span style="color:var(--clr-text-3, #94a3b8);">Entity:</span> <strong style="font-weight:var(--fw-body); color:var(--clr-text-1, #f8fafc);">${escapeHtml(row.entity_type)}</strong> (ID: <code style="font-size: 12px; color:var(--clr-primary, #38bdf8);">${escapeHtml(row.entity_id || '—')}</code>)`;
         } else {
           detailsText = `<span style="color:var(--clr-text-3, #94a3b8);">—</span>`;
         }
@@ -523,17 +523,17 @@ export async function renderAuditLog(area) {
     `;
 
     const isEditOn = (typeof document !== 'undefined' && document.body.classList.contains('global-edit-mode-on')) || Boolean(window._globalEditMode);
-    const neutralGhostBtn = 'height:30px !important;min-height:30px !important;max-height:30px !important;line-height:30px !important;padding:0 10px !important;font-size:12px !important;font-weight:700;border-radius:4px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;background:transparent;border:1px solid rgba(255,255,255,0.2);color:#cbd5e1;transition:all 0.15s ease;';
+    const neutralGhostBtn = 'height:30px !important;min-height:30px !important;max-height:30px !important;line-height:30px !important;padding:0 10px !important;font-size:12px !important;font-weight:var(--fw-strong);border-radius:4px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;background:transparent;border:1px solid rgba(255,255,255,0.2);color:#cbd5e1;transition:all 0.15s ease;';
     const editBtnStyle = isEditOn
-      ? 'height:30px !important;min-height:30px !important;max-height:30px !important;line-height:30px !important;padding:0 10px !important;font-size:12px !important;font-weight:700;border-radius:4px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;background:#38bdf8;border:1px solid #38bdf8;color:#090d16;transition:all 0.15s ease;'
+      ? 'height:30px !important;min-height:30px !important;max-height:30px !important;line-height:30px !important;padding:0 10px !important;font-size:12px !important;font-weight:var(--fw-strong);border-radius:4px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;background:#38bdf8;border:1px solid #38bdf8;color:#090d16;transition:all 0.15s ease;'
       : neutralGhostBtn;
     const editBtnLabel = isEditOn
       ? `${getSvgIcon('check-circle', 14)} Done Editing`
       : `${getSvgIcon('edit', 14)} Edit Mode`;
 
     const centerHtml = `
-      <div style="display:flex;align-items:center;gap:8px;font-size:12px;color:var(--admin-text-muted,#94a3b8);font-weight:600;">
-        <span id="audit-count-chip" style="color:var(--admin-text-main,#f8fafc);font-weight:700;">${count} Events</span>
+      <div style="display:flex;align-items:center;gap:8px;font-size:12px;color:var(--admin-text-muted,#94a3b8);font-weight:var(--fw-strong);">
+        <span id="audit-count-chip" style="color:var(--admin-text-main,#f8fafc);font-weight:var(--fw-strong);">${count} Events</span>
       </div>
     `;
 
@@ -782,7 +782,7 @@ export async function renderDataHealth(container) {
         </div>
         <div class="d-flex gap-3 justify-between">
           <button class="btn btn-secondary btn-modal-close-left" id="btn-recal-cancel" style="flex:1;">CLOSE</button>
-          <button class="btn btn-tactical" id="btn-recal-confirm-run" style="flex:1; font-weight: 700;">${getSvgIcon('check-circle', 14)} Yes, Apply Changes</button>
+          <button class="btn btn-tactical" id="btn-recal-confirm-run" style="flex:1; font-weight:var(--fw-strong);">${getSvgIcon('check-circle', 14)} Yes, Apply Changes</button>
         </div>
       </div>
     </div>
@@ -910,7 +910,7 @@ export async function renderDataHealth(container) {
             <div style="display:flex;align-items:center;justify-content:center;margin-bottom:0.5rem;color:${totalIssues === 0 ? 'var(--grade-a)' : 'var(--grade-e)'};">
               ${totalIssues === 0 ? getSvgIcon('check-circle', 36) : getSvgIcon('alert-triangle', 36)}
             </div>
-            <h3 style="font-weight:700;margin:0 0 4px 0;color:${totalIssues === 0 ? 'var(--clr-success)' : 'var(--clr-warning)'};">
+            <h3 style="font-weight:var(--fw-strong);margin:0 0 4px 0;color:${totalIssues === 0 ? 'var(--clr-success)' : 'var(--clr-warning)'};">
               ${totalIssues === 0 ? 'All Relational Constraints Healthy' : `${totalIssues} Integrity Issue(s) Detected`}
             </h3>
             <p class="text-xs text-muted" style="margin:0;">
@@ -921,25 +921,25 @@ export async function renderDataHealth(container) {
           <div style="display:grid;grid-template-columns:repeat(2, 1fr);gap:1rem;">
             <div class="antigravity-card p-3">
               <div class="text-xs text-muted mb-1">Orphaned Attempts</div>
-              <div style="font-size: 20px;font-weight:700;color:${orphanedAttempts.length ? 'var(--clr-danger)' : 'var(--clr-success)'};">
+              <div style="font-size: 20px;font-weight:var(--fw-strong);color:${orphanedAttempts.length ? 'var(--clr-danger)' : 'var(--clr-success)'};">
                 ${orphanedAttempts.length}
               </div>
             </div>
             <div class="antigravity-card p-3">
               <div class="text-xs text-muted mb-1">Orphaned Questions</div>
-              <div style="font-size: 20px;font-weight:700;color:${orphanedQuestions.length ? 'var(--clr-danger)' : 'var(--clr-success)'};">
+              <div style="font-size: 20px;font-weight:var(--fw-strong);color:${orphanedQuestions.length ? 'var(--clr-danger)' : 'var(--clr-success)'};">
                 ${orphanedQuestions.length}
               </div>
             </div>
             <div class="antigravity-card p-3">
               <div class="text-xs text-muted mb-1">Unlinked Answers</div>
-              <div style="font-size: 20px;font-weight:700;color:${orphanedAnswers.length ? 'var(--clr-danger)' : 'var(--clr-success)'};">
+              <div style="font-size: 20px;font-weight:var(--fw-strong);color:${orphanedAnswers.length ? 'var(--clr-danger)' : 'var(--clr-success)'};">
                 ${orphanedAnswers.length}
               </div>
             </div>
             <div class="antigravity-card p-3">
               <div class="text-xs text-muted mb-1">Dangling Progress</div>
-              <div style="font-size: 20px;font-weight:700;color:${danglingProgress.length ? 'var(--clr-danger)' : 'var(--clr-success)'};">
+              <div style="font-size: 20px;font-weight:var(--fw-strong);color:${danglingProgress.length ? 'var(--clr-danger)' : 'var(--clr-success)'};">
                 ${danglingProgress.length}
               </div>
             </div>
@@ -1008,13 +1008,13 @@ export async function renderDataHealth(container) {
             const isStatusPass = item.oldStatus === 'FAIL' && item.newStatus === 'PASS';
             const isStatusFail = item.oldStatus === 'PASS' && item.newStatus === 'FAIL';
 
-            let statusBadge = '<span style="color:var(--clr-text-muted); font-size:12px; font-weight:500;">No Change</span>';
+            let statusBadge = '<span style="color:var(--clr-text-muted); font-size:12px; font-weight:var(--fw-body);">No Change</span>';
             if (isStatusPass) {
-              statusBadge = '<span style="color:var(--grade-a); font-weight:700; font-size:12px;">Fail &rarr; Pass</span>';
+              statusBadge = '<span style="color:var(--grade-a); font-weight:var(--fw-strong); font-size:12px;">Fail &rarr; Pass</span>';
             } else if (isStatusFail) {
-              statusBadge = '<span style="color:var(--grade-e); font-weight:700; font-size:12px;">Pass &rarr; Fail</span>';
+              statusBadge = '<span style="color:var(--grade-e); font-weight:var(--fw-strong); font-size:12px;">Pass &rarr; Fail</span>';
             } else if (item.isAffected) {
-              statusBadge = isScoreUp ? '<span style="color:var(--primary-tactical, #38bdf8); font-weight:700; font-size:12px;">+ Rate Up</span>' : '<span style="color:var(--grade-c); font-weight:700; font-size:12px;">- Rate Down</span>';
+              statusBadge = isScoreUp ? '<span style="color:var(--primary-tactical, #38bdf8); font-weight:var(--fw-strong); font-size:12px;">+ Rate Up</span>' : '<span style="color:var(--grade-c); font-weight:var(--fw-strong); font-size:12px;">- Rate Down</span>';
             }
 
             const changedAnswersCount = item.questions ? item.questions.filter(q => q.isAffected).length : 0;
@@ -1032,7 +1032,7 @@ export async function renderDataHealth(container) {
                 <td class="text-center"><span class="grade-badge grade-${item.oldGrade}" style="width:24px;height:20px;font-size: 12px;display:inline-flex;align-items:center;justify-content:center;line-height:1;">${oldSymbol}</span></td>
                 <td class="text-center"><span class="grade-badge grade-${item.newGrade}" style="width:24px;height:20px;font-size: 12px;display:inline-flex;align-items:center;justify-content:center;line-height:1;">${newSymbol}</span></td>
                 <td class="text-center">${statusBadge}</td>
-                <td class="text-center"><span style="color:${changedAnswersCount > 0 ? 'var(--primary-tactical, #38bdf8)' : '#94a3b8'}; font-weight:700; font-size:12px;">${changedAnswersCount} q</span></td>
+                <td class="text-center"><span style="color:${changedAnswersCount > 0 ? 'var(--primary-tactical, #38bdf8)' : '#94a3b8'}; font-weight:var(--fw-strong); font-size:12px;">${changedAnswersCount} q</span></td>
               `;
             tableBody.appendChild(tr);
           });
@@ -1127,14 +1127,14 @@ export async function renderDataHealth(container) {
 
   if (typeof window.setBottomInfobar === 'function') {
     const leftHtml = `
-      <div style="display:flex;align-items:center;gap:10px;font-size:12px;color:var(--admin-text-muted, #94a3b8);font-weight:600;">
+      <div style="display:flex;align-items:center;gap:10px;font-size:12px;color:var(--admin-text-muted, #94a3b8);font-weight:var(--fw-strong);">
         <span><strong style="color:var(--admin-text-main, #f8fafc);">Domain D</strong> · Data Health &amp; Connectivity</span>
         <span>·</span>
-        <span style="color:var(--grade-a);font-weight:700;">● Real-time Telemetry</span>
+        <span style="color:var(--grade-a);font-weight:var(--fw-strong);">● Real-time Telemetry</span>
       </div>
     `;
     const rightHtml = `
-      <button type="button" class="btn btn-sm" id="btn-subpanel-ping-db" style="height:30px !important;min-height:30px !important;max-height:30px !important;line-height:30px !important;padding:0 10px !important;font-size:12px !important;font-weight:700;border-radius:4px;display:inline-flex;align-items:center;gap:5px;background:transparent;border:1px solid rgba(255,255,255,0.2);color:#cbd5e1;cursor:pointer;">
+      <button type="button" class="btn btn-sm" id="btn-subpanel-ping-db" style="height:30px !important;min-height:30px !important;max-height:30px !important;line-height:30px !important;padding:0 10px !important;font-size:12px !important;font-weight:var(--fw-strong);border-radius:4px;display:inline-flex;align-items:center;gap:5px;background:transparent;border:1px solid rgba(255,255,255,0.2);color:#cbd5e1;cursor:pointer;">
         ${getSvgIcon('activity', 14)} Ping Database
       </button>
     `;
@@ -1736,15 +1736,15 @@ export async function renderSettings(area) {
   // Synchronize 40px Sub Panel for Site Settings per ui-invariants.md §1.3
   if (typeof window.setBottomInfobar === 'function') {
     const leftHtml = `
-      <div style="display:flex;align-items:center;gap:10px;font-size:12px;color:var(--admin-text-muted, #94a3b8);font-weight:600;">
+      <div style="display:flex;align-items:center;gap:10px;font-size:12px;color:var(--admin-text-muted, #94a3b8);font-weight:var(--fw-strong);">
         <span><strong style="color:var(--admin-text-main, #f8fafc);">Domain D</strong> · Site Settings &amp; Cost Guard</span>
         <span>·</span>
-        <span style="color:var(--grade-a);font-weight:700;">● Operational</span>
+        <span style="color:var(--grade-a);font-weight:var(--fw-strong);">● Operational</span>
       </div>
     `;
     const rightHtml = `
       <div style="display:flex;align-items:center;gap:8px;">
-        <button type="button" class="btn btn-sm" id="btn-subpanel-save-settings" style="height:30px !important;min-height:30px !important;max-height:30px !important;line-height:30px !important;padding:0 10px !important;font-size:12px !important;font-weight:700;border-radius:4px;display:inline-flex;align-items:center;gap:6px;background:transparent;border:1px solid rgba(255,255,255,0.2);color:#cbd5e1;cursor:pointer;" title="Save All Platform Configurations">
+        <button type="button" class="btn btn-sm" id="btn-subpanel-save-settings" style="height:30px !important;min-height:30px !important;max-height:30px !important;line-height:30px !important;padding:0 10px !important;font-size:12px !important;font-weight:var(--fw-strong);border-radius:4px;display:inline-flex;align-items:center;gap:6px;background:transparent;border:1px solid rgba(255,255,255,0.2);color:#cbd5e1;cursor:pointer;" title="Save All Platform Configurations">
           ${getSvgIcon('save', 14)} Save Settings
         </button>
       </div>
@@ -1804,9 +1804,9 @@ export async function renderInterfaceSettings(area) {
     return `
       <div style="display:flex; align-items:center; justify-content:space-between; padding:6px 10px; border-radius:6px; background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.06); margin-bottom:8px; min-height:50px; box-sizing:border-box;">
         <div style="min-width:0; flex:1; padding-right:10px;">
-          <div style="font-size:12px; font-weight:700; color:var(--admin-text-main, #f8fafc); line-height:1.2; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" title="${escapeHtml(label)}">${label}</div>
+          <div style="font-size:12px; font-weight:var(--fw-strong); color:var(--admin-text-main, #f8fafc); line-height:1.2; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" title="${escapeHtml(label)}">${label}</div>
           <div style="font-size:12px; color:var(--admin-text-muted, #94a3b8); line-height:1.2; margin-top:3px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; display:flex; align-items:center; gap:5px;" title="${escapeHtml(colorName)} · Location: ${escapeHtml(loc)}">
-            <span style="color:#f1f5f9; font-weight:700; flex-shrink:0;">${colorName}</span>
+            <span style="color:#f1f5f9; font-weight:var(--fw-strong); flex-shrink:0;">${colorName}</span>
             <span style="color:#475569; flex-shrink:0;">·</span>
             <span style="color:var(--quad-d, #38bdf8); display:inline-flex; align-items:center; flex-shrink:0;">${getSvgIcon('map-pin', 12)}</span>
             <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${loc}</span>
@@ -1817,7 +1817,7 @@ export async function renderInterfaceSettings(area) {
             <span class="cs-preview-swatch" id="cs-swatch-${key}" style="display:block; width:26px; height:30px; border-radius:5px; background:${hexVal}; border:1px solid rgba(255,255,255,0.3);"></span>
             <input type="color" class="cs-color-picker" data-key="${key}" value="${hex7}" style="position:absolute; top:0; left:0; width:100%; height:100%; opacity:0; cursor:pointer; padding:0; border:none;" />
           </label>
-          <input type="text" class="cs-hex-input form-control" data-key="${key}" value="${hexVal}" maxlength="9" style="height:30px; width:82px; padding:2px 6px; font-family:'Inter', sans-serif; font-size:12px; font-weight:700; text-align:center; text-transform:uppercase; background:rgba(0,0,0,0.4); border:1px solid rgba(255,255,255,0.15); border-radius:4px; color:var(--admin-text-main, #f8fafc);" />
+          <input type="text" class="cs-hex-input form-control" data-key="${key}" value="${hexVal}" maxlength="9" style="height:30px; width:82px; padding:2px 6px; font-family:'Inter', sans-serif; font-size:12px; font-weight:var(--fw-strong); text-align:center; text-transform:uppercase; background:rgba(0,0,0,0.4); border:1px solid rgba(255,255,255,0.15); border-radius:4px; color:var(--admin-text-main, #f8fafc);" />
         </div>
       </div>
     `;
@@ -1832,12 +1832,12 @@ export async function renderInterfaceSettings(area) {
 
         <!-- CARD 1: ABCD NAVIGATION PILLARS -->
         <div style="background:var(--admin-surface-card); border:1px solid var(--admin-border-subtle); border-radius:8px; padding:10px; display:flex; flex-direction:column; box-sizing:border-box;">
-          <div style="font-size:12px; font-weight:800; color:var(--quad-d, #38bdf8); text-transform:uppercase; letter-spacing:0.04em; margin-bottom:8px; display:flex; align-items:center; justify-content:space-between;">
+          <div style="font-size:12px; font-weight:var(--fw-strong); color:var(--quad-d, #38bdf8); text-transform:uppercase; letter-spacing:0.04em; margin-bottom:8px; display:flex; align-items:center; justify-content:space-between;">
             <span style="display:flex; align-items:center; gap:6px;">
               <span>${getSvgIcon('layers', 13)}</span>
               <span>ABCD Pillars</span>
             </span>
-            <span style="font-size:12px; font-weight:700; color:#64748b; background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.06); padding:1px 6px; border-radius:4px; text-transform:uppercase; letter-spacing:0.03em;">4 Pillars</span>
+            <span style="font-size:12px; font-weight:var(--fw-strong); color:#64748b; background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.06); padding:1px 6px; border-radius:4px; text-transform:uppercase; letter-spacing:0.03em;">4 Pillars</span>
           </div>
           ${renderColorItem('quadA', 'Pillar A (Admin &amp; Theme A)', 'Electric Pink', 'Sidebar Navigation A · Theme A Super-Header · Exam 1', colorSettings.quadA)}
           ${renderColorItem('quadB', 'Pillar B (Board &amp; Theme B)', 'Dark Orange', 'Sidebar Navigation B · Theme B Super-Header · Exam 2', colorSettings.quadB)}
@@ -1847,12 +1847,12 @@ export async function renderInterfaceSettings(area) {
 
         <!-- CARD 2: EVALUATION SEMANTICS (RED ➔ GREEN) -->
         <div style="background:var(--admin-surface-card); border:1px solid var(--admin-border-subtle); border-radius:8px; padding:10px; display:flex; flex-direction:column; box-sizing:border-box;">
-          <div style="font-size:12px; font-weight:800; color:var(--clr-success, #00c000); text-transform:uppercase; letter-spacing:0.04em; margin-bottom:8px; display:flex; align-items:center; justify-content:space-between;">
+          <div style="font-size:12px; font-weight:var(--fw-strong); color:var(--clr-success, #00c000); text-transform:uppercase; letter-spacing:0.04em; margin-bottom:8px; display:flex; align-items:center; justify-content:space-between;">
             <span style="display:flex; align-items:center; gap:6px;">
               <span>${getSvgIcon('check-circle', 13)}</span>
               <span>Evaluation Semantics</span>
             </span>
-            <span style="font-size:12px; font-weight:700; color:#64748b; background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.06); padding:1px 6px; border-radius:4px; text-transform:uppercase; letter-spacing:0.03em;">Red ➔ Green</span>
+            <span style="font-size:12px; font-weight:var(--fw-strong); color:#64748b; background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.06); padding:1px 6px; border-radius:4px; text-transform:uppercase; letter-spacing:0.03em;">Red ➔ Green</span>
           </div>
           ${renderColorItem('incorrect', 'Incorrect (0.0 pt) / Danger', 'Pure Red', 'Wrong 0.0 pt · Inactive Status · Danger Alert · Forgive', colorSettings.incorrect)}
           ${renderColorItem('partial', 'Partial (0.5 pt) / Warning', 'Pure Yellow', 'Minor Typo 0.5 pt · Remedial Status · Draft Action', colorSettings.partial)}
@@ -1861,12 +1861,12 @@ export async function renderInterfaceSettings(area) {
 
         <!-- CARD 3: ACTION BUTTONS (RED ➔ BLUE) -->
         <div style="background:var(--admin-surface-card); border:1px solid var(--admin-border-subtle); border-radius:8px; padding:10px; display:flex; flex-direction:column; box-sizing:border-box;">
-          <div style="font-size:12px; font-weight:800; color:#38bdf8; text-transform:uppercase; letter-spacing:0.04em; margin-bottom:8px; display:flex; align-items:center; justify-content:space-between;">
+          <div style="font-size:12px; font-weight:var(--fw-strong); color:#38bdf8; text-transform:uppercase; letter-spacing:0.04em; margin-bottom:8px; display:flex; align-items:center; justify-content:space-between;">
             <span style="display:flex; align-items:center; gap:6px;">
               <span>${getSvgIcon('zap', 13)}</span>
               <span>Action Buttons</span>
             </span>
-            <span style="font-size:12px; font-weight:700; color:#64748b; background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.06); padding:1px 6px; border-radius:4px; text-transform:uppercase; letter-spacing:0.03em;">Red ➔ Blue</span>
+            <span style="font-size:12px; font-weight:var(--fw-strong); color:#64748b; background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.06); padding:1px 6px; border-radius:4px; text-transform:uppercase; letter-spacing:0.03em;">Red ➔ Blue</span>
           </div>
           ${renderColorItem('btnDanger', 'Danger Action (Delete Button)', 'Pure Crimson', 'Permanent Delete · Hard Purge · Kick Student &amp; End Session', colorSettings.btnDanger || 'var(--grade-e, #ff0000)')}
           ${renderColorItem('btnPrimary', 'Primary Action (CTA Button)', 'Tactical Cyan', 'Modal Save Buttons · Proceed CTAs · Create Class &amp; Submit Exam', colorSettings.btnPrimary || '#38bdf8')}
@@ -1879,12 +1879,12 @@ export async function renderInterfaceSettings(area) {
 
         <!-- CARD 4: ACADEMIC GRADES (RED ➔ PURPLE SPECTRUM) -->
         <div style="background:var(--admin-surface-card); border:1px solid var(--admin-border-subtle); border-radius:8px; padding:10px; display:flex; flex-direction:column; box-sizing:border-box;">
-          <div style="font-size:12px; font-weight:800; color:#a855f7; text-transform:uppercase; letter-spacing:0.04em; margin-bottom:8px; display:flex; align-items:center; justify-content:space-between;">
+          <div style="font-size:12px; font-weight:var(--fw-strong); color:#a855f7; text-transform:uppercase; letter-spacing:0.04em; margin-bottom:8px; display:flex; align-items:center; justify-content:space-between;">
             <span style="display:flex; align-items:center; gap:6px;">
               <span>${getSvgIcon('award', 13)}</span>
               <span>Academic Grades (SSOT)</span>
             </span>
-            <span style="font-size:12px; font-weight:700; color:#64748b; background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.06); padding:1px 6px; border-radius:4px; text-transform:uppercase; letter-spacing:0.03em;">Red ➔ Purple</span>
+            <span style="font-size:12px; font-weight:var(--fw-strong); color:#64748b; background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.06); padding:1px 6px; border-radius:4px; text-transform:uppercase; letter-spacing:0.03em;">Red ➔ Purple</span>
           </div>
           ${renderColorItem('gradeE', 'Grade E (0–29% · Less)', 'Pure Red', 'Low Score &amp; Danger Red Highlight (.badge-e)', colorSettings.gradeE)}
           ${renderColorItem('gradeD', 'Grade D (30–59% · Enough)', 'Dark Orange', 'Below Passing Threshold &amp; Remedial Indicator (.badge-d)', colorSettings.gradeD)}
@@ -1896,12 +1896,12 @@ export async function renderInterfaceSettings(area) {
 
         <!-- CARD 5: TEST & EXAM INSTRUMENTS -->
         <div style="background:var(--admin-surface-card); border:1px solid var(--admin-border-subtle); border-radius:8px; padding:10px; display:flex; flex-direction:column; box-sizing:border-box;">
-          <div style="font-size:12px; font-weight:800; color:var(--quad-c, #95ff00); text-transform:uppercase; letter-spacing:0.04em; margin-bottom:8px; display:flex; align-items:center; justify-content:space-between;">
+          <div style="font-size:12px; font-weight:var(--fw-strong); color:var(--quad-c, #95ff00); text-transform:uppercase; letter-spacing:0.04em; margin-bottom:8px; display:flex; align-items:center; justify-content:space-between;">
             <span style="display:flex; align-items:center; gap:6px;">
               <span>${getSvgIcon('target', 13)}</span>
               <span>Test &amp; Exam Instruments</span>
             </span>
-            <span style="font-size:12px; font-weight:700; color:#64748b; background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.06); padding:1px 6px; border-radius:4px; text-transform:uppercase; letter-spacing:0.03em;">Tests &amp; Exams</span>
+            <span style="font-size:12px; font-weight:var(--fw-strong); color:#64748b; background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.06); padding:1px 6px; border-radius:4px; text-transform:uppercase; letter-spacing:0.03em;">Tests &amp; Exams</span>
           </div>
           ${renderColorItem('exam', 'EXAM (Milestone)', 'Electric Pink', 'Milestone Evaluation Exam · EXAM &amp; RATE Column · Theme Exams', colorSettings.exam)}
           ${renderColorItem('task', 'TASK (Formative)', 'Electric Lime', 'Daily Formative Task · Workstation TASK Column · Topic Quizzes', colorSettings.task)}
@@ -1909,12 +1909,12 @@ export async function renderInterfaceSettings(area) {
 
         <!-- CARD 6: CURRICULUM WORKSHEETS -->
         <div style="background:var(--admin-surface-card); border:1px solid var(--admin-border-subtle); border-radius:8px; padding:10px; display:flex; flex-direction:column; box-sizing:border-box;">
-          <div style="font-size:12px; font-weight:800; color:var(--quad-d, #38bdf8); text-transform:uppercase; letter-spacing:0.04em; margin-bottom:8px; display:flex; align-items:center; justify-content:space-between;">
+          <div style="font-size:12px; font-weight:var(--fw-strong); color:var(--quad-d, #38bdf8); text-transform:uppercase; letter-spacing:0.04em; margin-bottom:8px; display:flex; align-items:center; justify-content:space-between;">
             <span style="display:flex; align-items:center; gap:6px;">
               <span>${getSvgIcon('file-text', 13)}</span>
               <span>Curriculum Worksheets</span>
             </span>
-            <span style="font-size:12px; font-weight:700; color:#64748b; background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.06); padding:1px 6px; border-radius:4px; text-transform:uppercase; letter-spacing:0.03em;">Unified Topics</span>
+            <span style="font-size:12px; font-weight:var(--fw-strong); color:#64748b; background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.06); padding:1px 6px; border-radius:4px; text-transform:uppercase; letter-spacing:0.03em;">Unified Topics</span>
           </div>
           ${renderColorItem('phrases', 'Phrases (PHR Component)', 'Electric Pink', 'Phrases Worksheet (10 Phrases) · Repetition Pips Sub-Row P1–P7', colorSettings.phrases)}
           ${renderColorItem('words', 'Words (WRD Component)', 'Electric Lime', 'Words Worksheet (50 Words) · Repetition Pips Sub-Row W1–W7', colorSettings.words)}
@@ -1927,12 +1927,12 @@ export async function renderInterfaceSettings(area) {
 
         <!-- CARD 7: RAINBOW REPETITION PIPS (RED ➔ VIOLET SPECTRUM) -->
         <div style="background:var(--admin-surface-card); border:1px solid var(--admin-border-subtle); border-radius:8px; padding:10px; display:flex; flex-direction:column; box-sizing:border-box;">
-          <div style="font-size:12px; font-weight:800; color:var(--primary-tactical, #38bdf8); text-transform:uppercase; letter-spacing:0.04em; margin-bottom:8px; display:flex; align-items:center; justify-content:space-between;">
+          <div style="font-size:12px; font-weight:var(--fw-strong); color:var(--primary-tactical, #38bdf8); text-transform:uppercase; letter-spacing:0.04em; margin-bottom:8px; display:flex; align-items:center; justify-content:space-between;">
             <span style="display:flex; align-items:center; gap:6px;">
               <span>${getSvgIcon('activity', 13)}</span>
               <span>Rainbow Pips (Steps 1–7)</span>
             </span>
-            <span style="font-size:12px; font-weight:700; color:#64748b; background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.06); padding:1px 6px; border-radius:4px; text-transform:uppercase; letter-spacing:0.03em;">Red ➔ Violet</span>
+            <span style="font-size:12px; font-weight:var(--fw-strong); color:#64748b; background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.06); padding:1px 6px; border-radius:4px; text-transform:uppercase; letter-spacing:0.03em;">Red ➔ Violet</span>
           </div>
           ${renderColorItem('rainbow1', 'Pip 1 (Step 1)', 'Pure Red', 'Module Repetition Step 1/7 · Grade E Threshold', colorSettings.rainbow1)}
           ${renderColorItem('rainbow2', 'Pip 2 (Step 2)', 'Dark Orange', 'Module Repetition Step 2/7 · Grade D Threshold', colorSettings.rainbow2)}
@@ -1945,16 +1945,16 @@ export async function renderInterfaceSettings(area) {
 
         <!-- CARD 8: TYPOGRAPHY FAMILIES (SSOT) -->
         <div style="background:var(--admin-surface-card); border:1px solid var(--admin-border-subtle); border-radius:8px; padding:10px; display:flex; flex-direction:column; box-sizing:border-box;">
-          <div style="font-size:12px; font-weight:800; color:var(--quad-d, #38bdf8); text-transform:uppercase; letter-spacing:0.04em; margin-bottom:8px; display:flex; align-items:center; justify-content:space-between;">
+          <div style="font-size:12px; font-weight:var(--fw-strong); color:var(--quad-d, #38bdf8); text-transform:uppercase; letter-spacing:0.04em; margin-bottom:8px; display:flex; align-items:center; justify-content:space-between;">
             <span style="display:flex; align-items:center; gap:6px;">
               <span>${getSvgIcon('settings', 13)}</span>
               <span>Typography Families (SSOT)</span>
             </span>
-            <span style="font-size:12px; font-weight:700; color:#64748b; background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.06); padding:1px 6px; border-radius:4px; text-transform:uppercase; letter-spacing:0.03em;">Font Stack</span>
+            <span style="font-size:12px; font-weight:var(--fw-strong); color:#64748b; background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.06); padding:1px 6px; border-radius:4px; text-transform:uppercase; letter-spacing:0.03em;">Font Stack</span>
           </div>
           <div style="margin-bottom:10px;">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:2px;">
-              <label style="font-size:12px; font-weight:700; color:var(--admin-text-main, #cbd5e1); margin:0;">Primary Sans-Serif</label>
+              <label style="font-size:12px; font-weight:var(--fw-strong); color:var(--admin-text-main, #cbd5e1); margin:0;">Primary Sans-Serif</label>
             </div>
             <div style="font-size:12px; color:var(--admin-text-muted, #94a3b8); margin-bottom:4px; display:flex; align-items:center; gap:4px;"><span style="color:var(--quad-d, #38bdf8); display:inline-flex; align-items:center; flex-shrink:0;">${getSvgIcon('map-pin', 12)}</span><span>Page Titles, Sidebar, Workstation Tables &amp; Dialogs</span></div>
             <select class="form-control" id="is-font-sans" style="height:30px; font-size:12px; padding:0 8px; background:rgba(0,0,0,0.35); border-color:rgba(255,255,255,0.12); color:var(--admin-text-main, #f8fafc);">
@@ -1966,7 +1966,7 @@ export async function renderInterfaceSettings(area) {
           </div>
           <div>
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:2px;">
-              <label style="font-size:12px; font-weight:700; color:var(--admin-text-main, #cbd5e1); margin:0;">Monospace (Numeric &amp; Timers)</label>
+              <label style="font-size:12px; font-weight:var(--fw-strong); color:var(--admin-text-main, #cbd5e1); margin:0;">Monospace (Numeric &amp; Timers)</label>
             </div>
             <div style="font-size:12px; color:var(--admin-text-muted, #94a3b8); margin-bottom:4px; display:flex; align-items:center; gap:4px;"><span style="color:var(--quad-d, #38bdf8); display:inline-flex; align-items:center; flex-shrink:0;">${getSvgIcon('map-pin', 12)}</span><span>Exam Countdown Timers, Tabular Numbers &amp; Shell Codes</span></div>
             <select class="form-control" id="is-font-mono" style="height:30px; font-size:12px; padding:0 8px; background:rgba(0,0,0,0.35); border-color:rgba(255,255,255,0.12); color:var(--admin-text-main, #f8fafc);">
@@ -1983,12 +1983,12 @@ export async function renderInterfaceSettings(area) {
 
         <!-- CARD 9: DARK CANVAS SURFACES -->
         <div style="background:var(--admin-surface-card); border:1px solid var(--admin-border-subtle); border-radius:8px; padding:10px; display:flex; flex-direction:column; box-sizing:border-box;">
-          <div style="font-size:12px; font-weight:800; color:var(--admin-text-muted, #94a3b8); text-transform:uppercase; letter-spacing:0.04em; margin-bottom:8px; display:flex; align-items:center; justify-content:space-between;">
+          <div style="font-size:12px; font-weight:var(--fw-strong); color:var(--admin-text-muted, #94a3b8); text-transform:uppercase; letter-spacing:0.04em; margin-bottom:8px; display:flex; align-items:center; justify-content:space-between;">
             <span style="display:flex; align-items:center; gap:6px;">
               <span>${getSvgIcon('layers', 13)}</span>
               <span>Dark Canvas Surfaces</span>
             </span>
-            <span style="font-size:12px; font-weight:700; color:#64748b; background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.06); padding:1px 6px; border-radius:4px; text-transform:uppercase; letter-spacing:0.03em;">5 Surfaces</span>
+            <span style="font-size:12px; font-weight:var(--fw-strong); color:#64748b; background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.06); padding:1px 6px; border-radius:4px; text-transform:uppercase; letter-spacing:0.03em;">5 Surfaces</span>
           </div>
           ${renderColorItem('bgMain', 'Canvas Main Background', 'Deep Space Dark', 'Main Workstation Canvas &amp; Exam Room Workspace', ifaceSettings.surface.bgMain)}
           ${renderColorItem('bgSidebar', 'Sidebar &amp; Topbar Surface', 'Navy Slate', 'Left Sidebar Navigation &amp; Top Header Bar', ifaceSettings.surface.bgSidebar)}
@@ -1999,12 +1999,12 @@ export async function renderInterfaceSettings(area) {
 
         <!-- CARD 10: TEXT CONTRAST LEVELS (WHITE ➔ SLATE) -->
         <div style="background:var(--admin-bg-card, #0f172a); border:1px solid rgba(255,255,255,0.08); border-radius:8px; padding:10px; display:flex; flex-direction:column; box-sizing:border-box;">
-          <div style="font-size:12px; font-weight:800; color:var(--admin-text-main, #f8fafc); text-transform:uppercase; letter-spacing:0.04em; margin-bottom:8px; display:flex; align-items:center; justify-content:space-between;">
+          <div style="font-size:12px; font-weight:var(--fw-strong); color:var(--admin-text-main, #f8fafc); text-transform:uppercase; letter-spacing:0.04em; margin-bottom:8px; display:flex; align-items:center; justify-content:space-between;">
             <span style="display:flex; align-items:center; gap:6px;">
               <span>${getSvgIcon('file-text', 13)}</span>
               <span>Text Contrast Levels</span>
             </span>
-            <span style="font-size:12px; font-weight:700; color:#64748b; background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.06); padding:1px 6px; border-radius:4px; text-transform:uppercase; letter-spacing:0.03em;">White ➔ Slate</span>
+            <span style="font-size:12px; font-weight:var(--fw-strong); color:#64748b; background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.06); padding:1px 6px; border-radius:4px; text-transform:uppercase; letter-spacing:0.03em;">White ➔ Slate</span>
           </div>
           ${renderColorItem('text1', 'Text Primary (High Contrast)', 'Pure White', 'Page Titles, Table Headers &amp; Primary Score Metrics', ifaceSettings.typography.text1)}
           ${renderColorItem('text2', 'Text Secondary (Body)', 'Light Slate', 'Table Data Rows, Question Body &amp; Student Names', ifaceSettings.typography.text2)}
@@ -2013,16 +2013,16 @@ export async function renderInterfaceSettings(area) {
 
         <!-- CARD 11: BORDERS & NEON AURA -->
         <div style="background:var(--admin-bg-card, #0f172a); border:1px solid rgba(255,255,255,0.08); border-radius:8px; padding:10px; display:flex; flex-direction:column; box-sizing:border-box;">
-          <div style="font-size:12px; font-weight:800; color:#38bdf8; text-transform:uppercase; letter-spacing:0.04em; margin-bottom:8px; display:flex; align-items:center; justify-content:space-between;">
+          <div style="font-size:12px; font-weight:var(--fw-strong); color:#38bdf8; text-transform:uppercase; letter-spacing:0.04em; margin-bottom:8px; display:flex; align-items:center; justify-content:space-between;">
             <span style="display:flex; align-items:center; gap:6px;">
               <span>${getSvgIcon('sparkles', 13)}</span>
               <span>Borders &amp; Neon Aura</span>
             </span>
-            <span style="font-size:12px; font-weight:700; color:#64748b; background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.06); padding:1px 6px; border-radius:4px; text-transform:uppercase; letter-spacing:0.03em;">Effects</span>
+            <span style="font-size:12px; font-weight:var(--fw-strong); color:#64748b; background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.06); padding:1px 6px; border-radius:4px; text-transform:uppercase; letter-spacing:0.03em;">Effects</span>
           </div>
           <div style="margin-bottom:10px;">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:2px;">
-              <label style="font-size:12px; font-weight:700; color:var(--admin-text-main, #cbd5e1); margin:0;">Border Line Opacity</label>
+              <label style="font-size:12px; font-weight:var(--fw-strong); color:var(--admin-text-main, #cbd5e1); margin:0;">Border Line Opacity</label>
             </div>
             <div style="font-size:12px; color:var(--admin-text-muted, #94a3b8); margin-bottom:4px; display:flex; align-items:center; gap:4px;"><span style="color:var(--quad-d, #38bdf8); display:inline-flex; align-items:center; flex-shrink:0;">${getSvgIcon('map-pin', 12)}</span><span>Card Perimeter Borders, Column Dividers &amp; Modals</span></div>
             <select class="form-control" id="is-border-opacity" style="height:30px; font-size:12px; padding:0 8px; background:rgba(0,0,0,0.35); border-color:rgba(255,255,255,0.12); color:var(--admin-text-main, #f8fafc);">
@@ -2034,7 +2034,7 @@ export async function renderInterfaceSettings(area) {
           </div>
           <div>
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:2px;">
-              <label style="font-size:12px; font-weight:700; color:var(--admin-text-main, #cbd5e1); margin:0;">Neon Glow Intensity</label>
+              <label style="font-size:12px; font-weight:var(--fw-strong); color:var(--admin-text-main, #cbd5e1); margin:0;">Neon Glow Intensity</label>
             </div>
             <div style="font-size:12px; color:var(--admin-text-muted, #94a3b8); margin-bottom:4px; display:flex; align-items:center; gap:4px;"><span style="color:var(--quad-d, #38bdf8); display:inline-flex; align-items:center; flex-shrink:0;">${getSvgIcon('map-pin', 12)}</span><span>Rainbow Pips, Active Badges &amp; Tactical Glow Buttons</span></div>
             <select class="form-control" id="is-glow-intensity" style="height:30px; font-size:12px; padding:0 8px; background:rgba(0,0,0,0.35); border-color:rgba(255,255,255,0.12); color:var(--admin-text-main, #f8fafc);">
@@ -2056,18 +2056,18 @@ export async function renderInterfaceSettings(area) {
   const syncSubPanel = () => {
     if (typeof window.setBottomInfobar !== 'function') return;
     const leftHtml = `
-      <div style="display:flex; align-items:center; gap:8px; font-size:12px; font-weight:700; color:var(--admin-text-main, #f8fafc); white-space:nowrap;">
+      <div style="display:flex; align-items:center; gap:8px; font-size:12px; font-weight:var(--fw-strong); color:var(--admin-text-main, #f8fafc); white-space:nowrap;">
         <span style="color:var(--quad-d, #38bdf8); display:inline-flex; align-items:center;">${getSvgIcon('layers', 15)}</span>
         <span>System Designs SSOT (Pillar D)</span>
         <span style="color:#475569;">·</span>
-        <span style="font-size:12px; color:var(--admin-text-muted, #94a3b8); font-weight:500;">Unified Design System Governance</span>
-        <span class="badge" style="background:rgba(56,189,248,0.12); color:#38bdf8; border:1px solid rgba(56,189,248,0.3); font-size:12px; font-weight:700; padding:2px 8px; border-radius:4px; display:inline-flex; align-items:center; gap:5px;">
+        <span style="font-size:12px; color:var(--admin-text-muted, #94a3b8); font-weight:var(--fw-body);">Unified Design System Governance</span>
+        <span class="badge" style="background:rgba(56,189,248,0.12); color:#38bdf8; border:1px solid rgba(56,189,248,0.3); font-size:12px; font-weight:var(--fw-strong); padding:2px 8px; border-radius:4px; display:inline-flex; align-items:center; gap:5px;">
           <span style="display:inline-block; width:6px; height:6px; border-radius:50%; background:#38bdf8;"></span>
           LIVE PROPAGATION ACTIVE
         </span>
       </div>
     `;
-    const neutralGhostBtn = 'height:30px !important; min-height:30px !important; max-height:30px !important; line-height:30px !important; font-size:12px !important; font-weight:700; background:transparent; border:1px solid rgba(255,255,255,0.2); color:#cbd5e1; padding:0 10px; border-radius:4px; cursor:pointer; display:inline-flex; align-items:center; gap:5px;';
+    const neutralGhostBtn = 'height:30px !important; min-height:30px !important; max-height:30px !important; line-height:30px !important; font-size:12px !important; font-weight:var(--fw-strong); background:transparent; border:1px solid rgba(255,255,255,0.2); color:#cbd5e1; padding:0 10px; border-radius:4px; cursor:pointer; display:inline-flex; align-items:center; gap:5px;';
     const rightHtml = `
       <div style="display:flex; align-items:center; gap:8px;">
         <button type="button" class="btn btn-sm" id="btn-reset-interface-system" style="${neutralGhostBtn}">

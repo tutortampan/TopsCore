@@ -420,7 +420,7 @@ class DialogueRoomApp {
         noColor = '#0f172a';
         statusCellsHtml = speakers.map((_, sIdx) => `
           <td style="text-align:center; padding:2px; vertical-align:middle;${sIdx < spCount - 1 ? ' border-right:1px solid #cbd5e1;' : ''}">
-            <span style="color:#16a34a; font-size:16px; font-weight:900;" title="Completed (3/3)">✔</span>
+            <span style="color:#16a34a; font-size:16px; font-weight:var(--fw-strong);" title="Completed (3/3)">✔</span>
           </td>
         `).join('');
       } else if (isSelected) {
@@ -433,13 +433,13 @@ class DialogueRoomApp {
           const clr = spColors[sIdx % spColors.length];
           let cellInner = '';
           if (cnt >= 3) {
-            cellInner = `<span style="color:#16a34a; font-size:16px; font-weight:900;" title="3/3 Done">✔</span>`;
+            cellInner = `<span style="color:#16a34a; font-size:16px; font-weight:var(--fw-strong);" title="3/3 Done">✔</span>`;
           } else if (isTurnNow) {
             cellInner = cnt > 0
-              ? `<span style="display:inline-flex; align-items:center; gap:3px; font-size:12px; font-weight:800; color:${clr};"><span class="conv-rec-dot"></span>${cnt}</span>`
+              ? `<span style="display:inline-flex; align-items:center; gap:3px; font-size:12px; font-weight:var(--fw-strong); color:${clr};"><span class="conv-rec-dot"></span>${cnt}</span>`
               : `<span class="conv-rec-dot" title="Speaking now (0/3)"></span>`;
           } else {
-            cellInner = `<span style="font-size:12px; font-weight:800; color:${cnt > 0 ? clr : '#94a3b8'};">${cnt}</span>`;
+            cellInner = `<span style="font-size:12px; font-weight:var(--fw-strong); color:${cnt > 0 ? clr : '#94a3b8'};">${cnt}</span>`;
           }
           return `
             <td style="text-align:center; padding:2px; vertical-align:middle;${sIdx < spCount - 1 ? ' border-right:1px solid #cbd5e1;' : ''}" title="${esc(this._formatCallName(sp, `Speaker ${sIdx + 1}`))}: ${cnt}/3">
@@ -451,8 +451,8 @@ class DialogueRoomApp {
 
       return `
         <tr data-conv-qidx="${qIdx}" style="background:${rowBg}; border-bottom:${isSelected ? '2px solid #06b6d4' : '1px solid #cbd5e1'}; ${isSelected ? 'outline:2px solid #06b6d4; outline-offset:-2px;' : ''} cursor:${isLocked ? 'not-allowed' : 'pointer'};">
-          <td style="text-align:center; font-size:12px; font-weight:800; color:${noColor}; padding:5px 2px; vertical-align:middle; border-right:1px solid #cbd5e1;">${qIdx + 1}</td>
-          <td style="text-align:left; font-size:12px; font-weight:${isSelected ? '700' : (hasDone ? '600' : '500')}; color:${rowText}; line-height:1.25; padding:5px 8px; vertical-align:middle; white-space:normal; word-break:break-word; border-right:1px solid #cbd5e1;">${esc(qText)}</td>
+          <td style="text-align:center; font-size:12px; font-weight:var(--fw-strong); color:${noColor}; padding:5px 2px; vertical-align:middle; border-right:1px solid #cbd5e1;">${qIdx + 1}</td>
+          <td style="text-align:left; font-size:12px; font-weight:${isSelected ? 'var(--fw-strong)' : 'var(--fw-body)'}; color:${rowText}; line-height:1.25; padding:5px 8px; vertical-align:middle; white-space:normal; word-break:break-word; border-right:1px solid #cbd5e1;">${esc(qText)}</td>
           ${statusCellsHtml}
         </tr>
       `;
@@ -465,7 +465,7 @@ class DialogueRoomApp {
     const speakerSubHdrCells = speakers.map((sp, sIdx) => {
       const spName = sp?.id === this.student?.id ? 'You' : this._formatCallName(sp, `S${sIdx + 1}`);
       const initial = (spName === 'You' ? 'Y' : spName.replace(/^(Mr\.|Ms\.)\s*/i, '').trim().charAt(0) || `S${sIdx + 1}`).toUpperCase();
-      return `<th style="text-align:center; font-size:12px; font-weight:800; color:${hdrColors[sIdx % hdrColors.length]} !important; padding:2px;${sIdx < spCount - 1 ? ' border-right:1px solid #334155;' : ''}" title="${esc(spName)}">${esc(initial)}</th>`;
+      return `<th style="text-align:center; font-size:12px; font-weight:var(--fw-strong); color:${hdrColors[sIdx % hdrColors.length]} !important; padding:2px;${sIdx < spCount - 1 ? ' border-right:1px solid #334155;' : ''}" title="${esc(spName)}">${esc(initial)}</th>`;
     }).join('');
     feed.innerHTML = `
       <style>
@@ -481,9 +481,9 @@ class DialogueRoomApp {
       <table id="conv-questions-table" style="width:100%; height:100%; border-collapse:collapse; table-layout:fixed; background:#ffffff;">
         <thead>
           <tr style="background:#0f172a !important; border-bottom:1px solid #334155; height:30px; min-height:30px; max-height:30px;">
-            <th rowspan="2" style="width:34px; text-align:center; font-size:12px; font-weight:800; color:#ffffff !important; letter-spacing:0.3px; padding:4px 2px; border-right:1px solid #334155; vertical-align:middle;">NO</th>
-            <th rowspan="2" style="text-align:left; font-size:12px; font-weight:800; color:#ffffff !important; letter-spacing:0.3px; padding:4px 8px; border-right:1px solid #334155; vertical-align:middle;">QUESTIONS</th>
-            <th colspan="${spCount}" style="width:${statusColWidth}px; text-align:center; font-size:12px; font-weight:800; color:#ffffff !important; letter-spacing:0.3px; padding:3px 4px; border-bottom:1px solid #334155;">STATUS</th>
+            <th rowspan="2" style="width:34px; text-align:center; font-size:12px; font-weight:var(--fw-strong); color:#ffffff !important; letter-spacing:0.3px; padding:4px 2px; border-right:1px solid #334155; vertical-align:middle;">NO</th>
+            <th rowspan="2" style="text-align:left; font-size:12px; font-weight:var(--fw-strong); color:#ffffff !important; letter-spacing:0.3px; padding:4px 8px; border-right:1px solid #334155; vertical-align:middle;">QUESTIONS</th>
+            <th colspan="${spCount}" style="width:${statusColWidth}px; text-align:center; font-size:12px; font-weight:var(--fw-strong); color:#ffffff !important; letter-spacing:0.3px; padding:3px 4px; border-bottom:1px solid #334155;">STATUS</th>
           </tr>
           <tr style="background:#0f172a !important; border-bottom:1px solid #334155; height:20px; min-height:20px; max-height:20px;">
             ${speakerSubHdrCells}
@@ -1518,7 +1518,7 @@ class DialogueRoomApp {
     const banner = document.getElementById('bottom-ad-banner');
     if (!banner || !text) return;
     if (!this._defaultBannerHtml) this._defaultBannerHtml = banner.innerHTML;
-    banner.innerHTML = `<span style="font-size:12px; font-weight:700; color:#38bdf8; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; padding:0 10px;">${String(text).replace(/</g, '&lt;').replace(/>/g, '&gt;')}</span>`;
+    banner.innerHTML = `<span style="font-size:12px; font-weight:var(--fw-strong); color:#38bdf8; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; padding:0 10px;">${String(text).replace(/</g, '&lt;').replace(/>/g, '&gt;')}</span>`;
     clearTimeout(this._bannerRestoreTimer);
     this._bannerRestoreTimer = setTimeout(() => {
       if (banner && this._defaultBannerHtml) banner.innerHTML = this._defaultBannerHtml;
