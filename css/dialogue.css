@@ -2,10 +2,10 @@
 /* Strict adherence to: 100vh lock, 10px container gap, 50px lower panel height */
 
 .conv-room-layout {
-  height: calc(100vh - 50px) !important;
-  height: calc(100dvh - 50px) !important;
+  height: calc(100vh - 40px) !important;
+  height: calc(100dvh - 40px) !important;
   min-height: 0 !important;
-  max-height: calc(100dvh - 50px) !important;
+  max-height: calc(100dvh - 40px) !important;
   width: 100vw;
   display: flex;
   flex-direction: column;
@@ -1777,9 +1777,9 @@
 /* Mobile-First Responsive Layout (<= 900px) */
 @media (max-width: 900px) {
   .conv-room-layout {
-    height: calc(100dvh - 50px) !important;
+    height: calc(100dvh - 40px) !important;
     min-height: 0 !important;
-    max-height: calc(100dvh - 50px) !important;
+    max-height: calc(100dvh - 40px) !important;
     width: 100%;
     padding-bottom: 0 !important;
   }
@@ -2344,3 +2344,22 @@ html[data-theme="light"] .conv-room-layout .modal-box {
 }
 html[data-institution="CEC"] .conv-room-layout #bottom-ad-banner,
 html[data-institution="TOP"] .conv-room-layout #bottom-ad-banner { background: #000000 !important; }
+
+.conv-flow-cta {
+  opacity: 1 !important;
+  cursor: pointer !important;
+  letter-spacing: 0.3px;
+  text-transform: uppercase;
+}
+.conv-flow-start {
+  background: var(--grade-a, #00c000) !important;
+  border-color: var(--grade-a, #00c000) !important;
+  color: #090d16 !important;
+  box-shadow: 0 2px 10px rgba(0, 192, 0, 0.35);
+}
+.conv-flow-next {
+  background: linear-gradient(135deg, #0284c7, #0ea5e9) !important;
+  border-color: #38bdf8 !important;
+  color: #ffffff !important;
+  box-shadow: 0 2px 10px rgba(56, 189, 248, 0.35);
+}

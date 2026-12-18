@@ -189,19 +189,9 @@ export class WebRTCCallEngine {
     return pc;
   }
 
-  _playRemoteAudio(stream) {
-    if (typeof document === 'undefined') return;
-    if (!this.remoteAudioElem) {
-      const audio = document.createElement('audio');
-      audio.autoplay = true;
-      audio.style.display = 'none';
-      document.body.appendChild(audio);
-      this.remoteAudioElem = audio;
-    }
-    this.remoteAudioElem.srcObject = stream;
-    this.remoteAudioElem.play().catch(e => {
-      console.warn('[WebRTC] Autoplay requires user interaction:', e);
-    });
+  _playRemoteAudio() {
+    // Disabled: students sit together in person and hear each other directly without device audio playback.
+    return;
   }
 
   /**

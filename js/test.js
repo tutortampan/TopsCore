@@ -1535,6 +1535,7 @@ import { formatTestDisplay, isExam, validateDescriptionSentence, getVocabDefault
           sessionStorage.removeItem('topscore_attempt_id');
           if (attemptData?.id) {
             sessionStorage.removeItem(`topscore_sec_${attemptData.id}`);
+            sessionStorage.removeItem(`topscore_qidx_${attemptData.id}`);
           }
           const mainEl = document.getElementById('test-main');
           if (mainEl) {
@@ -1635,7 +1636,9 @@ import { formatTestDisplay, isExam, validateDescriptionSentence, getVocabDefault
 
         const proceedStartExam = async () => {
           isTestActive = true;
-          startSection(currentSectionIndex);
+          const savedQIdx = parseInt(sessionStorage.getItem(`topscore_qidx_${attemptData.id}`), 10);
+          const initialQIdx = (!isNaN(savedQIdx) && savedQIdx >= 0) ? savedQIdx : 0;
+          startSection(currentSectionIndex, initialQIdx);
           requestScreenWakeLock();
           lockHistory();
           setTimeout(initScreenSizeBaseline, 500);
@@ -2959,6 +2962,9 @@ import { formatTestDisplay, isExam, validateDescriptionSentence, getVocabDefault
       abortActiveSpeechSession();
       cancelMcAutoAdvance();
       currentIndex = idx;
+      if (attemptData?.id) {
+        try { sessionStorage.setItem(`topscore_qidx_${attemptData.id}`, String(idx)); } catch (_) {}
+      }
       let row = answerRows[idx];
       if (!row && allAnswerRows && allAnswerRows.length > 0) {
         answerRows = allAnswerRows;

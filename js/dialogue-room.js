@@ -51,6 +51,9 @@ class DialogueRoomApp {
     this.selectedTopicIndex = 0;
     this.currentQuestionIndex = 0;
     this.topicLocked = false;
+    this.hasStarted = false;
+    this.isQuestionCompleted = false;
+    this.isSessionCompleted = false;
     this.activeTurnId = null;
     this.questionTurnCount = 0;
     this.questionSpeakerTurns = {};
@@ -76,9 +79,165 @@ class DialogueRoomApp {
     this.setAvatarState('idle');
 
     if (!this.roomCode) {
+      const restoredRoom = this._loadActiveRoomPointer();
+      if (restoredRoom) this.roomCode = restoredRoom;
+    }
+
+    if (!this.roomCode) {
       this._showLobbyModal();
     } else {
       await this.joinRoom(this.roomCode);
+    }
+
+    window.addEventListener('pagehide', () => this._saveRoomState());
+    window.addEventListener('beforeunload', () => this._saveRoomState());
+  }
+
+  _getActiveRoomPointerKey() {
+    return `topscore_dialogue_room_${this.testId || 'default'}_${this.student?.id || 'anon'}`;
+  }
+
+  _getPersistKey(roomCode = this.roomCode) {
+    return `topscore_dialogue_state_${this.testId || 'default'}_${this.student?.id || 'anon'}_${roomCode || 'pending'}`;
+  }
+
+  _loadActiveRoomPointer() {
+    try {
+      const key = this._getActiveRoomPointerKey();
+      const raw = sessionStorage.getItem(key) || localStorage.getItem(key);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      if (parsed?.roomCode && parsed?.ts && (Date.now() - parsed.ts) < 4 * 60 * 60 * 1000) {
+        return String(parsed.roomCode).toUpperCase();
+      }
+    } catch (_) {}
+    return null;
+  }
+
+  _saveRoomState() {
+    if (!this.roomCode || this._hasFinished) return;
+    try {
+      const pointerPayload = JSON.stringify({ roomCode: this.roomCode, ts: Date.now() });
+      const pKey = this._getActiveRoomPointerKey();
+      try { sessionStorage.setItem(pKey, pointerPayload); } catch (_) {}
+      try { localStorage.setItem(pKey, pointerPayload); } catch (_) {}
+
+      const snapshot = {
+        ts: Date.now(),
+        roomCode: this.roomCode,
+        testId: this.testId,
+        isInitiator: Boolean(this.isInitiator),
+        participants: Array.isArray(this.participants) ? this.participants : [],
+        selectedTopicIndex: Number(this.selectedTopicIndex || 0),
+        currentQuestionIndex: Number(this.currentQuestionIndex || 0),
+        topicLocked: Boolean(this.topicLocked),
+        hasStarted: Boolean(this.hasStarted),
+        isQuestionCompleted: Boolean(this.isQuestionCompleted),
+        isSessionCompleted: Boolean(this.isSessionCompleted),
+        activeTurnId: this.activeTurnId || null,
+        questionTurnCount: Number(this.questionTurnCount || 0),
+        questionSpeakerTurns: this.questionSpeakerTurns || {},
+        pacing: this.pacing ? {
+          currentStage: this.pacing.currentStage,
+          secondsRemaining: this.pacing.secondsRemaining,
+          stageSecondsRemaining: this.pacing.stageSecondsRemaining,
+          chatLog: Array.isArray(this.pacing.chatLog) ? this.pacing.chatLog : [],
+          stats: {
+            selfWords: this.pacing.stats?.selfWords || 0,
+            peerWords: this.pacing.stats?.peerWords || 0,
+            selfTurns: this.pacing.stats?.selfTurns || 0,
+            peerTurns: this.pacing.stats?.peerTurns || 0,
+            vocabHits: Array.from(this.pacing.stats?.vocabHits || [])
+          }
+        } : null
+      };
+      const serialized = JSON.stringify(snapshot);
+      const sKey = this._getPersistKey();
+      try { sessionStorage.setItem(sKey, serialized); } catch (_) {}
+      try { localStorage.setItem(sKey, serialized); } catch (_) {}
+    } catch (_) {}
+  }
+
+  _clearRoomState() {
+    try {
+      const pKey = this._getActiveRoomPointerKey();
+      const sKey = this._getPersistKey();
+      sessionStorage.removeItem(pKey);
+      localStorage.removeItem(pKey);
+      sessionStorage.removeItem(sKey);
+      localStorage.removeItem(sKey);
+    } catch (_) {}
+  }
+
+  _restoreRoomState() {
+    if (!this.roomCode) return false;
+    try {
+      const sKey = this._getPersistKey();
+      const raw = sessionStorage.getItem(sKey) || localStorage.getItem(sKey);
+      if (!raw) return false;
+      const snap = JSON.parse(raw);
+      if (!snap || !snap.ts || (Date.now() - snap.ts) > 4 * 60 * 60 * 1000) return false;
+
+      this.isInitiator = Boolean(snap.isInitiator);
+      if (Array.isArray(snap.participants) && snap.participants.length > 0) {
+        this.participants = snap.participants;
+        const others = this.participants.filter(p => p && p.id !== this.student?.id);
+        this.peer = others[0] || null;
+        this._renderParticipantsStrip(others);
+        const topicBar = document.getElementById('conv-topic-lock-bar');
+        if (topicBar) topicBar.style.display = 'flex';
+      }
+      this.poolAssigned = true;
+
+      if (typeof snap.selectedTopicIndex === 'number') {
+        this.applySelectedTopic(snap.selectedTopicIndex, false);
+      }
+
+      this.topicLocked = Boolean(snap.topicLocked);
+      this.hasStarted = Boolean(snap.hasStarted);
+      this.isQuestionCompleted = Boolean(snap.isQuestionCompleted);
+      this.isSessionCompleted = Boolean(snap.isSessionCompleted);
+      this.currentQuestionIndex = Number(snap.currentQuestionIndex || 0);
+      this.questionTurnCount = Number(snap.questionTurnCount || 0);
+      this.questionSpeakerTurns = snap.questionSpeakerTurns || {};
+      this.activeTurnId = snap.activeTurnId || null;
+
+      if (this.pacing && snap.pacing) {
+        if (typeof snap.pacing.currentStage === 'number') this.pacing.currentStage = snap.pacing.currentStage;
+        if (typeof snap.pacing.secondsRemaining === 'number') this.pacing.secondsRemaining = snap.pacing.secondsRemaining;
+        if (typeof snap.pacing.stageSecondsRemaining === 'number') this.pacing.stageSecondsRemaining = snap.pacing.stageSecondsRemaining;
+        if (Array.isArray(snap.pacing.chatLog)) this.pacing.chatLog = snap.pacing.chatLog;
+        if (snap.pacing.stats) {
+          this.pacing.stats.selfWords = snap.pacing.stats.selfWords || 0;
+          this.pacing.stats.peerWords = snap.pacing.stats.peerWords || 0;
+          this.pacing.stats.selfTurns = snap.pacing.stats.selfTurns || 0;
+          this.pacing.stats.peerTurns = snap.pacing.stats.peerTurns || 0;
+          this.pacing.stats.vocabHits = new Set(snap.pacing.stats.vocabHits || []);
+        }
+        this.pacing.currentQuestionIndex = this.currentQuestionIndex;
+      }
+
+      if (this.topicLocked) {
+        const waitBanner = document.getElementById('conv-waiting-banner');
+        const promptsArea = document.getElementById('conv-locked-prompts-area');
+        if (waitBanner) waitBanner.style.display = 'none';
+        if (promptsArea) promptsArea.style.display = 'flex';
+      }
+
+      if (this.hasStarted && !this.isSessionCompleted) {
+        if (this.pacing && !this.pacing.isRunning) {
+          this.pacing.start();
+        }
+        if (this.webrtc && typeof this.webrtc.initLocalMedia === 'function') {
+          this.webrtc.initLocalMedia().catch(() => {});
+        }
+      }
+
+      this._applyTurnState(this.activeTurnId);
+      this._renderTopicData();
+      return true;
+    } catch (_) {
+      return false;
     }
   }
 
@@ -378,14 +537,14 @@ class DialogueRoomApp {
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"></path><line x1="4" y1="22" x2="4" y2="15"></line></svg>
             </button>
             <div class="conv-prompt-step-count">${safeQIdx + 1}/${total} • ${leftCount} Left</div>
-            <button type="button" id="btn-next-prompt" class="conv-nav-icon-btn conv-nav-next-btn" ${safeQIdx >= total - 1 ? 'disabled' : ''} aria-label="Next prompt" title="Next">
+            <button type="button" id="btn-next-prompt" class="conv-nav-icon-btn conv-nav-next-btn" ${(!this.hasStarted || safeQIdx >= total - 1) ? 'disabled' : ''} aria-label="Next prompt" title="Next">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
             </button>
           </div>
         </li>
       `;
       const nextBtn = document.getElementById('btn-next-prompt');
-      if (nextBtn) nextBtn.onclick = () => this.setQuestionIndex(safeQIdx + 1, true);
+      if (nextBtn) nextBtn.onclick = () => this.advanceToNextQuestion(true);
       this._renderDialogueQuestionsTable(qs, safeQIdx);
     }
   }
@@ -509,6 +668,8 @@ class DialogueRoomApp {
   lockTopicAndStart(broadcast = true, starterId = null) {
     if (this.topicLocked) return;
     this.topicLocked = true;
+    this.hasStarted = false;
+    this.isQuestionCompleted = false;
     const roomSel = document.getElementById('room-topic-switcher');
     const lockBtn = document.getElementById('btn-lock-topic');
     const waitBanner = document.getElementById('conv-waiting-banner');
@@ -522,22 +683,59 @@ class DialogueRoomApp {
     if (waitBanner) waitBanner.style.display = 'none';
     if (promptsArea) promptsArea.style.display = 'flex';
 
-    // Initiator / locker starts Turn 1 by default
-    const firstSpeaker = starterId || this.student.id;
+    // Wait for explicit Start click before activating Turn 1
+    this._applyTurnState(null);
+    this._renderTopicData();
+    this._saveRoomState();
+    if (broadcast) {
+      this._broadcast({ type: 'topic_lock', topicIndex: this.selectedTopicIndex, activeTurnId: null });
+    }
+  }
+
+  startDialogueSession(broadcast = true, starterId = null) {
+    if (this.hasStarted) return;
+    this.hasStarted = true;
+    this.isQuestionCompleted = false;
+    if (this.pacing && !this.pacing.isRunning) {
+      this.pacing.start();
+    }
+    if (this.webrtc && typeof this.webrtc.initLocalMedia === 'function') {
+      this.webrtc.initLocalMedia().catch(() => {});
+    }
+    const firstSpeaker = starterId || this.participants[0]?.id || this.student.id;
     this._applyTurnState(firstSpeaker);
     this._renderTopicData();
+    this._saveRoomState();
     if (broadcast) {
-      this._broadcast({ type: 'topic_lock', topicIndex: this.selectedTopicIndex, activeTurnId: firstSpeaker });
+      this._broadcast({ type: 'session_start', activeTurnId: firstSpeaker });
+    }
+  }
+
+  advanceToNextQuestion(broadcast = true) {
+    const qs = this.topicData?.guidedQuestions || [];
+    if (!qs.length) return;
+    const curIdx = Number(this.currentQuestionIndex || 0);
+    if (curIdx >= qs.length - 1) return;
+    const nextQ = curIdx + 1;
+    this.isQuestionCompleted = false;
+    this.questionTurnCount = 0;
+    const firstSpeaker = this.participants[0]?.id || this.student.id;
+    this.setQuestionIndex(nextQ, false);
+    this._applyTurnState(firstSpeaker);
+    this._saveRoomState();
+    if (broadcast) {
+      this._broadcast({ type: 'prompt_step', questionIndex: nextQ, activeTurnId: firstSpeaker });
     }
   }
 
   _applyTurnState(speakerId) {
     this.activeTurnId = speakerId;
-    const isMyTurn = speakerId === this.student.id;
+    const isMyTurn = Boolean(speakerId) && speakerId === this.student.id;
+    const isPeerTurn = Boolean(speakerId) && speakerId !== this.student.id;
     const selfCard = document.getElementById('speaker-card-self');
     const peerCard = document.getElementById('speaker-card-peer');
     if (selfCard) selfCard.classList.toggle('speaking', isMyTurn);
-    if (peerCard) peerCard.classList.toggle('speaking', !isMyTurn);
+    if (peerCard) peerCard.classList.toggle('speaking', isPeerTurn);
 
     // Turn-taking mic gating: only active speaker's mic & STT are live
     if (this.webrtc && typeof this.webrtc.toggleMute === 'function') {
@@ -553,6 +751,7 @@ class DialogueRoomApp {
 
     this._renderSpeakerButtons();
     this._updateDeadlineOrRoundBadge();
+    this._saveRoomState();
   }
 
   _updateDeadlineOrRoundBadge() {
@@ -586,6 +785,34 @@ class DialogueRoomApp {
   _renderSpeakerButtons() {
     const wrap = document.getElementById('conv-speaker-buttons');
     if (!wrap) return;
+    if (this.isSessionCompleted) return;
+
+    if (!this.hasStarted) {
+      const playSvg = (getSvgIcon && getSvgIcon('play', 14)) || '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" stroke="none"><polygon points="6 4 20 12 6 20 6 4"></polygon></svg>';
+      wrap.innerHTML = `
+        <button type="button" id="btn-start-dialogue" class="conv-speaker-btn conv-flow-cta conv-flow-start">
+          ${playSvg}
+          <span>Start</span>
+        </button>
+      `;
+      const startBtn = document.getElementById('btn-start-dialogue');
+      if (startBtn) startBtn.onclick = () => this.startDialogueSession(true);
+      return;
+    }
+
+    if (this.isQuestionCompleted) {
+      const nextSvg = getSvgIcon ? getSvgIcon('arrow-right', 14) : '→';
+      wrap.innerHTML = `
+        <button type="button" id="btn-next-question" class="conv-speaker-btn conv-flow-cta conv-flow-next">
+          <span>Next Question</span>
+          ${nextSvg}
+        </button>
+      `;
+      const nextBtn = document.getElementById('btn-next-question');
+      if (nextBtn) nextBtn.onclick = () => this.advanceToNextQuestion(true);
+      return;
+    }
+
     const list = (this.participants && this.participants.length >= 2)
       ? this.participants
       : [this.student, this.peer].filter(Boolean);
@@ -833,6 +1060,7 @@ class DialogueRoomApp {
   }
 
   passTurnToPeer() {
+    if (!this.hasStarted || this.isQuestionCompleted || this.isSessionCompleted) return;
     if (this.activeTurnId && this.activeTurnId !== this.student.id) return;
     const list = (this.participants && this.participants.length >= 2)
       ? this.participants
@@ -853,24 +1081,26 @@ class DialogueRoomApp {
 
     if (allDoneForQuestion) {
       if (qIdx < totalQs - 1) {
-        const nextQ = qIdx + 1;
-        this._applyTurnState(nextPerson.id);
-        this.setQuestionIndex(nextQ, true);
+        this.isQuestionCompleted = true;
+        this._applyTurnState(null);
+        this._renderTopicData();
         this._broadcast({
           type: 'turn_pass',
-          nextSpeakerId: nextPerson.id,
-          questionTurnCount: 0,
+          nextSpeakerId: null,
+          questionTurnCount: this.questionTurnCount,
           questionIndex: qIdx,
-          speakerTurns: this.questionSpeakerTurns[qIdx]
+          speakerTurns: this.questionSpeakerTurns[qIdx],
+          questionCompleted: true
         });
         return;
       }
       this.isSessionCompleted = true;
-      this._applyTurnState(nextPerson.id);
+      this.isQuestionCompleted = true;
+      this._applyTurnState(null);
       this._renderTopicData();
       this._broadcast({
         type: 'turn_pass',
-        nextSpeakerId: nextPerson.id,
+        nextSpeakerId: null,
         questionTurnCount: this.questionTurnCount,
         questionIndex: qIdx,
         speakerTurns: this.questionSpeakerTurns[qIdx],
@@ -1108,11 +1338,13 @@ class DialogueRoomApp {
     // 3. Connect Supabase Realtime Channel
     this._connectRealtimeChannel();
 
-    // 4. Update UI labels
+    // 4. Update UI labels & restore persisted progress across refresh
     this._renderStudentSlot('self', this.student, 'You');
-
-    // Start timer & STT
-    this.pacing.start();
+    const restored = this._restoreRoomState();
+    if (!restored) {
+      this._renderSpeakerButtons();
+      this._saveRoomState();
+    }
   }
 
   _connectRealtimeChannel() {
@@ -1177,15 +1409,10 @@ class DialogueRoomApp {
             sharedEval: this._sharedEval
           });
         }
-        // If initiator, send offer and sync currently selected topic
+        // Sync currently selected topic (no WebRTC peer audio: students sit together in person)
         if (this.isInitiator) {
           if (this.topicOptions.length > 0) {
             this._broadcast({ type: 'topic_select', topicIndex: this.selectedTopicIndex });
-          }
-          try {
-            await this.webrtc.createOffer();
-          } catch (e) {
-            console.error('[Room] Failed to send offer:', e);
           }
         }
         break;
@@ -1198,7 +1425,11 @@ class DialogueRoomApp {
       case 'topic_lock':
         this.applySelectedTopic(payload.topicIndex, false);
         this.lockTopicAndStart(false, payload.activeTurnId);
-        this._showTurnSignal(`Topic locked: ${this.topicData.title}. Questions unlocked!`);
+        this._showTurnSignal(`Topic locked: ${this.topicData.title}. Press Start when ready!`);
+        break;
+
+      case 'session_start':
+        this.startDialogueSession(false, payload.activeTurnId);
         break;
 
       case 'turn_pass':
@@ -1209,21 +1440,29 @@ class DialogueRoomApp {
           if (!this.questionSpeakerTurns) this.questionSpeakerTurns = {};
           this.questionSpeakerTurns[payload.questionIndex] = payload.speakerTurns;
         }
+        if (payload.questionCompleted === true) {
+          this.isQuestionCompleted = true;
+        }
         if (payload.completed === true) {
           this.isSessionCompleted = true;
+          this.isQuestionCompleted = true;
         }
-        if (payload.nextSpeakerId) {
+        if (payload.nextSpeakerId !== undefined) {
           this._applyTurnState(payload.nextSpeakerId);
         }
         this._renderTopicData();
         break;
 
       case 'prompt_step':
+        this.isQuestionCompleted = false;
         this.setQuestionIndex(payload.questionIndex, false);
+        if (payload.activeTurnId) {
+          this._applyTurnState(payload.activeTurnId);
+        }
         break;
 
       case 'webrtc_signal':
-        await this._handleWebRTCSignal(payload.signal);
+        // Disabled: students sit together in person and hear each other directly.
         break;
 
       case 'transcript_turn':
@@ -1622,6 +1861,7 @@ class DialogueRoomApp {
   async finishAndEvaluate(payload = null, broadcast = true) {
     if (this._hasFinished) return;
     this._hasFinished = true;
+    this._clearRoomState();
     const audioPayload = await this._stopDialogueAudioRecorder();
     if (audioPayload?.base64) {
       this._archiveDialogueAudioToDrive(audioPayload);

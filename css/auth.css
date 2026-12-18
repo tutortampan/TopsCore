@@ -11,8 +11,8 @@
     }
 
     .login-page {
-      min-height: calc(100vh - 50px);
-      min-height: calc(100dvh - 50px);
+      min-height: calc(100vh - 40px);
+      min-height: calc(100dvh - 40px);
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -522,9 +522,9 @@
       width: 100% !important;
       max-width: 430px !important;
       margin: 0 auto !important;
-      height: 50px !important;
-      min-height: 50px !important;
-      max-height: 50px !important;
+      height: 40px !important;
+      min-height: 40px !important;
+      max-height: 40px !important;
       transform: none !important;
       box-sizing: border-box !important;
       background-color: var(--fm-bg-banner, #000000) !important;
@@ -548,10 +548,10 @@
 
     #bottom-ad-banner .bottom-bar-btn {
       pointer-events: auto !important;
-      width: 40px !important;
-      height: 40px !important;
-      min-width: 40px !important;
-      max-width: 40px !important;
+      width: 30px !important;
+      height: 30px !important;
+      min-width: 30px !important;
+      max-width: 30px !important;
       border-radius: 8px !important;
       background: rgba(255, 255, 255, 0.05) !important;
       border: 1px solid rgba(255, 255, 255, 0.15) !important;
@@ -576,8 +576,8 @@
        GATE FIXED LAYOUT (Pinned Top Logo, Side-by-Side Program/Batch, Scrollable Student Table)
        ============================================================ */
     .login-page.gate-fixed-layout {
-      height: calc(100vh - 50px) !important;
-      max-height: calc(100vh - 50px) !important;
+      height: calc(100vh - 40px) !important;
+      max-height: calc(100vh - 40px) !important;
       min-height: 0 !important;
       justify-content: flex-start !important;
       padding: 0 !important;
@@ -600,7 +600,7 @@
     .login-page.gate-fixed-layout .login-brand,
     .login-page.gate-fixed-layout .login-header-brand {
       width: 100% !important;
-      height: auto !important;
+      height: 140px !important;
       min-height: 120px !important;
       max-height: 160px !important;
       border-radius: 0 !important;
@@ -615,14 +615,25 @@
       box-sizing: border-box !important;
     }
 
+    .login-page.gate-fixed-layout .login-brand img,
+    .login-page.gate-fixed-layout .login-header-brand img {
+      height: 100% !important;
+      max-height: 100% !important;
+      width: auto !important;
+      max-width: 100% !important;
+      object-fit: contain !important;
+    }
+
     @media (max-height: 700px) {
       .login-page.gate-fixed-layout .login-brand,
       .login-page.gate-fixed-layout .login-header-brand {
+        height: 100px !important;
         min-height: 100px !important;
       }
       .login-page.gate-fixed-layout .login-brand img,
       .login-page.gate-fixed-layout .login-header-brand img {
-        height: 40px !important;
+        height: 100% !important;
+        max-height: 100% !important;
       }
       .login-page.gate-fixed-layout .login-brand > div:first-child {
         font-size: 38px !important;

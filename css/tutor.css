@@ -2781,8 +2781,8 @@ body.theme-light .attendance-4col-table .super-hdr-divider {
   right: auto !important;
   bottom: auto !important;
   width: 100% !important;
-  height: calc(50px + env(safe-area-inset-bottom, 0px)) !important;
-  min-height: 50px !important;
+  height: calc(40px + env(safe-area-inset-bottom, 0px)) !important;
+  min-height: 40px !important;
   flex-shrink: 0 !important;
   display: flex !important;
   align-items: center !important;
