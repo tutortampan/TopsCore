@@ -5378,10 +5378,11 @@ import { formatTestDisplay, isExam, validateDescriptionSentence, getVocabDefault
       persistLocalBuffer();
     }
 
-    // —— Submit Modal ——
+    // —— Direct Submit (Zero Confirmation Modal) ——
     function openSubmitModal() {
       cancelMcAutoAdvance();
       abortActiveSpeechSession();
+      saveCurrentAnswer();
       const activeMap = window.answeredMap || answeredMap;
       const answered = allAnswerRows.filter(r => hasAnswer(activeMap[r.id])).length;
       const total = allAnswerRows.length;
@@ -5399,35 +5400,8 @@ import { formatTestDisplay, isExam, validateDescriptionSentence, getVocabDefault
         return;
       }
 
-      const answeredCountEl = document.getElementById('answered-count');
-      const totalCountEl = document.getElementById('total-count');
-      const totalCountReadyEl = document.getElementById('total-count-ready');
-      if (answeredCountEl) answeredCountEl.textContent = answered;
-      if (totalCountEl) totalCountEl.textContent = total;
-      if (totalCountReadyEl) totalCountReadyEl.textContent = total;
-
-      const pct = total > 0 ? Math.round((answered / total) * 100) : 0;
-      const miniProgEl = document.getElementById('hazard-mini-progress-bar');
-      if (miniProgEl) miniProgEl.style.width = pct + '%';
-
-      const modalBox = document.getElementById('submit-modal-box') || document.querySelector('#submit-modal .modal-box');
-      const incompleteWrap = document.getElementById('hazard-incomplete-wrap');
-      const completeWrap = document.getElementById('hazard-complete-wrap');
-
-      if (unanswered > 0) {
-        // Incomplete State (Hazard Yellow & Orange)
-        if (modalBox) {
-          modalBox.classList.add('modal-box-hazard');
-        }
-        if (incompleteWrap) incompleteWrap.classList.remove('hidden');
-        if (completeWrap) completeWrap.classList.add('hidden');
-      } else {
-        // All Questions Answered: Ready State
-        if (incompleteWrap) incompleteWrap.classList.add('hidden');
-        if (completeWrap) completeWrap.classList.remove('hidden');
-      }
-
-      document.getElementById('submit-modal')?.classList.remove('hidden');
+      document.getElementById('submit-modal')?.classList.add('hidden');
+      doSubmit(false);
     }
 
     function jumpToNextUnanswered() {

@@ -33,7 +33,7 @@ function ensureFallbackVideo() {
     v.muted = true;
     v.loop = true;
     v.preload = 'auto';
-    v.style.cssText = 'position:fixed;width:1px;height:1px;left:-999px;top:-999px;opacity:0.001;pointer-events:none;z-index:-1000;';
+    v.style.cssText = 'position:fixed;width:1px;height:1px;left:0;top:0;opacity:0.01;pointer-events:none;z-index:-1000;';
 
     // Source 1: WebM (Chrome Android, Firefox, Opera)
     const srcWebm = document.createElement('source');
@@ -135,12 +135,12 @@ export async function requestScreenWakeLock() {
         // Only pulse fallback video if native lock is absent and speech is NOT engaged
         if (!nativeSentinel && (!('wakeLock' in navigator) || !wakeLockState.nativeActive)) {
           if (typeof window !== 'undefined' && window._isSpeechRecognitionEngaged) return;
-          if (fallbackVideo && fallbackVideo.paused) {
-            fallbackVideo.play().catch(() => {});
+          if (!fallbackVideo || fallbackVideo.paused) {
+            playFallbackVideo().catch(() => {});
           }
         }
       }
-    }, 15000);
+    }, 10000);
   }
 
   // Bind interaction listeners if not yet bound
@@ -190,16 +190,16 @@ export function bindWakeLockGestures() {
   if (gestureListenersBound || typeof document === 'undefined') return;
   gestureListenersBound = true;
 
-  const onGesture = () => {
+  const onGesture = async () => {
     if (isArmed) {
       // Never interfere with iOS/Android audio session while student is speaking or recording!
       if (typeof window !== 'undefined' && window._isSpeechRecognitionEngaged) return;
       if (!nativeSentinel && 'wakeLock' in navigator) {
-        requestNativeLock().catch(() => {});
+        await requestNativeLock().catch(() => {});
       }
-      // Only play fallback video if native wake lock API is completely unavailable
-      if (!nativeSentinel && fallbackVideo && fallbackVideo.paused) {
-        fallbackVideo.play().catch(() => {});
+      // Only play fallback video if native wake lock is not active
+      if (!nativeSentinel && (!fallbackVideo || fallbackVideo.paused)) {
+        playFallbackVideo().catch(() => {});
       }
     }
   };
@@ -209,12 +209,20 @@ export function bindWakeLockGestures() {
     document.addEventListener(ev, onGesture, { passive: true, capture: true });
   });
 
-  // Re-acquire on tab visibility
+  // Re-acquire on tab visibility / focus / pageshow
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible' && isArmed) {
       requestScreenWakeLock().catch(() => {});
     }
   });
+  if (typeof window !== 'undefined') {
+    window.addEventListener('focus', () => {
+      if (isArmed) requestScreenWakeLock().catch(() => {});
+    });
+    window.addEventListener('pageshow', () => {
+      if (isArmed) requestScreenWakeLock().catch(() => {});
+    });
+  }
 }
 
 export function getWakeLockStatus() {

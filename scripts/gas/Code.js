@@ -810,6 +810,8 @@ function doPost(e) {
         return jsonResponse_(handleFetchExternalXlsx_(body));
       case 'pushCampSheetValues':
         return jsonResponse_(handlePushCampSheetValues_(body));
+      case 'saveSnapshot':
+        return jsonResponse_(handleSaveSnapshot_(body));
       default:
         return jsonResponse_({ ok: false, error: 'Unknown action: ' + body.action });
     }
@@ -818,6 +820,18 @@ function doPost(e) {
   } finally {
     lock.releaseLock();
   }
+}
+
+function handleSaveSnapshot_(body) {
+  const rootIt = DriveApp.getFoldersByName(TOPSCORE_FOLDER_NAME);
+  const root = rootIt.hasNext() ? rootIt.next() : DriveApp.createFolder(TOPSCORE_FOLDER_NAME);
+  const snapIt = root.getFoldersByName('_Snapshots');
+  const snapFolder = snapIt.hasNext() ? snapIt.next() : root.createFolder('_Snapshots');
+  const stamp = Utilities.formatDate(new Date(), 'Asia/Makassar', 'yyyy-MM-dd_HHmmss');
+  const fileName = String(body.fileName || `topscore_snapshot_${stamp}.json`);
+  const content = typeof body.snapshot === 'string' ? body.snapshot : JSON.stringify(body.snapshot || {}, null, 2);
+  const file = snapFolder.createFile(fileName, content, MimeType.PLAIN_TEXT);
+  return { ok: true, fileId: file.getId(), fileName: file.getName() };
 }
 
 function isAuthorized_(secret) {

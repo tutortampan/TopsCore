@@ -57,6 +57,9 @@ class DialogueRoomApp {
     this.activeTurnId = null;
     this.questionTurnCount = 0;
     this.questionSpeakerTurns = {};
+    this._finalizedAudioQuestions = new Set();
+    this._pendingAudioArchives = [];
+    this._lastAudioPayload = null;
     this.participants = [];
     this.poolChannel = null;
     this.poolMembers = [];
@@ -228,9 +231,7 @@ class DialogueRoomApp {
         if (this.pacing && !this.pacing.isRunning) {
           this.pacing.start();
         }
-        if (this.webrtc && typeof this.webrtc.initLocalMedia === 'function') {
-          this.webrtc.initLocalMedia().catch(() => {});
-        }
+        this._ensureMicAndRecorder();
       }
 
       this._applyTurnState(this.activeTurnId);
@@ -380,7 +381,7 @@ class DialogueRoomApp {
 
       if (!testData) {
         const { data } = await this.sb.from('tests')
-          .select('id, class_id, level_id, shell_code, title, test_type, test_subtype, category, minimum_required_score, payload, description, working_duration_minutes, classes(name)')
+          .select('id, class_id, level_id, shell_code, title, display_order, test_type, test_subtype, category, minimum_required_score, payload, description, working_duration_minutes, classes(name)')
           .eq('id', this.testId)
           .single();
         testData = data || null;
@@ -528,23 +529,11 @@ class DialogueRoomApp {
       if (spkWrap) spkWrap.style.display = showSubmitOnly ? 'none' : 'flex';
 
       const qText = String(qs[safeQIdx] || '').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-      const leftCount = Math.max(0, total - (safeQIdx + 1));
       guidelinesEl.innerHTML = `
         <li class="conv-single-prompt-item">
           <div class="conv-single-prompt-text"><strong>${safeQIdx + 1}.</strong> ${qText}</div>
-          <div class="conv-prompt-stepper">
-            <button type="button" id="btn-conv-giveup" class="conv-nav-icon-btn conv-nav-flag-disabled" disabled aria-label="Give up disabled during exam" title="Give Up disabled during exam">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"></path><line x1="4" y1="22" x2="4" y2="15"></line></svg>
-            </button>
-            <div class="conv-prompt-step-count">${safeQIdx + 1}/${total} • ${leftCount} Left</div>
-            <button type="button" id="btn-next-prompt" class="conv-nav-icon-btn conv-nav-next-btn" ${(!this.hasStarted || safeQIdx >= total - 1) ? 'disabled' : ''} aria-label="Next prompt" title="Next">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
-            </button>
-          </div>
         </li>
       `;
-      const nextBtn = document.getElementById('btn-next-prompt');
-      if (nextBtn) nextBtn.onclick = () => this.advanceToNextQuestion(true);
       this._renderDialogueQuestionsTable(qs, safeQIdx);
     }
   }
@@ -624,7 +613,7 @@ class DialogueRoomApp {
     const speakerSubHdrCells = speakers.map((sp, sIdx) => {
       const spName = sp?.id === this.student?.id ? 'You' : this._formatCallName(sp, `S${sIdx + 1}`);
       const initial = (spName === 'You' ? 'Y' : spName.replace(/^(Mr\.|Ms\.)\s*/i, '').trim().charAt(0) || `S${sIdx + 1}`).toUpperCase();
-      return `<th style="text-align:center; font-size:12px; font-weight:var(--fw-strong); color:${hdrColors[sIdx % hdrColors.length]} !important; padding:2px;${sIdx < spCount - 1 ? ' border-right:1px solid #334155;' : ''}" title="${esc(spName)}">${esc(initial)}</th>`;
+      return `<th style="width:30px; text-align:center; font-size:12px; font-weight:var(--fw-strong); color:${hdrColors[sIdx % hdrColors.length]} !important; padding:4px 2px; vertical-align:middle;${sIdx < spCount - 1 ? ' border-right:1px solid #334155;' : ''}" title="${esc(spName)}">${esc(initial)}</th>`;
     }).join('');
     feed.innerHTML = `
       <style>
@@ -639,12 +628,9 @@ class DialogueRoomApp {
       </style>
       <table id="conv-questions-table" style="width:100%; height:100%; border-collapse:collapse; table-layout:fixed; background:#ffffff;">
         <thead>
-          <tr style="background:#0f172a !important; border-bottom:1px solid #334155; height:30px; min-height:30px; max-height:30px;">
-            <th rowspan="2" style="width:34px; text-align:center; font-size:12px; font-weight:var(--fw-strong); color:#ffffff !important; letter-spacing:0.3px; padding:4px 2px; border-right:1px solid #334155; vertical-align:middle;">NO</th>
-            <th rowspan="2" style="text-align:left; font-size:12px; font-weight:var(--fw-strong); color:#ffffff !important; letter-spacing:0.3px; padding:4px 8px; border-right:1px solid #334155; vertical-align:middle;">QUESTIONS</th>
-            <th colspan="${spCount}" style="width:${statusColWidth}px; text-align:center; font-size:12px; font-weight:var(--fw-strong); color:#ffffff !important; letter-spacing:0.3px; padding:3px 4px; border-bottom:1px solid #334155;">STATUS</th>
-          </tr>
-          <tr style="background:#0f172a !important; border-bottom:1px solid #334155; height:20px; min-height:20px; max-height:20px;">
+          <tr style="background:#0f172a !important; border-bottom:1px solid #334155; height:40px; min-height:40px; max-height:40px;">
+            <th style="width:34px; text-align:center; font-size:12px; font-weight:var(--fw-strong); color:#ffffff !important; letter-spacing:0.3px; padding:4px 2px; border-right:1px solid #334155; vertical-align:middle;">NO</th>
+            <th style="text-align:left; font-size:12px; font-weight:var(--fw-strong); color:#ffffff !important; letter-spacing:0.3px; padding:4px 8px; border-right:1px solid #334155; vertical-align:middle;">QUESTIONS</th>
             ${speakerSubHdrCells}
           </tr>
         </thead>
@@ -692,6 +678,24 @@ class DialogueRoomApp {
     }
   }
 
+  async _ensureMicAndRecorder() {
+    if (!this.webrtc) return false;
+    try {
+      if (!this.webrtc.localStream) {
+        await this.webrtc.initLocalMedia();
+      }
+      if (this.webrtc.audioContext && this.webrtc.audioContext.state === 'suspended') {
+        await this.webrtc.audioContext.resume().catch(() => {});
+      }
+      this._ensureDialogueAudioRecorder();
+      return Boolean(this.webrtc.localStream);
+    } catch (err) {
+      console.warn('[Room] Microphone access error:', err);
+      this._showTurnSignal('Microphone access required! Please allow mic permission in browser.');
+      return false;
+    }
+  }
+
   startDialogueSession(broadcast = true, starterId = null) {
     if (this.hasStarted) return;
     this.hasStarted = true;
@@ -699,9 +703,7 @@ class DialogueRoomApp {
     if (this.pacing && !this.pacing.isRunning) {
       this.pacing.start();
     }
-    if (this.webrtc && typeof this.webrtc.initLocalMedia === 'function') {
-      this.webrtc.initLocalMedia().catch(() => {});
-    }
+    this._ensureMicAndRecorder();
     const firstSpeaker = starterId || this.participants[0]?.id || this.student.id;
     this._applyTurnState(firstSpeaker);
     this._renderTopicData();
@@ -716,12 +718,14 @@ class DialogueRoomApp {
     if (!qs.length) return;
     const curIdx = Number(this.currentQuestionIndex || 0);
     if (curIdx >= qs.length - 1) return;
+    this._finalizeQuestionAudio(curIdx);
     const nextQ = curIdx + 1;
     this.isQuestionCompleted = false;
     this.questionTurnCount = 0;
     const firstSpeaker = this.participants[0]?.id || this.student.id;
     this.setQuestionIndex(nextQ, false);
     this._applyTurnState(firstSpeaker);
+    this._ensureMicAndRecorder();
     this._saveRoomState();
     if (broadcast) {
       this._broadcast({ type: 'prompt_step', questionIndex: nextQ, activeTurnId: firstSpeaker });
@@ -738,8 +742,14 @@ class DialogueRoomApp {
     if (peerCard) peerCard.classList.toggle('speaking', isPeerTurn);
 
     // Turn-taking mic gating: only active speaker's mic & STT are live
+    if (this.hasStarted && !this.isSessionCompleted && (!this.webrtc?.localStream || !this._audioRec)) {
+      this._ensureMicAndRecorder();
+    }
     if (this.webrtc && typeof this.webrtc.toggleMute === 'function') {
       try {
+        if (isMyTurn && this.webrtc.audioContext && this.webrtc.audioContext.state === 'suspended') {
+          this.webrtc.audioContext.resume().catch(() => {});
+        }
         if (this.webrtc.localStream) {
           this.webrtc.localStream.getAudioTracks().forEach(t => { t.enabled = isMyTurn; });
         }
@@ -1080,6 +1090,7 @@ class DialogueRoomApp {
     const totalQs = (this.topicData?.guidedQuestions || []).length || 10;
 
     if (allDoneForQuestion) {
+      this._finalizeQuestionAudio(qIdx);
       if (qIdx < totalQs - 1) {
         this.isQuestionCompleted = true;
         this._applyTurnState(null);
@@ -1196,13 +1207,11 @@ class DialogueRoomApp {
       };
     }
 
-    // End Session
+    // End Session (Direct Submit without confirmation)
     const btnEnd = document.getElementById('btn-end-session');
     if (btnEnd) {
       btnEnd.onclick = () => {
-        if (confirm('Are you sure you want to end this dialogue session and run Speech Evaluation?')) {
-          this.finishAndEvaluate();
-        }
+        this.finishAndEvaluate();
       };
     }
 
@@ -1402,11 +1411,9 @@ class DialogueRoomApp {
     switch (payload.type) {
       case 'peer_joined':
         this._onPeerJoined(payload.student);
-        if (this._hasFinished && this._sharedEval) {
+        if (this._hasFinished) {
           this._broadcast({
-            type: 'session_complete',
-            payload: this._finalPayload || { chatLog: [] },
-            sharedEval: this._sharedEval
+            type: 'session_complete'
           });
         }
         // Sync currently selected topic (no WebRTC peer audio: students sit together in person)
@@ -1442,10 +1449,16 @@ class DialogueRoomApp {
         }
         if (payload.questionCompleted === true) {
           this.isQuestionCompleted = true;
+          if (typeof payload.questionIndex === 'number') {
+            this._finalizeQuestionAudio(payload.questionIndex);
+          }
         }
         if (payload.completed === true) {
           this.isSessionCompleted = true;
           this.isQuestionCompleted = true;
+          if (typeof payload.questionIndex === 'number') {
+            this._finalizeQuestionAudio(payload.questionIndex);
+          }
         }
         if (payload.nextSpeakerId !== undefined) {
           this._applyTurnState(payload.nextSpeakerId);
@@ -1454,10 +1467,16 @@ class DialogueRoomApp {
         break;
 
       case 'prompt_step':
+        if (typeof this.currentQuestionIndex === 'number' && payload.questionIndex !== this.currentQuestionIndex) {
+          this._finalizeQuestionAudio(this.currentQuestionIndex);
+        }
         this.isQuestionCompleted = false;
         this.setQuestionIndex(payload.questionIndex, false);
         if (payload.activeTurnId) {
           this._applyTurnState(payload.activeTurnId);
+        }
+        if (this.hasStarted && !this.isSessionCompleted) {
+          this._ensureMicAndRecorder();
         }
         break;
 
@@ -1482,10 +1501,7 @@ class DialogueRoomApp {
         break;
 
       case 'session_complete':
-        this.finishAndEvaluate(
-          { ...(payload.payload || {}), sharedEval: payload.sharedEval || null },
-          false
-        );
+        this.finishAndEvaluate(null, false);
         break;
     }
   }
@@ -1764,19 +1780,52 @@ class DialogueRoomApp {
     }, 3500);
   }
 
+  _getProcessedRecordingStream() {
+    const rawStream = this.webrtc?.localStream;
+    const ctx = this.webrtc?.audioContext;
+    if (!rawStream || !ctx || typeof ctx.createMediaStreamDestination !== 'function') {
+      return rawStream;
+    }
+    try {
+      if (!this._filteredRecStream) {
+        const source = ctx.createMediaStreamSource(rawStream);
+        const highpass = ctx.createBiquadFilter();
+        highpass.type = 'highpass';
+        highpass.frequency.value = 100;
+
+        const compressor = ctx.createDynamicsCompressor();
+        compressor.threshold.value = -24;
+        compressor.knee.value = 20;
+        compressor.ratio.value = 3;
+        compressor.attack.value = 0.005;
+        compressor.release.value = 0.2;
+
+        const dest = ctx.createMediaStreamDestination();
+        source.connect(highpass);
+        highpass.connect(compressor);
+        compressor.connect(dest);
+        this._filteredRecStream = dest.stream;
+      }
+      return this._filteredRecStream;
+    } catch (_) {
+      return rawStream;
+    }
+  }
+
   _ensureDialogueAudioRecorder() {
     if (this._audioRec || !this.webrtc?.localStream || typeof MediaRecorder === 'undefined') return;
     try {
       const candidates = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4'];
       const mimeType = candidates.find(m => MediaRecorder.isTypeSupported?.(m)) || '';
-      const opts = { audioBitsPerSecond: 20000 };
+      const opts = { audioBitsPerSecond: 32000 };
       if (mimeType) opts.mimeType = mimeType;
-      const rec = new MediaRecorder(this.webrtc.localStream, opts);
+      const recStream = this._getProcessedRecordingStream() || this.webrtc.localStream;
+      const rec = new MediaRecorder(recStream, opts);
       this._audioChunks = [];
       this._audioChunkBytes = 0;
       this._audioMime = rec.mimeType || mimeType || 'audio/webm';
       rec.ondataavailable = (e) => {
-        if (e.data && e.data.size > 0 && this._audioChunkBytes < 3.5 * 1024 * 1024) {
+        if (e.data && e.data.size > 0 && this._audioChunkBytes < 7.5 * 1024 * 1024) {
           this._audioChunks.push(e.data);
           this._audioChunkBytes += e.data.size;
         }
@@ -1788,20 +1837,35 @@ class DialogueRoomApp {
     }
   }
 
+  _finalizeQuestionAudio(qIdx) {
+    const idx = Number(qIdx || 0);
+    if (!this._finalizedAudioQuestions) this._finalizedAudioQuestions = new Set();
+    if (this._finalizedAudioQuestions.has(idx)) return Promise.resolve(null);
+    this._finalizedAudioQuestions.add(idx);
+
+    const task = (async () => {
+      const audioPayload = await this._stopDialogueAudioRecorder();
+      if (audioPayload?.base64) {
+        this._lastAudioPayload = audioPayload;
+        await this._archiveDialogueAudioToDrive(audioPayload, idx + 1);
+      }
+      return audioPayload;
+    })();
+    if (!this._pendingAudioArchives) this._pendingAudioArchives = [];
+    this._pendingAudioArchives.push(task);
+    return task;
+  }
+
   _stopDialogueAudioRecorder() {
     return new Promise((resolve) => {
       const rec = this._audioRec;
       this._audioRec = null;
-      if (!rec || rec.state === 'inactive') {
-        resolve(null);
-        return;
-      }
-      rec.onstop = () => {
+      const finalizeChunks = () => {
         const chunks = this._audioChunks || [];
         this._audioChunks = [];
         if (chunks.length === 0) { resolve(null); return; }
         const blob = new Blob(chunks, { type: this._audioMime || 'audio/webm' });
-        if (blob.size < 500 || blob.size > 4 * 1024 * 1024) { resolve(null); return; }
+        if (blob.size < 200) { resolve(null); return; }
         const reader = new FileReader();
         reader.onloadend = () => {
           const dataUrl = String(reader.result || '');
@@ -1812,19 +1876,27 @@ class DialogueRoomApp {
         reader.onerror = () => resolve(null);
         reader.readAsDataURL(blob);
       };
+      if (!rec || rec.state === 'inactive') {
+        finalizeChunks();
+        return;
+      }
+      rec.onstop = finalizeChunks;
       try {
         rec.stop();
       } catch (_) {
-        resolve(null);
+        finalizeChunks();
       }
     });
   }
 
-  async _archiveDialogueAudioToDrive(audioPayload) {
+  async _archiveDialogueAudioToDrive(audioPayload, questionNum = null) {
     if (!audioPayload?.base64) return;
     try {
       let session = {};
-      try { session = JSON.parse(localStorage.getItem('topscore_student_session') || '{}'); } catch (_) {}
+      try {
+        const rawSess = sessionStorage.getItem('topscore_session') || localStorage.getItem('topscore_session');
+        if (rawSess) session = JSON.parse(rawSess);
+      } catch (_) {}
       let stNis = session?.nis || '';
       const stName = this.student?.name || session?.student_name || session?.name || 'Student';
       if (!stNis && this.sb && this.student?.id && !String(this.student.id).startsWith('std_')) {
@@ -1851,7 +1923,7 @@ class DialogueRoomApp {
         studentNis: stNis,
         studentName: stName,
         testCode: this._testMeta?.shell_code || rawTitle,
-        questionNumber: 'Dialogue',
+        questionNumber: questionNum || ((this.currentQuestionIndex || 0) + 1),
         base64: audioPayload.base64,
         mimeType: audioPayload.mimeType || 'audio/webm'
       });
@@ -1862,25 +1934,14 @@ class DialogueRoomApp {
     if (this._hasFinished) return;
     this._hasFinished = true;
     this._clearRoomState();
-    const audioPayload = await this._stopDialogueAudioRecorder();
-    if (audioPayload?.base64) {
-      this._archiveDialogueAudioToDrive(audioPayload);
-    }
+    const lastAudio = await this._finalizeQuestionAudio(this.currentQuestionIndex || 0);
+    const audioPayload = lastAudio || this._lastAudioPayload || null;
     if (this.webrtc) this.webrtc.close();
     const localSession = this.pacing ? this.pacing.finishSession() : { chatLog: [] };
     const finalPayload = payload || localSession;
     this._finalPayload = finalPayload;
 
-    const sharedKey = this.roomCode && this.testId ? `dialogue_shared_eval_${this.roomCode}_${this.testId}` : '';
-    let precomputed = (!broadcast && finalPayload?.sharedEval) ? finalPayload.sharedEval : undefined;
-    if (!precomputed && !broadcast && sharedKey) {
-      try {
-        const cached = localStorage.getItem(sharedKey);
-        if (cached) precomputed = JSON.parse(cached);
-      } catch (_) {}
-    }
-
-    // Shared pair/trio evaluation: submitter evaluates once and broadcasts the exact same score to partners
+    // Individual evaluation: each student is evaluated on their own local recording & speech
     const evalData = await evaluateAndSaveSpeech({
       mode: 'dialogue',
       studentId: this.student.id,
@@ -1892,24 +1953,18 @@ class DialogueRoomApp {
       chatLog: finalPayload.chatLog,
       totalDurationSeconds: finalPayload.totalDurationSeconds,
       audio_base64: audioPayload?.base64 || undefined,
-      audio_mime_type: audioPayload?.mimeType || undefined,
-      precomputedEval: precomputed
+      audio_mime_type: audioPayload?.mimeType || undefined
     });
-
-    const { attemptId: _omitAttemptId, ...sharedEval } = evalData || {};
-    this._sharedEval = sharedEval;
-    if (sharedKey && sharedEval && Object.keys(sharedEval).length > 0) {
-      try { localStorage.setItem(sharedKey, JSON.stringify(sharedEval)); } catch (_) {}
-    }
 
     if (broadcast) {
       this._broadcast({
-        type: 'session_complete',
-        payload: finalPayload,
-        sharedEval
+        type: 'session_complete'
       });
     }
 
+    if (Array.isArray(this._pendingAudioArchives) && this._pendingAudioArchives.length > 0) {
+      await Promise.allSettled(this._pendingAudioArchives);
+    }
     this._showEvaluationModal(evalData);
   }
 
