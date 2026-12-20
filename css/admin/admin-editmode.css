@@ -142,7 +142,7 @@ body.global-edit-mode-on .student-cell-view {
 
 /* Edit Mode OFF: Netral (Matte Slate / Dark Neutral) */
 .btn-edit-mode-global.mode-off {
-  background: #1E293B !important;
+  background: var(--admin-row-hover, #1e293b) !important;
   border: 1px solid rgba(255, 255, 255, 0.14) !important;
   color: #94A3B8 !important;
   box-shadow: none !important;

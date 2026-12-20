@@ -40,15 +40,26 @@ import { formatTestDisplay, isExam, validateDescriptionSentence, getVocabDefault
       }
     }).catch(() => {});
 
+    function withInstQuery(url) {
+      const inst = String((typeof session !== 'undefined' ? session?.institution_name : '') || new URLSearchParams(window.location.search).get('inst') || '').trim().toUpperCase();
+      if ((inst === 'CEC' || inst === 'TOP') && !/[?&]inst=/.test(url)) {
+        return url + (url.includes('?') ? '&' : '?') + `inst=${inst}`;
+      }
+      return url;
+    }
+    if (typeof window !== 'undefined') {
+      window._scopedLobbyUrl = withInstQuery('lobby.html');
+    }
+
     // Back-Forward Cache (bfcache) & Post-Submit Re-Entry Guard:
     // Prevents mobile Back button from restoring a submitted test from browser cache.
     window.addEventListener('pageshow', (event) => {
       if (event.persisted || window._testSubmittedLock) {
         const targetAttemptId = attemptData?.id || sessionStorage.getItem('topscore_attempt_id');
         if (targetAttemptId) {
-          window.location.replace(`result.html?attempt_id=${encodeURIComponent(targetAttemptId)}`);
+          window.location.replace(withInstQuery(`result.html?attempt_id=${encodeURIComponent(targetAttemptId)}`));
         } else {
-          window.location.replace('lobby.html');
+          window.location.replace(withInstQuery('lobby.html'));
         }
       }
     });
@@ -75,7 +86,7 @@ import { formatTestDisplay, isExam, validateDescriptionSentence, getVocabDefault
     }
     if (!testId) {
       console.warn('No valid test ID found. Redirecting to dashboard.');
-      window.location.href = 'lobby.html';
+      window.location.href = withInstQuery('lobby.html');
     }
 
     let currentIndex = 0;
@@ -1019,7 +1030,7 @@ import { formatTestDisplay, isExam, validateDescriptionSentence, getVocabDefault
               <div class="glass-panel text-center p-5 mx-auto" style="max-width:500px;margin-top:10vh;">
                 <h2 class="fw-800 text-xl mb-3" style="color:var(--grade-e);">${getSvgIcon('lock', 20)} Test Unavailable</h2>
                 <p class="text-sm" style="color:var(--clr-text-2);">This test is unavailable or is in draft mode. Retakes are not available.</p>
-                <button class="btn btn-primary mt-4" onclick="window.location.href='lobby.html'">Return to Dashboard</button>
+                <button class="btn btn-primary mt-4" onclick="window.location.href=window._scopedLobbyUrl||'lobby.html'">Return to Dashboard</button>
               </div>
             `;
           }
@@ -1061,7 +1072,7 @@ import { formatTestDisplay, isExam, validateDescriptionSentence, getVocabDefault
                 <div class="glass-panel text-center p-5 mx-auto" style="max-width:500px;margin-top:10vh;">
                   <h2 class="fw-800 text-xl mb-3" style="color:var(--grade-e);">${getSvgIcon('lock', 20)} Session Locked</h2>
                   <p class="text-sm" style="color:var(--clr-text-2);">This exam session has not been opened by the Tutor or has already closed. Access is locked.</p>
-                  <button class="btn btn-primary mt-4" onclick="window.location.href='lobby.html'">Return to Dashboard</button>
+                  <button class="btn btn-primary mt-4" onclick="window.location.href=window._scopedLobbyUrl||'lobby.html'">Return to Dashboard</button>
                 </div>
               `;
             }
@@ -1076,7 +1087,7 @@ import { formatTestDisplay, isExam, validateDescriptionSentence, getVocabDefault
               <div class="glass-panel text-center p-5 mx-auto" style="max-width:500px;margin-top:10vh;">
                 <h2 class="fw-800 text-xl mb-3" style="color:var(--clr-text-1);">${getSvgIcon('lock', 20)} Test Locked</h2>
                 <p class="text-sm" style="color:var(--clr-text-2);">Waiting for your tutor to unlock this session in class.</p>
-                <button class="btn btn-primary mt-4" onclick="window.location.href='lobby.html'">Return to Dashboard</button>
+                <button class="btn btn-primary mt-4" onclick="window.location.href=window._scopedLobbyUrl||'lobby.html'">Return to Dashboard</button>
               </div>
             `;
           }
@@ -1092,13 +1103,13 @@ import { formatTestDisplay, isExam, validateDescriptionSentence, getVocabDefault
           if (witaStart && witaNow < witaStart) {
             hideLoading();
             alert('This test has not started yet. Please wait until ' + witaStart.toLocaleString());
-            window.location.href = 'lobby.html';
+            window.location.href = withInstQuery('lobby.html');
             return;
           }
           if (witaEnd && witaNow > witaEnd) {
             hideLoading();
             alert('This test has already expired.');
-            window.location.href = 'lobby.html';
+            window.location.href = withInstQuery('lobby.html');
             return;
           }
         }
@@ -1550,7 +1561,7 @@ import { formatTestDisplay, isExam, validateDescriptionSentence, getVocabDefault
                 </p>
                 <div style="display:flex;gap:10px;justify-content:center;">
                   <button class="btn btn-secondary" onclick="window.location.reload()">Retry Loading</button>
-                  <button class="btn btn-primary" onclick="window.location.href='lobby.html'">Return to Dashboard</button>
+                  <button class="btn btn-primary" onclick="window.location.href=window._scopedLobbyUrl||'lobby.html'">Return to Dashboard</button>
                 </div>
               </div>
             `;
@@ -1726,7 +1737,7 @@ import { formatTestDisplay, isExam, validateDescriptionSentence, getVocabDefault
 
             if (closeBtn) {
               closeBtn.onclick = () => {
-                window.location.href = 'lobby.html';
+                window.location.href = withInstQuery('lobby.html');
               };
             }
 
@@ -1856,7 +1867,7 @@ import { formatTestDisplay, isExam, validateDescriptionSentence, getVocabDefault
                       Go to Prerequisite Task &rarr;
                     </button>
                   ` : ''}
-                  <button class="btn btn-secondary" onclick="window.location.href='lobby.html'" style="background:#38bdf8;color:#090d16;font-weight:var(--fw-strong);padding:10px 20px;border:none;border-radius:8px;cursor:pointer;">
+                  <button class="btn btn-secondary" onclick="window.location.href=window._scopedLobbyUrl||'lobby.html'" style="background:#38bdf8;color:#090d16;font-weight:var(--fw-strong);padding:10px 20px;border:none;border-radius:8px;cursor:pointer;">
                     Return to Dashboard
                   </button>
                 </div>
@@ -1867,7 +1878,7 @@ import { formatTestDisplay, isExam, validateDescriptionSentence, getVocabDefault
         }
 
         showToast(errMsg, 'error');
-        setTimeout(() => { if (!window.__isTestHarnessMode) window.location.href = 'lobby.html'; }, 3000);
+        setTimeout(() => { if (!window.__isTestHarnessMode) window.location.href = withInstQuery('lobby.html'); }, 3000);
       }
     }
 
@@ -2027,7 +2038,7 @@ import { formatTestDisplay, isExam, validateDescriptionSentence, getVocabDefault
               if (isTestActive && typeof doSubmit === 'function') {
                 doSubmit(true);
               } else {
-                setTimeout(() => { window.location.href = 'lobby.html'; }, 1200);
+                setTimeout(() => { window.location.href = withInstQuery('lobby.html'); }, 1200);
               }
             })
             .subscribe();
@@ -2979,7 +2990,7 @@ import { formatTestDisplay, isExam, validateDescriptionSentence, getVocabDefault
               <div style="margin-bottom:1rem; color:var(--grade-c);">${getSvgIcon('alert-triangle', 40)}</div>
               <h3 style="font-size:16px;font-weight:var(--fw-strong);margin-bottom:0.75rem;">Question Unavailable</h3>
               <p class="text-muted" style="font-size:12px;margin-bottom:1.5rem;">Could not load question item. Please return to dashboard or retry.</p>
-              <button class="btn btn-primary" onclick="window.location.href='lobby.html'">Return to Dashboard</button>
+              <button class="btn btn-primary" onclick="window.location.href=window._scopedLobbyUrl||'lobby.html'">Return to Dashboard</button>
             </div>
           `;
         }
@@ -3337,7 +3348,7 @@ import { formatTestDisplay, isExam, validateDescriptionSentence, getVocabDefault
             let rowBg = '#ffffff';
             let rowText = '#94a3b8';
             let noColor = '#94a3b8';
-            let statusHtml = `<span style="display:inline-flex; align-items:center; justify-content:center;" title="Locked"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#eab308" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg></span>`;
+            let statusHtml = `<span style="display:inline-flex; align-items:center; justify-content:center;" title="Locked"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--grade-c)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg></span>`;
 
             if (hasAns && !isSelected) {
               rowBg = 'rgba(56, 189, 248, 0.22)';
@@ -3349,9 +3360,9 @@ import { formatTestDisplay, isExam, validateDescriptionSentence, getVocabDefault
               if (isPendingTx) {
                 statusHtml = `<span style="color:#0284c7; font-size:14px; font-weight:var(--fw-strong);" title="Transcribing audio...">⏳</span>`;
               } else if (isRawPlaceholder) {
-                statusHtml = `<span style="color:#d97706; font-size:16px; font-weight:var(--fw-strong);" title="Audio pending transcription — tap to re-record">⚠</span>`;
+                statusHtml = `<span style="color:var(--grade-c); font-size:16px; font-weight:var(--fw-strong);" title="Audio pending transcription — tap to re-record">⚠</span>`;
               } else {
-                statusHtml = `<span style="color:#16a34a; font-size:16px; font-weight:var(--fw-strong);" title="Answered">✔</span>`;
+                statusHtml = `<span style="color:var(--grade-a); font-size:16px; font-weight:var(--fw-strong);" title="Answered">✔</span>`;
               }
             } else if (isSelected) {
               rowBg = '#ffffff';
@@ -4836,7 +4847,7 @@ import { formatTestDisplay, isExam, validateDescriptionSentence, getVocabDefault
               } catch (_) {}
               const rb = document.getElementById(`mono-row-status-${targetRow.id}`);
               if (rb && !rb.querySelector('.mono-rec-dot')) {
-                rb.innerHTML = `<span style="color:#16a34a; font-size:16px; font-weight:var(--fw-strong);" title="Answered">✔</span>`;
+                rb.innerHTML = `<span style="color:var(--grade-a); font-size:16px; font-weight:var(--fw-strong);" title="Answered">✔</span>`;
               }
               return aiTranscript;
             }
@@ -4848,7 +4859,7 @@ import { formatTestDisplay, isExam, validateDescriptionSentence, getVocabDefault
         }
         const rb = document.getElementById(`mono-row-status-${targetRow.id}`);
         if (rb && !rb.querySelector('.mono-rec-dot') && /^\[Audio Recorded[^\]]*\]$/i.test((answeredMap[targetRow.id] || '').trim())) {
-          rb.innerHTML = `<span style="color:#d97706; font-size:16px; font-weight:var(--fw-strong);" title="Transcription retry queued">⚠</span>`;
+          rb.innerHTML = `<span style="color:var(--grade-c); font-size:16px; font-weight:var(--fw-strong);" title="Transcription retry queued">⚠</span>`;
         }
         return null;
       })();
@@ -5162,7 +5173,7 @@ import { formatTestDisplay, isExam, validateDescriptionSentence, getVocabDefault
           updateSpeakBtnDuration(0);
           const rowBadge = document.getElementById(`mono-row-status-${row.id}`);
           if (rowBadge) {
-            rowBadge.innerHTML = `<span style="display:inline-block; font-size:12px; font-weight:var(--fw-strong); padding:2px 5px; border-radius:999px; background:#fee2e2; color:#dc2626; border:1px solid #fca5a5;">00:00</span>`;
+            rowBadge.innerHTML = `<span style="display:inline-block; font-size:12px; font-weight:var(--fw-strong); padding:2px 5px; border-radius:999px; background:rgba(239,68,68,0.12); color:var(--grade-e); border:1px solid var(--grade-e);">00:00</span>`;
           }
           const livePill = document.getElementById(`mono-live-words-${row.id}`);
           if (livePill) livePill.textContent = '00:00 / 03:00';
@@ -5172,7 +5183,7 @@ import { formatTestDisplay, isExam, validateDescriptionSentence, getVocabDefault
             const ss = String(sec % 60).padStart(2, '0');
             updateSpeakBtnDuration(sec);
             const rb = document.getElementById(`mono-row-status-${row.id}`);
-            if (rb) rb.innerHTML = `<span style="display:inline-block; font-size:12px; font-weight:var(--fw-strong); padding:2px 5px; border-radius:999px; background:#fee2e2; color:#dc2626; border:1px solid #fca5a5;">${mm}:${ss}</span>`;
+            if (rb) rb.innerHTML = `<span style="display:inline-block; font-size:12px; font-weight:var(--fw-strong); padding:2px 5px; border-radius:999px; background:rgba(239,68,68,0.12); color:var(--grade-e); border:1px solid var(--grade-e);">${mm}:${ss}</span>`;
             const p = document.getElementById(`mono-live-words-${row.id}`);
             if (p) p.textContent = `${mm}:${ss} / 03:00`;
             if (sec >= MONO_MAX_SEC) {
@@ -5753,7 +5764,7 @@ import { formatTestDisplay, isExam, validateDescriptionSentence, getVocabDefault
         hideLoading();
         window._testSubmittedLock = true;
         sessionStorage.setItem('topscore_attempt_id', attemptData.id);
-        window.location.replace(`result.html?attempt_id=${encodeURIComponent(attemptData.id)}${secParam}`);
+        window.location.replace(withInstQuery(`result.html?attempt_id=${encodeURIComponent(attemptData.id)}${secParam}`));
       } catch(e) {
         console.error('Submit error:', e);
         hideLoading();
@@ -5763,7 +5774,7 @@ import { formatTestDisplay, isExam, validateDescriptionSentence, getVocabDefault
             sessionStorage.removeItem(`topscore_fallback_payload_${attemptData.id}`);
           } catch (_) {}
           showToast(e.message || 'Exam session has been closed by the Tutor.', 'error');
-          setTimeout(() => { window.location.href = 'lobby.html'; }, 1800);
+          setTimeout(() => { window.location.href = withInstQuery('lobby.html'); }, 1800);
           return;
         }
         if (isAuto) {
@@ -5787,7 +5798,7 @@ import { formatTestDisplay, isExam, validateDescriptionSentence, getVocabDefault
             if (rpcRes.ok) {
               window._testSubmittedLock = true;
               sessionStorage.setItem('topscore_attempt_id', attemptData.id);
-              window.location.replace(`result.html?attempt_id=${encodeURIComponent(attemptData.id)}${secParam}`);
+              window.location.replace(withInstQuery(`result.html?attempt_id=${encodeURIComponent(attemptData.id)}${secParam}`));
               return;
             }
           } catch (rpcErr) {
@@ -5810,7 +5821,7 @@ import { formatTestDisplay, isExam, validateDescriptionSentence, getVocabDefault
             if (rpcRes.ok) {
               window._testSubmittedLock = true;
               sessionStorage.setItem('topscore_attempt_id', attemptData.id);
-              window.location.replace(`result.html?attempt_id=${encodeURIComponent(attemptData.id)}`);
+              window.location.replace(withInstQuery(`result.html?attempt_id=${encodeURIComponent(attemptData.id)}`));
               return;
             }
           } catch (rpcErr) {

@@ -153,7 +153,7 @@ export async function renderClassMeetingsAttendance(container, context = {}) {
       const isCurWeek = cfg.currentWeek === w;
       superHeadersHtml += `
         <th colspan="${colSpanW}" class="super-hdr super-hdr-divider col-week-end" style="background:var(--admin-header-bg, #0f172a); color:#38bdf8;">
-          WEEK ${w} (M${startM}–M${endM})${isCurWeek ? ' <span style="color:#95ff00;font-weight:var(--fw-strong);">· NOW</span>' : ''}
+          WEEK ${w} (M${startM}–M${endM})${isCurWeek ? ' <span style="color:var(--quad-c);font-weight:var(--fw-strong);">· NOW</span>' : ''}
         </th>
       `;
     }
@@ -186,18 +186,18 @@ export async function renderClassMeetingsAttendance(container, context = {}) {
         sessionTooltip = `Meeting ${m} (${dayLabel}) · ${sess.session_type || 'REGULAR'} Session · ${dtStr} ${tmStr}`;
       }
       const dayColorStyle = isCurMeeting
-        ? 'color:#95ff00;font-weight:var(--fw-strong);'
+        ? 'color:var(--quad-c);font-weight:var(--fw-strong);'
         : (sess ? 'color:var(--primary-tactical,#38bdf8);font-weight:var(--fw-strong);' : 'color:#38bdf8;opacity:0.8;');
       const colW = cfg.totalMeetings >= 24 ? '30px' : '32px';
       const colMinW = cfg.totalMeetings >= 24 ? '28px' : '30px';
       const totW = cfg.totalMeetings >= 24 ? '32px' : '34px';
       subHeadersHtml += `
         <th class="col-meeting-th" style="width:${colW}; min-width:${colMinW}; padding:0 4px;${isCurMeeting ? ' background:rgba(56,189,248,0.16);' : ''}" data-session-num="${m}" title="${escapeHtml(sessionTooltip)}">
-          <span class="hdr-meeting-num"${isCurMeeting ? ' style="color:#95ff00;"' : ''}>M${m}</span>
+          <span class="hdr-meeting-num"${isCurMeeting ? ' style="color:var(--quad-c);"' : ''}>M${m}</span>
         </th>
       `;
       subSubHeadersHtml += `
-        <th class="col-meeting-day-th" style="width:${colW}; min-width:${colMinW}; padding:0 4px;${isCurMeeting ? ' background:rgba(56,189,248,0.16); box-shadow:inset 0 -2px 0 #95ff00;' : ''}" data-session-num="${m}" title="${escapeHtml(sessionTooltip)}">
+        <th class="col-meeting-day-th" style="width:${colW}; min-width:${colMinW}; padding:0 4px;${isCurMeeting ? ' background:rgba(56,189,248,0.16); box-shadow:inset 0 -2px 0 var(--quad-c);' : ''}" data-session-num="${m}" title="${escapeHtml(sessionTooltip)}">
           <span class="hdr-timestamp" id="hdr-time-m-${m}" style="${dayColorStyle}">${dayLabel}</span>
         </th>
       `;
@@ -759,9 +759,10 @@ export async function renderBatchAttendance(container, context = {}) {
       : Math.max(1, ...Array.from(classConfigs.values()).map(cfg => cfg.weekCount || 4));
     const colsPerWeek = classesForBatch.length + 1;
     const activeStepNum = isCampProgram ? (Number(levelNumber) >= 1 && Number(levelNumber) <= 3 ? Number(levelNumber) : 1) : 1;
+    const progNameUpper = String(programName || currentClass?.name || '').toUpperCase();
     const stepColor = isCampProgram
-      ? (activeStepNum === 1 ? '#22c55e' : activeStepNum === 2 ? '#ff8c00' : '#a855f7')
-      : '#38bdf8';
+      ? (activeStepNum === 1 ? 'var(--grade-e)' : activeStepNum === 2 ? 'var(--grade-c)' : 'var(--grade-a)')
+      : (progNameUpper.includes('EVNIKOM') ? 'var(--grade-e)' : progNameUpper.includes('SHERATON') ? 'var(--grade-c)' : progNameUpper.includes('TAMATA') ? 'var(--grade-a)' : 'var(--grade-a)');
     const weekOffset = isCampProgram ? (activeStepNum - 1) * 4 : 0;
     const stepOrd = activeStepNum === 1 ? '1ST' : activeStepNum === 2 ? '2ND' : '3RD';
 
@@ -864,7 +865,7 @@ export async function renderBatchAttendance(container, context = {}) {
       const dispWeek = weekOffset + w;
       const isCurWeek = batchSchedCfg.currentWeek === w || batchSchedCfg.currentWeek === dispWeek;
       const curDayTag = (isCurWeek && batchSchedCfg.currentMeeting)
-        ? ` <span style="color:#95ff00;font-weight:var(--fw-strong);">· D${batchSchedCfg.currentMeeting}</span>`
+        ? ` <span style="color:var(--quad-c);font-weight:var(--fw-strong);">· D${batchSchedCfg.currentMeeting}</span>`
         : '';
       const isBlockEnd = (w === maxWeeks);
       weekHeadersHtml += `
@@ -1237,7 +1238,7 @@ export async function openAttendanceSheetsSyncModal(container, context, classesF
       }
 
       if (grouped.size === 0) {
-        statusEl.innerHTML = `<span style="color:#ff8c00;">No matching class/student records found for this batch (${res.rows.length} rows scanned).</span>`;
+        statusEl.innerHTML = `<span style="color:var(--quad-b);">No matching class/student records found for this batch (${res.rows.length} rows scanned).</span>`;
         runBtn.disabled = false;
         runBtn.textContent = 'Pull & Sync Now';
         return;

@@ -6,14 +6,19 @@
   <script>
     (function() {
       try {
-        var raw = sessionStorage.getItem('topscore_session') || localStorage.getItem('topscore_session');
+        var params = new URLSearchParams(window.location.search);
+        var instParam = (params.get('inst') || params.get('tenant') || '').trim().toUpperCase();
+        var isScoped = instParam === 'CEC' || instParam === 'TOP';
+        var raw = isScoped
+          ? (sessionStorage.getItem('topscore_session_' + instParam) || localStorage.getItem('topscore_session_' + instParam) || sessionStorage.getItem('topscore_session') || localStorage.getItem('topscore_session'))
+          : (sessionStorage.getItem('topscore_session') || localStorage.getItem('topscore_session'));
         if (raw && !sessionStorage.getItem('topscore_session')) { sessionStorage.setItem('topscore_session', raw); }
         var sess = raw ? JSON.parse(raw) : null;
         if (!sess || !sess.student_id) {
-          window.location.replace('gate.html');
+          window.location.replace(instParam === 'TOP' ? 'top-gate.html' : (instParam === 'CEC' ? 'cec-gate.html' : 'gate.html'));
           return;
         }
-        var inst = String(sess.institution_name || 'CEC').trim().toUpperCase() === 'TOP' ? 'TOP' : 'CEC';
+        var inst = String((isScoped ? instParam : sess.institution_name) || 'CEC').trim().toUpperCase() === 'TOP' ? 'TOP' : 'CEC';
         var saved = null;
         try { saved = localStorage.getItem('topscore_student_theme_' + inst); } catch (_) {}
         var mode = (saved === 'light' || saved === 'dark') ? saved : (inst === 'TOP' ? 'light' : 'dark');
@@ -39,9 +44,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/style.min.css?v=20261217_v375" />
-  <link rel="stylesheet" href="css/dashboard.min.css?v=20261217_v375" />
-  <link rel="stylesheet" href="css/test.min.css?v=20261217_v375" />
+  <link rel="stylesheet" href="css/style.min.css?v=20261221_v381" />
+  <link rel="stylesheet" href="css/dashboard.min.css?v=20261221_v381" />
+  <link rel="stylesheet" href="css/test.min.css?v=20261221_v381" />
   <link rel="preload" href="./js/vendor/supabase.js" as="script" />
   <link rel="modulepreload" href="./js/test.js?v=20261216_v359" />
   <link rel="modulepreload" href="./js/api.js?v=20261127_v689" />
@@ -51,7 +56,7 @@
   <link rel="modulepreload" href="./js/supabase.js?v=20261106_v160" />
   <!-- Instant Transition Prefetch Pipeline (Prefetch result viewer while student answers questions) -->
   <link rel="prefetch" href="result.html" />
-  <link rel="prefetch" href="css/result.min.css" />
+  <link rel="prefetch" href="css/result.min.css?v=20261221_v381" />
   <link rel="prefetch" href="js/result.js" />
   <!-- Web App Manifest & PWA Metadata -->
   <link rel="manifest" href="manifest.json" />

@@ -292,11 +292,11 @@ export const EXAM_RULES_SCHEMA = {
 
   // ── 6. CERTIFICATE PREDICATE SCALE (UNIFIED DYNAMIC 5-COLOR SSOT @ 60% PASS) ──
   CERTIFICATE_PREDICATES: [
-    { min: 86.666, max: 100.0,  predicate: 'EXCELLENT', color: '#00c000', grade: 'A' },
-    { min: 73.333, max: 86.665, predicate: 'VERY GOOD', color: '#95ff00', grade: 'B' },
-    { min: 60.0,   max: 73.332, predicate: 'GOOD',      color: '#ffff00', grade: 'C' },
-    { min: 30.0,   max: 59.999, predicate: 'ENOUGH',    color: '#ff8c00', grade: 'D' },
-    { min: 0.0,    max: 29.999, predicate: 'LESS',      color: '#ff0000', grade: 'E' }
+    { min: 86.666, max: 100.0,  predicate: 'EXCELLENT', color: 'var(--grade-a)', grade: 'A' },
+    { min: 73.333, max: 86.665, predicate: 'VERY GOOD', color: 'var(--grade-b)', grade: 'B' },
+    { min: 60.0,   max: 73.332, predicate: 'GOOD',      color: 'var(--grade-c)', grade: 'C' },
+    { min: 30.0,   max: 59.999, predicate: 'ENOUGH',    color: 'var(--grade-d)', grade: 'D' },
+    { min: 0.0,    max: 29.999, predicate: 'LESS',      color: 'var(--grade-e)', grade: 'E' }
   ]
 };
 

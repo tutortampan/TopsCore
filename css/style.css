@@ -87,16 +87,15 @@
   --primary-tactical: #38bdf8;
   --primary-tactical-rgb: 56, 189, 248;
 
-  /* 4-Pillar Progression & ABCD System Tokens (SSOT Rule 2.10.1: Pink -> Orange -> Lime -> Cyan) */
-  /* Entitas A / Theme A uses Electric Pink (#ff2d87) with independent token source, completely decoupled from --grade-star */
-  --quad-a: #ff2d87;
-  --quad-b: var(--grade-d);
-  --quad-c: var(--grade-b);
-  --quad-d: #38bdf8;
-  --quad-a-rgb: 255, 45, 135;
-  --quad-b-rgb: var(--grade-d-rgb);
-  --quad-c-rgb: var(--grade-b-rgb);
-  --quad-d-rgb: 56, 189, 248;
+  /* 4-Pillar Progression & ABCD System Tokens (Grade E -> Grade C -> Grade A -> Purple) */
+  --quad-a: var(--grade-e);
+  --quad-b: var(--grade-c);
+  --quad-c: var(--grade-a);
+  --quad-d: #a855f7;
+  --quad-a-rgb: var(--grade-e-rgb);
+  --quad-b-rgb: var(--grade-c-rgb);
+  --quad-c-rgb: var(--grade-a-rgb);
+  --quad-d-rgb: 168, 85, 247;
 
   /* Dual Components & Test Types (Words/Task = Lime, Phrases/Exam = Pink) */
   --words-color: var(--grade-b);
@@ -180,17 +179,19 @@
   --fw-strong: 900;
   --fw-title: 900;
 
-  /* Light Mode Single-Color Grade SSOT (Fill = Text 100%) */
-  --grade-a: #15803d;
-  --grade-a-rgb: 21, 128, 61;
-  --grade-b: #55b00d;
-  --grade-b-rgb: 85, 176, 13;
-  --grade-c: #e5a900;
-  --grade-c-rgb: 229, 169, 0;
-  --grade-d: #e35e11;
-  --grade-d-rgb: 227, 94, 17;
-  --grade-e: #dc2626;
-  --grade-e-rgb: 220, 38, 38;
+  /* Light Mode Single-Color Fruit Palette SSOT (Fill = Text 100%: Kiwi, Pear, Mango, Papaya, Pomegranate) */
+  --grade-star: #2e6f24;
+  --grade-star-rgb: 46, 111, 36;
+  --grade-a: #2e6f24;
+  --grade-a-rgb: 46, 111, 36;
+  --grade-b: #65a30d;
+  --grade-b-rgb: 101, 163, 13;
+  --grade-c: #f59e0b;
+  --grade-c-rgb: 245, 158, 11;
+  --grade-d: #ea580c;
+  --grade-d-rgb: 234, 88, 12;
+  --grade-e: #b91c2e;
+  --grade-e-rgb: 185, 28, 46;
   --badge-text-star: #ffffff;
   --badge-text-dark: #ffffff;
 }
@@ -2428,10 +2429,10 @@ body[data-institution="CEC"][data-theme="dark"] {
   --clr-bg: #000000;
   --clr-surface: #0b0b0b;
   --clr-surface-2: #121212;
-  --clr-accent: #ffff00;
-  --clr-primary: #ffff00;
-  --primary-tactical: #ffff00;
-  --cyan-adaptive: #ffff00;
+  --clr-accent: #facc15;
+  --clr-primary: #facc15;
+  --primary-tactical: #facc15;
+  --cyan-adaptive: #facc15;
   --fm-bg-main: #000000;
   --fm-bg-sidebar: #080808;
   --fm-bg-topbar: #080808;
@@ -2439,36 +2440,54 @@ body[data-institution="CEC"][data-theme="dark"] {
   --fm-bg-panel-elevated: #141414;
   --fm-bg-input: #000000;
   --fm-bg-banner: #000000;
-  --fm-accent-tactical: #ffff00;
+  --fm-accent-tactical: #facc15;
   --admin-bg-card: #0b0b0b;
   --admin-bg-input: #121212;
-  --admin-border-subtle: rgba(255, 255, 0, 0.22);
+  --admin-border-subtle: rgba(250, 204, 21, 0.22);
+  --grade-star: #38bdf8;
+  --grade-star-rgb: 56, 189, 248;
+  --grade-star-glow: rgba(56, 189, 248, 0.4);
+  --grade-a: #38bdf8;
+  --grade-a-rgb: 56, 189, 248;
+  --grade-b: #2dd4bf;
+  --grade-b-rgb: 45, 212, 191;
+  --grade-c: #facc15;
+  --grade-c-rgb: 250, 204, 21;
+  --grade-d: #f47c2d;
+  --grade-d-rgb: 244, 124, 45;
+  --grade-e: #ef4444;
+  --grade-e-rgb: 239, 68, 68;
+  --eval-correct: #38bdf8;
+  --eval-partial: #facc15;
+  --eval-incorrect: #ef4444;
+  --badge-text-star: #000000;
+  --badge-text-dark: #000000;
   background-color: #000000 !important;
   color: #ffffff;
 }
 
 [data-institution="CEC"][data-theme="dark"] .btn-primary {
-  background: #38bdf8 !important;
-  border-color: #38bdf8 !important;
+  background: var(--grade-c, #facc15) !important;
+  border-color: var(--grade-c, #facc15) !important;
   color: #000000 !important;
 }
 
 [data-institution="CEC"][data-theme="dark"] .auth-login-btn:not(:disabled),
 [data-institution="CEC"][data-theme="dark"] .btn-tutor-signin:not(:disabled) {
-  background: #ffff00 !important;
-  border-color: #ffff00 !important;
+  background: var(--grade-c, #facc15) !important;
+  border-color: var(--grade-c, #facc15) !important;
   color: #000000 !important;
 }
 
 [data-institution="CEC"][data-theme="dark"] .opt-card.active,
 [data-institution="CEC"][data-theme="dark"] .cascade-section.selected,
 [data-institution="CEC"][data-theme="dark"] .pin-box:focus {
-  border-color: #ffff00 !important;
+  border-color: var(--grade-c, #facc15) !important;
 }
 
 [data-institution="CEC"][data-theme="dark"] .cascade-step-num.done,
 [data-institution="CEC"][data-theme="dark"] .opt-card.active .opt-card-check {
-  color: #ffff00 !important;
+  color: var(--grade-c, #facc15) !important;
 }
 
 /* CEC Light Mode: 50% Midpoint Canvas (#808080) + White Cards + Black Header & Accents */
@@ -2485,10 +2504,26 @@ body[data-institution="CEC"][data-theme="light"] {
   --clr-text-3: #64748b;
   --clr-accent: #000000;
   --clr-primary: #000000;
-  --primary-tactical: #000000;
-  --cyan-adaptive: #000000;
+  --primary-tactical: #f59e0b;
+  --cyan-adaptive: #f59e0b;
   --clr-border: #cbd5e1;
   --fm-bg-banner: #000000;
+  --grade-star: #0369a1;
+  --grade-star-rgb: 3, 105, 161;
+  --grade-star-glow: rgba(3, 105, 161, 0.25);
+  --grade-a: #0369a1;
+  --grade-a-rgb: 3, 105, 161;
+  --grade-b: #0e7490;
+  --grade-b-rgb: 14, 116, 144;
+  --grade-c: #f59e0b;
+  --grade-c-rgb: 245, 158, 11;
+  --grade-d: #ea580c;
+  --grade-d-rgb: 234, 88, 12;
+  --grade-e: #b91c2e;
+  --grade-e-rgb: 185, 28, 46;
+  --eval-correct: #0369a1;
+  --eval-partial: #f59e0b;
+  --eval-incorrect: #b91c2e;
   background-color: #808080 !important;
   color: #0f172a;
 }
@@ -2524,6 +2559,11 @@ body[data-institution="TOP"][data-theme="dark"] {
   --cyan-adaptive: #38bdf8;
   --clr-border: rgba(255, 255, 255, 0.12);
   --fm-bg-banner: #000000;
+  --badge-text-star: #131c31;
+  --badge-text-dark: #131c31;
+  --grade-star: #22c55e;
+  --grade-star-rgb: 34, 197, 94;
+  --grade-star-glow: rgba(34, 197, 94, 0.45);
   background-color: #0b1120 !important;
   color: #f8fafc;
 }
@@ -2553,7 +2593,9 @@ body[data-institution="TOP"][data-theme="light"] {
   --primary-tactical: #131c31;
   --cyan-adaptive: #131c31;
   --clr-border: #cbd5e1;
-  --fm-bg-banner: #000000;
+  --fm-bg-banner: #131c31;
+  --grade-star: #2e6f24;
+  --grade-star-rgb: 46, 111, 36;
   background-color: #898e98 !important;
   color: #0f172a;
 }
@@ -2572,15 +2614,23 @@ body[data-institution="TOP"][data-theme="light"] {
   color: #ffffff !important;
 }
 
-/* Permanent Black Bottom Banner Across All Institutions & Themes */
+/* Institution-Scoped Bottom & Top Banners (TOP = Navy #131C31 | CEC = Black #000000) */
 #bottom-ad-banner,
 .topscore-locked-banner {
   background: #000000 !important;
   background-color: #000000 !important;
   color: #ffffff !important;
 }
+[data-institution="TOP"] #bottom-ad-banner,
+[data-institution="TOP"] .topscore-locked-banner,
+[data-institution="TOP"] .topscore-top-banner,
+[data-institution="TOP"] #top-institution-banner {
+  background: #131c31 !important;
+  background-color: #131c31 !important;
+  color: #ffffff !important;
+}
 
-/* Permanent 40px Black Top Institution Banner */
+/* Permanent 40px Top Institution Banner */
 .topscore-top-banner {
   width: 100%;
   height: 40px;

@@ -128,7 +128,7 @@ export async function openStorytellingSystemModal(options = {}) {
           </div>
 
           <div style="${cardStyle}">
-            <div style="font-size:12px; font-weight:var(--fw-strong); color:#95ff00; text-transform:uppercase; letter-spacing:0.05em;">Time Pacing &amp; Order</div>
+            <div style="font-size:12px; font-weight:var(--fw-strong); color:var(--quad-c); text-transform:uppercase; letter-spacing:0.05em;">Time Pacing &amp; Order</div>
             <div>
               <label style="${labelStyle}" for="stt-min-per-q">Minutes per Question (${curTaskQCount} Qs / Task)</label>
               <input id="stt-min-per-q" type="number" min="0.5" max="30" step="0.5" value="${curMinPerQ}" style="${inputStyle}" />

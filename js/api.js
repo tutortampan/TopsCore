@@ -4157,8 +4157,10 @@ export function clearAdminCache(table = null, options = {}) {
   _isClearingAdminCache = true;
   try {
     _classTestSettingsCache.clear();
-    if (typeof window !== 'undefined' && window._classHubCache) {
-      window._classHubCache = {};
+    if (typeof window !== 'undefined') {
+      if (window._classHubCache) window._classHubCache = {};
+      window._cachedSidebarProgramsFetchedAt = 0;
+      window._cachedSidebarClassesFetchedAt = 0;
     }
     if (table) {
       const normTable = (table || '').toLowerCase().replace('-', '_');

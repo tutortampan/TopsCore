@@ -48,11 +48,14 @@ if (!session) {
   }
 }
 
+const _earlyInst = String(session?.institution_name || urlParams.get('inst') || '').trim().toUpperCase();
+const _earlyScopedLobby = (_earlyInst === 'CEC' || _earlyInst === 'TOP') ? `lobby.html?inst=${_earlyInst}` : 'lobby.html';
+
 // Route mobile Back button cleanly from Result Page to Student Lobby
 if (!isAdminParam && typeof window !== 'undefined' && window.history?.pushState) {
   window.history.pushState({ resultGuard: true }, '', window.location.href);
   window.addEventListener('popstate', () => {
-    window.location.replace('lobby.html');
+    window.location.replace(_earlyScopedLobby);
   });
 }
 
@@ -60,7 +63,7 @@ if (!isAdminParam && typeof window !== 'undefined' && window.history?.pushState)
 let attemptId = urlParams.get('attempt_id') || sessionStorage.getItem('topscore_attempt_id');
 if (attemptId === 'undefined' || attemptId === 'null') attemptId = null;
 if (!attemptId) {
-  window.location.href = 'lobby.html';
+  window.location.href = _earlyScopedLobby;
 }
 
 // ─── Universal Netlify Badge & External Floating Injections Purge ───
@@ -1261,8 +1264,8 @@ setTimeout(purgeExternalBadges, 2000);
       if (motEl) {
         const predTxt = (motEl.textContent || document.getElementById('result-predicate-text')?.textContent || '').trim().toUpperCase();
         const isPerfect = predTxt === 'PERFECT';
-        const motColor = isPerfect ? (TOPSCORE_COLORS.LEGEND_GIMMICK || '#a855f7') : gradeColor;
-        const motRgb = isPerfect ? (TOPSCORE_COLORS.LEGEND_GIMMICK_RGB || '168, 85, 247') : rgbColor;
+        const motColor = gradeColor;
+        const motRgb = rgbColor;
         motEl.dataset.tier = currentTier;
         motEl.style.setProperty('--tier-color', motColor);
         motEl.style.setProperty('--tier-rgb', motRgb);
@@ -1419,21 +1422,31 @@ setTimeout(purgeExternalBadges, 2000);
         const profileBtn = document.getElementById('view-profile-btn');
         const logoutBtn = document.getElementById('logout-btn');
 
+        const _resInst = String(session?.institution_name || new URLSearchParams(window.location.search).get('inst') || '').trim().toUpperCase();
+        const _scopedLobby = (_resInst === 'CEC' || _resInst === 'TOP') ? `lobby.html?inst=${_resInst}` : 'lobby.html';
+        const _scopedGate = _resInst === 'TOP' ? 'top-gate.html' : (_resInst === 'CEC' ? 'cec-gate.html' : 'gate.html');
+
         if (profileBtn) {
           profileBtn.title = 'Back to Class';
-          profileBtn.onclick = () => location.href = 'lobby.html';
+          profileBtn.onclick = () => location.href = _scopedLobby;
         }
         if (logoutBtn) {
           logoutBtn.onclick = () => {
             sessionStorage.clear();
-            localStorage.removeItem('topscore_student_session');
-            location.href = 'gate.html';
+            try {
+              localStorage.removeItem('topscore_student_session');
+              localStorage.removeItem('topscore_session');
+              if (_resInst === 'CEC' || _resInst === 'TOP') {
+                localStorage.removeItem(`topscore_session_${_resInst}`);
+              }
+            } catch (_) {}
+            location.href = _scopedGate;
           };
         }
         const backBtn = document.getElementById('back-dashboard-btn');
         if (backBtn) {
           backBtn.textContent = 'BACK TO CLASS';
-          backBtn.href = 'lobby.html';
+          backBtn.href = _scopedLobby;
         }
 
         // Helper utilities for consistent Student Dashboard + Result Page naming (Mr./Miss & King/Queen)
@@ -1467,7 +1480,7 @@ setTimeout(purgeExternalBadges, 2000);
           const supabase = await getSupabase();
           if (targetStudentId) {
             const { data: st } = await supabase.from('students')
-              .select('id, name, nickname, gender, birth_date, village, district, city, province, photo_url, batch_id, level_id, program_id, institution_id, institutions(name), programs(name), batches!batch_id(name, enrollment_date), levels(name)')
+              .select('id, name, nickname, gender, religion, birth_date, village, district, city, province, postal_code, photo_url, batch_id, level_id, program_id, institution_id, institutions(name), programs(name), batches!batch_id(name, enrollment_date), levels(name)')
               .eq('id', targetStudentId)
               .maybeSingle();
             if (st) {
@@ -1500,19 +1513,11 @@ setTimeout(purgeExternalBadges, 2000);
                 metaLvlEl.textContent = (typeof formatAcademicTier === 'function' ? formatAcademicTier(resolvedLvlName, isCamp, ctx) : resolvedLvlName).toUpperCase();
               }
 
-              // Unified Hero Card Biodata Table: Sex (above DoB) -> DoB -> Age -> Adr
-              const resGenderEl = document.getElementById('result-hero-gender');
-              const gRaw = (st.gender || session.gender || '').toLowerCase();
-              const gText = gRaw === 'female' ? 'Female' : (gRaw === 'male' ? 'Male' : '—');
-              if (resGenderEl) {
-                resGenderEl.textContent = gText;
-                if (gRaw === 'female') {
-                  resGenderEl.style.color = 'var(--quad-a, #ff2d87)';
-                } else if (gRaw === 'male') {
-                  resGenderEl.style.color = 'var(--primary-tactical, #38bdf8)';
-                } else {
-                  resGenderEl.style.color = '#f8fafc';
-                }
+              // Unified Hero Card Biodata Table: DoB -> Age -> Rel -> Adr
+              const resRelEl = document.getElementById('result-hero-rel');
+              if (resRelEl) {
+                const relVal = st.religion || session.religion || '';
+                resRelEl.textContent = relVal ? String(relVal) : '—';
               }
 
               const resDobEl = document.getElementById('result-hero-dob');
@@ -1528,7 +1533,7 @@ setTimeout(purgeExternalBadges, 2000);
                   const day = parseInt(parts[2], 10);
                   const yr = parts[0];
                   const mName = months[mIdx] || '';
-                  dobText = `${day} ${mName} ${yr}`;
+                  dobText = `${String(day).padStart(2, '0')} ${mName} ${yr}`;
                 } else {
                   dobText = rawDob;
                 }
@@ -1550,18 +1555,28 @@ setTimeout(purgeExternalBadges, 2000);
                 const dRaw = st.district || session.district;
                 const cRaw = st.city || session.city;
                 const pRaw = st.province || session.province;
+                const postal = String(st.postal_code || session.postal_code || '').trim();
                 const fVill = vRaw ? (typeof formatVillageName === 'function' ? formatVillageName(vRaw) : vRaw) : '';
                 const fDist = dRaw ? (typeof formatDistrictName === 'function' ? formatDistrictName(dRaw) : dRaw) : '';
                 const fCity = cRaw ? (typeof formatCityDistrict === 'function' ? formatCityDistrict(cRaw) : cRaw) : '';
-                let fProv = pRaw || '';
-                if (fProv === 'Nusa Tenggara Barat' || fProv === 'West Nusa Tenggara') {
-                  fProv = 'NTB';
-                } else if (typeof formatProvinceName === 'function') {
-                  fProv = formatProvinceName(fProv);
+                const fProv = pRaw ? (typeof formatProvinceName === 'function' ? formatProvinceName(pRaw) : pRaw) : '';
+                const line1 = [fVill, fDist, fCity].map(x => (x || '').trim()).filter(x => x && x !== '—').join(', ');
+                const provClean = (fProv || '').trim();
+                const line2 = [provClean && provClean !== '—' ? provClean : '', postal].filter(Boolean).join(' ');
+                if (line1 && line2) {
+                  resAdrEl.innerHTML = `${escapeHtml(line1)}<br>${escapeHtml(line2)}`;
+                } else {
+                  resAdrEl.textContent = line1 || line2 || 'Mataram City, West Nusa Tenggara';
                 }
-                const parts = [fVill, fDist, fCity, fProv].map(x => (x || '').trim()).filter(x => x && x !== '—');
-                resAdrEl.textContent = parts.length > 0 ? parts.join(', ') : 'Mataram City, NTB';
               }
+              requestAnimationFrame(() => {
+                const bio = document.querySelector('.result-identity-card .hero-bio-table');
+                const box = document.getElementById('result-avatar-container');
+                if (bio && box) {
+                  const h = Math.round(bio.getBoundingClientRect().height);
+                  if (h > 0) box.style.setProperty('width', `${Math.round(h * 0.75)}px`, 'important');
+                }
+              });
 
               // Dynamic Hero Photo Height Sync: Photo follows biodata height (3:4 ratio)
               const syncResultPhotoWithBio = () => {

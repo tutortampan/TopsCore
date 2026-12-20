@@ -86,17 +86,24 @@ import {
         };
       }
       const LIGHT_MAP = {
-        '#38bdf8': { textClr: '#0284c7', badgeBg: '#0284c7', badgeTxt: '#ffffff', tintRgb: '2, 132, 199', tintAlpha: 0.08 },
-        '#00d2ff': { textClr: '#0284c7', badgeBg: '#0284c7', badgeTxt: '#ffffff', tintRgb: '2, 132, 199', tintAlpha: 0.08 },
-        '#00c000': { textClr: '#15803d', badgeBg: '#15803d', badgeTxt: '#ffffff', tintRgb: '21, 128, 61', tintAlpha: 0.09 },
-        '#70e000': { textClr: '#55b00d', badgeBg: '#55b00d', badgeTxt: '#ffffff', tintRgb: '85, 176, 13', tintAlpha: 0.09 },
-        '#95ff00': { textClr: '#55b00d', badgeBg: '#55b00d', badgeTxt: '#ffffff', tintRgb: '85, 176, 13', tintAlpha: 0.09 },
-        '#00e676': { textClr: '#15803d', badgeBg: '#15803d', badgeTxt: '#ffffff', tintRgb: '21, 128, 61', tintAlpha: 0.09 },
-        '#22c55e': { textClr: '#15803d', badgeBg: '#15803d', badgeTxt: '#ffffff', tintRgb: '21, 128, 61', tintAlpha: 0.09 },
-        '#ffff00': { textClr: '#e5a900', badgeBg: '#e5a900', badgeTxt: '#ffffff', tintRgb: '229, 169, 0', tintAlpha: 0.10 },
-        '#ff8000': { textClr: '#e35e11', badgeBg: '#e35e11', badgeTxt: '#ffffff', tintRgb: '227, 94, 17', tintAlpha: 0.10 },
-        '#ff8c00': { textClr: '#e35e11', badgeBg: '#e35e11', badgeTxt: '#ffffff', tintRgb: '227, 94, 17', tintAlpha: 0.10 },
-        '#ff0000': { textClr: '#dc2626', badgeBg: '#dc2626', badgeTxt: '#ffffff', tintRgb: '220, 38, 38', tintAlpha: 0.09 },
+        '#38bdf8': { textClr: '#0369a1', badgeBg: '#0369a1', badgeTxt: '#ffffff', tintRgb: '3, 105, 161', tintAlpha: 0.08 },
+        '#0369a1': { textClr: '#0369a1', badgeBg: '#0369a1', badgeTxt: '#ffffff', tintRgb: '3, 105, 161', tintAlpha: 0.08 },
+        '#2dd4bf': { textClr: '#0e7490', badgeBg: '#0e7490', badgeTxt: '#ffffff', tintRgb: '14, 116, 144', tintAlpha: 0.09 },
+        '#0e7490': { textClr: '#0e7490', badgeBg: '#0e7490', badgeTxt: '#ffffff', tintRgb: '14, 116, 144', tintAlpha: 0.09 },
+        '#00d2ff': { textClr: '#0369a1', badgeBg: '#0369a1', badgeTxt: '#ffffff', tintRgb: '3, 105, 161', tintAlpha: 0.08 },
+        '#00c000': { textClr: '#2e6f24', badgeBg: '#2e6f24', badgeTxt: '#ffffff', tintRgb: '46, 111, 36', tintAlpha: 0.09 },
+        '#70e000': { textClr: '#65a30d', badgeBg: '#65a30d', badgeTxt: '#ffffff', tintRgb: '101, 163, 13', tintAlpha: 0.09 },
+        '#95ff00': { textClr: '#65a30d', badgeBg: '#65a30d', badgeTxt: '#ffffff', tintRgb: '101, 163, 13', tintAlpha: 0.09 },
+        '#6ce615': { textClr: '#65a30d', badgeBg: '#65a30d', badgeTxt: '#ffffff', tintRgb: '101, 163, 13', tintAlpha: 0.09 },
+        '#00e676': { textClr: '#2e6f24', badgeBg: '#2e6f24', badgeTxt: '#ffffff', tintRgb: '46, 111, 36', tintAlpha: 0.09 },
+        '#22c55e': { textClr: '#2e6f24', badgeBg: '#2e6f24', badgeTxt: '#ffffff', tintRgb: '46, 111, 36', tintAlpha: 0.09 },
+        '#ffff00': { textClr: '#f59e0b', badgeBg: '#f59e0b', badgeTxt: '#ffffff', tintRgb: '245, 158, 11', tintAlpha: 0.10 },
+        '#facc15': { textClr: '#f59e0b', badgeBg: '#f59e0b', badgeTxt: '#ffffff', tintRgb: '245, 158, 11', tintAlpha: 0.10 },
+        '#ff8000': { textClr: '#ea580c', badgeBg: '#ea580c', badgeTxt: '#ffffff', tintRgb: '234, 88, 12', tintAlpha: 0.10 },
+        '#ff8c00': { textClr: '#ea580c', badgeBg: '#ea580c', badgeTxt: '#ffffff', tintRgb: '234, 88, 12', tintAlpha: 0.10 },
+        '#f47c2d': { textClr: '#ea580c', badgeBg: '#ea580c', badgeTxt: '#ffffff', tintRgb: '234, 88, 12', tintAlpha: 0.10 },
+        '#ff0000': { textClr: '#b91c2e', badgeBg: '#b91c2e', badgeTxt: '#ffffff', tintRgb: '185, 28, 46', tintAlpha: 0.09 },
+        '#ef4444': { textClr: '#b91c2e', badgeBg: '#b91c2e', badgeTxt: '#ffffff', tintRgb: '185, 28, 46', tintAlpha: 0.09 },
       };
       return { isLight: true, ...(LIGHT_MAP[norm] || { textClr: hexColor, badgeBg: hexColor, badgeTxt: fallbackBadgeTxt, tintRgb: parseHexRgb(hexColor), tintAlpha: 0.08 }) };
     }
@@ -146,16 +153,27 @@ import {
              title.includes('p2p dialogue');
     }
 
+    function withInstParam(url) {
+      try {
+        const s = typeof getStudentSession === 'function' ? getStudentSession() : null;
+        const inst = String(s?.institution_name || '').trim().toUpperCase();
+        if ((inst === 'CEC' || inst === 'TOP') && !/[?&]inst=/.test(url)) {
+          return url + (url.includes('?') ? '&' : '?') + `inst=${inst}`;
+        }
+      } catch (_) {}
+      return url;
+    }
+
     export function getTestLaunchUrl(test, activeSession = null) {
-      if (!test) return 'test.html';
+      if (!test) return withInstParam('test.html');
       const testId = test.id || test.test_id;
       if (isDialogueTest(test)) {
         const classId = test.class_id || '';
         const title = encodeURIComponent(test.title || 'Live Dialogue');
         const roomCode = activeSession?.dialogue_room_code ? `&room=${encodeURIComponent(activeSession.dialogue_room_code)}` : '';
-        return `dialogue.html?test_id=${testId}&class_id=${classId}&title=${title}${roomCode}`;
+        return withInstParam(`dialogue.html?test_id=${testId}&class_id=${classId}&title=${title}${roomCode}`);
       }
-      return `test.html?id=${testId}`;
+      return withInstParam(`test.html?id=${testId}`);
     }
 
 
@@ -252,7 +270,7 @@ import {
         const day = parseInt(parts[2], 10);
         const yr = parts[0];
         const mName = months[mIdx] || '';
-        dobText = `${day} ${mName} ${yr}`;
+        dobText = `${String(day).padStart(2, '0')} ${mName} ${yr}`;
       } else {
         dobText = rawDob;
       }
@@ -277,8 +295,15 @@ import {
         fProv = formatProvinceName(fProv);
       }
 
-      const parts = [fVill, fDist, fCity, fProv].map(x => (x || '').trim()).filter(x => x && x !== '—');
-      addrEl.textContent = parts.length > 0 ? parts.join(', ') : 'Mataram City, West Nusa Tenggara';
+      const line1 = [fVill, fDist, fCity].map(x => (x || '').trim()).filter(x => x && x !== '—').join(', ');
+      const postal = s.postal_code ? String(s.postal_code).trim() : '';
+      const provClean = (fProv || '').trim();
+      const line2 = [provClean && provClean !== '—' ? provClean : '', postal].filter(Boolean).join(' ');
+      if (line1 && line2) {
+        addrEl.innerHTML = `${escapeHtml(line1)}<br>${escapeHtml(line2)}`;
+      } else {
+        addrEl.textContent = line1 || line2 || 'Mataram City, West Nusa Tenggara';
+      }
     }
 
     // Dynamic Hero Photo Height Sync: Photo follows biodata height (3:4 ratio)
@@ -287,8 +312,8 @@ import {
       const avatarBox = document.getElementById('banner-avatar-container');
       const avatarWrap = document.querySelector('.banner-avatar-wrapper');
       if (bioTable && avatarBox) {
-        const h = bioTable.offsetHeight;
-        if (h >= 60 && h <= 140) {
+        const h = Math.round(bioTable.getBoundingClientRect().height);
+        if (h >= 50 && h <= 140) {
           const w = Math.round(h * 3 / 4);
           avatarBox.style.setProperty('height', `${h}px`, 'important');
           avatarBox.style.setProperty('width', `${w}px`, 'important');
@@ -2910,12 +2935,19 @@ import {
           ? examStats.avgPct
           : (c._pct != null ? c._pct : 0);
         const isStartNeutral = predicateText === 'START' || (!examStats.hasExam && pct === 0);
-        const predicateColor = isStartNeutral ? 'var(--grade-ink-neutral, #94a3b8)' : resolveTopLightColorToken(examStats.targetColor).textClr;
+        const gradeKeyForCss = (() => {
+          const pUp = String(predicateText || '').toUpperCase();
+          if (pUp === 'PERFECT' || pUp === 'EXCELLENT') return 'a';
+          if (pUp === 'VERY GOOD') return 'b';
+          if (pUp === 'GOOD') return 'c';
+          if (pUp === 'ENOUGH') return 'd';
+          if (pUp === 'LESS') return 'e';
+          const g = typeof calculateGrade === 'function' ? String(calculateGrade(pct) || 'E').toUpperCase() : 'E';
+          return (g === '★' || g === 'S') ? 'a' : (['A','B','C','D','E'].includes(g) ? g.toLowerCase() : 'e');
+        })();
+        const predicateColor = isStartNeutral ? 'var(--grade-ink-neutral, #94a3b8)' : `var(--grade-${gradeKeyForCss})`;
         const isCompletedClass = !hasAcademicOrExamPct && Boolean(c._isCompleted || pct === 100);
-        const rawScoreColor = isCompletedClass || isStartNeutral
-          ? 'var(--grade-ink-neutral, #94a3b8)'
-          : (hasAcademicOrExamPct ? examStats.targetColor : (typeof getGradeColorByScore === 'function' ? getGradeColorByScore(pct) : '#94a3b8'));
-        const scoreColor = (isCompletedClass || isStartNeutral) ? 'var(--grade-ink-neutral, #94a3b8)' : resolveTopLightColorToken(rawScoreColor).textClr;
+        const scoreColor = (isCompletedClass || isStartNeutral) ? 'var(--grade-ink-neutral, #94a3b8)' : `var(--grade-${gradeKeyForCss})`;
         const scoreText = isCompletedClass ? CHECKMARK_ICON : `${pct}%`;
 
         html += `
@@ -3151,9 +3183,9 @@ import {
           if (targetTestId) {
             modal.classList.add('hidden');
             if (data.isUnified) {
-              location.href = `test.html?test_id=${targetTestId}&section=${selectedPart}`;
+              location.href = withInstParam(`test.html?test_id=${targetTestId}&section=${selectedPart}`);
             } else {
-              location.href = `test.html?test_id=${targetTestId}`;
+              location.href = withInstParam(`test.html?test_id=${targetTestId}`);
             }
           }
         };
@@ -3470,11 +3502,14 @@ import {
       let predicateText = isAlumni ? 'ALUMNI' : 'START';
 
       if (hasExam) {
-        const theme = (GRADE_PALETTE && GRADE_PALETTE[overallGrade]) ? GRADE_PALETTE[overallGrade] : (GRADE_PALETTE['★'] || {
-          color: TOPSCORE_COLORS.STAR, dark: '#7e22ce', light: '#d8b4fe', rgb: TOPSCORE_COLORS.STAR_RGB, glow: `rgba(${TOPSCORE_COLORS.STAR_RGB}, 0.45)`
-        });
+        const instCode = String(session?.institution_name || '').trim().toUpperCase().includes('TOP') ? 'TOP' : 'CEC';
+        const theme = typeof getGradeTheme === 'function'
+          ? getGradeTheme(overallGrade, false, instCode)
+          : ((GRADE_PALETTE && GRADE_PALETTE[overallGrade]) ? GRADE_PALETTE[overallGrade] : {
+              color: TOPSCORE_COLORS.STAR, dark: '#7e22ce', light: '#d8b4fe', rgb: TOPSCORE_COLORS.STAR_RGB, glow: `rgba(${TOPSCORE_COLORS.STAR_RGB}, 0.45)`
+            });
         targetColor = theme.color;
-        rgbColor = theme.rgb || TOPSCORE_COLORS.STAR_RGB;
+        rgbColor = parseHexRgb(targetColor) || theme.rgb || TOPSCORE_COLORS.STAR_RGB;
         predicateText = typeof getAchievementStatus === 'function'
           ? (getAchievementStatus(overallGrade, avgPct, true) || (isAlumni ? 'ALUMNI' : 'START'))
           : (avgPct >= 100 ? 'PERFECT' : avgPct >= 87 ? 'EXCELLENT' : avgPct >= 74 ? 'VERY GOOD' : avgPct >= 60 ? 'GOOD' : avgPct >= 30 ? 'ENOUGH' : 'LESS');
@@ -3542,6 +3577,7 @@ import {
         const avgPct = hasExam ? Math.round(targetPcts.reduce((a, b) => a + b, 0) / targetPcts.length) : 0;
         const overallGrade = hasExam ? calculateGrade(avgPct) : 'NEW';
         const targetColor = hasExam ? getGradeColorByScore(avgPct) : 'var(--clr-primary)';
+        const rgbColor = hasExam ? parseHexRgb(targetColor) : '56, 189, 248';
 
         const scoreVal = document.getElementById('bottom-stat-avg-score');
         if (scoreVal) {
@@ -3557,12 +3593,17 @@ import {
 
         const manualTier = hasExam ? overallGrade : 'NEW';
         document.body.dataset.tier = manualTier;
+        document.documentElement.style.setProperty('--tier-color', targetColor);
+        document.documentElement.style.setProperty('--tier-rgb', rgbColor);
         document.body.style.setProperty('--tier-color', targetColor);
         document.body.style.setProperty('--tier-rgb', rgbColor);
+        window._tierColor = targetColor;
+        window._tierRgb = rgbColor;
         const gradeCardEl = document.getElementById('dashboard-grade-legend') || document.querySelector('.grade-card');
         if (gradeCardEl) {
           gradeCardEl.dataset.tier = manualTier;
           gradeCardEl.style.setProperty('--tier-color', targetColor, 'important');
+          gradeCardEl.style.setProperty('--tier-rgb', rgbColor, 'important');
         }
         if (activeClass) {
           const isAlumniManual = session?.level_number === 99 || (session?.program_status || '').toUpperCase() === 'ALUMNI' || (session?.level_name || '').toLowerCase() === 'alumni' || (session?.level_name || '').toUpperCase() === 'X';
@@ -3706,19 +3747,11 @@ import {
       tierElements.forEach(el => {
         if (el) {
           el.dataset.tier = isAlumni ? 'X' : (!hasExam ? 'NEW' : (isGradeS ? 'S' : overallGrade));
-          el.style.setProperty('--tier-color', targetColor);
-          el.style.setProperty('--tier-rgb', rgbColor);
-          if (hasExam && isGradeS) {
-            el.style.borderColor = `rgba(${TOPSCORE_COLORS.STAR_RGB}, 0.65)`;
-            el.style.boxShadow = '0 4px 12px rgba(0, 0, 0, 0.4)';
-            el.style.background = `radial-gradient(ellipse 90% 70% at 50% 0%, rgba(${TOPSCORE_COLORS.STAR_RGB}, 0.15), transparent 75%), #0f172a`;
-          } else {
-            // For all evaluated grades (A, B, C, D, E) and New Student / Alumni (Purple):
-            // The border line keeps pure color without box glow!
-            el.style.borderColor = `rgba(${rgbColor}, 0.55)`;
-            el.style.boxShadow = '0 4px 12px rgba(0, 0, 0, 0.35)';
-            el.style.background = `radial-gradient(ellipse 90% 70% at 50% 0%, rgba(${rgbColor}, 0.12), transparent 75%), #0f172a`;
-          }
+          el.style.removeProperty('--tier-color');
+          el.style.removeProperty('--tier-rgb');
+          el.style.removeProperty('border-color');
+          el.style.removeProperty('box-shadow');
+          el.style.removeProperty('background');
         }
       });
 
@@ -4144,7 +4177,7 @@ import {
           }
           return;
         }
-        window.location.href = `test.html?id=${tId}&section=${compKey}`;
+        window.location.href = withInstParam(`test.html?id=${tId}&section=${compKey}`);
       };
 
       window.handleCompletedExamClick = function(tId) {
@@ -4185,7 +4218,7 @@ import {
             return;
           }
         }
-        window.location.href = `test.html?id=${tId}`;
+        window.location.href = withInstParam(`test.html?id=${tId}`);
       };
 
       let html = '';
@@ -4234,6 +4267,13 @@ import {
             }
           });
 
+          const gradeVarKey = (g) => {
+            const u = String(g || '').trim().toUpperCase();
+            if (u === '★' || u === 'S') return 'star';
+            if (u === 'A' || u === 'B' || u === 'C' || u === 'D' || u === 'E') return u.toLowerCase();
+            return 'e';
+          };
+
           const renderExamCompRow = (compKey, compLabel, compColor, bestComp) => {
             const currentNum = rowNum++;
             const hasAttempt = Boolean(bestComp);
@@ -4242,25 +4282,20 @@ import {
               ? (bestComp.is_forgiven ? 'F' : (typeof calculateGrade === 'function' ? calculateGrade(scoreVal) : (typeof getGrade === 'function' ? getGrade(scoreVal) : bestComp.grade)))
               : '—';
 
-            const scoreClr = hasAttempt
-              ? (dispGrd === 'F' && bestComp?.is_forgiven ? (TOPSCORE_COLORS.E || '#FF0000') : (typeof getGradeColorByScore === 'function' ? getGradeColorByScore(scoreVal) : '#94a3b8'))
-              : '#64748b';
-            const rgbVal = hasAttempt ? parseHexRgb(scoreClr) : '100, 116, 139';
-
-            const isSt = dispGrd === '★' || dispGrd === 'S';
-            const txtClr = isSt ? TOPSCORE_COLORS.TEXT_STAR : (hasAttempt ? TOPSCORE_COLORS.TEXT_DARK : '#64748b');
-            const tok = hasAttempt ? resolveTopLightColorToken(scoreClr, txtClr) : { isLight: false, textClr: '#64748b', badgeBg: scoreClr, badgeTxt: txtClr, tintRgb: '100, 116, 139', tintAlpha: 0.08 };
+            const gKey = hasAttempt ? gradeVarKey(dispGrd) : 'e';
+            const cssClr = hasAttempt ? `var(--grade-${gKey})` : '#64748b';
+            const cssRgb = hasAttempt ? `var(--grade-${gKey}-rgb)` : '100, 116, 139';
             const remSup = bestComp?.isRem ? '<sup class="asm-rem-sup" style="color:var(--grade-c);font-size:12px;font-weight:var(--fw-strong);margin-left:1px;">R</sup>' : '';
             const scoreH = hasAttempt
-              ? `<span style="color:${tok.textClr} !important; font-weight:var(--fw-body); font-family:'Inter', sans-serif;">${scoreVal.toFixed(0)}%${remSup}</span>`
+              ? `<span style="color:${cssClr} !important; font-weight:var(--fw-bold, 700); font-family:'Inter', sans-serif;">${scoreVal.toFixed(0)}%${remSup}</span>`
               : `<span style="color:#64748b !important; font-weight:var(--fw-body); font-family:'Inter', sans-serif;">—</span>`;
 
             const gradeH = hasAttempt
-              ? `<span class="grade-circle grade-circle-${String(dispGrd).toLowerCase()}" style="background:${tok.badgeBg} !important; color:${tok.badgeTxt} !important; width:24px; height:20px; font-size:12px; display:inline-flex; align-items:center; justify-content:center; border-radius:50%; font-weight:var(--fw-strong); box-shadow: none !important; font-family:'Inter', sans-serif;">${dispGrd}</span>`
+              ? `<span class="grade-circle grade-circle-${String(dispGrd).toLowerCase()}" style="background:${cssClr} !important; width:24px; height:20px; font-size:12px; display:inline-flex; align-items:center; justify-content:center; border-radius:50%; font-weight:var(--fw-strong); box-shadow: none !important; font-family:'Inter', sans-serif;">${dispGrd}</span>`
               : `<span class="grade-circle grade-circle-empty" style="background:rgba(255,255,255,0.08) !important; color:#64748b !important; width:24px; height:20px; font-size:12px; display:inline-flex; align-items:center; justify-content:center; border-radius:50%; font-weight:var(--fw-strong); box-shadow: none !important; font-family:'Inter', sans-serif; border: 1px dashed rgba(255,255,255,0.18);">—</span>`;
 
             const rStyle = hasAttempt
-              ? `background: linear-gradient(90deg, rgba(${tok.tintRgb}, ${tok.tintAlpha}) 0%, rgba(${tok.tintRgb}, 0.02) 60%, transparent 100%) !important; border-bottom: 1px solid rgba(${tok.tintRgb}, ${tok.isLight ? '0.28' : '0.35'}) !important; border-top: none !important; box-shadow: none !important;`
+              ? `background: linear-gradient(90deg, rgba(${cssRgb}, 0.10) 0%, rgba(${cssRgb}, 0.02) 60%, transparent 100%) !important; border-bottom: 1px solid rgba(${cssRgb}, 0.32) !important; border-top: none !important; box-shadow: none !important;`
               : `background: transparent !important; border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important; border-top: none !important; box-shadow: none !important;`;
 
             const numH = `<span style="font-weight:var(--fw-body); font-family:'Inter', sans-serif;">${currentNum}</span>`;
@@ -4279,10 +4314,10 @@ import {
                 <span class="completed-col-action">
                   <button type="button"
                           class="completed-retry-btn"
-                          style="border: 1px solid rgba(${tok.tintRgb}, 0.6) !important; background: rgba(${tok.tintRgb}, 0.12) !important; box-shadow: none !important;"
+                          style="border: 1px solid rgba(${cssRgb}, 0.6) !important; background: rgba(${cssRgb}, 0.12) !important; box-shadow: none !important;"
                           title="Play / Retry ${escapeHtml(fullTitle)}"
                           onclick="event.stopPropagation(); window.handleCompletedExamComponentClick('${t.id}', '${compKey}')">
-                    <svg width="12" height="12" viewBox="0 0 24 24" fill="${tok.textClr}" stroke="none">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="${cssClr}" stroke="none">
                       <polygon points="6 3 20 12 6 21 6 3"></polygon>
                     </svg>
                   </button>
@@ -4369,10 +4404,9 @@ import {
               for (let i = 0; i < targetRepsCount; i++) {
                 const item = list[i];
                 if (item) {
-                  const c = typeof getGradeColorByScore === 'function' ? getGradeColorByScore(item.effPct, { passThreshold: item.passThreshold ?? tPassMin }) : '#94a3b8';
-                  const isSt = item.grade === '★' || item.grade === 'S';
-                  const txt = isSt ? TOPSCORE_COLORS.TEXT_STAR : TOPSCORE_COLORS.TEXT_DARK;
-                  chips += `<span class="task-mini-grade" style="background:${c}; color:${txt};" title="${label} Attempt: ${Math.round(item.effPct)}% (${item.grade})">${item.grade}</span>`;
+                  const ig = String(item.grade || 'E').trim().toUpperCase();
+                  const igKey = (ig === '★' || ig === 'S') ? 'star' : ((ig === 'A' || ig === 'B' || ig === 'C' || ig === 'D' || ig === 'E') ? ig.toLowerCase() : 'e');
+                  chips += `<span class="task-mini-grade" style="background:var(--grade-${igKey});" title="${label} Attempt: ${Math.round(item.effPct)}% (${item.grade})">${item.grade}</span>`;
                 } else {
                   chips += `<span class="task-mini-grade is-empty" title="Unattempted ${label} slot">—</span>`;
                 }
@@ -4387,7 +4421,7 @@ import {
               taskSubRowHtml = `
                 <div class="task-grades-single-row" style="display:flex; flex-direction:row; align-items:center; gap:10px; margin-top:2px; flex-wrap:nowrap;">
                   <div class="task-grades-subrow task-grades-words-subrow" style="display:flex; align-items:center; gap:3px;">
-                    <span class="comp-label comp-label-words" style="font-size:12px; font-weight:var(--fw-strong); color:var(--quad-c); letter-spacing:0.04em; text-transform:uppercase;">WRD</span>
+                    <span class="comp-label comp-label-words" style="font-size:12px; font-weight:var(--fw-strong); color:var(--grade-a); letter-spacing:0.04em; text-transform:uppercase;">WRD</span>
                     <div style="display:flex; align-items:center; gap:2px;">${wordsChipsHtml}</div>
                   </div>
                   <div class="task-grades-subrow task-grades-phrases-subrow" style="display:flex; align-items:center; gap:3px;">
@@ -4399,7 +4433,7 @@ import {
             } else {
               taskSubRowHtml = `
                 <div class="task-grades-subrow task-grades-words-subrow" style="display:flex; align-items:center; gap:3px; margin-top:2px;">
-                  <span class="comp-label comp-label-words" style="display:inline-block; width:26px; min-width:26px; max-width:26px; font-size: 12px; font-weight:var(--fw-strong); color:var(--quad-c); letter-spacing:0.04em; text-transform:uppercase;">WRD</span>
+                  <span class="comp-label comp-label-words" style="display:inline-block; width:26px; min-width:26px; max-width:26px; font-size: 12px; font-weight:var(--fw-strong); color:var(--grade-a); letter-spacing:0.04em; text-transform:uppercase;">WRD</span>
                   <div style="display:flex; align-items:center; gap:2px;">${wordsChipsHtml}</div>
                 </div>
                 <div class="task-grades-subrow task-grades-phrases-subrow" style="display:flex; align-items:center; gap:3px; margin-top:2px;">
@@ -4453,10 +4487,9 @@ import {
               for (let i = 0; i < targetRepsCount; i++) {
                 const item = topN[i];
                 if (item) {
-                  const c = typeof getGradeColorByScore === 'function' ? getGradeColorByScore(item.effPct, { passThreshold: item.passThreshold ?? tPassMin }) : '#94a3b8';
-                  const isSt = item.grade === '★' || item.grade === 'S';
-                  const txt = isSt ? TOPSCORE_COLORS.TEXT_STAR : TOPSCORE_COLORS.TEXT_DARK;
-                  chipsHtml += `<span class="task-mini-grade" style="background:${c}; color:${txt};" title="Attempt: ${Math.round(item.effPct)}% (${item.grade})">${item.grade}</span>`;
+                  const ig = String(item.grade || 'E').trim().toUpperCase();
+                  const igKey = (ig === '★' || ig === 'S') ? 'star' : ((ig === 'A' || ig === 'B' || ig === 'C' || ig === 'D' || ig === 'E') ? ig.toLowerCase() : 'e');
+                  chipsHtml += `<span class="task-mini-grade" style="background:var(--grade-${igKey});" title="Attempt: ${Math.round(item.effPct)}% (${item.grade})">${item.grade}</span>`;
                 } else {
                   chipsHtml += `<span class="task-mini-grade is-empty" title="Unattempted slot">—</span>`;
                 }
@@ -4470,26 +4503,25 @@ import {
           dispGrade = 'F';
         }
 
-        const rowScorePassMin = (best?.pass_threshold_snapshot != null && !isNaN(Number(best.pass_threshold_snapshot))) ? Number(best.pass_threshold_snapshot) : tPassMin;
-        const scoreColor = (dispGrade === 'F' && best.is_forgiven)
-          ? (TOPSCORE_COLORS.E || '#FF0000')
-          : (typeof getGradeColorByScore === 'function' ? getGradeColorByScore(displayScore, { passThreshold: rowScorePassMin }) : '#94a3b8');
-        const scoreRgb = parseHexRgb(scoreColor);
-
-        const isStar = dispGrade === '★' || dispGrade === 'S';
-        const textColor = isStar ? TOPSCORE_COLORS.TEXT_STAR : TOPSCORE_COLORS.TEXT_DARK;
-        const tok = resolveTopLightColorToken(scoreColor, textColor);
+        const gKey = (() => {
+          const u = String(dispGrade || '').trim().toUpperCase();
+          if (u === '★' || u === 'S') return 'star';
+          if (u === 'A' || u === 'B' || u === 'C' || u === 'D' || u === 'E') return u.toLowerCase();
+          return 'e';
+        })();
+        const cssClr = `var(--grade-${gKey})`;
+        const cssRgb = `var(--grade-${gKey}-rgb)`;
 
         const remSup = best.isRem ? '<sup class="asm-rem-sup" style="color:var(--grade-c);font-size:12px;font-weight:var(--fw-strong);margin-left:1px;">R</sup>' : '';
-        const scoreHtml = `<span style="color:${tok.textClr} !important; font-weight:var(--fw-body); font-family:'Inter', sans-serif;">${displayScore.toFixed(0)}%${remSup}</span>`;
+        const scoreHtml = `<span style="color:${cssClr} !important; font-weight:var(--fw-bold, 700); font-family:'Inter', sans-serif;">${displayScore.toFixed(0)}%${remSup}</span>`;
 
         // Zero Table Glow: No box-shadow on grade-circle
-        const gradeHtml = `<span class="grade-circle grade-circle-${String(dispGrade).toLowerCase()}" style="background:${tok.badgeBg} !important; color:${tok.badgeTxt} !important; width:24px; height:20px; font-size:12px; display:inline-flex; align-items:center; justify-content:center; border-radius:50%; font-weight:var(--fw-strong); box-shadow: none !important; font-family:'Inter', sans-serif;">${dispGrade}</span>`;
+        const gradeHtml = `<span class="grade-circle grade-circle-${String(dispGrade).toLowerCase()}" style="background:${cssClr} !important; width:24px; height:20px; font-size:12px; display:inline-flex; align-items:center; justify-content:center; border-radius:50%; font-weight:var(--fw-strong); box-shadow: none !important; font-family:'Inter', sans-serif;">${dispGrade}</span>`;
 
         // Row styling without neon glow (Zero Table Glow Invariant)
         const rowClass = isEx ? 'completed-row is-exam-row' : 'completed-row';
-        const rowStyle = (isEx || tok.isLight)
-          ? `background: linear-gradient(90deg, rgba(${tok.tintRgb}, ${tok.tintAlpha}) 0%, rgba(${tok.tintRgb}, 0.02) 60%, transparent 100%) !important; border-bottom: 1px solid rgba(${tok.tintRgb}, ${tok.isLight ? '0.28' : '0.35'}) !important; border-top: none !important; box-shadow: none !important;`
+        const rowStyle = isEx
+          ? `background: linear-gradient(90deg, rgba(${cssRgb}, 0.10) 0%, rgba(${cssRgb}, 0.02) 60%, transparent 100%) !important; border-bottom: 1px solid rgba(${cssRgb}, 0.32) !important; border-top: none !important; box-shadow: none !important;`
           : `background: transparent !important; border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important; border-top: none !important; box-shadow: none !important;`;
         const numHtml = `<span style="font-weight:var(--fw-body); font-family:'Inter', sans-serif;">${num}</span>`;
 
@@ -4507,10 +4539,10 @@ import {
             <span class="completed-col-action">
               <button type="button"
                       class="completed-retry-btn"
-                      style="border: 1px solid rgba(${tok.tintRgb}, 0.6) !important; background: rgba(${tok.tintRgb}, 0.12) !important; box-shadow: none !important;"
+                      style="border: 1px solid rgba(${cssRgb}, 0.6) !important; background: rgba(${cssRgb}, 0.12) !important; box-shadow: none !important;"
                       title="Play / Retry ${escapeHtml(testTitle)}"
                       onclick="event.stopPropagation(); window.handleCompletedExamClick('${t.id}')">
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="${tok.textClr}" stroke="none">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="${cssClr}" stroke="none">
                   <polygon points="6 3 20 12 6 21 6 3"></polygon>
                 </svg>
               </button>
@@ -5199,7 +5231,7 @@ import {
               if (examCtaEl) examCtaEl.classList.remove('hidden');
               if (btnEnterExam) {
                 btnEnterExam.onclick = () => {
-                  window.location.href = `test.html?test_id=${sessionData.target_test_id}`;
+                  window.location.href = withInstParam(`test.html?test_id=${sessionData.target_test_id}`);
                 };
               }
             } else {
@@ -5287,7 +5319,7 @@ import {
             finesBadge.textContent = 'Rp ' + (debt >= 1000 ? (Math.round(debt / 1000) + 'k') : debt);
             finesBadge.style.display = 'inline-flex';
             finesBadge.style.background = 'rgba(255,0,0,0.25)';
-            finesBadge.style.color = '#ff0000';
+            finesBadge.style.color = 'var(--grade-e)';
             finesBadge.style.borderColor = 'rgba(255,0,0,0.4)';
           } else {
             finesBadge.textContent = '0';
@@ -5423,7 +5455,7 @@ import {
       // If EXAM Session, trigger auto-redirect
       if (_currentActiveSessionForStudent.session_type === 'EXAM' && _currentActiveSessionForStudent.target_test_id) {
         setTimeout(() => {
-          window.location.href = `test.html?test_id=${_currentActiveSessionForStudent.target_test_id}`;
+          window.location.href = withInstParam(`test.html?test_id=${_currentActiveSessionForStudent.target_test_id}`);
         }, 1500);
       }
     }
@@ -6001,7 +6033,9 @@ import {
             'E': 'var(--grade-ink-e, #ff0000)',
             'F': 'var(--grade-ink-e, #ff0000)',
           };
-          const theme = hasExam ? (GRADE_PALETTE[gradeKey] || GRADE_PALETTE.E) : { color: 'var(--grade-ink-neutral, #94a3b8)', rgb: '148, 163, 184' };
+          const theme = hasExam
+            ? (typeof getGradeTheme === 'function' ? getGradeTheme(gradeKey) : (GRADE_PALETTE[gradeKey] || GRADE_PALETTE.E))
+            : { color: 'var(--grade-ink-neutral, #94a3b8)', rgb: '148, 163, 184' };
           const nickGradeClr = hasExam ? (gradeCssVarMap[gradeKey] || theme.color) : 'var(--grade-ink-neutral, #94a3b8)';
           const gradeSymbol = hasExam ? getGradeSymbol(st.grade) : '—';
 
@@ -6134,7 +6168,7 @@ import {
           const day = parseInt(parts[2], 10);
           const yr = parts[0];
           const mName = months[mIdx] || '';
-          formattedDob = `${day} ${mName} ${yr}`;
+          formattedDob = `${String(day).padStart(2, '0')} ${mName} ${yr}`;
         }
         if (heroDobEl) heroDobEl.textContent = formattedDob;
         if (heroAgeEl) heroAgeEl.textContent = age !== null ? `${age} Years Old` : '—';
@@ -6201,18 +6235,20 @@ import {
         if (classAttempts.length > 0) {
           const avgScore = classAttempts.reduce((sum, a) => sum + Number(a.percentage || 0), 0) / classAttempts.length;
           gradeSymbol = typeof calculateGrade === 'function' ? calculateGrade(avgScore) : 'A';
-          const pal = (typeof GRADE_PALETTE !== 'undefined' && GRADE_PALETTE[gradeSymbol])
-            ? GRADE_PALETTE[gradeSymbol]
-            : { color: '#00c000', predicate: 'Very Good' };
-          gradeColor = pal.color || '#00c000';
+          const pal = (typeof getGradeTheme === 'function' ? getGradeTheme(gradeSymbol) : null)
+            || ((typeof GRADE_PALETTE !== 'undefined' && GRADE_PALETTE[gradeSymbol])
+              ? GRADE_PALETTE[gradeSymbol]
+              : { color: TOPSCORE_COLORS.A, predicate: 'Very Good' });
+          gradeColor = pal.color || TOPSCORE_COLORS.A;
           // User requirement: Display ONLY grade description (predicate/label), symbol omitted
           gradeText = pal.predicate || pal.label || gradeSymbol;
         } else if (c.overall_grade) {
           gradeSymbol = c.overall_grade;
-          const pal = (typeof GRADE_PALETTE !== 'undefined' && GRADE_PALETTE[gradeSymbol])
-            ? GRADE_PALETTE[gradeSymbol]
-            : { color: '#00c000', predicate: 'Very Good' };
-          gradeColor = pal.color || '#00c000';
+          const pal = (typeof getGradeTheme === 'function' ? getGradeTheme(gradeSymbol) : null)
+            || ((typeof GRADE_PALETTE !== 'undefined' && GRADE_PALETTE[gradeSymbol])
+              ? GRADE_PALETTE[gradeSymbol]
+              : { color: TOPSCORE_COLORS.A, predicate: 'Very Good' });
+          gradeColor = pal.color || TOPSCORE_COLORS.A;
           // User requirement: Display ONLY grade description (predicate/label), symbol omitted
           gradeText = pal.predicate || pal.label || gradeSymbol;
         } else if (c._statusText && c._statusText !== 'In Progress') {
@@ -6252,12 +6288,22 @@ import {
       const fCity = (typeof formatCityDistrict === 'function' ? formatCityDistrict(city) : city) || '';
       const fProv = (typeof formatProvinceName === 'function' ? formatProvinceName(prov) : prov) || '';
 
-      const adrParts = [fVill, fDist, fCity, fProv].map(s => (s || '').trim()).filter(s => s && s !== '—');
-      const fullAdrStr = adrParts.length > 0 ? adrParts.join(', ') : '—';
+      const line1 = [fVill, fDist, fCity].map(s => (s || '').trim()).filter(s => s && s !== '—').join(', ');
+      const postal = (typeof session !== 'undefined' && session?.postal_code) ? String(session.postal_code).trim() : '';
+      const provClean = (fProv || '').trim();
+      const line2 = [provClean && provClean !== '—' ? provClean : '', postal].filter(Boolean).join(' ');
+      const fullAdrStr = [line1, line2].filter(Boolean).join(', ') || '—';
       const heroAdrEl = document.getElementById('prof-hero-adr');
       if (heroAdrEl) {
-        heroAdrEl.textContent = fullAdrStr;
+        if (line1 && line2) {
+          heroAdrEl.innerHTML = `${escapeHtml(line1)}<br>${escapeHtml(line2)}`;
+        } else {
+          heroAdrEl.textContent = line1 || line2 || '—';
+        }
         heroAdrEl.title = fullAdrStr;
+        requestAnimationFrame(() => {
+          if (typeof syncPhotoHeightWithBio === 'function') syncPhotoHeightWithBio();
+        });
       }
 
       // Update Pure Info Table display (Village -> District -> Regency -> Province)
@@ -6345,7 +6391,11 @@ import {
       const batchEl = document.getElementById('prof-student-batch');
       if (batchEl) batchEl.textContent = batchLabel;
 
-      // Synchronize Gender & Title in CV
+      // Synchronize Gender, Religion & Title in CV
+      const heroRelEl = document.getElementById('prof-hero-rel');
+      if (heroRelEl) {
+        heroRelEl.textContent = session.religion ? String(session.religion) : '—';
+      }
       const heroGenderEl = document.getElementById('prof-hero-gender');
       if (heroGenderEl) {
         heroGenderEl.textContent = currentGender === 'female' ? 'Female' : 'Male';
@@ -6927,6 +6977,31 @@ import {
     document.getElementById('btn-student-theme-toggle')?.addEventListener('click', () => {
       const inst = String(session?.institution_name || '').trim().toUpperCase();
       toggleInstitutionTheme('student', inst === 'TOP' || inst === 'CEC' ? inst : null);
+      const activeTier = document.body.dataset.tier || 'NEW';
+      const resolvedTheme = getGradeTheme(activeTier, false, inst === 'TOP' || inst === 'CEC' ? inst : null);
+      const resolvedColor = resolvedTheme.color || '#38bdf8';
+      const resolvedRgb = parseHexRgb(resolvedColor);
+      document.documentElement.style.setProperty('--tier-color', resolvedColor);
+      document.documentElement.style.setProperty('--tier-rgb', resolvedRgb);
+      document.body.style.setProperty('--tier-color', resolvedColor);
+      document.body.style.setProperty('--tier-rgb', resolvedRgb);
+      window._tierColor = resolvedColor;
+      window._tierRgb = resolvedRgb;
+      const gradeCardEl = document.getElementById('dashboard-grade-legend') || document.querySelector('.grade-card');
+      if (gradeCardEl) {
+        gradeCardEl.style.setProperty('--tier-color', resolvedColor, 'important');
+        gradeCardEl.style.setProperty('--tier-rgb', resolvedRgb, 'important');
+      }
+      const welcomeBannerEl = document.getElementById('welcome-banner-section');
+      if (welcomeBannerEl) {
+        welcomeBannerEl.style.setProperty('--tier-color', resolvedColor, 'important');
+        welcomeBannerEl.style.setProperty('--tier-rgb', resolvedRgb, 'important');
+      }
+      const lbEl = document.getElementById('batch-leaderboard-container');
+      if (lbEl) {
+        lbEl.style.setProperty('--tier-color', resolvedColor, 'important');
+        lbEl.style.setProperty('--tier-rgb', resolvedRgb, 'important');
+      }
     });
 
     // Logout

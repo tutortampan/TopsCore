@@ -431,7 +431,7 @@ import {
 } from '../api.js?v=20261125_v688';
 import { setAdminSession, getAdminSession, clearAdminSession, isTutorRole } from '../session.js?v=20261106_v160';
 import { getSupabase } from '../supabase.js?v=20261106_v160';
-import { renderStudents as _renderStudentsModule } from './student-management.js?v=20261215_v715';
+import { renderStudents as _renderStudentsModule } from './student-management.js?v=20261221_v716';
 import { openTestBuilder } from './test-builder.js?v=20261106_v160';
 import { renderResults } from './class.js?v=20261116_v572';
 import { renderClassTestSessions } from './tests-access.js?v=20261203_v713';
@@ -448,8 +448,8 @@ import { renderClassMeetingsAttendance } from './class-attendance.js?v=20261123_
 import { openCrudModal, openBulkEditTestsModal } from './crud-modals.js?v=20261115_v528';
 import { renderCurriculum } from './curriculum-management.js?v=20261201_v161';
 import { renderClassesHub } from './classes-hub.js?v=20261127_v693';
-import { renderDashboard } from './admin-deck.js?v=20261201_v657';
-import { openStudentFullEdit } from './student-management.js?v=20261215_v715';
+import { renderDashboard } from './admin-deck.js?v=20261221_v716';
+import { openStudentFullEdit } from './student-management.js?v=20261221_v716';
 import { renderStudentsRegistration } from './student-registration.js?v=20261127_v701';
 import { renderAcademicGradebook } from './academic-gradebook.js?v=20261201_v679';
 
@@ -717,6 +717,9 @@ if (typeof window !== 'undefined') {
 
     // --- Auth ---
     const session = getAdminSession();
+    var _tenantRouteMemory = { CEC: null, TOP: null };
+    var CEC_ONLY_SECTIONS = new Set(['alumni', 'english-area']);
+
     if (session) showConsole();
 
     document.getElementById('admin-login-btn')?.addEventListener('click', async () => {
@@ -817,9 +820,10 @@ if (typeof window !== 'undefined') {
     }
 
     function getActiveTenant() {
+      const saved = (sessionStorage.getItem('topscore_active_tenant') || '').toUpperCase();
+      if (saved === 'CEC' || saved === 'TOP') return saved;
       const entryInst = getAdminEntryInstitution();
-      if (entryInst === 'CEC') return 'CEC';
-      return sessionStorage.getItem('topscore_active_tenant') || (entryInst === 'TOP' ? 'TOP' : 'ALL');
+      return entryInst === 'TOP' ? 'TOP' : 'CEC';
     }
     window.getActiveTenant = getActiveTenant;
 
@@ -839,74 +843,240 @@ if (typeof window !== 'undefined') {
     }
     window.isClassInTenant = isClassInTenant;
 
-    function applyTenantFilter(tenant, userInitiated = false) {
-      sessionStorage.setItem('topscore_active_tenant', tenant);
+    // (_tenantRouteMemory and CEC_ONLY_SECTIONS declared above before showConsole)
 
-      // 1. Update body tenant class
-      document.body.classList.remove('tenant-all', 'tenant-cec', 'tenant-top');
-      if (tenant === 'CEC') {
-        document.body.classList.add('tenant-cec');
-        applyInstitutionTheme('CEC');
-      } else if (tenant === 'TOP') {
-        document.body.classList.add('tenant-top');
-        applyInstitutionTheme('TOP');
-      } else {
-        document.body.classList.add('tenant-all');
-        document.documentElement.removeAttribute('data-institution');
-        document.body.removeAttribute('data-institution');
+    function getNormalizedTheme() {
+      let t = null;
+      try { t = localStorage.getItem('topscore_theme'); } catch (_) {}
+      if (t === 'navy' || t === 'black') t = 'dark';
+      return t === 'light' ? 'light' : 'dark';
+    }
+
+    function runInstantThemeFrame(fn) {
+      const root = document.documentElement;
+      root.classList.add('theme-switching');
+      try {
+        fn();
+      } finally {
+        if (typeof requestAnimationFrame === 'function') {
+          requestAnimationFrame(() => root.classList.remove('theme-switching'));
+        } else {
+          root.classList.remove('theme-switching');
+        }
       }
+    }
+
+    function getTenantStorageKey(tenant) {
+      return `topscore_tenant_route_state_${tenant === 'TOP' ? 'TOP' : 'CEC'}`;
+    }
+
+    function captureTenantRouteState(tenant) {
+      const t = String(tenant || '').toUpperCase() === 'TOP' ? 'TOP' : 'CEC';
+      if (!_currentSection) return null;
+      const area = document.getElementById('admin-content-area');
+      const state = {
+        section: _currentSection,
+        rawSection: window._activeSectionAlias || _currentSection,
+        hash: window.location.hash ? window.location.hash.substring(1) : (window._activeSectionAlias || _currentSection),
+        programId: window._filterProgramId || null,
+        programName: window._selectedProgramName || null,
+        batchId: window._filterBatchId || null,
+        batchName: window._filterBatchName || null,
+        sidebarLabel: window._selectedSidebarLabel || null,
+        studentStatus: window._filterBatchStatus || 'active',
+        classId: window._selectedClassId || null,
+        className: window._selectedClassName || null,
+        classHubTab: window._classHubActiveTab || 'attendance',
+        curriculumTab: window._curriculumActiveTab || 'CLASSES',
+        settingTab: window._activeSettingTab || 'site',
+        vaultTab: window._activeVaultTab || 'theme_manager',
+        testClassId: window._activeTestClassId || 'all',
+        scrollTop: area ? area.scrollTop : 0,
+        savedAt: Date.now()
+      };
+      _tenantRouteMemory[t] = state;
+      try {
+        const serialized = JSON.stringify(state);
+        sessionStorage.setItem(getTenantStorageKey(t), serialized);
+        localStorage.setItem(getTenantStorageKey(t), serialized);
+      } catch (_) {}
+      return state;
+    }
+    window.captureTenantRouteState = captureTenantRouteState;
+
+    function getTenantRouteState(tenant) {
+      const t = String(tenant || '').toUpperCase() === 'TOP' ? 'TOP' : 'CEC';
+      if (_tenantRouteMemory[t]) return _tenantRouteMemory[t];
+      try {
+        const raw = sessionStorage.getItem(getTenantStorageKey(t)) || localStorage.getItem(getTenantStorageKey(t));
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object' && parsed.section) {
+            _tenantRouteMemory[t] = parsed;
+            return parsed;
+          }
+        }
+      } catch (_) {}
+      return null;
+    }
+
+    function isSectionAllowedForTenant(section, tenant) {
+      const sec = String(section || '').toLowerCase();
+      if (!sec) return false;
+      if (tenant === 'TOP' && CEC_ONLY_SECTIONS.has(sec)) return false;
+      return Boolean(
+        sectionTitles[sec]
+        || ['students', 'class-hub', 'settings', 'vocab_vault', 'classes-hub', 'classes',
+            'institutions', 'modules', 'organization', 'board', 'curriculum',
+            'system-glossary', 'glossary', 'dashboard', 'alumni', 'english-area',
+            'student-registration', 'tests', 'interface-settings'].includes(sec)
+      );
+    }
+
+    function resolveTenantTargetRoute(targetTenant, fromState) {
+      const t = targetTenant === 'TOP' ? 'TOP' : 'CEC';
+      const saved = getTenantRouteState(t);
+      if (saved && isSectionAllowedForTenant(saved.section, t)) {
+        return { mode: 'restore', state: saved, section: saved.section, rawSection: saved.rawSection || saved.section };
+      }
+      const fromSec = fromState?.section || _currentSection || 'dashboard';
+      if (t === 'TOP' && CEC_ONLY_SECTIONS.has(fromSec)) {
+        return { mode: 'nearest', section: 'students', rawSection: 'students', state: null };
+      }
+      if (fromSec === 'students' || fromSec === 'class-hub') {
+        return { mode: 'nearest', section: fromSec, rawSection: fromSec, state: null };
+      }
+      const fallbackSec = isSectionAllowedForTenant(fromSec, t) ? fromSec : 'dashboard';
+      return { mode: 'nearest', section: fallbackSec, rawSection: fallbackSec, state: null };
+    }
+
+    function applyTenantRouteContext(targetTenant, resolved) {
+      if (!resolved) return;
+      if (resolved.mode === 'restore' && resolved.state) {
+        const s = resolved.state;
+        window._filterProgramId = s.programId || null;
+        window._selectedProgramName = s.programName || null;
+        window._filterBatchId = s.batchId || null;
+        window._filterBatchName = s.batchName || null;
+        window._selectedSidebarLabel = s.sidebarLabel || null;
+        window._filterBatchStatus = s.studentStatus || 'active';
+        window._selectedClassId = s.classId || null;
+        window._selectedClassName = s.className || null;
+        window._classHubActiveTab = s.classHubTab || 'attendance';
+        window._curriculumActiveTab = s.curriculumTab || 'CLASSES';
+        window._activeSettingTab = s.settingTab || 'site';
+        window._activeVaultTab = s.vaultTab || 'theme_manager';
+        window._activeTestClassId = s.testClassId || 'all';
+        try {
+          if (s.programId) localStorage.setItem('topscore_selected_program_id', s.programId);
+          else localStorage.removeItem('topscore_selected_program_id');
+          if (s.programName) localStorage.setItem('topscore_selected_program_name', s.programName);
+          else localStorage.removeItem('topscore_selected_program_name');
+          if (s.batchId) localStorage.setItem('topscore_selected_batch_id', s.batchId);
+          else localStorage.removeItem('topscore_selected_batch_id');
+          if (s.classId) localStorage.setItem('topscore_selected_class_id', s.classId);
+          else localStorage.removeItem('topscore_selected_class_id');
+          if (s.className) localStorage.setItem('topscore_selected_class_name', s.className);
+          else localStorage.removeItem('topscore_selected_class_name');
+          localStorage.setItem('topscore_admin_class_hub_tab', window._classHubActiveTab);
+          localStorage.setItem('topscore_student_status_tab', window._filterBatchStatus);
+        } catch (_) {}
+      } else {
+        // Nearest equivalent: clear tenant-specific entity IDs so sidebar auto-selects targetTenant's first item
+        window._filterProgramId = null;
+        window._selectedProgramName = null;
+        window._filterBatchId = null;
+        window._filterBatchName = null;
+        window._selectedSidebarLabel = null;
+        window._selectedClassId = null;
+        window._selectedClassName = null;
+        try {
+          localStorage.removeItem('topscore_selected_program_id');
+          localStorage.removeItem('topscore_selected_program_name');
+          localStorage.removeItem('topscore_selected_batch_id');
+          localStorage.removeItem('topscore_selected_class_id');
+          localStorage.removeItem('topscore_selected_class_name');
+        } catch (_) {}
+      }
+    }
+
+    function applyTenantFilter(tenant, userInitiated = false) {
+      const prevTenant = getActiveTenant();
+      const normalized = String(tenant || '').toUpperCase() === 'TOP' ? 'TOP' : 'CEC';
+      if (userInitiated && prevTenant === normalized) {
+        return;
+      }
+      let fromState = null;
+
+      if (userInitiated && prevTenant !== normalized) {
+        fromState = captureTenantRouteState(prevTenant);
+        if (typeof window.closeRecordDrawer === 'function') window.closeRecordDrawer();
+      }
+
+      sessionStorage.setItem('topscore_active_tenant', normalized);
+      const activeTheme = getNormalizedTheme();
+
+      // 1. Update body tenant class & unified institutional theme in a single instant frame
+      runInstantThemeFrame(() => {
+        document.body.classList.remove('tenant-all', 'tenant-cec', 'tenant-top');
+        document.body.classList.add(normalized === 'TOP' ? 'tenant-top' : 'tenant-cec');
+        document.documentElement.setAttribute('data-institution', normalized);
+        document.body.setAttribute('data-institution', normalized);
+        document.documentElement.setAttribute('data-theme', activeTheme);
+        document.body.setAttribute('data-theme', activeTheme);
+        if (typeof applyInstitutionTheme === 'function') {
+          applyInstitutionTheme(normalized, activeTheme, 'admin');
+        }
+      });
 
       // 2. Update role chip in top header corner
       const topRoleLabel = document.getElementById('sidebar-user-role-label');
       if (topRoleLabel) {
         const span = topRoleLabel.querySelector('.corner-main-label') || topRoleLabel;
-        if (tenant === 'CEC') span.textContent = 'CEC ADMIN';
-        else if (tenant === 'TOP') span.textContent = 'TOP ADMIN';
-        else span.textContent = 'SUPER ADMIN';
+        span.textContent = normalized === 'TOP' ? 'TOP ADMIN' : 'CEC ADMIN';
       }
 
       // 3. Update buttons active state
       const buttons = document.querySelectorAll('.btn-tenant-toggle');
-      buttons.forEach(btn => btn.classList.toggle('active', btn.dataset.tenant === tenant));
+      buttons.forEach(btn => btn.classList.toggle('active', btn.dataset.tenant === normalized));
 
-      // 4. Re-render/filter sidebar domains B & C
+      // 4. Resolve target route for the destination tenant BEFORE re-rendering sidebar
+      let resolved = null;
+      if (userInitiated) {
+        resolved = resolveTenantTargetRoute(normalized, fromState);
+        applyTenantRouteContext(normalized, resolved);
+      }
+
+      // 5. Re-render/filter sidebar domains B & C synchronously from memory/cache
       if (window.loadSidebarPrograms) window.loadSidebarPrograms();
       if (window.loadSidebarClasses) window.loadSidebarClasses();
 
-      // 5. Section restriction / Auto-redirection
-      // Domain A, B, and C are accessible in CEC/TOP modes (data filtered by tenant); Domain D remains hidden
-      const forbiddenForRegular = ['modules', 'interface-settings', 'system-glossary', 'settings', 'vocab_vault', 'audit', 'health', 'recycle', 'recalibrator'];
-      const curSec = window._currentSection || window._activeSectionAlias || 'dashboard';
-
-      if (tenant !== 'ALL' && forbiddenForRegular.includes(curSec)) {
-        if (typeof window.loadSection === 'function') {
-          window.loadSection('dashboard', true);
-        }
-      } else if (userInitiated && typeof window.loadSection === 'function') {
-        window.loadSection(curSec, true);
+      // 6. Render destination section (last visited or nearest equivalent)
+      if (userInitiated && typeof window.loadSection === 'function') {
+        const targetSec = resolved?.section || window._currentSection || window._activeSectionAlias || 'dashboard';
+        window._isTenantSwitchRender = true;
+        Promise.resolve(window.loadSection(targetSec, false)).finally(() => {
+          window._isTenantSwitchRender = false;
+          if (resolved?.mode === 'restore' && resolved?.state?.scrollTop) {
+            const area = document.getElementById('admin-content-area');
+            if (area) area.scrollTop = resolved.state.scrollTop;
+          }
+        });
       }
     }
 
     function setupTenantSwitcher() {
       const buttons = document.querySelectorAll('.btn-tenant-toggle');
       if (!buttons.length) return;
-      const entryInst = getAdminEntryInstitution();
-      if (entryInst === 'CEC') {
-        buttons.forEach(b => {
-          const t = (b.dataset.tenant || '').toUpperCase();
-          if (t !== 'CEC') b.style.setProperty('display', 'none', 'important');
-        });
-      }
       const currentTenant = getActiveTenant();
       applyTenantFilter(currentTenant, false);
 
       buttons.forEach(b => {
         b.onclick = () => {
-          const tenant = b.dataset.tenant || 'ALL';
+          const tenant = String(b.dataset.tenant || 'CEC').toUpperCase() === 'TOP' ? 'TOP' : 'CEC';
           applyTenantFilter(tenant, true);
           if (typeof showToast === 'function') {
-            const label = tenant === 'ALL' ? 'SUPER ADMIN (ALL INSTITUTIONS)' : `${tenant} REGULAR ADMIN`;
-            showToast(`Mode switched: ${label}`, 'info');
+            showToast(`Institution switched: ${tenant}`, 'info');
           }
         };
       });
@@ -981,17 +1151,29 @@ if (typeof window !== 'undefined') {
       const buttons = document.querySelectorAll('.btn-theme-toggle');
       const dayNightBtn = document.getElementById('btn-theme-daynight');
       if (!buttons.length && !dayNightBtn) return;
-      let currentTheme = localStorage.getItem('topscore_theme') || 'navy';
-      if (!['light', 'navy'].includes(currentTheme)) currentTheme = 'navy';
+      let currentTheme = getNormalizedTheme();
 
       function apply(theme) {
-        if (!['light', 'navy'].includes(theme)) theme = 'navy';
-        document.documentElement.setAttribute('data-theme', theme);
-        document.body.setAttribute('data-theme', theme);
-        localStorage.setItem('topscore_theme', theme);
+        if (theme === 'navy' || theme === 'black') theme = 'dark';
+        if (!['light', 'dark'].includes(theme)) theme = 'dark';
+        const inst = typeof getActiveTenant === 'function' ? getActiveTenant() : 'CEC';
+        runInstantThemeFrame(() => {
+          document.documentElement.setAttribute('data-institution', inst);
+          document.body.setAttribute('data-institution', inst);
+          document.documentElement.setAttribute('data-theme', theme);
+          document.body.setAttribute('data-theme', theme);
+          try {
+            localStorage.setItem(`topscore_admin_theme_${inst}`, theme);
+            localStorage.setItem('topscore_theme', theme);
+          } catch (_) {}
+          if (typeof applyInstitutionTheme === 'function') {
+            applyInstitutionTheme(inst, theme, 'admin');
+          }
+        });
 
         buttons.forEach(btn => {
-          if (btn.dataset.theme === theme) {
+          const btnTheme = (btn.dataset.theme === 'navy' || btn.dataset.theme === 'black') ? 'dark' : btn.dataset.theme;
+          if (btnTheme === theme) {
             btn.classList.add('active');
           } else {
             btn.classList.remove('active');
@@ -1006,10 +1188,11 @@ if (typeof window !== 'undefined') {
 
       buttons.forEach(b => {
         b.onclick = () => {
-          const targetTheme = b.dataset.theme || 'navy';
+          const rawTarget = b.dataset.theme || 'dark';
+          const targetTheme = (rawTarget === 'navy' || rawTarget === 'black') ? 'dark' : rawTarget;
           apply(targetTheme);
           if (typeof showToast === 'function') {
-            const labels = { light: 'Light Theme', navy: 'Dark Theme' };
+            const labels = { light: 'Light Theme', dark: 'Dark Theme' };
             showToast(`Theme switched: ${labels[targetTheme] || targetTheme}`, 'info');
           }
         };
@@ -1017,11 +1200,11 @@ if (typeof window !== 'undefined') {
 
       if (dayNightBtn) {
         dayNightBtn.onclick = () => {
-          const cur = document.documentElement.getAttribute('data-theme') || 'navy';
-          const targetTheme = cur === 'light' ? 'navy' : 'light';
+          const cur = document.documentElement.getAttribute('data-theme') || 'dark';
+          const targetTheme = cur === 'light' ? 'dark' : 'light';
           apply(targetTheme);
           if (typeof showToast === 'function') {
-            const labels = { light: 'Light Theme', navy: 'Dark Theme' };
+            const labels = { light: 'Light Theme', dark: 'Dark Theme' };
             showToast(`Theme switched: ${labels[targetTheme] || targetTheme}`, 'info');
           }
         };
@@ -1087,7 +1270,8 @@ if (typeof window !== 'undefined') {
       const savedParsed = parseHashRoute(savedSec);
       const savedTargetSec = aliasSectionMap[savedParsed.section] || savedParsed.section;
 
-      const isValidSection = (sec) => !!(sec && (sectionTitles[sec] || sec === 'students' || sec === 'class-hub' || sec === 'settings' || sec === 'vocab_vault' || sec === 'classes-hub' || sec === 'classes' || sec === 'institutions' || sec === 'modules' || sec === 'organization' || sec === 'board' || sec === 'curriculum' || sec === 'system-glossary' || sec === 'glossary'));
+      const activeBootTenant = getActiveTenant();
+      const isValidSection = (sec) => Boolean(sec && isSectionAllowedForTenant(sec, activeBootTenant));
 
       if (isValidSection(targetSec)) {
         applySubRouteState(targetSec, parsed.subTab, parsed.params, parsed.section);
@@ -1095,6 +1279,8 @@ if (typeof window !== 'undefined') {
       } else if (isValidSection(savedTargetSec)) {
         applySubRouteState(savedTargetSec, savedParsed.subTab, savedParsed.params, savedParsed.section);
         loadSection(savedTargetSec, false);
+      } else if (activeBootTenant === 'TOP' && CEC_ONLY_SECTIONS.has(targetSec || savedTargetSec)) {
+        loadSection('students', true);
       } else {
         loadSection('tests', true);
       }
@@ -1112,6 +1298,9 @@ if (typeof window !== 'undefined') {
         return;
       }
       let targetSec = aliasSectionMap[parsed.section] || parsed.section;
+      if (getActiveTenant() === 'TOP' && CEC_ONLY_SECTIONS.has(targetSec)) {
+        targetSec = 'students';
+      }
       if (isTutorRole() && !['class-hub', 'test-access'].includes(targetSec)) {
         showToast('Restricted: Tutor access is limited to Class Hub (Test Sessions & Grades).', 'warning');
         targetSec = 'class-hub';
@@ -1332,17 +1521,28 @@ if (typeof window !== 'undefined') {
         }
       };
 
-      // 1. If DOM already has items from HTML pre-render, just bind clicks immediately
-      if (container.firstElementChild) {
-        bindEvents();
+      // 1. Always hydrate immediately & synchronously from memory or localStorage (critical for instant tenant switch)
+      let hydratedFromCache = false;
+      if (Array.isArray(window._cachedSidebarProgramsItems) && window._cachedSidebarProgramsItems.length > 0) {
+        renderItems(window._cachedSidebarProgramsItems);
+        hydratedFromCache = true;
       } else {
-        // Hydrate from localStorage cache
         try {
           const cached = JSON.parse(localStorage.getItem('topscore_cached_sidebar_programs') || '[]');
           if (Array.isArray(cached) && cached.length > 0) {
+            window._cachedSidebarProgramsItems = cached;
             renderItems(cached);
+            hydratedFromCache = true;
           }
         } catch(e) {}
+      }
+      if (!hydratedFromCache && container.firstElementChild) {
+        bindEvents();
+      }
+
+      // Skip redundant background re-fetch if already fetched within last 60s
+      if (hydratedFromCache && window._cachedSidebarProgramsFetchedAt && (Date.now() - window._cachedSidebarProgramsFetchedAt < 60000)) {
+        return;
       }
 
       // 2. Fetch fresh programs and batches from server (stale-while-revalidate)
@@ -1397,6 +1597,8 @@ if (typeof window !== 'undefined') {
         items.sort((a, b) => (a.label || a.name || '').localeCompare(b.label || b.name || '', undefined, { numeric: true, sensitivity: 'base' }));
 
         if (items.length > 0) {
+          window._cachedSidebarProgramsItems = items;
+          window._cachedSidebarProgramsFetchedAt = Date.now();
           try {
             localStorage.setItem('topscore_cached_sidebar_programs', JSON.stringify(items));
           } catch(err) {}
@@ -1510,17 +1712,28 @@ if (typeof window !== 'undefined') {
         }
       };
 
-      // 1. If DOM already has items from HTML pre-render, just bind clicks immediately
-      if (container.firstElementChild) {
-        bindEvents();
+      // 1. Always hydrate immediately & synchronously from memory or localStorage (critical for instant tenant switch)
+      let hydratedFromCache = false;
+      if (Array.isArray(window._cachedSidebarClassesItems) && window._cachedSidebarClassesItems.length > 0) {
+        renderClasses(window._cachedSidebarClassesItems);
+        hydratedFromCache = true;
       } else {
-        // Hydrate from localStorage cache
         try {
           const cached = JSON.parse(localStorage.getItem('topscore_cached_sidebar_classes') || '[]');
           if (Array.isArray(cached) && cached.length > 0) {
-            renderClasses(cached.filter(c => c.is_active !== false));
+            window._cachedSidebarClassesItems = cached.filter(c => c.is_active !== false);
+            renderClasses(window._cachedSidebarClassesItems);
+            hydratedFromCache = true;
           }
         } catch(e) {}
+      }
+      if (!hydratedFromCache && container.firstElementChild) {
+        bindEvents();
+      }
+
+      // Skip redundant background re-fetch if already fetched within last 60s
+      if (hydratedFromCache && window._cachedSidebarClassesFetchedAt && (Date.now() - window._cachedSidebarClassesFetchedAt < 60000)) {
+        return;
       }
 
       // 2. Fetch fresh classes from server (cached via MASTER_TABLES_TTL; cleared via clearAdminCache)
@@ -1529,6 +1742,8 @@ if (typeof window !== 'undefined') {
         if (classes && classes.length > 0) {
           const activeClasses = classes.filter(c => c.is_active !== false);
           activeClasses.sort((a, b) => (a.name || '').localeCompare(b.name || '', undefined, { numeric: true, sensitivity: 'base' }));
+          window._cachedSidebarClassesItems = activeClasses;
+          window._cachedSidebarClassesFetchedAt = Date.now();
           try {
             localStorage.setItem('topscore_cached_sidebar_classes', JSON.stringify(activeClasses));
           } catch(err) {}
@@ -1763,11 +1978,37 @@ if (typeof window !== 'undefined') {
       window.renderClassHub = renderClassHub;
       window._classHubCache = window._classHubCache || {};
 
+      const currentTenantPre = getActiveTenant();
       if (!window._selectedClassId) {
         try {
           window._selectedClassId = localStorage.getItem('topscore_selected_class_id');
           window._selectedClassName = localStorage.getItem('topscore_selected_class_name') || 'Vocabulary';
         } catch(e) {}
+      }
+
+      // Guard: ensure selected class belongs to currentTenant BEFORE checking _classHubCache
+      if (window._selectedClassId && currentTenantPre !== 'ALL') {
+        let cachedClsList = Array.isArray(window._cachedSidebarClassesItems) ? window._cachedSidebarClassesItems : null;
+        if (!cachedClsList) {
+          try { cachedClsList = JSON.parse(localStorage.getItem('topscore_cached_sidebar_classes') || '[]'); } catch (_) { cachedClsList = []; }
+        }
+        if (Array.isArray(cachedClsList) && cachedClsList.length > 0) {
+          const curClsObj = cachedClsList.find(c => c.id === window._selectedClassId);
+          if (curClsObj && !isClassInTenant(curClsObj.name, currentTenantPre)) {
+            const tenantFirst = cachedClsList.find(c => c.is_active !== false && isClassInTenant(c.name, currentTenantPre));
+            window._selectedClassId = tenantFirst ? tenantFirst.id : null;
+            window._selectedClassName = tenantFirst ? tenantFirst.name : '';
+            try {
+              if (window._selectedClassId) {
+                localStorage.setItem('topscore_selected_class_id', window._selectedClassId);
+                localStorage.setItem('topscore_selected_class_name', window._selectedClassName);
+              } else {
+                localStorage.removeItem('topscore_selected_class_id');
+                localStorage.removeItem('topscore_selected_class_name');
+              }
+            } catch (_) {}
+          }
+        }
       }
 
       let classId = window._selectedClassId;
@@ -1780,8 +2021,8 @@ if (typeof window !== 'undefined') {
         }
 
         // Fast in-memory snapshot: reuse already-loaded Class Hub data when switching tabs (0ms, zero re-fetch/clone)
-        const cached = classId ? window._classHubCache[classId] : null;
-        const isFresh = Boolean(cached && cached.snapshot && !window._forceClassHubRefresh && (Date.now() - cached.timestamp < 120000));
+        let cached = classId ? window._classHubCache[classId] : null;
+        let isFresh = Boolean(cached && cached.snapshot && !window._forceClassHubRefresh && (Date.now() - cached.timestamp < 120000));
         if (!isFresh && (!area.querySelector('#class-attendance-grid') || area.dataset.currentClassId !== classId)) {
           area.innerHTML = getLoadingStateHtml(`Loading Class Hub for ${className}...`);
         }
@@ -1826,8 +2067,12 @@ if (typeof window !== 'undefined') {
         }
 
         const currentTenant = getActiveTenant();
+        // Always source classes from the shared cross-tenant cache so switching tenants never sees a single-tenant-filtered snapshot
+        const rawAllClasses = await adminFetchAll('classes', 'id, name, code, program_id, level_id, is_active').catch(() => allClasses || []);
         if (currentTenant !== 'ALL') {
-          allClasses = (allClasses || []).filter(c => isClassInTenant(c.name, currentTenant));
+          allClasses = (rawAllClasses || []).filter(c => isClassInTenant(c.name, currentTenant));
+        } else {
+          allClasses = rawAllClasses || [];
         }
 
         // Filter Panel C Class Hub strictly to CBT / System classes
@@ -1888,10 +2133,19 @@ if (typeof window !== 'undefined') {
         const isWordsOnlyVocab = isVocab && (classLevelNum === 2 || classLevelNum === 0);
         const isLevel2Vocab = isWordsOnlyVocab;
 
-        // If selected class changed from initialClassId, fetch its scoped tests before fetching attempts
-        if (!isFresh && initialClassId && classId && classId !== initialClassId) {
-          const switchedTests = await adminFetchAll('tests', 'id, title, category, test_type, test_subtype, shell_code, class_id, level_id, display_order, status, minimum_required_score, prerequisite_test_id, question_order, answer_type, payload, deleted_at, created_at', { class_id: classId }).catch(() => []);
-          allTests = [...(allTests || []).filter(a => a.class_id !== classId), ...(switchedTests || [])];
+        // If selected class changed from initialClassId, NEVER reuse initialClassId's cached tests/attempts!
+        if (classId && classId !== initialClassId) {
+          const newCached = window._classHubCache[classId];
+          const newIsFresh = Boolean(newCached && newCached.snapshot && !window._forceClassHubRefresh && (Date.now() - newCached.timestamp < 120000));
+          if (newIsFresh) {
+            cached = newCached;
+            isFresh = true;
+            ({ allTests, allStudents, allPrograms, allBatches, allLevels, allVault, allInstitutions, allClassLevels } = cached.snapshot);
+          } else {
+            isFresh = false;
+            const switchedTests = await adminFetchAll('tests', 'id, title, category, test_type, test_subtype, shell_code, class_id, level_id, display_order, status, minimum_required_score, prerequisite_test_id, question_order, answer_type, payload, deleted_at, created_at', { class_id: classId }).catch(() => []);
+            allTests = [...(allTests || []).filter(a => a.class_id !== classId), ...(switchedTests || [])];
+          }
         }
 
         // Scoped attempts + conditional vocabulary_vault (vocab classes only) + Storytelling weekly attendance (overview only) in parallel
@@ -3544,17 +3798,17 @@ if (typeof window !== 'undefined') {
                     <thead>
                       <tr class="datagrid-super-header-row" style="height:30px;">
                         <th colspan="3" class="super-hdr super-hdr-divider" style="height:30px; text-align:center; color:#ff2d87 !important; border-right:2px solid rgba(255,255,255,0.22) !important;">TEST IDENTITY</th>
-                        <th colspan="4" class="super-hdr super-hdr-divider" style="height:30px; text-align:center; color:#95ff00 !important; border-right:2px solid rgba(255,255,255,0.22) !important;">SELECTION EXAM (100 QUESTIONS EXAM)</th>
+                        <th colspan="4" class="super-hdr super-hdr-divider" style="height:30px; text-align:center; color:var(--quad-c) !important; border-right:2px solid rgba(255,255,255,0.22) !important;">SELECTION EXAM (100 QUESTIONS EXAM)</th>
                         <th colspan="5" class="super-hdr" style="height:30px; text-align:center; color:#ffffff !important;">RULES &amp; STATUS</th>
                       </tr>
                       <tr class="datagrid-sub-header-row" style="height:30px;">
                         <th style="text-align:center; color:#ff2d87 !important;">LEVEL</th>
                         <th style="text-align:center; color:#ff2d87 !important;">TYPE</th>
                         <th style="text-align:left; color:#ff2d87 !important; border-right:2px solid rgba(255,255,255,0.22) !important;">TITLE</th>
-                        <th style="text-align:center; color:#95ff00 !important;">MODULE</th>
-                        <th style="text-align:center; color:#95ff00 !important;">PHASE 1 (WARM UP)</th>
-                        <th style="text-align:center; color:#95ff00 !important;">PHASE 2 (CORE)</th>
-                        <th style="text-align:center; color:#95ff00 !important; border-right:2px solid rgba(255,255,255,0.22) !important;">PHASE 3 (BONUS)</th>
+                        <th style="text-align:center; color:var(--quad-c) !important;">MODULE</th>
+                        <th style="text-align:center; color:var(--quad-c) !important;">PHASE 1 (WARM UP)</th>
+                        <th style="text-align:center; color:var(--quad-c) !important;">PHASE 2 (CORE)</th>
+                        <th style="text-align:center; color:var(--quad-c) !important; border-right:2px solid rgba(255,255,255,0.22) !important;">PHASE 3 (BONUS)</th>
                         <th style="text-align:center; color:#ffffff !important;">DURATION</th>
                         <th style="text-align:center; color:#ffffff !important;">PASSING SCORE</th>
                         <th style="text-align:center; color:#38bdf8 !important;">MIN POINTS</th>
@@ -3577,9 +3831,9 @@ if (typeof window !== 'undefined') {
                             <td style="text-align:center; font-size:12px;">${escapeHtml(row.level || '1st')}</td>
                             <td style="text-align:center; font-size:12px; color:var(--exam-color, #ff2d87); font-weight:var(--fw-strong);">Exam</td>
                             <td style="text-align:left; font-size:12px; border-right:2px solid rgba(255,255,255,0.22) !important;">${renderTitleCell(row)}</td>
-                            <td style="text-align:center; font-size:12px; color:#95ff00; font-weight:var(--fw-strong);">Selection (4-Option MCQ)</td>
+                            <td style="text-align:center; font-size:12px; color:var(--quad-c); font-weight:var(--fw-strong);">Selection (4-Option MCQ)</td>
                             <td style="text-align:center; font-size:12px; color:#38bdf8;">3 Live Qs • ${warmSec}s/Q</td>
-                            <td style="text-align:center; font-size:12px; color:#95ff00;">${qTotal} Topic Qs • ${coreSec}s/Q (Auto-Next)</td>
+                            <td style="text-align:center; font-size:12px; color:var(--quad-c);">${qTotal} Topic Qs • ${coreSec}s/Q (Auto-Next)</td>
                             <td style="text-align:center; font-size:12px; color:#a855f7; border-right:2px solid rgba(255,255,255,0.22) !important;">2 Bonus Qs • ${bonusSec}s/Q</td>
                             <td style="text-align:center; font-size:12px;">${escapeHtml(durLabel)}</td>
                             <td style="text-align:center; font-size:12px; color:var(--grade-c, #ffff00); font-weight:var(--fw-strong);">${passRate}%</td>
@@ -5462,17 +5716,17 @@ if (typeof window !== 'undefined') {
 
             // Dynamic super-headers: STUDENTS DATA (3 cols: BTC, NIS & STUDENT NAME), active themes, and OVERALL (4 cols) at the far right
             const themeStyles = {
-              'A': 'color: #ff2d87 !important;',
-              'B': 'color: #ff8c00 !important;',
-              'C': 'color: #95ff00 !important;',
-              'D': 'color: #38bdf8 !important;'
+              'A': 'color: var(--quad-a) !important;',
+              'B': 'color: var(--quad-b) !important;',
+              'C': 'color: var(--quad-c) !important;',
+              'D': 'color: var(--quad-d) !important;'
             };
 
             const themeSubHeaderStyles = {
-              'A': 'background: var(--admin-header-bg, #0f172a) !important; color: #ff2d87 !important;',
-              'B': 'background: var(--admin-header-bg, #0f172a) !important; color: #ff8c00 !important;',
-              'C': 'background: var(--admin-header-bg, #0f172a) !important; color: #95ff00 !important;',
-              'D': 'background: var(--admin-header-bg, #0f172a) !important; color: #38bdf8 !important;'
+              'A': 'background: var(--admin-header-bg, #0f172a) !important; color: var(--quad-a) !important;',
+              'B': 'background: var(--admin-header-bg, #0f172a) !important; color: var(--quad-b) !important;',
+              'C': 'background: var(--admin-header-bg, #0f172a) !important; color: var(--quad-c) !important;',
+              'D': 'background: var(--admin-header-bg, #0f172a) !important; color: var(--quad-d) !important;'
             };
 
             const dynamicSuperHeaders = [
@@ -6683,9 +6937,9 @@ if (typeof window !== 'undefined') {
                   minWidth: '42px',
                   headerTitle: `Theme ${tc} Exam Rate %`,
                   title: `Theme ${tc} Rate %`,
-                  label: 'RATE',
-                  shortLabel: 'RATE',
-                  microLabel: 'RATE',
+                  label: 'SCR',
+                  shortLabel: 'SCR',
+                  microLabel: 'SCR',
                   sortable: true,
                   align: 'center',
                   render: (val, row) => {
@@ -6775,9 +7029,9 @@ if (typeof window !== 'undefined') {
                 minWidth: '36px',
                 headerTitle: `Theme ${tc} Exam Rate %`,
                 title: `Theme ${tc} Exam Rate %`,
-                label: 'RATE',
-                shortLabel: 'RATE',
-                microLabel: 'RATE',
+                label: 'SCR',
+                shortLabel: 'SCR',
+                microLabel: 'SCR',
                 sortable: true,
                 align: 'center',
                 render: (val, row) => {
@@ -7094,8 +7348,8 @@ if (typeof window !== 'undefined') {
               hideToolbar: true,
               rowClassName: (row) => row.hasRemedial ? 'row-remedial' : '',
               searchKeys: [],
-              initialSortKey: 'displayName',
-              initialSortAsc: true,
+              initialSortKey: isOverviewMode ? 'totalAllPoints' : `theme_${sortedActiveThemes.includes(selectedTheme) ? selectedTheme : (sortedActiveThemes[0] || 'A')}_total_pts`,
+              initialSortAsc: false,
               sortComparator: (key, direction, a, b) => {
                 const dir = direction === 'asc' ? 1 : -1;
                 if (key === 'progressPct') {
@@ -7117,9 +7371,9 @@ if (typeof window !== 'undefined') {
                   }
                   return (a.displayName || a.name || '').localeCompare(b.displayName || b.name || '', undefined, { numeric: true });
                 }
-                if (key === 'totalEarnedScore') {
-                  const ptsA = Number(a.totalEarnedScore ?? 0);
-                  const ptsB = Number(b.totalEarnedScore ?? 0);
+                if (key === 'totalEarnedScore' || key === 'totalAllPoints') {
+                  const ptsA = Number(a[key] ?? 0);
+                  const ptsB = Number(b[key] ?? 0);
                   if (ptsA !== ptsB) return (ptsA - ptsB) * dir;
                   // Tie-breaker: PROG DESC
                   const pA = Number(a.progressPct ?? 0);
@@ -7301,7 +7555,7 @@ if (typeof window !== 'undefined') {
                 if (typeof valB === 'string') valB = valB.toLowerCase();
                 if (valA < valB) return direction === 'asc' ? -1 : 1;
                 if (valA > valB) return direction === 'asc' ? 1 : -1;
-                return 0;
+                return (a.displayName || a.name || '').localeCompare(b.displayName || b.name || '', undefined, { sensitivity: 'base', numeric: true });
               },
               columns: [
                 {
@@ -7354,9 +7608,9 @@ if (typeof window !== 'undefined') {
                 ...(isOverviewMode ? [
                   {
                     key: 'progressPct',
-                    label: 'RATE',
-                    shortLabel: 'RATE',
-                    microLabel: 'RATE',
+                    label: 'SCR',
+                    shortLabel: 'SCR',
+                    microLabel: 'SCR',
                     headerTitle: 'Overall Completion Rate % (Exams & Activities Completed)',
                     title: 'Overall Completion Rate %',
                     className: 'col-overall col-overall-prog col-subhdr-theme-overall',
@@ -7952,10 +8206,10 @@ if (typeof window !== 'undefined') {
 
           // Quadrant color mapping
           const quadColors = {
-            'A': (typeof TOPSCORE_QUAD_COLORS !== 'undefined' && TOPSCORE_QUAD_COLORS.A) || '#ff2d87',
-            'B': (typeof TOPSCORE_QUAD_COLORS !== 'undefined' && TOPSCORE_QUAD_COLORS.B) || 'var(--grade-d, #ff8000)',
-            'C': (typeof TOPSCORE_QUAD_COLORS !== 'undefined' && TOPSCORE_QUAD_COLORS.C) || 'var(--grade-b, #70e000)',
-            'D': (typeof TOPSCORE_QUAD_COLORS !== 'undefined' && TOPSCORE_QUAD_COLORS.D) || 'var(--grade-star, #a855f7)'
+            'A': (typeof TOPSCORE_QUAD_COLORS !== 'undefined' && TOPSCORE_QUAD_COLORS.A) || 'var(--quad-a, #ef4444)',
+            'B': (typeof TOPSCORE_QUAD_COLORS !== 'undefined' && TOPSCORE_QUAD_COLORS.B) || 'var(--quad-b, #facc15)',
+            'C': (typeof TOPSCORE_QUAD_COLORS !== 'undefined' && TOPSCORE_QUAD_COLORS.C) || 'var(--quad-c, #22c55e)',
+            'D': (typeof TOPSCORE_QUAD_COLORS !== 'undefined' && TOPSCORE_QUAD_COLORS.D) || 'var(--quad-d, #a855f7)'
           };
           const themeColor = quadColors[tc] || '#38bdf8';
 
@@ -8543,12 +8797,6 @@ if (typeof window !== 'undefined') {
       const parsed = parseHashRoute(section);
       let rawSection = parsed.section || section;
       section = aliasSectionMap[rawSection] || rawSection;
-      const activeTenant = getActiveTenant();
-      if (activeTenant !== 'ALL' && sectionDomainMap[section] === 'DATA') {
-        showToast(`Restricted: Domain D (Data) is hidden in ${activeTenant} mode.`, 'warning');
-        section = 'dashboard';
-        rawSection = 'dashboard';
-      }
       if (isTutorRole() && !['class-hub', 'test-access'].includes(section)) {
         section = 'class-hub';
         rawSection = 'class-hub';
@@ -8620,9 +8868,8 @@ if (typeof window !== 'undefined') {
       const area = document.getElementById('admin-content-area');
       const isSwitchingToClassHub = section === 'class-hub';
       const isSameSection = area.dataset.currentSection === section;
-      // Do not wipe area with blanket spinner if entering class-hub (it has intelligent fresh-cache rendering)
-      // or if re-rendering within the same section/subtab
-      if (!isSwitchingToClassHub && (!isSameSection || !area.children.length)) {
+      // Do not wipe area with blanket spinner if entering class-hub, re-rendering same section, or performing fast tenant switch
+      if (!isSwitchingToClassHub && !window._isTenantSwitchRender && (!isSameSection || !area.children.length)) {
         area.innerHTML = getLoadingStateHtml('Loading...');
       }
       area.dataset.currentSection = section;
@@ -8775,6 +9022,9 @@ if (typeof window !== 'undefined') {
 
           default: area.innerHTML = `<div class="empty-state"><div class="empty-state__icon" style="color:#64748b;">${getSvgIcon('settings', 32)}</div><h3>${sectionTitles[section] || section}</h3><p>This section is under development.</p></div>`;
         }
+        if (thisSeq === _loadSectionSeq && typeof captureTenantRouteState === 'function') {
+          captureTenantRouteState(getActiveTenant());
+        }
       } catch(e) {
         console.error('[loadSection] CAUGHT ERROR:', e);
         if (thisSeq !== _loadSectionSeq) {
@@ -8802,7 +9052,7 @@ if (typeof window !== 'undefined') {
       if (typeof window.showStudentDossierModal === 'function') {
         return window.showStudentDossierModal(studentId);
       }
-      const sm = await import('./student-management.js?v=20261215_v715');
+      const sm = await import('./student-management.js?v=20261221_v716');
       if (typeof sm.showStudentDossierModal === 'function') {
         return sm.showStudentDossierModal(studentId);
       }

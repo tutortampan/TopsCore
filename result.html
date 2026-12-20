@@ -15,13 +15,17 @@
         var fromAdmin = params.get('admin') === '1' || params.get('is_admin') === 'true' || params.get('from') === 'admin' || params.get('mode') === 'tutor';
         var adminRaw = sessionStorage.getItem('topscore_admin_session') || localStorage.getItem('topscore_admin_session');
         if (fromAdmin || adminRaw) return;
-        var raw = sessionStorage.getItem('topscore_session') || localStorage.getItem('topscore_session');
+        var instParam = (params.get('inst') || params.get('tenant') || '').trim().toUpperCase();
+        var isScoped = instParam === 'CEC' || instParam === 'TOP';
+        var raw = isScoped
+          ? (sessionStorage.getItem('topscore_session_' + instParam) || localStorage.getItem('topscore_session_' + instParam) || sessionStorage.getItem('topscore_session') || localStorage.getItem('topscore_session'))
+          : (sessionStorage.getItem('topscore_session') || localStorage.getItem('topscore_session'));
         if (raw && !sessionStorage.getItem('topscore_session')) {
           try { sessionStorage.setItem('topscore_session', raw); } catch (_) {}
         }
         var sess = raw ? JSON.parse(raw) : null;
-        if (!sess || !sess.student_id) { window.location.replace('gate.html'); return; }
-        var inst = String(sess.institution_name || 'CEC').trim().toUpperCase() === 'TOP' ? 'TOP' : 'CEC';
+        if (!sess || !sess.student_id) { window.location.replace(instParam === 'TOP' ? 'top-gate.html' : (instParam === 'CEC' ? 'cec-gate.html' : 'gate.html')); return; }
+        var inst = String((isScoped ? instParam : sess.institution_name) || 'CEC').trim().toUpperCase() === 'TOP' ? 'TOP' : 'CEC';
         var saved = null;
         try { saved = localStorage.getItem('topscore_student_theme_' + inst); } catch (_) {}
         var mode = (saved === 'light' || saved === 'dark') ? saved : (inst === 'TOP' ? 'light' : 'dark');
@@ -63,9 +67,9 @@
   <link
     href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&amp;display=swap"
     rel="stylesheet" />
-  <link rel="stylesheet" href="css/style.min.css?v=20261217_v375" />
-  <link rel="stylesheet" href="css/dashboard.min.css?v=20261217_v375" />
-  <link rel="stylesheet" href="css/result.min.css?v=20261217_v375" />
+  <link rel="stylesheet" href="css/style.min.css?v=20261221_v381" />
+  <link rel="stylesheet" href="css/dashboard.min.css?v=20261221_v381" />
+  <link rel="stylesheet" href="css/result.min.css?v=20261221_v381" />
   <link rel="preload" href="./js/vendor/supabase.js" as="script" />
   <link rel="modulepreload" href="./js/result.js?v=20261216_v339" />
   <link rel="modulepreload" href="./js/api.js?v=20261127_v689" />
@@ -75,7 +79,7 @@
   <link rel="modulepreload" href="./js/supabase.js?v=20261106_v160" />
   <!-- Instant Transition Prefetch Pipeline (Prefetch dashboard for return trip) -->
   <link rel="prefetch" href="lobby.html" />
-  <link rel="prefetch" href="css/dashboard.min.css" />
+  <link rel="prefetch" href="css/dashboard.min.css?v=20261221_v381" />
   <link rel="prefetch" href="js/dashboard.js" />
   <!-- Web App Manifest & PWA Metadata -->
   <link rel="manifest" href="manifest.json" />
@@ -139,30 +143,22 @@
             </div>
           </div>
 
-          <!-- Biodata Table Right: Sex -> DoB -> Age -> Adr with Aligned Colons -->
+          <!-- Biodata Table Right: DoB -> Age -> Rel -> Adr -->
           <div class="hero-bio-table">
-            <!-- Row 1: Sex (Above DoB per user requirement) -->
             <div class="hero-bio-row">
-              <span class="hero-bio-lbl">Sex</span>
-              <span class="hero-bio-colon">:</span>
-              <span class="hero-bio-val hero-bio-gender-val" id="result-hero-gender">—</span>
-            </div>
-            <!-- Row 2: DoB -->
-            <div class="hero-bio-row">
-              <span class="hero-bio-lbl">DoB</span>
-              <span class="hero-bio-colon">:</span>
+              <span class="hero-bio-lbl">DoB:</span>
               <span class="hero-bio-val" id="result-hero-dob">—</span>
             </div>
-            <!-- Row 3: Age -->
             <div class="hero-bio-row">
-              <span class="hero-bio-lbl">Age</span>
-              <span class="hero-bio-colon">:</span>
+              <span class="hero-bio-lbl">Age:</span>
               <span class="hero-bio-val" id="result-hero-age">—</span>
             </div>
-            <!-- Row 4: Adr -->
+            <div class="hero-bio-row">
+              <span class="hero-bio-lbl">Rel:</span>
+              <span class="hero-bio-val" id="result-hero-rel">—</span>
+            </div>
             <div class="hero-bio-row hero-bio-adr-row">
-              <span class="hero-bio-lbl">Adr</span>
-              <span class="hero-bio-colon">:</span>
+              <span class="hero-bio-lbl">Adr:</span>
               <span class="hero-bio-val hero-bio-adr-val" id="result-hero-adr" title="Residential Address">—</span>
             </div>
           </div>

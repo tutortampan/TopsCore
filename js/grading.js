@@ -1000,8 +1000,42 @@ export function resolveDynamicTier(score, passThreshold = 60, maxScore = 100) {
  * @param {number} [maxScore=100]
  * @returns {string}
  */
-export function getDynamicScoreColor(score, passThreshold = 60, maxScore = 100) {
-  return resolveDynamicTier(score, passThreshold, maxScore).color;
+function resolveActiveInstitution(institutionOverride = null) {
+  if (institutionOverride) return String(institutionOverride).trim().toUpperCase();
+  try {
+    if (typeof document !== 'undefined') {
+      const inst = document.documentElement?.getAttribute('data-institution')
+        || document.body?.getAttribute('data-institution');
+      if (inst) return String(inst).trim().toUpperCase();
+    }
+  } catch (_) {}
+  return 'TOP';
+}
+
+function isLightThemeActive() {
+  try {
+    if (typeof document !== 'undefined') {
+      return document.documentElement?.getAttribute('data-theme') === 'light'
+        || document.body?.getAttribute('data-theme') === 'light'
+        || document.body?.classList?.contains('theme-light');
+    }
+  } catch (_) {}
+  return false;
+}
+
+export function resolveInstitutionGradeHex(gradeSymbol, fallbackHex, institutionOverride = null) {
+  const inst = resolveActiveInstitution(institutionOverride);
+  if (inst !== 'CEC') return fallbackHex;
+  const g = String(gradeSymbol || '').trim().toUpperCase();
+  const isLight = isLightThemeActive();
+  if (g === '★' || g === 'S' || g === 'A') return isLight ? '#0369a1' : '#38bdf8';
+  if (g === 'B') return isLight ? '#0e7490' : '#2dd4bf';
+  return fallbackHex;
+}
+
+export function getDynamicScoreColor(score, passThreshold = 60, maxScore = 100, options = {}) {
+  const tier = resolveDynamicTier(score, passThreshold, maxScore);
+  return resolveInstitutionGradeHex(tier.grade, tier.color, options?.institution);
 }
 
 /**
@@ -1183,7 +1217,7 @@ export const isWeeklyExam = isExam; // Backward compatibility alias
  */
 export const TOPSCORE_COLORS = {
   // 1. Grade & Score Tiers (Nilai Ujian & Persentase)
-  STAR: '#22c55e', // 100% Star ★ uses Modern Editorial Green in Dark Mode (Light Mode: #15803d)
+  STAR: '#22c55e', // 100% Star ★ uses Modern Editorial Green in Dark Mode (Light Mode: #2e6f24 Kiwi)
   STAR_8HEX: '#22c55eff', // 8-digit hex alias with alpha
   LEGEND_GIMMICK: '#a855f7', // Vibrant Purple exclusively for 100% celebration gimmick on Result Page
   LEGEND_GIMMICK_RGB: '168, 85, 247',
@@ -1250,7 +1284,7 @@ export const STAR_THEME = {
   officialPredicate: 'Excellent',
   color: TOPSCORE_COLORS.STAR, // Pure Green in system (#00c000ff)
   dark: '#006400',
-  light: '#00c000',
+  light: TOPSCORE_COLORS.A,
   rgb: TOPSCORE_COLORS.A_RGB,
   glow: 'rgba(0, 192, 0, 0.35)',
   textColor: TOPSCORE_COLORS.TEXT_DARK,
@@ -1269,7 +1303,7 @@ export const GRADE_PALETTE = {
     predicate: 'Excellent',
     color: TOPSCORE_COLORS.A,
     dark: '#006400',
-    light: '#00c000',
+    light: TOPSCORE_COLORS.A,
     rgb: TOPSCORE_COLORS.A_RGB,
     glow: 'rgba(0, 192, 0, 0.35)',
     textColor: TOPSCORE_COLORS.TEXT_DARK,
@@ -1407,11 +1441,11 @@ export const INSTITUTION_GRADING_SCALES = (() => {
  * Authoritative Canonical Default Color System (SSOT)
  */
 export const DEFAULT_COLOR_SYSTEM = Object.freeze({
-  // 1. 4-Pillar Architecture (ABCD System & Themes)
-  quadA: '#ff2d87', // Pilar A (ADMIN & Theme A)
-  quadB: '#f47c2d', // Pilar B (BOARD & Theme B)
-  quadC: '#6ce615', // Pilar C (CLASS & Theme C)
-  quadD: '#38bdf8', // Pilar D (DATA & Theme D)
+  // 1. 4-Pillar Architecture (ABCD System & Themes: Grade E, Grade C, Grade A, Purple)
+  quadA: '#ef4444', // Pilar A (ADMIN & Theme A) -> Grade E
+  quadB: '#facc15', // Pilar B (BOARD & Theme B) -> Grade C
+  quadC: '#22c55e', // Pilar C (CLASS & Theme C) -> Grade A
+  quadD: '#a855f7', // Pilar D (DATA & Theme D) -> Purple
 
   // 2. Dual Pairs (Components & Test Types)
   words: '#6ce615', // Words (WRD) -> Lime
@@ -1778,15 +1812,16 @@ export function getGradeColorByScore(percentage, options = {}) {
   const maxScore = (typeof options === 'object' && options !== null && options.maxScore !== undefined)
     ? options.maxScore
     : 100;
-  return getDynamicScoreColor(percentage, passThreshold, maxScore);
+  return getDynamicScoreColor(percentage, passThreshold, maxScore, options);
 }
 
-export function getGradeColor(grade, isRemedial = false) {
+export function getGradeColor(grade, isRemedial = false, institution = null) {
   const g = String(grade || '').trim();
-  if (g === '★' || g.toUpperCase() === 'S') return TOPSCORE_COLORS.STAR;
+  if (g === '★' || g.toUpperCase() === 'S') return resolveInstitutionGradeHex('★', TOPSCORE_COLORS.STAR, institution);
   if (g.toUpperCase() === 'X' || g.toUpperCase() === 'ALUMNI') return TOPSCORE_COLORS.X;
   if (g.toUpperCase() === "LET'S GO" || g.toUpperCase() === 'LETS GO' || g === '—' || g === '-' || g.toUpperCase() === 'START') return TOPSCORE_COLORS.NEUTRAL;
-  return GRADE_PALETTE[g.toUpperCase()]?.color || TOPSCORE_COLORS.NEUTRAL;
+  const baseColor = GRADE_PALETTE[g.toUpperCase()]?.color || TOPSCORE_COLORS.NEUTRAL;
+  return resolveInstitutionGradeHex(g, baseColor, institution);
 }
 
 export function getScoreColor(percentage, isRemedial = false) {
@@ -1820,9 +1855,9 @@ export function getInvertedGradeColor(percentage) {
  * @param {'correct'|'minor_spelling_error'|'partial'|'incorrect'} category
  * @returns {string} Hex color
  */
-export function getEvaluationColor(category) {
+export function getEvaluationColor(category, institution = null) {
   const c = String(category || '').toLowerCase();
-  if (c === 'correct' || c === 'full') return TOPSCORE_COLORS.CORRECT;
+  if (c === 'correct' || c === 'full') return resolveInstitutionGradeHex('A', TOPSCORE_COLORS.CORRECT, institution);
   if (c === 'minor_spelling_error' || c === 'minor_word_form_error' || c === 'partial' || c === 'half')
     return TOPSCORE_COLORS.PARTIAL;
   return TOPSCORE_COLORS.INCORRECT;
@@ -1853,19 +1888,19 @@ export function formatGradeBadgeHtml(grade, isRemedial = false, customStyle = ''
     cleanGrade = 'E';
   }
   const lowerG = cleanGrade.toLowerCase();
-  const color = GRADE_PALETTE[cleanGrade]?.color || '#94a3b8';
+  const color = getGradeColor(cleanGrade);
   const textColor = GRADE_PALETTE[cleanGrade]?.textColor || TOPSCORE_COLORS.TEXT_DARK;
   return `<span class="grade-circle grade-circle-${lowerG}" style="background:${color}; color:${textColor}; ${customStyle}" title="Grade ${cleanGrade}">${cleanGrade}</span>`;
 }
 
-export function getGradeTheme(grade, isRemedial = false) {
+export function getGradeTheme(grade, isRemedial = false, institution = null) {
   const g = String(grade || '').trim();
   const isStar = g === '★' || g === '⭐' || g.toUpperCase() === 'S' || g.toUpperCase() === 'STAR';
   let effectiveKey = isStar ? '★' : g.toUpperCase();
   if (effectiveKey === 'R' || effectiveKey === 'REMEDIAL' || effectiveKey === 'F' || effectiveKey === 'FORGIVEN') {
     effectiveKey = 'E';
   }
-  const theme = GRADE_PALETTE[effectiveKey] || {
+  const baseTheme = GRADE_PALETTE[effectiveKey] || {
     symbol: isStar ? '★' : g || '—',
     color: isStar ? TOPSCORE_COLORS.STAR : '#94a3b8',
     dark: isStar ? '#7e22ce' : '#64748b',
@@ -1876,7 +1911,8 @@ export function getGradeTheme(grade, isRemedial = false) {
     name: isStar ? 'Excellent (100%)' : 'Standard',
     sparkle: isStar,
   };
-  return theme;
+  const resolvedColor = resolveInstitutionGradeHex(effectiveKey, baseTheme.color, institution);
+  return resolvedColor === baseTheme.color ? baseTheme : { ...baseTheme, color: resolvedColor };
 }
 
 /**

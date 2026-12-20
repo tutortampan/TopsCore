@@ -363,18 +363,18 @@ export async function renderBasicEnglishQuestionBank(area, ctx = {}) {
         ? `<span style="color:#a855f7; font-weight:var(--fw-strong); font-size:12px;">BONUS</span>`
         : (q.mode.startsWith('LIVE_')
           ? `<span style="color:#38bdf8; font-weight:var(--fw-strong); font-size:12px;">${escapeHtml(q.mode)}</span>`
-          : `<span style="color:#95ff00; font-weight:var(--fw-strong); font-size:12px;">SELECTION</span>`);
+          : `<span style="color:var(--quad-c); font-weight:var(--fw-strong); font-size:12px;">SELECTION</span>`);
 
       const optsHtml = q.options.map((opt, idx) => {
         const isCorrect = !q.isBonus && !q.dynamicType && opt === q.answer;
-        return `<div style="font-size:12px; line-height:1.35; ${isCorrect ? 'color:#95ff00; font-weight:var(--fw-strong);' : 'color:var(--clr-text-2);'}"><span style="color:var(--clr-text-3); font-weight:var(--fw-strong); margin-right:4px;">${letters[idx] || idx + 1}.</span>${escapeHtml(opt)}</div>`;
+        return `<div style="font-size:12px; line-height:1.35; ${isCorrect ? 'color:var(--quad-c); font-weight:var(--fw-strong);' : 'color:var(--clr-text-2);'}"><span style="color:var(--clr-text-3); font-weight:var(--fw-strong); margin-right:4px;">${letters[idx] || idx + 1}.</span>${escapeHtml(opt)}</div>`;
       }).join('');
 
       const ansHtml = q.isBonus
         ? `<span style="color:#a855f7; font-weight:var(--fw-strong); font-size:12px;">${escapeHtml(q.answer)}</span>`
         : (q.dynamicType
           ? `<span style="color:#38bdf8; font-weight:var(--fw-strong); font-size:12px;">${escapeHtml(q.answer)}</span>`
-          : `<span style="color:#95ff00; font-weight:var(--fw-strong); font-size:12px;">${escapeHtml(q.answer)}</span>`);
+          : `<span style="color:var(--quad-c); font-weight:var(--fw-strong); font-size:12px;">${escapeHtml(q.answer)}</span>`);
 
       return `
         <tr>
@@ -432,7 +432,7 @@ export async function renderBasicEnglishQuestionBank(area, ctx = {}) {
           <div><label style="font-size:12px; color:var(--admin-text-muted, #94a3b8);">Option 4</label><input id="be-q-opt3" class="form-control" value="${escapeHtml(qObj.options[3] || '')}" style="height:30px; font-size:12px;" /></div>
         </div>
         <div>
-          <label style="font-size:12px; color:#95ff00; font-weight:var(--fw-strong);">Correct Answer (Exact Option Text)</label>
+          <label style="font-size:12px; color:var(--quad-c); font-weight:var(--fw-strong);">Correct Answer (Exact Option Text)</label>
           <input id="be-q-answer" class="form-control" value="${escapeHtml(qObj.answer)}" style="height:30px; font-size:12px;" />
         </div>
         <div style="display:flex; justify-content:space-between; gap:10px; margin-top:4px;">
@@ -564,7 +564,7 @@ export async function renderBasicEnglishQuestionBank(area, ctx = {}) {
 
         <div style="display:flex; align-items:center; justify-content:space-between; background:rgba(2,6,23,0.5); border:1px solid rgba(255,255,255,0.08); border-radius:6px; padding:10px;">
           <span style="font-size:12px; font-weight:var(--fw-strong); color:var(--admin-text-main, #cbd5e1);">Topic Questions Distribution</span>
-          <span id="be-wiz-topic-total" style="font-size:12px; font-weight:var(--fw-strong); color:#95ff00;">Topic Total: ${initialTopicSum} Questions</span>
+          <span id="be-wiz-topic-total" style="font-size:12px; font-weight:var(--fw-strong); color:var(--quad-c);">Topic Total: ${initialTopicSum} Questions</span>
         </div>
 
         <div style="display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:10px;">
@@ -585,7 +585,7 @@ export async function renderBasicEnglishQuestionBank(area, ctx = {}) {
             <input id="be-wiz-warmup-sec" type="number" min="10" max="300" value="60" class="form-control" style="width:56px; height:30px; font-size:12px; font-weight:var(--fw-strong); text-align:center; padding:0 4px;" />
           </div>
           <div style="display:flex; align-items:center; justify-content:space-between; gap:6px;">
-            <span style="font-size:12px; font-weight:var(--fw-strong); color:#95ff00;">Core 100 (s/Q)</span>
+            <span style="font-size:12px; font-weight:var(--fw-strong); color:var(--quad-c);">Core 100 (s/Q)</span>
             <input id="be-wiz-core-sec" type="number" min="5" max="180" value="30" class="form-control" style="width:56px; height:30px; font-size:12px; font-weight:var(--fw-strong); text-align:center; padding:0 4px;" />
           </div>
           <div style="display:flex; align-items:center; justify-content:space-between; gap:6px;">

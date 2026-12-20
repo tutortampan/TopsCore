@@ -496,7 +496,7 @@ const INTERACTIVE_SUBJECT_TABLES = [
     id: 'vocabulary',
     title: '1. Vocabulary Mastery',
     badge: 'Steps 1–3 · PT + 4 Periodic Exams',
-    accentColor: '#95ff00',
+    accentColor: 'var(--quad-c)',
     formulaDesc: 'Exam % = min(100, (Words / Max) × 100) | Step AVG = Avg(EX-1..EX-4) | Class = Avg(Steps)',
     cols: [
       { key: 'pt', label: 'PT', isDiagnostic: true },
@@ -506,9 +506,9 @@ const INTERACTIVE_SUBJECT_TABLES = [
       { key: 'w4', label: 'EX-4' }
     ],
     rows: [
-      { rowId: 's1', stepLabel: 'L1', stepColor: '#95ff00', cells: { pt: { min: null, max: 30 }, w1: { min: 60, max: 90 }, w2: { min: 120, max: 210 }, w3: { min: 180, max: 300 }, w4: { min: 240, max: 450 } } },
-      { rowId: 's2', stepLabel: 'L2', stepColor: '#FF8C00', cells: { pt: { min: null, max: 50 }, w1: { min: 75, max: 120 }, w2: { min: 155, max: 280 }, w3: { min: 235, max: 440 }, w4: { min: 315, max: 600 } } },
-      { rowId: 's3', stepLabel: 'L3', stepColor: '#a855f7', cells: { pt: { min: null, max: 50 }, w1: { min: 90, max: 150 }, w2: { min: 215, max: 400 }, w3: { min: 340, max: 650 }, w4: { min: 415, max: 800 } } }
+      { rowId: 's1', stepLabel: 'L1', stepColor: 'var(--grade-e)', cells: { pt: { min: null, max: 30 }, w1: { min: 60, max: 90 }, w2: { min: 120, max: 210 }, w3: { min: 180, max: 300 }, w4: { min: 240, max: 450 } } },
+      { rowId: 's2', stepLabel: 'L2', stepColor: 'var(--grade-c)', cells: { pt: { min: null, max: 50 }, w1: { min: 75, max: 120 }, w2: { min: 155, max: 280 }, w3: { min: 235, max: 440 }, w4: { min: 315, max: 600 } } },
+      { rowId: 's3', stepLabel: 'L3', stepColor: 'var(--grade-a)', cells: { pt: { min: null, max: 50 }, w1: { min: 90, max: 150 }, w2: { min: 215, max: 400 }, w3: { min: 340, max: 650 }, w4: { min: 415, max: 800 } } }
     ]
   },
   {
@@ -523,16 +523,16 @@ const INTERACTIVE_SUBJECT_TABLES = [
       { key: 'u2', label: 'EX-2' }
     ],
     rows: [
-      { rowId: 's1', stepLabel: 'L1', stepColor: '#95ff00', cells: { pt: { min: null, max: 25 }, u1: { min: 8, max: 15 }, u2: { min: 12, max: 20 } } },
-      { rowId: 's2', stepLabel: 'L2', stepColor: '#FF8C00', cells: { pt: { min: 10, max: 30 }, u1: { min: 17, max: 30 }, u2: { min: 17, max: 30 } } },
-      { rowId: 's3', stepLabel: 'L3', stepColor: '#a855f7', cells: { pt: { min: null, max: 15 }, u1: { min: 8, max: 15 }, u2: { min: 8, max: 15 } } }
+      { rowId: 's1', stepLabel: 'L1', stepColor: 'var(--grade-e)', cells: { pt: { min: null, max: 25 }, u1: { min: 8, max: 15 }, u2: { min: 12, max: 20 } } },
+      { rowId: 's2', stepLabel: 'L2', stepColor: 'var(--grade-c)', cells: { pt: { min: 10, max: 30 }, u1: { min: 17, max: 30 }, u2: { min: 17, max: 30 } } },
+      { rowId: 's3', stepLabel: 'L3', stepColor: 'var(--grade-a)', cells: { pt: { min: null, max: 15 }, u1: { min: 8, max: 15 }, u2: { min: 8, max: 15 } } }
     ]
   },
   {
     id: 'speaking',
     title: '3. Speaking',
     badge: 'Steps 1–3 · PT + Max 25',
-    accentColor: '#ff8c00',
+    accentColor: 'var(--quad-b)',
     formulaDesc: 'Exam% = (Score/25)×100 | Step = Avg(Exams) | Avg(Steps)',
     cols: [
       { key: 'pt', label: 'PT', isDiagnostic: true },
@@ -541,16 +541,16 @@ const INTERACTIVE_SUBJECT_TABLES = [
       { key: 'u3', label: 'EX-3' }
     ],
     rows: [
-      { rowId: 's1', stepLabel: 'L1', stepColor: '#95ff00', cells: { pt: { min: 5, max: 25 }, u1: { min: 10, max: 25 }, u2: { min: 10, max: 25 }, u3: { min: 5, max: 25 } } },
-      { rowId: 's2', stepLabel: 'L2', stepColor: '#FF8C00', cells: { pt: { min: 5, max: 25 }, u1: { min: 12, max: 25 }, u2: { min: 12, max: 25 }, u3: null } },
-      { rowId: 's3', stepLabel: 'L3', stepColor: '#a855f7', cells: { pt: { min: 5, max: 25 }, u1: { min: 15, max: 25 }, u2: { min: 15, max: 25 }, u3: { min: 15, max: 25 } } }
+      { rowId: 's1', stepLabel: 'L1', stepColor: 'var(--grade-e)', cells: { pt: { min: 5, max: 25 }, u1: { min: 10, max: 25 }, u2: { min: 10, max: 25 }, u3: { min: 5, max: 25 } } },
+      { rowId: 's2', stepLabel: 'L2', stepColor: 'var(--grade-c)', cells: { pt: { min: 5, max: 25 }, u1: { min: 12, max: 25 }, u2: { min: 12, max: 25 }, u3: null } },
+      { rowId: 's3', stepLabel: 'L3', stepColor: 'var(--grade-a)', cells: { pt: { min: 5, max: 25 }, u1: { min: 15, max: 25 }, u2: { min: 15, max: 25 }, u3: { min: 15, max: 25 } } }
     ]
   },
   {
     id: 'storytelling',
     title: '7. Telling Story (Rubric 1–5)',
     badge: 'Weekly · 4 Exams',
-    accentColor: '#ff8c00',
+    accentColor: 'var(--quad-b)',
     formulaDesc: 'AVG % = (Avg(EX-1..EX-4) / 5) × 100 | Min 3 / Max 5 per session',
     cols: [
       { key: 'w1', label: 'EX-1' },
@@ -590,35 +590,35 @@ const INTERACTIVE_SUBJECT_TABLES = [
       { key: 'u2', label: 'EX-2: 100 Qs' }
     ],
     rows: [
-      { rowId: 's1', stepLabel: '1st Step', stepColor: 'var(--grade-b)', cells: { u1: { min: 60, max: 100 }, u2: { min: 60, max: 100 } } }
+      { rowId: 's1', stepLabel: '1st Step', stepColor: 'var(--grade-e)', cells: { u1: { min: 60, max: 100 }, u2: { min: 60, max: 100 } } }
     ]
   },
   {
     id: 'gfs',
     title: '5. GFS (Grammar for Speaking)',
     badge: '2nd Step · Non-Gating',
-    accentColor: 'var(--grade-d)',
+    accentColor: 'var(--grade-c)',
     formulaDesc: 'Exam % = (Score / 20) × 100 | Non-Gating (Excluded from Step AVG & Step Promotion)',
     cols: [
       { key: 'u1', label: 'EX-1' },
       { key: 'u2', label: 'EX-2' }
     ],
     rows: [
-      { rowId: 's2', stepLabel: '2nd Step', stepColor: 'var(--grade-d)', cells: { u1: { min: 12, max: 20 }, u2: { min: 12, max: 20 } } }
+      { rowId: 's2', stepLabel: '2nd Step', stepColor: 'var(--grade-c)', cells: { u1: { min: 12, max: 20 }, u2: { min: 12, max: 20 } } }
     ]
   },
   {
     id: 'pronunciation',
     title: '6. Pronunciation',
     badge: '3rd Step · 2 Exams',
-    accentColor: 'var(--grade-star)',
+    accentColor: 'var(--grade-a)',
     formulaDesc: 'Exam % = (Score / 25) × 100 | AVG = (EX-1% + EX-2%) / 2',
     cols: [
       { key: 'u1', label: 'EX-1' },
       { key: 'u2', label: 'EX-2' }
     ],
     rows: [
-      { rowId: 's3', stepLabel: '3rd Step', stepColor: 'var(--grade-star)', cells: { u1: { min: 10, max: 25 }, u2: { min: 10, max: 25 } } }
+      { rowId: 's3', stepLabel: '3rd Step', stepColor: 'var(--grade-a)', cells: { u1: { min: 10, max: 25 }, u2: { min: 10, max: 25 } } }
     ]
   }
 ];
@@ -1026,9 +1026,9 @@ function renderSimulatorViewHtml() {
 
         <div style="flex:1 1 0; min-height:0; overflow-y:auto; padding:10px; display:flex; flex-direction:column; gap:10px;">
           <!-- 1. Vocabulary Mastery (Words Exam 1-4) -->
-          <div style="${secCard('#95ff00')}">
+          <div style="${secCard('var(--quad-c)')}">
             <div style="${secHdr}">
-              <span style="${lblStyle}; color:#95ff00;">1. Vocabulary Mastery (Words) <span style="color:#94a3b8; font-weight:var(--fw-strong); text-transform:none;">· Exam % = min(100, Words ÷ Max × 100)</span></span>
+              <span style="${lblStyle}; color:var(--quad-c);">1. Vocabulary Mastery (Words) <span style="color:#94a3b8; font-weight:var(--fw-strong); text-transform:none;">· Exam % = min(100, Words ÷ Max × 100)</span></span>
               <span id="sim-sub-vocab" style="${subStyle}">—</span>
             </div>
             <div style="${secBody}">
@@ -1085,9 +1085,9 @@ function renderSimulatorViewHtml() {
           </div>
 
           <!-- 3. Speaking Practice (Max 25 Pts / Exam) -->
-          <div style="${secCard('#ff8c00')}">
+          <div style="${secCard('var(--quad-b)')}">
             <div style="${secHdr}">
-              <span style="${lblStyle}; color:#ff8c00;">3. Speaking Practice <span style="color:#94a3b8; font-weight:var(--fw-strong); text-transform:none;">· Exam % = (Pts ÷ 25) × 100</span></span>
+              <span style="${lblStyle}; color:var(--quad-b);">3. Speaking Practice <span style="color:#94a3b8; font-weight:var(--fw-strong); text-transform:none;">· Exam % = (Pts ÷ 25) × 100</span></span>
               <span id="sim-sub-speaking" style="${subStyle}">—</span>
             </div>
             <div style="${secBody}">

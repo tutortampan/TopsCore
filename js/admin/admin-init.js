@@ -345,23 +345,34 @@ export function initRecordDrawer() {
 }
 
 export function initAdminTheme() {
-  const THEMES = ['light', 'navy'];
-  const ICONS = { light: 'LIGHT', navy: 'DARK' };
-  const NAMES = { light: 'Light Theme', navy: 'Dark Theme' };
+  const THEMES = ['light', 'dark'];
+  const NAMES = { light: 'Light Theme', dark: 'Dark Theme' };
 
   let saved = localStorage.getItem('topscore_theme');
-  if (!THEMES.includes(saved)) saved = 'navy';
+  if (saved === 'navy' || saved === 'black') saved = 'dark';
+  if (!THEMES.includes(saved)) saved = 'dark';
 
   function apply(theme) {
-    if (!THEMES.includes(theme)) theme = 'navy';
-    document.documentElement.setAttribute('data-theme', theme);
-    document.body.setAttribute('data-theme', theme);
-    localStorage.setItem('topscore_theme', theme);
+    if (theme === 'navy' || theme === 'black') theme = 'dark';
+    if (!THEMES.includes(theme)) theme = 'dark';
+    const root = document.documentElement;
+    root.classList.add('theme-switching');
+    try {
+      root.setAttribute('data-theme', theme);
+      if (document.body) document.body.setAttribute('data-theme', theme);
+      localStorage.setItem('topscore_theme', theme);
+    } finally {
+      if (typeof requestAnimationFrame === 'function') {
+        requestAnimationFrame(() => root.classList.remove('theme-switching'));
+      } else {
+        root.classList.remove('theme-switching');
+      }
+    }
 
     // Update Theme Switcher Capsule buttons & Top-Right Day/Night Button
     const themeButtons = document.querySelectorAll('.btn-theme-toggle');
     themeButtons.forEach(btn => {
-      const bTheme = btn.dataset.theme;
+      const bTheme = (btn.dataset.theme === 'navy' || btn.dataset.theme === 'black') ? 'dark' : btn.dataset.theme;
       if (bTheme === theme) {
         btn.classList.add('active');
       } else {
@@ -380,7 +391,8 @@ export function initAdminTheme() {
   const themeButtons = document.querySelectorAll('.btn-theme-toggle');
   themeButtons.forEach(btn => {
     btn.onclick = () => {
-      const targetTheme = btn.dataset.theme || 'navy';
+      const rawTarget = btn.dataset.theme || 'dark';
+      const targetTheme = (rawTarget === 'navy' || rawTarget === 'black') ? 'dark' : rawTarget;
       apply(targetTheme);
       if (typeof window.showToast === 'function') {
         window.showToast(`Theme switched: ${NAMES[targetTheme] || targetTheme}`, 'info');
@@ -392,8 +404,8 @@ export function initAdminTheme() {
   const dayNightBtn = document.getElementById('btn-theme-daynight');
   if (dayNightBtn) {
     dayNightBtn.onclick = () => {
-      const cur = document.documentElement.getAttribute('data-theme') || 'navy';
-      const targetTheme = cur === 'light' ? 'navy' : 'light';
+      const cur = document.documentElement.getAttribute('data-theme') || 'dark';
+      const targetTheme = cur === 'light' ? 'dark' : 'light';
       apply(targetTheme);
       if (typeof window.showToast === 'function') {
         window.showToast(`Theme switched: ${NAMES[targetTheme] || targetTheme}`, 'info');

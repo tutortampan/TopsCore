@@ -549,8 +549,8 @@ class DialogueRoomApp {
     const spCount = Math.max(2, speakers.length);
     const qTurns = (this.questionSpeakerTurns && this.questionSpeakerTurns[activeIdx]) || {};
     const spColors = spCount >= 3
-      ? ['#dc2626', '#ca8a04', '#16a34a']
-      : ['#65a30d', '#ea580c'];
+      ? ['var(--grade-e)', 'var(--grade-c)', 'var(--grade-a)']
+      : ['var(--grade-b)', 'var(--grade-d)'];
 
     const rowsHtml = qs.slice(0, 10).map((qText, qIdx) => {
       const hasDone = isFinished || qIdx < activeIdx;
@@ -560,7 +560,7 @@ class DialogueRoomApp {
       let rowBg = '#ffffff';
       let rowText = '#94a3b8';
       let noColor = '#94a3b8';
-      let statusCellsHtml = `<td colspan="${spCount}" style="text-align:center; padding:4px; vertical-align:middle;"><span style="display:inline-flex; align-items:center; justify-content:center;" title="Locked"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#eab308" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg></span></td>`;
+      let statusCellsHtml = `<td colspan="${spCount}" style="text-align:center; padding:4px; vertical-align:middle;"><span style="display:inline-flex; align-items:center; justify-content:center;" title="Locked"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--grade-c)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg></span></td>`;
 
       if (hasDone) {
         rowBg = 'rgba(56, 189, 248, 0.22)';
@@ -568,7 +568,7 @@ class DialogueRoomApp {
         noColor = '#0f172a';
         statusCellsHtml = speakers.map((_, sIdx) => `
           <td style="text-align:center; padding:2px; vertical-align:middle;${sIdx < spCount - 1 ? ' border-right:1px solid #cbd5e1;' : ''}">
-            <span style="color:#16a34a; font-size:16px; font-weight:var(--fw-strong);" title="Completed (3/3)">✔</span>
+            <span style="color:var(--grade-a); font-size:16px; font-weight:var(--fw-strong);" title="Completed (3/3)">✔</span>
           </td>
         `).join('');
       } else if (isSelected) {
@@ -581,7 +581,7 @@ class DialogueRoomApp {
           const clr = spColors[sIdx % spColors.length];
           let cellInner = '';
           if (cnt >= 3) {
-            cellInner = `<span style="color:#16a34a; font-size:16px; font-weight:var(--fw-strong);" title="3/3 Done">✔</span>`;
+            cellInner = `<span style="color:var(--grade-a); font-size:16px; font-weight:var(--fw-strong);" title="3/3 Done">✔</span>`;
           } else if (isTurnNow) {
             cellInner = cnt > 0
               ? `<span style="display:inline-flex; align-items:center; gap:3px; font-size:12px; font-weight:var(--fw-strong); color:${clr};"><span class="conv-rec-dot"></span>${cnt}</span>`
@@ -608,8 +608,8 @@ class DialogueRoomApp {
 
     const statusColWidth = spCount * 30;
     const hdrColors = spCount >= 3
-      ? ['#ef4444', '#facc15', '#22c55e']
-      : ['#95ff00', '#ff8c00'];
+      ? ['var(--grade-e)', 'var(--grade-c)', 'var(--grade-a)']
+      : ['var(--grade-b)', 'var(--grade-d)'];
     const speakerSubHdrCells = speakers.map((sp, sIdx) => {
       const spName = sp?.id === this.student?.id ? 'You' : this._formatCallName(sp, `S${sIdx + 1}`);
       const initial = (spName === 'You' ? 'Y' : spName.replace(/^(Mr\.|Ms\.)\s*/i, '').trim().charAt(0) || `S${sIdx + 1}`).toUpperCase();
@@ -1219,7 +1219,8 @@ class DialogueRoomApp {
     const btnDash = document.getElementById('btn-return-dashboard');
     if (btnDash) {
       btnDash.onclick = () => {
-        window.location.href = 'lobby.html';
+        const inst = String(this.student?.institution_name || new URLSearchParams(window.location.search).get('inst') || '').trim().toUpperCase();
+        window.location.href = (inst === 'CEC' || inst === 'TOP') ? `lobby.html?inst=${inst}` : 'lobby.html';
       };
     }
 
@@ -1965,6 +1966,10 @@ class DialogueRoomApp {
     if (Array.isArray(this._pendingAudioArchives) && this._pendingAudioArchives.length > 0) {
       await Promise.allSettled(this._pendingAudioArchives);
     }
+    if (evalData?.attemptId) {
+      window.location.href = `result.html?attempt_id=${encodeURIComponent(evalData.attemptId)}`;
+      return;
+    }
     this._showEvaluationModal(evalData);
   }
 
@@ -1979,33 +1984,36 @@ class DialogueRoomApp {
     const prPts = to25(evalData.pillars?.pronunciation?.score ?? evalData.rubric?.pronunciation ?? 0);
     const totalPts = Math.max(0, Math.min(100, fcPts + grPts + vcPts + prPts));
 
+    const tierColor = evalData.color || '#22c55e';
+
     const scoreElem = document.getElementById('modal-final-score');
-    if (scoreElem) scoreElem.textContent = `${evalData.final_score ?? totalPts}%`;
+    if (scoreElem) {
+      scoreElem.textContent = `${evalData.final_score ?? totalPts}%`;
+      scoreElem.style.color = tierColor;
+    }
 
     const ptsElem = document.getElementById('modal-final-points');
-    if (ptsElem) ptsElem.textContent = `${totalPts} / 100 PTS`;
+    if (ptsElem) {
+      ptsElem.textContent = `${totalPts} / 100`;
+      ptsElem.style.color = tierColor;
+    }
 
     const gradeBadge = document.getElementById('modal-final-grade');
     if (gradeBadge) {
-      gradeBadge.textContent = evalData.grade;
-      gradeBadge.style.background = evalData.color;
-      gradeBadge.style.color = evalData.textColor || '#0F172A';
+      gradeBadge.textContent = evalData.grade || '—';
+      gradeBadge.style.color = tierColor;
     }
 
-    const predElem = document.getElementById('modal-final-predicate');
-    if (predElem) predElem.textContent = `${evalData.predicate} Speaking Performance`;
-
-    const sFC = document.getElementById('score-fluency-coherence');
-    if (sFC) sFC.textContent = `${fcPts} / 25`;
-
-    const sGrammar = document.getElementById('score-grammar');
-    if (sGrammar) sGrammar.textContent = `${grPts} / 25`;
-
-    const sVocab = document.getElementById('score-vocab');
-    if (sVocab) sVocab.textContent = `${vcPts} / 25`;
-
-    const sPronunc = document.getElementById('score-pronunciation');
-    if (sPronunc) sPronunc.textContent = `${prPts} / 25`;
+    const setPillarVal = (id, pts) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.textContent = `${pts} / 25`;
+      el.style.color = tierColor;
+    };
+    setPillarVal('score-fluency-coherence', fcPts);
+    setPillarVal('score-grammar', grPts);
+    setPillarVal('score-vocab', vcPts);
+    setPillarVal('score-pronunciation', prPts);
 
     const feedbackElem = document.getElementById('modal-eval-feedback');
     if (feedbackElem) feedbackElem.textContent = evalData.summary || evalData.feedback || '';

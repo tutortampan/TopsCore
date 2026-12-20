@@ -1110,7 +1110,7 @@ export async function renderClassTestSessions(container, context = {}) {
     `;
     const rightHtml = `
       <div style="display:inline-flex; align-items:center; gap:8px;">
-        <span class="badge" style="background:${liveCount > 0 ? 'rgba(var(--grade-a-rgb),0.15)' : 'rgba(var(--quad-c-rgb, 149, 255, 0),0.12)'}; color:${liveCount > 0 ? 'var(--grade-a)' : 'var(--quad-c, #95ff00)'}; border:1px solid ${liveCount > 0 ? 'rgba(var(--grade-a-rgb),0.3)' : 'rgba(var(--quad-c-rgb, 149, 255, 0),0.25)'}; font-size: 12px; font-weight:var(--fw-strong);">
+        <span class="badge" style="background:${liveCount > 0 ? 'rgba(var(--grade-a-rgb),0.15)' : 'rgba(56, 189, 248, 0.14)'}; color:${liveCount > 0 ? 'var(--grade-a)' : 'var(--primary-tactical, #38bdf8)'}; border:1px solid ${liveCount > 0 ? 'rgba(var(--grade-a-rgb),0.3)' : 'rgba(56, 189, 248, 0.32)'}; font-size: 12px; font-weight:var(--fw-strong);">
           ${liveCount > 0 ? `${liveCount} SESSIONS LIVE` : 'SESSIONS STANDBY (0 LIVE)'}
         </span>
       </div>

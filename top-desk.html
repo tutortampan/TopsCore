@@ -15,10 +15,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/style.min.css?v=20261123_v42" />
-  <link rel="stylesheet" href="css/tutor.min.css?v=20261216_v358" />
+  <link rel="stylesheet" href="css/style.min.css?v=20261221_v381" />
+  <link rel="stylesheet" href="css/tutor.min.css?v=20261221_v381" />
   <link rel="preload" href="./js/vendor/supabase.js" as="script" />
-  <link rel="modulepreload" href="./js/tutor.js?v=20261216_v358" />
+  <link rel="modulepreload" href="./js/tutor.js?v=20261221_v365" />
   <link rel="modulepreload" href="./js/api.js" />
   <link rel="modulepreload" href="./js/app.js?v=20261106_v160" />
   <link rel="modulepreload" href="./js/grading.js" />
@@ -33,19 +33,15 @@
   
   <!-- Mandatory Tutor Login Gate (Hidden once authenticated for this institution) -->
   <div id="tutor-login-gate" class="hidden tutor-gate-overlay" style="position:fixed;inset:0 0 40px 0;z-index:9500;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:0;overflow:hidden;">
-    <div class="tutor-gate-brand" style="width:100%;height:140px;min-height:120px;max-height:160px;flex:1 1 auto;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:10px;box-sizing:border-box;"><img src="icons/top-logo-white.png" alt="TOP" style="height:100%;max-height:100%;width:auto;max-width:100%;object-fit:contain;" /></div>
-    <div style="width:100%;max-width:440px;margin-top:auto;padding:10px;box-sizing:border-box;flex:0 0 auto;display:flex;flex-direction:column;">
-    <div class="tutor-gate-card" style="width:100%;border-radius:16px;overflow:hidden;display:flex;flex-direction:column;">
+    <div class="tutor-gate-brand" style="width:100%;min-height:100px;max-height:160px;flex:1 1 auto;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:10px;box-sizing:border-box;"><img src="icons/top-logo-white.png" alt="TOP" style="height:50%;max-height:80px;width:auto;max-width:100%;object-fit:contain;" /></div>
+    <div style="width:100%;max-width:440px;margin-top:0;padding:10px;box-sizing:border-box;flex:0 0 auto;display:flex;flex-direction:column;">
+    <div class="tutor-gate-card" style="width:100%;border-radius:10px;overflow:hidden;display:flex;flex-direction:column;">
       <div style="padding:10px;display:flex;flex-direction:column;gap:10px;">
-        <div style="display:flex;flex-direction:column;gap:4px;">
-          <label for="tutor-login-select" class="tutor-gate-label" style="font-size:12px;font-weight:var(--fw-strong);text-transform:uppercase;">Tutor Name</label>
-          <select id="tutor-login-select" class="tutor-gate-select" style="width:100%;height:40px;padding:0 10px;border-radius:8px;font-size:14px;font-weight:var(--fw-strong);"></select>
-        </div>
-        <div id="tutor-login-preview" class="tutor-gate-preview" style="padding:10px;border-radius:12px;display:flex;flex-direction:column;gap:8px;">
-          <div id="tutor-login-fullname" class="tutor-gate-fullname" style="font-size:14px;font-weight:var(--fw-strong);text-align:center;padding-bottom:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">—</div>
-          <div style="display:flex;align-items:flex-start;gap:10px;">
-            <img id="tutor-login-avatar" class="tutor-gate-avatar" src="icons/tutor-icon-192.png" alt="Tutor" style="width:60px;height:80px;border-radius:8px;object-fit:cover;flex-shrink:0;" />
-            <div style="min-width:0;flex:1;display:grid;grid-template-columns:34px 1fr;gap:4px 8px;font-size:12px;line-height:1.35;align-items:start;">
+        <div id="tutor-login-preview" class="tutor-gate-preview" style="padding:0;border-radius:10px;display:flex;flex-direction:column;gap:0;overflow:hidden;">
+          <div id="tutor-login-fullname" class="tutor-gate-fullname" style="height:40px;min-height:40px;padding:0 10px;font-size:16px;font-weight:var(--fw-title);text-align:left;display:flex;align-items:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">—</div>
+          <div class="tutor-gate-bio-wrap" style="padding:10px;display:flex;align-items:stretch;gap:10px;">
+            <div class="tutor-gate-avatar-wrap"><img id="tutor-login-avatar" class="tutor-gate-avatar" src="icons/tutor-icon-192.png" alt="Tutor" /></div>
+            <div class="tutor-gate-bio-grid" style="min-width:0;flex:1;display:grid;grid-template-columns:34px 1fr;gap:0 8px;font-size:12px;line-height:1.2;align-items:start;">
               <span class="tutor-gate-bio-lbl" style="font-weight:var(--fw-strong);">DoB:</span>
               <span id="tutor-login-dob" class="tutor-gate-bio-val" style="font-weight:var(--fw-strong);">—</span>
               <span class="tutor-gate-bio-lbl" style="font-weight:var(--fw-strong);">Age:</span>
@@ -57,13 +53,17 @@
             </div>
           </div>
         </div>
+        <div style="display:flex;flex-direction:column;gap:4px;">
+          <label for="tutor-login-select" class="tutor-gate-label" style="font-size:12px;font-weight:var(--fw-strong);text-transform:uppercase;">Tutor Name</label>
+          <select id="tutor-login-select" class="tutor-gate-select" style="width:100%;height:40px;padding:0 10px;border-radius:10px;font-size:14px;font-weight:var(--fw-strong);"></select>
+        </div>
         <div class="tutor-gate-pin-box" style="padding:10px;border-radius:10px;text-align:center;display:flex;flex-direction:column;gap:10px;">
           <div class="tutor-gate-pin-title" style="font-size:12px;font-weight:var(--fw-strong);text-transform:uppercase;">Enter 4-Digit Tutor PIN</div>
-          <div style="display:flex;justify-content:center;gap:10px;">
-            <input class="tutor-pin-digit" id="tutor-pin-0" type="password" inputmode="none" readonly maxlength="1" autocomplete="off" style="width:40px;height:40px;text-align:center;border-radius:8px;font-size:16px;font-weight:var(--fw-strong);" />
-            <input class="tutor-pin-digit" id="tutor-pin-1" type="password" inputmode="none" readonly maxlength="1" autocomplete="off" style="width:40px;height:40px;text-align:center;border-radius:8px;font-size:16px;font-weight:var(--fw-strong);" />
-            <input class="tutor-pin-digit" id="tutor-pin-2" type="password" inputmode="none" readonly maxlength="1" autocomplete="off" style="width:40px;height:40px;text-align:center;border-radius:8px;font-size:16px;font-weight:var(--fw-strong);" />
-            <input class="tutor-pin-digit" id="tutor-pin-3" type="password" inputmode="none" readonly maxlength="1" autocomplete="off" style="width:40px;height:40px;text-align:center;border-radius:8px;font-size:16px;font-weight:var(--fw-strong);" />
+          <div class="tutor-pin-row">
+            <input class="tutor-pin-digit" id="tutor-pin-0" type="password" inputmode="none" readonly maxlength="1" autocomplete="off" />
+            <input class="tutor-pin-digit" id="tutor-pin-1" type="password" inputmode="none" readonly maxlength="1" autocomplete="off" />
+            <input class="tutor-pin-digit" id="tutor-pin-2" type="password" inputmode="none" readonly maxlength="1" autocomplete="off" />
+            <input class="tutor-pin-digit" id="tutor-pin-3" type="password" inputmode="none" readonly maxlength="1" autocomplete="off" />
           </div>
           <div class="tutor-pin-keypad" id="tutor-pin-keypad" role="group" aria-label="Numeric Keypad">
             <button type="button" class="tutor-pin-key-btn" data-key="1">1</button>
@@ -157,8 +157,8 @@
           </div>
         </div>
         <!-- Hidden Compatibility Hooks for Logic Engines -->
-        <span class="hidden" id="tutor-header-title" style="display:none !important;">CEC</span>
-        <span class="hidden" id="tutor-header-class-name" style="display:none !important;">Level 1 Basic English</span>
+        <span class="hidden" id="tutor-header-title" style="display:none !important;">TOP</span>
+        <span class="hidden" id="tutor-header-class-name" style="display:none !important;">Evnikom Vocabulary</span>
         <span class="hidden" id="tutor-header-emblem" style="display:none !important;"></span>
         <span class="hidden" id="session-status-badge" style="display:none !important;"></span>
         <span class="hidden" id="session-status-text" style="display:none !important;">STANDBY</span>
@@ -203,27 +203,15 @@
               </div>
 
               <!-- Right: Metadata Rows (DoB -> Age -> Rel -> Adr) -->
-              <div class="tutor-card-metadata">
-                <div class="meta-row">
-                  <span class="meta-lbl">DoB</span>
-                  <span class="meta-sep">:</span>
-                  <span class="meta-val" id="tutor-demographics-dob">07 Nov 1987</span>
-                </div>
-                <div class="meta-row">
-                  <span class="meta-lbl">Age</span>
-                  <span class="meta-sep">:</span>
-                  <span class="meta-val" id="tutor-demographics-age">39 Years Old</span>
-                </div>
-                <div class="meta-row">
-                  <span class="meta-lbl">Rel</span>
-                  <span class="meta-sep">:</span>
-                  <span class="meta-val" id="tutor-demographics-religion">Islam</span>
-                </div>
-                <div class="meta-row">
-                  <span class="meta-lbl">Adr</span>
-                  <span class="meta-sep">:</span>
-                  <span class="meta-val" id="tutor-demographics-address">Jl. Brawijaya No. 12, Pare, Kediri</span>
-                </div>
+              <div class="tutor-card-metadata" style="min-width:0;flex:1;display:grid;grid-template-columns:34px 1fr;gap:0 8px;font-size:12px;line-height:1.2;align-items:start;">
+                <span class="meta-lbl" style="font-weight:var(--fw-strong);">DoB:</span>
+                <span class="meta-val" id="tutor-demographics-dob" style="font-weight:var(--fw-strong);">07 Nov 1987</span>
+                <span class="meta-lbl" style="font-weight:var(--fw-strong);">Age:</span>
+                <span class="meta-val" id="tutor-demographics-age" style="font-weight:var(--fw-strong);">39 Years Old</span>
+                <span class="meta-lbl" style="font-weight:var(--fw-strong);">Rel:</span>
+                <span class="meta-val" id="tutor-demographics-religion" style="font-weight:var(--fw-strong);">Islam</span>
+                <span class="meta-lbl" style="font-weight:var(--fw-strong);">Adr:</span>
+                <span class="meta-val" id="tutor-demographics-address" style="font-weight:var(--fw-strong);word-break:break-word;">—</span>
                 <span id="tutor-demographics-room" class="hidden"></span>
               </div>
             </div>
@@ -261,7 +249,7 @@
           <!-- Full-Width Class Name Banner kept hidden for backward compatibility (Class Name now in Top Header) -->
           <div class="session-name-panel-full hidden" id="panel-session-name" title="Active Class" style="display:none !important;">
             <span class="status-pulse-dot"></span>
-            <span id="arena-header-title" class="arena-header-title-text">Level 3 Vocabulary</span>
+            <span id="arena-header-title" class="arena-header-title-text">Evnikom Vocabulary</span>
           </div>
 
           <!-- 1. Meeting Number & Time Card Strip (Editable Meeting #) -->
@@ -593,7 +581,7 @@
         <span class="dock-btn-icon"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="tc-icon"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg></span>
         <span class="dock-btn-label">GRADES</span>
       </button>
-      <button type="button" class="dock-switch-btn" id="btn-dock-fines" data-tab="fines" title="English Area &amp; Payment">
+      <button type="button" class="dock-switch-btn hidden" id="btn-dock-fines" data-tab="fines" title="English Area &amp; Payment">
         <span class="dock-btn-icon"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="tc-icon"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg></span>
         <span class="dock-btn-label">ENGLISH AREA</span>
         <span class="tab-badge" id="badge-debt-count" style="display:none;">0</span>
@@ -614,14 +602,7 @@
 
     <!-- 50px Bottom Locked Banner -->
     <div id="bottom-ad-banner" class="topscore-locked-banner" style="background:#131c31;">
-      <a href="top.html" id="tutor-gate-exit-btn" title="Switch Role / Exit" aria-label="Switch Role / Exit" style="position:absolute;left:10px;top:5px;width:30px;height:30px;min-width:30px;min-height:30px;background:transparent;border:none;color:rgba(248,250,252,0.78);display:inline-flex;align-items:center;justify-content:center;text-decoration:none;">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
-          <polyline points="16 17 21 12 16 7"></polyline>
-          <line x1="21" y1="12" x2="9" y2="12"></line>
-        </svg>
-      </a>
-      <button type="button" class="tutor-banner-logout-btn hidden" id="btn-tutor-logout" title="Logout / Exit" aria-label="Logout / Exit">
+      <button type="button" class="tutor-banner-logout-btn hidden" id="btn-tutor-logout" title="Logout / Exit" aria-label="Logout / Exit" onclick="window.logoutTutorDesk && window.logoutTutorDesk()">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
           <polyline points="16 17 21 12 16 7"></polyline>
@@ -647,6 +628,6 @@
 
   </div>
 
-  <script type="module" src="js/tutor.js?v=20261216_v358"></script>
+  <script type="module" src="js/tutor.js?v=20261221_v365"></script>
 </body>
 </html>

@@ -32,7 +32,7 @@ export const DEFAULT_SYSTEM_GLOSSARY = [
     group: 'Istilah CEC & Kursus',
     term: 'STEP (1st, 2nd, 3rd Step & X)',
     function_desc: 'Tingkatan jenjang belajar resmi di CEC: 1st Step (dasar), 2nd Step (menengah), 3rd Step (lanjutan), serta X bagi Alumni lulusan 3rd Step. Program tanpa jenjang memakai angka 0.',
-    color_code: '#95ff00',
+    color_code: 'var(--quad-c)',
     color_token: 'Jenjang Belajar',
     sample_val: '1st / 2nd / 3rd / X',
     ssot_ref: 'Kurikulum CEC'
@@ -42,7 +42,7 @@ export const DEFAULT_SYSTEM_GLOSSARY = [
     group: 'Istilah CEC & Kursus',
     term: 'CLASSES (Daftar Kelas Resmi)',
     function_desc: 'Nama kelas mata pelajaran di sistem: Vocabulary (VCB), Basic English (BSC), Storytelling (STT), Speaking (SPK), Grammar (GRM), Grammar for Speaking (GFS), dan Pronunciation (PRN).',
-    color_code: '#ff8c00',
+    color_code: 'var(--quad-b)',
     color_token: 'Mata Pelajaran',
     sample_val: 'Storytelling / Vocabulary',
     ssot_ref: 'Kurikulum CEC'
@@ -62,7 +62,7 @@ export const DEFAULT_SYSTEM_GLOSSARY = [
     group: 'Istilah CEC & Kursus',
     term: 'Istilah Area & Kehidupan Camp',
     function_desc: 'Kata-kata yang sering muncul dalam cerita siswa seperti Camp, Lombok, Mataram, Senggigi, CEC Hall, New Room, dan Grass Room. Diakui sebagai kosakata resmi dalam penilaian lisan.',
-    color_code: '#95ff00',
+    color_code: 'var(--quad-c)',
     color_token: 'Konteks Lokal',
     sample_val: 'Camp CEC · Lombok',
     ssot_ref: 'Konteks Kursus'
@@ -86,7 +86,7 @@ export const DEFAULT_SYSTEM_GLOSSARY = [
     group: 'Elemen & Fitur Sistem',
     term: 'Class Lobby (Ruang Pilih Kelas)',
     function_desc: 'Halaman daftar kelas yang dapat dibuka siswa sesuai jenjangnya. Alumni dapat membuka kembali kelas yang sudah selesai dalam mode baca saja.',
-    color_code: '#95ff00',
+    color_code: 'var(--quad-c)',
     color_token: 'Menu Kelas',
     sample_val: '2nd Storytelling',
     ssot_ref: 'Akses Siswa'
@@ -106,7 +106,7 @@ export const DEFAULT_SYSTEM_GLOSSARY = [
     group: 'Elemen & Fitur Sistem',
     term: 'Storytelling (Monologue & Dialogue)',
     function_desc: 'Tugas harian Monologue (10 pertanyaan, minimal 30 kata per soal, tetap lanjut ke hari berikutnya jika semua soal tuntas) dan Ujian Dialogue (batas lulus minimal 40% / Grade C).',
-    color_code: '#ff8c00',
+    color_code: 'var(--quad-b)',
     color_token: 'Aturan 2nd Step',
     sample_val: '10 Soal × 30 Kata | Min 40%',
     ssot_ref: 'Aturan Storytelling'
@@ -170,7 +170,7 @@ export const DEFAULT_SYSTEM_GLOSSARY = [
     group: 'Super-Header (Tingkat 1)',
     term: 'THEME B',
     function_desc: 'Blok tema kedua kurikulum yang menaungi seluruh tugas harian dan ujian tema B.',
-    color_code: '#95ff00',
+    color_code: 'var(--quad-c)',
     color_token: 'Tema Kedua',
     sample_val: '14/14 | 88% | 264 | B | PASS',
     ssot_ref: 'Tabel Kelas'
@@ -180,7 +180,7 @@ export const DEFAULT_SYSTEM_GLOSSARY = [
     group: 'Super-Header (Tingkat 1)',
     term: 'THEME C',
     function_desc: 'Blok tema ketiga kurikulum yang menaungi seluruh tugas harian dan ujian tema C.',
-    color_code: '#ff8c00',
+    color_code: 'var(--quad-b)',
     color_token: 'Tema Ketiga',
     sample_val: '14/14 | 75% | 225 | C | PASS',
     ssot_ref: 'Tabel Kelas'
@@ -214,7 +214,7 @@ export const DEFAULT_SYSTEM_GLOSSARY = [
     group: 'Sub-Header (Matriks Tema)',
     term: 'TASK (Tugas Harian)',
     function_desc: 'Menampilkan jumlah tugas harian yang sudah diselesaikan siswa dibandingkan targetnya per topik atau per tema.',
-    color_code: '#95ff00',
+    color_code: 'var(--quad-c)',
     color_token: 'Progres Tugas',
     sample_val: '14/14 atau 56/56',
     ssot_ref: 'Kolom Matriks'
@@ -264,7 +264,7 @@ export const DEFAULT_SYSTEM_GLOSSARY = [
     group: 'Sub-Header (Matriks Tema)',
     term: 'W1 – W7 (Words Repetitions)',
     function_desc: 'Rincian pengulangan kosakata kata tunggal (Words 1 s/d 7) pada kelas Vocabulary. Masing-masing berisi 50 soal.',
-    color_code: '#95ff00',
+    color_code: 'var(--quad-c)',
     color_token: 'Latihan Words',
     sample_val: 'W1: 96% | W2: 92%',
     ssot_ref: 'Kelas Vocabulary'
@@ -298,7 +298,7 @@ export const DEFAULT_SYSTEM_GLOSSARY = [
     group: 'Header Kolom Roster',
     term: 'BATCH (Angkatan Belajar)',
     function_desc: 'Kelompok angkatan belajar siswa (contoh: Camp 134, Camp 135, Evnikom EV-07).',
-    color_code: '#ff8c00',
+    color_code: 'var(--quad-b)',
     color_token: 'Angkatan',
     sample_val: 'Camp 135',
     ssot_ref: 'Daftar Siswa'
@@ -342,7 +342,7 @@ export const DEFAULT_SYSTEM_GLOSSARY = [
     group: 'Header Grading & Predikat',
     term: 'A EXCELLENT (Sangat Baik)',
     function_desc: 'Sepertiga teratas di atas batas lulus (misal 87%–99% pada batas 60%, atau 80%–99% pada batas 40%).',
-    color_code: '#00c000',
+    color_code: 'var(--grade-a, #22c55e)',
     color_token: 'Lulus Terbaik',
     sample_val: 'A 92% EXCELLENT',
     ssot_ref: 'Standar Nilai'
@@ -352,7 +352,7 @@ export const DEFAULT_SYSTEM_GLOSSARY = [
     group: 'Header Grading & Predikat',
     term: 'B VERY GOOD (Baik Sekali)',
     function_desc: 'Sepertiga tengah di atas batas lulus (misal 74%–86% pada batas 60%, atau 60%–79% pada batas 40%).',
-    color_code: '#70e000',
+    color_code: 'var(--grade-b, #6ce615)',
     color_token: 'Lulus Menengah',
     sample_val: 'B 80% VERY GOOD',
     ssot_ref: 'Standar Nilai'
@@ -362,7 +362,7 @@ export const DEFAULT_SYSTEM_GLOSSARY = [
     group: 'Header Grading & Predikat',
     term: 'C GOOD (Batas Lulus)',
     function_desc: 'Sepertiga awal mulai dari garis batas lulus minimal (misal 60%–73% pada batas 60%, atau 40%–59% pada batas 40%).',
-    color_code: '#ffff00',
+    color_code: 'var(--grade-c, #facc15)',
     color_token: 'Lulus Minimal',
     sample_val: 'C 65% GOOD',
     ssot_ref: 'Standar Nilai'
@@ -372,7 +372,7 @@ export const DEFAULT_SYSTEM_GLOSSARY = [
     group: 'Header Grading & Predikat',
     term: 'D ENOUGH (Belum Lulus)',
     function_desc: 'Nilai di bawah batas lulus hingga setengah batas lulus (belum memenuhi syarat kelulusan ujian).',
-    color_code: '#ff8000',
+    color_code: 'var(--grade-d, #f47c2d)',
     color_token: 'Di Bawah Batas',
     sample_val: 'D 45% ENOUGH',
     ssot_ref: 'Standar Nilai'
@@ -382,7 +382,7 @@ export const DEFAULT_SYSTEM_GLOSSARY = [
     group: 'Header Grading & Predikat',
     term: 'E LESS (Perlu Bimbingan)',
     function_desc: 'Nilai terendah di bawah setengah batas lulus atau tugas belum dikerjakan.',
-    color_code: '#ff0000',
+    color_code: 'var(--grade-e, #ef4444)',
     color_token: 'Nilai Terendah',
     sample_val: 'E 15% LESS',
     ssot_ref: 'Standar Nilai'
@@ -392,7 +392,7 @@ export const DEFAULT_SYSTEM_GLOSSARY = [
     group: 'Header Grading & Predikat',
     term: 'R REMEDIAL (Perbaikan Nilai)',
     function_desc: 'Penanda riwayat ujian remedial atau perbaikan nilai bagi siswa yang sempat gagal pada percobaan awal.',
-    color_code: '#ff8000',
+    color_code: 'var(--grade-d, #f47c2d)',
     color_token: 'Status Remedial',
     sample_val: 'R (60%)',
     ssot_ref: 'Standar Nilai'
@@ -416,7 +416,7 @@ export const DEFAULT_SYSTEM_GLOSSARY = [
     group: 'Header Dashboard Siswa',
     term: 'GRADE (Predikat Kelas)',
     function_desc: 'Menampilkan huruf predikat pencapaian siswa pada kelas yang sedang dipilih di Dashboard.',
-    color_code: '#00c000',
+    color_code: 'var(--grade-a, #22c55e)',
     color_token: 'Kartu Nilai',
     sample_val: 'A / B / C',
     ssot_ref: 'Dashboard Siswa'
@@ -436,7 +436,7 @@ export const DEFAULT_SYSTEM_GLOSSARY = [
     group: 'Header Dashboard Siswa',
     term: 'NEXT ASSIGNMENT (Tugas Berikutnya)',
     function_desc: 'Kartu penunjuk tugas atau ujian berikutnya yang harus segera dikerjakan oleh siswa.',
-    color_code: '#95ff00',
+    color_code: 'var(--grade-b, #6ce615)',
     color_token: 'Arah Belajar',
     sample_val: 'Start B1 Task',
     ssot_ref: 'Dashboard Siswa'
@@ -460,7 +460,7 @@ export const DEFAULT_SYSTEM_GLOSSARY = [
     group: 'Header Live Monitor',
     term: 'ALARM / INTEGRITY (Status Kejujuran)',
     function_desc: 'Menampilkan peringatan apabila siswa berpindah tab atau keluar dari layar ujian saat mengerjakan.',
-    color_code: '#ff0000',
+    color_code: 'var(--grade-e, #ef4444)',
     color_token: 'Peringatan Ujian',
     sample_val: 'ALARM (2x)',
     ssot_ref: 'Live Monitor'
@@ -470,7 +470,7 @@ export const DEFAULT_SYSTEM_GLOSSARY = [
     group: 'Header Live Monitor',
     term: 'PROCTOR ACTIONS (Tindakan Pengawas)',
     function_desc: 'Tombol tindakan pengawas ujian: beri izin masuk terlambat (Late), izinkan ulang (Retake), atau hentikan sesi (Kick).',
-    color_code: '#ffff00',
+    color_code: 'var(--grade-c, #facc15)',
     color_token: 'Kontrol Pengawas',
     sample_val: 'Late | Retake | Kick',
     ssot_ref: 'Live Monitor'

@@ -343,7 +343,7 @@ Aturan baku antarmuka untuk seluruh tombol aksi, mode toggle, dan kontrol sistem
    - Pergerakan fisik sekecil 1px (`translateY(-1px)`) terbukti membuat garis batas atas tombol (*top border*) terpotong/hilang karena membentur batas *overflow* kontainer atau terdistorsi *sub-pixel rendering*.
    - Efek hover MURNI HANYA elevasi bayangan matte bersih (`box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);`, nol *neon glow* & `text-shadow: none !important;`) dan peningkatan saturasi warna latar tipis (*subtle background tint*), posisi fisik tombol WAJIB tetap diam 100% (*strictly stationary* `transform: none !important;`).
 
-### 3.3 2×2 Orthogonal Institutional Theme Architecture (CEC Black | TOP Navy × Dark | Light SSOT)
+### 3.5 2×2 Orthogonal Institutional Theme Architecture (CEC Black | TOP Navy × Dark | Light SSOT)
 Sistem TopsCore LMS secara resmi menggunakan **Matriks Tema 2×2** yang memisahkan **Identitas Institusi (`data-institution`)** dari **Polaritas Tema (`data-theme="dark" | "light"`)**:
 
 | Institusi | Dark Mode (`data-theme="dark"`) | Light Mode (`data-theme="light"`) | Header Logo Gate/Desk & Banner Bawah |
@@ -360,10 +360,10 @@ Sistem TopsCore LMS secara resmi menggunakan **Matriks Tema 2×2** yang memisahk
 3. **Header Logo Gate & Desk Tetap Permanen**: Di Light Mode, hanya area body, card, form, dan tabel yang berubah menjadi putih/terang; blok header logo atas Gate & Desk tetap mempertahankan warna dasar institusi (`#000000` untuk CEC, `#131C31` untuk TOP).
 4. **Kontras Grade Dark Mode vs Light Mode (SSOT)**:
    - **Dark Mode (`CEC Dark` & `TOP Dark`)**: Menggunakan **Modern Editorial Dark** (non-neon) dengan B/D titik tengah presisi — **★/A `#22C55E`**, **B `#6CE615`**, **C `#FACC15`**, **D `#F47C2D`**, **E `#EF4444`**, Belum Exam `#94A3B8` (teks cutout `#000000` di CEC Dark, `#131C31` di TOP Dark). Tombol aksi Next Test (`▶`) & angka hitungannya menggunakan **Cyan `#38BDF8`**.
-   - **Light Mode (`CEC Light` & `TOP Light`)**: Satu warna tunggal (Fill & Teks identik 100%) mengikuti **Modern Editorial + Warm Marigold `#E5A900` C** dengan B/D titik tengah presisi — **★/A `#15803D`**, **B `#55B00D`**, **C `#E5A900`**, **D `#E35E11`**, **E `#DC2626`**, Belum Exam `#64748B` (teks cutout `#FFFFFF`). Tombol aksi Next Test (`▶`) & angka hitungannya menggunakan **Navy `#131C31` (TOP Light)** dan **Hitam `#000000` (CEC Light)**.
+   - **Light Mode (`CEC Light` & `TOP Light`)**: Satu warna tunggal (Fill & Teks identik 100%) mengikuti **Fruit Palette SSOT** — **★/A `#2E6F24` (Kiwi)**, **B `#65A30D` (Pear)**, **C `#F59E0B` (Mango)**, **D `#EA580C` (Papaya)**, **E `#B91C2E` (Pomegranate)**, Belum Exam `#64748B` (teks cutout `#FFFFFF`). Teks berwarna memakai **Bold (`700`)** dan Grade/Predikat memakai **Extra Bold (`800`)**. Tombol aksi Next Test (`▶`) & angka hitungannya menggunakan **Navy `#131C31` (TOP Light)** dan **Hitam `#000000` (CEC Light)**. Banner atas (50px) & bawah (50px) permanen **Hitam (`#000000`)**.
 5. **100% ★ (Admin vs Student Result)**: Admin: **Pure Green (`#00C000`)** · Student Result Gimmick: **Electric Pink (`#FF2D87`)**.
 
-### 3.4 CEC Tri-Color Wordmark Invariant (SSOT)
+### 3.6 CEC Tri-Color Wordmark Invariant (SSOT)
 1. **CEC Tri-Color Wordmark (Wajib di Seluruh Singkatan `CEC`):**
    - Setiap kali singkatan **`CEC`** ditampilkan sebagai merek/label institusi di seluruh UI teks, badge institusi, header, switcher Admin, maupun portal siswa/tutor, ketiga hurufnya **WAJIB** menggunakan penyusunan warna tri-warna resmi berikut:
      - Huruf **`C`** pertama: **Merah (`#FF0000` / `var(--grade-e)`)**
@@ -452,8 +452,8 @@ Sistem TopsCore LMS secara resmi menggunakan **Matriks Tema 2×2** yang memisahk
 - **Cyan Box Sort Highlight (`.datagrid-sorted-active`)**: Indikator kolom aktif yang sedang disortir wajib menggunakan sorotan border kotak Cyan (`box-shadow: inset 0 0 0 1.5px var(--primary-tactical, #38bdf8)` di mode Dark/Navy dan `#0284c7` di mode Light) + latar tipis Cyan dengan **0px perubahan lebar/tata letak**.
 - **Zero Sort-Trigger Column Resize**: Fungsi `autoSizeTableColumns` mengunci cache berdasarkan dimensi kontainer & jumlah kolom/baris (`${availWidth}:${colCount}:${bodyRows.length}`) tanpa menyertakan panjang teks baris ke-0, sehingga mengklik sortir tidak pernah mengubah ukuran kolom.
 
-### 4.6 Universal Super-Header Continuous Neutral Divider & 20% Group Tint Invariant ("Semua Garis yang Bersambung dari Header Sampai Footer Harus Tebal")
-- **Universal 20% Super-Header Group Tint (SSOT)**: Seluruh sel **Super-Header (Row 1)** berwarna pada seluruh tabel sistem (`Class Hub`, `Student Grade`, `Blueprint`, `Vocab Vault`, `Attendance`, `Board Batches`, dll.) **WAJIB memakai latar tint `20%`** dari warna grupnya sendiri di atas dasar solid header sesuai tema (`#0b1120` Navy, `#1f1f1f` Dark/Black, `#131c31` Light) menggunakan `color-mix(in srgb, currentColor 20%, <base>)` dan fallback `linear-gradient(rgba(..., 0.20), ...), <base>`. Header netral (`STUDENTS DATA`, `OVERALL`, `SECURITY`), Sub-Header (Row 2), dan Sub-Sub-Header (Row 3) tetap memakai latar gelap netral.
+### 4.6 Universal Super-Header Continuous Neutral Divider Invariant ("Semua Garis yang Bersambung dari Header Sampai Footer Harus Tebal")
+- **Solid Neutral Super-Header Background (Zero Tint SSOT)**: Seluruh sel **Super-Header (Row 1)** pada tabel sistem (`Class Hub`, `Student Grade`, `Blueprint`, `Vocab Vault`, `Attendance`, `Board Batches`, dll.) menggunakan latar gelap solid netral sesuai tema (`#0b1120` Navy, `#1f1f1f` Dark/Black, `#131c31` Light) tanpa latar tint `20%`. Identitas 4 pilar (`A`: Grade E, `B`: Grade C, `C`: Grade A, `D`: Ungu `#a855f7`) ditampilkan pada warna teks header.
 - **Universal Centered Header & Sub-Header Invariant (SSOT)**: Seluruh teks pada baris **Super-Header** (Row 1), **Sub-Header** (Row 2), dan **Sub-Sub-Header** (Row 3) di seluruh tabel sistem (`thead th`) **WAJIB rata tengah (`text-align: center !important;`)**. Dilarang merata-kiri atau merata-kanan teks `th` di header tabel (alignment kiri/kanan hanya berlaku pada isi sel `tbody td`).
 - Every vertical line originating from a super-header boundary in Row 1 down to the footer is strictly thick (**2px solid neutral: `border-right: 2px solid rgba(255, 255, 255, 0.22) !important;`**).
 - Continuous across 4 tiers: Row 1 super-headers, Row 2 sub-headers (`.super-hdr-divider`), body data cells (`td.super-hdr-divider`), and summary footer cells (`tfoot td.super-hdr-divider`).
@@ -564,19 +564,25 @@ Sistem TopsCore LMS secara resmi menggunakan **Matriks Tema 2×2** yang memisahk
   - **Strict 5-Column Grid Geometry**: Header dan baris data terkunci tepat 5 kolom (`grid-template-columns: 28px 1fr 48px 40px 38px !important;`) dengan header ringkas: `NO`, `TEST NAME`, `SCORE`, `GRD`, `ACT`. Dilarang menggabungkan class yang menimpa kolom ke-5 (`GRADERETRY` terlarang permanen).
   - **Aturan Baku Sub-Row 7 Nilai Terbaik Task (Top-7 Highest Attempts)**: 7 kotak kecil (pips) di bawah nama Task pada Completed Tests adalah **daftar 7 nilai riwayat percobaan terbaik (Top 7 Highest Scores, sorted descending)**, di mana nilai akhir dan grade task adalah rata-rata dari ke-7 percobaan tersebut. **Aturan ini bersifat permanen dan DILARANG diubah menjadi rainbow pips**.
 
-### 5.2 Hero Score & Grade Showcase Card Invariant (Unified Hero Format SSOT)
+### 5.2 Hero Score, Title Card & Unified Card Standards (SSOT)
+- **Universal Card Foundation (Gate, Desk, Lobby & Result)**:
+  - **Title Card**: Bagian judul berwarna di paling atas di dalam card disebut **Title Card**.
+    - **Format Nama Baku (International Title Case + Full Name + Gender Title)**: Seluruh nama pada Person Card (Student Gate, Lobby, Result; Tutor Gate, Desk) WAJIB menggunakan **Title Case internasional** (kapital di awal tiap kata, mis. `Mr. Taufan Hadi Ahmad`, bukan ALL CAPS) dan **nama lengkap disertai title gender (`Mr.` / `Miss`)** — dilarang memakai nama panggilan/nickname atau nama polos tanpa title.
+    - Pada **Gate** & **Tutor Desk**, Title Card (`40px`) wajib mengikuti warna institusi (**`#000000`** CEC / **`#131c31`** TOP) dengan teks putih **`#ffffff`**, **tidak boleh putih di Light Mode**.
+    - Pada **Lobby** & **Result**, Title Card dan border mengikuti warna Grade **★/A/B/C/D/E** sesuai tema (`var(--tier-color)`).
+  - **Unified `10px` Radius & Solid Surface**: Seluruh card berjarak `10px` memakai **`border-radius: 10px`** dan **surface solid** (`#0B0B0B` CEC Dark, `#131C31` TOP Dark, `#0F172A` netral Dark, `#FFFFFF` Light — bebas RGBA campur-campur).
+  - **Full End-to-End Hero Cards (Lobby & Result)**: Kartu identitas teratas di `lobby.html` (`#welcome-banner-section`) dan `result.html` (`#result-identity-card`) tampil **full end-to-end & flush-top** (`width: 100%; margin: 0; border-radius: 0; border-top/left/right: none;`), sedangkan elemen di bawahnya memiliki margin kiri-kanan `10px` (`width: calc(100% - 20px)`).
+  - **Dynamic 3:4 Photo Aligned Top-to-Bottom**: Pada card biodata (Gate, Tutor Desk, Result), container body memakai `align-items: stretch; gap: 10px; padding: 10px;` dan foto memakai `height: 100%; aspect-ratio: 3 / 4; border-radius: 10px;` agar tepi atas-bawah foto sejajar persis dengan baris teks paling atas hingga paling bawah.
 - **Universal Unified Hero Card Standard (Dashboard, Profile Modal & Result Page SSOT)**:
-  - Seluruh kartu profil hero siswa (`dashboard.html`, `#studentProfileModal`, `result.html`) menerapkan tata letak baku terpadu:
-    1. **Spacing & Padding (Strict 10px Lock)**: Jarak antar-kartu 10px dan jarak konten internal ke border luar tepat **10px** (`padding: 10px !important; gap: 10px !important;`).
-    2. **Avatar Kolom Kiri**: Avatar foto/SVG siswa berukuran baku **70px × 70px** (`.hero-avatar-wrap`, `.hero-avatar-img`), border halus `1.5px solid rgba(255, 255, 255, 0.12)`, terpusat dan rapi.
-    3. **Identitas Siswa Kolom Tengah**:
+  - Mengikuti aturan umum padding/gap `10px` (§1.2), matte palette (§3.4), dan zero subtitle clutter (§1.7), seluruh kartu profil hero siswa (`dashboard.html`, `#studentProfileModal`, `result.html`) menerapkan tata letak baku terpadu:
+    1. **Avatar Kolom Kiri**: Avatar foto/SVG siswa berukuran baku **70px × 70px** (`.hero-avatar-wrap`, `.hero-avatar-img`), border halus `1.5px solid rgba(255, 255, 255, 0.12)`, terpusat dan rapi.
+    2. **Identitas Siswa Kolom Tengah**:
        - Nama Siswa: **20px Inter Bold** (`font-size: 20px; font-weight: 800; font-family: var(--font-display, 'Inter', sans-serif); line-height: 1.2;`).
        - Baris Metadata: **12px Inter Regular** (`font-size: 12px; font-weight: 400; color: #94A3B8; margin-top: 4px;`) dengan format `Batch • Class • Level`.
-    4. **Dual Metrics Kolom Kanan**:
+    3. **Dual Metrics Kolom Kanan**:
        - Pasangan metrik `RATE %` dan `PTS` ditampilkan horizontal dengan angka **20px Inter Bold**, warna angka dinamis mengikuti warna Grade siswa (`theme.color`).
        - Label metrik: **12px Inter** berbobot regular warna slate (`#94A3B8`).
-    5. **Badge Grade Bulat**: Lingkaran grade berdiameter **44px** (`.grade-circle-44`), latar belakang mengikuti warna token Grade siswa, huruf Grade berbobot `font-weight: 800` warna **Dark Slate (`#0F172A`)** untuk seluruh simbol (★, A, B, C, D, E).
-    6. **Zero Subtitle Clutter**: Dilarang menampilkan teks subtitle deskriptif yang redundan di bawah nama siswa.
+    4. **Badge Grade Bulat**: Lingkaran grade berdiameter **44px** (`.grade-circle-44`), latar belakang mengikuti warna token Grade siswa, huruf Grade berbobot `font-weight: 800` warna **Dark Slate (`#0F172A`)** untuk seluruh simbol (★, A, B, C, D, E).
 - **Standar Metrik Hero Individual**: Metrik hero tunggal pada kartu nilai (`#bottom-stat-avg-score` dan `#stat-overall-grade-value`) menerapkan **Level 0 Hero Metric (30px, Inter 800 Extra Bold)** dengan tabular-nums dan elevasi matte bersih (tanpa glow).
 
 ### 5.3 Student Gate & Cascade Login Invariants (index.html SSOT)
@@ -596,24 +602,15 @@ Sistem TopsCore LMS secara resmi menggunakan **Matriks Tema 2×2** yang memisahk
 - **Viewport Auto-Centering (100dvh - 50px Lock)**:
   - Kontainer halaman login `.login-page` menggunakan `min-height: calc(100vh - 50px); min-height: calc(100dvh - 50px);` dengan `padding: 10px;` simetris di keempat sisinya.
   - Kontainer kartu `.login-wrapper` berlabuh secara otomatis di titik tengah geometris dan optis layar (*auto vertically centered*) antara batas atas layar dan batas atas banner bawah 50px, melenyapkan pergeseran ke atas (*zero upward-drift*).
-- **Universal 10px Container Gap & Card Internal Padding Invariant**:
-  - Jarak antar seksi kartu cascade pada mobile corridor 430px terkunci tepat **10px** (`.login-wrapper { gap: 10px; }`, `.cascade-section.selected { margin-bottom: 10px; }`, `.cascade-section.unlocked { margin-bottom: 10px; }`).
-  - Jarak elemen internal kartu ke garis batas luar (*Card Internal Padding*) terkunci tepat **10px** (`.cascade-header { padding: 10px 14px; gap: 10px; }`, `.cascade-body { padding: 10px; }`, `.pin-section { padding: 10px; }`).
+- **Spatial, Hover & Zero-Emoji Compliance**: Mengikuti `10px` container gap & card padding (§1.2: `.login-wrapper { gap: 10px; }`, `.cascade-header { padding: 10px 14px; gap: 10px; }`, `.cascade-body, .pin-section { padding: 10px; }`), stationary hover `transform: none !important;` (§3.4), dan zero emoji (§2.3, pakai vektor SVG).
 - **Options Grid Dynamic Shrink-to-Fit Invariant (Anti-Gap Kosong)**:
-  - Kontainer daftar pilihan (`.options-grid`) **DILARANG KERAS** menggunakan `min-height` statis (seperti `min-height: 120px;`).
-  - Kontainer wajib menyesuaikan tinggi secara dinamis mengikuti jumlah item (*shrink-to-fit*), sehingga bila hanya ada 1 atau 2 opsi (misal institusi/program `TOP`), jarak tepi bawah tombol ke garis pembatas luar kotak tetap **tepat 10px presisi**.
-  - Batas maksimal kontainer adalah `max-height: 35vh` dengan scrollbar tipis 4px.
+  - Kontainer daftar pilihan (`.options-grid`) **DILARANG KERAS** menggunakan `min-height` statis (seperti `min-height: 120px;`); tinggi menyesuaikan jumlah item (*shrink-to-fit*) dengan `max-height: 35vh` dan scrollbar tipis 4px.
 - **Kapsul Pilihan Siswa / Dropdown Touch Target Invariant (Level 2.5 SSOT)**:
-  - Tombol kapsul pilihan siswa (`.opt-card`) wajib memiliki tinggi sentuh ergonomis mobile minimal **44px** (`min-height: 44px; padding: 11px 14px; border-radius: 10px; gap: 12px;`) untuk melenyapkan kesan sempit/gepeng.
-  - Teks nama siswa wajib berukuran **14px** (Level 2.5 Specialized Selects, `font-weight: 600; line-height: 1.35;`) dengan bullet dot vektor Tactical Cyan (`#38bdf8`) dan aksen kontras matte saat aktif (`.active`).
-  - Label seksi terlipat (`.cascade-label`) menggunakan `min-width: 68px; max-width: 90px; width: auto;` agar nama siswa terpilih pada baris atas tidak terpotong elipsis (`...`) sesuai aturan *Universal Zero-Truncation Invariant*.
+  - Tombol kapsul pilihan siswa (`.opt-card`) wajib memiliki tinggi sentuh ergonomis mobile minimal **44px** (`min-height: 44px; padding: 11px 14px; border-radius: 10px; gap: 12px;`) dengan teks **14px** (`font-weight: 600; line-height: 1.35;`), bullet dot Tactical Cyan (`#38bdf8`), dan aksen kontras matte saat aktif (`.active`).
+  - Label seksi terlipat (`.cascade-label`) menggunakan `min-width: 68px; max-width: 90px; width: auto;` agar nama siswa terpilih pada baris atas tidak terpotong elipsis (`...`).
 - **Netralisasi Digit PIN (False Affordance Prevention)**:
-  - Kotak digit PIN yang sedang diketik (`.pin-digit.filled`) **DILARANG KERAS menggunakan warna Hijau** (`#00c000`). Hijau eksklusif untuk Grade A (Sukses / Kelulusan). Digit PIN yang belum terverifikasi wajib berkarakter **Netral** (White/Slate Subtle: `border-color: rgba(255, 255, 255, 0.35); background: rgba(255, 255, 255, 0.08); color: #fff;`).
+  - Kotak digit PIN yang sedang diketik (`.pin-digit.filled`) **DILARANG KERAS menggunakan warna Hijau** (`#00c000`); wajib netral (`border-color: rgba(255, 255, 255, 0.35); background: rgba(255, 255, 255, 0.08); color: #fff;`).
   - Kotak aktif/fokus dan tombol "Sign In" wajib menggunakan token **Tactical Blue** (`#38bdf8` / `#0284c7`), bukan warna ungu legacy.
-- **Strict Zero-Movement Hover Invariant**:
-  - Tombol opsi siswa (`.opt-card:hover`) wajib *strictly stationary* (`transform: none !important;`), efek interaksi murni berupa background tint dan elevasi drop-shadow matte tanpa glow.
-- **Strict Zero Emojis Invariant**:
-  - Seluruh kotak pencarian wajib menggunakan ikon vektor SVG Search murni, unicode emoji `🔍` dilarang keras.
 - **PWA Install Banner Ergonomics & Placement Invariant**:
   - Banner instalasi PWA (`.pwa-install-banner`) disisipkan tepat di antara judul brand `TOPS CORE` dan kartu langkah 1 (`#sec-institution`).
   - Menggunakan `margin: 0;` dengan gap vertikal 10px otomatis dari `.login-wrapper`.
@@ -628,31 +625,16 @@ Sistem TopsCore LMS secara resmi menggunakan **Matriks Tema 2×2** yang memisahk
 - **Invarian Eliminasi Truncation**: Pembagian 2 baris ini menjamin judul tes dapat terbaca utuh 100% pada koridor mobile 350px–430px tanpa terpotong elipsis (`...`).
 
 ### 5.5 Faculty & Staff Identity Card Standards (Tutor & Staff ID Badge SSOT)
-- **Konsep & Arsitektur Kartu Tanda Pengenal (ID Badge Style)**:
-  - Seluruh kartu pengenal pengajar (Tutor), instruktur, dan staf di lingkungan TopsCore (baik pada panel dashboard admin, roster staff, maupun detail profil) WAJIB diformat dengan **estetika Kartu Tanda Pengenal Fisik (Physical ID Badge)**:
-    - **Lanyard Clip Notch**: Indikator slot gantungan tali lanyard di bagian atas tengah kartu (`width: 32px; height: 4px; border-radius: 2px;`).
-    - **Photo / Avatar Frame**: Avatar berukuran 44px–48px dengan border aksen gender dan status dot online.
-    - **Bidang Data Wajib**: `NAME`, `GENDER`, `DOB / AGE` (format tanggal lahir disertai kalkulasi usia otomatis, e.g. `14 May 1995 (31 yrs)`), `ADDRESS` (alamat asal/domisili), `ASSIGNED CLASSES`, dan status tugas live.
-    - **Security Stamp & Digital Barcode**: Nomor registrasi ID staf monospace (`TC-CEC-TUTOR-###` / `TC-TOP-INST-###`) dan strip barcode visual di bagian bawah kartu.
-- **Standar Pembeda Institusi: CEC vs TOP (Institutional Differentiation SSOT)**:
-  - 🏛️ **Kartu CEC Campus Faculty (`.tutor-id-card.tenant-cec`)**:
-    - **Header Tag**: **Tactical Cyan (`#38bdf8` / `var(--primary-tactical)`)** dengan badge `CEC ACADEMIC FACULTY`.
-    - **Spesialisasi Akademik**: Menampilkan penugasan jenjang level mengajar (`Level 1`, `Level 2`, `Level 3`) dan modalitas kelas (Vocabulary, Speaking, Storytelling, Basic, Grammar).
-  - 🏨 **Kartu TOP Corporate Instructor (`.tutor-id-card.tenant-top`)**:
-    - **Header Tag**: **Dark Orange (`#ff8c00` / `var(--quad-b)`)** dengan badge `TOP CORPORATE INSTRUCTOR`.
-    - **Spesialisasi Korporat**: Menampilkan penugasan program korporat (*Evnikom*, *Sheraton*, *Tamata*), fokus hospitality/perhotelan, dan penanda Level 0 (Non-Level).
-- **Aturan Baku Aksen Warna Gender (Gender Color Accent SSOT)**:
-  - 🍏 **Tutor & Staf Pria (Male — `.gender-male`)**:
-    - **Aksen Warna**: **Electric Lime (`#95ff00` / `var(--grade-b)`)** pada border kiri kartu (4px solid), avatar frame, lanyard notch, dan badge gender.
-    - **Kontras Teks Wajib**: Teks di dalam badge gender Lime WAJIB menggunakan warna **Dark Slate (`#0f172a`)** tebal (Inter 800) untuk menjamin keterbacaan tinggi.
-  - 🌸 **Tutor & Staf Wanita (Female — `.gender-female`)**:
-    - **Aksen Warna**: **Electric Pink (`#ff2d87` / `var(--quad-a)`)** pada border kiri kartu (4px solid), avatar frame, lanyard notch, dan badge gender.
-    - **Kontras Teks Wajib**: Teks di dalam badge gender Pink WAJIB menggunakan warna **Crisp White (`#ffffff`)** tebal (Inter 800).
-- **Spatial & Typography Invariants**:
-  - Padding internal kartu strictly **10px** (`padding: 10px !important`).
-  - Gap antar kartu strictly **10px** (`gap: 10px`).
-  - Tipografi 100% Inter (Nama **14px Bold** `#ffffff`, Label **12px** `#94a3b8`, Value **12px** `#f8fafc`). Zero sub-12px.
-  - Dilarang keras menggunakan warna abu-abu pudar untuk nama tutor; nama wajib kontras tinggi dan mudah diidentifikasi.
+- **Konsep & Arsitektur Kartu Tanda Pengenal (Physical ID Badge Style)**:
+  - Seluruh kartu pengenal pengajar (Tutor), instruktur, dan staf (`.tutor-id-card`) mengikuti padding/gap `10px` (§1.2) dengan tipografi Inter (Nama `14px Bold` kontras tinggi, Label `12px` `#94a3b8`, Value `12px` `#f8fafc`) dan **elemen ID fisik**:
+    - **Lanyard Clip Notch**: Slot gantungan lanyard di atas tengah kartu (`width: 32px; height: 4px; border-radius: 2px;`).
+    - **Photo / Avatar Frame**: `aspect-ratio: 3 / 4` dinamis sejajar atas-bawah teks biodata (`align-items: stretch`) atau `44px–48px` pada ID grid admin, dengan border radius `10px`.
+    - **Bidang Data Wajib**: `NAME`, `GENDER`, `DOB / AGE` (e.g. `14 May 1995 (31 yrs)`), `ADDRESS`, `ASSIGNED CLASSES`, dan status tugas live.
+    - **Security Stamp & Digital Barcode**: Serial monospace (`TC-CEC-TUTOR-###` / `TC-TOP-INST-###`) dan strip barcode visual di bawah kartu.
+- **Pembeda Institusi & Aksen Gender**:
+  - **CEC (`.tenant-cec`)**: Tag **Tactical Cyan (`#38bdf8`)** dengan badge `CEC ACADEMIC FACULTY` + jenjang level (`Level 1–3`) & modalitas kelas.
+  - **TOP (`.tenant-top`)**: Tag **Dark Orange (`#ff8c00`)** dengan badge `TOP CORPORATE INSTRUCTOR` + program korporat (*Evnikom*, *Sheraton*, *Tamata*) & penanda Level 0.
+  - **Aksen Gender Standar** *(dikecualikan pada banner Attendance Dashboard — lihat §6.6)*: Male (`.gender-male`) memakai **Electric Lime (`#95ff00`)** dengan teks badge `#0f172a`; Female (`.gender-female`) memakai **Electric Pink (`#ff2d87`)** dengan teks badge `#ffffff` (border kiri `4px solid`, avatar frame, lanyard notch, badge gender).
 
 ### 5.6 Result Page Unified Student Architecture & Vertical Card Invariants (`result.html` SSOT)
 - **Unified Student-Only View (Zero Admin Override UI)**:
@@ -713,18 +695,12 @@ Sistem TopsCore LMS secara resmi menggunakan **Matriks Tema 2×2** yang memisahk
   - **Non-Level**: Badge Level pada header dashboard disembunyikan/ditiadakan (dianggap kosong), dan seluruh kelas program dapat diakses langsung.
   - **Alumni**: Mempertahankan *Lifetime Universal Access* ke seluruh kelas program di Class Lobby dan Dashboard, dengan badge bertuliskan **`ALUMNI`** / **`X`** berwarna ungu matte (`#c084fc`).
 
-### 6.6 Faculty & Tutor Identity Card Standards (2-Column Grid & Standardized Badge Geometry SSOT)
-- **2-Column Vertical Grid Layout**: On the Attendance Dashboard (Domain A, Right Panel 50%), tutor identity cards strictly render in a balanced **2-column grid** (`grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; align-content: start;`). For CEC (6 tutors), this forms an elegant 3-row $\times$ 2-column matrix; for TOP (2 tutors), it forms 1 row $\times$ 2 columns.
-- **Pure White Background & High Contrast**: Card backgrounds strictly enforce **`#ffffff`** (`background: #ffffff !important; color: #0f172a !important;`), paired with dark text for maximum legibility.
-- **Unified Title Area Banners (Zero Gender Lime/Pink)**:
-  - Banner kartu profil tutor (`.tutor-card-banner`) **DILARANG** menggunakan warna gender Lime/Pink; gunakan warna Title Area resmi (`#0369a1` / `#0284c7` sesuai §1.5.1) dengan teks putih **16px Inter 800 ALL CAPS**.
-- **Friendly Callout Nicknames**: Banners must feature the tutor's formal name alongside their friendly nickname in quotes (e.g. `"Mr. Top"`, `"Mr. Amrul"`, `"Miss Elysa"`, `"Miss Nizan"`, `"Miss Cita"`, `"Miss Amelia"`, `"Miss Siti"`).
-- **Physical ID Badge Geometry**:
-  - Banner height: ~28px (`padding: 6px 10px;`).
-  - Avatar frame: 38px $\times$ 38px rounded square with colored border.
-  - Structured metadata rows: DOB/Age, Address (truncated with hover tooltip), and assigned class chips.
-  - Bottom security stamp: Monospace ID serial (`TC-CEC-TUTOR-XXX` / `TC-TOP-INST-XXX`) and faux barcode glyphs.
-  - Total card height: ~156px–165px, enabling 3 rows to fit cleanly within the viewport height.
+### 6.6 Attendance Dashboard Tutor Grid Specialization (2-Column Grid & White Badge SSOT)
+*(Spesialisasi tampilan grid untuk §5.5 pada Attendance Dashboard Domain A, Right Panel 50%)*:
+- **2-Column Vertical Grid Layout**: Kartu pengajar dirender dalam grid 2 kolom (`grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; align-content: start;`) — 3 baris × 2 kolom untuk CEC (6 tutor), 1 baris × 2 kolom untuk TOP (2 tutor).
+- **Pure White Background & High Contrast**: Background card wajib **`#ffffff`** (`background: #ffffff !important; color: #0f172a !important;`) dengan teks gelap.
+- **Unified Title Area Banners (Zero Gender Lime/Pink)**: Banner `.tutor-card-banner` **DILARANG** memakai warna gender Lime/Pink; wajib memakai warna Title Area resmi (`#0369a1` / `#0284c7` sesuai §1.5.1) dengan teks putih **16px Inter 800 ALL CAPS** yang menyertakan nama formal + nickname dalam tanda kutip (e.g. `"Mr. Top"`, `"Mr. Amrul"`, `"Miss Elysa"`, `"Miss Nizan"`, `"Miss Cita"`, `"Miss Amelia"`, `"Miss Siti"`).
+- **Compact Grid Geometry**: Banner height ~28px (`padding: 6px 10px;`), avatar `38px × 38px` rounded square, biodata/serial/barcode mengikuti §5.5, dengan total tinggi card ~`156px–165px` agar 3 baris muat penuh dalam viewport.
 
 ### 6.7 Mobile Tutor Desk Workspace Invariants (Level Box, Class Schedule, Time Card & Time Colour SSOT)
 - **1. Level Box SSOT**:

@@ -303,10 +303,9 @@ export function renderCecWordmarkHtml(extraClass = '') {
   return `<span class="cec-wordmark${cls}" style="font-weight:var(--fw-strong);letter-spacing:0.04em;"><span class="cec-tri-c1" style="color:#ef4444;">C</span><span class="cec-tri-e" style="color:#facc15;">E</span><span class="cec-tri-c2" style="color:#38bdf8;">C</span></span>`;
 }
 
-/** Default polarity per institution (CEC = Black Dark | TOP = White+Navy Light) */
+/** Default polarity per institution (Both CEC & TOP default to Light Mode) */
 export function getDefaultInstitutionTheme(institution) {
-  const inst = String(institution || '').trim().toUpperCase();
-  return inst === 'TOP' ? 'light' : 'dark';
+  return 'light';
 }
 
 /** Scoped localStorage key so CEC and TOP tabs never overwrite each other's theme */
@@ -357,7 +356,7 @@ export function applyInstitutionTheme(institution, modeOverride = null, scope = 
 
   const metaTheme = document.querySelector('meta[name="theme-color"]');
   if (metaTheme) {
-    metaTheme.setAttribute('content', '#000000');
+    metaTheme.setAttribute('content', inst === 'TOP' ? '#131c31' : '#000000');
   }
 
   // Sync any Sun/Moon toggle icons on the page

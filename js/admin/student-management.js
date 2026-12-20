@@ -557,10 +557,17 @@ export async function renderStudents(area, options = {}) {
   });
 
   // 1 Program 1 Table: Dynamic Active Programs (Auto-show when active, auto-hide when inactive)
-  const activePrograms = (allPrograms || []).filter(p => p.is_active !== false);
+  const activeTenantPre = typeof window.getActiveTenant === 'function' ? window.getActiveTenant() : 'ALL';
+  const activePrograms = (allPrograms || []).filter(p => {
+    if (p.is_active === false) return false;
+    if ((activeTenantPre === 'CEC' || activeTenantPre === 'TOP') && typeof window.isProgramInTenant === 'function') {
+      return window.isProgramInTenant(p.name, p.institution_id, activeTenantPre);
+    }
+    return true;
+  });
   activePrograms.sort((a, b) => (a.name || '').localeCompare(b.name || ''));
 
-  // Ensure active batch is selected (from memory or localStorage)
+  // Ensure active batch is selected (from memory or localStorage) and belongs to activeTenantPre
   if (!window._filterBatchId) {
     const savedBatchId = localStorage.getItem('topscore_selected_batch_id');
     const isValidSaved = savedBatchId && (allBatches || []).some(b => b.id === savedBatchId);
@@ -569,15 +576,21 @@ export async function renderStudents(area, options = {}) {
     }
   }
 
-  // If filtered by batch, auto-detect program
+  // If filtered by batch, auto-detect program and reject cross-tenant batch
   if (window._filterBatchId && allBatches) {
     const matchedBatch = allBatches.find(b => b.id === window._filterBatchId);
     if (matchedBatch && matchedBatch.program_id) {
-      window._filterProgramId = matchedBatch.program_id;
+      if (activePrograms.some(p => p.id === matchedBatch.program_id)) {
+        window._filterProgramId = matchedBatch.program_id;
+      } else {
+        window._filterBatchId = null;
+        window._filterBatchName = null;
+        window._filterProgramId = null;
+      }
     }
   }
 
-  // Ensure current active program is selected (defaults to selected or 1st active program; no "All Programs" tab)
+  // Ensure current active program is selected (defaults to selected or 1st active program in activeTenantPre)
   let currentProgram = activePrograms.find(p => p.id === window._filterProgramId);
   if (!currentProgram && activePrograms.length > 0) {
     const savedProgId = localStorage.getItem('topscore_selected_program_id');

@@ -55,11 +55,11 @@ const ARCH_CATALOG = {
             </div>
             <div style="padding:8px 10px; font-size:12px; color:var(--admin-text-main, #cbd5e1); display:flex; align-items:center; background:rgba(255,255,255,0.01);">
               <div style="flex:1; font-weight:var(--fw-strong); color:#ffffff;">Ahmad Fauzi</div>
-              <div style="flex:0.6; text-align:center;"><span style="color:#00c000; font-weight:var(--fw-strong);">14/14</span></div>
+              <div style="flex:0.6; text-align:center;"><span style="color:var(--grade-a); font-weight:var(--fw-strong);">14/14</span></div>
               <div style="flex:0.7; text-align:center; font-variant-numeric:tabular-nums;">95%</div>
               <div style="flex:0.7; text-align:center; font-variant-numeric:tabular-nums; font-weight:var(--fw-strong);">285</div>
-              <div style="flex:0.6; text-align:center;"><span class="badge" style="background:#00c000; color:#ffffff; font-weight:var(--fw-strong); font-size:12px; padding:2px 8px; border-radius:4px;">A</span></div>
-              <div style="flex:1; text-align:right; font-weight:var(--fw-strong); color:#95ff00;">100% ★</div>
+              <div style="flex:0.6; text-align:center;"><span class="badge" style="background:var(--grade-a); color:#ffffff; font-weight:var(--fw-strong); font-size:12px; padding:2px 8px; border-radius:4px;">A</span></div>
+              <div style="flex:1; text-align:right; font-weight:var(--fw-strong); color:var(--grade-b);">100% ★</div>
             </div>
           </div>
         `
@@ -78,21 +78,21 @@ const ARCH_CATALOG = {
           fontWeight: 800
         },
         tokens: [
-          { key: 'star', label: 'Star (100% Perfect)', token: '--grade-star', hex: 'var(--grade-star, #a855f7)' },
-          { key: 'gradeA', label: 'Grade A (87-99% Excellent)', token: '--grade-a', hex: '#00c000' },
-          { key: 'gradeB', label: 'Grade B (74-86% Very Good)', token: '--grade-b', hex: '#70e000' },
-          { key: 'gradeC', label: 'Grade C (60-73% Good)', token: '--grade-c', hex: '#FFFF00' },
-          { key: 'gradeD', label: 'Grade D (30-59% Enough)', token: '--grade-d', hex: '#FF8000' },
-          { key: 'gradeE', label: 'Grade E (0-29% Less)', token: '--grade-e', hex: '#FF0000' }
+          { key: 'star', label: 'Star (100% Perfect)', token: '--grade-star', hex: 'var(--grade-star, #22c55e)' },
+          { key: 'gradeA', label: 'Grade A (87-99% Excellent)', token: '--grade-a', hex: '#22c55e' },
+          { key: 'gradeB', label: 'Grade B (74-86% Very Good)', token: '--grade-b', hex: '#6ce615' },
+          { key: 'gradeC', label: 'Grade C (60-73% Good)', token: '--grade-c', hex: '#facc15' },
+          { key: 'gradeD', label: 'Grade D (30-59% Enough)', token: '--grade-d', hex: '#f47c2d' },
+          { key: 'gradeE', label: 'Grade E (0-29% Less)', token: '--grade-e', hex: '#ef4444' }
         ],
         renderPreview: (specs, tokens) => `
           <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
-            <span style="background:${tokens.star || 'var(--grade-star, #a855f7)'}; color:#0f172a; font-weight:${specs.fontWeight}; font-size:${specs.fontSize}px; padding:${specs.badgePadding}; border-radius:${specs.borderRadius}px; box-shadow:0 0 10px rgba(192,132,252,0.4);">★ 100% PERFECT</span>
-            <span style="background:${tokens.gradeA || '#00c000'}; color:#ffffff; font-weight:${specs.fontWeight}; font-size:${specs.fontSize}px; padding:${specs.badgePadding}; border-radius:${specs.borderRadius}px;">A 95% EXCELLENT</span>
-            <span style="background:${tokens.gradeB || '#70e000'}; color:#0f172a; font-weight:${specs.fontWeight}; font-size:${specs.fontSize}px; padding:${specs.badgePadding}; border-radius:${specs.borderRadius}px;">B 80% VERY GOOD</span>
-            <span style="background:${tokens.gradeC || '#FFFF00'}; color:#0f172a; font-weight:${specs.fontWeight}; font-size:${specs.fontSize}px; padding:${specs.badgePadding}; border-radius:${specs.borderRadius}px;">C 65% GOOD</span>
-            <span style="background:${tokens.gradeD || '#FF8000'}; color:#0f172a; font-weight:${specs.fontWeight}; font-size:${specs.fontSize}px; padding:${specs.badgePadding}; border-radius:${specs.borderRadius}px;">D 45% ENOUGH</span>
-            <span style="background:${tokens.gradeE || '#FF0000'}; color:#ffffff; font-weight:${specs.fontWeight}; font-size:${specs.fontSize}px; padding:${specs.badgePadding}; border-radius:${specs.borderRadius}px;">E 20% LESS</span>
+            <span style="background:${tokens.star || 'var(--grade-star, #22c55e)'}; color:#0f172a; font-weight:${specs.fontWeight}; font-size:${specs.fontSize}px; padding:${specs.badgePadding}; border-radius:${specs.borderRadius}px; box-shadow:0 0 10px rgba(34,197,94,0.4);">★ 100% PERFECT</span>
+            <span style="background:${tokens.gradeA || 'var(--grade-a, #22c55e)'}; color:#ffffff; font-weight:${specs.fontWeight}; font-size:${specs.fontSize}px; padding:${specs.badgePadding}; border-radius:${specs.borderRadius}px;">A 95% EXCELLENT</span>
+            <span style="background:${tokens.gradeB || 'var(--grade-b, #6ce615)'}; color:#0f172a; font-weight:${specs.fontWeight}; font-size:${specs.fontSize}px; padding:${specs.badgePadding}; border-radius:${specs.borderRadius}px;">B 80% VERY GOOD</span>
+            <span style="background:${tokens.gradeC || 'var(--grade-c, #facc15)'}; color:#0f172a; font-weight:${specs.fontWeight}; font-size:${specs.fontSize}px; padding:${specs.badgePadding}; border-radius:${specs.borderRadius}px;">C 65% GOOD</span>
+            <span style="background:${tokens.gradeD || 'var(--grade-d, #f47c2d)'}; color:#0f172a; font-weight:${specs.fontWeight}; font-size:${specs.fontSize}px; padding:${specs.badgePadding}; border-radius:${specs.borderRadius}px;">D 45% ENOUGH</span>
+            <span style="background:${tokens.gradeE || 'var(--grade-e, #ef4444)'}; color:#ffffff; font-weight:${specs.fontWeight}; font-size:${specs.fontSize}px; padding:${specs.badgePadding}; border-radius:${specs.borderRadius}px;">E 20% LESS</span>
           </div>
         `
       }
@@ -276,7 +276,7 @@ const ARCH_CATALOG = {
             <div style="display:flex; align-items:center; gap:8px; font-size:${specs.fontSize}px; color:var(--admin-text-muted, #94a3b8); font-weight:var(--fw-strong);">
               <span><strong style="color:var(--admin-text-main, #f8fafc);">Domain D</strong> · System Architecture Studio</span>
               <span>·</span>
-              <span style="color:#00c000; font-weight:var(--fw-strong);">● Online</span>
+              <span style="color:var(--grade-a); font-weight:var(--fw-strong);">● Online</span>
             </div>
             <button type="button" style="height:${specs.buttonHeight}px; line-height:30px; padding:0 10px; font-size:12px; font-weight:var(--fw-strong); border-radius:4px; background:${tokens.btnAccent || '#ff2d87'}; border:1px solid ${tokens.btnAccent || '#ff2d87'}; color:#ffffff; cursor:pointer;">
               Edit Mode

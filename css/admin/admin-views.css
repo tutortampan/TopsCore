@@ -361,7 +361,7 @@
    ============================================================ */
 
 .antigravity-panel {
-  background: #090d16;
+  background: var(--admin-canvas-bg, #090d16);
   color: #f1f5f9;
   min-height: 100%;
 }
@@ -440,7 +440,7 @@
 }
 
 .purge-modal-box {
-  background: #0f172a;
+  background: var(--admin-header-bg, #0f172a);
   border: 2px solid var(--clr-danger);
   box-shadow: 0 25px 50px -12px rgba(var(--grade-e-rgb), 0.35);
   border-radius: 12px;
@@ -1042,7 +1042,7 @@ body.global-edit-mode-on #theme-manager-flat-table td select:focus,
 body.global-edit-mode-on .vault-edit-input:focus {
   border-color: #ffffff !important;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35) !important;
-  background: #1e293b !important;
+  background: var(--admin-row-hover, #1e293b) !important;
 }
 
 /* Save feedback animation for inline cells */
@@ -1054,7 +1054,7 @@ body.global-edit-mode-on .vault-edit-input:focus {
   }
   100% {
     border-color: rgba(255, 255, 255, 0.5) !important;
-    background: #0f172a !important;
+    background: var(--admin-header-bg, #0f172a) !important;
     box-shadow: none !important;
   }
 }
@@ -1067,7 +1067,7 @@ body.global-edit-mode-on .vault-edit-input:focus {
   }
   100% {
     border-color: rgba(255, 255, 255, 0.5) !important;
-    background: #0f172a !important;
+    background: var(--admin-header-bg, #0f172a) !important;
     box-shadow: none !important;
   }
 }
@@ -1316,7 +1316,7 @@ body.global-edit-mode-on .vault-edit-input:focus {
 }
 
 .students-filter-bar-slim select.form-input-slim option {
-  background: #0f172a;
+  background: var(--admin-header-bg, #0f172a);
   color: #f8fafc;
 }
 
@@ -1612,7 +1612,7 @@ body.global-edit-mode-on .vault-edit-input:focus {
 /* Yellow-Themed Time Adjustment Popover Panels */
 .card-add-time-menu,
 #live-modal-add-time-menu {
-  background: #0f172a !important;
+  background: var(--admin-header-bg, #0f172a) !important;
   border: 2px solid var(--grade-c) !important;
   border-radius: 10px !important;
   box-shadow: 0 16px 36px rgba(0, 0, 0, 0.92) !important;
@@ -1788,7 +1788,7 @@ body.admin-body[data-theme="light"] .btn-wireframe-live-view:active {
   position: sticky;
   top: 0;
   z-index: 20;
-  background: #0f172a;
+  background: var(--admin-header-bg, #0f172a);
 }
 
 .live-monitor-table thead th {

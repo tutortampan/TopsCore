@@ -25,15 +25,16 @@ import { fetchInstitutions, fetchPrograms, fetchBatches, fetchStudentsByProgram,
       studentId: null, studentName: null,
     };
 
-    // ── Remember Me & Institution Gate Lock (Default: Enabled) ──
-    const REMEMBER_KEY = 'topscore_saved_login_v2';
+    // ── Remember Me & Institution Gate Lock (Strictly Scoped per Institution) ──
+    const REMEMBER_KEY_BASE = 'topscore_saved_login_v2';
+    const REMEMBER_KEY = _forcedInst ? `${REMEMBER_KEY_BASE}_${_forcedInst}` : REMEMBER_KEY_BASE;
     const LOCKED_INST_KEY = 'topscore_locked_institution';
 
     function resolveLockedInstitution() {
       try {
-        if (typeof window !== 'undefined' && (window.__FORCED_INSTITUTION === 'CEC' || window.__FORCED_INSTITUTION === 'TOP')) {
-          localStorage.setItem(LOCKED_INST_KEY, window.__FORCED_INSTITUTION);
-          return window.__FORCED_INSTITUTION;
+        if (_forcedInst === 'CEC' || _forcedInst === 'TOP') {
+          localStorage.setItem(LOCKED_INST_KEY, _forcedInst);
+          return _forcedInst;
         }
         const params = new URLSearchParams(window.location.search);
         const paramInst = (params.get('inst') || params.get('tenant') || '').trim().toUpperCase();
@@ -63,17 +64,39 @@ import { fetchInstitutions, fetchPrograms, fetchBatches, fetchStudentsByProgram,
     });
 
     function getSavedLogin() {
-      try { return JSON.parse(localStorage.getItem(REMEMBER_KEY)) || null; }
-      catch { return null; }
+      try {
+        const raw = localStorage.getItem(REMEMBER_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && (!LOCKED_INSTITUTION || String(parsed.institutionName || '').trim().toUpperCase() === LOCKED_INSTITUTION)) {
+            return parsed;
+          }
+        }
+        if (!_forcedInst) return null;
+        // Fallback migration from legacy unscoped key ONLY if its institution matches _forcedInst
+        const legacyRaw = localStorage.getItem(REMEMBER_KEY_BASE);
+        if (legacyRaw) {
+          const legacy = JSON.parse(legacyRaw);
+          if (legacy && String(legacy.institutionName || '').trim().toUpperCase() === _forcedInst) {
+            localStorage.setItem(REMEMBER_KEY, legacyRaw);
+            return legacy;
+          }
+        }
+        return null;
+      } catch {
+        return null;
+      }
     }
 
     function saveLogin() {
-      localStorage.setItem(REMEMBER_KEY, JSON.stringify({
+      const payload = JSON.stringify({
         institutionId: state.institutionId, institutionName: state.institutionName,
         programId: state.programId, programName: state.programName,
         batchId: state.batchId, batchName: state.batchName,
         studentId: state.studentId, studentName: state.studentName,
-      }));
+      });
+      localStorage.setItem(REMEMBER_KEY, payload);
+      localStorage.setItem(REMEMBER_KEY_BASE, payload);
       const instNorm = (state.institutionName || '').trim().toUpperCase();
       if (instNorm === 'CEC' || instNorm === 'TOP') {
         try { localStorage.setItem(LOCKED_INST_KEY, instNorm); } catch (_) {}
@@ -92,6 +115,24 @@ import { fetchInstitutions, fetchPrograms, fetchBatches, fetchStudentsByProgram,
       }
     }
 
+    function toPersonTitleCase(name) {
+      return String(name || '')
+        .trim()
+        .split(/\s+/)
+        .filter(Boolean)
+        .map(w => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase())
+        .join(' ');
+    }
+
+    function formatStudentTitleName(name, gender) {
+      const base = toPersonTitleCase(String(name || '').replace(/^(Mr\.|Miss|Ms\.|Mrs\.|King|Queen)\s+/i, '').trim());
+      if (!base) return 'Student';
+      const g = String(gender || '').trim().toLowerCase();
+      if (g === 'male' || g === 'm') return `Mr. ${base}`;
+      if (g === 'female' || g === 'f') return `Miss ${base}`;
+      return base;
+    }
+
     function collapseSection(id, label, stepNumId) {
       const el = document.getElementById(id);
       if (el) {
@@ -99,32 +140,49 @@ import { fetchInstitutions, fetchPrograms, fetchBatches, fetchStudentsByProgram,
         const selLabel = document.getElementById(`sel-${id.replace('sec-','')}-label`);
         if (selLabel) {
           if (id === 'sec-student' && document.querySelector('.login-page.gate-fixed-layout')) {
+            const formattedInitName = toPersonTitleCase(label);
             const fallbackSvg = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'><rect width='40' height='40' rx='20' fill='%231e293b'/><circle cx='20' cy='15' r='7' fill='%2364748b'/><path d='M8 34c2-6 7-9 12-9s10 3 12 9' fill='%2364748b'/></svg>";
             selLabel.innerHTML = `
               <div class="gate-student-card">
                 <div class="gate-student-top">
-                  <div class="gate-student-meta-name">${escHtml(label)}</div>
+                  <div class="gate-student-meta-name">${escHtml(formattedInitName)}</div>
                 </div>
                 <div class="gate-student-body">
-                  <img id="gate-selected-student-avatar" class="gate-student-avatar" src="${fallbackSvg}" alt="${escHtml(label)}" />
+                  <div class="gate-student-avatar-wrap">
+                    <div class="gate-student-avatar-box">
+                      <img id="gate-selected-student-avatar" class="gate-student-avatar" src="${fallbackSvg}" alt="${escHtml(label)}" />
+                    </div>
+                  </div>
                   <div class="gate-student-bio">
                     <div class="gate-bio-row"><span class="gate-bio-lbl">DoB:</span><span class="gate-bio-val" id="gate-bio-dob">—</span></div>
                     <div class="gate-bio-row"><span class="gate-bio-lbl">Age:</span><span class="gate-bio-val" id="gate-bio-age">—</span></div>
                     <div class="gate-bio-row"><span class="gate-bio-lbl">Rel:</span><span class="gate-bio-val" id="gate-bio-rel">—</span></div>
-                    <div class="gate-bio-row"><span class="gate-bio-lbl">Adr:</span><span class="gate-bio-val" id="gate-bio-adr">—</span></div>
+                    <div class="gate-bio-row"><span class="gate-bio-lbl">Adr:</span><span class="gate-bio-val gate-bio-adr-val" id="gate-bio-adr">—</span></div>
                   </div>
                 </div>
               </div>
             `;
+            const syncGateAvatarBox = () => {
+              requestAnimationFrame(() => {
+                const bio = document.querySelector('.gate-student-bio');
+                const box = document.querySelector('.gate-student-avatar-box');
+                if (!bio || !box) return;
+                const h = Math.round(bio.getBoundingClientRect().height);
+                if (h > 0) box.style.width = `${Math.round(h * 0.75)}px`;
+              });
+            };
+            syncGateAvatarBox();
             if (state.studentId) {
               getSupabase().then(sb => {
                 if (!sb) return;
                 sb.from('students')
-                  .select('photo_url, birth_date, religion, province, city, district, village')
+                  .select('name, gender, photo_url, birth_date, religion, province, city, district, village')
                   .eq('id', state.studentId)
                   .maybeSingle()
                   .then(({ data }) => {
                     if (!data) return;
+                    const titleNameEl = document.querySelector('#sec-student .gate-student-meta-name');
+                    if (titleNameEl) titleNameEl.textContent = formatStudentTitleName(data.name || label, data.gender);
                     const img = document.getElementById('gate-selected-student-avatar');
                     if (img && data.photo_url) {
                       img.onerror = () => { img.src = fallbackSvg; };
@@ -155,9 +213,16 @@ import { fetchInstitutions, fetchPrograms, fetchBatches, fetchStudentsByProgram,
                       const fDist = data.district ? formatDistrictName(data.district) : '';
                       const fCity = data.city ? formatCityDistrict(data.city) : '';
                       const fProv = data.province ? formatProvinceName(data.province) : '';
-                      const adr = [fVill, fDist, fCity, fProv].filter(Boolean).join(', ') || '—';
-                      adrEl.textContent = adr;
+                      const postal = data.postal_code ? String(data.postal_code).trim() : '';
+                      const line1 = [fVill, fDist, fCity].filter(Boolean).join(', ');
+                      const line2 = [fProv, postal].filter(Boolean).join(' ');
+                      if (line1 && line2) {
+                        adrEl.innerHTML = `${escHtml(line1)}<br>${escHtml(line2)}`;
+                      } else {
+                        adrEl.textContent = line1 || line2 || '—';
+                      }
                     }
+                    syncGateAvatarBox();
                   }).catch(() => {});
               }).catch(() => {});
             }
@@ -631,10 +696,10 @@ import { fetchInstitutions, fetchPrograms, fetchBatches, fetchStudentsByProgram,
       }
     });
 
-    // --- Restore saved login (Remember Me) ---
+    // --- Restore saved login (Remember Me, strictly scoped per institution) ---
     async function restoreSavedLogin() {
       const saved = getSavedLogin();
-      if (!saved) {
+      if (!saved || (LOCKED_INSTITUTION && String(saved.institutionName || '').trim().toUpperCase() !== LOCKED_INSTITUTION)) {
         await loadInstitutions();
         return;
       }

@@ -24,9 +24,9 @@
   <link
     href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"
     rel="stylesheet" />
-  <link rel="stylesheet" href="css/style.min.css?v=20261217_v378" />
+  <link rel="stylesheet" href="css/style.min.css?v=20261221_v381" />
   <!-- TopsCore Consolidated Master Workstation Stylesheet (Minified) -->
-  <link rel="stylesheet" href="css/admin.min.css?v=20261217_v378" />
+  <link rel="stylesheet" href="css/admin.min.css?v=20261221_v381" />
   <link rel="stylesheet" href="css/components/avatars.min.css?v=20261107_v161" />
 
   <!-- High-Performance Parallel ES Module Preload Graph -->
@@ -37,9 +37,9 @@
   <link rel="modulepreload" href="./js/grading.js?v=20261116_v591" />
   <link rel="modulepreload" href="./js/svg-icons.js?v=20261114_v493" />
   <link rel="modulepreload" href="./js/admin/datagrid.js?v=20261121_v659" />
-  <link rel="modulepreload" href="./js/admin/admin-init.js?v=20261116_v591" />
-  <link rel="modulepreload" href="./js/admin/app.js?v=20261207_v710" />
-  <link rel="modulepreload" href="./js/admin/student-management.js?v=20261202_v706" />
+  <link rel="modulepreload" href="./js/admin/admin-init.js?v=20261221_v711" />
+  <link rel="modulepreload" href="./js/admin/app.js?v=20261221_v714" />
+  <link rel="modulepreload" href="./js/admin/student-management.js?v=20261221_v716" />
   <link rel="modulepreload" href="./js/admin/classes-hub.js?v=20261127_v693" />
   <link rel="modulepreload" href="./js/admin/tests-access.js?v=20261121_v521" />
   <link rel="modulepreload" href="./js/admin/system-glossary.js?v=20261121_v105" />
@@ -49,8 +49,21 @@
   <script>
     // Immediate Theme Preload (Zero Flash); sw.js already bypasses room.html & admin/ caching
     (function() {
-      var t = localStorage.getItem('topscore_theme') || 'navy';
-      if (t !== 'light' && t !== 'navy') t = 'navy';
+      var inst = '';
+      try { inst = (sessionStorage.getItem('topscore_active_tenant') || '').toUpperCase(); } catch (_) {}
+      if (inst !== 'TOP' && inst !== 'CEC') {
+        try {
+          var params = new URLSearchParams(window.location.search);
+          var q = (params.get('inst') || params.get('tenant') || '').toUpperCase();
+          if (q === 'TOP' || q === 'CEC') inst = q;
+        } catch (_) {}
+      }
+      if (inst !== 'TOP' && inst !== 'CEC') inst = 'CEC';
+      var t = null;
+      try { t = localStorage.getItem('topscore_theme'); } catch (_) {}
+      if (t === 'navy' || t === 'black') t = 'dark';
+      if (t !== 'light' && t !== 'dark') t = 'dark';
+      document.documentElement.setAttribute('data-institution', inst);
       document.documentElement.setAttribute('data-theme', t);
     })();
   </script>
@@ -481,17 +494,16 @@
   </div>
 
   <script type="module" src="./js/svg-icons.js?v=20261116_v603"></script>
-  <script type="module" src="./js/admin/admin-init.js?v=20261116_v603"></script>
-  <script type="module" src="js/admin/app.js?v=20261207_v710"></script>
+  <script type="module" src="./js/admin/admin-init.js?v=20261221_v711"></script>
+  <script type="module" src="js/admin/app.js?v=20261221_v714"></script>
   <script type="module" src="./js/pwa.js?v=20261216_v340"></script>
 
 
 
   <div id="bottom-ad-banner" class="topscore-locked-banner">
     <div class="tenant-switcher-capsule bottom-banner-tenant-switcher" id="sidebar-tenant-switcher-container" role="group" aria-label="Institution Filter">
-      <button type="button" class="btn-tenant-toggle active" id="btn-tenant-all" data-tenant="ALL" title="View All Institutions">ALL</button>
-      <button type="button" class="btn-tenant-toggle" id="btn-tenant-cec" data-tenant="CEC" title="Filter to CEC Only">CEC</button>
-      <button type="button" class="btn-tenant-toggle" id="btn-tenant-top" data-tenant="TOP" title="Filter to TOP Only">TOP</button>
+      <button type="button" class="btn-tenant-toggle active" id="btn-tenant-cec" data-tenant="CEC" title="Switch to CEC">CEC</button>
+      <button type="button" class="btn-tenant-toggle" id="btn-tenant-top" data-tenant="TOP" title="Switch to TOP">TOP</button>
     </div>
     <button type="button" class="banner-brand-content" id="pwa-inline-refresh-btn" title="Refresh / Sync" aria-label="Refresh / Sync" onclick="window.location.reload();" style="pointer-events:auto;background:transparent;border:none;width:auto !important;height:40px;min-height:40px;padding:0 10px;margin:0;cursor:pointer;color:inherit;font:inherit;letter-spacing:inherit;">
       <img src="icons/topscore-logo-white.png" alt="TopsCore" class="banner-logo-img" style="height:20px;width:auto;object-fit:contain;display:block;" />

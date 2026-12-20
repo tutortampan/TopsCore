@@ -107,7 +107,7 @@ const CEC_STEP_GROUPS = [
   {
     key: 'step1',
     label: '1ST STEP',
-    color: 'var(--grade-b, #95ff00)',
+    color: 'var(--grade-e)',
     classes: [
       { code: 'CAMP-1BASIC', short: 'BSC', title: 'Camp 1st Basic English' },
       { code: 'CAMP-1GRMMR', short: 'GRM', title: 'Camp 1st Grammar' },
@@ -119,7 +119,7 @@ const CEC_STEP_GROUPS = [
   {
     key: 'step2',
     label: '2ND STEP',
-    color: 'var(--grade-d, #ff8c00)',
+    color: 'var(--grade-c)',
     classes: [
       { code: 'CAMP-2GFORS', short: 'GFS', title: 'Camp 2nd Grammar for Speaking' },
       { code: 'CAMP-2GRMMR', short: 'GRM', title: 'Camp 2nd Grammar' },
@@ -131,7 +131,7 @@ const CEC_STEP_GROUPS = [
   {
     key: 'step3',
     label: '3RD STEP',
-    color: 'var(--quad-a, #ff2d87)',
+    color: 'var(--grade-a)',
     classes: [
       { code: 'CAMP-3GRMMR', short: 'GRM', title: 'Camp 3rd Grammar' },
       { code: 'CAMP-3PRONC', short: 'PRN', title: 'Camp 3rd Pronunciation' },
@@ -144,12 +144,26 @@ const CEC_STEP_GROUPS = [
 
 const TOP_PROGRAM_GROUPS = [
   {
-    key: 'top',
-    label: 'TOP PROGRAMS',
-    color: 'var(--primary-tactical, #38bdf8)',
+    key: 'evnikom',
+    label: 'EVNIKOM',
+    color: 'var(--grade-e)',
     classes: [
-      { code: 'EVNK-VOCAB', short: 'EVN', title: 'Evnikom Vocabulary' },
-      { code: 'SHRT-VOCAB', short: 'SHR', title: 'Sheraton Vocabulary' },
+      { code: 'EVNK-VOCAB', short: 'EVN', title: 'Evnikom Vocabulary' }
+    ]
+  },
+  {
+    key: 'sheraton',
+    label: 'SHERATON',
+    color: 'var(--grade-c)',
+    classes: [
+      { code: 'SHRT-VOCAB', short: 'SHR', title: 'Sheraton Vocabulary' }
+    ]
+  },
+  {
+    key: 'tamata',
+    label: 'TAMATA',
+    color: 'var(--grade-a)',
+    classes: [
       { code: 'TPTC-VOCAB', short: 'TMT', title: 'Tamata Vocabulary' }
     ]
   }
@@ -322,7 +336,7 @@ function _openTutorPhotoModal(state, inst, tutorId, onUpdated) {
               <img id="tpzm-preview-img" src="${esc(displaySrc)}" referrerpolicy="no-referrer" alt="${esc(tutor.full_name)}" style="width:100%;height:100%;object-fit:cover;object-position:${objPos};display:block;" />
             </div>
             <div style="font-size:12px;color:#94a3b8;text-align:center;">
-              Synced to <strong style="color:#38bdf8;">Google Drive (Tutor Photos)</strong> &amp; <strong style="color:#95ff00;">${esc(inst)}</strong>
+              Synced to <strong style="color:#38bdf8;">Google Drive (Tutor Photos)</strong> &amp; <strong style="color:var(--quad-c);">${esc(inst)}</strong>
             </div>
           ` : `
             <div id="tpzm-crop-stage" style="width:240px;height:320px;border-radius:10px;overflow:hidden;border:2px solid rgba(56,189,248,0.55);background:#020617;position:relative;"></div>
@@ -582,7 +596,7 @@ export async function renderBoardTutorsView(area, ctx) {
       <div style="display:inline-flex;align-items:center;gap:6px;font-size:12px;">
         <span style="color:#64748b;font-weight:var(--fw-strong);text-transform:uppercase;margin-right:2px;">Filter:</span>
         <button type="button" onclick="window._setBoardTutorFilter('ALL')" style="height:30px !important;line-height:30px !important;padding:0 10px;border-radius:4px;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;${filterStatus === 'ALL' ? 'background:#38bdf8;color:#060b18;border:none;' : 'background:rgba(255,255,255,0.06);color:#94a3b8;border:1px solid rgba(255,255,255,0.1);'}">ALL (${allTutors.length})</button>
-        <button type="button" onclick="window._setBoardTutorFilter('TEACHING')" style="height:30px !important;line-height:30px !important;padding:0 10px;border-radius:4px;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;${filterStatus === 'TEACHING' ? 'background:#95ff00;color:#060b18;border:none;' : 'background:rgba(149,255,0,0.1);color:#95ff00;border:1px solid rgba(149,255,0,0.3);'}">TEACHING (${cntTeach})</button>
+        <button type="button" onclick="window._setBoardTutorFilter('TEACHING')" style="height:30px !important;line-height:30px !important;padding:0 10px;border-radius:4px;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;${filterStatus === 'TEACHING' ? 'background:var(--quad-c);color:#060b18;border:none;' : 'background:rgba(149,255,0,0.1);color:var(--quad-c);border:1px solid rgba(149,255,0,0.3);'}">TEACHING (${cntTeach})</button>
         <button type="button" onclick="window._setBoardTutorFilter('NON_TEACHING')" style="height:30px !important;line-height:30px !important;padding:0 10px;border-radius:4px;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;${filterStatus === 'NON_TEACHING' ? 'background:#ffff00;color:#060b18;border:none;' : 'background:rgba(255,255,0,0.1);color:#ffff00;border:1px solid rgba(255,255,0,0.3);'}">NON-TEACHING (${cntNon})</button>
         <button type="button" onclick="window._setBoardTutorFilter('INACTIVE')" style="height:30px !important;line-height:30px !important;padding:0 10px;border-radius:4px;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;${filterStatus === 'INACTIVE' ? 'background:#ff0000;color:#ffffff;border:none;' : 'background:rgba(255,0,0,0.1);color:#ff0000;border:1px solid rgba(255,0,0,0.3);'}">INACTIVE (${cntInact})</button>
       </div>
@@ -591,7 +605,7 @@ export async function renderBoardTutorsView(area, ctx) {
       <div style="display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:var(--fw-strong);">
         <span style="color:var(--admin-text-main,#f8fafc);">${esc(inst)} Tutors: <strong style="color:#38bdf8;">${filteredTutors.length}</strong></span>
         <span style="color:#475569;">·</span>
-        <span style="color:var(--admin-text-main,#f8fafc);">Teaching: <strong style="color:#95ff00;">${cntTeach}</strong></span>
+        <span style="color:var(--admin-text-main,#f8fafc);">Teaching: <strong style="color:var(--quad-c);">${cntTeach}</strong></span>
       </div>
     `;
     const editBtnStyle = isEditMode
@@ -599,7 +613,7 @@ export async function renderBoardTutorsView(area, ctx) {
       : 'height:30px !important;min-height:30px !important;max-height:30px !important;line-height:30px !important;padding:0 10px !important;font-size:12px !important;font-weight:var(--fw-strong);border-radius:4px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;background:transparent;border:1px solid rgba(255,255,255,0.2);color:#cbd5e1;';
     const rightHtml = `
       <div style="display:inline-flex;align-items:center;gap:10px;font-size:12px;color:#94a3b8;font-weight:var(--fw-strong);white-space:nowrap;">
-        ${isEditMode ? `<button type="button" onclick="window._addBoardTutor()" style="height:30px !important;padding:0 10px;border-radius:4px;border:1px solid rgba(149,255,0,0.45);background:rgba(149,255,0,0.12);color:#95ff00;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;">+ Add Tutor</button>` : ''}
+        ${isEditMode ? `<button type="button" onclick="window._addBoardTutor()" style="height:30px !important;padding:0 10px;border-radius:4px;border:1px solid rgba(149,255,0,0.45);background:rgba(149,255,0,0.12);color:var(--quad-c);font-size:12px;font-weight:var(--fw-strong);cursor:pointer;">+ Add Tutor</button>` : ''}
         <button type="button" id="btn-toggle-board-edit-mode" onclick="window.toggleBoardEditMode()" style="${editBtnStyle}">${isEditMode ? `${getSvgIcon('check', 14)} Done Editing` : `${getSvgIcon('edit', 14)} Edit Mode`}</button>
       </div>
     `;

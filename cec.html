@@ -1,68 +1,9 @@
 <!DOCTYPE html>
-<html lang="en" translate="no" class="notranslate" data-institution="CEC" data-theme="navy">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="google" content="notranslate" />
   <meta name="robots" content="noindex, nofollow" />
-  <title>CEC — Cake English Course</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/style.min.css?v=20261216_v341" />
-  <link rel="stylesheet" href="css/auth.min.css?v=20261125_v680" />
-  <link rel="icon" type="image/svg+xml" href="icons/cec-logo.svg" />
-  <style>
-    .role-gateway-card {
-      width: 100%;
-      max-width: 420px;
-      background: #0b0b0b;
-      border: 1px solid rgba(255, 255, 0, 0.32);
-      border-radius: 16px;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-    }
-    .role-gateway-header {
-      padding: 20px 10px;
-      text-align: center;
-      background: #000000;
-      border-bottom: 1px solid rgba(255, 255, 0, 0.2);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 6px;
-    }
-    .role-gateway-body {
-      padding: 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-    .role-choice-btn {
-      min-height: 60px;
-      padding: 10px 10px;
-      border-radius: 12px;
-      border: 1px solid rgba(255, 255, 0, 0.28);
-      background: #121212;
-      color: #ffffff;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      text-decoration: none;
-      cursor: pointer;
-    }
-    .role-choice-btn:hover {
-      border-color: #ffff00;
-      background: #1a1a1a;
-    }
-    .role-choice-title { font-size: 16px; font-weight:var(--fw-strong); color: #ffffff; }
-    .role-choice-sub { font-size: 12px; font-weight:var(--fw-body); color: #d4d4d8; }
-    .role-choice-arrow { font-size: 16px; font-weight:var(--fw-strong); color: #ffff00; }
-  </style>
-</head>
-<body class="notranslate" translate="no" data-institution="CEC" data-theme="navy">
+  <title>CEC — Student Gate</title>
   <script>
     (function () {
       try {
@@ -70,60 +11,10 @@
           window.location.replace('lobby.html');
           return;
         }
-        var tutRaw = sessionStorage.getItem('topscore_tutor_session') || localStorage.getItem('topscore_tutor_session');
-        if (tutRaw) {
-          var tut = JSON.parse(tutRaw);
-          if (tut && tut.tutor_id && String(tut.institution || '').toUpperCase() === 'CEC') {
-            window.location.replace('cec-desk.html');
-          }
-        }
       } catch (_) {}
+      window.location.replace('cec-gate.html' + window.location.search + window.location.hash);
     })();
   </script>
-
-  <div style="width:100%;height:40px;min-height:40px;max-height:40px;background:#000000;border-bottom:1px solid rgba(255,255,0,0.2);display:flex;align-items:center;justify-content:center;padding:5px 10px;box-sizing:border-box;">
-    <img src="icons/cec-logo.png" alt="CEC" style="height:100%;max-height:100%;width:auto;object-fit:contain;" />
-  </div>
-  <div class="login-page" style="height:calc(100vh - 80px);max-height:calc(100vh - 80px);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:10px;background:#000000;">
-    <div class="role-gateway-card" role="main">
-      <div class="role-gateway-header">
-        <div style="font-size:56px;font-weight:var(--fw-strong);letter-spacing:0.08em;line-height:1;">
-          <span style="color:#ff0000;">C</span><span style="color:#ffff00;">E</span><span style="color:#38bdf8;">C</span>
-        </div>
-        <div style="font-size:14px;font-weight:var(--fw-strong);color:#d4d4d8;letter-spacing:0.04em;">Cake English Course</div>
-      </div>
-
-      <div class="role-gateway-body">
-        <a href="cec-gate.html" class="role-choice-btn">
-          <div>
-            <div class="role-choice-title">Students</div>
-            <div class="role-choice-sub">CEC-Lobby</div>
-          </div>
-          <span class="role-choice-arrow">→</span>
-        </a>
-        <a href="cec-desk.html" class="role-choice-btn">
-          <div>
-            <div class="role-choice-title">Tutor</div>
-            <div class="role-choice-sub">CEC-Desk</div>
-          </div>
-          <span class="role-choice-arrow">→</span>
-        </a>
-      </div>
-    </div>
-  </div>
-
-  <div id="bottom-ad-banner" class="topscore-locked-banner" style="background:#000000;border-top:1px solid rgba(255,255,0,0.25);">
-    <a href="room.html?inst=CEC" id="admin-portal-link" class="bottom-bar-btn" style="position:absolute;left:10px;width:30px;height:30px;display:inline-flex;align-items:center;justify-content:center;color:#ffff00;border-radius:8px;border:1px solid rgba(255,255,0,0.3);background:#0b0b0b;" title="Admin Room" aria-label="Admin Room">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <path d="M13 4h3a2 2 0 0 1 2 2v14"/>
-        <path d="M2 20h20"/>
-        <path d="M13 20V4a1 1 0 0 0-1-1H6a1 1 0 0 0-1 1v16"/>
-        <path d="M10 12h.01"/>
-      </svg>
-    </a>
-    <div class="bottom-bar-center">
-      <img src="icons/topscore-logo-white.png" alt="TopsCore" class="banner-logo-img" style="height:20px;width:auto;object-fit:contain;display:block;" />
-    </div>
-  </div>
-</body>
+</head>
+<body></body>
 </html>

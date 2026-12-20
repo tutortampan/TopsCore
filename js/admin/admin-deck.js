@@ -9,12 +9,12 @@ import { getSupabase } from '../supabase.js?v=20261106_v160';
 // Main Canvas: 50-50 Vertical Split (15 Classes | Faculty ID Badges)
 // ═══════════════════════════════════════════════════════════════
 const C = {
-  STAR:    'var(--grade-star, #00c000)',   // ★ Excellent 100% (Green in Admin Workstation)
-  A:       '#00c000',   // A Very Good 90–99%
-  B:       'var(--grade-b, #70e000)',   // B Very Good 80–89%
-  C:       '#ffff00',   // C Enough 60–79%
-  D:       'var(--grade-d, #ff8000)',   // D Less 30–59%
-  E:       '#ff0000',   // E Fail 0–29%
+  STAR:    'var(--grade-star, #22c55e)',   // ★ Excellent 100% (Green in Admin Workstation)
+  A:       'var(--grade-a, #22c55e)',   // A Very Good 90–99%
+  B:       'var(--grade-b, #6ce615)',   // B Very Good 80–89%
+  C:       'var(--grade-c, #facc15)',   // C Enough 60–79%
+  D:       'var(--grade-d, #f47c2d)',   // D Less 30–59%
+  E:       'var(--grade-e, #ef4444)',   // E Fail 0–29%
   TACT:    '#38bdf8',   // Tactical Cyan (primary)
   PINK:    '#ff2d87',   // Quad A — Admin (Female Tutor Pink Accent)
   ORANGE:  'var(--grade-d, #ff8000)',   // Quad B — Batch
@@ -1456,14 +1456,16 @@ function modalityColor(modality) {
 }
 
 export async function renderDashboard(container) {
-  container.innerHTML = `<div class="topscore-loading-center"><div class="spinner"></div><p class="loading-text">Loading Attendance Dashboard…</p></div>`;
+  if (!window._isTenantSwitchRender && !container.children.length) {
+    container.innerHTML = `<div class="topscore-loading-center"><div class="spinner"></div><p class="loading-text">Loading Attendance Dashboard…</p></div>`;
+  }
 
   const today = new Date();
 
   // ── Quota-minimized parallel single fetch (standard tables only, zero dead DB calls) ──
   const [studentsRes, classesRes, programsRes, batchesRes, institutionsRes, levelsRes, testsRes, attemptsRes, progressRes, sessionsRes, attendanceRes, siteSettingsRes] = await Promise.allSettled([
     adminFetchAll('students',           'id, name, is_active, deleted_at, created_at, program_id, batch_id, level_id'),
-    adminFetchAll('classes',            'id, name, code, is_active, program_id, level_id, deleted_at', {}, true),
+    adminFetchAll('classes',            'id, name, code, is_active, program_id, level_id, deleted_at'),
     adminFetchAll('programs',           'id, name, is_active, institution_id'),
     adminFetchAll('batches',            'id, name, is_active, program_id'),
     adminFetchAll('institutions',       'id, name, is_active'),
@@ -1927,7 +1929,7 @@ export async function renderDashboard(container) {
           <span style="color:#38bdf8;font-weight:var(--fw-strong);">${cecTotalStudents} Students</span>
           <span style="color:#475569;">·</span>
           ${audit.totalConflicts === 0 ? `
-            <span style="color:#00c000;font-size: 12px;font-weight:var(--fw-strong);display:inline-flex;align-items:center;gap:4px;" title="Schedule synchronized with zero conflicts">
+            <span style="color:var(--grade-a, #22c55e);font-size: 12px;font-weight:var(--fw-strong);display:inline-flex;align-items:center;gap:4px;" title="Schedule synchronized with zero conflicts">
               <span>●</span> Schedule Clear
             </span>
           ` : `
@@ -1940,13 +1942,13 @@ export async function renderDashboard(container) {
         <div style="display:inline-flex;align-items:center;gap:8px;font-size:12px;white-space:nowrap;">
           <span style="font-weight:var(--fw-strong);color:var(--admin-text-main, #f8fafc);display:inline-flex;align-items:center;gap:6px;">
             <span>Top Occupational Program</span>
-            <span style="font-size: 12px;font-weight:var(--fw-strong);background:#ff8c00;color:#0f172a;padding:1px 6px;border-radius:3px;">TOP</span>
+            <span style="font-size: 12px;font-weight:var(--fw-strong);background:var(--quad-b);color:#0f172a;padding:1px 6px;border-radius:3px;">TOP</span>
           </span>
           <span style="color:#475569;">·</span>
-          <span style="color:#ff8c00;font-weight:var(--fw-strong);">${topTotalStudents} Students</span>
+          <span style="color:var(--quad-b);font-weight:var(--fw-strong);">${topTotalStudents} Students</span>
           <span style="color:#475569;">·</span>
           ${audit.totalConflicts === 0 ? `
-            <span style="color:#00c000;font-size: 12px;font-weight:var(--fw-strong);display:inline-flex;align-items:center;gap:4px;" title="Schedule synchronized with zero conflicts">
+            <span style="color:var(--grade-a, #22c55e);font-size: 12px;font-weight:var(--fw-strong);display:inline-flex;align-items:center;gap:4px;" title="Schedule synchronized with zero conflicts">
               <span>●</span> Schedule Clear
             </span>
           ` : `
@@ -2240,12 +2242,12 @@ export async function renderDashboard(container) {
                       <!-- 13. MODE (Manual | System - Far Right Next to Status) -->
                       <td style="text-align:center;white-space:nowrap;">
                         ${isEditOn ? `
-                          <select onchange="window._onDashboardModeChange('${escHtml(item.code)}', this.value)" style="height:100%;width:100%;padding:0 2px;font-size:12px !important;font-family:'Inter',sans-serif !important;font-weight:var(--fw-strong);background:transparent;border:none;outline:none;color:${clsMode === 'System' ? '#38bdf8' : '#ff8c00'};box-sizing:border-box;text-align:center;cursor:pointer;">
-                            <option value="Manual" ${clsMode === 'Manual' ? 'selected' : ''} style="background:#0f172a;color:#ff8c00;">Manual</option>
+                          <select onchange="window._onDashboardModeChange('${escHtml(item.code)}', this.value)" style="height:100%;width:100%;padding:0 2px;font-size:12px !important;font-family:'Inter',sans-serif !important;font-weight:var(--fw-strong);background:transparent;border:none;outline:none;color:${clsMode === 'System' ? '#38bdf8' : 'var(--quad-b)'};box-sizing:border-box;text-align:center;cursor:pointer;">
+                            <option value="Manual" ${clsMode === 'Manual' ? 'selected' : ''} style="background:#0f172a;color:var(--quad-b);">Manual</option>
                             <option value="System" ${clsMode === 'System' ? 'selected' : ''} style="background:#0f172a;color:#38bdf8;">System</option>
                           </select>
                         ` : `
-                          <span style="font-size:12px;font-weight:var(--fw-strong);color:${clsMode === 'System' ? '#38bdf8' : '#ff8c00'};">${clsMode}</span>
+                          <span style="font-size:12px;font-weight:var(--fw-strong);color:${clsMode === 'System' ? '#38bdf8' : 'var(--quad-b)'};">${clsMode}</span>
                         `}
                       </td>
 

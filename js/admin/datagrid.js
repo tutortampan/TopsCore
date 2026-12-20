@@ -82,8 +82,8 @@ export const HEADER_ABBREVIATIONS = {
   'ACTIONS': { full: 'ACTIONS', medium: 'ACTON', short: 'ACT' },
   'PROGRESS': { full: 'PROGRESS', medium: 'PRGRS', short: 'PGS' },
   'DONE': { full: 'DONE', medium: 'DONE', short: 'DONE' },
-  'RATE': { full: 'RATE', medium: 'RATE', short: 'RATE' },
-  'SCORE': { full: 'RATE', medium: 'RATE', short: 'RATE' },
+  'RATE': { full: 'SCR', medium: 'SCR', short: 'SCR' },
+  'SCORE': { full: 'SCR', medium: 'SCR', short: 'SCR' },
   'POINTS': { full: 'PTS', medium: 'PTS', short: 'PTS' },
   'POINT': { full: 'PTS', medium: 'PTS', short: 'PTS' },
   'PTS': { full: 'PTS', medium: 'PTS', short: 'PTS' },
@@ -555,8 +555,8 @@ export class DataGrid {
           this.sortAsc = !this.sortAsc;
         } else {
           this.sortKey = key;
-          const descFirstKeys = ['totalEarnedScore', 'PTS', 'progressPct', 'PROG', 'grade', 'GRD', 'SCORE', 'averageScorePct'];
-          this.sortAsc = descFirstKeys.includes(key) ? false : true;
+          const descFirstKeys = ['totalEarnedScore', 'totalAllPoints', 'PTS', 'progressPct', 'PROG', 'grade', 'GRD', 'SCORE', 'averageScorePct'];
+          this.sortAsc = (descFirstKeys.includes(key) || key.endsWith('_total_pts')) ? false : true;
         }
         this.sortData();
         this.renderHeaders();

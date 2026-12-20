@@ -302,8 +302,13 @@ function getAssignedTutorForClass(classCode) {
 
   let tutorId = map[normCode] || map[classCode] || DEFAULT_CLASS_TUTOR_MAP[normCode] || DEFAULT_CLASS_TUTOR_MAP[classCode];
 
-  const allTutors = [...FACULTY_REGISTRY.CEC, ...FACULTY_REGISTRY.TOP];
-  return allTutors.find(t => t.id === tutorId || (t.db_id && t.db_id === tutorId)) || FACULTY_REGISTRY.CEC[0];
+  const allTutors = _currentTenant === 'TOP'
+    ? [...FACULTY_REGISTRY.TOP, ...FACULTY_REGISTRY.CEC]
+    : [...FACULTY_REGISTRY.CEC, ...FACULTY_REGISTRY.TOP];
+  const fallbackList = (FACULTY_REGISTRY[_currentTenant] && FACULTY_REGISTRY[_currentTenant].length > 0)
+    ? FACULTY_REGISTRY[_currentTenant]
+    : FACULTY_REGISTRY.CEC;
+  return allTutors.find(t => t.id === tutorId || (t.db_id && t.db_id === tutorId)) || fallbackList[0];
 }
 
 function getStandardModalitiesForLevel(levelNum) {
@@ -338,7 +343,51 @@ function getStandardModalitiesForLevel(levelNum) {
 }
 
 function cleanHonorific(name) {
-  return String(name || '').replace(/^(Mr\.|Miss)\s+/i, '').trim();
+  return String(name || '').replace(/^(Mr\.|Miss|Ms\.|Mrs\.|King|Queen)\s+/i, '').trim();
+}
+
+function toPersonTitleCase(name) {
+  return String(name || '')
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean)
+    .map(w => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase())
+    .join(' ');
+}
+
+function formatTutorTitleName(fullName, gender) {
+  const base = toPersonTitleCase(cleanHonorific(fullName));
+  if (!base) return 'Tutor';
+  const g = String(gender || '').trim().toLowerCase();
+  if (g === 'male' || g === 'm') return `Mr. ${base}`;
+  if (g === 'female' || g === 'f') return `Miss ${base}`;
+  const raw = String(fullName || '').trim();
+  if (/^mr\.\s+/i.test(raw)) return `Mr. ${base}`;
+  if (/^miss\s+/i.test(raw)) return `Miss ${base}`;
+  return base;
+}
+
+function renderTutorAddress(adrEl, tutor) {
+  if (!adrEl || !tutor) return;
+  const rawAdr = tutor.address ? String(tutor.address).trim() : '';
+  const postal = tutor.postal_code ? String(tutor.postal_code).trim() : '';
+  if (!rawAdr) {
+    adrEl.textContent = postal || '—';
+    return;
+  }
+  const lastComma = rawAdr.lastIndexOf(',');
+  if (lastComma > 0) {
+    let line1 = rawAdr.slice(0, lastComma).trim()
+      .replace(/\bKab\.?\s*Lombok\s*Barat\b/gi, 'West Lombok')
+      .replace(/\bKab\.?\s*Lombok\s*Timur\b/gi, 'East Lombok')
+      .replace(/\bKab\.?\s*Lombok\s*Tengah\b/gi, 'Central Lombok')
+      .replace(/\bKab\.?\s*Lombok\s*Utara\b/gi, 'North Lombok')
+      .replace(/\bKota\s*Mataram\b/gi, 'Mataram City');
+    const line2 = [rawAdr.slice(lastComma + 1).trim(), postal].filter(Boolean).join(' ');
+    adrEl.innerHTML = `${escapeHtml(line1)}<br>${escapeHtml(line2)}`;
+  } else {
+    adrEl.textContent = [rawAdr, postal].filter(Boolean).join(' ');
+  }
 }
 
 function formatDobAge(birthDateStr) {
@@ -355,6 +404,7 @@ function formatDobAge(birthDateStr) {
 // Application State
 let _sb = null;
 let _currentTenant = 'CEC'; // 'CEC' | 'TOP'
+let _activeTutorId = null;
 let _currentTutor = { id: '00000000-0000-0000-0000-000000000001', full_name: 'Mr. Top (Tutor)', tutor_pin: '1234' };
 let _selectedLevelNumber = 1; // 1 | 2 | 3 (CEC)
 let _selectedTopProgram = 'EVNIKOM'; // EVNIKOM | SHERATON | TAMATA (TOP)
@@ -740,6 +790,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     initPWA();
     initTenantContext();
     initTheme();
+    document.getElementById('btn-tutor-logout')?.addEventListener('click', window.logoutTutorDesk);
+    document.getElementById('btn-tutor-theme-toggle')?.addEventListener('click', toggleTutorTheme);
     initOfflineSyncEngine();
     _sb = await getSupabase();
     setupEventListeners();
@@ -850,6 +902,9 @@ function initTenantContext() {
   const cecBox = document.getElementById('box-level-selector');
   const topBox = document.getElementById('box-top-program-selector');
   if (_currentTenant === 'TOP') {
+    _selectedLevelNumber = 0;
+    _gradeLevelNumber = 0;
+    _finesLevelNumber = 0;
     cecBox?.classList.add('hidden');
     topBox?.classList.remove('hidden');
   } else {
@@ -871,6 +926,8 @@ function initTutorLoginGate() {
     gateEl.style.display = 'none';
     logoutBtn?.classList.remove('hidden');
     gateExitBtn?.classList.add('hidden');
+    const matchedTutor = (FACULTY_REGISTRY[_currentTenant] || []).find(t => t.id === existing.tutor_id);
+    if (matchedTutor) updateTutorCard(matchedTutor);
     return;
   }
   logoutBtn?.classList.add('hidden');
@@ -946,7 +1003,7 @@ function initTutorLoginGate() {
       if (resolvedPhoto) hydrateAvatarFaceFocus(avatarEl);
       avatarEl.onerror = () => { avatarEl.src = 'icons/tutor-icon-192.png'; };
     }
-    if (nameEl) nameEl.textContent = chosen.full_name || 'Tutor';
+    if (nameEl) nameEl.textContent = formatTutorTitleName(chosen.full_name, chosen.gender);
     if (nickEl) nickEl.textContent = chosen.nickname || '';
     if (specEl) specEl.textContent = chosen.specialty || '';
     if (sexEl) {
@@ -956,7 +1013,7 @@ function initTutorLoginGate() {
     if (dobEl) dobEl.textContent = formatTutorDob(chosen.birth_date);
     if (ageEl) ageEl.textContent = formatTutorAge(chosen.birth_date);
     if (relEl) relEl.textContent = chosen.religion ? String(chosen.religion) : '—';
-    if (adrEl) adrEl.textContent = chosen.address ? String(chosen.address) : '—';
+    if (adrEl) renderTutorAddress(adrEl, chosen);
   };
 
   sel?.addEventListener('change', updatePreview);
@@ -1013,8 +1070,10 @@ function initTutorLoginGate() {
     _activeTutorId = chosen.id;
     gateEl.classList.add('hidden');
     gateEl.style.display = 'none';
-    if (typeof updateTutorProfileCard === 'function') updateTutorProfileCard();
-    showTutorToast(`Welcome, ${chosen.nickname || chosen.full_name}!`, 'check-circle', 'success', 2000);
+    document.getElementById('btn-tutor-logout')?.classList.remove('hidden');
+    document.getElementById('tutor-gate-exit-btn')?.classList.add('hidden');
+    updateTutorCard(chosen);
+    showTutorToast(`Welcome, ${formatTutorTitleName(chosen.full_name, chosen.gender)}!`, 'check-circle', 'success', 2000);
   };
 
   const pushTutorPinDigit = (digit) => {
@@ -1076,6 +1135,13 @@ function initTutorLoginGate() {
 
 window.logoutTutorDesk = () => {
   clearTutorSession(_currentTenant);
+  const gateEl = document.getElementById('tutor-login-gate');
+  document.getElementById('btn-tutor-logout')?.classList.add('hidden');
+  document.getElementById('tutor-gate-exit-btn')?.classList.remove('hidden');
+  if (gateEl) {
+    gateEl.classList.remove('hidden');
+    gateEl.style.display = 'flex';
+  }
   window.location.reload();
 };
 
@@ -1321,7 +1387,12 @@ function updateTutorCard(tutorOrCode = 'VOCABULARY') {
       tutor = getAssignedTutorForClass(defaultCode);
     }
   }
-  if (!tutor) tutor = FACULTY_REGISTRY.CEC[0];
+  if (!tutor) {
+    const fallbackList = (FACULTY_REGISTRY[_currentTenant] && FACULTY_REGISTRY[_currentTenant].length > 0)
+      ? FACULTY_REGISTRY[_currentTenant]
+      : FACULTY_REGISTRY.CEC;
+    tutor = fallbackList[0];
+  }
 
   _currentTutor = { id: tutor.id, db_id: tutor.db_id || null, full_name: tutor.full_name, tutor_pin: '1234' };
 
@@ -1341,14 +1412,14 @@ function updateTutorCard(tutorOrCode = 'VOCABULARY') {
   if (bannerEl) {
     bannerEl.className = `tutor-card-banner ${isMale ? 'gender-male' : 'gender-female'}`;
   }
-  // Full Name on Banner (Uniform Person Card SSOT)
+  // Full Name with Gender Title in Sentence/Title Case (Uniform Person Card SSOT)
   if (nameEl) {
-    nameEl.textContent = tutor.full_name || tutor.nickname;
+    nameEl.textContent = formatTutorTitleName(tutor.full_name, tutor.gender);
   }
 
   // 2. Metadata Rows: DoB -> Age -> Rel -> Adr
   if (demoNameEl) {
-    demoNameEl.textContent = cleanHonorific(tutor.full_name);
+    demoNameEl.textContent = toPersonTitleCase(cleanHonorific(tutor.full_name));
   }
   if (dobAgeValEl) {
     dobAgeValEl.textContent = formatDobAge(tutor.birth_date);
@@ -1384,7 +1455,7 @@ function updateTutorCard(tutorOrCode = 'VOCABULARY') {
     relValEl.textContent = tutor.religion || 'Islam';
   }
   if (addressValEl) {
-    addressValEl.textContent = tutor.address || 'Pare, Kediri';
+    renderTutorAddress(addressValEl, tutor);
   }
 
   // 3. Photo Box (Prefer live Supabase photo_url/avatar_url, fallback to localStorage topscore_tutor_photos)
@@ -1770,7 +1841,7 @@ async function processSingleSyncItem(sb, item) {
       if (_activeSession && _activeSession.id === payload.localSessionId) {
         _activeSession.id = data.id;
         try {
-          localStorage.setItem('topscore_active_tutor_session', JSON.stringify(_activeSession));
+          localStorage.setItem(getTutorSessionStorageKey(), JSON.stringify(_activeSession));
         } catch (_) {}
       }
     }
@@ -2104,7 +2175,11 @@ async function loadMasterData(force = false) {
       if (typeof updateTutorProfileCard === 'function') updateTutorProfileCard();
     }
 
-    await preloadStudentsAllLevels(studentsData || null);
+    if (_currentTenant === 'CEC') {
+      await preloadStudentsAllLevels(studentsData || null);
+    } else if (Array.isArray(studentsData)) {
+      studentsData.forEach(st => { if (st?.id && st.nickname) _allStudentsNickMap.set(st.id, st.nickname); });
+    }
   } catch (err) {
     console.warn('[TUTOR APP] Error loading master data, restoring offline cache:', err);
     const cached = loadTutorMasterCache();
@@ -2148,6 +2223,35 @@ async function preloadViolationsFromCloud(force = false) {
   } catch (err) {
     console.warn('[ENGLISH AREA] Supabase preload warning:', err?.message || err);
   }
+}
+
+function getTutorSessionStorageKey() {
+  return `topscore_active_tutor_session_${_currentTenant || 'CEC'}`;
+}
+
+function getTutorAttendanceStorageKey() {
+  return `topscore_active_tutor_attendance_${_currentTenant || 'CEC'}`;
+}
+
+function isClassMatchingTenant(cls, tenant = _currentTenant) {
+  if (!cls) return false;
+  const code = String(cls.code || '').toUpperCase();
+  const name = String(cls.name || '').toUpperCase();
+  const isTopCls = /^(EVNK|EVN|SHRT|SHR|TPTC|TMT)-/i.test(code) || /\b(EVNIKOM|SHERATON|TAMATA)\b/i.test(name);
+  return tenant === 'TOP' ? isTopCls : !isTopCls;
+}
+
+function matchesTopProgram(textOrObj, progCode) {
+  const prog = String(progCode || '').toUpperCase();
+  const str = typeof textOrObj === 'string'
+    ? textOrObj.toUpperCase()
+    : `${textOrObj?.code || ''} ${textOrObj?.name || ''} ${textOrObj?.programs?.code || ''} ${textOrObj?.programs?.name || ''}`.toUpperCase();
+  if (!str || !prog) return false;
+  if (str.includes(prog)) return true;
+  if (prog === 'TAMATA') return /\b(TPTC|TMT|TAMATA)\b|TPTC-|TMT-/.test(str);
+  if (prog === 'SHERATON') return /\b(SHRT|SHR|SHERATON)\b|SHRT-|SHR-/.test(str);
+  if (prog === 'EVNIKOM') return /\b(EVNK|EVN|EVNIKOM)\b|EVNK-|EVN-/.test(str);
+  return str.includes(prog.slice(0, 3));
 }
 
 function isStudentInActiveCecBatch(s) {
@@ -2385,13 +2489,10 @@ async function onTopProgramChanged() {
   grid.innerHTML = '';
 
   const progCode = _selectedTopProgram; // EVNIKOM | SHERATON | TAMATA
-  const matchedClass = _classes.find(c => {
-    const code = (c.code || '').toUpperCase();
-    const name = (c.name || '').toUpperCase();
-    return code.includes(progCode.slice(0, 3)) || name.includes(progCode);
-  }) || { id: `c_top_${progCode.toLowerCase()}`, name: `${progCode} Vocabulary`, code: `${progCode.slice(0, 3)}-VOCAB` };
+  const matchedClass = _classes.find(c => matchesTopProgram(c, progCode))
+    || { id: `c_top_${progCode.toLowerCase()}`, name: `${progCode} Vocabulary`, code: `${progCode === 'TAMATA' ? 'TPTC' : (progCode === 'SHERATON' ? 'SHRT' : 'EVNK')}-VOCAB` };
 
-  const classCode = matchedClass.code || `${progCode.slice(0, 3)}-VOCAB`;
+  const classCode = matchedClass.code || `${progCode === 'TAMATA' ? 'TPTC' : (progCode === 'SHERATON' ? 'SHRT' : 'EVNK')}-VOCAB`;
   const schedItem = getClassScheduleItem(classCode);
   const scheduleStr = getClassSchedule(classCode);
   const mod = { name: matchedClass.name, code: classCode, schedule: scheduleStr };
@@ -2507,29 +2608,28 @@ async function loadStudentsForTopProgram(programCode) {
   try {
     const progUpper = (programCode || '').toUpperCase();
     const matchingBatchIds = (_batches || [])
-      .filter(b => {
-        const pName = (b.programs?.name || '').toUpperCase();
-        const pCode = (b.programs?.code || '').toUpperCase();
-        const bName = (b.name || '').toUpperCase();
-        return pName.includes(progUpper) || pCode.includes(progUpper) || bName.includes(progUpper.slice(0, 3));
-      })
+      .filter(b => matchesTopProgram(b, progUpper))
       .map(b => b.id);
 
-    let query = _sb.from('students')
-      .select('id, name, nickname, level_id, batch_id, is_active, program_status')
-      .eq('is_active', true)
-      .is('deleted_at', null)
-      .order('name');
-
+    let data = [];
     if (matchingBatchIds.length > 0) {
-      query = query.in('batch_id', matchingBatchIds);
+      const { data: rows } = await _sb.from('students')
+        .select('id, name, nickname, level_id, batch_id, is_active, program_status')
+        .eq('is_active', true)
+        .is('deleted_at', null)
+        .in('batch_id', matchingBatchIds)
+        .order('name');
+      data = rows || [];
     }
 
-    const { data } = await query;
     const seenIds = new Set();
-    _students = (data || [])
+    _students = data
       .filter(s => {
-        if (!isStudentInActiveCecBatch(s)) return false;
+        if (!s || s.is_active !== true) return false;
+        const st = (s.program_status || '').toUpperCase();
+        if (st === 'INACTIVE' || st === 'ALUMNI') return false;
+        const batch = (_batches || []).find(b => b.id === s.batch_id);
+        if (batch && batch.is_active === false) return false;
         if (seenIds.has(s.id)) return false;
         seenIds.add(s.id);
         return true;
@@ -2543,13 +2643,6 @@ async function loadStudentsForTopProgram(programCode) {
         _students = cachedTop;
       }
     }
-    if (_students.length === 0) {
-      _students = [
-        { id: 's_top_1', name: 'Budi Prasetyo', program_status: 'IN_PROGRESS' },
-        { id: 's_top_2', name: 'Dewi Lestari', program_status: 'IN_PROGRESS' },
-        { id: 's_top_3', name: 'Farhan Maulana', program_status: 'IN_PROGRESS' }
-      ];
-    }
 
     resetAttendanceState();
     if (_activeSession && _activeSession.status === 'ACTIVE') {
@@ -2558,17 +2651,16 @@ async function loadStudentsForTopProgram(programCode) {
     }
   } catch (err) {
     console.warn('[TUTOR APP] loadStudentsForTopProgram error:', err);
-    if (_students.length === 0) {
-      _students = [
-        { id: 's_top_1', name: 'Budi Prasetyo', program_status: 'IN_PROGRESS' },
-        { id: 's_top_2', name: 'Dewi Lestari', program_status: 'IN_PROGRESS' },
-        { id: 's_top_3', name: 'Farhan Maulana', program_status: 'IN_PROGRESS' }
-      ];
-      resetAttendanceState();
-      if (_activeSession && _activeSession.status === 'ACTIVE') {
-        render4ColAttendanceTable();
-        updateArenaPresentCounter();
-      }
+    const cachedTop = loadTutorStudentsCache(`top_${(programCode || '').toUpperCase()}`);
+    if (cachedTop && cachedTop.length > 0) {
+      _students = cachedTop;
+    } else {
+      _students = [];
+    }
+    resetAttendanceState();
+    if (_activeSession && _activeSession.status === 'ACTIVE') {
+      render4ColAttendanceTable();
+      updateArenaPresentCounter();
     }
   }
 }
@@ -2578,9 +2670,11 @@ function resetAttendanceState() {
   const activeStep = Math.min(3, Math.max(1, Number(_selectedLevelNumber || _finesLevelNumber) || 1));
   _students.forEach(s => {
     _attendanceMap.set(s.id, 'PRESENT'); // Default initial state
-    const vKey = getViolationKey(s.id, activeStep);
-    if (!_violationsMap.has(vKey)) {
-      _violationsMap.set(vKey, { word_count: 0, fine_amount: 0, paid_amount: 0, debt_amount: 0 });
+    if (_currentTenant === 'CEC') {
+      const vKey = getViolationKey(s.id, activeStep);
+      if (!_violationsMap.has(vKey)) {
+        _violationsMap.set(vKey, { word_count: 0, fine_amount: 0, paid_amount: 0, debt_amount: 0 });
+      }
     }
   });
 }
@@ -2955,10 +3049,10 @@ async function startSession(sessionType, targetTestId = null) {
     _activeSession = { id: 'sess_' + Date.now(), ...dbSessionPayload };
   }
 
-  localStorage.setItem('topscore_active_tutor_session', JSON.stringify(_activeSession));
+  localStorage.setItem(getTutorSessionStorageKey(), JSON.stringify(_activeSession));
 
-  // English Area ledger lives in Supabase (loaded via preloadViolationsFromCloud)
-  if (_violationsMap.size === 0) {
+  // English Area ledger lives in Supabase (CEC Camp only)
+  if (_currentTenant === 'CEC' && _violationsMap.size === 0) {
     preloadViolationsFromCloud();
   }
 
@@ -2979,7 +3073,7 @@ async function startSession(sessionType, targetTestId = null) {
     } catch (_) {}
   }
   try {
-    localStorage.setItem('topscore_active_tutor_attendance', JSON.stringify({
+    localStorage.setItem(getTutorAttendanceStorageKey(), JSON.stringify({
       sessionId: _activeSession?.id,
       entries: Array.from(_attendanceMap.entries())
     }));
@@ -3022,7 +3116,7 @@ function transitionToLiveActiveArena() {
       if (!isNaN(newNum) && newNum >= 1 && newNum <= 30) {
         _activeSession.session_number = newNum;
         if (meetingBadge) meetingBadge.textContent = `Meeting ${newNum}`;
-        localStorage.setItem('topscore_active_tutor_session', JSON.stringify(_activeSession));
+        localStorage.setItem(getTutorSessionStorageKey(), JSON.stringify(_activeSession));
         if (_sb && isUuid(_activeSession.id) && (typeof navigator === 'undefined' || navigator.onLine)) {
           try {
             const { error: updErr } = await _sb
@@ -3106,7 +3200,7 @@ function render4ColAttendanceTable() {
         _attendanceMap.set(s.id, newStatus);
         updateArenaPresentCounter();
         try {
-          localStorage.setItem('topscore_active_tutor_attendance', JSON.stringify({
+          localStorage.setItem(getTutorAttendanceStorageKey(), JSON.stringify({
             sessionId: _activeSession?.id,
             entries: Array.from(_attendanceMap.entries())
           }));
@@ -3441,8 +3535,8 @@ async function confirmCloseSession() {
   }
 
   // Cleanup
-  localStorage.removeItem('topscore_active_tutor_session');
-  localStorage.removeItem('topscore_active_tutor_attendance');
+  localStorage.removeItem(getTutorSessionStorageKey());
+  localStorage.removeItem(getTutorAttendanceStorageKey());
   stopDynamicCodeRotation();
   stopActiveSessionTimer();
   _activeSession = null;
@@ -3477,9 +3571,11 @@ async function confirmCloseSession() {
  * 21. Helper: Get Students for specific Level (Cached or Authoritative Cohort)
  */
 function getStudentsForLevel(lvlNum) {
-  const rawList = (_studentsCacheByLevel[lvlNum] && Array.isArray(_studentsCacheByLevel[lvlNum]))
-    ? _studentsCacheByLevel[lvlNum]
-    : (COHORT_STUDENTS_BY_LEVEL[lvlNum] || []);
+  const rawList = _currentTenant === 'TOP'
+    ? (Array.isArray(_students) ? _students : [])
+    : ((_studentsCacheByLevel[lvlNum] && Array.isArray(_studentsCacheByLevel[lvlNum]))
+        ? _studentsCacheByLevel[lvlNum]
+        : (COHORT_STUDENTS_BY_LEVEL[lvlNum] || []));
   const nickLookup = new Map(_allStudentsNickMap);
   if (Array.isArray(_students)) {
     _students.forEach(st => { if (st?.id && st.nickname) nickLookup.set(st.id, st.nickname); });
@@ -3509,31 +3605,31 @@ const STORYTELLING_RUBRIC_DATA = {
   W2: {
     focus: 'Daily Routine Narrative & Coherence',
     indicators: [
-      { score: 1, predicate: 'LESS', grade: 'E', color: '#ff0000', text: 'Belum bisa menceritakan kegiatan sehari-hari dengan jelas.' },
-      { score: 2, predicate: 'ENOUGH', grade: 'D', color: '#FF8000', text: 'Bisa menceritakan kegiatan sehari-hari secara sederhana, tetapi masih kurang runtut.' },
-      { score: 3, predicate: 'GOOD', grade: 'C', color: '#FFFF00', text: 'Cerita sudah cukup jelas dan urut, masih ada sedikit kesalahan.' },
-      { score: 4, predicate: 'VERY GOOD', grade: 'B', color: '#70e000', text: 'Bisa menceritakan kegiatan sehari-hari dengan runtut dan jelas.' },
-      { score: 5, predicate: 'EXCELLENT', grade: '★', color: '#00c000', text: 'Cerita sangat jelas, runtut, dan menggunakan kosakata yang baik.' }
+      { score: 1, predicate: 'LESS', grade: 'E', color: 'var(--grade-e)', text: 'Belum bisa menceritakan kegiatan sehari-hari dengan jelas.' },
+      { score: 2, predicate: 'ENOUGH', grade: 'D', color: 'var(--grade-d)', text: 'Bisa menceritakan kegiatan sehari-hari secara sederhana, tetapi masih kurang runtut.' },
+      { score: 3, predicate: 'GOOD', grade: 'C', color: 'var(--grade-c)', text: 'Cerita sudah cukup jelas dan urut, masih ada sedikit kesalahan.' },
+      { score: 4, predicate: 'VERY GOOD', grade: 'B', color: 'var(--grade-b)', text: 'Bisa menceritakan kegiatan sehari-hari dengan runtut dan jelas.' },
+      { score: 5, predicate: 'EXCELLENT', grade: '★', color: 'var(--grade-a)', text: 'Cerita sangat jelas, runtut, dan menggunakan kosakata yang baik.' }
     ]
   },
   W3: {
     focus: 'Narrative Volume & Target Sentences',
     indicators: [
-      { score: 1, predicate: 'LESS', grade: 'E', color: '#ff0000', text: 'Cerita kurang dari 5 kalimat.' },
-      { score: 2, predicate: 'ENOUGH', grade: 'D', color: '#FF8000', text: 'Cerita 5 kalimat, belum sampai target.' },
-      { score: 3, predicate: 'GOOD', grade: 'C', color: '#FFFF00', text: 'Cerita 10 kalimat, sudah sampai batas minimal.' },
-      { score: 4, predicate: 'VERY GOOD', grade: 'B', color: '#70e000', text: 'Cerita 15 kalimat, sesuai target.' },
-      { score: 5, predicate: 'EXCELLENT', grade: '★', color: '#00c000', text: 'Cerita 20 kalimat lebih, sesuai target dan sangat baik.' }
+      { score: 1, predicate: 'LESS', grade: 'E', color: 'var(--grade-e)', text: 'Cerita kurang dari 5 kalimat.' },
+      { score: 2, predicate: 'ENOUGH', grade: 'D', color: 'var(--grade-d)', text: 'Cerita 5 kalimat, belum sampai target.' },
+      { score: 3, predicate: 'GOOD', grade: 'C', color: 'var(--grade-c)', text: 'Cerita 10 kalimat, sudah sampai batas minimal.' },
+      { score: 4, predicate: 'VERY GOOD', grade: 'B', color: 'var(--grade-b)', text: 'Cerita 15 kalimat, sesuai target.' },
+      { score: 5, predicate: 'EXCELLENT', grade: '★', color: 'var(--grade-a)', text: 'Cerita 20 kalimat lebih, sesuai target dan sangat baik.' }
     ]
   },
   W4: {
     focus: 'Spontaneous Delivery & Question Response',
     indicators: [
-      { score: 1, predicate: 'LESS', grade: 'E', color: '#ff0000', text: 'Belum bisa bercerita dan belum bisa menjawab pertanyaan.' },
-      { score: 2, predicate: 'ENOUGH', grade: 'D', color: '#FF8000', text: 'Bisa bercerita sedikit dan menjawab pertanyaan dengan sangat singkat.' },
-      { score: 3, predicate: 'GOOD', grade: 'C', color: '#FFFF00', text: 'Bisa bercerita dengan cukup jelas dan menjawab pertanyaan sederhana.' },
-      { score: 4, predicate: 'VERY GOOD', grade: 'B', color: '#70e000', text: 'Bisa bercerita dengan jelas dan menjawab pertanyaan dengan benar.' },
-      { score: 5, predicate: 'EXCELLENT', grade: '★', color: '#00c000', text: 'Bisa bercerita dengan lancar dan menjawab pertanyaan dengan jelas dan percaya diri.' }
+      { score: 1, predicate: 'LESS', grade: 'E', color: 'var(--grade-e)', text: 'Belum bisa bercerita dan belum bisa menjawab pertanyaan.' },
+      { score: 2, predicate: 'ENOUGH', grade: 'D', color: 'var(--grade-d)', text: 'Bisa bercerita sedikit dan menjawab pertanyaan dengan sangat singkat.' },
+      { score: 3, predicate: 'GOOD', grade: 'C', color: 'var(--grade-c)', text: 'Bisa bercerita dengan cukup jelas dan menjawab pertanyaan sederhana.' },
+      { score: 4, predicate: 'VERY GOOD', grade: 'B', color: 'var(--grade-b)', text: 'Bisa bercerita dengan jelas dan menjawab pertanyaan dengan benar.' },
+      { score: 5, predicate: 'EXCELLENT', grade: '★', color: 'var(--grade-a)', text: 'Bisa bercerita dengan lancar dan menjawab pertanyaan dengan jelas dan percaya diri.' }
     ]
   }
 };
@@ -3542,41 +3638,41 @@ const SPEAKING_RUBRIC_DATA = {
   fluency: {
     name: 'Fluency & Coherence (25% — Kelancaran & Alur)',
     indicators: [
-      { score: 1, predicate: 'LESS', grade: 'E', color: '#ff0000', text: 'Belum bisa menyampaikan maksud, jeda sangat panjang, atau butuh banyak pancingan.' },
-      { score: 2, predicate: 'ENOUGH', grade: 'D', color: '#FF8000', text: 'Lambat dengan jeda panjang atau pengulangan, namun ide dasar masih tersampaikan.' },
-      { score: 3, predicate: 'GOOD', grade: 'C', color: '#FFFF00', text: 'Kelancaran cukup baik, sesekali ragu namun mampu merespons pertanyaan secara logis.' },
-      { score: 4, predicate: 'VERY GOOD', grade: 'B', color: '#70e000', text: 'Lancar dan responsif dengan sedikit keraguan alami.' },
-      { score: 5, predicate: 'EXCELLENT', grade: '★', color: '#00c000', text: 'Sangat lancar, alami, runtut, dan responsif tanpa keraguan berarti.' }
+      { score: 1, predicate: 'LESS', grade: 'E', color: 'var(--grade-e)', text: 'Belum bisa menyampaikan maksud, jeda sangat panjang, atau butuh banyak pancingan.' },
+      { score: 2, predicate: 'ENOUGH', grade: 'D', color: 'var(--grade-d)', text: 'Lambat dengan jeda panjang atau pengulangan, namun ide dasar masih tersampaikan.' },
+      { score: 3, predicate: 'GOOD', grade: 'C', color: 'var(--grade-c)', text: 'Kelancaran cukup baik, sesekali ragu namun mampu merespons pertanyaan secara logis.' },
+      { score: 4, predicate: 'VERY GOOD', grade: 'B', color: 'var(--grade-b)', text: 'Lancar dan responsif dengan sedikit keraguan alami.' },
+      { score: 5, predicate: 'EXCELLENT', grade: '★', color: 'var(--grade-a)', text: 'Sangat lancar, alami, runtut, dan responsif tanpa keraguan berarti.' }
     ]
   },
   grammar: {
     name: 'Grammar (25% — Tata Bahasa)',
     indicators: [
-      { score: 1, predicate: 'LESS', grade: 'E', color: '#ff0000', text: 'Kesalahan tata bahasa sangat sering sehingga sulit dipahami.' },
-      { score: 2, predicate: 'ENOUGH', grade: 'D', color: '#FF8000', text: 'Kesalahan terlihat jelas, namun makna kalimat masih bisa ditangkap.' },
-      { score: 3, predicate: 'GOOD', grade: 'C', color: '#FFFF00', text: 'Kesalahan minor pada tense/struktur, ide dasar tetap jelas.' },
-      { score: 4, predicate: 'VERY GOOD', grade: 'B', color: '#70e000', text: 'Struktur kalimat baik, variasi tepat, hampir tanpa kesalahan berarti.' },
-      { score: 5, predicate: 'EXCELLENT', grade: '★', color: '#00c000', text: 'Sangat akurat dengan variasi struktur kalimat yang rapi.' }
+      { score: 1, predicate: 'LESS', grade: 'E', color: 'var(--grade-e)', text: 'Kesalahan tata bahasa sangat sering sehingga sulit dipahami.' },
+      { score: 2, predicate: 'ENOUGH', grade: 'D', color: 'var(--grade-d)', text: 'Kesalahan terlihat jelas, namun makna kalimat masih bisa ditangkap.' },
+      { score: 3, predicate: 'GOOD', grade: 'C', color: 'var(--grade-c)', text: 'Kesalahan minor pada tense/struktur, ide dasar tetap jelas.' },
+      { score: 4, predicate: 'VERY GOOD', grade: 'B', color: 'var(--grade-b)', text: 'Struktur kalimat baik, variasi tepat, hampir tanpa kesalahan berarti.' },
+      { score: 5, predicate: 'EXCELLENT', grade: '★', color: 'var(--grade-a)', text: 'Sangat akurat dengan variasi struktur kalimat yang rapi.' }
     ]
   },
   vocabulary: {
     name: 'Vocabulary (25% — Kosakata)',
     indicators: [
-      { score: 1, predicate: 'LESS', grade: 'E', color: '#ff0000', text: 'Kosakata sangat terbatas atau sering beralih ke Bahasa Indonesia.' },
-      { score: 2, predicate: 'ENOUGH', grade: 'D', color: '#FF8000', text: 'Kosakata dasar berulang-ulang dan sesekali terselip Bahasa Indonesia.' },
-      { score: 3, predicate: 'GOOD', grade: 'C', color: '#FFFF00', text: 'Kosakata sehari-hari memadai untuk menyampaikan topik dengan jelas.' },
-      { score: 4, predicate: 'VERY GOOD', grade: 'B', color: '#70e000', text: 'Pilihan kata tepat, variatif, dan sesuai konteks percakapan.' },
-      { score: 5, predicate: 'EXCELLENT', grade: '★', color: '#00c000', text: 'Kosakata kaya, presisi, dan alami dalam berbagai topik.' }
+      { score: 1, predicate: 'LESS', grade: 'E', color: 'var(--grade-e)', text: 'Kosakata sangat terbatas atau sering beralih ke Bahasa Indonesia.' },
+      { score: 2, predicate: 'ENOUGH', grade: 'D', color: 'var(--grade-d)', text: 'Kosakata dasar berulang-ulang dan sesekali terselip Bahasa Indonesia.' },
+      { score: 3, predicate: 'GOOD', grade: 'C', color: 'var(--grade-c)', text: 'Kosakata sehari-hari memadai untuk menyampaikan topik dengan jelas.' },
+      { score: 4, predicate: 'VERY GOOD', grade: 'B', color: 'var(--grade-b)', text: 'Pilihan kata tepat, variatif, dan sesuai konteks percakapan.' },
+      { score: 5, predicate: 'EXCELLENT', grade: '★', color: 'var(--grade-a)', text: 'Kosakata kaya, presisi, dan alami dalam berbagai topik.' }
     ]
   },
   pronunciation: {
     name: 'Pronunciation (25% — Pelafalan & Intonasi)',
     indicators: [
-      { score: 1, predicate: 'LESS', grade: 'E', color: '#ff0000', text: 'Pengucapan sangat sulit dipahami pendengar.' },
-      { score: 2, predicate: 'ENOUGH', grade: 'D', color: '#FF8000', text: 'Pengucapan sering keliru, butuh konsentrasi ekstra untuk memahami.' },
-      { score: 3, predicate: 'GOOD', grade: 'C', color: '#FFFF00', text: 'Pengucapan cukup jelas dan dapat dipahami meski ada aksen lokal.' },
-      { score: 4, predicate: 'VERY GOOD', grade: 'B', color: '#70e000', text: 'Pengucapan jelas, artikulasi baik, dan mudah dipahami.' },
-      { score: 5, predicate: 'EXCELLENT', grade: '★', color: '#00c000', text: 'Pengucapan sangat jelas, intonasi tepat dan presisi.' }
+      { score: 1, predicate: 'LESS', grade: 'E', color: 'var(--grade-e)', text: 'Pengucapan sangat sulit dipahami pendengar.' },
+      { score: 2, predicate: 'ENOUGH', grade: 'D', color: 'var(--grade-d)', text: 'Pengucapan sering keliru, butuh konsentrasi ekstra untuk memahami.' },
+      { score: 3, predicate: 'GOOD', grade: 'C', color: 'var(--grade-c)', text: 'Pengucapan cukup jelas dan dapat dipahami meski ada aksen lokal.' },
+      { score: 4, predicate: 'VERY GOOD', grade: 'B', color: 'var(--grade-b)', text: 'Pengucapan jelas, artikulasi baik, dan mudah dipahami.' },
+      { score: 5, predicate: 'EXCELLENT', grade: '★', color: 'var(--grade-a)', text: 'Pengucapan sangat jelas, intonasi tepat dan presisi.' }
     ]
   }
 };
@@ -3614,11 +3710,11 @@ function openRubricGuideModal(exam, targetInput = null, studentName = '') {
   html += `
     <div style="background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.08); border-radius:8px; padding:8px 10px; margin-bottom:4px; font-size: 12px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
       <span style="color:#94a3b8; font-weight:var(--fw-strong);">RUBRIC PREDICATE SCALE:</span>
-      <span style="color:#ff0000; font-weight:var(--fw-strong);">1: LESS</span>
-      <span style="color:#FF8000; font-weight:var(--fw-strong);">2: ENOUGH</span>
-      <span style="color:#FFFF00; font-weight:var(--fw-strong);">3: GOOD (PASS)</span>
-      <span style="color:#70e000; font-weight:var(--fw-strong);">4: VERY GOOD</span>
-      <span style="color:#00c000; font-weight:var(--fw-strong);">5: EXCELLENT (★)</span>
+      <span style="color:var(--grade-e); font-weight:var(--fw-strong);">1: LESS</span>
+      <span style="color:var(--grade-d); font-weight:var(--fw-strong);">2: ENOUGH</span>
+      <span style="color:var(--grade-c); font-weight:var(--fw-strong);">3: GOOD (PASS)</span>
+      <span style="color:var(--grade-b); font-weight:var(--fw-strong);">4: VERY GOOD</span>
+      <span style="color:var(--grade-a); font-weight:var(--fw-strong);">5: EXCELLENT (★)</span>
     </div>
   `;
 
@@ -3718,10 +3814,10 @@ function getExamsForClass(cls, levelNum = _gradeLevelNumber) {
       ];
     }
     return [
-      { key: 'EX1', label: 'EXP-1', title: 'Exam 1 Deposit', min: 60, target: 100, type: 'WEEKLY_DEPOSIT' },
-      { key: 'EX2', label: 'EXP-2', title: 'Exam 2 Deposit', min: 60, target: 100, type: 'WEEKLY_DEPOSIT' },
-      { key: 'EX3', label: 'EXP-3', title: 'Exam 3 Deposit', min: 60, target: 100, type: 'WEEKLY_DEPOSIT' },
-      { key: 'EX4', label: 'EXP-4', title: 'Exam 4 Deposit', min: 60, target: 100, type: 'WEEKLY_DEPOSIT' }
+      { key: 'EX1', label: 'EXP-1', title: 'Exam 1 (Min 60% / Max 100%)', min: 60, target: 100, type: 'PERIODIC_EXAM' },
+      { key: 'EX2', label: 'EXP-2', title: 'Exam 2 (Min 60% / Max 100%)', min: 60, target: 100, type: 'PERIODIC_EXAM' },
+      { key: 'EX3', label: 'EXP-3', title: 'Exam 3 (Min 60% / Max 100%)', min: 60, target: 100, type: 'PERIODIC_EXAM' },
+      { key: 'EX4', label: 'EXP-4', title: 'Exam 4 (Min 60% / Max 100%)', min: 60, target: 100, type: 'PERIODIC_EXAM' }
     ];
   }
   if (d === 'BASIC' || d === 'BASIC_ENGLISH') {
@@ -4057,6 +4153,17 @@ async function loadGradesForActiveMatrix(lvlNum, subjectCode) {
         if (isBasicTest) {
           if (title.includes('tell me') || code.includes('1BSC-A') || code.includes('1BAS-A') || themeCode === 'A') ek = 'EX1';
           else if (title.includes('100 question') || title.includes('selection') || code.includes('1BSC-B') || code.includes('1BSC-C') || code.includes('1BAS-B') || code.includes('1BAS-C') || themeCode === 'B' || themeCode === 'C') ek = 'EX2';
+        }
+      }
+      if (!ek && _currentTenant === 'TOP') {
+        const code = String(tObj.shell_code || tObj.test_shell_code || '').toUpperCase();
+        const tt = String(tObj.test_type || '').toUpperCase();
+        const cat = String(tObj.category || tObj.test_category || '').toUpperCase();
+        if (tt === 'EXAM' || cat === 'EXAM' || code.includes('-EXAM')) {
+          if (/-0B-EXAM|\bEX2\b/.test(code)) ek = 'EX2';
+          else if (/-0C-EXAM|\bEX3\b/.test(code)) ek = 'EX3';
+          else if (/-0D-EXAM|\bEX4\b/.test(code)) ek = 'EX4';
+          else ek = 'EX1';
         }
       }
       return ek;
@@ -4427,11 +4534,8 @@ function renderGradeMatrix() {
   } else {
     // TOP Tenant
     const progCode = _selectedTopProgram;
-    const matchedClass = _classes.find(c => {
-      const code = (c.code || '').toUpperCase();
-      const name = (c.name || '').toUpperCase();
-      return code.includes(progCode.slice(0, 3)) || name.includes(progCode);
-    }) || { id: `c_top_${progCode.toLowerCase()}`, name: `${progCode} Vocabulary`, code: `${progCode.slice(0, 3)}-VOCAB` };
+    const matchedClass = _classes.find(c => matchesTopProgram(c, progCode))
+      || { id: `c_top_${progCode.toLowerCase()}`, name: `${progCode} Vocabulary`, code: `${progCode === 'TAMATA' ? 'TPTC' : (progCode === 'SHERATON' ? 'SHRT' : 'EVNK')}-VOCAB` };
     availableClasses = [{
       id: matchedClass.id,
       code: matchedClass.code,
@@ -4539,7 +4643,7 @@ function renderGradeMatrix() {
     const tr = document.createElement('tr');
     tr.innerHTML = `
       <td colspan="${colCount}" class="table-empty-row" style="text-align:center; padding: 40px 10px !important; color: #94a3b8; font-size: 12px; font-weight:var(--fw-strong);">
-        No active students enrolled in Level ${_gradeLevelNumber}
+        No active students enrolled in ${_currentTenant === 'TOP' ? _selectedTopProgram : `Level ${_gradeLevelNumber}`}
       </td>
     `;
     tbody.appendChild(tr);
@@ -4689,7 +4793,7 @@ function renderFinesTable() {
     const tr = document.createElement('tr');
     tr.innerHTML = `
       <td colspan="5" class="table-empty-row" style="text-align:center; padding: 40px 10px !important; color: #94a3b8; font-size: 12px; font-weight:var(--fw-strong);">
-        No active students enrolled in Level ${_finesLevelNumber}
+        No active students enrolled in ${_currentTenant === 'TOP' ? _selectedTopProgram : `Level ${_finesLevelNumber}`}
       </td>
     `;
     tbody.appendChild(tr);
@@ -4904,25 +5008,38 @@ function renderPaymentTable() {
  * 22. Check Restorable Active Session from Local Storage
  */
 async function checkRestorableSession() {
-  const saved = localStorage.getItem('topscore_active_tutor_session');
+  const saved = localStorage.getItem(getTutorSessionStorageKey());
   if (saved) {
     try {
       _activeSession = JSON.parse(saved);
       if (_activeSession && _activeSession.status === 'ACTIVE') {
         if (_activeSession.class_id) {
           const restoredCls = _classes.find(c => c.id === _activeSession.class_id);
-          if (restoredCls) _selectedClass = restoredCls;
+          if (restoredCls) {
+            if (!isClassMatchingTenant(restoredCls, _currentTenant)) {
+              _activeSession = null;
+              _selectedClass = null;
+              return;
+            }
+            _selectedClass = restoredCls;
+          }
         }
         if (_selectedClass) {
-          if (_selectedClass.level_id) {
+          if (_currentTenant === 'TOP') {
+            _selectedLevelNumber = 0;
+            const cUp = String(_selectedClass.code || _selectedClass.name || '').toUpperCase();
+            if (cUp.includes('SHR') || cUp.includes('SHERATON')) _selectedTopProgram = 'SHERATON';
+            else if (cUp.includes('TPT') || cUp.includes('TMT') || cUp.includes('TAMATA')) _selectedTopProgram = 'TAMATA';
+            else if (cUp.includes('EVN') || cUp.includes('EVNIKOM')) _selectedTopProgram = 'EVNIKOM';
+            document.querySelectorAll('#top-program-bar .btn-segment').forEach(b => {
+              b.classList.toggle('active', b.dataset.program === _selectedTopProgram);
+            });
+          } else if (_selectedClass.level_id) {
             const lvl = _levels.find(l => l.id === _selectedClass.level_id);
             if (lvl) _selectedLevelNumber = lvl.level_number;
           } else if (_selectedClass.code) {
             const match = _selectedClass.code.match(/(?:CAMP|CMP)-(\d)/i);
             if (match) _selectedLevelNumber = parseInt(match[1], 10);
-            if (/^(?:EVNK|EVN|SHRT|SHR|TPTC|TMT)/i.test(_selectedClass.code)) {
-              _currentTenant = 'TOP';
-            }
           }
           // Sync GRADES blade state to the restored classroom immediately so refresh NEVER reverts to 1st Vocab
           _gradeLevelNumber = _selectedLevelNumber;
@@ -4943,7 +5060,7 @@ async function checkRestorableSession() {
         // Restore attendance map from localStorage + Supabase for active session (default PRESENT)
         _students.forEach(s => _attendanceMap.set(s.id, 'PRESENT'));
         try {
-          const savedAttRaw = localStorage.getItem('topscore_active_tutor_attendance');
+          const savedAttRaw = localStorage.getItem(getTutorAttendanceStorageKey());
           if (savedAttRaw) {
             const parsedAtt = JSON.parse(savedAttRaw);
             if (parsedAtt && parsedAtt.sessionId === _activeSession.id && Array.isArray(parsedAtt.entries)) {
@@ -4969,8 +5086,8 @@ async function checkRestorableSession() {
         }
         transitionToLiveActiveArena();
 
-        // English Area ledger lives in Supabase (ensure loaded if empty)
-        if (_violationsMap.size === 0) {
+        // English Area ledger lives in Supabase (CEC Camp only)
+        if (_currentTenant === 'CEC' && _violationsMap.size === 0) {
           preloadViolationsFromCloud();
         }
       }
@@ -5246,16 +5363,34 @@ if (typeof document !== 'undefined') {
       return rem > 0 ? `${h}h ${rem}m` : `${h}h`;
     };
 
-    body.innerHTML = `<div class="exam-cards-grid">${slots.map((slot, idx) => {
-      const targetKey = `EX${idx + 1}`;
-      const letter = slotLetters[idx];
-      const match = tests.find(t => {
-        const resolved = resolveExamSlotFromTest(t, clsDisc, cls?.level_number || null);
-        if (resolved === targetKey) return true;
-        const sh = String(t.shell_code || '').toUpperCase();
-        const tt = String(t.title || '').toUpperCase();
-        return sh.includes(slot) || sh.includes(targetKey) || sh.includes(`-${letter}-EXAM`) || tt.includes(`EXAM ${idx + 1}`) || tt.includes(`THEME ${letter}`);
-      });
+    const isTopCls = _currentTenant === 'TOP' || /^(EVNK|EVN|SHRT|SHR|TPTC|TMT)-/i.test(code);
+    const topExams = isTopCls
+      ? tests.filter(t => {
+          const tt = String(t.test_type || '').toUpperCase();
+          const cat = String(t.category || '').toUpperCase();
+          const sh = String(t.shell_code || '').toUpperCase();
+          return tt === 'EXAM' || cat === 'EXAM' || sh.includes('-EXAM');
+        }).sort((a, b) => (Number(a.display_order) || 99) - (Number(b.display_order) || 99) || String(a.shell_code || '').localeCompare(String(b.shell_code || '')))
+      : [];
+
+    const cardItems = isTopCls
+      ? (topExams.length > 0
+          ? topExams.map((t, i) => ({ slot: `EX-${i + 1}`, idx: i, match: t }))
+          : [{ slot: 'EX-1', idx: 0, match: null }])
+      : slots.map((slot, idx) => {
+          const targetKey = `EX${idx + 1}`;
+          const letter = slotLetters[idx];
+          const match = tests.find(t => {
+            const resolved = resolveExamSlotFromTest(t, clsDisc, cls?.level_number || null);
+            if (resolved === targetKey) return true;
+            const sh = String(t.shell_code || '').toUpperCase();
+            const tt = String(t.title || '').toUpperCase();
+            return sh.includes(slot) || sh.includes(targetKey) || sh.includes(`-${letter}-EXAM`) || tt.includes(`EXAM ${idx + 1}`) || tt.includes(`THEME ${letter}`);
+          });
+          return { slot, idx, match };
+        });
+
+    body.innerHTML = `<div class="exam-cards-grid">${cardItems.map(({ slot, idx, match }) => {
 
       const payload = match?.payload && typeof match.payload === 'object' ? match.payload : {};
       const normSess = payload.test_session || null;
@@ -5276,9 +5411,9 @@ if (typeof document !== 'undefined') {
       const rawTitle = match?.title || `${cls?.name || 'Class'} ${slot}`;
       const cleanTitle = rawTitle.replace(/^.*?(?:Exam\s*\d+\s*[-–:]\s*)/i, '').trim() || rawTitle;
       const statusRight = isNormalLive
-        ? `<span style="color:#00c000;">LIVE ${remainingMinutes}m</span>`
+        ? `<span style="color:var(--grade-a);">LIVE ${remainingMinutes}m</span>`
         : (isRemedialLive
-            ? `<span style="color:#ffff00;">REM ${remainingMinutes}m</span>`
+            ? `<span style="color:var(--grade-c);">REM ${remainingMinutes}m</span>`
             : `${totalStudents}/${totalStudents} Ready (100%)`);
       const halfBtnStyle = 'flex:1 1 0 !important; width:auto !important; min-width:0 !important; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;';
 
@@ -5325,7 +5460,7 @@ if (typeof document !== 'undefined') {
                 </div>
                 <div style="display:flex; justify-content:space-between; align-items:center; font-size:12px;">
                   <span style="color:#94a3b8; font-weight:var(--fw-body);">Remaining Time:</span>
-                  <span style="color:${isLive ? (isRemedialLive && !isNormalLive ? '#ffff00' : '#00c000') : '#94a3b8'}; font-weight:var(--fw-strong); font-variant-numeric:tabular-nums;">${isLive ? fmtDur(remainingMinutes) : '—'}</span>
+                  <span style="color:${isLive ? (isRemedialLive && !isNormalLive ? 'var(--grade-c)' : 'var(--grade-a)') : '#94a3b8'}; font-weight:var(--fw-strong); font-variant-numeric:tabular-nums;">${isLive ? fmtDur(remainingMinutes) : '—'}</span>
                 </div>
               </div>
             </div>
@@ -5539,7 +5674,7 @@ if (typeof document !== 'undefined') {
               const statusDot = isRecActive
                 ? '<span title="Recording in progress" style="display:inline-block;padding:1px 5px;border-radius:4px;background:rgba(239,68,68,0.22);border:1px solid #ef4444;color:#fca5a5;font-size:12px;font-weight:var(--fw-strong);margin-right:5px;vertical-align:middle;">● REC</span>'
                 : (hasScore
-                  ? (fe?.notes ? '<span title="Score & Notes complete" style="display:inline-block;width:6px;height:6px;border-radius:50%;background:#00c000;margin-right:5px;vertical-align:middle;"></span>' : '<span title="Score saved (no notes)" style="display:inline-block;width:6px;height:6px;border-radius:50%;background:#ff8c00;margin-right:5px;vertical-align:middle;"></span>')
+                  ? (fe?.notes ? '<span title="Score & Notes complete" style="display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--grade-a);margin-right:5px;vertical-align:middle;"></span>' : '<span title="Score saved (no notes)" style="display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--grade-d);margin-right:5px;vertical-align:middle;"></span>')
                   : '');
               const avatar = st.photo_url || DEFAULT_AVATAR_SVG;
               const avatarPos = st.photo_url ? getAvatarObjectPosition(st.photo_url) : '50% 0%';
@@ -5562,11 +5697,11 @@ if (typeof document !== 'undefined') {
         </table>
       </div>
       <div style="flex-shrink:0;padding:8px 10px;border:1px solid rgba(148,163,184,0.18);border-radius:10px;background:rgba(15,23,42,0.55);font-size:12px;color:#cbd5e1;display:flex;flex-direction:column;gap:3px;">
-        <div style="display:grid;grid-template-columns:28px 1fr 90px;align-items:center;"><strong style="color:#00c000;">A</strong><span style="text-align:center;">87–99 (22–24)</span><strong style="color:#00c000;text-align:right;">EXCELLENT</strong></div>
-        <div style="display:grid;grid-template-columns:28px 1fr 90px;align-items:center;"><strong style="color:#95ff00;">B</strong><span style="text-align:center;">74–86 (19–21)</span><strong style="color:#95ff00;text-align:right;">VERY GOOD</strong></div>
-        <div style="display:grid;grid-template-columns:28px 1fr 90px;align-items:center;"><strong style="color:#ffff00;">C</strong><span style="text-align:center;">60–73 (15–18)</span><strong style="color:#ffff00;text-align:right;">GOOD</strong></div>
-        <div style="display:grid;grid-template-columns:28px 1fr 90px;align-items:center;"><strong style="color:#ff8c00;">D</strong><span style="text-align:center;">40–59 (10–14)</span><strong style="color:#ff8c00;text-align:right;">ENOUGH</strong></div>
-        <div style="display:grid;grid-template-columns:28px 1fr 90px;align-items:center;"><strong style="color:#ff0000;">E</strong><span style="text-align:center;">0–39 (0–9)</span><strong style="color:#ff0000;text-align:right;">LESS</strong></div>
+        <div style="display:grid;grid-template-columns:28px 1fr 90px;align-items:center;"><strong style="color:var(--grade-a);">A</strong><span style="text-align:center;">87–99 (22–24)</span><strong style="color:var(--grade-a);text-align:right;">EXCELLENT</strong></div>
+        <div style="display:grid;grid-template-columns:28px 1fr 90px;align-items:center;"><strong style="color:var(--grade-b);">B</strong><span style="text-align:center;">74–86 (19–21)</span><strong style="color:var(--grade-b);text-align:right;">VERY GOOD</strong></div>
+        <div style="display:grid;grid-template-columns:28px 1fr 90px;align-items:center;"><strong style="color:var(--grade-c);">C</strong><span style="text-align:center;">60–73 (15–18)</span><strong style="color:var(--grade-c);text-align:right;">GOOD</strong></div>
+        <div style="display:grid;grid-template-columns:28px 1fr 90px;align-items:center;"><strong style="color:var(--grade-d);">D</strong><span style="text-align:center;">40–59 (10–14)</span><strong style="color:var(--grade-d);text-align:right;">ENOUGH</strong></div>
+        <div style="display:grid;grid-template-columns:28px 1fr 90px;align-items:center;"><strong style="color:var(--grade-e);">E</strong><span style="text-align:center;">0–39 (0–9)</span><strong style="color:var(--grade-e);text-align:right;">LESS</strong></div>
       </div>
     </div>`;
 
@@ -5582,21 +5717,21 @@ if (typeof document !== 'undefined') {
   function getFePillarColor(val) {
     const s = Math.max(0, Number(val) || 0);
     // Pass threshold = 15/25, max = 25 (divided into 3 passing tiers: 15-18 Yellow, 19-21 Lime, 22-25 Green)
-    if (s < 7.5 - 1e-6) return '#ff0000';
-    if (s < 15 - 1e-6) return '#ff8c00';
-    if (s < 18.333 - 1e-6) return '#ffff00';
-    if (s < 21.666 - 1e-6) return '#95ff00';
-    return '#00c000';
+    if (s < 7.5 - 1e-6) return 'var(--grade-e)';
+    if (s < 15 - 1e-6) return 'var(--grade-d)';
+    if (s < 18.333 - 1e-6) return 'var(--grade-c)';
+    if (s < 21.666 - 1e-6) return 'var(--grade-b)';
+    return 'var(--grade-a)';
   }
 
   function getFeTotalBadge(total) {
     const s = Math.max(0, Number(total) || 0);
-    if (s >= 100) return { grade: '★', predicate: 'PERFECT', color: '#00c000' };
-    if (s < 30 - 1e-6) return { grade: 'E', predicate: 'LESS', color: '#ff0000' };
-    if (s < 60 - 1e-6) return { grade: 'D', predicate: 'ENOUGH', color: '#ff8c00' };
-    if (s < 73.333 - 1e-6) return { grade: 'C', predicate: 'GOOD', color: '#ffff00' };
-    if (s < 86.666 - 1e-6) return { grade: 'B', predicate: 'VERY GOOD', color: '#95ff00' };
-    return { grade: 'A', predicate: 'EXCELLENT', color: '#00c000' };
+    if (s >= 100) return { grade: '★', predicate: 'PERFECT', color: 'var(--grade-star)' };
+    if (s < 30 - 1e-6) return { grade: 'E', predicate: 'LESS', color: 'var(--grade-e)' };
+    if (s < 60 - 1e-6) return { grade: 'D', predicate: 'ENOUGH', color: 'var(--grade-d)' };
+    if (s < 73.333 - 1e-6) return { grade: 'C', predicate: 'GOOD', color: 'var(--grade-c)' };
+    if (s < 86.666 - 1e-6) return { grade: 'B', predicate: 'VERY GOOD', color: 'var(--grade-b)' };
+    return { grade: 'A', predicate: 'EXCELLENT', color: 'var(--grade-a)' };
   }
 
   function parseFinalExamReportNotes(raw) {
@@ -5717,7 +5852,7 @@ if (typeof document !== 'undefined') {
           <div style="flex:1;min-width:0;display:flex;align-items:center;gap:8px;">
             <span style="font-size:12px;font-weight:var(--fw-strong);color:#94a3b8;letter-spacing:0.04em;flex-shrink:0;">MIC</span>
             <div style="flex:1;height:10px;background:rgba(30,41,59,0.9);border-radius:5px;overflow:hidden;border:1px solid rgba(148,163,184,0.2);">
-              <div id="fe-mic-meter" style="width:0%;height:100%;background:linear-gradient(90deg,#22c55e,#eab308,#ef4444);transition:width 0.08s linear;"></div>
+              <div id="fe-mic-meter" style="width:0%;height:100%;background:linear-gradient(90deg,var(--grade-a),var(--grade-c),var(--grade-e));transition:width 0.08s linear;"></div>
             </div>
           </div>
           <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
@@ -5810,7 +5945,7 @@ if (typeof document !== 'undefined') {
           driveBadge.classList.remove('hidden');
           driveBadge.textContent = label;
           driveBadge.style.background = ok ? 'rgba(0,192,0,0.16)' : 'rgba(255,0,0,0.16)';
-          driveBadge.style.color = ok ? '#00c000' : '#ff6b6b';
+          driveBadge.style.color = ok ? 'var(--grade-a)' : 'var(--grade-e)';
           driveBadge.style.border = ok ? '1px solid rgba(0,192,0,0.4)' : '1px solid rgba(255,0,0,0.4)';
         };
         try {
@@ -6224,7 +6359,11 @@ if (typeof document !== 'undefined') {
     } else {
       if (dockAttend) dockAttend.querySelector('.dock-btn-label').textContent = 'CLASSROOM';
       dockScores?.classList.add('hidden');
-      dockFines?.classList.remove('hidden');
+      if (_currentTenant === 'TOP') {
+        dockFines?.classList.add('hidden');
+      } else {
+        dockFines?.classList.remove('hidden');
+      }
       dockExams?.classList.add('hidden');
       syncClassroomHeader(false);
     }
@@ -6285,7 +6424,11 @@ if (typeof document !== 'undefined') {
         (typeof _gradeLevelNumber !== 'undefined' ? _gradeLevelNumber : 0) ||
         0
       );
-      if (activeLvl > 0) _gradeLevelNumber = activeLvl;
+      if (_currentTenant === 'TOP') {
+        _gradeLevelNumber = 0;
+      } else if (activeLvl > 0) {
+        _gradeLevelNumber = activeLvl;
+      }
       const activeDisc = detectClassDiscipline(_selectedClass.code || _selectedClass.name || '');
       const gradeMod = activeDisc === 'BASIC_ENGLISH' ? 'BASIC' : activeDisc;
       _gradeSelectedClass = {

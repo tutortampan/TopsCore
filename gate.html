@@ -5,14 +5,20 @@
   <script>
     (function () {
       try {
-        if (sessionStorage.getItem('topscore_student_session') || localStorage.getItem('topscore_student_session')) {
-          window.location.replace('lobby.html');
-          return;
-        }
         var params = new URLSearchParams(window.location.search);
         var pInst = (params.get('inst') || params.get('tenant') || '').toUpperCase();
         if (pInst === 'TOP') { window.location.replace('top-gate.html'); return; }
         if (pInst === 'CEC') { window.location.replace('cec-gate.html'); return; }
+
+        var raw = sessionStorage.getItem('topscore_session') || localStorage.getItem('topscore_session');
+        if (raw) {
+          var s = JSON.parse(raw);
+          var sInst = String(s && s.institution_name || '').trim().toUpperCase();
+          if (s && s.student_id) {
+            window.location.replace((sInst === 'TOP' || sInst === 'CEC') ? ('lobby.html?inst=' + sInst) : 'lobby.html');
+            return;
+          }
+        }
         var locked = (localStorage.getItem('topscore_locked_institution') || '').toUpperCase();
         if (locked === 'TOP') { window.location.replace('top-gate.html'); return; }
         if (locked === 'CEC') { window.location.replace('cec-gate.html'); return; }

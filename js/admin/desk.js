@@ -1839,10 +1839,10 @@ export async function renderInterfaceSettings(area) {
             </span>
             <span style="font-size:12px; font-weight:var(--fw-strong); color:#64748b; background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.06); padding:1px 6px; border-radius:4px; text-transform:uppercase; letter-spacing:0.03em;">4 Pillars</span>
           </div>
-          ${renderColorItem('quadA', 'Pillar A (Admin &amp; Theme A)', 'Electric Pink', 'Sidebar Navigation A · Theme A Super-Header · Exam 1', colorSettings.quadA)}
-          ${renderColorItem('quadB', 'Pillar B (Board &amp; Theme B)', 'Dark Orange', 'Sidebar Navigation B · Theme B Super-Header · Exam 2', colorSettings.quadB)}
-          ${renderColorItem('quadC', 'Pillar C (Class &amp; Theme C)', 'Electric Lime', 'Sidebar Navigation C · Theme C Super-Header · Exam 3', colorSettings.quadC)}
-          ${renderColorItem('quadD', 'Pillar D (Data &amp; Theme D)', 'Tactical Cyan', 'Sidebar Navigation D · Modules &amp; System Settings · Exam 4', colorSettings.quadD)}
+          ${renderColorItem('quadA', 'Pillar A (Admin &amp; Theme A)', 'Grade E Red', 'Sidebar Navigation A · Theme A Super-Header · Exam 1', colorSettings.quadA)}
+          ${renderColorItem('quadB', 'Pillar B (Board &amp; Theme B)', 'Grade C Yellow', 'Sidebar Navigation B · Theme B Super-Header · Exam 2', colorSettings.quadB)}
+          ${renderColorItem('quadC', 'Pillar C (Class &amp; Theme C)', 'Grade A Green', 'Sidebar Navigation C · Theme C Super-Header · Exam 3', colorSettings.quadC)}
+          ${renderColorItem('quadD', 'Pillar D (Data &amp; Theme D)', 'Purple', 'Sidebar Navigation D · Modules &amp; System Settings · Exam 4', colorSettings.quadD)}
         </div>
 
         <!-- CARD 2: EVALUATION SEMANTICS (RED ➔ GREEN) -->

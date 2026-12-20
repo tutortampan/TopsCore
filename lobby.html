@@ -97,18 +97,18 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/style.min.css?v=20261217_v378" />
-  <link rel="stylesheet" href="css/dashboard.min.css?v=20261217_v378" />
+  <link rel="stylesheet" href="css/style.min.css?v=20261221_v381" />
+  <link rel="stylesheet" href="css/dashboard.min.css?v=20261221_v381" />
   <link rel="stylesheet" href="css/components/avatars.min.css?v=20261107_v161" />
   <link rel="preload" href="./js/vendor/supabase.js" as="script" />
-  <link rel="modulepreload" href="./js/dashboard.js?v=20261217_v372" />
+  <link rel="modulepreload" href="./js/dashboard.js?v=20261221_v382" />
   <link rel="modulepreload" href="./js/api.js?v=20261127_v689" />
   <link rel="modulepreload" href="./js/app.js?v=20261106_v160" />
   <link rel="modulepreload" href="./js/session.js?v=20261106_v160" />
   <link rel="modulepreload" href="./js/svg-icons.js?v=20261114_v485" />
   <!-- Instant Transition Prefetch Pipeline (Prefetch test room while student browses dashboard) -->
   <link rel="prefetch" href="test.html" />
-  <link rel="prefetch" href="css/test.min.css" />
+  <link rel="prefetch" href="css/test.min.css?v=20261221_v381" />
   <link rel="prefetch" href="js/test.js" />
   <!-- Web App Manifest & PWA Metadata -->
   <link rel="manifest" href="manifest.json" />
@@ -541,33 +541,26 @@
               </div>
             </div>
 
-            <!-- Stacked Biodata beside Photo: DoB -> Age -> Sex -> Adr with Aligned Colons -->
+            <!-- Stacked Biodata beside Photo: DoB -> Age -> Rel -> Adr -->
             <div class="profile-cv-hero-details">
               <div class="profile-hero-meta-table">
-                <!-- Row 1: Sex (Above DoB per user requirement) -->
                 <div class="profile-hero-meta-row">
-                  <span class="profile-meta-lbl">Sex</span>
-                  <span class="profile-meta-colon">:</span>
-                  <span class="profile-meta-val profile-hero-gender-val" id="prof-hero-gender">Male</span>
-                </div>
-                <!-- Row 2: DoB -->
-                <div class="profile-hero-meta-row">
-                  <span class="profile-meta-lbl">DoB</span>
-                  <span class="profile-meta-colon">:</span>
+                  <span class="profile-meta-lbl">DoB:</span>
                   <span class="profile-meta-val" id="prof-hero-dob">—</span>
                 </div>
-                <!-- Row 3: Age -->
                 <div class="profile-hero-meta-row">
-                  <span class="profile-meta-lbl">Age</span>
-                  <span class="profile-meta-colon">:</span>
+                  <span class="profile-meta-lbl">Age:</span>
                   <span class="profile-meta-val" id="prof-hero-age">—</span>
                 </div>
-                <!-- Row 4: Adr -->
+                <div class="profile-hero-meta-row">
+                  <span class="profile-meta-lbl">Rel:</span>
+                  <span class="profile-meta-val" id="prof-hero-rel">—</span>
+                </div>
                 <div class="profile-hero-meta-row prof-adr-row">
-                  <span class="profile-meta-lbl">Adr</span>
-                  <span class="profile-meta-colon">:</span>
+                  <span class="profile-meta-lbl">Adr:</span>
                   <span class="profile-meta-val prof-meta-adr-val" id="prof-hero-adr" title="Residential Address">—</span>
                 </div>
+                <span class="hidden" id="prof-hero-gender" style="display:none !important;"></span>
                 <input type="hidden" id="prof-inp-dob" />
                 <span class="hidden" id="prof-hero-dob-age" style="display:none !important;"></span>
                 <span class="hidden" id="prof-age-display" style="display:none !important;"></span>
@@ -881,7 +874,7 @@
 
 
   <script type="module" src="./js/svg-icons.js?v=20261114_v485"></script>
-  <script type="module" src="./js/dashboard.js?v=20261217_v372"></script>
+  <script type="module" src="./js/dashboard.js?v=20261221_v382"></script>
   <!-- PWA Service Worker & Install Handler -->
   <script type="module" src="./js/pwa.js?v=20261217_v361"></script>
 

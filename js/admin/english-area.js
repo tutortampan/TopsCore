@@ -218,15 +218,15 @@ export async function renderEnglishArea(container, opts = {}) {
         grandDebt += r.totalDebt;
       });
 
-      const getStepColor = (w) => (w <= 4 ? '#22c55e' : w <= 8 ? '#ff8c00' : '#a855f7');
+      const getStepColor = (w) => (w <= 4 ? 'var(--grade-e)' : w <= 8 ? 'var(--grade-c)' : 'var(--grade-a)');
       const colsPerStep = 4 * DAY_DEFS.length; // 24 cols per 4-week Step
 
       let superHdr = `
         <tr class="datagrid-super-header-row" style="height:30px;">
           <th colspan="2" class="super-hdr super-hdr-identity super-hdr-divider sticky-left-corner" style="height:30px; left:0; background:var(--admin-header-bg, #0b1120) !important; color:#ff2d87 !important; border-right:2px solid rgba(255,255,255,0.22) !important; border-bottom:1px solid rgba(255,255,255,0.14) !important;">STUDENTS DATA</th>
-          <th colspan="${colsPerStep}" class="super-hdr super-hdr-divider" style="height:30px; color:#22c55e !important; text-align:center; border-right:2px solid rgba(255,255,255,0.32) !important; border-bottom:1px solid rgba(255,255,255,0.14) !important;">1ST STEP (WEEK 1–4)</th>
-          <th colspan="${colsPerStep}" class="super-hdr super-hdr-divider" style="height:30px; color:#ff8c00 !important; text-align:center; border-right:2px solid rgba(255,255,255,0.32) !important; border-bottom:1px solid rgba(255,255,255,0.14) !important;">2ND STEP (WEEK 5–8)</th>
-          <th colspan="${colsPerStep}" class="super-hdr super-hdr-divider" style="height:30px; color:#a855f7 !important; text-align:center; border-right:2px solid rgba(255,255,255,0.32) !important; border-bottom:1px solid rgba(255,255,255,0.14) !important;">3RD STEP (WEEK 9–12)</th>
+          <th colspan="${colsPerStep}" class="super-hdr super-hdr-divider" style="height:30px; color:var(--grade-e) !important; text-align:center; border-right:2px solid rgba(255,255,255,0.32) !important; border-bottom:1px solid rgba(255,255,255,0.14) !important;">1ST STEP (WEEK 1–4)</th>
+          <th colspan="${colsPerStep}" class="super-hdr super-hdr-divider" style="height:30px; color:var(--grade-c) !important; text-align:center; border-right:2px solid rgba(255,255,255,0.32) !important; border-bottom:1px solid rgba(255,255,255,0.14) !important;">2ND STEP (WEEK 5–8)</th>
+          <th colspan="${colsPerStep}" class="super-hdr super-hdr-divider" style="height:30px; color:var(--grade-a) !important; text-align:center; border-right:2px solid rgba(255,255,255,0.32) !important; border-bottom:1px solid rgba(255,255,255,0.14) !important;">3RD STEP (WEEK 9–12)</th>
           <th colspan="4" class="super-hdr super-hdr-overall super-hdr-divider" style="height:30px; background:var(--admin-header-bg, #0b1120) !important; color:#ffffff !important; text-align:center; border-right:2px solid rgba(255,255,255,0.22) !important; border-bottom:1px solid rgba(255,255,255,0.14) !important;">SUMMARY &amp; LEDGER</th>
           <th colspan="1" class="super-hdr super-hdr-overall" style="height:30px; background:var(--admin-header-bg, #0b1120) !important; color:#94a3b8 !important; text-align:center; border-bottom:1px solid rgba(255,255,255,0.14) !important;">AUDIT</th>
         </tr>

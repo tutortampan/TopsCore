@@ -34,39 +34,39 @@ assert(resolveDynamicTier(250, 200, 300).color === TOPSCORE_COLORS.B, "250/300 r
 assert(resolveDynamicTier(280, 200, 300).color === TOPSCORE_COLORS.A, "280/300 returns Green");
 
 // TOPSCORE_COLORS Master Vault verification
-const validStarHex = TOPSCORE_COLORS.STAR.toLowerCase().startsWith('#c084fc') || TOPSCORE_COLORS.STAR.toLowerCase().startsWith('#ff2d87') || TOPSCORE_COLORS.STAR.toLowerCase().startsWith('#00c000');
+const validStarHex = TOPSCORE_COLORS.STAR.toLowerCase().startsWith('#22c55e') || TOPSCORE_COLORS.STAR.toLowerCase().startsWith('#c084fc') || TOPSCORE_COLORS.STAR.toLowerCase().startsWith('#ff2d87');
 assert(validStarHex, `TOPSCORE_COLORS.STAR has valid color token: ${TOPSCORE_COLORS.STAR}`);
-assert(TOPSCORE_COLORS.A.toLowerCase().startsWith('#00c000'), "TOPSCORE_COLORS.A is #00c000ff");
-assert(TOPSCORE_COLORS.B.toLowerCase().startsWith('#70e000'), "TOPSCORE_COLORS.B is #70e000ff (Exact Midpoint Lime)");
-assert(TOPSCORE_COLORS.C === '#FFFF00', "TOPSCORE_COLORS.C is #FFFF00 (Pure Yellow)");
-assert(TOPSCORE_COLORS.D === '#FF8000', "TOPSCORE_COLORS.D is #FF8000 (Exact Midpoint Orange)");
-assert(TOPSCORE_COLORS.E === '#FF0000', "TOPSCORE_COLORS.E is #FF0000 (Pure Red)");
+assert(TOPSCORE_COLORS.A.toLowerCase() === '#22c55e', "TOPSCORE_COLORS.A is #22c55e (Modern Editorial Green)");
+assert(TOPSCORE_COLORS.B.toLowerCase() === '#6ce615', "TOPSCORE_COLORS.B is #6ce615 (Exact Midpoint A<->C)");
+assert(TOPSCORE_COLORS.C.toLowerCase() === '#facc15', "TOPSCORE_COLORS.C is #facc15 (Modern Editorial Yellow)");
+assert(TOPSCORE_COLORS.D.toLowerCase() === '#f47c2d', "TOPSCORE_COLORS.D is #f47c2d (Exact Midpoint C<->E)");
+assert(TOPSCORE_COLORS.E.toLowerCase() === '#ef4444', "TOPSCORE_COLORS.E is #ef4444 (Modern Editorial Red)");
 
-assert(TOPSCORE_COLORS.CORRECT.toLowerCase().startsWith('#00c000'), "TOPSCORE_COLORS.CORRECT is #00c000ff");
-assert(TOPSCORE_COLORS.PARTIAL === '#FFFF00', "TOPSCORE_COLORS.PARTIAL is #FFFF00");
-assert(TOPSCORE_COLORS.INCORRECT === '#FF0000', "TOPSCORE_COLORS.INCORRECT is #FF0000");
+assert(TOPSCORE_COLORS.CORRECT.toLowerCase() === '#22c55e', "TOPSCORE_COLORS.CORRECT is #22c55e");
+assert(TOPSCORE_COLORS.PARTIAL.toLowerCase() === '#facc15', "TOPSCORE_COLORS.PARTIAL is #facc15");
+assert(TOPSCORE_COLORS.INCORRECT.toLowerCase() === '#ef4444', "TOPSCORE_COLORS.INCORRECT is #ef4444");
 
 assert(TOPSCORE_COLORS.TEXT_STAR === '#0F172A', "TOPSCORE_COLORS.TEXT_STAR is #0F172A (Universal Dark Text)");
 assert(TOPSCORE_COLORS.TEXT_DARK === '#0F172A', "TOPSCORE_COLORS.TEXT_DARK is #0F172A");
 
 assert(GRADE_PALETTE['★']?.color === TOPSCORE_COLORS.STAR, "GRADE_PALETTE['★'].color matches TOPSCORE_COLORS.STAR");
-assert(GRADE_PALETTE.A?.color?.toLowerCase().startsWith('#00c000'), "GRADE_PALETTE.A.color is #00c000ff");
-assert(GRADE_PALETTE.B?.color?.toLowerCase().startsWith('#70e000'), "GRADE_PALETTE.B.color is #70e000ff");
-assert(GRADE_PALETTE.C?.color === '#FFFF00', "GRADE_PALETTE.C.color is #FFFF00");
-assert(GRADE_PALETTE.D?.color === '#FF8000', "GRADE_PALETTE.D.color is #FF8000");
-assert(GRADE_PALETTE.E?.color === '#FF0000', "GRADE_PALETTE.E.color is #FF0000");
+assert(GRADE_PALETTE.A?.color?.toLowerCase() === '#22c55e', "GRADE_PALETTE.A.color is #22c55e");
+assert(GRADE_PALETTE.B?.color?.toLowerCase() === '#6ce615', "GRADE_PALETTE.B.color is #6ce615");
+assert(GRADE_PALETTE.C?.color?.toLowerCase() === '#facc15', "GRADE_PALETTE.C.color is #facc15");
+assert(GRADE_PALETTE.D?.color?.toLowerCase() === '#f47c2d', "GRADE_PALETTE.D.color is #f47c2d");
+assert(GRADE_PALETTE.E?.color?.toLowerCase() === '#ef4444', "GRADE_PALETTE.E.color is #ef4444");
 
 assert(getGradeColor('★') === TOPSCORE_COLORS.STAR, "getGradeColor('★') returns TOPSCORE_COLORS.STAR");
-assert(getGradeColor('A').toLowerCase().startsWith('#00c000'), "getGradeColor('A') returns #00c000ff");
-assert(getGradeColor('B').toLowerCase().startsWith('#70e000'), "getGradeColor('B') returns #70e000ff");
-assert(getGradeColor('C') === '#FFFF00', "getGradeColor('C') returns #FFFF00");
-assert(getGradeColor('D') === '#FF8000', "getGradeColor('D') returns #FF8000");
-assert(getGradeColor('E') === '#FF0000', "getGradeColor('E') returns #FF0000");
+assert(getGradeColor('A').toLowerCase() === '#22c55e', "getGradeColor('A') returns #22c55e");
+assert(getGradeColor('B').toLowerCase() === '#6ce615', "getGradeColor('B') returns #6ce615");
+assert(getGradeColor('C').toLowerCase() === '#facc15', "getGradeColor('C') returns #facc15");
+assert(getGradeColor('D').toLowerCase() === '#f47c2d', "getGradeColor('D') returns #f47c2d");
+assert(getGradeColor('E').toLowerCase() === '#ef4444', "getGradeColor('E') returns #ef4444");
 
-assert(getEvaluationColor('correct').toLowerCase().startsWith('#00c000'), "getEvaluationColor('correct') returns #00c000ff");
-assert(getEvaluationColor('minor_spelling_error') === '#FFFF00', "getEvaluationColor('minor_spelling_error') returns #FFFF00");
-assert(getEvaluationColor('partial') === '#FFFF00', "getEvaluationColor('partial') returns #FFFF00");
-assert(getEvaluationColor('incorrect') === '#FF0000', "getEvaluationColor('incorrect') returns #FF0000");
+assert(getEvaluationColor('correct').toLowerCase() === '#22c55e', "getEvaluationColor('correct') returns #22c55e");
+assert(getEvaluationColor('minor_spelling_error').toLowerCase() === '#facc15', "getEvaluationColor('minor_spelling_error') returns #facc15");
+assert(getEvaluationColor('partial').toLowerCase() === '#facc15', "getEvaluationColor('partial') returns #facc15");
+assert(getEvaluationColor('incorrect').toLowerCase() === '#ef4444', "getEvaluationColor('incorrect') returns #ef4444");
 
 assert(getAchievementStatus('★', 100, true) === 'PERFECT', "getAchievementStatus('★') returns PERFECT for student");
 assert(getAchievementStatus('★', 100, false) === 'EXCELLENT', "getAchievementStatus('★') returns EXCELLENT for certificate");
@@ -91,7 +91,7 @@ console.log('\n[3] Checking CSS & JS Client Files for Grading Consistency:');
 
 const styleCss = fs.readFileSync('css/style.css', 'utf-8');
 assert(styleCss.includes('--grade-star: #a855f7;') || styleCss.includes('--grade-star: #c084fc;') || styleCss.includes('--grade-star: #ff2d87;') || styleCss.includes('--grade-star: #00c000ff;'), "css/style.css defines --grade-star");
-assert(styleCss.includes('--grade-a: #00c000ff;'), "css/style.css defines --grade-a: #00c000ff");
+assert(styleCss.includes('--grade-a: #22c55e;'), "css/style.css defines --grade-a: #22c55e");
 assert(styleCss.includes('--eval-correct: var(--grade-a);') || styleCss.includes('--eval-correct: #00c000ff;'), "css/style.css defines --eval-correct");
 assert(styleCss.includes('--eval-partial: var(--grade-c);') || styleCss.includes('--eval-partial: #ffff00;'), "css/style.css defines --eval-partial");
 
