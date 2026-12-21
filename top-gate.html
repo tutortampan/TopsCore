@@ -12,10 +12,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/style.min.css?v=20261221_v381" />
-  <link rel="stylesheet" href="css/auth.min.css?v=20261221_v381" />
+  <link rel="stylesheet" href="css/style.min.css?v=20261221_v383" />
+  <link rel="stylesheet" href="css/auth.min.css?v=20261221_v383" />
   <link rel="preload" href="./js/vendor/supabase.js" as="script" />
-  <link rel="modulepreload" href="./js/auth.js?v=20261221_v711" />
+  <link rel="modulepreload" href="./js/auth.js?v=20261221_v713" />
   <link rel="modulepreload" href="./js/api.js?v=20261127_v689" />
   <link rel="modulepreload" href="./js/app.js?v=20261216_v341" />
   <link rel="modulepreload" href="./js/session.js?v=20261216_v341" />
@@ -34,9 +34,9 @@
   <script>window.__FORCED_INSTITUTION = 'TOP';</script>
 </head>
 <body class="notranslate theme-light" translate="no" data-institution="TOP" data-theme="light">
-  <div class="login-page gate-fixed-layout" style="background:#94a3b8;">
+  <div class="login-page gate-fixed-layout">
     <div class="login-wrapper" role="main">
-      <div class="login-header-brand" style="background:#131c31;color:#ffffff;">
+      <div class="login-header-brand" style="background:#131c31;color:#cccccc;border-bottom:1px solid rgba(255,255,255,0.14);">
         <img src="icons/top-logo-white.png" alt="TOP" style="height:50%;max-height:50%;width:auto;max-width:100%;object-fit:contain;" />
       </div>
       <div class="gate-content-body">
@@ -138,10 +138,10 @@
           </div>
           <div class="pin-section">
             <div class="pin-row" role="group" aria-label="4-digit PIN">
-              <input class="pin-digit" id="pin-0" type="password" inputmode="none" readonly maxlength="1" aria-label="PIN digit 1" autocomplete="off" />
-              <input class="pin-digit" id="pin-1" type="password" inputmode="none" readonly maxlength="1" aria-label="PIN digit 2" autocomplete="off" />
-              <input class="pin-digit" id="pin-2" type="password" inputmode="none" readonly maxlength="1" aria-label="PIN digit 3" autocomplete="off" />
-              <input class="pin-digit" id="pin-3" type="password" inputmode="none" readonly maxlength="1" aria-label="PIN digit 4" autocomplete="off" />
+              <input class="pin-digit" id="pin-0" type="text" inputmode="none" readonly maxlength="1" aria-label="PIN digit 1" autocomplete="off" />
+              <input class="pin-digit" id="pin-1" type="text" inputmode="none" readonly maxlength="1" aria-label="PIN digit 2" autocomplete="off" />
+              <input class="pin-digit" id="pin-2" type="text" inputmode="none" readonly maxlength="1" aria-label="PIN digit 3" autocomplete="off" />
+              <input class="pin-digit" id="pin-3" type="text" inputmode="none" readonly maxlength="1" aria-label="PIN digit 4" autocomplete="off" />
             </div>
             <div class="pin-keypad" id="pin-keypad" role="group" aria-label="Numeric Keypad">
               <button type="button" class="pin-key-btn" data-key="1">1</button>
@@ -157,12 +157,6 @@
               <button type="button" class="pin-key-btn" data-key="0">0</button>
               <button type="button" class="pin-key-btn pin-key-action" data-key="back">⌫</button>
             </div>
-            <div class="pin-actions">
-              <button class="btn-signin auth-login-btn" id="login-btn" disabled>
-                <span id="login-btn-text">Sign In</span>
-              </button>
-              <p class="forgot-pin-text">Forgot your PIN? Contact your teacher.</p>
-            </div>
           </div>
         </div>
       </div>
@@ -170,10 +164,10 @@
     </div>
   </div>
 
-  <script type="module" src="./js/auth.js?v=20261221_v711"></script>
+  <script type="module" src="./js/auth.js?v=20261221_v713"></script>
   <script type="module" src="./js/pwa.js?v=20261216_v340"></script>
 
-  <div id="bottom-ad-banner" class="topscore-locked-banner" style="background:#131c31;border-top:1px solid rgba(255,255,255,0.12);">
+  <div id="bottom-ad-banner" class="topscore-locked-banner" style="background:#000000;border-top:1px solid rgba(255,255,255,0.14);">
     <div class="bottom-bar-center">
       <img src="icons/topscore-logo-white.png" alt="TopsCore" class="banner-logo-img" style="height:20px;width:auto;object-fit:contain;display:block;" />
     </div>

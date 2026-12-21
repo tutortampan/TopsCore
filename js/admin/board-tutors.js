@@ -598,7 +598,7 @@ export async function renderBoardTutorsView(area, ctx) {
         <button type="button" onclick="window._setBoardTutorFilter('ALL')" style="height:30px !important;line-height:30px !important;padding:0 10px;border-radius:4px;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;${filterStatus === 'ALL' ? 'background:#38bdf8;color:#060b18;border:none;' : 'background:rgba(255,255,255,0.06);color:#94a3b8;border:1px solid rgba(255,255,255,0.1);'}">ALL (${allTutors.length})</button>
         <button type="button" onclick="window._setBoardTutorFilter('TEACHING')" style="height:30px !important;line-height:30px !important;padding:0 10px;border-radius:4px;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;${filterStatus === 'TEACHING' ? 'background:var(--quad-c);color:#060b18;border:none;' : 'background:rgba(149,255,0,0.1);color:var(--quad-c);border:1px solid rgba(149,255,0,0.3);'}">TEACHING (${cntTeach})</button>
         <button type="button" onclick="window._setBoardTutorFilter('NON_TEACHING')" style="height:30px !important;line-height:30px !important;padding:0 10px;border-radius:4px;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;${filterStatus === 'NON_TEACHING' ? 'background:#ffff00;color:#060b18;border:none;' : 'background:rgba(255,255,0,0.1);color:#ffff00;border:1px solid rgba(255,255,0,0.3);'}">NON-TEACHING (${cntNon})</button>
-        <button type="button" onclick="window._setBoardTutorFilter('INACTIVE')" style="height:30px !important;line-height:30px !important;padding:0 10px;border-radius:4px;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;${filterStatus === 'INACTIVE' ? 'background:#ff0000;color:#ffffff;border:none;' : 'background:rgba(255,0,0,0.1);color:#ff0000;border:1px solid rgba(255,0,0,0.3);'}">INACTIVE (${cntInact})</button>
+        <button type="button" onclick="window._setBoardTutorFilter('INACTIVE')" style="height:30px !important;line-height:30px !important;padding:0 10px;border-radius:4px;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;${filterStatus === 'INACTIVE' ? 'background:#ff0000;color:#cccccc;border:none;' : 'background:rgba(255,0,0,0.1);color:#ff0000;border:1px solid rgba(255,0,0,0.3);'}">INACTIVE (${cntInact})</button>
       </div>
     `;
     const centerHtml = `
@@ -662,7 +662,7 @@ export async function renderBoardTutorsView(area, ctx) {
       return `
         <tr style="height:40px;min-height:40px;border-bottom:1px solid rgba(255,255,255,0.05);background:${rowBg};">
           <td style="text-align:center;padding:0 8px;border-right:1px solid rgba(255,255,255,0.05);white-space:nowrap;">
-            <img class="board-tutor-pic" src="${esc(photoSrc || fallbackUri)}" referrerpolicy="no-referrer" alt="${esc(t.full_name)}" onclick="window._openBoardTutorPhoto('${esc(t.id)}')" title="Click to view or replace photo" style="width:30px;height:30px;border-radius:6px;object-fit:cover;object-position:${objPos};border:1px solid rgba(56,189,248,0.45);cursor:pointer;display:block;margin:0 auto;" />
+            <img class="board-tutor-pic" src="${esc(photoSrc || fallbackUri)}" referrerpolicy="no-referrer" alt="${esc(t.full_name)}" onclick="window._openBoardTutorPhoto('${esc(t.id)}')" title="Click to view or replace photo" style="width:auto;height:30px;aspect-ratio:3/4;border-radius:4px;object-fit:cover;object-position:${objPos};border:1px solid rgba(56,189,248,0.45);cursor:pointer;display:block;margin:0 auto;" />
           </td>
           <td style="text-align:left;padding:0 10px;font-weight:var(--fw-strong);color:var(--admin-text-main,#f8fafc);border-right:1px solid rgba(255,255,255,0.05);white-space:nowrap;">
             ${isEditMode ? `<input type="text" size="1" value="${esc(t.full_name)}" onchange="window._onBoardTutorFieldChange('${esc(t.id)}','full_name',this.value)" style="${inpStyle}" />` : esc(t.full_name)}
@@ -729,17 +729,17 @@ export async function renderBoardTutorsView(area, ctx) {
       </style>
       <div class="table-wrap" style="flex:0 1 auto;min-height:0;max-height:100%;overflow-y:auto;overflow-x:auto;margin:0 !important;background:var(--admin-bg-card,#0f172a);border:2px solid var(--admin-border-perimeter,rgba(255,255,255,0.28)) !important;border-radius:6px;">
         <table id="board-tutors-table" class="datagrid-table has-super-headers super-wide-matrix" style="width:max-content !important;min-width:100% !important;max-width:none !important;table-layout:auto !important;border-collapse:separate;border-spacing:0;font-size:12px;font-family:'Inter',sans-serif;">
-          <thead class="datagrid-thead has-super-headers" style="position:sticky;top:0;z-index:20;background:var(--admin-header-bg,#0f172a);color:#ffffff;">
+          <thead class="datagrid-thead has-super-headers" style="position:sticky;top:0;z-index:20;background:var(--admin-header-bg,#0f172a);color:#cccccc;">
             <tr class="datagrid-super-header-row" style="height:30px;line-height:30px;border-bottom:1px solid rgba(255,255,255,0.12);">
               <th colspan="3" class="super-hdr super-hdr-identity" style="background:var(--admin-header-bg,#0e1b2f) !important;color:#38bdf8 !important;font-weight:var(--fw-strong);letter-spacing:0.04em;text-align:center;border-right:2px solid rgba(255,255,255,0.22);">TUTOR IDENTITY</th>
-              <th colspan="5" class="super-hdr" style="color:#ffffff !important;font-weight:var(--fw-strong);letter-spacing:0.04em;text-align:center;border-right:2px solid rgba(255,255,255,0.22);">DEMOGRAPHIC</th>
+              <th colspan="5" class="super-hdr" style="color:#cccccc !important;font-weight:var(--fw-strong);letter-spacing:0.04em;text-align:center;border-right:2px solid rgba(255,255,255,0.22);">DEMOGRAPHIC</th>
               <th colspan="4" class="super-hdr" style="color:#cbd5e1 !important;font-weight:var(--fw-strong);letter-spacing:0.04em;text-align:center;border-right:2px solid rgba(255,255,255,0.22);">RESIDENCE ADDRESS</th>
               ${stepGroups.map((g) => `
                 <th colspan="${g.classes.length}" class="super-hdr" style="color:${g.color} !important;font-weight:var(--fw-strong);letter-spacing:0.04em;text-align:center;border-right:2px solid rgba(255,255,255,0.22);">${g.label}</th>
               `).join('')}
               <th colspan="2" class="super-hdr" style="color:#a5b4fc !important;font-weight:var(--fw-strong);letter-spacing:0.04em;text-align:center;">CODE &amp; STATUS</th>
             </tr>
-            <tr style="height:30px;line-height:30px;border-bottom:1px solid rgba(255,255,255,0.12);background:var(--admin-header-bg,#0f172a);color:#ffffff;">
+            <tr style="height:30px;line-height:30px;border-bottom:1px solid rgba(255,255,255,0.12);background:var(--admin-header-bg,#0f172a);color:#cccccc;">
               <th style="text-align:center;padding:0 8px;border-right:1px solid rgba(255,255,255,0.06);white-space:nowrap;">PIC</th>
               <th style="text-align:left;padding:0 10px;border-right:1px solid rgba(255,255,255,0.06);white-space:nowrap;">FULL NAME</th>
               <th style="text-align:left;padding:0 10px;border-right:2px solid rgba(255,255,255,0.22);white-space:nowrap;">NICKNAME</th>

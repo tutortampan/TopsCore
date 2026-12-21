@@ -56,7 +56,7 @@ export const SSOT_DEFAULTS = Object.freeze({
   bodyFontSize: 12,
   bodyFontWeight: '600',
   bodyBg: 'rgba(255,255,255,0.02)',
-  bodyColor: '#ffffff',
+  bodyColor: '#cccccc',
   cellPaddingX: 8,
 
   // Sticky Footer (Summary Row, 6 Columns)

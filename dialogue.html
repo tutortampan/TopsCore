@@ -29,7 +29,7 @@
     })();
   </script>
   <style>
-    html[data-institution="CEC"][data-theme="dark"], html[data-institution="CEC"][data-theme="dark"] body { background-color: #000000 !important; color: #ffffff !important; }
+    html[data-institution="CEC"][data-theme="dark"], html[data-institution="CEC"][data-theme="dark"] body { background-color: #000000 !important; color: #cccccc !important; }
     html[data-institution="CEC"][data-theme="light"], html[data-institution="CEC"][data-theme="light"] body { background-color: #808080 !important; color: #0f172a !important; }
     html[data-institution="TOP"][data-theme="dark"], html[data-institution="TOP"][data-theme="dark"] body { background-color: #0b1120 !important; color: #f8fafc !important; }
     html[data-institution="TOP"][data-theme="light"], html[data-institution="TOP"][data-theme="light"] body { background-color: #898e98 !important; color: #0f172a !important; }
@@ -128,7 +128,7 @@
       </div>
 
       <!-- 3. 10-POINT DIALOGUE QUESTIONS TABLE (Replaces empty transcript box) -->
-      <div class="conv-transcript-wrap" id="transcript-feed" style="padding:0; overflow-y:auto; background:#ffffff; border:1px solid #cbd5e1; border-radius:12px;"></div>
+      <div class="conv-transcript-wrap" id="transcript-feed" style="padding:0; overflow-y:auto; background:#cccccc; border:1px solid #cbd5e1; border-radius:12px;"></div>
     </section>
   </main>
 
@@ -141,7 +141,7 @@
     </div>
 
     <div class="conv-panel-right">
-      <button id="btn-end-session" class="conv-btn conv-btn-danger" style="display:none; width:100%; background:linear-gradient(135deg, #0284c7, #0ea5e9); border-color:#38bdf8; color:#ffffff;">
+      <button id="btn-end-session" class="conv-btn conv-btn-danger" style="display:none; width:100%; background:linear-gradient(135deg, #0284c7, #0ea5e9); border-color:#38bdf8; color:#cccccc;">
         <span>✔ Submit</span>
       </button>
     </div>
@@ -197,7 +197,7 @@
             <span>PRONUNCIATION (25%)</span>
             <span id="score-pronunciation" style="font-size:14px; color:#38bdf8;">0 / 25</span>
           </div>
-          <div style="display:flex; justify-content:space-between; align-items:center; font-size:12px; font-weight:800; color:#ffffff; padding-top:2px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; font-size:12px; font-weight:800; color:#cccccc; padding-top:2px;">
             <span>OVERALL SCORE</span>
             <span id="modal-final-points" style="font-size:14px; color:#22c55e;">0 / 100</span>
           </div>
@@ -224,7 +224,7 @@
 
       <!-- 3. CTA Area / Modal Footer (60px Panel per Invariant 1.5.2 & 1.5.4) -->
       <div class="conv-modal-footer modal-footer" style="display:flex; justify-content:space-between; align-items:center; width:100%; padding:0 10px; gap:10px; box-sizing:border-box;">
-        <button id="btn-return-dashboard" class="btn conv-btn-ghost-sec" type="button" style="height:40px; min-height:40px; line-height:40px; padding:0 10px; font-size:12px; font-weight:var(--fw-strong); border-radius:4px; box-sizing:border-box; color:#ffffff; background:rgba(255,0,0,0.15); border:1.5px solid var(--grade-e); cursor:pointer;">
+        <button id="btn-return-dashboard" class="btn conv-btn-ghost-sec" type="button" style="height:40px; min-height:40px; line-height:40px; padding:0 10px; font-size:12px; font-weight:var(--fw-strong); border-radius:4px; box-sizing:border-box; color:#cccccc; background:rgba(255,0,0,0.15); border:1.5px solid var(--grade-e); cursor:pointer;">
           DASHBOARD
         </button>
         <button id="btn-view-report" class="btn" type="button" style="display:none; height:40px; min-height:40px; line-height:40px; padding:0 10px; font-size:12px; font-weight:var(--fw-strong); border-radius:4px; box-sizing:border-box; color:#090D16; background:var(--grade-a); border:1.5px solid var(--grade-a); box-shadow:0 2px 8px rgba(0,0,0,0.35); cursor:pointer;">

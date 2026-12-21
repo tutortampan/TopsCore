@@ -557,7 +557,7 @@ class DialogueRoomApp {
       const isSelected = !isFinished && qIdx === activeIdx;
       const isLocked = !hasDone && !isSelected;
 
-      let rowBg = '#ffffff';
+      let rowBg = '#cccccc';
       let rowText = '#94a3b8';
       let noColor = '#94a3b8';
       let statusCellsHtml = `<td colspan="${spCount}" style="text-align:center; padding:4px; vertical-align:middle;"><span style="display:inline-flex; align-items:center; justify-content:center;" title="Locked"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--grade-c)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg></span></td>`;
@@ -572,7 +572,7 @@ class DialogueRoomApp {
           </td>
         `).join('');
       } else if (isSelected) {
-        rowBg = '#ffffff';
+        rowBg = '#cccccc';
         rowText = '#0f172a';
         noColor = '#0284c7';
         statusCellsHtml = speakers.map((sp, sIdx) => {
@@ -626,11 +626,11 @@ class DialogueRoomApp {
           background: #ef4444; animation: convRecPulse 1.1s ease-in-out infinite;
         }
       </style>
-      <table id="conv-questions-table" style="width:100%; height:100%; border-collapse:collapse; table-layout:fixed; background:#ffffff;">
+      <table id="conv-questions-table" style="width:100%; height:100%; border-collapse:collapse; table-layout:fixed; background:#cccccc;">
         <thead>
           <tr style="background:#0f172a !important; border-bottom:1px solid #334155; height:40px; min-height:40px; max-height:40px;">
-            <th style="width:34px; text-align:center; font-size:12px; font-weight:var(--fw-strong); color:#ffffff !important; letter-spacing:0.3px; padding:4px 2px; border-right:1px solid #334155; vertical-align:middle;">NO</th>
-            <th style="text-align:left; font-size:12px; font-weight:var(--fw-strong); color:#ffffff !important; letter-spacing:0.3px; padding:4px 8px; border-right:1px solid #334155; vertical-align:middle;">QUESTIONS</th>
+            <th style="width:34px; text-align:center; font-size:12px; font-weight:var(--fw-strong); color:#cccccc !important; letter-spacing:0.3px; padding:4px 2px; border-right:1px solid #334155; vertical-align:middle;">NO</th>
+            <th style="text-align:left; font-size:12px; font-weight:var(--fw-strong); color:#cccccc !important; letter-spacing:0.3px; padding:4px 8px; border-right:1px solid #334155; vertical-align:middle;">QUESTIONS</th>
             ${speakerSubHdrCells}
           </tr>
         </thead>

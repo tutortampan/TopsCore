@@ -817,7 +817,7 @@ export async function renderCurriculum(area) {
             <!-- Zero-Scroll Datagrid Wrapper with Two-Tier Sticky Header & Footer -->
             <div class="table-wrap" style="flex:0 1 auto;min-height:0;max-height:100%;overflow-y:auto;overflow-x:auto;margin:0 !important;background:var(--admin-bg-card, #0f172a);border:2px solid var(--admin-border-perimeter, rgba(255,255,255,0.28)) !important;border-radius:6px;">
               <table id="board-batches-table" class="datagrid-table has-super-headers" style="width:100%;table-layout:auto;border-collapse:separate;border-spacing:0;font-size:12px;font-family:'Inter',sans-serif;">
-                <thead class="datagrid-thead has-super-headers" style="position:sticky;top:0;z-index:20;background:var(--admin-header-bg, #0f172a);color:#ffffff;">
+                <thead class="datagrid-thead has-super-headers" style="position:sticky;top:0;z-index:20;background:var(--admin-header-bg, #0f172a);color:#cccccc;">
                   <!-- Row 1: Super Headers (top: 0) -->
                   <tr class="datagrid-super-header-row" style="height:30px;line-height:30px;border-bottom:1px solid rgba(255,255,255,0.12);">
                     <th colspan="${identityColspan}" class="super-hdr super-hdr-identity" style="background:var(--admin-header-bg, #0e1b2f) !important;color:#38bdf8 !important;font-weight:var(--fw-strong);letter-spacing:0.04em;text-align:center;border-right:2px solid rgba(255,255,255,0.22);">
@@ -832,7 +832,7 @@ export async function renderCurriculum(area) {
                     <th colspan="2" class="super-hdr super-hdr-theme-a" style="color:#ff2d87 !important;font-weight:var(--fw-strong);letter-spacing:0.04em;text-align:center;border-right:2px solid rgba(255,255,255,0.22);">
                       3RD LEVEL
                     </th>
-                    <th colspan="3" class="super-hdr super-hdr-overall" style="background:var(--admin-header-bg, #0e1b2f) !important;color:#ffffff !important;font-weight:var(--fw-strong);letter-spacing:0.04em;text-align:center;border-right:2px solid rgba(255,255,255,0.22);">
+                    <th colspan="3" class="super-hdr super-hdr-overall" style="background:var(--admin-header-bg, #0e1b2f) !important;color:#cccccc !important;font-weight:var(--fw-strong);letter-spacing:0.04em;text-align:center;border-right:2px solid rgba(255,255,255,0.22);">
                       OVERALL PERFORMANCE
                     </th>
                     <th colspan="2" class="super-hdr" style="color:#c084fc !important;font-weight:var(--fw-strong);letter-spacing:0.04em;text-align:center;">
@@ -840,7 +840,7 @@ export async function renderCurriculum(area) {
                     </th>
                   </tr>
                   <!-- Row 2: Sub Headers (top: 30px) -->
-                  <tr style="height:30px;line-height:30px;border-bottom:1px solid rgba(255,255,255,0.12);background:var(--admin-header-bg, #0f172a);color:#ffffff;">
+                  <tr style="height:30px;line-height:30px;border-bottom:1px solid rgba(255,255,255,0.12);background:var(--admin-header-bg, #0f172a);color:#cccccc;">
                     <!-- Batch Identity Columns: [PROGRAM] | BATCH | STATUS | STD | START | END | [DURATION] -->
                     ${showProgramCol ? `<th${getSortCls(window._boardBatchSort, 'program')} style="min-width:75px;text-align:left;padding:0 8px;border-right:1px solid rgba(255,255,255,0.06);cursor:pointer;white-space:nowrap;" onclick="window._sortBoardBatches('program')" title="Sort by Program">PROGRAM</th>` : ''}
                     <th${getSortCls(window._boardBatchSort, 'batch')} style="min-width:60px;text-align:center;padding:0 8px;border-right:1px solid rgba(255,255,255,0.06);cursor:pointer;white-space:nowrap;" onclick="window._sortBoardBatches('batch')" title="Sort by Cohort Batch">BATCH</th>

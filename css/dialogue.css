@@ -41,7 +41,7 @@
   font-weight: var(--fw-title);
   font-size: 16px;
   letter-spacing: -0.02em;
-  color: #fff;
+  color: #cccccc;
   display: flex;
   align-items: center;
   gap: 6px;
@@ -239,7 +239,7 @@
 .conv-topic-title {
   font-size: 16px;
   font-weight: var(--fw-title);
-  color: #ffffff;
+  color: #cccccc;
   margin: 0 0 6px 0;
 }
 
@@ -394,7 +394,7 @@
   justify-content: center;
   font-size: 12px;
   font-weight: var(--fw-strong);
-  color: #fff;
+  color: #cccccc;
   border: 2px solid rgba(255, 255, 255, 0.1);
 }
 
@@ -809,7 +809,7 @@
 
 .conv-turn-bubble.peer {
   align-self: flex-start;
-  background: #ffffff;
+  background: #cccccc;
   border: 1px solid #e2e8f0;
   color: #0f172a;
   border-bottom-left-radius: 4px;
@@ -904,12 +904,12 @@
 
 .conv-btn-secondary:hover:not(:disabled) {
   background: rgba(255, 255, 255, 0.1);
-  color: #fff;
+  color: #cccccc;
 }
 
 .conv-btn-primary {
   background: var(--clr-accent-1, #38bdf8);
-  color: #fff;
+  color: #cccccc;
 }
 
 .conv-btn-primary:hover:not(:disabled) {
@@ -930,7 +930,7 @@
 
 .conv-btn-danger:hover:not(:disabled) {
   background: rgba(255, 0, 0, 0.25);
-  color: #fff;
+  color: #cccccc;
 }
 
 .conv-btn:disabled {
@@ -987,7 +987,7 @@
   font-family: var(--fm-font-display, 'Inter', sans-serif) !important;
   font-size: 16px !important;
   font-weight: var(--fw-title) !important;
-  color: #FFFFFF !important;
+  color: #cccccc !important;
   text-transform: uppercase !important;
   letter-spacing: 0.8px !important;
   text-align: center !important;
@@ -1027,7 +1027,7 @@
 }
 
 .conv-time-pill strong {
-  color: #FFFFFF !important;
+  color: #cccccc !important;
 }
 
 /* 3. CTA Area / Modal Footer (Strict 60px Panel + Invariant 1.5.2 & 1.5.4) */
@@ -1058,7 +1058,7 @@
   letter-spacing: 0.6px !important;
   text-transform: uppercase !important;
   background: transparent !important;
-  color: #FFFFFF !important;
+  color: #cccccc !important;
   border: 1.5px solid rgba(255, 255, 255, 0.8) !important;
   box-shadow: 255, 255, 0.2) !important;
   cursor: pointer !important;
@@ -1067,7 +1067,7 @@
 }
 
 .conv-btn-ghost-sec:hover {
-  background: #FFFFFF !important;
+  background: #cccccc !important;
   color: #090D16 !important;
   box-shadow: 255, 255, 0.6) !important;
   transform: none !important;
@@ -1085,7 +1085,7 @@
   letter-spacing: 0.6px !important;
   text-transform: uppercase !important;
   background: var(--clr-accent-1, #38bdf8) !important;
-  color: #FFFFFF !important;
+  color: #cccccc !important;
   border: 1.5px solid var(--clr-accent-1, #38bdf8) !important;
   box-shadow: 102, 241, 0.45) !important;
   cursor: pointer !important;
@@ -1117,7 +1117,7 @@
   background: rgba(255, 255, 255, 0.05);
   border: 1px solid rgba(255, 255, 255, 0.12);
   border-radius: 6px;
-  color: #fff;
+  color: #cccccc;
   padding: 0 10px;
   font-size: 12px;
   font-family: inherit;
@@ -1177,7 +1177,7 @@
   font-family: var(--fm-font-display, 'Inter', sans-serif) !important;
   font-size: 14px !important;
   font-weight: var(--fw-title) !important;
-  color: #FFFFFF !important;
+  color: #cccccc !important;
   line-height: 1 !important;
 }
 
@@ -1413,7 +1413,7 @@
 }
 
 .conv-pair-name-bottom {
-  color: #ffffff;
+  color: #cccccc;
 }
 
 .conv-pair-sub-top,
@@ -1453,7 +1453,7 @@
 
 .conv-slot-a .conv-trio-name { color: #38bdf8; }
 .conv-slot-c .conv-trio-name { color: #fde047; }
-.conv-slot-b .conv-trio-name { color: #ffffff; }
+.conv-slot-b .conv-trio-name { color: #cccccc; }
 
 .conv-share-strip {
   flex: 1 1 0;
@@ -1466,7 +1466,7 @@
 /* Trio 3-Color Bar: Red (#ef4444) | Yellow (#facc15) | Green (#22c55e) */
 .is-trio-bar .conv-share-segment-a {
   background: var(--grade-e, #ef4444);
-  color: #ffffff;
+  color: #cccccc;
 }
 
 .is-trio-bar .conv-share-segment-c {
@@ -1522,8 +1522,8 @@
 }
 
 .conv-lock-btn.is-locked {
-  background: #ffffff !important;
-  border-color: #ffffff !important;
+  background: #cccccc !important;
+  border-color: #cccccc !important;
   color: #0f172a !important;
   opacity: 1 !important;
 }
@@ -1589,7 +1589,7 @@
   justify-content: center;
   font-size: 22px;
   font-weight: var(--fw-title);
-  color: #ffffff;
+  color: #cccccc;
   overflow: hidden;
   border: 2px solid rgba(255, 255, 255, 0.35);
   background: rgba(15, 23, 42, 0.95);
@@ -1724,7 +1724,7 @@
   text-align: center;
   padding: 10px;
   border-radius: 14px;
-  background: #ffffff;
+  background: #cccccc;
   border: 1.5px solid #e2e8f0;
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
 }
@@ -1779,7 +1779,7 @@
   border: 1px solid rgba(255, 255, 255, 0.1);
   font-size: 12px;
   font-weight: var(--fw-title);
-  color: #ffffff;
+  color: #cccccc;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
@@ -1871,7 +1871,7 @@
   .conv-mobile-tab.active {
     background: rgba(56, 189, 248, 0.14);
     border-color: var(--primary-tactical, #38bdf8);
-    color: #ffffff;
+    color: #cccccc;
   }
 
   .conv-main-grid {
@@ -2220,7 +2220,7 @@
   justify-content: center;
   font-size: 24px;
   font-weight: var(--fw-title);
-  color: #ffffff;
+  color: #cccccc;
   background: rgba(30, 41, 59, 0.95);
   border: 2px solid rgba(56, 189, 248, 0.4);
   overflow: hidden;
@@ -2325,46 +2325,54 @@
 }
 
 /* ============================================================
-   2x2 INSTITUTIONAL THEMES (CEC Black | TOP Navy x Dark | Light)
+   2x2 INSTITUTIONAL THEMES (5-Level #eeeeee Scale)
    ============================================================ */
 html[data-institution="CEC"][data-theme="dark"] .conv-room-layout {
-  background-color: #000000 !important;
-  color: #ffffff !important;
+  background-color: #141414 !important;
+  color: #eeeeee !important;
 }
 html[data-institution="CEC"][data-theme="dark"] .conv-room-layout .conv-card,
 html[data-institution="CEC"][data-theme="dark"] .conv-room-layout #conv-theme-title-bar {
-  background: #0b0b0b !important;
-  border-color: rgba(255, 255, 255, 0.14) !important;
+  background: #222222 !important;
+  border-color: #383838 !important;
 }
 html[data-institution="TOP"][data-theme="dark"] .conv-room-layout {
-  background-color: #0b1120 !important;
-  color: #f8fafc !important;
+  background-color: #0f172a !important;
+  color: #eeeeee !important;
 }
 html[data-institution="TOP"][data-theme="dark"] .conv-room-layout .conv-card,
 html[data-institution="TOP"][data-theme="dark"] .conv-room-layout #conv-theme-title-bar {
-  background: var(--bg-surface, #131c31) !important;
-  border-color: rgba(255, 255, 255, 0.14) !important;
+  background: #1b2845 !important;
+  border-color: #2e416b !important;
 }
 html[data-institution="CEC"][data-theme="light"] .conv-room-layout {
-  background-color: #808080 !important;
-  color: #0f172a !important;
+  background-color: #d5d5d5 !important;
+  color: #141414 !important;
 }
 html[data-institution="TOP"][data-theme="light"] .conv-room-layout {
-  background-color: #898e98 !important;
-  color: #0f172a !important;
+  background-color: #d3d6de !important;
+  color: #141414 !important;
 }
 html[data-theme="light"] .conv-room-layout .conv-card,
 html[data-theme="light"] .conv-room-layout .modal-box,
 html[data-theme="light"] .conv-room-layout #conv-theme-title-bar {
-  background: #ffffff !important;
-  color: #0f172a !important;
-  border-color: #cbd5e1 !important;
+  background: #eeeeee !important;
+  color: #141414 !important;
+  border-color: #d3d6de !important;
+}
+html[data-institution="CEC"][data-theme="light"] .conv-room-layout .conv-card,
+html[data-institution="CEC"][data-theme="light"] .conv-room-layout .modal-box,
+html[data-institution="CEC"][data-theme="light"] .conv-room-layout #conv-theme-title-bar {
+  border-color: #d5d5d5 !important;
 }
 html[data-theme="light"] .conv-room-layout #conv-theme-title-text {
-  color: #0f172a !important;
+  color: #141414 !important;
 }
 html[data-institution="CEC"] .conv-room-layout #bottom-ad-banner,
-html[data-institution="TOP"] .conv-room-layout #bottom-ad-banner { background: #000000 !important; }
+html[data-institution="TOP"] .conv-room-layout #bottom-ad-banner {
+  background: #000000 !important;
+  color: #eeeeee !important;
+}
 
 .conv-flow-cta {
   opacity: 1 !important;
@@ -2381,6 +2389,6 @@ html[data-institution="TOP"] .conv-room-layout #bottom-ad-banner { background: #
 .conv-flow-next {
   background: linear-gradient(135deg, #0284c7, #0ea5e9) !important;
   border-color: #38bdf8 !important;
-  color: #ffffff !important;
+  color: #cccccc !important;
   box-shadow: 0 2px 10px rgba(56, 189, 248, 0.35);
 }

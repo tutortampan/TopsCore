@@ -2932,3 +2932,25 @@ During a Basic English remedial session, a `Selection` exam (`1BSC-B` / `BASIC_E
      4. **`PRN`** — **Pronunciation** (`25%`)
   2. **Dynamic 3-Tier Header Label Standard (Full → 5-Letter → 3-Letter)**: Table column headers rendered via `DataGrid`'s `resolveHeaderLabel(label, width, shortLabel, microLabel)` MUST show the **full name** whenever column width permits (`FLUENCY & COHERENCE`, `GRAMMAR`, `VOCABULARY`, `PRONUNCIATION`, `TOTAL`, `PRACTICE`, `PREDICATE`), shorten to **5 letters** when moderately tight (`FL&CO`, `GRAMM`, `VOCAB`, `PRONN`, `PRACT`, `PRDCT`), and shorten to **3 letters** only when narrow (`F&C`, `GRM`, **`VCB`** [matching class code SSOT], `PRN`, `TOT`, `PRC`, `PRD`). Two-letter cryptic abbreviations (`FC`, `GR`, `VC`, `PR`) are prohibited.
   3. **Backward-Compatible Final Exam DB Mapping**: Until a dedicated schema migration renames columns in `final_exams`, UI column `VOC` maps cleanly to `examiner_idea` / `tutor_comprehension` without breaking existing records.
+
+---
+
+## DECISION-102: Person Identity Card Metadata Exception, Separate Student/Tutor Gates, TOP Program Bar & Dark-Chrome Title Area SSOT
+
+- **Status**: Accepted & Implemented (Supersedes legacy `ui-invariants.md §5.3` single-gateway cascade rules)
+- **Date**: 2026-12-21
+- **Scope**: `.agents/rules/ui-invariants.md` (`§1.5.1`, `§5.2`, `§5.3`), `css/style.css`, `css/tutor.css`, `css/auth.css`, `js/tutor.js`, `cec.html`, `top.html`, `index.html`, `cec-gate.html`, `top-gate.html`, `cec-desk.html`, `top-desk.html`, `desk.html`
+- **Decision**:
+  1. **Person Identity Card (`.person-bento-card` — Student & Tutor Cards) Metadata Exception**:
+     - The dark Title Area (`#000000`/`#141414` for CEC, `#131c31` for TOP) renders across both Light & Dark themes, while the card body follows the active theme.
+     - Explicitly permitted exception to `§1.5.1`: `.person-bento-card` displays the `16px` full name left-aligned (`#eeeeee`/`#ffffff`) and `16px` metadata (`.person-bento-meta`) right-aligned (`CEC Tutor` `#facc15`, `TOP Tutor` `#38bdf8`, or `Program Batch`), visible in both Light and Dark themes.
+  2. **Tutor Gate Layout & Neutral PIN Keys (`cec-desk.html`, `top-desk.html`)**:
+     - The Tutor Card sits **above** the `Tutor Name` selector (`#tutor-login-select`).
+     - The top brand area scales dynamically `100px–160px` (`clamp(100px, 16vh, 160px)`) with a strict `10px` gap to the card.
+     - PIN action keys (`C` & `⌫`) use neutral colors in both Dark and Light themes (never cyan/yellow accent overrides).
+  3. **Strict Student vs Tutor Portal Separation**:
+     - Student entry points (`cec.html`, `top.html`, `index.html`) route directly to Student Gates (`cec-gate.html` / `top-gate.html`) without presenting a `Students` vs `Tutor` choice screen or cross-role exit links.
+  4. **TOP Desk Program Bar (`top-desk.html`)**:
+     - TOP Desk omits CEC's `1st | 2nd | 3rd` level bar and `English Area` tab, rendering the alphabetical TOP Program selector (`EVNIKOM | SHERATON | TAMATA`) in the 60px top slot.
+  5. **Legacy Rule Deprecation**:
+     - Legacy `ui-invariants.md §5.3` single-gateway `INSTITUTION -> PROGRAM -> BATCH` rules are formally marked `[OBSOLETE / SUPERSEDED by §5.2 & DECISION-102]`.

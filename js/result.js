@@ -220,7 +220,7 @@ setTimeout(purgeExternalBadges, 2000);
       canvas.width = window.innerWidth;
       canvas.height = window.innerHeight;
 
-      const colors = [TOPSCORE_COLORS.C, TOPSCORE_COLORS.D, TOPSCORE_COLORS.B, '#38bdf8', TOPSCORE_COLORS.A, TOPSCORE_COLORS.STAR, '#ffffff'];
+      const colors = [TOPSCORE_COLORS.C, TOPSCORE_COLORS.D, TOPSCORE_COLORS.B, '#38bdf8', TOPSCORE_COLORS.A, TOPSCORE_COLORS.STAR, '#cccccc'];
       const particles = [];
       const count = 75;
       for (let i = 0; i < count; i++) {
@@ -280,7 +280,7 @@ setTimeout(purgeExternalBadges, 2000);
         lightbox.innerHTML = `
           <div style="position:relative; max-width:92vw; max-height:86vh; display:flex; flex-direction:column; align-items:center;">
             <img id="photo-lightbox-img" src="" alt="Enlarged Photo Review" style="max-width:100%; max-height:76vh; border-radius:12px; border:1.5px solid rgba(255,255,255,0.25); box-shadow:0 10px 40px rgba(0,0,0,0.85); object-fit:contain;" />
-            <button type="button" id="photo-lightbox-close" style="margin-top:10px; background:rgba(255,255,255,0.12); border:1px solid rgba(255,255,255,0.3); border-radius:6px; color:#fff; font-size:14px; font-weight:var(--fw-strong); padding:8px 20px; cursor:pointer;">CLOSE PREVIEW</button>
+            <button type="button" id="photo-lightbox-close" style="margin-top:10px; background:rgba(255,255,255,0.12); border:1px solid rgba(255,255,255,0.3); border-radius:6px; color:#cccccc; font-size:14px; font-weight:var(--fw-strong); padding:8px 20px; cursor:pointer;">CLOSE PREVIEW</button>
           </div>
         `;
         document.body.appendChild(lightbox);
@@ -379,7 +379,7 @@ setTimeout(purgeExternalBadges, 2000);
               <div style="display:flex; flex-direction:column; gap:6px; max-height:220px; overflow-y:auto;">
                 ${turns.map((t, idx) => `
                   <div style="padding:8px 10px; background:rgba(255,255,255,0.03); border-radius:6px; font-size:12px; color:#94a3b8; border-left:3px solid var(--primary-tactical);">
-                    <span style="font-weight:var(--fw-strong); color:#fff;">Turn ${idx + 1}:</span> "${escapeHtml(t)}"
+                    <span style="font-weight:var(--fw-strong); color:#cccccc;">Turn ${idx + 1}:</span> "${escapeHtml(t)}"
                   </div>
                 `).join('')}
               </div>
@@ -536,9 +536,9 @@ setTimeout(purgeExternalBadges, 2000);
       const filterBarHtml = `
         <div class="ans-filter-bar">
           <button type="button" class="ans-filter-btn ${activeFilter === 'all' ? 'active' : ''}" data-filter="all">ALL (${totalCount})</button>
-          <button type="button" class="ans-filter-btn ${activeFilter === 'correct' ? 'active' : ''}" data-filter="correct" style="color:${activeFilter === 'correct' ? '#fff' : 'var(--grade-a)'};">CORRECT (${correctCount})</button>
-          ${partialCount > 0 ? `<button type="button" class="ans-filter-btn ${activeFilter === 'partial' ? 'active' : ''}" data-filter="partial" style="color:${activeFilter === 'partial' ? '#fff' : 'var(--grade-c)'};">PARTIAL (${partialCount})</button>` : ''}
-          <button type="button" class="ans-filter-btn ${activeFilter === 'incorrect' ? 'active' : ''}" data-filter="incorrect" style="color:${activeFilter === 'incorrect' ? '#fff' : 'var(--grade-e)'};">INCORRECT (${wrongCount})</button>
+          <button type="button" class="ans-filter-btn ${activeFilter === 'correct' ? 'active' : ''}" data-filter="correct" style="color:${activeFilter === 'correct' ? '#cccccc' : 'var(--grade-a)'};">CORRECT (${correctCount})</button>
+          ${partialCount > 0 ? `<button type="button" class="ans-filter-btn ${activeFilter === 'partial' ? 'active' : ''}" data-filter="partial" style="color:${activeFilter === 'partial' ? '#cccccc' : 'var(--grade-c)'};">PARTIAL (${partialCount})</button>` : ''}
+          <button type="button" class="ans-filter-btn ${activeFilter === 'incorrect' ? 'active' : ''}" data-filter="incorrect" style="color:${activeFilter === 'incorrect' ? '#cccccc' : 'var(--grade-e)'};">INCORRECT (${wrongCount})</button>
         </div>
       `;
 
@@ -629,7 +629,7 @@ setTimeout(purgeExternalBadges, 2000);
 
                 <div style="flex:1; min-width:0; display:flex; flex-direction:column; gap:3px;">
                   <div style="font-size:12px; color:#94a3b8; font-weight:var(--fw-strong);">Spoken Sentence:</div>
-                  <div style="font-size:14px; font-weight:var(--fw-strong); color:${studentAns ? '#FFFFFF' : '#64748b'}; font-style:${studentAns ? 'normal' : 'italic'}; line-height:1.35; word-break:break-word;">
+                  <div style="font-size:14px; font-weight:var(--fw-strong); color:${studentAns ? '#cccccc' : '#64748b'}; font-style:${studentAns ? 'normal' : 'italic'}; line-height:1.35; word-break:break-word;">
                     ${studentAns ? `"${escapeHtml(studentAns)}"` : 'No sentence recorded'}
                   </div>
 
@@ -1496,8 +1496,8 @@ setTimeout(purgeExternalBadges, 2000);
               const metaLvlEl = document.getElementById('meta-lvl');
 
               if (st.institutions?.name) resolvedInstName = st.institutions.name;
-              if (st.programs?.name) resolvedProgName = st.programs.name.toUpperCase();
-              if (st.batches?.name) resolvedBatchName = st.batches.name;
+              if (st.programs?.name) resolvedProgName = st.programs.name.toLowerCase().replace(/\b\w/g, c => c.toUpperCase());
+              if (st.batches?.name) resolvedBatchName = st.batches.name.toUpperCase();
               if (asmData?.levels?.name || st.levels?.name) resolvedLvlName = asmData?.levels?.name || st.levels?.name;
 
               if (metaInstEl) metaInstEl.textContent = resolvedInstName;
@@ -1543,7 +1543,7 @@ setTimeout(purgeExternalBadges, 2000);
                   let age = today.getFullYear() - d.getFullYear();
                   const m = today.getMonth() - d.getMonth();
                   if (m < 0 || (m === 0 && today.getDate() < d.getDate())) age--;
-                  if (age >= 0 && age <= 120) ageText = `${age} Years Old`;
+                  if (age >= 0 && age <= 120) ageText = `${age} Yrs`;
                 }
               }
               if (resDobEl) resDobEl.textContent = dobText;
@@ -1559,22 +1559,21 @@ setTimeout(purgeExternalBadges, 2000);
                 const fVill = vRaw ? (typeof formatVillageName === 'function' ? formatVillageName(vRaw) : vRaw) : '';
                 const fDist = dRaw ? (typeof formatDistrictName === 'function' ? formatDistrictName(dRaw) : dRaw) : '';
                 const fCity = cRaw ? (typeof formatCityDistrict === 'function' ? formatCityDistrict(cRaw) : cRaw) : '';
-                const fProv = pRaw ? (typeof formatProvinceName === 'function' ? formatProvinceName(pRaw) : pRaw) : '';
-                const line1 = [fVill, fDist, fCity].map(x => (x || '').trim()).filter(x => x && x !== '—').join(', ');
-                const provClean = (fProv || '').trim();
-                const line2 = [provClean && provClean !== '—' ? provClean : '', postal].filter(Boolean).join(' ');
-                if (line1 && line2) {
-                  resAdrEl.innerHTML = `${escapeHtml(line1)}<br>${escapeHtml(line2)}`;
-                } else {
-                  resAdrEl.textContent = line1 || line2 || 'Mataram City, West Nusa Tenggara';
-                }
+                const rawProv = pRaw ? (typeof formatProvinceName === 'function' ? formatProvinceName(pRaw) : pRaw) : '';
+                const fProv = String(rawProv || '').replace(/\b(?:NTB|Nusa\s+Tenggara\s+Barat|West\s+Nusa\s+Tenggara\s+Barat)\b/gi, 'West Nusa Tenggara').trim();
+                const fullAdr = [fVill, fDist, fCity, fProv].map(x => (x || '').trim()).filter(x => x && x !== '—').join(', ');
+                resAdrEl.textContent = [fullAdr, postal].filter(Boolean).join(' ') || 'Mataram City, West Nusa Tenggara';
               }
               requestAnimationFrame(() => {
-                const bio = document.querySelector('.result-identity-card .hero-bio-table');
+                const bio = document.querySelector('#result-identity-card .person-bento-grid, .result-identity-card .hero-bio-table');
                 const box = document.getElementById('result-avatar-container');
                 if (bio && box) {
                   const h = Math.round(bio.getBoundingClientRect().height);
-                  if (h > 0) box.style.setProperty('width', `${Math.round(h * 0.75)}px`, 'important');
+                  if (h > 0) {
+                    const w = `${Math.round(h * 0.75)}px`;
+                    box.style.setProperty('width', w, 'important');
+                    box.style.setProperty('min-width', w, 'important');
+                  }
                 }
               });
 
@@ -1645,8 +1644,9 @@ setTimeout(purgeExternalBadges, 2000);
           console.warn('Could not load student photo:', err);
         }
 
-        // Render student name with honorific title (Mr. / Miss, or King / Queen for batch champions)
-        const studentBaseName = extractCleanStudentBase(studentFullName);
+        // Render student name with honorific title (Mr. / Miss, or King / Queen for batch champions) in Title Case
+        const rawBaseName = extractCleanStudentBase(studentFullName);
+        const studentBaseName = String(rawBaseName || '').trim().split(/\s+/).filter(Boolean).map(w => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase()).join(' ');
         const studentEffGender = getEffectiveStudentGender(studentBaseName, studentGender);
         const avatarInitialFallback = document.getElementById('result-avatar-initial');
         if (avatarInitialFallback && !avatarInitialFallback.textContent.trim()) {
@@ -2241,10 +2241,10 @@ setTimeout(purgeExternalBadges, 2000);
             <table style="width:100%;border-collapse:collapse;">
               <thead>
                 <tr style="border-bottom:2px solid var(--clr-border, rgba(255, 255, 255, 0.28));">
-                  <th style="padding:8px 10px;font-size:12px;color:#ffffff;text-align:left;font-weight:var(--fw-strong);text-transform:uppercase;letter-spacing:0.05em;position:sticky;top:0;z-index:10;background:#0f172a;box-shadow:0 1px 0 rgba(255,255,255,0.1);">DATE</th>
-                  <th style="padding:8px 10px;font-size:12px;color:#ffffff;text-align:left;font-weight:var(--fw-strong);text-transform:uppercase;letter-spacing:0.05em;position:sticky;top:0;z-index:10;background:#0f172a;box-shadow:0 1px 0 rgba(255,255,255,0.1);">RATE</th>
-                  <th style="padding:8px 10px;font-size:12px;color:#ffffff;text-align:left;font-weight:var(--fw-strong);text-transform:uppercase;letter-spacing:0.05em;position:sticky;top:0;z-index:10;background:#0f172a;box-shadow:0 1px 0 rgba(255,255,255,0.1);">GRADE</th>
-                  <th style="padding:8px 10px;font-size:12px;color:#ffffff;text-align:left;font-weight:var(--fw-strong);text-transform:uppercase;letter-spacing:0.05em;position:sticky;top:0;z-index:10;background:#0f172a;box-shadow:0 1px 0 rgba(255,255,255,0.1);">ACTION</th>
+                  <th style="padding:8px 10px;font-size:12px;color:#cccccc;text-align:left;font-weight:var(--fw-strong);text-transform:uppercase;letter-spacing:0.05em;position:sticky;top:0;z-index:10;background:#0f172a;box-shadow:0 1px 0 rgba(255,255,255,0.1);">DATE</th>
+                  <th style="padding:8px 10px;font-size:12px;color:#cccccc;text-align:left;font-weight:var(--fw-strong);text-transform:uppercase;letter-spacing:0.05em;position:sticky;top:0;z-index:10;background:#0f172a;box-shadow:0 1px 0 rgba(255,255,255,0.1);">RATE</th>
+                  <th style="padding:8px 10px;font-size:12px;color:#cccccc;text-align:left;font-weight:var(--fw-strong);text-transform:uppercase;letter-spacing:0.05em;position:sticky;top:0;z-index:10;background:#0f172a;box-shadow:0 1px 0 rgba(255,255,255,0.1);">GRADE</th>
+                  <th style="padding:8px 10px;font-size:12px;color:#cccccc;text-align:left;font-weight:var(--fw-strong);text-transform:uppercase;letter-spacing:0.05em;position:sticky;top:0;z-index:10;background:#0f172a;box-shadow:0 1px 0 rgba(255,255,255,0.1);">ACTION</th>
                 </tr>
               </thead>
               <tbody>${rows}</tbody>

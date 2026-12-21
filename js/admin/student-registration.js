@@ -120,7 +120,7 @@ async function renderUnifiedRegistrationView(container, rootArea) {
         <td>${escapeHtml(s.institutions?.name || '—')}</td>
         <td>${escapeHtml(s.programs?.name || '—')}</td>
         <td>${escapeHtml(s.batches?.name || '—')}</td>
-        <td style="font-weight:var(--fw-strong); color: #fff; cursor: pointer;" data-edit-student-id="${s.id}" title="Click to view/edit profile">${renderSmartStudentName(s.name, { nickname: s.nickname || '', studentId: s.id })}</td>
+        <td style="font-weight:var(--fw-strong); color: #cccccc; cursor: pointer;" data-edit-student-id="${s.id}" title="Click to view/edit profile">${renderSmartStudentName(s.name, { nickname: s.nickname || '', studentId: s.id })}</td>
         <td style="text-align: center;">
           <span class="status-dot-badge">
             <span class="status-dot ${s.is_active ? 'dot-success' : 'dot-draft'}"></span>
@@ -140,7 +140,7 @@ async function renderUnifiedRegistrationView(container, rootArea) {
       <!-- LEFT: BULK STUDENT INGESTION -->
       <div class="glass-card" style="padding: 10px; display: flex; flex-direction: column; gap: 8px; min-width: 0;">
         <div class="d-flex align-center justify-between gap-2">
-          <h3 style="font-size: 16px; font-weight:var(--fw-strong); color: #fff; margin: 0; display: flex; align-items: center; gap: 8px;">
+          <h3 style="font-size: 16px; font-weight:var(--fw-strong); color: #cccccc; margin: 0; display: flex; align-items: center; gap: 8px;">
             <span>${getSvgIcon('upload', 16)}</span> Bulk Student Ingestion
           </h3>
           <span class="badge badge-info" style="font-size: 12px;">Default PIN: 1234</span>
@@ -176,7 +176,7 @@ async function renderUnifiedRegistrationView(container, rootArea) {
           <div class="student-reg-dropzone" id="bulk-dropzone" style="display: flex; flex-direction: column; align-items: center; justify-content: center; margin: 0; padding: 10px; min-height: 110px;">
             <input type="file" id="import-students-file" accept=".xlsx,.xls,.csv" style="display: none;" />
             <span class="student-reg-dropzone-icon">${getSvgIcon('upload', 26)}</span>
-            <div style="font-size: 12px; font-weight:var(--fw-strong); color: #fff; text-align: center;">Click or drag &amp; drop Excel / CSV</div>
+            <div style="font-size: 12px; font-weight:var(--fw-strong); color: #cccccc; text-align: center;">Click or drag &amp; drop Excel / CSV</div>
             <div style="font-size: 12px; color: var(--fm-text-muted); margin-top: 2px;">.xlsx, .xls, .csv</div>
             <div id="dropzone-file-name" style="margin-top: 4px; font-size: 12px; font-weight:var(--fw-strong); color: #818cf8; display: none; text-align: center;"></div>
           </div>
@@ -199,7 +199,7 @@ async function renderUnifiedRegistrationView(container, rootArea) {
       <!-- RIGHT: INDIVIDUAL STUDENT REGISTRATION -->
       <div class="glass-card" style="padding: 10px; display: flex; flex-direction: column; gap: 8px; min-width: 0;">
         <div class="d-flex align-center justify-between gap-2">
-          <h3 style="font-size: 16px; font-weight:var(--fw-strong); color: #fff; margin: 0; display: flex; align-items: center; gap: 8px;">
+          <h3 style="font-size: 16px; font-weight:var(--fw-strong); color: #cccccc; margin: 0; display: flex; align-items: center; gap: 8px;">
             <span>${getSvgIcon('user', 16)}</span> Individual Student Registration
           </h3>
         </div>
@@ -285,7 +285,7 @@ async function renderUnifiedRegistrationView(container, rootArea) {
       <div class="glass-card" id="indiv-recent-card" style="width: 100%; padding: 10px; display: flex; flex-direction: column; gap: 8px; flex: 1; min-height: 0;">
         <div class="d-flex align-center justify-between flex-wrap gap-2">
           <div class="d-flex align-center gap-3">
-            <h3 style="font-size: 16px; font-weight:var(--fw-strong); color: #fff; margin: 0; display: flex; align-items: center; gap: 8px;">${getSvgIcon('clipboard', 16)} Recently Registered Students</h3>
+            <h3 style="font-size: 16px; font-weight:var(--fw-strong); color: #cccccc; margin: 0; display: flex; align-items: center; gap: 8px;">${getSvgIcon('clipboard', 16)} Recently Registered Students</h3>
             <span class="text-xs text-muted" style="font-size: 12px;">Latest 10 enrolled students in TopsCore</span>
           </div>
           <button class="btn btn-ghost btn-xs" id="btn-refresh-recent" style="display: inline-flex; align-items: center; gap: 4px;">${getSvgIcon('refresh', 14)} Refresh List</button>
@@ -314,7 +314,7 @@ async function renderUnifiedRegistrationView(container, rootArea) {
       <div class="glass-card" id="bulk-preview-card" style="width: 100%; padding: 10px; display: none; flex-direction: column; gap: 8px; flex: 1; min-height: 0;">
         <div class="d-flex align-center justify-between flex-wrap gap-2 pb-2" style="border-bottom: 1px solid rgba(255, 255, 255, 0.08);">
           <div class="d-flex align-center gap-3 flex-wrap">
-            <h3 style="font-size: 16px; font-weight:var(--fw-strong); color: #fff; margin: 0;">Spreadsheet Preview</h3>
+            <h3 style="font-size: 16px; font-weight:var(--fw-strong); color: #cccccc; margin: 0;">Spreadsheet Preview</h3>
             <span class="text-xs text-muted" id="preview-row-count" style="font-size: 12px;">0 students loaded from file</span>
             <div class="d-flex gap-2 flex-wrap" id="preview-summary-chips">
               <span class="badge badge-info" id="chip-total">Total: 0</span>
@@ -675,7 +675,7 @@ async function renderUnifiedRegistrationView(container, rootArea) {
         <td>${escapeHtml(s.instName)}</td>
         <td>${escapeHtml(s.progName)}</td>
         <td>${escapeHtml(s.batchName)}</td>
-        <td style="font-weight:var(--fw-strong); color: #fff;">${renderSmartStudentName(s.name)}</td>
+        <td style="font-weight:var(--fw-strong); color: #cccccc;">${renderSmartStudentName(s.name)}</td>
         <td style="text-align: center;"><code>${escapeHtml(s.pin)}</code></td>
         <td style="text-align: center;">${s.statusBadge}</td>
       </tr>

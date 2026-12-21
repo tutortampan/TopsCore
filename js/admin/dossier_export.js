@@ -55,7 +55,7 @@ export function exportStudentDossier(studentData, educationList = [], skillsList
       font-size: 12px;
       line-height: 1.45;
       color: #0f172a;
-      background: #ffffff;
+      background: #cccccc;
       padding: 0;
       margin: 0;
     }
@@ -285,7 +285,7 @@ export function exportStudentDossier(studentData, educationList = [], skillsList
           ? `<img src="${studentData.photo_url}" referrerpolicy="no-referrer" alt="Student Photo">` 
           : `<div style="display:flex;align-items:center;justify-content:center;height:100%;color:var(--admin-text-muted, #94a3b8);">${getSvgIcon('user', 36)}</div>`
         }
-        <div style="position:absolute; bottom:0; inset-inline:0; background:var(--admin-bg-card, #0f172a); color:#fff; font-size: 12px; text-align:center; padding:2px 0; font-weight:var(--fw-strong); letter-spacing:0.04em;">
+        <div style="position:absolute; bottom:0; inset-inline:0; background:var(--admin-bg-card, #0f172a); color:#cccccc; font-size: 12px; text-align:center; padding:2px 0; font-weight:var(--fw-strong); letter-spacing:0.04em;">
           CERTIFIED
         </div>
       </div>

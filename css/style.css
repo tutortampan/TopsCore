@@ -9,9 +9,9 @@
    CSS CUSTOM PROPERTIES
    ============================================================ */
 :root {
-  /* Adaptive 2-Tier Font Weight Tokens (Dark: 600/800 | Light: 700/900) */
-  --fw-body: 600;
-  --fw-strong: 800;
+  /* Adaptive 3-Tier Font Weight Tokens (Dark: 400 · 600 · 800 | Light: 500 · 700 · 900) */
+  --fw-body: 400;
+  --fw-strong: 600;
   --fw-title: 800;
 
   /* Unified Brand & Surface Palette (TOP Dark Canonical: #0B1120 / #131C31 / #1A2540) */
@@ -124,8 +124,8 @@
   --rainbow-step-7-rgb: 168, 85, 247;
 
   /* Text */
-  --clr-text-1: #ffffff;
-  /* Pure white - maximum clarity for titles & headers */
+  --clr-text-1: #eeeeee;
+  /* Soft Anti-Glare White - maximum clarity without eye strain */
   --clr-text-2: #e2e8f0;
   /* Light crisp slate - high readability for body & tables */
   --clr-text-3: #94a3b8;
@@ -175,25 +175,25 @@
 }
 
 [data-theme="light"] {
-  --fw-body: 700;
-  --fw-strong: 900;
+  --fw-body: 500;
+  --fw-strong: 700;
   --fw-title: 900;
 
-  /* Light Mode Single-Color Fruit Palette SSOT (Fill = Text 100%: Kiwi, Pear, Mango, Papaya, Pomegranate) */
+  /* Light Mode Single-Color Fruit Palette SSOT (Fill = Text 100%: Kiwi, Pear, Durian, Papaya, Pomegranate) */
   --grade-star: #2e6f24;
   --grade-star-rgb: 46, 111, 36;
   --grade-a: #2e6f24;
   --grade-a-rgb: 46, 111, 36;
   --grade-b: #65a30d;
   --grade-b-rgb: 101, 163, 13;
-  --grade-c: #f59e0b;
-  --grade-c-rgb: 245, 158, 11;
+  --grade-c: #b58900;
+  --grade-c-rgb: 181, 137, 0;
   --grade-d: #ea580c;
   --grade-d-rgb: 234, 88, 12;
   --grade-e: #b91c2e;
   --grade-e-rgb: 185, 28, 46;
-  --badge-text-star: #ffffff;
-  --badge-text-dark: #ffffff;
+  --badge-text-star: #eeeeee;
+  --badge-text-dark: #eeeeee;
 }
 
 /* ============================================================
@@ -258,6 +258,8 @@ body {
 
 body {
   font-family: var(--font-body);
+  font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+  font-variant-numeric: tabular-nums;
   background: #070b19;
   color: var(--clr-text-1);
   line-height: 1.6;
@@ -457,7 +459,7 @@ button:active,
 .btn-lime {
   background: #3f6212 !important;
   border: 1px solid var(--grade-b, #95ff00) !important;
-  color: #ffffff !important;
+  color: #cccccc !important;
 }
 
 .btn-words:hover:not([disabled]):not(:disabled),
@@ -475,7 +477,7 @@ button:active,
 .btn-orange {
   background: #7c2d12 !important;
   border: 1px solid var(--grade-d, #ff8c00) !important;
-  color: #ffffff !important;
+  color: #cccccc !important;
 }
 
 .btn-phrases:hover:not([disabled]):not(:disabled),
@@ -500,7 +502,7 @@ button:active,
 .btn-secondary:hover:not([disabled]):not(:disabled) {
   background: rgba(255, 255, 255, 0.08) !important;
   border-color: rgba(255, 255, 255, 0.35) !important;
-  color: #ffffff !important;
+  color: #cccccc !important;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35) !important;
 }
 
@@ -509,7 +511,7 @@ button:active,
 .btn-secondary.active {
   background: rgba(255, 255, 255, 0.2) !important;
   border-color: rgba(255, 255, 255, 0.5) !important;
-  color: #ffffff !important;
+  color: #cccccc !important;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35) !important;
 }
 
@@ -543,7 +545,7 @@ button:active,
 .btn-outline-danger.active {
   background: var(--grade-e) !important;
   border-color: var(--grade-e) !important;
-  color: #ffffff !important;
+  color: #cccccc !important;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35) !important;
 }
 
@@ -635,7 +637,7 @@ button:active,
 .btn-outline-primary:hover:not([disabled]):not(:disabled) {
   background: rgba(56, 189, 248, 0.12) !important;
   border-color: #38bdf8 !important;
-  color: #ffffff !important;
+  color: #cccccc !important;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35) !important;
 }
 
@@ -650,7 +652,7 @@ button:active,
 .btn-outline-primary.active {
   background: var(--primary-tactical, #38bdf8) !important;
   border-color: #38bdf8 !important;
-  color: #ffffff !important;
+  color: #cccccc !important;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35) !important;
 }
 
@@ -669,7 +671,7 @@ button:active,
 .btn-outline-purple:hover:not([disabled]):not(:disabled) {
   background: rgba(192, 132, 252, 0.15) !important;
   border-color: var(--quad-d) !important;
-  color: #ffffff !important;
+  color: #cccccc !important;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35) !important;
 }
 
@@ -684,7 +686,7 @@ button:active,
 .btn-outline-purple.active {
   background: var(--grade-star, #a855f7) !important;
   border-color: var(--quad-d) !important;
-  color: #ffffff !important;
+  color: #cccccc !important;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35) !important;
 }
 
@@ -949,9 +951,29 @@ select.form-control {
   flex-shrink: 0;
   box-sizing: border-box;
   border: 3px solid var(--clr-border);
-  border-top-color: var(--clr-accent-1);
+  border-top-color: #38bdf8;
   border-radius: 50%;
   animation: spin 0.7s linear infinite;
+}
+
+[data-institution="TOP"][data-theme="dark"] .spinner {
+  border-color: rgba(56, 189, 248, 0.2);
+  border-top-color: #38bdf8;
+}
+
+[data-institution="TOP"][data-theme="light"] .spinner {
+  border-color: rgba(19, 28, 49, 0.15);
+  border-top-color: #0284c7;
+}
+
+[data-institution="CEC"][data-theme="dark"] .spinner {
+  border-color: rgba(250, 204, 21, 0.2);
+  border-top-color: #facc15;
+}
+
+[data-institution="CEC"][data-theme="light"] .spinner {
+  border-color: rgba(20, 20, 20, 0.15);
+  border-top-color: #b58900;
 }
 
 @keyframes spin {
@@ -993,12 +1015,29 @@ select.form-control {
   aspect-ratio: 1 / 1 !important;
   flex-shrink: 0 !important;
   box-sizing: border-box !important;
-  border: 3px solid rgba(255, 255, 255, 0.12) !important;
+  border: 3px solid rgba(56, 189, 248, 0.2) !important;
   border-top-color: #38bdf8 !important;
   border-radius: 50% !important;
   animation: spin 0.8s linear infinite !important;
   margin-bottom: 10px !important;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35) !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2) !important;
+}
+
+[data-institution="TOP"][data-theme="light"] .topscore-loading-center .spinner {
+  border: 3px solid rgba(19, 28, 49, 0.15) !important;
+  border-top-color: #0284c7 !important;
+  box-shadow: none !important;
+}
+
+[data-institution="CEC"][data-theme="dark"] .topscore-loading-center .spinner {
+  border: 3px solid rgba(250, 204, 21, 0.2) !important;
+  border-top-color: #facc15 !important;
+}
+
+[data-institution="CEC"][data-theme="light"] .topscore-loading-center .spinner {
+  border: 3px solid rgba(20, 20, 20, 0.15) !important;
+  border-top-color: #b58900 !important;
+  box-shadow: none !important;
 }
 
 .topscore-loading-center p,
@@ -2423,27 +2462,30 @@ table td .pill-empty,
    ============================================================ */
 html[data-institution="CEC"][data-theme="dark"],
 body[data-institution="CEC"][data-theme="dark"] {
-  --bg-canvas: #000000;
-  --bg-surface: #0b0b0b;
-  --bg-inset: #121212;
-  --clr-bg: #000000;
-  --clr-surface: #0b0b0b;
-  --clr-surface-2: #121212;
+  --bg-canvas: #141414;
+  --bg-surface: #222222;
+  --bg-inset: #1b1b1b;
+  --clr-bg: #141414;
+  --clr-surface: #222222;
+  --clr-surface-2: #1b1b1b;
+  --clr-text-1: #eeeeee;
+  --clr-text-2: #b5b5b5;
+  --clr-text-3: #808080;
   --clr-accent: #facc15;
   --clr-primary: #facc15;
   --primary-tactical: #facc15;
   --cyan-adaptive: #facc15;
-  --fm-bg-main: #000000;
-  --fm-bg-sidebar: #080808;
-  --fm-bg-topbar: #080808;
-  --fm-bg-panel: #0b0b0b;
-  --fm-bg-panel-elevated: #141414;
-  --fm-bg-input: #000000;
-  --fm-bg-banner: #000000;
+  --fm-bg-main: #141414;
+  --fm-bg-sidebar: #141414;
+  --fm-bg-topbar: #141414;
+  --fm-bg-panel: #222222;
+  --fm-bg-panel-elevated: #2e2e2e;
+  --fm-bg-input: #1b1b1b;
+  --fm-bg-banner: #141414;
   --fm-accent-tactical: #facc15;
-  --admin-bg-card: #0b0b0b;
-  --admin-bg-input: #121212;
-  --admin-border-subtle: rgba(250, 204, 21, 0.22);
+  --admin-bg-card: #222222;
+  --admin-bg-input: #1b1b1b;
+  --admin-border-subtle: #363636;
   --grade-star: #38bdf8;
   --grade-star-rgb: 56, 189, 248;
   --grade-star-glow: rgba(56, 189, 248, 0.4);
@@ -2460,23 +2502,23 @@ body[data-institution="CEC"][data-theme="dark"] {
   --eval-correct: #38bdf8;
   --eval-partial: #facc15;
   --eval-incorrect: #ef4444;
-  --badge-text-star: #000000;
-  --badge-text-dark: #000000;
-  background-color: #000000 !important;
-  color: #ffffff;
+  --badge-text-star: #141414;
+  --badge-text-dark: #141414;
+  background-color: #141414 !important;
+  color: #eeeeee;
 }
 
 [data-institution="CEC"][data-theme="dark"] .btn-primary {
   background: var(--grade-c, #facc15) !important;
   border-color: var(--grade-c, #facc15) !important;
-  color: #000000 !important;
+  color: #141414 !important;
 }
 
 [data-institution="CEC"][data-theme="dark"] .auth-login-btn:not(:disabled),
 [data-institution="CEC"][data-theme="dark"] .btn-tutor-signin:not(:disabled) {
   background: var(--grade-c, #facc15) !important;
   border-color: var(--grade-c, #facc15) !important;
-  color: #000000 !important;
+  color: #141414 !important;
 }
 
 [data-institution="CEC"][data-theme="dark"] .opt-card.active,
@@ -2490,24 +2532,24 @@ body[data-institution="CEC"][data-theme="dark"] {
   color: var(--grade-c, #facc15) !important;
 }
 
-/* CEC Light Mode: 50% Midpoint Canvas (#808080) + White Cards + Black Header & Accents */
+/* CEC Light Mode: 5-Level Mathematical Scale (#eeeeee -> #141414) */
 html[data-institution="CEC"][data-theme="light"],
 body[data-institution="CEC"][data-theme="light"] {
-  --bg-canvas: #808080;
-  --bg-surface: #ffffff;
-  --bg-inset: #f1f5f9;
-  --clr-bg: #808080;
-  --clr-surface: #ffffff;
-  --clr-surface-2: #f8fafc;
-  --clr-text-1: #0f172a;
-  --clr-text-2: #334155;
-  --clr-text-3: #64748b;
-  --clr-accent: #000000;
-  --clr-primary: #000000;
-  --primary-tactical: #f59e0b;
-  --cyan-adaptive: #f59e0b;
-  --clr-border: #cbd5e1;
-  --fm-bg-banner: #000000;
+  --bg-canvas: #d5d5d5;
+  --bg-surface: #eeeeee;
+  --bg-inset: #e2e2e2;
+  --clr-bg: #d5d5d5;
+  --clr-surface: #eeeeee;
+  --clr-surface-2: #e2e2e2;
+  --clr-text-1: #141414;
+  --clr-text-2: #2e2e2e;
+  --clr-text-3: #525252;
+  --clr-accent: #141414;
+  --clr-primary: #141414;
+  --primary-tactical: #b58900;
+  --cyan-adaptive: #b58900;
+  --clr-border: #d5d5d5;
+  --fm-bg-banner: #141414;
   --grade-star: #0369a1;
   --grade-star-rgb: 3, 105, 161;
   --grade-star-glow: rgba(3, 105, 161, 0.25);
@@ -2515,57 +2557,57 @@ body[data-institution="CEC"][data-theme="light"] {
   --grade-a-rgb: 3, 105, 161;
   --grade-b: #0e7490;
   --grade-b-rgb: 14, 116, 144;
-  --grade-c: #f59e0b;
-  --grade-c-rgb: 245, 158, 11;
+  --grade-c: #b58900;
+  --grade-c-rgb: 181, 137, 0;
   --grade-d: #ea580c;
   --grade-d-rgb: 234, 88, 12;
   --grade-e: #b91c2e;
   --grade-e-rgb: 185, 28, 46;
   --eval-correct: #0369a1;
-  --eval-partial: #f59e0b;
+  --eval-partial: #b58900;
   --eval-incorrect: #b91c2e;
-  background-color: #808080 !important;
-  color: #0f172a;
+  background-color: #d5d5d5 !important;
+  color: #141414;
 }
 
 [data-institution="CEC"] .login-header-brand {
-  background: #000000 !important;
-  color: #ffffff !important;
+  background: #141414 !important;
+  color: #eeeeee !important;
 }
 
 [data-institution="CEC"][data-theme="light"] .btn-primary,
 [data-institution="CEC"][data-theme="light"] .auth-login-btn:not(:disabled),
 [data-institution="CEC"][data-theme="light"] .btn-tutor-signin:not(:disabled) {
-  background: #000000 !important;
-  border-color: #000000 !important;
-  color: #ffffff !important;
+  background: #141414 !important;
+  border-color: #141414 !important;
+  color: #eeeeee !important;
 }
 
-/* TOP Dark Mode: Deep Navy canvas + Navy #131c31 cards & Tactical Cyan/White accents */
+/* TOP Dark Mode: Smooth Deep Slate Navy (#0F172A -> #EEEEEE) */
 html[data-institution="TOP"][data-theme="dark"],
 body[data-institution="TOP"][data-theme="dark"] {
-  --bg-canvas: #0b1120;
-  --bg-surface: #131c31;
-  --bg-inset: #1a2540;
-  --clr-bg: #0b1120;
-  --clr-surface: #131c31;
-  --clr-surface-2: #1a2540;
-  --clr-text-1: #f8fafc;
-  --clr-text-2: #cbd5e1;
-  --clr-text-3: #94a3b8;
+  --bg-canvas: #0f172a;
+  --bg-surface: #1b2845;
+  --bg-inset: #151f36;
+  --clr-bg: #0f172a;
+  --clr-surface: #1b2845;
+  --clr-surface-2: #151f36;
+  --clr-text-1: #eeeeee;
+  --clr-text-2: #b8c2d4;
+  --clr-text-3: #8a99b2;
   --clr-accent: #38bdf8;
   --clr-primary: #38bdf8;
   --primary-tactical: #38bdf8;
   --cyan-adaptive: #38bdf8;
-  --clr-border: rgba(255, 255, 255, 0.12);
-  --fm-bg-banner: #000000;
-  --badge-text-star: #131c31;
-  --badge-text-dark: #131c31;
+  --clr-border: #2e416b;
+  --fm-bg-banner: #0f172a;
+  --badge-text-star: #0f172a;
+  --badge-text-dark: #0f172a;
   --grade-star: #22c55e;
   --grade-star-rgb: 34, 197, 94;
   --grade-star-glow: rgba(34, 197, 94, 0.45);
-  background-color: #0b1120 !important;
-  color: #f8fafc;
+  background-color: #0f172a !important;
+  color: #eeeeee;
 }
 
 [data-institution="TOP"][data-theme="dark"] .btn-primary,
@@ -2573,37 +2615,37 @@ body[data-institution="TOP"][data-theme="dark"] {
 [data-institution="TOP"][data-theme="dark"] .btn-tutor-signin:not(:disabled) {
   background: #38bdf8 !important;
   border-color: #38bdf8 !important;
-  color: #131c31 !important;
+  color: #0f172a !important;
 }
 
-/* TOP Light Mode: 50% Midpoint Canvas (#898E98) + White Cards + Navy Header & Accents */
+/* TOP Light Mode: 5-Level Mathematical Scale (#eeeeee -> #131C31) */
 html[data-institution="TOP"][data-theme="light"],
 body[data-institution="TOP"][data-theme="light"] {
-  --bg-canvas: #898e98;
-  --bg-surface: #ffffff;
-  --bg-inset: #f1f5f9;
-  --clr-bg: #898e98;
-  --clr-surface: #ffffff;
-  --clr-surface-2: #f8fafc;
-  --clr-text-1: #0f172a;
-  --clr-text-2: #334155;
-  --clr-text-3: #64748b;
+  --bg-canvas: #d3d6de;
+  --bg-surface: #eeeeee;
+  --bg-inset: #e1e3e8;
+  --clr-bg: #d3d6de;
+  --clr-surface: #eeeeee;
+  --clr-surface-2: #e1e3e8;
+  --clr-text-1: #141414;
+  --clr-text-2: #2b3445;
+  --clr-text-3: #4c566a;
   --clr-accent: #131c31;
   --clr-primary: #131c31;
   --primary-tactical: #131c31;
   --cyan-adaptive: #131c31;
-  --clr-border: #cbd5e1;
+  --clr-border: #d3d6de;
   --fm-bg-banner: #131c31;
   --grade-star: #2e6f24;
   --grade-star-rgb: 46, 111, 36;
-  background-color: #898e98 !important;
-  color: #0f172a;
+  background-color: #d3d6de !important;
+  color: #141414;
 }
 
 [data-institution="TOP"] .login-header-brand,
 [data-institution="TOP"] .top-navy-header {
   background: #131c31 !important;
-  color: #ffffff !important;
+  color: #eeeeee !important;
 }
 
 [data-institution="TOP"][data-theme="light"] .btn-primary,
@@ -2611,23 +2653,34 @@ body[data-institution="TOP"][data-theme="light"] {
 [data-institution="TOP"][data-theme="light"] .btn-tutor-signin:not(:disabled) {
   background: #131c31 !important;
   border-color: #131c31 !important;
-  color: #ffffff !important;
+  color: #eeeeee !important;
 }
 
-/* Institution-Scoped Bottom & Top Banners (TOP = Navy #131C31 | CEC = Black #000000) */
+/* Permanent Super-Dark (#000000) & Super-White (#eeeeee) Bottom Banner Across ALL Institutions & Themes */
 #bottom-ad-banner,
-.topscore-locked-banner {
-  background: #000000 !important;
-  background-color: #000000 !important;
-  color: #ffffff !important;
-}
+.topscore-locked-banner,
 [data-institution="TOP"] #bottom-ad-banner,
 [data-institution="TOP"] .topscore-locked-banner,
+[data-institution="CEC"] #bottom-ad-banner,
+[data-institution="CEC"] .topscore-locked-banner {
+  background: #000000 !important;
+  background-color: #000000 !important;
+  color: #eeeeee !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.14) !important;
+}
+#bottom-ad-banner .banner-brand,
+#bottom-ad-banner .banner-author,
+#bottom-ad-banner svg,
+.topscore-locked-banner .banner-brand,
+.topscore-locked-banner .banner-author,
+.topscore-locked-banner svg {
+  color: #eeeeee !important;
+}
 [data-institution="TOP"] .topscore-top-banner,
 [data-institution="TOP"] #top-institution-banner {
   background: #131c31 !important;
   background-color: #131c31 !important;
-  color: #ffffff !important;
+  color: #eeeeee !important;
 }
 
 /* Permanent 40px Top Institution Banner */
@@ -2637,8 +2690,8 @@ body[data-institution="TOP"][data-theme="light"] {
   min-height: 40px;
   max-height: 40px;
   flex-shrink: 0;
-  background: #000000 !important;
-  color: #ffffff !important;
+  background: #141414 !important;
+  color: #eeeeee !important;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -2655,6 +2708,275 @@ body[data-institution="TOP"][data-theme="light"] {
 .cec-tri-c1 { color: #ef4444 !important; font-weight: var(--fw-title); }
 .cec-tri-e  { color: #facc15 !important; font-weight: var(--fw-title); }
 .cec-tri-c2 { color: #38bdf8 !important; font-weight: var(--fw-title); }
+
+/* ============================================================
+   UNIVERSAL PERSON BENTO INSET CARD (5-Level #eeeeee Scale)
+   ============================================================ */
+.person-bento-card {
+  border-radius: 10px !important;
+  overflow: hidden !important;
+  display: flex !important;
+  flex-direction: column !important;
+  background: #1b2845 !important;
+  border: none !important;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25) !important;
+  color: #eeeeee !important;
+  box-sizing: border-box !important;
+}
+.person-bento-card.person-bento-card--flush {
+  width: 100% !important;
+  max-width: 100% !important;
+  margin: 0 !important;
+  border-radius: 0 !important;
+  border: none !important;
+}
+html[data-institution="CEC"]:not([data-theme="light"]):not(.theme-light) .person-bento-card {
+  background: #222222 !important;
+  color: #eeeeee !important;
+}
+html[data-institution="TOP"]:not([data-theme="light"]):not(.theme-light) .person-bento-card {
+  background: #1b2845 !important;
+  color: #eeeeee !important;
+}
+html[data-theme="light"] .person-bento-card,
+body.theme-light .person-bento-card {
+  background: #eeeeee !important;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.07) !important;
+  color: #141414 !important;
+}
+html[data-institution="CEC"][data-theme="light"] .person-bento-card,
+body[data-institution="CEC"].theme-light .person-bento-card {
+  background: #eeeeee !important;
+  border-color: #b8b8b8 !important;
+  color: #141414 !important;
+}
+
+.person-bento-head {
+  height: 40px !important;
+  min-height: 40px !important;
+  max-height: 40px !important;
+  padding: 0 10px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 10px !important;
+  background: #131c31 !important;
+  color: #eeeeee !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14) !important;
+  box-sizing: border-box !important;
+}
+.person-bento-head.person-bento-head--2line {
+  height: 60px !important;
+  min-height: 60px !important;
+  max-height: 60px !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  justify-content: center !important;
+  gap: 2px !important;
+}
+.person-bento-head--2line .person-bento-name {
+  width: 100% !important;
+  flex: 0 0 auto !important;
+}
+html[data-institution="CEC"] .person-bento-card:not(.person-bento-card--graded) .person-bento-head {
+  background: #141414 !important;
+  color: #eeeeee !important;
+  border-bottom-color: rgba(255, 255, 255, 0.14) !important;
+}
+html[data-institution="TOP"] .person-bento-card:not(.person-bento-card--graded) .person-bento-head {
+  background: #131c31 !important;
+  color: #eeeeee !important;
+  border-bottom-color: rgba(255, 255, 255, 0.14) !important;
+}
+.person-bento-card:not(.person-bento-card--graded) .person-bento-name {
+  color: #eeeeee !important;
+}
+html[data-institution="CEC"] .person-bento-card:not(.person-bento-card--graded) .person-bento-meta {
+  color: #facc15 !important;
+}
+html[data-institution="TOP"] .person-bento-card:not(.person-bento-card--graded) .person-bento-meta {
+  color: #38bdf8 !important;
+}
+/* Student Card (Lobby & Result): Follows Grade Color — Dark Mode = #141414 Text, Light Mode = #eeeeee Text */
+.person-bento-card--graded .person-bento-head {
+  background: var(--tier-color, #131c31) !important;
+  color: #141414 !important;
+}
+html[data-theme="light"] .person-bento-card--graded .person-bento-head,
+body.theme-light .person-bento-card--graded .person-bento-head {
+  color: #eeeeee !important;
+}
+.person-bento-card--graded .person-bento-name,
+.person-bento-card--graded .person-bento-meta {
+  color: inherit !important;
+}
+html[data-institution="CEC"] .person-bento-card--graded[data-tier="NEW"] .person-bento-head,
+html[data-institution="CEC"] .person-bento-card--graded:not([data-tier]) .person-bento-head {
+  background: #141414 !important;
+  color: #eeeeee !important;
+}
+html[data-institution="TOP"] .person-bento-card--graded[data-tier="NEW"] .person-bento-head,
+html[data-institution="TOP"] .person-bento-card--graded:not([data-tier]) .person-bento-head {
+  background: #131c31 !important;
+  color: #eeeeee !important;
+}
+
+.person-bento-name {
+  font-size: 16px !important;
+  font-weight: var(--fw-title, 800) !important;
+  line-height: 1.2 !important;
+  text-align: left !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  min-width: 0 !important;
+  flex: 1 !important;
+}
+.person-bento-meta {
+  font-size: 12px !important;
+  font-weight: var(--fw-strong, 600) !important;
+  line-height: 1.2 !important;
+  text-transform: none !important;
+  white-space: nowrap !important;
+  flex-shrink: 0 !important;
+  opacity: 0.9 !important;
+}
+
+.person-bento-body {
+  padding: 10px !important;
+  display: flex !important;
+  align-items: stretch !important;
+  gap: 10px !important;
+  box-sizing: border-box !important;
+}
+
+.person-bento-avatar {
+  position: relative !important;
+  width: 78px !important;
+  min-width: 78px !important;
+  align-self: stretch !important;
+  height: auto !important;
+  border-radius: 10px !important;
+  overflow: hidden !important;
+  flex-shrink: 0 !important;
+  border: 1px solid #2e416b !important;
+  background: #0f172a !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  box-sizing: border-box !important;
+}
+.person-bento-avatar img {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+  object-position: center 20% !important;
+  display: block !important;
+}
+html[data-institution="CEC"]:not([data-theme="light"]):not(.theme-light) .person-bento-avatar {
+  background: #141414 !important;
+  border-color: #383838 !important;
+}
+html[data-theme="light"] .person-bento-avatar,
+body.theme-light .person-bento-avatar {
+  background: #e1e3e8 !important;
+  border-color: #d3d6de !important;
+}
+html[data-institution="CEC"][data-theme="light"] .person-bento-avatar,
+body[data-institution="CEC"].theme-light .person-bento-avatar {
+  background: #e2e2e2 !important;
+  border-color: #d5d5d5 !important;
+}
+
+.person-bento-grid {
+  flex: 1 !important;
+  min-width: 0 !important;
+  display: grid !important;
+  grid-template-columns: 1.35fr 0.85fr 0.9fr !important;
+  gap: 10px !important;
+  text-align: left !important;
+}
+.person-bento-cell {
+  padding: 8px 10px !important;
+  border-radius: 10px !important;
+  background: #1b2845 !important;
+  border: 1px solid #2e416b !important;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: center !important;
+  gap: 2px !important;
+  min-width: 0 !important;
+  box-sizing: border-box !important;
+}
+.person-bento-cell--full {
+  grid-column: 1 / -1 !important;
+}
+html[data-institution="CEC"]:not([data-theme="light"]):not(.theme-light) .person-bento-cell {
+  background: #272727 !important;
+  border: 1px solid #383838 !important;
+}
+html[data-institution="TOP"]:not([data-theme="light"]):not(.theme-light) .person-bento-cell {
+  background: #203052 !important;
+  border: 1px solid #2e416b !important;
+}
+html[data-theme="light"] .person-bento-cell,
+body.theme-light .person-bento-cell {
+  background: #eeeeee !important;
+  border: 1px solid #c6cad4 !important;
+}
+html[data-institution="CEC"][data-theme="light"] .person-bento-cell,
+body[data-institution="CEC"].theme-light .person-bento-cell {
+  background: #eeeeee !important;
+  border: 1px solid #c8c8c8 !important;
+}
+
+/* Soft Elevation Shadows Across Student & Tutor Cards (Light & Dark Modes) */
+html[data-theme="light"] .person-bento-card:not(.person-bento-card--flush),
+body.theme-light .person-bento-card:not(.person-bento-card--flush),
+html[data-theme="light"] .tutor-card,
+body.theme-light .tutor-card,
+html[data-theme="light"] .dashboard-standings-card,
+html[data-theme="light"] .next-test-card.is-split-capsule,
+html[data-theme="light"] #dashboard-classes-section.is-class-grade-capsule,
+html[data-theme="light"] .cascade-inner {
+  box-shadow: 0 2px 10px rgba(20, 20, 20, 0.06) !important;
+}
+html:not([data-theme="light"]) body:not(.theme-light) .person-bento-card:not(.person-bento-card--flush),
+html:not([data-theme="light"]) body:not(.theme-light) .tutor-card,
+html:not([data-theme="light"]) body:not(.theme-light) .dashboard-standings-card,
+html:not([data-theme="light"]) body:not(.theme-light) .next-test-card.is-split-capsule,
+html:not([data-theme="light"]) body:not(.theme-light) #dashboard-classes-section.is-class-grade-capsule,
+html:not([data-theme="light"]) body:not(.theme-light) .cascade-inner {
+  border-color: rgba(255, 255, 255, 0.10) !important;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28) !important;
+}
+
+.person-bento-lbl {
+  font-size: 12px !important;
+  font-weight: var(--fw-body, 500) !important;
+  color: #8a99b2 !important;
+  line-height: 1.2 !important;
+  white-space: nowrap !important;
+}
+html[data-theme="light"] .person-bento-lbl,
+body.theme-light .person-bento-lbl {
+  color: #4c566a !important;
+}
+html[data-institution="CEC"][data-theme="light"] .person-bento-lbl,
+body[data-institution="CEC"].theme-light .person-bento-lbl {
+  color: #525252 !important;
+}
+.person-bento-val {
+  font-size: 12px !important;
+  font-weight: var(--fw-strong, 600) !important;
+  line-height: 1.3 !important;
+  white-space: normal !important;
+  word-break: break-word !important;
+  overflow-wrap: anywhere !important;
+}
+
 
 
 

@@ -1411,7 +1411,7 @@ export const GRADE_PALETTE = {
     light: '#c4b5fd',
     rgb: '139, 92, 246',
     glow: 'rgba(139, 92, 246, 0.4)',
-    textColor: '#FFFFFF',
+    textColor: '#cccccc',
     name: 'Alumni',
     minScore: null,
     maxScore: null,
@@ -1616,15 +1616,36 @@ export function applyGlobalColorSystem(overrides = {}) {
   const root = document.documentElement;
   if (!root || !root.style) return;
 
-  // 4-Pillar
-  root.style.setProperty('--quad-a', cfg.quadA);
-  root.style.setProperty('--quad-a-rgb', hexToRgbString(cfg.quadA));
-  root.style.setProperty('--quad-b', cfg.quadB);
-  root.style.setProperty('--quad-b-rgb', hexToRgbString(cfg.quadB));
-  root.style.setProperty('--quad-c', cfg.quadC);
-  root.style.setProperty('--quad-c-rgb', hexToRgbString(cfg.quadC));
-  root.style.setProperty('--quad-d', cfg.quadD);
-  root.style.setProperty('--quad-d-rgb', hexToRgbString(cfg.quadD));
+  // 4-Pillar: Only override CSS institution/theme tokens (--quad-a..d = Grade E, C, A, Purple) when explicitly customized
+  const customConfig = overrides && typeof overrides === 'object' ? overrides : {};
+  if (customConfig && customConfig.quadA) {
+    root.style.setProperty('--quad-a', customConfig.quadA);
+    root.style.setProperty('--quad-a-rgb', hexToRgbString(customConfig.quadA));
+  } else {
+    root.style.removeProperty('--quad-a');
+    root.style.removeProperty('--quad-a-rgb');
+  }
+  if (customConfig && customConfig.quadB) {
+    root.style.setProperty('--quad-b', customConfig.quadB);
+    root.style.setProperty('--quad-b-rgb', hexToRgbString(customConfig.quadB));
+  } else {
+    root.style.removeProperty('--quad-b');
+    root.style.removeProperty('--quad-b-rgb');
+  }
+  if (customConfig && customConfig.quadC) {
+    root.style.setProperty('--quad-c', customConfig.quadC);
+    root.style.setProperty('--quad-c-rgb', hexToRgbString(customConfig.quadC));
+  } else {
+    root.style.removeProperty('--quad-c');
+    root.style.removeProperty('--quad-c-rgb');
+  }
+  if (customConfig && customConfig.quadD) {
+    root.style.setProperty('--quad-d', customConfig.quadD);
+    root.style.setProperty('--quad-d-rgb', hexToRgbString(customConfig.quadD));
+  } else {
+    root.style.removeProperty('--quad-d');
+    root.style.removeProperty('--quad-d-rgb');
+  }
 
   // Dual Pairs
   root.style.setProperty('--words-color', cfg.words);
@@ -1695,7 +1716,7 @@ export const DEFAULT_INTERFACE_SYSTEM = Object.freeze({
   typography: {
     fontSans: "'Inter', sans-serif",
     fontMono: "'Inter', sans-serif",
-    text1: '#ffffff',
+    text1: '#cccccc',
     text2: '#e2e8f0',
     text3: '#94a3b8'
   },

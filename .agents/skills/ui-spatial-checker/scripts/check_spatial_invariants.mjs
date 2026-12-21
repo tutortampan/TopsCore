@@ -345,4 +345,36 @@ assert.strictEqual(
 );
 console.log(`  ✔ All ${frontendFiles.length} HTML/CSS/JS files 100% compliant with Dual-Scale Typography (>= 12px) & Adaptive 3-Tier Font-Weight Tokens`);
 
+// 7. Universal Person Bento Card & Lobby Borderless Layout Invariants (§5.1 & §5.2)
+console.log('\n--- 7. Auditing Universal Person Bento Card & Lobby Layout (§5.1 & §5.2) ---');
+const styleCss = fs.readFileSync(path.join(ROOT_DIR, 'css/style.css'), 'utf-8');
+const dashboardCss = fs.readFileSync(path.join(ROOT_DIR, 'css/dashboard.css'), 'utf-8');
+const lobbyHtml = fs.readFileSync(path.join(ROOT_DIR, 'lobby.html'), 'utf-8');
+const resultHtml = fs.readFileSync(path.join(ROOT_DIR, 'result.html'), 'utf-8');
+const authCss = fs.readFileSync(path.join(ROOT_DIR, 'css/auth.css'), 'utf-8');
+const tutorCss = fs.readFileSync(path.join(ROOT_DIR, 'css/tutor.css'), 'utf-8');
+const cecGateHtml = fs.readFileSync(path.join(ROOT_DIR, 'cec-gate.html'), 'utf-8');
+const topGateHtml = fs.readFileSync(path.join(ROOT_DIR, 'top-gate.html'), 'utf-8');
+const cecDeskHtml = fs.readFileSync(path.join(ROOT_DIR, 'cec-desk.html'), 'utf-8');
+const topDeskHtml = fs.readFileSync(path.join(ROOT_DIR, 'top-desk.html'), 'utf-8');
+
+assert(styleCss.includes('.person-bento-card') && styleCss.includes('border-radius: 10px !important'), 'Person Bento Card must enforce 10px border-radius in css/style.css');
+assert(styleCss.includes('.person-bento-card') && styleCss.includes('border: none !important'), 'Person Bento Card must be borderless (border: none) in css/style.css');
+assert(styleCss.includes('.person-bento-head') && styleCss.includes('height: 40px !important'), 'Person Bento Title Card must lock to 40px height in css/style.css');
+assert(styleCss.includes('.person-bento-meta') && styleCss.includes('font-size: 16px !important'), 'Person Bento Meta must match 16px font-size in css/style.css');
+assert(lobbyHtml.includes('person-bento-card') && resultHtml.includes('person-bento-card'), 'lobby.html and result.html must use unified .person-bento-card');
+assert(!lobbyHtml.includes('id="top-institution-banner"') && !resultHtml.includes('id="top-institution-banner"'), 'lobby.html and result.html must not render #top-institution-banner');
+assert(lobbyHtml.includes('dock-tab-header--bottom'), 'lobby.html must dock the table switcher at the bottom of #bottom-dock-section');
+assert(dashboardCss.includes('.standings-table-header') && dashboardCss.includes('display: none !important'), 'Lobby table column headers must be hidden in css/dashboard.css');
+assert(dashboardCss.includes('.next-test-card.is-split-capsule') && dashboardCss.includes('height: 50px !important'), 'Lobby bottom Class & CTA bars must lock to 50px height in css/dashboard.css');
+assert(authCss.includes('.gate-prog-batch-row .cascade-section.selected .cascade-inner') && authCss.includes('height: 40px !important'), 'Student Gate Program & Batch pills must lock to 40px height in css/auth.css');
+assert(!cecGateHtml.includes('Forgot your PIN') && !topGateHtml.includes('Forgot your PIN'), 'Student Gate HTML must not render Forgot your PIN text');
+assert(!cecDeskHtml.includes('class="tutor-gate-card"') && !topDeskHtml.includes('class="tutor-gate-card"'), 'Tutor Gate HTML must not wrap cards in outer .tutor-gate-card (Zero Double-Containment)');
+assert(cecDeskHtml.indexOf('id="tutor-login-select"') < cecDeskHtml.indexOf('id="tutor-login-preview"'), 'cec-desk.html must place #tutor-login-select above #tutor-login-preview');
+assert(topDeskHtml.indexOf('id="tutor-login-select"') < topDeskHtml.indexOf('id="tutor-login-preview"'), 'top-desk.html must place #tutor-login-select above #tutor-login-preview');
+assert(tutorCss.includes('.tutor-gate-preview') && tutorCss.includes('border: none !important'), 'Tutor Gate/Desk cards must be borderless in css/tutor.css');
+assert(tutorCss.includes('[data-institution="TOP"] .tutor-gate-select') && tutorCss.includes('background: #131c31 !important'), 'TOP Tutor Gate selector must use navy #131c31 background with white text in css/tutor.css');
+assert(tutorCss.includes('[data-institution="CEC"] .tutor-gate-select') && tutorCss.includes('background: #141414 !important'), 'CEC Tutor Gate selector must use black #141414 background with white text in css/tutor.css');
+console.log('  ✔ Universal Person Bento Card (Borderless, 40px Title Card, 16px Name/Meta, 10px Radius/Gap), Gate Parity & Lobby 50px Layout verified');
+
 console.log('\n🎉 [ui-spatial-checker] ALL SPATIAL & VISUAL INVARIANTS PASSED AUDIT (100%)!\n');

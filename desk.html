@@ -33,9 +33,9 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/style.min.css?v=20261123_v42" />
-  <link rel="stylesheet" href="css/tutor.min.css?v=20261221_v364" />
+  <link rel="stylesheet" href="css/tutor.min.css?v=20261221_v365" />
   <link rel="preload" href="./js/vendor/supabase.js" as="script" />
-  <link rel="modulepreload" href="./js/tutor.js?v=20261221_v364" />
+  <link rel="modulepreload" href="./js/tutor.js?v=20261221_v365" />
   <link rel="modulepreload" href="./js/api.js" />
   <link rel="modulepreload" href="./js/app.js?v=20261106_v160" />
   <link rel="modulepreload" href="./js/grading.js" />
@@ -60,8 +60,17 @@
       <span id="tutor-sync-pill-text">Offline Mode</span>
     </button>
 
-    <!-- Active Classroom Header (60px, Full End-to-End): Class Name (Left) + Tutor Name & Squircle Photo (Right) -->
+    <!-- Active Classroom Header (50px, 3-Column Equal Grid: 1st Meeting [Red] | Class [Yellow] | Tutor [Cyan/Green]) -->
     <div id="desk-classroom-header" class="hidden" role="banner">
+      <div class="dch-meeting-chip">
+        <div class="dch-meeting-box">
+          <span class="dch-meeting-display" id="dch-meeting-display">1<sup>st</sup></span>
+          <select id="arena-meeting-input" class="dch-meeting-select" title="Select meeting number" aria-label="Meeting number">
+            <option value="1">1ˢᵗ</option>
+          </select>
+        </div>
+        <span class="dch-meeting-lbl">Meeting</span>
+      </div>
       <span class="dch-class-name" id="dch-class-name">Class</span>
       <div class="dch-tutor-chip">
         <span class="dch-tutor-name" id="dch-tutor-name">Tutor</span>
@@ -87,17 +96,17 @@
       </div>
     </div>
 
-    <!-- TOP Program Filter Bar (Evnikom | Sheraton | Tamata — Alphabetical) - 60px Full-Bleed Bar -->
+    <!-- TOP Program Filter Bar (Tamata | Sheraton | Evnikom) - 60px Full-Bleed Bar -->
     <div class="tutor-field universal-level-bar hidden" id="box-top-program-selector" style="margin-bottom:0;">
       <div class="segmented-select-bar three-level-cards" id="top-program-bar">
-        <button type="button" class="btn-segment level-card prog-evn active" data-program="EVNIKOM" id="btn-prog-evn" title="Evnikom">
-          <span class="lvl-card-num">EVNIKOM</span>
+        <button type="button" class="btn-segment level-card prog-tmt active" data-program="TAMATA" id="btn-prog-tmt" title="Tamata">
+          <span class="lvl-card-num">TAMATA</span>
         </button>
         <button type="button" class="btn-segment level-card prog-shr" data-program="SHERATON" id="btn-prog-shr" title="Sheraton">
           <span class="lvl-card-num">SHERATON</span>
         </button>
-        <button type="button" class="btn-segment level-card prog-tmt" data-program="TAMATA" id="btn-prog-tmt" title="Tamata">
-          <span class="lvl-card-num">TAMATA</span>
+        <button type="button" class="btn-segment level-card prog-evn" data-program="EVNIKOM" id="btn-prog-evn" title="Evnikom">
+          <span class="lvl-card-num">EVNIKOM</span>
         </button>
       </div>
     </div>
@@ -166,43 +175,23 @@
             </div>
           </div>
 
-          <!-- Section C: TUTOR CARD (SSOT: Gender Banner, White Background, 56x56 Photo Box, Aligned Metadata) -->
-          <div class="tutor-id-card-item" id="tutor-profile-card">
-            <!-- 1. Gender-Themed Title Area Banner (Nickname Only - Zero Pills) -->
-            <div class="tutor-card-banner gender-male" id="tutor-card-banner">
-              <span class="tutor-banner-nickname" id="tutor-card-name">Mr. Top</span>
+          <!-- Section C: TUTOR CARD (Apple Bento Inset Person Card SSOT) -->
+          <div class="tutor-id-card-item person-bento-card" id="tutor-profile-card" style="--bento-accent:#38bdf8;">
+            <div class="person-bento-head" id="tutor-card-banner">
+              <span class="person-bento-name" id="tutor-card-name">Mr. Taufan Hadi Ahmad</span>
+              <span class="person-bento-meta">Tutor</span>
             </div>
-
-            <!-- 2. White Card Body Content (Photo + Name & DoB/AGE & Address) -->
-            <div class="tutor-card-body">
-              <!-- Left: Photo Box -->
-              <div class="tutor-photo-box" id="tutor-avatar-container" title="Photo managed strictly via Admin Panel">
+            <div class="person-bento-body">
+              <div class="person-bento-avatar" id="tutor-avatar-container" title="Photo managed strictly via Admin Panel">
                 <span id="tutor-avatar-initial">foto</span>
                 <img id="tutor-avatar-img" class="hidden" alt="Tutor Photo" />
               </div>
-
-              <!-- Right: Metadata Rows with Colon Alignment -->
-              <div class="tutor-card-metadata">
-                <div class="meta-row">
-                  <span class="meta-lbl">Name</span>
-                  <span class="meta-sep">:</span>
-                  <span class="meta-val" id="tutor-demographics-name">Taufan Hadi Ahmad</span>
-                </div>
-                <div class="meta-row">
-                  <span class="meta-lbl">DoB/AGE</span>
-                  <span class="meta-sep">:</span>
-                  <span class="meta-val" id="tutor-demographics-dob-age">07/11/87 (39)</span>
-                </div>
-                <div class="meta-row">
-                  <span class="meta-lbl">Address</span>
-                  <span class="meta-sep">:</span>
-                  <span class="meta-val" id="tutor-demographics-address">Jl. Brawijaya No. 12, Pare, Kediri</span>
-                </div>
-                <div class="meta-row" id="row-tutor-room">
-                  <span class="meta-lbl">Room</span>
-                  <span class="meta-sep">:</span>
-                  <span class="meta-val" id="tutor-demographics-room">R-01 (CEC Hall)</span>
-                </div>
+              <div class="person-bento-grid">
+                <div class="person-bento-cell"><span class="person-bento-lbl">Date of Birth</span><span class="person-bento-val" id="tutor-demographics-dob">07 Nov 1987</span></div>
+                <div class="person-bento-cell"><span class="person-bento-lbl">Age</span><span class="person-bento-val" id="tutor-demographics-age">39 Yrs</span></div>
+                <div class="person-bento-cell"><span class="person-bento-lbl">Religion</span><span class="person-bento-val" id="tutor-demographics-religion">Islam</span></div>
+                <div class="person-bento-cell person-bento-cell--full"><span class="person-bento-lbl">Address</span><span class="person-bento-val" id="tutor-demographics-address">—</span></div>
+                <span id="tutor-demographics-room" class="hidden"></span>
               </div>
             </div>
           </div>
@@ -242,25 +231,9 @@
             <span id="arena-header-title" class="arena-header-title-text">Level 3 Vocabulary</span>
           </div>
 
-          <!-- 1. Meeting Number & Time Card Strip (Editable Meeting #) -->
-          <div class="arena-meeting-strip" id="arena-meeting-strip">
-            <div class="arena-mini-card meeting-card">
-              <span class="mini-card-lbl">MEETING</span>
-              <div class="meeting-edit-wrap">
-                <input type="number" id="arena-meeting-input" class="arena-meeting-input" min="1" max="50" value="1" title="Click or edit meeting number (penundaan kelas / kelas ganda)" />
-              </div>
-              <span class="hidden" id="arena-meeting-badge">Meeting 1</span>
-            </div>
-            <div class="arena-mini-card time-card">
-              <span class="mini-card-lbl">ELAPSED</span>
-              <div class="time-display-wrap">
-                <span class="session-time-icon">⏱</span>
-                <span class="arena-session-timer" id="arena-session-timer">00:00</span>
-              </div>
-            </div>
-          </div>
-
           <!-- Compatibility Hooks for Logic Engines (Kept Hidden) -->
+          <span class="hidden" id="arena-meeting-badge">Meeting 1</span>
+          <span class="hidden" id="arena-session-timer">00:00</span>
           <span class="hidden" id="arena-beacon-status"></span>
           <span class="hidden" id="arena-dynamic-code"></span>
           <span class="hidden" id="arena-qr-countdown"></span>
@@ -294,12 +267,12 @@
             <div class="attendance-table-wrap">
               <table class="attendance-4col-table" id="table-attendance-matrix">
                 <colgroup>
-                  <col style="width: 10%;" />
-                  <col style="width: 30%;" />
-                  <col style="width: 15%;" />
-                  <col style="width: 15%;" />
-                  <col style="width: 15%;" />
-                  <col style="width: 15%;" />
+                  <col style="width: 12%;" />
+                  <col style="width: 32%;" />
+                  <col style="width: 14%;" />
+                  <col style="width: 14%;" />
+                  <col style="width: 14%;" />
+                  <col style="width: 14%;" />
                 </colgroup>
                 <thead>
                   <tr class="tutor-super-hdr-row">
@@ -310,17 +283,9 @@
                     <th class="th-batch-col" title="Batch">BTC</th>
                     <th class="th-student-name super-hdr-divider">STUDENT</th>
                     <th class="th-status th-present" title="Present">PRS</th>
-                    <th class="th-status th-excused" title="Excused">EXC</th>
-                    <th class="th-status th-sick" title="Sick">SCK</th>
                     <th class="th-status th-absent" title="Absent">ABS</th>
-                  </tr>
-                  <tr class="tutor-sub-sub-hdr-row" style="height:20px;font-size:12px;font-weight:var(--fw-strong);background:rgba(15,23,42,0.9);">
-                    <th style="color:#64748b;text-align:center;">—</th>
-                    <th class="super-hdr-divider" style="color:#94a3b8;text-align:center;">TOTAL</th>
-                    <th id="subhdr-count-p" style="color:#4ade80;text-align:center;">0</th>
-                    <th id="subhdr-count-e" style="color:#38bdf8;text-align:center;">0</th>
-                    <th id="subhdr-count-s" style="color:var(--grade-d, #f47c2d);text-align:center;">0</th>
-                    <th id="subhdr-count-a" style="color:#f87171;text-align:center;">0</th>
+                    <th class="th-status th-sick" title="Sick">SCK</th>
+                    <th class="th-status th-excused" title="Excused">EXC</th>
                   </tr>
                 </thead>
                 <tbody id="tbody-attendance-matrix">
@@ -328,24 +293,6 @@
                 </tbody>
               </table>
             </div>
-          </div>
-
-          <!-- 3. Bottom Controls: Close | QRIS | Radar (Red | Neutral | Green - 3 Equal Boxes Side-by-Side) -->
-          <div class="arena-bottom-controls-bar" id="arena-bottom-controls-bar">
-            <!-- Box 1 (Left - Red): Close Session -->
-            <button type="button" class="btn-ctrl-box ctrl-close btn-close-session ghost-crimson" id="btn-arena-close-session" title="Close Active Session">
-              <span class="ctrl-title">CLOSE</span>
-            </button>
-
-            <!-- Box 2 (Center - Neutral): QRIS -->
-            <button type="button" class="btn-ctrl-box ctrl-qris btn-qris-trigger" id="btn-show-qris" title="Show Dynamic QRIS &amp; PIN for Students">
-              <span class="ctrl-title">QRIS</span>
-            </button>
-
-            <!-- Box 3 (Right - Green): GPS Radar -->
-            <button type="button" class="btn-ctrl-box ctrl-radar ctrl-beacon btn-beacon-trigger ghost-emerald" id="btn-toggle-beacon" title="Activate/Deactivate GPS Radar (10m)">
-              <span class="ctrl-title beacon-cta-title">RADAR</span>
-            </button>
           </div>
         </div>
 
@@ -530,7 +477,7 @@
           STUDENT CHECK-IN QRIS
         </div>
         <div class="tutor-modal-body" style="display:flex; flex-direction:column; align-items:center; gap:10px; padding:10px;">
-          <div class="dynamic-qr-box" style="width:200px; height:200px; background:#ffffff; border-radius:8px; padding:10px; display:flex; align-items:center; justify-content:center; box-sizing:border-box; box-shadow:0 4px 16px rgba(0,0,0,0.4);">
+          <div class="dynamic-qr-box" style="width:200px; height:200px; background:#cccccc; border-radius:8px; padding:10px; display:flex; align-items:center; justify-content:center; box-sizing:border-box; box-shadow:0 4px 16px rgba(0,0,0,0.4);">
             <canvas id="qr-canvas" width="180" height="180"></canvas>
           </div>
           <div style="background:rgba(0,0,0,0.4); border:1px solid rgba(255,255,255,0.12); border-radius:8px; padding:10px 20px; width:100%; box-sizing:border-box;">
@@ -603,6 +550,6 @@
 
   </div>
 
-  <script type="module" src="js/tutor.js?v=20261221_v364"></script>
+  <script type="module" src="js/tutor.js?v=20261221_v365"></script>
 </body>
 </html>

@@ -60,7 +60,7 @@ body.class-manual-edit-on .input-matrix-task-progress {
   outline: none !important;
   border-radius: 0 !important;
   box-shadow: none !important;
-  color: #ffffff !important;
+  color: #cccccc !important;
   font-family: var(--fm-font-sans) !important;
   font-size: 12px !important;
   font-weight: var(--fw-body) !important;
@@ -98,7 +98,7 @@ body.global-edit-mode-on .student-inline-select {
 body.global-edit-mode-on .student-inline-pin-input {
   font-family: var(--fm-font-sans, 'Inter', sans-serif) !important;
   letter-spacing: 0.08em !important;
-  color: #ffffff !important;
+  color: #cccccc !important;
   text-align: center !important;
 }
 body:not(.global-edit-mode-on) .student-inline-input,

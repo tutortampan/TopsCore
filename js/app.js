@@ -315,8 +315,21 @@ export function getScopedThemeStorageKey(scope = 'student', institution = 'CEC')
   return `topscore_${s}_theme_${inst}`;
 }
 
+/** Read optional ?theme=light|dark URL override (used by side-by-side phone-preview.html) */
+export function getUrlThemeOverride() {
+  if (typeof window === 'undefined') return null;
+  try {
+    const t = new URLSearchParams(window.location.search || '').get('theme');
+    if (t === 'light' || t === 'dark') return t;
+    if (t === 'navy') return 'dark';
+  } catch (_) {}
+  return null;
+}
+
 /** Read saved theme polarity ('dark' | 'light') for an institution & portal scope */
 export function getSavedInstitutionTheme(scope = 'student', institution = 'CEC') {
+  const urlTheme = getUrlThemeOverride();
+  if (urlTheme) return urlTheme;
   const inst = String(institution || '').trim().toUpperCase() === 'TOP' ? 'TOP' : 'CEC';
   try {
     const raw = localStorage.getItem(getScopedThemeStorageKey(scope, inst));
@@ -350,8 +363,8 @@ export function applyInstitutionTheme(institution, modeOverride = null, scope = 
   const topBannerEl = document.getElementById('top-institution-banner');
   if (topBannerEl) {
     topBannerEl.innerHTML = inst === 'CEC'
-      ? `${renderCecWordmarkHtml()} <span style="color:#ffffff;font-weight:var(--fw-strong);margin-left:4px;">- English Courses</span>`
-      : `<span style="color:#ffffff;font-weight:var(--fw-strong);letter-spacing:0.04em;">TOP</span> <span style="color:#ffffff;font-weight:var(--fw-strong);margin-left:4px;">- English Class with Mr. Top</span>`;
+      ? `${renderCecWordmarkHtml()} <span style="color:#cccccc;font-weight:var(--fw-strong);margin-left:4px;">- English Courses</span>`
+      : `<span style="color:#cccccc;font-weight:var(--fw-strong);letter-spacing:0.04em;">TOP</span> <span style="color:#cccccc;font-weight:var(--fw-strong);margin-left:4px;">- English Class with Mr. Top</span>`;
   }
 
   const metaTheme = document.querySelector('meta[name="theme-color"]');
@@ -386,9 +399,11 @@ export function toggleInstitutionTheme(scope = 'student', institution = null) {
   const current = (typeof document !== 'undefined' && document.documentElement.getAttribute('data-theme'))
     || getSavedInstitutionTheme(scope, inst);
   const next = current === 'light' ? 'dark' : 'light';
-  try {
-    localStorage.setItem(getScopedThemeStorageKey(scope, inst), next);
-  } catch (_) {}
+  if (!getUrlThemeOverride()) {
+    try {
+      localStorage.setItem(getScopedThemeStorageKey(scope, inst), next);
+    } catch (_) {}
+  }
   applyInstitutionTheme(inst, next, scope);
   return next;
 }

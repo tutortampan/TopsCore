@@ -176,7 +176,7 @@ export async function renderModules(area) {
           <div style="display:inline-flex; align-items:center; gap:5px; padding:0 8px; height:30px; line-height:30px; border-radius:4px; background:${d.bg}; border:1px solid ${d.border}; box-sizing:border-box;">
             <span style="width:6px; height:6px; border-radius:50%; background:${d.color};"></span>
             <span style="font-size:12px; font-weight:var(--fw-strong); color:${d.color};">${d.label}:</span>
-            <span style="font-size:12px; font-weight:var(--fw-strong); color:#ffffff; font-variant-numeric:tabular-nums;">${disciplineCounts[d.key]}</span>
+            <span style="font-size:12px; font-weight:var(--fw-strong); color:#cccccc; font-variant-numeric:tabular-nums;">${disciplineCounts[d.key]}</span>
           </div>
         `).join('')}
         <span class="badge" style="background:rgba(var(--grade-a-rgb),0.15); color:var(--grade-a); border:1px solid rgba(0,192,0,0.3); font-size:12px; font-weight:var(--fw-strong); padding:0 8px; height:30px; line-height:30px; border-radius:4px; display:inline-flex; align-items:center;">● ACTIVE</span>

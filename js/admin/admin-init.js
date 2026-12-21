@@ -348,7 +348,13 @@ export function initAdminTheme() {
   const THEMES = ['light', 'dark'];
   const NAMES = { light: 'Light Theme', dark: 'Dark Theme' };
 
-  let saved = localStorage.getItem('topscore_theme');
+  let urlTheme = null;
+  try {
+    const qt = new URLSearchParams(window.location.search || '').get('theme');
+    if (qt === 'light' || qt === 'dark') urlTheme = qt;
+  } catch (_) {}
+
+  let saved = urlTheme || localStorage.getItem('topscore_theme');
   if (saved === 'navy' || saved === 'black') saved = 'dark';
   if (!THEMES.includes(saved)) saved = 'dark';
 
@@ -360,7 +366,7 @@ export function initAdminTheme() {
     try {
       root.setAttribute('data-theme', theme);
       if (document.body) document.body.setAttribute('data-theme', theme);
-      localStorage.setItem('topscore_theme', theme);
+      if (!urlTheme) localStorage.setItem('topscore_theme', theme);
     } finally {
       if (typeof requestAnimationFrame === 'function') {
         requestAnimationFrame(() => root.classList.remove('theme-switching'));

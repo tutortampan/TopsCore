@@ -83,13 +83,13 @@ table td .grade-circle.grade-circle-s,
 
 .live-filter-btn:hover {
   background: rgba(255, 255, 255, 0.14) !important;
-  color: #ffffff !important;
+  color: #cccccc !important;
 }
 
 .live-filter-btn.active {
   background: rgba(56, 189, 248, 0.18) !important;
   border: 1.5px solid var(--primary-tactical) !important;
-  color: #ffffff !important;
+  color: #cccccc !important;
 }
 
 .live-filter-btn[data-filter="alarm"].has-alarms {
@@ -129,7 +129,7 @@ table td .grade-circle.grade-circle-s,
    - Left-aligned title with 34px icon box
    - 4px solid left accent bar
    - Smooth rich gradient (38% -> 12% -> 0% to dark panel)
-   - Font: 16px Inter 800 White ALL CAPS (#FFFFFF)
+   - Font: 16px Inter 800 White ALL CAPS (#cccccc)
    - ZERO subtitle, ZERO pills, ZERO top-right close 'X' buttons
    - CTA Area 60px: CLOSE button strictly on the LEFT, Primary on the RIGHT
    - Ghost-to-Solid CTA Button Invariant: Standby Ghost, Hover/Click Solid Glow
@@ -187,7 +187,7 @@ table td .grade-circle.grade-circle-s,
 .title-area-danger, .title-area.accent-danger, .modal-header.accent-danger, .modal-header.modal-header-danger, .modal-box-delete .modal-header, #delete-modal .modal-header, #modal-kick-student-confirm .modal-header, #modal-student-alarm-detail .modal-header {
   --theme-hex: #ff0000 !important;
   --theme-rgb: 255, 0, 0 !important;
-  --theme-text: #ffffff !important;
+  --theme-text: #cccccc !important;
   border-left-color: var(--grade-e, #ef4444) !important;
   background: linear-gradient(90deg, rgba(255, 0, 0, 0.38) 0%, rgba(255, 0, 0, 0.12) 55%, var(--admin-header-bg, #0f172a) 100%) !important;
 }
@@ -211,7 +211,7 @@ table td .grade-circle.grade-circle-s,
 .title-area-info, .title-area.accent-info, .modal-header.accent-info, .modal-header.modal-header-info {
   --theme-hex: var(--primary-tactical, #38bdf8) !important;
   --theme-rgb: 59, 130, 246 !important;
-  --theme-text: #ffffff !important;
+  --theme-text: #cccccc !important;
   border-left-color: var(--primary-tactical, #38bdf8) !important;
   background: linear-gradient(90deg, rgba(59, 130, 246, 0.38) 0%, rgba(59, 130, 246, 0.12) 55%, var(--admin-header-bg, #0f172a) 100%) !important;
 }
@@ -227,7 +227,7 @@ table td .grade-circle.grade-circle-s,
 .title-area-admin, .title-area.accent-pink, .modal-header.accent-pink {
   --theme-hex: #ff2d87 !important;
   --theme-rgb: 255, 45, 135 !important;
-  --theme-text: #ffffff !important;
+  --theme-text: #cccccc !important;
   border-left-color: #ff2d87 !important;
   background: linear-gradient(90deg, rgba(255, 45, 135, 0.38) 0%, rgba(255, 45, 135, 0.12) 55%, var(--admin-header-bg, #0f172a) 100%) !important;
 }
@@ -297,7 +297,7 @@ table td .grade-circle.grade-circle-s,
   font-family: var(--fm-font-display, 'Inter', sans-serif) !important;
   font-size: 16px !important;
   font-weight: var(--fw-title) !important;
-  color: #FFFFFF !important;
+  color: #cccccc !important;
   margin: 0 !important;
   line-height: 1.2 !important;
   letter-spacing: 0.04em !important;
@@ -378,7 +378,7 @@ table td .grade-circle.grade-circle-s,
 .modal-footer .btn-modal-close-left:hover,
 .modal-footer .btn-modal-close-left:active {
   background: #334155 !important;
-  color: #ffffff !important;
+  color: #cccccc !important;
   border-color: #64748b !important;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35) !important;
 }
@@ -459,7 +459,7 @@ table td .grade-circle.grade-circle-s,
 #delete-confirm-btn:hover,
 #delete-confirm-btn:active {
   background: var(--grade-e, #ff0000) !important;
-  color: #ffffff !important;
+  color: #cccccc !important;
   border-color: var(--grade-e, #ff0000) !important;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35) !important;
 }
@@ -791,7 +791,7 @@ table td .grade-circle.grade-circle-s,
 }
 
 .student-profile-tab-btn.active {
-  color: #ffffff;
+  color: #cccccc;
   border-bottom-color: var(--fm-accent-tactical, #38bdf8);
   background: rgba(99, 102, 241, 0.08);
 }
@@ -857,7 +857,7 @@ table td .grade-circle.grade-circle-s,
 
 /* Dossier Official Sheet (Portrait CV Raport Styling) */
 .student-dossier-sheet {
-  background: #ffffff;
+  background: #cccccc;
   color: #0f172a;
   border-radius: 8px;
   padding: 30px 40px;
@@ -937,7 +937,7 @@ table td .grade-circle.grade-circle-s,
     display: none !important;
   }
   body {
-    background: #ffffff !important;
+    background: #cccccc !important;
     padding: 0 !important;
     margin: 0 !important;
   }
@@ -956,7 +956,7 @@ table td .grade-circle.grade-circle-s,
     border: 1px solid #cbd5e1 !important;
   }
   .dossier-table td {
-    background: #ffffff !important;
+    background: #cccccc !important;
     color: #1e293b !important;
     border: 1px solid #e2e8f0 !important;
   }
@@ -1074,7 +1074,7 @@ table td .grade-circle.grade-circle-s,
 .student-actions-cell button.btn-danger:hover {
   background: var(--grade-e) !important;
   border-color: var(--grade-e) !important;
-  color: #ffffff !important;
+  color: #cccccc !important;
 }
 
 
@@ -1538,7 +1538,7 @@ table td .grade-circle.grade-circle-s,
 .tac-drawer-filter-btn.active {
   background: var(--primary-tactical, #38bdf8) !important;
   border-color: #38bdf8 !important;
-  color: #ffffff !important;
+  color: #cccccc !important;
   font-weight: var(--fw-strong) !important;
 }
 
@@ -1619,7 +1619,7 @@ table td .grade-circle.grade-circle-s,
   text-align: left !important;
   background: rgba(30, 41, 59, 0.35) !important;
   border-right: 1px solid rgba(255, 255, 255, 0.1) !important;
-  color: #ffffff !important;
+  color: #cccccc !important;
   font-weight: var(--fw-strong) !important;
 }
 
@@ -1646,7 +1646,7 @@ table td .grade-circle.grade-circle-s,
 }
 .btn-edit-mode-toggle.mode-off {
   background: var(--grade-e) !important;
-  color: #ffffff !important;
+  color: #cccccc !important;
   border: 1px solid var(--grade-e) !important;
   box-shadow: 0 1px 4px rgba(var(--grade-e-rgb), 0.35);
 }

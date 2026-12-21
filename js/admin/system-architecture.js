@@ -35,7 +35,7 @@ const ARCH_CATALOG = {
         },
         tokens: [
           { key: 'bgHeader', label: 'Header Background', token: '--fm-bg-header', hex: '#0f172a' },
-          { key: 'textHeader', label: 'Header Text', token: '--clr-text-1', hex: '#ffffff' },
+          { key: 'textHeader', label: 'Header Text', token: '--clr-text-1', hex: '#cccccc' },
           { key: 'accentBar', label: 'Theme Accent', token: '--quad-c', hex: '#95ff00' }
         ],
         renderPreview: (specs) => `
@@ -54,11 +54,11 @@ const ARCH_CATALOG = {
               <div style="flex:1; text-align:right;">DONE</div>
             </div>
             <div style="padding:8px 10px; font-size:12px; color:var(--admin-text-main, #cbd5e1); display:flex; align-items:center; background:rgba(255,255,255,0.01);">
-              <div style="flex:1; font-weight:var(--fw-strong); color:#ffffff;">Ahmad Fauzi</div>
+              <div style="flex:1; font-weight:var(--fw-strong); color:#cccccc;">Ahmad Fauzi</div>
               <div style="flex:0.6; text-align:center;"><span style="color:var(--grade-a); font-weight:var(--fw-strong);">14/14</span></div>
               <div style="flex:0.7; text-align:center; font-variant-numeric:tabular-nums;">95%</div>
               <div style="flex:0.7; text-align:center; font-variant-numeric:tabular-nums; font-weight:var(--fw-strong);">285</div>
-              <div style="flex:0.6; text-align:center;"><span class="badge" style="background:var(--grade-a); color:#ffffff; font-weight:var(--fw-strong); font-size:12px; padding:2px 8px; border-radius:4px;">A</span></div>
+              <div style="flex:0.6; text-align:center;"><span class="badge" style="background:var(--grade-a); color:#cccccc; font-weight:var(--fw-strong); font-size:12px; padding:2px 8px; border-radius:4px;">A</span></div>
               <div style="flex:1; text-align:right; font-weight:var(--fw-strong); color:var(--grade-b);">100% ★</div>
             </div>
           </div>
@@ -88,11 +88,11 @@ const ARCH_CATALOG = {
         renderPreview: (specs, tokens) => `
           <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
             <span style="background:${tokens.star || 'var(--grade-star, #22c55e)'}; color:#0f172a; font-weight:${specs.fontWeight}; font-size:${specs.fontSize}px; padding:${specs.badgePadding}; border-radius:${specs.borderRadius}px; box-shadow:0 0 10px rgba(34,197,94,0.4);">★ 100% PERFECT</span>
-            <span style="background:${tokens.gradeA || 'var(--grade-a, #22c55e)'}; color:#ffffff; font-weight:${specs.fontWeight}; font-size:${specs.fontSize}px; padding:${specs.badgePadding}; border-radius:${specs.borderRadius}px;">A 95% EXCELLENT</span>
+            <span style="background:${tokens.gradeA || 'var(--grade-a, #22c55e)'}; color:#cccccc; font-weight:${specs.fontWeight}; font-size:${specs.fontSize}px; padding:${specs.badgePadding}; border-radius:${specs.borderRadius}px;">A 95% EXCELLENT</span>
             <span style="background:${tokens.gradeB || 'var(--grade-b, #6ce615)'}; color:#0f172a; font-weight:${specs.fontWeight}; font-size:${specs.fontSize}px; padding:${specs.badgePadding}; border-radius:${specs.borderRadius}px;">B 80% VERY GOOD</span>
             <span style="background:${tokens.gradeC || 'var(--grade-c, #facc15)'}; color:#0f172a; font-weight:${specs.fontWeight}; font-size:${specs.fontSize}px; padding:${specs.badgePadding}; border-radius:${specs.borderRadius}px;">C 65% GOOD</span>
             <span style="background:${tokens.gradeD || 'var(--grade-d, #f47c2d)'}; color:#0f172a; font-weight:${specs.fontWeight}; font-size:${specs.fontSize}px; padding:${specs.badgePadding}; border-radius:${specs.borderRadius}px;">D 45% ENOUGH</span>
-            <span style="background:${tokens.gradeE || 'var(--grade-e, #ef4444)'}; color:#ffffff; font-weight:${specs.fontWeight}; font-size:${specs.fontSize}px; padding:${specs.badgePadding}; border-radius:${specs.borderRadius}px;">E 20% LESS</span>
+            <span style="background:${tokens.gradeE || 'var(--grade-e, #ef4444)'}; color:#cccccc; font-weight:${specs.fontWeight}; font-size:${specs.fontSize}px; padding:${specs.badgePadding}; border-radius:${specs.borderRadius}px;">E 20% LESS</span>
           </div>
         `
       }
@@ -118,7 +118,7 @@ const ARCH_CATALOG = {
         tokens: [
           { key: 'gradeColor', label: 'Grade Tone', token: '--grade-star', hex: 'var(--grade-star, #a855f7)' },
           { key: 'bgCard', label: 'Card Background', token: '--fm-card-bg', hex: '#121c35' },
-          { key: 'textPrimary', label: 'Text White', token: '--clr-text-1', hex: '#ffffff' }
+          { key: 'textPrimary', label: 'Text White', token: '--clr-text-1', hex: '#cccccc' }
         ],
         renderPreview: (specs, tokens) => `
           <div style="background:${specs.bgCard}; border:1px solid ${specs.borderColor}; border-radius:${specs.borderRadius}px; padding:${specs.padding}px; width:100%; max-width:380px; display:flex; align-items:center; gap:10px; box-sizing:border-box;">
@@ -127,7 +127,7 @@ const ARCH_CATALOG = {
             </div>
             <div style="flex:1; min-width:0;">
               <div style="font-size:12px; font-weight:var(--fw-strong); color:var(--admin-text-muted, #94a3b8); text-transform:uppercase; letter-spacing:0.04em;">Current Standing</div>
-              <div style="font-size:16px; font-weight:var(--fw-strong); color:${tokens.textPrimary || '#ffffff'}; text-transform:uppercase; margin-top:2px;">EXCELLENT</div>
+              <div style="font-size:16px; font-weight:var(--fw-strong); color:${tokens.textPrimary || '#cccccc'}; text-transform:uppercase; margin-top:2px;">EXCELLENT</div>
               <div style="font-size:12px; color:var(--admin-text-main, #cbd5e1); margin-top:4px; font-variant-numeric:tabular-nums;">Passing Rate: <strong style="color:${tokens.gradeColor || 'var(--grade-star, #a855f7)'}; font-size:12px;">100%</strong></div>
             </div>
           </div>
@@ -160,7 +160,7 @@ const ARCH_CATALOG = {
               <span style="font-size:${specs.scoreSize}px; font-weight:var(--fw-strong); color:var(--admin-text-main, #f8fafc); line-height:1; font-variant-numeric:tabular-nums;">980</span>
               <span style="font-size:14px; font-weight:var(--fw-strong); color:${tokens.auraColor || '#38bdf8'};">PTS</span>
             </div>
-            <div style="margin-top:8px; font-size:12px; color:var(--admin-text-main, #cbd5e1);">Next: <strong style="color:#ffffff;">Task D2 - Job Hunting &amp; Application</strong></div>
+            <div style="margin-top:8px; font-size:12px; color:var(--admin-text-main, #cbd5e1);">Next: <strong style="color:#cccccc;">Task D2 - Job Hunting &amp; Application</strong></div>
           </div>
         `
       },
@@ -208,15 +208,15 @@ const ARCH_CATALOG = {
         },
         tokens: [
           { key: 'themeBg', label: 'Theme Banner Accent', token: '--theme-hex', hex: '#38bdf8' },
-          { key: 'titleColor', label: 'Title Text', token: '--clr-text-1', hex: '#ffffff' }
+          { key: 'titleColor', label: 'Title Text', token: '--clr-text-1', hex: '#cccccc' }
         ],
         renderPreview: (specs, tokens) => `
           <div style="height:${specs.height}px; width:100%; max-width:480px; background:linear-gradient(90deg, ${(tokens.themeBg || '#38bdf8')}66 0%, ${(tokens.themeBg || '#38bdf8')}22 60%, rgba(15,23,42,0.95) 100%); border-bottom:${specs.borderBottom}; border-left:4px solid ${tokens.themeBg || 'var(--primary-tactical, #38bdf8)'}; display:flex; align-items:center; padding:${specs.padding}; box-sizing:border-box; border-radius:8px 8px 0 0;">
             <div style="display:flex; align-items:center; gap:10px;">
-              <div style="width:34px; height:30px; border-radius:6px; background:${tokens.themeBg || 'var(--primary-tactical, #38bdf8)'}; display:flex; align-items:center; justify-content:center; color:#ffffff;">
+              <div style="width:34px; height:30px; border-radius:6px; background:${tokens.themeBg || 'var(--primary-tactical, #38bdf8)'}; display:flex; align-items:center; justify-content:center; color:#cccccc;">
                 ${getSvgIcon('shield', 18)}
               </div>
-              <div style="font-size:${specs.fontSize}px; font-weight:${specs.fontWeight}; color:${tokens.titleColor || '#ffffff'}; text-transform:uppercase; letter-spacing:0.04em;">
+              <div style="font-size:${specs.fontSize}px; font-weight:${specs.fontWeight}; color:${tokens.titleColor || '#cccccc'}; text-transform:uppercase; letter-spacing:0.04em;">
                 MASTER CURRICULUM CONFIG
               </div>
             </div>
@@ -278,7 +278,7 @@ const ARCH_CATALOG = {
               <span>·</span>
               <span style="color:var(--grade-a); font-weight:var(--fw-strong);">● Online</span>
             </div>
-            <button type="button" style="height:${specs.buttonHeight}px; line-height:30px; padding:0 10px; font-size:12px; font-weight:var(--fw-strong); border-radius:4px; background:${tokens.btnAccent || '#ff2d87'}; border:1px solid ${tokens.btnAccent || '#ff2d87'}; color:#ffffff; cursor:pointer;">
+            <button type="button" style="height:${specs.buttonHeight}px; line-height:30px; padding:0 10px; font-size:12px; font-weight:var(--fw-strong); border-radius:4px; background:${tokens.btnAccent || '#ff2d87'}; border:1px solid ${tokens.btnAccent || '#ff2d87'}; color:#cccccc; cursor:pointer;">
               Edit Mode
             </button>
           </div>
@@ -525,7 +525,7 @@ function renderBlueprintSpecs(container, comp) {
             <div style="font-size:12px; color:#64748b;">${isNum ? 'Unit: px' : 'CSS Value'}</div>
           </div>
           <div style="display:flex; align-items:center; gap:6px;">
-            <input type="${isNum ? 'number' : 'text'}" class="form-control arch-spec-input" data-key="${key}" value="${val}" style="width:${isNum ? '64px' : '140px'}; height:30px; font-size:12px; font-weight:var(--fw-strong); text-align:${isNum ? 'center' : 'left'}; padding:0 6px; background:var(--admin-surface-subtle, #0d1424); border:1px solid rgba(255,255,255,0.15); color:#ffffff; border-radius:4px;">
+            <input type="${isNum ? 'number' : 'text'}" class="form-control arch-spec-input" data-key="${key}" value="${val}" style="width:${isNum ? '64px' : '140px'}; height:30px; font-size:12px; font-weight:var(--fw-strong); text-align:${isNum ? 'center' : 'left'}; padding:0 6px; background:var(--admin-surface-subtle, #0d1424); border:1px solid rgba(255,255,255,0.15); color:#cccccc; border-radius:4px;">
             ${isNum ? '<span style="font-size:12px; color:var(--admin-text-muted, #94a3b8);">px</span>' : ''}
           </div>
         </div>
@@ -544,7 +544,7 @@ function renderBlueprintSpecs(container, comp) {
           </div>
           <div style="display:flex; align-items:center; gap:6px;">
             <input type="color" class="arch-token-color" data-key="${t.key}" value="${currentHex.substring(0, 7)}" style="width:28px; height:30px; border:none; border-radius:4px; cursor:pointer; background:transparent;">
-            <input type="text" class="form-control arch-token-hex" data-key="${t.key}" value="${currentHex}" style="width:80px; height:30px; font-size:12px; font-weight:var(--fw-strong); font-family: 'Inter', sans-serif; text-align:center; background:var(--admin-surface-subtle, #0d1424); border:1px solid rgba(255,255,255,0.15); color:#ffffff; border-radius:4px;">
+            <input type="text" class="form-control arch-token-hex" data-key="${t.key}" value="${currentHex}" style="width:80px; height:30px; font-size:12px; font-weight:var(--fw-strong); font-family: 'Inter', sans-serif; text-align:center; background:var(--admin-surface-subtle, #0d1424); border:1px solid rgba(255,255,255,0.15); color:#cccccc; border-radius:4px;">
           </div>
         </div>
       `;

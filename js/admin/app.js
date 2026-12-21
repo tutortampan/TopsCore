@@ -820,6 +820,11 @@ if (typeof window !== 'undefined') {
     }
 
     function getActiveTenant() {
+      try {
+        const params = new URLSearchParams(window.location.search || '');
+        const q = (params.get('inst') || params.get('tenant') || '').toUpperCase();
+        if (q === 'CEC' || q === 'TOP') return q;
+      } catch (_) {}
       const saved = (sessionStorage.getItem('topscore_active_tenant') || '').toUpperCase();
       if (saved === 'CEC' || saved === 'TOP') return saved;
       const entryInst = getAdminEntryInstitution();
@@ -1574,6 +1579,7 @@ if (typeof window !== 'undefined') {
                 id: `${prog.id}::${b.id}`,
                 program_id: prog.id,
                 program_name: prog.name,
+                institution_id: prog.institution_id || null,
                 batch_id: b.id,
                 batch_name: b.name,
                 label: label,
@@ -1585,6 +1591,7 @@ if (typeof window !== 'undefined') {
               id: prog.id,
               program_id: prog.id,
               program_name: prog.name,
+              institution_id: prog.institution_id || null,
               batch_id: null,
               batch_name: null,
               label: prog.name,
@@ -2017,7 +2024,7 @@ if (typeof window !== 'undefined') {
       try {
         const breadcrumb = document.getElementById('admin-breadcrumb');
         if (breadcrumb) {
-          breadcrumb.innerHTML = `<span style="color:var(--clr-primary); font-weight:var(--fw-strong);">CLASS</span> <span style="color:var(--clr-border); margin:0 0.5rem;">/</span> <span style="color:#fff; font-weight:var(--fw-strong);">${escapeHtml(className)}</span>`;
+          breadcrumb.innerHTML = `<span style="color:var(--clr-primary); font-weight:var(--fw-strong);">CLASS</span> <span style="color:var(--clr-border); margin:0 0.5rem;">/</span> <span style="color:#cccccc; font-weight:var(--fw-strong);">${escapeHtml(className)}</span>`;
         }
 
         // Fast in-memory snapshot: reuse already-loaded Class Hub data when switching tabs (0ms, zero re-fetch/clone)
@@ -3248,7 +3255,7 @@ if (typeof window !== 'undefined') {
         if (sortedThemes.length === 0) sortedThemes.push('A', 'B', 'C', 'D');
 
         const themeBtnColors = {
-          'A': { border: 'var(--quad-a, #ff2d87)', bg: 'var(--quad-a, #ff2d87)', text: '#ffffff', glow: 'rgba(255,45,135,0.45)' },
+          'A': { border: 'var(--quad-a, #ff2d87)', bg: 'var(--quad-a, #ff2d87)', text: '#cccccc', glow: 'rgba(255,45,135,0.45)' },
           'B': { border: 'var(--grade-d, #FF8C00)', bg: 'var(--grade-d, #FF8C00)', text: '#0f172a', glow: 'rgba(255,140,0,0.45)' },
           'C': { border: 'var(--grade-b, #95ff00)', bg: 'var(--grade-b, #95ff00)', text: '#0f172a', glow: 'rgba(149,255,0,0.45)' },
           'D': { border: 'var(--quad-d, #38bdf8)', bg: 'var(--quad-d, #38bdf8)', text: '#0f172a', glow: 'rgba(56,189,248,0.45)' }
@@ -3747,7 +3754,7 @@ if (typeof window !== 'undefined') {
                       <tr class="datagrid-super-header-row" style="height:30px;">
                         <th colspan="3" class="super-hdr super-hdr-divider" style="height:30px; text-align:center; color:#ff2d87 !important; border-right:2px solid rgba(255,255,255,0.22) !important;">TEST IDENTITY</th>
                         <th colspan="4" class="super-hdr super-hdr-divider" style="height:30px; text-align:center; color:#38bdf8 !important; border-right:2px solid rgba(255,255,255,0.22) !important;">DESCRIPTION EXAM (TELL ME WHAT YOU SEE)</th>
-                        <th colspan="5" class="super-hdr" style="height:30px; text-align:center; color:#ffffff !important;">RULES &amp; STATUS</th>
+                        <th colspan="5" class="super-hdr" style="height:30px; text-align:center; color:#cccccc !important;">RULES &amp; STATUS</th>
                       </tr>
                       <tr class="datagrid-sub-header-row" style="height:30px;">
                         <th style="text-align:center; color:#ff2d87 !important;">LEVEL</th>
@@ -3757,11 +3764,11 @@ if (typeof window !== 'undefined') {
                         <th style="text-align:center; color:#38bdf8 !important;">FORMAT</th>
                         <th style="text-align:center; color:#38bdf8 !important;">WORKFLOW</th>
                         <th style="text-align:center; color:#38bdf8 !important; border-right:2px solid rgba(255,255,255,0.22) !important;">DURATION</th>
-                        <th style="text-align:center; color:#ffffff !important;">PASSING SCORE</th>
+                        <th style="text-align:center; color:#cccccc !important;">PASSING SCORE</th>
                         <th style="text-align:center; color:#38bdf8 !important;">MIN POINTS</th>
-                        <th style="text-align:center; color:#ffffff !important;">ORDER</th>
-                        <th style="text-align:center; color:#ffffff !important;">CODE</th>
-                        <th style="text-align:center; color:#ffffff !important;">STATUS</th>
+                        <th style="text-align:center; color:#cccccc !important;">ORDER</th>
+                        <th style="text-align:center; color:#cccccc !important;">CODE</th>
+                        <th style="text-align:center; color:#cccccc !important;">STATUS</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -3799,7 +3806,7 @@ if (typeof window !== 'undefined') {
                       <tr class="datagrid-super-header-row" style="height:30px;">
                         <th colspan="3" class="super-hdr super-hdr-divider" style="height:30px; text-align:center; color:#ff2d87 !important; border-right:2px solid rgba(255,255,255,0.22) !important;">TEST IDENTITY</th>
                         <th colspan="4" class="super-hdr super-hdr-divider" style="height:30px; text-align:center; color:var(--quad-c) !important; border-right:2px solid rgba(255,255,255,0.22) !important;">SELECTION EXAM (100 QUESTIONS EXAM)</th>
-                        <th colspan="5" class="super-hdr" style="height:30px; text-align:center; color:#ffffff !important;">RULES &amp; STATUS</th>
+                        <th colspan="5" class="super-hdr" style="height:30px; text-align:center; color:#cccccc !important;">RULES &amp; STATUS</th>
                       </tr>
                       <tr class="datagrid-sub-header-row" style="height:30px;">
                         <th style="text-align:center; color:#ff2d87 !important;">LEVEL</th>
@@ -3809,12 +3816,12 @@ if (typeof window !== 'undefined') {
                         <th style="text-align:center; color:var(--quad-c) !important;">PHASE 1 (WARM UP)</th>
                         <th style="text-align:center; color:var(--quad-c) !important;">PHASE 2 (CORE)</th>
                         <th style="text-align:center; color:var(--quad-c) !important; border-right:2px solid rgba(255,255,255,0.22) !important;">PHASE 3 (BONUS)</th>
-                        <th style="text-align:center; color:#ffffff !important;">DURATION</th>
-                        <th style="text-align:center; color:#ffffff !important;">PASSING SCORE</th>
+                        <th style="text-align:center; color:#cccccc !important;">DURATION</th>
+                        <th style="text-align:center; color:#cccccc !important;">PASSING SCORE</th>
                         <th style="text-align:center; color:#38bdf8 !important;">MIN POINTS</th>
-                        <th style="text-align:center; color:#ffffff !important;">ORDER</th>
-                        <th style="text-align:center; color:#ffffff !important;">CODE</th>
-                        <th style="text-align:center; color:#ffffff !important;">STATUS</th>
+                        <th style="text-align:center; color:#cccccc !important;">ORDER</th>
+                        <th style="text-align:center; color:#cccccc !important;">CODE</th>
+                        <th style="text-align:center; color:#cccccc !important;">STATUS</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -4778,7 +4785,7 @@ if (typeof window !== 'undefined') {
                 const sumPts = (wPtsVal || 0) + (pPtsVal || 0);
                 const calcThemePct = totalExamQ > 0 ? Math.round((sumPts / totalExamQ) * 100) : 0;
                 const newGrade = typeof calculateGrade === 'function' ? calculateGrade(calcThemePct) : 'C';
-                const newGradeColor = typeof getGradeColorByScore === 'function' ? getGradeColorByScore(calcThemePct) : '#ffffff';
+                const newGradeColor = typeof getGradeColorByScore === 'function' ? getGradeColorByScore(calcThemePct) : '#cccccc';
 
                 const expPctEl = document.querySelector(`.exp-pct-cell-${sId}-${tcLow}`);
                 const expPtsEl = document.querySelector(`.exp-pts-cell-${sId}-${tcLow}`);
@@ -5221,7 +5228,7 @@ if (typeof window !== 'undefined') {
                   <h3 style="
                     margin: 0 !important; font-size: 16px !important; font-weight:var(--fw-strong) !important;
                     font-family: var(--fm-font-display, 'Inter', sans-serif) !important;
-                    color: #FFFFFF !important; text-transform: uppercase !important; letter-spacing: 0.05em !important;
+                    color: #cccccc !important; text-transform: uppercase !important; letter-spacing: 0.05em !important;
                   ">SAVE EDIT CHANGES</h3>
                 </div>
 
@@ -5730,7 +5737,7 @@ if (typeof window !== 'undefined') {
             };
 
             const dynamicSuperHeaders = [
-              { label: 'STUDENTS DATA', colSpan: 3, className: 'super-hdr super-hdr-identity super-hdr-students-data', style: 'background: var(--admin-header-bg, #0f172a) !important; color: #ffffff !important;' }
+              { label: 'STUDENTS DATA', colSpan: 3, className: 'super-hdr super-hdr-identity super-hdr-students-data', style: 'background: var(--admin-header-bg, #0f172a) !important; color: #cccccc !important;' }
             ];
 
             const themeColorClasses = {
@@ -5767,7 +5774,7 @@ if (typeof window !== 'undefined') {
                   style: themeStyles[tc] || ''
                 });
               });
-              dynamicSuperHeaders.push({ label: 'OVERALL', colSpan: 2, className: 'super-hdr super-hdr-overall', style: 'color: #ffffff !important;' });
+              dynamicSuperHeaders.push({ label: 'OVERALL', colSpan: 2, className: 'super-hdr super-hdr-overall', style: 'color: #cccccc !important;' });
             } else {
               const activeThemeCode = sortedActiveThemes.includes(selectedTheme) ? selectedTheme : (sortedActiveThemes[0] || 'A');
               const asmsInTheme = themeGroups[activeThemeCode] || [];
@@ -5926,7 +5933,7 @@ if (typeof window !== 'undefined') {
                       if (att && (att.percentage != null || att.score != null)) {
                         const pct = Number(scaledPct || 0);
                         const pts = (att.score != null && Number(attTq) > 5) ? Math.round(Number(att.score)) : pct;
-                        const color = typeof getGradeColorByScore === 'function' ? getGradeColorByScore(pct, { passThreshold: 40 }) : '#ffffff';
+                        const color = typeof getGradeColorByScore === 'function' ? getGradeColorByScore(pct, { passThreshold: 40 }) : '#cccccc';
                         return `<span style="color:${color}; font-weight:var(--fw-strong); font-size:12px; font-variant-numeric:tabular-nums; cursor:pointer;" onclick="event.stopPropagation(); window.switchClassAttendanceTheme('${tc}');" ondblclick="event.stopPropagation(); if(typeof window.toggleAttendanceManualEditMode==='function') window.toggleAttendanceManualEditMode(true);" title="${escapeHtml(topCode)} (${escapeHtml(topName)}): ${pts} PTS (${pct}%) · Click to open Theme ${tc}, double-click to edit">${pts}</span>`;
                       }
                       const isPeerTaskReached = batchReachedTaskIdsMap.get(row._batchKey)?.has(task.id);
@@ -5985,7 +5992,7 @@ if (typeof window !== 'undefined') {
                         }
                         const pct = Number(rubricVal) <= 5 ? Math.round((Number(rubricVal) / 5) * 100) : Math.round(Number(rubricVal));
                         const pts = Math.round(pct / 4);
-                        const color = typeof getGradeColorByScore === 'function' ? getGradeColorByScore(pct, { passThreshold: 40 }) : '#ffffff';
+                        const color = typeof getGradeColorByScore === 'function' ? getGradeColorByScore(pct, { passThreshold: 40 }) : '#cccccc';
                         return `<span style="color:${color}; font-weight:var(--fw-strong); font-size:12px; font-variant-numeric:tabular-nums; cursor:pointer;" onclick="event.stopPropagation(); if(typeof window.showStudentTopicAttemptsModal==='function') window.showStudentTopicAttemptsModal('${row.id}', '${escapeHtml(row.displayName)}', '${tc}', '${topCode}', 'words', '${task.id}');" ondblclick="event.stopPropagation(); if(typeof window.toggleAttendanceManualEditMode==='function') window.toggleAttendanceManualEditMode(true);" title="${topCode} ${cr.full}: ${pts}/25 (${pct}%) · Click to inspect, double-click to edit">${pts}</span>`;
                       }
                     });
@@ -6021,7 +6028,7 @@ if (typeof window !== 'undefined') {
                       }
                       if (att && (att.percentage != null || att.score != null)) {
                         const scalePct = Number(cleanPct || 0);
-                        const color = typeof getGradeColorByScore === 'function' ? getGradeColorByScore(scalePct, { passThreshold: 40 }) : '#ffffff';
+                        const color = typeof getGradeColorByScore === 'function' ? getGradeColorByScore(scalePct, { passThreshold: 40 }) : '#cccccc';
                         return `<span style="color:${color}; font-weight:var(--fw-strong); font-size:12px; font-variant-numeric:tabular-nums;">${scalePct}</span>`;
                       }
                       if (batchReachedTaskIdsMap.get(row._batchKey)?.has(task.id)) {
@@ -6053,7 +6060,7 @@ if (typeof window !== 'undefined') {
                       const attTq = Number(att.total_questions || rawTaskQ || 100);
                       const scalePct = att.percentage != null ? Math.round(Number(att.percentage)) : Math.round((Number(att.score) / Math.max(1, attTq)) * 100);
                       const grd = typeof calculateGrade === 'function' ? calculateGrade(scalePct, { passThreshold: 40 }) : 'C';
-                      const color = typeof getGradeColorByScore === 'function' ? getGradeColorByScore(scalePct, { passThreshold: 40 }) : '#ffffff';
+                      const color = typeof getGradeColorByScore === 'function' ? getGradeColorByScore(scalePct, { passThreshold: 40 }) : '#cccccc';
                       return `<span style="color:${color}; font-weight:var(--fw-strong); font-size:12px;">${grd}</span>`;
                     }
                   });
@@ -6347,7 +6354,7 @@ if (typeof window !== 'undefined') {
                         if (att) {
                           const pct = origPct;
                           const tPass = Number(task?.minimum_required_score) || 70;
-                          const rateColor = typeof getGradeColorByScore === 'function' ? getGradeColorByScore(pct, { passThreshold: tPass }) : '#ffffff';
+                          const rateColor = typeof getGradeColorByScore === 'function' ? getGradeColorByScore(pct, { passThreshold: tPass }) : '#cccccc';
                           const gradeSym = String(att.grade || (typeof calculateGrade === 'function' ? calculateGrade(pct, { passThreshold: tPass }) : 'C')).trim();
 
                           return `
@@ -6464,7 +6471,7 @@ if (typeof window !== 'undefined') {
                           if (att) {
                             const pct = origPct;
                             const tPass = Number(task?.minimum_required_score) || 70;
-                            const rateColor = typeof getGradeColorByScore === 'function' ? getGradeColorByScore(pct, { passThreshold: tPass }) : '#ffffff';
+                            const rateColor = typeof getGradeColorByScore === 'function' ? getGradeColorByScore(pct, { passThreshold: tPass }) : '#cccccc';
                             const gradeSym = String(att.grade || (typeof calculateGrade === 'function' ? calculateGrade(pct, { passThreshold: tPass }) : 'C')).trim();
 
                             return `
@@ -6603,7 +6610,7 @@ if (typeof window !== 'undefined') {
                       `;
                     }
                     if (wRate != null && wRate >= 0) {
-                      const color = typeof getGradeColorByScore === 'function' ? getGradeColorByScore(wRate) : '#ffffff';
+                      const color = typeof getGradeColorByScore === 'function' ? getGradeColorByScore(wRate) : '#cccccc';
                       return `
                         <span class="asm-score asm-score-test test-score-theme-wrd-rate"
                               style="color:${color}; font-weight:var(--fw-strong); font-size:12px; font-variant-numeric:tabular-nums;"
@@ -6673,7 +6680,7 @@ if (typeof window !== 'undefined') {
                                    oninput="const pEl=this.previousElementSibling;if(pEl){const v=Number(this.value);pEl.value=this.value!==''&&!isNaN(v)?Math.min(100,Math.round((v/${themeWordsTotalQ})*100)):'';}window.onMatrixSectionExamChange('${row.id}', '${wordsExam.id}', 'words', ${themeWordsTotalQ}, this.value, true, ${themePhrasesTotalQ}, '${tc}')"
                                    onkeydown="if(event.key==='Enter'){this.blur();}"
                                    onclick="event.stopPropagation();"
-                                   style="width:100%; height:100%; background:transparent; border:none; outline:none; color:#ffffff; font-weight:var(--fw-strong); font-size:12px; text-align:center; border-radius:0; padding:0 2px;">
+                                   style="width:100%; height:100%; background:transparent; border:none; outline:none; color:#cccccc; font-weight:var(--fw-strong); font-size:12px; text-align:center; border-radius:0; padding:0 2px;">
                           </div>
                         `;
                       }
@@ -6690,13 +6697,13 @@ if (typeof window !== 'undefined') {
                                  oninput="window.onMatrixSectionExamChange('${row.id}', '${wordsExam.id}', 'words', ${themeWordsTotalQ}, this.value, true, ${themePhrasesTotalQ}, '${tc}')"
                                  onkeydown="if(event.key==='Enter'){this.blur();}"
                                  onclick="event.stopPropagation();"
-                                 style="width:100%; height:100%; background:transparent; border:none; outline:none; color:#ffffff; font-weight:var(--fw-strong); font-size:12px; text-align:center; border-radius:0; padding:0 2px;">
+                                 style="width:100%; height:100%; background:transparent; border:none; outline:none; color:#cccccc; font-weight:var(--fw-strong); font-size:12px; text-align:center; border-radius:0; padding:0 2px;">
                         </div>
                       `;
                     }
 
                     if (wPts != null && wPts >= 0) {
-                      const color = typeof getGradeColorByScore === 'function' ? getGradeColorByScore(wRate) : '#ffffff';
+                      const color = typeof getGradeColorByScore === 'function' ? getGradeColorByScore(wRate) : '#cccccc';
                       if (isVocab && !isLevel2Vocab) {
                         const cleanWRate = Math.round(Number(wRate) || 0);
                         return `
@@ -6761,7 +6768,7 @@ if (typeof window !== 'undefined') {
                     }
 
                     if (pRate != null && pRate >= 0) {
-                      const color = typeof getGradeColorByScore === 'function' ? getGradeColorByScore(pRate) : '#ffffff';
+                      const color = typeof getGradeColorByScore === 'function' ? getGradeColorByScore(pRate) : '#cccccc';
                       return `
                         <span class="asm-score asm-score-test test-score-theme-phr-rate"
                               style="color:${color}; font-weight:var(--fw-strong); font-size:12px; font-variant-numeric:tabular-nums;"
@@ -6833,7 +6840,7 @@ if (typeof window !== 'undefined') {
                                    oninput="const pEl=this.previousElementSibling;if(pEl){const v=Number(this.value);pEl.value=this.value!==''&&!isNaN(v)?Math.min(100,Math.round((v/${themePhrasesTotalQ})*100)):'';}window.onMatrixSectionExamChange('${row.id}', '${phrasesExam.id}', 'phrases', ${themePhrasesTotalQ}, this.value, true, ${themeWordsTotalQ}, '${tc}')"
                                    onkeydown="if(event.key==='Enter'){this.blur();}"
                                    onclick="event.stopPropagation();"
-                                   style="width:100%; height:100%; background:transparent; border:none; outline:none; color:#ffffff; font-weight:var(--fw-strong); font-size:12px; text-align:center; border-radius:0; padding:0 2px;">
+                                   style="width:100%; height:100%; background:transparent; border:none; outline:none; color:#cccccc; font-weight:var(--fw-strong); font-size:12px; text-align:center; border-radius:0; padding:0 2px;">
                           </div>
                         `;
                       }
@@ -6850,13 +6857,13 @@ if (typeof window !== 'undefined') {
                                  oninput="window.onMatrixSectionExamChange('${row.id}', '${phrasesExam.id}', 'phrases', ${themePhrasesTotalQ}, this.value, true, ${themeWordsTotalQ}, '${tc}')"
                                  onkeydown="if(event.key==='Enter'){this.blur();}"
                                  onclick="event.stopPropagation();"
-                                 style="width:100%; height:100%; background:transparent; border:none; outline:none; color:#ffffff; font-weight:var(--fw-strong); font-size:12px; text-align:center; border-radius:0; padding:0 2px;">
+                                 style="width:100%; height:100%; background:transparent; border:none; outline:none; color:#cccccc; font-weight:var(--fw-strong); font-size:12px; text-align:center; border-radius:0; padding:0 2px;">
                         </div>
                       `;
                     }
 
                     if (pPts != null && pPts >= 0) {
-                      const color = typeof getGradeColorByScore === 'function' ? getGradeColorByScore(pRate) : '#ffffff';
+                      const color = typeof getGradeColorByScore === 'function' ? getGradeColorByScore(pRate) : '#cccccc';
                       if (isVocab && !isLevel2Vocab) {
                         const cleanPRate = Math.round(Number(pRate) || 0);
                         return `
@@ -6904,7 +6911,7 @@ if (typeof window !== 'undefined') {
                     if (hasExamAttempt && ptsVal != null && ptsVal >= 0) {
                       const cleanTotal = Math.round(Number(ptsVal || 0));
                       const themePct = row[`theme_${tc}_score`] != null && row[`theme_${tc}_score`] >= 0 ? row[`theme_${tc}_score`] : 0;
-                      const color = typeof getGradeColorByScore === 'function' ? getGradeColorByScore(themePct) : '#ffffff';
+                      const color = typeof getGradeColorByScore === 'function' ? getGradeColorByScore(themePct) : '#cccccc';
                       if (isVocab && !isLevel2Vocab) {
                         const cleanThemePct = Math.round(Number(themePct) || 0);
                         return `
@@ -6947,7 +6954,7 @@ if (typeof window !== 'undefined') {
                     const hasExamAttempt = Boolean(row[`theme_${tc}_has_exam_att`] || row[`theme_${tc}_baseline_zero`]);
                     if (hasExamAttempt && scoreVal != null && scoreVal >= 0) {
                       const pctVal = Math.round(Number(scoreVal));
-                      const color = typeof getGradeColorByScore === 'function' ? getGradeColorByScore(pctVal) : '#ffffff';
+                      const color = typeof getGradeColorByScore === 'function' ? getGradeColorByScore(pctVal) : '#cccccc';
                       return `
                         <span class="asm-score asm-score-test test-score-theme-rate"
                               style="color:${color}; font-weight:var(--fw-strong); font-size:12px; font-variant-numeric:tabular-nums;"
@@ -7058,7 +7065,7 @@ if (typeof window !== 'undefined') {
                                oninput="window.onMatrixExamScoreChange('${row.id}', '${examAsm.id}', ${totalQ}, this.value)"
                                onkeydown="if(event.key==='Enter'){this.blur();}"
                                onclick="event.stopPropagation();"
-                               style="width:100%; height:100%; background:transparent; border:none; outline:none; color:#ffffff; font-weight:var(--fw-strong); font-size:12px; text-align:center; border-radius:0; padding:0 2px;">
+                               style="width:100%; height:100%; background:transparent; border:none; outline:none; color:#cccccc; font-weight:var(--fw-strong); font-size:12px; text-align:center; border-radius:0; padding:0 2px;">
                       </div>
                     `;
                   }
@@ -7147,7 +7154,7 @@ if (typeof window !== 'undefined') {
                         ? (Number(rubricVal) <= 5 ? Math.round((Number(rubricVal) / 5) * 100) : Math.round(Number(rubricVal)))
                         : basePct;
                       const pts = Math.round(pct / 4);
-                      const color = typeof getGradeColorByScore === 'function' ? getGradeColorByScore(pct, { passThreshold: 40 }) : '#ffffff';
+                      const color = typeof getGradeColorByScore === 'function' ? getGradeColorByScore(pct, { passThreshold: 40 }) : '#cccccc';
                       return `<span style="color:${color}; font-weight:var(--fw-strong); font-size:12px; font-variant-numeric:tabular-nums;" title="EXAM ${tc} ${cr.full}: ${pts}/25 (${pct}%)">${pts}</span>`;
                     }
                   });
@@ -7198,7 +7205,7 @@ if (typeof window !== 'undefined') {
                                oninput="window.onMatrixExamPtsChange('${row.id}', '${examAsm.id}', ${totalQ}, this.value)"
                                onkeydown="if(event.key==='Enter'){this.blur();}"
                                onclick="event.stopPropagation();"
-                               style="width:100%; height:100%; background:transparent; border:none; outline:none; color:#ffffff; font-weight:var(--fw-strong); font-size:12px; text-align:center; border-radius:0; padding:0 2px;">
+                               style="width:100%; height:100%; background:transparent; border:none; outline:none; color:#cccccc; font-weight:var(--fw-strong); font-size:12px; text-align:center; border-radius:0; padding:0 2px;">
                       </div>
                     `;
                   }
@@ -7562,7 +7569,7 @@ if (typeof window !== 'undefined') {
                   key: 'batch',
                   label: 'BTC',
                   className: 'col-sticky col-sticky-1 col-subhdr-students-data',
-                  headerStyle: 'color: #ffffff !important;',
+                  headerStyle: 'color: #cccccc !important;',
                   sortable: true,
                   align: 'center',
                   width: '45px',
@@ -7573,7 +7580,7 @@ if (typeof window !== 'undefined') {
                   key: 'nis',
                   label: 'NIS',
                   className: 'col-sticky col-sticky-nis col-subhdr-students-data',
-                  headerStyle: 'color: #ffffff !important;',
+                  headerStyle: 'color: #cccccc !important;',
                   sortable: true,
                   align: 'center',
                   width: '72px',
@@ -7587,7 +7594,7 @@ if (typeof window !== 'undefined') {
                   key: 'displayName',
                   label: 'STUDENT NAME',
                   className: 'col-sticky col-sticky-2 col-subhdr-students-data',
-                  headerStyle: 'color: #ffffff !important;',
+                  headerStyle: 'color: #cccccc !important;',
                   sortable: true,
                   width: '180px',
                   minWidth: '140px',
@@ -7614,7 +7621,7 @@ if (typeof window !== 'undefined') {
                     headerTitle: 'Overall Completion Rate % (Exams & Activities Completed)',
                     title: 'Overall Completion Rate %',
                     className: 'col-overall col-overall-prog col-subhdr-theme-overall',
-                    headerStyle: 'color: #ffffff !important;',
+                    headerStyle: 'color: #cccccc !important;',
                     sortable: true,
                     align: 'center',
                     width: '45px',
@@ -7639,7 +7646,7 @@ if (typeof window !== 'undefined') {
                     headerTitle: 'Total Points Earned Across All Tests (Tasks/Drills + Exams)',
                     title: 'Total Points (All Tests)',
                     className: 'col-overall col-overall-pts col-subhdr-theme-overall',
-                    headerStyle: 'color: #ffffff !important;',
+                    headerStyle: 'color: #cccccc !important;',
                     sortable: true,
                     align: 'center',
                     width: '54px',
@@ -7651,7 +7658,7 @@ if (typeof window !== 'undefined') {
                       }
                       const scoreColor = (typeof getGradeColorByScore === 'function' && row.overallTestPct != null)
                         ? getGradeColorByScore(row.overallTestPct, { passThreshold: isStorytellingClass ? 40 : 60 })
-                        : '#ffffff';
+                        : '#cccccc';
                       const displayScore = Math.round(Number(val || 0)).toString();
                       return `
                         <div style="font-weight:var(--fw-strong); font-size:12px; font-variant-numeric:tabular-nums; line-height:1; color:${scoreColor};" title="Total Points (Tasks/Drills + Exams): ${displayScore} pts">
@@ -8322,7 +8329,7 @@ if (typeof window !== 'undefined') {
               <div class="modal-header title-area" style="height:40px !important; min-height:40px !important; max-height:40px !important; padding:0 20px !important; border-bottom:1.5px solid rgba(255,255,255,0.16) !important; display:flex !important; align-items:center !important; justify-content:center !important; text-align:center !important; background:#1e293b !important; box-sizing:border-box !important; flex-shrink:0 !important; margin:0 !important;">
                 <div style="display:inline-flex; align-items:center; gap:10px;">
                   <span style="display:inline-block; width:10px; height:10px; border-radius:50%; background:${themeColor}; box-shadow:0 0 10px ${themeColor}; flex-shrink:0;"></span>
-                  <h3 class="modal-title" style="margin:0 !important; font-family:var(--fm-font-display,'Inter',sans-serif) !important; font-size:16px !important; font-weight:var(--fw-strong) !important; color:#ffffff !important; line-height:1 !important; letter-spacing:0.04em !important; text-transform:uppercase !important;">
+                  <h3 class="modal-title" style="margin:0 !important; font-family:var(--fm-font-display,'Inter',sans-serif) !important; font-size:16px !important; font-weight:var(--fw-strong) !important; color:#cccccc !important; line-height:1 !important; letter-spacing:0.04em !important; text-transform:uppercase !important;">
                     THEME ${escapeHtml(tc)} · TOPIC ${escapeHtml(topicCode)} ${escapeHtml(compLabel).toUpperCase()} — ATTEMPT DETAILS
                   </h3>
                 </div>
@@ -8334,7 +8341,7 @@ if (typeof window !== 'undefined') {
                 <div style="background:#131c2e; border:1px solid rgba(255,255,255,0.08); border-radius:8px; padding:20px 20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:20px;">
                   <div style="display:flex; flex-direction:column; gap:4px; min-width:200px;">
                     <div style="font-size:12px; font-weight:var(--fw-strong); color:#64748b; text-transform:uppercase; letter-spacing:0.05em;">Student</div>
-                    <div style="font-family:var(--fm-font-display,'Inter',sans-serif); font-size:16px; font-weight:var(--fw-strong); color:#ffffff;">
+                    <div style="font-family:var(--fm-font-display,'Inter',sans-serif); font-size:16px; font-weight:var(--fw-strong); color:#cccccc;">
                       ${escapeHtml(studentName)}
                     </div>
                     <div style="font-size:12px; color:var(--admin-text-muted, #94a3b8); font-weight:var(--fw-body);">
@@ -8355,7 +8362,7 @@ if (typeof window !== 'undefined') {
                     <!-- Best Rate -->
                     <div style="display:flex; flex-direction:column; align-items:center; justify-content:center; padding:0 20px; border-right:1px solid rgba(255,255,255,0.08);">
                       <span style="font-size:12px; font-weight:var(--fw-strong); color:var(--admin-text-muted, #94a3b8); text-transform:uppercase;">Best Rate</span>
-                      <span style="font-family:var(--fm-font-display,'Inter',sans-serif); font-size:16px; font-weight:var(--fw-strong); color:${bestAttempt ? (typeof getGradeColorByScore === 'function' ? getGradeColorByScore(bestAttempt.pct) : '#ffffff') : '#94a3b8'}; font-variant-numeric:tabular-nums;">
+                      <span style="font-family:var(--fm-font-display,'Inter',sans-serif); font-size:16px; font-weight:var(--fw-strong); color:${bestAttempt ? (typeof getGradeColorByScore === 'function' ? getGradeColorByScore(bestAttempt.pct) : '#cccccc') : '#94a3b8'}; font-variant-numeric:tabular-nums;">
                         ${bestAttempt ? `${Math.round(bestAttempt.pct)}%` : '—'}
                       </span>
                     </div>
@@ -8395,7 +8402,7 @@ if (typeof window !== 'undefined') {
                         const roundedPts = Math.round(rawScore);
                         const gradeSym = String(att.grade || (typeof calculateGrade === 'function' ? calculateGrade(pctVal) : 'C')).trim();
                         const gradeBg = typeof getGradeColor === 'function' ? getGradeColor(gradeSym) : (TOPSCORE_COLORS[gradeSym] || '#94a3b8');
-                        const rateColor = typeof getGradeColorByScore === 'function' ? getGradeColorByScore(pctVal) : '#ffffff';
+                        const rateColor = typeof getGradeColorByScore === 'function' ? getGradeColorByScore(pctVal) : '#cccccc';
                         const isBest = bestAttempt && att.id === bestAttempt.id;
                         const dateFormatted = formatAttemptDate(att.submitted_at || att.created_at);
                         const isStorytellingModal = /STT/i.test(taskCode) || String(currentTask?.payload?.module || currentTask?.answer_type || '').toLowerCase() === 'monologue' || totalQ === 5;
@@ -8403,14 +8410,14 @@ if (typeof window !== 'undefined') {
 
                         return `
                           <tr class="${isBest ? 'is-best-attempt' : ''}">
-                            <td style="font-weight:var(--fw-strong); color:#ffffff;">
+                            <td style="font-weight:var(--fw-strong); color:#cccccc;">
                               #${idx + 1}
                               ${isBest ? '<span style="font-size:12px; font-weight:var(--fw-strong); color:var(--grade-a); margin-left:4px;">★ BEST</span>' : ''}
                             </td>
                             <td style="text-align:left; padding-left:20px; color:var(--admin-text-main, #cbd5e1); font-size:12px;">
                               ${escapeHtml(dateFormatted)}
                             </td>
-                            <td style="font-weight:var(--fw-strong); color:#ffffff;">
+                            <td style="font-weight:var(--fw-strong); color:#cccccc;">
                               ${rawScore} / ${totalQ}
                             </td>
                             <td style="font-weight:var(--fw-strong); color:${rateColor};">

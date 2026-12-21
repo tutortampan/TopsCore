@@ -121,7 +121,8 @@ export function getStudentSession(forcedInst = null) {
         try { sessionStorage.setItem(scopedKey, scopedRaw); } catch (_) {}
       }
       const parsed = scopedRaw ? JSON.parse(scopedRaw) : null;
-      if (parsed && !parsed.student_id) return null;
+      if (!parsed || !parsed.student_id) return null;
+      if (String(parsed.institution_name || '').trim().toUpperCase() !== inst) return null;
       return parsed;
     }
 

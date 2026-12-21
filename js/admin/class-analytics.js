@@ -299,7 +299,7 @@ export async function renderClassVocabularyAnalytics(container, context = {}) {
       const totalMissedAcrossThemes = themesData.reduce((acc, t) => acc + (themeAnalyticsData[t.code]?.length || 0), 0);
       const leftHtml = `
         <div style="display:inline-flex; align-items:center; gap:8px; font-size:12px; color:var(--admin-text-muted, #94a3b8); font-weight:var(--fw-strong);">
-          <span>Class: <strong style="color:#ffffff;">${escapeHtml(className || 'Class Hub')}</strong></span>
+          <span>Class: <strong style="color:#cccccc;">${escapeHtml(className || 'Class Hub')}</strong></span>
           <span>&bull;</span>
           <span>Themes: <strong style="color:var(--quad-c, #95ff00);">${themesData.length} Themes</strong></span>
         </div>
@@ -542,7 +542,7 @@ function openVocabErrorDetailModal(item) {
       #vocab-error-details-modal .title-area h2 {
         margin: 0; font-family: var(--fm-font-display, 'Inter', sans-serif);
         font-size: 16px; font-weight:var(--fw-strong); text-transform: uppercase;
-        letter-spacing: 0.05em; color: #ffffff; text-align: left; width: 100%;
+        letter-spacing: 0.05em; color: #cccccc; text-align: left; width: 100%;
         display: flex; align-items: center; justify-content: space-between; gap: 8px;
       }
       #vocab-error-details-modal .modal-body {
@@ -564,7 +564,7 @@ function openVocabErrorDetailModal(item) {
         color: var(--admin-text-muted, #94a3b8); cursor: pointer; transition: all 0.15s ease; box-sizing: border-box;
       }
       #vocab-error-details-modal .btn-cta-close:hover {
-        background: rgba(255,255,255,0.12) !important; color: #ffffff !important;
+        background: rgba(255,255,255,0.12) !important; color: #cccccc !important;
         border-color: rgba(255,255,255,0.3) !important;
       }
     </style>
@@ -594,7 +594,7 @@ function openVocabErrorDetailModal(item) {
           <div style="border:1px solid rgba(255,255,255,0.12); border-radius:6px; overflow:hidden;">
             <table class="admin-standard-table" style="width:100%; border-collapse:collapse; font-size:12px; text-align:left;">
               <thead>
-                <tr style="height:30px; background:var(--admin-bg-card, #0f172a); color:#ffffff; border-bottom:1px solid rgba(255,255,255,0.12); text-transform:uppercase;">
+                <tr style="height:30px; background:var(--admin-bg-card, #0f172a); color:#cccccc; border-bottom:1px solid rgba(255,255,255,0.12); text-transform:uppercase;">
                   <th style="padding:0 10px; font-weight:var(--fw-strong); text-align:center;">STUDENT NAME</th>
                   <th style="padding:0 10px; font-weight:var(--fw-strong); text-align:center;">STUDENT ANSWER</th>
                   <th style="padding:0 10px; font-weight:var(--fw-strong); text-align:center;">PTS</th>
@@ -604,7 +604,7 @@ function openVocabErrorDetailModal(item) {
               <tbody>
                 ${mistakes.map(m => `
                   <tr style="height:40px; border-bottom:1px solid rgba(255,255,255,0.06); background:rgba(255,255,255,0.01);">
-                    <td style="padding:0 10px; font-weight:var(--fw-strong); color:#ffffff;">${escapeHtml(m.studentName)}</td>
+                    <td style="padding:0 10px; font-weight:var(--fw-strong); color:#cccccc;">${escapeHtml(m.studentName)}</td>
                     <td style="padding:0 10px; font-family: 'Inter', sans-serif; color:var(--grade-e); font-weight:var(--fw-strong);">"${escapeHtml(m.studentAnswer)}"</td>
                     <td style="padding:0 10px; text-align:center;">
                       <span style="color:${m.score > 0 ? 'var(--grade-c)' : 'var(--grade-e)'}; font-size:12px; font-weight:var(--fw-strong); font-variant-numeric:tabular-nums;">

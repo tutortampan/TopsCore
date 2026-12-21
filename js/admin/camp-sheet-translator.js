@@ -711,7 +711,7 @@ export async function openCampSheetTranslatorModal({ students, batchId, batchNam
         font-weight:var(--fw-strong);
         text-transform: uppercase;
         letter-spacing: 0.04em;
-        color: #ffffff;
+        color: #cccccc;
         line-height: 1.2;
       }
       #camp-sheet-translator-modal .cst-body {
@@ -787,13 +787,13 @@ export async function openCampSheetTranslatorModal({ students, batchId, batchNam
       #camp-sheet-translator-modal .cst-panel-btn-violet-ghost:hover {
         background: #7c3aed;
         border-color: #7c3aed;
-        color: #ffffff;
+        color: #cccccc;
         box-shadow: 0 4px 12px rgba(0,0,0,0.4);
       }
       #camp-sheet-translator-modal .cst-panel-btn-violet-solid {
         background: #7c3aed;
         border: 1.5px solid #7c3aed;
-        color: #ffffff;
+        color: #cccccc;
       }
       #camp-sheet-translator-modal .cst-panel-btn-violet-solid:hover {
         background: #6d28d9;
@@ -808,7 +808,7 @@ export async function openCampSheetTranslatorModal({ students, batchId, batchNam
       #camp-sheet-translator-modal .cst-panel-btn-cyan:hover {
         background: #0369a1;
         border-color: #0369a1;
-        color: #ffffff;
+        color: #cccccc;
         box-shadow: 0 4px 12px rgba(0,0,0,0.4);
       }
       #camp-sheet-translator-modal .cst-panel-btn-neutral {
@@ -863,7 +863,7 @@ export async function openCampSheetTranslatorModal({ students, batchId, batchNam
       }
       #camp-sheet-translator-modal .cst-cta-close:hover {
         background: var(--admin-border-active, #475569);
-        color: #ffffff;
+        color: #cccccc;
         box-shadow: 0 4px 12px rgba(0,0,0,0.4);
       }
       #camp-sheet-translator-modal .cst-cta-apply {
@@ -876,7 +876,7 @@ export async function openCampSheetTranslatorModal({ students, batchId, batchNam
         box-shadow: 0 4px 12px rgba(0,0,0,0.4);
       }
       body.admin-body[data-theme="light"] #camp-sheet-translator-modal .cst-cta-apply:not(:disabled):hover {
-        color: #ffffff;
+        color: #cccccc;
       }
       #camp-sheet-translator-modal .cst-cta-apply:disabled {
         opacity: 0.45;
@@ -893,7 +893,7 @@ export async function openCampSheetTranslatorModal({ students, batchId, batchNam
     </style>
     <div class="cst-box">
       <div class="cst-title-area">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#cccccc" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;">
           <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
           <polyline points="14 2 14 8 20 8"></polyline>
           <line x1="8" y1="13" x2="16" y2="13"></line>

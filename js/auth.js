@@ -7,14 +7,16 @@ import { fetchInstitutions, fetchPrograms, fetchBatches, fetchStudentsByProgram,
     import { getSupabase } from './supabase.js?v=20261106_v160';
     import { formatProvinceName, formatCityDistrict, formatDistrictName, formatVillageName } from './indonesia-regions.js?v=20261117_v547';
     import { setStudentSession, getStudentSession } from './session.js?v=20261106_v160';
-    import { showToast, showLoading, hideLoading, escHtml, applyInstitutionTheme, toggleInstitutionTheme } from './app.js?v=20261106_v160';
+    import { showToast, showLoading, hideLoading, escHtml, applyInstitutionTheme, toggleInstitutionTheme, getUrlThemeOverride } from './app.js?v=20261106_v160';
 
     // ── Redirect if already logged in (scoped by forced institution when present) ──
     const _forcedInst = (typeof window !== 'undefined' && (window.__FORCED_INSTITUTION === 'CEC' || window.__FORCED_INSTITUTION === 'TOP'))
       ? window.__FORCED_INSTITUTION
       : null;
     if (getStudentSession(_forcedInst)) {
-      window.location.href = _forcedInst ? `lobby.html?inst=${_forcedInst}` : 'lobby.html';
+      const _urlTheme = getUrlThemeOverride();
+      const _baseLobby = _forcedInst ? `lobby.html?inst=${_forcedInst}` : 'lobby.html';
+      window.location.href = _urlTheme ? `${_baseLobby}${_baseLobby.includes('?') ? '&' : '?'}theme=${_urlTheme}` : _baseLobby;
     }
 
     // ── State ──
@@ -141,34 +143,38 @@ import { fetchInstitutions, fetchPrograms, fetchBatches, fetchStudentsByProgram,
         if (selLabel) {
           if (id === 'sec-student' && document.querySelector('.login-page.gate-fixed-layout')) {
             const formattedInitName = toPersonTitleCase(label);
+            const progMeta = [state.programName, state.batchName].filter(Boolean).join(' ');
             const fallbackSvg = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'><rect width='40' height='40' rx='20' fill='%231e293b'/><circle cx='20' cy='15' r='7' fill='%2364748b'/><path d='M8 34c2-6 7-9 12-9s10 3 12 9' fill='%2364748b'/></svg>";
             selLabel.innerHTML = `
-              <div class="gate-student-card">
-                <div class="gate-student-top">
-                  <div class="gate-student-meta-name">${escHtml(formattedInitName)}</div>
+              <div class="gate-student-card person-bento-card">
+                <div class="person-bento-head">
+                  <div class="gate-student-meta-name person-bento-name">${escHtml(formattedInitName)}</div>
+                  <div class="person-bento-meta">${escHtml(progMeta || 'Student')}</div>
                 </div>
-                <div class="gate-student-body">
-                  <div class="gate-student-avatar-wrap">
-                    <div class="gate-student-avatar-box">
-                      <img id="gate-selected-student-avatar" class="gate-student-avatar" src="${fallbackSvg}" alt="${escHtml(label)}" />
-                    </div>
+                <div class="person-bento-body">
+                  <div class="gate-student-avatar-wrap person-bento-avatar">
+                    <img id="gate-selected-student-avatar" src="${fallbackSvg}" alt="${escHtml(label)}" />
                   </div>
-                  <div class="gate-student-bio">
-                    <div class="gate-bio-row"><span class="gate-bio-lbl">DoB:</span><span class="gate-bio-val" id="gate-bio-dob">—</span></div>
-                    <div class="gate-bio-row"><span class="gate-bio-lbl">Age:</span><span class="gate-bio-val" id="gate-bio-age">—</span></div>
-                    <div class="gate-bio-row"><span class="gate-bio-lbl">Rel:</span><span class="gate-bio-val" id="gate-bio-rel">—</span></div>
-                    <div class="gate-bio-row"><span class="gate-bio-lbl">Adr:</span><span class="gate-bio-val gate-bio-adr-val" id="gate-bio-adr">—</span></div>
+                  <div class="gate-student-bio person-bento-grid">
+                    <div class="person-bento-cell"><span class="person-bento-lbl">Date of Birth</span><span class="person-bento-val" id="gate-bio-dob">—</span></div>
+                    <div class="person-bento-cell"><span class="person-bento-lbl">Age</span><span class="person-bento-val" id="gate-bio-age">—</span></div>
+                    <div class="person-bento-cell"><span class="person-bento-lbl">Religion</span><span class="person-bento-val" id="gate-bio-rel">—</span></div>
+                    <div class="person-bento-cell person-bento-cell--full"><span class="person-bento-lbl">Address</span><span class="person-bento-val" id="gate-bio-adr">—</span></div>
                   </div>
                 </div>
               </div>
             `;
             const syncGateAvatarBox = () => {
               requestAnimationFrame(() => {
-                const bio = document.querySelector('.gate-student-bio');
-                const box = document.querySelector('.gate-student-avatar-box');
+                const bio = document.querySelector('#sec-student .person-bento-grid');
+                const box = document.querySelector('#sec-student .person-bento-avatar');
                 if (!bio || !box) return;
                 const h = Math.round(bio.getBoundingClientRect().height);
-                if (h > 0) box.style.width = `${Math.round(h * 0.75)}px`;
+                if (h > 0) {
+                  const w = `${Math.round(h * 0.75)}px`;
+                  box.style.setProperty('width', w, 'important');
+                  box.style.setProperty('min-width', w, 'important');
+                }
               });
             };
             syncGateAvatarBox();
@@ -201,7 +207,7 @@ import { fetchInstitutions, fetchPrograms, fetchBatches, fetchStudentsByProgram,
                           let age = now.getFullYear() - d.getFullYear();
                           const m = now.getMonth() - d.getMonth();
                           if (m < 0 || (m === 0 && now.getDate() < d.getDate())) age--;
-                          ageEl.textContent = `${Math.max(0, age)} Years Old`;
+                          ageEl.textContent = `${Math.max(0, age)} Yrs`;
                         }
                       } else if (dobEl) {
                         dobEl.textContent = String(data.birth_date);
@@ -212,16 +218,13 @@ import { fetchInstitutions, fetchPrograms, fetchBatches, fetchStudentsByProgram,
                       const fVill = data.village ? formatVillageName(data.village) : '';
                       const fDist = data.district ? formatDistrictName(data.district) : '';
                       const fCity = data.city ? formatCityDistrict(data.city) : '';
-                      const fProv = data.province ? formatProvinceName(data.province) : '';
+                      const rawProv = data.province ? formatProvinceName(data.province) : '';
+                      const fProv = String(rawProv || '').replace(/\b(?:NTB|Nusa\s+Tenggara\s+Barat|West\s+Nusa\s+Tenggara\s+Barat)\b/gi, 'West Nusa Tenggara').trim();
                       const postal = data.postal_code ? String(data.postal_code).trim() : '';
-                      const line1 = [fVill, fDist, fCity].filter(Boolean).join(', ');
-                      const line2 = [fProv, postal].filter(Boolean).join(' ');
-                      if (line1 && line2) {
-                        adrEl.innerHTML = `${escHtml(line1)}<br>${escHtml(line2)}`;
-                      } else {
-                        adrEl.textContent = line1 || line2 || '—';
-                      }
+                      const fullAdr = [fVill, fDist, fCity, fProv].map(x => (x || '').trim()).filter(x => x && x !== '—').join(', ');
+                      adrEl.textContent = [fullAdr, postal].filter(Boolean).join(' ') || '—';
                     }
+                    syncGateAvatarBox();
                     syncGateAvatarBox();
                   }).catch(() => {});
               }).catch(() => {});
@@ -428,7 +431,8 @@ import { fetchInstitutions, fetchPrograms, fetchBatches, fetchStudentsByProgram,
         renderOptions('list-student', 'search-student', students, (s) => {
           state.studentId = s.id; state.studentName = s.name;
           collapseSection('sec-student', s.name, 'step-num-4');
-          document.getElementById('pin-welcome-text').textContent = 'Enter your 4-digit PIN.';
+          const pinWelcomeEl = document.getElementById('pin-welcome-text');
+      if (pinWelcomeEl) pinWelcomeEl.textContent = 'Enter your 4-digit PIN.';
           unlockSection('sec-pin');
           const pin0 = document.getElementById('pin-0');
           if (pin0) {
@@ -475,9 +479,11 @@ import { fetchInstitutions, fetchPrograms, fetchBatches, fetchStudentsByProgram,
       const pinRow = document.querySelector('.pin-row');
       if (pinRow) pinRow.classList.remove('shake');
       const pins = [0,1,2,3].map(i => document.getElementById(`pin-${i}`));
-      pins.forEach(p => { p.value = ''; p.classList.remove('filled', 'pin-error'); });
-      document.getElementById('login-btn').disabled = true;
-      document.getElementById('login-btn-text').textContent = 'Sign In';
+      pins.forEach(p => { if (p) { p.value = ''; p.classList.remove('filled', 'pin-error'); } });
+      const btn = document.getElementById('login-btn');
+      if (btn) btn.disabled = true;
+      const btnTxt = document.getElementById('login-btn-text');
+      if (btnTxt) btnTxt.textContent = 'Sign In';
     }
 
     // ── Change buttons ──
@@ -559,8 +565,8 @@ import { fetchInstitutions, fetchPrograms, fetchBatches, fetchStudentsByProgram,
         } else if (e.key === 'ArrowRight' && idx < 3) {
           e.preventDefault();
           pinInputs[idx + 1].focus();
-        } else if (e.key === 'Enter' && !loginBtn.disabled) {
-          loginBtn.click();
+        } else if (e.key === 'Enter' && pinInputs.every(p => p.value.length === 1)) {
+          submitPinLogin();
         }
       });
       inp.addEventListener('paste', (e) => {
@@ -578,8 +584,13 @@ import { fetchInstitutions, fetchPrograms, fetchBatches, fetchStudentsByProgram,
       });
     });
 
+    let _isLoggingIn = false;
     function checkPinComplete() {
-      loginBtn.disabled = !pinInputs.every(p => p.value.length === 1);
+      const isComplete = pinInputs.every(p => p.value.length === 1);
+      if (loginBtn) loginBtn.disabled = !isComplete;
+      if (isComplete && !_isLoggingIn) {
+        submitPinLogin();
+      }
     }
 
     function pushPinDigit(digit) {
@@ -630,17 +641,20 @@ import { fetchInstitutions, fetchPrograms, fetchBatches, fetchStudentsByProgram,
       } else if (e.key === 'Backspace') {
         e.preventDefault();
         popPinDigit();
-      } else if (e.key === 'Enter' && !loginBtn.disabled) {
-        loginBtn.click();
+      } else if (e.key === 'Enter' && pinInputs.every(p => p.value.length === 1)) {
+        submitPinLogin();
       }
     });
 
-    loginBtn.addEventListener('click', async () => {
+    async function submitPinLogin() {
+      if (_isLoggingIn) return;
       const pin = pinInputs.map(p => p.value).join('');
       if (pin.length !== 4) return;
 
-      loginBtn.disabled = true;
-      document.getElementById('login-btn-text').textContent = 'Signing in...';
+      _isLoggingIn = true;
+      if (loginBtn) loginBtn.disabled = true;
+      const btnTxt = document.getElementById('login-btn-text');
+      if (btnTxt) btnTxt.textContent = 'Signing in...';
       showLoading('Verifying credentials...');
 
       try {
@@ -675,7 +689,9 @@ import { fetchInstitutions, fetchPrograms, fetchBatches, fetchStudentsByProgram,
         saveLogin();
         hideLoading();
         const _targetInst = String(state.institutionName || LOCKED_INSTITUTION || '').trim().toUpperCase();
-        window.location.href = (_targetInst === 'CEC' || _targetInst === 'TOP') ? `lobby.html?inst=${_targetInst}` : 'lobby.html';
+        const _urlTheme = getUrlThemeOverride();
+        const _baseLobby = (_targetInst === 'CEC' || _targetInst === 'TOP') ? `lobby.html?inst=${_targetInst}` : 'lobby.html';
+        window.location.href = _urlTheme ? `${_baseLobby}${_baseLobby.includes('?') ? '&' : '?'}theme=${_urlTheme}` : _baseLobby;
       } catch (e) {
         console.error('[AUTH] Login FAILED with error:', e);
         hideLoading();
@@ -684,17 +700,22 @@ import { fetchInstitutions, fetchPrograms, fetchBatches, fetchStudentsByProgram,
         if (pinRow) pinRow.classList.add('shake');
         pinInputs.forEach(p => p.classList.add('pin-error'));
         setTimeout(() => {
+          _isLoggingIn = false;
           if (pinRow) pinRow.classList.remove('shake');
           pinInputs.forEach(p => {
             p.value = '';
             p.classList.remove('filled', 'pin-error');
           });
-          pinInputs[0].focus();
-          loginBtn.disabled = true;
-          document.getElementById('login-btn-text').textContent = 'Sign In';
+          pinInputs[0]?.focus();
+          if (loginBtn) loginBtn.disabled = true;
+          if (btnTxt) btnTxt.textContent = 'Sign In';
         }, 450);
       }
-    });
+    }
+
+    if (loginBtn) {
+      loginBtn.addEventListener('click', submitPinLogin);
+    }
 
     // --- Restore saved login (Remember Me, strictly scoped per institution) ---
     async function restoreSavedLogin() {
@@ -730,7 +751,8 @@ import { fetchInstitutions, fetchPrograms, fetchBatches, fetchStudentsByProgram,
       if (!state.studentId) { unlockSection('sec-student'); return; }
 
       collapseSection('sec-student', saved.studentName || state.studentName, 'step-num-4');
-      document.getElementById('pin-welcome-text').textContent = 'Enter your 4-digit PIN.';
+      const pinWelcomeEl = document.getElementById('pin-welcome-text');
+      if (pinWelcomeEl) pinWelcomeEl.textContent = 'Enter your 4-digit PIN.';
       unlockSection('sec-pin');
       setTimeout(() => document.getElementById('pin-0').focus(), 300);
     }

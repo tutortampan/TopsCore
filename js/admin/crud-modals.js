@@ -1364,12 +1364,12 @@ async function loadDuplicateStudents(scope = 'all') {
             <div style="font-size: 14px; font-weight:var(--fw-strong); color: var(--admin-text-main, #f8fafc); display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: nowrap;">
               <div style="display: flex; align-items: center; gap: 6px; white-space: nowrap;">
                 <span>Duplicate Group ${gIdx + 1} &mdash; Name:</span>
-                <span style="color: #ffffff; font-weight:var(--fw-strong);">&ldquo;${escapeHtml(group.name)}&rdquo;</span>
+                <span style="color: #cccccc; font-weight:var(--fw-strong);">&ldquo;${escapeHtml(group.name)}&rdquo;</span>
                 ${typeTagHtml}
               </div>
               <div style="display: flex; align-items: center; gap: 6px; background: var(--admin-bg-card, #0f172a); border: 1px solid rgba(255, 255, 255, 0.18); border-radius: 6px; padding: 4px 10px; font-size: 12px; white-space: nowrap;">
                 <span style="color: var(--admin-text-muted, #94a3b8); font-weight:var(--fw-strong); text-transform: uppercase; font-size: 12px; letter-spacing: 0.04em;">RESULT:</span>
-                <strong style="color: #ffffff; font-size: 12px;">${escapeHtml(group.name)}</strong>
+                <strong style="color: #cccccc; font-size: 12px;">${escapeHtml(group.name)}</strong>
                 ${resultSuffixHtml}
                 <span style="color: rgba(255,255,255,0.25);">&bull;</span>
                 <span style="color: var(--primary-tactical, #38bdf8); font-weight:var(--fw-strong);">${escapeHtml(activeBatchDisplay)}</span>
@@ -1432,7 +1432,7 @@ async function loadDuplicateStudents(scope = 'all') {
                       ${isPrimary ? `
                         <div>
                           <div style="display: flex; align-items: center; gap: 4px;">
-                            <span style="color: #ffffff; font-weight:var(--fw-strong); font-size: 12px;">${escapeHtml(group.name)}</span>
+                            <span style="color: #cccccc; font-weight:var(--fw-strong); font-size: 12px;">${escapeHtml(group.name)}</span>
                             ${resultSuffixHtml}
                             <span style="color: var(--grade-a, #00c000); font-size: 12px; font-weight:var(--fw-strong); text-transform: uppercase; margin-left: 4px;">[KEPT ACTIVE]</span>
                           </div>

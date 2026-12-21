@@ -450,14 +450,14 @@ Average of all Tests that are available/takeable under current rules and complet
 ## 2.10 Grade & Dynamic 5-Color Pass-Anchored SSOT
 Centralized authoritative grading across both **CEC** and **TOP** (`resolveDynamicTier(score, passMin, maxScore)` in `js/grading.js`; static legacy CEC/TOP percentage tables are superseded and obsolete):
 
-| Symbol | Predicate (Label) | Dynamic Range Formula (Relative to `passMin` & `maxScore`) | Default `%` Range (`passMin = 60`) | Main Color | Hex Code |
+| Symbol | Predicate (Label) | Dynamic Range Formula (Relative to `passMin` & `maxScore`) | Default `%` Range (`passMin = 60`) | TOP Dark / Light (Fruit Palette) | CEC Dark / Light (Fruit Palette) |
 |:---:|:---:|:---:|:---:|:---:|:---:|
-| ★ | Excellent (Student View / Result: Perfect) | `score >= maxScore` (`100%`) | `100%` | Pure Green (Result ★ Gimmick: Purple) | `#00c000ff` (Gimmick: `#a855f7`) |
-| A | Excellent | Top 1/3 above pass (`[passMin + 2/3 span, maxScore)`) | `87% – 99%` | Pure Green | `#00c000ff` (`#00c000`) |
-| B | Very Good | Middle 1/3 above pass (`[passMin + 1/3 span, +2/3 span)`) | `74% – 86%` | Electric Lime | `#95ff00ff` (`#95ff00`) |
-| C | **Good (Passing Standard)** | First 1/3 from pass line (`[passMin, passMin + 1/3 span)`) | **`60% – 73%`** | Pure Yellow | `#FFFF00` |
-| D | Enough *(Below Pass)* | Upper 1/2 below pass (`[passMin / 2, passMin)`) | `30% – 59%` | Dark Orange | `#FF8C00` |
-| E | Less *(Below Pass)* | Lower 1/2 below pass (`[0, passMin / 2)`) | `0% – 29%` | Pure Red | `#FF0000` |
+| ★ | Excellent (Student View / Result: Perfect) | `score >= maxScore` (`100%`) | `100%` | `#22C55E` / `#2E6F24` (Kiwi) *(Result: `#A855F7`)* | `#38BDF8` / `#0369A1` (Blue Java) *(Result: `#A855F7`)* |
+| A | Excellent | Top 1/3 above pass (`[passMin + 2/3 span, maxScore)`) | `87% – 99%` | `#22C55E` / `#2E6F24` (Kiwi) | `#38BDF8` / `#0369A1` (Blue Java) |
+| B | Very Good | Middle 1/3 above pass (`[passMin + 1/3 span, +2/3 span)`) | `74% – 86%` | `#6CE615` / `#65A30D` (Pear) | `#2DD4BF` / `#0E7490` (Juniper Berry) |
+| C | **Good (Passing Standard)** | First 1/3 from pass line (`[passMin, passMin + 1/3 span)`) | **`60% – 73%`** | `#FACC15` / `#B58900` (Durian) | `#FACC15` / `#B58900` (Durian) |
+| D | Enough *(Below Pass)* | Upper 1/2 below pass (`[passMin / 2, passMin)`) | `30% – 59%` | `#F47C2D` / `#EA580C` (Papaya) | `#F47C2D` / `#EA580C` (Papaya) |
+| E | Less *(Below Pass)* | Lower 1/2 below pass (`[0, passMin / 2)`) | `0% – 29%` | `#EF4444` / `#B91C2E` (Pomegranate) | `#EF4444` / `#B91C2E` (Pomegranate) |
 
 - **Diagnostic Pre-Test (`passMin = null`)**: Displays neutral text (`var(--admin-text-main)`) so diagnostic baselines are never flagged as failing.
 - **Test-Specific `passMin`**: Raw-point tests (`3/5`, `8/15`, `10/25`, `60/90`, `200/300`) and CBT tests with custom `minimum_required_score` (e.g., `70%` on Vocabulary Tasks) pass their own `(passMin, maxScore)` to `resolveDynamicTier` / `getGradeColorByScore`, guaranteeing that `passMin` always lands on **Yellow (`C` — `GOOD`)**.
@@ -642,7 +642,7 @@ All table columns, labels, titles, and metrics must display 100% in full without
 - Authoritative spec: [`.agents/rules/ui-invariants.md` §4.9 & §4.13](file:///.agents/rules/ui-invariants.md#49-zero-table-capsule--zero-table-glow-invariant-ssot).
 
 ## 2.32 Standardized 50px Bottom Banner Invariant (`#bottom-ad-banner` / `.topscore-locked-banner`)
-- Tinggi terkunci **`50px`**, teks `"TopsCore by Mr. Top"` terpusat (`12px`, `Inter 700`, `#38bdf8` / `#f8fafc`, zero glow), berjarak 10px dari tombol aksi di atasnya.
+- Tinggi terkunci **`50px`** (Admin) / **`40px`** (Student/Tutor), latar belakang **Super-Dark Solid `#000000`** dengan teks/logo `topscore` **`#EEEEEE`** terpusat secara permanen di kedua institusi (**TOP** & **CEC**) dan kedua mode (**Light** & **Dark**).
 - Authoritative spec: [`.agents/rules/ui-invariants.md` §1.8](file:///.agents/rules/ui-invariants.md#18-standardized-50px-bottom-banner-invariant-bottom-ad-banner--topscore-locked-banner-ssot).
 
 ## 2.33 Single-Font Architecture (SSOT: Inter For Everything)

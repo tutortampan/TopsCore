@@ -636,7 +636,7 @@ export async function renderAcademicGradebook({ container, currentClass, student
                 </th>
               `;
             }).join('')}
-            <th colspan="${schema.hideCompositeScoreGrade ? 1 : 2}" class="super-hdr" style="height:30px; padding:0 8px; font-size:12px; font-weight:var(--fw-strong); text-transform:uppercase; letter-spacing:0.4px; color:#ffffff; text-align:center; background:var(--admin-header-bg, #0b1120);">
+            <th colspan="${schema.hideCompositeScoreGrade ? 1 : 2}" class="super-hdr" style="height:30px; padding:0 8px; font-size:12px; font-weight:var(--fw-strong); text-transform:uppercase; letter-spacing:0.4px; color:#cccccc; text-align:center; background:var(--admin-header-bg, #0b1120);">
               CLASS COMPOSITE
             </th>
           </tr>
@@ -657,9 +657,9 @@ export async function renderAcademicGradebook({ container, currentClass, student
             }).join('')}
 
             ${schema.hideCompositeScoreGrade ? '' : `
-            <th rowspan="2" class="datagrid-rowspan-2-header" style="width:78px; min-width:74px; text-align:center; padding:0 6px; font-size:12px; font-weight:var(--fw-strong); color:#ffffff; background:var(--admin-header-bg, #0f172a); white-space:nowrap;">SCR</th>
+            <th rowspan="2" class="datagrid-rowspan-2-header" style="width:78px; min-width:74px; text-align:center; padding:0 6px; font-size:12px; font-weight:var(--fw-strong); color:#cccccc; background:var(--admin-header-bg, #0f172a); white-space:nowrap;">SCR</th>
             `}
-            <th rowspan="2" class="datagrid-rowspan-2-header" style="width:76px; min-width:72px; text-align:center; padding:0 4px; font-size:12px; font-weight:var(--fw-strong); color:#ffffff; background:var(--admin-header-bg, #0f172a); white-space:nowrap;">STATUS</th>
+            <th rowspan="2" class="datagrid-rowspan-2-header" style="width:76px; min-width:72px; text-align:center; padding:0 4px; font-size:12px; font-weight:var(--fw-strong); color:#cccccc; background:var(--admin-header-bg, #0f172a); white-space:nowrap;">STATUS</th>
           </tr>
 
           <!-- TIER 3: PTS | MIN | MAX SUB-SUB HEADERS (top:60px, height:30px) -->
@@ -718,7 +718,7 @@ export async function renderAcademicGradebook({ container, currentClass, student
                                placeholder="—"
                                onfocus="this.style.borderColor='#38bdf8'; this.style.background='rgba(56, 189, 248, 0.18)';"
                                onblur="this.style.borderColor='rgba(56, 189, 248, 0.45)'; this.style.background='rgba(56, 189, 248, 0.08)';"
-                               style="width:100%; height:20px; text-align:center; background:rgba(56, 189, 248, 0.08); border:1px solid rgba(56, 189, 248, 0.45); border-radius:3px; color:#fff; font-size:12px; font-weight:var(--fw-strong); outline:none; box-sizing:border-box;" />
+                               style="width:100%; height:20px; text-align:center; background:rgba(56, 189, 248, 0.08); border:1px solid rgba(56, 189, 248, 0.45); border-radius:3px; color:#cccccc; font-size:12px; font-weight:var(--fw-strong); outline:none; box-sizing:border-box;" />
                       </td>
                       ${minCell}
                       ${maxCell}

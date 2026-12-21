@@ -23,11 +23,22 @@ import { syncToSheets, normalizeAcademicSubjectCode, upsertAcademicAssessmentToS
 import { getAvatarObjectPosition, hydrateAvatarFaceFocus } from './utils/avatar-engine.js?v=20261215_v1';
 
 // Configuration & Constants
+const DEFAULT_AVATAR_SVG = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 40'><rect width='30' height='40' rx='4' fill='%231e293b'/><circle cx='15' cy='14' r='5.5' fill='%2364748b'/><path d='M5 36c1.5-6 5-9 10-9s8.5 3 10 9' fill='%2364748b'/></svg>";
 const FINE_RATE_PER_WORD = 2000;
 const DYNAMIC_CODE_ROTATION_SECONDS = 30;
 const TUTOR_MASTER_CACHE_KEY = 'topscore_tutor_master_cache';
 const TUTOR_STUDENTS_CACHE_KEY = 'topscore_tutor_students_cache';
 const TUTOR_SYNC_QUEUE_KEY = 'topscore_tutor_sync_queue';
+
+function getTutorMasterCacheKey() {
+  return `${TUTOR_MASTER_CACHE_KEY}_${_currentTenant === 'TOP' ? 'TOP' : 'CEC'}`;
+}
+function getTutorStudentsCacheKey() {
+  return `${TUTOR_STUDENTS_CACHE_KEY}_${_currentTenant === 'TOP' ? 'TOP' : 'CEC'}`;
+}
+function getTutorSyncQueueKey() {
+  return `${TUTOR_SYNC_QUEUE_KEY}_${_currentTenant === 'TOP' ? 'TOP' : 'CEC'}`;
+}
 
 // Authoritative Faculty & Tutor Data with Nicknames & Friendly Callouts (Synced with Admin Panel)
 const FACULTY_REGISTRY = {
@@ -375,19 +386,29 @@ function renderTutorAddress(adrEl, tutor) {
     adrEl.textContent = postal || '—';
     return;
   }
-  const lastComma = rawAdr.lastIndexOf(',');
-  if (lastComma > 0) {
-    let line1 = rawAdr.slice(0, lastComma).trim()
-      .replace(/\bKab\.?\s*Lombok\s*Barat\b/gi, 'West Lombok')
-      .replace(/\bKab\.?\s*Lombok\s*Timur\b/gi, 'East Lombok')
-      .replace(/\bKab\.?\s*Lombok\s*Tengah\b/gi, 'Central Lombok')
-      .replace(/\bKab\.?\s*Lombok\s*Utara\b/gi, 'North Lombok')
-      .replace(/\bKota\s*Mataram\b/gi, 'Mataram City');
-    const line2 = [rawAdr.slice(lastComma + 1).trim(), postal].filter(Boolean).join(' ');
-    adrEl.innerHTML = `${escapeHtml(line1)}<br>${escapeHtml(line2)}`;
-  } else {
-    adrEl.textContent = [rawAdr, postal].filter(Boolean).join(' ');
-  }
+  const cleanAdr = rawAdr
+    .replace(/\bKab\.?\s*Lombok\s*Barat\b/gi, 'West Lombok')
+    .replace(/\bKab\.?\s*Lombok\s*Timur\b/gi, 'East Lombok')
+    .replace(/\bKab\.?\s*Lombok\s*Tengah\b/gi, 'Central Lombok')
+    .replace(/\bKab\.?\s*Lombok\s*Utara\b/gi, 'North Lombok')
+    .replace(/\bKota\s*Mataram\b/gi, 'Mataram City')
+    .replace(/\b(?:NTB|Nusa\s+Tenggara\s+Barat|West\s+Nusa\s+Tenggara\s+Barat)\b/gi, 'West Nusa Tenggara');
+  adrEl.textContent = [cleanAdr, postal].filter(Boolean).join(' ');
+}
+
+function syncTutorBentoAvatar(cardEl) {
+  if (!cardEl) return;
+  requestAnimationFrame(() => {
+    const grid = cardEl.querySelector('.person-bento-grid');
+    const avatar = cardEl.querySelector('.person-bento-avatar');
+    if (!grid || !avatar) return;
+    const h = Math.round(grid.getBoundingClientRect().height);
+    if (h > 0) {
+      const w = `${Math.round(h * 0.75)}px`;
+      avatar.style.setProperty('width', w, 'important');
+      avatar.style.setProperty('min-width', w, 'important');
+    }
+  });
 }
 
 function formatDobAge(birthDateStr) {
@@ -407,7 +428,7 @@ let _currentTenant = 'CEC'; // 'CEC' | 'TOP'
 let _activeTutorId = null;
 let _currentTutor = { id: '00000000-0000-0000-0000-000000000001', full_name: 'Mr. Top (Tutor)', tutor_pin: '1234' };
 let _selectedLevelNumber = 1; // 1 | 2 | 3 (CEC)
-let _selectedTopProgram = 'EVNIKOM'; // EVNIKOM | SHERATON | TAMATA (TOP)
+let _selectedTopProgram = 'TAMATA'; // TAMATA | SHERATON | EVNIKOM (TOP)
 let _selectedClass = null; // Current active class object
 let _activeSession = null;
 let _levels = [];
@@ -917,22 +938,6 @@ function initTutorLoginGate() {
   const gateEl = document.getElementById('tutor-login-gate');
   if (!gateEl) return;
 
-  const existing = getTutorSession(_currentTenant);
-  const logoutBtn = document.getElementById('btn-tutor-logout');
-  const gateExitBtn = document.getElementById('tutor-gate-exit-btn');
-  if (existing && existing.tutor_id) {
-    _activeTutorId = existing.tutor_id;
-    gateEl.classList.add('hidden');
-    gateEl.style.display = 'none';
-    logoutBtn?.classList.remove('hidden');
-    gateExitBtn?.classList.add('hidden');
-    const matchedTutor = (FACULTY_REGISTRY[_currentTenant] || []).find(t => t.id === existing.tutor_id);
-    if (matchedTutor) updateTutorCard(matchedTutor);
-    return;
-  }
-  logoutBtn?.classList.add('hidden');
-  gateExitBtn?.classList.remove('hidden');
-
   let storedPhotos = {};
   try { storedPhotos = JSON.parse(localStorage.getItem('topscore_tutor_photos') || '{}'); } catch (_) {}
   try {
@@ -954,6 +959,22 @@ function initTutorLoginGate() {
     }
   } catch (_) {}
 
+  const existing = getTutorSession(_currentTenant);
+  const logoutBtn = document.getElementById('btn-tutor-logout');
+  const gateExitBtn = document.getElementById('tutor-gate-exit-btn');
+  if (existing && existing.tutor_id) {
+    _activeTutorId = existing.tutor_id;
+    gateEl.classList.add('hidden');
+    gateEl.style.display = 'none';
+    logoutBtn?.classList.remove('hidden');
+    gateExitBtn?.classList.add('hidden');
+    const matchedTutor = (FACULTY_REGISTRY[_currentTenant] || []).find(t => t.id === existing.tutor_id);
+    if (matchedTutor) updateTutorCard(matchedTutor);
+    return;
+  }
+  logoutBtn?.classList.add('hidden');
+  gateExitBtn?.classList.remove('hidden');
+
   const tutors = (FACULTY_REGISTRY[_currentTenant] && FACULTY_REGISTRY[_currentTenant].length > 0)
     ? FACULTY_REGISTRY[_currentTenant]
     : FACULTY_REGISTRY.CEC;
@@ -971,7 +992,7 @@ function initTutorLoginGate() {
   const pinInputs = [0, 1, 2, 3].map(i => document.getElementById(`tutor-pin-${i}`)).filter(Boolean);
 
   if (sel) {
-    sel.innerHTML = tutors.map(t => `<option value="${t.id}">${t.full_name} (${t.nickname || t.full_name})</option>`).join('');
+    sel.innerHTML = tutors.map(t => `<option value="${t.id}">${formatTutorTitleName(t.full_name, t.gender)}</option>`).join('');
   }
 
   const formatTutorDob = (raw) => {
@@ -990,7 +1011,7 @@ function initTutorLoginGate() {
     let age = today.getFullYear() - d.getFullYear();
     const m = today.getMonth() - d.getMonth();
     if (m < 0 || (m === 0 && today.getDate() < d.getDate())) age--;
-    return (age >= 0 && age <= 120) ? `${age} Years Old` : '—';
+    return (age >= 0 && age <= 120) ? `${age} Yrs` : '—';
   };
 
   const updatePreview = () => {
@@ -1014,6 +1035,7 @@ function initTutorLoginGate() {
     if (ageEl) ageEl.textContent = formatTutorAge(chosen.birth_date);
     if (relEl) relEl.textContent = chosen.religion ? String(chosen.religion) : '—';
     if (adrEl) renderTutorAddress(adrEl, chosen);
+    syncTutorBentoAvatar(document.getElementById('tutor-login-preview'));
   };
 
   sel?.addEventListener('change', updatePreview);
@@ -1048,6 +1070,11 @@ function initTutorLoginGate() {
     }).catch(() => {});
   }
 
+  const syncTutorSubmitState = () => {
+    if (submitBtn) submitBtn.disabled = !pinInputs.every(p => p.value.length === 1);
+  };
+  syncTutorSubmitState();
+
   const tryLogin = () => {
     const chosen = tutors.find(t => t.id === sel?.value) || tutors[0];
     if (!chosen) return;
@@ -1055,8 +1082,18 @@ function initTutorLoginGate() {
     const expectedPin = String(chosen.pin || '0000');
     if (enteredPin.length < 4 || enteredPin !== expectedPin) {
       showTutorToast('Invalid Tutor PIN. Please try again.', 'alert-triangle', 'error', 2500);
-      pinInputs.forEach(p => { p.value = ''; });
-      pinInputs[0]?.focus();
+      const pinRow = document.querySelector('.tutor-pin-row');
+      if (pinRow) pinRow.classList.add('shake');
+      pinInputs.forEach(p => p.classList.add('pin-error'));
+      setTimeout(() => {
+        if (pinRow) pinRow.classList.remove('shake');
+        pinInputs.forEach(p => {
+          p.value = '';
+          p.classList.remove('pin-error');
+        });
+        syncTutorSubmitState();
+        pinInputs[0]?.focus();
+      }, 450);
       return;
     }
     setTutorSession({
@@ -1080,6 +1117,7 @@ function initTutorLoginGate() {
     const emptyIdx = pinInputs.findIndex(p => !p.value);
     if (emptyIdx === -1) return;
     pinInputs[emptyIdx].value = digit;
+    syncTutorSubmitState();
     if (pinInputs.every(p => p.value.length === 1)) tryLogin();
   };
 
@@ -1090,10 +1128,12 @@ function initTutorLoginGate() {
         break;
       }
     }
+    syncTutorSubmitState();
   };
 
   const clearTutorPinDigits = () => {
     pinInputs.forEach(p => { p.value = ''; });
+    syncTutorSubmitState();
   };
 
   const keypadEl = document.getElementById('tutor-pin-keypad');
@@ -1112,6 +1152,7 @@ function initTutorLoginGate() {
   pinInputs.forEach((inp, idx) => {
     inp.addEventListener('input', () => {
       inp.value = inp.value.replace(/\D/g, '').slice(0, 1);
+      syncTutorSubmitState();
       if (inp.value && idx < pinInputs.length - 1) pinInputs[idx + 1].focus();
       if (pinInputs.every(p => p.value.length === 1)) tryLogin();
     });
@@ -1133,16 +1174,80 @@ function initTutorLoginGate() {
   gateEl.style.display = 'flex';
 }
 
-window.logoutTutorDesk = () => {
-  clearTutorSession(_currentTenant);
-  const gateEl = document.getElementById('tutor-login-gate');
-  document.getElementById('btn-tutor-logout')?.classList.add('hidden');
-  document.getElementById('tutor-gate-exit-btn')?.classList.remove('hidden');
-  if (gateEl) {
-    gateEl.classList.remove('hidden');
-    gateEl.style.display = 'flex';
+function openTutorConfirmModal({ title, message, confirmLabel, onConfirm }) {
+  document.getElementById('tutor-confirm-action-modal')?.remove();
+  const isLight = document.body.classList.contains('theme-light');
+  const isCec = _currentTenant === 'CEC';
+  const hdrBg = isCec ? '#141414' : '#131c31';
+  const bodyBg = isLight ? '#eeeeee' : (isCec ? '#222222' : '#1b2845');
+  const textClr = isLight ? '#141414' : '#eeeeee';
+  const modal = document.createElement('div');
+  modal.id = 'tutor-confirm-action-modal';
+  modal.style.cssText = 'position:fixed;inset:0;z-index:10050;background:rgba(0,0,0,0.65);display:flex;align-items:center;justify-content:center;padding:10px;box-sizing:border-box;';
+  modal.innerHTML = `
+    <div style="width:100%;max-width:340px;border-radius:10px;overflow:hidden;border:1px solid rgba(255,255,255,0.14);background:${bodyBg};box-shadow:0 20px 50px rgba(0,0,0,0.5);">
+      <div style="height:40px;padding:0 10px;display:flex;align-items:center;background:${hdrBg};color:#eeeeee;font-size:14px;font-weight:var(--fw-title);letter-spacing:0.04em;text-transform:uppercase;border-bottom:1px solid rgba(255,255,255,0.12);">${escapeHtml(title)}</div>
+      <div style="padding:10px;font-size:14px;color:${textClr};line-height:1.4;">${escapeHtml(message)}</div>
+      <div style="height:60px;padding:10px;display:flex;align-items:center;justify-content:space-between;gap:10px;box-sizing:border-box;border-top:1px solid rgba(148,163,184,0.2);">
+        <button type="button" id="tcam-close" style="height:40px;padding:0 20px;border-radius:8px;border:1px solid rgba(148,163,184,0.4);background:transparent;color:${textClr};font-size:14px;font-weight:var(--fw-strong);cursor:pointer;">CLOSE</button>
+        <button type="button" id="tcam-confirm" style="height:40px;padding:0 20px;border-radius:8px;border:1.5px solid #ef4444;background:rgba(239,68,68,0.18);color:#ef4444;font-size:14px;font-weight:var(--fw-title);cursor:pointer;">${escapeHtml(confirmLabel)}</button>
+      </div>
+    </div>`;
+  document.body.appendChild(modal);
+  modal.querySelector('#tcam-close')?.addEventListener('click', () => modal.remove());
+  modal.addEventListener('click', (e) => { if (e.target === modal) modal.remove(); });
+  modal.querySelector('#tcam-confirm')?.addEventListener('click', () => {
+    modal.remove();
+    if (typeof onConfirm === 'function') onConfirm();
+  });
+}
+
+function exitClassroomToLauncher() {
+  localStorage.removeItem(getTutorSessionStorageKey());
+  localStorage.removeItem(getTutorAttendanceStorageKey());
+  _activeSession = null;
+  document.body.classList.remove('in-arena-session', 'blade-grade-active', 'blade-discipline-active');
+  document.getElementById('live-active-arena-card')?.classList.add('hidden');
+  document.getElementById('exam-session-panel')?.classList.add('hidden');
+  document.getElementById('desk-classroom-header')?.classList.add('hidden');
+  document.getElementById('blade-grade')?.classList.add('hidden');
+  document.getElementById('blade-discipline')?.classList.add('hidden');
+  document.getElementById('blade-attendance')?.classList.remove('hidden');
+  document.getElementById('launcher-setup-card')?.classList.remove('hidden');
+  if (_currentTenant === 'TOP') {
+    document.getElementById('box-top-program-selector')?.classList.remove('hidden');
+  } else {
+    document.getElementById('box-level-selector')?.classList.remove('hidden');
   }
-  window.location.reload();
+}
+
+window.logoutTutorDesk = () => {
+  const inClassroom = document.body.classList.contains('in-arena-session');
+  if (inClassroom) {
+    openTutorConfirmModal({
+      title: 'EXIT CLASSROOM',
+      message: 'Are you sure you want to exit this classroom?',
+      confirmLabel: 'EXIT CLASSROOM',
+      onConfirm: exitClassroomToLauncher
+    });
+    return;
+  }
+  openTutorConfirmModal({
+    title: 'SIGN OUT',
+    message: 'Are you sure you want to sign out?',
+    confirmLabel: 'SIGN OUT',
+    onConfirm: () => {
+      clearTutorSession(_currentTenant);
+      const gateEl = document.getElementById('tutor-login-gate');
+      document.getElementById('btn-tutor-logout')?.classList.add('hidden');
+      document.getElementById('tutor-gate-exit-btn')?.classList.remove('hidden');
+      if (gateEl) {
+        gateEl.classList.remove('hidden');
+        gateEl.style.display = 'flex';
+      }
+      window.location.reload();
+    }
+  });
 };
 
 /**
@@ -1443,7 +1548,7 @@ function updateTutorCard(tutorOrCode = 'VOCABULARY') {
         let age = today.getFullYear() - d.getFullYear();
         const m = today.getMonth() - d.getMonth();
         if (m < 0 || (m === 0 && today.getDate() < d.getDate())) age--;
-        ageValEl.textContent = (age >= 0 && age <= 120) ? `${age} Years Old` : '—';
+        ageValEl.textContent = (age >= 0 && age <= 120) ? `${age} Yrs` : '—';
       } else {
         ageValEl.textContent = '—';
       }
@@ -1457,6 +1562,7 @@ function updateTutorCard(tutorOrCode = 'VOCABULARY') {
   if (addressValEl) {
     renderTutorAddress(addressValEl, tutor);
   }
+  syncTutorBentoAvatar(document.getElementById('tutor-profile-card'));
 
   // 3. Photo Box (Prefer live Supabase photo_url/avatar_url, fallback to localStorage topscore_tutor_photos)
   let photoUrl = tutor.photo_url || tutor.avatar_url || null;
@@ -1697,7 +1803,7 @@ function isNetworkError(err) {
 
 function getTutorSyncQueue() {
   try {
-    const raw = localStorage.getItem(TUTOR_SYNC_QUEUE_KEY);
+    const raw = localStorage.getItem(getTutorSyncQueueKey());
     const parsed = raw ? JSON.parse(raw) : [];
     return Array.isArray(parsed) ? parsed : [];
   } catch (_) {
@@ -1707,7 +1813,7 @@ function getTutorSyncQueue() {
 
 function saveTutorSyncQueue(queue) {
   try {
-    localStorage.setItem(TUTOR_SYNC_QUEUE_KEY, JSON.stringify(queue));
+    localStorage.setItem(getTutorSyncQueueKey(), JSON.stringify(queue));
   } catch (_) {}
   updateTutorSyncPill();
 }
@@ -1763,8 +1869,9 @@ function updateTutorSyncPill() {
 
 function saveTutorMasterCache(payload) {
   try {
-    localStorage.setItem(TUTOR_MASTER_CACHE_KEY, JSON.stringify({
+    localStorage.setItem(getTutorMasterCacheKey(), JSON.stringify({
       ...payload,
+      tenant: _currentTenant === 'TOP' ? 'TOP' : 'CEC',
       savedAt: new Date().toISOString()
     }));
   } catch (_) {}
@@ -1772,8 +1879,11 @@ function saveTutorMasterCache(payload) {
 
 function loadTutorMasterCache() {
   try {
-    const raw = localStorage.getItem(TUTOR_MASTER_CACHE_KEY);
-    return raw ? JSON.parse(raw) : null;
+    const raw = localStorage.getItem(getTutorMasterCacheKey());
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (parsed && parsed.tenant && parsed.tenant !== (_currentTenant === 'TOP' ? 'TOP' : 'CEC')) return null;
+    return parsed;
   } catch (_) {
     return null;
   }
@@ -1781,16 +1891,17 @@ function loadTutorMasterCache() {
 
 function saveTutorStudentsCache(cacheKey, students) {
   try {
-    const raw = localStorage.getItem(TUTOR_STUDENTS_CACHE_KEY);
+    const key = getTutorStudentsCacheKey();
+    const raw = localStorage.getItem(key);
     const map = raw ? JSON.parse(raw) : {};
     map[cacheKey] = students;
-    localStorage.setItem(TUTOR_STUDENTS_CACHE_KEY, JSON.stringify(map));
+    localStorage.setItem(key, JSON.stringify(map));
   } catch (_) {}
 }
 
 function loadTutorStudentsCache(cacheKey) {
   try {
-    const raw = localStorage.getItem(TUTOR_STUDENTS_CACHE_KEY);
+    const raw = localStorage.getItem(getTutorStudentsCacheKey());
     const map = raw ? JSON.parse(raw) : {};
     const list = Array.isArray(map[cacheKey]) ? map[cacheKey] : null;
     // Reject legacy pre-nickname cache entries so nicknames are never lost
@@ -2443,16 +2554,25 @@ async function onLevelChanged() {
   classRows.sort((a, b) => a.startMinutes - b.startMinutes);
 
   grid.innerHTML = '';
+  const firstAllowedIdx = classRows.findIndex(r => isClassAssignedToCurrentTutor(r.assignedTutor));
+  const enterBtn = document.getElementById('btn-start-class-master');
+  if (enterBtn) enterBtn.disabled = (firstAllowedIdx === -1);
+  if (firstAllowedIdx === -1) _selectedClass = null;
+
   classRows.forEach((row, idx) => {
     const { mod, matchedClass, classCode, assignedTutor, tutorNick, schedItem, scheduleStr } = row;
+    const isAllowed = isClassAssignedToCurrentTutor(assignedTutor);
+    const isSelected = isAllowed && idx === firstAllowedIdx;
 
     const card = document.createElement('div');
-    card.className = `class-panel-card ${idx === 0 ? 'active' : ''}`;
+    card.className = `class-panel-card ${isSelected ? 'active' : ''} ${!isAllowed ? 'is-locked-other-tutor' : ''}`.trim();
     card.dataset.modality = mod.key;
     card.dataset.classId = matchedClass.id;
     card.dataset.classCode = classCode;
     const resolvedRoomName = ROOM_NAMES[schedItem.room] || schedItem.roomName || schedItem.room;
-    card.title = `${mod.name} (${assignedTutor.full_name}) - ${resolvedRoomName} - ${scheduleStr}`;
+    card.title = isAllowed
+      ? `${mod.name} (${assignedTutor.full_name}) - ${resolvedRoomName} - ${scheduleStr}`
+      : `Assigned to ${assignedTutor.full_name} (Locked)`;
     card.innerHTML = `
       <div class="panel-col-class">
         <span class="panel-class-name">${mod.name}</span>
@@ -2462,22 +2582,38 @@ async function onLevelChanged() {
       <span class="panel-col-time">${scheduleStr}</span>
     `;
 
-    card.addEventListener('click', () => {
-      document.querySelectorAll('.class-panel-card').forEach(c => c.classList.remove('active'));
-      card.classList.add('active');
-      selectClass(matchedClass, mod, idx);
-    });
+    if (isAllowed) {
+      card.addEventListener('click', () => {
+        document.querySelectorAll('.class-panel-card').forEach(c => c.classList.remove('active'));
+        card.classList.add('active');
+        selectClass(matchedClass, mod, idx);
+      });
+    }
 
     grid.appendChild(card);
 
-    if (idx === 0) {
-      selectClass(matchedClass, mod, 0);
+    if (isSelected) {
+      selectClass(matchedClass, mod, idx);
     }
   });
 
   // Load students for this level strictly (Exclude Alumni and Level 0)
   await loadStudentsForCecLevel(targetLevelId);
   updateMeetingCounter();
+}
+
+function isClassAssignedToCurrentTutor(assignedTutor) {
+  if (!_currentTutor) return true;
+  const myId = String(_currentTutor.id || '').trim().toLowerCase();
+  const myName = String(_currentTutor.full_name || '').trim().toLowerCase();
+  const myNick = String(_currentTutor.nickname || '').trim().toLowerCase();
+  const aId = String(assignedTutor?.id || '').trim().toLowerCase();
+  const aName = String(assignedTutor?.full_name || '').trim().toLowerCase();
+  const aNick = String(assignedTutor?.nickname || '').trim().toLowerCase();
+  if (myId && aId && myId === aId) return true;
+  if (myName && aName && myName === aName) return true;
+  if (myNick && aNick && myNick === aNick) return true;
+  return false;
 }
 
 /**
@@ -2502,12 +2638,18 @@ async function onTopProgramChanged() {
     ? rawNick
     : `${assignedTutor.gender === 'male' ? 'Mr.' : 'Miss'} ${rawNick}`;
 
+  const isAllowed = isClassAssignedToCurrentTutor(assignedTutor);
+  const enterBtn = document.getElementById('btn-start-class-master');
+  if (enterBtn) enterBtn.disabled = !isAllowed;
+
   const card = document.createElement('div');
-  card.className = 'class-panel-card active';
+  card.className = `class-panel-card ${isAllowed ? 'active' : 'is-locked-other-tutor'}`;
   card.dataset.modality = 'VOCABULARY';
   card.dataset.classCode = classCode;
   const resolvedRoomName = ROOM_NAMES[schedItem.room] || schedItem.roomName || schedItem.room;
-  card.title = `${matchedClass.name} (${assignedTutor.full_name}) - ${resolvedRoomName} - ${scheduleStr}`;
+  card.title = isAllowed
+    ? `${matchedClass.name} (${assignedTutor.full_name}) - ${resolvedRoomName} - ${scheduleStr}`
+    : `Assigned to ${assignedTutor.full_name} (Locked)`;
   card.innerHTML = `
     <div class="panel-col-class">
       <span class="panel-class-name">${matchedClass.name}</span>
@@ -2517,14 +2659,18 @@ async function onTopProgramChanged() {
     <span class="panel-col-time">${scheduleStr}</span>
   `;
 
-  card.addEventListener('click', () => {
-    document.querySelectorAll('.class-panel-card').forEach(c => c.classList.remove('active'));
-    card.classList.add('active');
+  if (isAllowed) {
+    card.addEventListener('click', () => {
+      document.querySelectorAll('.class-panel-card').forEach(c => c.classList.remove('active'));
+      card.classList.add('active');
+      selectClass(matchedClass, mod, 0);
+    });
     selectClass(matchedClass, mod, 0);
-  });
+  } else {
+    _selectedClass = null;
+  }
 
   grid.appendChild(card);
-  selectClass(matchedClass, mod, 0);
 
   // Load students for this TOP program
   await loadStudentsForTopProgram(progCode);
@@ -2905,11 +3051,11 @@ function openExamSelectionModal() {
         <div style="display:flex; flex-direction:column; gap:6px; padding:2px 0;">
           <div style="display:flex; justify-content:space-between; font-size:12px;">
             <span style="color:#94a3b8;">Default Duration:</span>
-            <span style="color:#ffffff; font-weight:var(--fw-strong);">${duration} mins</span>
+            <span style="color:#cccccc; font-weight:var(--fw-strong);">${duration} mins</span>
           </div>
           <div style="display:flex; justify-content:space-between; font-size:12px;">
             <span style="color:#94a3b8;">Question Count:</span>
-            <span style="color:#ffffff; font-weight:var(--fw-strong);">${qStr}</span>
+            <span style="color:#cccccc; font-weight:var(--fw-strong);">${qStr}</span>
           </div>
         </div>
 
@@ -2965,7 +3111,26 @@ async function startSession(sessionType, targetTestId = null) {
   }
 
   const meetingStr = document.getElementById('auto-meeting-chip')?.textContent || 'Meeting 1';
-  const meetingNum = Math.min(30, Math.max(1, parseInt(meetingStr.replace(/\D/g, '') || '1', 10)));
+  const maxMeetCap = _currentTenant === 'TOP' ? 100 : (detectClassDiscipline(_selectedClass?.code || _selectedClass?.name || '') === 'VOCABULARY' ? 24 : 20);
+  let meetingNum = Math.min(maxMeetCap, Math.max(1, parseInt(meetingStr.replace(/\D/g, '') || '1', 10)));
+  if (_sb && isUuid(_selectedClass.id) && (typeof navigator === 'undefined' || navigator.onLine)) {
+    try {
+      const { data: prevSess } = await _sb
+        .from('class_sessions')
+        .select('session_number, started_at')
+        .eq('class_id', _selectedClass.id)
+        .order('session_number', { ascending: false })
+        .limit(1)
+        .maybeSingle();
+      if (prevSess && Number(prevSess.session_number) >= 1) {
+        const prevDate = String(prevSess.started_at || '').slice(0, 10);
+        const todayDate = new Date().toISOString().slice(0, 10);
+        meetingNum = (prevDate === todayDate)
+          ? Math.min(maxMeetCap, Number(prevSess.session_number))
+          : Math.min(maxMeetCap, Number(prevSess.session_number) + 1);
+      }
+    } catch (_) {}
+  }
 
   const batchId = _students.find(s => isUuid(s.batch_id))?.batch_id || null;
   const dbSessionPayload = {
@@ -3105,17 +3270,69 @@ function transitionToLiveActiveArena() {
   const hdrClass = document.getElementById('tutor-header-class-name');
   if (hdrClass) hdrClass.textContent = formattedClassName;
 
-  // Meeting Badge & Editable Meeting Input (penundaan kelas, kelas ganda)
+  // Meeting Badge & Editable Meeting Dropdown (Ordinal Superscript: 1ˢᵗ / 1<sup>st</sup>, 2ⁿᵈ / 2<sup>nd</sup>, ...)
+  const getOrdinalSuffix = (n) => {
+    const num = Math.max(1, parseInt(n, 10) || 1);
+    const mod100 = num % 100;
+    if (mod100 >= 11 && mod100 <= 13) return 'th';
+    const mod10 = num % 10;
+    if (mod10 === 1) return 'st';
+    if (mod10 === 2) return 'nd';
+    if (mod10 === 3) return 'rd';
+    return 'th';
+  };
+  const SUP_MAP = { st: 'ˢᵗ', nd: 'ⁿᵈ', rd: 'ʳᵈ', th: 'ᵗʰ' };
+  const formatMeetingOrdinalUnicode = (n) => {
+    const num = Math.max(1, parseInt(n, 10) || 1);
+    return `${num}${SUP_MAP[getOrdinalSuffix(num)]}`;
+  };
+  const formatMeetingOrdinalHtml = (n) => {
+    const num = Math.max(1, parseInt(n, 10) || 1);
+    return `${num}<sup>${getOrdinalSuffix(num)}</sup>`;
+  };
   const meetingBadge = document.getElementById('arena-meeting-badge');
+  const meetingDisplay = document.getElementById('dch-meeting-display');
   if (meetingBadge) meetingBadge.textContent = `Meeting ${_activeSession.session_number}`;
+  if (meetingDisplay) meetingDisplay.innerHTML = formatMeetingOrdinalHtml(_activeSession.session_number);
   const meetingInput = document.getElementById('arena-meeting-input');
   if (meetingInput) {
-    meetingInput.value = _activeSession.session_number;
+    const disc = detectClassDiscipline(_selectedClass?.code || _selectedClass?.name || '');
+    const isTop = _currentTenant === 'TOP';
+    const baseMax = isTop
+      ? Math.max(20, Number(_activeSession.session_number) || 1)
+      : (disc === 'VOCABULARY' ? 24 : 20);
+    const rebuildMeetingOptions = (maxCount) => {
+      if (meetingInput.tagName !== 'SELECT') return;
+      const opts = Array.from({ length: maxCount }, (_, i) => {
+        const v = i + 1;
+        return `<option value="${v}">${formatMeetingOrdinalUnicode(v)}</option>`;
+      });
+      if (isTop) {
+        opts.push('<option value="__custom__">+ Custom...</option>');
+      }
+      meetingInput.innerHTML = opts.join('');
+    };
+    rebuildMeetingOptions(baseMax);
+    meetingInput.value = String(_activeSession.session_number);
     meetingInput.onchange = async (e) => {
-      const newNum = parseInt(e.target.value, 10);
-      if (!isNaN(newNum) && newNum >= 1 && newNum <= 30) {
+      let rawVal = e.target.value;
+      if (rawVal === '__custom__' && isTop) {
+        const typed = window.prompt(`Enter meeting number (above 20):`, String(baseMax + 1));
+        const customNum = parseInt(typed || '', 10);
+        if (isNaN(customNum) || customNum < 1 || customNum > 100) {
+          meetingInput.value = String(_activeSession.session_number);
+          return;
+        }
+        rebuildMeetingOptions(Math.max(baseMax, customNum));
+        meetingInput.value = String(customNum);
+        rawVal = String(customNum);
+      }
+      const maxAllowed = isTop ? 100 : baseMax;
+      const newNum = parseInt(rawVal, 10);
+      if (!isNaN(newNum) && newNum >= 1 && newNum <= maxAllowed) {
         _activeSession.session_number = newNum;
         if (meetingBadge) meetingBadge.textContent = `Meeting ${newNum}`;
+        if (meetingDisplay) meetingDisplay.innerHTML = formatMeetingOrdinalHtml(newNum);
         localStorage.setItem(getTutorSessionStorageKey(), JSON.stringify(_activeSession));
         if (_sb && isUuid(_activeSession.id) && (typeof navigator === 'undefined' || navigator.onLine)) {
           try {
@@ -3151,8 +3368,8 @@ function transitionToLiveActiveArena() {
 }
 
 /**
- * 16. Render 4-Column Student Attendance Datagrid Table
- * Columns: STUDENT NAME | PRESENT | EXCUSED | SICK | ABSENT
+ * 16. Render 3-Column Student Attendance Datagrid Table (Default = PRESENT when all 3 unchecked)
+ * Columns: BTC | STUDENT | EXCUSED | SICK | ABSENT
  */
 function render4ColAttendanceTable() {
   const tbody = document.getElementById('tbody-attendance-matrix');
@@ -3162,6 +3379,30 @@ function render4ColAttendanceTable() {
   if (countEl) countEl.textContent = _students.length;
   tbody.innerHTML = '';
 
+  const persistAttendanceStatus = (studentId, newStatus) => {
+    _attendanceMap.set(studentId, newStatus);
+    updateArenaPresentCounter();
+    try {
+      localStorage.setItem(getTutorAttendanceStorageKey(), JSON.stringify({
+        sessionId: _activeSession?.id,
+        entries: Array.from(_attendanceMap.entries())
+      }));
+    } catch (_) {}
+    if (_sb && isUuid(_activeSession?.id) && isUuid(studentId) && (typeof navigator === 'undefined' || navigator.onLine)) {
+      const dbSt = newStatus === 'PRESENT' ? 'PRESENT_PROXIMITY'
+        : (newStatus === 'EXCUSED' || newStatus === 'SICK' || newStatus === 'LATE') ? newStatus
+        : 'ALPHA';
+      _sb.from('session_attendance').upsert({
+        session_id: _activeSession.id,
+        student_id: studentId,
+        status: dbSt,
+        checked_in_at: dbSt === 'PRESENT_PROXIMITY' ? new Date().toISOString() : null
+      }, { onConflict: 'session_id,student_id' }).then(({ error }) => {
+        if (error) console.warn('[TUTOR APP] Incremental attendance save warning:', error.message);
+      }).catch(() => {});
+    }
+  };
+
   _students.forEach(s => {
     const status = _attendanceMap.get(s.id) || 'PRESENT';
     const tr = document.createElement('tr');
@@ -3170,53 +3411,40 @@ function render4ColAttendanceTable() {
 
     tr.innerHTML = `
       <td class="td-batch-col" title="Batch ${batchLabel}">${batchLabel}</td>
-      <td class="td-student-name super-hdr-divider" data-nick-student-id="${s.id}" style="cursor:pointer;" title="${studentDisplayName} (Click to set nickname)">${renderSmartStudentName(studentDisplayName, { nickname: s.nickname || '' })}</td>
+      <td class="td-student-name super-hdr-divider" data-nick-student-id="${s.id}" style="cursor:pointer;" title="${studentDisplayName} (Click to view profile &amp; report)">${renderSmartStudentName(studentDisplayName, { nickname: s.nickname || '' })}</td>
       <td class="td-status-cell">
-        <label class="status-radio-label" title="Mark Present">
-          <input type="radio" name="status_${s.id}" class="radio-present" value="PRESENT" ${status === 'PRESENT' || status === 'PRESENT_PROXIMITY' || status === 'PRESENT_QR' ? 'checked' : ''} />
+        <label class="status-radio-label" title="Mark Absent (Tap again for Present)">
+          <input type="radio" name="status_${s.id}" class="radio-absent" value="ABSENT" ${status === 'ABSENT' || status === 'UNCHECKED' ? 'checked' : ''} />
         </label>
       </td>
       <td class="td-status-cell">
-        <label class="status-radio-label" title="Mark Excused">
-          <input type="radio" name="status_${s.id}" class="radio-excused" value="EXCUSED" ${status === 'EXCUSED' ? 'checked' : ''} />
-        </label>
-      </td>
-      <td class="td-status-cell">
-        <label class="status-radio-label" title="Mark Sick">
+        <label class="status-radio-label" title="Mark Sick (Tap again for Present)">
           <input type="radio" name="status_${s.id}" class="radio-sick" value="SICK" ${status === 'SICK' ? 'checked' : ''} />
         </label>
       </td>
       <td class="td-status-cell">
-        <label class="status-radio-label" title="Mark Absent">
-          <input type="radio" name="status_${s.id}" class="radio-absent" value="ABSENT" ${status === 'ABSENT' || status === 'UNCHECKED' ? 'checked' : ''} />
+        <label class="status-radio-label" title="Mark Excused (Tap again for Present)">
+          <input type="radio" name="status_${s.id}" class="radio-excused" value="EXCUSED" ${status === 'EXCUSED' ? 'checked' : ''} />
         </label>
       </td>
     `;
 
-    // Radio change handlers
+    // Toggleable radio handlers: clicking an active EXC/SCK/ABS returns student to default PRESENT
     tr.querySelectorAll(`input[name="status_${s.id}"]`).forEach(radio => {
+      let wasChecked = false;
+      radio.addEventListener('pointerdown', () => {
+        wasChecked = radio.checked;
+      });
+      radio.addEventListener('click', (e) => {
+        if (wasChecked) {
+          e.preventDefault();
+          radio.checked = false;
+          persistAttendanceStatus(s.id, 'PRESENT');
+        }
+      });
       radio.addEventListener('change', (e) => {
-        const newStatus = e.target.value;
-        _attendanceMap.set(s.id, newStatus);
-        updateArenaPresentCounter();
-        try {
-          localStorage.setItem(getTutorAttendanceStorageKey(), JSON.stringify({
-            sessionId: _activeSession?.id,
-            entries: Array.from(_attendanceMap.entries())
-          }));
-        } catch (_) {}
-        if (_sb && isUuid(_activeSession?.id) && isUuid(s.id) && (typeof navigator === 'undefined' || navigator.onLine)) {
-          const dbSt = newStatus === 'PRESENT' ? 'PRESENT_PROXIMITY'
-            : (newStatus === 'EXCUSED' || newStatus === 'SICK' || newStatus === 'LATE') ? newStatus
-            : 'ALPHA';
-          _sb.from('session_attendance').upsert({
-            session_id: _activeSession.id,
-            student_id: s.id,
-            status: dbSt,
-            checked_in_at: dbSt === 'PRESENT_PROXIMITY' ? new Date().toISOString() : null
-          }, { onConflict: 'session_id,student_id' }).then(({ error }) => {
-            if (error) console.warn('[TUTOR APP] Incremental attendance save warning:', error.message);
-          }).catch(() => {});
+        if (e.target.checked) {
+          persistAttendanceStatus(s.id, e.target.value);
         }
       });
     });
@@ -3253,6 +3481,12 @@ function updateArenaPresentCounter() {
   if (eEl) eEl.textContent = countE;
   if (sEl) sEl.textContent = countS;
   if (aEl) aEl.textContent = countA;
+  const ceEl = document.getElementById('capsule-count-e');
+  const csEl = document.getElementById('capsule-count-s');
+  const caEl = document.getElementById('capsule-count-a');
+  if (ceEl) ceEl.textContent = countE;
+  if (csEl) csEl.textContent = countS;
+  if (caEl) caEl.textContent = countA;
 
   const counter = document.getElementById('arena-present-counter');
   const badge = document.getElementById('badge-present-count');
@@ -3362,7 +3596,7 @@ function drawQrToCanvas(canvasId, text) {
   const size = canvas.width;
   ctx.clearRect(0, 0, size, size);
 
-  ctx.fillStyle = '#ffffff';
+  ctx.fillStyle = '#cccccc';
   ctx.fillRect(0, 0, size, size);
 
   ctx.fillStyle = '#060b18';
@@ -3390,7 +3624,7 @@ function drawQrToCanvas(canvasId, text) {
 function drawFinderPattern(ctx, x, y, modSize) {
   ctx.fillStyle = '#060b18';
   ctx.fillRect(x, y, 7 * modSize, 7 * modSize);
-  ctx.fillStyle = '#ffffff';
+  ctx.fillStyle = '#cccccc';
   ctx.fillRect(x + modSize, y + modSize, 5 * modSize, 5 * modSize);
   ctx.fillStyle = '#060b18';
   ctx.fillRect(x + 2 * modSize, y + 2 * modSize, 3 * modSize, 3 * modSize);
@@ -4594,12 +4828,13 @@ function renderGradeMatrix() {
   // Trigger background cloud sync for active level + subject
   loadGradesForActiveMatrix(_gradeLevelNumber, _gradeSelectedClass.modality || _gradeSelectedClass.code);
 
-  // 4. Render Table Colgroup & Header
+  // 4. Render Table Colgroup & Header (Zero Horizontal Overflow on 416px)
   const colgroup = document.getElementById('colgroup-grade-matrix');
   if (colgroup) {
     const examColCount = Math.max(1, exams.length);
-    const examColPct = (60 / examColCount).toFixed(4);
-    colgroup.innerHTML = '<col style="width: 10%;" /><col style="width: 30%;" />' + exams.map(() => `<col style="width: ${examColPct}%;" />`).join('');
+    const has3Digits = exams.some(e => String(e.min ?? '').length >= 3 || String(e.target ?? '').length >= 3);
+    const examPx = examColCount >= 5 ? 44 : (has3Digits ? 52 : 46);
+    colgroup.innerHTML = '<col style="width: 44px;" /><col style="width: auto;" />' + exams.map(() => `<col style="width: ${examPx}px;" />`).join('');
   }
   const thead = document.getElementById('thead-grade-matrix');
   if (thead) {
@@ -4607,18 +4842,15 @@ function renderGradeMatrix() {
     thHtml += '<tr class="tutor-sub-hdr-row"><th class="th-batch-col" title="Batch">BTC</th><th class="th-student-name super-hdr-divider">STUDENT</th>';
     exams.forEach(e => {
       const hasRub = !!e.rubric;
-      const rubIcon = hasRub ? ' <span style="font-size: 12px; color:#38bdf8; font-weight:var(--fw-strong);" title="View Rubric Guide">(i)</span>' : '';
-      thHtml += `<th class="th-exam-score" style="text-align:center; cursor:${hasRub ? 'pointer' : 'default'};" title="${e.title}" data-exam-key="${e.key}">${e.label}${rubIcon}</th>`;
+      thHtml += `<th class="th-exam-score" style="text-align:center; cursor:${hasRub ? 'pointer' : 'default'};" title="${e.title}" data-exam-key="${e.key}">${e.label}</th>`;
     });
     thHtml += '</tr>';
     // Tier 3: Sub-Sub Header Row (Min | Max)
-    thHtml += '<tr class="tutor-sub-sub-hdr-row"><th class="th-batch-col" style="font-size:12px; color:#64748b; text-align:center;">—</th><th class="th-student-name super-hdr-divider" style="font-size:12px; color:#64748b; text-align:center;">MIN | MAX</th>';
+    thHtml += '<tr class="tutor-sub-sub-hdr-row"><th class="th-batch-col th-minmax-dash">—</th><th class="th-student-name super-hdr-divider th-minmax-lbl">MIN | MAX</th>';
     exams.forEach(e => {
       const minStr = e.min != null ? String(e.min) : '—';
       const maxStr = e.target != null ? String(e.target) : '—';
-      const hasThreeDigits = (minStr.length >= 3 || maxStr.length >= 3);
-      const colMinW = hasThreeDigits ? 58 : 44;
-      thHtml += `<th class="th-exam-minmax" style="min-width:${colMinW}px; width:${colMinW}px; padding:0 !important; text-align:center; font-size:12px; font-weight:var(--fw-body); font-variant-numeric:tabular-nums; overflow:hidden;" title="Min ${minStr} / Max ${maxStr}"><div style="display:grid;grid-template-columns:1fr 1fr;align-items:center;height:100%;width:100%;overflow:hidden;"><span style="color:#94a3b8;border-right:1px solid rgba(255,255,255,0.16);padding:0 2px;white-space:nowrap;overflow:hidden;">${minStr}</span><span style="color:#cbd5e1;padding:0 2px;white-space:nowrap;overflow:hidden;">${maxStr}</span></div></th>`;
+      thHtml += `<th class="th-exam-minmax" title="Min ${minStr} / Max ${maxStr}"><div class="minmax-split"><span class="minmax-min">${minStr}</span><span class="minmax-max">${maxStr}</span></div></th>`;
     });
     thHtml += '</tr>';
     thead.innerHTML = thHtml;
@@ -4660,7 +4892,7 @@ function renderGradeMatrix() {
     const tr = document.createElement('tr');
     const studentDisplayName = cleanStudentName(s.name);
     const batchLabel = getStudentBatchLabel(s);
-    let rowHtml = `<td class="td-batch-col" title="Batch ${batchLabel}">${batchLabel}</td><td class="td-student-name super-hdr-divider" data-nick-student-id="${s.id}" style="padding:0 6px !important; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; cursor:pointer;" title="${studentDisplayName} (Click to set nickname)">${renderSmartStudentName(studentDisplayName, { nickname: s.nickname || '' })}</td>`;
+    let rowHtml = `<td class="td-batch-col" title="Batch ${batchLabel}">${batchLabel}</td><td class="td-student-name super-hdr-divider" data-nick-student-id="${s.id}" style="padding:0 6px !important; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; cursor:pointer;" title="${studentDisplayName} (Click to view profile &amp; report)">${renderSmartStudentName(studentDisplayName, { nickname: s.nickname || '' })}</td>`;
     exams.forEach(e => {
       const gradeKey = `${_gradeLevelNumber}_${_gradeSelectedClass.modality || _gradeSelectedClass.code}_${s.id}_${e.key}`;
       const score = _manualGrades.get(gradeKey) ?? '';
@@ -5120,11 +5352,12 @@ function syncTutorStudentNicknameLocally(studentId, newNick) {
   Object.values(_studentsCacheByLevel || {}).forEach(apply);
 
   try {
-    const raw = localStorage.getItem(TUTOR_STUDENTS_CACHE_KEY);
+    const key = getTutorStudentsCacheKey();
+    const raw = localStorage.getItem(key);
     if (raw) {
       const map = JSON.parse(raw);
       Object.values(map).forEach(apply);
-      localStorage.setItem(TUTOR_STUDENTS_CACHE_KEY, JSON.stringify(map));
+      localStorage.setItem(key, JSON.stringify(map));
     }
   } catch (_) {}
 
@@ -5168,8 +5401,8 @@ function openTutorNicknamePicker(studentId) {
   modal.innerHTML = `
     <div class="tutor-modal-dialog" style="padding:0;gap:0;overflow:hidden;">
       <div class="title-area" style="height:40px;min-height:40px;max-height:40px;flex-shrink:0;padding:0 20px;background:#0369a1;border-bottom:1.5px solid rgba(255,255,255,0.16);display:flex;align-items:center;justify-content:space-between;gap:10px;box-sizing:border-box;">
-        <span style="font-size:16px;font-family:var(--fm-font-display,'Inter',sans-serif);font-weight:var(--fw-strong);text-transform:uppercase;letter-spacing:0.04em;color:#ffffff;text-align:left;line-height:1;">SET STUDENT NICKNAME</span>
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        <span style="font-size:16px;font-family:var(--fm-font-display,'Inter',sans-serif);font-weight:var(--fw-strong);text-transform:uppercase;letter-spacing:0.04em;color:#cccccc;text-align:left;line-height:1;">SET STUDENT NICKNAME</span>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#cccccc" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
       </div>
       <div class="tutor-modal-body" style="padding:10px;gap:10px;">
         <div>Full Name: <strong style="color:inherit;font-weight:var(--fw-title,800);">${escapeAttr(fullName)}</strong></div>
@@ -5207,12 +5440,474 @@ function openTutorNicknamePicker(studentId) {
   modal.addEventListener('click', (e) => { if (e.target === modal) modal.remove(); });
 }
 
+async function openStudentProfileDossier(studentId) {
+  const baseStu = findTutorStudentById(studentId);
+  if (!baseStu) return;
+  document.getElementById('tutor-student-dossier-modal')?.remove();
+
+  const isLight = document.body.classList.contains('theme-light');
+  const isCec = _currentTenant === 'CEC';
+  const canvasBg = isLight ? (isCec ? '#d5d5d5' : '#e1e3e8') : (isCec ? '#141414' : '#0b1222');
+  const hdrBg = isCec ? '#141414' : '#131c31';
+  const insetBg = isLight ? '#eeeeee' : (isCec ? '#222222' : '#1b2845');
+  const textClr = isLight ? '#141414' : '#eeeeee';
+  const mutedClr = isLight ? '#525252' : '#94a3b8';
+  const fullName = cleanStudentName(baseStu.name);
+  const batchLabel = getStudentBatchLabel(baseStu) || '—';
+  const progMeta = isCec ? `Camp ${batchLabel}` : `${baseStu.program_name || _selectedTopProgram} ${batchLabel}`;
+
+  const modal = document.createElement('div');
+  modal.id = 'tutor-student-dossier-modal';
+  modal.style.cssText = `position:fixed;top:0;left:0;right:0;bottom:50px;z-index:10040;background:${canvasBg};display:flex;flex-direction:column;padding:10px;gap:10px;box-sizing:border-box;`;
+  modal.innerHTML = `
+    <div style="flex:1 1 0;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:10px;">
+      <div class="person-bento-card" style="margin:0;flex-shrink:0;">
+        <div class="person-bento-head" style="background:${hdrBg};">
+          <span class="person-bento-name">${escapeHtml(fullName)}</span>
+          <span class="person-bento-meta" style="color:${isCec ? '#facc15' : '#38bdf8'};">${escapeHtml(progMeta)}</span>
+        </div>
+        <div class="person-bento-body">
+          <div class="person-bento-avatar">
+            <img id="tsd-photo" src="${DEFAULT_AVATAR_SVG}" alt="${escapeHtml(fullName)}" style="object-position:50% 15%;" />
+          </div>
+          <div class="person-bento-grid">
+            <div class="person-bento-cell"><span class="person-bento-lbl">Date of Birth</span><span class="person-bento-val" id="tsd-dob">—</span></div>
+            <div class="person-bento-cell"><span class="person-bento-lbl">Age</span><span class="person-bento-val" id="tsd-age">—</span></div>
+            <div class="person-bento-cell"><span class="person-bento-lbl">Religion</span><span class="person-bento-val" id="tsd-religion">—</span></div>
+            <div class="person-bento-cell person-bento-cell--full"><span class="person-bento-lbl">Address</span><span class="person-bento-val" id="tsd-address">Loading...</span></div>
+          </div>
+        </div>
+      </div>
+      <div style="flex:1 1 auto;border-radius:10px;background:${insetBg};border:1px solid rgba(148,163,184,0.2);overflow:hidden;display:flex;flex-direction:column;">
+        <div style="height:40px;padding:0 10px;display:flex;align-items:center;justify-content:space-between;background:${hdrBg};color:#eeeeee;font-size:14px;font-weight:var(--fw-title);letter-spacing:0.04em;text-transform:uppercase;border-bottom:1px solid rgba(255,255,255,0.1);flex-shrink:0;">
+          <span>REPORT CARD</span>
+          <span style="font-size:12px;color:${isCec ? '#facc15' : '#38bdf8'};">${isCec ? '1ST · 2ND · 3RD STEP' : 'TOP PROGRAM'}</span>
+        </div>
+        <div id="tsd-report-body" style="flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;font-size:12px;color:${mutedClr};">
+          <div style="padding:20px;text-align:center;">Loading...</div>
+        </div>
+      </div>
+    </div>
+    <button type="button" id="tsd-close" style="flex-shrink:0;width:100%;height:40px;border-radius:8px;border:1px solid rgba(255,255,255,0.22);background:${hdrBg};color:#eeeeee;font-size:14px;font-weight:var(--fw-title);letter-spacing:0.04em;cursor:pointer;">CLOSE</button>`;
+  document.body.appendChild(modal);
+  modal.querySelector('#tsd-close')?.addEventListener('click', () => modal.remove());
+
+  try {
+    if (_sb && isUuid(studentId)) {
+      const sheetMeta = resolveStudentGradeSheetMeta(studentId, _selectedLevelNumber || 1);
+      const stepTargets = isCec ? [1, 2, 3] : [0];
+      const manualSubjectsByStep = isCec
+        ? {
+            1: ['STORYTELLING', 'GRAMMAR', 'BASIC', 'SPEAKING'],
+            2: ['STORYTELLING', 'GFS', 'GRAMMAR', 'SPEAKING'],
+            3: ['STORYTELLING', 'PRONUNCIATION', 'SPEAKING', 'GRAMMAR']
+          }
+        : { 0: [] };
+
+      const sheetsPromises = [];
+      if (sheetMeta.batch) {
+        stepTargets.forEach(stLvl => {
+          (manualSubjectsByStep[stLvl] || []).forEach(subjCode => {
+            sheetsPromises.push(
+              syncToSheets('getGrades', {
+                institution: sheetMeta.institution,
+                program: sheetMeta.program,
+                batch: sheetMeta.batch,
+                stepLevel: stLvl,
+                subjectCode: subjCode,
+                studentIds: [studentId]
+              })
+                .then(res => ({ stepLevel: stLvl, subjectCode: subjCode, res }))
+                .catch(() => ({ stepLevel: stLvl, subjectCode: subjCode, res: null }))
+            );
+          });
+        });
+      }
+
+      const attemptsSelectFull = 'student_id, test_id, score, total_questions, percentage, effective_score, is_manual_override, is_forgiven, forgiven_reason, is_remedial, is_remedial_unlocked, test_shell_code, test_title, test_type, test_subtype, test_category, theme_code, tests(id, class_id, shell_code, title, test_type, test_subtype, category, display_order, classes(name, code))';
+      const [stuRes, saaRes, attRes] = await Promise.all([
+        _sb.from('students').select('id, photo_url, nickname, gender, birth_date, birthplace, religion, province, city, district, village').eq('id', studentId).maybeSingle(),
+        _sb.from('student_academic_assessments').select('step_level, subject_code, assessment_key, raw_score, target_score, percentage, grade').eq('student_id', studentId),
+        _sb.from('attempts').select(attemptsSelectFull).eq('student_id', studentId).in('status', ['submitted', 'auto_submitted', 'evaluated', 'graded', 'completed', 'SUBMITTED', 'AUTO_SUBMITTED', 'EVALUATED', 'GRADED', 'COMPLETED'])
+      ]);
+      const stuDetail = stuRes?.data;
+
+      if (stuDetail) {
+        const photoEl = modal.querySelector('#tsd-photo');
+        if (photoEl && stuDetail.photo_url) {
+          photoEl.src = stuDetail.photo_url;
+          photoEl.style.objectPosition = getAvatarObjectPosition(stuDetail.photo_url, '50% 15%');
+          hydrateAvatarFaceFocus(photoEl);
+        }
+        const dobEl = modal.querySelector('#tsd-dob');
+        const ageEl = modal.querySelector('#tsd-age');
+        const relEl = modal.querySelector('#tsd-religion');
+        const adrEl = modal.querySelector('#tsd-address');
+        if (dobEl && stuDetail.birth_date) {
+          const d = new Date(stuDetail.birth_date);
+          if (!isNaN(d.getTime())) {
+            const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+            dobEl.textContent = `${String(d.getDate()).padStart(2,'0')} ${months[d.getMonth()]} ${d.getFullYear()}`;
+            if (ageEl) ageEl.textContent = `${calcAge(stuDetail.birth_date)} Yrs`;
+          }
+        }
+        if (relEl && stuDetail.religion) relEl.textContent = stuDetail.religion;
+        const addrParts = [stuDetail.village, stuDetail.district, stuDetail.city, stuDetail.province].filter(Boolean);
+        if (adrEl) adrEl.textContent = addrParts.length ? addrParts.join(', ') : '—';
+      }
+
+      const reportBody = modal.querySelector('#tsd-report-body');
+      const renderDossierReportTable = (sheetResults = []) => {
+      if (reportBody) {
+        const VALID_CV_SUBJECTS = new Set(['VOCABULARY', 'STORYTELLING', 'GRAMMAR', 'BASIC', 'SPEAKING', 'GFS', 'PRONUNCIATION']);
+        const slotPctMap = new Map(); // `${stepLevel}::${subj}::${slotKey}` -> pct (0..100)
+        const labelFromSubject = (code) => {
+          const u = String(code || '').toUpperCase();
+          if (u === 'VOCABULARY') return 'Vocabulary';
+          if (u === 'STORYTELLING') return 'Storytelling';
+          if (u === 'PRONUNCIATION') return 'Pronunciation';
+          if (u === 'SPEAKING') return 'Speaking';
+          if (u === 'BASIC') return 'Basic English';
+          if (u === 'GFS') return 'Grammar for Speaking';
+          if (u === 'GRAMMAR') return 'Grammar';
+          return code || 'Class';
+        };
+        const toPctFromRaw = (rawVal, srcTarget, subj, stepLevel, slotKey) => {
+          if (rawVal == null || isNaN(Number(rawVal))) return null;
+          const numVal = Number(rawVal);
+          const examMeta = getExamsForClass({ modality: subj, code: subj }, stepLevel).find(e => e.key === slotKey);
+          const examTarget = Number(examMeta?.target || (subj === 'STORYTELLING' ? 5 : 100));
+          const sTarget = Number(srcTarget || 0);
+          if (sTarget > 0) {
+            return Math.min(100, Math.max(0, Math.round((numVal / sTarget) * 100)));
+          }
+          if (examTarget <= 5 && numVal > examTarget && numVal <= 100) {
+            return Math.min(100, Math.max(0, Math.round(numVal)));
+          }
+          return examTarget > 0 ? Math.min(100, Math.max(0, Math.round((numVal / examTarget) * 100))) : Math.min(100, Math.max(0, Math.round(numVal)));
+        };
+
+        // 1. Primary Source for Manual Classes: Google Sheets (getGrades per subjectCode)
+        sheetResults.forEach(({ stepLevel, subjectCode, res }) => {
+          const rows = Array.isArray(res?.rows) ? res.rows : [];
+          rows.forEach(row => {
+            if (row.student_id && String(row.student_id) !== String(studentId)) return;
+            const slotKey = normalizeLegacyExamKey(row.exam_key);
+            if (!slotKey) return;
+            const subj = normalizeAcademicSubjectCode(row.subject_code || subjectCode);
+            if (!VALID_CV_SUBJECTS.has(subj)) return;
+            const pct = row.raw_score != null
+              ? toPctFromRaw(row.raw_score, row.target_score, subj, stepLevel, slotKey)
+              : (row.percentage != null ? Math.min(100, Math.max(0, Math.round(Number(row.percentage)))) : null);
+            if (pct != null) {
+              slotPctMap.set(`${stepLevel}::${subj}::${slotKey}`, pct);
+            }
+          });
+        });
+
+        // 2. Supplement Manual Classes from student_academic_assessments (skip VOCABULARY; CBT attempts is authoritative)
+        (saaRes?.data || []).forEach(r => {
+          const subj = normalizeAcademicSubjectCode(r.subject_code);
+          if (!VALID_CV_SUBJECTS.has(subj) || subj === 'VOCABULARY') return;
+          const slotKey = normalizeLegacyExamKey(r.assessment_key);
+          if (!slotKey) return;
+          const stepNum = isCec ? Number(r.step_level || 1) : 0;
+          const mapKey = `${stepNum}::${subj}::${slotKey}`;
+          if (slotPctMap.has(mapKey)) return;
+          const pct = r.percentage != null
+            ? Math.min(100, Math.max(0, Math.round(Number(r.percentage))))
+            : toPctFromRaw(r.raw_score, r.target_score, subj, stepNum, slotKey);
+          if (pct != null) slotPctMap.set(mapKey, pct);
+        });
+
+        // 3. Authoritative CBT Source (`attempts`): Vocabulary (CEC Steps 1-3 & TOP), 2nd Step Storytelling, Basic English
+        const attData = Array.isArray(attRes?.data) ? attRes.data : [];
+        const vocabBuckets = new Map();
+        attData.forEach(att => {
+          const tObj = att.tests || {};
+          const matchedTest = _tests.find(t => t.id === att.test_id);
+          const clsId = tObj.class_id || matchedTest?.class_id;
+          const clsObj = clsId ? _classes.find(c => c.id === clsId) : null;
+          const clsRef = tObj.classes || clsObj || {};
+          const disc = detectClassDiscipline(clsRef.code || clsRef.name || tObj.shell_code || att.test_shell_code || tObj.title || att.test_title);
+          const subj = normalizeAcademicSubjectCode(disc === 'BASIC_ENGLISH' ? 'BASIC' : disc);
+          if (!VALID_CV_SUBJECTS.has(subj)) return;
+
+          let attStepLevel = isCec ? null : 0;
+          if (isCec) {
+            if (clsObj?.class_levels?.length) {
+              const lvls = clsObj.class_levels
+                .map(cl => Number(cl.levels?.level_number || _levels.find(l => l.id === cl.level_id)?.level_number))
+                .filter(Boolean);
+              if (lvls.length) attStepLevel = lvls[0];
+            } else if (clsObj?.level_id) {
+              const lObj = _levels.find(l => l.id === clsObj.level_id);
+              if (lObj?.level_number) attStepLevel = Number(lObj.level_number);
+            }
+            if (!attStepLevel) {
+              const codeHint = String(clsRef.code || tObj.shell_code || att.test_shell_code || '').toUpperCase();
+              const m = codeHint.match(/(?:CAMP-|-)([123])(?:VOC|STR|STO|GRM|BAS|BSC|SPK|GFS|PRN)/);
+              if (m) attStepLevel = Number(m[1]);
+            }
+            if (!attStepLevel) attStepLevel = Number(_selectedLevelNumber || 1);
+          }
+
+          let examKey = resolveExamSlotFromTest(
+            {
+              shell_code: tObj.shell_code || att.test_shell_code,
+              title: tObj.title || att.test_title,
+              test_type: tObj.test_type || att.test_type,
+              test_subtype: tObj.test_subtype || att.test_subtype,
+              category: tObj.category || att.test_category,
+              display_order: tObj.display_order,
+              classes: clsRef
+            },
+            disc,
+            attStepLevel,
+            { themeCode: att.theme_code, levelNumber: attStepLevel }
+          );
+          if (!examKey && subj === 'BASIC') {
+            const code = String(tObj.shell_code || att.test_shell_code || '').toUpperCase();
+            const title = String(tObj.title || att.test_title || '').toLowerCase();
+            const themeCode = String(att.theme_code || '').toUpperCase();
+            if (title.includes('tell me') || code.includes('1BSC-A') || code.includes('1BAS-A') || themeCode === 'A') examKey = 'EX1';
+            else if (title.includes('100 question') || title.includes('selection') || code.includes('1BSC-B') || code.includes('1BSC-C') || code.includes('1BAS-B') || code.includes('1BAS-C') || themeCode === 'B' || themeCode === 'C') examKey = 'EX2';
+          }
+          if (!examKey && !isCec) {
+            const code = String(tObj.shell_code || att.test_shell_code || '').toUpperCase();
+            const tt = String(tObj.test_type || att.test_type || '').toUpperCase();
+            const cat = String(tObj.category || att.test_category || '').toUpperCase();
+            if (tt === 'EXAM' || cat === 'EXAM' || code.includes('-EXAM')) {
+              if (/-0B-EXAM|\bEX2\b/.test(code)) examKey = 'EX2';
+              else if (/-0C-EXAM|\bEX3\b/.test(code)) examKey = 'EX3';
+              else if (/-0D-EXAM|\bEX4\b/.test(code)) examKey = 'EX4';
+              else examKey = 'EX1';
+            }
+          }
+          if (!examKey) return;
+
+          const activeExams = getExamsForClass({ modality: subj, code: subj }, attStepLevel);
+          const examMeta = activeExams.find(e => e.key === examKey);
+          const isStorySystem = isCec && attStepLevel === 2 && subj === 'STORYTELLING';
+          if (!examMeta || (!isStorySystem && examMeta.type === 'WEEKLY_DEPOSIT')) return;
+
+          const isAdminOverride = Boolean(att.is_manual_override);
+          const isRem = Boolean(att.is_remedial_unlocked || att.is_remedial);
+          const isForgiven = Boolean(att.is_forgiven);
+          const fr = String(att.forgiven_reason || '');
+          const mapKey = `${attStepLevel}::${subj}::${examKey}`;
+
+          if (subj === 'VOCABULARY') {
+            const targetScore = Number(examMeta.target || 100);
+            const rawSc = att.score != null ? Number(att.score) : null;
+            const tq = Number(att.total_questions || 0);
+            const shellUp = String(tObj.shell_code || att.test_shell_code || '').toUpperCase();
+            const titleUp = String(tObj.title || att.test_title || '').toUpperCase();
+            const isExplicitWords = fr.includes('[SECTION: WORDS]');
+            const isExplicitPhrases = fr.includes('[SECTION: PHRASES]');
+            const isPhrases = isExplicitPhrases || (!isExplicitWords && (shellUp.includes('PHRASES') || titleUp.includes('PHRASES') || (tq > 0 && tq <= 100 && tq < targetScore * 0.4)));
+            const isUnified = !isExplicitWords && !isExplicitPhrases && tq > 0 && tq >= targetScore;
+            const sectionCap = isUnified ? targetScore : (tq > 0 ? tq : targetScore);
+            let sc = rawSc;
+            if (isRem && !isAdminOverride && !isForgiven && sc !== null && !isNaN(sc)) {
+              sc = Math.min(sc, Math.round(sectionCap * 0.6));
+            }
+            if (isForgiven || isAdminOverride || att.effective_score != null) {
+              let effPct = isForgiven
+                ? Math.max(60, Number(att.effective_score ?? att.percentage ?? 60))
+                : (att.effective_score != null ? Number(att.effective_score) : null);
+              if (effPct != null && !isNaN(effPct)) {
+                if (isRem && !isAdminOverride && !isForgiven) effPct = Math.min(effPct, 60);
+                const effPts = Math.round((effPct / 100) * sectionCap);
+                if (sc === null || isNaN(sc) || isAdminOverride || (isForgiven && effPts > sc)) sc = effPts;
+              }
+            }
+            if (sc === null || isNaN(sc)) return;
+            if (!vocabBuckets.has(mapKey)) {
+              vocabBuckets.set(mapKey, { unified: null, unifiedOverride: false, words: null, wordsOverride: false, phrases: null, phrasesOverride: false, targetScore });
+            }
+            const b = vocabBuckets.get(mapKey);
+            if (isUnified) {
+              if (isAdminOverride || (!b.unifiedOverride && (b.unified === null || sc > b.unified))) {
+                b.unified = sc;
+                if (isAdminOverride) b.unifiedOverride = true;
+              }
+            } else if (isPhrases) {
+              if (isAdminOverride || (!b.phrasesOverride && (b.phrases === null || sc > b.phrases))) {
+                b.phrases = sc;
+                if (isAdminOverride) b.phrasesOverride = true;
+              }
+            } else {
+              if (isAdminOverride || (!b.wordsOverride && (b.words === null || sc > b.words))) {
+                b.words = sc;
+                if (isAdminOverride) b.wordsOverride = true;
+              }
+            }
+            return;
+          }
+
+          if ((isStorySystem || subj === 'BASIC') && (!slotPctMap.has(mapKey) || isAdminOverride || isForgiven)) {
+            let rawPct = att.effective_score != null ? Number(att.effective_score) : (att.percentage != null ? Number(att.percentage) : (att.score != null ? Number(att.score) : null));
+            if (rawPct === null || isNaN(rawPct)) return;
+            if (isRem && !isAdminOverride && !isForgiven) rawPct = Math.min(rawPct, 60);
+            const effPct = isForgiven ? Math.max(isStorySystem ? 40 : 60, rawPct) : rawPct;
+            slotPctMap.set(mapKey, Math.min(100, Math.max(0, Math.round(effPct))));
+          }
+        });
+
+        vocabBuckets.forEach((b, mapKey) => {
+          const totalScore = b.unified !== null ? b.unified : ((b.words || 0) + (b.phrases || 0));
+          const pct = b.targetScore > 0 ? Math.min(100, Math.max(0, Math.round((totalScore / b.targetScore) * 100))) : 0;
+          slotPctMap.set(mapKey, pct);
+        });
+
+        const byGroup = new Map();
+        slotPctMap.forEach((pct, mapKey) => {
+          const [stepStr, subj] = mapKey.split('::');
+          const stepNum = Number(stepStr);
+          const grp = isCec && stepNum >= 1
+            ? `${stepNum}${stepNum === 1 ? 'st' : stepNum === 2 ? 'nd' : 'rd'} Step`
+            : (sheetMeta.program || _selectedTopProgram || 'TOP');
+          const clsLabel = labelFromSubject(subj);
+          if (!byGroup.has(grp)) byGroup.set(grp, new Map());
+          const clsMap = byGroup.get(grp);
+          if (!clsMap.has(clsLabel)) clsMap.set(clsLabel, []);
+          clsMap.get(clsLabel).push(pct);
+        });
+
+        const getPredicate = (avg) => {
+          if (avg >= 100) return { g: '★', p: 'PERFECT', c: isLight ? (isCec ? '#0369a1' : '#2e6f24') : (isCec ? '#38bdf8' : 'var(--grade-a, #22c55e)') };
+          if (avg >= 87) return { g: 'A', p: 'EXCELLENT', c: isLight ? (isCec ? '#0369a1' : '#2e6f24') : (isCec ? '#38bdf8' : 'var(--grade-a, #22c55e)') };
+          if (avg >= 74) return { g: 'B', p: 'VERY GOOD', c: isLight ? (isCec ? '#0e7490' : '#65a30d') : (isCec ? '#2dd4bf' : 'var(--grade-b, #6ce615)') };
+          if (avg >= 60) return { g: 'C', p: 'GOOD', c: isLight ? '#b58900' : 'var(--grade-c, #facc15)' };
+          if (avg >= 40) return { g: 'D', p: 'ENOUGH', c: isLight ? '#ea580c' : 'var(--grade-d, #f47c2d)' };
+          return { g: 'E', p: 'LESS', c: isLight ? '#b91c2e' : 'var(--grade-e, #ef4444)' };
+        };
+
+        const rowOddBg = isLight ? '#eeeeee' : (isCec ? '#1b1b1b' : '#151f36');
+        const rowEvenBg = isLight ? '#e2e2e2' : (isCec ? '#222222' : '#1b2845');
+        const borderClr = isLight ? 'rgba(0,0,0,0.08)' : 'rgba(255,255,255,0.08)';
+
+        let storedTutorPhotos = {};
+        try {
+          const sp = localStorage.getItem('topscore_tutor_photos');
+          if (sp) storedTutorPhotos = JSON.parse(sp) || {};
+        } catch (_) {}
+        const resolveTutorPhoto = (classCode, clsName) => {
+          let t = typeof getTutorForClassCode === 'function' ? getTutorForClassCode(classCode) : null;
+          if (!t && clsName) {
+            const cLow = String(clsName).toLowerCase();
+            const list = (FACULTY_REGISTRY[_currentTenant] && FACULTY_REGISTRY[_currentTenant].length > 0)
+              ? FACULTY_REGISTRY[_currentTenant]
+              : FACULTY_REGISTRY.CEC;
+            t = list.find(x => String(x.specialty || '').toLowerCase().includes(cLow.split(' ')[0])) || list[0];
+          }
+          const photo = t ? (t.photo_url || t.avatar_url || storedTutorPhotos[t.id] || '') : '';
+          const name = t ? (t.name || t.full_name || 'Tutor') : 'Tutor';
+          const init = name.replace(/^(Mr\.|Miss|Ms\.|Mrs\.)\s+/i, '').charAt(0).toUpperCase() || 'T';
+          return { name, photo, init };
+        };
+
+        const tableRows = [];
+        if (isCec) {
+          const cecPlan = [
+            { grp: '1st Step', stepNum: 1, stepHtml: '1<sup>st</sup>', stepColor: isLight ? '#b91c2e' : '#ef4444', classes: ['Vocabulary', 'Storytelling', 'Grammar', 'Basic English', 'Speaking'] },
+            { grp: '2nd Step', stepNum: 2, stepHtml: '2<sup>nd</sup>', stepColor: isLight ? '#b58900' : '#facc15', classes: ['Vocabulary', 'Storytelling', 'Grammar for Speaking', 'Grammar', 'Speaking'] },
+            { grp: '3rd Step', stepNum: 3, stepHtml: '3<sup>rd</sup>', stepColor: isLight ? '#0369a1' : '#38bdf8', classes: ['Vocabulary', 'Storytelling', 'Pronunciation', 'Speaking', 'Grammar'] }
+          ];
+          const codeSuffixMap = {
+            'Vocabulary': 'VOCAB',
+            'Storytelling': 'STORY',
+            'Grammar': 'GRMMR',
+            'Basic English': 'BASIC',
+            'Speaking': 'SPEAK',
+            'Grammar for Speaking': 'GFORS',
+            'Pronunciation': 'PRONC'
+          };
+          cecPlan.forEach(({ grp, stepNum, stepHtml, stepColor, classes }) => {
+            const clsMap = byGroup.get(grp) || new Map();
+            classes.forEach(clsName => {
+              const arr = clsMap.get(clsName);
+              const avg = arr && arr.length ? Math.round(arr.reduce((x, y) => x + y, 0) / arr.length) : null;
+              const pred = avg != null ? getPredicate(avg) : null;
+              const classCode = `CAMP-${stepNum}${codeSuffixMap[clsName] || 'VOCAB'}`;
+              const tutor = resolveTutorPhoto(classCode, clsName);
+              tableRows.push({ stepHtml, stepColor, tutor, clsName, avg, pred });
+            });
+          });
+        } else {
+          const progLabel = String(sheetMeta.program || _selectedTopProgram || 'TOP').toUpperCase();
+          const progColor = progLabel.includes('TAMATA')
+            ? (isLight ? '#b91c2e' : '#ef4444')
+            : (progLabel.includes('SHERATON')
+                ? (isLight ? '#b58900' : '#facc15')
+                : (isLight ? '#2e6f24' : '#22c55e'));
+          const topClsMap = new Map();
+          byGroup.forEach(clsMap => {
+            clsMap.forEach((arr, clsName) => {
+              if (!topClsMap.has(clsName)) topClsMap.set(clsName, []);
+              topClsMap.get(clsName).push(...arr);
+            });
+          });
+          if (topClsMap.size === 0) {
+            topClsMap.set('Vocabulary', []);
+          }
+          topClsMap.forEach((arr, clsName) => {
+            const avg = arr.length ? Math.round(arr.reduce((x, y) => x + y, 0) / arr.length) : null;
+            const pred = avg != null ? getPredicate(avg) : null;
+            const tutor = resolveTutorPhoto(`TOP-${progLabel.slice(0, 3)}VOC`, clsName);
+            tableRows.push({ stepHtml: escapeHtml(progLabel.slice(0, 6)), stepColor: progColor, tutor, clsName, avg, pred });
+          });
+        }
+
+        reportBody.innerHTML = `
+          <table style="width:100%;border-collapse:collapse;table-layout:fixed;font-size:12px;">
+            <colgroup>
+              <col style="width:48px;" />
+              <col style="width:28px;" />
+              <col style="width:auto;" />
+              <col style="width:42px;" />
+              <col style="width:32px;" />
+              <col style="width:84px;" />
+            </colgroup>
+            <tbody>
+              ${tableRows.map((r, i) => {
+                const tutorHtml = r.tutor?.photo
+                  ? `<img src="${escapeHtml(r.tutor.photo)}" referrerpolicy="no-referrer" alt="${escapeHtml(r.tutor.name)}" title="${escapeHtml(r.tutor.name)}" style="width:15px;height:20px;border-radius:4px;object-fit:cover;object-position:50% 15%;display:block;margin:0 auto;" onerror="this.style.display='none'" />`
+                  : `<span title="${escapeHtml(r.tutor?.name || 'Tutor')}" style="width:15px;height:20px;border-radius:4px;background:rgba(148,163,184,0.2);color:${textClr};font-size:12px;font-weight:var(--fw-title);display:inline-flex;align-items:center;justify-content:center;">${escapeHtml(r.tutor?.init || 'T')}</span>`;
+                return `
+                <tr style="height:30px;background:${i % 2 === 0 ? rowOddBg : rowEvenBg};">
+                  <td style="text-align:center;padding:0 4px;font-weight:var(--fw-title);color:${r.stepColor};border-right:1px solid ${borderClr};border-bottom:1px solid ${borderClr};white-space:nowrap;">${r.stepHtml}</td>
+                  <td style="text-align:center;padding:0 3px;border-right:1px solid ${borderClr};border-bottom:1px solid ${borderClr};vertical-align:middle;">${tutorHtml}</td>
+                  <td style="text-align:left;padding:0 6px;color:${textClr};font-weight:var(--fw-body);border-right:1px solid ${borderClr};border-bottom:1px solid ${borderClr};white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(r.clsName)}</td>
+                  <td style="text-align:center;padding:0 2px;font-weight:var(--fw-title);font-variant-numeric:tabular-nums;color:${r.pred ? r.pred.c : mutedClr};border-right:1px solid ${borderClr};border-bottom:1px solid ${borderClr};">${r.avg != null ? `${r.avg}%` : '—'}</td>
+                  <td style="text-align:center;padding:0 2px;font-weight:var(--fw-title);color:${r.pred ? r.pred.c : mutedClr};border-right:1px solid ${borderClr};border-bottom:1px solid ${borderClr};">${r.pred ? r.pred.g : '—'}</td>
+                  <td style="text-align:left;padding:0 6px;font-weight:var(--fw-title);color:${r.pred ? r.pred.c : mutedClr};border-bottom:1px solid ${borderClr};white-space:nowrap;">${r.pred ? r.pred.p : '—'}</td>
+                </tr>`;
+              }).join('')}
+            </tbody>
+          </table>`;
+      }
+      };
+      renderDossierReportTable([]);
+      if (sheetsPromises.length > 0) {
+        Promise.all(sheetsPromises).then((sheetResults) => {
+          if (document.body.contains(modal)) renderDossierReportTable(sheetResults);
+        }).catch(() => {});
+      }
+    }
+  } catch (err) {
+    const rb = modal.querySelector('#tsd-report-body');
+    if (rb) rb.textContent = 'Unable to load scores.';
+  }
+}
+
 if (typeof document !== 'undefined') {
   document.addEventListener('click', (e) => {
     const td = e.target && e.target.closest ? e.target.closest('td.td-student-name[data-nick-student-id]') : null;
     if (!td) return;
     const studentId = td.getAttribute('data-nick-student-id');
-    if (studentId) openTutorNicknamePicker(studentId);
+    if (studentId) openStudentProfileDossier(studentId);
   });
 }
 
@@ -5336,7 +6031,7 @@ if (typeof document !== 'undefined') {
       try {
         const sb = await getSupabase();
         if (sb && cls?.id) {
-          const { data } = await sb.from('tests').select('id, class_id, title, shell_code, status, test_type, test_subtype, category, display_order, total_questions, duration_minutes, working_duration_minutes, answer_type, payload').eq('class_id', cls.id);
+          const { data } = await sb.from('tests').select('id, class_id, title, shell_code, status, test_type, test_subtype, category, display_order, working_duration_minutes, answer_type, payload').eq('class_id', cls.id);
           if (Array.isArray(data) && data.length > 0) {
             tests = data;
             if (typeof _tests !== 'undefined' && Array.isArray(_tests)) {
@@ -5403,19 +6098,37 @@ if (typeof document !== 'undefined') {
       const activeSess = isNormalLive ? normSess : (isRemedialLive ? remSess : null);
       const remainingMinutes = activeSess?.auto_close_at
         ? Math.max(0, Math.ceil((new Date(activeSess.auto_close_at).getTime() - nowMs) / 60000))
-        : (activeSess?.duration_minutes || match?.duration_minutes || 30);
+        : (activeSess?.duration_minutes || match?.working_duration_minutes || payload.duration_minutes || 30);
 
-      const qCount = Number(match?.total_questions || payload.total_questions || 0);
-      const durMins = Number(activeSess?.duration_minutes || match?.duration_minutes || payload.duration_minutes || 30);
+      const qCount = Number(
+        payload.total_questions ||
+        (Array.isArray(payload.questions) ? payload.questions.length : 0) ||
+        (Array.isArray(payload.words) ? payload.words.length : 0) ||
+        (Array.isArray(payload.items) ? payload.items.length : 0) ||
+        0
+      );
+      const durMins = Number(activeSess?.duration_minutes || match?.working_duration_minutes || payload.working_duration_minutes || payload.duration_minutes || 30);
       const paceSec = qCount > 0 ? Math.max(1, Math.round((durMins * 60) / qCount)) : null;
+      const examSlotThemes = [
+        { accent: 'var(--grade-e, #ef4444)', cls: 'exam-theme-e' },
+        { accent: 'var(--grade-c, #facc15)', cls: 'exam-theme-c' },
+        { accent: 'var(--grade-a, #22c55e)', cls: 'exam-theme-a' },
+        { accent: 'var(--grade-star, #a855f7)', cls: 'exam-theme-purple' }
+      ];
+      const slotTheme = examSlotThemes[idx % examSlotThemes.length];
       const rawTitle = match?.title || `${cls?.name || 'Class'} ${slot}`;
-      const cleanTitle = rawTitle.replace(/^.*?(?:Exam\s*\d+\s*[-–:]\s*)/i, '').trim() || rawTitle;
+      const cleanTheme = rawTitle
+        .replace(/^.*?\bExam\s*(?:\d+|[A-D])\s*[-–:]\s*/i, '')
+        .trim();
+      const headerTitle = cleanTheme && cleanTheme.toLowerCase() !== rawTitle.toLowerCase()
+        ? `EXAM ${idx + 1} · ${cleanTheme}`
+        : `EXAM ${idx + 1}`;
       const statusRight = isNormalLive
         ? `<span style="color:var(--grade-a);">LIVE ${remainingMinutes}m</span>`
         : (isRemedialLive
             ? `<span style="color:var(--grade-c);">REM ${remainingMinutes}m</span>`
             : `${totalStudents}/${totalStudents} Ready (100%)`);
-      const halfBtnStyle = 'flex:1 1 0 !important; width:auto !important; min-width:0 !important; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;';
+      const halfBtnStyle = 'flex:1 1 0 !important; width:auto !important; min-width:0 !important; white-space:nowrap;';
 
       const actionButtons = !isLive
         ? `<div class="card-block-row-buttons">
@@ -5428,44 +6141,42 @@ if (typeof document !== 'undefined') {
            </div>`;
 
       return `
-        <div class="theme-test-card-frame" style="height:280px !important; min-height:280px !important; box-sizing:border-box; border:1px solid rgba(255,255,255,0.1); background:#0f172a; border-radius:10px; display:flex; flex-direction:column; justify-content:space-between; overflow:hidden;" data-test-id="${match?.id || ''}">
+        <div class="theme-test-card-frame desk-exam-card ${slotTheme.cls}" style="--exam-slot-accent:${slotTheme.accent};" data-test-id="${match?.id || ''}">
           <div style="display:flex; flex-direction:column;">
-            <div class="title-area title-area-board" style="border-radius:9px 9px 0 0; padding:0 10px;">
-              <div class="title-left-group">
-                <div class="title-icon-box"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg></div>
-                <h3 class="title-text" style="margin:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" title="EXAM ${idx + 1} - ${cleanTitle}">EXAM ${idx + 1} - ${cleanTitle}</h3>
-              </div>
+            <div class="title-area title-area-board">
+              <h3 class="title-text" title="${headerTitle}">${headerTitle}</h3>
+              <div class="title-icon-box"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg></div>
             </div>
-            <div style="padding:10px 10px 0 10px; display:flex; flex-direction:column; gap:6px;">
-              <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; font-size:12px; font-weight:var(--fw-strong); color:#94a3b8;">
-                <span style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0;">${rawTitle}</span>
-                <span style="flex-shrink:0; font-weight:var(--fw-strong); font-variant-numeric:tabular-nums; color:#cbd5e1;">${statusRight}</span>
+            <div class="desk-exam-body">
+              <div class="desk-exam-top-row">
+                <span class="desk-exam-subtitle">${rawTitle}</span>
+                <span class="desk-exam-status">${statusRight}</span>
               </div>
-              <div style="background:rgba(0,0,0,0.35); border:1px solid rgba(255,255,255,0.06); border-radius:6px; padding:6px 10px; display:flex; flex-direction:column; gap:4px; line-height:1.4;">
-                <div style="display:flex; justify-content:space-between; align-items:center; font-size:12px;">
-                  <span style="color:#94a3b8; font-weight:var(--fw-body);">Question Count:</span>
-                  <span style="color:#ffffff; font-weight:var(--fw-strong); font-variant-numeric:tabular-nums;">${qCount > 0 ? qCount : '—'}</span>
+              <div class="desk-exam-meta-box">
+                <div class="desk-exam-meta-row">
+                  <span class="desk-exam-meta-lbl">Question Count:</span>
+                  <span class="desk-exam-meta-val">${qCount > 0 ? qCount : '—'}</span>
                 </div>
-                <div style="display:flex; justify-content:space-between; align-items:center; font-size:12px;">
-                  <span style="color:#94a3b8; font-weight:var(--fw-body);">Time / Question:</span>
-                  <span style="color:#38bdf8; font-weight:var(--fw-strong); font-variant-numeric:tabular-nums;">${paceSec ? `${paceSec}s/Q` : '—'}</span>
+                <div class="desk-exam-meta-row">
+                  <span class="desk-exam-meta-lbl">Time / Question:</span>
+                  <span class="desk-exam-meta-val desk-exam-meta-val-pace">${paceSec ? `${paceSec}s/Q` : '—'}</span>
                 </div>
-                <div style="display:flex; justify-content:space-between; align-items:center; font-size:12px;">
-                  <span style="color:#94a3b8; font-weight:var(--fw-body);">Exam Duration:</span>
-                  <span style="color:#ffffff; font-weight:var(--fw-strong); font-variant-numeric:tabular-nums;">${fmtDur(durMins)}</span>
+                <div class="desk-exam-meta-row">
+                  <span class="desk-exam-meta-lbl">Exam Duration:</span>
+                  <span class="desk-exam-meta-val">${fmtDur(durMins)}</span>
                 </div>
-                <div style="display:flex; justify-content:space-between; align-items:center; font-size:12px;">
-                  <span style="color:#94a3b8; font-weight:var(--fw-body);">Schedule:</span>
-                  <span style="color:#ffffff; font-weight:var(--fw-strong); font-variant-numeric:tabular-nums;">${isLive && activeSess ? `${fmtHm(activeSess.unlocked_at)} – ${fmtHm(activeSess.auto_close_at)}` : '—'}</span>
+                <div class="desk-exam-meta-row">
+                  <span class="desk-exam-meta-lbl">Schedule:</span>
+                  <span class="desk-exam-meta-val">${isLive && activeSess ? `${fmtHm(activeSess.unlocked_at)} – ${fmtHm(activeSess.auto_close_at)}` : 'Standby'}</span>
                 </div>
-                <div style="display:flex; justify-content:space-between; align-items:center; font-size:12px;">
-                  <span style="color:#94a3b8; font-weight:var(--fw-body);">Remaining Time:</span>
-                  <span style="color:${isLive ? (isRemedialLive && !isNormalLive ? 'var(--grade-c)' : 'var(--grade-a)') : '#94a3b8'}; font-weight:var(--fw-strong); font-variant-numeric:tabular-nums;">${isLive ? fmtDur(remainingMinutes) : '—'}</span>
+                <div class="desk-exam-meta-row">
+                  <span class="desk-exam-meta-lbl">Remaining Time:</span>
+                  <span class="desk-exam-meta-val" style="${isLive ? `color:${isRemedialLive && !isNormalLive ? 'var(--grade-c)' : 'var(--grade-a)'};` : ''}">${isLive ? fmtDur(remainingMinutes) : '—'}</span>
                 </div>
               </div>
             </div>
           </div>
-          <div style="padding:0 10px 10px 10px;">${actionButtons}</div>
+          <div class="desk-exam-footer">${actionButtons}</div>
         </div>`;
     }).join('')}</div>`;
 
@@ -5582,7 +6293,6 @@ if (typeof document !== 'undefined') {
     if (!body) return;
     body.innerHTML = '<div style="padding:20px;text-align:center;color:#94a3b8;font-size:12px;">Loading students...</div>';
 
-    const DEFAULT_AVATAR_SVG = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'><rect width='40' height='40' rx='20' fill='%231e293b'/><circle cx='20' cy='15' r='7' fill='%2364748b'/><path d='M8 34c2-6 7-9 12-9s10 3 12 9' fill='%2364748b'/></svg>";
     let students = [];
     let feMap = {};
     try {
@@ -5645,7 +6355,7 @@ if (typeof document !== 'undefined') {
             <col style="width:34px;">
             <col style="width:38px;">
           </colgroup>
-          <thead style="position:sticky;top:0;z-index:2;background:#0f172a;">
+          <thead class="fe-table-head" style="position:sticky;top:0;z-index:2;">
             <tr>
               <th style="text-align:center;padding:6px 2px;">PIC</th>
               <th style="text-align:left !important;padding:6px 8px;">STUDENT</th>
@@ -5681,7 +6391,7 @@ if (typeof document !== 'undefined') {
               return `
                 <tr class="fe-table-row" data-student-id="${st.id}" style="cursor:pointer;height:40px;">
                   <td style="padding:2px 4px;text-align:center;">
-                    <img class="fe-student-avatar" style="width:30px;height:30px;margin:0 auto;display:block;object-fit:cover;object-position:${avatarPos};" src="${avatar}" alt="${st.name}" onerror="this.onerror=null;this.src=&quot;${DEFAULT_AVATAR_SVG}&quot;">
+                    <img class="fe-student-avatar" style="width:auto;height:30px;aspect-ratio:3/4;border-radius:4px;margin:0 auto;display:block;object-fit:cover;object-position:${avatarPos};" src="${avatar}" alt="${st.name}" onerror="this.onerror=null;this.src=&quot;${DEFAULT_AVATAR_SVG}&quot;">
                   </td>
                   <td style="padding:2px 8px;text-align:left !important;">
                     <span class="fe-student-name" style="font-size:12px;font-weight:var(--fw-body);display:block;text-align:left !important;">${statusDot}${renderSmartStudentName(cleanStudentName(st.name), { nickname: st.nickname || '' })}</span>
@@ -5696,7 +6406,7 @@ if (typeof document !== 'undefined') {
           </tbody>
         </table>
       </div>
-      <div style="flex-shrink:0;padding:8px 10px;border:1px solid rgba(148,163,184,0.18);border-radius:10px;background:rgba(15,23,42,0.55);font-size:12px;color:#cbd5e1;display:flex;flex-direction:column;gap:3px;">
+      <div class="fe-grade-legend">
         <div style="display:grid;grid-template-columns:28px 1fr 90px;align-items:center;"><strong style="color:var(--grade-a);">A</strong><span style="text-align:center;">87–99 (22–24)</span><strong style="color:var(--grade-a);text-align:right;">EXCELLENT</strong></div>
         <div style="display:grid;grid-template-columns:28px 1fr 90px;align-items:center;"><strong style="color:var(--grade-b);">B</strong><span style="text-align:center;">74–86 (19–21)</span><strong style="color:var(--grade-b);text-align:right;">VERY GOOD</strong></div>
         <div style="display:grid;grid-template-columns:28px 1fr 90px;align-items:center;"><strong style="color:var(--grade-c);">C</strong><span style="text-align:center;">60–73 (15–18)</span><strong style="color:var(--grade-c);text-align:right;">GOOD</strong></div>
@@ -5760,7 +6470,6 @@ if (typeof document !== 'undefined') {
     _feSeconds = 0;
     let _feLatestReport = fe?.notes || '';
     const parsedNotes = parseFinalExamReportNotes(_feLatestReport);
-    const DEFAULT_AVATAR_SVG = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'><rect width='40' height='40' rx='20' fill='%231e293b'/><circle cx='20' cy='15' r='7' fill='%2364748b'/><path d='M8 34c2-6 7-9 12-9s10 3 12 9' fill='%2364748b'/></svg>";
     const avatar = st.photo_url || DEFAULT_AVATAR_SVG;
     const defaultHint = 'Record the interview session, then click Stop to auto-fill 4-pillar scores &amp; notes.';
     const initTotal = (Number(fe?.tutor_fluency || 0) + Number(fe?.tutor_grammar || 0) + Number(fe?.tutor_comprehension || 0) + Number(fe?.tutor_pronunciation || 0));
@@ -5770,7 +6479,7 @@ if (typeof document !== 'undefined') {
     body.innerHTML = `
       <div style="display:flex;flex-direction:column;gap:10px;height:calc(100dvh - 180px);">
         <div style="display:flex;align-items:stretch;gap:10px;flex-shrink:0;">
-          <img class="fe-detail-photo" src="${avatar}" alt="${st.name}" style="width:90px;height:90px;border-radius:10px;flex-shrink:0;object-fit:cover;object-position:${st.photo_url ? getAvatarObjectPosition(st.photo_url) : '50% 0%'};border:1px solid rgba(148,163,184,0.18);" onerror="this.onerror=null;this.src=&quot;${DEFAULT_AVATAR_SVG}&quot;">
+          <img class="fe-detail-photo" src="${avatar}" alt="${st.name}" style="width:68px;height:90px;aspect-ratio:3/4;border-radius:8px;flex-shrink:0;object-fit:cover;object-position:${st.photo_url ? getAvatarObjectPosition(st.photo_url) : '50% 0%'};border:1px solid rgba(148,163,184,0.18);" onerror="this.onerror=null;this.src=&quot;${DEFAULT_AVATAR_SVG}&quot;">
           <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:10px;">
             <div style="height:40px;padding:0 10px;border:1px solid rgba(148,163,184,0.18);border-radius:10px;background:rgba(15,23,42,0.55);display:flex;align-items:center;gap:6px;">
               <div class="fe-student-name" style="flex:1;min-width:0;font-size:14px;font-weight:var(--fw-strong);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left;">${st.name}</div>
@@ -5785,7 +6494,7 @@ if (typeof document !== 'undefined') {
 
         <div style="flex:1;min-height:0;overflow-y:auto;overflow-x:auto;border:1px solid rgba(148,163,184,0.18);border-radius:10px;background:rgba(15,23,42,0.55);">
           <table class="attendance-4col-table" style="width:100%;border-collapse:collapse;font-size:12px;">
-            <thead style="position:sticky;top:0;z-index:2;background:#0f172a;">
+            <thead class="fe-table-head" style="position:sticky;top:0;z-index:2;">
               <tr style="background:#0f172a;">
                 <th style="text-align:center !important;padding:6px 4px;width:66px;font-size:12px;color:#94a3b8;letter-spacing:0.04em;">PILLAR</th>
                 <th style="text-align:center !important;padding:6px 10px;font-size:12px;color:#94a3b8;letter-spacing:0.04em;">NOTES</th>
@@ -6220,12 +6929,12 @@ if (typeof document !== 'undefined') {
       if (body) {
         body.innerHTML = `
           <div style="display:flex;flex-direction:column;gap:10px;">
-            <div id="btn-enter-final-exam" style="cursor:pointer;padding:10px;border:1px solid rgba(56,189,248,0.35);border-radius:10px;background:rgba(15,23,42,0.72);display:flex;align-items:center;justify-content:space-between;gap:10px;">
+            <div id="btn-enter-final-exam" class="desk-final-exam-card">
               <div>
-                <div style="font-size:14px;font-weight:var(--fw-strong);color:#38bdf8;letter-spacing:0.04em;">FINAL EXAM</div>
-                <div style="font-size:12px;color:#94a3b8;margin-top:2px;">3rd Speaking • 4-Pillar Interview Assessment</div>
+                <div class="desk-final-exam-title">FINAL EXAM</div>
+                <div class="desk-final-exam-sub">3rd Speaking • 4-Pillar Interview Assessment</div>
               </div>
-              <div style="font-size:18px;color:#38bdf8;font-weight:var(--fw-strong);">→</div>
+              <div class="desk-final-exam-arrow">→</div>
             </div>
           </div>`;
         document.getElementById('btn-enter-final-exam')?.addEventListener('click', () => {
@@ -6464,13 +7173,15 @@ if (typeof document !== 'undefined') {
   });
 })();
 
-// Sync P/E/S/A counts into #table-attendance-matrix subheader
+// Sync E/S/A counts into #table-attendance-matrix subheader
 (function initAttendanceSubheaderSync() {
   const pairs = [
-    ['stat-count-p', 'subhdr-count-p'],
     ['stat-count-e', 'subhdr-count-e'],
     ['stat-count-s', 'subhdr-count-s'],
-    ['stat-count-a', 'subhdr-count-a']
+    ['stat-count-a', 'subhdr-count-a'],
+    ['stat-count-e', 'capsule-count-e'],
+    ['stat-count-s', 'capsule-count-s'],
+    ['stat-count-a', 'capsule-count-a']
   ];
   const sync = () => {
     pairs.forEach(([srcId, dstId]) => {

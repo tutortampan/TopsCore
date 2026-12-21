@@ -2097,7 +2097,7 @@ export async function renderInterfaceSettings(area) {
       typography: {
         fontSans: document.getElementById('is-font-sans')?.value || "'Inter', sans-serif",
         fontMono: document.getElementById('is-font-mono')?.value || "'Inter', sans-serif",
-        text1: area.querySelector('.cs-hex-input[data-key="text1"]')?.value || '#ffffff',
+        text1: area.querySelector('.cs-hex-input[data-key="text1"]')?.value || '#cccccc',
         text2: area.querySelector('.cs-hex-input[data-key="text2"]')?.value || '#e2e8f0',
         text3: area.querySelector('.cs-hex-input[data-key="text3"]')?.value || '#94a3b8'
       },

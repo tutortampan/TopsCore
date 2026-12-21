@@ -234,7 +234,7 @@ export const DEFAULT_SYSTEM_GLOSSARY = [
     group: 'Sub-Header (Matriks Tema)',
     term: 'PTS (Poin Nilai)',
     function_desc: 'Poin bilangan bulat hasil ujian atau latihan (dibulatkan ke angka penuh tanpa koma).',
-    color_code: '#ffffff',
+    color_code: '#cccccc',
     color_token: 'Poin Bulat',
     sample_val: '285',
     ssot_ref: 'Kolom Matriks'
@@ -288,7 +288,7 @@ export const DEFAULT_SYSTEM_GLOSSARY = [
     group: 'Header Kolom Roster',
     term: 'STUDENT NAME (Nama Siswa)',
     function_desc: 'Kolom nama lengkap siswa yang ditampilkan jelas sebagai identitas utama tanpa kode nomor induk.',
-    color_code: '#ffffff',
+    color_code: '#cccccc',
     color_token: 'Identitas Siswa',
     sample_val: 'Deswita Mandalika',
     ssot_ref: 'Daftar Siswa'

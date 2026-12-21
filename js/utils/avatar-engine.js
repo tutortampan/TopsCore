@@ -42,7 +42,7 @@ export function generateAvatarSvg(name = '', gender = '') {
   <rect width="240" height="320" rx="16" fill="url(#avatarGrad_${initial})" />
   <circle cx="120" cy="120" r="50" fill="rgba(255,255,255,0.2)" />
   <path d="M 36 288 C 36 210, 204 210, 204 288 Z" fill="rgba(255,255,255,0.2)" />
-  <text x="120" y="138" font-family="Inter, sans-serif" font-size="40" font-weight="800" fill="#ffffff" text-anchor="middle" dominant-baseline="middle">${initial}</text>
+  <text x="120" y="138" font-family="Inter, sans-serif" font-size="40" font-weight="800" fill="#cccccc" text-anchor="middle" dominant-baseline="middle">${initial}</text>
 </svg>`;
 }
 
@@ -823,6 +823,8 @@ export async function detectFaceFocalPoint(imageSource) {
 const _focusScanQueue = [];
 let _focusScanRunning = false;
 
+const _failedFocusUrls = new Set();
+
 async function _drainFocusScanQueue() {
   if (_focusScanRunning) return;
   _focusScanRunning = true;
@@ -830,6 +832,7 @@ async function _drainFocusScanQueue() {
     while (_focusScanQueue.length > 0) {
       const { imgEl, cleanKey } = _focusScanQueue.shift();
       if (!imgEl || !imgEl.isConnected) continue;
+      if (_failedFocusUrls.has(cleanKey)) continue;
       if (parseAvatarFocus(imgEl.src)) continue;
       const cache = _loadFocusCache();
       if (cache[cleanKey]) {
@@ -845,6 +848,8 @@ async function _drainFocusScanQueue() {
         if (imgEl.isConnected) {
           imgEl.style.objectPosition = `${focus.x}% ${focus.y}%`;
         }
+      } else {
+        _failedFocusUrls.add(cleanKey);
       }
     }
   } finally {
@@ -862,7 +867,7 @@ export function hydrateAvatarFaceFocus(imgEl) {
   imgEl.style.objectPosition = pos;
   if (parseAvatarFocus(imgEl.src)) return;
   const cleanKey = _stripUrlQueryAndHash(imgEl.src);
-  if (!cleanKey || _loadFocusCache()[cleanKey]) return;
+  if (!cleanKey || _failedFocusUrls.has(cleanKey) || _loadFocusCache()[cleanKey]) return;
   if (_focusScanQueue.length < 40 && !_focusScanQueue.some(item => item.imgEl === imgEl)) {
     _focusScanQueue.push({ imgEl, cleanKey });
     _drainFocusScanQueue();

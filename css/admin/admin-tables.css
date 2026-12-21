@@ -72,7 +72,7 @@
   font-weight: var(--fw-strong) !important;
   letter-spacing: 0.04em !important;
   text-transform: uppercase !important;
-  color: #ffffff !important;
+  color: #cccccc !important;
   background: var(--admin-header-bg, #0f172a) !important;
   border-bottom: 2px solid rgba(255, 255, 255, 0.28) !important;
   box-shadow: none !important;
@@ -253,7 +253,7 @@ th.sub-hdr:not(:last-child):not(.super-hdr-divider):not(.col-test-theme-grade):n
   font-size: 12px !important;
   line-height: 20px !important;
   font-weight: var(--fw-body);
-  color: #ffffff;
+  color: #cccccc;
   border-bottom: 1px solid rgba(255, 255, 255, 0.05) !important;
   border-right: none !important;
   border-top: none !important;
@@ -712,7 +712,7 @@ input[type="checkbox"], input[type="radio"] {
   top: 0 !important;
   z-index: 10 !important;
   background: var(--admin-header-bg, #0f172a) !important;
-  color: #ffffff !important;
+  color: #cccccc !important;
   font-weight: var(--fw-strong) !important;
   text-transform: uppercase !important;
   font-size: 12px !important;
@@ -728,7 +728,7 @@ input[type="checkbox"], input[type="radio"] {
 .matrix-table td {
   padding: 4px 8px !important;
   font-size: 12px !important;
-  color: #ffffff;
+  color: #cccccc;
   border-right: 1px solid rgba(255, 255, 255, 0.06);
   border-bottom: 1px solid rgba(255, 255, 255, 0.05);
   vertical-align: middle;
@@ -1130,7 +1130,7 @@ body.sidebar-collapsed .admin-main {
 #class-attendance-grid thead th *,
 #class-attendance-grid .datagrid-thead th,
 #class-attendance-grid .datagrid-thead th * {
-  color: #ffffff !important;
+  color: #cccccc !important;
 }
 
 #class-attendance-grid th.super-hdr {
@@ -1147,7 +1147,7 @@ body.sidebar-collapsed .admin-main {
   height: 30px !important;
   vertical-align: middle !important;
   box-sizing: border-box !important;
-  color: #ffffff !important;
+  color: #cccccc !important;
   position: sticky !important;
   top: 0 !important;
   z-index: 22 !important;
@@ -1171,7 +1171,7 @@ th.super-th {
   left: 0 !important;
   z-index: 37 !important;
   background: var(--admin-row-hover, #1e293b) !important;
-  color: #ffffff !important;
+  color: #cccccc !important;
   font-weight: var(--fw-title) !important;
   letter-spacing: 0.04em !important;
   border-left: 2px solid rgba(255, 255, 255, 0.28) !important;
@@ -1193,7 +1193,7 @@ th.super-hdr-security,
 th.super-hdr-class,
 .super-hdr-class {
   background: var(--admin-row-hover, #1e293b) !important;
-  color: #ffffff !important;
+  color: #cccccc !important;
   font-weight: var(--fw-title) !important;
   letter-spacing: 0.04em !important;
   border-right: 2px solid rgba(255, 255, 255, 0.22) !important;
@@ -1207,7 +1207,7 @@ th.super-hdr-overall {
   top: 0 !important;
   z-index: 30 !important;
   background: var(--admin-canvas-bg, #0b1120) !important;
-  color: #ffffff !important;
+  color: #cccccc !important;
   font-weight: var(--fw-title) !important;
   letter-spacing: 0.04em !important;
   border-top: 2px solid rgba(255, 255, 255, 0.28) !important;
@@ -1227,7 +1227,7 @@ th.super-hdr-overall {
   left: 0 !important;
   z-index: 35 !important;
   background: var(--admin-row-hover, #1e293b) !important;
-  color: #ffffff !important;
+  color: #cccccc !important;
   border-right: 2px solid rgba(255, 255, 255, 0.22) !important;
   box-shadow: 2px 0 6px rgba(0, 0, 0, 0.35);
 }
@@ -1414,7 +1414,7 @@ th.super-hdr-exam {
   font-weight: var(--fw-strong) !important;
   line-height: 30px !important;
   height: 30px !important;
-  color: #ffffff !important;
+  color: #cccccc !important;
   position: sticky !important;
   top: 30px !important;
   z-index: 18 !important;
@@ -1671,7 +1671,7 @@ th.col-theme-task {
 /* TASK Columns (Pure White Number) */
 #class-attendance-grid th.col-task .test-num,
 #class-attendance-grid th.col-quiz .test-num {
-  color: #ffffff !important;
+  color: #cccccc !important;
 }
 
 /* TEST Columns (Clean & Sleek Contrast-Based Line Structure) */
@@ -1756,7 +1756,7 @@ th.col-theme-task {
 }
 
 #class-attendance-grid th.col-exam .test-num {
-  color: #ffffff !important;
+  color: #cccccc !important;
   font-weight: var(--fw-strong);
   background: rgba(255, 255, 255, 0.08);
   border: 1px solid rgba(255, 255, 255, 0.16);
@@ -1840,8 +1840,8 @@ th.col-theme-task {
   white-space: nowrap;
 }
 
-#class-attendance-grid .test-subtag-wrd { color: #ffffff !important; }
-#class-attendance-grid .test-subtag-phr { color: #ffffff !important; }
+#class-attendance-grid .test-subtag-wrd { color: #cccccc !important; }
+#class-attendance-grid .test-subtag-phr { color: #cccccc !important; }
 #class-attendance-grid .test-subtag-task { color: #38bdf8 !important; }
 #class-attendance-grid .test-subtag-test-pts { color: #38bdf8 !important; }
 #class-attendance-grid .test-subtag-test-score { color: #38bdf8 !important; }
@@ -1856,7 +1856,7 @@ th.col-subhdr-students-data,
 #class-attendance-grid thead tr:nth-child(2) th.col-sticky-2,
 #class-attendance-grid thead tr:nth-child(2) th.col-subhdr-students-data {
   background: var(--admin-row-hover, #1e293b) !important;
-  color: #ffffff !important;
+  color: #cccccc !important;
 }
 th.col-subhdr-students-data *,
 .datagrid-table thead tr:nth-child(2) th.col-subhdr-students-data *,
@@ -1866,7 +1866,7 @@ th.col-subhdr-students-data *,
 #class-attendance-grid thead tr:nth-child(2) th.col-subhdr-students-data *,
 #class-attendance-grid thead tr:nth-child(2) th.col-sticky-1 .datagrid-header-label,
 #class-attendance-grid thead tr:nth-child(2) th.col-sticky-2 .datagrid-header-label {
-  color: #ffffff !important;
+  color: #cccccc !important;
   font-weight: var(--fw-strong) !important;
 }
 
@@ -1989,7 +1989,7 @@ th.col-subhdr-overall,
 #class-attendance-grid thead tr:nth-child(2) th.col-overall,
 #class-attendance-grid thead tr:nth-child(2) th.col-subhdr-theme-overall {
   background: var(--admin-canvas-bg, #0b1120) !important;
-  color: #ffffff !important;
+  color: #cccccc !important;
 }
 th.col-subhdr-theme-overall *,
 th.col-subhdr-overall *,
@@ -1999,7 +1999,7 @@ th.col-subhdr-overall *,
 #class-attendance-grid thead tr:nth-child(2) th.col-subhdr-theme-overall *,
 #class-attendance-grid thead tr:nth-child(2) th.col-overall .datagrid-header-label,
 #class-attendance-grid thead tr:nth-child(2) th.col-subhdr-theme-overall .datagrid-header-label {
-  color: #ffffff !important;
+  color: #cccccc !important;
   font-weight: var(--fw-strong) !important;
 }
 
@@ -2007,12 +2007,12 @@ th.col-subhdr-demographic,
 .datagrid-table thead tr:nth-child(2) th.col-subhdr-demographic,
 .datagrid-table thead tr:not(.datagrid-super-header-row) th.col-subhdr-demographic {
   background: var(--admin-row-hover, #1e293b) !important;
-  color: #ffffff !important;
+  color: #cccccc !important;
 }
 th.col-subhdr-demographic *,
 .datagrid-table thead tr:nth-child(2) th.col-subhdr-demographic *,
 .datagrid-table thead tr:not(.datagrid-super-header-row) th.col-subhdr-demographic * {
-  color: #ffffff !important;
+  color: #cccccc !important;
   font-weight: var(--fw-strong) !important;
 }
 
@@ -2020,12 +2020,12 @@ th.col-subhdr-address,
 .datagrid-table thead tr:nth-child(2) th.col-subhdr-address,
 .datagrid-table thead tr:not(.datagrid-super-header-row) th.col-subhdr-address {
   background: var(--admin-row-hover, #1e293b) !important;
-  color: #ffffff !important;
+  color: #cccccc !important;
 }
 th.col-subhdr-address *,
 .datagrid-table thead tr:nth-child(2) th.col-subhdr-address *,
 .datagrid-table thead tr:not(.datagrid-super-header-row) th.col-subhdr-address * {
-  color: #ffffff !important;
+  color: #cccccc !important;
   font-weight: var(--fw-strong) !important;
 }
 
@@ -2033,12 +2033,12 @@ th.col-subhdr-security,
 .datagrid-table thead tr:nth-child(2) th.col-subhdr-security,
 .datagrid-table thead tr:not(.datagrid-super-header-row) th.col-subhdr-security {
   background: var(--admin-row-hover, #1e293b) !important;
-  color: #ffffff !important;
+  color: #cccccc !important;
 }
 th.col-subhdr-security *,
 .datagrid-table thead tr:nth-child(2) th.col-subhdr-security *,
 .datagrid-table thead tr:not(.datagrid-super-header-row) th.col-subhdr-security * {
-  color: #ffffff !important;
+  color: #cccccc !important;
   font-weight: var(--fw-strong) !important;
 }
 
@@ -2046,12 +2046,12 @@ th.col-subhdr-class,
 .datagrid-table thead tr:nth-child(2) th.col-subhdr-class,
 .datagrid-table thead tr:not(.datagrid-super-header-row) th.col-subhdr-class {
   background: var(--admin-row-hover, #1e293b) !important;
-  color: #ffffff !important;
+  color: #cccccc !important;
 }
 th.col-subhdr-class *,
 .datagrid-table thead tr:nth-child(2) th.col-subhdr-class *,
 .datagrid-table thead tr:not(.datagrid-super-header-row) th.col-subhdr-class * {
-  color: #ffffff !important;
+  color: #cccccc !important;
   font-weight: var(--fw-strong) !important;
 }
 
@@ -2076,7 +2076,7 @@ th.col-subhdr-topic * {
 #blueprint-matrix-table thead tr:nth-child(2) th.col-subhdr-vocab,
 th.col-subhdr-vocab {
   background: linear-gradient(rgba(168, 85, 247, 0.20), rgba(168, 85, 247, 0.20)), #0b1120 !important;
-  color: #ffffff !important;
+  color: #cccccc !important;
 }
 #blueprint-matrix-table th.bp-sh-vocab *,
 #blueprint-matrix-table thead tr:nth-child(2) th.col-subhdr-vocab *,
@@ -2390,7 +2390,7 @@ th.col-subhdr-status * {
 
 .attendance-theme-pill:hover {
   background: rgba(255, 255, 255, 0.1);
-  color: #fff;
+  color: #cccccc;
   border-color: rgba(255, 255, 255, 0.3);
 }
 
@@ -2743,7 +2743,7 @@ tfoot.datagrid-tfoot,
 .smart-empty-title {
   font-size: 16px;
   font-weight: var(--fw-strong);
-  color: #ffffff;
+  color: #cccccc;
   margin: 0;
 }
 
@@ -2762,7 +2762,7 @@ tfoot.datagrid-tfoot,
   border-radius: 6px;
   background: rgba(255, 255, 255, 0.08);
   border: 1px solid rgba(255, 255, 255, 0.15);
-  color: #ffffff;
+  color: #cccccc;
   cursor: pointer;
   transition: all 0.15s ease;
 }
@@ -3410,7 +3410,7 @@ body.global-edit-mode-on .student-inline-score-input {
 body.global-edit-mode-on .student-inline-pin-input {
   font-family: var(--fm-font-sans, 'Inter', sans-serif) !important;
   letter-spacing: 0.08em !important;
-  color: #ffffff !important;
+  color: #cccccc !important;
   text-align: center !important;
 }
 
@@ -3504,7 +3504,7 @@ button[data-edit-subj]:hover,
 button[data-edit-level]:hover {
   background: rgba(56, 189, 248, 0.15) !important;
   border-color: #38bdf8 !important;
-  color: #ffffff !important;
+  color: #cccccc !important;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35) !important;
 }
 

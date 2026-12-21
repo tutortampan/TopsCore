@@ -4,6 +4,7 @@
 // Students NEVER need to manually clear their browser cache.
 const BUILD_DATE = '20261218_v366';
 const CACHE_NAME = `topscore-cache-${BUILD_DATE}`;
+const AVATAR_CACHE_NAME = 'topscore-avatar-photos-v1';
 const ASSETS_TO_CACHE = [
   './',
   './cec.html',
@@ -123,7 +124,24 @@ self.addEventListener('fetch', event => {
   if (event.request.url.includes('supabase.co')) return;
 
   const url = new URL(event.request.url);
-  // Bypass third-party origins (Google Fonts, CDNs) so browser loads them natively via <link> without Service Worker connect-src CSP restrictions
+  // Cache-First for Google Drive student/tutor portrait photos (no-cors <img> requests only to avoid opaque-on-cors error)
+  if (url.hostname === 'lh3.googleusercontent.com' && event.request.mode === 'no-cors') {
+    event.respondWith(
+      caches.open(AVATAR_CACHE_NAME).then(cache =>
+        cache.match(event.request).then(cached => {
+          if (cached) return cached;
+          return fetch(event.request).then(response => {
+            if (response && (response.status === 200 || response.type === 'opaque')) {
+              cache.put(event.request, response.clone());
+            }
+            return response;
+          }).catch(() => cached);
+        })
+      )
+    );
+    return;
+  }
+  // Bypass other third-party origins (Google Fonts, CDNs) so browser loads them natively via <link> without Service Worker connect-src CSP restrictions
   if (url.origin !== self.location.origin) return;
 
   // Bypass Service Worker cache on local dev servers (Five Server / Live Server) so edits reflect immediately

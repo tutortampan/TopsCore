@@ -15,10 +15,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/style.min.css?v=20261221_v381" />
-  <link rel="stylesheet" href="css/tutor.min.css?v=20261221_v381" />
+  <link rel="stylesheet" href="css/style.min.css?v=20261221_v384" />
+  <link rel="stylesheet" href="css/tutor.min.css?v=20261221_v384" />
   <link rel="preload" href="./js/vendor/supabase.js" as="script" />
-  <link rel="modulepreload" href="./js/tutor.js?v=20261221_v365" />
+  <link rel="modulepreload" href="./js/tutor.js?v=20261221_v366" />
   <link rel="modulepreload" href="./js/api.js" />
   <link rel="modulepreload" href="./js/app.js?v=20261106_v160" />
   <link rel="modulepreload" href="./js/grading.js" />
@@ -33,37 +33,30 @@
   
   <!-- Mandatory Tutor Login Gate (Hidden once authenticated for this institution) -->
   <div id="tutor-login-gate" class="hidden tutor-gate-overlay" style="position:fixed;inset:0 0 40px 0;z-index:9500;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:0;overflow:hidden;">
-    <div class="tutor-gate-brand" style="width:100%;min-height:100px;max-height:160px;flex:1 1 auto;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:10px;box-sizing:border-box;"><img src="icons/top-logo-white.png" alt="TOP" style="height:50%;max-height:80px;width:auto;max-width:100%;object-fit:contain;" /></div>
-    <div style="width:100%;max-width:440px;margin-top:0;padding:10px;box-sizing:border-box;flex:0 0 auto;display:flex;flex-direction:column;">
-    <div class="tutor-gate-card" style="width:100%;border-radius:10px;overflow:hidden;display:flex;flex-direction:column;">
-      <div style="padding:10px;display:flex;flex-direction:column;gap:10px;">
-        <div id="tutor-login-preview" class="tutor-gate-preview" style="padding:0;border-radius:10px;display:flex;flex-direction:column;gap:0;overflow:hidden;">
-          <div id="tutor-login-fullname" class="tutor-gate-fullname" style="height:40px;min-height:40px;padding:0 10px;font-size:16px;font-weight:var(--fw-title);text-align:left;display:flex;align-items:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">—</div>
-          <div class="tutor-gate-bio-wrap" style="padding:10px;display:flex;align-items:stretch;gap:10px;">
-            <div class="tutor-gate-avatar-wrap"><img id="tutor-login-avatar" class="tutor-gate-avatar" src="icons/tutor-icon-192.png" alt="Tutor" /></div>
-            <div class="tutor-gate-bio-grid" style="min-width:0;flex:1;display:grid;grid-template-columns:34px 1fr;gap:0 8px;font-size:12px;line-height:1.2;align-items:start;">
-              <span class="tutor-gate-bio-lbl" style="font-weight:var(--fw-strong);">DoB:</span>
-              <span id="tutor-login-dob" class="tutor-gate-bio-val" style="font-weight:var(--fw-strong);">—</span>
-              <span class="tutor-gate-bio-lbl" style="font-weight:var(--fw-strong);">Age:</span>
-              <span id="tutor-login-age" class="tutor-gate-bio-val" style="font-weight:var(--fw-strong);">—</span>
-              <span class="tutor-gate-bio-lbl" style="font-weight:var(--fw-strong);">Rel:</span>
-              <span id="tutor-login-rel" class="tutor-gate-bio-val" style="font-weight:var(--fw-strong);">—</span>
-              <span class="tutor-gate-bio-lbl" style="font-weight:var(--fw-strong);">Adr:</span>
-              <span id="tutor-login-adr" class="tutor-gate-bio-val" style="font-weight:var(--fw-strong);word-break:break-word;">—</span>
+    <div class="tutor-gate-brand" style="width:100%;min-height:100px;max-height:150px;flex:1 1 auto;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:10px;box-sizing:border-box;"><img src="icons/top-logo-white.png" alt="TOP" style="height:50%;max-height:50%;width:auto;max-width:100%;object-fit:contain;" /></div>
+    <div class="tutor-gate-body" style="width:100%;max-width:450px;margin:0 auto;padding:10px;box-sizing:border-box;flex:1 1 0;min-height:0;display:flex;flex-direction:column;gap:10px;">
+        <select id="tutor-login-select" class="tutor-gate-select" aria-label="Tutor Name" style="width:100%;height:40px;padding:0 10px;border-radius:10px;font-size:14px;font-weight:var(--fw-strong);flex-shrink:0;"></select>
+        <div id="tutor-login-preview" class="tutor-gate-preview person-bento-card" style="--bento-accent:#131c31;flex-shrink:0;">
+          <div class="person-bento-head">
+            <div id="tutor-login-fullname" class="person-bento-name">—</div>
+            <div class="person-bento-meta">TOP Tutor</div>
+          </div>
+          <div class="person-bento-body">
+            <div class="person-bento-avatar"><img id="tutor-login-avatar" src="icons/tutor-icon-192.png" alt="Tutor" /></div>
+            <div class="person-bento-grid">
+              <div class="person-bento-cell"><span class="person-bento-lbl">Date of Birth</span><span id="tutor-login-dob" class="person-bento-val">—</span></div>
+              <div class="person-bento-cell"><span class="person-bento-lbl">Age</span><span id="tutor-login-age" class="person-bento-val">—</span></div>
+              <div class="person-bento-cell"><span class="person-bento-lbl">Religion</span><span id="tutor-login-rel" class="person-bento-val">—</span></div>
+              <div class="person-bento-cell person-bento-cell--full"><span class="person-bento-lbl">Address</span><span id="tutor-login-adr" class="person-bento-val">—</span></div>
             </div>
           </div>
         </div>
-        <div style="display:flex;flex-direction:column;gap:4px;">
-          <label for="tutor-login-select" class="tutor-gate-label" style="font-size:12px;font-weight:var(--fw-strong);text-transform:uppercase;">Tutor Name</label>
-          <select id="tutor-login-select" class="tutor-gate-select" style="width:100%;height:40px;padding:0 10px;border-radius:10px;font-size:14px;font-weight:var(--fw-strong);"></select>
-        </div>
-        <div class="tutor-gate-pin-box" style="padding:10px;border-radius:10px;text-align:center;display:flex;flex-direction:column;gap:10px;">
-          <div class="tutor-gate-pin-title" style="font-size:12px;font-weight:var(--fw-strong);text-transform:uppercase;">Enter 4-Digit Tutor PIN</div>
+        <div class="tutor-gate-pin-box" style="padding:10px;border-radius:10px;text-align:center;display:flex;flex-direction:column;justify-content:space-between;gap:10px;flex:1 1 0;min-height:0;">
           <div class="tutor-pin-row">
-            <input class="tutor-pin-digit" id="tutor-pin-0" type="password" inputmode="none" readonly maxlength="1" autocomplete="off" />
-            <input class="tutor-pin-digit" id="tutor-pin-1" type="password" inputmode="none" readonly maxlength="1" autocomplete="off" />
-            <input class="tutor-pin-digit" id="tutor-pin-2" type="password" inputmode="none" readonly maxlength="1" autocomplete="off" />
-            <input class="tutor-pin-digit" id="tutor-pin-3" type="password" inputmode="none" readonly maxlength="1" autocomplete="off" />
+            <input class="tutor-pin-digit" id="tutor-pin-0" type="text" inputmode="none" readonly maxlength="1" autocomplete="off" />
+            <input class="tutor-pin-digit" id="tutor-pin-1" type="text" inputmode="none" readonly maxlength="1" autocomplete="off" />
+            <input class="tutor-pin-digit" id="tutor-pin-2" type="text" inputmode="none" readonly maxlength="1" autocomplete="off" />
+            <input class="tutor-pin-digit" id="tutor-pin-3" type="text" inputmode="none" readonly maxlength="1" autocomplete="off" />
           </div>
           <div class="tutor-pin-keypad" id="tutor-pin-keypad" role="group" aria-label="Numeric Keypad">
             <button type="button" class="tutor-pin-key-btn" data-key="1">1</button>
@@ -80,9 +73,6 @@
             <button type="button" class="tutor-pin-key-btn tutor-pin-key-action" data-key="back">⌫</button>
           </div>
         </div>
-        <button type="button" id="btn-tutor-login-submit" class="btn-tutor-signin" style="width:100%;height:40px;border-radius:10px;border:none;font-size:14px;font-weight:var(--fw-strong);text-transform:uppercase;letter-spacing:0.04em;cursor:pointer;">Sign In</button>
-      </div>
-    </div>
     </div>
   </div>
   <div id="tutor-app-container">
@@ -99,8 +89,17 @@
       <span id="tutor-sync-pill-text">Offline Mode</span>
     </button>
 
-    <!-- Active Classroom Header (60px, Full End-to-End): Class Name (Left) + Tutor Name & Squircle Photo (Right) -->
+    <!-- Active Classroom Header (50px, 3-Column Equal Grid: 1st Meeting [Red] | Class [Yellow] | Tutor [Green]) -->
     <div id="desk-classroom-header" class="hidden" role="banner">
+      <div class="dch-meeting-chip">
+        <div class="dch-meeting-box">
+          <span class="dch-meeting-display" id="dch-meeting-display">1<sup>st</sup></span>
+          <select id="arena-meeting-input" class="dch-meeting-select" title="Select meeting number" aria-label="Meeting number">
+            <option value="1">1ˢᵗ</option>
+          </select>
+        </div>
+        <span class="dch-meeting-lbl">Meeting</span>
+      </div>
       <span class="dch-class-name" id="dch-class-name">Class</span>
       <div class="dch-tutor-chip">
         <span class="dch-tutor-name" id="dch-tutor-name">Tutor</span>
@@ -108,17 +107,17 @@
       </div>
     </div>
 
-    <!-- TOP Program Filter Bar (Evnikom | Sheraton | Tamata — Alphabetical) - 60px Full-Bleed Bar -->
+    <!-- TOP Program Filter Bar (Tamata | Sheraton | Evnikom) - 60px Full-Bleed Bar -->
     <div class="tutor-field universal-level-bar" id="box-top-program-selector" style="margin-bottom:0;">
       <div class="segmented-select-bar three-level-cards" id="top-program-bar">
-        <button type="button" class="btn-segment level-card prog-evn active" data-program="EVNIKOM" id="btn-prog-evn" title="Evnikom">
-          <span class="lvl-card-num">EVNIKOM</span>
+        <button type="button" class="btn-segment level-card prog-tmt active" data-program="TAMATA" id="btn-prog-tmt" title="Tamata">
+          <span class="lvl-card-num">TAMATA</span>
         </button>
         <button type="button" class="btn-segment level-card prog-shr" data-program="SHERATON" id="btn-prog-shr" title="Sheraton">
           <span class="lvl-card-num">SHERATON</span>
         </button>
-        <button type="button" class="btn-segment level-card prog-tmt" data-program="TAMATA" id="btn-prog-tmt" title="Tamata">
-          <span class="lvl-card-num">TAMATA</span>
+        <button type="button" class="btn-segment level-card prog-evn" data-program="EVNIKOM" id="btn-prog-evn" title="Evnikom">
+          <span class="lvl-card-num">EVNIKOM</span>
         </button>
       </div>
     </div>
@@ -140,7 +139,7 @@
     <!-- Scrollable Blade Viewport -->
     <main class="tutor-blade-container" id="tutor-blade-container">
 
-      <!-- Top Info Card: Live Time | Day | Date (40px Segmented Card on ATTEND & SCORES, hidden on FINES) -->
+      <!-- Top Info Card: Live Time | Day | Date (switches to ABSENT | SICK | EXCUSED inside Attendance) -->
       <header class="tutor-header" id="tutor-top-header">
         <div class="time-bento-grid" id="session-info-panel">
           <div class="time-bento-card bento-time" title="Current Time">
@@ -156,9 +155,23 @@
             <span class="info-val info-live-date" id="info-live-date">--/--/----</span>
           </div>
         </div>
+        <div class="time-bento-grid" id="attendance-summary-capsule">
+          <div class="time-bento-card bento-time" title="Absent Count">
+            <span class="info-lbl">ABSENT</span>
+            <span class="info-val" id="capsule-count-a">0</span>
+          </div>
+          <div class="time-bento-card bento-day" title="Sick Count">
+            <span class="info-lbl">SICK</span>
+            <span class="info-val" id="capsule-count-s">0</span>
+          </div>
+          <div class="time-bento-card bento-date" title="Excused Count">
+            <span class="info-lbl">EXCUSED</span>
+            <span class="info-val" id="capsule-count-e">0</span>
+          </div>
+        </div>
         <!-- Hidden Compatibility Hooks for Logic Engines -->
         <span class="hidden" id="tutor-header-title" style="display:none !important;">TOP</span>
-        <span class="hidden" id="tutor-header-class-name" style="display:none !important;">Evnikom Vocabulary</span>
+        <span class="hidden" id="tutor-header-class-name" style="display:none !important;">Tamata Vocabulary</span>
         <span class="hidden" id="tutor-header-emblem" style="display:none !important;"></span>
         <span class="hidden" id="session-status-badge" style="display:none !important;"></span>
         <span class="hidden" id="session-status-text" style="display:none !important;">STANDBY</span>
@@ -187,31 +200,22 @@
             </div>
           </div>
 
-          <!-- Section C: TUTOR CARD (Uniform Person Card: Name Header, 3:4 Photo, DoB -> Age -> Rel -> Adr) -->
-          <div class="tutor-id-card-item" id="tutor-profile-card">
-            <!-- 1. Title Area Banner -->
-            <div class="tutor-card-banner gender-male" id="tutor-card-banner">
-              <span class="tutor-banner-nickname" id="tutor-card-name">Mr. Taufan Hadi Ahmad</span>
+          <!-- Section C: TUTOR CARD (Apple Bento Inset Person Card SSOT) -->
+          <div class="tutor-id-card-item person-bento-card" id="tutor-profile-card" style="--bento-accent:#131c31;">
+            <div class="person-bento-head" id="tutor-card-banner">
+              <span class="person-bento-name" id="tutor-card-name">Mr. Taufan Hadi Ahmad</span>
+              <span class="person-bento-meta">TOP Tutor</span>
             </div>
-
-            <!-- 2. Card Body Content (Photo + DoB, Age, Rel, Adr) -->
-            <div class="tutor-card-body">
-              <!-- Left: Photo Box -->
-              <div class="tutor-photo-box" id="tutor-avatar-container" title="Photo managed strictly via Admin Panel">
+            <div class="person-bento-body">
+              <div class="person-bento-avatar" id="tutor-avatar-container" title="Photo managed strictly via Admin Panel">
                 <span id="tutor-avatar-initial">foto</span>
                 <img id="tutor-avatar-img" class="hidden" alt="Tutor Photo" />
               </div>
-
-              <!-- Right: Metadata Rows (DoB -> Age -> Rel -> Adr) -->
-              <div class="tutor-card-metadata" style="min-width:0;flex:1;display:grid;grid-template-columns:34px 1fr;gap:0 8px;font-size:12px;line-height:1.2;align-items:start;">
-                <span class="meta-lbl" style="font-weight:var(--fw-strong);">DoB:</span>
-                <span class="meta-val" id="tutor-demographics-dob" style="font-weight:var(--fw-strong);">07 Nov 1987</span>
-                <span class="meta-lbl" style="font-weight:var(--fw-strong);">Age:</span>
-                <span class="meta-val" id="tutor-demographics-age" style="font-weight:var(--fw-strong);">39 Years Old</span>
-                <span class="meta-lbl" style="font-weight:var(--fw-strong);">Rel:</span>
-                <span class="meta-val" id="tutor-demographics-religion" style="font-weight:var(--fw-strong);">Islam</span>
-                <span class="meta-lbl" style="font-weight:var(--fw-strong);">Adr:</span>
-                <span class="meta-val" id="tutor-demographics-address" style="font-weight:var(--fw-strong);word-break:break-word;">—</span>
+              <div class="person-bento-grid">
+                <div class="person-bento-cell"><span class="person-bento-lbl">Date of Birth</span><span class="person-bento-val" id="tutor-demographics-dob">07 Nov 1987</span></div>
+                <div class="person-bento-cell"><span class="person-bento-lbl">Age</span><span class="person-bento-val" id="tutor-demographics-age">39 Yrs</span></div>
+                <div class="person-bento-cell"><span class="person-bento-lbl">Religion</span><span class="person-bento-val" id="tutor-demographics-religion">Islam</span></div>
+                <div class="person-bento-cell person-bento-cell--full"><span class="person-bento-lbl">Address</span><span class="person-bento-val" id="tutor-demographics-address">—</span></div>
                 <span id="tutor-demographics-room" class="hidden"></span>
               </div>
             </div>
@@ -249,28 +253,12 @@
           <!-- Full-Width Class Name Banner kept hidden for backward compatibility (Class Name now in Top Header) -->
           <div class="session-name-panel-full hidden" id="panel-session-name" title="Active Class" style="display:none !important;">
             <span class="status-pulse-dot"></span>
-            <span id="arena-header-title" class="arena-header-title-text">Evnikom Vocabulary</span>
-          </div>
-
-          <!-- 1. Meeting Number & Time Card Strip (Editable Meeting #) -->
-          <div class="arena-meeting-strip" id="arena-meeting-strip">
-            <div class="arena-mini-card meeting-card">
-              <span class="mini-card-lbl">MEETING</span>
-              <div class="meeting-edit-wrap">
-                <input type="number" id="arena-meeting-input" class="arena-meeting-input" min="1" max="50" value="1" title="Click or edit meeting number (penundaan kelas / kelas ganda)" />
-              </div>
-              <span class="hidden" id="arena-meeting-badge">Meeting 1</span>
-            </div>
-            <div class="arena-mini-card time-card">
-              <span class="mini-card-lbl">ELAPSED</span>
-              <div class="time-display-wrap">
-                <span class="session-time-icon">⏱</span>
-                <span class="arena-session-timer" id="arena-session-timer">00:00</span>
-              </div>
-            </div>
+            <span id="arena-header-title" class="arena-header-title-text">Tamata Vocabulary</span>
           </div>
 
           <!-- Compatibility Hooks for Logic Engines (Kept Hidden) -->
+          <span class="hidden" id="arena-meeting-badge">Meeting 1</span>
+          <span class="hidden" id="arena-session-timer">00:00</span>
           <span class="hidden" id="arena-beacon-status"></span>
           <span class="hidden" id="arena-dynamic-code"></span>
           <span class="hidden" id="arena-qr-countdown"></span>
@@ -304,33 +292,23 @@
             <div class="attendance-table-wrap">
               <table class="attendance-4col-table" id="table-attendance-matrix">
                 <colgroup>
-                  <col style="width: 10%;" />
-                  <col style="width: 30%;" />
-                  <col style="width: 15%;" />
-                  <col style="width: 15%;" />
-                  <col style="width: 15%;" />
-                  <col style="width: 15%;" />
+                  <col style="width: 14%;" />
+                  <col style="width: 44%;" />
+                  <col style="width: 14%;" />
+                  <col style="width: 14%;" />
+                  <col style="width: 14%;" />
                 </colgroup>
                 <thead>
                   <tr class="tutor-super-hdr-row">
                     <th colspan="2" class="super-hdr super-hdr-divider">STUDENTS DATA</th>
-                    <th colspan="4" class="super-hdr">ATTENDANCE</th>
+                    <th colspan="3" class="super-hdr">ATTENDANCE</th>
                   </tr>
                   <tr class="tutor-sub-hdr-row">
                     <th class="th-batch-col" title="Batch">BTC</th>
                     <th class="th-student-name super-hdr-divider">STUDENT</th>
-                    <th class="th-status th-present" title="Present">PRS</th>
-                    <th class="th-status th-excused" title="Excused">EXC</th>
-                    <th class="th-status th-sick" title="Sick">SCK</th>
                     <th class="th-status th-absent" title="Absent">ABS</th>
-                  </tr>
-                  <tr class="tutor-sub-sub-hdr-row" style="height:20px;font-size:12px;font-weight:var(--fw-strong);background:rgba(15,23,42,0.9);">
-                    <th style="color:#64748b;text-align:center;">—</th>
-                    <th class="super-hdr-divider" style="color:#94a3b8;text-align:center;">TOTAL</th>
-                    <th id="subhdr-count-p" style="color:#4ade80;text-align:center;">0</th>
-                    <th id="subhdr-count-e" style="color:#38bdf8;text-align:center;">0</th>
-                    <th id="subhdr-count-s" style="color:var(--grade-d, #f47c2d);text-align:center;">0</th>
-                    <th id="subhdr-count-a" style="color:#f87171;text-align:center;">0</th>
+                    <th class="th-status th-sick" title="Sick">SCK</th>
+                    <th class="th-status th-excused" title="Excused">EXC</th>
                   </tr>
                 </thead>
                 <tbody id="tbody-attendance-matrix">
@@ -338,24 +316,6 @@
                 </tbody>
               </table>
             </div>
-          </div>
-
-          <!-- 3. Bottom Controls: Close | QRIS | Radar (Red | Neutral | Green - 3 Equal Boxes Side-by-Side) -->
-          <div class="arena-bottom-controls-bar" id="arena-bottom-controls-bar">
-            <!-- Box 1 (Left - Red): Close Session -->
-            <button type="button" class="btn-ctrl-box ctrl-close btn-close-session ghost-crimson" id="btn-arena-close-session" title="Close Active Session">
-              <span class="ctrl-title">CLOSE</span>
-            </button>
-
-            <!-- Box 2 (Center - Neutral): QRIS -->
-            <button type="button" class="btn-ctrl-box ctrl-qris btn-qris-trigger" id="btn-show-qris" title="Show Dynamic QRIS &amp; PIN for Students">
-              <span class="ctrl-title">QRIS</span>
-            </button>
-
-            <!-- Box 3 (Right - Green): GPS Radar -->
-            <button type="button" class="btn-ctrl-box ctrl-radar ctrl-beacon btn-beacon-trigger ghost-emerald" id="btn-toggle-beacon" title="Activate/Deactivate GPS Radar (10m)">
-              <span class="ctrl-title beacon-cta-title">RADAR</span>
-            </button>
           </div>
         </div>
 
@@ -540,7 +500,7 @@
           STUDENT CHECK-IN QRIS
         </div>
         <div class="tutor-modal-body" style="display:flex; flex-direction:column; align-items:center; gap:10px; padding:10px;">
-          <div class="dynamic-qr-box" style="width:200px; height:200px; background:#ffffff; border-radius:8px; padding:10px; display:flex; align-items:center; justify-content:center; box-sizing:border-box; box-shadow:0 4px 16px rgba(0,0,0,0.4);">
+          <div class="dynamic-qr-box" style="width:200px; height:200px; background:#cccccc; border-radius:8px; padding:10px; display:flex; align-items:center; justify-content:center; box-sizing:border-box; box-shadow:0 4px 16px rgba(0,0,0,0.4);">
             <canvas id="qr-canvas" width="180" height="180"></canvas>
           </div>
           <div style="background:rgba(0,0,0,0.4); border:1px solid rgba(255,255,255,0.12); border-radius:8px; padding:10px 20px; width:100%; box-sizing:border-box;">
@@ -601,7 +561,7 @@
     </nav>
 
     <!-- 50px Bottom Locked Banner -->
-    <div id="bottom-ad-banner" class="topscore-locked-banner" style="background:#131c31;">
+    <div id="bottom-ad-banner" class="topscore-locked-banner" style="background:#000000;">
       <button type="button" class="tutor-banner-logout-btn hidden" id="btn-tutor-logout" title="Logout / Exit" aria-label="Logout / Exit" onclick="window.logoutTutorDesk && window.logoutTutorDesk()">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
@@ -628,6 +588,6 @@
 
   </div>
 
-  <script type="module" src="js/tutor.js?v=20261221_v365"></script>
+  <script type="module" src="js/tutor.js?v=20261221_v366"></script>
 </body>
 </html>

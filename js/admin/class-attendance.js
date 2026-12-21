@@ -159,7 +159,7 @@ export async function renderClassMeetingsAttendance(container, context = {}) {
     }
 
     superHeadersHtml += `
-        <th colspan="5" class="super-hdr super-hdr-overall" style="color:#ffffff !important; height:30px; text-align:center;">
+        <th colspan="5" class="super-hdr super-hdr-overall" style="color:#cccccc !important; height:30px; text-align:center;">
           ATTENDANCE RECAP
         </th>
       </tr>
@@ -169,7 +169,7 @@ export async function renderClassMeetingsAttendance(container, context = {}) {
       <th rowspan="2" class="att-col-lvl col-sticky" title="${isCampClass ? 'Academic Step' : 'Academic Level'}">${isCampClass ? 'STEP' : 'LVL'}</th>
       <th rowspan="2" class="att-col-btc col-sticky" title="Cohort Batch" style="color:#38bdf8;">BTC</th>
       <th rowspan="2" class="att-col-nis col-sticky" title="Student Registration Number (NIS)">NIS</th>
-      <th rowspan="2" class="att-col-name col-sticky super-hdr-divider" title="Student Full Name" style="text-align:center; color:#ffffff;">STUDENT NAME</th>
+      <th rowspan="2" class="att-col-name col-sticky super-hdr-divider" title="Student Full Name" style="text-align:center; color:#cccccc;">STUDENT NAME</th>
     `;
     let subSubHeadersHtml = `<tr class="datagrid-sub-sub-header-row">`;
     const scheduleDayLabels = ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'].slice(0, Math.max(1, cfg.weekDays));
@@ -214,7 +214,7 @@ export async function renderClassMeetingsAttendance(container, context = {}) {
       <th rowspan="2" style="width:30px; min-width:28px; text-align:center; color:var(--primary-tactical, #38bdf8); background:var(--admin-header-bg, #1e293b);" title="Excused">E</th>
       <th rowspan="2" style="width:30px; min-width:28px; text-align:center; color:var(--grade-c, #ffff00); background:var(--admin-header-bg, #1e293b);" title="Sick">S</th>
       <th rowspan="2" style="width:30px; min-width:28px; text-align:center; color:var(--grade-e, #ff0000); background:var(--admin-header-bg, #1e293b);" title="Absent">A</th>
-      <th rowspan="2" style="width:46px; min-width:44px; text-align:center; color:#ffffff; background:var(--admin-header-bg, #1e293b);" title="Attendance Rate">RATE</th>
+      <th rowspan="2" style="width:46px; min-width:44px; text-align:center; color:#cccccc; background:var(--admin-header-bg, #1e293b);" title="Attendance Rate">RATE</th>
     </tr>`;
     subSubHeadersHtml += `</tr>`;
 
@@ -258,8 +258,8 @@ export async function renderClassMeetingsAttendance(container, context = {}) {
       }
 
       const picHtml = st.photo_url
-        ? `<img src="${escapeHtml(st.photo_url)}" referrerpolicy="no-referrer" alt="" style="width:30px; height:30px; border-radius:50%; object-fit:cover; object-position:50% 0%;" />`
-        : `<div style="width:24px; height:20px; border-radius:50%; background:var(--admin-bg-card, #0f172a); color:var(--admin-text-muted, #94a3b8); display:inline-flex; align-items:center; justify-content:center; font-size: 12px; font-weight:var(--fw-strong);">${escapeHtml((st.name || '?').charAt(0))}</div>`;
+        ? `<img src="${escapeHtml(st.photo_url)}" referrerpolicy="no-referrer" alt="" style="width:auto; height:30px; aspect-ratio:3/4; border-radius:4px; object-fit:cover; object-position:50% 15%;" />`
+        : `<div style="width:auto; height:30px; aspect-ratio:3/4; border-radius:4px; background:var(--admin-bg-card, #0f172a); color:var(--admin-text-muted, #94a3b8); display:inline-flex; align-items:center; justify-content:center; font-size: 12px; font-weight:var(--fw-strong);">${escapeHtml((st.name || '?').charAt(0))}</div>`;
 
       let presentCount = 0;
       let excusedCount = 0;
@@ -848,7 +848,7 @@ export async function renderBatchAttendance(container, context = {}) {
         <th colspan="${maxWeeks * colsPerWeek}" class="super-hdr super-hdr-divider" style="height:30px; color:${stepColor} !important; text-align:center; border-right:2px solid rgba(255,255,255,0.32) !important; border-bottom:1px solid rgba(255,255,255,0.14) !important;">
           ${stepSuperLabel}
         </th>
-        <th colspan="3" class="super-hdr super-hdr-overall" style="background:var(--admin-header-bg, #0b1120) !important; color:#ffffff !important; height:30px; text-align:center; border-bottom:1px solid rgba(255,255,255,0.14) !important;">
+        <th colspan="3" class="super-hdr super-hdr-overall" style="background:var(--admin-header-bg, #0b1120) !important; color:#cccccc !important; height:30px; text-align:center; border-bottom:1px solid rgba(255,255,255,0.14) !important;">
           ATTENDANCE RECAP
         </th>
       </tr>
@@ -878,7 +878,7 @@ export async function renderBatchAttendance(container, context = {}) {
     weekHeadersHtml += `
       <th rowspan="2" style="padding:0 4px; text-align:center; color:var(--grade-a, #00c000) !important; background:var(--admin-header-bg, #0f172a) !important; border-bottom:1.5px solid rgba(255,255,255,0.18) !important;" title="Total Attended Across All Classes">TOT</th>
       <th rowspan="2" style="padding:0 4px; text-align:center; color:var(--grade-e, #ff0000) !important; background:var(--admin-header-bg, #0f172a) !important; border-bottom:1.5px solid rgba(255,255,255,0.18) !important;" title="Total Absent Across All Classes">ABS</th>
-      <th rowspan="2" style="padding:0 4px; text-align:center; color:#ffffff !important; background:var(--admin-header-bg, #0f172a) !important; border-bottom:1.5px solid rgba(255,255,255,0.18) !important;" title="Cumulative Attendance Rate %">RATE</th>
+      <th rowspan="2" style="padding:0 4px; text-align:center; color:#cccccc !important; background:var(--admin-header-bg, #0f172a) !important; border-bottom:1.5px solid rgba(255,255,255,0.18) !important;" title="Cumulative Attendance Rate %">RATE</th>
     </tr>`;
 
     let subHeadersHtml = `<tr class="datagrid-sub-sub-header-row" style="height:30px;">`;
@@ -924,8 +924,8 @@ export async function renderBatchAttendance(container, context = {}) {
       }
 
       const picHtml = st.photo_url
-        ? `<img src="${escapeHtml(st.photo_url)}" referrerpolicy="no-referrer" alt="" style="width:30px; height:30px; border-radius:50%; object-fit:cover; object-position:50% 0%;" />`
-        : `<div style="width:24px; height:20px; border-radius:50%; background:var(--admin-bg-card, #0f172a); color:var(--admin-text-muted, #94a3b8); display:inline-flex; align-items:center; justify-content:center; font-size: 12px; font-weight:var(--fw-strong);">${escapeHtml((st.name || '?').charAt(0))}</div>`;
+        ? `<img src="${escapeHtml(st.photo_url)}" referrerpolicy="no-referrer" alt="" style="width:auto; height:30px; aspect-ratio:3/4; border-radius:4px; object-fit:cover; object-position:50% 15%;" />`
+        : `<div style="width:auto; height:30px; aspect-ratio:3/4; border-radius:4px; background:var(--admin-bg-card, #0f172a); color:var(--admin-text-muted, #94a3b8); display:inline-flex; align-items:center; justify-content:center; font-size: 12px; font-weight:var(--fw-strong);">${escapeHtml((st.name || '?').charAt(0))}</div>`;
 
       let allWeeksTotalPresent = 0;
       let allWeeksTotalRecorded = 0;
@@ -1035,7 +1035,7 @@ export async function renderBatchAttendance(container, context = {}) {
     const tfootHtml = `
       <tfoot>
         <tr class="datagrid-summary-row" style="height:30px;">
-          <td colspan="4" class="col-sticky super-hdr-divider" style="left:0; text-align:left; padding:0 10px; font-weight:var(--fw-strong); color:#ffffff;">TOTAL (${sortedStudents.length} Students)</td>
+          <td colspan="4" class="col-sticky super-hdr-divider" style="left:0; text-align:left; padding:0 10px; font-weight:var(--fw-strong); color:#cccccc;">TOTAL (${sortedStudents.length} Students)</td>
           <td colspan="${maxWeeks * colsPerWeek}" class="super-hdr-divider" style="text-align:center; color:var(--admin-text-muted, #94a3b8); font-size:12px;">${maxWeeks}-Week Attendance Matrix</td>
           <td style="text-align:center; font-weight:var(--fw-strong); color:var(--grade-a, #00c000);">${grandRecorded > 0 ? grandPresent : '—'}</td>
           <td style="text-align:center; font-weight:var(--fw-strong); color:var(--grade-e, #ff0000);">${grandRecorded > 0 ? grandAbsent : '—'}</td>

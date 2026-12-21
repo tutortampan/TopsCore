@@ -15,7 +15,7 @@
     html[data-institution="CEC"][data-theme="dark"],
     html[data-institution="CEC"][data-theme="dark"] body {
       background-color: #000000 !important;
-      color: #ffffff !important;
+      color: #cccccc !important;
     }
     html[data-institution="CEC"][data-theme="light"],
     html[data-institution="CEC"][data-theme="light"] body {
@@ -63,9 +63,10 @@
         }
         console.log('[DASHBOARD PRE-PAINT] raw session:', raw ? 'present (' + raw.length + ' chars)' : 'MISSING');
         var sess = raw ? JSON.parse(raw) : null;
-        if (!sess || !sess.student_id) {
+        var sessInst = sess ? String(sess.institution_name || '').trim().toUpperCase() : '';
+        if (!sess || !sess.student_id || (isScoped && sessInst && sessInst !== instParam)) {
           var fallbackGate = instParam === 'TOP' ? 'top-gate.html' : (instParam === 'CEC' ? 'cec-gate.html' : 'gate.html');
-          console.warn('[DASHBOARD PRE-PAINT] No student_id, redirecting to ' + fallbackGate);
+          console.warn('[DASHBOARD PRE-PAINT] Missing or mismatched session, redirecting to ' + fallbackGate);
           window.location.replace(fallbackGate);
           return;
         }
@@ -97,11 +98,11 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/style.min.css?v=20261221_v381" />
-  <link rel="stylesheet" href="css/dashboard.min.css?v=20261221_v381" />
+  <link rel="stylesheet" href="css/style.min.css?v=20261221_v384" />
+  <link rel="stylesheet" href="css/dashboard.min.css?v=20261221_v386" />
   <link rel="stylesheet" href="css/components/avatars.min.css?v=20261107_v161" />
   <link rel="preload" href="./js/vendor/supabase.js" as="script" />
-  <link rel="modulepreload" href="./js/dashboard.js?v=20261221_v382" />
+  <link rel="modulepreload" href="./js/dashboard.js?v=20261221_v385" />
   <link rel="modulepreload" href="./js/api.js?v=20261127_v689" />
   <link rel="modulepreload" href="./js/app.js?v=20261106_v160" />
   <link rel="modulepreload" href="./js/session.js?v=20261106_v160" />
@@ -127,39 +128,28 @@
 
 
 
-  <!-- Permanent 50px Black Top Institution Banner -->
-  <header id="top-institution-banner" class="topscore-top-banner" aria-label="Institution Banner"></header>
-
   <!-- Main Content -->
   <main class="dashboard-content">
 
-    <!-- Hero Identity Bar: Profile & Demographic Card -->
-    <section id="welcome-banner-section" class="welcome-banner card" aria-labelledby="welcome-name">
-      <!-- 1. Top Identity: Centered Name & Academic Hierarchy -->
-      <div class="hero-identity-top">
-        <h1 id="welcome-name" class="hero-student-name">Student</h1>
-        <div id="welcome-meta-wrapper" class="hero-academic-meta">
-          <span id="meta-inst">CEC</span>
-          <span class="meta-sep">&bull;</span>
+    <!-- Hero Identity Bar: Apple Bento Inset Person Card (10px Perimeter + 40px 1-Line Title Card) -->
+    <section id="welcome-banner-section" class="welcome-banner card person-bento-card person-bento-card--graded" aria-labelledby="welcome-name">
+      <div class="person-bento-head">
+        <h1 id="welcome-name" class="person-bento-name">Student</h1>
+        <div id="welcome-meta-wrapper" class="person-bento-meta" style="display:flex;gap:5px;align-items:center;">
+          <span id="meta-inst" class="hidden">CEC</span>
           <span id="meta-prog">CAMP</span>
-          <span class="meta-sep">&bull;</span>
           <span id="meta-batch">131</span>
-          <span class="meta-sep">&bull;</span>
-          <span id="meta-lvl">3RD STEP</span>
+          <span id="meta-lvl" class="hidden">3RD STEP</span>
         </div>
       </div>
 
-      <!-- Subtle Accent Divider -->
-      <div class="hero-card-divider"></div>
-
-      <!-- 2. Bottom Row: 3:4 Portrait Photo (Left) + Biodata Table (Right) -->
-      <div class="hero-body-row">
+      <div class="person-bento-body">
         <!-- Photo Container Left -->
-        <div class="banner-avatar-wrapper" id="banner-avatar-trigger" role="button" tabindex="0" title="Click to view or edit profile">
+        <div class="banner-avatar-wrapper" id="banner-avatar-trigger" role="button" tabindex="0" title="Click to view or edit profile" style="align-self:stretch;display:flex;align-items:stretch;">
           <span id="banner-avatar-crown" class="avatar-crown-badge hidden" title="Batch Champion">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="tc-icon"><path d="m2 4 3 12h14l3-12-6 7-4-7-4 7-6-7zm3 16h14"/></svg>
           </span>
-          <div id="banner-avatar-container" class="hero-avatar-3x4" title="Click to view or change profile">
+          <div id="banner-avatar-container" class="hero-avatar-3x4 person-bento-avatar" title="Click to view or change profile">
             <span id="banner-avatar-initial">S</span>
             <img id="banner-avatar-img" class="hidden" referrerpolicy="no-referrer" alt="Profile Photo" />
             <div class="banner-camera-badge" title="Change Photo" aria-hidden="true">
@@ -171,27 +161,23 @@
           </div>
         </div>
 
-        <!-- Biodata Table Right: DoB -> Age -> Rel -> Adr -->
-        <div class="hero-bio-table">
-          <!-- Row 1: DoB -->
-          <div class="hero-bio-row">
-            <span class="hero-bio-lbl">DoB:</span>
-            <span class="hero-bio-val" id="hero-demographics-dob">—</span>
+        <!-- Biodata Bento Grid Right -->
+        <div class="person-bento-grid">
+          <div class="person-bento-cell">
+            <span class="person-bento-lbl">Date of Birth</span>
+            <span class="person-bento-val" id="hero-demographics-dob">—</span>
           </div>
-          <!-- Row 2: Age -->
-          <div class="hero-bio-row">
-            <span class="hero-bio-lbl">Age:</span>
-            <span class="hero-bio-val" id="hero-demographics-age">—</span>
+          <div class="person-bento-cell">
+            <span class="person-bento-lbl">Age</span>
+            <span class="person-bento-val" id="hero-demographics-age">—</span>
           </div>
-          <!-- Row 3: Rel -->
-          <div class="hero-bio-row">
-            <span class="hero-bio-lbl">Rel:</span>
-            <span class="hero-bio-val" id="hero-demographics-religion">—</span>
+          <div class="person-bento-cell">
+            <span class="person-bento-lbl">Religion</span>
+            <span class="person-bento-val" id="hero-demographics-religion">—</span>
           </div>
-          <!-- Row 4: Adr -->
-          <div class="hero-bio-row hero-bio-adr-row">
-            <span class="hero-bio-lbl">Adr:</span>
-            <span class="hero-bio-val hero-bio-adr-val" id="hero-address-text" title="Residential Address">—</span>
+          <div class="person-bento-cell person-bento-cell--full">
+            <span class="person-bento-lbl">Address</span>
+            <span class="person-bento-val" id="hero-address-text" title="Residential Address">—</span>
           </div>
         </div>
       </div>
@@ -209,7 +195,200 @@
       </div>
     </section>
 
-    <!-- 2. UNIFIED CLASS + PREDICATE + GRADE CAPSULE (60px Height, Above Table) -->
+    <!-- 2. TOP DOCK BAR (Directly under Student Card: CLASSROOM | EVALUATION | CLASSMATES) -->
+    <nav class="standings-card-header dock-tab-header dock-main-bar" role="tablist" aria-label="Lobby Sections">
+      <button type="button" class="dock-tab-btn active" id="btn-main-dock-classes" role="tab" aria-selected="true" aria-controls="dock-pane-classes" title="Classroom">
+        <span class="tab-label-text">CLASSROOM</span>
+      </button>
+      <button type="button" class="dock-tab-btn" id="btn-dock-final-exam" role="tab" aria-selected="false" aria-controls="dock-pane-final-exam" title="Evaluation">
+        <span class="tab-label-text">EVALUATION</span>
+      </button>
+      <button type="button" class="dock-tab-btn" id="btn-main-dock-classmates" role="tab" aria-selected="false" aria-controls="dock-pane-classmates" title="Classmates">
+        <span class="tab-label-text">CLASSMATES</span>
+      </button>
+    </nav>
+
+    <!-- 3. MAIN WORKSPACE PANEL -->
+    <section id="bottom-dock-section" class="dashboard-standings-card" aria-label="Lobby Workspace">
+
+      <!-- BLOCK 1: CLASS VIEW (Table on Top, RANK | TESTS | ATTEND on Bottom) -->
+      <div id="dock-pane-classes" class="main-dock-pane active" role="tabpanel">
+        <div id="classes-lobby-detail-view" class="classes-lobby-detail-view">
+          <!-- Sub-Pane A: Batch Leaderboard Table -->
+          <div id="dock-pane-standings" class="dock-tab-pane active" role="tabpanel">
+            <div class="standings-table-header">
+              <span class="th-col th-rank">NO</span>
+              <span class="th-col th-name">STUDENT NAME</span>
+              <span class="th-col th-point">PTS</span>
+              <span class="th-col th-grade">GRD</span>
+            </div>
+            <div class="standings-table-wrap" id="batch-leaderboard-container">
+              <div class="topscore-loading-center">
+                <div class="spinner"></div>
+                <p>Loading Rank Standings...</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Sub-Pane B: Completed Tests Table -->
+          <div id="dock-pane-completed" class="dock-tab-pane hidden" role="tabpanel">
+            <div class="completed-table-header">
+              <span class="th-col th-rank">NO</span>
+              <span class="th-col th-name">TEST NAME</span>
+              <span class="th-col th-score th-rate">SCR</span>
+              <span class="th-col th-grade">GRD</span>
+              <span class="th-col th-action">ACT</span>
+            </div>
+            <div class="completed-table-wrap" id="completed-Tests-container">
+              <div class="topscore-loading-center">
+                <div class="spinner"></div>
+                <p>Loading Completed Tests...</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Sub-Pane C: Class Meetings & Attendance Panel -->
+          <div id="dock-pane-attendance" class="dock-tab-pane hidden" role="tabpanel">
+            <div class="student-attend-card hidden" id="student-attend-card" style="display:none !important;">
+              <div class="attend-card-header">
+                <span class="attend-card-title">Live Class Session</span>
+                <span id="student-session-status-tag" class="status-tag unchecked">STANDBY</span>
+              </div>
+              <div id="student-session-desc"></div>
+              <div id="student-exam-arena-cta" class="hidden">
+                <button type="button" class="btn-enter-exam-arena" id="btn-student-enter-exam">
+                  <span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="tc-icon"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg></span> ENTER EXAM ARENA
+                </button>
+              </div>
+            </div>
+
+            <div class="student-attend-card" id="student-attendance-matrix-card">
+              <div class="attend-card-header">
+                <span class="attend-card-title">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                  <span id="attend-matrix-title-text">Class Attendance</span>
+                </span>
+                <span id="attend-matrix-kpi-chip" class="status-tag present">--%</span>
+              </div>
+              <div id="student-attendance-matrix-container">
+                <div class="topscore-loading-center" style="padding:20px 0;">
+                  <div class="spinner"></div>
+                  <p style="font-size: 12px;color:#94a3b8;margin-top:6px;">Loading Attendance Matrix...</p>
+                </div>
+              </div>
+              <div class="attendance-matrix-legend">
+                <span class="att-legend-item"><span class="att-dot present"></span> Present</span>
+                <span class="att-legend-item"><span class="att-dot excused"></span> Excused</span>
+                <span class="att-legend-item"><span class="att-dot sick"></span> Sick</span>
+                <span class="att-legend-item"><span class="att-dot absent"></span> Absent</span>
+                <span class="att-legend-item"><span class="att-dot upcoming"></span> Upcoming</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom 40px Class Sub-Tab Bar (RANK | TESTS | ATTEND) -->
+        <div class="standings-card-header dock-tab-header dock-tab-header--bottom class-subtab-bar class-subtab-bar--bottom" role="tablist" aria-label="Class Views">
+          <button type="button" class="dock-tab-btn active" id="btn-dock-standings" role="tab" aria-selected="true" aria-controls="dock-pane-standings" title="Rank Standings">
+            <span class="tab-label-text">RANK</span>
+            <span id="dock-my-rank-number" class="rank-number-chip">#--</span>
+          </button>
+          <button type="button" class="dock-tab-btn" id="btn-dock-completed" role="tab" aria-selected="false" aria-controls="dock-pane-completed" title="Completed Tests">
+            <span class="tab-label-text">TESTS</span>
+            <span id="dock-completed-count-badge" class="count-badge">0</span>
+          </button>
+          <button type="button" class="dock-tab-btn" id="btn-dock-attendance" role="tab" aria-selected="false" aria-controls="dock-pane-attendance" title="Class Attendance">
+            <span class="tab-label-text">ATTEND</span>
+            <span id="dock-attendance-status-badge" class="count-badge" style="display:none;background:rgba(56,189,248,0.2);color:#38bdf8;border:1px solid rgba(56,189,248,0.4);font-size:12px;"></span>
+          </button>
+        </div>
+      </div>
+
+      <!-- BLOCK 2: CLASSMATES (4-Column Alphabetical Photo Grid: Photo + Name + Age) -->
+      <div id="dock-pane-classmates" class="main-dock-pane hidden" role="tabpanel">
+        <div id="classmates-grid-container" class="classmates-grid-container">
+          <div class="topscore-loading-center">
+            <div class="spinner"></div>
+            <p>Loading Classmates...</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- BLOCK 3: EVALUATION (REPORT CARD | ENGLISH AREA | FINAL PRACTICE) -->
+      <div id="dock-pane-final-exam" class="main-dock-pane dock-tab-pane hidden" role="tabpanel">
+        <div class="final-subtab-content">
+          <div id="final-sub-pane-cert" class="final-sub-pane active">
+            <div id="student-cert-score-body" class="final-flat-body"></div>
+          </div>
+
+          <div id="final-sub-pane-practice" class="final-sub-pane hidden">
+            <div id="student-fe-report-body" class="final-flat-body">
+              <div class="topscore-loading-center" style="padding:20px 0;">
+                <div class="spinner"></div>
+                <p>Loading Final Practice...</p>
+              </div>
+            </div>
+          </div>
+
+          <div id="dock-pane-fines" class="final-sub-pane hidden">
+            <div class="student-attend-card">
+              <div class="attend-card-header">
+                <span class="attend-card-title">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                  English Zone Ledger
+                </span>
+                <span id="student-fine-status-tag" class="status-tag present">CLEAR</span>
+              </div>
+              <div class="student-fine-kpi-row">
+                <div class="col-data-item">
+                  <span class="col-header-text">WORDS</span>
+                  <span class="col-val-text" id="student-fine-words" style="color:#cbd5e1;">0</span>
+                </div>
+                <div class="col-data-item">
+                  <span class="col-header-text">FINE (RP)</span>
+                  <span class="col-val-text fine" id="student-fine-total">0</span>
+                </div>
+                <div class="col-data-item">
+                  <span class="col-header-text">DEBT (RP)</span>
+                  <span class="col-val-text debt" id="student-fine-debt">0</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="student-attend-card" id="student-fines-details-card">
+              <div class="attend-card-header">
+                <span class="attend-card-title">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+                  English Area Log
+                </span>
+              </div>
+              <div id="student-fine-history-container" style="font-size:12px;color:#94a3b8;line-height:1.5;">
+                <div style="display:flex;align-items:center;gap:8px;padding:4px 0;color:var(--grade-a);font-weight:var(--fw-strong);">
+                  <span>✓</span> Clean English Area Record
+                </div>
+                <div style="font-size: 12px;color:#64748b;">
+                  No English Area records yet. Keep using English in classes and camp zone!
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="standings-card-header dock-tab-header dock-tab-header--bottom class-subtab-bar class-subtab-bar--bottom final-subtab-bar" role="tablist" aria-label="Evaluation Views">
+          <button type="button" class="dock-tab-btn active" id="btn-final-sub-cert" role="tab" aria-selected="true" aria-controls="final-sub-pane-cert">
+            <span class="tab-label-text">REPORT CARD</span>
+          </button>
+          <button type="button" class="dock-tab-btn hidden" id="btn-dock-fines" role="tab" aria-selected="false" aria-controls="dock-pane-fines" style="display:none !important;">
+            <span class="tab-label-text">ENGLISH AREA</span>
+          </button>
+          <button type="button" class="dock-tab-btn" id="btn-final-sub-practice" role="tab" aria-selected="false" aria-controls="final-sub-pane-practice">
+            <span class="tab-label-text">FINAL PRACTICE</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. UNIFIED CLASS + PREDICATE + GRADE CAPSULE -->
     <section id="dashboard-classes-section" class="dashboard-classes-deck card is-class-grade-capsule" aria-label="Active Class">
       <div id="dashboard-classes-bar" class="dashboard-classes-bar" role="button" tabindex="0" title="Click to open Class Lobby">
         <div class="classes-bar-left">
@@ -230,187 +409,7 @@
       </div>
     </section>
 
-    <!-- 7. RANK STANDINGS & COMPLETED TESTS DUAL PANEL (DYNAMIC RESPONSIVE FIT) -->
-    <section id="bottom-dock-section" class="dashboard-standings-card" aria-label="Rankings and Completed Tests">
-      <!-- Dual-Tab Header -->
-      <div class="standings-card-header dock-tab-header">
-        <button type="button" class="dock-tab-btn active" id="btn-dock-standings" role="tab" aria-selected="true" aria-controls="dock-pane-standings" title="Rank Standings">
-          <span class="tab-label-text">RANK</span>
-          <span id="dock-my-rank-number" class="rank-number-chip">#--</span>
-        </button>
-        <button type="button" class="dock-tab-btn" id="btn-dock-completed" role="tab" aria-selected="false" aria-controls="dock-pane-completed" title="Completed Tests">
-          <span class="tab-label-text">TESTS</span>
-          <span id="dock-completed-count-badge" class="count-badge">0</span>
-        </button>
-        <button type="button" class="dock-tab-btn" id="btn-dock-attendance" role="tab" aria-selected="false" aria-controls="dock-pane-attendance" title="Class Attendance">
-          <span class="tab-label-text">ATTEND</span>
-          <span id="dock-attendance-status-badge" class="count-badge" style="display:none;background:rgba(56,189,248,0.2);color:#38bdf8;border:1px solid rgba(56,189,248,0.4);font-size:12px;"></span>
-        </button>
-        <button type="button" class="dock-tab-btn hidden" id="btn-dock-fines" role="tab" aria-selected="false" aria-controls="dock-pane-fines" title="English Zone Fines" style="display:none !important;">
-          <span class="tab-label-text">FINES</span>
-          <span id="dock-fines-status-badge" class="count-badge" style="display:none;">0</span>
-        </button>
-        <button type="button" class="dock-tab-btn hidden" id="btn-dock-final-exam" role="tab" aria-selected="false" aria-controls="dock-pane-final-exam" title="Final Exam Report" style="display:none !important;">
-          <span class="tab-label-text">FINAL</span>
-          <span id="dock-final-exam-badge" class="count-badge" style="display:none;"></span>
-        </button>
-      </div>
-
-      <!-- Pane A: Batch Leaderboard Table -->
-      <div id="dock-pane-standings" class="dock-tab-pane active" role="tabpanel">
-        <div class="standings-table-header">
-          <span class="th-col th-rank">NO</span>
-          <span class="th-col th-name">STUDENT NAME</span>
-          <span class="th-col th-point">PTS</span>
-          <span class="th-col th-grade">GRD</span>
-        </div>
-        <div class="standings-table-wrap" id="batch-leaderboard-container">
-          <div class="topscore-loading-center">
-            <div class="spinner"></div>
-            <p>Loading Rank Standings...</p>
-          </div>
-        </div>
-      </div>
-
-      <!-- Pane B: Completed Tests Table (Latest on Top + Retry Button) -->
-      <div id="dock-pane-completed" class="dock-tab-pane hidden" role="tabpanel">
-        <div class="completed-table-header">
-          <span class="th-col th-rank">NO</span>
-          <span class="th-col th-name">TEST NAME</span>
-          <span class="th-col th-score th-rate">SCR</span>
-          <span class="th-col th-grade">GRD</span>
-          <span class="th-col th-action">ACT</span>
-        </div>
-        <div class="completed-table-wrap" id="completed-Tests-container">
-          <div class="topscore-loading-center">
-            <div class="spinner"></div>
-            <p>Loading Completed Tests...</p>
-          </div>
-        </div>
-      </div>
-
-      <!-- Pane C: Class Meetings & Attendance Panel -->
-      <div id="dock-pane-attendance" class="dock-tab-pane hidden" role="tabpanel">
-        <!-- Section 1: Live Meeting Attendance Card -->
-        <div class="student-attend-card" id="student-attend-card">
-          <div class="attend-card-header">
-            <span class="attend-card-title">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-              Live Class Session
-            </span>
-            <span id="student-session-status-tag" class="status-tag unchecked">STANDBY</span>
-          </div>
-          <div id="student-session-desc" style="font-size:12px;color:#94a3b8;">
-            No active class session detected. Stand by for tutor announcement.
-          </div>
-
-          <!-- Check-in Action Controls (Visible when session is active) -->
-          <div id="student-checkin-controls" class="hidden" style="display:flex;flex-direction:column;gap:8px;">
-            <div class="attend-action-btn-row">
-              <button type="button" class="btn-attend-gps" id="btn-student-gps-checkin">
-                <span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="tc-icon"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg></span> GPS Check In
-              </button>
-            </div>
-            <div class="code-checkin-row">
-              <input type="text" id="input-student-checkin-code" class="input-checkin-code" placeholder="ENTER 6-CHAR CODE" maxlength="8" />
-              <button type="button" class="btn-submit-code" id="btn-student-submit-code">SUBMIT</button>
-            </div>
-          </div>
-
-          <!-- Exam Arena Direct CTA (Visible for Exam Session after Check-in) -->
-          <div id="student-exam-arena-cta" class="hidden" style="margin-top:4px;">
-            <button type="button" class="btn-enter-exam-arena" id="btn-student-enter-exam">
-              <span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="tc-icon"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg></span> ENTER EXAM ARENA
-            </button>
-          </div>
-        </div>
-
-        <!-- Section 2: Class Meetings Attendance Calendar Matrix Card -->
-        <div class="student-attend-card" id="student-attendance-matrix-card">
-          <div class="attend-card-header">
-            <span class="attend-card-title">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-              <span id="attend-matrix-title-text">Class Attendance</span>
-            </span>
-            <span id="attend-matrix-kpi-chip" class="status-tag present">--%</span>
-          </div>
-          <div id="student-attendance-matrix-container">
-            <div class="topscore-loading-center" style="padding:20px 0;">
-              <div class="spinner"></div>
-              <p style="font-size: 12px;color:#94a3b8;margin-top:6px;">Loading Attendance Matrix...</p>
-            </div>
-          </div>
-          <div class="attendance-matrix-legend">
-            <span class="att-legend-item"><span class="att-dot present"></span> Present</span>
-            <span class="att-legend-item"><span class="att-dot excused"></span> Excused</span>
-            <span class="att-legend-item"><span class="att-dot sick"></span> Sick</span>
-            <span class="att-legend-item"><span class="att-dot absent"></span> Absent</span>
-            <span class="att-legend-item"><span class="att-dot upcoming"></span> Upcoming</span>
-          </div>
-        </div>
-      </div>
-
-      <!-- Pane D: English Zone Fine Panel -->
-      <div id="dock-pane-fines" class="dock-tab-pane hidden" role="tabpanel" style="display:none !important;">
-        <!-- English Zone Fine Summary Card -->
-        <div class="student-attend-card">
-          <div class="attend-card-header">
-            <span class="attend-card-title">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-              English Zone Ledger
-            </span>
-            <span id="student-fine-status-tag" class="status-tag present">CLEAR</span>
-          </div>
-          <div class="student-fine-kpi-row">
-            <div class="col-data-item">
-              <span class="col-header-text">WORDS</span>
-              <span class="col-val-text" id="student-fine-words" style="color:#cbd5e1;">0</span>
-            </div>
-            <div class="col-data-item">
-              <span class="col-header-text">FINE (RP)</span>
-              <span class="col-val-text fine" id="student-fine-total">0</span>
-            </div>
-            <div class="col-data-item">
-              <span class="col-header-text">DEBT (RP)</span>
-              <span class="col-val-text debt" id="student-fine-debt">0</span>
-            </div>
-          </div>
-        </div>
-
-        <!-- English Area Policy & Log Card -->
-        <div class="student-attend-card" id="student-fines-details-card">
-          <div class="attend-card-header">
-            <span class="attend-card-title">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
-              English Area Log
-            </span>
-          </div>
-          <div id="student-fine-history-container" style="font-size:12px;color:#94a3b8;line-height:1.5;">
-            <div style="display:flex;align-items:center;gap:8px;padding:4px 0;color:var(--grade-a);font-weight:var(--fw-strong);">
-              <span>✓</span> Clean English Area Record
-            </div>
-            <div style="font-size: 12px;color:#64748b;">
-              No English Area records yet. Keep using English in classes and camp zone!
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Pane E: Final Exam Report Panel -->
-      <div id="dock-pane-final-exam" class="dock-tab-pane hidden" role="tabpanel" style="display:none !important;">
-        <div class="student-attend-card" id="student-final-exam-card">
-          <div class="attend-card-header">
-            <span class="attend-card-title">Final Exam Report</span>
-            <span id="student-fe-grade-tag" class="status-tag present">—</span>
-          </div>
-          <div id="student-fe-report-body" style="font-size:12px;color:#cbd5e1;line-height:1.5;">
-            Loading Final Exam report...
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 6. NEXT TEST BAR (60px: Single Unified Capsule, Pinned Above Bottom Bar) -->
+    <!-- 5. NEXT TEST BAR (50px: Single Unified Capsule, Pinned Above Bottom Banner) -->
     <section id="up-next-section" class="dashboard-next-test-deck" aria-label="Next Test">
       <div id="up-next-container" class="next-test-card">
         <!-- Populated dynamically by renderNextAssignmentHero -->
@@ -443,6 +442,25 @@
         <div class="modal-footer classes-selector-modal-footer">
           <button type="button" class="btn btn-secondary btn-sm btn-modal-close-left" id="btn-close-classes-selector">CLOSE</button>
           <button type="button" class="btn btn-primary classes-selector-btn-confirm" id="btn-confirm-class-selection">ENTER CLASS &rarr;</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Classmate Profile Modal (Large 3:4 Photo + Full Biodata) -->
+    <div class="modal-backdrop hidden" id="classmate-profile-modal" role="dialog" aria-modal="true" aria-labelledby="classmate-modal-title">
+      <div class="modal-box profile-modal-box classmate-modal-box">
+        <div class="profile-modal-header">
+          <h3 id="classmate-modal-title">CLASSMATE PROFILE</h3>
+        </div>
+        <div class="classmate-modal-body">
+          <div class="classmate-modal-photo-wrap">
+            <img id="cm-modal-photo" class="classmate-modal-photo hidden" referrerpolicy="no-referrer" alt="Classmate Photo" />
+            <div id="cm-modal-photo-init" class="classmate-modal-photo-init">S</div>
+          </div>
+          <div class="classmate-modal-details" id="cm-modal-details"></div>
+        </div>
+        <div class="modal-footer profile-modal-footer">
+          <button type="button" class="btn btn-secondary btn-sm btn-modal-close-left" id="btn-close-classmate-modal">CLOSE</button>
         </div>
       </div>
     </div>
@@ -874,7 +892,7 @@
 
 
   <script type="module" src="./js/svg-icons.js?v=20261114_v485"></script>
-  <script type="module" src="./js/dashboard.js?v=20261221_v382"></script>
+  <script type="module" src="./js/dashboard.js?v=20261221_v385"></script>
   <!-- PWA Service Worker & Install Handler -->
   <script type="module" src="./js/pwa.js?v=20261217_v361"></script>
 
