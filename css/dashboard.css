@@ -6137,6 +6137,22 @@ body.dashboard-page .avatar-crown-badge svg {
   stroke-width: 1.5 !important;
 }
 
+body.dashboard-page .avatar-crown-badge.is-head-anchored,
+body.dashboard-page .classmate-avatar-crown.is-head-anchored {
+  transform: translate(-50%, -88%) rotate(var(--crown-angle, 0deg)) !important;
+  transform-origin: 50% 90% !important;
+  width: var(--crown-size, 20px) !important;
+  height: auto !important;
+  transition: top 0.18s ease, left 0.18s ease, transform 0.18s ease !important;
+}
+
+body.dashboard-page .avatar-crown-badge.is-head-anchored svg,
+body.dashboard-page .classmate-avatar-crown.is-head-anchored svg {
+  width: 100% !important;
+  height: auto !important;
+  display: block !important;
+}
+
 body.dashboard-page .classmate-avatar-crown {
   position: absolute !important;
   top: 2px !important;

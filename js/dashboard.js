@@ -31,7 +31,7 @@ import {
     import { requireStudentSession, clearStudentSession, setStudentSession, handleRevokedStudentSession } from './session.js?v=20261106_v160';
     import { showToast, showLoading, hideLoading, getGrade, withTimeout, escapeHtml, escHtml, applyInstitutionTheme, toggleInstitutionTheme } from './app.js?v=20261106_v160';
     import { testMicrophoneCapability } from './speech.js?v=20261126_v691';
-    import { processAndCompressAvatar, mountPhotoCropper, validateStudentFace, hydrateAvatarFaceFocus, getAvatarObjectPosition } from './utils/avatar-engine.js?v=20261215_v1';
+    import { processAndCompressAvatar, mountPhotoCropper, validateStudentFace, hydrateAvatarFaceFocus, getAvatarObjectPosition, hydrateAvatarCrown, clearAvatarCrownAnchor } from './utils/avatar-engine.js?v=20261222_v1';
     import {
       TOPSCORE_COLORS,
       GRADE_PALETTE,
@@ -402,6 +402,11 @@ import {
         if (imgEl) {
           imgEl.src = url;
           hydrateAvatarFaceFocus(imgEl);
+          if (imgEl.id === 'banner-avatar-img') {
+            hydrateAvatarCrown(document.getElementById('banner-avatar-crown'), imgEl);
+          } else if (imgEl.id === 'prof-photo-img') {
+            hydrateAvatarCrown(document.getElementById('prof-avatar-crown'), imgEl);
+          }
           imgEl.classList.remove('hidden');
         }
         if (initEl) {
@@ -460,22 +465,25 @@ import {
       const isAlumni = session.level_number === 99 || (session.program_status || '').toUpperCase() === 'ALUMNI' || (session.level_name || '').toLowerCase() === 'alumni' || (session.level_name || '').toUpperCase() === 'X';
       const crownEl = document.getElementById('banner-avatar-crown');
       const profCrownEl = document.getElementById('prof-avatar-crown');
-      const updateCrown = (el) => {
+      const updateCrown = (el, imgEl) => {
         if (!el) return;
         if (isAlumni) {
           el.innerHTML = getSvgIcon('graduation-cap', 18);
           el.title = 'Alumni Graduate';
           el.classList.remove('hidden');
+          clearAvatarCrownAnchor(el);
         } else if (isKing || isQueen || isLeader) {
           el.innerHTML = getSvgIcon('crown', 20);
           el.title = isKing ? 'King — Highest Male Score in Batch' : (isQueen ? 'Queen — Highest Female Score in Batch' : 'Batch Champion');
           el.classList.remove('hidden');
+          hydrateAvatarCrown(el, imgEl);
         } else {
           el.classList.add('hidden');
+          clearAvatarCrownAnchor(el);
         }
       };
-      updateCrown(crownEl);
-      updateCrown(profCrownEl);
+      updateCrown(crownEl, document.getElementById('banner-avatar-img'));
+      updateCrown(profCrownEl, document.getElementById('prof-photo-img'));
 
       const hdrNameEl = document.getElementById('header-student-name');
       if (hdrNameEl) hdrNameEl.textContent = formattedName;
@@ -4833,7 +4841,11 @@ import {
         </div>
       `;
       container.innerHTML = html;
-      container.querySelectorAll('.classmate-photo').forEach(hydrateAvatarFaceFocus);
+      container.querySelectorAll('.classmate-photo').forEach(imgEl => {
+        hydrateAvatarFaceFocus(imgEl);
+        const crownEl = imgEl.closest('.classmate-photo-wrap')?.querySelector('.classmate-avatar-crown');
+        if (crownEl) hydrateAvatarCrown(crownEl, imgEl);
+      });
       container.querySelectorAll('.classmate-card').forEach(card => {
         card.addEventListener('click', () => {
           const sid = card.dataset.sid;

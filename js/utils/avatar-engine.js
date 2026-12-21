@@ -880,3 +880,230 @@ export function hydrateAvatarFaceFocus(imgEl) {
     _drainFocusScanQueue();
   }
 }
+
+const _CROWN_CACHE_KEY = 'topscore_head_crown_v1';
+let _crownCacheObj = null;
+const _failedCrownUrls = new Set();
+const _crownScanQueue = [];
+let _crownScanRunning = false;
+
+function _loadCrownCache() {
+  if (_crownCacheObj) return _crownCacheObj;
+  try {
+    _crownCacheObj = JSON.parse(localStorage.getItem(_CROWN_CACHE_KEY) || '{}') || {};
+  } catch {
+    _crownCacheObj = {};
+  }
+  return _crownCacheObj;
+}
+
+function _saveCrownCache(cleanKey, anchor) {
+  if (!cleanKey || !anchor) return;
+  const cache = _loadCrownCache();
+  cache[cleanKey] = {
+    x: Math.round(anchor.x * 1000) / 1000,
+    y: Math.round(anchor.y * 1000) / 1000,
+    w: Math.round(anchor.w * 1000) / 1000,
+    a: Math.round(anchor.a * 10) / 10
+  };
+  const keys = Object.keys(cache);
+  if (keys.length > 500) {
+    keys.slice(0, keys.length - 500).forEach(k => delete cache[k]);
+  }
+  try {
+    localStorage.setItem(_CROWN_CACHE_KEY, JSON.stringify(cache));
+  } catch {}
+}
+
+/**
+ * Detects normalized head-top crown anchor { x, y, w, a } from a student portrait.
+ * Uses MediaPipe BlazeFace (with native FaceDetector fallback) and computes the
+ * crown sitting point along the head's tilted axis above the eyebrows/forehead.
+ *
+ * @param {File|Blob|string|HTMLImageElement} imageSource
+ * @returns {Promise<{ x: number, y: number, w: number, a: number } | null>}
+ */
+export async function detectHeadCrownAnchor(imageSource) {
+  try {
+    const img = (typeof HTMLImageElement !== 'undefined' && imageSource instanceof HTMLImageElement)
+      ? imageSource
+      : await loadImageSource(imageSource);
+    const { face, imgW, imgH } = await detectPrimaryFace(img, 480);
+    if (!face || !imgW || !imgH) return null;
+
+    let angleDeg = 0;
+    if (Array.isArray(face.keypoints) && face.keypoints.length >= 2) {
+      const k0 = face.keypoints[0];
+      const k1 = face.keypoints[1];
+      if (k0 && k1 && Number.isFinite(k0.x) && Number.isFinite(k1.x)) {
+        const left = k0.x <= k1.x ? k0 : k1;
+        const right = k0.x <= k1.x ? k1 : k0;
+        const dx = (right.x - left.x) * imgW;
+        const dy = (right.y - left.y) * imgH;
+        if (Math.abs(dx) > 1) {
+          angleDeg = Math.atan2(dy, dx) * (180 / Math.PI);
+          angleDeg = Math.max(-22, Math.min(22, angleDeg));
+        }
+      }
+    }
+
+    const rad = (angleDeg * Math.PI) / 180;
+    const cx = face.x + face.width / 2;
+    const cy = face.y + face.height / 2;
+    // BlazeFace box starts near eyebrows: 0.50 (half-box) + 0.36 (forehead/hair/hijab crest)
+    const upDist = face.height * 0.86;
+    const headTopX = (cx + Math.sin(rad) * upDist) / imgW;
+    const headTopY = (cy - Math.cos(rad) * upDist) / imgH;
+
+    const wFrac = Math.max(0.20, Math.min(0.42, (face.width / imgW) * 0.62));
+
+    return {
+      x: Math.max(0.10, Math.min(0.90, headTopX)),
+      y: Math.max(0.03, Math.min(0.88, headTopY)),
+      w: wFrac,
+      a: angleDeg
+    };
+  } catch {
+    return null;
+  }
+}
+
+function _parseObjectPositionPct(posStr) {
+  const parts = String(posStr || '50% 0%').trim().split(/\s+/);
+  const parseOne = (val, fallback) => {
+    if (!val) return fallback;
+    if (val === 'left' || val === 'top') return 0;
+    if (val === 'right' || val === 'bottom') return 1;
+    if (val === 'center') return 0.5;
+    if (val.endsWith('%')) {
+      const n = parseFloat(val);
+      return Number.isFinite(n) ? n / 100 : fallback;
+    }
+    return fallback;
+  };
+  return {
+    x: parseOne(parts[0], 0.5),
+    y: parseOne(parts[1], 0)
+  };
+}
+
+function _applyCrownAnchorToElement(crownEl, imgEl, anchor) {
+  if (!crownEl || !imgEl || !anchor || !crownEl.isConnected) return;
+  const imgRect = imgEl.getBoundingClientRect();
+  const parent = crownEl.offsetParent || crownEl.parentElement;
+  if (!parent || imgRect.width < 16 || imgRect.height < 16) {
+    // Fallback to pure normalized % when layout isn't measured yet
+    crownEl.style.left = `${(anchor.x * 100).toFixed(2)}%`;
+    crownEl.style.top = `${Math.max(6, anchor.y * 100).toFixed(2)}%`;
+    crownEl.style.setProperty('--crown-angle', `${anchor.a.toFixed(1)}deg`);
+    crownEl.classList.add('is-head-anchored');
+    return;
+  }
+
+  const parentRect = parent.getBoundingClientRect();
+  const natW = imgEl.naturalWidth || 900;
+  const natH = imgEl.naturalHeight || 1200;
+
+  // Map normalized image coordinates through object-fit: cover + object-position
+  const scale = Math.max(imgRect.width / natW, imgRect.height / natH);
+  const drawW = natW * scale;
+  const drawH = natH * scale;
+  const objPos = _parseObjectPositionPct(imgEl.style.objectPosition || getComputedStyle(imgEl).objectPosition);
+  const offsetX = (imgRect.width - drawW) * objPos.x;
+  const offsetY = (imgRect.height - drawH) * objPos.y;
+
+  const pxInImgX = offsetX + anchor.x * drawW;
+  const pxInImgY = offsetY + anchor.y * drawH;
+
+  // Convert into crown's offsetParent coordinate space
+  const targetX = (imgRect.left - parentRect.left) + pxInImgX;
+  const targetY = (imgRect.top - parentRect.top) + pxInImgY;
+
+  const crownPx = Math.max(13, Math.min(28, Math.round(drawW * (anchor.w || 0.28))));
+  const minTopPx = Math.round(crownPx * 0.88) + 1;
+  const clampedX = Math.max(crownPx * 0.5, Math.min(parentRect.width - crownPx * 0.5, targetX));
+  const clampedY = Math.max(minTopPx, Math.min(parentRect.height - 4, targetY));
+
+  crownEl.style.left = `${clampedX.toFixed(1)}px`;
+  crownEl.style.top = `${clampedY.toFixed(1)}px`;
+  crownEl.style.setProperty('--crown-size', `${crownPx}px`);
+  crownEl.style.setProperty('--crown-angle', `${(anchor.a || 0).toFixed(1)}deg`);
+  crownEl.classList.add('is-head-anchored');
+}
+
+export function clearAvatarCrownAnchor(crownEl) {
+  if (!crownEl) return;
+  crownEl.classList.remove('is-head-anchored');
+  crownEl.style.removeProperty('left');
+  crownEl.style.removeProperty('top');
+  crownEl.style.removeProperty('--crown-size');
+  crownEl.style.removeProperty('--crown-angle');
+}
+
+async function _drainCrownScanQueue() {
+  if (_crownScanRunning) return;
+  _crownScanRunning = true;
+  try {
+    while (_crownScanQueue.length > 0) {
+      const { crownEl, imgEl, cleanKey } = _crownScanQueue.shift();
+      if (!crownEl || !imgEl || !crownEl.isConnected || !imgEl.isConnected) continue;
+      if (crownEl.classList.contains('hidden')) continue;
+      if (_failedCrownUrls.has(cleanKey)) continue;
+      const cached = _loadCrownCache()[cleanKey];
+      if (cached) {
+        _applyCrownAnchorToElement(crownEl, imgEl, cached);
+        continue;
+      }
+      const anchor = await detectHeadCrownAnchor(imgEl.src);
+      if (anchor) {
+        _saveCrownCache(cleanKey, anchor);
+        if (crownEl.isConnected && imgEl.isConnected && !crownEl.classList.contains('hidden')) {
+          _applyCrownAnchorToElement(crownEl, imgEl, anchor);
+        }
+      } else {
+        _failedCrownUrls.add(cleanKey);
+      }
+    }
+  } finally {
+    _crownScanRunning = false;
+  }
+}
+
+/**
+ * Positions a crown badge precisely on top of the detected head/hair/hijab crest
+ * inside an avatar photo. Uses cached coordinates instantly; otherwise runs a
+ * one-time background BlazeFace scan per photo URL (zero repeated egress).
+ */
+export function hydrateAvatarCrown(crownEl, imgEl) {
+  if (!crownEl) return;
+  if (!imgEl || !imgEl.src || imgEl.src.startsWith('data:image/svg+xml') || crownEl.classList.contains('hidden')) {
+    clearAvatarCrownAnchor(crownEl);
+    return;
+  }
+  const cleanKey = _stripUrlQueryAndHash(imgEl.src);
+  if (!cleanKey) {
+    clearAvatarCrownAnchor(crownEl);
+    return;
+  }
+
+  const cached = _loadCrownCache()[cleanKey];
+  if (cached) {
+    const applyWhenReady = () => {
+      if (crownEl.isConnected && imgEl.isConnected && !crownEl.classList.contains('hidden')) {
+        _applyCrownAnchorToElement(crownEl, imgEl, cached);
+      }
+    };
+    if (imgEl.complete && imgEl.naturalWidth > 0) {
+      requestAnimationFrame(applyWhenReady);
+    } else {
+      imgEl.addEventListener('load', applyWhenReady, { once: true });
+    }
+    return;
+  }
+
+  if (_failedCrownUrls.has(cleanKey)) return;
+  if (_crownScanQueue.length < 40 && !_crownScanQueue.some(item => item.crownEl === crownEl)) {
+    _crownScanQueue.push({ crownEl, imgEl, cleanKey });
+    _drainCrownScanQueue();
+  }
+}

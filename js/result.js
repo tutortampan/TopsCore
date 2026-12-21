@@ -5,7 +5,7 @@
  *           Time Taken, Tutor Note Card, Staggered Entrance Animations
  */
 
-import { hydrateAvatarFaceFocus } from './utils/avatar-engine.js?v=20261215_v1';
+import { hydrateAvatarFaceFocus, hydrateAvatarCrown, clearAvatarCrownAnchor } from './utils/avatar-engine.js?v=20261222_v1';
 import {
   fetchAttemptResult,
   fetchAttemptAnswers,
@@ -2080,6 +2080,11 @@ setTimeout(purgeExternalBadges, 2000);
                 const crownBadgeEl = document.getElementById('result-crown-badge');
                 if (crownBadgeEl) {
                   crownBadgeEl.classList.toggle('hidden', !isChampion);
+                  if (isChampion) {
+                    hydrateAvatarCrown(crownBadgeEl, document.getElementById('result-avatar-img'));
+                  } else {
+                    clearAvatarCrownAnchor(crownBadgeEl);
+                  }
                 }
                 if (nameLabel && studentFullName) {
                   const prefix = isChampion ? (studentEffGender === 'male' ? 'King ' : (studentEffGender === 'female' ? 'Queen ' : '')) : (studentEffGender === 'male' ? 'Mr. ' : (studentEffGender === 'female' ? 'Miss ' : ''));
