@@ -40,7 +40,7 @@ console.log('  ✔ html & body strictly locked to 100vh viewport without outer s
 assert.ok(
   adminCss.includes('height: calc(100vh - 50px) !important;') &&
   adminCss.includes('max-height: calc(100vh - 50px) !important;'),
-  '#admin-console MUST deduct exactly 50px for #bottom-ad-banner'
+  '#admin-console MUST deduct exactly 50px for #bottom-app-banner'
 );
 console.log('  ✔ #admin-console dynamically set to calc(100vh - 50px) to compensate locked bottom ad banner');
 

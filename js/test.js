@@ -3177,7 +3177,7 @@ import { formatTestDisplay, isExam, validateDescriptionSentence, getVocabDefault
 
       const main = document.getElementById('test-main');
       if (fixedBottomArea && main && main.contains(fixedBottomArea)) {
-        const footerAnchor = document.getElementById('bottom-ad-banner');
+        const footerAnchor = document.getElementById('bottom-app-banner');
         if (footerAnchor && footerAnchor.parentElement === document.body) {
           document.body.insertBefore(fixedBottomArea, footerAnchor);
         } else {

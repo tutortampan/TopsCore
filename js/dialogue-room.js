@@ -1771,7 +1771,7 @@ class DialogueRoomApp {
   }
 
   _showTurnSignal(text) {
-    const banner = document.getElementById('bottom-ad-banner');
+    const banner = document.getElementById('bottom-app-banner');
     if (!banner || !text) return;
     if (!this._defaultBannerHtml) this._defaultBannerHtml = banner.innerHTML;
     banner.innerHTML = `<span style="font-size:12px; font-weight:var(--fw-strong); color:#38bdf8; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; padding:0 10px;">${String(text).replace(/</g, '&lt;').replace(/>/g, '&gt;')}</span>`;

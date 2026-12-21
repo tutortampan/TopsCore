@@ -2799,7 +2799,7 @@ body.theme-light .attendance-4col-table .super-hdr-divider {
 }
 
 /* 15. 50px Bottom Locked Banner (Clean In-Flow Flex Footer with Theme Switcher) */
-#tutor-app-container #bottom-ad-banner,
+#tutor-app-container #bottom-app-banner,
 #tutor-app-container .topscore-locked-banner,
 .topscore-locked-banner {
   position: relative !important;
@@ -5976,7 +5976,7 @@ body[data-institution="CEC"].theme-light .btn-sub-view.active {
   color: #eeeeee !important;
   border-color: #141414 !important;
 }
-body[data-institution="CEC"].theme-light #bottom-ad-banner,
+body[data-institution="CEC"].theme-light #bottom-app-banner,
 body[data-institution="CEC"].theme-light .topscore-locked-banner {
   background: #000000 !important;
   color: #eeeeee !important;
@@ -6029,7 +6029,7 @@ body[data-institution="TOP"]:not(.theme-light) #tutor-app-container {
   border-color: #38bdf8 !important;
   outline: none !important;
 }
-body[data-institution="TOP"]:not(.theme-light) #bottom-ad-banner,
+body[data-institution="TOP"]:not(.theme-light) #bottom-app-banner,
 body[data-institution="TOP"]:not(.theme-light) .topscore-locked-banner {
   background: #000000 !important;
   color: #eeeeee !important;
@@ -6091,7 +6091,7 @@ body[data-institution="TOP"].theme-light .btn-sub-view.active {
   color: #eeeeee !important;
   border-color: #131c31 !important;
 }
-body[data-institution="TOP"].theme-light #bottom-ad-banner,
+body[data-institution="TOP"].theme-light #bottom-app-banner,
 body[data-institution="TOP"].theme-light .topscore-locked-banner {
   background: #000000 !important;
   color: #eeeeee !important;
@@ -6922,13 +6922,13 @@ body[data-institution="CEC"].theme-light .btn-ctrl-box.ctrl-beacon.active {
 }
 
 /* Super-Dark (#000000) & Super-White (#eeeeee) Bottom Banner Across All Tutor Modes */
-body.tutor-page #bottom-ad-banner,
+body.tutor-page #bottom-app-banner,
 body.tutor-page .topscore-locked-banner {
   background: #000000 !important;
   background-color: #000000 !important;
   color: #eeeeee !important;
 }
-body.tutor-page #bottom-ad-banner .banner-brand,
+body.tutor-page #bottom-app-banner .banner-brand,
 body.tutor-page .topscore-locked-banner .banner-brand {
   color: #eeeeee !important;
 }

@@ -2949,9 +2949,9 @@ body.dashboard-page .standings-table-header {
   font-family: var(--fm-font-sans, 'Inter', sans-serif) !important;
   font-size: 12px !important;
   font-weight: var(--fw-strong) !important;
-  color: #cccccc !important;
+  color: var(--clr-text-1) !important;
   letter-spacing: 0.04em !important;
-  background: #0f172a !important;
+  background: var(--clr-surface-3, #0f172a) !important;
   border-bottom: 2px solid rgba(255, 255, 255, 0.28) !important;
   flex-shrink: 0 !important;
   box-sizing: border-box !important;
@@ -3224,7 +3224,7 @@ body.dashboard-page .class-deck-box.active .class-deck-progress {
   padding: 0 !important;
   border-radius: 20px !important;
   overflow: hidden !important;
-  background: #0f172a !important;
+  background: var(--clr-surface-1, #0f172a) !important;
   border: 1px solid rgba(255, 255, 255, 0.12) !important;
   box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6) !important;
   display: flex !important;
@@ -3567,7 +3567,7 @@ body.dashboard-page .class-deck-box.active .class-deck-progress {
   padding: 0 !important;
   border-radius: 20px !important;
   overflow: hidden !important;
-  background: #0f172a !important;
+  background: var(--clr-surface-1, #0f172a) !important;
   border: 1px solid rgba(255, 255, 255, 0.12) !important;
   box-shadow: 0 20px 40px rgba(0, 0, 0, 0.7) !important;
   display: flex !important;
@@ -5590,9 +5590,9 @@ body.dashboard-page .completed-table-header {
   font-family: var(--fm-font-sans, 'Inter', sans-serif) !important;
   font-size: 12px !important;
   font-weight: var(--fw-strong) !important;
-  color: #cccccc !important;
+  color: var(--clr-text-1) !important;
   letter-spacing: 0.04em !important;
-  background: #0f172a !important;
+  background: var(--clr-surface-3, #0f172a) !important;
   border-bottom: 2px solid rgba(255, 255, 255, 0.28) !important;
   flex-shrink: 0 !important;
   box-sizing: border-box !important;
@@ -5745,9 +5745,9 @@ body.dashboard-page .completed-retry-btn:hover {
    TOPSCORE LOCKED BANNER (STANDARDIZED 12PX CENTERED SSOT: "TopsCore by Mr. Top")
    ========================================================================== */
 body.dashboard-page .topscore-locked-banner,
-body.dashboard-page #bottom-ad-banner,
+body.dashboard-page #bottom-app-banner,
 .topscore-locked-banner,
-#bottom-ad-banner {
+#bottom-app-banner {
   position: relative !important;
   left: auto !important;
   right: auto !important;
@@ -5778,7 +5778,7 @@ body.dashboard-page #bottom-ad-banner,
 }
 
 .topscore-locked-banner .banner-brand,
-#bottom-ad-banner .banner-brand {
+#bottom-app-banner .banner-brand {
   font-family: 'Inter', sans-serif !important;
   font-size: 12px !important;
   font-weight: var(--fw-strong) !important;
@@ -5788,7 +5788,7 @@ body.dashboard-page #bottom-ad-banner,
 }
 
 .topscore-locked-banner .banner-author,
-#bottom-ad-banner .banner-author {
+#bottom-app-banner .banner-author {
   font-family: 'Inter', sans-serif !important;
   font-size: 12px !important;
   font-weight: var(--fw-strong) !important;
@@ -6118,28 +6118,43 @@ body.dashboard-page #banner-avatar-initial {
 
 body.dashboard-page .avatar-crown-badge {
   position: absolute !important;
-  top: -12px !important;
+  top: 2px !important;
   left: 50% !important;
   transform: translateX(-50%) !important;
-  color: #fbbf24 !important;
-  filter: drop-shadow(0 0 8px rgba(251, 191, 36, 0.9)) drop-shadow(0 2px 4px rgba(0, 0, 0, 0.6)) !important;
+  color: #facc15 !important;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.75)) !important;
   z-index: 10 !important;
   display: flex !important;
   align-items: center !important;
   justify-content: center !important;
   pointer-events: none !important;
-  animation: crown-float 2.5s ease-in-out infinite alternate !important;
+  animation: none !important;
 }
 
 body.dashboard-page .avatar-crown-badge svg {
   fill: #facc15 !important;
-  stroke: var(--grade-c, #b58900) !important;
+  stroke: #b58900 !important;
   stroke-width: 1.5 !important;
 }
 
-@keyframes crown-float {
-  0% { transform: translateX(-50%) translateY(0); }
-  100% { transform: translateX(-50%) translateY(-3px); }
+body.dashboard-page .classmate-avatar-crown {
+  position: absolute !important;
+  top: 2px !important;
+  left: 50% !important;
+  transform: translateX(-50%) !important;
+  color: #facc15 !important;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.75)) !important;
+  z-index: 6 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  pointer-events: none !important;
+}
+
+body.dashboard-page .classmate-avatar-crown svg {
+  fill: #facc15 !important;
+  stroke: #b58900 !important;
+  stroke-width: 1.5 !important;
 }
 
 body.dashboard-page .leaderboard-avatar-crown {
@@ -6802,10 +6817,20 @@ body.dashboard-page .dashboard-standings-card {
   overflow: hidden !important;
   border-radius: 12px !important;
   border: 1.5px solid rgba(255, 255, 255, 0.12) !important;
-  background: #0f172a !important;
+  background: var(--clr-surface-1, #0f172a) !important;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35) !important;
   box-sizing: border-box !important;
   margin: 0 !important;
+}
+html[data-institution="CEC"][data-theme="dark"] body.dashboard-page #bottom-dock-section,
+html[data-institution="CEC"][data-theme="dark"] body.dashboard-page .dashboard-standings-card {
+  background: #222222 !important;
+}
+html[data-theme="light"] body.dashboard-page #bottom-dock-section,
+html[data-theme="light"] body.dashboard-page .dashboard-standings-card,
+html[data-institution="CEC"][data-theme="light"] body.dashboard-page #bottom-dock-section,
+html[data-institution="CEC"][data-theme="light"] body.dashboard-page .dashboard-standings-card {
+  background: #eeeeee !important;
 }
 
 body.dashboard-page .dock-tab-header {
@@ -6921,7 +6946,7 @@ body.dashboard-page .standings-row {
 }
 
 /* 7. Bottom Banner (50px: Exit Left, Centered Brand, Lobby Right) */
-body.dashboard-page #bottom-ad-banner,
+body.dashboard-page #bottom-app-banner,
 body.dashboard-page .topscore-locked-banner {
   position: relative !important;
   left: auto !important;
@@ -7293,7 +7318,7 @@ html[data-institution="CEC"][data-theme="dark"] body.dashboard-page .dock-tab-bt
   border-color: rgba(255, 255, 255, 0.18) !important;
 }
 
-html[data-institution="CEC"][data-theme="dark"] body.dashboard-page #bottom-ad-banner,
+html[data-institution="CEC"][data-theme="dark"] body.dashboard-page #bottom-app-banner,
 html[data-institution="CEC"][data-theme="dark"] body.dashboard-page .topscore-locked-banner {
   background: #000000 !important;
   color: #eeeeee !important;
@@ -7409,11 +7434,11 @@ html[data-institution="TOP"][data-theme="dark"] body.dashboard-page .dock-tab-bt
   border-color: rgba(255, 255, 255, 0.18) !important;
 }
 
-html[data-institution="TOP"][data-theme="dark"] body.dashboard-page #bottom-ad-banner,
+html[data-institution="TOP"][data-theme="dark"] body.dashboard-page #bottom-app-banner,
 html[data-institution="TOP"][data-theme="dark"] body.dashboard-page .topscore-locked-banner,
-html[data-institution="CEC"][data-theme="dark"] body.dashboard-page #bottom-ad-banner,
+html[data-institution="CEC"][data-theme="dark"] body.dashboard-page #bottom-app-banner,
 html[data-institution="CEC"][data-theme="dark"] body.dashboard-page .topscore-locked-banner,
-html[data-theme="light"] body.dashboard-page #bottom-ad-banner,
+html[data-theme="light"] body.dashboard-page #bottom-app-banner,
 html[data-theme="light"] body.dashboard-page .topscore-locked-banner {
   background: #000000 !important;
   background-color: #000000 !important;
@@ -7888,9 +7913,9 @@ html[data-institution="CEC"][data-theme="light"] body.dashboard-page .completed-
   color: #141414 !important;
 }
 
-html[data-theme="light"] body.dashboard-page #bottom-ad-banner .banner-brand,
+html[data-theme="light"] body.dashboard-page #bottom-app-banner .banner-brand,
 html[data-theme="light"] body.dashboard-page .topscore-locked-banner .banner-brand,
-html:not([data-theme="light"]) body.dashboard-page #bottom-ad-banner .banner-brand,
+html:not([data-theme="light"]) body.dashboard-page #bottom-app-banner .banner-brand,
 html:not([data-theme="light"]) body.dashboard-page .topscore-locked-banner .banner-brand {
   color: #eeeeee !important;
 }
@@ -8395,7 +8420,7 @@ html[data-institution="CEC"][data-theme="light"] body.dashboard-page .next-test-
   color: #eeeeee !important;
   border-color: #141414 !important;
 }
-html[data-institution="CEC"][data-theme="light"] body.dashboard-page #bottom-ad-banner,
+html[data-institution="CEC"][data-theme="light"] body.dashboard-page #bottom-app-banner,
 html[data-institution="CEC"][data-theme="light"] body.dashboard-page .topscore-locked-banner {
   background: #000000 !important;
   background-color: #000000 !important;

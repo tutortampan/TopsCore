@@ -1914,7 +1914,7 @@ div#class-tests-grid,
    TOPSCORE LOCKED BANNER (STANDARDIZED 12PX CENTERED SSOT: "TopsCore by Mr. Top")
    ========================================================================== */
 .topscore-locked-banner,
-#bottom-ad-banner {
+#bottom-app-banner {
   height: 50px !important;
   min-height: 50px !important;
   max-height: 50px !important;
@@ -1942,7 +1942,7 @@ div#class-tests-grid,
 }
 
 .topscore-locked-banner .banner-brand,
-#bottom-ad-banner .banner-brand {
+#bottom-app-banner .banner-brand {
   font-family: 'Inter', sans-serif !important;
   font-size: 12px !important;
   font-weight: var(--fw-strong) !important;
@@ -1952,7 +1952,7 @@ div#class-tests-grid,
 }
 
 .topscore-locked-banner .banner-author,
-#bottom-ad-banner .banner-author {
+#bottom-app-banner .banner-author {
   font-family: 'Inter', sans-serif !important;
   font-size: 12px !important;
   font-weight: var(--fw-strong) !important;
@@ -1960,7 +1960,7 @@ div#class-tests-grid,
   letter-spacing: 0.04em !important;
 }
 
-#bottom-ad-banner .bottom-banner-tenant-switcher {
+#bottom-app-banner .bottom-banner-tenant-switcher {
   position: absolute !important;
   left: 10px !important;
   top: 50% !important;
@@ -1976,7 +1976,7 @@ div#class-tests-grid,
   pointer-events: auto !important;
 }
 
-#bottom-ad-banner .bottom-banner-tenant-switcher .btn-tenant-toggle {
+#bottom-app-banner .bottom-banner-tenant-switcher .btn-tenant-toggle {
   flex: 0 0 auto !important;
   min-width: 44px !important;
   padding: 0 10px !important;
@@ -1984,7 +1984,7 @@ div#class-tests-grid,
   cursor: pointer !important;
 }
 
-#bottom-ad-banner .bottom-banner-exit-btn {
+#bottom-app-banner .bottom-banner-exit-btn {
   position: absolute !important;
   right: 10px !important;
   left: auto !important;
@@ -2015,14 +2015,14 @@ div#class-tests-grid,
   transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease !important;
 }
 
-#bottom-ad-banner .bottom-banner-exit-btn:hover {
+#bottom-app-banner .bottom-banner-exit-btn:hover {
   background: var(--grade-e, #ef4444) !important;
   border-color: var(--grade-e, #ef4444) !important;
   color: #cccccc !important;
 }
 
-#admin-console.hidden ~ #bottom-ad-banner .bottom-banner-exit-btn,
-#admin-console.hidden ~ #bottom-ad-banner .bottom-banner-tenant-switcher {
+#admin-console.hidden ~ #bottom-app-banner .bottom-banner-exit-btn,
+#admin-console.hidden ~ #bottom-app-banner .bottom-banner-tenant-switcher {
   display: none !important;
 }
 
@@ -10387,7 +10387,7 @@ body.global-edit-mode-on #admin-console table td:focus-within {
    Phase 449 / Phase 494: Master Edit Mode Active Banner in Bottom 60px Locked Footer
    ========================================================================== */
 
-#bottom-ad-banner {
+#bottom-app-banner {
   transition: background 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease !important;
 }
 
@@ -12387,7 +12387,7 @@ body.admin-body[data-theme="light"] .workspace-lower-panel {
   border-top: 1px solid rgba(255, 255, 255, 0.12) !important;
   color: #cccccc !important;
 }
-body.admin-body[data-theme="light"] #bottom-ad-banner,
+body.admin-body[data-theme="light"] #bottom-app-banner,
 body.admin-body[data-theme="light"] .topscore-locked-banner {
   background: #000000 !important;
   border-top: 1px solid rgba(255, 255, 255, 0.12) !important;
@@ -12957,7 +12957,7 @@ body.admin-body[data-theme="light"] .title-area .title-icon-box {
   }
 
   /* ── 2. BOTTOM AD BANNER (Strictly 50px visible & locked) ── */
-  #bottom-ad-banner,
+  #bottom-app-banner,
   .topscore-locked-banner {
     height: 50px !important;
     min-height: 50px !important;
@@ -12969,19 +12969,19 @@ body.admin-body[data-theme="light"] .title-area .title-icon-box {
     box-sizing: border-box !important;
   }
 
-  #bottom-ad-banner .banner-logo-img {
+  #bottom-app-banner .banner-logo-img {
     height: 20px !important;
     max-width: 110px !important;
     width: auto !important;
   }
 
-  #bottom-ad-banner .btn-tenant-toggle {
+  #bottom-app-banner .btn-tenant-toggle {
     padding: 0 8px !important;
     font-size: 12px !important;
     min-width: 38px !important;
   }
 
-  #bottom-ad-banner .bottom-banner-exit-btn {
+  #bottom-app-banner .bottom-banner-exit-btn {
     padding: 0 8px !important;
     gap: 4px !important;
     font-size: 12px !important;
@@ -13311,7 +13311,7 @@ body.admin-body[data-theme="light"] .title-area .title-icon-box {
     font-size: 12px !important;
   }
 
-  #bottom-ad-banner .banner-logo-img {
+  #bottom-app-banner .banner-logo-img {
     max-width: 90px !important;
     width: auto !important;
   }

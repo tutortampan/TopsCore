@@ -30,7 +30,7 @@ htmlPages.forEach(page => {
   const hasBrand = /<span\s+class="banner-brand">TopsCore<\/span>/i.test(content);
   const hasAuthor = /<span\s+class="banner-author">by Mr\. Top<\/span>/i.test(content);
   const hasLogoImg = /<img[^>]+class="banner-logo-img"[^>]+alt="TopsCore"/i.test(content) || /<img[^>]+alt="TopsCore"[^>]+class="banner-logo-img"/i.test(content);
-  const hasContainer = /(id="bottom-ad-banner"|class="[^"]*topscore-locked-banner[^"]*")/i.test(content);
+  const hasContainer = /(id="bottom-app-banner"|class="[^"]*topscore-locked-banner[^"]*")/i.test(content);
 
   if (((hasBrand && hasAuthor) || hasLogoImg) && hasContainer) {
     console.log(`✅ PASS: ${page} contains new banner ("TopsCore" logo/brand)`);

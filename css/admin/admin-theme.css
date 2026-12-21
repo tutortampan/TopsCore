@@ -1930,7 +1930,7 @@ body.admin-body[data-theme="light"] .workspace-lower-panel {
   border-top: 1px solid rgba(255, 255, 255, 0.12) !important;
   color: #cccccc !important;
 }
-body.admin-body[data-theme="light"] #bottom-ad-banner,
+body.admin-body[data-theme="light"] #bottom-app-banner,
 body.admin-body[data-theme="light"] .topscore-locked-banner {
   background: #000000 !important;
   border-top: 1px solid rgba(255, 255, 255, 0.12) !important;

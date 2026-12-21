@@ -2146,7 +2146,7 @@ body {
 }
 
 .topscore-locked-banner,
-#bottom-ad-banner {
+#bottom-app-banner {
   position: fixed !important;
   left: 0 !important;
   right: 0 !important;
@@ -2199,7 +2199,7 @@ body.dashboard-page {
 }
 
 .topscore-locked-banner .banner-brand,
-#bottom-ad-banner .banner-brand {
+#bottom-app-banner .banner-brand {
   font-family: 'Inter', sans-serif !important;
   font-size: 12px !important;
   font-weight: var(--fw-strong) !important;
@@ -2209,14 +2209,14 @@ body.dashboard-page {
 }
 
 .topscore-locked-banner .banner-sep,
-#bottom-ad-banner .banner-sep {
+#bottom-app-banner .banner-sep {
   opacity: 0.4;
   margin: 0 6px;
   font-size: 12px !important;
 }
 
 .topscore-locked-banner .banner-author,
-#bottom-ad-banner .banner-author {
+#bottom-app-banner .banner-author {
   font-family: 'Inter', sans-serif !important;
   font-size: 12px !important;
   font-weight: var(--fw-strong) !important;
@@ -2467,7 +2467,12 @@ body[data-institution="CEC"][data-theme="dark"] {
   --bg-inset: #1b1b1b;
   --clr-bg: #141414;
   --clr-surface: #222222;
+  --clr-surface-1: #222222;
   --clr-surface-2: #1b1b1b;
+  --clr-surface-3: #2e2e2e;
+  --clr-border: #363636;
+  --clr-border-subtle: #363636;
+  --clr-border-strong: rgba(255, 255, 255, 0.22);
   --clr-text-1: #eeeeee;
   --clr-text-2: #b5b5b5;
   --clr-text-3: #808080;
@@ -2540,7 +2545,9 @@ body[data-institution="CEC"][data-theme="light"] {
   --bg-inset: #e2e2e2;
   --clr-bg: #d5d5d5;
   --clr-surface: #eeeeee;
+  --clr-surface-1: #eeeeee;
   --clr-surface-2: #e2e2e2;
+  --clr-surface-3: #d5d5d5;
   --clr-text-1: #141414;
   --clr-text-2: #2e2e2e;
   --clr-text-3: #525252;
@@ -2548,7 +2555,9 @@ body[data-institution="CEC"][data-theme="light"] {
   --clr-primary: #141414;
   --primary-tactical: #b58900;
   --cyan-adaptive: #b58900;
-  --clr-border: #d5d5d5;
+  --clr-border: #c8c8c8;
+  --clr-border-subtle: #c8c8c8;
+  --clr-border-strong: #b8b8b8;
   --fm-bg-banner: #141414;
   --grade-star: #0369a1;
   --grade-star-rgb: 3, 105, 161;
@@ -2591,7 +2600,9 @@ body[data-institution="TOP"][data-theme="dark"] {
   --bg-inset: #151f36;
   --clr-bg: #0f172a;
   --clr-surface: #1b2845;
+  --clr-surface-1: #1b2845;
   --clr-surface-2: #151f36;
+  --clr-surface-3: #26385e;
   --clr-text-1: #eeeeee;
   --clr-text-2: #b8c2d4;
   --clr-text-3: #8a99b2;
@@ -2600,6 +2611,8 @@ body[data-institution="TOP"][data-theme="dark"] {
   --primary-tactical: #38bdf8;
   --cyan-adaptive: #38bdf8;
   --clr-border: #2e416b;
+  --clr-border-subtle: rgba(255, 255, 255, 0.10);
+  --clr-border-strong: rgba(255, 255, 255, 0.22);
   --fm-bg-banner: #0f172a;
   --badge-text-star: #0f172a;
   --badge-text-dark: #0f172a;
@@ -2626,7 +2639,9 @@ body[data-institution="TOP"][data-theme="light"] {
   --bg-inset: #e1e3e8;
   --clr-bg: #d3d6de;
   --clr-surface: #eeeeee;
+  --clr-surface-1: #eeeeee;
   --clr-surface-2: #e1e3e8;
+  --clr-surface-3: #d3d6de;
   --clr-text-1: #141414;
   --clr-text-2: #2b3445;
   --clr-text-3: #4c566a;
@@ -2634,7 +2649,9 @@ body[data-institution="TOP"][data-theme="light"] {
   --clr-primary: #131c31;
   --primary-tactical: #131c31;
   --cyan-adaptive: #131c31;
-  --clr-border: #d3d6de;
+  --clr-border: #c6cad4;
+  --clr-border-subtle: #c6cad4;
+  --clr-border-strong: #b4b9c4;
   --fm-bg-banner: #131c31;
   --grade-star: #2e6f24;
   --grade-star-rgb: 46, 111, 36;
@@ -2657,20 +2674,20 @@ body[data-institution="TOP"][data-theme="light"] {
 }
 
 /* Permanent Super-Dark (#000000) & Super-White (#eeeeee) Bottom Banner Across ALL Institutions & Themes */
-#bottom-ad-banner,
+#bottom-app-banner,
 .topscore-locked-banner,
-[data-institution="TOP"] #bottom-ad-banner,
+[data-institution="TOP"] #bottom-app-banner,
 [data-institution="TOP"] .topscore-locked-banner,
-[data-institution="CEC"] #bottom-ad-banner,
+[data-institution="CEC"] #bottom-app-banner,
 [data-institution="CEC"] .topscore-locked-banner {
   background: #000000 !important;
   background-color: #000000 !important;
   color: #eeeeee !important;
   border-top: 1px solid rgba(255, 255, 255, 0.14) !important;
 }
-#bottom-ad-banner .banner-brand,
-#bottom-ad-banner .banner-author,
-#bottom-ad-banner svg,
+#bottom-app-banner .banner-brand,
+#bottom-app-banner .banner-author,
+#bottom-app-banner svg,
 .topscore-locked-banner .banner-brand,
 .topscore-locked-banner .banner-author,
 .topscore-locked-banner svg {

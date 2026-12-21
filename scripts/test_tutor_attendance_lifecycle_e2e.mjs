@@ -65,7 +65,7 @@ if (fs.existsSync(tutorHtmlPath)) {
   assert(html.includes('id="btn-trigger-start-regular"') && html.includes('id="btn-trigger-start-exam"'), 'Defines dual 50px start action buttons');
   assert(html.includes('id="table-attendance-matrix"'), 'Defines 4-column attendance datagrid table');
   assert(html.includes('id="btn-arena-close-session"'), 'Master 50px close session button defined');
-  assert(html.includes('id="bottom-ad-banner"'), '50px locked bottom banner present');
+  assert(html.includes('id="bottom-app-banner"'), '50px locked bottom banner present');
 }
 
 if (fs.existsSync(tutorCssPath)) {

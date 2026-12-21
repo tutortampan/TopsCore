@@ -29,7 +29,7 @@
   }
 
   /* ── 2. BOTTOM AD BANNER (Strictly 50px visible & locked) ── */
-  #bottom-ad-banner,
+  #bottom-app-banner,
   .topscore-locked-banner {
     height: 50px !important;
     min-height: 50px !important;
@@ -41,19 +41,19 @@
     box-sizing: border-box !important;
   }
 
-  #bottom-ad-banner .banner-logo-img {
+  #bottom-app-banner .banner-logo-img {
     height: 20px !important;
     max-width: 110px !important;
     width: auto !important;
   }
 
-  #bottom-ad-banner .btn-tenant-toggle {
+  #bottom-app-banner .btn-tenant-toggle {
     padding: 0 8px !important;
     font-size: 12px !important;
     min-width: 38px !important;
   }
 
-  #bottom-ad-banner .bottom-banner-exit-btn {
+  #bottom-app-banner .bottom-banner-exit-btn {
     padding: 0 8px !important;
     gap: 4px !important;
     font-size: 12px !important;
@@ -383,7 +383,7 @@
     font-size: 12px !important;
   }
 
-  #bottom-ad-banner .banner-logo-img {
+  #bottom-app-banner .banner-logo-img {
     max-width: 90px !important;
     width: auto !important;
   }

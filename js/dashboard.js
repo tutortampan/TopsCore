@@ -4806,6 +4806,12 @@ import {
               ? `<span class="classmate-bday-pill is-today">BDAY</span>`
               : (dobInfo.isBirthdaySoon ? `<span class="classmate-bday-pill is-soon">${dobInfo.daysUntil}d</span>` : '');
 
+            const isRoyalKing = Boolean(window._topMaleId && String(st.id) === String(window._topMaleId));
+            const isRoyalQueen = Boolean(window._topFemaleId && String(st.id) === String(window._topFemaleId));
+            const crownBadge = (isRoyalKing || isRoyalQueen)
+              ? `<span class="classmate-avatar-crown" title="${isRoyalKing ? 'Batch King' : 'Batch Queen'}">${getSvgIcon('crown', 14)}</span>`
+              : '';
+
             const photoHtml = photo
               ? `<img src="${escHtml(photo)}" referrerpolicy="no-referrer" alt="${escHtml(rawClean)}" class="classmate-photo" style="object-position:${getAvatarObjectPosition(photo)};" onerror="this.outerHTML='<div class=\\'classmate-photo-init\\'>${initChar}</div>'" />`
               : `<div class="classmate-photo-init">${initChar}</div>`;
@@ -4814,6 +4820,7 @@ import {
               <button type="button" class="classmate-card" data-sid="${escHtml(st.id)}" title="${escHtml(rawClean)}">
                 <div class="classmate-photo-wrap">
                   ${photoHtml}
+                  ${crownBadge}
                   ${bdayPill}
                 </div>
                 <div class="classmate-info">
@@ -5109,11 +5116,11 @@ import {
             } catch (_) {}
           }
         }
-        if (active) {
-          badge.textContent = active.session_type === 'EXAM' ? 'EXAM' : 'LIVE';
-          badge.style.background = active.session_type === 'EXAM' ? 'rgba(255,45,135,0.22)' : 'rgba(var(--grade-a-rgb), 0.18)';
-          badge.style.color = active.session_type === 'EXAM' ? '#ff2d87' : 'var(--grade-a)';
-          badge.style.borderColor = active.session_type === 'EXAM' ? '#ff2d87' : 'var(--grade-a)';
+        if (active && active.session_type === 'EXAM') {
+          badge.textContent = 'EXAM';
+          badge.style.background = 'rgba(255,45,135,0.22)';
+          badge.style.color = '#ff2d87';
+          badge.style.borderColor = '#ff2d87';
           badge.style.display = 'inline-flex';
         } else {
           badge.textContent = '';
@@ -6406,12 +6413,17 @@ import {
         });
 
         // 6. Royal Title & Crown Mechanics for Active Student
+        window._topMaleId = topMale ? topMale.id : null;
+        window._topFemaleId = topFemale ? topFemale.id : null;
         window._isKing = Boolean(topMale && session.student_id === topMale.id);
         window._isQueen = Boolean(topFemale && session.student_id === topFemale.id);
         window._isBatchChampion = window._isKing || window._isQueen;
         session.is_king = window._isKing;
         session.is_queen = window._isQueen;
         applyStudentGenderUI(session.gender);
+        if (document.querySelector('#classmates-grid-container .classmate-card')) {
+          renderClassmatesGrid(window._cachedBatchStudents);
+        }
 
         // 7. Update Status Bars
         if (myRankNumEl) myRankNumEl.textContent = myRank ? `#${myRank}` : '—';
@@ -6495,7 +6507,7 @@ import {
                 ${avatarHtml}
                 <div style="min-width:0; overflow:hidden;">
                   <div class="leaderboard-name-wrap">
-                    <span class="leaderboard-student-name ${isMe ? 'is-current-user' : ''}" style="${isMe ? `color:${nickGradeClr} !important; text-shadow: none !important;` : ''}">${(isKing || isQueen) ? `<span class="leaderboard-avatar-crown" title="${isKing ? 'Batch King' : 'Batch Queen'}">${getSvgIcon('crown', 12)}</span>` : ''}${renderSmartStudentName(rawClean, { prefix: titlePrefix, nickname: st.nickname || '' })}</span>
+                    <span class="leaderboard-student-name ${isMe ? 'is-current-user' : ''}" style="${isMe ? `color:${nickGradeClr} !important; text-shadow: none !important;` : ''}">${renderSmartStudentName(rawClean, { prefix: titlePrefix, nickname: st.nickname || '' })}</span>
                   </div>
 
                 </div>

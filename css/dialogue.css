@@ -2370,8 +2370,8 @@ html[data-institution="CEC"][data-theme="light"] .conv-room-layout #conv-theme-t
 html[data-theme="light"] .conv-room-layout #conv-theme-title-text {
   color: #141414 !important;
 }
-html[data-institution="CEC"] .conv-room-layout #bottom-ad-banner,
-html[data-institution="TOP"] .conv-room-layout #bottom-ad-banner {
+html[data-institution="CEC"] .conv-room-layout #bottom-app-banner,
+html[data-institution="TOP"] .conv-room-layout #bottom-app-banner {
   background: #000000 !important;
   color: #eeeeee !important;
 }

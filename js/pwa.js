@@ -22,7 +22,7 @@ if (typeof window !== 'undefined') {
 
 // ─── DEPLOY VERSION: Keep in sync with BUILD_DATE in sw.js ───────────────────
 // Update this string every deploy so browsers re-fetch the latest sw.js.
-const SW_VERSION = '20261222_v368';
+const SW_VERSION = '20261222_v369';
 
 function resolveCurrentPwaIdentity() {
   if (typeof window === 'undefined') return null;
@@ -446,7 +446,7 @@ export function bindSelfHealingSync() {
 }
 
 /**
- * Seamless Bottom-Banner Refresh Button for ALL Pages with #bottom-ad-banner
+ * Seamless Bottom-Banner Refresh Button for ALL Pages with #bottom-app-banner
  * Turns the centered "TopsCore by Mr. Top" label into an inline refresh trigger.
  */
 function mountInlinePwaRefreshButton() {
@@ -456,7 +456,7 @@ function mountInlinePwaRefreshButton() {
 
   const attach = () => {
     if (document.getElementById('pwa-inline-refresh-btn')) return;
-    const bottomBanner = document.getElementById('bottom-ad-banner');
+    const bottomBanner = document.getElementById('bottom-app-banner');
     if (!bottomBanner) return;
 
     const centerTarget = bottomBanner.querySelector('.bottom-bar-center, .banner-brand-wrap, .banner-brand-content');

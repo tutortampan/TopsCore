@@ -360,7 +360,7 @@ body.global-edit-mode-on #admin-console table td:focus-within {
    Phase 449 / Phase 494: Master Edit Mode Active Banner in Bottom 60px Locked Footer
    ========================================================================== */
 
-#bottom-ad-banner {
+#bottom-app-banner {
   transition: background 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease !important;
 }
 

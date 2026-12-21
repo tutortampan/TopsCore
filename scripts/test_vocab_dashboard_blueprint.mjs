@@ -35,7 +35,7 @@ const html = fs.readFileSync('lobby.html', 'utf8');
 
 assert.ok(html.includes('topscore_tier_'), 'lobby.html must have instant pre-paint tier hydration in head');
 assert.ok(html.includes('id="dashboard-top-header"') || html.includes('class="dashboard-header-left"') || html.includes('id="top-institution-banner"') || html.includes('id="welcome-banner-section"'), 'Must have #dashboard-top-header, .dashboard-header-left, #top-institution-banner, or #welcome-banner-section');
-assert.ok(html.includes('id="bottom-ad-banner"') || html.includes('class="dashboard-header-right dashboard-header-actions"'), 'Must have #bottom-ad-banner or .dashboard-header-right');
+assert.ok(html.includes('id="bottom-app-banner"') || html.includes('class="dashboard-header-right dashboard-header-actions"'), 'Must have #bottom-app-banner or .dashboard-header-right');
 assert.ok(html.includes('id="btn-change-class"') || html.includes('id="dashboard-classes-bar"'), 'Must have #btn-change-class or #dashboard-classes-bar');
 assert.ok(html.includes('id="dashboard-header-class-name"') || html.includes('id="top-institution-banner"') || html.includes('id="welcome-banner-section"'), 'Must have #dashboard-header-class-name, #top-institution-banner, or #welcome-banner-section');
 assert.ok(html.includes('id="logout-btn"'), 'Must have #logout-btn');

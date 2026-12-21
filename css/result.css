@@ -1923,7 +1923,7 @@ body.result-page:not(.tier-glow-active) .dashboard-header {
   box-shadow: none !important;
 }
 
-body.result-page:not(.tier-glow-active) #bottom-ad-banner {
+body.result-page:not(.tier-glow-active) #bottom-app-banner {
   border-top: 1px solid rgba(255, 255, 255, 0.10) !important;
   background: var(--fm-bg-banner, #000000) !important;
   box-shadow: none !important;
@@ -2063,7 +2063,7 @@ body.result-page.tier-glow-active .btn-next-milestone {
 
 /* Explicit 50px Banner & 50px Action Buttons per Specification */
 body.result-page .topscore-locked-banner,
-body.result-page #bottom-ad-banner {
+body.result-page #bottom-app-banner {
   position: relative !important;
   flex-shrink: 0 !important;
   bottom: auto !important;
@@ -2148,7 +2148,7 @@ body.result-page #result-motivation-msg {
    TOPSCORE LOCKED BANNER (STANDARDIZED 12PX CENTERED SSOT: "TopsCore by Mr. Top")
    ========================================================================== */
 .topscore-locked-banner,
-#bottom-ad-banner {
+#bottom-app-banner {
   height: 50px !important;
   min-height: 50px !important;
   max-height: 50px !important;
@@ -2174,7 +2174,7 @@ body.result-page #result-motivation-msg {
 }
 
 .topscore-locked-banner .banner-brand,
-#bottom-ad-banner .banner-brand {
+#bottom-app-banner .banner-brand {
   font-family: 'Inter', sans-serif !important;
   font-size: 12px !important;
   font-weight: var(--fw-strong) !important;
@@ -2184,7 +2184,7 @@ body.result-page #result-motivation-msg {
 }
 
 .topscore-locked-banner .banner-author,
-#bottom-ad-banner .banner-author {
+#bottom-app-banner .banner-author {
   font-family: 'Inter', sans-serif !important;
   font-size: 12px !important;
   font-weight: var(--fw-strong) !important;
@@ -2220,7 +2220,7 @@ body.result-page.tier-glow-active {
   margin: 0 !important;
 }
 
-body.result-page #bottom-ad-banner,
+body.result-page #bottom-app-banner,
 body.result-page .topscore-locked-banner {
   border-top: 1px solid rgba(var(--tier-rgb, 56, 189, 248), 0.25) !important;
   background: var(--fm-bg-banner, #000000) !important;
@@ -2245,7 +2245,7 @@ body.result-page.tier-glow-active .dashboard-header {
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4) !important;
 }
 
-body.result-page.tier-glow-active #bottom-ad-banner {
+body.result-page.tier-glow-active #bottom-app-banner {
   border-top: 1.5px solid rgba(var(--tier-rgb), 0.40) !important;
   background: var(--fm-bg-banner, #000000) !important;
   box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.35) !important;
@@ -2394,8 +2394,8 @@ html[data-institution="TOP"][data-theme="light"] body.result-page .answers-modal
   border-color: #131c31 !important;
   color: #eeeeee !important;
 }
-html[data-institution="CEC"] body.result-page #bottom-ad-banner,
-html[data-institution="TOP"] body.result-page #bottom-ad-banner {
+html[data-institution="CEC"] body.result-page #bottom-app-banner,
+html[data-institution="TOP"] body.result-page #bottom-app-banner {
   background: #000000 !important;
   color: #eeeeee !important;
 }

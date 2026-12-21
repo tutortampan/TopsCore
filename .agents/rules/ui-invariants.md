@@ -263,7 +263,8 @@ TopsCore LMS operates on a strict Dual-Scale Typography Architecture:
 
 ### 2.3 Strict System-Wide Zero Emojis Invariant (Canonical Vector SVG Icons)
 - Unicode emojis (e.g. 📚, 📝, ✏️, ⚠️) are permanently forbidden in UI chrome, data tables, and cards.
-- All icons strictly render as clean SVG vector icons via canonical helper `getClassSvgIcon()` in `js/grading.js`.
+- All icons strictly render as clean SVG vector icons via canonical helper `getClassSvgIcon()` in `js/grading.js` (or `getSvgIcon()`).
+- **Royal Crown Exception (King / Queen Batch Champions)**: Vector SVG crown (`getSvgIcon('crown')`) **IS allowed**, but **exclusively inside student photos** (Student Card `.person-bento-avatar` and `CLASSMATES` `.classmate-photo-wrap`, positioned at `top: 2px; left: 50%; transform: translateX(-50%);` close to the head). It **MUST NOT** appear in leaderboard name lists or table rows.
 
 ### 2.4 Mobile 350px Standard Viewport & Responsiveness
 - All dialogs, cards, and forms must render cleanly on 350px mobile viewports without clipped text.
@@ -567,16 +568,21 @@ Sistem TopsCore LMS secara resmi menggunakan **Matriks Tema 2×2** yang memisahk
 - **Urutan & Struktur Vertikal Lobby (`lobby.html`)**:
   - Tanpa `#top-institution-banner` di atas; seluruh panel berjarak **`10px`** dari tepi layar (`padding: 10px; gap: 10px;`), **borderless** (`border: none; border-radius: 10px;`).
   - Urutan atas $\to$ bawah: **Person Bento Card** (`#welcome-banner-section`) $\to$ **Table Card** (`#bottom-dock-section`) $\to$ **Class + Predicate + Grade Bar** (`#dashboard-classes-section`, `50px`) $\to$ **Next Test CTA Bar** (`#up-next-section`, `50px`).
-- **Table Card & Bottom Switcher**:
-  - Tab switcher (`RANK | TESTS | ATTEND | FINES | FINAL`) berada di **bawah tabel** (`.dock-tab-header--bottom`).
+- **Table Card & Two-Tier Navigation Switcher (SSOT Lobby Navigation)**:
+  - **Top Dock Bar (`.dock-main-bar`)**: Placed directly under the Student Card with 3 primary tabs: **`CLASSROOM | EVALUATION | CLASSMATES`**.
+  - **Dynamic Bottom Sub-Tab Bars (`.dock-tab-header--bottom`, `40px`)**: Placed at the bottom of the workspace panel and changes automatically based on the active top tab:
+    - Under **`CLASSROOM`**: **`RANK | TESTS | ATTEND`** (no `LIVE` badge on `ATTEND`; only `EXAM` badge is shown when an exam session is active).
+    - Under **`EVALUATION`**: **`REPORT CARD | ENGLISH AREA | FINAL PRACTICE`**.
+    - Under **`CLASSMATES`**: 4-column alphabetical photo grid (no bottom sub-tab bar).
   - Baris header kolom tabel (`.standings-table-header` & `.completed-table-header`) disembunyikan (`display: none`) agar tabel tampil bersih.
 - **2 Panel Bawah (`50px` Height Lock)**:
   - **Class Bar (`#dashboard-classes-section`)**: Mengikuti surface tema aktif (Light `#ffffff`, TOP Dark `#131c31`, CEC Dark `#0b0b0b`), dengan teks predikat & grade mengikuti warna Grade (`var(--tier-color)`).
   - **Next Test CTA Bar (`#up-next-section`)**: Kontras terbalik terhadap tema (Light Mode = latar gelap institusi TOP `#131c31` / CEC `#000000` + teks `#ffffff` + tombol Play `#ffffff` ikon `#0f172a`; Dark Mode = latar `#ffffff` + teks `#0f172a` + tombol Play gelap institusi ikon `#ffffff`), tinggi terkunci **`50px`** rata penuh tanpa celah bawah.
 - **Pane A: Standings / Leaderboard Invariant**:
   - **Compact Headers (SSOT)**: `NO`, `STUDENT NAME`, `PTS`, `GRD`.
-  - **Dashboard Honors & Royal Titles**: Gelar kehormatan siswa (`King` / `Queen` untuk Rank 1, serta `Mr.` / `Miss` untuk siswa lainnya) **wajib ditampilkan pada tabel peringkat (leaderboard) Student Dashboard** sebagai elemen kebanggaan dan motivasi siswa.
-  - **Global PTS & Global Grade Harmonization**: Nilai PTS dan chip GRD pada leaderboard diambil dari **Global Points** (`mastery.totalPoints`) dan **Global Grade** (`st.grade`). Warna teks angka PTS wajib menggunakan warna `theme.color` (warna Grade Global siswa) agar identik dan selaras dengan badge Grade di sampingnya.
+  - **Dashboard Honors & Royal Titles**: Gelar kehormatan siswa (`King` / `Queen` untuk top male/female batch, serta `Mr.` / `Miss` untuk siswa lainnya) **wajib ditampilkan pada tabel peringkat (leaderboard) Student Dashboard** sebagai elemen kebanggaan dan motivasi siswa.
+  - **Royal Crown Placement Invariant (Photo-Only, Zero Name-List Crown)**: Ikon mahkota vektor SVG (`getSvgIcon('crown')`, fill `#facc15`, stroke `#b58900`, matte tanpa neon glow & tanpa animasi melayang) **HANYA boleh muncul di dalam foto siswa** (`.person-bento-avatar` pada Student Card & `.classmate-photo-wrap` pada `CLASSMATES`), menempel di atas tengah dekat kepala (`top: 2px; left: 50%; transform: translateX(-50%);`). Mahkota **DILARANG** muncul di sebelah nama dalam baris/tabel leaderboard `RANK`.
+  - **PTS vs Exam Grade Color Semantics (Intentional Difference)**: Kolom **`PTS`** (urutan ranking) merepresentasikan akumulasi **poin tugas harian (daily task points)**, sedangkan **warna teks & badge `GRD`** merepresentasikan **nilai/grade Exam**. Oleh karena itu, wajar dan sah bila siswa dengan `PTS` lebih rendah memiliki grade/warna lebih tinggi (misal `196 PTS` ber-grade `A` di bawah `201 PTS` ber-grade `B`).
 - **Pane B: Completed Tests Invariant**:
   - **Strict 5-Column Grid Geometry**: Header dan baris data terkunci tepat 5 kolom (`grid-template-columns: 28px 1fr 48px 40px 38px !important;`) dengan header ringkas: `NO`, `TEST NAME`, `SCORE`, `GRD`, `ACT`. Dilarang menggabungkan class yang menimpa kolom ke-5 (`GRADERETRY` terlarang permanen).
   - **Aturan Baku Sub-Row 7 Nilai Terbaik Task (Top-7 Highest Attempts)**: 7 kotak kecil (pips) di bawah nama Task pada Completed Tests adalah **daftar 7 nilai riwayat percobaan terbaik (Top 7 Highest Scores, sorted descending)**, di mana nilai akhir dan grade task adalah rata-rata dari ke-7 percobaan tersebut. **Aturan ini bersifat permanen dan DILARANG diubah menjadi rainbow pips**.

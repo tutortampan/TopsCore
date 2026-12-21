@@ -7682,7 +7682,7 @@ if (typeof window !== 'undefined') {
             const grid = document.getElementById('class-attendance-grid');
             if (!grid) return;
             const rect = grid.getBoundingClientRect();
-            const banner = document.getElementById('bottom-ad-banner');
+            const banner = document.getElementById('bottom-app-banner');
             const bannerHeight = banner ? banner.offsetHeight : 80;
             const lowerPanel = document.querySelector('.attendance-matrix-toolbar.workspace-lower-panel');
             const isEditOn = Boolean(window._classManualScoreEditMode);

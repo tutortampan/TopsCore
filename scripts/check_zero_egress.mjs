@@ -154,6 +154,58 @@ for (const check of checks) {
   }
 }
 
+// Production Parity & Anti-Drift Guards (Live Netlify vs Local Go Live)
+const netlifyToml = read('netlify.toml');
+const vercelJson = read('vercel.json');
+if (!netlifyToml.includes("'wasm-unsafe-eval'") || !netlifyToml.includes('https://storage.googleapis.com')) {
+  failed++;
+  console.error('  ✘ Production Parity (netlify.toml): CSP must allow wasm-unsafe-eval and https://storage.googleapis.com');
+} else {
+  console.log('  ✔ Production Parity (netlify.toml): CSP allows wasm-unsafe-eval & storage.googleapis.com');
+}
+if (!vercelJson.includes("'wasm-unsafe-eval'") || !vercelJson.includes('https://storage.googleapis.com')) {
+  failed++;
+  console.error('  ✘ Production Parity (vercel.json): CSP must allow wasm-unsafe-eval and https://storage.googleapis.com');
+} else {
+  console.log('  ✔ Production Parity (vercel.json): CSP allows wasm-unsafe-eval & storage.googleapis.com');
+}
+
+const prodHtmls = ['gate.html', 'top-gate.html', 'cec-gate.html', 'lobby.html', 'desk.html', 'top-desk.html', 'cec-desk.html', 'test.html', 'result.html', 'dialogue.html', 'room.html'];
+const adBannerHits = prodHtmls.filter(f => read(f).includes('bottom-ad-banner'));
+if (adBannerHits.length > 0) {
+  failed++;
+  console.error(`  ✘ Production Parity (Ad-Blocker Immunity): Found bottom-ad-banner in ${adBannerHits.join(', ')}`);
+} else {
+  console.log('  ✔ Production Parity (Ad-Blocker Immunity): Zero bottom-ad-banner IDs across 11 HTML files');
+}
+
+const swSrc = read('sw.js');
+const pwaSrc = read('js/pwa.js');
+const swVer = (swSrc.match(/const BUILD_DATE = '([^']+)'/) || [])[1];
+const pwaVer = (pwaSrc.match(/const SW_VERSION = '([^']+)'/) || [])[1];
+if (!swVer || swVer !== pwaVer) {
+  failed++;
+  console.error(`  ✘ Production Parity (SW Sync): sw.js BUILD_DATE (${swVer}) !== js/pwa.js SW_VERSION (${pwaVer})`);
+} else {
+  const staleSwCss = [...swSrc.matchAll(/\.min\.css\?v=([^'"]+)/g)].map(m => m[1]).filter(v => v !== swVer);
+  if (staleSwCss.length > 0) {
+    failed++;
+    console.error(`  ✘ Production Parity (SW Precache): Stale CSS ?v= in sw.js (${staleSwCss.join(', ')}) !== ${swVer}`);
+  } else {
+    console.log(`  ✔ Production Parity (SW Sync): BUILD_DATE === SW_VERSION === all sw.js CSS (${swVer})`);
+  }
+}
+
+const styleSrc = read('css/style.css');
+const requiredTokens = ['--clr-surface-1:', '--clr-surface-2:', '--clr-surface-3:', '--clr-border-subtle:', '--clr-border-strong:'];
+const missingTokens = requiredTokens.filter(t => !styleSrc.includes(t));
+if (missingTokens.length > 0) {
+  failed++;
+  console.error(`  ✘ Production Parity (Theme Tokens): Missing in css/style.css: ${missingTokens.join(', ')}`);
+} else {
+  console.log('  ✔ Production Parity (Theme Tokens): All --clr-surface-1/2/3 & --clr-border-subtle/strong defined in css/style.css');
+}
+
 if (failed > 0) {
   console.error(`\n❌ Zero-Egress Guard failed with ${failed} violation(s). See AGENTS.md §0.1.1.`);
   process.exit(1);

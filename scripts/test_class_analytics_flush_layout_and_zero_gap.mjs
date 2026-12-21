@@ -65,7 +65,7 @@ assert(
   adminCss.includes('.analytics-toolbar.workspace-lower-panel') &&
   adminCss.includes('margin-bottom: 0 !important;') &&
   adminCss.includes('border-bottom: none !important;'),
-  'Lower panel enforces margin-bottom: 0 !important (0px gap to #bottom-ad-banner)'
+  'Lower panel enforces margin-bottom: 0 !important (0px gap to #bottom-app-banner)'
 );
 assert(
   adminCss.includes('#class-analytics-datagrid-container th:nth-child(1)') &&
