@@ -1,18 +1,18 @@
 {
   "id": "./cec-desk.html",
-  "name": "CEC-Desk",
+  "name": "CEC-Desk (Tutor)",
   "short_name": "CEC-Desk",
   "description": "Cake English Course — Tutor Desk",
-  "start_url": "./cec-desk.html",
+  "start_url": "./cec-desk.html?pwa=cec-tutor",
   "scope": "./cec-desk.html",
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#000000",
   "theme_color": "#000000",
   "icons": [
-    { "src": "icons/tutor-icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "icons/tutor-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "icons/tutor-icon-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
-    { "src": "icons/tutor-icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    { "src": "icons/cec-tutor-icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/cec-tutor-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/cec-tutor-icon-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "icons/cec-tutor-icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ]
 }

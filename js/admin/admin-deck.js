@@ -1979,7 +1979,7 @@ export async function renderDashboard(container) {
     // ── 3. RENDER DYNAMIC WORKSPACE SPLIT (CLASSES MATRIX + COMPACT TUTOR & ROOMS DIRECTORY) ──
     // Single Perimeter Ownership SSOT: #admin-content-area provides the 10px perimeter padding. Zero nested padding.
     container.innerHTML = `
-      <div style="display:grid;grid-template-columns:minmax(0, 2.35fr) minmax(0, 0.95fr);gap:10px;box-sizing:border-box;height:100%;overflow:hidden;">
+      <div class="room-allocation-split" style="display:grid;grid-template-columns:minmax(0, 2.35fr) minmax(0, 0.95fr);gap:10px;box-sizing:border-box;height:100%;overflow:hidden;">
 
         <!-- ────────────────────────────────────────────────────────── -->
         <!-- PANEL KIRI (LARGER): 15 KELAS CEC / TOP CLASSES MATRIX     -->

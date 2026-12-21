@@ -1011,7 +1011,7 @@ function renderSimulatorViewHtml() {
     `<input type="number" id="${id}" value="${val}" min="0" max="${max}" title="${title}" oninput="window.runLiveSimulatorCalculation(true)" style="${inpStyle}" />`;
 
   return `
-    <div style="flex:1 1 0; min-height:0; overflow:hidden; display:grid; grid-template-columns:1fr 1fr; gap:10px; box-sizing:border-box;">
+    <div class="room-exam-sim-split" style="flex:1 1 0; min-height:0; overflow:hidden; display:grid; grid-template-columns:1fr 1fr; gap:10px; box-sizing:border-box;">
       
       <!-- Left (60%): CEC Grade Calculator -->
       <div class="card" style="background:var(--admin-surface-card); border:1.5px solid rgba(255,255,255,0.16); border-radius:6px; display:flex; flex-direction:column; overflow:hidden; min-height:0;">

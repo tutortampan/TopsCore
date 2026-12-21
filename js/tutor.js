@@ -18,7 +18,7 @@ import { detectClassDiscipline, calculateGrade, resolveDynamicTier, resolveExamS
 import { upsertEnglishAreaRow, fetchEnglishAreaLedger, computeRowTotals, subscribeEnglishAreaSync } from './english-area-store.js?v=20261202_v7';
 import { renderSmartStudentName, autoFitStudentNames, getNicknameCandidateWords, updateStudentNickname, cleanStudentName, setTestSessionStatus, openTestSession, closeTestSession } from './api.js';
 import { getSvgIcon } from './svg-icons.js?v=20261124_01';
-import { initPWA } from './pwa.js?v=20261129_v262';
+import { initPWA } from './pwa.js?v=20261222_v368';
 import { syncToSheets, normalizeAcademicSubjectCode, upsertAcademicAssessmentToSupabase, deleteAcademicAssessmentFromSupabase } from './sheets-sync.js';
 import { getAvatarObjectPosition, hydrateAvatarFaceFocus } from './utils/avatar-engine.js?v=20261215_v1';
 

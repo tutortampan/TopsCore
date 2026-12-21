@@ -2,7 +2,7 @@
 // Format: YYYYMMDD_vNNN  — This single change forces ALL student devices to
 // automatically download the new Service Worker and clear the old cache.
 // Students NEVER need to manually clear their browser cache.
-const BUILD_DATE = '20261222_v367';
+const BUILD_DATE = '20261222_v368';
 const CACHE_NAME = `topscore-cache-${BUILD_DATE}`;
 const AVATAR_CACHE_NAME = 'topscore-avatar-photos-v1';
 const ASSETS_TO_CACHE = [
@@ -30,6 +30,18 @@ const ASSETS_TO_CACHE = [
   './icons/cec-logo.svg',
   './icons/top-logo.jpg',
   './icons/top-logo-white.png',
+  './icons/cec-student-icon-192.png',
+  './icons/cec-student-icon-512.png',
+  './icons/cec-student-apple-touch-icon.png',
+  './icons/cec-tutor-icon-192.png',
+  './icons/cec-tutor-icon-512.png',
+  './icons/cec-tutor-apple-touch-icon.png',
+  './icons/top-student-icon-192.png',
+  './icons/top-student-icon-512.png',
+  './icons/top-student-apple-touch-icon.png',
+  './icons/top-tutor-icon-192.png',
+  './icons/top-tutor-icon-512.png',
+  './icons/top-tutor-apple-touch-icon.png',
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/apple-touch-icon.png',
@@ -38,36 +50,33 @@ const ASSETS_TO_CACHE = [
   './icons/tutor-icon-512.png',
   './icons/tutor-apple-touch-icon.png',
   './icons/tutor-icon.svg',
-  './css/style.min.css?v=20261124_v670',
-  './css/style.min.css?v=20261115_v518',
-  './css/style.min.css?v=20261123_v42',
-  './css/dashboard.min.css?v=20261125_v685',
-  './css/auth.min.css?v=20261125_v680',
-  './css/test.min.css?v=20261121_v482',
-  './css/result.min.css?v=20261127_v693',
-  './css/tutor.min.css?v=20261214_v75',
-  './css/components/avatars.min.css?v=20261107_v161',
+  './css/style.min.css?v=20261222_v368',
+  './css/dashboard.min.css?v=20261222_v368',
+  './css/auth.min.css?v=20261222_v368',
+  './css/test.min.css?v=20261222_v368',
+  './css/result.min.css?v=20261222_v368',
+  './css/tutor.min.css?v=20261222_v368',
+  './css/dialogue.min.css?v=20261222_v368',
+  './css/components/avatars.min.css?v=20261222_v368',
   './js/app.js?v=20261106_v160',
   './js/api.js?v=20261127_v689',
   './js/api.js',
   './js/auth.js?v=20261125_v680',
-  './js/dashboard.js?v=20261202_v697',
-  './js/tutor.js?v=20261214_v72',
-  './js/test.js?v=20261203_v694',
-  './js/result.js?v=20261203_v704',
+  './js/dashboard.js?v=20261222_v368',
+  './js/tutor.js?v=20261222_v368',
+  './js/test.js?v=20261222_v368',
+  './js/result.js?v=20261222_v368',
   './js/session.js?v=20261106_v160',
   './js/sheets-sync.js',
   './js/supabase.js?v=20261106_v160',
   './js/supabase.js',
-  './js/svg-icons.js?v=20261114_v485',
   './js/svg-icons.js?v=20261114_v487',
   './js/indonesia-regions.js?v=20261117_v547',
-  './js/grading.js?v=20261202_v703',
-  './js/grading.js?v=20261106_v160',
+  './js/grading.js?v=20261222_v368',
   './js/grading.js',
   './js/vendor/supabase.js',
   './js/wake-lock.js?v=20261106_v160',
-  './js/pwa.js?v=20261125_v681'
+  './js/pwa.js?v=20261222_v368'
 ];
 
 self.addEventListener('install', event => {
@@ -150,6 +159,23 @@ self.addEventListener('fetch', event => {
   // Bypass Service Worker for Admin console to ensure zero-stale admin ops;
   // Tutor Desk uses Network-First below so it stays fresh online & works offline.
   if (url.pathname.includes('admin') || url.pathname.includes('/admin/') || url.pathname.includes('room.html')) return;
+
+  const isManifest = url.pathname.endsWith('.json') && url.pathname.includes('manifest');
+  if (isManifest) {
+    // Network-First for Web App Manifests so icon/name/start_url updates propagate immediately
+    event.respondWith(
+      fetch(event.request, { cache: 'no-cache' })
+        .then(response => {
+          if (response && response.status === 200 && response.type === 'basic') {
+            const responseToCache = response.clone();
+            caches.open(CACHE_NAME).then(cache => cache.put(event.request, responseToCache));
+          }
+          return response;
+        })
+        .catch(() => caches.match(event.request))
+    );
+    return;
+  }
 
   const isDoc = event.request.destination === 'document' || url.pathname.endsWith('.html');
   const isScript = event.request.destination === 'script' || url.pathname.endsWith('.js');

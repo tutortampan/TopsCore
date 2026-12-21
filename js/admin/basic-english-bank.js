@@ -567,7 +567,7 @@ export async function renderBasicEnglishQuestionBank(area, ctx = {}) {
           <span id="be-wiz-topic-total" style="font-size:12px; font-weight:var(--fw-strong); color:var(--quad-c);">Topic Total: ${initialTopicSum} Questions</span>
         </div>
 
-        <div style="display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:10px;">
+        <div class="room-be-topic-grid" style="display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:10px;">
           ${topicItems.map(item => `
             <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; background:rgba(2,6,23,0.45); border:1px solid rgba(255,255,255,0.08); border-radius:6px; padding:10px;">
               <span style="font-size:12px; font-weight:var(--fw-strong); color:#e2e8f0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" title="${item.topic}">${item.topic}</span>
@@ -579,7 +579,7 @@ export async function renderBasicEnglishQuestionBank(area, ctx = {}) {
           `).join('')}
         </div>
 
-        <div style="display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:10px; background:rgba(2,6,23,0.45); border:1px solid rgba(255,255,255,0.08); border-radius:6px; padding:10px;">
+        <div class="room-be-timing-grid" style="display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:10px; background:rgba(2,6,23,0.45); border:1px solid rgba(255,255,255,0.08); border-radius:6px; padding:10px;">
           <div style="display:flex; align-items:center; justify-content:space-between; gap:6px;">
             <span style="font-size:12px; font-weight:var(--fw-strong); color:#38bdf8;">Warm-Up (s/Q)</span>
             <input id="be-wiz-warmup-sec" type="number" min="10" max="300" value="60" class="form-control" style="width:56px; height:30px; font-size:12px; font-weight:var(--fw-strong); text-align:center; padding:0 4px;" />

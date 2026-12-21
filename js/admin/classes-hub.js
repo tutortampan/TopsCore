@@ -449,7 +449,7 @@ export async function renderClassesHub(area) {
             </div>
             <span style="font-size: 12px; font-weight:var(--fw-strong); color:var(--admin-text-muted); background:var(--admin-surface-subtle); border:1px solid var(--admin-border-subtle); padding:1px 5px; border-radius:3px; text-transform:uppercase;">SSOT Standard</span>
           </div>
-          <div style="display:grid; grid-template-columns:repeat(6, 1fr); gap:6px;">
+          <div class="room-grading-scale-grid" style="display:grid; grid-template-columns:repeat(6, 1fr); gap:6px;">
             ${gradingScale.map(g => `
               <div style="background:var(--admin-surface-subtle); border:1px solid var(--admin-border-subtle); border-top:2px solid ${g.color}; border-radius:4px; padding:4px 4px; display:flex; flex-direction:column; align-items:center; text-align:center; gap:1px;">
                 <div style="display:flex; align-items:center; gap:3px;">
@@ -471,7 +471,7 @@ export async function renderClassesHub(area) {
             <span style="font-size: 12px; font-weight:var(--fw-strong); color:var(--quad-a, #ff2d87); text-transform:uppercase; letter-spacing:0.04em;">2. Step Composite Scoring &amp; Promotion Rules</span>
             <span style="font-size: 12px; font-weight:var(--fw-strong); color:var(--quad-a, #ff2d87); background:rgba(255,45,135,0.12); border:1px solid rgba(255,45,135,0.3); padding:1px 5px; border-radius:3px; text-transform:uppercase;">Tiered Steps 1–3</span>
           </div>
-          <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
+          <div class="room-rules-two-col" style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
             <div style="background:var(--admin-surface-subtle); border-left:2px solid var(--quad-a, #ff2d87); border-radius:0 4px 4px 0; padding:4px 6px; font-size: 12px; line-height:1.3; color:var(--admin-text-muted);">
               <strong style="color:var(--admin-text-main);">Passing Standard:</strong> Step Composite Average <strong style="color:var(--grade-c);">&ge; 60% (Grade C)</strong> with zero unresolved fails.
             </div>
@@ -486,7 +486,7 @@ export async function renderClassesHub(area) {
             <span style="font-size: 12px; font-weight:var(--fw-strong); color:var(--primary-tactical, #38bdf8); text-transform:uppercase; letter-spacing:0.04em;">2. Program Completion, Passing Standards &amp; Alumni Status</span>
             <span style="font-size: 12px; font-weight:var(--fw-strong); color:var(--primary-tactical, #38bdf8); background:rgba(56,189,248,0.12); border:1px solid rgba(56,189,248,0.3); padding:1px 5px; border-radius:3px; text-transform:uppercase;">Level 0 (Non-Level)</span>
           </div>
-          <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
+          <div class="room-rules-two-col" style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
             <div style="background:var(--admin-surface-subtle); border-left:2px solid var(--primary-tactical, #38bdf8); border-radius:0 4px 4px 0; padding:4px 6px; font-size: 12px; line-height:1.3; color:var(--admin-text-muted);">
               <strong style="color:var(--admin-text-main);">Graduation Standard:</strong> Final Composite <strong style="color:var(--grade-c);">&ge; 60% (Grade C)</strong>. Passing graduates officially become <strong style="color:var(--grade-star, #a855f7);">Alumni (Level X)</strong>.
             </div>

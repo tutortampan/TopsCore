@@ -22,10 +22,74 @@ if (typeof window !== 'undefined') {
 
 // ─── DEPLOY VERSION: Keep in sync with BUILD_DATE in sw.js ───────────────────
 // Update this string every deploy so browsers re-fetch the latest sw.js.
-const SW_VERSION = '20261222_v367';
+const SW_VERSION = '20261222_v368';
+
+function resolveCurrentPwaIdentity() {
+  if (typeof window === 'undefined') return null;
+  const p = (window.location.pathname || '').toLowerCase();
+  if (p.includes('cec-desk')) return { manifest: 'manifest-cec-desk.json', icon: 'icons/cec-tutor-icon-192.png', touchIcon: 'icons/cec-tutor-apple-touch-icon.png', title: 'CEC-Desk', theme: '#000000', inst: 'CEC', role: 'tutor' };
+  if (p.includes('top-desk')) return { manifest: 'manifest-top-desk.json', icon: 'icons/top-tutor-icon-192.png', touchIcon: 'icons/top-tutor-apple-touch-icon.png', title: 'TOP-Desk', theme: '#131c31', inst: 'TOP', role: 'tutor' };
+  if (p.includes('cec-gate')) return { manifest: 'manifest-cec-lobby.json', icon: 'icons/cec-student-icon-192.png', touchIcon: 'icons/cec-student-apple-touch-icon.png', title: 'CEC-Lobby', theme: '#000000', inst: 'CEC', role: 'student' };
+  if (p.includes('top-gate')) return { manifest: 'manifest-top-lobby.json', icon: 'icons/top-student-icon-192.png', touchIcon: 'icons/top-student-apple-touch-icon.png', title: 'TOP-Lobby', theme: '#131c31', inst: 'TOP', role: 'student' };
+
+  let inst = '';
+  try {
+    const params = new URLSearchParams(window.location.search || '');
+    const q = (params.get('inst') || params.get('tenant') || '').trim().toUpperCase();
+    if (q === 'CEC' || q === 'TOP') inst = q;
+    if (!inst) {
+      const raw = sessionStorage.getItem('topscore_session') || localStorage.getItem('topscore_session');
+      if (raw) {
+        const s = JSON.parse(raw);
+        const sInst = String(s && s.institution_name || '').trim().toUpperCase();
+        if (sInst.includes('TOP')) inst = 'TOP';
+        else if (sInst.includes('CEC')) inst = 'CEC';
+      }
+    }
+    if (!inst) {
+      const locked = (localStorage.getItem('topscore_locked_institution') || '').toUpperCase();
+      if (locked === 'TOP' || locked === 'CEC') inst = locked;
+    }
+  } catch (_) {}
+
+  if (inst === 'CEC') return { manifest: 'manifest-cec-lobby.json', icon: 'icons/cec-student-icon-192.png', touchIcon: 'icons/cec-student-apple-touch-icon.png', title: 'CEC-Lobby', theme: '#000000', inst: 'CEC', role: 'student' };
+  if (inst === 'TOP') return { manifest: 'manifest-top-lobby.json', icon: 'icons/top-student-icon-192.png', touchIcon: 'icons/top-student-apple-touch-icon.png', title: 'TOP-Lobby', theme: '#131c31', inst: 'TOP', role: 'student' };
+  return null;
+}
+
+function applyInstitutionPwaIdentity() {
+  if (typeof document === 'undefined') return;
+  const id = resolveCurrentPwaIdentity();
+  if (!id) return;
+  const manifestLink = document.querySelector('link[rel="manifest"]');
+  if (manifestLink && manifestLink.getAttribute('href') !== id.manifest) {
+    manifestLink.setAttribute('href', id.manifest);
+  }
+  const touchIcon = document.querySelector('link[rel="apple-touch-icon"]');
+  if (touchIcon && touchIcon.getAttribute('href') !== id.touchIcon) {
+    touchIcon.setAttribute('href', id.touchIcon);
+  }
+  const pngIcon = document.querySelector('link[rel="icon"][type="image/png"]');
+  if (pngIcon && pngIcon.getAttribute('href') !== id.icon) {
+    pngIcon.setAttribute('href', id.icon);
+  }
+  const svgIcon = document.querySelector('link[rel="icon"][type="image/svg+xml"]');
+  if (svgIcon) {
+    if (id.inst === 'CEC' && id.role === 'student') {
+      svgIcon.setAttribute('href', 'icons/cec-logo.svg');
+    } else {
+      svgIcon.remove();
+    }
+  }
+  const appleTitle = document.querySelector('meta[name="apple-mobile-web-app-title"]');
+  if (appleTitle) appleTitle.setAttribute('content', id.title);
+  const themeMeta = document.querySelector('meta[name="theme-color"]');
+  if (themeMeta) themeMeta.setAttribute('content', id.theme);
+}
 
 export function initPWA() {
   _pwaInitialized = true;
+  applyInstitutionPwaIdentity();
   // 1. Register Service Worker with safe update detection
   if ('serviceWorker' in navigator) {
     const registerSw = () => {
@@ -355,6 +419,11 @@ export async function forceHardResetApp() {
     }
     sessionStorage.removeItem('topscore_pwa_dismissed');
     sessionStorage.removeItem('topscore_tutor_pwa_dismissed');
+    sessionStorage.removeItem('topscore_room_pwa_dismissed');
+    sessionStorage.removeItem('topscore_cec_desk_pwa_dismissed');
+    sessionStorage.removeItem('topscore_top_desk_pwa_dismissed');
+    sessionStorage.removeItem('topscore_cec_lobby_pwa_dismissed');
+    sessionStorage.removeItem('topscore_top_lobby_pwa_dismissed');
   } catch (err) {
     console.error('[PWA] Force reset error:', err);
   } finally {

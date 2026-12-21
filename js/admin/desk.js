@@ -1163,7 +1163,7 @@ export async function renderSettings(area) {
 
   area.innerHTML = `
     <div style="height:100%; max-height:100%; width:100%; overflow-y:auto; overflow-x:hidden; box-sizing:border-box;">
-    <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(360px, 1fr));gap:10px;align-items:start;">
+    <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(min(360px, 100%), 1fr));gap:10px;align-items:start;">
 
       <!-- 1. The Cost Guard Engine Card (Crucial) -->
       <div class="antigravity-card" style="padding:10px;display:flex;flex-direction:column;gap:10px;border-color:rgba(255,0,0,0.3);">

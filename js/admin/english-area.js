@@ -549,7 +549,7 @@ function openPaymentSettlementModal(stu, onSaved) {
   overlay.className = 'modal-overlay';
   overlay.style.cssText = 'position:fixed;inset:0;background:rgba(2,6,23,0.75);display:flex;align-items:center;justify-content:center;z-index:9999;';
   overlay.innerHTML = `
-    <div style="width:380px;background:var(--admin-surface, #0f172a);border:1px solid rgba(56,189,248,0.45);border-radius:10px;padding:20px;color:var(--admin-text-main, #f8fafc);box-shadow:0 20px 50px rgba(0,0,0,0.6);">
+    <div class="english-area-payment-card" style="width:380px;background:var(--admin-surface, #0f172a);border:1px solid rgba(56,189,248,0.45);border-radius:10px;padding:20px;color:var(--admin-text-main, #f8fafc);box-shadow:0 20px 50px rgba(0,0,0,0.6);">
       <div style="font-size:14px;font-weight:var(--fw-strong);color:#38bdf8;margin-bottom:4px;">ENGLISH AREA PAYMENT</div>
       <div style="font-size:12px;color:var(--admin-text-muted, #94a3b8);margin-bottom:10px;">
         ${escapeHtml(stu.name)} · ${escapeHtml(stu.batchName)}

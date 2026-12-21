@@ -31,7 +31,8 @@ const MODULE_FILES = [
   'admin-views.css',
   'admin-modals.css',
   'admin-editmode.css',
-  'admin-theme.css'
+  'admin-theme.css',
+  'admin-mobile.css'
 ];
 
 export function buildCoreCssMin() {

@@ -1446,7 +1446,7 @@ export async function renderClassTestSessions(container, context = {}) {
 
         <!-- Student Table Container (Zero-Truncation & Standardized Dimensions per §4.2) -->
         <div style="padding:10px 20px; overflow-y:auto; flex:1; display:flex; flex-direction:column; box-sizing:border-box; min-height:220px;">
-          <div class="table-wrap" style="overflow-x:hidden !important; overflow-y:auto; flex:1; border-radius:6px;">
+          <div class="table-wrap" style="overflow-x:hidden; overflow-y:auto; flex:1; border-radius:6px;">
             <table class="admin-standard-table" style="width:100%; table-layout:fixed; border-collapse:collapse; font-size:12px; font-family:var(--fm-font-sans, 'Inter', sans-serif);">
               <colgroup>
                 <col style="width:40px;">
@@ -1530,7 +1530,7 @@ export async function renderClassTestSessions(container, context = {}) {
 
         <!-- Sortable Live Monitor Table Container (Zero Horizontal Scroll & Fixed Layout per §1.1 & §4.4) -->
         <div style="padding:10px 20px; overflow-y:auto; flex:1; display:flex; flex-direction:column; box-sizing:border-box;">
-          <div class="table-wrap live-monitor-table-wrapper" style="overflow-x:hidden !important; overflow-y:auto; flex:1; border-radius:6px;">
+          <div class="table-wrap live-monitor-table-wrapper" style="overflow-x:hidden; overflow-y:auto; flex:1; border-radius:6px;">
             <table class="live-monitor-table admin-standard-table" style="width:100%; table-layout:fixed; border-collapse:collapse; font-size:12px; font-family:var(--fm-font-sans, 'Inter', sans-serif);">
               <colgroup>
                 <col style="width:75px;">
@@ -1926,7 +1926,7 @@ export function renderThemeAnalyticsColumn(theme, questions = []) {
         </span>
         <span class="analytics-card-count" style="font-size: 12px; color: var(--admin-text-muted, #94a3b8); font-weight:var(--fw-body); flex-shrink: 0;">${countLabel}</span>
       </div>
-      <div class="table-wrap analytics-table-wrap" style="flex: 1 1 0 !important; min-height: 0 !important; height: 100% !important; overflow-y: auto !important; overflow-x: hidden !important; position: relative !important; border-radius: 6px;">
+      <div class="table-wrap analytics-table-wrap" style="flex: 1 1 0 !important; min-height: 0 !important; height: 100% !important; overflow-y: auto !important; overflow-x: hidden; position: relative !important; border-radius: 6px;">
         <table class="table admin-standard-table" style="width: 100%; border-collapse: collapse; font-size: 12px; display: table; margin: 0; table-layout: fixed;">
           <thead>
             <tr>

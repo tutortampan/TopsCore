@@ -9409,7 +9409,7 @@ export async function openStudentFullEdit(student, onSaved) {
       </div>
 
       <!-- Main Fields (Right) -->
-      <div style="flex:1;min-width:300px;display:grid;grid-template-columns:repeat(3, minmax(0, 1fr));gap:0.75rem 1rem;">
+      <div class="room-student-form-grid" style="flex:1;min-width:300px;display:grid;grid-template-columns:repeat(3, minmax(0, 1fr));gap:0.75rem 1rem;">
         <div class="form-group mb-0" style="grid-column:span 2;">
           <label class="form-label">Full Name *</label>
           <input class="form-control" id="bfe-name" value="${escHtml(initialName)}" placeholder="e.g. Johnathan Doe">
@@ -9459,7 +9459,7 @@ export async function openStudentFullEdit(student, onSaved) {
           </select>
         </div>
 
-        <div style="grid-column:1/-1;display:grid;grid-template-columns:repeat(4, minmax(0, 1fr));gap:0.75rem;">
+        <div class="room-student-geo-grid" style="grid-column:1/-1;display:grid;grid-template-columns:repeat(4, minmax(0, 1fr));gap:0.75rem;">
           <div class="form-group mb-0">
             <label class="form-label">Province</label>
             <select class="form-control" id="bfe-province">
@@ -9489,7 +9489,7 @@ export async function openStudentFullEdit(student, onSaved) {
           </div>
         </div>
 
-        <div style="grid-column:1/-1;display:grid;grid-template-columns:repeat(2, minmax(0, 1fr));gap:1rem;">
+        <div class="room-student-pair-grid" style="grid-column:1/-1;display:grid;grid-template-columns:repeat(2, minmax(0, 1fr));gap:1rem;">
           <div class="form-group mb-0">
             <label class="form-label">Assigned Batch</label>
             <select class="form-control" id="bfe-batch">

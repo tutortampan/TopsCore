@@ -1,18 +1,18 @@
 {
   "id": "./top-desk.html",
-  "name": "TOP-Desk",
+  "name": "TOP-Desk (Tutor)",
   "short_name": "TOP-Desk",
   "description": "TOP English Class — Tutor Desk",
-  "start_url": "./top-desk.html",
+  "start_url": "./top-desk.html?pwa=top-tutor",
   "scope": "./top-desk.html",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#FFFFFF",
-  "theme_color": "#131C31",
+  "background_color": "#f8fafc",
+  "theme_color": "#131c31",
   "icons": [
-    { "src": "icons/tutor-icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "icons/tutor-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "icons/tutor-icon-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
-    { "src": "icons/tutor-icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    { "src": "icons/top-tutor-icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/top-tutor-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/top-tutor-icon-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "icons/top-tutor-icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ]
 }

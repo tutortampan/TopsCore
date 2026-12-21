@@ -932,7 +932,7 @@ export async function openCampSheetTranslatorModal({ students, batchId, batchNam
             <label for="cst-file-input" class="cst-panel-btn cst-panel-btn-neutral">Choose File</label>
             <span id="cst-file-name" style="font-size:12px;color:var(--admin-text-muted,#94a3b8);">No file chosen</span>
           </div>
-          <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;font-size:12px;color:var(--admin-text-main,#f8fafc);align-items:center;">
+          <div class="room-cst-check-grid" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;font-size:12px;color:var(--admin-text-main,#f8fafc);align-items:center;">
             <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;color:var(--cyan-adaptive,#38bdf8);font-weight:var(--fw-strong,700);white-space:nowrap;"><input type="checkbox" id="cst-chk-students" checked style="accent-color:var(--primary-tactical,#38bdf8);margin:0;" /> Student Data (NIS / WA)</label>
             <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;white-space:nowrap;"><input type="checkbox" id="cst-chk-grammar" checked style="accent-color:var(--primary-tactical,#38bdf8);margin:0;" /> Grammar</label>
             <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;white-space:nowrap;"><input type="checkbox" id="cst-chk-speaking" checked style="accent-color:var(--primary-tactical,#38bdf8);margin:0;" /> Speaking</label>

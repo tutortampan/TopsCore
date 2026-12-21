@@ -12924,3 +12924,395 @@ body.admin-body[data-theme="light"] .title-area .title-text,
 body.admin-body[data-theme="light"] .title-area .title-icon-box {
   color: #cccccc !important;
 }
+
+/* --- [MODULE: admin-mobile.css] --- */
+/* ============================================================
+   TopsCore — ADMIN-MOBILE.CSS
+   Isolated Portrait Mobile & Tablet Responsive Layer (room.html)
+   Guarantees ZERO regressions on Desktop / Landscape viewports.
+   ============================================================ */
+
+/* Target Phones (portrait & narrow landscape <= 900px) and Tablets (portrait <= 1024px) */
+@media (max-width: 1024px) and (orientation: portrait), (max-width: 900px) {
+
+  /* ── 1. SHELL & VIEWPORT (100dvh safe for mobile address bar & keyboard) ── */
+  html,
+  body {
+    height: 100vh !important;
+    height: 100dvh !important;
+    max-height: 100vh !important;
+    max-height: 100dvh !important;
+    width: 100% !important;
+    max-width: 100vw !important;
+    overflow: hidden !important;
+  }
+
+  #admin-console.admin-layout {
+    height: calc(100vh - 50px) !important;
+    height: calc(100dvh - 50px) !important;
+    max-height: calc(100vh - 50px) !important;
+    max-height: calc(100dvh - 50px) !important;
+    width: 100% !important;
+    max-width: 100vw !important;
+  }
+
+  /* ── 2. BOTTOM AD BANNER (Strictly 50px visible & locked) ── */
+  #bottom-ad-banner,
+  .topscore-locked-banner {
+    height: 50px !important;
+    min-height: 50px !important;
+    max-height: 50px !important;
+    padding: 0 8px !important;
+    gap: 6px !important;
+    width: 100% !important;
+    max-width: 100vw !important;
+    box-sizing: border-box !important;
+  }
+
+  #bottom-ad-banner .banner-logo-img {
+    height: 20px !important;
+    max-width: 110px !important;
+    width: auto !important;
+  }
+
+  #bottom-ad-banner .btn-tenant-toggle {
+    padding: 0 8px !important;
+    font-size: 12px !important;
+    min-width: 38px !important;
+  }
+
+  #bottom-ad-banner .bottom-banner-exit-btn {
+    padding: 0 8px !important;
+    gap: 4px !important;
+    font-size: 12px !important;
+  }
+
+  /* ── 3. SIDEBAR DRAWER (Fits portrait screen & clears 50px bottom banner) ── */
+  .admin-sidebar {
+    top: 0 !important;
+    bottom: 50px !important;
+    height: calc(100vh - 50px) !important;
+    height: calc(100dvh - 50px) !important;
+    max-height: calc(100vh - 50px) !important;
+    max-height: calc(100dvh - 50px) !important;
+    width: min(270px, 84vw) !important;
+    z-index: 250 !important;
+  }
+
+  .sidebar-overlay {
+    z-index: 220 !important;
+  }
+
+  /* ── 4. TOPBAR (Compact, single-row, touch-scrollable KPI tabs) ── */
+  .admin-topbar {
+    height: 40px !important;
+    min-height: 40px !important;
+    max-height: 40px !important;
+    padding: 0 10px !important;
+    gap: 6px !important;
+    align-items: center !important;
+    flex-wrap: nowrap !important;
+  }
+
+  .topbar-tabs-container {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    -webkit-overflow-scrolling: touch !important;
+    scrollbar-width: none !important;
+  }
+
+  .topbar-tabs-container::-webkit-scrollbar {
+    display: none !important;
+  }
+
+  .topbar-tab-card {
+    flex: 0 0 auto !important;
+    min-width: 110px !important;
+    height: 30px !important;
+    padding: 0 8px !important;
+  }
+
+  /* ── 5. SUB PANEL / BOTTOM INFOBAR (40px visible, touch-scrollable chips) ── */
+  .admin-bottom-infobar {
+    height: 40px !important;
+    min-height: 40px !important;
+    max-height: 40px !important;
+    padding: 0 10px !important;
+    gap: 6px !important;
+    overflow: hidden !important;
+  }
+
+  .bottom-infobar-left,
+  .bottom-infobar-center,
+  .bottom-infobar-right {
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    -webkit-overflow-scrolling: touch !important;
+    scrollbar-width: none !important;
+    flex-wrap: nowrap !important;
+  }
+
+  .bottom-infobar-left::-webkit-scrollbar,
+  .bottom-infobar-center::-webkit-scrollbar,
+  .bottom-infobar-right::-webkit-scrollbar {
+    display: none !important;
+  }
+
+  .bottom-infobar-center {
+    flex: 0 1 auto !important;
+  }
+
+  /* ── 6. WORKSPACE CONTENT (10px perimeter, vertical scroll allowed) ── */
+  .admin-content,
+  .admin-content:has(#vault-tab-content),
+  .admin-content:has(#student-grid-container),
+  .admin-content:has(#class-hub-tab-content),
+  .admin-content:has(#class-attendance-container),
+  .admin-content:has(#class-tests-grid),
+  .admin-content:has(#class-analytics-container),
+  .admin-content:has(#class-analytics-datagrid-container),
+  .admin-content:has(.test-analytics-dashboard),
+  .admin-content:has(.test-analytics-view),
+  .admin-content:has(.table-wrap) {
+    padding: 10px !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    -webkit-overflow-scrolling: touch !important;
+  }
+
+  /* ── 7. LOCAL HORIZONTAL TABLE SCROLL + STICKY SLIM STUDENT NAME ── */
+  .table-wrap,
+  .analytics-table-wrap,
+  #class-attendance-container .table-wrap,
+  #student-grid-container .table-wrap,
+  #vault-tab-content .table-wrap,
+  #class-tests-grid .table-wrap,
+  #class-hub-tab-content .table-wrap {
+    overflow-x: auto !important;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+    max-width: 100% !important;
+  }
+
+  /* Slightly slimmer STUDENT NAME column on portrait tablet so score columns fit better */
+  .table-wrap .col-name,
+  .table-wrap th[data-key="name"],
+  .table-wrap th[data-key="full_name"],
+  .table-wrap th[data-key="student_name"],
+  .sticky-first th:first-child,
+  .sticky-first td:first-child,
+  .datagrid-table .col-name {
+    min-width: 130px !important;
+    max-width: 190px !important;
+    position: sticky !important;
+    left: 0 !important;
+    z-index: 6 !important;
+    background: var(--admin-surface-card, #0f172a) !important;
+  }
+
+  .table-wrap thead .col-name,
+  .table-wrap thead th[data-key="name"],
+  .table-wrap thead th[data-key="full_name"],
+  .table-wrap thead th[data-key="student_name"],
+  .sticky-first thead th:first-child,
+  .datagrid-table thead .col-name {
+    z-index: 14 !important;
+    background: var(--admin-header-bg, #0f172a) !important;
+  }
+
+  .table-wrap th,
+  .table-wrap td {
+    padding: 0 6px !important;
+  }
+
+  /* ── 8. DOMAIN A & B RESPONSIVE LAYOUT HOOKS ── */
+  .room-allocation-split {
+    display: flex !important;
+    flex-direction: column !important;
+    height: auto !important;
+    min-height: 100% !important;
+    overflow: visible !important;
+    gap: 10px !important;
+  }
+
+  .room-allocation-split > * {
+    flex: none !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    height: auto !important;
+    max-height: none !important;
+    overflow-x: auto !important;
+    overflow-y: auto !important;
+  }
+
+  .room-grading-scale-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  }
+
+  .room-student-form-grid {
+    min-width: 0 !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+
+  .room-student-form-grid > .form-group {
+    grid-column: auto !important;
+  }
+
+  .room-student-geo-grid,
+  .room-cst-check-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+
+  .room-exam-sim-split,
+  #exam-session-active-card-container {
+    display: flex !important;
+    flex-direction: column !important;
+    height: auto !important;
+    overflow: visible !important;
+    gap: 10px !important;
+  }
+
+  #exam-session-active-card-container > div {
+    flex: none !important;
+    height: auto !important;
+    overflow: visible !important;
+  }
+
+  #class-test-sessions-container,
+  .test-sessions-tab-wrapper {
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    -webkit-overflow-scrolling: touch !important;
+  }
+
+  .student-dossier-dialog {
+    width: calc(100vw - 20px) !important;
+    max-width: calc(100vw - 20px) !important;
+  }
+
+  /* ── 9. FILTER BARS, DOMAIN C & D, AND MODALS ── */
+  .students-filter-bar-slim {
+    height: auto !important;
+    min-height: 40px !important;
+    flex-wrap: wrap !important;
+    padding: 6px 10px !important;
+    gap: 6px !important;
+  }
+
+  .students-filter-bar-slim select.form-input-slim {
+    min-width: 120px !important;
+    max-width: 100% !important;
+    flex: 1 1 140px !important;
+  }
+
+  .settings-grid,
+  .wiz-three-pillar-grid {
+    grid-template-columns: 1fr !important;
+  }
+
+  .pill-filter-bar {
+    gap: 6px !important;
+    flex-wrap: wrap !important;
+  }
+
+  .modal-box,
+  .modal-box-lg,
+  .bulk-edit-modal-box,
+  #duplicate-students-modal-box,
+  .topic-attempts-dialog {
+    width: calc(100vw - 20px) !important;
+    max-width: calc(100vw - 20px) !important;
+    max-height: calc(100vh - 70px) !important;
+    max-height: calc(100dvh - 70px) !important;
+  }
+
+  #duplicate-students-modal-box .toolbar-area {
+    height: auto !important;
+    min-height: 40px !important;
+    max-height: none !important;
+    flex-wrap: wrap !important;
+    padding: 6px 10px !important;
+    gap: 6px !important;
+  }
+
+  .dup-filter-bar {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 8px !important;
+  }
+
+  .dup-filter-col {
+    width: 100% !important;
+  }
+
+  .modal-header,
+  .modal-footer,
+  #duplicate-students-modal-box .modal-footer.cta-area {
+    padding-left: 10px !important;
+    padding-right: 10px !important;
+    gap: 8px !important;
+  }
+
+  .english-area-payment-card {
+    width: calc(100vw - 20px) !important;
+    max-width: 380px !important;
+    padding: 10px !important;
+  }
+
+  .datagrid-drawer {
+    width: min(440px, 100vw) !important;
+    max-width: 100vw !important;
+  }
+
+  #admin-login-screen .auth-card {
+    width: calc(100vw - 20px) !important;
+    max-width: 380px !important;
+    padding: 20px !important;
+  }
+}
+
+/* ── EXTRA COMPACT RULES FOR PHONES (<= 600px) ── */
+@media (max-width: 600px) {
+  .room-grading-scale-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+
+  .room-rules-two-col,
+  .room-student-form-grid,
+  .room-student-geo-grid,
+  .room-student-pair-grid,
+  .room-be-topic-grid,
+  .room-be-timing-grid,
+  .room-cst-check-grid {
+    grid-template-columns: 1fr !important;
+  }
+
+  .table-wrap .col-name,
+  .table-wrap th[data-key="name"],
+  .table-wrap th[data-key="full_name"],
+  .table-wrap th[data-key="student_name"],
+  .sticky-first th:first-child,
+  .sticky-first td:first-child,
+  .datagrid-table .col-name {
+    min-width: 110px !important;
+    max-width: 150px !important;
+  }
+
+  .bottom-info-chip {
+    padding: 2px 6px !important;
+    font-size: 12px !important;
+  }
+
+  .bottom-infobar-right .btn,
+  .bottom-infobar-right button {
+    padding: 0 8px !important;
+    font-size: 12px !important;
+  }
+
+  #bottom-ad-banner .banner-logo-img {
+    max-width: 90px !important;
+    width: auto !important;
+  }
+}

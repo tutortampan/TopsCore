@@ -603,8 +603,12 @@ export async function mountPhotoCropper(stageEl, imageSource, opts = {}) {
 }
 
 let _mediapipeFaceDetectorPromise = null;
+let _mediapipeDisabled = false;
 
 async function getMediaPipeFaceDetector() {
+  if (_mediapipeDisabled) {
+    throw new Error('MediaPipe FaceDetector disabled after previous failure');
+  }
   if (_mediapipeFaceDetectorPromise) return _mediapipeFaceDetectorPromise;
   const timeoutMs = 6000;
   _mediapipeFaceDetectorPromise = Promise.race([
@@ -628,6 +632,9 @@ async function getMediaPipeFaceDetector() {
     return await _mediapipeFaceDetectorPromise;
   } catch (err) {
     _mediapipeFaceDetectorPromise = null;
+    if (err && /Content Security Policy|unsafe-eval|CompileError|WebAssembly|Aborted/i.test(String(err))) {
+      _mediapipeDisabled = true;
+    }
     throw err;
   }
 }
