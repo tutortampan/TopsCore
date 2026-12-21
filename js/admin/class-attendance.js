@@ -1144,20 +1144,20 @@ export async function openAttendanceSheetsSyncModal(container, context, classesF
   modal.id = 'att-sheets-sync-modal';
   modal.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(2,6,23,0.75);display:flex;align-items:center;justify-content:center;padding:20px;';
   modal.innerHTML = `
-    <div style="width:100%;max-width:520px;background:#0f172a;border:1px solid rgba(56,189,248,0.35);border-radius:12px;padding:20px;box-shadow:0 20px 50px rgba(0,0,0,0.6);color:#f8fafc;">
+    <div style="width:100%;max-width:520px;background:var(--clr-surface-1);border:1px solid var(--clr-border-strong);border-radius:12px;padding:20px;box-shadow:0 20px 50px rgba(0,0,0,0.45);color:var(--clr-text-1);">
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
-        <h3 style="margin:0;font-size:16px;font-weight:var(--fw-strong);color:#38bdf8;">Sync Attendance from Google Sheets</h3>
-        <button type="button" id="att-sync-close" style="height:30px;width:30px;border-radius:6px;border:1px solid rgba(255,255,255,0.15);background:transparent;color:#94a3b8;cursor:pointer;font-weight:var(--fw-strong);">✕</button>
+        <h3 style="margin:0;font-size:16px;font-weight:var(--fw-strong);color:var(--clr-accent, #38bdf8);">Sync Attendance from Google Sheets</h3>
+        <button type="button" id="att-sync-close" style="height:30px;width:30px;border-radius:6px;border:1px solid var(--clr-border-subtle);background:transparent;color:var(--clr-text-2);cursor:pointer;font-weight:var(--fw-strong);">✕</button>
       </div>
-      <p style="margin:0 0 10px 0;font-size:12px;color:#94a3b8;line-height:1.5;">
-        Paste the Google Sheets link containing <strong style="color:#f8fafc;">JURNAL PEMBELAJARAN</strong> for <strong style="color:#38bdf8;">${escapeHtml(context?.batchName || 'this batch')}</strong>.
-        Unchecked (<code style="color:#00c000;">False</code>) = Present, Checked (<code style="color:#ff0000;">True</code> / <code style="color:#ff0000;">❌</code>) = Absent.
+      <p style="margin:0 0 10px 0;font-size:12px;color:var(--clr-text-2);line-height:1.5;">
+        Paste the Google Sheets link containing <strong style="color:var(--clr-text-1);">JURNAL PEMBELAJARAN</strong> for <strong style="color:var(--clr-accent, #38bdf8);">${escapeHtml(context?.batchName || 'this batch')}</strong>.
+        Unchecked (<code style="color:var(--grade-a);">False</code>) = Present, Checked (<code style="color:var(--grade-e);">True</code> / <code style="color:var(--grade-e);">❌</code>) = Absent.
       </p>
-      <input type="url" id="att-sync-url-input" value="${escapeHtml(savedUrl)}" placeholder="https://docs.google.com/spreadsheets/d/..." style="width:100%;height:40px;padding:0 10px;border-radius:8px;border:1px solid rgba(148,163,184,0.3);background:#1e293b;color:#f8fafc;font-size:12px;box-sizing:border-box;margin-bottom:10px;" />
-      <div id="att-sync-status" style="font-size:12px;color:#94a3b8;min-height:20px;margin-bottom:10px;"></div>
+      <input type="url" id="att-sync-url-input" value="${escapeHtml(savedUrl)}" placeholder="https://docs.google.com/spreadsheets/d/..." style="width:100%;height:40px;padding:0 10px;border-radius:8px;border:1px solid var(--clr-border-subtle);background:var(--clr-surface-2);color:var(--clr-text-1);font-size:12px;box-sizing:border-box;margin-bottom:10px;" />
+      <div id="att-sync-status" style="font-size:12px;color:var(--clr-text-2);min-height:20px;margin-bottom:10px;"></div>
       <div style="display:flex;justify-content:flex-end;gap:10px;">
-        <button type="button" id="att-sync-cancel" style="height:40px;padding:0 20px;border-radius:8px;border:1px solid rgba(148,163,184,0.3);background:transparent;color:#cbd5e1;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;">Cancel</button>
-        <button type="button" id="att-sync-run" style="height:40px;padding:0 20px;border-radius:8px;border:none;background:#38bdf8;color:#0f172a;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;">Pull & Sync Now</button>
+        <button type="button" id="att-sync-cancel" style="height:40px;padding:0 20px;border-radius:8px;border:1px solid var(--clr-border-subtle);background:transparent;color:var(--clr-text-2);font-size:12px;font-weight:var(--fw-strong);cursor:pointer;">Cancel</button>
+        <button type="button" id="att-sync-run" style="height:40px;padding:0 20px;border-radius:8px;border:none;background:var(--clr-accent, #38bdf8);color:#141414;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;">Pull & Sync Now</button>
       </div>
     </div>
   `;

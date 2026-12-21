@@ -1707,15 +1707,15 @@
       transform: none !important; /* Strict Zero-Movement */
     }
     .answers-modal-done-btn:hover {
-      background: #cccccc !important;
-      color: #090D16 !important;
-      border-color: #cccccc !important;
+      background: var(--clr-surface-3) !important;
+      color: var(--clr-text-1) !important;
+      border-color: var(--clr-border-strong) !important;
       box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35) !important;
       transform: none !important;
     }
     .answers-modal-done-btn:active {
-      background: #F1F5F9 !important;
-      color: #090D16 !important;
+      background: var(--clr-surface-2) !important;
+      color: var(--clr-text-1) !important;
       box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35) !important;
       transform: none !important;
     }
@@ -2398,4 +2398,11 @@ html[data-institution="CEC"] body.result-page #bottom-ad-banner,
 html[data-institution="TOP"] body.result-page #bottom-ad-banner {
   background: #000000 !important;
   color: #eeeeee !important;
+}
+html[data-theme="light"] body.result-page .ans-col-q,
+html[data-theme="light"] body.result-page .desc-review-card {
+  color: #141414 !important;
+}
+html[data-theme="light"] body.result-page .answer-row {
+  border-bottom-color: #d5d5d5 !important;
 }

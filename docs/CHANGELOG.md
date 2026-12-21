@@ -9,6 +9,19 @@
 
 ---
 
+## [2026-12-22 04:30] — Phase 687: Universal Borderless Person Bento Card, Gate/Desk Structural Parity & Lobby 50px Layout (DECISION-102 & DECISION-103)
+- **Unified Person Identity Card (`.person-bento-card` — `css/style.css`, `css/auth.css`, `css/tutor.css`, `css/result.css`, `css/dashboard.css`)**:
+  - Menyeragamkan seluruh Student Card (Gate, Lobby, Result) dan Tutor Card (Gate, Desk) dengan model Apple Bento Inset **borderless (`border: none`)**, `border-radius: 10px`, `gap/padding: 10px`, `40px` Title Card (`16px` nama Title Case + honorific di kiri, `16px` metadata di kanan), dan avatar `3:4` yang meregang otomatis mengikuti tinggi biodata (`Date of Birth`, `Age`, `Religion`, `Address` tanpa singkatan `NTB`).
+- **Gate & Desk Structural Parity (`cec-gate.html`, `top-gate.html`, `gate.html`, `cec-desk.html`, `top-desk.html`)**:
+  - Menghapus pembungkus ganda `.tutor-gate-card` (*zero double-containment*) dan memindahkan `#tutor-login-select` (`40px`, latar Navy `#131c31` TOP / Hitam `#141414` CEC, teks putih `#eeeeee`) ke **atas** Tutor Card.
+  - Mengunci pill Program & Batch Student Gate ke `40px`, menghapus teks `"Forgot your PIN? Contact your teacher."`, serta menghilangkan `#top-institution-banner` di Lobby & Result.
+- **Lobby `50px` Bottom Bars & Bottom Switcher (`lobby.html`, `css/dashboard.css`)**:
+  - Menyembunyikan header kolom tabel Lobby, menempatkan switcher tab di bawah tabel (`.dock-tab-header--bottom`), dan mengunci 2 bar bawah (`#dashboard-classes-section` & `#up-next-section`) ke tinggi `50px` dengan kontras tema terbalik pada bar CTA.
+- **Governance & Automated Audit (`AGENTS.md`, `.antigravityrules`, `.agents/rules/ui-invariants.md`, `SKILL.md`, `check_spatial_invariants.mjs`, `docs/DECISIONS.md`, `docs/CURRENT_STATE.md`)**:
+  - Mengkodifikasi seluruh aturan di `DECISION-102` & `DECISION-103`, memperbarui seluruh dokumen tata kelola agar 100% sinkron, dan menambahkan asersi otomatis di `check_spatial_invariants.mjs` (`npm.cmd run check:ui` 100% PASSED).
+
+---
+
 ## [2026-12-01 23:50] — Phase 686: Exclude Basic English & GFS from CEC Step Promotion & Final Grades (DECISION-092)
 - **Step Promotion & Grade Exclusion (`js/admin/student-management.js`, `js/admin/exam-rules.js`)**:
   - Menambahkan guard `isExcludedFromCecPromotion` dan `isPublishedActiveExam` agar ujian **Basic English** (`CAMP-1BASIC`/`BSC`) dan **GFS** (`CAMP-2GFORS`/`GFS`) tidak dihitung ke dalam rata-rata nilai akhir, `RATE` promosi, maupun syarat kelayakan kenaikan step (`isEligibleNext` / `STEP UP`).

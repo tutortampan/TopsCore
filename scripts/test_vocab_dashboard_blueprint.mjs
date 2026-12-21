@@ -34,17 +34,17 @@ console.log('[2] Testing lobby.html Structure:');
 const html = fs.readFileSync('lobby.html', 'utf8');
 
 assert.ok(html.includes('topscore_tier_'), 'lobby.html must have instant pre-paint tier hydration in head');
-assert.ok(html.includes('id="dashboard-top-header"') || html.includes('class="dashboard-header-left"') || html.includes('id="top-institution-banner"'), 'Must have #dashboard-top-header, .dashboard-header-left, or #top-institution-banner');
+assert.ok(html.includes('id="dashboard-top-header"') || html.includes('class="dashboard-header-left"') || html.includes('id="top-institution-banner"') || html.includes('id="welcome-banner-section"'), 'Must have #dashboard-top-header, .dashboard-header-left, #top-institution-banner, or #welcome-banner-section');
 assert.ok(html.includes('id="bottom-ad-banner"') || html.includes('class="dashboard-header-right dashboard-header-actions"'), 'Must have #bottom-ad-banner or .dashboard-header-right');
 assert.ok(html.includes('id="btn-change-class"') || html.includes('id="dashboard-classes-bar"'), 'Must have #btn-change-class or #dashboard-classes-bar');
-assert.ok(html.includes('id="dashboard-header-class-name"') || html.includes('id="top-institution-banner"'), 'Must have #dashboard-header-class-name or #top-institution-banner');
+assert.ok(html.includes('id="dashboard-header-class-name"') || html.includes('id="top-institution-banner"') || html.includes('id="welcome-banner-section"'), 'Must have #dashboard-header-class-name, #top-institution-banner, or #welcome-banner-section');
 assert.ok(html.includes('id="logout-btn"'), 'Must have #logout-btn');
 assert.ok(html.includes('id="banner-avatar-trigger"'), 'Must have #banner-avatar-trigger');
 assert.ok(html.includes('id="welcome-meta-wrapper"'), 'Must have #welcome-meta-wrapper');
-assert.ok(html.includes('class="hero-metrics-row"') || html.includes('class="hero-body-row"'), 'Must have .hero-metrics-row or .hero-body-row');
+assert.ok(html.includes('class="hero-metrics-row"') || html.includes('class="hero-body-row"') || html.includes('person-bento-card'), 'Must have .hero-metrics-row, .hero-body-row, or .person-bento-card');
 assert.ok(html.includes('id="welcome-name"'), 'Must have #welcome-name');
-assert.ok(html.includes('class="hero-divider"') || html.includes('class="hero-card-divider"'), 'Must have .hero-divider');
-assert.ok(html.includes('hero-name-divider') || html.includes('hero-card-divider'), 'Must have .hero-name-divider');
+assert.ok(html.includes('class="hero-divider"') || html.includes('class="hero-card-divider"') || html.includes('person-bento-card'), 'Must have .hero-divider or .person-bento-card');
+assert.ok(html.includes('hero-name-divider') || html.includes('hero-card-divider') || html.includes('person-bento-card'), 'Must have .hero-name-divider or .person-bento-card');
 assert.ok(html.includes('id="dashboard-grade-legend"'), 'Must have #dashboard-grade-legend');
 assert.ok(html.includes('id="dashboard-achievement-text"'), 'Must have #dashboard-achievement-text');
 assert.ok(html.includes('id="up-next-section"'), 'Must have #up-next-section');
@@ -136,7 +136,7 @@ const resJs = fs.readFileSync('js/result.js', 'utf8');
 
 assert.ok(resCss.includes('body.result-page.tier-glow-active'), 'Result CSS must define tier-glow-active');
 assert.ok(resCss.includes('gap: 10px !important;'), 'Result hero must enforce strict 10px gap between cards');
-assert.ok(resCss.includes('padding: 10px 10px 10px 10px !important;') || resCss.includes('padding: 10px 14px 10px 14px !important;'), 'Result content must enforce strict 10px vertical padding');
+assert.ok(resCss.includes('padding: 10px !important;') || resCss.includes('padding: 10px 10px 10px 10px !important;') || resCss.includes('padding: 10px 14px 10px 14px !important;'), 'Result content must enforce strict 10px vertical padding');
 assert.ok(resJs.includes('activateTierGlow'), 'Result JS must invoke activateTierGlow');
 console.log('  ✅ PASS: Result page dynamic tier and 10px gaps verified!\n');
 

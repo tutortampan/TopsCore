@@ -568,8 +568,8 @@
       -webkit-overflow-scrolling: touch !important;
       box-sizing: border-box !important;
       padding: 6px 10px !important;
-      background: #cccccc !important;
-      border: 1.5px solid #e2e8f0 !important;
+      background: var(--clr-surface-2) !important;
+      border: 1.5px solid var(--clr-border-subtle) !important;
       border-radius: 14px !important;
       box-shadow: 0 4px 20px rgba(0, 0, 0, 0.12) !important;
     }
@@ -578,7 +578,7 @@
       font-size: 20px;
       line-height: 1.25 !important;
       font-weight: var(--fw-title) !important;
-      color: #000000 !important;
+      color: var(--clr-text-1) !important;
       text-align: center !important;
       font-family: 'Inter', sans-serif !important;
       width: 100% !important;
@@ -616,8 +616,8 @@
       overflow-y: auto !important;
       box-sizing: border-box !important;
       padding: 6px 10px !important;
-      background: #cccccc !important;
-      border: 1.5px solid #e2e8f0 !important;
+      background: var(--clr-surface-2) !important;
+      border: 1.5px solid var(--clr-border-subtle) !important;
       border-radius: 12px !important;
       box-shadow: 0 4px 20px rgba(0, 0, 0, 0.12) !important;
       position: relative !important;
@@ -637,15 +637,15 @@
       overflow-y: auto !important;
       box-sizing: border-box !important;
       padding: 6px 10px !important;
-      background: #cccccc !important;
-      border: 1.5px solid #e2e8f0 !important;
+      background: var(--clr-surface-2) !important;
+      border: 1.5px solid var(--clr-border-subtle) !important;
       border-radius: 14px !important;
       box-shadow: 0 4px 20px rgba(0, 0, 0, 0.12) !important;
       position: relative !important;
     }
 
     #speech-answer-container > div[id^="speech-transcript"] {
-      color: #000000 !important;
+      color: var(--clr-text-1) !important;
       text-shadow: none !important;
       display: flex !important;
       align-items: center !important;
@@ -1132,8 +1132,8 @@ body.test-page .test-top-header {
 .test-page .test-timer {
   flex: 1 1 0 !important;
   min-width: 0 !important;
-  background: linear-gradient(135deg, rgba(0, 192, 0, 0.25), rgba(5, 150, 105, 0.45));
-  border: 1px solid rgba(0, 192, 0, 0.5);
+  background: linear-gradient(135deg, rgba(var(--grade-a-rgb), 0.25), rgba(var(--grade-a-rgb), 0.42));
+  border: 1px solid rgba(var(--grade-a-rgb), 0.5);
   border-radius: 12px;
   padding: 6px 10px;
   display: inline-flex;
@@ -1338,13 +1338,13 @@ body.test-page #fixed-bottom-area {
 }
 
 .question-counter.is-complete {
-  border-color: rgba(0, 192, 0, 0.55) !important;
-  background: linear-gradient(135deg, rgba(0, 192, 0, 0.16), rgba(15, 23, 42, 0.95)) !important;
+  border-color: rgba(var(--grade-a-rgb), 0.55) !important;
+  background: linear-gradient(135deg, rgba(var(--grade-a-rgb), 0.16), var(--clr-surface-2)) !important;
   color: var(--grade-a, #00c000) !important;
 }
 
 .question-counter.is-complete .question-counter-fill {
-  background: rgba(0, 192, 0, 0.22);
+  background: rgba(var(--grade-a-rgb), 0.22);
 }
 
 .test-progress-outer {
@@ -2601,7 +2601,7 @@ div:has(> a[href*="netlify.com"]) {
 
 .desc-card-mic {
   background: linear-gradient(180deg, rgba(15, 23, 42, 0.85) 0%, rgba(10, 16, 30, 0.98) 100%) !important;
-  border: 1.5px solid rgba(0, 192, 0, 0.25) !important;
+  border: 1.5px solid rgba(var(--grade-a-rgb), 0.25) !important;
 }
 
 .desc-card-mic .speech-mic-btn-lg:hover {

@@ -144,23 +144,25 @@ setTimeout(purgeExternalBadges, 2000);
       canvas.width = window.innerWidth;
       canvas.height = window.innerHeight;
 
-      // Color palette per grade (Matte Modern)
-      const starColor = TOPSCORE_COLORS.STAR;
-      const aColor = TOPSCORE_COLORS.A;
-      const bColor = TOPSCORE_COLORS.B;
-      const cColor = TOPSCORE_COLORS.C;
-      const dColor = TOPSCORE_COLORS.D;
-      const eColor = TOPSCORE_COLORS.E;
+      // Color palette per grade (2×2 Institutional SSOT resolved for Canvas fillStyle)
+      const rootStyles = getComputedStyle(document.documentElement);
+      const cssVar = (name, fallback) => rootStyles.getPropertyValue(name).trim() || fallback;
+      const starColor = cssVar('--grade-star', TOPSCORE_COLORS.STAR);
+      const aColor = cssVar('--grade-a', TOPSCORE_COLORS.A);
+      const bColor = cssVar('--grade-b', TOPSCORE_COLORS.B);
+      const cColor = cssVar('--grade-c', TOPSCORE_COLORS.C);
+      const dColor = cssVar('--grade-d', TOPSCORE_COLORS.D);
+      const eColor = cssVar('--grade-e', TOPSCORE_COLORS.E);
       const palettes = {
-        '★': [starColor, '#86efac', starColor, '#dcfce7'],
-        S: [starColor, '#86efac', starColor, '#dcfce7'],
-        A: [aColor, aColor, aColor, aColor],
-        B: [bColor, '#d9f99d', TOPSCORE_COLORS.B, '#bef264'],
-        C: [cColor, '#ffff99', TOPSCORE_COLORS.C, 'var(--grade-c, #ffff00)'],
-        D: [dColor, '#fed7aa', TOPSCORE_COLORS.D, 'var(--grade-d, #ff8c00)'],
-        E: [eColor, '#ff9999', TOPSCORE_COLORS.E, 'var(--grade-e, #ff0000)'],
-        F: [eColor, '#ff9999', TOPSCORE_COLORS.E, 'var(--grade-e, #ff0000)'],
-        REMEDIAL: [cColor, '#ffff99', TOPSCORE_COLORS.C, 'var(--grade-c, #ffff00)'],
+        '★': [starColor, aColor, bColor, starColor],
+        S: [starColor, aColor, bColor, starColor],
+        A: [aColor, aColor, starColor, bColor],
+        B: [bColor, aColor, bColor, cColor],
+        C: [cColor, cColor, dColor, bColor],
+        D: [dColor, dColor, cColor, eColor],
+        E: [eColor, eColor, dColor, eColor],
+        F: [eColor, eColor, dColor, eColor],
+        REMEDIAL: [cColor, cColor, dColor, bColor],
       };
       const colors = palettes[grade] || palettes.B;
 
@@ -363,23 +365,23 @@ setTimeout(purgeExternalBadges, 2000);
           <div style="display:flex; flex-direction:column; gap:10px; padding:10px 0;">
             <div style="display:grid; grid-template-columns:repeat(2, 1fr); gap:8px;">
               ${pillarCards.map(p => `
-                <div style="background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.08); border-radius:8px; padding:8px 6px; text-align:center;">
+                <div style="background:var(--clr-surface-2); border:1px solid var(--clr-border); border-radius:8px; padding:8px 6px; text-align:center;">
                   <div style="font-size:12px; color:#94a3b8; font-weight:var(--fw-strong); text-transform:uppercase;">${p.name}</div>
                   <div style="font-size:16px; font-weight:var(--fw-strong); color:var(--primary-tactical); margin-top:2px;">${p.pts} / 25</div>
                 </div>
               `).join('')}
             </div>
             ${(evalData?.summary || evalData?.feedback) ? `
-              <div style="padding:10px 10px; background:rgba(56,189,248,0.06); border:1px solid rgba(56,189,248,0.2); border-radius:8px; font-size:12px; color:#cbd5e1; line-height:1.5;">
+              <div style="padding:10px 10px; background:var(--clr-surface-2); border:1px solid var(--clr-border); border-radius:8px; font-size:12px; color:var(--clr-text-1); line-height:1.5;">
                 <strong style="color:var(--primary-tactical);">Speech Evaluation Feedback:</strong> ${escapeHtml(evalData.summary || evalData.feedback)}
               </div>
             ` : ''}
             ${Array.isArray(turns) && turns.length > 0 ? `
-              <div style="font-size:12px; font-weight:var(--fw-strong); color:#cbd5e1; margin-top:4px;">Recorded Speaking Turns (${turns.length}):</div>
+              <div style="font-size:12px; font-weight:var(--fw-strong); color:var(--clr-text-1); margin-top:4px;">Recorded Speaking Turns (${turns.length}):</div>
               <div style="display:flex; flex-direction:column; gap:6px; max-height:220px; overflow-y:auto;">
                 ${turns.map((t, idx) => `
-                  <div style="padding:8px 10px; background:rgba(255,255,255,0.03); border-radius:6px; font-size:12px; color:#94a3b8; border-left:3px solid var(--primary-tactical);">
-                    <span style="font-weight:var(--fw-strong); color:#cccccc;">Turn ${idx + 1}:</span> "${escapeHtml(t)}"
+                  <div style="padding:8px 10px; background:var(--clr-surface-2); border-radius:6px; font-size:12px; color:var(--clr-text-2); border-left:3px solid var(--primary-tactical);">
+                    <span style="font-weight:var(--fw-strong); color:var(--clr-text-1);">Turn ${idx + 1}:</span> "${escapeHtml(t)}"
                   </div>
                 `).join('')}
               </div>
@@ -455,9 +457,9 @@ setTimeout(purgeExternalBadges, 2000);
               `).join('')}
             </div>
             ${holistic?.feedback ? `
-              <div style="padding:10px; background:rgba(255,140,0,0.08); border:1px solid rgba(255,140,0,0.28); border-radius:8px; font-size:12px; color:#e2e8f0; line-height:1.5;">
-                <strong style="color:var(--grade-d, #FF8000);">Storytelling Analysis (${totalEarnedPts}/${totalMaxPts} PTS):</strong> ${escapeHtml(holistic.feedback)}
-                <div style="margin-top:6px; display:flex; flex-direction:column; gap:4px; color:#cbd5e1;">
+              <div style="padding:10px; background:rgba(var(--grade-d-rgb, 244, 124, 45), 0.10); border:1px solid rgba(var(--grade-d-rgb, 244, 124, 45), 0.35); border-radius:8px; font-size:12px; color:var(--clr-text-1); line-height:1.5;">
+                <strong style="color:var(--grade-d);">Storytelling Analysis (${totalEarnedPts}/${totalMaxPts} PTS):</strong> ${escapeHtml(holistic.feedback)}
+                <div style="margin-top:6px; display:flex; flex-direction:column; gap:4px; color:var(--clr-text-2);">
                   ${isFourPillarHolistic ? `
                     ${pillars.fluency_coherence?.feedback ? `<div>• <strong>Fluency &amp; Coherence:</strong> ${escapeHtml(pillars.fluency_coherence.feedback)}</div>` : ''}
                     ${pillars.grammar?.feedback ? `<div>• <strong>Grammar:</strong> ${escapeHtml(pillars.grammar.feedback)}</div>` : ''}
@@ -490,15 +492,15 @@ setTimeout(purgeExternalBadges, 2000);
                 const qPct = qEval?.percentage ?? Math.round(Number(a.score || 0) * 100);
                 const badgeColor = qPct >= 75 ? 'var(--grade-a)' : (qPct >= 50 ? 'var(--grade-c)' : 'var(--grade-e)');
                 return `
-                  <div style="padding:10px; background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.08); border-left:3px solid ${badgeColor}; border-radius:8px; display:flex; flex-direction:column; gap:4px;">
+                  <div style="padding:10px; background:var(--clr-surface-2); border:1px solid var(--clr-border); border-left:3px solid ${badgeColor}; border-radius:8px; display:flex; flex-direction:column; gap:4px;">
                     <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-                      <span style="font-size:12px; font-weight:var(--fw-strong); color:#f8fafc;">${idx + 1}. ${escapeHtml(qText)}</span>
+                      <span style="font-size:12px; font-weight:var(--fw-strong); color:var(--clr-text-1);">${idx + 1}. ${escapeHtml(qText)}</span>
                       <span style="font-size:12px; font-weight:var(--fw-strong); color:${badgeColor}; white-space:nowrap;">${qPct}%</span>
                     </div>
-                    <div style="font-size:12px; color:#cbd5e1;">
-                      ${sAns ? `"${escapeHtml(sAns)}"` : '<span style="color:#94a3b8; font-style:italic;">No response recorded</span>'}
+                    <div style="font-size:12px; color:var(--clr-text-2);">
+                      ${sAns ? `"${escapeHtml(sAns)}"` : '<span style="color:var(--clr-text-3);">No response recorded</span>'}
                     </div>
-                    ${qEval?.feedback ? `<div style="font-size:12px; color:#94a3b8;">${escapeHtml(qEval.feedback)}</div>` : ''}
+                    ${qEval?.feedback ? `<div style="font-size:12px; color:var(--clr-text-3);">${escapeHtml(qEval.feedback)}</div>` : ''}
                   </div>
                 `;
               }).join('')}
@@ -575,9 +577,9 @@ setTimeout(purgeExternalBadges, 2000);
           const cat = getEvalCategory(a);
           const isCorrect = cat === 'correct';
           const isPartial = cat === 'minor_spelling_error';
-          const statusColor = isCorrect ? 'var(--grade-a, #00c000)' : isPartial ? 'var(--grade-c, #FFFF00)' : 'var(--grade-e, #FF0000)';
-          const statusBg = isCorrect ? 'rgba(0, 192, 0, 0.12)' : isPartial ? 'rgba(255, 255, 0, 0.12)' : 'rgba(255, 0, 0, 0.12)';
-          const statusBorder = isCorrect ? 'rgba(0, 192, 0, 0.35)' : isPartial ? 'rgba(255, 255, 0, 0.35)' : 'rgba(255, 0, 0, 0.35)';
+          const statusColor = isCorrect ? 'var(--grade-a)' : isPartial ? 'var(--grade-c)' : 'var(--grade-e)';
+          const statusBg = isCorrect ? 'rgba(var(--grade-a-rgb), 0.12)' : isPartial ? 'rgba(var(--grade-c-rgb), 0.12)' : 'rgba(var(--grade-e-rgb), 0.12)';
+          const statusBorder = isCorrect ? 'rgba(var(--grade-a-rgb), 0.35)' : isPartial ? 'rgba(var(--grade-c-rgb), 0.35)' : 'rgba(var(--grade-e-rgb), 0.35)';
           const rawScore = Number(a.score ?? 0);
           const pointStr = rawScore % 1 === 0 ? String(rawScore) : rawScore.toFixed(1);
 
@@ -606,7 +608,7 @@ setTimeout(purgeExternalBadges, 2000);
             <div class="desc-review-card" style="border:1.5px solid ${statusBorder};">
               <div style="display:flex; justify-content:space-between; align-items:center;">
                 <div style="display:flex; align-items:center; gap:6px;">
-                  <span style="font-weight:var(--fw-strong); font-size:12px; color:#F8FAFC;">Object #${qNum}</span>
+                  <span style="font-weight:var(--fw-strong); font-size:12px; color:var(--clr-text-1);">Object #${qNum}</span>
                   <span style="font-size:12px; font-weight:var(--fw-strong); color:var(--grade-star); background:rgba(var(--grade-star-rgb), 0.15); border:1px solid var(--grade-star); border-radius:4px; padding:1px 6px; letter-spacing:0.5px;">${targetDemo.toUpperCase()}</span>
                 </div>
                 <span style="font-size:12px; font-weight:var(--fw-strong); color:${statusColor}; background:${statusBg}; border:1px solid ${statusBorder}; border-radius:6px; padding:2px 8px;">
@@ -628,18 +630,18 @@ setTimeout(purgeExternalBadges, 2000);
                 `}
 
                 <div style="flex:1; min-width:0; display:flex; flex-direction:column; gap:3px;">
-                  <div style="font-size:12px; color:#94a3b8; font-weight:var(--fw-strong);">Spoken Sentence:</div>
-                  <div style="font-size:14px; font-weight:var(--fw-strong); color:${studentAns ? '#cccccc' : '#64748b'}; font-style:${studentAns ? 'normal' : 'italic'}; line-height:1.35; word-break:break-word;">
+                  <div style="font-size:12px; color:var(--clr-text-3); font-weight:var(--fw-strong);">Spoken Sentence:</div>
+                  <div style="font-size:14px; font-weight:var(--fw-strong); color:${studentAns ? 'var(--clr-text-1)' : 'var(--clr-text-3)'}; line-height:1.35; word-break:break-word;">
                     ${studentAns ? `"${escapeHtml(studentAns)}"` : 'No sentence recorded'}
                   </div>
 
                   ${valRes.valid ? `
-                    <div style="background:rgba(0, 192, 0, 0.12); border:1px solid var(--grade-a); border-radius:6px; padding:4px 6px; font-size:12px; color:#f8fafc; margin-top:2px; line-height:1.3;">
-                      <span style="font-weight:var(--fw-strong); color:var(--grade-a); display:inline-flex; align-items:center; gap:4px;">${getSvgIcon('check-circle', 14)} Royal Order:</span> ${valRes.adjectives.map(adj => `<span style="color:var(--grade-b); font-weight:var(--fw-strong);">${escapeHtml(adj.word)}</span> <span style="color:#94a3b8; font-size:12px;">(${escapeHtml(adj.category)})</span>`).join(' <span style="color:#64748b;">→</span> ')}
+                    <div style="background:rgba(var(--grade-a-rgb), 0.12); border:1px solid var(--grade-a); border-radius:6px; padding:4px 6px; font-size:12px; color:var(--clr-text-1); margin-top:2px; line-height:1.3;">
+                      <span style="font-weight:var(--fw-strong); color:var(--grade-a); display:inline-flex; align-items:center; gap:4px;">${getSvgIcon('check-circle', 14)} Royal Order:</span> ${valRes.adjectives.map(adj => `<span style="color:var(--grade-b); font-weight:var(--fw-strong);">${escapeHtml(adj.word)}</span> <span style="color:var(--clr-text-3); font-size:12px;">(${escapeHtml(adj.category)})</span>`).join(' <span style="color:var(--clr-text-3);">→</span> ')}
                     </div>
                   ` : studentAns ? `
-                    <div style="background:rgba(255, 140, 0, 0.1); border:1px solid var(--grade-d, #ff8c00); border-radius:6px; padding:4px 6px; font-size:12px; color:#fed7aa; margin-top:2px; line-height:1.3;">
-                      <span style="font-weight:var(--fw-strong); color:var(--grade-d, #ff8c00);">Grammar:</span> ${escapeHtml(valRes.error)}
+                    <div style="background:rgba(var(--grade-d-rgb, 244, 124, 45), 0.12); border:1px solid var(--grade-d); border-radius:6px; padding:4px 6px; font-size:12px; color:var(--clr-text-1); margin-top:2px; line-height:1.3;">
+                      <span style="font-weight:var(--fw-strong); color:var(--grade-d);">Grammar:</span> ${escapeHtml(valRes.error)}
                     </div>
                   ` : `
                     <div style="background:rgba(56, 189, 248, 0.06); border:1px solid rgba(56, 189, 248, 0.2); border-radius:6px; padding:4px 6px; font-size:12px; color:#94a3b8; margin-top:2px;">
@@ -677,7 +679,7 @@ setTimeout(purgeExternalBadges, 2000);
 
           return `
             <tr class="answer-row" style="border-bottom: 1px solid rgba(255, 255, 255, 0.08);">
-              <td class="ans-col-q" style="padding: 10px 8px; font-size: 12px; color: #F8FAFC; font-weight:var(--fw-strong); text-align: left; vertical-align: middle;">
+              <td class="ans-col-q" style="padding: 10px 8px; font-size: 12px; color: var(--clr-text-1); font-weight:var(--fw-strong); text-align: left; vertical-align: middle;">
                 <span style="color: #94A3B8; margin-right: 4px;">${qNum}.</span> ${escapeHtml(qText)}
               </td>
               <td class="ans-col-ans" style="padding: 10px 8px; font-size: 12px; font-weight:var(--fw-strong); color: ${fontColor}; text-align: left; vertical-align: middle; word-break: break-word;">
@@ -694,10 +696,10 @@ setTimeout(purgeExternalBadges, 2000);
           <div class="answers-table-wrap" style="width: 100%; overflow-x: auto;">
             <table class="answers-table" style="width: 100%; border-collapse: collapse; text-align: left;">
               <thead>
-                <tr style="border-bottom: 2px solid var(--clr-border, rgba(255, 255, 255, 0.28)); background: #0f172a;">
-                  <th style="padding: 8px 8px; font-size: 12px; font-weight:var(--fw-strong); color: #94A3B8; text-transform: uppercase; letter-spacing: 0.5px; text-align: left; width: 50%;">QUESTION</th>
-                  <th style="padding: 8px 8px; font-size: 12px; font-weight:var(--fw-strong); color: #94A3B8; text-transform: uppercase; letter-spacing: 0.5px; text-align: left; width: 35%;">YOUR ANSWER</th>
-                  <th style="padding: 8px 8px; font-size: 12px; font-weight:var(--fw-strong); color: #94A3B8; text-transform: uppercase; letter-spacing: 0.5px; text-align: center; width: 15%;">PTS</th>
+                <tr style="border-bottom: 2px solid var(--clr-border-subtle, rgba(255, 255, 255, 0.28)); background: var(--clr-surface-3, #0f172a);">
+                  <th style="padding: 8px 8px; font-size: 12px; font-weight:var(--fw-strong); color: var(--clr-text-2, #94A3B8); text-transform: uppercase; letter-spacing: 0.5px; text-align: left; width: 50%;">QUESTION</th>
+                  <th style="padding: 8px 8px; font-size: 12px; font-weight:var(--fw-strong); color: var(--clr-text-2, #94A3B8); text-transform: uppercase; letter-spacing: 0.5px; text-align: left; width: 35%;">YOUR ANSWER</th>
+                  <th style="padding: 8px 8px; font-size: 12px; font-weight:var(--fw-strong); color: var(--clr-text-2, #94A3B8); text-transform: uppercase; letter-spacing: 0.5px; text-align: center; width: 15%;">PTS</th>
                 </tr>
               </thead>
               <tbody>
@@ -1128,7 +1130,7 @@ setTimeout(purgeExternalBadges, 2000);
                 <div style="font-size:12px !important; text-transform:uppercase !important; letter-spacing:0.06em !important; color:var(--grade-c) !important; font-weight:var(--fw-strong) !important; line-height:1.2 !important; white-space:nowrap !important; overflow:hidden !important; max-width:100% !important;">
                   Next Milestone: ${escapeHtml(cleanTitle(nextName))}
                 </div>
-                <div style="font-size:12px !important; color:#cbd5e1 !important; margin-top:2px !important; line-height:1.2 !important; white-space:nowrap !important; overflow:hidden !important; max-width:100% !important;">
+                <div style="font-size:12px !important; color:var(--clr-text-2) !important; margin-top:2px !important; line-height:1.2 !important; white-space:nowrap !important; overflow:hidden !important; max-width:100% !important;">
                   Waiting for Tutor to unlock this test session during class.
                 </div>
               </div>
@@ -2109,9 +2111,9 @@ setTimeout(purgeExternalBadges, 2000);
           const heroSection = document.querySelector('.result-hero');
           if (heroSection && !document.getElementById('ai-narrative-card')) {
             const narrativeHtml = `
-              <div id="ai-narrative-card" style="background:rgba(56,189,248,0.07); border:1px solid rgba(56,189,248,0.25); border-radius:12px; padding:10px; margin:0; max-width:100%; text-align:left; box-sizing:border-box;">
-                <div style="font-size:12px; font-weight:var(--fw-strong); color:#38bdf8; text-transform:uppercase; letter-spacing:0.06em; margin-bottom:5px;">${getSvgIcon('edit', 12)} Tutor Note</div>
-                <p style="font-size:12px; color:#cbd5e1; line-height:1.55; margin:0;">${escapeHtml(attempt.narrative_report).replace(/\n/g, '<br>')}</p>
+              <div id="ai-narrative-card" style="background:var(--clr-surface-2); border:1px solid var(--clr-border); border-radius:12px; padding:10px; margin:0; max-width:100%; text-align:left; box-sizing:border-box;">
+                <div style="font-size:12px; font-weight:var(--fw-strong); color:var(--primary-tactical); text-transform:uppercase; letter-spacing:0.06em; margin-bottom:5px;">${getSvgIcon('edit', 12)} Tutor Note</div>
+                <p style="font-size:12px; color:var(--clr-text-2); line-height:1.55; margin:0;">${escapeHtml(attempt.narrative_report).replace(/\n/g, '<br>')}</p>
               </div>
             `;
             heroSection.insertAdjacentHTML('beforeend', narrativeHtml);
@@ -2235,16 +2237,16 @@ setTimeout(purgeExternalBadges, 2000);
       }).join('');
 
       histSection.innerHTML = `
-        <div style="background:var(--clr-card,rgba(30,41,59,0.8));border:1px solid var(--clr-border,rgba(255,255,255,0.08));border-radius:14px;padding:10px;margin-bottom:10px;">
-          <h3 style="font-size:16px;font-weight:var(--fw-strong);color:var(--clr-text-1);margin:0 0 1rem;text-transform:uppercase;letter-spacing:0.04em;">Attempt History</h3>
+        <div style="background:var(--clr-surface-1,rgba(30,41,59,0.8));border:1px solid var(--clr-border-subtle,rgba(255,255,255,0.08));border-radius:14px;padding:10px;margin-bottom:10px;">
+          <h3 style="font-size:16px;font-weight:var(--fw-strong);color:var(--clr-text-1);margin:0 0 10px;text-transform:uppercase;letter-spacing:0.04em;">Attempt History</h3>
           <div class="table-responsive" style="max-height:280px;overflow-y:auto;overflow-x:auto;">
             <table style="width:100%;border-collapse:collapse;">
               <thead>
-                <tr style="border-bottom:2px solid var(--clr-border, rgba(255, 255, 255, 0.28));">
-                  <th style="padding:8px 10px;font-size:12px;color:#cccccc;text-align:left;font-weight:var(--fw-strong);text-transform:uppercase;letter-spacing:0.05em;position:sticky;top:0;z-index:10;background:#0f172a;box-shadow:0 1px 0 rgba(255,255,255,0.1);">DATE</th>
-                  <th style="padding:8px 10px;font-size:12px;color:#cccccc;text-align:left;font-weight:var(--fw-strong);text-transform:uppercase;letter-spacing:0.05em;position:sticky;top:0;z-index:10;background:#0f172a;box-shadow:0 1px 0 rgba(255,255,255,0.1);">RATE</th>
-                  <th style="padding:8px 10px;font-size:12px;color:#cccccc;text-align:left;font-weight:var(--fw-strong);text-transform:uppercase;letter-spacing:0.05em;position:sticky;top:0;z-index:10;background:#0f172a;box-shadow:0 1px 0 rgba(255,255,255,0.1);">GRADE</th>
-                  <th style="padding:8px 10px;font-size:12px;color:#cccccc;text-align:left;font-weight:var(--fw-strong);text-transform:uppercase;letter-spacing:0.05em;position:sticky;top:0;z-index:10;background:#0f172a;box-shadow:0 1px 0 rgba(255,255,255,0.1);">ACTION</th>
+                <tr style="border-bottom:2px solid var(--clr-border-subtle, rgba(255, 255, 255, 0.28));">
+                  <th style="padding:8px 10px;font-size:12px;color:var(--clr-text-1);text-align:left;font-weight:var(--fw-strong);text-transform:uppercase;letter-spacing:0.05em;position:sticky;top:0;z-index:10;background:var(--clr-surface-3);box-shadow:0 1px 0 var(--clr-border-subtle);">DATE</th>
+                  <th style="padding:8px 10px;font-size:12px;color:var(--clr-text-1);text-align:left;font-weight:var(--fw-strong);text-transform:uppercase;letter-spacing:0.05em;position:sticky;top:0;z-index:10;background:var(--clr-surface-3);box-shadow:0 1px 0 var(--clr-border-subtle);">SCR</th>
+                  <th style="padding:8px 10px;font-size:12px;color:var(--clr-text-1);text-align:left;font-weight:var(--fw-strong);text-transform:uppercase;letter-spacing:0.05em;position:sticky;top:0;z-index:10;background:var(--clr-surface-3);box-shadow:0 1px 0 var(--clr-border-subtle);">GRADE</th>
+                  <th style="padding:8px 10px;font-size:12px;color:var(--clr-text-1);text-align:left;font-weight:var(--fw-strong);text-transform:uppercase;letter-spacing:0.05em;position:sticky;top:0;z-index:10;background:var(--clr-surface-3);box-shadow:0 1px 0 var(--clr-border-subtle);">ACTION</th>
                 </tr>
               </thead>
               <tbody>${rows}</tbody>

@@ -297,9 +297,9 @@ Pemisahan Tegas Warna Akademik vs UI Chrome:
   - **Semua Merah Ikut Grade E**: Error, delete, bahaya, tanda bintang wajib `*`, alert kritis WAJIB merujuk ke Grade E (`--grade-e`, `var(--grade-e)`, `TOPSCORE_COLORS.E`, `.text-fail`).
   - **Semua Kuning Ikut Grade C**: Warning, latency alert, pending, draft WAJIB merujuk ke Grade C (`--grade-c`, `var(--grade-c)`, `TOPSCORE_COLORS.C`, `.text-warning`).
   - **Semua Hijau Ikut Grade A**: Sukses, kelulusan, online, published WAJIB merujuk ke Grade A (`--grade-a`, `var(--grade-a)`, `TOPSCORE_COLORS.A`, `.text-success`).
-  - **Star (★) Independence & Exclusivity**: System Grade `★` (100%) uses Pure Green (`#00c000ff` / `var(--grade-a)`) per `AGENTS.md` §2.10, while Student View / Result Page `PERFECT` (100%) & CSS `--grade-star` use Vibrant Purple (`#a855f7` / `#c084fc`). Pink (`#ff2d87`) is exclusively reserved for Pillar A / Quad A (`--quad-a`), never merged with Grade Star.
-  - **Dynamic 5-Color Pass-Anchored SSOT**: All score colors, grades, and predicates resolve dynamically from `(score, passMin, maxScore)` via `resolveDynamicTier` (`AGENTS.md` §2.10): `[0, passMin)` split in 2 (`Red E LESS` / `Orange D ENOUGH`), `[passMin, maxScore]` split in 3 (`Yellow C GOOD [Pass]` / `Lime B VERY GOOD` / `Green A EXCELLENT`, `100% ★` student view = `PERFECT`).
-  - **Universal Dark Badge Text**: Grade badges (`.grade-circle`) render dark slate (`#0F172A`) for all symbols.
+  - **Star (★) Independence & Exclusivity**: System Grade `★` (100%) follows `var(--grade-a)` per the **2×2 Institutional Theme SSOT** (§3.5: TOP `#22C55E`/`#2E6F24`, CEC `#38BDF8`/`#0369A1`), while Student Test Result Page celebration `PERFECT` (100%) & CSS `--grade-star` use Vibrant Purple (`#a855f7` / `#c084fc`). Pink (`#ff2d87`) is exclusively reserved for Pillar A / Quad A (`--quad-a`), never merged with Grade Star.
+  - **Dynamic 5-Color Pass-Anchored SSOT**: All score colors, grades, and predicates resolve dynamically from `(score, passMin, maxScore)` via `resolveDynamicTier` (`AGENTS.md` §2.10): `[0, passMin)` split in 2 (`E LESS` / `D ENOUGH`), `[passMin, maxScore]` split in 3 (`C GOOD [Pass]` / `B VERY GOOD` / `A EXCELLENT`, `100% ★` student view = `PERFECT`).
+  - **Universal Cutout Badge Text**: Solid grade badges (`.grade-circle` / `.leaderboard-grade-chip`) use dark ink (`#141414` / `#0F172A`) in **Dark Mode** and soft white (`#EEEEEE`) in **Light Mode Fruit Palette**.
 - **UI Chrome**: Kanvas workstation `#090D16`, sidebar `#0F172A`, border `rgba(255,255,255,0.08)`, metadata slate `#94A3B8`, tactical blue `#38BDF8`, indigo `#6366F1`.
 - **Standar Warna 4-Pillar (ABCD System & ABCD Tema)**:
   - Pillar A (Theme A / Exam 1): **Electric Pink** (`--quad-a`, `TOPSCORE_QUAD_COLORS.A`: `#ff2d87`).
@@ -312,7 +312,7 @@ Pemisahan Tegas Warna Akademik vs UI Chrome:
 - Negative error metrics (Error Rate, Mistake Rate, Fail Rate, Timeout Rate) MUST invert scale via `getInvertedGradeColor()`: $\le 10\%$ (Green Grade A), $11-20\%$ (Lime Grade B), $21-40\%$ (Yellow Grade C), $41-70\%$ (Orange Grade D), $> 70\%$ (Red Grade E).
 
 ### 3.3 Anti-Ambiguity Disambiguation Guard (12 System Truths)
-1. **100% Score Green vs Star (★) & Result PERFECT Purple**: Nilai `100%` atau persentase penuh di seluruh sistem (tabel, gradebook, kehadiran, dashboard, result) wajib menggunakan **Pure Green (`#00c000ff` / `var(--grade-a)`)**. Warna ungu (`#a855f7` / `var(--grade-star)`) **eksklusif hanya** untuk simbol bintang **`★`** dan status **`PERFECT`** pada Result Page, dan sepenuhnya terpisah dari Theme A Pink (`--quad-a: #ff2d87`).
+1. **100% Score vs Star (★) & Result PERFECT Purple**: Nilai `100%` atau persentase penuh di seluruh sistem (tabel, gradebook, kehadiran, dashboard, result) wajib mengikuti `var(--grade-a)` (2×2 Institutional Theme SSOT §3.5). Warna ungu (`#a855f7` / `var(--grade-star)`) **eksklusif hanya** untuk simbol bintang **`★`** dan status **`PERFECT`** pada Result Page, dan sepenuhnya terpisah dari Theme A Pink (`--quad-a: #ff2d87`).
 2. **Student Name Scope**: Standard authentic name (`studentName`) in database, sessions, test room, conversation room, and admin tables; `Mr.` / `Miss` (and `King` / `Queen`) honorific titles presented exclusively on **Student Dashboard** (`dashboard.html`) and **Result Page** (`result.html`) (Rule 2.23).
 3. **Sub-Header Typography**: Super-header baris 1 ExtraBold (800); Sub-header baris 2 **BOLD (`700`)** agar tegas; Spanning standalone header 60px (`rowspan="2"`). Sel data tabel normal menggunakan weight 500 (Medium), dan nama siswa/kolom sticky menggunakan weight 600 (SemiBold).
 4. **Words vs Phrases & Task vs Exam Colors**: Words & TASK = Electric Lime (`#95ff00`, `var(--grade-b)`); Phrases & EXAM = Electric Pink (`#ff2d87`, `var(--quad-a)`). Konteks semantik dengan Grade B dibedakan secara visual melalui tipe elemen UI (chip/label teks vs badge rapor bulat). Pip 7 spektrum pelangi tetap menggunakan Ungu Spektrum (`#C084FC` / `--rainbow-step-7`).
@@ -369,16 +369,16 @@ Sistem TopsCore LMS secara resmi menggunakan **Matriks Tema 2×2** yang memisahk
    - **Tab Aktif Netral (`RANK | TESTS | ATTEND | FINES | FINAL`)**: Tab aktif menggunakan latar permukaan netral (`#2E2E2E` CEC Dark, `#26385E` TOP Dark, `#EEEEEE` Light) dengan garis bawah `2px` (`#EEEEEE` Dark, `#141414` CEC Light, `#131C31` TOP Light) agar fokus warna tetap pada Student Card & badge grade.
    - **Plain Leaderboard Rank Numbers (Zero Circles)**: Kolom peringkat `.leaderboard-rank-badge` (`.rank-1`, `.rank-2`, `.rank-3`, dst.) hanya menampilkan angka polos (`tabular-nums`, warna `inherit`, latar `transparent`, tanpa lingkaran).
    - **Tipografi & Elevasi Halus**: Global `font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11'` + `font-variant-numeric: tabular-nums`, dengan soft shadow (`0 2px 10px rgba(20, 20, 20, 0.06)` Light; `0 4px 14px rgba(0, 0, 0, 0.28)` + hairline `rgba(255, 255, 255, 0.10)` Dark).
-6. **100% ★ (Admin vs Student Result)**: Admin: **Pure Green (`#00C000`)** · Student Result Gimmick: **Electric Pink (`#FF2D87`)**.
+6. **100% ★ (System vs Result Page)**: System transcripts/gradebook follow `var(--grade-a)` (§3.5); Result Page celebration gimmick uses `var(--grade-star)` (`#A855F7`).
 
 ### 3.6 CEC Tri-Color Wordmark Invariant (SSOT)
 1. **CEC Tri-Color Wordmark (Wajib di Seluruh Singkatan `CEC`):**
    - Setiap kali singkatan **`CEC`** ditampilkan sebagai merek/label institusi di seluruh UI teks, badge institusi, header, switcher Admin, maupun portal siswa/tutor, ketiga hurufnya **WAJIB** menggunakan penyusunan warna tri-warna resmi berikut:
-     - Huruf **`C`** pertama: **Merah (`#FF0000` / `var(--grade-e)`)**
-     - Huruf **`E`** tengah: **Kuning Sistem (`#FFFF00` / `var(--grade-c)`)**
+     - Huruf **`C`** pertama: **Merah (`var(--grade-e)`)**
+     - Huruf **`E`** tengah: **Kuning Sistem (`var(--grade-c)`)**
      - Huruf **`C`** terakhir: **Cyan (`#38BDF8` / `var(--primary-tactical)`)**
    - Gunakan helper terpusat (`renderCecWordmarkHtml()`) agar konsisten di seluruh modul.
-2. **Kontras Mutlak Kuning-Hitam (Black Text on Yellow Background)**: Di seluruh tema dan komponen (tombol aktif, tab aktif, pill, badge Grade C, maupun badge Rank #1), setiap elemen yang menggunakan latar belakang kuning (`#FFFF00` / `var(--grade-c)`) **WAJIB** menggunakan teks berwarna **Hitam (`#000000`)**.
+2. **Kontras Mutlak Latar Kuning (Yellow Cutout Contrast SSOT)**: Di seluruh tema dan komponen, setiap elemen yang menggunakan latar belakang kuning **Dark Mode (`#FACC15`)** WAJIB memakai teks gelap (`#141414`), sedangkan latar belakang kuning **Light Mode Fruit Palette (`#B58900` Durian)** WAJIB memakai teks putih lembut (`#EEEEEE`) agar selalu terbaca jelas dan nyaman di mata.
 
 ---
 
@@ -482,7 +482,7 @@ Sistem TopsCore LMS secara resmi menggunakan **Matriks Tema 2×2** yang memisahk
 - **Score Column Lockdown**: Kolom nilai (PROGRESS, RATE, POINT, GRADE) pada data matriks kelas terkunci dari input teks langsung saat Master Edit Mode aktif (`body.global-edit-mode-on`).
 - **Tiga Tombol Resmi Sub Panel**: Mutasi nilai HANYA dapat dilakukan secara terkontrol melalui 3 tombol aksi berurutan di Sub Panel Student Test and Grade:
   1. **Edit Mode (Cyan `#38bdf8`)**: Mengaktifkan input/pengeditan nilai langsung pada tabel. Nilai hasil edit menghasilkan grade standar sistem (★, A, B, C, D, E) tanpa token khusus Grade M. Seluruh tombol Edit tabel di seluruh sistem berformat seragam menggunakan warna Tactical Cyan `#38bdf8`.
-  2. **Remedi (Kuning `#FFFF00` / `var(--grade-c)`)**: Menghasilkan Grade R (cap 60%).
+  2. **Remedi (Kuning `var(--grade-c)`)**: Menghasilkan Grade R (cap 60%).
   3. **Forgive (Merah `#FF0000` / `var(--grade-e)`)**: Menghasilkan Grade F (dispensasi kelulusan).
 - **Integrasi Kelulusan Alumni (Level X / Alumni)**: Sesuai Phase 611, tombol `Alumni` terpisah di Sub Panel bawah telah ditiadakan. Kelulusan menjadi alumni merupakan puncak resmi promosi level (`Level 1` $\to$ `Level 2` $\to$ `Level 3` $\to$ `Level X / Alumni`), yang dieksekusi secara terpadu melalui tombol interaktif **`LEVEL UP`** di kolom tabel atau **`LEVEL UP ALL (X Eligible)`** di Sub Panel.
 
@@ -554,7 +554,7 @@ Sistem TopsCore LMS secara resmi menggunakan **Matriks Tema 2×2** yang memisahk
   Garis tepi terluar tabel (first-child left, last-child right, top thead, bottom tfoot/tbody) wajib menggunakan `var(--admin-border-perimeter)` (`#64748b` di Light, `#52525b` di Charcoal Dark, `rgba(255, 255, 255, 0.28)` di Navy).
 - **Universal Semantic Column Colors Across All Tables (Statuses & Percentages)**:
   1. **Status**: Wajib berwarna semantik (`.status-active` hijau `var(--grade-a)`, `.status-inactive` merah `var(--grade-e)`, `.status-hold` amber `var(--grade-c)`, `.status-alumni` ungu `var(--grade-star, #a855f7)`, `.status-ongoing` cyan `var(--primary-tactical)`). Dilarang dipaksa hitam pada Light Mode.
-  2. **Persentase**: Seluruh angka persentase (`RATE`, `DONE %`, `WRD %`, `PHR %`, `TASK %`, `ACC`) wajib berwarna grade-tier ($\ge 80\%$ hijau, $60\% - 79\%$ amber/kuning, $< 60\%$ merah).
+  2. **Persentase**: Seluruh angka persentase skor (`SCR`), `DONE %`, `WRD %`, `PHR %`, `TASK %`, `ACC`, dan tingkat kehadiran (`RATE`) wajib berwarna grade-tier via `getGradeColorByScore()`.
   3. **Tombol Promosi Level (`.btn-level-up-cell`)**: Menampilkan badge tombol hijau taktis interaktif dengan styling adaptif per tema.
 - **Intensified Excel Gridlines in Master Edit Mode**:
   Saat Master Edit Mode diaktifkan (`body.global-edit-mode-on`), seluruh garis kisi bertransformasi menjadi garis putih tegas khas spreadsheet Excel (`border: 1px solid rgba(255, 255, 255, 0.45) !important;` / `var(--admin-border-active)`) dengan input dan dropdown borderless transparan per [AGENTS.md §2.22](file:///AGENTS.md#222-universal-master-edit-mode-white-excel-gridlines-invariant--sub-panel-edit-mode-standard).
@@ -592,17 +592,11 @@ Sistem TopsCore LMS secara resmi menggunakan **Matriks Tema 2×2** yang memisahk
   - **Body (`10px` Padding & `10px` Gap)**:
     - **Kiri (Foto `3:4`)**: `.person-bento-avatar` (`border-radius: 10px`) meregang otomatis (`align-self: stretch`) mengikuti tinggi kotak biodata dari tepi atas hingga tepi bawah dengan rasio `3:4` (`width = round(height * 0.75)`).
     - **Kanan (Bento Inset Grid)**: Grid 3 kolom (`1.35fr 0.85fr 0.9fr`, `gap: 10px`) berisi kotak inset (`border-radius: 10px; padding: 8px 10px;`) dengan label **`Date of Birth`**, **`Age`** (`XX Yrs`), **`Religion`**, dan **`Address`** (baris penuh bawah, format `Village, District, Regency, West Nusa Tenggara` — tanpa singkatan `NTB` dan **zero truncation**, otomatis membungkus 2 baris bila panjang).
-- **Universal Unified Hero Card Standard (Dashboard, Profile Modal & Result Page SSOT)**:
-  - Mengikuti aturan umum padding/gap `10px` (§1.2), matte palette (§3.4), dan zero subtitle clutter (§1.7), seluruh kartu profil hero siswa (`dashboard.html`, `#studentProfileModal`, `result.html`) menerapkan tata letak baku terpadu:
-    1. **Avatar Kolom Kiri**: Avatar foto/SVG siswa berukuran baku **70px × 70px** (`.hero-avatar-wrap`, `.hero-avatar-img`), border halus `1.5px solid rgba(255, 255, 255, 0.12)`, terpusat dan rapi.
-    2. **Identitas Siswa Kolom Tengah**:
-       - Nama Siswa: **20px Inter Bold** (`font-size: 20px; font-weight: 800; font-family: var(--font-display, 'Inter', sans-serif); line-height: 1.2;`).
-       - Baris Metadata: **12px Inter Regular** (`font-size: 12px; font-weight: 400; color: #94A3B8; margin-top: 4px;`) dengan format `Batch • Class • Level`.
-    3. **Dual Metrics Kolom Kanan**:
-       - Pasangan metrik `RATE %` dan `PTS` ditampilkan horizontal dengan angka **20px Inter Bold**, warna angka dinamis mengikuti warna Grade siswa (`theme.color`).
-       - Label metrik: **12px Inter** berbobot regular warna slate (`#94A3B8`).
-    4. **Badge Grade Bulat**: Lingkaran grade berdiameter **44px** (`.grade-circle-44`), latar belakang mengikuti warna token Grade siswa, huruf Grade berbobot `font-weight: 800` warna **Dark Slate (`#0F172A`)** untuk seluruh simbol (★, A, B, C, D, E).
-- **Standar Metrik Hero Individual**: Metrik hero tunggal pada kartu nilai (`#bottom-stat-avg-score` dan `#stat-overall-grade-value`) menerapkan **Level 0 Hero Metric (30px, Inter 800 Extra Bold)** dengan tabular-nums dan elevasi matte bersih (tanpa glow).
+  - **Gate & Desk Structural Parity (Zero Double-Containment, 40px Pills & Borderless)**:
+    - **Zero Double-Containment di Tutor Gate**: `#tutor-login-preview`, pemilih tutor (`#tutor-login-select`), dan `.tutor-gate-pin-box` tidak boleh dibungkus di dalam kapsul luar berborder (`.tutor-gate-card` wajib `background: transparent; border: none;`), sejajar 1 lapis dengan `gap: 10px` seperti Student Gate.
+    - **Tinggi Pill Program & Batch (`40px`)**: Tombol pilihan terlipat Program & Batch pada Student Gate (`.gate-prog-batch-row .cascade-section.selected`) wajib terkunci tinggi **`40px`**.
+    - **Borderless Gate Cards & Zero Forgot-PIN Text**: Seluruh kartu di Student Gate & Tutor Gate memakai **`border: none`** (hanya elevasi bayangan halus), dan teks `"Forgot your PIN? Contact your teacher."` dihapus permanen agar tampilan Student Gate dan Tutor Gate seragam.
+- **Standar Metrik Hero Individual**: Metrik hero tunggal pada kartu nilai (`#bottom-stat-avg-score` dan `#stat-overall-grade-value`) menerapkan **Level 0 Hero Metric (30px, Inter 800 Extra Bold)** dengan tabular-nums dan elevasi matte bersih (tanpa glow). *(Catatan: Tata letak Hero Card 70px avatar lama di Lobby & Result telah resmi digantikan oleh **`.person-bento-card`** di atas.)*
 
 ### 5.3 [OBSOLETE / SUPERSEDED by §5.2 & DECISION-102] Student Gate & Cascade Login Invariants (index.html SSOT)
 > **[OBSOLETE]**: Aturan lama di bawah ini (`index.html` single gateway dengan langkah `INSTITUTION -> PROGRAM -> BATCH`, judul teks `TOPS CORE`, dan langkah bernomor) telah **digantikan** oleh gerbang terpisah per institusi (`cec-gate.html` & `top-gate.html` untuk Siswa; `cec-desk.html` & `top-desk.html` untuk Tutor), **Person Identity Card (`§5.2`)** ber-header gelap + body mengikuti tema, serta larangan pemilihan peran siswa/tutor dalam satu gerbang. Pertahankan di bawah hanya sebagai referensi historis komponen `.cascade-section` & `.pin-digit`.
@@ -616,24 +610,17 @@ Sistem TopsCore LMS secara resmi menggunakan **Matriks Tema 2×2** yang memisahk
 - **Rata Kiri Kolom Label (90px Fixed Label Alignment) & Eliminasi Angka Langkah**:
   - **Eliminasi Angka Langkah (`.cascade-step-num`)**: Lingkaran angka langkah (1, 2, 3, 4, 5) di sebelah kiri setiap panel **DIHAPUS** untuk memaksimalkan ruang horizontal nama siswa dan menyajikan antarmuka yang bersih dan modern.
   - **Rata Kiri Kolom Label 90px**: Lebar label seksi (`.cascade-label`) dikunci tepat **90px (`width: 90px; min-width: 90px; max-width: 90px; flex: 0 0 90px;`)** pada seluruh panel (Institution, Program, Batch, Name, PIN). Tanda titik dua (`:`) berjarak margin kanan 12px, sehingga seluruh nilai terpilih (`.cascade-selection-label`) berlabuh pada garis kolom vertikal yang persis sama (*razor-sharp tabular alignment*).
-- **Gate & Desk Structural Parity (Zero Double-Containment, 40px Pills & Borderless)**:
-  - **Zero Double-Containment di Tutor Gate**: `#tutor-login-preview`, pemilih tutor (`#tutor-login-select`), dan `.tutor-gate-pin-box` tidak boleh dibungkus di dalam kapsul luar berborder (`.tutor-gate-card` wajib `background: transparent; border: none;`), sejajar 1 lapis dengan `gap: 10px` seperti Student Gate.
-  - **Tinggi Pill Program & Batch (`40px`)**: Tombol pilihan terlipat Program & Batch pada Student Gate (`.gate-prog-batch-row .cascade-section.selected`) wajib terkunci tinggi **`40px`**.
-  - **Borderless Gate Cards & Zero Forgot-PIN Text**: Seluruh kartu di Student Gate & Tutor Gate memakai **`border: none`** (hanya elevasi bayangan halus), dan teks `"Forgot your PIN? Contact your teacher."` dihapus permanen agar tampilan Student Gate dan Tutor Gate seragam.
-- **Persistent Student Session & Default Auto-Save Login**:
-  - Sesi login siswa dan kredensial tersimpan secara persisten pada `localStorage` secara otomatis, sehingga siswa tidak perlu berulang kali memilih institusi/program/batch/nama atau memasukkan PIN setiap membuka halaman, kecuali siswa secara eksplisit menekan tombol **Logout / Exit** pada dashboard.
-  - **Eradikasi Elemen Redundan (`#remember-me-banner` & `#clear-session-link`)**: Saklar "Remember me on this device" dan tautan "Clear saved login info" di bawah kartu PIN **DIHAPUS SECARA PERMANEN** dari DOM dan CSS karena sistem kini otomatis menyimpan status sesi, serta tombol "Change" pada setiap kartu sudah menyediakan kontrol pembaruan data secara mandiri.
 - **Viewport Auto-Centering (100dvh - 50px Lock)**:
   - Kontainer halaman login `.login-page` menggunakan `min-height: calc(100vh - 50px); min-height: calc(100dvh - 50px);` dengan `padding: 10px;` simetris di keempat sisinya.
   - Kontainer kartu `.login-wrapper` berlabuh secara otomatis di titik tengah geometris dan optis layar (*auto vertically centered*) antara batas atas layar dan batas atas banner bawah 50px, melenyapkan pergeseran ke atas (*zero upward-drift*).
-- **Spatial, Hover & Zero-Emoji Compliance**: Mengikuti `10px` container gap & card padding (§1.2: `.login-wrapper { gap: 10px; }`, `.cascade-header { padding: 10px 14px; gap: 10px; }`, `.cascade-body, .pin-section { padding: 10px; }`), stationary hover `transform: none !important;` (§3.4), dan zero emoji (§2.3, pakai vektor SVG).
+- **Spatial, Hover & Zero-Emoji Compliance**: Mengikuti `10px` container gap & card padding (§1.2: `.login-wrapper { gap: 10px; }`, `.cascade-header { padding: 10px 14px; gap: 10px; }`, `.cascade-body, .pin-section { padding: 10px; }`), stationary hover `transform: none !important;` (§3.4), dan zero emoji (§2.3, pakai vektor SVG). *(Aturan aktif Gate & Desk Parity berada di `§5.2`.)*
 - **Options Grid Dynamic Shrink-to-Fit Invariant (Anti-Gap Kosong)**:
   - Kontainer daftar pilihan (`.options-grid`) **DILARANG KERAS** menggunakan `min-height` statis (seperti `min-height: 120px;`); tinggi menyesuaikan jumlah item (*shrink-to-fit*) dengan `max-height: 35vh` dan scrollbar tipis 4px.
 - **Kapsul Pilihan Siswa / Dropdown Touch Target Invariant (Level 2.5 SSOT)**:
   - Tombol kapsul pilihan siswa (`.opt-card`) wajib memiliki tinggi sentuh ergonomis mobile minimal **44px** (`min-height: 44px; padding: 11px 14px; border-radius: 10px; gap: 12px;`) dengan teks **14px** (`font-weight: 600; line-height: 1.35;`), bullet dot Tactical Cyan (`#38bdf8`), dan aksen kontras matte saat aktif (`.active`).
   - Label seksi terlipat (`.cascade-label`) menggunakan `min-width: 68px; max-width: 90px; width: auto;` agar nama siswa terpilih pada baris atas tidak terpotong elipsis (`...`), dan `#sec-student.selected .cascade-selection-label` + `.person-bento-val` menggunakan `white-space: normal; overflow: visible; overflow-wrap: anywhere;` agar alamat membungkus rapi seperti Student Card Lobby.
 - **Netralisasi Digit PIN (False Affordance Prevention)**:
-  - Kotak digit PIN yang sedang diketik (`.pin-digit.filled`) **DILARANG KERAS menggunakan warna Hijau** (`#00c000`); wajib netral (`#1B1B1B`/`#0F172A` di Dark Mode dengan teks `#EEEEEE`, `#EEEEEE` di Light Mode dengan teks `#141414`).
+  - Kotak digit PIN yang sedang diketik (`.pin-digit.filled`) **DILARANG KERAS menggunakan warna Hijau** (`var(--grade-a)`); wajib netral (`#1B1B1B`/`#0F172A` di Dark Mode dengan teks `#EEEEEE`, `#EEEEEE` di Light Mode dengan teks `#141414`).
   - Kotak aktif/fokus dan tombol "Sign In" wajib menggunakan token **Tactical Blue** (`#38bdf8` / `#0284c7`), bukan warna ungu legacy.
 - **PWA Install Banner Ergonomics & Placement Invariant**:
   - Banner instalasi PWA (`.pwa-install-banner`) disisipkan tepat di antara judul brand `TOPS CORE` dan kartu langkah 1 (`#sec-institution`).
@@ -665,7 +652,7 @@ Sistem TopsCore LMS secara resmi menggunakan **Matriks Tema 2×2** yang memisahk
   - `result.html`, `js/result.js`, dan `css/result.css` wajib 100% seragam untuk siswa maupun admin (versi admin dibuang permanen: nol `isAdminSession` split, nol segmen `NORMAL | REMEDIAL | FORGIVE`, nol override grade `R`/`F`, nol tombol `BACK TO ROOM`).
   - Aksi navigasi bawah standar siswa: `#smart-next-action-container` (`NEXT TEST`) dan `#back-dashboard-btn` (`BACK TO CLASS`).
 - **Strict Vertical Card Sequence (`#result-hero-section`)**:
-  1. **`#result-identity-card` (Student Identity Card — Topmost)**: Mutlak berada di atas kartu judul tes, menampilkan `#result-student-name-label` berprefiks `Mr.` / `Miss` / `King` / `Queen` (`§2.8`, termasuk deteksi `Lalu`/`Baiq`), metadata akademik (`CEC/TOP • PROGRAM • BATCH • 3RD STEP`), avatar 3:4 (inisial dari nama dasar tanpa prefiks), dan tabel biodata (`Sex`, `DOB`, `Age`, `Adr`).
+  1. **`#result-identity-card` (`.person-bento-card` Student Identity Card — Topmost)**: Mutlak berada di atas kartu judul tes (tanpa `#top-institution-banner`), borderless dengan `10px` radius/gap, Title Card `40px` mengikuti warna Grade (`var(--tier-color)`) dengan teks hitam di Dark Mode & teks putih di Light Mode, menampilkan nama berprefiks `Mr.` / `Miss` / `King` / `Queen` (`§2.8`, termasuk deteksi `Lalu`/`Baiq`) di ujung kiri + metadata `Program Batch` di ujung kanan (`16px`), foto `3:4` meregang penuh tinggi biodata, serta Bento Inset Grid (`Date of Birth`, `Age`, `Religion`, `Address` tanpa singkatan `NTB`).
   2. **`#result-Test-name-container` (Exam Title Card — Below Student Card)**: Format 2 Baris Autentik tanpa `text-transform: uppercase` dan tanpa elipsis (`#result-test-type-row` `#F8FAFC`, `#result-test-topic-row` `#38bdf8`).
   3. **`#result-metrics-composite-card`**: Baris metrik `CORRECT`, `PARTIAL`, `INCORRECT`, `POINTS`.
   4. **`#result-score-grade-card`**: Skor `%` & simbol Grade.

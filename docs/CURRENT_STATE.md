@@ -1,8 +1,8 @@
 # CURRENT STATE — TOPSCORE LMS
 
 > **Purpose:** Single authoritative restart point across sessions and restarts.
-> **Last Updated:** 2026-12-01
-> **Current Milestone:** Phase 686 [COMPLETE] — Exclude Basic English & GFS from CEC Step Promotion & Final Grades (DECISION-092)
+> **Last Updated:** 2026-12-22
+> **Current Milestone:** Phase 687 [COMPLETE] — Universal Borderless Person Bento Card, Gate/Desk Structural Parity & Lobby 50px Layout (DECISION-102 & DECISION-103)
 > **Status:** READY FOR USER REVIEW
 
 ---
@@ -40,6 +40,7 @@
   - Universal 40px Sub Panel (Lower Panel) with 30px in-panel buttons.
   - Universal Two-Tier 60px Solid Table Headers (Super-Header 30px + Sub-Header 30px).
   - Single-Font Architecture: 100% Inter font, dual-scale hierarchy (20/16/14/12px), zero sub-12px, tabular numbers.
+  - Universal Borderless Person Bento Card (`.person-bento-card`): Unified across Gate, Desk, Lobby & Result (`border: none`, `10px` radius/gap, `40px` Title Card, `16px` Name/Meta, `3:4` auto-stretch avatar, zero `Forgot your PIN` text, zero Tutor Gate double-containment, `40px` `#tutor-login-select` above Tutor Card & `40px` Program/Batch pills, Lobby `50px` bottom bars & bottom switcher).
   - Language: 100% English, zero subtitle clutter in headers, zero modal close 'X'.
 
 ---
@@ -57,7 +58,7 @@
 ## 3. Key Files Map
 
 - **Governance**: `AGENTS.md`, `.antigravityrules`, `.agents/rules/ui-invariants.md`, `.agents/rules/agent-workflow.md`
-- **Frontend App**: `admin.html`, `dashboard.html`, `test.html`, `result.html`, `index.html`
-- **Core Engine JS**: `js/api.js`, `js/grading.js`, `js/test.js`, `js/dashboard.js`, `js/admin/app.js`, `js/admin/datagrid.js`
-- **Master Stylesheets**: `css/style.css`, `css/admin.css`, `css/dashboard.css`, `css/test.css`, `css/result.css`
+- **Frontend App**: `admin.html`, `cec-gate.html`, `top-gate.html`, `cec-desk.html`, `top-desk.html`, `lobby.html`, `dashboard.html`, `test.html`, `result.html`, `index.html`
+- **Core Engine JS**: `js/api.js`, `js/grading.js`, `js/test.js`, `js/dashboard.js`, `js/tutor.js`, `js/admin/app.js`, `js/admin/datagrid.js`
+- **Master Stylesheets**: `css/style.css`, `css/admin.css`, `css/auth.css`, `css/tutor.css`, `css/dashboard.css`, `css/test.css`, `css/result.css`
 - **Edge Functions**: `supabase/functions/start-test`, `submit-test`, `speech-evaluation`, `evaluate-test`

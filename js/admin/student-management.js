@@ -3247,16 +3247,26 @@ export async function renderStudents(area, options = {}) {
       ]);
       studentAttempts = attsRes?.data || [];
       const mergedGradeMap = new Map();
+      const PERIODIC_U_SUBJS = new Set(['GRAMMAR', 'SPEAKING', 'BASIC', 'GFS', 'PRONUNCIATION']);
       (saaRes?.data || []).forEach(g => {
-        const normKey = normalizeAcademicSlotKey(g.exam_key) || String(g.exam_key || '').toUpperCase();
-        const gk = `${g.step_level}:${g.subject_code}:${normKey}`;
+        const rawK = String(g.exam_key || '').trim().toUpperCase();
+        const subj = String(g.subject_code || '').trim().toUpperCase();
+        if (PERIODIC_U_SUBJS.has(subj) && /^W[1-4]$/.test(rawK)) return;
+        const normKey = normalizeAcademicSlotKey(rawK) || rawK;
+        const gk = `${g.step_level}:${subj}:${normKey}`;
         mergedGradeMap.set(gk, { ...g, exam_key: normKey });
       });
       (sbSaaRes?.data || []).forEach(r => {
         const norm = normalizeSheetsGradeRow({ ...r, exam_key: r.assessment_key });
-        const normKey = normalizeAcademicSlotKey(norm.exam_key) || String(norm.exam_key || '').toUpperCase();
-        const gk = `${norm.step_level}:${norm.subject_code}:${normKey}`;
-        mergedGradeMap.set(gk, { ...norm, exam_key: normKey });
+        const rawK = String(norm.exam_key || '').trim().toUpperCase();
+        const subj = String(norm.subject_code || '').trim().toUpperCase();
+        if (PERIODIC_U_SUBJS.has(subj) && /^W[1-4]$/.test(rawK)) return;
+        if (subj === 'VOCABULARY' && /^EX[1-4]$/.test(rawK) && Number(norm.target_score || 0) >= 200 && Number(norm.raw_score || 0) <= 100) return;
+        const normKey = normalizeAcademicSlotKey(rawK) || rawK;
+        const gk = `${norm.step_level}:${subj}:${normKey}`;
+        if (!mergedGradeMap.has(gk)) {
+          mergedGradeMap.set(gk, { ...norm, exam_key: normKey });
+        }
       });
       studentAcademicGrades = Array.from(mergedGradeMap.values());
       studentFinalExam = sfeRes?.data || null;
@@ -4287,7 +4297,7 @@ export async function renderStudents(area, options = {}) {
                         <th style="width: 16%; text-align: left; padding: 10px 20px; font-size: 16px; font-weight:var(--fw-strong); color: #0f172a; text-transform: uppercase; letter-spacing: 0.04em; font-family: var(--fm-font-sans, 'Inter', sans-serif);">LEVEL</th>
                         <th style="width: 32%; text-align: left; padding: 10px 20px; font-size: 16px; font-weight:var(--fw-strong); color: #0f172a; text-transform: uppercase; letter-spacing: 0.04em; font-family: var(--fm-font-sans, 'Inter', sans-serif);">CLASS NAME</th>
                         <th style="width: 14%; text-align: center; padding: 10px 10px; font-size: 16px; font-weight:var(--fw-strong); color: #0f172a; text-transform: uppercase; letter-spacing: 0.04em; font-family: var(--fm-font-sans, 'Inter', sans-serif);">PTS</th>
-                        <th style="width: 10%; text-align: center; padding: 10px 10px; font-size: 16px; font-weight:var(--fw-strong); color: #0f172a; text-transform: uppercase; letter-spacing: 0.04em; font-family: var(--fm-font-sans, 'Inter', sans-serif);">RATE</th>
+                        <th style="width: 10%; text-align: center; padding: 10px 10px; font-size: 16px; font-weight:var(--fw-strong); color: #0f172a; text-transform: uppercase; letter-spacing: 0.04em; font-family: var(--fm-font-sans, 'Inter', sans-serif);">SCR</th>
                         <th style="width: 10%; text-align: center; padding: 10px 10px; font-size: 16px; font-weight:var(--fw-strong); color: #0f172a; text-transform: uppercase; letter-spacing: 0.04em; font-family: var(--fm-font-sans, 'Inter', sans-serif);">GRADE</th>
                         <th style="width: 18%; text-align: left; padding: 10px 20px; font-size: 16px; font-weight:var(--fw-strong); color: #0f172a; text-transform: uppercase; letter-spacing: 0.04em; font-family: var(--fm-font-sans, 'Inter', sans-serif);">GRADE DESCRIPTION</th>
                       </tr>
@@ -5109,7 +5119,7 @@ export async function renderStudents(area, options = {}) {
         const bSched = getBatchScheduleConfig(activeBatchObj, dailyCls || attendanceClasses?.[0]);
         const schedBadgeHtml = `
           <span style="display:inline-flex;align-items:center;gap:6px;padding:0 8px;height:30px;border-radius:4px;background:rgba(56,189,248,0.1);border:1px solid rgba(56,189,248,0.28);color:#38bdf8;font-size:12px;font-weight:var(--fw-strong);">
-            ${bSched.durationWeeks}W · ${bSched.totalMeetings}M (${bSched.meetingsPerWeek}/wk)${bSched.currentMeeting ? ` · <span style="color:#95ff00;">W${bSched.currentWeek} D${bSched.currentMeeting}</span>` : ''}
+            ${bSched.durationWeeks}W · ${bSched.totalMeetings}M (${bSched.meetingsPerWeek}/wk)${bSched.currentMeeting ? ` · <span style="color:var(--grade-b);">W${bSched.currentWeek} D${bSched.currentMeeting}</span>` : ''}
           </span>
         `;
         const viewToggleHtml = `
@@ -8879,7 +8889,7 @@ export function showPromotionRequirementsModal(students = []) {
               <tr style="height:30px; background:var(--admin-bg-card, #0f172a); font-size:12px; color:#cccccc; border-bottom:1px solid rgba(255,255,255,0.1);">
                 <th style="padding:0 10px; text-align:center;">STUDENT</th>
                 <th style="padding:0 10px; text-align:center;">${tierLabel.toUpperCase()}</th>
-                <th style="padding:0 10px; text-align:center;">RATE</th>
+                <th style="padding:0 10px; text-align:center;">SCR</th>
                 <th style="padding:0 10px; text-align:center;">STATUS</th>
               </tr>
             </thead>

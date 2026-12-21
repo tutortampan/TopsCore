@@ -467,21 +467,21 @@ Centralized authoritative grading across both **CEC** and **TOP** (`resolveDynam
   - **Semua Merah Ikut Grade E**: Seluruh elemen merah (error, delete, aksi bahaya, `*` wajib, alert kritis) WAJIB merujuk ke Grade E (`--grade-e`, `var(--grade-e)`, `TOPSCORE_COLORS.E`, `.text-fail`).
   - **Semua Kuning Ikut Grade C**: Seluruh elemen kuning (warning, latency alert, draft/pending) WAJIB merujuk ke Grade C (`--grade-c`, `var(--grade-c)`, `TOPSCORE_COLORS.C`, `.text-warning`).
   - **Semua Hijau Ikut Grade A / Star**: Seluruh elemen hijau (sukses, kelulusan, online, published) WAJIB merujuk ke Grade A / Star (`--grade-a`, `--grade-star`, `TOPSCORE_COLORS.A`, `TOPSCORE_COLORS.STAR`, `.text-success`).
-  - **Strict No-Hardcoding**: DILARANG mengetik hex mentah (`#ff0000`, `#ffff00`, `#00c000`) lepas. Semua styling wajib memanggil variabel CSS atau `TOPSCORE_COLORS`.
-  - **System Chrome & Single Product Accent (`DECISION-087`)**: Elemen non-semantik menggunakan kanvas `#090D16`, sidebar `#0F172A`, border `rgba(255,255,255,0.08)`, metadata slate `#94A3B8`, dan **Single Product Accent** `#38bdf8` (`--primary-tactical`, mengikat `--clr-primary`, `--clr-accent-1`, `--clr-info`). Tombol solid berlatar `#38bdf8` WAJIB memakai teks gelap pekat (`#090d16`, rasio kontras WCAG AAA 9.8:1).
-- **Star (★) System vs Student Result Gimmick**: Nilai 100% di seluruh sistem (Admin, Tutor Desk, Database, Dashboard, Rapor, Sertifikat) secara baku menggunakan warna **Hijau Murni (`#00c000ff`)** dengan predikat **EXCELLENT** (`TOPSCORE_COLORS.STAR: '#00c000ff'`). Warna **Ungu (`#a855f7` / `--grade-star`)** (`DECISION-086`) dan predikat **PERFECT** digunakan untuk tampilan siswa & visual selebrasi pada Student Test Result Page (`result.html`) serta penanda Alumni (`Level X`).
-- **Universal Dark Badge Text**: Round grade badges (`.grade-circle`) render dark slate (`#0F172A`) for ALL grade symbols (★, A, B, C, D, E).
+  - **Strict No-Hardcoding**: DILARANG mengetik hex mentah lepas. Semua styling wajib memanggil variabel CSS (`--grade-*`, `--clr-*`) atau `TOPSCORE_COLORS` yang otomatis mengikuti **2×2 Institutional Theme SSOT** (`.agents/rules/ui-invariants.md` §3.5).
+  - **System Chrome & Single Product Accent (`DECISION-087`)**: Elemen non-semantik menggunakan token permukaan 5-level institusional (`TOP Dark` `#0F172A`, `CEC Dark` `#141414`, `TOP Light` `#D3D6DE`–`#EEEEEE`, `CEC Light` `#D5D5D5`–`#EEEEEE`), border hairline/subtle, metadata slate `#94A3B8`, dan **Single Product Accent** `#38bdf8` (`--primary-tactical`) pada **TOP / Admin**, sementara **CEC** memakai aksen kuning (`#FACC15` Dark / `#B58900` Light Durian) atau Blue Java (`#38BDF8` / `#0369A1`). Tombol solid berlatar `#38bdf8` WAJIB memakai teks gelap pekat (`#0f172a` / `#141414`).
+- **Star (★) System vs Student Result Gimmick**: Nilai 100% di seluruh sistem (Admin, Tutor Desk, Database, Dashboard, Rapor, Sertifikat) mengikuti `var(--grade-a)` (2×2 SSOT: **TOP Dark** `#22C55E`, **TOP Light** `#2E6F24` Kiwi; **CEC Dark** `#38BDF8`, **CEC Light** `#0369A1` Blue Java) dengan predikat **EXCELLENT**. Warna **Ungu (`#a855f7` / `--grade-star`)** (`DECISION-086`) dan predikat **PERFECT** digunakan secara eksklusif untuk selebrasi `100% ★` pada Student Test Result Page (`result.html`) serta penanda Alumni (`Level X`).
+- **Universal Cutout Badge Text**: Badge grade padat (`.grade-circle` / `.leaderboard-grade-chip`) memakai teks gelap (`#141414` / `#0F172A`) di **Dark Mode** dan teks putih lembut (`#EEEEEE`) di **Light Mode Fruit Palette** agar rasio kontras selalu nyaman dan tajam.
 - **Dynamic Points**: Points (PTS) dynamically follow `getGradeColorByScore()`.
 - **Universal Percentage Metrics**:
   - **Positive Metrics (Score, Progress, Pass, Readiness, Accuracy, Attendance, Pacing %)**: Dinamis mengikuti `getGradeColorByScore(percentage)`.
   - **Negative Metrics (Error, Mistake, Fail, Timeout, Retake Rate %)**: Warnanya WAJIB DIBALIK (*Inverted Scale*) via `getInvertedGradeColor(percentage)`.
 - **Special Grades & Action Tokens**:
-  - **Grade R (Remedial)**: Pure Yellow / Kuning (`#FFFF00` / `var(--grade-c)`), skor hasil perbaikan capped maksimal 60%.
-  - **Grade F (Forgiven / Waiver)**: Pure Red / Merah (`#FF0000` / `var(--grade-e)`), dispensasi kelulusan untuk membuka progression.
+  - **Grade R (Remedial)**: Kuning Sistem (`var(--grade-c)` — **Dark**: `#FACC15`, **Light Fruit**: `#B58900` Durian), skor hasil perbaikan capped maksimal 60%.
+  - **Grade F (Forgiven / Waiver)**: Merah Sistem (`var(--grade-e)` — **Dark**: `#EF4444`, **Light Fruit**: `#B91C2E` Pomegranate), dispensasi kelulusan untuk membuka progression.
   - **Grade X / Level X (Alumni Graduation)**: Penanda resmi kelulusan siswa/batch ke status alumni (`level_number = 99`, `program_status = 'ALUMNI'`, simbol `X`). Warna badge `X` di tabel workstation dan dashboard secara dinamis mengikuti nilai kelulusan akhir siswa (Grade Color SSOT). Alumni mutlak dilarang menggunakan angka 0.
 - **Proteksi Kolom Nilai (Score Column Lockdown Invariant)**:
-  - Kolom nilai (PROGRESS, RATE, POINT, GRADE) terkunci dari Master Edit Mode inline text inputs default.
-  - Kolom nilai HANYA dapat diakses dan dimutasi melalui 3 tombol aksi resmi di Sub Panel Student Test and Grade: **Edit Mode (Cyan `#38bdf8`)**, **Remedi (Kuning)**, dan **Forgive (Merah)**. Hasil pengeditan nilai mendapatkan grade dan warna standar sistem (★, A, B, C, D, E) tanpa token Grade M. Seluruh tombol Edit untuk tabel di seluruh sistem berformat seragam menggunakan warna Tactical Cyan `#38bdf8`.
+  - Kolom nilai (PROGRESS, SCR, PTS, GRADE) terkunci dari Master Edit Mode inline text inputs default.
+  - Kolom nilai HANYA dapat diakses dan dimutasi melalui 3 tombol aksi resmi di Sub Panel Student Test and Grade: **Edit Mode (Cyan `#38bdf8`)**, **Remedi (Kuning `var(--grade-c)`)**, dan **Forgive (Merah `var(--grade-e)`)**. Hasil pengeditan nilai mendapatkan grade dan warna standar sistem (★, A, B, C, D, E) tanpa token Grade M. Seluruh tombol Edit untuk tabel di seluruh sistem berformat seragam menggunakan warna Tactical Cyan `#38bdf8`.
 - **Remedial Rules**: Capped at 60%. Letter "R" appears beside Score percentage on result and grade pages.
 
 ### 2.10.1 Standar Warna 4-Pillar (ABCD System & ABCD Tema)
@@ -496,10 +496,10 @@ Struktur 4 tahap, 4 tema kelas, atau 4 domain navigasi menetapkan palet resmi **
 - **WORDS & TASK**: Menggunakan warna **Electric Lime (`#95ff00` / `var(--grade-b)` / `--words-color` / `--task-color`)**. Mewakili komponen kata dan tugas formatif harian. Konteks dengan Grade B dibedakan melalui bentuk elemen UI (chip/label teks vs badge rapor bulat).
 - **PHRASES & EXAM**: Menggunakan warna **Electric Pink (`#ff2d87` / `var(--quad-a)` / `--phrases-color` / `--exam-color`)**. Mewakili komponen frasa dan ujian milestone tema resmi.
 - **Universal 7-Step Rainbow Progress Pips (Merah s/d Ungu SSOT)**: Ketujuh kotak indikator progres (pips 1–7) pada WORDS dan PHRASES mengadopsi spektrum pelangi resmi dari token sistem TopsCore yang menyala secara sekuensial:
-  1. **Pip 1 (Merah)**: `var(--grade-e)` (`#FF0000` / Grade E Less)
-  2. **Pip 2 (Jingga)**: `var(--grade-d)` (`#FF8C00` / Grade D Enough / Quad B)
-  3. **Pip 3 (Kuning)**: `var(--grade-c)` (`#FFFF00` / Grade C Good)
-  4. **Pip 4 (Hijau)**: `var(--grade-a)` (`#00c000` / Grade A Excellent)
+  1. **Pip 1 (Merah)**: `var(--grade-e)` (Grade E Less)
+  2. **Pip 2 (Jingga)**: `var(--grade-d)` (Grade D Enough / Quad B)
+  3. **Pip 3 (Kuning)**: `var(--grade-c)` (Grade C Good)
+  4. **Pip 4 (Hijau / Aksen Utama)**: `var(--grade-a)` (Grade A Excellent)
   5. **Pip 5 (Biru)**: `var(--primary-tactical)` (`#38bdf8` / Tactical Blue)
   6. **Pip 6 (Nila)**: `var(--rainbow-step-6)` (`#4f46e5` / Indigo — independen dari `--primary-tactical` per `DECISION-087`)
   7. **Pip 7 (Ungu Spektrum)**: `var(--rainbow-step-7)` (`#a855f7` / Violet Mastery — independen dari token Pilar D per `DECISION-086`)
@@ -595,9 +595,9 @@ All table columns, labels, titles, and metrics must display 100% in full without
 - **Peniadaan Tombol Edit di Baris Tabel**: Dilarang keras membuat kolom `ACTIONS` atau tombol `Edit` di dalam baris tabel hanya untuk membuka modal edit, karena pengeditan dilakukan secara terpusat melalui tombol Edit Mode di Sub Panel untuk mode inline gridline Excel.
 - **Excel Gridlines Activation**: Saat Master Edit Mode aktif (`body.global-edit-mode-on`), seluruh tabel me-render garis batas putih tegas khas Excel (`rgba(255, 255, 255, 0.45)`) dengan input dan select borderless transparan per [`.agents/rules/ui-invariants.md` §4.3](file:///.agents/rules/ui-invariants.md#43-universal-master-edit-mode-white-excel-gridlines-invariant-agentsmd-222).
 
-## 2.23 Standard Student Name (`studentName`) & Dashboard/Result Title (`Mr.` / `Miss`)
-- **Default Principle**: Authentic standard name (`studentName` / `name` / `session.student_name`) everywhere across system.
-- **Two Approved Presentation Screens Only (Dashboard & Result Page)**: Both the **Student Dashboard** (`dashboard.html` / `js/dashboard.js`) and **Result Page** (`result.html` / `js/result.js`) prepend gender honorific titles (`Mr.` / `Miss`) or batch champion titles (`King` / `Queen`) to `studentName` identically (including `Lalu` -> `Mr.`/`King` and `Baiq` -> `Miss`/`Queen` detection).
+## 2.23 Standard Student Name (`studentName`) & Identity Presentation Titles (`Mr.` / `Miss`)
+- **Default Principle**: Authentic standard name (`studentName` / `name` / `session.student_name`) everywhere across system (database, admin tables, test/conversation rooms, exports) using international **Title Case**.
+- **Approved Identity Presentation Screens (`.person-bento-card`, Lobby & Result)**: The **Student Gate** (`cec-gate.html`, `top-gate.html`), **Tutor Gate / Desk** (`cec-desk.html`, `top-desk.html`), **Student Lobby** (`lobby.html` / `js/dashboard.js`), and **Result Page** (`result.html` / `js/result.js`) prepend honorific titles (`Mr.` / `Miss` — or `King` / `Queen` on Lobby & Result, including `Lalu` -> `Mr.`/`King` and `Baiq` -> `Miss`/`Queen` detection) in the `.person-bento-card` Title Card and Lobby Leaderboard.
 - **Universal Standard Name Everywhere Else**: Standard authentic name directly in database (`students.name`), session, admin tables, test/conversation rooms, dropdowns, and exports.
 
 ### 2.23.1 Adaptive Student Name Abbreviation Invariant (SSOT)
@@ -679,8 +679,8 @@ All table columns, labels, titles, and metrics must display 100% in full without
 - Authoritative spec: [`.agents/rules/ui-invariants.md` §6.9](file:///.agents/rules/ui-invariants.md#69-tutor-desk-mobile-navigation-bottom-cluster--spreadsheet-score-matrix-ssot).
 
 ## 2.41 Result Page Unified Student Architecture, Card Ordering & Display Invariants (`result.html` SSOT)
-- Satu tampilan terpadu versi siswa (zero admin variant, zero `R`/`F` badge, zero `BACK TO ROOM`), urutan kartu wajib **`#result-identity-card` di atas `#result-Test-name-container`**, judul 2 baris autentik tanpa truncation, honorific `Mr.`/`Miss` & `King`/`Queen` (scoped ke siswa aktif batch terkait), serta deteksi `CEC Camp` (`3RD STEP`).
-- Authoritative spec: [`.agents/rules/ui-invariants.md` §5.6](file:///.agents/rules/ui-invariants.md#56-result-page-unified-student-architecture--vertical-card-invariants-resulthtml-ssot) & [`DECISION-089`](file:///docs/DECISIONS.md).
+- Satu tampilan terpadu versi siswa (zero admin variant, zero `R`/`F` badge, zero `BACK TO ROOM`, tanpa `#top-institution-banner`), urutan kartu wajib **`#result-identity-card` (`.person-bento-card` Apple Bento Inset, borderless, `10px` radius/gap, Title Card `40px` warna Grade) di atas `#result-Test-name-container`**, judul 2 baris autentik tanpa truncation, honorific `Mr.`/`Miss` & `King`/`Queen` (scoped ke siswa aktif batch terkait), serta deteksi `CEC Camp` (`3RD STEP`).
+- Authoritative spec: [`.agents/rules/ui-invariants.md` §5.2 & §5.6](file:///.agents/rules/ui-invariants.md#56-result-page-unified-student-architecture--vertical-card-invariants-resulthtml-ssot) & [`DECISION-089` / `DECISION-103`](file:///docs/DECISIONS.md).
 
 ## 2.42 Universal Question Order (`Random` Default) & Cache Purge SSOT (`DECISION-071` & `DECISION-072`)
 - Kolom `tests.question_order` wajib ikut diseleksi di seluruh kueri tes dan ber-default **`'random'`** (opsi `'sequential'` hanya jika dipilih eksplisit per tes), disertai auto-purge cache admin saat pengaturan tes disimpan.
@@ -734,7 +734,7 @@ Every change must be executed atomically:
 - DO NOT invent business Student IDs.
 - DO NOT create Test Version entities.
 - DO NOT hardcode colors outside `TOPSCORE_COLORS` / CSS variables.
-- DO NOT prepend "Mr." or "Miss" titles to student names outside the Student Dashboard and Result Page (Rule 2.23).
+- DO NOT prepend "Mr." or "Miss" titles to student names outside the approved identity presentation screens (`.person-bento-card` on Gate/Desk/Lobby/Result and Lobby Leaderboard — Rule 2.23).
 - DO NOT use "Test", "Test Student", or "test_anon" for dummy accounts; strictly use "Top" (Rule 2.24).
 - DO NOT upload large binary files or uncompressed avatars to Supabase; strictly client-side processing (Rule 2.25).
 - DO NOT keep or upload oversized screenshots; max height ~600–800px (< 30 KB). WAJIB terapkan protokol Rolling Single Screenshot & Auto-Purge: saat screenshot baru dibuat, screenshot lama wajib langsung dihapus dari sistem untuk mencegah penumpukan file.

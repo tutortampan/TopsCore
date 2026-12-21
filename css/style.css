@@ -458,8 +458,8 @@ button:active,
 .btn-words,
 .btn-lime {
   background: #3f6212 !important;
-  border: 1px solid var(--grade-b, #95ff00) !important;
-  color: #cccccc !important;
+  border: 1px solid var(--grade-b) !important;
+  color: #eeeeee !important;
 }
 
 .btn-words:hover:not([disabled]):not(:disabled),
@@ -476,8 +476,8 @@ button:active,
 .btn-phrases,
 .btn-orange {
   background: #7c2d12 !important;
-  border: 1px solid var(--grade-d, #ff8c00) !important;
-  color: #cccccc !important;
+  border: 1px solid var(--grade-d) !important;
+  color: #eeeeee !important;
 }
 
 .btn-phrases:hover:not([disabled]):not(:disabled),
@@ -502,7 +502,7 @@ button:active,
 .btn-secondary:hover:not([disabled]):not(:disabled) {
   background: rgba(255, 255, 255, 0.08) !important;
   border-color: rgba(255, 255, 255, 0.35) !important;
-  color: #cccccc !important;
+  color: #eeeeee !important;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35) !important;
 }
 
@@ -511,7 +511,7 @@ button:active,
 .btn-secondary.active {
   background: rgba(255, 255, 255, 0.2) !important;
   border-color: rgba(255, 255, 255, 0.5) !important;
-  color: #cccccc !important;
+  color: #eeeeee !important;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35) !important;
 }
 
@@ -545,7 +545,7 @@ button:active,
 .btn-outline-danger.active {
   background: var(--grade-e) !important;
   border-color: var(--grade-e) !important;
-  color: #cccccc !important;
+  color: #eeeeee !important;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35) !important;
 }
 
@@ -637,7 +637,7 @@ button:active,
 .btn-outline-primary:hover:not([disabled]):not(:disabled) {
   background: rgba(56, 189, 248, 0.12) !important;
   border-color: #38bdf8 !important;
-  color: #cccccc !important;
+  color: #eeeeee !important;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35) !important;
 }
 
@@ -652,7 +652,7 @@ button:active,
 .btn-outline-primary.active {
   background: var(--primary-tactical, #38bdf8) !important;
   border-color: #38bdf8 !important;
-  color: #cccccc !important;
+  color: #141414 !important;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35) !important;
 }
 
@@ -671,7 +671,7 @@ button:active,
 .btn-outline-purple:hover:not([disabled]):not(:disabled) {
   background: rgba(192, 132, 252, 0.15) !important;
   border-color: var(--quad-d) !important;
-  color: #cccccc !important;
+  color: #eeeeee !important;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35) !important;
 }
 
@@ -686,7 +686,7 @@ button:active,
 .btn-outline-purple.active {
   background: var(--grade-star, #a855f7) !important;
   border-color: var(--quad-d) !important;
-  color: #cccccc !important;
+  color: #eeeeee !important;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35) !important;
 }
 
@@ -1139,7 +1139,7 @@ select.form-control {
   background: #0f172a !important;
   border-left: 3px solid var(--grade-a) !important;
   border-color: rgba(255, 255, 255, 0.15) !important;
-  color: var(--grade-a, #00c000);
+  color: var(--grade-a);
 }
 
 .toast-error {
@@ -1160,7 +1160,7 @@ select.form-control {
   background: #0f172a !important;
   border-left: 3px solid var(--grade-c) !important;
   border-color: rgba(255, 255, 255, 0.15) !important;
-  color: var(--grade-c, #ffff00);
+  color: var(--grade-c);
 }
 
 /* ============================================================
@@ -1472,7 +1472,7 @@ tbody tr:last-child td {
   transform: none !important;
 }
 
-/* ★: Star (100% - Pure Green #00c000ff with Glow) */
+/* ★: Star (100% - Grade A / Star SSOT) */
 @keyframes star-badge-glow {
   0%, 100% {
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
@@ -1510,7 +1510,7 @@ tbody tr:last-child td {
   animation: star-text-gleam 2.2s infinite ease-in-out;
 }
 
-/* A: Grade A (90-99%) - Pure Green #00c000ff (Identical to Star base color) */
+/* A: Grade A (Editorial / Fruit SSOT) */
 .grade-A {
   background: rgba(var(--grade-a-rgb), 0.16) !important;
   color: var(--grade-a) !important;
@@ -1524,7 +1524,7 @@ tbody tr:last-child td {
   text-shadow: none !important;
 }
 
-/* B: Grade B (80-89%) - Electric Lime #95ff00ff */
+/* B: Grade B (Editorial / Fruit SSOT) */
 .grade-B {
   background: rgba(var(--grade-b-rgb), 0.16) !important;
   color: var(--grade-b) !important;
@@ -1538,7 +1538,7 @@ tbody tr:last-child td {
   text-shadow: none !important;
 }
 
-/* C: Grade C (60-79%) - Pure Yellow #FFFF00 */
+/* C: Grade C (Editorial / Fruit SSOT) */
 .grade-C {
   background: rgba(var(--grade-c-rgb), 0.16) !important;
   color: var(--grade-c) !important;
@@ -1580,7 +1580,7 @@ tbody tr:last-child td {
   text-shadow: none !important;
 }
 
-/* R: Grade R (Remedial) - Pure Yellow identical to Grade C #FFFF00 */
+/* R: Grade R (Remedial - matches Grade C SSOT) */
 .grade-R {
   background: rgba(var(--grade-c-rgb), 0.16) !important;
   color: var(--grade-c) !important;

@@ -920,7 +920,7 @@
     }
 
     [data-institution="TOP"] .gate-student-top {
-      border-bottom-color: #e2e8f0;
+      border-bottom-color: var(--clr-border-subtle);
     }
 
     .gate-student-meta-name {
@@ -985,8 +985,11 @@
     }
 
     [data-institution="TOP"] .gate-student-avatar-box {
+      border-color: var(--clr-accent, #38bdf8);
+      background: var(--clr-surface-2);
+    }
+    html[data-theme="light"][data-institution="TOP"] .gate-student-avatar-box {
       border-color: #131c31;
-      background: #f1f5f9;
     }
 
     .gate-student-bio {

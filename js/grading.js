@@ -1260,13 +1260,13 @@ export const TOPSCORE_COLORS = {
  * 4-Pillar Progression & ABCD System Colors (SSOT Rule 2.10.1: Pink -> Orange -> Lime -> Cyan)
  * A: Electric Pink (#ff2d87 - Independent SSOT token source, decoupled from Grade Star)
  * B: Dark Orange (Grade D, #ff8c00)
- * C: Electric Lime (Grade B, #95ff00)
+ * C: Grade B / Editorial Lime (`TOPSCORE_COLORS.B`)
  * D: Tactical Cyan / Blue (#38bdf8)
  */
 export const TOPSCORE_QUAD_COLORS = {
   A: '#ff2d87',
   B: TOPSCORE_COLORS.D, // #FF8C00 (Dark Orange)
-  C: TOPSCORE_COLORS.B, // #95ff00ff (Electric Lime)
+  C: TOPSCORE_COLORS.B, // Grade B token (2×2 Institutional SSOT)
   D: '#38bdf8', // Tactical Cyan
   A_RGB: '255, 45, 135',
   B_RGB: TOPSCORE_COLORS.D_RGB,
@@ -1282,7 +1282,7 @@ export const STAR_THEME = {
   label: 'Excellent',
   predicate: 'Excellent',
   officialPredicate: 'Excellent',
-  color: TOPSCORE_COLORS.STAR, // Pure Green in system (#00c000ff)
+  color: TOPSCORE_COLORS.STAR, // Grade A / Star token (2×2 Institutional SSOT)
   dark: '#006400',
   light: TOPSCORE_COLORS.A,
   rgb: TOPSCORE_COLORS.A_RGB,
@@ -1376,7 +1376,7 @@ export const GRADE_PALETTE = {
     symbol: 'R',
     label: 'Remedial',
     predicate: 'Remedial',
-    color: TOPSCORE_COLORS.C, // Kuning seperti Grade C (#FFFF00)
+    color: TOPSCORE_COLORS.C, // Grade C / Remedial token (2×2 Institutional SSOT)
     dark: '#cccc00',
     light: '#ffff99',
     rgb: TOPSCORE_COLORS.C_RGB,
@@ -1411,7 +1411,7 @@ export const GRADE_PALETTE = {
     light: '#c4b5fd',
     rgb: '139, 92, 246',
     glow: 'rgba(139, 92, 246, 0.4)',
-    textColor: '#cccccc',
+    textColor: '#eeeeee',
     name: 'Alumni',
     minScore: null,
     maxScore: null,
@@ -1716,7 +1716,7 @@ export const DEFAULT_INTERFACE_SYSTEM = Object.freeze({
   typography: {
     fontSans: "'Inter', sans-serif",
     fontMono: "'Inter', sans-serif",
-    text1: '#cccccc',
+    text1: '#eeeeee',
     text2: '#e2e8f0',
     text3: '#94a3b8'
   },
@@ -2969,7 +2969,7 @@ export function getCertificateComponentPredicate(value, componentType = 'GENERAL
 export function getCertificatePredicateColor(predicate) {
   const p = String(predicate || '').toUpperCase().trim();
   if (p === 'EXCELLENT') return 'var(--grade-a, #22c55e)';
-  if (p === 'VERY GOOD') return 'var(--grade-b, #70e000)';
+  if (p === 'VERY GOOD') return 'var(--grade-b)';
   if (p === 'GOOD') return 'var(--grade-c, #facc15)';
   if (p === 'ENOUGH') return 'var(--grade-d, #ff8000)';
   if (p === 'LESS') return 'var(--grade-e, #ef4444)';

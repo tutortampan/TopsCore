@@ -102,10 +102,12 @@ function canonicalSlotKey(subjName, rawSub) {
   if (!s) return null;
   if (s === 'PT' || s === 'PRE-TEST' || s === 'PRETEST') return 'PT';
   if (s === 'PRACTICE' || s === 'PRAC') return 'PRAC';
-  if (s === '1' || s === 'EX1' || s === 'EX-1' || s === 'W1' || s === 'U1') return 'EX1';
-  if (s === '2' || s === 'EX2' || s === 'EX-2' || s === 'W2' || s === 'U2') return 'EX2';
-  if (s === '3' || s === 'EX3' || s === 'EX-3' || s === 'W3' || s === 'U3') return 'EX3';
-  if (s === '4' || s === 'EX4' || s === 'EX-4' || s === 'W4') return 'EX4';
+  const subj = normalizeSubject(subjName);
+  const isPeriodicU = ['GRAMMAR', 'SPEAKING', 'BASIC', 'GFS', 'PRONUNCIATION'].includes(subj);
+  if (s === '1' || s === 'EX1' || s === 'EX-1' || s === 'U1' || (!isPeriodicU && s === 'W1')) return 'EX1';
+  if (s === '2' || s === 'EX2' || s === 'EX-2' || s === 'U2' || (!isPeriodicU && s === 'W2')) return 'EX2';
+  if (s === '3' || s === 'EX3' || s === 'EX-3' || s === 'U3' || (!isPeriodicU && s === 'W3')) return 'EX3';
+  if (s === '4' || s === 'EX4' || s === 'EX-4' || (!isPeriodicU && s === 'W4')) return 'EX4';
   return null;
 }
 
@@ -453,7 +455,7 @@ export function buildCampWorkbook(students, opts, XLSXLib) {
       vocabMinMax: ['', '90/150', '215/400', '340/650', '415/800'],
       speakingSlots: ['EX1', 'EX2', 'EX3'],
       speakingSubs: [1, 2, 3],
-      speakingMinMax: ['5/25', '5/25', '5/25']
+      speakingMinMax: ['15/25', '15/25', '15/25']
     }
   ];
 

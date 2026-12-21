@@ -185,19 +185,19 @@ table td .grade-circle.grade-circle-s,
 }
 
 .title-area-danger, .title-area.accent-danger, .modal-header.accent-danger, .modal-header.modal-header-danger, .modal-box-delete .modal-header, #delete-modal .modal-header, #modal-kick-student-confirm .modal-header, #modal-student-alarm-detail .modal-header {
-  --theme-hex: #ff0000 !important;
-  --theme-rgb: 255, 0, 0 !important;
-  --theme-text: #cccccc !important;
+  --theme-hex: var(--grade-e, #ef4444) !important;
+  --theme-rgb: var(--grade-e-rgb) !important;
+  --theme-text: #eeeeee !important;
   border-left-color: var(--grade-e, #ef4444) !important;
-  background: linear-gradient(90deg, rgba(255, 0, 0, 0.38) 0%, rgba(255, 0, 0, 0.12) 55%, var(--admin-header-bg, #0f172a) 100%) !important;
+  background: linear-gradient(90deg, rgba(var(--grade-e-rgb), 0.32) 0%, rgba(var(--grade-e-rgb), 0.10) 55%, var(--admin-header-bg, #0f172a) 100%) !important;
 }
 
 .title-area-warning, .title-area.accent-warning, .modal-header.accent-warning, .modal-header.modal-header-warning, #duplicate-students-modal .modal-header, #duplicate-questions-modal .modal-header, #modal-theme-add-late .modal-header {
-  --theme-hex: #ffff00 !important;
-  --theme-rgb: 255, 255, 0 !important;
-  --theme-text: #0f172a !important;
+  --theme-hex: var(--grade-c, #facc15) !important;
+  --theme-rgb: var(--grade-c-rgb) !important;
+  --theme-text: #141414 !important;
   border-left-color: var(--grade-c, #facc15) !important;
-  background: linear-gradient(90deg, rgba(255, 255, 0, 0.38) 0%, rgba(255, 255, 0, 0.12) 55%, var(--admin-header-bg, #0f172a) 100%) !important;
+  background: linear-gradient(90deg, rgba(var(--grade-c-rgb), 0.32) 0%, rgba(var(--grade-c-rgb), 0.10) 55%, var(--admin-header-bg, #0f172a) 100%) !important;
 }
 
 .title-area-vault, .title-area.accent-purple, .modal-header.accent-purple, .modal-header.modal-header-purple {
@@ -217,11 +217,11 @@ table td .grade-circle.grade-circle-s,
 }
 
 .title-area-board, .title-area.accent-orange, .modal-header.accent-orange, #modal-theme-open-session .modal-header, #modal-theme-live-monitor .modal-header {
-  --theme-hex: #ff8000 !important;
-  --theme-rgb: 255, 128, 0 !important;
-  --theme-text: #0f172a !important;
+  --theme-hex: var(--grade-d, #f47c2d) !important;
+  --theme-rgb: var(--grade-d-rgb) !important;
+  --theme-text: #141414 !important;
   border-left-color: var(--grade-d, #f47c2d) !important;
-  background: linear-gradient(90deg, rgba(255, 128, 0, 0.38) 0%, rgba(255, 128, 0, 0.12) 55%, var(--admin-header-bg, #0f172a) 100%) !important;
+  background: linear-gradient(90deg, rgba(var(--grade-d-rgb), 0.32) 0%, rgba(var(--grade-d-rgb), 0.10) 55%, var(--admin-header-bg, #0f172a) 100%) !important;
 }
 
 .title-area-admin, .title-area.accent-pink, .modal-header.accent-pink {

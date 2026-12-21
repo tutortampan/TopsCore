@@ -159,19 +159,19 @@ body.global-edit-mode-on .student-cell-view {
   display: none !important;
 }
 
-/* Edit Mode ON: Emas (Rich Cyber Gold) */
+/* Edit Mode ON: Editorial / Durian Yellow */
 .btn-edit-mode-global.mode-on {
-  background: linear-gradient(135deg, rgba(255, 215, 0, 0.28) 0%, rgba(217, 119, 6, 0.38) 100%) !important;
-  border: 1.5px solid #FFD700 !important;
-  color: #FFD700 !important;
+  background: linear-gradient(135deg, rgba(var(--grade-c-rgb), 0.25) 0%, rgba(var(--grade-c-rgb), 0.35) 100%) !important;
+  border: 1.5px solid var(--grade-c, #facc15) !important;
+  color: var(--grade-c, #facc15) !important;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35) !important;
   text-shadow: none !important;
 }
 
 .btn-edit-mode-global.mode-on:hover {
-  background: linear-gradient(135deg, rgba(255, 215, 0, 0.45) 0%, rgba(217, 119, 6, 0.55) 100%) !important;
-  border-color: var(--grade-c, #FFFF00) !important;
-  color: var(--grade-c, #FFFF00) !important;
+  background: linear-gradient(135deg, rgba(var(--grade-c-rgb), 0.35) 0%, rgba(var(--grade-c-rgb), 0.45) 100%) !important;
+  border-color: var(--grade-c, #facc15) !important;
+  color: var(--grade-c, #facc15) !important;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35) !important;
 }
 

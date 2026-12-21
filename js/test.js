@@ -2337,14 +2337,14 @@ import { formatTestDisplay, isExam, validateDescriptionSentence, getVocabDefault
           const secBlock = document.createElement('div');
           secBlock.className = 'matrix-sec-block';
           secBlock.style.cssText = (secIdx === currentSectionIndex)
-            ? 'background:rgba(56, 189, 248, 0.08); border:1px solid rgba(56, 189, 248, 0.4); border-radius:10px; padding:8px 10px 10px 10px; width:100%; box-sizing:border-box;'
-            : 'background:rgba(15, 23, 42, 0.6); border:1px solid rgba(255, 255, 255, 0.08); border-radius:10px; padding:8px 10px 10px 10px; width:100%; box-sizing:border-box;';
+            ? 'background:rgba(var(--grade-a-rgb), 0.08); border:1px solid var(--clr-accent, rgba(56, 189, 248, 0.45)); border-radius:10px; padding:8px 10px 10px 10px; width:100%; box-sizing:border-box;'
+            : 'background:var(--clr-surface-2); border:1px solid var(--clr-border-subtle); border-radius:10px; padding:8px 10px 10px 10px; width:100%; box-sizing:border-box;';
 
           const secHeader = document.createElement('div');
-          secHeader.style.cssText = 'display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; padding-bottom:4px; border-bottom:1px solid rgba(255, 255, 255, 0.08);';
+          secHeader.style.cssText = 'display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; padding-bottom:4px; border-bottom:1px solid var(--clr-border-subtle);';
 
           const titleSpan = document.createElement('span');
-          titleSpan.style.cssText = `font-size:12px; font-weight:var(--fw-strong); color:${(secIdx === currentSectionIndex) ? '#38bdf8' : '#e2e8f0'}; letter-spacing:0.3px; display:inline-flex; align-items:center; gap:6px;`;
+          titleSpan.style.cssText = `font-size:12px; font-weight:var(--fw-strong); color:${(secIdx === currentSectionIndex) ? 'var(--clr-accent, #38bdf8)' : 'var(--clr-text-1)'}; letter-spacing:0.3px; display:inline-flex; align-items:center; gap:6px;`;
           const activeTag = (secIdx === currentSectionIndex) ? '<span style="font-size:12px;background:#38bdf8;color:#090d16;padding:2px 6px;border-radius:4px;font-weight:var(--fw-strong);">ACTIVE</span>' : '';
           titleSpan.innerHTML = `${sec.title || `Section ${secIdx + 1}`} (${secRows.length} Questions) ${activeTag}`;
 
@@ -3211,20 +3211,20 @@ import { formatTestDisplay, isExam, validateDescriptionSentence, getVocabDefault
         metadataTable.style.cssText = 'width:100% !important; max-width:440px !important; flex:1 1 0 !important; min-height:30px !important; max-height:40px !important; display:grid; grid-template-columns:1fr 1fr; grid-template-rows:1fr 1fr; gap:3px; align-items:center; box-sizing:border-box; margin:0 auto !important;';
         metadataTable.innerHTML = `
           <!-- Row 1 Left: Theme name only -->
-          <div style="height:100%; min-height:100%; max-height:100%; display:flex; align-items:center; justify-content:center; padding:0 8px; background:rgba(15, 23, 42, 0.75); border:1px solid rgba(255, 255, 255, 0.08); border-radius:6px; box-sizing:border-box; backdrop-filter:blur(10px);">
-            <span style="color:#38bdf8; font-size:12px; font-weight:var(--fw-strong); overflow:hidden; white-space:nowrap; width:100%; text-align:center;" title="${escapeHtml(displayTheme)}">${escapeHtml(displayTheme)}</span>
+          <div style="height:100%; min-height:100%; max-height:100%; display:flex; align-items:center; justify-content:center; padding:0 8px; background:var(--clr-surface-2); border:1px solid var(--clr-border); border-radius:6px; box-sizing:border-box;">
+            <span style="color:var(--primary-tactical); font-size:12px; font-weight:var(--fw-strong); overflow:hidden; white-space:nowrap; width:100%; text-align:center;" title="${escapeHtml(displayTheme)}">${escapeHtml(displayTheme)}</span>
           </div>
           <!-- Row 1 Right: Category name only -->
-          <div style="height:100%; min-height:100%; max-height:100%; display:flex; align-items:center; justify-content:center; padding:0 8px; background:rgba(15, 23, 42, 0.75); border:1px solid rgba(255, 255, 255, 0.08); border-radius:6px; box-sizing:border-box; backdrop-filter:blur(10px);">
+          <div style="height:100%; min-height:100%; max-height:100%; display:flex; align-items:center; justify-content:center; padding:0 8px; background:var(--clr-surface-2); border:1px solid var(--clr-border); border-radius:6px; box-sizing:border-box;">
             <span style="color:var(--grade-a); font-size:12px; font-weight:var(--fw-strong); overflow:hidden; white-space:nowrap; width:100%; text-align:center;" title="${escapeHtml(displayCategory)}">${escapeHtml(displayCategory)}</span>
           </div>
           <!-- Row 2 Left: Topic name only -->
-          <div style="height:100%; min-height:100%; max-height:100%; display:flex; align-items:center; justify-content:center; padding:0 8px; background:rgba(15, 23, 42, 0.75); border:1px solid rgba(255, 255, 255, 0.08); border-radius:6px; box-sizing:border-box; backdrop-filter:blur(10px);">
-            <span style="color:#f8fafc; font-size:12px; font-weight:var(--fw-strong); overflow:hidden; white-space:nowrap; width:100%; text-align:center;" title="${escapeHtml(displayTopic)}">${escapeHtml(displayTopic)}</span>
+          <div style="height:100%; min-height:100%; max-height:100%; display:flex; align-items:center; justify-content:center; padding:0 8px; background:var(--clr-surface-2); border:1px solid var(--clr-border); border-radius:6px; box-sizing:border-box;">
+            <span style="color:var(--clr-text-1); font-size:12px; font-weight:var(--fw-strong); overflow:hidden; white-space:nowrap; width:100%; text-align:center;" title="${escapeHtml(displayTopic)}">${escapeHtml(displayTopic)}</span>
           </div>
           <!-- Row 2 Right: Type name only -->
-          <div style="height:100%; min-height:100%; max-height:100%; display:flex; align-items:center; justify-content:center; padding:0 8px; background:rgba(15, 23, 42, 0.75); border:1px solid rgba(255, 255, 255, 0.08); border-radius:6px; box-sizing:border-box; backdrop-filter:blur(10px);">
-            <span style="color:#cbd5e1; font-size:12px; font-weight:var(--fw-strong); overflow:hidden; white-space:nowrap; width:100%; text-align:center;" title="${escapeHtml(displayType)}">${escapeHtml(displayType)}</span>
+          <div style="height:100%; min-height:100%; max-height:100%; display:flex; align-items:center; justify-content:center; padding:0 8px; background:var(--clr-surface-2); border:1px solid var(--clr-border); border-radius:6px; box-sizing:border-box;">
+            <span style="color:var(--clr-text-2); font-size:12px; font-weight:var(--fw-strong); overflow:hidden; white-space:nowrap; width:100%; text-align:center;" title="${escapeHtml(displayType)}">${escapeHtml(displayType)}</span>
           </div>
         `;
         main.appendChild(metadataTable);
@@ -3277,17 +3277,17 @@ import { formatTestDisplay, isExam, validateDescriptionSentence, getVocabDefault
         metadataTable.setAttribute('translate', 'no');
         metadataTable.style.cssText = 'width:100% !important; max-width:440px !important; flex:1 1 0 !important; min-height:30px !important; max-height:40px !important; display:grid; grid-template-columns:1fr 1fr; grid-template-rows:1fr 1fr; gap:3px; align-items:center; box-sizing:border-box; margin:0 auto !important;';
         metadataTable.innerHTML = `
-          <div style="height:100%; min-height:100%; max-height:100%; display:flex; align-items:center; justify-content:center; padding:0 8px; background:rgba(15, 23, 42, 0.75); border:1px solid rgba(255, 255, 255, 0.08); border-radius:6px; box-sizing:border-box; backdrop-filter:blur(10px);">
-            <span style="color:#38bdf8; font-size:12px; font-weight:var(--fw-strong); overflow:hidden; white-space:nowrap; width:100%; text-align:center;" title="${escapeHtml(displayTheme)}">${escapeHtml(displayTheme)}</span>
+          <div style="height:100%; min-height:100%; max-height:100%; display:flex; align-items:center; justify-content:center; padding:0 8px; background:var(--clr-surface-2); border:1px solid var(--clr-border); border-radius:6px; box-sizing:border-box;">
+            <span style="color:var(--primary-tactical); font-size:12px; font-weight:var(--fw-strong); overflow:hidden; white-space:nowrap; width:100%; text-align:center;" title="${escapeHtml(displayTheme)}">${escapeHtml(displayTheme)}</span>
           </div>
-          <div style="height:100%; min-height:100%; max-height:100%; display:flex; align-items:center; justify-content:center; padding:0 8px; background:rgba(15, 23, 42, 0.75); border:1px solid rgba(255, 255, 255, 0.08); border-radius:6px; box-sizing:border-box; backdrop-filter:blur(10px);">
+          <div style="height:100%; min-height:100%; max-height:100%; display:flex; align-items:center; justify-content:center; padding:0 8px; background:var(--clr-surface-2); border:1px solid var(--clr-border); border-radius:6px; box-sizing:border-box;">
             <span style="color:var(--grade-a); font-size:12px; font-weight:var(--fw-strong); overflow:hidden; white-space:nowrap; width:100%; text-align:center;" title="${escapeHtml(displayCategory)}">${escapeHtml(displayCategory)}</span>
           </div>
-          <div style="height:100%; min-height:100%; max-height:100%; display:flex; align-items:center; justify-content:center; padding:0 8px; background:rgba(15, 23, 42, 0.75); border:1px solid rgba(255, 255, 255, 0.08); border-radius:6px; box-sizing:border-box; backdrop-filter:blur(10px);">
-            <span style="color:#f8fafc; font-size:12px; font-weight:var(--fw-strong); overflow:hidden; white-space:nowrap; width:100%; text-align:center;" title="${escapeHtml(displayTopic)}">${escapeHtml(displayTopic)}</span>
+          <div style="height:100%; min-height:100%; max-height:100%; display:flex; align-items:center; justify-content:center; padding:0 8px; background:var(--clr-surface-2); border:1px solid var(--clr-border); border-radius:6px; box-sizing:border-box;">
+            <span style="color:var(--clr-text-1); font-size:12px; font-weight:var(--fw-strong); overflow:hidden; white-space:nowrap; width:100%; text-align:center;" title="${escapeHtml(displayTopic)}">${escapeHtml(displayTopic)}</span>
           </div>
-          <div style="height:100%; min-height:100%; max-height:100%; display:flex; align-items:center; justify-content:center; padding:0 8px; background:rgba(15, 23, 42, 0.75); border:1px solid rgba(255, 255, 255, 0.08); border-radius:6px; box-sizing:border-box; backdrop-filter:blur(10px);">
-            <span style="color:#cbd5e1; font-size:12px; font-weight:var(--fw-strong); overflow:hidden; white-space:nowrap; width:100%; text-align:center;" title="${escapeHtml(displayType)}">${escapeHtml(displayType)}</span>
+          <div style="height:100%; min-height:100%; max-height:100%; display:flex; align-items:center; justify-content:center; padding:0 8px; background:var(--clr-surface-2); border:1px solid var(--clr-border); border-radius:6px; box-sizing:border-box;">
+            <span style="color:var(--clr-text-2); font-size:12px; font-weight:var(--fw-strong); overflow:hidden; white-space:nowrap; width:100%; text-align:center;" title="${escapeHtml(displayType)}">${escapeHtml(displayType)}</span>
           </div>
         `;
         if (answerType === 'monologue') {
@@ -3324,10 +3324,10 @@ import { formatTestDisplay, isExam, validateDescriptionSentence, getVocabDefault
               }
             </style>
             <thead>
-              <tr style="background:#0f172a !important; border-bottom:1px solid #334155; height:30px; min-height:30px; max-height:30px;">
-                <th style="width:34px; text-align:center; font-size:12px; font-weight:var(--fw-strong); color:#cccccc !important; letter-spacing:0.5px; padding:4px 2px; border-right:1px solid #334155;">NO</th>
-                <th style="text-align:left; font-size:12px; font-weight:var(--fw-strong); color:#cccccc !important; letter-spacing:0.5px; padding:4px 8px; border-right:1px solid #334155;">QUESTIONS</th>
-                <th style="width:54px; text-align:center; font-size:12px; font-weight:var(--fw-strong); color:#cccccc !important; letter-spacing:0.5px; padding:4px 4px;">STATUS</th>
+              <tr style="background:var(--clr-surface-3) !important; border-bottom:1px solid var(--clr-border-subtle); height:30px; min-height:30px; max-height:30px;">
+                <th style="width:34px; text-align:center; font-size:12px; font-weight:var(--fw-strong); color:var(--clr-text-1) !important; letter-spacing:0.5px; padding:4px 2px; border-right:1px solid var(--clr-border-subtle);">NO</th>
+                <th style="text-align:left; font-size:12px; font-weight:var(--fw-strong); color:var(--clr-text-1) !important; letter-spacing:0.5px; padding:4px 8px; border-right:1px solid var(--clr-border-subtle);">QUESTIONS</th>
+                <th style="width:54px; text-align:center; font-size:12px; font-weight:var(--fw-strong); color:var(--clr-text-1) !important; letter-spacing:0.5px; padding:4px 4px;">STATUS</th>
               </tr>
             </thead>
           `;
@@ -3345,36 +3345,36 @@ import { formatTestDisplay, isExam, validateDescriptionSentence, getVocabDefault
             tr.dataset.monoIdx = String(qIdx);
             tr.dataset.monoId = qItem.id;
 
-            let rowBg = '#cccccc';
-            let rowText = '#94a3b8';
-            let noColor = '#94a3b8';
+            let rowBg = 'var(--clr-surface-2)';
+            let rowText = 'var(--clr-text-3)';
+            let noColor = 'var(--clr-text-3)';
             let statusHtml = `<span style="display:inline-flex; align-items:center; justify-content:center;" title="Locked"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--grade-c)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg></span>`;
 
             if (hasAns && !isSelected) {
-              rowBg = 'rgba(56, 189, 248, 0.22)';
-              rowText = '#0f172a';
-              noColor = '#0f172a';
+              rowBg = 'rgba(var(--grade-a-rgb), 0.14)';
+              rowText = 'var(--clr-text-1)';
+              noColor = 'var(--clr-text-1)';
               const rawAnsStr = (answeredMap[qItem.id] || '').trim();
               const isPendingTx = Boolean(window._monologuePendingTranscriptions?.has(qItem.id));
               const isRawPlaceholder = /^\[Audio Recorded[^\]]*\]$/i.test(rawAnsStr);
               if (isPendingTx) {
-                statusHtml = `<span style="color:#0284c7; font-size:14px; font-weight:var(--fw-strong);" title="Transcribing audio...">⏳</span>`;
+                statusHtml = `<span style="color:var(--clr-accent, #0284c7); font-size:14px; font-weight:var(--fw-strong);" title="Transcribing audio...">⏳</span>`;
               } else if (isRawPlaceholder) {
                 statusHtml = `<span style="color:var(--grade-c); font-size:16px; font-weight:var(--fw-strong);" title="Audio pending transcription — tap to re-record">⚠</span>`;
               } else {
                 statusHtml = `<span style="color:var(--grade-a); font-size:16px; font-weight:var(--fw-strong);" title="Answered">✔</span>`;
               }
             } else if (isSelected) {
-              rowBg = '#cccccc';
-              rowText = '#0f172a';
-              noColor = '#0284c7';
+              rowBg = 'var(--clr-surface-1)';
+              rowText = 'var(--clr-text-1)';
+              noColor = 'var(--clr-accent, #0284c7)';
               statusHtml = `<span class="mono-rec-dot" title="Active / Recording"></span>`;
             }
 
-            tr.style.cssText = `background:${rowBg}; border-bottom:${isSelected ? '2px solid #06b6d4' : '1px solid #cbd5e1'}; ${isSelected ? 'outline:2px solid #06b6d4; outline-offset:-2px;' : ''} cursor:${isLocked ? 'not-allowed' : 'pointer'}; transition:background 0.15s ease;`;
+            tr.style.cssText = `background:${rowBg}; border-bottom:${isSelected ? '2px solid var(--clr-accent, #06b6d4)' : '1px solid var(--clr-border-subtle)'}; ${isSelected ? 'outline:2px solid var(--clr-accent, #06b6d4); outline-offset:-2px;' : ''} cursor:${isLocked ? 'not-allowed' : 'pointer'}; transition:background 0.15s ease;`;
             tr.innerHTML = `
-              <td style="text-align:center; font-size:12px; font-weight:var(--fw-strong); color:${noColor}; padding:5px 2px; vertical-align:middle; border-right:1px solid #cbd5e1;">${qIdx + 1}</td>
-              <td style="text-align:left; font-size:12px; font-weight:${isSelected ? 'var(--fw-strong)' : 'var(--fw-body)'}; color:${rowText}; line-height:1.25; padding:5px 8px; vertical-align:middle; white-space:normal; word-break:break-word; border-right:1px solid #cbd5e1;">${escapeHtml(qPrompt)}</td>
+              <td style="text-align:center; font-size:12px; font-weight:var(--fw-strong); color:${noColor}; padding:5px 2px; vertical-align:middle; border-right:1px solid var(--clr-border-subtle);">${qIdx + 1}</td>
+              <td style="text-align:left; font-size:12px; font-weight:${isSelected ? 'var(--fw-strong)' : 'var(--fw-body)'}; color:${rowText}; line-height:1.25; padding:5px 8px; vertical-align:middle; white-space:normal; word-break:break-word; border-right:1px solid var(--clr-border-subtle);">${escapeHtml(qPrompt)}</td>
               <td id="mono-row-status-${qItem.id}" style="text-align:center; padding:4px; vertical-align:middle;">${statusHtml}</td>
             `;
             tr.addEventListener('click', () => {
@@ -3429,9 +3429,9 @@ import { formatTestDisplay, isExam, validateDescriptionSentence, getVocabDefault
         questionBox.id = 'question-box-prompt';
         questionBox.className = 'w-full flex flex-col question-box-prompt notranslate';
         questionBox.setAttribute('translate', 'no');
-        questionBox.style.cssText = 'width:100% !important; max-width:440px !important; flex:3 1 0 !important; min-height:60px !important; display:flex; flex-direction:column; align-items:center; justify-content:flex-start; text-align:center; overflow-y:auto; overflow-x:hidden; -webkit-overflow-scrolling:touch; box-sizing:border-box; padding:10px; background:#cccccc !important; border:1.5px solid #e2e8f0 !important; border-radius:14px; box-shadow:0 4px 20px rgba(0, 0, 0, 0.12) !important; margin:0 auto !important;';
+        questionBox.style.cssText = 'width:100% !important; max-width:440px !important; flex:3 1 0 !important; min-height:60px !important; display:flex; flex-direction:column; align-items:center; justify-content:flex-start; text-align:center; overflow-y:auto; overflow-x:hidden; -webkit-overflow-scrolling:touch; box-sizing:border-box; padding:10px; background:var(--clr-surface-2) !important; border:1.5px solid var(--clr-border-subtle) !important; border-radius:14px; box-shadow:0 4px 20px rgba(0, 0, 0, 0.12) !important; margin:0 auto !important;';
         questionBox.innerHTML = `
-          <div class="speech-question-text notranslate" translate="no" style="font-size:20px; font-weight:var(--fw-strong); color:#000000 !important; text-align:center; line-height:1.25; font-family:'Inter',sans-serif; width:100%; word-break:break-word; margin:auto 0; display:flex; align-items:center; justify-content:center; text-shadow:none !important;">
+          <div class="speech-question-text notranslate" translate="no" style="font-size:20px; font-weight:var(--fw-strong); color:var(--clr-text-1) !important; text-align:center; line-height:1.25; font-family:'Inter',sans-serif; width:100%; word-break:break-word; margin:auto 0; display:flex; align-items:center; justify-content:center; text-shadow:none !important;">
             ${escapeHtml(questionText)}
           </div>
         `;
@@ -3453,7 +3453,7 @@ import { formatTestDisplay, isExam, validateDescriptionSentence, getVocabDefault
           answerArea = document.createElement('div');
           answerArea.id = 'speech-answer-container';
           answerArea.className = 'w-full flex flex-col justify-between';
-          answerArea.style.cssText = 'width:100% !important; max-width:440px !important; flex:3 1 0 !important; min-height:60px !important; padding:10px; overflow-y:auto; margin:0 auto !important; display:flex; flex-direction:column; align-items:center; justify-content:center; background:#cccccc !important; border:1.5px solid #e2e8f0 !important; border-radius:14px; box-shadow:0 4px 20px rgba(0, 0, 0, 0.12) !important; box-sizing:border-box; position:relative;';
+          answerArea.style.cssText = 'width:100% !important; max-width:440px !important; flex:3 1 0 !important; min-height:60px !important; padding:10px; overflow-y:auto; margin:0 auto !important; display:flex; flex-direction:column; align-items:center; justify-content:center; background:var(--clr-surface-2) !important; border:1.5px solid var(--clr-border-subtle) !important; border-radius:14px; box-shadow:0 4px 20px rgba(0, 0, 0, 0.12) !important; box-sizing:border-box; position:relative;';
           main.appendChild(answerArea);
 
           // 4. Speaking Mic Control Panel (Pure 60px Start/Stop bar, zero wasted wrapper padding)
@@ -3911,27 +3911,27 @@ import { formatTestDisplay, isExam, validateDescriptionSentence, getVocabDefault
         btn.setAttribute('role', 'radio');
         btn.setAttribute('aria-checked', isSelected ? 'true' : 'false');
         btn.setAttribute('tabindex', '0');
-        btn.style.cssText = `min-height:40px; height:auto; display:flex; align-items:center; gap:10px; padding:8px 10px; border-radius:10px; border:${isSelected ? '2px solid var(--primary-tactical, #38bdf8)' : '1px solid rgba(255,255,255,0.08)'}; background:${isSelected ? 'rgba(56, 189, 248, 0.22)' : 'rgba(255,255,255,0.04)'}; color:${isSelected ? '#cccccc' : '#e2e8f0'}; cursor:pointer; font-size:14px; font-weight:var(--fw-strong); box-sizing:border-box; transition:all 0.15s ease; box-shadow:${isSelected ? '0 0 0 1px rgba(56,189,248,0.25), 0 4px 12px rgba(0,0,0,0.35)' : '0 2px 6px rgba(0,0,0,0.2)'}; -webkit-tap-highlight-color:transparent; flex-shrink:0;`;
+        btn.style.cssText = `min-height:40px; height:auto; display:flex; align-items:center; gap:10px; padding:8px 10px; border-radius:10px; border:${isSelected ? '2px solid var(--primary-tactical, #38bdf8)' : '1px solid var(--clr-border)'}; background:${isSelected ? 'rgba(56, 189, 248, 0.16)' : 'var(--clr-surface-2)'}; color:var(--clr-text-1); cursor:pointer; font-size:14px; font-weight:var(--fw-strong); box-sizing:border-box; transition:all 0.15s ease; -webkit-tap-highlight-color:transparent; flex-shrink:0;`;
 
-        btn.innerHTML = `<div class="mc-letter" style="background:${isSelected ? 'var(--primary-tactical, #38bdf8)' : 'rgba(255,255,255,0.08)'}; color:${isSelected ? '#000000' : '#94a3b8'}; border-radius:8px; width:20px; height:20px; display:flex; align-items:center; justify-content:center; flex-shrink:0; font-size:12px; font-weight:var(--fw-strong);">${letters[i] || i+1}</div><div style="flex:1; white-space:normal; word-break:break-word; line-height:1.25; text-align:left;">${optText}</div>`;
+        btn.innerHTML = `<div class="mc-letter" style="background:${isSelected ? 'var(--primary-tactical, #38bdf8)' : 'var(--clr-surface)'}; color:${isSelected ? '#141414' : 'var(--clr-text-2)'}; border-radius:8px; width:20px; height:20px; display:flex; align-items:center; justify-content:center; flex-shrink:0; font-size:12px; font-weight:var(--fw-strong);">${letters[i] || i+1}</div><div style="flex:1; white-space:normal; word-break:break-word; line-height:1.25; text-align:left;">${optText}</div>`;
 
         btn.addEventListener('click', () => {
           area.querySelectorAll('.mc-option').forEach(o => {
             o.classList.remove('selected');
             o.setAttribute('aria-checked', 'false');
-            o.style.border = '1px solid rgba(255,255,255,0.08)';
-            o.style.background = 'rgba(255,255,255,0.04)';
-            o.style.boxShadow = '0 2px 6px rgba(0,0,0,0.2)';
-            o.style.color = '#e2e8f0';
+            o.style.border = '1px solid var(--clr-border)';
+            o.style.background = 'var(--clr-surface-2)';
+            o.style.boxShadow = 'none';
+            o.style.color = 'var(--clr-text-1)';
             const letterEl = o.querySelector('.mc-letter');
-            if (letterEl) { letterEl.style.background = 'rgba(255,255,255,0.08)'; letterEl.style.color = '#94a3b8'; }
+            if (letterEl) { letterEl.style.background = 'var(--clr-surface)'; letterEl.style.color = 'var(--clr-text-2)'; }
           });
           btn.classList.add('selected');
           btn.setAttribute('aria-checked', 'true');
           btn.style.border = '2px solid var(--primary-tactical, #38bdf8)';
-          btn.style.background = 'rgba(56, 189, 248, 0.22)';
-          btn.style.boxShadow = '0 0 0 1px rgba(56,189,248,0.25), 0 4px 12px rgba(0, 0, 0, 0.35)';
-          btn.style.color = '#cccccc';
+          btn.style.background = 'rgba(56, 189, 248, 0.16)';
+          btn.style.boxShadow = 'none';
+          btn.style.color = 'var(--clr-text-1)';
           const activeLetter = btn.querySelector('.mc-letter');
           if (activeLetter) { activeLetter.style.background = 'var(--primary-tactical, #38bdf8)'; activeLetter.style.color = '#000000'; }
 
@@ -4010,23 +4010,23 @@ import { formatTestDisplay, isExam, validateDescriptionSentence, getVocabDefault
         btn.className = `mc-option ${isSelected ? 'selected' : ''}`;
         btn.setAttribute('role', 'radio');
         btn.setAttribute('aria-checked', isSelected ? 'true' : 'false');
-        btn.style.cssText = `min-height:40px; height:clamp(40px, 5.5vh, 50px); display:flex; align-items:center; justify-content:center; padding:4px 10px; border-radius:10px; border:${isSelected ? '2px solid var(--primary-tactical, #38bdf8)' : '1px solid rgba(255,255,255,0.08)'}; background:${isSelected ? 'rgba(56, 189, 248, 0.22)' : 'rgba(255,255,255,0.04)'}; color:${isSelected ? '#cccccc' : '#e2e8f0'}; font-weight:var(--fw-strong); font-size:14px; cursor:pointer; text-align:center; box-sizing:border-box; transition:all 0.15s ease; box-shadow:${isSelected ? '0 0 0 1px rgba(56,189,248,0.25), 0 4px 12px rgba(0,0,0,0.35)' : '0 2px 6px rgba(0,0,0,0.2)'}; flex-shrink:0;`;
+        btn.style.cssText = `min-height:40px; height:clamp(40px, 5.5vh, 50px); display:flex; align-items:center; justify-content:center; padding:4px 10px; border-radius:10px; border:${isSelected ? '2px solid var(--primary-tactical, #38bdf8)' : '1px solid var(--clr-border)'}; background:${isSelected ? 'rgba(56, 189, 248, 0.16)' : 'var(--clr-surface-2)'}; color:var(--clr-text-1); font-weight:var(--fw-strong); font-size:14px; cursor:pointer; text-align:center; box-sizing:border-box; transition:all 0.15s ease; flex-shrink:0;`;
         btn.innerHTML = `<div style="flex:1; white-space:normal; word-break:break-word; line-height:1.25;">${optText}</div>`;
         btn.addEventListener('click', () => {
           area.querySelectorAll('.mc-option').forEach(o => {
             o.classList.remove('selected');
             o.setAttribute('aria-checked', 'false');
-            o.style.border = '1px solid rgba(255,255,255,0.08)';
-            o.style.background = 'rgba(255,255,255,0.04)';
-            o.style.boxShadow = '0 2px 6px rgba(0,0,0,0.2)';
-            o.style.color = '#e2e8f0';
+            o.style.border = '1px solid var(--clr-border)';
+            o.style.background = 'var(--clr-surface-2)';
+            o.style.boxShadow = 'none';
+            o.style.color = 'var(--clr-text-1)';
           });
           btn.classList.add('selected');
           btn.setAttribute('aria-checked', 'true');
           btn.style.border = '2px solid var(--primary-tactical, #38bdf8)';
-          btn.style.background = 'rgba(56, 189, 248, 0.22)';
-          btn.style.boxShadow = '0 0 0 1px rgba(56,189,248,0.25), 0 4px 12px rgba(0, 0, 0, 0.35)';
-          btn.style.color = '#cccccc';
+          btn.style.background = 'rgba(56, 189, 248, 0.16)';
+          btn.style.boxShadow = 'none';
+          btn.style.color = 'var(--clr-text-1)';
           answeredMap[row.id] = optText;
           updateActiveChipOnly(row.id, optText);
           scheduleDebouncedAutoSave(row.id, optText, 400);
@@ -4080,7 +4080,7 @@ import { formatTestDisplay, isExam, validateDescriptionSentence, getVocabDefault
       if (targetPhraseWords >= 2) {
         wordCounter = document.createElement('div');
         wordCounter.className = 'phrase-word-counter';
-        wordCounter.style.cssText = 'font-size:12px; font-weight:var(--fw-strong); color:#475569; margin-top:2px; display:inline-flex; align-items:center; gap:5px; padding:2px 8px; border-radius:6px; background:#f1f5f9; border:1px solid #cbd5e1;';
+        wordCounter.style.cssText = 'font-size:12px; font-weight:var(--fw-strong); color:var(--clr-text-2); margin-top:2px; display:inline-flex; align-items:center; gap:5px; padding:2px 8px; border-radius:6px; background:var(--clr-surface-2); border:1px solid var(--clr-border-subtle);';
         updateWordCount = (val) => {
           const words = (val || '').trim().split(/\s+/).filter(Boolean).length;
           const isDone = words >= targetPhraseWords;
@@ -4100,10 +4100,10 @@ import { formatTestDisplay, isExam, validateDescriptionSentence, getVocabDefault
         hintBtn.className = 'task-hint-btn';
         hintBtn.innerHTML = 'Hint';
         hintBtn.title = 'Get first-letter clue (Task practice only)';
-        hintBtn.style.cssText = 'font-size:12px; font-weight:var(--fw-strong); color:#854d0e; background:var(--grade-c, #ffff00); border:1px solid #ca8a04; border-radius:6px; padding:2px 10px; cursor:pointer; margin-top:4px; transition:all 0.2s;';
+        hintBtn.style.cssText = 'font-size:12px; font-weight:var(--fw-strong); color:var(--grade-c); background:rgba(var(--grade-c-rgb), 0.14); border:1px solid rgba(var(--grade-c-rgb), 0.45); border-radius:6px; padding:2px 10px; cursor:pointer; margin-top:4px; transition:all 0.2s;';
 
         const hintDisplay = document.createElement('div');
-        hintDisplay.style.cssText = 'font-size:12px; font-weight:var(--fw-strong); letter-spacing:0.18em; color:#854d0e; margin-top:3px; display:none;';
+        hintDisplay.style.cssText = 'font-size:12px; font-weight:var(--fw-strong); letter-spacing:0.18em; color:var(--grade-c); margin-top:3px; display:none;';
         const mask = primaryTarget.split(' ').map(w => {
           if (w.length <= 2) return w;
           return w[0].toUpperCase() + ' ' + '_ '.repeat(w.length - 1).trim();
@@ -4424,7 +4424,7 @@ import { formatTestDisplay, isExam, validateDescriptionSentence, getVocabDefault
       transcriptInput.id = `desc-transcript-${row.id}`;
       transcriptInput.placeholder = `Your answer will appear here... (e.g. ${placeholderExample})`;
       transcriptInput.value = savedAnswer || '';
-      transcriptInput.style.cssText = 'width:100%; flex:1; min-height:40px; border:none; outline:none; background:transparent; color:#cccccc !important; font-size:14px; font-weight:var(--fw-strong); text-align:center; font-family:"Inter",sans-serif; resize:none; padding:4px 6px; box-sizing:border-box; line-height:1.35; margin:2px 0;';
+      transcriptInput.style.cssText = 'width:100%; flex:1; min-height:40px; border:none; outline:none; background:transparent; color:var(--clr-text-1) !important; font-size:14px; font-weight:var(--fw-strong); text-align:center; font-family:"Inter",sans-serif; resize:none; padding:4px 6px; box-sizing:border-box; line-height:1.35; margin:2px 0;';
       card2.appendChild(transcriptInput);
 
       // Bottom Live Validator Strip
@@ -4442,10 +4442,10 @@ import { formatTestDisplay, isExam, validateDescriptionSentence, getVocabDefault
         if (valRes.valid) {
           card2.style.borderColor = 'var(--grade-a)';
           card2.style.boxShadow = '0 2px 8px rgba(0, 0, 0, 0.35)';
-          validatorCard.style.background = 'rgba(0, 192, 0, 0.15)';
+          validatorCard.style.background = 'rgba(var(--grade-a-rgb), 0.15)';
           validatorCard.style.border = '1px solid var(--grade-a)';
-          validatorCard.style.color = '#f8fafc';
-          validatorCard.innerHTML = `<span style="font-weight:var(--fw-strong); color:var(--grade-a);">${getSvgIcon('check-circle', 13)} Perfect:</span> ${valRes.adjectives.map(a => `<span style="color:var(--grade-b);font-weight:var(--fw-strong);">${a.word}</span> <span style="color:#94a3b8;">(${a.category})</span>`).join(' → ')}`;
+          validatorCard.style.color = 'var(--clr-text-1)';
+          validatorCard.innerHTML = `<span style="font-weight:var(--fw-strong); color:var(--grade-a);">${getSvgIcon('check-circle', 13)} Perfect:</span> ${valRes.adjectives.map(a => `<span style="color:var(--grade-b);font-weight:var(--fw-strong);">${a.word}</span> <span style="color:var(--clr-text-3);">(${a.category})</span>`).join(' → ')}`;
           if (!hasTriggeredSuccess && !isInitial) {
             hasTriggeredSuccess = true;
             playSuccessChime();
@@ -4664,7 +4664,7 @@ import { formatTestDisplay, isExam, validateDescriptionSentence, getVocabDefault
       if (speechTargetPhraseWords >= 2) {
         speechWordCounter = document.createElement('div');
         speechWordCounter.className = 'phrase-word-counter';
-        speechWordCounter.style.cssText = 'font-size:12px; font-weight:var(--fw-strong); color:#475569; display:inline-flex; align-items:center; gap:5px; padding:2px 8px; border-radius:6px; background:#f1f5f9; border:1px solid #cbd5e1;';
+        speechWordCounter.style.cssText = 'font-size:12px; font-weight:var(--fw-strong); color:var(--clr-text-2); display:inline-flex; align-items:center; gap:5px; padding:2px 8px; border-radius:6px; background:var(--clr-surface-2); border:1px solid var(--clr-border-subtle);';
         updateSpeechWordCount = (val) => {
           const words = (val || '').trim().split(/\s+/).filter(Boolean).length;
           const isDone = words >= speechTargetPhraseWords;
@@ -4699,10 +4699,10 @@ import { formatTestDisplay, isExam, validateDescriptionSentence, getVocabDefault
           hintBtn.className = 'task-hint-btn';
           hintBtn.innerHTML = 'Hint';
           hintBtn.title = 'Get first-letter clue (Task practice only)';
-          hintBtn.style.cssText = 'font-size:12px; font-weight:var(--fw-strong); color:#854d0e; background:var(--grade-c, #ffff00); border:1px solid #ca8a04; border-radius:6px; padding:2px 10px; cursor:pointer; transition:all 0.2s;';
+          hintBtn.style.cssText = 'font-size:12px; font-weight:var(--fw-strong); color:var(--grade-c); background:rgba(var(--grade-c-rgb), 0.14); border:1px solid rgba(var(--grade-c-rgb), 0.45); border-radius:6px; padding:2px 10px; cursor:pointer; transition:all 0.2s;';
 
           const hintDisplay = document.createElement('div');
-          hintDisplay.style.cssText = 'font-size:12px; font-weight:var(--fw-strong); letter-spacing:0.18em; color:#854d0e;';
+          hintDisplay.style.cssText = 'font-size:12px; font-weight:var(--fw-strong); letter-spacing:0.18em; color:var(--grade-c);';
           hintDisplay.style.display = 'none';
           const mask = primaryTarget.split(' ').map(w => {
             if (w.length <= 2) return w;
@@ -4931,7 +4931,7 @@ import { formatTestDisplay, isExam, validateDescriptionSentence, getVocabDefault
               <span></span><span></span><span></span><span></span><span></span>
               <span></span><span></span><span></span>
             </div>
-            <div style="font-size:14px; font-weight:var(--fw-strong); color:#0f172a;">● Recording your story...</div>
+            <div style="font-size:14px; font-weight:var(--fw-strong); color:var(--clr-text-1);">● Recording your story...</div>
             <div id="mono-live-words-${row.id}" style="font-size:14px; font-weight:var(--fw-strong); color:#0284c7; background:#e0f2fe; border:1px solid #bae6fd; height:30px; display:inline-flex; align-items:center; padding:0 10px; border-radius:999px;">${wordCountVal} / ${minWords}+ words</div>
           </div>
         `;
@@ -4948,7 +4948,7 @@ import { formatTestDisplay, isExam, validateDescriptionSentence, getVocabDefault
 
       const wordCounter = document.createElement('div');
       wordCounter.className = 'phrase-word-counter';
-      wordCounter.style.cssText = 'font-size:12px; font-weight:var(--fw-strong); color:#475569; display:inline-flex; align-items:center; gap:5px; padding:2px 8px; border-radius:6px; background:#f1f5f9; border:1px solid #cbd5e1;';
+      wordCounter.style.cssText = 'font-size:12px; font-weight:var(--fw-strong); color:var(--clr-text-2); display:inline-flex; align-items:center; gap:5px; padding:2px 8px; border-radius:6px; background:var(--clr-surface-2); border:1px solid var(--clr-border-subtle);';
       const updateWordCounter = (val) => {
         const words = (val || '').trim().split(/\s+/).filter(Boolean).length;
         const isDone = words >= minWords;

@@ -100,7 +100,7 @@ const dashContent = fs.readFileSync('js/dashboard.js', 'utf8');
 // Ensure dashboard.js maintains its presentation logic for Mr./Miss
 assert(dashContent.includes("initFormattedName = `Mr. ${initFormattedName}`") && dashContent.includes("initFormattedName = `Miss ${initFormattedName}`"),
   'dashboard.js welcome greeting must support Mr./Miss');
-assert(dashContent.includes("formattedName = `Mr. ${cleanFullName}`") && dashContent.includes("formattedName = `Miss ${cleanFullName}`"),
+assert((dashContent.includes("formattedName = `Mr. ${cleanFullName}`") || dashContent.includes("formattedName = `Mr. ${normalizedFullName}`")) && (dashContent.includes("formattedName = `Miss ${cleanFullName}`") || dashContent.includes("formattedName = `Miss ${normalizedFullName}`")),
   'dashboard.js applyStudentGenderUI must support Mr./Miss');
 console.log('  ✅ [PASS] js/dashboard.js & js/result.js present Mr./Miss (and King/Queen)');
 
@@ -111,9 +111,9 @@ console.log('\n▶ Pillar 5: Auditing SSOT Governance codification...');
 
 // 5.1 AGENTS.md
 const agentsContent = fs.readFileSync('AGENTS.md', 'utf8');
-assert(agentsContent.includes('## 2.23 Standard Student Name (`studentName`) & Dashboard/Result Title (`Mr.` / `Miss`)'),
+assert(agentsContent.includes('## 2.23 Standard Student Name (`studentName`) & Identity Presentation Titles (`Mr.` / `Miss`)') || agentsContent.includes('## 2.23 Standard Student Name (`studentName`) & Dashboard/Result Title (`Mr.` / `Miss`)'),
   'AGENTS.md must define Rule 2.23');
-assert(agentsContent.includes('DO NOT prepend "Mr." or "Miss" titles to student names outside the Student Dashboard and Result Page'),
+assert(agentsContent.includes('DO NOT prepend "Mr." or "Miss" titles to student names outside the approved identity presentation screens') || agentsContent.includes('DO NOT prepend "Mr." or "Miss" titles to student names outside the Student Dashboard and Result Page'),
   'AGENTS.md Section 5.2 must contain prohibition');
 console.log('  ✅ [PASS] AGENTS.md §2.23 & §5.2 authoritatively codified');
 
@@ -131,7 +131,7 @@ console.log('  ✅ [PASS] docs/DECISIONS.md DECISION-053 authoritatively ratifie
 
 // 5.4 .antigravityrules
 const rulesContent = fs.readFileSync('.antigravityrules', 'utf8');
-assert(rulesContent.includes('STUDENT NAME & DASHBOARD/RESULT TITLE'),
+assert(rulesContent.includes('STUDENT NAME & DASHBOARD/RESULT TITLE') || rulesContent.includes('STUDENT NAME & IDENTITY PRESENTATION TITLE'),
   '.antigravityrules must index Rule 2.23');
 console.log('  ✅ [PASS] .antigravityrules master index synchronized');
 

@@ -811,8 +811,8 @@
   font-weight: var(--fw-title);
   letter-spacing: 0.04em;
   color: var(--grade-a);
-  background: rgba(0, 192, 0, 0.12);
-  border: 1px solid rgba(0, 192, 0, 0.28);
+  background: rgba(var(--grade-a-rgb), 0.12);
+  border: 1px solid rgba(var(--grade-a-rgb), 0.28);
   padding: 2px 8px;
   border-radius: 9999px;
   display: inline-flex;
@@ -1458,10 +1458,10 @@
   font-size: 12px;
   font-weight: var(--fw-strong);
   color: var(--grade-a);
-  background: rgba(0, 192, 0, 0.1);
+  background: rgba(var(--grade-a-rgb), 0.1);
   padding: 1px 6px;
   border-radius: 4px;
-  border: 1px solid rgba(0, 192, 0, 0.25);
+  border: 1px solid rgba(var(--grade-a-rgb), 0.25);
 }
 
 .profile-avatar-camera.locked {
@@ -3244,9 +3244,9 @@ body.dashboard-page .class-deck-box.active .class-deck-progress {
   align-items: center !important;
   justify-content: flex-start !important;
   text-align: left !important;
-  border-bottom: 1.5px solid rgba(255, 255, 255, 0.16) !important;
+  border-bottom: 1.5px solid var(--clr-border-subtle) !important;
   border-left: 4px solid var(--tier-color, var(--grade-a)) !important;
-  background: linear-gradient(90deg, rgba(var(--tier-rgb, var(--grade-a-rgb)), 0.24) 0%, rgba(var(--tier-rgb, var(--grade-a-rgb)), 0.08) 55%, rgba(15, 23, 42, 0.95) 100%) !important;
+  background: linear-gradient(90deg, rgba(var(--tier-rgb, var(--grade-a-rgb)), 0.22) 0%, rgba(var(--tier-rgb, var(--grade-a-rgb)), 0.08) 55%, var(--clr-surface-3) 100%) !important;
   width: 100% !important;
 }
 
@@ -3587,9 +3587,9 @@ body.dashboard-page .class-deck-box.active .class-deck-progress {
   align-items: center !important;
   justify-content: flex-start !important;
   text-align: left !important;
-  border-bottom: 1.5px solid rgba(255, 255, 255, 0.16) !important;
-  border-left: 4px solid #38bdf8 !important;
-  background: linear-gradient(90deg, rgba(56, 189, 248, 0.38) 0%, rgba(56, 189, 248, 0.12) 55%, rgba(15, 23, 42, 0.95) 100%) !important;
+  border-bottom: 1.5px solid var(--clr-border-subtle) !important;
+  border-left: 4px solid var(--clr-accent, #38bdf8) !important;
+  background: linear-gradient(90deg, rgba(var(--grade-a-rgb), 0.22) 0%, rgba(var(--grade-a-rgb), 0.08) 55%, var(--clr-surface-3) 100%) !important;
   width: 100% !important;
 }
 
@@ -3599,7 +3599,7 @@ body.dashboard-page .class-deck-box.active .class-deck-progress {
   font-weight: var(--fw-title) !important;
   letter-spacing: 0.04em !important;
   text-transform: uppercase !important;
-  color: #cccccc !important;
+  color: var(--clr-text-1) !important;
   margin: 0 !important;
   line-height: 1.2 !important;
   text-align: left !important;
@@ -3918,8 +3918,8 @@ body.dashboard-page .class-deck-box.active .class-deck-progress {
   line-height: 40px !important;
   padding: 0 10px !important;
   border-radius: 8px !important;
-  background: #1E293B !important;
-  border: 1px solid rgba(0, 192, 0, 0.4) !important;
+  background: var(--clr-surface-2, #1E293B) !important;
+  border: 1px solid rgba(var(--grade-a-rgb), 0.4) !important;
   color: var(--grade-a, #00c000) !important;
   font-family: var(--fm-font-display, 'Inter', sans-serif) !important;
   font-size: 14px !important;
@@ -3935,9 +3935,9 @@ body.dashboard-page .class-deck-box.active .class-deck-progress {
 }
 
 .custom-confirm-btn-cancel:hover {
-  background: rgba(0, 192, 0, 0.2) !important;
+  background: rgba(var(--grade-a-rgb), 0.2) !important;
   border: 1.5px solid var(--grade-a) !important;
-  color: #cccccc !important;
+  color: var(--clr-text-1, #eeeeee) !important;
   box-shadow: 192, 0, 0.55), 0 4px 12px rgba(0, 0, 0, 0.4) !important;
 }
 
@@ -4059,7 +4059,7 @@ body.dashboard-page .leaderboard-row.my-row {
 }
 
 body.dashboard-page .leaderboard-row.rank-1-row {
-  background: radial-gradient(ellipse 90% 60% at 20% 50%, rgba(var(--grade-c-rgb), 0.12), transparent 75%), rgba(15, 23, 42, 0.9) !important;
+  background: radial-gradient(ellipse 90% 60% at 20% 50%, rgba(var(--grade-c-rgb), 0.12), transparent 75%), var(--clr-surface-1) !important;
   border-left: 3px solid var(--grade-c) !important;
 }
 
@@ -5143,14 +5143,14 @@ select option.select-divider {
 
 /* Green Checkmark (Verified) — Rule 2.10 Grade A (--grade-a) */
 .verification-status-badge.status-success {
-  background: rgba(0, 192, 0, 0.14);
+  background: rgba(var(--grade-a-rgb), 0.14);
   color: var(--grade-a, #00c000);
   border: 1.5px solid var(--grade-a, #00c000);
 }
 
 .verification-card.card-success {
-  border-color: rgba(0, 192, 0, 0.4);
-  background: rgba(0, 192, 0, 0.04);
+  border-color: rgba(var(--grade-a-rgb), 0.4);
+  background: rgba(var(--grade-a-rgb), 0.04);
 }
 
 /* ==========================================================================
@@ -6411,7 +6411,7 @@ body.dashboard-page .next-test-card.is-locked {
   border-color: rgba(255, 0, 0, 0.4) !important;
 }
 body.dashboard-page .next-test-card.is-unlocked {
-  border-color: rgba(0, 192, 0, 0.45) !important;
+  border-color: rgba(var(--grade-a-rgb), 0.45) !important;
 }
 body.dashboard-page .next-test-card.is-remedial {
   border-color: rgba(255, 255, 0, 0.45) !important;
@@ -7021,16 +7021,16 @@ html[data-theme="light"] body.dashboard-page {
   --grade-chip-neutral-txt: #475569;
 }
 
-/* Light Mode Badge Chips (Institution-Aware SSOT + Cutout #cccccc text) */
+/* Light Mode Badge Chips (Institution-Aware SSOT + #eeeeee cutout text) */
 html[data-theme="light"] body.dashboard-page .leaderboard-grade-chip[data-grade="★"],
 html[data-theme="light"] body.dashboard-page .leaderboard-grade-chip[data-grade="S"],
-html[data-theme="light"] body.dashboard-page .leaderboard-grade-chip[data-grade="A"] { background: var(--grade-a, #2e6f24) !important; color: #cccccc !important; }
-html[data-theme="light"] body.dashboard-page .leaderboard-grade-chip[data-grade="B"] { background: var(--grade-b, #65a30d) !important; color: #cccccc !important; }
+html[data-theme="light"] body.dashboard-page .leaderboard-grade-chip[data-grade="A"] { background: var(--grade-a, #2e6f24) !important; color: #eeeeee !important; }
+html[data-theme="light"] body.dashboard-page .leaderboard-grade-chip[data-grade="B"] { background: var(--grade-b, #65a30d) !important; color: #eeeeee !important; }
 html[data-theme="light"] body.dashboard-page .leaderboard-grade-chip[data-grade="C"],
 html[data-theme="light"] body.dashboard-page .leaderboard-grade-chip[data-grade="R"] { background: var(--grade-c, #b58900) !important; color: #eeeeee !important; }
-html[data-theme="light"] body.dashboard-page .leaderboard-grade-chip[data-grade="D"] { background: var(--grade-d, #ea580c) !important; color: #cccccc !important; }
+html[data-theme="light"] body.dashboard-page .leaderboard-grade-chip[data-grade="D"] { background: var(--grade-d, #ea580c) !important; color: #eeeeee !important; }
 html[data-theme="light"] body.dashboard-page .leaderboard-grade-chip[data-grade="E"],
-html[data-theme="light"] body.dashboard-page .leaderboard-grade-chip[data-grade="F"] { background: var(--grade-e, #b91c2e) !important; color: #cccccc !important; }
+html[data-theme="light"] body.dashboard-page .leaderboard-grade-chip[data-grade="F"] { background: var(--grade-e, #b91c2e) !important; color: #eeeeee !important; }
 
 /* Light Mode Weight Hierarchy: Colored A-E Text = Bold (700) | Grade & Predicate = Extra Bold (800) */
 html[data-theme="light"] body.dashboard-page .standings-pts,
@@ -7506,29 +7506,29 @@ html[data-institution="CEC"][data-theme="light"] body.dashboard-page .modal-box 
 }
 
 html[data-theme="light"] body.dashboard-page .custom-confirm-box .custom-confirm-title {
-  color: #0f172a !important;
+  color: var(--clr-text-1) !important;
 }
 html[data-theme="light"] body.dashboard-page .custom-confirm-box .custom-confirm-desc {
-  color: #475569 !important;
+  color: var(--clr-text-2) !important;
 }
 html[data-theme="light"] body.dashboard-page .custom-confirm-box .custom-confirm-icon-wrap {
-  background: #f1f5f9 !important;
-  border-color: #cbd5e1 !important;
-  color: #0f172a !important;
+  background: var(--clr-surface-2) !important;
+  border-color: var(--clr-border-subtle) !important;
+  color: var(--clr-text-1) !important;
   box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08) !important;
 }
 html[data-theme="light"] body.dashboard-page .custom-confirm-box .custom-confirm-footer {
-  background: #f8fafc !important;
-  border-top: 1.5px solid #e2e8f0 !important;
+  background: var(--clr-surface-2) !important;
+  border-top: 1px solid var(--clr-border-subtle) !important;
 }
 html[data-theme="light"] body.dashboard-page .custom-confirm-box .custom-confirm-btn-cancel {
-  background: #cccccc !important;
-  color: #0f172a !important;
-  border-color: #cbd5e1 !important;
+  background: var(--clr-surface-1) !important;
+  color: var(--clr-text-1) !important;
+  border-color: var(--clr-border-subtle) !important;
 }
 
 html[data-theme="light"] body.dashboard-page .perf-pillar-divider {
-  background: #cbd5e1 !important;
+  background: var(--clr-border-subtle) !important;
 }
 
 html[data-theme="light"] body.dashboard-page .hero-bio-lbl,
@@ -8481,8 +8481,8 @@ html[data-institution="CEC"][data-theme="light"] body.dashboard-page .classes-se
 }
 
 html[data-institution="CEC"][data-theme="light"] body.dashboard-page .standings-row.my-row {
-  background: rgba(0, 0, 0, 0.06) !important;
-  border-left: 3px solid #000000 !important;
+  background: rgba(20, 20, 20, 0.06) !important;
+  border-left: 3px solid #141414 !important;
 }
 
 /* Bulletproof CSS Tier Token Binding for CEC (Prevents Any Stale Green --tier-rgb on Scrollbar/Borders/Chips) */
@@ -8598,7 +8598,10 @@ body.dashboard-page .dock-tab-header.dock-tab-header--bottom {
   margin-top: auto !important;
 }
 html[data-theme="light"] body.dashboard-page .dock-tab-header.dock-tab-header--bottom {
-  border-top: 1px solid #e2e8f0 !important;
+  border-top: 1px solid #c6cad4 !important;
+}
+html[data-institution="CEC"][data-theme="light"] body.dashboard-page .dock-tab-header.dock-tab-header--bottom {
+  border-top: 1px solid #c8c8c8 !important;
 }
 body.dashboard-page .dock-tab-header.dock-tab-header--bottom .dock-tab-btn {
   border-bottom: none !important;
@@ -8606,7 +8609,13 @@ body.dashboard-page .dock-tab-header.dock-tab-header--bottom .dock-tab-btn {
 }
 body.dashboard-page .dock-tab-header.dock-tab-header--bottom .dock-tab-btn.active {
   border-bottom: none !important;
-  border-top: 2px solid var(--tier-color, #38bdf8) !important;
+  border-top: 2px solid #eeeeee !important;
+}
+html[data-institution="TOP"][data-theme="light"] body.dashboard-page .dock-tab-header.dock-tab-header--bottom .dock-tab-btn.active {
+  border-top: 2px solid #131c31 !important;
+}
+html[data-institution="CEC"][data-theme="light"] body.dashboard-page .dock-tab-header.dock-tab-header--bottom .dock-tab-btn.active {
+  border-top: 2px solid #141414 !important;
 }
 
 /* Hide Table Column Headers in Lobby (RANK & TESTS) */
@@ -9040,18 +9049,17 @@ html[data-institution="CEC"][data-theme="dark"] body.dashboard-page .completed-t
 html[data-institution="CEC"][data-theme="dark"] body.dashboard-page .student-attend-card,
 html[data-institution="CEC"][data-theme="dark"] body.dashboard-page .fines-ledger-card,
 html[data-institution="CEC"][data-theme="dark"] body.dashboard-page .english-zone-card,
-html[data-institution="CEC"][data-theme="dark"] body.dashboard-page .fines-history-card,
-html[data-institution="CEC"][data-theme="dark"] body.dashboard-page #student-final-exam-card {
+html[data-institution="CEC"][data-theme="dark"] body.dashboard-page .fines-history-card {
   background: #222222 !important;
   background-color: #222222 !important;
-  border: 1px solid rgba(255, 255, 255, 0.10) !important;
+  border: none !important;
 }
 
 html[data-institution="CEC"][data-theme="dark"] body.dashboard-page .fines-kpi-card,
 html[data-institution="CEC"][data-theme="dark"] body.dashboard-page .fines-kpi-pill {
   background: #1b1b1b !important;
   background-color: #1b1b1b !important;
-  border: 1px solid rgba(255, 255, 255, 0.10) !important;
+  border: none !important;
 }
 
 html[data-institution="TOP"][data-theme="dark"] body.dashboard-page .dock-tab-pane,
@@ -9062,12 +9070,10 @@ html[data-institution="TOP"][data-theme="dark"] body.dashboard-page #dock-pane-f
   background-color: #0f172a !important;
 }
 
-html[data-institution="TOP"][data-theme="dark"] body.dashboard-page .student-attend-card,
-html[data-institution="TOP"][data-theme="dark"] body.dashboard-page #student-final-exam-card,
-html[data-institution="TOP"][data-theme="dark"] body.dashboard-page #student-certificate-score-card {
+html[data-institution="TOP"][data-theme="dark"] body.dashboard-page .student-attend-card {
   background: #1b2845 !important;
   background-color: #1b2845 !important;
-  border: 1px solid rgba(255, 255, 255, 0.10) !important;
+  border: none !important;
 }
 
 /* ============================================================
@@ -9079,15 +9085,12 @@ body.dashboard-page .dock-main-bar {
   max-height: 40px !important;
   margin: 0 !important;
   border: none !important;
-  border-top: none !important;
-  border-bottom: none !important;
   border-radius: 10px !important;
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.28) !important;
   flex-shrink: 0 !important;
 }
 html[data-theme="light"] body.dashboard-page .dock-main-bar {
-  background: #ffffff !important;
-  border-top: none !important;
+  background: var(--clr-surface-1, #eeeeee) !important;
   box-shadow: 0 2px 8px rgba(15, 23, 42, 0.07) !important;
 }
 html[data-institution="CEC"][data-theme="dark"] body.dashboard-page .dock-main-bar {
@@ -9106,91 +9109,6 @@ body.dashboard-page .main-dock-pane {
 }
 body.dashboard-page .main-dock-pane.hidden {
   display: none !important;
-}
-
-/* Block 1A: Classes List View */
-body.dashboard-page .classes-lobby-list-view {
-  flex: 1 1 0% !important;
-  min-height: 0 !important;
-  overflow-y: auto !important;
-  padding: 10px !important;
-}
-body.dashboard-page .classes-lobby-list-container {
-  display: flex !important;
-  flex-direction: column !important;
-  gap: 10px !important;
-}
-body.dashboard-page .lobby-class-card {
-  width: 100% !important;
-  min-height: 50px !important;
-  padding: 10px !important;
-  border-radius: 10px !important;
-  border: 1px solid rgba(255, 255, 255, 0.08) !important;
-  background: rgba(255, 255, 255, 0.04) !important;
-  color: #f8fafc !important;
-  display: flex !important;
-  align-items: center !important;
-  justify-content: space-between !important;
-  gap: 10px !important;
-  cursor: pointer !important;
-  text-align: left !important;
-  font-family: var(--font-sans, 'Inter', sans-serif) !important;
-}
-body.dashboard-page .lobby-class-card.selected {
-  border-color: var(--tier-color, #38bdf8) !important;
-  background: rgba(var(--tier-rgb, 56, 189, 248), 0.12) !important;
-}
-html[data-theme="light"] body.dashboard-page .lobby-class-card {
-  background: #f8fafc !important;
-  border: 1px solid #e2e8f0 !important;
-  color: #0f172a !important;
-}
-html[data-theme="light"] body.dashboard-page .lobby-class-card.selected {
-  background: rgba(var(--tier-rgb, 56, 189, 248), 0.10) !important;
-  border-color: var(--tier-color, #0284c7) !important;
-}
-body.dashboard-page .lobby-class-card-left {
-  display: flex !important;
-  align-items: center !important;
-  gap: 10px !important;
-  min-width: 0 !important;
-  flex: 1 !important;
-}
-body.dashboard-page .lobby-class-icon-wrap {
-  width: 30px !important;
-  height: 30px !important;
-  border-radius: 8px !important;
-  display: flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  background: rgba(255, 255, 255, 0.06) !important;
-  flex-shrink: 0 !important;
-}
-html[data-theme="light"] body.dashboard-page .lobby-class-icon-wrap {
-  background: #e2e8f0 !important;
-}
-body.dashboard-page .lobby-class-name {
-  font-size: 14px !important;
-  font-weight: var(--fw-strong) !important;
-  line-height: 1.25 !important;
-}
-body.dashboard-page .lobby-class-card-right {
-  display: flex !important;
-  align-items: center !important;
-  gap: 10px !important;
-  flex-shrink: 0 !important;
-}
-body.dashboard-page .lobby-class-predicate {
-  font-size: 12px !important;
-  font-weight: var(--fw-title) !important;
-  letter-spacing: 0.04em !important;
-}
-body.dashboard-page .lobby-class-pct {
-  font-size: 14px !important;
-  font-weight: var(--fw-title) !important;
-  font-variant-numeric: tabular-nums !important;
-  min-width: 34px !important;
-  text-align: right !important;
 }
 
 /* Block 1B: Class Detail View & 40px Sub-Tab Bar */
@@ -9218,17 +9136,24 @@ html[data-institution="CEC"][data-theme="dark"] body.dashboard-page .class-subta
   background: #141414 !important;
 }
 html[data-theme="light"] body.dashboard-page .class-subtab-bar {
-  background: #f1f5f9 !important;
-  border-bottom: 1px solid #e2e8f0 !important;
+  background: #e1e3e8 !important;
+  border-bottom: 1px solid #c6cad4 !important;
+}
+html[data-institution="CEC"][data-theme="light"] body.dashboard-page .class-subtab-bar {
+  background: #e2e2e2 !important;
+  border-bottom: 1px solid #c8c8c8 !important;
 }
 body.dashboard-page .class-subtab-bar--bottom {
   border-bottom: none !important;
-  border-top: 1px solid rgba(255, 255, 255, 0.08) !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.10) !important;
   margin-top: auto !important;
 }
 html[data-theme="light"] body.dashboard-page .class-subtab-bar--bottom {
   border-bottom: none !important;
-  border-top: 1px solid #e2e8f0 !important;
+  border-top: 1px solid #c6cad4 !important;
+}
+html[data-institution="CEC"][data-theme="light"] body.dashboard-page .class-subtab-bar--bottom {
+  border-top: 1px solid #c8c8c8 !important;
 }
 body.dashboard-page .class-subtab-bar--bottom .dock-tab-btn {
   border-bottom: none !important;
@@ -9236,7 +9161,13 @@ body.dashboard-page .class-subtab-bar--bottom .dock-tab-btn {
 }
 body.dashboard-page .class-subtab-bar--bottom .dock-tab-btn.active {
   border-bottom: none !important;
-  border-top: 2px solid var(--tier-color, #38bdf8) !important;
+  border-top: 2px solid #eeeeee !important;
+}
+html[data-institution="TOP"][data-theme="light"] body.dashboard-page .class-subtab-bar--bottom .dock-tab-btn.active {
+  border-top: 2px solid #131c31 !important;
+}
+html[data-institution="CEC"][data-theme="light"] body.dashboard-page .class-subtab-bar--bottom .dock-tab-btn.active {
+  border-top: 2px solid #141414 !important;
 }
 
 /* Final Score 2-Tab Sub-Panes */
@@ -9252,11 +9183,9 @@ body.dashboard-page #up-next-section.hidden {
 body.dashboard-page .final-subtab-content {
   flex: 1 1 0% !important;
   min-height: 0 !important;
-  overflow-y: auto !important;
-  padding: 10px !important;
+  padding: 0 !important;
   display: flex !important;
   flex-direction: column !important;
-  gap: 10px !important;
 }
 body.dashboard-page .final-sub-pane {
   display: flex !important;
@@ -9279,9 +9208,6 @@ body.dashboard-page .fe-pillar-card--compact {
 body.dashboard-page .fe-pillar-card--compact .fe-pillar-fb {
   font-size: 12px !important;
   line-height: 1.35 !important;
-}
-body.dashboard-page .final-flat-header {
-  margin-bottom: 10px !important;
 }
 body.dashboard-page .final-flat-body {
   font-size: 12px !important;
@@ -9352,25 +9278,6 @@ body.dashboard-page .cm-detail-val {
   text-align: right !important;
   word-break: break-word !important;
 }
-body.dashboard-page .class-subtab-back-btn {
-  flex: 0 0 auto !important;
-  display: flex !important;
-  align-items: center !important;
-  gap: 4px !important;
-  padding: 0 10px !important;
-  background: transparent !important;
-  border: none !important;
-  border-right: 1px solid rgba(255, 255, 255, 0.08) !important;
-  color: #38bdf8 !important;
-  font-size: 12px !important;
-  font-weight: var(--fw-title) !important;
-  letter-spacing: 0.04em !important;
-  cursor: pointer !important;
-}
-html[data-theme="light"] body.dashboard-page .class-subtab-back-btn {
-  border-right: 1px solid #e2e8f0 !important;
-  color: #0284c7 !important;
-}
 
 /* Compact Rank Table (Name only, no mini photos per user spec) */
 body.dashboard-page #batch-leaderboard-container .leaderboard-avatar-mini,
@@ -9379,49 +9286,6 @@ body.dashboard-page #batch-leaderboard-container .leaderboard-avatar-init {
 }
 
 /* Block 2: Classmates 4-Column Photo Grid */
-body.dashboard-page .classmates-toolbar {
-  height: 40px !important;
-  min-height: 40px !important;
-  max-height: 40px !important;
-  padding: 0 10px !important;
-  display: flex !important;
-  align-items: center !important;
-  justify-content: space-between !important;
-  gap: 10px !important;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
-  background: rgba(56, 189, 248, 0.10) !important;
-  flex-shrink: 0 !important;
-}
-body.dashboard-page .classmates-toolbar.hidden {
-  display: none !important;
-}
-body.dashboard-page .classmates-preview-label {
-  font-size: 12px !important;
-  font-weight: var(--fw-strong) !important;
-  color: #38bdf8 !important;
-  white-space: nowrap !important;
-  overflow: hidden !important;
-  text-overflow: ellipsis !important;
-}
-html[data-theme="light"] body.dashboard-page .classmates-preview-label {
-  color: #0284c7 !important;
-}
-body.dashboard-page .classmates-reset-btn {
-  height: 30px !important;
-  padding: 0 10px !important;
-  border-radius: 6px !important;
-  border: 1px solid rgba(56, 189, 248, 0.45) !important;
-  background: transparent !important;
-  color: #38bdf8 !important;
-  font-size: 12px !important;
-  font-weight: var(--fw-strong) !important;
-  cursor: pointer !important;
-  flex-shrink: 0 !important;
-}
-html[data-theme="light"] body.dashboard-page .classmates-reset-btn {
-  color: #0284c7 !important;
-  border-color: #0284c7 !important;
-}
 body.dashboard-page .classmates-grid-container {
   flex: 1 1 0% !important;
   min-height: 0 !important;
@@ -9429,14 +9293,11 @@ body.dashboard-page .classmates-grid-container {
   padding: 10px !important;
 }
 html[data-theme="light"] body.dashboard-page #dock-pane-classmates,
-html[data-theme="light"] body.dashboard-page .classmates-grid-container {
-  background: #ffffff !important;
-  background-color: #ffffff !important;
-}
+html[data-theme="light"] body.dashboard-page .classmates-grid-container,
 html[data-institution="CEC"][data-theme="light"] body.dashboard-page #dock-pane-classmates,
 html[data-institution="CEC"][data-theme="light"] body.dashboard-page .classmates-grid-container {
-  background: #f5f5f5 !important;
-  background-color: #f5f5f5 !important;
+  background: var(--clr-surface-1) !important;
+  background-color: var(--clr-surface-1) !important;
 }
 body.dashboard-page .classmates-grid {
   display: grid !important;
@@ -9455,18 +9316,17 @@ body.dashboard-page .classmate-card {
   padding: 0 !important;
   border-radius: 10px !important;
   overflow: hidden !important;
-  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  border: none !important;
   background: rgba(255, 255, 255, 0.04) !important;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.22) !important;
   cursor: pointer !important;
   text-align: left !important;
   color: inherit !important;
 }
-body.dashboard-page .classmate-card.active {
-  border: 2px solid var(--tier-color, #38bdf8) !important;
-}
 html[data-theme="light"] body.dashboard-page .classmate-card {
-  background: #f8fafc !important;
-  border: 1px solid #e2e8f0 !important;
+  background: var(--clr-surface-2) !important;
+  border: none !important;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.08) !important;
 }
 body.dashboard-page .classmate-photo-wrap {
   position: relative !important;
@@ -9505,7 +9365,8 @@ body.dashboard-page .classmate-bday-pill {
   background: #facc15 !important;
 }
 body.dashboard-page .classmate-bday-pill.is-today {
-  background: #95ff00 !important;
+  background: var(--grade-a) !important;
+  color: #eeeeee !important;
 }
 body.dashboard-page .classmate-info {
   width: 100% !important;
@@ -9518,8 +9379,7 @@ body.dashboard-page .classmate-info {
   gap: 2px !important;
 }
 body.dashboard-page .classmate-name,
-body.dashboard-page .classmate-meta,
-body.dashboard-page .classmate-addr {
+body.dashboard-page .classmate-meta {
   width: 100% !important;
   min-width: 0 !important;
   text-align: left !important;
@@ -9574,22 +9434,8 @@ body.dashboard-page #student-attendance-matrix-container {
   flex-direction: column !important;
   justify-content: center !important;
 }
-body.dashboard-page .classmate-addr {
-  font-size: 12px !important;
-  line-height: 1.2 !important;
-  color: #64748b !important;
-  display: -webkit-box !important;
-  -webkit-line-clamp: 2 !important;
-  -webkit-box-orient: vertical !important;
-  overflow: hidden !important;
-}
 
-/* Block 4: Zero-Scroll Certificate Score 5-Column Table (RANK-style flush dock) */
-body.dashboard-page .final-subtab-content {
-  overflow-y: hidden !important;
-  padding: 0 !important;
-  gap: 0 !important;
-}
+/* Block 4: Report Card Panel */
 body.dashboard-page #final-sub-pane-practice,
 body.dashboard-page #dock-pane-fines {
   padding: 10px !important;
@@ -9611,149 +9457,4 @@ body.dashboard-page #student-cert-score-body {
   flex-direction: column !important;
   flex: 1 1 0% !important;
   min-height: 0 !important;
-}
-body.dashboard-page .cert-table {
-  display: flex !important;
-  flex-direction: column !important;
-  flex: 1 1 0% !important;
-  min-height: 0 !important;
-  border: none !important;
-  border-radius: 0 !important;
-  overflow: hidden !important;
-}
-body.dashboard-page .cert-table-head,
-body.dashboard-page .cert-table-row {
-  display: grid !important;
-  grid-template-columns: 30px 1fr 32px 38px 26px 76px !important;
-  align-items: center !important;
-  gap: 6px !important;
-  padding: 0 10px !important;
-}
-body.dashboard-page .cert-table-head {
-  height: 30px !important;
-  min-height: 30px !important;
-  background: rgba(255, 255, 255, 0.04) !important;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
-  font-size: 12px !important;
-  font-weight: var(--fw-title) !important;
-  color: #94a3b8 !important;
-  flex-shrink: 0 !important;
-}
-html[data-theme="light"] body.dashboard-page .cert-table-head {
-  background: #f1f5f9 !important;
-  border-bottom-color: #e2e8f0 !important;
-  color: #475569 !important;
-}
-body.dashboard-page .cert-table-body {
-  display: flex !important;
-  flex-direction: column !important;
-  flex: 1 1 0% !important;
-  min-height: 0 !important;
-  overflow-y: auto !important;
-}
-body.dashboard-page .cert-table-row {
-  flex: 0 0 auto !important;
-  height: 40px !important;
-  min-height: 40px !important;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.06) !important;
-  font-size: 12px !important;
-}
-html[data-theme="light"] body.dashboard-page .cert-table-row {
-  border-bottom-color: #e2e8f0 !important;
-}
-body.dashboard-page .cert-td {
-  min-width: 0 !important;
-  white-space: nowrap !important;
-  overflow: hidden !important;
-  text-overflow: ellipsis !important;
-}
-body.dashboard-page .cert-th-tut,
-body.dashboard-page .cert-td-tut {
-  display: flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  text-align: center !important;
-}
-body.dashboard-page .cert-th-cls,
-body.dashboard-page .cert-td-cls {
-  font-weight: var(--fw-strong) !important;
-  text-align: left !important;
-}
-body.dashboard-page .cert-th-rnk,
-body.dashboard-page .cert-td-rnk {
-  text-align: center !important;
-  font-weight: var(--fw-title) !important;
-  font-variant-numeric: tabular-nums !important;
-  color: #38bdf8 !important;
-}
-html[data-institution="CEC"] body.dashboard-page .cert-td-rnk {
-  color: #facc15 !important;
-}
-html[data-institution="CEC"][data-theme="light"] body.dashboard-page .cert-td-rnk {
-  color: #b58900 !important;
-}
-body.dashboard-page .cert-th-scr,
-body.dashboard-page .cert-td-scr {
-  font-weight: var(--fw-title) !important;
-  font-variant-numeric: tabular-nums !important;
-  text-align: right !important;
-}
-body.dashboard-page .cert-th-pred,
-body.dashboard-page .cert-td-pred {
-  font-weight: var(--fw-title) !important;
-  text-align: left !important;
-}
-body.dashboard-page .cert-th-grd,
-body.dashboard-page .cert-td-grd {
-  display: flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  text-align: center !important;
-}
-body.dashboard-page .cert-grade-chip {
-  width: 24px !important;
-  height: 20px !important;
-  border-radius: 6px !important;
-  font-size: 12px !important;
-  font-weight: var(--fw-title) !important;
-  display: inline-flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-}
-body.dashboard-page .cert-top-avatar,
-body.dashboard-page .cert-top-init {
-  width: auto !important;
-  height: 30px !important;
-  aspect-ratio: 3 / 4 !important;
-  border-radius: 4px !important;
-  object-fit: cover !important;
-  flex-shrink: 0 !important;
-}
-body.dashboard-page .cert-top-init {
-  display: inline-flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  background: rgba(148, 163, 184, 0.25) !important;
-  font-size: 12px !important;
-  font-weight: var(--fw-title) !important;
-}
-body.dashboard-page .cert-score-cls {
-  flex: 1 !important;
-  font-size: 12px !important;
-  font-weight: var(--fw-strong) !important;
-  min-width: 0 !important;
-  overflow: hidden !important;
-  text-overflow: ellipsis !important;
-  white-space: nowrap !important;
-}
-body.dashboard-page .cert-score-val {
-  font-size: 12px !important;
-  font-weight: var(--fw-title) !important;
-  font-variant-numeric: tabular-nums !important;
-}
-body.dashboard-page .cert-score-pred {
-  font-size: 12px !important;
-  font-weight: var(--fw-title) !important;
-  min-width: 72px !important;
-  text-align: right !important;
 }

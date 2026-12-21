@@ -2101,13 +2101,13 @@ th.col-subhdr-blueprint * {
 #blueprint-matrix-table th.bp-sh-status,
 #blueprint-matrix-table thead tr:nth-child(2) th.col-subhdr-status,
 th.col-subhdr-status {
-  background: linear-gradient(rgba(149, 255, 0, 0.20), rgba(149, 255, 0, 0.20)), #0b1120 !important;
-  color: var(--grade-b, #95ff00) !important;
+  background: linear-gradient(rgba(var(--grade-b-rgb), 0.20), rgba(var(--grade-b-rgb), 0.20)), var(--admin-header-bg, #0f172a) !important;
+  color: var(--grade-b) !important;
 }
 #blueprint-matrix-table th.bp-sh-status *,
 #blueprint-matrix-table thead tr:nth-child(2) th.col-subhdr-status *,
 th.col-subhdr-status * {
-  color: var(--grade-b, #95ff00) !important;
+  color: var(--grade-b) !important;
   font-weight: var(--fw-strong) !important;
 }
 

@@ -60,9 +60,7 @@ import {
       resolveTestCapabilities,
       resolveUnifiedExamAttemptBreakdown,
       resolveVocabExamThemeCapacities,
-      resolveProgramVocabDefaults,
-      getCertificateComponentPredicate,
-      getCertificatePredicateColor
+      resolveProgramVocabDefaults
     } from './grading.js?v=20261127_v692';
     import { INDONESIA_REGIONS, formatProvinceName, formatCityDistrict, formatDistrictName, formatVillageName } from './indonesia-regions.js?v=20261117_v547';
     import { getSvgIcon } from './svg-icons.js?v=20261114_v487';
@@ -2757,9 +2755,6 @@ import {
 
       updateClassesBarUI();
       renderClassesBoxes(finalActiveClasses);
-      if (typeof renderLobbyClassesList === 'function') {
-        renderLobbyClassesList(finalActiveClasses);
-      }
       if (typeof updateDockTabsVisibility === 'function') {
         updateDockTabsVisibility();
       }
@@ -3493,13 +3488,19 @@ import {
           GRAMMAR: ['GRAMMAR'],
           GFS: ['GFS', 'GRAMMAR_FOR_SPEAKING', 'GRAMMAR FOR SPEAKING'],
           SPEAKING: ['SPEAKING', 'PUBLIC_SPEAKING', 'PUBLIC SPEAKING'],
-          BASIC_ENGLISH: ['BASIC', 'BASIC_ENGLISH', 'BASIC ENGLISH', 'PRONUNCIATION'],
-          PRONUNCIATION: ['PRONUNCIATION', 'BASIC']
+          BASIC_ENGLISH: ['BASIC', 'BASIC_ENGLISH', 'BASIC ENGLISH'],
+          PRONUNCIATION: ['PRONUNCIATION']
         }[disc] || [disc];
+        const isPeriodicU = ['GRAMMAR', 'SPEAKING', 'BASIC_ENGLISH', 'GFS', 'PRONUNCIATION'].includes(disc);
         const matchingRows = window._studentAcademicAssessments.filter(r => {
           if (cLvlRaw != null && r.step_level != null && Number(r.step_level) !== Number(cLvlRaw)) return false;
           const sc = String(r.subject_code || '').trim().toUpperCase();
-          return codeAliases.includes(sc) && (r.percentage != null || r.raw_score != null);
+          if (!codeAliases.includes(sc) || (r.percentage == null && r.raw_score == null)) return false;
+          const ak = String(r.assessment_key || '').trim().toUpperCase();
+          if (isPeriodicU && /^W[1-4]$/.test(ak)) return false;
+          if (disc === 'VOCABULARY' && Number(r.step_level) === 3 && /^W[1-4]$/.test(ak) && r.target_score != null && Number(r.target_score) <= 6) return false;
+          if (disc === 'VOCABULARY' && /^EX[1-4]$/.test(ak) && Number(r.target_score || 0) >= 200 && Number(r.raw_score || 0) <= 100) return false;
+          return true;
         });
         if (matchingRows.length > 0) {
           const examOnlyRows = matchingRows.filter(r => /^(EX|W|U)\d+$/i.test(String(r.assessment_key || '').trim()));
@@ -3576,12 +3577,15 @@ import {
               studentIds: [studentId]
             });
             if (Array.isArray(sheetsRes?.rows)) {
-              manualGrades = sheetsRes.rows.map(r => {
-                const raw = r.raw_score != null ? Number(r.raw_score) : null;
-                const tgt = r.target_score != null ? Number(r.target_score) : (subCode === 'STORYTELLING' ? 5 : (subCode === 'BASIC' ? 100 : (subCode === 'GFS' ? 20 : 25)));
-                const pct = r.percentage != null ? Number(r.percentage) : (raw != null && tgt > 0 ? Math.min(100, Math.round((raw / tgt) * 100)) : 0);
-                return { ...r, raw_score: raw, target_score: tgt, percentage: pct, exam_type: r.exam_type || 'PERIODIC_EXAM' };
-              });
+              const isPeriodicU = ['GRAMMAR', 'SPEAKING', 'BASIC', 'GFS', 'PRONUNCIATION'].includes(subCode);
+              manualGrades = sheetsRes.rows
+                .filter(r => !(isPeriodicU && /^W[1-4]$/i.test(String(r.exam_key || '').trim())))
+                .map(r => {
+                  const raw = r.raw_score != null ? Number(r.raw_score) : null;
+                  const tgt = r.target_score != null ? Number(r.target_score) : (subCode === 'STORYTELLING' ? 5 : (subCode === 'BASIC' ? 100 : (subCode === 'GFS' ? 20 : 25)));
+                  const pct = r.percentage != null ? Number(r.percentage) : (raw != null && tgt > 0 ? Math.min(100, Math.round((raw / tgt) * 100)) : 0);
+                  return { ...r, raw_score: raw, target_score: tgt, percentage: pct, exam_type: r.exam_type || 'PERIODIC_EXAM' };
+                });
             }
           } catch (_) {}
         }
@@ -3876,12 +3880,15 @@ import {
               studentIds: [studentId]
             });
             if (Array.isArray(sheetsRes?.rows)) {
-              studentGrades = sheetsRes.rows.map(r => {
-                const raw = r.raw_score != null ? Number(r.raw_score) : null;
-                const tgt = r.target_score != null ? Number(r.target_score) : (subCode === 'STORYTELLING' ? 5 : (subCode === 'BASIC' ? 100 : (subCode === 'GFS' ? 20 : 25)));
-                const pct = r.percentage != null ? Number(r.percentage) : (raw != null && tgt > 0 ? Math.min(100, Math.round((raw / tgt) * 100)) : 0);
-                return { ...r, raw_score: raw, target_score: tgt, percentage: pct, exam_type: r.exam_type || 'EXAM' };
-              });
+              const isPeriodicU = ['GRAMMAR', 'SPEAKING', 'BASIC', 'GFS', 'PRONUNCIATION'].includes(subCode);
+              studentGrades = sheetsRes.rows
+                .filter(r => !(isPeriodicU && /^W[1-4]$/i.test(String(r.exam_key || '').trim())))
+                .map(r => {
+                  const raw = r.raw_score != null ? Number(r.raw_score) : null;
+                  const tgt = r.target_score != null ? Number(r.target_score) : (subCode === 'STORYTELLING' ? 5 : (subCode === 'BASIC' ? 100 : (subCode === 'GFS' ? 20 : 25)));
+                  const pct = r.percentage != null ? Number(r.percentage) : (raw != null && tgt > 0 ? Math.min(100, Math.round((raw / tgt) * 100)) : 0);
+                  return { ...r, raw_score: raw, target_score: tgt, percentage: pct, exam_type: r.exam_type || 'EXAM' };
+                });
             }
           } catch (_) {}
         }
@@ -3917,7 +3924,7 @@ import {
                   const rawKey = String(a.exam_key || '').toUpperCase();
                   const normKey = rawKey === 'W1' || rawKey === 'U1' ? 'EX1'
                     : rawKey === 'W2' || rawKey === 'U2' ? 'EX2'
-                    : rawKey === 'W3' ? 'EX3'
+                    : rawKey === 'W3' || rawKey === 'U3' ? 'EX3'
                     : rawKey === 'W4' ? 'EX4' : rawKey;
                   const keyLabel = normKey === 'PT' ? 'Pre-Test / Placement (PT)'
                     : normKey === 'EX1' ? 'Exam 1 (EX-1)'
@@ -4687,99 +4694,6 @@ import {
       return { dobText, ageText, isBirthdayToday, isBirthdaySoon, daysUntil };
     }
 
-    function formatClassmateAddressShort(st) {
-      if (!st) return '—';
-      const fVill = st.village ? (typeof formatVillageName === 'function' ? formatVillageName(st.village) : st.village) : '';
-      const fDist = st.district ? (typeof formatDistrictName === 'function' ? formatDistrictName(st.district) : st.district) : '';
-      const fCity = st.city ? (typeof formatCityDistrict === 'function' ? formatCityDistrict(st.city) : st.city) : '';
-      const parts = [fVill, fDist, fCity].map(x => String(x || '').trim()).filter(x => x && x !== '—');
-      return parts.slice(0, 2).join(', ') || 'Mataram';
-    }
-
-    function restoreMyHeroCard() {
-      window._previewingClassmateId = null;
-      const bannerEl = document.getElementById('welcome-banner-section');
-      const camBadge = document.querySelector('#welcome-banner-section .banner-camera-badge');
-      const toolbar = document.getElementById('classmates-toolbar');
-      if (bannerEl) bannerEl.classList.remove('is-classmate-preview');
-      if (camBadge) camBadge.style.removeProperty('display');
-      if (toolbar) toolbar.classList.add('hidden');
-
-      const toTitle = (str) => String(str || '').trim().split(/\s+/).filter(Boolean).map(w => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase()).join(' ');
-      let myName = toTitle((session.student_name || 'Student').replace(/^(Mr\.|Miss|Ms\.|Mrs\.|King|Queen)\s+/i, '').trim());
-      const g = (session.gender || '').toLowerCase();
-      if (g === 'male') myName = `Mr. ${myName}`;
-      else if (g === 'female') myName = `Miss ${myName}`;
-      const welcomeNameEl = document.getElementById('welcome-name');
-      if (welcomeNameEl) welcomeNameEl.textContent = myName;
-
-      const myPhoto = session.photo_url || localStorage.getItem(`stu_photo_${session.student_id}`);
-      const imgEl = document.getElementById('banner-avatar-img');
-      const initEl = document.getElementById('banner-avatar-initial');
-      if (initEl) initEl.textContent = (session.student_name || 'S').charAt(0).toUpperCase();
-      if (myPhoto && imgEl) {
-        imgEl.src = myPhoto;
-        hydrateAvatarFaceFocus(imgEl);
-        imgEl.classList.remove('hidden');
-        if (initEl) initEl.classList.add('hidden');
-      } else if (imgEl) {
-        imgEl.src = '';
-        imgEl.classList.add('hidden');
-        if (initEl) initEl.classList.remove('hidden');
-      }
-      renderHeroProfileDetails(session);
-      document.querySelectorAll('.classmate-card.active').forEach(el => el.classList.remove('active'));
-    }
-    window.restoreMyHeroCard = restoreMyHeroCard;
-
-    function previewClassmateInHeroCard(st) {
-      if (!st || !st.id) return;
-      if (String(st.id) === String(window._previewingClassmateId) || String(st.id) === String(session.student_id)) {
-        restoreMyHeroCard();
-        return;
-      }
-      window._previewingClassmateId = st.id;
-      const bannerEl = document.getElementById('welcome-banner-section');
-      const camBadge = document.querySelector('#welcome-banner-section .banner-camera-badge');
-      const toolbar = document.getElementById('classmates-toolbar');
-      const previewLbl = document.getElementById('classmates-preview-label');
-      if (bannerEl) bannerEl.classList.add('is-classmate-preview');
-      if (camBadge) camBadge.style.display = 'none';
-      if (toolbar) toolbar.classList.remove('hidden');
-
-      const rawClean = cleanStudentName(st.name || 'Student').replace(/^(Mr\.|Miss|Ms\.|Mrs\.|King|Queen)\s+/i, '').trim();
-      const gRaw = (st.gender || '').toLowerCase();
-      const isLalu = /^lalu\s+/i.test(rawClean);
-      const isBaiq = /^baiq\s+/i.test(rawClean);
-      const effG = isLalu ? 'male' : (isBaiq ? 'female' : gRaw);
-      const prefix = effG === 'male' ? 'Mr. ' : (effG === 'female' ? 'Miss ' : '');
-      const displayName = `${prefix}${rawClean}`.trim();
-
-      const welcomeNameEl = document.getElementById('welcome-name');
-      if (welcomeNameEl) welcomeNameEl.textContent = displayName;
-      if (previewLbl) previewLbl.textContent = `Viewing: ${displayName}`;
-
-      const photo = st.photo_url || st.avatar_url || '';
-      const imgEl = document.getElementById('banner-avatar-img');
-      const initEl = document.getElementById('banner-avatar-initial');
-      if (initEl) initEl.textContent = rawClean.charAt(0).toUpperCase() || 'S';
-      if (photo && imgEl) {
-        imgEl.src = photo;
-        hydrateAvatarFaceFocus(imgEl);
-        imgEl.classList.remove('hidden');
-        if (initEl) initEl.classList.add('hidden');
-      } else if (imgEl) {
-        imgEl.src = '';
-        imgEl.classList.add('hidden');
-        if (initEl) initEl.classList.remove('hidden');
-      }
-      renderHeroProfileDetails(st);
-
-      document.querySelectorAll('.classmate-card').forEach(el => {
-        el.classList.toggle('active', el.dataset.sid === String(st.id));
-      });
-    }
-
     function openClassmateProfileModal(st) {
       const modal = document.getElementById('classmate-profile-modal');
       const photoEl = document.getElementById('cm-modal-photo');
@@ -4884,12 +4798,7 @@ import {
         <div class="classmates-grid">
           ${list.map(st => {
             const rawClean = cleanStudentName(st.name || 'Student').replace(/^(Mr\.|Miss|Ms\.|Mrs\.|King|Queen)\s+/i, '').trim();
-            const gRaw = (st.gender || '').toLowerCase();
-            const effG = /^lalu\s+/i.test(rawClean) ? 'male' : (/^baiq\s+/i.test(rawClean) ? 'female' : gRaw);
-            const prefix = effG === 'male' ? 'Mr. ' : (effG === 'female' ? 'Miss ' : '');
-            const baseNick = (st.nickname ? String(st.nickname).trim() : (rawClean.split(/\s+/)[0] || rawClean))
-              .replace(/^(Mr\.|Miss|Ms\.|Mrs\.|King|Queen)\s+/i, '').trim();
-            const shortName = `${prefix}${baseNick}`.trim();
+            const shortName = st.nickname ? String(st.nickname).trim() : (rawClean.split(/\s+/)[0] || rawClean);
             const photo = st.photo_url || st.avatar_url || '';
             const initChar = rawClean.charAt(0).toUpperCase() || 'S';
             const dobInfo = formatClassmateDobParts(st.birth_date);
@@ -4927,79 +4836,6 @@ import {
       });
     }
     window.renderClassmatesGrid = renderClassmatesGrid;
-
-    function renderLobbyClassesList(activeClasses = window._activeClasses || []) {
-      const container = document.getElementById('classes-lobby-list-container');
-      if (!container) return;
-      const list = Array.isArray(activeClasses) ? activeClasses : [];
-      if (list.length === 0) {
-        container.innerHTML = `<div class="topscore-loading-center"><p style="color:#94a3b8;font-size:12px;">No active classes assigned.</p></div>`;
-        return;
-      }
-
-      const sorted = [...list].sort((a, b) => {
-        const la = Number(a.levels?.level_number) || 0;
-        const lb = Number(b.levels?.level_number) || 0;
-        if (la !== lb) return lb - la;
-        return String(a.name || '').localeCompare(String(b.name || ''));
-      });
-
-      const CHECKMARK_SVG = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
-      container.innerHTML = sorted.map(c => {
-        const isSelected = c.id === window._selectedClassId;
-        const iconSvg = getClassSvgIcon(c.name, 18, isSelected ? 'var(--tier-color, #38bdf8)' : '#94a3b8');
-        const examStats = (c._examPredicate && c._examColor)
-          ? { predicateText: c._examPredicate, targetColor: c._examColor, hasExam: false, avgPct: null }
-          : (typeof computeClassExamMasteryStats === 'function' ? computeClassExamMasteryStats(c, window._allTests || [], window._allAttempts || []) : { predicateText: 'START', hasExam: false, avgPct: null });
-        const predicateText = examStats.predicateText || 'START';
-        const hasAcademicOrExamPct = Boolean(examStats.hasExam && examStats.avgPct != null);
-        const pct = hasAcademicOrExamPct && (c._isRetroactive || c._pct == null || c._pct === 0)
-          ? examStats.avgPct
-          : (c._pct != null ? c._pct : 0);
-        const isStartNeutral = predicateText === 'START' || (!examStats.hasExam && pct === 0);
-        const gradeKeyForCss = (() => {
-          const pUp = String(predicateText || '').toUpperCase();
-          if (pUp === 'PERFECT' || pUp === 'EXCELLENT') return 'a';
-          if (pUp === 'VERY GOOD') return 'b';
-          if (pUp === 'GOOD') return 'c';
-          if (pUp === 'ENOUGH') return 'd';
-          if (pUp === 'LESS') return 'e';
-          const g = typeof calculateGrade === 'function' ? String(calculateGrade(pct) || 'E').toUpperCase() : 'E';
-          return (g === '★' || g === 'S') ? 'a' : (['A', 'B', 'C', 'D', 'E'].includes(g) ? g.toLowerCase() : 'e');
-        })();
-        const predicateColor = isStartNeutral ? 'var(--grade-ink-neutral, #94a3b8)' : `var(--grade-${gradeKeyForCss})`;
-        const isCompletedClass = !hasAcademicOrExamPct && Boolean(c._isCompleted || pct === 100);
-        const scoreColor = (isCompletedClass || isStartNeutral) ? 'var(--grade-ink-neutral, #94a3b8)' : `var(--grade-${gradeKeyForCss})`;
-        const scoreText = isCompletedClass ? CHECKMARK_SVG : `${pct}%`;
-
-        return `
-          <button type="button" class="lobby-class-card ${isSelected ? 'selected' : ''}" data-cid="${escHtml(c.id)}">
-            <div class="lobby-class-card-left">
-              <div class="lobby-class-icon-wrap">${iconSvg}</div>
-              <div class="lobby-class-name">${escHtml(c.name)}</div>
-            </div>
-            <div class="lobby-class-card-right">
-              <span class="lobby-class-predicate" style="color:${predicateColor};">${escHtml(predicateText)}</span>
-              <span class="lobby-class-pct" style="color:${scoreColor};">${scoreText}</span>
-            </div>
-          </button>
-        `;
-      }).join('');
-
-      container.querySelectorAll('.lobby-class-card').forEach(btn => {
-        btn.addEventListener('click', async () => {
-          const cid = btn.dataset.cid;
-          if (!cid) return;
-          window._selectedClassId = cid;
-          try { localStorage.setItem('topscore_student_last_class_id', cid); } catch (_) {}
-          if (typeof window.setClassDetailMode === 'function') {
-            window.setClassDetailMode('detail');
-          }
-          await renderSelectedClassDashboard();
-        });
-      });
-    }
-    window.renderLobbyClassesList = renderLobbyClassesList;
 
     function setupDockTabs() {
       const btnMainClasses = document.getElementById('btn-main-dock-classes');
@@ -5275,9 +5111,9 @@ import {
         }
         if (active) {
           badge.textContent = active.session_type === 'EXAM' ? 'EXAM' : 'LIVE';
-          badge.style.background = active.session_type === 'EXAM' ? 'rgba(255,45,135,0.25)' : 'rgba(0,192,0,0.25)';
-          badge.style.color = active.session_type === 'EXAM' ? '#ff2d87' : '#00c000ff';
-          badge.style.borderColor = active.session_type === 'EXAM' ? '#ff2d87' : '#00c000ff';
+          badge.style.background = active.session_type === 'EXAM' ? 'rgba(255,45,135,0.22)' : 'rgba(var(--grade-a-rgb), 0.18)';
+          badge.style.color = active.session_type === 'EXAM' ? '#ff2d87' : 'var(--grade-a)';
+          badge.style.borderColor = active.session_type === 'EXAM' ? '#ff2d87' : 'var(--grade-a)';
           badge.style.display = 'inline-flex';
         } else {
           badge.textContent = '';
@@ -5492,11 +5328,7 @@ import {
 
     async function loadStudentFinalExamReport() {
       const btn = document.getElementById('btn-dock-final-exam');
-      const badge = document.getElementById('dock-final-exam-badge');
-      const tag = document.getElementById('student-fe-grade-tag');
       const body = document.getElementById('student-fe-report-body');
-      const certCard = document.getElementById('student-certificate-score-card');
-      const certTag = document.getElementById('student-cert-grade-tag');
       const certBody = document.getElementById('student-cert-score-body');
       if (!session?.student_id || !btn || !body) return;
       try {
@@ -5516,22 +5348,8 @@ import {
         };
 
         if (!fe || (Number(fe.tutor_total || 0) <= 0 && !fe.notes)) {
-          if (tag) tag.textContent = 'PENDING';
           body.innerHTML = `<div style="padding:10px 4px;color:#94a3b8;text-align:center;">Final Exam score will appear here once evaluated.</div>`;
         } else {
-          const total = Math.round(Number(fe.tutor_total || 0));
-          const tier = resolveDynamicTier(total, 60, 100);
-          const tb = { g: tier.grade, p: tier.predicate, c: gradeCssVar(tier.grade) };
-          if (badge) {
-            badge.textContent = String(total);
-            badge.style.display = 'inline-flex';
-            badge.style.color = tb.c;
-          }
-          if (tag) {
-            tag.textContent = `${total}/100 • ${tb.g} ${tb.p}`;
-            tag.style.color = tb.c;
-            tag.style.borderColor = tb.c;
-          }
           const rawNotes = String(fe.notes || '');
           const matchLine = (lbl) => {
             const m = rawNotes.match(new RegExp(`[•\\-*]?\\s*${lbl}[^:\\n]*:\\s*(.+)`, 'i'));
@@ -5562,9 +5380,8 @@ import {
           `;
         }
 
-        // Report Card Table (1st Step -> 2nd Step -> 3rd Step with Tutor Photo, Class, Rank, Score, Grade, Predicate)
+        // Report Card Table (1st Step -> 2nd Step -> 3rd Step with Tutor Photo, Class, Score, Grade, Predicate)
         if (certBody) {
-          if (certCard) certCard.classList.remove('hidden');
           const allProgramClasses = Array.isArray(window._loadedClasses) && window._loadedClasses.length > 0
             ? window._loadedClasses
             : (Array.isArray(window._activeClasses) ? window._activeClasses : []);
@@ -5602,67 +5419,58 @@ import {
           }
 
           const { profiles: tutorProfiles, tutorMap, facultyList } = window._cachedReportCardTutors;
+          const allTutorPool = [
+            ...tutorProfiles.map(p => ({ ...p, _hasPhoto: Boolean(p.photo_url) })),
+            ...facultyList.map(f => {
+              const dbMatch = tutorProfiles.find(p =>
+                String(p.id) === String(f.db_id || f.id)
+                || ((f.full_name || '') && (p.full_name || '').toLowerCase() === (f.full_name || '').toLowerCase())
+              );
+              return { ...f, photo_url: dbMatch?.photo_url || f.photo_url || f.avatar_url || '', _hasPhoto: Boolean(dbMatch?.photo_url || f.photo_url || f.avatar_url) };
+            })
+          ];
+
           const resolveTutorForClass = (cls) => {
-            const mappedVal = tutorMap[cls.id] || tutorMap[cls.code] || tutorMap[cls.name] || null;
+            const cNameNorm = String(cls.name || '').trim().toLowerCase();
+            const mapKey = Object.keys(tutorMap || {}).find(k =>
+              k === String(cls.id) || k === String(cls.code) || k.trim().toLowerCase() === cNameNorm
+            );
+            const mappedVal = mapKey ? tutorMap[mapKey] : null;
             const mappedId = typeof mappedVal === 'object' ? (mappedVal?.tutor_id || mappedVal?.id) : mappedVal;
             const mappedName = typeof mappedVal === 'object' ? (mappedVal?.full_name || mappedVal?.name) : null;
+
             let matched = null;
             if (mappedId) {
-              matched = tutorProfiles.find(t => String(t.id) === String(mappedId))
-                || facultyList.find(t => String(t.id) === String(mappedId) || String(t.db_id) === String(mappedId));
+              matched = allTutorPool.find(t => t._hasPhoto && (String(t.id) === String(mappedId) || String(t.db_id) === String(mappedId)))
+                || allTutorPool.find(t => String(t.id) === String(mappedId) || String(t.db_id) === String(mappedId));
             }
             if (!matched && mappedName) {
-              const low = mappedName.toLowerCase();
-              matched = tutorProfiles.find(t => (t.full_name || '').toLowerCase().includes(low))
-                || facultyList.find(t => (t.full_name || '').toLowerCase().includes(low));
+              const low = mappedName.toLowerCase().replace(/^(mr\.|miss|ms\.|mrs\.)\s+/i, '').trim();
+              matched = allTutorPool.find(t => t._hasPhoto && (t.full_name || '').toLowerCase().includes(low))
+                || allTutorPool.find(t => (t.full_name || '').toLowerCase().includes(low));
             }
             if (!matched) {
-              const cLow = String(cls.name || '').toLowerCase();
-              matched = tutorProfiles.find(t => {
+              const cLow = cNameNorm;
+              const matchSpec = (t) => {
                 const sp = String(t.specialty || '').toLowerCase();
                 return (cLow.includes('vocab') && sp.includes('vocab'))
                   || (cLow.includes('grammar') && sp.includes('grammar'))
-                  || (cLow.includes('speak') && sp.includes('speak'))
-                  || (cLow.includes('pronun') && sp.includes('pronun'))
-                  || (cLow.includes('story') && sp.includes('story'));
-              });
+                  || (cLow.includes('speak') && (sp.includes('speak') || sp.includes('dialogue')))
+                  || (cLow.includes('pronun') && (sp.includes('pronun') || sp.includes('phonetic')))
+                  || ((cLow.includes('story') || cLow.includes('telling')) && (sp.includes('story') || sp.includes('speech')))
+                  || (cLow.includes('basic') && sp.includes('basic'));
+              };
+              matched = allTutorPool.find(t => t._hasPhoto && matchSpec(t)) || allTutorPool.find(matchSpec);
             }
+            // If matched has no photo, try matching a profile by name that does have photo_url
+            let photo = matched?.photo_url || matched?.avatar_url || '';
             const name = matched?.full_name || matched?.nickname || mappedName || 'Tutor';
-            const photo = matched?.photo_url || matched?.avatar_url || '';
-            return { name, photo };
-          };
-
-          // Batch assessments for per-class rank
-          const batchStudents = Array.isArray(window._cachedBatchStudents) ? window._cachedBatchStudents : [];
-          if (batchStudents.length > 0 && !window._cachedBatchAcademicAssessments) {
-            try {
-              const sIds = batchStudents.map(s => s.id).filter(Boolean);
-              if (sIds.length > 0) {
-                const { data: bAssm } = await sb
-                  .from('student_academic_assessments')
-                  .select('student_id, step_level, subject_code, percentage')
-                  .in('student_id', sIds);
-                window._cachedBatchAcademicAssessments = Array.isArray(bAssm) ? bAssm : [];
-              }
-            } catch (_) {
-              window._cachedBatchAcademicAssessments = [];
+            if (!photo && name !== 'Tutor') {
+              const cleanT = name.toLowerCase().replace(/^(mr\.|miss|ms\.|mrs\.)\s+/i, '').trim();
+              const withPhoto = allTutorPool.find(t => t._hasPhoto && (t.full_name || '').toLowerCase().includes(cleanT));
+              if (withPhoto) photo = withPhoto.photo_url || withPhoto.avatar_url || '';
             }
-          }
-          const batchAssm = Array.isArray(window._cachedBatchAcademicAssessments) ? window._cachedBatchAcademicAssessments : [];
-
-          const matchSubjectCode = (code, subjName) => {
-            const c = String(code || '').toUpperCase().replace(/[^A-Z]/g, '');
-            const s = String(subjName || '').toUpperCase().replace(/[^A-Z]/g, '');
-            if (!c || !s) return false;
-            if (c === s) return true;
-            if (s.includes('BASICENGLISH') && c.includes('BASIC')) return true;
-            if (s.includes('GRAMMARFORSPEAKING') && (c.includes('GFS') || c.includes('GRAMMARFORSPEAKING'))) return true;
-            if (s.includes('STORYTELLING') || s.includes('TELLINGSTORY')) return c.includes('STORY') || c.includes('TELLING');
-            if (s.includes('GRAMMAR') && !s.includes('FORSPEAKING')) return c === 'GRAMMAR' || c === 'GRM';
-            if (s.includes('SPEAKING') && !s.includes('GRAMMAR')) return c === 'SPEAKING' || c === 'SPK';
-            if (s.includes('PRONUNCIATION')) return c === 'PRONUNCIATION' || c === 'PRN';
-            if (s.includes('VOCABULARY')) return c === 'VOCABULARY' || c === 'VCB';
-            return c.includes(s) || s.includes(c);
+            return { name, photo };
           };
 
           const getClassStepNum = (cls) => {
@@ -5672,42 +5480,6 @@ import {
             if (/\b(?:2nd|second)\b/i.test(n)) return 2;
             if (/\b(?:3rd|third)\b/i.test(n)) return 3;
             return 0;
-          };
-
-          const getStepColor = (stepNum) => {
-            if (stepNum === 1) return { ink: 'var(--grade-ink-e, var(--grade-e))', border: 'var(--grade-e)' }; // 1st Step: Grade E
-            if (stepNum === 2) return { ink: 'var(--grade-ink-c, var(--grade-c))', border: 'var(--grade-c)' }; // 2nd Step: Grade C
-            return { ink: 'var(--grade-ink-a, var(--grade-a))', border: 'var(--grade-a)' }; // 3rd Step / Default: Grade A
-          };
-
-          const getRankForClass = (cls, stepNum) => {
-            const low = String(cls.name || '').toLowerCase();
-            if (low.includes('vocab') && Array.isArray(window._lastBatchStudentStats) && window._lastBatchStudentStats.length > 0 && cls.id === window._selectedClassId) {
-              const sorted = [...window._lastBatchStudentStats]
-                .filter(x => Number(x.overallScore) > 0)
-                .sort((a, b) => Number(b.overallScore) - Number(a.overallScore));
-              const idx = sorted.findIndex(x => String(x.id) === String(session.student_id));
-              if (idx >= 0) return idx + 1;
-            }
-            if (batchAssm.length > 0) {
-              const perStu = new Map();
-              batchAssm.forEach(row => {
-                if (stepNum > 0 && row.step_level != null && Number(row.step_level) !== stepNum) return;
-                if (!matchSubjectCode(row.subject_code, cls.name)) return;
-                const pct = Number(row.percentage);
-                if (isNaN(pct)) return;
-                const sid = String(row.student_id);
-                if (!perStu.has(sid)) perStu.set(sid, []);
-                perStu.get(sid).push(pct);
-              });
-              const ranked = Array.from(perStu.entries()).map(([sid, arr]) => ({
-                sid,
-                avg: Math.round(arr.reduce((a, b) => a + b, 0) / arr.length)
-              })).sort((a, b) => b.avg - a.avg);
-              const idx = ranked.findIndex(x => x.sid === String(session.student_id));
-              if (idx >= 0) return idx + 1;
-            }
-            return null;
           };
 
           // Sort ascending: 1st Step -> 2nd Step -> 3rd Step, then alphabetical
@@ -5787,11 +5559,11 @@ import {
                         : `<span title="${escHtml(r.tutor.name)}" style="width:15px;height:20px;border-radius:4px;background:rgba(148,163,184,0.2);color:${textClr};font-size:12px;font-weight:var(--fw-title);display:inline-flex;align-items:center;justify-content:center;">${tInit}</span>`;
                       return `
                       <tr style="height:30px;background:${i % 2 === 0 ? rowOddBg : rowEvenBg};">
-                        ${showStepCol ? `<td style="text-align:center;padding:0 4px;font-weight:var(--fw-title);color:${r.stepColor};border-right:1px solid ${borderClr};border-bottom:1px solid ${borderClr};white-space:nowrap;">${r.stepHtml}</td>` : ''}
-                        <td style="text-align:center;padding:0 3px;border-right:1px solid ${borderClr};border-bottom:1px solid ${borderClr};vertical-align:middle;">${tutorAvatarHtml}</td>
-                        <td style="text-align:left;padding:0 6px;color:${textClr};font-weight:var(--fw-body);border-right:1px solid ${borderClr};border-bottom:1px solid ${borderClr};white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" title="${escapeHtml(r.name)}">${escapeHtml(r.name)}</td>
-                        <td style="text-align:center;padding:0 2px;font-weight:var(--fw-title);font-variant-numeric:tabular-nums;color:${r.pred ? r.pred.c : mutedClr};border-right:1px solid ${borderClr};border-bottom:1px solid ${borderClr};">${r.score != null ? `${r.score}%` : '—'}</td>
-                        <td style="text-align:center;padding:0 2px;font-weight:var(--fw-title);color:${r.pred ? r.pred.c : mutedClr};border-right:1px solid ${borderClr};border-bottom:1px solid ${borderClr};">${r.pred ? r.pred.g : '—'}</td>
+                        ${showStepCol ? `<td style="text-align:center;padding:0 4px;font-weight:var(--fw-title);color:${r.stepColor};border-bottom:1px solid ${borderClr};white-space:nowrap;">${r.stepHtml}</td>` : ''}
+                        <td style="text-align:center;padding:0 3px;border-bottom:1px solid ${borderClr};vertical-align:middle;">${tutorAvatarHtml}</td>
+                        <td style="text-align:left;padding:0 6px;color:${textClr};font-weight:var(--fw-body);border-bottom:1px solid ${borderClr};white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" title="${escapeHtml(r.name)}">${escapeHtml(r.name)}</td>
+                        <td style="text-align:center;padding:0 2px;font-weight:var(--fw-title);font-variant-numeric:tabular-nums;color:${r.pred ? r.pred.c : mutedClr};border-bottom:1px solid ${borderClr};">${r.score != null ? `${r.score}%` : '—'}</td>
+                        <td style="text-align:center;padding:0 2px;font-weight:var(--fw-title);color:${r.pred ? r.pred.c : mutedClr};border-bottom:1px solid ${borderClr};">${r.pred ? r.pred.g : '—'}</td>
                         <td style="text-align:left;padding:0 6px;font-weight:var(--fw-title);color:${r.pred ? r.pred.c : mutedClr};border-bottom:1px solid ${borderClr};white-space:nowrap;">${r.pred ? escapeHtml(r.pred.p) : '—'}</td>
                       </tr>`;
                     }).join('')}
@@ -5889,7 +5661,7 @@ import {
           if (isPresent) {
             if (controlsEl) controlsEl.classList.add('hidden');
             if (descEl) {
-              descEl.innerHTML = `<span style="color:#00c000ff;font-weight:var(--fw-strong);">✓ Checked In</span> (${attStatus.replace('PRESENT_PROXIMITY', 'GPS').replace('PRESENT_QR', 'Code')}). You are marked PRESENT for Meeting ${sessionData.session_number}.`;
+              descEl.innerHTML = `<span style="color:var(--grade-a);font-weight:var(--fw-strong);">✓ Checked In</span> (${attStatus.replace('PRESENT_PROXIMITY', 'GPS').replace('PRESENT_QR', 'Code')}). You are marked PRESENT for Meeting ${sessionData.session_number}.`;
             }
             if (isExam && sessionData.target_test_id) {
               if (examCtaEl) examCtaEl.classList.remove('hidden');
@@ -6734,7 +6506,7 @@ import {
                 </span>
               </div>
               <div class="th-col th-grade" style="display:flex; align-items:center; justify-content:center;">
-                <div class="leaderboard-grade-chip" data-grade="${hasExam ? gradeKey : 'NEW'}" style="background:${hasExam ? theme.color : 'var(--grade-chip-neutral-bg, rgba(148,163,184,0.2))'}; width:22px; height:20px; border-radius:6px; font-size:12px; font-weight:var(--fw-strong); display:flex; align-items:center; justify-content:center; color:${hasExam ? '#000000' : 'var(--grade-chip-neutral-txt, #cbd5e1)'}; font-family:'Inter', sans-serif;" title="${hasExam ? `Exam SCR: ${st.overallScore}%` : 'No exams completed yet'}">${gradeSymbol}</div>
+                <div class="leaderboard-grade-chip" data-grade="${hasExam ? gradeKey : 'NEW'}" style="background:${hasExam ? theme.color : 'var(--grade-chip-neutral-bg, rgba(148,163,184,0.2))'}; width:22px; height:20px; border-radius:6px; font-size:12px; font-weight:var(--fw-strong); display:flex; align-items:center; justify-content:center; color:${hasExam ? '#141414' : 'var(--grade-chip-neutral-txt, #cbd5e1)'}; font-family:'Inter', sans-serif;" title="${hasExam ? `Exam SCR: ${st.overallScore}%` : 'No exams completed yet'}">${gradeSymbol}</div>
               </div>
             </div>
           `;
@@ -7582,21 +7354,9 @@ import {
       const bannerAvatarTrigger = document.getElementById('banner-avatar-trigger');
       if (bannerAvatarTrigger && !bannerAvatarTrigger._hasClickListener) {
         bannerAvatarTrigger._hasClickListener = true;
-        bannerAvatarTrigger.addEventListener('click', () => {
-          if (window._previewingClassmateId) {
-            if (typeof window.restoreMyHeroCard === 'function') window.restoreMyHeroCard();
-            return;
-          }
-          openProfile('profile');
-        });
+        bannerAvatarTrigger.addEventListener('click', () => openProfile('profile'));
         bannerAvatarTrigger.addEventListener('keydown', (e) => {
-          if (e.key === 'Enter' || e.key === ' ') {
-            if (window._previewingClassmateId) {
-              if (typeof window.restoreMyHeroCard === 'function') window.restoreMyHeroCard();
-              return;
-            }
-            openProfile('profile');
-          }
+          if (e.key === 'Enter' || e.key === ' ') openProfile('profile');
         });
       }
     }

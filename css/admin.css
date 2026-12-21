@@ -4309,13 +4309,13 @@ th.col-subhdr-blueprint * {
 #blueprint-matrix-table th.bp-sh-status,
 #blueprint-matrix-table thead tr:nth-child(2) th.col-subhdr-status,
 th.col-subhdr-status {
-  background: linear-gradient(rgba(149, 255, 0, 0.20), rgba(149, 255, 0, 0.20)), #0b1120 !important;
-  color: var(--grade-b, #95ff00) !important;
+  background: linear-gradient(rgba(var(--grade-b-rgb), 0.20), rgba(var(--grade-b-rgb), 0.20)), var(--admin-header-bg, #0f172a) !important;
+  color: var(--grade-b) !important;
 }
 #blueprint-matrix-table th.bp-sh-status *,
 #blueprint-matrix-table thead tr:nth-child(2) th.col-subhdr-status *,
 th.col-subhdr-status * {
-  color: var(--grade-b, #95ff00) !important;
+  color: var(--grade-b) !important;
   font-weight: var(--fw-strong) !important;
 }
 
@@ -8421,19 +8421,19 @@ table td .grade-circle.grade-circle-s,
 }
 
 .title-area-danger, .title-area.accent-danger, .modal-header.accent-danger, .modal-header.modal-header-danger, .modal-box-delete .modal-header, #delete-modal .modal-header, #modal-kick-student-confirm .modal-header, #modal-student-alarm-detail .modal-header {
-  --theme-hex: #ff0000 !important;
-  --theme-rgb: 255, 0, 0 !important;
-  --theme-text: #cccccc !important;
+  --theme-hex: var(--grade-e, #ef4444) !important;
+  --theme-rgb: var(--grade-e-rgb) !important;
+  --theme-text: #eeeeee !important;
   border-left-color: var(--grade-e, #ef4444) !important;
-  background: linear-gradient(90deg, rgba(255, 0, 0, 0.38) 0%, rgba(255, 0, 0, 0.12) 55%, var(--admin-header-bg, #0f172a) 100%) !important;
+  background: linear-gradient(90deg, rgba(var(--grade-e-rgb), 0.32) 0%, rgba(var(--grade-e-rgb), 0.10) 55%, var(--admin-header-bg, #0f172a) 100%) !important;
 }
 
 .title-area-warning, .title-area.accent-warning, .modal-header.accent-warning, .modal-header.modal-header-warning, #duplicate-students-modal .modal-header, #duplicate-questions-modal .modal-header, #modal-theme-add-late .modal-header {
-  --theme-hex: #ffff00 !important;
-  --theme-rgb: 255, 255, 0 !important;
-  --theme-text: #0f172a !important;
+  --theme-hex: var(--grade-c, #facc15) !important;
+  --theme-rgb: var(--grade-c-rgb) !important;
+  --theme-text: #141414 !important;
   border-left-color: var(--grade-c, #facc15) !important;
-  background: linear-gradient(90deg, rgba(255, 255, 0, 0.38) 0%, rgba(255, 255, 0, 0.12) 55%, var(--admin-header-bg, #0f172a) 100%) !important;
+  background: linear-gradient(90deg, rgba(var(--grade-c-rgb), 0.32) 0%, rgba(var(--grade-c-rgb), 0.10) 55%, var(--admin-header-bg, #0f172a) 100%) !important;
 }
 
 .title-area-vault, .title-area.accent-purple, .modal-header.accent-purple, .modal-header.modal-header-purple {
@@ -8453,11 +8453,11 @@ table td .grade-circle.grade-circle-s,
 }
 
 .title-area-board, .title-area.accent-orange, .modal-header.accent-orange, #modal-theme-open-session .modal-header, #modal-theme-live-monitor .modal-header {
-  --theme-hex: #ff8000 !important;
-  --theme-rgb: 255, 128, 0 !important;
-  --theme-text: #0f172a !important;
+  --theme-hex: var(--grade-d, #f47c2d) !important;
+  --theme-rgb: var(--grade-d-rgb) !important;
+  --theme-text: #141414 !important;
   border-left-color: var(--grade-d, #f47c2d) !important;
-  background: linear-gradient(90deg, rgba(255, 128, 0, 0.38) 0%, rgba(255, 128, 0, 0.12) 55%, var(--admin-header-bg, #0f172a) 100%) !important;
+  background: linear-gradient(90deg, rgba(var(--grade-d-rgb), 0.32) 0%, rgba(var(--grade-d-rgb), 0.10) 55%, var(--admin-header-bg, #0f172a) 100%) !important;
 }
 
 .title-area-admin, .title-area.accent-pink, .modal-header.accent-pink {
@@ -10186,19 +10186,19 @@ body.global-edit-mode-on .student-cell-view {
   display: none !important;
 }
 
-/* Edit Mode ON: Emas (Rich Cyber Gold) */
+/* Edit Mode ON: Editorial / Durian Yellow */
 .btn-edit-mode-global.mode-on {
-  background: linear-gradient(135deg, rgba(255, 215, 0, 0.28) 0%, rgba(217, 119, 6, 0.38) 100%) !important;
-  border: 1.5px solid #FFD700 !important;
-  color: #FFD700 !important;
+  background: linear-gradient(135deg, rgba(var(--grade-c-rgb), 0.25) 0%, rgba(var(--grade-c-rgb), 0.35) 100%) !important;
+  border: 1.5px solid var(--grade-c, #facc15) !important;
+  color: var(--grade-c, #facc15) !important;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35) !important;
   text-shadow: none !important;
 }
 
 .btn-edit-mode-global.mode-on:hover {
-  background: linear-gradient(135deg, rgba(255, 215, 0, 0.45) 0%, rgba(217, 119, 6, 0.55) 100%) !important;
-  border-color: var(--grade-c, #FFFF00) !important;
-  color: var(--grade-c, #FFFF00) !important;
+  background: linear-gradient(135deg, rgba(var(--grade-c-rgb), 0.35) 0%, rgba(var(--grade-c-rgb), 0.45) 100%) !important;
+  border-color: var(--grade-c, #facc15) !important;
+  color: var(--grade-c, #facc15) !important;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35) !important;
 }
 
@@ -11423,7 +11423,7 @@ body.admin-body[data-theme="light"] .grade-circle.grade-circle-c,
 body.admin-body[data-theme="light"] .grade-circle.grade-circle-r,
 body.admin-body[data-theme="light"] .form-pill.grade-c,
 body.admin-body[data-theme="light"] .form-pill.grade-r {
-  background: var(--grade-c, #f59e0b) !important;
+  background: var(--grade-c, #b58900) !important;
   color: #cccccc !important;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15) !important;
 }
@@ -11487,7 +11487,7 @@ body.admin-body[data-theme="light"] .modal-box .modal-body [style*="#ffff00" i],
 body.admin-body[data-theme="light"] .modal-box .modal-body [style*="#facc15" i],
 body.admin-body[data-theme="light"] .bp-setting-badge[style*="#FFFF00" i],
 body.admin-body[data-theme="light"] .bp-setting-badge[style*="#ffff00" i] {
-  color: var(--grade-c, #f59e0b) !important;
+  color: var(--grade-c, #b58900) !important;
 }
 
 body.admin-body[data-theme="light"] td [style*="#95ff00" i],
@@ -11663,7 +11663,7 @@ body.admin-body[data-theme="light"] .blueprint-table-row td:nth-child(8) .bp-set
 body.admin-body[data-theme="light"] .blueprint-table-row td:nth-child(9) .bp-setting-badge,
 body.admin-body[data-theme="light"] .blueprint-table-row .bp-setting-badge[style*="#FFFF00" i],
 body.admin-body[data-theme="light"] .blueprint-table-row .bp-setting-badge[style*="#ffff00" i] {
-  color: var(--grade-c, #f59e0b) !important;
+  color: var(--grade-c, #b58900) !important;
 }
 body.admin-body[data-theme="light"] .blueprint-table-row td:nth-child(10) span {
   color: var(--primary-tactical, #38bdf8) !important;
@@ -12567,13 +12567,13 @@ body.admin-body[data-theme="dark"] th.col-sticky-2 {
 }
 
 body.admin-body[data-theme="light"] .btn-level-up-cell {
-  background: #dcfce7 !important;
+  background: rgba(var(--grade-a-rgb), 0.12) !important;
   border-color: var(--grade-a, #00c000) !important;
   color: var(--grade-a, #00c000) !important;
 }
 
 body.admin-body[data-theme="light"] .btn-level-up-cell:hover {
-  background: #bbf7d0 !important;
+  background: rgba(var(--grade-a-rgb), 0.22) !important;
   border-color: var(--grade-a, #00c000) !important;
 }
 

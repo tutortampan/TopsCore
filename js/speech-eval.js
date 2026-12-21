@@ -83,7 +83,7 @@ export function evaluateSpeechLocally(payload) {
   else if (avgWordsPerTurn >= 3) grammarLevel = 2;
   const grammarScore = grammarLevel * 20;
 
-  // 5. Comprehension (1–5: Substantive Prompt Coverage)
+  // 5. Coverage (1–5: Substantive Prompt Coverage)
   const substantiveStages = new Set(
     studentTurns
       .filter(t => (t.wordCount || t.text.trim().split(/\s+/).filter(Boolean).length) >= 4)
@@ -260,7 +260,7 @@ export async function evaluateAndSaveSpeech(payload) {
       if (!attemptErr && attemptRow) {
         attemptId = attemptRow.id;
 
-        // 2. Insert attempt_answers row containing full 5-pillar JSONB snapshot
+        // 2. Insert attempt_answers row containing full rubric JSONB snapshot
         const { error: ansErr } = await sb.from('attempt_answers').insert({
           attempt_id: attemptId,
           question_id: null,

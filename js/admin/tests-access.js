@@ -1393,7 +1393,7 @@ export async function renderClassTestSessions(container, context = {}) {
           <div id="open-modal-footer-summary" style="font-size:12px; color:var(--admin-text-main, #cbd5e1); font-weight:var(--fw-strong); text-align:center;"></div>
 
           <!-- Confirm Unlock Button: Strictly on Right with Green Accent -->
-          <button type="button" class="btn btn-primary" id="btn-confirm-open-session" style="height:40px; min-height:40px; line-height:40px; font-weight:var(--fw-strong); padding:0 20px; display:inline-flex; align-items:center; gap:10px; font-size:14px; border-radius:6px; letter-spacing:0.04em; text-transform:uppercase; background:var(--grade-a); color:#090D16; border:1.5px solid var(--grade-a); box-shadow:0 0 14px rgba(0,192,0,0.45); cursor:pointer;">
+          <button type="button" class="btn btn-primary" id="btn-confirm-open-session" style="height:40px; min-height:40px; line-height:40px; font-weight:var(--fw-strong); padding:0 20px; display:inline-flex; align-items:center; gap:10px; font-size:14px; border-radius:6px; letter-spacing:0.04em; text-transform:uppercase; background:var(--grade-a); color:#141414; border:1.5px solid var(--grade-a); box-shadow:0 0 14px rgba(var(--grade-a-rgb), 0.38); cursor:pointer;">
             Unlock Test Now
           </button>
         </div>
@@ -1481,7 +1481,7 @@ export async function renderClassTestSessions(container, context = {}) {
           </div>
 
           <!-- Confirm Add Button: Strictly on Right with Green Accent -->
-          <button type="button" class="btn btn-primary" id="btn-confirm-add-late" style="height:40px; min-height:40px; line-height:40px; font-weight:var(--fw-strong); padding:0 20px; display:inline-flex; align-items:center; gap:8px; font-size:14px; border-radius:6px; letter-spacing:0.04em; text-transform:uppercase; background:var(--grade-a); color:#090D16; border:1.5px solid var(--grade-a); box-shadow:0 0 14px rgba(0,192,0,0.45); cursor:pointer;">
+          <button type="button" class="btn btn-primary" id="btn-confirm-add-late" style="height:40px; min-height:40px; line-height:40px; font-weight:var(--fw-strong); padding:0 20px; display:inline-flex; align-items:center; gap:8px; font-size:14px; border-radius:6px; letter-spacing:0.04em; text-transform:uppercase; background:var(--grade-a); color:#141414; border:1.5px solid var(--grade-a); box-shadow:0 0 14px rgba(var(--grade-a-rgb), 0.38); cursor:pointer;">
             Add to Test Now
           </button>
         </div>
@@ -1547,7 +1547,7 @@ export async function renderClassTestSessions(container, context = {}) {
                   <th class="sortable-th" data-sort-key="name" style="padding:6px 10px; text-align:left; font-size:12px; font-weight:var(--fw-strong); cursor:pointer;">NAME <span class="sort-icon" id="th-sort-name"></span></th>
                   <th class="sortable-th" data-sort-key="status" style="padding:6px 6px; text-align:center; font-size:12px; font-weight:var(--fw-strong); cursor:pointer;">TEST STATUS <span class="sort-icon" id="th-sort-status"></span></th>
                   <th class="sortable-th" data-sort-key="progress" style="padding:6px 6px; text-align:center; font-size:12px; font-weight:var(--fw-strong); cursor:pointer;">DONE <span class="sort-icon" id="th-sort-progress"></span></th>
-                  <th class="sortable-th" data-sort-key="score" style="padding:6px 6px; text-align:center; font-size:12px; font-weight:var(--fw-strong); cursor:pointer;">RATE <span class="sort-icon" id="th-sort-score"></span></th>
+                  <th class="sortable-th" data-sort-key="score" style="padding:6px 6px; text-align:center; font-size:12px; font-weight:var(--fw-strong); cursor:pointer;">SCR <span class="sort-icon" id="th-sort-score"></span></th>
                   <th class="sortable-th" data-sort-key="alarm" style="padding:6px 6px; text-align:center; font-size:12px; font-weight:var(--fw-strong); cursor:pointer;">ALARM <span class="sort-icon" id="th-sort-alarm"></span></th>
                   <th style="padding:6px 4px; text-align:center; font-size:12px; font-weight:var(--fw-strong);">ACTION</th>
                 </tr>

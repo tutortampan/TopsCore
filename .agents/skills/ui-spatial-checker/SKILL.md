@@ -22,7 +22,7 @@ npm.cmd run test:admin-spatial
 **Full-Scope Coverage Mandate (Zero Blind Spots):**
 Every `/check-ui` audit MUST cover **all** frontend surfaces without exception:
 - **Files:** all `*.html`, all non-minified `css/**/*.css`, and all inline `style="..."` declarations inside `js/**/*.js`.
-- **Realms:** Admin (`admin.html`, `css/admin*.css`, `js/admin/*.js`), Tutor Desk (`tutor.html`, `css/tutor.css`, `js/tutor.js`, `js/admin/desk.js`), and Student (`index.html`, `dashboard.html`, `test.html`, `result.html`, `conversation.html`, `offline.html`, `css/{style,auth,dashboard,test,result,conversation}.css`, `js/*.js`).
+- **Realms:** Admin (`admin.html`, `css/admin*.css`, `js/admin/*.js`), Tutor Desk (`tutor.html`, `cec-desk.html`, `top-desk.html`, `desk.html`, `css/tutor.css`, `js/tutor.js`, `js/admin/desk.js`), and Student (`index.html`, `cec-gate.html`, `top-gate.html`, `gate.html`, `lobby.html`, `dashboard.html`, `test.html`, `result.html`, `conversation.html`, `offline.html`, `css/{style,auth,dashboard,test,result,conversation}.css`, `js/*.js`).
 - **Components:** pages, topbar, sidebar, Sub Panel, toolbars, cards, wizards, pop-ups/modals, dialogs, tables/datagrids, and buttons (including icon buttons and badges).
 
 ---
@@ -61,17 +61,15 @@ Whenever `/check-ui` is invoked on a live screen, component, or screenshot, insp
 
 ### 5. Color Tokens & Semantic SSOT ("Rubah Satu Maka Rubah Semua")
 - **Dynamic 5-Color Pass-Anchored Grade Vault** (`AGENTS.md` §2.10, `DECISION-094` & `resolveDynamicTier(score, passMin, maxScore)` — **no fixed percentage brackets**):
-  - `★` (`100%` / `maxScore`): Pure Green (`#00c000` / `--grade-a` / Student View: `PERFECT`); Result Page Celebration Gimmick: Vibrant Purple (`--grade-star`: `#a855f7` / `#c084fc`)
-  - `A` **Excellent** (upper `1/3` of `[passMin .. maxScore]`): Pure Green (`#00c000`)
-  - `B` **Very Good** (middle `1/3` of `[passMin .. maxScore]`): Electric Lime (`#95ff00`)
-  - `C` **Good** (lower `1/3` of `[passMin .. maxScore]` — **Passing Standard**): Pure Yellow (`#ffff00`)
-  - `D` **Enough** (upper `1/2` below `passMin`, i.e. `passMin / 2 .. < passMin`): Dark Orange (`#ff8c00`)
-  - `E` **Less** (lower `1/2` below `passMin`, i.e. `< passMin / 2`): Pure Red (`#ff0000`)
-- **Semantic Precision**: Red actions (delete, alert) link to Grade E (`#ff0000`). Yellow warnings link to Grade C (`#ffff00`). Green active states link to Grade A (`#00c000`).
-- **Optimal Text Contrast & 2-Theme Dual-System SSOT (`Light` & `Dark`):** Every UI audit MUST explicitly verify styling, contrast, and token compliance across the **2 official themes (`light`, `dark`/native navy)**:
-  - **Light Theme:** Canvas `#F1F5F9`, Card Body `#FFFFFF`, Inset `#F8FAFC`, Read-Only `#F1F5F9 / #64748B`, Text `#0F172A / #475569`, **Chrome (Sidebar, Topbar, Sub Panel, Dock, Card Header Strip) = Navy (`#131C31`)**, **50px Base Banner = Black (`#000000`)**.
-  - **Dark Theme (Native Navy Palette, Default):** Canvas `#090D16`, Card Body `#131C31` (3px top accent border), Chrome/Inset `#0F172A`, Read-Only `#0B1120 / #64748B`, Text `#F8FAFC / #94A3B8`, **50px Base Banner = Black (`#000000`)**.
-  - Never hardcode incompatible surface/text hexes — always use theme-aware CSS variables (`var(--admin-bg-card)`, `var(--admin-bg-input)`, `var(--admin-text-main)`, `var(--admin-text-muted)`, `var(--admin-border-subtle)`). Dark/Navy surfaces enforce crisp white text (`#ffffff` / `#f8fafc`); light surfaces enforce dark slate text (`#0f172a`).
+  - **TOP Dark (`#0F172A`)**: `★/A` `#22C55E`, `B` `#6CE615`, `C` `#FACC15`, `D` `#F47C2D`, `E` `#EF4444` (Result ★ Gimmick: `#A855F7`).
+  - **CEC Dark (`#141414`)**: `★/A` `#38BDF8`, `B` `#2DD4BF`, `C` `#FACC15`, `D` `#F47C2D`, `E` `#EF4444` (Result ★ Gimmick: `#A855F7`).
+  - **TOP Light Fruit Palette (`#EEEEEE` / `#D3D6DE`)**: `★/A` `#2E6F24` (Kiwi), `B` `#65A30D` (Pear), `C` `#B58900` (Durian), `D` `#EA580C` (Papaya), `E` `#B91C2E` (Pomegranate).
+  - **CEC Light Fruit Palette (`#EEEEEE` / `#D5D5D5`)**: `★/A` `#0369A1` (Blue Java), `B` `#0E7490` (Juniper Berry), `C` `#B58900` (Durian), `D` `#EA580C` (Papaya), `E` `#B91C2E` (Pomegranate).
+- **Surface-Brightness Contrast Rule**: Elements that remain on a dark surface inside Light Mode (`TIME | DAY | DATE`, `#top-program-bar`, `.universal-level-bar`, `#141414`/`#131C31` headers, Admin topbar) MUST use Dark Mode accent tokens so contrast never washes out.
+- **2×2 Institutional Theme SSOT (`CEC Light`, `CEC Dark`, `TOP Light`, `TOP Dark`)**:
+  - **Light Mode (Default for CEC & TOP)**: 5-Level `#EEEEEE` Anti-Glare Scale (Card/Odd `#EEEEEE`, Even `#E1E3E8`/`#E2E2E2`, Canvas/Hover `#D3D6DE`/`#D5D5D5`, Ink `#141414`, Chrome `#131C31` TOP / `#141414` CEC). **Permanent Bottom Banner = `#000000` (Text `#EEEEEE`)**.
+  - **Dark Mode**: Smooth Elevation (`#0F172A` TOP / `#141414` CEC) + `1px solid rgba(255, 255, 255, 0.10)` specular hairline borders + Text `#EEEEEE`. **Permanent Bottom Banner = `#000000` (Text `#EEEEEE`)**.
+  - Never hardcode incompatible surface/text hexes — always use theme-aware CSS variables (`var(--admin-bg-card)`, `var(--admin-bg-input)`, `var(--admin-text-main)`, `var(--admin-text-muted)`, `var(--admin-border-subtle)`). Dark/Navy surfaces enforce `#EEEEEE` / `#F8FAFC` text; light `#EEEEEE` surfaces enforce `#141414` text.
 
 ### 6. Button Sizes & CTA Spatial Golden Rules
 - **In-Panel / Toolbar Buttons**: Strictly **30px** height (`height: 30px !important; line-height: 28px !important;`).
@@ -98,3 +96,9 @@ Whenever `/check-ui` is invoked on a live screen, component, or screenshot, insp
 - **Button Width Standardization:**
   - Text-labeled buttons remain fluid (`width: auto`, `flex: 1`, or `width: 100%`) to adapt cleanly across viewports.
   - Fixed-width icon/control buttons enforce Round-Ten symmetry: **Micro Square (`20×20px`)**, **In-Panel / Toolbar Square (`30×30px`)**, and **Header / Bottom-Bar / Modal Square (`40×40px`)** (plus `50px`/`60px`/`70px`/`100px` for hero mic/topic controls).
+
+### 10. Person Identity Card (`.person-bento-card`), Gate/Desk Parity & Lobby Layout (`§5.1–§5.2`)
+- **Unified Borderless Bento Card**: All Student Cards (Gate, Lobby, Result) and Tutor Cards (Gate, Desk) use `.person-bento-card` (`border: none`, `border-radius: 10px`, `10px` padding/gap, `10px` perimeter clearance, no `#top-institution-banner` on Lobby/Result).
+- **40px Title Card**: `16px` Title Case name + honorific (`Mr.`/`Miss`/`King`/`Queen`) left-aligned; `16px` metadata right-aligned (`CEC Tutor` `#facc15` / `TOP Tutor` `#38bdf8` / `Program Batch` space-separated). Gate/Desk header uses CEC Black (`#141414`) / TOP Navy (`#131c31`); Lobby/Result header uses Grade color (`var(--tier-color)`) with Black text in Dark Mode and White text in Light Mode.
+- **Gate & Desk Parity**: Zero `.tutor-gate-card` double-containment; `#tutor-login-select` (`40px`, TOP Navy `#131c31` / CEC Black `#141414`, white text) sits **above** Tutor Card; Student Gate Program & Batch pills lock to `40px`; zero `"Forgot your PIN?"` text; neutral PIN action keys (`C` & `⌫`).
+- **Lobby Layout**: Hidden table column headers, bottom-docked switcher (`.dock-tab-header--bottom`), and `50px` bottom Class & Next Test CTA bars with inverted theme contrast.

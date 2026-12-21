@@ -557,24 +557,24 @@ class DialogueRoomApp {
       const isSelected = !isFinished && qIdx === activeIdx;
       const isLocked = !hasDone && !isSelected;
 
-      let rowBg = '#cccccc';
-      let rowText = '#94a3b8';
-      let noColor = '#94a3b8';
+      let rowBg = 'var(--clr-surface-2)';
+      let rowText = 'var(--clr-text-3)';
+      let noColor = 'var(--clr-text-3)';
       let statusCellsHtml = `<td colspan="${spCount}" style="text-align:center; padding:4px; vertical-align:middle;"><span style="display:inline-flex; align-items:center; justify-content:center;" title="Locked"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--grade-c)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg></span></td>`;
 
       if (hasDone) {
-        rowBg = 'rgba(56, 189, 248, 0.22)';
-        rowText = '#0f172a';
-        noColor = '#0f172a';
+        rowBg = 'rgba(var(--grade-a-rgb), 0.14)';
+        rowText = 'var(--clr-text-1)';
+        noColor = 'var(--clr-text-1)';
         statusCellsHtml = speakers.map((_, sIdx) => `
-          <td style="text-align:center; padding:2px; vertical-align:middle;${sIdx < spCount - 1 ? ' border-right:1px solid #cbd5e1;' : ''}">
+          <td style="text-align:center; padding:2px; vertical-align:middle;${sIdx < spCount - 1 ? ' border-right:1px solid var(--clr-border-subtle);' : ''}">
             <span style="color:var(--grade-a); font-size:16px; font-weight:var(--fw-strong);" title="Completed (3/3)">✔</span>
           </td>
         `).join('');
       } else if (isSelected) {
-        rowBg = '#cccccc';
-        rowText = '#0f172a';
-        noColor = '#0284c7';
+        rowBg = 'var(--clr-surface-1)';
+        rowText = 'var(--clr-text-1)';
+        noColor = 'var(--clr-accent, #0284c7)';
         statusCellsHtml = speakers.map((sp, sIdx) => {
           const cnt = Math.min(3, Number(qTurns[sp?.id] || 0));
           const isTurnNow = sp?.id && sp.id === this.activeTurnId;
@@ -587,10 +587,10 @@ class DialogueRoomApp {
               ? `<span style="display:inline-flex; align-items:center; gap:3px; font-size:12px; font-weight:var(--fw-strong); color:${clr};"><span class="conv-rec-dot"></span>${cnt}</span>`
               : `<span class="conv-rec-dot" title="Speaking now (0/3)"></span>`;
           } else {
-            cellInner = `<span style="font-size:12px; font-weight:var(--fw-strong); color:${cnt > 0 ? clr : '#94a3b8'};">${cnt}</span>`;
+            cellInner = `<span style="font-size:12px; font-weight:var(--fw-strong); color:${cnt > 0 ? clr : 'var(--clr-text-3)'};">${cnt}</span>`;
           }
           return `
-            <td style="text-align:center; padding:2px; vertical-align:middle;${sIdx < spCount - 1 ? ' border-right:1px solid #cbd5e1;' : ''}" title="${esc(this._formatCallName(sp, `Speaker ${sIdx + 1}`))}: ${cnt}/3">
+            <td style="text-align:center; padding:2px; vertical-align:middle;${sIdx < spCount - 1 ? ' border-right:1px solid var(--clr-border-subtle);' : ''}" title="${esc(this._formatCallName(sp, `Speaker ${sIdx + 1}`))}: ${cnt}/3">
               ${cellInner}
             </td>
           `;
@@ -598,9 +598,9 @@ class DialogueRoomApp {
       }
 
       return `
-        <tr data-conv-qidx="${qIdx}" style="background:${rowBg}; border-bottom:${isSelected ? '2px solid #06b6d4' : '1px solid #cbd5e1'}; ${isSelected ? 'outline:2px solid #06b6d4; outline-offset:-2px;' : ''} cursor:${isLocked ? 'not-allowed' : 'pointer'};">
-          <td style="text-align:center; font-size:12px; font-weight:var(--fw-strong); color:${noColor}; padding:5px 2px; vertical-align:middle; border-right:1px solid #cbd5e1;">${qIdx + 1}</td>
-          <td style="text-align:left; font-size:12px; font-weight:${isSelected ? 'var(--fw-strong)' : 'var(--fw-body)'}; color:${rowText}; line-height:1.25; padding:5px 8px; vertical-align:middle; white-space:normal; word-break:break-word; border-right:1px solid #cbd5e1;">${esc(qText)}</td>
+        <tr data-conv-qidx="${qIdx}" style="background:${rowBg}; border-bottom:${isSelected ? '2px solid var(--clr-accent, #06b6d4)' : '1px solid var(--clr-border-subtle)'}; ${isSelected ? 'outline:2px solid var(--clr-accent, #06b6d4); outline-offset:-2px;' : ''} cursor:${isLocked ? 'not-allowed' : 'pointer'};">
+          <td style="text-align:center; font-size:12px; font-weight:var(--fw-strong); color:${noColor}; padding:5px 2px; vertical-align:middle; border-right:1px solid var(--clr-border-subtle);">${qIdx + 1}</td>
+          <td style="text-align:left; font-size:12px; font-weight:${isSelected ? 'var(--fw-strong)' : 'var(--fw-body)'}; color:${rowText}; line-height:1.25; padding:5px 8px; vertical-align:middle; white-space:normal; word-break:break-word; border-right:1px solid var(--clr-border-subtle);">${esc(qText)}</td>
           ${statusCellsHtml}
         </tr>
       `;
@@ -613,7 +613,7 @@ class DialogueRoomApp {
     const speakerSubHdrCells = speakers.map((sp, sIdx) => {
       const spName = sp?.id === this.student?.id ? 'You' : this._formatCallName(sp, `S${sIdx + 1}`);
       const initial = (spName === 'You' ? 'Y' : spName.replace(/^(Mr\.|Ms\.)\s*/i, '').trim().charAt(0) || `S${sIdx + 1}`).toUpperCase();
-      return `<th style="width:30px; text-align:center; font-size:12px; font-weight:var(--fw-strong); color:${hdrColors[sIdx % hdrColors.length]} !important; padding:4px 2px; vertical-align:middle;${sIdx < spCount - 1 ? ' border-right:1px solid #334155;' : ''}" title="${esc(spName)}">${esc(initial)}</th>`;
+      return `<th style="width:30px; text-align:center; font-size:12px; font-weight:var(--fw-strong); color:${hdrColors[sIdx % hdrColors.length]} !important; padding:4px 2px; vertical-align:middle;${sIdx < spCount - 1 ? ' border-right:1px solid var(--clr-border-subtle);' : ''}" title="${esc(spName)}">${esc(initial)}</th>`;
     }).join('');
     feed.innerHTML = `
       <style>
@@ -626,11 +626,11 @@ class DialogueRoomApp {
           background: #ef4444; animation: convRecPulse 1.1s ease-in-out infinite;
         }
       </style>
-      <table id="conv-questions-table" style="width:100%; height:100%; border-collapse:collapse; table-layout:fixed; background:#cccccc;">
+      <table id="conv-questions-table" style="width:100%; height:100%; border-collapse:collapse; table-layout:fixed; background:var(--clr-surface-2);">
         <thead>
-          <tr style="background:#0f172a !important; border-bottom:1px solid #334155; height:40px; min-height:40px; max-height:40px;">
-            <th style="width:34px; text-align:center; font-size:12px; font-weight:var(--fw-strong); color:#cccccc !important; letter-spacing:0.3px; padding:4px 2px; border-right:1px solid #334155; vertical-align:middle;">NO</th>
-            <th style="text-align:left; font-size:12px; font-weight:var(--fw-strong); color:#cccccc !important; letter-spacing:0.3px; padding:4px 8px; border-right:1px solid #334155; vertical-align:middle;">QUESTIONS</th>
+          <tr style="background:var(--clr-surface-3) !important; border-bottom:1px solid var(--clr-border-subtle); height:40px; min-height:40px; max-height:40px;">
+            <th style="width:34px; text-align:center; font-size:12px; font-weight:var(--fw-strong); color:var(--clr-text-1) !important; letter-spacing:0.3px; padding:4px 2px; border-right:1px solid var(--clr-border-subtle); vertical-align:middle;">NO</th>
+            <th style="text-align:left; font-size:12px; font-weight:var(--fw-strong); color:var(--clr-text-1) !important; letter-spacing:0.3px; padding:4px 8px; border-right:1px solid var(--clr-border-subtle); vertical-align:middle;">QUESTIONS</th>
             ${speakerSubHdrCells}
           </tr>
         </thead>

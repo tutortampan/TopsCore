@@ -2945,7 +2945,7 @@ During a Basic English remedial session, a `Selection` exam (`1BSC-B` / `BASIC_E
      - The dark Title Area (`#000000`/`#141414` for CEC, `#131c31` for TOP) renders across both Light & Dark themes, while the card body follows the active theme.
      - Explicitly permitted exception to `§1.5.1`: `.person-bento-card` displays the `16px` full name left-aligned (`#eeeeee`/`#ffffff`) and `16px` metadata (`.person-bento-meta`) right-aligned (`CEC Tutor` `#facc15`, `TOP Tutor` `#38bdf8`, or `Program Batch`), visible in both Light and Dark themes.
   2. **Tutor Gate Layout & Neutral PIN Keys (`cec-desk.html`, `top-desk.html`)**:
-     - The Tutor Card sits **above** the `Tutor Name` selector (`#tutor-login-select`).
+     - The `Tutor Name` selector (`#tutor-login-select`) sits **above** the Tutor Card (`40px` height, Navy `#131c31` for TOP, Black `#141414` for CEC, white text `#eeeeee`), aligned in a single borderless layer (`gap: 10px`, zero `.tutor-gate-card` double-containment).
      - The top brand area scales dynamically `100px–160px` (`clamp(100px, 16vh, 160px)`) with a strict `10px` gap to the card.
      - PIN action keys (`C` & `⌫`) use neutral colors in both Dark and Light themes (never cyan/yellow accent overrides).
   3. **Strict Student vs Tutor Portal Separation**:
@@ -2954,3 +2954,15 @@ During a Basic English remedial session, a `Selection` exam (`1BSC-B` / `BASIC_E
      - TOP Desk omits CEC's `1st | 2nd | 3rd` level bar and `English Area` tab, rendering the alphabetical TOP Program selector (`EVNIKOM | SHERATON | TAMATA`) in the 60px top slot.
   5. **Legacy Rule Deprecation**:
      - Legacy `ui-invariants.md §5.3` single-gateway `INSTITUTION -> PROGRAM -> BATCH` rules are formally marked `[OBSOLETE / SUPERSEDED by §5.2 & DECISION-102]`.
+
+---
+
+## DECISION-103: Universal Borderless Bento Cards, Gate/Desk Structural Parity & Lobby 50px Bottom Bars SSOT
+
+- **Status**: Accepted & Implemented
+- **Date**: 2026-12-22
+- **Scope**: `.agents/rules/ui-invariants.md` (`§5.1`, `§5.2`, `§5.6`), `AGENTS.md` (`§2.23`, `§2.41`, `§5.2`), `.antigravityrules`, `css/style.css`, `css/auth.css`, `css/tutor.css`, `css/result.css`, `css/dashboard.css`, `lobby.html`, `result.html`, `cec-gate.html`, `top-gate.html`, `gate.html`, `cec-desk.html`, `top-desk.html`
+- **Decision**:
+  1. **Universal Borderless Cards (`border: none`)**: All `.person-bento-card` instances (Gate, Desk, Lobby, Result), Student Gate `.cascade-inner`, Tutor Gate/Desk containers, and Result cards use borderless surfaces (`border: none`) with subtle matte elevation shadows (`10px` radius, `10px` gap/perimeter).
+  2. **Gate & Desk Structural Parity**: Student Gate collapsed Program & Batch pills lock to `40px` height; `"Forgot your PIN? Contact your teacher."` is permanently removed; Tutor Gate removes outer `.tutor-gate-card` double-containment so `#tutor-login-select` (`40px` above card), `#tutor-login-preview`, and `.tutor-gate-pin-box` stack cleanly in one layer.
+  3. **Lobby 50px Bottom Bars & Bottom Table Switcher (`lobby.html`)**: `#top-institution-banner` is removed on Lobby & Result; Lobby table column headers are hidden (`display: none`); the table tab switcher (`RANK | TESTS | ATTEND | FINES | FINAL`) docks at the bottom of `#bottom-dock-section`; `#dashboard-classes-section` and `#up-next-section` lock to `50px` height with inverted theme contrast on the CTA bar.

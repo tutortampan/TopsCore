@@ -14,8 +14,8 @@
   <link rel="stylesheet" href="css/style.min.css?v=20261102_v103">
   <style>
     body {
-      background: #060b18;
-      color: #f8fafc;
+      background: var(--clr-bg, #0f172a);
+      color: var(--clr-text-1, #eeeeee);
       font-family: var(--font-body, 'Inter', sans-serif);
       display: flex;
       align-items: center;
@@ -27,8 +27,8 @@
       text-align: center;
     }
     .offline-card {
-      background: #0f172a;
-      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: var(--clr-surface-2, #1b2845);
+      border: 1px solid var(--clr-border-subtle, rgba(255, 255, 255, 0.1));
       border-radius: 16px;
       padding: 40px 30px;
       max-width: 430px;
@@ -51,11 +51,11 @@
       font-weight:var(--fw-strong);
       letter-spacing: -0.02em;
       margin: 0 0 10px;
-      color: #cccccc;
+      color: var(--clr-text-1, #eeeeee);
     }
     p {
       font-size: 14px;
-      color: #94a3b8;
+      color: var(--clr-text-2, #94a3b8);
       line-height: 1.6;
       margin: 0 0 20px;
     }
@@ -74,7 +74,7 @@
     }
     .btn-retry {
       background: var(--primary-tactical, #38bdf8);
-      color: #cccccc;
+      color: #0f172a;
       border: none;
       padding: 10px 30px;
       font-size: 14px;

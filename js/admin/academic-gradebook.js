@@ -52,12 +52,19 @@ function getMinMaxCellColor(raw, min, max) {
   return getDynamicScoreColor(Number(raw), min != null ? min : null, max || 100);
 }
 
-function normalizeGradeSlotKey(rawKey) {
+function normalizeGradeSlotKey(rawKey, subjectCode = '') {
   const k = String(rawKey || '').trim().toUpperCase();
-  if (k === 'W1' || k === 'U1') return 'EX1';
-  if (k === 'W2' || k === 'U2') return 'EX2';
-  if (k === 'W3' || k === 'U3') return 'EX3';
-  if (k === 'W4') return 'EX4';
+  const subj = String(subjectCode || '').trim().toUpperCase();
+  const isPeriodicUSubj = ['GRAMMAR', 'SPEAKING', 'BASIC', 'GFS', 'PRONUNCIATION'].includes(subj);
+  if (k === 'U1') return 'EX1';
+  if (k === 'U2') return 'EX2';
+  if (k === 'U3') return 'EX3';
+  if (!isPeriodicUSubj) {
+    if (k === 'W1') return 'EX1';
+    if (k === 'W2') return 'EX2';
+    if (k === 'W3') return 'EX3';
+    if (k === 'W4') return 'EX4';
+  }
   return k;
 }
 
@@ -426,16 +433,24 @@ export async function renderAcademicGradebook({ container, currentClass, student
           }))
         : [];
       const mergedMap = new Map();
+      const isPeriodicUSubj = ['GRAMMAR', 'SPEAKING', 'BASIC', 'GFS', 'PRONUNCIATION'].includes(sbSubjectCode);
       sheetRows.forEach(r => {
-        const ek = normalizeGradeSlotKey(r.exam_key);
+        const rawK = String(r.exam_key || '').trim().toUpperCase();
+        if (isPeriodicUSubj && /^W[1-4]$/.test(rawK)) return;
+        const ek = normalizeGradeSlotKey(rawK, sbSubjectCode);
         if (r.student_id && ek) mergedMap.set(`${r.student_id}::${ek}`, { ...r, exam_key: ek });
       });
       const sbKeys = new Set();
       sbRows.forEach(r => {
-        const ek = normalizeGradeSlotKey(r.exam_key);
+        const rawK = String(r.exam_key || '').trim().toUpperCase();
+        if (isPeriodicUSubj && /^W[1-4]$/.test(rawK)) return;
+        if (sbSubjectCode === 'VOCABULARY' && /^EX[1-4]$/.test(rawK) && Number(r.target_score || 0) >= 200 && Number(r.raw_score || 0) <= 100) return;
+        const ek = normalizeGradeSlotKey(rawK, sbSubjectCode);
         if (r.student_id && ek) {
           sbKeys.add(`${r.student_id}::${ek}`);
-          mergedMap.set(`${r.student_id}::${ek}`, { ...r, exam_key: ek });
+          if (!mergedMap.has(`${r.student_id}::${ek}`)) {
+            mergedMap.set(`${r.student_id}::${ek}`, { ...r, exam_key: ek });
+          }
         }
       });
       exams = Array.from(mergedMap.values());

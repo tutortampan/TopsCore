@@ -3,12 +3,13 @@
 All grading, score coloring, and achievement predicates across **CEC** and **TOP** MUST use the dynamic pass-anchored engine (`resolveDynamicTier(score, passMin, maxScore)` / `getGradeColorByScore()` in `js/grading.js`). Static percentage brackets are **obsolete and prohibited**.
 
 ## 1. Dynamic 5-Color Tier Formula (Relative to `passMin` & `maxScore`)
-- **`E` — `LESS`** (`0` to `< passMin / 2`): Pure Red (`--grade-e` / `#FF0000`)
-- **`D` — `ENOUGH`** (`passMin / 2` to `< passMin`): Dark Orange (`--grade-d` / `#FF8C00`) *(Below Pass)*
-- **`C` — `GOOD`** (`[passMin, passMin + 1/3 span)`): Pure Yellow (`--grade-c` / `#FFFF00`) — **Official Passing Standard**
-- **`B` — `VERY GOOD`** (`[passMin + 1/3 span, passMin + 2/3 span)`): Electric Lime (`--grade-b` / `#95ff00`)
-- **`A` — `EXCELLENT`** (`[passMin + 2/3 span, maxScore)`): Pure Green (`--grade-a` / `#00c000`)
-- **`★`** (`score >= maxScore` / `100%`): Pure Green (`#00c000`; Result Page celebration gimmick: Vibrant Purple `--grade-star` `#a855f7`). Predicate: **`EXCELLENT`** on transcripts/certificates, **`PERFECT`** on Student View / Result Page.
+Color values resolve through CSS variables (`--grade-e` .. `--grade-star`) according to the locked **2×2 Institutional Theme SSOT** (`ui-invariants.md` §3.5):
+- **`E` — `LESS`** (`0` to `< passMin / 2`): `--grade-e` (**TOP/CEC Dark**: `#EF4444` · **Light Fruit**: `#B91C2E` Pomegranate)
+- **`D` — `ENOUGH`** (`passMin / 2` to `< passMin`): `--grade-d` (**TOP/CEC Dark**: `#F47C2D` · **Light Fruit**: `#EA580C` Papaya) *(Below Pass)*
+- **`C` — `GOOD`** (`[passMin, passMin + 1/3 span)`): `--grade-c` (**TOP/CEC Dark**: `#FACC15` · **Light Fruit**: `#B58900` Durian) — **Official Passing Standard**
+- **`B` — `VERY GOOD`** (`[passMin + 1/3 span, passMin + 2/3 span)`): `--grade-b` (**TOP Dark**: `#6CE615`, **CEC Dark**: `#2DD4BF` · **TOP Light**: `#65A30D` Pear, **CEC Light**: `#0E7490` Juniper Berry)
+- **`A` — `EXCELLENT`** (`[passMin + 2/3 span, maxScore)`): `--grade-a` (**TOP Dark**: `#22C55E`, **CEC Dark**: `#38BDF8` · **TOP Light**: `#2E6F24` Kiwi, **CEC Light**: `#0369A1` Blue Java)
+- **`★`** (`score >= maxScore` / `100%`): `--grade-a` (Result Page celebration gimmick: `--grade-star` `#A855F7`). Predicate: **`EXCELLENT`** on transcripts/certificates, **`PERFECT`** on Student View / Result Page.
 
 ## 2. Mandatory Guardrails
 1. **No Fixed Percentage Brackets**: Never hardcode static scales (`60/70/80/90` or `30/60/70/90`). Default `passMin = 60%` when `maxScore = 100` is only the default example, not a fixed scale.

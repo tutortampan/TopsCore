@@ -966,7 +966,7 @@ body.admin-body[data-theme="light"] .grade-circle.grade-circle-c,
 body.admin-body[data-theme="light"] .grade-circle.grade-circle-r,
 body.admin-body[data-theme="light"] .form-pill.grade-c,
 body.admin-body[data-theme="light"] .form-pill.grade-r {
-  background: var(--grade-c, #f59e0b) !important;
+  background: var(--grade-c, #b58900) !important;
   color: #cccccc !important;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15) !important;
 }
@@ -1030,7 +1030,7 @@ body.admin-body[data-theme="light"] .modal-box .modal-body [style*="#ffff00" i],
 body.admin-body[data-theme="light"] .modal-box .modal-body [style*="#facc15" i],
 body.admin-body[data-theme="light"] .bp-setting-badge[style*="#FFFF00" i],
 body.admin-body[data-theme="light"] .bp-setting-badge[style*="#ffff00" i] {
-  color: var(--grade-c, #f59e0b) !important;
+  color: var(--grade-c, #b58900) !important;
 }
 
 body.admin-body[data-theme="light"] td [style*="#95ff00" i],
@@ -1206,7 +1206,7 @@ body.admin-body[data-theme="light"] .blueprint-table-row td:nth-child(8) .bp-set
 body.admin-body[data-theme="light"] .blueprint-table-row td:nth-child(9) .bp-setting-badge,
 body.admin-body[data-theme="light"] .blueprint-table-row .bp-setting-badge[style*="#FFFF00" i],
 body.admin-body[data-theme="light"] .blueprint-table-row .bp-setting-badge[style*="#ffff00" i] {
-  color: var(--grade-c, #f59e0b) !important;
+  color: var(--grade-c, #b58900) !important;
 }
 body.admin-body[data-theme="light"] .blueprint-table-row td:nth-child(10) span {
   color: var(--primary-tactical, #38bdf8) !important;
@@ -2110,13 +2110,13 @@ body.admin-body[data-theme="dark"] th.col-sticky-2 {
 }
 
 body.admin-body[data-theme="light"] .btn-level-up-cell {
-  background: #dcfce7 !important;
+  background: rgba(var(--grade-a-rgb), 0.12) !important;
   border-color: var(--grade-a, #00c000) !important;
   color: var(--grade-a, #00c000) !important;
 }
 
 body.admin-body[data-theme="light"] .btn-level-up-cell:hover {
-  background: #bbf7d0 !important;
+  background: rgba(var(--grade-a-rgb), 0.22) !important;
   border-color: var(--grade-a, #00c000) !important;
 }
 
