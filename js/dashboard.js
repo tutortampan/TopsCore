@@ -1305,6 +1305,83 @@ import {
       }
     }
 
+    async function enforceMicrophonePermissionGate(initialRes = null) {
+      let existing = document.getElementById('mic-permission-gate-modal');
+      if (!existing) {
+        existing = document.createElement('div');
+        existing.id = 'mic-permission-gate-modal';
+        existing.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(9,13,22,0.92);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:10px;box-sizing:border-box;';
+        existing.innerHTML = `
+          <div style="width:100%;max-width:420px;background:#0f172a;border:1px solid rgba(255,45,135,0.45);border-radius:10px;padding:20px;display:flex;flex-direction:column;gap:10px;box-sizing:border-box;box-shadow:0 20px 50px rgba(0,0,0,0.6);">
+            <div style="display:flex;align-items:center;gap:10px;">
+              <div style="width:40px;height:40px;min-width:40px;border-radius:10px;background:rgba(255,45,135,0.15);border:1px solid rgba(255,45,135,0.4);display:flex;align-items:center;justify-content:center;color:#ff2d87;">
+                ${getSvgIcon('mic', 20)}
+              </div>
+              <div style="display:flex;flex-direction:column;gap:2px;">
+                <div style="font-size:14px;font-weight:800;color:#f8fafc;letter-spacing:0.3px;">MICROPHONE REQUIRED</div>
+                <div style="font-size:12px;color:#94a3b8;">Required before entering exams &amp; speaking tasks</div>
+              </div>
+            </div>
+            <div id="mic-gate-status-msg" style="font-size:12px;line-height:1.5;color:#fbbf24;background:rgba(245,158,11,0.1);border:1px solid rgba(245,158,11,0.3);border-radius:8px;padding:10px;">
+              Your microphone is not active yet. Please allow microphone access to continue.
+            </div>
+            <button type="button" id="btn-mic-gate-enable" style="width:100%;height:40px;min-height:40px;border-radius:8px;border:1.5px solid var(--grade-a, #00c000);background:var(--grade-a, #00c000);color:#090D16;font-size:12px;font-weight:800;letter-spacing:0.4px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;">
+              ${getSvgIcon('mic', 16)}
+              <span>ALLOW &amp; TEST MICROPHONE</span>
+            </button>
+          </div>
+        `;
+        document.body.appendChild(existing);
+      }
+
+      const msgEl = existing.querySelector('#mic-gate-status-msg');
+      const btnEl = existing.querySelector('#btn-mic-gate-enable');
+      if (msgEl && initialRes?.message) {
+        msgEl.textContent = initialRes.message;
+      }
+      existing.style.display = 'flex';
+
+      return new Promise((resolve) => {
+        let resolved = false;
+        const finish = () => {
+          if (resolved) return;
+          resolved = true;
+          window.removeEventListener('focus', onFocusRetry);
+          document.removeEventListener('visibilitychange', onVisRetry);
+          existing.style.display = 'none';
+          resolve(true);
+        };
+
+        const runCheck = async (fromGesture = false) => {
+          if (btnEl) {
+            btnEl.disabled = true;
+            btnEl.style.opacity = '0.7';
+          }
+          const res = await checkMicrophoneOnEntry(fromGesture);
+          if (btnEl) {
+            btnEl.disabled = false;
+            btnEl.style.opacity = '1';
+          }
+          if (res?.ok) {
+            finish();
+            return;
+          }
+          if (msgEl) {
+            msgEl.textContent = res?.message || 'Microphone is not active. Please allow microphone access in your browser settings and try again.';
+          }
+        };
+
+        const onFocusRetry = () => { runCheck(false); };
+        const onVisRetry = () => { if (!document.hidden) runCheck(false); };
+        window.addEventListener('focus', onFocusRetry);
+        document.addEventListener('visibilitychange', onVisRetry);
+
+        if (btnEl) {
+          btnEl.onclick = () => runCheck(true);
+        }
+      });
+    }
+
     document.getElementById('card-status-mic')?.addEventListener('click', () => checkMicrophoneOnEntry(true));
     document.getElementById('btn-retry-mic')?.addEventListener('click', () => checkMicrophoneOnEntry(true));
 
@@ -1505,7 +1582,10 @@ import {
 
       if (photoUrl) {
         applyPhotoEverywhere(photoUrl);
-        checkMicrophoneOnEntry();
+        const micRes = await checkMicrophoneOnEntry(false);
+        if (!micRes?.ok) {
+          await enforceMicrophonePermissionGate(micRes);
+        }
         return;
       }
 
