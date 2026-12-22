@@ -24,10 +24,10 @@ assert(adminHtml.includes('id="admin-logout-btn"'), 'admin.html must contain #ad
 assert(adminHtml.includes('Exit Console') || adminHtml.includes('EXIT') || adminHtml.includes('Exit'), 'admin-logout-btn must contain clean Exit label/title');
 console.log('  ✓ Top corner verified: "ADMIN/TUTOR", dynamic role label, and SVG logout Exit');
 
-// Ensure top-right Day/Night theme switcher exists in admin.html and old sidebar-footer is removed
-assert(adminHtml.includes('id="btn-theme-daynight"'), 'admin.html must contain #btn-theme-daynight');
+// Ensure Dark Mode theme switcher is purged (Single Hybrid Light Theme SSOT) and old sidebar-footer is removed
+assert(!adminHtml.includes('id="btn-theme-daynight"'), 'admin.html must NOT contain #btn-theme-daynight (single Hybrid Light theme)');
 assert(!adminHtml.includes('class="sidebar-footer'), 'admin.html must not contain legacy .sidebar-footer');
-console.log('  ✓ Top-right Day/Night theme switcher verified and legacy .sidebar-footer purged');
+console.log('  ✓ Single Hybrid Light theme verified (#btn-theme-daynight & legacy .sidebar-footer purged)');
 
 // Check admin-topbar-actions is clean of the old toggle
 const topbarActionsMatch = adminHtml.match(/<div class="admin-topbar-actions" id="admin-topbar-actions">([\s\S]*?)<\/div>/);

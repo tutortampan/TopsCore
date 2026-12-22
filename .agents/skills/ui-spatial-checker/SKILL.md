@@ -60,16 +60,15 @@ Whenever `/check-ui` is invoked on a live screen, component, or screenshot, insp
 - **Master Edit Mode**: Centered 20px input/select height.
 
 ### 5. Color Tokens & Semantic SSOT ("Rubah Satu Maka Rubah Semua")
-- **Dynamic 5-Color Pass-Anchored Grade Vault** (`AGENTS.md` §2.10, `DECISION-094` & `resolveDynamicTier(score, passMin, maxScore)` — **no fixed percentage brackets**):
-  - **TOP Dark (`#0F172A`)**: `★/A` `#22C55E`, `B` `#6CE615`, `C` `#FACC15`, `D` `#F47C2D`, `E` `#EF4444` (Result ★ Gimmick: `#A855F7`).
-  - **CEC Dark (`#141414`)**: `★/A` `#38BDF8`, `B` `#2DD4BF`, `C` `#FACC15`, `D` `#F47C2D`, `E` `#EF4444` (Result ★ Gimmick: `#A855F7`).
-  - **TOP Light Fruit Palette (`#EEEEEE` / `#D3D6DE`)**: `★/A` `#2E6F24` (Kiwi), `B` `#65A30D` (Pear), `C` `#B58900` (Durian), `D` `#EA580C` (Papaya), `E` `#B91C2E` (Pomegranate).
-  - **CEC Light Fruit Palette (`#EEEEEE` / `#D5D5D5`)**: `★/A` `#0369A1` (Blue Java), `B` `#0E7490` (Juniper Berry), `C` `#B58900` (Durian), `D` `#EA580C` (Papaya), `E` `#B91C2E` (Pomegranate).
-- **Surface-Brightness Contrast Rule**: Elements that remain on a dark surface inside Light Mode (`TIME | DAY | DATE`, `#top-program-bar`, `.universal-level-bar`, `#141414`/`#131C31` headers, Admin topbar) MUST use Dark Mode accent tokens so contrast never washes out.
-- **2×2 Institutional Theme SSOT (`CEC Light`, `CEC Dark`, `TOP Light`, `TOP Dark`)**:
-  - **Light Mode (Default for CEC & TOP)**: 5-Level `#EEEEEE` Anti-Glare Scale (Card/Odd `#EEEEEE`, Even `#E1E3E8`/`#E2E2E2`, Canvas/Hover `#D3D6DE`/`#D5D5D5`, Ink `#141414`, Chrome `#131C31` TOP / `#141414` CEC). **Permanent Bottom Banner = `#000000` (Text `#EEEEEE`)**.
-  - **Dark Mode**: Smooth Elevation (`#0F172A` TOP / `#141414` CEC) + `1px solid rgba(255, 255, 255, 0.10)` specular hairline borders + Text `#EEEEEE`. **Permanent Bottom Banner = `#000000` (Text `#EEEEEE`)**.
-  - Never hardcode incompatible surface/text hexes — always use theme-aware CSS variables (`var(--admin-bg-card)`, `var(--admin-bg-input)`, `var(--admin-text-main)`, `var(--admin-text-muted)`, `var(--admin-border-subtle)`). Dark/Navy surfaces enforce `#EEEEEE` / `#F8FAFC` text; light `#EEEEEE` surfaces enforce `#141414` text.
+- **Single Hybrid Light Theme (4-Layer Contrast Architecture)**: Dark Canvas/Header/Dock/CTA (**TOP** `#131C31` Navy, **CEC** `#141414` Charcoal, locked banner **`#000000`** `40px`), Light Surface Cards (`#FFFFFF` / `#F4F5F8` TOP, `#FFFFFF` / `#F5F5F7` CEC), Soft Inset (`#E6E9F0` TOP, `#EBECEE` CEC), **Zero Tint & Solid Colors SSOT** (no `color-mix()` super-header tints, no decorative `opacity < 1` fading on grades/text/active elements, no heavy `rgba(0,0,0,>=0.5)` shadows).
+- **Dynamic 5-Color Pass-Anchored Fruit Grade Vault** (`AGENTS.md` §2.10, `resolveDynamicTier(score, passMin, maxScore)`):
+  - **TOP Fruit Palette**: `★/A` `#2E6F24` (Kiwi), `B` `#4D7C0F` (Pear), `C` `#B58900` (Durian), `D` `#C2410C` (Papaya), `E` `#B91C2E` (Pomegranate) *(Result ★ Gimmick: `#A855F7`)*.
+  - **CEC Fruit Palette**: `★/A` `#0369A1` (Blue Java), `B` `#0E7490` (Juniper Berry), `C` `#B58900` (Durian), `D` `#C2410C` (Papaya), `E` `#B91C2E` (Pomegranate) *(Result ★ Gimmick: `#A855F7`)*.
+  - **Grade C Durian Header Contrast**: Text on `#B58900` header MUST be `#141414` (`6.10:1`).
+- **Brand Micro-Accents & Surface-Brightness Contrast Rule**:
+  - **TOP Brand Accent = Dusty Rose** (`#9F465C` light / `#E08FA3` dark bg / `#F7E8EC` halo) — zero cyan leaks on TOP chrome.
+  - **CEC Brand Accent = Durian** (`#B58900` light / `#FACC15` dark bg / `#FBF3D5` halo).
+  - Elements on dark surfaces (`TIME | DAY | DATE`, `#141414`/`#131C31` headers, Admin topbar) MUST use bright dark-surface accent tokens.
 
 ### 6. Button Sizes & CTA Spatial Golden Rules
 - **In-Panel / Toolbar Buttons**: Strictly **30px** height (`height: 30px !important; line-height: 28px !important;`).
@@ -83,7 +82,7 @@ Whenever `/check-ui` is invoked on a live screen, component, or screenshot, insp
 
 ### 7. Viewport & 100vh Screen Lock
 - Root `html` and `body` strictly locked to `100vh` without outer page scroll.
-- `#admin-console` set to `calc(100vh - 50px)` for the 50px locked base banner.
+- `#admin-console` set to `calc(100vh - 40px)` for the uniform **40px** locked base banner (matching mobile).
 - Sub Panel (Lower Panel) strictly locked to **40px** height.
 - Modals bound to **75vh–80vh** max-height with internal scroll in `.modal-body`.
 
@@ -99,6 +98,6 @@ Whenever `/check-ui` is invoked on a live screen, component, or screenshot, insp
 
 ### 10. Person Identity Card (`.person-bento-card`), Gate/Desk Parity & Lobby Layout (`§5.1–§5.2`)
 - **Unified Borderless Bento Card**: All Student Cards (Gate, Lobby, Result) and Tutor Cards (Gate, Desk) use `.person-bento-card` (`border: none`, `border-radius: 10px`, `10px` padding/gap, `10px` perimeter clearance, no `#top-institution-banner` on Lobby/Result).
-- **40px Title Card**: `16px` Title Case name + honorific (`Mr.`/`Miss`/`King`/`Queen`) left-aligned; `16px` metadata right-aligned (`CEC Tutor` `#facc15` / `TOP Tutor` `#38bdf8` / `Program Batch` space-separated). Gate/Desk header uses CEC Black (`#141414`) / TOP Navy (`#131c31`); Lobby/Result header uses Grade color (`var(--tier-color)`) with Black text in Dark Mode and White text in Light Mode.
+- **40px Title Card**: `16px` Title Case name + honorific (`Mr.`/`Miss`/`King`/`Queen`) left-aligned; `16px` metadata right-aligned (`CEC Tutor` `#facc15` / `TOP Tutor` `#e08fa3` / `Program Batch` space-separated). Gate/Desk header uses CEC Black (`#141414`) / TOP Navy (`#131c31`); Lobby/Result header uses Grade color (`var(--tier-color)`) with `#EEEEEE` text (except Durian Grade C `#B58900`, which uses `#141414`).
 - **Gate & Desk Parity**: Zero `.tutor-gate-card` double-containment; `#tutor-login-select` (`40px`, TOP Navy `#131c31` / CEC Black `#141414`, white text) sits **above** Tutor Card; Student Gate Program & Batch pills lock to `40px`; zero `"Forgot your PIN?"` text; neutral PIN action keys (`C` & `⌫`).
 - **Lobby Layout**: Hidden table column headers, two-tier navigation (`CLASSROOM | EVALUATION | CLASSMATES` top dock bar + dynamic bottom `.dock-tab-header--bottom`: `RANK | TESTS | ATTEND` without `LIVE` badge, or `REPORT CARD | ENGLISH AREA | FINAL PRACTICE`), photo-only SVG crowns (`top: 2px` inside photo, never in name lists), `PTS` = daily tasks vs color/`GRD` = Exam grade, and `50px` bottom Class & Next Test CTA bars with inverted theme contrast.

@@ -793,20 +793,18 @@ function setSessionMode(mode) {
 }
 
 /**
- * Theme Controller (2x2 Institutional Theme: Light <-> Dark, Scoped per Institution)
+ * Theme Controller (Single Hybrid Light Theme SSOT)
  */
 function initTheme() {
-  applyInstitutionTheme(_currentTenant || 'CEC', null, 'tutor');
+  applyInstitutionTheme(_currentTenant || 'CEC', 'light', 'tutor');
 }
 
-function applyTheme(theme = null) {
-  return applyInstitutionTheme(_currentTenant || 'CEC', theme, 'tutor');
+function applyTheme() {
+  return applyInstitutionTheme(_currentTenant || 'CEC', 'light', 'tutor');
 }
 
 function toggleTutorTheme() {
-  const next = toggleInstitutionTheme('tutor', _currentTenant || 'CEC');
-  const labels = { dark: 'Dark Mode', light: 'Light Mode' };
-  showTutorToast(`Theme: ${labels[next] || next}`, next === 'light' ? 'sun' : 'moon', 'info', 2000);
+  return applyInstitutionTheme(_currentTenant || 'CEC', 'light', 'tutor');
 }
 window.toggleTutorTheme = toggleTutorTheme;
 
@@ -817,7 +815,6 @@ document.addEventListener('DOMContentLoaded', async () => {
     initTenantContext();
     initTheme();
     document.getElementById('btn-tutor-logout')?.addEventListener('click', window.logoutTutorDesk);
-    document.getElementById('btn-tutor-theme-toggle')?.addEventListener('click', toggleTutorTheme);
     initOfflineSyncEngine();
     _sb = await getSupabase();
     setupEventListeners();
@@ -1260,9 +1257,8 @@ window.logoutTutorDesk = () => {
  * 2. Setup DOM Event Listeners
  */
 function setupEventListeners() {
-  // Bottom Banner Logout (Left) & Theme Switcher (Right)
+  // Bottom Banner Logout (Left)
   document.getElementById('btn-tutor-logout')?.addEventListener('click', window.logoutTutorDesk);
-  document.getElementById('btn-tutor-theme-toggle')?.addEventListener('click', toggleTutorTheme);
 
   // Unified 4-Tab Bottom Navigation Dock (ATTEND | SCORES | FINES | PAY)
   document.getElementById('btn-dock-attend')?.addEventListener('click', () => {
@@ -1521,7 +1517,7 @@ function updateTutorCard(tutorOrCode = 'VOCABULARY') {
   // 1. Gender-Themed Title Area Banner (Lime for Male, Pink for Female)
   const isMale = tutor.gender === 'male';
   if (bannerEl) {
-    bannerEl.className = `tutor-card-banner ${isMale ? 'gender-male' : 'gender-female'}`;
+    bannerEl.className = `person-bento-head person-bento-head--2line tutor-card-banner ${isMale ? 'gender-male' : 'gender-female'}`;
   }
   // Full Name with Gender Title in Sentence/Title Case (Uniform Person Card SSOT)
   if (nameEl) {
@@ -5478,9 +5474,12 @@ async function openStudentProfileDossier(studentId) {
   modal.innerHTML = `
     <div style="flex:1 1 0;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:10px;">
       <div class="person-bento-card" style="margin:0;flex-shrink:0;">
-        <div class="person-bento-head" style="background:${hdrBg};">
-          <span class="person-bento-name">${escapeHtml(fullName)}</span>
-          <span class="person-bento-meta" style="color:${isCec ? '#facc15' : '#38bdf8'};">${escapeHtml(progMeta)}</span>
+        <div class="person-bento-head person-bento-head--2line" style="background:${hdrBg};">
+          <div class="person-bento-head-text">
+            <span class="person-bento-name">${escapeHtml(fullName)}</span>
+            <span class="person-bento-meta" style="color:${isCec ? '#facc15' : '#38bdf8'};">${escapeHtml(progMeta)}</span>
+          </div>
+          <img src="${isCec ? 'icons/cec-logo.svg' : 'icons/top-logo.svg'}" alt="${isCec ? 'CEC' : 'TOP'}" class="person-bento-inst-logo" style="display:block !important;" />
         </div>
         <div class="person-bento-body">
           <div class="person-bento-avatar">

@@ -851,10 +851,7 @@ if (typeof window !== 'undefined') {
     // (_tenantRouteMemory and CEC_ONLY_SECTIONS declared above before showConsole)
 
     function getNormalizedTheme() {
-      let t = null;
-      try { t = localStorage.getItem('topscore_theme'); } catch (_) {}
-      if (t === 'navy' || t === 'black') t = 'dark';
-      return t === 'light' ? 'light' : 'dark';
+      return 'light';
     }
 
     function runInstantThemeFrame(fn) {
@@ -1153,66 +1150,19 @@ if (typeof window !== 'undefined') {
     }
 
     function setupThemeSwitcher() {
-      const buttons = document.querySelectorAll('.btn-theme-toggle');
-      const dayNightBtn = document.getElementById('btn-theme-daynight');
-      if (!buttons.length && !dayNightBtn) return;
-      let currentTheme = getNormalizedTheme();
-
-      function apply(theme) {
-        if (theme === 'navy' || theme === 'black') theme = 'dark';
-        if (!['light', 'dark'].includes(theme)) theme = 'dark';
-        const inst = typeof getActiveTenant === 'function' ? getActiveTenant() : 'CEC';
-        runInstantThemeFrame(() => {
-          document.documentElement.setAttribute('data-institution', inst);
-          document.body.setAttribute('data-institution', inst);
-          document.documentElement.setAttribute('data-theme', theme);
-          document.body.setAttribute('data-theme', theme);
-          try {
-            localStorage.setItem(`topscore_admin_theme_${inst}`, theme);
-            localStorage.setItem('topscore_theme', theme);
-          } catch (_) {}
-          if (typeof applyInstitutionTheme === 'function') {
-            applyInstitutionTheme(inst, theme, 'admin');
-          }
-        });
-
-        buttons.forEach(btn => {
-          const btnTheme = (btn.dataset.theme === 'navy' || btn.dataset.theme === 'black') ? 'dark' : btn.dataset.theme;
-          if (btnTheme === theme) {
-            btn.classList.add('active');
-          } else {
-            btn.classList.remove('active');
-          }
-        });
-        if (dayNightBtn) {
-          dayNightBtn.title = theme === 'light' ? 'Day Mode (Click for Night Mode)' : 'Night Mode (Click for Day Mode)';
-        }
-      }
-
-      apply(currentTheme);
-
-      buttons.forEach(b => {
-        b.onclick = () => {
-          const rawTarget = b.dataset.theme || 'dark';
-          const targetTheme = (rawTarget === 'navy' || rawTarget === 'black') ? 'dark' : rawTarget;
-          apply(targetTheme);
-          if (typeof showToast === 'function') {
-            const labels = { light: 'Light Theme', dark: 'Dark Theme' };
-            showToast(`Theme switched: ${labels[targetTheme] || targetTheme}`, 'info');
-          }
-        };
-      });
-
-      if (dayNightBtn) {
-        dayNightBtn.onclick = () => {
-          const cur = document.documentElement.getAttribute('data-theme') || 'dark';
-          const targetTheme = cur === 'light' ? 'dark' : 'light';
-          apply(targetTheme);
-          if (typeof showToast === 'function') {
-            const labels = { light: 'Light Theme', dark: 'Dark Theme' };
-            showToast(`Theme switched: ${labels[targetTheme] || targetTheme}`, 'info');
-          }
-        };
+      const inst = typeof getActiveTenant === 'function' ? getActiveTenant() : 'CEC';
+      document.documentElement.setAttribute('data-institution', inst);
+      document.body.setAttribute('data-institution', inst);
+      document.documentElement.setAttribute('data-theme', 'light');
+      document.body.setAttribute('data-theme', 'light');
+      document.body.classList.add('theme-light');
+      document.body.classList.remove('theme-dark');
+      try {
+        localStorage.removeItem(`topscore_admin_theme_${inst}`);
+        localStorage.removeItem('topscore_theme');
+      } catch (_) {}
+      if (typeof applyInstitutionTheme === 'function') {
+        applyInstitutionTheme(inst, 'light', 'admin');
       }
     }
 

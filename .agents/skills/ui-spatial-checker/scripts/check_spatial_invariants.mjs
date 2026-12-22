@@ -30,12 +30,12 @@ assert.ok(
 );
 console.log('  ✔ Root 100vh lock & zero outer page scroll verified');
 
-// Banner deduction (50px per TopsCore Banner SSOT)
+// Banner deduction (40px uniform per TopsCore Banner SSOT)
 assert.ok(
-  adminCss.includes('height: calc(100vh - 50px) !important;'),
-  '[Rule 1.1 & 1.8] #admin-console must deduct 50px for #bottom-ad-banner'
+  adminCss.includes('height: calc(100vh - 40px) !important;'),
+  '[Rule 1.1 & 1.8] #admin-console must deduct 40px for #bottom-app-banner'
 );
-console.log('  ✔ #admin-console 50px banner deduction verified');
+console.log('  ✔ #admin-console 40px banner deduction verified');
 
 // Universal Sub Panel (Lower Panel) 40px height
 assert.ok(

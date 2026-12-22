@@ -257,7 +257,7 @@ function buildMatrixHtml(vocabClasses, activeClassId, isAllUnlocked = false, fil
       { value: 'sequential', label: 'Sequential' }
     ];
 
-    const rowBg = isThisActive ? 'background:rgba(56,189,248,0.04);' : 'opacity:0.85;';
+    const rowBg = isThisActive ? 'background:var(--clr-surface-2);' : '';
     const tdBase = 'padding:0 8px; height:30px; vertical-align:middle; white-space:nowrap; overflow:visible !important; text-overflow:clip !important;';
 
     // 1. Words Task Row

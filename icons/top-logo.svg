@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 702" width="1200" height="702" role="img" aria-label="top">
+  <!-- Pure white C1-tangent analytic vector retrace of lowercase 'top' ribbon mark (zero masks, zero stubs) -->
+  <g fill="#FFFFFF">
+    <rect x="0" y="128" width="298" height="113" />
+    <path d="M 76,0 L 198,0 L 198,396 C 198,434 226,462 264,462 C 292,462 316,448 334,424 L 406,496 C 366,548 310,579 240,579 C 144,579 76,506 76,404 Z" />
+    <path d="M 729.13,207.18 A 233,233 0 1,0 733.67,478.49 L 871.05,279.75 A 113,113 0 1,1 860,388.19 L 860,554.73 A 235,235 0 1,0 770.69,210.37 L 633.31,409.12 A 111,111 0 1,1 650.22,321.33 Z" />
+    <path d="M 749,702 L 749,519.62 L 871,343.12 L 871,702 Z" />
+  </g>
+</svg>

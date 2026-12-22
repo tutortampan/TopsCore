@@ -1926,11 +1926,32 @@ import {
         `;
       };
 
+      const setCardInteractive = (isInteractive) => {
+        if (isInteractive) {
+          container.setAttribute('role', 'button');
+          container.setAttribute('tabindex', '0');
+          container.style.cursor = 'pointer';
+          container.classList.add('is-full-panel-btn');
+          container.onkeydown = (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              if (typeof container.onclick === 'function') container.onclick(e);
+            }
+          };
+        } else {
+          container.removeAttribute('role');
+          container.removeAttribute('tabindex');
+          container.style.cursor = 'default';
+          container.classList.remove('is-full-panel-btn');
+          container.onkeydown = null;
+        }
+      };
+
       if (isManualClass) {
         container.classList.remove('is-story', 'is-basic', 'is-locked', 'is-unlocked', 'is-remedial');
         container.classList.add('is-manual');
         container.onclick = null;
-        container.style.cursor = 'default';
+        setCardInteractive(false);
         renderUnifiedCapsuleCard({
           title: 'Tutor Evaluated',
           centeredOnly: true,
@@ -2523,11 +2544,12 @@ import {
           countBox: isVocabClass ? singleCapsuleRemainingReps : null,
           countTitle: `Remaining repetitions needed: ${singleCapsuleRemainingReps}`,
           rightHtml: `
-            <button type="button" class="next-test-go-btn next-asm-go-btn is-start is-single-capsule-play" aria-label="Start Task" title="Start Task - Click to practice">
+            <button type="button" class="next-test-go-btn next-asm-go-btn is-start is-single-capsule-play" tabindex="-1" aria-hidden="true">
               <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><polygon points="7 4 20 12 7 20 7 4"></polygon></svg>
             </button>
           `,
         });
+        setCardInteractive(true);
 
         if (nextAssignment.isPair && (!isVocabClass || hasPhrasesComp)) {
           const wordsP = nextAssignment.isUnified
@@ -2671,11 +2693,12 @@ import {
             title: examMainTitle,
             subTitle: examTopicSub || (isRemedialSess ? `Remedial (${remMin}m left)` : (isFlexible ? 'Official Exam' : `Official Exam (${remMin}m left)`)),
             rightHtml: `
-              <button type="button" class="next-test-go-btn next-asm-go-btn is-single-capsule-play ${btnClass}" title="${escapeHtml(playTitle)}" aria-label="${escapeHtml(playTitle)}">
+              <button type="button" class="next-test-go-btn next-asm-go-btn is-single-capsule-play ${btnClass}" tabindex="-1" aria-hidden="true">
                 ${btnIcon}
               </button>
             `,
           });
+          setCardInteractive(true);
 
           if (nextAssignment.isPair && (!isVocabClass || hasExamPhrasesComp)) {
             const wBest = nextAssignment.isUnified
@@ -7524,37 +7547,6 @@ import {
       actionBtn?.addEventListener('click', onAction, { once: true });
       modal.addEventListener('click', onBackdrop, { once: true });
     };
-
-    // Theme Toggle (Bottom Right)
-    document.getElementById('btn-student-theme-toggle')?.addEventListener('click', () => {
-      const inst = String(session?.institution_name || '').trim().toUpperCase();
-      toggleInstitutionTheme('student', inst === 'TOP' || inst === 'CEC' ? inst : null);
-      const activeTier = document.body.dataset.tier || 'NEW';
-      const resolvedTheme = getGradeTheme(activeTier, false, inst === 'TOP' || inst === 'CEC' ? inst : null);
-      const resolvedColor = resolvedTheme.color || '#38bdf8';
-      const resolvedRgb = parseHexRgb(resolvedColor);
-      document.documentElement.style.setProperty('--tier-color', resolvedColor);
-      document.documentElement.style.setProperty('--tier-rgb', resolvedRgb);
-      document.body.style.setProperty('--tier-color', resolvedColor);
-      document.body.style.setProperty('--tier-rgb', resolvedRgb);
-      window._tierColor = resolvedColor;
-      window._tierRgb = resolvedRgb;
-      const gradeCardEl = document.getElementById('dashboard-grade-legend') || document.querySelector('.grade-card');
-      if (gradeCardEl) {
-        gradeCardEl.style.setProperty('--tier-color', resolvedColor, 'important');
-        gradeCardEl.style.setProperty('--tier-rgb', resolvedRgb, 'important');
-      }
-      const welcomeBannerEl = document.getElementById('welcome-banner-section');
-      if (welcomeBannerEl) {
-        welcomeBannerEl.style.setProperty('--tier-color', resolvedColor, 'important');
-        welcomeBannerEl.style.setProperty('--tier-rgb', resolvedRgb, 'important');
-      }
-      const lbEl = document.getElementById('batch-leaderboard-container');
-      if (lbEl) {
-        lbEl.style.setProperty('--tier-color', resolvedColor, 'important');
-        lbEl.style.setProperty('--tier-rgb', resolvedRgb, 'important');
-      }
-    });
 
     // Logout
     document.getElementById('logout-btn')?.addEventListener('click', () => {

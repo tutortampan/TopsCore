@@ -15,10 +15,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/style.min.css?v=20261222_v378" />
-  <link rel="stylesheet" href="css/tutor.min.css?v=20261222_v378" />
+  <link rel="stylesheet" href="css/style.min.css?v=20261223_v379" />
+  <link rel="stylesheet" href="css/tutor.min.css?v=20261223_v379" />
   <link rel="preload" href="./js/vendor/supabase.js" as="script" />
-  <link rel="modulepreload" href="./js/tutor.js?v=20261222_v378" />
+  <link rel="modulepreload" href="./js/tutor.js?v=20261223_v379" />
   <link rel="modulepreload" href="./js/api.js" />
   <link rel="modulepreload" href="./js/app.js?v=20261106_v160" />
   <link rel="modulepreload" href="./js/grading.js" />
@@ -32,13 +32,16 @@
   
   <!-- Mandatory Tutor Login Gate (Hidden once authenticated for this institution) -->
   <div id="tutor-login-gate" class="hidden tutor-gate-overlay" style="position:fixed;inset:0 0 40px 0;z-index:9500;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:0;overflow:hidden;">
-    <div class="tutor-gate-brand" style="width:100%;min-height:100px;max-height:150px;flex:1 1 auto;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:10px;box-sizing:border-box;"><img src="icons/top-logo-white.png" alt="TOP" style="height:50%;max-height:50%;width:auto;max-width:100%;object-fit:contain;" /></div>
+    <div class="tutor-gate-brand" style="width:100%;min-height:100px;max-height:150px;flex:1 1 auto;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:10px;box-sizing:border-box;"><img src="icons/top-logo.svg" alt="TOP" style="height:50%;max-height:50%;width:auto;max-width:100%;object-fit:contain;" /></div>
     <div class="tutor-gate-body" style="width:100%;max-width:450px;margin:0 auto;padding:10px;box-sizing:border-box;flex:1 1 0;min-height:0;display:flex;flex-direction:column;gap:10px;">
         <select id="tutor-login-select" class="tutor-gate-select" aria-label="Tutor Name" style="width:100%;height:40px;padding:0 10px;border-radius:10px;font-size:14px;font-weight:var(--fw-strong);flex-shrink:0;"></select>
         <div id="tutor-login-preview" class="tutor-gate-preview person-bento-card" style="--bento-accent:#131c31;flex-shrink:0;">
-          <div class="person-bento-head">
-            <div id="tutor-login-fullname" class="person-bento-name">—</div>
-            <div class="person-bento-meta">TOP Tutor</div>
+          <div class="person-bento-head person-bento-head--2line">
+            <div class="person-bento-head-text">
+              <div id="tutor-login-fullname" class="person-bento-name">—</div>
+              <div class="person-bento-meta">TOP Tutor</div>
+            </div>
+            <img src="icons/top-logo.svg" alt="TOP" class="person-bento-inst-logo person-bento-inst-logo--top" />
           </div>
           <div class="person-bento-body">
             <div class="person-bento-avatar"><img id="tutor-login-avatar" src="icons/top-tutor-icon-192.png" alt="Tutor" /></div>
@@ -201,9 +204,12 @@
 
           <!-- Section C: TUTOR CARD (Apple Bento Inset Person Card SSOT) -->
           <div class="tutor-id-card-item person-bento-card" id="tutor-profile-card" style="--bento-accent:#131c31;">
-            <div class="person-bento-head" id="tutor-card-banner">
-              <span class="person-bento-name" id="tutor-card-name">Mr. Taufan Hadi Ahmad</span>
-              <span class="person-bento-meta">TOP Tutor</span>
+            <div class="person-bento-head person-bento-head--2line" id="tutor-card-banner">
+              <div class="person-bento-head-text">
+                <span class="person-bento-name" id="tutor-card-name">Mr. Taufan Hadi Ahmad</span>
+                <span class="person-bento-meta">TOP Tutor</span>
+              </div>
+              <img src="icons/top-logo.svg" alt="TOP" class="person-bento-inst-logo person-bento-inst-logo--top" />
             </div>
             <div class="person-bento-body">
               <div class="person-bento-avatar" id="tutor-avatar-container" title="Photo managed strictly via Admin Panel">
@@ -453,7 +459,7 @@
         </div>
         <div class="component-selector-modal-footer">
           <button type="button" class="btn-modal-cancel" id="btn-cancel-select-exam">CLOSE</button>
-          <button type="button" class="btn-modal-confirm-pay" id="btn-confirm-start-exam" style="background:linear-gradient(135deg, var(--grade-d, #ff8c00) 0%, var(--grade-d, #ff8c00) 100%);">START EXAM &rarr;</button>
+          <button type="button" class="btn-modal-confirm-pay" id="btn-confirm-start-exam" style="background:var(--grade-d, #ff8c00);border:none;border-radius:999px;">START EXAM &rarr;</button>
         </div>
       </div>
     </div>
@@ -499,17 +505,17 @@
           STUDENT CHECK-IN QRIS
         </div>
         <div class="tutor-modal-body" style="display:flex; flex-direction:column; align-items:center; gap:10px; padding:10px;">
-          <div class="dynamic-qr-box" style="width:200px; height:200px; background:#eeeeee; border-radius:8px; padding:10px; display:flex; align-items:center; justify-content:center; box-sizing:border-box; box-shadow:0 4px 16px rgba(0,0,0,0.4);">
+          <div class="dynamic-qr-box" style="width:200px; height:200px; background:#eeeeee; border-radius:10px; padding:10px; display:flex; align-items:center; justify-content:center; box-sizing:border-box; box-shadow:none;">
             <canvas id="qr-canvas" width="180" height="180"></canvas>
           </div>
-          <div style="background:var(--clr-surface-2); border:1px solid var(--clr-border-subtle); border-radius:8px; padding:10px 20px; width:100%; box-sizing:border-box;">
+          <div style="background:var(--clr-surface-2); border:none; border-radius:10px; padding:10px 20px; width:100%; box-sizing:border-box;">
             <div style="font-size: 12px; color:var(--clr-text-2); font-weight:var(--fw-strong); text-transform:uppercase; letter-spacing:0.05em;">6-CHAR CHECK-IN PIN:</div>
             <div id="modal-qris-pin-text" style="font-size:22px; font-weight:var(--fw-strong); color:var(--clr-accent, #38bdf8); font-family: 'Inter', sans-serif; letter-spacing:0.12em; margin:4px 0;">--</div>
             <div id="modal-qris-countdown" style="font-size: 12px; color:var(--clr-text-2); font-weight:var(--fw-strong);">Rotating in 30s</div>
           </div>
         </div>
         <div class="tutor-modal-footer" style="justify-content:center; padding:10px 20px;">
-          <button type="button" class="btn-modal-cancel" id="btn-close-qris-modal" style="width:100%; height:40px; font-size: 12px; font-weight:var(--fw-strong); border-radius:6px; text-transform:uppercase; letter-spacing:0.04em;">BACK TO ATTENDANCE</button>
+          <button type="button" class="btn-modal-cancel" id="btn-close-qris-modal" style="width:100%; height:40px; font-size: 12px; font-weight:var(--fw-strong); border-radius:999px; border:none; text-transform:uppercase; letter-spacing:0.04em;">BACK TO ATTENDANCE</button>
         </div>
       </div>
     </div>
@@ -571,22 +577,10 @@
       <button type="button" class="banner-brand-wrap" id="pwa-inline-refresh-btn" title="Refresh / Sync" aria-label="Refresh / Sync" onclick="window.location.reload();" style="pointer-events:auto;background:transparent;border:none;height:30px;min-height:30px;padding:0 10px;margin:0;cursor:pointer;color:inherit;font:inherit;letter-spacing:inherit;">
         <img src="icons/topscore-logo-white.png" alt="TopsCore" class="banner-logo-img" style="height:20px;width:auto;object-fit:contain;display:block;" />
       </button>
-      <button type="button" class="tutor-banner-theme-btn" id="btn-tutor-theme-toggle" title="Switch Theme (Dark / Light)" aria-label="Switch Theme (Dark / Light)">
-        <svg id="tutor-theme-icon-sun" class="hidden" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <circle cx="12" cy="12" r="5"></circle>
-          <line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line>
-          <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
-          <line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line>
-          <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
-        </svg>
-        <svg id="tutor-theme-icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
-        </svg>
-      </button>
     </div>
 
   </div>
 
-  <script type="module" src="js/tutor.js?v=20261222_v378"></script>
+  <script type="module" src="js/tutor.js?v=20261223_v379"></script>
 </body>
 </html>

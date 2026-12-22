@@ -9,28 +9,28 @@
   <meta http-equiv="Content-Language" content="en" />
   <style>
     html, body {
-      background-color: #0f172a;
-      color: #eeeeee;
+      background-color: #d5d5d5;
+      color: #141414;
     }
-    html[data-institution="CEC"][data-theme="dark"],
-    html[data-institution="CEC"][data-theme="dark"] body {
-      background-color: #141414 !important;
-      color: #eeeeee !important;
-    }
-    html[data-institution="CEC"][data-theme="light"],
-    html[data-institution="CEC"][data-theme="light"] body {
+    html[data-theme="light"][data-institution="CEC"],
+    html[data-theme="light"][data-institution="CEC"] body {
       background-color: #d5d5d5 !important;
       color: #141414 !important;
     }
-    html[data-institution="TOP"][data-theme="dark"],
-    html[data-institution="TOP"][data-theme="dark"] body {
-      background-color: #0f172a !important;
-      color: #eeeeee !important;
-    }
-    html[data-institution="TOP"][data-theme="light"],
-    html[data-institution="TOP"][data-theme="light"] body {
+    html[data-theme="light"][data-institution="TOP"],
+    html[data-theme="light"][data-institution="TOP"] body {
       background-color: #d3d6de !important;
       color: #141414 !important;
+    }
+    html:not([data-theme="light"])[data-institution="CEC"],
+    html:not([data-theme="light"])[data-institution="CEC"] body {
+      background-color: #141414 !important;
+      color: #eeeeee !important;
+    }
+    html:not([data-theme="light"])[data-institution="TOP"],
+    html:not([data-theme="light"])[data-institution="TOP"] body {
+      background-color: #0f172a !important;
+      color: #eeeeee !important;
     }
   </style>
   <script>
@@ -72,11 +72,8 @@
         }
         var instPre = String(sess.institution_name || instParam || localStorage.getItem('topscore_locked_institution') || '').trim().toUpperCase();
         if (instPre === 'CEC' || instPre === 'TOP') {
-          var savedMode = localStorage.getItem('topscore_student_theme_' + instPre);
-          if (savedMode === 'navy') savedMode = 'dark';
-          var modePre = (savedMode === 'light' || savedMode === 'dark') ? savedMode : (instPre === 'TOP' ? 'light' : 'dark');
           document.documentElement.setAttribute('data-institution', instPre);
-          document.documentElement.setAttribute('data-theme', modePre);
+          document.documentElement.setAttribute('data-theme', 'light');
         }
         // Instant Pre-Paint Tier Hydration: Apply authentic saved dashboard color before CSS/DOM paints
         var cRaw = localStorage.getItem('topscore_tier_' + sess.student_id) || sessionStorage.getItem('topscore_tier_' + sess.student_id);
@@ -98,18 +95,18 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/style.min.css?v=20261222_v378" />
-  <link rel="stylesheet" href="css/dashboard.min.css?v=20261222_v378" />
-  <link rel="stylesheet" href="css/components/avatars.min.css?v=20261222_v378" />
+  <link rel="stylesheet" href="css/style.min.css?v=20261223_v379" />
+  <link rel="stylesheet" href="css/dashboard.min.css?v=20261223_v379" />
+  <link rel="stylesheet" href="css/components/avatars.min.css?v=20261223_v379" />
   <link rel="preload" href="./js/vendor/supabase.js" as="script" />
-  <link rel="modulepreload" href="./js/dashboard.js?v=20261222_v378" />
+  <link rel="modulepreload" href="./js/dashboard.js?v=20261223_v379" />
   <link rel="modulepreload" href="./js/api.js?v=20261127_v689" />
   <link rel="modulepreload" href="./js/app.js?v=20261106_v160" />
   <link rel="modulepreload" href="./js/session.js?v=20261106_v160" />
   <link rel="modulepreload" href="./js/svg-icons.js?v=20261114_v485" />
   <!-- Instant Transition Prefetch Pipeline (Prefetch test room while student browses dashboard) -->
   <link rel="prefetch" href="test.html" />
-  <link rel="prefetch" href="css/test.min.css?v=20261222_v378" />
+  <link rel="prefetch" href="css/test.min.css?v=20261223_v379" />
   <link rel="prefetch" href="js/test.js" />
   <!-- Web App Manifest & PWA Metadata -->
   <link rel="manifest" href="manifest.json" />
@@ -133,14 +130,18 @@
 
     <!-- Hero Identity Bar: Apple Bento Inset Person Card (10px Perimeter + 40px 1-Line Title Card) -->
     <section id="welcome-banner-section" class="welcome-banner card person-bento-card person-bento-card--graded" aria-labelledby="welcome-name">
-      <div class="person-bento-head">
-        <h1 id="welcome-name" class="person-bento-name">Student</h1>
-        <div id="welcome-meta-wrapper" class="person-bento-meta" style="display:flex;gap:5px;align-items:center;">
-          <span id="meta-inst" class="hidden">CEC</span>
-          <span id="meta-prog">CAMP</span>
-          <span id="meta-batch">131</span>
-          <span id="meta-lvl" class="hidden">3RD STEP</span>
+      <div class="person-bento-head person-bento-head--2line">
+        <div class="person-bento-head-text">
+          <h1 id="welcome-name" class="person-bento-name">Student</h1>
+          <div id="welcome-meta-wrapper" class="person-bento-meta" style="display:flex;gap:6px;align-items:center;">
+            <span id="meta-inst" class="hidden">CEC</span>
+            <span id="meta-prog">CAMP</span>
+            <span id="meta-batch">131</span>
+            <span id="meta-lvl" class="hidden">3RD STEP</span>
+          </div>
         </div>
+        <img src="icons/top-logo.svg" alt="TOP" class="person-bento-inst-logo person-bento-inst-logo--top" />
+        <img src="icons/cec-logo.svg" alt="CEC" class="person-bento-inst-logo person-bento-inst-logo--cec" />
       </div>
 
       <div class="person-bento-body">
@@ -892,9 +893,9 @@
 
 
   <script type="module" src="./js/svg-icons.js?v=20261222_v2"></script>
-  <script type="module" src="./js/dashboard.js?v=20261222_v378"></script>
+  <script type="module" src="./js/dashboard.js?v=20261223_v379"></script>
   <!-- PWA Service Worker & Install Handler -->
-  <script type="module" src="./js/pwa.js?v=20261222_v378"></script>
+  <script type="module" src="./js/pwa.js?v=20261223_v379"></script>
 
 
   <div id="bottom-app-banner" class="topscore-locked-banner">
@@ -906,20 +907,8 @@
       </svg>
     </button>
     <div class="bottom-bar-center">
-      <img src="icons/topscore-logo-white.png" alt="TopsCore" class="banner-logo-img" style="height:20px;width:auto;object-fit:contain;display:block;" />
+      <img src="icons/topscore-logo-white.png" alt="TopsCore" class="banner-logo-img" />
     </div>
-    <button type="button" class="bottom-bar-btn btn-theme-square" id="btn-student-theme-toggle" title="Switch Theme (Dark / Light)" aria-label="Switch Theme (Dark / Light)">
-      <svg id="theme-icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <circle cx="12" cy="12" r="5"></circle>
-        <line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line>
-        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
-        <line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line>
-        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
-      </svg>
-      <svg id="theme-icon-moon" class="hidden" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
-      </svg>
-    </button>
   </div>
 </body>
 </html>

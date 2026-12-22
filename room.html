@@ -62,14 +62,8 @@
         try { inst = (sessionStorage.getItem('topscore_active_tenant') || '').toUpperCase(); } catch (_) {}
       }
       if (inst !== 'TOP' && inst !== 'CEC') inst = 'CEC';
-      var t = urlTheme;
-      if (!t) {
-        try { t = localStorage.getItem('topscore_theme'); } catch (_) {}
-      }
-      if (t === 'navy' || t === 'black') t = 'dark';
-      if (t !== 'light' && t !== 'dark') t = 'dark';
       document.documentElement.setAttribute('data-institution', inst);
-      document.documentElement.setAttribute('data-theme', t);
+      document.documentElement.setAttribute('data-theme', 'light');
     })();
   </script>
 </head>
@@ -176,10 +170,6 @@
           <!-- Elevated sleek summary KPI tabs render dynamically here -->
         </div>
         <div class="admin-topbar-actions" id="admin-topbar-actions"></div>
-        <button type="button" class="btn-theme-daynight" id="btn-theme-daynight" title="Switch Theme (Light / Dark)" aria-label="Toggle Light/Dark Theme">
-          <svg class="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
-          <svg class="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
-        </button>
       </header>
 
       <main class="admin-content" id="admin-content-area">
@@ -501,7 +491,7 @@
   <script type="module" src="./js/svg-icons.js?v=20261116_v603"></script>
   <script type="module" src="./js/admin/admin-init.js?v=20261221_v711"></script>
   <script type="module" src="js/admin/app.js?v=20261221_v715"></script>
-  <script type="module" src="./js/pwa.js?v=20261222_v378"></script>
+  <script type="module" src="./js/pwa.js?v=20261223_v379"></script>
 
 
 

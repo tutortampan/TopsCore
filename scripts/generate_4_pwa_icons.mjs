@@ -1,6 +1,6 @@
 // scripts/generate_4_pwa_icons.mjs
 // Generates 4 distinct PWA icon sets (CEC Student, CEC Tutor, TOP Student, TOP Tutor)
-// Uses official logos: icons/cec-logo.png, icons/top-logo-white.png, icons/top-logo.jpg
+// Uses official logos: icons/cec-logo.svg, icons/top-logo.svg
 
 import fs from 'fs';
 import path from 'path';
@@ -9,9 +9,8 @@ import { chromium } from '@playwright/test';
 const ROOT_DIR = process.cwd();
 const ICONS_DIR = path.join(ROOT_DIR, 'icons');
 
-const cecLogoDataUri = 'data:image/png;base64,' + fs.readFileSync(path.join(ICONS_DIR, 'cec-logo.png')).toString('base64');
-const topWhiteDataUri = 'data:image/png;base64,' + fs.readFileSync(path.join(ICONS_DIR, 'top-logo-white.png')).toString('base64');
-const topDarkDataUri = 'data:image/jpeg;base64,' + fs.readFileSync(path.join(ICONS_DIR, 'top-logo.jpg')).toString('base64');
+const cecLogoDataUri = 'data:image/svg+xml;base64,' + fs.readFileSync(path.join(ICONS_DIR, 'cec-logo.svg')).toString('base64');
+const topWhiteDataUri = 'data:image/svg+xml;base64,' + fs.readFileSync(path.join(ICONS_DIR, 'top-logo.svg')).toString('base64');
 
 const VARIANTS = [
   {

@@ -374,7 +374,7 @@
   background: linear-gradient(165deg, #131c31 0%, #0b1120 100%) !important;
   border: 1px solid rgba(255, 255, 255, 0.12) !important;
   border-radius: 20px !important;
-  box-shadow: 0 24px 50px -10px rgba(0, 0, 0, 0.75), 0 0 0 1px rgba(255, 255, 255, 0.06) !important;
+  box-shadow: 0 24px 50px -10px rgba(0, 0, 0, 0.22), 0 0 0 1px rgba(255, 255, 255, 0.06) !important;
   overflow: hidden !important;
   display: flex !important;
   flex-direction: column !important;
@@ -473,7 +473,7 @@
   aspect-ratio: 3 / 4 !important;
   min-height: 0 !important;
   border-radius: 8px !important;
-  background: linear-gradient(135deg, #1e293b, #0f172a);
+  background: #131c31;
   position: relative !important;
   display: flex !important;
   align-items: center !important;
@@ -498,7 +498,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  color: rgba(255, 255, 255, 0.85);
+  color: #eeeeee;
 }
 
 .profile-avatar-wrap:hover .profile-avatar-3x4,
@@ -534,7 +534,7 @@
   justify-content: center !important;
   font-size: 12px !important;
   border: 1.5px solid #0d1424 !important;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5) !important;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.22) !important;
   z-index: 5 !important;
 }
 
@@ -1243,7 +1243,7 @@
   background: linear-gradient(165deg, #131c31 0%, #0b1120 100%);
   border: 1px solid rgba(255, 255, 255, 0.14);
   border-radius: 20px;
-  box-shadow: 0 24px 50px -10px rgba(0, 0, 0, 0.85);
+  box-shadow: 0 24px 50px -10px rgba(0, 0, 0, 0.22);
   overflow: hidden;
   display: flex;
   flex-direction: column;
@@ -1569,7 +1569,7 @@
   letter-spacing: 0.03em !important;
   padding: 0 !important;
   border-radius: 8px !important;
-  background: linear-gradient(135deg, var(--primary-tactical, #38bdf8), #4f46e5) !important;
+  background: var(--clr-accent) !important;
   border: none !important;
   box-shadow: 0 2px 8px rgba(99, 102, 241, 0.3) !important;
   cursor: pointer !important;
@@ -1708,7 +1708,7 @@
       flex-shrink: 0;
       border-radius: 16px;
       overflow: hidden;
-      background: linear-gradient(135deg, var(--clr-primary, #38bdf8), var(--grade-star, #a855f7));
+      background: var(--clr-accent);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -2369,8 +2369,8 @@ body.dashboard-page .next-test-go-btn.is-start-green,
 body.dashboard-page .next-asm-go-btn.is-start,
 body.dashboard-page .next-asm-go-btn.is-start-green {
   background: var(--primary-tactical, #38bdf8) !important;
-  border: 1.5px solid #38bdf8 !important;
-  box-shadow: 0 0 12px rgba(56, 189, 248, 0.45) !important;
+  border: none !important;
+  box-shadow: none !important;
   color: #090d16 !important;
   font-weight: var(--fw-title) !important;
 }
@@ -2660,47 +2660,44 @@ body.dashboard-page .att-box-val {
 
 /* Status variants */
 body.dashboard-page .att-matrix-box.present {
-  background: rgba(var(--grade-a-rgb), 0.14) !important;
-  border: 1px solid rgba(var(--grade-a-rgb), 0.55) !important;
+  background: #edf7ed !important;
+  border: 1px solid var(--grade-a) !important;
 }
 body.dashboard-page .att-matrix-box.present .att-box-m-num {
   color: var(--grade-a) !important;
-  opacity: 0.9 !important;
 }
 body.dashboard-page .att-matrix-box.present .att-box-val {
   color: var(--grade-a) !important;
 }
 
 body.dashboard-page .att-matrix-box.excused {
-  background: rgba(56, 189, 248, 0.12) !important;
-  border: 1px solid rgba(56, 189, 248, 0.5) !important;
+  background: #e6f2fa !important;
+  border: 1px solid var(--primary-tactical, #0369a1) !important;
 }
 body.dashboard-page .att-matrix-box.excused .att-box-m-num {
-  color: rgba(56, 189, 248, 0.8) !important;
+  color: var(--primary-tactical, #0369a1) !important;
 }
 body.dashboard-page .att-matrix-box.excused .att-box-val {
   color: var(--primary-tactical, #38bdf8) !important;
 }
 
 body.dashboard-page .att-matrix-box.sick {
-  background: rgba(var(--grade-d-rgb, 244, 124, 45), 0.14) !important;
-  border: 1px solid rgba(var(--grade-d-rgb, 244, 124, 45), 0.55) !important;
+  background: #fdf0e6 !important;
+  border: 1px solid var(--grade-d) !important;
 }
 body.dashboard-page .att-matrix-box.sick .att-box-m-num {
   color: var(--grade-d) !important;
-  opacity: 0.9 !important;
 }
 body.dashboard-page .att-matrix-box.sick .att-box-val {
   color: var(--grade-d) !important;
 }
 
 body.dashboard-page .att-matrix-box.absent {
-  background: rgba(var(--grade-e-rgb, 239, 68, 68), 0.14) !important;
-  border: 1px solid rgba(var(--grade-e-rgb, 239, 68, 68), 0.55) !important;
+  background: #fbeaea !important;
+  border: 1px solid var(--grade-e) !important;
 }
 body.dashboard-page .att-matrix-box.absent .att-box-m-num {
   color: var(--grade-e) !important;
-  opacity: 0.9 !important;
 }
 body.dashboard-page .att-matrix-box.absent .att-box-val {
   color: var(--grade-e) !important;
@@ -2709,7 +2706,7 @@ body.dashboard-page .att-matrix-box.absent .att-box-val {
 body.dashboard-page .att-matrix-box.live {
   background: rgba(var(--grade-a-rgb), 0.22) !important;
   border: 1.5px solid var(--grade-a) !important;
-  box-shadow: 0 0 10px rgba(var(--grade-a-rgb), 0.35) !important;
+  box-shadow: none !important;
   animation: att-box-live-pulse 1.8s infinite !important;
 }
 body.dashboard-page .att-matrix-box.live .att-box-m-num {
@@ -2731,16 +2728,8 @@ body.dashboard-page .att-matrix-box.upcoming .att-box-m-num {
 body.dashboard-page .att-matrix-box.upcoming .att-box-val {
   color: #8a99b2 !important;
 }
-html[data-institution="CEC"][data-theme="dark"] body.dashboard-page .att-matrix-box.upcoming {
-  background: #1b1b1b !important;
-  border: 1px dashed rgba(255, 255, 255, 0.14) !important;
-}
-html[data-institution="CEC"][data-theme="dark"] body.dashboard-page .att-matrix-box.upcoming .att-box-m-num,
-html[data-institution="CEC"][data-theme="dark"] body.dashboard-page .att-matrix-box.upcoming .att-box-val {
-  color: #808080 !important;
-}
 html[data-institution="CEC"][data-theme="light"] body.dashboard-page .att-matrix-box.upcoming {
-  background: #e2e2e2 !important;
+  background: #f5f5f7 !important;
   border: 1px dashed #b8b8b8 !important;
 }
 html[data-institution="CEC"][data-theme="light"] body.dashboard-page .att-matrix-box.upcoming .att-box-m-num,
@@ -2748,7 +2737,7 @@ html[data-institution="CEC"][data-theme="light"] body.dashboard-page .att-matrix
   color: #525252 !important;
 }
 html[data-institution="TOP"][data-theme="light"] body.dashboard-page .att-matrix-box.upcoming {
-  background: #e1e3e8 !important;
+  background: #f4f5f8 !important;
   border: 1px dashed #b4b9c4 !important;
 }
 html[data-institution="TOP"][data-theme="light"] body.dashboard-page .att-matrix-box.upcoming .att-box-m-num,
@@ -2757,8 +2746,8 @@ html[data-institution="TOP"][data-theme="light"] body.dashboard-page .att-matrix
 }
 
 @keyframes att-box-live-pulse {
-  0%, 100% { box-shadow: 0 0 6px rgba(var(--grade-a-rgb), 0.3); border-color: rgba(var(--grade-a-rgb), 0.6); }
-  50% { box-shadow: 0 0 14px rgba(var(--grade-a-rgb), 0.75); border-color: var(--grade-a); }
+  0%, 100% { opacity: 1; border-color: rgba(var(--grade-a-rgb), 0.6); }
+  50% { opacity: 0.78; border-color: var(--grade-a); }
 }
 
 /* Legend row */
@@ -3033,7 +3022,7 @@ body.dashboard-page .completed-table-wrap {
   overscroll-behavior: contain !important;
   padding: 0 0 60px 0 !important;
   scrollbar-width: thin !important;
-  scrollbar-color: rgba(var(--tier-rgb), 0.6) rgba(15, 23, 42, 0.4) !important;
+  scrollbar-color: rgba(100, 116, 139, 0.35) transparent !important;
 }
 
 body.dashboard-page .completed-table-wrap::-webkit-scrollbar {
@@ -3226,7 +3215,7 @@ body.dashboard-page .class-deck-box.active .class-deck-progress {
   overflow: hidden !important;
   background: var(--clr-surface-1, #0f172a) !important;
   border: 1px solid rgba(255, 255, 255, 0.12) !important;
-  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6) !important;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.22) !important;
   display: flex !important;
   flex-direction: column !important;
   box-sizing: border-box !important;
@@ -3510,13 +3499,13 @@ body.dashboard-page .class-deck-box.active .class-deck-progress {
 .classes-selector-modal-footer .btn-modal-close-left:hover {
   background: rgba(255, 255, 255, 0.12) !important;
   border-color: rgba(255, 255, 255, 0.3) !important;
-  box-shadow: 0 0 10px rgba(148, 163, 184, 0.45) !important;
+  box-shadow: none !important;
   filter: brightness(1.1) !important;
 }
 
 .classes-selector-modal-footer .btn-modal-close-left:active {
   background: rgba(255, 255, 255, 0.16) !important;
-  box-shadow: 0 0 10px rgba(148, 163, 184, 0.65) !important;
+  box-shadow: none !important;
   transform: none !important;
 }
 
@@ -3530,9 +3519,9 @@ body.dashboard-page .class-deck-box.active .class-deck-progress {
   font-size: 14px !important;
   font-weight: var(--fw-strong) !important;
   letter-spacing: 0.04em !important;
-  border-radius: 8px !important;
+  border-radius: 999px !important;
   background: var(--primary-tactical, #38bdf8) !important;
-  border: 1px solid #38bdf8 !important;
+  border: none !important;
   color: #090d16 !important;
   font-weight: var(--fw-title) !important;
   cursor: pointer !important;
@@ -3544,12 +3533,12 @@ body.dashboard-page .class-deck-box.active .class-deck-progress {
 
 .classes-selector-modal-footer .classes-selector-btn-confirm:hover {
   background: var(--primary-tactical, #38bdf8) !important;
-  box-shadow: 0 0 12px rgba(56, 189, 248, 0.6) !important;
+  box-shadow: none !important;
   filter: brightness(1.1) !important;
 }
 
 .classes-selector-modal-footer .classes-selector-btn-confirm:active {
-  box-shadow: 0 0 12px rgba(56, 189, 248, 0.8) !important;
+  box-shadow: none !important;
   transform: none !important;
 }
 
@@ -3569,7 +3558,7 @@ body.dashboard-page .class-deck-box.active .class-deck-progress {
   overflow: hidden !important;
   background: var(--clr-surface-1, #0f172a) !important;
   border: 1px solid rgba(255, 255, 255, 0.12) !important;
-  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.7) !important;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.22) !important;
   display: flex !important;
   flex-direction: column !important;
   box-sizing: border-box !important;
@@ -3840,7 +3829,7 @@ body.dashboard-page .class-deck-box.active .class-deck-progress {
   background: #0D1424 !important;
   border: 1px solid rgba(255, 255, 255, 0.14) !important;
   border-radius: 18px !important;
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.95) !important;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.22) !important;
   padding: 0 !important;
   display: flex !important;
   flex-direction: column !important;
@@ -4341,7 +4330,7 @@ body.dashboard-page .completed-summary-val {
   text-align: center;
   background: #0f172a;
   border: 1px solid rgba(255, 255, 255, 0.12);
-  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.7);
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.22);
 }
 
 .address-setup-box {
@@ -4722,7 +4711,7 @@ body.dashboard-page .completed-summary-val {
   background: #0f172a !important;
   border: 1px solid rgba(56, 189, 248, 0.4) !important;
   border-radius: 10px !important;
-  box-shadow: 0 -12px 28px rgba(0, 0, 0, 0.6) !important;
+  box-shadow: 0 -12px 28px rgba(0, 0, 0, 0.22) !important;
   padding: 4px !important;
 }
 
@@ -4792,7 +4781,7 @@ body.dashboard-page .completed-summary-val {
 }
 
 select option.select-divider {
-  color: rgba(255, 255, 255, 0.3) !important;
+  color: #64748b !important;
   background: #0f172a !important;
   text-align: center !important;
   font-size: 12px !important;
@@ -4952,7 +4941,7 @@ select option.select-divider {
   width: 100%;
   height: 50px;
   border-radius: 14px;
-  background: linear-gradient(135deg, var(--primary-tactical, #38bdf8), var(--primary-tactical, #38bdf8));
+  background: var(--clr-accent);
   border: 1px solid #38bdf8;
   color: #cccccc;
   font-size: 16px;
@@ -4997,7 +4986,7 @@ select option.select-divider {
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.22);
 }
 
 .webcam-face-guide {
@@ -5061,7 +5050,7 @@ select option.select-divider {
   padding: 0;
   margin: 0 auto;
   border: 1.5px solid rgba(56, 189, 248, 0.4);
-  background: linear-gradient(135deg, var(--primary-tactical, #38bdf8), var(--primary-tactical, #38bdf8));
+  background: var(--clr-accent);
   box-shadow: 0 4px 18px rgba(2, 132, 199, 0.4);
   transition: all 0.2s ease;
   cursor: pointer;
@@ -5306,7 +5295,7 @@ body.dashboard-page #welcome-banner-section[data-tier="LET'S GO"] {
   --tier-color: var(--grade-star, #a855f7) !important;
   --tier-rgb: 139, 92, 246 !important;
   border-color: rgba(139, 92, 246, 0.5) !important;
-  box-shadow: 92, 246, 0.35), 0 15px 35px -8px rgba(0, 0, 0, 0.5) !important;
+  box-shadow: 92, 246, 0.35), 0 15px 35px -8px rgba(0, 0, 0, 0.22) !important;
   background: #0f172a !important;
 }
 
@@ -5618,7 +5607,7 @@ body.dashboard-page .completed-table-header > *:last-child {
 
 body.dashboard-page .completed-row {
   display: grid !important;
-  grid-template-columns: 28px 1fr 46px 32px 32px !important;
+  grid-template-columns: 28px 1fr 48px 40px 40px !important;
   gap: 0 !important;
   align-items: stretch !important;
   padding: 0 !important;
@@ -5631,10 +5620,10 @@ body.dashboard-page .completed-row:hover {
   background: rgba(255, 255, 255, 0.03) !important;
 }
 
-/* Completed Row Column Divider Lines */
+/* Completed Row Clean Soft Separators (§5.7 — Zero Hard Vertical Gridlines) */
 body.dashboard-page .completed-row > span,
 body.dashboard-page .completed-row > div {
-  border-right: 1px solid rgba(255, 255, 255, 0.08) !important;
+  border-right: none !important;
   box-sizing: border-box !important;
   display: flex !important;
   align-items: center !important;
@@ -5720,17 +5709,18 @@ body.dashboard-page .completed-col-action {
 }
 
 body.dashboard-page .completed-retry-btn {
-  width: 20px !important;
-  height: 20px !important;
-  min-width: 20px !important;
-  min-height: 20px !important;
-  border-radius: 6px !important;
+  width: 30px !important;
+  height: 30px !important;
+  min-width: 30px !important;
+  min-height: 30px !important;
+  border-radius: 50% !important;
+  border: none !important;
   display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;
   padding: 0 !important;
   cursor: pointer !important;
-  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1) !important;
+  transition: background 0.15s ease, opacity 0.15s ease !important;
 }
 body.dashboard-page .completed-retry-btn:hover {
   background: rgba(56, 189, 248, 0.25) !important;
@@ -6006,7 +5996,7 @@ body.dashboard-page .hero-academic-meta {
 
 body.dashboard-page #welcome-meta-wrapper .meta-sep,
 body.dashboard-page .hero-academic-meta .meta-sep {
-  color: rgba(255, 255, 255, 0.7) !important;
+  color: #b8c2d4 !important;
   font-size: 12px !important;
   -webkit-user-select: none !important;
   user-select: none !important;
@@ -6037,7 +6027,7 @@ body.dashboard-page #welcome-banner-section[data-tier="S"] #welcome-meta-wrapper
 body.dashboard-page #welcome-banner-section[data-tier="S"] .hero-academic-meta,
 body.dashboard-page #welcome-banner-section[data-tier="★"] #welcome-meta-wrapper,
 body.dashboard-page #welcome-banner-section[data-tier="★"] .hero-academic-meta {
-  color: rgba(15, 23, 42, 0.92) !important;
+  color: #141414 !important;
 }
 
 body.dashboard-page #welcome-banner-section[data-tier="C"] .meta-sep,
@@ -6045,7 +6035,7 @@ body.dashboard-page #welcome-banner-section[data-tier="B"] .meta-sep,
 body.dashboard-page #welcome-banner-section[data-tier="A"] .meta-sep,
 body.dashboard-page #welcome-banner-section[data-tier="S"] .meta-sep,
 body.dashboard-page #welcome-banner-section[data-tier="★"] .meta-sep {
-  color: rgba(15, 23, 42, 0.55) !important;
+  color: #4c566a !important;
 }
 
 body.dashboard-page .hero-card-divider {
@@ -6853,10 +6843,6 @@ body.dashboard-page .dashboard-standings-card {
   box-sizing: border-box !important;
   margin: 0 !important;
 }
-html[data-institution="CEC"][data-theme="dark"] body.dashboard-page #bottom-dock-section,
-html[data-institution="CEC"][data-theme="dark"] body.dashboard-page .dashboard-standings-card {
-  background: #222222 !important;
-}
 html[data-theme="light"] body.dashboard-page #bottom-dock-section,
 html[data-theme="light"] body.dashboard-page .dashboard-standings-card,
 html[data-institution="CEC"][data-theme="light"] body.dashboard-page #bottom-dock-section,
@@ -6886,7 +6872,7 @@ body.dashboard-page #dock-pane-final-exam {
   touch-action: pan-y !important;
   overscroll-behavior: contain !important;
   scrollbar-width: thin !important;
-  scrollbar-color: rgba(var(--tier-rgb), 0.6) transparent !important;
+  scrollbar-color: rgba(100, 116, 139, 0.35) transparent !important;
 }
 
 body.dashboard-page #dock-pane-final-exam > .student-attend-card {
@@ -6943,7 +6929,7 @@ body.dashboard-page #completed-Tests-container {
   overscroll-behavior: contain !important;
   padding: 0 0 10px 0 !important;
   scrollbar-width: thin !important;
-  scrollbar-color: rgba(var(--tier-rgb), 0.6) transparent !important;
+  scrollbar-color: rgba(100, 116, 139, 0.35) transparent !important;
 }
 
 body.dashboard-page #batch-leaderboard-container::-webkit-scrollbar,
@@ -6966,8 +6952,8 @@ body.dashboard-page #batch-leaderboard-container::-webkit-scrollbar-thumb,
 body.dashboard-page .standings-table-wrap::-webkit-scrollbar-thumb,
 body.dashboard-page .completed-table-wrap::-webkit-scrollbar-thumb,
 body.dashboard-page #completed-Tests-container::-webkit-scrollbar-thumb {
-  background: rgba(var(--tier-rgb), 0.6) !important;
-  border-radius: 4px !important;
+  background: rgba(100, 116, 139, 0.35) !important;
+  border-radius: 999px !important;
 }
 
 body.dashboard-page .completed-row,
@@ -7012,7 +6998,7 @@ body.dashboard-page .bottom-bar-btn {
   background: transparent !important;
   border: none !important;
   box-shadow: none !important;
-  color: rgba(248, 250, 252, 0.78) !important;
+  color: #eeeeee !important;
   display: flex !important;
   align-items: center !important;
   justify-content: center !important;
@@ -7111,30 +7097,7 @@ html[data-theme="light"] body.dashboard-page .task-mini-grade:not(.is-empty) {
 }
 
 /* Dark Mode Cutout Badge/Strip/CTA Text (#000000 for CEC Dark | #131C31 for TOP Dark) */
-html[data-institution="CEC"]:not([data-theme="light"]) body.dashboard-page .leaderboard-grade-chip:not([data-grade="NEW"]),
-html[data-institution="CEC"]:not([data-theme="light"]) body.dashboard-page .next-test-play-capsule .next-test-go-btn.is-single-capsule-play,
-html[data-institution="CEC"]:not([data-theme="light"]) body.dashboard-page #welcome-banner-section .hero-identity-top #welcome-name,
-html[data-institution="CEC"]:not([data-theme="light"]) body.dashboard-page #welcome-banner-section .hero-identity-top .hero-student-name,
-html[data-institution="CEC"]:not([data-theme="light"]) body.dashboard-page #welcome-banner-section .hero-identity-top #welcome-meta-wrapper,
-html[data-institution="CEC"]:not([data-theme="light"]) body.dashboard-page #welcome-banner-section .hero-identity-top .hero-academic-meta,
-html[data-institution="CEC"]:not([data-theme="light"]) body.dashboard-page #welcome-banner-section .hero-identity-top .meta-sep {
-  color: #000000 !important;
-  text-shadow: none !important;
-}
 
-html[data-institution="TOP"]:not([data-theme="light"]) body.dashboard-page .leaderboard-grade-chip:not([data-grade="NEW"]),
-html[data-institution="TOP"]:not([data-theme="light"]) body.dashboard-page .next-test-play-capsule .next-test-go-btn.is-single-capsule-play,
-html[data-institution="TOP"]:not([data-theme="light"]) body.dashboard-page .dock-tab-btn.active,
-html[data-institution="TOP"]:not([data-theme="light"]) body.dashboard-page .dock-tab-btn.active .tab-label-text,
-html[data-institution="TOP"]:not([data-theme="light"]) body.dashboard-page .dock-tab-btn.active span,
-html[data-institution="TOP"]:not([data-theme="light"]) body.dashboard-page #welcome-banner-section .hero-identity-top #welcome-name,
-html[data-institution="TOP"]:not([data-theme="light"]) body.dashboard-page #welcome-banner-section .hero-identity-top .hero-student-name,
-html[data-institution="TOP"]:not([data-theme="light"]) body.dashboard-page #welcome-banner-section .hero-identity-top #welcome-meta-wrapper,
-html[data-institution="TOP"]:not([data-theme="light"]) body.dashboard-page #welcome-banner-section .hero-identity-top .hero-academic-meta,
-html[data-institution="TOP"]:not([data-theme="light"]) body.dashboard-page #welcome-banner-section .hero-identity-top .meta-sep {
-  color: #131c31 !important;
-  text-shadow: none !important;
-}
 
 body.dashboard-page .leaderboard-grade-chip[data-grade="★"],
 body.dashboard-page .leaderboard-grade-chip[data-grade="S"],
@@ -7151,10 +7114,7 @@ body.dashboard-page .leaderboard-grade-chip[data-grade="NEW"] {
 }
 
 /* Reactive .grade-circle & .task-mini-grade badge ink across Dark & Light Modes */
-html:not([data-theme="light"]) body.dashboard-page .grade-circle:not(.grade-circle-empty),
-html:not([data-theme="light"]) body.dashboard-page .task-mini-grade:not(.is-empty) {
-  color: #090d16 !important;
-}
+
 html[data-theme="light"] body.dashboard-page .grade-circle:not(.grade-circle-empty),
 html[data-theme="light"] body.dashboard-page .task-mini-grade:not(.is-empty) {
   color: #cccccc !important;
@@ -7226,249 +7186,12 @@ body.dashboard-page .task-mini-grade.is-empty {
    High-specificity (html[data-institution] body.dashboard-page) to strictly override
    all body.dashboard-page .* rules (0,2,1).
    ============================================================ */
-html[data-institution="CEC"][data-theme="dark"] body.dashboard-page,
-body.dashboard-page[data-institution="CEC"][data-theme="dark"] {
-  background: #141414 !important;
-  background-color: #141414 !important;
-  color: #eeeeee !important;
-}
 
-html[data-institution="CEC"][data-theme="dark"] body.dashboard-page .dashboard-shell,
-html[data-institution="CEC"][data-theme="dark"] body.dashboard-page .dashboard-content,
-html[data-institution="CEC"][data-theme="dark"] body.dashboard-page .dashboard-main,
-html[data-institution="CEC"][data-theme="dark"] body.dashboard-page .dashboard-grid {
-  background: #141414 !important;
-  background-color: #141414 !important;
-}
-
-html[data-institution="CEC"][data-theme="dark"] body.dashboard-page .card,
-html[data-institution="CEC"][data-theme="dark"] body.dashboard-page #welcome-banner-section,
-html[data-institution="CEC"][data-theme="dark"] body.dashboard-page .welcome-banner,
-html[data-institution="CEC"][data-theme="dark"] body.dashboard-page .dashboard-classes-deck,
-html[data-institution="CEC"][data-theme="dark"] body.dashboard-page .dashboard-classes-bar,
-html[data-institution="CEC"][data-theme="dark"] body.dashboard-page .dashboard-grade-legend,
-html[data-institution="CEC"][data-theme="dark"] body.dashboard-page .perf-pillar,
-html[data-institution="CEC"][data-theme="dark"] body.dashboard-page .dashboard-next-test-deck,
-html[data-institution="CEC"][data-theme="dark"] body.dashboard-page .next-test-card,
-html[data-institution="CEC"][data-theme="dark"] body.dashboard-page .next-test-header-bar,
-html[data-institution="CEC"][data-theme="dark"] body.dashboard-page .dashboard-standings-card,
-html[data-institution="CEC"][data-theme="dark"] body.dashboard-page .student-attend-card,
-html[data-institution="CEC"][data-theme="dark"] body.dashboard-page .class-selector-card,
-html[data-institution="CEC"][data-theme="dark"] body.dashboard-page .class-dropdown-btn,
-html[data-institution="CEC"][data-theme="dark"] body.dashboard-page .grade-summary-bar,
-html[data-institution="CEC"][data-theme="dark"] body.dashboard-page .dashboard-panel,
-html[data-institution="CEC"][data-theme="dark"] body.dashboard-page .table-wrap,
-html[data-institution="CEC"][data-theme="dark"] body.dashboard-page .standings-table-wrap,
-html[data-institution="CEC"][data-theme="dark"] body.dashboard-page .completed-table-wrap,
-html[data-institution="CEC"][data-theme="dark"] body.dashboard-page #batch-leaderboard-container,
-html[data-institution="CEC"][data-theme="dark"] body.dashboard-page #completed-Tests-container,
-html[data-institution="CEC"][data-theme="dark"] body.dashboard-page .vocab-vault-card,
-html[data-institution="CEC"][data-theme="dark"] body.dashboard-page .modal-box {
-  background: #222222 !important;
-  background-color: #222222 !important;
-  border-color: rgba(var(--tier-rgb), 0.35) !important;
-  color: #eeeeee !important;
-}
-
-html[data-institution="CEC"][data-theme="dark"] body.dashboard-page .perf-pillar-divider {
-  background: rgba(var(--tier-rgb), 0.25) !important;
-}
-
-html[data-institution="CEC"][data-theme="dark"] body.dashboard-page .data-table th,
-html[data-institution="CEC"][data-theme="dark"] body.dashboard-page .data-table thead th,
-html[data-institution="CEC"][data-theme="dark"] body.dashboard-page .standings-card-header,
-html[data-institution="CEC"][data-theme="dark"] body.dashboard-page .dock-tab-header,
-html[data-institution="CEC"][data-theme="dark"] body.dashboard-page .standings-table-header,
-html[data-institution="CEC"][data-theme="dark"] body.dashboard-page .completed-table-header,
-html[data-institution="CEC"][data-theme="dark"] body.dashboard-page .tab-nav,
-html[data-institution="CEC"][data-theme="dark"] body.dashboard-page .tab-bar {
-  background: #141414 !important;
-  background-color: #141414 !important;
-  color: #eeeeee !important;
-  border-color: #383838 !important;
-}
-
-html[data-institution="CEC"][data-theme="dark"] body.dashboard-page .data-table td,
-html[data-institution="CEC"][data-theme="dark"] body.dashboard-page .data-table tbody tr:nth-child(odd),
-html[data-institution="CEC"][data-theme="dark"] body.dashboard-page .standings-row:nth-child(odd),
-html[data-institution="CEC"][data-theme="dark"] body.dashboard-page .leaderboard-row:nth-child(odd),
-html[data-institution="CEC"][data-theme="dark"] body.dashboard-page .completed-row:nth-child(odd),
-html[data-institution="CEC"][data-theme="dark"] body.dashboard-page .completed-test-row:nth-child(odd) {
-  background: #1b1b1b !important;
-  background-color: #1b1b1b !important;
-  color: #eeeeee !important;
-  border-color: #363636 !important;
-}
-
-html[data-institution="CEC"][data-theme="dark"] body.dashboard-page .data-table tbody tr:nth-child(even),
-html[data-institution="CEC"][data-theme="dark"] body.dashboard-page .standings-row:nth-child(even),
-html[data-institution="CEC"][data-theme="dark"] body.dashboard-page .leaderboard-row:nth-child(even),
-html[data-institution="CEC"][data-theme="dark"] body.dashboard-page .completed-row:nth-child(even),
-html[data-institution="CEC"][data-theme="dark"] body.dashboard-page .completed-test-row:nth-child(even) {
-  background: #222222 !important;
-  background-color: #222222 !important;
-  color: #eeeeee !important;
-  border-color: #363636 !important;
-}
-
-html[data-institution="CEC"][data-theme="dark"] body.dashboard-page .data-table tbody tr:hover,
-html[data-institution="CEC"][data-theme="dark"] body.dashboard-page .standings-row:hover,
-html[data-institution="CEC"][data-theme="dark"] body.dashboard-page .completed-row:hover {
-  background: #2e2e2e !important;
-  background-color: #2e2e2e !important;
-}
-
-html[data-institution="CEC"][data-theme="dark"] body.dashboard-page .standings-row.my-row {
-  background: rgba(var(--tier-rgb), 0.14) !important;
-  border-left: 3px solid var(--tier-color) !important;
-}
-
-html[data-institution="CEC"][data-theme="dark"] body.dashboard-page .tab-btn:not(.active),
-html[data-institution="CEC"][data-theme="dark"] body.dashboard-page .dock-tab-btn:not(.active) {
-  background: #141414 !important;
-  color: #b5b5b5 !important;
-}
-
-html[data-institution="CEC"][data-theme="dark"] body.dashboard-page .tab-btn.active,
-html[data-institution="CEC"][data-theme="dark"] body.dashboard-page .dock-tab-btn.active,
-html[data-institution="CEC"][data-theme="dark"] body.dashboard-page .dock-tab-btn.active .tab-label-text,
-html[data-institution="CEC"][data-theme="dark"] body.dashboard-page .dock-tab-btn.active span {
-  background: #2e2e2e !important;
-  color: #eeeeee !important;
-  border-color: rgba(255, 255, 255, 0.12) !important;
-}
-
-html[data-institution="CEC"][data-theme="dark"] body.dashboard-page .dock-tab-btn.active {
-  border-bottom: 2px solid #eeeeee !important;
-}
-
-html[data-institution="CEC"][data-theme="dark"] body.dashboard-page .dock-tab-btn.active .rank-number-chip,
-html[data-institution="CEC"][data-theme="dark"] body.dashboard-page .dock-tab-btn.active .count-badge {
-  background: rgba(255, 255, 255, 0.10) !important;
-  color: #eeeeee !important;
-  border-color: rgba(255, 255, 255, 0.18) !important;
-}
-
-html[data-institution="CEC"][data-theme="dark"] body.dashboard-page #bottom-app-banner,
-html[data-institution="CEC"][data-theme="dark"] body.dashboard-page .topscore-locked-banner {
-  background: #000000 !important;
-  color: #eeeeee !important;
-  border-top-color: rgba(255, 255, 255, 0.14) !important;
-}
 
 
 /* TOP Dark Mode: Smooth Deep Slate Navy (#0F172A -> #EEEEEE) */
-html[data-institution="TOP"][data-theme="dark"] body.dashboard-page,
-body.dashboard-page[data-institution="TOP"][data-theme="dark"] {
-  background: #0f172a !important;
-  background-color: #0f172a !important;
-  color: #eeeeee !important;
-}
-html[data-institution="TOP"][data-theme="dark"] body.dashboard-page .dashboard-shell,
-html[data-institution="TOP"][data-theme="dark"] body.dashboard-page .dashboard-content,
-html[data-institution="TOP"][data-theme="dark"] body.dashboard-page .dashboard-main,
-html[data-institution="TOP"][data-theme="dark"] body.dashboard-page .dashboard-grid {
-  background: #0f172a !important;
-  background-color: #0f172a !important;
-}
-html[data-institution="TOP"][data-theme="dark"] body.dashboard-page .card,
-html[data-institution="TOP"][data-theme="dark"] body.dashboard-page #welcome-banner-section,
-html[data-institution="TOP"][data-theme="dark"] body.dashboard-page .welcome-banner,
-html[data-institution="TOP"][data-theme="dark"] body.dashboard-page .dashboard-classes-deck,
-html[data-institution="TOP"][data-theme="dark"] body.dashboard-page .dashboard-classes-bar,
-html[data-institution="TOP"][data-theme="dark"] body.dashboard-page .dashboard-grade-legend,
-html[data-institution="TOP"][data-theme="dark"] body.dashboard-page .perf-pillar,
-html[data-institution="TOP"][data-theme="dark"] body.dashboard-page .dashboard-next-test-deck,
-html[data-institution="TOP"][data-theme="dark"] body.dashboard-page .next-test-card,
-html[data-institution="TOP"][data-theme="dark"] body.dashboard-page .next-test-header-bar,
-html[data-institution="TOP"][data-theme="dark"] body.dashboard-page .dashboard-standings-card,
-html[data-institution="TOP"][data-theme="dark"] body.dashboard-page .student-attend-card,
-html[data-institution="TOP"][data-theme="dark"] body.dashboard-page .class-selector-card,
-html[data-institution="TOP"][data-theme="dark"] body.dashboard-page .class-dropdown-btn,
-html[data-institution="TOP"][data-theme="dark"] body.dashboard-page .grade-summary-bar,
-html[data-institution="TOP"][data-theme="dark"] body.dashboard-page .dashboard-panel,
-html[data-institution="TOP"][data-theme="dark"] body.dashboard-page .table-wrap,
-html[data-institution="TOP"][data-theme="dark"] body.dashboard-page .standings-table-wrap,
-html[data-institution="TOP"][data-theme="dark"] body.dashboard-page .completed-table-wrap,
-html[data-institution="TOP"][data-theme="dark"] body.dashboard-page #batch-leaderboard-container,
-html[data-institution="TOP"][data-theme="dark"] body.dashboard-page #completed-Tests-container,
-html[data-institution="TOP"][data-theme="dark"] body.dashboard-page .vocab-vault-card,
-html[data-institution="TOP"][data-theme="dark"] body.dashboard-page .modal-box {
-  background: #1b2845 !important;
-  background-color: #1b2845 !important;
-  border-color: #2e416b !important;
-  color: #eeeeee !important;
-}
-html[data-institution="TOP"][data-theme="dark"] body.dashboard-page .data-table th,
-html[data-institution="TOP"][data-theme="dark"] body.dashboard-page .data-table thead th,
-html[data-institution="TOP"][data-theme="dark"] body.dashboard-page .standings-card-header,
-html[data-institution="TOP"][data-theme="dark"] body.dashboard-page .dock-tab-header,
-html[data-institution="TOP"][data-theme="dark"] body.dashboard-page .standings-table-header,
-html[data-institution="TOP"][data-theme="dark"] body.dashboard-page .completed-table-header,
-html[data-institution="TOP"][data-theme="dark"] body.dashboard-page .tab-nav,
-html[data-institution="TOP"][data-theme="dark"] body.dashboard-page .tab-bar {
-  background: #0f172a !important;
-  background-color: #0f172a !important;
-  color: #eeeeee !important;
-  border-color: #2e416b !important;
-}
-html[data-institution="TOP"][data-theme="dark"] body.dashboard-page .data-table td,
-html[data-institution="TOP"][data-theme="dark"] body.dashboard-page .data-table tbody tr:nth-child(odd),
-html[data-institution="TOP"][data-theme="dark"] body.dashboard-page .standings-row:nth-child(odd),
-html[data-institution="TOP"][data-theme="dark"] body.dashboard-page .leaderboard-row:nth-child(odd),
-html[data-institution="TOP"][data-theme="dark"] body.dashboard-page .completed-row:nth-child(odd),
-html[data-institution="TOP"][data-theme="dark"] body.dashboard-page .completed-test-row:nth-child(odd) {
-  background: #151f36 !important;
-  background-color: #151f36 !important;
-  color: #eeeeee !important;
-  border-color: #2e416b !important;
-}
-html[data-institution="TOP"][data-theme="dark"] body.dashboard-page .data-table tbody tr:nth-child(even),
-html[data-institution="TOP"][data-theme="dark"] body.dashboard-page .standings-row:nth-child(even),
-html[data-institution="TOP"][data-theme="dark"] body.dashboard-page .leaderboard-row:nth-child(even),
-html[data-institution="TOP"][data-theme="dark"] body.dashboard-page .completed-row:nth-child(even),
-html[data-institution="TOP"][data-theme="dark"] body.dashboard-page .completed-test-row:nth-child(even) {
-  background: #1b2845 !important;
-  background-color: #1b2845 !important;
-  color: #eeeeee !important;
-  border-color: #2e416b !important;
-}
-html[data-institution="TOP"][data-theme="dark"] body.dashboard-page .data-table tbody tr:hover,
-html[data-institution="TOP"][data-theme="dark"] body.dashboard-page .standings-row:hover,
-html[data-institution="TOP"][data-theme="dark"] body.dashboard-page .completed-row:hover {
-  background: #26385e !important;
-  background-color: #26385e !important;
-}
-html[data-institution="TOP"][data-theme="dark"] body.dashboard-page .tab-btn:not(.active),
-html[data-institution="TOP"][data-theme="dark"] body.dashboard-page .dock-tab-btn:not(.active) {
-  background: #0f172a !important;
-  color: #b8c2d4 !important;
-}
 
-html[data-institution="TOP"][data-theme="dark"] body.dashboard-page .tab-btn.active,
-html[data-institution="TOP"][data-theme="dark"] body.dashboard-page .dock-tab-btn.active,
-html[data-institution="TOP"][data-theme="dark"] body.dashboard-page .dock-tab-btn.active .tab-label-text,
-html[data-institution="TOP"][data-theme="dark"] body.dashboard-page .dock-tab-btn.active span {
-  background: #26385e !important;
-  color: #eeeeee !important;
-  border-color: rgba(255, 255, 255, 0.12) !important;
-}
 
-html[data-institution="TOP"][data-theme="dark"] body.dashboard-page .dock-tab-btn.active {
-  border-bottom: 2px solid #eeeeee !important;
-}
-
-html[data-institution="TOP"][data-theme="dark"] body.dashboard-page .dock-tab-btn.active .rank-number-chip,
-html[data-institution="TOP"][data-theme="dark"] body.dashboard-page .dock-tab-btn.active .count-badge {
-  background: rgba(255, 255, 255, 0.10) !important;
-  color: #eeeeee !important;
-  border-color: rgba(255, 255, 255, 0.18) !important;
-}
-
-html[data-institution="TOP"][data-theme="dark"] body.dashboard-page #bottom-app-banner,
-html[data-institution="TOP"][data-theme="dark"] body.dashboard-page .topscore-locked-banner,
-html[data-institution="CEC"][data-theme="dark"] body.dashboard-page #bottom-app-banner,
-html[data-institution="CEC"][data-theme="dark"] body.dashboard-page .topscore-locked-banner,
 html[data-theme="light"] body.dashboard-page #bottom-app-banner,
 html[data-theme="light"] body.dashboard-page .topscore-locked-banner {
   background: #000000 !important;
@@ -7479,8 +7202,8 @@ html[data-theme="light"] body.dashboard-page .topscore-locked-banner {
 /* TOP Light Mode: 5-Level Scale (#eeeeee -> #131C31) */
 html[data-theme="light"] body.dashboard-page,
 body.dashboard-page[data-theme="light"] {
-  background: #d3d6de !important;
-  background-color: #d3d6de !important;
+  background: #e6e9f0 !important;
+  background-color: #e6e9f0 !important;
   color: #141414 !important;
 }
 
@@ -7488,8 +7211,8 @@ html[data-theme="light"] body.dashboard-page .dashboard-shell,
 html[data-theme="light"] body.dashboard-page .dashboard-content,
 html[data-theme="light"] body.dashboard-page .dashboard-main,
 html[data-theme="light"] body.dashboard-page .dashboard-grid {
-  background: #d3d6de !important;
-  background-color: #d3d6de !important;
+  background: #e6e9f0 !important;
+  background-color: #e6e9f0 !important;
 }
 
 html[data-theme="light"] body.dashboard-page .card,
@@ -7518,7 +7241,7 @@ html[data-theme="light"] body.dashboard-page .vocab-vault-card,
 html[data-theme="light"] body.dashboard-page .modal-box {
   background: #eeeeee !important;
   background-color: #eeeeee !important;
-  border-color: #d3d6de !important;
+  border-color: #e6e9f0 !important;
   color: #141414 !important;
   box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06) !important;
 }
@@ -7528,8 +7251,8 @@ html[data-institution="CEC"][data-theme="light"] body.dashboard-page .dashboard-
 html[data-institution="CEC"][data-theme="light"] body.dashboard-page .dashboard-content,
 html[data-institution="CEC"][data-theme="light"] body.dashboard-page .dashboard-main,
 html[data-institution="CEC"][data-theme="light"] body.dashboard-page .dashboard-grid {
-  background: #d5d5d5 !important;
-  background-color: #d5d5d5 !important;
+  background: #ebecee !important;
+  background-color: #ebecee !important;
   color: #141414 !important;
 }
 html[data-institution="CEC"][data-theme="light"] body.dashboard-page .card,
@@ -7557,7 +7280,7 @@ html[data-institution="CEC"][data-theme="light"] body.dashboard-page .vocab-vaul
 html[data-institution="CEC"][data-theme="light"] body.dashboard-page .modal-box {
   background: #eeeeee !important;
   background-color: #eeeeee !important;
-  border-color: #d5d5d5 !important;
+  border-color: #ebecee !important;
   color: #141414 !important;
 }
 
@@ -7620,83 +7343,62 @@ html[data-theme="light"] body.dashboard-page .standings-card-header,
 html[data-theme="light"] body.dashboard-page .dock-tab-header,
 html[data-theme="light"] body.dashboard-page .tab-nav,
 html[data-theme="light"] body.dashboard-page .tab-bar {
-  background: #e1e3e8 !important;
-  border-color: #d3d6de !important;
+  background: #f4f5f8 !important;
+  border-color: #e6e9f0 !important;
 }
 html[data-institution="CEC"][data-theme="light"] body.dashboard-page .standings-card-header,
 html[data-institution="CEC"][data-theme="light"] body.dashboard-page .dock-tab-header,
 html[data-institution="CEC"][data-theme="light"] body.dashboard-page .tab-nav,
 html[data-institution="CEC"][data-theme="light"] body.dashboard-page .tab-bar {
-  background: #e2e2e2 !important;
-  border-color: #d5d5d5 !important;
+  background: #f5f5f7 !important;
+  border-color: #ebecee !important;
 }
 
 html[data-theme="light"] body.dashboard-page .tab-btn:not(.active),
 html[data-theme="light"] body.dashboard-page .dock-tab-btn:not(.active) {
   color: #2b3445 !important;
-  background: #e1e3e8 !important;
-  border-color: #d3d6de !important;
+  background: #f4f5f8 !important;
+  border-color: #e6e9f0 !important;
 }
 html[data-institution="CEC"][data-theme="light"] body.dashboard-page .tab-btn:not(.active),
 html[data-institution="CEC"][data-theme="light"] body.dashboard-page .dock-tab-btn:not(.active) {
   color: #2e2e2e !important;
-  background: #e2e2e2 !important;
-  border-color: #d5d5d5 !important;
+  background: #f5f5f7 !important;
+  border-color: #ebecee !important;
 }
 
 html[data-theme="light"] body.dashboard-page .dock-tab-btn:not(.active) .count-badge {
-  background: #d3d6de !important;
+  background: #e6e9f0 !important;
   color: #141414 !important;
-  border-color: #d3d6de !important;
+  border-color: #e6e9f0 !important;
 }
 html[data-institution="CEC"][data-theme="light"] body.dashboard-page .dock-tab-btn:not(.active) .count-badge {
-  background: #d5d5d5 !important;
+  background: #ebecee !important;
   color: #141414 !important;
-  border-color: #d5d5d5 !important;
+  border-color: #ebecee !important;
 }
 
 html[data-theme="light"] body.dashboard-page .data-table th,
 html[data-theme="light"] body.dashboard-page .data-table thead th,
 html[data-theme="light"] body.dashboard-page .standings-table-header,
 html[data-theme="light"] body.dashboard-page .completed-table-header {
-  background: #e1e3e8 !important;
-  background-color: #e1e3e8 !important;
+  background: #f4f5f8 !important;
+  background-color: #f4f5f8 !important;
   color: #141414 !important;
-  border-color: #d3d6de !important;
+  border-color: #e6e9f0 !important;
 }
 html[data-institution="CEC"][data-theme="light"] body.dashboard-page .data-table th,
 html[data-institution="CEC"][data-theme="light"] body.dashboard-page .data-table thead th,
 html[data-institution="CEC"][data-theme="light"] body.dashboard-page .standings-table-header,
 html[data-institution="CEC"][data-theme="light"] body.dashboard-page .completed-table-header {
-  background: #e2e2e2 !important;
-  background-color: #e2e2e2 !important;
+  background: #f5f5f7 !important;
+  background-color: #f5f5f7 !important;
   color: #141414 !important;
-  border-color: #d5d5d5 !important;
+  border-color: #ebecee !important;
 }
 
 /* Dark/Navy Mode Subtle 1px Specular Hairline on Unified 60px Capsules */
-html:not([data-theme="light"]) body.dashboard-page #dashboard-classes-section.is-class-grade-capsule,
-html:not([data-theme="light"]) body.dashboard-page .next-test-card.is-split-capsule {
-  border: 1px solid rgba(255, 255, 255, 0.10) !important;
-}
 
-html:not([data-theme="light"]) body.dashboard-page .class-capsule-grade-box,
-html:not([data-theme="light"]) body.dashboard-page .next-test-rem-box {
-  background: rgba(255, 255, 255, 0.03) !important;
-  border-left: 1px solid rgba(255, 255, 255, 0.10) !important;
-  color: var(--tier-color, #38bdf8) !important;
-}
-
-html:not([data-theme="light"]) body.dashboard-page .next-test-play-capsule .next-test-go-btn.is-single-capsule-play {
-  background: var(--tier-color, #38bdf8) !important;
-  border: none !important;
-  color: #090d16 !important;
-}
-
-html:not([data-theme="light"]) body.dashboard-page[data-tier="E"] .next-test-play-capsule .next-test-go-btn.is-single-capsule-play,
-html:not([data-theme="light"]) body.dashboard-page[data-tier="F"] .next-test-play-capsule .next-test-go-btn.is-single-capsule-play {
-  color: #cccccc !important;
-}
 
 /* Light-Mode Subtle Tier Accent System (Matches Dark Mode Tab & Panel Accent without Tacky Clutter) */
 html[data-theme="light"] body.dashboard-page {
@@ -7750,13 +7452,13 @@ html[data-theme="light"] body.dashboard-page .dock-tab-btn.active .tab-label-tex
 
 html[data-theme="light"] body.dashboard-page .dock-tab-btn.active .rank-number-chip,
 html[data-theme="light"] body.dashboard-page .dock-tab-btn.active .count-badge {
-  background: #e1e3e8 !important;
+  background: #f4f5f8 !important;
   color: #141414 !important;
   border-color: #c6cad4 !important;
 }
 html[data-institution="CEC"][data-theme="light"] body.dashboard-page .dock-tab-btn.active .rank-number-chip,
 html[data-institution="CEC"][data-theme="light"] body.dashboard-page .dock-tab-btn.active .count-badge {
-  background: #e2e2e2 !important;
+  background: #f5f5f7 !important;
   color: #141414 !important;
   border-color: #c8c8c8 !important;
 }
@@ -7787,7 +7489,7 @@ html[data-theme="light"] body.dashboard-page .next-test-play-capsule .next-test-
 /* Light-Mode Class Lobby Modal (#classes-selector-modal) Contrast & Hierarchy Fix */
 html[data-theme="light"] body.dashboard-page .classes-selector-modal-header {
   background: #131c31 !important;
-  border-bottom: 1px solid #d3d6de !important;
+  border-bottom: 1px solid #e6e9f0 !important;
   border-left: 4px solid var(--top-accent) !important;
 }
 
@@ -7796,17 +7498,17 @@ html[data-theme="light"] body.dashboard-page .classes-selector-title {
 }
 
 html[data-theme="light"] body.dashboard-page .classes-selector-level-tabs {
-  background: #e1e3e8 !important;
-  border-bottom: 1px solid #d3d6de !important;
+  background: #f4f5f8 !important;
+  border-bottom: 1px solid #e6e9f0 !important;
 }
 
 html[data-theme="light"] body.dashboard-page .classes-selector-level-tab {
   color: #2b3445 !important;
-  border-right-color: #d3d6de !important;
+  border-right-color: #e6e9f0 !important;
 }
 
 html[data-theme="light"] body.dashboard-page .classes-selector-level-tab:hover {
-  background: #d3d6de !important;
+  background: #e6e9f0 !important;
   color: #141414 !important;
 }
 
@@ -7817,11 +7519,11 @@ html[data-theme="light"] body.dashboard-page .classes-selector-level-tab.active 
 }
 
 html[data-theme="light"] body.dashboard-page .classes-selector-item {
-  border-bottom: 1px solid #d3d6de !important;
+  border-bottom: 1px solid #e6e9f0 !important;
 }
 
 html[data-theme="light"] body.dashboard-page .classes-selector-item:hover {
-  background: #e1e3e8 !important;
+  background: #f4f5f8 !important;
 }
 
 html[data-theme="light"] body.dashboard-page .classes-selector-item.selected,
@@ -7831,7 +7533,7 @@ html[data-theme="light"] body.dashboard-page .classes-selector-item.active {
 }
 
 html[data-theme="light"] body.dashboard-page .classes-selector-icon-wrap {
-  background: #e1e3e8 !important;
+  background: #f4f5f8 !important;
 }
 
 html[data-theme="light"] body.dashboard-page .classes-selector-item.selected .classes-selector-icon-wrap,
@@ -7846,13 +7548,13 @@ html[data-theme="light"] body.dashboard-page .classes-selector-item.active .clas
 }
 
 html[data-theme="light"] body.dashboard-page .classes-selector-modal-footer {
-  background: #e1e3e8 !important;
-  border-top: 1px solid #d3d6de !important;
+  background: #f4f5f8 !important;
+  border-top: 1px solid #e6e9f0 !important;
 }
 
 html[data-theme="light"] body.dashboard-page .classes-selector-modal-footer .btn-modal-close-left {
   background: #eeeeee !important;
-  border: 1px solid #d3d6de !important;
+  border: 1px solid #e6e9f0 !important;
   color: #141414 !important;
 }
 
@@ -7869,7 +7571,7 @@ html[data-theme="light"] body.dashboard-page .completed-table-header .th-col {
   color: #141414 !important;
 }
 
-/* TOP Light Mode 5-Level Table Zebra & Hover (Odd: #EEEEEE | Even: #E1E3E8 | Hover: #D3D6DE) */
+/* TOP Light Mode 5-Level Table Zebra & Hover (Odd: #EEEEEE | Even: #f4f5f8 | Hover: #e6e9f0) */
 html[data-theme="light"] body.dashboard-page .data-table td,
 html[data-theme="light"] body.dashboard-page .data-table tbody tr:nth-child(odd),
 html[data-theme="light"] body.dashboard-page .standings-row:nth-child(odd),
@@ -7886,13 +7588,13 @@ html[data-theme="light"] body.dashboard-page .standings-row:nth-child(even),
 html[data-theme="light"] body.dashboard-page .leaderboard-row:nth-child(even),
 html[data-theme="light"] body.dashboard-page .completed-row:nth-child(even),
 html[data-theme="light"] body.dashboard-page .completed-test-row:nth-child(even) {
-  background: #e1e3e8 !important;
-  background-color: #e1e3e8 !important;
+  background: #f4f5f8 !important;
+  background-color: #f4f5f8 !important;
   color: #141414 !important;
   border-color: #c6cad4 !important;
 }
 
-/* CEC Light Mode 5-Level Table Zebra & Hover (Odd: #EEEEEE | Even: #E2E2E2 | Hover: #D5D5D5) */
+/* CEC Light Mode 5-Level Table Zebra & Hover (Odd: #EEEEEE | Even: #f5f5f7 | Hover: #ebecee) */
 html[data-institution="CEC"][data-theme="light"] body.dashboard-page .data-table td,
 html[data-institution="CEC"][data-theme="light"] body.dashboard-page .data-table tbody tr:nth-child(odd),
 html[data-institution="CEC"][data-theme="light"] body.dashboard-page .standings-row:nth-child(odd),
@@ -7909,8 +7611,8 @@ html[data-institution="CEC"][data-theme="light"] body.dashboard-page .standings-
 html[data-institution="CEC"][data-theme="light"] body.dashboard-page .leaderboard-row:nth-child(even),
 html[data-institution="CEC"][data-theme="light"] body.dashboard-page .completed-row:nth-child(even),
 html[data-institution="CEC"][data-theme="light"] body.dashboard-page .completed-test-row:nth-child(even) {
-  background: #e2e2e2 !important;
-  background-color: #e2e2e2 !important;
+  background: #f5f5f7 !important;
+  background-color: #f5f5f7 !important;
   color: #141414 !important;
   border-color: #c8c8c8 !important;
 }
@@ -7935,19 +7637,17 @@ html[data-theme="light"] body.dashboard-page .standings-row.my-row {
 
 html[data-theme="light"] body.dashboard-page .standings-row:hover,
 html[data-theme="light"] body.dashboard-page .completed-row:hover {
-  background: #d3d6de !important;
+  background: #e6e9f0 !important;
   color: #141414 !important;
 }
 html[data-institution="CEC"][data-theme="light"] body.dashboard-page .standings-row:hover,
 html[data-institution="CEC"][data-theme="light"] body.dashboard-page .completed-row:hover {
-  background: #d5d5d5 !important;
+  background: #ebecee !important;
   color: #141414 !important;
 }
 
 html[data-theme="light"] body.dashboard-page #bottom-app-banner .banner-brand,
-html[data-theme="light"] body.dashboard-page .topscore-locked-banner .banner-brand,
-html:not([data-theme="light"]) body.dashboard-page #bottom-app-banner .banner-brand,
-html:not([data-theme="light"]) body.dashboard-page .topscore-locked-banner .banner-brand {
+html[data-theme="light"] body.dashboard-page .topscore-locked-banner .banner-brand {
   color: #eeeeee !important;
 }
 
@@ -7963,8 +7663,8 @@ html[data-theme="light"] body.dashboard-page .next-test-col-right .next-asm-go-b
 html[data-theme="light"] body.dashboard-page #dock-pane-attendance,
 html[data-theme="light"] body.dashboard-page #dock-pane-fines,
 html[data-theme="light"] body.dashboard-page #dock-pane-final-exam {
-  background: #d3d6de !important;
-  background-color: #d3d6de !important;
+  background: #e6e9f0 !important;
+  background-color: #e6e9f0 !important;
 }
 
 /* Unified 60px Class + Predicate + Grade Capsule (Grade Box 60px aligned with Play Button) */
@@ -8072,14 +7772,14 @@ html[data-theme="light"] body.dashboard-page .next-test-rem-box,
 html[data-theme="light"] body.dashboard-page .person-bento-bio-item {
   background: #eeeeee !important;
   background-color: #eeeeee !important;
-  border-color: #d3d6de !important;
+  border-color: #e6e9f0 !important;
 }
 html[data-institution="CEC"][data-theme="light"] body.dashboard-page .class-capsule-grade-box,
 html[data-institution="CEC"][data-theme="light"] body.dashboard-page .next-test-rem-box,
 html[data-institution="CEC"][data-theme="light"] body.dashboard-page .person-bento-bio-item {
   background: #eeeeee !important;
   background-color: #eeeeee !important;
-  border-color: #d5d5d5 !important;
+  border-color: #ebecee !important;
 }
 
 body.dashboard-page .class-capsule-grade-box #stat-overall-grade-value {
@@ -8109,13 +7809,13 @@ html[data-institution="CEC"] body.dashboard-page .next-test-card.is-split-capsul
 html[data-theme="light"] body.dashboard-page .next-test-card.is-split-capsule {
   background: #eeeeee !important;
   background-color: #eeeeee !important;
-  border: 1px solid #d3d6de !important;
+  border: 1px solid #e6e9f0 !important;
   box-shadow: 0 1px 3px rgba(15, 23, 42, 0.14) !important;
 }
 html[data-institution="CEC"][data-theme="light"] body.dashboard-page .next-test-card.is-split-capsule {
   background: #eeeeee !important;
   background-color: #eeeeee !important;
-  border: 1px solid #d5d5d5 !important;
+  border: 1px solid #ebecee !important;
 }
 
 body.dashboard-page .next-test-name-capsule {
@@ -8193,7 +7893,7 @@ body.dashboard-page .next-test-name-capsule .task-grades-subrow.next-test-capsul
 html[data-theme="light"] body.dashboard-page .task-mini-grade.is-empty {
   background: #e2e8f0 !important;
   border: 1px solid #cbd5e1 !important;
-  color: #64748b !important;
+  color: #475569 !important;
   border-radius: 6px !important;
 }
 
@@ -8227,23 +7927,6 @@ html[data-institution="CEC"][data-theme="light"] body.dashboard-page .next-test-
   background: rgba(0, 0, 0, 0.06) !important;
   border-left: 1px solid rgba(0, 0, 0, 0.22) !important;
   color: #000000 !important;
-}
-
-html:not([data-theme="light"]) body.dashboard-page .next-test-rem-box {
-  background: rgba(56, 189, 248, 0.10) !important;
-  border-left: 1px solid rgba(56, 189, 248, 0.28) !important;
-  color: #38bdf8 !important;
-}
-
-html[data-institution="CEC"]:not([data-theme="light"]) body.dashboard-page .next-test-play-capsule .next-test-go-btn.is-single-capsule-play {
-  background: var(--grade-c, #facc15) !important;
-  border-color: var(--grade-c, #facc15) !important;
-  color: #000000 !important;
-}
-html[data-institution="TOP"]:not([data-theme="light"]) body.dashboard-page .next-test-play-capsule .next-test-go-btn.is-single-capsule-play {
-  background: #38bdf8 !important;
-  border-color: #38bdf8 !important;
-  color: #131c31 !important;
 }
 
 body.dashboard-page .next-test-play-capsule {
@@ -8431,7 +8114,7 @@ html[data-theme="light"] body.dashboard-page #welcome-banner-section[data-tier="
 
 
 
-/* CEC Light Mode Brand Overrides: Charcoal (#141414) Chrome & 5-Level #d5d5d5 Canvas */
+/* CEC Light Mode Brand Overrides: Charcoal (#141414) Chrome & 5-Level #ebecee Canvas */
 html[data-institution="CEC"][data-theme="light"] body.dashboard-page,
 html[data-institution="CEC"][data-theme="light"] body.dashboard-page .dashboard-shell,
 html[data-institution="CEC"][data-theme="light"] body.dashboard-page .dashboard-content,
@@ -8440,8 +8123,8 @@ html[data-institution="CEC"][data-theme="light"] body.dashboard-page .dashboard-
 html[data-institution="CEC"][data-theme="light"] body.dashboard-page #dock-pane-attendance,
 html[data-institution="CEC"][data-theme="light"] body.dashboard-page #dock-pane-fines,
 html[data-institution="CEC"][data-theme="light"] body.dashboard-page #dock-pane-final-exam {
-  background: #d5d5d5 !important;
-  background-color: #d5d5d5 !important;
+  background: #ebecee !important;
+  background-color: #ebecee !important;
 }
 html[data-institution="CEC"][data-theme="light"] body.dashboard-page .next-test-col-right .next-test-go-btn,
 html[data-institution="CEC"][data-theme="light"] body.dashboard-page .next-test-col-right .next-asm-go-btn,
@@ -8466,18 +8149,7 @@ html[data-theme="light"] body.dashboard-page #welcome-banner-section[data-tier="
   background: var(--grade-a, #2e6f24) !important;
 }
 /* Dark Mode Hero Strip (Modern Editorial Dark — Non-Neon; Active Tab stays Neutral) */
-html:not([data-theme="light"]) body.dashboard-page[data-tier="S"] #welcome-banner-section .hero-identity-top,
-html:not([data-theme="light"]) body.dashboard-page[data-tier="★"] #welcome-banner-section .hero-identity-top,
-html:not([data-theme="light"]) body.dashboard-page[data-tier="A"] #welcome-banner-section .hero-identity-top { background: var(--grade-a, #22c55e) !important; border-color: var(--grade-a, #22c55e) !important; }
 
-html:not([data-theme="light"]) body.dashboard-page[data-tier="B"] #welcome-banner-section .hero-identity-top { background: var(--grade-b, #6ce615) !important; border-color: var(--grade-b, #6ce615) !important; }
-
-html:not([data-theme="light"]) body.dashboard-page[data-tier="C"] #welcome-banner-section .hero-identity-top { background: #facc15 !important; border-color: #facc15 !important; }
-
-html:not([data-theme="light"]) body.dashboard-page[data-tier="D"] #welcome-banner-section .hero-identity-top { background: #f47c2d !important; border-color: #f47c2d !important; }
-
-html:not([data-theme="light"]) body.dashboard-page[data-tier="E"] #welcome-banner-section .hero-identity-top,
-html:not([data-theme="light"]) body.dashboard-page[data-tier="F"] #welcome-banner-section .hero-identity-top { background: #ef4444 !important; border-color: #ef4444 !important; }
 
 html[data-theme="light"] body.dashboard-page #welcome-banner-section[data-tier="B"] .hero-identity-top {
   background: var(--grade-b, #4d7c0f) !important;
@@ -8507,13 +8179,6 @@ html[data-theme="light"] body.dashboard-page #welcome-banner-section .hero-ident
 html[data-theme="light"] body.dashboard-page #welcome-banner-section .hero-identity-top .meta-sep,
 html[data-theme="light"] body.dashboard-page #welcome-banner-section .person-bento-header .meta-sep {
   color: #eeeeee !important;
-  text-shadow: none !important;
-}
-html:not([data-theme="light"]) body.dashboard-page #welcome-banner-section .person-bento-header,
-html:not([data-theme="light"]) body.dashboard-page #welcome-banner-section .person-bento-header #welcome-name,
-html:not([data-theme="light"]) body.dashboard-page #welcome-banner-section .person-bento-header #welcome-meta-wrapper,
-html:not([data-theme="light"]) body.dashboard-page #welcome-banner-section .person-bento-header .meta-sep {
-  color: #141414 !important;
   text-shadow: none !important;
 }
 html[data-institution="CEC"][data-theme="light"] body.dashboard-page .classes-selector-modal-header,
@@ -8571,21 +8236,21 @@ html[data-theme="light"] body.dashboard-page .standings-row,
 html[data-theme="light"] body.dashboard-page .completed-row {
   background: #eeeeee !important;
   color: #141414 !important;
-  border-bottom: 1px solid #d3d6de !important;
+  border-bottom: 1px solid #e6e9f0 !important;
 }
 html[data-theme="light"] body.dashboard-page .standings-row:nth-child(even),
 html[data-theme="light"] body.dashboard-page .completed-row:nth-child(even) {
-  background: #e1e3e8 !important;
+  background: #f4f5f8 !important;
 }
 html[data-institution="CEC"][data-theme="light"] body.dashboard-page .standings-row,
 html[data-institution="CEC"][data-theme="light"] body.dashboard-page .completed-row {
   background: #eeeeee !important;
   color: #141414 !important;
-  border-bottom: 1px solid #d5d5d5 !important;
+  border-bottom: 1px solid #ebecee !important;
 }
 html[data-institution="CEC"][data-theme="light"] body.dashboard-page .standings-row:nth-child(even),
 html[data-institution="CEC"][data-theme="light"] body.dashboard-page .completed-row:nth-child(even) {
-  background: #e2e2e2 !important;
+  background: #f5f5f7 !important;
 }
 
 /* Bulletproof CSS Tier Token Binding for TOP (Prevents Any Purple #a855f7 or Blue #38bdf8 Leak on ★ / S / A) */
@@ -8688,7 +8353,6 @@ body.dashboard-page #up-next-section,
 body.dashboard-page #up-next-section .next-test-card,
 body.dashboard-page #up-next-section .next-test-card.is-split-capsule,
 html[data-theme="light"] body.dashboard-page #up-next-section .next-test-card.is-split-capsule,
-html:not([data-theme="light"]) body.dashboard-page #up-next-section .next-test-card.is-split-capsule,
 html[data-institution="CEC"] body.dashboard-page #up-next-section .next-test-card.is-split-capsule,
 body.dashboard-page .next-test-card .next-test-body-row,
 body.dashboard-page .next-test-play-capsule,
@@ -8703,48 +8367,34 @@ body.dashboard-page .next-test-play-capsule .next-test-status-icon.is-single-cap
    1. Class + Predicate + Grade Bar (#dashboard-classes-section): Follows Active Theme Surface, Grade Color on Predicate & Grade Text
    2. Next Test CTA Bar (#up-next-section): Inverted High-Contrast Surface + Grade-Colored Play CTA Button */
 
-/* 1. Class Bar Surface & Text */
-html:not([data-theme="light"]) body.dashboard-page #dashboard-classes-section.is-class-grade-capsule,
-html:not([data-theme="light"]) body.dashboard-page #dashboard-classes-section.is-class-grade-capsule .classes-bar-left,
-html:not([data-theme="light"]) body.dashboard-page #dashboard-classes-section.is-class-grade-capsule .class-capsule-predicate-wrap,
-html:not([data-theme="light"]) body.dashboard-page #dashboard-classes-section.is-class-grade-capsule .class-capsule-grade-box {
-  background: #131c31 !important;
-  color: #ffffff !important;
-  border-color: rgba(255, 255, 255, 0.12) !important;
-}
-html[data-institution="CEC"]:not([data-theme="light"]) body.dashboard-page #dashboard-classes-section.is-class-grade-capsule,
-html[data-institution="CEC"]:not([data-theme="light"]) body.dashboard-page #dashboard-classes-section.is-class-grade-capsule .classes-bar-left,
-html[data-institution="CEC"]:not([data-theme="light"]) body.dashboard-page #dashboard-classes-section.is-class-grade-capsule .class-capsule-predicate-wrap,
-html[data-institution="CEC"]:not([data-theme="light"]) body.dashboard-page #dashboard-classes-section.is-class-grade-capsule .class-capsule-grade-box {
-  background: #0b0b0b !important;
-  color: #ffffff !important;
-  border-color: rgba(255, 255, 255, 0.12) !important;
-}
-html:not([data-theme="light"]) body.dashboard-page #dashboard-classes-section.is-class-grade-capsule .classes-bar-name,
-html:not([data-theme="light"]) body.dashboard-page #dashboard-classes-section.is-class-grade-capsule .classes-bar-caret {
-  color: #ffffff !important;
-}
-
+/* 1. Class Bar Surface & Text: Solid Score/Grade Color Panel + White Text */
+body.dashboard-page #dashboard-classes-section.is-class-grade-capsule,
 html[data-theme="light"] body.dashboard-page #dashboard-classes-section.is-class-grade-capsule,
+html[data-institution="CEC"][data-theme="light"] body.dashboard-page #dashboard-classes-section.is-class-grade-capsule {
+  background: var(--tier-color, #131c31) !important;
+  color: #ffffff !important;
+  border: none !important;
+}
+body.dashboard-page #dashboard-classes-section.is-class-grade-capsule .classes-bar-left,
+body.dashboard-page #dashboard-classes-section.is-class-grade-capsule .class-capsule-predicate-wrap,
+body.dashboard-page #dashboard-classes-section.is-class-grade-capsule .class-capsule-grade-box,
 html[data-theme="light"] body.dashboard-page #dashboard-classes-section.is-class-grade-capsule .classes-bar-left,
 html[data-theme="light"] body.dashboard-page #dashboard-classes-section.is-class-grade-capsule .class-capsule-predicate-wrap,
 html[data-theme="light"] body.dashboard-page #dashboard-classes-section.is-class-grade-capsule .class-capsule-grade-box,
 html[data-institution="CEC"][data-theme="light"] body.dashboard-page #dashboard-classes-section.is-class-grade-capsule .class-capsule-grade-box {
-  background: #eeeeee !important;
-  color: #141414 !important;
-  border-color: #c6cad4 !important;
+  background: transparent !important;
+  color: #ffffff !important;
+  border-color: rgba(255, 255, 255, 0.25) !important;
 }
+body.dashboard-page #dashboard-classes-section.is-class-grade-capsule .classes-bar-name,
+body.dashboard-page #dashboard-classes-section.is-class-grade-capsule .classes-bar-caret,
 html[data-theme="light"] body.dashboard-page #dashboard-classes-section.is-class-grade-capsule .classes-bar-name,
-html[data-theme="light"] body.dashboard-page #dashboard-classes-section.is-class-grade-capsule .classes-bar-caret {
-  color: #141414 !important;
-}
-
-/* Predicate & Grade Symbols follow Student Grade Color (--tier-color) */
+html[data-theme="light"] body.dashboard-page #dashboard-classes-section.is-class-grade-capsule .classes-bar-caret,
 body.dashboard-page #dashboard-classes-section.is-class-grade-capsule #dashboard-achievement-text,
 body.dashboard-page #dashboard-classes-section.is-class-grade-capsule #stat-overall-grade-value,
 html[data-theme="light"] body.dashboard-page #dashboard-classes-section.is-class-grade-capsule #dashboard-achievement-text,
 html[data-theme="light"] body.dashboard-page #dashboard-classes-section.is-class-grade-capsule #stat-overall-grade-value {
-  color: var(--tier-color, #38bdf8) !important;
+  color: #ffffff !important;
   text-shadow: none !important;
 }
 
@@ -8782,30 +8432,6 @@ html[data-theme="light"] body.dashboard-page #up-next-section .next-test-card .n
   border-color: rgba(255, 255, 255, 0.14) !important;
 }
 
-html:not([data-theme="light"]) body.dashboard-page #up-next-section .next-test-card,
-html:not([data-theme="light"]) body.dashboard-page #up-next-section .next-test-card.is-split-capsule,
-html:not([data-theme="light"]) body.dashboard-page #up-next-section .next-test-card.is-banner-card {
-  background: #eeeeee !important;
-  color: #141414 !important;
-}
-html:not([data-theme="light"]) body.dashboard-page #up-next-section .next-test-card .next-test-primary-name,
-html:not([data-theme="light"]) body.dashboard-page #up-next-section .next-test-card .next-test-rem-box,
-html:not([data-theme="light"]) body.dashboard-page #up-next-section .next-test-card .next-test-title,
-html:not([data-theme="light"]) body.dashboard-page #up-next-section .next-test-card .next-test-line-type,
-html:not([data-theme="light"]) body.dashboard-page #up-next-section .next-test-card .next-test-col-right,
-html:not([data-theme="light"]) body.dashboard-page #up-next-section .next-test-card .next-test-rep-num {
-  color: #141414 !important;
-}
-html:not([data-theme="light"]) body.dashboard-page #up-next-section .next-test-card .next-test-topic-sub,
-html:not([data-theme="light"]) body.dashboard-page #up-next-section .next-test-card .next-test-line-topic {
-  color: #4c566a !important;
-}
-html:not([data-theme="light"]) body.dashboard-page #up-next-section .next-test-card .next-test-rem-box,
-html:not([data-theme="light"]) body.dashboard-page #up-next-section .next-test-card .next-test-col-right,
-html:not([data-theme="light"]) body.dashboard-page #up-next-section .next-test-card .next-test-play-capsule {
-  border-color: rgba(20, 20, 20, 0.14) !important;
-}
-
 /* Play CTA Button: Opposite Contrast to CTA Panel (Light Mode -> #eeeeee, Dark Mode -> Navy/Black) */
 body.dashboard-page #up-next-section .next-test-name-capsule,
 body.dashboard-page #up-next-section .next-test-rem-box,
@@ -8816,28 +8442,40 @@ body.dashboard-page #up-next-section .next-test-play-capsule {
   margin: 0 !important;
   box-sizing: border-box !important;
 }
+body.dashboard-page #up-next-section .next-test-card.is-full-panel-btn {
+  cursor: pointer !important;
+  transition: opacity 0.15s ease !important;
+}
+body.dashboard-page #up-next-section .next-test-card.is-full-panel-btn:hover {
+}
+body.dashboard-page #up-next-section .next-test-card.is-full-panel-btn:active {
+}
+body.dashboard-page #up-next-section .next-test-card.is-full-panel-btn .next-test-play-capsule button {
+  pointer-events: none !important;
+}
 body.dashboard-page #up-next-section .next-test-play-capsule {
-  padding: 0 !important;
+  padding: 0 10px !important;
   display: flex !important;
-  align-items: stretch !important;
+  align-items: center !important;
+  justify-content: center !important;
+  border-left: 1px solid rgba(255, 255, 255, 0.14) !important;
+}
+html:not([data-theme="light"]) body.dashboard-page #up-next-section .next-test-play-capsule {
+  border-left: 1px solid rgba(20, 20, 20, 0.14) !important;
 }
 html[data-theme="light"] body.dashboard-page #up-next-section .next-test-play-capsule .next-test-go-btn.is-single-capsule-play,
 html[data-theme="light"] body.dashboard-page #up-next-section .next-test-play-capsule .next-test-status-icon.is-single-capsule-play,
 html[data-institution="CEC"][data-theme="light"] body.dashboard-page #up-next-section .next-test-play-capsule .next-test-go-btn.is-single-capsule-play {
+  width: 30px !important;
+  height: 30px !important;
+  min-width: 30px !important;
+  min-height: 30px !important;
+  max-height: 30px !important;
   background: #eeeeee !important;
   color: #141414 !important;
-  border-radius: 0 !important;
-}
-html:not([data-theme="light"]) body.dashboard-page #up-next-section .next-test-play-capsule .next-test-go-btn.is-single-capsule-play,
-html:not([data-theme="light"]) body.dashboard-page #up-next-section .next-test-play-capsule .next-test-status-icon.is-single-capsule-play {
-  background: #131c31 !important;
-  color: #eeeeee !important;
-  border-radius: 0 !important;
-}
-html[data-institution="CEC"]:not([data-theme="light"]) body.dashboard-page #up-next-section .next-test-play-capsule .next-test-go-btn.is-single-capsule-play,
-html[data-institution="CEC"]:not([data-theme="light"]) body.dashboard-page #up-next-section .next-test-play-capsule .next-test-status-icon.is-single-capsule-play {
-  background: #141414 !important;
-  color: #eeeeee !important;
+  border-radius: 50% !important;
+  border: none !important;
+  box-shadow: none !important;
 }
 
 /* 3. Final Exam Report Cards (2x2 Theme Compliant — Crisp Light & Dark Contrast) */
@@ -8878,7 +8516,6 @@ body.dashboard-page .fe-pillar-score {
 body.dashboard-page .fe-pillar-max {
   font-size: 12px;
   font-weight: var(--fw-strong);
-  opacity: 0.7;
 }
 body.dashboard-page .fe-pillar-fb {
   text-align: left;
@@ -8891,41 +8528,23 @@ body.dashboard-page .fe-transcript-lbl {
 }
 
 /* Dark Mode Final Exam Cards */
-html[data-institution="TOP"][data-theme="dark"] body.dashboard-page .fe-pillar-card,
-html[data-institution="TOP"][data-theme="dark"] body.dashboard-page .fe-summary-card,
-html[data-institution="TOP"][data-theme="dark"] body.dashboard-page .fe-transcript-card {
-  background: #151f36 !important;
-  border: 1px solid rgba(255, 255, 255, 0.10) !important;
-  color: #eeeeee !important;
-}
-html[data-institution="TOP"][data-theme="dark"] body.dashboard-page .fe-pillar-lbl { color: #b8c2d4 !important; }
-html[data-institution="TOP"][data-theme="dark"] body.dashboard-page .fe-summary-lbl { color: #38bdf8 !important; }
 
-html[data-institution="CEC"][data-theme="dark"] body.dashboard-page .fe-pillar-card,
-html[data-institution="CEC"][data-theme="dark"] body.dashboard-page .fe-summary-card,
-html[data-institution="CEC"][data-theme="dark"] body.dashboard-page .fe-transcript-card {
-  background: #1b1b1b !important;
-  border: 1px solid rgba(255, 255, 255, 0.10) !important;
-  color: #eeeeee !important;
-}
-html[data-institution="CEC"][data-theme="dark"] body.dashboard-page .fe-pillar-lbl { color: #b5b5b5 !important; }
-html[data-institution="CEC"][data-theme="dark"] body.dashboard-page .fe-summary-lbl { color: #facc15 !important; }
 
-/* Light Mode Final Exam Cards (5-Level #eeeeee / #e1e3e8 / #e2e2e2) */
+/* Light Mode Final Exam Cards (5-Level #eeeeee / #f4f5f8 / #f5f5f7) */
 html[data-institution="TOP"][data-theme="light"] body.dashboard-page .fe-pillar-card,
 html[data-institution="TOP"][data-theme="light"] body.dashboard-page .fe-summary-card,
 html[data-institution="TOP"][data-theme="light"] body.dashboard-page .fe-transcript-card {
-  background: #e1e3e8 !important;
+  background: #f4f5f8 !important;
   border: 1px solid #c6cad4 !important;
   color: #141414 !important;
 }
 html[data-institution="TOP"][data-theme="light"] body.dashboard-page .fe-pillar-lbl { color: #4c566a !important; }
-html[data-institution="TOP"][data-theme="light"] body.dashboard-page .fe-summary-lbl { color: #0284c7 !important; }
+html[data-institution="TOP"][data-theme="light"] body.dashboard-page .fe-summary-lbl { color: #9f465c !important; }
 
 html[data-institution="CEC"][data-theme="light"] body.dashboard-page .fe-pillar-card,
 html[data-institution="CEC"][data-theme="light"] body.dashboard-page .fe-summary-card,
 html[data-institution="CEC"][data-theme="light"] body.dashboard-page .fe-transcript-card {
-  background: #e2e2e2 !important;
+  background: #f5f5f7 !important;
   border: 1px solid #c8c8c8 !important;
   color: #141414 !important;
 }
@@ -8934,7 +8553,6 @@ html[data-institution="CEC"][data-theme="light"] body.dashboard-page .fe-summary
 
 /* Final Exam Report Body & Tag Readability */
 html[data-theme="light"] body.dashboard-page #student-fe-report-body { color: #141414 !important; }
-html:not([data-theme="light"]) body.dashboard-page #student-fe-report-body { color: #eeeeee !important; }
 body.dashboard-page #student-fe-grade-tag {
   background: transparent !important;
   border: 1px solid currentColor !important;
@@ -8942,7 +8560,7 @@ body.dashboard-page #student-fe-grade-tag {
 
 /* 4. CEC Attendance Matrix SSOT: Masuk = Hitam/Putih | Izin = Biru | Sakit = Kuning | Alpha = Merah */
 html[data-institution="CEC"][data-theme="light"] body.dashboard-page .att-matrix-box.present {
-  background: #e2e2e2 !important;
+  background: #f5f5f7 !important;
   border: 1px solid rgba(20, 20, 20, 0.45) !important;
 }
 html[data-institution="CEC"][data-theme="light"] body.dashboard-page .att-matrix-box.present .att-box-m-num,
@@ -8951,18 +8569,6 @@ html[data-institution="CEC"][data-theme="light"] body.dashboard-page .att-matrix
 }
 html[data-institution="CEC"][data-theme="light"] body.dashboard-page .att-dot.present {
   background: #141414 !important;
-}
-
-html[data-institution="CEC"][data-theme="dark"] body.dashboard-page .att-matrix-box.present {
-  background: rgba(238, 238, 238, 0.12) !important;
-  border: 1px solid rgba(238, 238, 238, 0.50) !important;
-}
-html[data-institution="CEC"][data-theme="dark"] body.dashboard-page .att-matrix-box.present .att-box-m-num,
-html[data-institution="CEC"][data-theme="dark"] body.dashboard-page .att-matrix-box.present .att-box-val {
-  color: #eeeeee !important;
-}
-html[data-institution="CEC"][data-theme="dark"] body.dashboard-page .att-dot.present {
-  background: #eeeeee !important;
 }
 
 html[data-institution="CEC"][data-theme="light"] body.dashboard-page .att-matrix-box.excused {
@@ -8977,18 +8583,6 @@ html[data-institution="CEC"][data-theme="light"] body.dashboard-page .att-dot.ex
   background: #0369a1 !important;
 }
 
-html[data-institution="CEC"][data-theme="dark"] body.dashboard-page .att-matrix-box.excused {
-  background: rgba(56, 189, 248, 0.14) !important;
-  border: 1px solid rgba(56, 189, 248, 0.55) !important;
-}
-html[data-institution="CEC"][data-theme="dark"] body.dashboard-page .att-matrix-box.excused .att-box-m-num,
-html[data-institution="CEC"][data-theme="dark"] body.dashboard-page .att-matrix-box.excused .att-box-val {
-  color: #38bdf8 !important;
-}
-html[data-institution="CEC"][data-theme="dark"] body.dashboard-page .att-dot.excused {
-  background: #38bdf8 !important;
-}
-
 html[data-institution="CEC"][data-theme="light"] body.dashboard-page .att-matrix-box.sick {
   background: rgba(181, 137, 0, 0.14) !important;
   border: 1px solid rgba(181, 137, 0, 0.6) !important;
@@ -8999,18 +8593,6 @@ html[data-institution="CEC"][data-theme="light"] body.dashboard-page .att-matrix
 }
 html[data-institution="CEC"][data-theme="light"] body.dashboard-page .att-dot.sick {
   background: #b58900 !important;
-}
-
-html[data-institution="CEC"][data-theme="dark"] body.dashboard-page .att-matrix-box.sick {
-  background: rgba(250, 204, 21, 0.14) !important;
-  border: 1px solid rgba(250, 204, 21, 0.55) !important;
-}
-html[data-institution="CEC"][data-theme="dark"] body.dashboard-page .att-matrix-box.sick .att-box-m-num,
-html[data-institution="CEC"][data-theme="dark"] body.dashboard-page .att-matrix-box.sick .att-box-val {
-  color: #facc15 !important;
-}
-html[data-institution="CEC"][data-theme="dark"] body.dashboard-page .att-dot.sick {
-  background: #facc15 !important;
 }
 
 html[data-institution="CEC"][data-theme="light"] body.dashboard-page .att-matrix-box.absent {
@@ -9025,22 +8607,10 @@ html[data-institution="CEC"][data-theme="light"] body.dashboard-page .att-dot.ab
   background: #b91c2e !important;
 }
 
-html[data-institution="CEC"][data-theme="dark"] body.dashboard-page .att-matrix-box.absent {
-  background: rgba(239, 68, 68, 0.14) !important;
-  border: 1px solid rgba(239, 68, 68, 0.55) !important;
-}
-html[data-institution="CEC"][data-theme="dark"] body.dashboard-page .att-matrix-box.absent .att-box-m-num,
-html[data-institution="CEC"][data-theme="dark"] body.dashboard-page .att-matrix-box.absent .att-box-val {
-  color: #ef4444 !important;
-}
-html[data-institution="CEC"][data-theme="dark"] body.dashboard-page .att-dot.absent {
-  background: #ef4444 !important;
-}
-
 /* 5. GPS Check In & Code Submit Controls (2x2 Theme Compliant) */
 html[data-institution="CEC"][data-theme="light"] body.dashboard-page .btn-attend-gps,
 html[data-institution="CEC"][data-theme="light"] body.dashboard-page .input-checkin-code {
-  background: #e2e2e2 !important;
+  background: #f5f5f7 !important;
   border: 1px solid #b8b8b8 !important;
   color: #141414 !important;
 }
@@ -9048,23 +8618,9 @@ html[data-institution="CEC"][data-theme="light"] body.dashboard-page .btn-submit
   background: #141414 !important;
   color: #eeeeee !important;
 }
-html[data-institution="CEC"][data-theme="dark"] body.dashboard-page .btn-attend-gps {
-  background: #1b1b1b !important;
-  border: 1px solid rgba(255, 255, 255, 0.14) !important;
-  color: #eeeeee !important;
-}
-html[data-institution="CEC"][data-theme="dark"] body.dashboard-page .input-checkin-code {
-  background: #141414 !important;
-  border: 1px solid #363636 !important;
-  color: #eeeeee !important;
-}
-html[data-institution="CEC"][data-theme="dark"] body.dashboard-page .btn-submit-code {
-  background: #facc15 !important;
-  color: #141414 !important;
-}
 html[data-institution="TOP"][data-theme="light"] body.dashboard-page .btn-attend-gps,
 html[data-institution="TOP"][data-theme="light"] body.dashboard-page .input-checkin-code {
-  background: #e1e3e8 !important;
+  background: #f4f5f8 !important;
   border: 1px solid #b4b9c4 !important;
   color: #131c31 !important;
 }
@@ -9072,64 +8628,10 @@ html[data-institution="TOP"][data-theme="light"] body.dashboard-page .btn-submit
   background: #131c31 !important;
   color: #eeeeee !important;
 }
-html[data-institution="TOP"][data-theme="dark"] body.dashboard-page .btn-attend-gps {
-  background: rgba(56, 189, 248, 0.14) !important;
-  border: 1px solid rgba(56, 189, 248, 0.45) !important;
-  color: #38bdf8 !important;
-}
-html[data-institution="TOP"][data-theme="dark"] body.dashboard-page .input-checkin-code {
-  background: #0f172a !important;
-  border: 1px solid #2e416b !important;
-  color: #eeeeee !important;
-}
-html[data-institution="TOP"][data-theme="dark"] body.dashboard-page .btn-submit-code {
-  background: #38bdf8 !important;
-  color: #0f172a !important;
-}
 
 /* 6. Attendance Tab Clean Matrix-Only Layout & Zero Navy Leak in CEC Dark */
 body.dashboard-page #dock-pane-attendance #student-attend-card {
   display: none !important;
-}
-
-html[data-institution="CEC"][data-theme="dark"] body.dashboard-page .dock-tab-pane,
-html[data-institution="CEC"][data-theme="dark"] body.dashboard-page #dock-pane-attendance,
-html[data-institution="CEC"][data-theme="dark"] body.dashboard-page #dock-pane-fines,
-html[data-institution="CEC"][data-theme="dark"] body.dashboard-page #dock-pane-final-exam,
-html[data-institution="CEC"][data-theme="dark"] body.dashboard-page .standings-table-header,
-html[data-institution="CEC"][data-theme="dark"] body.dashboard-page .completed-table-header {
-  background: #141414 !important;
-  background-color: #141414 !important;
-}
-
-html[data-institution="CEC"][data-theme="dark"] body.dashboard-page .student-attend-card,
-html[data-institution="CEC"][data-theme="dark"] body.dashboard-page .fines-ledger-card,
-html[data-institution="CEC"][data-theme="dark"] body.dashboard-page .english-zone-card,
-html[data-institution="CEC"][data-theme="dark"] body.dashboard-page .fines-history-card {
-  background: #222222 !important;
-  background-color: #222222 !important;
-  border: none !important;
-}
-
-html[data-institution="CEC"][data-theme="dark"] body.dashboard-page .fines-kpi-card,
-html[data-institution="CEC"][data-theme="dark"] body.dashboard-page .fines-kpi-pill {
-  background: #1b1b1b !important;
-  background-color: #1b1b1b !important;
-  border: none !important;
-}
-
-html[data-institution="TOP"][data-theme="dark"] body.dashboard-page .dock-tab-pane,
-html[data-institution="TOP"][data-theme="dark"] body.dashboard-page #dock-pane-attendance,
-html[data-institution="TOP"][data-theme="dark"] body.dashboard-page #dock-pane-fines,
-html[data-institution="TOP"][data-theme="dark"] body.dashboard-page #dock-pane-final-exam {
-  background: #0f172a !important;
-  background-color: #0f172a !important;
-}
-
-html[data-institution="TOP"][data-theme="dark"] body.dashboard-page .student-attend-card {
-  background: #1b2845 !important;
-  background-color: #1b2845 !important;
-  border: none !important;
 }
 
 /* ============================================================
@@ -9148,12 +8650,6 @@ body.dashboard-page .dock-main-bar {
 html[data-theme="light"] body.dashboard-page .dock-main-bar {
   background: var(--clr-surface-1, #eeeeee) !important;
   box-shadow: 0 2px 8px rgba(15, 23, 42, 0.07) !important;
-}
-html[data-institution="CEC"][data-theme="dark"] body.dashboard-page .dock-main-bar {
-  background: #141414 !important;
-}
-html[data-institution="TOP"][data-theme="dark"] body.dashboard-page .dock-main-bar {
-  background: #131c31 !important;
 }
 
 body.dashboard-page .main-dock-pane {
@@ -9188,15 +8684,12 @@ body.dashboard-page .class-subtab-bar {
   border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
   flex-shrink: 0 !important;
 }
-html[data-institution="CEC"][data-theme="dark"] body.dashboard-page .class-subtab-bar {
-  background: #141414 !important;
-}
 html[data-theme="light"] body.dashboard-page .class-subtab-bar {
-  background: #e1e3e8 !important;
+  background: #f4f5f8 !important;
   border-bottom: 1px solid #c6cad4 !important;
 }
 html[data-institution="CEC"][data-theme="light"] body.dashboard-page .class-subtab-bar {
-  background: #e2e2e2 !important;
+  background: #f5f5f7 !important;
   border-bottom: 1px solid #c8c8c8 !important;
 }
 body.dashboard-page .class-subtab-bar--bottom {
@@ -9464,19 +8957,30 @@ html[data-institution="CEC"][data-theme="light"] body.dashboard-page .classmate-
 html[data-institution="CEC"][data-theme="light"] body.dashboard-page .classmate-modal-photo-wrap {
   background: #e5e5e5 !important;
 }
-html[data-institution="CEC"] body.dashboard-page .classmate-age {
-  color: #facc15 !important;
-  font-weight: var(--fw-strong) !important;
-}
-html[data-institution="CEC"][data-theme="light"] body.dashboard-page .classmate-age {
-  color: #b58900 !important;
-}
+html[data-institution="CEC"] body.dashboard-page .classmate-age,
 html[data-institution="TOP"] body.dashboard-page .classmate-age {
-  color: #38bdf8 !important;
-  font-weight: var(--fw-strong) !important;
+  color: #94a3b8 !important;
+  font-weight: var(--fw-body) !important;
 }
+html[data-institution="CEC"][data-theme="light"] body.dashboard-page .classmate-age,
 html[data-institution="TOP"][data-theme="light"] body.dashboard-page .classmate-age {
-  color: #0284c7 !important;
+  color: #64748b !important;
+  font-weight: var(--fw-body) !important;
+}
+/* Neutral Rank Tab Chip (#dock-my-rank-number) — Match Neutral TESTS Count Chip */
+html[data-theme="light"] body.dashboard-page #dock-my-rank-number.rank-number-chip,
+html[data-institution="CEC"][data-theme="light"] body.dashboard-page #dock-my-rank-number.rank-number-chip,
+html[data-institution="TOP"][data-theme="light"] body.dashboard-page #dock-my-rank-number.rank-number-chip {
+  background: rgba(20, 20, 20, 0.06) !important;
+  color: #141414 !important;
+  border: 1px solid rgba(20, 20, 20, 0.14) !important;
+}
+html:not([data-theme="light"]) body.dashboard-page #dock-my-rank-number.rank-number-chip,
+html[data-institution="CEC"]:not([data-theme="light"]) body.dashboard-page #dock-my-rank-number.rank-number-chip,
+html[data-institution="TOP"]:not([data-theme="light"]) body.dashboard-page #dock-my-rank-number.rank-number-chip {
+  background: rgba(255, 255, 255, 0.08) !important;
+  color: #eeeeee !important;
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
 }
 body.dashboard-page #student-attendance-matrix-card {
   flex: 1 1 auto !important;
@@ -9513,4 +9017,78 @@ body.dashboard-page #student-cert-score-body {
   flex-direction: column !important;
   flex: 1 1 0% !important;
   min-height: 0 !important;
+}
+
+/* ============================================================
+   CONSISTENT 2x2 POLARITY ARCHITECTURE (SSOT §3.5 & §5.7)
+   Light Mode = All Light | Dark Mode = All Dark (Zero Hybrid Mismatch)
+   ============================================================ */
+html[data-theme="light"][data-institution="CEC"],
+html[data-theme="light"][data-institution="CEC"] body.dashboard-page,
+html[data-theme="light"][data-institution="CEC"] body.dashboard-page main.dashboard-content {
+  background: #ebecee !important;
+  background-color: #ebecee !important;
+}
+html[data-theme="light"][data-institution="TOP"],
+html[data-theme="light"][data-institution="TOP"] body.dashboard-page,
+html[data-theme="light"][data-institution="TOP"] body.dashboard-page main.dashboard-content {
+  background: #e6e9f0 !important;
+  background-color: #e6e9f0 !important;
+}
+html[data-theme="light"] body.dashboard-page .person-bento-card,
+html[data-theme="light"] body.dashboard-page #batch-leaderboard-container,
+html[data-theme="light"] body.dashboard-page #student-attendance-matrix-card,
+html[data-theme="light"] body.dashboard-page .dashboard-standings-card {
+  background: #eeeeee !important;
+  color: #141414 !important;
+  border: none !important;
+  box-shadow: 0 2px 10px rgba(20, 20, 20, 0.06) !important;
+}
+/* Dark Institution 2-Line 60px Student Card Header (Matches Tutor Card Across All Themes — High Specificity) */
+html body.dashboard-page #welcome-banner-section.person-bento-card .person-bento-head,
+html[data-institution="CEC"] body.dashboard-page #welcome-banner-section.person-bento-card .person-bento-head,
+html[data-institution="CEC"] body.dashboard-page .person-bento-card--graded .person-bento-head {
+  background: #141414 !important;
+  background-color: #141414 !important;
+  color: #eeeeee !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12) !important;
+}
+html[data-institution="TOP"] body.dashboard-page #welcome-banner-section.person-bento-card .person-bento-head,
+html[data-institution="TOP"] body.dashboard-page .person-bento-card--graded .person-bento-head {
+  background: #131c31 !important;
+  background-color: #131c31 !important;
+  color: #eeeeee !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12) !important;
+}
+html body.dashboard-page #welcome-banner-section.person-bento-card #welcome-name,
+html[data-institution="CEC"] body.dashboard-page #welcome-banner-section.person-bento-card #welcome-name,
+html[data-institution="TOP"] body.dashboard-page #welcome-banner-section.person-bento-card #welcome-name {
+  color: #eeeeee !important;
+}
+html body.dashboard-page #welcome-banner-section.person-bento-card #welcome-meta-wrapper,
+html[data-institution="CEC"] body.dashboard-page #welcome-banner-section.person-bento-card #welcome-meta-wrapper,
+html[data-institution="TOP"] body.dashboard-page #welcome-banner-section.person-bento-card #welcome-meta-wrapper {
+  color: #b8c2d4 !important;
+  justify-content: flex-start !important;
+}
+html[data-institution="CEC"] body.dashboard-page #welcome-banner-section .person-bento-inst-logo--cec {
+  display: block !important;
+  height: 50% !important;
+  width: auto !important;
+}
+html[data-institution="TOP"] body.dashboard-page #welcome-banner-section .person-bento-inst-logo--top {
+  display: block !important;
+  height: 50% !important;
+  width: auto !important;
+}
+html[data-theme="light"][data-institution="CEC"] body.dashboard-page .person-bento-cell {
+  background: #f5f5f7 !important;
+  border: none !important;
+}
+html[data-theme="light"][data-institution="TOP"] body.dashboard-page .person-bento-cell {
+  background: #f4f5f8 !important;
+  border: none !important;
+}
+html[data-theme="light"] body.dashboard-page .person-bento-val {
+  color: #141414 !important;
 }

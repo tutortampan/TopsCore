@@ -60,6 +60,14 @@ class DialogueRoomApp {
     this._finalizedAudioQuestions = new Set();
     this._pendingAudioArchives = [];
     this._lastAudioPayload = null;
+    this._questionAudioPayloads = {};
+    this.minTurnSeconds = 8;
+    this.minTurnActiveVoiceMs = 1500;
+    this.questionMetrics = {};
+    this._turnStartedAt = null;
+    this._turnActiveVoiceMs = 0;
+    this._lastVoiceTickAt = null;
+    this._turnTimerInterval = null;
     this.participants = [];
     this.poolChannel = null;
     this.poolMembers = [];
@@ -144,6 +152,7 @@ class DialogueRoomApp {
         activeTurnId: this.activeTurnId || null,
         questionTurnCount: Number(this.questionTurnCount || 0),
         questionSpeakerTurns: this.questionSpeakerTurns || {},
+        questionMetrics: this.questionMetrics || {},
         pacing: this.pacing ? {
           currentStage: this.pacing.currentStage,
           secondsRemaining: this.pacing.secondsRemaining,
@@ -207,6 +216,7 @@ class DialogueRoomApp {
       this.currentQuestionIndex = Number(snap.currentQuestionIndex || 0);
       this.questionTurnCount = Number(snap.questionTurnCount || 0);
       this.questionSpeakerTurns = snap.questionSpeakerTurns || {};
+      this.questionMetrics = snap.questionMetrics || {};
       this.activeTurnId = snap.activeTurnId || null;
 
       if (this.pacing && snap.pacing) {
@@ -780,9 +790,36 @@ class DialogueRoomApp {
     }
   }
 
+  _formatTurnElapsed() {
+    const sec = this._turnStartedAt ? Math.max(0, Math.floor((Date.now() - this._turnStartedAt) / 1000)) : 0;
+    const mm = String(Math.floor(sec / 60)).padStart(2, '0');
+    const ss = String(sec % 60).padStart(2, '0');
+    return `${mm}:${ss}`;
+  }
+
   _applyTurnState(speakerId) {
     this.activeTurnId = speakerId;
     const isMyTurn = Boolean(speakerId) && speakerId === this.student.id;
+    const isActiveSpeakingTurn = isMyTurn && this.hasStarted && !this.isSessionCompleted && !this.isQuestionCompleted;
+
+    if (this._turnTimerInterval) {
+      clearInterval(this._turnTimerInterval);
+      this._turnTimerInterval = null;
+    }
+    if (isActiveSpeakingTurn) {
+      this._turnStartedAt = Date.now();
+      this._turnActiveVoiceMs = 0;
+      this._lastVoiceTickAt = null;
+      this._turnTimerInterval = setInterval(() => {
+        const timerEl = document.getElementById('conv-turn-timer');
+        if (timerEl) timerEl.textContent = this._formatTurnElapsed();
+      }, 1000);
+    } else {
+      this._turnStartedAt = null;
+      this._turnActiveVoiceMs = 0;
+      this._lastVoiceTickAt = null;
+    }
+
     // Turn-taking mic gating: only active speaker's mic & STT are live
     if (this.hasStarted && !this.isSessionCompleted && (!this.webrtc?.localStream || !this._audioRec)) {
       this._ensureMicAndRecorder();
@@ -862,7 +899,9 @@ class DialogueRoomApp {
       const avatarHtml = person?.photo_url
         ? `<img src="${person.photo_url}" alt="${nickname}" class="conv-avatar-img">`
         : initial;
-      const waveHtml = '<span class="conv-mic-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>';
+      const waveHtml = isMyActiveTurn
+        ? `<span class="conv-mic-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="conv-turn-timer" id="conv-turn-timer">${this._formatTurnElapsed()}</span>`
+        : '<span class="conv-mic-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>';
       return `
         <button type="button" class="${cls}" data-speaker-id="${person.id}" ${isMyActiveTurn ? '' : 'disabled'}>
           <div class="conv-card-avatar">${avatarHtml}</div>
@@ -1124,20 +1163,44 @@ class DialogueRoomApp {
   }
 
   passTurnToPeer() {
-    if (!this.hasStarted || this.isQuestionCompleted || this.isSessionCompleted) return;
-    if (this.activeTurnId && this.activeTurnId !== this.student.id) return;
+    if (!this.hasStarted || this.isQuestionCompleted || this.isSessionCompleted) return false;
+    if (this.activeTurnId && this.activeTurnId !== this.student.id) return false;
     const list = (this.participants && this.participants.length >= 2)
       ? this.participants
       : [this.student, this.peer].filter(Boolean);
-    if (list.length < 2) return;
+    if (list.length < 2) return false;
     const curIdx = list.findIndex(p => p.id === this.student.id);
     const nextPerson = list[(curIdx + 1) % list.length];
-    if (!nextPerson?.id) return;
+    if (!nextPerson?.id) return false;
+
+    const elapsedSec = this._turnStartedAt ? (Date.now() - this._turnStartedAt) / 1000 : 0;
+    const minSec = Number(this.minTurnSeconds ?? 8);
+    if (minSec > 0 && elapsedSec < minSec) {
+      const rem = Math.max(1, Math.ceil(minSec - elapsedSec));
+      this._showTurnSignal(`Speak at least ${minSec}s before passing turn (${rem}s left).`);
+      return false;
+    }
+    const minVoiceMs = Number(this.minTurnActiveVoiceMs ?? 1500);
+    const hasVoice = minVoiceMs <= 0 || this._turnActiveVoiceMs >= minVoiceMs || (this._audioChunkBytes || 0) >= 800;
+    if (!hasVoice) {
+      this._showTurnSignal('No voice detected — please speak clearly before passing turn.');
+      return false;
+    }
 
     const qIdx = Number(this.currentQuestionIndex || 0);
     if (!this.questionSpeakerTurns) this.questionSpeakerTurns = {};
     if (!this.questionSpeakerTurns[qIdx]) this.questionSpeakerTurns[qIdx] = {};
     this.questionSpeakerTurns[qIdx][this.student.id] = (this.questionSpeakerTurns[qIdx][this.student.id] || 0) + 1;
+
+    if (!this.questionMetrics) this.questionMetrics = {};
+    if (!this.questionMetrics[qIdx]) this.questionMetrics[qIdx] = { speakers: {}, audioArchived: false };
+    if (!this.questionMetrics[qIdx].speakers[this.student.id]) {
+      this.questionMetrics[qIdx].speakers[this.student.id] = { spokenSec: 0, activeVoiceSec: 0, turns: 0 };
+    }
+    const spkMetric = this.questionMetrics[qIdx].speakers[this.student.id];
+    spkMetric.spokenSec += Math.max(1, Math.round(elapsedSec));
+    spkMetric.activeVoiceSec += Math.round((this._turnActiveVoiceMs || 0) / 1000);
+    spkMetric.turns += 1;
 
     this.questionTurnCount = (this.questionTurnCount || 0) + 1;
     const allDoneForQuestion = list.every(p => (this.questionSpeakerTurns[qIdx][p.id] || 0) >= 3);
@@ -1155,9 +1218,10 @@ class DialogueRoomApp {
           questionTurnCount: this.questionTurnCount,
           questionIndex: qIdx,
           speakerTurns: this.questionSpeakerTurns[qIdx],
+          questionMetrics: this.questionMetrics[qIdx],
           questionCompleted: true
         });
-        return;
+        return true;
       }
       this.isSessionCompleted = true;
       this.isQuestionCompleted = true;
@@ -1169,9 +1233,10 @@ class DialogueRoomApp {
         questionTurnCount: this.questionTurnCount,
         questionIndex: qIdx,
         speakerTurns: this.questionSpeakerTurns[qIdx],
+        questionMetrics: this.questionMetrics[qIdx],
         completed: true
       });
-      return;
+      return true;
     }
 
     this._applyTurnState(nextPerson.id);
@@ -1181,8 +1246,10 @@ class DialogueRoomApp {
       nextSpeakerId: nextPerson.id,
       questionTurnCount: this.questionTurnCount,
       questionIndex: qIdx,
-      speakerTurns: this.questionSpeakerTurns[qIdx]
+      speakerTurns: this.questionSpeakerTurns[qIdx],
+      questionMetrics: this.questionMetrics[qIdx]
     });
+    return true;
   }
 
   setQuestionIndex(index, broadcast = false) {
@@ -1384,6 +1451,17 @@ class DialogueRoomApp {
         }
         if (isMyActiveTurn) {
           const nowMs = Date.now();
+          if (vol > 6) {
+            this._turnActiveVoiceMs = (this._turnActiveVoiceMs || 0) + Math.min(250, nowMs - (this._lastVoiceTickAt || nowMs));
+            this._lastVoiceTickAt = nowMs;
+          } else {
+            this._lastVoiceTickAt = null;
+          }
+          if ((this.currentQuestionIndex || 0) === 0 && (this.questionTurnCount || 0) === 0 && this._turnStartedAt && (nowMs - this._turnStartedAt) > 4000 && this._audioChunkBytes === 0 && !this._earlyMicWarned) {
+            this._earlyMicWarned = true;
+            this._restartRecorderWithRawStream();
+            this._showTurnSignal('Mic not capturing audio yet — please check mic permission or speak closer!');
+          }
           if (vol > 5) {
             this._lastNonSilentMicAt = nowMs;
             // If recorder has produced 0 bytes despite live mic volume, fall back to raw localStream
@@ -1562,6 +1640,9 @@ class DialogueRoomApp {
         if (payload.questionSpeakerTurns && typeof payload.questionSpeakerTurns === 'object') {
           this.questionSpeakerTurns = { ...(this.questionSpeakerTurns || {}), ...payload.questionSpeakerTurns };
         }
+        if (payload.questionMetrics && typeof payload.questionMetrics === 'object') {
+          this.questionMetrics = { ...(this.questionMetrics || {}), ...payload.questionMetrics };
+        }
         if (typeof payload.currentQuestionIndex === 'number' && payload.currentQuestionIndex > (this.currentQuestionIndex || 0)) {
           this.setQuestionIndex(payload.currentQuestionIndex, false);
         }
@@ -1597,6 +1678,10 @@ class DialogueRoomApp {
         if (typeof payload.questionIndex === 'number' && payload.speakerTurns) {
           if (!this.questionSpeakerTurns) this.questionSpeakerTurns = {};
           this.questionSpeakerTurns[payload.questionIndex] = payload.speakerTurns;
+        }
+        if (typeof payload.questionIndex === 'number' && payload.questionMetrics) {
+          if (!this.questionMetrics) this.questionMetrics = {};
+          this.questionMetrics[payload.questionIndex] = payload.questionMetrics;
         }
         if (payload.questionCompleted === true) {
           this.isQuestionCompleted = true;
@@ -2026,6 +2111,11 @@ class DialogueRoomApp {
     const task = (async () => {
       const audioPayload = await this._stopDialogueAudioRecorder();
       if (audioPayload?.base64) {
+        if (!this._questionAudioPayloads) this._questionAudioPayloads = {};
+        this._questionAudioPayloads[idx] = audioPayload;
+        if (!this.questionMetrics) this.questionMetrics = {};
+        if (!this.questionMetrics[idx]) this.questionMetrics[idx] = { speakers: {}, audioArchived: false };
+        this.questionMetrics[idx].audioArchived = true;
         this._lastAudioPayload = audioPayload;
         if (!this._bestAudioPayload || audioPayload.base64.length > this._bestAudioPayload.base64.length) {
           this._bestAudioPayload = audioPayload;
@@ -2116,16 +2206,58 @@ class DialogueRoomApp {
     } catch (_) {}
   }
 
+  _buildQuestionBreakdown(chatLog = []) {
+    const qs = this.topicData?.guidedQuestions || [];
+    const myId = this.student?.id;
+    return qs.map((qText, idx) => {
+      const m = this.questionMetrics?.[idx] || {};
+      const myStats = m.speakers?.[myId] || {};
+      const turns = this.questionSpeakerTurns?.[idx]?.[myId] || myStats.turns || 0;
+      const hasAudio = Boolean(m.audioArchived || this._questionAudioPayloads?.[idx]?.base64);
+      const qTranscript = (chatLog || [])
+        .filter(t => t.speakerId === myId && Number(t.questionIndex) === idx)
+        .map(t => t.text)
+        .filter(Boolean)
+        .join(' ');
+      return {
+        questionNumber: idx + 1,
+        questionText: String(qText || ''),
+        turns,
+        spokenSec: Number(myStats.spokenSec || 0),
+        activeVoiceSec: Number(myStats.activeVoiceSec || 0),
+        audioCaptured: hasAudio,
+        transcript: qTranscript
+      };
+    });
+  }
+
   async finishAndEvaluate(payload = null, broadcast = true) {
     if (this._hasFinished) return;
     this._hasFinished = true;
-    this._clearRoomState();
+    if (this._turnTimerInterval) {
+      clearInterval(this._turnTimerInterval);
+      this._turnTimerInterval = null;
+    }
     const lastAudio = await this._finalizeQuestionAudio(this.currentQuestionIndex || 0);
-    const audioPayload = lastAudio || this._bestAudioPayload || this._lastAudioPayload || null;
-    if (this.webrtc) this.webrtc.close();
+    if (Array.isArray(this._pendingAudioArchives) && this._pendingAudioArchives.length > 0) {
+      await Promise.allSettled(this._pendingAudioArchives);
+    }
+    const fallbackQAudio = Object.values(this._questionAudioPayloads || {}).find(p => p?.base64) || null;
+    const audioPayload = lastAudio || this._bestAudioPayload || this._lastAudioPayload || fallbackQAudio || null;
     const localSession = this.pacing ? this.pacing.finishSession() : { chatLog: [] };
     const finalPayload = payload || localSession;
+
+    if (!this._skipZeroAudioGuard && !audioPayload?.base64 && (!finalPayload?.chatLog || finalPayload.chatLog.length === 0)) {
+      this._hasFinished = false;
+      this._ensureMicAndRecorder();
+      this._showTurnSignal('No audio was recorded! Please check your microphone and speak before submitting.');
+      return null;
+    }
+
+    this._clearRoomState();
+    if (this.webrtc) this.webrtc.close();
     this._finalPayload = finalPayload;
+    const questionBreakdown = this._buildQuestionBreakdown(finalPayload.chatLog);
 
     // Individual evaluation: each student is evaluated on their own local recording & speech
     const evalData = await evaluateAndSaveSpeech({
@@ -2137,6 +2269,7 @@ class DialogueRoomApp {
       topic: this.topicData.title,
       targetVocab: this.topicData.targetVocab,
       chatLog: finalPayload.chatLog,
+      questionBreakdown,
       totalDurationSeconds: finalPayload.totalDurationSeconds,
       audio_base64: audioPayload?.base64 || undefined,
       audio_mime_type: audioPayload?.mimeType || undefined

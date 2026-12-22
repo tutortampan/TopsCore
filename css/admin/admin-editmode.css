@@ -161,7 +161,7 @@ body.global-edit-mode-on .student-cell-view {
 
 /* Edit Mode ON: Editorial / Durian Yellow */
 .btn-edit-mode-global.mode-on {
-  background: linear-gradient(135deg, rgba(var(--grade-c-rgb), 0.25) 0%, rgba(var(--grade-c-rgb), 0.35) 100%) !important;
+  background: #fbf3d5 !important;
   border: 1.5px solid var(--grade-c, #facc15) !important;
   color: var(--grade-c, #facc15) !important;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35) !important;
@@ -169,7 +169,7 @@ body.global-edit-mode-on .student-cell-view {
 }
 
 .btn-edit-mode-global.mode-on:hover {
-  background: linear-gradient(135deg, rgba(var(--grade-c-rgb), 0.35) 0%, rgba(var(--grade-c-rgb), 0.45) 100%) !important;
+  background: var(--grade-c, #b58900) !important;
   border-color: var(--grade-c, #facc15) !important;
   color: var(--grade-c, #facc15) !important;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35) !important;

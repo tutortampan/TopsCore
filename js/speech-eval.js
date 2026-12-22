@@ -260,6 +260,14 @@ export async function evaluateAndSaveSpeech(payload) {
       if (!attemptErr && attemptRow) {
         attemptId = attemptRow.id;
 
+        const questionBreakdown = Array.isArray(payload.questionBreakdown) ? payload.questionBreakdown : [];
+        const answeredCount = questionBreakdown.filter(q => q.turns > 0 || q.spokenSec > 0 || q.audioCaptured || (q.transcript && q.transcript.trim())).length;
+        const enrichedSnapshot = {
+          ...evalResult,
+          answered_questions_count: answeredCount,
+          question_breakdown: questionBreakdown
+        };
+
         // 2. Insert attempt_answers row containing full rubric JSONB snapshot
         const { error: ansErr } = await sb.from('attempt_answers').insert({
           attempt_id: attemptId,
@@ -276,7 +284,7 @@ export async function evaluateAndSaveSpeech(payload) {
           similarity_score: Number(((evalResult.final_score || 0) / 100).toFixed(3)),
           evaluation_result: 'evaluated',
           score: evalResult.final_score,
-          accepted_answers_snapshot: evalResult,
+          accepted_answers_snapshot: enrichedSnapshot,
           answered_at: nowIso
         });
         if (ansErr) {

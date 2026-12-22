@@ -535,7 +535,6 @@ th.sub-hdr:not(:last-child):not(.super-hdr-divider):not(.col-test-theme-grade):n
 .sort-icon {
   font-size: 12px;
   margin-left: 4px;
-  opacity: 0.7;
 }
 
 .datagrid-pagination {
@@ -807,7 +806,7 @@ table tfoot {
   bottom: 0 !important;
   z-index: 15 !important;
   background: var(--admin-header-bg, #0f172a) !important;
-  box-shadow: 0 -4px 14px rgba(0, 0, 0, 0.6) !important;
+  box-shadow: 0 -4px 14px rgba(0, 0, 0, 0.22) !important;
 }
 
 .table-wrap table tfoot:empty,
@@ -1398,7 +1397,6 @@ th.super-hdr-exam {
 }
 
 #class-attendance-grid .btn-matrix-action {
-  opacity: 0.85;
   transition: opacity 0.15s, box-shadow 0.15s;
   cursor: pointer !important;
 }
@@ -1661,7 +1659,7 @@ th.col-theme-task {
 
 #class-attendance-grid .test-dot,
 #class-attendance-grid .asm-dot {
-  color: rgba(255, 255, 255, 0.22);
+  color: #64748b;
   font-weight: var(--fw-body) !important;
   font-size: 12px !important;
   line-height: 1;
@@ -2062,7 +2060,7 @@ th.col-subhdr-class *,
 #blueprint-matrix-table th.bp-sh-topic,
 #blueprint-matrix-table thead tr:nth-child(2) th.col-subhdr-topic,
 th.col-subhdr-topic {
-  background: linear-gradient(rgba(56, 189, 248, 0.20), rgba(56, 189, 248, 0.20)), #0b1120 !important;
+  background: var(--admin-header-bg, #141414) !important;
   color: var(--primary-tactical, #38bdf8) !important;
 }
 #blueprint-matrix-table th.bp-sh-topic *,
@@ -2075,8 +2073,8 @@ th.col-subhdr-topic * {
 #blueprint-matrix-table th.bp-sh-vocab,
 #blueprint-matrix-table thead tr:nth-child(2) th.col-subhdr-vocab,
 th.col-subhdr-vocab {
-  background: linear-gradient(rgba(168, 85, 247, 0.20), rgba(168, 85, 247, 0.20)), #0b1120 !important;
-  color: #cccccc !important;
+  background: var(--admin-header-bg, #141414) !important;
+  color: var(--grade-star, #a855f7) !important;
 }
 #blueprint-matrix-table th.bp-sh-vocab *,
 #blueprint-matrix-table thead tr:nth-child(2) th.col-subhdr-vocab *,
@@ -2088,7 +2086,7 @@ th.col-subhdr-vocab * {
 #blueprint-matrix-table th.bp-sh-blueprint,
 #blueprint-matrix-table thead tr:nth-child(2) th.col-subhdr-blueprint,
 th.col-subhdr-blueprint {
-  background: linear-gradient(rgba(255, 140, 0, 0.20), rgba(255, 140, 0, 0.20)), #0b1120 !important;
+  background: var(--admin-header-bg, #141414) !important;
   color: var(--quad-b, #ff8c00) !important;
 }
 #blueprint-matrix-table th.bp-sh-blueprint *,
@@ -2101,7 +2099,7 @@ th.col-subhdr-blueprint * {
 #blueprint-matrix-table th.bp-sh-status,
 #blueprint-matrix-table thead tr:nth-child(2) th.col-subhdr-status,
 th.col-subhdr-status {
-  background: linear-gradient(rgba(var(--grade-b-rgb), 0.20), rgba(var(--grade-b-rgb), 0.20)), var(--admin-header-bg, #0f172a) !important;
+  background: var(--admin-header-bg, #141414) !important;
   color: var(--grade-b) !important;
 }
 #blueprint-matrix-table th.bp-sh-status *,
@@ -2141,7 +2139,6 @@ th.col-subhdr-status * {
 
 .test-rem-sup {
   font-size: 1.0em !important;
-  opacity: 0.9 !important;
   color: inherit !important;
   font-weight: var(--fw-title) !important;
   margin-left: 1px !important;
@@ -2561,7 +2558,7 @@ tfoot.datagrid-tfoot,
   bottom: 0;
   z-index: 10;
   background: var(--admin-header-bg, #0f172a) !important;
-  box-shadow: 0 -4px 14px rgba(0, 0, 0, 0.6);
+  box-shadow: 0 -4px 14px rgba(0, 0, 0, 0.22);
 }
 
 .datagrid-tfoot tr.datagrid-summary-row,
@@ -2610,7 +2607,7 @@ tfoot.datagrid-tfoot,
 .table-wrap.sticky-first table th:first-child,
 .data-table.sticky-first th:first-child {
   z-index: 15 !important;
-  background: rgba(15, 23, 42, 0.98) !important;
+  background: var(--admin-header-bg, #141414) !important;
 }
 
 /* --- 2. Standardized 38px Search & Filter Toolbar --- */
@@ -2736,7 +2733,6 @@ tfoot.datagrid-tfoot,
 
 .smart-empty-icon {
   font-size: 30px;
-  opacity: 0.85;
   margin-bottom: 4px;
 }
 

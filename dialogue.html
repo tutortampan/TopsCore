@@ -20,27 +20,25 @@
           : (sessionStorage.getItem('topscore_session') || localStorage.getItem('topscore_session'));
         var sess = raw ? JSON.parse(raw) : null;
         var inst = (isScoped ? instParam : (sess && String(sess.institution_name || '').trim().toUpperCase() === 'TOP' ? 'TOP' : 'CEC'));
-        var saved = null;
-        try { saved = localStorage.getItem('topscore_student_theme_' + inst); } catch (_) {}
-        var mode = (saved === 'light' || saved === 'dark') ? saved : (inst === 'TOP' ? 'light' : 'dark');
         document.documentElement.setAttribute('data-institution', inst);
-        document.documentElement.setAttribute('data-theme', mode);
+        document.documentElement.setAttribute('data-theme', 'light');
       } catch (_) {}
     })();
   </script>
   <style>
-    html[data-institution="CEC"][data-theme="dark"], html[data-institution="CEC"][data-theme="dark"] body { background-color: #141414 !important; color: #eeeeee !important; }
-    html[data-institution="CEC"][data-theme="light"], html[data-institution="CEC"][data-theme="light"] body { background-color: #d5d5d5 !important; color: #141414 !important; }
-    html[data-institution="TOP"][data-theme="dark"], html[data-institution="TOP"][data-theme="dark"] body { background-color: #0f172a !important; color: #eeeeee !important; }
-    html[data-institution="TOP"][data-theme="light"], html[data-institution="TOP"][data-theme="light"] body { background-color: #d3d6de !important; color: #141414 !important; }
+    html, body { background-color: #d5d5d5; color: #141414; }
+    html[data-theme="light"][data-institution="CEC"], html[data-theme="light"][data-institution="CEC"] body { background-color: #d5d5d5 !important; color: #141414 !important; }
+    html[data-theme="light"][data-institution="TOP"], html[data-theme="light"][data-institution="TOP"] body { background-color: #d3d6de !important; color: #141414 !important; }
+    html:not([data-theme="light"])[data-institution="CEC"], html:not([data-theme="light"])[data-institution="CEC"] body { background-color: #141414 !important; color: #eeeeee !important; }
+    html:not([data-theme="light"])[data-institution="TOP"], html:not([data-theme="light"])[data-institution="TOP"] body { background-color: #0f172a !important; color: #eeeeee !important; }
   </style>
   <link rel="icon" type="image/x-icon" href="favicon.ico">
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/style.min.css?v=20261222_v378">
+  <link rel="stylesheet" href="css/style.min.css?v=20261223_v379">
   <link rel="stylesheet" href="css/components/avatars.min.css">
-  <link rel="stylesheet" href="css/dialogue.min.css?v=20261222_v378">
+  <link rel="stylesheet" href="css/dialogue.min.css?v=20261223_v379">
 </head>
 <body class="conv-room-layout notranslate" translate="no">
 
@@ -57,7 +55,7 @@
   <!-- 1. MAIN WORKING STAGE (Unified Single Screen) -->
   <main class="conv-main-grid">
     <!-- 0. TOP TEST TITLE BAR (40px, single clean capsule) -->
-    <div id="conv-theme-title-bar" style="width:100%; height:40px; min-height:40px; max-height:40px; flex:0 0 40px; display:flex; align-items:center; justify-content:center; padding:0 10px; background:var(--clr-surface-2); border:1px solid var(--clr-border-subtle); border-radius:10px; box-sizing:border-box;">
+    <div id="conv-theme-title-bar" style="width:100%; height:40px; min-height:40px; max-height:40px; flex:0 0 40px; display:flex; align-items:center; justify-content:center; padding:0 10px; background:var(--clr-surface-2); border:none; border-radius:10px; box-sizing:border-box;">
       <span id="conv-theme-title-text" style="font-size:14px; font-weight:var(--fw-title); color:var(--clr-text-1); letter-spacing:0.3px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; text-transform:uppercase;">DIALOGUE</span>
     </div>
 
@@ -90,8 +88,8 @@
     <div id="conv-speaker-buttons" class="conv-speaker-buttons"></div>
 
     <div class="conv-panel-right" id="conv-panel-right" style="display:none;">
-      <button id="btn-end-session" class="conv-btn conv-btn-danger" style="display:none; width:100%; background:linear-gradient(135deg, #0284c7, #0ea5e9); border-color:#38bdf8; color:#eeeeee;">
-        <span>✔ Submit</span>
+      <button id="btn-end-session" class="conv-btn conv-btn-submit-modern" style="display:none; width:100%;">
+        <span>Submit</span>
       </button>
     </div>
   </footer>
@@ -129,7 +127,7 @@
       <!-- 2. Body Area (Matches Result Page 4-Pillar Scorecard) -->
       <div class="conv-modal-body" style="gap: 10px;">
         <!-- 4 Horizontal Pillar Rows + Overall Score -->
-        <div style="background:var(--clr-surface-2); border:1px solid var(--clr-border-subtle); border-radius:10px; padding:10px; display:flex; flex-direction:column; gap:10px; width:100%; box-sizing:border-box;">
+        <div style="background:var(--clr-surface-2); border:none; border-radius:10px; padding:10px; display:flex; flex-direction:column; gap:10px; width:100%; box-sizing:border-box;">
           <div style="display:flex; justify-content:space-between; align-items:center; font-size:12px; font-weight:var(--fw-strong); color:var(--clr-text-2); border-bottom:1px solid var(--clr-border-subtle); padding-bottom:6px;">
             <span>FLUENCY &amp; COHERENCE (25%)</span>
             <span id="score-fluency-coherence" style="font-size:14px; color:var(--clr-accent, #38bdf8);">0 / 25</span>
@@ -154,10 +152,10 @@
 
         <!-- Side-by-Side Score % & Grade Boxes (Matches Result Page) -->
         <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; width:100%;">
-          <div style="background:var(--clr-surface-2); border:1px solid var(--clr-border-subtle); border-radius:10px; height:50px; display:flex; align-items:center; justify-content:center;">
+          <div style="background:var(--clr-surface-2); border:none; border-radius:10px; height:50px; display:flex; align-items:center; justify-content:center;">
             <span id="modal-final-score" style="font-size:26px; font-weight:var(--fw-title); color:var(--grade-a); line-height:1;">0%</span>
           </div>
-          <div style="background:var(--clr-surface-2); border:1px solid var(--clr-border-subtle); border-radius:10px; height:50px; display:flex; align-items:center; justify-content:center;">
+          <div style="background:var(--clr-surface-2); border:none; border-radius:10px; height:50px; display:flex; align-items:center; justify-content:center;">
             <span id="modal-final-grade" style="font-size:26px; font-weight:var(--fw-title); color:var(--grade-a); line-height:1;">—</span>
           </div>
         </div>
@@ -173,10 +171,10 @@
 
       <!-- 3. CTA Area / Modal Footer (60px Panel per Invariant 1.5.2 & 1.5.4) -->
       <div class="conv-modal-footer modal-footer" style="display:flex; justify-content:space-between; align-items:center; width:100%; padding:0 10px; gap:10px; box-sizing:border-box;">
-        <button id="btn-return-dashboard" class="btn conv-btn-ghost-sec" type="button" style="height:40px; min-height:40px; line-height:40px; padding:0 10px; font-size:12px; font-weight:var(--fw-strong); border-radius:4px; box-sizing:border-box; color:#cccccc; background:rgba(255,0,0,0.15); border:1.5px solid var(--grade-e); cursor:pointer;">
-          DASHBOARD
+        <button id="btn-return-dashboard" class="btn conv-btn-ghost-sec" type="button" style="height:40px; min-height:40px; line-height:40px; padding:0 20px; font-size:12px; font-weight:var(--fw-strong); border-radius:999px; box-sizing:border-box; color:#cccccc; background:rgba(255,0,0,0.15); border:1.5px solid var(--grade-e); cursor:pointer;">
+          CLOSE
         </button>
-        <button id="btn-view-report" class="btn" type="button" style="display:none; height:40px; min-height:40px; line-height:40px; padding:0 10px; font-size:12px; font-weight:var(--fw-strong); border-radius:4px; box-sizing:border-box; color:#090D16; background:var(--grade-a); border:1.5px solid var(--grade-a); box-shadow:0 2px 8px rgba(0,0,0,0.35); cursor:pointer;">
+        <button id="btn-view-report" class="btn" type="button" style="display:none; height:40px; min-height:40px; line-height:40px; padding:0 20px; font-size:12px; font-weight:var(--fw-strong); border-radius:999px; box-sizing:border-box; color:#090D16; background:var(--grade-a); border:none; box-shadow:none; cursor:pointer;">
           FULL REPORT &rarr;
         </button>
       </div>
@@ -189,7 +187,7 @@
   </footer>
 
   <script type="module" src="./js/svg-icons.js?v=20261114_v487"></script>
-  <script type="module" src="js/dialogue-room.js?v=20261222_v378"></script>
-  <script type="module" src="./js/pwa.js?v=20261222_v378"></script>
+  <script type="module" src="js/dialogue-room.js?v=20261223_v379"></script>
+  <script type="module" src="./js/pwa.js?v=20261223_v379"></script>
 </body>
 </html>

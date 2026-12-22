@@ -328,7 +328,9 @@ setTimeout(purgeExternalBadges, 2000);
       const effectiveAsmData = asmData || window._currentAsmData;
 
       // Check if this is a Dialogue attempt (keep P2P_CONVERSATION as legacy DB fallback)
-      const isDialogue = answers.some(a => a.question_type_snapshot === 'DIALOGUE' || a.question_type_snapshot === 'P2P_CONVERSATION');
+      const _bdTest = effectiveAsmData?.tests || {};
+      const isDialogue = answers.some(a => a.question_type_snapshot === 'DIALOGUE' || a.question_type_snapshot === 'P2P_CONVERSATION')
+        || String(_bdTest.answer_type || _bdTest.payload?.answer_type || _bdTest.test_subtype || _bdTest.test_type || '').toLowerCase() === 'dialogue';
       if (isDialogue) {
         const firstAns = answers.find(a => a.question_type_snapshot === 'DIALOGUE' || a.question_type_snapshot === 'P2P_CONVERSATION') || answers[0];
         let evalData = null;
@@ -374,6 +376,20 @@ setTimeout(purgeExternalBadges, 2000);
             ${(evalData?.summary || evalData?.feedback) ? `
               <div style="padding:10px 10px; background:var(--clr-surface-2); border:1px solid var(--clr-border); border-radius:8px; font-size:12px; color:var(--clr-text-1); line-height:1.5;">
                 <strong style="color:var(--primary-tactical);">Speech Evaluation Feedback:</strong> ${escapeHtml(evalData.summary || evalData.feedback)}
+              </div>
+            ` : ''}
+            ${Array.isArray(evalData?.question_breakdown) && evalData.question_breakdown.length > 0 ? `
+              <div style="font-size:12px; font-weight:var(--fw-strong); color:var(--clr-text-1); margin-top:4px;">Question Breakdown (${evalData.answered_questions_count ?? evalData.question_breakdown.filter(q => q.turns > 0 || q.spokenSec > 0 || q.audioCaptured).length}/${evalData.question_breakdown.length}):</div>
+              <div style="display:flex; flex-direction:column; gap:6px; max-height:240px; overflow-y:auto;">
+                ${evalData.question_breakdown.map(q => `
+                  <div style="padding:8px 10px; background:var(--clr-surface-2); border:1px solid var(--clr-border); border-radius:8px; font-size:12px; color:var(--clr-text-2); border-left:3px solid ${(q.turns > 0 || q.audioCaptured) ? 'var(--grade-a)' : 'var(--grade-e)'};">
+                    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                      <span style="font-weight:var(--fw-strong); color:var(--clr-text-1);">${q.questionNumber}. ${escapeHtml(q.questionText || `Question ${q.questionNumber}`)}</span>
+                      <span style="font-weight:var(--fw-strong); color:var(--primary-tactical); white-space:nowrap;">${Number(q.spokenSec || 0)}s &bull; ${Number(q.turns || 0)} turns</span>
+                    </div>
+                    ${q.transcript ? `<div style="margin-top:4px; color:var(--clr-text-2);">"${escapeHtml(q.transcript)}"</div>` : ''}
+                  </div>
+                `).join('')}
               </div>
             ` : ''}
             ${Array.isArray(turns) && turns.length > 0 ? `
@@ -450,7 +466,7 @@ setTimeout(purgeExternalBadges, 2000);
           <div style="display:flex; flex-direction:column; gap:10px; padding:10px 0;">
             <div style="display:grid; grid-template-columns:${isFourPillarHolistic ? 'repeat(2, 1fr)' : 'repeat(auto-fit, minmax(110px, 1fr))'}; gap:10px;">
               ${pillarCards.map(p => `
-                <div style="background:rgba(255,255,255,0.04); border:1px solid rgba(255,140,0,0.28); border-radius:8px; padding:10px; text-align:center;">
+                <div style="background:var(--clr-surface-2); border:1px solid var(--clr-border); border-radius:8px; padding:10px; text-align:center;">
                   <div style="font-size:12px; color:#94a3b8; font-weight:var(--fw-strong); text-transform:uppercase;">${p.name}</div>
                   <div style="font-size:16px; font-weight:var(--fw-strong); color:var(--grade-d, #FF8000); margin-top:2px; font-variant-numeric:tabular-nums;">${p.points} <span style="font-size:12px; font-weight:var(--fw-strong); color:#94a3b8;">/ ${p.maxPoints} PTS</span></div>
                 </div>

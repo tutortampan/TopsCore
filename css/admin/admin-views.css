@@ -1615,7 +1615,7 @@ body.global-edit-mode-on .vault-edit-input:focus {
   background: var(--admin-header-bg, #0f172a) !important;
   border: 2px solid var(--grade-c) !important;
   border-radius: 10px !important;
-  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.92) !important;
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.22) !important;
 }
 
 .btn-card-add-time-opt,

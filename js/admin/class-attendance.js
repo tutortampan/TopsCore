@@ -187,7 +187,7 @@ export async function renderClassMeetingsAttendance(container, context = {}) {
       }
       const dayColorStyle = isCurMeeting
         ? 'color:var(--quad-c);font-weight:var(--fw-strong);'
-        : (sess ? 'color:var(--primary-tactical,#38bdf8);font-weight:var(--fw-strong);' : 'color:#38bdf8;opacity:0.8;');
+        : (sess ? 'color:var(--primary-tactical,#38bdf8);font-weight:var(--fw-strong);' : 'color:var(--primary-tactical,#38bdf8);');
       const colW = cfg.totalMeetings >= 24 ? '30px' : '32px';
       const colMinW = cfg.totalMeetings >= 24 ? '28px' : '30px';
       const totW = cfg.totalMeetings >= 24 ? '32px' : '34px';

@@ -2690,9 +2690,9 @@ import { formatTestDisplay, isExam, validateDescriptionSentence, getVocabDefault
           const pct = totalQuestions > 0 ? Math.round((totalAnswered / totalQuestions) * 100) : 0;
           giveupSubmitBtn.textContent = 'GIVE UP';
           giveupSubmitBtn.classList.remove('is-ready-submit');
-          giveupSubmitBtn.style.setProperty('background', `color-mix(in srgb, var(--grade-a, #00c000) ${pct}%, var(--grade-e, #ff0000))`, 'important');
-          giveupSubmitBtn.style.setProperty('color', pct >= 55 ? '#090d16' : '#cccccc', 'important');
-          giveupSubmitBtn.style.setProperty('border-color', 'rgba(255, 255, 255, 0.25)', 'important');
+          giveupSubmitBtn.style.setProperty('background', pct >= 80 ? 'var(--grade-a)' : (pct >= 60 ? 'var(--grade-c)' : 'var(--grade-e)'), 'important');
+          giveupSubmitBtn.style.setProperty('color', pct >= 60 ? '#141414' : '#eeeeee', 'important');
+          giveupSubmitBtn.style.setProperty('border-color', 'transparent', 'important');
           if (jumpBtn) jumpBtn.style.display = 'flex';
         }
       }

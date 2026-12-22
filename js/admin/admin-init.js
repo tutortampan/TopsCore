@@ -348,76 +348,18 @@ export function initAdminTheme() {
   const THEMES = ['light', 'dark'];
   const NAMES = { light: 'Light Theme', dark: 'Dark Theme' };
 
-  let urlTheme = null;
-  try {
-    const qt = new URLSearchParams(window.location.search || '').get('theme');
-    if (qt === 'light' || qt === 'dark') urlTheme = qt;
-  } catch (_) {}
-
-  let saved = urlTheme || localStorage.getItem('topscore_theme');
-  if (saved === 'navy' || saved === 'black') saved = 'dark';
-  if (!THEMES.includes(saved)) saved = 'dark';
-
-  function apply(theme) {
-    if (theme === 'navy' || theme === 'black') theme = 'dark';
-    if (!THEMES.includes(theme)) theme = 'dark';
+  function apply() {
     const root = document.documentElement;
-    root.classList.add('theme-switching');
-    try {
-      root.setAttribute('data-theme', theme);
-      if (document.body) document.body.setAttribute('data-theme', theme);
-      if (!urlTheme) localStorage.setItem('topscore_theme', theme);
-    } finally {
-      if (typeof requestAnimationFrame === 'function') {
-        requestAnimationFrame(() => root.classList.remove('theme-switching'));
-      } else {
-        root.classList.remove('theme-switching');
-      }
+    root.setAttribute('data-theme', 'light');
+    if (document.body) {
+      document.body.setAttribute('data-theme', 'light');
+      document.body.classList.add('theme-light');
+      document.body.classList.remove('theme-dark');
     }
-
-    // Update Theme Switcher Capsule buttons & Top-Right Day/Night Button
-    const themeButtons = document.querySelectorAll('.btn-theme-toggle');
-    themeButtons.forEach(btn => {
-      const bTheme = (btn.dataset.theme === 'navy' || btn.dataset.theme === 'black') ? 'dark' : btn.dataset.theme;
-      if (bTheme === theme) {
-        btn.classList.add('active');
-      } else {
-        btn.classList.remove('active');
-      }
-    });
-    const dayNightBtn = document.getElementById('btn-theme-daynight');
-    if (dayNightBtn) {
-      dayNightBtn.title = theme === 'light' ? 'Day Mode (Click for Night Mode)' : 'Night Mode (Click for Day Mode)';
-    }
+    try { localStorage.removeItem('topscore_theme'); } catch (_) {}
   }
 
-  apply(saved);
-
-  // Wire up theme capsule buttons
-  const themeButtons = document.querySelectorAll('.btn-theme-toggle');
-  themeButtons.forEach(btn => {
-    btn.onclick = () => {
-      const rawTarget = btn.dataset.theme || 'dark';
-      const targetTheme = (rawTarget === 'navy' || rawTarget === 'black') ? 'dark' : rawTarget;
-      apply(targetTheme);
-      if (typeof window.showToast === 'function') {
-        window.showToast(`Theme switched: ${NAMES[targetTheme] || targetTheme}`, 'info');
-      }
-    };
-  });
-
-  // Wire up Top-Right Day/Night toggle button
-  const dayNightBtn = document.getElementById('btn-theme-daynight');
-  if (dayNightBtn) {
-    dayNightBtn.onclick = () => {
-      const cur = document.documentElement.getAttribute('data-theme') || 'dark';
-      const targetTheme = cur === 'light' ? 'dark' : 'light';
-      apply(targetTheme);
-      if (typeof window.showToast === 'function') {
-        window.showToast(`Theme switched: ${NAMES[targetTheme] || targetTheme}`, 'info');
-      }
-    };
-  }
+  apply();
 }
 if (typeof window !== 'undefined') {
   window.initAdminTheme = initAdminTheme;

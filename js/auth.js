@@ -59,11 +59,8 @@ import { fetchInstitutions, fetchPrograms, fetchBatches, fetchStudentsByProgram,
     const LOCKED_INSTITUTION = resolveLockedInstitution();
     if (LOCKED_INSTITUTION) {
       document.title = LOCKED_INSTITUTION === 'CEC' ? 'CEC-Lobby — Cake English Course' : 'TOP-Lobby — TOP English Class';
-      applyInstitutionTheme(LOCKED_INSTITUTION, null, 'student');
+      applyInstitutionTheme(LOCKED_INSTITUTION, 'light', 'student');
     }
-    document.getElementById('btn-student-theme-toggle')?.addEventListener('click', () => {
-      toggleInstitutionTheme('student', LOCKED_INSTITUTION);
-    });
 
     function getSavedLogin() {
       try {

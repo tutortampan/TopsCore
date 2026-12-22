@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" translate="no" class="notranslate" data-institution="CEC" data-theme="dark">
+<html lang="en" translate="no" class="notranslate" data-institution="CEC" data-theme="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -12,15 +12,15 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/style.min.css?v=20261222_v378" />
-  <link rel="stylesheet" href="css/auth.min.css?v=20261222_v378" />
+  <link rel="stylesheet" href="css/style.min.css?v=20261223_v379" />
+  <link rel="stylesheet" href="css/auth.min.css?v=20261223_v379" />
   <link rel="preload" href="./js/vendor/supabase.js" as="script" />
   <link rel="modulepreload" href="./js/auth.js?v=20261221_v713" />
   <link rel="modulepreload" href="./js/api.js?v=20261127_v689" />
   <link rel="modulepreload" href="./js/app.js?v=20261216_v341" />
   <link rel="modulepreload" href="./js/session.js?v=20261216_v341" />
   <link rel="prefetch" href="lobby.html" />
-  <link rel="prefetch" href="css/dashboard.min.css?v=20261222_v378" />
+  <link rel="prefetch" href="css/dashboard.min.css?v=20261223_v379" />
   <link rel="prefetch" href="js/dashboard.js" />
   <link rel="manifest" href="manifest-cec-lobby.json" />
   <meta name="theme-color" content="#000000" />
@@ -33,11 +33,18 @@
   <link rel="apple-touch-icon" sizes="180x180" href="icons/cec-student-apple-touch-icon.png" />
   <script>window.__FORCED_INSTITUTION = 'CEC';</script>
 </head>
-<body class="notranslate" translate="no" data-institution="CEC" data-theme="dark">
+<body class="notranslate" translate="no" data-institution="CEC" data-theme="light">
   <div class="login-page gate-fixed-layout">
     <div class="login-wrapper" role="main">
       <div class="login-brand" style="background:#141414;border-bottom:1px solid rgba(255,255,255,0.14);">
-        <img src="icons/cec-logo.png" alt="CEC" style="height:50%;max-height:50%;width:auto;max-width:100%;object-fit:contain;" />
+        <svg class="cec-logo-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 292 152" role="img" aria-label="CEC" style="height:50%;max-height:50%;width:auto;max-width:100%;display:block;">
+          <rect x="0" y="0" width="96" height="152" style="fill:var(--grade-e, #ef4444);" />
+          <path fill="#0A0A0A" transform="translate(48, 76)" d="M31,-26 C31,-46 18,-58 0,-58 C-19,-58 -31,-46 -31,-26 L-31,26 C-31,46 -19,58 0,58 C18,58 31,46 31,26 L31,14 L13,14 L13,26 C13,36 8,41 0,41 C-8,41 -13,36 -13,26 L-13,-26 C-13,-36 -8,-41 0,-41 C8,-41 13,-36 13,-26 L13,-14 L31,-14 Z" />
+          <rect x="98" y="0" width="96" height="152" style="fill:var(--grade-c, #facc15);" />
+          <path fill="#0A0A0A" transform="translate(146, 76)" d="M-29,-57 L29,-57 L29,-40 L-11,-40 L-11,-9 L22,-9 L22,8 L-11,8 L-11,40 L29,40 L29,57 L-29,57 Z" />
+          <rect x="196" y="0" width="96" height="152" style="fill:var(--grade-a, #38bdf8);" />
+          <path fill="#0A0A0A" transform="translate(244, 76)" d="M31,-26 C31,-46 18,-58 0,-58 C-19,-58 -31,-46 -31,-26 L-31,26 C-31,46 -19,58 0,58 C18,58 31,46 31,26 L31,14 L13,14 L13,26 C13,36 8,41 0,41 C-8,41 -13,36 -13,26 L-13,-26 C-13,-36 -8,-41 0,-41 C8,-41 13,-36 13,-26 L13,-14 L31,-14 Z" />
+        </svg>
       </div>
       <div class="gate-content-body">
 
@@ -165,24 +172,12 @@
   </div>
 
   <script type="module" src="./js/auth.js?v=20261221_v713"></script>
-  <script type="module" src="./js/pwa.js?v=20261222_v378"></script>
+  <script type="module" src="./js/pwa.js?v=20261223_v379"></script>
 
   <div id="bottom-app-banner" class="topscore-locked-banner" style="background:#000000;border-top:1px solid rgba(255,255,255,0.14);">
     <div class="bottom-bar-center">
       <img src="icons/topscore-logo-white.png" alt="TopsCore" class="banner-logo-img" style="height:20px;width:auto;object-fit:contain;display:block;" />
     </div>
-    <button type="button" class="tutor-banner-theme-btn" id="btn-student-theme-toggle" title="Switch Theme (Dark / Light)" aria-label="Switch Theme (Dark / Light)" style="position:absolute;right:10px;top:5px;width:30px;height:30px;min-width:30px;min-height:30px;background:transparent;border:none;color:rgba(248,250,252,0.78);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0;">
-      <svg id="theme-icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <circle cx="12" cy="12" r="5"></circle>
-        <line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line>
-        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
-        <line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line>
-        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
-      </svg>
-      <svg id="theme-icon-moon" class="hidden" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
-      </svg>
-    </button>
   </div>
 </body>
 </html>

@@ -2872,7 +2872,7 @@ export async function renderStudents(area, options = {}) {
             <div class="fw-700 text-sm" ${scoreClickAttr} style="color:${scoreColor};">
               ${scoreDisplay}
             </div>
-            <div style="font-size: 12px;color:${scoreColor};opacity:0.85;font-weight:var(--fw-strong);">${ptsDisplay}</div>
+            <div style="font-size: 12px;color:${scoreColor};font-weight:var(--fw-strong);">${ptsDisplay}</div>
           </td>
           <td class="text-center">
             ${actionHtml}
@@ -2923,7 +2923,7 @@ export async function renderStudents(area, options = {}) {
             </div>
             <div style="flex:1;min-width:100px;">
               <div class="text-xs text-muted">Exam Points</div>
-              <div class="fw-700" style="font-size: 16px;color:${rec.overallColor || 'var(--clr-text-1)'};">${rec.totalEarnedScore ?? 0} <span style="font-size: 12px;color:${rec.overallColor || '#94a3b8'};opacity:0.85;font-weight:var(--fw-body);">pts</span></div>
+              <div class="fw-700" style="font-size: 16px;color:${rec.overallColor || 'var(--clr-text-1)'};">${rec.totalEarnedScore ?? 0} <span style="font-size: 12px;color:${rec.overallColor || '#94a3b8'};font-weight:var(--fw-body);">pts</span></div>
             </div>
             <div style="flex:1.2;min-width:120px;">
               <div class="text-xs text-muted mb-1">Completion</div>

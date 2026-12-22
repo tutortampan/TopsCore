@@ -224,7 +224,7 @@ export async function renderModules(area) {
                         style="display: flex; align-items: center; justify-content: flex-start; gap: 8px; width: 100%; box-sizing: border-box; padding: 0 10px; height: 30px; line-height: 30px; border-radius: 4px; font-size: 12px; font-weight: ${isAssigned ? 'var(--fw-strong)' : 'var(--fw-body)'}; color: ${isAssigned ? d.color : '#64748b'}; background: ${isAssigned ? d.bg : 'rgba(255,255,255,0.02)'}; border: 1px ${isAssigned ? 'solid ' + d.border : 'dashed rgba(255,255,255,0.12)'}; cursor: pointer; transition: background 0.15s, border-color 0.15s; user-select: none;">
                   <span style="display: inline-flex; align-items: center; justify-content: center; width: 14px; flex-shrink: 0;">${isAssigned ? getSvgIcon('check', 12) : getSvgIcon('plus', 12)}</span>
                   <span style="flex-grow: 1; text-align: left;">${d.label}</span>
-                  ${isAssigned ? `<span style="font-size: 12px; opacity: 0.8; font-weight:var(--fw-strong);">Active</span>` : ''}
+                  ${isAssigned ? `<span style="font-size: 12px; font-weight:var(--fw-strong);">Active</span>` : ''}
                 </button>
               `;
             }).join('')}

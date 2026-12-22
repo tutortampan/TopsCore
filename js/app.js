@@ -303,61 +303,43 @@ export function renderCecWordmarkHtml(extraClass = '') {
   return `<span class="cec-wordmark${cls}" style="font-weight:var(--fw-strong);letter-spacing:0.04em;"><span class="cec-tri-c1" style="color:#ef4444;">C</span><span class="cec-tri-e" style="color:#facc15;">E</span><span class="cec-tri-c2" style="color:#38bdf8;">C</span></span>`;
 }
 
-/** Default polarity per institution (Both CEC & TOP default to Light Mode) */
+/** Default polarity per institution (Single Hybrid Light Theme SSOT) */
 export function getDefaultInstitutionTheme(institution) {
   return 'light';
 }
 
-/** Scoped localStorage key so CEC and TOP tabs never overwrite each other's theme */
+/** Scoped localStorage key (legacy compatibility) */
 export function getScopedThemeStorageKey(scope = 'student', institution = 'CEC') {
   const s = scope === 'tutor' ? 'tutor' : 'student';
   const inst = String(institution || '').trim().toUpperCase() === 'TOP' ? 'TOP' : 'CEC';
   return `topscore_${s}_theme_${inst}`;
 }
 
-/** Read optional ?theme=light|dark URL override (used by side-by-side phone-preview.html) */
+/** Single Hybrid Light Theme — URL dark override disabled */
 export function getUrlThemeOverride() {
-  if (typeof window === 'undefined') return null;
-  try {
-    const t = new URLSearchParams(window.location.search || '').get('theme');
-    if (t === 'light' || t === 'dark') return t;
-    if (t === 'navy') return 'dark';
-  } catch (_) {}
-  return null;
+  return 'light';
 }
 
-/** Read saved theme polarity ('dark' | 'light') for an institution & portal scope */
+/** Always returns 'light' (Single Hybrid Light Theme SSOT) */
 export function getSavedInstitutionTheme(scope = 'student', institution = 'CEC') {
-  const urlTheme = getUrlThemeOverride();
-  if (urlTheme) return urlTheme;
-  const inst = String(institution || '').trim().toUpperCase() === 'TOP' ? 'TOP' : 'CEC';
-  try {
-    const raw = localStorage.getItem(getScopedThemeStorageKey(scope, inst));
-    if (raw === 'light' || raw === 'dark') return raw;
-    if (raw === 'navy') return 'dark';
-  } catch (_) {}
-  return getDefaultInstitutionTheme(inst);
+  return 'light';
 }
 
-/** Apply 2x2 institutional theme (CEC Black | TOP Navy) x (dark | light) */
+/** Apply institutional Hybrid Light theme (CEC Black Header | TOP Navy Header) */
 export function applyInstitutionTheme(institution, modeOverride = null, scope = 'student') {
-  if (typeof document === 'undefined') return 'dark';
+  if (typeof document === 'undefined') return 'light';
   const inst = String(institution || '').trim().toUpperCase();
-  if (inst !== 'CEC' && inst !== 'TOP') return 'dark';
+  if (inst !== 'CEC' && inst !== 'TOP') return 'light';
 
-  const normalizedOverride = modeOverride === 'navy' ? 'dark' : modeOverride;
-  const mode = (normalizedOverride === 'light' || normalizedOverride === 'dark')
-    ? normalizedOverride
-    : getSavedInstitutionTheme(scope, inst);
-  const isLight = mode === 'light';
+  const mode = 'light';
 
   document.documentElement.setAttribute('data-institution', inst);
   document.documentElement.setAttribute('data-theme', mode);
   if (document.body) {
     document.body.setAttribute('data-institution', inst);
     document.body.setAttribute('data-theme', mode);
-    document.body.classList.toggle('theme-light', isLight);
-    document.body.classList.toggle('theme-dark', !isLight);
+    document.body.classList.add('theme-light');
+    document.body.classList.remove('theme-dark');
   }
 
   const topBannerEl = document.getElementById('top-institution-banner');
@@ -372,40 +354,23 @@ export function applyInstitutionTheme(institution, modeOverride = null, scope = 
     metaTheme.setAttribute('content', inst === 'TOP' ? '#131c31' : '#000000');
   }
 
-  // Sync any Sun/Moon toggle icons on the page
-  const pairs = [
-    ['theme-icon-sun', 'theme-icon-moon'],
-    ['tutor-theme-icon-sun', 'tutor-theme-icon-moon'],
-  ];
-  pairs.forEach(([sunId, moonId]) => {
-    const sunEl = document.getElementById(sunId);
-    const moonEl = document.getElementById(moonId);
-    if (sunEl && moonEl) {
-      sunEl.classList.toggle('hidden', isLight);
-      moonEl.classList.toggle('hidden', !isLight);
-    }
-  });
+  try {
+    localStorage.removeItem(getScopedThemeStorageKey(scope, inst));
+    localStorage.removeItem('topscore_theme');
+  } catch (_) {}
 
   return mode;
 }
 
-/** Toggle dark/light polarity for a given portal scope & institution, persisting in localStorage */
+/** Dark Mode removed — always enforces single Hybrid Light theme */
 export function toggleInstitutionTheme(scope = 'student', institution = null) {
   const inst = String(
     institution
     || (typeof document !== 'undefined' && document.documentElement.getAttribute('data-institution'))
     || 'CEC'
   ).trim().toUpperCase() === 'TOP' ? 'TOP' : 'CEC';
-  const current = (typeof document !== 'undefined' && document.documentElement.getAttribute('data-theme'))
-    || getSavedInstitutionTheme(scope, inst);
-  const next = current === 'light' ? 'dark' : 'light';
-  if (!getUrlThemeOverride()) {
-    try {
-      localStorage.setItem(getScopedThemeStorageKey(scope, inst), next);
-    } catch (_) {}
-  }
-  applyInstitutionTheme(inst, next, scope);
-  return next;
+  applyInstitutionTheme(inst, 'light', scope);
+  return 'light';
 }
 
 
