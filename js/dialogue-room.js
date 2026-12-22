@@ -78,6 +78,8 @@ class DialogueRoomApp {
     this._parseUrlParams();
     await this._hydrateStudentProfile();
     await this._loadTestDetails();
+    const canEnter = await this._verifySessionAccessOnLoad();
+    if (!canEnter) return;
 
     this._bindDomEvents();
     this.initWaveformVisualizer();
@@ -419,6 +421,36 @@ class DialogueRoomApp {
     } catch (e) {
       console.warn('[Room] Could not load test metadata:', e);
     }
+  }
+
+  async _verifySessionAccessOnLoad() {
+    if (!this.sb || !this.testId || !this.student?.id || String(this.student.id).startsWith('std_')) return true;
+    try {
+      const { data } = await this.sb
+        .from('tests')
+        .select('payload')
+        .eq('id', this.testId)
+        .maybeSingle();
+      if (!data) return true;
+      const p = data.payload || {};
+      const ts = p.test_session || null;
+      const rs = p.remedial_session || null;
+      const now = Date.now();
+      const isLive = (s) => Boolean(s && (s.status === 'UNLOCKED' || s.status === 'REMEDIAL') && (!s.auto_close_at || new Date(s.auto_close_at).getTime() > now));
+      const canUse = (s) => {
+        if (!isLive(s)) return false;
+        const allow = Array.isArray(s.allowed_student_ids) ? s.allowed_student_ids : [];
+        return allow.length === 0 || allow.includes(this.student.id);
+      };
+      if ((ts || rs) && !canUse(ts) && !canUse(rs)) {
+        this._clearRoomState();
+        try { sessionStorage.removeItem(`conv_test_cache_${this.testId}`); } catch (_) {}
+        const inst = String(this.student?.institution_name || new URLSearchParams(window.location.search).get('inst') || '').trim().toUpperCase();
+        window.location.replace((inst === 'CEC' || inst === 'TOP') ? `lobby.html?inst=${inst}` : 'lobby.html');
+        return false;
+      }
+    } catch (_) {}
+    return true;
   }
 
   _populateTopicSelectors() {
