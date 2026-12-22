@@ -1024,6 +1024,7 @@ function initTutorLoginGate() {
     if (!chosen) return;
     if (avatarEl) {
       const resolvedPhoto = chosen.avatar_url || chosen.photo_url || storedPhotos[chosen.id] || '';
+      avatarEl.setAttribute('referrerpolicy', 'no-referrer');
       avatarEl.src = resolvedPhoto || 'icons/tutor-icon-192.png';
       avatarEl.style.objectPosition = resolvedPhoto ? getAvatarObjectPosition(resolvedPhoto, '50% 0%') : '50% 0%';
       if (resolvedPhoto) hydrateAvatarFaceFocus(avatarEl);
@@ -6424,7 +6425,7 @@ if (typeof document !== 'undefined') {
               return `
                 <tr class="fe-table-row" data-student-id="${st.id}" style="cursor:pointer;height:40px;">
                   <td style="padding:2px 4px;text-align:center;">
-                    <img class="fe-student-avatar" style="width:auto;height:30px;aspect-ratio:3/4;border-radius:4px;margin:0 auto;display:block;object-fit:cover;object-position:${avatarPos};" src="${avatar}" alt="${st.name}" onerror="this.onerror=null;this.src=&quot;${DEFAULT_AVATAR_SVG}&quot;">
+                    <img class="fe-student-avatar" referrerpolicy="no-referrer" style="width:auto;height:30px;aspect-ratio:3/4;border-radius:4px;margin:0 auto;display:block;object-fit:cover;object-position:${avatarPos};" src="${avatar}" alt="${st.name}" onerror="this.onerror=null;this.src=&quot;${DEFAULT_AVATAR_SVG}&quot;">
                   </td>
                   <td style="padding:2px 8px;text-align:left !important;">
                     <span class="fe-student-name" style="font-size:12px;font-weight:var(--fw-body);display:block;text-align:left !important;">${statusDot}${renderSmartStudentName(cleanStudentName(st.name), { nickname: st.nickname || '' })}</span>
@@ -7062,6 +7063,7 @@ if (typeof document !== 'undefined') {
     const photoSrc = activeTutor?.photo_url || '';
     if (tutImgEl) {
       if (photoSrc) {
+        tutImgEl.setAttribute('referrerpolicy', 'no-referrer');
         tutImgEl.src = photoSrc;
         tutImgEl.style.objectPosition = getAvatarObjectPosition(photoSrc, '50% 0%');
         hydrateAvatarFaceFocus(tutImgEl);

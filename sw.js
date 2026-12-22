@@ -2,9 +2,8 @@
 // Format: YYYYMMDD_vNNN  — This single change forces ALL student devices to
 // automatically download the new Service Worker and clear the old cache.
 // Students NEVER need to manually clear their browser cache.
-const BUILD_DATE = '20261222_v370';
+const BUILD_DATE = '20261222_v371';
 const CACHE_NAME = `topscore-cache-${BUILD_DATE}`;
-const AVATAR_CACHE_NAME = 'topscore-avatar-photos-v1';
 const ASSETS_TO_CACHE = [
   './',
   './cec.html',
@@ -50,33 +49,33 @@ const ASSETS_TO_CACHE = [
   './icons/tutor-icon-512.png',
   './icons/tutor-apple-touch-icon.png',
   './icons/tutor-icon.svg',
-  './css/style.min.css?v=20261222_v370',
-  './css/dashboard.min.css?v=20261222_v370',
-  './css/auth.min.css?v=20261222_v370',
-  './css/test.min.css?v=20261222_v370',
-  './css/result.min.css?v=20261222_v370',
-  './css/tutor.min.css?v=20261222_v370',
-  './css/dialogue.min.css?v=20261222_v370',
-  './css/components/avatars.min.css?v=20261222_v370',
+  './css/style.min.css?v=20261222_v371',
+  './css/dashboard.min.css?v=20261222_v371',
+  './css/auth.min.css?v=20261222_v371',
+  './css/test.min.css?v=20261222_v371',
+  './css/result.min.css?v=20261222_v371',
+  './css/tutor.min.css?v=20261222_v371',
+  './css/dialogue.min.css?v=20261222_v371',
+  './css/components/avatars.min.css?v=20261222_v371',
   './js/app.js?v=20261106_v160',
   './js/api.js?v=20261127_v689',
   './js/api.js',
   './js/auth.js?v=20261125_v680',
-  './js/dashboard.js?v=20261222_v370',
-  './js/tutor.js?v=20261222_v370',
-  './js/test.js?v=20261222_v370',
-  './js/result.js?v=20261222_v370',
+  './js/dashboard.js?v=20261222_v371',
+  './js/tutor.js?v=20261222_v371',
+  './js/test.js?v=20261222_v371',
+  './js/result.js?v=20261222_v371',
   './js/session.js?v=20261106_v160',
   './js/sheets-sync.js',
   './js/supabase.js?v=20261106_v160',
   './js/supabase.js',
   './js/svg-icons.js?v=20261114_v487',
   './js/indonesia-regions.js?v=20261117_v547',
-  './js/grading.js?v=20261222_v370',
+  './js/grading.js?v=20261222_v371',
   './js/grading.js',
   './js/vendor/supabase.js',
   './js/wake-lock.js?v=20261106_v160',
-  './js/pwa.js?v=20261222_v370'
+  './js/pwa.js?v=20261222_v371'
 ];
 
 self.addEventListener('install', event => {
@@ -133,24 +132,7 @@ self.addEventListener('fetch', event => {
   if (event.request.url.includes('supabase.co')) return;
 
   const url = new URL(event.request.url);
-  // Cache-First for Google Drive student/tutor portrait photos (no-cors <img> requests only to avoid opaque-on-cors error)
-  if (url.hostname === 'lh3.googleusercontent.com' && event.request.mode === 'no-cors') {
-    event.respondWith(
-      caches.open(AVATAR_CACHE_NAME).then(cache =>
-        cache.match(event.request).then(cached => {
-          if (cached) return cached;
-          return fetch(event.request).then(response => {
-            if (response && (response.status === 200 || response.type === 'opaque')) {
-              cache.put(event.request, response.clone());
-            }
-            return response;
-          }).catch(() => cached);
-        })
-      )
-    );
-    return;
-  }
-  // Bypass other third-party origins (Google Fonts, CDNs) so browser loads them natively via <link> without Service Worker connect-src CSP restrictions
+  // Bypass all third-party origins (Google Drive photos, Google Fonts, CDNs) so browser loads them natively via <img>/<link> without Service Worker connect-src CSP restrictions
   if (url.origin !== self.location.origin) return;
 
   // Bypass Service Worker cache on local dev servers (Five Server / Live Server) so edits reflect immediately

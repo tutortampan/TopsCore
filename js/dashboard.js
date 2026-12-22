@@ -400,6 +400,7 @@ import {
         const imgEl = document.getElementById(img);
         const initEl = document.getElementById(init);
         if (imgEl) {
+          imgEl.setAttribute('referrerpolicy', 'no-referrer');
           imgEl.src = url;
           hydrateAvatarFaceFocus(imgEl);
           if (imgEl.id === 'banner-avatar-img') {
@@ -4743,6 +4744,7 @@ import {
       const photo = st.photo_url || st.avatar_url || '';
       if (initEl) initEl.textContent = rawClean.charAt(0).toUpperCase() || 'S';
       if (photo && photoEl) {
+        photoEl.setAttribute('referrerpolicy', 'no-referrer');
         photoEl.src = photo;
         hydrateAvatarFaceFocus(photoEl);
         photoEl.classList.remove('hidden');
