@@ -2957,7 +2957,7 @@ export async function startTest(studentId, testId, section = '') {
     activeSessFallback?.status === 'REMEDIAL' ||
     (Array.isArray(activeSessFallback?.remedial_student_ids) && activeSessFallback.remedial_student_ids.includes(studentId));
 
-  if (curThemeIdxFallback > 0 && !isStandaloneTryout && !isRemedialSessionFallback) {
+  if (curThemeIdxFallback > 0 && !isStandaloneTryout && !isRemedialSessionFallback && !isTutorSessionOverride) {
     const priorTheme = themeSeqFallback[curThemeIdxFallback - 1];
     const { data: priorExams } = await sb.from('tests')
       .select('id, title, payload, shell_code, test_type, minimum_required_score')
@@ -8209,6 +8209,12 @@ export function resolveActiveTestSession(testObj, studentId = null, preferredMod
   }
 
   if (studentId) {
+    if (isLiveSess(normalSess)) {
+      const normOverrides = Array.isArray(normalSess.override_student_ids) ? normalSess.override_student_ids : [];
+      if (normOverrides.includes(studentId)) {
+        return normalSess;
+      }
+    }
     if (isLiveSess(remSess)) {
       const remAllowed = Array.isArray(remSess.allowed_student_ids) ? remSess.allowed_student_ids : [];
       const remList = Array.isArray(remSess.remedial_student_ids) ? remSess.remedial_student_ids : [];
@@ -8467,7 +8473,7 @@ export async function fetchActiveTestSession(testId, batchId = null, studentId =
   };
 }
 
-export async function openTestSession({ testId, batchId, allocatedMinutes, allowedStudentIds = [], isRemedial = false, remedialStudentIds = [], answeringMode = null, answeringModes = null, dialogueRoomCode = null, sessionStatus = null, strictRemedial = false }) {
+export async function openTestSession({ testId, batchId, allocatedMinutes, allowedStudentIds = [], isRemedial = false, remedialStudentIds = [], answeringMode = null, answeringModes = null, dialogueRoomCode = null, sessionStatus = null, strictRemedial = false, tutorOverride = false, overrideStudentIds = [] }) {
   const sb = await getSupabase();
   const { data: existing, error: fetchErr } = await sb.from('tests')
     .select('id, module_id, shell_code, working_duration_minutes, payload')
@@ -8502,6 +8508,8 @@ export async function openTestSession({ testId, batchId, allocatedMinutes, allow
     is_remedial: Boolean(isRemedial || resolvedStatus === 'REMEDIAL'),
     strict_remedial: Boolean(strictRemedial || resolvedStatus === 'REMEDIAL'),
     remedial_student_ids: Array.isArray(remedialStudentIds) ? remedialStudentIds : [],
+    tutor_override: Boolean(tutorOverride),
+    override_student_ids: Array.isArray(overrideStudentIds) ? overrideStudentIds : [],
     // Preserve previously configured remedial mode; only fall back to spoken for Vocabulary classes when unset.
     answering_mode: answeringMode || existingRemMode || (resolvedStatus === 'REMEDIAL' && isVocabularyTest(existing) ? 'spoken' : (existing.answer_type || existing.payload?.answer_type || null)),
     ...(resolvedModes ? { answering_modes: resolvedModes } : {}),
@@ -8509,9 +8517,19 @@ export async function openTestSession({ testId, batchId, allocatedMinutes, allow
   };
 
   const isRemSlot = (resolvedStatus === 'REMEDIAL');
+  let cleanedRemSess = existing.payload?.remedial_session || null;
+  if (!isRemSlot && cleanedRemSess && Array.isArray(allowedStudentIds) && allowedStudentIds.length > 0) {
+    const normSet = new Set(allowedStudentIds);
+    cleanedRemSess = {
+      ...cleanedRemSess,
+      allowed_student_ids: (cleanedRemSess.allowed_student_ids || []).filter(id => !normSet.has(id)),
+      remedial_student_ids: (cleanedRemSess.remedial_student_ids || []).filter(id => !normSet.has(id))
+    };
+  }
   const updatedPayload = {
     ...(existing.payload || {}),
     ...(answeringMode && !isRemSlot ? { answer_type: answeringMode } : {}),
+    ...(cleanedRemSess && !isRemSlot ? { remedial_session: cleanedRemSess } : {}),
     ...(isRemSlot ? { remedial_session: testSession } : { test_session: testSession })
   };
 
@@ -8547,7 +8565,7 @@ export async function openTestSession({ testId, batchId, allocatedMinutes, allow
   return { success: true, session: testSession, test: updated };
 }
 
-export async function addLateStudentsToSession({ testId, studentIds = [], remedialStudentIds = [], mode = null }) {
+export async function addLateStudentsToSession({ testId, studentIds = [], remedialStudentIds = [], mode = null, tutorOverride = false }) {
   const sb = await getSupabase();
   const { data: existing, error: fetchErr } = await sb.from('tests')
     .select('id, payload')
@@ -8564,18 +8582,35 @@ export async function addLateStudentsToSession({ testId, studentIds = [], remedi
 
   const existingAllowed = new Set(currentSession.allowed_student_ids || []);
   const existingRemedials = new Set(currentSession.remedial_student_ids || []);
+  const existingOverrides = new Set(currentSession.override_student_ids || []);
 
-  (studentIds || []).forEach(id => existingAllowed.add(id));
+  (studentIds || []).forEach(id => {
+    existingAllowed.add(id);
+    if (tutorOverride || !preferRemedial) existingOverrides.add(id);
+  });
   (remedialStudentIds || []).forEach(id => existingRemedials.add(id));
 
   const updatedSession = {
     ...currentSession,
     allowed_student_ids: Array.from(existingAllowed),
-    remedial_student_ids: Array.from(existingRemedials)
+    remedial_student_ids: Array.from(existingRemedials),
+    override_student_ids: Array.from(existingOverrides),
+    ...(tutorOverride ? { tutor_override: true } : {})
   };
+
+  let cleanedRemSess = existing.payload?.remedial_session || null;
+  if (!preferRemedial && slotKey === 'test_session' && cleanedRemSess && Array.isArray(studentIds) && studentIds.length > 0) {
+    const addedSet = new Set(studentIds);
+    cleanedRemSess = {
+      ...cleanedRemSess,
+      allowed_student_ids: (cleanedRemSess.allowed_student_ids || []).filter(id => !addedSet.has(id)),
+      remedial_student_ids: (cleanedRemSess.remedial_student_ids || []).filter(id => !addedSet.has(id))
+    };
+  }
 
   const updatedPayload = {
     ...(existing.payload || {}),
+    ...(cleanedRemSess && slotKey === 'test_session' ? { remedial_session: cleanedRemSess } : {}),
     [slotKey]: updatedSession
   };
 

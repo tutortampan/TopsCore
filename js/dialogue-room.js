@@ -65,6 +65,8 @@ class DialogueRoomApp {
     this.poolMembers = [];
     this.poolCountdownTimer = null;
     this.poolAssigned = false;
+    this._channelSubscribed = false;
+    this._pendingBroadcasts = [];
   }
 
   async init() {
@@ -697,14 +699,21 @@ class DialogueRoomApp {
   }
 
   startDialogueSession(broadcast = true, starterId = null) {
-    if (this.hasStarted) return;
+    const firstSpeaker = starterId || this.participants[0]?.id || this.student.id;
+    if (this.hasStarted) {
+      if (!this.activeTurnId && firstSpeaker) {
+        this._applyTurnState(firstSpeaker);
+        this._renderTopicData();
+        this._saveRoomState();
+      }
+      return;
+    }
     this.hasStarted = true;
     this.isQuestionCompleted = false;
     if (this.pacing && !this.pacing.isRunning) {
       this.pacing.start();
     }
     this._ensureMicAndRecorder();
-    const firstSpeaker = starterId || this.participants[0]?.id || this.student.id;
     this._applyTurnState(firstSpeaker);
     this._renderTopicData();
     this._saveRoomState();
@@ -892,7 +901,7 @@ class DialogueRoomApp {
       }
     };
 
-    const buildAndBroadcastPairs = (requireLeader = true) => {
+    const buildAndBroadcastPairs = async (requireLeader = true) => {
       if (this.poolAssigned || this.poolMembers.length < 2) return;
       const sorted = [...this.poolMembers].sort((a, b) => String(a.id).localeCompare(String(b.id)));
       if (requireLeader && sorted[0]?.id !== this.student.id) return;
@@ -931,11 +940,13 @@ class DialogueRoomApp {
         });
       }
 
-      this.poolChannel?.send({
-        type: 'broadcast',
-        event: 'pool_msg',
-        payload: { type: 'pool_assigned', rooms }
-      });
+      try {
+        await this.poolChannel?.send({
+          type: 'broadcast',
+          event: 'pool_msg',
+          payload: { type: 'pool_assigned', rooms }
+        });
+      } catch (_) {}
       this._handlePoolAssigned(rooms);
     };
 
@@ -996,7 +1007,9 @@ class DialogueRoomApp {
     if (!myRoom) return;
     this.poolAssigned = true;
     if (this.poolCountdownTimer) clearInterval(this.poolCountdownTimer);
-    try { this.poolChannel?.unsubscribe(); } catch (_) {}
+    setTimeout(() => {
+      try { this.poolChannel?.unsubscribe(); } catch (_) {}
+    }, 400);
 
     this.participants = myRoom.members || [];
     const others = this.participants.filter(m => m.id !== this.student.id);
@@ -1008,7 +1021,7 @@ class DialogueRoomApp {
 
     this._renderPairingAnimation(rooms, async () => {
       await this.joinRoom(this.roomCode);
-      if (others[0]) this._onPeerJoined(others[0]);
+      others.forEach(o => this._onPeerJoined(o));
       this.applySelectedTopic(assignedTopicIdx, false);
       this.lockTopicAndStart(false, this.participants[0]?.id);
     });
@@ -1358,6 +1371,7 @@ class DialogueRoomApp {
   }
 
   _connectRealtimeChannel() {
+    this._channelSubscribed = false;
     const channelName = `conv_${this.roomCode}`;
     this.channel = this.sb.channel(channelName, {
       config: { broadcast: { self: false }, presence: { key: this.student.id } }
@@ -1373,6 +1387,7 @@ class DialogueRoomApp {
       })
       .subscribe(async (status) => {
         if (status === 'SUBSCRIBED') {
+          this._channelSubscribed = true;
           this._updateNetworkPill('connecting', 'Waiting for peer...');
           await this.channel.track({
             id: this.student.id,
@@ -1381,17 +1396,32 @@ class DialogueRoomApp {
             onlineAt: new Date().toISOString()
           });
 
-          // Announce presence
+          // Flush any critical broadcasts queued before channel finished subscribing
+          if (Array.isArray(this._pendingBroadcasts) && this._pendingBroadcasts.length > 0) {
+            const queued = [...this._pendingBroadcasts];
+            this._pendingBroadcasts = [];
+            queued.forEach(m => this._broadcast(m));
+          }
+
+          // Announce presence & request latest room state if joining/reconnecting late
           this._broadcast({
             type: 'peer_joined',
             student: this.student
           });
+        } else if (status === 'CLOSED' || status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
+          this._channelSubscribed = false;
         }
       });
   }
 
   _broadcast(msg) {
-    if (!this.channel) return;
+    if (!this.channel || !this._channelSubscribed) {
+      if (['session_start', 'topic_lock', 'turn_pass', 'prompt_step', 'session_complete', 'room_state_sync'].includes(msg?.type)) {
+        if (!this._pendingBroadcasts) this._pendingBroadcasts = [];
+        this._pendingBroadcasts.push(msg);
+      }
+      return;
+    }
     // Minimize Supabase Realtime usage: skip turn/stage/transcript broadcasts while waiting solo
     if (!this.peer && ['turn_cue', 'stage_advance', 'transcript_turn', 'topic_select'].includes(msg?.type)) {
       return;
@@ -1416,12 +1446,50 @@ class DialogueRoomApp {
           this._broadcast({
             type: 'session_complete'
           });
+          break;
         }
-        // Sync currently selected topic (no WebRTC peer audio: students sit together in person)
-        if (this.isInitiator) {
-          if (this.topicOptions.length > 0) {
-            this._broadcast({ type: 'topic_select', topicIndex: this.selectedTopicIndex });
-          }
+        // Sync full active room state so any late-subscribing device in a 2- or 3-student room never gets stuck on Start
+        if (this.hasStarted || this.topicLocked || this.isInitiator) {
+          this._broadcast({
+            type: 'room_state_sync',
+            targetId: payload.senderId,
+            topicIndex: this.selectedTopicIndex,
+            topicLocked: this.topicLocked,
+            hasStarted: this.hasStarted,
+            activeTurnId: this.activeTurnId,
+            currentQuestionIndex: this.currentQuestionIndex,
+            questionTurnCount: this.questionTurnCount,
+            questionSpeakerTurns: this.questionSpeakerTurns,
+            isQuestionCompleted: this.isQuestionCompleted,
+            isSessionCompleted: this.isSessionCompleted
+          });
+        }
+        break;
+
+      case 'room_state_sync':
+        if (payload.targetId && payload.targetId !== this.student.id) break;
+        if (typeof payload.topicIndex === 'number') {
+          this.applySelectedTopic(payload.topicIndex, false);
+        }
+        if (payload.topicLocked && !this.topicLocked) {
+          this.lockTopicAndStart(false, payload.activeTurnId);
+        }
+        if (typeof payload.questionTurnCount === 'number') {
+          this.questionTurnCount = Math.max(this.questionTurnCount || 0, payload.questionTurnCount);
+        }
+        if (payload.questionSpeakerTurns && typeof payload.questionSpeakerTurns === 'object') {
+          this.questionSpeakerTurns = { ...(this.questionSpeakerTurns || {}), ...payload.questionSpeakerTurns };
+        }
+        if (typeof payload.currentQuestionIndex === 'number' && payload.currentQuestionIndex > (this.currentQuestionIndex || 0)) {
+          this.setQuestionIndex(payload.currentQuestionIndex, false);
+        }
+        if (payload.isQuestionCompleted) this.isQuestionCompleted = true;
+        if (payload.isSessionCompleted) this.isSessionCompleted = true;
+        if (payload.hasStarted && !this.hasStarted) {
+          this.startDialogueSession(false, payload.activeTurnId);
+        } else if (payload.hasStarted && payload.activeTurnId !== undefined && this.activeTurnId !== payload.activeTurnId) {
+          this._applyTurnState(payload.activeTurnId);
+          this._renderTopicData();
         }
         break;
 

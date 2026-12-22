@@ -3616,6 +3616,8 @@ function openThemeSessionModal(container, theme, mode, context, themesData = [])
           sessionStatus: isRemedial ? 'REMEDIAL' : 'UNLOCKED',
           strictRemedial: Boolean(isRemedial),
           remedialStudentIds: isRemedial ? allowedStudentIds : [],
+          tutorOverride: Boolean(tutorOverrideActive),
+          overrideStudentIds: tutorOverrideActive ? allowedStudentIds : [],
           answeringMode: targetTheme.isNonVocab ? resolvedNonVocabMode : selectedWordsMode,
           answeringModes: targetTheme.isNonVocab
             ? null
@@ -3632,6 +3634,8 @@ function openThemeSessionModal(container, theme, mode, context, themesData = [])
           sessionStatus: isRemedial ? 'REMEDIAL' : 'UNLOCKED',
           strictRemedial: Boolean(isRemedial),
           remedialStudentIds: isRemedial ? allowedStudentIds : [],
+          tutorOverride: Boolean(tutorOverrideActive),
+          overrideStudentIds: tutorOverrideActive ? allowedStudentIds : [],
           answeringMode: selectedWordsMode,
           answeringModes: {
             words: selectedWordsMode,
@@ -3651,6 +3655,8 @@ function openThemeSessionModal(container, theme, mode, context, themesData = [])
           sessionStatus: isRemedial ? 'REMEDIAL' : 'UNLOCKED',
           strictRemedial: Boolean(isRemedial),
           remedialStudentIds: isRemedial ? allowedStudentIds : [],
+          tutorOverride: Boolean(tutorOverrideActive),
+          overrideStudentIds: tutorOverrideActive ? allowedStudentIds : [],
           answeringMode: selectedPhrasesMode,
           answeringModes: {
             words: selectedWordsMode,
@@ -3890,7 +3896,9 @@ function openThemeLateModal(container, theme, context) {
       const promises = targets.map(t => addLateStudentsToSession({
         testId: t.id,
         studentIds: studentIds,
-        remedialStudentIds: isRem ? studentIds : []
+        remedialStudentIds: isRem ? studentIds : [],
+        mode: isRem ? 'remedial' : 'normal',
+        tutorOverride: Boolean(lateOverrideActive)
       }));
 
       await Promise.all(promises);

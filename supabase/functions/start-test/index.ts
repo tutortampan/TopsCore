@@ -288,6 +288,10 @@ Deno.serve(async (req) => {
       };
       const remSlot = sessions.remedial || p.remedial_session;
       const normSlot = sessions.normal || p.test_session;
+      if (checkSlot(normSlot)) {
+        const normOverrides = Array.isArray(normSlot.override_student_ids) ? normSlot.override_student_ids : [];
+        if (normOverrides.includes(stuId)) return normSlot;
+      }
       if (checkSlot(remSlot)) {
         const remAllow = Array.isArray(remSlot.allowed_student_ids) ? remSlot.allowed_student_ids : [];
         if (remAllow.length === 0 || remAllow.includes(stuId)) return remSlot;
@@ -302,7 +306,10 @@ Deno.serve(async (req) => {
     };
 
     const activeEdgeSession = resolveActiveSessionEdge(test, student_id);
-    const isTutorOverrideEdge = activeEdgeSession?.tutor_override === true;
+    const isTutorOverrideEdge = Boolean(
+      activeEdgeSession?.tutor_override === true ||
+      (Array.isArray(activeEdgeSession?.override_student_ids) && activeEdgeSession.override_student_ids.includes(student_id))
+    );
 
     const verifyStrictExamSession = () => {
       if (!isFormalExam) return null;
@@ -586,13 +593,13 @@ Deno.serve(async (req) => {
                               test.payload?.test_session?.is_remedial === true ||
                               (Array.isArray(test.payload?.test_session?.remedial_student_ids) && test.payload.test_session.remedial_student_ids.includes(student_id)) ||
                               hasPastRemedialUnlocked;
-    if (!isStandaloneTryout && test.test_type === 'exam' && attemptCount >= 3 && !isRemedialSession && !isEligibleForSelfPaced) {
+    if (!isStandaloneTryout && test.test_type === 'exam' && attemptCount >= 3 && !isRemedialSession && !isEligibleForSelfPaced && !isTutorOverrideEdge) {
       return new Response(JSON.stringify({ error: "Maximum retake limit reached (2 retakes allowed)." }), {
         status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" }
       });
     }
 
-    if (test.max_attempts && attemptCount >= test.max_attempts && !isRemedialSession && !isEligibleForSelfPaced) {
+    if (test.max_attempts && attemptCount >= test.max_attempts && !isRemedialSession && !isEligibleForSelfPaced && !isTutorOverrideEdge) {
       return new Response(JSON.stringify({ error: "Maximum attempts reached for this test." }), {
         status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" }
       });
