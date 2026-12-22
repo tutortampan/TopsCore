@@ -6118,8 +6118,8 @@ body.dashboard-page #banner-avatar-initial {
 
 body.dashboard-page .avatar-crown-badge {
   position: absolute !important;
-  top: 2px !important;
-  left: 50% !important;
+  top: 2px;
+  left: 50%;
   transform: translateX(-50%) !important;
   color: #facc15 !important;
   filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.75)) !important;
@@ -6131,7 +6131,12 @@ body.dashboard-page .avatar-crown-badge {
   animation: none !important;
 }
 
-body.dashboard-page .avatar-crown-badge svg {
+body.dashboard-page .avatar-crown-badge.hidden,
+body.dashboard-page .classmate-avatar-crown.hidden {
+  display: none !important;
+}
+
+body.dashboard-page .avatar-crown-badge svg:not(.tc-crown-art) {
   fill: #facc15 !important;
   stroke: #b58900 !important;
   stroke-width: 1.5 !important;
@@ -6139,11 +6144,21 @@ body.dashboard-page .avatar-crown-badge svg {
 
 body.dashboard-page .avatar-crown-badge.is-head-anchored,
 body.dashboard-page .classmate-avatar-crown.is-head-anchored {
-  transform: translate(-50%, -88%) rotate(var(--crown-angle, 0deg)) !important;
-  transform-origin: 50% 90% !important;
-  width: var(--crown-size, 20px) !important;
+  transform: translate(-50%, -74%) rotate(var(--crown-angle, 0deg)) !important;
+  transform-origin: 50% 85% !important;
+  width: var(--crown-size, 28px) !important;
   height: auto !important;
   transition: top 0.18s ease, left 0.18s ease, transform 0.18s ease !important;
+}
+
+body.dashboard-page .avatar-crown-badge.is-queen.is-head-anchored,
+body.dashboard-page .classmate-avatar-crown.is-queen.is-head-anchored {
+  filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.65)) drop-shadow(0 0 4px rgba(254, 240, 138, 0.45)) !important;
+}
+
+body.dashboard-page .avatar-crown-badge.is-king.is-head-anchored,
+body.dashboard-page .classmate-avatar-crown.is-king.is-head-anchored {
+  filter: drop-shadow(0 1.5px 3px rgba(0, 0, 0, 0.78)) !important;
 }
 
 body.dashboard-page .avatar-crown-badge.is-head-anchored svg,
@@ -6155,8 +6170,8 @@ body.dashboard-page .classmate-avatar-crown.is-head-anchored svg {
 
 body.dashboard-page .classmate-avatar-crown {
   position: absolute !important;
-  top: 2px !important;
-  left: 50% !important;
+  top: 2px;
+  left: 50%;
   transform: translateX(-50%) !important;
   color: #facc15 !important;
   filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.75)) !important;
@@ -6167,7 +6182,7 @@ body.dashboard-page .classmate-avatar-crown {
   pointer-events: none !important;
 }
 
-body.dashboard-page .classmate-avatar-crown svg {
+body.dashboard-page .classmate-avatar-crown svg:not(.tc-crown-art) {
   fill: #facc15 !important;
   stroke: #b58900 !important;
   stroke-width: 1.5 !important;
@@ -7044,7 +7059,7 @@ html body.dashboard-page {
   --grade-ink-b: var(--grade-b, #6ce615);
   --grade-ink-c: var(--grade-c, #facc15);
   --grade-ink-d: var(--grade-d, #f47c2d);
-  --grade-ink-e: var(--grade-e, #ef4444);
+  --grade-ink-e: var(--grade-e, #f87171);
   --grade-ink-neutral: #94a3b8;
   --grade-chip-neutral-bg: rgba(148, 163, 184, 0.2);
   --grade-chip-neutral-txt: #cbd5e1;
@@ -7053,9 +7068,9 @@ html body.dashboard-page {
 html[data-theme="light"] body.dashboard-page {
   --grade-ink-star: var(--grade-star, #2e6f24);
   --grade-ink-a: var(--grade-a, #2e6f24);
-  --grade-ink-b: var(--grade-b, #65a30d);
+  --grade-ink-b: var(--grade-b, #4d7c0f);
   --grade-ink-c: var(--grade-c, #b58900);
-  --grade-ink-d: var(--grade-d, #ea580c);
+  --grade-ink-d: var(--grade-d, #c2410c);
   --grade-ink-e: var(--grade-e, #b91c2e);
   --grade-ink-neutral: #64748b;
   --grade-chip-neutral-bg: #e2e8f0;
@@ -7066,10 +7081,10 @@ html[data-theme="light"] body.dashboard-page {
 html[data-theme="light"] body.dashboard-page .leaderboard-grade-chip[data-grade="★"],
 html[data-theme="light"] body.dashboard-page .leaderboard-grade-chip[data-grade="S"],
 html[data-theme="light"] body.dashboard-page .leaderboard-grade-chip[data-grade="A"] { background: var(--grade-a, #2e6f24) !important; color: #eeeeee !important; }
-html[data-theme="light"] body.dashboard-page .leaderboard-grade-chip[data-grade="B"] { background: var(--grade-b, #65a30d) !important; color: #eeeeee !important; }
+html[data-theme="light"] body.dashboard-page .leaderboard-grade-chip[data-grade="B"] { background: var(--grade-b, #4d7c0f) !important; color: #eeeeee !important; }
 html[data-theme="light"] body.dashboard-page .leaderboard-grade-chip[data-grade="C"],
 html[data-theme="light"] body.dashboard-page .leaderboard-grade-chip[data-grade="R"] { background: var(--grade-c, #b58900) !important; color: #eeeeee !important; }
-html[data-theme="light"] body.dashboard-page .leaderboard-grade-chip[data-grade="D"] { background: var(--grade-d, #ea580c) !important; color: #eeeeee !important; }
+html[data-theme="light"] body.dashboard-page .leaderboard-grade-chip[data-grade="D"] { background: var(--grade-d, #c2410c) !important; color: #eeeeee !important; }
 html[data-theme="light"] body.dashboard-page .leaderboard-grade-chip[data-grade="E"],
 html[data-theme="light"] body.dashboard-page .leaderboard-grade-chip[data-grade="F"] { background: var(--grade-e, #b91c2e) !important; color: #eeeeee !important; }
 
@@ -7698,16 +7713,16 @@ html[data-theme="light"] body.dashboard-page[data-tier="A"] {
   --top-accent-rgb: var(--grade-a-rgb, 46, 111, 36);
 }
 html[data-theme="light"] body.dashboard-page[data-tier="B"] {
-  --top-accent: var(--grade-b, #65a30d);
-  --top-accent-rgb: var(--grade-b-rgb, 101, 163, 13);
+  --top-accent: var(--grade-b, #4d7c0f);
+  --top-accent-rgb: var(--grade-b-rgb, 77, 124, 15);
 }
 html[data-theme="light"] body.dashboard-page[data-tier="C"] {
   --top-accent: var(--grade-c, #b58900);
   --top-accent-rgb: var(--grade-c-rgb, 181, 137, 0);
 }
 html[data-theme="light"] body.dashboard-page[data-tier="D"] {
-  --top-accent: var(--grade-d, #ea580c);
-  --top-accent-rgb: var(--grade-d-rgb, 234, 88, 12);
+  --top-accent: var(--grade-d, #c2410c);
+  --top-accent-rgb: var(--grade-d-rgb, 194, 65, 12);
 }
 html[data-theme="light"] body.dashboard-page[data-tier="E"],
 html[data-theme="light"] body.dashboard-page[data-tier="F"] {
@@ -8301,8 +8316,8 @@ html[data-theme="light"] body.dashboard-page[data-tier="A"] .classes-bar-pct {
 
 html[data-theme="light"] body.dashboard-page[data-tier="B"] .perf-pillar-val,
 html[data-theme="light"] body.dashboard-page[data-tier="B"] .classes-bar-pct {
-  color: var(--grade-b, #65a30d) !important;
-  border-color: rgba(var(--grade-b-rgb, 101, 163, 13), 0.35) !important;
+  color: var(--grade-b, #4d7c0f) !important;
+  border-color: rgba(var(--grade-b-rgb, 77, 124, 15), 0.35) !important;
 }
 
 html[data-theme="light"] body.dashboard-page[data-tier="C"] .perf-pillar-val,
@@ -8313,8 +8328,8 @@ html[data-theme="light"] body.dashboard-page[data-tier="C"] .classes-bar-pct {
 
 html[data-theme="light"] body.dashboard-page[data-tier="D"] .perf-pillar-val,
 html[data-theme="light"] body.dashboard-page[data-tier="D"] .classes-bar-pct {
-  color: #ea580c !important;
-  border-color: rgba(234, 88, 12, 0.35) !important;
+  color: #c2410c !important;
+  border-color: rgba(194, 65, 12, 0.35) !important;
 }
 
 html[data-theme="light"] body.dashboard-page[data-tier="E"] .perf-pillar-val,
@@ -8465,13 +8480,13 @@ html:not([data-theme="light"]) body.dashboard-page[data-tier="E"] #welcome-banne
 html:not([data-theme="light"]) body.dashboard-page[data-tier="F"] #welcome-banner-section .hero-identity-top { background: #ef4444 !important; border-color: #ef4444 !important; }
 
 html[data-theme="light"] body.dashboard-page #welcome-banner-section[data-tier="B"] .hero-identity-top {
-  background: var(--grade-b, #65a30d) !important;
+  background: var(--grade-b, #4d7c0f) !important;
 }
 html[data-theme="light"] body.dashboard-page #welcome-banner-section[data-tier="C"] .hero-identity-top {
   background: #b58900 !important;
 }
 html[data-theme="light"] body.dashboard-page #welcome-banner-section[data-tier="D"] .hero-identity-top {
-  background: #ea580c !important;
+  background: #c2410c !important;
 }
 html[data-theme="light"] body.dashboard-page #welcome-banner-section[data-tier="E"] .hero-identity-top,
 html[data-theme="light"] body.dashboard-page #welcome-banner-section[data-tier="F"] .hero-identity-top {

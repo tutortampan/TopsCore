@@ -2807,6 +2807,8 @@ body.theme-light .attendance-4col-table .super-hdr-divider {
   right: auto !important;
   bottom: auto !important;
   width: 100% !important;
+  max-width: 430px !important;
+  margin: 0 auto !important;
   height: calc(40px + env(safe-area-inset-bottom, 0px)) !important;
   min-height: 40px !important;
   flex-shrink: 0 !important;
@@ -2820,7 +2822,7 @@ body.theme-light .attendance-4col-table .super-hdr-divider {
   border-top: 1px solid rgba(255, 255, 255, 0.14) !important;
   font-size: 12px !important;
   letter-spacing: 0.5px !important;
-  color: #64748b !important;
+  color: #eeeeee !important;
   z-index: 100 !important;
   box-sizing: border-box !important;
 }

@@ -31,7 +31,7 @@ import {
     import { requireStudentSession, clearStudentSession, setStudentSession, handleRevokedStudentSession } from './session.js?v=20261106_v160';
     import { showToast, showLoading, hideLoading, getGrade, withTimeout, escapeHtml, escHtml, applyInstitutionTheme, toggleInstitutionTheme } from './app.js?v=20261106_v160';
     import { testMicrophoneCapability } from './speech.js?v=20261126_v691';
-    import { processAndCompressAvatar, mountPhotoCropper, validateStudentFace, hydrateAvatarFaceFocus, getAvatarObjectPosition, hydrateAvatarCrown, clearAvatarCrownAnchor } from './utils/avatar-engine.js?v=20261222_v1';
+    import { processAndCompressAvatar, mountPhotoCropper, validateStudentFace, hydrateAvatarFaceFocus, getAvatarObjectPosition, hydrateAvatarCrown, clearAvatarCrownAnchor } from './utils/avatar-engine.js?v=20261222_v6';
     import {
       TOPSCORE_COLORS,
       GRADE_PALETTE,
@@ -63,7 +63,7 @@ import {
       resolveProgramVocabDefaults
     } from './grading.js?v=20261127_v692';
     import { INDONESIA_REGIONS, formatProvinceName, formatCityDistrict, formatDistrictName, formatVillageName } from './indonesia-regions.js?v=20261117_v547';
-    import { getSvgIcon } from './svg-icons.js?v=20261114_v487';
+    import { getSvgIcon } from './svg-icons.js?v=20261222_v2';
     import { getSupabase } from './supabase.js?v=20261121_v161';
     import { FINE_RATE_PER_WORD, fetchEnglishAreaLedger, computeRowTotals, subscribeEnglishAreaSync } from './english-area-store.js?v=20261202_v7';
 
@@ -468,14 +468,18 @@ import {
       const profCrownEl = document.getElementById('prof-avatar-crown');
       const updateCrown = (el, imgEl) => {
         if (!el) return;
+        el.classList.remove('is-king', 'is-queen');
         if (isAlumni) {
           el.innerHTML = getSvgIcon('graduation-cap', 18);
           el.title = 'Alumni Graduate';
           el.classList.remove('hidden');
           clearAvatarCrownAnchor(el);
         } else if (isKing || isQueen || isLeader) {
-          el.innerHTML = getSvgIcon('crown', 20);
-          el.title = isKing ? 'King — Highest Male Score in Batch' : (isQueen ? 'Queen — Highest Female Score in Batch' : 'Batch Champion');
+          const showQueen = isQueen || (!isKing && isLeader && effG === 'female');
+          const iconKey = showQueen ? 'crown-queen' : 'crown-king';
+          el.innerHTML = getSvgIcon(iconKey, showQueen ? 30 : 28);
+          el.classList.add(showQueen ? 'is-queen' : 'is-king');
+          el.title = isKing ? 'King — Highest Male Score in Batch' : (showQueen ? 'Queen — Highest Female Score in Batch' : 'Batch Champion');
           el.classList.remove('hidden');
           hydrateAvatarCrown(el, imgEl);
         } else {
@@ -4899,7 +4903,7 @@ import {
             const isRoyalKing = Boolean(window._topMaleId && String(st.id) === String(window._topMaleId));
             const isRoyalQueen = Boolean(window._topFemaleId && String(st.id) === String(window._topFemaleId));
             const crownBadge = (isRoyalKing || isRoyalQueen)
-              ? `<span class="classmate-avatar-crown" title="${isRoyalKing ? 'Batch King' : 'Batch Queen'}">${getSvgIcon('crown', 14)}</span>`
+              ? `<span class="classmate-avatar-crown ${isRoyalQueen ? 'is-queen' : 'is-king'}" title="${isRoyalKing ? 'Batch King' : 'Batch Queen'}">${getSvgIcon(isRoyalQueen ? 'crown-queen' : 'crown-king', isRoyalQueen ? 22 : 20)}</span>`
               : '';
 
             const photoHtml = photo

@@ -60,8 +60,8 @@
   --grade-d: #f47c2d;
   --grade-d-rgb: 244, 124, 45;
 
-  --grade-e: #ef4444;
-  --grade-e-rgb: 239, 68, 68;
+  --grade-e: #f87171;
+  --grade-e-rgb: 248, 113, 113;
 
   /* Question Answer Evaluations (Result Page & Answer Logs) - SSOT Bindings */
   --eval-correct: var(--grade-a);
@@ -184,12 +184,12 @@
   --grade-star-rgb: 46, 111, 36;
   --grade-a: #2e6f24;
   --grade-a-rgb: 46, 111, 36;
-  --grade-b: #65a30d;
-  --grade-b-rgb: 101, 163, 13;
+  --grade-b: #4d7c0f;
+  --grade-b-rgb: 77, 124, 15;
   --grade-c: #b58900;
   --grade-c-rgb: 181, 137, 0;
-  --grade-d: #ea580c;
-  --grade-d-rgb: 234, 88, 12;
+  --grade-d: #c2410c;
+  --grade-d-rgb: 194, 65, 12;
   --grade-e: #b91c2e;
   --grade-e-rgb: 185, 28, 46;
   --badge-text-star: #eeeeee;
@@ -2475,7 +2475,7 @@ body[data-institution="CEC"][data-theme="dark"] {
   --clr-border-strong: rgba(255, 255, 255, 0.22);
   --clr-text-1: #eeeeee;
   --clr-text-2: #b5b5b5;
-  --clr-text-3: #808080;
+  --clr-text-3: #949494;
   --clr-accent: #facc15;
   --clr-primary: #facc15;
   --primary-tactical: #facc15;
@@ -2502,11 +2502,11 @@ body[data-institution="CEC"][data-theme="dark"] {
   --grade-c-rgb: 250, 204, 21;
   --grade-d: #f47c2d;
   --grade-d-rgb: 244, 124, 45;
-  --grade-e: #ef4444;
-  --grade-e-rgb: 239, 68, 68;
+  --grade-e: #f87171;
+  --grade-e-rgb: 248, 113, 113;
   --eval-correct: #38bdf8;
   --eval-partial: #facc15;
-  --eval-incorrect: #ef4444;
+  --eval-incorrect: #f87171;
   --badge-text-star: #141414;
   --badge-text-dark: #141414;
   background-color: #141414 !important;
@@ -2568,8 +2568,8 @@ body[data-institution="CEC"][data-theme="light"] {
   --grade-b-rgb: 14, 116, 144;
   --grade-c: #b58900;
   --grade-c-rgb: 181, 137, 0;
-  --grade-d: #ea580c;
-  --grade-d-rgb: 234, 88, 12;
+  --grade-d: #c2410c;
+  --grade-d-rgb: 194, 65, 12;
   --grade-e: #b91c2e;
   --grade-e-rgb: 185, 28, 46;
   --eval-correct: #0369a1;

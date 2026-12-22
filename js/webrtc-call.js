@@ -37,7 +37,11 @@ export class WebRTCCallEngine {
    * Request microphone access and prepare audio visualizer
    */
   async initLocalMedia() {
-    if (this.localStream) return this.localStream;
+    if (this.localStream) {
+      const hasLiveTrack = this.localStream.getAudioTracks().some(t => t.readyState === 'live');
+      if (hasLiveTrack) return this.localStream;
+      this.localStream = null;
+    }
 
     try {
       try {

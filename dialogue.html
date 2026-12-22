@@ -38,9 +38,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/style.min.css?v=20261222_v373">
+  <link rel="stylesheet" href="css/style.min.css?v=20261222_v378">
   <link rel="stylesheet" href="css/components/avatars.min.css">
-  <link rel="stylesheet" href="css/dialogue.min.css?v=20261222_v373">
+  <link rel="stylesheet" href="css/dialogue.min.css?v=20261222_v378">
 </head>
 <body class="conv-room-layout notranslate" translate="no">
 
@@ -61,54 +61,7 @@
       <span id="conv-theme-title-text" style="font-size:14px; font-weight:var(--fw-title); color:var(--clr-text-1); letter-spacing:0.3px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; text-transform:uppercase;">DIALOGUE</span>
     </div>
 
-    <!-- 1. PAIR / TRIO PORTRAIT HEADER -->
-    <section class="conv-card conv-call-strip-card" id="conv-card-stream">
-      <div class="conv-card-body" style="gap: 10px;">
-        <!-- Participant Row: Pair (Left Avatar | Side-by-Side Info | Right Avatar) OR Trio (3-Column Grid) -->
-        <div class="conv-call-row" id="conv-call-row">
-          <!-- Speaker 1 (Left in Pair, Col 1 Cyan in Trio) -->
-          <div id="speaker-card-self" class="conv-call-person conv-slot-a">
-            <div class="conv-call-avatar-box peer-a" id="avatar-self">Y</div>
-            <div class="conv-trio-info">
-              <div class="conv-trio-name" id="trio-name-self">You</div>
-              <div class="conv-trio-meta" id="trio-meta-self">—</div>
-            </div>
-          </div>
-
-          <!-- Pair Side-by-Side Info (Hidden in Trio) -->
-          <div class="conv-pair-info-mid" id="conv-pair-info-mid">
-            <div class="conv-pair-info-col is-self">
-              <div class="conv-pair-name-top" id="pair-name-self">You</div>
-              <div class="conv-pair-sub-top" id="pair-meta-self">—</div>
-            </div>
-            <div class="conv-pair-info-col is-peer">
-              <div class="conv-pair-name-bottom" id="pair-name-peer">Waiting...</div>
-              <div class="conv-pair-sub-bottom" id="pair-meta-peer">—</div>
-            </div>
-          </div>
-
-          <!-- Speaker 2 (Col 2 Yellow — Shown only in Trio 3-Person Room) -->
-          <div id="speaker-card-peer2" class="conv-call-person conv-slot-c" style="display:none;">
-            <div class="conv-call-avatar-box peer-c" id="avatar-peer2">F</div>
-            <div class="conv-trio-info">
-              <div class="conv-trio-name" id="trio-name-peer2">Friend 2</div>
-              <div class="conv-trio-meta" id="trio-meta-peer2">—</div>
-            </div>
-          </div>
-
-          <!-- Speaker 3 (Right in Pair, Col 3 White in Trio) -->
-          <div id="speaker-card-peer" class="conv-call-person conv-slot-b">
-            <div class="conv-call-avatar-box peer-b" id="avatar-peer">F</div>
-            <div class="conv-trio-info">
-              <div class="conv-trio-name" id="trio-name-peer">Waiting...</div>
-              <div class="conv-trio-meta" id="trio-meta-peer">—</div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 2. QUESTION + TARGET VOCAB + LIVE TRANSCRIPT (Zero Double Padding, Sticky Top + Scrollable Stream) -->
+    <!-- 1. QUESTION + TARGET VOCAB + 10-POINT DIALOGUE TABLE -->
     <section class="conv-prompts-col" id="conv-card-prompts">
       <div id="conv-waiting-banner" class="conv-waiting-banner" style="display:none;"></div>
 
@@ -127,20 +80,16 @@
         </div>
       </div>
 
-      <!-- 3. 10-POINT DIALOGUE QUESTIONS TABLE (Replaces empty transcript box) -->
+      <!-- 10-POINT DIALOGUE QUESTIONS TABLE -->
       <div class="conv-transcript-wrap" id="transcript-feed" style="padding:0; overflow-y:auto; border-radius:12px;"></div>
     </section>
   </main>
 
-  <!-- 2. LOWER CONTROL PANEL — Multi-Speaker Turn Buttons + Finish -->
+  <!-- 2. LOWER CONTROL PANEL — Unified Speaker Boxes (Photo + Name + Speak/Wait) + Flow CTA -->
   <footer class="conv-bottom-panel">
-    <div id="conv-speaker-buttons" class="conv-speaker-buttons">
-      <button id="btn-turn-action" class="conv-btn conv-btn-mic-on" disabled>
-        <span id="turn-action-label">You</span>
-      </button>
-    </div>
+    <div id="conv-speaker-buttons" class="conv-speaker-buttons"></div>
 
-    <div class="conv-panel-right">
+    <div class="conv-panel-right" id="conv-panel-right" style="display:none;">
       <button id="btn-end-session" class="conv-btn conv-btn-danger" style="display:none; width:100%; background:linear-gradient(135deg, #0284c7, #0ea5e9); border-color:#38bdf8; color:#eeeeee;">
         <span>✔ Submit</span>
       </button>
@@ -240,7 +189,7 @@
   </footer>
 
   <script type="module" src="./js/svg-icons.js?v=20261114_v487"></script>
-  <script type="module" src="js/dialogue-room.js?v=20261222_v373"></script>
-  <script type="module" src="./js/pwa.js?v=20261222_v373"></script>
+  <script type="module" src="js/dialogue-room.js?v=20261222_v378"></script>
+  <script type="module" src="./js/pwa.js?v=20261222_v378"></script>
 </body>
 </html>

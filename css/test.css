@@ -3023,6 +3023,10 @@ html[data-institution="CEC"] body.test-page #bottom-app-banner,
 html[data-institution="TOP"] body.test-page #bottom-app-banner {
   background: #000000 !important;
   color: #eeeeee !important;
+  max-width: 430px !important;
+  margin: 0 auto !important;
+  left: 0 !important;
+  right: 0 !important;
 }
 
 

@@ -5,7 +5,7 @@
  *           Time Taken, Tutor Note Card, Staggered Entrance Animations
  */
 
-import { hydrateAvatarFaceFocus, hydrateAvatarCrown, clearAvatarCrownAnchor } from './utils/avatar-engine.js?v=20261222_v1';
+import { hydrateAvatarFaceFocus, hydrateAvatarCrown, clearAvatarCrownAnchor } from './utils/avatar-engine.js?v=20261222_v6';
 import {
   fetchAttemptResult,
   fetchAttemptAnswers,
@@ -28,7 +28,7 @@ import { isExam, getGradeColorByScore, calculateGrade, applyRemedialPenalty, get
 import { getStudentSession, getAdminSession } from './session.js?v=20261106_v160';
 import { showToast, getGrade, showLoading, hideLoading, escapeHtml, escHtml, applyInstitutionTheme } from './app.js?v=20261106_v160';
 import { getSupabase } from './supabase.js?v=20261106_v160';
-import { getSvgIcon } from './svg-icons.js?v=20261114_01';
+import { getSvgIcon } from './svg-icons.js?v=20261222_v2';
 import { formatProvinceName, formatCityDistrict, formatDistrictName, formatVillageName } from './indonesia-regions.js?v=20261117_v547';
 
 const urlParams = new URLSearchParams(window.location.search);
@@ -1892,11 +1892,30 @@ setTimeout(purgeExternalBadges, 2000);
         }
 
         // ─── Adaptive Metrics Table across ALL 5 Assessment Variants ───
+        const _ansType = String(asmData?.answer_type || asmData?.payload?.answer_type || '').toLowerCase();
+        const _testType = String(asmData?.test_type || '').toLowerCase();
+        const _testSubtype = String(asmData?.test_subtype || '').toLowerCase();
+        const _modType = String(asmData?.module || asmData?.module_type || '').toLowerCase();
+        const _clsName = String(asmData?.classes?.name || '').toLowerCase();
+        const _hasRubricSnap = answers.some(a => {
+          const raw = typeof a?.accepted_answers_snapshot === 'string'
+            ? a.accepted_answers_snapshot
+            : JSON.stringify(a?.accepted_answers_snapshot || '');
+          return raw.includes('international_4pillar_25x4') || raw.includes('monologue_holistic');
+        });
         const isDialogueVariant = answers.some(a => a.question_type_snapshot === 'DIALOGUE' || a.question_type_snapshot === 'P2P_CONVERSATION')
-          || String(asmData?.answer_type || asmData?.payload?.answer_type || '').toLowerCase() === 'dialogue';
+          || _ansType === 'dialogue'
+          || _testSubtype === 'dialogue' || _testSubtype === 'p2p_conversation'
+          || _testType === 'dialogue' || _testType === 'conversation'
+          || _modType === 'dialogue' || _modType === 'conversational';
         const isMonologueVariant = !isDialogueVariant && (
-          String(asmData?.answer_type || asmData?.payload?.answer_type || '').toLowerCase() === 'monologue'
+          _ansType === 'monologue'
+          || _testSubtype === 'monologue'
+          || _testType === 'monologue'
+          || _modType === 'monologue' || _modType === 'storytelling'
           || answers.some(a => String(a.question_type_snapshot || '').toLowerCase() === 'monologue')
+          || _hasRubricSnap
+          || (_clsName.includes('storytelling') && !/tell\s*me\s*what\s*you\s*see/i.test(asmRawTitle))
         );
         const isTellMeVariant = !isDialogueVariant && !isMonologueVariant && (
           String(asmData?.answer_type || asmData?.payload?.answer_type || '').toLowerCase() === 'description'
@@ -2079,8 +2098,11 @@ setTimeout(purgeExternalBadges, 2000);
 
                 const crownBadgeEl = document.getElementById('result-crown-badge');
                 if (crownBadgeEl) {
+                  crownBadgeEl.classList.remove('is-king', 'is-queen');
                   crownBadgeEl.classList.toggle('hidden', !isChampion);
                   if (isChampion) {
+                    crownBadgeEl.innerHTML = getSvgIcon(isQueen ? 'crown-queen' : 'crown-king', isQueen ? 30 : 28);
+                    crownBadgeEl.classList.add(isQueen ? 'is-queen' : 'is-king');
                     hydrateAvatarCrown(crownBadgeEl, document.getElementById('result-avatar-img'));
                   } else {
                     clearAvatarCrownAnchor(crownBadgeEl);

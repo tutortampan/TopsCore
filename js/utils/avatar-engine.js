@@ -781,6 +781,37 @@ export async function validateStudentFace(imageSource) {
   return { ok: true };
 }
 
+const _sharedFaceScanPromises = new Map();
+
+/**
+ * Shared in-memory cached face scan per URL/source so focal-point and crown-anchor
+ * reuse ONE image fetch + ONE BlazeFace pass (prevents Google Drive 429 rate-limits).
+ */
+async function _getCachedFaceScan(imageSource) {
+  const isStr = typeof imageSource === 'string';
+  const cacheKey = isStr && !imageSource.startsWith('data:')
+    ? _stripUrlQueryAndHash(imageSource)
+    : null;
+
+  if (cacheKey && _sharedFaceScanPromises.has(cacheKey)) {
+    return _sharedFaceScanPromises.get(cacheKey);
+  }
+
+  const promise = (async () => {
+    const img = (typeof HTMLImageElement !== 'undefined' && imageSource instanceof HTMLImageElement)
+      ? imageSource
+      : await loadImageSource(imageSource);
+    return await detectPrimaryFace(img, 480);
+  })();
+
+  if (cacheKey) {
+    _sharedFaceScanPromises.set(cacheKey, promise);
+    promise.catch(() => _sharedFaceScanPromises.delete(cacheKey));
+  }
+
+  return promise;
+}
+
 /**
  * Computes CSS object-position focal percentages { x, y } centered on the detected face,
  * mapping 3:4 head position onto 1:1 square/circle containers without clipping the head.
@@ -790,10 +821,7 @@ export async function validateStudentFace(imageSource) {
  */
 export async function detectFaceFocalPoint(imageSource) {
   try {
-    const img = (typeof HTMLImageElement !== 'undefined' && imageSource instanceof HTMLImageElement)
-      ? imageSource
-      : await loadImageSource(imageSource);
-    const { face, imgW, imgH } = await detectPrimaryFace(img, 480);
+    const { face, imgW, imgH } = await _getCachedFaceScan(imageSource);
     if (!face || !imgW || !imgH) return null;
 
     const faceCenterXFrac = (face.x + face.width / 2) / imgW;
@@ -832,6 +860,8 @@ let _focusScanRunning = false;
 
 const _failedFocusUrls = new Set();
 
+const _imgCrownMap = new WeakMap();
+
 async function _drainFocusScanQueue() {
   if (_focusScanRunning) return;
   _focusScanRunning = true;
@@ -846,6 +876,11 @@ async function _drainFocusScanQueue() {
         const [cx, cy] = cache[cleanKey].split(',').map(Number);
         if (Number.isFinite(cx) && Number.isFinite(cy)) {
           imgEl.style.objectPosition = `${cx}% ${cy}%`;
+          const linked = _imgCrownMap.get(imgEl);
+          const crownAnchor = _loadCrownCache()[cleanKey];
+          if (linked && crownAnchor && !linked.classList.contains('hidden')) {
+            _applyCrownAnchorToElement(linked, imgEl, crownAnchor);
+          }
           continue;
         }
       }
@@ -854,6 +889,11 @@ async function _drainFocusScanQueue() {
         _saveFocusCache(cleanKey, focus);
         if (imgEl.isConnected) {
           imgEl.style.objectPosition = `${focus.x}% ${focus.y}%`;
+          const linked = _imgCrownMap.get(imgEl);
+          const crownAnchor = _loadCrownCache()[cleanKey];
+          if (linked && crownAnchor && !linked.classList.contains('hidden')) {
+            _applyCrownAnchorToElement(linked, imgEl, crownAnchor);
+          }
         }
       } else {
         _failedFocusUrls.add(cleanKey);
@@ -881,7 +921,7 @@ export function hydrateAvatarFaceFocus(imgEl) {
   }
 }
 
-const _CROWN_CACHE_KEY = 'topscore_head_crown_v1';
+const _CROWN_CACHE_KEY = 'topscore_head_crown_v2';
 let _crownCacheObj = null;
 const _failedCrownUrls = new Set();
 const _crownScanQueue = [];
@@ -925,37 +965,46 @@ function _saveCrownCache(cleanKey, anchor) {
  */
 export async function detectHeadCrownAnchor(imageSource) {
   try {
-    const img = (typeof HTMLImageElement !== 'undefined' && imageSource instanceof HTMLImageElement)
-      ? imageSource
-      : await loadImageSource(imageSource);
-    const { face, imgW, imgH } = await detectPrimaryFace(img, 480);
+    const { face, imgW, imgH } = await _getCachedFaceScan(imageSource);
     if (!face || !imgW || !imgH) return null;
 
     let angleDeg = 0;
-    if (Array.isArray(face.keypoints) && face.keypoints.length >= 2) {
+    let headTopX;
+    let headTopY;
+    let wFrac;
+
+    if (Array.isArray(face.keypoints) && face.keypoints.length >= 2 &&
+        face.keypoints[0] && face.keypoints[1] &&
+        Number.isFinite(face.keypoints[0].x) && Number.isFinite(face.keypoints[1].x)) {
       const k0 = face.keypoints[0];
       const k1 = face.keypoints[1];
-      if (k0 && k1 && Number.isFinite(k0.x) && Number.isFinite(k1.x)) {
-        const left = k0.x <= k1.x ? k0 : k1;
-        const right = k0.x <= k1.x ? k1 : k0;
-        const dx = (right.x - left.x) * imgW;
-        const dy = (right.y - left.y) * imgH;
-        if (Math.abs(dx) > 1) {
-          angleDeg = Math.atan2(dy, dx) * (180 / Math.PI);
-          angleDeg = Math.max(-22, Math.min(22, angleDeg));
-        }
+      const left = k0.x <= k1.x ? k0 : k1;
+      const right = k0.x <= k1.x ? k1 : k0;
+      const dx = (right.x - left.x) * imgW;
+      const dy = (right.y - left.y) * imgH;
+      const eyeDist = Math.hypot(dx, dy);
+
+      if (Math.abs(dx) > 1) {
+        angleDeg = Math.atan2(dy, dx) * (180 / Math.PI);
+        angleDeg = Math.max(-24, Math.min(24, angleDeg));
       }
+
+      const rad = (angleDeg * Math.PI) / 180;
+      const eyeMidX = ((left.x + right.x) / 2) * imgW;
+      const eyeMidY = ((left.y + right.y) / 2) * imgH;
+      // Rotation- & expression-invariant distance from eye midpoint to top of hair/hijab crest
+      const upFromEyes = Math.max(eyeDist * 1.12, face.height * 0.48);
+      headTopX = (eyeMidX + Math.sin(rad) * upFromEyes) / imgW;
+      headTopY = (eyeMidY - Math.cos(rad) * upFromEyes) / imgH;
+      wFrac = Math.max(0.32, Math.min(0.58, (eyeDist * 1.85) / imgW));
+    } else {
+      const cx = face.x + face.width / 2;
+      const cy = face.y + face.height / 2;
+      const upDist = face.height * 0.78;
+      headTopX = cx / imgW;
+      headTopY = (cy - upDist) / imgH;
+      wFrac = Math.max(0.30, Math.min(0.55, (face.width / imgW) * 0.85));
     }
-
-    const rad = (angleDeg * Math.PI) / 180;
-    const cx = face.x + face.width / 2;
-    const cy = face.y + face.height / 2;
-    // BlazeFace box starts near eyebrows: 0.50 (half-box) + 0.36 (forehead/hair/hijab crest)
-    const upDist = face.height * 0.86;
-    const headTopX = (cx + Math.sin(rad) * upDist) / imgW;
-    const headTopY = (cy - Math.cos(rad) * upDist) / imgH;
-
-    const wFrac = Math.max(0.20, Math.min(0.42, (face.width / imgW) * 0.62));
 
     return {
       x: Math.max(0.10, Math.min(0.90, headTopX)),
@@ -1019,13 +1068,14 @@ function _applyCrownAnchorToElement(crownEl, imgEl, anchor) {
   const targetX = (imgRect.left - parentRect.left) + pxInImgX;
   const targetY = (imgRect.top - parentRect.top) + pxInImgY;
 
-  const crownPx = Math.max(13, Math.min(28, Math.round(drawW * (anchor.w || 0.28))));
-  const minTopPx = Math.round(crownPx * 0.88) + 1;
-  const clampedX = Math.max(crownPx * 0.5, Math.min(parentRect.width - crownPx * 0.5, targetX));
+  const CROWN_SCALE_BOOST = 1.32;
+  const crownPx = Math.max(24, Math.min(58, Math.round(drawW * (anchor.w || 0.36) * CROWN_SCALE_BOOST)));
+  const minTopPx = Math.round(crownPx * 0.46) + 1;
+  const clampedX = Math.max(crownPx * 0.42, Math.min(parentRect.width - crownPx * 0.42, targetX));
   const clampedY = Math.max(minTopPx, Math.min(parentRect.height - 4, targetY));
 
-  crownEl.style.left = `${clampedX.toFixed(1)}px`;
-  crownEl.style.top = `${clampedY.toFixed(1)}px`;
+  crownEl.style.setProperty('left', `${clampedX.toFixed(1)}px`, 'important');
+  crownEl.style.setProperty('top', `${clampedY.toFixed(1)}px`, 'important');
   crownEl.style.setProperty('--crown-size', `${crownPx}px`);
   crownEl.style.setProperty('--crown-angle', `${(anchor.a || 0).toFixed(1)}deg`);
   crownEl.classList.add('is-head-anchored');
@@ -1085,6 +1135,8 @@ export function hydrateAvatarCrown(crownEl, imgEl) {
     clearAvatarCrownAnchor(crownEl);
     return;
   }
+
+  _imgCrownMap.set(imgEl, crownEl);
 
   const cached = _loadCrownCache()[cleanKey];
   if (cached) {

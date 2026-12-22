@@ -557,10 +557,12 @@ class DialogueRoomApp {
       if (stageTitle) stageTitle.style.display = 'none';
 
       const endBtn = document.getElementById('btn-end-session');
+      const panelRight = document.getElementById('conv-panel-right');
       const spkWrap = document.getElementById('conv-speaker-buttons');
       const showSubmitOnly = this.isSessionCompleted === true;
       if (endBtn) endBtn.style.display = showSubmitOnly ? 'inline-flex' : 'none';
-      if (spkWrap) spkWrap.style.display = showSubmitOnly ? 'none' : 'flex';
+      if (panelRight) panelRight.style.display = showSubmitOnly ? 'flex' : 'none';
+      if (spkWrap) spkWrap.style.display = showSubmitOnly ? 'none' : 'grid';
 
       const qText = String(qs[safeQIdx] || '').replace(/</g, '&lt;').replace(/>/g, '&gt;');
       guidelinesEl.innerHTML = `
@@ -715,11 +717,16 @@ class DialogueRoomApp {
   async _ensureMicAndRecorder() {
     if (!this.webrtc) return false;
     try {
-      if (!this.webrtc.localStream) {
+      if (!this.webrtc.localStream || !this.webrtc.localStream.getAudioTracks().some(t => t.readyState === 'live')) {
         await this.webrtc.initLocalMedia();
       }
       if (this.webrtc.audioContext && this.webrtc.audioContext.state === 'suspended') {
         await this.webrtc.audioContext.resume().catch(() => {});
+      }
+      // Sync track enabled state with current turn once stream is ready
+      if (this.hasStarted && !this.isSessionCompleted && this.webrtc.localStream) {
+        const isMyTurn = Boolean(this.activeTurnId) && this.activeTurnId === this.student?.id;
+        this.webrtc.localStream.getAudioTracks().forEach(t => { t.enabled = isMyTurn; });
       }
       this._ensureDialogueAudioRecorder();
       return Boolean(this.webrtc.localStream);
@@ -776,12 +783,6 @@ class DialogueRoomApp {
   _applyTurnState(speakerId) {
     this.activeTurnId = speakerId;
     const isMyTurn = Boolean(speakerId) && speakerId === this.student.id;
-    const isPeerTurn = Boolean(speakerId) && speakerId !== this.student.id;
-    const selfCard = document.getElementById('speaker-card-self');
-    const peerCard = document.getElementById('speaker-card-peer');
-    if (selfCard) selfCard.classList.toggle('speaking', isMyTurn);
-    if (peerCard) peerCard.classList.toggle('speaking', isPeerTurn);
-
     // Turn-taking mic gating: only active speaker's mic & STT are live
     if (this.hasStarted && !this.isSessionCompleted && (!this.webrtc?.localStream || !this._audioRec)) {
       this._ensureMicAndRecorder();
@@ -835,57 +836,77 @@ class DialogueRoomApp {
 
   _renderSpeakerButtons() {
     const wrap = document.getElementById('conv-speaker-buttons');
+    const panelRight = document.getElementById('conv-panel-right');
     if (!wrap) return;
-    if (this.isSessionCompleted) return;
-
-    if (!this.hasStarted) {
-      const playSvg = (getSvgIcon && getSvgIcon('play', 14)) || '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" stroke="none"><polygon points="6 4 20 12 6 20 6 4"></polygon></svg>';
-      wrap.innerHTML = `
-        <button type="button" id="btn-start-dialogue" class="conv-speaker-btn conv-flow-cta conv-flow-start">
-          ${playSvg}
-          <span>Start</span>
-        </button>
-      `;
-      const startBtn = document.getElementById('btn-start-dialogue');
-      if (startBtn) startBtn.onclick = () => this.startDialogueSession(true);
-      return;
-    }
-
-    if (this.isQuestionCompleted) {
-      const nextSvg = getSvgIcon ? getSvgIcon('arrow-right', 14) : '→';
-      wrap.innerHTML = `
-        <button type="button" id="btn-next-question" class="conv-speaker-btn conv-flow-cta conv-flow-next">
-          <span>Next Question</span>
-          ${nextSvg}
-        </button>
-      `;
-      const nextBtn = document.getElementById('btn-next-question');
-      if (nextBtn) nextBtn.onclick = () => this.advanceToNextQuestion(true);
-      return;
-    }
 
     const list = (this.participants && this.participants.length >= 2)
       ? this.participants
       : [this.student, this.peer].filter(Boolean);
-    const micSvg = getSvgIcon ? getSvgIcon('mic', 14) : '';
-    const turnColorClasses = list.length >= 3
+    const isTrio = list.length >= 3;
+    const micSvg = getSvgIcon ? getSvgIcon('mic', 12) : '';
+    const turnColorClasses = isTrio
       ? ['is-turn-red', 'is-turn-yellow', 'is-turn-green']
       : ['is-turn-grade-b', 'is-turn-grade-d'];
-    wrap.innerHTML = list.map((person, idx) => {
+    const hasActiveTurn = Boolean(this.hasStarted && !this.isSessionCompleted && this.topicLocked && this.activeTurnId);
+
+    const cardsHtml = list.map((person, idx) => {
       const isSelf = person.id === this.student?.id;
-      const isActive = this.topicLocked && person.id === this.activeTurnId;
+      const isActive = hasActiveTurn && person.id === this.activeTurnId;
+      const isDimmed = hasActiveTurn && !isActive;
       const isMyActiveTurn = isSelf && isActive;
-      const label = isSelf ? 'You' : this._formatCallName(person, 'Partner');
-      const colorCls = isActive ? ` ${turnColorClasses[idx % turnColorClasses.length]}` : '';
-      const cls = `conv-speaker-btn${isActive ? ' is-active-speaker' : ''}${colorCls}${isMyActiveTurn ? ' is-my-active-turn' : ''}`;
+      const nickname = this._formatNickname(person, isSelf ? 'You' : 'Partner');
+      const initial = (person?.name || nickname || 'S').trim().charAt(0).toUpperCase();
+      const colorCls = ` ${turnColorClasses[idx % turnColorClasses.length]}`;
+      const stateCls = isActive ? ' is-active-speaker' : (isDimmed ? ' is-dimmed' : '');
+      const cls = `conv-speaker-btn conv-speaker-card-btn${isTrio ? ' is-trio' : ''}${colorCls}${stateCls}${isMyActiveTurn ? ' is-my-active-turn' : ''}`;
+      const avatarHtml = person?.photo_url
+        ? `<img src="${person.photo_url}" alt="${nickname}" class="conv-avatar-img">`
+        : initial;
+      const waveHtml = '<span class="conv-mic-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>';
       return `
         <button type="button" class="${cls}" data-speaker-id="${person.id}" ${isMyActiveTurn ? '' : 'disabled'}>
-          <span class="conv-speaker-dot"></span>
-          ${micSvg}
-          <span>${label}</span>
+          <div class="conv-card-avatar">${avatarHtml}</div>
+          <div class="conv-card-info">
+            <span class="conv-card-name">${nickname}</span>
+            <span class="conv-card-action">
+              ${micSvg}
+              ${waveHtml}
+            </span>
+          </div>
         </button>
       `;
     }).join('');
+
+    let flowCtaHtml = '';
+    if (!this.hasStarted) {
+      const playSvg = (getSvgIcon && getSvgIcon('play', 14)) || '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" stroke="none"><polygon points="6 4 20 12 6 20 6 4"></polygon></svg>';
+      flowCtaHtml = `
+        <button type="button" id="btn-start-dialogue" class="conv-speaker-btn conv-flow-cta conv-flow-start" style="width:100%;">
+          ${playSvg}
+          <span>Start</span>
+        </button>
+      `;
+    } else if (this.isQuestionCompleted && !this.isSessionCompleted) {
+      const nextSvg = getSvgIcon ? getSvgIcon('arrow-right', 14) : '→';
+      flowCtaHtml = `
+        <button type="button" id="btn-next-question" class="conv-speaker-btn conv-flow-cta conv-flow-next" style="width:100%;">
+          <span>Next Question</span>
+          ${nextSvg}
+        </button>
+      `;
+    }
+
+    wrap.className = `conv-speaker-buttons${isTrio ? ' is-trio' : ''}`;
+    wrap.innerHTML = cardsHtml + (flowCtaHtml ? `<div class="conv-flow-cta-row">${flowCtaHtml}</div>` : '');
+
+    if (panelRight) {
+      panelRight.style.display = this.isSessionCompleted ? 'flex' : 'none';
+    }
+
+    const startBtn = document.getElementById('btn-start-dialogue');
+    if (startBtn) startBtn.onclick = () => this.startDialogueSession(true);
+    const nextBtn = document.getElementById('btn-next-question');
+    if (nextBtn) nextBtn.onclick = () => this.advanceToNextQuestion(true);
     const myBtn = wrap.querySelector('.is-my-active-turn');
     if (myBtn) myBtn.onclick = () => this.passTurnToPeer();
   }
@@ -1098,20 +1119,8 @@ class DialogueRoomApp {
     }, 1800);
   }
 
-  _renderParticipantsStrip(others = null) {
-    if (!Array.isArray(others) || others.length === 0) {
-      others = (this.participants || []).filter(p => p && p.id !== this.student?.id);
-    }
-    const row = document.getElementById('conv-call-row');
-    const peer2Card = document.getElementById('speaker-card-peer2');
-    const isTrio = others.length >= 2;
-    if (row) row.classList.toggle('is-trio', isTrio);
-    if (peer2Card) peer2Card.style.display = isTrio ? 'flex' : 'none';
-    this._renderStudentSlot('self', this.student, 'You');
-    if (others[0]) this._renderStudentSlot('peer', others[0], 'Your Friend');
-    if (isTrio && others[1]) {
-      this._renderStudentSlot('peer2', others[1], 'Friend 2');
-    }
+  _renderParticipantsStrip() {
+    this._renderSpeakerButtons();
   }
 
   passTurnToPeer() {
@@ -1357,6 +1366,47 @@ class DialogueRoomApp {
         this.currentVolume = vol;
         if (this.webrtc?.localStream && !this._audioRec) {
           this._ensureDialogueAudioRecorder();
+        }
+        // Live mic health, voice-capture button animation & silent-mic recovery
+        const isMyActiveTurn = this.hasStarted && !this.isSessionCompleted && this.activeTurnId === this.student?.id;
+        const myActiveBtn = document.querySelector('.conv-speaker-btn.is-my-active-turn');
+        if (myActiveBtn) {
+          const micLevel = Math.min(1, Math.max(0.15, vol / 45)).toFixed(2);
+          myActiveBtn.style.setProperty('--mic-level', micLevel);
+          if (vol > 6) {
+            myActiveBtn.classList.add('is-capturing-voice');
+            clearTimeout(this._voiceCaptureAnimTimer);
+            this._voiceCaptureAnimTimer = setTimeout(() => {
+              const btn = document.querySelector('.conv-speaker-btn.is-my-active-turn');
+              if (btn) btn.classList.remove('is-capturing-voice');
+            }, 350);
+          }
+        }
+        if (isMyActiveTurn) {
+          const nowMs = Date.now();
+          if (vol > 5) {
+            this._lastNonSilentMicAt = nowMs;
+            // If recorder has produced 0 bytes despite live mic volume, fall back to raw localStream
+            if (this._audioRec && this._audioChunkBytes === 0 && this._audioRecStartedAt && (nowMs - this._audioRecStartedAt) > 4000 && !this._usingRawRecFallback) {
+              this._restartRecorderWithRawStream();
+            }
+          } else {
+            if (!this._lastNonSilentMicAt) this._lastNonSilentMicAt = nowMs;
+            if ((nowMs - this._lastNonSilentMicAt) > 8000) {
+              if (this.webrtc?.audioContext?.state === 'suspended') {
+                this.webrtc.audioContext.resume().catch(() => {});
+              }
+              if (this.webrtc?.localStream) {
+                this.webrtc.localStream.getAudioTracks().forEach(t => { if (!t.enabled) t.enabled = true; });
+              }
+              if (!this._lastSilentMicWarnAt || (nowMs - this._lastSilentMicWarnAt) > 20000) {
+                this._lastSilentMicWarnAt = nowMs;
+                this._showTurnSignal('Mic not detecting audio — check mic permission or speak closer to the mic.');
+              }
+            }
+          }
+        } else {
+          this._lastNonSilentMicAt = null;
         }
         if (vol > 15) {
           this.setAvatarState('listening');
@@ -1646,31 +1696,39 @@ class DialogueRoomApp {
   }
 
   _renderStudentSlot(slot, person, fallback = 'Friend') {
-    const label = this._formatCallName(person, fallback);
-    const meta = this._formatStudentMeta(person);
+    const nickname = this._formatNickname(person, fallback);
     const initial = (person?.name || fallback || 'S').trim().charAt(0).toUpperCase();
 
+    const card = document.getElementById(`speaker-card-${slot}`);
+    if (card && person?.id) {
+      card.dataset.speakerId = person.id;
+    }
+
+    const slotNameEl = document.getElementById(`slot-name-${slot}`);
+    if (slotNameEl) slotNameEl.textContent = nickname;
+
     const btnName = document.getElementById(`name-${slot}`);
-    if (btnName) btnName.textContent = label;
-
-    const pairName = document.getElementById(`pair-name-${slot}`);
-    if (pairName) pairName.textContent = label;
-    const pairMeta = document.getElementById(`pair-meta-${slot}`);
-    if (pairMeta) { pairMeta.textContent = ''; pairMeta.style.display = 'none'; }
-
-    const trioName = document.getElementById(`trio-name-${slot}`);
-    if (trioName) trioName.textContent = label;
-    const trioMeta = document.getElementById(`trio-meta-${slot}`);
-    if (trioMeta) { trioMeta.textContent = ''; trioMeta.style.display = 'none'; }
+    if (btnName) btnName.textContent = nickname;
 
     const avatarEl = document.getElementById(`avatar-${slot}`);
     if (avatarEl) {
       if (person?.photo_url) {
-        avatarEl.innerHTML = `<img src="${person.photo_url}" alt="${label}" class="conv-avatar-img">`;
+        avatarEl.innerHTML = `<img src="${person.photo_url}" alt="${nickname}" class="conv-avatar-img">`;
       } else {
         avatarEl.textContent = initial;
       }
     }
+  }
+
+  _formatNickname(person, fallback = 'Friend') {
+    const nick = String(person?.nickname || person?.call_name || '').trim();
+    if (nick) return this._toCapitalCase(nick);
+    const raw = String(person?.name || '').trim();
+    if (!raw) return fallback;
+    const stripped = raw.replace(/^(mr|ms|mrs|miss)\.?\s+/i, '').trim();
+    const parts = stripped.split(/\s+/).filter(Boolean);
+    if (parts.length === 0) return fallback;
+    return this._toCapitalCase(parts[0]);
   }
 
   _toCapitalCase(str) {
@@ -1881,10 +1939,10 @@ class DialogueRoomApp {
     }, 3500);
   }
 
-  _getProcessedRecordingStream() {
+  _getProcessedRecordingStream(forceRaw = false) {
     const rawStream = this.webrtc?.localStream;
     const ctx = this.webrtc?.audioContext;
-    if (!rawStream || !ctx || typeof ctx.createMediaStreamDestination !== 'function') {
+    if (forceRaw || !rawStream || !ctx || ctx.state !== 'running' || typeof ctx.createMediaStreamDestination !== 'function') {
       return rawStream;
     }
     try {
@@ -1913,27 +1971,48 @@ class DialogueRoomApp {
     }
   }
 
-  _ensureDialogueAudioRecorder() {
+  _restartRecorderWithRawStream() {
+    try {
+      const oldRec = this._audioRec;
+      this._audioRec = null;
+      this._usingRawRecFallback = true;
+      if (oldRec && oldRec.state !== 'inactive') {
+        try { oldRec.stop(); } catch (_) {}
+      }
+      this._ensureDialogueAudioRecorder(true);
+    } catch (_) {}
+  }
+
+  _ensureDialogueAudioRecorder(forceRaw = false) {
     if (this._audioRec || !this.webrtc?.localStream || typeof MediaRecorder === 'undefined') return;
     try {
       const candidates = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4'];
       const mimeType = candidates.find(m => MediaRecorder.isTypeSupported?.(m)) || '';
       const opts = { audioBitsPerSecond: 32000 };
       if (mimeType) opts.mimeType = mimeType;
-      const recStream = this._getProcessedRecordingStream() || this.webrtc.localStream;
+      const recStream = this._getProcessedRecordingStream(forceRaw) || this.webrtc.localStream;
       const rec = new MediaRecorder(recStream, opts);
-      this._audioChunks = [];
+      const recChunks = [];
+      this._audioChunks = recChunks;
       this._audioChunkBytes = 0;
+      this._audioRecStartedAt = Date.now();
       this._audioMime = rec.mimeType || mimeType || 'audio/webm';
+      rec._ownChunks = recChunks;
+      rec._ownMime = this._audioMime;
       rec.ondataavailable = (e) => {
         if (e.data && e.data.size > 0 && this._audioChunkBytes < 7.5 * 1024 * 1024) {
-          this._audioChunks.push(e.data);
+          recChunks.push(e.data);
           this._audioChunkBytes += e.data.size;
         }
       };
       rec.start(1000);
       this._audioRec = rec;
     } catch (err) {
+      if (!forceRaw) {
+        this._usingRawRecFallback = true;
+        this._ensureDialogueAudioRecorder(true);
+        return;
+      }
       console.warn('[Room] Dialogue MediaRecorder init skipped:', err);
     }
   }
@@ -1948,6 +2027,9 @@ class DialogueRoomApp {
       const audioPayload = await this._stopDialogueAudioRecorder();
       if (audioPayload?.base64) {
         this._lastAudioPayload = audioPayload;
+        if (!this._bestAudioPayload || audioPayload.base64.length > this._bestAudioPayload.base64.length) {
+          this._bestAudioPayload = audioPayload;
+        }
         await this._archiveDialogueAudioToDrive(audioPayload, idx + 1);
       }
       return audioPayload;
@@ -1961,18 +2043,21 @@ class DialogueRoomApp {
     return new Promise((resolve) => {
       const rec = this._audioRec;
       this._audioRec = null;
+      const ownChunks = rec?._ownChunks || this._audioChunks || [];
+      const ownMime = rec?._ownMime || this._audioMime || 'audio/webm';
+      if (!rec) this._audioChunks = [];
       const finalizeChunks = () => {
-        const chunks = this._audioChunks || [];
-        this._audioChunks = [];
+        const chunks = ownChunks.slice();
+        ownChunks.length = 0;
         if (chunks.length === 0) { resolve(null); return; }
-        const blob = new Blob(chunks, { type: this._audioMime || 'audio/webm' });
+        const blob = new Blob(chunks, { type: ownMime });
         if (blob.size < 200) { resolve(null); return; }
         const reader = new FileReader();
         reader.onloadend = () => {
           const dataUrl = String(reader.result || '');
           const commaIdx = dataUrl.indexOf(',');
           const base64 = commaIdx >= 0 ? dataUrl.slice(commaIdx + 1) : '';
-          resolve(base64 ? { base64, mimeType: blob.type || this._audioMime || 'audio/webm' } : null);
+          resolve(base64 ? { base64, mimeType: blob.type || ownMime } : null);
         };
         reader.onerror = () => resolve(null);
         reader.readAsDataURL(blob);
@@ -2036,7 +2121,7 @@ class DialogueRoomApp {
     this._hasFinished = true;
     this._clearRoomState();
     const lastAudio = await this._finalizeQuestionAudio(this.currentQuestionIndex || 0);
-    const audioPayload = lastAudio || this._lastAudioPayload || null;
+    const audioPayload = lastAudio || this._bestAudioPayload || this._lastAudioPayload || null;
     if (this.webrtc) this.webrtc.close();
     const localSession = this.pacing ? this.pacing.finishSession() : { chatLog: [] };
     const finalPayload = payload || localSession;
