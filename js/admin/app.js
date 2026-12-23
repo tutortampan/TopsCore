@@ -6945,8 +6945,8 @@ if (typeof window !== 'undefined') {
                       const gradeColor = typeof getGradeColorByScore === 'function' ? getGradeColorByScore(scoreVal) : '#94a3b8';
                       const isGradeS = cleanGrade === '★' || cleanGrade === 'S';
                       gradeHtml = isGradeS
-                        ? `<span class="grid-grade-val grid-grade-val-${row.id}-${tc.toLowerCase()} grid-grade-star" style="color:var(--grade-star); font-size:12px; font-weight:var(--fw-strong); text-shadow:0 0 6px var(--grade-star-glow, rgba(255,45,135,0.4)); line-height:1;" title="Theme ${tc} Grade ★ (100% Excellent)">★</span>`
-                        : `<span class="grid-grade-val grid-grade-val-${row.id}-${tc.toLowerCase()}" style="color:${gradeColor}; font-weight:var(--fw-strong); font-size:12px; line-height:1;" title="Theme ${tc} Grade ${cleanGrade}">${cleanGrade}</span>`;
+                        ? `<span class="grid-grade-val grid-grade-val-${row.id}-${tc.toLowerCase()} grid-grade-star grid-grade-box" data-grade="★" title="Theme ${tc} Grade ★ (100% Excellent)">★</span>`
+                        : `<span class="grid-grade-val grid-grade-val-${row.id}-${tc.toLowerCase()} grid-grade-box" data-grade="${cleanGrade}" title="Theme ${tc} Grade ${cleanGrade}">${cleanGrade}</span>`;
                     }
 
                     const examTestIds = new Set(examAsms.map(e => e.id));
@@ -6963,7 +6963,7 @@ if (typeof window !== 'undefined') {
                     } else if (isForgiven) {
                       passHtml = `<span class="status-badge-forgive" style="color:var(--grade-e); font-weight:var(--fw-strong); font-size:12px;" title="Forgiven Waiver Granted (Grade F - Passed)">F</span>`;
                     } else if (hasExamAttempt && isPassed) {
-                      passHtml = `<span style="color:var(--grade-a); display:inline-flex; align-items:center;" title="Passed (${scoreVal}%)">${getSvgIcon('check-circle', 14)}</span>`;
+                      passHtml = `<span class="pass-icon-box" title="Passed (${scoreVal}%)"><span class="pass-icon-circle"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span></span>`;
                     } else if (hasExamAttempt && !isPassed) {
                       passHtml = `<span style="color:var(--grade-e); font-weight:var(--fw-strong); font-size:12px;" title="Failed (${scoreVal}%) — Remedial Required">R</span>`;
                     }
@@ -7246,10 +7246,10 @@ if (typeof window !== 'undefined') {
                     const gradeColor = typeof getGradeColorByScore === 'function' ? getGradeColorByScore(scoreVal, storyPassOpts) : '#94a3b8';
                     const isGradeS = cleanGrade === '★' || cleanGrade === 'S';
                     gradeHtml = isGradeS
-                      ? `<span class="grid-grade-val grid-grade-star" style="color:var(--grade-star); font-size:12px; font-weight:var(--fw-strong); text-shadow:0 0 6px var(--grade-star-glow, rgba(255,45,135,0.4)); line-height:1;" title="Theme ${tc} Grade ★ (100% Excellent)">★</span>`
-                      : `<span class="grid-grade-val" style="color:${gradeColor}; font-weight:var(--fw-strong); font-size:12px; line-height:1;" title="Theme ${tc} Grade ${cleanGrade}">${cleanGrade}</span>`;
+                      ? `<span class="grid-grade-val grid-grade-star grid-grade-box" data-grade="★" title="Theme ${tc} Grade ★ (100% Excellent)">★</span>`
+                      : `<span class="grid-grade-val grid-grade-box" data-grade="${cleanGrade}" title="Theme ${tc} Grade ${cleanGrade}">${cleanGrade}</span>`;
                   } else if (isTaskCompleted) {
-                    gradeHtml = `<span style="display:inline-flex;color:var(--primary-tactical, #38bdf8);" title="Exam Ready & Unlocked (${earnedTasks}/${maxTasks} Tasks Done). Waiting for student attempt.">${getSvgIcon('lock', 12)}</span>`;
+                    gradeHtml = `<span class="status-icon-box status-icon-box--lock" title="Exam Ready & Unlocked (${earnedTasks}/${maxTasks} Tasks Done). Waiting for student attempt."><span class="status-icon-circle">${getSvgIcon('lock', 10)}</span></span>`;
                   }
 
                   const examTestIds = new Set(examAsms.map(e => e.id));
@@ -7265,7 +7265,7 @@ if (typeof window !== 'undefined') {
                   if (isForgiven) {
                     passHtml = `<span class="status-badge-forgive" style="color:var(--grade-e); font-weight:var(--fw-strong); font-size:12px;" title="Forgiven Waiver Granted (Grade F - Passed)">F</span>`;
                   } else if (hasExamAttempt && isPassed) {
-                    passHtml = `<span style="color:var(--grade-a); display:inline-flex; align-items:center;" title="Passed (${scoreVal}%)">${getSvgIcon('check-circle', 14)}</span>`;
+                    passHtml = `<span class="pass-icon-box" title="Passed (${scoreVal}%)"><span class="pass-icon-circle"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span></span>`;
                   } else if (hasExamAttempt && !isPassed) {
                     passHtml = `<span style="color:var(--grade-e); font-weight:var(--fw-strong); font-size:12px;" title="Failed (${scoreVal}%)">—</span>`;
                   }

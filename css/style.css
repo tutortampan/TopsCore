@@ -2662,6 +2662,65 @@ body.tutor-desk-page .component-selector-modal-box {
   border-radius: 10px !important;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.24) !important;
 }
+/* §5.7 Global Light-Mode Grade Rounded Square & Nested-Circle Icon Badges */
+.grade-circle,
+.leaderboard-grade-chip {
+  border-radius: 10px !important;
+}
+.grid-grade-box {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 30px !important;
+  height: 30px !important;
+  min-width: 30px !important;
+  border-radius: 10px !important;
+  color: #ffffff !important;
+  font-size: 12px !important;
+  font-weight: var(--fw-strong, 700) !important;
+  line-height: 1 !important;
+  text-shadow: none !important;
+  box-shadow: none !important;
+}
+.pass-icon-box,
+.status-icon-box {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 30px !important;
+  height: 30px !important;
+  min-width: 30px !important;
+  border-radius: 10px !important;
+  background: var(--grade-a) !important;
+  box-shadow: none !important;
+}
+.status-icon-box--lock {
+  background: var(--primary-tactical, #0369a1) !important;
+}
+.pass-icon-circle,
+.status-icon-circle {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 20px !important;
+  height: 20px !important;
+  border-radius: 50% !important;
+  background: #ffffff !important;
+  color: var(--grade-a) !important;
+}
+.status-icon-box--lock .status-icon-circle {
+  color: var(--primary-tactical, #0369a1) !important;
+}
+.next-test-status-icon,
+.completed-retry-btn,
+.icon-btn-circle,
+.btn-lock-icon,
+.btn-play-icon {
+  border-radius: 50% !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
 body.dashboard-page .modal-footer button,
 body.dashboard-page .classes-selector-modal-footer button,
 body.dashboard-page .component-selector-modal-footer button,
@@ -2671,7 +2730,7 @@ body.test-page .component-selector-modal-footer button,
 body.conv-room-layout .conv-modal-footer button,
 body.tutor-desk-page .tutor-modal-footer button,
 body.tutor-desk-page .component-selector-modal-footer button {
-  border-radius: 999px !important;
+  border-radius: 10px !important;
   box-shadow: none !important;
   text-shadow: none !important;
 }

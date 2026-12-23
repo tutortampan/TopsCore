@@ -450,7 +450,7 @@
   align-items: stretch;
   gap: 10px !important;
   padding: 10px !important;
-  background: linear-gradient(135deg, rgba(56, 189, 248, 0.08) 0%, rgba(99, 102, 241, 0.04) 100%);
+  background: var(--clr-surface-2);
   border: 1px solid rgba(56, 189, 248, 0.22);
   border-radius: 10px !important;
   box-sizing: border-box !important;
@@ -3235,7 +3235,7 @@ body.dashboard-page .class-deck-box.active .class-deck-progress {
   text-align: left !important;
   border-bottom: 1.5px solid var(--clr-border-subtle) !important;
   border-left: 4px solid var(--tier-color, var(--grade-a)) !important;
-  background: linear-gradient(90deg, rgba(var(--tier-rgb, var(--grade-a-rgb)), 0.22) 0%, rgba(var(--tier-rgb, var(--grade-a-rgb)), 0.08) 55%, var(--clr-surface-3) 100%) !important;
+  background: var(--clr-surface-3) !important;
   width: 100% !important;
 }
 
@@ -3519,7 +3519,7 @@ body.dashboard-page .class-deck-box.active .class-deck-progress {
   font-size: 14px !important;
   font-weight: var(--fw-strong) !important;
   letter-spacing: 0.04em !important;
-  border-radius: 999px !important;
+  border-radius: 10px !important;
   background: var(--primary-tactical, #38bdf8) !important;
   border: none !important;
   color: #090d16 !important;
@@ -3578,7 +3578,7 @@ body.dashboard-page .class-deck-box.active .class-deck-progress {
   text-align: left !important;
   border-bottom: 1.5px solid var(--clr-border-subtle) !important;
   border-left: 4px solid var(--clr-accent, #38bdf8) !important;
-  background: linear-gradient(90deg, rgba(var(--grade-a-rgb), 0.22) 0%, rgba(var(--grade-a-rgb), 0.08) 55%, var(--clr-surface-3) 100%) !important;
+  background: var(--clr-surface-3) !important;
   width: 100% !important;
 }
 
@@ -8435,6 +8435,10 @@ html[data-theme="light"] body.dashboard-page #up-next-section .next-test-card .n
 /* Play CTA Button: Opposite Contrast to CTA Panel (Light Mode -> #eeeeee, Dark Mode -> Navy/Black) */
 body.dashboard-page #up-next-section .next-test-name-capsule,
 body.dashboard-page #up-next-section .next-test-rem-box,
+body.dashboard-page #up-next-section .next-test-play-capsule .next-test-go-btn.is-single-capsule-play svg {
+  display: block !important;
+  transform: translateX(1px);
+}
 body.dashboard-page #up-next-section .next-test-play-capsule {
   height: 50px !important;
   min-height: 50px !important;
@@ -8453,6 +8457,10 @@ body.dashboard-page #up-next-section .next-test-card.is-full-panel-btn:active {
 body.dashboard-page #up-next-section .next-test-card.is-full-panel-btn .next-test-play-capsule button {
   pointer-events: none !important;
 }
+body.dashboard-page #up-next-section .next-test-play-capsule .next-test-go-btn.is-single-capsule-play svg {
+  display: block !important;
+  transform: translateX(1px);
+}
 body.dashboard-page #up-next-section .next-test-play-capsule {
   padding: 0 10px !important;
   display: flex !important;
@@ -8460,7 +8468,11 @@ body.dashboard-page #up-next-section .next-test-play-capsule {
   justify-content: center !important;
   border-left: 1px solid rgba(255, 255, 255, 0.14) !important;
 }
-html:not([data-theme="light"]) body.dashboard-page #up-next-section .next-test-play-capsule {
+html:not([data-theme="light"]) body.dashboard-page #up-next-section .next-test-play-capsule .next-test-go-btn.is-single-capsule-play svg {
+  display: block !important;
+  transform: translateX(1px);
+}
+body.dashboard-page #up-next-section .next-test-play-capsule {
   border-left: 1px solid rgba(20, 20, 20, 0.14) !important;
 }
 html[data-theme="light"] body.dashboard-page #up-next-section .next-test-play-capsule .next-test-go-btn.is-single-capsule-play,
@@ -9026,23 +9038,23 @@ body.dashboard-page #student-cert-score-body {
 html[data-theme="light"][data-institution="CEC"],
 html[data-theme="light"][data-institution="CEC"] body.dashboard-page,
 html[data-theme="light"][data-institution="CEC"] body.dashboard-page main.dashboard-content {
-  background: #ebecee !important;
-  background-color: #ebecee !important;
+  background: #d5d5d5 !important;
+  background-color: #d5d5d5 !important;
 }
 html[data-theme="light"][data-institution="TOP"],
 html[data-theme="light"][data-institution="TOP"] body.dashboard-page,
 html[data-theme="light"][data-institution="TOP"] body.dashboard-page main.dashboard-content {
-  background: #e6e9f0 !important;
-  background-color: #e6e9f0 !important;
+  background: #d3d6de !important;
+  background-color: #d3d6de !important;
 }
 html[data-theme="light"] body.dashboard-page .person-bento-card,
 html[data-theme="light"] body.dashboard-page #batch-leaderboard-container,
 html[data-theme="light"] body.dashboard-page #student-attendance-matrix-card,
 html[data-theme="light"] body.dashboard-page .dashboard-standings-card {
-  background: #eeeeee !important;
+  background: #ffffff !important;
   color: #141414 !important;
   border: none !important;
-  box-shadow: 0 2px 10px rgba(20, 20, 20, 0.06) !important;
+  box-shadow: 0 2px 10px rgba(20, 20, 20, 0.08) !important;
 }
 /* Dark Institution 2-Line 60px Student Card Header (Matches Tutor Card Across All Themes — High Specificity) */
 html body.dashboard-page #welcome-banner-section.person-bento-card .person-bento-head,
@@ -9082,12 +9094,12 @@ html[data-institution="TOP"] body.dashboard-page #welcome-banner-section .person
   width: auto !important;
 }
 html[data-theme="light"][data-institution="CEC"] body.dashboard-page .person-bento-cell {
-  background: #f5f5f7 !important;
-  border: none !important;
+  background: #e4e4e4 !important;
+  border: 1px solid rgba(20, 20, 20, 0.08) !important;
 }
 html[data-theme="light"][data-institution="TOP"] body.dashboard-page .person-bento-cell {
-  background: #f4f5f8 !important;
-  border: none !important;
+  background: #e1e5ee !important;
+  border: 1px solid rgba(19, 28, 49, 0.08) !important;
 }
 html[data-theme="light"] body.dashboard-page .person-bento-val {
   color: #141414 !important;

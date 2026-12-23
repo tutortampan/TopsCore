@@ -768,7 +768,7 @@
 }
 
 .curriculum-sub-tab-item.active {
-  background: linear-gradient(135deg, rgba(99, 102, 241, 0.25) 0%, rgba(139, 92, 246, 0.2) 100%);
+  background: var(--clr-surface-2);
   border-color: rgba(99, 102, 241, 0.45);
   color: #cccccc;
   box-shadow: 0 4px 14px rgba(99, 102, 241, 0.25);

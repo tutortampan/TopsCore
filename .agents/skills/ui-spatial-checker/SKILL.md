@@ -60,7 +60,7 @@ Whenever `/check-ui` is invoked on a live screen, component, or screenshot, insp
 - **Master Edit Mode**: Centered 20px input/select height.
 
 ### 5. Color Tokens & Semantic SSOT ("Rubah Satu Maka Rubah Semua")
-- **Single Hybrid Light Theme (4-Layer Contrast Architecture)**: Dark Canvas/Header/Dock/CTA (**TOP** `#131C31` Navy, **CEC** `#141414` Charcoal, locked banner **`#000000`** `40px`), Light Surface Cards (`#FFFFFF` / `#F4F5F8` TOP, `#FFFFFF` / `#F5F5F7` CEC), Soft Inset (`#E6E9F0` TOP, `#EBECEE` CEC), **Zero Tint & Solid Colors SSOT** (no `color-mix()` super-header tints, no decorative `opacity < 1` fading on grades/text/active elements, no heavy `rgba(0,0,0,>=0.5)` shadows).
+- **Single Hybrid Light Theme (3-Tier Light Surface + Dark Card Header)**: Dark Header/Dock/CTA (**TOP** `#131C31` Navy, **CEC** `#141414` Charcoal, locked banner **`#000000`** `40px`), Light Canvas (`#D3D6DE` TOP, `#D5D5D5` CEC), Pure White Cards (`#FFFFFF`), Soft Inset (`#E1E5EE` TOP, `#E4E4E4` CEC), **Zero Tint & Solid Colors SSOT** (no `color-mix()` super-header tints, no decorative `opacity < 1` fading on grades/text/active elements, no heavy `rgba(0,0,0,>=0.5)` shadows).
 - **Dynamic 5-Color Pass-Anchored Fruit Grade Vault** (`AGENTS.md` §2.10, `resolveDynamicTier(score, passMin, maxScore)`):
   - **TOP Fruit Palette**: `★/A` `#2E6F24` (Kiwi), `B` `#4D7C0F` (Pear), `C` `#B58900` (Durian), `D` `#C2410C` (Papaya), `E` `#B91C2E` (Pomegranate) *(Result ★ Gimmick: `#A855F7`)*.
   - **CEC Fruit Palette**: `★/A` `#0369A1` (Blue Java), `B` `#0E7490` (Juniper Berry), `C` `#B58900` (Durian), `D` `#C2410C` (Papaya), `E` `#B91C2E` (Pomegranate) *(Result ★ Gimmick: `#A855F7`)*.

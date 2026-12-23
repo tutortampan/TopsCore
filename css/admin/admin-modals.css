@@ -1401,7 +1401,7 @@ table td .grade-circle.grade-circle-s,
    ========================================================================= */
 .btn-override-prereq-matrix,
 .btn-prereq-override-toolbar {
-  background: linear-gradient(135deg, rgba(var(--grade-c-rgb), 0.18), rgba(var(--grade-c-rgb), 0.28)) !important;
+  background: #fbf3d5 !important;
   color: var(--grade-c) !important;
   font-weight: var(--fw-strong) !important;
   font-size: 12px !important;

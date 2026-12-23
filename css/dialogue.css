@@ -2697,11 +2697,11 @@ html[data-theme="light"] .conv-room-layout .conv-vocab-chip {
   color: #141414 !important;
 }
 
-/* Soft Tonal Bottom Controls: Full Pill Matte Buttons (Zero Glow / Zero Gradient) */
+/* Soft Tonal Bottom Controls: 10px Rounded Matte Buttons (Zero Glow / Zero Gradient) */
 .conv-room-layout .conv-btn,
 .conv-room-layout .conv-speaker-btn,
 .conv-room-layout .conv-flow-cta {
-  border-radius: 999px !important;
+  border-radius: 10px !important;
   border: none !important;
   box-shadow: none !important;
   text-shadow: none !important;

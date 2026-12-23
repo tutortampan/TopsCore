@@ -2465,14 +2465,14 @@ html[data-theme="light"] body.result-page.tier-glow-active #result-grade-badge {
   color: var(--tier-color, #141414) !important;
   -webkit-text-fill-color: var(--tier-color, #141414) !important;
 }
-/* Pill CTAs (Full Matte, Zero Glow) */
+/* 10px Rounded CTAs (Full Matte, Zero Glow) */
 body.result-page #back-dashboard-btn,
 body.result-page #smart-next-action-container .btn,
 body.result-page #smart-next-action-container button,
 body.result-page .btn-primary,
 body.result-page .btn-dashboard-primary,
 body.result-page .answers-modal-done-btn {
-  border-radius: 999px !important;
+  border-radius: 10px !important;
   border: none !important;
   box-shadow: none !important;
   text-shadow: none !important;

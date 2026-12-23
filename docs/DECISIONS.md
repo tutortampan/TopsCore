@@ -2966,3 +2966,26 @@ During a Basic English remedial session, a `Selection` exam (`1BSC-B` / `BASIC_E
   1. **Universal Borderless Cards (`border: none`)**: All `.person-bento-card` instances (Gate, Desk, Lobby, Result), Student Gate `.cascade-inner`, Tutor Gate/Desk containers, and Result cards use borderless surfaces (`border: none`) with subtle matte elevation shadows (`10px` radius, `10px` gap/perimeter).
   2. **Gate & Desk Structural Parity**: Student Gate collapsed Program & Batch pills lock to `40px` height; `"Forgot your PIN? Contact your teacher."` is permanently removed; Tutor Gate removes outer `.tutor-gate-card` double-containment so `#tutor-login-select` (`40px` above card), `#tutor-login-preview`, and `.tutor-gate-pin-box` stack cleanly in one layer.
   3. **Lobby 50px Bottom Bars & Bottom Table Switcher (`lobby.html`)**: `#top-institution-banner` is removed on Lobby & Result; Lobby table column headers are hidden (`display: none`); the table tab switcher (`RANK | TESTS | ATTEND | FINES | FINAL`) docks at the bottom of `#bottom-dock-section`; `#dashboard-classes-section` and `#up-next-section` lock to `50px` height with inverted theme contrast on the CTA bar.
+
+---
+
+## DECISION-104: Official CEC & TOP Brand Logo SSOT (Vector Marks, Token Binding & PWA Source of Truth)
+
+- **Status**: Accepted & Implemented
+- **Date**: 2026-12-23
+- **Scope**: `icons/cec-logo.svg`, `icons/cec-logo.png`, `icons/top-logo.svg`, `scripts/generate_4_pwa_icons.mjs`, `cec-gate.html`, `cec-desk.html`, `top-gate.html`, `top-desk.html`, `desk.html`, `lobby.html`, `result.html`, `js/tutor.js`, `css/style.css`, `sw.js`, `AGENTS.md` (`§1.5.2`), `.agents/rules/ui-invariants.md` (`§5.2.1`)
+- **Context**: Previously, institution logos relied on legacy raster PNG/JPG assets (`icons/top-logo-white.png`, `icons/top-logo-lower-lg.png`, `icons/top-logo-model3.png`, etc.) and inconsistent header token inheritance in Light Mode. This risked agents picking the wrong file, introducing rough curves/seams, or applying dimmed colors when asked to display or regenerate logos.
+- **Decision**:
+  1. **Canonical CEC Logo (`icons/cec-logo.svg`)**:
+     - Upright, tightly-aligned 3-block `C–E–C` mark (`viewBox="0 0 292 152"`, `0px` margin, 3 rectangles `96×152` with `2px` gaps, black `#0A0A0A` glyphs, no `I AM` prefix and no tagline).
+     - Bound dynamically to system grade tokens **`--grade-e` (`#ef4444`)**, **`--grade-c` (`#facc15`)**, and **`--grade-a` (`#38bdf8`)**.
+     - Inline `<svg class="cec-logo-svg">` inside dark `#141414` headers (`cec-gate.html`, `cec-desk.html`) overrides `--grade-e/c/a` in Light Mode via `css/style.css` so header and bento card colors match exactly (`opacity: 1; filter: none`).
+     - Transparent raster export: `icons/cec-logo.png` (`876×456`).
+  2. **Canonical TOP Logo (`icons/top-logo.svg`)**:
+     - Pure solid white (`#FFFFFF`) analytic C¹-tangent vector retrace of the lowercase **`top`** ribbon mark (`viewBox="0 0 1200 702"`, zero `<mask>`, zero stubs).
+     - The `p` bowl inner vertical closing segment overlaps inside the solid stem (`x=860, 388.19 -> 554.73`, inside `x=749..871`) to eliminate anti-aliasing hairline seams at all render sizes.
+     - Referenced system-wide via `icons/top-logo.svg` with `opacity: 1; filter: none`.
+  3. **PWA Icon Generation SSOT**:
+     - `scripts/generate_4_pwa_icons.mjs` reads `icons/cec-logo.svg` and `icons/top-logo.svg` directly as base64 SVG data URIs to generate all 4 PWA icon sets (`cec-student`, `cec-tutor`, `top-student`, `top-tutor` — 20 PNGs total).
+  4. **Legacy Asset Prohibition**:
+     - `icons/top-logo-white.png`, `icons/top-logo.jpg`, `icons/top-logo-model3.png`, `icons/top-logo-lower-sm.png`, and `icons/top-logo-lower-lg.png` MUST NOT be used in active UI, Service Worker precache, or icon generators.

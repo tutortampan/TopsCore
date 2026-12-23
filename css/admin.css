@@ -5894,6 +5894,88 @@ table.measuring-autofit td .student-cell-view span {
   text-overflow: clip !important;
 }
 
+/* §5.7 Dead-Center Universal Circle Standard: Grades & Icons (30x30 / 50% / --fw-strong) */
+body.admin-body table tbody td .grid-grade-val.grid-grade-box,
+body.admin-body[data-theme="light"] table tbody td .grid-grade-val.grid-grade-box,
+body.admin-body table tbody td .grade-circle {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 30px !important;
+  height: 30px !important;
+  min-width: 30px !important;
+  border-radius: 50% !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  font-size: 12px !important;
+  font-weight: var(--fw-strong) !important;
+  line-height: 1 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  text-align: center !important;
+  text-shadow: none !important;
+  box-shadow: none !important;
+}
+body.admin-body table tbody td .grid-grade-val.grid-grade-box[data-grade="★"],
+body.admin-body table tbody td .grid-grade-val.grid-grade-box[data-grade="S"],
+body.admin-body table tbody td .grid-grade-val.grid-grade-box[data-grade="A"] {
+  background: var(--grade-a) !important;
+}
+body.admin-body table tbody td .grid-grade-val.grid-grade-box[data-grade="B"] {
+  background: var(--grade-b) !important;
+}
+body.admin-body table tbody td .grid-grade-val.grid-grade-box[data-grade="C"],
+body.admin-body table tbody td .grid-grade-val.grid-grade-box[data-grade="R"] {
+  background: var(--grade-c) !important;
+}
+body.admin-body table tbody td .grid-grade-val.grid-grade-box[data-grade="D"] {
+  background: var(--grade-d) !important;
+}
+body.admin-body table tbody td .grid-grade-val.grid-grade-box[data-grade="E"],
+body.admin-body table tbody td .grid-grade-val.grid-grade-box[data-grade="F"] {
+  background: var(--grade-e) !important;
+}
+body.admin-body table tbody td .pass-icon-box,
+body.admin-body table tbody td .status-icon-box {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 30px !important;
+  height: 30px !important;
+  min-width: 30px !important;
+  border-radius: 50% !important;
+  background: var(--grade-a) !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  box-shadow: none !important;
+}
+body.admin-body table tbody td .status-icon-box--lock {
+  background: var(--primary-tactical, #0369a1) !important;
+}
+body.admin-body table tbody td .pass-icon-circle,
+body.admin-body table tbody td .status-icon-circle {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 20px !important;
+  height: 20px !important;
+  border-radius: 50% !important;
+  background: #ffffff !important;
+  color: var(--grade-a) !important;
+  padding: 0 !important;
+  margin: 0 !important;
+}
+body.admin-body table tbody td .pass-icon-circle svg {
+  display: block !important;
+  stroke: var(--grade-a) !important;
+  color: var(--grade-a) !important;
+}
+body.admin-body table tbody td .status-icon-box--lock .status-icon-circle,
+body.admin-body table tbody td .status-icon-box--lock .status-icon-circle svg {
+  color: var(--primary-tactical, #0369a1) !important;
+  stroke: var(--primary-tactical, #0369a1) !important;
+}
+
 /* --- [MODULE: admin-views.css] --- */
 /* ============================================================
    TopsCore — ADMIN-VIEWS.CSS
@@ -6665,7 +6747,7 @@ table.measuring-autofit td .student-cell-view span {
 }
 
 .curriculum-sub-tab-item.active {
-  background: linear-gradient(135deg, rgba(99, 102, 241, 0.25) 0%, rgba(139, 92, 246, 0.2) 100%);
+  background: var(--clr-surface-2);
   border-color: rgba(99, 102, 241, 0.45);
   color: #cccccc;
   box-shadow: 0 4px 14px rgba(99, 102, 241, 0.25);
@@ -9607,7 +9689,7 @@ table td .grade-circle.grade-circle-s,
    ========================================================================= */
 .btn-override-prereq-matrix,
 .btn-prereq-override-toolbar {
-  background: linear-gradient(135deg, rgba(var(--grade-c-rgb), 0.18), rgba(var(--grade-c-rgb), 0.28)) !important;
+  background: #fbf3d5 !important;
   color: var(--grade-c) !important;
   font-weight: var(--fw-strong) !important;
   font-size: 12px !important;
@@ -11484,7 +11566,7 @@ body.admin-body[data-theme="light"] .modal-box .modal-body [style*="#38bdf8" i]:
   color: var(--cyan-adaptive, #0369a1) !important;
 }
 
-/* Extra Bold (800) for all Grade Letters & Predicates (A, B, C, D, E, F, R, ★) */
+/* Uniform Middle Weight (--fw-strong) for all Grade Letters & Badges (A, B, C, D, E, F, R, ★) */
 body.admin-body table tbody td .grid-grade-val,
 body.admin-body table tbody td .grid-grade-star,
 body.admin-body[data-theme="light"] .grade-badge,
@@ -11492,7 +11574,7 @@ body.admin-body[data-theme="light"] .badge-grade,
 body.admin-body[data-theme="light"] .predicate-badge,
 body.admin-body[data-theme="light"] .cert-predicate,
 body.admin-body[data-theme="light"] [data-grade]:not([data-grade="NEW"]) {
-  font-weight: var(--fw-title) !important;
+  font-weight: var(--fw-strong) !important;
 }
 
 /* Light Mode: All A-E Colored Text (Scores, Points, Rates, Statuses) = Bold (700) */

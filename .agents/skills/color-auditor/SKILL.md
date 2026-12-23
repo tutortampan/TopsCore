@@ -19,9 +19,9 @@ npm.cmd run test:color-ssot
 ```
 
 ## Governed Color Rules
-1. **Single Hybrid Light Theme & 4-Layer Contrast Architecture** (`AGENTS.md` §2.10, `.agents/rules/ui-invariants.md` §3.5 — **Dark Mode & Sun/Moon toggles removed**):
-   - **Dark Canvas / Header / Dock / CTA**: **CEC** `#141414` • **TOP** `#131C31` (Navy) • Permanent bottom banner `#000000` (`#EEEEEE` text).
-   - **Light Surface / Cards / Inset**: **CEC** `#FFFFFF` / `#F5F5F7` → `#EBECEE` • **TOP** `#FFFFFF` / `#F4F5F8` → `#E6E9F0` (`#141414` text).
+1. **Single Hybrid Light Theme & 3-Tier Light Surface + Dark Card Header** (`AGENTS.md` §2.10, `.agents/rules/ui-invariants.md` §3.5 — **Dark Mode & Sun/Moon toggles removed**):
+   - **Dark Header / Dock / CTA**: **CEC** `#141414` • **TOP** `#131C31` (Navy) • Permanent bottom banner `#000000` (`40px`, `#EEEEEE` text).
+   - **Light Surfaces (Canvas → Card → Inset)**: **CEC** `#D5D5D5` → `#FFFFFF` → `#E4E4E4` • **TOP** `#D3D6DE` → `#FFFFFF` → `#E1E5EE` (`#141414` text).
    - **Brand Micro-Accents & Halos**: **TOP Dusty Rose** (`#9F465C` light / `#E08FA3` dark bg / `#F7E8EC` halo) • **CEC Durian** (`#B58900` light / `#FACC15` dark bg / `#FBF3D5` halo).
 2. **Dynamic 5-Color Pass-Anchored Fruit Grade Vault** (`resolveDynamicTier(score, passMin, maxScore)` in `js/grading.js`):
    - **TOP Fruit Palette**: `★/A` `#2E6F24` (Kiwi), `B` `#4D7C0F` (Pear), `C` `#B58900` (Durian), `D` `#C2410C` (Papaya), `E` `#B91C2E` (Pomegranate) *(Result ★ Gimmick: `#A855F7`)*.

@@ -1470,7 +1470,7 @@ html[data-institution="TOP"] .tutor-card-banner.gender-female {
 .btn-launch-arena.mode-exam {
   background: var(--grade-d, #ff8c00) !important;
   box-shadow: none !important;
-  border-radius: 999px !important;
+  border-radius: 10px !important;
 }
 
 .btn-launch-arena.mode-exam:hover {
@@ -6900,13 +6900,84 @@ body[data-institution="TOP"].theme-light .fines-top-panel .fines-kpi-pill.kpi-pa
   color: #22c55e !important;
 }
 
-/* §5.7 Soft Modern Mobile UI — Tutor Desk CTA Pill & Borderless Bento Polish */
+/* §5.7 Soft Modern Mobile UI — Tutor Desk CTA 10px Rounded & Borderless Bento Polish */
+#btn-start-class-master,
+.btn-launch-arena,
 #btn-enter-classroom,
 .tutor-gate-submit,
 .btn-modal-confirm-pay,
 .btn-modal-cancel {
-  border-radius: 999px !important;
+  border-radius: 10px !important;
   box-shadow: none !important;
   text-shadow: none !important;
+}
+
+/* ============================================================
+   §5.7 CRISP 3-TIER LIGHT MODE PANEL SEPARATION (DESK & GATE)
+   Layer 0 Canvas (#d3d6de TOP / #d5d5d5 CEC)
+   Layer 1 Cards  (#ffffff)
+   Layer 2 Insets (#e9ecf2 TOP / #ececec CEC)
+   ============================================================ */
+html[data-institution="TOP"][data-theme="light"],
+html[data-institution="TOP"][data-theme="light"] body,
+body[data-institution="TOP"].theme-light,
+html[data-institution="TOP"][data-theme="light"] #tutor-app-container,
+html[data-institution="TOP"][data-theme="light"] .tutor-gate-body,
+html[data-institution="TOP"][data-theme="light"] .tutor-desk-body,
+body[data-institution="TOP"].theme-light #tutor-app-container,
+body[data-institution="TOP"].theme-light .tutor-gate-body,
+body[data-institution="TOP"].theme-light .tutor-desk-body {
+  background: #d3d6de !important;
+  background-color: #d3d6de !important;
+}
+html[data-institution="CEC"][data-theme="light"],
+html[data-institution="CEC"][data-theme="light"] body,
+body[data-institution="CEC"].theme-light,
+html[data-institution="CEC"][data-theme="light"] #tutor-app-container,
+html[data-institution="CEC"][data-theme="light"] .tutor-gate-body,
+html[data-institution="CEC"][data-theme="light"] .tutor-desk-body,
+body[data-institution="CEC"].theme-light #tutor-app-container,
+body[data-institution="CEC"].theme-light .tutor-gate-body,
+body[data-institution="CEC"].theme-light .tutor-desk-body {
+  background: #d5d5d5 !important;
+  background-color: #d5d5d5 !important;
+}
+html[data-theme="light"] .person-bento-card,
+body.theme-light .person-bento-card,
+html[data-theme="light"] .tutor-gate-pin-box,
+body.theme-light .tutor-gate-pin-box,
+html[data-theme="light"] #class-schedule-matrix,
+body.theme-light #class-schedule-matrix {
+  background: #ffffff !important;
+  border: none !important;
+  box-shadow: 0 2px 10px rgba(20, 20, 20, 0.08) !important;
+}
+html[data-institution="TOP"][data-theme="light"] .person-bento-card .person-bento-cell,
+body[data-institution="TOP"].theme-light .person-bento-card .person-bento-cell,
+html[data-institution="TOP"][data-theme="light"] #class-schedule-matrix .class-panel-grid,
+body[data-institution="TOP"].theme-light #class-schedule-matrix .class-panel-grid,
+html[data-institution="TOP"][data-theme="light"] .tutor-pin-keypad .tutor-pin-key-btn,
+body[data-institution="TOP"].theme-light .tutor-pin-keypad .tutor-pin-key-btn {
+  background: #e1e5ee !important;
+  border: 1px solid rgba(19, 28, 49, 0.08) !important;
+}
+html[data-institution="CEC"][data-theme="light"] .person-bento-card .person-bento-cell,
+body[data-institution="CEC"].theme-light .person-bento-card .person-bento-cell,
+html[data-institution="CEC"][data-theme="light"] #class-schedule-matrix .class-panel-grid,
+body[data-institution="CEC"].theme-light #class-schedule-matrix .class-panel-grid,
+html[data-institution="CEC"][data-theme="light"] .tutor-pin-keypad .tutor-pin-key-btn,
+body[data-institution="CEC"].theme-light .tutor-pin-keypad .tutor-pin-key-btn {
+  background: #e4e4e4 !important;
+  border: 1px solid rgba(20, 20, 20, 0.08) !important;
+}
+html[data-institution="TOP"][data-theme="light"] .tutor-pin-row .tutor-pin-digit,
+body[data-institution="TOP"].theme-light .tutor-pin-row .tutor-pin-digit {
+  background: #f4f6fa !important;
+  border: 1.5px solid rgba(19, 28, 49, 0.22) !important;
+}
+html[data-institution="CEC"][data-theme="light"] .tutor-pin-row .tutor-pin-digit,
+body[data-institution="CEC"].theme-light .tutor-pin-row .tutor-pin-digit {
+  background: #f5f5f5 !important;
+  border: 1.5px solid rgba(20, 20, 20, 0.22) !important;
 }
 

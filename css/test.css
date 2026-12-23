@@ -691,7 +691,7 @@
       justify-content: flex-start !important;
       gap: 10px !important;
       padding: 10px !important;
-      background: linear-gradient(180deg, rgba(20, 32, 58, 0.75) 0%, rgba(13, 20, 36, 0.9) 100%) !important;
+      background: #131c31 !important;
       border: 1px solid rgba(255, 255, 255, 0.12) !important;
       border-radius: 14px !important;
       -webkit-overflow-scrolling: touch !important;
@@ -712,7 +712,7 @@
       justify-content: space-between !important;
       gap: clamp(4px, 0.8vh, 8px) !important;
       padding: 10px 8px !important;
-      background: linear-gradient(180deg, rgba(20, 32, 58, 0.75) 0%, rgba(13, 20, 36, 0.9) 100%) !important;
+      background: #131c31 !important;
       border: 1px solid rgba(255, 255, 255, 0.12) !important;
       border-radius: 14px !important;
       -webkit-overflow-scrolling: touch !important;
@@ -1026,7 +1026,7 @@ body.test-page .test-top-header {
   align-items: center !important;
   justify-content: center !important;
   padding: 0 !important;
-  background: linear-gradient(135deg, rgba(30, 58, 102, 0.65) 0%, rgba(15, 23, 42, 0.9) 100%) !important;
+  background: #131c31 !important;
   border: 1px solid rgba(56, 189, 248, 0.35) !important;
   border-radius: 12px !important;
   box-sizing: border-box !important;
@@ -1064,7 +1064,7 @@ body.test-page .test-top-header {
   gap: 3px !important;
   width: 100% !important;
   padding: 6px 10px !important;
-  background: linear-gradient(135deg, rgba(30, 58, 102, 0.65) 0%, rgba(15, 23, 42, 0.9) 100%) !important;
+  background: #131c31 !important;
   border: 1px solid rgba(56, 189, 248, 0.3) !important;
   border-radius: 12px !important;
   box-sizing: border-box !important;
@@ -1130,7 +1130,7 @@ body.test-page .test-top-header {
 .test-page .test-timer {
   flex: 1 1 0 !important;
   min-width: 0 !important;
-  background: linear-gradient(135deg, rgba(var(--grade-a-rgb), 0.25), rgba(var(--grade-a-rgb), 0.42));
+  background: #edf7ed;
   border: 1px solid rgba(var(--grade-a-rgb), 0.5);
   border-radius: 12px;
   padding: 6px 10px;
@@ -1155,7 +1155,7 @@ body.test-page .test-top-header {
 }
 
 .test-page .test-timer.timer-green {
-  background: linear-gradient(135deg, rgba(var(--grade-a-rgb), 0.3), rgba(var(--grade-a-rgb), 0.5)) !important;
+  background: var(--grade-a) !important;
   border-color: rgba(var(--grade-a-rgb), 0.6) !important;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35) !important;
 }
@@ -1166,7 +1166,7 @@ body.test-page .test-top-header {
 
 .test-page .test-timer.timer-yellow,
 .test-page .test-timer.warning {
-  background: linear-gradient(135deg, rgba(var(--grade-c-rgb), 0.3), rgba(var(--grade-c-rgb), 0.5)) !important;
+  background: var(--grade-c) !important;
   border-color: rgba(var(--grade-c-rgb), 0.6) !important;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35) !important;
 }
@@ -1178,7 +1178,7 @@ body.test-page .test-top-header {
 
 .test-page .test-timer.timer-red,
 .test-page .test-timer.critical {
-  background: linear-gradient(135deg, rgba(var(--grade-e-rgb), 0.4), rgba(var(--grade-e-rgb), 0.65)) !important;
+  background: var(--grade-e) !important;
   border-color: rgba(var(--grade-e-rgb), 0.75) !important;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35) !important;
   animation: timerPulse 1.2s infinite alternate !important;
@@ -1299,7 +1299,7 @@ body.test-page #fixed-bottom-area {
   height: 40px !important;
   min-height: 40px !important;
   max-height: 40px !important;
-  background: linear-gradient(135deg, rgba(30, 41, 59, 0.85), rgba(15, 23, 42, 0.95));
+  background: #131c31;
   border: 1px solid rgba(255, 255, 255, 0.12);
   border-radius: 10px;
   color: #cccccc;
@@ -1337,7 +1337,7 @@ body.test-page #fixed-bottom-area {
 
 .question-counter.is-complete {
   border-color: rgba(var(--grade-a-rgb), 0.55) !important;
-  background: linear-gradient(135deg, rgba(var(--grade-a-rgb), 0.16), var(--clr-surface-2)) !important;
+  background: var(--clr-surface-2) !important;
   color: var(--grade-a, #00c000) !important;
 }
 
@@ -2577,7 +2577,7 @@ div:has(> a[href*="netlify.com"]) {
 }
 
 .desc-card-camera {
-  background: linear-gradient(180deg, rgba(15, 23, 42, 0.85) 0%, rgba(10, 16, 30, 0.98) 100%) !important;
+  background: #131c31 !important;
   border: 1.5px solid rgba(56, 189, 248, 0.3) !important;
 }
 
@@ -2586,7 +2586,7 @@ div:has(> a[href*="netlify.com"]) {
 }
 
 .desc-card-answer {
-  background: linear-gradient(180deg, rgba(15, 23, 42, 0.85) 0%, rgba(10, 16, 30, 0.98) 100%) !important;
+  background: #131c31 !important;
   border: 1.5px solid rgba(255, 255, 255, 0.12) !important;
 }
 
@@ -2596,7 +2596,7 @@ div:has(> a[href*="netlify.com"]) {
 }
 
 .desc-card-mic {
-  background: linear-gradient(180deg, rgba(15, 23, 42, 0.85) 0%, rgba(10, 16, 30, 0.98) 100%) !important;
+  background: #131c31 !important;
   border: 1.5px solid rgba(var(--grade-a-rgb), 0.25) !important;
 }
 
@@ -3018,7 +3018,7 @@ body.test-page .modal-box {
 body.test-page .test-panel-sync,
 body.test-page .test-timer,
 body.test-page .question-counter {
-  border-radius: 999px !important;
+  border-radius: 10px !important;
   border: none !important;
 }
 html[data-theme="light"] body.test-page .test-panel-student,
@@ -3050,7 +3050,7 @@ html[data-institution="CEC"][data-theme="light"] body.test-page .story-passage {
 
 body.test-page .written-answer-input,
 body.test-page input[type="text"].answer-input {
-  border-radius: 999px !important;
+  border-radius: 10px !important;
   border: none !important;
   box-shadow: none !important;
 }
@@ -3090,12 +3090,17 @@ html[data-institution="CEC"][data-theme="light"] body.test-page .option-btn.acti
   color: #eeeeee !important;
 }
 
-/* Pill CTAs & Circular Icon Controls (Bottom Flag, Next Arrow, Voice Mic) */
+/* 10px Rounded CTAs & Circular Icon Controls (Bottom Flag, Next Arrow, Voice Mic) */
 body.test-page .btn-primary,
 body.test-page .btn-submit-answer,
-body.test-page .test-submit-btn,
+body.test-page .test-submit-btn {
+  border-radius: 10px !important;
+  border: none !important;
+  box-shadow: none !important;
+  text-shadow: none !important;
+}
 body.test-page .voice-mic-btn {
-  border-radius: 999px !important;
+  border-radius: 10px !important;
   border: none !important;
   box-shadow: none !important;
   text-shadow: none !important;
