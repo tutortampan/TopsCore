@@ -4172,15 +4172,18 @@ body.dashboard-page .leaderboard-col-right {
 
 body.dashboard-page .leaderboard-score-val {
   font-family: var(--font-sans, 'Inter', sans-serif) !important;
-  font-size: 14px !important;
-  font-weight: var(--fw-body) !important;
+  font-size: 12px !important;
+  font-weight: var(--fw-strong) !important;
   font-variant-numeric: tabular-nums !important;
 }
 
 body.dashboard-page .leaderboard-grade-chip {
   width: 22px !important;
   height: 20px !important;
-  border-radius: 6px !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
   display: flex !important;
   align-items: center !important;
   justify-content: center !important;
@@ -7063,21 +7066,24 @@ html[data-theme="light"] body.dashboard-page {
   --grade-chip-neutral-txt: #475569;
 }
 
-/* Light Mode Badge Chips (Institution-Aware SSOT + #eeeeee cutout text) */
+/* Zero Table Capsule in Student Lobby (RANK & TESTS): Plain Colored Letters/Stars SSOT */
 html[data-theme="light"] body.dashboard-page .leaderboard-grade-chip[data-grade="★"],
 html[data-theme="light"] body.dashboard-page .leaderboard-grade-chip[data-grade="S"],
-html[data-theme="light"] body.dashboard-page .leaderboard-grade-chip[data-grade="A"] { background: var(--grade-a, #2e6f24) !important; color: #eeeeee !important; }
-html[data-theme="light"] body.dashboard-page .leaderboard-grade-chip[data-grade="B"] { background: var(--grade-b, #4d7c0f) !important; color: #eeeeee !important; }
+html[data-theme="light"] body.dashboard-page .leaderboard-grade-chip[data-grade="A"] { background: transparent !important; border: none !important; color: var(--grade-a, #2e6f24) !important; }
+html[data-theme="light"] body.dashboard-page .leaderboard-grade-chip[data-grade="B"] { background: transparent !important; border: none !important; color: var(--grade-b, #4d7c0f) !important; }
 html[data-theme="light"] body.dashboard-page .leaderboard-grade-chip[data-grade="C"],
-html[data-theme="light"] body.dashboard-page .leaderboard-grade-chip[data-grade="R"] { background: var(--grade-c, #b58900) !important; color: #eeeeee !important; }
-html[data-theme="light"] body.dashboard-page .leaderboard-grade-chip[data-grade="D"] { background: var(--grade-d, #c2410c) !important; color: #eeeeee !important; }
+html[data-theme="light"] body.dashboard-page .leaderboard-grade-chip[data-grade="R"] { background: transparent !important; border: none !important; color: var(--grade-c, #b58900) !important; }
+html[data-theme="light"] body.dashboard-page .leaderboard-grade-chip[data-grade="D"] { background: transparent !important; border: none !important; color: var(--grade-d, #c2410c) !important; }
 html[data-theme="light"] body.dashboard-page .leaderboard-grade-chip[data-grade="E"],
-html[data-theme="light"] body.dashboard-page .leaderboard-grade-chip[data-grade="F"] { background: var(--grade-e, #b91c2e) !important; color: #eeeeee !important; }
+html[data-theme="light"] body.dashboard-page .leaderboard-grade-chip[data-grade="F"] { background: transparent !important; border: none !important; color: var(--grade-e, #b91c2e) !important; }
 
-/* Light Mode Weight Hierarchy: Colored A-E Text = Bold (700) | Grade & Predicate = Extra Bold (800) */
+/* Standardized Weight Hierarchy: Names = 500 (Current User = 700) | PTS/SCR/Grades = 700 (12px) */
+html[data-theme="light"] body.dashboard-page .standings-row .student-nickname-hl {
+  font-weight: var(--fw-body) !important;
+}
 html[data-theme="light"] body.dashboard-page .standings-pts,
-html[data-theme="light"] body.dashboard-page .standings-row .student-nickname-hl,
 html[data-theme="light"] body.dashboard-page .leaderboard-student-name.is-current-user,
+html[data-theme="light"] body.dashboard-page .leaderboard-student-name.is-current-user .student-nickname-hl,
 html[data-theme="light"] body.dashboard-page .completed-score,
 html[data-theme="light"] body.dashboard-page .completed-status,
 html[data-theme="light"] body.dashboard-page [style*="var(--grade-ink-"],
@@ -7085,45 +7091,48 @@ html[data-theme="light"] body.dashboard-page [style*="var(--grade-"] {
   font-weight: var(--fw-strong) !important;
 }
 
-html[data-theme="light"] body.dashboard-page .leaderboard-grade-chip:not([data-grade="NEW"]),
 html[data-theme="light"] body.dashboard-page .class-grade-chip,
 html[data-theme="light"] body.dashboard-page .classes-bar-grade,
 html[data-theme="light"] body.dashboard-page .classes-bar-predicate,
 html[data-theme="light"] body.dashboard-page #dashboard-achievement-text,
 html[data-theme="light"] body.dashboard-page .grade-chip,
-html[data-theme="light"] body.dashboard-page .grade-badge,
-html[data-theme="light"] body.dashboard-page .task-mini-grade:not(.is-empty) {
+html[data-theme="light"] body.dashboard-page .grade-badge {
   font-weight: var(--fw-title) !important;
 }
-
-/* Dark Mode Cutout Badge/Strip/CTA Text (#000000 for CEC Dark | #131C31 for TOP Dark) */
-
+html[data-theme="light"] body.dashboard-page .leaderboard-grade-chip:not([data-grade="NEW"]),
+html[data-theme="light"] body.dashboard-page .task-mini-grade:not(.is-empty) {
+  font-weight: var(--fw-strong) !important;
+}
 
 body.dashboard-page .leaderboard-grade-chip[data-grade="★"],
 body.dashboard-page .leaderboard-grade-chip[data-grade="S"],
-body.dashboard-page .leaderboard-grade-chip[data-grade="A"] { background: var(--grade-a, #22c55e) !important; color: var(--badge-text-dark, #0f172a) !important; }
-body.dashboard-page .leaderboard-grade-chip[data-grade="B"] { background: var(--grade-b, #6ce615) !important; color: var(--badge-text-dark, #0f172a) !important; }
+body.dashboard-page .leaderboard-grade-chip[data-grade="A"] { background: transparent !important; border: none !important; color: var(--grade-a) !important; }
+body.dashboard-page .leaderboard-grade-chip[data-grade="B"] { background: transparent !important; border: none !important; color: var(--grade-b) !important; }
 body.dashboard-page .leaderboard-grade-chip[data-grade="C"],
-body.dashboard-page .leaderboard-grade-chip[data-grade="R"] { background: var(--grade-c, #facc15) !important; color: var(--badge-text-dark, #0f172a) !important; }
-body.dashboard-page .leaderboard-grade-chip[data-grade="D"] { background: var(--grade-d, #f47c2d) !important; color: var(--badge-text-dark, #0f172a) !important; }
+body.dashboard-page .leaderboard-grade-chip[data-grade="R"] { background: transparent !important; border: none !important; color: var(--grade-c) !important; }
+body.dashboard-page .leaderboard-grade-chip[data-grade="D"] { background: transparent !important; border: none !important; color: var(--grade-d) !important; }
 body.dashboard-page .leaderboard-grade-chip[data-grade="E"],
-body.dashboard-page .leaderboard-grade-chip[data-grade="F"] { background: var(--grade-e, #ef4444) !important; color: var(--badge-text-dark, #0f172a) !important; }
+body.dashboard-page .leaderboard-grade-chip[data-grade="F"] { background: transparent !important; border: none !important; color: var(--grade-e) !important; }
 body.dashboard-page .leaderboard-grade-chip[data-grade="NEW"] {
-  background: var(--grade-chip-neutral-bg, rgba(148, 163, 184, 0.2)) !important;
-  color: var(--grade-chip-neutral-txt, #cbd5e1) !important;
+  background: transparent !important;
+  border: none !important;
+  color: #64748b !important;
 }
 
-/* Reactive .grade-circle & .task-mini-grade badge ink across Dark & Light Modes */
-
+/* Plain Zero-Capsule .grade-circle & .task-mini-grade */
 html[data-theme="light"] body.dashboard-page .grade-circle:not(.grade-circle-empty),
 html[data-theme="light"] body.dashboard-page .task-mini-grade:not(.is-empty) {
-  color: #cccccc !important;
+  background: transparent !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  font-weight: var(--fw-strong) !important;
 }
 
-/* Leaderboard Current User Highlighting (Regular 400 Weight SSOT, No (You) text) */
+/* Leaderboard Current User Highlighting (Bold 700 SSOT, No (You) text) */
 body.dashboard-page .leaderboard-student-name.is-current-user {
   color: var(--row-grade-color, var(--grade-ink-neutral, #94a3b8)) !important;
-  font-weight: var(--fw-body) !important;
+  font-weight: var(--fw-strong) !important;
   text-shadow: none !important;
 }
 
@@ -7164,20 +7173,22 @@ body.dashboard-page .task-mini-grade {
   height: 20px !important;
   min-width: 15px !important;
   flex-shrink: 0 !important;
-  border-radius: 3px !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  border: none !important;
   font-family: var(--font-sans, 'Inter', sans-serif) !important;
   font-size: 12px !important;
   font-weight: var(--fw-strong) !important;
   display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35) !important;
+  box-shadow: none !important;
   line-height: 1 !important;
 }
 body.dashboard-page .task-mini-grade.is-empty {
-  background: rgba(255, 255, 255, 0.08) !important;
+  background: transparent !important;
   color: #64748b !important;
-  border: 1px dashed rgba(255, 255, 255, 0.18) !important;
+  border: none !important;
   box-shadow: none !important;
 }
 
@@ -7891,10 +7902,10 @@ body.dashboard-page .next-test-name-capsule .task-grades-subrow.next-test-capsul
 }
 
 html[data-theme="light"] body.dashboard-page .task-mini-grade.is-empty {
-  background: #e2e8f0 !important;
-  border: 1px solid #cbd5e1 !important;
-  color: #475569 !important;
-  border-radius: 6px !important;
+  background: transparent !important;
+  border: none !important;
+  color: #64748b !important;
+  border-radius: 0 !important;
 }
 
 body.dashboard-page .next-test-rem-box {
@@ -8435,10 +8446,6 @@ html[data-theme="light"] body.dashboard-page #up-next-section .next-test-card .n
 /* Play CTA Button: Opposite Contrast to CTA Panel (Light Mode -> #eeeeee, Dark Mode -> Navy/Black) */
 body.dashboard-page #up-next-section .next-test-name-capsule,
 body.dashboard-page #up-next-section .next-test-rem-box,
-body.dashboard-page #up-next-section .next-test-play-capsule .next-test-go-btn.is-single-capsule-play svg {
-  display: block !important;
-  transform: translateX(1px);
-}
 body.dashboard-page #up-next-section .next-test-play-capsule {
   height: 50px !important;
   min-height: 50px !important;
@@ -8450,16 +8457,8 @@ body.dashboard-page #up-next-section .next-test-card.is-full-panel-btn {
   cursor: pointer !important;
   transition: opacity 0.15s ease !important;
 }
-body.dashboard-page #up-next-section .next-test-card.is-full-panel-btn:hover {
-}
-body.dashboard-page #up-next-section .next-test-card.is-full-panel-btn:active {
-}
 body.dashboard-page #up-next-section .next-test-card.is-full-panel-btn .next-test-play-capsule button {
   pointer-events: none !important;
-}
-body.dashboard-page #up-next-section .next-test-play-capsule .next-test-go-btn.is-single-capsule-play svg {
-  display: block !important;
-  transform: translateX(1px);
 }
 body.dashboard-page #up-next-section .next-test-play-capsule {
   padding: 0 10px !important;
@@ -8468,12 +8467,12 @@ body.dashboard-page #up-next-section .next-test-play-capsule {
   justify-content: center !important;
   border-left: 1px solid rgba(255, 255, 255, 0.14) !important;
 }
-html:not([data-theme="light"]) body.dashboard-page #up-next-section .next-test-play-capsule .next-test-go-btn.is-single-capsule-play svg {
+html:not([data-theme="light"]) body.dashboard-page #up-next-section .next-test-play-capsule {
+  border-left: 1px solid rgba(20, 20, 20, 0.14) !important;
+}
+body.dashboard-page #up-next-section .next-test-play-capsule .next-test-go-btn.is-single-capsule-play svg {
   display: block !important;
   transform: translateX(1px);
-}
-body.dashboard-page #up-next-section .next-test-play-capsule {
-  border-left: 1px solid rgba(20, 20, 20, 0.14) !important;
 }
 html[data-theme="light"] body.dashboard-page #up-next-section .next-test-play-capsule .next-test-go-btn.is-single-capsule-play,
 html[data-theme="light"] body.dashboard-page #up-next-section .next-test-play-capsule .next-test-status-icon.is-single-capsule-play,

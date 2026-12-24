@@ -609,11 +609,11 @@ class DialogueRoomApp {
       let statusCellsHtml = `<td colspan="${spCount}" style="text-align:center; padding:4px; vertical-align:middle;"><span style="display:inline-flex; align-items:center; justify-content:center;" title="Locked"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--grade-c)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg></span></td>`;
 
       if (hasDone) {
-        rowBg = 'rgba(var(--grade-a-rgb), 0.14)';
+        rowBg = 'var(--clr-surface-1, #ffffff)';
         rowText = 'var(--clr-text-1)';
         noColor = 'var(--clr-text-1)';
         statusCellsHtml = speakers.map((_, sIdx) => `
-          <td style="text-align:center; padding:2px; vertical-align:middle;${sIdx < spCount - 1 ? ' border-right:1px solid var(--clr-border-subtle);' : ''}">
+          <td style="text-align:center; padding:0; vertical-align:middle;${sIdx < spCount - 1 ? ' border-right:1px solid var(--clr-border-subtle);' : ''}">
             <span style="color:var(--grade-a); font-size:16px; font-weight:var(--fw-strong);" title="Completed (3/3)">✔</span>
           </td>
         `).join('');
@@ -664,19 +664,19 @@ class DialogueRoomApp {
     feed.innerHTML = `
       <style>
         @keyframes convRecPulse {
-          0%, 100% { transform: scale(0.9); opacity: 0.75; box-shadow: 0 0 0 0 rgba(239,68,68,0.55); }
-          50% { transform: scale(1.18); opacity: 1; box-shadow: 0 0 0 5px rgba(239,68,68,0); }
+          0%, 100% { transform: scale(0.9); }
+          50% { transform: scale(1.15); }
         }
         .conv-rec-dot {
-          display: inline-block; width: 9px; height: 9px; border-radius: 50%;
-          background: #ef4444; animation: convRecPulse 1.1s ease-in-out infinite;
+          display: inline-block; width: 10px; height: 10px; border-radius: 50%;
+          background: var(--grade-e, #b91c2e); animation: convRecPulse 1.1s ease-in-out infinite;
         }
       </style>
       <table id="conv-questions-table" style="width:100%; height:100%; border-collapse:collapse; table-layout:fixed; background:var(--clr-surface-2);">
         <thead>
           <tr style="background:var(--clr-surface-3) !important; border-bottom:1px solid var(--clr-border-subtle); height:40px; min-height:40px; max-height:40px;">
-            <th style="width:34px; text-align:center; font-size:12px; font-weight:var(--fw-strong); color:var(--clr-text-1) !important; letter-spacing:0.3px; padding:4px 2px; border-right:1px solid var(--clr-border-subtle); vertical-align:middle;">NO</th>
-            <th style="text-align:left; font-size:12px; font-weight:var(--fw-strong); color:var(--clr-text-1) !important; letter-spacing:0.3px; padding:4px 8px; border-right:1px solid var(--clr-border-subtle); vertical-align:middle;">QUESTIONS</th>
+            <th style="width:40px; text-align:center; font-size:12px; font-weight:var(--fw-strong); color:var(--clr-text-1) !important; letter-spacing:0.3px; padding:0; border-right:1px solid var(--clr-border-subtle); vertical-align:middle;">NO</th>
+            <th style="text-align:left; font-size:12px; font-weight:var(--fw-strong); color:var(--clr-text-1) !important; letter-spacing:0.3px; padding:0 10px; border-right:1px solid var(--clr-border-subtle); vertical-align:middle;">QUESTIONS</th>
             ${speakerSubHdrCells}
           </tr>
         </thead>

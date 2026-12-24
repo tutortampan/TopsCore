@@ -747,8 +747,8 @@ textarea {
   height: 30px;
   min-height: 30px;
   max-height: 30px;
-  background: #0b1324;
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: var(--admin-header-bg, #141414);
+  border: 1px solid rgba(255, 255, 255, 0.14);
   border-radius: 0;
   overflow: hidden;
   box-sizing: border-box;
@@ -756,18 +756,18 @@ textarea {
 .desk-level-switcher .desk-level-label {
   font-size: 12px;
   font-weight: var(--fw-title, 800);
-  color: #38bdf8;
+  color: #eeeeee;
   letter-spacing: 0.05em;
   display: flex;
   align-items: center;
   padding: 0 10px;
-  border-right: 1px solid rgba(255, 255, 255, 0.1);
-  background: rgba(255, 255, 255, 0.02);
+  border-right: 1px solid rgba(255, 255, 255, 0.12);
+  background: transparent;
   white-space: nowrap;
 }
 .desk-level-switcher .desk-lvl-btn {
   border: none;
-  border-right: 1px solid rgba(255, 255, 255, 0.08);
+  border-right: 1px solid rgba(255, 255, 255, 0.10);
   border-bottom: 3px solid transparent;
   border-radius: 0;
   height: 100%;
@@ -775,44 +775,46 @@ textarea {
   font-size: 12px;
   font-weight: var(--fw-title, 800);
   cursor: pointer;
+  background: transparent;
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: background 0.15s ease, color 0.15s ease;
+  transition: color 0.15s ease, border-color 0.15s ease;
 }
 .desk-level-switcher .desk-lvl-btn:last-child {
   border-right: none;
 }
 .desk-level-switcher .desk-lvl-btn:hover {
+  background: transparent;
 }
 .desk-level-switcher .desk-lvl-btn.lvl-1 {
   background: transparent;
-  color: #fca5a5;
+  color: #f87171;
 }
 .desk-level-switcher .desk-lvl-btn.lvl-1.active {
   opacity: 1;
-  background: rgba(255, 0, 0, 0.18);
-  color: #cccccc;
-  border-bottom: 3px solid var(--grade-e, #ff0000);
+  background: transparent;
+  color: #eeeeee;
+  border-bottom: 3px solid var(--grade-e, #ef4444);
 }
 .desk-level-switcher .desk-lvl-btn.lvl-2 {
-  background: rgba(234, 179, 8, 0.06);
-  color: #fde047;
+  background: transparent;
+  color: #facc15;
 }
 .desk-level-switcher .desk-lvl-btn.lvl-2.active {
   opacity: 1;
-  background: rgba(234, 179, 8, 0.16);
-  color: #cccccc;
-  border-bottom: 3px solid var(--grade-c, #ffff00);
+  background: transparent;
+  color: #eeeeee;
+  border-bottom: 3px solid var(--grade-c, #facc15);
 }
 .desk-level-switcher .desk-lvl-btn.lvl-3 {
-  background: rgba(var(--grade-a-rgb, 56, 189, 248), 0.06);
+  background: transparent;
   color: var(--grade-a, #38bdf8);
 }
 .desk-level-switcher .desk-lvl-btn.lvl-3.active {
   opacity: 1;
-  background: rgba(var(--grade-a-rgb, 56, 189, 248), 0.18);
-  color: #cccccc;
+  background: transparent;
+  color: #eeeeee;
   border-bottom: 3px solid var(--grade-a, #38bdf8);
 }
 
@@ -5894,88 +5896,6 @@ table.measuring-autofit td .student-cell-view span {
   text-overflow: clip !important;
 }
 
-/* §5.7 Dead-Center Universal Circle Standard: Grades & Icons (30x30 / 50% / --fw-strong) */
-body.admin-body table tbody td .grid-grade-val.grid-grade-box,
-body.admin-body[data-theme="light"] table tbody td .grid-grade-val.grid-grade-box,
-body.admin-body table tbody td .grade-circle {
-  display: inline-flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  width: 30px !important;
-  height: 30px !important;
-  min-width: 30px !important;
-  border-radius: 50% !important;
-  color: #ffffff !important;
-  -webkit-text-fill-color: #ffffff !important;
-  font-size: 12px !important;
-  font-weight: var(--fw-strong) !important;
-  line-height: 1 !important;
-  padding: 0 !important;
-  margin: 0 !important;
-  text-align: center !important;
-  text-shadow: none !important;
-  box-shadow: none !important;
-}
-body.admin-body table tbody td .grid-grade-val.grid-grade-box[data-grade="★"],
-body.admin-body table tbody td .grid-grade-val.grid-grade-box[data-grade="S"],
-body.admin-body table tbody td .grid-grade-val.grid-grade-box[data-grade="A"] {
-  background: var(--grade-a) !important;
-}
-body.admin-body table tbody td .grid-grade-val.grid-grade-box[data-grade="B"] {
-  background: var(--grade-b) !important;
-}
-body.admin-body table tbody td .grid-grade-val.grid-grade-box[data-grade="C"],
-body.admin-body table tbody td .grid-grade-val.grid-grade-box[data-grade="R"] {
-  background: var(--grade-c) !important;
-}
-body.admin-body table tbody td .grid-grade-val.grid-grade-box[data-grade="D"] {
-  background: var(--grade-d) !important;
-}
-body.admin-body table tbody td .grid-grade-val.grid-grade-box[data-grade="E"],
-body.admin-body table tbody td .grid-grade-val.grid-grade-box[data-grade="F"] {
-  background: var(--grade-e) !important;
-}
-body.admin-body table tbody td .pass-icon-box,
-body.admin-body table tbody td .status-icon-box {
-  display: inline-flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  width: 30px !important;
-  height: 30px !important;
-  min-width: 30px !important;
-  border-radius: 50% !important;
-  background: var(--grade-a) !important;
-  padding: 0 !important;
-  margin: 0 !important;
-  box-shadow: none !important;
-}
-body.admin-body table tbody td .status-icon-box--lock {
-  background: var(--primary-tactical, #0369a1) !important;
-}
-body.admin-body table tbody td .pass-icon-circle,
-body.admin-body table tbody td .status-icon-circle {
-  display: inline-flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  width: 20px !important;
-  height: 20px !important;
-  border-radius: 50% !important;
-  background: #ffffff !important;
-  color: var(--grade-a) !important;
-  padding: 0 !important;
-  margin: 0 !important;
-}
-body.admin-body table tbody td .pass-icon-circle svg {
-  display: block !important;
-  stroke: var(--grade-a) !important;
-  color: var(--grade-a) !important;
-}
-body.admin-body table tbody td .status-icon-box--lock .status-icon-circle,
-body.admin-body table tbody td .status-icon-box--lock .status-icon-circle svg {
-  color: var(--primary-tactical, #0369a1) !important;
-  stroke: var(--primary-tactical, #0369a1) !important;
-}
-
 /* --- [MODULE: admin-views.css] --- */
 /* ============================================================
    TopsCore — ADMIN-VIEWS.CSS
@@ -7212,9 +7132,10 @@ body.global-edit-mode-on .vault-edit-input:focus {
 
 @supports (scrollbar-width: thin) {
   #vault-tab-content .table-wrap,
-  #student-grid-container .table-wrap {
+  #student-grid-container .table-wrap,
+  .table-wrap {
     scrollbar-width: thin;
-    scrollbar-color: rgba(56, 189, 248, 0.6) rgba(15, 23, 42, 0.85);
+    scrollbar-color: var(--admin-scrollbar-thumb, #9ca3af) var(--admin-scrollbar-track, #e4e4e4);
   }
 }
 
@@ -7223,7 +7144,7 @@ body.global-edit-mode-on .vault-edit-input:focus {
 .table-wrap::-webkit-scrollbar {
   width: 6px;
   height: 0px !important;
-  background: rgba(15, 23, 42, 0.85);
+  background: var(--admin-scrollbar-track, #e4e4e4);
 }
 
 #vault-tab-content .table-wrap::-webkit-scrollbar:horizontal,
@@ -7237,14 +7158,14 @@ body.global-edit-mode-on .vault-edit-input:focus {
 #vault-tab-content .table-wrap::-webkit-scrollbar-thumb,
 #student-grid-container .table-wrap::-webkit-scrollbar-thumb,
 .table-wrap::-webkit-scrollbar-thumb {
-  background: linear-gradient(180deg, #38bdf8, #818cf8);
+  background: var(--admin-scrollbar-thumb, #9ca3af);
   border-radius: 4px;
 }
 
 #vault-tab-content .table-wrap::-webkit-scrollbar-thumb:hover,
 #student-grid-container .table-wrap::-webkit-scrollbar-thumb:hover,
 .table-wrap::-webkit-scrollbar-thumb:hover {
-  background: #38bdf8;
+  background: #6b7280;
 }
 
 @media (max-width: 768px) {
@@ -7520,11 +7441,10 @@ body.global-edit-mode-on .vault-edit-input:focus {
 }
 .btn-wireframe-remidi.btn-dimmed {
   background: rgba(255, 255, 255, 0.03) !important;
-  border: 1px dashed rgba(255, 255, 255, 0.15) !important;
+  border: 1px solid rgba(255, 255, 255, 0.15) !important;
   color: #64748b !important;
   box-shadow: none !important;
   cursor: not-allowed !important;
-  opacity: 0.6 !important;
 }
 
 .btn-wireframe-edit-time {
@@ -7722,9 +7642,9 @@ body.admin-body[data-theme="light"] .btn-wireframe-live-view {
   color: #0f172a !important;
 }
 body.admin-body[data-theme="light"] .btn-wireframe-remidi.btn-dimmed {
-  background: #f1f5f9 !important;
-  border: 1px dashed #cbd5e1 !important;
-  color: #94a3b8 !important;
+  background: #e4e4e4 !important;
+  border: 1px solid #cbd5e1 !important;
+  color: #64748b !important;
 }
 body.admin-body[data-theme="light"] .btn-wireframe-edit-mode,
 body.admin-body[data-theme="light"] .btn-wireframe-beacon {
@@ -10518,20 +10438,20 @@ body.global-edit-mode-off .banner-brand-content {
   --opacity-subtle: 0.05;
   --opacity-active: 0.50;
 
-  /* Adaptive 3-Tier Font Weight Tokens (Dark Default: 400 · 600 · 800) */
-  --fw-body: 400;
-  --fw-strong: 600;
+  /* Unified 3-Tier Font Weight Tokens (Single Theme SSOT: 600 · 700 · 800) */
+  --fw-body: 600;
+  --fw-strong: 700;
   --fw-title: 800;
-  --repeat-tag-color: #38bdf8;
+  --repeat-tag-color: #eeeeee;
   --alumni-tag-color: #a855f7;
-  --cyan-adaptive: #38bdf8;
+  --cyan-adaptive: #eeeeee;
 }
 
 /* ── 1. NAVY MODE (Default Calm Navy — Signature TopsCore) ── */
 body.admin-body,
 body.admin-body[data-theme="navy"] {
-  --fw-body: 400;
-  --fw-strong: 600;
+  --fw-body: 600;
+  --fw-strong: 700;
   --fw-title: 800;
   --admin-canvas-bg: #090d16;
   --admin-surface-bg: #090d16;
@@ -10547,8 +10467,8 @@ body.admin-body[data-theme="navy"] {
   --admin-border-divider: rgba(255, 255, 255, 0.22);
   --admin-border-perimeter: rgba(255, 255, 255, 0.28);
   
-  --admin-accent: var(--primary-tactical, #38bdf8);
-  --admin-accent-hover: var(--primary-tactical, #38bdf8);
+  --admin-accent: var(--primary-tactical, #eeeeee);
+  --admin-accent-hover: var(--primary-tactical, #eeeeee);
   --admin-accent-glow: transparent;
   
   --admin-header-bg: #0f172a;
@@ -10564,7 +10484,7 @@ body.admin-body[data-theme="navy"] {
   
   --admin-input-bg: rgba(255, 255, 255, 0.03);
   --admin-input-border: rgba(255, 255, 255, 0.08);
-  --admin-input-focus-border: var(--primary-tactical, #38bdf8);
+  --admin-input-focus-border: var(--primary-tactical, #eeeeee);
 
   /* Legacy / Alias Tokens for Cross-Module Stability */
   --admin-bg-card: var(--admin-surface-card);
@@ -10580,8 +10500,8 @@ body.admin-body[data-theme="navy"] {
 
 /* ── 2. BLACK / CHARCOAL MODERN MODE (Antigravity IDE & VS Code Dark Modern SSOT) ── */
 body.admin-body[data-theme="black"] {
-  --fw-body: 400;
-  --fw-strong: 600;
+  --fw-body: 600;
+  --fw-strong: 700;
   --fw-title: 800;
   --admin-canvas-bg: #141414;        /* Level 0: Outer Viewport Canvas (#141414 Deep Matte Charcoal) */
   --admin-surface-bg: #181818;       /* Level 1: Workspace Canvas (#181818 Neutral Charcoal) */
@@ -10612,8 +10532,8 @@ body.admin-body[data-theme="black"] {
   --admin-scrollbar-thumb: rgba(255, 255, 255, 0.18);
   --admin-scrollbar-track: transparent;
   
-  --admin-accent: #38bdf8;
-  --admin-accent-hover: var(--primary-tactical, #38bdf8);
+  --admin-accent: var(--primary-tactical, #eeeeee);
+  --admin-accent-hover: var(--primary-tactical, #eeeeee);
   --admin-accent-glow: transparent;
 
   /* Legacy / Alias Tokens for Cross-Module Stability */
@@ -10630,10 +10550,10 @@ body.admin-body[data-theme="black"] {
 
 /* ── 3. LIGHT MODE (Tiered Grey Canvas & Clean Excel Paper Table) ── */
 body.admin-body[data-theme="light"] {
-  /* Adaptive 3-Tier Font Weight Tokens (Light Mode +100 Optical Compensation: 500 · 700 · 900) */
-  --fw-body: 500;
+  /* Unified 3-Tier Font Weight Tokens (Single Theme SSOT: 600 · 700 · 800) */
+  --fw-body: 600;
   --fw-strong: 700;
-  --fw-title: 900;
+  --fw-title: 800;
   --repeat-tag-color: #0369a1;
   --alumni-tag-color: #7e22ce;
   --cyan-adaptive: #0369a1;
@@ -10656,8 +10576,8 @@ body.admin-body[data-theme="light"] {
   --admin-border-divider: #c6cad4;
   --admin-border-perimeter: #475569;
   
-  --admin-accent: var(--primary-tactical, #38bdf8);
-  --admin-accent-hover: var(--primary-tactical, #38bdf8);
+  --admin-accent: var(--primary-tactical, #eeeeee);
+  --admin-accent-hover: var(--primary-tactical, #eeeeee);
   --admin-accent-glow: transparent;
   
   --admin-header-bg: #131c31;        /* Level 5: Light Chrome & Table Headers = Navy (#131C31) */
@@ -10668,12 +10588,12 @@ body.admin-body[data-theme="light"] {
   --admin-row-hover: #e6e9f0;        /* Level 3: Row Hover */
   --admin-row-zebra: #f4f5f8;        /* Level 2: Baris Genap */
   
-  --admin-scrollbar-thumb: rgba(0, 0, 0, 0.15);
-  --admin-scrollbar-track: transparent;
+  --admin-scrollbar-thumb: #9ca3af;
+  --admin-scrollbar-track: #e4e4e4;
   
   --admin-input-bg: #eeeeee;
   --admin-input-border: #cbd5e1;
-  --admin-input-focus-border: var(--primary-tactical, #38bdf8);
+  --admin-input-focus-border: var(--primary-tactical, #eeeeee);
 
   /* Legacy / Alias Tokens for Cross-Module Stability */
   --admin-bg-card: var(--admin-surface-card);
@@ -10928,7 +10848,7 @@ body.admin-body[data-theme="black"] .topbar-tab-card.active,
 body.admin-body[data-theme="black"] .topbar-tab-folder.active {
   background: #181818 !important;
   border-top: none !important;
-  border-bottom: 3px solid var(--fm-accent-tactical, #38bdf8) !important;
+  border-bottom: 3px solid var(--fm-accent-tactical, #eeeeee) !important;
   color: #f3f4f6 !important;
 }
 
@@ -11050,7 +10970,7 @@ body.admin-body[data-theme="light"] .topbar-tab-folder.active {
   background: #1e293b !important;
   color: #cccccc !important;
   border-top: none !important;
-  border-bottom: 3px solid #38bdf8 !important;
+  border-bottom: 3px solid var(--primary-tactical, #eeeeee) !important;
 }
 
 body.admin-body[data-theme="light"] .topbar-tab-card:not(.active),
@@ -11429,28 +11349,28 @@ body.admin-body[data-theme="light"] .grade-circle.grade-circle-star,
 body.admin-body[data-theme="light"] .grade-circle.grade-circle-★,
 body.admin-body[data-theme="light"] .grade-circle.grade-circle-s,
 body.admin-body[data-theme="light"] .badge-grade-star-s {
-  background: linear-gradient(135deg, #7e22ce 0%, #be185d 100%) !important;
-  color: #cccccc !important;
-  box-shadow: 0 1px 4px rgba(126, 34, 206, 0.3) !important;
-  border: 1px solid rgba(255, 255, 255, 0.6) !important;
+  background: transparent !important;
+  color: var(--grade-star, #0369a1) !important;
+  box-shadow: none !important;
+  border: none !important;
 }
 
 body.admin-body[data-theme="light"] .badge-level-1 {
-  background: rgba(21, 128, 61, 0.12) !important;
-  color: var(--grade-a, #00c000) !important;
-  border-color: rgba(21, 128, 61, 0.3) !important;
+  background: #dcfce7 !important;
+  color: #166534 !important;
+  border-color: #166534 !important;
 }
 
 body.admin-body[data-theme="light"] .badge-level-2 {
-  background: rgba(2, 132, 199, 0.12) !important;
-  color: var(--primary-tactical, #38bdf8) !important;
-  border-color: rgba(2, 132, 199, 0.3) !important;
+  background: #e0f2fe !important;
+  color: #0369a1 !important;
+  border-color: #0369a1 !important;
 }
 
 body.admin-body[data-theme="light"] .badge-level-3 {
-  background: rgba(126, 34, 206, 0.12) !important;
+  background: #f3e8ff !important;
   color: #7e22ce !important;
-  border-color: rgba(126, 34, 206, 0.3) !important;
+  border-color: #7e22ce !important;
 }
 
 /* B. Grade & Score Font Color Alignment in Light Mode (100% Theme SSOT) */
@@ -11460,14 +11380,18 @@ body.admin-body[data-theme="light"] td [style*="#ffff00" i],
 body.admin-body[data-theme="light"] td[style*="#ffff00" i],
 body.admin-body[data-theme="light"] td [style*="#facc15" i],
 body.admin-body[data-theme="light"] td[style*="#facc15" i],
+body.admin-body[data-theme="light"] td [style*="rgb(250, 204, 21)" i],
+body.admin-body[data-theme="light"] td[style*="rgb(250, 204, 21)" i],
 body.admin-body[data-theme="light"] td [style*="rgb(255, 255, 0)" i],
 body.admin-body[data-theme="light"] td[style*="rgb(255, 255, 0)" i],
 body.admin-body[data-theme="light"] .card [style*="#FFFF00" i]:not(thead *):not(tfoot *),
 body.admin-body[data-theme="light"] .card [style*="#ffff00" i]:not(thead *):not(tfoot *),
 body.admin-body[data-theme="light"] .card [style*="#facc15" i]:not(thead *):not(tfoot *),
+body.admin-body[data-theme="light"] .card [style*="rgb(250, 204, 21)" i]:not(thead *):not(tfoot *),
 body.admin-body[data-theme="light"] .modal-box .modal-body [style*="#FFFF00" i],
 body.admin-body[data-theme="light"] .modal-box .modal-body [style*="#ffff00" i],
 body.admin-body[data-theme="light"] .modal-box .modal-body [style*="#facc15" i],
+body.admin-body[data-theme="light"] .modal-box .modal-body [style*="rgb(250, 204, 21)" i],
 body.admin-body[data-theme="light"] .bp-setting-badge[style*="#FFFF00" i],
 body.admin-body[data-theme="light"] .bp-setting-badge[style*="#ffff00" i] {
   color: var(--grade-c, #b58900) !important;
@@ -11566,7 +11490,7 @@ body.admin-body[data-theme="light"] .modal-box .modal-body [style*="#38bdf8" i]:
   color: var(--cyan-adaptive, #0369a1) !important;
 }
 
-/* Uniform Middle Weight (--fw-strong) for all Grade Letters & Badges (A, B, C, D, E, F, R, ★) */
+/* Extra Bold (800) for all Grade Letters & Predicates (A, B, C, D, E, F, R, ★) */
 body.admin-body table tbody td .grid-grade-val,
 body.admin-body table tbody td .grid-grade-star,
 body.admin-body[data-theme="light"] .grade-badge,
@@ -11574,7 +11498,7 @@ body.admin-body[data-theme="light"] .badge-grade,
 body.admin-body[data-theme="light"] .predicate-badge,
 body.admin-body[data-theme="light"] .cert-predicate,
 body.admin-body[data-theme="light"] [data-grade]:not([data-grade="NEW"]) {
-  font-weight: var(--fw-strong) !important;
+  font-weight: var(--fw-title) !important;
 }
 
 /* Light Mode: All A-E Colored Text (Scores, Points, Rates, Statuses) = Bold (700) */
@@ -11620,7 +11544,7 @@ body.admin-body[data-theme="light"] #blueprint-matrix-table td.col-bp-sep {
   border-right: 2px solid rgba(0, 0, 0, 0.14) !important;
 }
 body.admin-body[data-theme="light"] .blueprint-table-row td:nth-child(1) {
-  color: var(--primary-tactical, #38bdf8) !important;
+  color: var(--primary-tactical, #eeeeee) !important;
 }
 body.admin-body[data-theme="light"] .blueprint-table-row td:nth-child(2) {
   color: #4338ca !important;
@@ -11632,7 +11556,7 @@ body.admin-body[data-theme="light"] .blueprint-table-row td:nth-child(4) {
   color: #0f172a !important;
 }
 body.admin-body[data-theme="light"] .blueprint-table-row .bp-count-total {
-  color: var(--primary-tactical, #38bdf8) !important;
+  color: var(--primary-tactical, #eeeeee) !important;
 }
 body.admin-body[data-theme="light"] .blueprint-table-row td:nth-child(6) span {
   color: #334155 !important;
@@ -11649,7 +11573,7 @@ body.admin-body[data-theme="light"] .blueprint-table-row .bp-setting-badge[style
   color: var(--grade-c, #b58900) !important;
 }
 body.admin-body[data-theme="light"] .blueprint-table-row td:nth-child(10) span {
-  color: var(--primary-tactical, #38bdf8) !important;
+  color: var(--primary-tactical, #eeeeee) !important;
 }
 body.admin-body[data-theme="light"] .blueprint-table-row .badge-answer-type {
   color: var(--grade-a, #00c000) !important;
@@ -11657,49 +11581,50 @@ body.admin-body[data-theme="light"] .blueprint-table-row .badge-answer-type {
 
 /* D. Modules Management (#modules) in Light Mode */
 body.admin-body[data-theme="light"] .module-card.card {
-  background: #cccccc !important;
-  border: 1px solid rgba(0, 0, 0, 0.08) !important;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04) !important;
+  background: #ffffff !important;
+  border: 1px solid #cbd5e1 !important;
+  box-shadow: none !important;
 }
 body.admin-body[data-theme="light"] .module-card .badge-area {
-  background: rgba(2, 132, 199, 0.08) !important;
-  border: 1.5px solid rgba(2, 132, 199, 0.25) !important;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35) !important;
-  color: var(--primary-tactical, #38bdf8) !important;
+  background: #e4e4e4 !important;
+  border: none !important;
+  box-shadow: none !important;
+  color: #141414 !important;
 }
 body.admin-body[data-theme="light"] .module-card .title-area {
-  border-bottom: 1.5px solid rgba(0, 0, 0, 0.08) !important;
+  background: #ffffff !important;
+  border-bottom: 1px solid #e4e4e4 !important;
 }
 body.admin-body[data-theme="light"] .module-card .title-area h3 {
-  color: #0f172a !important;
+  color: #141414 !important;
 }
 body.admin-body[data-theme="light"] .module-card .title-area span {
-  color: var(--primary-tactical, #38bdf8) !important;
+  color: var(--grade-c, #b58900) !important;
 }
 body.admin-body[data-theme="light"] .module-card p {
   color: #475569 !important;
 }
 body.admin-body[data-theme="light"] .module-card > div:nth-of-type(2) {
-  background: #f8fafc !important;
-  border: 1px solid rgba(0, 0, 0, 0.06) !important;
+  background: #f4f5f8 !important;
+  border: 1px solid #e2e8f0 !important;
 }
 body.admin-body[data-theme="light"] .module-card > div:nth-of-type(2) span:first-child {
   color: #475569 !important;
 }
 body.admin-body[data-theme="light"] .btn-toggle-disc-pill[data-disc="vocabulary"] {
-  color: var(--grade-a, #00c000) !important;
-  background: rgba(21, 128, 61, 0.1) !important;
-  border-color: rgba(21, 128, 61, 0.3) !important;
+  color: #0369a1 !important;
+  background: #e0f2fe !important;
+  border: 1px solid #0369a1 !important;
 }
 body.admin-body[data-theme="light"] .btn-toggle-disc-pill[data-disc="speaking"] {
-  color: var(--primary-tactical, #38bdf8) !important;
-  background: rgba(2, 132, 199, 0.1) !important;
-  border-color: rgba(2, 132, 199, 0.3) !important;
+  color: #141414 !important;
+  background: #e4e4e4 !important;
+  border: 1px solid #94a3b8 !important;
 }
 body.admin-body[data-theme="light"] .btn-toggle-disc-pill[data-disc="storytelling"] {
-  color: var(--grade-d, #ff8c00) !important;
-  background: rgba(194, 65, 12, 0.1) !important;
-  border-color: rgba(194, 65, 12, 0.3) !important;
+  color: #c2410c !important;
+  background: #ffedd5 !important;
+  border: 1px solid #c2410c !important;
 }
 body.admin-body[data-theme="light"] .btn-toggle-disc-pill[data-disc="grammar"] {
   color: #7e22ce !important;
@@ -11712,7 +11637,7 @@ body.admin-body[data-theme="light"] .btn-toggle-disc-pill:not([style*="solid"]) 
   border: 1px dashed rgba(0, 0, 0, 0.15) !important;
 }
 body.admin-body[data-theme="light"] .btn-configure-engine {
-  color: var(--primary-tactical, #38bdf8) !important;
+  color: var(--primary-tactical, #eeeeee) !important;
   border-color: rgba(2, 132, 199, 0.4) !important;
 }
 
@@ -11763,7 +11688,7 @@ body.admin-body[data-theme="light"] #table-system-glossary tbody td:nth-child(5)
 body.admin-body[data-theme="light"] #table-system-glossary tbody td:nth-child(2) > div:last-child {
   background: rgba(2, 132, 199, 0.08) !important;
   border: 1px solid rgba(2, 132, 199, 0.22) !important;
-  color: var(--primary-tactical, #38bdf8) !important;
+  color: var(--primary-tactical, #eeeeee) !important;
 }
 body.admin-body[data-theme="light"] #table-system-glossary tbody td:nth-child(2) > div:last-child span:first-child {
   color: #475569 !important;
@@ -11780,7 +11705,7 @@ body.admin-body[data-theme="light"] #table-system-glossary tbody td:nth-child(4)
   color: #0f172a !important;
 }
 body.admin-body[data-theme="light"] #table-system-glossary tbody td:nth-child(5) code {
-  color: var(--primary-tactical, #38bdf8) !important;
+  color: var(--primary-tactical, #eeeeee) !important;
   background: rgba(2, 132, 199, 0.08) !important;
   border: 1px solid rgba(2, 132, 199, 0.22) !important;
 }
@@ -11861,7 +11786,7 @@ body.admin-body[data-theme="light"] .dashboard-academic-table tfoot td:nth-child
 body.admin-body[data-theme="light"] .dashboard-batch-row td:nth-child(2) span,
 body.admin-body[data-theme="light"] .dashboard-batch-row td:nth-child(3) span,
 body.admin-body[data-theme="light"] .dashboard-batch-row td:nth-child(4) span {
-  color: var(--primary-tactical, #38bdf8) !important;
+  color: var(--primary-tactical, #eeeeee) !important;
   font-weight: var(--fw-strong) !important;
 }
 
@@ -11903,7 +11828,7 @@ body.admin-body[data-theme="light"] .board-workspace-matrix tbody td {
 /* Student Count Column (STD: 1, 17, 24) in Board Matrix */
 body.admin-body[data-theme="light"] .board-workspace-matrix tbody td.col-board-std,
 body.admin-body[data-theme="light"] .board-workspace-matrix tbody td:nth-child(5) {
-  color: var(--primary-tactical, #38bdf8) !important;
+  color: var(--primary-tactical, #eeeeee) !important;
   font-weight: var(--fw-strong) !important;
 }
 
@@ -11965,7 +11890,7 @@ body.admin-body[data-theme="light"] #class-test-sessions-container thead tr,
 body.admin-body[data-theme="light"] .test-analytics-view thead tr,
 body.admin-body[data-theme="light"] #class-analytics-container thead tr,
 body.admin-body[data-theme="light"] #analytics-4col-matrix-container thead tr {
-  background: #0f172a !important;
+  background: var(--admin-header-bg, #141414) !important;
 }
 
 body.admin-body[data-theme="light"] .test-sessions-tab-wrapper thead th,
@@ -11973,8 +11898,8 @@ body.admin-body[data-theme="light"] #class-test-sessions-container thead th,
 body.admin-body[data-theme="light"] .test-analytics-view thead th,
 body.admin-body[data-theme="light"] #class-analytics-container thead th,
 body.admin-body[data-theme="light"] #analytics-4col-matrix-container thead th {
-  background: #0f172a !important;
-  color: #cccccc !important;
+  background: var(--admin-header-bg, #141414) !important;
+  color: #ffffff !important;
 }
 
 body.admin-body[data-theme="light"] .test-sessions-tab-wrapper tbody tr,
@@ -12012,13 +11937,20 @@ body.admin-body[data-theme="light"] #analytics-4col-matrix-container tbody tr:ho
   background: var(--admin-row-hover, #c4c7cc) !important;
 }
 
+body.admin-body[data-theme="light"] .test-sessions-tab-wrapper tbody td:not([style*="color:"]),
+body.admin-body[data-theme="light"] #class-test-sessions-container tbody td:not([style*="color:"]),
+body.admin-body[data-theme="light"] .test-analytics-view tbody td:not([style*="color:"]),
+body.admin-body[data-theme="light"] #class-analytics-container tbody td:not([style*="color:"]),
+body.admin-body[data-theme="light"] #analytics-4col-matrix-container tbody td:not([style*="color:"]) {
+  color: #000000 !important;
+}
+
 body.admin-body[data-theme="light"] .test-sessions-tab-wrapper tbody td,
 body.admin-body[data-theme="light"] #class-test-sessions-container tbody td,
 body.admin-body[data-theme="light"] .test-analytics-view tbody td,
 body.admin-body[data-theme="light"] #class-analytics-container tbody td,
 body.admin-body[data-theme="light"] #analytics-4col-matrix-container tbody td {
   border-bottom: 1px solid var(--admin-border-subtle, #898e98) !important;
-  color: #000000 !important;
 }
 
 body.admin-body[data-theme="light"] .col-analytics-target,
@@ -12063,13 +11995,17 @@ body.admin-body *::-webkit-scrollbar {
   background: var(--admin-scrollbar-track) !important;
 }
 
+body.admin-body *::-webkit-scrollbar-track {
+  background: var(--admin-scrollbar-track) !important;
+}
+
 body.admin-body *::-webkit-scrollbar-thumb {
   background: var(--admin-scrollbar-thumb) !important;
   border-radius: 4px !important;
 }
 
 body.admin-body *::-webkit-scrollbar-thumb:hover {
-  background: var(--admin-text-muted) !important;
+  background: #6b7280 !important;
 }
 
 /* ── STRICT 30PX HEADER & FOOTER LOCKING INVARIANT ── */
@@ -12472,7 +12408,7 @@ body.admin-body[data-theme="light"] th.col-sticky-2 {
 .status-ongoing,
 [data-status="ongoing"],
 [data-status="Ongoing"] {
-  color: var(--primary-tactical, #38bdf8) !important;
+  color: var(--primary-tactical, #eeeeee) !important;
   font-weight: var(--fw-strong) !important;
 }
 
@@ -12625,10 +12561,14 @@ html[data-institution="CEC"] body.admin-body[data-theme="light"] .datagrid-table
 html[data-institution="CEC"] body.admin-body[data-theme="light"] #class-attendance-grid thead th:not([class*="super-hdr-theme-"]),
 html[data-institution="CEC"] body.admin-body[data-theme="light"] #class-attendance-grid thead tr:nth-child(2) th,
 html[data-institution="CEC"] body.admin-body[data-theme="light"] #class-attendance-grid thead tr:nth-child(3) th,
+html[data-institution="CEC"] body.admin-body[data-theme="light"] .test-sessions-tab-wrapper thead tr,
+html[data-institution="CEC"] body.admin-body[data-theme="light"] .test-sessions-tab-wrapper thead th,
+html[data-institution="CEC"] body.admin-body[data-theme="light"] #class-test-sessions-container thead tr,
+html[data-institution="CEC"] body.admin-body[data-theme="light"] #class-test-sessions-container thead th,
 html[data-institution="CEC"] body.admin-body[data-theme="light"] tfoot.datagrid-tfoot,
 html[data-institution="CEC"] body.admin-body[data-theme="light"] .datagrid-tfoot tr.datagrid-summary-row td {
   background: #141414 !important;
-  color: #eeeeee !important;
+  color: #ffffff !important;
 }
 html[data-institution="CEC"] body.admin-body[data-theme="light"] thead tr.datagrid-super-header-row th.super-hdr:not(.super-hdr-identity):not(.super-hdr-students-data):not(.super-hdr-overall),
 html[data-institution="CEC"] body.admin-body[data-theme="light"] thead tr.bp-super-header-row th[class*="bp-sh-"] {

@@ -734,8 +734,8 @@ textarea {
   height: 30px;
   min-height: 30px;
   max-height: 30px;
-  background: #0b1324;
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: var(--admin-header-bg, #141414);
+  border: 1px solid rgba(255, 255, 255, 0.14);
   border-radius: 0;
   overflow: hidden;
   box-sizing: border-box;
@@ -743,18 +743,18 @@ textarea {
 .desk-level-switcher .desk-level-label {
   font-size: 12px;
   font-weight: var(--fw-title, 800);
-  color: #38bdf8;
+  color: #eeeeee;
   letter-spacing: 0.05em;
   display: flex;
   align-items: center;
   padding: 0 10px;
-  border-right: 1px solid rgba(255, 255, 255, 0.1);
-  background: rgba(255, 255, 255, 0.02);
+  border-right: 1px solid rgba(255, 255, 255, 0.12);
+  background: transparent;
   white-space: nowrap;
 }
 .desk-level-switcher .desk-lvl-btn {
   border: none;
-  border-right: 1px solid rgba(255, 255, 255, 0.08);
+  border-right: 1px solid rgba(255, 255, 255, 0.10);
   border-bottom: 3px solid transparent;
   border-radius: 0;
   height: 100%;
@@ -762,44 +762,46 @@ textarea {
   font-size: 12px;
   font-weight: var(--fw-title, 800);
   cursor: pointer;
+  background: transparent;
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: background 0.15s ease, color 0.15s ease;
+  transition: color 0.15s ease, border-color 0.15s ease;
 }
 .desk-level-switcher .desk-lvl-btn:last-child {
   border-right: none;
 }
 .desk-level-switcher .desk-lvl-btn:hover {
+  background: transparent;
 }
 .desk-level-switcher .desk-lvl-btn.lvl-1 {
   background: transparent;
-  color: #fca5a5;
+  color: #f87171;
 }
 .desk-level-switcher .desk-lvl-btn.lvl-1.active {
   opacity: 1;
-  background: rgba(255, 0, 0, 0.18);
-  color: #cccccc;
-  border-bottom: 3px solid var(--grade-e, #ff0000);
+  background: transparent;
+  color: #eeeeee;
+  border-bottom: 3px solid var(--grade-e, #ef4444);
 }
 .desk-level-switcher .desk-lvl-btn.lvl-2 {
-  background: rgba(234, 179, 8, 0.06);
-  color: #fde047;
+  background: transparent;
+  color: #facc15;
 }
 .desk-level-switcher .desk-lvl-btn.lvl-2.active {
   opacity: 1;
-  background: rgba(234, 179, 8, 0.16);
-  color: #cccccc;
-  border-bottom: 3px solid var(--grade-c, #ffff00);
+  background: transparent;
+  color: #eeeeee;
+  border-bottom: 3px solid var(--grade-c, #facc15);
 }
 .desk-level-switcher .desk-lvl-btn.lvl-3 {
-  background: rgba(var(--grade-a-rgb, 56, 189, 248), 0.06);
+  background: transparent;
   color: var(--grade-a, #38bdf8);
 }
 .desk-level-switcher .desk-lvl-btn.lvl-3.active {
   opacity: 1;
-  background: rgba(var(--grade-a-rgb, 56, 189, 248), 0.18);
-  color: #cccccc;
+  background: transparent;
+  color: #eeeeee;
   border-bottom: 3px solid var(--grade-a, #38bdf8);
 }
 

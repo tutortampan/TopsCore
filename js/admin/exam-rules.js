@@ -998,13 +998,13 @@ function renderEvaluationsRubricsViewHtml() {
  * Tab 6: Live Grade Simulator (Detailed Raw-Score Input & Official Transcript Breakdown)
  */
 function renderSimulatorViewHtml() {
-  const inpStyle = "width:100%; max-width:60px; height:20px; box-sizing:border-box; text-align:center; background:#090d16; border:1px solid rgba(255,255,255,0.22); color:var(--admin-text-main); border-radius:4px; font-size:12px; font-weight:var(--fw-strong); font-family:'Inter',sans-serif; font-variant-numeric:tabular-nums; outline:none; padding:0 10px;";
-  const selStyle = "height:30px; min-height:30px; max-height:30px; box-sizing:border-box; background:#090d16; border:1px solid rgba(255,255,255,0.22); color:var(--admin-text-main); border-radius:4px; font-size:12px; font-weight:var(--fw-strong); padding:0 10px; outline:none; width:100%;";
-  const hdrBtnStyle = "height:30px !important; min-height:30px !important; max-height:30px !important; line-height:30px !important; padding:0 10px; font-size:12px; font-weight:var(--fw-strong); background:transparent; border:1px solid rgba(255,255,255,0.2); color:#cbd5e1; border-radius:4px; cursor:pointer; display:inline-flex; align-items:center; gap:10px; white-space:nowrap;";
+  const inpStyle = "width:100%; max-width:60px; height:30px; box-sizing:border-box; text-align:center; background:var(--admin-surface-card, #ffffff); border:1px solid #cbd5e1; color:var(--admin-text-main, #141414); border-radius:10px; font-size:12px; font-weight:var(--fw-strong); font-family:'Inter',sans-serif; font-variant-numeric:tabular-nums; outline:none; padding:0 10px;";
+  const selStyle = "height:30px; min-height:30px; max-height:30px; box-sizing:border-box; background:var(--admin-surface-card, #ffffff); border:1px solid #cbd5e1; color:var(--admin-text-main, #141414); border-radius:10px; font-size:12px; font-weight:var(--fw-strong); padding:0 10px; outline:none; width:100%;";
+  const hdrBtnStyle = "height:30px !important; min-height:30px !important; max-height:30px !important; line-height:30px !important; padding:0 10px; font-size:12px; font-weight:var(--fw-strong); background:var(--admin-surface-card, #ffffff); border:1px solid #cbd5e1; color:var(--admin-text-main, #141414); border-radius:10px; cursor:pointer; display:inline-flex; align-items:center; gap:10px; white-space:nowrap;";
   const lblStyle = 'font-size:12px; font-weight:var(--fw-strong); color:var(--admin-text-main); white-space:nowrap; text-transform:uppercase; letter-spacing:0.02em;';
   const subStyle = 'font-size:12px; color:var(--admin-text-muted); font-variant-numeric:tabular-nums;';
-  const secCard = (accent) => `background:var(--admin-surface-bg); border:1px solid rgba(255,255,255,0.14); border-left:4px solid ${accent}; border-radius:6px; flex:1 1 auto; display:flex; flex-direction:column;`;
-  const secHdr = `height:30px; min-height:30px; box-sizing:border-box; display:flex; justify-content:space-between; align-items:center; padding:0 10px; background:rgba(255,255,255,0.03); border-bottom:1px solid rgba(255,255,255,0.08); gap:10px; flex-shrink:0;`;
+  const secCard = (accent) => `background:var(--admin-surface-card, #ffffff); border:1px solid #e2e8f0; border-left:4px solid ${accent}; border-radius:10px; flex:1 1 auto; display:flex; flex-direction:column;`;
+  const secHdr = `height:30px; min-height:30px; box-sizing:border-box; display:flex; justify-content:space-between; align-items:center; padding:0 10px; background:#f4f5f8; border-bottom:1px solid #e2e8f0; gap:10px; flex-shrink:0;`;
   const secBody = `padding:10px; display:flex; flex-direction:column; justify-content:center; gap:10px; flex:1 1 auto;`;
 
   const mkInp = (id, val, max, title = '') =>
@@ -1014,8 +1014,8 @@ function renderSimulatorViewHtml() {
     <div class="room-exam-sim-split" style="flex:1 1 0; min-height:0; overflow:hidden; display:grid; grid-template-columns:1fr 1fr; gap:10px; box-sizing:border-box;">
       
       <!-- Left (60%): CEC Grade Calculator -->
-      <div class="card" style="background:var(--admin-surface-card); border:1.5px solid rgba(255,255,255,0.16); border-radius:6px; display:flex; flex-direction:column; overflow:hidden; min-height:0;">
-        <div style="height:40px; min-height:40px; max-height:40px; box-sizing:border-box; display:flex; align-items:center; justify-content:space-between; padding:0 10px; background:var(--admin-surface-bg); border-bottom:1.5px solid rgba(255,255,255,0.14); flex-shrink:0;">
+      <div class="card" style="background:var(--admin-surface-card, #ffffff); border:1px solid #cbd5e1; border-radius:10px; display:flex; flex-direction:column; overflow:hidden; min-height:0;">
+        <div style="height:40px; min-height:40px; max-height:40px; box-sizing:border-box; display:flex; align-items:center; justify-content:space-between; padding:0 10px; background:var(--admin-surface-card, #ffffff); border-bottom:1px solid #e2e8f0; flex-shrink:0;">
           <span style="font-weight:var(--fw-strong); color:var(--admin-text-main); font-size:14px; text-transform:uppercase; letter-spacing:0.03em;">CEC Grade Calculator</span>
           <div style="display:flex; align-items:center; gap:10px;">
             <button type="button" class="btn btn-sm" onclick="window.applySimPreset('sample')" style="${hdrBtnStyle}">Sample</button>
@@ -1068,15 +1068,15 @@ function renderSimulatorViewHtml() {
             </div>
             <div style="${secBody}">
               <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:10px;">
-                <div style="background:rgba(255,255,255,0.02); border:1px solid rgba(255,255,255,0.08); border-radius:4px; padding:10px;">
+                <div style="background:#f4f5f8; border:1px solid #e2e8f0; border-radius:10px; padding:10px;">
                   <div style="${subStyle}; font-weight:var(--fw-strong); margin-bottom:10px;">Level 1 (Ex1 /15 · Ex2 /20)</div>
                   <div style="display:flex; align-items:center; gap:10px;">${mkInp('sim-g1-u1', 12, 15, 'Level 1 Exam 1 (/15)')} ${mkInp('sim-g1-u2', 17, 20, 'Level 1 Exam 2 (/20)')}</div>
                 </div>
-                <div style="background:rgba(255,255,255,0.02); border:1px solid rgba(255,255,255,0.08); border-radius:4px; padding:10px;">
+                <div style="background:#f4f5f8; border:1px solid #e2e8f0; border-radius:10px; padding:10px;">
                   <div style="${subStyle}; font-weight:var(--fw-strong); margin-bottom:10px;">Level 2 (Ex1 /30 · Ex2 /30)</div>
                   <div style="display:flex; align-items:center; gap:10px;">${mkInp('sim-g2-u1', 23, 30, 'Level 2 Exam 1 (/30)')} ${mkInp('sim-g2-u2', 22, 30, 'Level 2 Exam 2 (/30)')}</div>
                 </div>
-                <div style="background:rgba(255,255,255,0.02); border:1px solid rgba(255,255,255,0.08); border-radius:4px; padding:10px;">
+                <div style="background:#f4f5f8; border:1px solid #e2e8f0; border-radius:10px; padding:10px;">
                   <div style="${subStyle}; font-weight:var(--fw-strong); margin-bottom:10px;">Level 3 (Ex1 /15 · Ex2 /15)</div>
                   <div style="display:flex; align-items:center; gap:10px;">${mkInp('sim-g3-u1', 12, 15, 'Level 3 Exam 1 (/15)')} ${mkInp('sim-g3-u2', 13, 15, 'Level 3 Exam 2 (/15)')}</div>
                 </div>
@@ -1092,15 +1092,15 @@ function renderSimulatorViewHtml() {
             </div>
             <div style="${secBody}">
               <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:10px;">
-                <div style="background:rgba(255,255,255,0.02); border:1px solid rgba(255,255,255,0.08); border-radius:4px; padding:10px;">
+                <div style="background:#f4f5f8; border:1px solid #e2e8f0; border-radius:10px; padding:10px;">
                   <div style="${subStyle}; font-weight:var(--fw-strong); margin-bottom:10px;">Level 1 (Exam 1–3 /25)</div>
                   <div style="display:flex; align-items:center; gap:10px;">${mkInp('sim-s1-u1', 16, 25)} ${mkInp('sim-s1-u2', 17, 25)} ${mkInp('sim-s1-u3', 18, 25)}</div>
                 </div>
-                <div style="background:rgba(255,255,255,0.02); border:1px solid rgba(255,255,255,0.08); border-radius:4px; padding:10px;">
+                <div style="background:#f4f5f8; border:1px solid #e2e8f0; border-radius:10px; padding:10px;">
                   <div style="${subStyle}; font-weight:var(--fw-strong); margin-bottom:10px;">Level 2 (Exam 1–2 /25)</div>
                   <div style="display:flex; align-items:center; gap:10px;">${mkInp('sim-s2-u1', 19, 25)} ${mkInp('sim-s2-u2', 20, 25)}</div>
                 </div>
-                <div style="background:rgba(255,255,255,0.02); border:1px solid rgba(255,255,255,0.08); border-radius:4px; padding:10px;">
+                <div style="background:#f4f5f8; border:1px solid #e2e8f0; border-radius:10px; padding:10px;">
                   <div style="${subStyle}; font-weight:var(--fw-strong); margin-bottom:10px;">Level 3 (Exam 1–3 /25)</div>
                   <div style="display:flex; align-items:center; gap:10px;">${mkInp('sim-s3-u1', 17, 25)} ${mkInp('sim-s3-u2', 18, 25)} ${mkInp('sim-s3-u3', 19, 25)}</div>
                 </div>
@@ -1116,19 +1116,19 @@ function renderSimulatorViewHtml() {
             </div>
             <div style="${secBody}">
               <div style="display:grid; grid-template-columns:repeat(4, 1fr); gap:10px;">
-                <div style="background:rgba(255,255,255,0.02); border:1px solid rgba(255,255,255,0.08); border-radius:4px; padding:10px;">
+                <div style="background:#f4f5f8; border:1px solid #e2e8f0; border-radius:10px; padding:10px;">
                   <div style="${subStyle}; font-weight:var(--fw-strong); margin-bottom:10px;">Basic L1 (/100)</div>
                   <div style="display:flex; align-items:center; gap:10px;">${mkInp('sim-bas-u1', 78, 100)} ${mkInp('sim-bas-u2', 84, 100)}</div>
                 </div>
-                <div style="background:rgba(255,255,255,0.02); border:1px solid rgba(255,255,255,0.08); border-radius:4px; padding:10px;">
+                <div style="background:#f4f5f8; border:1px solid #e2e8f0; border-radius:10px; padding:10px;">
                   <div style="${subStyle}; font-weight:var(--fw-strong); margin-bottom:10px;">GFS L2 (/20)</div>
                   <div style="display:flex; align-items:center; gap:10px;">${mkInp('sim-gfs-u1', 16, 20)} ${mkInp('sim-gfs-u2', 17, 20)}</div>
                 </div>
-                <div style="background:rgba(255,255,255,0.02); border:1px solid rgba(255,255,255,0.08); border-radius:4px; padding:10px;">
+                <div style="background:#f4f5f8; border:1px solid #e2e8f0; border-radius:10px; padding:10px;">
                   <div style="${subStyle}; font-weight:var(--fw-strong); margin-bottom:10px;">Pronun. L3 (/25)</div>
                   <div style="display:flex; align-items:center; gap:10px;">${mkInp('sim-prn-u1', 16, 25)} ${mkInp('sim-prn-u2', 18, 25)}</div>
                 </div>
-                <div style="background:rgba(255,255,255,0.02); border:1px solid rgba(255,255,255,0.08); border-radius:4px; padding:10px;">
+                <div style="background:#f4f5f8; border:1px solid #e2e8f0; border-radius:10px; padding:10px;">
                   <div style="${subStyle}; font-weight:var(--fw-strong); margin-bottom:10px;">Story (/5)</div>
                   <div style="display:flex; align-items:center; gap:10px;">${mkInp('sim-sto-w1', 4, 5)} ${mkInp('sim-sto-w2', 4, 5)} ${mkInp('sim-sto-w3', 4, 5)} ${mkInp('sim-sto-w4', 5, 5)}</div>
                 </div>
@@ -1144,11 +1144,11 @@ function renderSimulatorViewHtml() {
             </div>
             <div style="${secBody}">
               <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
-                <div style="background:rgba(255,255,255,0.02); border:1px solid rgba(255,255,255,0.08); border-radius:4px; padding:10px;">
+                <div style="background:#f4f5f8; border:1px solid #e2e8f0; border-radius:10px; padding:10px;">
                   <div style="${subStyle}; font-weight:var(--fw-strong); margin-bottom:10px;">Panel 1: Main Examiner (Fl · Pr · Id · Gr /25)</div>
                   <div style="display:flex; align-items:center; gap:10px;">${mkInp('sim-p1-f', 21, 25)} ${mkInp('sim-p1-p', 20, 25)} ${mkInp('sim-p1-i', 22, 25)} ${mkInp('sim-p1-g', 21, 25)}</div>
                 </div>
-                <div style="background:rgba(255,255,255,0.02); border:1px solid rgba(255,255,255,0.08); border-radius:4px; padding:10px;">
+                <div style="background:#f4f5f8; border:1px solid #e2e8f0; border-radius:10px; padding:10px;">
                   <div style="${subStyle}; font-weight:var(--fw-strong); margin-bottom:10px;">Panel 2: Speaking Tutor (Fl · Pr · Gr · Co /25)</div>
                   <div style="display:flex; align-items:center; gap:10px;">${mkInp('sim-p2-f', 22, 25)} ${mkInp('sim-p2-p', 21, 25)} ${mkInp('sim-p2-g', 20, 25)} ${mkInp('sim-p2-c', 22, 25)}</div>
                 </div>
@@ -1159,8 +1159,8 @@ function renderSimulatorViewHtml() {
       </div>
 
       <!-- Right (40%): Official Transcript & Audit Breakdown -->
-      <div class="card" style="background:var(--admin-surface-card); border:1.5px solid rgba(255,255,255,0.16); border-radius:6px; display:flex; flex-direction:column; overflow:hidden; min-height:0;">
-        <div style="height:40px; min-height:40px; max-height:40px; box-sizing:border-box; display:flex; align-items:center; justify-content:space-between; padding:0 10px; background:var(--admin-surface-bg); border-bottom:1.5px solid rgba(255,255,255,0.14); flex-shrink:0;">
+      <div class="card" style="background:var(--admin-surface-card, #ffffff); border:1px solid #cbd5e1; border-radius:10px; display:flex; flex-direction:column; overflow:hidden; min-height:0;">
+        <div style="height:40px; min-height:40px; max-height:40px; box-sizing:border-box; display:flex; align-items:center; justify-content:space-between; padding:0 10px; background:var(--admin-surface-card, #ffffff); border-bottom:1px solid #e2e8f0; flex-shrink:0;">
           <span style="font-weight:var(--fw-strong); color:var(--admin-text-main); font-size:14px; text-transform:uppercase; letter-spacing:0.03em;">Official Transcript Breakdown</span>
           <span id="sim-overall-badge" style="font-size:12px; font-weight:var(--fw-strong); color:var(--admin-text-muted);">—</span>
         </div>

@@ -2453,7 +2453,7 @@ import {
                   : '#94a3b8';
                 const isSt = item.grade === '★' || item.grade === 'S';
                 const txt = isSt ? TOPSCORE_COLORS.TEXT_STAR : TOPSCORE_COLORS.TEXT_DARK;
-                chips += `<span class="task-mini-grade" style="background:${c}; color:${txt};" title="${label} Attempt: ${Math.round(item.effPct)}% (${item.grade})">${item.grade}</span>`;
+                chips += `<span class="task-mini-grade" style="background:transparent; color:${c};" title="${label} Attempt: ${Math.round(item.effPct)}% (${item.grade})">${item.grade}</span>`;
               } else {
                 chips += `<span class="task-mini-grade is-empty" title="Unattempted ${label} slot">—</span>`;
               }
@@ -4435,8 +4435,8 @@ import {
               : `<span style="color:#64748b !important; font-weight:var(--fw-body); font-family:'Inter', sans-serif;">—</span>`;
 
             const gradeH = hasAttempt
-              ? `<span class="grade-circle grade-circle-${String(dispGrd).toLowerCase()}" style="background:${cssClr} !important; width:24px; height:20px; font-size:12px; display:inline-flex; align-items:center; justify-content:center; border-radius:50%; font-weight:var(--fw-strong); box-shadow: none !important; font-family:'Inter', sans-serif;">${dispGrd}</span>`
-              : `<span class="grade-circle grade-circle-empty" style="background:rgba(255,255,255,0.08) !important; color:#64748b !important; width:24px; height:20px; font-size:12px; display:inline-flex; align-items:center; justify-content:center; border-radius:50%; font-weight:var(--fw-strong); box-shadow: none !important; font-family:'Inter', sans-serif; border: 1px dashed rgba(255,255,255,0.18);">—</span>`;
+              ? `<span class="grade-circle grade-circle-${String(dispGrd).toLowerCase()}" style="background:transparent !important; color:${cssClr} !important; width:24px; height:20px; font-size:12px; display:inline-flex; align-items:center; justify-content:center; border-radius:0; border:none; font-weight:var(--fw-strong); box-shadow:none !important; font-family:'Inter', sans-serif;">${dispGrd}</span>`
+              : `<span class="grade-circle grade-circle-empty" style="background:transparent !important; color:#64748b !important; width:24px; height:20px; font-size:12px; display:inline-flex; align-items:center; justify-content:center; border-radius:0; border:none; font-weight:var(--fw-strong); box-shadow:none !important; font-family:'Inter', sans-serif;">—</span>`;
 
             const rStyle = hasAttempt
               ? `background: linear-gradient(90deg, rgba(${cssRgb}, 0.10) 0%, rgba(${cssRgb}, 0.02) 60%, transparent 100%) !important; border-bottom: 1px solid rgba(${cssRgb}, 0.32) !important; border-top: none !important; box-shadow: none !important;`
@@ -4550,7 +4550,7 @@ import {
                 if (item) {
                   const ig = String(item.grade || 'E').trim().toUpperCase();
                   const igKey = (ig === '★' || ig === 'S') ? 'star' : ((ig === 'A' || ig === 'B' || ig === 'C' || ig === 'D' || ig === 'E') ? ig.toLowerCase() : 'e');
-                  chips += `<span class="task-mini-grade" style="background:var(--grade-${igKey});" title="${label} Attempt: ${Math.round(item.effPct)}% (${item.grade})">${item.grade}</span>`;
+                  chips += `<span class="task-mini-grade" style="background:transparent; color:var(--grade-${igKey});" title="${label} Attempt: ${Math.round(item.effPct)}% (${item.grade})">${item.grade}</span>`;
                 } else {
                   chips += `<span class="task-mini-grade is-empty" title="Unattempted ${label} slot">—</span>`;
                 }
@@ -4633,7 +4633,7 @@ import {
                 if (item) {
                   const ig = String(item.grade || 'E').trim().toUpperCase();
                   const igKey = (ig === '★' || ig === 'S') ? 'star' : ((ig === 'A' || ig === 'B' || ig === 'C' || ig === 'D' || ig === 'E') ? ig.toLowerCase() : 'e');
-                  chipsHtml += `<span class="task-mini-grade" style="background:var(--grade-${igKey});" title="Attempt: ${Math.round(item.effPct)}% (${item.grade})">${item.grade}</span>`;
+                  chipsHtml += `<span class="task-mini-grade" style="background:transparent; color:var(--grade-${igKey});" title="Attempt: ${Math.round(item.effPct)}% (${item.grade})">${item.grade}</span>`;
                 } else {
                   chipsHtml += `<span class="task-mini-grade is-empty" title="Unattempted slot">—</span>`;
                 }
@@ -4660,7 +4660,7 @@ import {
         const scoreHtml = `<span style="color:${cssClr} !important; font-weight:var(--fw-bold, 700); font-family:'Inter', sans-serif;">${displayScore.toFixed(0)}%${remSup}</span>`;
 
         // Zero Table Glow: No box-shadow on grade-circle
-        const gradeHtml = `<span class="grade-circle grade-circle-${String(dispGrade).toLowerCase()}" style="background:${cssClr} !important; width:24px; height:20px; font-size:12px; display:inline-flex; align-items:center; justify-content:center; border-radius:50%; font-weight:var(--fw-strong); box-shadow: none !important; font-family:'Inter', sans-serif;">${dispGrade}</span>`;
+        const gradeHtml = `<span class="grade-circle grade-circle-${String(dispGrade).toLowerCase()}" style="background:transparent !important; color:${cssClr} !important; width:24px; height:20px; font-size:12px; display:inline-flex; align-items:center; justify-content:center; border-radius:0; border:none; font-weight:var(--fw-strong); box-shadow:none !important; font-family:'Inter', sans-serif;">${dispGrade}</span>`;
 
         // Row styling without neon glow (Zero Table Glow Invariant)
         const rowClass = isEx ? 'completed-row is-exam-row' : 'completed-row';
@@ -6634,12 +6634,12 @@ import {
                 </div>
               </div>
               <div class="th-col th-point" style="display:flex; align-items:center; justify-content:center;">
-                <span class="leaderboard-score-val" style="color:${nickGradeClr}; font-weight:var(--fw-body); font-size:14px; font-variant-numeric:tabular-nums; font-family:'Inter', sans-serif;" title="${hasExam ? `Points: ${st.totalPoints} PTS • Exam SCR: ${st.overallScore}%` : `Points: ${st.totalPoints} PTS (No exams completed yet)`}">
+                <span class="leaderboard-score-val" style="color:${nickGradeClr}; font-weight:var(--fw-strong); font-size:12px; font-variant-numeric:tabular-nums; font-family:'Inter', sans-serif;" title="${hasExam ? `Points: ${st.totalPoints} PTS • Exam SCR: ${st.overallScore}%` : `Points: ${st.totalPoints} PTS (No exams completed yet)`}">
                   ${st.totalPoints}
                 </span>
               </div>
               <div class="th-col th-grade" style="display:flex; align-items:center; justify-content:center;">
-                <div class="leaderboard-grade-chip" data-grade="${hasExam ? gradeKey : 'NEW'}" style="background:${hasExam ? theme.color : 'var(--grade-chip-neutral-bg, rgba(148,163,184,0.2))'}; width:22px; height:20px; border-radius:6px; font-size:12px; font-weight:var(--fw-strong); display:flex; align-items:center; justify-content:center; color:${hasExam ? '#141414' : 'var(--grade-chip-neutral-txt, #cbd5e1)'}; font-family:'Inter', sans-serif;" title="${hasExam ? `Exam SCR: ${st.overallScore}%` : 'No exams completed yet'}">${gradeSymbol}</div>
+                <div class="leaderboard-grade-chip" data-grade="${hasExam ? gradeKey : 'NEW'}" style="background:transparent; border:none; width:22px; height:20px; border-radius:0; font-size:12px; font-weight:var(--fw-strong); display:flex; align-items:center; justify-content:center; color:${hasExam ? theme.color : '#64748b'}; font-family:'Inter', sans-serif;" title="${hasExam ? `Exam SCR: ${st.overallScore}%` : 'No exams completed yet'}">${gradeSymbol}</div>
               </div>
             </div>
           `;

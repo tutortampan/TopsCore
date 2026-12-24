@@ -242,8 +242,8 @@ export async function renderEnglishArea(container, opts = {}) {
       }, 16);
       const nameW = Math.max(minNameFloor, Math.min(300, Math.ceil(longestFullChars * 7.5) + 28));
 
-      const btcW = 46;
-      const dayW = 22;
+      const btcW = 60;
+      const dayW = 24;
       const wordsW = 60;
       const finesW = 70;
       const paidW = 70;

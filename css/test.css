@@ -2797,29 +2797,29 @@ div:has(> a[href*="netlify.com"]) {
   height: 50px;
   min-height: 50px;
   max-height: 50px;
-  border-radius: 14px;
+  border-radius: 10px;
   border: none;
   font-family: 'Inter', sans-serif;
   font-size: 16px;
   font-weight: var(--fw-title);
-  color: #cccccc;
+  color: #ffffff;
   background: var(--grade-a);
-  box-shadow: 0 4px 16px rgba(var(--grade-a-rgb), 0.35);
+  box-shadow: none;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 10px;
   cursor: pointer;
-  transition: transform 0.12s ease, background 0.2s ease, box-shadow 0.2s ease;
+  transition: background 0.2s ease;
 }
 
 .monologue-speak-btn:active {
-  transform: scale(0.98);
+  transform: none;
 }
 
 .monologue-speak-btn.is-recording {
   background: var(--grade-e);
-  box-shadow: 0 4px 16px rgba(var(--grade-e-rgb), 0.4);
+  box-shadow: none;
 }
 
 .monologue-recording-wave {
@@ -2839,9 +2839,9 @@ div:has(> a[href*="netlify.com"]) {
   gap: 5px;
   height: 50px;
   padding: 0 20px;
-  border-radius: 14px;
-  background: rgba(56, 189, 248, 0.12);
-  border: 1px solid rgba(56, 189, 248, 0.35);
+  border-radius: 10px;
+  background: var(--clr-surface-2, #e4e4e4);
+  border: none;
 }
 
 .monologue-wave-pill span {

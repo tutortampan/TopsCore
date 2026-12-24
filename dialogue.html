@@ -29,8 +29,6 @@
     html, body { background-color: #d5d5d5; color: #141414; }
     html[data-theme="light"][data-institution="CEC"], html[data-theme="light"][data-institution="CEC"] body { background-color: #d5d5d5 !important; color: #141414 !important; }
     html[data-theme="light"][data-institution="TOP"], html[data-theme="light"][data-institution="TOP"] body { background-color: #d3d6de !important; color: #141414 !important; }
-    html:not([data-theme="light"])[data-institution="CEC"], html:not([data-theme="light"])[data-institution="CEC"] body { background-color: #141414 !important; color: #eeeeee !important; }
-    html:not([data-theme="light"])[data-institution="TOP"], html:not([data-theme="light"])[data-institution="TOP"] body { background-color: #0f172a !important; color: #eeeeee !important; }
   </style>
   <link rel="icon" type="image/x-icon" href="favicon.ico">
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -79,7 +77,7 @@
       </div>
 
       <!-- 10-POINT DIALOGUE QUESTIONS TABLE -->
-      <div class="conv-transcript-wrap" id="transcript-feed" style="padding:0; overflow-y:auto; border-radius:12px;"></div>
+      <div class="conv-transcript-wrap" id="transcript-feed" style="padding:0; overflow-y:auto; border-radius:10px;"></div>
     </section>
   </main>
 
@@ -128,35 +126,35 @@
       <div class="conv-modal-body" style="gap: 10px;">
         <!-- 4 Horizontal Pillar Rows + Overall Score -->
         <div style="background:var(--clr-surface-2); border:none; border-radius:10px; padding:10px; display:flex; flex-direction:column; gap:10px; width:100%; box-sizing:border-box;">
-          <div style="display:flex; justify-content:space-between; align-items:center; font-size:12px; font-weight:var(--fw-strong); color:var(--clr-text-2); border-bottom:1px solid var(--clr-border-subtle); padding-bottom:6px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; font-size:12px; font-weight:var(--fw-strong); color:var(--clr-text-2); border-bottom:1px solid var(--clr-border-subtle); padding-bottom:10px;">
             <span>FLUENCY &amp; COHERENCE (25%)</span>
-            <span id="score-fluency-coherence" style="font-size:14px; color:var(--clr-accent, #38bdf8);">0 / 25</span>
+            <span id="score-fluency-coherence" style="font-size:14px; color:var(--clr-text-1); font-variant-numeric:tabular-nums;">0 / 25</span>
           </div>
-          <div style="display:flex; justify-content:space-between; align-items:center; font-size:12px; font-weight:var(--fw-strong); color:var(--clr-text-2); border-bottom:1px solid var(--clr-border-subtle); padding-bottom:6px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; font-size:12px; font-weight:var(--fw-strong); color:var(--clr-text-2); border-bottom:1px solid var(--clr-border-subtle); padding-bottom:10px;">
             <span>GRAMMAR (25%)</span>
-            <span id="score-grammar" style="font-size:14px; color:var(--clr-accent, #38bdf8);">0 / 25</span>
+            <span id="score-grammar" style="font-size:14px; color:var(--clr-text-1); font-variant-numeric:tabular-nums;">0 / 25</span>
           </div>
-          <div style="display:flex; justify-content:space-between; align-items:center; font-size:12px; font-weight:var(--fw-strong); color:var(--clr-text-2); border-bottom:1px solid var(--clr-border-subtle); padding-bottom:6px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; font-size:12px; font-weight:var(--fw-strong); color:var(--clr-text-2); border-bottom:1px solid var(--clr-border-subtle); padding-bottom:10px;">
             <span>VOCABULARY (25%)</span>
-            <span id="score-vocab" style="font-size:14px; color:var(--clr-accent, #38bdf8);">0 / 25</span>
+            <span id="score-vocab" style="font-size:14px; color:var(--clr-text-1); font-variant-numeric:tabular-nums;">0 / 25</span>
           </div>
-          <div style="display:flex; justify-content:space-between; align-items:center; font-size:12px; font-weight:var(--fw-strong); color:var(--clr-text-2); border-bottom:1px solid var(--clr-border-subtle); padding-bottom:6px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; font-size:12px; font-weight:var(--fw-strong); color:var(--clr-text-2); border-bottom:1px solid var(--clr-border-subtle); padding-bottom:10px;">
             <span>PRONUNCIATION (25%)</span>
-            <span id="score-pronunciation" style="font-size:14px; color:var(--clr-accent, #38bdf8);">0 / 25</span>
+            <span id="score-pronunciation" style="font-size:14px; color:var(--clr-text-1); font-variant-numeric:tabular-nums;">0 / 25</span>
           </div>
-          <div style="display:flex; justify-content:space-between; align-items:center; font-size:12px; font-weight:var(--fw-strong); color:var(--clr-text-1); padding-top:2px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; font-size:12px; font-weight:var(--fw-strong); color:var(--clr-text-1);">
             <span>OVERALL SCORE</span>
-            <span id="modal-final-points" style="font-size:14px; color:var(--grade-a);">0 / 100</span>
+            <span id="modal-final-points" style="font-size:14px; color:var(--grade-a); font-variant-numeric:tabular-nums;">0 / 100</span>
           </div>
         </div>
 
         <!-- Side-by-Side Score % & Grade Boxes (Matches Result Page) -->
         <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; width:100%;">
           <div style="background:var(--clr-surface-2); border:none; border-radius:10px; height:50px; display:flex; align-items:center; justify-content:center;">
-            <span id="modal-final-score" style="font-size:26px; font-weight:var(--fw-title); color:var(--grade-a); line-height:1;">0%</span>
+            <span id="modal-final-score" style="font-size:30px; font-weight:var(--fw-title); color:var(--grade-a); line-height:1; font-variant-numeric:tabular-nums;">0%</span>
           </div>
           <div style="background:var(--clr-surface-2); border:none; border-radius:10px; height:50px; display:flex; align-items:center; justify-content:center;">
-            <span id="modal-final-grade" style="font-size:26px; font-weight:var(--fw-title); color:var(--grade-a); line-height:1;">—</span>
+            <span id="modal-final-grade" style="font-size:30px; font-weight:var(--fw-title); color:var(--grade-a); line-height:1;">—</span>
           </div>
         </div>
 
@@ -171,17 +169,17 @@
 
       <!-- 3. CTA Area / Modal Footer (60px Panel per Invariant 1.5.2 & 1.5.4) -->
       <div class="conv-modal-footer modal-footer" style="display:flex; justify-content:space-between; align-items:center; width:100%; padding:0 10px; gap:10px; box-sizing:border-box;">
-        <button id="btn-return-dashboard" class="btn conv-btn-ghost-sec" type="button" style="height:40px; min-height:40px; line-height:40px; padding:0 20px; font-size:12px; font-weight:var(--fw-strong); border-radius:999px; box-sizing:border-box; color:#cccccc; background:rgba(255,0,0,0.15); border:1.5px solid var(--grade-e); cursor:pointer;">
+        <button id="btn-return-dashboard" class="btn conv-btn-ghost-sec" type="button" style="height:40px; min-height:40px; line-height:40px; padding:0 20px; font-size:12px; font-weight:var(--fw-strong); border-radius:10px; box-sizing:border-box; color:#141414; background:#e4e4e4; border:none; cursor:pointer;">
           CLOSE
         </button>
-        <button id="btn-view-report" class="btn" type="button" style="display:none; height:40px; min-height:40px; line-height:40px; padding:0 20px; font-size:12px; font-weight:var(--fw-strong); border-radius:999px; box-sizing:border-box; color:#090D16; background:var(--grade-a); border:none; box-shadow:none; cursor:pointer;">
+        <button id="btn-view-report" class="btn" type="button" style="display:none; height:40px; min-height:40px; line-height:40px; padding:0 20px; font-size:12px; font-weight:var(--fw-strong); border-radius:10px; box-sizing:border-box; color:#ffffff; background:var(--grade-a); border:none; box-shadow:none; cursor:pointer;">
           FULL REPORT &rarr;
         </button>
       </div>
     </div>
   </div>
 
-  <!-- Permanent Bottom Banner: Exactly 50px Height Locked Base Footer + PWA Refresh Button -->
+  <!-- Permanent Bottom Banner: Exactly 40px Height Locked Base Footer + PWA Refresh Button -->
   <footer id="bottom-app-banner" class="topscore-locked-banner">
     <img src="icons/topscore-logo-white.png" alt="TopsCore" class="banner-logo-img" style="height:20px;width:auto;object-fit:contain;display:block;" />
   </footer>

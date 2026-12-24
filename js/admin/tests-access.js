@@ -735,25 +735,25 @@ function renderExamColumnStudentTable(theme, activeBatchStudents, context = {}, 
       }
     } else if (isNormal) {
       statusText = 'Eligible';
-      statusColor = 'var(--grade-a, #00c000)';
+      statusColor = 'var(--admin-text-main, #0f172a)';
       tooltipText = 'Eligible for Normal Exam';
     } else if (isRemedial) {
-      statusText = bestStats.pts !== null ? `Remedial (${bestStats.pts} pts)` : 'Remedial';
-      statusColor = 'var(--grade-c, #ffff00)';
+      statusText = bestStats.pts !== null ? `Remedial (${bestStats.pts} PTS)` : 'Remedial';
+      statusColor = 'var(--grade-c, #b58900)';
       tooltipText = rEval?.statusLabel || rEval?.reason || 'Eligible for Remedial Session';
     } else if (isPassed) {
-      statusText = bestStats.pts !== null ? `Passed (${bestStats.pts} pts)` : 'Passed';
-      statusColor = bestStats.pct !== null ? getDynamicScoreColor(bestStats.pct, minPassScore) : 'var(--grade-a, #00c000)';
-      tooltipText = bestStats.pct !== null ? `Passed (${bestStats.pct}% • ${bestStats.pts ?? '—'} pts)` : (nEval?.statusLabel || 'Already passed');
+      statusText = bestStats.pts !== null ? `Passed (${bestStats.pts} PTS)` : 'Passed';
+      statusColor = 'var(--grade-a, #0369a1)';
+      tooltipText = bestStats.pct !== null ? `Passed (${bestStats.pct}% • ${bestStats.pts ?? '—'} PTS)` : (nEval?.statusLabel || 'Already passed');
     } else {
       const taskMatch = String(nEval?.statusLabel || '').match(/\((\d+)\s*\/\s*(\d+)\)/);
       if (taskMatch) {
         tasksDone = Number(taskMatch[1]);
         statusText = `Tasks ${taskMatch[1]}/${taskMatch[2]}`;
-        statusColor = '#94a3b8';
+        statusColor = 'var(--grade-e, #b91c2e)';
       } else {
         statusText = 'Not Ready';
-        statusColor = 'var(--grade-e, #ff0000)';
+        statusColor = 'var(--grade-e, #b91c2e)';
       }
     }
 
@@ -779,7 +779,7 @@ function renderExamColumnStudentTable(theme, activeBatchStudents, context = {}, 
   });
 
   const rowsHtml = items.length === 0
-    ? `<tr><td colspan="3" style="padding:20px; text-align:center; color:#64748b; font-size:12px;">No students in batch</td></tr>`
+    ? `<tr><td colspan="${isLiveSession ? 3 : 2}" style="padding:20px; text-align:center; color:#64748b; font-size:12px;">No students in batch</td></tr>`
     : items.map(item => {
         const displayName = typeof window.renderSmartStudentName === 'function'
           ? window.renderSmartStudentName(item.student.name, { nickname: item.student.nickname || '', studentId: item.student.id })
@@ -800,20 +800,20 @@ function renderExamColumnStudentTable(theme, activeBatchStudents, context = {}, 
         return `
           <tr style="height:40px; border-bottom:1px solid rgba(255,255,255,0.06);" title="${escapeHtml(item.student.name)} — ${escapeHtml(item.tooltipText)}">
             <td style="padding:0 10px; color:#cccccc; font-weight:var(--fw-strong); font-size:12px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${displayName}</td>
-            <td data-sort-val="${item.sortNumeric}" style="padding:0 8px; text-align:right; color:${item.statusColor}; font-weight:var(--fw-strong); font-size:12px; white-space:nowrap; font-variant-numeric:tabular-nums;">${escapeHtml(item.statusText)}</td>
-            <td style="padding:0 6px; text-align:center; white-space:nowrap;">${actionCellHtml}</td>
+            <td data-sort-val="${item.sortNumeric}" style="padding:0 10px; text-align:right; color:${item.statusColor} !important; font-weight:var(--fw-strong); font-size:12px; white-space:nowrap; font-variant-numeric:tabular-nums;">${escapeHtml(item.statusText)}</td>
+            ${isLiveSession ? `<td style="padding:0 6px; text-align:center; white-space:nowrap;">${actionCellHtml}</td>` : ''}
           </tr>
         `;
       }).join('');
 
   return `
-    <div class="table-wrap analytics-table-wrap" style="flex: 1 1 0 !important; min-height: 0 !important; height: 100% !important; overflow-y: auto !important; position: relative !important; background: var(--admin-bg-card, #0f172a); border: 1px solid rgba(255,255,255,0.08); border-radius: 8px; box-sizing: border-box;">
+    <div class="table-wrap analytics-table-wrap" style="flex: 1 1 0 !important; min-height: 0 !important; height: 100% !important; overflow-y: auto !important; position: relative !important; background: var(--admin-surface-card, #ffffff); border: 1px solid var(--admin-border-subtle, rgba(0,0,0,0.08)); border-radius: 8px; box-sizing: border-box;">
       <table class="table admin-standard-table" style="width: 100%; border-collapse: collapse; font-size: 12px; table-layout: fixed; margin: 0;">
         <thead>
           <tr style="height: 30px;">
             <th style="padding: 0 10px; text-align: left; color: var(--admin-text-muted, #94a3b8); position: sticky; top: 0; background: var(--admin-header-bg, #1e293b); z-index: 5; font-size: 12px; font-weight:var(--fw-strong);">STUDENT NAME</th>
-            <th style="width: 125px; padding: 0 8px; text-align: right; color: var(--admin-text-muted, #94a3b8); position: sticky; top: 0; background: var(--admin-header-bg, #1e293b); z-index: 5; font-size: 12px; font-weight:var(--fw-strong);">STATUS</th>
-            <th style="width: 125px; padding: 0 6px; text-align: center; color: var(--admin-text-muted, #94a3b8); position: sticky; top: 0; background: var(--admin-header-bg, #1e293b); z-index: 5; font-size: 12px; font-weight:var(--fw-strong);">ACTION</th>
+            <th style="width: ${isLiveSession ? '125px' : '135px'}; padding: 0 10px; text-align: right; color: var(--admin-text-muted, #94a3b8); position: sticky; top: 0; background: var(--admin-header-bg, #1e293b); z-index: 5; font-size: 12px; font-weight:var(--fw-strong);">STATUS</th>
+            ${isLiveSession ? '<th style="width: 125px; padding: 0 6px; text-align: center; color: var(--admin-text-muted, #94a3b8); position: sticky; top: 0; background: var(--admin-header-bg, #1e293b); z-index: 5; font-size: 12px; font-weight:var(--fw-strong);">ACTION</th>' : ''}
           </tr>
         </thead>
         <tbody>
@@ -1110,7 +1110,7 @@ export async function renderClassTestSessions(container, context = {}) {
     `;
     const rightHtml = `
       <div style="display:inline-flex; align-items:center; gap:8px;">
-        <span class="badge" style="background:${liveCount > 0 ? 'rgba(var(--grade-a-rgb),0.15)' : 'rgba(56, 189, 248, 0.14)'}; color:${liveCount > 0 ? 'var(--grade-a)' : 'var(--primary-tactical, #38bdf8)'}; border:1px solid ${liveCount > 0 ? 'rgba(var(--grade-a-rgb),0.3)' : 'rgba(56, 189, 248, 0.32)'}; font-size: 12px; font-weight:var(--fw-strong);">
+        <span style="color:${liveCount > 0 ? 'var(--grade-a)' : 'var(--admin-text-muted, #94a3b8)'}; font-size: 12px; font-weight:var(--fw-strong); letter-spacing:0.04em;">
           ${liveCount > 0 ? `${liveCount} SESSIONS LIVE` : 'SESSIONS STANDBY (0 LIVE)'}
         </span>
       </div>
@@ -1191,46 +1191,7 @@ export async function renderClassTestSessions(container, context = {}) {
   });
 
   container.innerHTML = `
-    <div class="test-sessions-tab-wrapper" style="display: flex; flex-direction: column; flex: 1 1 0; min-height: 0; height: 100%; overflow: hidden; padding: 2px 0 0;">
-      <!-- Single-Line Sleek Top Toolbar (Streamlined & Compact) -->
-      <div style="background: var(--admin-bg-card, #0f172a); border: 1px solid var(--admin-border-subtle, rgba(255,255,255,0.08)); border-radius: 8px; padding: 10px 20px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; box-shadow: 0 4px 12px rgba(0,0,0,0.25); flex-shrink: 0;">
-        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
-          <span style="font-size: 12px; text-transform:uppercase; letter-spacing:0.08em; font-weight:var(--fw-strong); color:var(--grade-a, #95ff00); display:flex; align-items:center; gap:5px;">
-            CLASS SESSIONS
-          </span>
-          <span style="color:var(--admin-border-subtle, rgba(255,255,255,0.2));">|</span>
-          <span style="font-size: 16px; font-weight:var(--fw-strong); color:var(--admin-text-main, #cccccc);">
-            ${escapeHtml(className || 'Class Hub')}
-          </span>
-          ${classProgramName ? `<span style="font-size: 12px; padding:2px 7px; border-radius:4px; background:rgba(var(--quad-c-rgb, 149, 255, 0),0.12); color:var(--grade-a, #95ff00); border:1px solid rgba(var(--quad-c-rgb, 149, 255, 0),0.25); font-weight:var(--fw-strong);">Program: ${escapeHtml(classProgramName)}</span>` : ''}
-        </div>
-
-        <div style="display:flex; align-items:center; gap:10px;">
-          ${isSingleBatch ? `
-            <div style="display:flex; align-items:center; gap:6px;">
-              <span style="font-size:12px; font-weight:var(--fw-strong); color:var(--admin-text-main, #cbd5e1);">Target Batch:</span>
-              <span class="badge" style="background:var(--admin-bg-card, #0f172a); border:1px solid rgba(56,189,248,0.3); color:var(--cyan-adaptive, #38bdf8); font-size:12px; font-weight:var(--fw-strong); padding:4px 10px; border-radius:6px;">Batch ${escapeHtml(effectiveBatches[0]?.name || _selectedBatchId || '—')} (${activeBatchStudents.length} Students)</span>
-              <input type="hidden" id="test-session-batch-select" value="${_selectedBatchId}">
-            </div>
-          ` : `
-            <label for="test-session-batch-select" style="font-size: 12px; font-weight:var(--fw-strong); color:var(--admin-text-main, #cbd5e1); margin:0; white-space:nowrap;">
-              Target Batch:
-            </label>
-            <select id="test-session-batch-select" class="form-control" style="background:var(--admin-bg-card, #0f172a); border:1px solid rgba(56,189,248,0.3); color:var(--admin-text-main, #cccccc); padding:5px 10px; border-radius:6px; font-weight:var(--fw-strong); font-size: 12px; min-width:180px; cursor:pointer;">
-              ${effectiveBatches.map(b => {
-                const bStuds = (classStudents || []).filter(s => s.batch_id === b.id).length;
-                const isSel = b.id === _selectedBatchId;
-                return `<option value="${b.id}" ${isSel ? 'selected' : ''}>Batch ${escapeHtml(b.name || b.id)} (${bStuds} Students)</option>`;
-              }).join('')}
-            </select>
-          `}
-
-          <button type="button" class="btn btn-secondary btn-sm" id="btn-refresh-test-sessions" style="padding:5px 10px; font-size: 12px; font-weight:var(--fw-strong); display:inline-flex; align-items:center; gap:5px;">
-            Refresh
-          </button>
-        </div>
-      </div>
-
+    <div class="test-sessions-tab-wrapper" style="display: flex; flex-direction: column; flex: 1 1 0; min-height: 0; height: 100%; overflow: hidden; padding: 0;">
       <!-- Multi-Exam Columns (Option B: 1 Card + Per-Exam Student Eligibility List Underneath Each Card) -->
       <div id="exam-session-active-card-container" style="display: grid; grid-template-columns: ${themesData.length <= 4 ? `repeat(${Math.max(1, themesData.length)}, minmax(0, 1fr))` : 'repeat(auto-fit, minmax(260px, 1fr))'}; gap: 10px; flex: 1 1 0; min-height: 0; height: 100%; overflow: hidden;">
         ${themesData.length > 0
@@ -2154,13 +2115,17 @@ function renderThemeCard(theme, context, themesData = [], cardIdx = 0) {
       : `${effWPace}s / question`;
   }
 
-  const examTitleStr = isNonVocab
-    ? escapeHtml(theme.name)
+  const rawExamTitleStr = isNonVocab
+    ? String(theme.name || '')
     : (hasExam
-        ? escapeHtml(examTest.title || `Theme ${code} Exam`)
+        ? String(examTest.title || `Theme ${code} Exam`)
         : (hasWords && hasPhrases
             ? 'Words Exam & Phrases Exam'
             : (hasWords ? 'Words Exam' : (hasPhrases ? 'Phrases Exam' : 'Tasks Only'))));
+  const examTopicPart = rawExamTitleStr.includes(' - ')
+    ? rawExamTitleStr.split(' - ').slice(1).join(' - ').trim()
+    : rawExamTitleStr;
+  const examTitleStr = escapeHtml(examTopicPart || rawExamTitleStr);
 
   const questionCountStr = isNonVocab
     ? `${theme.totalQuestions || 20} Questions &bull; ${escapeHtml(theme.moduleName || 'Exam Engine')}`
@@ -2222,17 +2187,17 @@ function renderThemeCard(theme, context, themesData = [], cardIdx = 0) {
             return `
           <div style="display: flex; justify-content: space-between; align-items: center; font-size: 12px;">
             <span style="color: var(--admin-text-muted, #94a3b8); font-weight:var(--fw-body);">Words:</span>
-            <span style="color: var(--cyan-adaptive, #38bdf8); font-weight:var(--fw-strong); font-variant-numeric: tabular-nums;">${cardEffWPace}s/Q &times; ${wCount} = ${fmtDur(cardWCalcMins)}</span>
+            <span style="color: var(--admin-text-main, #cccccc); font-weight:var(--fw-strong); font-variant-numeric: tabular-nums;">${cardEffWPace}s/Q &times; ${wCount} = ${fmtDur(cardWCalcMins)}</span>
           </div>
           <div style="display: flex; justify-content: space-between; align-items: center; font-size: 12px;">
             <span style="color: var(--admin-text-muted, #94a3b8); font-weight:var(--fw-body);">Phrases:</span>
-            <span style="color: var(--cyan-adaptive, #38bdf8); font-weight:var(--fw-strong); font-variant-numeric: tabular-nums;">${pCount > 0 ? `${cardEffPPace}s/Q &times; ${pCount} = ${fmtDur(cardPCalcMins)}` : '—'}</span>
+            <span style="color: var(--admin-text-main, #cccccc); font-weight:var(--fw-strong); font-variant-numeric: tabular-nums;">${pCount > 0 ? `${cardEffPPace}s/Q &times; ${pCount} = ${fmtDur(cardPCalcMins)}` : '—'}</span>
           </div>
           `;
           })() : `
           <div style="display: flex; justify-content: space-between; align-items: center; font-size: 12px;">
             <span style="color: var(--admin-text-muted, #94a3b8); font-weight:var(--fw-body);">Time / Question:</span>
-            <span style="color: var(--cyan-adaptive, #38bdf8); font-weight:var(--fw-strong); font-variant-numeric: tabular-nums;">${perQuestionPaceStr}</span>
+            <span style="color: var(--admin-text-main, #cccccc); font-weight:var(--fw-strong); font-variant-numeric: tabular-nums;">${perQuestionPaceStr}</span>
           </div>
           `}
           <div style="display: flex; justify-content: space-between; align-items: center; font-size: 12px;">
@@ -2282,7 +2247,7 @@ function renderThemeCard(theme, context, themesData = [], cardIdx = 0) {
           NORMAL (${eligibleNormalCount})
         </button>
         <button type="button" class="btn btn-wireframe-remidi ${eligibleRemedialCount === 0 ? 'btn-dimmed' : ''} btn-theme-open-session" data-theme="${code}" data-exam-key="${escapeHtml(examKey)}" data-mode="remedial" style="${halfBtnStyle}" title="Open Remedial Session (Max 60%) - ${eligibleRemedialCount} Eligible" ${eligibleRemedialCount === 0 ? 'disabled' : ''}>
-          REMEDI (${eligibleRemedialCount})
+          REMEDIAL (${eligibleRemedialCount})
         </button>
       </div>
     `;
@@ -2403,8 +2368,8 @@ function renderThemeCard(theme, context, themesData = [], cardIdx = 0) {
   const cardActionRows = [row2Content, row3Content].filter(Boolean).join('');
 
   return `
-    <div class="theme-test-card-frame" style="height:300px !important; min-height:300px !important; max-height:300px !important; flex-shrink:0 !important; padding:0 !important; box-sizing:border-box !important; border:1px solid var(--admin-border-subtle, rgba(255,255,255,0.1)) !important; background:var(--admin-bg-card, #0f172a) !important; border-radius:10px !important; display:flex !important; flex-direction:column !important; justify-content:space-between !important; overflow:visible !important;">
-      <div class="theme-test-card-inner" style="height:100% !important; display:flex !important; flex-direction:column !important; justify-content:space-between !important; background:transparent !important; border:none !important; padding:0 !important; gap:0 !important; overflow:visible !important;">
+    <div class="theme-test-card-frame" style="flex-shrink:0 !important; padding:0 !important; box-sizing:border-box !important; border:1px solid var(--admin-border-subtle, rgba(255,255,255,0.1)) !important; background:var(--admin-bg-card, #0f172a) !important; border-radius:10px !important; display:flex !important; flex-direction:column !important; justify-content:space-between !important; overflow:visible !important;">
+      <div class="theme-test-card-inner" style="display:flex !important; flex-direction:column !important; justify-content:space-between !important; background:transparent !important; border:none !important; padding:0 !important; gap:10px !important; overflow:visible !important;">
         ${topBlock}
         ${cardActionRows ? `<div style="padding:0 10px 10px 10px; display:flex; flex-direction:column; gap:10px;">${cardActionRows}</div>` : ''}
       </div>

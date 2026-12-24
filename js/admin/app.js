@@ -439,11 +439,8 @@ import { renderClassVocabularyAnalytics } from './class-analytics.js?v=20261113_
 import { renderVocabularyVault, openTestBuilderModal as openVocabWizard } from './vocab-vault.js?v=20261201_v695';
 import { renderBasicEnglishQuestionBank, BASIC_ENGLISH_BANK_QUESTIONS } from './basic-english-bank.js?v=20261128_v6';
 import { renderModules } from './modules.js?v=20261106_v160';
-import { renderAuditLog, renderSettings, renderInterfaceSettings, renderDataHealth, renderRecycleBin } from './desk.js?v=20261201_v666';
-import { renderSystemArchitecture } from './system-architecture.js?v=20261121_v656';
-import { renderSystemGlossary } from './system-glossary.js?v=20261121_v105';
+import { renderAuditLog, renderSettings, renderDataHealth, renderRecycleBin } from './desk.js?v=20261201_v666';
 import { renderExamRules } from './exam-rules.js?v=20261202_v3';
-import { renderTableDesigns } from './table-designs.js?v=20261121_v106';
 import { renderClassMeetingsAttendance } from './class-attendance.js?v=20261123_v678';
 import { openCrudModal, openBulkEditTestsModal } from './crud-modals.js?v=20261115_v528';
 import { renderCurriculum } from './curriculum-management.js?v=20261201_v161';
@@ -457,7 +454,6 @@ if (typeof window !== 'undefined') {
   window.renderAcademicGradebook = renderAcademicGradebook;
   window.renderStudentsRegistration = renderStudentsRegistration;
   window.openStudentFullEdit = openStudentFullEdit;
-  window.renderSystemGlossary = renderSystemGlossary;
   window.renderExamRules = renderExamRules;
   window.handleOpenClassTestBuilder = (classId, className) => {
     const n = (className || '').toLowerCase();
@@ -483,7 +479,7 @@ if (typeof window !== 'undefined') {
       institutions: 'Batches', students: 'Students', alumni: 'Alumni', 'import-students': 'Students Registration', 'student-registration': 'Students Registration', 'students-registration': 'Students Registration', 'progress-view': 'Student Progress',
       Classes: 'Curriculum & Classes', classes: 'Classes', class_instances: 'Class Instances', levels: 'Levels', topics: 'Topics', questions: 'Question Bank', vocab_vault: 'Vocabulary Vault', modules: 'Modules (Core Engines)', 'import-questions': 'Import Questions', 'export-questions': 'Export Questions',
       tests: 'Test Analytics', 'test-access': 'Test Access', assignments: 'Assignments & Rosters', results: 'Test Results', recalibrator: 'Test Engine Recalibration', question_types: 'Validation Dictionary',
-      audit: 'Activity & Audit Logs', settings: 'Site Settings & Cost Guard', 'interface-settings': 'System Designs', 'system-designs': 'System Designs', 'system-palette': 'System Designs', palette: 'System Designs', interface: 'System Designs', 'interface-setting': 'System Designs', 'system-glossary': 'System Glossary', 'system_glossary': 'System Glossary', glossary: 'System Glossary', recycle: 'Recycle Bin', health: 'Data Health & Connectivity',
+      audit: 'Activity & Audit Logs', settings: 'Site Settings & Cost Guard', recycle: 'Recycle Bin', health: 'Data Health & Connectivity',
       'class-panel': 'Class Panel'
     };
 
@@ -496,7 +492,7 @@ if (typeof window !== 'undefined') {
       Classes: 'CLASS', classes: 'CLASS', class_instances: 'CLASS', levels: 'CLASS', topics: 'CLASS', questions: 'CLASS', question_types: 'CLASS', 'import-questions': 'CLASS', 'export-questions': 'CLASS',
       tests: 'CLASS', 'test-access': 'CLASS', assignments: 'CLASS', results: 'CLASS', import_ai_tests: 'CLASS',
       'class-panel': 'CLASS', 'class-hub': 'CLASS',
-      audit: 'DATA', settings: 'DATA', 'interface-settings': 'DATA', 'system-palette': 'DATA', palette: 'DATA', interface: 'DATA', 'interface-setting': 'DATA', 'system-glossary': 'DATA', 'system_glossary': 'DATA', glossary: 'DATA', recycle: 'DATA', health: 'DATA', recalibrator: 'DATA', modules: 'DATA', vocab_vault: 'DATA'
+      audit: 'DATA', settings: 'DATA', recycle: 'DATA', health: 'DATA', recalibrator: 'DATA', modules: 'DATA', vocab_vault: 'DATA'
     };
 
     // Section alias map to guarantee 100% backward compatibility & resilient routing
@@ -521,19 +517,6 @@ if (typeof window !== 'undefined') {
       'recalibrator': 'settings',
       'class-recalibrator': 'settings',
       'tests-recalibrator': 'settings',
-
-      // System Designs (Pillar D)
-      'system-designs': 'interface-settings',
-      'system_designs': 'interface-settings',
-      'system-palette': 'interface-settings',
-      'palette': 'interface-settings',
-      'interface': 'interface-settings',
-      'interface-setting': 'interface-settings',
-      'interface_settings': 'interface-settings',
-      'interface-system': 'interface-settings',
-      'desk-interface': 'interface-settings',
-      'system_glossary': 'system-glossary',
-      'glossary': 'system-glossary',
 
       // Curriculum & Classes
       'board': 'organization',
@@ -930,8 +913,8 @@ if (typeof window !== 'undefined') {
         sectionTitles[sec]
         || ['students', 'class-hub', 'settings', 'vocab_vault', 'classes-hub', 'classes',
             'institutions', 'modules', 'organization', 'board', 'curriculum',
-            'system-glossary', 'glossary', 'dashboard', 'alumni', 'english-area',
-            'student-registration', 'tests', 'interface-settings'].includes(sec)
+            'dashboard', 'alumni', 'english-area',
+            'student-registration', 'tests'].includes(sec)
       );
     }
 
@@ -3228,9 +3211,12 @@ if (typeof window !== 'undefined') {
             let navButtonsHtml = '';
             if (isThemeOverview || isStorytellingClass || (Number(window._classHubCompTargetReps) || 3) <= 3) {
               // Master Overview (or Storytelling where all topics fit in each Theme Overview): 5 Equal-Width Buttons (OVERVIEW + THEME A..D)
+              const _isCecInst = (document.documentElement?.getAttribute('data-institution') || document.body?.getAttribute('data-institution') || 'CEC').toUpperCase() === 'CEC';
+              const _ovBg = 'var(--primary-tactical, #b58900)';
+              const _ovText = _isCecInst ? '#141414' : '#eeeeee';
               const ovBtnStyle = isThemeOverview
-                ? `${navBtnBase} background: #38bdf8 !important; border: 1px solid #38bdf8 !important; color: #090d16 !important; box-shadow: 0 0 10px rgba(56,189,248,0.45) !important;`
-                : `${navBtnBase} background: transparent !important; border: 1px solid #38bdf8 !important; color: #38bdf8 !important;`;
+                ? `${navBtnBase} background: ${_ovBg} !important; border: 1px solid ${_ovBg} !important; color: ${_ovText} !important; box-shadow: none !important;`
+                : `${navBtnBase} background: transparent !important; border: 1px solid ${_ovBg} !important; color: ${_ovBg} !important;`;
               const ovBtnHtml = `<button type="button" class="btn btn-sm btn-subpanel-nav btn-subpanel-theme ${isThemeOverview ? 'active' : ''}" onclick="window.switchClassAttendanceTheme('ALL')" style="${ovBtnStyle}" title="Master Overview (All Themes Matrix)">OVERVIEW</button>`;
 
               const themeBtnsHtml = sortedThemes.map(tc => {
@@ -3837,6 +3823,7 @@ if (typeof window !== 'undefined') {
                     { label: 'TEST IDENTITY', colSpan: 3, className: 'super-hdr super-hdr-divider' },
                     { label: 'RULES & QUESTIONS', colSpan: 3, className: 'super-hdr super-hdr-divider' },
                     { label: 'WORDS', colSpan: 5, className: 'super-hdr super-hdr-divider', style: 'color:#38bdf8 !important;' },
+                    { key: 'timeLimit', rowSpan: 2, className: 'super-hdr super-hdr-divider', style: 'border-left:none !important;' },
                     { label: 'REMEDIAL', colSpan: 4, className: 'super-hdr super-hdr-divider', style: 'color:var(--grade-c, #ffff00) !important;' },
                     { label: 'CHAIN & STATUS', colSpan: 3, className: 'super-hdr' }
                   ])
@@ -3942,7 +3929,7 @@ if (typeof window !== 'undefined') {
                 align: 'center',
                 render: (val, row) => {
                   const mod = String(row.answerType || 'Selection');
-                  return `<span style="font-size:12px; color:#38bdf8; font-weight:var(--fw-strong); white-space:nowrap;">${escapeHtml(mod)}</span>`;
+                  return `<span style="font-size:12px; color:var(--admin-text-main, var(--clr-text-1)); font-weight:var(--fw-body); white-space:nowrap;">${escapeHtml(mod)}</span>`;
                 }
               }] : []),
               ...(isVocabClassTable ? [{
@@ -3971,7 +3958,7 @@ if (typeof window !== 'undefined') {
                 align: 'center',
                 render: (val, row) => {
                   const currentMin = row.minScore || 60;
-                  const passColor = 'var(--grade-c, #ffff00)';
+                  const passColor = 'var(--admin-text-main, var(--clr-text-1))';
                   const isEditOn = document.body.classList.contains('global-edit-mode-on') || (typeof window.isGlobalEditModeActive === 'function' && window.isGlobalEditModeActive());
                   if (isEditOn) {
                     return `<div style="display:inline-flex; align-items:center; gap:3px;">
@@ -3979,7 +3966,7 @@ if (typeof window !== 'undefined') {
                       <span style="font-size:12px; color:var(--admin-text-muted, #94a3b8); font-weight:var(--fw-strong);">%</span>
                     </div>`;
                   }
-                  return `<span style="font-size:12px; font-weight:var(--fw-strong); font-variant-numeric:tabular-nums; color:${passColor};" title="Passing Score: ${currentMin}%">${currentMin}%</span>`;
+                  return `<span style="font-size:12px; font-weight:var(--fw-body); font-variant-numeric:tabular-nums; color:${passColor};" title="Passing Score: ${currentMin}%">${currentMin}%</span>`;
                 }
               },
               {
@@ -3993,7 +3980,7 @@ if (typeof window !== 'undefined') {
                   const pay = row._raw?.payload || {};
                   const explicitPts = pay.min_points != null ? Number(pay.min_points) : null;
                   const minPts = explicitPts != null ? explicitPts : passPct;
-                  return `<span style="font-size:12px; font-weight:var(--fw-strong); font-variant-numeric:tabular-nums; color:#38bdf8;" title="Minimum Points: ${minPts} / 100 PTS (${passPct}%)">${minPts} PTS</span>`;
+                  return `<span style="font-size:12px; font-weight:var(--fw-body); font-variant-numeric:tabular-nums; color:var(--admin-text-main, var(--clr-text-1));" title="Minimum Points: ${minPts} / 100 PTS (${passPct}%)">${minPts} PTS</span>`;
                 }
               }
               ] : []),
@@ -4102,7 +4089,7 @@ if (typeof window !== 'undefined') {
                   align: 'center',
                   render: (val, row) => {
                     const currentMin = row.minScore || 60;
-                    return `<span style="font-size:12px; font-weight:var(--fw-strong); font-variant-numeric:tabular-nums; color:var(--grade-c, #ffff00);" title="Words Passing Score: ${currentMin}%">${currentMin}%</span>`;
+                    return `<span style="font-size:12px; font-weight:var(--fw-body); font-variant-numeric:tabular-nums; color:var(--admin-text-main, var(--clr-text-1));" title="Words Passing Score: ${currentMin}%">${currentMin}%</span>`;
                   }
                 },
                 {
@@ -4116,7 +4103,7 @@ if (typeof window !== 'undefined') {
                     const wCount = Number(row.wordsCount || 0);
                     if (wCount <= 0) return `<span style="font-size:12px; color:var(--clr-text-3, #64748b);">—</span>`;
                     const minPts = Math.round((passPct / 100) * wCount);
-                    return `<span style="font-size:12px; font-weight:var(--fw-strong); font-variant-numeric:tabular-nums; color:#38bdf8;" title="Words Min Points: ${minPts} / ${wCount} PTS (${passPct}%)">${minPts}</span>`;
+                    return `<span style="font-size:12px; font-weight:var(--fw-body); font-variant-numeric:tabular-nums; color:var(--admin-text-main, var(--clr-text-1));" title="Words Min Points: ${minPts} / ${wCount} PTS (${passPct}%)">${minPts}</span>`;
                   }
                 },
                 ...(hasPhrasesInClass ? [
@@ -4183,7 +4170,7 @@ if (typeof window !== 'undefined') {
                   align: 'center',
                   render: (val, row) => {
                     const currentMin = row.minScore || 60;
-                    return `<span style="font-size:12px; font-weight:var(--fw-strong); font-variant-numeric:tabular-nums; color:var(--grade-c, #ffff00);" title="Phrases Passing Score: ${currentMin}%">${currentMin}%</span>`;
+                    return `<span style="font-size:12px; font-weight:var(--fw-body); font-variant-numeric:tabular-nums; color:var(--admin-text-main, var(--clr-text-1));" title="Phrases Passing Score: ${currentMin}%">${currentMin}%</span>`;
                   }
                 },
                 {
@@ -4197,7 +4184,7 @@ if (typeof window !== 'undefined') {
                     const pCount = Number(row.phrasesCount || 0);
                     if (pCount <= 0) return `<span style="font-size:12px; color:var(--clr-text-3, #64748b);">—</span>`;
                     const minPts = Math.round((passPct / 100) * pCount);
-                    return `<span style="font-size:12px; font-weight:var(--fw-strong); font-variant-numeric:tabular-nums; color:#c084fc;" title="Phrases Min Points: ${minPts} / ${pCount} PTS (${passPct}%)">${minPts}</span>`;
+                    return `<span style="font-size:12px; font-weight:var(--fw-body); font-variant-numeric:tabular-nums; color:var(--admin-text-main, var(--clr-text-1));" title="Phrases Min Points: ${minPts} / ${pCount} PTS (${passPct}%)">${minPts}</span>`;
                   }
                 }
                 ] : []),
@@ -4256,7 +4243,7 @@ if (typeof window !== 'undefined') {
                 render: (val, row) => {
                   const p = String(row.remPass || '—');
                   if (p === '—') return `<span style="font-size:12px; color:var(--clr-text-3, #64748b);">—</span>`;
-                  return `<span style="font-size:12px; font-weight:var(--fw-strong); color:var(--grade-c, #ffff00); white-space:nowrap; font-variant-numeric:tabular-nums;" title="Remedial Passing Score (-20% penalty)">${escapeHtml(p)}</span>`;
+                  return `<span style="font-size:12px; font-weight:var(--fw-body); color:var(--admin-text-main, var(--clr-text-1)); white-space:nowrap; font-variant-numeric:tabular-nums;" title="Remedial Passing Score (-20% penalty)">${escapeHtml(p)}</span>`;
                 }
               },
               {
@@ -4273,7 +4260,7 @@ if (typeof window !== 'undefined') {
                   const qTotal = topicCount !== undefined && topicCount !== null ? Number(topicCount) : (Number(row.qCount) || 0);
                   if (qTotal <= 0) return `<span style="font-size:12px; color:var(--clr-text-3, #64748b);">—</span>`;
                   const minPts = Math.round((pct / 100) * qTotal);
-                  return `<span style="font-size:12px; font-weight:var(--fw-strong); color:#38bdf8; white-space:nowrap; font-variant-numeric:tabular-nums;" title="Remedial Min Points: ${minPts} / ${qTotal} PTS (${pct}%)">${minPts}</span>`;
+                  return `<span style="font-size:12px; font-weight:var(--fw-body); color:var(--admin-text-main, var(--clr-text-1)); white-space:nowrap; font-variant-numeric:tabular-nums;" title="Remedial Min Points: ${minPts} / ${qTotal} PTS (${pct}%)">${minPts}</span>`;
                 }
               }
               ] : []),
@@ -4321,14 +4308,14 @@ if (typeof window !== 'undefined') {
                   const isPub = st === 'published';
                   const isEditOn = document.body.classList.contains('global-edit-mode-on') || (typeof window.isGlobalEditModeActive === 'function' && window.isGlobalEditModeActive());
                   if (isEditOn) {
-                    return `<select class="form-control form-control-sm input-test-status-select" data-test-id="${row.id}" data-test-title="${escapeHtml(row.title || 'Test')}" data-original-status="${st}" style="height:20px !important; font-size:12px; font-weight:var(--fw-strong); background:var(--admin-surface-subtle, #0d1424); border:1px solid rgba(56,189,248,0.4); border-radius:4px; color:${isPub ? 'var(--grade-a)' : '#94a3b8'}; padding:0 4px; width:100%; box-sizing:border-box;">
-                      <option value="published" ${isPub ? 'selected' : ''} style="color:var(--grade-a); background:#0f172a;">Published</option>
-                      <option value="draft" ${!isPub ? 'selected' : ''} style="color:#94a3b8; background:#0f172a;">Draft</option>
+                    return `<select class="form-control form-control-sm input-test-status-select" data-test-id="${row.id}" data-test-title="${escapeHtml(row.title || 'Test')}" data-original-status="${st}" style="height:20px !important; font-size:12px; font-weight:var(--fw-strong); background:var(--admin-surface-subtle, #0d1424); border:1px solid rgba(255,255,255,0.28); border-radius:4px; color:${isPub ? 'var(--admin-text-main, var(--clr-text-1))' : 'var(--grade-c)'}; padding:0 4px; width:100%; box-sizing:border-box;">
+                      <option value="published" ${isPub ? 'selected' : ''} style="color:#eeeeee; background:#0f172a;">Published</option>
+                      <option value="draft" ${!isPub ? 'selected' : ''} style="color:var(--grade-c); background:#0f172a;">Draft</option>
                       <option value="delete" style="color:var(--grade-e, #ff0000); background:#0f172a; font-weight:var(--fw-strong);">Delete</option>
                     </select>`;
                   }
                   const displayStatus = st.charAt(0).toUpperCase() + st.slice(1);
-                  return `<span style="font-size:12px; font-weight:var(--fw-body); color:${isPub ? 'var(--grade-a)' : '#94a3b8'};">${escapeHtml(displayStatus)}</span>`;
+                  return `<span style="font-size:12px; font-weight:${isPub ? 'var(--fw-body)' : 'var(--fw-strong)'}; color:${isPub ? 'var(--admin-text-main, var(--clr-text-1))' : 'var(--grade-c)'};">${escapeHtml(displayStatus)}</span>`;
                 }
               }
             ]
@@ -6945,8 +6932,8 @@ if (typeof window !== 'undefined') {
                       const gradeColor = typeof getGradeColorByScore === 'function' ? getGradeColorByScore(scoreVal) : '#94a3b8';
                       const isGradeS = cleanGrade === '★' || cleanGrade === 'S';
                       gradeHtml = isGradeS
-                        ? `<span class="grid-grade-val grid-grade-val-${row.id}-${tc.toLowerCase()} grid-grade-star grid-grade-box" data-grade="★" title="Theme ${tc} Grade ★ (100% Excellent)">★</span>`
-                        : `<span class="grid-grade-val grid-grade-val-${row.id}-${tc.toLowerCase()} grid-grade-box" data-grade="${cleanGrade}" title="Theme ${tc} Grade ${cleanGrade}">${cleanGrade}</span>`;
+                        ? `<span class="grid-grade-val grid-grade-star" style="color:var(--grade-a); font-size:14px; font-weight:var(--fw-title); line-height:1;" title="Theme ${tc} Grade ★ (100% Excellent)">★</span>`
+                        : `<span class="grid-grade-val" style="color:${gradeColor}; font-weight:var(--fw-strong); font-size:12px; line-height:1;" title="Theme ${tc} Grade ${cleanGrade}">${cleanGrade}</span>`;
                     }
 
                     const examTestIds = new Set(examAsms.map(e => e.id));
@@ -6963,7 +6950,7 @@ if (typeof window !== 'undefined') {
                     } else if (isForgiven) {
                       passHtml = `<span class="status-badge-forgive" style="color:var(--grade-e); font-weight:var(--fw-strong); font-size:12px;" title="Forgiven Waiver Granted (Grade F - Passed)">F</span>`;
                     } else if (hasExamAttempt && isPassed) {
-                      passHtml = `<span class="pass-icon-box" title="Passed (${scoreVal}%)"><span class="pass-icon-circle"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span></span>`;
+                      passHtml = `<span style="color:var(--grade-a); display:inline-flex; align-items:center;" title="Passed (${scoreVal}%)">${getSvgIcon('check-circle', 14)}</span>`;
                     } else if (hasExamAttempt && !isPassed) {
                       passHtml = `<span style="color:var(--grade-e); font-weight:var(--fw-strong); font-size:12px;" title="Failed (${scoreVal}%) — Remedial Required">R</span>`;
                     }
@@ -7246,10 +7233,10 @@ if (typeof window !== 'undefined') {
                     const gradeColor = typeof getGradeColorByScore === 'function' ? getGradeColorByScore(scoreVal, storyPassOpts) : '#94a3b8';
                     const isGradeS = cleanGrade === '★' || cleanGrade === 'S';
                     gradeHtml = isGradeS
-                      ? `<span class="grid-grade-val grid-grade-star grid-grade-box" data-grade="★" title="Theme ${tc} Grade ★ (100% Excellent)">★</span>`
-                      : `<span class="grid-grade-val grid-grade-box" data-grade="${cleanGrade}" title="Theme ${tc} Grade ${cleanGrade}">${cleanGrade}</span>`;
+                      ? `<span class="grid-grade-val grid-grade-star" style="color:var(--grade-a); font-size:14px; font-weight:var(--fw-title); line-height:1;" title="Theme ${tc} Grade ★ (100% Excellent)">★</span>`
+                      : `<span class="grid-grade-val" style="color:${gradeColor}; font-weight:var(--fw-strong); font-size:12px; line-height:1;" title="Theme ${tc} Grade ${cleanGrade}">${cleanGrade}</span>`;
                   } else if (isTaskCompleted) {
-                    gradeHtml = `<span class="status-icon-box status-icon-box--lock" title="Exam Ready & Unlocked (${earnedTasks}/${maxTasks} Tasks Done). Waiting for student attempt."><span class="status-icon-circle">${getSvgIcon('lock', 10)}</span></span>`;
+                    gradeHtml = `<span style="display:inline-flex;color:var(--primary-tactical, #0369a1);" title="Exam Ready & Unlocked (${earnedTasks}/${maxTasks} Tasks Done). Waiting for student attempt.">${getSvgIcon('lock', 12)}</span>`;
                   }
 
                   const examTestIds = new Set(examAsms.map(e => e.id));
@@ -7265,7 +7252,7 @@ if (typeof window !== 'undefined') {
                   if (isForgiven) {
                     passHtml = `<span class="status-badge-forgive" style="color:var(--grade-e); font-weight:var(--fw-strong); font-size:12px;" title="Forgiven Waiver Granted (Grade F - Passed)">F</span>`;
                   } else if (hasExamAttempt && isPassed) {
-                    passHtml = `<span class="pass-icon-box" title="Passed (${scoreVal}%)"><span class="pass-icon-circle"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span></span>`;
+                    passHtml = `<span style="color:var(--grade-a); display:inline-flex; align-items:center;" title="Passed (${scoreVal}%)">${getSvgIcon('check-circle', 14)}</span>`;
                   } else if (hasExamAttempt && !isPassed) {
                     passHtml = `<span style="color:var(--grade-e); font-weight:var(--fw-strong); font-size:12px;" title="Failed (${scoreVal}%)">—</span>`;
                   }
@@ -8927,44 +8914,6 @@ if (typeof window !== 'undefined') {
               await renderSettingSection();
             };
             await renderSettingSection();
-            break;
-          case 'interface-settings':
-            const interfaceTabs = [
-              { id: 'settings', label: 'Colour Designs' },
-              { id: 'architecture', label: 'Architecture Designs' },
-              { id: 'table_designs', label: 'Table Designs' }
-            ];
-            window._activeInterfaceTab = window._activeInterfaceTab || 'settings';
-            if (window.setTopbarTabs) {
-              window.setTopbarTabs(interfaceTabs, window._activeInterfaceTab, 'window._switchInterfaceTab');
-            }
-            window._switchInterfaceTab = async (tabId) => {
-              window._activeInterfaceTab = tabId;
-              if (window.setTopbarTabs) {
-                window.setTopbarTabs(interfaceTabs, tabId, 'window._switchInterfaceTab');
-              }
-              const iArea = area.querySelector('#unified-interface-content');
-              if (!iArea) return;
-              if (tabId === 'architecture') {
-                await renderSystemArchitecture(iArea);
-              } else if (tabId === 'table_designs') {
-                await renderTableDesigns(iArea);
-              } else {
-                await renderInterfaceSettings(iArea);
-              }
-            };
-            area.innerHTML = `<div id="unified-interface-content" style="height:100%; min-height:0; display:flex; flex-direction:column; box-sizing:border-box; overflow:hidden;"></div>`;
-            const iArea = area.querySelector('#unified-interface-content');
-            if (window._activeInterfaceTab === 'architecture') {
-              await renderSystemArchitecture(iArea);
-            } else if (window._activeInterfaceTab === 'table_designs') {
-              await renderTableDesigns(iArea);
-            } else {
-              await renderInterfaceSettings(iArea);
-            }
-            break;
-          case 'system-glossary':
-            await renderSystemGlossary(area);
             break;
           case 'student-registration':
             await renderStudentsRegistration(area);

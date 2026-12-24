@@ -31,4 +31,4 @@ npm.cmd run test:color-ssot
    - Accents rendered on dark surfaces (`TIME | DAY | DATE`, `#top-program-bar`, `.universal-level-bar`, `#141414`/`#131C31` headers, `#desk-classroom-header`, Admin topbar) MUST use bright dark-surface tokens (`#EF4444`, `#FACC15`, `#22C55E`, `#E08FA3` for TOP; `#EF4444`, `#FACC15`, `#38BDF8` for CEC).
 4. **One-Touch Semantic Propagation & Contrast**:
    - Red elements link to `var(--grade-e)` / `.text-fail`; Yellow elements link to `var(--grade-c)` / `.text-warning`; Green/Pass elements link to `var(--grade-a)` / `.text-success`.
-   - Zero cyan leaks on TOP institutional chrome; zero low-contrast (`< 4.5:1`) explicit hex pairs.
+   - Zero cyan UI accents (`--primary-tactical` defaults to adaptive white `#EEEEEE`; TOP uses Dusty Rose `#9F465C`, CEC uses Durian `#B58900`; zero cyan leaks on TOP institutional chrome); zero low-contrast (`< 4.5:1`) explicit hex pairs.

@@ -2266,7 +2266,7 @@ export async function renderDashboard(container) {
           <!-- 1. UPPER CARD: FACULTY & TUTORS -->
           <div class="glass-card" style="padding:10px !important;display:flex;flex-direction:column;flex:1.1 1 0;min-height:0;box-sizing:border-box;overflow:hidden;">
             <div style="display:flex;justify-content:space-between;align-items:center;height:40px;min-height:40px;max-height:40px;padding:0 10px;margin:-10px -10px 10px -10px;background:var(--admin-header-bg,#131c31);border-bottom:1.5px solid var(--admin-border-divider,rgba(255,255,255,0.16));flex-shrink:0;box-sizing:border-box;">
-              <h3 style="margin:0;font-size:14px;font-weight:var(--fw-strong);text-transform:uppercase;letter-spacing:0.04em;color:#cccccc;display:flex;align-items:center;gap:10px;">
+              <h3 style="margin:0;font-size:14px;font-weight:var(--fw-strong);text-transform:uppercase;letter-spacing:0.04em;color:#ffffff !important;display:flex;align-items:center;gap:10px;">
                 <span>${isCEC ? 'FACULTY &amp; TUTORS' : 'TOP INSTRUCTORS'}</span>
               </h3>
               ${isEditOn ? `
@@ -2361,7 +2361,7 @@ export async function renderDashboard(container) {
           <!-- 2. MIDDLE CARD: CAMP ROOMS & VENUES -->
           <div class="glass-card" style="padding:10px !important;display:flex;flex-direction:column;flex:0.95 1 0;min-height:0;box-sizing:border-box;overflow:hidden;">
             <div style="display:flex;justify-content:space-between;align-items:center;height:40px;min-height:40px;max-height:40px;padding:0 10px;margin:-10px -10px 10px -10px;background:var(--admin-header-bg,#131c31);border-bottom:1.5px solid var(--admin-border-divider,rgba(255,255,255,0.16));flex-shrink:0;box-sizing:border-box;">
-              <h3 style="margin:0;font-size:14px;font-weight:var(--fw-strong);text-transform:uppercase;letter-spacing:0.04em;color:#cccccc;display:flex;align-items:center;gap:10px;">
+              <h3 style="margin:0;font-size:14px;font-weight:var(--fw-strong);text-transform:uppercase;letter-spacing:0.04em;color:#ffffff !important;display:flex;align-items:center;gap:10px;">
                 <span>${isCEC ? 'CAMP ROOMS &amp; VENUES' : 'TOP VENUES &amp; ROOMS'}</span>
               </h3>
               ${isEditOn ? `
@@ -2424,7 +2424,7 @@ export async function renderDashboard(container) {
           <!-- 3. BOTTOM CARD: ACTIVE BATCHES & LEVEL BREAKDOWN -->
           <div class="glass-card" style="padding:10px !important;display:flex;flex-direction:column;flex:1.05 1 0;min-height:0;box-sizing:border-box;overflow:hidden;">
             <div style="display:flex;justify-content:space-between;align-items:center;height:40px;min-height:40px;max-height:40px;padding:0 10px;margin:-10px -10px 10px -10px;background:var(--admin-header-bg,#131c31);border-bottom:1.5px solid var(--admin-border-divider,rgba(255,255,255,0.16));flex-shrink:0;box-sizing:border-box;">
-              <h3 style="margin:0;font-size:14px;font-weight:var(--fw-strong);text-transform:uppercase;letter-spacing:0.04em;color:#cccccc;display:flex;align-items:center;gap:10px;">
+              <h3 style="margin:0;font-size:14px;font-weight:var(--fw-strong);text-transform:uppercase;letter-spacing:0.04em;color:#ffffff !important;display:flex;align-items:center;gap:10px;">
                 <span>${isCEC ? 'ACTIVE BATCHES' : 'TOP BATCHES'}</span>
               </h3>
             </div>

@@ -1233,9 +1233,10 @@ body.global-edit-mode-on .vault-edit-input:focus {
 
 @supports (scrollbar-width: thin) {
   #vault-tab-content .table-wrap,
-  #student-grid-container .table-wrap {
+  #student-grid-container .table-wrap,
+  .table-wrap {
     scrollbar-width: thin;
-    scrollbar-color: rgba(56, 189, 248, 0.6) rgba(15, 23, 42, 0.85);
+    scrollbar-color: var(--admin-scrollbar-thumb, #9ca3af) var(--admin-scrollbar-track, #e4e4e4);
   }
 }
 
@@ -1244,7 +1245,7 @@ body.global-edit-mode-on .vault-edit-input:focus {
 .table-wrap::-webkit-scrollbar {
   width: 6px;
   height: 0px !important;
-  background: rgba(15, 23, 42, 0.85);
+  background: var(--admin-scrollbar-track, #e4e4e4);
 }
 
 #vault-tab-content .table-wrap::-webkit-scrollbar:horizontal,
@@ -1258,14 +1259,14 @@ body.global-edit-mode-on .vault-edit-input:focus {
 #vault-tab-content .table-wrap::-webkit-scrollbar-thumb,
 #student-grid-container .table-wrap::-webkit-scrollbar-thumb,
 .table-wrap::-webkit-scrollbar-thumb {
-  background: linear-gradient(180deg, #38bdf8, #818cf8);
+  background: var(--admin-scrollbar-thumb, #9ca3af);
   border-radius: 4px;
 }
 
 #vault-tab-content .table-wrap::-webkit-scrollbar-thumb:hover,
 #student-grid-container .table-wrap::-webkit-scrollbar-thumb:hover,
 .table-wrap::-webkit-scrollbar-thumb:hover {
-  background: #38bdf8;
+  background: #6b7280;
 }
 
 @media (max-width: 768px) {
@@ -1541,11 +1542,10 @@ body.global-edit-mode-on .vault-edit-input:focus {
 }
 .btn-wireframe-remidi.btn-dimmed {
   background: rgba(255, 255, 255, 0.03) !important;
-  border: 1px dashed rgba(255, 255, 255, 0.15) !important;
+  border: 1px solid rgba(255, 255, 255, 0.15) !important;
   color: #64748b !important;
   box-shadow: none !important;
   cursor: not-allowed !important;
-  opacity: 0.6 !important;
 }
 
 .btn-wireframe-edit-time {
@@ -1743,9 +1743,9 @@ body.admin-body[data-theme="light"] .btn-wireframe-live-view {
   color: #0f172a !important;
 }
 body.admin-body[data-theme="light"] .btn-wireframe-remidi.btn-dimmed {
-  background: #f1f5f9 !important;
-  border: 1px dashed #cbd5e1 !important;
-  color: #94a3b8 !important;
+  background: #e4e4e4 !important;
+  border: 1px solid #cbd5e1 !important;
+  color: #64748b !important;
 }
 body.admin-body[data-theme="light"] .btn-wireframe-edit-mode,
 body.admin-body[data-theme="light"] .btn-wireframe-beacon {

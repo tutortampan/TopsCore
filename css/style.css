@@ -9,9 +9,9 @@
    CSS CUSTOM PROPERTIES
    ============================================================ */
 :root {
-  /* Adaptive 3-Tier Font Weight Tokens (Dark: 400 · 600 · 800 | Light: 500 · 700 · 900) */
-  --fw-body: 400;
-  --fw-strong: 600;
+  /* Unified 3-Tier Font Weight Tokens (Single Theme SSOT: 600 · 700 · 800) */
+  --fw-body: 600;
+  --fw-strong: 700;
   --fw-title: 800;
 
   /* Unified Brand & Surface Palette (TOP Dark Canonical: #0B1120 / #131C31 / #1A2540) */
@@ -25,16 +25,16 @@
   --clr-border: rgba(255, 255, 255, 0.08);
   --clr-border-strong: rgba(255, 255, 255, 0.15);
 
-  /* Accent gradient & Single Product Accent SSOT (#38bdf8 / Tactical Cyan) */
-  --primary-tactical: #38bdf8;
-  --primary-tactical-rgb: 56, 189, 248;
+  /* Accent gradient & Single Neutral Product Accent SSOT (Theme-Adaptive White / #EEEEEE; TOP=Rose, CEC=Yellow) */
+  --primary-tactical: #eeeeee;
+  --primary-tactical-rgb: 238, 238, 238;
   --clr-primary: var(--primary-tactical);
   --clr-accent-1: var(--primary-tactical);
   --clr-accent-2: var(--grade-star, #a855f7);
   --clr-accent-3: var(--primary-tactical);
   --clr-info: var(--primary-tactical);
   --grad-primary: var(--clr-accent);
-  --grad-glow: radial-gradient(ellipse at top, rgba(56, 189, 248, 0.25) 0%, transparent 70%);
+  --grad-glow: radial-gradient(ellipse at top, rgba(238, 238, 238, 0.12) 0%, transparent 70%);
 
   /* Surface variants */
   --clr-surface-2: rgba(255, 255, 255, 0.03);
@@ -83,9 +83,9 @@
   --clr-warning-rgb: var(--grade-c-rgb);
   --clr-danger: var(--grade-e);
   --clr-danger-rgb: var(--grade-e-rgb);
-  --clr-info: var(--primary-tactical, #38bdf8);
-  --primary-tactical: #38bdf8;
-  --primary-tactical-rgb: 56, 189, 248;
+  --clr-info: var(--primary-tactical, #eeeeee);
+  --primary-tactical: #eeeeee;
+  --primary-tactical-rgb: 238, 238, 238;
 
   /* 4-Pillar Progression & ABCD System Tokens (Grade E -> Grade C -> Grade A -> Purple) */
   --quad-a: var(--grade-e);
@@ -175,9 +175,9 @@
 }
 
 [data-theme="light"] {
-  --fw-body: 500;
+  --fw-body: 600;
   --fw-strong: 700;
-  --fw-title: 900;
+  --fw-title: 800;
 
   /* Light Mode Single-Color Fruit Palette SSOT (Fill = Text 100%: Kiwi, Pear, Durian, Papaya, Pomegranate) */
   --grade-star: #2e6f24;
@@ -622,22 +622,22 @@ button:active,
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35) !important;
 }
 
-/* Tactical Cyan / Manual button (Tactical Cyan #38bdf8 SSOT) */
+/* Neutral Adaptive / Manual button (Theme-Adaptive White / #EEEEEE; TOP=Rose, CEC=Yellow) */
 .btn-tactical,
 .btn-cyan,
 .btn-outline-primary {
   background: transparent !important;
-  color: #38bdf8 !important;
-  border: 1px solid #38bdf8 !important;
+  color: var(--primary-tactical, #eeeeee) !important;
+  border: 1px solid var(--primary-tactical, #eeeeee) !important;
   transition: all 0.15s ease !important;
 }
 
 .btn-tactical:hover:not([disabled]):not(:disabled),
 .btn-cyan:hover:not([disabled]):not(:disabled),
 .btn-outline-primary:hover:not([disabled]):not(:disabled) {
-  background: rgba(56, 189, 248, 0.12) !important;
-  border-color: #38bdf8 !important;
-  color: #eeeeee !important;
+  background: rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.12) !important;
+  border-color: var(--primary-tactical, #eeeeee) !important;
+  color: var(--clr-text-1, #eeeeee) !important;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35) !important;
 }
 
@@ -650,8 +650,8 @@ button:active,
 .btn-outline-primary:active:not([disabled]):not(:disabled),
 .btn-outline-primary.is-active,
 .btn-outline-primary.active {
-  background: var(--primary-tactical, #38bdf8) !important;
-  border-color: #38bdf8 !important;
+  background: var(--primary-tactical, #eeeeee) !important;
+  border-color: var(--primary-tactical, #eeeeee) !important;
   color: #141414 !important;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35) !important;
 }
@@ -951,7 +951,7 @@ select.form-control {
   flex-shrink: 0;
   box-sizing: border-box;
   border: 3px solid var(--clr-border);
-  border-top-color: #38bdf8;
+  border-top-color: var(--primary-tactical, #eeeeee);
   border-radius: 50%;
   animation: spin 0.7s linear infinite;
 }
@@ -1005,8 +1005,8 @@ select.form-control {
   aspect-ratio: 1 / 1 !important;
   flex-shrink: 0 !important;
   box-sizing: border-box !important;
-  border: 3px solid rgba(56, 189, 248, 0.2) !important;
-  border-top-color: #38bdf8 !important;
+  border: 3px solid rgba(var(--primary-tactical-rgb, 238, 238, 238), 0.2) !important;
+  border-top-color: var(--primary-tactical, #eeeeee) !important;
   border-radius: 50% !important;
   animation: spin 0.8s linear infinite !important;
   margin-bottom: 10px !important;
@@ -1136,9 +1136,9 @@ select.form-control {
 
 .toast-info {
   background: #0f172a !important;
-  border-left: 3px solid var(--fm-accent-tactical, #38bdf8) !important;
+  border-left: 3px solid var(--fm-accent-tactical, #eeeeee) !important;
   border-color: rgba(255, 255, 255, 0.15) !important;
-  color: #a5f3fc;
+  color: #eeeeee;
 }
 
 .toast-warning {
@@ -2141,7 +2141,7 @@ body {
   min-height: 40px !important;
   max-height: 40px !important;
   background-color: var(--fm-bg-banner, #000000) !important;
-  border-top: 1px solid rgba(56, 189, 248, 0.25) !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.14) !important;
   box-shadow: 0 -2px 12px rgba(0, 0, 0, 0.22) !important;
   color: #cbd5e1 !important;
   display: flex !important;
@@ -2188,7 +2188,7 @@ body.dashboard-page {
   font-family: 'Inter', sans-serif !important;
   font-size: 12px !important;
   font-weight: var(--fw-strong) !important;
-  color: #38bdf8 !important;
+  color: #eeeeee !important;
   letter-spacing: 0.04em !important;
   text-shadow: none !important;
 }
@@ -2662,54 +2662,13 @@ body.tutor-desk-page .component-selector-modal-box {
   border-radius: 10px !important;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.24) !important;
 }
-/* §5.7 Global Light-Mode Grade Rounded Square & Nested-Circle Icon Badges */
+/* §5.7 Global Action/Status Icon Circle (50%) — Table Cells Remain Zero-Capsule (§2.31) */
 .grade-circle,
 .leaderboard-grade-chip {
-  border-radius: 10px !important;
-}
-.grid-grade-box {
-  display: inline-flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  width: 30px !important;
-  height: 30px !important;
-  min-width: 30px !important;
-  border-radius: 10px !important;
-  color: #ffffff !important;
-  font-size: 12px !important;
-  font-weight: var(--fw-strong, 700) !important;
-  line-height: 1 !important;
-  text-shadow: none !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  border: none !important;
   box-shadow: none !important;
-}
-.pass-icon-box,
-.status-icon-box {
-  display: inline-flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  width: 30px !important;
-  height: 30px !important;
-  min-width: 30px !important;
-  border-radius: 10px !important;
-  background: var(--grade-a) !important;
-  box-shadow: none !important;
-}
-.status-icon-box--lock {
-  background: var(--primary-tactical, #0369a1) !important;
-}
-.pass-icon-circle,
-.status-icon-circle {
-  display: inline-flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  width: 20px !important;
-  height: 20px !important;
-  border-radius: 50% !important;
-  background: #ffffff !important;
-  color: var(--grade-a) !important;
-}
-.status-icon-box--lock .status-icon-circle {
-  color: var(--primary-tactical, #0369a1) !important;
 }
 .next-test-status-icon,
 .completed-retry-btn,
@@ -2871,7 +2830,7 @@ html[data-theme="light"] .person-bento-card--graded:not([data-tier]) .person-ben
 }
 .person-bento-meta {
   font-size: 12px !important;
-  font-weight: var(--fw-strong, 600) !important;
+  font-weight: var(--fw-strong, 700) !important;
   line-height: 1.2 !important;
   text-transform: none !important;
   white-space: nowrap !important;
@@ -2970,7 +2929,7 @@ html[data-theme="light"] .cascade-inner {
 
 .person-bento-lbl {
   font-size: 12px !important;
-  font-weight: var(--fw-body, 500) !important;
+  font-weight: var(--fw-body, 600) !important;
   color: #8a99b2 !important;
   line-height: 1.2 !important;
   white-space: nowrap !important;
@@ -2985,7 +2944,7 @@ body[data-institution="CEC"].theme-light .person-bento-lbl {
 }
 .person-bento-val {
   font-size: 12px !important;
-  font-weight: var(--fw-strong, 600) !important;
+  font-weight: var(--fw-strong, 700) !important;
   line-height: 1.3 !important;
   white-space: normal !important;
   word-break: break-word !important;

@@ -166,7 +166,7 @@ Setiap kali pengguna mengunggah tangkapan layar (screenshot), agen WAJIB secara 
 2. **Card Internal Padding (Strict 10px Lock)**: Jarak konten dalam kartu ke garis border luar tepat 10px.
 3. **Dual-Scale Typography Architecture**: Skala terpusat (12px, 14px, 16px, 20px, 30px, 40px); mutlak nol font sub-12px dan nol angka perantara liar (18px, 13px, 15px).
 4. **Punctuation & Zero-Truncation**: Titik dua wajib menempel ke kata tanpa spasi (`Label:` bukan `Label :`), teks tidak terpotong (*zero truncation/ellipsis*).
-5. **Color SSOT, Semantic Precision & Single Hybrid Light Verification Mandate**: Menggunakan token resmi (Grade Vault tokens, **TOP Dusty Rose `#9F465C` / `#E08FA3`**, **CEC Durian `#B58900` / `#FACC15`**, CSS variables `var(--clr-surface-1/2/3)`, `var(--clr-border-subtle/strong)`), dilarang keras hardcode warna lama (`#D5D5D5`/`#D3D6DE` sebagai canvas, atau cyan pada chrome TOP). Setiap audit UI (`/check-ui` atau pemeriksaan screenshot) **WAJIB memeriksa keseimbangan & kontras Single Hybrid Light Theme** (Dark Canvas `#141414` CEC / `#131C31` TOP + Light Surface Cards `#F5F5F7` / `#F4F5F8` / `#FFFFFF` + Inset `#EBECEE` / `#E6E9F0`). Dilarang menggunakan warna hijau Grade A pada status input belum terverifikasi.
+5. **Color SSOT, Semantic Precision & Single Hybrid Light Verification Mandate**: Menggunakan token resmi (Grade Vault tokens, **TOP Dusty Rose `#9F465C` / `#E08FA3`**, **CEC Durian `#B58900` / `#FACC15`**, Neutral White **`--primary-tactical: #EEEEEE`** menggantikan Tactical Cyan `#38BDF8` pada aksen UI netral, CSS variables `var(--clr-surface-1/2/3)`, `var(--clr-border-subtle/strong)`), dilarang keras hardcode warna lama (`#D5D5D5`/`#D3D6DE` sebagai canvas, atau cyan pada chrome TOP). **Sistem hanya memakai 1 tema aktif — tidak perlu perintah cek ganda Dark/Light/Navy.** Dilarang menggunakan warna hijau Grade A pada status input belum terverifikasi.
 6. **Language Purity (100% English)**: Seluruh label, judul, tombol, dan pesan instruksi wajib dalam bahasa Inggris murni (zero mixed languages).
 7. **Clutter & Redundancy Eradication**: Mutlak nol deskripsi redundan (*Zero Subtitle Clutter* & *Zero Description Clutter*) dan mutlak nol pendaran neon liar pada posisi standby (*Flat Enterprise Precision & Zero Standby Aura*).
 
@@ -211,19 +211,8 @@ Setiap kali sistem melakukan pengurutan (*sorting*), merender daftar modul, kart
 3. **Pengecualian**:
    - Hanya dikecualikan jika ada hierarki ordinal/numerik yang tegas dan mengikat (misal: urutan jenjang Level 1 $\rightarrow$ Level 2 $\rightarrow$ Level 3, urutan ranking juara 1 $\rightarrow$ 2 $\rightarrow$ 3, atau urutan topik kurikulum A1 $\rightarrow$ A2 $\rightarrow$ B1).
 
-### 1.11 Universal 3-Theme Spectrum Architecture (Navy, Charcoal Dark, Tiered Grey Light SSOT)
-TopsCore LMS menerapkan arsitektur 3-Theme Spectrum terstandarisasi di seluruh workstation admin dan antarmuka sistem:
-1. **Navy Mode (`data-theme="navy"`)**:
-   - Canvas: `#090D16` | Cards/Tables: `#0F172A` | Headers: `#0F172A` | Gridlines: `rgba(255, 255, 255, 0.05)`
-2. **Charcoal / Black OLED Mode (`data-theme="dark"`)**:
-   - Canvas: `#141414` / `#161616` | Cards/Tables: `#212121` | Headers: `#2a2a2a` | Gridlines: `#2d2d2d`
-3. **Tiered Grey Light Mode (`data-theme="light"`)**:
-   - Canvas: `#eef2f6` (Soft Calm Slate — Level 0 canvas yang nyaman di mata, bukan putih silau 100%)
-   - Cards & Table Paper: `#ffffff` (Elevated White Paper Card — Level 1 surface dengan border `#cbd5e1`)
-   - Sidebar & Headers: `#1e293b` (Sleek Light Charcoal / Slate Gray — lebih terang, modern, dan nyaman di mata)
-   - Gridlines: `#cbd5e1` (garis kisi antar-sel `td`)
-- **Universal Dark Header Framing Across All Themes**:
-  Header tabel dan sub-navbar konsisten mempertahankan latar belakang gelap (`#0f172a` / `#212121`) di SEMUA tema termasuk Light Mode, dengan teks/font yang berwarna sesuai kelompok kategori (Theme A Pink, Theme B Orange, Theme C Lime, Theme D Cyan). Hal ini menjamin keterbacaan, keteraturan visual, dan kekompakan CTA di seluruh spektrum tema.
+### 1.11 Single Active Theme Architecture (No Dark/Light Toggle Check)
+TopsCore LMS menggunakan **1 tema aktif tunggal** (Single Hybrid Light Theme: **TOP = Dusty Rose `#9F465C` + Navy `#131C31`**, **CEC = Durian/Yellow `#B58900` + Charcoal `#141414`**, dan aksen netral **White `#EEEEEE` mengikuti tema aktif** sebagai pengganti Tactical Cyan `#38BDF8`). Perintah pengecekan ganda tema Dark/Light/Navy telah **dihapus**. Skor `ABCDE` tetap memakai palet Grade Vault yang berlaku.
 
 ---
 
@@ -234,15 +223,10 @@ TopsCore LMS strictly governs typography through a pure Single-Font Architecture
 1. **`Inter`** (`--font-sans` / `--fm-font-sans` / `--font-display` / `--fm-font-display`):
    - **Exclusive Typeface**: The font **`Inter`** (`'Inter', sans-serif`) is the single authoritative typeface used throughout the entire application for all headers, titles, cards, hero metrics, datagrids, form controls, and CTAs.
    - **Eradication of Outfit**: The previous font `Outfit` is completely eradicated and forbidden from all parts of the system.
-   - **Adaptive 3-Tier Weight Hierarchy (Optical Halation Compensation SSOT)**: Visual contrast and hierarchy are strictly standardized into **3 role-based weight tiers** via CSS tokens (`--fw-body`, `--fw-strong`, `--fw-title`) to compensate for optical halation on dark surfaces and white-surround thinning on light surfaces:
-     - **Dark Mode (`[data-theme="dark"]` / `[data-theme="navy"]`) — `400 · 600 · 800`**:
-       - `--fw-body: 400` (Regular — body text, descriptions, metadata, timestamps, normal table cells)
-       - `--fw-strong: 600` (SemiBold — student names, sticky identifier columns, scores, grades, table headers, labels, badges, CTA buttons)
-       - `--fw-title: 800` (ExtraBold — page titles, workspace headers, super-headers, card/modal titles, hero KPIs, brand titles)
-     - **Light Mode (`[data-theme="light"]`) — `500 · 700 · 900`**:
-       - `--fw-body: 500` (Medium — body text, descriptions, metadata, timestamps, normal table cells)
-       - `--fw-strong: 700` (Bold — student names, sticky identifier columns, scores, grades, table headers, labels, badges, CTA buttons)
-       - `--fw-title: 900` (Black — page titles, workspace headers, super-headers, card/modal titles, hero KPIs, brand titles)
+   - **Unified 3-Tier Weight Hierarchy (Single Theme SSOT — `600 · 700 · 800`)**: Visual contrast and hierarchy are strictly standardized into **3 role-based weight tiers** via CSS tokens (`--fw-body`, `--fw-strong`, `--fw-title`) across the entire Single Hybrid Light theme:
+     - `--fw-body: 600` (SemiBold — body text, descriptions, metadata, timestamps, normal table cells)
+     - `--fw-strong: 700` (Bold — student names, sticky identifier columns, scores, grades, table headers, labels, badges, CTA buttons)
+     - `--fw-title: 800` (ExtraBold — page titles, workspace headers, super-headers, card/modal titles, hero KPIs, brand titles)
 2. **`JetBrains Mono` / Monospace** (`--font-mono` / `--fm-font-mono`):
    - **Role**: Technical, Security & Audit Data only (PIN verification displays, raw UUIDs, JSON logs).
 

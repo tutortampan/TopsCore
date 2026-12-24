@@ -2516,7 +2516,7 @@ export async function renderStudents(area, options = {}) {
 
     const leftHtml = `<div style="display:inline-flex;align-items:center;gap:8px;font-size: 12px;color:var(--admin-text-muted, #94a3b8);font-weight:var(--fw-strong);">
       ${levelSwitcherHtml}
-      ${currentBatchStatus === 'alumni' ? `<select id="select-alumni-batch-infobar" style="background:var(--admin-bg-card, #0f172a);color:var(--admin-text-main, #f8fafc);border:1px solid #334155;border-radius:4px;padding:2px 8px;font-size: 12px;height:30px;min-width:170px;">
+      ${currentBatchStatus === 'alumni' ? `<select id="select-alumni-batch-infobar" style="background:#222222;color:#ffffff;border:1px solid #444444;border-radius:4px;padding:0 10px;font-size:12px;height:30px;min-width:170px;">
         <option value="all" ${(!window._alumniFilterBatchId || window._alumniFilterBatchId === 'all') ? 'selected' : ''}>All Graduating Batches</option>
         ${alumniBatchOptions}
       </select>` : ''}

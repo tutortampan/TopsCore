@@ -1326,7 +1326,7 @@ export async function renderSettings(area) {
           <input class="form-control" id="setting-login_background_url" value="${escapeHtml(settings.login_background_url || '')}" placeholder="https://..." />
         </div>
 
-        <button class="btn btn-secondary btn-sm w-100" id="save-settings-btn" style="height:30px;font-size:12px;font-weight:var(--fw-strong,600);">
+        <button class="btn btn-primary btn-sm w-100" id="save-settings-btn" style="height:30px;font-size:12px;font-weight:var(--fw-strong,700);background:#141414;color:#ffffff;border:none;border-radius:10px;">
           Save Site Settings
         </button>
       </div>
@@ -1338,7 +1338,7 @@ export async function renderSettings(area) {
 
         <div class="form-group" style="margin:0;">
           <label class="form-label text-sm">Master Username</label>
-          <input class="form-control" value="admin" disabled style="opacity:0.7;" />
+          <input class="form-control" value="admin" disabled style="background:#e4e4e4; color:#64748b;" />
         </div>
 
         <div class="form-group" style="margin:0;">
@@ -1350,7 +1350,7 @@ export async function renderSettings(area) {
           <div class="text-xs text-muted" style="margin-top:4px;">Leave blank to use default 'admin123' master key.</div>
         </div>
 
-        <button class="btn btn-secondary btn-sm w-100" id="btn-save-admin-password" style="height:30px;font-size:12px;font-weight:var(--fw-strong,600);">
+        <button class="btn btn-primary btn-sm w-100" id="btn-save-admin-password" style="height:30px;font-size:12px;font-weight:var(--fw-strong,700);background:#141414;color:#ffffff;border:none;border-radius:10px;">
           Update Admin Credentials
         </button>
       </div>
@@ -1368,7 +1368,7 @@ export async function renderSettings(area) {
 
         <div class="form-group" style="margin:0;">
           <label class="form-label text-sm">Tutor Username</label>
-          <input class="form-control" value="tutor" disabled style="opacity:0.7;" />
+          <input class="form-control" value="tutor" disabled style="background:#e4e4e4; color:#64748b;" />
           <div class="text-xs text-muted" style="margin-top:4px;">Supported aliases: tutor, guru, proctor, pengawas</div>
         </div>
 
@@ -1381,7 +1381,7 @@ export async function renderSettings(area) {
           <div class="text-xs text-muted" style="margin-top:4px;">Leave blank to use default 'tutor123' master key.</div>
         </div>
 
-        <button class="btn btn-secondary btn-sm w-100" id="btn-save-tutor-password" style="height:30px;font-size:12px;font-weight:var(--fw-strong,600);">
+        <button class="btn btn-primary btn-sm w-100" id="btn-save-tutor-password" style="height:30px;font-size:12px;font-weight:var(--fw-strong,700);background:#141414;color:#ffffff;border:none;border-radius:10px;">
           Update Tutor Credentials
         </button>
       </div>

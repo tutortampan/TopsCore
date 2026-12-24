@@ -441,7 +441,7 @@
 .conv-vu-bar {
   height: 100%;
   width: 0%;
-  background: linear-gradient(90deg, var(--grade-b) 0%, var(--grade-a) 100%);
+  background: var(--grade-a);
   border-radius: 3px;
   transition: width 0.08s ease-out;
 }
@@ -755,8 +755,8 @@
 
 .conv-share-segment-b {
   height: 100%;
-  background: linear-gradient(90deg, var(--grade-d, #ff8c00), #ff6d00);
-  color: #0f172a;
+  background: var(--grade-d, #c2410c);
+  color: #ffffff;
   transition: flex 0.3s ease;
   flex: 50 1 0;
   min-width: 0;
@@ -2645,10 +2645,10 @@ html[data-institution="TOP"] .conv-room-layout .conv-topic-bar {
   border-bottom: none !important;
 }
 .conv-room-layout .conv-deadline-pill {
-  border-radius: 999px !important;
+  border-radius: 10px !important;
   border: none !important;
-  background: rgba(255, 255, 255, 0.14) !important;
-  color: #eeeeee !important;
+  background: #2b2b2b !important;
+  color: #ffffff !important;
   padding: 0 10px !important;
   height: 30px !important;
   line-height: 30px !important;
@@ -2684,7 +2684,7 @@ html[data-theme="light"] .conv-room-layout .conv-vocab-title {
   color: #475569 !important;
 }
 .conv-room-layout .conv-vocab-chip {
-  border-radius: 999px !important;
+  border-radius: 10px !important;
   border: none !important;
   padding: 0 10px !important;
   height: 20px !important;

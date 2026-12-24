@@ -188,100 +188,54 @@ export async function renderModules(area) {
   const renderModuleCard = (mod) => {
     const assignedList = assignments[mod.id] || DEFAULT_MODULE_CLASS_MAP[mod.id] || [];
     return `
-      <div class="module-card card" style="background: var(--admin-bg-card, #0f172a); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 8px; padding: 10px; display: flex; flex-direction: column; height: 100%; min-height: 270px; transition: border-color 0.2s, box-shadow 0.2s; box-sizing: border-box;" 
-           onmouseover="this.style.borderColor='rgba(56, 189, 248, 0.35)'; this.style.boxShadow='0 4px 16px rgba(0, 0, 0, 0.4)'" 
-           onmouseout="this.style.borderColor='rgba(255, 255, 255, 0.08)'; this.style.boxShadow='none'">
+      <div class="module-card card" style="background: var(--admin-surface-card, #ffffff); border: 1px solid #cbd5e1; border-radius: 10px; padding: 10px; display: flex; flex-direction: column; justify-content: space-between; gap: 10px; height: 100%; min-height: 0; overflow: hidden; transition: border-color 0.2s; box-sizing: border-box;" 
+           onmouseover="this.style.borderColor='#94a3b8'" 
+           onmouseout="this.style.borderColor='#cbd5e1'">
         
-        <div class="badge-area" style="width: 44px; height: 40px; border-radius: 10px; background: rgba(56, 189, 248, 0.1); border: 1.5px solid rgba(56, 189, 248, 0.3); box-shadow: 0 0 12px rgba(56, 189, 248, 0.15); display: flex; align-items: center; justify-content: center; margin: 2px auto 8px auto; color: var(--primary-tactical, #38bdf8); flex-shrink: 0;">
-          ${getSvgIcon(mod.icon, 22)}
-        </div>
-
-        <div class="title-area dual-line" style="height: 60px !important; min-height: 60px !important; max-height: 60px !important; border-bottom: 1.5px solid rgba(255, 255, 255, 0.16) !important; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; margin-bottom: 8px; flex-shrink: 0;">
-          <h3 style="font-size: 16px; font-family: var(--fm-font-display, 'Inter', sans-serif); font-weight:var(--fw-strong); color: var(--admin-text-main, #f8fafc); margin: 0; text-transform: uppercase; letter-spacing: 0.02em; line-height: 1.2;">
-            ${escapeHtml(mod.name)}
-          </h3>
-          <span style="font-size: 12px; font-weight:var(--fw-strong); color: var(--primary-tactical, #38bdf8); text-transform: uppercase; letter-spacing: 0.05em; line-height: 1.2;">
-            ${escapeHtml(mod.type)}
-          </span>
+        <div style="display: flex; align-items: center; gap: 10px; min-width: 0; flex-shrink: 0;">
+          <div class="badge-area" style="width: 40px; height: 40px; border-radius: 10px; background: #e4e4e4; border: none; box-shadow: none; display: flex; align-items: center; justify-content: center; color: #141414; flex-shrink: 0;">
+            ${getSvgIcon(mod.icon, 20)}
+          </div>
+          <div style="display: flex; flex-direction: column; min-width: 0; flex: 1;">
+            <h3 style="font-size: 16px; font-family: var(--fm-font-display, 'Inter', sans-serif); font-weight:var(--fw-title); color: var(--admin-text-main, #141414); margin: 0; text-transform: uppercase; letter-spacing: 0.02em; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+              ${escapeHtml(mod.name)}
+            </h3>
+            <span style="font-size: 12px; font-weight:var(--fw-strong); color: var(--grade-c, #b58900); text-transform: uppercase; letter-spacing: 0.04em; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+              ${escapeHtml(mod.type)}
+            </span>
+          </div>
         </div>
         
-        <p style="font-size: 12px; color: var(--admin-text-muted, #94a3b8); line-height: 1.4; margin: 0 0 8px 0; text-align: center; min-height: 30px; display: flex; align-items: center; justify-content: center;">
+        <p style="font-size: 12px; color: #475569; line-height: 1.3; margin: 0; flex-shrink: 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">
           ${escapeHtml(mod.desc)}
         </p>
         
-        <div style="background: rgba(0, 0, 0, 0.25); border: 1px solid rgba(255, 255, 255, 0.06); border-radius: 6px; padding: 8px; margin-bottom: 8px; flex-grow: 1; display: flex; flex-direction: column;">
-          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
-            <span style="font-size: 12px; font-weight:var(--fw-strong); color: #64748b; text-transform: uppercase; letter-spacing: 0.05em;">APPLICABLE CLASSES</span>
-            <span class="edit-mode-only" style="font-size: 12px; color: var(--primary-tactical, #38bdf8); font-weight:var(--fw-strong);">(Toggle)</span>
-          </div>
-
-          <div class="module-class-pills" style="display: flex; flex-direction: column; gap: 6px; width: 100%;">
-            ${CLASS_DISCIPLINES.map(d => {
-              const isAssigned = assignedList.includes(d.key);
-              return `
-                <button type="button" class="btn-toggle-disc-pill" data-mod="${mod.id}" data-mod-name="${escapeHtml(mod.name)}" data-disc="${d.key}" data-disc-label="${escapeHtml(d.label)}"
-                        title="${isAssigned ? `Active for ${d.label} (Click to remove)` : `Inactive for ${d.label} (Click to add)`}"
-                        style="display: flex; align-items: center; justify-content: flex-start; gap: 8px; width: 100%; box-sizing: border-box; padding: 0 10px; height: 30px; line-height: 30px; border-radius: 4px; font-size: 12px; font-weight: ${isAssigned ? 'var(--fw-strong)' : 'var(--fw-body)'}; color: ${isAssigned ? d.color : '#64748b'}; background: ${isAssigned ? d.bg : 'rgba(255,255,255,0.02)'}; border: 1px ${isAssigned ? 'solid ' + d.border : 'dashed rgba(255,255,255,0.12)'}; cursor: pointer; transition: background 0.15s, border-color 0.15s; user-select: none;">
-                  <span style="display: inline-flex; align-items: center; justify-content: center; width: 14px; flex-shrink: 0;">${isAssigned ? getSvgIcon('check', 12) : getSvgIcon('plus', 12)}</span>
-                  <span style="flex-grow: 1; text-align: left;">${d.label}</span>
-                  ${isAssigned ? `<span style="font-size: 12px; font-weight:var(--fw-strong);">Active</span>` : ''}
-                </button>
-              `;
-            }).join('')}
-          </div>
+        <div class="module-class-pills" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; width: 100%; margin-top: auto; flex-shrink: 0;">
+          ${CLASS_DISCIPLINES.map(d => {
+            const isAssigned = assignedList.includes(d.key);
+            return `
+              <button type="button" class="btn-toggle-disc-pill ${isAssigned ? 'is-assigned' : ''}" data-mod="${mod.id}" data-mod-name="${escapeHtml(mod.name)}" data-disc="${d.key}" data-disc-label="${escapeHtml(d.label)}"
+                      title="${isAssigned ? `Active for ${d.label} (Click to remove)` : `Inactive for ${d.label} (Click to add)`}"
+                      style="display: flex; align-items: center; justify-content: flex-start; gap: 6px; width: 100%; min-width: 0; box-sizing: border-box; padding: 0 10px; height: 30px; line-height: 30px; border-radius: 10px; font-size: 12px; font-weight: ${isAssigned ? 'var(--fw-strong)' : 'var(--fw-body)'}; color: ${isAssigned ? d.color : '#64748b'}; background: ${isAssigned ? d.bg : '#e4e4e4'}; border: 1px solid ${isAssigned ? d.border : '#cbd5e1'}; cursor: pointer; transition: background 0.15s, border-color 0.15s; user-select: none; white-space: nowrap; overflow: hidden;">
+                <span style="display: inline-flex; align-items: center; justify-content: center; width: 14px; flex-shrink: 0;">${isAssigned ? getSvgIcon('check', 12) : getSvgIcon('plus', 12)}</span>
+                <span style="flex: 1; text-align: left; overflow: hidden; text-overflow: ellipsis;">${d.label}</span>
+              </button>
+            `;
+          }).join('')}
         </div>
 
         <button class="btn-configure-engine edit-mode-only" data-id="${mod.id}" data-name="${escapeHtml(mod.name)}" data-directive="${escapeHtml(mod.directive)}"
-                style="background: transparent; border: 1px solid rgba(56, 189, 248, 0.4); color: var(--primary-tactical, #38bdf8); padding: 0 10px; height: 30px; line-height: 30px; border-radius: 4px; font-size: 12px; font-weight:var(--fw-strong); cursor: pointer; transition: all 0.2s; width: 100%; display: inline-flex; align-items: center; justify-content: center; gap: 6px; margin-top: auto;"
-                onmouseover="this.style.background='#38bdf8'; this.style.borderColor='#38bdf8'; this.style.color='#090d16'; this.style.boxShadow='0 0 10px rgba(56, 189, 248, 0.45)';"
-                onmouseout="this.style.background='transparent'; this.style.borderColor='rgba(56, 189, 248, 0.4)'; this.style.color='var(--primary-tactical, #38bdf8)'; this.style.boxShadow='none';">
+                style="background: #141414; border: none; color: #ffffff; padding: 0 10px; height: 30px; line-height: 30px; border-radius: 10px; font-size: 12px; font-weight:var(--fw-strong); cursor: pointer; width: 100%; display: inline-flex; align-items: center; justify-content: center; gap: 10px; flex-shrink: 0;">
           <span>${getSvgIcon('settings', 14)}</span>
-          <span>Configure Engine &amp; Classes</span>
+          <span>Configure Engine</span>
         </button>
       </div>
     `;
   };
 
-  const unassignedModules = modules.filter(m => {
-    const list = assignments[m.id] || DEFAULT_MODULE_CLASS_MAP[m.id] || [];
-    return list.length === 0;
-  });
-
   area.innerHTML = `
-    <div style="display: flex; flex-direction: column; flex: 1 1 0; min-height: 0; height: 100%; box-sizing: border-box; overflow-y: auto; gap: 10px;">
-      ${CLASS_DISCIPLINES.map(d => {
-        const groupMods = modules.filter(m => (assignments[m.id] || DEFAULT_MODULE_CLASS_MAP[m.id] || []).includes(d.key));
-        return `
-          <section style="display: flex; flex-direction: column; gap: 10px; background: var(--admin-bg-card, #0f172a); border: 1px solid ${d.border}; border-radius: 8px; padding: 10px; box-sizing: border-box;">
-            <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; border-bottom: 1px solid rgba(255,255,255,0.08); padding-bottom: 8px;">
-              <div style="display: flex; align-items: center; gap: 8px;">
-                <span style="width: 10px; height: 10px; border-radius: 50%; background: ${d.color}; box-shadow: 0 0 8px ${d.color}; flex-shrink: 0;"></span>
-                <h3 style="margin: 0; font-size: 14px; font-weight:var(--fw-strong); color: ${d.color}; text-transform: uppercase; letter-spacing: 0.04em;">${escapeHtml(d.label)} Class</h3>
-                <span style="font-size: 12px; color: var(--admin-text-muted, #94a3b8);">— ${escapeHtml(d.desc)}</span>
-              </div>
-              <span style="font-size: 12px; font-weight:var(--fw-strong); color: ${d.color}; background: ${d.bg}; border: 1px solid ${d.border}; padding: 2px 8px; border-radius: 4px; white-space: nowrap;">${groupMods.length} ${groupMods.length === 1 ? 'Module' : 'Modules'}</span>
-            </div>
-            ${groupMods.length > 0 ? `
-              <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px;">
-                ${groupMods.map(renderModuleCard).join('')}
-              </div>
-            ` : `
-              <div style="padding: 20px; text-align: center; font-size: 12px; color: #64748b;">No modules currently assigned to ${escapeHtml(d.label)}.</div>
-            `}
-          </section>
-        `;
-      }).join('')}
-      ${unassignedModules.length > 0 ? `
-        <section style="display: flex; flex-direction: column; gap: 10px; background: var(--admin-bg-card, #0f172a); border: 1px dashed rgba(255,255,255,0.16); border-radius: 8px; padding: 10px; box-sizing: border-box;">
-          <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; border-bottom: 1px solid rgba(255,255,255,0.08); padding-bottom: 8px;">
-            <h3 style="margin: 0; font-size: 14px; font-weight:var(--fw-strong); color: var(--admin-text-muted, #94a3b8); text-transform: uppercase; letter-spacing: 0.04em;">Unassigned Modules</h3>
-            <span style="font-size: 12px; font-weight:var(--fw-strong); color: var(--admin-text-muted, #94a3b8);">${unassignedModules.length}</span>
-          </div>
-          <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px;">
-            ${unassignedModules.map(renderModuleCard).join('')}
-          </div>
-        </section>
-      ` : ''}
+    <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(3, minmax(0, 1fr)); gap: 10px; flex: 1 1 0; min-height: 0; height: 100%; width: 100%; overflow: hidden; box-sizing: border-box;">
+      ${modules.map(renderModuleCard).join('')}
     </div>
   `;
 

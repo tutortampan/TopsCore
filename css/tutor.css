@@ -6,14 +6,14 @@
 
 /* 1. Global Reset & 100dvh Lock */
 :root {
-  --fw-body: 400;
-  --fw-strong: 600;
+  --fw-body: 600;
+  --fw-strong: 700;
   --fw-title: 800;
 }
 [data-theme="light"] {
-  --fw-body: 500;
+  --fw-body: 600;
   --fw-strong: 700;
-  --fw-title: 900;
+  --fw-title: 800;
 }
 html, body {
   margin: 0;

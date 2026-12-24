@@ -54,13 +54,6 @@ const checks = [
     ]
   },
   {
-    name: 'System Architecture: Zero site_settings.select("*")',
-    file: 'js/admin/system-architecture.js',
-    forbid: [
-      { pattern: /from\(['"]site_settings['"]\)\.select\(\s*['"]\*['"]\s*\)/, reason: 'site_settings.select("*") is forbidden' }
-    ]
-  },
-  {
     name: 'Admin App: Zero forceRefresh=true or select("*") on tests.payload',
     file: 'js/admin/app.js',
     forbid: [
