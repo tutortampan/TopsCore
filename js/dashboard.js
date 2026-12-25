@@ -172,7 +172,9 @@ import {
         const classId = test.class_id || '';
         const title = encodeURIComponent(test.title || 'Live Dialogue');
         const roomCode = activeSession?.dialogue_room_code ? `&room=${encodeURIComponent(activeSession.dialogue_room_code)}` : '';
-        return withInstParam(`dialogue.html?test_id=${testId}&class_id=${classId}&title=${title}${roomCode}`);
+        const ansMode = String(activeSession?.answering_mode || test?.payload?.test_session?.answering_mode || '').toLowerCase();
+        const soloParam = ansMode === 'monologue' ? '&solo=1' : '';
+        return withInstParam(`dialogue.html?test_id=${testId}&class_id=${classId}&title=${title}${roomCode}${soloParam}`);
       }
       return withInstParam(`test.html?id=${testId}`);
     }
@@ -1912,13 +1914,27 @@ import {
         };
       };
 
+      const formatShortTestType = (rawTitle, rawSub = '') => {
+        const t = String(rawTitle || '').trim();
+        const s = String(rawSub || '').trim();
+        if (!t) return '';
+        if (/all\s+tests?\s+completed|100%/i.test(s) || /all\s+completed/i.test(t)) return 'Completed';
+        if (/pre[\s-]*test|\bPT\b/i.test(t)) return 'Pre-Test';
+        const examMatch = t.match(/\b(?:EX|Exam)[\s-]*(\d+)\b/i);
+        if (examMatch) return `Exam ${examMatch[1]}`;
+        const taskMatch = t.match(/\b(?:Task|Drill|Test|T)[\s-]*([A-Za-z]?\d+)\b/i);
+        if (taskMatch) return `Task ${taskMatch[1]}`;
+        return t;
+      };
+
       const renderUnifiedCapsuleCard = ({ title, subTitle = '', countBox = null, countTitle = '', rightHtml = '', centeredOnly = false }) => {
+        const shortLabel = formatShortTestType(title, subTitle);
         container.classList.remove('is-banner-card', 'is-exam-list-card');
         container.classList.add('is-split-capsule');
         container.innerHTML = `
           <div class="next-test-name-capsule${centeredOnly ? ' is-centered-only' : ''}">
             <div class="next-test-capsule-info">
-              <span class="next-test-primary-name" title="${escapeHtml(title)}">${escapeHtml(title)}</span>
+              <span class="next-test-primary-name" title="${escapeHtml(title)}">${escapeHtml(shortLabel)}</span>
               ${subTitle ? `<span class="next-test-topic-sub" title="${escapeHtml(subTitle)}">${escapeHtml(subTitle)}</span>` : ''}
             </div>
           </div>
@@ -2940,24 +2956,24 @@ import {
     function updateClassesBarUI() {
       const activeList = window._activeClasses || [];
       const activeClass = activeList.find(c => c.id === window._selectedClassId) || activeList[0];
+      if (typeof window.renderLobbyScheduleHome === 'function') {
+        window.renderLobbyScheduleHome();
+      }
       const nameEl = document.getElementById('classes-bar-current-name');
       const pctEl = document.getElementById('classes-bar-progress-val');
       const headerClassNameEl = document.getElementById('dashboard-header-class-name');
       const caretEl = document.querySelector('#dashboard-classes-bar .classes-bar-caret');
       const barEl = document.getElementById('dashboard-classes-bar');
       const hasMultipleClasses = activeList.length > 1;
-      if (caretEl) caretEl.classList.toggle('hidden', !hasMultipleClasses);
+      if (caretEl) caretEl.classList.add('hidden');
       if (barEl) {
-        barEl.style.cursor = hasMultipleClasses ? 'pointer' : 'default';
-        barEl.title = hasMultipleClasses ? 'Click to switch Class' : '';
+        barEl.style.cursor = 'default';
+        barEl.title = '';
       }
       if (activeClass) {
         if (nameEl) {
           const rawClsName = String(activeClass.name || '').trim();
-          const lastSpaceIdx = rawClsName.lastIndexOf(' ');
-          nameEl.innerHTML = lastSpaceIdx > 0
-            ? `${escapeHtml(rawClsName.slice(0, lastSpaceIdx))}<br>${escapeHtml(rawClsName.slice(lastSpaceIdx + 1))}`
-            : escapeHtml(rawClsName);
+          nameEl.textContent = rawClsName;
         }
         if (headerClassNameEl) headerClassNameEl.textContent = String(activeClass.name || '').toUpperCase();
         if (pctEl) pctEl.textContent = `${activeClass._pct != null ? activeClass._pct : 0}%`;
@@ -3940,6 +3956,9 @@ import {
         gradeVal.style.setProperty('color', targetColor);
         gradeVal.style.setProperty('filter', 'none', 'important');
         gradeVal.classList.remove('text-grade-star');
+      }
+      if (typeof window.syncUnifiedSplitBarColor === 'function') {
+        window.syncUnifiedSplitBarColor(isAlumni ? 'X' : (!hasExam ? 'NEW' : (isGradeS ? 'S' : overallGrade)));
       }
 
       // 4b. Achievement Description Display (Inside Grade Card)
@@ -4979,6 +4998,10 @@ import {
 
       const classesBottomSection = document.getElementById('dashboard-classes-section');
       const nextTestSection = document.getElementById('up-next-section');
+      const unifiedBar = document.getElementById('unified-class-action-bar');
+      const scheduleHome = document.getElementById('classes-schedule-home');
+      const classroomSubtabBar = document.getElementById('classroom-subtab-bar');
+      const btnBackClassrooms = document.getElementById('btn-back-to-classrooms');
 
       const detailView = document.getElementById('classes-lobby-detail-view');
 
@@ -5016,14 +5039,18 @@ import {
         });
 
         const isClassView = mainTab === 'classes';
+        const isInsideClassroomDetail = isClassView && scheduleHome && scheduleHome.classList.contains('hidden');
+        if (unifiedBar) {
+          unifiedBar.classList.toggle('hidden', !isInsideClassroomDetail);
+        }
         if (classesBottomSection) {
-          classesBottomSection.classList.toggle('hidden', !isClassView);
-          if (isClassView) classesBottomSection.style.removeProperty('display');
+          classesBottomSection.classList.toggle('hidden', !isInsideClassroomDetail);
+          if (isInsideClassroomDetail) classesBottomSection.style.removeProperty('display');
           else classesBottomSection.style.setProperty('display', 'none', 'important');
         }
         if (nextTestSection) {
-          nextTestSection.classList.toggle('hidden', !isClassView);
-          if (isClassView) nextTestSection.style.removeProperty('display');
+          nextTestSection.classList.toggle('hidden', !isInsideClassroomDetail);
+          if (isInsideClassroomDetail) nextTestSection.style.removeProperty('display');
           else nextTestSection.style.setProperty('display', 'none', 'important');
         }
 
@@ -5089,13 +5116,356 @@ import {
         }
       };
 
-      if (btnMainClasses) btnMainClasses.addEventListener('click', () => setMainDockTab('classes'));
+      // Sync single uniform Grade color across the 60px 50/50 Split Bar
+      const syncUnifiedSplitBarColor = (explicitTier = '') => {
+        if (!unifiedBar) return;
+        const gEl = document.getElementById('stat-overall-grade-value');
+        const g = (explicitTier || document.body.dataset.tier || gEl?.textContent || '').trim().toUpperCase();
+        const isTopInst = !isCEC();
+        let bg = isTopInst ? '#131c31' : '#141414';
+        if (g === 'E' || g === 'F') bg = '#b91c2e';
+        else if (g === 'D') bg = '#c2410c';
+        else if (g === 'C') bg = '#b58900';
+        else if (g === 'B') bg = isTopInst ? '#4d7c0f' : '#0e7490';
+        else if (g === 'A' || g === 'S' || g === '★' || g === '*') bg = isTopInst ? '#2e6f24' : '#0369a1';
+        unifiedBar.style.setProperty('--unified-grade-bg', bg);
+        unifiedBar.style.removeProperty('background');
+        unifiedBar.classList.toggle('is-grade-c-ink', g === 'C');
+        if (typeof window.renderLobbyScheduleHome === 'function' && scheduleHome && !scheduleHome.classList.contains('hidden')) {
+          window.renderLobbyScheduleHome();
+        }
+      };
+      window.syncUnifiedSplitBarColor = syncUnifiedSplitBarColor;
+
+      // Toggle between Schedule Home (NO bottom CTA bar!) & Classroom Detail View (CTA bar visible!)
+      const showScheduleHome = (showHome) => {
+        if (scheduleHome) scheduleHome.classList.toggle('hidden', !showHome);
+        if (detailView) detailView.classList.toggle('hidden', showHome);
+        if (classroomSubtabBar) classroomSubtabBar.classList.toggle('hidden', showHome);
+        if (unifiedBar) unifiedBar.classList.toggle('hidden', showHome);
+        if (nextTestSection) {
+          nextTestSection.classList.toggle('hidden', showHome);
+          if (showHome) nextTestSection.style.setProperty('display', 'none', 'important');
+          else nextTestSection.style.removeProperty('display');
+        }
+        if (showHome) renderLobbyScheduleHome();
+        syncUnifiedSplitBarColor();
+      };
+      window.showLobbyScheduleHome = showScheduleHome;
+
+      // Authoritative Student Classrooms Capsule List (All 5 Step Classes: CBT + Non-CBT, NO room codes!)
+      const renderLobbyScheduleHome = () => {
+        const listEl = document.getElementById('lobby-schedule-list');
+        if (!listEl) return;
+        const activeId = window._selectedClassId;
+        const activeClasses = Array.isArray(window._activeClasses) ? window._activeClasses : [];
+        const isTopInst = !isCEC();
+
+        // Detect exact student Step (1, 2, or 3) for CEC from active classes or session
+        const detectStep = () => {
+          const refStr = activeClasses.map(c => `${c.code || ''} ${c.name || ''}`).join(' ').toUpperCase();
+          if (/CAMP-3|CMP-3|\b3RD\b|THIRD/.test(refStr)) return 3;
+          if (/CAMP-2|CMP-2|\b2ND\b|SECOND/.test(refStr)) return 2;
+          if (/CAMP-1|CMP-1|\b1ST\b|FIRST/.test(refStr)) return 1;
+          const sess = (typeof getSession === 'function' ? getSession() : null) || {};
+          const lvl = Number(sess.level_number || 0);
+          if (lvl === 1 || lvl === 2 || lvl === 3) return lvl;
+          const lname = String(sess.level_name || '').toUpperCase();
+          if (/\b3RD\b|THIRD/.test(lname)) return 3;
+          if (/\b2ND\b|SECOND/.test(lname)) return 2;
+          return 1;
+        };
+
+        const STEP_CLASSES = {
+          1: [
+            { name: 'Vocabulary',    time: '06:00 - 07:00', match: /vocab/i,  codes: ['CAMP-1VOCAB', 'CMP-1VOCAB'] },
+            { name: 'Storytelling',  time: '07:30 - 09:00', match: /story/i,  codes: ['CAMP-1STORY', 'CMP-1STORY'] },
+            { name: 'Grammar',       time: '10:00 - 11:00', match: /gram/i,   codes: ['CAMP-1GRAM', 'CAMP-1GRMMR', 'CMP-1GRAM'] },
+            { name: 'Basic English', time: '17:00 - 18:00', match: /basic/i,  codes: ['CAMP-1BASIC', 'CMP-1BASIC'] },
+            { name: 'Speaking',      time: '20:00 - 21:00', match: /speak/i,  codes: ['CAMP-1SPEAK', 'CMP-1SPEAK'] }
+          ],
+          2: [
+            { name: 'Vocabulary',           time: '06:00 - 07:00', match: /vocab/i,       codes: ['CAMP-2VOCAB', 'CMP-2VOCAB'] },
+            { name: 'Storytelling',         time: '07:30 - 09:00', match: /story/i,       codes: ['CAMP-2STORY', 'CMP-2STORY'] },
+            { name: 'Grammar for Speaking', time: '10:00 - 11:00', match: /gfs|for\s*speak/i, codes: ['CAMP-2GFS', 'CAMP-2GFORS', 'CMP-2GFS'] },
+            { name: 'Grammar',              time: '15:00 - 16:00', match: /^.*grammar(?!.*speak)/i, codes: ['CAMP-2GRAM', 'CAMP-2GRMMR', 'CMP-2GRAM'] },
+            { name: 'Speaking',             time: '16:00 - 17:00', match: /^.*speaking(?!.*grammar)/i, codes: ['CAMP-2SPEAK', 'CMP-2SPEAK'] }
+          ],
+          3: [
+            { name: 'Vocabulary',    time: '06:00 - 07:00', match: /vocab/i,  codes: ['CAMP-3VOCAB', 'CMP-3VOCAB'] },
+            { name: 'Storytelling',  time: '07:30 - 09:00', match: /story/i,  codes: ['CAMP-3STORY', 'CMP-3STORY'] },
+            { name: 'Pronunciation', time: '10:00 - 11:00', match: /pron/i,   codes: ['CAMP-3PRON', 'CAMP-3PRONC', 'CMP-3PRON'] },
+            { name: 'Speaking',      time: '13:30 - 15:00', match: /speak/i,  codes: ['CAMP-3SPEAK', 'CMP-3SPEAK'] },
+            { name: 'Grammar',       time: '15:00 - 16:00', match: /gram/i,   codes: ['CAMP-3GRAM', 'CAMP-3GRMMR', 'CMP-3GRAM'] }
+          ]
+        };
+
+        let savedSched = {};
+        try {
+          const raw = localStorage.getItem('topscore_class_schedule_map');
+          if (raw) savedSched = JSON.parse(raw) || {};
+        } catch (_) {}
+
+        const resolveGradeStyle = (grd) => {
+          const gKey = String(grd || '').toUpperCase();
+          if (gKey === 'E' || gKey === 'F') return '#b91c2e';
+          if (gKey === 'D') return '#c2410c';
+          if (gKey === 'C') return '#b58900';
+          if (gKey === 'B') return isTopInst ? '#4d7c0f' : '#0e7490';
+          if (gKey === 'A' || gKey === 'S' || gKey === '★' || gKey === '*') return isTopInst ? '#2e6f24' : '#0369a1';
+          return '#94a3b8';
+        };
+
+        // Zero-egress grade & predicate resolver for ANY class (CBT + non-CBT from window._studentAcademicAssessments)
+        const getPredicateForGrade = (grd) => {
+          const g = String(grd || '').toUpperCase().trim();
+          if (g === '★' || g === 'S' || g === '*') return 'PERFECT';
+          if (g === 'A') return 'EXCELLENT';
+          if (g === 'B') return 'VERY GOOD';
+          if (g === 'C') return 'GOOD';
+          if (g === 'D') return 'FAIR';
+          if (g === 'E' || g === 'F') return 'NEEDS WORK';
+          return '';
+        };
+
+        const resolveClassGradeAndPredicate = (matched, stepNum, templateName, isAct) => {
+          const gMap = window._classGradeSummaryMap || {};
+          const cached = matched ? (gMap[matched.id] || {}) : {};
+          let grd = cached.grade || (isAct ? (document.getElementById('stat-overall-grade-value')?.textContent || '').trim() : '') || '';
+          let pred = cached.predicate || (isAct ? (document.getElementById('dashboard-achievement-text')?.textContent || '').trim() : '') || '';
+
+          // 1. Try CBT exam mastery stats (zero egress, uses window._allTests & window._allAttempts)
+          if ((!grd || grd === '-') && matched && typeof computeClassExamMasteryStats === 'function') {
+            try {
+              const st = computeClassExamMasteryStats(matched, window._allTests || [], window._allAttempts || []);
+              if (st && st.hasAnyExam && Number.isFinite(st.overallScore)) {
+                const isStory = /story/i.test(String(matched.name || templateName || ''));
+                const pTh = isStory ? 40 : 60;
+                grd = (typeof calculateGrade === 'function' ? calculateGrade(st.overallScore, { passThreshold: pTh }) : st.grade) || '';
+                pred = getPredicateForGrade(grd);
+              }
+            } catch (_) {}
+          }
+
+          // 2. Try student_academic_assessments (already fetched on load — covers all non-CBT & cross-class grades!)
+          if ((!grd || grd === '-') && Array.isArray(window._studentAcademicAssessments) && window._studentAcademicAssessments.length > 0) {
+            const discKey = String(templateName || matched?.name || '').toUpperCase();
+            let aliases = [];
+            if (/VOCAB/.test(discKey)) aliases = ['VOCABULARY', 'VOCAB'];
+            else if (/STORY/.test(discKey)) aliases = ['STORYTELLING', 'STORY'];
+            else if (/FOR\s*SPEAK|GFS/.test(discKey)) aliases = ['GFS', 'GRAMMAR_FOR_SPEAKING', 'GRAMMAR FOR SPEAKING'];
+            else if (/GRAMMAR/.test(discKey)) aliases = ['GRAMMAR'];
+            else if (/SPEAK/.test(discKey)) aliases = ['SPEAKING', 'PUBLIC_SPEAKING', 'PUBLIC SPEAKING'];
+            else if (/BASIC/.test(discKey)) aliases = ['BASIC', 'BASIC_ENGLISH', 'BASIC ENGLISH'];
+            else if (/PRON/.test(discKey)) aliases = ['PRONUNCIATION'];
+
+            const isPeriodicU = aliases.some(a => ['GRAMMAR', 'SPEAKING', 'BASIC', 'GFS', 'PRONUNCIATION'].includes(a));
+            const rowsMatch = window._studentAcademicAssessments.filter(r => {
+              if (!isTopInst && stepNum != null && r.step_level != null && Number(r.step_level) !== Number(stepNum)) return false;
+              const sc = String(r.subject_code || '').trim().toUpperCase();
+              if (!aliases.includes(sc) || (r.percentage == null && r.raw_score == null)) return false;
+              const ak = String(r.assessment_key || '').trim().toUpperCase();
+              if (isPeriodicU && /^W[1-4]$/.test(ak)) return false;
+              if (aliases.includes('VOCABULARY') && Number(r.step_level) === 3 && /^W[1-4]$/.test(ak) && r.target_score != null && Number(r.target_score) <= 6) return false;
+              if (aliases.includes('VOCABULARY') && /^EX[1-4]$/.test(ak) && Number(r.target_score || 0) >= 200 && Number(r.raw_score || 0) <= 100) return false;
+              return true;
+            });
+
+            if (rowsMatch.length > 0) {
+              const examOnly = rowsMatch.filter(r => /^(EX|W|U)\d+$/i.test(String(r.assessment_key || '').trim()));
+              const target = examOnly.length > 0 ? examOnly : rowsMatch;
+              const pcts = target
+                .map(r => r.percentage != null ? Number(r.percentage) : (Number(r.target_score) > 0 ? Math.min(100, Math.round((Number(r.raw_score) / Number(r.target_score)) * 100)) : null))
+                .filter(v => v != null && Number.isFinite(v));
+              if (pcts.length > 0) {
+                const avg = Math.min(100, Math.max(0, Math.round(pcts.reduce((a, b) => a + b, 0) / pcts.length)));
+                const isStory = /story/i.test(discKey);
+                grd = (typeof calculateGrade === 'function' ? calculateGrade(avg, { passThreshold: isStory ? 40 : 60 }) : '-') || '-';
+                pred = getPredicateForGrade(grd);
+              }
+            }
+          }
+
+          if (!grd || grd === '-') return { grade: '-', predicate: '' };
+          if (!pred || pred === 'START') pred = getPredicateForGrade(grd);
+          return { grade: grd, predicate: pred };
+        };
+
+        let rows = [];
+        if (isTopInst && activeClasses.length > 0) {
+          rows = activeClasses.map(c => {
+            const code = String(c.code || '').toUpperCase().trim();
+            const s = savedSched[code] || {};
+            const timeStr = s.start && s.end ? `${s.start} - ${s.end}` : '';
+            const isAct = activeId && String(c.id) === String(activeId);
+            const shortName = String(c.name || 'Class').replace(/^(Sheraton|Evnikom|Tamata)\s+/i, '').trim();
+            const { grade: grd, predicate: pred } = resolveClassGradeAndPredicate(c, null, shortName, isAct);
+            return { id: c.id, name: shortName, time: timeStr, grade: grd, predicate: pred, gradeBg: resolveGradeStyle(grd), isAct, isCbt: true };
+          });
+        } else {
+          const stepNum = detectStep();
+          const template = STEP_CLASSES[stepNum] || STEP_CLASSES[1];
+          rows = template.map(t => {
+            const matched = activeClasses.find(c => {
+              const code = String(c.code || '').toUpperCase().trim();
+              const cname = String(c.name || '').trim();
+              return t.codes.includes(code) || t.match.test(cname);
+            });
+            const mCode = matched ? String(matched.code || '').toUpperCase().trim() : t.codes[0];
+            const s = savedSched[mCode] || {};
+            const timeStr = s.start && s.end ? `${s.start} - ${s.end}` : t.time;
+            const isAct = matched && activeId && String(matched.id) === String(activeId);
+            const { grade: grd, predicate: pred } = resolveClassGradeAndPredicate(matched, stepNum, t.name, isAct);
+            return {
+              id: matched ? matched.id : null,
+              name: t.name,
+              time: timeStr,
+              grade: grd,
+              predicate: pred,
+              gradeBg: resolveGradeStyle(grd),
+              isAct: Boolean(isAct),
+              isCbt: Boolean(matched)
+            };
+          });
+        }
+
+        // Sort chronologically by start time (e.g., 06:00 -> 07:30 -> 10:00 -> 15:00 -> 16:00)
+        rows.sort((a, b) => {
+          const sa = String(a.time || '').split('-')[0].trim();
+          const sb = String(b.time || '').split('-')[0].trim();
+          if (!sa && !sb) return 0;
+          if (!sa) return 1;
+          if (!sb) return -1;
+          return sa.localeCompare(sb);
+        });
+
+        const nowDate = new Date();
+        const nowMins = nowDate.getHours() * 60 + nowDate.getMinutes();
+        const parseMins = (hhmm) => {
+          const m = String(hhmm || '').match(/^(\d{1,2}):(\d{2})$/);
+          return m ? Number(m[1]) * 60 + Number(m[2]) : -1;
+        };
+
+        const cardsHtml = rows.map((r, i) => {
+          const parts = String(r.time || '').split(/\s*-\s*/);
+          const startTime = (parts[0] || '').trim();
+          const endTime = (parts[1] || '').trim();
+          const sM = parseMins(startTime);
+          const eM = parseMins(endTime);
+          const isNow = sM >= 0 && eM > sM && nowMins >= sM && nowMins <= eM;
+          const accentBorder = r.grade && r.grade !== '-' ? r.gradeBg : '#cbd5e1';
+          const statusLabel = r.predicate
+            ? escHtml(r.predicate)
+            : (r.isCbt ? 'Active Class' : 'Daily Schedule');
+
+          return `
+            <div class="lobby-schedule-row lobby-schedule-row--capsule ${r.isAct ? 'is-active' : ''} ${r.isCbt ? 'is-cbt' : 'is-non-cbt'} ${isNow ? 'is-live-now' : ''}"
+                 data-idx="${i}" data-cid="${escHtml(r.id || '')}" data-cname="${escHtml(r.name)}"
+                 style="border-left: 4px solid ${accentBorder} !important;">
+              <div class="ls-time-col">
+                <span class="ls-time-start">${escHtml(startTime || '—')}</span>
+                ${endTime ? `<span class="ls-time-end">${escHtml(endTime)}</span>` : ''}
+              </div>
+              <div class="ls-center-col">
+                <div class="ls-title-row">
+                  <span class="ls-cell ls-class">${escHtml(r.name)}</span>
+                  ${isNow ? `<span class="ls-now-tag">NOW</span>` : ''}
+                </div>
+                <span class="ls-status-sub" style="${r.grade && r.grade !== '-' ? `color:${accentBorder};` : ''}">${statusLabel}</span>
+              </div>
+              <div class="ls-grade-col">
+                <span class="ls-grade-chip" style="background:${r.gradeBg};color:${['#b58900','#facc15','#94a3b8','#cbd5e1'].includes(String(r.gradeBg || '').toLowerCase()) ? '#141414' : '#ffffff'} !important;">${escHtml(r.grade)}</span>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        // For single-class programs (e.g., TOP Sheraton), fill empty void with a live Quick Summary Card (0 egress!)
+        let summaryHtml = '';
+        if (rows.length === 1 && rows[0].id) {
+          const only = rows[0];
+          const rankTxt = (document.getElementById('dock-my-rank-number')?.textContent || '#--').trim();
+          const testsTxt = (document.getElementById('dock-completed-count-badge')?.textContent || '0').trim();
+          const pctTxt = (document.getElementById('classes-bar-progress-val')?.textContent || '0%').trim();
+          const avgTxt = (document.getElementById('bottom-stat-avg-score')?.textContent || '-').trim();
+          const pctNum = Math.max(0, Math.min(100, parseInt(pctTxt, 10) || 0));
+          summaryHtml = `
+            <div class="lobby-single-summary" data-cid="${escHtml(only.id)}" data-cname="${escHtml(only.name)}">
+              <div class="lss-head">
+                <span class="lss-title">CLASS PROGRESS</span>
+                <span class="lss-pct" style="color:${only.gradeBg};">${escHtml(pctTxt)}</span>
+              </div>
+              <div class="lss-track">
+                <div class="lss-fill" style="width:${pctNum}%;background:${only.gradeBg};"></div>
+              </div>
+              <div class="lss-metrics">
+                <div class="lss-metric">
+                  <span class="lss-m-lbl">RANK</span>
+                  <span class="lss-m-val">${escHtml(rankTxt)}</span>
+                </div>
+                <div class="lss-metric">
+                  <span class="lss-m-lbl">TESTS</span>
+                  <span class="lss-m-val">${escHtml(testsTxt)}</span>
+                </div>
+                <div class="lss-metric">
+                  <span class="lss-m-lbl">SCR</span>
+                  <span class="lss-m-val">${escHtml(avgTxt)}</span>
+                </div>
+              </div>
+            </div>
+          `;
+        }
+
+        listEl.classList.toggle('is-single-class', rows.length === 1);
+        listEl.innerHTML = cardsHtml + summaryHtml;
+
+        const summaryEl = listEl.querySelector('.lobby-single-summary');
+        if (summaryEl) {
+          summaryEl.addEventListener('click', () => {
+            const cid = summaryEl.dataset.cid;
+            const cname = summaryEl.dataset.cname || 'Class';
+            if (!cid) return;
+            const titleEl = document.getElementById('classroom-active-title');
+            if (titleEl) titleEl.textContent = cname;
+            if (typeof window.selectDashboardClassById === 'function') window.selectDashboardClassById(cid);
+            showScheduleHome(false);
+          });
+        }
+
+        listEl.querySelectorAll('.lobby-schedule-row').forEach(row => {
+          row.addEventListener('click', () => {
+            const cname = row.dataset.cname || 'Class';
+            const cid = row.dataset.cid;
+            if (!cid) return; // Non-CBT class row is informational schedule display
+            const titleEl = document.getElementById('classroom-active-title');
+            if (titleEl) titleEl.textContent = cname;
+            if (typeof window.selectDashboardClassById === 'function') {
+              window.selectDashboardClassById(cid);
+            } else if (typeof window.renderSelectedClassDashboard === 'function') {
+              window._selectedClassId = cid;
+              window.renderSelectedClassDashboard(cid);
+            }
+            showScheduleHome(false);
+          });
+        });
+      };
+      window.renderLobbyScheduleHome = renderLobbyScheduleHome;
+
+      if (btnBackClassrooms) {
+        btnBackClassrooms.addEventListener('click', () => showScheduleHome(true));
+      }
+
+      if (btnMainClasses) btnMainClasses.addEventListener('click', () => { setMainDockTab('classes'); showScheduleHome(true); });
       if (btnMainClassmates) btnMainClassmates.addEventListener('click', () => setMainDockTab('classmates'));
       if (btnMainFinal) btnMainFinal.addEventListener('click', () => setMainDockTab('final_exam'));
 
       btnStandings.addEventListener('click', () => setSubTab('standings'));
       btnCompleted.addEventListener('click', () => setSubTab('completed'));
       if (btnAttendance) btnAttendance.addEventListener('click', () => setSubTab('attendance'));
+
+      // Initial render of Schedule Home + unified bar color
+      showScheduleHome(true);
+      syncUnifiedSplitBarColor();
 
       // Evaluation 3-Tab Switcher (FINAL PRACTICE | FINAL SCORE | ENGLISH AREA)
       const btnFinalPractice = document.getElementById('btn-final-sub-practice');
@@ -5144,37 +5514,107 @@ import {
       if (btnFinalCert) btnFinalCert.addEventListener('click', () => setFinalSubTab('cert'));
       if (btnMainFines) btnMainFines.addEventListener('click', () => { if (isCEC()) setFinalSubTab('english_area'); });
 
-      loadStudentFinalExamReport();
+      // Infinite Wrap-Around Swipe (Touch + Pointer/Mouse) for EVALUATION (REPORT CARD <-> ENGLISH AREA <-> FINAL PRACTICE)
+      const evalSwipeTarget = document.querySelector('#dock-pane-final-exam .final-subtab-content');
+      if (evalSwipeTarget) {
+        let eStartX = 0;
+        let eStartY = 0;
+        let eStartTime = 0;
+        let eActive = false;
 
-      // Touch Swipe Gesture for Seamless Mobile Sub-Tab Navigation inside Class Detail
-      if (detailView) {
-        let touchStartX = 0;
-        let touchStartY = 0;
-        let touchStartTime = 0;
+        const triggerEvalSwipe = (deltaX, deltaY, deltaTime) => {
+          if (deltaTime < 650 && Math.abs(deltaX) > 40 && Math.abs(deltaX) > Math.abs(deltaY) * 1.4) {
+            const evalTabs = isCEC() ? ['cert', 'english_area', 'practice'] : ['cert', 'practice'];
+            const currentEval = (paneFines && paneFines.classList.contains('active') && isCEC())
+              ? 'english_area'
+              : (paneFinalPractice && paneFinalPractice.classList.contains('active') ? 'practice' : 'cert');
+            const idx = Math.max(0, evalTabs.indexOf(currentEval));
+            if (deltaX < 0) setFinalSubTab(evalTabs[(idx + 1) % evalTabs.length]);
+            else if (deltaX > 0) setFinalSubTab(evalTabs[(idx - 1 + evalTabs.length) % evalTabs.length]);
+          }
+        };
 
-        detailView.addEventListener('touchstart', (e) => {
+        evalSwipeTarget.addEventListener('touchstart', (e) => {
           if (e.touches && e.touches.length === 1) {
-            touchStartX = e.touches[0].clientX;
-            touchStartY = e.touches[0].clientY;
-            touchStartTime = Date.now();
+            eStartX = e.touches[0].clientX;
+            eStartY = e.touches[0].clientY;
+            eStartTime = Date.now();
+            eActive = true;
           }
         }, { passive: true });
+        evalSwipeTarget.addEventListener('touchend', (e) => {
+          if (!eActive || !e.changedTouches || e.changedTouches.length === 0) return;
+          eActive = false;
+          triggerEvalSwipe(e.changedTouches[0].clientX - eStartX, e.changedTouches[0].clientY - eStartY, Date.now() - eStartTime);
+        }, { passive: true });
+        evalSwipeTarget.addEventListener('pointerdown', (e) => {
+          if (e.pointerType === 'touch') return;
+          eStartX = e.clientX;
+          eStartY = e.clientY;
+          eStartTime = Date.now();
+          eActive = true;
+        });
+        evalSwipeTarget.addEventListener('pointerup', (e) => {
+          if (e.pointerType === 'touch' || !eActive) return;
+          eActive = false;
+          triggerEvalSwipe(e.clientX - eStartX, e.clientY - eStartY, Date.now() - eStartTime);
+        });
+      }
 
-        detailView.addEventListener('touchend', (e) => {
-          if (!e.changedTouches || e.changedTouches.length === 0) return;
-          const deltaX = e.changedTouches[0].clientX - touchStartX;
-          const deltaY = e.changedTouches[0].clientY - touchStartY;
-          const deltaTime = Date.now() - touchStartTime;
-          const currentTabs = ['standings', 'completed', 'attendance'];
-          if (deltaTime < 600 && Math.abs(deltaX) > 40 && Math.abs(deltaX) > Math.abs(deltaY) * 1.4) {
+      loadStudentFinalExamReport();
+
+      // Infinite Wrap-Around Swipe (Touch + Pointer/Mouse) for RANK <-> TESTS <-> ATTEND
+      const swipeTarget = document.getElementById('classroom-swipe-viewport') || detailView;
+      if (swipeTarget) {
+        let swipeStartX = 0;
+        let swipeStartY = 0;
+        let swipeStartTime = 0;
+        let swipeActive = false;
+        const currentTabs = ['standings', 'completed', 'attendance'];
+
+        const triggerInfiniteSwipe = (deltaX, deltaY, deltaTime) => {
+          if (deltaTime < 650 && Math.abs(deltaX) > 40 && Math.abs(deltaX) > Math.abs(deltaY) * 1.4) {
             const currentTab = paneStandings.classList.contains('active')
               ? 'standings'
               : (paneCompleted.classList.contains('active') ? 'completed' : 'attendance');
             const currentIndex = currentTabs.indexOf(currentTab);
-            if (deltaX < 0 && currentIndex < currentTabs.length - 1) setSubTab(currentTabs[currentIndex + 1]);
-            else if (deltaX > 0 && currentIndex > 0) setSubTab(currentTabs[currentIndex - 1]);
+            if (deltaX < 0) setSubTab(currentTabs[(currentIndex + 1) % currentTabs.length]);
+            else if (deltaX > 0) setSubTab(currentTabs[(currentIndex - 1 + currentTabs.length) % currentTabs.length]);
+          }
+        };
+
+        swipeTarget.addEventListener('touchstart', (e) => {
+          if (e.touches && e.touches.length === 1) {
+            swipeStartX = e.touches[0].clientX;
+            swipeStartY = e.touches[0].clientY;
+            swipeStartTime = Date.now();
+            swipeActive = true;
           }
         }, { passive: true });
+
+        swipeTarget.addEventListener('touchend', (e) => {
+          if (!swipeActive || !e.changedTouches || e.changedTouches.length === 0) return;
+          swipeActive = false;
+          triggerInfiniteSwipe(
+            e.changedTouches[0].clientX - swipeStartX,
+            e.changedTouches[0].clientY - swipeStartY,
+            Date.now() - swipeStartTime
+          );
+        }, { passive: true });
+
+        swipeTarget.addEventListener('pointerdown', (e) => {
+          if (e.pointerType === 'touch') return;
+          swipeStartX = e.clientX;
+          swipeStartY = e.clientY;
+          swipeStartTime = Date.now();
+          swipeActive = true;
+        });
+
+        swipeTarget.addEventListener('pointerup', (e) => {
+          if (e.pointerType === 'touch' || !swipeActive) return;
+          swipeActive = false;
+          triggerInfiniteSwipe(e.clientX - swipeStartX, e.clientY - swipeStartY, Date.now() - swipeStartTime);
+        });
       }
 
       checkActiveSessionBadge();
@@ -6669,17 +7109,27 @@ import {
           </div>`;
       }
     }
-    function openStudentPhotoLightbox(photoUrl, studentName = '') {
+    function openStudentPhotoLightbox(photoUrl, studentName = '', metaText = '', subText = '') {
       let lb = document.getElementById('student-photo-lightbox');
       if (!lb) {
         lb = document.createElement('div');
         lb.id = 'student-photo-lightbox';
         lb.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(2,6,23,0.88);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:20px;cursor:pointer;';
         lb.innerHTML = `
-          <div style="position:relative;width:min(84vw,320px);aspect-ratio:3/4;border-radius:16px;overflow:hidden;border:2px solid rgba(255,255,255,0.2);box-shadow:0 24px 60px rgba(0,0,0,0.7);background:#0f172a;">
-            <img id="student-photo-lightbox-img" referrerpolicy="no-referrer" alt="Student Photo" style="width:100%;height:100%;object-fit:cover;display:block;" />
+          <div style="width:min(84vw,300px);border-radius:14px;overflow:hidden;border:1px solid rgba(255,255,255,0.18);box-shadow:0 24px 60px rgba(0,0,0,0.7);background:#ffffff;cursor:default;" onclick="event.stopPropagation();">
+            <div style="position:relative;width:100%;aspect-ratio:1/1;background:#141414;display:flex;align-items:center;justify-content:center;overflow:hidden;">
+              <img id="student-photo-lightbox-img" referrerpolicy="no-referrer" alt="Photo" style="width:100%;height:100%;object-fit:cover;display:block;" />
+              <div id="student-photo-lightbox-fallback" style="display:none;color:#ffffff;font-size:48px;font-weight:800;letter-spacing:0.04em;"></div>
+            </div>
+            <div style="padding:10px;display:flex;flex-direction:column;gap:2px;border-bottom:1px solid #e2e8f0;">
+              <div id="student-photo-lightbox-name" style="font-family:'Inter',sans-serif;font-size:14px;font-weight:800;color:#141414;"></div>
+              <div id="student-photo-lightbox-meta" style="font-family:'Inter',sans-serif;font-size:12px;font-weight:600;color:#475569;"></div>
+              <div id="student-photo-lightbox-sub" style="font-family:'Inter',sans-serif;font-size:12px;font-weight:600;color:#64748b;"></div>
+            </div>
+            <div style="height:60px;padding:0 10px;display:flex;align-items:center;justify-content:flex-start;background:#f8fafc;">
+              <button type="button" id="student-photo-lightbox-close" style="height:40px;padding:0 20px;border-radius:10px;border:1.5px solid #141414;background:transparent;color:#141414;font-family:'Inter',sans-serif;font-size:12px;font-weight:800;cursor:pointer;">CLOSE</button>
+            </div>
           </div>
-          <div id="student-photo-lightbox-name" style="font-family:'Inter',sans-serif;font-size:14px;font-weight:var(--fw-strong);color:#f8fafc;text-align:center;"></div>
         `;
         lb.addEventListener('click', () => {
           lb.style.display = 'none';
@@ -6690,11 +7140,28 @@ import {
           }
         });
         document.body.appendChild(lb);
+        const closeBtn = document.getElementById('student-photo-lightbox-close');
+        if (closeBtn) closeBtn.addEventListener('click', () => { lb.style.display = 'none'; });
       }
       const imgEl = document.getElementById('student-photo-lightbox-img');
+      const fallbackEl = document.getElementById('student-photo-lightbox-fallback');
       const nameEl = document.getElementById('student-photo-lightbox-name');
-      if (imgEl) imgEl.src = photoUrl;
+      const metaEl = document.getElementById('student-photo-lightbox-meta');
+      const subEl = document.getElementById('student-photo-lightbox-sub');
+      if (photoUrl) {
+        if (imgEl) { imgEl.src = photoUrl; imgEl.style.display = 'block'; }
+        if (fallbackEl) fallbackEl.style.display = 'none';
+      } else {
+        if (imgEl) imgEl.style.display = 'none';
+        if (fallbackEl) {
+          const initials = String(studentName || 'T').replace(/^(Mr\.|Miss|Ms\.|Mrs\.|King|Queen)\s+/i, '').trim().split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase() || 'T';
+          fallbackEl.textContent = initials;
+          fallbackEl.style.display = 'flex';
+        }
+      }
       if (nameEl) nameEl.textContent = studentName || '';
+      if (metaEl) { metaEl.textContent = metaText || ''; metaEl.style.display = metaText ? 'block' : 'none'; }
+      if (subEl) { subEl.textContent = subText || ''; subEl.style.display = subText ? 'block' : 'none'; }
       lb.style.display = 'flex';
     }
 
@@ -7561,7 +8028,7 @@ import {
         onConfirm: () => {
           const _logoutInst = String(session?.institution_name || '').trim().toUpperCase();
           clearStudentSession(_logoutInst || null);
-          const _baseGate = _logoutInst === 'TOP' ? '/top-gate.html' : (_logoutInst === 'CEC' ? '/cec-gate.html' : '/gate.html');
+          const _baseGate = _logoutInst === 'TOP' ? '/top-gate.html' : '/cec-gate.html';
           let _urlTheme = null;
           try {
             const t = new URLSearchParams(window.location.search || '').get('theme');

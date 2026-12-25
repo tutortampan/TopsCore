@@ -3,7 +3,7 @@
 All grading, score coloring, and achievement predicates across **CEC** and **TOP** MUST use the dynamic pass-anchored engine (`resolveDynamicTier(score, passMin, maxScore)` / `getGradeColorByScore()` in `js/grading.js`). Static percentage brackets are **obsolete and prohibited**.
 
 ## 1. Dynamic 5-Color Tier Formula (Relative to `passMin` & `maxScore`)
-Color values resolve through CSS variables (`--grade-e` .. `--grade-star`) according to the locked **Single Hybrid Light Theme SSOT** (`ui-invariants.md` §3.5) and Admin 3-Theme Spectrum (`admin-theme.css`):
+Color values resolve through CSS variables (`--grade-e` .. `--grade-star`) according to the locked **Single Hybrid Light Theme SSOT** (`ui-invariants.md` §3.5):
 - **`E` — `LESS`** (`0` to `< passMin / 2`): `--grade-e` (**Admin Dark**: `#EF4444` · **Light Fruit**: `#B91C2E` Pomegranate)
 - **`D` — `ENOUGH`** (`passMin / 2` to `< passMin`): `--grade-d` (**Admin Dark**: `#F47C2D` · **Light Fruit**: `#C2410C` Papaya) *(Below Pass)*
 - **`C` — `GOOD`** (`[passMin, passMin + 1/3 span)`): `--grade-c` (**Admin Dark**: `#FACC15` · **Light Fruit**: `#B58900` Durian) — **Official Passing Standard**

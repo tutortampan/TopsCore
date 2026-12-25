@@ -2990,7 +2990,7 @@ export async function renderStudents(area, options = {}) {
             </div>
           </div>
         </div>
-        <div class="modal-footer" style="height:60px;min-height:60px;max-height:60px;padding:10px 20px;display:flex;align-items:center;justify-content:flex-start;border-top:1px solid rgba(255,255,255,0.08);background:rgba(0,0,0,0.2);flex-shrink:0;">
+        <div class="modal-footer" style="height:40px;min-height:40px;max-height:40px;padding: 0 10px;display:flex;align-items:center;justify-content:flex-start;border-top:1px solid rgba(255,255,255,0.08);background:rgba(0,0,0,0.2);flex-shrink:0;">
           <button type="button" class="btn btn-secondary btn-sm btn-modal-close-left" id="btn-close-prog-details">CLOSE</button>
         </div>
       </div>
@@ -4318,7 +4318,7 @@ export async function renderStudents(area, options = {}) {
         </div>
 
         <!-- Modal Footer CTA Area: CLOSE & EDIT MODE (Left) | Student Pager (Center) | Export to PDF (Right) -->
-        <div class="modal-footer" style="height: 60px; min-height: 60px; max-height: 60px; padding: 10px 1.5rem; display: flex; align-items: center; justify-content: space-between; border-top: 1.5px solid rgba(255, 255, 255, 0.16); background: rgba(0, 0, 0, 0.3); flex-shrink: 0; box-sizing: border-box;">
+        <div class="modal-footer" style="height: 40px; min-height: 40px; max-height: 40px; padding: 0 10px; display: flex; align-items: center; justify-content: space-between; border-top: 1.5px solid rgba(255, 255, 255, 0.16); background: rgba(0, 0, 0, 0.3); flex-shrink: 0; box-sizing: border-box;">
 
           <!-- Pojok Kiri Bawah: CLOSE, TRANSFER BATCH & EDIT MODE Buttons -->
           <div style="flex: 1; display: flex; justify-content: flex-start; align-items: center; gap: 8px;">
@@ -9134,8 +9134,8 @@ window.openTransferBatchModal = async function(studentId) {
       </div>
 
       <!-- 3. Modal Footer CTA (Strict 60px Height, N-Button Dual Flush Ends per Invariant 1.5.2 & 1.5.4) -->
-      <div class="modal-footer cta-area" style="height:60px;min-height:60px;max-height:60px;padding:0 20px;border-top:1.5px solid rgba(255,255,255,0.16);display:flex;justify-content:space-between;align-items:center;background:#0b1324;box-sizing:border-box;flex-shrink:0;">
-        <button id="tb-cancel-btn" class="btn btn-secondary btn-modal-close-left" style="height:40px !important;min-height:40px !important;max-height:40px !important;line-height:40px !important;padding:0 20px !important;font-size:14px !important;font-weight:var(--fw-strong) !important;border-radius:6px !important;border:1.5px solid rgba(255,255,255,0.2) !important;color:#cccccc !important;background:transparent !important;cursor:pointer;text-transform:uppercase;letter-spacing:0.04em;transition:all 0.15s ease;"
+      <div class="modal-footer cta-area" style="height:40px;min-height:40px;max-height:40px;padding: 0 10px;border-top:1.5px solid rgba(255,255,255,0.16);display:flex;justify-content:space-between;align-items:center;background:#0b1324;box-sizing:border-box;flex-shrink:0;">
+        <button id="tb-cancel-btn" class="btn btn-secondary btn-modal-close-left" style="height:30px !important;min-height:30px !important;max-height:30px !important;line-height:30px !important;padding:0 20px !important;font-size:12px !important;font-weight:var(--fw-strong) !important;border-radius:6px !important;border:1.5px solid rgba(255,255,255,0.2) !important;color:#cccccc !important;background:transparent !important;cursor:pointer;text-transform:uppercase;letter-spacing:0.04em;transition:all 0.15s ease;"
           onmouseover="this.style.background='rgba(255,255,255,0.12)';"
           onmouseout="this.style.background='transparent';">
           CLOSE

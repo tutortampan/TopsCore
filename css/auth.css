@@ -265,7 +265,7 @@
     .opt-card.active {
       background: rgba(56, 189, 248, 0.16);
       border-color: rgba(56, 189, 248, 0.65);
-      box-shadow: 189, 248, 0.25);
+      box-shadow: none;
       color: #cccccc;
     }
 

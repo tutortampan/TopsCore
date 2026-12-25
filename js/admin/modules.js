@@ -192,11 +192,11 @@ export async function renderModules(area) {
            onmouseover="this.style.borderColor='#94a3b8'" 
            onmouseout="this.style.borderColor='#cbd5e1'">
         
-        <div class="title-area" style="height: 40px; min-height: 40px; max-height: 40px; padding: 0 10px; background: var(--quad-d, #7e22ce); border-bottom: 1.5px solid rgba(255, 255, 255, 0.16); display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-shrink: 0; box-sizing: border-box;">
+        <div class="title-area" style="height: 40px; min-height: 40px; max-height: 40px; padding: 0 10px; background: var(--admin-header-bg, #141414); border-bottom: 1.5px solid rgba(255, 255, 255, 0.16); display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-shrink: 0; box-sizing: border-box;">
           <h3 style="font-size: 16px; font-family: var(--fm-font-display, 'Inter', sans-serif); font-weight: var(--fw-title, 800); color: #ffffff; margin: 0; text-transform: uppercase; letter-spacing: 0.04em; line-height: 1; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 1; min-width: 0;">
             ${escapeHtml(mod.name)}
           </h3>
-          <div class="title-icon-box" style="width: 20px; height: 20px; display: flex; align-items: center; justify-content: center; color: #ffffff; flex-shrink: 0;">
+          <div class="module-header-icon" style="width: 20px; height: 20px; display: flex; align-items: center; justify-content: center; color: #eeeeee; background: transparent; border: none; box-shadow: none; flex-shrink: 0;">
             ${getSvgIcon(mod.icon, 20)}
           </div>
         </div>

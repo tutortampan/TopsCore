@@ -179,14 +179,14 @@ export function clearStudentSession(forcedInst = null) {
   } catch (_) {}
 }
 
-export function requireStudentSession(redirectTo = '/gate.html') {
+export function requireStudentSession(redirectTo = '/cec-gate.html') {
   const session = getStudentSession();
   if (!session) {
     const inst = resolveActiveInstitutionContext();
     let target = redirectTo;
-    if (redirectTo === '/gate.html') {
+    if (redirectTo === '/cec-gate.html') {
       if (inst === 'TOP') target = '/top-gate.html';
-      else if (inst === 'CEC') target = '/cec-gate.html';
+      else target = '/cec-gate.html';
     }
     window.location.href = target;
     return null;
@@ -201,14 +201,16 @@ export function generateSessionToken() {
   return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}`;
 }
 
-export function handleRevokedStudentSession(message = 'Your account was logged in on another device. You have been logged out.', redirectTo = '/gate.html') {
+export function handleRevokedStudentSession(message = 'Your account was logged in on another device. You have been logged out.', redirectTo = '/cec-gate.html') {
+  const inst = resolveActiveInstitutionContext();
+  const target = (redirectTo === '/cec-gate.html' && inst === 'TOP') ? '/top-gate.html' : redirectTo;
   clearStudentSession();
   try {
     sessionStorage.setItem('topscore_session_revoked_msg', message);
   } catch (_) {}
   if (typeof window !== 'undefined') {
     try { alert(message); } catch (_) {}
-    window.location.replace(redirectTo);
+    window.location.replace(target);
   }
 }
 

@@ -25,15 +25,16 @@
 }
 
 .modal-box {
-  background: var(--fm-bg-panel);
-  border: 1px solid var(--fm-border-medium);
-  border-radius: var(--fm-radius-md);
+  background: var(--admin-surface-card, #ffffff);
+  border: none;
+  border-radius: 10px;
   width: 100%;
   max-width: 640px;
-  padding: 1.5rem;
-  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.22);
+  padding: 20px;
+  box-shadow: 0 2px 10px rgba(20, 20, 20, 0.14);
   max-height: 80vh;
   overflow-y: auto;
+  color: var(--admin-text-main, #141414);
 }
 
 /* Universal Floating Window Architecture: Title Area, Toolbar Area & CTA Area (Phase 438, Phase 506 & Phase 601) */
@@ -157,11 +158,29 @@ table td .grade-circle.grade-circle-s,
   justify-content: flex-start !important; /* Left-aligned SSOT */
   text-align: left !important;
   margin-bottom: 0 !important;
-  padding: 0 20px !important;
-  border-bottom: 1.5px solid rgba(255, 255, 255, 0.16) !important;
+  padding: 0 10px !important;
+  border-bottom: none !important;
   border-left: 4px solid var(--theme-hex, #38bdf8) !important;
   background: var(--admin-header-bg, #141414) !important;
+  color: #ffffff !important;
   flex-shrink: 0 !important;
+  overflow: hidden !important;
+}
+
+/* Global Single-Line Modal Title Guard (prevents wrapping/clipping inside 40px headers) */
+.modal-header:not(.dual-line) h2,
+.modal-header:not(.dual-line) h3,
+.modal-header:not(.dual-line) .modal-title,
+.title-area:not(.dual-line) h2,
+.title-area:not(.dual-line) h3,
+.title-area:not(.dual-line) .title-text {
+  font-size: 14px !important;
+  line-height: 1.2 !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  color: #ffffff !important;
+  margin: 0 !important;
 }
 
 /* Dual-Line Title Area (60px when 2 lines of text) */
@@ -328,18 +347,18 @@ table td .grade-circle.grade-circle-s,
   display: none !important;
 }
 
-/* CTA Area (60px SSOT) */
+/* CTA Area (40px SSOT, balanced with 40px Title Area & 30px CTA buttons) */
 .cta-area,
 .modal-footer,
 .modal-footer-bordered,
 .bulk-edit-footer {
-  height: 60px !important;
-  min-height: 60px !important;
-  max-height: 60px !important;
+  height: 40px !important;
+  min-height: 40px !important;
+  max-height: 40px !important;
   display: flex !important;
   align-items: center !important;
   justify-content: space-between !important;
-  padding: 0 20px !important;
+  padding: 0 10px !important;
   box-sizing: border-box !important;
   border-top: 1.5px solid rgba(255, 255, 255, 0.16) !important;
   background: rgba(15, 23, 42, 0.95) !important;
@@ -351,8 +370,8 @@ table td .grade-circle.grade-circle-s,
 .btn-modal-close-left,
 .modal-footer .btn-modal-close-left,
 .modal-footer .btn-secondary.btn-modal-close-left {
-  height: 40px !important;
-  line-height: 40px !important;
+  height: 30px !important;
+  line-height: 30px !important;
   padding: 0 20px !important;
   font-family: var(--fm-font-display, 'Inter', sans-serif) !important;
   font-size: 12px !important;
@@ -388,8 +407,8 @@ table td .grade-circle.grade-circle-s,
 .btn-cta-primary,
 .modal-footer .btn-primary,
 .bulk-edit-save-btn {
-  height: 40px !important;
-  line-height: 40px !important;
+  height: 30px !important;
+  line-height: 30px !important;
   padding: 0 20px !important;
   font-family: var(--fm-font-display, 'Inter', sans-serif) !important;
   font-size: 12px !important;
@@ -429,8 +448,8 @@ table td .grade-circle.grade-circle-s,
 .btn-cta-danger,
 .modal-footer .btn-danger,
 #delete-confirm-btn {
-  height: 40px !important;
-  line-height: 40px !important;
+  height: 30px !important;
+  line-height: 30px !important;
   padding: 0 20px !important;
   font-family: var(--fm-font-display, 'Inter', sans-serif) !important;
   font-size: 12px !important;
@@ -467,8 +486,8 @@ table td .grade-circle.grade-circle-s,
 /* Warning Button: Ghost-to-Solid Yellow */
 .btn-cta-warning,
 .modal-footer .btn-warning {
-  height: 40px !important;
-  line-height: 40px !important;
+  height: 30px !important;
+  line-height: 30px !important;
   padding: 0 20px !important;
   font-family: var(--fm-font-display, 'Inter', sans-serif) !important;
   font-size: 12px !important;
@@ -507,16 +526,16 @@ table td .grade-circle.grade-circle-s,
 .wizard-footer,
 .popup-footer,
 .dialog-footer {
-  height: 60px !important;
-  min-height: 60px !important;
-  max-height: 60px !important;
+  height: 40px !important;
+  min-height: 40px !important;
+  max-height: 40px !important;
   box-sizing: border-box !important;
   display: flex !important;
   align-items: center !important;
   justify-content: flex-end !important;
   gap: 10px !important;
   margin-top: 10px !important;
-  padding: 10px 20px !important;
+  padding: 0 10px !important;
   border-top: 1px solid var(--clr-border, rgba(255, 255, 255, 0.08)) !important;
   flex-shrink: 0 !important;
 }

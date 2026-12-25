@@ -1,9 +1,9 @@
 {
-  "id": "./gate.html",
+  "id": "./cec-gate.html",
   "name": "TopsCore — Student Portal",
   "short_name": "TopsCore",
   "description": "Student Test Portal for TopsCore English Learning System",
-  "start_url": "./gate.html",
+  "start_url": "./cec-gate.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",

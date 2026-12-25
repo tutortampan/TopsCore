@@ -320,7 +320,7 @@ import { fetchInstitutions, fetchPrograms, fetchBatches, fetchStudentsByProgram,
     // ── Step 1: Load Institutions ──
     async function loadInstitutions(autoSelectId = null) {
       const container = document.getElementById('list-institution');
-      container.innerHTML = `<div class="opts-spinner"><div class="spinner"></div></div>`;
+      if (container) container.innerHTML = `<div class="opts-spinner"><div class="spinner"></div></div>`;
       try {
         let institutions = await fetchInstitutions();
         if (LOCKED_INSTITUTION) {
@@ -331,27 +331,37 @@ import { fetchInstitutions, fetchPrograms, fetchBatches, fetchStudentsByProgram,
             if (instSec) instSec.style.setProperty('display', 'none', 'important');
           }
         }
-        renderOptions('list-institution', 'search-institution', institutions, (p) => {
-          state.institutionId = p.id; state.institutionName = p.name;
-          collapseSection('sec-institution', p.name, 'step-num-1');
-          resetFrom('program');
-          loadPrograms();
-        }, autoSelectId);
+        if (container) {
+          renderOptions('list-institution', 'search-institution', institutions, (p) => {
+            state.institutionId = p.id; state.institutionName = p.name;
+            collapseSection('sec-institution', p.name, 'step-num-1');
+            resetFrom('program');
+            loadPrograms();
+          }, autoSelectId);
+        }
 
-        // Auto-select if restoring saved login, otherwise auto-advance if only 1 option
+        // Auto-select if restoring saved login, or directly advance when locked / no institution list in DOM
         if (autoSelectId) {
           const match = institutions.find(p => p.id === autoSelectId);
           if (match) {
             state.institutionId = match.id; state.institutionName = match.name;
           }
-        } else if (institutions.length === 1) {
-          setTimeout(() => {
-            const card = document.querySelector('#list-institution .opt-card');
-            if (card) card.click();
-          }, 100);
+        } else if (LOCKED_INSTITUTION || !container || institutions.length === 1) {
+          const target = institutions[0];
+          if (target) {
+            state.institutionId = target.id;
+            state.institutionName = target.name;
+            collapseSection('sec-institution', target.name, 'step-num-1');
+            resetFrom('program');
+            loadPrograms();
+          }
         }
       } catch (e) {
-        container.innerHTML = `<div class="opts-empty" style="color:var(--clr-danger);">Failed to load institutions: ${e.message}</div>`;
+        if (container) {
+          container.innerHTML = `<div class="opts-empty" style="color:var(--clr-danger);">Failed to load institutions: ${e.message}</div>`;
+        } else {
+          showToast(`Failed to load institutions: ${e.message}`, 'error');
+        }
       }
     }
 

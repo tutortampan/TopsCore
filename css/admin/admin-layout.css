@@ -280,38 +280,37 @@ textarea {
   box-sizing: border-box !important;
 }
 
-/* ABCD 4-Pillar Quadrant Colors (SSOT Rule 2.10.1: Pink -> Orange -> Lime -> Purple) */
-/* Entitas A / Theme A uses Electric Pink (#ff2d87) with independent token source, completely decoupled from --grade-star */
+/* ABCD 4-Pillar Quadrant Colors on Dark Sidebar (#141414 / #131C31 — High-Contrast Dark-Surface Variants) */
 .nav-domain-group[data-domain="admin"] .nav-domain-header,
 .nav-domain-group[data-domain="admin"] .domain-icon {
-  color: var(--quad-a, #ff2d87) !important;
+  color: #f87171 !important;
 }
 .nav-domain-group[data-domain="admin"] .admin-nav-item.active {
-  border-left: 3px solid var(--quad-a, #ff2d87) !important;
+  border-left: 3px solid #f87171 !important;
 }
 
 .nav-domain-group[data-domain="board"] .nav-domain-header,
 .nav-domain-group[data-domain="board"] .domain-icon {
-  color: var(--quad-b, #FF8C00) !important;
+  color: #facc15 !important;
 }
 .nav-domain-group[data-domain="board"] .admin-nav-item.active {
-  border-left: 3px solid var(--quad-b, #FF8C00) !important;
+  border-left: 3px solid #facc15 !important;
 }
 
 .nav-domain-group[data-domain="class"] .nav-domain-header,
 .nav-domain-group[data-domain="class"] .domain-icon {
-  color: var(--quad-c, #95FF00) !important;
+  color: #38bdf8 !important;
 }
 .nav-domain-group[data-domain="class"] .admin-nav-item.active {
-  border-left: 3px solid var(--quad-c, #95FF00) !important;
+  border-left: 3px solid #38bdf8 !important;
 }
 
 .nav-domain-group[data-domain="desk"] .nav-domain-header,
 .nav-domain-group[data-domain="desk"] .domain-icon {
-  color: var(--quad-d, #38bdf8) !important;
+  color: #c084fc !important;
 }
 .nav-domain-group[data-domain="desk"] .admin-nav-item.active {
-  border-left: 3px solid var(--quad-d, #38bdf8) !important;
+  border-left: 3px solid #c084fc !important;
 }
 
 .sidebar-svg-icon {
@@ -1658,7 +1657,7 @@ textarea.form-control {
 .orb-1 {
   width: 420px;
   height: 420px;
-  background: radial-gradient(circle, rgba(56, 189, 248, 0.08) 0%, transparent 70%);
+  background: transparent;
   top: -100px;
   right: -100px;
 }
@@ -1666,7 +1665,7 @@ textarea.form-control {
 .orb-2 {
   width: 320px;
   height: 320px;
-  background: radial-gradient(circle, rgba(99, 102, 241, 0.06) 0%, transparent 70%);
+  background: transparent;
   bottom: -80px;
   left: -80px;
 }

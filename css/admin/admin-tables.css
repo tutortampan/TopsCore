@@ -419,10 +419,10 @@ th.sub-hdr:not(:last-child):not(.super-hdr-divider):not(.col-test-theme-grade):n
 }
 .form-pill.grade-star,
 .form-pill.grade-s {
-  background: linear-gradient(135deg, var(--grade-star) 0%, #be185d 100%);
+  background: var(--grade-star);
   color: var(--badge-text-star);
   font-weight: var(--fw-title);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+  box-shadow: none;
 }
 .form-pill.grade-a {
   background: var(--grade-a);
@@ -2259,12 +2259,12 @@ th.col-subhdr-status * {
 .grade-circle.grade-circle-star,
 .grade-circle.grade-circle-★,
 .grade-circle.grade-circle-s {
-  background: linear-gradient(135deg, var(--grade-star) 0%, #be185d 100%) !important;
+  background: var(--grade-star) !important;
   color: var(--badge-text-dark) !important;
   font-size: 12px !important;
   font-weight: var(--fw-title) !important;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35) !important;
-  border: 1px solid rgba(255, 255, 255, 0.5) !important;
+  box-shadow: none !important;
+  border: none !important;
 }
 
 .grade-circle.grade-circle-a {
@@ -2311,7 +2311,7 @@ th.col-subhdr-status * {
 
 /* Star Grade S (100% Pure Electric Pink with Dark Star and Glow) */
 .badge-grade-star-s {
-  background: linear-gradient(135deg, var(--grade-star) 0%, #be185d 100%) !important;
+  background: var(--grade-star) !important;
   color: var(--badge-text-dark) !important;
   font-weight: var(--fw-title) !important;
   font-size: 12px !important;

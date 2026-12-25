@@ -5276,9 +5276,9 @@ if (typeof window !== 'undefined') {
 
                 <!-- CTA Area (60px Strict Invariant, 40px Buttons, Dual-Button Flush Ends § 1.5.2 & § 1.5.4) -->
                 <div class="cta-area" style="
-                  height: 60px !important; min-height: 60px !important; max-height: 60px !important;
+                  height: 40px !important; min-height: 40px !important; max-height: 40px !important;
                   box-sizing: border-box !important; display: flex !important; align-items: center !important;
-                  justify-content: space-between !important; padding: 10px 20px !important; margin-top: 0 !important;
+                  justify-content: space-between !important; padding: 0 10px !important; margin-top: 0 !important;
                   border-top: 1.5px solid rgba(255, 255, 255, 0.16) !important; background: var(--admin-bg-card, #0f172a) !important;
                   flex-shrink: 0 !important;
                 ">
@@ -8495,7 +8495,7 @@ if (typeof window !== 'undefined') {
               </div>
 
               <!-- Standardized 60px CTA Area (§1.5.2 & §1.5.4 Centered Single Button SSOT) -->
-              <div class="modal-footer cta-area" style="height:60px !important; min-height:60px !important; max-height:60px !important; border-top:1.5px solid rgba(255,255,255,0.16) !important; display:flex !important; align-items:center !important; justify-content:center !important; background:var(--admin-bg-card, #0f172a) !important; flex-shrink:0 !important; margin:0 !important; padding:0 20px !important;">
+              <div class="modal-footer cta-area" style="height:40px !important; min-height:40px !important; max-height:40px !important; border-top:1.5px solid rgba(255,255,255,0.16) !important; display:flex !important; align-items:center !important; justify-content:center !important; background:var(--admin-bg-card, #0f172a) !important; flex-shrink:0 !important; margin:0 !important; padding: 0 10px !important;">
                 <button type="button" id="btn-close-topic-attempts-modal" style="height:40px; padding:0 40px; border-radius:6px; font-family:var(--fm-font-sans,'Inter',sans-serif); font-size:14px; font-weight:var(--fw-strong); text-transform:uppercase; letter-spacing:0.05em; background:rgba(255,255,255,0.06); border:1.5px solid rgba(255,255,255,0.22); color:var(--admin-text-main, #f8fafc); cursor:pointer; transition:all 0.15s ease;">
                   CLOSE
                 </button>

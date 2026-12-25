@@ -194,7 +194,7 @@ Server verifies that Program belongs to Institution, Batch belongs to Program, S
     1. **Nilai Tertinggi Lintas Periode (`MAX(Nilai Lama, Nilai Baru)`)**: Apabila siswa repeat memiliki nilai lama (dari batch sebelumnya/arsip) dan juga mengerjakan ulang hingga memperoleh nilai baru pada tes yang sama, nilai lama tetap dipertahankan di sistem dan **nilai tertinggi (`is_best_score = true`)** yang menjadi nilai resminya (nilai baru hanya menggantikan nilai lama jika nilainya lebih tinggi).
     2. **Masuk Langsung ke Step Lanjutan (Direct 2nd/3rd-Step Entry)**: Apabila siswa repeat langsung memulai dari **2nd Step** (atau step lebih tinggi) dan tidak mengulang dari **1st Step**, maka nilai **1st Step** lamanya tetap dibiarkan utuh dan sah menjadi nilai Step 1-nya selama program repeat berjalan.
 - **Aturan Format Visual Teks Suffix (Strict Zero-Box & Dual-Category Invariant)**:
-  - **Siswa Repeat**: Ditampilkan sebagai teks inline polos tanpa kotak border/pill: **`Nama Siswa (Repeat - <Batch Awal>)`** dengan warna adaptif tema via `var(--repeat-tag-color)` (**Cyan `#38bdf8`** di Dark/Navy Mode, **Navy `#131C31`** di Light Mode), tebal (`var(--fw-strong)`), font-size 12px baku.
+  - **Siswa Repeat**: Ditampilkan sebagai teks inline polos tanpa kotak border/pill: **`Nama Siswa (Repeat - <Batch Awal>)`** dengan warna adaptif institusi via `var(--repeat-tag-color)` (**Durian `#B58900`** di CEC, **Dusty Rose `#9F465C`** di TOP), tebal (`var(--fw-strong)`), font-size 12px baku.
   - **Siswa Alumni**: Ditampilkan sebagai teks inline polos tanpa kotak border/pill: **`Nama Siswa (Alumni - <Batch>)`** dengan warna **Ungu (`#a855f7` / `var(--grade-star)`)**, tebal (font-weight 600), font-size 12px baku.
   - **Mutually Exclusive**: Siswa yang berstatus Repeat mutlak menampilkan teks `(Repeat - ...)`; dilarang menampilkan teks `(Alumni - ...)` secara bersamaan.
 - **Unified Duplicate Resolver Modal Invariant**:
@@ -675,9 +675,9 @@ All table columns, labels, titles, and metrics must display 100% in full without
 - Kartu ID fisik (lanyard clip, avatar 44–48px, biodata wajib, barcode): CEC (`#B58900` / `#38bdf8`), TOP (`#9F465C` / `#E08FA3`), aksen gender Male (`var(--grade-b)`) & Female (`var(--grade-e)`).
 - Authoritative spec: [`.agents/rules/ui-invariants.md` §5.5 & §6.6](file:///.agents/rules/ui-invariants.md#55-faculty--staff-identity-card-standards-tutor--staff-id-badge-ssot).
 
-## 2.39 Single Hybrid Light Theme Architecture, Adaptive Gridlines & Matte Precision (SSOT)
-- Sistem menggunakan **1 tema tunggal: Hybrid Light** (Dark Mode, Navy/Charcoal theme switching, dan tombol Sun/Moon telah dihapus seluruhnya). Surface 3-lapis terang + header gelap per institusi: **CEC** (`#D5D5D5` → `#FFFFFF` → `#E4E4E4` + header `#141414`), **TOP** (`#D3D6DE` → `#FFFFFF` → `#E1E5EE` + header `#131C31`), lengkap dengan **Flat Enterprise Precision** & **Zero Tint & Solid Colors SSOT** (mutlak nol `color-mix()`, nol neon glow, `text-shadow: none !important;`).
-- Authoritative spec: [`.agents/rules/ui-invariants.md` §3.4, §3.5 & §4.13](file:///.agents/rules/ui-invariants.md#35-single-hybrid-light-theme-architecture-3-tier-light-surface--dark-card-header-ssot).
+## 2.39 TopsCore Theme Architecture (`CEC Theme` & `TOP Theme` SSOT)
+- Sistem menggunakan **1 arsitektur tema tunggal: TopsCore Theme** yang hanya memiliki **2 varian institusi**: **`CEC Theme`** (`data-institution="CEC"`: surface `#D5D5D5` → `#FFFFFF` → `#E4E4E4` + header `#141414`, aksen **Durian `#B58900`**) dan **`TOP Theme`** (`data-institution="TOP"`: surface `#D3D6DE` → `#FFFFFF` → `#E1E5EE` + header `#131C31`, aksen **Dusty Rose `#9F465C`**). Konsep dual light/dark theme, Navy/Charcoal switching, dan tombol Sun/Moon telah dihapus seluruhnya; **Flat Enterprise Precision & Zero Tint/Gradient/Glow SSOT** berlaku penuh.
+- Authoritative spec: [`.agents/rules/ui-invariants.md` §3.4, §3.5 & §4.13](file:///.agents/rules/ui-invariants.md#35-topscore-theme-architecture-cec-theme--top-theme-ssot).
 
 ## 2.40 Tutor Desk Mobile Layout, 40px Switcher Dock, 30px Bottom Level Bar & Spreadsheet Score Matrix SSOT
 - `.tutor-master-dock` terkunci `40px`, `.tutor-bottom-level-bar` terkunci `30px` di atas dock, dan input nilai manual (`.grade-manual-input`) wajib berformat spreadsheet grid cell transparan tanpa floating capsule.

@@ -292,18 +292,19 @@ body.blade-discipline-active #tutor-top-header {
 
 /* 4.1 Bottom Master Switcher Dock (ATTEND | SCORES | FINES) - Full-Bleed 60px Tab Bar SSOT */
 .tutor-master-dock {
-  width: 100% !important;
-  height: 50px !important;
-  min-height: 50px !important;
-  max-height: 50px !important;
-  line-height: 50px !important;
+  width: calc(100% - 20px) !important;
+  height: 40px !important;
+  min-height: 40px !important;
+  max-height: 40px !important;
+  line-height: 40px !important;
+  margin: 0 10px 10px 10px !important;
   flex-shrink: 0 !important;
-  display: grid !important;
-  grid-template-columns: repeat(3, 1fr) !important;
+  display: flex !important;
   align-items: stretch !important;
   background: #0b1222 !important;
-  border-top: 1px solid rgba(255, 255, 255, 0.12) !important;
-  border-bottom: none !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  border-radius: 10px !important;
+  overflow: hidden !important;
   z-index: 95 !important;
   padding: 0 !important;
   gap: 0 !important;
@@ -311,20 +312,21 @@ body.blade-discipline-active #tutor-top-header {
 }
 
 .dock-switch-btn {
-  width: 100% !important;
+  flex: 1 1 0 !important;
+  width: auto !important;
   min-width: 0 !important;
   display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;
   gap: 5px !important;
-  height: 60px !important;
-  min-height: 60px !important;
-  max-height: 60px !important;
+  height: 40px !important;
+  min-height: 40px !important;
+  max-height: 40px !important;
   border-radius: 0 !important;
   background: transparent !important;
   border: none !important;
   border-right: 1px solid rgba(255, 255, 255, 0.08) !important;
-  border-top: 3px solid transparent !important;
+  border-top: none !important;
   color: #94a3b8 !important;
   font-family: 'Inter', sans-serif !important;
   font-size: 12px !important;
@@ -1475,7 +1477,7 @@ html[data-institution="TOP"] .tutor-card-banner.gender-female {
 
 .btn-launch-arena.mode-exam:hover {
   background: var(--grade-d, #ff8c00) !important;
-  opacity: 0.92;
+  opacity: 1;
   transform: none !important;
   box-shadow: none !important;
 }
@@ -2805,7 +2807,7 @@ body.theme-light .attendance-4col-table .super-hdr-divider {
 .tutor-banner-logout-btn:hover,
 .tutor-banner-logout-btn:focus,
 .tutor-banner-logout-btn:active {
-  top: 5px !important;
+  top: 0 !important;
   transform: none !important;
   background: transparent !important;
   border: none !important;
@@ -2819,6 +2821,49 @@ body.theme-light .attendance-4col-table .super-hdr-divider {
 }
 
 .tutor-banner-logout-btn.hidden {
+  display: none !important;
+}
+
+.tutor-banner-area-toggle-btn {
+  position: absolute !important;
+  top: 0 !important;
+  right: 10px !important;
+  left: auto !important;
+  transform: none !important;
+  width: 40px !important;
+  height: 40px !important;
+  min-width: 40px !important;
+  min-height: 40px !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  color: #eeeeee !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  cursor: pointer !important;
+  pointer-events: auto !important;
+  padding: 0 !important;
+  z-index: 105 !important;
+  transition: color 0.15s ease !important;
+}
+
+.tutor-banner-area-toggle-btn:hover,
+.tutor-banner-area-toggle-btn:focus,
+.tutor-banner-area-toggle-btn:active {
+  top: 0 !important;
+  color: #ffffff !important;
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+.tutor-banner-area-toggle-btn.is-english-area {
+  color: #38bdf8 !important;
+}
+
+.tutor-banner-area-toggle-btn.hidden,
+.tutor-banner-area-toggle-btn svg.hidden {
   display: none !important;
 }
 
@@ -4309,14 +4354,16 @@ body[data-institution="CEC"].theme-light .grade-datagrid-table thead th.th-stude
   white-space: nowrap !important;
   overflow: hidden !important;
   text-overflow: ellipsis !important;
-  line-height: 40px !important;
   color: #f1f5f9 !important;
   border-right: 2px solid rgba(255, 255, 255, 0.22) !important;
+}
+.fines-datagrid-table td.td-student-name {
+  line-height: 40px !important;
 }
 
 .fines-datagrid-table th.th-fines-count,
 .fines-datagrid-table td.td-fines-count {
-  width: 18% !important;
+  width: 22% !important;
   min-width: 0 !important;
   max-width: none !important;
   text-align: center !important;
@@ -4326,7 +4373,7 @@ body[data-institution="CEC"].theme-light .grade-datagrid-table thead th.th-stude
 
 .fines-datagrid-table th.th-fines-amount,
 .fines-datagrid-table td.td-fines-amount {
-  width: 16% !important;
+  width: 14% !important;
   min-width: 0 !important;
   max-width: none !important;
   text-align: right !important;
@@ -4339,7 +4386,7 @@ body[data-institution="CEC"].theme-light .grade-datagrid-table thead th.th-stude
 
 .fines-datagrid-table th.th-fines-paid,
 .fines-datagrid-table td.td-fines-paid {
-  width: 16% !important;
+  width: 14% !important;
   min-width: 0 !important;
   max-width: none !important;
   text-align: center !important;
@@ -4894,12 +4941,22 @@ body[data-institution="CEC"].theme-light .badge-status-pill.badge-clear {
   gap: 10px;
   flex: 1 1 0;
   min-height: 0;
-  overflow-y: auto;
+  overflow: hidden;
   width: 100%;
   box-sizing: border-box;
 }
 .exam-session-view.hidden {
   display: none !important;
+}
+.exam-session-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex: 1 1 0;
+  min-height: 0;
+  overflow: hidden;
+  width: 100%;
+  box-sizing: border-box;
 }
 .exam-session-header {
   display: flex;
@@ -4935,10 +4992,265 @@ body[data-institution="CEC"].theme-light .badge-status-pill.badge-clear {
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.exam-cards-grid {
-  display: grid;
-  grid-template-columns: 1fr;
+.desk-exam-swipe-bar {
+  display: flex;
+  align-items: center;
   gap: 10px;
+  flex: 0 0 30px;
+  height: 30px;
+  min-height: 30px;
+  width: 100%;
+  box-sizing: border-box;
+}
+.desk-exam-swipe-pill {
+  flex: 1 1 0;
+  height: 30px;
+  min-height: 30px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(15, 23, 42, 0.55);
+  color: #94a3b8;
+  font-size: 12px;
+  font-weight: var(--fw-strong);
+  cursor: pointer;
+  padding: 0 10px;
+}
+.desk-exam-swipe-pill.is-active {
+  background: #131c31;
+  border-color: var(--grade-a, #22c55e);
+  color: #f8fafc;
+}
+body.theme-light .desk-exam-swipe-pill {
+  background: #ffffff;
+  border-color: #cbd5e1;
+  color: #475569;
+}
+body.theme-light .desk-exam-swipe-pill.is-active {
+  background: #131c31;
+  border-color: #131c31;
+  color: #ffffff;
+}
+body[data-institution="CEC"].theme-light .desk-exam-swipe-pill.is-active {
+  background: #141414;
+  border-color: #141414;
+  color: #ffffff;
+}
+.exam-cards-grid {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  gap: 10px;
+  flex: 1 1 0;
+  min-height: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  width: 100%;
+  box-sizing: border-box;
+}
+.exam-cards-grid::-webkit-scrollbar {
+  display: none;
+}
+.desk-exam-col {
+  flex: 0 0 100%;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+.desk-exam-col .desk-exam-card {
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.desk-exam-roster-wrap {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  border-radius: 0;
+  border: none;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  background: #1b2845;
+  box-sizing: border-box;
+  margin-top: 10px;
+}
+body.theme-light .desk-exam-roster-wrap {
+  background: #ffffff;
+  border-top-color: #e2e8f0;
+  border-bottom-color: #e2e8f0;
+}
+.desk-exam-roster-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  table-layout: fixed;
+}
+.desk-exam-roster-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  height: 30px;
+  min-height: 30px;
+  max-height: 30px;
+  line-height: 30px;
+  background: #141414 !important;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: var(--fw-strong);
+  text-align: center;
+  padding: 0 10px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+html[data-institution="TOP"] .desk-exam-roster-table thead th,
+body[data-institution="TOP"] .desk-exam-roster-table thead th {
+  background: #131c31 !important;
+}
+html[data-institution="CEC"] .desk-exam-roster-table thead th,
+body[data-institution="CEC"] .desk-exam-roster-table thead th {
+  background: #141414 !important;
+}
+.desk-exam-roster-table thead th:last-child {
+  text-align: center;
+  width: 130px;
+  border-left: 1px solid rgba(255, 255, 255, 0.14);
+}
+.desk-exam-roster-table tbody td {
+  height: 40px;
+  padding: 0 10px;
+  font-size: 12px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  vertical-align: middle;
+}
+body.theme-light .desk-exam-roster-table tbody td {
+  border-bottom-color: #e2e8f0;
+}
+.desk-roster-name {
+  font-weight: var(--fw-strong);
+  color: #f1f5f9;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+body.theme-light .desk-roster-name {
+  color: #141414;
+}
+.desk-roster-status {
+  text-align: right;
+  font-weight: var(--fw-strong);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.desk-waiting-room-box {
+  background: #ffffff;
+  border: none;
+  border-radius: 10px;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex: 1 1 0;
+  min-height: 0;
+  overflow: hidden;
+  box-shadow: 0 2px 10px rgba(20, 20, 20, 0.06);
+}
+body.theme-light .desk-waiting-room-box {
+  background: #ffffff;
+  border: none;
+}
+.desk-waiting-room-hdr {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 12px;
+  font-weight: var(--fw-title);
+  color: #141414;
+}
+body.theme-light .desk-waiting-room-hdr {
+  color: #141414;
+}
+.desk-waiting-photo-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  flex: 1 1 0;
+  min-height: 0;
+  overflow-y: auto;
+  align-content: start;
+}
+.desk-waiting-person {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+.desk-waiting-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #131c31;
+  border: 2px solid var(--grade-a, #22c55e);
+  color: #f8fafc;
+  font-size: 14px;
+  font-weight: var(--fw-title);
+}
+.desk-waiting-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.desk-waiting-name {
+  font-size: 12px;
+  font-weight: var(--fw-strong);
+  color: #141414;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+  text-align: center;
+}
+html[data-theme="dark"] .desk-waiting-room-box,
+body:not(.theme-light) .desk-waiting-room-box {
+  background: #ffffff;
+}
+html[data-theme="dark"] .btn-desk-pair-start,
+html[data-theme="light"] .btn-desk-pair-start,
+.btn-desk-pair-start,
+.desk-waiting-room-hdr .btn-wireframe-normal {
+  background: #131c31 !important;
+  color: #f8fafc !important;
+  border: 1px solid #131c31 !important;
+}
+.desk-exam-footer .btn-wireframe-normal {
+  background: rgba(250, 204, 21, 0.08) !important;
+  border: 1.5px solid #facc15 !important;
+  color: #facc15 !important;
+}
+.desk-exam-footer .btn-wireframe-remidi,
+.desk-exam-footer .btn-wireframe-edit-time,
+.desk-exam-footer .btn-wireframe-close {
+  background: transparent !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.24) !important;
+  color: #cbd5e1 !important;
+}
+body.theme-light .desk-waiting-name {
+  color: #141414;
 }
 .theme-test-card-frame .title-area {
   height: 40px;
@@ -5015,11 +5327,11 @@ body[data-institution="CEC"].theme-light .badge-status-pill.badge-clear {
   color: var(--grade-c);
 }
 .btn-wireframe-remidi.btn-dimmed {
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px dashed rgba(255, 255, 255, 0.15);
-  color: #64748b;
+  background: var(--tier-inset, #e4e4e4);
+  border: 1px solid #cbd5e1;
+  color: #525252;
   cursor: not-allowed;
-  opacity: 0.6;
+  opacity: 1;
 }
 .btn-wireframe-edit-time:hover,
 .btn-wireframe-edit-time:active {
@@ -5294,7 +5606,8 @@ body[data-institution="CEC"].theme-light .badge-status-pill.badge-clear {
 /* Fix Bottom Dock 50/50 split when 2 tabs are visible, 33/33/33 when 3 tabs */
 .tutor-master-dock {
   display: flex !important;
-  width: 100% !important;
+  width: calc(100% - 20px) !important;
+  margin: 0 10px 10px 10px !important;
 }
 .tutor-master-dock .dock-switch-btn {
   flex: 1 1 0 !important;
@@ -5508,15 +5821,25 @@ body.theme-light .dch-meeting-select {
   flex-shrink: 0;
 }
 
-/* Locked Other-Tutor Class Row */
+/* Locked Other-Tutor Class Row (Solid high-contrast muted style — zero opacity fade) */
 .class-panel-card.is-locked-other-tutor {
-  opacity: 0.6 !important;
+  opacity: 1 !important;
   cursor: not-allowed !important;
   pointer-events: none !important;
-  filter: grayscale(0.35);
+  filter: none !important;
+  background: #f5f5f7 !important;
+}
+.class-panel-card.is-locked-other-tutor .panel-col-room,
+.class-panel-card.is-locked-other-tutor .panel-col-tutor,
+.class-panel-card.is-locked-other-tutor .panel-col-time,
+.class-panel-card.is-locked-other-tutor .panel-col-class {
+  color: #525252 !important;
 }
 #btn-start-class-master:disabled {
-  opacity: 0.55 !important;
+  opacity: 1 !important;
+  background: #cbd5e1 !important;
+  color: #475569 !important;
+  border: none !important;
   cursor: not-allowed !important;
   pointer-events: none !important;
 }
@@ -6170,15 +6493,15 @@ body[data-institution="TOP"].theme-light .btn-launch-arena.mode-regular {
   color: inherit !important;
   background: transparent !important;
 }
-[data-institution="TOP"] .universal-level-bar .btn-segment.level-card.prog-tmt { color: #ef4444 !important; }
+[data-institution="TOP"] .universal-level-bar .btn-segment.level-card.prog-tmt { color: #f87171 !important; }
 [data-institution="TOP"] .universal-level-bar .btn-segment.level-card.prog-shr { color: #facc15 !important; }
-[data-institution="TOP"] .universal-level-bar .btn-segment.level-card.prog-evn { color: #22c55e !important; }
+[data-institution="TOP"] .universal-level-bar .btn-segment.level-card.prog-evn { color: #4ade80 !important; }
 [data-institution="TOP"] .universal-level-bar .btn-segment.level-card.active {
   background: #1b2845 !important;
 }
-[data-institution="TOP"] .universal-level-bar .btn-segment.level-card.prog-tmt.active { border-bottom: 3px solid #ef4444 !important; color: #ef4444 !important; }
+[data-institution="TOP"] .universal-level-bar .btn-segment.level-card.prog-tmt.active { border-bottom: 3px solid #f87171 !important; color: #f87171 !important; }
 [data-institution="TOP"] .universal-level-bar .btn-segment.level-card.prog-shr.active { border-bottom: 3px solid #facc15 !important; color: #facc15 !important; }
-[data-institution="TOP"] .universal-level-bar .btn-segment.level-card.prog-evn.active { border-bottom: 3px solid #22c55e !important; color: #22c55e !important; }
+[data-institution="TOP"] .universal-level-bar .btn-segment.level-card.prog-evn.active { border-bottom: 3px solid #4ade80 !important; color: #4ade80 !important; }
 
 [data-institution="CEC"] .universal-level-bar .btn-segment.level-card.lvl-1.active,
 body[data-institution="CEC"].theme-light .level-card.lvl-1.active { border-bottom: 3px solid #ef4444 !important; }
@@ -6475,50 +6798,62 @@ body.tutor-page .topscore-locked-banner .banner-brand {
   flex-direction: column;
   justify-content: flex-start;
   overflow: hidden;
-  background: #1b2845;
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: #ffffff;
+  border: none;
+  box-shadow: 0 2px 10px rgba(20, 20, 20, 0.06);
 }
 body.theme-light .desk-exam-card {
-  background: #eeeeee;
-  border: 1px solid #c6cad4;
+  background: #ffffff;
+  border: none;
   box-shadow: 0 2px 10px rgba(20, 20, 20, 0.06);
 }
 body[data-institution="CEC"].theme-light .desk-exam-card {
-  border-color: #c8c8c8;
+  border: none;
 }
 
 .desk-exam-card .title-area.title-area-board {
-  border-radius: 9px 9px 0 0;
+  border-radius: 10px 10px 0 0;
   padding: 0 10px;
-  height: auto;
+  height: 40px;
   min-height: 40px;
-  max-height: none;
+  max-height: 40px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
-  background: #131c31 !important;
+  gap: 10px;
+  background: #141414 !important;
   border-left: 4px solid var(--exam-slot-accent, var(--grade-e, #ef4444)) !important;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.10);
+  border-bottom: none;
 }
+html[data-institution="TOP"] .desk-exam-card .title-area.title-area-board,
+body[data-institution="TOP"] .desk-exam-card .title-area.title-area-board {
+  background: #131c31 !important;
+}
+html[data-institution="CEC"] .desk-exam-card .title-area.title-area-board,
 body[data-institution="CEC"] .desk-exam-card .title-area.title-area-board {
   background: #141414 !important;
 }
 .desk-exam-card .title-area.title-area-board .title-icon-box {
-  background: rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.04);
   color: var(--exam-slot-accent, var(--grade-e, #ef4444));
-  border: 1px solid var(--exam-slot-accent, var(--grade-e, #ef4444));
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 6px;
+  width: 30px;
+  height: 30px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   margin-left: auto;
   flex-shrink: 0;
 }
 .desk-exam-card .title-area.title-area-board .title-text {
   margin: 0;
   color: #eeeeee !important;
-  white-space: normal;
-  overflow: visible;
-  text-overflow: clip;
-  line-height: 1.25;
-  padding: 6px 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1;
+  padding: 0;
   flex: 1;
   min-width: 0;
 }
@@ -6556,48 +6891,40 @@ body[data-institution="CEC"].theme-light .desk-exam-subtitle {
   color: #525252;
 }
 body.theme-light .desk-exam-status {
-  color: #131c31;
-}
-body[data-institution="CEC"].theme-light .desk-exam-status {
-  color: #141414;
+  color: var(--hdr-dark);
 }
 
 .desk-exam-meta-box {
-  background: rgba(0, 0, 0, 0.28);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 6px;
-  padding: 8px 10px;
+  background: var(--tier-inset, #e1e5ee);
+  border: none;
+  border-radius: 10px;
+  padding: 6px 10px;
   display: flex;
   flex-direction: column;
   gap: 4px;
   line-height: 1.4;
 }
-body.theme-light .desk-exam-meta-box {
-  background: #f4f5f8;
-  border-color: #c6cad4;
-}
-body[data-institution="CEC"].theme-light .desk-exam-meta-box {
-  background: #f5f5f7;
-  border-color: #c8c8c8;
-}
 
 .desk-exam-meta-row {
   display: flex;
+  flex-direction: row;
   justify-content: space-between;
   align-items: center;
+  gap: 10px;
   font-size: 12px;
+  min-width: 0;
 }
 .desk-exam-meta-lbl {
-  color: #94a3b8;
+  color: #525252;
   font-weight: var(--fw-body);
 }
 .desk-exam-meta-val {
-  color: #eeeeee;
+  color: #141414;
   font-weight: var(--fw-strong);
   font-variant-numeric: tabular-nums;
 }
 .desk-exam-meta-val-pace {
-  color: #38bdf8;
+  color: #141414;
 }
 body.theme-light .desk-exam-meta-lbl {
   color: #4c566a;
@@ -6612,14 +6939,37 @@ body[data-institution="CEC"].theme-light .desk-exam-meta-val {
   color: #141414;
 }
 body.theme-light .desk-exam-meta-val-pace {
-  color: #0369a1;
+  color: #131c31;
 }
 body[data-institution="CEC"].theme-light .desk-exam-meta-val-pace {
-  color: #b58900;
+  color: #141414;
 }
 
 .desk-exam-footer {
-  padding: 10px;
+  height: 50px;
+  min-height: 50px;
+  max-height: 50px;
+  padding: 0 10px;
+  background: #141414;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  flex-shrink: 0;
+}
+.desk-exam-footer .card-block-row-buttons {
+  width: 100%;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+.desk-exam-footer .btn-wireframe-normal,
+.desk-exam-footer .btn-wireframe-remidi,
+.desk-exam-footer .btn-wireframe-edit-time,
+.desk-exam-footer .btn-wireframe-close {
+  height: 30px !important;
+  min-height: 30px !important;
+  padding: 0 10px !important;
 }
 
 body.theme-light .btn-wireframe-normal,
@@ -6740,6 +7090,30 @@ body[data-institution="CEC"].theme-light .grade-datagrid-table .minmax-min {
 body.theme-light .grade-datagrid-table .minmax-max,
 body[data-institution="CEC"].theme-light .grade-datagrid-table .minmax-max {
   color: #cbd5e1;
+}
+.grade-datagrid-table tfoot.attendance-tfoot-sticky td.tf-exam-minmax {
+  padding: 0 !important;
+  overflow: hidden !important;
+}
+.grade-datagrid-table tfoot.attendance-tfoot-sticky td.tf-exam-minmax .minmax-split {
+  height: 40px !important;
+  min-height: 40px !important;
+}
+.grade-datagrid-table tfoot.attendance-tfoot-sticky td.tf-exam-minmax .minmax-min,
+.grade-datagrid-table tfoot.attendance-tfoot-sticky td.tf-exam-minmax .minmax-max {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  font-size: 12px !important;
+  font-weight: var(--fw-strong, 700) !important;
+}
+.grade-datagrid-table tfoot.attendance-tfoot-sticky td.tf-exam-minmax .minmax-min {
+  color: #cbd5e1 !important;
+  border-right: 1px solid rgba(255, 255, 255, 0.16) !important;
+}
+.grade-datagrid-table tfoot.attendance-tfoot-sticky td.tf-exam-minmax .minmax-max {
+  color: #ffffff !important;
 }
 
 /* Gradebook & Fines Table Wrap + Zebra Parity (TOP Dark/Light & CEC Dark/Light) */
@@ -6896,14 +7270,12 @@ body[data-institution="CEC"].theme-light td.td-pic-col {
 /* ============================================================================
    9. TOP CAPSULE SWAP (TIME|DAY|DATE <-> ABSENT|SICK|EXCUSED) & DARK FINES BAR
    ============================================================================ */
-#attendance-summary-capsule {
+#attendance-summary-capsule,
+body.in-arena-session:not(.blade-grade-active):not(.blade-discipline-active):not(:has(#exam-session-panel:not(.hidden))) #attendance-summary-capsule {
   display: none !important;
 }
 body.in-arena-session:not(.blade-grade-active):not(.blade-discipline-active):not(:has(#exam-session-panel:not(.hidden))) #session-info-panel {
   display: none !important;
-}
-body.in-arena-session:not(.blade-grade-active):not(.blade-discipline-active):not(:has(#exam-session-panel:not(.hidden))) #attendance-summary-capsule {
-  display: grid !important;
 }
 
 /* English Area KPI Capsule (DEBT | UNPAID | PAID): Dark Chrome Parity in Light & Dark */
@@ -6963,34 +7335,23 @@ body[data-institution="TOP"].theme-light .fines-top-panel .fines-kpi-pill.kpi-pa
 }
 
 /* ============================================================
+/* ============================================================
    §5.7 CRISP 3-TIER LIGHT MODE PANEL SEPARATION (DESK & GATE)
-   Layer 0 Canvas (#d3d6de TOP / #d5d5d5 CEC)
-   Layer 1 Cards  (#ffffff)
-   Layer 2 Insets (#e9ecf2 TOP / #ececec CEC)
+   Token-driven via css/style.css:
+   Layer 0: var(--tier-canvas)  Layer 1: var(--tier-card)
+   Layer 2: var(--tier-inset)   Dark Chrome: var(--hdr-dark)
    ============================================================ */
-html[data-institution="TOP"][data-theme="light"],
-html[data-institution="TOP"][data-theme="light"] body,
-body[data-institution="TOP"].theme-light,
-html[data-institution="TOP"][data-theme="light"] #tutor-app-container,
-html[data-institution="TOP"][data-theme="light"] .tutor-gate-body,
-html[data-institution="TOP"][data-theme="light"] .tutor-desk-body,
-body[data-institution="TOP"].theme-light #tutor-app-container,
-body[data-institution="TOP"].theme-light .tutor-gate-body,
-body[data-institution="TOP"].theme-light .tutor-desk-body {
-  background: #d3d6de !important;
-  background-color: #d3d6de !important;
-}
-html[data-institution="CEC"][data-theme="light"],
-html[data-institution="CEC"][data-theme="light"] body,
-body[data-institution="CEC"].theme-light,
-html[data-institution="CEC"][data-theme="light"] #tutor-app-container,
-html[data-institution="CEC"][data-theme="light"] .tutor-gate-body,
-html[data-institution="CEC"][data-theme="light"] .tutor-desk-body,
-body[data-institution="CEC"].theme-light #tutor-app-container,
-body[data-institution="CEC"].theme-light .tutor-gate-body,
-body[data-institution="CEC"].theme-light .tutor-desk-body {
-  background: #d5d5d5 !important;
-  background-color: #d5d5d5 !important;
+html[data-theme="light"],
+html[data-theme="light"] body,
+body.theme-light,
+html[data-theme="light"] #tutor-app-container,
+html[data-theme="light"] .tutor-gate-body,
+html[data-theme="light"] .tutor-desk-body,
+body.theme-light #tutor-app-container,
+body.theme-light .tutor-gate-body,
+body.theme-light .tutor-desk-body {
+  background: var(--tier-canvas) !important;
+  background-color: var(--tier-canvas) !important;
 }
 html[data-theme="light"] .person-bento-card,
 body.theme-light .person-bento-card,
@@ -6998,36 +7359,827 @@ html[data-theme="light"] .tutor-gate-pin-box,
 body.theme-light .tutor-gate-pin-box,
 html[data-theme="light"] #class-schedule-matrix,
 body.theme-light #class-schedule-matrix {
-  background: #ffffff !important;
+  background: var(--tier-card) !important;
   border: none !important;
   box-shadow: 0 2px 10px rgba(20, 20, 20, 0.08) !important;
 }
-html[data-institution="TOP"][data-theme="light"] .person-bento-card .person-bento-cell,
-body[data-institution="TOP"].theme-light .person-bento-card .person-bento-cell,
-html[data-institution="TOP"][data-theme="light"] #class-schedule-matrix .class-panel-grid,
-body[data-institution="TOP"].theme-light #class-schedule-matrix .class-panel-grid,
-html[data-institution="TOP"][data-theme="light"] .tutor-pin-keypad .tutor-pin-key-btn,
-body[data-institution="TOP"].theme-light .tutor-pin-keypad .tutor-pin-key-btn {
-  background: #e1e5ee !important;
-  border: 1px solid rgba(19, 28, 49, 0.08) !important;
+html[data-theme="light"] .person-bento-card .person-bento-cell,
+body.theme-light .person-bento-card .person-bento-cell,
+html[data-theme="light"] #class-schedule-matrix .class-panel-grid,
+body.theme-light #class-schedule-matrix .class-panel-grid,
+html[data-theme="light"] .tutor-pin-keypad .tutor-pin-key-btn,
+body.theme-light .tutor-pin-keypad .tutor-pin-key-btn {
+  background: var(--tier-inset) !important;
+  border: 1px solid var(--tier-hairline) !important;
 }
-html[data-institution="CEC"][data-theme="light"] .person-bento-card .person-bento-cell,
-body[data-institution="CEC"].theme-light .person-bento-card .person-bento-cell,
-html[data-institution="CEC"][data-theme="light"] #class-schedule-matrix .class-panel-grid,
-body[data-institution="CEC"].theme-light #class-schedule-matrix .class-panel-grid,
-html[data-institution="CEC"][data-theme="light"] .tutor-pin-keypad .tutor-pin-key-btn,
-body[data-institution="CEC"].theme-light .tutor-pin-keypad .tutor-pin-key-btn {
-  background: #e4e4e4 !important;
-  border: 1px solid rgba(20, 20, 20, 0.08) !important;
+html[data-theme="light"] .tutor-pin-row .tutor-pin-digit,
+body.theme-light .tutor-pin-row .tutor-pin-digit {
+  background: var(--tier-input) !important;
+  border: 1.5px solid var(--tier-hairline-strong) !important;
 }
-html[data-institution="TOP"][data-theme="light"] .tutor-pin-row .tutor-pin-digit,
-body[data-institution="TOP"].theme-light .tutor-pin-row .tutor-pin-digit {
-  background: #f4f6fa !important;
-  border: 1.5px solid rgba(19, 28, 49, 0.22) !important;
+
+/* ============================================================
+   TUTOR DESK REORDERED COCKPIT LAYOUT (SSOT 2026-12-26)
+   Top:    CLASSROOM | ENGLISH AREA (#tutor-master-dock)
+   Middle: Tutor Card -> Schedule Table -> ENTER CLASSROOM
+           TIME | DAY | DATE (#tutor-top-header below schedule)
+   Bottom: 1st | 2nd | 3rd (3-Segment 10px Capsule above banner)
+   ============================================================ */
+#tutor-app-container {
+  display: flex !important;
+  flex-direction: column !important;
 }
-html[data-institution="CEC"][data-theme="light"] .tutor-pin-row .tutor-pin-digit,
-body[data-institution="CEC"].theme-light .tutor-pin-row .tutor-pin-digit {
-  background: #f5f5f5 !important;
-  border: 1.5px solid rgba(20, 20, 20, 0.22) !important;
+#tutor-app-container > #tutor-master-dock {
+  order: 1 !important;
+  flex: 0 0 auto !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  margin: 0 !important;
+  border-radius: 0 !important;
+  border-top: none !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12) !important;
+  box-sizing: border-box !important;
+}
+/* Hide redundant top CLASSROOM | ENGLISH AREA bar outside active classroom (bottom banner toggle handles switching) */
+body:not(.in-arena-session) #tutor-app-container > #tutor-master-dock,
+body.blade-discipline-active #tutor-app-container > #tutor-master-dock {
+  display: none !important;
+}
+#tutor-app-container > #tutor-blade-container {
+  order: 2 !important;
+  flex: 1 1 0 !important;
+  min-height: 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+}
+#tutor-app-container > #tutor-blade-container > .tutor-blade-pane {
+  order: 1 !important;
+}
+/* Hide empty #tutor-top-header wrapper (both TIME|DAY|DATE and summary capsule moved/removed) */
+#tutor-app-container > #tutor-blade-container > #tutor-top-header,
+#tutor-top-header #session-info-panel {
+  display: none !important;
+}
+#tutor-app-container > .universal-level-bar,
+#tutor-app-container > #box-level-selector.universal-level-bar,
+#tutor-app-container > #box-top-program-selector.universal-level-bar {
+  order: 3 !important;
+  flex: 0 0 auto !important;
+  width: calc(100% - 20px) !important;
+  height: 40px !important;
+  min-height: 40px !important;
+  max-height: 40px !important;
+  margin: 0 10px 10px 10px !important;
+  border-radius: 10px !important;
+  overflow: hidden !important;
+  box-sizing: border-box !important;
+  border-bottom: none !important;
+}
+#tutor-app-container > .universal-level-bar .three-level-cards {
+  height: 40px !important;
+  min-height: 40px !important;
+  max-height: 40px !important;
+  border-radius: 10px !important;
+  overflow: hidden !important;
+}
+#tutor-app-container > .universal-level-bar .btn-segment.level-card {
+  height: 40px !important;
+  min-height: 40px !important;
+  max-height: 40px !important;
+  color: #ffffff !important;
+  border-right: 1px solid rgba(255, 255, 255, 0.22) !important;
+  border-bottom: none !important;
+  opacity: 1 !important;
+  filter: brightness(0.84) !important;
+  transition: filter 0.15s ease, box-shadow 0.15s ease !important;
+}
+#tutor-app-container > .universal-level-bar .btn-segment.level-card:last-child {
+  border-right: none !important;
+}
+#tutor-app-container > .universal-level-bar .btn-segment.level-card .lvl-card-num {
+  color: #ffffff !important;
+}
+#tutor-app-container > .universal-level-bar .btn-segment.level-card.lvl-1,
+#tutor-app-container > .universal-level-bar .btn-segment.level-card.prog-tmt {
+  background: var(--grade-e, #b91c2e) !important;
+  color: #ffffff !important;
+}
+#tutor-app-container > .universal-level-bar .btn-segment.level-card.lvl-2,
+#tutor-app-container > .universal-level-bar .btn-segment.level-card.prog-shr {
+  background: var(--grade-c, #b58900) !important;
+  color: #ffffff !important;
+}
+#tutor-app-container > .universal-level-bar .btn-segment.level-card.lvl-3 {
+  background: var(--grade-a, #0369a1) !important;
+  color: #ffffff !important;
+}
+#tutor-app-container > .universal-level-bar .btn-segment.level-card.prog-evn {
+  background: var(--grade-a, #2e6f24) !important;
+  color: #ffffff !important;
+}
+#tutor-app-container > .universal-level-bar .btn-segment.level-card.active,
+#tutor-app-container > .universal-level-bar .btn-segment.level-card.lvl-1.active,
+#tutor-app-container > .universal-level-bar .btn-segment.level-card.lvl-2.active,
+#tutor-app-container > .universal-level-bar .btn-segment.level-card.lvl-3.active,
+#tutor-app-container > .universal-level-bar .btn-segment.level-card.prog-tmt.active,
+#tutor-app-container > .universal-level-bar .btn-segment.level-card.prog-shr.active,
+#tutor-app-container > .universal-level-bar .btn-segment.level-card.prog-evn.active {
+  opacity: 1 !important;
+  filter: brightness(1) !important;
+  color: #ffffff !important;
+  border-bottom: none !important;
+  box-shadow: inset 0 -3px 0 rgba(255, 255, 255, 0.95) !important;
+}
+#tutor-app-container > #bottom-app-banner {
+  order: 4 !important;
+}
+/* Edge-to-Edge Datagrid Tables (Full-Bleed Width, Hide Scrollbar Gutter), Sticky Totals & Uniform 30px Headers */
+.tutor-blade-container:has(#blade-grade:not(.hidden)),
+.tutor-blade-container:has(#blade-discipline:not(.hidden)),
+.tutor-blade-container:has(#live-active-arena-card:not(.hidden)):not(:has(#exam-session-panel:not(.hidden))),
+body.blade-grade-active .tutor-blade-container,
+body.blade-discipline-active .tutor-blade-container,
+body.in-arena-session:not(:has(#exam-session-panel:not(.hidden))) .tutor-blade-container {
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+}
+#blade-attendance .attendance-table-wrap,
+#blade-grade .grade-table-wrap,
+#blade-discipline .fines-table-wrap,
+body[data-institution="CEC"].theme-light .attendance-table-wrap,
+body[data-institution="TOP"].theme-light .attendance-table-wrap,
+body[data-institution="CEC"].theme-light .grade-table-wrap,
+body[data-institution="TOP"].theme-light .grade-table-wrap,
+body[data-institution="CEC"].theme-light .fines-table-wrap,
+body[data-institution="TOP"].theme-light .fines-table-wrap,
+.attendance-table-wrap,
+.grade-table-wrap,
+.fines-table-wrap {
+  width: 100% !important;
+  border-radius: 0 !important;
+  border: none !important;
+  box-shadow: none !important;
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important;
+}
+/* Unified Table Geometry Lock across ATTEND, GRADES, and ENGLISH AREA (Zero Shift on Tab Switch) */
+#table-attendance-matrix,
+#table-grade-matrix,
+#table-fines-matrix {
+  width: 100% !important;
+  table-layout: fixed !important;
+  border-collapse: separate !important;
+  border-spacing: 0 !important;
+}
+#table-attendance-matrix tbody tr,
+#table-grade-matrix tbody tr,
+#table-fines-matrix tbody tr {
+  height: 40px !important;
+  min-height: 40px !important;
+  max-height: 40px !important;
+}
+#table-attendance-matrix tbody td,
+#table-grade-matrix tbody td,
+#table-fines-matrix tbody td {
+  height: 40px !important;
+  min-height: 40px !important;
+  max-height: 40px !important;
+  line-height: 40px !important;
+  box-sizing: border-box !important;
+  vertical-align: middle !important;
+}
+#table-attendance-matrix th.th-student-name,
+#table-attendance-matrix td.td-student-name,
+#table-grade-matrix th.th-student-name,
+#table-grade-matrix td.td-student-name {
+  width: 39% !important;
+  max-width: 39% !important;
+  padding: 0 6px !important;
+}
+#table-attendance-matrix td.td-student-name,
+#table-grade-matrix td.td-student-name,
+#table-fines-matrix td.td-student-name {
+  font-weight: var(--fw-strong, 700) !important;
+}
+#table-attendance-matrix th.th-batch-col,
+#table-attendance-matrix td.td-batch-col,
+#table-grade-matrix th.th-batch-col,
+#table-grade-matrix td.td-batch-col {
+  width: 11% !important;
+  max-width: 11% !important;
+}
+.attendance-table-wrap::-webkit-scrollbar,
+.grade-table-wrap::-webkit-scrollbar,
+.fines-table-wrap::-webkit-scrollbar {
+  width: 0 !important;
+  height: 0 !important;
+  display: none !important;
+}
+.attendance-4col-table {
+  width: 100% !important;
+  table-layout: fixed !important;
+}
+#table-attendance-matrix thead tr.tutor-super-hdr-row th,
+#table-attendance-matrix thead tr.tutor-sub-hdr-row th,
+#table-grade-matrix thead tr.tutor-super-hdr-row th,
+#table-grade-matrix thead tr.tutor-sub-hdr-row th,
+#table-fines-matrix thead tr.tutor-super-hdr-row th,
+#table-fines-matrix thead tr.tutor-sub-hdr-row th,
+.attendance-4col-table thead tr.tutor-super-hdr-row th,
+.attendance-4col-table thead tr.tutor-sub-hdr-row th {
+  height: 30px !important;
+  min-height: 30px !important;
+  max-height: 30px !important;
+  line-height: 30px !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+  vertical-align: middle !important;
+  box-sizing: border-box !important;
+}
+#fines-top-panel,
+.fines-top-panel {
+  display: none !important;
+}
+/* Attendance Matrix Dark PRS Column & Sticky Totals Footer (token-driven) */
+#table-attendance-matrix thead th.th-present,
+body.theme-light #table-attendance-matrix thead th.th-present {
+  background: var(--hdr-dark) !important;
+  color: #ffffff !important;
+}
+#table-attendance-matrix .status-radio-label input[type="radio"].radio-present:checked,
+body.theme-light #table-attendance-matrix .status-radio-label input[type="radio"].radio-present:checked {
+  border-color: var(--hdr-dark) !important;
+  background: var(--hdr-dark) !important;
+  box-shadow: inset 0 0 0 3px #ffffff !important;
+}
+.attendance-4col-table tfoot.attendance-tfoot-sticky {
+  position: sticky !important;
+  bottom: 0 !important;
+  z-index: 6 !important;
+}
+.attendance-4col-table tfoot.attendance-tfoot-sticky tr td,
+body.theme-light .attendance-4col-table tfoot.attendance-tfoot-sticky tr td {
+  height: 40px !important;
+  min-height: 40px !important;
+  max-height: 40px !important;
+  padding: 0 10px !important;
+  background: var(--hdr-dark) !important;
+  color: #ffffff !important;
+  font-size: 12px !important;
+  font-weight: var(--fw-title, 800) !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.14) !important;
+  border-bottom: none !important;
+  border-right-color: rgba(255, 255, 255, 0.14) !important;
+  vertical-align: middle !important;
+  font-variant-numeric: tabular-nums !important;
+}
+body.theme-light .attendance-4col-table tfoot.attendance-tfoot-sticky td.tf-total-label,
+.attendance-4col-table tfoot.attendance-tfoot-sticky td.tf-total-label {
+  text-align: left !important;
+  letter-spacing: 0.05em !important;
+  color: #ffffff !important;
+}
+.attendance-4col-table tfoot.attendance-tfoot-sticky td.tf-status {
+  text-align: center !important;
+  padding: 0 !important;
+}
+body.theme-light .attendance-4col-table tfoot.attendance-tfoot-sticky td.tf-absent,
+.attendance-4col-table tfoot.attendance-tfoot-sticky td.tf-absent {
+  color: #f87171 !important;
+}
+body.theme-light .attendance-4col-table tfoot.attendance-tfoot-sticky td.tf-sick,
+.attendance-4col-table tfoot.attendance-tfoot-sticky td.tf-sick {
+  color: #facc15 !important;
+}
+body.theme-light .attendance-4col-table tfoot.attendance-tfoot-sticky td.tf-excused,
+.attendance-4col-table tfoot.attendance-tfoot-sticky td.tf-excused {
+  color: #38bdf8 !important;
+}
+body.theme-light .attendance-4col-table tfoot.attendance-tfoot-sticky td.tf-present,
+.attendance-4col-table tfoot.attendance-tfoot-sticky td.tf-present {
+  color: #ffffff !important;
+}
+
+/* Ensure Tutor Card sits ABOVE Schedule Table inside #launcher-setup-card */
+#launcher-setup-card > #tutor-profile-card {
+  order: 1 !important;
+}
+#launcher-setup-card > #box-class-matrix {
+  order: 2 !important;
+}
+#launcher-setup-card > #btn-start-class-master {
+  order: 3 !important;
+}
+/* Keep Attendance Summary capsule visible inside header when in-arena */
+body.in-arena-session #tutor-app-container > #tutor-blade-container > #tutor-top-header {
+  order: 0 !important;
+}
+/* When inside classroom (ATTEND | GRADES | EXAMS), dock sits at the BOTTOM 3-level capsule position */
+body.in-arena-session #tutor-app-container > #tutor-master-dock {
+  order: 3 !important;
+  width: calc(100% - 20px) !important;
+  max-width: calc(100% - 20px) !important;
+  margin: 0 10px 10px 10px !important;
+  border-radius: 10px !important;
+  overflow: hidden !important;
+  border-bottom: none !important;
+}
+
+/* ============================================================
+   DESK EXAM / REMEDIAL STUDENT SELECTION WIZARD
+   Single Hybrid Light Theme SSOT (CEC Charcoal+Durian | TOP Navy+Dusty Rose)
+   Strict 10px gap/padding/radius | Round-Ten heights (30/40/60px)
+   ============================================================ */
+.desk-wiz-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 40px;
+  z-index: 9990;
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  padding: 0;
+  box-sizing: border-box;
+  background: rgba(6, 9, 17, 0.72);
+  backdrop-filter: blur(4px);
+}
+
+.desk-wiz-modal-box {
+  --dw-dark: #131c31;
+  --dw-accent-dark: #e08fa3;
+  --dw-accent-light: #9f465c;
+  --dw-halo: #f7e8ec;
+  --dw-canvas: #e1e5ee;
+  --dw-divider: #e1e5ee;
+  --dw-surface: #ffffff;
+  --dw-ink: #141414;
+  --dw-ink-muted: #475569;
+  width: 100%;
+  max-width: 100%;
+  max-height: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: none;
+  border-radius: 0;
+  background: var(--dw-canvas);
+  box-shadow: none;
+  box-sizing: border-box;
+  font-family: var(--font-sans, 'Inter', sans-serif);
+}
+
+body[data-institution="CEC"] .desk-wiz-modal-box,
+html[data-institution="CEC"] .desk-wiz-modal-box {
+  --dw-dark: #141414;
+  --dw-accent-dark: #facc15;
+  --dw-accent-light: #7c5c00;
+  --dw-halo: #fbf3d5;
+  --dw-canvas: #e4e4e4;
+  --dw-divider: #e4e4e4;
+}
+
+.desk-wiz-header {
+  height: 40px;
+  min-height: 40px;
+  max-height: 40px;
+  flex-shrink: 0;
+  padding: 0 10px 0 10px;
+  background: var(--dw-dark);
+  border-bottom: 1.5px solid rgba(255, 255, 255, 0.14);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  box-sizing: border-box;
+}
+
+.desk-wiz-title {
+  flex: 1 1 0;
+  min-width: 0;
+  margin: 0;
+  font-family: var(--fm-font-display, 'Inter', sans-serif);
+  font-size: 16px;
+  font-weight: var(--fw-title);
+  line-height: 1;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #eeeeee;
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.desk-wiz-title-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  color: var(--dw-accent-dark);
+  flex-shrink: 0;
+}
+
+.desk-wiz-body {
+  flex: 1 1 0;
+  min-height: 0;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+.desk-wiz-context-card,
+.desk-wiz-controls-card {
+  flex: 0 0 auto;
+  padding: 10px;
+  border-radius: 10px;
+  background: var(--dw-surface);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  box-sizing: border-box;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+}
+
+.desk-wiz-test-name {
+  font-size: 12px;
+  font-weight: var(--fw-strong);
+  line-height: 1.35;
+  color: var(--dw-ink);
+  text-transform: uppercase;
+  letter-spacing: 0.01em;
+}
+
+.desk-wiz-meta-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.desk-wiz-batch-label {
+  font-size: 12px;
+  font-weight: var(--fw-body);
+  color: var(--dw-ink-muted);
+  white-space: nowrap;
+}
+
+.desk-wiz-count-badge {
+  font-size: 12px;
+  font-weight: var(--fw-strong);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  padding: 5px 10px;
+  border-radius: 10px;
+  background: var(--dw-halo);
+  color: var(--dw-accent-light);
+  white-space: nowrap;
+}
+
+.desk-wiz-duration-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.desk-wiz-duration-label {
+  font-size: 12px;
+  font-weight: var(--fw-strong);
+  color: var(--dw-ink);
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.desk-wiz-duration-input {
+  width: 80px;
+  height: 30px;
+  padding: 0 10px;
+  border-radius: 10px;
+  border: 1px solid rgba(20, 20, 20, 0.16);
+  background: var(--dw-canvas);
+  color: var(--dw-ink);
+  font-size: 12px;
+  font-weight: var(--fw-strong);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  box-sizing: border-box;
+  outline: none;
+}
+
+.desk-wiz-duration-input:focus {
+  border-color: var(--dw-dark);
+  background: var(--dw-surface);
+}
+
+.desk-wiz-search-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.desk-wiz-search-input {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 30px;
+  padding: 0 10px;
+  border-radius: 10px;
+  border: 1px solid rgba(20, 20, 20, 0.16);
+  background: var(--dw-canvas);
+  color: var(--dw-ink);
+  font-size: 12px;
+  font-weight: var(--fw-body);
+  box-sizing: border-box;
+  outline: none;
+}
+
+.desk-wiz-search-input::placeholder {
+  color: #64748b;
+}
+
+.desk-wiz-search-input:focus {
+  border-color: var(--dw-dark);
+  background: var(--dw-surface);
+}
+
+.desk-wiz-ctrl-btn {
+  height: 30px;
+  min-height: 30px;
+  padding: 0 10px;
+  border-radius: 10px;
+  border: 1px solid var(--dw-dark);
+  background: transparent;
+  color: var(--dw-dark);
+  font-size: 12px;
+  font-weight: var(--fw-strong);
+  line-height: 1;
+  cursor: pointer;
+  white-space: nowrap;
+  box-sizing: border-box;
+  transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.desk-wiz-ctrl-btn:hover,
+.desk-wiz-ctrl-btn:active {
+  background: var(--dw-dark);
+  color: #eeeeee;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+  transform: none;
+}
+
+.desk-wiz-ctrl-btn--muted {
+  border-color: rgba(20, 20, 20, 0.28);
+  color: #334155;
+}
+
+.desk-wiz-roster-wrap {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  border-radius: 10px;
+  background: var(--dw-surface);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+  box-sizing: border-box;
+}
+
+.desk-wiz-roster-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.desk-wiz-roster-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  height: 30px;
+  min-height: 30px;
+  max-height: 30px;
+  line-height: 30px;
+  padding: 0 10px;
+  background: var(--dw-dark);
+  color: #eeeeee;
+  font-size: 12px;
+  font-weight: var(--fw-strong);
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  box-sizing: border-box;
+}
+
+.desk-wiz-col-sel {
+  width: 40px;
+  text-align: center;
+}
+
+.desk-wiz-col-name {
+  text-align: left;
+}
+
+.desk-wiz-col-status {
+  width: 110px;
+  text-align: right;
+}
+
+.desk-wiz-row {
+  cursor: pointer;
+  background: var(--dw-surface);
+  transition: background 0.12s ease;
+}
+
+.desk-wiz-row:hover {
+  background: #f5f6f8;
+}
+
+.desk-wiz-row.is-selected {
+  background: var(--dw-halo);
+}
+
+.desk-wiz-row td {
+  height: 40px;
+  padding: 0 10px;
+  font-size: 12px;
+  border-bottom: 1px solid var(--dw-divider);
+  vertical-align: middle;
+  box-sizing: border-box;
+}
+
+.desk-wiz-row:last-child td {
+  border-bottom: none;
+}
+
+.desk-wiz-cell-sel {
+  text-align: center;
+  padding: 0;
+}
+
+.desk-wiz-cb {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  vertical-align: middle;
+  accent-color: var(--dw-dark);
+  cursor: pointer;
+}
+
+.desk-wiz-cell-name {
+  color: var(--dw-ink);
+  font-weight: var(--fw-strong);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: clip;
+}
+
+.desk-wiz-cell-status {
+  text-align: right;
+  font-weight: var(--fw-strong);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.desk-wiz-cell-status.is-ready {
+  color: var(--dw-ink-muted);
+}
+
+.desk-wiz-cell-status.is-passed {
+  color: var(--grade-a, #0369a1);
+}
+
+.desk-wiz-cell-status.is-remedial {
+  color: var(--grade-d, #c2410c);
+}
+
+.desk-wiz-cell-status.is-blocked {
+  color: var(--grade-e, #dc2626);
+  font-weight: var(--fw-strong);
+}
+
+.desk-wiz-row.is-disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.desk-wiz-mode-tag {
+  display: inline-flex;
+  align-items: center;
+  height: 30px;
+  min-height: 30px;
+  padding: 0 10px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: var(--fw-title);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  background: rgba(14, 165, 233, 0.14);
+  color: #0284c7;
+  white-space: nowrap;
+}
+
+.desk-wiz-override-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  height: 30px;
+  min-height: 30px;
+  font-size: 12px;
+  font-weight: var(--fw-title);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--dw-ink, #0f172a);
+  cursor: pointer;
+  user-select: none;
+  white-space: nowrap;
+}
+
+.desk-wiz-override-wrap input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  cursor: pointer;
+}
+
+.desk-wiz-footer-count {
+  font-size: 12px;
+  font-weight: var(--fw-strong);
+  color: #cbd5e1;
+  white-space: nowrap;
+}
+
+.desk-wiz-footer {
+  height: 60px;
+  min-height: 60px;
+  max-height: 60px;
+  flex-shrink: 0;
+  padding: 0 10px;
+  background: var(--dw-dark);
+  border-top: 1.5px solid rgba(255, 255, 255, 0.14);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  box-sizing: border-box;
+}
+
+.desk-wiz-btn {
+  height: 40px;
+  min-height: 40px;
+  padding: 0 20px;
+  border-radius: 10px;
+  font-family: var(--fm-font-display, 'Inter', sans-serif);
+  font-size: 12px;
+  font-weight: var(--fw-strong);
+  line-height: 1;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  cursor: pointer;
+  white-space: nowrap;
+  box-sizing: border-box;
+  background: transparent;
+  text-shadow: none;
+  transform: none;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.desk-wiz-btn--close {
+  border: 1.5px solid rgba(238, 238, 238, 0.45);
+  color: #eeeeee;
+}
+
+.desk-wiz-btn--close:hover,
+.desk-wiz-btn--close:active {
+  background: #eeeeee;
+  border-color: #eeeeee;
+  color: var(--dw-dark);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+  transform: none;
+}
+
+.desk-wiz-btn--primary {
+  border: 1.5px solid var(--dw-accent-dark);
+  color: var(--dw-accent-dark);
+}
+
+.desk-wiz-btn--primary:hover:not(:disabled),
+.desk-wiz-btn--primary:active:not(:disabled) {
+  background: var(--dw-accent-dark);
+  border-color: var(--dw-accent-dark);
+  color: var(--dw-dark);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+  transform: none;
+}
+
+.desk-wiz-btn--primary:disabled {
+  border-color: rgba(238, 238, 238, 0.24);
+  color: rgba(238, 238, 238, 0.45);
+  background: transparent;
+  cursor: not-allowed;
+  box-shadow: none;
 }
 

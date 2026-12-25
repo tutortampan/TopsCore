@@ -1581,14 +1581,14 @@ body.test-page #fixed-bottom-area {
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35) !important;
 }
 
-/* 3. CTA Area / Modal Footer (Strict 60px CTA Area per Invariant 1.5.2 & 1.5.4) */
+/* 3. CTA Area / Modal Footer (Strict 40px CTA Area per Invariant 1.5.2 & 1.5.4) */
 .matrix-footer {
-  height: 60px !important;
-  min-height: 60px !important;
-  max-height: 60px !important;
+  height: 40px !important;
+  min-height: 40px !important;
+  max-height: 40px !important;
   box-sizing: border-box !important;
   border-top: 1.5px solid rgba(255, 255, 255, 0.16) !important;
-  padding: 10px 10px !important;
+  padding: 0 10px !important;
   display: flex !important;
   flex-direction: row !important;
   align-items: center !important;
@@ -1599,10 +1599,10 @@ body.test-page #fixed-bottom-area {
 }
 
 .btn-matrix-close {
-  height: 40px !important;
-  min-height: 40px !important;
-  max-height: 40px !important;
-  line-height: 40px !important;
+  height: 30px !important;
+  min-height: 30px !important;
+  max-height: 30px !important;
+  line-height: 30px !important;
   padding: 0 10px !important;
   border-radius: 8px !important;
   font-family: var(--fm-font-display, 'Inter', sans-serif) !important;
@@ -1634,10 +1634,10 @@ body.test-page #fixed-bottom-area {
 .matrix-jump-btn {
   flex: 1 1 0 !important;
   min-width: 0 !important;
-  height: 40px !important;
-  min-height: 40px !important;
-  max-height: 40px !important;
-  line-height: 40px !important;
+  height: 30px !important;
+  min-height: 30px !important;
+  max-height: 30px !important;
+  line-height: 30px !important;
   padding: 0 8px !important;
   border-radius: 8px !important;
   background: var(--primary-tactical, #38bdf8) !important;
@@ -2162,14 +2162,14 @@ body.test-page #fixed-bottom-area {
   transition: width 0.3s ease !important;
 }
 
-/* 3. CTA Area / Modal Footer (60px Panel + 1.5px Perimeter Divider per Invariant 1.5.2 & 1.5.4) */
+/* 3. CTA Area / Modal Footer (40px Panel + 1.5px Perimeter Divider per Invariant 1.5.2 & 1.5.4) */
 .hazard-modal-footer.modal-footer {
-  height: 60px !important;
-  min-height: 60px !important;
-  max-height: 60px !important;
+  height: 40px !important;
+  min-height: 40px !important;
+  max-height: 40px !important;
   box-sizing: border-box !important;
   border-top: 1.5px solid rgba(255, 255, 255, 0.16) !important;
-  padding: 0 20px !important;
+  padding: 0 10px !important;
   display: flex !important;
   align-items: center !important;
   justify-content: space-between !important;
@@ -2179,17 +2179,17 @@ body.test-page #fixed-bottom-area {
   width: 100% !important;
 }
 
-/* 40px Buttons in CTA Area per Invariant 1.5.2 & 1.5.4 */
+/* 30px Buttons in CTA Area per Invariant 1.5.2 & 1.5.4 */
 .hazard-btn-giveup {
-  height: 40px !important;
-  min-height: 40px !important;
-  max-height: 40px !important;
-  line-height: 40px !important;
+  height: 30px !important;
+  min-height: 30px !important;
+  max-height: 30px !important;
+  line-height: 30px !important;
   background: rgba(var(--grade-e-rgb), 0.1) !important;
   color: var(--grade-e) !important;
   border: 1.5px solid var(--grade-e) !important;
   border-radius: 6px !important;
-  font-size: 14px !important;
+  font-size: 12px !important;
   font-weight: var(--fw-strong) !important;
   letter-spacing: 0.5px !important;
   text-transform: uppercase !important;
@@ -2318,7 +2318,7 @@ body.test-page #fixed-bottom-area {
 .test-page .test-progress-fill {
   width: 0%;
   height: 100%;
-  background: linear-gradient(90deg, var(--clr-accent-3), var(--grade-a));
+  background: var(--grade-a);
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
   transition: width 0.3s;
 }
@@ -2542,7 +2542,7 @@ div:has(> a[href*="netlify.com"]) {
 .btn-nav-prev:active,
 .btn-nav-next:active {
   transform: none !important;
-  opacity: 0.88 !important;
+  opacity: 1 !important;
   transition: transform 0.05s ease !important;
 }
 

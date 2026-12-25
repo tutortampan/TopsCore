@@ -37,6 +37,7 @@ import { getStudentEnglishAreaDebtMap } from '../english-area-store.js?v=2026120
 import { getGradeColorByScore, getDynamicScoreColor, getInvertedGradeColor, detectClassDiscipline } from '../grading.js?v=20261106_v160';
 import { showToast, showLoading, hideLoading, escapeHtml } from '../app.js?v=20261106_v160';
 import { getSvgIcon } from '../svg-icons.js?v=20261114_v487';
+import { formatExamDuration, formatExamClockHm, renderExamCardMetaRows } from '../components/exam-card.js';
 
 const THEME_PALETTES = {
   'A': { color: 'var(--quad-a, #ff2d87)', bgRgba: 'rgba(var(--quad-a-rgb, 255, 45, 135), 0.08)', borderRgba: 'rgba(var(--quad-a-rgb, 255, 45, 135), 0.35)' },
@@ -63,6 +64,9 @@ function broadcastRoomExamSync(payload = {}) {
     if (_roomExamSyncChannel) {
       _roomExamSyncChannel.postMessage({ ...payload, source: 'room', ts: Date.now() });
     }
+  } catch (_) {}
+  try {
+    window._roomCrossDeviceSyncHandle?.notify?.(payload);
   } catch (_) {}
 }
 
@@ -209,6 +213,7 @@ export function buildClassThemesData(classTests = [], context = {}, selectedBatc
       });
 
       const tasks = classTests.filter(a => {
+        if (a.deleted_at || String(a.status || 'PUBLISHED').toUpperCase() !== 'PUBLISHED') return false;
         const pl = a.payload || {};
         const tc = getTestThemeCode(a);
         const type = (a.test_type || '').toLowerCase();
@@ -465,6 +470,7 @@ export function buildClassThemesData(classTests = [], context = {}, selectedBatc
 
       const allClassTasks = classTests.filter(other => {
         if (other.id === t.id) return false;
+        if (other.deleted_at || String(other.status || 'PUBLISHED').toUpperCase() !== 'PUBLISHED') return false;
         const type = (other.test_type || '').toLowerCase();
         const subtype = (other.test_subtype || '').toUpperCase();
         const shellCode = (other.shell_code || '').toUpperCase();
@@ -962,6 +968,31 @@ function renderExamEligibleStudentsTable(activeTheme, activeBatchStudents, theme
  */
 export async function renderClassTestSessions(container, context = {}) {
   _activeClassHubContext = context;
+  try {
+    const cid = context?.classId;
+    if (cid && (!window._roomCrossDeviceSyncHandle || window._roomCrossDeviceSyncClassId !== cid)) {
+      window._roomCrossDeviceSyncHandle?.close?.();
+      window._roomCrossDeviceSyncClassId = cid;
+      Promise.all([getSupabase(), import('../waiting-pool-desk.js')]).then(([sb, mod]) => {
+        if (!sb || !mod?.connectExamSessionBroadcast || window._roomCrossDeviceSyncClassId !== cid) return;
+        window._roomCrossDeviceSyncHandle = mod.connectExamSessionBroadcast({
+          sb,
+          classId: cid,
+          onUpdate: () => {
+            if (window._classHubCache && cid) delete window._classHubCache[cid];
+            if (typeof clearAdminCache === 'function') {
+              try { clearAdminCache('tests'); } catch (_) {}
+            }
+            const testSessEl = document.getElementById('class-test-sessions-container');
+            if (testSessEl && typeof window.renderClassHub === 'function') {
+              window._forceClassHubRefresh = true;
+              window.renderClassHub(document.getElementById('admin-content-area'));
+            }
+          }
+        });
+      }).catch(() => {});
+    }
+  } catch (_) {}
   // Clean up any stale #modal-theme-open-session previously hoisted to document.body from another class
   document.querySelectorAll('#modal-theme-open-session').forEach(el => {
     if (!container || !container.contains(el)) el.remove();
@@ -1196,9 +1227,8 @@ export async function renderClassTestSessions(container, context = {}) {
       <div id="exam-session-active-card-container" style="display: grid; grid-template-columns: ${themesData.length <= 4 ? `repeat(${Math.max(1, themesData.length)}, minmax(0, 1fr))` : 'repeat(auto-fit, minmax(260px, 1fr))'}; gap: 10px; flex: 1 1 0; min-height: 0; height: 100%; overflow: hidden;">
         ${themesData.length > 0
           ? themesData.map((tItem, idx) => `
-              <div style="display: flex; flex-direction: column; gap: 10px; flex: 1 1 0; min-height: 0; height: 100%; overflow: hidden;">
-                ${renderThemeCard(tItem, context, themesData, idx)}
-                ${renderExamColumnStudentTable(tItem, activeBatchStudents, context, idx)}
+              <div class="exam-session-column" data-exam-col-key="${escapeHtml(getExamItemKey(tItem, idx))}" style="display: flex; flex-direction: column; flex: 1 1 0; min-height: 0; height: 100%; overflow: hidden;">
+                ${renderThemeCard(tItem, context, themesData, idx, { unifiedRosterHtml: renderExamColumnStudentTable(tItem, activeBatchStudents, context, idx) })}
               </div>
             `).join('')
           : `
@@ -1213,16 +1243,16 @@ export async function renderClassTestSessions(container, context = {}) {
     <div id="modal-theme-open-session" class="modal-backdrop hidden" style="position:fixed; inset:0; background:rgba(0,0,0,0.8); display:flex; align-items:center; justify-content:center; z-index:9999; padding:10px;">
       <div class="modal-box" style="background:var(--admin-bg-card, #0f172a); border:1.5px solid rgba(255,255,255,0.18); border-radius:14px; width:100%; max-width:580px; max-height:90vh; height:700px; display:flex; flex-direction:column; overflow:hidden; box-shadow:0 24px 60px rgba(0,0,0,0.9); padding:0 !important;">
 
-        <!-- 1. Header (Standardized Title Area 40px Solid Navy Banner per Invariant 1.5.1, Centered ALL CAPS) -->
-        <div class="modal-header title-area" style="height:40px; min-height:40px; max-height:40px; padding:0 20px; border-bottom:1.5px solid rgba(255,255,255,0.16); display:flex; justify-content:center; align-items:center; background:#1E293B; box-sizing:border-box; flex-shrink:0; margin:0 !important;">
-          <h2 id="open-modal-title" style="margin:0; font-family:var(--fm-font-display, 'Inter', sans-serif); font-size:16px; font-weight:var(--fw-strong); color:#cccccc; line-height:1; letter-spacing:0.05em; text-transform:uppercase; text-align:center;">THEME A — WORKPLACE • EXAM SESSION</h2>
+        <!-- 1. Header (Standardized 40px Dark Banner, Single-Line ALL CAPS) -->
+        <div class="modal-header title-area" style="height:40px; min-height:40px; max-height:40px; padding:0 10px; border-bottom:none; display:flex; justify-content:flex-start; align-items:center; background:var(--admin-header-bg, #141414); box-sizing:border-box; flex-shrink:0; margin:0 !important; overflow:hidden;">
+          <h2 id="open-modal-title" style="margin:0; font-family:var(--fm-font-display, 'Inter', sans-serif); font-size:14px; font-weight:var(--fw-title); color:#ffffff; line-height:1.2; letter-spacing:0.04em; text-transform:uppercase; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; width:100%;">THEME A — WORKPLACE • EXAM SESSION</h2>
         </div>
 
         <!-- 2. Modal Body: Streamlined Vertical Stack (Compact Settings Top, Full Student Table Bottom) -->
-        <div style="display:flex; flex-direction:column; flex:1; min-height:0; overflow:hidden;">
+        <div style="display:flex; flex-direction:column; flex:1; min-height:0; overflow:hidden; background:var(--admin-surface-card, #ffffff);">
 
           <!-- TOP CONFIG SECTION: Exam Selector (if >1 exam), Batch, Modules (Dropdowns), Duration, Tutor Override -->
-          <div style="padding:10px; display:flex; flex-direction:column; gap:10px; background:rgba(0,0,0,0.25); border-bottom:1px solid rgba(255,255,255,0.12); flex-shrink:0;">
+          <div style="padding:10px; display:flex; flex-direction:column; gap:10px; background:var(--admin-surface-subtle, #e4e4e4); border-bottom:1px solid #cbd5e1; flex-shrink:0;">
 
             <!-- Row 0: Exam Selector (Shown when class has multiple exams) -->
             <div id="open-modal-exam-select-row" style="${themesData.length > 1 ? 'display:block;' : 'display:none;'}">
@@ -1318,10 +1348,10 @@ export async function renderClassTestSessions(container, context = {}) {
 
             <!-- Search + sort + select buttons with Strict 10px Gap -->
             <div style="display:flex; gap:10px; align-items:center; flex-shrink:0;">
-              <input type="text" id="open-modal-student-search" placeholder="Search student..." class="form-control" style="font-size:12px; height:30px; padding:4px 10px; flex:1; min-width:100px; background:var(--admin-bg-card, #0f172a); border:1px solid rgba(255,255,255,0.22); color:#cccccc; border-radius:5px; font-weight:var(--fw-strong);">
-              <button type="button" class="btn btn-secondary btn-xs" id="btn-open-modal-sort" style="height:30px; padding:0 10px; font-size:12px; font-weight:var(--fw-strong); white-space:nowrap; background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.22); color:#cccccc; border-radius:5px;">A → Z</button>
-              <button type="button" class="btn btn-secondary btn-xs" id="btn-open-modal-select-all" style="height:30px; padding:0 10px; font-size:12px; font-weight:var(--fw-strong); background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.22); color:#cccccc; border-radius:5px;">All</button>
-              <button type="button" class="btn btn-secondary btn-xs" id="btn-open-modal-deselect-all" style="height:30px; padding:0 10px; font-size:12px; font-weight:var(--fw-strong); background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.22); color:#cccccc; border-radius:5px;">None</button>
+              <input type="text" id="open-modal-student-search" placeholder="Search student..." class="form-control" style="font-size:12px; height:30px; padding:0 10px; flex:1; min-width:100px; background:#ffffff; border:1px solid #cbd5e1; color:#141414; border-radius:10px; font-weight:var(--fw-body);">
+              <button type="button" class="btn btn-secondary btn-xs" id="btn-open-modal-sort" style="height:30px; padding:0 10px; font-size:12px; font-weight:var(--fw-strong); white-space:nowrap; background:#e4e4e4; border:1px solid #cbd5e1; color:#141414; border-radius:10px;">A → Z</button>
+              <button type="button" class="btn btn-secondary btn-xs" id="btn-open-modal-select-all" style="height:30px; padding:0 10px; font-size:12px; font-weight:var(--fw-strong); background:#e4e4e4; border:1px solid #cbd5e1; color:#141414; border-radius:10px;">All</button>
+              <button type="button" class="btn btn-secondary btn-xs" id="btn-open-modal-deselect-all" style="height:30px; padding:0 10px; font-size:12px; font-weight:var(--fw-strong); background:#e4e4e4; border:1px solid #cbd5e1; color:#141414; border-radius:10px;">None</button>
             </div>
 
             <!-- Student Table (Scrollable within container) -->
@@ -1343,18 +1373,18 @@ export async function renderClassTestSessions(container, context = {}) {
           </div>
         </div>
 
-        <!-- 3. Modal Footer: Standardized 60px CTA Area Invariant (§1.5.2 & §1.5.4) - Red Left Cancel & Green Right Unlock -->
-        <div class="modal-footer" style="height:60px; min-height:60px; max-height:60px; padding:0 20px; border-top:1.5px solid rgba(255,255,255,0.16); display:flex; justify-content:space-between; align-items:center; background:var(--admin-bg-card, #0f172a); box-sizing:border-box; flex-shrink:0; margin:0 !important;">
-          <!-- Close Button: Strictly on Left with Red Accent -->
-          <button type="button" class="btn btn-secondary btn-modal-close-left" id="btn-cancel-open-modal" style="height:40px; min-height:40px; line-height:40px; padding:0 20px; font-size:14px; font-weight:var(--fw-strong); border-radius:6px; color:#cccccc; background:rgba(255,0,0,0.15); border:1.5px solid var(--grade-e); box-shadow:0 0 10px rgba(255,0,0,0.3); cursor:pointer; text-transform:uppercase;">
+        <!-- 3. Modal Footer: Standardized 60px CTA Area (Solid Zero-Glow) -->
+        <div class="modal-footer" style="height:40px; min-height:40px; max-height:40px; padding:0 10px; border-top:none; display:flex; justify-content:space-between; align-items:center; background:var(--admin-header-bg, #141414); box-sizing:border-box; flex-shrink:0; margin:0 !important;">
+          <!-- Close Button: Strictly on Left -->
+          <button type="button" class="btn btn-secondary btn-modal-close-left" id="btn-cancel-open-modal" style="height:30px; min-height:30px; line-height:30px; padding:0 20px; font-size:12px; font-weight:var(--fw-strong); border-radius:10px; color:#ffffff; background:#2b2b2b; border:none; box-shadow:none; cursor:pointer; text-transform:uppercase;">
             CLOSE
           </button>
 
           <!-- Middle Student Count Summary -->
-          <div id="open-modal-footer-summary" style="font-size:12px; color:var(--admin-text-main, #cbd5e1); font-weight:var(--fw-strong); text-align:center;"></div>
+          <div id="open-modal-footer-summary" style="font-size:12px; color:#eeeeee; font-weight:var(--fw-strong); text-align:center;"></div>
 
-          <!-- Confirm Unlock Button: Strictly on Right with Green Accent -->
-          <button type="button" class="btn btn-primary" id="btn-confirm-open-session" style="height:40px; min-height:40px; line-height:40px; font-weight:var(--fw-strong); padding:0 20px; display:inline-flex; align-items:center; gap:10px; font-size:14px; border-radius:6px; letter-spacing:0.04em; text-transform:uppercase; background:var(--grade-a); color:#141414; border:1.5px solid var(--grade-a); box-shadow:0 0 14px rgba(var(--grade-a-rgb), 0.38); cursor:pointer;">
+          <!-- Confirm Unlock Button: Strictly on Right -->
+          <button type="button" class="btn btn-primary" id="btn-confirm-open-session" style="height:30px; min-height:30px; line-height:30px; font-weight:var(--fw-strong); padding:0 20px; display:inline-flex; align-items:center; gap:10px; font-size:12px; border-radius:10px; letter-spacing:0.04em; text-transform:uppercase; background:var(--grade-a); color:#ffffff; border:none; box-shadow:none; cursor:pointer;">
             Unlock Test Now
           </button>
         </div>
@@ -1365,7 +1395,7 @@ export async function renderClassTestSessions(container, context = {}) {
     <div id="modal-theme-add-late" class="modal-backdrop hidden" style="position:fixed; inset:0; background:rgba(0,0,0,0.85); display:flex; align-items:center; justify-content:center; z-index:9999; padding:20px;">
       <div class="modal-box card" style="background:var(--admin-bg-card, #0f172a); border:1.5px solid rgba(255,255,255,0.18); border-radius:12px; width:95vw; max-width:520px; height:560px; max-height:85vh; display:flex; flex-direction:column; overflow:hidden; box-shadow:0 24px 60px rgba(0,0,0,0.9);">
         <!-- Standardized 60px Solid Navy Dual-Line Title Area (§1.5.1 Centered Title & Stacked Subtitle Invariant) -->
-        <div class="title-area dual-line" style="position:relative; padding:0 20px; height:60px; min-height:60px; max-height:60px; border-bottom:1.5px solid rgba(255,255,255,0.12); display:flex; justify-content:center; align-items:center; background:#1E293B; box-sizing:border-box; flex-shrink:0;">
+        <div class="title-area dual-line" style="position:relative; padding:0 10px; height:60px; min-height:60px; max-height:60px; border-bottom:none; display:flex; justify-content:center; align-items:center; background:var(--admin-header-bg, #141414); box-sizing:border-box; flex-shrink:0;">
           <div style="display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; max-width:calc(100% - 40px); overflow:hidden;">
             <h3 id="late-modal-theme-title" style="margin:0; font-size:16px; font-weight:var(--fw-strong); font-family:var(--fm-font-display, 'Inter', sans-serif); color:#cccccc; letter-spacing:0.04em; text-transform:uppercase; text-align:center; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
               THEME G — GENERAL • LATE ARRIVAL
@@ -1430,9 +1460,9 @@ export async function renderClassTestSessions(container, context = {}) {
         </div>
 
         <!-- Standardized 60px CTA Area Invariant (Solid Navy, Left Red Cancel & Right Green Add) -->
-        <div class="modal-footer" style="height:60px; min-height:60px; max-height:60px; padding:0 20px; border-top:1.5px solid rgba(255,255,255,0.16); display:flex; justify-content:space-between; align-items:center; background:var(--admin-bg-card, #0f172a); box-sizing:border-box; flex-shrink:0; margin:0 !important;">
+        <div class="modal-footer" style="height:40px; min-height:40px; max-height:40px; padding: 0 10px; border-top:1.5px solid rgba(255,255,255,0.16); display:flex; justify-content:space-between; align-items:center; background:var(--admin-bg-card, #0f172a); box-sizing:border-box; flex-shrink:0; margin:0 !important;">
           <!-- Close Button: Strictly on Left with Red Accent -->
-          <button type="button" class="btn btn-secondary btn-modal-close-left" id="btn-cancel-late-modal" style="height:40px; min-height:40px; line-height:40px; padding:0 20px; font-size:14px; font-weight:var(--fw-strong); border-radius:6px; color:#cccccc; background:rgba(255,0,0,0.15); border:1.5px solid var(--grade-e); box-shadow:0 0 10px rgba(255,0,0,0.3); cursor:pointer; text-transform:uppercase;">
+          <button type="button" class="btn btn-secondary btn-modal-close-left" id="btn-cancel-late-modal" style="height:30px; min-height:30px; line-height:30px; padding:0 20px; font-size:12px; font-weight:var(--fw-strong); border-radius:6px; color:#cccccc; background:rgba(255,0,0,0.15); border:1.5px solid var(--grade-e); box-shadow:0 0 10px rgba(255,0,0,0.3); cursor:pointer; text-transform:uppercase;">
             CLOSE
           </button>
 
@@ -1442,7 +1472,7 @@ export async function renderClassTestSessions(container, context = {}) {
           </div>
 
           <!-- Confirm Add Button: Strictly on Right with Green Accent -->
-          <button type="button" class="btn btn-primary" id="btn-confirm-add-late" style="height:40px; min-height:40px; line-height:40px; font-weight:var(--fw-strong); padding:0 20px; display:inline-flex; align-items:center; gap:8px; font-size:14px; border-radius:6px; letter-spacing:0.04em; text-transform:uppercase; background:var(--grade-a); color:#141414; border:1.5px solid var(--grade-a); box-shadow:0 0 14px rgba(var(--grade-a-rgb), 0.38); cursor:pointer;">
+          <button type="button" class="btn btn-primary" id="btn-confirm-add-late" style="height:30px; min-height:30px; line-height:30px; font-weight:var(--fw-strong); padding:0 20px; display:inline-flex; align-items:center; gap:8px; font-size:12px; border-radius:6px; letter-spacing:0.04em; text-transform:uppercase; background:var(--grade-a); color:#141414; border:1.5px solid var(--grade-a); box-shadow:0 0 14px rgba(var(--grade-a-rgb), 0.38); cursor:pointer;">
             Add to Test Now
           </button>
         </div>
@@ -1453,7 +1483,7 @@ export async function renderClassTestSessions(container, context = {}) {
     <div id="modal-theme-live-monitor" class="modal-backdrop hidden" style="position:fixed; inset:0; background:rgba(0,0,0,0.85); display:flex; align-items:center; justify-content:center; z-index:9999; padding:20px;">
       <div class="modal-box card" style="background:var(--admin-bg-card, #0f172a); border:1.5px solid rgba(255,255,255,0.18); border-radius:12px; width:95vw; max-width:860px; max-height:85vh; display:flex; flex-direction:column; overflow:hidden; box-shadow:0 24px 60px rgba(0,0,0,0.9);">
         <!-- Standardized 60px Solid Navy Dual-Line Title Area (§1.5.1 Centered Title & Stacked Subtitle Invariant) -->
-        <div class="title-area dual-line" style="position:relative; padding:0 20px; height:60px; min-height:60px; max-height:60px; border-bottom:1.5px solid rgba(255,255,255,0.12); display:flex; justify-content:center; align-items:center; background:#1E293B; box-sizing:border-box; flex-shrink:0;">
+        <div class="title-area dual-line" style="position:relative; padding:0 10px; height:60px; min-height:60px; max-height:60px; border-bottom:none; display:flex; justify-content:center; align-items:center; background:var(--admin-header-bg, #141414); box-sizing:border-box; flex-shrink:0;">
           <div style="display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; max-width:calc(100% - 40px); overflow:hidden;">
             <span id="live-modal-theme-badge" style="display:none;"></span>
             <h3 id="live-modal-title" style="margin:0; font-size:16px; font-weight:var(--fw-strong); font-family:var(--fm-font-display, 'Inter', sans-serif); color:#cccccc; letter-spacing:0.04em; text-transform:uppercase; text-align:center; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
@@ -1522,9 +1552,9 @@ export async function renderClassTestSessions(container, context = {}) {
         </div>
 
         <!-- Standardized 60px CTA Panel (Solid Navy, Left Red Close CTA & Right Operational Panel) -->
-        <div class="modal-footer" style="height:60px; min-height:60px; max-height:60px; padding:0 20px; border-top:1.5px solid rgba(255,255,255,0.16); display:flex; justify-content:space-between; align-items:center; background:var(--admin-bg-card, #0f172a); box-sizing:border-box; flex-shrink:0; margin:0 !important;">
+        <div class="modal-footer" style="height:40px; min-height:40px; max-height:40px; padding: 0 10px; border-top:1.5px solid rgba(255,255,255,0.16); display:flex; justify-content:space-between; align-items:center; background:var(--admin-bg-card, #0f172a); box-sizing:border-box; flex-shrink:0; margin:0 !important;">
           <!-- Left: Bottom-Left Close CTA Invariant (Red Accent) -->
-          <button type="button" class="btn btn-secondary btn-modal-close-left" id="btn-close-live-modal-footer" style="height:40px; min-height:40px; line-height:40px; padding:0 20px; font-size:14px; font-weight:var(--fw-strong); border-radius:6px; color:#cccccc; background:rgba(255,0,0,0.15); border:1.5px solid var(--grade-e); box-shadow:0 0 10px rgba(255,0,0,0.3); cursor:pointer; text-transform:uppercase;">
+          <button type="button" class="btn btn-secondary btn-modal-close-left" id="btn-close-live-modal-footer" style="height:30px; min-height:30px; line-height:30px; padding:0 20px; font-size:12px; font-weight:var(--fw-strong); border-radius:6px; color:#cccccc; background:rgba(255,0,0,0.15); border:1.5px solid var(--grade-e); box-shadow:0 0 10px rgba(255,0,0,0.3); cursor:pointer; text-transform:uppercase;">
             CLOSE
           </button>
 
@@ -1634,8 +1664,8 @@ export async function renderClassTestSessions(container, context = {}) {
           </label>
         </div>
         <div style="height:60px; min-height:60px; max-height:60px; padding:10px 20px; border-top:1px solid rgba(255,255,255,0.08); display:flex; justify-content:space-between; align-items:center; background:var(--admin-bg-card, #0f172a); box-sizing:border-box;">
-          <button type="button" class="btn btn-modal-close-left" id="btn-cancel-kick" style="height:40px; min-height:40px; line-height:40px; background:rgba(255,0,0,0.15); border:1.5px solid var(--grade-e); color:#cccccc; font-weight:var(--fw-strong); font-size:12px; padding:0 20px; border-radius:4px; box-sizing:border-box; cursor:pointer;">CLOSE</button>
-          <button type="button" class="btn" id="btn-confirm-kick" style="height:40px; min-height:40px; line-height:40px; background:var(--grade-e) !important; border:1.5px solid var(--grade-e) !important; color:#cccccc !important; font-weight:var(--fw-strong); font-size:14px; padding:0 20px; border-radius:4px; box-sizing:border-box; display:inline-flex; align-items:center; gap:6px; cursor:pointer; box-shadow:0 0 14px rgba(255,0,0,0.45);">
+          <button type="button" class="btn btn-modal-close-left" id="btn-cancel-kick" style="height:30px; min-height:30px; line-height:30px; background:rgba(255,0,0,0.15); border:1.5px solid var(--grade-e); color:#cccccc; font-weight:var(--fw-strong); font-size:12px; padding:0 20px; border-radius:4px; box-sizing:border-box; cursor:pointer;">CLOSE</button>
+          <button type="button" class="btn" id="btn-confirm-kick" style="height:30px; min-height:30px; line-height:30px; background:var(--grade-e) !important; border:1.5px solid var(--grade-e) !important; color:#cccccc !important; font-weight:var(--fw-strong); font-size:12px; padding:0 20px; border-radius:4px; box-sizing:border-box; display:inline-flex; align-items:center; gap:6px; cursor:pointer; box-shadow:0 0 14px rgba(255,0,0,0.45);">
             Expel Now
           </button>
         </div>
@@ -1652,7 +1682,7 @@ export async function renderClassTestSessions(container, context = {}) {
           <!-- Items injected dynamically -->
         </div>
         <div style="height:60px; min-height:60px; max-height:60px; padding:10px 20px; border-top:1px solid rgba(255,255,255,0.08); background:var(--admin-bg-card, #0f172a); display:flex; justify-content:space-between; align-items:center; box-sizing:border-box;">
-          <button type="button" class="btn btn-modal-close-left" id="btn-dismiss-alarm-detail" style="height:40px; min-height:40px; line-height:40px; background:rgba(255,0,0,0.15); border:1.5px solid var(--grade-e); color:#cccccc; font-weight:var(--fw-strong); font-size:12px; padding:0 20px; border-radius:4px; box-sizing:border-box; cursor:pointer;">CLOSE</button>
+          <button type="button" class="btn btn-modal-close-left" id="btn-dismiss-alarm-detail" style="height:30px; min-height:30px; line-height:30px; background:rgba(255,0,0,0.15); border:1.5px solid var(--grade-e); color:#cccccc; font-weight:var(--fw-strong); font-size:12px; padding:0 20px; border-radius:4px; box-sizing:border-box; cursor:pointer;">CLOSE</button>
           <button type="button" class="btn" id="btn-clear-student-alarms" style="height:40px; min-height:40px; line-height:40px; background:rgba(255,255,0,0.12); border:1.5px solid var(--grade-c); color:var(--grade-c); font-size:12px; font-weight:var(--fw-strong); padding:0 20px; border-radius:4px; cursor:pointer; box-sizing:border-box;">
             Reset / Forgive Student Alarms
           </button>
@@ -1966,7 +1996,7 @@ function resolveLiveVaultBreakdown(testObj, context) {
   return { wCount, pCount, total: wCount + pCount };
 }
 
-function renderThemeCard(theme, context, themesData = [], cardIdx = 0) {
+function renderThemeCard(theme, context, themesData = [], cardIdx = 0, opts = {}) {
   if (!theme) {
     return `
       <div class="panel-card" style="height: 250px; background: var(--admin-bg-card, #0f172a); border: 1px dashed rgba(255,255,255,0.15); border-radius: 8px; padding: 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; box-sizing: border-box; text-align: center;">
@@ -2035,9 +2065,17 @@ function renderThemeCard(theme, context, themesData = [], cardIdx = 0) {
   if (isNonVocab) {
     autoDur = theme.duration || examTest?.working_duration_minutes || 40;
     const pqSec = Number(examTest?.per_question_seconds || examTest?.payload?.per_question_seconds || 0);
-    perQuestionPaceStr = pqSec > 0
-      ? `${pqSec}s / question`
-      : `~${Math.round((autoDur * 60) / Math.max(1, totalQ))}s / question`;
+    const rawPaceSec = pqSec > 0 ? pqSec : Math.round((autoDur * 60) / Math.max(1, totalQ));
+    const fmtPacePerQ = (sec, approx) => {
+      const prefix = approx ? '~' : '';
+      if (sec >= 60) {
+        const mins = sec / 60;
+        const minsLabel = Number.isInteger(mins) ? `${mins}` : mins.toFixed(1).replace(/\.0$/, '');
+        return `${prefix}${minsLabel} ${Number(minsLabel) === 1 ? 'min' : 'mins'} / question`;
+      }
+      return `${prefix}${sec}s / question`;
+    };
+    perQuestionPaceStr = fmtPacePerQ(rawPaceSec, pqSec <= 0);
     cardCalcTotalMins = autoDur;
   } else {
     const clsCfg = context?.classTestSettings || {};
@@ -2170,68 +2208,25 @@ function renderThemeCard(theme, context, themesData = [], cardIdx = 0) {
           </span>
         </div>
 
-        <!-- Line 3: Standard 12px Metadata Box (Unified 6-Row Height in Idle & Active) -->
+        <!-- Line 3: Standard 12px Metadata Box (Shared SSOT renderer: js/components/exam-card.js) -->
         <div style="background: var(--admin-surface-subtle, rgba(0, 0, 0, 0.35)); border: 1px solid var(--admin-border-subtle, rgba(255, 255, 255, 0.06)); border-radius: 6px; padding: 6px 10px; display: flex; flex-direction: column; gap: 4px; line-height: 1.4;">
-          <div style="display: flex; justify-content: space-between; align-items: center; font-size: 12px;">
-            <span style="color: var(--admin-text-muted, #94a3b8); font-weight:var(--fw-body);">Question Count:</span>
-            <span style="color: var(--admin-text-main, #cccccc); font-weight:var(--fw-strong); font-variant-numeric: tabular-nums;">${isNonVocab ? questionCountStr : (hasExam ? examQ : (wCount + pCount))}</span>
-          </div>
-          ${!isNonVocab ? (() => {
-            const fmtDur = (m) => {
-              const total = Math.max(0, Math.round(Number(m) || 0));
-              if (total < 60) return `${total} mins`;
-              const h = Math.floor(total / 60);
-              const rem = total % 60;
-              return rem > 0 ? `${h}h ${rem}m` : `${h}h`;
-            };
-            return `
-          <div style="display: flex; justify-content: space-between; align-items: center; font-size: 12px;">
-            <span style="color: var(--admin-text-muted, #94a3b8); font-weight:var(--fw-body);">Words:</span>
-            <span style="color: var(--admin-text-main, #cccccc); font-weight:var(--fw-strong); font-variant-numeric: tabular-nums;">${cardEffWPace}s/Q &times; ${wCount} = ${fmtDur(cardWCalcMins)}</span>
-          </div>
-          <div style="display: flex; justify-content: space-between; align-items: center; font-size: 12px;">
-            <span style="color: var(--admin-text-muted, #94a3b8); font-weight:var(--fw-body);">Phrases:</span>
-            <span style="color: var(--admin-text-main, #cccccc); font-weight:var(--fw-strong); font-variant-numeric: tabular-nums;">${pCount > 0 ? `${cardEffPPace}s/Q &times; ${pCount} = ${fmtDur(cardPCalcMins)}` : '—'}</span>
-          </div>
-          `;
-          })() : `
-          <div style="display: flex; justify-content: space-between; align-items: center; font-size: 12px;">
-            <span style="color: var(--admin-text-muted, #94a3b8); font-weight:var(--fw-body);">Time / Question:</span>
-            <span style="color: var(--admin-text-main, #cccccc); font-weight:var(--fw-strong); font-variant-numeric: tabular-nums;">${perQuestionPaceStr}</span>
-          </div>
-          `}
-          <div style="display: flex; justify-content: space-between; align-items: center; font-size: 12px;">
-            <span style="color: var(--admin-text-muted, #94a3b8); font-weight:var(--fw-body);">Exam Duration:</span>
-            <span style="color: var(--admin-text-main, #cccccc); font-weight:var(--fw-strong); font-variant-numeric: tabular-nums;">${(() => {
-              const total = Math.max(0, Math.round(Number(isLive ? (theme.activeAllocatedMinutes || autoDur) : autoDur) || 0));
-              if (total < 60) return `${total} mins`;
-              const h = Math.floor(total / 60);
-              const rem = total % 60;
-              return rem > 0 ? `${h}h ${rem}m` : `${h}h`;
-            })()}</span>
-          </div>
-          <div style="display: flex; justify-content: space-between; align-items: center; font-size: 12px;">
-            <span style="color: var(--admin-text-muted, #94a3b8); font-weight:var(--fw-body);">Schedule:</span>
-            <span style="color: var(--admin-text-main, #cccccc); font-weight:var(--fw-strong); font-variant-numeric: tabular-nums;">${isLive ? (() => {
-              const fmtHm = (iso) => {
-                if (!iso) return '—';
-                const d = new Date(iso);
-                if (isNaN(d.getTime())) return '—';
-                return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
-              };
-              return `${fmtHm(theme.activeUnlockedAt)} – ${fmtHm(theme.activeAutoCloseAt || normalAutoCloseAt || remedialAutoCloseAt)}`;
-            })() : '—'}</span>
-          </div>
-          <div style="display: flex; justify-content: space-between; align-items: center; font-size: 12px;">
-            <span style="color: var(--admin-text-muted, #94a3b8); font-weight:var(--fw-body);">Remaining Time:</span>
-            <span ${isLive ? `data-card-remaining-value="${code}" data-card-autoclose="${escapeHtml(normalAutoCloseAt || remedialAutoCloseAt || '')}"` : ''} style="color: ${isLive ? (remainingMinutes <= 5 ? 'var(--grade-e, #ff0000)' : (isRemedial ? 'var(--grade-c, #ffff00)' : 'var(--grade-a, #00c000)')) : 'var(--admin-text-muted, #94a3b8)'}; font-weight:var(--fw-strong); font-variant-numeric: tabular-nums;">${isLive ? (() => {
-              const total = Math.max(0, Math.round(Number(remainingMinutes) || 0));
-              if (total < 60) return `${total} mins`;
-              const h = Math.floor(total / 60);
-              const rem = total % 60;
-              return rem > 0 ? `${h}h ${rem}m` : `${h}h`;
-            })() : '—'}</span>
-          </div>
+          ${renderExamCardMetaRows([
+            { label: 'Question Count:', valueHtml: String(isNonVocab ? questionCountStr : (hasExam ? examQ : (wCount + pCount))) },
+            ...(!isNonVocab ? [
+              { label: 'Words:', valueHtml: `${cardEffWPace}s/Q &times; ${wCount} = ${formatExamDuration(cardWCalcMins)}` },
+              { label: 'Phrases:', valueHtml: pCount > 0 ? `${cardEffPPace}s/Q &times; ${pCount} = ${formatExamDuration(cardPCalcMins)}` : '—' }
+            ] : [
+              { label: 'Time / Question:', valueHtml: String(perQuestionPaceStr) }
+            ]),
+            { label: 'Exam Duration:', valueHtml: formatExamDuration(isLive ? (theme.activeAllocatedMinutes || autoDur) : autoDur) },
+            { label: 'Schedule:', valueHtml: isLive ? `${formatExamClockHm(theme.activeUnlockedAt)} – ${formatExamClockHm(theme.activeAutoCloseAt || normalAutoCloseAt || remedialAutoCloseAt)}` : '—' },
+            {
+              label: 'Remaining Time:',
+              valueHtml: isLive ? formatExamDuration(remainingMinutes) : '—',
+              valueAttrs: isLive ? `data-card-remaining-value="${code}" data-card-autoclose="${escapeHtml(normalAutoCloseAt || remedialAutoCloseAt || '')}"` : '',
+              valueStyle: `color: ${isLive ? (remainingMinutes <= 5 ? 'var(--grade-e, #ff0000)' : (isRemedial ? 'var(--grade-c, #ffff00)' : 'var(--grade-a, #00c000)')) : 'var(--admin-text-muted, #94a3b8)'};`
+            }
+          ], { variant: 'admin' })}
         </div>
       </div>
     </div>
@@ -2365,7 +2360,31 @@ function renderThemeCard(theme, context, themesData = [], cardIdx = 0) {
     row3Content = '';
   }
 
+  const unifiedRosterHtml = opts?.unifiedRosterHtml || '';
   const cardActionRows = [row2Content, row3Content].filter(Boolean).join('');
+
+  if (unifiedRosterHtml) {
+    // Split topBlock right after the 40px title-area so header stays pinned while body swaps into wizard
+    const bodyMarker = '<!-- Card Body Top: Exam Subtitle + Metadata Box (10px Perimeter) -->';
+    const markerIdx = topBlock.indexOf(bodyMarker);
+    const headerPart = markerIdx >= 0
+      ? topBlock.slice(0, markerIdx)
+      : '';
+    // Strip the single trailing </div> that originally closed topBlock's outer flex wrapper
+    const metaBodyPart = markerIdx >= 0
+      ? topBlock.slice(markerIdx).replace(/<\/div>\s*$/, '')
+      : topBlock;
+    return `
+      <div class="theme-test-card-frame exam-unified-card" style="flex: 1 1 0 !important; min-height: 0 !important; height: 100% !important; padding:0 !important; box-sizing:border-box !important; border:1px solid var(--admin-border-subtle, rgba(255,255,255,0.1)) !important; background:var(--admin-surface-card, #ffffff) !important; border-radius:10px !important; display:flex !important; flex-direction:column !important; overflow:hidden !important;">
+        ${headerPart}${markerIdx >= 0 ? '</div>' : ''}
+        <div class="exam-unified-body">
+          <div class="exam-unified-meta-wrap">${metaBodyPart}</div>
+          <div class="exam-unified-roster-slot">${unifiedRosterHtml}</div>
+        </div>
+        ${cardActionRows ? `<div class="exam-unified-footer">${cardActionRows}</div>` : ''}
+      </div>
+    `;
+  }
 
   return `
     <div class="theme-test-card-frame" style="flex-shrink:0 !important; padding:0 !important; box-sizing:border-box !important; border:1px solid var(--admin-border-subtle, rgba(255,255,255,0.1)) !important; background:var(--admin-bg-card, #0f172a) !important; border-radius:10px !important; display:flex !important; flex-direction:column !important; justify-content:space-between !important; overflow:visible !important;">
@@ -2375,6 +2394,350 @@ function renderThemeCard(theme, context, themesData = [], cardIdx = 0) {
       </div>
     </div>
   `;
+}
+
+function activateInlineColumnWizard(colEl, container, theme, mode, context, themesData = []) {
+  const cardEl = colEl?.querySelector('.exam-unified-card') || colEl;
+  const bodyEl = cardEl?.querySelector('.exam-unified-body') || colEl?.querySelector('.exam-col-bottom-panel');
+  const footerEl = cardEl?.querySelector('.exam-unified-footer');
+  if (!bodyEl || !theme) return;
+
+  const isRemedial = mode === 'remedial';
+  const targetBatchId = context?.activeBatchId || context?.selectedBatchId || context?.activeBatchStudents?.[0]?.batch_id || '';
+  const defaultDuration = Math.max(
+    10,
+    Math.round(Number(theme.defaultDuration || theme.examTest?.working_duration_minutes || theme.examTest?.duration_minutes || theme.examTest?.payload?.duration_minutes || (isRemedial ? 1440 : 120)))
+  );
+
+  // Snapshot original standby body + footer once so CLOSE restores identically
+  if (bodyEl.dataset.standbyBodyHtml == null) {
+    bodyEl.dataset.standbyBodyHtml = bodyEl.innerHTML;
+  }
+  if (footerEl && footerEl.dataset.standbyFooterHtml == null) {
+    footerEl.dataset.standbyFooterHtml = footerEl.innerHTML;
+  }
+
+  function exitInlineColumnWizard() {
+    bodyEl.removeAttribute('data-wizard-mode');
+    if (bodyEl.dataset.standbyBodyHtml != null) {
+      bodyEl.innerHTML = bodyEl.dataset.standbyBodyHtml;
+      delete bodyEl.dataset.standbyBodyHtml;
+    }
+    if (footerEl && footerEl.dataset.standbyFooterHtml != null) {
+      footerEl.innerHTML = footerEl.dataset.standbyFooterHtml;
+      delete footerEl.dataset.standbyFooterHtml;
+      footerEl.classList.remove('is-wiz-footer');
+    }
+    bindThemeCardEvents(cardEl, container, themesData, context);
+  }
+
+  bodyEl.setAttribute('data-wizard-mode', mode);
+
+  const evals = isRemedial ? (theme.remedialEvals || []) : (theme.normalEvals || []);
+  let tutorOverrideActive = false;
+  let sortAsc = true;
+  let searchQuery = '';
+  const checkedStudentIds = new Set(evals.filter(e => e.isEligible && e.student?.id).map(e => e.student.id));
+
+  const isStorytellingExam = Boolean(
+    theme.isNonVocab && (
+      String(context?.className || '').toLowerCase().includes('storytelling') ||
+      String(theme.examTest?.answer_type || theme.examTest?.payload?.answer_type || '').toLowerCase() === 'dialogue'
+    )
+  );
+  const currentStoryMode = String(theme.examTest?.answer_type || theme.examTest?.payload?.answer_type || 'dialogue').toLowerCase() === 'monologue' ? 'monologue' : 'dialogue';
+
+  bodyEl.innerHTML = `
+    <div class="inline-wiz-shell${isRemedial ? ' is-remedial' : ''}">
+      <div class="inline-wiz-controls">
+        <div class="inline-wiz-ctrl-row">
+          <span class="inline-wiz-mode-tag">${isRemedial ? 'REMEDIAL' : 'NORMAL'}</span>
+          <label class="inline-wiz-dur-wrap">
+            <span class="inline-wiz-label">DURATION:</span>
+            <input type="number" class="inline-wiz-dur-input" min="5" max="1440" value="${defaultDuration}" />
+          </label>
+          <label class="inline-wiz-override-wrap" title="Allow selecting students who have not completed prerequisites">
+            <input type="checkbox" class="inline-wiz-override-cb" />
+            <span>OVERRIDE</span>
+          </label>
+        </div>
+        ${isStorytellingExam ? `
+        <div class="inline-wiz-ctrl-row">
+          <span class="inline-wiz-label">MODE:</span>
+          <select class="inline-wiz-dur-input inline-wiz-exam-mode" style="flex:1 1 0; width:auto; text-align:left;">
+            <option value="dialogue"${currentStoryMode === 'dialogue' ? ' selected' : ''}>DIALOGUE (Pair / Trio)</option>
+            <option value="monologue"${currentStoryMode === 'monologue' ? ' selected' : ''}>MONOLOGUE (Solo 11 Topics)</option>
+          </select>
+        </div>` : ''}
+        <div class="inline-wiz-ctrl-row">
+          <input type="text" class="inline-wiz-search" placeholder="Search student..." />
+          <button type="button" class="inline-wiz-ctrl-btn inline-wiz-sort" title="Sort Name A–Z / Z–A">A → Z</button>
+          <button type="button" class="inline-wiz-ctrl-btn inline-wiz-all">All</button>
+          <button type="button" class="inline-wiz-ctrl-btn inline-wiz-none">None</button>
+        </div>
+      </div>
+      <div class="table-wrap inline-wiz-table-wrap">
+        <table class="table admin-standard-table inline-wiz-table">
+          <thead>
+            <tr>
+              <th class="inline-wiz-col-sel">SEL</th>
+              <th class="inline-wiz-col-name">NAME</th>
+              <th class="inline-wiz-col-status">STATUS</th>
+            </tr>
+          </thead>
+          <tbody class="inline-wiz-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  `;
+
+  if (footerEl) {
+    footerEl.classList.add('is-wiz-footer');
+    footerEl.innerHTML = `
+      <div class="inline-wiz-footer-inner">
+        <button type="button" class="inline-wiz-btn inline-wiz-btn--close">CLOSE</button>
+        <span class="inline-wiz-count">0 selected</span>
+        <button type="button" class="inline-wiz-btn inline-wiz-btn--start">START</button>
+      </div>
+    `;
+  }
+
+  const tbody = bodyEl.querySelector('.inline-wiz-tbody');
+  const countEl = (footerEl || bodyEl).querySelector('.inline-wiz-count');
+  const startBtn = (footerEl || bodyEl).querySelector('.inline-wiz-btn--start');
+  const closeBtn = (footerEl || bodyEl).querySelector('.inline-wiz-btn--close');
+  const durInput = bodyEl.querySelector('.inline-wiz-dur-input');
+  const overrideCb = bodyEl.querySelector('.inline-wiz-override-cb');
+  const searchInput = bodyEl.querySelector('.inline-wiz-search');
+  const sortBtn = bodyEl.querySelector('.inline-wiz-sort');
+
+  const isRowSelectable = (ev) => {
+    if (!ev?.student?.id) return false;
+    if (tutorOverrideActive) return true;
+    return Boolean(ev.isEligible);
+  };
+
+  const syncFooter = () => {
+    const cnt = checkedStudentIds.size;
+    if (countEl) countEl.textContent = `${cnt} selected`;
+    if (startBtn) {
+      startBtn.disabled = cnt === 0;
+      startBtn.textContent = cnt > 0 ? `START (${cnt})` : 'START';
+    }
+  };
+
+  const getStatusRank = (ev) => {
+    if (ev.isEligible) return 0;
+    if (ev.statusType === 'amber' || ev.statusType === 'warning') return 1;
+    if (!ev.prereqMet || ev.statusType === 'danger') return 2;
+    return 3;
+  };
+
+  const renderRows = () => {
+    const q = searchQuery.trim().toLowerCase();
+    const filtered = evals
+      .filter(ev => !q || String(ev.student?.name || '').toLowerCase().includes(q))
+      .sort((a, b) => {
+        const ra = getStatusRank(a);
+        const rb = getStatusRank(b);
+        if (ra !== rb) return ra - rb;
+        const cmp = String(a.student?.name || '').localeCompare(String(b.student?.name || ''), undefined, { sensitivity: 'base' });
+        return sortAsc ? cmp : -cmp;
+      });
+
+    if (filtered.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="3" class="inline-wiz-empty">No matching students</td></tr>`;
+      syncFooter();
+      return;
+    }
+
+    tbody.innerHTML = filtered.map(ev => {
+      const sid = ev.student?.id || '';
+      const selectable = isRowSelectable(ev);
+      const checked = selectable && checkedStudentIds.has(sid);
+      const fullStatusLabel = String(ev.statusLabel || '');
+      const taskMatch = fullStatusLabel.match(/Incomplete Tasks\s*\((\d+\s*\/\s*\d+)\)/i);
+      const displayStatus = taskMatch
+        ? `Tasks ${taskMatch[1].replace(/\s+/g, '')}`
+        : fullStatusLabel.replace(/\s*•\s*Remedial Ineligible/i, '').replace(/\s*\(Take Normal First\)/i, '');
+      const stCls = (ev.statusType === 'danger' || !ev.prereqMet || /Incomplete|Not Ready/i.test(fullStatusLabel))
+        ? 'is-danger'
+        : (ev.statusType === 'amber' || ev.statusType === 'warning')
+          ? 'is-remedial'
+          : ev.statusType === 'success'
+            ? 'is-passed'
+            : 'is-neutral';
+      const stColorStyle = stCls === 'is-danger'
+        ? ' style="color:var(--grade-e, #dc2626) !important;"'
+        : stCls === 'is-remedial'
+          ? ' style="color:var(--grade-c, #b58900) !important;"'
+          : stCls === 'is-passed'
+            ? ' style="color:var(--grade-a, #0369a1) !important;"'
+            : '';
+      const displayName = typeof window.renderSmartStudentName === 'function'
+        ? window.renderSmartStudentName(ev.student.name, { nickname: ev.student.nickname || '', studentId: sid })
+        : escapeHtml(ev.student.name);
+      return `
+        <tr class="inline-wiz-row${checked ? ' is-selected' : ''}${selectable ? '' : ' is-locked'}" data-student-id="${escapeHtml(sid)}" title="${escapeHtml(ev.student?.name || '')} — ${escapeHtml(ev.reason || fullStatusLabel)}">
+          <td class="inline-wiz-cell-sel">
+            <input type="checkbox" class="inline-wiz-cb" value="${escapeHtml(sid)}" ${checked ? 'checked' : ''} ${selectable ? '' : 'disabled'} />
+          </td>
+          <td class="inline-wiz-cell-name">${displayName}</td>
+          <td class="inline-wiz-cell-status ${stCls}"${stColorStyle}>${escapeHtml(displayStatus)}</td>
+        </tr>
+      `;
+    }).join('');
+
+    tbody.querySelectorAll('.inline-wiz-row').forEach(row => {
+      row.addEventListener('click', (ev) => {
+        const cb = row.querySelector('.inline-wiz-cb');
+        if (!cb || cb.disabled) return;
+        const sid = cb.value;
+        if (ev.target !== cb) cb.checked = !cb.checked;
+        if (cb.checked) checkedStudentIds.add(sid);
+        else checkedStudentIds.delete(sid);
+        row.classList.toggle('is-selected', cb.checked);
+        syncFooter();
+      });
+    });
+
+    syncFooter();
+  };
+
+  overrideCb?.addEventListener('change', () => {
+    tutorOverrideActive = Boolean(overrideCb.checked);
+    if (!tutorOverrideActive) {
+      evals.forEach(ev => {
+        if (!ev.isEligible && ev.student?.id) checkedStudentIds.delete(ev.student.id);
+      });
+    }
+    renderRows();
+  });
+
+  searchInput?.addEventListener('input', (e) => {
+    searchQuery = String(e.target.value || '');
+    renderRows();
+  });
+
+  sortBtn?.addEventListener('click', () => {
+    sortAsc = !sortAsc;
+    sortBtn.textContent = sortAsc ? 'A → Z' : 'Z → A';
+    renderRows();
+  });
+
+  bodyEl.querySelector('.inline-wiz-all')?.addEventListener('click', () => {
+    const q = searchQuery.trim().toLowerCase();
+    evals.forEach(ev => {
+      if (q && !String(ev.student?.name || '').toLowerCase().includes(q)) return;
+      if (isRowSelectable(ev)) checkedStudentIds.add(ev.student.id);
+    });
+    renderRows();
+  });
+
+  bodyEl.querySelector('.inline-wiz-none')?.addEventListener('click', () => {
+    checkedStudentIds.clear();
+    renderRows();
+  });
+
+  closeBtn?.addEventListener('click', exitInlineColumnWizard);
+
+  startBtn?.addEventListener('click', async () => {
+    const allowedStudentIds = Array.from(checkedStudentIds);
+    if (allowedStudentIds.length === 0) {
+      showToast('Please select at least 1 student to start.', 'warning');
+      return;
+    }
+    if (!targetBatchId) {
+      showToast('Target batch not found for this class.', 'error');
+      return;
+    }
+    const duration = Math.max(5, parseInt(durInput?.value, 10) || defaultDuration);
+    const examModeSel = bodyEl.querySelector('.inline-wiz-exam-mode');
+    const selectedWordsMode = _selectedAnswerModeWords || 'written';
+    const selectedPhrasesMode = _selectedAnswerModePhrases || 'multiple_choice';
+
+    showLoading();
+    try {
+      const promises = [];
+      if (theme.examTest) {
+        const resolvedNonVocabMode =
+          examModeSel?.value ||
+          theme.examTest.answer_type ||
+          theme.examTest.payload?.answer_type ||
+          theme.examTest.payload?.module_key ||
+          theme.examTest.payload?.answering_mode ||
+          'description';
+        promises.push(openTestSession({
+          testId: theme.examTest.id,
+          batchId: targetBatchId,
+          allocatedMinutes: duration,
+          allowedStudentIds,
+          isRemedial,
+          sessionStatus: isRemedial ? 'REMEDIAL' : 'UNLOCKED',
+          strictRemedial: Boolean(isRemedial),
+          remedialStudentIds: isRemedial ? allowedStudentIds : [],
+          tutorOverride: Boolean(tutorOverrideActive),
+          overrideStudentIds: tutorOverrideActive ? allowedStudentIds : [],
+          answeringMode: theme.isNonVocab ? resolvedNonVocabMode : selectedWordsMode,
+          answeringModes: theme.isNonVocab
+            ? null
+            : { words: selectedWordsMode, phrases: selectedPhrasesMode }
+        }));
+      }
+      if (theme.wordsTest && (!theme.examTest || theme.wordsTest.id !== theme.examTest.id)) {
+        promises.push(openTestSession({
+          testId: theme.wordsTest.id,
+          batchId: targetBatchId,
+          allocatedMinutes: duration,
+          allowedStudentIds,
+          isRemedial,
+          sessionStatus: isRemedial ? 'REMEDIAL' : 'UNLOCKED',
+          strictRemedial: Boolean(isRemedial),
+          remedialStudentIds: isRemedial ? allowedStudentIds : [],
+          tutorOverride: Boolean(tutorOverrideActive),
+          overrideStudentIds: tutorOverrideActive ? allowedStudentIds : [],
+          answeringMode: selectedWordsMode,
+          answeringModes: { words: selectedWordsMode, phrases: selectedPhrasesMode }
+        }));
+      }
+      if (theme.phrasesTest && (!theme.examTest || theme.phrasesTest.id !== theme.examTest.id)) {
+        promises.push(openTestSession({
+          testId: theme.phrasesTest.id,
+          batchId: targetBatchId,
+          allocatedMinutes: duration,
+          allowedStudentIds,
+          isRemedial,
+          sessionStatus: isRemedial ? 'REMEDIAL' : 'UNLOCKED',
+          strictRemedial: Boolean(isRemedial),
+          remedialStudentIds: isRemedial ? allowedStudentIds : [],
+          tutorOverride: Boolean(tutorOverrideActive),
+          overrideStudentIds: tutorOverrideActive ? allowedStudentIds : [],
+          answeringMode: selectedPhrasesMode,
+          answeringModes: { words: selectedWordsMode, phrases: selectedPhrasesMode }
+        }));
+      }
+
+      if (promises.length === 0) {
+        throw new Error(`No test modules found for ${theme.name || theme.code}.`);
+      }
+
+      await Promise.all(promises);
+      const targetTitle = theme.isNonVocab ? theme.name : `Theme ${theme.code}`;
+      showToast(`Test session "${targetTitle}" (${mode.toUpperCase()}) opened for ${allowedStudentIds.length} students (${duration} mins)!`, 'success');
+      exitInlineColumnWizard();
+      invalidateClassHubCache(context);
+      if (window.renderClassHub) {
+        await window.renderClassHub(document.getElementById('admin-content-area'));
+      }
+    } catch (err) {
+      console.error('Error unlocking inline session:', err);
+      showToast('Failed to open test session: ' + (err?.message || err), 'error');
+    } finally {
+      hideLoading();
+    }
+  });
+
+  renderRows();
 }
 
 function bindThemeCardEvents(cardRoot, container, themesData, context) {
@@ -2407,14 +2770,19 @@ function bindThemeCardEvents(cardRoot, container, themesData, context) {
     });
   }
 
-  // 2. Open Session Triggers
+  // 2. Open Session Triggers — Transform bottom panel directly into inline wizard (no modal popup)
   cardRoot.querySelectorAll('.btn-theme-open-session').forEach(btn => {
     btn.addEventListener('click', (e) => {
       const mode = e.currentTarget.getAttribute('data-mode') || 'normal';
       const theme = findThemeByEventTarget(e.currentTarget, themesData);
       if (!theme) return;
 
-      openThemeSessionModal(container, theme, mode, context, themesData);
+      const colEl = e.currentTarget.closest('.exam-session-column');
+      if (colEl && (colEl.querySelector('.exam-unified-body') || colEl.querySelector('.exam-col-bottom-panel'))) {
+        activateInlineColumnWizard(colEl, container, theme, mode, context, themesData);
+      } else {
+        openThemeSessionModal(container, theme, mode, context, themesData);
+      }
     });
   });
 
@@ -4984,7 +5352,8 @@ function evaluateStudentsEligibility({ students, theme, themeTasks, themeQuizzes
   const hasTargetExam = Boolean(targetExam);
   const testMap = Object.fromEntries((classTests || []).map(t => [t.id, t]));
   const results = [];
-  const activeTasks = themeTasks || themeQuizzes || theme?.tasks || theme?.quizzes || [];
+  const activeTasks = (themeTasks || themeQuizzes || theme?.tasks || theme?.quizzes || [])
+    .filter(t => !t.deleted_at && String(t.status || 'PUBLISHED').toUpperCase() === 'PUBLISHED');
 
   let resolvedSettings = classTestSettings;
   if (!resolvedSettings && typeof window !== 'undefined' && window.localStorage) {
@@ -5116,7 +5485,7 @@ function evaluateStudentsEligibility({ students, theme, themeTasks, themeQuizzes
           const isEx = t.test_type === 'exam' || /EXAM/i.test(shell) || /EXAM/i.test(title);
           const m = shell.match(/^[0-9]+([A-Za-z])/);
           const tc = getTestThemeCode(t) || (m ? m[1].toUpperCase() : (title.match(/Theme\s+([A-Za-z])/i)?.[1]?.toUpperCase() || ''));
-          const isPub = t.status === 'PUBLISHED' && !t.deleted_at;
+          const isPub = String(t.status || 'PUBLISHED').toUpperCase() === 'PUBLISHED' && !t.deleted_at;
           return isEx && tc === priorThemeCode && isPub;
         });
         const requiredPriorCount = Math.max(1, priorPublishedExams.length);

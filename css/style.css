@@ -34,7 +34,7 @@
   --clr-accent-3: var(--primary-tactical);
   --clr-info: var(--primary-tactical);
   --grad-primary: var(--clr-accent);
-  --grad-glow: radial-gradient(ellipse at top, rgba(238, 238, 238, 0.12) 0%, transparent 70%);
+  --grad-glow: none;
 
   /* Surface variants */
   --clr-surface-2: rgba(255, 255, 255, 0.03);
@@ -720,7 +720,10 @@ button:active,
 
 .btn[disabled],
 .btn:disabled {
-  opacity: 0.4;
+  opacity: 1;
+  background: var(--tier-inset, #e4e4e4) !important;
+  color: #525252 !important;
+  border-color: #cbd5e1 !important;
   cursor: not-allowed;
   pointer-events: none;
 }
@@ -756,7 +759,7 @@ button:active,
   display: none !important;
 }
 
-/* 2. Modal & Drawer CTA Area Height & Golden Rules */
+/* 2. Modal & Drawer CTA Area Height & Golden Rules (40px Footer / 30px Buttons SSOT) */
 .modal-footer,
 .modal-actions,
 .cta-area,
@@ -768,11 +771,11 @@ button:active,
 .matrix-footer,
 .datagrid-drawer-footer,
 .tac-drawer-footer {
-  height: 60px !important;
-  min-height: 60px !important;
-  max-height: 60px !important;
+  height: 40px !important;
+  min-height: 40px !important;
+  max-height: 40px !important;
   box-sizing: border-box !important;
-  padding: 10px 20px !important;
+  padding: 0 10px !important;
   display: flex !important;
   align-items: center !important;
   justify-content: space-between !important;
@@ -781,7 +784,7 @@ button:active,
   flex-shrink: 0 !important;
 }
 
-/* 3. Button Golden Rules: CTA (Max 40px) & In-Panel (Max 30px) */
+/* 3. Button Golden Rules: CTA (Strictly 30px) & In-Panel (Strictly 30px) */
 .modal-footer .btn,
 .modal-actions .btn,
 .cta-area .btn,
@@ -790,11 +793,11 @@ button:active,
 .component-selector-btn-confirm,
 .profile-modal-footer .btn,
 .change-pin-modal-footer .btn {
-  height: 40px !important;
-  max-height: 40px !important;
+  height: 30px !important;
+  max-height: 30px !important;
   line-height: 30px !important;
-  padding: 0 20px !important;
-  font-size: 14px !important;
+  padding: 0 10px !important;
+  font-size: 12px !important;
   font-weight: var(--fw-strong) !important;
   letter-spacing: 0.04em !important;
   border-radius: 6px !important;
@@ -2451,6 +2454,13 @@ body[data-institution="CEC"][data-theme="light"] {
   --bg-canvas: #141414;
   --bg-surface: #ffffff;
   --bg-inset: #ebecee;
+  --tier-canvas: #d5d5d5;
+  --tier-card: #ffffff;
+  --tier-inset: #e4e4e4;
+  --tier-input: #f5f5f5;
+  --tier-hairline: rgba(20, 20, 20, 0.08);
+  --tier-hairline-strong: rgba(20, 20, 20, 0.22);
+  --hdr-dark: #141414;
   --clr-bg: #141414;
   --clr-surface: #ffffff;
   --clr-surface-1: #ffffff;
@@ -2510,6 +2520,13 @@ body[data-institution="TOP"][data-theme="light"] {
   --bg-canvas: #131c31;
   --bg-surface: #ffffff;
   --bg-inset: #e6e9f0;
+  --tier-canvas: #d3d6de;
+  --tier-card: #ffffff;
+  --tier-inset: #e1e5ee;
+  --tier-input: #f4f6fa;
+  --tier-hairline: rgba(19, 28, 49, 0.08);
+  --tier-hairline-strong: rgba(19, 28, 49, 0.22);
+  --hdr-dark: #131c31;
   --clr-bg: #131c31;
   --clr-surface: #ffffff;
   --clr-surface-1: #ffffff;
@@ -2947,6 +2964,83 @@ body[data-institution="CEC"].theme-light .person-bento-lbl {
   white-space: normal !important;
   word-break: break-word !important;
   overflow-wrap: anywhere !important;
+}
+
+/* ============================================================
+   SATIN HAIRLINE ENTERPRISE FINISH (SSOT — §1.5.4)
+   Anodized matte depth: zero neon glow, zero text-shadow, zero hover shift
+   ============================================================ */
+:root {
+  --satin-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --satin-sheen-hdr: linear-gradient(180deg, rgba(255, 255, 255, 0.075) 0%, rgba(255, 255, 255, 0.015) 45%, rgba(0, 0, 0, 0.14) 100%);
+  --satin-sheen-ftr: linear-gradient(180deg, rgba(255, 255, 255, 0.05) 0%, rgba(0, 0, 0, 0.16) 100%);
+  --satin-sheen-btn-dark: linear-gradient(180deg, rgba(255, 255, 255, 0.10) 0%, rgba(255, 255, 255, 0.03) 100%);
+  --satin-sheen-btn-light: linear-gradient(180deg, #ffffff 0%, #f5f6f8 100%);
+  --satin-sheen-btn-light-hover: linear-gradient(180deg, #ffffff 0%, #eceef2 100%);
+  --satin-shadow-card: 0 1px 2px rgba(0, 0, 0, 0.10), 0 8px 24px -6px rgba(0, 0, 0, 0.20), inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+  --satin-shadow-hdr: inset 0 1px 0 rgba(255, 255, 255, 0.12), inset 0 -1px 0 rgba(0, 0, 0, 0.42);
+  --satin-shadow-ftr: inset 0 1px 0 rgba(255, 255, 255, 0.10);
+  --satin-shadow-btn-dark: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 1px 2px rgba(0, 0, 0, 0.28), 0 4px 10px -4px rgba(0, 0, 0, 0.40);
+  --satin-shadow-btn-light: inset 0 1px 0 rgba(255, 255, 255, 1), 0 1px 2px rgba(15, 23, 42, 0.08), 0 2px 4px -1px rgba(15, 23, 42, 0.06);
+  --satin-shadow-btn-active: inset 0 2px 5px rgba(0, 0, 0, 0.36);
+  --satin-shadow-btn-light-active: inset 0 1px 3px rgba(15, 23, 42, 0.16);
+}
+
+/* Global Satin Dark Headers & Footers (Student / Tutor / Desk / Gate) */
+.component-selector-modal-header,
+.desk-wiz-header,
+.login-header-brand,
+.person-bento-card__header {
+  background-image: var(--satin-sheen-hdr) !important;
+  box-shadow: var(--satin-shadow-hdr) !important;
+}
+
+.desk-wiz-footer,
+.component-selector-modal-footer {
+  background-image: var(--satin-sheen-ftr) !important;
+  box-shadow: var(--satin-shadow-ftr) !important;
+}
+
+/* Global Satin Primary & Secondary Buttons */
+.btn-primary,
+.auth-login-btn,
+.btn-tutor-signin {
+  box-shadow: var(--satin-shadow-btn-dark);
+  transition: background 220ms var(--satin-ease), box-shadow 220ms var(--satin-ease), border-color 220ms var(--satin-ease), color 180ms var(--satin-ease), filter 180ms var(--satin-ease);
+}
+.desk-wiz-btn {
+  background-image: none;
+  box-shadow: var(--satin-shadow-btn-dark);
+  transition: background 220ms var(--satin-ease), box-shadow 220ms var(--satin-ease), border-color 220ms var(--satin-ease), color 180ms var(--satin-ease), filter 180ms var(--satin-ease);
+}
+
+.btn-primary:active:not(:disabled),
+.auth-login-btn:active:not(:disabled),
+.btn-tutor-signin:active:not(:disabled),
+.desk-wiz-btn:active:not(:disabled) {
+  box-shadow: var(--satin-shadow-btn-active);
+}
+
+.desk-wiz-ctrl-btn {
+  background-image: var(--satin-sheen-btn-light);
+  box-shadow: var(--satin-shadow-btn-light);
+  transition: background 220ms var(--satin-ease), box-shadow 220ms var(--satin-ease), border-color 220ms var(--satin-ease);
+}
+
+.desk-wiz-ctrl-btn:hover {
+  background-image: var(--satin-sheen-btn-light-hover);
+}
+
+.desk-wiz-ctrl-btn:active {
+  box-shadow: var(--satin-shadow-btn-light-active);
+}
+
+/* Global Satin Soft Cards (Non-fullscreen bento cards) */
+.person-bento-card {
+  box-shadow: var(--satin-shadow-card);
+}
+.desk-wiz-modal-box {
+  box-shadow: none;
 }
 
 

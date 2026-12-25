@@ -43,7 +43,8 @@ if (!session) {
   if (admin || isAdminParam) {
     session = { student_name: 'Student' };
   } else {
-    window.location.replace('gate.html');
+    const _fallbackInst = String(urlParams.get('inst') || localStorage.getItem('topscore_locked_institution') || '').trim().toUpperCase();
+    window.location.replace(_fallbackInst === 'TOP' ? 'top-gate.html' : 'cec-gate.html');
     throw new Error('Not authenticated');
   }
 }
@@ -660,8 +661,8 @@ setTimeout(purgeExternalBadges, 2000);
                       <span style="font-weight:var(--fw-strong); color:var(--grade-d);">Grammar:</span> ${escapeHtml(valRes.error)}
                     </div>
                   ` : `
-                    <div style="background:rgba(56, 189, 248, 0.06); border:1px solid rgba(56, 189, 248, 0.2); border-radius:6px; padding:4px 6px; font-size:12px; color:#94a3b8; margin-top:2px;">
-                      Pattern: <span style="color:#38bdf8; font-weight:var(--fw-strong);">${targetFormula}</span>
+                    <div style="background:var(--clr-surface-2, #e4e4e4); border:1px solid #cbd5e1; border-radius:10px; padding:10px; font-size:12px; color:#525252; margin-top:2px;">
+                      Pattern: <span style="color:#141414; font-weight:var(--fw-strong);">${targetFormula}</span>
                     </div>
                   `}
                 </div>
@@ -1442,7 +1443,7 @@ setTimeout(purgeExternalBadges, 2000);
 
         const _resInst = String(session?.institution_name || new URLSearchParams(window.location.search).get('inst') || '').trim().toUpperCase();
         const _scopedLobby = (_resInst === 'CEC' || _resInst === 'TOP') ? `lobby.html?inst=${_resInst}` : 'lobby.html';
-        const _scopedGate = _resInst === 'TOP' ? 'top-gate.html' : (_resInst === 'CEC' ? 'cec-gate.html' : 'gate.html');
+        const _scopedGate = _resInst === 'TOP' ? 'top-gate.html' : 'cec-gate.html';
 
         if (profileBtn) {
           profileBtn.title = 'Back to Class';
@@ -2265,7 +2266,7 @@ setTimeout(purgeExternalBadges, 2000);
         const gradeColor = isGradeS ? (TOPSCORE_COLORS.LEGEND_GIMMICK || TOPSCORE_COLORS.STAR) : (aTheme.hex || aTheme.color);
 
         return `
-          <tr style="${isThis ? 'background:rgba(56,189,248,0.07);' : ''}">
+          <tr style="${isThis ? 'background:var(--clr-surface-2, #e4e4e4);' : ''}">
             <td style="padding:8px 10px;font-size:12px;color:var(--clr-text-3);">${escapeHtml(dateStr)}</td>
             <td style="padding:8px 10px;font-weight:var(--fw-strong);color:${pctColor};">${apct}%</td>
             <td style="padding:8px 10px;text-align:center;">

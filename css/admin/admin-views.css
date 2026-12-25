@@ -597,8 +597,8 @@
   width: 48px;
   height: 50px;
   border-radius: 8px;
-  background: linear-gradient(135deg, var(--clr-primary, #38bdf8), var(--grade-star, #a855f7));
-  color: #cccccc;
+  background: var(--admin-header-bg, #141414);
+  color: #ffffff;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1743,9 +1743,10 @@ body.admin-body[data-theme="light"] .btn-wireframe-live-view {
   color: #0f172a !important;
 }
 body.admin-body[data-theme="light"] .btn-wireframe-remidi.btn-dimmed {
+  opacity: 1 !important;
   background: #e4e4e4 !important;
   border: 1px solid #cbd5e1 !important;
-  color: #64748b !important;
+  color: #525252 !important;
 }
 body.admin-body[data-theme="light"] .btn-wireframe-edit-mode,
 body.admin-body[data-theme="light"] .btn-wireframe-beacon {
@@ -1971,8 +1972,8 @@ body.role-tutor .admin-only {
 }
 
 body.role-tutor .admin-user-chip .user-avatar {
-  background: linear-gradient(135deg, var(--primary-tactical, #38bdf8), var(--primary-tactical, #38bdf8)) !important;
-  color: #cccccc !important;
+  background: var(--primary-tactical, #b58900) !important;
+  color: #ffffff !important;
   font-weight: var(--fw-title) !important;
 }
 

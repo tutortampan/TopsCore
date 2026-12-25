@@ -183,8 +183,6 @@
         'top-gate.html': 'TOP-Lobby (Student)',
         'cec-gate.html': 'CEC-Lobby (Student)',
         'lobby.html': 'Student Lobby',
-        'desk.html': 'Tutor Desk',
-        'gate.html': 'Student Gate',
         'test.html': 'Test Arena',
         'result.html': 'Test Result'
       };
@@ -349,8 +347,8 @@
           if (doc.body.getAttribute('data-theme') !== theme) {
             doc.body.setAttribute('data-theme', theme);
           }
-          doc.body.classList.toggle('theme-light', isLight);
-          doc.body.classList.toggle('theme-dark', !isLight);
+          doc.body.classList.add('theme-light');
+          doc.body.classList.remove('theme-dark');
         }
       }
 

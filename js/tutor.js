@@ -21,6 +21,7 @@ import { getSvgIcon } from './svg-icons.js?v=20261124_01';
 import { initPWA } from './pwa.js?v=20261222_v368';
 import { syncToSheets, normalizeAcademicSubjectCode, upsertAcademicAssessmentToSupabase, deleteAcademicAssessmentFromSupabase } from './sheets-sync.js';
 import { getAvatarObjectPosition, hydrateAvatarFaceFocus } from './utils/avatar-engine.js?v=20261215_v1';
+import { stripExamTitlePrefix, formatExamDuration, formatExamPace, formatExamClockHm, renderExamCardMetaRows } from './components/exam-card.js';
 
 // Configuration & Constants
 const DEFAULT_AVATAR_SVG = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 40'><rect width='30' height='40' rx='4' fill='%231e293b'/><circle cx='15' cy='14' r='5.5' fill='%2364748b'/><path d='M5 36c1.5-6 5-9 10-9s8.5 3 10 9' fill='%2364748b'/></svg>";
@@ -814,7 +815,6 @@ document.addEventListener('DOMContentLoaded', async () => {
     initPWA();
     initTenantContext();
     initTheme();
-    document.getElementById('btn-tutor-logout')?.addEventListener('click', window.logoutTutorDesk);
     initOfflineSyncEngine();
     _sb = await getSupabase();
     setupEventListeners();
@@ -842,6 +842,9 @@ function broadcastExamSessionSync(payload = {}) {
     if (_examSessionSyncChannel) {
       _examSessionSyncChannel.postMessage({ ...payload, source: 'desk', ts: Date.now() });
     }
+  } catch (_) {}
+  try {
+    window._deskCrossDeviceSyncHandle?.notify?.(payload);
   } catch (_) {}
 }
 
@@ -963,18 +966,21 @@ function initTutorLoginGate() {
 
   const existing = getTutorSession(_currentTenant);
   const logoutBtn = document.getElementById('btn-tutor-logout');
+  const areaToggleBtn = document.getElementById('btn-tutor-area-toggle');
   const gateExitBtn = document.getElementById('tutor-gate-exit-btn');
   if (existing && existing.tutor_id) {
     _activeTutorId = existing.tutor_id;
     gateEl.classList.add('hidden');
     gateEl.style.display = 'none';
     logoutBtn?.classList.remove('hidden');
+    if (_currentTenant === 'CEC') areaToggleBtn?.classList.remove('hidden');
     gateExitBtn?.classList.add('hidden');
     const matchedTutor = (FACULTY_REGISTRY[_currentTenant] || []).find(t => t.id === existing.tutor_id);
     if (matchedTutor) updateTutorCard(matchedTutor);
     return;
   }
   logoutBtn?.classList.add('hidden');
+  areaToggleBtn?.classList.add('hidden');
   gateExitBtn?.classList.remove('hidden');
 
   const tutors = (FACULTY_REGISTRY[_currentTenant] && FACULTY_REGISTRY[_currentTenant].length > 0)
@@ -1111,6 +1117,7 @@ function initTutorLoginGate() {
     gateEl.classList.add('hidden');
     gateEl.style.display = 'none';
     document.getElementById('btn-tutor-logout')?.classList.remove('hidden');
+    if (_currentTenant === 'CEC') document.getElementById('btn-tutor-area-toggle')?.classList.remove('hidden');
     document.getElementById('tutor-gate-exit-btn')?.classList.add('hidden');
     updateTutorCard(chosen);
     showTutorToast(`Welcome, ${formatTutorTitleName(chosen.full_name, chosen.gender)}!`, 'check-circle', 'success', 2000);
@@ -1243,6 +1250,7 @@ window.logoutTutorDesk = () => {
       clearTutorSession(_currentTenant);
       const gateEl = document.getElementById('tutor-login-gate');
       document.getElementById('btn-tutor-logout')?.classList.add('hidden');
+      document.getElementById('btn-tutor-area-toggle')?.classList.add('hidden');
       document.getElementById('tutor-gate-exit-btn')?.classList.remove('hidden');
       if (gateEl) {
         gateEl.classList.remove('hidden');
@@ -1259,6 +1267,36 @@ window.logoutTutorDesk = () => {
 function setupEventListeners() {
   // Bottom Banner Logout (Left)
   document.getElementById('btn-tutor-logout')?.addEventListener('click', window.logoutTutorDesk);
+
+  // Bottom Banner Area Toggle (Right, CEC only): Classroom <-> English Area
+  const areaToggleBtn = document.getElementById('btn-tutor-area-toggle');
+  const syncAreaToggleBtn = (area) => {
+    if (!areaToggleBtn) return;
+    const isEnglish = area === 'english';
+    areaToggleBtn.dataset.area = isEnglish ? 'english' : 'study';
+    areaToggleBtn.classList.toggle('is-english-area', isEnglish);
+    areaToggleBtn.title = isEnglish ? 'Classroom' : 'English Area';
+    areaToggleBtn.setAttribute('aria-label', isEnglish ? 'Classroom' : 'English Area');
+    areaToggleBtn.querySelector('.icon-to-english')?.classList.toggle('hidden', isEnglish);
+    areaToggleBtn.querySelector('.icon-to-classroom')?.classList.toggle('hidden', !isEnglish);
+  };
+  if (areaToggleBtn) {
+    areaToggleBtn.addEventListener('click', () => {
+      const toEnglish = areaToggleBtn.dataset.area !== 'english';
+      if (toEnglish) {
+        switchArea('english');
+        switchEnglishSubView('fines');
+        syncAreaToggleBtn('english');
+      } else {
+        switchArea('study');
+        switchStudySubView('attendance');
+        syncAreaToggleBtn('study');
+      }
+    });
+    document.getElementById('btn-dock-attend')?.addEventListener('click', () => syncAreaToggleBtn('study'));
+    document.getElementById('btn-dock-scores')?.addEventListener('click', () => syncAreaToggleBtn('study'));
+    document.getElementById('btn-dock-fines')?.addEventListener('click', () => syncAreaToggleBtn('english'));
+  }
 
   // Unified 4-Tab Bottom Navigation Dock (ATTEND | SCORES | FINES | PAY)
   document.getElementById('btn-dock-attend')?.addEventListener('click', () => {
@@ -1716,6 +1754,9 @@ function switchEnglishSubView(view = 'fines') {
   document.body.classList.toggle('blade-discipline-active', true);
 
   bladeDisc?.classList.remove('hidden');
+  if (_currentTenant !== 'TOP' && typeof _selectedLevelNumber === 'number' && _selectedLevelNumber >= 1 && _selectedLevelNumber <= 3) {
+    _finesLevelNumber = _selectedLevelNumber;
+  }
   renderFinesTable();
   preloadViolationsFromCloud(true);
   requestAnimationFrame(() => autoFitStudentNames(bladeDisc));
@@ -3410,6 +3451,7 @@ function render4ColAttendanceTable() {
 
   _students.forEach(s => {
     const status = _attendanceMap.get(s.id) || 'PRESENT';
+    const isPresent = status === 'PRESENT' || status === 'PRESENT_PROXIMITY' || status === 'PRESENT_QR';
     const tr = document.createElement('tr');
     const studentDisplayName = cleanStudentName(s.name);
     const batchLabel = getStudentBatchLabel(s);
@@ -3432,18 +3474,25 @@ function render4ColAttendanceTable() {
           <input type="radio" name="status_${s.id}" class="radio-excused" value="EXCUSED" ${status === 'EXCUSED' ? 'checked' : ''} />
         </label>
       </td>
+      <td class="td-status-cell">
+        <label class="status-radio-label" title="Mark Present">
+          <input type="radio" name="status_${s.id}" class="radio-present" value="PRESENT" ${isPresent ? 'checked' : ''} />
+        </label>
+      </td>
     `;
 
-    // Toggleable radio handlers: clicking an active EXC/SCK/ABS returns student to default PRESENT
+    // Radio handlers: tapping an active ABS/SCK/EXC returns student to PRESENT and checks PRS
+    const presentRadio = tr.querySelector(`input[name="status_${s.id}"].radio-present`);
     tr.querySelectorAll(`input[name="status_${s.id}"]`).forEach(radio => {
       let wasChecked = false;
       radio.addEventListener('pointerdown', () => {
         wasChecked = radio.checked;
       });
       radio.addEventListener('click', (e) => {
-        if (wasChecked) {
+        if (wasChecked && radio.value !== 'PRESENT') {
           e.preventDefault();
           radio.checked = false;
+          if (presentRadio) presentRadio.checked = true;
           persistAttendanceStatus(s.id, 'PRESENT');
         }
       });
@@ -3492,6 +3541,14 @@ function updateArenaPresentCounter() {
   if (ceEl) ceEl.textContent = countE;
   if (csEl) csEl.textContent = countS;
   if (caEl) caEl.textContent = countA;
+  const tfP = document.getElementById('att-total-p');
+  const tfE = document.getElementById('att-total-e');
+  const tfS = document.getElementById('att-total-s');
+  const tfA = document.getElementById('att-total-a');
+  if (tfP) tfP.textContent = countP;
+  if (tfE) tfE.textContent = countE;
+  if (tfS) tfS.textContent = countS;
+  if (tfA) tfA.textContent = countA;
 
   const counter = document.getElementById('arena-present-counter');
   const badge = document.getElementById('badge-present-count');
@@ -3821,8 +3878,11 @@ function getStudentsForLevel(lvlNum) {
   }
   return rawList
     .filter(s => {
+      if (!s) return false;
       const st = (s.program_status || '').toUpperCase();
-      return s.is_active !== false && st !== 'INACTIVE' && st !== 'ALUMNI';
+      if (st === 'INACTIVE' || st === 'ALUMNI') return false;
+      if (typeof s.is_active === 'boolean' && s.is_active !== true) return false;
+      return true;
     })
     .map(s => (s.nickname || !nickLookup.has(s.id)) ? s : { ...s, nickname: nickLookup.get(s.id) });
 }
@@ -4857,14 +4917,6 @@ function renderGradeMatrix() {
       thHtml += `<th class="th-exam-score" style="text-align:center; cursor:${hasRub ? 'pointer' : 'default'};" title="${e.title}" data-exam-key="${e.key}">${e.label}</th>`;
     });
     thHtml += '</tr>';
-    // Tier 3: Sub-Sub Header Row (Min | Max)
-    thHtml += '<tr class="tutor-sub-sub-hdr-row"><th class="th-batch-col th-minmax-dash">—</th><th class="th-student-name super-hdr-divider th-minmax-lbl">MIN | MAX</th>';
-    exams.forEach(e => {
-      const minStr = e.min != null ? String(e.min) : '—';
-      const maxStr = e.target != null ? String(e.target) : '—';
-      thHtml += `<th class="th-exam-minmax" title="Min ${minStr} / Max ${maxStr}"><div class="minmax-split"><span class="minmax-min">${minStr}</span><span class="minmax-max">${maxStr}</span></div></th>`;
-    });
-    thHtml += '</tr>';
     thead.innerHTML = thHtml;
 
     // Click handler for Rubric Guide on column headers
@@ -4874,6 +4926,19 @@ function renderGradeMatrix() {
         th.addEventListener('click', () => openRubricGuideModal(e, null, ''));
       }
     });
+  }
+
+  // Sticky Footer Row: MIN | MAX (Consistent with Attendance & Fines TOTAL footer)
+  const tfoot = document.getElementById('tfoot-grade-matrix');
+  if (tfoot) {
+    let tfHtml = '<tr class="grade-minmax-footer-row"><td colspan="2" class="tf-total-label super-hdr-divider">MIN | MAX</td>';
+    exams.forEach(e => {
+      const minStr = e.min != null ? String(e.min) : '—';
+      const maxStr = e.target != null ? String(e.target) : '—';
+      tfHtml += `<td class="tf-status tf-exam-minmax" title="Min ${minStr} / Max ${maxStr}"><div class="minmax-split"><span class="minmax-min">${minStr}</span><span class="minmax-max">${maxStr}</span></div></td>`;
+    });
+    tfHtml += '</tr>';
+    tfoot.innerHTML = tfHtml;
   }
 
   // 5. Render Table Body (Students in Level 1, 2, 3)
@@ -5010,9 +5075,10 @@ function renderFinesTable() {
   const students = getStudentsForLevel(_finesLevelNumber);
 
   // 3. Compute Totals for Fines (scoped to active Step)
-  let totalFine = 0, totalPaid = 0, totalDebt = 0;
+  let totalFine = 0, totalPaid = 0, totalDebt = 0, totalWords = 0;
   students.forEach(s => {
     const viol = _violationsMap.get(getViolationKey(s.id, _finesLevelNumber)) || { word_count: 0, fine_amount: 0, paid_amount: 0, debt_amount: 0 };
+    totalWords += (viol.word_count || 0);
     totalFine += (viol.fine_amount || 0);
     totalPaid += (viol.paid_amount || 0);
     totalDebt += Math.max(0, (viol.fine_amount || 0) - (viol.paid_amount || 0));
@@ -5027,6 +5093,13 @@ function renderFinesTable() {
   if (paidEl) paidEl.textContent = formatCompactAmount(totalPaid);
   if (debtEl) debtEl.textContent = formatCompactAmount(totalDebt);
   if (debtBadge) debtBadge.textContent = formatCompactAmount(totalDebt);
+
+  const tfWords = document.getElementById('fines-total-words');
+  const tfDebt = document.getElementById('fines-total-debt');
+  const tfPaid = document.getElementById('fines-total-paid');
+  if (tfWords) tfWords.textContent = totalWords;
+  if (tfDebt) tfDebt.textContent = formatCompactAmount(totalDebt);
+  if (tfPaid) tfPaid.textContent = formatCompactAmount(totalPaid);
 
   // 4. Render Table Body
   const tbody = document.getElementById('tbody-fines-matrix');
@@ -5423,7 +5496,7 @@ function openTutorNicknamePicker(studentId) {
           : `<div style="opacity:0.7;">No selectable name parts available.</div>`
         }
       </div>
-      <div class="tutor-modal-footer" style="height:60px;min-height:60px;max-height:60px;flex-shrink:0;padding:10px;border-top:1.5px solid rgba(255,255,255,0.16);display:flex;align-items:center;justify-content:center;box-sizing:border-box;">
+      <div class="tutor-modal-footer" style="height:40px;min-height:40px;max-height:40px;flex-shrink:0;padding: 0 10px;border-top:1.5px solid rgba(255,255,255,0.16);display:flex;align-items:center;justify-content:center;box-sizing:border-box;">
         <button type="button" id="tutor-nick-close" class="btn-modal-cancel" style="flex:0 0 auto;width:auto;margin:0 auto;height:40px;padding:0 20px;font-size:14px;font-weight:var(--fw-strong);border-radius:6px;">CLOSE</button>
       </div>
     </div>
@@ -6057,6 +6130,28 @@ if (typeof document !== 'undefined') {
     let tests = (typeof _tests !== 'undefined' && Array.isArray(_tests) && cls?.id)
       ? _tests.filter(t => t.class_id === cls.id)
       : [];
+    let classAttempts = [];
+    if (cls?.id) {
+      try {
+        if (!window._deskCrossDeviceSyncHandle || window._deskCrossDeviceSyncClassId !== cls.id) {
+          window._deskCrossDeviceSyncHandle?.close?.();
+          window._deskCrossDeviceSyncClassId = cls.id;
+          Promise.all([getSupabase(), import('./waiting-pool-desk.js')]).then(([sb, mod]) => {
+            if (!sb || !mod?.connectExamSessionBroadcast || window._deskCrossDeviceSyncClassId !== cls.id) return;
+            window._deskCrossDeviceSyncHandle = mod.connectExamSessionBroadcast({
+              sb,
+              classId: cls.id,
+              onUpdate: () => {
+                const panel = document.getElementById('exam-session-panel') || document.getElementById('tutor-exam-session-panel');
+                if (panel && !panel.classList.contains('hidden')) {
+                  renderCbtExamCards(cls);
+                }
+              }
+            });
+          }).catch(() => {});
+        }
+      } catch (_) {}
+    }
     if (cls?.id) {
       if (!tests.length) {
         body.innerHTML = '<div style="padding:20px;text-align:center;color:#94a3b8;font-size:12px;">Loading exam sessions...</div>';
@@ -6064,7 +6159,7 @@ if (typeof document !== 'undefined') {
       try {
         const sb = await getSupabase();
         if (sb && cls?.id) {
-          const { data } = await sb.from('tests').select('id, class_id, title, shell_code, status, test_type, test_subtype, category, display_order, working_duration_minutes, answer_type, payload').eq('class_id', cls.id);
+          const { data } = await sb.from('tests').select('id, class_id, title, shell_code, status, test_type, test_subtype, category, display_order, working_duration_minutes, answer_type, payload, minimum_required_score').eq('class_id', cls.id);
           if (Array.isArray(data) && data.length > 0) {
             tests = data;
             if (typeof _tests !== 'undefined' && Array.isArray(_tests)) {
@@ -6072,24 +6167,24 @@ if (typeof document !== 'undefined') {
               _tests = _tests.filter(t => !byId.has(t.id)).concat(data);
             }
           }
+          const testIds = tests.map(t => t.id).filter(Boolean);
+          const stIds = Array.isArray(_students) ? _students.map(s => s.id).filter(Boolean) : [];
+          if (testIds.length > 0 && stIds.length > 0) {
+            const { data: attRows } = await sb
+              .from('attempts')
+              .select('student_id, test_id, status, percentage, effective_score, is_passed')
+              .in('test_id', testIds)
+              .in('student_id', stIds);
+            if (Array.isArray(attRows)) classAttempts = attRows;
+          }
         }
       } catch (_) {}
     }
 
     const totalStudents = Array.isArray(_students) ? _students.length : 0;
-    const fmtHm = (iso) => {
-      if (!iso) return '—';
-      const d = new Date(iso);
-      if (isNaN(d.getTime())) return '—';
-      return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
-    };
-    const fmtDur = (m) => {
-      const total = Math.max(0, Math.round(Number(m) || 0));
-      if (total < 60) return `${total} mins`;
-      const h = Math.floor(total / 60);
-      const rem = total % 60;
-      return rem > 0 ? `${h}h ${rem}m` : `${h}h`;
-    };
+    const fmtHm = formatExamClockHm;
+    const fmtDur = (m) => formatExamDuration(m, { short: true });
+    const fmtPaceSec = formatExamPace;
 
     const isTopCls = _currentTenant === 'TOP' || /^(EVNK|EVN|SHRT|SHR|TPTC|TMT)-/i.test(code);
     const topExams = isTopCls
@@ -6101,6 +6196,17 @@ if (typeof document !== 'undefined') {
         }).sort((a, b) => (Number(a.display_order) || 99) - (Number(b.display_order) || 99) || String(a.shell_code || '').localeCompare(String(b.shell_code || '')))
       : [];
 
+    const usedExamIds = new Set();
+    const examOnlyTests = tests.filter(t => {
+      if (t.deleted_at) return false;
+      const tt = String(t.test_type || '').toUpperCase();
+      const cat = String(t.category || '').toUpperCase();
+      const sh = String(t.shell_code || '').toUpperCase();
+      const titleU = String(t.title || '').toUpperCase();
+      if (tt === 'TASK' || tt === 'QUIZ' || cat === 'TASK' || cat === 'QUIZ' || sh.includes('-TASK') || sh.includes('-QUIZ')) return false;
+      return tt === 'EXAM' || cat === 'EXAM' || sh.includes('-EXAM') || /\bEXAM\b/.test(titleU);
+    });
+
     const cardItems = isTopCls
       ? (topExams.length > 0
           ? topExams.map((t, i) => ({ slot: `EX-${i + 1}`, idx: i, match: t }))
@@ -6108,17 +6214,27 @@ if (typeof document !== 'undefined') {
       : slots.map((slot, idx) => {
           const targetKey = `EX${idx + 1}`;
           const letter = slotLetters[idx];
-          const match = tests.find(t => {
-            const resolved = resolveExamSlotFromTest(t, clsDisc, cls?.level_number || null);
-            if (resolved === targetKey) return true;
+          const isExplicitMatch = (t) => {
             const sh = String(t.shell_code || '').toUpperCase();
             const tt = String(t.title || '').toUpperCase();
-            return sh.includes(slot) || sh.includes(targetKey) || sh.includes(`-${letter}-EXAM`) || tt.includes(`EXAM ${idx + 1}`) || tt.includes(`THEME ${letter}`);
-          });
+            return sh.includes(`-${letter}-EXAM`) || sh.includes(slot) || sh.includes(targetKey) || tt.includes(`THEME ${letter}`) || tt.includes(`EXAM ${idx + 1}`);
+          };
+          let match = examOnlyTests.find(t => !usedExamIds.has(t.id) && isExplicitMatch(t));
+          if (!match) {
+            match = examOnlyTests.find(t => !usedExamIds.has(t.id) && resolveExamSlotFromTest(t, clsDisc, cls?.level_number || null) === targetKey);
+          }
+          if (match?.id) usedExamIds.add(match.id);
           return { slot, idx, match };
         });
 
-    body.innerHTML = `<div class="exam-cards-grid">${cardItems.map(({ slot, idx, match }) => {
+    const studentList = Array.isArray(_students) ? _students : [];
+    const escHtml = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    const colCount = Math.max(1, cardItems.length);
+    const swipeTabsHtml = colCount > 1
+      ? `<div class="desk-exam-swipe-bar" id="desk-exam-swipe-bar">${cardItems.map(({ idx }) => `<button type="button" class="desk-exam-swipe-pill${idx === 0 ? ' is-active' : ''}" data-slide-idx="${idx}">EX ${idx + 1}</button>`).join('')}</div>`
+      : '';
+
+    body.innerHTML = `<div class="exam-cards-grid" style="--desk-exam-cols:${colCount};">${cardItems.map(({ slot, idx, match }) => {
 
       const payload = match?.payload && typeof match.payload === 'object' ? match.payload : {};
       const normSess = payload.test_session || null;
@@ -6150,68 +6266,244 @@ if (typeof document !== 'undefined') {
       ];
       const slotTheme = examSlotThemes[idx % examSlotThemes.length];
       const rawTitle = match?.title || `${cls?.name || 'Class'} ${slot}`;
-      const cleanTheme = rawTitle
-        .replace(/^.*?\bExam\s*(?:\d+|[A-D])\s*[-–:]\s*/i, '')
-        .trim();
-      const headerTitle = cleanTheme && cleanTheme.toLowerCase() !== rawTitle.toLowerCase()
-        ? `EXAM ${idx + 1} · ${cleanTheme}`
-        : `EXAM ${idx + 1}`;
+      const cleanTheme = stripExamTitlePrefix(rawTitle);
+      const cardMainTitle = (cleanTheme && cleanTheme !== rawTitle)
+        ? rawTitle.replace(/\s*[-–:]\s*[^-–:]+$/, '').trim()
+        : rawTitle;
+      const headerTitle = `EXAM ${idx + 1}`;
+      const passThreshold = Number(match?.minimum_required_score || payload.min_score || 60);
+      const getPublishedTasksForExam = (targetTestObj) => {
+        if (!targetTestObj) return [];
+        const rTitle = String(targetTestObj.title || '');
+        const tTheme = String(targetTestObj?.payload?.theme_code || '').toUpperCase() || (() => {
+          const m = String(targetTestObj?.shell_code || rTitle).match(/(?:THEME|EXAM)[-\s]*([A-D1-4])/i);
+          if (!m) return '';
+          const map = { '1': 'A', '2': 'B', '3': 'C', '4': 'D' };
+          return map[m[1]] || m[1].toUpperCase();
+        })();
+        return (tests || []).filter(other => {
+          if (other.id === targetTestObj.id || other.deleted_at) return false;
+          if (String(other.status || 'PUBLISHED').toUpperCase() !== 'PUBLISHED') return false;
+          const tp = String(other.test_type || '').toLowerCase();
+          const cat = String(other.category || '').toUpperCase();
+          const sh = String(other.shell_code || '').toUpperCase();
+          const isTask = tp === 'task' || tp === 'quiz' || cat === 'TASK' || cat === 'QUIZ' || sh.includes('-TASK') || sh.includes('-QUIZ');
+          if (!isTask) return false;
+          if (!tTheme) return true;
+          const ot = String(other.payload?.theme_code || '').toUpperCase() || (String(other.shell_code || other.title || '').match(/(?:^|[- ])([A-D])\d+\b/i)?.[1] || '').toUpperCase();
+          return !ot || ot === tTheme;
+        });
+      };
+      const publishedTaskIds = getPublishedTasksForExam(match).map(t => t.id);
+      let normalEligibleCount = 0;
+      let remedialEligibleCount = 0;
+      const rosterRowModels = studentList.map(st => {
+        const stAtts = match?.id
+          ? classAttempts.filter(a => a.student_id === st.id && a.test_id === match.id)
+          : [];
+        const submitted = stAtts.filter(a => a.status === 'submitted' || a.status === 'auto_submitted');
+        const inProg = stAtts.some(a => a.status === 'in_progress');
+        let doneTasks = 0;
+        if (publishedTaskIds.length > 0) {
+          for (const tid of publishedTaskIds) {
+            const tAtts = classAttempts.filter(a => a.student_id === st.id && a.test_id === tid && (a.status === 'submitted' || a.status === 'auto_submitted'));
+            const tBest = tAtts.reduce((m, a) => Math.max(m, Math.round(Number(a.effective_score ?? a.percentage ?? 0))), 0);
+            if (tAtts.length > 0 && (tBest >= 10 || tAtts.some(a => a.is_passed))) doneTasks++;
+          }
+        }
+        const prereqMet = publishedTaskIds.length === 0 || doneTasks >= publishedTaskIds.length;
+        const bestPts = submitted.reduce((m, a) => Math.max(m, Math.round(Number(a.effective_score ?? a.percentage ?? 0))), 0);
+        const passed = submitted.length > 0 && (bestPts >= passThreshold || submitted.some(a => a.is_passed));
+        if (prereqMet && !passed) normalEligibleCount++;
+        if (prereqMet && submitted.length > 0 && !passed) remedialEligibleCount++;
+
+        let statusText = 'Eligible';
+        let statusColor = 'var(--dw-ink, #0f172a)';
+        let statusRank = 0;
+        if (!prereqMet) {
+          statusText = `Tasks ${doneTasks}/${publishedTaskIds.length}`;
+          statusColor = 'var(--grade-e, #dc2626)';
+          statusRank = 2;
+        } else if (submitted.length > 0) {
+          statusText = passed ? `Passed (${bestPts} PTS)` : `Remedial (${bestPts} PTS)`;
+          statusColor = passed ? 'var(--grade-a)' : 'var(--grade-c)';
+          statusRank = passed ? 3 : 1;
+        } else if (inProg) {
+          statusText = 'In Progress';
+          statusColor = 'var(--grade-a, #22c55e)';
+          statusRank = 0;
+        }
+        return { st, statusText, statusColor, statusRank };
+      }).sort((a, b) => a.statusRank - b.statusRank || String(a.st.name || '').localeCompare(String(b.st.name || '')));
+      const readyPct = totalStudents > 0 ? Math.round((normalEligibleCount / totalStudents) * 100) : 0;
       const statusRight = isNormalLive
         ? `<span style="color:var(--grade-a);">LIVE ${remainingMinutes}m</span>`
         : (isRemedialLive
             ? `<span style="color:var(--grade-c);">REM ${remainingMinutes}m</span>`
-            : `${totalStudents}/${totalStudents} Ready (100%)`);
+            : `${normalEligibleCount}/${totalStudents} Ready (${readyPct}%)`);
       const halfBtnStyle = 'flex:1 1 0 !important; width:auto !important; min-width:0 !important; white-space:nowrap;';
 
+      const isDialogueExam = String(cls?.name || '').toLowerCase().includes('storytelling') || String(match?.answer_type || payload?.answer_type || '').toLowerCase() === 'dialogue';
       const actionButtons = !isLive
         ? `<div class="card-block-row-buttons">
-             <button type="button" class="btn-wireframe-normal btn-desk-open-session" data-test-id="${match?.id || ''}" data-mode="normal" style="${halfBtnStyle}">NORMAL (${totalStudents})</button>
-             <button type="button" class="btn-wireframe-remidi btn-desk-open-session" data-test-id="${match?.id || ''}" data-mode="remedial" style="${halfBtnStyle}">REMEDI (0)</button>
+             <button type="button" class="btn-wireframe-normal btn-desk-open-session" data-test-id="${match?.id || ''}" data-mode="normal" style="${halfBtnStyle}">NORMAL (${normalEligibleCount})</button>
+             <button type="button" class="btn-wireframe-remidi btn-desk-open-session" data-test-id="${match?.id || ''}" data-mode="remedial" style="${halfBtnStyle}">REMEDIAL (${remedialEligibleCount})</button>
            </div>`
         : `<div class="card-block-row-buttons">
-             <button type="button" class="btn-wireframe-edit-time btn-desk-add-time" data-test-id="${match?.id || ''}" style="${halfBtnStyle}">+10M TIME</button>
+             ${isDialogueExam ? `<button type="button" class="btn-wireframe-normal btn-desk-waiting-room" data-test-id="${match?.id || ''}" style="${halfBtnStyle}">WAITING ROOM</button>` : ''}
+             <button type="button" class="btn-wireframe-edit-time btn-desk-add-time" data-test-id="${match?.id || ''}" style="${halfBtnStyle}">+10M</button>
              <button type="button" class="btn-wireframe-close btn-desk-close-session" data-test-id="${match?.id || ''}" style="${halfBtnStyle}">CLOSE</button>
            </div>`;
 
+      const rosterRowsHtml = rosterRowModels.map(({ st, statusText, statusColor }) => `
+          <tr>
+            <td class="desk-roster-name">${escHtml(st.name)}</td>
+            <td class="desk-roster-status" style="color:${statusColor};">${statusText}</td>
+          </tr>`).join('') || `<tr><td colspan="2" style="text-align:center;color:#94a3b8;padding:10px;">No students in batch</td></tr>`;
+
       return `
-        <div class="theme-test-card-frame desk-exam-card ${slotTheme.cls}" style="--exam-slot-accent:${slotTheme.accent};" data-test-id="${match?.id || ''}">
-          <div style="display:flex; flex-direction:column;">
-            <div class="title-area title-area-board">
-              <h3 class="title-text" title="${headerTitle}">${headerTitle}</h3>
-              <div class="title-icon-box"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg></div>
-            </div>
-            <div class="desk-exam-body">
-              <div class="desk-exam-top-row">
-                <span class="desk-exam-subtitle">${rawTitle}</span>
-                <span class="desk-exam-status">${statusRight}</span>
+        <div class="desk-exam-col" data-slide-idx="${idx}">
+          <!-- Unified Exam Card SSOT (Mirrors Admin tests-access.js renderThemeCard; vertical stretch for mobile) -->
+          <div class="theme-test-card-frame desk-exam-card ${slotTheme.cls}" style="--exam-slot-accent:${slotTheme.accent};" data-test-id="${match?.id || ''}">
+            <div style="display:flex; flex-direction:column; flex:0 0 auto;">
+              <div class="title-area title-area-board">
+                <h3 class="title-text" title="${escHtml(rawTitle)}">${headerTitle} - ${escHtml(cardMainTitle.toUpperCase())}</h3>
+                <div class="title-icon-box"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg></div>
               </div>
-              <div class="desk-exam-meta-box">
-                <div class="desk-exam-meta-row">
-                  <span class="desk-exam-meta-lbl">Question Count:</span>
-                  <span class="desk-exam-meta-val">${qCount > 0 ? qCount : '—'}</span>
+              <div class="desk-exam-body">
+                <div class="desk-exam-top-row">
+                  <span class="desk-exam-subtitle">${escHtml(cleanTheme || rawTitle)}</span>
+                  <span class="desk-exam-status">${statusRight}</span>
                 </div>
-                <div class="desk-exam-meta-row">
-                  <span class="desk-exam-meta-lbl">Time / Question:</span>
-                  <span class="desk-exam-meta-val desk-exam-meta-val-pace">${paceSec ? `${paceSec}s/Q` : '—'}</span>
-                </div>
-                <div class="desk-exam-meta-row">
-                  <span class="desk-exam-meta-lbl">Exam Duration:</span>
-                  <span class="desk-exam-meta-val">${fmtDur(durMins)}</span>
-                </div>
-                <div class="desk-exam-meta-row">
-                  <span class="desk-exam-meta-lbl">Schedule:</span>
-                  <span class="desk-exam-meta-val">${isLive && activeSess ? `${fmtHm(activeSess.unlocked_at)} – ${fmtHm(activeSess.auto_close_at)}` : 'Standby'}</span>
-                </div>
-                <div class="desk-exam-meta-row">
-                  <span class="desk-exam-meta-lbl">Remaining Time:</span>
-                  <span class="desk-exam-meta-val" style="${isLive ? `color:${isRemedialLive && !isNormalLive ? 'var(--grade-c)' : 'var(--grade-a)'};` : ''}">${isLive ? fmtDur(remainingMinutes) : '—'}</span>
+                <div class="desk-exam-meta-box">
+                  ${renderExamCardMetaRows([
+                    { label: 'Question Count:', valueHtml: qCount > 0 ? `${qCount} Questions` : '—' },
+                    { label: 'Time / Question:', valueHtml: paceSec ? fmtPaceSec(paceSec) : '—', valueClass: 'desk-exam-meta-val-pace' },
+                    { label: 'Exam Duration:', valueHtml: fmtDur(durMins) },
+                    { label: 'Schedule:', valueHtml: isLive && activeSess?.unlocked_at ? `${fmtHm(activeSess.unlocked_at)} – ${fmtHm(activeSess.auto_close_at)}` : '—' },
+                    { label: 'Remaining Time:', valueHtml: isLive ? fmtDur(remainingMinutes) : '—', valueStyle: isLive ? `color:${isRemedialLive && !isNormalLive ? 'var(--grade-c)' : 'var(--grade-a)'};` : '' }
+                  ], { variant: 'desk' })}
                 </div>
               </div>
             </div>
+            <div class="desk-waiting-room-box hidden" id="desk-waiting-room-${match?.id || idx}" data-test-id="${match?.id || ''}">
+              <div class="desk-waiting-room-hdr">
+                <span class="desk-waiting-count">WAITING ROOM (0)</span>
+                <button type="button" class="btn-wireframe-normal btn-desk-pair-start" data-test-id="${match?.id || ''}" style="height:30px; min-height:30px; padding:0 10px; font-size:12px;">PAIR &amp; START</button>
+              </div>
+              <div class="desk-waiting-photo-grid"></div>
+            </div>
+            <div class="desk-exam-roster-wrap">
+              <table class="desk-exam-roster-table">
+                <thead>
+                  <tr>
+                    <th>STUDENT NAME</th>
+                    <th>STATUS</th>
+                  </tr>
+                </thead>
+                <tbody>${rosterRowsHtml}</tbody>
+              </table>
+            </div>
+            <div class="desk-exam-footer">${actionButtons}</div>
           </div>
-          <div class="desk-exam-footer">${actionButtons}</div>
         </div>`;
-    }).join('')}</div>`;
+    }).join('')}</div>${swipeTabsHtml}`;
+
+    const attachDeskWaitingRoom = async (testId) => {
+      if (!testId) return;
+      const box = document.getElementById(`desk-waiting-room-${testId}`);
+      if (!box) return;
+      const col = box.closest('.desk-exam-col');
+      const rosterWrap = col?.querySelector('.desk-exam-roster-wrap');
+      const willOpen = box.classList.contains('hidden');
+      if (!willOpen) {
+        box.classList.add('hidden');
+        rosterWrap?.classList.remove('hidden');
+        if (window._deskPoolHandle) {
+          await window._deskPoolHandle.close();
+          window._deskPoolHandle = null;
+        }
+        return;
+      }
+      box.classList.remove('hidden');
+      rosterWrap?.classList.add('hidden');
+      const countEl = box.querySelector('.desk-waiting-count');
+      const gridElW = box.querySelector('.desk-waiting-photo-grid');
+      const pairBtn = box.querySelector('.btn-desk-pair-start');
+      if (window._deskPoolHandle) {
+        await window._deskPoolHandle.close();
+        window._deskPoolHandle = null;
+      }
+      const sb = await getSupabase();
+      if (!sb) return;
+      const { connectDeskWaitingPool } = await import('./waiting-pool-desk.js');
+      let poolMembers = [];
+      const renderPool = () => {
+        if (countEl) countEl.textContent = `WAITING ROOM (${poolMembers.length}/${totalStudents})`;
+        if (gridElW) {
+          gridElW.innerHTML = poolMembers.map(m => {
+            const nick = escHtml(String(m.name || 'Student').replace(/^(mr|ms|mrs|miss)\.?\s+/i, '').split(/\s+/)[0]);
+            const init = nick.charAt(0).toUpperCase() || 'S';
+            const av = m.photo_url ? `<img src="${escHtml(m.photo_url)}" alt="${nick}">` : init;
+            return `<div class="desk-waiting-person"><div class="desk-waiting-avatar">${av}</div><div class="desk-waiting-name">${nick}</div></div>`;
+          }).join('') || '<div style="grid-column:1/-1;text-align:center;font-size:12px;color:#94a3b8;padding:10px;">Waiting for students to join...</div>';
+        }
+      };
+      renderPool();
+      window._deskPoolHandle = await connectDeskWaitingPool({
+        sb,
+        testId,
+        onSync: (members) => {
+          poolMembers = members;
+          renderPool();
+        }
+      });
+
+      if (pairBtn) {
+        pairBtn.onclick = async () => {
+          if (poolMembers.length < 2) {
+            showTutorToast('Need at least 2 students in Waiting Room.', 'alert-triangle', 'warning', 2500);
+            return;
+          }
+          const shuffled = [...poolMembers];
+          for (let i = shuffled.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+          }
+          const rooms = [];
+          for (let i = 0; i < shuffled.length; i += 2) {
+            if (i + 3 === shuffled.length) {
+              rooms.push({ roomCode: `DIAL-${Math.floor(1000 + Math.random() * 9000)}`, topicIndex: 0, topicTitle: 'Final Exam', members: [shuffled[i], shuffled[i + 1], shuffled[i + 2]] });
+              break;
+            }
+            rooms.push({ roomCode: `DIAL-${Math.floor(1000 + Math.random() * 9000)}`, topicIndex: 0, topicTitle: 'Final Exam', members: [shuffled[i], shuffled[i + 1]].filter(Boolean) });
+          }
+          await window._deskPoolHandle?.assignRooms(rooms);
+          showTutorToast(`Paired ${poolMembers.length} students into ${rooms.length} rooms!`, 'check-circle', 'success', 2500);
+        };
+      }
+    };
+
+    body.querySelectorAll('.btn-desk-waiting-room').forEach(btn => {
+      btn.addEventListener('click', () => attachDeskWaitingRoom(btn.dataset.testId));
+    });
+
+    const gridEl = body.querySelector('.exam-cards-grid');
+    const swipePills = body.querySelectorAll('.desk-exam-swipe-pill');
+    if (gridEl && swipePills.length > 0) {
+      swipePills.forEach(pill => {
+        pill.addEventListener('click', () => {
+          const i = Number(pill.dataset.slideIdx || 0);
+          const col = gridEl.children[i];
+          if (col) gridEl.scrollTo({ left: col.offsetLeft, behavior: 'smooth' });
+        });
+      });
+      gridEl.addEventListener('scroll', () => {
+        const w = gridEl.clientWidth || 1;
+        const activeI = Math.max(0, Math.min(swipePills.length - 1, Math.round(gridEl.scrollLeft / w)));
+        swipePills.forEach((p, i) => p.classList.toggle('is-active', i === activeI));
+      }, { passive: true });
+    }
 
     const updateSessionPayload = async (testId, mutator, toastMsg) => {
       if (!testId) {
@@ -6234,37 +6526,266 @@ if (typeof document !== 'undefined') {
       }
     };
 
+    const openDeskStudentSelectionWizard = ({ testObj, mode }) => {
+      const testId = testObj?.id;
+      const durDefault = Number(testObj?.working_duration_minutes || testObj?.duration_minutes || testObj?.payload?.duration_minutes || 45);
+      const passThr = Number(testObj?.minimum_required_score || testObj?.payload?.min_score || 60);
+      const isStorytellingCls = String(cls?.name || '').toLowerCase().includes('storytelling') || String(testObj?.answer_type || testObj?.payload?.answer_type || '').toLowerCase() === 'dialogue';
+      const rawTitle = String(testObj?.title || 'EXAM');
+      const cardMatchIdx = cardItems.findIndex(ci => ci.match?.id === testId);
+      const examPrefix = cardMatchIdx >= 0 ? `EXAM ${cardMatchIdx + 1} - ` : '';
+      const headerTitle = `${examPrefix}${rawTitle}`.toUpperCase();
+
+      // Compute published prerequisite tasks for this theme/test (mirrors Room evaluateStudentsEligibility)
+      const tTheme = String(testObj?.payload?.theme_code || '').toUpperCase() || (() => {
+        const m = String(testObj?.shell_code || rawTitle).match(/(?:THEME|EXAM)[-\s]*([A-D1-4])/i);
+        if (!m) return '';
+        const map = { '1': 'A', '2': 'B', '3': 'C', '4': 'D' };
+        return map[m[1]] || m[1].toUpperCase();
+      })();
+      const publishedTasks = (tests || []).filter(other => {
+        if (other.id === testId || other.deleted_at) return false;
+        if (String(other.status || 'PUBLISHED').toUpperCase() !== 'PUBLISHED') return false;
+        const tp = String(other.test_type || '').toLowerCase();
+        const cat = String(other.category || '').toUpperCase();
+        const sh = String(other.shell_code || '').toUpperCase();
+        const isTask = tp === 'task' || tp === 'quiz' || cat === 'TASK' || cat === 'QUIZ' || sh.includes('-TASK') || sh.includes('-QUIZ');
+        if (!isTask) return false;
+        if (!tTheme) return true;
+        const ot = String(other.payload?.theme_code || '').toUpperCase() || (String(other.shell_code || other.title || '').match(/(?:^|[- ])([A-D])\d+\b/i)?.[1] || '').toUpperCase();
+        return !ot || ot === tTheme;
+      });
+      const publishedTaskIds = publishedTasks.map(t => t.id);
+
+      let modal = document.getElementById('desk-exam-student-wizard');
+      if (modal) modal.remove();
+      modal = document.createElement('div');
+      modal.id = 'desk-exam-student-wizard';
+      modal.className = 'tutor-modal-overlay desk-wiz-overlay';
+      modal.setAttribute('role', 'dialog');
+      modal.setAttribute('aria-modal', 'true');
+      modal.setAttribute('aria-labelledby', 'desk-wiz-title');
+      const boltIcon = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>`;
+
+      const rowModels = studentList.map(st => {
+        const stExamAtts = classAttempts.filter(a => a.student_id === st.id && a.test_id === testId && (a.status === 'submitted' || a.status === 'auto_submitted'));
+        const bestPts = stExamAtts.reduce((m, a) => Math.max(m, Math.round(Number(a.effective_score ?? a.percentage ?? 0))), 0);
+        const hasAttempt = stExamAtts.length > 0;
+        const passed = hasAttempt && (bestPts >= passThr || stExamAtts.some(a => a.is_passed));
+
+        let doneTasks = 0;
+        if (publishedTaskIds.length > 0) {
+          for (const tid of publishedTaskIds) {
+            const tAtts = classAttempts.filter(a => a.student_id === st.id && a.test_id === tid && (a.status === 'submitted' || a.status === 'auto_submitted'));
+            const tBest = tAtts.reduce((m, a) => Math.max(m, Math.round(Number(a.effective_score ?? a.percentage ?? 0))), 0);
+            if (tAtts.length > 0 && (tBest >= 10 || tAtts.some(a => a.is_passed))) doneTasks++;
+          }
+        }
+        const prereqMet = publishedTaskIds.length === 0 || doneTasks >= publishedTaskIds.length;
+        const isEligible = mode === 'remedial' ? (prereqMet && hasAttempt && !passed) : (prereqMet && !passed);
+        let stLabel = 'Exam Ready';
+        let stClass = 'is-ready';
+        let stRank = 0;
+        if (!prereqMet) {
+          stLabel = `Tasks ${doneTasks}/${publishedTaskIds.length}`;
+          stClass = 'is-blocked';
+          stRank = 2;
+        } else if (hasAttempt && passed) {
+          stLabel = `Passed (${bestPts}%)`;
+          stClass = 'is-passed';
+          stRank = 3;
+        } else if (hasAttempt && !passed) {
+          stLabel = `Remedial (${bestPts}%)`;
+          stClass = 'is-remedial';
+          stRank = 1;
+        }
+        return { st, isEligible, stLabel, stClass, stRank };
+      });
+
+      let sortAsc = true;
+      let overrideActive = false;
+      const selectedSet = new Set(rowModels.filter(r => r.isEligible).map(r => r.st.id));
+
+      modal.innerHTML = `
+        <div class="desk-wiz-modal-box">
+          <div class="desk-wiz-header">
+            <h2 id="desk-wiz-title" class="desk-wiz-title">${escHtml(headerTitle)}</h2>
+            <span class="desk-wiz-title-icon">${boltIcon}</span>
+          </div>
+          <div class="desk-wiz-body">
+            <div class="desk-wiz-controls-card">
+              <div class="desk-wiz-duration-row">
+                <span class="desk-wiz-mode-tag${mode === 'remedial' ? ' is-remedial' : ''}">${mode === 'remedial' ? 'REMEDIAL' : 'NORMAL'}</span>
+                <label for="desk-wiz-duration" class="desk-wiz-duration-label">DURATION:</label>
+                <input id="desk-wiz-duration" type="number" min="5" max="1440" value="${mode === 'remedial' ? 1440 : durDefault}" class="desk-wiz-duration-input" />
+                <label class="desk-wiz-override-wrap" title="Allow selecting students who have not completed tasks">
+                  <input type="checkbox" id="desk-wiz-override" />
+                  <span>OVERRIDE</span>
+                </label>
+              </div>
+              ${isStorytellingCls ? `
+              <div class="desk-wiz-duration-row">
+                <label for="desk-wiz-exam-mode" class="desk-wiz-duration-label">MODE:</label>
+                <select id="desk-wiz-exam-mode" class="desk-wiz-duration-input" style="flex:1 1 0; width:auto;">
+                  <option value="dialogue">DIALOGUE (Pair / Trio)</option>
+                  <option value="monologue">MONOLOGUE (Solo 11 Topics)</option>
+                </select>
+              </div>` : ''}
+              <div class="desk-wiz-search-row">
+                <input id="desk-wiz-search" type="text" placeholder="Search student..." class="desk-wiz-search-input" />
+                <button type="button" id="desk-wiz-sort" class="desk-wiz-ctrl-btn desk-wiz-ctrl-btn--muted">A → Z</button>
+                <button type="button" id="desk-wiz-all" class="desk-wiz-ctrl-btn">All</button>
+                <button type="button" id="desk-wiz-none" class="desk-wiz-ctrl-btn desk-wiz-ctrl-btn--muted">None</button>
+              </div>
+            </div>
+            <div class="desk-wiz-roster-wrap">
+              <table class="desk-wiz-roster-table">
+                <thead>
+                  <tr>
+                    <th class="desk-wiz-col-sel">SEL</th>
+                    <th class="desk-wiz-col-name">NAME</th>
+                    <th class="desk-wiz-col-status">STATUS</th>
+                  </tr>
+                </thead>
+                <tbody id="desk-wiz-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="desk-wiz-footer">
+            <button type="button" id="desk-wiz-close" class="desk-wiz-btn desk-wiz-btn--close">CLOSE</button>
+            <span id="desk-wiz-count" class="desk-wiz-footer-count">0 selected</span>
+            <button type="button" id="desk-wiz-unlock" class="desk-wiz-btn desk-wiz-btn--primary">START (0)</button>
+          </div>
+        </div>
+      `;
+      document.body.appendChild(modal);
+
+      const tbodyEl = modal.querySelector('#desk-wiz-tbody');
+      const searchInput = modal.querySelector('#desk-wiz-search');
+      const sortBtn = modal.querySelector('#desk-wiz-sort');
+      const overrideCb = modal.querySelector('#desk-wiz-override');
+
+      const syncFooter = () => {
+        const cnt = selectedSet.size;
+        const cntEl = modal.querySelector('#desk-wiz-count');
+        const unlockBtn = modal.querySelector('#desk-wiz-unlock');
+        if (cntEl) cntEl.textContent = `${cnt} selected`;
+        if (unlockBtn) {
+          unlockBtn.disabled = cnt === 0;
+          unlockBtn.textContent = cnt > 0 ? `START (${cnt})` : 'START';
+        }
+      };
+
+      const renderWizRows = () => {
+        const q = String(searchInput?.value || '').trim().toLowerCase();
+        const sorted = [...rowModels]
+          .filter(r => !q || String(r.st.name || '').toLowerCase().includes(q))
+          .sort((a, b) => {
+            if (a.stRank !== b.stRank) return a.stRank - b.stRank;
+            return sortAsc
+              ? String(a.st.name || '').localeCompare(String(b.st.name || ''))
+              : String(b.st.name || '').localeCompare(String(a.st.name || ''));
+          });
+        tbodyEl.innerHTML = sorted.map(r => {
+          const selectable = overrideActive || r.isEligible;
+          const isChecked = selectable && selectedSet.has(r.st.id);
+          if (!selectable) selectedSet.delete(r.st.id);
+          return `
+            <tr class="desk-wiz-row${isChecked ? ' is-selected' : ''}${!selectable ? ' is-disabled' : ''}" data-sid="${escHtml(r.st.id)}">
+              <td class="desk-wiz-cell-sel"><input type="checkbox" class="desk-wiz-cb" value="${escHtml(r.st.id)}" ${isChecked ? 'checked' : ''} ${!selectable ? 'disabled' : ''} aria-label="Select ${escHtml(r.st.name || 'student')}" /></td>
+              <td class="desk-wiz-cell-name">${escHtml(r.st.name || '')}</td>
+              <td class="desk-wiz-cell-status ${r.stClass}">${r.stLabel}</td>
+            </tr>`;
+        }).join('');
+        syncFooter();
+        if (typeof autoFitStudentNames === 'function') {
+          requestAnimationFrame(() => autoFitStudentNames(modal));
+        }
+        tbodyEl.querySelectorAll('.desk-wiz-row').forEach(row => {
+          row.addEventListener('click', (e) => {
+            if (row.classList.contains('is-disabled')) return;
+            const cb = row.querySelector('.desk-wiz-cb');
+            if (!cb || cb.disabled) return;
+            if (e.target !== cb) cb.checked = !cb.checked;
+            if (cb.checked) selectedSet.add(cb.value);
+            else selectedSet.delete(cb.value);
+            row.classList.toggle('is-selected', cb.checked);
+            syncFooter();
+          });
+        });
+      };
+
+      renderWizRows();
+      overrideCb?.addEventListener('change', () => {
+        overrideActive = Boolean(overrideCb.checked);
+        renderWizRows();
+      });
+      sortBtn?.addEventListener('click', () => {
+        sortAsc = !sortAsc;
+        sortBtn.textContent = sortAsc ? 'A → Z' : 'Z → A';
+        renderWizRows();
+      });
+      modal.querySelector('#desk-wiz-all')?.addEventListener('click', () => {
+        tbodyEl.querySelectorAll('.desk-wiz-cb:not(:disabled)').forEach(cb => {
+          cb.checked = true;
+          selectedSet.add(cb.value);
+          cb.closest('.desk-wiz-row')?.classList.add('is-selected');
+        });
+        syncFooter();
+      });
+      modal.querySelector('#desk-wiz-none')?.addEventListener('click', () => {
+        tbodyEl.querySelectorAll('.desk-wiz-cb').forEach(cb => {
+          cb.checked = false;
+          selectedSet.delete(cb.value);
+          cb.closest('.desk-wiz-row')?.classList.remove('is-selected');
+        });
+        syncFooter();
+      });
+      searchInput?.addEventListener('input', renderWizRows);
+      modal.querySelector('#desk-wiz-close')?.addEventListener('click', () => modal.remove());
+      modal.querySelector('#desk-wiz-unlock')?.addEventListener('click', async () => {
+        const selectedIds = Array.from(selectedSet);
+        if (!selectedIds.length) return;
+        const dur = Math.max(5, Number(modal.querySelector('#desk-wiz-duration')?.value || durDefault));
+        const selectedExamMode = modal.querySelector('#desk-wiz-exam-mode')?.value || (isStorytellingCls ? 'dialogue' : null);
+        const batchId = (typeof _selectedBatchId !== 'undefined' && _selectedBatchId)
+          ? _selectedBatchId
+          : (Array.isArray(_students) && _students[0]?.batch_id) || null;
+        try {
+          await openTestSession({
+            testId,
+            batchId,
+            allocatedMinutes: dur,
+            allowedStudentIds: selectedIds,
+            isRemedial: mode === 'remedial',
+            answeringMode: selectedExamMode,
+            tutorOverride: overrideActive,
+            overrideStudentIds: overrideActive ? selectedIds : [],
+            sessionStatus: mode === 'remedial' ? 'REMEDIAL' : 'UNLOCKED',
+            strictRemedial: mode === 'remedial',
+            remedialStudentIds: mode === 'remedial' ? selectedIds : []
+          });
+          modal.remove();
+          broadcastExamSessionSync({ type: 'CBT_SESSION_UPDATED', classId: cls?.id, testId });
+          showTutorToast(`${mode === 'remedial' ? 'Remedial' : (selectedExamMode === 'monologue' ? 'Monologue (Solo)' : 'Normal')} session opened for ${selectedIds.length} student(s).`, 'check-circle', 'success', 2000);
+          await renderCbtExamCards(cls);
+          if (isStorytellingCls && selectedExamMode !== 'monologue') attachDeskWaitingRoom(testId);
+        } catch (err) {
+          showTutorToast('Failed: ' + (err?.message || err), 'alert-triangle', 'error', 3000);
+        }
+      });
+    };
+
     body.querySelectorAll('.btn-desk-open-session').forEach(btn => {
-      btn.addEventListener('click', async () => {
+      btn.addEventListener('click', () => {
         const testId = btn.dataset.testId;
         if (!testId) {
           showTutorToast('Exam test not yet created in Admin.', 'alert-triangle', 'warning', 2500);
           return;
         }
         const mode = btn.dataset.mode === 'remedial' ? 'remedial' : 'normal';
-        const tObj = tests.find(t => t.id === testId) || {};
-        const dur = Number(tObj.working_duration_minutes || tObj.duration_minutes || tObj.payload?.duration_minutes || 30);
-        const batchId = (typeof _selectedBatchId !== 'undefined' && _selectedBatchId)
-          ? _selectedBatchId
-          : (Array.isArray(_students) && _students[0]?.batch_id) || null;
-        const allowedIds = Array.isArray(_students) ? _students.map(s => s.id) : [];
-        try {
-          await openTestSession({
-            testId,
-            batchId,
-            allocatedMinutes: mode === 'remedial' ? 1440 : dur,
-            allowedStudentIds: allowedIds,
-            isRemedial: mode === 'remedial',
-            sessionStatus: mode === 'remedial' ? 'REMEDIAL' : 'UNLOCKED',
-            strictRemedial: mode === 'remedial',
-            remedialStudentIds: mode === 'remedial' ? allowedIds : []
-          });
-          broadcastExamSessionSync({ type: 'CBT_SESSION_UPDATED', classId: cls?.id, testId });
-          showTutorToast(`${mode === 'remedial' ? 'Remedial' : 'Normal'} session opened.`, 'check-circle', 'success', 2000);
-          renderCbtExamCards(cls);
-        } catch (err) {
-          showTutorToast('Failed: ' + (err?.message || err), 'alert-triangle', 'error', 3000);
-        }
+        const tObj = tests.find(t => t.id === testId) || { id: testId };
+        openDeskStudentSelectionWizard({ testObj: tObj, mode });
       });
     });
 
@@ -6302,6 +6823,15 @@ if (typeof document !== 'undefined') {
         if (!testId) return;
         try {
           await closeTestSession(testId);
+          if (window._deskPoolHandle) {
+            await window._deskPoolHandle.close();
+            window._deskPoolHandle = null;
+          }
+          const tObj = tests.find(t => t.id === testId);
+          if (tObj && tObj.payload) {
+            if (tObj.payload.test_session) tObj.payload.test_session.status = 'LOCKED';
+            if (tObj.payload.remedial_session) tObj.payload.remedial_session.status = 'LOCKED';
+          }
           broadcastExamSessionSync({ type: 'CBT_SESSION_UPDATED', classId: cls?.id, testId });
           showTutorToast('Exam session closed.', 'check-circle', 'success', 2000);
           renderCbtExamCards(cls);
@@ -6995,6 +7525,7 @@ if (typeof document !== 'undefined') {
 // CLASSROOM DOCK SWITCHER (LAUNCHER: CLASSROOM | ENGLISH AREA -> IN-CLASS: ATTEND | GRADES | EXAMS)
 // ============================================================================
 (function initClassroomDockSwitcher() {
+  const dockNav = document.getElementById('tutor-master-dock');
   const dockAttend = document.getElementById('btn-dock-attend');
   const dockScores = document.getElementById('btn-dock-scores');
   const dockFines = document.getElementById('btn-dock-fines');
@@ -7076,6 +7607,7 @@ if (typeof document !== 'undefined') {
 
   function setDockMode(inClassroom) {
     if (inClassroom) {
+      dockNav?.classList.remove('hidden');
       if (dockAttend) dockAttend.querySelector('.dock-btn-label').textContent = 'ATTEND';
       dockScores?.classList.remove('hidden');
       dockFines?.classList.add('hidden');
@@ -7100,6 +7632,7 @@ if (typeof document !== 'undefined') {
       }
       syncClassroomHeader(true);
     } else {
+      dockNav?.classList.add('hidden');
       if (dockAttend) dockAttend.querySelector('.dock-btn-label').textContent = 'CLASSROOM';
       dockScores?.classList.add('hidden');
       if (_currentTenant === 'TOP') {

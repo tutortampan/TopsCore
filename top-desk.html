@@ -157,20 +157,6 @@
             <span class="info-val info-live-date" id="info-live-date">--/--/----</span>
           </div>
         </div>
-        <div class="time-bento-grid" id="attendance-summary-capsule">
-          <div class="time-bento-card bento-time" title="Absent Count">
-            <span class="info-lbl">ABSENT</span>
-            <span class="info-val" id="capsule-count-a">0</span>
-          </div>
-          <div class="time-bento-card bento-day" title="Sick Count">
-            <span class="info-lbl">SICK</span>
-            <span class="info-val" id="capsule-count-s">0</span>
-          </div>
-          <div class="time-bento-card bento-date" title="Excused Count">
-            <span class="info-lbl">EXCUSED</span>
-            <span class="info-val" id="capsule-count-e">0</span>
-          </div>
-        </div>
         <!-- Hidden Compatibility Hooks for Logic Engines -->
         <span class="hidden" id="tutor-header-title" style="display:none !important;">TOP</span>
         <span class="hidden" id="tutor-header-class-name" style="display:none !important;">Tamata Vocabulary</span>
@@ -297,16 +283,17 @@
             <div class="attendance-table-wrap">
               <table class="attendance-4col-table" id="table-attendance-matrix">
                 <colgroup>
-                  <col style="width: 14%;" />
-                  <col style="width: 44%;" />
-                  <col style="width: 14%;" />
-                  <col style="width: 14%;" />
-                  <col style="width: 14%;" />
+                  <col style="width: 11%;" />
+                  <col style="width: 39%;" />
+                  <col style="width: 12.5%;" />
+                  <col style="width: 12.5%;" />
+                  <col style="width: 12.5%;" />
+                  <col style="width: 12.5%;" />
                 </colgroup>
                 <thead>
                   <tr class="tutor-super-hdr-row">
                     <th colspan="2" class="super-hdr super-hdr-divider">STUDENTS DATA</th>
-                    <th colspan="3" class="super-hdr">ATTENDANCE</th>
+                    <th colspan="4" class="super-hdr">ATTENDANCE</th>
                   </tr>
                   <tr class="tutor-sub-hdr-row">
                     <th class="th-batch-col" title="Batch">BTC</th>
@@ -314,11 +301,21 @@
                     <th class="th-status th-absent" title="Absent">ABS</th>
                     <th class="th-status th-sick" title="Sick">SCK</th>
                     <th class="th-status th-excused" title="Excused">EXC</th>
+                    <th class="th-status th-present" title="Present">PRS</th>
                   </tr>
                 </thead>
                 <tbody id="tbody-attendance-matrix">
                   <!-- Dynamically rendered student rows with radio checks -->
                 </tbody>
+                <tfoot class="attendance-tfoot-sticky">
+                  <tr>
+                    <td colspan="2" class="tf-total-label super-hdr-divider">TOTAL</td>
+                    <td class="tf-status tf-absent" id="att-total-a" title="Total Absent">0</td>
+                    <td class="tf-status tf-sick" id="att-total-s" title="Total Sick">0</td>
+                    <td class="tf-status tf-excused" id="att-total-e" title="Total Excused">0</td>
+                    <td class="tf-status tf-present" id="att-total-p" title="Total Present">0</td>
+                  </tr>
+                </tfoot>
               </table>
             </div>
           </div>
@@ -353,6 +350,9 @@
               <tbody id="tbody-grade-matrix">
                 <!-- Dynamically rendered student rows with score input cells -->
               </tbody>
+              <tfoot class="attendance-tfoot-sticky" id="tfoot-grade-matrix">
+                <!-- Dynamically rendered MIN | MAX footer row -->
+              </tfoot>
             </table>
           </div>
         </div>
@@ -388,11 +388,11 @@
           <div class="attendance-table-wrap fines-table-wrap">
             <table class="attendance-4col-table fines-datagrid-table" id="table-fines-matrix">
               <colgroup>
-                <col style="width: 10%;" />
-                <col style="width: 30%;" />
-                <col style="width: 26%;" />
-                <col style="width: 17%;" />
-                <col style="width: 17%;" />
+                <col style="width: 11%;" />
+                <col style="width: 39%;" />
+                <col style="width: 22%;" />
+                <col style="width: 14%;" />
+                <col style="width: 14%;" />
               </colgroup>
               <thead>
                 <tr class="tutor-super-hdr-row">
@@ -410,6 +410,14 @@
               <tbody id="tbody-fines-matrix">
                 <!-- Dynamically rendered unified student fines & payment rows -->
               </tbody>
+              <tfoot class="attendance-tfoot-sticky">
+                <tr>
+                  <td colspan="2" class="tf-total-label super-hdr-divider">TOTAL</td>
+                  <td class="tf-status tf-sick" id="fines-total-words" title="Total Words">0</td>
+                  <td class="tf-status tf-absent" id="fines-total-debt" title="Total Debt">0</td>
+                  <td class="tf-status tf-excused" id="fines-total-paid" title="Total Paid">0</td>
+                </tr>
+              </tfoot>
             </table>
           </div>
         </div>
@@ -537,7 +545,7 @@
     </div>
 
     <!-- Bottom Unified 3-Tab Navigation Dock (ATTEND | SCORES | FINES) -->
-    <nav class="tutor-master-dock" id="tutor-master-dock" role="navigation" aria-label="Main Navigation">
+    <nav class="tutor-master-dock hidden" id="tutor-master-dock" role="navigation" aria-label="Main Navigation">
       <button type="button" class="dock-switch-btn active" id="btn-dock-attend" data-tab="attend" title="Classroom">
         <span class="dock-btn-icon"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="tc-icon"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><polyline points="16 11 18 13 22 9"></polyline></svg></span>
         <span class="dock-btn-label">CLASSROOM</span>
@@ -567,11 +575,11 @@
 
     <!-- 50px Bottom Locked Banner -->
     <div id="bottom-app-banner" class="topscore-locked-banner" style="background:#000000;">
-      <button type="button" class="tutor-banner-logout-btn hidden" id="btn-tutor-logout" title="Logout / Exit" aria-label="Logout / Exit" onclick="window.logoutTutorDesk && window.logoutTutorDesk()">
+      <button type="button" class="tutor-banner-logout-btn hidden" id="btn-tutor-logout" title="Logout / Exit" aria-label="Logout / Exit">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
-          <polyline points="16 17 21 12 16 7"></polyline>
-          <line x1="21" y1="12" x2="9" y2="12"></line>
+          <path d="M15 21h4a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2h-4"></path>
+          <polyline points="8 17 3 12 8 7"></polyline>
+          <line x1="3" y1="12" x2="15" y2="12"></line>
         </svg>
       </button>
       <button type="button" class="banner-brand-wrap" id="pwa-inline-refresh-btn" title="Refresh / Sync" aria-label="Refresh / Sync" onclick="window.location.reload();" style="pointer-events:auto;background:transparent;border:none;height:30px;min-height:30px;padding:0 10px;margin:0;cursor:pointer;color:inherit;font:inherit;letter-spacing:inherit;">

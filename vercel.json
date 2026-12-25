@@ -20,6 +20,11 @@
   ],
   "redirects": [
     {
+      "source": "/gate.html",
+      "destination": "/cec-gate.html",
+      "permanent": true
+    },
+    {
       "source": "/tutor.html",
       "destination": "/desk.html",
       "permanent": true

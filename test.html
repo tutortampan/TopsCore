@@ -15,14 +15,14 @@
         if (raw && !sessionStorage.getItem('topscore_session')) { sessionStorage.setItem('topscore_session', raw); }
         var sess = raw ? JSON.parse(raw) : null;
         if (!sess || !sess.student_id) {
-          window.location.replace(instParam === 'TOP' ? 'top-gate.html' : (instParam === 'CEC' ? 'cec-gate.html' : 'gate.html'));
+          window.location.replace(instParam === 'TOP' ? 'top-gate.html' : 'cec-gate.html');
           return;
         }
         var inst = String((isScoped ? instParam : sess.institution_name) || 'CEC').trim().toUpperCase() === 'TOP' ? 'TOP' : 'CEC';
         document.documentElement.setAttribute('data-institution', inst);
         document.documentElement.setAttribute('data-theme', 'light');
       } catch (_) {
-        window.location.replace('gate.html');
+        window.location.replace('cec-gate.html');
       }
     })();
   </script>

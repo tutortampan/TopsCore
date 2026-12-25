@@ -55,7 +55,7 @@
         var sess = raw ? JSON.parse(raw) : null;
         var sessInst = sess ? String(sess.institution_name || '').trim().toUpperCase() : '';
         if (!sess || !sess.student_id || (isScoped && sessInst && sessInst !== instParam)) {
-          var fallbackGate = instParam === 'TOP' ? 'top-gate.html' : (instParam === 'CEC' ? 'cec-gate.html' : 'gate.html');
+          var fallbackGate = instParam === 'TOP' ? 'top-gate.html' : 'cec-gate.html';
           console.warn('[DASHBOARD PRE-PAINT] Missing or mismatched session, redirecting to ' + fallbackGate);
           window.location.replace(fallbackGate);
           return;
@@ -76,7 +76,7 @@
         }
       } catch (err) {
         console.error('[DASHBOARD PRE-PAINT] Exception in pre-paint script:', err);
-        window.location.replace('gate.html');
+        window.location.replace('cec-gate.html');
       }
     })();
   </script>
@@ -111,7 +111,7 @@
 
 
 </head>
-<body class="dashboard-page notranslate" translate="no" data-theme="navy">
+<body class="dashboard-page notranslate" translate="no" data-theme="light">
 
 
 
@@ -186,27 +186,32 @@
       </div>
     </section>
 
-    <!-- 2. TOP DOCK BAR (Directly under Student Card: CLASSROOM | EVALUATION | CLASSMATES) -->
-    <nav class="standings-card-header dock-tab-header dock-main-bar" role="tablist" aria-label="Lobby Sections">
-      <button type="button" class="dock-tab-btn active" id="btn-main-dock-classes" role="tab" aria-selected="true" aria-controls="dock-pane-classes" title="Classroom">
-        <span class="tab-label-text">CLASSROOM</span>
-      </button>
-      <button type="button" class="dock-tab-btn" id="btn-dock-final-exam" role="tab" aria-selected="false" aria-controls="dock-pane-final-exam" title="Evaluation">
-        <span class="tab-label-text">EVALUATION</span>
-      </button>
-      <button type="button" class="dock-tab-btn" id="btn-main-dock-classmates" role="tab" aria-selected="false" aria-controls="dock-pane-classmates" title="Classmates">
-        <span class="tab-label-text">CLASSMATES</span>
-      </button>
-    </nav>
-
-    <!-- 3. MAIN WORKSPACE PANEL -->
+    <!-- 2. MAIN WORKSPACE PANEL (Home: Tutor-Desk 1:1 Schedule Table -> Tap Class -> Classroom) -->
     <section id="bottom-dock-section" class="dashboard-standings-card" aria-label="Lobby Workspace">
 
-      <!-- BLOCK 1: CLASS VIEW (Table on Top, RANK | TESTS | ATTEND on Bottom) -->
+      <!-- BLOCK 1: CLASSROOMS (Schedule Home -> Detail View with Infinite Swipe RANK <-> TESTS <-> ATTEND) -->
       <div id="dock-pane-classes" class="main-dock-pane active" role="tabpanel">
-        <div id="classes-lobby-detail-view" class="classes-lobby-detail-view">
-          <!-- Sub-Pane A: Batch Leaderboard Table -->
-          <div id="dock-pane-standings" class="dock-tab-pane active" role="tabpanel">
+        <!-- 1A. CLASSROOMS SCHEDULE HOMEPAGE (Exact 1:1 match with Tutor Desk: CLASS | ROOM | TUTOR | TIME) -->
+        <div id="classes-schedule-home" class="classes-schedule-home">
+          <div class="lobby-schedule-header">
+            <span class="ls-col ls-class">CLASS</span>
+            <span class="ls-col ls-room">ROOM</span>
+            <span class="ls-col ls-tutor">TUTOR</span>
+            <span class="ls-col ls-time">TIME</span>
+          </div>
+          <div id="lobby-schedule-list" class="lobby-schedule-list">
+            <div class="topscore-loading-center">
+              <div class="spinner"></div>
+              <p>Loading Classrooms...</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 1B. CLASSROOM DETAIL VIEW (Opened when tapping a class row — Table docks flush to ceiling!) -->
+        <div id="classes-lobby-detail-view" class="classes-lobby-detail-view hidden">
+          <div id="classroom-swipe-viewport" class="classroom-swipe-viewport">
+            <!-- Sub-Pane A: Batch Leaderboard Table -->
+            <div id="dock-pane-standings" class="dock-tab-pane active" role="tabpanel">
             <div class="standings-table-header">
               <span class="th-col th-rank">NO</span>
               <span class="th-col th-name">STUDENT NAME</span>
@@ -276,10 +281,11 @@
               </div>
             </div>
           </div>
+          </div> <!-- /#classroom-swipe-viewport -->
         </div>
 
-        <!-- Bottom 40px Class Sub-Tab Bar (RANK | TESTS | ATTEND) -->
-        <div class="standings-card-header dock-tab-header dock-tab-header--bottom class-subtab-bar class-subtab-bar--bottom" role="tablist" aria-label="Class Views">
+        <!-- Bottom 40px Class Sub-Tab Bar (RANK | TESTS | ATTEND — hidden on Schedule Home) -->
+        <div id="classroom-subtab-bar" class="standings-card-header dock-tab-header dock-tab-header--bottom class-subtab-bar class-subtab-bar--bottom hidden" role="tablist" aria-label="Class Views">
           <button type="button" class="dock-tab-btn active" id="btn-dock-standings" role="tab" aria-selected="true" aria-controls="dock-pane-standings" title="Rank Standings">
             <span class="tab-label-text">RANK</span>
             <span id="dock-my-rank-number" class="rank-number-chip">#--</span>
@@ -379,33 +385,53 @@
       </div>
     </section>
 
-    <!-- 3. UNIFIED CLASS + PREDICATE + GRADE CAPSULE -->
-    <section id="dashboard-classes-section" class="dashboard-classes-deck card is-class-grade-capsule" aria-label="Active Class">
-      <div id="dashboard-classes-bar" class="dashboard-classes-bar" role="button" tabindex="0" title="Click to open Class Lobby">
-        <div class="classes-bar-left">
-          <span id="classes-bar-current-name" class="classes-bar-name">SELECT CLASS</span>
-          <span class="classes-bar-caret">&#9662;</span>
+    <!-- 3. UNIFIED 60px 50/50 SINGLE GRADE-COLOR SPLIT BAR (Merges Class/Grade/Predicate + Next Test Action) -->
+    <div id="unified-class-action-bar" class="unified-split-bar" aria-label="Active Class and Next Test">
+      <section id="dashboard-classes-section" class="dashboard-classes-deck card is-class-grade-capsule" aria-label="Active Class">
+        <div id="dashboard-classes-bar" class="dashboard-classes-bar" role="button" tabindex="0" title="Click to switch Class">
+          <div class="classes-bar-left">
+            <span id="classes-bar-current-name" class="classes-bar-name">SELECT CLASS</span>
+            <span class="classes-bar-caret">&#9662;</span>
+          </div>
+          <div class="class-capsule-grade-box" title="Overall Class Grade">
+            <span id="stat-overall-grade-value" class="perf-pillar-val">-</span>
+          </div>
+          <div class="class-capsule-predicate-wrap">
+            <span class="achievement-status-text perf-pillar-val" id="dashboard-achievement-text">START</span>
+          </div>
         </div>
-        <div class="class-capsule-predicate-wrap">
-          <span class="achievement-status-text perf-pillar-val" id="dashboard-achievement-text">START</span>
+        <div id="dashboard-classes-boxes" data-count="1" class="hidden" style="display:none !important;"></div>
+        <div id="dashboard-grade-legend" class="hidden" style="display:none !important;">
+          <span id="classes-bar-progress-val" class="classes-bar-pct">0%</span>
+          <span id="bottom-stat-avg-score" class="perf-pillar-val">-</span>
         </div>
-      </div>
-      <div class="class-capsule-grade-box" title="Overall Class Grade">
-        <span id="stat-overall-grade-value" class="perf-pillar-val">-</span>
-      </div>
-      <div id="dashboard-classes-boxes" data-count="1" class="hidden" style="display:none !important;"></div>
-      <div id="dashboard-grade-legend" class="hidden" style="display:none !important;">
-        <span id="classes-bar-progress-val" class="classes-bar-pct">0%</span>
-        <span id="bottom-stat-avg-score" class="perf-pillar-val">-</span>
-      </div>
-    </section>
+      </section>
 
-    <!-- 5. NEXT TEST BAR (50px: Single Unified Capsule, Pinned Above Bottom Banner) -->
-    <section id="up-next-section" class="dashboard-next-test-deck" aria-label="Next Test">
-      <div id="up-next-container" class="next-test-card">
-        <!-- Populated dynamically by renderNextAssignmentHero -->
-      </div>
-    </section>
+      <section id="up-next-section" class="dashboard-next-test-deck" aria-label="Next Test">
+        <button type="button" id="btn-back-to-classrooms" class="btn-cta-back-door" aria-label="Back to Classrooms" title="Back to Classrooms">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 5 12 10 7"/><line x1="5" y1="12" x2="17" y2="12"/></svg>
+        </button>
+        <div id="up-next-container" class="next-test-card">
+          <!-- Populated dynamically by renderNextAssignmentHero -->
+        </div>
+      </section>
+    </div>
+
+    <!-- 4. BOTTOM 40px 3-TAB DOCK BAR (CLASSROOMS | EVALUATION | CLASSMATES — all visible, zero horizontal scroll) -->
+    <nav class="standings-card-header dock-tab-header dock-main-bar dock-main-bar--bottom" role="tablist" aria-label="Lobby Sections">
+      <button type="button" class="dock-tab-btn active" id="btn-main-dock-classes" role="tab" aria-selected="true" aria-controls="dock-pane-classes" title="Classrooms">
+        <svg class="dock-tab-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="9" y1="20" x2="9" y2="10"/></svg>
+        <span class="tab-label-text">CLASSROOMS</span>
+      </button>
+      <button type="button" class="dock-tab-btn" id="btn-dock-final-exam" role="tab" aria-selected="false" aria-controls="dock-pane-final-exam" title="Evaluation">
+        <svg class="dock-tab-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+        <span class="tab-label-text">EVALUATION</span>
+      </button>
+      <button type="button" class="dock-tab-btn" id="btn-main-dock-classmates" role="tab" aria-selected="false" aria-controls="dock-pane-classmates" title="Classmates">
+        <svg class="dock-tab-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        <span class="tab-label-text">CLASSMATES</span>
+      </button>
+    </nav>
 
     <!-- Hidden compatibility elements for existing JS routines -->
     <div class="hidden" aria-hidden="true">

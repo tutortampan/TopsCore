@@ -109,13 +109,15 @@ The admin workspace (`admin.html`) strictly enforces a single-screen `100vh` vie
     - **Zero Subtitle & Zero Pill in Header**: Title Area HANYA berisi Ikon dan Judul 16px. DILARANG ada teks deskripsi, subtitle, atau teks di dalam kotak/pil/tag di area header. Sisi kanan header bebas dari tombol silang `✕`. *(Pengecualian Resmi per `§5.2` & `DECISION-102`: **Person Identity Card** `.person-bento-card` — Student Card & Tutor Card — menampilkan metadata `16px` di ujung kanan header seperti `TOP Tutor`, `CEC Tutor`, atau `Program Batch`.)*
     - **Strict Zero-Description Invariant in Modal Body**: DILARANG menambahkan kartu/panel penjelasan atau kalimat deskriptif yang tidak diminta oleh pengguna. Konten modal murni hanya kontrol form/input aktual.
   - **100% English Language Invariant**: Seluruh judul, label formulir, tombol aksi, dan status dalam modal dan CTA wajib 100% dalam bahasa Inggris murni tanpa campuran bahasa Indonesia.
-- **1.5.2 Standardized 40px "Toolbar Area" & 60px "CTA Area" Invariant**:
+- **1.5.2 Standardized 40px "Toolbar Area" & 40px "CTA Area" Invariant**:
   - Toolbar Area: 40px height with 30px controls.
-  - CTA Area: 60px height (`height: 60px !important; min-height: 60px !important; max-height: 60px !important;`) with 40px Round-Ten buttons (`height: 40px !important;`), prominent top divider `border-top: 1.5px solid rgba(255, 255, 255, 0.16) !important;`.
+  - CTA Area: **40px height** (`height: 40px !important; min-height: 40px !important; max-height: 40px !important; padding: 0 10px !important;`) with **30px Round-Ten buttons** (`height: 30px !important; line-height: 30px !important;`), balanced symmetrically with the 40px Title Area header, prominent top divider `border-top: 1.5px solid rgba(255, 255, 255, 0.16) !important;`.
   - **Distinction Between Perimeter Borders vs Internal Section Dividers**:
     - **Perimeter Boundaries (Title Area & CTA Area)**: Garis pembatas perimeter luar header dan footer wajib tegas dan jelas (`1.5px solid rgba(255, 255, 255, 0.16)`).
     - **Internal Section Dividers**: Garis pemisah internal antar-seksi dalam isi modal (misal: di bawah nama siswa atau antar-grup formulir) adalah garis pembatas seksi konten terpisah yang berkarakter halus (`1px solid rgba(255, 255, 255, 0.08)`). Keduanya memiliki fungsi struktural yang berbeda dan sengaja dipertahankan.
-- **1.5.3 Single-Screen Max Height Limit**: Modals capped at **75vh–80vh** (`max-height: 80vh !important;`) with internal scroll in `.modal-body`.
+- **1.5.3 Max Height Limit & Full-Screen Mobile Modal Invariant**:
+  - **Desktop Admin Modals**: Capped at **75vh–80vh** (`max-height: 80vh !important;`) with internal scroll in `.modal-body`.
+  - **Mobile Full-Screen Modals/Wizards (Tutor Desk, Student Lobby, Dialogue Room)**: Seluruh pop-up, wizard, dan window besar di tampilan mobile WAJIB **full-screen** (`width: 100%; max-width: 100%; height: 100%; border-radius: 0; padding: 0;`) dengan **`bottom: 40px`** agar **banner bawah `40px` (`#bottom-app-banner`) TIDAK PERNAH tertutup**.
 - **1.5.4 Universal Floating Window Close Policy & Button Alignment Invariant (SSOT)**:
   - **Eradication of Top-Right 'X'**: Floating windows, dialogs, and modals MUST NOT render a top-right 'X' close button (`✕` / `&times;` / `.btn-close`) anywhere in the application.
   - **Universal N-Button Spatial Distribution Invariant in CTA Area (Aturan Spasial Baku N-Tombol di CTA Area SSOT)**:
@@ -125,14 +127,18 @@ The admin workspace (`admin.html`) strictly enforces a single-screen `100vh` vie
     - **4 Tombol atau Lebih (N-Buttons Distribution)**: Terdistribusi merata dari ujung kiri ke ujung kanan (*evenly distributed edge-to-edge* via `justify-content: space-between !important;`).
     - **Universal Left-Anchored CLOSE Button Standard (Zero 'Cancel' Invariant)**: Tombol penutup/pembatalan di sisi kiri CTA Area **WAJIB bernama `CLOSE`** (DILARANG menggunakan `Cancel`). Seluruh tombol `CLOSE` di setiap floating window, modal, wizard, dialog, dan popup **MUTLAK berada di sisi KIRI CTA**. DILARANG KERAS tombol Close bergeser ke tengah saat terdapat tombol aksi di sisi kanan.
   - **Button Size Golden Rules**:
-    - Modal CTA Area: Strictly **40px** Round-Ten height (`height: 40px !important; padding: 0 20px !important; font-size: 14px !important; font-weight: var(--fw-title) !important; border-radius: 10px !important;`). Must never exceed 40px.
+    - Modal CTA Area (inside 40px CTA Footer): Strictly **30px** Round-Ten height (`height: 30px !important; line-height: 30px !important; padding: 0 10px`–`20px !important; font-size: 12px !important; font-weight: var(--fw-strong) !important; border-radius: 10px !important;`). Must never exceed 30px.
     - In-Panel / Toolbar: Strictly **30px** Round-Ten height (`height: 30px !important; line-height: 28px !important; padding: 0 10px !important; font-size: 12px !important; border-radius: 10px !important;`). Must never exceed 30px.
   - **CTA Ghost-to-Solid Button Invariant (Standby Ghost, Hover/Click Solid Matte)**:
     - Seluruh tombol aksi pada CTA Area (baik tombol sekunder `CLOSE` maupun tombol aksi utama) **WAJIB menggunakan pola Ghost-to-Solid**:
       - **Standby (Default)**: Ghost Outline Mode (`background: transparent !important;`, border 1.5px dan teks menyala mengikuti warna semantik token tanpa glow).
       - **Hover / Click (:active)**: Solid Filled Matte Mode (`background: [TOKEN_COLOR] !important; color: #FFFFFF / #0F172A; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4); text-shadow: none !important;`).
       - **Strict Stationary Hover**: DILARANG bergerak fisik saat hover (`transform: none !important;`).
-  - **Universal Matte Enterprise Palette SSOT**: Seluruh tombol, kartu, badge, dan teks di seluruh sistem TopsCore LMS MUTLAK menerapkan warna matte murni tanpa neon glow, tanpa `text-shadow`, dan tanpa `box-shadow: 0 0 Xpx`. Efek hover dan tekan (:active) mengandalkan perubahan latar belakang solid atau kontras warna matte berbobot elevasi `box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4)`.
+  - **Universal Satin Hairline Enterprise Palette SSOT (Zero Neon, Subtle Depth)**: Seluruh header gelap, footer/CTA, kartu utama, dan tombol di sistem TopsCore LMS menerapkan **Satin Hairline Finish** (anodized matte halus tanpa neon glow, tanpa `text-shadow`, tanpa `box-shadow: 0 0 Xpx`, dan `transform: none` saat hover):
+    - **Header & Footer Bar**: Vertical sheen ultra-tipis (`--satin-sheen-hdr` / `--satin-sheen-ftr`), hairline top rim `inset 0 1px 0 rgba(255,255,255,0.12)`, dan bottom anchor `inset 0 -1px 0 rgba(0,0,0,0.42)`.
+    - **Tombol Dark/CTA & Toolbar Light**: Tombol **Ghost CTA standby** tetap bersih/transparan (`background-image: none`) dengan hairline rim + layered ambient shadow (`--satin-shadow-btn-dark`), transisi halus `cubic-bezier(0.22, 1, 0.36, 1)`, dan feedback tekan `:active` ke dalam (`--satin-shadow-btn-active`). Kontrol toolbar terang menggunakan `--satin-sheen-btn-light` / `--satin-shadow-btn-light`.
+    - **Modal Full-Screen Mobile**: Tidak memakai shadow luar (`box-shadow: none`), cukup hairline rim horizontal pada batas header & footer.
+    - **Single Token SSOT**: Seluruh variabel `--satin-*` HANYA didefinisikan satu kali di `:root` pada `css/style.css` dan diwarisi langsung oleh `css/admin/admin-theme.css` (zero duplicate token drift).
 
 ### 1.5.5 Unified Duplicate Resolver & Large Datagrid Dialog Invariant (SSOT)
 - **Unified Workspace Layout**: Dialog peninjauan duplikasi profil siswa dan soal menyatukan seluruh cakupan (Same Class dan Cross-Class) dalam satu kanvas utuh tanpa tab navigasi terpisah yang memperlambat alur kerja.
@@ -236,7 +242,7 @@ TopsCore LMS operates on a strict Dual-Scale Typography Architecture:
 1. **Primary Structural Scale (20px – 16px – 14px – 12px SSOT & Authoritative 3-Level Typographic System)**:
    - **Level 1 (20px)**: Major Page Header (`.page-title`, `.workspace-title`), Student Greeting.
    - **Level 2 (16px)**: Title Area (40px 1-line / 60px 2-line), Modal/Card Titles (`.modal-title`, `.card-title`).
-   - **Level 2.5 (14px Specialized)**: Modal CTA 40px Buttons (`.modal-footer .btn`), Reading/Storytelling Passages, Standalone Dropdown/Selects, Lead Subtitles.
+   - **Level 2.5 (14px Specialized)**: Reading/Storytelling Passages, Standalone Dropdown/Select (Modal CTA Buttons inside 40px CTA Footer use `12px` / `30px` height per `§1.5.4`)s, Lead Subtitles.
    - **Level 3 (12px Baseline)**: Table data cells (`td`), table headers (`th`), Toolbar/Sub Panel buttons (30px), badges, form inputs, toolbars, descriptions.
 2. **Secondary Functional Scale (30px & 40px Hero Metrics & Brand Hero Titles)**:
    - **Level 0 (30px KPI / Modular Hero)**: Large metrics, KPI values, session indicators, timer counter, student profile average score & grade showcase (`.metric-number`, `.kpi-val`, `#bottom-stat-avg-score`, `#stat-overall-grade-value`). Skala 30px memberikan wibawa identitas produk yang kuat, proporsional terhadap koridor 430px, dan selaras dengan kisi kelipatan 10px ($10\text{px} \times 3$). Replaces any legacy 25px, 26px, or 35px for exact 10px grid harmony.
@@ -285,7 +291,7 @@ Pemisahan Tegas Warna Akademik vs UI Chrome:
   - **Semua Hijau Ikut Grade A**: Sukses, kelulusan, online, published WAJIB merujuk ke Grade A (`--grade-a`, `var(--grade-a)`, `TOPSCORE_COLORS.A`, `.text-success`).
   - **Star (★) Independence & Exclusivity**: System Grade `★` (100%) follows `var(--grade-a)` per the **Single Hybrid Light Theme SSOT** (§3.5: TOP `#2E6F24` Kiwi, CEC `#0369A1` Blue Java; Admin Dark `#22C55E`), while Student Test Result Page celebration `PERFECT` (100%) & CSS `--grade-star` use Vibrant Purple (`#a855f7` / `#c084fc`).
   - **Dynamic 5-Color Pass-Anchored SSOT**: All score colors, grades, and predicates resolve dynamically from `(score, passMin, maxScore)` via `resolveDynamicTier` (`AGENTS.md` §2.10): `[0, passMin)` split in 2 (`E LESS` / `D ENOUGH`), `[passMin, maxScore]` split in 3 (`C GOOD [Pass]` / `B VERY GOOD` / `A EXCELLENT`, `100% ★` student view = `PERFECT`).
-  - **Universal Cutout Badge Text**: Solid grade badges (`.grade-circle` / `.leaderboard-grade-chip`) use soft white (`#EEEEEE`) in **Light Mode Fruit Palette** (except Durian `#B58900` headers which use `#141414`), and dark ink (`#141414` / `#0F172A`) on bright Admin Dark Mode badges.
+  - **Universal Grade Text & Badge Contrast**: Inside tables (`.grade-circle` / `.leaderboard-grade-chip`), grades render as plain colored letters/stars with **zero capsule fill, border, or glow** (Zero Table Capsule SSOT §4.9). Solid grade blocks outside tables use soft white (`#EEEEEE`) on dark Fruit Palette fills, and dark ink (`#141414`) on bright Durian (`#B58900`) headers.
 - **UI Chrome**: Kanvas workstation `#090D16`, sidebar `#0F172A`, border `rgba(255,255,255,0.08)`, metadata slate `#94A3B8`, tactical blue `#38BDF8`, indigo `#6366F1`.
 - **Standar Warna 4-Pillar (ABCD System & ABCD Tema — E · C · A · Purple)**:
   - Pillar A (Theme A / Exam 1): **Grade E Red** (`--quad-a: var(--grade-e)`, `TOPSCORE_QUAD_COLORS.A`: `#ef4444` dark / `#b91c2e` light).
@@ -332,8 +338,8 @@ Aturan baku antarmuka untuk seluruh tombol aksi, mode toggle, dan kontrol sistem
    - Pergerakan fisik sekecil 1px (`translateY(-1px)`) terbukti membuat garis batas atas tombol (*top border*) terpotong/hilang karena membentur batas *overflow* kontainer atau terdistorsi *sub-pixel rendering*.
    - Efek hover MURNI HANYA elevasi bayangan matte bersih (`box-shadow: 0 2px 10px rgba(0, 0, 0, 0.18);`, nol *neon glow*, nol *tint*, & `text-shadow: none !important;`), posisi fisik tombol WAJIB tetap diam 100% (*strictly stationary* `transform: none !important;`). **Zero Tint & Solid Colors SSOT**: dilarang memakai `color-mix()` tint latar, `opacity < 1` pada teks/grade/kartu aktif, atau filter `grayscale()` dekoratif — gunakan warna solid token.
 
-### 3.5 Single Hybrid Light Theme Architecture (3-Tier Light Surface + Dark Card Header SSOT)
-Sistem TopsCore LMS secara resmi menggunakan **1 tema tunggal: Hybrid Light** (Dark Mode & tombol toggle Sun/Moon telah resmi dihapus seluruhnya). Identitas dibedakan oleh **Institusi (`data-institution="CEC" | "TOP"`)** dengan hierarki 3-lapis terang + header gelap:
+### 3.5 TopsCore Theme Architecture (`CEC Theme` & `TOP Theme` SSOT)
+Sistem TopsCore LMS secara resmi hanya memiliki **1 arsitektur tema tunggal (TopsCore Theme)** dengan **2 varian institusi**: **`CEC Theme`** (`data-institution="CEC"`) dan **`TOP Theme`** (`data-institution="TOP"`). Tidak ada lagi dual Light/Dark Mode maupun tombol toggle Sun/Moon — secara teknis atribut internal `data-theme="light"` dipertahankan hanya sebagai kunci kompatibilitas DOM.
 
 | Institusi | Dark Header / Dock / CTA | Layer 0: Canvas Luar | Layer 1: Kartu Utama | Layer 2: Kotak Inset / Zebra | Micro-Accent & Halo | Banner Bawah |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -774,6 +780,17 @@ Berlaku eksklusif untuk **Student & Tutor Mobile Realm** (`gate`, `cec-gate`, `t
   - Seluruh penilaian speaking di sistem (**Storytelling** di `C — Class` dan **Final Exam** `MAIN EXAMINER` / `SPEAKING TUTOR` di `B — Batch`) WAJIB menggunakan urutan & bobot yang identik: **`FLUENCY` (25%) → `GRAMMAR` (25%) → `VOCABULARY` (25%) → `PRONUNCIATION` (25%)**.
 - **3. Step 3 Alumni Graduation Gate**:
   - Siswa **3rd Step** hanya berhak `STEP UP` menjadi `ALUMNI` apabila seluruh kriteria **Final Exam (`MAIN EXAMINER` 4/4 & `SPEAKING TUTOR` 4/4)** sudah lengkap dan tidak memiliki tunggakan denda English Area (`finesDebt > 0`).
+
+### 6.11 Mobile Datagrid Parity & Unified Geometry SSOT (`ATTEND`, `GRADES`, `FINES & PAYMENT`)
+- **1. Full-Bleed End-to-End Layout**: Ketiga tabel operasional Tutor Desk (`#table-attendance-matrix`, `#table-grade-matrix`, `#table-fines-matrix`) WAJIB membentang penuh dari tepi kiri ke tepi kanan layar (`padding-left/right: 0`, `border: none`, `border-radius: 0`, `box-shadow: none` pada wrapper `.attendance-table-wrap`, `.grade-table-wrap`, `.fines-table-wrap`).
+- **2. Identical `STUDENTS DATA` Split (`50%`)**: Seluruh 3 tabel WAJIB menggunakan proporsi kolom kiri yang identik **`BTC 11%` + `STUDENT 39%`** (`padding: 0 6px`, `font-weight: var(--fw-strong, 700)`) agar garis pemisah vertikal tidak pernah bergeser saat berpindah tab. Untuk `FINES & PAYMENT`, sisa 50% dibagi `WORDS 22% | DEBT 14% | PAY 14%`.
+- **3. Uniform Row, Header & Sticky Footer Heights**:
+  - `border-collapse: separate !important; border-spacing: 0 !important; table-layout: fixed !important;`.
+  - Super-header & Sub-header (`thead`): seragam **`30px`** (`line-height: 30px !important; padding-top/bottom: 0 !important;`). DILARANG memasang `line-height: 40px` pada `th`.
+  - Baris data (`tbody tr`, `tbody td`): seragam **`40px`** (`box-sizing: border-box`).
+  - Sticky Footer (`tfoot.attendance-tfoot-sticky`): seragam **`40px`**, latar solid gelap institusi (**CEC `#141414` / TOP `#131c31`**), teks label putih `#ffffff` (`TOTAL` pada `ATTEND` & `FINES & PAYMENT`, **`MIN | MAX`** pada `GRADES`). Angka ringkasan wajib memakai warna semantik kontras tinggi (`ABS`/`DEBT` `#f87171`, `SCK`/`WORDS` `#facc15`, `EXC`/`PAY` `#38bdf8`, `PRS` `#ffffff`).
+- **4. Active Step & Cohort Sync**: Berpindah ke **English Area** (`switchEnglishSubView`) WAJIB menyinkronkan `_finesLevelNumber = _selectedLevelNumber` (CEC Steps `1–3`) dan seluruh tabel wajib mematuhi filter siswa aktif ganda (`is_active === true && program_status !== 'INACTIVE' && !== 'ALUMNI'`).
+- **5. Unified Exam Card Structure (Admin & Desk — `js/components/exam-card.js`)**: Kartu ujian di Tutor Desk dan Admin berbagi helper SSOT [`js/components/exam-card.js`](file:///js/components/exam-card.js) (`stripExamTitlePrefix`, `formatExamDuration`, `formatExamPace`, `formatExamClockHm`, `renderExamCardMetaRows`) dengan struktur identik (`40px` header gelap `EXAM X - <THEME>`, subtitle bersih tanpa prefix ganda, kotak metadata 5–6 baris, tabel `STUDENT NAME | STATUS` dengan header `30px` di dalam kartu, dan footer CTA `40px` / tombol `30px` di bawah tabel) serta memanjang vertikal penuh (`flex: 1 1 0`) untuk layar mobile.
 
 
 

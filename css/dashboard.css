@@ -45,7 +45,7 @@
   width: 36px;
   height: 40px;
   border-radius: 50%;
-  background: linear-gradient(135deg, var(--clr-primary), var(--clr-accent-1));
+  background: var(--clr-primary);
   border: 2px solid rgba(99,102,241,0.5);
   display: flex;
   align-items: center;
@@ -101,14 +101,14 @@
   background: rgba(99, 102, 241, 0.15);
   color: #818cf8;
   border-color: rgba(99, 102, 241, 0.4);
-  box-shadow: 102, 241, 0.25);
+  box-shadow: none;
 }
 
 .header-logout-btn:hover {
   background: rgba(var(--grade-e-rgb), 0.15);
   color: var(--grade-e);
   border-color: rgba(var(--grade-e-rgb), 0.4);
-  box-shadow: 0.25);
+  box-shadow: none;
 }
 
 .dashboard-content {
@@ -361,20 +361,25 @@
    SLEEK STUDENT PROFILE (EXECUTIVE CV & ZERO-SCROLL ARCHITECTURE)
    ============================================================ */
 #profile-modal {
-  align-items: center !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  bottom: 40px !important;
+  align-items: stretch !important;
   justify-content: center !important;
-  padding: 20px !important;
+  padding: 0 !important;
 }
 
 .profile-modal-box {
-  max-width: 350px !important;
+  max-width: 100% !important;
   width: 100% !important;
-  max-height: 90vh !important;
+  height: 100% !important;
+  max-height: 100% !important;
   padding: 0 !important;
-  background: linear-gradient(165deg, #131c31 0%, #0b1120 100%) !important;
-  border: 1px solid rgba(255, 255, 255, 0.12) !important;
-  border-radius: 20px !important;
-  box-shadow: 0 24px 50px -10px rgba(0, 0, 0, 0.22), 0 0 0 1px rgba(255, 255, 255, 0.06) !important;
+  background: #131c31 !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
   overflow: hidden !important;
   display: flex !important;
   flex-direction: column !important;
@@ -1240,7 +1245,7 @@
 .change-pin-modal-box {
   width: 100%;
   max-width: 350px !important;
-  background: linear-gradient(165deg, #131c31 0%, #0b1120 100%);
+  background: #131c31;
   border: 1px solid rgba(255, 255, 255, 0.14);
   border-radius: 20px;
   box-shadow: 0 24px 50px -10px rgba(0, 0, 0, 0.22);
@@ -1343,9 +1348,9 @@
 }
 
 .change-pin-modal-footer {
-  height: 60px !important;
+  height: 40px !important;
   box-sizing: border-box !important;
-  padding: 10px 20px !important;
+  padding: 0 10px !important;
   display: flex !important;
   align-items: center !important;
   justify-content: space-between !important;
@@ -1356,7 +1361,7 @@
 }
 
 .change-pin-modal-footer .btn {
-  height: 40px !important;
+  height: 30px !important;
   font-size: 12px !important;
   font-weight: var(--fw-strong) !important;
   padding: 0 20px !important;
@@ -1472,7 +1477,7 @@
 
 .profile-avatar-camera.eligible {
   background: var(--primary-tactical, #38bdf8);
-  box-shadow: 102, 241, 0.6);
+  box-shadow: none;
   cursor: pointer;
 }
 
@@ -1581,17 +1586,17 @@
 }
 
 .profile-pin-submit:hover {
-  box-shadow: 102, 241, 0.5) !important;
+  box-shadow: none !important;
   transform: none;
 }
 
-/* Dedicated 60px Modal Footer Invariant (Bottom-Left Close Invariant) */
+/* Dedicated 40px Modal Footer Invariant (Balanced with 40px Header & 30px Buttons) */
 .profile-modal-footer {
-  height: 60px !important;
-  min-height: 60px !important;
-  max-height: 60px !important;
+  height: 40px !important;
+  min-height: 40px !important;
+  max-height: 40px !important;
   box-sizing: border-box !important;
-  padding: 10px 20px !important;
+  padding: 0 10px !important;
   display: flex !important;
   align-items: center !important;
   justify-content: flex-start !important;
@@ -1603,8 +1608,8 @@
 
 .profile-modal-footer .btn,
 .btn-profile-modal-footer-close {
-  height: 40px !important;
-  max-height: 40px !important;
+  height: 30px !important;
+  max-height: 30px !important;
   line-height: 30px !important;
   width: auto !important;
   padding: 0 20px !important;
@@ -1627,14 +1632,14 @@
 .btn-profile-modal-footer-close:hover {
   background: rgba(255, 255, 255, 0.12) !important;
   border-color: rgba(255, 255, 255, 0.3) !important;
-  box-shadow: 163, 184, 0.45) !important;
+  box-shadow: none !important;
   filter: brightness(1.1) !important;
 }
 
 .profile-modal-footer .btn:active,
 .btn-profile-modal-footer-close:active {
   background: rgba(255, 255, 255, 0.16) !important;
-  box-shadow: 163, 184, 0.65) !important;
+  box-shadow: none !important;
   transform: none !important;
 }
 
@@ -2360,8 +2365,8 @@ body.dashboard-page .next-test-go-btn.is-retake,
 body.dashboard-page .next-test-go-btn.is-retake-red,
 body.dashboard-page .next-asm-go-btn.is-retake,
 body.dashboard-page .next-asm-go-btn.is-retake-red {
-  background: linear-gradient(135deg, var(--grade-e) 0%, #990000 100%) !important;
-  box-shadow: 0.55) !important;
+  background: var(--grade-e) !important;
+  box-shadow: none !important;
 }
 
 body.dashboard-page .next-test-go-btn.is-start,
@@ -2390,7 +2395,7 @@ body.dashboard-page .next-asm-go-btn.is-pass-tier-e {
   background: var(--grade-e) !important;
   color: #0F172A !important;
   border: 1px solid rgba(255, 255, 255, 0.4) !important;
-  box-shadow: 0.6) !important;
+  box-shadow: none !important;
 }
 
 /* Tier 2-3: Orange D */
@@ -2399,7 +2404,7 @@ body.dashboard-page .next-asm-go-btn.is-pass-tier-d {
   background: var(--grade-d) !important;
   color: #0F172A !important;
   border: 1px solid rgba(255, 255, 255, 0.4) !important;
-  box-shadow: 0.6) !important;
+  box-shadow: none !important;
 }
 
 /* Tier 4: Yellow C */
@@ -2408,7 +2413,7 @@ body.dashboard-page .next-asm-go-btn.is-pass-tier-c {
   background: var(--grade-c) !important;
   color: #0F172A !important;
   border: 1px solid rgba(255, 255, 255, 0.4) !important;
-  box-shadow: 0.6) !important;
+  box-shadow: none !important;
 }
 
 /* Tier 5-6: Lime B */
@@ -2417,7 +2422,7 @@ body.dashboard-page .next-asm-go-btn.is-pass-tier-b {
   background: var(--grade-b) !important;
   color: #0F172A !important;
   border: 1px solid rgba(255, 255, 255, 0.4) !important;
-  box-shadow: 0.6) !important;
+  box-shadow: none !important;
 }
 
 /* Tier 7: White Forward Arrow in Green Box (7/7 Complete) */
@@ -3155,7 +3160,7 @@ body.dashboard-page .btn-retry-test:hover {
   border-color: var(--grade-e) !important;
   color: #cccccc !important;
   transform: none !important;
-  box-shadow: 0.45) !important;
+  box-shadow: none !important;
 }
 
 body.dashboard-page .class-deck-title {
@@ -3458,12 +3463,12 @@ body.dashboard-page .class-deck-box.active .class-deck-progress {
   justify-content: flex-end !important;
 }
 
-/* Ergonomic 60px Modal Footer Invariant (Bottom-Left Close & Confirm Invariant) */
+/* Ergonomic 40px Modal Footer Invariant (Bottom-Left Close & Confirm Invariant) */
 .classes-selector-modal-footer {
-  height: 60px !important;
-  min-height: 60px !important;
-  max-height: 60px !important;
-  padding: 10px 20px !important;
+  height: 40px !important;
+  min-height: 40px !important;
+  max-height: 40px !important;
+  padding: 0 10px !important;
   box-sizing: border-box !important;
   display: flex !important;
   align-items: center !important;
@@ -3476,8 +3481,8 @@ body.dashboard-page .class-deck-box.active .class-deck-progress {
 }
 
 .classes-selector-modal-footer .btn-modal-close-left {
-  height: 40px !important;
-  line-height: 40px !important;
+  height: 30px !important;
+  line-height: 30px !important;
   width: auto !important;
   min-width: 90px !important;
   padding: 0 20px !important;
@@ -3510,13 +3515,13 @@ body.dashboard-page .class-deck-box.active .class-deck-progress {
 }
 
 .classes-selector-modal-footer .classes-selector-btn-confirm {
-  height: 40px !important;
-  line-height: 40px !important;
+  height: 30px !important;
+  line-height: 30px !important;
   flex: 1 !important;
   max-width: 240px !important;
   margin: 0 !important;
   padding: 0 20px !important;
-  font-size: 14px !important;
+  font-size: 12px !important;
   font-weight: var(--fw-strong) !important;
   letter-spacing: 0.04em !important;
   border-radius: 10px !important;
@@ -3633,13 +3638,13 @@ body.dashboard-page .class-deck-box.active .class-deck-progress {
   background: rgba(56, 189, 248, 0.05) !important;
   border-color: rgba(56, 189, 248, 0.5) !important;
   transform: none;
-  box-shadow: 189, 248, 0.2) !important;
+  box-shadow: none !important;
 }
 
 .component-choice-card.selected {
   background: rgba(56, 189, 248, 0.09) !important;
   border-color: #38bdf8 !important;
-  box-shadow: 189, 248, 0.35) !important;
+  box-shadow: none !important;
 }
 
 .component-card-header {
@@ -3720,7 +3725,7 @@ body.dashboard-page .class-deck-box.active .class-deck-progress {
   border-color: var(--grade-e, #FF0000) !important;
   color: #0f172a !important;
   font-weight: var(--fw-title) !important;
-  box-shadow: 0, 0, 0.6) !important;
+  box-shadow: none !important;
 }
 
 .pip-box[data-pip="2"].active {
@@ -3728,7 +3733,7 @@ body.dashboard-page .class-deck-box.active .class-deck-progress {
   border-color: var(--grade-d, #FF8C00) !important;
   color: #0f172a !important;
   font-weight: var(--fw-title) !important;
-  box-shadow: 140, 0, 0.6) !important;
+  box-shadow: none !important;
 }
 
 .pip-box[data-pip="3"].active {
@@ -3736,7 +3741,7 @@ body.dashboard-page .class-deck-box.active .class-deck-progress {
   border-color: var(--grade-c, #FFFF00) !important;
   color: #0f172a !important;
   font-weight: var(--fw-title) !important;
-  box-shadow: 255, 0, 0.6) !important;
+  box-shadow: none !important;
 }
 
 .pip-box[data-pip="4"].active {
@@ -3744,7 +3749,7 @@ body.dashboard-page .class-deck-box.active .class-deck-progress {
   border-color: var(--grade-a, #00c000) !important;
   color: #0f172a !important;
   font-weight: var(--fw-title) !important;
-  box-shadow: 192, 0, 0.6) !important;
+  box-shadow: none !important;
 }
 
 .pip-box[data-pip="5"].active {
@@ -3752,7 +3757,7 @@ body.dashboard-page .class-deck-box.active .class-deck-progress {
   border-color: var(--primary-tactical, #38bdf8) !important;
   color: #0f172a !important;
   font-weight: var(--fw-title) !important;
-  box-shadow: 189, 248, 0.6) !important;
+  box-shadow: none !important;
 }
 
 .pip-box[data-pip="6"].active {
@@ -3760,7 +3765,7 @@ body.dashboard-page .class-deck-box.active .class-deck-progress {
   border-color: var(--clr-accent-1, #38bdf8) !important;
   color: #0f172a !important;
   font-weight: var(--fw-title) !important;
-  box-shadow: 102, 241, 0.6) !important;
+  box-shadow: none !important;
 }
 
 .pip-box[data-pip="7"].active {
@@ -3768,15 +3773,15 @@ body.dashboard-page .class-deck-box.active .class-deck-progress {
   border-color: var(--quad-d, #38bdf8) !important;
   color: #0f172a !important;
   font-weight: var(--fw-title) !important;
-  box-shadow: 132, 252, 0.7) !important;
+  box-shadow: none !important;
 }
 
-/* Dedicated 60px Modal Footer Invariant (Unified Tactical Blue CTA with Glow) */
+/* Dedicated 40px Modal Footer Invariant */
 .component-selector-modal-footer {
-  height: 60px !important;
-  min-height: 60px !important;
-  max-height: 60px !important;
-  padding: 10px 20px !important;
+  height: 40px !important;
+  min-height: 40px !important;
+  max-height: 40px !important;
+  padding: 0 10px !important;
   box-sizing: border-box !important;
   display: flex !important;
   align-items: center !important;
@@ -3788,12 +3793,12 @@ body.dashboard-page .class-deck-box.active .class-deck-progress {
 }
 
 .component-selector-modal-footer .component-selector-btn-confirm {
-  height: 40px !important;
-  line-height: 40px !important;
+  height: 30px !important;
+  line-height: 30px !important;
   width: 100% !important;
   margin: 0 !important;
-  padding: 0 20px !important;
-  font-size: 16px !important;
+  padding: 0 10px !important;
+  font-size: 12px !important;
   font-weight: var(--fw-strong) !important;
   letter-spacing: 0.04em !important;
   border-radius: 10px !important;
@@ -3812,13 +3817,13 @@ body.dashboard-page .class-deck-box.active .class-deck-progress {
 .component-selector-modal-footer .component-selector-btn-confirm:hover {
   background: var(--primary-tactical, #38bdf8) !important;
   border-color: #38bdf8 !important;
-  box-shadow: 189, 248, 0.65) !important;
+  box-shadow: none !important;
   transform: none;
   filter: brightness(1.1) !important;
 }
 
 .component-selector-modal-footer .component-selector-btn-confirm:active {
-  box-shadow: 189, 248, 0.85) !important;
+  box-shadow: none !important;
   transform: none;
 }
 
@@ -3883,14 +3888,14 @@ body.dashboard-page .class-deck-box.active .class-deck-progress {
   margin: 0 !important;
 }
 
-/* Dedicated 60px CTA Area / Modal Footer Invariant */
+/* Dedicated 40px CTA Area / Modal Footer Invariant */
 .custom-confirm-footer {
-  height: 60px !important;
-  min-height: 60px !important;
-  max-height: 60px !important;
+  height: 40px !important;
+  min-height: 40px !important;
+  max-height: 40px !important;
   box-sizing: border-box !important;
   border-top: 1.5px solid rgba(255, 255, 255, 0.16) !important;
-  padding: 10px 20px !important;
+  padding: 0 10px !important;
   display: flex !important;
   align-items: center !important;
   gap: 10px !important;
@@ -3901,10 +3906,10 @@ body.dashboard-page .class-deck-box.active .class-deck-progress {
 /* Stay Here Button (Neutral / Green Accent Idle -> Luminous Green on Hover) */
 .custom-confirm-btn-cancel {
   flex: 1 1 0 !important;
-  height: 40px !important;
-  min-height: 40px !important;
-  max-height: 40px !important;
-  line-height: 40px !important;
+  height: 30px !important;
+  min-height: 30px !important;
+  max-height: 30px !important;
+  line-height: 30px !important;
   padding: 0 10px !important;
   border-radius: 8px !important;
   background: var(--clr-surface-2, #1E293B) !important;
@@ -3927,23 +3932,23 @@ body.dashboard-page .class-deck-box.active .class-deck-progress {
   background: rgba(var(--grade-a-rgb), 0.2) !important;
   border: 1.5px solid var(--grade-a) !important;
   color: var(--clr-text-1, #eeeeee) !important;
-  box-shadow: 192, 0, 0.55), 0 4px 12px rgba(0, 0, 0, 0.4) !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4) !important;
 }
 
 /* Log Out / Dangerous Action Button (Neutral / Red Accent Idle -> Luminous Red on Hover) */
 .custom-confirm-btn-action {
   flex: 1 1 0 !important;
-  height: 40px !important;
-  min-height: 40px !important;
-  max-height: 40px !important;
-  line-height: 40px !important;
+  height: 30px !important;
+  min-height: 30px !important;
+  max-height: 30px !important;
+  line-height: 30px !important;
   padding: 0 10px !important;
   border-radius: 8px !important;
   background: #1E293B !important;
   border: 1px solid rgba(255, 0, 0, 0.4) !important;
   color: var(--grade-e, #ff0000) !important;
   font-family: var(--fm-font-display, 'Inter', sans-serif) !important;
-  font-size: 14px !important;
+  font-size: 12px !important;
   font-weight: var(--fw-title) !important;
   letter-spacing: 0.5px !important;
   text-transform: uppercase !important;
@@ -3956,10 +3961,10 @@ body.dashboard-page .class-deck-box.active .class-deck-progress {
 }
 
 .custom-confirm-btn-action:hover {
-  background: linear-gradient(135deg, var(--grade-e), #b30000) !important;
+  background: var(--grade-e) !important;
   border: 1.5px solid var(--grade-e) !important;
-  color: #cccccc !important;
-  box-shadow: 255, 0, 0), 0.55), 0 4px 12px rgba(0, 0, 0, 0.4) !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25) !important;
 }
 
 .custom-confirm-btn-action:active,
@@ -4048,7 +4053,7 @@ body.dashboard-page .leaderboard-row.my-row {
 }
 
 body.dashboard-page .leaderboard-row.rank-1-row {
-  background: radial-gradient(ellipse 90% 60% at 20% 50%, rgba(var(--grade-c-rgb), 0.12), transparent 75%), var(--clr-surface-1) !important;
+  background: var(--clr-surface-1) !important;
   border-left: 3px solid var(--grade-c) !important;
 }
 
@@ -4370,10 +4375,10 @@ body.dashboard-page .completed-summary-val {
 }
 
 .setup-modal-footer {
-  height: 60px !important;
-  min-height: 60px !important;
-  max-height: 60px !important;
-  padding: 10px !important;
+  height: 40px !important;
+  min-height: 40px !important;
+  max-height: 40px !important;
+  padding: 0 10px !important;
   box-sizing: border-box !important;
   display: flex !important;
   align-items: center !important;
@@ -4385,14 +4390,14 @@ body.dashboard-page .completed-summary-val {
 }
 
 .setup-modal-footer .setup-btn-confirm {
-  height: 40px !important;
-  min-height: 40px !important;
-  max-height: 40px !important;
-  line-height: 40px !important;
+  height: 30px !important;
+  min-height: 30px !important;
+  max-height: 30px !important;
+  line-height: 30px !important;
   width: 100% !important;
   margin: 0 !important;
-  padding: 0 20px !important;
-  font-size: 16px !important;
+  padding: 0 10px !important;
+  font-size: 12px !important;
   font-weight: var(--fw-strong) !important;
   border-radius: 10px !important;
 }
@@ -4853,7 +4858,7 @@ select option.select-divider {
   align-items: center;
   justify-content: center;
   font-size: 30px;
-  box-shadow: 189, 248, 0.2);
+  box-shadow: none;
   margin: 0 auto var(--space-3);
 }
 
@@ -4901,7 +4906,7 @@ select option.select-divider {
 .gender-card.selected {
   background: rgba(56, 189, 248, 0.10) !important;
   border-color: #38bdf8 !important;
-  box-shadow: 189, 248, 0.25) !important;
+  box-shadow: none !important;
 }
 
 .gender-card-checkmark {
@@ -5194,7 +5199,7 @@ select option.select-divider {
   background: rgba(var(--grade-a-rgb), 0.15) !important;
   color: var(--grade-a) !important;
   border: 1px solid rgba(var(--grade-a-rgb), 0.45) !important;
-  box-shadow: 0.25) !important;
+  box-shadow: none !important;
 }
 
 /* Phase 298: Component Selection Modal Active Click Transition */
@@ -5262,7 +5267,7 @@ body.dashboard-page .header-door-btn:hover {
   background: rgba(56, 189, 248, 0.15) !important;
   border-color: #38bdf8 !important;
   transform: none !important;
-  box-shadow: 189, 248, 0.3) !important;
+  box-shadow: none !important;
 }
 
 /* Header Brand Class Name (Centered & Truncated) */
@@ -5298,7 +5303,7 @@ body.dashboard-page #welcome-banner-section[data-tier="LET'S GO"] {
   --tier-color: var(--grade-star, #a855f7) !important;
   --tier-rgb: 139, 92, 246 !important;
   border-color: rgba(139, 92, 246, 0.5) !important;
-  box-shadow: 92, 246, 0.35), 0 15px 35px -8px rgba(0, 0, 0, 0.22) !important;
+  box-shadow: 0 15px 35px -8px rgba(0, 0, 0, 0.22) !important;
   background: #0f172a !important;
 }
 
@@ -5335,7 +5340,7 @@ body.dashboard-page .next-test-card {
 }
 body.dashboard-page .next-test-card:hover {
   border-color: var(--tier-color) !important;
-  box-shadow: 0.35) !important;
+  box-shadow: none !important;
 }
 
 /* Left Column: Title + Rainbow 1-7 (Flexible Height & Strict 10px Padding) */
@@ -5466,13 +5471,13 @@ body.dashboard-page .next-test-col-right .pass-counter-btn:hover {
   transform: none !important;
 }
 
-body.dashboard-page .pass-counter-btn.rainbow-step-1 { background: var(--grade-e) !important; color: #cccccc !important; box-shadow: 0.6) !important; }
-body.dashboard-page .pass-counter-btn.rainbow-step-2 { background: var(--grade-d) !important; color: #cccccc !important; box-shadow: 0.6) !important; }
-body.dashboard-page .pass-counter-btn.rainbow-step-3 { background: var(--grade-c) !important; color: #0F172A !important; box-shadow: 0.6) !important; }
-body.dashboard-page .pass-counter-btn.rainbow-step-4 { background: var(--grade-a) !important; color: #0F172A !important; box-shadow: 0.6) !important; }
-body.dashboard-page .pass-counter-btn.rainbow-step-5 { background: var(--primary-tactical, #38bdf8) !important; color: #0F172A !important; box-shadow: 189, 248, 0.6) !important; }
-body.dashboard-page .pass-counter-btn.rainbow-step-6 { background: var(--clr-accent-1, #38bdf8) !important; color: #cccccc !important; box-shadow: 102, 241, 0.6) !important; }
-body.dashboard-page .pass-counter-btn.rainbow-step-7 { background: var(--rainbow-step-7, #a855f7) !important; color: #cccccc !important; box-shadow: 132, 252, 0.6) !important; }
+body.dashboard-page .pass-counter-btn.rainbow-step-1 { background: var(--grade-e) !important; color: #cccccc !important; box-shadow: none !important; }
+body.dashboard-page .pass-counter-btn.rainbow-step-2 { background: var(--grade-d) !important; color: #cccccc !important; box-shadow: none !important; }
+body.dashboard-page .pass-counter-btn.rainbow-step-3 { background: var(--grade-c) !important; color: #0F172A !important; box-shadow: none !important; }
+body.dashboard-page .pass-counter-btn.rainbow-step-4 { background: var(--grade-a) !important; color: #0F172A !important; box-shadow: none !important; }
+body.dashboard-page .pass-counter-btn.rainbow-step-5 { background: var(--primary-tactical, #38bdf8) !important; color: #0F172A !important; box-shadow: none !important; }
+body.dashboard-page .pass-counter-btn.rainbow-step-6 { background: var(--clr-accent-1, #38bdf8) !important; color: #cccccc !important; box-shadow: none !important; }
+body.dashboard-page .pass-counter-btn.rainbow-step-7 { background: var(--rainbow-step-7, #a855f7) !important; color: #cccccc !important; box-shadow: none !important; }
 
 /* Yellow Padlock (Waiting for Exam) in 80px Column */
 body.dashboard-page .next-test-col-right .is-exam-lock {
@@ -5481,7 +5486,7 @@ body.dashboard-page .next-test-col-right .is-exam-lock {
   border-radius: 10px !important;
   background: rgba(var(--grade-c-rgb), 0.15) !important;
   border: 1.5px solid var(--grade-c) !important;
-  box-shadow: 0.35) !important;
+  box-shadow: none !important;
   display: flex !important;
   align-items: center !important;
   justify-content: center !important;
@@ -5496,7 +5501,7 @@ body.dashboard-page .next-test-col-right .is-exam-play {
   background: var(--grade-a) !important;
   border: 1.5px solid var(--grade-a) !important;
   color: #0F172A !important;
-  box-shadow: 0.5) !important;
+  box-shadow: none !important;
   display: flex !important;
   align-items: center !important;
   justify-content: center !important;
@@ -5505,7 +5510,7 @@ body.dashboard-page .next-test-col-right .is-exam-play {
 }
 body.dashboard-page .next-test-col-right .is-exam-play:hover {
   transform: none !important;
-  box-shadow: 0.75) !important;
+  box-shadow: none !important;
 }
 
 /* Standings Table Grid Separation & Table Lines */
@@ -5972,7 +5977,7 @@ body.dashboard-page .hero-student-name {
   line-height: 1.2 !important;
   width: 100% !important;
   text-align: center !important;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35) !important;
+  text-shadow: none !important;
 }
 
 /* Font metadata akademis bersih */
@@ -9024,72 +9029,1494 @@ body.dashboard-page #student-cert-score-body {
    CONSISTENT 2x2 POLARITY ARCHITECTURE (SSOT §3.5 & §5.7)
    Light Mode = All Light | Dark Mode = All Dark (Zero Hybrid Mismatch)
    ============================================================ */
-html[data-theme="light"][data-institution="CEC"],
-html[data-theme="light"][data-institution="CEC"] body.dashboard-page,
-html[data-theme="light"][data-institution="CEC"] body.dashboard-page main.dashboard-content {
-  background: #d5d5d5 !important;
-  background-color: #d5d5d5 !important;
-}
-html[data-theme="light"][data-institution="TOP"],
-html[data-theme="light"][data-institution="TOP"] body.dashboard-page,
-html[data-theme="light"][data-institution="TOP"] body.dashboard-page main.dashboard-content {
-  background: #d3d6de !important;
-  background-color: #d3d6de !important;
+html[data-theme="light"],
+html[data-theme="light"] body.dashboard-page,
+html[data-theme="light"] body.dashboard-page main.dashboard-content {
+  background: var(--tier-canvas) !important;
+  background-color: var(--tier-canvas) !important;
 }
 html[data-theme="light"] body.dashboard-page .person-bento-card,
 html[data-theme="light"] body.dashboard-page #batch-leaderboard-container,
 html[data-theme="light"] body.dashboard-page #student-attendance-matrix-card,
 html[data-theme="light"] body.dashboard-page .dashboard-standings-card {
-  background: #ffffff !important;
+  background: var(--tier-card) !important;
   color: #141414 !important;
   border: none !important;
   box-shadow: 0 2px 10px rgba(20, 20, 20, 0.08) !important;
 }
-/* Dark Institution 2-Line 60px Student Card Header (Matches Tutor Card Across All Themes — High Specificity) */
+/* Dark Institution 2-Line 60px Student Card Header (token-driven via --hdr-dark) */
 html body.dashboard-page #welcome-banner-section.person-bento-card .person-bento-head,
-html[data-institution="CEC"] body.dashboard-page #welcome-banner-section.person-bento-card .person-bento-head,
-html[data-institution="CEC"] body.dashboard-page .person-bento-card--graded .person-bento-head {
-  background: #141414 !important;
-  background-color: #141414 !important;
+html body.dashboard-page .person-bento-card--graded .person-bento-head {
+  background: var(--hdr-dark) !important;
+  background-color: var(--hdr-dark) !important;
   color: #eeeeee !important;
   border-bottom: 1px solid rgba(255, 255, 255, 0.12) !important;
 }
-html[data-institution="TOP"] body.dashboard-page #welcome-banner-section.person-bento-card .person-bento-head,
-html[data-institution="TOP"] body.dashboard-page .person-bento-card--graded .person-bento-head {
-  background: #131c31 !important;
-  background-color: #131c31 !important;
-  color: #eeeeee !important;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.12) !important;
-}
-html body.dashboard-page #welcome-banner-section.person-bento-card #welcome-name,
-html[data-institution="CEC"] body.dashboard-page #welcome-banner-section.person-bento-card #welcome-name,
-html[data-institution="TOP"] body.dashboard-page #welcome-banner-section.person-bento-card #welcome-name {
+html body.dashboard-page #welcome-banner-section.person-bento-card #welcome-name {
   color: #eeeeee !important;
 }
-html body.dashboard-page #welcome-banner-section.person-bento-card #welcome-meta-wrapper,
-html[data-institution="CEC"] body.dashboard-page #welcome-banner-section.person-bento-card #welcome-meta-wrapper,
-html[data-institution="TOP"] body.dashboard-page #welcome-banner-section.person-bento-card #welcome-meta-wrapper {
+html body.dashboard-page #welcome-banner-section.person-bento-card #welcome-meta-wrapper {
   color: #b8c2d4 !important;
   justify-content: flex-start !important;
 }
-html[data-institution="CEC"] body.dashboard-page #welcome-banner-section .person-bento-inst-logo--cec {
-  display: block !important;
-  height: 50% !important;
-  width: auto !important;
-}
+html[data-institution="CEC"] body.dashboard-page #welcome-banner-section .person-bento-inst-logo--cec,
 html[data-institution="TOP"] body.dashboard-page #welcome-banner-section .person-bento-inst-logo--top {
   display: block !important;
   height: 50% !important;
   width: auto !important;
 }
-html[data-theme="light"][data-institution="CEC"] body.dashboard-page .person-bento-cell {
-  background: #e4e4e4 !important;
-  border: 1px solid rgba(20, 20, 20, 0.08) !important;
-}
-html[data-theme="light"][data-institution="TOP"] body.dashboard-page .person-bento-cell {
-  background: #e1e5ee !important;
-  border: 1px solid rgba(19, 28, 49, 0.08) !important;
+html[data-theme="light"] body.dashboard-page .person-bento-cell {
+  background: var(--tier-inset) !important;
+  border: 1px solid var(--tier-hairline) !important;
 }
 html[data-theme="light"] body.dashboard-page .person-bento-val {
   color: #141414 !important;
+}
+
+/* ============================================================
+   THUMB-ZONE BOTTOM DOCK, 60px 50/50 SPLIT BAR & SCHEDULE HOME
+   ============================================================ */
+body.dashboard-page #unified-class-action-bar.unified-split-bar {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
+  align-items: stretch !important;
+  width: 100% !important;
+  height: 60px !important;
+  min-height: 60px !important;
+  max-height: 60px !important;
+  border-radius: 10px !important;
+  overflow: hidden !important;
+  background: var(--unified-grade-bg, var(--grade-a, #2e6f24)) !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2) !important;
+  flex-shrink: 0 !important;
+  gap: 0 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  box-sizing: border-box !important;
+}
+body.dashboard-page #unified-class-action-bar.unified-split-bar.hidden {
+  display: none !important;
+}
+body.dashboard-page #unified-class-action-bar #dashboard-classes-section.is-class-grade-capsule,
+html[data-theme="light"] body.dashboard-page #unified-class-action-bar #dashboard-classes-section.is-class-grade-capsule,
+html[data-institution="CEC"][data-theme="light"] body.dashboard-page #unified-class-action-bar #dashboard-classes-section.is-class-grade-capsule {
+  display: flex !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  height: 60px !important;
+  min-height: 60px !important;
+  max-height: 60px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: none !important;
+  border-right: 1px solid rgba(255, 255, 255, 0.28) !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  overflow: hidden !important;
+}
+body.dashboard-page #unified-class-action-bar #dashboard-classes-bar {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 8px !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  height: 60px !important;
+  padding: 0 10px !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  cursor: pointer !important;
+}
+body.dashboard-page #unified-class-action-bar .class-capsule-grade-box {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: auto !important;
+  min-width: 24px !important;
+  height: 40px !important;
+  padding: 0 !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  flex-shrink: 0 !important;
+}
+body.dashboard-page #unified-class-action-bar #stat-overall-grade-value {
+  font-size: 26px !important;
+  font-weight: var(--fw-title, 800) !important;
+  line-height: 1 !important;
+  color: #ffffff !important;
+}
+body.dashboard-page #unified-class-action-bar .class-capsule-meta-stack {
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: center !important;
+  min-width: 0 !important;
+  flex: 1 1 0 !important;
+  gap: 2px !important;
+}
+body.dashboard-page #unified-class-action-bar .classes-bar-left {
+  display: flex !important;
+  align-items: center !important;
+  gap: 4px !important;
+  min-width: 0 !important;
+  padding: 0 !important;
+  border: none !important;
+  background: transparent !important;
+}
+body.dashboard-page #unified-class-action-bar #classes-bar-current-name {
+  font-size: 12px !important;
+  font-weight: var(--fw-strong, 700) !important;
+  line-height: 1.15 !important;
+  color: #ffffff !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+body.dashboard-page #unified-class-action-bar .classes-bar-caret {
+  color: rgba(255, 255, 255, 0.8) !important;
+  font-size: 12px !important;
+  flex-shrink: 0 !important;
+}
+body.dashboard-page #unified-class-action-bar .class-capsule-predicate-wrap {
+  display: flex !important;
+  align-items: center !important;
+  min-width: 0 !important;
+  padding: 0 !important;
+  background: transparent !important;
+  border: none !important;
+}
+body.dashboard-page #unified-class-action-bar #dashboard-achievement-text {
+  font-size: 12px !important;
+  font-weight: var(--fw-strong, 700) !important;
+  line-height: 1.15 !important;
+  letter-spacing: 0.04em !important;
+  color: rgba(255, 255, 255, 0.92) !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+body.dashboard-page #unified-class-action-bar #up-next-section.dashboard-next-test-deck,
+html[data-theme="light"] body.dashboard-page #unified-class-action-bar #up-next-section.dashboard-next-test-deck,
+html[data-institution="CEC"][data-theme="light"] body.dashboard-page #unified-class-action-bar #up-next-section.dashboard-next-test-deck {
+  display: flex !important;
+  align-items: stretch !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  height: 60px !important;
+  min-height: 60px !important;
+  max-height: 60px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: none !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  overflow: hidden !important;
+}
+body.dashboard-page #unified-class-action-bar #up-next-container,
+body.dashboard-page #unified-class-action-bar #up-next-container > * {
+  width: 100% !important;
+  min-width: 0 !important;
+  height: 60px !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+  color: #ffffff !important;
+}
+body.dashboard-page #unified-class-action-bar .next-test-card {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  padding: 0 10px !important;
+  gap: 6px !important;
+  box-sizing: border-box !important;
+}
+body.dashboard-page #unified-class-action-bar .next-test-card * {
+  color: #ffffff !important;
+}
+
+/* 40px Bottom 3-Tab Dock (All 3 Always Visible, Zero Horizontal Scroll) */
+body.dashboard-page nav.dock-main-bar.dock-main-bar--bottom,
+html[data-theme="light"] body.dashboard-page nav.dock-main-bar.dock-main-bar--bottom {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  width: 100% !important;
+  height: 40px !important;
+  min-height: 40px !important;
+  max-height: 40px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border-radius: 10px !important;
+  overflow: hidden !important;
+  background: var(--admin-header-bg, #141414) !important;
+  border: none !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.16) !important;
+  flex-shrink: 0 !important;
+}
+html[data-institution="TOP"] body.dashboard-page nav.dock-main-bar.dock-main-bar--bottom {
+  background: #131c31 !important;
+}
+body.dashboard-page nav.dock-main-bar.dock-main-bar--bottom .dock-tab-btn {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 5px !important;
+  height: 40px !important;
+  min-width: 0 !important;
+  padding: 0 4px !important;
+  border: none !important;
+  border-right: 1px solid rgba(255, 255, 255, 0.12) !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  color: rgba(255, 255, 255, 0.65) !important;
+  font-size: 12px !important;
+  font-weight: var(--fw-strong, 700) !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+}
+body.dashboard-page nav.dock-main-bar.dock-main-bar--bottom .dock-tab-btn:last-child {
+  border-right: none !important;
+}
+body.dashboard-page nav.dock-main-bar.dock-main-bar--bottom .dock-tab-btn.active {
+  background: rgba(255, 255, 255, 0.14) !important;
+  color: #ffffff !important;
+  font-weight: var(--fw-title, 800) !important;
+}
+body.dashboard-page nav.dock-main-bar.dock-main-bar--bottom .dock-tab-dot {
+  width: 6px !important;
+  height: 6px !important;
+  border-radius: 999px !important;
+  background: rgba(255, 255, 255, 0.35) !important;
+  flex-shrink: 0 !important;
+}
+body.dashboard-page nav.dock-main-bar.dock-main-bar--bottom .dock-tab-btn.active .dock-tab-dot {
+  background: #ffffff !important;
+}
+
+/* 1:1 Tutor Desk Schedule Home inside CLASSROOMS */
+body.dashboard-page #classes-schedule-home {
+  display: flex !important;
+  flex-direction: column !important;
+  flex: 1 1 0 !important;
+  min-height: 0 !important;
+  width: 100% !important;
+  overflow: hidden !important;
+  background: var(--clr-surface-1, #e4e4e4) !important;
+}
+body.dashboard-page #classes-schedule-home.hidden {
+  display: none !important;
+}
+body.dashboard-page .lobby-schedule-header {
+  display: grid !important;
+  grid-template-columns: 1.15fr 0.85fr 0.9fr 1fr !important;
+  align-items: center !important;
+  height: 40px !important;
+  min-height: 40px !important;
+  padding: 0 10px !important;
+  background: var(--clr-surface-1, #e4e4e4) !important;
+  border-bottom: 1px solid rgba(20, 20, 20, 0.1) !important;
+  font-size: 12px !important;
+  font-weight: var(--fw-title, 800) !important;
+  color: #141414 !important;
+  text-transform: uppercase !important;
+  flex-shrink: 0 !important;
+}
+body.dashboard-page .lobby-schedule-header .ls-class { text-align: left !important; }
+body.dashboard-page .lobby-schedule-header .ls-room,
+body.dashboard-page .lobby-schedule-header .ls-tutor { text-align: center !important; }
+body.dashboard-page .lobby-schedule-header .ls-time { text-align: right !important; }
+body.dashboard-page .lobby-schedule-list {
+  flex: 1 1 0 !important;
+  min-height: 0 !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  padding: 10px !important;
+  display: grid !important;
+  grid-template-rows: repeat(5, minmax(60px, 1fr)) !important;
+  gap: 10px !important;
+  align-content: start !important;
+}
+body.dashboard-page .lobby-schedule-row {
+  display: grid !important;
+  grid-template-columns: 1.15fr 0.85fr 0.9fr 1fr !important;
+  align-items: center !important;
+  min-height: 50px !important;
+  padding: 0 10px !important;
+  border-radius: 10px !important;
+  background: #ffffff !important;
+  border: 1px solid transparent !important;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05) !important;
+  cursor: pointer !important;
+  box-sizing: border-box !important;
+  min-width: 0 !important;
+}
+body.dashboard-page .lobby-schedule-row.is-active {
+  background: var(--clr-surface-1, #e4e4e4) !important;
+  border: 1px solid #cbd5e1 !important;
+  border-left: 3px solid #141414 !important;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08) !important;
+}
+body.dashboard-page .lobby-schedule-row .ls-cell {
+  font-size: 12px !important;
+  font-weight: var(--fw-body, 600) !important;
+  color: #64748b !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  min-width: 0 !important;
+}
+body.dashboard-page .lobby-schedule-row.is-active .ls-cell {
+  color: #141414 !important;
+  font-weight: var(--fw-title, 800) !important;
+}
+body.dashboard-page .lobby-schedule-row .ls-class { text-align: left !important; }
+body.dashboard-page .lobby-schedule-row .ls-room,
+body.dashboard-page .lobby-schedule-row .ls-tutor { text-align: center !important; }
+body.dashboard-page .lobby-schedule-row .ls-time { text-align: right !important; font-variant-numeric: tabular-nums !important; }
+body.dashboard-page .lobby-tutor-btn {
+  border: none !important;
+  background: transparent !important;
+  padding: 4px 2px !important;
+  font: inherit !important;
+  color: inherit !important;
+  cursor: pointer !important;
+  width: 100% !important;
+  text-align: center !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+
+/* Classroom Detail Top Back Strip (30px) + Zero Horizontal Scroll */
+body.dashboard-page .classroom-detail-topbar {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  height: 30px !important;
+  min-height: 30px !important;
+  padding: 0 10px !important;
+  background: var(--clr-surface-1, #e4e4e4) !important;
+  border-bottom: 1px solid rgba(20, 20, 20, 0.1) !important;
+  flex-shrink: 0 !important;
+}
+body.dashboard-page .btn-back-classrooms {
+  border: none !important;
+  background: transparent !important;
+  color: #141414 !important;
+  font-size: 12px !important;
+  font-weight: var(--fw-title, 800) !important;
+  cursor: pointer !important;
+  padding: 0 !important;
+  height: 30px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+}
+body.dashboard-page .classroom-active-title {
+  font-size: 12px !important;
+  font-weight: var(--fw-strong, 700) !important;
+  color: #475569 !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  max-width: 60% !important;
+}
+body.dashboard-page .classroom-swipe-viewport {
+  display: flex !important;
+  flex-direction: column !important;
+  flex: 1 1 0 !important;
+  min-height: 0 !important;
+  overflow: hidden !important;
+  overflow-x: hidden !important;
+  touch-action: pan-y !important;
+}
+body.dashboard-page #bottom-dock-section,
+body.dashboard-page .classes-lobby-detail-view {
+  overflow-x: hidden !important;
+}
+/* Fix #dock-pane-classes active flex containment */
+html body.dashboard-page #dock-pane-classes.main-dock-pane.active {
+  display: flex !important;
+  flex-direction: column !important;
+  flex: 1 1 0% !important;
+  min-height: 0 !important;
+  width: 100% !important;
+  overflow: hidden !important;
+}
+
+/* LEFT 50% = EXACT 3-BOX GRID: Row 1 Class Name (full 30px) | Row 2 Grade Box (40px) + Predicate Box (rest) */
+html body.dashboard-page #unified-class-action-bar #dashboard-classes-bar,
+html[data-theme="light"] body.dashboard-page #unified-class-action-bar #dashboard-classes-bar,
+html[data-institution="CEC"][data-theme="light"] body.dashboard-page #unified-class-action-bar #dashboard-classes-bar,
+html[data-institution="TOP"][data-theme="light"] body.dashboard-page #unified-class-action-bar #dashboard-classes-bar {
+  display: grid !important;
+  grid-template-columns: 40px minmax(0, 1fr) !important;
+  grid-template-rows: 30px 30px !important;
+  align-items: stretch !important;
+  gap: 0 !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  height: 60px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  overflow: hidden !important;
+}
+html body.dashboard-page #unified-class-action-bar .classes-bar-left,
+html[data-theme="light"] body.dashboard-page #unified-class-action-bar .classes-bar-left {
+  grid-column: 1 / -1 !important;
+  grid-row: 1 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 100% !important;
+  height: 30px !important;
+  min-width: 0 !important;
+  padding: 0 10px !important;
+  margin: 0 !important;
+  border: none !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.28) !important;
+  background: transparent !important;
+  box-sizing: border-box !important;
+}
+html body.dashboard-page #unified-class-action-bar .class-capsule-grade-box,
+html[data-theme="light"] body.dashboard-page #unified-class-action-bar .class-capsule-grade-box {
+  grid-column: 1 !important;
+  grid-row: 2 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 40px !important;
+  height: 30px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border: none !important;
+  border-right: 1px solid rgba(255, 255, 255, 0.28) !important;
+  background: rgba(0, 0, 0, 0.14) !important;
+  box-sizing: border-box !important;
+}
+/* Hide dropdown caret — class switching is handled from the Schedule homepage */
+html body.dashboard-page #unified-class-action-bar .classes-bar-caret,
+html[data-theme="light"] body.dashboard-page #unified-class-action-bar .classes-bar-caret {
+  display: none !important;
+}
+html body.dashboard-page #unified-class-action-bar .class-capsule-grade-box #stat-overall-grade-value,
+html[data-theme="light"] body.dashboard-page #unified-class-action-bar .class-capsule-grade-box #stat-overall-grade-value,
+html[data-institution="CEC"][data-theme="light"] body.dashboard-page #unified-class-action-bar .class-capsule-grade-box #stat-overall-grade-value,
+html[data-institution="TOP"][data-theme="light"] body.dashboard-page #unified-class-action-bar .class-capsule-grade-box #stat-overall-grade-value {
+  font-size: 16px !important;
+  font-weight: var(--fw-title, 800) !important;
+  line-height: 1 !important;
+  color: #ffffff !important;
+  text-shadow: none !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+html body.dashboard-page #unified-class-action-bar .class-capsule-grade-box #stat-overall-grade-value svg,
+html body.dashboard-page #unified-class-action-bar .class-capsule-grade-box #stat-overall-grade-value svg path {
+  fill: #ffffff !important;
+  width: 20px !important;
+  height: 20px !important;
+}
+html body.dashboard-page #unified-class-action-bar #classes-bar-current-name,
+html[data-theme="light"] body.dashboard-page #unified-class-action-bar #classes-bar-current-name,
+html[data-institution="CEC"][data-theme="light"] body.dashboard-page #unified-class-action-bar #classes-bar-current-name,
+html[data-institution="TOP"][data-theme="light"] body.dashboard-page #unified-class-action-bar #classes-bar-current-name {
+  font-size: 12px !important;
+  font-weight: var(--fw-title, 800) !important;
+  line-height: 1 !important;
+  color: #ffffff !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  text-align: center !important;
+  flex: 1 1 0 !important;
+  min-width: 0 !important;
+}
+html body.dashboard-page #unified-class-action-bar .class-capsule-predicate-wrap,
+html[data-theme="light"] body.dashboard-page #unified-class-action-bar .class-capsule-predicate-wrap {
+  grid-column: 2 !important;
+  grid-row: 2 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  width: 100% !important;
+  height: 30px !important;
+  min-width: 0 !important;
+  padding: 0 10px !important;
+  margin: 0 !important;
+  border: none !important;
+  background: transparent !important;
+  box-sizing: border-box !important;
+}
+html body.dashboard-page #unified-class-action-bar .class-capsule-predicate-wrap #dashboard-achievement-text,
+html[data-theme="light"] body.dashboard-page #unified-class-action-bar .class-capsule-predicate-wrap #dashboard-achievement-text,
+html[data-institution="CEC"][data-theme="light"] body.dashboard-page #unified-class-action-bar .class-capsule-predicate-wrap #dashboard-achievement-text,
+html[data-institution="TOP"][data-theme="light"] body.dashboard-page #unified-class-action-bar .class-capsule-predicate-wrap #dashboard-achievement-text {
+  font-size: 12px !important;
+  font-weight: var(--fw-strong, 700) !important;
+  line-height: 1 !important;
+  letter-spacing: 0.04em !important;
+  text-transform: uppercase !important;
+  color: #ffffff !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  text-align: center !important;
+  width: 100% !important;
+}
+
+/* Right 50%: Short Type/Topic on left + Play Button in its OWN full-height right box */
+html body.dashboard-page #unified-class-action-bar .next-test-card {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: stretch !important;
+  justify-content: space-between !important;
+  gap: 0 !important;
+  padding: 0 !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  height: 60px !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+html body.dashboard-page #unified-class-action-bar .next-test-name-capsule {
+  flex: 1 1 0% !important;
+  min-width: 0 !important;
+  height: 60px !important;
+  padding: 0 10px !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  display: flex !important;
+  align-items: center !important;
+}
+html body.dashboard-page #unified-class-action-bar .next-test-capsule-info {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 2px !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  text-align: center !important;
+}
+html body.dashboard-page #unified-class-action-bar .next-test-primary-name {
+  font-size: 12px !important;
+  font-weight: var(--fw-title, 800) !important;
+  line-height: 1.2 !important;
+  color: #ffffff !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  width: 100% !important;
+  text-align: center !important;
+}
+html body.dashboard-page #unified-class-action-bar .next-test-topic-sub {
+  font-size: 12px !important;
+  font-weight: var(--fw-body, 600) !important;
+  line-height: 1.2 !important;
+  color: rgba(255, 255, 255, 0.9) !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  width: 100% !important;
+  text-align: center !important;
+}
+html body.dashboard-page #unified-class-action-bar .next-test-rem-box {
+  display: none !important;
+}
+html body.dashboard-page #unified-class-action-bar .next-test-play-capsule {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex-shrink: 0 !important;
+  width: 50px !important;
+  height: 60px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border: none !important;
+  border-left: 1px solid rgba(255, 255, 255, 0.28) !important;
+  background: rgba(0, 0, 0, 0.14) !important;
+  box-sizing: border-box !important;
+}
+html body.dashboard-page #unified-class-action-bar .next-test-go-btn {
+  width: 30px !important;
+  height: 30px !important;
+  min-width: 30px !important;
+  min-height: 30px !important;
+  padding: 0 !important;
+  border-radius: 999px !important;
+  border: none !important;
+  background: #ffffff !important;
+  color: var(--unified-grade-bg, #141414) !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  box-shadow: none !important;
+}
+html body.dashboard-page #unified-class-action-bar .next-test-go-btn svg,
+html body.dashboard-page #unified-class-action-bar .next-test-go-btn path,
+html body.dashboard-page #unified-class-action-bar .next-test-go-btn polygon {
+  fill: var(--unified-grade-bg, #141414) !important;
+  stroke: var(--unified-grade-bg, #141414) !important;
+  color: var(--unified-grade-bg, #141414) !important;
+}
+
+/* Inverted High-Contrast Bottom 40px 3-Tab Dock:
+   ACTIVE = Institution Dark (CEC #141414 / TOP #131C31) + White Text + Top Brand Accent Line
+   INACTIVE = White (#FFFFFF) + Dark Text (#141414) so it sits cleanly behind! */
+html[data-theme="light"][data-institution="CEC"] body.dashboard-page nav.dock-main-bar.dock-main-bar--bottom,
+html[data-institution="CEC"] body.dashboard-page nav.dock-main-bar.dock-main-bar--bottom,
+html[data-theme="light"][data-institution="TOP"] body.dashboard-page nav.dock-main-bar.dock-main-bar--bottom,
+html[data-institution="TOP"] body.dashboard-page nav.dock-main-bar.dock-main-bar--bottom {
+  background: #ffffff !important;
+  background-color: #ffffff !important;
+  border: 1px solid rgba(20, 20, 20, 0.12) !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1) !important;
+}
+html body.dashboard-page nav.dock-main-bar.dock-main-bar--bottom button.dock-tab-btn,
+html[data-theme="light"] body.dashboard-page nav.dock-main-bar.dock-main-bar--bottom button.dock-tab-btn,
+html[data-theme="light"][data-institution="CEC"] body.dashboard-page nav.dock-main-bar.dock-main-bar--bottom button.dock-tab-btn,
+html[data-theme="light"][data-institution="TOP"] body.dashboard-page nav.dock-main-bar.dock-main-bar--bottom button.dock-tab-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
+  line-height: 1 !important;
+  background: #ffffff !important;
+  background-image: var(--satin-sheen-btn-light) !important;
+  color: #141414 !important;
+  border: none !important;
+  border-right: 1px solid rgba(20, 20, 20, 0.12) !important;
+  border-top: none !important;
+  border-bottom: none !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), inset 0 -1px 2px rgba(0, 0, 0, 0.06) !important;
+  cursor: pointer !important;
+}
+html body.dashboard-page nav.dock-main-bar.dock-main-bar--bottom button.dock-tab-btn:last-child {
+  border-right: none !important;
+}
+html body.dashboard-page nav.dock-main-bar.dock-main-bar--bottom button.dock-tab-btn .tab-label-text,
+html body.dashboard-page nav.dock-main-bar.dock-main-bar--bottom button.dock-tab-btn .dock-tab-icon,
+html[data-theme="light"][data-institution="CEC"] body.dashboard-page nav.dock-main-bar.dock-main-bar--bottom button.dock-tab-btn .tab-label-text,
+html[data-theme="light"][data-institution="TOP"] body.dashboard-page nav.dock-main-bar.dock-main-bar--bottom button.dock-tab-btn .tab-label-text {
+  color: #141414 !important;
+  stroke: #141414 !important;
+  opacity: 1 !important;
+  line-height: 1 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+}
+html[data-institution="CEC"] body.dashboard-page nav.dock-main-bar.dock-main-bar--bottom button.dock-tab-btn.active,
+html[data-theme="light"][data-institution="CEC"] body.dashboard-page nav.dock-main-bar.dock-main-bar--bottom button.dock-tab-btn.active {
+  background: #141414 !important;
+  background-image: var(--satin-sheen-hdr) !important;
+  border-top: none !important;
+  color: #ffffff !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), inset 0 -2px 3px rgba(0, 0, 0, 0.45) !important;
+}
+html[data-institution="TOP"] body.dashboard-page nav.dock-main-bar.dock-main-bar--bottom button.dock-tab-btn.active,
+html[data-theme="light"][data-institution="TOP"] body.dashboard-page nav.dock-main-bar.dock-main-bar--bottom button.dock-tab-btn.active {
+  background: #131c31 !important;
+  background-image: var(--satin-sheen-hdr) !important;
+  border-top: none !important;
+  color: #ffffff !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), inset 0 -2px 3px rgba(0, 0, 0, 0.45) !important;
+}
+html body.dashboard-page nav.dock-main-bar.dock-main-bar--bottom button.dock-tab-btn.active .tab-label-text,
+html body.dashboard-page nav.dock-main-bar.dock-main-bar--bottom button.dock-tab-btn.active .dock-tab-icon,
+html[data-theme="light"][data-institution="CEC"] body.dashboard-page nav.dock-main-bar.dock-main-bar--bottom button.dock-tab-btn.active .tab-label-text,
+html[data-theme="light"][data-institution="TOP"] body.dashboard-page nav.dock-main-bar.dock-main-bar--bottom button.dock-tab-btn.active .tab-label-text {
+  color: #ffffff !important;
+  stroke: #ffffff !important;
+  opacity: 1 !important;
+  font-weight: var(--fw-title, 800) !important;
+}
+html body.dashboard-page nav.dock-main-bar.dock-main-bar--bottom .dock-tab-icon {
+  flex-shrink: 0 !important;
+}
+
+/* ============================================================
+   CLEAN 2-PANEL STACK (SPACIOUS, BREATHABLE) + CLEAN SCHEDULE LIST
+   Replaces cramped 50/50 60px box-grid per user feedback
+   ============================================================ */
+html body.dashboard-page #unified-class-action-bar.unified-split-bar,
+html[data-theme="light"] body.dashboard-page #unified-class-action-bar.unified-split-bar {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  width: 100% !important;
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  gap: 10px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+  overflow: visible !important;
+}
+html body.dashboard-page #unified-class-action-bar.unified-split-bar.hidden {
+  display: none !important;
+}
+
+/* Panel 1: Clean 40px Single-Line Class + Predicate + Grade Bar */
+html body.dashboard-page #unified-class-action-bar #dashboard-classes-section.is-class-grade-capsule,
+html[data-theme="light"] body.dashboard-page #unified-class-action-bar #dashboard-classes-section.is-class-grade-capsule,
+html[data-institution="CEC"][data-theme="light"] body.dashboard-page #unified-class-action-bar #dashboard-classes-section.is-class-grade-capsule,
+html[data-institution="TOP"][data-theme="light"] body.dashboard-page #unified-class-action-bar #dashboard-classes-section.is-class-grade-capsule {
+  display: flex !important;
+  width: 100% !important;
+  height: 40px !important;
+  min-height: 40px !important;
+  max-height: 40px !important;
+  border-radius: 10px !important;
+  border: none !important;
+  background: var(--unified-grade-bg, var(--grade-a, #2e6f24)) !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.14) !important;
+  overflow: hidden !important;
+}
+html body.dashboard-page #unified-class-action-bar #dashboard-classes-bar,
+html[data-theme="light"] body.dashboard-page #unified-class-action-bar #dashboard-classes-bar,
+html[data-institution="CEC"][data-theme="light"] body.dashboard-page #unified-class-action-bar #dashboard-classes-bar,
+html[data-institution="TOP"][data-theme="light"] body.dashboard-page #unified-class-action-bar #dashboard-classes-bar {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  width: 100% !important;
+  height: 40px !important;
+  padding: 0 !important;
+  gap: 0 !important;
+  background: transparent !important;
+}
+html body.dashboard-page #unified-class-action-bar .classes-bar-left,
+html[data-theme="light"] body.dashboard-page #unified-class-action-bar .classes-bar-left {
+  flex: 1 1 0 !important;
+  min-width: 0 !important;
+  height: 40px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  padding: 0 10px !important;
+  border: none !important;
+  border-right: 1px solid rgba(255, 255, 255, 0.24) !important;
+}
+html body.dashboard-page #unified-class-action-bar #classes-bar-current-name,
+html[data-theme="light"] body.dashboard-page #unified-class-action-bar #classes-bar-current-name,
+html[data-institution="CEC"][data-theme="light"] body.dashboard-page #unified-class-action-bar #classes-bar-current-name,
+html[data-institution="TOP"][data-theme="light"] body.dashboard-page #unified-class-action-bar #classes-bar-current-name {
+  text-align: left !important;
+  font-size: 12px !important;
+  font-weight: var(--fw-title, 800) !important;
+  color: #ffffff !important;
+}
+html body.dashboard-page #unified-class-action-bar .class-capsule-predicate-wrap,
+html[data-theme="light"] body.dashboard-page #unified-class-action-bar .class-capsule-predicate-wrap {
+  flex: 0 0 auto !important;
+  width: auto !important;
+  height: 40px !important;
+  padding: 0 10px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  border: none !important;
+}
+html body.dashboard-page #unified-class-action-bar .class-capsule-grade-box,
+html[data-theme="light"] body.dashboard-page #unified-class-action-bar .class-capsule-grade-box {
+  order: 3 !important;
+  flex: 0 0 40px !important;
+  width: 40px !important;
+  height: 40px !important;
+  border: none !important;
+  border-left: 1px solid rgba(255, 255, 255, 0.24) !important;
+  background: rgba(0, 0, 0, 0.14) !important;
+}
+
+/* Panel 2: Clean 60px Dark Next Test Action Bar */
+html body.dashboard-page #unified-class-action-bar #up-next-section.dashboard-next-test-deck,
+html[data-theme="light"] body.dashboard-page #unified-class-action-bar #up-next-section.dashboard-next-test-deck,
+html[data-institution="CEC"][data-theme="light"] body.dashboard-page #unified-class-action-bar #up-next-section.dashboard-next-test-deck,
+html[data-institution="TOP"][data-theme="light"] body.dashboard-page #unified-class-action-bar #up-next-section.dashboard-next-test-deck {
+  display: flex !important;
+  width: 100% !important;
+  height: 60px !important;
+  min-height: 60px !important;
+  max-height: 60px !important;
+  border-radius: 10px !important;
+  border: none !important;
+  background: #141414 !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18) !important;
+  overflow: hidden !important;
+}
+html[data-institution="TOP"] body.dashboard-page #unified-class-action-bar #up-next-section.dashboard-next-test-deck,
+html[data-institution="TOP"][data-theme="light"] body.dashboard-page #unified-class-action-bar #up-next-section.dashboard-next-test-deck {
+  background: #131c31 !important;
+}
+html body.dashboard-page #unified-class-action-bar #up-next-container,
+html body.dashboard-page #unified-class-action-bar #up-next-container > *,
+html body.dashboard-page #unified-class-action-bar .next-test-card,
+html body.dashboard-page #unified-class-action-bar .next-test-name-capsule,
+html body.dashboard-page #unified-class-action-bar .next-test-play-capsule {
+  height: 60px !important;
+}
+html body.dashboard-page #unified-class-action-bar .next-test-capsule-info {
+  align-items: flex-start !important;
+  text-align: left !important;
+}
+html body.dashboard-page #unified-class-action-bar .next-test-primary-name,
+html body.dashboard-page #unified-class-action-bar .next-test-topic-sub {
+  text-align: left !important;
+}
+html body.dashboard-page #unified-class-action-bar .next-test-play-capsule {
+  border-left: 1px solid rgba(255, 255, 255, 0.16) !important;
+  background: transparent !important;
+}
+html body.dashboard-page #unified-class-action-bar .next-test-go-btn svg,
+html body.dashboard-page #unified-class-action-bar .next-test-go-btn path,
+html body.dashboard-page #unified-class-action-bar .next-test-go-btn polygon {
+  fill: #141414 !important;
+  stroke: #141414 !important;
+  color: #141414 !important;
+}
+
+/* Clean Breathable Class Schedule List (Student Level Scoped) */
+body.dashboard-page .lobby-schedule-header {
+  display: none !important;
+}
+body.dashboard-page .lobby-schedule-row.lobby-schedule-row--clean {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 10px !important;
+  min-height: 60px !important;
+  padding: 10px !important;
+  background: #ffffff !important;
+  border-radius: 10px !important;
+  border: 1px solid rgba(20, 20, 20, 0.06) !important;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.05) !important;
+}
+body.dashboard-page .lobby-schedule-row.lobby-schedule-row--clean.is-active {
+  background: var(--clr-surface-1, #e4e4e4) !important;
+  border: 1px solid #cbd5e1 !important;
+  border-left: 3px solid #141414 !important;
+}
+body.dashboard-page .lobby-schedule-row--clean .ls-main-col {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  gap: 4px !important;
+  flex: 1 1 0 !important;
+  min-width: 0 !important;
+}
+body.dashboard-page .lobby-schedule-row--clean .ls-class {
+  font-size: 14px !important;
+  font-weight: var(--fw-title, 800) !important;
+  color: #141414 !important;
+  text-align: left !important;
+}
+body.dashboard-page .lobby-schedule-row--clean .ls-meta {
+  font-size: 12px !important;
+  font-weight: var(--fw-body, 600) !important;
+  color: #475569 !important;
+  text-align: left !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  width: 100% !important;
+}
+body.dashboard-page .lobby-schedule-row--clean .ls-tutor-inline {
+  display: inline !important;
+  width: auto !important;
+  padding: 0 !important;
+  font-size: 12px !important;
+  font-weight: var(--fw-strong, 700) !important;
+  color: #141414 !important;
+  text-decoration: underline !important;
+  text-underline-offset: 2px !important;
+}
+body.dashboard-page .lobby-schedule-row--clean .ls-chevron {
+  font-size: 20px !important;
+  font-weight: var(--fw-strong, 700) !important;
+  color: #64748b !important;
+  line-height: 1 !important;
+  flex-shrink: 0 !important;
+}
+
+/* Single Bottom Action Capsule Only — Class/Predicate/Grade now lives inside the Classrooms list! */
+html body.dashboard-page #unified-class-action-bar #dashboard-classes-section.is-class-grade-capsule,
+html[data-theme="light"] body.dashboard-page #unified-class-action-bar #dashboard-classes-section.is-class-grade-capsule,
+html[data-institution="CEC"][data-theme="light"] body.dashboard-page #unified-class-action-bar #dashboard-classes-section.is-class-grade-capsule,
+html[data-institution="TOP"][data-theme="light"] body.dashboard-page #unified-class-action-bar #dashboard-classes-section.is-class-grade-capsule {
+  display: none !important;
+}
+
+/* Right-side Predicate + Grade Chip inside each Classroom List Row */
+body.dashboard-page .lobby-schedule-row--clean .ls-grade-col {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  gap: 8px !important;
+  flex-shrink: 0 !important;
+}
+body.dashboard-page .lobby-schedule-row--clean .ls-predicate {
+  font-size: 12px !important;
+  font-weight: var(--fw-strong, 700) !important;
+  color: #475569 !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.03em !important;
+  white-space: nowrap !important;
+}
+body.dashboard-page .lobby-schedule-row--clean .ls-grade-chip {
+  width: 30px !important;
+  height: 30px !important;
+  min-width: 30px !important;
+  border-radius: 8px !important;
+  color: #ffffff !important;
+  font-size: 14px !important;
+  font-weight: var(--fw-title, 800) !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  line-height: 1 !important;
+}
+
+/* Modern Fixed-1/5 Slot Capsule List: [TIME  |  CLASS NAME + PREDICATE  |  [GRADE]] (TOP 1-class never stretches!) */
+body.dashboard-page .lobby-schedule-row.lobby-schedule-row--capsule {
+  display: grid !important;
+  grid-template-columns: 70px minmax(0, 1fr) 40px !important;
+  align-items: center !important;
+  gap: 10px !important;
+  min-height: 60px !important;
+  height: 100% !important;
+  padding: 10px !important;
+  background: #ffffff !important;
+  border-radius: 10px !important;
+  border: 1px solid rgba(20, 20, 20, 0.08) !important;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04) !important;
+  cursor: pointer !important;
+  box-sizing: border-box !important;
+}
+body.dashboard-page .lobby-schedule-row.lobby-schedule-row--capsule.is-non-cbt {
+  cursor: default !important;
+  background: #f8fafc !important;
+}
+body.dashboard-page .lobby-schedule-row.lobby-schedule-row--capsule.is-active {
+  background: var(--clr-surface-1, #e4e4e4) !important;
+  border: 1px solid #cbd5e1 !important;
+  border-left: 4px solid #141414 !important;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.08) !important;
+}
+body.dashboard-page .lobby-schedule-row--capsule .ls-time-col {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 2px !important;
+  height: 100% !important;
+  padding-right: 10px !important;
+  border-right: 1px solid rgba(20, 20, 20, 0.1) !important;
+  font-variant-numeric: tabular-nums !important;
+}
+body.dashboard-page .lobby-schedule-row--capsule .ls-time-start {
+  font-size: 12px !important;
+  font-weight: var(--fw-title, 800) !important;
+  color: #141414 !important;
+  line-height: 1.2 !important;
+  width: 100% !important;
+  text-align: center !important;
+  padding-bottom: 4px !important;
+  margin-bottom: 2px !important;
+  border-bottom: 1px solid rgba(20, 20, 20, 0.16) !important;
+}
+body.dashboard-page .lobby-schedule-row--capsule .ls-time-end {
+  font-size: 12px !important;
+  font-weight: var(--fw-body, 600) !important;
+  color: #64748b !important;
+  line-height: 1.2 !important;
+  width: 100% !important;
+  text-align: center !important;
+  padding-top: 2px !important;
+}
+body.dashboard-page .lobby-schedule-row--capsule .ls-center-col {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  justify-content: center !important;
+  gap: 3px !important;
+  min-width: 0 !important;
+}
+body.dashboard-page .lobby-schedule-row--capsule .ls-class {
+  font-size: 14px !important;
+  font-weight: var(--fw-title, 800) !important;
+  color: #141414 !important;
+  text-align: left !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  width: 100% !important;
+  line-height: 1.2 !important;
+}
+body.dashboard-page .lobby-schedule-row--capsule.is-non-cbt .ls-class {
+  color: #475569 !important;
+  font-weight: var(--fw-strong, 700) !important;
+}
+body.dashboard-page .lobby-schedule-row--capsule .ls-status-sub {
+  font-size: 12px !important;
+  font-weight: var(--fw-strong, 700) !important;
+  color: #64748b !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.03em !important;
+  line-height: 1.1 !important;
+}
+body.dashboard-page .lobby-schedule-row--capsule.is-active .ls-status-sub {
+  color: #141414 !important;
+}
+body.dashboard-page .lobby-schedule-row--capsule .ls-grade-col {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex-shrink: 0 !important;
+}
+body.dashboard-page .lobby-schedule-row--capsule .ls-grade-chip {
+  width: 40px !important;
+  height: 40px !important;
+  min-width: 40px !important;
+  border-radius: 10px !important;
+  color: #ffffff !important;
+  font-size: 16px !important;
+  font-weight: var(--fw-title, 800) !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  line-height: 1 !important;
+}
+
+/* Enhanced Surface Contrast, Tap Feel, NOW tag & Single-Class Summary Card */
+body.dashboard-page #classes-schedule-home {
+  background: #e9edf2 !important;
+}
+html[data-institution="CEC"] body.dashboard-page #classes-schedule-home {
+  background: #ebebeb !important;
+}
+body.dashboard-page .lobby-schedule-list.is-single-class {
+  grid-template-rows: auto auto !important;
+  align-content: start !important;
+}
+body.dashboard-page .lobby-schedule-row.lobby-schedule-row--capsule.is-cbt:active {
+  background: #f1f5f9 !important;
+}
+body.dashboard-page .lobby-schedule-row--capsule .ls-title-row {
+  display: flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  width: 100% !important;
+  min-width: 0 !important;
+}
+body.dashboard-page .lobby-schedule-row--capsule .ls-now-tag {
+  font-size: 12px !important;
+  font-weight: var(--fw-title, 800) !important;
+  color: #ffffff !important;
+  background: #141414 !important;
+  padding: 2px 6px !important;
+  border-radius: 6px !important;
+  line-height: 1.1 !important;
+  flex-shrink: 0 !important;
+}
+html[data-institution="TOP"] body.dashboard-page .lobby-schedule-row--capsule .ls-now-tag {
+  background: #9f465c !important;
+}
+html[data-institution="CEC"] body.dashboard-page .lobby-schedule-row--capsule .ls-now-tag {
+  background: #b58900 !important;
+  color: #141414 !important;
+}
+body.dashboard-page .lobby-single-summary {
+  background: #ffffff !important;
+  border-radius: 10px !important;
+  padding: 10px !important;
+  border: 1px solid rgba(20, 20, 20, 0.08) !important;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06) !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 10px !important;
+  cursor: pointer !important;
+}
+body.dashboard-page .lss-head {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+}
+body.dashboard-page .lss-title {
+  font-size: 12px !important;
+  font-weight: var(--fw-title, 800) !important;
+  color: #475569 !important;
+  letter-spacing: 0.04em !important;
+}
+body.dashboard-page .lss-pct {
+  font-size: 14px !important;
+  font-weight: var(--fw-title, 800) !important;
+  font-variant-numeric: tabular-nums !important;
+}
+body.dashboard-page .lss-track {
+  width: 100% !important;
+  height: 10px !important;
+  border-radius: 999px !important;
+  background: #e2e8f0 !important;
+  overflow: hidden !important;
+}
+body.dashboard-page .lss-fill {
+  height: 100% !important;
+  border-radius: 999px !important;
+}
+body.dashboard-page .lss-metrics {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 10px !important;
+}
+body.dashboard-page .lss-metric {
+  background: #f1f5f9 !important;
+  border-radius: 10px !important;
+  padding: 10px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  gap: 2px !important;
+}
+body.dashboard-page .lss-m-lbl {
+  font-size: 12px !important;
+  font-weight: var(--fw-strong, 700) !important;
+  color: #64748b !important;
+}
+body.dashboard-page .lss-m-val {
+  font-size: 16px !important;
+  font-weight: var(--fw-title, 800) !important;
+  color: #141414 !important;
+  font-variant-numeric: tabular-nums !important;
+}
+
+/* CTA Grade-Colored Bar + Symmetrical 60×60px Square Left (Exit Left-Arrow) & Right (Play/Lock) */
+html body.dashboard-page #unified-class-action-bar #up-next-section.dashboard-next-test-deck,
+html[data-theme="light"] body.dashboard-page #unified-class-action-bar #up-next-section.dashboard-next-test-deck,
+html[data-institution="CEC"][data-theme="light"] body.dashboard-page #unified-class-action-bar #up-next-section.dashboard-next-test-deck,
+html[data-institution="TOP"][data-theme="light"] body.dashboard-page #unified-class-action-bar #up-next-section.dashboard-next-test-deck {
+  flex-direction: row !important;
+  align-items: stretch !important;
+  gap: 0 !important;
+  background: var(--unified-grade-bg, #141414) !important;
+  background-color: var(--unified-grade-bg, #141414) !important;
+}
+html body.dashboard-page #unified-class-action-bar .btn-cta-back-door {
+  flex: 0 0 60px !important;
+  width: 60px !important;
+  min-width: 60px !important;
+  height: 60px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: none !important;
+  border-right: 1px solid rgba(255, 255, 255, 0.35) !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  color: #ffffff !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  cursor: pointer !important;
+  box-sizing: border-box !important;
+}
+html body.dashboard-page #unified-class-action-bar .btn-cta-back-door:active {
+  background: rgba(0, 0, 0, 0.28) !important;
+}
+html body.dashboard-page #unified-class-action-bar #up-next-container {
+  flex: 1 1 0 !important;
+  min-width: 0 !important;
+  width: auto !important;
+}
+html body.dashboard-page #unified-class-action-bar .next-test-play-capsule {
+  flex: 0 0 60px !important;
+  width: 60px !important;
+  min-width: 60px !important;
+  height: 60px !important;
+  padding: 0 !important;
+  border: none !important;
+  border-left: 1.5px solid rgba(255, 255, 255, 0.38) !important;
+  border-radius: 0 !important;
+  background: rgba(0, 0, 0, 0.14) !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  box-sizing: border-box !important;
+}
+html body.dashboard-page #unified-class-action-bar .next-test-play-capsule .next-test-go-btn,
+html body.dashboard-page #unified-class-action-bar .next-test-play-capsule .next-test-status-icon,
+html body.dashboard-page #unified-class-action-bar .next-test-play-capsule .is-single-capsule-play,
+html body.dashboard-page #unified-class-action-bar .next-test-play-capsule .is-exam-lock {
+  width: 40px !important;
+  height: 40px !important;
+  min-width: 40px !important;
+  min-height: 40px !important;
+  border-radius: 50% !important;
+  background: #ffffff !important;
+  border: none !important;
+  box-shadow: none !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  line-height: 1 !important;
+}
+/* Grade C Durian White Text & Icons (per user mandate) */
+html body.dashboard-page #unified-class-action-bar.is-grade-c-ink .next-test-card *,
+html body.dashboard-page #unified-class-action-bar.is-grade-c-ink .btn-cta-back-door {
+  color: #ffffff !important;
+  stroke: #ffffff !important;
+}
+html body.dashboard-page #unified-class-action-bar.is-grade-c-ink .next-test-topic-sub {
+  color: #ffffff !important;
+}
+/* Clean flat solid CTA panel — zero bottom shadow/lip */
+html body.dashboard-page #unified-class-action-bar #up-next-section.dashboard-next-test-deck {
+  box-shadow: none !important;
+  margin-bottom: 0 !important;
+  padding-bottom: 0 !important;
+}
+html body.dashboard-page #unified-class-action-bar .btn-cta-back-door svg {
+  display: block !important;
+  margin: 0 !important;
+}
+html body.dashboard-page #unified-class-action-bar .next-test-capsule-info {
+  justify-content: center !important;
+  align-items: flex-start !important;
+  line-height: 1.2 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+html body.dashboard-page #unified-class-action-bar .next-test-play-capsule .next-test-go-btn svg,
+html body.dashboard-page #unified-class-action-bar .next-test-play-capsule .next-test-go-btn path,
+html body.dashboard-page #unified-class-action-bar .next-test-play-capsule .next-test-go-btn polygon {
+  fill: var(--unified-grade-bg, #141414) !important;
+  stroke: var(--unified-grade-bg, #141414) !important;
+  color: var(--unified-grade-bg, #141414) !important;
+}
+
+/* Ultra-high-specificity CTA overrides (beats lines 8442-8476 light/institution locks) */
+html[data-theme="light"] body.dashboard-page #unified-class-action-bar #up-next-section .next-test-card .next-test-play-capsule,
+html[data-institution="CEC"][data-theme="light"] body.dashboard-page #unified-class-action-bar #up-next-section .next-test-card .next-test-play-capsule,
+html[data-institution="TOP"][data-theme="light"] body.dashboard-page #unified-class-action-bar #up-next-section .next-test-card .next-test-play-capsule,
+html body.dashboard-page #unified-class-action-bar #up-next-section .next-test-card .next-test-play-capsule {
+  flex: 0 0 60px !important;
+  width: 60px !important;
+  min-width: 60px !important;
+  max-width: 60px !important;
+  height: 60px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border: none !important;
+  border-left: 1px solid rgba(255, 255, 255, 0.35) !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  box-sizing: border-box !important;
+}
+html[data-theme="light"] body.dashboard-page #unified-class-action-bar #up-next-section .next-test-play-capsule .next-test-go-btn.is-single-capsule-play,
+html[data-theme="light"] body.dashboard-page #unified-class-action-bar #up-next-section .next-test-play-capsule .next-test-status-icon.is-single-capsule-play,
+html[data-institution="CEC"][data-theme="light"] body.dashboard-page #unified-class-action-bar #up-next-section .next-test-play-capsule .next-test-go-btn.is-single-capsule-play,
+html[data-institution="CEC"][data-theme="light"] body.dashboard-page #unified-class-action-bar #up-next-section .next-test-play-capsule .next-test-status-icon.is-single-capsule-play,
+html[data-institution="TOP"][data-theme="light"] body.dashboard-page #unified-class-action-bar #up-next-section .next-test-play-capsule .next-test-go-btn.is-single-capsule-play,
+html[data-institution="TOP"][data-theme="light"] body.dashboard-page #unified-class-action-bar #up-next-section .next-test-play-capsule .next-test-status-icon.is-single-capsule-play {
+  width: 40px !important;
+  height: 40px !important;
+  min-width: 40px !important;
+  min-height: 40px !important;
+  max-width: 40px !important;
+  max-height: 40px !important;
+  border-radius: 50% !important;
+  background: #ffffff !important;
+  border: none !important;
+  box-shadow: none !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 0 !important;
+  margin: 0 !important;
+}
+
+/* Grade C Durian White Text & Icons (per user mandate) */
+html body.dashboard-page #unified-class-action-bar.is-grade-c-ink #up-next-section .next-test-primary-name,
+html[data-theme="light"] body.dashboard-page #unified-class-action-bar.is-grade-c-ink #up-next-section .next-test-primary-name,
+html[data-institution="CEC"][data-theme="light"] body.dashboard-page #unified-class-action-bar.is-grade-c-ink #up-next-section .next-test-primary-name,
+html[data-institution="TOP"][data-theme="light"] body.dashboard-page #unified-class-action-bar.is-grade-c-ink #up-next-section .next-test-primary-name,
+html body.dashboard-page #unified-class-action-bar.is-grade-c-ink .btn-cta-back-door {
+  color: #ffffff !important;
+  stroke: #ffffff !important;
+}
+html body.dashboard-page #unified-class-action-bar.is-grade-c-ink #up-next-section .next-test-topic-sub,
+html[data-theme="light"] body.dashboard-page #unified-class-action-bar.is-grade-c-ink #up-next-section .next-test-topic-sub,
+html[data-institution="CEC"][data-theme="light"] body.dashboard-page #unified-class-action-bar.is-grade-c-ink #up-next-section .next-test-topic-sub,
+html[data-institution="TOP"][data-theme="light"] body.dashboard-page #unified-class-action-bar.is-grade-c-ink #up-next-section .next-test-topic-sub {
+  color: #ffffff !important;
+}
+html body.dashboard-page #unified-class-action-bar.is-grade-c-ink .btn-cta-back-door,
+html[data-theme="light"] body.dashboard-page #unified-class-action-bar.is-grade-c-ink #up-next-section .next-test-card .next-test-play-capsule,
+html[data-institution="CEC"][data-theme="light"] body.dashboard-page #unified-class-action-bar.is-grade-c-ink #up-next-section .next-test-card .next-test-play-capsule {
+  border-color: rgba(255, 255, 255, 0.35) !important;
+}
+
+/* Dead-center vertical alignment for CTA middle text */
+html body.dashboard-page #unified-class-action-bar #up-next-section .next-test-name-capsule {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  height: 60px !important;
+  padding: 0 10px !important;
+  margin: 0 !important;
+}
+html body.dashboard-page #unified-class-action-bar #up-next-section .next-test-capsule-info {
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: center !important;
+  align-items: flex-start !important;
+  gap: 2px !important;
+  height: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+html body.dashboard-page #unified-class-action-bar #up-next-section .next-test-primary-name,
+html body.dashboard-page #unified-class-action-bar #up-next-section .next-test-topic-sub {
+  margin: 0 !important;
+  padding: 0 !important;
+  line-height: 1.25 !important;
+}
+
+body.dashboard-page #classes-lobby-detail-view.hidden,
+body.dashboard-page #classroom-subtab-bar.hidden {
+  display: none !important;
+}
+
+/* ============================================================
+   #profile-modal — Single Hybrid Light Theme SSOT (Full-Screen Above 40px Banner)
+   Fixes: dark header/footer, pinned bottom CLOSE, readable dark ink on white cards
+   ============================================================ */
+html body.dashboard-page #profile-modal .profile-modal-box {
+  background: var(--tier-inset) !important;
+  color: #141414 !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  display: flex !important;
+  flex-direction: column !important;
+  height: 100% !important;
+  max-height: 100% !important;
+  width: 100% !important;
+  max-width: 100% !important;
+}
+html body.dashboard-page #profile-modal .profile-modal-header {
+  background: var(--hdr-dark) !important;
+  background-image: var(--satin-sheen-hdr) !important;
+  box-shadow: var(--satin-shadow-hdr) !important;
+  border-bottom: 1.5px solid rgba(255, 255, 255, 0.14) !important;
+  height: 40px !important;
+  min-height: 40px !important;
+  max-height: 40px !important;
+  flex-shrink: 0 !important;
+}
+html body.dashboard-page #profile-modal .profile-modal-header h3 {
+  color: #ffffff !important;
+  font-size: 16px !important;
+  font-weight: var(--fw-title) !important;
+}
+html body.dashboard-page #profile-modal .profile-cv-body {
+  flex: 1 1 0 !important;
+  min-height: 0 !important;
+  overflow-y: auto !important;
+  padding: 10px !important;
+  gap: 10px !important;
+  background: transparent !important;
+}
+html body.dashboard-page #profile-modal .profile-cv-card,
+html body.dashboard-page #profile-modal .profile-cv-hero {
+  background: #ffffff !important;
+  border: none !important;
+  border-radius: 10px !important;
+  color: #141414 !important;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06) !important;
+}
+html body.dashboard-page #profile-modal .profile-cv-hero-details,
+html body.dashboard-page #profile-modal .profile-cv-card * {
+  text-shadow: none !important;
+}
+html body.dashboard-page #profile-modal .profile-cv-name,
+html body.dashboard-page #profile-modal .profile-cv-edu,
+html body.dashboard-page #profile-modal #prof-name,
+html body.dashboard-page #profile-modal #prof-education {
+  color: #141414 !important;
+}
+html body.dashboard-page #profile-modal .profile-cv-row,
+html body.dashboard-page #profile-modal .profile-cv-label,
+html body.dashboard-page #profile-modal .profile-cv-val,
+html body.dashboard-page #profile-modal #prof-dob,
+html body.dashboard-page #profile-modal #prof-age,
+html body.dashboard-page #profile-modal #prof-religion,
+html body.dashboard-page #profile-modal #prof-address {
+  color: #334155 !important;
+}
+html body.dashboard-page #profile-modal .profile-class-row,
+html body.dashboard-page #profile-modal .profile-pin-box,
+html body.dashboard-page #profile-modal .profile-security-row {
+  background: var(--tier-inset) !important;
+  color: #141414 !important;
+  border: 1px solid var(--tier-hairline) !important;
+  border-radius: 10px !important;
+}
+html body.dashboard-page #profile-modal .profile-class-row span,
+html body.dashboard-page #profile-modal .profile-pin-display {
+  color: #141414 !important;
+}
+html body.dashboard-page #profile-modal .profile-modal-footer {
+  background: var(--hdr-dark) !important;
+  background-image: var(--satin-sheen-ftr) !important;
+  box-shadow: var(--satin-shadow-ftr) !important;
+  border-top: 1.5px solid rgba(255, 255, 255, 0.14) !important;
+  height: 40px !important;
+  min-height: 40px !important;
+  max-height: 40px !important;
+  padding: 0 10px !important;
+  flex-shrink: 0 !important;
+  margin-top: auto !important;
+}
+html[data-institution="CEC"] body.dashboard-page #profile-modal .profile-modal-footer {
+  background: #141414 !important;
+}
+html body.dashboard-page #profile-modal .profile-modal-footer .btn,
+html body.dashboard-page #profile-modal .btn-profile-modal-footer-close {
+  height: 30px !important;
+  min-height: 30px !important;
+  max-height: 30px !important;
+  line-height: 30px !important;
+  padding: 0 20px !important;
+  background: transparent !important;
+  background-image: none !important;
+  border: 1.5px solid rgba(238, 238, 238, 0.55) !important;
+  border-radius: 10px !important;
+  color: #eeeeee !important;
+  font-size: 12px !important;
+  font-weight: var(--fw-strong) !important;
+}
+html body.dashboard-page #profile-modal .profile-modal-footer .btn:hover,
+html body.dashboard-page #profile-modal .btn-profile-modal-footer-close:hover {
+  background: #eeeeee !important;
+  color: #141414 !important;
+  border-color: #eeeeee !important;
 }

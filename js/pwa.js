@@ -22,7 +22,7 @@ if (typeof window !== 'undefined') {
 
 // ─── DEPLOY VERSION: Keep in sync with BUILD_DATE in sw.js ───────────────────
 // Update this string every deploy so browsers re-fetch the latest sw.js.
-const SW_VERSION = '20261226_v381';
+const SW_VERSION = '20261226_v382';
 
 function resolveCurrentPwaIdentity() {
   if (typeof window === 'undefined') return null;
