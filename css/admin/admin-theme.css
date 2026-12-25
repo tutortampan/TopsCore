@@ -69,56 +69,6 @@ body.admin-body[data-theme="navy"] {
   --grade-star-glow: rgba(34, 197, 94, 0.35);
 }
 
-/* ── 2. BLACK / CHARCOAL MODERN MODE (Antigravity IDE & VS Code Dark Modern SSOT) ── */
-body.admin-body[data-theme="black"] {
-  --fw-body: 600;
-  --fw-strong: 700;
-  --fw-title: 800;
-  --admin-canvas-bg: #141414;        /* Level 0: Outer Viewport Canvas (#141414 Deep Matte Charcoal) */
-  --admin-surface-bg: #181818;       /* Level 1: Workspace Canvas (#181818 Neutral Charcoal) */
-  --admin-surface-card: #212121;     /* Level 2: Workstation Cards & Editor BG (#212121 Elevated Charcoal) */
-  --admin-surface-subtle: #1c1c1c;   /* Level 2b: Subtle Row Zebra (#1c1c1c) */
-  
-  --admin-header-bg: #2a2a2a;        /* Level 3: Authoritative Header & Table Headers (#2a2a2a Matte Charcoal) */
-  --admin-header-height: 30px;
-  --admin-footer-height: 30px;
-  --topbar-tab-active-bg: #1c1c1c;
-  
-  --admin-input-bg: #242424;         /* Level 4: Inputs, Selects & Floating Menus (#242424) */
-  --admin-input-border: #383838;
-  --admin-input-focus-border: #38bdf8;
-  
-  --admin-text-main: #f3f4f6;        /* Crisp Soft White (No Halation / Anti-Glare) */
-  --admin-text-muted: #a1a1aa;       /* Zinc 400 */
-  --admin-text-dim: #8a8a93;         /* Balanced Zinc (AA on #212121) */
-  
-  --admin-border-subtle: #383838;    /* Adaptive Table Gridlines & Card Borders (#383838) */
-  --admin-border-active: #404040;
-  --admin-border-divider: #52525b;
-  --admin-border-perimeter: #52525b;
-  
-  --admin-row-hover: #262626;
-  --admin-row-zebra: #1e1e1e;
-  
-  --admin-scrollbar-thumb: rgba(255, 255, 255, 0.18);
-  --admin-scrollbar-track: transparent;
-  
-  --admin-accent: var(--primary-tactical, #eeeeee);
-  --admin-accent-hover: var(--primary-tactical, #eeeeee);
-  --admin-accent-glow: transparent;
-
-  /* Legacy / Alias Tokens for Cross-Module Stability */
-  --admin-bg-card: var(--admin-surface-card);
-  --admin-bg-main: var(--admin-surface-bg);
-  --admin-bg-input: var(--admin-input-bg);
-  --admin-border-medium: var(--admin-border-active);
-
-  /* Admin Workstation: 100% & Star (★) use Green (Purple is reserved for Student Result Page) */
-  --grade-star: #22c55e;
-  --grade-star-rgb: 34, 197, 94;
-  --grade-star-glow: rgba(34, 197, 94, 0.35);
-}
-
 /* ── 3. LIGHT MODE (Tiered Grey Canvas & Clean Excel Paper Table) ── */
 body.admin-body[data-theme="light"] {
   /* Unified 3-Tier Font Weight Tokens (Single Theme SSOT: 600 · 700 · 800) */
@@ -211,271 +161,6 @@ body.admin-body[data-theme="light"] {
 }
 
 /* ── 4. THEME-SPECIFIC STRUCTURAL & PANEL BINDINGS ── */
-
-/* ── A. NAVY MODE (Default Signature Slate Navy) ── */
-body.admin-body,
-body.admin-body[data-theme="navy"] {
-  background-color: var(--admin-canvas-bg);
-}
-
-body.admin-body[data-theme="navy"] .admin-topbar,
-body.admin-body:not([data-theme]) .admin-topbar {
-  background: #0f172a !important;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
-}
-
-body.admin-body[data-theme="navy"] .admin-bottom-infobar,
-body.admin-body:not([data-theme]) .admin-bottom-infobar {
-  background: #0f172a !important;
-  border-top: 1px solid rgba(255, 255, 255, 0.08) !important;
-  color: #f8fafc !important;
-}
-
-body.admin-body[data-theme="navy"] .admin-sidebar,
-body.admin-body:not([data-theme]) .admin-sidebar {
-  background: #090d16 !important;
-  border-right: 1px solid rgba(255, 255, 255, 0.08) !important;
-}
-
-body.admin-body[data-theme="navy"] #admin-content-area,
-body.admin-body:not([data-theme]) #admin-content-area,
-body.admin-body[data-theme="navy"] .admin-content,
-body.admin-body:not([data-theme]) .admin-content,
-body.admin-body[data-theme="navy"] .admin-main,
-body.admin-body:not([data-theme]) .admin-main {
-  background: #090d16 !important;
-}
-
-body.admin-body[data-theme="navy"] thead,
-body.admin-body:not([data-theme]) thead,
-body.admin-body[data-theme="navy"] thead th:not([class*="super-hdr-theme-"]),
-body.admin-body:not([data-theme]) thead th:not([class*="super-hdr-theme-"]),
-body.admin-body[data-theme="navy"] .table-wrap thead th:not([class*="super-hdr-theme-"]),
-body.admin-body:not([data-theme]) .table-wrap thead th:not([class*="super-hdr-theme-"]),
-body.admin-body[data-theme="navy"] .datagrid-table thead th:not([class*="super-hdr-theme-"]),
-body.admin-body[data-theme="navy"] .dashboard-academic-table thead th {
-  background: #0f172a !important;
-  color: #cccccc !important;
-  font-weight: var(--fw-strong) !important;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.12) !important;
-  border-right: 1px solid rgba(255, 255, 255, 0.08) !important;
-}
-
-body.admin-body[data-theme="navy"] thead th:last-child,
-body.admin-body:not([data-theme]) thead th:last-child {
-  border-right: none !important;
-}
-
-body.admin-body[data-theme="navy"] tbody td,
-body.admin-body:not([data-theme]) tbody td,
-body.admin-body[data-theme="navy"] .table-wrap td,
-body.admin-body:not([data-theme]) .table-wrap td,
-body.admin-body[data-theme="navy"] .datagrid-table td,
-body.admin-body:not([data-theme]) .datagrid-table td,
-body.admin-body[data-theme="navy"] .dashboard-academic-table td,
-body.admin-body:not([data-theme]) .dashboard-academic-table td {
-  border-bottom: 1px solid rgba(255, 255, 255, 0.05) !important;
-  border-right: 1px solid rgba(255, 255, 255, 0.05) !important;
-  font-weight: var(--fw-body) !important;
-}
-
-body.admin-body[data-theme="navy"] td:last-child,
-body.admin-body:not([data-theme]) td:last-child {
-  border-right: none !important;
-}
-
-/* ── B. DARK / BLACK MODE (Antigravity IDE & VS Code Charcoal Modern SSOT) ── */
-body.admin-body[data-theme="black"] {
-  background-color: #141414 !important;
-}
-
-/* Panels Atas, Bawah, dan Utama Selaras Sempurna (#181818) */
-body.admin-body[data-theme="black"] .admin-topbar {
-  background: #181818 !important;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
-}
-
-body.admin-body[data-theme="black"] .admin-bottom-infobar {
-  background: #181818 !important;
-  border-top: 1px solid rgba(255, 255, 255, 0.08) !important;
-  color: #f3f4f6 !important;
-}
-
-body.admin-body[data-theme="black"] .admin-sidebar,
-body.admin-body[data-theme="black"] .sidebar-corner-top,
-body.admin-body[data-theme="black"] .sidebar-corner-bottom {
-  background: #141414 !important;
-  border-right: 1px solid rgba(255, 255, 255, 0.08) !important;
-}
-
-body.admin-body[data-theme="black"] #admin-content-area,
-body.admin-body[data-theme="black"] .admin-content,
-body.admin-body[data-theme="black"] .admin-main {
-  background: #161616 !important;
-}
-
-/* Table Header in Dark Mode: Antigravity Elevated Charcoal (#2a2a2a) */
-body.admin-body[data-theme="black"] thead,
-body.admin-body[data-theme="black"] thead th:not([class*="super-hdr-theme-"]),
-body.admin-body[data-theme="black"] .table-wrap thead th:not([class*="super-hdr-theme-"]),
-body.admin-body[data-theme="black"] .datagrid-table thead th:not([class*="super-hdr-theme-"]),
-body.admin-body[data-theme="black"] .dashboard-academic-table thead th {
-  background: #2a2a2a !important;
-  color: #f3f4f6 !important;
-  font-weight: var(--fw-strong) !important;
-  border-bottom: 1px solid #383838 !important;
-  border-right: 1px solid #383838 !important;
-}
-
-body.admin-body[data-theme="black"] thead th:last-child {
-  border-right: none !important;
-}
-
-/* Super-Headers & Sub-Headers in Dark Mode: Pure Charcoal (Zero Leftover Navy) */
-body.admin-body[data-theme="black"] thead th.super-hdr,
-body.admin-body[data-theme="black"] thead th[class*="super-hdr-"],
-body.admin-body[data-theme="black"] .datagrid-table thead th.super-hdr,
-body.admin-body[data-theme="black"] #class-attendance-grid th[class*="super-hdr-"],
-body.admin-body[data-theme="black"] #class-attendance-grid th.super-hdr-overall,
-body.admin-body[data-theme="black"] #class-attendance-grid th.super-hdr-student,
-body.admin-body[data-theme="black"] #class-attendance-grid th.super-hdr-identity {
-  background: #1f1f1f !important;
-  border-color: #383838 !important;
-}
-
-body.admin-body[data-theme="black"] thead th.super-hdr-theme-a,
-body.admin-body[data-theme="black"] #class-attendance-grid th.super-hdr-theme-a {
-  background: #1f1f1f !important;
-}
-body.admin-body[data-theme="black"] thead th.super-hdr-theme-b,
-body.admin-body[data-theme="black"] #class-attendance-grid th.super-hdr-theme-b {
-  background: #1f1f1f !important;
-}
-body.admin-body[data-theme="black"] thead th.super-hdr-theme-c,
-body.admin-body[data-theme="black"] #class-attendance-grid th.super-hdr-theme-c {
-  background: #1f1f1f !important;
-}
-body.admin-body[data-theme="black"] thead th.super-hdr-theme-d,
-body.admin-body[data-theme="black"] #class-attendance-grid th.super-hdr-theme-d {
-  background: #1f1f1f !important;
-}
-
-body.admin-body[data-theme="black"] thead th[class*="col-subhdr-"],
-body.admin-body[data-theme="black"] .datagrid-table thead th[class*="col-subhdr-"] {
-  background: #2a2a2a !important;
-  border-color: #383838 !important;
-}
-
-body.admin-body[data-theme="black"] tfoot td,
-body.admin-body[data-theme="black"] tr.class-avg-row td {
-  background: #1a1a1a !important;
-  border-color: #383838 !important;
-}
-
-/* Table Body & Cards in Dark Mode: Antigravity Canvas (#212121) */
-body.admin-body[data-theme="black"] tbody td,
-body.admin-body[data-theme="black"] .table-wrap td,
-body.admin-body[data-theme="black"] .datagrid-table td,
-body.admin-body[data-theme="black"] .dashboard-academic-table td {
-  background: #212121 !important;
-  color: #f3f4f6 !important;
-  border-bottom: 1px solid #2d2d2d !important;
-  border-right: 1px solid #2d2d2d !important;
-  font-weight: var(--fw-body) !important;
-}
-
-body.admin-body[data-theme="black"] td:last-child {
-  border-right: none !important;
-}
-
-body.admin-body[data-theme="black"] tr:nth-child(even) td {
-  background: #1c1c1c !important;
-}
-
-body.admin-body[data-theme="black"] tr:hover td {
-  background: #282828 !important;
-}
-
-body.admin-body[data-theme="black"] .glass-card,
-body.admin-body[data-theme="black"] .deck-card,
-body.admin-body[data-theme="black"] .card,
-body.admin-body[data-theme="black"] .table-wrap,
-body.admin-body[data-theme="black"] .modal-box {
-  background: #212121 !important;
-  border: 1px solid #333333 !important;
-  box-shadow: none !important;
-  color: #f3f4f6;
-}
-
-body.admin-body[data-theme="black"] .admin-content code {
-  background: #2a2a2a !important;
-  color: #f3f4f6 !important;
-  border: 1px solid #383838;
-  padding: 1px 5px;
-  border-radius: 3px;
-}
-
-body.admin-body[data-theme="black"] .topbar-tab-card.active,
-body.admin-body[data-theme="black"] .topbar-tab-folder.active {
-  background: #181818 !important;
-  border-top: none !important;
-  border-bottom: 3px solid var(--fm-accent-tactical, #eeeeee) !important;
-  color: #f3f4f6 !important;
-}
-
-body.admin-body[data-theme="black"] .topbar-tab-card:not(.active) {
-  background: rgba(255, 255, 255, 0.03) !important;
-  color: #a1a1aa !important;
-}
-
-body.admin-body[data-theme="black"] .cta-area,
-body.admin-body[data-theme="black"] .modal-footer {
-  background: #181818 !important;
-  border-top: 1px solid rgba(255, 255, 255, 0.08) !important;
-}
-
-body.admin-body[data-theme="black"] .bottom-locked-banner,
-body.admin-body[data-theme="black"] .admin-locked-banner {
-  background: #121212 !important;
-}
-
-/* Additional Dark Mode Neutral Charcoal Overrides (Eliminate Hardcoded Navy Leaks) */
-body.admin-body[data-theme="black"] .workspace-lower-panel {
-  background: #181818 !important;
-  border-top-color: #383838 !important;
-}
-
-body.admin-body[data-theme="black"] .toast,
-body.admin-body[data-theme="black"] .card-add-time-menu,
-body.admin-body[data-theme="black"] #live-modal-add-time-menu {
-  background: #212121 !important;
-  border-color: #383838 !important;
-  color: #f3f4f6 !important;
-}
-
-body.admin-body[data-theme="black"] .btn-sidebar-exit,
-body.admin-body[data-theme="black"] .btn-edit-mode-global.mode-off {
-  background: #242424 !important;
-  border-color: #383838 !important;
-  color: #a1a1aa !important;
-}
-
-body.admin-body[data-theme="black"].global-edit-mode-on #vault-table td input,
-body.admin-body[data-theme="black"].global-edit-mode-on #vault-table td select,
-body.admin-body[data-theme="black"].global-edit-mode-on #theme-manager-flat-table td input,
-body.admin-body[data-theme="black"].global-edit-mode-on #theme-manager-flat-table td select,
-body.admin-body[data-theme="black"].global-edit-mode-on .vault-edit-input {
-  background: #242424 !important;
-  color: #f3f4f6 !important;
-  border-color: #52525b !important;
-}
-
-body.admin-body[data-theme="black"].global-edit-mode-on #vault-table td input:focus,
-body.admin-body[data-theme="black"].global-edit-mode-on #theme-manager-flat-table td input:focus,
-body.admin-body[data-theme="black"].global-edit-mode-on .vault-edit-input:focus {
-  background: #2a2a2a !important;
-  border-color: #38bdf8 !important;
-}
 
 /* ── C. LIGHT MODE (Dark Chrome Framing & Clean Excel Paper Canvas) ── */
 body.admin-body[data-theme="light"] {
@@ -1154,32 +839,33 @@ body.admin-body[data-theme="light"] .blueprint-table-row .badge-answer-type {
 body.admin-body[data-theme="light"] .module-card.card {
   background: #ffffff !important;
   border: 1px solid #cbd5e1 !important;
+  padding: 0 !important;
   box-shadow: none !important;
-}
-body.admin-body[data-theme="light"] .module-card .badge-area {
-  background: #e4e4e4 !important;
-  border: none !important;
-  box-shadow: none !important;
-  color: #141414 !important;
 }
 body.admin-body[data-theme="light"] .module-card .title-area {
-  background: #ffffff !important;
-  border-bottom: 1px solid #e4e4e4 !important;
+  background: var(--quad-d, #7e22ce) !important;
+  border-bottom: 1.5px solid rgba(255, 255, 255, 0.16) !important;
+  height: 40px !important;
+  min-height: 40px !important;
+  max-height: 40px !important;
+  padding: 0 10px !important;
 }
 body.admin-body[data-theme="light"] .module-card .title-area h3 {
-  color: #141414 !important;
+  color: #ffffff !important;
+  font-size: 16px !important;
+  font-weight: var(--fw-title, 800) !important;
+  text-transform: uppercase !important;
+  text-align: left !important;
 }
-body.admin-body[data-theme="light"] .module-card .title-area span {
-  color: var(--grade-c, #b58900) !important;
+body.admin-body[data-theme="light"] .module-card .title-area .title-icon-box {
+  color: #ffffff !important;
+}
+body.admin-body[data-theme="light"] .module-card .module-card-body {
+  background: #ffffff !important;
+  border: none !important;
+  padding: 10px !important;
 }
 body.admin-body[data-theme="light"] .module-card p {
-  color: #475569 !important;
-}
-body.admin-body[data-theme="light"] .module-card > div:nth-of-type(2) {
-  background: #f4f5f8 !important;
-  border: 1px solid #e2e8f0 !important;
-}
-body.admin-body[data-theme="light"] .module-card > div:nth-of-type(2) span:first-child {
   color: #475569 !important;
 }
 body.admin-body[data-theme="light"] .btn-toggle-disc-pill.is-assigned[data-disc="vocabulary"] {
@@ -1188,9 +874,9 @@ body.admin-body[data-theme="light"] .btn-toggle-disc-pill.is-assigned[data-disc=
   border: 1px solid #0369a1 !important;
 }
 body.admin-body[data-theme="light"] .btn-toggle-disc-pill.is-assigned[data-disc="speaking"] {
-  color: #141414 !important;
-  background: #e4e4e4 !important;
-  border: 1px solid #64748b !important;
+  color: #7c5800 !important;
+  background: #fef9c3 !important;
+  border: 1px solid #b58900 !important;
 }
 body.admin-body[data-theme="light"] .btn-toggle-disc-pill.is-assigned[data-disc="storytelling"] {
   color: #c2410c !important;
@@ -1199,97 +885,18 @@ body.admin-body[data-theme="light"] .btn-toggle-disc-pill.is-assigned[data-disc=
 }
 body.admin-body[data-theme="light"] .btn-toggle-disc-pill.is-assigned[data-disc="grammar"] {
   color: #7e22ce !important;
-  background: rgba(126, 34, 206, 0.1) !important;
-  border-color: rgba(126, 34, 206, 0.3) !important;
+  background: #f3e8ff !important;
+  border: 1px solid #7e22ce !important;
 }
-body.admin-body[data-theme="light"] .btn-toggle-disc-pill:not([style*="solid"]) {
-  color: #64748b !important;
-  background: rgba(0, 0, 0, 0.02) !important;
-  border: 1px dashed rgba(0, 0, 0, 0.15) !important;
+body.admin-body[data-theme="light"] .btn-toggle-disc-pill:not(.is-assigned) {
+  color: #475569 !important;
+  background: #f1f5f9 !important;
+  border: 1px solid #cbd5e1 !important;
 }
 body.admin-body[data-theme="light"] .btn-configure-engine {
-  color: var(--primary-tactical, #eeeeee) !important;
-  border-color: rgba(2, 132, 199, 0.4) !important;
-}
-
-/* E. System Glossary (#system-glossary) in Light Mode */
-body.admin-body[data-theme="light"] .system-glossary-workstation {
-  background: #cbd5e1 !important;
-}
-body.admin-body[data-theme="light"] .system-glossary-workstation .card {
-  background: #cccccc !important;
-  border: 1px solid rgba(0, 0, 0, 0.08) !important;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04) !important;
-}
-body.admin-body[data-theme="light"] #table-system-glossary thead tr {
-  background: #0f172a !important;
-  border-bottom: 1.5px solid rgba(255, 255, 255, 0.16) !important;
-}
-body.admin-body[data-theme="light"] #table-system-glossary thead th {
-  color: #cccccc !important;
-}
-body.admin-body[data-theme="light"] #table-system-glossary tbody tr {
-  background: #cccccc !important;
-  border-bottom: 1px solid rgba(0, 0, 0, 0.06) !important;
-}
-body.admin-body[data-theme="light"] #table-system-glossary tbody tr:nth-child(even) {
-  background: #f1f5f9 !important;
-}
-body.admin-body[data-theme="light"] #table-system-glossary tbody tr:hover {
-  background: #e2e8f0 !important;
-}
-body.admin-body[data-theme="light"] #table-system-glossary tbody td {
-  border-right: 1px solid rgba(0, 0, 0, 0.06) !important;
-  color: #334155 !important;
-}
-body.admin-body[data-theme="light"] #table-system-glossary tbody td:nth-child(1) .badge {
-  background: #e2e8f0 !important;
-  color: #0f172a !important;
-  border: 1px solid rgba(0, 0, 0, 0.12) !important;
-}
-body.admin-body[data-theme="light"] #table-system-glossary tbody td .glossary-term-name,
-body.admin-body[data-theme="light"] #table-system-glossary tbody td:nth-child(2) > div span {
-  color: #0f172a !important;
-}
-body.admin-body[data-theme="light"] #table-system-glossary tbody td:nth-child(2) button,
-body.admin-body[data-theme="light"] #table-system-glossary tbody td:nth-child(4) button,
-body.admin-body[data-theme="light"] #table-system-glossary tbody td:nth-child(5) button {
-  color: #64748b !important;
-}
-body.admin-body[data-theme="light"] #table-system-glossary tbody td:nth-child(2) > div:last-child {
-  background: rgba(2, 132, 199, 0.08) !important;
-  border: 1px solid rgba(2, 132, 199, 0.22) !important;
-  color: var(--primary-tactical, #eeeeee) !important;
-}
-body.admin-body[data-theme="light"] #table-system-glossary tbody td:nth-child(2) > div:last-child span:first-child {
-  color: #475569 !important;
-}
-body.admin-body[data-theme="light"] #table-system-glossary tbody td.col-glossary-desc,
-body.admin-body[data-theme="light"] #table-system-glossary tbody td:nth-child(3) {
-  color: #334155 !important;
-}
-body.admin-body[data-theme="light"] #table-system-glossary tbody td:nth-child(4) > div {
-  background: #f8fafc !important;
-  border: 1px solid rgba(0, 0, 0, 0.1) !important;
-}
-body.admin-body[data-theme="light"] #table-system-glossary tbody td:nth-child(4) span:last-of-type {
-  color: #0f172a !important;
-}
-body.admin-body[data-theme="light"] #table-system-glossary tbody td:nth-child(5) code {
-  color: var(--primary-tactical, #eeeeee) !important;
-  background: rgba(2, 132, 199, 0.08) !important;
-  border: 1px solid rgba(2, 132, 199, 0.22) !important;
-}
-body.admin-body[data-theme="light"] #table-system-glossary tbody td .glossary-ssot-ref,
-body.admin-body[data-theme="light"] #table-system-glossary tbody td:nth-child(6) span {
-  color: #0f172a !important;
-  background: #f8fafc !important;
-  border: 1px solid rgba(0, 0, 0, 0.12) !important;
-}
-body.admin-body[data-theme="light"] #table-system-glossary .input-inline-edit {
-  background: #f8fafc !important;
-  color: #0f172a !important;
-  border: 1px solid rgba(0, 0, 0, 0.16) !important;
+  color: #ffffff !important;
+  background: #141414 !important;
+  border: none !important;
 }
 
 /* F. Dashboard Academic Matrix: Faculty, Rooms & Batches Contrast */
@@ -1792,14 +1399,6 @@ body.admin-body table th.datagrid-sub-header,
 body.admin-body table thead.has-super-headers tr:nth-child(2) th,
 body.admin-body #class-attendance-grid thead tr:nth-child(2) th {
   font-weight: var(--fw-body) !important;
-}
-
-/* ── LAYOUT PALETTE BINDING ACROSS THEMES (2-THEME SSOT: NAVY & LIGHT) ── */
-body.admin-body[data-theme="navy"] {
-  --fm-bg-main: #090D16;
-  --fm-bg-sidebar: #0F172A;
-  --fm-bg-topbar: #0F172A;
-  --fm-bg-panel: #0F172A;
 }
 
 body.admin-body[data-theme="light"] {

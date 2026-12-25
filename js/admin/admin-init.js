@@ -345,9 +345,6 @@ export function initRecordDrawer() {
 }
 
 export function initAdminTheme() {
-  const THEMES = ['light', 'dark'];
-  const NAMES = { light: 'Light Theme', dark: 'Dark Theme' };
-
   function apply() {
     const root = document.documentElement;
     root.setAttribute('data-theme', 'light');

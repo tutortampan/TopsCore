@@ -5914,6 +5914,56 @@ body[data-institution="TOP"].theme-light .topscore-locked-banner {
   color: #141414;
 }
 
+[data-institution="TOP"][data-theme="dark"] .tutor-pin-digit {
+  background: #0f172a;
+  border: 1px solid #2e416b;
+  color: #eeeeee;
+}
+[data-institution="TOP"][data-theme="dark"] .tutor-pin-digit:focus {
+  border-color: #38bdf8;
+  outline: none;
+}
+[data-institution="TOP"][data-theme="dark"] .tutor-pin-key-btn {
+  background: #151f36;
+  border: 1px solid #2e416b;
+  color: #eeeeee;
+}
+[data-institution="TOP"][data-theme="dark"] .tutor-pin-key-btn:active {
+  background: #38bdf8;
+  border-color: #38bdf8;
+  color: #0f172a;
+}
+[data-institution="TOP"][data-theme="dark"] .tutor-pin-key-btn.tutor-pin-key-action {
+  background: #0f172a;
+  border-color: #2e416b;
+  color: #b8c2d4;
+}
+
+[data-institution="CEC"][data-theme="dark"] .tutor-pin-digit {
+  background: #141414;
+  border: 1px solid #383838;
+  color: #eeeeee;
+}
+[data-institution="CEC"][data-theme="dark"] .tutor-pin-digit:focus {
+  border-color: #facc15;
+  outline: none;
+}
+[data-institution="CEC"][data-theme="dark"] .tutor-pin-key-btn {
+  background: #1a1a1a;
+  border: 1px solid #383838;
+  color: #eeeeee;
+}
+[data-institution="CEC"][data-theme="dark"] .tutor-pin-key-btn:active {
+  background: #facc15;
+  border-color: #facc15;
+  color: #141414;
+}
+[data-institution="CEC"][data-theme="dark"] .tutor-pin-key-btn.tutor-pin-key-action {
+  background: #141414;
+  border-color: #363636;
+  color: #b5b5b5;
+}
+
 /* Disabled Sign In button parity with Student Gate */
 .btn-tutor-signin {
   font-weight: var(--fw-title) !important;

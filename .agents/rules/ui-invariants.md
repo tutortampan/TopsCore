@@ -125,8 +125,8 @@ The admin workspace (`admin.html`) strictly enforces a single-screen `100vh` vie
     - **4 Tombol atau Lebih (N-Buttons Distribution)**: Terdistribusi merata dari ujung kiri ke ujung kanan (*evenly distributed edge-to-edge* via `justify-content: space-between !important;`).
     - **Universal Left-Anchored CLOSE Button Standard (Zero 'Cancel' Invariant)**: Tombol penutup/pembatalan di sisi kiri CTA Area **WAJIB bernama `CLOSE`** (DILARANG menggunakan `Cancel`). Seluruh tombol `CLOSE` di setiap floating window, modal, wizard, dialog, dan popup **MUTLAK berada di sisi KIRI CTA**. DILARANG KERAS tombol Close bergeser ke tengah saat terdapat tombol aksi di sisi kanan.
   - **Button Size Golden Rules**:
-    - Modal CTA Area: Strictly **40px** Round-Ten height (`height: 40px !important; padding: 0 20px !important; font-size: 14px !important; font-weight: 800 !important; border-radius: 6px !important;`). Must never exceed 40px.
-    - In-Panel / Toolbar: Strictly **30px** Round-Ten height (`height: 30px !important; line-height: 28px !important; padding: 0 10px !important; font-size: 12px !important; border-radius: 4px !important;`). Must never exceed 30px.
+    - Modal CTA Area: Strictly **40px** Round-Ten height (`height: 40px !important; padding: 0 20px !important; font-size: 14px !important; font-weight: var(--fw-title) !important; border-radius: 10px !important;`). Must never exceed 40px.
+    - In-Panel / Toolbar: Strictly **30px** Round-Ten height (`height: 30px !important; line-height: 28px !important; padding: 0 10px !important; font-size: 12px !important; border-radius: 10px !important;`). Must never exceed 30px.
   - **CTA Ghost-to-Solid Button Invariant (Standby Ghost, Hover/Click Solid Matte)**:
     - Seluruh tombol aksi pada CTA Area (baik tombol sekunder `CLOSE` maupun tombol aksi utama) **WAJIB menggunakan pola Ghost-to-Solid**:
       - **Standby (Default)**: Ghost Outline Mode (`background: transparent !important;`, border 1.5px dan teks menyala mengikuti warna semantik token tanpa glow).
@@ -142,7 +142,7 @@ The admin workspace (`admin.html`) strictly enforces a single-screen `100vh` vie
 ### 1.5.6 Strict Zero-Pill & Zero-Box Inline Status Tag Invariant
 - **Eradication of Boxed Tags**: Tag status inline (seperti `(Cross-Class)`, `(Same Class)`, `(Repeat - 130)`, `(Alumni - 131)`) **MUTLAK DILARANG KERAS MENGGUNAKAN BORDER KOTAK, OUTLINE SQUIRCLE, ATAU LATAR BELAKANG PILL CAPSULE**.
 - **Pure Typography Inline Standard**: Tag status murni berupa teks tebal berbobot `font-weight: 600–700` dengan ukuran baku `font-size: 12px !important;` yang menempel rapi di sebelah nama siswa atau label grup:
-  - **Repeat**: Warna adaptif tema via `var(--repeat-tag-color)` (**Cyan `#38bdf8`** di Dark/Navy Mode, **Navy `#131C31`** di Light Mode), contoh: `Suke Ajai (Repeat - 130)`.
+  - **Repeat**: Warna adaptif institusi via `var(--repeat-tag-color)` (**Durian `#B58900`** di CEC, **Dusty Rose `#9F465C`** di TOP), contoh: `Suke Ajai (Repeat - 130)`.
   - **Alumni**: Warna Ungu (`#c084fc` / `var(--grade-star)`), contoh: `Siti Qori' Atun Hizbaeni (Alumni - 131)`.
   - **Cross-Class**: Warna Oranye (`var(--grade-d, #f47c2d)`), contoh: `Duplicate Group 1 — Name: "..." (Cross-Class)`.
   - **Same Class**: Warna Cyan (`#38bdf8` / `var(--primary-tactical)`), contoh: `Duplicate Group 1 — Name: "..." (Same Class)`.
@@ -522,19 +522,15 @@ Sistem TopsCore LMS secara resmi menggunakan **1 tema tunggal: Hybrid Light** (D
   - Engine `DataGrid` secara otomatis menyalurkan gaya dan class tema (`col-subhdr-theme-*`, `col-subhdr-students-data`, `col-subhdr-demographic`, `col-subhdr-address`, `col-subhdr-security`, `col-subhdr-class`) dari `superHeaders` ke setiap anak kolom sub-header yang dinaunginya, menjamin konsistensi 100% di seluruh aplikasi.
 
 ### 4.13 Pilar ke-13 Datagrid SSOT — Adaptive Dual-Layer Table Gridlines, Boundary Dividers & Semantic Colors
-- **Dual-Layer Subtle Borders in Normal Mode**:
+- **Subtle Borders in Normal Mode (Single Hybrid Light Theme)**:
   Di seluruh tabel antarmuka workstation TopsCore LMS pada mode tampilan normal, setiap sel data (`table td`) wajib memiliki garis kisi tipis 1px horizontal (`border-bottom`) dan vertikal (`border-right`):
-  - **Navy Mode**: `border-bottom: 1px solid var(--admin-border-subtle); border-right: 1px solid var(--admin-border-subtle);` (`rgba(255, 255, 255, 0.08)`)
-  - **Charcoal Dark Mode**: `border-bottom: 1px solid var(--admin-border-subtle); border-right: 1px solid var(--admin-border-subtle);` (`#383838`)
-  - **Tiered Grey Light Mode**: `border-bottom: 1px solid var(--admin-border-subtle); border-right: 1px solid var(--admin-border-subtle);` (`#cbd5e1` Slate 300)
+  - `border-bottom: 1px solid var(--admin-border-subtle); border-right: 1px solid var(--admin-border-subtle);` (`#cbd5e1` Slate 300 / hairline per institusi).
   - Kolom terakhir pada setiap baris wajib meniadakan border kanan: `table td:last-child { border-right: none !important; }`.
 - **Super-Header Boundary Dividers & Sticky Column Dividers (2px Solid)**:
   Pembatas antar-grup kategori (misal: kolom batas `STUDENTS DATA`, `DEMOGRAPHIC`, `ADDRESS`, `SECURITY`, serta kolom sticky `col-sticky-2`) wajib menggunakan garis pembatas 2px solid bersambung dari header hingga footer:
-  - **Navy Mode**: `border-right: 2px solid var(--admin-border-divider);` (`rgba(255, 255, 255, 0.22)`)
-  - **Charcoal Dark Mode**: `border-right: 2px solid var(--admin-border-divider);` (`#52525b` Zinc 600)
-  - **Tiered Grey Light Mode**: `border-right: 2px solid var(--admin-border-divider);` (`#94a3b8` Slate 400 — tegas dan kontras tinggi, dilarang transparan putih)
+  - `border-right: 2px solid var(--admin-border-divider);` (`#94a3b8` Slate 400 — tegas dan kontras tinggi, dilarang transparan putih).
 - **Universal Table Perimeter Framing (2px Solid)**:
-  Garis tepi terluar tabel (first-child left, last-child right, top thead, bottom tfoot/tbody) wajib menggunakan `var(--admin-border-perimeter)` (`#64748b` di Light, `#52525b` di Charcoal Dark, `rgba(255, 255, 255, 0.28)` di Navy).
+  Garis tepi terluar tabel (first-child left, last-child right, top thead, bottom tfoot/tbody) wajib menggunakan `var(--admin-border-perimeter)` (`#64748b`).
 - **Universal Semantic Column Colors Across All Tables (Statuses & Percentages)**:
   1. **Status**: Wajib berwarna semantik (`.status-active` hijau `var(--grade-a)`, `.status-inactive` merah `var(--grade-e)`, `.status-hold` amber `var(--grade-c)`, `.status-alumni` ungu `var(--grade-star, #a855f7)`, `.status-ongoing` cyan `var(--primary-tactical)`). Dilarang dipaksa hitam pada Light Mode.
   2. **Persentase**: Seluruh angka persentase skor (`SCR`), `DONE %`, `WRD %`, `PHR %`, `TASK %`, `ACC`, dan tingkat kehadiran (`RATE`) wajib berwarna grade-tier via `getGradeColorByScore()`.

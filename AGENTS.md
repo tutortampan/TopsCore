@@ -639,7 +639,7 @@ All table columns, labels, titles, and metrics must display 100% in full without
 - Seluruh fitur cetak resmi hanya boleh ada dan diakses melalui **Room** (Admin Console / Tutors Room / Live Room).
 
 ## 2.30 Enterprise Table Typography & Weight Hierarchy (SSOT)
-- Hierarki ketebalan baku: Sub-Header (`400`), Data Cells (`500`), Identity/Sticky Key (`600`), Super-Header (`700`), Hero (`800`–`900`). Zero sub-12px & zero italic degradation.
+- Hierarki ketebalan baku **Single Theme SSOT**: `--fw-body: 600` (body/cells), `--fw-strong: 700` (headers/scores/grades/active rows), `--fw-title: 800` (page/card/modal titles). Zero sub-12px & zero italic degradation.
 - Authoritative spec: [`.agents/rules/ui-invariants.md` §2.0–§2.2 & §4.1](file:///.agents/rules/ui-invariants.md#20-single-font-system-architecture-100-inter-typeface-ssot).
 
 ## 2.31 Zero Table Capsule & Zero Table Glow Invariant (SSOT)
@@ -675,9 +675,9 @@ All table columns, labels, titles, and metrics must display 100% in full without
 - Kartu ID fisik (lanyard clip, avatar 44–48px, biodata wajib, barcode): CEC (`#B58900` / `#38bdf8`), TOP (`#9F465C` / `#E08FA3`), aksen gender Male (`var(--grade-b)`) & Female (`var(--grade-e)`).
 - Authoritative spec: [`.agents/rules/ui-invariants.md` §5.5 & §6.6](file:///.agents/rules/ui-invariants.md#55-faculty--staff-identity-card-standards-tutor--staff-id-badge-ssot).
 
-## 2.39 Universal 3-Theme Spectrum Architecture, Adaptive Gridlines & Matte Precision (SSOT)
-- Tiga tema resmi: **Navy** (`#090D16`), **Charcoal Dark** (`#141414`), dan **Tiered Grey Light** (`#eef2f6`), lengkap dengan Adaptive Dual-Layer Gridlines (`var(--admin-border-subtle/divider/perimeter)`) dan **Flat Enterprise Precision** (mutlak nol neon glow / `text-shadow: none !important;`).
-- Authoritative spec: [`.agents/rules/ui-invariants.md` §1.11, §3.4 & §4.13](file:///.agents/rules/ui-invariants.md#111-universal-3-theme-spectrum-architecture-navy-charcoal-dark-tiered-grey-light-ssot).
+## 2.39 Single Hybrid Light Theme Architecture, Adaptive Gridlines & Matte Precision (SSOT)
+- Sistem menggunakan **1 tema tunggal: Hybrid Light** (Dark Mode, Navy/Charcoal theme switching, dan tombol Sun/Moon telah dihapus seluruhnya). Surface 3-lapis terang + header gelap per institusi: **CEC** (`#D5D5D5` → `#FFFFFF` → `#E4E4E4` + header `#141414`), **TOP** (`#D3D6DE` → `#FFFFFF` → `#E1E5EE` + header `#131C31`), lengkap dengan **Flat Enterprise Precision** & **Zero Tint & Solid Colors SSOT** (mutlak nol `color-mix()`, nol neon glow, `text-shadow: none !important;`).
+- Authoritative spec: [`.agents/rules/ui-invariants.md` §3.4, §3.5 & §4.13](file:///.agents/rules/ui-invariants.md#35-single-hybrid-light-theme-architecture-3-tier-light-surface--dark-card-header-ssot).
 
 ## 2.40 Tutor Desk Mobile Layout, 40px Switcher Dock, 30px Bottom Level Bar & Spreadsheet Score Matrix SSOT
 - `.tutor-master-dock` terkunci `40px`, `.tutor-bottom-level-bar` terkunci `30px` di atas dock, dan input nilai manual (`.grade-manual-input`) wajib berformat spreadsheet grid cell transparan tanpa floating capsule.
@@ -690,9 +690,8 @@ All table columns, labels, titles, and metrics must display 100% in full without
 ## 2.42 Universal Question Order (`Random` Default) & Cache Purge SSOT (`DECISION-071` & `DECISION-072`)
 - Kolom `tests.question_order` wajib ikut diseleksi di seluruh kueri tes dan ber-default **`'random'`** (opsi `'sequential'` hanya jika dipilih eksplisit per tes), disertai auto-purge cache admin saat pengaturan tes disimpan.
 
-## 2.43 Indonesian Region Standardization & System Glossary SSOT
+## 2.43 Indonesian Region Standardization SSOT
 - **Indonesian Regions (`js/indonesia-regions.js`)**: Singkatan provinsi resmi (`NTB`, `NTT`, `DIY`, dll.) dan penamaan kabupaten/kota berbahasa Inggris baku (`Mataram City`, `West Lombok Regency`) dengan urutan kolom **`VILLAGE` $\to$ `DISTRICT` $\to$ `REGENCY` $\to$ `PROVINCE`**.
-- **System Glossary (`js/admin/system-glossary-data.js`)**: Kamus induk resmi untuk super-header, sub-header, grade symbol, dan terminologi antarmuka di Domain D (`admin.html#system-glossary`).
 
 ---
 

@@ -1,4 +1,4 @@
-import { getSvgIcon } from '../svg-icons.js?v=20261114_01';
+import { getSvgIcon } from '../svg-icons.js?v=20261226_01';
 
 export const OFFICIAL_MODULES = [
   { id: 'm1', key: 'description', name: 'Description & Structure', icon: 'target', desc: 'Visual context, pronouns, and sentence mechanics.' },
@@ -13,10 +13,10 @@ export const OFFICIAL_MODULES = [
 ];
 
 export const CLASS_DISCIPLINES = [
-  { key: 'vocabulary', label: 'Vocabulary', shortLabel: 'Vocab', color: 'var(--quad-c, #95ff00)', bg: 'rgba(149, 255, 0, 0.12)', border: 'rgba(149, 255, 0, 0.35)', desc: 'Words, Phrases & Vocabulary Vault' },
-  { key: 'storytelling', label: 'Storytelling', shortLabel: 'Storytelling', color: 'var(--quad-b, #FF8C00)', bg: 'rgba(255, 140, 0, 0.12)', border: 'rgba(255, 140, 0, 0.35)', desc: 'Daily Narrative & Pair Stories' },
-  { key: 'speaking', label: 'Speaking', shortLabel: 'Speaking', color: 'var(--primary-tactical, #38bdf8)', bg: 'rgba(56, 189, 248, 0.12)', border: 'rgba(56, 189, 248, 0.35)', desc: 'Public Speaking & Speech Projects' },
-  { key: 'grammar', label: 'Basic English', shortLabel: 'Basic / Grammar', color: 'var(--quad-d, #38bdf8)', bg: 'rgba(56, 189, 248, 0.12)', border: 'rgba(56, 189, 248, 0.35)', desc: 'Sentence Structures & Fundamentals' }
+  { key: 'vocabulary', label: 'Vocabulary', shortLabel: 'Vocab', color: '#0369a1', darkColor: '#38bdf8', bg: 'rgba(56, 189, 248, 0.14)', border: 'rgba(56, 189, 248, 0.45)', desc: 'Words, Phrases & Vocabulary Vault' },
+  { key: 'storytelling', label: 'Storytelling', shortLabel: 'Storytelling', color: '#c2410c', darkColor: '#fb923c', bg: 'rgba(251, 146, 60, 0.14)', border: 'rgba(251, 146, 60, 0.45)', desc: 'Daily Narrative & Pair Stories' },
+  { key: 'speaking', label: 'Speaking', shortLabel: 'Speaking', color: '#7c5800', darkColor: '#facc15', bg: 'rgba(250, 204, 21, 0.14)', border: 'rgba(250, 204, 21, 0.45)', desc: 'Public Speaking & Speech Projects' },
+  { key: 'grammar', label: 'Basic English', shortLabel: 'Basic / Grammar', color: '#7e22ce', darkColor: '#c084fc', bg: 'rgba(192, 132, 252, 0.14)', border: 'rgba(192, 132, 252, 0.45)', desc: 'Sentence Structures & Fundamentals' }
 ];
 
 export const DEFAULT_MODULE_CLASS_MAP = {
@@ -173,13 +173,13 @@ export async function renderModules(area) {
     const rightHtml = `
       <div style="display:inline-flex; align-items:center; gap:6px;">
         ${CLASS_DISCIPLINES.map(d => `
-          <div style="display:inline-flex; align-items:center; gap:5px; padding:0 8px; height:30px; line-height:30px; border-radius:4px; background:${d.bg}; border:1px solid ${d.border}; box-sizing:border-box;">
-            <span style="width:6px; height:6px; border-radius:50%; background:${d.color};"></span>
-            <span style="font-size:12px; font-weight:var(--fw-strong); color:${d.color};">${d.label}:</span>
-            <span style="font-size:12px; font-weight:var(--fw-strong); color:#cccccc; font-variant-numeric:tabular-nums;">${disciplineCounts[d.key]}</span>
+          <div style="display:inline-flex; align-items:center; gap:5px; padding:0 8px; height:30px; line-height:1; border-radius:4px; background:${d.bg}; border:1px solid ${d.border}; box-sizing:border-box;">
+            <span style="width:6px; height:6px; border-radius:50%; background:${d.darkColor};"></span>
+            <span style="font-size:12px; font-weight:var(--fw-strong); color:${d.darkColor};">${d.label}:</span>
+            <span style="font-size:12px; font-weight:var(--fw-strong); color:#f8fafc; font-variant-numeric:tabular-nums;">${disciplineCounts[d.key]}</span>
           </div>
         `).join('')}
-        <span class="badge" style="background:rgba(var(--grade-a-rgb),0.15); color:var(--grade-a); border:1px solid rgba(0,192,0,0.3); font-size:12px; font-weight:var(--fw-strong); padding:0 8px; height:30px; line-height:30px; border-radius:4px; display:inline-flex; align-items:center;">● ACTIVE</span>
+        <span class="badge" style="background:rgba(74,222,128,0.14); color:#4ade80; border:1px solid rgba(74,222,128,0.45); font-size:12px; font-weight:var(--fw-strong); padding:0 8px; height:30px; line-height:1; border-radius:4px; display:inline-flex; align-items:center; box-sizing:border-box;">● ACTIVE</span>
       </div>
     `;
     window.setBottomInfobar(leftHtml, rightHtml);
@@ -188,47 +188,44 @@ export async function renderModules(area) {
   const renderModuleCard = (mod) => {
     const assignedList = assignments[mod.id] || DEFAULT_MODULE_CLASS_MAP[mod.id] || [];
     return `
-      <div class="module-card card" style="background: var(--admin-surface-card, #ffffff); border: 1px solid #cbd5e1; border-radius: 10px; padding: 10px; display: flex; flex-direction: column; justify-content: space-between; gap: 10px; height: 100%; min-height: 0; overflow: hidden; transition: border-color 0.2s; box-sizing: border-box;" 
+      <div class="module-card card" style="background: var(--admin-surface-card, #ffffff); border: 1px solid #cbd5e1; border-radius: 10px; padding: 0; display: flex; flex-direction: column; height: 100%; min-height: 0; overflow: hidden; transition: border-color 0.2s; box-sizing: border-box;" 
            onmouseover="this.style.borderColor='#94a3b8'" 
            onmouseout="this.style.borderColor='#cbd5e1'">
         
-        <div style="display: flex; align-items: center; gap: 10px; min-width: 0; flex-shrink: 0;">
-          <div class="badge-area" style="width: 40px; height: 40px; border-radius: 10px; background: #e4e4e4; border: none; box-shadow: none; display: flex; align-items: center; justify-content: center; color: #141414; flex-shrink: 0;">
+        <div class="title-area" style="height: 40px; min-height: 40px; max-height: 40px; padding: 0 10px; background: var(--quad-d, #7e22ce); border-bottom: 1.5px solid rgba(255, 255, 255, 0.16); display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-shrink: 0; box-sizing: border-box;">
+          <h3 style="font-size: 16px; font-family: var(--fm-font-display, 'Inter', sans-serif); font-weight: var(--fw-title, 800); color: #ffffff; margin: 0; text-transform: uppercase; letter-spacing: 0.04em; line-height: 1; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 1; min-width: 0;">
+            ${escapeHtml(mod.name)}
+          </h3>
+          <div class="title-icon-box" style="width: 20px; height: 20px; display: flex; align-items: center; justify-content: center; color: #ffffff; flex-shrink: 0;">
             ${getSvgIcon(mod.icon, 20)}
           </div>
-          <div style="display: flex; flex-direction: column; min-width: 0; flex: 1;">
-            <h3 style="font-size: 16px; font-family: var(--fm-font-display, 'Inter', sans-serif); font-weight:var(--fw-title); color: var(--admin-text-main, #141414); margin: 0; text-transform: uppercase; letter-spacing: 0.02em; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
-              ${escapeHtml(mod.name)}
-            </h3>
-            <span style="font-size: 12px; font-weight:var(--fw-strong); color: var(--grade-c, #b58900); text-transform: uppercase; letter-spacing: 0.04em; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
-              ${escapeHtml(mod.type)}
-            </span>
+        </div>
+        
+        <div class="module-card-body" style="padding: 10px; display: flex; flex-direction: column; justify-content: space-between; gap: 10px; flex: 1 1 0; min-height: 0; box-sizing: border-box;">
+          <p style="font-size: 12px; color: #475569; line-height: 1.4; margin: 0; flex-shrink: 0;">
+            ${escapeHtml(mod.desc)}
+          </p>
+          
+          <div class="module-class-pills" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; width: 100%; margin-top: auto; flex-shrink: 0;">
+            ${CLASS_DISCIPLINES.map(d => {
+              const isAssigned = assignedList.includes(d.key);
+              return `
+                <button type="button" class="btn-toggle-disc-pill ${isAssigned ? 'is-assigned' : ''}" data-mod="${mod.id}" data-mod-name="${escapeHtml(mod.name)}" data-disc="${d.key}" data-disc-label="${escapeHtml(d.label)}"
+                        title="${isAssigned ? `Active for ${d.label} (Click to remove)` : `Inactive for ${d.label} (Click to add)`}"
+                        style="display: flex; align-items: center; justify-content: flex-start; gap: 6px; width: 100%; min-width: 0; box-sizing: border-box; padding: 0 10px; height: 30px; line-height: 1; border-radius: 10px; font-size: 12px; font-weight: ${isAssigned ? 'var(--fw-strong)' : 'var(--fw-body)'}; color: ${isAssigned ? d.color : '#475569'}; background: ${isAssigned ? d.bg : '#f1f5f9'}; border: 1px solid ${isAssigned ? d.border : '#cbd5e1'}; cursor: pointer; transition: background 0.15s, border-color 0.15s; user-select: none; white-space: nowrap; overflow: hidden;">
+                  <span style="display: inline-flex; align-items: center; justify-content: center; width: 14px; flex-shrink: 0;">${isAssigned ? getSvgIcon('check', 12) : getSvgIcon('plus', 12)}</span>
+                  <span style="flex: 1; text-align: left; overflow: hidden; text-overflow: ellipsis;">${d.label}</span>
+                </button>
+              `;
+            }).join('')}
           </div>
-        </div>
-        
-        <p style="font-size: 12px; color: #475569; line-height: 1.3; margin: 0; flex-shrink: 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">
-          ${escapeHtml(mod.desc)}
-        </p>
-        
-        <div class="module-class-pills" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; width: 100%; margin-top: auto; flex-shrink: 0;">
-          ${CLASS_DISCIPLINES.map(d => {
-            const isAssigned = assignedList.includes(d.key);
-            return `
-              <button type="button" class="btn-toggle-disc-pill ${isAssigned ? 'is-assigned' : ''}" data-mod="${mod.id}" data-mod-name="${escapeHtml(mod.name)}" data-disc="${d.key}" data-disc-label="${escapeHtml(d.label)}"
-                      title="${isAssigned ? `Active for ${d.label} (Click to remove)` : `Inactive for ${d.label} (Click to add)`}"
-                      style="display: flex; align-items: center; justify-content: flex-start; gap: 6px; width: 100%; min-width: 0; box-sizing: border-box; padding: 0 10px; height: 30px; line-height: 30px; border-radius: 10px; font-size: 12px; font-weight: ${isAssigned ? 'var(--fw-strong)' : 'var(--fw-body)'}; color: ${isAssigned ? d.color : '#64748b'}; background: ${isAssigned ? d.bg : '#e4e4e4'}; border: 1px solid ${isAssigned ? d.border : '#cbd5e1'}; cursor: pointer; transition: background 0.15s, border-color 0.15s; user-select: none; white-space: nowrap; overflow: hidden;">
-                <span style="display: inline-flex; align-items: center; justify-content: center; width: 14px; flex-shrink: 0;">${isAssigned ? getSvgIcon('check', 12) : getSvgIcon('plus', 12)}</span>
-                <span style="flex: 1; text-align: left; overflow: hidden; text-overflow: ellipsis;">${d.label}</span>
-              </button>
-            `;
-          }).join('')}
-        </div>
 
-        <button class="btn-configure-engine edit-mode-only" data-id="${mod.id}" data-name="${escapeHtml(mod.name)}" data-directive="${escapeHtml(mod.directive)}"
-                style="background: #141414; border: none; color: #ffffff; padding: 0 10px; height: 30px; line-height: 30px; border-radius: 10px; font-size: 12px; font-weight:var(--fw-strong); cursor: pointer; width: 100%; display: inline-flex; align-items: center; justify-content: center; gap: 10px; flex-shrink: 0;">
-          <span>${getSvgIcon('settings', 14)}</span>
-          <span>Configure Engine</span>
-        </button>
+          <button class="btn-configure-engine edit-mode-only" data-id="${mod.id}" data-name="${escapeHtml(mod.name)}" data-directive="${escapeHtml(mod.directive)}"
+                  style="background: #141414; border: none; color: #ffffff; padding: 0 10px; height: 30px; line-height: 1; border-radius: 10px; font-size: 12px; font-weight: var(--fw-strong); cursor: pointer; width: 100%; display: inline-flex; align-items: center; justify-content: center; gap: 10px; flex-shrink: 0;">
+            <span>${getSvgIcon('settings', 14)}</span>
+            <span>Configure Engine</span>
+          </button>
+        </div>
       </div>
     `;
   };

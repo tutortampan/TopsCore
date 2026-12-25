@@ -8467,9 +8467,6 @@ body.dashboard-page #up-next-section .next-test-play-capsule {
   justify-content: center !important;
   border-left: 1px solid rgba(255, 255, 255, 0.14) !important;
 }
-html:not([data-theme="light"]) body.dashboard-page #up-next-section .next-test-play-capsule {
-  border-left: 1px solid rgba(20, 20, 20, 0.14) !important;
-}
 body.dashboard-page #up-next-section .next-test-play-capsule .next-test-go-btn.is-single-capsule-play svg {
   display: block !important;
   transform: translateX(1px);
@@ -8985,13 +8982,6 @@ html[data-institution="TOP"][data-theme="light"] body.dashboard-page #dock-my-ra
   background: rgba(20, 20, 20, 0.06) !important;
   color: #141414 !important;
   border: 1px solid rgba(20, 20, 20, 0.14) !important;
-}
-html:not([data-theme="light"]) body.dashboard-page #dock-my-rank-number.rank-number-chip,
-html[data-institution="CEC"]:not([data-theme="light"]) body.dashboard-page #dock-my-rank-number.rank-number-chip,
-html[data-institution="TOP"]:not([data-theme="light"]) body.dashboard-page #dock-my-rank-number.rank-number-chip {
-  background: rgba(255, 255, 255, 0.08) !important;
-  color: #eeeeee !important;
-  border: 1px solid rgba(255, 255, 255, 0.16) !important;
 }
 body.dashboard-page #student-attendance-matrix-card {
   flex: 1 1 auto !important;

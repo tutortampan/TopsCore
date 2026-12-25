@@ -2624,14 +2624,6 @@ html[data-theme="light"][data-institution="TOP"] .conv-room-layout {
   background-color: #e6e9f0 !important;
   color: #141414 !important;
 }
-html:not([data-theme="light"])[data-institution="CEC"] .conv-room-layout {
-  background-color: #141414 !important;
-  color: #eeeeee !important;
-}
-html:not([data-theme="light"])[data-institution="TOP"] .conv-room-layout {
-  background-color: #0f172a !important;
-  color: #eeeeee !important;
-}
 
 /* Top Topic Bar: Institution Dark Header + Clean Round Pill */
 html[data-institution="CEC"] .conv-room-layout .conv-topic-bar {
@@ -2723,10 +2715,5 @@ html[data-institution="CEC"] .conv-room-layout .conv-flow-next {
 html[data-theme="light"] .conv-room-layout .conv-btn-secondary {
   background: #eeeeee !important;
   color: #141414 !important;
-  opacity: 1 !important;
-}
-html:not([data-theme="light"]) .conv-room-layout .conv-btn-secondary {
-  background: rgba(255, 255, 255, 0.12) !important;
-  color: #eeeeee !important;
   opacity: 1 !important;
 }

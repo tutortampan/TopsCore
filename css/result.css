@@ -2389,14 +2389,6 @@ html[data-theme="light"][data-institution="TOP"] body.result-page {
   background: #e6e9f0 !important;
   color: #141414 !important;
 }
-html:not([data-theme="light"])[data-institution="CEC"] body.result-page {
-  background: #141414 !important;
-  color: #eeeeee !important;
-}
-html:not([data-theme="light"])[data-institution="TOP"] body.result-page {
-  background: #0f172a !important;
-  color: #eeeeee !important;
-}
 
 html body.result-page #result-identity-card.person-bento-card .person-bento-head,
 html[data-institution="CEC"] body.result-page #result-identity-card.person-bento-card .person-bento-head {

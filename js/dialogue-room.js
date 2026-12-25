@@ -69,6 +69,8 @@ class DialogueRoomApp {
     this._turnActiveVoiceMs = 0;
     this._lastVoiceTickAt = null;
     this._turnTimerInterval = null;
+    this._turnSeq = 0;
+    this._syncHeartbeatTimer = null;
     this.participants = [];
     this.poolChannel = null;
     this.poolMembers = [];
@@ -154,6 +156,7 @@ class DialogueRoomApp {
         questionTurnCount: Number(this.questionTurnCount || 0),
         questionSpeakerTurns: this.questionSpeakerTurns || {},
         questionMetrics: this.questionMetrics || {},
+        turnSeq: Number(this._turnSeq || 0),
         pacing: this.pacing ? {
           currentStage: this.pacing.currentStage,
           secondsRemaining: this.pacing.secondsRemaining,
@@ -218,6 +221,7 @@ class DialogueRoomApp {
       this.questionTurnCount = Number(snap.questionTurnCount || 0);
       this.questionSpeakerTurns = snap.questionSpeakerTurns || {};
       this.questionMetrics = snap.questionMetrics || {};
+      this._turnSeq = Number(snap.turnSeq || 0);
       this.activeTurnId = snap.activeTurnId || null;
 
       if (this.pacing && snap.pacing) {
@@ -760,6 +764,7 @@ class DialogueRoomApp {
     }
     this.hasStarted = true;
     this.isQuestionCompleted = false;
+    this._turnSeq = Math.max(this._turnSeq || 0, 1);
     if (this.pacing && !this.pacing.isRunning) {
       this.pacing.start();
     }
@@ -767,9 +772,33 @@ class DialogueRoomApp {
     this._applyTurnState(firstSpeaker);
     this._renderTopicData();
     this._saveRoomState();
+    this._startAntiDeadlockSync();
     if (broadcast) {
-      this._broadcast({ type: 'session_start', activeTurnId: firstSpeaker });
+      this._broadcast({ type: 'session_start', activeTurnId: firstSpeaker, turnSeq: this._turnSeq });
     }
+  }
+
+  _startAntiDeadlockSync() {
+    if (this._syncHeartbeatTimer) clearInterval(this._syncHeartbeatTimer);
+    this._syncHeartbeatTimer = setInterval(() => {
+      if (!this.hasStarted || this.isSessionCompleted || this._hasFinished || !this._channelSubscribed) return;
+      const shouldBroadcast = this.activeTurnId === this.student?.id || this.isQuestionCompleted || this.isInitiator;
+      if (!shouldBroadcast) return;
+      this._broadcast({
+        type: 'room_state_sync',
+        turnSeq: this._turnSeq || 0,
+        topicIndex: this.selectedTopicIndex,
+        topicLocked: this.topicLocked,
+        hasStarted: this.hasStarted,
+        activeTurnId: this.activeTurnId,
+        currentQuestionIndex: this.currentQuestionIndex,
+        questionTurnCount: this.questionTurnCount,
+        questionSpeakerTurns: this.questionSpeakerTurns,
+        questionMetrics: this.questionMetrics,
+        isQuestionCompleted: this.isQuestionCompleted,
+        isSessionCompleted: this.isSessionCompleted
+      });
+    }, 4000);
   }
 
   advanceToNextQuestion(broadcast = true) {
@@ -781,13 +810,14 @@ class DialogueRoomApp {
     const nextQ = curIdx + 1;
     this.isQuestionCompleted = false;
     this.questionTurnCount = 0;
+    this._turnSeq = (this._turnSeq || 0) + 1;
     const firstSpeaker = this.participants[0]?.id || this.student.id;
     this.setQuestionIndex(nextQ, false);
     this._applyTurnState(firstSpeaker);
     this._ensureMicAndRecorder();
     this._saveRoomState();
     if (broadcast) {
-      this._broadcast({ type: 'prompt_step', questionIndex: nextQ, activeTurnId: firstSpeaker });
+      this._broadcast({ type: 'prompt_step', questionIndex: nextQ, activeTurnId: firstSpeaker, turnSeq: this._turnSeq });
     }
   }
 
@@ -806,6 +836,10 @@ class DialogueRoomApp {
     if (this._turnTimerInterval) {
       clearInterval(this._turnTimerInterval);
       this._turnTimerInterval = null;
+    }
+    if (this._syncHeartbeatTimer) {
+      clearInterval(this._syncHeartbeatTimer);
+      this._syncHeartbeatTimer = null;
     }
     if (isActiveSpeakingTurn) {
       this._turnStartedAt = Date.now();
@@ -1200,6 +1234,7 @@ class DialogueRoomApp {
     spkMetric.turns += 1;
 
     this.questionTurnCount = (this.questionTurnCount || 0) + 1;
+    this._turnSeq = (this._turnSeq || 0) + 1;
     const allDoneForQuestion = list.every(p => (this.questionSpeakerTurns[qIdx][p.id] || 0) >= 3);
     const totalQs = (this.topicData?.guidedQuestions || []).length || 10;
 
@@ -1216,7 +1251,8 @@ class DialogueRoomApp {
           questionIndex: qIdx,
           speakerTurns: this.questionSpeakerTurns[qIdx],
           questionMetrics: this.questionMetrics[qIdx],
-          questionCompleted: true
+          questionCompleted: true,
+          turnSeq: this._turnSeq
         });
         return true;
       }
@@ -1231,7 +1267,8 @@ class DialogueRoomApp {
         questionIndex: qIdx,
         speakerTurns: this.questionSpeakerTurns[qIdx],
         questionMetrics: this.questionMetrics[qIdx],
-        completed: true
+        completed: true,
+        turnSeq: this._turnSeq
       });
       return true;
     }
@@ -1244,7 +1281,8 @@ class DialogueRoomApp {
       questionTurnCount: this.questionTurnCount,
       questionIndex: qIdx,
       speakerTurns: this.questionSpeakerTurns[qIdx],
-      questionMetrics: this.questionMetrics[qIdx]
+      questionMetrics: this.questionMetrics[qIdx],
+      turnSeq: this._turnSeq
     });
     return true;
   }
@@ -1623,8 +1661,11 @@ class DialogueRoomApp {
         }
         break;
 
-      case 'room_state_sync':
+      case 'room_state_sync': {
         if (payload.targetId && payload.targetId !== this.student.id) break;
+        const incomingSeq = Number(payload.turnSeq || 0);
+        if (incomingSeq > 0 && incomingSeq < (this._turnSeq || 0)) break;
+        if (incomingSeq > (this._turnSeq || 0)) this._turnSeq = incomingSeq;
         if (typeof payload.topicIndex === 'number') {
           this.applySelectedTopic(payload.topicIndex, false);
         }
@@ -1641,17 +1682,19 @@ class DialogueRoomApp {
           this.questionMetrics = { ...(this.questionMetrics || {}), ...payload.questionMetrics };
         }
         if (typeof payload.currentQuestionIndex === 'number' && payload.currentQuestionIndex > (this.currentQuestionIndex || 0)) {
+          this.isQuestionCompleted = false;
           this.setQuestionIndex(payload.currentQuestionIndex, false);
         }
-        if (payload.isQuestionCompleted) this.isQuestionCompleted = true;
+        if (payload.isQuestionCompleted !== undefined) this.isQuestionCompleted = Boolean(payload.isQuestionCompleted);
         if (payload.isSessionCompleted) this.isSessionCompleted = true;
         if (payload.hasStarted && !this.hasStarted) {
           this.startDialogueSession(false, payload.activeTurnId);
-        } else if (payload.hasStarted && payload.activeTurnId !== undefined && this.activeTurnId !== payload.activeTurnId) {
-          this._applyTurnState(payload.activeTurnId);
+        } else if (payload.hasStarted && (incomingSeq > 0 || (payload.activeTurnId !== undefined && this.activeTurnId !== payload.activeTurnId))) {
+          this._applyTurnState(payload.activeTurnId ?? null);
           this._renderTopicData();
         }
         break;
+      }
 
       case 'topic_select':
         this.applySelectedTopic(payload.topicIndex, false);
@@ -1665,10 +1708,12 @@ class DialogueRoomApp {
         break;
 
       case 'session_start':
+        if (typeof payload.turnSeq === 'number') this._turnSeq = Math.max(this._turnSeq || 0, payload.turnSeq);
         this.startDialogueSession(false, payload.activeTurnId);
         break;
 
       case 'turn_pass':
+        if (typeof payload.turnSeq === 'number') this._turnSeq = Math.max(this._turnSeq || 0, payload.turnSeq);
         if (typeof payload.questionTurnCount === 'number') {
           this.questionTurnCount = payload.questionTurnCount;
         }
@@ -1700,6 +1745,7 @@ class DialogueRoomApp {
         break;
 
       case 'prompt_step':
+        if (typeof payload.turnSeq === 'number') this._turnSeq = Math.max(this._turnSeq || 0, payload.turnSeq);
         if (typeof this.currentQuestionIndex === 'number' && payload.questionIndex !== this.currentQuestionIndex) {
           this._finalizeQuestionAudio(this.currentQuestionIndex);
         }
@@ -2231,6 +2277,10 @@ class DialogueRoomApp {
     if (this._turnTimerInterval) {
       clearInterval(this._turnTimerInterval);
       this._turnTimerInterval = null;
+    }
+    if (this._syncHeartbeatTimer) {
+      clearInterval(this._syncHeartbeatTimer);
+      this._syncHeartbeatTimer = null;
     }
     const lastAudio = await this._finalizeQuestionAudio(this.currentQuestionIndex || 0);
     if (Array.isArray(this._pendingAudioArchives) && this._pendingAudioArchives.length > 0) {
