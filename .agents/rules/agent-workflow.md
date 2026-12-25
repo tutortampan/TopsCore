@@ -5,9 +5,9 @@
 - **Fast Command Shortcuts Recognition**: Agen mengenali dan langsung mengeksekusi shortcut perintah cepat:
   1. `/check-ui` (atau `/audit-ui`, `/check-all`): **Master Audit UI Menyeluruh** (memeriksa SEMUA aturan UI: Warna, Tabel, Card, Font, Padding, Ukuran, Spacing, 100vh lock, Tombol CTA, dan Bahasa 100% English) via skill `ui-spatial-checker` (`npm run check:ui`).
   2. `/verify` (atau `/test-fast`): Menjalankan verifikasi kilat sintaks AST JS, CSS build, dan proteksi sinkronisasi via `fast-verifier` (`npm run test:fast`).
-  3. `/check-table` (atau `/fix-table`): Mengaudit dan menyelaraskan 11 pilar tabel datagrid via `table-standardizer` (`npm run test:table`).
-  4. `/check-color` (atau `/audit-color`): Memverifikasi kepatuhan token warna & kontras teks via `color-auditor` (`npm run test:color-ssot`).
-  5. `/clean` (atau `/hygiene`): Mengaudit kebersihan repositori dan membuang file sisa/scratch via `workspace-hygiene` (`npm run check:hygiene`).
+  3. `/check-table` (atau `/fix-table`): Mengaudit dan menyelaraskan 13 pilar tabel datagrid via `ui-spatial-checker` (`npm run test:table`).
+  4. `/check-color` (atau `/audit-color`): Memverifikasi kepatuhan token warna & kontras teks via `ui-spatial-checker` (`npm run test:color-ssot`).
+  5. `/clean` (atau `/hygiene`): Mengaudit kebersihan repositori dan membuang file sisa/scratch via `fast-verifier` (`npm run check:hygiene`).
 
 ## 1. Task Management & Git Execution Gate
 

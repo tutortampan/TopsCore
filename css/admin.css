@@ -11611,22 +11611,22 @@ body.admin-body[data-theme="light"] .module-card > div:nth-of-type(2) {
 body.admin-body[data-theme="light"] .module-card > div:nth-of-type(2) span:first-child {
   color: #475569 !important;
 }
-body.admin-body[data-theme="light"] .btn-toggle-disc-pill[data-disc="vocabulary"] {
+body.admin-body[data-theme="light"] .btn-toggle-disc-pill.is-assigned[data-disc="vocabulary"] {
   color: #0369a1 !important;
   background: #e0f2fe !important;
   border: 1px solid #0369a1 !important;
 }
-body.admin-body[data-theme="light"] .btn-toggle-disc-pill[data-disc="speaking"] {
+body.admin-body[data-theme="light"] .btn-toggle-disc-pill.is-assigned[data-disc="speaking"] {
   color: #141414 !important;
   background: #e4e4e4 !important;
-  border: 1px solid #94a3b8 !important;
+  border: 1px solid #64748b !important;
 }
-body.admin-body[data-theme="light"] .btn-toggle-disc-pill[data-disc="storytelling"] {
+body.admin-body[data-theme="light"] .btn-toggle-disc-pill.is-assigned[data-disc="storytelling"] {
   color: #c2410c !important;
   background: #ffedd5 !important;
   border: 1px solid #c2410c !important;
 }
-body.admin-body[data-theme="light"] .btn-toggle-disc-pill[data-disc="grammar"] {
+body.admin-body[data-theme="light"] .btn-toggle-disc-pill.is-assigned[data-disc="grammar"] {
   color: #7e22ce !important;
   background: rgba(126, 34, 206, 0.1) !important;
   border-color: rgba(126, 34, 206, 0.3) !important;

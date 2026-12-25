@@ -1,28 +1,59 @@
 ---
 name: fast-verifier
 description: >-
-  Ultra-fast codebase and preflight verifier for TopsCore LMS. Triggered by /verify, /test-fast, or whenever the user asks to run quick verification tests, syntax checks, or verify zero regressions across the codebase.
+  All-in-one Verification, Systematic Debugging, and Workspace Hygiene skill for TopsCore LMS. Triggered by /verify, /test-fast, /clean, /hygiene, or when encountering any bug, test failure, or unexpected behavior.
 ---
 
-# Fast Preflight Verifier (`/verify` / `/test-fast`)
+# Verifier, Systematic Debugger & Workspace Hygiene
 
-This skill provides an ultra-fast (< 1.5s) in-process AST syntax and safeguard verification runner for TopsCore LMS without spawning slow headless browsers or external processes.
+This skill combines **fast codebase verification**, **root-cause systematic debugging**, and **workspace hygiene enforcement** for TopsCore LMS.
 
 ## Trigger Shortcuts
-- `/verify`
-- `/test-fast`
+- **`/verify`** *(or `/test-fast`)* — Fast AST syntax, CSS build & safeguards check (`npm.cmd run test:fast`)
+- **`/clean`** *(or `/hygiene`)* — Workspace hygiene & scratch cleanup (`npm.cmd run check:hygiene`)
 
-## Execution
-Run the smart fast preflight script:
+## Execution Commands
 ```powershell
 npm.cmd run test:fast
+npm.cmd run check:hygiene
 ```
 
-## What it Verifies
-1. **In-Process AST Syntax Engine**: Scans all 50+ JavaScript files in `< 0.2s` for zero syntax errors.
+---
+
+## 1. Fast Verification (`/verify`)
+Runs in `< 1.5s` without spawning headless browsers:
+1. **In-Process AST Syntax Engine**: Scans all 50+ JavaScript files for zero syntax errors.
 2. **CSS Build Pipeline**: Validates and minifies `style.css`, `dashboard.css`, `result.css`, `test.css`, `auth.css`, and `admin.css`.
-3. **Repetitive Mastery & Dashboard Synchronization Safeguards**:
-   - Forgiven & manual override attempt metadata selection.
-   - Section tagging and heuristic classification (Words vs Phrases).
-   - Self-healing balancer for 14-attempt payloads.
-   - Backend symmetric partitioning (7 Words + 7 Phrases).
+3. **Repetitive Mastery & Dashboard Safeguards**: Validates forgiven/manual override metadata, Words vs Phrases classification, and 14-attempt payload balancing.
+4. **Targeted vs Full Testing**: Use `npm.cmd test` (`scripts/test_smart.mjs`) for git-aware targeted suites, and reserve `npm.cmd run test:full` for end-of-phase or core architecture changes (`js/grading.js`, `js/api.js`, `package.json`).
+
+---
+
+## 2. Systematic Debugging Protocol (Before Any Fix)
+Whenever encountering a bug, test failure, or unexpected behavior, **NO FIXES WITHOUT ROOT CAUSE INVESTIGATION FIRST**:
+
+1. **Investigate Root Cause (Static First)**:
+   - Read the full error message, stack trace, and line numbers carefully.
+   - Check recent changes (`git diff` / `git status`) and trace data flow backward to the source of the bad value.
+   - For click/DOM/UI bugs, diagnose statically in `< 0.2s` before touching a browser:
+     1. Check Event Delegation (`e.target.closest('[data-action]')` on a stable parent).
+     2. Check CSS (`pointer-events: none`, invisible overlays, z-index).
+     3. Check `MutationObserver` re-entrancy loops.
+2. **Analyze Patterns**:
+   - Compare against working sibling code in the codebase (`AGENTS.md`, `docs/DECISIONS.md`).
+   - Identify every assumption that was violated.
+3. **Test Minimal Hypothesis**:
+   - Form a single clear hypothesis ("X fails because Y").
+   - Make the smallest surgical change to test it — never bundle unrelated speculative edits.
+4. **Implement & Verify**:
+   - Apply the clean root-cause fix (never suppress errors or apply band-aid workarounds).
+   - Run `npm.cmd run test:fast` and the relevant targeted test suite to confirm 100% pass.
+   - If 3+ fix attempts fail, stop and question the underlying architecture instead of piling on patches.
+
+---
+
+## 3. Workspace Hygiene (`/clean`)
+Enforces `AGENTS.md` and `.agents/rules/agent-workflow.md` §6 to prevent residual file bloat:
+1. **One-Off Script Eradication**: Delete temporary diagnostic/test scripts in `scripts/` immediately after verification finishes. Only permanent regression suites linked in `package.json` may persist.
+2. **Plan Lifecycle Auto-Purge**: Archive completed plans in `docs/plans/` to `docs/archive/plans_completed/` and delete rejected/rolled-back plans immediately.
+3. **Scratch Isolation**: Keep temporary inspection files or dumps strictly inside the brain scratch directory (`<appDataDir>/brain/<conversation-id>/scratch/`), never in the workspace root or `docs/`.

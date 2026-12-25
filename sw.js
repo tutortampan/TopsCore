@@ -2,7 +2,7 @@
 // Format: YYYYMMDD_vNNN  — This single change forces ALL student devices to
 // automatically download the new Service Worker and clear the old cache.
 // Students NEVER need to manually clear their browser cache.
-const BUILD_DATE = '20261223_v379';
+const BUILD_DATE = '20261225_v380';
 const CACHE_NAME = `topscore-cache-${BUILD_DATE}`;
 const ASSETS_TO_CACHE = [
   './',
@@ -48,33 +48,33 @@ const ASSETS_TO_CACHE = [
   './icons/tutor-icon-512.png',
   './icons/tutor-apple-touch-icon.png',
   './icons/tutor-icon.svg',
-  './css/style.min.css?v=20261223_v379',
-  './css/dashboard.min.css?v=20261223_v379',
-  './css/auth.min.css?v=20261223_v379',
-  './css/test.min.css?v=20261223_v379',
-  './css/result.min.css?v=20261223_v379',
-  './css/tutor.min.css?v=20261223_v379',
-  './css/dialogue.min.css?v=20261223_v379',
-  './css/components/avatars.min.css?v=20261223_v379',
+  './css/style.min.css?v=20261225_v380',
+  './css/dashboard.min.css?v=20261225_v380',
+  './css/auth.min.css?v=20261225_v380',
+  './css/test.min.css?v=20261225_v380',
+  './css/result.min.css?v=20261225_v380',
+  './css/tutor.min.css?v=20261225_v380',
+  './css/dialogue.min.css?v=20261225_v380',
+  './css/components/avatars.min.css?v=20261225_v380',
   './js/app.js?v=20261106_v160',
   './js/api.js?v=20261127_v689',
   './js/api.js',
   './js/auth.js?v=20261125_v680',
-  './js/dashboard.js?v=20261223_v379',
-  './js/tutor.js?v=20261223_v379',
-  './js/test.js?v=20261223_v379',
-  './js/result.js?v=20261223_v379',
+  './js/dashboard.js?v=20261225_v380',
+  './js/tutor.js?v=20261225_v380',
+  './js/test.js?v=20261225_v380',
+  './js/result.js?v=20261225_v380',
   './js/session.js?v=20261106_v160',
   './js/sheets-sync.js',
   './js/supabase.js?v=20261106_v160',
   './js/supabase.js',
   './js/svg-icons.js?v=20261114_v487',
   './js/indonesia-regions.js?v=20261117_v547',
-  './js/grading.js?v=20261223_v379',
+  './js/grading.js?v=20261225_v380',
   './js/grading.js',
   './js/vendor/supabase.js',
   './js/wake-lock.js?v=20261106_v160',
-  './js/pwa.js?v=20261223_v379'
+  './js/pwa.js?v=20261225_v380'
 ];
 
 self.addEventListener('install', event => {

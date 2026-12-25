@@ -2895,8 +2895,8 @@ body.dashboard-page .btn-enter-exam-arena {
   min-height: 50px !important;
   width: 100% !important;
   border-radius: 10px !important;
-  background: linear-gradient(135deg, #ff2d87 0%, #d91b6e 100%) !important;
-  color: #cccccc !important;
+  background: var(--grade-e, #b91c2e) !important;
+  color: #ffffff !important;
   font-size: 12px !important;
   font-weight: var(--fw-title) !important;
   letter-spacing: 0.6px !important;
@@ -2907,8 +2907,8 @@ body.dashboard-page .btn-enter-exam-arena {
   align-items: center !important;
   justify-content: center !important;
   gap: 8px !important;
-  box-shadow: 0 4px 16px rgba(255, 45, 135, 0.35) !important;
-  animation: arena-pulse 2s infinite !important;
+  box-shadow: none !important;
+  animation: none !important;
 }
 
 @keyframes arena-pulse {
@@ -4492,9 +4492,9 @@ body.dashboard-page .completed-summary-val {
 #opt-gender-female.active,
 #opt-gender-female[aria-pressed="true"],
 #opt-gender-female.selected {
-  background: rgba(244, 114, 182, 0.14) !important;
-  border-color: var(--quad-a, #ff2d87) !important;
-  box-shadow: 114, 182, 0.28) !important;
+  background: transparent !important;
+  border-color: var(--grade-e, #b91c2e) !important;
+  box-shadow: none !important;
 }
 
 .gender-card-icon,
@@ -4533,14 +4533,14 @@ body.dashboard-page .completed-summary-val {
 
 .gender-card-icon.symbol-male,
 .gender-btn-icon.symbol-male {
-  color: var(--grade-b, #70e000);
-  filter: drop-shadow(0 0 10px rgba(var(--grade-b-rgb, 112, 224, 0), 0.5));
+  color: var(--grade-b, #4d7c0f);
+  filter: none;
 }
 
 .gender-card-icon.symbol-female,
 .gender-btn-icon.symbol-female {
-  color: var(--quad-a, #ff2d87);
-  filter: drop-shadow(0 0 10px rgba(244, 114, 182, 0.5));
+  color: var(--grade-e, #b91c2e);
+  filter: none;
 }
 
 .gender-square-card:hover .gender-card-icon,
@@ -4576,7 +4576,7 @@ body.dashboard-page .completed-summary-val {
 
 #opt-gender-female .gender-card-checkmark,
 #opt-gender-female .gender-btn-checkmark {
-  color: var(--quad-a, #ff2d87);
+  color: var(--grade-e, #b91c2e);
 }
 
 .gender-square-card.active .gender-card-checkmark,
@@ -6490,9 +6490,9 @@ body.dashboard-page .next-test-type-tag {
   flex-shrink: 0 !important;
   line-height: 1 !important;
 }
-body.dashboard-page .next-test-type-tag.is-task { color: var(--primary-tactical, #38bdf8) !important; }
-body.dashboard-page .next-test-type-tag.is-exam { color: var(--quad-a, #ff2d87) !important; }
-body.dashboard-page .next-test-type-tag.is-story { color: var(--grade-b, #95ff00) !important; }
+body.dashboard-page .next-test-type-tag.is-task { color: var(--primary-tactical, #eeeeee) !important; }
+body.dashboard-page .next-test-type-tag.is-exam { color: var(--exam-color, var(--grade-e)) !important; }
+body.dashboard-page .next-test-type-tag.is-story { color: var(--grade-b, #4d7c0f) !important; }
 body.dashboard-page .next-test-type-tag.is-manual { color: #94a3b8 !important; }
 
 body.dashboard-page .next-test-header-bar .next-test-primary-name {

@@ -3025,5 +3025,170 @@ export function resolveProgramVocabDefaults(programOrClassCode = '') {
   };
 }
 
+/**
+ * Computes a deterministic pair-group key for a test so paired tests
+ * (e.g., Vocabulary Words + Phrases in the same Topic or Theme Exam)
+ * are treated as a single sequential unit for prerequisite chaining.
+ * @param {object} test
+ * @returns {string}
+ */
+export function getTestPairGroupKey(test) {
+  if (!test) return '';
+  const isEx = isWeeklyExam(test) || isExam(test);
+  const cat = String(test.payload?.category || '').toLowerCase();
+  if (cat === 'unified') return `SINGLE:${test.id}`;
+
+  const isWords = cat === 'words' || /\bwords\b/i.test(test.title || '') || /VOCAB/i.test(test.shell_code || '');
+  const isPhrases = cat === 'phrases' || /\bphrases?\b/i.test(test.title || '') || /PHRASE/i.test(test.shell_code || '');
+
+  if (isWords || isPhrases) {
+    const theme = String(
+      test.payload?.theme_code ||
+      (test.shell_code ? test.shell_code.replace(/^[0-9]+/, '').charAt(0) : '')
+    ).toUpperCase().trim();
+    const topic = isEx
+      ? '__EXAM__'
+      : String(
+          test.payload?.topic_code ||
+          (test.shell_code ? test.shell_code.split('-')[0].replace(/^[0-9]+/, '') : '')
+        ).toUpperCase().trim();
+    if (theme && topic) {
+      return `PAIR:${isEx ? 'EXAM' : 'TASK'}:${theme}:${topic}`;
+    }
+  }
+  return `SINGLE:${test.id}`;
+}
+
+export function isPrerequisiteExempt(test) {
+  if (!test) return false;
+  return Boolean(
+    test.payload?.no_prerequisites === true ||
+    test.payload?.is_standalone_tryout === true ||
+    isPretest(test) ||
+    isVocabQuiz(test) ||
+    String(test.category || test.payload?.tier || '').toUpperCase() === 'TRYOUT' ||
+    String(test.shell_code || test.payload?.shell_code || '').toUpperCase().startsWith('TRYOUT-')
+  );
+}
+
+/**
+ * Resolves the effective prerequisite test(s) for a given test.
+ * - Supports 'auto' (default): follows display_order among PUBLISHED non-standalone
+ *   tests in the same class/level, automatically skipping DRAFT/deleted tests and
+ *   treating paired tests (Words + Phrases) as a single unit.
+ * - Supports 'manual': uses explicit prerequisite_test_id, automatically falling back
+ *   to the nearest previous PUBLISHED test/pair if the chosen test is DRAFT/deleted.
+ * - Supports 'none' or standalone/exempt tests: returns [].
+ *
+ * @param {object} targetTest
+ * @param {Array<object>} allTestsInScope
+ * @returns {{ mode: 'auto'|'manual'|'none'|'exempt', prerequisites: Array<object>, isAuto: boolean }}
+ */
+export function resolveEffectivePrerequisites(targetTest, allTestsInScope = []) {
+  if (!targetTest) {
+    return { mode: 'exempt', prerequisites: [], isAuto: false };
+  }
+  const explicitMode = targetTest.payload?.prerequisite_mode;
+  if (isPrerequisiteExempt(targetTest)) {
+    return { mode: 'exempt', prerequisites: [], isAuto: false };
+  }
+  if (explicitMode === 'none') {
+    return { mode: 'none', prerequisites: [], isAuto: false };
+  }
+
+  const scoped = (allTestsInScope || []).filter(t => {
+    if (!t || t.deleted_at) return false;
+    if (targetTest.class_id && t.class_id && t.class_id !== targetTest.class_id) return false;
+    if (targetTest.level_id && t.level_id && t.level_id !== targetTest.level_id) return false;
+    if (isPrerequisiteExempt(t)) return false;
+    return true;
+  });
+
+  if (!scoped.some(t => t.id === targetTest.id)) {
+    scoped.push(targetTest);
+  }
+
+  scoped.sort((a, b) => {
+    const oA = Number(a.display_order ?? 999);
+    const oB = Number(b.display_order ?? 999);
+    if (oA !== oB) return oA - oB;
+    const cA = a.created_at ? new Date(a.created_at).getTime() : 0;
+    const cB = b.created_at ? new Date(b.created_at).getTime() : 0;
+    if (cA !== cB) return cA - cB;
+    return String(a.id || '').localeCompare(String(b.id || ''));
+  });
+
+  // Group into ordered units (paired tests share one group)
+  const groups = [];
+  const groupByKey = new Map();
+  const groupIndexByTestId = new Map();
+
+  for (const t of scoped) {
+    const key = getTestPairGroupKey(t);
+    let grp = groupByKey.get(key);
+    if (!grp) {
+      grp = { key, tests: [] };
+      groupByKey.set(key, grp);
+      groups.push(grp);
+    }
+    grp.tests.push(t);
+  }
+
+  groups.forEach((grp, idx) => {
+    grp.tests.forEach(t => groupIndexByTestId.set(t.id, idx));
+  });
+
+  const findNearestPublishedBeforeGroup = (startGroupIdx) => {
+    for (let i = startGroupIdx - 1; i >= 0; i--) {
+      const pubTests = groups[i].tests.filter(
+        t => String(t.status || '').toUpperCase() === 'PUBLISHED'
+      );
+      if (pubTests.length > 0) return pubTests;
+    }
+    return [];
+  };
+
+  if (explicitMode === 'manual') {
+    let currId = targetTest.prerequisite_test_id || targetTest.prerequisite_id || null;
+    if (!currId) {
+      return { mode: 'manual', prerequisites: [], isAuto: false };
+    }
+    const visited = new Set([targetTest.id]);
+    let lastValidGroupIdx = groupIndexByTestId.get(targetTest.id) ?? 0;
+
+    while (currId && !visited.has(currId)) {
+      visited.add(currId);
+      const currTest = scoped.find(t => t.id === currId);
+      if (!currTest) break;
+      const gIdx = groupIndexByTestId.get(currTest.id);
+      if (gIdx !== undefined) lastValidGroupIdx = gIdx;
+
+      if (String(currTest.status || '').toUpperCase() === 'PUBLISHED') {
+        const grp = groups[gIdx];
+        if (grp && grp.key.startsWith('PAIR:')) {
+          const pubPeers = grp.tests.filter(
+            t => String(t.status || '').toUpperCase() === 'PUBLISHED'
+          );
+          return { mode: 'manual', prerequisites: pubPeers, isAuto: false };
+        }
+        return { mode: 'manual', prerequisites: [currTest], isAuto: false };
+      }
+
+      // Referenced test is DRAFT: follow its prerequisite chain or fall back by order
+      currId = currTest.prerequisite_test_id || currTest.prerequisite_id || null;
+    }
+
+    // Fallback: nearest previous PUBLISHED group before the drafted manual target
+    const fallbackPub = findNearestPublishedBeforeGroup(lastValidGroupIdx);
+    return { mode: 'manual', prerequisites: fallbackPub, isAuto: false };
+  }
+
+  // Default ('auto'): walk backward from target test's group to nearest PUBLISHED group
+  const targetGroupIdx = groupIndexByTestId.get(targetTest.id) ?? 0;
+  const autoPrereqs = findNearestPublishedBeforeGroup(targetGroupIdx);
+  return { mode: 'auto', prerequisites: autoPrereqs, isAuto: true };
+}
+
+
 
 

@@ -1,103 +1,114 @@
 ---
 name: ui-spatial-checker
 description: >-
-  Master visual, table, typography, color, card, padding, and layout auditor for TopsCore LMS. Triggered by /check-ui, /audit-ui, or whenever any UI element, screen, or screenshot is inspected or modified to verify 100% compliance across all UI rules (Colors, Tables, Cards, Fonts, Padding, Sizes, Buttons, 100vh lock, and 10px gaps).
+  All-in-one UI, Design, Layout, Color, Table, Responsive, and Visual Pre-Flight skill for TopsCore LMS. Triggered by /check-ui, /audit-ui, /check-color, /check-table, /fix-table, or whenever designing, planning, building, reviewing, or fixing any UI element, screen, or screenshot.
 ---
 
-# Master UI & Visual Invariant Auditor (`/check-ui`)
+# Master UI, Design & Visual Invariant Auditor
 
-This skill serves as the **single authoritative master auditor** for all user interface, layout, typography, table, card, color, and spatial rules across TopsCore LMS.
+This skill is the **single unified authority** for all UI design, layout, typography, table, color, responsive behavior, and visual pre-flight checks across TopsCore LMS.
 
 ## Trigger Shortcuts
-- **`/check-ui`** *(or `/audit-ui`, `/check-all`)*
+- **`/check-ui`** *(or `/audit-ui`, `/check-all`)* — Full UI & spatial audit (`npm.cmd run check:ui` + `npm.cmd run test:admin-spatial`)
+- **`/check-color`** *(or `/audit-color`)* — Color token & contrast audit (`npm.cmd run test:color-ssot`)
+- **`/check-table`** *(or `/fix-table`, `/audit-table`)* — 13-pillar datagrid audit (`npm.cmd run test:table`)
 
-## Execution
-Run the full comprehensive UI audit runner and live DOM verification:
+## Execution Commands
 ```powershell
 npm.cmd run check:ui
+npm.cmd run test:color-ssot
+npm.cmd run test:table
 npm.cmd run test:admin-spatial
 ```
-*(Executes fast AST preflight, CSS minification, repetitive safeguards, 81-file Round-Ten spatial invariants, 13 table pillars, color token SSOT, typography scale, and live Edge Chromium DOM verification on `admin.html`).*
 
 **Full-Scope Coverage Mandate (Zero Blind Spots):**
-Every `/check-ui` audit MUST cover **all** frontend surfaces without exception:
-- **Files:** all `*.html`, all non-minified `css/**/*.css`, and all inline `style="..."` declarations inside `js/**/*.js`.
-- **Realms:** Admin (`admin.html`, `css/admin*.css`, `js/admin/*.js`), Tutor Desk (`tutor.html`, `cec-desk.html`, `top-desk.html`, `desk.html`, `css/tutor.css`, `js/tutor.js`, `js/admin/desk.js`), and Student (`index.html`, `cec-gate.html`, `top-gate.html`, `gate.html`, `lobby.html`, `dashboard.html`, `test.html`, `result.html`, `conversation.html`, `offline.html`, `css/{style,auth,dashboard,test,result,conversation}.css`, `js/*.js`).
-- **Components:** pages, topbar, sidebar, Sub Panel, toolbars, cards, wizards, pop-ups/modals, dialogs, tables/datagrids, and buttons (including icon buttons and badges).
+Every UI audit MUST cover all frontend surfaces (`*.html`, non-minified `css/**/*.css`, inline `style="..."` in `js/**/*.js`) across Admin (`admin.html`), Tutor Desk (`tutor.html`, `cec-desk.html`, `top-desk.html`, `desk.html`), and Student (`index.html`, `cec-gate.html`, `top-gate.html`, `gate.html`, `lobby.html`, `dashboard.html`, `test.html`, `result.html`, `conversation.html`, `offline.html`).
 
 ---
 
-## The Complete UI Invariants Checklist (All-in-One SSOT)
-
-Whenever `/check-ui` is invoked on a live screen, component, or screenshot, inspect **all 9 core dimensions**:
+## A. The Complete UI Invariants Checklist (10 Core Dimensions)
 
 ### 1. Spacing, Container Gaps & 4-Way Panel Perimeter (Strict 10px Lock)
-- Exactly **10px gap** NOT ONLY between individual elements (cards, containers, buttons, tables), but ALSO as the strict **4-way perimeter clearance to surrounding panels**:
-  - **Top Panel**: 10px gap from top toolbar / nav tabs / header.
-  - **Bottom Panel (Sub Panel 40px)**: 10px gap from the bottom Sub Panel.
-  - **Side Panels**: 10px gap from the left Sidebar and right viewport edge.
-- Zero double gaps (20px–30px) and zero phantom dead spaces or 0px flush edges.
+- Exactly **10px gap** between elements AND as the **4-way perimeter clearance** to Top Panel, Bottom Sub Panel (40px), Left Sidebar, and right viewport edge.
+- Zero double gaps (20px–30px) and zero phantom dead spaces.
 
 ### 2. Card & Panel Internal Padding (Strict 10px Lock)
 - Exactly **10px padding** inside cards, containers, and table wrapper areas.
-- No bulky 20px–30px padding on compact workstation cards.
 
 ### 3. Dual-Scale Typography & Font Sizes (Inter SSOT)
 - **Single-Font Architecture**: 100% **`Inter`** (`--font-sans`, `--fm-font-display`). Zero Outfit font.
-- **Hierarchy Scale**:
-  - `20px`: Major Page Header / Workspace Title.
-  - `16px`: Title Area (40px 1-line / 60px 2-line header), Modal Titles (ALL CAPS `text-transform: uppercase`).
-  - `14px`: Modal CTA Buttons (40px), Passages, Dropdowns.
-  - `12px`: Table body data cells (`td`), table headers (`th`), Sub Panel buttons (30px), badges, form inputs.
-- **Strict Zero Sub-12px Font**: No microscopic text below 12px anywhere.
-- **Tabular Numbers**: Numeric columns enforce monospace/tabular alignment.
+- **Scale**: `20px` Workspace Title • `16px` Title Area / Modal Titles (ALL CAPS) • `14px` Modal CTAs (40px) / Passages / Dropdowns • `12px` Table cells (`td`/`th`), Sub Panel buttons (30px), badges, form inputs.
+- **Zero Sub-12px Font** anywhere. Numeric columns use tabular alignment.
 
 ### 4. Table & Datagrid Standardization (13 Pillars)
-- **Two-Tier Sticky Headers**: Super-Header (30px) + Sub-Header (30px) = exactly 60px height. Solid background, no muddy opacity.
-- **Gridlines**: Crisp white Excel gridlines (`rgba(255, 255, 255, 0.12)`).
-- **Zero Truncation**: Auto-size columns first (`window.autoSizeTableColumns` + even surplus distribution), then dynamic wrap (`30px`–`60px`, `.col-wrap`) for overflowing text; zero ellipsis (`...`).
-- **Summary Footer**: Exactly 40px height (`.datagrid-summary-row`).
-- **Master Edit Mode**: Centered 20px input/select height.
+1. Uniform `12px` Inter font in `td` and `th`.
+2. Superscript tags (`1st`, `2nd`, `3rd`) scaled cleanly at `1.0em`.
+3. Strict `10px` spatial margins, zero outer page scroll.
+4. Two-tier sticky headers: Super-Header (`30px`, `top: 0`) + Sub-Header (`30px`, `top: 30px`) = `60px` total, solid background.
+5. Micro-tables bound tightly without empty ballooning.
+6. Sort icons: pure `▲` / `▼`, no idle `⇅`.
+7. 100% English messaging and semantic badges.
+8. Harmonized column widths across curriculum & topic matrices.
+9. Crisp white Excel gridlines (`rgba(255, 255, 255, 0.12)` read-only; `rgba(255, 255, 255, 0.45)` in Master Edit Mode with centered `20px` inputs/selects).
+10. Zero truncation: auto-size columns first (`window.autoSizeTableColumns` + even surplus distribution), then dynamic wrap (`30px`–`60px`, `.col-wrap`); zero ellipsis (`...`).
+11. Level promotion threshold: minimum **>= 60%** (Grade C *Good*), Grade F (forgiven), or Grade R (remedial).
+12. Super-Header & Sub-Header exact group color match with parent quadrants.
+13. Pending grades render neutral slate (`#64748b`), never false red; entity codes immediately follow numbering before long titles; demographics use `Male`/`Female`; legends dock in Sub Panel (`setBottomInfobar`). Summary footer locked to `40px` (`.datagrid-summary-row`).
 
 ### 5. Color Tokens & Semantic SSOT ("Rubah Satu Maka Rubah Semua")
-- **Single Hybrid Light Theme (3-Tier Light Surface + Dark Card Header)**: Dark Header/Dock/CTA (**TOP** `#131C31` Navy, **CEC** `#141414` Charcoal, locked banner **`#000000`** `40px`), Light Canvas (`#D3D6DE` TOP, `#D5D5D5` CEC), Pure White Cards (`#FFFFFF`), Soft Inset (`#E1E5EE` TOP, `#E4E4E4` CEC), **Zero Tint & Solid Colors SSOT** (no `color-mix()` super-header tints, no decorative `opacity < 1` fading on grades/text/active elements, no heavy `rgba(0,0,0,>=0.5)` shadows).
-- **Dynamic 5-Color Pass-Anchored Fruit Grade Vault** (`AGENTS.md` §2.10, `resolveDynamicTier(score, passMin, maxScore)`):
-  - **TOP Fruit Palette**: `★/A` `#2E6F24` (Kiwi), `B` `#4D7C0F` (Pear), `C` `#B58900` (Durian), `D` `#C2410C` (Papaya), `E` `#B91C2E` (Pomegranate) *(Result ★ Gimmick: `#A855F7`)*.
-  - **CEC Fruit Palette**: `★/A` `#0369A1` (Blue Java), `B` `#0E7490` (Juniper Berry), `C` `#B58900` (Durian), `D` `#C2410C` (Papaya), `E` `#B91C2E` (Pomegranate) *(Result ★ Gimmick: `#A855F7`)*.
+- **Single Hybrid Light Theme**:
+  - **Dark Header / Dock / CTA**: **CEC** `#141414` • **TOP** `#131C31` (Navy) • Permanent bottom banner `#000000` (`40px`, `#EEEEEE` text).
+  - **Light Surfaces (Canvas -> Card -> Inset)**: **CEC** `#D5D5D5` -> `#FFFFFF` -> `#E4E4E4` • **TOP** `#D3D6DE` -> `#FFFFFF` -> `#E1E5EE` (`#141414` text).
+  - **Brand Micro-Accents & Halos**: **TOP Dusty Rose** (`#9F465C` light / `#E08FA3` dark bg / `#F7E8EC` halo) • **CEC Durian** (`#B58900` light / `#FACC15` dark bg / `#FBF3D5` halo). Zero cyan leaks on TOP chrome.
+- **Dynamic 5-Color Pass-Anchored Fruit Grade Vault** (`resolveDynamicTier(score, passMin, maxScore)` in `js/grading.js`):
+  - **TOP**: `★/A` `#2E6F24`, `B` `#4D7C0F`, `C` `#B58900`, `D` `#C2410C`, `E` `#B91C2E` *(Result ★: `#A855F7`)*.
+  - **CEC**: `★/A` `#0369A1`, `B` `#0E7490`, `C` `#B58900`, `D` `#C2410C`, `E` `#B91C2E` *(Result ★: `#A855F7`)*.
   - **Grade C Durian Header Contrast**: Text on `#B58900` header MUST be `#141414` (`6.10:1`).
-- **Brand Micro-Accents & Surface-Brightness Contrast Rule**:
-  - **TOP Brand Accent = Dusty Rose** (`#9F465C` light / `#E08FA3` dark bg / `#F7E8EC` halo) — zero cyan leaks on TOP chrome.
-  - **CEC Brand Accent = Durian** (`#B58900` light / `#FACC15` dark bg / `#FBF3D5` halo).
-  - Elements on dark surfaces (`TIME | DAY | DATE`, `#141414`/`#131C31` headers, Admin topbar) MUST use bright dark-surface accent tokens.
+- **One-Touch Propagation**: Use CSS custom properties (`var(--grade-a)`, `var(--grade-c)`, `var(--grade-e)`, `.text-success`, `.text-warning`, `.text-fail`), zero `color-mix()` tints, zero decorative `opacity < 1`, zero `< 4.5:1` contrast pairs.
 
-### 6. Button Sizes & CTA Spatial Golden Rules
-- **In-Panel / Toolbar Buttons**: Strictly **30px** height (`height: 30px !important; line-height: 28px !important;`).
-- **Modal CTA Buttons**: Strictly **40px** Round-Ten height (`height: 40px !important;`).
-- **Ghost-to-Solid Invariant**: Standby transparent ghost outline $\to$ hover/active solid filled matte mode (`box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4); text-shadow: none;`). Stationary hover (`transform: none`).
-- **CTA Distribution Invariant**:
-  - 1 button: Centered.
-  - 2 buttons: Flush opposite ends (`CLOSE` at far LEFT, primary action at far RIGHT).
-  - 3 buttons: Left (`CLOSE`), Center, Right.
-  - Tombol penutup/pembatalan di kiri **WAJIB bernama `CLOSE`** (DILARANG menggunakan `Cancel`).
+### 6. Button Sizes & CTA Golden Rules
+- **In-Panel / Toolbar Buttons**: `30px` height (`height: 30px !important; line-height: 28px !important;`).
+- **Modal CTA Buttons**: `40px` Round-Ten height (`height: 40px !important;`).
+- **Ghost-to-Solid**: Standby transparent ghost outline -> hover/active solid filled matte (`box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4); text-shadow: none; transform: none;`).
+- **CTA Distribution**: 1 centered; 2 flush opposite ends (`CLOSE` left, primary action right); 3 left (`CLOSE`), center, right. Closing button MUST be named `CLOSE` (never `Cancel`).
 
 ### 7. Viewport & 100vh Screen Lock
-- Root `html` and `body` strictly locked to `100vh` without outer page scroll.
-- `#admin-console` set to `calc(100vh - 40px)` for the uniform **40px** locked base banner (matching mobile).
-- Sub Panel (Lower Panel) strictly locked to **40px** height.
-- Modals bound to **75vh–80vh** max-height with internal scroll in `.modal-body`.
+- Root `html` and `body` locked to `100vh` without outer page scroll.
+- `#admin-console` set to `calc(100vh - 40px)` for the `40px` locked base banner.
+- Sub Panel locked to `40px` height; Modals capped at `75vh–80vh` with internal `.modal-body` scroll.
 
 ### 8. Language Purity & Zero Clutter
-- **100% English**: All labels, headings, buttons, and notifications must be pure English.
-- **Zero Subtitle Clutter**: Title Area of modals contains ONLY Icon and 16px ALL CAPS title. Zero subtitles, zero pills, and no top-right `✕` close button.
+- **100% English**: All labels, headings, buttons, and notifications in pure English.
+- **Zero Subtitle Clutter**: Modal Title Area contains ONLY Icon + 16px ALL CAPS title. No subtitles, no pills, no top-right `✕` button.
 
-### 9. Mandatory Round-Ten (§1.2.1) & Button Width Variants
-- **Round-Ten Height & Spacing (`>= 10px`):** All `height`, `min-height`, `max-height`, `padding*`, `*gap`, and `margin*` values `>= 10px` MUST be multiples of `10` (`10px`, `20px`, `30px`, `40px`, `50px`, `60px`, ...). Odd/non-round-ten values (`24px`, `26px`, `32px`, `34px`, `36px`, `44px`, `48px`, `54px`, `56px`) are strictly forbidden. Micro-spacing `< 10px` (`1px`–`8px` dividers, tracks, compact cell padding) is exempt.
-- **Button Width Standardization:**
-  - Text-labeled buttons remain fluid (`width: auto`, `flex: 1`, or `width: 100%`) to adapt cleanly across viewports.
-  - Fixed-width icon/control buttons enforce Round-Ten symmetry: **Micro Square (`20×20px`)**, **In-Panel / Toolbar Square (`30×30px`)**, and **Header / Bottom-Bar / Modal Square (`40×40px`)** (plus `50px`/`60px`/`70px`/`100px` for hero mic/topic controls).
+### 9. Mandatory Round-Ten & Button Width Variants
+- All `height`, `min-height`, `max-height`, `padding*`, `*gap`, `margin*` values `>= 10px` MUST be multiples of `10` (`10px`, `20px`, `30px`, `40px`, `50px`, `60px`, ...). Micro-spacing `< 10px` (`1px–8px`) is exempt.
+- Fixed-width icon/control buttons: `20×20px` (micro), `30×30px` (toolbar), `40×40px` (header/modal).
 
-### 10. Person Identity Card (`.person-bento-card`), Gate/Desk Parity & Lobby Layout (`§5.1–§5.2`)
-- **Unified Borderless Bento Card**: All Student Cards (Gate, Lobby, Result) and Tutor Cards (Gate, Desk) use `.person-bento-card` (`border: none`, `border-radius: 10px`, `10px` padding/gap, `10px` perimeter clearance, no `#top-institution-banner` on Lobby/Result).
-- **40px Title Card**: `16px` Title Case name + honorific (`Mr.`/`Miss`/`King`/`Queen`) left-aligned; `16px` metadata right-aligned (`CEC Tutor` `#facc15` / `TOP Tutor` `#e08fa3` / `Program Batch` space-separated). Gate/Desk header uses CEC Black (`#141414`) / TOP Navy (`#131c31`); Lobby/Result header uses Grade color (`var(--tier-color)`) with `#EEEEEE` text (except Durian Grade C `#B58900`, which uses `#141414`).
-- **Gate & Desk Parity**: Zero `.tutor-gate-card` double-containment; `#tutor-login-select` (`40px`, TOP Navy `#131c31` / CEC Black `#141414`, white text) sits **above** Tutor Card; Student Gate Program & Batch pills lock to `40px`; zero `"Forgot your PIN?"` text; neutral PIN action keys (`C` & `⌫`).
-- **Lobby Layout**: Hidden table column headers, two-tier navigation (`CLASSROOM | EVALUATION | CLASSMATES` top dock bar + dynamic bottom `.dock-tab-header--bottom`: `RANK | TESTS | ATTEND` without `LIVE` badge, or `REPORT CARD | ENGLISH AREA | FINAL PRACTICE`), photo-only SVG crowns (`top: 2px` inside photo, never in name lists), `PTS` = daily tasks vs color/`GRD` = Exam grade, and `50px` bottom Class & Next Test CTA bars with inverted theme contrast.
+### 10. Person Identity Card, Gate/Desk Parity & Lobby Layout
+- Student & Tutor Cards use `.person-bento-card` (`border: none`, `border-radius: 10px`, `10px` padding/gap/perimeter).
+- `40px` Title Card (`16px` Title Case name + honorific left; `16px` metadata right).
+- Gate/Desk parity: zero `.tutor-gate-card` double-containment; `#tutor-login-select` (`40px`) above Tutor Card; Student Gate Program & Batch pills locked to `40px`; zero `"Forgot your PIN?"` text; neutral PIN keys (`C` & `⌫`).
+
+---
+
+## B. UI Design, Responsive & Mobile-Use Optimization (Vanilla HTML/CSS/JS)
+When designing, reviewing, or optimizing screens for desktop and mobile in TopsCore:
+1. **Design Hierarchy First**: Start with clear visual hierarchy, high-contrast scannable surfaces, and single-purpose card containers matching the 3-tier light surface palette.
+2. **Mobile-First & Zero Horizontal Overflow (`320px–430px+`)**: Ensure layouts adapt cleanly from `320px` phones to wide desktops (`1440px+`) using fluid CSS Grid/Flexbox (`minmax(0, 1fr)`, `flex-wrap: wrap`, `overflow-x: hidden` where safe) with zero horizontal page scroll or clipped text.
+3. **Mobile Touch Targets & Virtual Keyboard Safety**:
+   - Interactive controls must have clear hover/focus-visible states and comfortable touch targets (`>= 30px` toolbar, `>= 40px` primary/modal/mobile CTAs, `>= 10px` gap between adjacent tap targets).
+   - Use `dvh` / safe viewport sizing where appropriate so mobile browser address bars and virtual keyboards do not trap or hide submit/PIN buttons.
+   - Respect `env(safe-area-inset-bottom)` / bottom dock clearance on notched phones while keeping the `40px` locked bottom banner clean.
+4. **Mobile Readability & Data Tables**: Enforce `>= 12px` minimum font size everywhere, wrap dense datagrids in horizontally scrollable `.table-wrap` containers (never overflow the viewport), and keep student-facing cards single-column on narrow screens.
+5. **Mobile Payload & Network Efficiency**: Keep mobile first-load fast by loading `.min.css` bundles, lazy-loading heavy export libraries, and respecting `prefers-reduced-motion`.
+6. **Stay Native to TopsCore**: Use vanilla HTML, modular CSS (`css/*.css` compiled via `npm.cmd run build:css`), and vanilla ES6+ JS — never introduce Tailwind, React, or external CSS frameworks.
+
+---
+
+## C. Visual Pre-Flight Checklist (For `/plan` Mode & Major UI Overhauls)
+When planning a major UI overhaul or `/plan` artifact:
+1. **Current State Baseline**: Capture/attach a compact screenshot of the existing layout (max height ~600–800px, `< 30 KB`).
+2. **Rolling Single Screenshot**: Delete old temporary screenshots immediately when capturing a new one (zero residual bloat).
+3. **Proposed Visual Mockup**: Provide a clear visual mockup or layout diagram in the plan artifact.
+4. **Spatial Invariants Check**: Explicitly validate `10px` gap/perimeter, `40px` Sub Panel, `100vh` lock, and Round-Ten heights before writing production code.

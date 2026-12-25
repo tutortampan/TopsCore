@@ -60,7 +60,8 @@ import {
       resolveTestCapabilities,
       resolveUnifiedExamAttemptBreakdown,
       resolveVocabExamThemeCapacities,
-      resolveProgramVocabDefaults
+      resolveProgramVocabDefaults,
+      resolveEffectivePrerequisites
     } from './grading.js?v=20261127_v692';
     import { INDONESIA_REGIONS, formatProvinceName, formatCityDistrict, formatDistrictName, formatVillageName } from './indonesia-regions.js?v=20261117_v547';
     import { getSvgIcon } from './svg-icons.js?v=20261222_v2';
@@ -2239,9 +2240,9 @@ import {
         const allowedIds = Array.isArray(sess.allowed_student_ids) ? sess.allowed_student_ids : [];
         const isExplicitlyWhitelisted = allowedIds.includes(session.student_id);
         if (allowedIds.length > 0 && !isExplicitlyWhitelisted) return false;
-        if (sess.status !== 'REMEDIAL' && !isExplicitlyWhitelisted && t.prerequisite_test_id) {
-          const prereqTest = published.find(p => p.id === t.prerequisite_test_id);
-          if (prereqTest && !isTestPassed(prereqTest)) return false;
+        if (sess.status !== 'REMEDIAL' && !isExplicitlyWhitelisted) {
+          const { prerequisites: effectivePrereqs } = resolveEffectivePrerequisites(t, published);
+          if (effectivePrereqs.some(p => !isTestPassed(p))) return false;
         }
         return true;
       };

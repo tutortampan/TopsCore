@@ -44,6 +44,7 @@ class DialogueRoomApp {
     this._animFrame = null;
 
     this.classId = null;
+    this.attemptId = null;
     this.testTitle = null;
     this.className = null;
     this.lastAttemptId = null;
@@ -355,6 +356,7 @@ class DialogueRoomApp {
     const params = new URLSearchParams(window.location.search);
     if (params.get('room')) this.roomCode = params.get('room').toUpperCase();
     if (params.get('test_id')) this.testId = params.get('test_id');
+    if (params.get('attempt_id')) this.attemptId = params.get('attempt_id');
     if (params.get('role')) this.student.role = params.get('role');
     this.classId = params.get('class_id') || null;
     this.testTitle = params.get('title') ? decodeURIComponent(params.get('title')) : null;
@@ -733,10 +735,9 @@ class DialogueRoomApp {
       if (this.webrtc.audioContext && this.webrtc.audioContext.state === 'suspended') {
         await this.webrtc.audioContext.resume().catch(() => {});
       }
-      // Sync track enabled state with current turn once stream is ready
+      // Keep local mic track enabled so MediaRecorder captures continuous audio on mobile/Android
       if (this.hasStarted && !this.isSessionCompleted && this.webrtc.localStream) {
-        const isMyTurn = Boolean(this.activeTurnId) && this.activeTurnId === this.student?.id;
-        this.webrtc.localStream.getAudioTracks().forEach(t => { t.enabled = isMyTurn; });
+        this.webrtc.localStream.getAudioTracks().forEach(t => { if (!t.enabled) t.enabled = true; });
       }
       this._ensureDialogueAudioRecorder();
       return Boolean(this.webrtc.localStream);
@@ -825,14 +826,10 @@ class DialogueRoomApp {
       this._ensureMicAndRecorder();
     }
     if (this.webrtc && typeof this.webrtc.toggleMute === 'function') {
-      try {
-        if (isMyTurn && this.webrtc.audioContext && this.webrtc.audioContext.state === 'suspended') {
-          this.webrtc.audioContext.resume().catch(() => {});
-        }
-        if (this.webrtc.localStream) {
-          this.webrtc.localStream.getAudioTracks().forEach(t => { t.enabled = isMyTurn; });
-        }
-      } catch (_) {}
+      if (this.webrtc.localStream) {
+        // Keep local mic track enabled for MediaRecorder; WebRTC P2P audio is disabled
+        this.webrtc.localStream.getAudioTracks().forEach(t => { if (!t.enabled) t.enabled = true; });
+      }
     }
     if (this.pacing && typeof this.pacing.toggleSTT === 'function') {
       this.pacing.toggleSTT(isMyTurn);
@@ -2024,36 +2021,10 @@ class DialogueRoomApp {
     }, 3500);
   }
 
-  _getProcessedRecordingStream(forceRaw = false) {
-    const rawStream = this.webrtc?.localStream;
-    const ctx = this.webrtc?.audioContext;
-    if (forceRaw || !rawStream || !ctx || ctx.state !== 'running' || typeof ctx.createMediaStreamDestination !== 'function') {
-      return rawStream;
-    }
-    try {
-      if (!this._filteredRecStream) {
-        const source = ctx.createMediaStreamSource(rawStream);
-        const highpass = ctx.createBiquadFilter();
-        highpass.type = 'highpass';
-        highpass.frequency.value = 100;
-
-        const compressor = ctx.createDynamicsCompressor();
-        compressor.threshold.value = -24;
-        compressor.knee.value = 20;
-        compressor.ratio.value = 3;
-        compressor.attack.value = 0.005;
-        compressor.release.value = 0.2;
-
-        const dest = ctx.createMediaStreamDestination();
-        source.connect(highpass);
-        highpass.connect(compressor);
-        compressor.connect(dest);
-        this._filteredRecStream = dest.stream;
-      }
-      return this._filteredRecStream;
-    } catch (_) {
-      return rawStream;
-    }
+  _getProcessedRecordingStream() {
+    // Always record directly from raw localStream (same reliable path as Monologue)
+    // to avoid AudioContext suspension/silence bugs on mobile/Android browsers.
+    return this.webrtc?.localStream || null;
   }
 
   _restartRecorderWithRawStream() {
@@ -2064,24 +2035,40 @@ class DialogueRoomApp {
       if (oldRec && oldRec.state !== 'inactive') {
         try { oldRec.stop(); } catch (_) {}
       }
-      this._ensureDialogueAudioRecorder(true);
+      this._ensureDialogueAudioRecorder();
     } catch (_) {}
   }
 
-  _ensureDialogueAudioRecorder(forceRaw = false) {
+  _ensureDialogueAudioRecorder() {
     if (this._audioRec || !this.webrtc?.localStream || typeof MediaRecorder === 'undefined') return;
+    const hasLiveTrack = this.webrtc.localStream.getAudioTracks().some(t => t.readyState === 'live');
+    if (!hasLiveTrack) return;
+    if (this._recStopPromise) {
+      if (!this._waitingRecRestart) {
+        this._waitingRecRestart = true;
+        this._recStopPromise.finally(() => {
+          this._waitingRecRestart = false;
+          if (!this.isSessionCompleted && !this._hasFinished) {
+            this._ensureDialogueAudioRecorder();
+          }
+        });
+      }
+      return;
+    }
     try {
       const candidates = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4'];
       const mimeType = candidates.find(m => MediaRecorder.isTypeSupported?.(m)) || '';
       const opts = { audioBitsPerSecond: 32000 };
       if (mimeType) opts.mimeType = mimeType;
-      const recStream = this._getProcessedRecordingStream(forceRaw) || this.webrtc.localStream;
+      const recStream = this.webrtc.localStream;
+      recStream.getAudioTracks().forEach(t => { if (!t.enabled) t.enabled = true; });
       const rec = new MediaRecorder(recStream, opts);
       const recChunks = [];
       this._audioChunks = recChunks;
       this._audioChunkBytes = 0;
       this._audioRecStartedAt = Date.now();
       this._audioMime = rec.mimeType || mimeType || 'audio/webm';
+      this._usingRawRecFallback = true;
       rec._ownChunks = recChunks;
       rec._ownMime = this._audioMime;
       rec.ondataavailable = (e) => {
@@ -2090,14 +2077,12 @@ class DialogueRoomApp {
           this._audioChunkBytes += e.data.size;
         }
       };
+      rec.onerror = () => {
+        if (this._audioRec === rec) this._audioRec = null;
+      };
       rec.start(1000);
       this._audioRec = rec;
     } catch (err) {
-      if (!forceRaw) {
-        this._usingRawRecFallback = true;
-        this._ensureDialogueAudioRecorder(true);
-        return;
-      }
       console.warn('[Room] Dialogue MediaRecorder init skipped:', err);
     }
   }
@@ -2130,13 +2115,17 @@ class DialogueRoomApp {
   }
 
   _stopDialogueAudioRecorder() {
-    return new Promise((resolve) => {
+    const p = new Promise((resolve) => {
       const rec = this._audioRec;
       this._audioRec = null;
       const ownChunks = rec?._ownChunks || this._audioChunks || [];
       const ownMime = rec?._ownMime || this._audioMime || 'audio/webm';
       if (!rec) this._audioChunks = [];
+      let settled = false;
       const finalizeChunks = () => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(stopTimer);
         const chunks = ownChunks.slice();
         ownChunks.length = 0;
         if (chunks.length === 0) { resolve(null); return; }
@@ -2152,6 +2141,7 @@ class DialogueRoomApp {
         reader.onerror = () => resolve(null);
         reader.readAsDataURL(blob);
       };
+      const stopTimer = setTimeout(finalizeChunks, 1500);
       if (!rec || rec.state === 'inactive') {
         finalizeChunks();
         return;
@@ -2163,6 +2153,10 @@ class DialogueRoomApp {
         finalizeChunks();
       }
     });
+    this._recStopPromise = p.finally(() => {
+      if (this._recStopPromise === p) this._recStopPromise = null;
+    });
+    return p;
   }
 
   async _archiveDialogueAudioToDrive(audioPayload, questionNum = null) {
@@ -2247,7 +2241,7 @@ class DialogueRoomApp {
     const localSession = this.pacing ? this.pacing.finishSession() : { chatLog: [] };
     const finalPayload = payload || localSession;
 
-    if (!this._skipZeroAudioGuard && !audioPayload?.base64 && (!finalPayload?.chatLog || finalPayload.chatLog.length === 0)) {
+    if (broadcast && !this._skipZeroAudioGuard && !audioPayload?.base64 && (!finalPayload?.chatLog || finalPayload.chatLog.length === 0)) {
       this._hasFinished = false;
       this._ensureMicAndRecorder();
       this._showTurnSignal('No audio was recorded! Please check your microphone and speak before submitting.');
@@ -2262,6 +2256,7 @@ class DialogueRoomApp {
     // Individual evaluation: each student is evaluated on their own local recording & speech
     const evalData = await evaluateAndSaveSpeech({
       mode: 'dialogue',
+      attemptId: this.attemptId || undefined,
       studentId: this.student.id,
       studentName: this.student.name,
       testId: this.testId,

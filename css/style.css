@@ -1460,21 +1460,19 @@ tbody tr:last-child td {
 /* ★: Star (100% - Grade A / Star SSOT) */
 @keyframes star-badge-glow {
   0%, 100% {
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
-    filter: drop-shadow(0 0 6px rgba(var(--grade-star-rgb), 0.45));
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
   }
   50% {
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
-    filter: drop-shadow(0 0 12px rgba(var(--grade-star-rgb), 0.75));
   }
 }
 
 @keyframes star-text-gleam {
   0%, 100% {
-    filter: drop-shadow(0 0 8px rgba(var(--grade-star-rgb), 0.45));
+    filter: none;
   }
   50% {
-    filter: drop-shadow(0 0 16px rgba(var(--grade-star-rgb), 0.85)) drop-shadow(0 0 24px rgba(var(--grade-star-rgb), 0.45));
+    filter: none;
   }
 }
 

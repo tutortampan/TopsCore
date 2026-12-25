@@ -842,7 +842,7 @@ export async function renderBatchAttendance(container, context = {}) {
 
     let superHeadersHtml = `
       <tr class="datagrid-super-header-row" style="height:30px;">
-        <th colspan="4" class="super-hdr super-hdr-identity super-hdr-students-data super-hdr-divider col-sticky-group-hdr" style="height:30px; left:0; background:var(--admin-header-bg, #0b1120) !important; color:#ff2d87 !important; border-right:2px solid rgba(255,255,255,0.22) !important; border-bottom:1px solid rgba(255,255,255,0.14) !important;">
+        <th colspan="4" class="super-hdr super-hdr-identity super-hdr-students-data super-hdr-divider col-sticky-group-hdr" style="height:30px; left:0; background:var(--admin-header-bg, #0b1120) !important; color:var(--quad-a, #ef4444) !important; border-right:2px solid rgba(255,255,255,0.22) !important; border-bottom:1px solid rgba(255,255,255,0.14) !important;">
           STUDENTS DATA
         </th>
         <th colspan="${maxWeeks * colsPerWeek}" class="super-hdr super-hdr-divider" style="height:30px; color:${stepColor} !important; text-align:center; border-right:2px solid rgba(255,255,255,0.32) !important; border-bottom:1px solid rgba(255,255,255,0.14) !important;">
@@ -855,10 +855,10 @@ export async function renderBatchAttendance(container, context = {}) {
     `;
 
     let weekHeadersHtml = `<tr class="datagrid-sub-header-row" style="height:30px;">
-      <th rowspan="2" class="att-col-lvl col-sticky" style="left:0; background:var(--admin-header-bg, #0f172a) !important; color:#ff2d87 !important; border-bottom:1.5px solid rgba(255,255,255,0.18) !important;" title="${isCampProgram ? 'Academic Step' : 'Academic Level'}">${isCampProgram ? 'STEP' : 'LVL'}</th>
-      <th rowspan="2" class="att-col-btc col-sticky" style="left:${lvlW}px; background:var(--admin-header-bg, #0f172a) !important; color:#ff2d87 !important; border-bottom:1.5px solid rgba(255,255,255,0.18) !important;" title="Cohort Batch">BTC</th>
-      <th rowspan="2" class="att-col-nis col-sticky" style="left:${lvlW + btcW}px; background:var(--admin-header-bg, #0f172a) !important; color:#ff2d87 !important; border-bottom:1.5px solid rgba(255,255,255,0.18) !important;" title="Student Registration Number (NIS)">NIS</th>
-      <th rowspan="2" class="att-col-name col-sticky super-hdr-divider col-name" style="left:${lvlW + btcW + nisW}px; background:var(--admin-header-bg, #0f172a) !important; text-align:center; color:#ff2d87 !important; border-right:2px solid rgba(255,255,255,0.22) !important; border-bottom:1.5px solid rgba(255,255,255,0.18) !important;" title="Student Full Name">STUDENT NAME</th>
+      <th rowspan="2" class="att-col-lvl col-sticky" style="left:0; background:var(--admin-header-bg, #0f172a) !important; color:var(--quad-a, #ef4444) !important; border-bottom:1.5px solid rgba(255,255,255,0.18) !important;" title="${isCampProgram ? 'Academic Step' : 'Academic Level'}">${isCampProgram ? 'STEP' : 'LVL'}</th>
+      <th rowspan="2" class="att-col-btc col-sticky" style="left:${lvlW}px; background:var(--admin-header-bg, #0f172a) !important; color:var(--quad-a, #ef4444) !important; border-bottom:1.5px solid rgba(255,255,255,0.18) !important;" title="Cohort Batch">BTC</th>
+      <th rowspan="2" class="att-col-nis col-sticky" style="left:${lvlW + btcW}px; background:var(--admin-header-bg, #0f172a) !important; color:var(--quad-a, #ef4444) !important; border-bottom:1.5px solid rgba(255,255,255,0.18) !important;" title="Student Registration Number (NIS)">NIS</th>
+      <th rowspan="2" class="att-col-name col-sticky super-hdr-divider col-name" style="left:${lvlW + btcW + nisW}px; background:var(--admin-header-bg, #0f172a) !important; text-align:center; color:var(--quad-a, #ef4444) !important; border-right:2px solid rgba(255,255,255,0.22) !important; border-bottom:1.5px solid rgba(255,255,255,0.18) !important;" title="Student Full Name">STUDENT NAME</th>
     `;
 
     for (let w = 1; w <= maxWeeks; w++) {

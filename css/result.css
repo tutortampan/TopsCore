@@ -2,11 +2,11 @@
    TopsCore — css/result.css
    ============================================================ */
 
-/* Student Result Page Celebration Gimmick (100% ★ = Electric Pink #FF2D87) */
+/* Student Result Page Celebration Gimmick (100% ★ = Vibrant Purple #A855F7) */
 :root {
-  --grade-star: #ff2d87;
-  --grade-star-rgb: 255, 45, 135;
-  --grade-star-glow: rgba(255, 45, 135, 0.45);
+  --grade-star: #a855f7;
+  --grade-star-rgb: 168, 85, 247;
+  --grade-star-glow: none;
 }
 
 /* ===== ZERO-SCROLL PAGE ARCHITECTURE ===== */
@@ -857,7 +857,7 @@
     }
 
     .result-identity-card .avatar-crown-badge.is-queen.is-head-anchored {
-      filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.65)) drop-shadow(0 0 4px rgba(254, 240, 138, 0.45)) !important;
+      filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.65)) !important;
     }
 
     .result-identity-card .avatar-crown-badge.is-head-anchored svg {

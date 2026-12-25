@@ -1,7 +1,7 @@
 // TOPS CORE — API Module (Stabilized & Synchronized)
 // Centralized server & database interface for TOPS CORE LMS.
 import { getSupabase, SUPABASE_URL, callEdgeFunction, isEdgeFunctionOffline, markEdgeFunctionOffline } from './supabase.js?v=20261106_v160';
-import { evaluateAnswer, evaluateMonologueAttempt, calculatePercentage, isPassing, resolveDynamicTier, getDynamicScoreColor, calculateGrade, applyRemedialPenalty, calculateOverallStudentScore, parseCorrectAnswers, stripHyphens, TOPSCORE_COLORS, getEvaluationColor, GRADE_PALETTE, INSTITUTION_GRADING_SCALES, getGradeColor, getGradeColorByScore, getInvertedGradeColor, getScoreColor, getGradeSymbol, getGradeTheme, formatGradeBadgeHtml, isExam, isWeeklyExam, isPretest, isVocabQuiz, isNoRepetitionTest, computeMilestoneExamMastery, validateDescriptionSentence, classifyAdjective, ADJECTIVE_CATEGORIES, detectClassDiscipline, isVocabularyClass, resolveTaskRepTargets, resolveTestCapabilities, resolveVocabExamThemeCapacities, getVocabDefaultPaceSeconds, resolveProgramVocabDefaults } from './grading.js?v=20261202_v703';
+import { evaluateAnswer, evaluateMonologueAttempt, calculatePercentage, isPassing, resolveDynamicTier, getDynamicScoreColor, calculateGrade, applyRemedialPenalty, calculateOverallStudentScore, parseCorrectAnswers, stripHyphens, TOPSCORE_COLORS, getEvaluationColor, GRADE_PALETTE, INSTITUTION_GRADING_SCALES, getGradeColor, getGradeColorByScore, getInvertedGradeColor, getScoreColor, getGradeSymbol, getGradeTheme, formatGradeBadgeHtml, isExam, isWeeklyExam, isPretest, isVocabQuiz, isNoRepetitionTest, computeMilestoneExamMastery, validateDescriptionSentence, classifyAdjective, ADJECTIVE_CATEGORIES, detectClassDiscipline, isVocabularyClass, resolveTaskRepTargets, resolveTestCapabilities, resolveVocabExamThemeCapacities, getVocabDefaultPaceSeconds, resolveProgramVocabDefaults, resolveEffectivePrerequisites } from './grading.js?v=20261202_v703';
 import { stripHonorific, getStudentInitial, detectFaceFocalPoint, appendAvatarFocus } from './utils/avatar-engine.js?v=20261215_v1';
 import { escapeHtml, escHtml, showToast } from './app.js?v=20261106_v160';
 import { getStudentSession, generateSessionToken, handleRevokedStudentSession } from './session.js?v=20261106_v160';
@@ -11,7 +11,7 @@ export function getGrade(pct, options) {
   return calculateGrade(pct, options);
 }
 
-export { evaluateAnswer, calculatePercentage, isPassing, resolveDynamicTier, getDynamicScoreColor, calculateGrade, calculateOverallStudentScore, parseCorrectAnswers, stripHyphens, TOPSCORE_COLORS, getEvaluationColor, GRADE_PALETTE, INSTITUTION_GRADING_SCALES, getGradeColor, getGradeColorByScore, getInvertedGradeColor, getScoreColor, getGradeSymbol, getGradeTheme, formatGradeBadgeHtml, isExam, isWeeklyExam, isPretest, isVocabQuiz, isNoRepetitionTest, computeMilestoneExamMastery, validateDescriptionSentence, classifyAdjective, ADJECTIVE_CATEGORIES, detectClassDiscipline, isVocabularyClass, resolveTaskRepTargets, getVocabDefaultPaceSeconds, resolveProgramVocabDefaults, callEdgeFunction, stripHonorific, getStudentInitial, escapeHtml, escHtml, showToast };
+export { evaluateAnswer, calculatePercentage, isPassing, resolveDynamicTier, getDynamicScoreColor, calculateGrade, calculateOverallStudentScore, parseCorrectAnswers, stripHyphens, TOPSCORE_COLORS, getEvaluationColor, GRADE_PALETTE, INSTITUTION_GRADING_SCALES, getGradeColor, getGradeColorByScore, getInvertedGradeColor, getScoreColor, getGradeSymbol, getGradeTheme, formatGradeBadgeHtml, isExam, isWeeklyExam, isPretest, isVocabQuiz, isNoRepetitionTest, computeMilestoneExamMastery, validateDescriptionSentence, classifyAdjective, ADJECTIVE_CATEGORIES, detectClassDiscipline, isVocabularyClass, resolveTaskRepTargets, getVocabDefaultPaceSeconds, resolveProgramVocabDefaults, resolveEffectivePrerequisites, callEdgeFunction, stripHonorific, getStudentInitial, escapeHtml, escHtml, showToast };
 
 // ============================================================
 // AUTH / LOGIN & UTILITIES
@@ -2763,108 +2763,114 @@ export async function startTest(studentId, testId, section = '') {
           liveSessForOverride.allowed_student_ids.includes(studentId)))
       )
     );
-    const prereqId = asmData.prerequisite_test_id || asmData.prerequisite_id;
-    if (prereqId && !isStandaloneTryout && !isTutorSessionOverride) {
-    const [prereqAttRes, prereqTestRes] = await Promise.all([
-      sb.from('attempts')
-        .select('score, percentage, effective_score, status, is_forgiven, is_remedial_unlocked, is_remedial, is_passed, pass_threshold_snapshot, total_questions, correct_count, forgiven_reason')
-        .eq('student_id', studentId)
-        .eq('test_id', prereqId)
-        .in('status', ['submitted', 'auto_submitted', 'evaluated', 'SUBMITTED', 'AUTO_SUBMITTED', 'EVALUATED']),
-      sb.from('tests')
-        .select('id, title, test_type, test_subtype, category, shell_code, minimum_required_score, payload')
-        .eq('id', prereqId)
-        .single()
-    ]);
+    if (!isStandaloneTryout && !isTutorSessionOverride) {
+      let classTestsForPrereq = [];
+      if (asmData.class_id) {
+        const { data: scopeTests } = await sb.from('tests')
+          .select('id, title, test_type, test_subtype, category, shell_code, class_id, level_id, display_order, status, minimum_required_score, prerequisite_test_id, payload, created_at, deleted_at')
+          .eq('class_id', asmData.class_id)
+          .is('deleted_at', null);
+        classTestsForPrereq = scopeTests || [];
+      }
+      const { prerequisites: effectivePrereqs } = resolveEffectivePrerequisites(asmData, classTestsForPrereq);
 
-    const prereqAttempts = prereqAttRes.data || [];
-    const prereqTest = prereqTestRes.data;
-    const testSettings = await fetchClassTestSettings(asmData.class_id);
-    const { wordsTarget, phrasesTarget, maxTarget: targetReps, label: repLabel } = resolveTaskRepTargets(prereqTest, testSettings);
-    const defaultTaskMin = Number(testSettings?.taskMinScore) || 60;
-    const defaultExamMin = Number(testSettings?.examMinScore) || 60;
+      if (effectivePrereqs.length > 0) {
+        const prereqIds = effectivePrereqs.map(p => p.id);
+        const [prereqAttRes, testSettings] = await Promise.all([
+          sb.from('attempts')
+            .select('test_id, score, percentage, effective_score, status, is_forgiven, is_remedial_unlocked, is_remedial, is_passed, pass_threshold_snapshot, total_questions, correct_count, forgiven_reason')
+            .eq('student_id', studentId)
+            .in('test_id', prereqIds)
+            .in('status', ['submitted', 'auto_submitted', 'evaluated', 'SUBMITTED', 'AUTO_SUBMITTED', 'EVALUATED']),
+          fetchClassTestSettings(asmData.class_id)
+        ]);
 
-    const isPrereqExam = prereqTest ? isWeeklyExam(prereqTest) : false;
-    const isPrereqUnified = resolveTestCapabilities(prereqTest, null, testSettings).isUnified;
+        const allPrereqAttempts = prereqAttRes.data || [];
+        const defaultTaskMin = Number(testSettings?.taskMinScore) || 60;
+        const defaultExamMin = Number(testSettings?.examMinScore) || 60;
+        const explicitOverride = asmData.payload?.prerequisite_min_score ? parseFloat(asmData.payload.prerequisite_min_score) : null;
 
-    // Prerequisite passing threshold:
-    // Must evaluate the prerequisite test's threshold (prereqTest), NOT the current test's threshold (asmData).
-    // For exams, the passing threshold is 60% (Grade C KKM).
-    const explicitOverride = asmData.payload?.prerequisite_min_score ? parseFloat(asmData.payload.prerequisite_min_score) : null;
-    const prereqMin = (prereqTest?.minimum_required_score && parseFloat(prereqTest.minimum_required_score) > 0)
-      ? parseFloat(prereqTest.minimum_required_score)
-      : (prereqTest?.payload?.min_score ? parseFloat(prereqTest.payload.min_score) : (isPrereqExam ? defaultExamMin : defaultTaskMin));
-    const reqScore = explicitOverride !== null ? explicitOverride : prereqMin;
+        for (const prereqTest of effectivePrereqs) {
+          const prereqAttempts = allPrereqAttempts.filter(a => a.test_id === prereqTest.id);
+          const { wordsTarget, phrasesTarget, maxTarget: targetReps, label: repLabel } = resolveTaskRepTargets(prereqTest, testSettings);
+          const isPrereqExam = isWeeklyExam(prereqTest);
+          const isPrereqUnified = resolveTestCapabilities(prereqTest, null, testSettings).isUnified;
+          const prereqMin = (prereqTest?.minimum_required_score && parseFloat(prereqTest.minimum_required_score) > 0)
+            ? parseFloat(prereqTest.minimum_required_score)
+            : (prereqTest?.payload?.min_score ? parseFloat(prereqTest.payload.min_score) : (isPrereqExam ? defaultExamMin : defaultTaskMin));
+          const reqScore = explicitOverride !== null ? explicitOverride : prereqMin;
 
-    let passCount = 0;
-    let wordsPasses = 0;
-    let phrasesPasses = 0;
+          let passCount = 0;
+          let wordsPasses = 0;
+          let phrasesPasses = 0;
 
-    if (isPrereqUnified && !isPrereqExam) {
-      prereqAttempts.forEach(a => {
-        const fr = String(a.forgiven_reason || '');
-        const mMatch = fr.match(/MANUAL_REPS:?\s*(\d+)(?:\/(\d+))?(?:\s*(WORDS|PHRASES))?/i);
-        if (mMatch) {
-          const rawM = parseInt(mMatch[1], 10);
-          const comp = (mMatch[3] || '').toUpperCase();
-          if (comp === 'PHRASES') phrasesPasses = Math.max(phrasesPasses, Math.min(phrasesTarget, rawM));
-          else if (comp === 'WORDS') wordsPasses = Math.max(wordsPasses, Math.min(wordsTarget, rawM));
-          else {
-            wordsPasses = Math.max(wordsPasses, Math.min(wordsTarget, rawM));
-            phrasesPasses = Math.max(phrasesPasses, Math.min(phrasesTarget, rawM));
+          if (isPrereqUnified && !isPrereqExam) {
+            prereqAttempts.forEach(a => {
+              const fr = String(a.forgiven_reason || '');
+              const mMatch = fr.match(/MANUAL_REPS:?\s*(\d+)(?:\/(\d+))?(?:\s*(WORDS|PHRASES))?/i);
+              if (mMatch) {
+                const rawM = parseInt(mMatch[1], 10);
+                const comp = (mMatch[3] || '').toUpperCase();
+                if (comp === 'PHRASES') phrasesPasses = Math.max(phrasesPasses, Math.min(phrasesTarget, rawM));
+                else if (comp === 'WORDS') wordsPasses = Math.max(wordsPasses, Math.min(wordsTarget, rawM));
+                else {
+                  wordsPasses = Math.max(wordsPasses, Math.min(wordsTarget, rawM));
+                  phrasesPasses = Math.max(phrasesPasses, Math.min(phrasesTarget, rawM));
+                }
+              }
+              if (a.is_forgiven) {
+                wordsPasses = Math.max(wordsPasses, wordsTarget);
+                phrasesPasses = Math.max(phrasesPasses, phrasesTarget);
+                return;
+              }
+              const pct = a.effective_score != null ? Number(a.effective_score) : Number(a.percentage || a.score || 0);
+              const isRem = Boolean(a.is_remedial_unlocked || a.is_remedial);
+              if (a.is_passed === true || pct >= reqScore || (isRem && pct >= 60)) {
+                const tQ = Number(a.total_questions || 0);
+                const cCount = Number(a.correct_count || a.score || 0);
+                const isPhrases = (tQ > 0 && tQ <= 20) || (cCount > 0 && cCount <= 10 && tQ <= 20) || /PHRASES/i.test(fr);
+                if (isPhrases) phrasesPasses++;
+                else wordsPasses++;
+              }
+            });
+            passCount = (wordsPasses >= wordsTarget && phrasesPasses >= phrasesTarget) ? 1 : 0;
+          } else {
+            prereqAttempts.forEach(a => {
+              const fr = String(a.forgiven_reason || '');
+              const mMatch = fr.match(/MANUAL_REPS:?\s*(\d+)/i);
+              if (mMatch) {
+                passCount = Math.max(passCount, Math.min(targetReps, parseInt(mMatch[1], 10)));
+              }
+              if (a.is_forgiven) {
+                passCount = Math.max(passCount, targetReps);
+              } else {
+                const pct = a.effective_score != null ? Number(a.effective_score) : Number(a.percentage || a.score || 0);
+                const isRem = Boolean(a.is_remedial_unlocked || a.is_remedial);
+                if (a.is_passed === true || pct >= reqScore || (isRem && pct >= 60)) {
+                  passCount++;
+                }
+              }
+            });
+          }
+
+          const prereqMet = isPrereqExam
+            ? (passCount >= 1)
+            : (isPrereqUnified ? (wordsPasses >= wordsTarget && phrasesPasses >= phrasesTarget) : (passCount >= targetReps));
+          if (!prereqMet) {
+            const pErr = isPrereqExam
+              ? new Error(`Prerequisite not completed. You must pass "${prereqTest?.title || 'the prerequisite exam'}" with at least ${reqScore}% before starting this test.`)
+              : (isPrereqUnified
+                  ? new Error(`Prerequisite not completed. You must achieve ${repLabel} Repetitive Mastery on both Words (${wordsPasses}/${wordsTarget}) and Phrases (${phrasesPasses}/${phrasesTarget}) with at least ${reqScore}% on "${prereqTest?.title || 'the prerequisite task'}" before starting this test.`)
+                  : new Error(`Prerequisite not completed. You must achieve Repetitive Mastery (${passCount}/${targetReps} passes with at least ${reqScore}%) on "${prereqTest?.title || 'the prerequisite task'}" before starting this test.`));
+            pErr.code = 'PREREQUISITE_NOT_MET';
+            pErr.status = 403;
+            pErr.prereqTestId = prereqTest?.id;
+            pErr.prereqTitle = prereqTest?.title;
+            throw pErr;
           }
         }
-        if (a.is_forgiven) {
-          wordsPasses = Math.max(wordsPasses, wordsTarget);
-          phrasesPasses = Math.max(phrasesPasses, phrasesTarget);
-          return;
-        }
-        const pct = a.effective_score != null ? Number(a.effective_score) : Number(a.percentage || a.score || 0);
-        const isRem = Boolean(a.is_remedial_unlocked || a.is_remedial);
-        if (a.is_passed === true || pct >= reqScore || (isRem && pct >= 60)) {
-          const tQ = Number(a.total_questions || 0);
-          const cCount = Number(a.correct_count || a.score || 0);
-          const isPhrases = (tQ > 0 && tQ <= 20) || (cCount > 0 && cCount <= 10 && tQ <= 20) || /PHRASES/i.test(fr);
-          if (isPhrases) phrasesPasses++;
-          else wordsPasses++;
-        }
-      });
-      passCount = (wordsPasses >= wordsTarget && phrasesPasses >= phrasesTarget) ? 1 : 0;
-    } else {
-      prereqAttempts.forEach(a => {
-        const fr = String(a.forgiven_reason || '');
-        const mMatch = fr.match(/MANUAL_REPS:?\s*(\d+)/i);
-        if (mMatch) {
-          passCount = Math.max(passCount, Math.min(targetReps, parseInt(mMatch[1], 10)));
-        }
-        if (a.is_forgiven) {
-          passCount = Math.max(passCount, targetReps);
-        } else {
-          const pct = a.effective_score != null ? Number(a.effective_score) : Number(a.percentage || a.score || 0);
-          const isRem = Boolean(a.is_remedial_unlocked || a.is_remedial);
-          if (a.is_passed === true || pct >= reqScore || (isRem && pct >= 60)) {
-            passCount++;
-          }
-        }
-      });
+      }
     }
-
-    const prereqMet = isPrereqExam
-      ? (passCount >= 1)
-      : (isPrereqUnified ? (wordsPasses >= wordsTarget && phrasesPasses >= phrasesTarget) : (passCount >= targetReps));
-    if (!prereqMet) {
-      const pErr = isPrereqExam
-        ? new Error(`Prerequisite not completed. You must pass "${prereqTest?.title || 'the prerequisite exam'}" with at least ${reqScore}% before starting this test.`)
-        : (isPrereqUnified
-            ? new Error(`Prerequisite not completed. You must achieve ${repLabel} Repetitive Mastery on both Words (${wordsPasses}/${wordsTarget}) and Phrases (${phrasesPasses}/${phrasesTarget}) with at least ${reqScore}% on "${prereqTest?.title || 'the prerequisite task'}" before starting this test.`)
-            : new Error(`Prerequisite not completed. You must achieve Repetitive Mastery (${passCount}/${targetReps} passes with at least ${reqScore}%) on "${prereqTest?.title || 'the prerequisite task'}" before starting this test.`));
-      pErr.code = 'PREREQUISITE_NOT_MET';
-      pErr.status = 403;
-      pErr.prereqTestId = prereqTest?.id;
-      pErr.prereqTitle = prereqTest?.title;
-      throw pErr;
-    }
-  }
 
   // Guard: Repetitive Mastery Hard Gate: Taking an Exam requires dynamic target passes on all sibling Tasks
   if (isWeeklyExam(asmData) && !isStandaloneTryout && !isTutorSessionOverride) {

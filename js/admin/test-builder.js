@@ -424,17 +424,18 @@ export async function openTestBuilder(testId = null, initialClassId = null, init
       if (!prereqSel) return;
       const currentVal = prereqSel.value;
 
-      prereqSel.innerHTML = `<option value="">None (Available immediately)</option>` +
+      prereqSel.innerHTML = `<option value="__auto__">Auto (Previous Published Test)</option>` +
+        `<option value="__none__">None (Available immediately)</option>` +
         existingTests
-          .filter(a => a.id !== testId && subSel && a.class_id === subSel.value)
-          .sort((a,b)=>(a.display_order||999)-(b.display_order||999))
+          .filter(a => a.id !== testId && !a.deleted_at && subSel && a.class_id === subSel.value)
+          .sort((a, b) => (a.display_order || 999) - (b.display_order || 999))
           .map(a => {
             const ord = a.display_order || 999;
-            const isDisabled = ord >= currentOrder;
-            return `<option value="${a.id}" ${isDisabled ? 'disabled' : ''}>[ORD ${ord}] ${escapeHtml(a.title)} (${escapeHtml(a.test_type || 'EVALUATION')})</option>`;
+            const isDraft = String(a.status || '').toUpperCase() !== 'PUBLISHED';
+            return `<option value="${a.id}">[ORD ${ord}] ${escapeHtml(a.title)} (${escapeHtml(a.test_type || 'TEST')})${isDraft ? ' [Draft]' : ''}</option>`;
           }).join('');
 
-      if (prereqSel.querySelector(`option[value="${currentVal}"]`)) {
+      if (currentVal && prereqSel.querySelector(`option[value="${currentVal}"]`)) {
         prereqSel.value = currentVal;
       }
     };
@@ -645,8 +646,15 @@ export async function openTestBuilder(testId = null, initialClassId = null, init
 
       updatePrereqs();
       const prereqSelEl = document.getElementById('wiz-prereq');
-      if (prereqSelEl && (editTest.prerequisite_test_id || editTest.prerequisite_test_id)) {
-        prereqSelEl.value = editTest.prerequisite_test_id || editTest.prerequisite_test_id;
+      if (prereqSelEl) {
+        const pMode = editTest.payload?.prerequisite_mode;
+        if (pMode === 'none') {
+          prereqSelEl.value = '__none__';
+        } else if (pMode === 'manual' && (editTest.prerequisite_test_id || editTest.prerequisite_id)) {
+          prereqSelEl.value = editTest.prerequisite_test_id || editTest.prerequisite_id;
+        } else {
+          prereqSelEl.value = '__auto__';
+        }
       }
 
       const standaloneCheck = document.getElementById('wiz-standalone');
@@ -764,7 +772,7 @@ export async function openTestBuilder(testId = null, initialClassId = null, init
       const ClassId = subSel.value;
       const duration = Number(document.getElementById('wiz-duration').value) || 60;
       const order = document.getElementById('wiz-order').value;
-      const prereqId = document.getElementById('wiz-prereq').value || null;
+      const rawPrereqVal = document.getElementById('wiz-prereq').value || '__auto__';
 
       // New fields
       const statusVal = document.getElementById('wiz-status').value;
@@ -793,12 +801,14 @@ export async function openTestBuilder(testId = null, initialClassId = null, init
         };
 
         const isStandalone = Boolean(document.getElementById('wiz-standalone')?.checked);
+        const prereqMode = isStandalone ? 'none' : (rawPrereqVal === '__none__' ? 'none' : (rawPrereqVal === '__auto__' ? 'auto' : 'manual'));
+        const resolvedPrereqId = (isStandalone || prereqMode !== 'manual') ? null : rawPrereqVal;
         const updatePayload = {
           ...structuralData,
           title,
           working_duration_minutes: duration,
           question_order: order,
-          prerequisite_test_id: isStandalone ? null : prereqId,
+          prerequisite_test_id: resolvedPrereqId,
           availability_start: startVal ? new Date(startVal).toISOString() : null,
           availability_end: endVal ? new Date(endVal).toISOString() : null,
           status: (targetStatus === 'PUBLISHED' ? 'PUBLISHED' : statusVal),
@@ -806,6 +816,7 @@ export async function openTestBuilder(testId = null, initialClassId = null, init
           minimum_required_score: passThreshold,
           payload: {
             ...(editTest?.payload || {}),
+            prerequisite_mode: prereqMode,
             is_standalone_tryout: isStandalone,
             is_placement_test: isStandalone
           }

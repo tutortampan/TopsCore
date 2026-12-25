@@ -206,18 +206,20 @@ export async function evaluateAndSaveSpeech(payload) {
       const passMin = Number(testMeta?.minimum_required_score || testMeta?.payload?.min_score || 60);
       const isPassed = evalResult.final_score >= passMin;
 
-      // Check existing attempts for attempt_number & best-score tracking
+      // Check existing attempts for attempt_number & best-score tracking (excluding current in_progress attemptId if provided)
+      const existingAttemptId = payload.attemptId ? String(payload.attemptId).trim() : null;
       let nextAttemptNum = 1;
       let isNewBest = true;
       try {
         const { data: prevRows } = await sb
           .from('attempts')
-          .select('id, percentage')
+          .select('id, percentage, status')
           .eq('student_id', studentId)
           .eq('test_id', testId);
-        if (Array.isArray(prevRows) && prevRows.length > 0) {
-          nextAttemptNum = prevRows.length + 1;
-          const maxPrev = prevRows.reduce((m, r) => Math.max(m, Number(r.percentage || 0)), 0);
+        const completedPrev = (prevRows || []).filter(r => r.id !== existingAttemptId && r.status !== 'in_progress');
+        if (completedPrev.length > 0) {
+          nextAttemptNum = (prevRows || []).length + (existingAttemptId ? 0 : 1);
+          const maxPrev = completedPrev.reduce((m, r) => Math.max(m, Number(r.percentage || 0)), 0);
           isNewBest = evalResult.final_score >= maxPrev;
           if (isNewBest) {
             await sb.from('attempts').update({ is_best_score: false }).eq('student_id', studentId).eq('test_id', testId);
@@ -225,11 +227,7 @@ export async function evaluateAndSaveSpeech(payload) {
         }
       } catch (_) {}
 
-      // 1. Insert completed attempt with required expires_at & class/theme metadata
-      const { data: attemptRow, error: attemptErr } = await sb.from('attempts').insert({
-        student_id: studentId,
-        test_id: testId,
-        attempt_number: nextAttemptNum,
+      const attemptFields = {
         status: 'submitted',
         percentage: evalResult.final_score,
         grade: evalResult.grade,
@@ -248,13 +246,39 @@ export async function evaluateAndSaveSpeech(payload) {
         test_type: testMeta?.test_type || 'exam',
         test_subtype: testMeta?.test_subtype || 'DIALOGUE',
         test_category: testMeta?.category || 'EXAM',
-        started_at: payload.startedAt || new Date(Date.now() - (payload.totalDurationSeconds || 1800) * 1000).toISOString(),
         expires_at: nowIso,
         submitted_at: nowIso
-      }).select('id').single();
+      };
+
+      // 1. Update existing in_progress attempt from test.js redirect, or insert new row if absent
+      let attemptRow = null;
+      let attemptErr = null;
+      if (existingAttemptId) {
+        const upd = await sb
+          .from('attempts')
+          .update(attemptFields)
+          .eq('id', existingAttemptId)
+          .eq('student_id', studentId)
+          .select('id')
+          .maybeSingle();
+        attemptRow = upd.data || null;
+        attemptErr = upd.error || null;
+      }
+
+      if (!attemptRow) {
+        const ins = await sb.from('attempts').insert({
+          student_id: studentId,
+          test_id: testId,
+          attempt_number: nextAttemptNum,
+          started_at: payload.startedAt || new Date(Date.now() - (payload.totalDurationSeconds || 1800) * 1000).toISOString(),
+          ...attemptFields
+        }).select('id').single();
+        attemptRow = ins.data || null;
+        attemptErr = ins.error || null;
+      }
 
       if (attemptErr) {
-        console.error('[SpeechEval] Attempt insert error:', attemptErr);
+        console.error('[SpeechEval] Attempt save error:', attemptErr);
       }
 
       if (!attemptErr && attemptRow) {

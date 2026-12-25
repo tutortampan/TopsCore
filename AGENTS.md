@@ -64,9 +64,9 @@ Setiap kali pengguna mengunggah tangkapan layar (screenshot) atau memanggil peri
 Sistem secara resmi mengenali shortcut instruksi cepat di chat untuk langsung mengaktifkan skill dan verifikasi terkait tanpa overhead bertele-tele:
 1. **`/check-ui`** (atau `/audit-ui`, `/check-all`): **Master Audit UI Menyeluruh** (memeriksa SEMUA aturan UI: Warna, Tabel, Card, Font, Padding, Ukuran, Spacing, 100vh lock, Tombol CTA, dan Bahasa 100% English) via skill `ui-spatial-checker` (`npm run check:ui`).
 2. **`/verify`** (atau `/test-fast`): Verifikasi kilat AST syntax 52 JS files, CSS minifier, dan repetitive mastery safeguards via skill `fast-verifier` (`npm run test:fast`).
-3. **`/check-table`** (atau `/fix-table`): Audit dan standardisasi 11 pilar datagrid matrix via skill `table-standardizer` (`npm run test:table`).
-4. **`/check-color`** (atau `/audit-color`): Audit kepatuhan token warna Grade A/C/E & kontras teks via skill `color-auditor` (`npm run test:color-ssot`).
-5. **`/clean`** (atau `/hygiene`): Audit kebersihan repositori dan pembersihan file temporer via skill `workspace-hygiene` (`npm run check:hygiene`).
+3. **`/check-table`** (atau `/fix-table`): Audit dan standardisasi 13 pilar datagrid matrix via skill `ui-spatial-checker` (`npm run test:table`).
+4. **`/check-color`** (atau `/audit-color`): Audit kepatuhan token warna Grade A/C/E & kontras teks via skill `ui-spatial-checker` (`npm run test:color-ssot`).
+5. **`/clean`** (atau `/hygiene`): Audit kebersihan repositori dan pembersihan file temporer via skill `fast-verifier` (`npm run check:hygiene`).
 
 ### 0.2.3 Strict Top Element Invariant & Single Perimeter Ownership SSOT
 Setiap kali merancang, memodifikasi, atau merender tampilan di dalam workspace admin (`#admin-content-area` / `.admin-content`), agen WAJIB mematuhi 4 invarian mutlak:
@@ -163,10 +163,10 @@ TopsCore mengelola 2 institusi pendidikan resmi:
 
 ## 2.1 Admin primary navigation & ABCD System
 The admin navigation uses the **ABCD System** hierarchy with dedicated 4-pillar quadrant colors:
-1. `A — ADMIN` (Allocation, Board, Curriculum, Desk, English Area) — **Electric Pink (`#ff2d87` / `var(--quad-a)`)**
-2. `B — BATCH` (Batches, Rosters, Progress, Student Attendance, Alumni) — **Dark Orange (`#FF8C00` / `var(--grade-d)` / `var(--quad-b)`)**
-3. `C — CLASS` (Active Classes, Learning Sessions, Rosters, Class Tests) — **Electric Lime (`#95ff00` / `var(--grade-b)` / `var(--quad-c)`)**
-4. `D — DATA` (Vocabulary Vault, Item Banks, Modules, System Settings, Audit Logs) — **Tactical Cyan (`#38bdf8` / `var(--primary-tactical)` / `var(--quad-d)`)**
+1. `A — ADMIN` (Allocation, Board, Curriculum, Desk, English Area) — **Grade E Red (`var(--quad-a)` / `var(--grade-e)`)**
+2. `B — BATCH` (Batches, Rosters, Progress, Student Attendance, Alumni) — **Grade C Yellow (`var(--quad-b)` / `var(--grade-c)`)**
+3. `C — CLASS` (Active Classes, Learning Sessions, Rosters, Class Tests) — **Grade A Green (`var(--quad-c)` / `var(--grade-a)`)**
+4. `D — DATA` (Vocabulary Vault, Item Banks, Modules, System Settings, Audit Logs) — **Purple (`var(--quad-d)` / `#a855f7` dark, `#7e22ce` light)**
 
 ## 2.2 Student business ID
 There is **no business-facing Student ID**. Use only internal database primary key/UUID. Never request or display Student ID in login, forms, lists, imports, or student-facing screens.
@@ -177,7 +177,7 @@ INSTITUTION -> PROGRAM -> BATCH -> STUDENT NAME -> PERSONAL PIN -> LOGIN
 ```
 Server verifies that Program belongs to Institution, Batch belongs to Program, Student belongs to Batch, Student is active, and PIN is valid. Never store plaintext PINs.
 - **Cascade Section Visibility**: Every completed step remains visible in a collapsed `.selected` card with its chosen label and a functional `Change` button.
-- **Student Gate UI Invariants**: Strictly governed by `.agents/rules/ui-invariants.md` §5.3 (10px container gap & card internal padding, dynamic shrink-to-fit list without artificial min-height, 44px ergonomic touch capsule, neutral PIN digit input, pure typography TOPS CORE header in Inter 900 without squircle box, 90px fixed label width for razor-sharp column alignment, elimination of step circle numbers, default persistent login across sessions, viewport auto-centering on 100dvh - 40px visible area, eradication of redundant remember-me banner, and Zero Subtitle Clutter).
+- **Student Gate UI Invariants**: Strictly governed by `.agents/rules/ui-invariants.md` §5.2 & §5.7, `DECISION-102`, and `DECISION-103` (institution-separated gates `cec-gate.html` / `top-gate.html`, borderless `10px`-radius cards, `60px` dark 2-line Person Identity Card headers with `50%` institution logo, `40px` collapsed Program/Batch pills, neutral `.pin-digit` / keypad inputs, `10px` universal gap/perimeter, and Single Hybrid Light Theme).
 
 ### 2.3.1 Strict Inactive Student Exclusion Invariant (Zero Inactive Visibility SSOT)
 - **Aturan Baku Visibilitas Siswa Inaktif**: Siswa yang berstatus tidak aktif (`is_active = false` ATAU `program_status = 'INACTIVE'`) **MUTLAK DILARANG KERAS TAMPIL DI DALAM SISTEM DIMANAPUN** (Student Dashboard Standings / Leaderboard, Completed Tests, Student Login Gate, Class Lobby, Tutor Attendance, Class Hub Gradebook, dan KPI aktif), sampai siswa tersebut diaktifkan kembali oleh Admin (`is_active = true` dan `program_status = 'ACTIVE'`).
@@ -304,10 +304,10 @@ Tests (Tasks & Exams) are created within a Class. Because that Class belongs to 
   - Tidak dikenali → fallback `VOCABULARY` (safe default, logged as warning)
   - Fungsi canonical: `detectClassDiscipline()` di `js/grading.js` adalah satu-satunya referensi inference; `inferClassModality()` di `auto-gen-modal.js` adalah mirror lokal tanpa import circular.
 - **Modality Color Identity SSOT** (di seluruh permukaan UI):
-  - Vocabulary: Electric Lime `#95ff00` (`var(--grade-b)`)
-  - Speaking: Tactical Cyan `#38bdf8` (`var(--primary-tactical)`)
-  - Storytelling: Dark Orange `#FF8C00` (`var(--grade-d)`)
-  - Basic English / Grammar / GFS / Pronunciation: Violet `#c084fc` (`var(--grade-star)` — Unified Structure & Mechanics color)
+  - Vocabulary: `var(--grade-b)`
+  - Speaking: `var(--primary-tactical)`
+  - Storytelling: `var(--grade-d)`
+  - Basic English / Grammar / GFS / Pronunciation: Violet (`var(--grade-star)` — Unified Structure & Mechanics color)
 
 ### 2.5.4 Room Code Standard Formula (Strict Hyphenated Uppercase SSOT per DECISION-077)
 - **Formula Baku Ruangan**: `[TIPE]-[NOMOR/ID]` (Uppercase, zero-space, single hyphen).
@@ -490,16 +490,16 @@ Centralized authoritative grading across both **CEC** and **TOP** (`resolveDynam
 - **Remedial Rules**: Capped at 60%. Letter "R" appears beside Score percentage on result and grade pages.
 
 ### 2.10.1 Standar Warna 4-Pillar (ABCD System & ABCD Tema)
-Struktur 4 tahap, 4 tema kelas, atau 4 domain navigasi menetapkan palet resmi **Pink – Orange – Lime – Cyan**:
-- **A (Tahap 1 / Domain A / Theme A / Exam 1)**: **Electric Pink (`#ff2d87`)** ➔ Token: `--quad-a`, `TOPSCORE_QUAD_COLORS.A`. *(Independen dari token Bintang Nilai ★)*.
-- **B (Tahap 2 / Domain B / Theme B / Exam 2)**: **Dark Orange (`#FF8C00`)** ➔ Token: `--quad-b`, `var(--grade-d)`, `TOPSCORE_COLORS.D`, `TOPSCORE_QUAD_COLORS.B`.
-- **C (Tahap 3 / Domain C / Theme C / Exam 3)**: **Electric Lime (`#95ff00`)** ➔ Token: `--quad-c`, `var(--grade-b)`, `TOPSCORE_COLORS.B`, `TOPSCORE_QUAD_COLORS.C`.
-- **D (Tahap 4 / Domain D / Theme D / Exam 4)**: **Tactical Cyan / Blue (`#38bdf8`)** ➔ Token: `--quad-d`, `TOPSCORE_QUAD_COLORS.D`, `var(--primary-tactical)`.
+Struktur 4 tahap, 4 tema kelas, atau 4 domain navigasi menetapkan palet resmi **Grade E (Red) – Grade C (Yellow) – Grade A (Green) – Purple**:
+- **A (Tahap 1 / Domain A / Theme A / Exam 1)**: **Red (`var(--grade-e)` — `#ef4444`/`#f87171` dark, `#b91c2e` light)** ➔ Token: `--quad-a`, `TOPSCORE_QUAD_COLORS.A`.
+- **B (Tahap 2 / Domain B / Theme B / Exam 2)**: **Yellow (`var(--grade-c)` — `#facc15` dark, `#b58900` light)** ➔ Token: `--quad-b`, `TOPSCORE_QUAD_COLORS.B`.
+- **C (Tahap 3 / Domain C / Theme C / Exam 3)**: **Green (`var(--grade-a)` — `#22c55e` dark, `#2e6f24` TOP light; `#38bdf8`/`#0369a1` CEC)** ➔ Token: `--quad-c`, `TOPSCORE_QUAD_COLORS.C`.
+- **D (Tahap 4 / Domain D / Theme D / Exam 4)**: **Purple (`#a855f7` dark, `#7e22ce` light)** ➔ Token: `--quad-d`, `TOPSCORE_QUAD_COLORS.D`.
 - **Zero Raw Hex & Aksen Lembut**: Wajib token `var(--quad-*)` / `TOPSCORE_QUAD_COLORS`. Aksen teks, border, pill latar lembut (`rgba(..., 0.15)`), bukan blok solid pekat.
 
 ### 2.10.2 Standar Warna Komponen & Tipe Pengujian (Dual Pairs SSOT)
-- **WORDS & TASK**: Menggunakan warna **Electric Lime (`#95ff00` / `var(--grade-b)` / `--words-color` / `--task-color`)**. Mewakili komponen kata dan tugas formatif harian. Konteks dengan Grade B dibedakan melalui bentuk elemen UI (chip/label teks vs badge rapor bulat).
-- **PHRASES & EXAM**: Menggunakan warna **Electric Pink (`#ff2d87` / `var(--quad-a)` / `--phrases-color` / `--exam-color`)**. Mewakili komponen frasa dan ujian milestone tema resmi.
+- **WORDS & TASK**: Menggunakan token **`var(--words-color)` / `var(--task-color)` (`var(--grade-b)`)** untuk komponen kata dan tugas formatif harian. Konteks dengan Grade B dibedakan melalui bentuk elemen UI (chip/label teks vs badge rapor bulat).
+- **PHRASES & EXAM**: Menggunakan token **`var(--phrases-color)` / `var(--exam-color)`** untuk komponen frasa dan ujian milestone tema resmi.
 - **Universal 7-Step Rainbow Progress Pips (Merah s/d Ungu SSOT)**: Ketujuh kotak indikator progres (pips 1–7) pada WORDS dan PHRASES mengadopsi spektrum pelangi resmi dari token sistem TopsCore yang menyala secara sekuensial:
   1. **Pip 1 (Merah)**: `var(--grade-e)` (Grade E Less)
   2. **Pip 2 (Jingga)**: `var(--grade-d)` (Grade D Enough / Quad B)
@@ -672,7 +672,7 @@ All table columns, labels, titles, and metrics must display 100% in full without
 - Authoritative spec: [`.agents/rules/ui-invariants.md` §1.2](file:///.agents/rules/ui-invariants.md#12-universal-10px-container-gap--4-way-panel-perimeter-invariant-ssot).
 
 ## 2.38 Faculty & Staff Identity Card Standards (Tutor & Staff ID Badge SSOT)
-- Kartu ID fisik (lanyard clip, avatar 44–48px, biodata wajib, barcode): CEC (`#38bdf8`), TOP (`#ff8c00`), aksen gender Male (`#95ff00`) & Female (`#ff2d87`).
+- Kartu ID fisik (lanyard clip, avatar 44–48px, biodata wajib, barcode): CEC (`#B58900` / `#38bdf8`), TOP (`#9F465C` / `#E08FA3`), aksen gender Male (`var(--grade-b)`) & Female (`var(--grade-e)`).
 - Authoritative spec: [`.agents/rules/ui-invariants.md` §5.5 & §6.6](file:///.agents/rules/ui-invariants.md#55-faculty--staff-identity-card-standards-tutor--staff-id-badge-ssot).
 
 ## 2.39 Universal 3-Theme Spectrum Architecture, Adaptive Gridlines & Matte Precision (SSOT)

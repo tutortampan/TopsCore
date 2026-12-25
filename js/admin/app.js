@@ -15,7 +15,7 @@ import {
   computeMilestoneExamMastery,
   applyInstitutionTheme
 } from '../app.js?v=20261106_v160';
-import { detectClassDiscipline, isVocabularyClass, isManualEvaluationClass, resolveTestForm, isDrill } from '../grading.js?v=20261207_v710';
+import { detectClassDiscipline, isVocabularyClass, isManualEvaluationClass, resolveTestForm, isDrill, resolveEffectivePrerequisites } from '../grading.js?v=20261207_v710';
 import {
   fetchClassTestSettings,
   updateTestPassingScore,
@@ -2383,14 +2383,18 @@ if (typeof window !== 'undefined') {
         const testsGridData = classTests.map(r => {
           window._classHubRecords[r.id] = r;
           const programName = (r?.program_id && classMap[r.program_id]?.name) ? classMap[r.program_id].name : 'All Programs';
-          const prereqId = r?.prerequisite_test_id || r?.prerequisite_id;
-          const prereqTest = (prereqId && allTests.find(a => a.id === prereqId)) || null;
           const boardName = (r?.class_id && boardClassMap[r.class_id]?.name) || r?.classes?.name || '—';
           const lvlObj = (r?.level_id && levelMap[r.level_id]) || r?.levels;
           const lvlNum = lvlObj?.level_number != null ? lvlObj.level_number : (currentClass?.level_id && levelMap[currentClass.level_id]?.level_number != null ? levelMap[currentClass.level_id].level_number : 1);
           const cleanLvlNum = lvlNum != null ? lvlNum : 1;
           const levelDisplay = window.toLevelLetter ? window.toLevelLetter(cleanLvlNum) : (cleanLvlNum === 0 ? 'LVL 0' : 'LVL ' + cleanLvlNum);
-          const prereqTitle = prereqTest?.shell_code || prereqTest?.title || prereqTest?.name || r?.prereq?.name || r?.prerequisite?.name || r?.prereq || '';
+          const effectivePrereq = resolveEffectivePrerequisites(r, classTests);
+          const prereqMode = effectivePrereq.mode;
+          const prereqManualId = r?.prerequisite_test_id || r?.prerequisite_id || '';
+          const prereqTitle = effectivePrereq.prerequisites
+            .map(p => p.shell_code || p.title || p.name || '')
+            .filter(Boolean)
+            .join(' + ');
 
           const title = r?.title || r?.display_name || r?.name || 'Untitled';
           const status = r?.status || r?.test_type || 'draft';
@@ -2512,6 +2516,8 @@ if (typeof window !== 'undefined') {
             level: levelDisplay,
             order: r?.display_order ?? r?.order_index ?? 1,
             prereq: prereqTitle,
+            prereqMode,
+            prereqManualId,
             answerType: formatAnswerType(rawAns, isVocab && _isDyn),
             wordsAnswerType: (isVocab && wordsCount > 0) ? formatAnswerType(rawWordsAns, isVocab && _isDyn) : '—',
             phrasesAnswerType: (isVocab && phrasesCount > 0) ? formatAnswerType(rawPhrasesAns, isVocab && _isDyn) : '—',
@@ -3688,14 +3694,14 @@ if (typeof window !== 'undefined') {
                   <table class="data-table" style="width:100%; border-collapse:collapse;">
                     <thead>
                       <tr class="datagrid-super-header-row" style="height:30px;">
-                        <th colspan="3" class="super-hdr super-hdr-divider" style="height:30px; text-align:center; color:#ff2d87 !important; border-right:2px solid rgba(255,255,255,0.22) !important;">TEST IDENTITY</th>
+                        <th colspan="3" class="super-hdr super-hdr-divider" style="height:30px; text-align:center; color:var(--quad-a, #ef4444) !important; border-right:2px solid rgba(255,255,255,0.22) !important;">TEST IDENTITY</th>
                         <th colspan="4" class="super-hdr super-hdr-divider" style="height:30px; text-align:center; color:#38bdf8 !important; border-right:2px solid rgba(255,255,255,0.22) !important;">DESCRIPTION EXAM (TELL ME WHAT YOU SEE)</th>
                         <th colspan="5" class="super-hdr" style="height:30px; text-align:center; color:#cccccc !important;">RULES &amp; STATUS</th>
                       </tr>
                       <tr class="datagrid-sub-header-row" style="height:30px;">
-                        <th style="text-align:center; color:#ff2d87 !important;">LEVEL</th>
-                        <th style="text-align:center; color:#ff2d87 !important;">TYPE</th>
-                        <th style="text-align:left; color:#ff2d87 !important; border-right:2px solid rgba(255,255,255,0.22) !important;">TITLE</th>
+                        <th style="text-align:center; color:var(--quad-a, #ef4444) !important;">LEVEL</th>
+                        <th style="text-align:center; color:var(--quad-a, #ef4444) !important;">TYPE</th>
+                        <th style="text-align:left; color:var(--quad-a, #ef4444) !important; border-right:2px solid rgba(255,255,255,0.22) !important;">TITLE</th>
                         <th style="text-align:center; color:#38bdf8 !important;">MODULE</th>
                         <th style="text-align:center; color:#38bdf8 !important;">FORMAT</th>
                         <th style="text-align:center; color:#38bdf8 !important;">WORKFLOW</th>
@@ -3740,14 +3746,14 @@ if (typeof window !== 'undefined') {
                   <table class="data-table" style="width:100%; border-collapse:collapse;">
                     <thead>
                       <tr class="datagrid-super-header-row" style="height:30px;">
-                        <th colspan="3" class="super-hdr super-hdr-divider" style="height:30px; text-align:center; color:#ff2d87 !important; border-right:2px solid rgba(255,255,255,0.22) !important;">TEST IDENTITY</th>
+                        <th colspan="3" class="super-hdr super-hdr-divider" style="height:30px; text-align:center; color:var(--quad-a, #ef4444) !important; border-right:2px solid rgba(255,255,255,0.22) !important;">TEST IDENTITY</th>
                         <th colspan="4" class="super-hdr super-hdr-divider" style="height:30px; text-align:center; color:var(--quad-c) !important; border-right:2px solid rgba(255,255,255,0.22) !important;">SELECTION EXAM (100 QUESTIONS EXAM)</th>
                         <th colspan="5" class="super-hdr" style="height:30px; text-align:center; color:#cccccc !important;">RULES &amp; STATUS</th>
                       </tr>
                       <tr class="datagrid-sub-header-row" style="height:30px;">
-                        <th style="text-align:center; color:#ff2d87 !important;">LEVEL</th>
-                        <th style="text-align:center; color:#ff2d87 !important;">TYPE</th>
-                        <th style="text-align:left; color:#ff2d87 !important; border-right:2px solid rgba(255,255,255,0.22) !important;">TITLE</th>
+                        <th style="text-align:center; color:var(--quad-a, #ef4444) !important;">LEVEL</th>
+                        <th style="text-align:center; color:var(--quad-a, #ef4444) !important;">TYPE</th>
+                        <th style="text-align:left; color:var(--quad-a, #ef4444) !important; border-right:2px solid rgba(255,255,255,0.22) !important;">TITLE</th>
                         <th style="text-align:center; color:var(--quad-c) !important;">MODULE</th>
                         <th style="text-align:center; color:var(--quad-c) !important;">PHASE 1 (WARM UP)</th>
                         <th style="text-align:center; color:var(--quad-c) !important;">PHASE 2 (CORE)</th>
@@ -4288,11 +4294,52 @@ if (typeof window !== 'undefined') {
                 align: 'center',
                 render: (val, row) => {
                   const rawPrereq = row.prereq || '';
-                  if (!rawPrereq) return '<span class="text-muted" style="font-size:12px; font-weight:var(--fw-body);">—</span>';
-                  const prereqDisplay = isVocabClassTable
-                    ? String(rawPrereq).replace(/-TASK$/i, '-DRILL').replace(/-TASK-/gi, '-DRILL-')
-                    : String(rawPrereq);
-                  return `<span style="font-size:12px; color:var(--clr-text-2, #cbd5e1); font-family: var(--font-body, 'Inter', sans-serif); font-weight:var(--fw-body); white-space:nowrap;" title="${escapeHtml(prereqDisplay)}">${escapeHtml(prereqDisplay)}</span>`;
+                  const prereqDisplay = rawPrereq
+                    ? (isVocabClassTable
+                        ? String(rawPrereq).replace(/-TASK$/i, '-DRILL').replace(/-TASK-/gi, '-DRILL-')
+                        : String(rawPrereq))
+                    : '';
+                  const isEditOn = document.body.classList.contains('global-edit-mode-on') || (typeof window.isGlobalEditModeActive === 'function' && window.isGlobalEditModeActive());
+
+                  if (isEditOn && row.prereqMode !== 'exempt') {
+                    const currentSelectVal = row.prereqMode === 'none'
+                      ? '__none__'
+                      : (row.prereqMode === 'manual' && row.prereqManualId ? row.prereqManualId : '__auto__');
+
+                    const autoPreview = resolveEffectivePrerequisites({
+                      ...(row._raw || {}),
+                      payload: { ...(row._raw?.payload || {}), prerequisite_mode: 'auto' }
+                    }, classTests).prerequisites
+                      .map(p => p.shell_code || p.title || '')
+                      .filter(Boolean)
+                      .join(' + ');
+                    const autoPreviewDisplay = autoPreview
+                      ? (isVocabClassTable ? autoPreview.replace(/-TASK$/i, '-DRILL').replace(/-TASK-/gi, '-DRILL-') : autoPreview)
+                      : 'None';
+
+                    const candidateOptions = (classTests || [])
+                      .filter(t => t && !t.deleted_at && t.id !== row.id)
+                      .sort((a, b) => Number(a.display_order ?? 999) - Number(b.display_order ?? 999))
+                      .map(t => {
+                        const rawLabel = t.shell_code || t.title || 'Test';
+                        const dispLabel = isVocabClassTable ? String(rawLabel).replace(/-TASK$/i, '-DRILL').replace(/-TASK-/gi, '-DRILL-') : String(rawLabel);
+                        const isDraft = String(t.status || '').toUpperCase() !== 'PUBLISHED';
+                        return `<option value="${t.id}" ${currentSelectVal === t.id ? 'selected' : ''} style="color:${isDraft ? 'var(--grade-c)' : '#eeeeee'}; background:#0f172a;">${escapeHtml(dispLabel)}${isDraft ? ' [Draft]' : ''}</option>`;
+                      }).join('');
+
+                    return `<select class="form-control form-control-sm select-test-prereq" data-test-id="${row.id}" data-original-val="${escapeHtml(currentSelectVal)}" style="height:20px !important; font-size:12px; font-weight:var(--fw-body); background:var(--admin-surface-subtle, #0d1424); border:1px solid rgba(255,255,255,0.28); border-radius:4px; color:var(--admin-text-main, var(--clr-text-1)); padding:0 4px; width:100%; box-sizing:border-box;">
+                      <option value="__auto__" ${currentSelectVal === '__auto__' ? 'selected' : ''} style="color:#38bdf8; background:#0f172a;">Auto (${escapeHtml(autoPreviewDisplay)})</option>
+                      <option value="__none__" ${currentSelectVal === '__none__' ? 'selected' : ''} style="color:#94a3b8; background:#0f172a;">None</option>
+                      ${candidateOptions}
+                    </select>`;
+                  }
+
+                  if (!prereqDisplay) {
+                    const emptyTitle = row.prereqMode === 'none' ? 'None (No Prerequisite)' : (row.prereqMode === 'auto' ? 'Auto (First test in sequence)' : '');
+                    return `<span class="text-muted" style="font-size:12px; font-weight:var(--fw-body);" title="${escapeHtml(emptyTitle)}">—</span>`;
+                  }
+                  const modeHint = row.prereqMode === 'manual' ? 'Manual prerequisite' : 'Auto-linked by order (skips Draft tests)';
+                  return `<span style="font-size:12px; color:var(--clr-text-2, #cbd5e1); font-family: var(--font-body, 'Inter', sans-serif); font-weight:var(--fw-body); white-space:nowrap;" title="${escapeHtml(modeHint + ': ' + prereqDisplay)}">${escapeHtml(prereqDisplay)}</span>`;
                 }
               },
               {
@@ -4479,7 +4526,13 @@ if (typeof window !== 'undefined') {
                     if (window._classHubRecords && window._classHubRecords[testId]) {
                       window._classHubRecords[testId].status = newVal.toUpperCase();
                     }
+                    const classTestRec = (classTests || []).find(t => t.id === testId);
+                    if (classTestRec) classTestRec.status = newVal.toUpperCase();
+                    if (typeof clearAdminCache === 'function') clearAdminCache();
                     showToast(`Test status updated to ${newVal.toUpperCase()}`, 'success');
+                    if (typeof window._switchClassHubTab === 'function') {
+                      window._switchClassHubTab('tests');
+                    }
                   } catch (err) {
                     console.error(err);
                     showToast('Failed to update test status: ' + err.message, 'error');
@@ -4487,6 +4540,53 @@ if (typeof window !== 'undefined') {
                   } finally {
                     statusSelect.disabled = false;
                   }
+                }
+                return;
+              }
+
+              // 2b. Prerequisite select change (Auto / None / Specific Test)
+              const prereqSelect = e.target.closest('.select-test-prereq');
+              if (prereqSelect) {
+                const testId = prereqSelect.dataset.testId;
+                const origVal = prereqSelect.dataset.originalVal || '__auto__';
+                const newVal = prereqSelect.value;
+                if (newVal === origVal) return;
+
+                try {
+                  prereqSelect.disabled = true;
+                  const testRecord = (window._classHubRecords && window._classHubRecords[testId]) || (classTests || []).find(t => t.id === testId);
+                  const newMode = newVal === '__none__' ? 'none' : (newVal === '__auto__' ? 'auto' : 'manual');
+                  const newPrereqId = newMode === 'manual' ? newVal : null;
+                  const updatedPayload = {
+                    ...(testRecord?.payload || {}),
+                    prerequisite_mode: newMode
+                  };
+                  await adminUpdate('tests', testId, { prerequisite_test_id: newPrereqId, payload: updatedPayload });
+                  if (testRecord) {
+                    testRecord.prerequisite_test_id = newPrereqId;
+                    testRecord.payload = updatedPayload;
+                  }
+                  const classTestRec = (classTests || []).find(t => t.id === testId);
+                  if (classTestRec) {
+                    classTestRec.prerequisite_test_id = newPrereqId;
+                    classTestRec.payload = updatedPayload;
+                  }
+                  if (typeof clearAdminCache === 'function') clearAdminCache();
+                  showToast(
+                    newMode === 'auto'
+                      ? 'Prerequisite set to Auto (Previous Published)'
+                      : (newMode === 'none' ? 'Prerequisite removed (None)' : 'Manual prerequisite updated'),
+                    'success'
+                  );
+                  if (typeof window._switchClassHubTab === 'function') {
+                    window._switchClassHubTab('tests');
+                  }
+                } catch (err) {
+                  console.error(err);
+                  showToast('Failed to update prerequisite: ' + err.message, 'error');
+                  prereqSelect.value = origVal;
+                } finally {
+                  prereqSelect.disabled = false;
                 }
                 return;
               }
