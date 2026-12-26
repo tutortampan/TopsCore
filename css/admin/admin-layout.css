@@ -283,10 +283,10 @@ textarea {
 /* ABCD 4-Pillar Quadrant Colors on Dark Sidebar (#141414 / #131C31 — High-Contrast Dark-Surface Variants) */
 .nav-domain-group[data-domain="admin"] .nav-domain-header,
 .nav-domain-group[data-domain="admin"] .domain-icon {
-  color: #f87171 !important;
+  color: #ef4444 !important;
 }
 .nav-domain-group[data-domain="admin"] .admin-nav-item.active {
-  border-left: 3px solid #f87171 !important;
+  border-left: 3px solid #ef4444 !important;
 }
 
 .nav-domain-group[data-domain="board"] .nav-domain-header,
@@ -703,7 +703,7 @@ textarea {
   opacity: 1;
   background: rgba(234, 179, 8, 0.16) !important;
   color: #cccccc !important;
-  border-bottom: 3px solid var(--grade-c, #ffff00) !important;
+  border-bottom: 3px solid var(--grade-c, #facc15) !important;
 }
 .topbar-tab-card.desk-topbar-lvl.lvl-3 {
   background: rgba(var(--grade-a-rgb, 56, 189, 248), 0.06) !important;
@@ -775,7 +775,7 @@ textarea {
 }
 .desk-level-switcher .desk-lvl-btn.lvl-1 {
   background: transparent;
-  color: #f87171;
+  color: #ef4444;
 }
 .desk-level-switcher .desk-lvl-btn.lvl-1.active {
   opacity: 1;
@@ -1627,9 +1627,9 @@ textarea.form-control {
   animation: toast-banner-out 0.2s ease-in forwards !important;
 }
 
-.toast.success, .toast-success { border-left-color: var(--grade-a, #00c000) !important; }
+.toast.success, .toast-success { border-left-color: var(--grade-a, #22c55e) !important; }
 .toast.error, .toast-error     { border-left-color: var(--grade-e, #ff0000) !important; }
-.toast.warning, .toast-warning { border-left-color: var(--grade-c, #ffff00) !important; }
+.toast.warning, .toast-warning { border-left-color: var(--grade-c, #facc15) !important; }
 .toast.info, .toast-info       { border-left-color: var(--primary-tactical, #38bdf8) !important; }
 
 @keyframes toast-banner-in {
@@ -1967,20 +1967,20 @@ div#class-tests-grid,
   font-weight: var(--fw-title) !important;
   letter-spacing: 0.04em !important;
   text-transform: uppercase !important;
-  color: #f87171 !important;
-  background: rgba(239, 68, 68, 0.12) !important;
-  border: 1px solid rgba(239, 68, 68, 0.35) !important;
+  color: #ef4444 !important;
+  background: var(--dark-chrome, #262626) !important;
+  border: none !important;
+  box-shadow: none !important;
   box-sizing: border-box !important;
   z-index: 10 !important;
   pointer-events: auto !important;
   cursor: pointer !important;
-  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease !important;
+  transition: background 0.15s ease, color 0.15s ease !important;
 }
 
 #bottom-app-banner .bottom-banner-exit-btn:hover {
-  background: var(--grade-e, #ef4444) !important;
-  border-color: var(--grade-e, #ef4444) !important;
-  color: #cccccc !important;
+  background: #ef4444 !important;
+  color: #ffffff !important;
 }
 
 #admin-console.hidden ~ #bottom-app-banner .bottom-banner-exit-btn,

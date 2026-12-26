@@ -179,7 +179,7 @@ export async function renderModules(area) {
             <span style="font-size:12px; font-weight:var(--fw-strong); color:#f8fafc; font-variant-numeric:tabular-nums;">${disciplineCounts[d.key]}</span>
           </div>
         `).join('')}
-        <span class="badge" style="background:rgba(74,222,128,0.14); color:#4ade80; border:1px solid rgba(74,222,128,0.45); font-size:12px; font-weight:var(--fw-strong); padding:0 8px; height:30px; line-height:1; border-radius:4px; display:inline-flex; align-items:center; box-sizing:border-box;">● ACTIVE</span>
+        <span class="badge" style="background:rgba(74,222,128,0.14); color:#22c55e; border:1px solid rgba(74,222,128,0.45); font-size:12px; font-weight:var(--fw-strong); padding:0 8px; height:30px; line-height:1; border-radius:4px; display:inline-flex; align-items:center; box-sizing:border-box;">● ACTIVE</span>
       </div>
     `;
     window.setBottomInfobar(leftHtml, rightHtml);

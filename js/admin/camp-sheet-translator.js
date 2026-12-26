@@ -869,11 +869,11 @@ export async function openCampSheetTranslatorModal({ students, batchId, batchNam
         box-shadow: 0 4px 12px rgba(0,0,0,0.4);
       }
       #camp-sheet-translator-modal .cst-cta-apply {
-        border: 1.5px solid var(--grade-a, #00c000);
-        color: var(--grade-a, #00c000);
+        border: 1.5px solid var(--grade-a, #22c55e);
+        color: var(--grade-a, #22c55e);
       }
       #camp-sheet-translator-modal .cst-cta-apply:not(:disabled):hover {
-        background: var(--grade-a, #00c000);
+        background: var(--grade-a, #22c55e);
         color: #0f172a;
         box-shadow: 0 4px 12px rgba(0,0,0,0.4);
       }
@@ -901,53 +901,47 @@ export async function openCampSheetTranslatorModal({ students, batchId, batchNam
           <line x1="8" y1="13" x2="16" y2="13"></line>
           <line x1="8" y1="17" x2="16" y2="17"></line>
         </svg>
-        <div class="cst-title-text">CAMP SHEET TRANSLATOR (${titleProgram} — ${titleBatch})</div>
+        <div class="cst-title-text">SYNC GRADES (${titleProgram} — ${titleBatch})</div>
       </div>
 
       <div class="cst-body">
         <div class="cst-card cst-card-violet">
           <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
-            <div style="font-size:14px;font-weight:var(--fw-strong,700);color:var(--alumni-tag-color,#c084fc);">Batch Google Sheet Link (${batchName || 'Selected Batch'})</div>
-            <span id="cst-link-status" style="font-size:12px;font-weight:var(--fw-strong,600);color:var(--admin-text-muted,#94a3b8);">Loading saved link...</span>
+            <div style="font-size:14px;font-weight:var(--fw-strong,700);color:var(--alumni-tag-color,#7e22ce);">Batch Google Sheet Link (${batchName || 'Selected Batch'})</div>
+            <span id="cst-link-status" style="font-size:12px;font-weight:var(--fw-strong,600);color:var(--admin-text-muted,#64748b);">Loading saved link...</span>
           </div>
           <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
             <input type="url" id="cst-sheet-url-input" class="cst-input" placeholder="https://docs.google.com/spreadsheets/d/..." />
             <button type="button" id="cst-save-link-btn" class="cst-panel-btn cst-panel-btn-violet-ghost">Save Link</button>
-            <button type="button" id="cst-fetch-link-btn" class="cst-panel-btn cst-panel-btn-violet-ghost">Fetch &amp; Parse Link</button>
-          </div>
-        </div>
-
-        <div class="cst-card cst-card-cyan">
-          <div style="font-size:14px;font-weight:var(--fw-strong,700);color:var(--cyan-adaptive,#38bdf8);">Export / Push Web Grades to Camp Sheet</div>
-          <div style="display:flex;align-items:center;gap:10px;flex-shrink:0;">
-            <button type="button" id="cst-push-link-btn" class="cst-panel-btn cst-panel-btn-cyan">Push to Sheet Link</button>
-            <button type="button" id="cst-export-btn" class="cst-panel-btn cst-panel-btn-cyan">Export .xlsx</button>
+            <button type="button" id="cst-fetch-link-btn" class="cst-panel-btn cst-panel-btn-violet-ghost">Fetch &amp; Compare</button>
           </div>
         </div>
 
         <div class="cst-card cst-card-neutral">
-          <div style="font-size:14px;font-weight:var(--fw-strong,700);color:var(--admin-text-main,#f8fafc);">Import from Camp Sheet (.xlsx / .csv)</div>
-          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-            <input type="file" id="cst-file-input" accept=".xlsx,.xls,.csv" style="display:none;" />
-            <label for="cst-file-input" class="cst-panel-btn cst-panel-btn-neutral">Choose File</label>
-            <span id="cst-file-name" style="font-size:12px;color:var(--admin-text-muted,#94a3b8);">No file chosen</span>
+          <div style="font-size:14px;font-weight:var(--fw-strong,700);color:var(--admin-text-main,#0f172a);">Sync Scope (Sheets ↔ System)</div>
+          <div class="room-cst-check-grid" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;font-size:12px;color:var(--admin-text-main,#0f172a);align-items:center;">
+            <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;color:#0369a1;font-weight:var(--fw-strong,700);white-space:nowrap;"><input type="checkbox" id="cst-chk-students" checked style="accent-color:var(--primary-tactical,#0284c7);margin:0;" /> Student Data (NIS / WA)</label>
+            <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;white-space:nowrap;"><input type="checkbox" id="cst-chk-grammar" checked style="accent-color:var(--primary-tactical,#0284c7);margin:0;" /> Grammar</label>
+            <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;white-space:nowrap;"><input type="checkbox" id="cst-chk-speaking" checked style="accent-color:var(--primary-tactical,#0284c7);margin:0;" /> Speaking</label>
+            <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;white-space:nowrap;"><input type="checkbox" id="cst-chk-fourth" checked style="accent-color:var(--primary-tactical,#0284c7);margin:0;" /> Basic / GFS / Pronunciation</label>
+            <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;white-space:nowrap;"><input type="checkbox" id="cst-chk-exam" checked style="accent-color:var(--primary-tactical,#0284c7);margin:0;" /> Final Exam</label>
           </div>
-          <div class="room-cst-check-grid" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;font-size:12px;color:var(--admin-text-main,#f8fafc);align-items:center;">
-            <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;color:var(--cyan-adaptive,#38bdf8);font-weight:var(--fw-strong,700);white-space:nowrap;"><input type="checkbox" id="cst-chk-students" checked style="accent-color:var(--primary-tactical,#38bdf8);margin:0;" /> Student Data (NIS / WA)</label>
-            <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;white-space:nowrap;"><input type="checkbox" id="cst-chk-grammar" checked style="accent-color:var(--primary-tactical,#38bdf8);margin:0;" /> Grammar</label>
-            <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;white-space:nowrap;"><input type="checkbox" id="cst-chk-speaking" checked style="accent-color:var(--primary-tactical,#38bdf8);margin:0;" /> Speaking</label>
-            <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;white-space:nowrap;"><input type="checkbox" id="cst-chk-fourth" checked style="accent-color:var(--primary-tactical,#38bdf8);margin:0;" /> Basic / GFS / Pronunciation</label>
-            <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;white-space:nowrap;"><input type="checkbox" id="cst-chk-exam" checked style="accent-color:var(--primary-tactical,#38bdf8);margin:0;" /> Final Exam</label>
-          </div>
-          <div id="cst-preview-box" class="cst-preview-box">
-            Select a Camp Excel file (.xlsx) or click "Fetch &amp; Parse Link" above to preview matched students and scores.
+          <div id="cst-preview-box" class="cst-preview-box" style="display:grid;gap:10px;">
+            <div style="border:1px solid #cbd5e1;border-radius:8px;padding:10px;background:#ffffff;">
+              <div style="font-size:12px;font-weight:700;color:#7e22ce;margin-bottom:4px;">PULL (Google Sheets → System)</div>
+              <div id="cst-pull-status" style="font-size:12px;color:#475569;">Checking Google Sheet...</div>
+            </div>
+            <div style="border:1px solid #cbd5e1;border-radius:8px;padding:10px;background:#ffffff;">
+              <div style="font-size:12px;font-weight:700;color:#0369a1;margin-bottom:4px;">PUSH (System / CBT → Google Sheets)</div>
+              <div id="cst-push-status" style="font-size:12px;color:#475569;">Checking system scores...</div>
+            </div>
           </div>
         </div>
       </div>
 
       <div class="cst-cta-area">
         <button type="button" id="cst-close-btn" class="cst-cta-btn cst-cta-close">CLOSE</button>
-        <button type="button" id="cst-apply-btn" class="cst-cta-btn cst-cta-apply" disabled>APPLY IMPORT</button>
+        <button type="button" id="cst-apply-btn" class="cst-cta-btn cst-cta-apply">SYNC</button>
       </div>
     </div>
   `;
@@ -958,34 +952,18 @@ export async function openCampSheetTranslatorModal({ students, batchId, batchNam
   modal.querySelector('#cst-close-btn').onclick = closeModal;
   modal.onclick = (e) => { if (e.target === modal) closeModal(); };
 
-  modal.querySelector('#cst-export-btn').onclick = () => {
-    try {
-      const wb = buildCampWorkbook(students, { batchName, programName }, XLSXLib);
-      const safeBatch = String(batchName || 'ALL').replace(/[^a-zA-Z0-9_-]/g, '_');
-      XLSXLib.writeFile(wb, `LEMBAR_PENILAIAN_CAMP_${safeBatch}.xlsx`);
-      showToast?.('Exported Camp Sheet workbook successfully!', 'success');
-    } catch (err) {
-      console.error('Camp Sheet export error:', err);
-      showToast?.('Failed to export Camp Sheet.', 'error');
+  const runPushToSheet = async () => {
+    const sheetId = extractGoogleSheetId(urlInput.value.trim());
+    if (!sheetId) {
+      showToast?.('Please paste or save a valid Google Sheets URL first.', 'warning');
+      urlInput.focus();
+      return { ok: false, skipped: true };
     }
-  };
-
-  const pushLinkBtn = modal.querySelector('#cst-push-link-btn');
-  if (pushLinkBtn) {
-    pushLinkBtn.onclick = async () => {
-      const sheetId = extractGoogleSheetId(urlInput.value.trim());
-      if (!sheetId) {
-        showToast?.('Please paste or save a valid Google Sheets URL first.', 'warning');
-        urlInput.focus();
-        return;
-      }
-      if (typeof syncToSheets !== 'function') {
-        showToast?.('Google Sheets sync bridge is unavailable.', 'error');
-        return;
-      }
-      pushLinkBtn.disabled = true;
-      pushLinkBtn.textContent = 'Pushing...';
-      try {
+    if (typeof syncToSheets !== 'function') {
+      showToast?.('Google Sheets sync bridge is unavailable.', 'error');
+      return { ok: false, skipped: true };
+    }
+    try {
         const readVal = (s, step, codes, slot) => {
           const slots = slot === 'PRAC' ? ['PRAC', 'PRACTICE'] : [slot];
           for (const c of codes) {
@@ -1039,15 +1017,13 @@ export async function openCampSheetTranslatorModal({ students, batchId, batchNam
         const res = await syncToSheets('pushCampSheetValues', { spreadsheetId: sheetId, rowsByStep }, { timeoutMs: 30000 });
         if (!res?.ok) throw new Error(res?.error || 'GAS pushCampSheetValues failed (redeploy Code.js if not yet deployed)');
         showToast?.(`Pushed ${res.updatedCells || 0} cells (${res.matchedRows || 0} student rows) to Google Sheet!`, 'success');
+        return { ok: true, updatedCells: res.updatedCells || 0, matchedRows: res.matchedRows || 0 };
       } catch (err) {
         console.error('Push to Sheet Link error:', err);
         showToast?.('Push failed: ' + err.message, 'error');
-      } finally {
-        pushLinkBtn.disabled = false;
-        pushLinkBtn.textContent = 'Push to Sheet Link';
+        return { ok: false, error: err.message };
       }
-    };
-  }
+  };
 
   let currentParsed = null;
   let currentMatched = null;
@@ -1160,7 +1136,7 @@ export async function openCampSheetTranslatorModal({ students, batchId, batchNam
       const newStudents = currentMatched.unmatchedList || [];
       if (newStudents.length > 0) {
         totalChanges += newStudents.length;
-        lines.push(`<div style="color:var(--grade-c,#fbbf24);"><b>+ ${newStudents.length} New Student(s):</b> ${newStudents.join(', ')}</div>`);
+        lines.push(`<div style="color:var(--grade-c,#facc15);"><b>+ ${newStudents.length} New Student(s):</b> ${newStudents.join(', ')}</div>`);
       }
       const enriched = [];
       const seenEnr = new Set();
@@ -1195,7 +1171,7 @@ export async function openCampSheetTranslatorModal({ students, batchId, batchNam
       });
       if (changedExams.length > 0) {
         totalChanges += changedExams.length;
-        lines.push(`<div style="color:var(--grade-b,#95ff00);"><b>~ ${changedExams.length} Final Exam Update(s):</b> ${changedExams.join(', ')}</div>`);
+        lines.push(`<div style="color:var(--grade-b,#6ce615);"><b>~ ${changedExams.length} Final Exam Update(s):</b> ${changedExams.join(', ')}</div>`);
       }
     }
 
@@ -1266,12 +1242,12 @@ export async function openCampSheetTranslatorModal({ students, batchId, batchNam
           .sort((a, b) => a.name.localeCompare(b.name))
           .map(rec => {
             const cell = (lvl) => rec[lvl] > 0
-              ? `<td style="text-align:center;padding:4px 8px;color:var(--grade-a,#00c000);font-weight:var(--fw-strong);font-variant-numeric:tabular-nums;border-bottom:1px solid rgba(255,255,255,0.08);" title="${escapeHtml(rec.titles[lvl].join(' | '))}">${rec[lvl]}</td>`
+              ? `<td style="text-align:center;padding:4px 8px;color:var(--grade-a,#22c55e);font-weight:var(--fw-strong);font-variant-numeric:tabular-nums;border-bottom:1px solid rgba(255,255,255,0.08);" title="${escapeHtml(rec.titles[lvl].join(' | '))}">${rec[lvl]}</td>`
               : `<td style="text-align:center;padding:4px 8px;color:#64748b;border-bottom:1px solid rgba(255,255,255,0.08);">—</td>`;
             return `<tr><td style="text-align:left;padding:4px 8px;color:var(--admin-text-main,#f8fafc);white-space:nowrap;border-bottom:1px solid rgba(255,255,255,0.08);">${escapeHtml(rec.name)}</td>${cell(1)}${cell(2)}${cell(3)}</tr>`;
           }).join('');
         lines.push(`
-          <div style="color:var(--grade-a,#00c000);font-weight:var(--fw-strong);margin-bottom:4px;">~ ${stepSum} Step Grade Update(s) (1st: ${changedByStep[1]} | 2nd: ${changedByStep[2]} | 3rd: ${changedByStep[3]})</div>
+          <div style="color:var(--grade-a,#22c55e);font-weight:var(--fw-strong);margin-bottom:4px;">~ ${stepSum} Step Grade Update(s) (1st: ${changedByStep[1]} | 2nd: ${changedByStep[2]} | 3rd: ${changedByStep[3]})</div>
           <div style="max-height:140px;overflow-y:auto;border:1px solid rgba(255,255,255,0.12);border-radius:6px;">
             <table style="width:100%;border-collapse:collapse;font-size:12px;">
               <thead style="position:sticky;top:0;background:var(--admin-header-bg,#0f172a);">
@@ -1290,7 +1266,7 @@ export async function openCampSheetTranslatorModal({ students, batchId, batchNam
     }
 
     if (totalChanges === 0) {
-      previewBox.innerHTML = `<div style="color:var(--grade-a,#00c000);font-weight:var(--fw-strong,700);display:flex;align-items:center;gap:6px;">No changes detected — data is already up to date.</div>`;
+      previewBox.innerHTML = `<div style="color:var(--grade-a,#22c55e);font-weight:var(--fw-strong,700);display:flex;align-items:center;gap:6px;">No changes detected — data is already up to date.</div>`;
       applyBtn.disabled = true;
     } else {
       previewBox.innerHTML = `
@@ -1347,16 +1323,35 @@ export async function openCampSheetTranslatorModal({ students, batchId, batchNam
       showToast?.('Fetched & parsed Google Sheet successfully!', 'success');
     } catch (err) {
       console.warn('Fetch sheet link fallback:', err);
-      previewBox.innerHTML = `
-        <div style="color:var(--grade-c,#fbbf24);font-weight:var(--fw-strong,700);margin-bottom:4px;">Direct browser fetch blocked by CORS or private link.</div>
-        <div>Click below to download the <code>.xlsx</code> directly from Google Sheets, then drop/select it in the file input above:</div>
-        <div style="margin-top:10px;">
-          <a href="${exportUrl}" target="_blank" rel="noopener noreferrer" class="cst-panel-btn cst-panel-btn-cyan">Download .xlsx from Google Sheets</a>
-        </div>
-      `;
+      const pullEl = modal.querySelector('#cst-pull-status');
+      const pushEl = modal.querySelector('#cst-push-status');
+      const msgHtml = `<div style="color:#b45309;font-weight:700;">Could not read Google Sheet automatically (CORS / private link).</div><div style="font-size:12px;color:#475569;margin-top:2px;">Nothing to pull right now. Push from System / CBT is still available via <strong>SYNC</strong>.</div>`;
+      if (pullEl) {
+        pullEl.innerHTML = msgHtml;
+      } else {
+        previewBox.innerHTML = `
+          <div style="display:grid;gap:10px;">
+            <div style="border:1px solid #cbd5e1;border-radius:8px;padding:10px;background:#ffffff;">
+              <div style="font-size:12px;font-weight:700;color:#7e22ce;margin-bottom:4px;">PULL (Google Sheets → System)</div>
+              ${msgHtml}
+            </div>
+            <div style="border:1px solid #cbd5e1;border-radius:8px;padding:10px;background:#ffffff;">
+              <div style="font-size:12px;font-weight:700;color:#0369a1;margin-bottom:4px;">PUSH (System / CBT → Google Sheets)</div>
+              <div id="cst-push-status-fb" style="font-size:12px;color:#475569;">${(Array.isArray(students) && students.length > 0) ? `Ready to push system/CBT scores for <strong>${students.length}</strong> student(s) via <strong>SYNC</strong>.` : 'Nothing to push.'}</div>
+            </div>
+          </div>
+        `;
+      }
+      if (pushEl) {
+        pushEl.innerHTML = (Array.isArray(students) && students.length > 0)
+          ? `Ready to push system/CBT scores for <strong>${students.length}</strong> student(s) via <strong>SYNC</strong>.`
+          : 'Nothing to push.';
+      }
+      applyBtn.disabled = false;
+      applyBtn.textContent = 'SYNC';
     } finally {
       fetchLinkBtn.disabled = false;
-      fetchLinkBtn.textContent = 'Fetch & Parse Link';
+      fetchLinkBtn.textContent = 'Fetch & Compare';
     }
   };
 
@@ -1369,7 +1364,7 @@ export async function openCampSheetTranslatorModal({ students, batchId, batchNam
     try {
       await saveCampBatchSheetLink(sb, batchKey, batchName, rawUrl);
       linkStatus.textContent = 'Saved';
-      linkStatus.style.color = 'var(--grade-a, #00c000)';
+      linkStatus.style.color = 'var(--grade-a, #22c55e)';
       showToast?.(`Saved Sheet link for ${batchName || 'batch'}.`, 'success');
     } catch (err) {
       showToast?.('Failed to save link: ' + err.message, 'error');
@@ -1383,7 +1378,7 @@ export async function openCampSheetTranslatorModal({ students, batchId, batchNam
     if (rec?.url) {
       urlInput.value = rec.url;
       linkStatus.textContent = `Saved (${new Date(rec.updatedAt).toLocaleDateString()})`;
-      linkStatus.style.color = 'var(--grade-a, #00c000)';
+      linkStatus.style.color = 'var(--grade-a, #22c55e)';
       if (autoFetchFromLink) fetchFromGoogleSheetUrl();
     } else {
       linkStatus.textContent = 'No link saved for this batch yet';
@@ -1392,23 +1387,21 @@ export async function openCampSheetTranslatorModal({ students, batchId, batchNam
     }
   });
 
-  const fileNameLabel = modal.querySelector('#cst-file-name');
-  modal.querySelector('#cst-file-input').onchange = async (e) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    if (fileNameLabel) fileNameLabel.textContent = file.name;
-    try {
-      const buf = await file.arrayBuffer();
-      await renderParsedPreview(file.name, buf);
-    } catch (err) {
-      console.error('Camp Sheet parse error:', err);
-      previewBox.innerHTML = `<span style="color:var(--grade-e,#ff0000);font-weight:var(--fw-strong,600);">Failed to parse file: ${err.message}</span>`;
-      applyBtn.disabled = true;
-    }
-  };
+  // External file import/export removed: pure bidirectional System ↔ Google Sheets sync.
 
   applyBtn.onclick = async () => {
-    if (!currentMatched || !currentParsed) return;
+    if (!currentMatched || !currentParsed) {
+      applyBtn.disabled = true;
+      applyBtn.textContent = 'SYNCING...';
+      try {
+        await runPushToSheet();
+        onSaved?.();
+      } finally {
+        applyBtn.disabled = false;
+        applyBtn.textContent = 'SYNC';
+      }
+      return;
+    }
     const includeStudents = modal.querySelector('#cst-chk-students')?.checked;
     const includeGrammar = modal.querySelector('#cst-chk-grammar').checked;
     const includeFourth = modal.querySelector('#cst-chk-fourth').checked;
@@ -1705,7 +1698,7 @@ export async function openCampSheetTranslatorModal({ students, batchId, batchNam
       console.error('Camp Sheet apply error:', err);
       showToast?.('Import failed: ' + err.message, 'error');
       applyBtn.disabled = false;
-      applyBtn.textContent = 'APPLY IMPORT';
+      applyBtn.textContent = 'SYNC';
     }
   };
 }

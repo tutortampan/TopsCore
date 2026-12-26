@@ -78,7 +78,7 @@ class DialogueRoomApp {
     this._questionAudioPayloads = {};
     this.isTopicMode = false;
     this.isSoloMode = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('solo') === '1';
-    this.minTurnSeconds = 8;
+    this.minTurnSeconds = this.isSoloMode ? 30 : 15;
     this.maxTurnSeconds = 0;
     this.minTurnActiveVoiceMs = 1500;
     this.questionMetrics = {};
@@ -448,17 +448,24 @@ class DialogueRoomApp {
         if (String(testData.payload?.test_session?.answering_mode || '').toLowerCase() === 'monologue') {
           this.isSoloMode = true;
         }
+        const isExamTest = /final\s*exam/i.test(testData.title || '') || testData.payload?.exam_mode === 'final_11_topics' || String(testData.test_type || '').toLowerCase() === 'exam' || String(testData.category || '').toUpperCase() === 'EXAM';
+        if (this.isSoloMode) {
+          this.minTurnSeconds = isExamTest ? 180 : 30;
+          this.maxTurnSeconds = isExamTest ? 180 : 120;
+        } else {
+          this.minTurnSeconds = 15;
+        }
         if (Array.isArray(testData.payload?.dialogue_topics) && testData.payload.dialogue_topics.length > 0) {
           this.enableTopicMode(testData.payload.dialogue_topics);
         } else if (Array.isArray(testData.payload?.guided_questions) && testData.payload.guided_questions.length > 0) {
           this.topicData.guidedQuestions = testData.payload.guided_questions;
-          if (/final\s*exam/i.test(testData.title || '') || testData.payload?.exam_mode === 'final_11_topics' || this.isSoloMode) {
+          if (/final\s*exam/i.test(testData.title || '') || testData.payload?.exam_mode === 'final_11_topics' || (this.isSoloMode && isExamTest)) {
             this.enableTopicMode(FINAL_EXAM_TOPICS);
           }
-        } else if (/final\s*exam/i.test(testData.title || '') || testData.payload?.exam_mode === 'final_11_topics' || String(testData.test_type || '').toLowerCase() === 'exam' || this.isSoloMode) {
+        } else if (isExamTest) {
           this.enableTopicMode(FINAL_EXAM_TOPICS);
         }
-        if (Array.isArray(testData.payload?.topic_options) && testData.payload.topic_options.length > 0) {
+        if (!this.isTopicMode && Array.isArray(testData.payload?.topic_options) && testData.payload.topic_options.length > 0) {
           this.topicOptions = testData.payload.topic_options;
           this._populateTopicSelectors();
           this.applySelectedTopic(0, false);
@@ -535,6 +542,7 @@ class DialogueRoomApp {
   }
 
   applySelectedTopic(index, broadcast = false) {
+    if (this.isTopicMode) return;
     if (!Array.isArray(this.topicOptions) || !this.topicOptions.length) return;
     const safeIdx = Math.max(0, Math.min(this.topicOptions.length - 1, Number(index) || 0));
     this.selectedTopicIndex = safeIdx;
@@ -788,8 +796,9 @@ class DialogueRoomApp {
 
   enableTopicMode(topicsList = FINAL_EXAM_TOPICS) {
     this.isTopicMode = true;
-    this.minTurnSeconds = 10;
-    this.maxTurnSeconds = this.isSoloMode ? 180 : 60;
+    const isExamTest = !this._testMeta || /final\s*exam/i.test(this._testMeta?.title || '') || this._testMeta?.payload?.exam_mode === 'final_11_topics' || String(this._testMeta?.test_type || '').toLowerCase() === 'exam' || String(this._testMeta?.category || '').toUpperCase() === 'EXAM';
+    this.minTurnSeconds = this.isSoloMode ? (isExamTest ? 180 : 30) : 15;
+    this.maxTurnSeconds = this.isSoloMode ? (isExamTest ? 180 : 120) : 60;
     this.topicData.guidedQuestions = Array.isArray(topicsList) && topicsList.length > 0
       ? topicsList.slice()
       : FINAL_EXAM_TOPICS.slice();
@@ -896,6 +905,7 @@ class DialogueRoomApp {
       return;
     }
     this.hasStarted = true;
+    if (this.isSoloMode) this.topicLocked = true;
     this.isQuestionCompleted = false;
     this._turnSeq = Math.max(this._turnSeq || 0, 1);
     if (this.pacing && !this.pacing.isRunning) {
@@ -960,9 +970,62 @@ class DialogueRoomApp {
 
   _formatTurnElapsed() {
     const sec = this._turnStartedAt ? Math.max(0, Math.floor((Date.now() - this._turnStartedAt) / 1000)) : 0;
+    const minSec = Math.max(1, Number(this.minTurnSeconds || 15));
     const mm = String(Math.floor(sec / 60)).padStart(2, '0');
     const ss = String(sec % 60).padStart(2, '0');
-    return `${mm}:${ss}`;
+    const tMm = String(Math.floor(minSec / 60)).padStart(2, '0');
+    const tSs = String(minSec % 60).padStart(2, '0');
+    return `${mm}:${ss} / ${tMm}:${tSs}`;
+  }
+
+  _getGradeStage(pct) {
+    if (pct >= 100) return { grade: 'A', color: '#0284c7', isBlue: true };
+    if (pct >= 80) return { grade: 'A', color: '#0284c7', isBlue: false };
+    if (pct >= 60) return { grade: 'B', color: '#0d9488', isBlue: false };
+    if (pct >= 40) return { grade: 'C', color: '#facc15', isBlue: false };
+    if (pct >= 20) return { grade: 'D', color: '#f47c2d', isBlue: false };
+    return { grade: 'E', color: '#ef4444', isBlue: false };
+  }
+
+  _updateTurnProgressVisuals() {
+    const elapsed = this._turnStartedAt ? Math.max(0, (Date.now() - this._turnStartedAt) / 1000) : 0;
+    const minSec = Math.max(1, Number(this.minTurnSeconds || 15));
+    const pct = Math.min(100, Math.round((elapsed / minSec) * 100));
+    const isReady = elapsed >= minSec;
+    const stage = this._getGradeStage(pct);
+    const remSec = Math.max(0, Math.ceil(minSec - elapsed));
+
+    const timerEl = document.getElementById('conv-turn-timer');
+    if (timerEl) timerEl.textContent = this._formatTurnElapsed();
+
+    const barBtn = document.getElementById('btn-unified-speak-bar');
+    const fillEl = document.getElementById('conv-turn-fill');
+    if (barBtn && fillEl && this.hasStarted && !this.isQuestionCompleted && !this.isSessionCompleted) {
+      fillEl.style.width = `${pct}%`;
+      fillEl.style.background = stage.color;
+      fillEl.style.opacity = isReady ? '0.92' : '0.32';
+      barBtn.style.borderColor = stage.color;
+      barBtn.style.background = isReady ? '#0284c7' : 'rgba(220, 38, 38, 0.06)';
+      barBtn.style.color = isReady ? '#ffffff' : 'var(--clr-text-1, #141414)';
+      barBtn.classList.toggle('is-ready-blue', isReady);
+
+      const lblEl = barBtn.querySelector('.conv-unified-lbl');
+      const timeEl = barBtn.querySelector('.conv-unified-time');
+      if (timeEl) timeEl.textContent = this._formatTurnElapsed();
+      if (lblEl) {
+        if (isReady) {
+          const actionTxt = this.isSoloMode
+            ? (this.isTopicMode ? 'NEXT TOPIC' : 'NEXT QUESTION')
+            : 'PASS TURN';
+          lblEl.textContent = `⏹ STOP & ${actionTxt}`;
+        } else {
+          const remMm = String(Math.floor(remSec / 60)).padStart(2, '0');
+          const remSs = String(remSec % 60).padStart(2, '0');
+          const remTxt = remSec >= 60 ? `${remMm}:${remSs}` : `${remSec}s`;
+          lblEl.textContent = `🎙 RECORDING · GRADE ${stage.grade} (${remTxt} left)`;
+        }
+      }
+    }
   }
 
   _applyTurnState(speakerId) {
@@ -979,8 +1042,7 @@ class DialogueRoomApp {
       this._turnActiveVoiceMs = 0;
       this._lastVoiceTickAt = null;
       this._turnTimerInterval = setInterval(() => {
-        const timerEl = document.getElementById('conv-turn-timer');
-        if (timerEl) timerEl.textContent = this._formatTurnElapsed();
+        this._updateTurnProgressVisuals();
         const maxSec = Number(this.maxTurnSeconds || 0);
         if (maxSec > 0 && this._turnStartedAt && ((Date.now() - this._turnStartedAt) / 1000) >= maxSec) {
           this.passTurnToPeer({ autoAdvanced: true });
@@ -1049,63 +1111,79 @@ class DialogueRoomApp {
       : (this.isSoloMode ? [this.student].filter(Boolean) : [this.student, this.peer].filter(Boolean));
     const isSolo = list.length === 1;
     const isTrio = list.length >= 3;
-    const micSvg = getSvgIcon ? getSvgIcon('mic', 12) : '';
-    const turnColorClasses = isTrio
-      ? ['is-turn-red', 'is-turn-yellow', 'is-turn-green']
-      : ['is-turn-grade-b', 'is-turn-grade-d'];
     const hasActiveTurn = Boolean(this.hasStarted && !this.isSessionCompleted && this.topicLocked && this.activeTurnId);
+    const activePerson = list.find(p => p.id === this.activeTurnId) || list[0];
 
-    const cardsHtml = list.map((person, idx) => {
+    const cardsHtml = list.map((person) => {
       const isSelf = person.id === this.student?.id;
-      const isActive = hasActiveTurn && person.id === this.activeTurnId;
-      const isDimmed = hasActiveTurn && !isActive;
-      const isMyActiveTurn = isSelf && isActive;
+      const isActive = hasActiveTurn
+        ? person.id === this.activeTurnId
+        : (!this.hasStarted && person.id === (list[0]?.id));
+      const isDimmed = !isActive;
       const nickname = this._formatNickname(person, isSelf ? 'You' : 'Partner');
       const initial = (person?.name || nickname || 'S').trim().charAt(0).toUpperCase();
-      const colorCls = ` ${turnColorClasses[idx % turnColorClasses.length]}`;
-      const stateCls = isActive ? ' is-active-speaker' : (isDimmed ? ' is-dimmed' : '');
-      const cls = `conv-speaker-btn conv-speaker-card-btn${isTrio ? ' is-trio' : ''}${colorCls}${stateCls}${isMyActiveTurn ? ' is-my-active-turn' : ''}`;
+      const stateCls = isActive ? ' is-active-neutral' : (isDimmed ? ' is-monochrome' : '');
+      const cls = `conv-speaker-btn conv-speaker-card-btn conv-neutral-member-card${isTrio ? ' is-trio' : ''}${stateCls}`;
       const avatarHtml = person?.photo_url
         ? `<img src="${person.photo_url}" alt="${nickname}" class="conv-avatar-img">`
         : initial;
-      const waveHtml = isMyActiveTurn
-        ? `<span class="conv-mic-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="conv-turn-timer" id="conv-turn-timer">${this._formatTurnElapsed()}</span>`
-        : '<span class="conv-mic-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>';
+      const statusTxt = isActive
+        ? (this.hasStarted ? 'Speaking...' : 'Ready')
+        : 'Waiting';
       return `
-        <button type="button" class="${cls}" data-speaker-id="${person.id}" ${isMyActiveTurn ? '' : 'disabled'}>
+        <div class="${cls}" data-speaker-id="${person.id}">
           <div class="conv-card-avatar">${avatarHtml}</div>
           <div class="conv-card-info">
             <span class="conv-card-name">${nickname}</span>
-            <span class="conv-card-action">
-              ${micSvg}
-              ${waveHtml}
-            </span>
+            <span class="conv-card-status-txt">${statusTxt}</span>
           </div>
-        </button>
+        </div>
       `;
     }).join('');
 
-    let flowCtaHtml = '';
+    let unifiedBarHtml = '';
     if (!this.hasStarted) {
-      const playSvg = (getSvgIcon && getSvgIcon('play', 14)) || '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" stroke="none"><polygon points="6 4 20 12 6 20 6 4"></polygon></svg>';
-      flowCtaHtml = `
-        <button type="button" id="btn-start-dialogue" class="conv-speaker-btn conv-flow-cta conv-flow-start" style="width:100%;">
-          ${playSvg}
-          <span>Start</span>
+      const starterName = activePerson ? this._formatNickname(activePerson, activePerson.id === this.student?.id ? 'You' : 'Partner') : 'Start';
+      const startLbl = isSolo ? '▶ START RECORDING' : `▶ START (${starterName.toUpperCase()})`;
+      unifiedBarHtml = `
+        <button type="button" id="btn-start-dialogue" class="conv-unified-bar is-standby-red">
+          <span class="conv-turn-fill" id="conv-turn-fill" style="width:0%;"></span>
+          <span class="conv-unified-lbl">${startLbl}</span>
+          <span class="conv-unified-time">${this._formatTurnElapsed()}</span>
         </button>
       `;
     } else if (this.isQuestionCompleted && !this.isSessionCompleted) {
-      const nextSvg = getSvgIcon ? getSvgIcon('arrow-right', 14) : '→';
-      flowCtaHtml = `
-        <button type="button" id="btn-next-question" class="conv-speaker-btn conv-flow-cta conv-flow-next" style="width:100%;">
-          <span>${this.isTopicMode ? 'Next Topic' : 'Next Question'}</span>
-          ${nextSvg}
+      const nextLbl = this.isTopicMode ? 'NEXT TOPIC →' : 'NEXT QUESTION →';
+      unifiedBarHtml = `
+        <button type="button" id="btn-next-question" class="conv-unified-bar is-ready-blue">
+          <span class="conv-turn-fill" id="conv-turn-fill" style="width:100%; background:#0284c7; opacity:0.92;"></span>
+          <span class="conv-unified-lbl">${nextLbl}</span>
+          <span class="conv-unified-time">READY</span>
         </button>
       `;
+    } else if (!this.isSessionCompleted) {
+      const isMyTurn = isSolo || this.activeTurnId === this.student?.id;
+      if (isMyTurn) {
+        unifiedBarHtml = `
+          <button type="button" id="btn-unified-speak-bar" class="conv-unified-bar is-recording-stage">
+            <span class="conv-turn-fill" id="conv-turn-fill" style="width:0%; background:#ef4444; opacity:0.32;"></span>
+            <span class="conv-unified-lbl">🎙 RECORDING · GRADE E</span>
+            <span class="conv-unified-time">${this._formatTurnElapsed()}</span>
+          </button>
+        `;
+      } else {
+        const activeName = activePerson ? this._formatNickname(activePerson, 'Partner') : 'Partner';
+        unifiedBarHtml = `
+          <button type="button" id="btn-unified-speak-bar" class="conv-unified-bar is-peer-waiting" disabled>
+            <span class="conv-unified-lbl">WAITING FOR ${activeName.toUpperCase()}...</span>
+            <span class="conv-unified-time">LIVE</span>
+          </button>
+        `;
+      }
     }
 
     wrap.className = `conv-speaker-buttons${isSolo ? ' is-solo' : (isTrio ? ' is-trio' : '')}`;
-    wrap.innerHTML = cardsHtml + (flowCtaHtml ? `<div class="conv-flow-cta-row">${flowCtaHtml}</div>` : '');
+    wrap.innerHTML = cardsHtml + (unifiedBarHtml ? `<div class="conv-flow-cta-row">${unifiedBarHtml}</div>` : '');
 
     if (panelRight) {
       panelRight.style.display = this.isSessionCompleted ? 'flex' : 'none';
@@ -1115,8 +1193,9 @@ class DialogueRoomApp {
     if (startBtn) startBtn.onclick = () => this.startDialogueSession(true);
     const nextBtn = document.getElementById('btn-next-question');
     if (nextBtn) nextBtn.onclick = () => this.advanceToNextQuestion(true);
-    const myBtn = wrap.querySelector('.is-my-active-turn');
-    if (myBtn) myBtn.onclick = () => this.passTurnToPeer();
+    const speakBarBtn = document.getElementById('btn-unified-speak-bar');
+    if (speakBarBtn && !speakBarBtn.disabled) speakBarBtn.onclick = () => this.passTurnToPeer();
+    this._updateTurnProgressVisuals();
   }
 
   _initWaitingPool() {
@@ -1346,10 +1425,11 @@ class DialogueRoomApp {
     if (!nextPerson?.id) return false;
 
     const elapsedSec = this._turnStartedAt ? (Date.now() - this._turnStartedAt) / 1000 : 0;
-    const minSec = Number(this.minTurnSeconds ?? 8);
+    const minSec = Number(this.minTurnSeconds ?? 15);
     if (!autoAdvanced && minSec > 0 && elapsedSec < minSec) {
       const rem = Math.max(1, Math.ceil(minSec - elapsedSec));
-      this._showTurnSignal(`Speak at least ${minSec}s before passing turn (${rem}s left).`);
+      const remTxt = rem >= 60 ? `${Math.floor(rem / 60)}m ${rem % 60}s` : `${rem}s`;
+      this._showTurnSignal(`Recording not complete yet — speak at least ${minSec >= 60 ? `${Math.round(minSec / 60)}m` : `${minSec}s`} (${remTxt} left).`);
       return false;
     }
     const minVoiceMs = Number(this.minTurnActiveVoiceMs ?? 1500);
@@ -1385,6 +1465,11 @@ class DialogueRoomApp {
 
     if (allDoneForQuestion) {
       this._finalizeQuestionAudio(qIdx);
+      if (isSolo && qIdx < totalQs - 1) {
+        this.hasStarted = false;
+        this.advanceToNextQuestion(true);
+        return true;
+      }
       if (qIdx < totalQs - 1) {
         this.isQuestionCompleted = true;
         this._applyTurnState(null);

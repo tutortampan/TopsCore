@@ -1170,7 +1170,7 @@ async function renderUnifiedRegistrationView(container, rootArea) {
         <span style="color:#38bdf8;font-weight:var(--fw-strong);">Unified Registration</span>
       </div>
     `;
-    const neutralGhostBtn = 'height:30px !important;min-height:30px !important;max-height:30px !important;line-height:30px !important;padding:0 10px !important;font-size:12px !important;font-weight:var(--fw-strong);display:inline-flex;align-items:center;gap:5px;border-radius:4px;background:transparent;border:1px solid rgba(255,255,255,0.2);color:#cbd5e1;cursor:pointer;';
+    const neutralGhostBtn = 'height:30px !important;min-height:30px !important;max-height:30px !important;line-height:30px !important;padding:0 10px !important;font-size:12px !important;font-weight:var(--fw-strong);display:inline-flex;align-items:center;gap:5px;border-radius:6px;background:var(--dark-chrome, #262626);border:none;color:#e5e7eb;cursor:pointer;';
     const rightHtml = `
       <div style="display:flex;align-items:center;gap:8px;">
         <button type="button" class="btn btn-sm" id="btn-export-students-csv" style="${neutralGhostBtn}">

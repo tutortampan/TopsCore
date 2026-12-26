@@ -517,34 +517,59 @@ export class DataGrid {
     html += '</tr>';
 
     const hasSubSubHdr = hasSuperHdr && visibleCols.some(c => !spannedKeys.has(c.key) && c.subSubLabel);
-    // Tier 3: Sub-Sub Header Row (MIN / MAX & sub-column labels) when columns define subSubLabel
-    let subSubHtml = '';
+    const hasLongSubHdr = visibleCols.some(c => !spannedKeys.has(c.key) && String(c.label || '').length > 14);
+
+    // Build sticky MIN / MAX footer row (Rule SSOT: MIN/MAX & TOTAL live in sticky tfoot, never inside thead!)
+    let minMaxFooterHtml = '';
     if (hasSubSubHdr) {
-      subSubHtml = '<tr class="datagrid-sub-sub-header-row">';
+      const nameIdx = visibleCols.findIndex(c => c.key === 'displayName' || c.key === 'sortName' || c.key === 'name');
+      const identitySpanCount = nameIdx >= 0 ? (nameIdx + 1 + (this.bulkActions ? 1 : 0)) : 0;
+
+      minMaxFooterHtml = '<tr class="datagrid-summary-row datagrid-minmax-row">';
+      if (identitySpanCount > 0) {
+        const lastIdCol = visibleCols[nameIdx];
+        const isDiv = this.dividerColKeys && this.dividerColKeys.has(lastIdCol?.key);
+        minMaxFooterHtml += `
+          <td colspan="${identitySpanCount}" class="text-center datagrid-minmax-cell datagrid-minmax-label${isDiv ? ' super-hdr-divider' : ''}" style="height:40px !important; line-height:40px !important; padding:0 10px !important; font-size:12px !important; font-weight:var(--fw-title, 800) !important; color:#facc15 !important; text-transform:uppercase; letter-spacing:0.04em; background:var(--hdr-dark, #141414) !important; border-top:1px solid rgba(255,255,255,0.22) !important; border-right:2px solid rgba(255,255,255,0.35) !important; white-space:nowrap;">
+            MIN / MAX
+          </td>
+        `;
+      } else if (this.bulkActions) {
+        minMaxFooterHtml += '<td style="background:var(--hdr-dark,#141414) !important;"></td>';
+      }
+
       visibleCols.forEach((col, visibleIdx) => {
-        if (spannedKeys.has(col.key)) return;
+        if (identitySpanCount > 0 && visibleIdx <= nameIdx) return;
         const isDivider = this.dividerColKeys && this.dividerColKeys.has(col.key);
         const dividerClass = isDivider ? ' super-hdr-divider' : '';
         const customClass = (col.className ? ` ${col.className}` : '') + dividerClass;
         const isStickyRight = this.stickyActionCol && visibleIdx === visibleCols.length - 1;
         const stickyStyle = isStickyRight
-          ? 'position:sticky; top:60px !important; right:0; z-index:20;'
-          : 'position:sticky; top:60px !important; z-index:18;';
-        const isNameCol = col.key === 'displayName' || col.key === 'sortName' || col.key === 'name';
-        const lbl = isNameCol ? 'MIN / MAX' : (col.subSubLabel || '');
+          ? 'position:sticky; right:0; z-index:20;'
+          : '';
+        const lbl = col.subSubLabel || '';
         const isSplit = typeof lbl === 'string' && lbl.includes('datagrid-sub-sub-split');
         const padStyle = isSplit ? 'padding:0 !important;' : 'padding:0 4px !important;';
-        const colorStyle = isNameCol ? 'color:var(--primary-tactical, #38bdf8) !important; text-transform:uppercase; letter-spacing:0.02em;' : 'color:var(--admin-text-muted, #94a3b8) !important;';
-        subSubHtml += `
-          <th class="text-center datagrid-sub-sub-header${customClass}" style="${stickyStyle} height:30px !important; line-height:30px !important; ${padStyle} font-size: 12px !important; font-weight:var(--fw-strong, 700) !important; ${colorStyle} background:var(--admin-header-bg, #0b1120) !important; border-bottom:2px solid rgba(255,255,255,0.28) !important; white-space:nowrap;">
+        const borderR = isDivider
+          ? 'border-right:2px solid rgba(255,255,255,0.35) !important;'
+          : 'border-right:1px solid rgba(255,255,255,0.16) !important;';
+        minMaxFooterHtml += `
+          <td class="text-center datagrid-minmax-cell${customClass}" style="${stickyStyle} height:40px !important; line-height:40px !important; ${padStyle} font-size:12px !important; font-weight:var(--fw-strong, 700) !important; color:#ffffff !important; background:var(--hdr-dark, #141414) !important; border-top:1px solid rgba(255,255,255,0.22) !important; ${borderR} white-space:nowrap; vertical-align:middle !important;">
             ${lbl}
-          </th>
+          </td>
         `;
       });
-      subSubHtml += '</tr>';
+      minMaxFooterHtml += '</tr>';
+    }
+    this._minMaxFooterHtml = minMaxFooterHtml;
+
+    if (hasLongSubHdr) {
+      this.thead.classList.add('has-wrapped-subhdr');
+    } else {
+      this.thead.classList.remove('has-wrapped-subhdr');
     }
 
-    this.thead.innerHTML = superHtml + html + subSubHtml;
+    this.thead.innerHTML = superHtml + html;
 
     // Attach Sorting
     this.thead.querySelectorAll('.datagrid-sortable').forEach(th => {
@@ -1097,13 +1122,18 @@ export class DataGrid {
       this.selectAllCb.checked = pageData.length > 0 && pageData.every(r => this.selectedIds.has(String(r.id)));
     }
 
-    if (this.summaryRow && this.tfoot) {
+    if ((this.summaryRow || this._minMaxFooterHtml) && this.tfoot) {
       this.tfoot.style.display = '';
-      if (typeof this.summaryRow === 'function') {
-        this.tfoot.innerHTML = this.summaryRow(visibleCols, this.filteredData, pageData);
-      } else if (typeof this.summaryRow === 'string') {
-        this.tfoot.innerHTML = this.summaryRow;
+      let footHtml = '';
+      if (this._minMaxFooterHtml) {
+        footHtml += this._minMaxFooterHtml;
       }
+      if (typeof this.summaryRow === 'function') {
+        footHtml += this.summaryRow(visibleCols, this.filteredData, pageData);
+      } else if (typeof this.summaryRow === 'string') {
+        footHtml += this.summaryRow;
+      }
+      this.tfoot.innerHTML = footHtml;
       if (this.dividerColKeys && this.dividerColKeys.size > 0) {
         const footRows = this.tfoot.querySelectorAll('tr');
         footRows.forEach(tr => {

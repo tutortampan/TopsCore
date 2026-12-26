@@ -2780,9 +2780,9 @@ body.dashboard-page .att-dot {
   border-radius: 50% !important;
   flex-shrink: 0 !important;
 }
-body.dashboard-page .att-dot.present { background: var(--grade-a, #00c000ff) !important; }
+body.dashboard-page .att-dot.present { background: var(--grade-a, #22c55eff) !important; }
 body.dashboard-page .att-dot.excused { background: var(--primary-tactical, #38bdf8) !important; }
-body.dashboard-page .att-dot.sick { background: var(--grade-d, #FF8C00) !important; }
+body.dashboard-page .att-dot.sick { background: var(--grade-d, #f47c2d) !important; }
 body.dashboard-page .att-dot.absent { background: var(--grade-e, #ff0000) !important; }
 body.dashboard-page .att-dot.upcoming { background: #475569 !important; }
 
@@ -2917,8 +2917,8 @@ body.dashboard-page .btn-enter-exam-arena {
 }
 
 @keyframes arena-pulse {
-  0%, 100% { box-shadow: 0 4px 16px rgba(255, 45, 135, 0.35); }
-  50% { box-shadow: 0 4px 24px rgba(255, 45, 135, 0.65); transform: translateY(-1px); }
+  0%, 100% { box-shadow: 0 4px 16px rgba(239, 68, 68, 0.35); }
+  50% { box-shadow: 0 4px 24px rgba(239, 68, 68, 0.65); transform: translateY(-1px); }
 }
 
 body.dashboard-page .student-fine-kpi-row {
@@ -3729,24 +3729,24 @@ body.dashboard-page .class-deck-box.active .class-deck-progress {
 }
 
 .pip-box[data-pip="2"].active {
-  background: var(--grade-d, #FF8C00) !important;
-  border-color: var(--grade-d, #FF8C00) !important;
+  background: var(--grade-d, #f47c2d) !important;
+  border-color: var(--grade-d, #f47c2d) !important;
   color: #0f172a !important;
   font-weight: var(--fw-title) !important;
   box-shadow: none !important;
 }
 
 .pip-box[data-pip="3"].active {
-  background: var(--grade-c, #FFFF00) !important;
-  border-color: var(--grade-c, #FFFF00) !important;
+  background: var(--grade-c, #facc15) !important;
+  border-color: var(--grade-c, #facc15) !important;
   color: #0f172a !important;
   font-weight: var(--fw-title) !important;
   box-shadow: none !important;
 }
 
 .pip-box[data-pip="4"].active {
-  background: var(--grade-a, #00c000) !important;
-  border-color: var(--grade-a, #00c000) !important;
+  background: var(--grade-a, #22c55e) !important;
+  border-color: var(--grade-a, #22c55e) !important;
   color: #0f172a !important;
   font-weight: var(--fw-title) !important;
   box-shadow: none !important;
@@ -3914,7 +3914,7 @@ body.dashboard-page .class-deck-box.active .class-deck-progress {
   border-radius: 8px !important;
   background: var(--clr-surface-2, #1E293B) !important;
   border: 1px solid rgba(var(--grade-a-rgb), 0.4) !important;
-  color: var(--grade-a, #00c000) !important;
+  color: var(--grade-a, #22c55e) !important;
   font-family: var(--fm-font-display, 'Inter', sans-serif) !important;
   font-size: 14px !important;
   font-weight: var(--fw-strong) !important;
@@ -4466,8 +4466,8 @@ body.dashboard-page .completed-summary-val {
 }
 
 #opt-gender-male:hover {
-  border-color: rgba(149, 255, 0, 0.4) !important;
-  background: rgba(149, 255, 0, 0.08) !important;
+  border-color: rgba(108, 230, 21, 0.4) !important;
+  background: rgba(108, 230, 21, 0.08) !important;
 }
 
 #opt-gender-female:hover {
@@ -5141,8 +5141,8 @@ select option.select-divider {
 /* Green Checkmark (Verified) — Rule 2.10 Grade A (--grade-a) */
 .verification-status-badge.status-success {
   background: rgba(var(--grade-a-rgb), 0.14);
-  color: var(--grade-a, #00c000);
-  border: 1.5px solid var(--grade-a, #00c000);
+  color: var(--grade-a, #22c55e);
+  border: 1.5px solid var(--grade-a, #22c55e);
 }
 
 .verification-card.card-success {
@@ -5688,11 +5688,11 @@ body.dashboard-page .completed-col-name {
   font-weight: var(--fw-body) !important;
   color: #f8fafc !important;
   white-space: normal !important;
-  display: -webkit-box !important;
-  -webkit-line-clamp: 2 !important;
-  -webkit-box-orient: vertical !important;
+  display: block !important;
+  -webkit-line-clamp: unset !important;
   line-height: 1.25 !important;
-  overflow: hidden !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
   word-break: break-word !important;
   padding-right: 6px !important;
 }
@@ -6109,7 +6109,7 @@ body.dashboard-page #banner-avatar-initial {
   font-family: 'Inter', sans-serif !important;
   font-size: 30px !important;
   font-weight: var(--fw-title) !important;
-  color: var(--tier-color, #FFFF00) !important;
+  color: var(--tier-color, #facc15) !important;
   line-height: 1 !important;
   user-select: none !important;
 }
@@ -6187,7 +6187,7 @@ body.dashboard-page .classmate-avatar-crown svg:not(.tc-crown-art) {
 }
 
 body.dashboard-page .leaderboard-avatar-crown {
-  color: #fbbf24 !important;
+  color: #facc15 !important;
   display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;
@@ -6371,7 +6371,7 @@ body.dashboard-page #stat-overall-grade-value {
   font-family: 'Inter', sans-serif !important;
   font-size: 20px !important;
   font-weight: var(--fw-title) !important;
-  color: var(--tier-color, #FFFF00) !important;
+  color: var(--tier-color, #facc15) !important;
   text-shadow: none !important; /* PURE MATTE - NO GLOW */
   line-height: 1 !important;
   filter: none !important;
@@ -6385,7 +6385,7 @@ body.dashboard-page #dashboard-achievement-text {
   font-weight: var(--fw-title) !important;
   letter-spacing: -0.01em !important;
   text-transform: uppercase !important;
-  color: var(--tier-color, #FFFF00) !important;
+  color: var(--tier-color, #facc15) !important;
   text-shadow: none !important; /* PURE MATTE - NO GLOW */
   line-height: 1 !important;
   filter: none !important;
@@ -6399,7 +6399,7 @@ body.dashboard-page #bottom-stat-avg-score {
   font-size: 20px !important;
   font-weight: var(--fw-title) !important;
   font-variant-numeric: tabular-nums !important;
-  color: var(--tier-color, #FFFF00) !important;
+  color: var(--tier-color, #facc15) !important;
   text-shadow: none !important; /* PURE MATTE - NO GLOW */
   line-height: 1 !important;
   filter: none !important;
@@ -6446,7 +6446,7 @@ body.dashboard-page .next-test-card.is-story {
   border-color: rgba(var(--grade-b-rgb, 45, 212, 191), 0.35) !important;
 }
 body.dashboard-page .next-test-card.is-basic {
-  border-color: rgba(255, 140, 0, 0.35) !important;
+  border-color: rgba(244, 124, 45, 0.35) !important;
 }
 body.dashboard-page .next-test-card.is-manual {
   border-color: rgba(148, 163, 184, 0.35) !important;
@@ -6776,8 +6776,8 @@ body.dashboard-page .next-test-col-right .is-exam-play {
   height: 50px !important;
   min-width: 50px !important;
   min-height: 50px !important;
-  background: var(--grade-a, #00c000) !important;
-  border: 1.5px solid var(--grade-a, #00c000) !important;
+  background: var(--grade-a, #22c55e) !important;
+  border: 1.5px solid var(--grade-a, #22c55e) !important;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35) !important;
   color: #0f172a !important;
   cursor: pointer !important;
@@ -6789,8 +6789,8 @@ body.dashboard-page .next-test-col-right .is-exam-remedial {
   height: 50px !important;
   min-width: 50px !important;
   min-height: 50px !important;
-  background: var(--grade-c, #ffff00) !important;
-  border: 1.5px solid var(--grade-c, #ffff00) !important;
+  background: var(--grade-c, #facc15) !important;
+  border: 1.5px solid var(--grade-c, #facc15) !important;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35) !important;
   color: #0f172a !important;
   cursor: pointer !important;
@@ -7053,7 +7053,7 @@ html body.dashboard-page {
   --grade-ink-b: var(--grade-b, #6ce615);
   --grade-ink-c: var(--grade-c, #facc15);
   --grade-ink-d: var(--grade-d, #f47c2d);
-  --grade-ink-e: var(--grade-e, #f87171);
+  --grade-ink-e: var(--grade-e, #ef4444);
   --grade-ink-neutral: #94a3b8;
   --grade-chip-neutral-bg: rgba(148, 163, 184, 0.2);
   --grade-chip-neutral-txt: #cbd5e1;
@@ -7267,8 +7267,8 @@ html[data-institution="CEC"][data-theme="light"] body.dashboard-page .dashboard-
 html[data-institution="CEC"][data-theme="light"] body.dashboard-page .dashboard-content,
 html[data-institution="CEC"][data-theme="light"] body.dashboard-page .dashboard-main,
 html[data-institution="CEC"][data-theme="light"] body.dashboard-page .dashboard-grid {
-  background: #ebecee !important;
-  background-color: #ebecee !important;
+  background: var(--tier-canvas) !important;
+  background-color: var(--tier-canvas) !important;
   color: #141414 !important;
 }
 html[data-institution="CEC"][data-theme="light"] body.dashboard-page .card,
@@ -7504,7 +7504,7 @@ html[data-theme="light"] body.dashboard-page .next-test-play-capsule .next-test-
 
 /* Light-Mode Class Lobby Modal (#classes-selector-modal) Contrast & Hierarchy Fix */
 html[data-theme="light"] body.dashboard-page .classes-selector-modal-header {
-  background: #131c31 !important;
+  background: var(--hdr-dark) !important;
   border-bottom: 1px solid #e6e9f0 !important;
   border-left: 4px solid var(--top-accent) !important;
 }
@@ -7575,7 +7575,7 @@ html[data-theme="light"] body.dashboard-page .classes-selector-modal-footer .btn
 }
 
 html[data-theme="light"] body.dashboard-page .classes-selector-modal-footer .classes-selector-btn-confirm {
-  background: #131c31 !important;
+  background: var(--hdr-dark) !important;
   border-color: #131c31 !important;
   color: #eeeeee !important;
 }
@@ -8043,15 +8043,15 @@ html[data-theme="light"] body.dashboard-page[data-tier="F"] .classes-bar-pct {
 body.dashboard-page[data-tier="S"] #stat-overall-grade-value,
 body.dashboard-page[data-tier="S"] #dashboard-achievement-text,
 body.dashboard-page[data-tier="★"] #stat-overall-grade-value,
-body.dashboard-page[data-tier="★"] #dashboard-achievement-text { color: var(--grade-ink-star, #00c000) !important; }
+body.dashboard-page[data-tier="★"] #dashboard-achievement-text { color: var(--grade-ink-star, #22c55e) !important; }
 body.dashboard-page[data-tier="A"] #stat-overall-grade-value,
-body.dashboard-page[data-tier="A"] #dashboard-achievement-text { color: var(--grade-ink-a, #00c000) !important; }
+body.dashboard-page[data-tier="A"] #dashboard-achievement-text { color: var(--grade-ink-a, #22c55e) !important; }
 body.dashboard-page[data-tier="B"] #stat-overall-grade-value,
 body.dashboard-page[data-tier="B"] #dashboard-achievement-text { color: var(--grade-ink-b, #70e000) !important; }
 body.dashboard-page[data-tier="C"] #stat-overall-grade-value,
-body.dashboard-page[data-tier="C"] #dashboard-achievement-text { color: var(--grade-ink-c, #ffff00) !important; }
+body.dashboard-page[data-tier="C"] #dashboard-achievement-text { color: var(--grade-ink-c, #facc15) !important; }
 body.dashboard-page[data-tier="D"] #stat-overall-grade-value,
-body.dashboard-page[data-tier="D"] #dashboard-achievement-text { color: var(--grade-ink-d, #ff8000) !important; }
+body.dashboard-page[data-tier="D"] #dashboard-achievement-text { color: var(--grade-ink-d, #f47c2d) !important; }
 body.dashboard-page[data-tier="E"] #stat-overall-grade-value,
 body.dashboard-page[data-tier="E"] #dashboard-achievement-text { color: var(--grade-ink-e, #ff0000) !important; }
 body.dashboard-page[data-tier="NEW"] #stat-overall-grade-value,
@@ -8139,8 +8139,8 @@ html[data-institution="CEC"][data-theme="light"] body.dashboard-page .dashboard-
 html[data-institution="CEC"][data-theme="light"] body.dashboard-page #dock-pane-attendance,
 html[data-institution="CEC"][data-theme="light"] body.dashboard-page #dock-pane-fines,
 html[data-institution="CEC"][data-theme="light"] body.dashboard-page #dock-pane-final-exam {
-  background: #ebecee !important;
-  background-color: #ebecee !important;
+  background: var(--tier-canvas) !important;
+  background-color: var(--tier-canvas) !important;
 }
 html[data-institution="CEC"][data-theme="light"] body.dashboard-page .next-test-col-right .next-test-go-btn,
 html[data-institution="CEC"][data-theme="light"] body.dashboard-page .next-test-col-right .next-asm-go-btn,
@@ -8421,7 +8421,7 @@ html[data-theme="light"] body.dashboard-page #up-next-section .next-test-card,
 html[data-theme="light"] body.dashboard-page #up-next-section .next-test-card.is-split-capsule,
 html[data-theme="light"] body.dashboard-page #up-next-section .next-test-card.is-banner-card,
 html[data-institution="TOP"][data-theme="light"] body.dashboard-page #up-next-section .next-test-card {
-  background: #131c31 !important;
+  background: var(--hdr-dark) !important;
   color: #eeeeee !important;
 }
 html[data-institution="CEC"][data-theme="light"] body.dashboard-page #up-next-section .next-test-card,
@@ -8452,9 +8452,9 @@ html[data-theme="light"] body.dashboard-page #up-next-section .next-test-card .n
 body.dashboard-page #up-next-section .next-test-name-capsule,
 body.dashboard-page #up-next-section .next-test-rem-box,
 body.dashboard-page #up-next-section .next-test-play-capsule {
-  height: 50px !important;
-  min-height: 50px !important;
-  max-height: 50px !important;
+  height: 60px !important;
+  min-height: 60px !important;
+  max-height: 60px !important;
   margin: 0 !important;
   box-sizing: border-box !important;
 }
@@ -9258,7 +9258,7 @@ html[data-theme="light"] body.dashboard-page nav.dock-main-bar.dock-main-bar--bo
   flex-shrink: 0 !important;
 }
 html[data-institution="TOP"] body.dashboard-page nav.dock-main-bar.dock-main-bar--bottom {
-  background: #131c31 !important;
+  background: var(--hdr-dark) !important;
 }
 body.dashboard-page nav.dock-main-bar.dock-main-bar--bottom .dock-tab-btn {
   display: flex !important;
@@ -9670,17 +9670,17 @@ html body.dashboard-page #unified-class-action-bar .next-test-go-btn polygon {
   color: var(--unified-grade-bg, #141414) !important;
 }
 
-/* Inverted High-Contrast Bottom 40px 3-Tab Dock:
-   ACTIVE = Institution Dark (CEC #141414 / TOP #131C31) + White Text + Top Brand Accent Line
-   INACTIVE = White (#FFFFFF) + Dark Text (#141414) so it sits cleanly behind! */
+/* High-Contrast Bottom 40px 3-Tab Dock:
+   ACTIVE = White (#FFFFFF) + Dark Text (matches the white table/card surface!)
+   INACTIVE = Institution Dark (var(--hdr-dark): CEC #141414 / TOP #0E1626) + White Text */
 html[data-theme="light"][data-institution="CEC"] body.dashboard-page nav.dock-main-bar.dock-main-bar--bottom,
 html[data-institution="CEC"] body.dashboard-page nav.dock-main-bar.dock-main-bar--bottom,
 html[data-theme="light"][data-institution="TOP"] body.dashboard-page nav.dock-main-bar.dock-main-bar--bottom,
 html[data-institution="TOP"] body.dashboard-page nav.dock-main-bar.dock-main-bar--bottom {
-  background: #ffffff !important;
-  background-color: #ffffff !important;
-  border: 1px solid rgba(20, 20, 20, 0.12) !important;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1) !important;
+  background: transparent !important;
+  background-color: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
 }
 html body.dashboard-page nav.dock-main-bar.dock-main-bar--bottom button.dock-tab-btn,
 html[data-theme="light"] body.dashboard-page nav.dock-main-bar.dock-main-bar--bottom button.dock-tab-btn,
@@ -9691,14 +9691,14 @@ html[data-theme="light"][data-institution="TOP"] body.dashboard-page nav.dock-ma
   justify-content: center !important;
   gap: 6px !important;
   line-height: 1 !important;
-  background: #ffffff !important;
-  background-image: var(--satin-sheen-btn-light) !important;
-  color: #141414 !important;
+  background: var(--hdr-dark, #141414) !important;
+  background-image: var(--satin-sheen-hdr) !important;
+  color: #e5e7eb !important;
   border: none !important;
-  border-right: 1px solid rgba(20, 20, 20, 0.12) !important;
+  border-right: 1px solid rgba(255, 255, 255, 0.14) !important;
   border-top: none !important;
   border-bottom: none !important;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), inset 0 -1px 2px rgba(0, 0, 0, 0.06) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), inset 0 -2px 3px rgba(0, 0, 0, 0.4) !important;
   cursor: pointer !important;
 }
 html body.dashboard-page nav.dock-main-bar.dock-main-bar--bottom button.dock-tab-btn:last-child {
@@ -9708,35 +9708,29 @@ html body.dashboard-page nav.dock-main-bar.dock-main-bar--bottom button.dock-tab
 html body.dashboard-page nav.dock-main-bar.dock-main-bar--bottom button.dock-tab-btn .dock-tab-icon,
 html[data-theme="light"][data-institution="CEC"] body.dashboard-page nav.dock-main-bar.dock-main-bar--bottom button.dock-tab-btn .tab-label-text,
 html[data-theme="light"][data-institution="TOP"] body.dashboard-page nav.dock-main-bar.dock-main-bar--bottom button.dock-tab-btn .tab-label-text {
-  color: #141414 !important;
-  stroke: #141414 !important;
+  color: #e5e7eb !important;
+  stroke: #e5e7eb !important;
   opacity: 1 !important;
   line-height: 1 !important;
   display: inline-flex !important;
   align-items: center !important;
 }
 html[data-institution="CEC"] body.dashboard-page nav.dock-main-bar.dock-main-bar--bottom button.dock-tab-btn.active,
-html[data-theme="light"][data-institution="CEC"] body.dashboard-page nav.dock-main-bar.dock-main-bar--bottom button.dock-tab-btn.active {
-  background: #141414 !important;
-  background-image: var(--satin-sheen-hdr) !important;
-  border-top: none !important;
-  color: #ffffff !important;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), inset 0 -2px 3px rgba(0, 0, 0, 0.45) !important;
-}
+html[data-theme="light"][data-institution="CEC"] body.dashboard-page nav.dock-main-bar.dock-main-bar--bottom button.dock-tab-btn.active,
 html[data-institution="TOP"] body.dashboard-page nav.dock-main-bar.dock-main-bar--bottom button.dock-tab-btn.active,
 html[data-theme="light"][data-institution="TOP"] body.dashboard-page nav.dock-main-bar.dock-main-bar--bottom button.dock-tab-btn.active {
-  background: #131c31 !important;
-  background-image: var(--satin-sheen-hdr) !important;
+  background: #ffffff !important;
+  background-image: var(--satin-sheen-btn-light) !important;
   border-top: none !important;
-  color: #ffffff !important;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), inset 0 -2px 3px rgba(0, 0, 0, 0.45) !important;
+  color: var(--hdr-dark, #141414) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), inset 0 -1px 2px rgba(0, 0, 0, 0.06) !important;
 }
 html body.dashboard-page nav.dock-main-bar.dock-main-bar--bottom button.dock-tab-btn.active .tab-label-text,
 html body.dashboard-page nav.dock-main-bar.dock-main-bar--bottom button.dock-tab-btn.active .dock-tab-icon,
 html[data-theme="light"][data-institution="CEC"] body.dashboard-page nav.dock-main-bar.dock-main-bar--bottom button.dock-tab-btn.active .tab-label-text,
 html[data-theme="light"][data-institution="TOP"] body.dashboard-page nav.dock-main-bar.dock-main-bar--bottom button.dock-tab-btn.active .tab-label-text {
-  color: #ffffff !important;
-  stroke: #ffffff !important;
+  color: var(--hdr-dark, #141414) !important;
+  stroke: var(--hdr-dark, #141414) !important;
   opacity: 1 !important;
   font-weight: var(--fw-title, 800) !important;
 }
@@ -10212,14 +10206,26 @@ html[data-institution="TOP"][data-theme="light"] body.dashboard-page #unified-cl
   flex-direction: row !important;
   align-items: stretch !important;
   gap: 0 !important;
+  height: 60px !important;
+  min-height: 60px !important;
+  max-height: 60px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border: none !important;
+  border-radius: 10px !important;
+  overflow: hidden !important;
+  box-shadow: none !important;
   background: var(--unified-grade-bg, #141414) !important;
   background-color: var(--unified-grade-bg, #141414) !important;
+  box-sizing: border-box !important;
 }
 html body.dashboard-page #unified-class-action-bar .btn-cta-back-door {
   flex: 0 0 60px !important;
   width: 60px !important;
   min-width: 60px !important;
   height: 60px !important;
+  min-height: 60px !important;
+  max-height: 60px !important;
   margin: 0 !important;
   padding: 0 !important;
   border: none !important;
@@ -10236,10 +10242,31 @@ html body.dashboard-page #unified-class-action-bar .btn-cta-back-door {
 html body.dashboard-page #unified-class-action-bar .btn-cta-back-door:active {
   background: rgba(0, 0, 0, 0.28) !important;
 }
-html body.dashboard-page #unified-class-action-bar #up-next-container {
+html body.dashboard-page #unified-class-action-bar #up-next-container,
+html body.dashboard-page #unified-class-action-bar #up-next-container .next-test-card {
   flex: 1 1 0 !important;
   min-width: 0 !important;
   width: auto !important;
+  height: 60px !important;
+  min-height: 60px !important;
+  max-height: 60px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  display: flex !important;
+  align-items: stretch !important;
+  box-sizing: border-box !important;
+}
+html body.dashboard-page #unified-class-action-bar #up-next-section .next-test-primary-name,
+html body.dashboard-page #unified-class-action-bar #up-next-section .next-test-topic-sub {
+  color: #ffffff !important;
+  opacity: 1 !important;
+}
+html body.dashboard-page #unified-class-action-bar .next-test-play-capsule .next-test-go-btn svg {
+  display: block !important;
+  transform: translateX(1px) !important;
 }
 html body.dashboard-page #unified-class-action-bar .next-test-play-capsule {
   flex: 0 0 60px !important;
@@ -10275,8 +10302,9 @@ html body.dashboard-page #unified-class-action-bar .next-test-play-capsule .is-e
   margin: 0 !important;
   line-height: 1 !important;
 }
-/* Grade C Durian White Text & Icons (per user mandate) */
-html body.dashboard-page #unified-class-action-bar.is-grade-c-ink .next-test-card *,
+/* Grade C Durian White Text & Icons (per user mandate; keep right white circle icon dark/brand-colored) */
+html body.dashboard-page #unified-class-action-bar.is-grade-c-ink .next-test-card .next-test-name-capsule,
+html body.dashboard-page #unified-class-action-bar.is-grade-c-ink .next-test-card .next-test-name-capsule *,
 html body.dashboard-page #unified-class-action-bar.is-grade-c-ink .btn-cta-back-door {
   color: #ffffff !important;
   stroke: #ffffff !important;
@@ -10308,6 +10336,18 @@ html body.dashboard-page #unified-class-action-bar .next-test-play-capsule .next
   stroke: var(--unified-grade-bg, #141414) !important;
   color: var(--unified-grade-bg, #141414) !important;
 }
+html body.dashboard-page #unified-class-action-bar .next-test-play-capsule .next-test-status-icon,
+html body.dashboard-page #unified-class-action-bar .next-test-play-capsule .next-test-status-icon svg,
+html body.dashboard-page #unified-class-action-bar .next-test-play-capsule .next-test-status-icon path,
+html body.dashboard-page #unified-class-action-bar .next-test-play-capsule .next-test-status-icon rect,
+html body.dashboard-page #unified-class-action-bar .next-test-play-capsule .is-exam-lock,
+html body.dashboard-page #unified-class-action-bar .next-test-play-capsule .is-exam-lock svg,
+html body.dashboard-page #unified-class-action-bar .next-test-play-capsule .is-exam-lock path,
+html body.dashboard-page #unified-class-action-bar .next-test-play-capsule .is-exam-lock rect {
+  color: var(--unified-grade-bg, #b58900) !important;
+  stroke: var(--unified-grade-bg, #b58900) !important;
+  fill: none !important;
+}
 
 /* Ultra-high-specificity CTA overrides (beats lines 8442-8476 light/institution locks) */
 html[data-theme="light"] body.dashboard-page #unified-class-action-bar #up-next-section .next-test-card .next-test-play-capsule,
@@ -10319,6 +10359,8 @@ html body.dashboard-page #unified-class-action-bar #up-next-section .next-test-c
   min-width: 60px !important;
   max-width: 60px !important;
   height: 60px !important;
+  min-height: 60px !important;
+  max-height: 60px !important;
   padding: 0 !important;
   margin: 0 !important;
   border: none !important;

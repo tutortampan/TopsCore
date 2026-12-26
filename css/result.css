@@ -839,7 +839,7 @@
       top: -8px;
       left: 50%;
       transform: translateX(-50%) !important;
-      color: #fbbf24 !important;
+      color: #facc15 !important;
       filter: none !important;
       z-index: 5 !important;
     }
@@ -2030,7 +2030,7 @@ body.result-page.tier-glow-active .btn-next-milestone {
   flex-shrink: 0 !important;
 }
 .btn-breakdown-ghost:hover {
-  background: var(--tier-canvas, #d5d5d5) !important;
+  background: var(--tier-canvas, #333333) !important;
   color: #141414 !important;
 }
 
@@ -2127,8 +2127,8 @@ body.result-page .result-waiting-banner {
 }
 
 body.result-page .result-complete-banner {
-  background: rgba(var(--grade-a-rgb, 0, 192, 0), 0.12) !important;
-  border: 1.5px solid rgba(var(--grade-a-rgb, 0, 192, 0), 0.45) !important;
+  background: rgba(var(--grade-a-rgb, 34, 197, 94), 0.12) !important;
+  border: 1.5px solid rgba(var(--grade-a-rgb, 34, 197, 94), 0.45) !important;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35) !important;
 }
 

@@ -2469,7 +2469,7 @@ import { formatTestDisplay, isExam, validateDescriptionSentence, getVocabDefault
       const paint = () => {
         if (timerEl) {
           timerEl.textContent = formatHhMmSsMs(remMs);
-          timerEl.style.color = remMs <= 2000 ? '#ef4444' : '#fbbf24';
+          timerEl.style.color = remMs <= 2000 ? '#ef4444' : '#facc15';
         }
         if (timerBox) {
           timerBox.classList.remove('timer-green', 'timer-yellow', 'timer-red');
@@ -3604,7 +3604,7 @@ import { formatTestDisplay, isExam, validateDescriptionSentence, getVocabDefault
         const timerBox = document.getElementById('test-timer');
         if (timerEl) {
           timerEl.textContent = formatHhMmSsMs(strictSec * 1000);
-          timerEl.style.color = '#fbbf24';
+          timerEl.style.color = '#facc15';
         }
         if (timerBox) {
           timerBox.classList.remove('timer-green', 'timer-yellow', 'timer-red', 'warning', 'critical');
@@ -3685,7 +3685,7 @@ import { formatTestDisplay, isExam, validateDescriptionSentence, getVocabDefault
             "LET'S WARM UP!",
             `<div style="display:flex; flex-direction:column; gap:4px;"><div>${phaseRows.length} Opening Questions</div><div>${formatPhaseDuration(phaseTotalSec)}</div></div>`,
             'Start Warm Up →',
-            '#ff2d87',
+            '#ef4444',
             armPhaseTimer
           );
         } else if (activePhase === 'core' && !window._seenPhaseSplashes.has('core')) {
@@ -4453,12 +4453,12 @@ import { formatTestDisplay, isExam, validateDescriptionSentence, getVocabDefault
           }
         } else if (text && text.trim().length > 0) {
           hasTriggeredSuccess = false;
-          card2.style.borderColor = 'var(--grade-d, #ff8c00)';
+          card2.style.borderColor = 'var(--grade-d, #f47c2d)';
           card2.style.boxShadow = '0 2px 8px rgba(0, 0, 0, 0.35)';
-          validatorCard.style.background = 'rgba(255, 140, 0, 0.12)';
-          validatorCard.style.border = '1px solid var(--grade-d, #ff8c00)';
+          validatorCard.style.background = 'rgba(244, 124, 45, 0.12)';
+          validatorCard.style.border = '1px solid var(--grade-d, #f47c2d)';
           validatorCard.style.color = '#fed7aa';
-          validatorCard.innerHTML = `<span style="font-weight:var(--fw-strong); color:var(--grade-d, #ff8c00);">Notice:</span> ${escapeHtml(valRes.error)}`;
+          validatorCard.innerHTML = `<span style="font-weight:var(--fw-strong); color:var(--grade-d, #f47c2d);">Notice:</span> ${escapeHtml(valRes.error)}`;
         } else {
           hasTriggeredSuccess = false;
           card2.style.borderColor = 'rgba(255, 255, 255, 0.12)';

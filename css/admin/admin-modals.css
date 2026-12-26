@@ -244,10 +244,10 @@ table td .grade-circle.grade-circle-s,
 }
 
 .title-area-admin, .title-area.accent-pink, .modal-header.accent-pink {
-  --theme-hex: #ff2d87 !important;
-  --theme-rgb: 255, 45, 135 !important;
+  --theme-hex: #ef4444 !important;
+  --theme-rgb: 239, 68, 68 !important;
   --theme-text: #cccccc !important;
-  border-left-color: #ff2d87 !important;
+  border-left-color: #ef4444 !important;
   background: var(--admin-header-bg, #141414) !important;
 }
 
@@ -502,8 +502,8 @@ table td .grade-circle.grade-circle-s,
   gap: 8px !important;
   transform: none !important;
   background: transparent !important;
-  color: var(--grade-c, #ffff00) !important;
-  border: 1.5px solid var(--grade-c, #ffff00) !important;
+  color: var(--grade-c, #facc15) !important;
+  border: 1.5px solid var(--grade-c, #facc15) !important;
   box-shadow: none !important;
   margin-left: auto !important;
   transition: all 0.15s ease !important;
@@ -513,9 +513,9 @@ table td .grade-circle.grade-circle-s,
 .btn-cta-warning:active,
 .modal-footer .btn-warning:hover,
 .modal-footer .btn-warning:active {
-  background: var(--grade-c, #ffff00) !important;
+  background: var(--grade-c, #facc15) !important;
   color: #0f172a !important;
-  border-color: var(--grade-c, #ffff00) !important;
+  border-color: var(--grade-c, #facc15) !important;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35) !important;
 }
 
@@ -1802,7 +1802,7 @@ table td .grade-circle.grade-circle-s,
 }
 
 .topic-attempts-table tr.is-best-attempt td {
-  background: rgba(0, 192, 0, 0.06);
+  background: rgba(34, 197, 94, 0.06);
 }
 
 /* TOPSCORE LOCKED BANNER (STANDARDIZED 12PX CENTERED SSOT: "TopsCore by Mr. Top") */

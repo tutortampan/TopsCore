@@ -841,10 +841,10 @@ function renderEvaluationsRubricsViewHtml() {
 
   const bandColorMap = [
     'var(--grade-e, #ff0000)',
-    'var(--grade-d, #ff8c00)',
-    'var(--grade-c, #ffff00)',
-    'var(--grade-b, #95ff00)',
-    'var(--grade-a, #00c000)'
+    'var(--grade-d, #f47c2d)',
+    'var(--grade-c, #facc15)',
+    'var(--grade-b, #6ce615)',
+    'var(--grade-a, #22c55e)'
   ];
 
   return `
@@ -853,20 +853,20 @@ function renderEvaluationsRubricsViewHtml() {
       <!-- 1. Final Evaluations (2 Panels, 2x2 Compact Parameter Grid) -->
       <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; flex-shrink:0;">
         <!-- Panel 1 -->
-        <div class="card" style="background:var(--admin-surface-card); border:1px solid rgba(255,45,135,0.4); border-radius:6px; padding:10px;">
+        <div class="card" style="background:var(--admin-surface-card); border:1px solid rgba(239, 68, 68,0.4); border-radius:6px; padding:10px;">
           <div style="display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid var(--admin-border-subtle); padding-bottom:5px; margin-bottom:6px; gap:8px;">
             <div style="display:flex; align-items:baseline; gap:8px; flex-wrap:wrap;">
-              <h3 style="margin:0; font-size:14px; font-weight:var(--fw-strong); color:var(--quad-a, #ff2d87); text-transform:uppercase;">${escHtml(p1.title)}</h3>
+              <h3 style="margin:0; font-size:14px; font-weight:var(--fw-strong); color:var(--quad-a, #ef4444); text-transform:uppercase;">${escHtml(p1.title)}</h3>
               <span style="font-size:12px; color:var(--admin-text-muted);">Lead: ${p1.leadExaminers.join(' / ')}</span>
             </div>
-            <span class="badge" style="background:rgba(255,45,135,0.14); color:var(--quad-a, #ff2d87); border:1px solid var(--quad-a, #ff2d87); font-size:12px; font-weight:var(--fw-strong); padding:2px 8px; flex-shrink:0;">Max 100 Pts</span>
+            <span class="badge" style="background:rgba(239, 68, 68,0.14); color:var(--quad-a, #ef4444); border:1px solid var(--quad-a, #ef4444); font-size:12px; font-weight:var(--fw-strong); padding:2px 8px; flex-shrink:0;">Max 100 Pts</span>
           </div>
 
           <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
             ${p1.parameters.map((param, i) => `
               <div style="display:flex; align-items:center; justify-content:space-between; background:var(--admin-surface-subtle); border:1px solid var(--admin-border-subtle); padding:4px 8px; border-radius:4px; gap:6px;">
                 <div style="display:flex; align-items:center; gap:5px;">
-                  <span style="font-weight:var(--fw-strong); color:var(--quad-a, #ff2d87); font-size:12px; flex-shrink:0;">${i + 1}.</span>
+                  <span style="font-weight:var(--fw-strong); color:var(--quad-a, #ef4444); font-size:12px; flex-shrink:0;">${i + 1}.</span>
                   <span style="font-size:12px; font-weight:var(--fw-strong); color:var(--admin-text-main);">${escHtml(param.label)}</span>
                 </div>
                 <span class="badge" style="background:var(--admin-surface-card); color:var(--admin-text-main); border:1px solid var(--admin-border-active); font-size:12px; font-weight:var(--fw-strong); padding:1px 6px; flex-shrink:0;">1–25</span>
@@ -912,13 +912,13 @@ function renderEvaluationsRubricsViewHtml() {
           return `
             <div class="card" style="background:var(--admin-surface-card); border:1px solid var(--admin-border-active); border-radius:6px; padding:10px; display:flex; flex-direction:column; min-height:0;">
               <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:6px; border-bottom:1px solid var(--admin-border-subtle); padding-bottom:4px; gap:6px; flex-shrink:0;">
-                <span style="font-weight:var(--fw-strong); color:var(--grade-d, #ff8c00); font-size:12px; text-transform:uppercase; white-space:nowrap;">${wKey.replace(/^W(\d+)$/, 'EX-$1')} Storytelling</span>
+                <span style="font-weight:var(--fw-strong); color:var(--grade-d, #f47c2d); font-size:12px; text-transform:uppercase; white-space:nowrap;">${wKey.replace(/^W(\d+)$/, 'EX-$1')} Storytelling</span>
                 <span style="font-size:12px; color:var(--primary-tactical, #38bdf8); font-weight:var(--fw-strong); text-align:right;">${escHtml(wObj.focus)}</span>
               </div>
               <div style="display:flex; flex-direction:column; justify-content:space-between; gap:4px; flex:1 1 0; min-height:0;">
                 ${wObj.indicators.map(ind => `
                   <div style="display:flex; align-items:center; gap:6px; padding:4px 6px; background:var(--admin-surface-subtle); border:1px solid var(--admin-border-subtle); border-radius:4px; font-size:12px; flex:1 1 0;">
-                    <span class="badge" style="background:var(--admin-surface-card); color:var(--grade-d, #ff8c00); border:1px solid var(--admin-border-active); font-size:12px; font-weight:var(--fw-strong); min-width:20px; padding:1px 4px; text-align:center; flex-shrink:0;">${ind.score}</span>
+                    <span class="badge" style="background:var(--admin-surface-card); color:var(--grade-d, #f47c2d); border:1px solid var(--admin-border-active); font-size:12px; font-weight:var(--fw-strong); min-width:20px; padding:1px 4px; text-align:center; flex-shrink:0;">${ind.score}</span>
                     <span style="color:var(--admin-text-main); line-height:1.25;">${escHtml(ind.text)}</span>
                   </div>
                 `).join('')}
@@ -931,7 +931,7 @@ function renderEvaluationsRubricsViewHtml() {
       <!-- 3. Storytelling 4-Pillar International Rubric (Monologue & Dialogue — IELTS / Cambridge) -->
       <div class="card" style="background:var(--admin-surface-card); border:1px solid var(--admin-border-active); border-radius:6px; padding:10px; flex-shrink:0;">
         <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:6px; border-bottom:1px solid var(--admin-border-subtle); padding-bottom:4px; gap:10px;">
-          <span style="font-weight:var(--fw-strong); color:var(--grade-d, #ff8c00); font-size:12px; text-transform:uppercase;">Storytelling 4-Pillar International Standard (Monologue &amp; Dialogue · IELTS / Cambridge)</span>
+          <span style="font-weight:var(--fw-strong); color:var(--grade-d, #f47c2d); font-size:12px; text-transform:uppercase;">Storytelling 4-Pillar International Standard (Monologue &amp; Dialogue · IELTS / Cambridge)</span>
           <span style="font-size:12px; color:var(--primary-tactical, #38bdf8); font-weight:var(--fw-strong);">4 Pillars (25% Each = 100%) · Pass ≥ 40% · Min 30 Words/Prompt Gate · 45 Min</span>
         </div>
         <div style="display:grid; grid-template-columns:repeat(4, 1fr); gap:10px;">
@@ -942,7 +942,7 @@ function renderEvaluationsRubricsViewHtml() {
             { title: '4. Pronunciation (25%)', desc: 'Intelligibility, word/sentence stress, and natural intonation evaluated directly from audio.' }
           ].map(item => `
             <div style="background:var(--admin-surface-subtle); border:1px solid var(--admin-border-subtle); border-radius:4px; padding:6px 8px; display:flex; flex-direction:column; gap:3px;">
-              <div style="font-weight:var(--fw-strong); color:var(--grade-d, #ff8c00); font-size:12px; text-transform:uppercase;">${item.title}</div>
+              <div style="font-weight:var(--fw-strong); color:var(--grade-d, #f47c2d); font-size:12px; text-transform:uppercase;">${item.title}</div>
               <div style="font-size:12px; color:var(--admin-text-main); line-height:1.25;">${item.desc}</div>
             </div>
           `).join('')}
@@ -962,7 +962,7 @@ function renderEvaluationsRubricsViewHtml() {
             <div style="display:flex; flex-direction:column; justify-content:space-between; gap:4px; flex:1 1 0; min-height:0;">
               ${axes[axisKey].map(ind => `
                 <div style="font-size:12px; padding:4px 6px; background:var(--admin-surface-subtle); border:1px solid var(--admin-border-subtle); border-radius:4px; color:var(--admin-text-main); line-height:1.25; flex:1 1 0; display:flex; align-items:center;">
-                  <span><strong style="color:var(--grade-d, #ff8c00);">${ind.score}.</strong> ${escHtml(ind.text)}</span>
+                  <span><strong style="color:var(--grade-d, #f47c2d);">${ind.score}.</strong> ${escHtml(ind.text)}</span>
                 </div>
               `).join('')}
             </div>
@@ -1137,9 +1137,9 @@ function renderSimulatorViewHtml() {
           </div>
 
           <!-- 5. Final Graduation Panels (2 Panels x 4 Params = 100) -->
-          <div style="${secCard('#ff2d87')}">
+          <div style="${secCard('#ef4444')}">
             <div style="${secHdr}">
-              <span style="${lblStyle}; color:#ff2d87;">5. Final Graduation Panels <span style="color:#94a3b8; font-weight:var(--fw-strong); text-transform:none;">· Sum of 4 Params (Max 100)</span></span>
+              <span style="${lblStyle}; color:#ef4444;">5. Final Graduation Panels <span style="color:#94a3b8; font-weight:var(--fw-strong); text-transform:none;">· Sum of 4 Params (Max 100)</span></span>
               <span id="sim-sub-finals" style="${subStyle}">—</span>
             </div>
             <div style="${secBody}">
@@ -1189,7 +1189,7 @@ function renderSimulatorViewHtml() {
                 <select id="sim-filter-student-select" style="${selStyle}" title="Select Student">
                   <option value="">— Select Student —</option>
                 </select>
-                <button type="button" id="btn-sim-calculate-now" onclick="window.runLiveSimulatorCalculation(false)" onmouseover="this.style.background='#38bdf8';this.style.color='#090d16';" onmouseout="this.style.background='transparent';this.style.color='#38bdf8';" style="height:30px; line-height:30px; padding:0 10px; font-size:12px; font-weight:var(--fw-strong); background:transparent; border:1px solid #38bdf8; color:#38bdf8; border-radius:4px; cursor:pointer; white-space:nowrap; transition:all 0.15s ease;" title="Calculate Official Transcript Breakdown">Calculate</button>
+                <button type="button" id="btn-sim-calculate-now" onclick="window.runLiveSimulatorCalculation(false)" onmouseover="this.style.background='#38bdf8';this.style.color='#090d16';" onmouseout="this.style.background='transparent';this.style.color='#38bdf8';" style="height:30px; line-height:30px; padding:0 10px; font-size:12px; font-weight:var(--fw-strong); background:var(--dark-chrome, #262626); border:none; color:#38bdf8; border-radius:4px; cursor:pointer; white-space:nowrap; transition:all 0.15s ease;" title="Calculate Official Transcript Breakdown">Calculate</button>
               </div>
             </div>
           </div>
@@ -1562,7 +1562,7 @@ function renderSubPanel() {
   if (typeof window.setBottomInfobar !== 'function') return;
 
   // Left Sub Panel: Statistics metrics
-  const neutralGhostBtn = 'height:30px !important; line-height:30px !important; padding:0 10px; font-size:12px; font-weight:var(--fw-strong); background:transparent; border:1px solid rgba(255,255,255,0.2); color:#cbd5e1; border-radius:4px; cursor:pointer;';
+  const neutralGhostBtn = 'height:30px !important; line-height:30px !important; padding:0 10px; font-size:12px; font-weight:var(--fw-strong); background:var(--dark-chrome, #262626); border:none; color:#e5e7eb; border-radius:6px; cursor:pointer;';
   // Left Sub Panel: Search Bar
   const leftHtml = `
     <div style="display:flex; align-items:center; gap:8px; flex-shrink:0;">
@@ -1580,7 +1580,7 @@ function renderSubPanel() {
   const centerHtml = `
     <div style="display:flex; align-items:center; gap:8px; flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none;">
       <div style="display:inline-flex; align-items:center; gap:6px; font-size:12px; font-weight:var(--fw-strong); color:var(--admin-text-main); white-space:nowrap; flex-shrink:0;">
-        <span style="color:var(--quad-a, #ff2d87); display:inline-flex; align-items:center;">${getSvgIcon('award', 14)}</span>
+        <span style="color:var(--quad-a, #ef4444); display:inline-flex; align-items:center;">${getSvgIcon('award', 14)}</span>
         <span>EXAM RULES</span>
       </div>
       <div style="width:1px; height:20px; background:var(--admin-border-subtle); flex-shrink:0;"></div>

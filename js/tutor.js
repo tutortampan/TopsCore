@@ -3061,9 +3061,9 @@ function openExamSelectionModal() {
 
   const renderCard = () => {
     const statusBadgeColor = _tutorExamStatus === 'REMEDIAL'
-      ? '#fbbf24'
+      ? '#facc15'
       : _tutorExamStatus === 'UNLOCKED'
-        ? 'var(--grade-a, #00c000)'
+        ? 'var(--grade-a, #22c55e)'
         : '#ef4444';
     const statusBadgeBg = _tutorExamStatus === 'REMEDIAL'
       ? 'rgba(var(--grade-c-rgb), 0.15)'
@@ -3072,7 +3072,7 @@ function openExamSelectionModal() {
         : 'rgba(var(--grade-e-rgb), 0.15)';
 
     container.innerHTML = `
-      <div class="theme-test-card-frame" style="border:1px solid rgba(255,45,135,0.4); background:#0f172a; border-radius:8px; padding:10px; display:flex; flex-direction:column; gap:10px; width:100%; box-sizing:border-box;">
+      <div class="theme-test-card-frame" style="border:1px solid rgba(239, 68, 68,0.4); background:#0f172a; border-radius:8px; padding:10px; display:flex; flex-direction:column; gap:10px; width:100%; box-sizing:border-box;">
         ${availableExams.length > 1 ? `
           <select id="tutor-exam-picker" aria-label="Select Exam" style="width:100%; height:40px; padding:0 10px; border-radius:6px; border:1px solid rgba(255,255,255,0.16); background:#1e293b; color:#f8fafc; font-size:12px; font-weight:var(--fw-strong); outline:none; box-sizing:border-box;">
             ${availableExams.map(ex => `<option value="${ex.id}" ${ex.id === activeTest.id ? 'selected' : ''}>${ex.title || `${_selectedClass.name} Exam`}</option>`).join('')}
@@ -3080,7 +3080,7 @@ function openExamSelectionModal() {
         ` : ''}
         <!-- Top Line: Theme Badge + Current Status -->
         <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid rgba(255,255,255,0.08); padding-bottom:8px;">
-          <span style="font-size: 12px; font-weight:var(--fw-strong); color:#ff2d87; text-transform:uppercase; letter-spacing:0.04em;">
+          <span style="font-size: 12px; font-weight:var(--fw-strong); color:#ef4444; text-transform:uppercase; letter-spacing:0.04em;">
             ${themeCode} - ${topicName}
           </span>
           <span style="font-size:12px; font-weight:var(--fw-strong); padding:2px 8px; border-radius:4px; background:${statusBadgeBg}; color:${statusBadgeColor}; border:1px solid ${statusBadgeColor};">
@@ -3113,12 +3113,12 @@ function openExamSelectionModal() {
           <button type="button" id="btn-tutor-status-unlocked" style="flex:1; height:40px; font-size:12px; font-weight:var(--fw-strong); border-radius:6px; cursor:pointer; border:1px solid ${_tutorExamStatus === 'UNLOCKED' ? 'var(--grade-a)' : 'rgba(255,255,255,0.15)'}; background:${_tutorExamStatus === 'UNLOCKED' ? 'rgba(var(--grade-a-rgb),0.18)' : 'transparent'}; color:${_tutorExamStatus === 'UNLOCKED' ? 'var(--grade-a)' : '#94a3b8'};">
             UNLOCKED
           </button>
-          <button type="button" id="btn-tutor-status-remedial" style="flex:1; height:40px; font-size:12px; font-weight:var(--fw-strong); border-radius:6px; cursor:pointer; border:1px solid ${_tutorExamStatus === 'REMEDIAL' ? '#fbbf24' : 'rgba(255,255,255,0.15)'}; background:${_tutorExamStatus === 'REMEDIAL' ? 'rgba(245,158,11,0.18)' : 'transparent'}; color:${_tutorExamStatus === 'REMEDIAL' ? '#fbbf24' : '#94a3b8'};">
+          <button type="button" id="btn-tutor-status-remedial" style="flex:1; height:40px; font-size:12px; font-weight:var(--fw-strong); border-radius:6px; cursor:pointer; border:1px solid ${_tutorExamStatus === 'REMEDIAL' ? '#facc15' : 'rgba(255,255,255,0.15)'}; background:${_tutorExamStatus === 'REMEDIAL' ? 'rgba(245,158,11,0.18)' : 'transparent'}; color:${_tutorExamStatus === 'REMEDIAL' ? '#facc15' : '#94a3b8'};">
             REMEDIAL
           </button>
         </div>
         ${_tutorExamStatus === 'REMEDIAL' ? `
-          <div style="font-size:12px; color:#fbbf24; line-height:1.35;">
+          <div style="font-size:12px; color:#facc15; line-height:1.35;">
             Strict Home Mode: Spoken-only • 5s Words / 10s Phrases • 3x Tab-Switch = 0 • 1h Cooldown
           </div>
         ` : ''}
@@ -3396,7 +3396,7 @@ function transitionToLiveActiveArena() {
 
   if (modeBadge) {
     modeBadge.textContent = _activeSession.session_type;
-    modeBadge.style.color = isExam ? '#ff2d87' : 'var(--grade-b)';
+    modeBadge.style.color = isExam ? '#ef4444' : 'var(--grade-b)';
   }
 
   if (badgePill) {
@@ -5884,7 +5884,7 @@ async function openStudentProfileDossier(studentId) {
           if (avg >= 87) return { g: 'A', p: 'EXCELLENT', c: isLight ? (isCec ? '#0369a1' : '#2e6f24') : (isCec ? '#38bdf8' : 'var(--grade-a, #22c55e)') };
           if (avg >= 74) return { g: 'B', p: 'VERY GOOD', c: isLight ? (isCec ? '#0e7490' : '#65a30d') : (isCec ? '#2dd4bf' : 'var(--grade-b, #6ce615)') };
           if (avg >= 60) return { g: 'C', p: 'GOOD', c: isLight ? '#b58900' : 'var(--grade-c, #facc15)' };
-          if (avg >= 40) return { g: 'D', p: 'ENOUGH', c: isLight ? '#ea580c' : 'var(--grade-d, #f47c2d)' };
+          if (avg >= 40) return { g: 'D', p: 'ENOUGH', c: isLight ? '#f47c2d' : 'var(--grade-d, #f47c2d)' };
           return { g: 'E', p: 'LESS', c: isLight ? '#b91c2e' : 'var(--grade-e, #ef4444)' };
         };
 
@@ -6322,7 +6322,7 @@ if (typeof document !== 'undefined') {
         let statusRank = 0;
         if (!prereqMet) {
           statusText = `Tasks ${doneTasks}/${publishedTaskIds.length}`;
-          statusColor = 'var(--grade-e, #dc2626)';
+          statusColor = 'var(--grade-e, #ef4444)';
           statusRank = 2;
         } else if (submitted.length > 0) {
           statusText = passed ? `Passed (${bestPts} PTS)` : `Remedial (${bestPts} PTS)`;

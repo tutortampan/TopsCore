@@ -303,7 +303,7 @@
   letter-spacing: 0.04em;
 }
 
-.test-status.published  { background: rgba(0, 192, 0, 0.12); color: var(--fm-accent-pitch);    border: 1px solid rgba(0, 192, 0, 0.35); }
+.test-status.published  { background: rgba(34, 197, 94, 0.12); color: var(--fm-accent-pitch);    border: 1px solid rgba(34, 197, 94, 0.35); }
 .test-status.draft      { background: rgba(var(--grade-d-rgb), 0.12); color: var(--fm-accent-amber);    border: 1px solid rgba(var(--grade-d-rgb), 0.3); }
 .test-status.unpublished{ background: rgba(100, 116, 139, 0.1); color: var(--fm-text-muted);      border: 1px solid rgba(100, 116, 139, 0.2); }
 .test-status.archived   { background: rgba(var(--grade-e-rgb), 0.1);   color: var(--fm-accent-crimson);  border: 1px solid rgba(var(--grade-e-rgb), 0.2); }
@@ -408,9 +408,9 @@
 }
 
 @keyframes pulseGreen {
-  0% { box-shadow: 0 0 0 0 rgba(0, 192, 0, 0.7); }
-  70% { box-shadow: 0 0 0 10px rgba(0, 192, 0, 0); }
-  100% { box-shadow: 0 0 0 0 rgba(0, 192, 0, 0); }
+  0% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.7); }
+  70% { box-shadow: 0 0 0 10px rgba(34, 197, 94, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); }
 }
 
 @keyframes pulseYellow {
@@ -1477,9 +1477,9 @@ body.global-edit-mode-on .vault-edit-input:focus {
 }
 .btn-wireframe-normal:hover,
 .btn-wireframe-normal:active {
-  background: rgba(var(--grade-a-rgb, 0, 192, 0), 0.18) !important;
-  border-color: var(--grade-a, #00c000) !important;
-  color: var(--grade-a, #00c000) !important;
+  background: rgba(var(--grade-a-rgb, 34, 197, 94), 0.18) !important;
+  border-color: var(--grade-a, #22c55e) !important;
+  color: var(--grade-a, #22c55e) !important;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35) !important;
   transform: none;
 }
@@ -1505,9 +1505,9 @@ body.global-edit-mode-on .vault-edit-input:focus {
 }
 .btn-wireframe-late:hover,
 .btn-wireframe-late:active {
-  background: rgba(var(--grade-a-rgb, 0, 192, 0), 0.18) !important;
-  border-color: var(--grade-a, #00c000) !important;
-  color: var(--grade-a, #00c000) !important;
+  background: rgba(var(--grade-a-rgb, 34, 197, 94), 0.18) !important;
+  border-color: var(--grade-a, #22c55e) !important;
+  color: var(--grade-a, #22c55e) !important;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35) !important;
   transform: none;
 }
@@ -2157,18 +2157,18 @@ body.role-tutor .col-manual-input {
 
 /* Batch Multi-Class Weekly Recap Accents */
 .attendance-grid-table .col-subhdr-total {
-  background: #0f2744 !important;
-  color: #38bdf8 !important;
+  background: var(--hdr-dark, #141414) !important;
+  color: #ffffff !important;
   font-weight: var(--fw-title) !important;
   font-size: 12px !important;
   letter-spacing: 0.04em !important;
 }
 
 .attendance-grid-table .col-cell-total {
-  background: rgba(56, 189, 248, 0.05) !important;
+  background: transparent !important;
   text-align: center !important;
   font-weight: var(--fw-strong) !important;
-  color: #38bdf8 !important;
+  color: var(--clr-text-1, #141414) !important;
 }
 
 .attendance-grid-table tbody td {
@@ -2235,27 +2235,27 @@ body.role-tutor .col-manual-input {
 }
 
 .att-cell-badge.badge-p {
-  background: rgba(0, 192, 0, 0.2) !important;
-  color: var(--grade-a, #00c000) !important;
-  border: 1px solid rgba(0, 192, 0, 0.45) !important;
+  background: transparent !important;
+  color: var(--clr-text-1, #141414) !important;
+  border: none !important;
 }
 
 .att-cell-badge.badge-e {
-  background: rgba(56, 189, 248, 0.2) !important;
-  color: var(--primary-tactical, #38bdf8) !important;
-  border: 1px solid rgba(56, 189, 248, 0.45) !important;
+  background: transparent !important;
+  color: var(--grade-a) !important;
+  border: none !important;
 }
 
 .att-cell-badge.badge-s {
-  background: rgba(255, 255, 0, 0.2) !important;
-  color: var(--grade-c, #ffff00) !important;
-  border: 1px solid rgba(255, 255, 0, 0.45) !important;
+  background: transparent !important;
+  color: var(--grade-c) !important;
+  border: none !important;
 }
 
 .att-cell-badge.badge-a {
-  background: rgba(255, 0, 0, 0.2) !important;
-  color: var(--grade-e, #ff0000) !important;
-  border: 1px solid rgba(255, 0, 0, 0.45) !important;
+  background: transparent !important;
+  color: var(--grade-e) !important;
+  border: none !important;
 }
 
 .att-cell-badge.badge-empty {
@@ -2302,9 +2302,9 @@ body.role-tutor .col-manual-input {
 }
 
 .batch-att-class-btn.active {
-  background: var(--grade-b, #95ff00) !important;
+  background: var(--grade-b, #6ce615) !important;
   color: #060b18 !important;
-  border-color: var(--grade-b, #95ff00) !important;
+  border-color: var(--grade-b, #6ce615) !important;
 }
 
 

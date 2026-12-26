@@ -23,8 +23,8 @@ body.admin-body {
   --fw-body: 600;
   --fw-strong: 700;
   --fw-title: 800;
-  --admin-canvas-bg: #d5d5d5;
-  --admin-surface-bg: #d5d5d5;
+  --admin-canvas-bg: var(--tier-canvas, #333333);
+  --admin-surface-bg: var(--tier-canvas, #333333);
   --admin-surface-subtle: #e4e4e4;
   --admin-surface-card: #ffffff;
   
@@ -242,7 +242,7 @@ body.admin-body[data-theme="light"] .datagrid-table thead th:not([class*="super-
 body.admin-body[data-theme="light"] .dashboard-academic-table thead th,
 body.admin-body[data-theme="light"] #class-attendance-grid th.super-hdr-students-data,
 body.admin-body[data-theme="light"] #class-attendance-grid th.super-hdr-identity {
-  background: #131c31 !important;
+  background: var(--hdr-dark) !important;
   color: #cccccc !important;
   font-weight: var(--fw-strong) !important;
   border-bottom: 1px solid rgba(255, 255, 255, 0.14) !important;
@@ -251,23 +251,23 @@ body.admin-body[data-theme="light"] #class-attendance-grid th.super-hdr-identity
 
 body.admin-body[data-theme="light"] thead th[class*="super-hdr-theme-"],
 body.admin-body[data-theme="light"] #class-attendance-grid th[class*="super-hdr-theme-"] {
-  background: #131c31 !important;
+  background: var(--hdr-dark) !important;
 }
 body.admin-body[data-theme="light"] thead th.super-hdr-theme-a,
 body.admin-body[data-theme="light"] #class-attendance-grid th.super-hdr-theme-a {
-  background: #131c31 !important;
+  background: var(--hdr-dark) !important;
 }
 body.admin-body[data-theme="light"] thead th.super-hdr-theme-b,
 body.admin-body[data-theme="light"] #class-attendance-grid th.super-hdr-theme-b {
-  background: #131c31 !important;
+  background: var(--hdr-dark) !important;
 }
 body.admin-body[data-theme="light"] thead th.super-hdr-theme-c,
 body.admin-body[data-theme="light"] #class-attendance-grid th.super-hdr-theme-c {
-  background: #131c31 !important;
+  background: var(--hdr-dark) !important;
 }
 body.admin-body[data-theme="light"] thead th.super-hdr-theme-d,
 body.admin-body[data-theme="light"] #class-attendance-grid th.super-hdr-theme-d {
-  background: #131c31 !important;
+  background: var(--hdr-dark) !important;
 }
 
 body.admin-body[data-theme="light"] thead th:last-child {
@@ -509,27 +509,27 @@ body.admin-body[data-theme="light"] .table-wrap tfoot td * {
 }
 
 /* 10. Guard Neutral Data Text from Degradation in Light Mode (Preserve Semantic Colors) */
-body.admin-body[data-theme="light"] .dashboard-academic-table td span:not([title*="Conflict"]):not([title*="Clash"]):not([title*="Overcapacity"]):not([class*="grade-"]):not([class*="badge"]):not([class*="pill"]):not([style*="color"]):not([class*="status"]):not([class*="pct"]):not([class*="percent"]):not([class*="rate"]):not([class*="metric"]):not([class*="score"]):not([class*="rep-"]):not([data-status]):not([data-pct-tier]):not(.btn-level-up-cell),
-body.admin-body[data-theme="light"] .datagrid-table td span:not([title*="Conflict"]):not([title*="Clash"]):not([title*="Overcapacity"]):not([class*="grade-"]):not([class*="badge"]):not([class*="pill"]):not([style*="color"]):not([class*="status"]):not([class*="pct"]):not([class*="percent"]):not([class*="rate"]):not([class*="metric"]):not([class*="score"]):not([class*="rep-"]):not([data-status]):not([data-pct-tier]):not(.btn-level-up-cell),
-body.admin-body[data-theme="light"] .table-wrap td span:not([title*="Conflict"]):not([title*="Clash"]):not([title*="Overcapacity"]):not([class*="grade-"]):not([class*="badge"]):not([class*="pill"]):not([style*="color"]):not([class*="status"]):not([class*="pct"]):not([class*="percent"]):not([class*="rate"]):not([class*="metric"]):not([class*="score"]):not([class*="rep-"]):not([data-status]):not([data-pct-tier]):not(.btn-level-up-cell),
-body.admin-body[data-theme="light"] #class-attendance-grid td span:not([title*="Conflict"]):not([title*="Clash"]):not([title*="Overcapacity"]):not([class*="grade-"]):not([class*="badge"]):not([class*="pill"]):not([style*="color"]):not([class*="status"]):not([class*="pct"]):not([class*="percent"]):not([class*="rate"]):not([class*="metric"]):not([class*="score"]):not([class*="rep-"]):not([data-status]):not([data-pct-tier]):not(.btn-level-up-cell) {
+body.admin-body[data-theme="light"] .dashboard-academic-table tbody td span:not([title*="Conflict"]):not([title*="Clash"]):not([title*="Overcapacity"]):not([class*="grade-"]):not([class*="badge"]):not([class*="pill"]):not([style*="color"]):not([class*="status"]):not([class*="pct"]):not([class*="percent"]):not([class*="rate"]):not([class*="metric"]):not([class*="score"]):not([class*="rep-"]):not([data-status]):not([data-pct-tier]):not(.btn-level-up-cell),
+body.admin-body[data-theme="light"] .datagrid-table tbody td span:not([title*="Conflict"]):not([title*="Clash"]):not([title*="Overcapacity"]):not([class*="grade-"]):not([class*="badge"]):not([class*="pill"]):not([style*="color"]):not([class*="status"]):not([class*="pct"]):not([class*="percent"]):not([class*="rate"]):not([class*="metric"]):not([class*="score"]):not([class*="rep-"]):not([data-status]):not([data-pct-tier]):not(.btn-level-up-cell),
+body.admin-body[data-theme="light"] .table-wrap tbody td span:not([title*="Conflict"]):not([title*="Clash"]):not([title*="Overcapacity"]):not([class*="grade-"]):not([class*="badge"]):not([class*="pill"]):not([style*="color"]):not([class*="status"]):not([class*="pct"]):not([class*="percent"]):not([class*="rate"]):not([class*="metric"]):not([class*="score"]):not([class*="rep-"]):not([data-status]):not([data-pct-tier]):not(.btn-level-up-cell),
+body.admin-body[data-theme="light"] #class-attendance-grid tbody td span:not([title*="Conflict"]):not([title*="Clash"]):not([title*="Overcapacity"]):not([class*="grade-"]):not([class*="badge"]):not([class*="pill"]):not([style*="color"]):not([class*="status"]):not([class*="pct"]):not([class*="percent"]):not([class*="rate"]):not([class*="metric"]):not([class*="score"]):not([class*="rep-"]):not([data-status]):not([data-pct-tier]):not(.btn-level-up-cell) {
   color: #0f172a !important;
 }
 
-/* 10.1 High-Priority Light Mode Invariant: Guard against hardcoded light/white text on white table cells */
-body.admin-body[data-theme="light"] table td span[style*="#f8fafc" i]:not([class*="grade-"]):not([class*="badge"]):not([class*="pill"]):not(.btn),
-body.admin-body[data-theme="light"] table td span[style*="#cccccc" i]:not([class*="grade-"]):not([class*="badge"]):not([class*="pill"]):not(.btn),
-body.admin-body[data-theme="light"] table td span[style*="rgb(248, 250, 252)" i]:not([class*="grade-"]):not([class*="badge"]):not([class*="pill"]):not(.btn),
-body.admin-body[data-theme="light"] table td span[style*="rgb(255, 255, 255)" i]:not([class*="grade-"]):not([class*="badge"]):not([class*="pill"]):not(.btn),
-body.admin-body[data-theme="light"] table td div[style*="#f8fafc" i]:not([class*="grade-"]):not([class*="badge"]):not([class*="pill"]):not(.btn):not([style*="background"]),
-body.admin-body[data-theme="light"] table td div[style*="#cccccc" i]:not([class*="grade-"]):not([class*="badge"]):not([class*="pill"]):not(.btn):not([style*="background"]),
-body.admin-body[data-theme="light"] table td select,
-body.admin-body[data-theme="light"] table td input:not([type="checkbox"]):not([type="radio"]) {
+/* 10.1 High-Priority Light Mode Invariant: Guard against hardcoded light/white text on white table cells (tbody ONLY — never darken dark tfoot/thead!) */
+body.admin-body[data-theme="light"] table tbody td span[style*="#f8fafc" i]:not([class*="grade-"]):not([class*="badge"]):not([class*="pill"]):not(.btn),
+body.admin-body[data-theme="light"] table tbody td span[style*="#cccccc" i]:not([class*="grade-"]):not([class*="badge"]):not([class*="pill"]):not(.btn),
+body.admin-body[data-theme="light"] table tbody td span[style*="rgb(248, 250, 252)" i]:not([class*="grade-"]):not([class*="badge"]):not([class*="pill"]):not(.btn),
+body.admin-body[data-theme="light"] table tbody td span[style*="rgb(255, 255, 255)" i]:not([class*="grade-"]):not([class*="badge"]):not([class*="pill"]):not(.btn),
+body.admin-body[data-theme="light"] table tbody td div[style*="#f8fafc" i]:not([class*="grade-"]):not([class*="badge"]):not([class*="pill"]):not(.btn):not([style*="background"]),
+body.admin-body[data-theme="light"] table tbody td div[style*="#cccccc" i]:not([class*="grade-"]):not([class*="badge"]):not([class*="pill"]):not(.btn):not([style*="background"]),
+body.admin-body[data-theme="light"] table tbody td select,
+body.admin-body[data-theme="light"] table tbody td input:not([type="checkbox"]):not([type="radio"]) {
   color: #0f172a !important;
 }
 
-body.admin-body[data-theme="light"] table td span[style*="#94a3b8" i]:not([class*="grade-"]):not([class*="badge"]):not([class*="pill"]):not(.btn),
-body.admin-body[data-theme="light"] table td div[style*="#94a3b8" i]:not([class*="grade-"]):not([class*="badge"]):not([class*="pill"]):not(.btn):not([style*="background"]) {
+body.admin-body[data-theme="light"] table tbody td span[style*="#94a3b8" i]:not([class*="grade-"]):not([class*="badge"]):not([class*="pill"]):not(.btn),
+body.admin-body[data-theme="light"] table tbody td div[style*="#94a3b8" i]:not([class*="grade-"]):not([class*="badge"]):not([class*="pill"]):not(.btn):not([style*="background"]) {
   color: #475569 !important;
 }
 
@@ -595,7 +595,7 @@ body.admin-body[data-theme="light"] .form-pill.grade-b {
 
 body.admin-body[data-theme="light"] .grade-circle.grade-circle-a,
 body.admin-body[data-theme="light"] .form-pill.grade-a {
-  background: var(--grade-a, #00c000) !important;
+  background: var(--grade-a, #22c55e) !important;
   color: #cccccc !important;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15) !important;
 }
@@ -629,47 +629,47 @@ body.admin-body[data-theme="light"] .badge-level-3 {
 }
 
 /* B. Grade & Score Font Color Alignment in Light Mode (100% Theme SSOT) */
-body.admin-body[data-theme="light"] td [style*="#FFFF00" i],
-body.admin-body[data-theme="light"] td[style*="#FFFF00" i],
-body.admin-body[data-theme="light"] td [style*="#ffff00" i],
-body.admin-body[data-theme="light"] td[style*="#ffff00" i],
+body.admin-body[data-theme="light"] td [style*="#facc15" i],
+body.admin-body[data-theme="light"] td[style*="#facc15" i],
+body.admin-body[data-theme="light"] td [style*="#facc15" i],
+body.admin-body[data-theme="light"] td[style*="#facc15" i],
 body.admin-body[data-theme="light"] td [style*="#facc15" i],
 body.admin-body[data-theme="light"] td[style*="#facc15" i],
 body.admin-body[data-theme="light"] td [style*="rgb(250, 204, 21)" i],
 body.admin-body[data-theme="light"] td[style*="rgb(250, 204, 21)" i],
 body.admin-body[data-theme="light"] td [style*="rgb(255, 255, 0)" i],
 body.admin-body[data-theme="light"] td[style*="rgb(255, 255, 0)" i],
-body.admin-body[data-theme="light"] .card [style*="#FFFF00" i]:not(thead *):not(tfoot *),
-body.admin-body[data-theme="light"] .card [style*="#ffff00" i]:not(thead *):not(tfoot *),
+body.admin-body[data-theme="light"] .card [style*="#facc15" i]:not(thead *):not(tfoot *),
+body.admin-body[data-theme="light"] .card [style*="#facc15" i]:not(thead *):not(tfoot *),
 body.admin-body[data-theme="light"] .card [style*="#facc15" i]:not(thead *):not(tfoot *),
 body.admin-body[data-theme="light"] .card [style*="rgb(250, 204, 21)" i]:not(thead *):not(tfoot *),
-body.admin-body[data-theme="light"] .modal-box .modal-body [style*="#FFFF00" i],
-body.admin-body[data-theme="light"] .modal-box .modal-body [style*="#ffff00" i],
+body.admin-body[data-theme="light"] .modal-box .modal-body [style*="#facc15" i],
+body.admin-body[data-theme="light"] .modal-box .modal-body [style*="#facc15" i],
 body.admin-body[data-theme="light"] .modal-box .modal-body [style*="#facc15" i],
 body.admin-body[data-theme="light"] .modal-box .modal-body [style*="rgb(250, 204, 21)" i],
-body.admin-body[data-theme="light"] .bp-setting-badge[style*="#FFFF00" i],
-body.admin-body[data-theme="light"] .bp-setting-badge[style*="#ffff00" i] {
+body.admin-body[data-theme="light"] .bp-setting-badge[style*="#facc15" i],
+body.admin-body[data-theme="light"] .bp-setting-badge[style*="#facc15" i] {
   color: var(--grade-c, #b58900) !important;
 }
 
-body.admin-body[data-theme="light"] td [style*="#95ff00" i],
-body.admin-body[data-theme="light"] td[style*="#95ff00" i],
-body.admin-body[data-theme="light"] td [style*="#95FF00" i],
-body.admin-body[data-theme="light"] td[style*="#95FF00" i],
+body.admin-body[data-theme="light"] td [style*="#6ce615" i],
+body.admin-body[data-theme="light"] td[style*="#6ce615" i],
+body.admin-body[data-theme="light"] td [style*="#6ce615" i],
+body.admin-body[data-theme="light"] td[style*="#6ce615" i],
 body.admin-body[data-theme="light"] td [style*="#70e000" i],
 body.admin-body[data-theme="light"] td[style*="#70e000" i],
 body.admin-body[data-theme="light"] td [style*="#6ce615" i],
 body.admin-body[data-theme="light"] td[style*="#6ce615" i],
-body.admin-body[data-theme="light"] td [style*="rgb(149, 255, 0)" i],
-body.admin-body[data-theme="light"] td[style*="rgb(149, 255, 0)" i],
+body.admin-body[data-theme="light"] td [style*="rgb(108, 230, 21)" i],
+body.admin-body[data-theme="light"] td[style*="rgb(108, 230, 21)" i],
 body.admin-body[data-theme="light"] td [style*="rgb(112, 224, 0)" i],
 body.admin-body[data-theme="light"] td[style*="rgb(112, 224, 0)" i],
-body.admin-body[data-theme="light"] .card [style*="#95ff00" i]:not(thead *):not(tfoot *),
-body.admin-body[data-theme="light"] .card [style*="#95FF00" i]:not(thead *):not(tfoot *),
+body.admin-body[data-theme="light"] .card [style*="#6ce615" i]:not(thead *):not(tfoot *),
+body.admin-body[data-theme="light"] .card [style*="#6ce615" i]:not(thead *):not(tfoot *),
 body.admin-body[data-theme="light"] .card [style*="#70e000" i]:not(thead *):not(tfoot *),
 body.admin-body[data-theme="light"] .card [style*="#6ce615" i]:not(thead *):not(tfoot *),
-body.admin-body[data-theme="light"] .modal-box .modal-body [style*="#95ff00" i],
-body.admin-body[data-theme="light"] .modal-box .modal-body [style*="#95FF00" i],
+body.admin-body[data-theme="light"] .modal-box .modal-body [style*="#6ce615" i],
+body.admin-body[data-theme="light"] .modal-box .modal-body [style*="#6ce615" i],
 body.admin-body[data-theme="light"] .modal-box .modal-body [style*="#70e000" i],
 body.admin-body[data-theme="light"] .modal-box .modal-body [style*="#6ce615" i] {
   color: var(--grade-b, #4d7c0f) !important;
@@ -683,35 +683,35 @@ body.admin-body[data-theme="light"] .card [style*="var(--grade-star, #a855f7)" i
   color: var(--grade-a, #2e6f24) !important;
 }
 
-body.admin-body[data-theme="light"] td [style*="#00c000" i],
-body.admin-body[data-theme="light"] td[style*="#00c000" i],
-body.admin-body[data-theme="light"] td [style*="#00C000" i],
-body.admin-body[data-theme="light"] td[style*="#00C000" i],
 body.admin-body[data-theme="light"] td [style*="#22c55e" i],
 body.admin-body[data-theme="light"] td[style*="#22c55e" i],
-body.admin-body[data-theme="light"] td [style*="rgb(0, 192, 0)" i],
-body.admin-body[data-theme="light"] td[style*="rgb(0, 192, 0)" i],
-body.admin-body[data-theme="light"] .card [style*="#00c000" i]:not(thead *):not(tfoot *),
-body.admin-body[data-theme="light"] .card [style*="#00C000" i]:not(thead *):not(tfoot *),
+body.admin-body[data-theme="light"] td [style*="#22c55e" i],
+body.admin-body[data-theme="light"] td[style*="#22c55e" i],
+body.admin-body[data-theme="light"] td [style*="#22c55e" i],
+body.admin-body[data-theme="light"] td[style*="#22c55e" i],
+body.admin-body[data-theme="light"] td [style*="rgb(34, 197, 94)" i],
+body.admin-body[data-theme="light"] td[style*="rgb(34, 197, 94)" i],
+body.admin-body[data-theme="light"] .card [style*="#22c55e" i]:not(thead *):not(tfoot *),
+body.admin-body[data-theme="light"] .card [style*="#22c55e" i]:not(thead *):not(tfoot *),
 body.admin-body[data-theme="light"] .card [style*="#22c55e" i]:not(thead *):not(tfoot *) {
   color: var(--grade-a, #2e6f24) !important;
 }
 
-body.admin-body[data-theme="light"] td [style*="#ff8c00" i],
-body.admin-body[data-theme="light"] td[style*="#ff8c00" i],
-body.admin-body[data-theme="light"] td [style*="#FF8C00" i],
-body.admin-body[data-theme="light"] td[style*="#FF8C00" i],
-body.admin-body[data-theme="light"] td [style*="#ff8000" i],
-body.admin-body[data-theme="light"] td[style*="#ff8000" i],
 body.admin-body[data-theme="light"] td [style*="#f47c2d" i],
 body.admin-body[data-theme="light"] td[style*="#f47c2d" i],
-body.admin-body[data-theme="light"] td [style*="rgb(255, 140, 0)" i],
-body.admin-body[data-theme="light"] td[style*="rgb(255, 140, 0)" i],
+body.admin-body[data-theme="light"] td [style*="#f47c2d" i],
+body.admin-body[data-theme="light"] td[style*="#f47c2d" i],
+body.admin-body[data-theme="light"] td [style*="#f47c2d" i],
+body.admin-body[data-theme="light"] td[style*="#f47c2d" i],
+body.admin-body[data-theme="light"] td [style*="#f47c2d" i],
+body.admin-body[data-theme="light"] td[style*="#f47c2d" i],
+body.admin-body[data-theme="light"] td [style*="rgb(244, 124, 45)" i],
+body.admin-body[data-theme="light"] td[style*="rgb(244, 124, 45)" i],
 body.admin-body[data-theme="light"] td [style*="rgb(255, 128, 0)" i],
 body.admin-body[data-theme="light"] td[style*="rgb(255, 128, 0)" i],
-body.admin-body[data-theme="light"] .card [style*="#ff8c00" i]:not(thead *):not(tfoot *),
-body.admin-body[data-theme="light"] .card [style*="#FF8C00" i]:not(thead *):not(tfoot *),
-body.admin-body[data-theme="light"] .card [style*="#ff8000" i]:not(thead *):not(tfoot *),
+body.admin-body[data-theme="light"] .card [style*="#f47c2d" i]:not(thead *):not(tfoot *),
+body.admin-body[data-theme="light"] .card [style*="#f47c2d" i]:not(thead *):not(tfoot *),
+body.admin-body[data-theme="light"] .card [style*="#f47c2d" i]:not(thead *):not(tfoot *),
 body.admin-body[data-theme="light"] .card [style*="#f47c2d" i]:not(thead *):not(tfoot *) {
   color: var(--grade-d, #c2410c) !important;
 }
@@ -765,15 +765,15 @@ body.admin-body[data-theme="light"] td[style*="var(--clr-warning"],
 body.admin-body[data-theme="light"] td [style*="var(--clr-warning"],
 body.admin-body[data-theme="light"] td[style*="var(--clr-danger"],
 body.admin-body[data-theme="light"] td [style*="var(--clr-danger"],
-body.admin-body[data-theme="light"] td [style*="#FFFF00" i]:not(.grid-grade-val):not(.grid-grade-star),
 body.admin-body[data-theme="light"] td [style*="#facc15" i]:not(.grid-grade-val):not(.grid-grade-star),
-body.admin-body[data-theme="light"] td [style*="#95ff00" i]:not(.grid-grade-val):not(.grid-grade-star),
+body.admin-body[data-theme="light"] td [style*="#facc15" i]:not(.grid-grade-val):not(.grid-grade-star),
+body.admin-body[data-theme="light"] td [style*="#6ce615" i]:not(.grid-grade-val):not(.grid-grade-star),
 body.admin-body[data-theme="light"] td [style*="#70e000" i]:not(.grid-grade-val):not(.grid-grade-star),
 body.admin-body[data-theme="light"] td [style*="#6ce615" i]:not(.grid-grade-val):not(.grid-grade-star),
-body.admin-body[data-theme="light"] td [style*="#00c000" i]:not(.grid-grade-val):not(.grid-grade-star),
 body.admin-body[data-theme="light"] td [style*="#22c55e" i]:not(.grid-grade-val):not(.grid-grade-star),
-body.admin-body[data-theme="light"] td [style*="#ff8c00" i]:not(.grid-grade-val):not(.grid-grade-star),
-body.admin-body[data-theme="light"] td [style*="#ff8000" i]:not(.grid-grade-val):not(.grid-grade-star),
+body.admin-body[data-theme="light"] td [style*="#22c55e" i]:not(.grid-grade-val):not(.grid-grade-star),
+body.admin-body[data-theme="light"] td [style*="#f47c2d" i]:not(.grid-grade-val):not(.grid-grade-star),
+body.admin-body[data-theme="light"] td [style*="#f47c2d" i]:not(.grid-grade-val):not(.grid-grade-star),
 body.admin-body[data-theme="light"] td [style*="#f47c2d" i]:not(.grid-grade-val):not(.grid-grade-star),
 body.admin-body[data-theme="light"] td [style*="#ff0000" i]:not(.grid-grade-val):not(.grid-grade-star),
 body.admin-body[data-theme="light"] td [style*="#ef4444" i]:not(.grid-grade-val):not(.grid-grade-star) {
@@ -823,15 +823,15 @@ body.admin-body[data-theme="light"] .blueprint-table-row td:nth-child(8) .bp-set
   color: #0f172a !important;
 }
 body.admin-body[data-theme="light"] .blueprint-table-row td:nth-child(9) .bp-setting-badge,
-body.admin-body[data-theme="light"] .blueprint-table-row .bp-setting-badge[style*="#FFFF00" i],
-body.admin-body[data-theme="light"] .blueprint-table-row .bp-setting-badge[style*="#ffff00" i] {
+body.admin-body[data-theme="light"] .blueprint-table-row .bp-setting-badge[style*="#facc15" i],
+body.admin-body[data-theme="light"] .blueprint-table-row .bp-setting-badge[style*="#facc15" i] {
   color: var(--grade-c, #b58900) !important;
 }
 body.admin-body[data-theme="light"] .blueprint-table-row td:nth-child(10) span {
   color: var(--primary-tactical, #eeeeee) !important;
 }
 body.admin-body[data-theme="light"] .blueprint-table-row .badge-answer-type {
-  color: var(--grade-a, #00c000) !important;
+  color: var(--grade-a, #22c55e) !important;
 }
 
 /* D. Modules Management (#modules) in Light Mode */
@@ -1412,7 +1412,7 @@ body.admin-body[data-theme="light"] {
 
 /* ── ADMIN DATA CARDS (NAVY: OPSI A | LIGHT: OPSI B HEADER STRIP NAVY + WHITE BODY) ── */
 .admin-test-card {
-  background: #131C31;
+  background: var(--hdr-dark);
   border: 1px solid rgba(255, 255, 255, 0.12);
   border-radius: 10px;
   overflow: hidden;
@@ -1474,7 +1474,7 @@ body.admin-body[data-theme="light"] .admin-test-card-footer {
 }
 body.admin-body[data-theme="light"] #admin-bottom-infobar,
 body.admin-body[data-theme="light"] .workspace-lower-panel {
-  background: #131C31 !important;
+  background: var(--hdr-dark) !important;
   border-top: 1px solid rgba(255, 255, 255, 0.12) !important;
   color: #cccccc !important;
 }
@@ -1650,13 +1650,13 @@ body.admin-body[data-theme="light"] th.col-sticky-2 {
 
 body.admin-body[data-theme="light"] .btn-level-up-cell {
   background: rgba(var(--grade-a-rgb), 0.12) !important;
-  border-color: var(--grade-a, #00c000) !important;
-  color: var(--grade-a, #00c000) !important;
+  border-color: var(--grade-a, #22c55e) !important;
+  color: var(--grade-a, #22c55e) !important;
 }
 
 body.admin-body[data-theme="light"] .btn-level-up-cell:hover {
   background: rgba(var(--grade-a-rgb), 0.22) !important;
-  border-color: var(--grade-a, #00c000) !important;
+  border-color: var(--grade-a, #22c55e) !important;
 }
 
 /* GLOBAL INTER SSOT FOR ALL FORM CONTROLS (Checkboxes, Radios, Color Pickers, Hex Inputs, Buttons) */
@@ -1797,7 +1797,7 @@ html[data-institution="TOP"] body.admin-body thead th[class*="super-hdr-theme-"]
 html[data-institution="TOP"] body.admin-body #class-attendance-grid th[class*="super-hdr-theme-"],
 html[data-institution="TOP"] body.admin-body thead tr.datagrid-super-header-row th.super-hdr,
 html[data-institution="TOP"] body.admin-body thead th[class*="col-subhdr-theme-"] {
-  background: #131c31 !important;
+  background: var(--hdr-dark) !important;
 }
 /* Clearer Vertical Group Dividers */
 body.admin-body table.has-super-headers th.super-hdr,
@@ -2437,7 +2437,7 @@ body.admin-body .modal-box {
   box-shadow: var(--satin-shadow-card) !important;
 }
 
-/* Satin Ghost-to-Solid CTA Buttons (Standby Ghost stays clean/transparent; hairline rim + matte press feedback) */
+/* Satin Borderless Solid CTA Buttons inside Dark Chrome Bars (D2 -> D3 hover, zero white outline) */
 body.admin-body .exam-unified-footer .btn-wireframe-normal,
 body.admin-body .exam-unified-footer .btn-wireframe-remidi,
 body.admin-body .exam-unified-footer .btn-wireframe-close,
@@ -2445,11 +2445,36 @@ body.admin-body .inline-wiz-btn,
 body.admin-body .btn-cta-close,
 body.admin-body .btn-cta-action,
 body.admin-body .btn-cta-primary,
-body.admin-body .btn-modal-close-left,
-body.admin-body .bottom-infobar-right .btn {
+body.admin-body .btn-modal-close-left {
   background-image: none !important;
   box-shadow: var(--satin-shadow-btn-dark) !important;
   transition: background 220ms var(--satin-ease), box-shadow 220ms var(--satin-ease), border-color 220ms var(--satin-ease), color 180ms var(--satin-ease), filter 180ms var(--satin-ease) !important;
+}
+
+body.admin-body .bottom-infobar-right .btn,
+body.admin-body .bottom-infobar-right button {
+  background: var(--dark-chrome, #262626) !important;
+  background-image: none !important;
+  border: none !important;
+  border-radius: 6px !important;
+  color: #e5e7eb !important;
+  box-shadow: none !important;
+  transition: background 220ms var(--satin-ease), color 180ms var(--satin-ease), box-shadow 220ms var(--satin-ease) !important;
+}
+
+body.admin-body .bottom-infobar-right .btn:hover:not(:disabled),
+body.admin-body .bottom-infobar-right button:hover:not(:disabled) {
+  background: var(--dark-hover, #333333) !important;
+  color: #ffffff !important;
+}
+
+body.admin-body .bottom-infobar-right .btn[style*="background:#38bdf8"],
+body.admin-body .bottom-infobar-right .btn[style*="background: #38bdf8"],
+body.admin-body .bottom-infobar-right .btn.active,
+body.admin-body .bottom-infobar-right button.active {
+  background: #38bdf8 !important;
+  color: #090d16 !important;
+  border: none !important;
 }
 
 body.admin-body .exam-unified-footer .btn-wireframe-normal:active:not(:disabled),
@@ -2458,7 +2483,8 @@ body.admin-body .inline-wiz-btn:active:not(:disabled),
 body.admin-body .btn-cta-close:active:not(:disabled),
 body.admin-body .btn-cta-action:active:not(:disabled),
 body.admin-body .btn-cta-primary:active:not(:disabled),
-body.admin-body .bottom-infobar-right .btn:active:not(:disabled) {
+body.admin-body .bottom-infobar-right .btn:active:not(:disabled),
+body.admin-body .bottom-infobar-right button:active:not(:disabled) {
   box-shadow: var(--satin-shadow-btn-active) !important;
 }
 

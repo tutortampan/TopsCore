@@ -60,8 +60,8 @@
   --grade-d: #f47c2d;
   --grade-d-rgb: 244, 124, 45;
 
-  --grade-e: #f87171;
-  --grade-e-rgb: 248, 113, 113;
+  --grade-e: #ef4444;
+  --grade-e-rgb: 239, 68, 68;
 
   /* Question Answer Evaluations (Result Page & Answer Logs) - SSOT Bindings */
   --eval-correct: var(--grade-a);
@@ -562,7 +562,7 @@ button:active,
 .btn-success:hover:not([disabled]):not(:disabled),
 .btn-green:hover:not([disabled]):not(:disabled),
 .btn-outline-success:hover:not([disabled]):not(:disabled) {
-  background: rgba(var(--grade-a-rgb, 0, 192, 0), 0.15) !important;
+  background: rgba(var(--grade-a-rgb, 34, 197, 94), 0.15) !important;
   border-color: var(--grade-a) !important;
   color: var(--grade-a) !important;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35) !important;
@@ -1538,7 +1538,7 @@ tbody tr:last-child td {
   text-shadow: none !important;
 }
 
-/* D: Grade D (30-59%) - Dark Orange #FF8C00 */
+/* D: Grade D (30-59%) - Dark Orange #f47c2d */
 .grade-D {
   background: rgba(var(--grade-d-rgb), 0.16) !important;
   color: var(--grade-d) !important;
@@ -2454,13 +2454,17 @@ body[data-institution="CEC"][data-theme="light"] {
   --bg-canvas: #141414;
   --bg-surface: #ffffff;
   --bg-inset: #ebecee;
-  --tier-canvas: #d5d5d5;
+  --dark-void: #000000;
+  --dark-anchor: #141414;
+  --dark-chrome: #262626;
+  --dark-hover: #333333;
+  --tier-canvas: var(--dark-hover);
   --tier-card: #ffffff;
   --tier-inset: #e4e4e4;
   --tier-input: #f5f5f5;
   --tier-hairline: rgba(20, 20, 20, 0.08);
   --tier-hairline-strong: rgba(20, 20, 20, 0.22);
-  --hdr-dark: #141414;
+  --hdr-dark: var(--dark-anchor);
   --clr-bg: #141414;
   --clr-surface: #ffffff;
   --clr-surface-1: #ffffff;
@@ -2520,13 +2524,17 @@ body[data-institution="TOP"][data-theme="light"] {
   --bg-canvas: #131c31;
   --bg-surface: #ffffff;
   --bg-inset: #e6e9f0;
-  --tier-canvas: #d3d6de;
+  --dark-void: #000000;
+  --dark-anchor: #0e1626;
+  --dark-chrome: #1c2842;
+  --dark-hover: #273657;
+  --tier-canvas: var(--dark-hover);
   --tier-card: #ffffff;
   --tier-inset: #e1e5ee;
   --tier-input: #f4f6fa;
   --tier-hairline: rgba(19, 28, 49, 0.08);
   --tier-hairline-strong: rgba(19, 28, 49, 0.22);
-  --hdr-dark: #131c31;
+  --hdr-dark: var(--dark-anchor);
   --clr-bg: #131c31;
   --clr-surface: #ffffff;
   --clr-surface-1: #ffffff;
@@ -2552,7 +2560,7 @@ body[data-institution="TOP"][data-theme="light"] {
 
 [data-institution="TOP"] .login-header-brand,
 [data-institution="TOP"] .top-navy-header {
-  background: #131c31 !important;
+  background: var(--hdr-dark) !important;
   color: #eeeeee !important;
 }
 
@@ -2594,8 +2602,8 @@ body[data-institution="TOP"][data-theme="light"] {
 }
 [data-institution="TOP"] .topscore-top-banner,
 [data-institution="TOP"] #top-institution-banner {
-  background: #131c31 !important;
-  background-color: #131c31 !important;
+  background: var(--hdr-dark) !important;
+  background-color: var(--hdr-dark) !important;
   color: #eeeeee !important;
 }
 

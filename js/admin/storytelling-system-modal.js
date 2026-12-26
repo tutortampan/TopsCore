@@ -94,7 +94,7 @@ export async function openStorytellingSystemModal(options = {}) {
           </span>
           <span style="font-size:14px; font-weight:var(--fw-strong); color:#f8fafc;">Storytelling System — ${escapeHtml(className)}</span>
         </div>
-        <button type="button" id="stt-sys-close" style="width:30px; height:30px; border-radius:6px; border:1px solid rgba(148,163,184,0.25); background:transparent; color:#94a3b8; cursor:pointer; font-size:16px; font-weight:var(--fw-strong);">&times;</button>
+        <button type="button" id="stt-sys-close" style="width:30px; height:30px; border-radius:6px; border:none; background:var(--dark-chrome, #262626); color:#94a3b8; cursor:pointer; font-size:16px; font-weight:var(--fw-strong);">&times;</button>
       </div>
 
       <div style="padding:10px; display:flex; flex-direction:column; gap:10px;">
@@ -161,7 +161,7 @@ export async function openStorytellingSystemModal(options = {}) {
       </div>
 
       <div style="height:50px; padding:0 10px; background:#111827; border-top:1px solid rgba(148,163,184,0.16); display:flex; align-items:center; justify-content:flex-end; gap:10px;">
-        <button type="button" id="stt-sys-cancel" style="height:30px; padding:0 10px; border-radius:6px; border:1px solid rgba(148,163,184,0.3); background:transparent; color:#cbd5e1; font-size:12px; font-weight:var(--fw-strong); cursor:pointer;">Cancel</button>
+        <button type="button" id="stt-sys-cancel" style="height:30px; padding:0 10px; border-radius:6px; border:none; background:var(--dark-chrome, #262626); color:#cbd5e1; font-size:12px; font-weight:var(--fw-strong); cursor:pointer;">Cancel</button>
         <button type="button" id="stt-sys-save" style="height:30px; padding:0 10px; border-radius:6px; border:1px solid rgba(56,189,248,0.6); background:#38bdf8; color:#090d16; font-size:12px; font-weight:var(--fw-strong); cursor:pointer;">Save &amp; Apply to All Tests</button>
       </div>
     </div>

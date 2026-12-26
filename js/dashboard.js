@@ -92,17 +92,17 @@ import {
         '#2dd4bf': { textClr: '#0e7490', badgeBg: '#0e7490', badgeTxt: '#cccccc', tintRgb: '14, 116, 144', tintAlpha: 0.09 },
         '#0e7490': { textClr: '#0e7490', badgeBg: '#0e7490', badgeTxt: '#cccccc', tintRgb: '14, 116, 144', tintAlpha: 0.09 },
         '#00d2ff': { textClr: '#0369a1', badgeBg: '#0369a1', badgeTxt: '#cccccc', tintRgb: '3, 105, 161', tintAlpha: 0.08 },
-        '#00c000': { textClr: '#2e6f24', badgeBg: '#2e6f24', badgeTxt: '#cccccc', tintRgb: '46, 111, 36', tintAlpha: 0.09 },
+        '#22c55e': { textClr: '#2e6f24', badgeBg: '#2e6f24', badgeTxt: '#cccccc', tintRgb: '46, 111, 36', tintAlpha: 0.09 },
         '#70e000': { textClr: '#65a30d', badgeBg: '#65a30d', badgeTxt: '#cccccc', tintRgb: '101, 163, 13', tintAlpha: 0.09 },
-        '#95ff00': { textClr: '#65a30d', badgeBg: '#65a30d', badgeTxt: '#cccccc', tintRgb: '101, 163, 13', tintAlpha: 0.09 },
+        '#6ce615': { textClr: '#65a30d', badgeBg: '#65a30d', badgeTxt: '#cccccc', tintRgb: '101, 163, 13', tintAlpha: 0.09 },
         '#6ce615': { textClr: '#65a30d', badgeBg: '#65a30d', badgeTxt: '#cccccc', tintRgb: '101, 163, 13', tintAlpha: 0.09 },
         '#00e676': { textClr: '#2e6f24', badgeBg: '#2e6f24', badgeTxt: '#cccccc', tintRgb: '46, 111, 36', tintAlpha: 0.09 },
         '#22c55e': { textClr: '#2e6f24', badgeBg: '#2e6f24', badgeTxt: '#cccccc', tintRgb: '46, 111, 36', tintAlpha: 0.09 },
-        '#ffff00': { textClr: '#b58900', badgeBg: '#b58900', badgeTxt: '#eeeeee', tintRgb: '181, 137, 0', tintAlpha: 0.10 },
         '#facc15': { textClr: '#b58900', badgeBg: '#b58900', badgeTxt: '#eeeeee', tintRgb: '181, 137, 0', tintAlpha: 0.10 },
-        '#ff8000': { textClr: '#ea580c', badgeBg: '#ea580c', badgeTxt: '#cccccc', tintRgb: '234, 88, 12', tintAlpha: 0.10 },
-        '#ff8c00': { textClr: '#ea580c', badgeBg: '#ea580c', badgeTxt: '#cccccc', tintRgb: '234, 88, 12', tintAlpha: 0.10 },
-        '#f47c2d': { textClr: '#ea580c', badgeBg: '#ea580c', badgeTxt: '#cccccc', tintRgb: '234, 88, 12', tintAlpha: 0.10 },
+        '#facc15': { textClr: '#b58900', badgeBg: '#b58900', badgeTxt: '#eeeeee', tintRgb: '181, 137, 0', tintAlpha: 0.10 },
+        '#f47c2d': { textClr: '#f47c2d', badgeBg: '#f47c2d', badgeTxt: '#cccccc', tintRgb: '234, 88, 12', tintAlpha: 0.10 },
+        '#f47c2d': { textClr: '#f47c2d', badgeBg: '#f47c2d', badgeTxt: '#cccccc', tintRgb: '234, 88, 12', tintAlpha: 0.10 },
+        '#f47c2d': { textClr: '#f47c2d', badgeBg: '#f47c2d', badgeTxt: '#cccccc', tintRgb: '234, 88, 12', tintAlpha: 0.10 },
         '#ff0000': { textClr: '#b91c2e', badgeBg: '#b91c2e', badgeTxt: '#cccccc', tintRgb: '185, 28, 46', tintAlpha: 0.09 },
         '#ef4444': { textClr: '#b91c2e', badgeBg: '#b91c2e', badgeTxt: '#cccccc', tintRgb: '185, 28, 46', tintAlpha: 0.09 },
       };
@@ -251,7 +251,7 @@ import {
     if (genderEl) {
       genderEl.textContent = gText;
       if (gRaw === 'female') {
-        genderEl.style.color = 'var(--quad-a, #ff2d87)';
+        genderEl.style.color = 'var(--quad-a, #ef4444)';
       } else if (gRaw === 'male') {
         genderEl.style.color = 'var(--primary-tactical, #38bdf8)';
       } else {
@@ -1138,7 +1138,7 @@ import {
           faceStatus.style.color = '#22c55e';
           faceStatus.textContent = 'Face Centered ✓';
         } else {
-          faceStatus.style.color = '#fbbf24';
+          faceStatus.style.color = '#facc15';
           faceStatus.textContent = res?.message || 'Center face in frame';
         }
       } catch {
@@ -1319,9 +1319,9 @@ import {
         existing.id = 'mic-permission-gate-modal';
         existing.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(9,13,22,0.92);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:10px;box-sizing:border-box;';
         existing.innerHTML = `
-          <div style="width:100%;max-width:420px;background:#0f172a;border:1px solid rgba(255,45,135,0.45);border-radius:10px;padding:20px;display:flex;flex-direction:column;gap:10px;box-sizing:border-box;box-shadow:0 20px 50px rgba(0,0,0,0.6);">
+          <div style="width:100%;max-width:420px;background:#0f172a;border:1px solid rgba(239, 68, 68,0.45);border-radius:10px;padding:20px;display:flex;flex-direction:column;gap:10px;box-sizing:border-box;box-shadow:0 20px 50px rgba(0,0,0,0.6);">
             <div style="display:flex;align-items:center;gap:10px;">
-              <div style="width:40px;height:40px;min-width:40px;border-radius:10px;background:rgba(255,45,135,0.15);border:1px solid rgba(255,45,135,0.4);display:flex;align-items:center;justify-content:center;color:#ff2d87;">
+              <div style="width:40px;height:40px;min-width:40px;border-radius:10px;background:rgba(239, 68, 68,0.15);border:1px solid rgba(239, 68, 68,0.4);display:flex;align-items:center;justify-content:center;color:#ef4444;">
                 ${getSvgIcon('mic', 20)}
               </div>
               <div style="display:flex;flex-direction:column;gap:2px;">
@@ -1329,10 +1329,10 @@ import {
                 <div style="font-size:12px;color:#94a3b8;">Required before entering exams &amp; speaking tasks</div>
               </div>
             </div>
-            <div id="mic-gate-status-msg" style="font-size:12px;line-height:1.5;color:#fbbf24;background:rgba(245,158,11,0.1);border:1px solid rgba(245,158,11,0.3);border-radius:8px;padding:10px;">
+            <div id="mic-gate-status-msg" style="font-size:12px;line-height:1.5;color:#facc15;background:rgba(245,158,11,0.1);border:1px solid rgba(245,158,11,0.3);border-radius:8px;padding:10px;">
               Your microphone is not active yet. Please allow microphone access to continue.
             </div>
-            <button type="button" id="btn-mic-gate-enable" style="width:100%;height:40px;min-height:40px;border-radius:8px;border:1.5px solid var(--grade-a, #00c000);background:var(--grade-a, #00c000);color:#090D16;font-size:12px;font-weight:800;letter-spacing:0.4px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;">
+            <button type="button" id="btn-mic-gate-enable" style="width:100%;height:40px;min-height:40px;border-radius:8px;border:1.5px solid var(--grade-a, #22c55e);background:var(--grade-a, #22c55e);color:#090D16;font-size:12px;font-weight:800;letter-spacing:0.4px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;">
               ${getSvgIcon('mic', 16)}
               <span>ALLOW &amp; TEST MICROPHONE</span>
             </button>
@@ -3841,7 +3841,7 @@ import {
           if (avgScoreDisplay) avgScoreDisplay.textContent = `${avgPct}%`;
         } else {
           overallGrade = 'X';
-          targetColor = 'var(--grade-c, #ffff00)';
+          targetColor = 'var(--grade-c, #facc15)';
           rgbColor = '245, 158, 11';
           if (gradeBadgeValue) gradeBadgeValue.textContent = 'X';
           if (avgScoreDisplay) avgScoreDisplay.textContent = '—';
@@ -5680,9 +5680,9 @@ import {
         }
         if (active && active.session_type === 'EXAM') {
           badge.textContent = 'EXAM';
-          badge.style.background = 'rgba(255,45,135,0.22)';
-          badge.style.color = '#ff2d87';
-          badge.style.borderColor = '#ff2d87';
+          badge.style.background = 'rgba(239, 68, 68,0.22)';
+          badge.style.color = '#ef4444';
+          badge.style.borderColor = '#ef4444';
           badge.style.display = 'inline-flex';
         } else {
           badge.textContent = '';
@@ -7039,13 +7039,13 @@ import {
           const memberPhoto = st.avatar_url || st.photo_url;
           const gradeKey = String(st.grade || 'E').toUpperCase();
           const gradeCssVarMap = {
-            '★': 'var(--grade-ink-star, #00c000)',
-            'S': 'var(--grade-ink-star, #00c000)',
-            'A': 'var(--grade-ink-a, #00c000)',
+            '★': 'var(--grade-ink-star, #22c55e)',
+            'S': 'var(--grade-ink-star, #22c55e)',
+            'A': 'var(--grade-ink-a, #22c55e)',
             'B': 'var(--grade-ink-b, #70e000)',
-            'C': 'var(--grade-ink-c, #ffff00)',
-            'R': 'var(--grade-ink-c, #ffff00)',
-            'D': 'var(--grade-ink-d, #ff8000)',
+            'C': 'var(--grade-ink-c, #facc15)',
+            'R': 'var(--grade-ink-c, #facc15)',
+            'D': 'var(--grade-ink-d, #f47c2d)',
             'E': 'var(--grade-ink-e, #ff0000)',
             'F': 'var(--grade-ink-e, #ff0000)',
           };

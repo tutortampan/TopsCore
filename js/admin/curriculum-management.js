@@ -12,11 +12,11 @@ import { renderBoardTutorsView } from './board-tutors.js?v=20261217_v1';
 
 // Theme Colors (SSOT Vault)
 const C = {
-  STAR: 'var(--grade-star, #00c000)',
-  A: 'var(--grade-a, #00c000)',
+  STAR: 'var(--grade-star, #22c55e)',
+  A: 'var(--grade-a, #22c55e)',
   B: 'var(--grade-b, #70e000)',
-  C: 'var(--grade-c, #ffff00)',
-  D: 'var(--grade-d, #ff8000)',
+  C: 'var(--grade-c, #facc15)',
+  D: 'var(--grade-d, #f47c2d)',
   E: 'var(--grade-e, #ff0000)',
   TACT: '#38bdf8',
   MUTED: '#94a3b8',
@@ -362,8 +362,8 @@ export async function renderCurriculum(area) {
         const topbarTabs = [
           { id: 'CEC', label: 'CEC — Cake English Course', icon: '', val: `${cecCount} Batches`, valColor: C.TACT },
           { id: 'TOP', label: 'TOP — Top Occupational Program', icon: '', val: `${topCount} Batches`, valColor: C.ORANGE },
-          { id: 'CEC_TUTORS', label: 'CEC — Tutors', icon: '', val: 'CEC', valColor: 'var(--grade-b, #95ff00)' },
-          { id: 'TOP_TUTORS', label: 'TOP — Tutors', icon: '', val: 'TOP', valColor: 'var(--quad-a, #ff2d87)' }
+          { id: 'CEC_TUTORS', label: 'CEC — Tutors', icon: '', val: 'CEC', valColor: 'var(--grade-b, #6ce615)' },
+          { id: 'TOP_TUTORS', label: 'TOP — Tutors', icon: '', val: 'TOP', valColor: 'var(--quad-a, #ef4444)' }
         ];
         const visibleTabs = activeTenant === 'ALL'
           ? topbarTabs
@@ -568,13 +568,13 @@ export async function renderCurriculum(area) {
         let statusTag = 'Inactive';
         if (b.is_active && activeStudentCount > 0) {
           statusTag = 'Active';
-          statusBadge = `<span class="status-tag status-active" data-status="active" style="color:var(--grade-a, #00c000);font-size: 12px;font-weight:var(--fw-strong);">Active</span>`;
+          statusBadge = `<span class="status-tag status-active" data-status="active" style="color:var(--grade-a, #22c55e);font-size: 12px;font-weight:var(--fw-strong);">Active</span>`;
         } else if (b.is_active && studentCount === 0) {
           statusTag = 'Ongoing';
           statusBadge = `<span class="status-tag status-ongoing" data-status="ongoing" style="color:var(--primary-tactical, #38bdf8);font-size: 12px;font-weight:var(--fw-strong);">Ongoing</span>`;
         } else {
           statusTag = 'Completed';
-          statusBadge = `<span class="status-tag status-completed" data-status="completed" style="color:var(--grade-a, #00c000);font-size: 12px;font-weight:var(--fw-strong);">Completed</span>`;
+          statusBadge = `<span class="status-tag status-completed" data-status="completed" style="color:var(--grade-a, #22c55e);font-size: 12px;font-weight:var(--fw-strong);">Completed</span>`;
         }
 
         const schedCfg = getBatchScheduleConfig(b);
@@ -700,8 +700,8 @@ export async function renderCurriculum(area) {
           <div style="display:inline-flex;align-items:center;gap:6px;font-size: 12px;">
             <span style="color:#64748b;font-weight:var(--fw-strong);text-transform:uppercase;margin-right:2px;">Filter:</span>
             <button type="button" onclick="window._setBoardBatchFilter('ALL')" style="height:30px !important;line-height:30px !important;padding:0 10px;border-radius:4px;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;${curBatchFilter === 'ALL' ? 'background:#38bdf8;color:#060b18;border:none;' : 'background:rgba(255,255,255,0.06);color:var(--admin-text-muted, #94a3b8);border:1px solid rgba(255,255,255,0.1);'}">ALL (${processedBatches.length})</button>
-            <button type="button" onclick="window._setBoardBatchFilter('ACTIVE')" style="height:30px !important;line-height:30px !important;padding:0 10px;border-radius:4px;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;${curBatchFilter === 'ACTIVE' ? 'background:var(--quad-c);color:#060b18;border:none;' : 'background:rgba(149,255,0,0.1);color:var(--quad-c);border:1px solid rgba(149,255,0,0.3);'}">ACTIVE (${processedBatches.filter(b => b.isActive).length})</button>
-            <button type="button" onclick="window._setBoardBatchFilter('COMPLETED')" style="height:30px !important;line-height:30px !important;padding:0 10px;border-radius:4px;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;${curBatchFilter === 'COMPLETED' ? 'background:var(--quad-b);color:#060b18;border:none;' : 'background:rgba(255,140,0,0.1);color:var(--quad-b);border:1px solid rgba(255,140,0,0.3);'}">COMPLETED (${processedBatches.filter(b => !b.isActive).length})</button>
+            <button type="button" onclick="window._setBoardBatchFilter('ACTIVE')" style="height:30px !important;line-height:30px !important;padding:0 10px;border-radius:4px;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;${curBatchFilter === 'ACTIVE' ? 'background:var(--quad-c);color:#060b18;border:none;' : 'background:rgba(108, 230, 21,0.1);color:var(--quad-c);border:1px solid rgba(108, 230, 21,0.3);'}">ACTIVE (${processedBatches.filter(b => b.isActive).length})</button>
+            <button type="button" onclick="window._setBoardBatchFilter('COMPLETED')" style="height:30px !important;line-height:30px !important;padding:0 10px;border-radius:4px;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;${curBatchFilter === 'COMPLETED' ? 'background:var(--quad-b);color:#060b18;border:none;' : 'background:rgba(244, 124, 45,0.1);color:var(--quad-b);border:1px solid rgba(244, 124, 45,0.3);'}">COMPLETED (${processedBatches.filter(b => !b.isActive).length})</button>
             <button type="button" onclick="window._setBoardBatchFilter('SCORED')" style="height:30px !important;line-height:30px !important;padding:0 10px;border-radius:4px;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;${curBatchFilter === 'SCORED' ? 'background:var(--grade-star, #a855f7);color:#060b18;border:none;' : 'background:rgba(192,132,252,0.1);color:var(--grade-star, #a855f7);border:1px solid rgba(192,132,252,0.3);'}">SCORED (${processedBatches.filter(b => b.avgScore !== null).length})</button>
           </div>
         `;
@@ -752,7 +752,7 @@ export async function renderCurriculum(area) {
               <select onchange="window._onBoardBatchDurationChange('${b.id}', this.value, ${sc.meetingsPerWeek})" style="height:20px;padding:0 4px;font-size:12px;font-weight:var(--fw-strong);background:var(--admin-input-bg,#0b1324);color:var(--cyan-adaptive,#38bdf8);border:1px solid rgba(56,189,248,0.45);border-radius:3px;cursor:pointer;" title="Program Duration (Weeks)">
                 ${Array.from(new Set([1,2,3,4,5,6,7,8,9,10,11,12,sc.durationWeeks])).sort((a,b)=>a-b).map(w => `<option value="${w}" ${sc.durationWeeks === w ? 'selected' : ''}>${w}W</option>`).join('')}
               </select>
-              <select onchange="window._onBoardBatchDurationChange('${b.id}', ${sc.durationWeeks}, this.value)" style="height:20px;padding:0 4px;font-size:12px;font-weight:var(--fw-strong);background:var(--admin-input-bg,#0b1324);color:var(--grade-b,#95ff00);border:1px solid rgba(149,255,0,0.4);border-radius:3px;cursor:pointer;" title="Meetings Per Week">
+              <select onchange="window._onBoardBatchDurationChange('${b.id}', ${sc.durationWeeks}, this.value)" style="height:20px;padding:0 4px;font-size:12px;font-weight:var(--fw-strong);background:var(--admin-input-bg,#0b1324);color:var(--grade-b,#6ce615);border:1px solid rgba(108, 230, 21,0.4);border-radius:3px;cursor:pointer;" title="Meetings Per Week">
                 ${[7,6,5,4,3,2,1].map(m => `<option value="${m}" ${sc.meetingsPerWeek === m ? 'selected' : ''}>${m}/wk</option>`).join('')}
               </select>
             </div>`;
@@ -780,15 +780,15 @@ export async function renderCurriculum(area) {
               ${isEditMode ? `<td style="text-align:center;padding:0 8px;font-size:12px;border-right:2px solid var(--admin-border-divider,rgba(255,255,255,0.18));white-space:nowrap;">${durCellHtml}</td>` : ''}
 
               <!-- 1st Level -->
-              <td style="text-align:center;padding:0 8px;font-weight:var(--fw-strong);color:var(--grade-b, #95ff00);font-variant-numeric:tabular-nums;border-right:1px solid var(--admin-border-subtle,rgba(255,255,255,0.04));white-space:nowrap;">${b.l1.std}</td>
+              <td style="text-align:center;padding:0 8px;font-weight:var(--fw-strong);color:var(--grade-b, #6ce615);font-variant-numeric:tabular-nums;border-right:1px solid var(--admin-border-subtle,rgba(255,255,255,0.04));white-space:nowrap;">${b.l1.std}</td>
               <td style="text-align:right;padding:0 10px;border-right:2px solid var(--admin-border-divider,rgba(255,255,255,0.18));white-space:nowrap;">${b.l1.attHtml}</td>
 
               <!-- 2nd Level -->
-              <td style="text-align:center;padding:0 8px;font-weight:var(--fw-strong);color:var(--grade-d, #ff8c00);font-variant-numeric:tabular-nums;border-right:1px solid var(--admin-border-subtle,rgba(255,255,255,0.04));white-space:nowrap;">${b.l2.std}</td>
+              <td style="text-align:center;padding:0 8px;font-weight:var(--fw-strong);color:var(--grade-d, #f47c2d);font-variant-numeric:tabular-nums;border-right:1px solid var(--admin-border-subtle,rgba(255,255,255,0.04));white-space:nowrap;">${b.l2.std}</td>
               <td style="text-align:right;padding:0 10px;border-right:2px solid var(--admin-border-divider,rgba(255,255,255,0.18));white-space:nowrap;">${b.l2.attHtml}</td>
 
               <!-- 3rd Level -->
-              <td style="text-align:center;padding:0 8px;font-weight:var(--fw-strong);color:var(--quad-a, #ff2d87);font-variant-numeric:tabular-nums;border-right:1px solid var(--admin-border-subtle,rgba(255,255,255,0.04));white-space:nowrap;">${b.l3.std}</td>
+              <td style="text-align:center;padding:0 8px;font-weight:var(--fw-strong);color:var(--quad-a, #ef4444);font-variant-numeric:tabular-nums;border-right:1px solid var(--admin-border-subtle,rgba(255,255,255,0.04));white-space:nowrap;">${b.l3.std}</td>
               <td style="text-align:right;padding:0 10px;border-right:2px solid var(--admin-border-divider,rgba(255,255,255,0.18));white-space:nowrap;">${b.l3.attHtml}</td>
 
               <!-- Overall Performance: AVG SCORE | GRD | PASS % -->
@@ -829,7 +829,7 @@ export async function renderCurriculum(area) {
                     <th colspan="2" class="super-hdr super-hdr-theme-b" style="color:var(--quad-b) !important;font-weight:var(--fw-strong);letter-spacing:0.04em;text-align:center;border-right:2px solid rgba(255,255,255,0.22);">
                       2ND LEVEL
                     </th>
-                    <th colspan="2" class="super-hdr super-hdr-theme-a" style="color:#ff2d87 !important;font-weight:var(--fw-strong);letter-spacing:0.04em;text-align:center;border-right:2px solid rgba(255,255,255,0.22);">
+                    <th colspan="2" class="super-hdr super-hdr-theme-a" style="color:#ef4444 !important;font-weight:var(--fw-strong);letter-spacing:0.04em;text-align:center;border-right:2px solid rgba(255,255,255,0.22);">
                       3RD LEVEL
                     </th>
                     <th colspan="3" class="super-hdr super-hdr-overall" style="background:var(--admin-header-bg, #0e1b2f) !important;color:#cccccc !important;font-weight:var(--fw-strong);letter-spacing:0.04em;text-align:center;border-right:2px solid rgba(255,255,255,0.22);">
@@ -887,21 +887,21 @@ export async function renderCurriculum(area) {
                     ${isEditMode ? `<td style="text-align:center;padding:0 6px;border-right:2px solid var(--admin-border-divider,rgba(255,255,255,0.18));white-space:nowrap;">—</td>` : ''}
 
                     <!-- 1st Level Totals -->
-                    <td style="text-align:center;padding:0 8px;color:var(--grade-b, #95ff00);font-weight:var(--fw-strong);font-variant-numeric:tabular-nums;border-right:1px solid var(--admin-border-subtle,rgba(255,255,255,0.06));white-space:nowrap;">${totalL1Students}</td>
-                    <td style="text-align:right;padding:0 10px;color:var(--grade-b, #95ff00);font-weight:var(--fw-strong);font-variant-numeric:tabular-nums;border-right:2px solid var(--admin-border-divider,rgba(255,255,255,0.18));white-space:nowrap;">${avgL1Att > 0 ? `${avgL1Att}%` : '—'}</td>
+                    <td style="text-align:center;padding:0 8px;color:var(--grade-b, #6ce615);font-weight:var(--fw-strong);font-variant-numeric:tabular-nums;border-right:1px solid var(--admin-border-subtle,rgba(255,255,255,0.06));white-space:nowrap;">${totalL1Students}</td>
+                    <td style="text-align:right;padding:0 10px;color:var(--grade-b, #6ce615);font-weight:var(--fw-strong);font-variant-numeric:tabular-nums;border-right:2px solid var(--admin-border-divider,rgba(255,255,255,0.18));white-space:nowrap;">${avgL1Att > 0 ? `${avgL1Att}%` : '—'}</td>
 
                     <!-- 2nd Level Totals -->
-                    <td style="text-align:center;padding:0 8px;color:var(--grade-d, #ff8c00);font-weight:var(--fw-strong);font-variant-numeric:tabular-nums;border-right:1px solid var(--admin-border-subtle,rgba(255,255,255,0.06));white-space:nowrap;">${totalL2Students}</td>
-                    <td style="text-align:right;padding:0 10px;color:var(--grade-d, #ff8c00);font-weight:var(--fw-strong);font-variant-numeric:tabular-nums;border-right:2px solid var(--admin-border-divider,rgba(255,255,255,0.18));white-space:nowrap;">${avgL2Att > 0 ? `${avgL2Att}%` : '—'}</td>
+                    <td style="text-align:center;padding:0 8px;color:var(--grade-d, #f47c2d);font-weight:var(--fw-strong);font-variant-numeric:tabular-nums;border-right:1px solid var(--admin-border-subtle,rgba(255,255,255,0.06));white-space:nowrap;">${totalL2Students}</td>
+                    <td style="text-align:right;padding:0 10px;color:var(--grade-d, #f47c2d);font-weight:var(--fw-strong);font-variant-numeric:tabular-nums;border-right:2px solid var(--admin-border-divider,rgba(255,255,255,0.18));white-space:nowrap;">${avgL2Att > 0 ? `${avgL2Att}%` : '—'}</td>
 
                     <!-- 3rd Level Totals -->
-                    <td style="text-align:center;padding:0 8px;color:var(--quad-a, #ff2d87);font-weight:var(--fw-strong);font-variant-numeric:tabular-nums;border-right:1px solid var(--admin-border-subtle,rgba(255,255,255,0.06));white-space:nowrap;">${totalL3Students}</td>
-                    <td style="text-align:right;padding:0 10px;color:var(--quad-a, #ff2d87);font-weight:var(--fw-strong);font-variant-numeric:tabular-nums;border-right:2px solid var(--admin-border-divider,rgba(255,255,255,0.18));white-space:nowrap;">${avgL3Att > 0 ? `${avgL3Att}%` : '—'}</td>
+                    <td style="text-align:center;padding:0 8px;color:var(--quad-a, #ef4444);font-weight:var(--fw-strong);font-variant-numeric:tabular-nums;border-right:1px solid var(--admin-border-subtle,rgba(255,255,255,0.06));white-space:nowrap;">${totalL3Students}</td>
+                    <td style="text-align:right;padding:0 10px;color:var(--quad-a, #ef4444);font-weight:var(--fw-strong);font-variant-numeric:tabular-nums;border-right:2px solid var(--admin-border-divider,rgba(255,255,255,0.18));white-space:nowrap;">${avgL3Att > 0 ? `${avgL3Att}%` : '—'}</td>
 
                     <!-- Overall Performance Totals -->
                     <td style="text-align:right;padding:0 8px;color:${getGradeColorByScore(overallAvgBatchScore)};font-variant-numeric:tabular-nums;border-right:1px solid var(--admin-border-subtle,rgba(255,255,255,0.06));white-space:nowrap;">${overallAvgBatchScore > 0 ? `${overallAvgBatchScore}%` : '—'}</td>
                     <td style="text-align:center;padding:0 6px;color:${getGradeColorByScore(overallAvgBatchScore)};font-weight:var(--fw-strong);border-right:1px solid var(--admin-border-subtle,rgba(255,255,255,0.06));white-space:nowrap;">${overallAvgBatchScore > 0 ? calculateGrade(overallAvgBatchScore) : '—'}</td>
-                    <td style="text-align:right;padding:0 8px;color:var(--grade-a,#00c000);font-variant-numeric:tabular-nums;border-right:2px solid var(--admin-border-divider,rgba(255,255,255,0.18));white-space:nowrap;">${overallPassRate > 0 ? `${overallPassRate}%` : '—'}</td>
+                    <td style="text-align:right;padding:0 8px;color:var(--grade-a,#22c55e);font-variant-numeric:tabular-nums;border-right:2px solid var(--admin-border-divider,rgba(255,255,255,0.18));white-space:nowrap;">${overallPassRate > 0 ? `${overallPassRate}%` : '—'}</td>
 
                     <!-- Cumulative King & Queen Totals -->
                     <td style="text-align:left;padding:0 10px;border-right:1px solid var(--admin-border-subtle,rgba(255,255,255,0.06));white-space:nowrap;">—</td>

@@ -150,8 +150,8 @@ body.global-edit-mode-on .student-cell-view {
 
 .btn-edit-mode-global.mode-off:hover {
   background: rgba(255, 255, 0, 0.12) !important;
-  border-color: var(--grade-c, #FFFF00) !important;
-  color: var(--grade-c, #FFFF00) !important;
+  border-color: var(--grade-c, #facc15) !important;
+  color: var(--grade-c, #facc15) !important;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35) !important;
 }
 

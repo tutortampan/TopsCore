@@ -77,7 +77,7 @@ function diagnoseErrorReason(targetWord, mistakesList, isSpokenMode = false) {
     return { label: 'Spelling Typo', color: 'var(--grade-c)', icon: getSvgIcon('edit', 12), bg: 'rgba(var(--grade-c-rgb, 255, 255, 0),0.15)', border: 'rgba(var(--grade-c-rgb, 255, 255, 0),0.35)' };
   }
   if (formCount / totalMistakes >= 0.3) {
-    return { label: 'Word Form / Root Error', color: 'var(--grade-d)', icon: getSvgIcon('refresh', 12), bg: 'rgba(var(--grade-d-rgb, 255, 140, 0),0.15)', border: 'rgba(var(--grade-d-rgb, 255, 140, 0),0.35)' };
+    return { label: 'Word Form / Root Error', color: 'var(--grade-d)', icon: getSvgIcon('refresh', 12), bg: 'rgba(var(--grade-d-rgb, 244, 124, 45),0.15)', border: 'rgba(var(--grade-d-rgb, 244, 124, 45),0.35)' };
   }
   return { label: 'Distractor Trap / Concept Error', color: 'var(--grade-star, #a855f7)', icon: getSvgIcon('alert-triangle', 12), bg: 'rgba(var(--grade-star-rgb, 192, 132, 252),0.15)', border: 'rgba(var(--grade-star-rgb, 192, 132, 252),0.35)' };
 }
@@ -301,7 +301,7 @@ export async function renderClassVocabularyAnalytics(container, context = {}) {
         <div style="display:inline-flex; align-items:center; gap:8px; font-size:12px; color:var(--admin-text-muted, #94a3b8); font-weight:var(--fw-strong);">
           <span>Class: <strong style="color:#cccccc;">${escapeHtml(className || 'Class Hub')}</strong></span>
           <span>&bull;</span>
-          <span>Themes: <strong style="color:var(--quad-c, #95ff00);">${themesData.length} Themes</strong></span>
+          <span>Themes: <strong style="color:var(--quad-c, #6ce615);">${themesData.length} Themes</strong></span>
         </div>
       `;
       const centerHtml = `

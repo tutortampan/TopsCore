@@ -788,7 +788,7 @@ export async function renderAcademicGradebook({ container, currentClass, student
 
   // Sync Authoritative Sub-Panel (40px Lower Panel SSOT)
   if (!skipInfobar && typeof window.setBottomInfobar === 'function') {
-    const neutralGhostStyle = 'height:30px !important;min-height:30px !important;max-height:30px !important;line-height:30px !important;padding:0 10px !important;font-size:12px !important;font-weight:var(--fw-strong);border-radius:4px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;background:transparent;border:1px solid rgba(255,255,255,0.2);color:#cbd5e1;transition:all 0.15s ease;';
+    const neutralGhostStyle = 'height:30px !important;min-height:30px !important;max-height:30px !important;line-height:30px !important;padding:0 10px !important;font-size:12px !important;font-weight:var(--fw-strong);border-radius:6px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;background:var(--dark-chrome, #262626);border:none;color:#e5e7eb;transition:all 0.15s ease;';
     const editActiveStyle = 'height:30px !important;min-height:30px !important;max-height:30px !important;line-height:30px !important;padding:0 10px !important;font-size:12px !important;font-weight:var(--fw-strong);border-radius:4px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;background:#38bdf8;border:1px solid #38bdf8;color:#090d16;transition:all 0.15s ease;';
     const leftHtml = `
       <div style="display:flex; align-items:center; gap:8px;">
@@ -804,7 +804,7 @@ export async function renderAcademicGradebook({ container, currentClass, student
         <span>·</span>
         <span>Class Avg: <strong style="color:var(--grade-a);">${classAvgPct}%</strong></span>
         <span>·</span>
-        <span>Passing Rate: <strong style="color:var(--grade-c, #ffff00);">${passRate}%</strong></span>
+        <span>Passing Rate: <strong style="color:var(--grade-c, #facc15);">${passRate}%</strong></span>
       </div>
     `;
 
@@ -910,7 +910,7 @@ function setupGradebookInteractions(container, currentClass, batchMap, levelMap,
       const grade = calculateGrade(pct);
 
       el.style.borderColor = 'var(--grade-b)';
-      el.style.background = 'rgba(149, 255, 0, 0.15)';
+      el.style.background = 'rgba(108, 230, 21, 0.15)';
 
       let saveRes = null;
       const isManualClass = isManualEvaluationClass(currentClass);

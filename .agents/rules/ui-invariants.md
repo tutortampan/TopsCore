@@ -72,7 +72,7 @@ The admin workspace (`admin.html`) strictly enforces a single-screen `100vh` vie
   - **Left (`leftHtml`)**: Search bar / filter controls (when present).
   - **Center (`centerHtml`)**: General page info / summary counters (e.g., `Total Tests`, `Enrolled`, `Class Avg`, schedule status), when present.
   - **Right (`rightHtml`)**: Action buttons, with the **`Edit Mode` button ALWAYS positioned at the far right (paling kanan)**.
-- **Uniform Neutral Standby Color for All Bottom Bar Buttons**: All action buttons inside `#admin-bottom-infobar` / `.workspace-lower-panel` MUST share a uniform neutral dark ghost outline in standby (`background: transparent; border: 1px solid rgba(255,255,255,0.2); color: #cbd5e1;`), highlighting only on hover or when an edit toggle is actively ON.
+- **Uniform Borderless Solid D2→D3 Color for All Bottom Bar Buttons**: All action buttons inside `#admin-bottom-infobar` / `.workspace-lower-panel` MUST share a uniform borderless solid fill elevated from the `D1` bar (`background: var(--dark-chrome); border: none; color: #e5e7eb;`, hover `background: var(--dark-hover); color: #ffffff;`), zero white outline border, highlighting with a solid semantic/accent fill only when an edit toggle is actively ON.
 
 ### 1.4 Centered Loading States & Canonical Component Invariant (Rule SSOT)
 - **Zero Corner-Drifting Rule**: All loading spinners, skeletons, and async messages strictly render centered horizontally and vertically (`display: flex !important; flex-direction: column !important; align-items: center !important; justify-content: center !important; width: 100% !important; height: 100% !important; flex: 1 1 0 !important; margin: auto !important;`). Spinners must NEVER drift into top-left or corners.
@@ -289,7 +289,7 @@ Pemisahan Tegas Warna Akademik vs UI Chrome:
   - **Semua Merah Ikut Grade E**: Error, delete, bahaya, tanda bintang wajib `*`, alert kritis WAJIB merujuk ke Grade E (`--grade-e`, `var(--grade-e)`, `TOPSCORE_COLORS.E`, `.text-fail`).
   - **Semua Kuning Ikut Grade C**: Warning, latency alert, pending, draft WAJIB merujuk ke Grade C (`--grade-c`, `var(--grade-c)`, `TOPSCORE_COLORS.C`, `.text-warning`).
   - **Semua Hijau Ikut Grade A**: Sukses, kelulusan, online, published WAJIB merujuk ke Grade A (`--grade-a`, `var(--grade-a)`, `TOPSCORE_COLORS.A`, `.text-success`).
-  - **Star (★) Independence & Exclusivity**: System Grade `★` (100%) follows `var(--grade-a)` per the **Single Hybrid Light Theme SSOT** (§3.5: TOP `#2E6F24` Kiwi, CEC `#0369A1` Blue Java; Admin Dark `#22C55E`), while Student Test Result Page celebration `PERFECT` (100%) & CSS `--grade-star` use Vibrant Purple (`#a855f7` / `#c084fc`).
+  - **Star (★) Independence & Exclusivity**: System Grade `★` (100%) follows `var(--grade-a)` per the **Single Hybrid Theme SSOT** (§3.5: TOP `#2E6F24` Kiwi / `#22C55E` on dark bar `D1`, CEC `#0369A1` Blue Java / `#38BDF8` on dark bar `D1`), while Student Test Result Page celebration `PERFECT` (100%) & CSS `--grade-star` use Vibrant Purple (`#a855f7` / `#c084fc`).
   - **Dynamic 5-Color Pass-Anchored SSOT**: All score colors, grades, and predicates resolve dynamically from `(score, passMin, maxScore)` via `resolveDynamicTier` (`AGENTS.md` §2.10): `[0, passMin)` split in 2 (`E LESS` / `D ENOUGH`), `[passMin, maxScore]` split in 3 (`C GOOD [Pass]` / `B VERY GOOD` / `A EXCELLENT`, `100% ★` student view = `PERFECT`).
   - **Universal Grade Text & Badge Contrast**: Inside tables (`.grade-circle` / `.leaderboard-grade-chip`), grades render as plain colored letters/stars with **zero capsule fill, border, or glow** (Zero Table Capsule SSOT §4.9). Solid grade blocks outside tables use soft white (`#EEEEEE`) on dark Fruit Palette fills, and dark ink (`#141414`) on bright Durian (`#B58900`) headers.
 - **UI Chrome**: Kanvas workstation `#090D16`, sidebar `#0F172A`, border `rgba(255,255,255,0.08)`, metadata slate `#94A3B8`, tactical blue `#38BDF8`, indigo `#6366F1`.
@@ -318,13 +318,12 @@ Pemisahan Tegas Warna Akademik vs UI Chrome:
 12. **Zero-Level Omission Invariant**: Program tanpa jenjang (Level 0) wajib meniadakan seluruh segmen level pada nama kelas & kode kelas (`EVNK-VOCAB`, `SHRT-VOCAB`, `TPTC-VOCAB`), serta menggunakan prefix `0` konsisten pada kode tema/tes Level 0 (`Evnikom Vocabulary Task 0G1 - Time Name`, `EVNK-VCB-0G1-TASK`).
 13. **Interface System (3-Pillar UI Governance SSOT)**: Seluruh kendali tema UI dipusatkan di panel **Interface System** (Domain D System Settings) dengan 3 sub-tab terpadu: *Colours & Palette*, *Typography & Texts*, serta *Surface & Chrome*. Seluruh perubahan dipropagasi secara realtime ke CSS variables (`:root`) dan dipersistensikan secara global ke `site_settings` serta `localStorage`.
 
-### 3.4 Ghost-to-Solid Matte Button Invariant (Aturan Baku Tombol TopsCore SSOT)
-Aturan baku antarmuka untuk seluruh tombol aksi, mode toggle, dan kontrol sistem:
-1. **Standby / Inaktif = Ghost Outline Mode & Flat Precision**:
-   - Latar belakang transparan (`background: transparent`).
-   - Garis tepi (*border*) tipis 1px dan teks menyala mengikuti warna semantik token yang dialokasikan (Cyan, Kuning, Merah, Hijau, Ungu, Pink).
-   - **Flat Enterprise Precision (Zero Standby Glow & Zero Heavy Shadow)**: Pada posisi standby/diam, tombol, badge, dan kartu MUTLAK BEBAS dari efek glow atau bayangan berat (`box-shadow: none !important; text-shadow: none !important;`). Pada Light Mode, kartu kerja menggunakan elevasi mikro `box-shadow: 0 1px 3px rgba(0,0,0,0.04)`.
-   - Mengeliminasi *visual noise* dan kejenuhan mata pada semua tema.
+### 3.4 Borderless Solid Button Invariant (Aturan Baku Tombol TopsCore SSOT)
+Aturan baku antarmuka untuk seluruh tombol aksi, mode toggle, dan kontrol sistem (memanfaatkan hirarki gelap `D0–D4` tanpa outline putih):
+1. **Standby / Inaktif = Borderless Solid Surface (`D2` di atas `D1`)**:
+   - Tanpa garis tepi (`border: none`), tanpa efek glow (`box-shadow: none`).
+   - Di atas bar gelap `D1` (`#admin-bottom-infobar`, CTA modal, footer): gunakan `background: var(--dark-chrome)` (CEC `#262626` / TOP `#1C2842`), teks `#E5E7EB`; hover naik ke `var(--dark-hover)` (CEC `#333333` / TOP `#273657`), teks `#FFFFFF`.
+   - Di atas dock navigasi bawah Lobby (`CLASSROOMS | EVALUATION | CLASSMATES`): tab **aktif** berwarna putih **`#FFFFFF`** (teks gelap `var(--hdr-dark)` — selaras dengan permukaan tabel putih), tab **inaktif** berwarna gelap **`var(--hdr-dark)`** (teks `#E5E7EB`).
 2. **Aktif / ON / Pressed = Solid Filled Mode**:
    - Latar terisi penuh warna padat sesuai alokasi token (`var(--primary-tactical, #38bdf8)` untuk Cyan, `var(--grade-c)` untuk Kuning, `var(--grade-e)` untuk Merah, `var(--grade-a)` untuk Hijau, `var(--grade-star, #a855f7)` untuk Ungu).
    - Efek iluminasi aktif terfokus hanya pada interaksi tombol CTA primer dengan tampilan matte bersih tanpa neon bleed (`text-shadow: none !important;`).
@@ -341,14 +340,14 @@ Aturan baku antarmuka untuk seluruh tombol aksi, mode toggle, dan kontrol sistem
 ### 3.5 TopsCore Theme Architecture (`CEC Theme` & `TOP Theme` SSOT)
 Sistem TopsCore LMS secara resmi hanya memiliki **1 arsitektur tema tunggal (TopsCore Theme)** dengan **2 varian institusi**: **`CEC Theme`** (`data-institution="CEC"`) dan **`TOP Theme`** (`data-institution="TOP"`). Tidak ada lagi dual Light/Dark Mode maupun tombol toggle Sun/Moon — secara teknis atribut internal `data-theme="light"` dipertahankan hanya sebagai kunci kompatibilitas DOM.
 
-| Institusi | Dark Header / Dock / CTA | Layer 0: Canvas Luar | Layer 1: Kartu Utama | Layer 2: Kotak Inset / Zebra | Micro-Accent & Halo | Banner Bawah |
-| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **CEC** (`data-institution="CEC"`) | `#141414` (teks `#EEEEEE`) | `#D5D5D5` | `#FFFFFF` (teks `#141414`) | `#E4E4E4` + hairline `rgba(20,20,20,0.08)` | **Durian** `#B58900` (light) / `#FACC15` (dark bg) • Halo `#FBF3D5` | Selalu **`#000000`** (teks `#EEEEEE`) |
-| **TOP** (`data-institution="TOP"`) | `#131C31` Navy (teks `#EEEEEE`) | `#D3D6DE` | `#FFFFFF` (teks `#141414`) | `#E1E5EE` + hairline `rgba(19,28,49,0.08)` | **Dusty Rose** `#9F465C` (light) / `#E08FA3` (dark bg) • Halo `#F7E8EC` | Selalu **`#000000`** (teks `#EEEEEE`) |
+| Institusi | D0 Void (Banner) | D1 Anchor (Header/Footer) | D2 Dark Canvas (`--tier-canvas`) | D3 Chrome (`--dark-chrome`) | D4 Hover (`--dark-hover`) | L1 Card | L2 Inset | L3 Input | Micro-Accent & Halo |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **CEC** (`data-institution="CEC"`) | `#000000` | `#141414` | **`#333333` (`var(--dark-hover)`)** | `#262626` | `#333333` | `#FFFFFF` | `#E4E4E4` | `#F5F5F5` | **Durian** `#B58900` (light) / `#FACC15` (dark bg) • Halo `#FBF3D5` |
+| **TOP** (`data-institution="TOP"`) | `#000000` | `#0E1626` | **`#273657` (`var(--dark-hover)`)** | `#1C2842` | `#273657` | `#FFFFFF` | `#E1E5EE` | `#F4F6FA` | **Dusty Rose** `#9F465C` (light) / `#E08FA3` (dark bg) • Halo `#F7E8EC` |
 
-**Invarian Wajib Tema Hybrid Light:**
-1. **Zero Dark Mode & Zero Theme Toggle**: Seluruh halaman (`<html>`/`<body>`), script pre-paint, dan helper JS (`js/app.js`) wajib dikunci ke `data-theme="light"`. Tombol **Theme Toggle (Sun/Moon)** telah dihapus dari seluruh portal (Gate, Lobby, Desk, dan Tutor's Room); banner bawah hanya memuat tombol **Logout / Exit** di kiri (`left: 10px`) dan logo `topscore` di tengah.
-2. **Dark Header & CTA + 3-Tier Light Surfaces**: Header kartu (`60px` 2 baris), dock, bar Next Test, dan banner bawah tetap **gelap** (`#141414` CEC / `#131C31` TOP), sedangkan canvas luar memakai abu-abu lembut (`#D5D5D5` CEC / `#D3D6DE` TOP), kartu utama **`#FFFFFF`** (`border: none`), dan kotak inset memakai `#E4E4E4` (CEC) / `#E1E5EE` (TOP) dengan hairline tipis.
+**Invarian Wajib Tema Hybrid (`D0–D4` Dark Chrome & Canvas + `L1–L3` Light Surfaces):**
+1. **Zero Dark Mode Toggle**: Seluruh halaman (`<html>`/`<body>`), script pre-paint, dan helper JS (`js/app.js`) tetap dikunci ke `data-theme="light"` sebagai kunci kompatibilitas DOM. Tombol **Theme Toggle (Sun/Moon)** tidak digunakan; banner bawah (`D0 #000000`, `40px`) memuat logo `topscore` di tengah dan tombol navigasi/logout di kiri/kanan.
+2. **Dark Canvas + Floating Light Cards (`D0–D4` + `L1–L3`)**: Banner memakai `D0 #000000`, header/footer/CTA memakai `D1` (`#141414` CEC / `#0E1626` TOP), canvas luar di balik kartu memakai **`D4` gelap (`#333333` CEC / `#273657` TOP)** agar tombol/header `D1` dan kartu putih `L1` sama-sama terpisah tajam, chrome sekunder/dock memakai `D3`, hover/active gelap memakai `D4`, sedangkan kartu utama tetap **`L1 #FFFFFF`** (`border: none`), kotak inset `L2` (`#E4E4E4` CEC / `#E1E5EE` TOP), dan input `L3` (`#F5F5F5` CEC / `#F4F6FA` TOP).
 3. **Grade Fruit Palette & Surface-Brightness Contrast Rule (LOCKED SSOT — Permanen)**:
    - **Light Surface Fruit Palette**: **TOP**: `★/A` `#2E6F24` (Kiwi), `B` `#4D7C0F` (Pear), `C` `#B58900` (Durian), `D` `#C2410C` (Papaya), `E` `#B91C2E` (Pomegranate); **CEC**: `★/A` `#0369A1` (Blue Java), `B` `#0E7490` (Juniper Berry), `C` `#B58900` (Durian), `D` `#C2410C` (Papaya), `E` `#B91C2E` (Pomegranate); Belum Exam `#64748B`.
    - **Header Grade C Durian Contrast**: Teks pada header Grade C berlatar Durian (`#B58900`) wajib **`#141414`** (`6.10:1`).
@@ -367,7 +366,7 @@ Sistem TopsCore LMS secara resmi hanya memiliki **1 arsitektur tema tunggal (Top
      - Huruf **`E`** tengah: **Kuning Sistem (`var(--grade-c)`)**
      - Huruf **`C`** terakhir: **Cyan (`#38BDF8` / `var(--primary-tactical)`)**
    - Gunakan helper terpusat (`renderCecWordmarkHtml()`) agar konsisten di seluruh modul.
-2. **Kontras Mutlak Latar Kuning (Yellow Cutout Contrast SSOT)**: Di seluruh tema dan komponen, setiap elemen yang menggunakan latar belakang kuning **Dark Mode (`#FACC15`)** WAJIB memakai teks gelap (`#141414`), sedangkan latar belakang kuning **Light Mode Fruit Palette (`#B58900` Durian)** WAJIB memakai teks putih lembut (`#EEEEEE`) agar selalu terbaca jelas dan nyaman di mata.
+2. **Kontras Mutlak Latar Kuning (Yellow Cutout Contrast SSOT)**: Di seluruh tema dan komponen, setiap elemen yang menggunakan latar belakang kuning **Durian Bar Gelap (`#FACC15`)** WAJIB memakai teks gelap (`#141414`), sedangkan latar belakang kuning **Light Mode Fruit Palette (`#B58900` Durian)** WAJIB memakai teks putih lembut (`#EEEEEE`) agar selalu terbaca jelas dan nyaman di mata.
 
 ---
 
@@ -765,7 +764,10 @@ Berlaku eksklusif untuk **Student & Tutor Mobile Realm** (`gate`, `cec-gate`, `t
   - State fokus (`:focus`) memberikan highlight outline Excel (`outline: none !important; background: rgba(56, 189, 248, 0.12) !important; box-shadow: inset 0 0 0 1.5px var(--primary-tactical, #38bdf8) !important;`).
   - Browser number spinners disembunyikan sepenuhnya (`-webkit-appearance: none; -moz-appearance: textfield;`).
 
-### 6.10 Dynamic 3-Tier Header Label Standard & 4-Pillar Speaking Rubric SSOT (per DECISION-101)
+### 6.10 Dynamic 3-Tier Header Label Standard, 60px Wrapping Headers & Sticky MIN/MAX Footer SSOT (per DECISION-101)
+- **0. Long Sub-Header Auto-Wrap Rule (`30px + 30px = 60px` Round-Ten) & Universal Sticky `<tfoot>` Rule**:
+  - Apabila sub-header tabel memiliki teks multi-kata panjang (mis. `FLUENCY & COHERENCE`, `GRAMMATICAL ACCURACY`, `LEXICAL RESOURCE`), header **WAJIB wrap ke 2 baris** (`white-space: normal; line-height: 1.25;`) dengan tinggi **`60px`** (`30px + 30px`, Round-Ten) agar kolom tetap ramping dan tabel tidak terpotong ke samping.
+  - Seluruh baris **`MIN / MAX`** maupun **`TOTAL`** di **Tutor Desk maupun Admin Workstation** **WAJIB berada di dalam sticky `<tfoot>`** (`40px`, latar gelap `var(--hdr-dark)`) di bagian bawah tabel — **dilarang** diletakkan sebagai baris ke-3 di dalam `<thead>`.
 - **1. Dynamic 3-Tier Header Label Resolution (`Full → 5-Letter → 3-Letter`)**:
   - Seluruh header kolom datagrid yang menggunakan `resolveHeaderLabel(label, width, shortLabel, microLabel)` di `DataGrid` **WAJIB menampilkan nama penuh** ketika ruang kolom mencukupi, menyingkat menjadi **5 huruf** saat agak sempit, dan menyingkat menjadi **3 huruf** hanya saat sempit. Singkatan kriptik 2 huruf (`FC`, `GR`, `VC`, `PR`) **DILARANG**.
   - **Kamus Singkatan Resmi (SSOT)**:

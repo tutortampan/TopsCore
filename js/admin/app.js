@@ -333,7 +333,7 @@ export function buildSectionTabBar({ tabs = [], activeId = null, onSelect = null
 
     const activeCls = isActive ? 'active' : '';
     const statCls = (!isClickable && isStatOnly) || tab.clickable === false ? 'is-stat' : '';
-    const valHtml = tab.val !== undefined && tab.val !== null ? `<div class="section-tab-val" ${tab.valColor ? `style="color:${tab.valColor};"` : ''}>${tab.val}</div>` : '';
+    const valHtml = tab.val !== undefined && tab.val !== null ? `<div class="section-tab-val">${tab.val}</div>` : '';
     const titleHtml = tab.title ? `<div class="section-tab-title">${_esc(tab.title)}</div>` : '';
     const lblHtml = tab.label ? `<div class="section-tab-lbl">${_esc(tab.label)}</div>` : '';
     const iconStyle = tab.iconColor ? `style="color:${tab.iconColor};"` : '';
@@ -383,11 +383,10 @@ export function setTopbarTabs(tabs = [], activeId = null, onSelect = null) {
     const activeCls = isActive ? 'active' : '';
     const statCls = !isClickable ? 'is-stat' : '';
     const extraCls = tab.extraClass ? String(tab.extraClass) : '';
-    const valColor = tab.valColor ? `style="color:${tab.valColor};"` : '';
     const label = tab.label || tab.title || '';
     const icon = tab.icon || '';
     const hasVal = tab.val !== undefined && tab.val !== null;
-    const badgeHtml = hasVal ? `<span class="topbar-tab-val topbar-tab-badge" ${valColor}>${tab.val}</span>` : '';
+    const badgeHtml = hasVal ? `<span class="topbar-tab-val topbar-tab-badge">${tab.val}</span>` : '';
     return `
       <div class="topbar-tab-card topbar-tab-folder ${activeCls} ${statCls} ${extraCls}" data-tab-id="${tab.id || ''}" ${clickAttr} title="${_esc(label)}">
         <div class="topbar-tab-left">
@@ -1090,7 +1089,7 @@ if (typeof window !== 'undefined') {
           <div style="width:100%;max-width:400px;background:var(--admin-bg-card,#0f172a);border:1.5px solid rgba(56,189,248,0.45);border-radius:12px;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,0.65);display:flex;flex-direction:column;">
             <div style="height:50px;padding:0 10px;background:var(--admin-header-bg,#111827);border-bottom:1px solid rgba(148,163,184,0.18);display:flex;align-items:center;justify-content:space-between;gap:10px;">
               <span style="font-size:14px;font-weight:var(--fw-strong);color:#f8fafc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Choose Nickname — ${escapeHtml(fullName)}</span>
-              <button type="button" id="anp-close" style="width:30px;height:30px;border-radius:6px;border:1px solid rgba(148,163,184,0.28);background:transparent;color:#cbd5e1;font-size:16px;font-weight:var(--fw-strong);cursor:pointer;">&times;</button>
+              <button type="button" id="anp-close" style="width:30px;height:30px;border-radius:6px;border:none;background:var(--dark-chrome, #262626);color:#cbd5e1;font-size:16px;font-weight:var(--fw-strong);cursor:pointer;">&times;</button>
             </div>
             <div style="padding:10px;display:flex;flex-wrap:wrap;gap:10px;justify-content:center;">
               ${candidates.map(c => {
@@ -1100,7 +1099,7 @@ if (typeof window !== 'undefined') {
             </div>
             <div style="height:50px;padding:0 10px;background:var(--admin-header-bg,#111827);border-top:1px solid rgba(148,163,184,0.18);display:flex;align-items:center;justify-content:space-between;gap:10px;">
               <button type="button" id="anp-clear" style="height:30px;padding:0 10px;border-radius:6px;border:1px solid rgba(239,68,68,0.45);background:rgba(239,68,68,0.15);color:#ef4444;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;">Clear Nickname</button>
-              <button type="button" id="anp-cancel" style="height:30px;padding:0 10px;border-radius:6px;border:1px solid rgba(148,163,184,0.35);background:transparent;color:#f8fafc;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;">CLOSE</button>
+              <button type="button" id="anp-cancel" style="height:30px;padding:0 10px;border-radius:6px;border:none;background:var(--dark-chrome, #262626);color:#f8fafc;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;">CLOSE</button>
             </div>
           </div>
         `;
@@ -3194,10 +3193,10 @@ if (typeof window !== 'undefined') {
         if (sortedThemes.length === 0) sortedThemes.push('A', 'B', 'C', 'D');
 
         const themeBtnColors = {
-          'A': { border: 'var(--quad-a, #ff2d87)', bg: 'var(--quad-a, #ff2d87)', text: '#cccccc', glow: 'rgba(255,45,135,0.45)' },
-          'B': { border: 'var(--grade-d, #FF8C00)', bg: 'var(--grade-d, #FF8C00)', text: '#0f172a', glow: 'rgba(255,140,0,0.45)' },
-          'C': { border: 'var(--grade-b, #95ff00)', bg: 'var(--grade-b, #95ff00)', text: '#0f172a', glow: 'rgba(149,255,0,0.45)' },
-          'D': { border: 'var(--quad-d, #38bdf8)', bg: 'var(--quad-d, #38bdf8)', text: '#0f172a', glow: 'rgba(56,189,248,0.45)' }
+          'A': { color: 'var(--quad-a, #ef4444)', text: '#ffffff' },
+          'B': { color: 'var(--quad-b, #facc15)', text: '#141414' },
+          'C': { color: 'var(--quad-c, #22c55e)', text: '#141414' },
+          'D': { color: 'var(--quad-d, #a855f7)', text: '#ffffff' }
         };
 
         // Render Top Panel for Theme Navigation (Deprecated: moved 100% to Sub Panel per strict 2-panel SSOT)
@@ -3211,27 +3210,27 @@ if (typeof window !== 'undefined') {
             const currentTopic = window._classAttendanceTopicFilter || 'ALL';
             const isThemeOverview = currentTheme === 'ALL' || currentTheme === 'OVERVIEW';
 
-            // Authoritative Sub Panel In-Panel Equal-Width Navigation Buttons (30px Height, 95px Equal-Width)
-            const navBtnBase = 'height: 30px !important; min-height: 30px !important; max-height: 30px !important; line-height: 30px !important; box-sizing: border-box !important; padding: 0 6px !important; font-size: 12px !important; font-weight:var(--fw-strong) !important; font-family: var(--fm-font-sans, Inter, sans-serif) !important; border-radius: 4px !important; cursor: pointer !important; display: inline-flex !important; align-items: center !important; justify-content: center !important; text-transform: uppercase !important; letter-spacing: 0.03em !important; white-space: nowrap !important; transition: all 0.15s ease !important; width: 95px !important; min-width: 95px !important; max-width: 95px !important;';
+            // Authoritative Sub Panel In-Panel Equal-Width Navigation Buttons (30px Height, 95px Equal-Width, Borderless Solid D2→D3)
+            const navBtnBase = 'height: 30px !important; min-height: 30px !important; max-height: 30px !important; line-height: 30px !important; box-sizing: border-box !important; padding: 0 6px !important; font-size: 12px !important; font-weight:var(--fw-strong) !important; font-family: var(--fm-font-sans, Inter, sans-serif) !important; border-radius: 6px !important; border: none !important; box-shadow: none !important; cursor: pointer !important; display: inline-flex !important; align-items: center !important; justify-content: center !important; text-transform: uppercase !important; letter-spacing: 0.03em !important; white-space: nowrap !important; transition: background 0.15s ease, color 0.15s ease !important; width: 95px !important; min-width: 95px !important; max-width: 95px !important;';
 
             let navButtonsHtml = '';
             if (isThemeOverview || isStorytellingClass || (Number(window._classHubCompTargetReps) || 3) <= 3) {
               // Master Overview (or Storytelling where all topics fit in each Theme Overview): 5 Equal-Width Buttons (OVERVIEW + THEME A..D)
               const _isCecInst = (document.documentElement?.getAttribute('data-institution') || document.body?.getAttribute('data-institution') || 'CEC').toUpperCase() === 'CEC';
               const _ovBg = 'var(--primary-tactical, #b58900)';
-              const _ovText = _isCecInst ? '#141414' : '#eeeeee';
+              const _ovText = _isCecInst ? '#141414' : '#ffffff';
               const ovBtnStyle = isThemeOverview
-                ? `${navBtnBase} background: ${_ovBg} !important; border: 1px solid ${_ovBg} !important; color: ${_ovText} !important; box-shadow: none !important;`
-                : `${navBtnBase} background: transparent !important; border: 1px solid ${_ovBg} !important; color: ${_ovBg} !important;`;
+                ? `${navBtnBase} background: ${_ovBg} !important; color: ${_ovText} !important;`
+                : `${navBtnBase} background: var(--dark-chrome, #262626) !important; color: #e5e7eb !important;`;
               const ovBtnHtml = `<button type="button" class="btn btn-sm btn-subpanel-nav btn-subpanel-theme ${isThemeOverview ? 'active' : ''}" onclick="window.switchClassAttendanceTheme('ALL')" style="${ovBtnStyle}" title="Master Overview (All Themes Matrix)">OVERVIEW</button>`;
 
               const themeBtnsHtml = sortedThemes.map(tc => {
                 const isActiveTheme = !isThemeOverview && currentTheme === tc;
-                const colCfg = themeBtnColors[tc] || { border: '#38bdf8', bg: '#38bdf8', text: '#090d16', glow: 'rgba(56,189,248,0.45)' };
+                const colCfg = themeBtnColors[tc] || { color: 'var(--quad-c, #38bdf8)', text: '#141414' };
                 const tName = themeNames[tc] ? `${tc} - ${themeNames[tc]}` : `THEME ${tc}`;
                 const btnStyle = isActiveTheme
-                  ? `${navBtnBase} background: ${colCfg.bg} !important; border: 1px solid ${colCfg.border} !important; color: ${colCfg.text} !important; box-shadow: 0 0 10px ${colCfg.glow} !important;`
-                  : `${navBtnBase} background: transparent !important; border: 1px solid ${colCfg.border} !important; color: ${colCfg.border} !important;`;
+                  ? `${navBtnBase} background: ${colCfg.color} !important; color: ${colCfg.text} !important;`
+                  : `${navBtnBase} background: var(--dark-chrome, #262626) !important; color: ${colCfg.color} !important;`;
                 return `<button type="button" class="btn btn-sm btn-subpanel-nav btn-subpanel-theme ${isActiveTheme ? 'active' : ''}" onclick="window.switchClassAttendanceTheme('${tc}')" style="${btnStyle}" title="${tName} (Inspect Topics &amp; Detail)">THEME ${tc}</button>`;
               }).join('');
 
@@ -3252,11 +3251,11 @@ if (typeof window !== 'undefined') {
               }
               tCodes.sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
 
-              const colCfg = themeBtnColors[currentTheme] || { border: '#38bdf8', bg: '#38bdf8', text: '#090d16', glow: 'rgba(56,189,248,0.45)' };
+              const colCfg = themeBtnColors[currentTheme] || { color: 'var(--quad-c, #38bdf8)', text: '#141414' };
               const isTopicAllActive = currentTopic === 'ALL' || currentTopic === 'OVERVIEW';
 
               // 1. Back to Master Overview (← ALL)
-              const backBtnStyle = `${navBtnBase} background: transparent !important; border: 1px solid #38bdf8 !important; color: #38bdf8 !important;`;
+              const backBtnStyle = `${navBtnBase} background: var(--dark-chrome, #262626) !important; color: #e5e7eb !important;`;
               const backBtnHtml = `<button type="button" class="btn btn-sm btn-subpanel-nav" onclick="window.switchClassAttendanceTheme('ALL')" style="${backBtnStyle}" title="Return to Master Overview (All Themes)">← ALL</button>`;
 
               const isUnifiedThemeTable = (Number(window._classHubCompTargetReps) || 3) <= 3;
@@ -3270,8 +3269,8 @@ if (typeof window !== 'undefined') {
               } else {
                 // 2. Theme Topics Overview (Legacy 7x7 mode)
                 const themeOvStyle = isTopicAllActive
-                  ? `${navBtnBase} background: ${colCfg.bg} !important; border: 1px solid ${colCfg.border} !important; color: ${colCfg.text} !important; box-shadow: 0 0 10px ${colCfg.glow} !important;`
-                  : `${navBtnBase} background: transparent !important; border: 1px solid ${colCfg.border} !important; color: ${colCfg.border} !important;`;
+                  ? `${navBtnBase} background: ${colCfg.color} !important; color: ${colCfg.text} !important;`
+                  : `${navBtnBase} background: var(--dark-chrome, #262626) !important; color: ${colCfg.color} !important;`;
                 const themeOvBtnHtml = `<button type="button" class="btn btn-sm btn-subpanel-nav btn-subpanel-topic ${isTopicAllActive ? 'active' : ''}" onclick="window.switchClassAttendanceTopic('ALL')" style="${themeOvStyle}" title="Theme ${currentTheme} Topics Overview">OVERVIEW</button>`;
 
                 // 3. Individual Topic Buttons (e.g. A1, A2, A3, A4)
@@ -3282,8 +3281,8 @@ if (typeof window !== 'undefined') {
                   const label = `TOPIC ${displayCode}`;
 
                   const topBtnStyle = isTopActive
-                    ? `${navBtnBase} background: ${colCfg.bg} !important; border: 1px solid ${colCfg.border} !important; color: ${colCfg.text} !important; box-shadow: 0 0 10px ${colCfg.glow} !important;`
-                    : `${navBtnBase} background: transparent !important; border: 1px solid ${colCfg.border} !important; color: ${colCfg.border} !important;`;
+                    ? `${navBtnBase} background: ${colCfg.color} !important; color: ${colCfg.text} !important;`
+                    : `${navBtnBase} background: var(--dark-chrome, #262626) !important; color: ${colCfg.color} !important;`;
 
                   return `<button type="button" class="btn btn-sm btn-subpanel-nav btn-subpanel-topic ${isTopActive ? 'active' : ''}" onclick="window.switchClassAttendanceTopic('${topCode}')" style="${topBtnStyle}" title="${label}: ${topName} (Inspect Words &amp; Phrases)">${label}</button>`;
                 }).join('');
@@ -3330,9 +3329,9 @@ if (typeof window !== 'undefined') {
             setBottomInfobar(leftHtml, rightHtml, centerHtml);
           } else if (activeTab === 'tests') {
             const isEditOn = document.body.classList.contains('global-edit-mode-on') || (typeof window.isGlobalEditModeActive === 'function' && window.isGlobalEditModeActive());
-            const neutralGhostStyle = 'height:30px !important; min-height:30px !important; max-height:30px !important; line-height:30px !important; padding:0 10px !important; font-size:12px !important; font-weight:var(--fw-strong); border-radius:4px; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:6px; background:transparent; border:1px solid rgba(255,255,255,0.2); color:#cbd5e1; transition:all 0.15s ease;';
+            const neutralGhostStyle = 'height:30px !important; min-height:30px !important; max-height:30px !important; line-height:30px !important; padding:0 10px !important; font-size:12px !important; font-weight:var(--fw-strong); border-radius:6px; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:6px; background:var(--dark-chrome, #262626); border:none; color:#e5e7eb; transition:all 0.15s ease;';
             const editBtnStyle = isEditOn
-              ? 'height:30px !important; min-height:30px !important; max-height:30px !important; line-height:30px !important; padding:0 10px !important; font-size:12px !important; font-weight:var(--fw-strong); border-radius:4px; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:6px; background:#38bdf8; border:1px solid #38bdf8; color:#090d16; box-shadow:0 0 10px rgba(56,189,248,0.45); transition:all 0.15s ease; white-space:nowrap;'
+              ? 'height:30px !important; min-height:30px !important; max-height:30px !important; line-height:30px !important; padding:0 10px !important; font-size:12px !important; font-weight:var(--fw-strong); border-radius:4px; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:6px; background:#38bdf8; border:1px solid #38bdf8; color:#090d16; box-shadow: none !important; transition:all 0.15s ease; white-space:nowrap;'
               : `${neutralGhostStyle} white-space:nowrap;`;
             const editBtnLabel = isEditOn
               ? `${getSvgIcon('check-circle', 14)} Done Editing`
@@ -3517,9 +3516,9 @@ if (typeof window !== 'undefined') {
               ];
 
               const themeColors = {
-                A: 'var(--quad-a, #ff2d87)',
-                B: 'var(--grade-d, #ff8c00)',
-                C: 'var(--grade-b, #95ff00)',
+                A: 'var(--quad-a, #ef4444)',
+                B: 'var(--grade-d, #f47c2d)',
+                C: 'var(--grade-b, #6ce615)',
                 D: 'var(--primary-tactical, #38bdf8)'
               };
 
@@ -3548,7 +3547,7 @@ if (typeof window !== 'undefined') {
                     }).join('')
                   : `
                     <td colspan="10" class="col-wrap" style="text-align:left; vertical-align:middle; padding:10px; white-space:normal; word-break:normal; line-height:1.45; font-size:12px; color:var(--admin-text-main, #cbd5e1);">
-                      <strong style="color:var(--quad-a, #ff2d87);">Weekly Pair Dialogue (${topicOpts.length} Topics):</strong>
+                      <strong style="color:var(--quad-a, #ef4444);">Weekly Pair Dialogue (${topicOpts.length} Topics):</strong>
                       ${topicOpts.map(o => escapeHtml(o.topic)).join(' • ')}
                       <span style="color:var(--admin-text-muted, #94a3b8); margin-left:6px;">(Two paired devices pick 1 topic and discuss the same 10 structured questions over WebRTC P2P audio.)</span>
                     </td>
@@ -3596,7 +3595,7 @@ if (typeof window !== 'undefined') {
                   <div style="display:flex; align-items:center; gap:6px; flex-wrap:nowrap;">
                     ${weekButtons.map(w => `
                       <button type="button" onclick="window._storyQbWeekFilter='${w.code}'; window.renderClassHub(document.getElementById('admin-content-area'));"
-                        style="height:30px; padding:0 10px; border-radius:4px; font-size:12px; font-weight:var(--fw-strong); cursor:pointer; white-space:nowrap; border:1px solid ${activeWeek === w.code ? 'var(--grade-d, #FF8C00)' : 'rgba(255,255,255,0.14)'}; background:${activeWeek === w.code ? 'rgba(255,140,0,0.18)' : 'transparent'}; color:${activeWeek === w.code ? 'var(--grade-d, #FF8C00)' : 'var(--admin-text-muted, #cbd5e1)'};">
+                        style="height:30px; padding:0 10px; border-radius:4px; font-size:12px; font-weight:var(--fw-strong); cursor:pointer; white-space:nowrap; border:1px solid ${activeWeek === w.code ? 'var(--grade-d, #f47c2d)' : 'rgba(255,255,255,0.14)'}; background:${activeWeek === w.code ? 'rgba(244, 124, 45,0.18)' : 'transparent'}; color:${activeWeek === w.code ? 'var(--grade-d, #f47c2d)' : 'var(--admin-text-muted, #cbd5e1)'};">
                         ${escapeHtml(w.label)}
                       </button>
                     `).join('')}
@@ -3722,13 +3721,13 @@ if (typeof window !== 'undefined') {
                         return `
                           <tr style="height:40px;">
                             <td style="text-align:center; font-size:12px;">${escapeHtml(row.level || '1st')}</td>
-                            <td style="text-align:center; font-size:12px; color:var(--exam-color, #ff2d87); font-weight:var(--fw-strong);">Exam</td>
+                            <td style="text-align:center; font-size:12px; color:var(--exam-color, #ef4444); font-weight:var(--fw-strong);">Exam</td>
                             <td style="text-align:left; font-size:12px; border-right:2px solid rgba(255,255,255,0.22) !important;">${renderTitleCell(row)}</td>
                             <td style="text-align:center; font-size:12px; color:#38bdf8; font-weight:var(--fw-strong);">Description (Point &amp; Speak + Camera)</td>
                             <td style="text-align:center; font-size:12px;">${qTotal} Sentences (5× THIS, THAT, THESE, THOSE)</td>
                             <td style="text-align:center; font-size:12px;">Take Photo → Unlock Mic → Speech + OSASCOMP</td>
                             <td style="text-align:center; font-size:12px; border-right:2px solid rgba(255,255,255,0.22) !important;">${escapeHtml(durLabel)}</td>
-                            <td style="text-align:center; font-size:12px; color:var(--grade-c, #ffff00); font-weight:var(--fw-strong);">${passRate}%</td>
+                            <td style="text-align:center; font-size:12px; color:var(--grade-c, #facc15); font-weight:var(--fw-strong);">${passRate}%</td>
                             <td style="text-align:center; font-size:12px; color:#38bdf8; font-weight:var(--fw-strong);">${Math.round((passRate / 100) * qTotal)} PTS</td>
                             <td style="text-align:center; font-size:12px;">${escapeHtml(row.questionOrder || 'Random')}</td>
                             <td style="text-align:center; font-size:12px;">${escapeHtml(row.shellCode || 'EXAM')}</td>
@@ -3778,14 +3777,14 @@ if (typeof window !== 'undefined') {
                         return `
                           <tr style="height:40px;">
                             <td style="text-align:center; font-size:12px;">${escapeHtml(row.level || '1st')}</td>
-                            <td style="text-align:center; font-size:12px; color:var(--exam-color, #ff2d87); font-weight:var(--fw-strong);">Exam</td>
+                            <td style="text-align:center; font-size:12px; color:var(--exam-color, #ef4444); font-weight:var(--fw-strong);">Exam</td>
                             <td style="text-align:left; font-size:12px; border-right:2px solid rgba(255,255,255,0.22) !important;">${renderTitleCell(row)}</td>
                             <td style="text-align:center; font-size:12px; color:var(--quad-c); font-weight:var(--fw-strong);">Selection (4-Option MCQ)</td>
                             <td style="text-align:center; font-size:12px; color:#38bdf8;">3 Live Qs • ${warmSec}s/Q</td>
                             <td style="text-align:center; font-size:12px; color:var(--quad-c);">${qTotal} Topic Qs • ${coreSec}s/Q (Auto-Next)</td>
                             <td style="text-align:center; font-size:12px; color:#a855f7; border-right:2px solid rgba(255,255,255,0.22) !important;">2 Bonus Qs • ${bonusSec}s/Q</td>
                             <td style="text-align:center; font-size:12px;">${escapeHtml(durLabel)}</td>
-                            <td style="text-align:center; font-size:12px; color:var(--grade-c, #ffff00); font-weight:var(--fw-strong);">${passRate}%</td>
+                            <td style="text-align:center; font-size:12px; color:var(--grade-c, #facc15); font-weight:var(--fw-strong);">${passRate}%</td>
                             <td style="text-align:center; font-size:12px; color:#38bdf8; font-weight:var(--fw-strong);">${Math.round((passRate / 100) * qTotal)} PTS</td>
                             <td style="text-align:center; font-size:12px;">${escapeHtml(row.questionOrder || 'Random')}</td>
                             <td style="text-align:center; font-size:12px;">${escapeHtml(row.shellCode || 'EXAM')}</td>
@@ -3822,7 +3821,7 @@ if (typeof window !== 'undefined') {
                     { label: 'WORDS', colSpan: 6, className: 'super-hdr super-hdr-divider', style: 'color:#38bdf8 !important;' },
                     { label: 'PHRASES', colSpan: 6, className: 'super-hdr super-hdr-divider', style: 'color:#c084fc !important;' },
                     { key: 'timeLimit', rowSpan: 2, className: 'super-hdr super-hdr-divider', style: 'border-left:none !important;' },
-                    { label: 'REMEDIAL', colSpan: 4, className: 'super-hdr super-hdr-divider', style: 'color:var(--grade-c, #ffff00) !important;' },
+                    { label: 'REMEDIAL', colSpan: 4, className: 'super-hdr super-hdr-divider', style: 'color:var(--grade-c, #facc15) !important;' },
                     { label: 'CHAIN & STATUS', colSpan: 3, className: 'super-hdr' }
                   ]
                 : [
@@ -3830,14 +3829,14 @@ if (typeof window !== 'undefined') {
                     { label: 'RULES & QUESTIONS', colSpan: 3, className: 'super-hdr super-hdr-divider' },
                     { label: 'WORDS', colSpan: 5, className: 'super-hdr super-hdr-divider', style: 'color:#38bdf8 !important;' },
                     { key: 'timeLimit', rowSpan: 2, className: 'super-hdr super-hdr-divider', style: 'border-left:none !important;' },
-                    { label: 'REMEDIAL', colSpan: 4, className: 'super-hdr super-hdr-divider', style: 'color:var(--grade-c, #ffff00) !important;' },
+                    { label: 'REMEDIAL', colSpan: 4, className: 'super-hdr super-hdr-divider', style: 'color:var(--grade-c, #facc15) !important;' },
                     { label: 'CHAIN & STATUS', colSpan: 3, className: 'super-hdr' }
                   ])
             : [
                 { label: 'TEST IDENTITY', colSpan: 3, className: 'super-hdr super-hdr-divider' },
                 { label: 'RULES & QUESTIONS', colSpan: 5, className: 'super-hdr super-hdr-divider' },
                 { key: 'timeLimit', rowSpan: 2, className: 'super-hdr super-hdr-divider', style: 'border-left:none !important;' },
-                ...(!isStorytellingClass ? [{ label: 'REMEDIAL', colSpan: 4, className: 'super-hdr super-hdr-divider', style: 'color:var(--grade-c, #ffff00) !important;' }] : []),
+                ...(!isStorytellingClass ? [{ label: 'REMEDIAL', colSpan: 4, className: 'super-hdr super-hdr-divider', style: 'color:var(--grade-c, #facc15) !important;' }] : []),
                 { label: 'CHAIN & STATUS', colSpan: 3, className: 'super-hdr' }
               ];
 
@@ -3900,13 +3899,13 @@ if (typeof window !== 'undefined') {
                     title: row.title
                   });
                   const colorMap = {
-                    EXAM: 'var(--exam-color, #ff2d87)',
+                    EXAM: 'var(--exam-color, #ef4444)',
                     QUIZ: '#38bdf8',
-                    TASK: '#fbbf24',
-                    DRILL: 'var(--task-color, #95ff00)',
+                    TASK: '#facc15',
+                    DRILL: 'var(--task-color, #6ce615)',
                     PRETEST: '#a855f7'
                   };
-                  const color = colorMap[formInfo.form] || 'var(--task-color, #95ff00)';
+                  const color = colorMap[formInfo.form] || 'var(--task-color, #6ce615)';
                   return `<span style="font-size:12px; color:${color}; font-weight:var(--fw-strong); white-space:nowrap;">${formInfo.label}</span>`;
                 }
               },
@@ -5302,7 +5301,7 @@ if (typeof window !== 'undefined') {
                     display: inline-flex !important; align-items: center !important; justify-content: center !important;
                     gap: 8px !important; border-radius: 6px !important; background: #38bdf8 !important;
                     border: 1px solid #38bdf8 !important; color: #090d16 !important; cursor: pointer !important;
-                    box-shadow: 0 0 14px rgba(56, 189, 248, 0.45) !important; letter-spacing: 0.04em !important;
+                    box-shadow: none !important; letter-spacing: 0.04em !important;
                     text-transform: uppercase !important; transition: all 0.15s ease;
                   ">
                     ${getSvgIcon('check-circle', 16)} SAVE CHANGES
@@ -6634,7 +6633,7 @@ if (typeof window !== 'undefined') {
                                  oninput="window.onMatrixSectionExamChange('${row.id}', '${wordsExam.id}', 'words', ${themeWordsTotalQ}, this.value, false, ${themePhrasesTotalQ}, '${tc}')"
                                  onkeydown="if(event.key==='Enter'){this.blur();}"
                                  onclick="event.stopPropagation();"
-                                 style="width:100%; height:100%; background:transparent; border:none; outline:none; color:var(--grade-b, #95ff00); font-weight:var(--fw-strong); font-size:12px; text-align:center; border-radius:0; padding:0 2px;">
+                                 style="width:100%; height:100%; background:transparent; border:none; outline:none; color:var(--grade-b, #6ce615); font-weight:var(--fw-strong); font-size:12px; text-align:center; border-radius:0; padding:0 2px;">
                         </div>
                       `;
                     }
@@ -6799,7 +6798,7 @@ if (typeof window !== 'undefined') {
                                  oninput="window.onMatrixSectionExamChange('${row.id}', '${phrasesExam.id}', 'phrases', ${themePhrasesTotalQ}, this.value, false, ${themeWordsTotalQ}, '${tc}')"
                                  onkeydown="if(event.key==='Enter'){this.blur();}"
                                  onclick="event.stopPropagation();"
-                                 style="width:100%; height:100%; background:transparent; border:none; outline:none; color:var(--grade-d, #FF8C00); font-weight:var(--fw-strong); font-size:12px; text-align:center; border-radius:0; padding:0 2px;">
+                                 style="width:100%; height:100%; background:transparent; border:none; outline:none; color:var(--grade-d, #f47c2d); font-weight:var(--fw-strong); font-size:12px; text-align:center; border-radius:0; padding:0 2px;">
                         </div>
                       `;
                     }
@@ -7227,6 +7226,26 @@ if (typeof window !== 'undefined') {
                   // Manual Mode ON: render inline Excel-style input
                   if (isManualMode && examAsm) {
                     const currentDraft = window._manualInputState?.drafts?.[row.id]?.[examAsm.id];
+                    if (isStorytellingClass) {
+                      const scoreRaw = row[`theme_${tc}_score`];
+                      const cleanScore = scoreRaw != null && scoreRaw >= 0 ? Math.round(Number(scoreRaw)) : '';
+                      const displayScore = currentDraft?.score != null ? Math.round(Number(currentDraft.score)) : cleanScore;
+                      return `
+                        <div style="display:flex; align-items:center; justify-content:center; padding:1px 0; width:100%; height:100%;">
+                          <input type="number" min="0" max="100" step="1" class="input-matrix-exam-score input-matrix-exam-score-${row.id}-${examAsm.id}"
+                                 data-student-id="${row.id}"
+                                 data-test-id="${examAsm.id}"
+                                 data-total-q="100"
+                                 data-original-score="${cleanScore !== '' ? cleanScore : ''}"
+                                 value="${displayScore}"
+                                 placeholder="0-100"
+                                 oninput="window.onMatrixExamScoreChange('${row.id}', '${examAsm.id}', 100, this.value)"
+                                 onkeydown="if(event.key==='Enter'){this.blur();}"
+                                 onclick="event.stopPropagation();"
+                                 style="width:100%; height:100%; background:transparent; border:none; outline:none; color:#cccccc; font-weight:var(--fw-strong); font-size:12px; text-align:center; border-radius:0; padding:0 2px;">
+                        </div>
+                      `;
+                    }
                     // Rule 2.10: Points Half-Up Whole Integer Invariant
                     const cleanTotal = ptsVal != null && ptsVal >= 0 ? Math.round(Number(ptsVal)) : '';
                     const displayPts = currentDraft?.pts != null ? Math.round(Number(currentDraft.pts)) : cleanTotal;
@@ -8008,7 +8027,7 @@ if (typeof window !== 'undefined') {
                           <td style="padding:6px 10px;height:40px;text-align:center;font-size:12px;font-weight:var(--fw-strong,600);font-variant-numeric:tabular-nums;color:var(--admin-text-main,#f8fafc);border-bottom:1px solid var(--admin-border-subtle,rgba(255,255,255,0.12));border-right:1px solid var(--admin-border-subtle,rgba(255,255,255,0.12));" data-reeval-pct>${pct}%</td>
                           <td style="padding:6px 10px;height:40px;text-align:center;font-size:12px;font-weight:var(--fw-title,800);color:${gBg};border-bottom:1px solid var(--admin-border-subtle,rgba(255,255,255,0.12));border-right:1px solid var(--admin-border-subtle,rgba(255,255,255,0.12));" data-reeval-grd>${escapeHtml(g)}</td>
                           <td style="padding:6px 10px;height:40px;text-align:center;border-bottom:1px solid var(--admin-border-subtle,rgba(255,255,255,0.12));">
-                            <button type="button" onclick="window.runSingleSpeechReeval('${r.id}', '${r.student_id}', this)" style="height:30px;min-width:150px;padding:0 10px;border-radius:6px;font-size:12px;font-weight:var(--fw-strong,600);background:transparent;border:1px solid rgba(56,189,248,0.55);color:#38bdf8;cursor:pointer;white-space:nowrap;box-shadow:none;">
+                            <button type="button" onclick="window.runSingleSpeechReeval('${r.id}', '${r.student_id}', this)" style="height:30px;min-width:150px;padding:0 10px;border-radius:6px;font-size:12px;font-weight:var(--fw-strong,600);background:var(--dark-chrome, #262626);border:none;color:#38bdf8;cursor:pointer;white-space:nowrap;box-shadow:none;">
                               Speech re-Evaluation
                             </button>
                           </td>
@@ -8365,7 +8384,7 @@ if (typeof window !== 'undefined') {
               <!-- Standardized 40px Title Area (§1.5.1 Centered Title & Perimeter Border) -->
               <div class="modal-header title-area" style="height:40px !important; min-height:40px !important; max-height:40px !important; padding:0 20px !important; border-bottom:1.5px solid rgba(255,255,255,0.16) !important; display:flex !important; align-items:center !important; justify-content:center !important; text-align:center !important; background:#1e293b !important; box-sizing:border-box !important; flex-shrink:0 !important; margin:0 !important;">
                 <div style="display:inline-flex; align-items:center; gap:10px;">
-                  <span style="display:inline-block; width:10px; height:10px; border-radius:50%; background:${themeColor}; box-shadow:0 0 10px ${themeColor}; flex-shrink:0;"></span>
+                  <span style="display:inline-block; width:10px; height:10px; border-radius:50%; background:${themeColor}; box-shadow: none !important; flex-shrink:0;"></span>
                   <h3 class="modal-title" style="margin:0 !important; font-family:var(--fm-font-display,'Inter',sans-serif) !important; font-size:16px !important; font-weight:var(--fw-strong) !important; color:#cccccc !important; line-height:1 !important; letter-spacing:0.04em !important; text-transform:uppercase !important;">
                     THEME ${escapeHtml(tc)} · TOPIC ${escapeHtml(topicCode)} ${escapeHtml(compLabel).toUpperCase()} — ATTEMPT DETAILS
                   </h3>

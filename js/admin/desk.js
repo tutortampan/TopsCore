@@ -74,7 +74,7 @@ export async function renderRecycleBin(container) {
       const syncRecycleSubPanel = () => {
         if (typeof window.setBottomInfobar !== 'function') return;
         const isEditOn = (typeof document !== 'undefined' && document.body.classList.contains('global-edit-mode-on')) || Boolean(window._globalEditMode);
-        const neutralGhostBtn = 'height:30px !important;min-height:30px !important;max-height:30px !important;line-height:30px !important;padding:0 10px !important;font-size:12px !important;font-weight:var(--fw-strong);border-radius:4px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;background:transparent;border:1px solid rgba(255,255,255,0.2);color:#cbd5e1;transition:all 0.15s ease;';
+        const neutralGhostBtn = 'height:30px !important;min-height:30px !important;max-height:30px !important;line-height:30px !important;padding:0 10px !important;font-size:12px !important;font-weight:var(--fw-strong);border-radius:6px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;background:var(--dark-chrome, #262626);border:none;color:#e5e7eb;transition:all 0.15s ease;';
         const editBtnStyle = isEditOn
           ? 'height:30px !important;min-height:30px !important;max-height:30px !important;line-height:30px !important;padding:0 10px !important;font-size:12px !important;font-weight:var(--fw-strong);border-radius:4px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;background:#38bdf8;border:1px solid #38bdf8;color:#090d16;transition:all 0.15s ease;'
           : neutralGhostBtn;
@@ -522,7 +522,7 @@ export async function renderAuditLog(area) {
     `;
 
     const isEditOn = (typeof document !== 'undefined' && document.body.classList.contains('global-edit-mode-on')) || Boolean(window._globalEditMode);
-    const neutralGhostBtn = 'height:30px !important;min-height:30px !important;max-height:30px !important;line-height:30px !important;padding:0 10px !important;font-size:12px !important;font-weight:var(--fw-strong);border-radius:4px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;background:transparent;border:1px solid rgba(255,255,255,0.2);color:#cbd5e1;transition:all 0.15s ease;';
+    const neutralGhostBtn = 'height:30px !important;min-height:30px !important;max-height:30px !important;line-height:30px !important;padding:0 10px !important;font-size:12px !important;font-weight:var(--fw-strong);border-radius:6px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;background:var(--dark-chrome, #262626);border:none;color:#e5e7eb;transition:all 0.15s ease;';
     const editBtnStyle = isEditOn
       ? 'height:30px !important;min-height:30px !important;max-height:30px !important;line-height:30px !important;padding:0 10px !important;font-size:12px !important;font-weight:var(--fw-strong);border-radius:4px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;background:#38bdf8;border:1px solid #38bdf8;color:#090d16;transition:all 0.15s ease;'
       : neutralGhostBtn;
@@ -905,7 +905,7 @@ export async function renderDataHealth(container) {
 
       const resultsHTML = `
         <div style="display:flex;flex-direction:column;gap:1.25rem;">
-          <div class="antigravity-card p-4 text-center" style="border:1px solid ${totalIssues === 0 ? 'rgba(var(--grade-a-rgb, 0, 192, 0), 0.3)' : 'rgba(var(--grade-e-rgb, 255, 0, 0), 0.3)'};">
+          <div class="antigravity-card p-4 text-center" style="border:1px solid ${totalIssues === 0 ? 'rgba(var(--grade-a-rgb, 34, 197, 94), 0.3)' : 'rgba(var(--grade-e-rgb, 255, 0, 0), 0.3)'};">
             <div style="display:flex;align-items:center;justify-content:center;margin-bottom:0.5rem;color:${totalIssues === 0 ? 'var(--grade-a)' : 'var(--grade-e)'};">
               ${totalIssues === 0 ? getSvgIcon('check-circle', 36) : getSvgIcon('alert-triangle', 36)}
             </div>
@@ -1133,7 +1133,7 @@ export async function renderDataHealth(container) {
       </div>
     `;
     const rightHtml = `
-      <button type="button" class="btn btn-sm" id="btn-subpanel-ping-db" style="height:30px !important;min-height:30px !important;max-height:30px !important;line-height:30px !important;padding:0 10px !important;font-size:12px !important;font-weight:var(--fw-strong);border-radius:4px;display:inline-flex;align-items:center;gap:5px;background:transparent;border:1px solid rgba(255,255,255,0.2);color:#cbd5e1;cursor:pointer;">
+      <button type="button" class="btn btn-sm" id="btn-subpanel-ping-db" style="height:30px !important;min-height:30px !important;max-height:30px !important;line-height:30px !important;padding:0 10px !important;font-size:12px !important;font-weight:var(--fw-strong);border-radius:4px;display:inline-flex;align-items:center;gap:5px;background:var(--dark-chrome, #262626);border:none;color:#cbd5e1;cursor:pointer;">
         ${getSvgIcon('activity', 14)} Ping Database
       </button>
     `;
@@ -1743,7 +1743,7 @@ export async function renderSettings(area) {
     `;
     const rightHtml = `
       <div style="display:flex;align-items:center;gap:8px;">
-        <button type="button" class="btn btn-sm" id="btn-subpanel-save-settings" style="height:30px !important;min-height:30px !important;max-height:30px !important;line-height:30px !important;padding:0 10px !important;font-size:12px !important;font-weight:var(--fw-strong);border-radius:4px;display:inline-flex;align-items:center;gap:6px;background:transparent;border:1px solid rgba(255,255,255,0.2);color:#cbd5e1;cursor:pointer;" title="Save All Platform Configurations">
+        <button type="button" class="btn btn-sm" id="btn-subpanel-save-settings" style="height:30px !important;min-height:30px !important;max-height:30px !important;line-height:30px !important;padding:0 10px !important;font-size:12px !important;font-weight:var(--fw-strong);border-radius:4px;display:inline-flex;align-items:center;gap:6px;background:var(--dark-chrome, #262626);border:none;color:#cbd5e1;cursor:pointer;" title="Save All Platform Configurations">
           ${getSvgIcon('save', 14)} Save Settings
         </button>
       </div>

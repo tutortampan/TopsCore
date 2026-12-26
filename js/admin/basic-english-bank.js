@@ -491,7 +491,7 @@ export async function renderBasicEnglishQuestionBank(area, ctx = {}) {
       }))
       .join('');
 
-    const neutralGhostBtn = 'height:30px !important; line-height:30px !important; font-size:12px !important; font-weight:var(--fw-strong); padding:0 10px; border-radius:4px; cursor:pointer; display:inline-flex; align-items:center; gap:5px; background:transparent; border:1px solid rgba(255,255,255,0.2); color:#cbd5e1; transition:all 0.15s ease;';
+    const neutralGhostBtn = 'height:30px !important; line-height:30px !important; font-size:12px !important; font-weight:var(--fw-strong); padding:0 10px; border-radius:6px; cursor:pointer; display:inline-flex; align-items:center; gap:5px; background:var(--dark-chrome, #262626); border:none; color:#e5e7eb; transition:all 0.15s ease;';
     const leftHtml = `
       <div style="display:inline-flex; align-items:center; gap:8px;">
         <select id="be-bank-topic-filter" class="form-control" style="height:30px; font-size:12px; padding:2px 8px; min-width:170px; background:var(--admin-bg-card, #0f172a); border:1px solid rgba(255,255,255,0.14); color:var(--admin-text-main, #f8fafc);">

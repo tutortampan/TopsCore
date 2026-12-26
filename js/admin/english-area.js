@@ -223,7 +223,7 @@ export async function renderEnglishArea(container, opts = {}) {
 
       let superHdr = `
         <tr class="datagrid-super-header-row" style="height:30px;">
-          <th colspan="2" class="super-hdr super-hdr-identity super-hdr-divider sticky-left-corner" style="height:30px; left:0; background:var(--admin-header-bg, #0b1120) !important; color:#ff2d87 !important; border-right:2px solid rgba(255,255,255,0.22) !important; border-bottom:1px solid rgba(255,255,255,0.14) !important;">STUDENTS DATA</th>
+          <th colspan="2" class="super-hdr super-hdr-identity super-hdr-divider sticky-left-corner" style="height:30px; left:0; background:var(--admin-header-bg, #0b1120) !important; color:#ef4444 !important; border-right:2px solid rgba(255,255,255,0.22) !important; border-bottom:1px solid rgba(255,255,255,0.14) !important;">STUDENTS DATA</th>
           <th colspan="${colsPerStep}" class="super-hdr super-hdr-divider" style="height:30px; color:var(--grade-e) !important; text-align:center; border-right:2px solid rgba(255,255,255,0.32) !important; border-bottom:1px solid rgba(255,255,255,0.14) !important;">1ST STEP (WEEK 1–4)</th>
           <th colspan="${colsPerStep}" class="super-hdr super-hdr-divider" style="height:30px; color:var(--grade-c) !important; text-align:center; border-right:2px solid rgba(255,255,255,0.32) !important; border-bottom:1px solid rgba(255,255,255,0.14) !important;">2ND STEP (WEEK 5–8)</th>
           <th colspan="${colsPerStep}" class="super-hdr super-hdr-divider" style="height:30px; color:var(--grade-a) !important; text-align:center; border-right:2px solid rgba(255,255,255,0.32) !important; border-bottom:1px solid rgba(255,255,255,0.14) !important;">3RD STEP (WEEK 9–12)</th>
@@ -270,8 +270,8 @@ export async function renderEnglishArea(container, opts = {}) {
       // Tier 2: Week Headers (WEEK 1–12 grouped under 1st/2nd/3rd Step) + rowspan="2" identity & summary cols
       let weekHdr = `
         <tr class="datagrid-sub-header-row" style="height:30px;">
-          <th rowspan="2" class="sticky-left-col ea-btc-col" style="left:0; background:var(--admin-header-bg, #0f172a) !important; text-align:center; color:#ff2d87 !important; border-bottom:1.5px solid rgba(255,255,255,0.18) !important;">BTC</th>
-          <th rowspan="2" class="sticky-left-col super-hdr-divider ea-name-col col-name" style="left:${btcW}px; background:var(--admin-header-bg, #0f172a) !important; text-align:center; color:#ff2d87 !important; border-right:2px solid rgba(255,255,255,0.22) !important; border-bottom:1.5px solid rgba(255,255,255,0.18) !important;">STUDENT NAME</th>
+          <th rowspan="2" class="sticky-left-col ea-btc-col" style="left:0; background:var(--admin-header-bg, #0f172a) !important; text-align:center; color:#ef4444 !important; border-bottom:1.5px solid rgba(255,255,255,0.18) !important;">BTC</th>
+          <th rowspan="2" class="sticky-left-col super-hdr-divider ea-name-col col-name" style="left:${btcW}px; background:var(--admin-header-bg, #0f172a) !important; text-align:center; color:#ef4444 !important; border-right:2px solid rgba(255,255,255,0.22) !important; border-bottom:1.5px solid rgba(255,255,255,0.18) !important;">STUDENT NAME</th>
       `;
       for (let w = 1; w <= TOTAL_WEEKS; w++) {
         const isStepEnd = (w % 4 === 0);
@@ -341,7 +341,7 @@ export async function renderEnglishArea(container, opts = {}) {
               <td class="sticky-left-col ea-btc-col" style="left:0; text-align:center; font-weight:var(--fw-strong); color:#38bdf8;">${escapeHtml(r.batchName)}</td>
               <td class="sticky-left-col super-hdr-divider ea-name-col col-name" style="left:${btcW}px; text-align:left; border-right:2px solid rgba(255,255,255,0.18) !important;">${renderSmartStudentName(r.name, { nickname: r.nickname || '', studentId: r.id })}</td>
               ${weekCells}
-              <td class="ea-num-col" style="text-align:center; font-weight:var(--fw-strong); color:${r.totalWords > 0 ? 'var(--grade-d, #ff8c00)' : 'var(--admin-text-muted, #64748b)'};">${r.totalWords}</td>
+              <td class="ea-num-col" style="text-align:center; font-weight:var(--fw-strong); color:${r.totalWords > 0 ? 'var(--grade-d, #f47c2d)' : 'var(--admin-text-muted, #64748b)'};">${r.totalWords}</td>
               <td class="ea-num-col" style="text-align:center; font-variant-numeric:tabular-nums; color:${r.totalFines > 0 ? 'var(--admin-text-main, #f8fafc)' : 'var(--admin-text-muted, #64748b)'};">${formatRpCompact(r.totalFines)}</td>
               <td class="ea-pay-cell ea-num-col" data-student-id="${r.id}" style="text-align:center; cursor:pointer; font-variant-numeric:tabular-nums; color:${paidColor}" title="Click to record payment">${formatRpCompact(r.totalPaid)}</td>
               <td class="ea-pay-cell ea-num-col super-hdr-divider" data-student-id="${r.id}" style="text-align:center; cursor:pointer; font-variant-numeric:tabular-nums; border-right:2px solid rgba(255,255,255,0.18) !important; color:${debtColor}" title="${r.totalDebt > 0 ? 'Unpaid debt — click to settle' : 'Cleared'}">${formatRpCompact(r.totalDebt)}</td>
@@ -356,7 +356,7 @@ export async function renderEnglishArea(container, opts = {}) {
           <tr class="datagrid-summary-row" style="height:30px;">
             <td colspan="2" class="sticky-left-col super-hdr-divider" style="left:0; text-align:left; padding:0 10px; font-weight:var(--fw-strong); color:#cccccc; border-right:2px solid rgba(255,255,255,0.22) !important;">TOTAL (${filtered.length} Students)</td>
             <td colspan="${totalDayCols}" class="super-hdr-divider" style="text-align:center; color:var(--admin-text-muted, #94a3b8); font-size:12px; border-right:2px solid rgba(255,255,255,0.22) !important;">${TOTAL_WEEKS}-Week Ledger</td>
-            <td style="text-align:center; font-weight:var(--fw-strong); color:var(--grade-d, #ff8c00); padding:0 10px;">${grandViol}</td>
+            <td style="text-align:center; font-weight:var(--fw-strong); color:var(--grade-d, #f47c2d); padding:0 10px;">${grandViol}</td>
             <td style="text-align:center; font-weight:var(--fw-strong); color:#cccccc; padding:0 10px;">${formatRpCompact(grandFines)}</td>
             <td style="text-align:center; font-weight:var(--fw-strong); color:var(--grade-c, #00e5ff); padding:0 10px;">${formatRpCompact(grandPaid)}</td>
             <td class="super-hdr-divider" style="text-align:center; font-weight:var(--fw-strong); color:${grandDebt > 0 ? 'var(--grade-e, #ff0000)' : 'var(--grade-c, #00e5ff)'}; padding:0 10px; border-right:2px solid rgba(255,255,255,0.22) !important;">${formatRpCompact(grandDebt)}</td>
@@ -398,7 +398,7 @@ export async function renderEnglishArea(container, opts = {}) {
       });
 
       if (typeof window.setBottomInfobar === 'function') {
-        const neutralGhostBtn = 'height:30px;padding:0 10px;font-size:12px;font-weight:var(--fw-strong);border-radius:4px;border:1px solid rgba(255,255,255,0.2);background:transparent;color:#cbd5e1;cursor:pointer;';
+        const neutralGhostBtn = 'height:30px;padding:0 10px;font-size:12px;font-weight:var(--fw-strong);border-radius:6px;border:none;background:var(--dark-chrome, #262626);color:#e5e7eb;cursor:pointer;';
         const leftHtml = `
           <div style="display:flex; align-items:center; gap:10px; flex-wrap:nowrap;">
             <button type="button" id="ea-debt-only-btn" style="height:30px;padding:0 10px;font-size:12px;font-weight:var(--fw-strong);border-radius:4px;border:1px solid ${st.debtOnly ? 'var(--grade-e, #ff0000)' : 'rgba(255,255,255,0.2)'};background:${st.debtOnly ? 'rgba(255,0,0,0.16)' : 'transparent'};color:${st.debtOnly ? '#ff4d4d' : '#cbd5e1'};cursor:pointer;">DEBT ONLY</button>
@@ -408,7 +408,7 @@ export async function renderEnglishArea(container, opts = {}) {
         const centerHtml = `
           <div style="display:flex; align-items:center; gap:10px; font-size:12px; font-weight:var(--fw-strong);">
             <span>STUDENTS: <strong>${filtered.length}</strong></span>
-            <span>WORDS: <strong style="color:var(--grade-d, #ff8c00);">${grandViol}</strong></span>
+            <span>WORDS: <strong style="color:var(--grade-d, #f47c2d);">${grandViol}</strong></span>
             <span>FINES: <strong>${formatRpShort(grandFines)}</strong></span>
             <span>PAID: <strong style="color:var(--grade-c, #00e5ff);">${formatRpShort(grandPaid)}</strong></span>
             <span>DEBT: <strong style="color:${grandDebt > 0 ? 'var(--grade-e, #ff0000)' : 'var(--grade-c, #00e5ff)'};">${formatRpCompact(grandDebt)}</strong></span>
@@ -475,22 +475,22 @@ function openViolationEditorModal(stu, week, day, onSaved) {
   overlay.className = 'modal-overlay';
   overlay.style.cssText = 'position:fixed;inset:0;background:rgba(2,6,23,0.75);display:flex;align-items:center;justify-content:center;z-index:9999;';
   overlay.innerHTML = `
-    <div style="width:360px;background:var(--admin-surface, #0f172a);border:1px solid rgba(255,45,135,0.4);border-radius:10px;padding:20px;color:var(--admin-text-main, #f8fafc);box-shadow:0 20px 50px rgba(0,0,0,0.6);">
-      <div style="font-size:14px;font-weight:var(--fw-strong);color:#ff2d87;margin-bottom:4px;">ENGLISH AREA</div>
+    <div style="width:360px;background:var(--admin-surface, #0f172a);border:1px solid rgba(239, 68, 68,0.4);border-radius:10px;padding:20px;color:var(--admin-text-main, #f8fafc);box-shadow:0 20px 50px rgba(0,0,0,0.6);">
+      <div style="font-size:14px;font-weight:var(--fw-strong);color:#ef4444;margin-bottom:4px;">ENGLISH AREA</div>
       <div style="font-size:12px;color:var(--admin-text-muted, #94a3b8);margin-bottom:20px;">
         ${escapeHtml(stu.name)} · ${escapeHtml(stu.batchName)} · <strong>Week ${week} (${DAY_LABEL_MAP[day] || 'MON'})</strong>
       </div>
       <div style="display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:10px;">
         <button type="button" id="ea-dec-btn" style="width:40px;height:40px;border-radius:6px;border:1px solid rgba(255,255,255,0.2);background:rgba(255,255,255,0.06);color:#cccccc;font-size:18px;font-weight:var(--fw-strong);cursor:pointer;">−</button>
         <input type="number" id="ea-word-input" min="0" value="${count}" style="width:90px;height:40px;text-align:center;font-size:18px;font-weight:var(--fw-strong);border-radius:6px;border:1px solid rgba(255,255,255,0.2);background:#020617;color:#cccccc;" />
-        <button type="button" id="ea-inc-btn" style="width:40px;height:40px;border-radius:6px;border:1px solid rgba(255,45,135,0.5);background:rgba(255,45,135,0.18);color:#ff2d87;font-size:18px;font-weight:var(--fw-strong);cursor:pointer;">+</button>
+        <button type="button" id="ea-inc-btn" style="width:40px;height:40px;border-radius:6px;border:1px solid rgba(239, 68, 68,0.5);background:rgba(239, 68, 68,0.18);color:#ef4444;font-size:18px;font-weight:var(--fw-strong);cursor:pointer;">+</button>
       </div>
       <div id="ea-fine-preview" style="text-align:center;font-size:12px;color:var(--admin-text-muted, #94a3b8);margin-bottom:20px;">
         Fine: <strong style="color:#cccccc;">${formatRpCompact(count * FINE_RATE_PER_WORD)}</strong> (Rp 2,000 / word)
       </div>
       <div style="display:flex;justify-content:flex-end;gap:8px;">
-        <button type="button" id="ea-cancel-btn" style="height:30px;padding:0 20px;border-radius:6px;border:1px solid rgba(255,255,255,0.2);background:transparent;color:#94a3b8;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;">Cancel</button>
-        <button type="button" id="ea-save-btn" style="height:30px;padding:0 20px;border-radius:6px;border:1px solid #ff2d87;background:#ff2d87;color:#cccccc;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;">Save</button>
+        <button type="button" id="ea-cancel-btn" style="height:30px;padding:0 20px;border-radius:6px;border:none;background:var(--dark-chrome, #262626);color:#94a3b8;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;">Cancel</button>
+        <button type="button" id="ea-save-btn" style="height:30px;padding:0 20px;border-radius:6px;border:1px solid #ef4444;background:#ef4444;color:#cccccc;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;">Save</button>
       </div>
     </div>
   `;
@@ -576,7 +576,7 @@ function openPaymentSettlementModal(stu, onSaved) {
         </div>
       </div>
       <div style="display:flex;justify-content:flex-end;gap:8px;">
-        <button type="button" id="ea-pay-cancel" style="height:30px;padding:0 20px;border-radius:6px;border:1px solid rgba(255,255,255,0.2);background:transparent;color:#94a3b8;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;">Cancel</button>
+        <button type="button" id="ea-pay-cancel" style="height:30px;padding:0 20px;border-radius:6px;border:none;background:var(--dark-chrome, #262626);color:#94a3b8;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;">Cancel</button>
         <button type="button" id="ea-pay-confirm" style="height:30px;padding:0 20px;border-radius:6px;border:1px solid #38bdf8;background:#38bdf8;color:#020617;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;">Save</button>
       </div>
     </div>

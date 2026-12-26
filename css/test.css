@@ -323,7 +323,7 @@
       max-height: 60px !important;
       border-radius: 10px !important;
       border: none !important;
-      background: var(--grade-a, #00c000) !important;
+      background: var(--grade-a, #22c55e) !important;
       color: #cccccc !important;
       font-size: 16px !important;
       font-weight: var(--fw-title) !important;
@@ -333,7 +333,7 @@
       align-items: center !important;
       justify-content: center !important;
       gap: 10px !important;
-      box-shadow: 0 4px 14px rgba(0, 192, 0, 0.25) !important;
+      box-shadow: 0 4px 14px rgba(34, 197, 94, 0.25) !important;
       transition: opacity 0.18s ease, box-shadow 0.18s ease;
       position: relative;
       -webkit-tap-highlight-color: transparent;
@@ -341,7 +341,7 @@
     }
     .speech-mic-btn-lg:hover {
       transform: none !important;
-          box-shadow: 0 4px 16px rgba(0, 192, 0, 0.35) !important;
+          box-shadow: 0 4px 16px rgba(34, 197, 94, 0.35) !important;
     }
     .speech-mic-btn-lg.listening {
       background: var(--grade-e, #ff0000) !important;
@@ -1338,7 +1338,7 @@ body.test-page #fixed-bottom-area {
 .question-counter.is-complete {
   border-color: rgba(var(--grade-a-rgb), 0.55) !important;
   background: var(--clr-surface-2) !important;
-  color: var(--grade-a, #00c000) !important;
+  color: var(--grade-a, #22c55e) !important;
 }
 
 .question-counter.is-complete .question-counter-fill {
@@ -1696,10 +1696,10 @@ body.test-page #fixed-bottom-area {
 
 .matrix-giveup-submit-btn.is-ready-submit {
   flex: 1 1 auto !important;
-  background: var(--grade-a, #00c000) !important;
-  border-color: var(--grade-a, #00c000) !important;
+  background: var(--grade-a, #22c55e) !important;
+  border-color: var(--grade-a, #22c55e) !important;
   color: #090d16 !important;
-  box-shadow: 0 4px 14px rgba(0, 192, 0, 0.35) !important;
+  box-shadow: 0 4px 14px rgba(34, 197, 94, 0.35) !important;
 }
 
 .speech-lang-flag-btn {
@@ -2624,7 +2624,7 @@ div:has(> a[href*="netlify.com"]) {
   background: rgba(15, 23, 42, 0.96);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
-  border: 1.5px solid var(--grade-d, #FF8C00);
+  border: 1.5px solid var(--grade-d, #f47c2d);
   border-radius: 12px;
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.22);
   padding: 8px 10px;
@@ -2664,8 +2664,8 @@ div:has(> a[href*="netlify.com"]) {
   height: 30px;
   min-width: 32px;
   border-radius: 50%;
-  background: rgba(255, 140, 0, 0.15);
-  border: 1px solid var(--grade-d, #FF8C00);
+  background: rgba(244, 124, 45, 0.15);
+  border: 1px solid var(--grade-d, #f47c2d);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -2713,10 +2713,10 @@ div:has(> a[href*="netlify.com"]) {
 }
 
 .grace-banner-timer {
-  background: rgba(255, 140, 0, 0.16);
-  border: 1.5px solid var(--grade-d, #FF8C00);
+  background: rgba(244, 124, 45, 0.16);
+  border: 1.5px solid var(--grade-d, #f47c2d);
   border-radius: 8px;
-  color: var(--grade-d, #FF8C00);
+  color: var(--grade-d, #f47c2d);
   font-family: 'Inter', sans-serif;
   font-size: clamp(14px, 3.2vw, 16px);
   font-weight: var(--fw-title);
@@ -2753,7 +2753,7 @@ div:has(> a[href*="netlify.com"]) {
 @keyframes gracePulse {
   0% {
     transform: scale(0.96);
-    box-shadow: 0 0 0 rgba(255, 140, 0, 0.4);
+    box-shadow: 0 0 0 rgba(244, 124, 45, 0.4);
   }
   100% {
     transform: scale(1.04);
@@ -2963,7 +2963,7 @@ html[data-institution="CEC"][data-theme="light"] body.test-page .btn-nav-next {
 html[data-institution="TOP"][data-theme="light"] body.test-page .btn-primary,
 html[data-institution="TOP"][data-theme="light"] body.test-page .test-submit-btn,
 html[data-institution="TOP"][data-theme="light"] body.test-page .btn-nav-next {
-  background: #131c31 !important;
+  background: var(--hdr-dark) !important;
   border-color: #131c31 !important;
   color: #eeeeee !important;
 }

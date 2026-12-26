@@ -1357,7 +1357,7 @@ async function loadDuplicateStudents(scope = 'all') {
         const isSameClass = group.isSameClass ?? (group.candidates || []).every(c => c.batch_id === group.candidates[0]?.batch_id);
         const typeTagHtml = isSameClass
           ? `<span style="color: var(--primary-tactical, #38bdf8); font-size: 12px; font-weight:var(--fw-strong); margin-left: 6px;">(Same Class)</span>`
-          : `<span style="color: var(--quad-b, #FF8C00); font-size: 12px; font-weight:var(--fw-strong); margin-left: 6px;">(Cross-Class)</span>`;
+          : `<span style="color: var(--quad-b, #f47c2d); font-size: 12px; font-weight:var(--fw-strong); margin-left: 6px;">(Cross-Class)</span>`;
 
         html += `
           <div class="card" style="padding: 10px; margin-bottom: 10px; background: var(--admin-bg-card, #0f172a); border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 8px; box-sizing: border-box; display: flex; flex-direction: column; gap: 8px; flex-shrink: 0 !important; min-height: auto !important; overflow: visible !important;">
@@ -1374,7 +1374,7 @@ async function loadDuplicateStudents(scope = 'all') {
                 <span style="color: rgba(255,255,255,0.25);">&bull;</span>
                 <span style="color: var(--primary-tactical, #38bdf8); font-weight:var(--fw-strong);">${escapeHtml(activeBatchDisplay)}</span>
                 <span style="color: rgba(255,255,255,0.25);">&bull;</span>
-                <span style="color: var(--grade-a, #00c000); font-weight:var(--fw-strong);">${totalAttempts} ATTEMPTS</span>
+                <span style="color: var(--grade-a, #22c55e); font-weight:var(--fw-strong);">${totalAttempts} ATTEMPTS</span>
               </div>
             </div>
             <div style="width: 100%;">
@@ -1404,7 +1404,7 @@ async function loadDuplicateStudents(scope = 'all') {
             const attCount = typeof student.attemptsCount === 'number' ? student.attemptsCount : 0;
 
             html += `
-                  <tr style="height: 40px; min-height: 40px; border-bottom: 1px solid rgba(255, 255, 255, 0.06); ${isPrimary ? 'background: rgba(0, 192, 0, 0.12);' : ''}">
+                  <tr style="height: 40px; min-height: 40px; border-bottom: 1px solid rgba(255, 255, 255, 0.06); ${isPrimary ? 'background: rgba(34, 197, 94, 0.12);' : ''}">
                     <td style="padding: 0 10px; font-family: var(--fm-font-sans, 'Inter', sans-serif); font-size: 12px; color: var(--admin-text-muted, #94a3b8); font-weight:var(--fw-strong); white-space: nowrap !important;">${student.id.substring(0,8)}...</td>
                     <td style="padding: 0 10px; font-size: 12px; white-space: nowrap !important; line-height: 40px;">
                       <strong style="color: var(--admin-text-main, #f8fafc); font-weight:var(--fw-strong); font-size: 12px;">${escapeHtml(progDisplay)}</strong>
@@ -1412,7 +1412,7 @@ async function loadDuplicateStudents(scope = 'all') {
                     </td>
                     <td style="padding: 0 10px; font-size: 12px; font-weight:var(--fw-strong); color: ${batchDisplay !== 'Unassigned' ? 'var(--primary-tactical, #38bdf8)' : '#94a3b8'}; line-height: 40px; white-space: nowrap !important;">${escapeHtml(batchDisplay)}</td>
                     <td style="padding: 0 10px; font-size: 12px; line-height: 40px; white-space: nowrap !important;">
-                      <span style="font-size: 12px !important; font-weight:var(--fw-strong); color: ${instDisplay === 'TOP' ? 'var(--quad-b, #ff8c00)' : 'var(--quad-a, #ff2d87)'}; display: inline-block; white-space: nowrap !important;">${escapeHtml(instDisplay)}</span>
+                      <span style="font-size: 12px !important; font-weight:var(--fw-strong); color: ${instDisplay === 'TOP' ? 'var(--quad-b, #f47c2d)' : 'var(--quad-a, #ef4444)'}; display: inline-block; white-space: nowrap !important;">${escapeHtml(instDisplay)}</span>
                     </td>
                     <td style="padding: 0 10px; font-size: 12px; line-height: 40px; white-space: nowrap !important;">
                       <span style="display: inline-block; color: ${attCount > 0 ? '#38bdf8' : '#94a3b8'}; font-weight:var(--fw-strong); font-size: 12px; font-variant-numeric: tabular-nums; white-space: nowrap !important;">${attCount} ATTEMPTS</span>
@@ -1420,7 +1420,7 @@ async function loadDuplicateStudents(scope = 'all') {
                     <td style="padding: 0 10px; font-size: 12px; color: var(--admin-text-muted, #94a3b8); font-variant-numeric: tabular-nums; line-height: 40px; white-space: nowrap !important;">${createdDateStr}</td>
                     <td style="padding: 0 10px; text-align: right; white-space: nowrap !important; line-height: 40px;">
                       ${isPrimary ? `
-                        <span style="display: inline-flex; align-items: center; justify-content: center; height: 30px; padding: 0 8px; color: var(--grade-a, #00c000) !important; font-weight:var(--fw-strong) !important; font-size: 12px !important; text-transform: uppercase; letter-spacing: 0.04em; white-space: nowrap !important;">PRIMARY TARGET</span>
+                        <span style="display: inline-flex; align-items: center; justify-content: center; height: 30px; padding: 0 8px; color: var(--grade-a, #22c55e) !important; font-weight:var(--fw-strong) !important; font-size: 12px !important; text-transform: uppercase; letter-spacing: 0.04em; white-space: nowrap !important;">PRIMARY TARGET</span>
                       ` : `
                         <div style="display: inline-flex; gap: 6px; align-items: center; justify-content: flex-end; white-space: nowrap !important;">
                           <button type="button" class="btn btn-secondary btn-sm btn-set-primary" data-gidx="${gIdx}" data-id="${student.id}" style="height: 30px !important; min-height: 30px !important; line-height: 20px !important; padding: 0 8px !important; font-size: 12px !important; font-weight:var(--fw-strong); border-radius: 4px; border: 1px solid rgba(255, 255, 255, 0.25); white-space: nowrap !important;" title="Set this student as the primary profile to keep">Set as Primary</button>
@@ -1434,16 +1434,16 @@ async function loadDuplicateStudents(scope = 'all') {
                           <div style="display: flex; align-items: center; gap: 4px;">
                             <span style="color: #cccccc; font-weight:var(--fw-strong); font-size: 12px;">${escapeHtml(group.name)}</span>
                             ${resultSuffixHtml}
-                            <span style="color: var(--grade-a, #00c000); font-size: 12px; font-weight:var(--fw-strong); text-transform: uppercase; margin-left: 4px;">[KEPT ACTIVE]</span>
+                            <span style="color: var(--grade-a, #22c55e); font-size: 12px; font-weight:var(--fw-strong); text-transform: uppercase; margin-left: 4px;">[KEPT ACTIVE]</span>
                           </div>
                           <div style="font-size: 12px; color: var(--admin-text-muted, #94a3b8); margin-top: 1px;">
-                            <span style="color: var(--grade-a, #00c000); font-weight:var(--fw-strong);">${totalAttempts} attempts</span> &bull; <span style="color: #38bdf8; font-weight:var(--fw-strong);">${escapeHtml(activeBatchDisplay)}</span>
+                            <span style="color: var(--grade-a, #22c55e); font-weight:var(--fw-strong);">${totalAttempts} attempts</span> &bull; <span style="color: #38bdf8; font-weight:var(--fw-strong);">${escapeHtml(activeBatchDisplay)}</span>
                           </div>
                         </div>
                       ` : `
                         <div>
                           <div style="color: var(--admin-text-muted, #94a3b8); font-size: 12px; font-weight:var(--fw-strong);">
-                            Merged &rarr; <span style="color: var(--grade-e, #ff2d87); font-weight:var(--fw-strong);">Soft-Deleted</span>
+                            Merged &rarr; <span style="color: var(--grade-e, #ef4444); font-weight:var(--fw-strong);">Soft-Deleted</span>
                           </div>
                           <div style="font-size: 12px; color: #64748b; margin-top: 1px;">
                             Data & ${attCount} attempts moved to Primary
@@ -1572,7 +1572,7 @@ async function loadDuplicateQuestions() {
         `;
         group.candidates.forEach((q, qIdx) => {
           html += `
-                <tr style="${qIdx === 0 ? 'background:rgba(var(--grade-a-rgb, 0, 192, 0), 0.1);' : 'background:rgba(var(--grade-e-rgb, 255, 0, 0), 0.05);'} border-bottom:1px solid rgba(255,255,255,0.05);">
+                <tr style="${qIdx === 0 ? 'background:rgba(var(--grade-a-rgb, 34, 197, 94), 0.1);' : 'background:rgba(var(--grade-e-rgb, 255, 0, 0), 0.05);'} border-bottom:1px solid rgba(255,255,255,0.05);">
                   <td style="padding:6px 4px; font-family: 'Inter', sans-serif;">${q.id.substring(0,8)}...</td>
                   <td style="padding:6px 4px; font-weight:var(--fw-strong);">#${q.question_order}</td>
                   <td style="padding:6px 4px;">${escapeHtml(q.answer_type)}</td>

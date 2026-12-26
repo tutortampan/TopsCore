@@ -171,8 +171,8 @@ const TOP_PROGRAM_GROUPS = [
 
 const RELIGION_OPTIONS = ['Islam', 'Christian', 'Catholic', 'Hindu', 'Buddhist', 'Confucian'];
 const STATUS_OPTIONS = [
-  { value: 'TEACHING', label: 'TEACHING', color: 'var(--grade-b, #95ff00)' },
-  { value: 'NON_TEACHING', label: 'NON-TEACHING', color: 'var(--grade-c, #ffff00)' },
+  { value: 'TEACHING', label: 'TEACHING', color: 'var(--grade-b, #6ce615)' },
+  { value: 'NON_TEACHING', label: 'NON-TEACHING', color: 'var(--grade-c, #facc15)' },
   { value: 'INACTIVE', label: 'INACTIVE', color: 'var(--grade-e, #ff0000)' }
 ];
 
@@ -327,7 +327,7 @@ function _openTutorPhotoModal(state, inst, tutorId, onUpdated) {
             <span style="font-size:12px;font-weight:var(--fw-strong);padding:2px 8px;border-radius:4px;background:rgba(56,189,248,0.15);color:#38bdf8;flex-shrink:0;">${esc(tutor.code)}</span>
             <span style="font-size:14px;font-weight:var(--fw-strong);color:#f8fafc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(tutor.full_name)}</span>
           </div>
-          <button type="button" id="tpzm-close" style="width:30px;height:30px;border-radius:6px;border:1px solid rgba(148,163,184,0.28);background:transparent;color:#94a3b8;font-size:16px;font-weight:var(--fw-strong);cursor:pointer;">&times;</button>
+          <button type="button" id="tpzm-close" style="width:30px;height:30px;border-radius:6px;border:none;background:var(--dark-chrome, #262626);color:#94a3b8;font-size:16px;font-weight:var(--fw-strong);cursor:pointer;">&times;</button>
         </div>
 
         <div style="padding:10px;display:flex;flex-direction:column;gap:10px;align-items:center;">
@@ -344,7 +344,7 @@ function _openTutorPhotoModal(state, inst, tutorId, onUpdated) {
               <span style="font-size:12px;font-weight:var(--fw-strong);color:#94a3b8;">Zoom</span>
               <input id="tpzm-zoom-slider" type="range" min="1" max="3" step="0.02" value="1" style="flex:1;accent-color:#38bdf8;" />
               <span id="tpzm-zoom-val" style="font-size:12px;font-weight:var(--fw-strong);color:#38bdf8;min-width:40px;text-align:right;">100%</span>
-              <button type="button" id="tpzm-crop-reset" style="height:30px;padding:0 10px;border-radius:6px;border:1px solid rgba(148,163,184,0.3);background:transparent;color:#cbd5e1;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;">Reset</button>
+              <button type="button" id="tpzm-crop-reset" style="height:30px;padding:0 10px;border-radius:6px;border:none;background:var(--dark-chrome, #262626);color:#cbd5e1;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;">Reset</button>
             </div>
           `}
         </div>
@@ -353,9 +353,9 @@ function _openTutorPhotoModal(state, inst, tutorId, onUpdated) {
           <input type="file" id="tpzm-file-input" accept="image/*" style="display:none;" />
           ${!isReplaceMode ? `
             <button type="button" id="tpzm-btn-choose" style="height:40px;padding:0 10px;border-radius:8px;border:1px solid rgba(56,189,248,0.5);background:rgba(56,189,248,0.14);color:#38bdf8;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;flex:1;">Replace / Upload Photo</button>
-            <button type="button" id="tpzm-btn-done" style="height:40px;padding:0 10px;border-radius:8px;border:1px solid rgba(148,163,184,0.3);background:transparent;color:#cbd5e1;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;">Close</button>
+            <button type="button" id="tpzm-btn-done" style="height:40px;padding:0 10px;border-radius:8px;border:none;background:var(--dark-chrome, #262626);color:#cbd5e1;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;">Close</button>
           ` : `
-            <button type="button" id="tpzm-btn-cancel" style="height:40px;padding:0 10px;border-radius:8px;border:1px solid rgba(148,163,184,0.3);background:transparent;color:#cbd5e1;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;">Back</button>
+            <button type="button" id="tpzm-btn-cancel" style="height:40px;padding:0 10px;border-radius:8px;border:none;background:var(--dark-chrome, #262626);color:#cbd5e1;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;">Back</button>
             <button type="button" id="tpzm-btn-save" ${isSaving ? 'disabled' : ''} style="height:40px;padding:0 10px;border-radius:8px;border:none;background:#38bdf8;color:#090d16;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;flex:1;">${isSaving ? 'Uploading to Drive…' : 'Save & Upload Photo'}</button>
           `}
         </div>
@@ -596,8 +596,8 @@ export async function renderBoardTutorsView(area, ctx) {
       <div style="display:inline-flex;align-items:center;gap:6px;font-size:12px;">
         <span style="color:#64748b;font-weight:var(--fw-strong);text-transform:uppercase;margin-right:2px;">Filter:</span>
         <button type="button" onclick="window._setBoardTutorFilter('ALL')" style="height:30px !important;line-height:30px !important;padding:0 10px;border-radius:4px;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;${filterStatus === 'ALL' ? 'background:#38bdf8;color:#060b18;border:none;' : 'background:rgba(255,255,255,0.06);color:#94a3b8;border:1px solid rgba(255,255,255,0.1);'}">ALL (${allTutors.length})</button>
-        <button type="button" onclick="window._setBoardTutorFilter('TEACHING')" style="height:30px !important;line-height:30px !important;padding:0 10px;border-radius:4px;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;${filterStatus === 'TEACHING' ? 'background:var(--quad-c);color:#060b18;border:none;' : 'background:rgba(149,255,0,0.1);color:var(--quad-c);border:1px solid rgba(149,255,0,0.3);'}">TEACHING (${cntTeach})</button>
-        <button type="button" onclick="window._setBoardTutorFilter('NON_TEACHING')" style="height:30px !important;line-height:30px !important;padding:0 10px;border-radius:4px;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;${filterStatus === 'NON_TEACHING' ? 'background:#ffff00;color:#060b18;border:none;' : 'background:rgba(255,255,0,0.1);color:#ffff00;border:1px solid rgba(255,255,0,0.3);'}">NON-TEACHING (${cntNon})</button>
+        <button type="button" onclick="window._setBoardTutorFilter('TEACHING')" style="height:30px !important;line-height:30px !important;padding:0 10px;border-radius:4px;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;${filterStatus === 'TEACHING' ? 'background:var(--quad-c);color:#060b18;border:none;' : 'background:rgba(108, 230, 21,0.1);color:var(--quad-c);border:1px solid rgba(108, 230, 21,0.3);'}">TEACHING (${cntTeach})</button>
+        <button type="button" onclick="window._setBoardTutorFilter('NON_TEACHING')" style="height:30px !important;line-height:30px !important;padding:0 10px;border-radius:4px;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;${filterStatus === 'NON_TEACHING' ? 'background:#facc15;color:#060b18;border:none;' : 'background:rgba(255,255,0,0.1);color:#facc15;border:1px solid rgba(255,255,0,0.3);'}">NON-TEACHING (${cntNon})</button>
         <button type="button" onclick="window._setBoardTutorFilter('INACTIVE')" style="height:30px !important;line-height:30px !important;padding:0 10px;border-radius:4px;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;${filterStatus === 'INACTIVE' ? 'background:#ff0000;color:#cccccc;border:none;' : 'background:rgba(255,0,0,0.1);color:#ff0000;border:1px solid rgba(255,0,0,0.3);'}">INACTIVE (${cntInact})</button>
       </div>
     `;
@@ -613,7 +613,7 @@ export async function renderBoardTutorsView(area, ctx) {
       : 'height:30px !important;min-height:30px !important;max-height:30px !important;line-height:30px !important;padding:0 10px !important;font-size:12px !important;font-weight:var(--fw-strong);border-radius:4px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;background:transparent;border:1px solid rgba(255,255,255,0.2);color:#cbd5e1;';
     const rightHtml = `
       <div style="display:inline-flex;align-items:center;gap:10px;font-size:12px;color:#94a3b8;font-weight:var(--fw-strong);white-space:nowrap;">
-        ${isEditMode ? `<button type="button" onclick="window._addBoardTutor()" style="height:30px !important;padding:0 10px;border-radius:4px;border:1px solid rgba(149,255,0,0.45);background:rgba(149,255,0,0.12);color:var(--quad-c);font-size:12px;font-weight:var(--fw-strong);cursor:pointer;">+ Add Tutor</button>` : ''}
+        ${isEditMode ? `<button type="button" onclick="window._addBoardTutor()" style="height:30px !important;padding:0 10px;border-radius:4px;border:1px solid rgba(108, 230, 21,0.45);background:rgba(108, 230, 21,0.12);color:var(--quad-c);font-size:12px;font-weight:var(--fw-strong);cursor:pointer;">+ Add Tutor</button>` : ''}
         <button type="button" id="btn-toggle-board-edit-mode" onclick="window.toggleBoardEditMode()" style="${editBtnStyle}">${isEditMode ? `${getSvgIcon('check', 14)} Done Editing` : `${getSvgIcon('edit', 14)} Edit Mode`}</button>
       </div>
     `;

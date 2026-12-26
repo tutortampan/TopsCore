@@ -2249,9 +2249,9 @@ export async function renderStudents(area, options = {}) {
   // Raised Table Layout (User Directive: Strip bulky header & middle filter bar; table header sits directly beneath top panel)
   area.innerHTML = `
     ${totalDuplicates > 0 ? `
-      <div class="p-3 rounded d-flex align-center justify-between" style="background:rgba(245,158,11,0.12);border:1px solid rgba(245,158,11,0.35);color:var(--grade-c, #ffff00);margin-bottom:10px !important;">
+      <div class="p-3 rounded d-flex align-center justify-between" style="background:rgba(245,158,11,0.12);border:1px solid rgba(245,158,11,0.35);color:var(--grade-c, #facc15);margin-bottom:10px !important;">
         <div class="d-flex align-center gap-3">
-          <span style="color:var(--grade-c, #ffff00);display:flex;align-items:center;">${getSvgIcon('alert-triangle', 20)}</span>
+          <span style="color:var(--grade-c, #facc15);display:flex;align-items:center;">${getSvgIcon('alert-triangle', 20)}</span>
           <div>
             <div class="fw-700 text-sm" style="font-size: 12px;color:#cccccc;">Detected ${totalDuplicates} Duplicate Student Profiles</div>
             <div class="text-xs text-muted" style="font-size:12px;color:rgba(255,255,255,0.75)!important;">
@@ -2259,9 +2259,9 @@ export async function renderStudents(area, options = {}) {
             </div>
           </div>
         </div>
-        <button class="btn btn-warning btn-sm" id="btn-banner-merge-duplicates" style="background:transparent;color:var(--grade-c, #ffff00);font-size: 12px;font-weight:var(--fw-strong);border:1.5px solid var(--grade-c, #ffff00);border-radius:6px;padding:6px 10px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;box-shadow:none;transition:all 0.15s ease;"
-          onmouseover="this.style.background='var(--grade-c, #ffff00)';this.style.color='#0f172a';"
-          onmouseout="this.style.background='transparent';this.style.color='var(--grade-c, #ffff00)';">
+        <button class="btn btn-warning btn-sm" id="btn-banner-merge-duplicates" style="background:var(--dark-chrome, #262626);color:var(--grade-c, #facc15);font-size: 12px;font-weight:var(--fw-strong);border:none;border-radius:6px;padding:6px 10px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;box-shadow:none;transition:all 0.15s ease;"
+          onmouseover="this.style.background='var(--grade-c, #facc15)';this.style.color='#0f172a';"
+          onmouseout="this.style.background='transparent';this.style.color='var(--grade-c, #facc15)';">
           ${getSvgIcon('alert-triangle', 14)} Resolve All Duplicates
         </button>
       </div>
@@ -2469,7 +2469,7 @@ export async function renderStudents(area, options = {}) {
       return `
         <select id="select-roster-status-filter" onchange="if(typeof window._switchStudentRosterTab==='function')window._switchStudentRosterTab(this.value);" style="height:30px;min-height:30px;max-height:30px;background:#0b1324;color:#f8fafc;border:1px solid #334155;border-radius:4px;padding:0 10px;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;margin-right:8px;" title="Filter student status">
           <option value="data" style="background:#0f172a;color:#f8fafc;" ${statusVal === 'data' ? 'selected' : ''}>Active (${rc.active})</option>
-          <option value="missing_demo" style="background:#0f172a;color:#fbbf24;" ${statusVal === 'missing_demo' ? 'selected' : ''}>Missing Demographic (${rc.missingDemo || 0})</option>
+          <option value="missing_demo" style="background:#0f172a;color:#facc15;" ${statusVal === 'missing_demo' ? 'selected' : ''}>Missing Demographic (${rc.missingDemo || 0})</option>
           <option value="inactive" style="background:#0f172a;color:#f8fafc;" ${statusVal === 'inactive' ? 'selected' : ''}>Inactive (${rc.inactive})</option>
           <option value="all" style="background:#0f172a;color:#f8fafc;" ${statusVal === 'all' ? 'selected' : ''}>All Students (${rc.total})</option>
         </select>
@@ -2522,7 +2522,7 @@ export async function renderStudents(area, options = {}) {
       </select>` : ''}
     </div>`;
 
-    const neutralGhostBtn = 'height:30px !important;min-height:30px !important;max-height:30px !important;line-height:30px !important;padding:0 10px !important;font-size:12px !important;font-weight:var(--fw-strong);border-radius:4px;cursor:pointer;display:inline-flex;align-items:center;gap:5px;background:transparent;border:1px solid rgba(255,255,255,0.2);color:#cbd5e1;transition:all 0.15s ease;';
+    const neutralGhostBtn = 'height:30px !important;min-height:30px !important;max-height:30px !important;line-height:30px !important;padding:0 10px !important;font-size:12px !important;font-weight:var(--fw-strong);border-radius:6px;cursor:pointer;display:inline-flex;align-items:center;gap:5px;background:var(--dark-chrome, #262626);border:none;color:#e5e7eb;transition:background 0.15s ease, color 0.15s ease;';
     const nextBtnTitle = eligibleCount > 0
       ? `Promote ${eligibleCount} eligible student(s) to next level or Alumni`
       : 'Click to view promotion requirements and pending exam progress';
@@ -2530,7 +2530,7 @@ export async function renderStudents(area, options = {}) {
     const isEditOn = typeof window.getGlobalEditMode === 'function' ? window.getGlobalEditMode() : false;
     const pendingCount = pendingStudentEdits.size;
     const editBtnStyle = isEditOn
-      ? 'height:30px !important;min-height:30px !important;max-height:30px !important;line-height:30px !important;padding:0 10px !important;font-size:12px !important;font-weight:var(--fw-strong);border-radius:4px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;background:#38bdf8;border:1px solid #38bdf8;color:#090d16;transition:all 0.15s ease;'
+      ? 'height:30px !important;min-height:30px !important;max-height:30px !important;line-height:30px !important;padding:0 10px !important;font-size:12px !important;font-weight:var(--fw-strong);border-radius:6px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;background:#38bdf8;border:none;color:#090d16;transition:background 0.15s ease, color 0.15s ease;'
       : neutralGhostBtn;
     const editBtnLabel = isEditOn
       ? `${getSvgIcon('check-circle', 14)} Done Editing${pendingCount > 0 ? ` (${pendingCount})` : ''}`
@@ -2542,8 +2542,7 @@ export async function renderStudents(area, options = {}) {
       ` : ''}
       <button type="button" class="btn btn-sm" id="btn-add-student-direct" style="${neutralGhostBtn}" title="Register New Student">${getSvgIcon('plus', 14)} Add Student</button>
       ${(isCampProgram || isAlumniPanel) ? `
-        <button type="button" class="btn btn-sm" id="btn-camp-sheet-translator" style="${neutralGhostBtn}" title="Import or Export LEMBAR_PENILAIAN_CAMP (.xlsx)">${getSvgIcon('file-spreadsheet', 14)} Camp Sheet</button>
-        <button type="button" class="btn btn-sm" id="btn-camp-sheet-sync-link" style="${neutralGhostBtn}" title="Fetch &amp; Sync from Saved Batch Google Sheet Link">${getSvgIcon('refresh-cw', 14)} Sync Sheet Link</button>
+        <button type="button" class="btn btn-sm" id="btn-camp-sheet-sync-link" style="${neutralGhostBtn}" title="Bidirectional Sync Grades between System &amp; Google Sheets">${getSvgIcon('refresh-cw', 14)} Sync Grades</button>
       ` : ''}
       <button type="button" class="btn btn-sm" id="btn-import-students-direct" style="${neutralGhostBtn}" title="Import Students from Excel / CSV">${getSvgIcon('upload', 14)} Import Excel / CSV</button>
       <button type="button" class="btn btn-sm" id="btn-toggle-roster-edit-mode" style="${editBtnStyle}" title="Toggle Inline Edit Mode (Excel Gridlines)">${editBtnLabel}</button>
@@ -2668,8 +2667,6 @@ export async function renderStudents(area, options = {}) {
         autoFetchFromLink
       });
     };
-    const campSheetBtn = document.getElementById('btn-camp-sheet-translator');
-    if (campSheetBtn) campSheetBtn.onclick = () => openTranslator(false);
     const campSheetSyncBtn = document.getElementById('btn-camp-sheet-sync-link');
     if (campSheetSyncBtn) campSheetSyncBtn.onclick = () => openTranslator(true);
     const importStudentsBtn = document.getElementById('btn-import-students-direct');
@@ -2918,7 +2915,7 @@ export async function renderStudents(area, options = {}) {
             <div style="flex:1;min-width:90px;">
               <div class="text-xs text-muted">Global Grade</div>
               <div style="margin-top:2px;">
-                <span class="badge" style="${rec.globalGrade === 'S' || rec.globalGrade === '★' ? `background:rgba(${TOPSCORE_COLORS.STAR_RGB},0.18);color:${TOPSCORE_COLORS.STAR};font-weight:var(--fw-strong);box-shadow:0 0 10px rgba(${TOPSCORE_COLORS.STAR_RGB},0.45);border:1px solid ${TOPSCORE_COLORS.STAR};` : `background:${rec.overallColor};color:${TOPSCORE_COLORS?.TEXT_DARK || '#0F172A'};font-weight:var(--fw-strong);`}font-size: 12px;padding:3px 10px;">${(rec.globalGrade === 'S' || rec.globalGrade === '★') ? '★' : rec.globalGrade}</span>
+                <span class="badge" style="${rec.globalGrade === 'S' || rec.globalGrade === '★' ? `background:rgba(${TOPSCORE_COLORS.STAR_RGB},0.18);color:${TOPSCORE_COLORS.STAR};font-weight:var(--fw-strong);box-shadow: none !important;border:1px solid ${TOPSCORE_COLORS.STAR};` : `background:${rec.overallColor};color:${TOPSCORE_COLORS?.TEXT_DARK || '#0F172A'};font-weight:var(--fw-strong);`}font-size: 12px;padding:3px 10px;">${(rec.globalGrade === 'S' || rec.globalGrade === '★') ? '★' : rec.globalGrade}</span>
               </div>
             </div>
             <div style="flex:1;min-width:100px;">
@@ -3608,7 +3605,7 @@ export async function renderStudents(area, options = {}) {
       const sObj = rec.stepSummaries?.[stepNum] || {};
       const stepAvg = sObj.stepAvg;
       const predicate = sObj.predicate || '—';
-      const predColor = predicate === 'EXCELLENT' ? 'var(--grade-a, #00c000)' : (predicate === 'VERY GOOD' ? 'var(--grade-b, #95ff00)' : (predicate === 'GOOD' ? 'var(--grade-c, #ffff00)' : (predicate === 'ENOUGH' ? 'var(--grade-d, #ff8c00)' : 'var(--grade-e, #ff0000)')));
+      const predColor = predicate === 'EXCELLENT' ? 'var(--grade-a, #22c55e)' : (predicate === 'VERY GOOD' ? 'var(--grade-b, #6ce615)' : (predicate === 'GOOD' ? 'var(--grade-c, #facc15)' : (predicate === 'ENOUGH' ? 'var(--grade-d, #f47c2d)' : 'var(--grade-e, #ff0000)')));
 
       const fourthSubjCode = stepNum === 1 ? 'BASIC' : (stepNum === 2 ? 'GFS' : 'PRONUNCIATION');
       const fourthSubjName = stepNum === 1 ? 'Basic English' : (stepNum === 2 ? 'Grammar for Speaking' : 'Pronunciation');
@@ -3973,7 +3970,7 @@ export async function renderStudents(area, options = {}) {
             ${validSummarySteps.map(st => {
               const sObj = recSummaries[st];
               const ord = st === 1 ? '1st' : st === 2 ? '2nd' : '3rd';
-              const pColor = sObj.predicate === 'EXCELLENT' ? 'var(--grade-a, #00c000)' : (sObj.predicate === 'VERY GOOD' ? 'var(--grade-b, #95ff00)' : (sObj.predicate === 'GOOD' ? 'var(--grade-c, #ffff00)' : (sObj.predicate === 'ENOUGH' ? 'var(--grade-d, #ff8c00)' : 'var(--grade-e, #ff0000)')));
+              const pColor = sObj.predicate === 'EXCELLENT' ? 'var(--grade-a, #22c55e)' : (sObj.predicate === 'VERY GOOD' ? 'var(--grade-b, #6ce615)' : (sObj.predicate === 'GOOD' ? 'var(--grade-c, #facc15)' : (sObj.predicate === 'ENOUGH' ? 'var(--grade-d, #f47c2d)' : 'var(--grade-e, #ff0000)')));
               return `
                 <div style="background:#cccccc;border:1px solid #e2e8f0;border-radius:6px;padding:10px;display:flex;flex-direction:column;gap:6px;box-shadow:0 1px 3px rgba(0,0,0,0.04);">
                   <span style="font-size:12px;font-weight:var(--fw-strong);color:#64748b;text-transform:uppercase;">${ord} Step Average</span>
@@ -4042,21 +4039,21 @@ export async function renderStudents(area, options = {}) {
             <span style="background:var(--grade-e, #ff0000); color:#cccccc; font-size: 12px; font-weight:var(--fw-strong); padding:5px 10px; border-radius:4px; text-transform:uppercase; letter-spacing:0.05em; flex-shrink:0;">RETAKE REQUIRED</span>
           </div>
         ` : `
-          <div style="background:#052e16; border:1.5px solid var(--grade-a, #00c000); border-radius:8px; padding:10px 20px; margin-bottom:20px; display:flex; align-items:center; justify-content:space-between; box-shadow:0 4px 12px rgba(34,197,94,0.15);">
+          <div style="background:#052e16; border:1.5px solid var(--grade-a, #22c55e); border-radius:8px; padding:10px 20px; margin-bottom:20px; display:flex; align-items:center; justify-content:space-between; box-shadow:0 4px 12px rgba(34,197,94,0.15);">
             <div style="display:flex; align-items:center; gap:10px;">
               <span style="font-size:22px;">✅</span>
               <div>
                 <strong style="color:#bbf7d0; font-size:14px; text-transform:uppercase; letter-spacing:0.04em; display:block;">CERTIFICATE STATUS: VERIFIED & READY FOR ISSUANCE</strong>
-                <span style="color:var(--grade-a, #00c000); font-size:12px;">All evaluated competencies have achieved passing threshold. Official certificate authorized for printing and credentialing.</span>
+                <span style="color:var(--grade-a, #22c55e); font-size:12px;">All evaluated competencies have achieved passing threshold. Official certificate authorized for printing and credentialing.</span>
               </div>
             </div>
-            <span style="background:var(--grade-a, #00c000); color:#090d16; font-size: 12px; font-weight:var(--fw-strong); padding:5px 10px; border-radius:4px; text-transform:uppercase; letter-spacing:0.05em; flex-shrink:0;">AUTHORIZED</span>
+            <span style="background:var(--grade-a, #22c55e); color:#090d16; font-size: 12px; font-weight:var(--fw-strong); padding:5px 10px; border-radius:4px; text-transform:uppercase; letter-spacing:0.05em; flex-shrink:0;">AUTHORIZED</span>
           </div>
         `}
 
         <div id="student-certificate-sheet-wrap" style="display:flex; flex-direction:column; gap:30px;">
           <!-- PAGE 1: OFFICIAL CERTIFICATE OF ACHIEVEMENT (A4 Landscape Ratio) -->
-          <div class="certificate-page-front" style="background:#fdfbf7; color:#0f172a; border-radius:8px; padding:40px 50px; box-shadow:0 8px 32px rgba(0,0,0,0.5); width:100%; max-width:820px; margin:0 auto; box-sizing:border-box; border:2.5px solid #b45309; outline:8px solid var(--grade-c, #ffff00); outline-offset:-14px; position:relative; font-family:'Inter', sans-serif; text-align:center;">
+          <div class="certificate-page-front" style="background:#fdfbf7; color:#0f172a; border-radius:8px; padding:40px 50px; box-shadow:0 8px 32px rgba(0,0,0,0.5); width:100%; max-width:820px; margin:0 auto; box-sizing:border-box; border:2.5px solid #b45309; outline:8px solid var(--grade-c, #facc15); outline-offset:-14px; position:relative; font-family:'Inter', sans-serif; text-align:center;">
 
             <!-- Legal Authority Header -->
             <div style="margin-bottom:10px;">
@@ -4328,7 +4325,7 @@ export async function renderStudents(area, options = {}) {
             <button type="button" class="btn btn-sm" id="btn-dossier-transfer-batch" style="height:30px !important;min-height:30px !important;max-height:30px !important;line-height:30px !important;padding:0 10px !important;font-size:12px !important;font-weight:var(--fw-strong);border-radius:4px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;background:rgba(56,189,248,0.12);border:1px solid #38bdf8;color:#38bdf8;transition:all 0.15s ease;" title="Transfer this student to another active batch">
               ${getSvgIcon('refresh', 14)} Transfer Batch
             </button>
-            <button type="button" class="btn btn-sm" id="btn-dossier-toggle-edit" style="height:30px !important;min-height:30px !important;max-height:30px !important;line-height:30px !important;padding:0 10px !important;font-size:12px !important;font-weight:var(--fw-strong);border-radius:4px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;background:transparent;border:1px solid #38bdf8;color:#38bdf8;transition:all 0.15s ease;" title="Toggle Edit Mode to calibrate student scores">
+            <button type="button" class="btn btn-sm" id="btn-dossier-toggle-edit" style="height:30px !important;min-height:30px !important;max-height:30px !important;line-height:30px !important;padding:0 10px !important;font-size:12px !important;font-weight:var(--fw-strong);border-radius:4px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;background:var(--dark-chrome, #262626);border:none;color:#38bdf8;transition:all 0.15s ease;" title="Toggle Edit Mode to calibrate student scores">
               ${getSvgIcon('edit', 14)} Edit Mode
             </button>
           </div>
@@ -4451,7 +4448,7 @@ export async function renderStudents(area, options = {}) {
           ? `${getSvgIcon('check-circle', 14)} Done Editing`
           : `${getSvgIcon('edit', 14)} Edit Mode`;
         toggleDossierEditBtn.style.cssText = isDossierEditOn
-          ? 'height:30px !important;min-height:30px !important;max-height:30px !important;line-height:30px !important;padding:0 10px !important;font-size:12px !important;font-weight:var(--fw-strong);border-radius:4px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;background:#38bdf8;border:1px solid #38bdf8;color:#090d16;box-shadow:0 0 10px rgba(56,189,248,0.45);transition:all 0.15s ease;'
+          ? 'height:30px !important;min-height:30px !important;max-height:30px !important;line-height:30px !important;padding:0 10px !important;font-size:12px !important;font-weight:var(--fw-strong);border-radius:4px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;background:#38bdf8;border:1px solid #38bdf8;color:#090d16;box-shadow: none !important;transition:all 0.15s ease;'
           : 'height:30px !important;min-height:30px !important;max-height:30px !important;line-height:30px !important;padding:0 10px !important;font-size:12px !important;font-weight:var(--fw-strong);border-radius:4px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;background:transparent;border:1px solid #38bdf8;color:#38bdf8;transition:all 0.15s ease;';
       };
     }
@@ -4595,7 +4592,7 @@ export async function renderStudents(area, options = {}) {
             });
             const newStepAvg = naVals.length > 0 ? Math.round((naVals.reduce((a, b) => a + b, 0) / naVals.length) * 100) / 100 : null;
             const newPred = newStepAvg != null ? getCertificatePredicate(newStepAvg) : '—';
-            const newPredColor = newPred === 'EXCELLENT' ? 'var(--grade-a, #00c000)' : (newPred === 'VERY GOOD' ? 'var(--grade-b, #95ff00)' : (newPred === 'GOOD' ? 'var(--grade-c, #ffff00)' : (newPred === 'ENOUGH' ? 'var(--grade-d, #ff8c00)' : 'var(--grade-e, #ff0000)')));
+            const newPredColor = newPred === 'EXCELLENT' ? 'var(--grade-a, #22c55e)' : (newPred === 'VERY GOOD' ? 'var(--grade-b, #6ce615)' : (newPred === 'GOOD' ? 'var(--grade-c, #facc15)' : (newPred === 'ENOUGH' ? 'var(--grade-d, #f47c2d)' : 'var(--grade-e, #ff0000)')));
 
             const headerAvg = stepContainer.querySelector('.step-header-avg');
             if (headerAvg) headerAvg.textContent = newStepAvg != null ? `${Math.round(newStepAvg)}%` : '—';
@@ -5146,7 +5143,7 @@ export async function renderStudents(area, options = {}) {
 
         const syncBtnHtml = `
           <button type="button" id="batch-att-sheets-sync-btn" class="btn btn-sm" style="height:30px;padding:0 10px;font-size:12px;font-weight:var(--fw-strong);border-radius:6px;background:rgba(56,189,248,0.14);border:1px solid rgba(56,189,248,0.45);color:#38bdf8;cursor:pointer;display:inline-flex;align-items:center;gap:6px;" title="Pull & Sync Attendance from Google Sheets">
-            Sync Sheets
+            Sync Attendances
           </button>
         `;
 
@@ -5160,8 +5157,8 @@ export async function renderStudents(area, options = {}) {
           </div>
         ` : `
           <div style="display:inline-flex;align-items:center;gap:10px;font-size:12px;color:var(--admin-text-muted, #94a3b8);">
-            <span style="display:inline-flex;align-items:center;gap:4px;"><span style="color:var(--grade-a, #00c000);font-weight:var(--fw-strong);">●</span> Full</span>
-            <span style="display:inline-flex;align-items:center;gap:4px;"><span style="color:var(--grade-c, #ffff00);font-weight:var(--fw-strong);">●</span> Partial</span>
+            <span style="display:inline-flex;align-items:center;gap:4px;"><span style="color:var(--grade-a, #22c55e);font-weight:var(--fw-strong);">●</span> Full</span>
+            <span style="display:inline-flex;align-items:center;gap:4px;"><span style="color:var(--grade-c, #facc15);font-weight:var(--fw-strong);">●</span> Partial</span>
             <span style="display:inline-flex;align-items:center;gap:4px;"><span style="color:var(--grade-e, #ff0000);font-weight:var(--fw-strong);">●</span> Missed</span>
             ${syncBtnHtml}
           </div>
@@ -5764,10 +5761,10 @@ export async function renderStudents(area, options = {}) {
       }
     });
 
-    // 1. Main Examiner (5 cols: IELTS 4-Pillar Speaking Rubric per DECISION-101)
-    cols.push(makeScoreCol('_fe_ex_fl', 'FLUENCY & COHERENCE', 'Main Examiner: Fluency & Coherence (F&C) — 25% (0-25)', 'examiner_fluency', 25, false, 15, '166px', 'FL&CO', 'F&C'));
-    cols.push(makeScoreCol('_fe_ex_gr', 'GRAMMATICAL ACCURACY', 'Main Examiner: Grammatical Range & Accuracy (GRM) — 25% (0-25)', 'examiner_grammar', 25, false, 15, '184px', 'GRAMM', 'GRM'));
-    cols.push(makeScoreCol('_fe_ex_id', 'LEXICAL RESOURCE', 'Main Examiner: Lexical Resource / Vocabulary (VCB) — 25% (0-25)', 'examiner_idea', 25, false, 15, '134px', 'VOCAB', 'VCB'));
+    // 1. Main Examiner (5 cols: IELTS 4-Pillar Speaking Rubric per DECISION-101; compact widths with 2-line 50px wrapping headers)
+    cols.push(makeScoreCol('_fe_ex_fl', 'FLUENCY & COHERENCE', 'Main Examiner: Fluency & Coherence (F&C) — 25% (0-25)', 'examiner_fluency', 25, false, 15, '104px', 'FL&CO', 'F&C'));
+    cols.push(makeScoreCol('_fe_ex_gr', 'GRAMMATICAL ACCURACY', 'Main Examiner: Grammatical Range & Accuracy (GRM) — 25% (0-25)', 'examiner_grammar', 25, false, 15, '114px', 'GRAMM', 'GRM'));
+    cols.push(makeScoreCol('_fe_ex_id', 'LEXICAL RESOURCE', 'Main Examiner: Lexical Resource / Vocabulary (VCB) — 25% (0-25)', 'examiner_idea', 25, false, 15, '96px', 'VOCAB', 'VCB'));
     cols.push(makeScoreCol('_fe_ex_pr', 'PRONUNCIATION', 'Main Examiner: Pronunciation (PRN) — 25% (0-25)', 'examiner_pronunciation', 25, false, 15, '118px', 'PRONN', 'PRN'));
     cols.push(makeReadOnlyCol('_fe_ex_tot', 'TOTAL', 'Main Examiner Total (0-100)', (r) => {
       const fe = r.finalExam;
@@ -5778,10 +5775,10 @@ export async function renderStudents(area, options = {}) {
       return { val: display, color: c, fullText: `Examiner Total: ${display}` };
     }, true, '64px', fmtFeMinMax(60, 100), 'TOTAL', 'TOT'));
 
-    // 2. Speaking Tutor (5 cols: IELTS 4-Pillar Speaking Rubric per DECISION-101)
-    cols.push(makeScoreCol('_fe_tu_fl', 'FLUENCY & COHERENCE', 'Speaking Tutor: Fluency & Coherence (F&C) — 25% (0-25)', 'tutor_fluency', 25, false, 15, '166px', 'FL&CO', 'F&C'));
-    cols.push(makeScoreCol('_fe_tu_gr', 'GRAMMATICAL ACCURACY', 'Speaking Tutor: Grammatical Range & Accuracy (GRM) — 25% (0-25)', 'tutor_grammar', 25, false, 15, '184px', 'GRAMM', 'GRM'));
-    cols.push(makeScoreCol('_fe_tu_cp', 'LEXICAL RESOURCE', 'Speaking Tutor: Lexical Resource / Vocabulary (VCB) — 25% (0-25)', 'tutor_comprehension', 25, false, 15, '134px', 'VOCAB', 'VCB'));
+    // 2. Speaking Tutor (5 cols: IELTS 4-Pillar Speaking Rubric per DECISION-101; compact widths with 2-line 50px wrapping headers)
+    cols.push(makeScoreCol('_fe_tu_fl', 'FLUENCY & COHERENCE', 'Speaking Tutor: Fluency & Coherence (F&C) — 25% (0-25)', 'tutor_fluency', 25, false, 15, '104px', 'FL&CO', 'F&C'));
+    cols.push(makeScoreCol('_fe_tu_gr', 'GRAMMATICAL ACCURACY', 'Speaking Tutor: Grammatical Range & Accuracy (GRM) — 25% (0-25)', 'tutor_grammar', 25, false, 15, '114px', 'GRAMM', 'GRM'));
+    cols.push(makeScoreCol('_fe_tu_cp', 'LEXICAL RESOURCE', 'Speaking Tutor: Lexical Resource / Vocabulary (VCB) — 25% (0-25)', 'tutor_comprehension', 25, false, 15, '96px', 'VOCAB', 'VCB'));
     cols.push(makeScoreCol('_fe_tu_pr', 'PRONUNCIATION', 'Speaking Tutor: Pronunciation (PRN) — 25% (0-25)', 'tutor_pronunciation', 25, false, 15, '118px', 'PRONN', 'PRN'));
     cols.push(makeReadOnlyCol('_fe_tu_tot', 'TOTAL', 'Speaking Tutor Total (0-100)', (r) => {
       const fe = r.finalExam;
@@ -7606,7 +7603,7 @@ export async function renderStudents(area, options = {}) {
             const missingList = Array.isArray(row.missingOrFailedExams) ? row.missingOrFailedExams : [];
             const isDebtOnlyBlock = curNum === 3 && row.isBlockedByDebt && (row.finesDebt || 0) > 0 && missingList.length === 0;
             if (isDebtOnlyBlock) {
-              color = 'var(--grade-d, #ff8c00)';
+              color = 'var(--grade-d, #f47c2d)';
               statusTitle = `STEP UP Blocked: Unpaid English Area Fine (Rp ${Number(row.finesDebt).toLocaleString('id-ID')})`;
             } else if (missingList.length > 0) {
               const debtNote = (curNum === 3 && row.isBlockedByDebt && (row.finesDebt || 0) > 0)
@@ -7614,7 +7611,7 @@ export async function renderStudents(area, options = {}) {
                 : '';
               statusTitle = `Pending: ${missingList.join(' | ')}${debtNote}`;
             } else if (curNum === 3 && row.isBlockedByDebt && (row.finesDebt || 0) > 0) {
-              color = 'var(--grade-d, #ff8c00)';
+              color = 'var(--grade-d, #f47c2d)';
               statusTitle = `STEP UP Blocked: Unpaid English Area Fine (Rp ${Number(row.finesDebt).toLocaleString('id-ID')})`;
             }
           }
@@ -7644,7 +7641,7 @@ export async function renderStudents(area, options = {}) {
         render: (row) => {
           const sug = row.final_suggestion || 'No Repeat';
           const isRepeat = sug === 'Repeat';
-          const clr = isRepeat ? 'var(--grade-d, #ff8000)' : 'var(--grade-a, #22c55e)';
+          const clr = isRepeat ? 'var(--grade-d, #f47c2d)' : 'var(--grade-a, #22c55e)';
           const noteTip = row.finalExamNotes ? ` (${escapeHtml(row.finalExamNotes)})` : '';
           return `<div style="display:flex;align-items:center;justify-content:center;white-space:nowrap;"><span style="font-size:12px;font-weight:var(--fw-strong);color:${clr} !important;" title="Suggestion: ${sug}${noteTip}">${sug}</span></div>`;
         }
@@ -7726,7 +7723,7 @@ export async function renderStudents(area, options = {}) {
         // Visual feedback: green cell highlight
         if (cell) {
           const origBg = cell.style.background;
-          cell.style.background = 'rgba(0, 192, 0, 0.25)';
+          cell.style.background = 'rgba(34, 197, 94, 0.25)';
           setTimeout(() => { cell.style.background = origBg; }, 600);
 
           const color = typeof getGradeColorByScore === 'function' ? getGradeColorByScore(pct) : '#cccccc';
@@ -7871,7 +7868,7 @@ export async function renderStudents(area, options = {}) {
         // Visual feedback: green cell highlight
         if (cell) {
           const origBg = cell.style.background;
-          cell.style.background = 'rgba(0, 192, 0, 0.25)';
+          cell.style.background = 'rgba(34, 197, 94, 0.25)';
           setTimeout(() => { cell.style.background = origBg; }, 600);
           const viewSpan = cell.querySelector('.student-cell-view span');
           if (viewSpan) {
@@ -8054,7 +8051,7 @@ export async function renderStudents(area, options = {}) {
         // Visual feedback
         if (cell) {
           const origBg = cell.style.background;
-          cell.style.background = 'rgba(0, 192, 0, 0.25)';
+          cell.style.background = 'rgba(34, 197, 94, 0.25)';
           setTimeout(() => { cell.style.background = origBg; }, 600);
           const viewSpan = cell.querySelector('.student-cell-view span');
           if (viewSpan) {
@@ -8822,7 +8819,7 @@ export function showPromotionRequirementsModal(students = []) {
           ${reqTitles.map(t => `<li>${escapeHtml(t)}</li>`).join('')}
         </ul>
       </div>`
-    : `<div style="margin-top:6px; padding-top:6px; border-top:1px solid rgba(56,189,248,0.2); font-size:12px; color:var(--grade-c, #ffff00);">
+    : `<div style="margin-top:6px; padding-top:6px; border-top:1px solid rgba(56,189,248,0.2); font-size:12px; color:var(--grade-c, #facc15);">
         No published required exams found for this ${tierLabel.toLowerCase()}.
       </div>`;
 
@@ -9135,12 +9132,12 @@ window.openTransferBatchModal = async function(studentId) {
 
       <!-- 3. Modal Footer CTA (Strict 60px Height, N-Button Dual Flush Ends per Invariant 1.5.2 & 1.5.4) -->
       <div class="modal-footer cta-area" style="height:40px;min-height:40px;max-height:40px;padding: 0 10px;border-top:1.5px solid rgba(255,255,255,0.16);display:flex;justify-content:space-between;align-items:center;background:#0b1324;box-sizing:border-box;flex-shrink:0;">
-        <button id="tb-cancel-btn" class="btn btn-secondary btn-modal-close-left" style="height:30px !important;min-height:30px !important;max-height:30px !important;line-height:30px !important;padding:0 20px !important;font-size:12px !important;font-weight:var(--fw-strong) !important;border-radius:6px !important;border:1.5px solid rgba(255,255,255,0.2) !important;color:#cccccc !important;background:transparent !important;cursor:pointer;text-transform:uppercase;letter-spacing:0.04em;transition:all 0.15s ease;"
+        <button id="tb-cancel-btn" class="btn btn-secondary btn-modal-close-left" style="height:30px !important;min-height:30px !important;max-height:30px !important;line-height:30px !important;padding:0 20px !important;font-size:12px !important;font-weight:var(--fw-strong) !important;border-radius:6px !important;border:none !important;color:#cccccc !important;background:var(--dark-chrome, #262626) !important;cursor:pointer;text-transform:uppercase;letter-spacing:0.04em;transition:all 0.15s ease;"
           onmouseover="this.style.background='rgba(255,255,255,0.12)';"
           onmouseout="this.style.background='transparent';">
           CLOSE
         </button>
-        <button id="tb-save-btn" class="btn btn-tactical" ${availableBatches.length === 0 ? 'disabled style="opacity:0.5;cursor:not-allowed;' : 'style="'}height:40px !important;min-height:40px !important;max-height:40px !important;line-height:40px !important;padding:0 20px !important;font-size:14px !important;font-weight:var(--fw-strong) !important;border-radius:6px !important;border:1.5px solid var(--primary-tactical, #38bdf8) !important;color:var(--primary-tactical, #38bdf8) !important;background:transparent !important;cursor:pointer;text-transform:uppercase;letter-spacing:0.04em;transition:all 0.15s ease;"
+        <button id="tb-save-btn" class="btn btn-tactical" ${availableBatches.length === 0 ? 'disabled style="opacity:0.5;cursor:not-allowed;' : 'style="'}height:40px !important;min-height:40px !important;max-height:40px !important;line-height:40px !important;padding:0 20px !important;font-size:14px !important;font-weight:var(--fw-strong) !important;border-radius:6px !important;border:none !important;color:var(--primary-tactical, #38bdf8) !important;background:var(--dark-chrome, #262626) !important;cursor:pointer;text-transform:uppercase;letter-spacing:0.04em;transition:all 0.15s ease;"
           onmouseover="if(!this.disabled){this.style.background='var(--primary-tactical, #38bdf8)';this.style.color='#0f172a';this.style.boxShadow='0 4px 12px rgba(0,0,0,0.4)';}"
           onmouseout="if(!this.disabled){this.style.background='transparent';this.style.color='var(--primary-tactical, #38bdf8)';this.style.boxShadow='none';}">
           CONFIRM TRANSFER

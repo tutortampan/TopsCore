@@ -168,7 +168,7 @@ export async function renderClassesHub(area) {
         name: 'Storytelling',
         badge: 'Monologue & Dialogue',
         icon: 'film',
-        color: 'var(--grade-d, #ff8000)',
+        color: 'var(--grade-d, #f47c2d)',
         description: 'Guided 10-question monologue and live pair/trio dialogue evaluated via 4-Pillar Speech Evaluation.',
         levels: ['1st Level', '2nd Level', '3rd Level', 'Narrative Performance'],
         skus: ['CAMP-1STORY', 'CAMP-2STORY', 'CAMP-3STORY', 'EVNK-STORY', 'SHRT-STORY', 'TPTC-STORY'],
@@ -279,7 +279,7 @@ export async function renderClassesHub(area) {
           label: 'CEC — Cake English Course',
           icon: getSvgIcon('book', 14),
           val: cecClasses.length,
-          valColor: '#ff2d87',
+          valColor: '#ef4444',
           badge: 'Camp Step 1–3'
         },
         {
@@ -444,8 +444,8 @@ export async function renderClassesHub(area) {
         <div style="background:var(--admin-surface-card); border:1px solid var(--admin-border-subtle); border-radius:6px; padding:6px 10px; display:flex; flex-direction:column; justify-content:space-between; box-sizing:border-box;">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
             <div style="display:flex; align-items:center; gap:6px;">
-              <span style="display:inline-block; width:6px; height:6px; border-radius:50%; background:${activeTenant === 'CEC' ? 'var(--quad-a, #ff2d87)' : 'var(--primary-tactical, #38bdf8)'};"></span>
-              <span style="font-size: 12px; font-weight:var(--fw-strong); color:${activeTenant === 'CEC' ? 'var(--quad-a, #ff2d87)' : 'var(--primary-tactical, #38bdf8)'}; text-transform:uppercase; letter-spacing:0.04em;">1. Official ${activeTenant} Grading System Standard</span>
+              <span style="display:inline-block; width:6px; height:6px; border-radius:50%; background:${activeTenant === 'CEC' ? 'var(--quad-a, #ef4444)' : 'var(--primary-tactical, #38bdf8)'};"></span>
+              <span style="font-size: 12px; font-weight:var(--fw-strong); color:${activeTenant === 'CEC' ? 'var(--quad-a, #ef4444)' : 'var(--primary-tactical, #38bdf8)'}; text-transform:uppercase; letter-spacing:0.04em;">1. Official ${activeTenant} Grading System Standard</span>
             </div>
             <span style="font-size: 12px; font-weight:var(--fw-strong); color:var(--admin-text-muted); background:var(--admin-surface-subtle); border:1px solid var(--admin-border-subtle); padding:1px 5px; border-radius:3px; text-transform:uppercase;">SSOT Standard</span>
           </div>
@@ -466,13 +466,13 @@ export async function renderClassesHub(area) {
 
       // ── 2. Compact Step Composite Scoring & Rules Card (~68px) ────
       const stepScoringCardHtml = activeTenant === 'CEC' ? `
-        <div style="background:var(--admin-surface-card); border:1px solid rgba(255,45,135,0.28); border-radius:6px; padding:6px 10px; display:flex; flex-direction:column; justify-content:space-between; box-sizing:border-box;">
+        <div style="background:var(--admin-surface-card); border:1px solid rgba(239, 68, 68,0.28); border-radius:6px; padding:6px 10px; display:flex; flex-direction:column; justify-content:space-between; box-sizing:border-box;">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
-            <span style="font-size: 12px; font-weight:var(--fw-strong); color:var(--quad-a, #ff2d87); text-transform:uppercase; letter-spacing:0.04em;">2. Step Composite Scoring &amp; Promotion Rules</span>
-            <span style="font-size: 12px; font-weight:var(--fw-strong); color:var(--quad-a, #ff2d87); background:rgba(255,45,135,0.12); border:1px solid rgba(255,45,135,0.3); padding:1px 5px; border-radius:3px; text-transform:uppercase;">Tiered Steps 1–3</span>
+            <span style="font-size: 12px; font-weight:var(--fw-strong); color:var(--quad-a, #ef4444); text-transform:uppercase; letter-spacing:0.04em;">2. Step Composite Scoring &amp; Promotion Rules</span>
+            <span style="font-size: 12px; font-weight:var(--fw-strong); color:var(--quad-a, #ef4444); background:rgba(239, 68, 68,0.12); border:1px solid rgba(239, 68, 68,0.3); padding:1px 5px; border-radius:3px; text-transform:uppercase;">Tiered Steps 1–3</span>
           </div>
           <div class="room-rules-two-col" style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
-            <div style="background:var(--admin-surface-subtle); border-left:2px solid var(--quad-a, #ff2d87); border-radius:0 4px 4px 0; padding:4px 6px; font-size: 12px; line-height:1.3; color:var(--admin-text-muted);">
+            <div style="background:var(--admin-surface-subtle); border-left:2px solid var(--quad-a, #ef4444); border-radius:0 4px 4px 0; padding:4px 6px; font-size: 12px; line-height:1.3; color:var(--admin-text-muted);">
               <strong style="color:var(--admin-text-main);">Passing Standard:</strong> Step Composite Average <strong style="color:var(--grade-c);">&ge; 60% (Grade C)</strong> with zero unresolved fails.
             </div>
             <div style="background:var(--admin-surface-subtle); border-left:2px solid var(--primary-tactical, #38bdf8); border-radius:0 4px 4px 0; padding:4px 6px; font-size: 12px; line-height:1.3; color:var(--admin-text-muted);">
@@ -532,16 +532,16 @@ export async function renderClassesHub(area) {
           modalityColor = 'var(--cyan-adaptive, #38bdf8)';
         } else if (disc === 'GFS') {
           modalityLabel = 'Grammar for Speaking';
-          modalityColor = 'var(--grade-d, #FF8C00)';
+          modalityColor = 'var(--grade-d, #f47c2d)';
         } else if (disc === 'PRONUNCIATION') {
           modalityLabel = 'Phonetics & Pronunciation';
-          modalityColor = 'var(--grade-b, #95ff00)';
+          modalityColor = 'var(--grade-b, #6ce615)';
         } else if (disc === 'SPEAKING') {
           modalityLabel = 'Speech & Dialogue';
-          modalityColor = 'var(--grade-b, #95ff00)';
+          modalityColor = 'var(--grade-b, #6ce615)';
         } else if (disc === 'STORYTELLING') {
           modalityLabel = 'Monologue Narrative';
-          modalityColor = 'var(--grade-d, #FF8C00)';
+          modalityColor = 'var(--grade-d, #f47c2d)';
         } else if (disc === 'VOCABULARY') {
           const isL2 = lvlNum === 2 || (cls.name || '').toUpperCase().includes('2ND') || effectiveCode.includes('2VOCAB');
           modalityLabel = isL2 ? 'Vocabulary (100% Words)' : 'Vocabulary (Words & Phrases)';
@@ -580,7 +580,7 @@ export async function renderClassesHub(area) {
               <div style="background:var(--admin-surface-subtle); border:1px solid var(--admin-border-subtle); border-radius:4px; padding:10px; display:flex; flex-direction:column; gap:4px; font-size: 12px;">
                 <div style="display:flex; justify-content:space-between; align-items:center;">
                   <span style="color:var(--admin-text-muted);">Milestone Exams:</span>
-                  <span style="font-weight:var(--fw-strong); color:var(--quad-a, #ff2d87);">${examCountLabel}</span>
+                  <span style="font-weight:var(--fw-strong); color:var(--quad-a, #ef4444);">${examCountLabel}</span>
                 </div>
                 <div style="display:flex; justify-content:space-between; align-items:center;">
                   <span style="color:var(--admin-text-muted);">Formative Tasks:</span>
@@ -592,7 +592,7 @@ export async function renderClassesHub(area) {
                 </div>
                 <div style="display:flex; justify-content:space-between; align-items:center;">
                   <span style="color:var(--admin-text-muted);">Task Pass Threshold:</span>
-                  <span style="font-weight:var(--fw-strong); color:var(--grade-b, #95ff00); font-variant-numeric:tabular-nums;">${taskMinScore}% per rep</span>
+                  <span style="font-weight:var(--fw-strong); color:var(--grade-b, #6ce615); font-variant-numeric:tabular-nums;">${taskMinScore}% per rep</span>
                 </div>
                 <div style="display:flex; justify-content:space-between; align-items:center;">
                   <span style="color:var(--admin-text-muted, #94a3b8);">Enrolled:</span>
@@ -690,7 +690,7 @@ export async function renderClassesHub(area) {
         const codeHtml = `<span style="font-family: var(--fm-font-sans, 'Inter', sans-serif);font-size:12px;font-weight:var(--fw-strong);letter-spacing:0.03em;color:var(--cyan-adaptive, #38bdf8);">${escapeHtml(effectiveCode)}</span>`;
         const stuStats = getStudentBreakdownForClass(cls);
         const activeStuHtml = stuStats.active > 0
-          ? `<span style="color:var(--grade-a, #00c000);font-weight:var(--fw-strong);font-size:12px;font-variant-numeric:tabular-nums;">${stuStats.active}</span>`
+          ? `<span style="color:var(--grade-a, #22c55e);font-weight:var(--fw-strong);font-size:12px;font-variant-numeric:tabular-nums;">${stuStats.active}</span>`
           : '<span style="color:var(--admin-text-dim, #64748b);font-size:12px;font-variant-numeric:tabular-nums;">0</span>';
         const inactiveStuHtml = stuStats.inactive > 0
           ? `<span style="color:var(--grade-e, #ff0000);font-weight:var(--fw-strong);font-size:12px;font-variant-numeric:tabular-nums;">${stuStats.inactive}</span>`
@@ -708,7 +708,7 @@ export async function renderClassesHub(area) {
         const classMode = resolvedModeMap[effectiveCode] || 'Manual';
         const isSystemCbt = classMode === 'System';
 
-        let scopeHtml = '<span style="color:var(--grade-d, #ff8c00);font-weight:var(--fw-strong);font-size:12px;">Manual Input</span>';
+        let scopeHtml = '<span style="color:var(--grade-d, #f47c2d);font-weight:var(--fw-strong);font-size:12px;">Manual Input</span>';
         let engineHtml = '<span style="color:var(--admin-text-muted, #94a3b8);font-weight:var(--fw-strong);font-size:12px;">Tutor / Camp Sheet</span>';
 
         if (isSystemCbt) {
@@ -749,17 +749,17 @@ export async function renderClassesHub(area) {
             <td style="text-align:center;font-size:12px;white-space:nowrap;padding:0 8px;border-right:1px solid var(--admin-border-subtle,rgba(255,255,255,0.04));">${scopeHtml}</td>
             <td style="text-align:center;font-size:12px;white-space:nowrap;padding:0 8px;border-right:1px solid var(--admin-border-subtle,rgba(255,255,255,0.04));">${engineHtml}</td>
             <td style="text-align:center;font-size:12px;white-space:nowrap;padding:0 8px;border-right:1px solid var(--admin-border-subtle,rgba(255,255,255,0.04));color:var(--admin-text-main,#f8fafc);font-weight:var(--fw-strong);">${escapeHtml(quotaInfo.schedule)}</td>
-            <td class="col-wrap" style="text-align:left !important;font-size:12px;border-right:2px solid var(--admin-border-divider, rgba(255,255,255,0.22)) !important;color:var(--grade-d,#ff8c00);font-weight:var(--fw-strong);font-variant-numeric:tabular-nums;">${escapeHtml(quotaInfo.benchmark)}</td>
+            <td class="col-wrap" style="text-align:left !important;font-size:12px;border-right:2px solid var(--admin-border-divider, rgba(255,255,255,0.22)) !important;color:var(--grade-d,#f47c2d);font-weight:var(--fw-strong);font-variant-numeric:tabular-nums;">${escapeHtml(quotaInfo.benchmark)}</td>
             <td style="text-align:center;font-size:12px;white-space:nowrap;padding:0 8px;border-right:1px solid var(--admin-border-subtle,rgba(255,255,255,0.04));font-variant-numeric:tabular-nums;">
               ${taskLabel !== '—'
-                ? `<span style="color:var(--grade-b, #95ff00);font-weight:var(--fw-strong);">${taskLabel}</span>`
+                ? `<span style="color:var(--grade-b, #6ce615);font-weight:var(--fw-strong);">${taskLabel}</span>`
                 : `<span style="color:var(--admin-text-dim, #64748b);">—</span>`}
             </td>
             <td style="text-align:center;font-size:12px;white-space:nowrap;padding:0 8px;border-right:2px solid var(--admin-border-divider, rgba(255,255,255,0.22)) !important;font-variant-numeric:tabular-nums;">
-              <span style="color:var(--grade-c, #ffff00);font-weight:var(--fw-strong);">${examLabel}</span>
+              <span style="color:var(--grade-c, #facc15);font-weight:var(--fw-strong);">${examLabel}</span>
             </td>
             <td style="text-align:center;font-size:12px;white-space:nowrap;padding:0 8px;">
-              <span style="font-weight:var(--fw-strong);font-size:12px;color:${cls.is_active ? 'var(--grade-a, #00c000)' : 'var(--grade-e, #ff0000)'};">
+              <span style="font-weight:var(--fw-strong);font-size:12px;color:${cls.is_active ? 'var(--grade-a, #22c55e)' : 'var(--grade-e, #ff0000)'};">
                 ${cls.is_active ? 'ACTIVE' : 'INACTIVE'}
               </span>
             </td>
@@ -771,9 +771,9 @@ export async function renderClassesHub(area) {
         { step: 'ALL', level: 'Pre',     code: 'DIAG-SPEAK', name: 'Placement: Speaking Baseline (10 Prompts)', mode: 'Diagnostic', engine: 'Diagnostic Examiner', schedule: 'Camp Admission',     benchmark: '0–25 Score',          status: 'ACTIVE', color: 'var(--cyan-adaptive,#38bdf8)' },
         { step: 'ALL', level: 'Pre',     code: 'DIAG-VOCAB', name: 'Placement: Vocabulary Baseline',            mode: 'Diagnostic', engine: 'Diagnostic Examiner', schedule: 'Camp Admission',     benchmark: 'Target: 30 Words',    status: 'ACTIVE', color: 'var(--cyan-adaptive,#38bdf8)' },
         { step: 'ALL', level: 'Pre',     code: 'DIAG-GRMMR', name: 'Placement: Grammar Baseline',               mode: 'Diagnostic', engine: 'Diagnostic Examiner', schedule: 'Camp Admission',     benchmark: 'Target: 25 Pts',      status: 'ACTIVE', color: 'var(--cyan-adaptive,#38bdf8)' },
-        { step: 1,     level: '1st',     code: 'ATT-1ST',    name: 'Daily Attendance (1st Step)',               mode: 'Discipline', engine: 'Class Tutor',         schedule: '40 Sessions (10/wk)',benchmark: '100% Present / Quota', status: 'ACTIVE', color: 'var(--grade-b,#95ff00)' },
-        { step: 2,     level: '2nd',     code: 'ATT-2ND',    name: 'Daily Attendance (2nd Step)',               mode: 'Discipline', engine: 'Class Tutor',         schedule: '40 Sessions (10/wk)',benchmark: '100% Present / Quota', status: 'ACTIVE', color: 'var(--grade-d,#ff8c00)' },
-        { step: 3,     level: '3rd',     code: 'ATT-3RD',    name: 'Daily Attendance (3rd Step)',               mode: 'Discipline', engine: 'Class Tutor',         schedule: '40 Sessions (10/wk)',benchmark: '100% Present / Quota', status: 'ACTIVE', color: 'var(--quad-a,#ff2d87)' },
+        { step: 1,     level: '1st',     code: 'ATT-1ST',    name: 'Daily Attendance (1st Step)',               mode: 'Discipline', engine: 'Class Tutor',         schedule: '40 Sessions (10/wk)',benchmark: '100% Present / Quota', status: 'ACTIVE', color: 'var(--grade-b,#6ce615)' },
+        { step: 2,     level: '2nd',     code: 'ATT-2ND',    name: 'Daily Attendance (2nd Step)',               mode: 'Discipline', engine: 'Class Tutor',         schedule: '40 Sessions (10/wk)',benchmark: '100% Present / Quota', status: 'ACTIVE', color: 'var(--grade-d,#f47c2d)' },
+        { step: 3,     level: '3rd',     code: 'ATT-3RD',    name: 'Daily Attendance (3rd Step)',               mode: 'Discipline', engine: 'Class Tutor',         schedule: '40 Sessions (10/wk)',benchmark: '100% Present / Quota', status: 'ACTIVE', color: 'var(--quad-a,#ef4444)' },
         { step: 'ALL', level: 'Lvl X',   code: 'GRAD-EXAM',  name: 'Graduation: Final Exam (Main Panel)',       mode: 'Summative',  engine: 'Main Examiner Panel', schedule: 'Graduation Week',    benchmark: 'Max 100 Pts (4×25)',  status: 'ACTIVE', color: 'var(--alumni-tag-color,#a855f7)' },
         { step: 'ALL', level: 'Lvl X',   code: 'GRAD-PRAC',  name: 'Graduation: Final Practice (Speaking Panel)',mode: 'Summative', engine: 'Speaking Tutor Panel',schedule: 'Graduation Week',    benchmark: 'Max 100 Pts (4×25)',  status: 'ACTIVE', color: 'var(--alumni-tag-color,#a855f7)' }
       ];
@@ -795,10 +795,10 @@ export async function renderClassesHub(area) {
             <td style="text-align:center;font-size:12px;white-space:nowrap;padding:0 8px;border-right:1px solid var(--admin-border-subtle,rgba(255,255,255,0.04));"><span style="color:${m.color};font-weight:var(--fw-strong);">${escapeHtml(m.mode)}</span></td>
             <td style="text-align:center;font-size:12px;white-space:nowrap;padding:0 8px;border-right:1px solid var(--admin-border-subtle,rgba(255,255,255,0.04));color:var(--admin-text-muted,#94a3b8);font-weight:var(--fw-strong);">${escapeHtml(m.engine)}</td>
             <td style="text-align:center;font-size:12px;white-space:nowrap;padding:0 8px;border-right:1px solid var(--admin-border-subtle,rgba(255,255,255,0.04));color:var(--admin-text-main,#f8fafc);font-weight:var(--fw-strong);">${escapeHtml(m.schedule)}</td>
-            <td class="col-wrap" style="text-align:left !important;font-size:12px;border-right:2px solid var(--admin-border-divider,rgba(255,255,255,0.22)) !important;color:var(--grade-d,#ff8c00);font-weight:var(--fw-strong);font-variant-numeric:tabular-nums;">${escapeHtml(m.benchmark)}</td>
+            <td class="col-wrap" style="text-align:left !important;font-size:12px;border-right:2px solid var(--admin-border-divider,rgba(255,255,255,0.22)) !important;color:var(--grade-d,#f47c2d);font-weight:var(--fw-strong);font-variant-numeric:tabular-nums;">${escapeHtml(m.benchmark)}</td>
             <td style="text-align:center;font-size:12px;white-space:nowrap;padding:0 8px;border-right:1px solid var(--admin-border-subtle,rgba(255,255,255,0.04));color:var(--admin-text-dim,#64748b);">—</td>
             <td style="text-align:center;font-size:12px;white-space:nowrap;padding:0 8px;border-right:2px solid var(--admin-border-divider,rgba(255,255,255,0.22)) !important;color:var(--admin-text-dim,#64748b);">—</td>
-            <td style="text-align:center;font-size:12px;white-space:nowrap;padding:0 8px;"><span style="font-weight:var(--fw-strong);color:var(--grade-a,#00c000);">${m.status}</span></td>
+            <td style="text-align:center;font-size:12px;white-space:nowrap;padding:0 8px;"><span style="font-weight:var(--fw-strong);color:var(--grade-a,#22c55e);">${m.status}</span></td>
           </tr>
         `;
       };
@@ -911,15 +911,15 @@ export async function renderClassesHub(area) {
         const currentGlobalTenant = typeof window.getActiveTenant === 'function' ? window.getActiveTenant() : 'ALL';
         const tenantPillHtml = currentGlobalTenant === 'ALL' ? `
           <div style="display:inline-flex; align-items:center; gap:2px; background:var(--admin-input-bg, rgba(255,255,255,0.05)); border:1px solid var(--admin-border-subtle, rgba(255,255,255,0.12)); border-radius:4px; padding:2px; margin-right:6px;">
-            <button type="button" onclick="window.switchClassesHubTenant('CEC')" style="height:30px; padding:0 8px; font-size:12px; font-weight:var(--fw-strong); border:none; border-radius:3px; cursor:pointer; background:${activeTenant === 'CEC' ? 'rgba(255,45,135,0.2)' : 'transparent'}; color:${activeTenant === 'CEC' ? '#ff2d87' : 'var(--admin-text-muted, #94a3b8)'};">CEC (${cecClasses.length})</button>
+            <button type="button" onclick="window.switchClassesHubTenant('CEC')" style="height:30px; padding:0 8px; font-size:12px; font-weight:var(--fw-strong); border:none; border-radius:3px; cursor:pointer; background:${activeTenant === 'CEC' ? 'rgba(239, 68, 68,0.2)' : 'transparent'}; color:${activeTenant === 'CEC' ? '#ef4444' : 'var(--admin-text-muted, #94a3b8)'};">CEC (${cecClasses.length})</button>
             <button type="button" onclick="window.switchClassesHubTenant('TOP')" style="height:30px; padding:0 8px; font-size:12px; font-weight:var(--fw-strong); border:none; border-radius:3px; cursor:pointer; background:${activeTenant === 'TOP' ? 'rgba(56,189,248,0.2)' : 'transparent'}; color:${activeTenant === 'TOP' ? '#38bdf8' : 'var(--admin-text-muted, #94a3b8)'};">TOP (${topClasses.length})</button>
           </div>
         ` : '';
         const stepButtonsHtml = activeTenant === 'CEC' ? `
           <div style="display:inline-flex; align-items:center; gap:4px; margin-left:6px;">
-            <button type="button" onclick="window.setClassesHubStepFilter('ALL')" style="height:30px; line-height:1; padding:0 10px; font-size:12px; font-weight:var(--fw-strong); border-radius:4px; cursor:pointer; border:1px solid ${activeStepFilter === 'ALL' ? '#ff2d87' : 'var(--admin-border-subtle,rgba(255,255,255,0.12))'}; background:${activeStepFilter === 'ALL' ? 'rgba(255,45,135,0.15)' : 'transparent'}; color:${activeStepFilter === 'ALL' ? '#ff2d87' : 'var(--admin-text-muted,#94a3b8)'};">ALL (${stepCounts.ALL})</button>
+            <button type="button" onclick="window.setClassesHubStepFilter('ALL')" style="height:30px; line-height:1; padding:0 10px; font-size:12px; font-weight:var(--fw-strong); border-radius:4px; cursor:pointer; border:1px solid ${activeStepFilter === 'ALL' ? '#ef4444' : 'var(--admin-border-subtle,rgba(255,255,255,0.12))'}; background:${activeStepFilter === 'ALL' ? 'rgba(239, 68, 68,0.15)' : 'transparent'}; color:${activeStepFilter === 'ALL' ? '#ef4444' : 'var(--admin-text-muted,#94a3b8)'};">ALL (${stepCounts.ALL})</button>
             <button type="button" onclick="window.setClassesHubStepFilter(1)" style="height:30px; line-height:1; padding:0 10px; font-size:12px; font-weight:var(--fw-strong); border-radius:4px; cursor:pointer; border:1px solid ${activeStepFilter === 1 ? '#38bdf8' : 'var(--admin-border-subtle,rgba(255,255,255,0.12))'}; background:${activeStepFilter === 1 ? 'rgba(56,189,248,0.15)' : 'transparent'}; color:${activeStepFilter === 1 ? 'var(--cyan-adaptive,#38bdf8)' : 'var(--admin-text-muted,#94a3b8)'};">1ST (${stepCounts[1]})</button>
-            <button type="button" onclick="window.setClassesHubStepFilter(2)" style="height:30px; line-height:1; padding:0 10px; font-size:12px; font-weight:var(--fw-strong); border-radius:4px; cursor:pointer; border:1px solid ${activeStepFilter === 2 ? 'var(--quad-c)' : 'var(--admin-border-subtle,rgba(255,255,255,0.12))'}; background:${activeStepFilter === 2 ? 'rgba(149,255,0,0.15)' : 'transparent'}; color:${activeStepFilter === 2 ? 'var(--grade-b,#95ff00)' : 'var(--admin-text-muted,#94a3b8)'};">2ND (${stepCounts[2]})</button>
+            <button type="button" onclick="window.setClassesHubStepFilter(2)" style="height:30px; line-height:1; padding:0 10px; font-size:12px; font-weight:var(--fw-strong); border-radius:4px; cursor:pointer; border:1px solid ${activeStepFilter === 2 ? 'var(--quad-c)' : 'var(--admin-border-subtle,rgba(255,255,255,0.12))'}; background:${activeStepFilter === 2 ? 'rgba(108, 230, 21,0.15)' : 'transparent'}; color:${activeStepFilter === 2 ? 'var(--grade-b,#6ce615)' : 'var(--admin-text-muted,#94a3b8)'};">2ND (${stepCounts[2]})</button>
             <button type="button" onclick="window.setClassesHubStepFilter(3)" style="height:30px; line-height:1; padding:0 10px; font-size:12px; font-weight:var(--fw-strong); border-radius:4px; cursor:pointer; border:1px solid ${activeStepFilter === 3 ? 'var(--grade-star,#a855f7)' : 'var(--admin-border-subtle,rgba(255,255,255,0.12))'}; background:${activeStepFilter === 3 ? 'rgba(168,85,247,0.15)' : 'transparent'}; color:${activeStepFilter === 3 ? 'var(--alumni-tag-color,#a855f7)' : 'var(--admin-text-muted,#94a3b8)'};">3RD (${stepCounts[3]})</button>
           </div>
         ` : '';
@@ -931,16 +931,16 @@ export async function renderClassesHub(area) {
         `;
         const centerHtml = `
           <div style="display:inline-flex; align-items:center; gap:8px; font-size:12px; font-weight:var(--fw-strong); white-space:nowrap;">
-            <span style="font-weight:var(--fw-strong); color:${activeTenant === 'CEC' ? '#ff2d87' : 'var(--cyan-adaptive,#38bdf8)'}; text-transform:uppercase;">${activeTenant}:</span>
+            <span style="font-weight:var(--fw-strong); color:${activeTenant === 'CEC' ? '#ef4444' : 'var(--cyan-adaptive,#38bdf8)'}; text-transform:uppercase;">${activeTenant}:</span>
             <span style="color:var(--admin-text-main,#f8fafc);">${displayClasses.length} / ${tenantClasses.length} Classes</span>
           </div>
         `;
         const rightHtml = `
           <div style="display:flex; align-items:center; gap:10px; white-space:nowrap;">
-            <button type="button" class="btn btn-secondary btn-sm" id="btn-classes-hub-open-vault" onclick="window.openVocabVaultFromClassHub()" style="height:30px !important; line-height:1 !important; padding:0 10px !important; font-size:12px !important; font-weight:var(--fw-strong); display:inline-flex; align-items:center; gap:5px; border-radius:4px; cursor:pointer; background:transparent; border:1px solid var(--admin-border-active, rgba(255,255,255,0.2)); color:var(--admin-text-main, #cbd5e1);" title="Open Topic Blueprint & Vocabulary Vault">
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-classes-hub-open-vault" onclick="window.openVocabVaultFromClassHub()" style="height:30px !important; line-height:1 !important; padding:0 10px !important; font-size:12px !important; font-weight:var(--fw-strong); display:inline-flex; align-items:center; gap:5px; border-radius:4px; cursor:pointer; background:var(--dark-chrome, #262626); border:none); color:var(--admin-text-main, #cbd5e1);" title="Open Topic Blueprint & Vocabulary Vault">
               ${getSvgIcon('book-open', 14)} Open Vault
             </button>
-            <button type="button" class="btn btn-secondary btn-sm" id="btn-classes-hub-add-class" onclick="window.openClassesHubAddClass(null)" style="height:30px !important; line-height:1 !important; padding:0 10px !important; font-size:12px !important; font-weight:var(--fw-strong); border-radius:4px; cursor:pointer; display:inline-flex; align-items:center; gap:5px; background:transparent; border:1px solid var(--admin-border-active, rgba(255,255,255,0.2)); color:var(--admin-text-main, #cbd5e1);" title="Add New Class">
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-classes-hub-add-class" onclick="window.openClassesHubAddClass(null)" style="height:30px !important; line-height:1 !important; padding:0 10px !important; font-size:12px !important; font-weight:var(--fw-strong); border-radius:4px; cursor:pointer; display:inline-flex; align-items:center; gap:5px; background:var(--dark-chrome, #262626); border:none); color:var(--admin-text-main, #cbd5e1);" title="Add New Class">
               ${getSvgIcon('plus', 14)} Add Class
             </button>
           </div>

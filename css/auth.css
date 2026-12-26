@@ -1052,14 +1052,6 @@
     
 
     /* CEC Light Mode: 5-Level Mathematical Scale (#eeeeee -> #141414) */
-    [data-institution="CEC"][data-theme="dark"] .login-page {
-      background: #141414 !important;
-    }
-
-    [data-institution="TOP"][data-theme="dark"] .login-page {
-      background: #0f172a !important;
-    }
-
     [data-institution="CEC"][data-theme="light"] .login-page {
       background: #ebecee !important;
       color: #141414 !important;

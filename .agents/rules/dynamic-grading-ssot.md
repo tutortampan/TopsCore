@@ -3,12 +3,12 @@
 All grading, score coloring, and achievement predicates across **CEC** and **TOP** MUST use the dynamic pass-anchored engine (`resolveDynamicTier(score, passMin, maxScore)` / `getGradeColorByScore()` in `js/grading.js`). Static percentage brackets are **obsolete and prohibited**.
 
 ## 1. Dynamic 5-Color Tier Formula (Relative to `passMin` & `maxScore`)
-Color values resolve through CSS variables (`--grade-e` .. `--grade-star`) according to the locked **Single Hybrid Light Theme SSOT** (`ui-invariants.md` §3.5):
-- **`E` — `LESS`** (`0` to `< passMin / 2`): `--grade-e` (**Admin Dark**: `#EF4444` · **Light Fruit**: `#B91C2E` Pomegranate)
-- **`D` — `ENOUGH`** (`passMin / 2` to `< passMin`): `--grade-d` (**Admin Dark**: `#F47C2D` · **Light Fruit**: `#C2410C` Papaya) *(Below Pass)*
-- **`C` — `GOOD`** (`[passMin, passMin + 1/3 span)`): `--grade-c` (**Admin Dark**: `#FACC15` · **Light Fruit**: `#B58900` Durian) — **Official Passing Standard**
-- **`B` — `VERY GOOD`** (`[passMin + 1/3 span, passMin + 2/3 span)`): `--grade-b` (**Admin Dark**: `#6CE615` · **TOP Light**: `#4D7C0F` Pear, **CEC Light**: `#0E7490` Juniper Berry)
-- **`A` — `EXCELLENT`** (`[passMin + 2/3 span, maxScore)`): `--grade-a` (**Admin Dark**: `#22C55E` · **TOP Light**: `#2E6F24` Kiwi, **CEC Light**: `#0369A1` Blue Java)
+TopsCore has **only 2 themes** (`CEC Theme` & `TOP Theme`, single hybrid architecture — zero Dark Mode). Each fruit grade has **2 surface-matched ink pairs** bound via `--grade-e` .. `--grade-star` (`ui-invariants.md` §3.5):
+- **`E` — `LESS`** (`0` to `< passMin / 2`): `--grade-e` — **Pomegranate** (`#B91C2E` on White `L1` · `#EF4444` on Dark Bar `D1`)
+- **`D` — `ENOUGH`** (`passMin / 2` to `< passMin`): `--grade-d` — **Papaya** (`#C2410C` on White `L1` · `#F47C2D` on Dark Bar `D1`) *(Below Pass)*
+- **`C` — `GOOD`** (`[passMin, passMin + 1/3 span)`): `--grade-c` — **Durian** (`#B58900` on White `L1` · `#FACC15` on Dark Bar `D1`) — **Official Passing Standard**
+- **`B` — `VERY GOOD`** (`[passMin + 1/3 span, passMin + 2/3 span)`): `--grade-b` — **TOP: Pear** (`#4D7C0F` on White `L1` · `#6CE615` on Dark Bar `D1`), **CEC: Juniper Berry** (`#0E7490` on White `L1` · `#2DD4BF` on Dark Bar `D1`)
+- **`A` — `EXCELLENT`** (`[passMin + 2/3 span, maxScore)`): `--grade-a` — **TOP: Kiwi** (`#2E6F24` on White `L1` · `#22C55E` on Dark Bar `D1`), **CEC: Blue Java** (`#0369A1` on White `L1` · `#38BDF8` on Dark Bar `D1`)
 - **`★`** (`score >= maxScore` / `100%`): `--grade-a` (Result Page celebration gimmick: `--grade-star` `#A855F7`). Predicate: **`EXCELLENT`** on transcripts/certificates, **`PERFECT`** on Student View / Result Page.
 
 ## 2. Mandatory Guardrails

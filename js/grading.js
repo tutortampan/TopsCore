@@ -1025,11 +1025,25 @@ function isLightThemeActive() {
 
 export function resolveInstitutionGradeHex(gradeSymbol, fallbackHex, institutionOverride = null) {
   const inst = resolveActiveInstitution(institutionOverride);
-  if (inst !== 'CEC') return fallbackHex;
   const g = String(gradeSymbol || '').trim().toUpperCase();
   const isLight = isLightThemeActive();
-  if (g === '★' || g === 'S' || g === 'A') return isLight ? '#0369a1' : '#38bdf8';
-  if (g === 'B') return isLight ? '#0e7490' : '#2dd4bf';
+  if (isLight) {
+    if (inst === 'CEC') {
+      if (g === '★' || g === 'S' || g === 'A') return '#0369a1'; // Blueberry
+      if (g === 'B') return '#0e7490'; // Deep Teal
+    } else {
+      if (g === '★' || g === 'S' || g === 'A') return '#2e6f24'; // Kiwi
+      if (g === 'B') return '#4d7c0f'; // Pear
+    }
+    if (g === 'C' || g === 'R' || g === 'REMEDIAL') return '#b58900'; // Durian
+    if (g === 'D') return '#c2410c'; // Papaya
+    if (g === 'E' || g === 'F' || g === 'FORGIVEN') return '#b91c2e'; // Pomegranate
+    return fallbackHex;
+  }
+  if (inst === 'CEC') {
+    if (g === '★' || g === 'S' || g === 'A') return '#38bdf8';
+    if (g === 'B') return '#2dd4bf';
+  }
   return fallbackHex;
 }
 
@@ -1258,17 +1272,17 @@ export const TOPSCORE_COLORS = {
 
 /**
  * 4-Pillar Progression & ABCD System Colors (SSOT Rule 2.10.1: Pink -> Orange -> Lime -> Cyan)
- * A: Electric Pink (#ff2d87 - Independent SSOT token source, decoupled from Grade Star)
- * B: Dark Orange (Grade D, #ff8c00)
+ * A: Electric Pink (#ef4444 - Independent SSOT token source, decoupled from Grade Star)
+ * B: Dark Orange (Grade D, #f47c2d)
  * C: Grade B / Editorial Lime (`TOPSCORE_COLORS.B`)
  * D: Tactical Cyan / Blue (#38bdf8)
  */
 export const TOPSCORE_QUAD_COLORS = {
-  A: '#ff2d87',
-  B: TOPSCORE_COLORS.D, // #FF8C00 (Dark Orange)
+  A: '#ef4444',
+  B: TOPSCORE_COLORS.D, // #f47c2d (Dark Orange)
   C: TOPSCORE_COLORS.B, // Grade B token (2×2 Institutional SSOT)
   D: '#38bdf8', // Tactical Cyan
-  A_RGB: '255, 45, 135',
+  A_RGB: '239, 68, 68',
   B_RGB: TOPSCORE_COLORS.D_RGB,
   C_RGB: TOPSCORE_COLORS.B_RGB,
   D_RGB: '56, 189, 248'
@@ -1286,7 +1300,7 @@ export const STAR_THEME = {
   dark: '#006400',
   light: TOPSCORE_COLORS.A,
   rgb: TOPSCORE_COLORS.A_RGB,
-  glow: 'rgba(0, 192, 0, 0.35)',
+  glow: 'rgba(34, 197, 94, 0.35)',
   textColor: TOPSCORE_COLORS.TEXT_DARK,
   name: 'Excellent (100%)',
   minScore: 100,
@@ -1305,7 +1319,7 @@ export const GRADE_PALETTE = {
     dark: '#006400',
     light: TOPSCORE_COLORS.A,
     rgb: TOPSCORE_COLORS.A_RGB,
-    glow: 'rgba(0, 192, 0, 0.35)',
+    glow: 'rgba(34, 197, 94, 0.35)',
     textColor: TOPSCORE_COLORS.TEXT_DARK,
     name: 'Excellent (87-99%)',
     minScore: 87,
@@ -1320,7 +1334,7 @@ export const GRADE_PALETTE = {
     dark: '#5ebd00',
     light: '#d9f99d',
     rgb: TOPSCORE_COLORS.B_RGB,
-    glow: 'rgba(149, 255, 0, 0.35)',
+    glow: 'rgba(108, 230, 21, 0.35)',
     textColor: TOPSCORE_COLORS.TEXT_DARK,
     name: 'Very Good (74-86%)',
     minScore: 74,
@@ -1350,7 +1364,7 @@ export const GRADE_PALETTE = {
     dark: '#cc7000',
     light: '#fed7aa',
     rgb: TOPSCORE_COLORS.D_RGB,
-    glow: 'rgba(255, 140, 0, 0.35)',
+    glow: 'rgba(244, 124, 45, 0.35)',
     textColor: TOPSCORE_COLORS.TEXT_DARK,
     name: 'Enough (30-59%)',
     minScore: 30,
@@ -1449,9 +1463,9 @@ export const DEFAULT_COLOR_SYSTEM = Object.freeze({
 
   // 2. Dual Pairs (Components & Test Types)
   words: '#6ce615', // Words (WRD) -> Lime
-  phrases: '#ff2d87', // Phrases (PHR) -> Pink
+  phrases: '#ef4444', // Phrases (PHR) -> Pink
   task: '#6ce615', // Task (Formatif) -> Lime
-  exam: '#ff2d87', // Exam (Milestone) -> Pink
+  exam: '#ef4444', // Exam (Milestone) -> Pink
 
   // 3. 3-Pillar Evaluations & Semantic Alerts
   correct: '#22c55e', // Correct (1.0 pt) & Status Sukses/Aktif
@@ -2971,7 +2985,7 @@ export function getCertificatePredicateColor(predicate) {
   if (p === 'EXCELLENT') return 'var(--grade-a, #22c55e)';
   if (p === 'VERY GOOD') return 'var(--grade-b)';
   if (p === 'GOOD') return 'var(--grade-c, #facc15)';
-  if (p === 'ENOUGH') return 'var(--grade-d, #ff8000)';
+  if (p === 'ENOUGH') return 'var(--grade-d, #f47c2d)';
   if (p === 'LESS') return 'var(--grade-e, #ef4444)';
   return '#94a3b8';
 }

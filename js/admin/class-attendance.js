@@ -186,8 +186,8 @@ export async function renderClassMeetingsAttendance(container, context = {}) {
         sessionTooltip = `Meeting ${m} (${dayLabel}) · ${sess.session_type || 'REGULAR'} Session · ${dtStr} ${tmStr}`;
       }
       const dayColorStyle = isCurMeeting
-        ? 'color:var(--quad-c);font-weight:var(--fw-strong);'
-        : (sess ? 'color:var(--primary-tactical,#38bdf8);font-weight:var(--fw-strong);' : 'color:var(--primary-tactical,#38bdf8);');
+        ? 'color:#ffffff;font-weight:var(--fw-title);'
+        : 'color:#cbd5e1;font-weight:var(--fw-strong);';
       const colW = cfg.totalMeetings >= 24 ? '30px' : '32px';
       const colMinW = cfg.totalMeetings >= 24 ? '28px' : '30px';
       const totW = cfg.totalMeetings >= 24 ? '32px' : '34px';
@@ -204,17 +204,17 @@ export async function renderClassMeetingsAttendance(container, context = {}) {
       if (isWeekEnd) {
         const weekNum = Math.ceil(m / cfg.weekDays);
         subHeadersHtml += `
-          <th rowspan="2" class="col-meeting-th col-week-end col-subhdr-total super-hdr-divider" style="width:${totW}; min-width:${totW}; padding:0 4px; color:#38bdf8;" title="Week ${weekNum} Total Attendance">TOT</th>
+          <th rowspan="2" class="col-meeting-th col-week-end col-subhdr-total super-hdr-divider" style="width:${totW}; min-width:${totW}; padding:0 4px; color:#ffffff;" title="Week ${weekNum} Total Attendance">TOT</th>
         `;
       }
     }
 
     subHeadersHtml += `
-      <th rowspan="2" style="width:30px; min-width:28px; text-align:center; color:var(--grade-a, #00c000); background:var(--admin-header-bg, #1e293b);" title="Present">P</th>
-      <th rowspan="2" style="width:30px; min-width:28px; text-align:center; color:var(--primary-tactical, #38bdf8); background:var(--admin-header-bg, #1e293b);" title="Excused">E</th>
-      <th rowspan="2" style="width:30px; min-width:28px; text-align:center; color:var(--grade-c, #ffff00); background:var(--admin-header-bg, #1e293b);" title="Sick">S</th>
-      <th rowspan="2" style="width:30px; min-width:28px; text-align:center; color:var(--grade-e, #ff0000); background:var(--admin-header-bg, #1e293b);" title="Absent">A</th>
-      <th rowspan="2" style="width:46px; min-width:44px; text-align:center; color:#cccccc; background:var(--admin-header-bg, #1e293b);" title="Attendance Rate">RATE</th>
+      <th rowspan="2" style="width:30px; min-width:28px; text-align:center; color:#ffffff; background:var(--hdr-dark, #141414);" title="Present">P</th>
+      <th rowspan="2" style="width:30px; min-width:28px; text-align:center; color:var(--quad-c, #38bdf8); background:var(--hdr-dark, #141414);" title="Excused">E</th>
+      <th rowspan="2" style="width:30px; min-width:28px; text-align:center; color:var(--quad-b, #facc15); background:var(--hdr-dark, #141414);" title="Sick">S</th>
+      <th rowspan="2" style="width:30px; min-width:28px; text-align:center; color:var(--quad-a, #ef4444); background:var(--hdr-dark, #141414);" title="Absent">A</th>
+      <th rowspan="2" style="width:46px; min-width:44px; text-align:center; color:#ffffff; background:var(--hdr-dark, #141414);" title="Attendance Rate">RATE</th>
     </tr>`;
     subSubHeadersHtml += `</tr>`;
 
@@ -338,16 +338,16 @@ export async function renderClassMeetingsAttendance(container, context = {}) {
       rowsHtml += `
         <tr data-student-id="${st.id}">
           <td class="att-col-lvl col-sticky" style="text-align:center; font-weight:var(--fw-strong); color:var(--admin-text-main, #f8fafc); font-size:12px;">${escapeHtml(lvlDisplay)}</td>
-          <td class="att-col-btc col-sticky" style="text-align:center; color:#38bdf8; font-variant-numeric:tabular-nums; font-size:12px;" title="Batch ${escapeHtml(rawBatch)}">${escapeHtml(batchNumStr)}</td>
+          <td class="att-col-btc col-sticky" style="text-align:center; color:var(--clr-text-1, #141414); font-weight:var(--fw-strong); font-variant-numeric:tabular-nums; font-size:12px;" title="Batch ${escapeHtml(rawBatch)}">${escapeHtml(batchNumStr)}</td>
           <td class="att-col-nis col-sticky" style="text-align:center; color:${st.nis ? 'var(--clr-text-1)' : 'var(--clr-text-3)'}; font-weight:${st.nis ? 'var(--fw-strong)' : 'var(--fw-body)'}; font-variant-numeric:tabular-nums; font-size:12px; white-space:nowrap;" title="NIS: ${escapeHtml(st.nis || '—')}">${escapeHtml(st.nis || '—')}</td>
           <td class="att-col-name col-sticky super-hdr-divider" style="font-weight:var(--fw-strong); color:var(--admin-text-main, #f1f5f9); padding-left:10px; font-size:12px;" title="${escapeHtml(st.displayName || st.name)}">
             ${renderSmartStudentName(st.displayName || st.name, { nickname: st.nickname || '', studentId: st.id })}
           </td>
           ${cellsHtml}
-          <td style="text-align:center; font-size:12px;"><span class="sum-p" style="font-weight:var(--fw-strong); color:var(--grade-a, #00c000); font-variant-numeric:tabular-nums;">${presentCount}</span></td>
-          <td style="text-align:center; font-size:12px;"><span class="sum-e" style="font-weight:var(--fw-strong); color:var(--primary-tactical, #38bdf8); font-variant-numeric:tabular-nums;">${excusedCount}</span></td>
-          <td style="text-align:center; font-size:12px;"><span class="sum-s" style="font-weight:var(--fw-strong); color:var(--grade-c, #ffff00); font-variant-numeric:tabular-nums;">${sickCount}</span></td>
-          <td style="text-align:center; font-size:12px;"><span class="sum-a" style="font-weight:var(--fw-strong); color:var(--grade-e, #ff0000); font-variant-numeric:tabular-nums;">${absentCount}</span></td>
+          <td style="text-align:center; font-size:12px;"><span class="sum-p" style="font-weight:var(--fw-strong); color:var(--clr-text-1, #141414); font-variant-numeric:tabular-nums;">${presentCount}</span></td>
+          <td style="text-align:center; font-size:12px;"><span class="sum-e" style="font-weight:var(--fw-strong); color:var(--grade-a); font-variant-numeric:tabular-nums;">${excusedCount}</span></td>
+          <td style="text-align:center; font-size:12px;"><span class="sum-s" style="font-weight:var(--fw-strong); color:var(--grade-c); font-variant-numeric:tabular-nums;">${sickCount}</span></td>
+          <td style="text-align:center; font-size:12px;"><span class="sum-a" style="font-weight:var(--fw-strong); color:var(--grade-e); font-variant-numeric:tabular-nums;">${absentCount}</span></td>
           <td style="text-align:center; font-size:12px;"><span class="sum-rate" style="font-weight:var(--fw-strong); color:${rateColor}; font-variant-numeric:tabular-nums;">${totalRecorded > 0 ? ratePct + '%' : '—'}</span></td>
         </tr>
       `;
@@ -384,24 +384,21 @@ export async function renderClassMeetingsAttendance(container, context = {}) {
     // Dock Class Info & Legend into Lower Sub Panel (Sole SSOT Domain for Legends & Triage per Rule 0.2.3)
     if (!skipInfobar && typeof window.setBottomInfobar === 'function') {
       const leftHtml = `
-        <div style="display:inline-flex; align-items:center; gap:8px; font-size:12px; color:var(--admin-text-muted, #94a3b8); font-weight:var(--fw-strong);">
-          <span style="font-size:12px; font-weight:var(--fw-strong); color:#38bdf8; text-transform:uppercase; letter-spacing:0.04em;">
+        <div style="display:inline-flex; align-items:center; gap:8px; font-size:12px; color:#e5e7eb; font-weight:var(--fw-strong);">
+          <span style="font-size:12px; font-weight:var(--fw-strong); color:#e5e7eb; text-transform:uppercase; letter-spacing:0.04em;">
             ${escapeHtml(className)} Attendance
           </span>
-          <span style="font-size: 12px; background:rgba(56,189,248,0.15); color:var(--primary-tactical, #38bdf8); padding:2px 8px; border-radius:12px; font-weight:var(--fw-strong);">
-            ${cfg.scheduleDaysText}
-          </span>
-          <span style="font-size: 12px; color:var(--admin-text-muted, #94a3b8);">
-            ${cfg.totalMeetings} Meetings Total (Dividers Every ${cfg.weekDays})
+          <span style="font-size:12px; color:#94a3b8; font-weight:var(--fw-strong);">
+            ${cfg.scheduleDaysText} &middot; ${cfg.totalMeetings} Meetings Total (Dividers Every ${cfg.weekDays})
           </span>
         </div>
       `;
       const rightHtml = `
-        <div style="display:inline-flex; align-items:center; gap:10px; font-size: 12px; color:var(--admin-text-muted, #94a3b8);">
-          <span style="display:inline-flex; align-items:center; gap:4px;"><span class="att-cell-badge badge-p" style="width:18px;height:20px;font-size: 12px;">P</span> Present</span>
-          <span style="display:inline-flex; align-items:center; gap:4px;"><span class="att-cell-badge badge-e" style="width:18px;height:20px;font-size: 12px;">E</span> Excused</span>
-          <span style="display:inline-flex; align-items:center; gap:4px;"><span class="att-cell-badge badge-s" style="width:18px;height:20px;font-size: 12px;">S</span> Sick</span>
-          <span style="display:inline-flex; align-items:center; gap:4px;"><span class="att-cell-badge badge-a" style="width:18px;height:20px;font-size: 12px;">A</span> Absent</span>
+        <div style="display:inline-flex; align-items:center; gap:10px; font-size:12px; color:#cbd5e1; font-weight:var(--fw-strong);">
+          <span style="display:inline-flex; align-items:center; gap:4px;"><span style="color:#ffffff;font-weight:var(--fw-title);">P</span> Present</span>
+          <span style="display:inline-flex; align-items:center; gap:4px;"><span style="color:var(--quad-c, #38bdf8);font-weight:var(--fw-title);">E</span> Excused</span>
+          <span style="display:inline-flex; align-items:center; gap:4px;"><span style="color:var(--quad-b, #facc15);font-weight:var(--fw-title);">S</span> Sick</span>
+          <span style="display:inline-flex; align-items:center; gap:4px;"><span style="color:var(--quad-a, #ef4444);font-weight:var(--fw-title);">A</span> Absent</span>
         </div>
       `;
       window.setBottomInfobar(leftHtml, rightHtml);
@@ -759,7 +756,7 @@ export async function renderBatchAttendance(container, context = {}) {
       : Math.max(1, ...Array.from(classConfigs.values()).map(cfg => cfg.weekCount || 4));
     const colsPerWeek = classesForBatch.length + 1;
     const activeStepNum = isCampProgram ? (Number(levelNumber) >= 1 && Number(levelNumber) <= 3 ? Number(levelNumber) : 1) : 1;
-    const progNameUpper = String(programName || currentClass?.name || '').toUpperCase();
+    const progNameUpper = String(context?.programName || context?.program?.name || classesForBatch?.[0]?.name || '').toUpperCase();
     const stepColor = isCampProgram
       ? (activeStepNum === 1 ? 'var(--grade-e)' : activeStepNum === 2 ? 'var(--grade-c)' : 'var(--grade-a)')
       : (progNameUpper.includes('EVNIKOM') ? 'var(--grade-e)' : progNameUpper.includes('SHERATON') ? 'var(--grade-c)' : progNameUpper.includes('TAMATA') ? 'var(--grade-a)' : 'var(--grade-a)');
@@ -876,7 +873,7 @@ export async function renderBatchAttendance(container, context = {}) {
     }
 
     weekHeadersHtml += `
-      <th rowspan="2" style="padding:0 4px; text-align:center; color:var(--grade-a, #00c000) !important; background:var(--admin-header-bg, #0f172a) !important; border-bottom:1.5px solid rgba(255,255,255,0.18) !important;" title="Total Attended Across All Classes">TOT</th>
+      <th rowspan="2" style="padding:0 4px; text-align:center; color:var(--grade-a, #22c55e) !important; background:var(--admin-header-bg, #0f172a) !important; border-bottom:1.5px solid rgba(255,255,255,0.18) !important;" title="Total Attended Across All Classes">TOT</th>
       <th rowspan="2" style="padding:0 4px; text-align:center; color:var(--grade-e, #ff0000) !important; background:var(--admin-header-bg, #0f172a) !important; border-bottom:1.5px solid rgba(255,255,255,0.18) !important;" title="Total Absent Across All Classes">ABS</th>
       <th rowspan="2" style="padding:0 4px; text-align:center; color:#cccccc !important; background:var(--admin-header-bg, #0f172a) !important; border-bottom:1.5px solid rgba(255,255,255,0.18) !important;" title="Cumulative Attendance Rate %">RATE</th>
     </tr>`;
@@ -969,9 +966,9 @@ export async function renderBatchAttendance(container, context = {}) {
           if (classRecorded > 0) {
             cellDisplay = `${classPresent}`;
             let color = 'var(--grade-e, #ff0000)';
-            if (classPresent === cfg.weekDays) color = 'var(--grade-a, #00c000)';
-            else if (classPresent >= cfg.weekDays - 1) color = 'var(--grade-b, #95ff00)';
-            else if (classPresent >= 1) color = 'var(--grade-c, #ffff00)';
+            if (classPresent === cfg.weekDays) color = 'var(--grade-a, #22c55e)';
+            else if (classPresent >= cfg.weekDays - 1) color = 'var(--grade-b, #6ce615)';
+            else if (classPresent >= 1) color = 'var(--grade-c, #facc15)';
             cellStyle = `font-weight:var(--fw-strong); color:${color}; font-size:12px; font-variant-numeric:tabular-nums;`;
           }
 
@@ -1012,7 +1009,7 @@ export async function renderBatchAttendance(container, context = {}) {
             ${renderSmartStudentName(st.displayName || st.name, { nickname: st.nickname || '', studentId: st.id })}
           </td>
           ${weeklyCellsHtml}
-          <td style="text-align:center; font-size:12px;"><span class="sum-tot" style="font-weight:var(--fw-strong); color:var(--grade-a, #00c000); font-variant-numeric:tabular-nums;">${allWeeksTotalRecorded > 0 ? allWeeksTotalPresent : '—'}</span></td>
+          <td style="text-align:center; font-size:12px;"><span class="sum-tot" style="font-weight:var(--fw-strong); color:var(--grade-a, #22c55e); font-variant-numeric:tabular-nums;">${allWeeksTotalRecorded > 0 ? allWeeksTotalPresent : '—'}</span></td>
           <td style="text-align:center; font-size:12px;"><span class="sum-abs" style="font-weight:var(--fw-strong); color:var(--grade-e, #ff0000); font-variant-numeric:tabular-nums;">${allWeeksTotalRecorded > 0 ? allWeeksTotalAbsent : '—'}</span></td>
           <td style="text-align:center; font-size:12px;"><span class="sum-rate" style="font-weight:var(--fw-strong); color:${rateColor}; font-variant-numeric:tabular-nums;">${allWeeksTotalRecorded > 0 ? ratePct + '%' : '—'}</span></td>
         </tr>
@@ -1037,7 +1034,7 @@ export async function renderBatchAttendance(container, context = {}) {
         <tr class="datagrid-summary-row" style="height:30px;">
           <td colspan="4" class="col-sticky super-hdr-divider" style="left:0; text-align:left; padding:0 10px; font-weight:var(--fw-strong); color:#cccccc;">TOTAL (${sortedStudents.length} Students)</td>
           <td colspan="${maxWeeks * colsPerWeek}" class="super-hdr-divider" style="text-align:center; color:var(--admin-text-muted, #94a3b8); font-size:12px;">${maxWeeks}-Week Attendance Matrix</td>
-          <td style="text-align:center; font-weight:var(--fw-strong); color:var(--grade-a, #00c000);">${grandRecorded > 0 ? grandPresent : '—'}</td>
+          <td style="text-align:center; font-weight:var(--fw-strong); color:var(--grade-a, #22c55e);">${grandRecorded > 0 ? grandPresent : '—'}</td>
           <td style="text-align:center; font-weight:var(--fw-strong); color:var(--grade-e, #ff0000);">${grandRecorded > 0 ? grandAbsent : '—'}</td>
           <td style="text-align:center; font-weight:var(--fw-strong); color:${grandRateColor};">${grandRecorded > 0 ? grandRatePct + '%' : '—'}</td>
         </tr>
@@ -1091,12 +1088,12 @@ export async function renderBatchAttendance(container, context = {}) {
       `;
       const rightHtml = `
         <div style="display:inline-flex; align-items:center; gap:10px; font-size: 12px; color:var(--admin-text-muted, #94a3b8);">
-          <span style="display:inline-flex; align-items:center; gap:4px;"><span style="color:var(--grade-a, #00c000); font-weight:var(--fw-strong);">●</span> Full</span>
-          <span style="display:inline-flex; align-items:center; gap:4px;"><span style="color:var(--grade-c, #ffff00); font-weight:var(--fw-strong);">●</span> Partial</span>
+          <span style="display:inline-flex; align-items:center; gap:4px;"><span style="color:var(--grade-a, #22c55e); font-weight:var(--fw-strong);">●</span> Full</span>
+          <span style="display:inline-flex; align-items:center; gap:4px;"><span style="color:var(--grade-c, #facc15); font-weight:var(--fw-strong);">●</span> Partial</span>
           <span style="display:inline-flex; align-items:center; gap:4px;"><span style="color:var(--grade-e, #ff0000); font-weight:var(--fw-strong);">●</span> Missed</span>
           <span style="display:inline-flex; align-items:center; gap:4px;"><strong style="color:#38bdf8;">TOTAL</strong> = Weekly Accumulation</span>
           <button type="button" id="batch-att-sheets-sync-btn" class="btn btn-sm" style="height:30px;padding:0 10px;font-size:12px;font-weight:var(--fw-strong);border-radius:6px;background:rgba(56,189,248,0.14);border:1px solid rgba(56,189,248,0.45);color:#38bdf8;cursor:pointer;display:inline-flex;align-items:center;gap:10px;" title="Pull & Sync Attendance from Google Sheets">
-            Sync Sheets
+            Sync Attendances
           </button>
         </div>
       `;
@@ -1144,20 +1141,20 @@ export async function openAttendanceSheetsSyncModal(container, context, classesF
   modal.id = 'att-sheets-sync-modal';
   modal.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(2,6,23,0.75);display:flex;align-items:center;justify-content:center;padding:20px;';
   modal.innerHTML = `
-    <div style="width:100%;max-width:520px;background:var(--clr-surface-1);border:1px solid var(--clr-border-strong);border-radius:12px;padding:20px;box-shadow:0 20px 50px rgba(0,0,0,0.45);color:var(--clr-text-1);">
+    <div style="width:100%;max-width:520px;background:#ffffff;border:1px solid #cbd5e1;border-radius:10px;padding:20px;box-shadow:0 20px 50px rgba(0,0,0,0.35);color:#0f172a;">
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
-        <h3 style="margin:0;font-size:16px;font-weight:var(--fw-strong);color:var(--clr-accent, #38bdf8);">Sync Attendance from Google Sheets</h3>
-        <button type="button" id="att-sync-close" style="height:30px;width:30px;border-radius:6px;border:1px solid var(--clr-border-subtle);background:transparent;color:var(--clr-text-2);cursor:pointer;font-weight:var(--fw-strong);">✕</button>
+        <h3 style="margin:0;font-size:16px;font-weight:var(--fw-strong);color:#0f172a;">Sync Attendances from Google Sheets</h3>
+        <button type="button" id="att-sync-close" style="height:30px;width:30px;border-radius:6px;border:1px solid #cbd5e1;background:#f1f5f9;color:#0f172a;cursor:pointer;font-weight:var(--fw-strong);font-size:14px;line-height:1;">✕</button>
       </div>
-      <p style="margin:0 0 10px 0;font-size:12px;color:var(--clr-text-2);line-height:1.5;">
-        Paste the Google Sheets link containing <strong style="color:var(--clr-text-1);">JURNAL PEMBELAJARAN</strong> for <strong style="color:var(--clr-accent, #38bdf8);">${escapeHtml(context?.batchName || 'this batch')}</strong>.
-        Unchecked (<code style="color:var(--grade-a);">False</code>) = Present, Checked (<code style="color:var(--grade-e);">True</code> / <code style="color:var(--grade-e);">❌</code>) = Absent.
+      <p style="margin:0 0 10px 0;font-size:12px;color:#475569;line-height:1.5;">
+        Paste the Google Sheets link containing <strong style="color:#0f172a;">JURNAL PEMBELAJARAN</strong> for <strong style="color:#0284c7;">${escapeHtml(context?.batchName || 'this batch')}</strong>.
+        Unchecked (<code style="color:#15803d;font-weight:700;">False</code>) = Present, Checked (<code style="color:#b91c1c;font-weight:700;">True</code> / <code style="color:#b91c1c;">❌</code>) = Absent.
       </p>
-      <input type="url" id="att-sync-url-input" value="${escapeHtml(savedUrl)}" placeholder="https://docs.google.com/spreadsheets/d/..." style="width:100%;height:40px;padding:0 10px;border-radius:8px;border:1px solid var(--clr-border-subtle);background:var(--clr-surface-2);color:var(--clr-text-1);font-size:12px;box-sizing:border-box;margin-bottom:10px;" />
-      <div id="att-sync-status" style="font-size:12px;color:var(--clr-text-2);min-height:20px;margin-bottom:10px;"></div>
+      <input type="url" id="att-sync-url-input" value="${escapeHtml(savedUrl)}" placeholder="https://docs.google.com/spreadsheets/d/..." style="width:100%;height:40px;padding:0 10px;border-radius:8px;border:1px solid #cbd5e1;background:#f8fafc;color:#0f172a;font-size:12px;box-sizing:border-box;margin-bottom:10px;" />
+      <div id="att-sync-status" style="font-size:12px;color:#475569;min-height:20px;margin-bottom:10px;"></div>
       <div style="display:flex;justify-content:flex-end;gap:10px;">
-        <button type="button" id="att-sync-cancel" style="height:40px;padding:0 20px;border-radius:8px;border:1px solid var(--clr-border-subtle);background:transparent;color:var(--clr-text-2);font-size:12px;font-weight:var(--fw-strong);cursor:pointer;">Cancel</button>
-        <button type="button" id="att-sync-run" style="height:40px;padding:0 20px;border-radius:8px;border:none;background:var(--clr-accent, #38bdf8);color:#141414;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;">Pull & Sync Now</button>
+        <button type="button" id="att-sync-cancel" style="height:40px;padding:0 20px;border-radius:8px;border:1px solid #cbd5e1;background:#f1f5f9;color:#334155;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;">Cancel</button>
+        <button type="button" id="att-sync-run" style="height:40px;padding:0 20px;border-radius:8px;border:none;background:#0284c7;color:#ffffff;font-size:12px;font-weight:var(--fw-strong);cursor:pointer;">Sync Attendances</button>
       </div>
     </div>
   `;

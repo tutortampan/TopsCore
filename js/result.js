@@ -469,7 +469,7 @@ setTimeout(purgeExternalBadges, 2000);
               ${pillarCards.map(p => `
                 <div style="background:var(--clr-surface-2); border:1px solid var(--clr-border); border-radius:8px; padding:10px; text-align:center;">
                   <div style="font-size:12px; color:#94a3b8; font-weight:var(--fw-strong); text-transform:uppercase;">${p.name}</div>
-                  <div style="font-size:16px; font-weight:var(--fw-strong); color:var(--grade-d, #FF8000); margin-top:2px; font-variant-numeric:tabular-nums;">${p.points} <span style="font-size:12px; font-weight:var(--fw-strong); color:#94a3b8;">/ ${p.maxPoints} PTS</span></div>
+                  <div style="font-size:16px; font-weight:var(--fw-strong); color:var(--grade-d, #f47c2d); margin-top:2px; font-variant-numeric:tabular-nums;">${p.points} <span style="font-size:12px; font-weight:var(--fw-strong); color:#94a3b8;">/ ${p.maxPoints} PTS</span></div>
                 </div>
               `).join('')}
             </div>
@@ -683,9 +683,9 @@ setTimeout(purgeExternalBadges, 2000);
           const isCorrect = cat === 'correct';
           const isPartial = cat === 'minor_spelling_error';
           const fontColor = isCorrect
-            ? 'var(--grade-a, #00c000)'
+            ? 'var(--grade-a, #22c55e)'
             : isPartial
-              ? 'var(--grade-c, #FFFF00)'
+              ? 'var(--grade-c, #facc15)'
               : 'var(--grade-e, #FF0000)';
 
           const qNum = a.question_index !== undefined ? (a.question_index + 1) : (idx + 1);
@@ -1086,7 +1086,7 @@ setTimeout(purgeExternalBadges, 2000);
             return;
           }
           container.innerHTML = `
-            <div class="result-complete-banner" style="width:100% !important; max-width:100% !important; height:80px !important; min-height:80px !important; max-height:80px !important; box-sizing:border-box !important; background:rgba(var(--grade-a-rgb, 0, 192, 0),0.12) !important; border:1.5px solid rgba(var(--grade-a-rgb, 0, 192, 0),0.45) !important; border-radius:10px !important; padding:4px 10px !important; display:flex !important; flex-direction:column !important; align-items:center !important; justify-content:center !important; text-align:center !important; margin:0 !important; box-shadow:0 2px 8px rgba(0,0,0,0.35) !important;">
+            <div class="result-complete-banner" style="width:100% !important; max-width:100% !important; height:80px !important; min-height:80px !important; max-height:80px !important; box-sizing:border-box !important; background:rgba(var(--grade-a-rgb, 34, 197, 94),0.12) !important; border:1.5px solid rgba(var(--grade-a-rgb, 34, 197, 94),0.45) !important; border-radius:10px !important; padding:4px 10px !important; display:flex !important; flex-direction:column !important; align-items:center !important; justify-content:center !important; text-align:center !important; margin:0 !important; box-shadow:0 2px 8px rgba(0,0,0,0.35) !important;">
               <div style="font-size:12px !important; text-transform:uppercase !important; letter-spacing:0.08em !important; color:var(--grade-a) !important; font-weight:var(--fw-strong) !important; line-height:1.2 !important;">Level Curriculum Complete</div>
               <div style="font-size:12px !important; font-weight:var(--fw-strong) !important; color:#E2E8F0 !important; margin-top:2px !important; line-height:1.2 !important;">All tests completed!</div>
             </div>
@@ -2502,7 +2502,7 @@ setTimeout(purgeExternalBadges, 2000);
           tempPill = document.createElement('span');
           tempPill.id = 'temp-remedial-deduct';
           tempPill.textContent = 'REMEDIAL -20%';
-          tempPill.style.cssText = 'display:block;font-size:12px;font-weight:var(--fw-strong);color:var(--grade-d, #FF8000);margin-top:4px;letter-spacing:0.04em;opacity:0;transition:opacity 0.25s ease;';
+          tempPill.style.cssText = 'display:block;font-size:12px;font-weight:var(--fw-strong);color:var(--grade-d, #f47c2d);margin-top:4px;letter-spacing:0.04em;opacity:0;transition:opacity 0.25s ease;';
           scoreBoxEl.appendChild(tempPill);
           requestAnimationFrame(() => { if (tempPill) tempPill.style.opacity = '1'; });
         }
